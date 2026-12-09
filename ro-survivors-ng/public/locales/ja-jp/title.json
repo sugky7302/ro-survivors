@@ -18,7 +18,7 @@
   "loadingProgress": "読み込み中… {p}%",
   "play": "プレイ!",
   "loadingFailed": "ゲームを読み込めませんでした。押して再試行してください。",
-  "languageChangeFailed": "No se pudo cambiar el idioma.",
+  "languageChangeFailed": "言語を切り替えられませんでした。",
   "publication": {
     "edition": {
       "es": "RO Survivors es un juego de fans independiente. Esta edición de código abierto se juega en solitario y funciona con los datos del navegador.",

@@ -299,7 +299,7 @@ describe('battle-view-builders 與 DemoBarComponent 翻譯檢視', () => {
     expect(text).toContain('怒爆');
     expect(text).toContain('傷害');
     expect(text).toContain('冷卻縮減');
-    expect(text).toContain('Daño a jefes y élites');
+    expect(text).toContain('對頭目與菁英傷害');
     expect(text).not.toContain('magnum');
     expect(text).not.toContain('damage');
     expect(text).not.toContain('haste');

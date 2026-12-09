@@ -75,11 +75,11 @@
   "acolyte0DivineProtection": {
     "name": "ディバインプロテクション",
     "description": {
-      "1": "+4 HP máximo, -0,5% de daño recibido.",
-      "2": "+8 HP máximo, -1% de daño recibido.",
-      "3": "+12 HP máximo, -1,5% de daño recibido.",
-      "4": "+16 HP máximo, -2% de daño recibido.",
-      "5": "+20 HP máximo, -2,5% de daño recibido."
+      "1": "最大HP+4、被ダメージ-0.5%。",
+      "2": "最大HP+8、被ダメージ-1%。",
+      "3": "最大HP+12、被ダメージ-1.5%。",
+      "4": "最大HP+16、被ダメージ-2%。",
+      "5": "最大HP+20、被ダメージ-2.5%。"
     }
   },
   "acolyte0Fountain": {
@@ -269,16 +269,16 @@
   "acolyte1Suffragium": {
     "name": "サフラギウム",
     "description": {
-      "1": "+5 de rapidez de casteo.",
-      "2": "+10 de rapidez de casteo.",
-      "3": "+15 de rapidez de casteo."
+      "1": "詠唱速度+5。",
+      "2": "詠唱速度+10。",
+      "3": "詠唱速度+15。"
     }
   },
   "acolyte1Zeal": {
     "name": "熱意",
     "description": {
-      "1": "+2% de daño, +4 de Celeridad.",
-      "2": "+4% de daño, +8 de Celeridad."
+      "1": "ダメージ+2%、ヘイスト+4。",
+      "2": "ダメージ+4%、ヘイスト+8。"
     }
   },
   "acolyte2BlessProc": {
@@ -298,15 +298,15 @@
   "acolyte2FaithPower": {
     "name": "信仰の力",
     "description": {
-      "1": "+6% de ATK cuerpo a cuerpo.",
-      "2": "+12% de ATK cuerpo a cuerpo."
+      "1": "近接ATK+6%。",
+      "2": "近接ATK+12%。"
     }
   },
   "acolyte2Fervor": {
     "name": "熱情",
     "description": {
-      "1": "Golpe sagrado bendice 1 ataque básico más.",
-      "2": "Golpe sagrado bendice 2 ataques básicos más."
+      "1": "ホーリースマイトが通常攻撃をさらに1回祝福する。",
+      "2": "ホーリースマイトが通常攻撃をさらに2回祝福する。"
     }
   },
   "acolyte2HolyRhythm": {
@@ -320,17 +320,17 @@
   "acolyte2HolySweep": {
     "name": "聖なる薙ぎ払い",
     "description": {
-      "1": "Tus ataques básicos cuerpo a cuerpo golpean en cono: todos los enemigos que tienes delante, a su alcance, reciben el golpe completo, y el enemigo al que apuntas, un 60% más."
+      "1": "近接通常攻撃が扇形になる。射程内の前方の敵すべてに通常どおりのダメージを与え、狙った敵にはさらに60%のダメージを与える。"
     }
   },
   "acolyte2IncreaseAgi": {
     "name": "速度増加",
     "description": {
-      "1": "+1,5% de velocidad de movimiento, +1 de Celeridad.",
-      "2": "+3% de velocidad de movimiento, +2 de Celeridad.",
-      "3": "+4,5% de velocidad de movimiento, +3 de Celeridad.",
-      "4": "+6% de velocidad de movimiento, +4 de Celeridad.",
-      "5": "+7,5% de velocidad de movimiento, +5 de Celeridad."
+      "1": "移動速度+1.5%、ヘイスト+1。",
+      "2": "移動速度+3%、ヘイスト+2。",
+      "3": "移動速度+4.5%、ヘイスト+3。",
+      "4": "移動速度+6%、ヘイスト+4。",
+      "5": "移動速度+7.5%、ヘイスト+5。"
     }
   },
   "acolyte2Investigate": {
@@ -360,11 +360,11 @@
   "acolyte2MaceMastery": {
     "name": "メイスマスタリー",
     "description": {
-      "1": "+6% de daño en los ataques básicos.",
-      "2": "+12% de daño en los ataques básicos.",
-      "3": "+18% de daño en los ataques básicos.",
-      "4": "+24% de daño en los ataques básicos.",
-      "5": "+30% de daño en los ataques básicos."
+      "1": "通常攻撃のダメージ+6%。",
+      "2": "通常攻撃のダメージ+12%。",
+      "3": "通常攻撃のダメージ+18%。",
+      "4": "通常攻撃のダメージ+24%。",
+      "5": "通常攻撃のダメージ+30%。"
     }
   },
   "acolyte2RuwachCd": {
@@ -400,11 +400,11 @@
   "acolyte2SmiteDmg": {
     "name": "メイスの一撃",
     "description": {
-      "1": "+6% de daño en Golpe sagrado.",
-      "2": "+12% de daño en Golpe sagrado.",
-      "3": "+18% de daño en Golpe sagrado.",
-      "4": "+24% de daño en Golpe sagrado.",
-      "5": "+30% de daño en Golpe sagrado."
+      "1": "ホーリースマイトのダメージ+6%。",
+      "2": "ホーリースマイトのダメージ+12%。",
+      "3": "ホーリースマイトのダメージ+18%。",
+      "4": "ホーリースマイトのダメージ+24%。",
+      "5": "ホーリースマイトのダメージ+30%。"
     }
   },
   "acolyte2TripleAttack": {
@@ -835,11 +835,11 @@
   "alchemist2P2": {
     "name": "エリクサー",
     "description": {
-      "1": "+1,5% de velocidad de movimiento.",
-      "2": "+3% de velocidad de movimiento.",
-      "3": "+4,5% de velocidad de movimiento.",
-      "4": "+6% de velocidad de movimiento.",
-      "5": "+7,5% de velocidad de movimiento."
+      "1": "移動速度+1.5%。",
+      "2": "移動速度+3%。",
+      "3": "移動速度+4.5%。",
+      "4": "移動速度+6%。",
+      "5": "移動速度+7.5%。"
     }
   },
   "alchemist2P3": {
@@ -1013,17 +1013,17 @@
   "archer0BowMastery": {
     "name": "弓マスタリー",
     "description": {
-      "1": "+6% de daño en los ataques básicos.",
-      "2": "+12% de daño en los ataques básicos.",
-      "3": "+18% de daño en los ataques básicos."
+      "1": "通常攻撃のダメージ+6%。",
+      "2": "通常攻撃のダメージ+12%。",
+      "3": "通常攻撃のダメージ+18%。"
     }
   },
   "archer0CoveringFire": {
     "name": "援護射撃",
     "description": {
-      "1": "Empiezas la partida con Retirada. +8% de daño en Retirada.",
-      "2": "Empiezas la partida con Retirada. +16% de daño en Retirada.",
-      "3": "Empiezas la partida con Retirada. +24% de daño en Retirada."
+      "1": "リトリートを習得した状態で開始する。リトリートのダメージ+8%。",
+      "2": "リトリートを習得した状態で開始する。リトリートのダメージ+16%。",
+      "3": "リトリートを習得した状態で開始する。リトリートのダメージ+24%。"
     }
   },
   "archer0DsCd": {
@@ -1068,11 +1068,11 @@
   "archer0Kiting": {
     "name": "射手の歩み",
     "description": {
-      "1": "+2% de velocidad de movimiento.",
-      "2": "+4% de velocidad de movimiento.",
-      "3": "+6% de velocidad de movimiento.",
-      "4": "+8% de velocidad de movimiento.",
-      "5": "+10% de velocidad de movimiento."
+      "1": "移動速度+2%。",
+      "2": "移動速度+4%。",
+      "3": "移動速度+6%。",
+      "4": "移動速度+8%。",
+      "5": "移動速度+10%。"
     }
   },
   "archer0OwlsEye": {
@@ -1088,15 +1088,15 @@
   "archer0Piercing": {
     "name": "貫通の矢",
     "description": {
-      "1": "+20% de perforación en los ataques básicos."
+      "1": "通常攻撃の貫通確率+20%。"
     }
   },
   "archer0RetreatCd": {
     "name": "素早い退避",
     "description": {
-      "1": "+6 de Celeridad en Retirada.",
-      "2": "+12 de Celeridad en Retirada.",
-      "3": "+18 de Celeridad en Retirada."
+      "1": "リトリートのヘイスト+6。",
+      "2": "リトリートのヘイスト+12。",
+      "3": "リトリートのヘイスト+18。"
     }
   },
   "archer0Serrated": {
@@ -1122,8 +1122,8 @@
   "archer0VulturesEye": {
     "name": "ワシの目",
     "description": {
-      "1": "+5% de velocidad de proyectil.",
-      "2": "+10% de velocidad de proyectil."
+      "1": "弾速+5%。",
+      "2": "弾速+10%。"
     }
   },
   "archer0WeakPoint": {
@@ -1179,24 +1179,24 @@
   "archer1Embers": {
     "name": "残り火",
     "description": {
-      "1": "+6 de Celeridad en Flecha ígnea.",
-      "2": "+12 de Celeridad en Flecha ígnea.",
-      "3": "+18 de Celeridad en Flecha ígnea."
+      "1": "ファイアーアローのヘイスト+6。",
+      "2": "ファイアーアローのヘイスト+12。",
+      "3": "ファイアーアローのヘイスト+18。"
     }
   },
   "archer1FireArea": {
     "name": "延焼",
     "description": {
-      "1": "Empiezas la partida con Flecha ígnea. +8% de área en Flecha ígnea.",
-      "2": "Empiezas la partida con Flecha ígnea. +16% de área en Flecha ígnea.",
-      "3": "Empiezas la partida con Flecha ígnea. +24% de área en Flecha ígnea."
+      "1": "ファイアーアローを習得した状態で開始する。ファイアーアローの範囲+8%。",
+      "2": "ファイアーアローを習得した状態で開始する。ファイアーアローの範囲+16%。",
+      "3": "ファイアーアローを習得した状態で開始する。ファイアーアローの範囲+24%。"
     }
   },
   "archer1FireTargets": {
     "name": "炎の矢",
     "description": {
-      "1": "+1 objetivo en Flecha ígnea.",
-      "2": "+2 objetivos en Flecha ígnea."
+      "1": "ファイアーアローのターゲット数+1。",
+      "2": "ファイアーアローのターゲット数+2。"
     }
   },
   "archer1Flow": {
@@ -1407,11 +1407,11 @@
   "assassin0P2": {
     "name": "諸刃",
     "description": {
-      "1": "+5% de daño en los ataques básicos.",
-      "2": "+10% de daño en los ataques básicos.",
-      "3": "+15% de daño en los ataques básicos.",
-      "4": "+20% de daño en los ataques básicos.",
-      "5": "+25% de daño en los ataques básicos."
+      "1": "通常攻撃のダメージ+5%。",
+      "2": "通常攻撃のダメージ+10%。",
+      "3": "通常攻撃のダメージ+15%。",
+      "4": "通常攻撃のダメージ+20%。",
+      "5": "通常攻撃のダメージ+25%。"
     }
   },
   "assassin0P3": {
@@ -1585,21 +1585,21 @@
   "assassin1P0": {
     "name": "毒素",
     "description": {
-      "1": "+4% de daño de todos tus venenos.",
-      "2": "+8% de daño de todos tus venenos.",
-      "3": "+12% de daño de todos tus venenos.",
-      "4": "+16% de daño de todos tus venenos.",
-      "5": "+20% de daño de todos tus venenos."
+      "1": "すべての毒のダメージ+4%。",
+      "2": "すべての毒のダメージ+8%。",
+      "3": "すべての毒のダメージ+12%。",
+      "4": "すべての毒のダメージ+16%。",
+      "5": "すべての毒のダメージ+20%。"
     }
   },
   "assassin1P1": {
     "name": "ポイズンリアクト",
     "description": {
-      "1": "Los enemigos envenenados reciben un 3% más de daño de todo.",
-      "2": "Los enemigos envenenados reciben un 6% más de daño de todo.",
-      "3": "Los enemigos envenenados reciben un 9% más de daño de todo.",
-      "4": "Los enemigos envenenados reciben un 12% más de daño de todo.",
-      "5": "Los enemigos envenenados reciben un 15% más de daño de todo."
+      "1": "毒状態の敵が受けるすべてのダメージ+3%。",
+      "2": "毒状態の敵が受けるすべてのダメージ+6%。",
+      "3": "毒状態の敵が受けるすべてのダメージ+9%。",
+      "4": "毒状態の敵が受けるすべてのダメージ+12%。",
+      "5": "毒状態の敵が受けるすべてのダメージ+15%。"
     }
   },
   "assassin1P2": {
@@ -1615,11 +1615,11 @@
   "assassin1P3": {
     "name": "麻痺",
     "description": {
-      "1": "Los enemigos envenenados van un 5% más lentos.",
-      "2": "Los enemigos envenenados van un 10% más lentos.",
-      "3": "Los enemigos envenenados van un 15% más lentos.",
-      "4": "Los enemigos envenenados van un 20% más lentos.",
-      "5": "Los enemigos envenenados van un 25% más lentos."
+      "1": "毒状態の敵の移動速度-5%。",
+      "2": "毒状態の敵の移動速度-10%。",
+      "3": "毒状態の敵の移動速度-15%。",
+      "4": "毒状態の敵の移動速度-20%。",
+      "5": "毒状態の敵の移動速度-25%。"
     }
   },
   "assassin1P4": {
@@ -1783,11 +1783,11 @@
   "assassin2P0": {
     "name": "影の歩み",
     "description": {
-      "1": "+1,5% de velocidad de movimiento.",
-      "2": "+3% de velocidad de movimiento.",
-      "3": "+4,5% de velocidad de movimiento.",
-      "4": "+6% de velocidad de movimiento.",
-      "5": "+7,5% de velocidad de movimiento."
+      "1": "移動速度+1.5%。",
+      "2": "移動速度+3%。",
+      "3": "移動速度+4.5%。",
+      "4": "移動速度+6%。",
+      "5": "移動速度+7.5%。"
     }
   },
   "assassin2P1": {
@@ -1823,11 +1823,11 @@
   "assassin2P4": {
     "name": "繊細な刃",
     "description": {
-      "1": "+4% de velocidad de proyectil.",
-      "2": "+8% de velocidad de proyectil.",
-      "3": "+12% de velocidad de proyectil.",
-      "4": "+16% de velocidad de proyectil.",
-      "5": "+20% de velocidad de proyectil."
+      "1": "弾速+4%。",
+      "2": "弾速+8%。",
+      "3": "弾速+12%。",
+      "4": "弾速+16%。",
+      "5": "弾速+20%。"
     }
   },
   "assassin2P5": {
@@ -2010,11 +2010,11 @@
   "bard0P3": {
     "name": "リハーサル",
     "description": {
-      "1": "+4% de velocidad de proyectil.",
-      "2": "+8% de velocidad de proyectil.",
-      "3": "+12% de velocidad de proyectil.",
-      "4": "+16% de velocidad de proyectil.",
-      "5": "+20% de velocidad de proyectil."
+      "1": "弾速+4%。",
+      "2": "弾速+8%。",
+      "3": "弾速+12%。",
+      "4": "弾速+16%。",
+      "5": "弾速+20%。"
     }
   },
   "bard0P4": {
@@ -2228,11 +2228,11 @@
   "bard1P5": {
     "name": "舞台の華",
     "description": {
-      "1": "+1,5% de velocidad de movimiento.",
-      "2": "+3% de velocidad de movimiento.",
-      "3": "+4,5% de velocidad de movimiento.",
-      "4": "+6% de velocidad de movimiento.",
-      "5": "+7,5% de velocidad de movimiento."
+      "1": "移動速度+1.5%。",
+      "2": "移動速度+3%。",
+      "3": "移動速度+4.5%。",
+      "4": "移動速度+6%。",
+      "5": "移動速度+7.5%。"
     }
   },
   "bard1P6": {
@@ -2396,11 +2396,11 @@
   "bard2P2": {
     "name": "夕陽のアサシンクロス",
     "description": {
-      "1": "+1,5% de velocidad de movimiento.",
-      "2": "+3% de velocidad de movimiento.",
-      "3": "+4,5% de velocidad de movimiento.",
-      "4": "+6% de velocidad de movimiento.",
-      "5": "+7,5% de velocidad de movimiento."
+      "1": "移動速度+1.5%。",
+      "2": "移動速度+3%。",
+      "3": "移動速度+4.5%。",
+      "4": "移動速度+6%。",
+      "5": "移動速度+7.5%。"
     }
   },
   "bard2P3": {
@@ -2426,11 +2426,11 @@
   "bard2P5": {
     "name": "寒いジョーク",
     "description": {
-      "1": "+2% de aturdir al golpear.",
-      "2": "+4% de aturdir al golpear.",
-      "3": "+6% de aturdir al golpear.",
-      "4": "+8% de aturdir al golpear.",
-      "5": "+10% de aturdir al golpear."
+      "1": "命中時にスタンさせる確率+2%。",
+      "2": "命中時にスタンさせる確率+4%。",
+      "3": "命中時にスタンさせる確率+6%。",
+      "4": "命中時にスタンさせる確率+8%。",
+      "5": "命中時にスタンさせる確率+10%。"
     }
   },
   "bard2P6": {
@@ -2594,11 +2594,11 @@
   "blacksmith0P2": {
     "name": "剛腕",
     "description": {
-      "1": "+5% de daño en los ataques básicos.",
-      "2": "+10% de daño en los ataques básicos.",
-      "3": "+15% de daño en los ataques básicos.",
-      "4": "+20% de daño en los ataques básicos.",
-      "5": "+25% de daño en los ataques básicos."
+      "1": "通常攻撃のダメージ+5%。",
+      "2": "通常攻撃のダメージ+10%。",
+      "3": "通常攻撃のダメージ+15%。",
+      "4": "通常攻撃のダメージ+20%。",
+      "5": "通常攻撃のダメージ+25%。"
     }
   },
   "blacksmith0P3": {
@@ -2812,11 +2812,11 @@
   "blacksmith1P4": {
     "name": "ハンマーの重み",
     "description": {
-      "1": "+2% de aturdir al golpear.",
-      "2": "+4% de aturdir al golpear.",
-      "3": "+6% de aturdir al golpear.",
-      "4": "+8% de aturdir al golpear.",
-      "5": "+10% de aturdir al golpear."
+      "1": "命中時にスタンさせる確率+2%。",
+      "2": "命中時にスタンさせる確率+4%。",
+      "3": "命中時にスタンさせる確率+6%。",
+      "4": "命中時にスタンさせる確率+8%。",
+      "5": "命中時にスタンさせる確率+10%。"
     }
   },
   "blacksmith1P5": {
@@ -3392,11 +3392,11 @@
   "crusader1P3": {
     "name": "信仰の腕",
     "description": {
-      "1": "+5% de daño en los ataques básicos.",
-      "2": "+10% de daño en los ataques básicos.",
-      "3": "+15% de daño en los ataques básicos.",
-      "4": "+20% de daño en los ataques básicos.",
-      "5": "+25% de daño en los ataques básicos."
+      "1": "通常攻撃のダメージ+5%。",
+      "2": "通常攻撃のダメージ+10%。",
+      "3": "通常攻撃のダメージ+15%。",
+      "4": "通常攻撃のダメージ+20%。",
+      "5": "通常攻撃のダメージ+25%。"
     }
   },
   "crusader1P4": {
@@ -3765,7 +3765,7 @@
   "gunslinger0BasicCount": {
     "name": "二連射",
     "description": {
-      "1": "+1 bala en los ataques básicos."
+      "1": "通常攻撃の弾数+1。"
     }
   },
   "gunslinger0ChainAction": {
@@ -3801,24 +3801,24 @@
   "gunslinger0Gatling": {
     "name": "ガトリングフィーバー",
     "description": {
-      "1": "+1,5% de doble casteo, +2% de daño.",
-      "2": "+3% de doble casteo, +4% de daño.",
-      "3": "+4,5% de doble casteo, +6% de daño."
+      "1": "ダブルキャスト+1.5%、ダメージ+2%。",
+      "2": "ダブルキャスト+3%、ダメージ+4%。",
+      "3": "ダブルキャスト+4.5%、ダメージ+6%。"
     }
   },
   "gunslinger0GunMastery": {
     "name": "早撃ちの引き金",
     "description": {
-      "1": "+6% de daño en los ataques básicos.",
-      "2": "+12% de daño en los ataques básicos.",
-      "3": "+18% de daño en los ataques básicos."
+      "1": "通常攻撃のダメージ+6%。",
+      "2": "通常攻撃のダメージ+12%。",
+      "3": "通常攻撃のダメージ+18%。"
     }
   },
   "gunslinger0HeatBarrel": {
     "name": "ヒートバレル",
     "description": {
-      "1": "+2 de Celeridad, +1% de daño.",
-      "2": "+4 de Celeridad, +2% de daño."
+      "1": "ヘイスト+2、ダメージ+1%。",
+      "2": "ヘイスト+4、ダメージ+2%。"
     }
   },
   "gunslinger0RapidCd": {
@@ -3872,8 +3872,8 @@
   "gunslinger1Banishing": {
     "name": "バニシングバスター",
     "description": {
-      "1": "+3% de área, +2% de daño.",
-      "2": "+6% de área, +4% de daño."
+      "1": "範囲+3%、ダメージ+2%。",
+      "2": "範囲+6%、ダメージ+4%。"
     }
   },
   "gunslinger1DesperadoCd": {
@@ -3932,15 +3932,15 @@
   "gunslinger1MassSpiral": {
     "name": "マススパイラル",
     "description": {
-      "1": "+10% de daño crítico, +1% de daño.",
-      "2": "+20% de daño crítico, +2% de daño."
+      "1": "クリティカルダメージ+10%、ダメージ+1%。",
+      "2": "クリティカルダメージ+20%、ダメージ+2%。"
     }
   },
   "gunslinger1PAlter": {
     "name": "プラチナムアルター",
     "description": {
-      "1": "-2% de daño recibido, +5 HP máximo.",
-      "2": "-4% de daño recibido, +10 HP máximo."
+      "1": "被ダメージ-2%、最大HP+5。",
+      "2": "被ダメージ-4%、最大HP+10。"
     }
   },
   "gunslinger1Slug": {
@@ -4041,8 +4041,8 @@
   "gunslinger2FallenAngel": {
     "name": "フォーリンエンジェル",
     "description": {
-      "1": "+1% de crítico, +5% de daño crítico.",
-      "2": "+2% de crítico, +10% de daño crítico."
+      "1": "クリティカル+1%、クリティカルダメージ+5%。",
+      "2": "クリティカル+2%、クリティカルダメージ+10%。"
     }
   },
   "gunslinger2HammerOfGod": {
@@ -4061,8 +4061,8 @@
   "gunslinger2MagicalBullet": {
     "name": "マジカルバレット",
     "description": {
-      "1": "+2% de daño, +1 de Celeridad.",
-      "2": "+4% de daño, +2 de Celeridad."
+      "1": "ダメージ+2%、ヘイスト+1。",
+      "2": "ダメージ+4%、ヘイスト+2。"
     }
   },
   "gunslinger2Sight": {
@@ -4076,21 +4076,21 @@
   "gunslinger2SingleAction": {
     "name": "シングルアクション",
     "description": {
-      "1": "+1,5% de daño, +0,5% de crítico.",
-      "2": "+3% de daño, +1% de crítico.",
-      "3": "+4,5% de daño, +1,5% de crítico.",
-      "4": "+6% de daño, +2% de crítico.",
-      "5": "+7,5% de daño, +2,5% de crítico."
+      "1": "ダメージ+1.5%、クリティカル+0.5%。",
+      "2": "ダメージ+3%、クリティカル+1%。",
+      "3": "ダメージ+4.5%、クリティカル+1.5%。",
+      "4": "ダメージ+6%、クリティカル+2%。",
+      "5": "ダメージ+7.5%、クリティカル+2.5%。"
     }
   },
   "gunslinger2SnakeEye": {
     "name": "スネークアイ",
     "description": {
-      "1": "+2% de velocidad de proyectil, +1,2% de área.",
-      "2": "+4% de velocidad de proyectil, +2,4% de área.",
-      "3": "+6% de velocidad de proyectil, +3,6% de área.",
-      "4": "+8% de velocidad de proyectil, +4,8% de área.",
-      "5": "+10% de velocidad de proyectil, +6% de área."
+      "1": "弾速+2%、範囲+1.2%。",
+      "2": "弾速+4%、範囲+2.4%。",
+      "3": "弾速+6%、範囲+3.6%。",
+      "4": "弾速+8%、範囲+4.8%。",
+      "5": "弾速+10%、範囲+6%。"
     }
   },
   "gunslinger2TrackingCd": {
@@ -4120,7 +4120,7 @@
   "hunter0AutoBlitz": {
     "name": "自由な鷹",
     "description": {
-      "1": "Cada ataque básico tiene un 15% de probabilidad de que tu halcón haga un picado gratis sobre su objetivo."
+      "1": "通常攻撃のたびに15%の確率で、ファルコンが対象に追加の急降下攻撃を行う。"
     }
   },
   "hunter0Blitz": {
@@ -4238,11 +4238,11 @@
   "hunter0KeenEye": {
     "name": "鋭い眼",
     "description": {
-      "1": "+4% de velocidad de proyectil.",
-      "2": "+8% de velocidad de proyectil.",
-      "3": "+12% de velocidad de proyectil.",
-      "4": "+16% de velocidad de proyectil.",
-      "5": "+20% de velocidad de proyectil."
+      "1": "弾速+4%。",
+      "2": "弾速+8%。",
+      "3": "弾速+12%。",
+      "4": "弾速+16%。",
+      "5": "弾速+20%。"
     }
   },
   "hunter0KillOrder": {
@@ -4274,7 +4274,7 @@
   "hunter0PreyChain": {
     "name": "連鎖する狩り",
     "description": {
-      "1": "Al morir un enemigo señalado, su señal salta al enemigo más cercano con el tiempo que le quedaba."
+      "1": "マーキングされた敵が倒れると、残り時間を引き継いで最も近い敵にマークが移る。"
     }
   },
   "hunter0Raptor": {
@@ -4424,11 +4424,11 @@
   "hunter1SilentStep": {
     "name": "静かな歩み",
     "description": {
-      "1": "+1,5% de velocidad de movimiento.",
-      "2": "+3% de velocidad de movimiento.",
-      "3": "+4,5% de velocidad de movimiento.",
-      "4": "+6% de velocidad de movimiento.",
-      "5": "+7,5% de velocidad de movimiento."
+      "1": "移動速度+1.5%。",
+      "2": "移動速度+3%。",
+      "3": "移動速度+4.5%。",
+      "4": "移動速度+6%。",
+      "5": "移動速度+7.5%。"
     }
   },
   "hunter1SleepExtra": {
@@ -4442,7 +4442,7 @@
   "hunter1SleepSpread": {
     "name": "伝染する眠り",
     "description": {
-      "1": "Al matar a un enemigo dormido, los de alrededor se duermen 1,5 s."
+      "1": "睡眠中の敵を倒すと、周囲の敵が1.5秒間眠る。"
     }
   },
   "hunter1SteadyHand": {
@@ -4573,9 +4573,9 @@
   "hunter2Execute": {
     "name": "とどめ",
     "description": {
-      "1": "Haces un 5% más de daño a los enemigos por debajo del 30% de vida.",
-      "2": "Haces un 10% más de daño a los enemigos por debajo del 30% de vida.",
-      "3": "Haces un 15% más de daño a los enemigos por debajo del 30% de vida."
+      "1": "HPが30%未満の敵へのダメージ+5%。",
+      "2": "HPが30%未満の敵へのダメージ+10%。",
+      "3": "HPが30%未満の敵へのダメージ+15%。"
     }
   },
   "hunter2GhostTrail": {
@@ -4603,11 +4603,11 @@
   "hunter2Longbow": {
     "name": "ロングボウ",
     "description": {
-      "1": "+5% de daño en los ataques básicos.",
-      "2": "+10% de daño en los ataques básicos.",
-      "3": "+15% de daño en los ataques básicos.",
-      "4": "+20% de daño en los ataques básicos.",
-      "5": "+25% de daño en los ataques básicos."
+      "1": "通常攻撃のダメージ+5%。",
+      "2": "通常攻撃のダメージ+10%。",
+      "3": "通常攻撃のダメージ+15%。",
+      "4": "通常攻撃のダメージ+20%。",
+      "5": "通常攻撃のダメージ+25%。"
     }
   },
   "hunter2MortalAim": {
@@ -4696,11 +4696,11 @@
   "hunter2Tailwind": {
     "name": "追い風",
     "description": {
-      "1": "+4% de velocidad de proyectil.",
-      "2": "+8% de velocidad de proyectil.",
-      "3": "+12% de velocidad de proyectil.",
-      "4": "+16% de velocidad de proyectil.",
-      "5": "+20% de velocidad de proyectil."
+      "1": "弾速+4%。",
+      "2": "弾速+8%。",
+      "3": "弾速+12%。",
+      "4": "弾速+16%。",
+      "5": "弾速+20%。"
     }
   },
   "hunter2Tension": {
@@ -4742,11 +4742,11 @@
   "knight0P3": {
     "name": "騎兵修練",
     "description": {
-      "1": "+2% de velocidad de movimiento.",
-      "2": "+4% de velocidad de movimiento.",
-      "3": "+6% de velocidad de movimiento.",
-      "4": "+8% de velocidad de movimiento.",
-      "5": "+10% de velocidad de movimiento."
+      "1": "移動速度+2%。",
+      "2": "移動速度+4%。",
+      "3": "移動速度+6%。",
+      "4": "移動速度+8%。",
+      "5": "移動速度+10%。"
     }
   },
   "knight0P4": {
@@ -4930,11 +4930,11 @@
   "knight1P2": {
     "name": "槍の間合い",
     "description": {
-      "1": "+4% de alcance cuerpo a cuerpo.",
-      "2": "+8% de alcance cuerpo a cuerpo.",
-      "3": "+12% de alcance cuerpo a cuerpo.",
-      "4": "+16% de alcance cuerpo a cuerpo.",
-      "5": "+20% de alcance cuerpo a cuerpo."
+      "1": "近接射程+4%。",
+      "2": "近接射程+8%。",
+      "3": "近接射程+12%。",
+      "4": "近接射程+16%。",
+      "5": "近接射程+20%。"
     }
   },
   "knight1P3": {
@@ -4960,11 +4960,11 @@
   "knight1P5": {
     "name": "重い槍",
     "description": {
-      "1": "+5% de daño en los ataques básicos.",
-      "2": "+10% de daño en los ataques básicos.",
-      "3": "+15% de daño en los ataques básicos.",
-      "4": "+20% de daño en los ataques básicos.",
-      "5": "+25% de daño en los ataques básicos."
+      "1": "通常攻撃のダメージ+5%。",
+      "2": "通常攻撃のダメージ+10%。",
+      "3": "通常攻撃のダメージ+15%。",
+      "4": "通常攻撃のダメージ+20%。",
+      "5": "通常攻撃のダメージ+25%。"
     }
   },
   "knight1P6": {
@@ -5574,9 +5574,9 @@
   "mage2ArcanePower": {
     "name": "秘術の力",
     "description": {
-      "1": "+2% de daño, +1 de Celeridad.",
-      "2": "+4% de daño, +2 de Celeridad.",
-      "3": "+6% de daño, +3 de Celeridad."
+      "1": "ダメージ+2%、ヘイスト+1。",
+      "2": "ダメージ+4%、ヘイスト+2。",
+      "3": "ダメージ+6%、ヘイスト+3。"
     }
   },
   "mage2Clearcast": {
@@ -5630,11 +5630,11 @@
   "mage2QuickCast": {
     "name": "高速詠唱",
     "description": {
-      "1": "+5 de rapidez de casteo.",
-      "2": "+10 de rapidez de casteo.",
-      "3": "+15 de rapidez de casteo.",
-      "4": "+20 de rapidez de casteo.",
-      "5": "+25 de rapidez de casteo."
+      "1": "詠唱速度+5。",
+      "2": "詠唱速度+10。",
+      "3": "詠唱速度+15。",
+      "4": "詠唱速度+20。",
+      "5": "詠唱速度+25。"
     }
   },
   "mage2SoulCount": {
@@ -5673,9 +5673,9 @@
   "mage2StoneCurse": {
     "name": "ストーンカース",
     "description": {
-      "1": "+1% de petrificar al golpear, los petrificados reciben un +100% de daño de cualquier fuente.",
-      "2": "+2% de petrificar al golpear, los petrificados reciben un +100% de daño de cualquier fuente.",
-      "3": "+3% de petrificar al golpear, los petrificados reciben un +100% de daño de cualquier fuente."
+      "1": "命中時の石化確率+1%。石化した敵が受けるすべてのダメージ+100%。",
+      "2": "命中時の石化確率+2%。石化した敵が受けるすべてのダメージ+100%。",
+      "3": "命中時の石化確率+3%。石化した敵が受けるすべてのダメージ+100%。"
     }
   },
   "mage2StormArea": {
@@ -5808,9 +5808,9 @@
   "merchant0ZenyCd": {
     "name": "大きな財布",
     "description": {
-      "1": "+10 HP máximo, +2% de daño.",
-      "2": "+20 HP máximo, +4% de daño.",
-      "3": "+30 HP máximo, +6% de daño."
+      "1": "最大HP+10、ダメージ+2%。",
+      "2": "最大HP+20、ダメージ+4%。",
+      "3": "最大HP+30、ダメージ+6%。"
     }
   },
   "merchant0ZenyCount": {
@@ -5843,7 +5843,7 @@
   "merchant0ZenySlow": {
     "name": "小銭",
     "description": {
-      "1": "1% de que abrir un cofre salga gratis."
+      "1": "宝箱を1%の確率で無料で開けられる。"
     }
   },
   "merchant1AxeMastery": {
@@ -5925,11 +5925,11 @@
   "merchant1Pushcart": {
     "name": "プッシュカート",
     "description": {
-      "1": "+1,5% de velocidad de movimiento.",
-      "2": "+3% de velocidad de movimiento.",
-      "3": "+4,5% de velocidad de movimiento.",
-      "4": "+6% de velocidad de movimiento.",
-      "5": "+7,5% de velocidad de movimiento."
+      "1": "移動速度+1.5%。",
+      "2": "移動速度+3%。",
+      "3": "移動速度+4.5%。",
+      "4": "移動速度+6%。",
+      "5": "移動速度+7.5%。"
     }
   },
   "merchant1Reinforced": {
@@ -5977,9 +5977,9 @@
   "merchant2Adrenaline": {
     "name": "アドレナリンラッシュ",
     "description": {
-      "1": "+5 de Celeridad en los ataques básicos.",
-      "2": "+10 de Celeridad en los ataques básicos.",
-      "3": "+15 de Celeridad en los ataques básicos."
+      "1": "通常攻撃のヘイスト+5。",
+      "2": "通常攻撃のヘイスト+10。",
+      "3": "通常攻撃のヘイスト+15。"
     }
   },
   "merchant2Aim": {
@@ -6020,8 +6020,8 @@
   "merchant2Hilt": {
     "name": "ヒルトバインディング",
     "description": {
-      "1": "+5% de alcance cuerpo a cuerpo. Tus ataques básicos cuerpo a cuerpo golpean en cono: todos los enemigos que tienes delante, a su alcance, reciben el golpe completo, y el enemigo al que apuntas, un 60% más.",
-      "2": "+10% de alcance cuerpo a cuerpo. Tus ataques básicos cuerpo a cuerpo golpean en cono: todos los enemigos que tienes delante, a su alcance, reciben el golpe completo, y el enemigo al que apuntas, un 60% más."
+      "1": "近接射程+5%。近接通常攻撃が扇形になる。射程内の前方の敵すべてに通常どおりのダメージを与え、狙った敵にはさらに60%のダメージを与える。",
+      "2": "近接射程+10%。近接通常攻撃が扇形になる。射程内の前方の敵すべてに通常どおりのダメージを与え、狙った敵にはさらに60%のダメージを与える。"
     }
   },
   "merchant2MammoArea": {
@@ -6098,9 +6098,9 @@
   "merchant2WeaponResearch": {
     "name": "武器研究",
     "description": {
-      "1": "+10% de daño en los ataques básicos.",
-      "2": "+20% de daño en los ataques básicos.",
-      "3": "+30% de daño en los ataques básicos."
+      "1": "通常攻撃のダメージ+10%。",
+      "2": "通常攻撃のダメージ+20%。",
+      "3": "通常攻撃のダメージ+30%。"
     }
   },
   "monk0P0": {
@@ -6166,11 +6166,11 @@
   "monk0P6": {
     "name": "軽やかな足取り",
     "description": {
-      "1": "+1,5% de velocidad de movimiento.",
-      "2": "+3% de velocidad de movimiento.",
-      "3": "+4,5% de velocidad de movimiento.",
-      "4": "+6% de velocidad de movimiento.",
-      "5": "+7,5% de velocidad de movimiento."
+      "1": "移動速度+1.5%。",
+      "2": "移動速度+3%。",
+      "3": "移動速度+4.5%。",
+      "4": "移動速度+6%。",
+      "5": "移動速度+7.5%。"
     }
   },
   "monk0S1": {
@@ -6324,11 +6324,11 @@
   "monk1P2": {
     "name": "残影",
     "description": {
-      "1": "+1,5% de velocidad de movimiento.",
-      "2": "+3% de velocidad de movimiento.",
-      "3": "+4,5% de velocidad de movimiento.",
-      "4": "+6% de velocidad de movimiento.",
-      "5": "+7,5% de velocidad de movimiento."
+      "1": "移動速度+1.5%。",
+      "2": "移動速度+3%。",
+      "3": "移動速度+4.5%。",
+      "4": "移動速度+6%。",
+      "5": "移動速度+7.5%。"
     }
   },
   "monk1P3": {
@@ -6344,11 +6344,11 @@
   "monk1P4": {
     "name": "容赦なき拳",
     "description": {
-      "1": "+5% de daño en los ataques básicos.",
-      "2": "+10% de daño en los ataques básicos.",
-      "3": "+15% de daño en los ataques básicos.",
-      "4": "+20% de daño en los ataques básicos.",
-      "5": "+25% de daño en los ataques básicos."
+      "1": "通常攻撃のダメージ+5%。",
+      "2": "通常攻撃のダメージ+10%。",
+      "3": "通常攻撃のダメージ+15%。",
+      "4": "通常攻撃のダメージ+20%。",
+      "5": "通常攻撃のダメージ+25%。"
     }
   },
   "monk1P5": {
@@ -6700,9 +6700,9 @@
   "ninja0Barrage": {
     "name": "弾幕",
     "description": {
-      "1": "+2% de daño, +2% de velocidad de proyectil.",
-      "2": "+4% de daño, +4% de velocidad de proyectil.",
-      "3": "+6% de daño, +6% de velocidad de proyectil."
+      "1": "ダメージ+2%、弾速+2%。",
+      "2": "ダメージ+4%、弾速+4%。",
+      "3": "ダメージ+6%、弾速+6%。"
     }
   },
   "ninja0BlazeShuriken": {
@@ -6714,11 +6714,11 @@
   "ninja0DaggerThrowing": {
     "name": "手裏剣修練",
     "description": {
-      "1": "+1,5% de daño, +2% de velocidad de proyectil.",
-      "2": "+3% de daño, +4% de velocidad de proyectil.",
-      "3": "+4,5% de daño, +6% de velocidad de proyectil.",
-      "4": "+6% de daño, +8% de velocidad de proyectil.",
-      "5": "+7,5% de daño, +10% de velocidad de proyectil."
+      "1": "ダメージ+1.5%、弾速+2%。",
+      "2": "ダメージ+3%、弾速+4%。",
+      "3": "ダメージ+4.5%、弾速+6%。",
+      "4": "ダメージ+6%、弾速+8%。",
+      "5": "ダメージ+7.5%、弾速+10%。"
     }
   },
   "ninja0GiantWheel": {
@@ -6731,8 +6731,8 @@
   "ninja0HuumaBasic": {
     "name": "風魔の一撃",
     "description": {
-      "1": "+8% de daño en los ataques básicos.",
-      "2": "+16% de daño en los ataques básicos."
+      "1": "通常攻撃のダメージ+8%。",
+      "2": "通常攻撃のダメージ+16%。"
     }
   },
   "ninja0HuumaCd": {
@@ -6761,7 +6761,7 @@
   "ninja0KunaiRain": {
     "name": "苦無の雨",
     "description": {
-      "1": "+1 proyectil en los ataques básicos."
+      "1": "通常攻撃の弾数+1。"
     }
   },
   "ninja0Pierce": {
@@ -6799,9 +6799,9 @@
   "ninja0Wrist": {
     "name": "安定した手首",
     "description": {
-      "1": "+3% de velocidad de proyectil.",
-      "2": "+6% de velocidad de proyectil.",
-      "3": "+9% de velocidad de proyectil."
+      "1": "弾速+3%。",
+      "2": "弾速+6%。",
+      "3": "弾速+9%。"
     }
   },
   "ninja0ZenyThrow": {
@@ -6815,9 +6815,9 @@
   "ninja1Casting": {
     "name": "手印",
     "description": {
-      "1": "+5 de rapidez de casteo.",
-      "2": "+10 de rapidez de casteo.",
-      "3": "+15 de rapidez de casteo."
+      "1": "詠唱速度+5。",
+      "2": "詠唱速度+10。",
+      "3": "詠唱速度+15。"
     }
   },
   "ninja1Chakra": {
@@ -6831,8 +6831,8 @@
   "ninja1Elements": {
     "name": "属性の極意",
     "description": {
-      "1": "+2% de daño, +2% de área.",
-      "2": "+4% de daño, +4% de área."
+      "1": "ダメージ+2%、範囲+2%。",
+      "2": "ダメージ+4%、範囲+4%。"
     }
   },
   "ninja1Exorcism": {
@@ -6868,8 +6868,8 @@
   "ninja1Izayoi": {
     "name": "十六夜",
     "description": {
-      "1": "+4 de rapidez de casteo, +1 de Celeridad.",
-      "2": "+8 de rapidez de casteo, +2 de Celeridad."
+      "1": "詠唱速度+4、ヘイスト+1。",
+      "2": "詠唱速度+8、ヘイスト+2。"
     }
   },
   "ninja1NinjaSoul": {
@@ -6960,8 +6960,8 @@
   "ninja2Issen": {
     "name": "一閃",
     "description": {
-      "1": "+10% de daño crítico, +2% de daño.",
-      "2": "+20% de daño crítico, +4% de daño."
+      "1": "クリティカルダメージ+10%、ダメージ+2%。",
+      "2": "クリティカルダメージ+20%、ダメージ+4%。"
     }
   },
   "ninja2KunaiCd": {
@@ -7043,16 +7043,16 @@
   "ninja2WindFeet": {
     "name": "風の足",
     "description": {
-      "1": "+1,5% de velocidad de movimiento.",
-      "2": "+3% de velocidad de movimiento.",
-      "3": "+4,5% de velocidad de movimiento."
+      "1": "移動速度+1.5%。",
+      "2": "移動速度+3%。",
+      "3": "移動速度+4.5%。"
     }
   },
   "ninja2Yamikumo": {
     "name": "闇雲",
     "description": {
-      "1": "+1% de crítico, +2% de velocidad de movimiento.",
-      "2": "+2% de crítico, +4% de velocidad de movimiento."
+      "1": "クリティカル+1%、移動速度+2%。",
+      "2": "クリティカル+2%、移動速度+4%。"
     }
   },
   "priest0P0": {
@@ -7276,21 +7276,21 @@
   "priest1P2": {
     "name": "祝福のメイス",
     "description": {
-      "1": "+5% de daño en los ataques básicos.",
-      "2": "+10% de daño en los ataques básicos.",
-      "3": "+15% de daño en los ataques básicos.",
-      "4": "+20% de daño en los ataques básicos.",
-      "5": "+25% de daño en los ataques básicos."
+      "1": "通常攻撃のダメージ+5%。",
+      "2": "通常攻撃のダメージ+10%。",
+      "3": "通常攻撃のダメージ+15%。",
+      "4": "通常攻撃のダメージ+20%。",
+      "5": "通常攻撃のダメージ+25%。"
     }
   },
   "priest1P3": {
     "name": "素早い祈り",
     "description": {
-      "1": "+3 de rapidez de casteo.",
-      "2": "+6 de rapidez de casteo.",
-      "3": "+9 de rapidez de casteo.",
-      "4": "+12 de rapidez de casteo.",
-      "5": "+15 de rapidez de casteo."
+      "1": "詠唱速度+3。",
+      "2": "詠唱速度+6。",
+      "3": "詠唱速度+9。",
+      "4": "詠唱速度+12。",
+      "5": "詠唱速度+15。"
     }
   },
   "priest1P4": {
@@ -7464,21 +7464,21 @@
   "priest2P1": {
     "name": "速度増加+",
     "description": {
-      "1": "+1,5% de velocidad de movimiento.",
-      "2": "+3% de velocidad de movimiento.",
-      "3": "+4,5% de velocidad de movimiento.",
-      "4": "+6% de velocidad de movimiento.",
-      "5": "+7,5% de velocidad de movimiento."
+      "1": "移動速度+1.5%。",
+      "2": "移動速度+3%。",
+      "3": "移動速度+4.5%。",
+      "4": "移動速度+6%。",
+      "5": "移動速度+7.5%。"
     }
   },
   "priest2P2": {
     "name": "嘆願",
     "description": {
-      "1": "+3 de rapidez de casteo.",
-      "2": "+6 de rapidez de casteo.",
-      "3": "+9 de rapidez de casteo.",
-      "4": "+12 de rapidez de casteo.",
-      "5": "+15 de rapidez de casteo."
+      "1": "詠唱速度+3。",
+      "2": "詠唱速度+6。",
+      "3": "詠唱速度+9。",
+      "4": "詠唱速度+12。",
+      "5": "詠唱速度+15。"
     }
   },
   "priest2P3": {
@@ -7494,11 +7494,11 @@
   "priest2P4": {
     "name": "聖なる沈黙",
     "description": {
-      "1": "+2% de aturdir al golpear.",
-      "2": "+4% de aturdir al golpear.",
-      "3": "+6% de aturdir al golpear.",
-      "4": "+8% de aturdir al golpear.",
-      "5": "+10% de aturdir al golpear."
+      "1": "命中時にスタンさせる確率+2%。",
+      "2": "命中時にスタンさせる確率+4%。",
+      "3": "命中時にスタンさせる確率+6%。",
+      "4": "命中時にスタンさせる確率+8%。",
+      "5": "命中時にスタンさせる確率+10%。"
     }
   },
   "priest2P5": {
@@ -7662,11 +7662,11 @@
   "rogue0P1": {
     "name": "軽い足",
     "description": {
-      "1": "+1,5% de velocidad de movimiento.",
-      "2": "+3% de velocidad de movimiento.",
-      "3": "+4,5% de velocidad de movimiento.",
-      "4": "+6% de velocidad de movimiento.",
-      "5": "+7,5% de velocidad de movimiento."
+      "1": "移動速度+1.5%。",
+      "2": "移動速度+3%。",
+      "3": "移動速度+4.5%。",
+      "4": "移動速度+6%。",
+      "5": "移動速度+7.5%。"
     }
   },
   "rogue0P2": {
@@ -8078,11 +8078,11 @@
   "rogue2P3": {
     "name": "トンネルドライブ",
     "description": {
-      "1": "+1,5% de velocidad de movimiento.",
-      "2": "+3% de velocidad de movimiento.",
-      "3": "+4,5% de velocidad de movimiento.",
-      "4": "+6% de velocidad de movimiento.",
-      "5": "+7,5% de velocidad de movimiento."
+      "1": "移動速度+1.5%。",
+      "2": "移動速度+3%。",
+      "3": "移動速度+4.5%。",
+      "4": "移動速度+6%。",
+      "5": "移動速度+7.5%。"
     }
   },
   "rogue2P4": {
@@ -8266,11 +8266,11 @@
   "sage0P2": {
     "name": "叡智",
     "description": {
-      "1": "+3 de rapidez de casteo.",
-      "2": "+6 de rapidez de casteo.",
-      "3": "+9 de rapidez de casteo.",
-      "4": "+12 de rapidez de casteo.",
-      "5": "+15 de rapidez de casteo."
+      "1": "詠唱速度+3。",
+      "2": "詠唱速度+6。",
+      "3": "詠唱速度+9。",
+      "4": "詠唱速度+12。",
+      "5": "詠唱速度+15。"
     }
   },
   "sage0P3": {
@@ -8642,11 +8642,11 @@
   "sage2P0": {
     "name": "学者の歩み",
     "description": {
-      "1": "+2% de velocidad de movimiento.",
-      "2": "+4% de velocidad de movimiento.",
-      "3": "+6% de velocidad de movimiento.",
-      "4": "+8% de velocidad de movimiento.",
-      "5": "+10% de velocidad de movimiento."
+      "1": "移動速度+2%。",
+      "2": "移動速度+4%。",
+      "3": "移動速度+6%。",
+      "4": "移動速度+8%。",
+      "5": "移動速度+10%。"
     }
   },
   "sage2P1": {
@@ -8839,11 +8839,11 @@
   "soulLinker0P0": {
     "name": "集中した魂",
     "description": {
-      "1": "+3 de rapidez de casteo.",
-      "2": "+6 de rapidez de casteo.",
-      "3": "+9 de rapidez de casteo.",
-      "4": "+12 de rapidez de casteo.",
-      "5": "+15 de rapidez de casteo."
+      "1": "詠唱速度+3。",
+      "2": "詠唱速度+6。",
+      "3": "詠唱速度+9。",
+      "4": "詠唱速度+12。",
+      "5": "詠唱速度+15。"
     }
   },
   "soulLinker0P1": {
@@ -9057,11 +9057,11 @@
   "soulLinker1P2": {
     "name": "ハンターの魂",
     "description": {
-      "1": "+4% de velocidad de proyectil.",
-      "2": "+8% de velocidad de proyectil.",
-      "3": "+12% de velocidad de proyectil.",
-      "4": "+16% de velocidad de proyectil.",
-      "5": "+20% de velocidad de proyectil."
+      "1": "弾速+4%。",
+      "2": "弾速+8%。",
+      "3": "弾速+12%。",
+      "4": "弾速+16%。",
+      "5": "弾速+20%。"
     }
   },
   "soulLinker1P3": {
@@ -9229,7 +9229,7 @@
   "soulLinker1S2bf": {
     "name": "ソウルリンカーの魂",
     "description": {
-      "1": "+5% de daño, +20 HP máximo, +5 de Celeridad."
+      "1": "ダメージ+5%、最大HP+20、ヘイスト+5。"
     }
   },
   "soulLinker2P0": {
@@ -9641,21 +9641,21 @@
   "starGladiator1P1": {
     "name": "月の歩み",
     "description": {
-      "1": "+1,5% de velocidad de movimiento.",
-      "2": "+3% de velocidad de movimiento.",
-      "3": "+4,5% de velocidad de movimiento.",
-      "4": "+6% de velocidad de movimiento.",
-      "5": "+7,5% de velocidad de movimiento."
+      "1": "移動速度+1.5%。",
+      "2": "移動速度+3%。",
+      "3": "移動速度+4.5%。",
+      "4": "移動速度+6%。",
+      "5": "移動速度+7.5%。"
     }
   },
   "starGladiator1P2": {
     "name": "月の蹴り",
     "description": {
-      "1": "+5% de daño en los ataques básicos.",
-      "2": "+10% de daño en los ataques básicos.",
-      "3": "+15% de daño en los ataques básicos.",
-      "4": "+20% de daño en los ataques básicos.",
-      "5": "+25% de daño en los ataques básicos."
+      "1": "通常攻撃のダメージ+5%。",
+      "2": "通常攻撃のダメージ+10%。",
+      "3": "通常攻撃のダメージ+15%。",
+      "4": "通常攻撃のダメージ+20%。",
+      "5": "通常攻撃のダメージ+25%。"
     }
   },
   "starGladiator1P3": {
@@ -9879,11 +9879,11 @@
   "starGladiator2P5": {
     "name": "彗星",
     "description": {
-      "1": "+1,5% de velocidad de movimiento.",
-      "2": "+3% de velocidad de movimiento.",
-      "3": "+4,5% de velocidad de movimiento.",
-      "4": "+6% de velocidad de movimiento.",
-      "5": "+7,5% de velocidad de movimiento."
+      "1": "移動速度+1.5%。",
+      "2": "移動速度+3%。",
+      "3": "移動速度+4.5%。",
+      "4": "移動速度+6%。",
+      "5": "移動速度+7.5%。"
     }
   },
   "starGladiator2P6": {
@@ -10072,9 +10072,9 @@
   "swordsman0Lethal": {
     "name": "必殺の精度",
     "description": {
-      "1": "+1% de crítico, +5% de daño crítico.",
-      "2": "+2% de crítico, +10% de daño crítico.",
-      "3": "+3% de crítico, +15% de daño crítico."
+      "1": "クリティカル+1%、クリティカルダメージ+5%。",
+      "2": "クリティカル+2%、クリティカルダメージ+10%。",
+      "3": "クリティカル+3%、クリティカルダメージ+15%。"
     }
   },
   "swordsman0MagnumCd": {
@@ -10156,23 +10156,23 @@
   "swordsman0WarriorReach": {
     "name": "戦士の間合い",
     "description": {
-      "1": "+10% de alcance cuerpo a cuerpo, +2% de daño.",
-      "2": "+20% de alcance cuerpo a cuerpo, +4% de daño."
+      "1": "近接射程+10%、ダメージ+2%。",
+      "2": "近接射程+20%、ダメージ+4%。"
     }
   },
   "swordsman0WeaponMastery": {
     "name": "武器マスタリー",
     "description": {
-      "1": "+3% de ATK cuerpo a cuerpo.",
-      "2": "+6% de ATK cuerpo a cuerpo.",
-      "3": "+9% de ATK cuerpo a cuerpo."
+      "1": "近接ATK+3%。",
+      "2": "近接ATK+6%。",
+      "3": "近接ATK+9%。"
     }
   },
   "swordsman1Adrenaline": {
     "name": "アドレナリン",
     "description": {
-      "1": "Tus skills de área hacen un 15% más de daño.",
-      "2": "Tus skills de área hacen un 30% más de daño."
+      "1": "範囲スキルのダメージ+15%。",
+      "2": "範囲スキルのダメージ+30%。"
     }
   },
   "swordsman1AutoBerserk": {
@@ -10209,8 +10209,8 @@
   "swordsman1Charge": {
     "name": "突撃",
     "description": {
-      "1": "+3% de velocidad de movimiento.",
-      "2": "+6% de velocidad de movimiento."
+      "1": "移動速度+3%。",
+      "2": "移動速度+6%。"
     }
   },
   "swordsman1Cleave": {
@@ -10263,36 +10263,36 @@
   "swordsman1Frenzy": {
     "name": "狂乱",
     "description": {
-      "1": "+2,5% de ATK cuerpo a cuerpo.",
-      "2": "+5% de ATK cuerpo a cuerpo.",
-      "3": "+7,5% de ATK cuerpo a cuerpo.",
-      "4": "+10% de ATK cuerpo a cuerpo.",
-      "5": "+12,5% de ATK cuerpo a cuerpo."
+      "1": "近接ATK+2.5%。",
+      "2": "近接ATK+5%。",
+      "3": "近接ATK+7.5%。",
+      "4": "近接ATK+10%。",
+      "5": "近接ATK+12.5%。"
     }
   },
   "swordsman1Quicken": {
     "name": "ツーハンドクイッケン",
     "description": {
-      "1": "+10 de Celeridad en los ataques básicos.",
-      "2": "+20 de Celeridad en los ataques básicos.",
-      "3": "+30 de Celeridad en los ataques básicos."
+      "1": "通常攻撃のヘイスト+10。",
+      "2": "通常攻撃のヘイスト+20。",
+      "3": "通常攻撃のヘイスト+30。"
     }
   },
   "swordsman1Relentless": {
     "name": "容赦なき刃",
     "description": {
-      "1": "+8% de daño en los ataques básicos.",
-      "2": "+16% de daño en los ataques básicos.",
-      "3": "+24% de daño en los ataques básicos.",
-      "4": "+32% de daño en los ataques básicos.",
-      "5": "+40% de daño en los ataques básicos."
+      "1": "通常攻撃のダメージ+8%。",
+      "2": "通常攻撃のダメージ+16%。",
+      "3": "通常攻撃のダメージ+24%。",
+      "4": "通常攻撃のダメージ+32%。",
+      "5": "通常攻撃のダメージ+40%。"
     }
   },
   "swordsman1Roar": {
     "name": "咆哮",
     "description": {
-      "1": "+2% de daño, +2% de velocidad de movimiento.",
-      "2": "+4% de daño, +4% de velocidad de movimiento."
+      "1": "ダメージ+2%、移動速度+2%。",
+      "2": "ダメージ+4%、移動速度+4%。"
     }
   },
   "swordsman1SteelFury": {
@@ -10382,8 +10382,8 @@
   "swordsman2Presence": {
     "name": "威圧",
     "description": {
-      "1": "+5% de aturdir al golpear.",
-      "2": "+10% de aturdir al golpear."
+      "1": "命中時にスタンさせる確率+5%。",
+      "2": "命中時にスタンさせる確率+10%。"
     }
   },
   "swordsman2ProvokeArea": {
@@ -10476,19 +10476,19 @@
   "taekwon0Lightness": {
     "name": "軽さ",
     "description": {
-      "1": "+1,5% de velocidad de movimiento.",
-      "2": "+3% de velocidad de movimiento.",
-      "3": "+4,5% de velocidad de movimiento."
+      "1": "移動速度+1.5%。",
+      "2": "移動速度+3%。",
+      "3": "移動速度+4.5%。"
     }
   },
   "taekwon0MildWind": {
     "name": "柔らかな風",
     "description": {
-      "1": "+1,5% de área, +0,5% de crítico.",
-      "2": "+3% de área, +1% de crítico.",
-      "3": "+4,5% de área, +1,5% de crítico.",
-      "4": "+6% de área, +2% de crítico.",
-      "5": "+7,5% de área, +2,5% de crítico."
+      "1": "範囲+1.5%、クリティカル+0.5%。",
+      "2": "範囲+3%、クリティカル+1%。",
+      "3": "範囲+4.5%、クリティカル+1.5%。",
+      "4": "範囲+6%、クリティカル+2%。",
+      "5": "範囲+7.5%、クリティカル+2.5%。"
     }
   },
   "taekwon0RoundArea": {
@@ -10517,9 +10517,9 @@
   "taekwon0StormEye": {
     "name": "台風の目",
     "description": {
-      "1": "+2% de daño, +1% de crítico.",
-      "2": "+4% de daño, +2% de crítico.",
-      "3": "+6% de daño, +3% de crítico."
+      "1": "ダメージ+2%、クリティカル+1%。",
+      "2": "ダメージ+4%、クリティカル+2%。",
+      "3": "ダメージ+6%、クリティカル+3%。"
     }
   },
   "taekwon0TornadoCd": {
@@ -10549,8 +10549,8 @@
   "taekwon0Warm": {
     "name": "暖かい風",
     "description": {
-      "1": "+2% de área, +2% de daño.",
-      "2": "+4% de área, +4% de daño."
+      "1": "範囲+2%、ダメージ+2%。",
+      "2": "範囲+4%、ダメージ+4%。"
     }
   },
   "taekwon0Whirl": {
@@ -10617,31 +10617,31 @@
   "taekwon1Devil": {
     "name": "悪魔",
     "description": {
-      "1": "+1% de crítico, +5% de daño crítico.",
-      "2": "+2% de crítico, +10% de daño crítico."
+      "1": "クリティカル+1%、クリティカルダメージ+5%。",
+      "2": "クリティカル+2%、クリティカルダメージ+10%。"
     }
   },
   "taekwon1Feeling": {
     "name": "感知",
     "description": {
-      "1": "+4% de daño a jefes y no-muertos, +1% de daño.",
-      "2": "+8% de daño a jefes y no-muertos, +2% de daño."
+      "1": "ボスと不死種族へのダメージ+4%、ダメージ+1%。",
+      "2": "ボスと不死種族へのダメージ+8%、ダメージ+2%。"
     }
   },
   "taekwon1Fist": {
     "name": "鋼の拳",
     "description": {
-      "1": "+6% de daño en los ataques básicos.",
-      "2": "+12% de daño en los ataques básicos.",
-      "3": "+18% de daño en los ataques básicos."
+      "1": "通常攻撃のダメージ+6%。",
+      "2": "通常攻撃のダメージ+12%。",
+      "3": "通常攻撃のダメージ+18%。"
     }
   },
   "taekwon1Flying": {
     "name": "飛び蹴り",
     "description": {
-      "1": "+5 de Celeridad en los ataques básicos.",
-      "2": "+10 de Celeridad en los ataques básicos.",
-      "3": "+15 de Celeridad en los ataques básicos."
+      "1": "通常攻撃のヘイスト+5。",
+      "2": "通常攻撃のヘイスト+10。",
+      "3": "通常攻撃のヘイスト+15。"
     }
   },
   "taekwon1HeelArea": {
@@ -10705,8 +10705,8 @@
   "taekwon2Comfort": {
     "name": "安楽",
     "description": {
-      "1": "-2% de daño recibido, +0,2 HP/s.",
-      "2": "-4% de daño recibido, +0,4 HP/s."
+      "1": "被ダメージ-2%、秒間HP回復+0.2。",
+      "2": "被ダメージ-4%、秒間HP回復+0.4。"
     }
   },
   "taekwon2Dodge": {
@@ -10728,15 +10728,15 @@
   "taekwon2IronBody": {
     "name": "鉄の体",
     "description": {
-      "1": "+0,5 de armadura, +5 HP máximo.",
-      "2": "+1 de armadura, +10 HP máximo."
+      "1": "防御力+0.5、最大HP+5。",
+      "2": "防御力+1、最大HP+10。"
     }
   },
   "taekwon2Knowledge": {
     "name": "知識",
     "description": {
-      "1": "+2% de velocidad de movimiento, +1% de Flee.",
-      "2": "+4% de velocidad de movimiento, +2% de Flee."
+      "1": "移動速度+2%、回避+1%。",
+      "2": "移動速度+4%、回避+2%。"
     }
   },
   "taekwon2Meditation": {
@@ -10787,8 +10787,8 @@
   "taekwon2Stride": {
     "name": "大股",
     "description": {
-      "1": "+2% de velocidad de movimiento.",
-      "2": "+4% de velocidad de movimiento."
+      "1": "移動速度+2%。",
+      "2": "移動速度+4%。"
     }
   },
   "taekwon2Temper": {
@@ -10836,11 +10836,11 @@
   "thief0Edp": {
     "name": "エンチャントデッドリーポイズン",
     "description": {
-      "1": "Todos tus venenos duran 1 s más.",
-      "2": "Todos tus venenos duran 2 s más.",
-      "3": "Todos tus venenos duran 3 s más.",
-      "4": "Todos tus venenos duran 4 s más.",
-      "5": "Todos tus venenos duran 5 s más."
+      "1": "すべての毒の持続時間が1秒延長される。",
+      "2": "すべての毒の持続時間が2秒延長される。",
+      "3": "すべての毒の持続時間が3秒延長される。",
+      "4": "すべての毒の持続時間が4秒延長される。",
+      "5": "すべての毒の持続時間が5秒延長される。"
     }
   },
   "thief0EnvenomCd": {
@@ -10854,9 +10854,9 @@
   "thief0EnvenomDmg": {
     "name": "毒の刃",
     "description": {
-      "1": "Los enemigos envenenados van un 2% más lentos.",
-      "2": "Los enemigos envenenados van un 4% más lentos.",
-      "3": "Los enemigos envenenados van un 6% más lentos."
+      "1": "毒状態の敵の移動速度-2%。",
+      "2": "毒状態の敵の移動速度-4%。",
+      "3": "毒状態の敵の移動速度-6%。"
     }
   },
   "thief0Fan": {
@@ -10888,27 +10888,27 @@
   "thief0PoisonReact": {
     "name": "毒の反応",
     "description": {
-      "1": "Los enemigos envenenados reciben un 1% más de daño de todo.",
-      "2": "Los enemigos envenenados reciben un 2% más de daño de todo.",
-      "3": "Los enemigos envenenados reciben un 3% más de daño de todo."
+      "1": "毒状態の敵が受けるすべてのダメージ+1%。",
+      "2": "毒状態の敵が受けるすべてのダメージ+2%。",
+      "3": "毒状態の敵が受けるすべてのダメージ+3%。"
     }
   },
   "thief0Potent": {
     "name": "強力な毒",
     "description": {
-      "1": "Tus venenos duran un 10% menos y hacen el mismo daño total en ese tiempo.",
-      "2": "Tus venenos duran un 20% menos y hacen el mismo daño total en ese tiempo.",
-      "3": "Tus venenos duran un 30% menos y hacen el mismo daño total en ese tiempo."
+      "1": "毒の持続時間が10%短くなる。総ダメージは同じ。",
+      "2": "毒の持続時間が20%短くなる。総ダメージは同じ。",
+      "3": "毒の持続時間が30%短くなる。総ダメージは同じ。"
     }
   },
   "thief0Toxicology": {
     "name": "毒物学",
     "description": {
-      "1": "+4% de daño de todos tus venenos.",
-      "2": "+8% de daño de todos tus venenos.",
-      "3": "+12% de daño de todos tus venenos.",
-      "4": "+16% de daño de todos tus venenos.",
-      "5": "+20% de daño de todos tus venenos."
+      "1": "すべての毒のダメージ+4%。",
+      "2": "すべての毒のダメージ+8%。",
+      "3": "すべての毒のダメージ+12%。",
+      "4": "すべての毒のダメージ+16%。",
+      "5": "すべての毒のダメージ+20%。"
     }
   },
   "thief0Toxin": {
@@ -10948,11 +10948,11 @@
   "thief1Dagger": {
     "name": "ブレイドマスタリー",
     "description": {
-      "1": "+4% de daño en los ataques básicos. Con daga o katar, tu ataque básico escala un 10% mejor con el ATK.",
-      "2": "+8% de daño en los ataques básicos. Con daga o katar, tu ataque básico escala un 20% mejor con el ATK.",
-      "3": "+12% de daño en los ataques básicos. Con daga o katar, tu ataque básico escala un 30% mejor con el ATK.",
-      "4": "+16% de daño en los ataques básicos. Con daga o katar, tu ataque básico escala un 40% mejor con el ATK.",
-      "5": "+20% de daño en los ataques básicos. Con daga o katar, tu ataque básico escala un 50% mejor con el ATK."
+      "1": "通常攻撃のダメージ+4%。短剣かカタールの装備時、通常攻撃のATKによるダメージ上昇率が10%増える。",
+      "2": "通常攻撃のダメージ+8%。短剣かカタールの装備時、通常攻撃のATKによるダメージ上昇率が20%増える。",
+      "3": "通常攻撃のダメージ+12%。短剣かカタールの装備時、通常攻撃のATKによるダメージ上昇率が30%増える。",
+      "4": "通常攻撃のダメージ+16%。短剣かカタールの装備時、通常攻撃のATKによるダメージ上昇率が40%増える。",
+      "5": "通常攻撃のダメージ+20%。短剣かカタールの装備時、通常攻撃のATKによるダメージ上昇率が50%増える。"
     }
   },
   "thief1DoubleAttack": {
@@ -10990,17 +10990,17 @@
   "thief1QuickHands": {
     "name": "早業",
     "description": {
-      "1": "+2 de Celeridad en los ataques básicos.",
-      "2": "+4 de Celeridad en los ataques básicos.",
-      "3": "+6 de Celeridad en los ataques básicos.",
-      "4": "+8 de Celeridad en los ataques básicos.",
-      "5": "+10 de Celeridad en los ataques básicos."
+      "1": "通常攻撃のヘイスト+2。",
+      "2": "通常攻撃のヘイスト+4。",
+      "3": "通常攻撃のヘイスト+6。",
+      "4": "通常攻撃のヘイスト+8。",
+      "5": "通常攻撃のヘイスト+10。"
     }
   },
   "thief1Raid": {
     "name": "卑劣な薙ぎ払い",
     "description": {
-      "1": "Tus ataques básicos cuerpo a cuerpo golpean en cono: todos los enemigos que tienes delante, a su alcance, reciben el golpe completo, y el enemigo al que apuntas, un 60% más."
+      "1": "近接通常攻撃が扇形になる。射程内の前方の敵すべてに通常どおりのダメージを与え、狙った敵にはさらに60%のダメージを与える。"
     }
   },
   "thief1Reflexes": {
@@ -11188,11 +11188,11 @@
   "thief2Stealth": {
     "name": "隠密",
     "description": {
-      "1": "+1,5% de velocidad de movimiento.",
-      "2": "+3% de velocidad de movimiento.",
-      "3": "+4,5% de velocidad de movimiento.",
-      "4": "+6% de velocidad de movimiento.",
-      "5": "+7,5% de velocidad de movimiento."
+      "1": "移動速度+1.5%。",
+      "2": "移動速度+3%。",
+      "3": "移動速度+4.5%。",
+      "4": "移動速度+6%。",
+      "5": "移動速度+7.5%。"
     }
   },
   "thief2StepCd": {
@@ -11215,9 +11215,9 @@
   "thief2Tough": {
     "name": "なめし革の肌",
     "description": {
-      "1": "+0,4 de armadura, +1% de daño.",
-      "2": "+0,8 de armadura, +2% de daño.",
-      "3": "+1,2 de armadura, +3% de daño."
+      "1": "防御力+0.4、ダメージ+1%。",
+      "2": "防御力+0.8、ダメージ+2%。",
+      "3": "防御力+1.2、ダメージ+3%。"
     }
   },
   "wizard0P0": {
@@ -11441,11 +11441,11 @@
   "wizard1P2": {
     "name": "氷の心",
     "description": {
-      "1": "+3 de rapidez de casteo.",
-      "2": "+6 de rapidez de casteo.",
-      "3": "+9 de rapidez de casteo.",
-      "4": "+12 de rapidez de casteo.",
-      "5": "+15 de rapidez de casteo."
+      "1": "詠唱速度+3。",
+      "2": "詠唱速度+6。",
+      "3": "詠唱速度+9。",
+      "4": "詠唱速度+12。",
+      "5": "詠唱速度+15。"
     }
   },
   "wizard1P3": {
@@ -11639,11 +11639,11 @@
   "wizard2P2": {
     "name": "高速詠唱",
     "description": {
-      "1": "+3 de rapidez de casteo.",
-      "2": "+6 de rapidez de casteo.",
-      "3": "+9 de rapidez de casteo.",
-      "4": "+12 de rapidez de casteo.",
-      "5": "+15 de rapidez de casteo."
+      "1": "詠唱速度+3。",
+      "2": "詠唱速度+6。",
+      "3": "詠唱速度+9。",
+      "4": "詠唱速度+12。",
+      "5": "詠唱速度+15。"
     }
   },
   "wizard2P3": {
@@ -12130,25 +12130,25 @@
     "weaponSeparator": "か"
   },
   "weapon": {
-    "axe": "Hacha",
-    "book": "Libro",
-    "bow": "Arco",
-    "dagger": "Daga",
+    "axe": "斧",
+    "book": "本",
+    "bow": "弓",
+    "dagger": "短剣",
     "gatling": "Shuriken",
-    "instrument": "Instrumento",
+    "instrument": "楽器",
     "katar": "カタール",
-    "knuckle": "Nudillo",
-    "mace": "Maza",
-    "pistol": "Pistola",
-    "rifle": "Rifle",
+    "knuckle": "ナックル",
+    "mace": "メイス",
+    "pistol": "ピストル",
+    "rifle": "ライフル",
     "shotgun": "ショットガン",
     "spear": "槍",
-    "staff": "Bastón",
-    "sword": "Espada",
-    "twoHandAxe": "Hacha 2M",
-    "twoHandSpear": "Lanza 2M",
-    "twoHandSword": "Espada 2M",
-    "whip": "Látigo"
+    "staff": "杖",
+    "sword": "片手剣",
+    "twoHandAxe": "両手斧",
+    "twoHandSpear": "両手槍",
+    "twoHandSword": "両手剣",
+    "whip": "鞭"
   },
   "wizardBranch0": {
     "description": "メテオストームとファイアーピラー：空も大地も燃え上がる。",

@@ -1365,7 +1365,7 @@
     "tridenteGiratorio": "迴旋三叉戟",
     "tesoroDelRey": "國王的寶藏",
     "cercoReal": "王家包圍",
-    "barridoDelTridente": "Barrido del tridente",
+    "barridoDelTridente": "三叉戟橫掃",
     "saltoLunar": "月之跳躍",
     "embestida": "衝鋒",
     "lunaLlena": "滿月",
@@ -1536,7 +1536,7 @@
   },
   "damagePart": {
     "bolt": "Bolt",
-    "centinela": "Centinela",
+    "centinela": "哨兵",
     "combustion": "燃燒",
     "cono": "錐形",
     "contraataque": "反擊",

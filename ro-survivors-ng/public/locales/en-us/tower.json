@@ -54,7 +54,7 @@
     },
     "boss": {
       "name": "Damage to bosses and elites",
-      "replayName": "Daño a jefes y élites"
+      "replayName": "Damage to bosses and elites"
     },
     "dot": {
       "name": "Damage over time"
@@ -64,7 +64,7 @@
     },
     "cast": {
       "name": "Cast speed",
-      "replayName": "Rapidez de casteo"
+      "replayName": "Cast speed"
     },
     "double": {
       "name": "Double cast"
@@ -74,30 +74,30 @@
     },
     "reach": {
       "name": "Melee reach",
-      "replayName": "Alcance cuerpo a cuerpo"
+      "replayName": "Melee reach"
     },
     "targets": {
       "name": "Targets",
-      "replayName": "Objetivos"
+      "replayName": "Targets"
     },
     "proj": {
       "name": "Projectiles"
     },
     "repeat": {
       "name": "Pulses",
-      "replayName": "Pulsos"
+      "replayName": "Pulses"
     },
     "pierce": {
       "name": "Pierce",
-      "replayName": "Penetración"
+      "replayName": "Pierce"
     },
     "hp": {
       "name": "Max HP",
-      "replayName": "Vida máxima"
+      "replayName": "Max HP"
     },
     "guard": {
       "name": "Toughness",
-      "replayName": "Aguante"
+      "replayName": "Toughness"
     },
     "flee": {
       "name": "Dodge"
@@ -107,7 +107,7 @@
     },
     "lifesteal": {
       "name": "Lifesteal",
-      "replayName": "Robo de vida"
+      "replayName": "Lifesteal"
     },
     "speed": {
       "name": "Speed"

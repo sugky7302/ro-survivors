@@ -12,34 +12,34 @@
   "acolyte0AquaArea": {
     "name": "Poça Ampla",
     "description": {
-      "1": "+8% de área en Aqua Benedicta.",
-      "2": "+16% de área en Aqua Benedicta.",
-      "3": "+24% de área en Aqua Benedicta."
+      "1": "+8% de área em Aqua Benedicta.",
+      "2": "+16% de área em Aqua Benedicta.",
+      "3": "+24% de área em Aqua Benedicta."
     }
   },
   "acolyte0AquaDmg": {
     "name": "Água Benta",
     "description": {
-      "1": "+6% de daño en Aqua Benedicta.",
-      "2": "+12% de daño en Aqua Benedicta.",
-      "3": "+18% de daño en Aqua Benedicta.",
-      "4": "+24% de daño en Aqua Benedicta.",
-      "5": "+30% de daño en Aqua Benedicta."
+      "1": "+6% de dano em Aqua Benedicta.",
+      "2": "+12% de dano em Aqua Benedicta.",
+      "3": "+18% de dano em Aqua Benedicta.",
+      "4": "+24% de dano em Aqua Benedicta.",
+      "5": "+30% de dano em Aqua Benedicta."
     }
   },
   "acolyte0AquaHeal": {
     "name": "Água Viva",
     "description": {
-      "1": "Aqua Benedicta cura un 5% más.",
-      "2": "Aqua Benedicta cura un 10% más.",
-      "3": "Aqua Benedicta cura un 15% más."
+      "1": "Aqua Benedicta cura 5% a mais.",
+      "2": "Aqua Benedicta cura 10% a mais.",
+      "3": "Aqua Benedicta cura 15% a mais."
     }
   },
   "acolyte0AquaSlow": {
     "name": "Poça Sagrada",
     "description": {
-      "1": "Empiezas la partida con Aqua Benedicta. Aqua Benedicta ralentiza 0,5 s a los que lo pisan.",
-      "2": "Empiezas la partida con Aqua Benedicta. Aqua Benedicta ralentiza 1 s a los que lo pisan."
+      "1": "Você começa a partida com Aqua Benedicta. A habilidade desacelera por 0,5 s quem estiver na área.",
+      "2": "Você começa a partida com Aqua Benedicta. A habilidade desacelera por 1 s quem estiver na área."
     }
   },
   "acolyte0Assumptio": {
@@ -75,11 +75,11 @@
   "acolyte0DivineProtection": {
     "name": "Proteção Divina",
     "description": {
-      "1": "+4 HP máximo, -0,5% de daño recibido.",
-      "2": "+8 HP máximo, -1% de daño recibido.",
-      "3": "+12 HP máximo, -1,5% de daño recibido.",
-      "4": "+16 HP máximo, -2% de daño recibido.",
-      "5": "+20 HP máximo, -2,5% de daño recibido."
+      "1": "+4 HP máximo, -0,5% de dano recebido.",
+      "2": "+8 HP máximo, -1% de dano recebido.",
+      "3": "+12 HP máximo, -1,5% de dano recebido.",
+      "4": "+16 HP máximo, -2% de dano recebido.",
+      "5": "+20 HP máximo, -2,5% de dano recebido."
     }
   },
   "acolyte0Fountain": {
@@ -150,19 +150,19 @@
   "acolyte1CrucisArea": {
     "name": "Cruz Ampla",
     "description": {
-      "1": "+8% de área en Signum Crucis.",
-      "2": "+16% de área en Signum Crucis.",
-      "3": "+24% de área en Signum Crucis."
+      "1": "+8% de área em Signum Crucis.",
+      "2": "+16% de área em Signum Crucis.",
+      "3": "+24% de área em Signum Crucis."
     }
   },
   "acolyte1CrucisDmg": {
     "name": "Cruz Ardente",
     "description": {
-      "1": "+6% de daño en Signum Crucis.",
-      "2": "+12% de daño en Signum Crucis.",
-      "3": "+18% de daño en Signum Crucis.",
-      "4": "+24% de daño en Signum Crucis.",
-      "5": "+30% de daño en Signum Crucis."
+      "1": "+6% de dano em Signum Crucis.",
+      "2": "+12% de dano em Signum Crucis.",
+      "3": "+18% de dano em Signum Crucis.",
+      "4": "+24% de dano em Signum Crucis.",
+      "5": "+30% de dano em Signum Crucis."
     }
   },
   "acolyte1CrucisDur": {
@@ -269,16 +269,16 @@
   "acolyte1Suffragium": {
     "name": "Suffragium",
     "description": {
-      "1": "+5 de rapidez de casteo.",
-      "2": "+10 de rapidez de casteo.",
-      "3": "+15 de rapidez de casteo."
+      "1": "+5 de velocidade de conjuração.",
+      "2": "+10 de velocidade de conjuração.",
+      "3": "+15 de velocidade de conjuração."
     }
   },
   "acolyte1Zeal": {
     "name": "Zelo",
     "description": {
-      "1": "+2% de daño, +4 de Celeridad.",
-      "2": "+4% de daño, +8 de Celeridad."
+      "1": "+2% de dano, +4 de Aceleração.",
+      "2": "+4% de dano, +8 de Aceleração."
     }
   },
   "acolyte2BlessProc": {
@@ -298,15 +298,15 @@
   "acolyte2FaithPower": {
     "name": "Força da Fé",
     "description": {
-      "1": "+6% de ATK cuerpo a cuerpo.",
-      "2": "+12% de ATK cuerpo a cuerpo."
+      "1": "+6% de ATQ corpo a corpo.",
+      "2": "+12% de ATQ corpo a corpo."
     }
   },
   "acolyte2Fervor": {
     "name": "Fervor",
     "description": {
-      "1": "Golpe sagrado bendice 1 ataque básico más.",
-      "2": "Golpe sagrado bendice 2 ataques básicos más."
+      "1": "Golpe Sagrado abençoa mais 1 ataque básico.",
+      "2": "Golpe Sagrado abençoa mais 2 ataques básicos."
     }
   },
   "acolyte2HolyRhythm": {
@@ -320,17 +320,17 @@
   "acolyte2HolySweep": {
     "name": "Varredura Sagrada",
     "description": {
-      "1": "Tus ataques básicos cuerpo a cuerpo golpean en cono: todos los enemigos que tienes delante, a su alcance, reciben el golpe completo, y el enemigo al que apuntas, un 60% más."
+      "1": "Seus ataques básicos corpo a corpo atingem em cone. Cada inimigo à frente dentro do alcance recebe o dano integral, e o alvo mirado recebe 60% a mais."
     }
   },
   "acolyte2IncreaseAgi": {
     "name": "Aumentar Agilidade",
     "description": {
-      "1": "+1,5% de velocidad de movimiento, +1 de Celeridad.",
-      "2": "+3% de velocidad de movimiento, +2 de Celeridad.",
-      "3": "+4,5% de velocidad de movimiento, +3 de Celeridad.",
-      "4": "+6% de velocidad de movimiento, +4 de Celeridad.",
-      "5": "+7,5% de velocidad de movimiento, +5 de Celeridad."
+      "1": "+1,5% de velocidade de movimento, +1 de Aceleração.",
+      "2": "+3% de velocidade de movimento, +2 de Aceleração.",
+      "3": "+4,5% de velocidade de movimento, +3 de Aceleração.",
+      "4": "+6% de velocidade de movimento, +4 de Aceleração.",
+      "5": "+7,5% de velocidade de movimento, +5 de Aceleração."
     }
   },
   "acolyte2Investigate": {
@@ -360,11 +360,11 @@
   "acolyte2MaceMastery": {
     "name": "Perícia com Maça",
     "description": {
-      "1": "+6% de daño en los ataques básicos.",
-      "2": "+12% de daño en los ataques básicos.",
-      "3": "+18% de daño en los ataques básicos.",
-      "4": "+24% de daño en los ataques básicos.",
-      "5": "+30% de daño en los ataques básicos."
+      "1": "+6% de dano nos ataques básicos.",
+      "2": "+12% de dano nos ataques básicos.",
+      "3": "+18% de dano nos ataques básicos.",
+      "4": "+24% de dano nos ataques básicos.",
+      "5": "+30% de dano nos ataques básicos."
     }
   },
   "acolyte2RuwachCd": {
@@ -400,11 +400,11 @@
   "acolyte2SmiteDmg": {
     "name": "Golpe de Maça",
     "description": {
-      "1": "+6% de daño en Golpe sagrado.",
-      "2": "+12% de daño en Golpe sagrado.",
-      "3": "+18% de daño en Golpe sagrado.",
-      "4": "+24% de daño en Golpe sagrado.",
-      "5": "+30% de daño en Golpe sagrado."
+      "1": "+6% de dano em Golpe Sagrado.",
+      "2": "+12% de dano em Golpe Sagrado.",
+      "3": "+18% de dano em Golpe Sagrado.",
+      "4": "+24% de dano em Golpe Sagrado.",
+      "5": "+30% de dano em Golpe Sagrado."
     }
   },
   "acolyte2TripleAttack": {
@@ -835,11 +835,11 @@
   "alchemist2P2": {
     "name": "Elixir",
     "description": {
-      "1": "+1,5% de velocidad de movimiento.",
-      "2": "+3% de velocidad de movimiento.",
-      "3": "+4,5% de velocidad de movimiento.",
-      "4": "+6% de velocidad de movimiento.",
-      "5": "+7,5% de velocidad de movimiento."
+      "1": "+1,5% de velocidade de movimento.",
+      "2": "+3% de velocidade de movimento.",
+      "3": "+4,5% de velocidade de movimento.",
+      "4": "+6% de velocidade de movimento.",
+      "5": "+7,5% de velocidade de movimento."
     }
   },
   "alchemist2P3": {
@@ -1013,17 +1013,17 @@
   "archer0BowMastery": {
     "name": "Maestria com Arco",
     "description": {
-      "1": "+6% de daño en los ataques básicos.",
-      "2": "+12% de daño en los ataques básicos.",
-      "3": "+18% de daño en los ataques básicos."
+      "1": "+6% de dano nos ataques básicos.",
+      "2": "+12% de dano nos ataques básicos.",
+      "3": "+18% de dano nos ataques básicos."
     }
   },
   "archer0CoveringFire": {
     "name": "Disparo de Cobertura",
     "description": {
-      "1": "Empiezas la partida con Retirada. +8% de daño en Retirada.",
-      "2": "Empiezas la partida con Retirada. +16% de daño en Retirada.",
-      "3": "Empiezas la partida con Retirada. +24% de daño en Retirada."
+      "1": "Você começa a partida com Recuo. A habilidade recebe +8% de dano.",
+      "2": "Você começa a partida com Recuo. A habilidade recebe +16% de dano.",
+      "3": "Você começa a partida com Recuo. A habilidade recebe +24% de dano."
     }
   },
   "archer0DsCd": {
@@ -1068,11 +1068,11 @@
   "archer0Kiting": {
     "name": "Passo do Arqueiro",
     "description": {
-      "1": "+2% de velocidad de movimiento.",
-      "2": "+4% de velocidad de movimiento.",
-      "3": "+6% de velocidad de movimiento.",
-      "4": "+8% de velocidad de movimiento.",
-      "5": "+10% de velocidad de movimiento."
+      "1": "+2% de velocidade de movimento.",
+      "2": "+4% de velocidade de movimento.",
+      "3": "+6% de velocidade de movimento.",
+      "4": "+8% de velocidade de movimento.",
+      "5": "+10% de velocidade de movimento."
     }
   },
   "archer0OwlsEye": {
@@ -1088,15 +1088,15 @@
   "archer0Piercing": {
     "name": "Flecha Penetrante",
     "description": {
-      "1": "+20% de perforación en los ataques básicos."
+      "1": "+20% de chance de perfurar com ataques básicos."
     }
   },
   "archer0RetreatCd": {
     "name": "Recuo Rápido",
     "description": {
-      "1": "+6 de Celeridad en Retirada.",
-      "2": "+12 de Celeridad en Retirada.",
-      "3": "+18 de Celeridad en Retirada."
+      "1": "+6 de Aceleração em Recuo.",
+      "2": "+12 de Aceleração em Recuo.",
+      "3": "+18 de Aceleração em Recuo."
     }
   },
   "archer0Serrated": {
@@ -1122,8 +1122,8 @@
   "archer0VulturesEye": {
     "name": "Olhos de Águia",
     "description": {
-      "1": "+5% de velocidad de proyectil.",
-      "2": "+10% de velocidad de proyectil."
+      "1": "+5% de velocidade de projétil.",
+      "2": "+10% de velocidade de projétil."
     }
   },
   "archer0WeakPoint": {
@@ -1179,24 +1179,24 @@
   "archer1Embers": {
     "name": "Brasas",
     "description": {
-      "1": "+6 de Celeridad en Flecha ígnea.",
-      "2": "+12 de Celeridad en Flecha ígnea.",
-      "3": "+18 de Celeridad en Flecha ígnea."
+      "1": "+6 de Aceleração em Flecha de Fogo.",
+      "2": "+12 de Aceleração em Flecha de Fogo.",
+      "3": "+18 de Aceleração em Flecha de Fogo."
     }
   },
   "archer1FireArea": {
     "name": "Fogo Espalhado",
     "description": {
-      "1": "Empiezas la partida con Flecha ígnea. +8% de área en Flecha ígnea.",
-      "2": "Empiezas la partida con Flecha ígnea. +16% de área en Flecha ígnea.",
-      "3": "Empiezas la partida con Flecha ígnea. +24% de área en Flecha ígnea."
+      "1": "Você começa a partida com Flecha de Fogo. A habilidade recebe +8% de área.",
+      "2": "Você começa a partida com Flecha de Fogo. A habilidade recebe +16% de área.",
+      "3": "Você começa a partida com Flecha de Fogo. A habilidade recebe +24% de área."
     }
   },
   "archer1FireTargets": {
     "name": "Flechas de Fogo",
     "description": {
-      "1": "+1 objetivo en Flecha ígnea.",
-      "2": "+2 objetivos en Flecha ígnea."
+      "1": "+1 alvo em Flecha de Fogo.",
+      "2": "+2 alvos em Flecha de Fogo."
     }
   },
   "archer1Flow": {
@@ -1407,11 +1407,11 @@
   "assassin0P2": {
     "name": "Lâmina Dupla",
     "description": {
-      "1": "+5% de daño en los ataques básicos.",
-      "2": "+10% de daño en los ataques básicos.",
-      "3": "+15% de daño en los ataques básicos.",
-      "4": "+20% de daño en los ataques básicos.",
-      "5": "+25% de daño en los ataques básicos."
+      "1": "+5% de dano nos ataques básicos.",
+      "2": "+10% de dano nos ataques básicos.",
+      "3": "+15% de dano nos ataques básicos.",
+      "4": "+20% de dano nos ataques básicos.",
+      "5": "+25% de dano nos ataques básicos."
     }
   },
   "assassin0P3": {
@@ -1585,21 +1585,21 @@
   "assassin1P0": {
     "name": "Toxinas",
     "description": {
-      "1": "+4% de daño de todos tus venenos.",
-      "2": "+8% de daño de todos tus venenos.",
-      "3": "+12% de daño de todos tus venenos.",
-      "4": "+16% de daño de todos tus venenos.",
-      "5": "+20% de daño de todos tus venenos."
+      "1": "+4% de dano de todos os seus venenos.",
+      "2": "+8% de dano de todos os seus venenos.",
+      "3": "+12% de dano de todos os seus venenos.",
+      "4": "+16% de dano de todos os seus venenos.",
+      "5": "+20% de dano de todos os seus venenos."
     }
   },
   "assassin1P1": {
     "name": "Refletir Veneno",
     "description": {
-      "1": "Los enemigos envenenados reciben un 3% más de daño de todo.",
-      "2": "Los enemigos envenenados reciben un 6% más de daño de todo.",
-      "3": "Los enemigos envenenados reciben un 9% más de daño de todo.",
-      "4": "Los enemigos envenenados reciben un 12% más de daño de todo.",
-      "5": "Los enemigos envenenados reciben un 15% más de daño de todo."
+      "1": "Inimigos envenenados recebem 3% a mais de dano de todas as fontes.",
+      "2": "Inimigos envenenados recebem 6% a mais de dano de todas as fontes.",
+      "3": "Inimigos envenenados recebem 9% a mais de dano de todas as fontes.",
+      "4": "Inimigos envenenados recebem 12% a mais de dano de todas as fontes.",
+      "5": "Inimigos envenenados recebem 15% a mais de dano de todas as fontes."
     }
   },
   "assassin1P2": {
@@ -1615,11 +1615,11 @@
   "assassin1P3": {
     "name": "Paralisia",
     "description": {
-      "1": "Los enemigos envenenados van un 5% más lentos.",
-      "2": "Los enemigos envenenados van un 10% más lentos.",
-      "3": "Los enemigos envenenados van un 15% más lentos.",
-      "4": "Los enemigos envenenados van un 20% más lentos.",
-      "5": "Los enemigos envenenados van un 25% más lentos."
+      "1": "Inimigos envenenados se movem 5% mais devagar.",
+      "2": "Inimigos envenenados se movem 10% mais devagar.",
+      "3": "Inimigos envenenados se movem 15% mais devagar.",
+      "4": "Inimigos envenenados se movem 20% mais devagar.",
+      "5": "Inimigos envenenados se movem 25% mais devagar."
     }
   },
   "assassin1P4": {
@@ -1783,11 +1783,11 @@
   "assassin2P0": {
     "name": "Passo de Sombra",
     "description": {
-      "1": "+1,5% de velocidad de movimiento.",
-      "2": "+3% de velocidad de movimiento.",
-      "3": "+4,5% de velocidad de movimiento.",
-      "4": "+6% de velocidad de movimiento.",
-      "5": "+7,5% de velocidad de movimiento."
+      "1": "+1,5% de velocidade de movimento.",
+      "2": "+3% de velocidade de movimento.",
+      "3": "+4,5% de velocidade de movimento.",
+      "4": "+6% de velocidade de movimento.",
+      "5": "+7,5% de velocidade de movimento."
     }
   },
   "assassin2P1": {
@@ -1823,11 +1823,11 @@
   "assassin2P4": {
     "name": "Lâminas Finas",
     "description": {
-      "1": "+4% de velocidad de proyectil.",
-      "2": "+8% de velocidad de proyectil.",
-      "3": "+12% de velocidad de proyectil.",
-      "4": "+16% de velocidad de proyectil.",
-      "5": "+20% de velocidad de proyectil."
+      "1": "+4% de velocidade de projétil.",
+      "2": "+8% de velocidade de projétil.",
+      "3": "+12% de velocidade de projétil.",
+      "4": "+16% de velocidade de projétil.",
+      "5": "+20% de velocidade de projétil."
     }
   },
   "assassin2P5": {
@@ -2010,11 +2010,11 @@
   "bard0P3": {
     "name": "Ensaio",
     "description": {
-      "1": "+4% de velocidad de proyectil.",
-      "2": "+8% de velocidad de proyectil.",
-      "3": "+12% de velocidad de proyectil.",
-      "4": "+16% de velocidad de proyectil.",
-      "5": "+20% de velocidad de proyectil."
+      "1": "+4% de velocidade de projétil.",
+      "2": "+8% de velocidade de projétil.",
+      "3": "+12% de velocidade de projétil.",
+      "4": "+16% de velocidade de projétil.",
+      "5": "+20% de velocidade de projétil."
     }
   },
   "bard0P4": {
@@ -2228,11 +2228,11 @@
   "bard1P5": {
     "name": "Graça de Palco",
     "description": {
-      "1": "+1,5% de velocidad de movimiento.",
-      "2": "+3% de velocidad de movimiento.",
-      "3": "+4,5% de velocidad de movimiento.",
-      "4": "+6% de velocidad de movimiento.",
-      "5": "+7,5% de velocidad de movimiento."
+      "1": "+1,5% de velocidade de movimento.",
+      "2": "+3% de velocidade de movimento.",
+      "3": "+4,5% de velocidade de movimento.",
+      "4": "+6% de velocidade de movimento.",
+      "5": "+7,5% de velocidade de movimento."
     }
   },
   "bard1P6": {
@@ -2396,11 +2396,11 @@
   "bard2P2": {
     "name": "Crepúsculo Sangrento",
     "description": {
-      "1": "+1,5% de velocidad de movimiento.",
-      "2": "+3% de velocidad de movimiento.",
-      "3": "+4,5% de velocidad de movimiento.",
-      "4": "+6% de velocidad de movimiento.",
-      "5": "+7,5% de velocidad de movimiento."
+      "1": "+1,5% de velocidade de movimento.",
+      "2": "+3% de velocidade de movimento.",
+      "3": "+4,5% de velocidade de movimento.",
+      "4": "+6% de velocidade de movimento.",
+      "5": "+7,5% de velocidade de movimento."
     }
   },
   "bard2P3": {
@@ -2426,11 +2426,11 @@
   "bard2P5": {
     "name": "Piada Infame",
     "description": {
-      "1": "+2% de aturdir al golpear.",
-      "2": "+4% de aturdir al golpear.",
-      "3": "+6% de aturdir al golpear.",
-      "4": "+8% de aturdir al golpear.",
-      "5": "+10% de aturdir al golpear."
+      "1": "+2% de chance de atordoar ao acertar.",
+      "2": "+4% de chance de atordoar ao acertar.",
+      "3": "+6% de chance de atordoar ao acertar.",
+      "4": "+8% de chance de atordoar ao acertar.",
+      "5": "+10% de chance de atordoar ao acertar."
     }
   },
   "bard2P6": {
@@ -2594,11 +2594,11 @@
   "blacksmith0P2": {
     "name": "Braço Forte",
     "description": {
-      "1": "+5% de daño en los ataques básicos.",
-      "2": "+10% de daño en los ataques básicos.",
-      "3": "+15% de daño en los ataques básicos.",
-      "4": "+20% de daño en los ataques básicos.",
-      "5": "+25% de daño en los ataques básicos."
+      "1": "+5% de dano nos ataques básicos.",
+      "2": "+10% de dano nos ataques básicos.",
+      "3": "+15% de dano nos ataques básicos.",
+      "4": "+20% de dano nos ataques básicos.",
+      "5": "+25% de dano nos ataques básicos."
     }
   },
   "blacksmith0P3": {
@@ -2812,11 +2812,11 @@
   "blacksmith1P4": {
     "name": "Peso do Martelo",
     "description": {
-      "1": "+2% de aturdir al golpear.",
-      "2": "+4% de aturdir al golpear.",
-      "3": "+6% de aturdir al golpear.",
-      "4": "+8% de aturdir al golpear.",
-      "5": "+10% de aturdir al golpear."
+      "1": "+2% de chance de atordoar ao acertar.",
+      "2": "+4% de chance de atordoar ao acertar.",
+      "3": "+6% de chance de atordoar ao acertar.",
+      "4": "+8% de chance de atordoar ao acertar.",
+      "5": "+10% de chance de atordoar ao acertar."
     }
   },
   "blacksmith1P5": {
@@ -3392,11 +3392,11 @@
   "crusader1P3": {
     "name": "Braço da Fé",
     "description": {
-      "1": "+5% de daño en los ataques básicos.",
-      "2": "+10% de daño en los ataques básicos.",
-      "3": "+15% de daño en los ataques básicos.",
-      "4": "+20% de daño en los ataques básicos.",
-      "5": "+25% de daño en los ataques básicos."
+      "1": "+5% de dano nos ataques básicos.",
+      "2": "+10% de dano nos ataques básicos.",
+      "3": "+15% de dano nos ataques básicos.",
+      "4": "+20% de dano nos ataques básicos.",
+      "5": "+25% de dano nos ataques básicos."
     }
   },
   "crusader1P4": {
@@ -3765,7 +3765,7 @@
   "gunslinger0BasicCount": {
     "name": "Disparo Duplo",
     "description": {
-      "1": "+1 bala en los ataques básicos."
+      "1": "+1 bala nos ataques básicos."
     }
   },
   "gunslinger0ChainAction": {
@@ -3801,24 +3801,24 @@
   "gunslinger0Gatling": {
     "name": "Ataque Gatling",
     "description": {
-      "1": "+1,5% de doble casteo, +2% de daño.",
-      "2": "+3% de doble casteo, +4% de daño.",
-      "3": "+4,5% de doble casteo, +6% de daño."
+      "1": "+1,5% de conjuração dupla, +2% de dano.",
+      "2": "+3% de conjuração dupla, +4% de dano.",
+      "3": "+4,5% de conjuração dupla, +6% de dano."
     }
   },
   "gunslinger0GunMastery": {
     "name": "Gatilho Rápido",
     "description": {
-      "1": "+6% de daño en los ataques básicos.",
-      "2": "+12% de daño en los ataques básicos.",
-      "3": "+18% de daño en los ataques básicos."
+      "1": "+6% de dano nos ataques básicos.",
+      "2": "+12% de dano nos ataques básicos.",
+      "3": "+18% de dano nos ataques básicos."
     }
   },
   "gunslinger0HeatBarrel": {
     "name": "Furor",
     "description": {
-      "1": "+2 de Celeridad, +1% de daño.",
-      "2": "+4 de Celeridad, +2% de daño."
+      "1": "+2 de Aceleração, +1% de dano.",
+      "2": "+4 de Aceleração, +2% de dano."
     }
   },
   "gunslinger0RapidCd": {
@@ -3872,31 +3872,31 @@
   "gunslinger1Banishing": {
     "name": "Tiro Neutralizante",
     "description": {
-      "1": "+3% de área, +2% de daño.",
-      "2": "+6% de área, +4% de daño."
+      "1": "+3% de área, +2% de dano.",
+      "2": "+6% de área, +4% de dano."
     }
   },
   "gunslinger1DesperadoCd": {
     "name": "Saque Ligeiro",
     "description": {
-      "1": "+6 de Celeridad en Desperado.",
-      "2": "+12 de Celeridad en Desperado.",
-      "3": "+18 de Celeridad en Desperado."
+      "1": "+6 de Aceleração em Desperado.",
+      "2": "+12 de Aceleração em Desperado.",
+      "3": "+18 de Aceleração em Desperado."
     }
   },
   "gunslinger1DesperadoCount": {
     "name": "Mais Rajadas",
     "description": {
-      "1": "+1 ráfaga en Desperado.",
-      "2": "+2 ráfagas en Desperado."
+      "1": "+1 rajada em Desperado.",
+      "2": "+2 rajadas em Desperado."
     }
   },
   "gunslinger1DesperadoDmg": {
     "name": "Desperado Letal",
     "description": {
-      "1": "+6% de daño en Desperado.",
-      "2": "+12% de daño en Desperado.",
-      "3": "+18% de daño en Desperado."
+      "1": "+6% de dano em Desperado.",
+      "2": "+12% de dano em Desperado.",
+      "3": "+18% de dano em Desperado."
     }
   },
   "gunslinger1Dust": {
@@ -3916,7 +3916,7 @@
   "gunslinger1LastStand": {
     "name": "Desperado Infinito",
     "description": {
-      "1": "Desperado: +30% de daño, +1 pulso."
+      "1": "Desperado: +30% de dano, +1 pulso."
     }
   },
   "gunslinger1Madness": {
@@ -3932,15 +3932,15 @@
   "gunslinger1MassSpiral": {
     "name": "Espiral Perfurante",
     "description": {
-      "1": "+10% de daño crítico, +1% de daño.",
-      "2": "+20% de daño crítico, +2% de daño."
+      "1": "+10% de dano crítico, +1% de dano.",
+      "2": "+20% de dano crítico, +2% de dano."
     }
   },
   "gunslinger1PAlter": {
     "name": "Proteção de Platina",
     "description": {
-      "1": "-2% de daño recibido, +5 HP máximo.",
-      "2": "-4% de daño recibido, +10 HP máximo."
+      "1": "-2% de dano recebido, +5 HP máximo.",
+      "2": "-4% de dano recebido, +10 HP máximo."
     }
   },
   "gunslinger1Slug": {
@@ -4041,8 +4041,8 @@
   "gunslinger2FallenAngel": {
     "name": "Salto Etéreo",
     "description": {
-      "1": "+1% de crítico, +5% de daño crítico.",
-      "2": "+2% de crítico, +10% de daño crítico."
+      "1": "+1% de crítico, +5% de dano crítico.",
+      "2": "+2% de crítico, +10% de dano crítico."
     }
   },
   "gunslinger2HammerOfGod": {
@@ -4061,8 +4061,8 @@
   "gunslinger2MagicalBullet": {
     "name": "Bala Mágica",
     "description": {
-      "1": "+2% de daño, +1 de Celeridad.",
-      "2": "+4% de daño, +2 de Celeridad."
+      "1": "+2% de dano, +1 de Aceleração.",
+      "2": "+4% de dano, +2 de Aceleração."
     }
   },
   "gunslinger2Sight": {
@@ -4076,21 +4076,21 @@
   "gunslinger2SingleAction": {
     "name": "Ataque Concentrado",
     "description": {
-      "1": "+1,5% de daño, +0,5% de crítico.",
-      "2": "+3% de daño, +1% de crítico.",
-      "3": "+4,5% de daño, +1,5% de crítico.",
-      "4": "+6% de daño, +2% de crítico.",
-      "5": "+7,5% de daño, +2,5% de crítico."
+      "1": "+1,5% de dano, +0,5% de crítico.",
+      "2": "+3% de dano, +1% de crítico.",
+      "3": "+4,5% de dano, +1,5% de crítico.",
+      "4": "+6% de dano, +2% de crítico.",
+      "5": "+7,5% de dano, +2,5% de crítico."
     }
   },
   "gunslinger2SnakeEye": {
     "name": "Olhos de Serpente",
     "description": {
-      "1": "+2% de velocidad de proyectil, +1,2% de área.",
-      "2": "+4% de velocidad de proyectil, +2,4% de área.",
-      "3": "+6% de velocidad de proyectil, +3,6% de área.",
-      "4": "+8% de velocidad de proyectil, +4,8% de área.",
-      "5": "+10% de velocidad de proyectil, +6% de área."
+      "1": "+2% de velocidade de projétil, +1,2% de área.",
+      "2": "+4% de velocidade de projétil, +2,4% de área.",
+      "3": "+6% de velocidade de projétil, +3,6% de área.",
+      "4": "+8% de velocidade de projétil, +4,8% de área.",
+      "5": "+10% de velocidade de projétil, +6% de área."
     }
   },
   "gunslinger2TrackingCd": {
@@ -4120,7 +4120,7 @@
   "hunter0AutoBlitz": {
     "name": "Falcão Livre",
     "description": {
-      "1": "Cada ataque básico tiene un 15% de probabilidad de que tu halcón haga un picado gratis sobre su objetivo."
+      "1": "Cada ataque básico tem 15% de chance de o falcão mergulhar gratuitamente sobre o alvo."
     }
   },
   "hunter0Blitz": {
@@ -4238,11 +4238,11 @@
   "hunter0KeenEye": {
     "name": "Visão Aguçada",
     "description": {
-      "1": "+4% de velocidad de proyectil.",
-      "2": "+8% de velocidad de proyectil.",
-      "3": "+12% de velocidad de proyectil.",
-      "4": "+16% de velocidad de proyectil.",
-      "5": "+20% de velocidad de proyectil."
+      "1": "+4% de velocidade de projétil.",
+      "2": "+8% de velocidade de projétil.",
+      "3": "+12% de velocidade de projétil.",
+      "4": "+16% de velocidade de projétil.",
+      "5": "+20% de velocidade de projétil."
     }
   },
   "hunter0KillOrder": {
@@ -4274,7 +4274,7 @@
   "hunter0PreyChain": {
     "name": "Caçada em Cadeia",
     "description": {
-      "1": "Al morir un enemigo señalado, su señal salta al enemigo más cercano con el tiempo que le quedaba."
+      "1": "Quando um inimigo marcado morre, a marca passa para o inimigo mais próximo com o tempo restante."
     }
   },
   "hunter0Raptor": {
@@ -4424,11 +4424,11 @@
   "hunter1SilentStep": {
     "name": "Passo Silencioso",
     "description": {
-      "1": "+1,5% de velocidad de movimiento.",
-      "2": "+3% de velocidad de movimiento.",
-      "3": "+4,5% de velocidad de movimiento.",
-      "4": "+6% de velocidad de movimiento.",
-      "5": "+7,5% de velocidad de movimiento."
+      "1": "+1,5% de velocidade de movimento.",
+      "2": "+3% de velocidade de movimento.",
+      "3": "+4,5% de velocidade de movimento.",
+      "4": "+6% de velocidade de movimento.",
+      "5": "+7,5% de velocidade de movimento."
     }
   },
   "hunter1SleepExtra": {
@@ -4442,7 +4442,7 @@
   "hunter1SleepSpread": {
     "name": "Sono Contagioso",
     "description": {
-      "1": "Al matar a un enemigo dormido, los de alrededor se duermen 1,5 s."
+      "1": "Ao derrotar um inimigo adormecido, os inimigos ao redor adormecem por 1,5 s."
     }
   },
   "hunter1SteadyHand": {
@@ -4573,9 +4573,9 @@
   "hunter2Execute": {
     "name": "Arremate",
     "description": {
-      "1": "Haces un 5% más de daño a los enemigos por debajo del 30% de vida.",
-      "2": "Haces un 10% más de daño a los enemigos por debajo del 30% de vida.",
-      "3": "Haces un 15% más de daño a los enemigos por debajo del 30% de vida."
+      "1": "Você causa 5% a mais de dano a inimigos com menos de 30% de HP.",
+      "2": "Você causa 10% a mais de dano a inimigos com menos de 30% de HP.",
+      "3": "Você causa 15% a mais de dano a inimigos com menos de 30% de HP."
     }
   },
   "hunter2GhostTrail": {
@@ -4603,11 +4603,11 @@
   "hunter2Longbow": {
     "name": "Arco Longo",
     "description": {
-      "1": "+5% de daño en los ataques básicos.",
-      "2": "+10% de daño en los ataques básicos.",
-      "3": "+15% de daño en los ataques básicos.",
-      "4": "+20% de daño en los ataques básicos.",
-      "5": "+25% de daño en los ataques básicos."
+      "1": "+5% de dano nos ataques básicos.",
+      "2": "+10% de dano nos ataques básicos.",
+      "3": "+15% de dano nos ataques básicos.",
+      "4": "+20% de dano nos ataques básicos.",
+      "5": "+25% de dano nos ataques básicos."
     }
   },
   "hunter2MortalAim": {
@@ -4696,11 +4696,11 @@
   "hunter2Tailwind": {
     "name": "Vento a Favor",
     "description": {
-      "1": "+4% de velocidad de proyectil.",
-      "2": "+8% de velocidad de proyectil.",
-      "3": "+12% de velocidad de proyectil.",
-      "4": "+16% de velocidad de proyectil.",
-      "5": "+20% de velocidad de proyectil."
+      "1": "+4% de velocidade de projétil.",
+      "2": "+8% de velocidade de projétil.",
+      "3": "+12% de velocidade de projétil.",
+      "4": "+16% de velocidade de projétil.",
+      "5": "+20% de velocidade de projétil."
     }
   },
   "hunter2Tension": {
@@ -4742,11 +4742,11 @@
   "knight0P3": {
     "name": "Perícia em Montaria",
     "description": {
-      "1": "+2% de velocidad de movimiento.",
-      "2": "+4% de velocidad de movimiento.",
-      "3": "+6% de velocidad de movimiento.",
-      "4": "+8% de velocidad de movimiento.",
-      "5": "+10% de velocidad de movimiento."
+      "1": "+2% de velocidade de movimento.",
+      "2": "+4% de velocidade de movimento.",
+      "3": "+6% de velocidade de movimento.",
+      "4": "+8% de velocidade de movimento.",
+      "5": "+10% de velocidade de movimento."
     }
   },
   "knight0P4": {
@@ -4930,11 +4930,11 @@
   "knight1P2": {
     "name": "Alcance de Lança",
     "description": {
-      "1": "+4% de alcance cuerpo a cuerpo.",
-      "2": "+8% de alcance cuerpo a cuerpo.",
-      "3": "+12% de alcance cuerpo a cuerpo.",
-      "4": "+16% de alcance cuerpo a cuerpo.",
-      "5": "+20% de alcance cuerpo a cuerpo."
+      "1": "+4% de alcance corpo a corpo.",
+      "2": "+8% de alcance corpo a corpo.",
+      "3": "+12% de alcance corpo a corpo.",
+      "4": "+16% de alcance corpo a corpo.",
+      "5": "+20% de alcance corpo a corpo."
     }
   },
   "knight1P3": {
@@ -4960,11 +4960,11 @@
   "knight1P5": {
     "name": "Lança Pesada",
     "description": {
-      "1": "+5% de daño en los ataques básicos.",
-      "2": "+10% de daño en los ataques básicos.",
-      "3": "+15% de daño en los ataques básicos.",
-      "4": "+20% de daño en los ataques básicos.",
-      "5": "+25% de daño en los ataques básicos."
+      "1": "+5% de dano nos ataques básicos.",
+      "2": "+10% de dano nos ataques básicos.",
+      "3": "+15% de dano nos ataques básicos.",
+      "4": "+20% de dano nos ataques básicos.",
+      "5": "+25% de dano nos ataques básicos."
     }
   },
   "knight1P6": {
@@ -5574,9 +5574,9 @@
   "mage2ArcanePower": {
     "name": "Poder Arcano",
     "description": {
-      "1": "+2% de daño, +1 de Celeridad.",
-      "2": "+4% de daño, +2 de Celeridad.",
-      "3": "+6% de daño, +3 de Celeridad."
+      "1": "+2% de dano, +1 de Aceleração.",
+      "2": "+4% de dano, +2 de Aceleração.",
+      "3": "+6% de dano, +3 de Aceleração."
     }
   },
   "mage2Clearcast": {
@@ -5630,11 +5630,11 @@
   "mage2QuickCast": {
     "name": "Conjuração Veloz",
     "description": {
-      "1": "+5 de rapidez de casteo.",
-      "2": "+10 de rapidez de casteo.",
-      "3": "+15 de rapidez de casteo.",
-      "4": "+20 de rapidez de casteo.",
-      "5": "+25 de rapidez de casteo."
+      "1": "+5 de velocidade de conjuração.",
+      "2": "+10 de velocidade de conjuração.",
+      "3": "+15 de velocidade de conjuração.",
+      "4": "+20 de velocidade de conjuração.",
+      "5": "+25 de velocidade de conjuração."
     }
   },
   "mage2SoulCount": {
@@ -5673,9 +5673,9 @@
   "mage2StoneCurse": {
     "name": "Petrificar",
     "description": {
-      "1": "+1% de petrificar al golpear, los petrificados reciben un +100% de daño de cualquier fuente.",
-      "2": "+2% de petrificar al golpear, los petrificados reciben un +100% de daño de cualquier fuente.",
-      "3": "+3% de petrificar al golpear, los petrificados reciben un +100% de daño de cualquier fuente."
+      "1": "+1% de chance de petrificar ao acertar. Inimigos petrificados recebem +100% de dano de qualquer fonte.",
+      "2": "+2% de chance de petrificar ao acertar. Inimigos petrificados recebem +100% de dano de qualquer fonte.",
+      "3": "+3% de chance de petrificar ao acertar. Inimigos petrificados recebem +100% de dano de qualquer fonte."
     }
   },
   "mage2StormArea": {
@@ -5808,9 +5808,9 @@
   "merchant0ZenyCd": {
     "name": "Bolsa Ampla",
     "description": {
-      "1": "+10 HP máximo, +2% de daño.",
-      "2": "+20 HP máximo, +4% de daño.",
-      "3": "+30 HP máximo, +6% de daño."
+      "1": "+10 HP máximo, +2% de dano.",
+      "2": "+20 HP máximo, +4% de dano.",
+      "3": "+30 HP máximo, +6% de dano."
     }
   },
   "merchant0ZenyCount": {
@@ -5843,7 +5843,7 @@
   "merchant0ZenySlow": {
     "name": "Trocados",
     "description": {
-      "1": "1% de que abrir un cofre salga gratis."
+      "1": "1% de chance de abrir um baú sem custo."
     }
   },
   "merchant1AxeMastery": {
@@ -5925,11 +5925,11 @@
   "merchant1Pushcart": {
     "name": "Usar Carrinho",
     "description": {
-      "1": "+1,5% de velocidad de movimiento.",
-      "2": "+3% de velocidad de movimiento.",
-      "3": "+4,5% de velocidad de movimiento.",
-      "4": "+6% de velocidad de movimiento.",
-      "5": "+7,5% de velocidad de movimiento."
+      "1": "+1,5% de velocidade de movimento.",
+      "2": "+3% de velocidade de movimento.",
+      "3": "+4,5% de velocidade de movimento.",
+      "4": "+6% de velocidade de movimento.",
+      "5": "+7,5% de velocidade de movimento."
     }
   },
   "merchant1Reinforced": {
@@ -5977,9 +5977,9 @@
   "merchant2Adrenaline": {
     "name": "Adrenalina Pura",
     "description": {
-      "1": "+5 de Celeridad en los ataques básicos.",
-      "2": "+10 de Celeridad en los ataques básicos.",
-      "3": "+15 de Celeridad en los ataques básicos."
+      "1": "+5 de Aceleração nos ataques básicos.",
+      "2": "+10 de Aceleração nos ataques básicos.",
+      "3": "+15 de Aceleração nos ataques básicos."
     }
   },
   "merchant2Aim": {
@@ -6020,8 +6020,8 @@
   "merchant2Hilt": {
     "name": "Punho Firme",
     "description": {
-      "1": "+5% de alcance cuerpo a cuerpo. Tus ataques básicos cuerpo a cuerpo golpean en cono: todos los enemigos que tienes delante, a su alcance, reciben el golpe completo, y el enemigo al que apuntas, un 60% más.",
-      "2": "+10% de alcance cuerpo a cuerpo. Tus ataques básicos cuerpo a cuerpo golpean en cono: todos los enemigos que tienes delante, a su alcance, reciben el golpe completo, y el enemigo al que apuntas, un 60% más."
+      "1": "+5% de alcance corpo a corpo. Seus ataques básicos corpo a corpo atingem em cone. Cada inimigo à frente dentro do alcance recebe o dano integral, e o alvo mirado recebe 60% a mais.",
+      "2": "+10% de alcance corpo a corpo. Seus ataques básicos corpo a corpo atingem em cone. Cada inimigo à frente dentro do alcance recebe o dano integral, e o alvo mirado recebe 60% a mais."
     }
   },
   "merchant2MammoArea": {
@@ -6034,25 +6034,25 @@
   "merchant2MammoCd": {
     "name": "Golpe Rápido",
     "description": {
-      "1": "+5 de Celeridad en Mammonita.",
-      "2": "+10 de Celeridad en Mammonita.",
-      "3": "+15 de Celeridad en Mammonita."
+      "1": "+5 de Aceleração em Mammonita.",
+      "2": "+10 de Aceleração em Mammonita.",
+      "3": "+15 de Aceleração em Mammonita."
     }
   },
   "merchant2MammoDmg": {
     "name": "Zeny Pesado",
     "description": {
-      "1": "+6% de daño en Mammonita.",
-      "2": "+12% de daño en Mammonita.",
-      "3": "+18% de daño en Mammonita.",
-      "4": "+24% de daño en Mammonita.",
-      "5": "+30% de daño en Mammonita."
+      "1": "+6% de dano em Mammonita.",
+      "2": "+12% de dano em Mammonita.",
+      "3": "+18% de dano em Mammonita.",
+      "4": "+24% de dano em Mammonita.",
+      "5": "+30% de dano em Mammonita."
     }
   },
   "merchant2Maximize": {
     "name": "Amplificar Poder",
     "description": {
-      "1": "Empiezas la partida con Mammonita. Mammonita gasta 5 zeny al usarse (si los tienes) y entonces hace +35% de daño y un 15% de su daño a los enemigos a 1,5 m de su objetivo (crece con el alcance cuerpo a cuerpo). En la Endless Tower, donde no hay zeny, lo hace siempre sin gastar nada."
+      "1": "Você começa a partida com Mammonita. Ao ser usada, Mammonita gasta 5 zeny, se você tiver, para causar +35% de dano e infligir 15% do seu dano aos inimigos a até 1,5 m do alvo. Essa distância aumenta com o alcance corpo a corpo. Na Torre sem Fim, que não tem zeny, o efeito sempre ocorre sem custo."
     }
   },
   "merchant2Melt": {
@@ -6098,9 +6098,9 @@
   "merchant2WeaponResearch": {
     "name": "Perícia em Armamento",
     "description": {
-      "1": "+10% de daño en los ataques básicos.",
-      "2": "+20% de daño en los ataques básicos.",
-      "3": "+30% de daño en los ataques básicos."
+      "1": "+10% de dano nos ataques básicos.",
+      "2": "+20% de dano nos ataques básicos.",
+      "3": "+30% de dano nos ataques básicos."
     }
   },
   "monk0P0": {
@@ -6166,11 +6166,11 @@
   "monk0P6": {
     "name": "Passo Leve",
     "description": {
-      "1": "+1,5% de velocidad de movimiento.",
-      "2": "+3% de velocidad de movimiento.",
-      "3": "+4,5% de velocidad de movimiento.",
-      "4": "+6% de velocidad de movimiento.",
-      "5": "+7,5% de velocidad de movimiento."
+      "1": "+1,5% de velocidade de movimento.",
+      "2": "+3% de velocidade de movimento.",
+      "3": "+4,5% de velocidade de movimento.",
+      "4": "+6% de velocidade de movimento.",
+      "5": "+7,5% de velocidade de movimento."
     }
   },
   "monk0S1": {
@@ -6324,11 +6324,11 @@
   "monk1P2": {
     "name": "Passo Etéreo",
     "description": {
-      "1": "+1,5% de velocidad de movimiento.",
-      "2": "+3% de velocidad de movimiento.",
-      "3": "+4,5% de velocidad de movimiento.",
-      "4": "+6% de velocidad de movimiento.",
-      "5": "+7,5% de velocidad de movimiento."
+      "1": "+1,5% de velocidade de movimento.",
+      "2": "+3% de velocidade de movimento.",
+      "3": "+4,5% de velocidade de movimento.",
+      "4": "+6% de velocidade de movimento.",
+      "5": "+7,5% de velocidade de movimento."
     }
   },
   "monk1P3": {
@@ -6344,11 +6344,11 @@
   "monk1P4": {
     "name": "Punho Implacável",
     "description": {
-      "1": "+5% de daño en los ataques básicos.",
-      "2": "+10% de daño en los ataques básicos.",
-      "3": "+15% de daño en los ataques básicos.",
-      "4": "+20% de daño en los ataques básicos.",
-      "5": "+25% de daño en los ataques básicos."
+      "1": "+5% de dano nos ataques básicos.",
+      "2": "+10% de dano nos ataques básicos.",
+      "3": "+15% de dano nos ataques básicos.",
+      "4": "+20% de dano nos ataques básicos.",
+      "5": "+25% de dano nos ataques básicos."
     }
   },
   "monk1P5": {
@@ -6700,9 +6700,9 @@
   "ninja0Barrage": {
     "name": "Salva",
     "description": {
-      "1": "+2% de daño, +2% de velocidad de proyectil.",
-      "2": "+4% de daño, +4% de velocidad de proyectil.",
-      "3": "+6% de daño, +6% de velocidad de proyectil."
+      "1": "+2% de dano, +2% de velocidade de projétil.",
+      "2": "+4% de dano, +4% de velocidade de projétil.",
+      "3": "+6% de dano, +6% de velocidade de projétil."
     }
   },
   "ninja0BlazeShuriken": {
@@ -6714,11 +6714,11 @@
   "ninja0DaggerThrowing": {
     "name": "Perícia com Shuriken",
     "description": {
-      "1": "+1,5% de daño, +2% de velocidad de proyectil.",
-      "2": "+3% de daño, +4% de velocidad de proyectil.",
-      "3": "+4,5% de daño, +6% de velocidad de proyectil.",
-      "4": "+6% de daño, +8% de velocidad de proyectil.",
-      "5": "+7,5% de daño, +10% de velocidad de proyectil."
+      "1": "+1,5% de dano, +2% de velocidade de projétil.",
+      "2": "+3% de dano, +4% de velocidade de projétil.",
+      "3": "+4,5% de dano, +6% de velocidade de projétil.",
+      "4": "+6% de dano, +8% de velocidade de projétil.",
+      "5": "+7,5% de dano, +10% de velocidade de projétil."
     }
   },
   "ninja0GiantWheel": {
@@ -6731,8 +6731,8 @@
   "ninja0HuumaBasic": {
     "name": "Golpe de Huuma",
     "description": {
-      "1": "+8% de daño en los ataques básicos.",
-      "2": "+16% de daño en los ataques básicos."
+      "1": "+8% de dano nos ataques básicos.",
+      "2": "+16% de dano nos ataques básicos."
     }
   },
   "ninja0HuumaCd": {
@@ -6761,7 +6761,7 @@
   "ninja0KunaiRain": {
     "name": "Chuva de Kunais",
     "description": {
-      "1": "+1 proyectil en los ataques básicos."
+      "1": "+1 projétil nos ataques básicos."
     }
   },
   "ninja0Pierce": {
@@ -6799,9 +6799,9 @@
   "ninja0Wrist": {
     "name": "Pulso Firme",
     "description": {
-      "1": "+3% de velocidad de proyectil.",
-      "2": "+6% de velocidad de proyectil.",
-      "3": "+9% de velocidad de proyectil."
+      "1": "+3% de velocidade de projétil.",
+      "2": "+6% de velocidade de projétil.",
+      "3": "+9% de velocidade de projétil."
     }
   },
   "ninja0ZenyThrow": {
@@ -6815,9 +6815,9 @@
   "ninja1Casting": {
     "name": "Selos de Mão",
     "description": {
-      "1": "+5 de rapidez de casteo.",
-      "2": "+10 de rapidez de casteo.",
-      "3": "+15 de rapidez de casteo."
+      "1": "+5 de velocidade de conjuração.",
+      "2": "+10 de velocidade de conjuração.",
+      "3": "+15 de velocidade de conjuração."
     }
   },
   "ninja1Chakra": {
@@ -6831,8 +6831,8 @@
   "ninja1Elements": {
     "name": "Domínio Elemental",
     "description": {
-      "1": "+2% de daño, +2% de área.",
-      "2": "+4% de daño, +4% de área."
+      "1": "+2% de dano, +2% de área.",
+      "2": "+4% de dano, +4% de área."
     }
   },
   "ninja1Exorcism": {
@@ -6868,8 +6868,8 @@
   "ninja1Izayoi": {
     "name": "Inspiração",
     "description": {
-      "1": "+4 de rapidez de casteo, +1 de Celeridad.",
-      "2": "+8 de rapidez de casteo, +2 de Celeridad."
+      "1": "+4 de velocidade de conjuração, +1 de Aceleração.",
+      "2": "+8 de velocidade de conjuração, +2 de Aceleração."
     }
   },
   "ninja1NinjaSoul": {
@@ -6960,8 +6960,8 @@
   "ninja2Issen": {
     "name": "Ataque Mortal",
     "description": {
-      "1": "+10% de daño crítico, +2% de daño.",
-      "2": "+20% de daño crítico, +4% de daño."
+      "1": "+10% de dano crítico, +2% de dano.",
+      "2": "+20% de dano crítico, +4% de dano."
     }
   },
   "ninja2KunaiCd": {
@@ -7043,16 +7043,16 @@
   "ninja2WindFeet": {
     "name": "Pés de Vento",
     "description": {
-      "1": "+1,5% de velocidad de movimiento.",
-      "2": "+3% de velocidad de movimiento.",
-      "3": "+4,5% de velocidad de movimiento."
+      "1": "+1,5% de velocidade de movimento.",
+      "2": "+3% de velocidade de movimento.",
+      "3": "+4,5% de velocidade de movimento."
     }
   },
   "ninja2Yamikumo": {
     "name": "Refúgio das Sombras",
     "description": {
-      "1": "+1% de crítico, +2% de velocidad de movimiento.",
-      "2": "+2% de crítico, +4% de velocidad de movimiento."
+      "1": "+1% de crítico, +2% de velocidade de movimento.",
+      "2": "+2% de crítico, +4% de velocidade de movimento."
     }
   },
   "priest0P0": {
@@ -7276,21 +7276,21 @@
   "priest1P2": {
     "name": "Maça Abençoada",
     "description": {
-      "1": "+5% de daño en los ataques básicos.",
-      "2": "+10% de daño en los ataques básicos.",
-      "3": "+15% de daño en los ataques básicos.",
-      "4": "+20% de daño en los ataques básicos.",
-      "5": "+25% de daño en los ataques básicos."
+      "1": "+5% de dano nos ataques básicos.",
+      "2": "+10% de dano nos ataques básicos.",
+      "3": "+15% de dano nos ataques básicos.",
+      "4": "+20% de dano nos ataques básicos.",
+      "5": "+25% de dano nos ataques básicos."
     }
   },
   "priest1P3": {
     "name": "Prece Veloz",
     "description": {
-      "1": "+3 de rapidez de casteo.",
-      "2": "+6 de rapidez de casteo.",
-      "3": "+9 de rapidez de casteo.",
-      "4": "+12 de rapidez de casteo.",
-      "5": "+15 de rapidez de casteo."
+      "1": "+3 de velocidade de conjuração.",
+      "2": "+6 de velocidade de conjuração.",
+      "3": "+9 de velocidade de conjuração.",
+      "4": "+12 de velocidade de conjuração.",
+      "5": "+15 de velocidade de conjuração."
     }
   },
   "priest1P4": {
@@ -7390,65 +7390,65 @@
   "priest1S2": {
     "name": "Magnus Exorcismus",
     "description": {
-      "1": "Aprendes la skill Magnus Exorcismus: Cruces sagradas caen seis veces sobre una zona: mucho daño a todo lo que hay dentro (eficaz contra no-muertos y sombra)."
+      "1": "Aprende Magnus Exorcismus. Cruzes sagradas atingem a área seis vezes e causam muito dano a todos os inimigos dentro dela. É eficaz contra mortos-vivos e a propriedade Sombrio."
     }
   },
   "priest1S2a1": {
     "name": "Mais Cruzes",
     "description": {
-      "1": "+1 cruz en Magnus Exorcismus.",
-      "2": "+2 cruzes en Magnus Exorcismus."
+      "1": "+1 cruz em Magnus Exorcismus.",
+      "2": "+2 cruzes em Magnus Exorcismus."
     }
   },
   "priest1S2a2": {
     "name": "Cruz Imensa",
     "description": {
-      "1": "+10% de área en Magnus Exorcismus.",
-      "2": "+20% de área en Magnus Exorcismus.",
-      "3": "+30% de área en Magnus Exorcismus."
+      "1": "+10% de área em Magnus Exorcismus.",
+      "2": "+20% de área em Magnus Exorcismus.",
+      "3": "+30% de área em Magnus Exorcismus."
     }
   },
   "priest1S2a3": {
     "name": "Luz Purgadora",
     "description": {
-      "1": "Magnus Exorcismus ciega 0,6 s a los que golpea.",
-      "2": "Magnus Exorcismus ciega 1,2 s a los que golpea.",
-      "3": "Magnus Exorcismus ciega 1,8 s a los que golpea."
+      "1": "Magnus Exorcismus cega os inimigos que atinge por 0,6 s.",
+      "2": "Magnus Exorcismus cega os inimigos que atinge por 1,2 s.",
+      "3": "Magnus Exorcismus cega os inimigos que atinge por 1,8 s."
     }
   },
   "priest1S2af": {
     "name": "Judex",
     "description": {
-      "1": "Magnus Exorcismus: +30% de daño, +2 pulsos."
+      "1": "Magnus Exorcismus: +30% de dano, +2 pulsos."
     }
   },
   "priest1S2b1": {
     "name": "Exorcismo Maior",
     "description": {
-      "1": "+8% de daño en Magnus Exorcismus.",
-      "2": "+16% de daño en Magnus Exorcismus.",
-      "3": "+24% de daño en Magnus Exorcismus."
+      "1": "+8% de dano em Magnus Exorcismus.",
+      "2": "+16% de dano em Magnus Exorcismus.",
+      "3": "+24% de dano em Magnus Exorcismus."
     }
   },
   "priest1S2b2": {
     "name": "Exorcismo Rápido",
     "description": {
-      "1": "+6 de Celeridad en Magnus Exorcismus.",
-      "2": "+12 de Celeridad en Magnus Exorcismus.",
-      "3": "+18 de Celeridad en Magnus Exorcismus."
+      "1": "+6 de Aceleração em Magnus Exorcismus.",
+      "2": "+12 de Aceleração em Magnus Exorcismus.",
+      "3": "+18 de Aceleração em Magnus Exorcismus."
     }
   },
   "priest1S2b3": {
     "name": "Expiação",
     "description": {
-      "1": "Los que golpea Magnus Exorcismus hacen un 8% menos de daño durante 5 s.",
-      "2": "Los que golpea Magnus Exorcismus hacen un 16% menos de daño durante 5 s."
+      "1": "Inimigos atingidos por Magnus Exorcismus causam 8% a menos de dano por 5 s.",
+      "2": "Inimigos atingidos por Magnus Exorcismus causam 16% a menos de dano por 5 s."
     }
   },
   "priest1S2bf": {
     "name": "Terra Purificada",
     "description": {
-      "1": "Donde golpea Magnus Exorcismus queda una zona 4 s que hace cada segundo un 15% de su golpe a los que están dentro."
+      "1": "O impacto de Magnus Exorcismus deixa uma área por 4 s. A cada segundo, quem estiver nela recebe 15% do dano do golpe."
     }
   },
   "priest2P0": {
@@ -7464,21 +7464,21 @@
   "priest2P1": {
     "name": "Aumentar Agilidade+",
     "description": {
-      "1": "+1,5% de velocidad de movimiento.",
-      "2": "+3% de velocidad de movimiento.",
-      "3": "+4,5% de velocidad de movimiento.",
-      "4": "+6% de velocidad de movimiento.",
-      "5": "+7,5% de velocidad de movimiento."
+      "1": "+1,5% de velocidade de movimento.",
+      "2": "+3% de velocidade de movimento.",
+      "3": "+4,5% de velocidade de movimento.",
+      "4": "+6% de velocidade de movimento.",
+      "5": "+7,5% de velocidade de movimento."
     }
   },
   "priest2P2": {
     "name": "Súplica",
     "description": {
-      "1": "+3 de rapidez de casteo.",
-      "2": "+6 de rapidez de casteo.",
-      "3": "+9 de rapidez de casteo.",
-      "4": "+12 de rapidez de casteo.",
-      "5": "+15 de rapidez de casteo."
+      "1": "+3 de velocidade de conjuração.",
+      "2": "+6 de velocidade de conjuração.",
+      "3": "+9 de velocidade de conjuração.",
+      "4": "+12 de velocidade de conjuração.",
+      "5": "+15 de velocidade de conjuração."
     }
   },
   "priest2P3": {
@@ -7494,11 +7494,11 @@
   "priest2P4": {
     "name": "Silêncio Sagrado",
     "description": {
-      "1": "+2% de aturdir al golpear.",
-      "2": "+4% de aturdir al golpear.",
-      "3": "+6% de aturdir al golpear.",
-      "4": "+8% de aturdir al golpear.",
-      "5": "+10% de aturdir al golpear."
+      "1": "+2% de chance de atordoar ao acertar.",
+      "2": "+4% de chance de atordoar ao acertar.",
+      "3": "+6% de chance de atordoar ao acertar.",
+      "4": "+8% de chance de atordoar ao acertar.",
+      "5": "+10% de chance de atordoar ao acertar."
     }
   },
   "priest2P5": {
@@ -7524,7 +7524,7 @@
   "priest2S1": {
     "name": "Impositio Manus",
     "description": {
-      "1": "Aprendes la skill Impositio Manus: Durante 15 s haces un 10% más de daño."
+      "1": "Aprende Impositio Manus. Você causa 10% a mais de dano por 15 s."
     }
   },
   "priest2S1a1": {
@@ -7546,8 +7546,8 @@
   "priest2S1a3": {
     "name": "Bênção Constante",
     "description": {
-      "1": "+8 de Celeridad en Impositio Manus.",
-      "2": "+16 de Celeridad en Impositio Manus."
+      "1": "+8 de Aceleração em Impositio Manus.",
+      "2": "+16 de Aceleração em Impositio Manus."
     }
   },
   "priest2S1af": {
@@ -7559,36 +7559,36 @@
   "priest2S1b1": {
     "name": "Glória Afiada",
     "description": {
-      "1": "Lanzar Impositio Manus te da un 2% más de crítico durante 8 s.",
-      "2": "Lanzar Impositio Manus te da un 4% más de crítico durante 8 s.",
-      "3": "Lanzar Impositio Manus te da un 6% más de crítico durante 8 s."
+      "1": "Conjurar Impositio Manus concede +2% de crítico por 8 s.",
+      "2": "Conjurar Impositio Manus concede +4% de crítico por 8 s.",
+      "3": "Conjurar Impositio Manus concede +6% de crítico por 8 s."
     }
   },
   "priest2S1b2": {
     "name": "Passo Abençoado",
     "description": {
-      "1": "Lanzar Impositio Manus te da un 4% más de velocidad durante 8 s.",
-      "2": "Lanzar Impositio Manus te da un 8% más de velocidad durante 8 s.",
-      "3": "Lanzar Impositio Manus te da un 12% más de velocidad durante 8 s."
+      "1": "Conjurar Impositio Manus concede +4% de velocidade por 8 s.",
+      "2": "Conjurar Impositio Manus concede +8% de velocidade por 8 s.",
+      "3": "Conjurar Impositio Manus concede +12% de velocidade por 8 s."
     }
   },
   "priest2S1b3": {
     "name": "Favor de Glória",
     "description": {
-      "1": "Lanzar Impositio Manus te da un 3% más de daño durante 8 s.",
-      "2": "Lanzar Impositio Manus te da un 6% más de daño durante 8 s."
+      "1": "Conjurar Impositio Manus concede +3% de dano por 8 s.",
+      "2": "Conjurar Impositio Manus concede +6% de dano por 8 s."
     }
   },
   "priest2S1bf": {
     "name": "Imposição Rápida",
     "description": {
-      "1": "Impositio Manus se recarga un 37,5% más rápido."
+      "1": "Impositio Manus recarrega 37,5% mais rápido."
     }
   },
   "priest2S2": {
     "name": "Magnificat",
     "description": {
-      "1": "Aprendes la skill Magnificat: Durante 12 s: +30 de Celeridad."
+      "1": "Aprende Magnificat. Concede +30 de Aceleração por 12 s."
     }
   },
   "priest2S2a1": {
@@ -7610,8 +7610,8 @@
   "priest2S2a3": {
     "name": "Magnificat Rápido",
     "description": {
-      "1": "+6 de Celeridad en Magnificat.",
-      "2": "+12 de Celeridad en Magnificat."
+      "1": "+6 de Aceleração em Magnificat.",
+      "2": "+12 de Aceleração em Magnificat."
     }
   },
   "priest2S2af": {
@@ -7631,16 +7631,16 @@
   "priest2S2b2": {
     "name": "Hino Sagrado",
     "description": {
-      "1": "Lanzar Magnificat te da un 3% más de daño durante 8 s.",
-      "2": "Lanzar Magnificat te da un 6% más de daño durante 8 s.",
-      "3": "Lanzar Magnificat te da un 9% más de daño durante 8 s."
+      "1": "Conjurar Magnificat concede +3% de dano por 8 s.",
+      "2": "Conjurar Magnificat concede +6% de dano por 8 s.",
+      "3": "Conjurar Magnificat concede +9% de dano por 8 s."
     }
   },
   "priest2S2b3": {
     "name": "Kyrie",
     "description": {
-      "1": "Lanzar Magnificat te da un 2% más de crítico durante 8 s.",
-      "2": "Lanzar Magnificat te da un 4% más de crítico durante 8 s."
+      "1": "Conjurar Magnificat concede +2% de crítico por 8 s.",
+      "2": "Conjurar Magnificat concede +4% de crítico por 8 s."
     }
   },
   "priest2S2bf": {
@@ -7662,11 +7662,11 @@
   "rogue0P1": {
     "name": "Pés Leves",
     "description": {
-      "1": "+1,5% de velocidad de movimiento.",
-      "2": "+3% de velocidad de movimiento.",
-      "3": "+4,5% de velocidad de movimiento.",
-      "4": "+6% de velocidad de movimiento.",
-      "5": "+7,5% de velocidad de movimiento."
+      "1": "+1,5% de velocidade de movimento.",
+      "2": "+3% de velocidade de movimento.",
+      "3": "+4,5% de velocidade de movimento.",
+      "4": "+6% de velocidade de movimento.",
+      "5": "+7,5% de velocidade de movimento."
     }
   },
   "rogue0P2": {
@@ -8078,11 +8078,11 @@
   "rogue2P3": {
     "name": "Túnel de Fuga",
     "description": {
-      "1": "+1,5% de velocidad de movimiento.",
-      "2": "+3% de velocidad de movimiento.",
-      "3": "+4,5% de velocidad de movimiento.",
-      "4": "+6% de velocidad de movimiento.",
-      "5": "+7,5% de velocidad de movimiento."
+      "1": "+1,5% de velocidade de movimento.",
+      "2": "+3% de velocidade de movimento.",
+      "3": "+4,5% de velocidade de movimento.",
+      "4": "+6% de velocidade de movimento.",
+      "5": "+7,5% de velocidade de movimento."
     }
   },
   "rogue2P4": {
@@ -8266,11 +8266,11 @@
   "sage0P2": {
     "name": "Sabedoria",
     "description": {
-      "1": "+3 de rapidez de casteo.",
-      "2": "+6 de rapidez de casteo.",
-      "3": "+9 de rapidez de casteo.",
-      "4": "+12 de rapidez de casteo.",
-      "5": "+15 de rapidez de casteo."
+      "1": "+3 de velocidade de conjuração.",
+      "2": "+6 de velocidade de conjuração.",
+      "3": "+9 de velocidade de conjuração.",
+      "4": "+12 de velocidade de conjuração.",
+      "5": "+15 de velocidade de conjuração."
     }
   },
   "sage0P3": {
@@ -8642,11 +8642,11 @@
   "sage2P0": {
     "name": "Passo do Erudito",
     "description": {
-      "1": "+2% de velocidad de movimiento.",
-      "2": "+4% de velocidad de movimiento.",
-      "3": "+6% de velocidad de movimiento.",
-      "4": "+8% de velocidad de movimiento.",
-      "5": "+10% de velocidad de movimiento."
+      "1": "+2% de velocidade de movimento.",
+      "2": "+4% de velocidade de movimento.",
+      "3": "+6% de velocidade de movimento.",
+      "4": "+8% de velocidade de movimento.",
+      "5": "+10% de velocidade de movimento."
     }
   },
   "sage2P1": {
@@ -8775,15 +8775,15 @@
   "sage2S2": {
     "name": "Abracadabra",
     "description": {
-      "1": "Aprendes la skill Abracadabra: Un conjuro al azar: lluvia de meteoros, estallido de hielo, rayos sobre la horda, curación, gravedad que junta y aturde a los enemigos o un golpe de suerte (+30% de daño 6 s)."
+      "1": "Aprende Abracadabra. Conjura um feitiço aleatório: chuva de meteoros, explosão de gelo, relâmpagos sobre a horda, cura, gravidade que atrai e atordoa inimigos ou um golpe de sorte (+30% de dano por 6 s)."
     }
   },
   "sage2S2a1": {
     "name": "Truque Aprendido",
     "description": {
-      "1": "+8 de Celeridad en Abracadabra.",
-      "2": "+16 de Celeridad en Abracadabra.",
-      "3": "+24 de Celeridad en Abracadabra."
+      "1": "+8 de Aceleração em Abracadabra.",
+      "2": "+16 de Aceleração em Abracadabra.",
+      "3": "+24 de Aceleração em Abracadabra."
     }
   },
   "sage2S2a2": {
@@ -8796,54 +8796,54 @@
   "sage2S2a3": {
     "name": "Golpe de Sorte",
     "description": {
-      "1": "Lanzar Abracadabra te da un 2% más de crítico durante 6 s.",
-      "2": "Lanzar Abracadabra te da un 4% más de crítico durante 6 s.",
-      "3": "Lanzar Abracadabra te da un 6% más de crítico durante 6 s."
+      "1": "Conjurar Abracadabra concede +2% de crítico por 6 s.",
+      "2": "Conjurar Abracadabra concede +4% de crítico por 6 s.",
+      "3": "Conjurar Abracadabra concede +6% de crítico por 6 s."
     }
   },
   "sage2S2af": {
     "name": "Truque Duplo",
     "description": {
-      "1": "Abracadabra sale siempre dos veces seguidas."
+      "1": "Abracadabra sempre é conjurada duas vezes seguidas."
     }
   },
   "sage2S2b1": {
     "name": "Magia Caprichosa",
     "description": {
-      "1": "+10% de daño en Abracadabra.",
-      "2": "+20% de daño en Abracadabra.",
-      "3": "+30% de daño en Abracadabra."
+      "1": "+10% de dano em Abracadabra.",
+      "2": "+20% de dano em Abracadabra.",
+      "3": "+30% de dano em Abracadabra."
     }
   },
   "sage2S2b2": {
     "name": "Truque Veloz",
     "description": {
-      "1": "Lanzar Abracadabra te da un 4% más de velocidad durante 6 s.",
-      "2": "Lanzar Abracadabra te da un 8% más de velocidad durante 6 s.",
-      "3": "Lanzar Abracadabra te da un 12% más de velocidad durante 6 s."
+      "1": "Conjurar Abracadabra concede +4% de velocidade por 6 s.",
+      "2": "Conjurar Abracadabra concede +8% de velocidade por 6 s.",
+      "3": "Conjurar Abracadabra concede +12% de velocidade por 6 s."
     }
   },
   "sage2S2b3": {
     "name": "Arcano Liberto",
     "description": {
-      "1": "Lanzar Abracadabra te da un 3% más de daño durante 6 s.",
-      "2": "Lanzar Abracadabra te da un 6% más de daño durante 6 s."
+      "1": "Conjurar Abracadabra concede +3% de dano por 6 s.",
+      "2": "Conjurar Abracadabra concede +6% de dano por 6 s."
     }
   },
   "sage2S2bf": {
     "name": "Magia Reflexa",
     "description": {
-      "1": "Tus ataques básicos tienen un 12% de probabilidad de lanzar Abracadabra gratis, con un 60% de su daño."
+      "1": "Seus ataques básicos têm 12% de chance de conjurar Abracadabra sem custo, com 60% do dano da habilidade."
     }
   },
   "soulLinker0P0": {
     "name": "Alma Focada",
     "description": {
-      "1": "+3 de rapidez de casteo.",
-      "2": "+6 de rapidez de casteo.",
-      "3": "+9 de rapidez de casteo.",
-      "4": "+12 de rapidez de casteo.",
-      "5": "+15 de rapidez de casteo."
+      "1": "+3 de velocidade de conjuração.",
+      "2": "+6 de velocidade de conjuração.",
+      "3": "+9 de velocidade de conjuração.",
+      "4": "+12 de velocidade de conjuração.",
+      "5": "+15 de velocidade de conjuração."
     }
   },
   "soulLinker0P1": {
@@ -8909,22 +8909,22 @@
   "soulLinker0S1": {
     "name": "Esma",
     "description": {
-      "1": "Aprendes la skill Esma: Rayos de espíritu sobre el enemigo más cercano. Cada nivel añade un rayo más."
+      "1": "Aprende Esma. Dispara projéteis espirituais contra o inimigo mais próximo. Cada nível acrescenta mais um projétil."
     }
   },
   "soulLinker0S1a1": {
     "name": "Esma Dupla",
     "description": {
-      "1": "+1 objetivo en Esma.",
-      "2": "+2 objetivos en Esma."
+      "1": "+1 alvo em Esma.",
+      "2": "+2 alvos em Esma."
     }
   },
   "soulLinker0S1a2": {
     "name": "Conjuração Fluida",
     "description": {
-      "1": "+8 de Celeridad en Esma.",
-      "2": "+16 de Celeridad en Esma.",
-      "3": "+24 de Celeridad en Esma."
+      "1": "+8 de Aceleração em Esma.",
+      "2": "+16 de Aceleração em Esma.",
+      "3": "+24 de Aceleração em Esma."
     }
   },
   "soulLinker0S1a3": {
@@ -8938,50 +8938,50 @@
   "soulLinker0S1af": {
     "name": "Esma Reflexa",
     "description": {
-      "1": "Tus ataques básicos tienen un 12% de probabilidad de lanzar Esma gratis, con un 60% de su daño."
+      "1": "Seus ataques básicos têm 12% de chance de conjurar Esma sem custo, com 60% do dano da habilidade."
     }
   },
   "soulLinker0S1b1": {
     "name": "Esma Potencializada",
     "description": {
-      "1": "+8% de daño en Esma.",
-      "2": "+16% de daño en Esma.",
-      "3": "+24% de daño en Esma."
+      "1": "+8% de dano em Esma.",
+      "2": "+16% de dano em Esma.",
+      "3": "+24% de dano em Esma."
     }
   },
   "soulLinker0S1b2": {
     "name": "Alma Afiada",
     "description": {
-      "1": "Los críticos de Esma hacen un +10% de daño.",
-      "2": "Los críticos de Esma hacen un +20% de daño.",
-      "3": "Los críticos de Esma hacen un +30% de daño."
+      "1": "Os acertos críticos de Esma causam +10% de dano.",
+      "2": "Os acertos críticos de Esma causam +20% de dano.",
+      "3": "Os acertos críticos de Esma causam +30% de dano."
     }
   },
   "soulLinker0S1b3": {
     "name": "Golpe Espiritual",
     "description": {
-      "1": "Esma aturde con un 6% de probabilidad.",
-      "2": "Esma aturde con un 12% de probabilidad."
+      "1": "Esma tem 6% de chance de atordoar.",
+      "2": "Esma tem 12% de chance de atordoar."
     }
   },
   "soulLinker0S1bf": {
     "name": "Esma Definitiva",
     "description": {
-      "1": "Esma: +35% de daño, +1 objetivo."
+      "1": "Esma: +35% de dano, +1 alvo."
     }
   },
   "soulLinker0S2": {
     "name": "Estin",
     "description": {
-      "1": "Aprendes la skill Estin: Ráfaga de viento espiritual sobre el enemigo más cercano: daña y aparta a los que tiene alrededor."
+      "1": "Aprende Estin. Uma rajada de vento espiritual atinge o inimigo mais próximo, causando dano e empurrando os inimigos ao redor."
     }
   },
   "soulLinker0S2a1": {
     "name": "Espiral de Vento",
     "description": {
-      "1": "+10% de área en Estin.",
-      "2": "+20% de área en Estin.",
-      "3": "+30% de área en Estin."
+      "1": "+10% de área em Estin.",
+      "2": "+20% de área em Estin.",
+      "3": "+30% de área em Estin."
     }
   },
   "soulLinker0S2a2": {
@@ -8995,43 +8995,43 @@
   "soulLinker0S2a3": {
     "name": "Vento Rápido",
     "description": {
-      "1": "+6 de Celeridad en Estin.",
-      "2": "+12 de Celeridad en Estin."
+      "1": "+6 de Aceleração em Estin.",
+      "2": "+12 de Aceleração em Estin."
     }
   },
   "soulLinker0S2af": {
     "name": "Redemoinho da Alma",
     "description": {
-      "1": "Donde golpea Estin queda una zona 4 s que hace cada segundo un 15% de su golpe a los que están dentro."
+      "1": "O impacto de Estin deixa uma área por 4 s. A cada segundo, quem estiver nela recebe 15% do dano do golpe."
     }
   },
   "soulLinker0S2b1": {
     "name": "Vento Cortante",
     "description": {
-      "1": "+8% de daño en Estin.",
-      "2": "+16% de daño en Estin.",
-      "3": "+24% de daño en Estin."
+      "1": "+8% de dano em Estin.",
+      "2": "+16% de dano em Estin.",
+      "3": "+24% de dano em Estin."
     }
   },
   "soulLinker0S2b2": {
     "name": "Corte do Vento",
     "description": {
-      "1": "Estin hace sangrar un 15% de su daño en 3 s.",
-      "2": "Estin hace sangrar un 30% de su daño en 3 s.",
-      "3": "Estin hace sangrar un 45% de su daño en 3 s."
+      "1": "Estin causa sangramento equivalente a 15% de seu dano ao longo de 3 s.",
+      "2": "Estin causa sangramento equivalente a 30% de seu dano ao longo de 3 s.",
+      "3": "Estin causa sangramento equivalente a 45% de seu dano ao longo de 3 s."
     }
   },
   "soulLinker0S2b3": {
     "name": "Vento Congelante",
     "description": {
-      "1": "Los que golpea Estin hacen un 8% menos de daño durante 5 s.",
-      "2": "Los que golpea Estin hacen un 16% menos de daño durante 5 s."
+      "1": "Inimigos atingidos por Estin causam 8% a menos de dano por 5 s.",
+      "2": "Inimigos atingidos por Estin causam 16% a menos de dano por 5 s."
     }
   },
   "soulLinker0S2bf": {
     "name": "Vento em Cadeia",
     "description": {
-      "1": "Cada golpe de Estin rebota a otro enemigo cercano con la mitad del daño."
+      "1": "Cada acerto de Estin ricocheteia para outro inimigo próximo e causa metade do dano."
     }
   },
   "soulLinker1P0": {
@@ -9057,11 +9057,11 @@
   "soulLinker1P2": {
     "name": "Espírito do Caçador",
     "description": {
-      "1": "+4% de velocidad de proyectil.",
-      "2": "+8% de velocidad de proyectil.",
-      "3": "+12% de velocidad de proyectil.",
-      "4": "+16% de velocidad de proyectil.",
-      "5": "+20% de velocidad de proyectil."
+      "1": "+4% de velocidade de projétil.",
+      "2": "+8% de velocidade de projétil.",
+      "3": "+12% de velocidade de projétil.",
+      "4": "+16% de velocidade de projétil.",
+      "5": "+20% de velocidade de projétil."
     }
   },
   "soulLinker1P3": {
@@ -9107,7 +9107,7 @@
   "soulLinker1S1": {
     "name": "Estun",
     "description": {
-      "1": "Aprendes la skill Estun: Golpe de espíritu al enemigo más fuerte a la vista: lo aturde."
+      "1": "Aprende Estun. Um golpe espiritual atinge e atordoa o inimigo mais forte à vista."
     }
   },
   "soulLinker1S1a1": {
@@ -9121,57 +9121,57 @@
   "soulLinker1S1a2": {
     "name": "Espírito do Mestre Taekwon",
     "description": {
-      "1": "+1 objetivo en Estun.",
-      "2": "+2 objetivos en Estun."
+      "1": "+1 alvo em Estun.",
+      "2": "+2 alvos em Estun."
     }
   },
   "soulLinker1S1a3": {
     "name": "Estun Rápido",
     "description": {
-      "1": "+6 de Celeridad en Estun.",
-      "2": "+12 de Celeridad en Estun.",
-      "3": "+18 de Celeridad en Estun."
+      "1": "+6 de Aceleração em Estun.",
+      "2": "+12 de Aceleração em Estun.",
+      "3": "+18 de Aceleração em Estun."
     }
   },
   "soulLinker1S1af": {
     "name": "Paralisia da Alma",
     "description": {
-      "1": "Estun aturde 2 s a todos los que golpea."
+      "1": "Estun atordoa todos os inimigos atingidos por 2 s."
     }
   },
   "soulLinker1S1b1": {
     "name": "Espírito do Sacerdote",
     "description": {
-      "1": "+8% de daño en Estun.",
-      "2": "+16% de daño en Estun.",
-      "3": "+24% de daño en Estun."
+      "1": "+8% de dano em Estun.",
+      "2": "+16% de dano em Estun.",
+      "3": "+24% de dano em Estun."
     }
   },
   "soulLinker1S1b2": {
     "name": "Alma Vulnerável",
     "description": {
-      "1": "Los que golpea Estun reciben un +5% de daño durante 4 s.",
-      "2": "Los que golpea Estun reciben un +10% de daño durante 4 s.",
-      "3": "Los que golpea Estun reciben un +15% de daño durante 4 s."
+      "1": "Inimigos atingidos por Estun recebem +5% de dano por 4 s.",
+      "2": "Inimigos atingidos por Estun recebem +10% de dano por 4 s.",
+      "3": "Inimigos atingidos por Estun recebem +15% de dano por 4 s."
     }
   },
   "soulLinker1S1b3": {
     "name": "Golpe da Alma",
     "description": {
-      "1": "Los críticos de Estun hacen un +10% de daño.",
-      "2": "Los críticos de Estun hacen un +20% de daño."
+      "1": "Os acertos críticos de Estun causam +10% de dano.",
+      "2": "Os acertos críticos de Estun causam +20% de dano."
     }
   },
   "soulLinker1S1bf": {
     "name": "Golpe dos Espíritos",
     "description": {
-      "1": "Estun hace un 150% más de daño en un 50% más de área."
+      "1": "Estun causa 150% a mais de dano em uma área 50% maior."
     }
   },
   "soulLinker1S2": {
     "name": "Kaizel",
     "description": {
-      "1": "Aprendes la skill Kaizel: Durante 30 s, si un golpe fuese a matarte, te levantas con la mitad de la vida (una vez)."
+      "1": "Aprende Kaizel. Durante 30 s, se um golpe for letal, você se levanta com metade do HP. O efeito ocorre uma vez."
     }
   },
   "soulLinker1S2a1": {
@@ -9185,51 +9185,51 @@
   "soulLinker1S2a2": {
     "name": "Espírito do Alquimista",
     "description": {
-      "1": "+6 de Celeridad en Kaizel.",
-      "2": "+12 de Celeridad en Kaizel.",
-      "3": "+18 de Celeridad en Kaizel."
+      "1": "+6 de Aceleração em Kaizel.",
+      "2": "+12 de Aceleração em Kaizel.",
+      "3": "+18 de Aceleração em Kaizel."
     }
   },
   "soulLinker1S2a3": {
     "name": "Espírito Protetor",
     "description": {
-      "1": "Lanzar Kaizel te da un 4% más de velocidad durante 6 s.",
-      "2": "Lanzar Kaizel te da un 8% más de velocidad durante 6 s."
+      "1": "Conjurar Kaizel concede +4% de velocidade por 6 s.",
+      "2": "Conjurar Kaizel concede +8% de velocidade por 6 s."
     }
   },
   "soulLinker1S2af": {
     "name": "Kaizel Constante",
     "description": {
-      "1": "Kaizel se recarga un 37,5% más rápido."
+      "1": "Kaizel recarrega 37,5% mais rápido."
     }
   },
   "soulLinker1S2b1": {
     "name": "Espírito Guerreiro",
     "description": {
-      "1": "Lanzar Kaizel te da un 3% más de daño durante 8 s.",
-      "2": "Lanzar Kaizel te da un 6% más de daño durante 8 s.",
-      "3": "Lanzar Kaizel te da un 9% más de daño durante 8 s."
+      "1": "Conjurar Kaizel concede +3% de dano por 8 s.",
+      "2": "Conjurar Kaizel concede +6% de dano por 8 s.",
+      "3": "Conjurar Kaizel concede +9% de dano por 8 s."
     }
   },
   "soulLinker1S2b2": {
     "name": "Espírito Caçador",
     "description": {
-      "1": "Lanzar Kaizel te da un 2% más de crítico durante 8 s.",
-      "2": "Lanzar Kaizel te da un 4% más de crítico durante 8 s.",
-      "3": "Lanzar Kaizel te da un 6% más de crítico durante 8 s."
+      "1": "Conjurar Kaizel concede +2% de crítico por 8 s.",
+      "2": "Conjurar Kaizel concede +4% de crítico por 8 s.",
+      "3": "Conjurar Kaizel concede +6% de crítico por 8 s."
     }
   },
   "soulLinker1S2b3": {
     "name": "Espírito Veloz",
     "description": {
-      "1": "Lanzar Kaizel te da un 3% más de velocidad durante 8 s.",
-      "2": "Lanzar Kaizel te da un 6% más de velocidad durante 8 s."
+      "1": "Conjurar Kaizel concede +3% de velocidade por 8 s.",
+      "2": "Conjurar Kaizel concede +6% de velocidade por 8 s."
     }
   },
   "soulLinker1S2bf": {
     "name": "Espírito do Espiritualista",
     "description": {
-      "1": "+5% de daño, +20 HP máximo, +5 de Celeridad."
+      "1": "+5% de dano, +20 HP máximo, +5 de Aceleração."
     }
   },
   "soulLinker2P0": {
@@ -9305,7 +9305,7 @@
   "soulLinker2S1": {
     "name": "Kaahi",
     "description": {
-      "1": "Aprendes la skill Kaahi: Durante 15 s, cada golpe que recibes te cura un 2% de tu vida máxima."
+      "1": "Aprende Kaahi. Durante 15 s, cada golpe recebido restaura 2% do seu HP máximo."
     }
   },
   "soulLinker2S1a1": {
@@ -9327,8 +9327,8 @@
   "soulLinker2S1a3": {
     "name": "Espírito Atento",
     "description": {
-      "1": "+8 de Celeridad en Kaahi.",
-      "2": "+16 de Celeridad en Kaahi."
+      "1": "+8 de Aceleração em Kaahi.",
+      "2": "+16 de Aceleração em Kaahi."
     }
   },
   "soulLinker2S1af": {
@@ -9348,16 +9348,16 @@
   "soulLinker2S1b2": {
     "name": "Alma Ferina",
     "description": {
-      "1": "Lanzar Kaahi te da un 3% más de daño durante 8 s.",
-      "2": "Lanzar Kaahi te da un 6% más de daño durante 8 s.",
-      "3": "Lanzar Kaahi te da un 9% más de daño durante 8 s."
+      "1": "Conjurar Kaahi concede +3% de dano por 8 s.",
+      "2": "Conjurar Kaahi concede +6% de dano por 8 s.",
+      "3": "Conjurar Kaahi concede +9% de dano por 8 s."
     }
   },
   "soulLinker2S1b3": {
     "name": "Alma Leve",
     "description": {
-      "1": "Lanzar Kaahi te da un 4% más de velocidad durante 8 s.",
-      "2": "Lanzar Kaahi te da un 8% más de velocidad durante 8 s."
+      "1": "Conjurar Kaahi concede +4% de velocidade por 8 s.",
+      "2": "Conjurar Kaahi concede +8% de velocidade por 8 s."
     }
   },
   "soulLinker2S1bf": {
@@ -9369,7 +9369,7 @@
   "soulLinker2S2": {
     "name": "Kaupe",
     "description": {
-      "1": "Aprendes la skill Kaupe: Un espíritu te aparta de los 3 próximos golpes que recibas (no te hacen nada)."
+      "1": "Aprende Kaupe. Um espírito protege você dos próximos 3 golpes, que não causam dano."
     }
   },
   "soulLinker2S2a1": {
@@ -9383,22 +9383,22 @@
   "soulLinker2S2a2": {
     "name": "Espírito Ágil",
     "description": {
-      "1": "+8 de Celeridad en Kaupe.",
-      "2": "+16 de Celeridad en Kaupe.",
-      "3": "+24 de Celeridad en Kaupe."
+      "1": "+8 de Aceleração em Kaupe.",
+      "2": "+16 de Aceleração em Kaupe.",
+      "3": "+24 de Aceleração em Kaupe."
     }
   },
   "soulLinker2S2a3": {
     "name": "Esquiva Veloz",
     "description": {
-      "1": "Lanzar Kaupe te da un 4% más de velocidad durante 6 s.",
-      "2": "Lanzar Kaupe te da un 8% más de velocidad durante 6 s."
+      "1": "Conjurar Kaupe concede +4% de velocidade por 6 s.",
+      "2": "Conjurar Kaupe concede +8% de velocidade por 6 s."
     }
   },
   "soulLinker2S2af": {
     "name": "Kaupe Constante",
     "description": {
-      "1": "Kaupe se recarga un 37,5% más rápido."
+      "1": "Kaupe recarrega 37,5% mais rápido."
     }
   },
   "soulLinker2S2b1": {
@@ -9412,22 +9412,22 @@
   "soulLinker2S2b2": {
     "name": "Alma Certeira",
     "description": {
-      "1": "Lanzar Kaupe te da un 2% más de crítico durante 6 s.",
-      "2": "Lanzar Kaupe te da un 4% más de crítico durante 6 s.",
-      "3": "Lanzar Kaupe te da un 6% más de crítico durante 6 s."
+      "1": "Conjurar Kaupe concede +2% de crítico por 6 s.",
+      "2": "Conjurar Kaupe concede +4% de crítico por 6 s.",
+      "3": "Conjurar Kaupe concede +6% de crítico por 6 s."
     }
   },
   "soulLinker2S2b3": {
     "name": "Alma Vingativa",
     "description": {
-      "1": "Lanzar Kaupe te da un 3% más de daño durante 6 s.",
-      "2": "Lanzar Kaupe te da un 6% más de daño durante 6 s."
+      "1": "Conjurar Kaupe concede +3% de dano por 6 s.",
+      "2": "Conjurar Kaupe concede +6% de dano por 6 s."
     }
   },
   "soulLinker2S2bf": {
     "name": "Dança da Alma",
     "description": {
-      "1": "Lanzar Kaupe te da un 15% más de velocidad durante 6 s."
+      "1": "Conjurar Kaupe concede +15% de velocidade por 6 s."
     }
   },
   "starGladiator0P0": {
@@ -9641,21 +9641,21 @@
   "starGladiator1P1": {
     "name": "Passo Lunar",
     "description": {
-      "1": "+1,5% de velocidad de movimiento.",
-      "2": "+3% de velocidad de movimiento.",
-      "3": "+4,5% de velocidad de movimiento.",
-      "4": "+6% de velocidad de movimiento.",
-      "5": "+7,5% de velocidad de movimiento."
+      "1": "+1,5% de velocidade de movimento.",
+      "2": "+3% de velocidade de movimento.",
+      "3": "+4,5% de velocidade de movimento.",
+      "4": "+6% de velocidade de movimento.",
+      "5": "+7,5% de velocidade de movimento."
     }
   },
   "starGladiator1P2": {
     "name": "Chute da Lua",
     "description": {
-      "1": "+5% de daño en los ataques básicos.",
-      "2": "+10% de daño en los ataques básicos.",
-      "3": "+15% de daño en los ataques básicos.",
-      "4": "+20% de daño en los ataques básicos.",
-      "5": "+25% de daño en los ataques básicos."
+      "1": "+5% de dano nos ataques básicos.",
+      "2": "+10% de dano nos ataques básicos.",
+      "3": "+15% de dano nos ataques básicos.",
+      "4": "+20% de dano nos ataques básicos.",
+      "5": "+25% de dano nos ataques básicos."
     }
   },
   "starGladiator1P3": {
@@ -9879,11 +9879,11 @@
   "starGladiator2P5": {
     "name": "Cometa",
     "description": {
-      "1": "+1,5% de velocidad de movimiento.",
-      "2": "+3% de velocidad de movimiento.",
-      "3": "+4,5% de velocidad de movimiento.",
-      "4": "+6% de velocidad de movimiento.",
-      "5": "+7,5% de velocidad de movimiento."
+      "1": "+1,5% de velocidade de movimento.",
+      "2": "+3% de velocidade de movimento.",
+      "3": "+4,5% de velocidade de movimento.",
+      "4": "+6% de velocidade de movimento.",
+      "5": "+7,5% de velocidade de movimento."
     }
   },
   "starGladiator2P6": {
@@ -10072,9 +10072,9 @@
   "swordsman0Lethal": {
     "name": "Precisão Letal",
     "description": {
-      "1": "+1% de crítico, +5% de daño crítico.",
-      "2": "+2% de crítico, +10% de daño crítico.",
-      "3": "+3% de crítico, +15% de daño crítico."
+      "1": "+1% de crítico, +5% de dano crítico.",
+      "2": "+2% de crítico, +10% de dano crítico.",
+      "3": "+3% de crítico, +15% de dano crítico."
     }
   },
   "swordsman0MagnumCd": {
@@ -10156,23 +10156,23 @@
   "swordsman0WarriorReach": {
     "name": "Alcance do Guerreiro",
     "description": {
-      "1": "+10% de alcance cuerpo a cuerpo, +2% de daño.",
-      "2": "+20% de alcance cuerpo a cuerpo, +4% de daño."
+      "1": "+10% de alcance corpo a corpo, +2% de dano.",
+      "2": "+20% de alcance corpo a corpo, +4% de dano."
     }
   },
   "swordsman0WeaponMastery": {
     "name": "Maestria com Armas",
     "description": {
-      "1": "+3% de ATK cuerpo a cuerpo.",
-      "2": "+6% de ATK cuerpo a cuerpo.",
-      "3": "+9% de ATK cuerpo a cuerpo."
+      "1": "+3% de ATQ corpo a corpo.",
+      "2": "+6% de ATQ corpo a corpo.",
+      "3": "+9% de ATQ corpo a corpo."
     }
   },
   "swordsman1Adrenaline": {
     "name": "Adrenalina",
     "description": {
-      "1": "Tus skills de área hacen un 15% más de daño.",
-      "2": "Tus skills de área hacen un 30% más de daño."
+      "1": "Suas habilidades em área causam 15% a mais de dano.",
+      "2": "Suas habilidades em área causam 30% a mais de dano."
     }
   },
   "swordsman1AutoBerserk": {
@@ -10209,8 +10209,8 @@
   "swordsman1Charge": {
     "name": "Investida",
     "description": {
-      "1": "+3% de velocidad de movimiento.",
-      "2": "+6% de velocidad de movimiento."
+      "1": "+3% de velocidade de movimento.",
+      "2": "+6% de velocidade de movimento."
     }
   },
   "swordsman1Cleave": {
@@ -10263,36 +10263,36 @@
   "swordsman1Frenzy": {
     "name": "Frenesi",
     "description": {
-      "1": "+2,5% de ATK cuerpo a cuerpo.",
-      "2": "+5% de ATK cuerpo a cuerpo.",
-      "3": "+7,5% de ATK cuerpo a cuerpo.",
-      "4": "+10% de ATK cuerpo a cuerpo.",
-      "5": "+12,5% de ATK cuerpo a cuerpo."
+      "1": "+2,5% de ATQ corpo a corpo.",
+      "2": "+5% de ATQ corpo a corpo.",
+      "3": "+7,5% de ATQ corpo a corpo.",
+      "4": "+10% de ATQ corpo a corpo.",
+      "5": "+12,5% de ATQ corpo a corpo."
     }
   },
   "swordsman1Quicken": {
     "name": "Rapidez com Duas Mãos",
     "description": {
-      "1": "+10 de Celeridad en los ataques básicos.",
-      "2": "+20 de Celeridad en los ataques básicos.",
-      "3": "+30 de Celeridad en los ataques básicos."
+      "1": "+10 de Aceleração nos ataques básicos.",
+      "2": "+20 de Aceleração nos ataques básicos.",
+      "3": "+30 de Aceleração nos ataques básicos."
     }
   },
   "swordsman1Relentless": {
     "name": "Lâmina Implacável",
     "description": {
-      "1": "+8% de daño en los ataques básicos.",
-      "2": "+16% de daño en los ataques básicos.",
-      "3": "+24% de daño en los ataques básicos.",
-      "4": "+32% de daño en los ataques básicos.",
-      "5": "+40% de daño en los ataques básicos."
+      "1": "+8% de dano nos ataques básicos.",
+      "2": "+16% de dano nos ataques básicos.",
+      "3": "+24% de dano nos ataques básicos.",
+      "4": "+32% de dano nos ataques básicos.",
+      "5": "+40% de dano nos ataques básicos."
     }
   },
   "swordsman1Roar": {
     "name": "Rugido",
     "description": {
-      "1": "+2% de daño, +2% de velocidad de movimiento.",
-      "2": "+4% de daño, +4% de velocidad de movimiento."
+      "1": "+2% de dano, +2% de velocidade de movimento.",
+      "2": "+4% de dano, +4% de velocidade de movimento."
     }
   },
   "swordsman1SteelFury": {
@@ -10382,16 +10382,16 @@
   "swordsman2Presence": {
     "name": "Presença",
     "description": {
-      "1": "+5% de aturdir al golpear.",
-      "2": "+10% de aturdir al golpear."
+      "1": "+5% de chance de atordoar ao acertar.",
+      "2": "+10% de chance de atordoar ao acertar."
     }
   },
   "swordsman2ProvokeArea": {
     "name": "Grito de Guerra",
     "description": {
-      "1": "+12% de área en Provocar.",
-      "2": "+24% de área en Provocar.",
-      "3": "+36% de área en Provocar."
+      "1": "+12% de área em Provocar.",
+      "2": "+24% de área em Provocar.",
+      "3": "+36% de área em Provocar."
     }
   },
   "swordsman2Recovery": {
@@ -10476,9 +10476,9 @@
   "taekwon0Lightness": {
     "name": "Leveza",
     "description": {
-      "1": "+1,5% de velocidad de movimiento.",
-      "2": "+3% de velocidad de movimiento.",
-      "3": "+4,5% de velocidad de movimiento."
+      "1": "+1,5% de velocidade de movimento.",
+      "2": "+3% de velocidade de movimento.",
+      "3": "+4,5% de velocidade de movimento."
     }
   },
   "taekwon0MildWind": {
@@ -10517,9 +10517,9 @@
   "taekwon0StormEye": {
     "name": "Olho do Furacão",
     "description": {
-      "1": "+2% de daño, +1% de crítico.",
-      "2": "+4% de daño, +2% de crítico.",
-      "3": "+6% de daño, +3% de crítico."
+      "1": "+2% de dano, +1% de crítico.",
+      "2": "+4% de dano, +2% de crítico.",
+      "3": "+6% de dano, +3% de crítico."
     }
   },
   "taekwon0TornadoCd": {
@@ -10549,8 +10549,8 @@
   "taekwon0Warm": {
     "name": "Brisa Leve",
     "description": {
-      "1": "+2% de área, +2% de daño.",
-      "2": "+4% de área, +4% de daño."
+      "1": "+2% de área, +2% de dano.",
+      "2": "+4% de área, +4% de dano."
     }
   },
   "taekwon0Whirl": {
@@ -10617,31 +10617,31 @@
   "taekwon1Devil": {
     "name": "Sombra Solar, Lunar e Estelar",
     "description": {
-      "1": "+1% de crítico, +5% de daño crítico.",
-      "2": "+2% de crítico, +10% de daño crítico."
+      "1": "+1% de crítico, +5% de dano crítico.",
+      "2": "+2% de crítico, +10% de dano crítico."
     }
   },
   "taekwon1Feeling": {
     "name": "Percepção Solar, Lunar e Estelar",
     "description": {
-      "1": "+4% de daño a jefes y no-muertos, +1% de daño.",
-      "2": "+8% de daño a jefes y no-muertos, +2% de daño."
+      "1": "+4% de dano contra chefes e mortos-vivos, +1% de dano.",
+      "2": "+8% de dano contra chefes e mortos-vivos, +2% de dano."
     }
   },
   "taekwon1Fist": {
     "name": "Punhos de Aço",
     "description": {
-      "1": "+6% de daño en los ataques básicos.",
-      "2": "+12% de daño en los ataques básicos.",
-      "3": "+18% de daño en los ataques básicos."
+      "1": "+6% de dano nos ataques básicos.",
+      "2": "+12% de dano nos ataques básicos.",
+      "3": "+18% de dano nos ataques básicos."
     }
   },
   "taekwon1Flying": {
     "name": "Chute Voador",
     "description": {
-      "1": "+5 de Celeridad en los ataques básicos.",
-      "2": "+10 de Celeridad en los ataques básicos.",
-      "3": "+15 de Celeridad en los ataques básicos."
+      "1": "+5 de Aceleração nos ataques básicos.",
+      "2": "+10 de Aceleração nos ataques básicos.",
+      "3": "+15 de Aceleração nos ataques básicos."
     }
   },
   "taekwon1HeelArea": {
@@ -10705,8 +10705,8 @@
   "taekwon2Comfort": {
     "name": "Proteção Solar, Lunar e Estelar",
     "description": {
-      "1": "-2% de daño recibido, +0,2 HP/s.",
-      "2": "-4% de daño recibido, +0,4 HP/s."
+      "1": "-2% de dano recebido, +0,2 HP/s.",
+      "2": "-4% de dano recebido, +0,4 HP/s."
     }
   },
   "taekwon2Dodge": {
@@ -10735,8 +10735,8 @@
   "taekwon2Knowledge": {
     "name": "Transmissão Solar, Lunar e Estelar",
     "description": {
-      "1": "+2% de velocidad de movimiento, +1% de Flee.",
-      "2": "+4% de velocidad de movimiento, +2% de Flee."
+      "1": "+2% de velocidade de movimento, +1% de Esquiva.",
+      "2": "+4% de velocidade de movimento, +2% de Esquiva."
     }
   },
   "taekwon2Meditation": {
@@ -10787,8 +10787,8 @@
   "taekwon2Stride": {
     "name": "Passo",
     "description": {
-      "1": "+2% de velocidad de movimiento.",
-      "2": "+4% de velocidad de movimiento."
+      "1": "+2% de velocidade de movimento.",
+      "2": "+4% de velocidade de movimento."
     }
   },
   "taekwon2Temper": {
@@ -10836,33 +10836,33 @@
   "thief0Edp": {
     "name": "Encantar com Veneno Mortal",
     "description": {
-      "1": "Todos tus venenos duran 1 s más.",
-      "2": "Todos tus venenos duran 2 s más.",
-      "3": "Todos tus venenos duran 3 s más.",
-      "4": "Todos tus venenos duran 4 s más.",
-      "5": "Todos tus venenos duran 5 s más."
+      "1": "Todos os seus venenos duram mais 1 s.",
+      "2": "Todos os seus venenos duram mais 2 s.",
+      "3": "Todos os seus venenos duram mais 3 s.",
+      "4": "Todos os seus venenos duram mais 4 s.",
+      "5": "Todos os seus venenos duram mais 5 s."
     }
   },
   "thief0EnvenomCd": {
     "name": "Estocadas Rápidas",
     "description": {
-      "1": "+5 de Celeridad en Envenenar.",
-      "2": "+10 de Celeridad en Envenenar.",
-      "3": "+15 de Celeridad en Envenenar."
+      "1": "+5 de Aceleração em Envenenar.",
+      "2": "+10 de Aceleração em Envenenar.",
+      "3": "+15 de Aceleração em Envenenar."
     }
   },
   "thief0EnvenomDmg": {
     "name": "Lâmina Tóxica",
     "description": {
-      "1": "Los enemigos envenenados van un 2% más lentos.",
-      "2": "Los enemigos envenenados van un 4% más lentos.",
-      "3": "Los enemigos envenenados van un 6% más lentos."
+      "1": "Inimigos envenenados se movem 2% mais devagar.",
+      "2": "Inimigos envenenados se movem 4% mais devagar.",
+      "3": "Inimigos envenenados se movem 6% mais devagar."
     }
   },
   "thief0Fan": {
     "name": "Punhais em Leque",
     "description": {
-      "1": "+1 objetivo en Envenenar."
+      "1": "+1 alvo em Envenenar."
     }
   },
   "thief0Fumes": {
@@ -10888,27 +10888,27 @@
   "thief0PoisonReact": {
     "name": "Reação Tóxica",
     "description": {
-      "1": "Los enemigos envenenados reciben un 1% más de daño de todo.",
-      "2": "Los enemigos envenenados reciben un 2% más de daño de todo.",
-      "3": "Los enemigos envenenados reciben un 3% más de daño de todo."
+      "1": "Inimigos envenenados recebem 1% a mais de dano de todas as fontes.",
+      "2": "Inimigos envenenados recebem 2% a mais de dano de todas as fontes.",
+      "3": "Inimigos envenenados recebem 3% a mais de dano de todas as fontes."
     }
   },
   "thief0Potent": {
     "name": "Venenos Potentes",
     "description": {
-      "1": "Tus venenos duran un 10% menos y hacen el mismo daño total en ese tiempo.",
-      "2": "Tus venenos duran un 20% menos y hacen el mismo daño total en ese tiempo.",
-      "3": "Tus venenos duran un 30% menos y hacen el mismo daño total en ese tiempo."
+      "1": "Seus venenos duram 10% menos e causam o mesmo dano total nesse tempo.",
+      "2": "Seus venenos duram 20% menos e causam o mesmo dano total nesse tempo.",
+      "3": "Seus venenos duram 30% menos e causam o mesmo dano total nesse tempo."
     }
   },
   "thief0Toxicology": {
     "name": "Toxicologia",
     "description": {
-      "1": "+4% de daño de todos tus venenos.",
-      "2": "+8% de daño de todos tus venenos.",
-      "3": "+12% de daño de todos tus venenos.",
-      "4": "+16% de daño de todos tus venenos.",
-      "5": "+20% de daño de todos tus venenos."
+      "1": "+4% de dano de todos os seus venenos.",
+      "2": "+8% de dano de todos os seus venenos.",
+      "3": "+12% de dano de todos os seus venenos.",
+      "4": "+16% de dano de todos os seus venenos.",
+      "5": "+20% de dano de todos os seus venenos."
     }
   },
   "thief0Toxin": {
@@ -10948,11 +10948,11 @@
   "thief1Dagger": {
     "name": "Maestria com Lâmina",
     "description": {
-      "1": "+4% de daño en los ataques básicos. Con daga o katar, tu ataque básico escala un 10% mejor con el ATK.",
-      "2": "+8% de daño en los ataques básicos. Con daga o katar, tu ataque básico escala un 20% mejor con el ATK.",
-      "3": "+12% de daño en los ataques básicos. Con daga o katar, tu ataque básico escala un 30% mejor con el ATK.",
-      "4": "+16% de daño en los ataques básicos. Con daga o katar, tu ataque básico escala un 40% mejor con el ATK.",
-      "5": "+20% de daño en los ataques básicos. Con daga o katar, tu ataque básico escala un 50% mejor con el ATK."
+      "1": "+4% de dano nos ataques básicos. Com adaga ou katar, o escalonamento do ataque básico com ATQ aumenta em 10%.",
+      "2": "+8% de dano nos ataques básicos. Com adaga ou katar, o escalonamento do ataque básico com ATQ aumenta em 20%.",
+      "3": "+12% de dano nos ataques básicos. Com adaga ou katar, o escalonamento do ataque básico com ATQ aumenta em 30%.",
+      "4": "+16% de dano nos ataques básicos. Com adaga ou katar, o escalonamento do ataque básico com ATQ aumenta em 40%.",
+      "5": "+20% de dano nos ataques básicos. Com adaga ou katar, o escalonamento do ataque básico com ATQ aumenta em 50%."
     }
   },
   "thief1DoubleAttack": {
@@ -10990,17 +10990,17 @@
   "thief1QuickHands": {
     "name": "Mãos Rápidas",
     "description": {
-      "1": "+2 de Celeridad en los ataques básicos.",
-      "2": "+4 de Celeridad en los ataques básicos.",
-      "3": "+6 de Celeridad en los ataques básicos.",
-      "4": "+8 de Celeridad en los ataques básicos.",
-      "5": "+10 de Celeridad en los ataques básicos."
+      "1": "+2 de Aceleração nos ataques básicos.",
+      "2": "+4 de Aceleração nos ataques básicos.",
+      "3": "+6 de Aceleração nos ataques básicos.",
+      "4": "+8 de Aceleração nos ataques básicos.",
+      "5": "+10 de Aceleração nos ataques básicos."
     }
   },
   "thief1Raid": {
     "name": "Rasteira Traiçoeira",
     "description": {
-      "1": "Tus ataques básicos cuerpo a cuerpo golpean en cono: todos los enemigos que tienes delante, a su alcance, reciben el golpe completo, y el enemigo al que apuntas, un 60% más."
+      "1": "Seus ataques básicos corpo a corpo atingem em cone. Cada inimigo à frente dentro do alcance recebe o dano integral, e o alvo mirado recebe 60% a mais."
     }
   },
   "thief1Reflexes": {
@@ -11188,11 +11188,11 @@
   "thief2Stealth": {
     "name": "Furtividade",
     "description": {
-      "1": "+1,5% de velocidad de movimiento.",
-      "2": "+3% de velocidad de movimiento.",
-      "3": "+4,5% de velocidad de movimiento.",
-      "4": "+6% de velocidad de movimiento.",
-      "5": "+7,5% de velocidad de movimiento."
+      "1": "+1,5% de velocidade de movimento.",
+      "2": "+3% de velocidade de movimento.",
+      "3": "+4,5% de velocidade de movimento.",
+      "4": "+6% de velocidade de movimento.",
+      "5": "+7,5% de velocidade de movimento."
     }
   },
   "thief2StepCd": {
@@ -11215,9 +11215,9 @@
   "thief2Tough": {
     "name": "Pele Curtida",
     "description": {
-      "1": "+0,4 de armadura, +1% de daño.",
-      "2": "+0,8 de armadura, +2% de daño.",
-      "3": "+1,2 de armadura, +3% de daño."
+      "1": "+0,4 de armadura, +1% de dano.",
+      "2": "+0,8 de armadura, +2% de dano.",
+      "3": "+1,2 de armadura, +3% de dano."
     }
   },
   "wizard0P0": {
@@ -11441,11 +11441,11 @@
   "wizard1P2": {
     "name": "Mente Glacial",
     "description": {
-      "1": "+3 de rapidez de casteo.",
-      "2": "+6 de rapidez de casteo.",
-      "3": "+9 de rapidez de casteo.",
-      "4": "+12 de rapidez de casteo.",
-      "5": "+15 de rapidez de casteo."
+      "1": "+3 de velocidade de conjuração.",
+      "2": "+6 de velocidade de conjuração.",
+      "3": "+9 de velocidade de conjuração.",
+      "4": "+12 de velocidade de conjuração.",
+      "5": "+15 de velocidade de conjuração."
     }
   },
   "wizard1P3": {
@@ -11639,11 +11639,11 @@
   "wizard2P2": {
     "name": "Palavras Rápidas",
     "description": {
-      "1": "+3 de rapidez de casteo.",
-      "2": "+6 de rapidez de casteo.",
-      "3": "+9 de rapidez de casteo.",
-      "4": "+12 de rapidez de casteo.",
-      "5": "+15 de rapidez de casteo."
+      "1": "+3 de velocidade de conjuração.",
+      "2": "+6 de velocidade de conjuração.",
+      "3": "+9 de velocidade de conjuração.",
+      "4": "+12 de velocidade de conjuração.",
+      "5": "+15 de velocidade de conjuração."
     }
   },
   "wizard2P3": {
@@ -12130,25 +12130,25 @@
     "weaponSeparator": " ou "
   },
   "weapon": {
-    "axe": "Hacha",
-    "book": "Libro",
+    "axe": "Machado",
+    "book": "Livro",
     "bow": "Arco",
-    "dagger": "Daga",
+    "dagger": "Adaga",
     "gatling": "Shuriken",
     "instrument": "Instrumento",
     "katar": "Katar",
-    "knuckle": "Nudillo",
-    "mace": "Maza",
+    "knuckle": "Soqueira",
+    "mace": "Maça",
     "pistol": "Pistola",
     "rifle": "Rifle",
     "shotgun": "Espingarda",
     "spear": "Lança",
-    "staff": "Bastón",
+    "staff": "Cajado",
     "sword": "Espada",
-    "twoHandAxe": "Hacha 2M",
-    "twoHandSpear": "Lanza 2M",
-    "twoHandSword": "Espada 2M",
-    "whip": "Látigo"
+    "twoHandAxe": "Machado de duas mãos",
+    "twoHandSpear": "Lança de duas mãos",
+    "twoHandSword": "Espada de duas mãos",
+    "whip": "Chicote"
   },
   "wizardBranch0": {
     "description": "Chuva de Meteoros e Coluna de Fogo: o céu e o chão queimam.",

@@ -38,7 +38,7 @@
       "pyramid": "Pirâmides de Morroc",
       "sewer": "Esgotos de Prontera",
       "sunken": "Navio Naufragado",
-      "sunkenStory": "Barco hundido (historia)",
+      "sunkenStory": "Navio Naufragado (história)",
       "toyFactory": "Fábrica de Brinquedos"
     },
     "suspendedMessage": "Você deixou uma partida em <b>{stage}</b> no minuto <b>{t}</b> (Nv {lv}). Quer continuar de onde parou?",

@@ -38,7 +38,7 @@
       "pyramid": "モロクのピラミッド",
       "sewer": "プロンテラ地下水路",
       "sunken": "沈没船",
-      "sunkenStory": "Barco hundido (historia)",
+      "sunkenStory": "沈没船（ストーリー）",
       "toyFactory": "おもちゃ工場"
     },
     "suspendedMessage": "<b>{stage}</b>の<b>{t}</b>分目（Lv {lv}）でランを中断しています。そこから続けますか？",

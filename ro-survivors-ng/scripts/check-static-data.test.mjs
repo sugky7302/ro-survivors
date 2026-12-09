@@ -5,6 +5,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { extractModuleSpecifiers, validateGraph } from './check-boundaries.mjs';
 import { fingerprintData } from './check-data-baseline.mjs';
+import { scanSpanishResidue } from './check-spanish-residue.mjs';
 import { validateDataSchemas } from './generate-data-schemas.mjs';
 
 /** 建立小型資料 slice，改用目前安裝的 zod 驗證測試資料。 */
@@ -84,4 +85,37 @@ test('data 只能由同 slice 的 model 匯入，正式入口可再匯出 schema
   ] });
   assert.equal(diagnostics.filter(({ code }) => code === 'PRIVATE_DATA_IMPORT').length, 3);
   assert.ok(diagnostics.some(({ code }) => code === 'DATA_SCHEMA_RUNTIME_IMPORT'));
+});
+
+test('列出西文殘留，保留原名、共用拼字及巴葡待複核值', (context) => {
+  const { root, write } = setupFixture(context);
+  write('public/locales/index.json', { pet: ['pet.json'], skill: ['skill.json'], settings: ['settings.json'] });
+  for (const locale of ['es-es', 'en-us', 'ja-jp', 'pt-br', 'zh-tw']) {
+    write(`public/locales/${locale}/pet.json`, {
+      bonus: { hp: 'HP máx.', castHaste: locale === 'zh-tw' ? '詠唱速度' : 'Vel. de casteo' },
+      intimacy: { 0: 'Neutral', 1: 'Cordial' },
+      example: 'Ataque básico',
+    });
+    write(`public/locales/${locale}/skill.json`, { test: { originalName: 'Danza del Sol' } });
+    write(`public/locales/${locale}/settings.json`, { languageNames: { es: 'Español' } });
+  }
+  const { matches } = scanSpanishResidue(root);
+  /** 依語系和 key 查詢掃描分類。 */
+  const kind = (locale, key) => matches.find((match) => match.locale === locale && match.key === key)?.kind;
+  assert.equal(kind('zh-tw', 'pet.intimacy.0'), 'spanish');
+  assert.equal(kind('ja-jp', 'pet.intimacy.1'), 'spanish');
+  assert.equal(kind('ja-jp', 'pet.bonus.hp'), 'spanish');
+  assert.equal(kind('en-us', 'pet.intimacy.0'), undefined);
+  assert.equal(kind('en-us', 'pet.intimacy.1'), undefined);
+  assert.equal(kind('zh-tw', 'skill.test.originalName'), undefined);
+  assert.equal(kind('zh-tw', 'settings.languageNames.es'), undefined);
+  assert.equal(kind('pt-br', 'pet.bonus.castHaste'), 'spanish');
+  assert.equal(kind('pt-br', 'pet.example'), 'review');
+  assert.equal(kind('zh-tw', 'pet.bonus.castHaste'), undefined);
+});
+
+test('繁中、英文與日文語系沒有已辨識的西文殘留', () => {
+  const { matches } = scanSpanishResidue(path.resolve(import.meta.dirname, '..'));
+  const errors = matches.filter(({ locale }) => locale !== 'pt-br');
+  assert.deepEqual(errors, [], JSON.stringify(errors, null, 2));
 });

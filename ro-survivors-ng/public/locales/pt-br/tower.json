@@ -54,7 +54,7 @@
     },
     "boss": {
       "name": "Dano contra chefes e elites",
-      "replayName": "Daño a jefes y élites"
+      "replayName": "Dano contra chefes e elites"
     },
     "dot": {
       "name": "Dano contínuo"
@@ -64,7 +64,7 @@
     },
     "cast": {
       "name": "Velocidade de conjuração",
-      "replayName": "Rapidez de casteo"
+      "replayName": "Velocidade de conjuração"
     },
     "double": {
       "name": "Conjuração dupla"
@@ -74,11 +74,11 @@
     },
     "reach": {
       "name": "Alcance corpo a corpo",
-      "replayName": "Alcance cuerpo a cuerpo"
+      "replayName": "Alcance corpo a corpo"
     },
     "targets": {
       "name": "Alvos",
-      "replayName": "Objetivos"
+      "replayName": "Alvos"
     },
     "proj": {
       "name": "Projéteis"
@@ -89,7 +89,7 @@
     },
     "pierce": {
       "name": "Penetração",
-      "replayName": "Penetración"
+      "replayName": "Penetração"
     },
     "hp": {
       "name": "HP máximo",
@@ -97,7 +97,7 @@
     },
     "guard": {
       "name": "Resistência",
-      "replayName": "Aguante"
+      "replayName": "Resistência"
     },
     "flee": {
       "name": "Esquiva"
@@ -107,7 +107,7 @@
     },
     "lifesteal": {
       "name": "Roubo de vida",
-      "replayName": "Robo de vida"
+      "replayName": "Roubo de vida"
     },
     "speed": {
       "name": "Velocidade"

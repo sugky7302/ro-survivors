@@ -54,7 +54,7 @@
     },
     "boss": {
       "name": "對頭目與菁英傷害",
-      "replayName": "Daño a jefes y élites"
+      "replayName": "對頭目與菁英傷害"
     },
     "dot": {
       "name": "持續傷害"
@@ -64,7 +64,7 @@
     },
     "cast": {
       "name": "詠唱速度",
-      "replayName": "Rapidez de casteo"
+      "replayName": "詠唱速度"
     },
     "double": {
       "name": "雙重詠唱"
@@ -74,30 +74,30 @@
     },
     "reach": {
       "name": "近戰攻擊範圍",
-      "replayName": "Alcance cuerpo a cuerpo"
+      "replayName": "近戰攻擊範圍"
     },
     "targets": {
       "name": "目標",
-      "replayName": "Objetivos"
+      "replayName": "目標"
     },
     "proj": {
       "name": "投射物"
     },
     "repeat": {
       "name": "脈衝",
-      "replayName": "Pulsos"
+      "replayName": "脈衝"
     },
     "pierce": {
       "name": "貫穿",
-      "replayName": "Penetración"
+      "replayName": "貫穿"
     },
     "hp": {
       "name": "最大 HP",
-      "replayName": "Vida máxima"
+      "replayName": "最大 HP"
     },
     "guard": {
       "name": "韌性",
-      "replayName": "Aguante"
+      "replayName": "韌性"
     },
     "flee": {
       "name": "閃避"
@@ -107,7 +107,7 @@
     },
     "lifesteal": {
       "name": "吸血",
-      "replayName": "Robo de vida"
+      "replayName": "吸血"
     },
     "speed": {
       "name": "速度"

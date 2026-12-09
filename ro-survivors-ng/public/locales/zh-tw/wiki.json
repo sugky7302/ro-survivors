@@ -288,8 +288,8 @@
     "theAccountCurrencyEarnThemBySellingGearAndCar": "帳號共用的貨幣。把裝備與卡片賣給礦石商人即可賺取，可用來購買礦石、寵物配件等。公平交易上線後賺到的點數可以交易，也能在交易中給出（包括收到的點數）。之前的點數不行，而且會先被花掉。",
     "autoSkills": "自動技能",
     "autoChests": "自動寶箱",
-    "uso": "uso",
-    "usos": "usos",
+    "uso": "次",
+    "usos": "次",
     "eachPieceS": "裝備屬性",
     "manyPiecesCarrySomethingOfTheirOwnTakenFromWh": "裝備的固定屬性由裝備本身提供。部分固定屬性的數值會隨階級與精煉提高。隨機屬性在取得或鑄造裝備時產生。👑 表示小頭目或 MVP，牠們掉落自身裝備的機率較高。",
     "lanternFestivalGearDroppedByItsMonstersManySh": "🏮 = 燈籠節裝備：由燈籠節的怪物掉落。許多與一般裝備同名，但 ★ 不同。",
@@ -1077,8 +1077,8 @@
     "5": "聖物"
   },
   "intimacy": {
-    "0": "Neutral",
-    "1": "Cordial",
+    "0": "中立",
+    "1": "親密",
     "2": "忠誠"
   },
   "runItem": {

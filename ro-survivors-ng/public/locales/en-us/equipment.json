@@ -2244,10 +2244,10 @@
     "assetName": "Octopus Leg In Mouth"
   },
   "acc1": {
-    "name": "Accesorio"
+    "name": "Accessory"
   },
   "acc2": {
-    "name": "Accesorio"
+    "name": "Accessory"
   },
   "ancientKingSCrown": {
     "name": "Ancient King's Crown"
@@ -2259,7 +2259,7 @@
     "name": "Angelring Hat"
   },
   "armor": {
-    "name": "Armadura"
+    "name": "Armor"
   },
   "ascensionBlackDragon": {
     "name": "Ascension Black Dragon"
@@ -2460,7 +2460,7 @@
     "name": "Frog Prince Hat"
   },
   "garment": {
-    "name": "Capa"
+    "name": "Garment"
   },
   "ghostShipCaptainSHat": {
     "name": "Ghost Ship Captain's Hat"
@@ -2511,13 +2511,13 @@
     "name": "Hairband"
   },
   "headLow": {
-    "name": "Cabeza (abajo)"
+    "name": "Lower Headgear"
   },
   "headMid": {
-    "name": "Cabeza (medio)"
+    "name": "Middle Headgear"
   },
   "headTop": {
-    "name": "Cabeza (arriba)"
+    "name": "Upper Headgear"
   },
   "horseshoe": {
     "name": "Horseshoe"
@@ -2715,10 +2715,10 @@
     "name": "Shark Hat"
   },
   "shield": {
-    "name": "Escudo"
+    "name": "Shield"
   },
   "shoes": {
-    "name": "Calzado"
+    "name": "Shoes"
   },
   "silkRibbon": {
     "name": "Silk Ribbon"
@@ -2802,7 +2802,7 @@
     "name": "Wandering Wolf King Helmet"
   },
   "weapon": {
-    "name": "Arma"
+    "name": "Weapon"
   },
   "weddingVeil": {
     "name": "Wedding Veil"
@@ -2883,7 +2883,7 @@
     "armor": "Armor",
     "basic": "Basic attack",
     "bossUndeadMult": "Damage to bosses and undead",
-    "cast": "Vel. de casteo",
+    "cast": "Cast Speed",
     "cd": "Haste",
     "crit": "Critical",
     "critMult": "Critical damage",
@@ -2898,11 +2898,11 @@
     "flee": "Evasion",
     "hp": "Max HP",
     "lowHpDamage": "Damage at low HP",
-    "pickup": "Alcance de recogida",
+    "pickup": "Pickup Range",
     "pickupPercent": "Pickup radius",
     "pierce": "Pierce",
-    "potionMult": "Curación de pociones",
-    "projSpeedMult": "Vel. de proyectil",
+    "potionMult": "Potion Healing",
+    "projSpeedMult": "Projectile Speed",
     "reachMult": "Range",
     "regen": "Regeneration",
     "spd": "Speed",

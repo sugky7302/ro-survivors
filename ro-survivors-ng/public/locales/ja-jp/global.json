@@ -10,7 +10,7 @@
   "name": "名前",
   "previous": "前へ",
   "next": "次へ",
-  "gameLoadFailed": "No se pudo cargar el juego.",
+  "gameLoadFailed": "ゲームを読み込めませんでした。",
   "retry": "再試行",
   "cancel": "キャンセル",
   "create": "作成",

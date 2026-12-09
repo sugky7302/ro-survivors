@@ -288,8 +288,8 @@
     "theAccountCurrencyEarnThemBySellingGearAndCar": "アカウントの通貨です。鉱石商人に装備やカードを売って稼ぎ、鉱石やペットのアクセサリーなどに使います。等価取引の導入以降に得たポイントは取引可能で、受け取ったものも含めて取引で渡せます。それ以前のポイントは渡せず、先に使われます。",
     "autoSkills": "自動スキル",
     "autoChests": "自動宝箱",
-    "uso": "uso",
-    "usos": "usos",
+    "uso": "回",
+    "usos": "回",
     "eachPieceS": "装備の属性",
     "manyPiecesCarrySomethingOfTheirOwnTakenFromWh": "固定属性は装備そのものに備わっています。一部はTierや精錬で強くなります。ランダム属性は装備の入手時や鍛造時に決まります。👑はミニボスかMVPを示し、その敵の装備がドロップしやすいことを表します。",
     "lanternFestivalGearDroppedByItsMonstersManySh": "🏮 = 灯籠祭りの装備：祭りのモンスターがドロップします。多くは通常装備と同名ですが★が異なります。",
@@ -1078,7 +1078,7 @@
   },
   "intimacy": {
     "0": "無",
-    "1": "Cordial",
+    "1": "親しい",
     "2": "忠誠"
   },
   "runItem": {

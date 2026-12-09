@@ -2244,10 +2244,10 @@
     "assetName": "Tentáculo na Boca"
   },
   "acc1": {
-    "name": "Accesorio"
+    "name": "Acessório"
   },
   "acc2": {
-    "name": "Accesorio"
+    "name": "Acessório"
   },
   "ancientKingSCrown": {
     "name": "Ancient King's Crown"
@@ -2511,13 +2511,13 @@
     "name": "Faixa de Cabelo"
   },
   "headLow": {
-    "name": "Cabeza (abajo)"
+    "name": "Cabeça (baixo)"
   },
   "headMid": {
-    "name": "Cabeza (medio)"
+    "name": "Cabeça (meio)"
   },
   "headTop": {
-    "name": "Cabeza (arriba)"
+    "name": "Cabeça (cima)"
   },
   "horseshoe": {
     "name": "Ferradura"
@@ -2718,7 +2718,7 @@
     "name": "Escudo"
   },
   "shoes": {
-    "name": "Calzado"
+    "name": "Calçado"
   },
   "silkRibbon": {
     "name": "Laço de Seda"
@@ -2883,7 +2883,7 @@
     "armor": "Armadura",
     "basic": "Ataque básico",
     "bossUndeadMult": "Dano contra chefes e mortos-vivos",
-    "cast": "Vel. de casteo",
+    "cast": "Velocidade de conjuração",
     "cd": "Aceleração",
     "crit": "Crítico",
     "critMult": "Dano crítico",
@@ -2898,11 +2898,11 @@
     "flee": "Evasão",
     "hp": "HP máximo",
     "lowHpDamage": "Dano com pouca vida",
-    "pickup": "Alcance de recogida",
+    "pickup": "Alcance de coleta",
     "pickupPercent": "Raio de coleta",
     "pierce": "Perfuração",
-    "potionMult": "Curación de pociones",
-    "projSpeedMult": "Vel. de proyectil",
+    "potionMult": "Cura de poções",
+    "projSpeedMult": "Velocidade de projétil",
     "reachMult": "Alcance",
     "regen": "Regeneração",
     "spd": "Velocidade",

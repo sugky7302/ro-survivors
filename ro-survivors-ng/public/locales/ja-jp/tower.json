@@ -54,7 +54,7 @@
     },
     "boss": {
       "name": "ボス・エリートへのダメージ",
-      "replayName": "Daño a jefes y élites"
+      "replayName": "ボス・エリートへのダメージ"
     },
     "dot": {
       "name": "継続ダメージ"
@@ -64,7 +64,7 @@
     },
     "cast": {
       "name": "詠唱速度",
-      "replayName": "Rapidez de casteo"
+      "replayName": "詠唱速度"
     },
     "double": {
       "name": "ダブルキャスト"
@@ -74,30 +74,30 @@
     },
     "reach": {
       "name": "近接射程",
-      "replayName": "Alcance cuerpo a cuerpo"
+      "replayName": "近接射程"
     },
     "targets": {
       "name": "ターゲット数",
-      "replayName": "Objetivos"
+      "replayName": "ターゲット数"
     },
     "proj": {
       "name": "弾"
     },
     "repeat": {
       "name": "パルス",
-      "replayName": "Pulsos"
+      "replayName": "パルス"
     },
     "pierce": {
       "name": "貫通",
-      "replayName": "Penetración"
+      "replayName": "貫通"
     },
     "hp": {
       "name": "最大HP",
-      "replayName": "Vida máxima"
+      "replayName": "最大HP"
     },
     "guard": {
       "name": "タフネス",
-      "replayName": "Aguante"
+      "replayName": "タフネス"
     },
     "flee": {
       "name": "回避"
@@ -107,7 +107,7 @@
     },
     "lifesteal": {
       "name": "HP吸収",
-      "replayName": "Robo de vida"
+      "replayName": "HP吸収"
     },
     "speed": {
       "name": "速度"

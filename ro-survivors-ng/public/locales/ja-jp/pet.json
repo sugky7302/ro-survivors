@@ -170,21 +170,21 @@
   },
   "bonus": {
     "agi": "AGI",
-    "armor": "Defensa",
-    "castHaste": "Vel. de casteo",
+    "armor": "防御力",
+    "castHaste": "詠唱速度",
     "critChance": "クリティカル",
     "damageMult": "ダメージ",
     "damageReduction": "ダメージ軽減",
     "dex": "DEX",
     "flee": "回避",
-    "haste": "Vel. de ataque",
+    "haste": "攻撃速度",
     "int": "INT",
     "luk": "LUK",
-    "maxHp": "HP máx.",
-    "maxHpPct": "HP máx.",
-    "potionMult": "Curación de pociones",
+    "maxHp": "最大HP",
+    "maxHpPct": "最大HP",
+    "potionMult": "ポーション回復量",
     "regen": "回復",
-    "regenMoving": "Regeneración en movimiento",
+    "regenMoving": "移動中のHP回復",
     "speedMult": "速度",
     "str": "STR",
     "vit": "VIT"
@@ -212,7 +212,7 @@
   },
   "intimacy": {
     "0": "無",
-    "1": "Cordial",
+    "1": "親しい",
     "2": "忠誠"
   },
   "lunatic": {

@@ -2244,10 +2244,10 @@
     "assetName": "タコの足くわえ"
   },
   "acc1": {
-    "name": "Accesorio"
+    "name": "アクセサリー"
   },
   "acc2": {
-    "name": "Accesorio"
+    "name": "アクセサリー"
   },
   "ancientKingSCrown": {
     "name": "Ancient King's Crown"
@@ -2259,7 +2259,7 @@
     "name": "エンジェリング帽子"
   },
   "armor": {
-    "name": "Armadura"
+    "name": "鎧"
   },
   "ascensionBlackDragon": {
     "name": "Ascension Black Dragon"
@@ -2460,7 +2460,7 @@
     "name": "カエルの王子帽子"
   },
   "garment": {
-    "name": "Capa"
+    "name": "肩にかける物"
   },
   "ghostShipCaptainSHat": {
     "name": "幽霊船長の帽子"
@@ -2511,13 +2511,13 @@
     "name": "ヘアバンド"
   },
   "headLow": {
-    "name": "Cabeza (abajo)"
+    "name": "頭装備（下段）"
   },
   "headMid": {
-    "name": "Cabeza (medio)"
+    "name": "頭装備（中段）"
   },
   "headTop": {
-    "name": "Cabeza (arriba)"
+    "name": "頭装備（上段）"
   },
   "horseshoe": {
     "name": "蹄鉄"
@@ -2715,10 +2715,10 @@
     "name": "サメ帽子"
   },
   "shield": {
-    "name": "Escudo"
+    "name": "盾"
   },
   "shoes": {
-    "name": "Calzado"
+    "name": "靴"
   },
   "silkRibbon": {
     "name": "シルクリボン"
@@ -2802,7 +2802,7 @@
     "name": "ヴァガボンドウルフ王の兜"
   },
   "weapon": {
-    "name": "Arma"
+    "name": "武器"
   },
   "weddingVeil": {
     "name": "Wedding Veil"
@@ -2883,7 +2883,7 @@
     "armor": "アーマー",
     "basic": "通常攻撃",
     "bossUndeadMult": "ボス・不死へのダメージ",
-    "cast": "Vel. de casteo",
+    "cast": "詠唱速度",
     "cd": "ヘイスト",
     "crit": "クリティカル",
     "critMult": "クリティカルダメージ",
@@ -2898,11 +2898,11 @@
     "flee": "回避",
     "hp": "最大HP",
     "lowHpDamage": "低HP時のダメージ",
-    "pickup": "Alcance de recogida",
+    "pickup": "拾得範囲",
     "pickupPercent": "拾得範囲",
     "pierce": "貫通",
-    "potionMult": "Curación de pociones",
-    "projSpeedMult": "Vel. de proyectil",
+    "potionMult": "ポーション回復量",
+    "projSpeedMult": "弾速",
     "reachMult": "射程",
     "regen": "回復",
     "spd": "速度",

@@ -10,7 +10,7 @@
   "name": "Nome",
   "previous": "Anterior",
   "next": "Próximo",
-  "gameLoadFailed": "No se pudo cargar el juego.",
+  "gameLoadFailed": "Não foi possível carregar o jogo.",
   "retry": "Tentar de novo",
   "cancel": "Cancelar",
   "create": "Criar",

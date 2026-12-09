@@ -2244,10 +2244,10 @@
     "assetName": "章魚腿"
   },
   "acc1": {
-    "name": "Accesorio"
+    "name": "飾品"
   },
   "acc2": {
-    "name": "Accesorio"
+    "name": "飾品"
   },
   "ancientKingSCrown": {
     "name": "古王的王冠"
@@ -2259,7 +2259,7 @@
     "name": "天使波利帽子"
   },
   "armor": {
-    "name": "Armadura"
+    "name": "護甲"
   },
   "ascensionBlackDragon": {
     "name": "昇天黑龍"
@@ -2460,7 +2460,7 @@
     "name": "青蛙王子頭飾"
   },
   "garment": {
-    "name": "Capa"
+    "name": "披肩"
   },
   "ghostShipCaptainSHat": {
     "name": "(服飾)幽靈船的船長帽子"
@@ -2511,13 +2511,13 @@
     "name": "髮箍"
   },
   "headLow": {
-    "name": "Cabeza (abajo)"
+    "name": "頭下"
   },
   "headMid": {
-    "name": "Cabeza (medio)"
+    "name": "頭中"
   },
   "headTop": {
-    "name": "Cabeza (arriba)"
+    "name": "頭上"
   },
   "horseshoe": {
     "name": "馬蹄"
@@ -2715,10 +2715,10 @@
     "name": "鯊魚帽子"
   },
   "shield": {
-    "name": "Escudo"
+    "name": "盾牌"
   },
   "shoes": {
-    "name": "Calzado"
+    "name": "鞋子"
   },
   "silkRibbon": {
     "name": "寵物髮帶"
@@ -2802,7 +2802,7 @@
     "name": "流浪之王頭盔"
   },
   "weapon": {
-    "name": "Arma"
+    "name": "武器"
   },
   "weddingVeil": {
     "name": "婚禮頭紗"
@@ -2883,7 +2883,7 @@
     "armor": "護甲",
     "basic": "普通攻擊",
     "bossUndeadMult": "對頭目與不死族傷害",
-    "cast": "Vel. de casteo",
+    "cast": "詠唱速度",
     "cd": "冷卻縮減",
     "crit": "暴擊",
     "critMult": "暴擊傷害",
@@ -2898,11 +2898,11 @@
     "flee": "閃避",
     "hp": "最大 HP",
     "lowHpDamage": "低血量傷害",
-    "pickup": "Alcance de recogida",
+    "pickup": "拾取範圍",
     "pickupPercent": "拾取半徑",
     "pierce": "貫穿",
-    "potionMult": "Curación de pociones",
-    "projSpeedMult": "Vel. de proyectil",
+    "potionMult": "藥水回復量",
+    "projSpeedMult": "投射物速度",
     "reachMult": "射程",
     "regen": "回復",
     "spd": "速度",

@@ -1365,7 +1365,7 @@
     "tridenteGiratorio": "Spinning Trident",
     "tesoroDelRey": "King's Treasure",
     "cercoReal": "Royal Cordon",
-    "barridoDelTridente": "Barrido del tridente",
+    "barridoDelTridente": "Trident Sweep",
     "saltoLunar": "Lunar Leap",
     "embestida": "Charge",
     "lunaLlena": "Full Moon",
@@ -1536,7 +1536,7 @@
   },
   "damagePart": {
     "bolt": "Bolt",
-    "centinela": "Centinela",
+    "centinela": "Sentinel",
     "combustion": "Combustion",
     "cono": "Cone",
     "contraataque": "Counter",

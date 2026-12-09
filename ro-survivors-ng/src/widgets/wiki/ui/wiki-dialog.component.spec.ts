@@ -92,7 +92,7 @@ it('百科顯示單機廣場 NPC、寵物親密度及成就點數', async () => 
   fixture.detectChanges();
   expect(element.querySelectorAll('.wk-pet')).toHaveLength(PET_CATALOG.filter(({ secret }) => !secret).length);
   expect(element.querySelectorAll('.wk-table tbody tr')).toHaveLength(PET_INTIMACY_TIERS.length);
-  expect(element.querySelectorAll('.wk-table tbody th')[1].textContent?.trim()).toBe('Cordial');
+  expect(element.querySelectorAll('.wk-table tbody th')[1].textContent?.trim()).toBe('親密');
   expect(element.querySelector('.wk-pet.evo .wk-pet-how')?.textContent).toContain('進化');
 
   fixture.componentRef.setInput('initialSection', 'more');
