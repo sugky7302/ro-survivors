@@ -242,3 +242,43 @@ it('冰凍術由近到遠長出冰晶，命中使用凍結 STR，解凍或死亡
   }
   expect(group.children).toHaveLength(0);
 });
+
+
+it.each([
+  ['fx_mammonite', 'str_maemor'],
+  ['fx_cart_revolution', 'str_cartrevolution'],
+])('%s 使用原作 STR 資源', (fx, id) => {
+  const group = new THREE.Group();
+  const manifest = { str: { [id]: `str/${id}/str.json` } } as unknown as AssetManifest;
+  const load = vi.spyOn(sharedStrLoader, 'loadAnimation').mockResolvedValue({
+    id, data: { fps: 60, maxKey: 1, layers: [] }, images: [],
+  });
+  const effects = new MageSkillVisuals(group, manifest, () => 0, new THREE.PerspectiveCamera());
+  const point = { x: 40, y: 50 };
+  effects.add({ type: 'fx', ...point, fx, radius: 50 }, point);
+  expect(load).toHaveBeenCalledWith(expect.anything(), id);
+  effects.dispose();
+});
+
+it('火牆接觸命中時載入原作火焰 STR', () => {
+  const id = 'str_firehit1';
+  const manifest = { str: { [id]: `str/${id}/str.json` } } as unknown as AssetManifest;
+  const load = vi.spyOn(sharedStrLoader, 'loadAnimation').mockResolvedValue({
+    id, data: { fps: 60, maxKey: 1, layers: [] }, images: [],
+  });
+  const effects = new MageSkillVisuals(new THREE.Group(), manifest, () => 0, new THREE.PerspectiveCamera());
+  effects.addImpact({ type: 'damage', x: 40, y: 50, amount: 20, crit: false, isPlayerTarget: false, skillId: 'fire_wall', element: 'fire' });
+  expect(load).toHaveBeenCalledWith(expect.anything(), id);
+  effects.dispose();
+});
+
+
+it('箭雨風暴的命中效果使用原作透鏡貼圖', () => {
+  const manifest = { fxTextures: { tex_lens1: 'fxtex/tex_lens1.png', tex_lens2: 'fxtex/tex_lens2.png' } } as unknown as AssetManifest;
+  const load = vi.spyOn(THREE.TextureLoader.prototype, 'load').mockReturnValue(new THREE.Texture());
+  const effects = new MageSkillVisuals(new THREE.Group(), manifest, () => 0, new THREE.PerspectiveCamera());
+  effects.addImpact({ type: 'damage', x: 40, y: 50, amount: 20, crit: false, isPlayerTarget: false,
+    skillId: 'arrow_shower', element: 'neutral' });
+  expect(load.mock.calls.map(([url]) => url)).toEqual(['assets/fxtex/tex_lens1.png', 'assets/fxtex/tex_lens2.png']);
+  effects.dispose();
+});

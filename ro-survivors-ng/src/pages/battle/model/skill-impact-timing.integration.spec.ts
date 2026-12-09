@@ -26,6 +26,10 @@ function skillTimeline(skillId: string, distance = 60, simultaneousColdBolts = f
     testInitialSkills: simultaneousColdBolts ? [] : [skillId],
     rng: () => 0,
   });
+  if (skillId === 'arrow_rain') {
+    // 普攻與箭雨共用 hit_arrow。此情境只讓箭雨產生命中聲。
+    sim['skills'] = sim['skills'].filter((slot) => slot.id === skillId);
+  }
   sim.spawnTestMonster({ defId: 'poring', x: 1200 + distance, y: 1200, hp: 100_000, statuses: { stunMs: 20_000 } });
   if (simultaneousColdBolts) {
     const host = sim['buildSkillHost'](sim['getBuffSnapshot']());
@@ -91,6 +95,45 @@ describe('技能出手與命中時序', () => {
     expect(start).toBeDefined();
     expect(impact?.step).toBe(start!.step + flightSteps);
     expect(damage?.step).toBe(impact!.step);
+  });
+
+  it.each([
+    ['bash', 'fx_bash_cast', 'ef_bash', 'fx_bash', 'ef_hit2', 6],
+    ['poison_bomb', 'fx_poison_bomb_cast', 'nj_throw', 'fx_poison_bomb', 'ef_venomsplasher', 27],
+    ['cart_revolution', 'fx_cart_revolution_cast', undefined, 'fx_cart_revolution', 'ef_magnumbreak', 24],
+    ['arrow_rain', 'fx_arrow_rain_circle', 'arrowstorm', 'fx_arrow_rain', 'hit_arrow', 33],
+    ['zeny_rain', 'fx_zeny_rain_cast', 'ef_coin2', 'fx_zeny_rain', 'ef_coin', 18],
+    ['arcane_shot', 'fx_arcane_shot_cast', 'ef_soulstrike', 'fx_arcane_shot', undefined, 11],
+    ['fire_arrow', 'fx_fire_arrow_cast', 'ef_firearrow', 'fx_fire_arrow', undefined, 23],
+    ['holy_light', 'fx_holy_light_cast', undefined, 'fx_holy_light', undefined, 6],
+  ] as const)('%s 在出手後依原作延遲播放落點效果', (id, startFx, startSound, hitFx, hitSound, delay) => {
+    const { timeline } = skillTimeline(id);
+    const start = timeline.find(({ event }) => event.type === 'fx' && event.fx === startFx);
+    const hit = timeline.find(({ event }) => event.type === 'fx' && event.fx === hitFx);
+    expect(start).toBeDefined();
+    expect(hit?.step).toBe(start!.step + delay);
+    if (startSound) expect(timeline.find(({ event }) => event.type === 'sfx' && event.sound === startSound)?.step)
+      .toBe(start!.step);
+    if (hitSound) expect(timeline.find(({ step, event }) => step >= start!.step && event.type === 'sfx' && event.sound === hitSound)?.step)
+      .toBe(hit!.step);
+  });
+
+  it('聖擊在落點播放打擊聲', () => {
+    const { timeline } = skillTimeline('holy_smite');
+    const impact = timeline.find(({ event }) => event.type === 'fx' && event.fx === 'fx_holy_smite');
+    const strike = timeline.find(({ event }) => event.type === 'sfx' && event.sound === 'ef_hit2');
+    expect(impact).toBeDefined();
+    expect(strike?.step).toBe(impact!.step);
+  });
+
+  it('金錢攻擊先播放敲擊，再播放硬幣音效', () => {
+    const { timeline } = skillTimeline('mammonite');
+    const impact = timeline.find(({ event }) => event.type === 'fx' && event.fx === 'fx_mammonite');
+    const strike = timeline.find(({ event }) => event.type === 'sfx' && event.sound === 'ef_hit2');
+    const coin = timeline.find(({ event }) => event.type === 'sfx' && event.sound === 'ef_coin2');
+    expect(impact).toBeDefined();
+    expect(strike?.step).toBe(impact!.step);
+    expect(coin?.step).toBe(impact!.step + 2);
   });
 
   it('冰凍術出手後 33 步才播放冰凍命中特效及音效', () => {

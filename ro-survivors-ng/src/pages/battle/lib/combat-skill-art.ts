@@ -25,6 +25,8 @@ export const COMBAT_STR: Readonly<Partial<Record<string, readonly CombatStr[]>>>
   fx_heavens_drive: [['str_dust', 1, 55]],
   fx_benedictio: [['str_cross', 1, 140]],
   fx_magnus_exorcismus: [['str_cross', 1, 120]],
+  fx_mammonite: [['str_maemor', 0.9]],
+  fx_cart_revolution: [['str_cartrevolution', 1]],
   fx_asura_strike: [['str_maemor', 1.2]],
   fx_raid: [['str_dkb1', 1, 110]],
   fx_rush_quake: [['str_dust', 1, 90]],
@@ -42,9 +44,6 @@ export const COMBAT_ATLAS: Readonly<Partial<Record<string, readonly [id: string,
   fx_desperado: ['fx_desperado', 1],
   fx_tracking: ['fx_tracking', 1, 30],
   fx_fire_pillar_cast: ['fx_firepillar', 1],
-  fx_zeny_rain: ['fx_coin', 1.6, 24],
-  fx_zeny_advance: ['fx_coin', 1.6, 32],
-  fx_zeny_advance_pulse: ['fx_coin', 1.6, 24],
 };
 
 /** 原作散射粒子使用的貼圖、色調、數量及生命週期。 */
@@ -75,6 +74,9 @@ export const COMBAT_PARTICLES: Readonly<Partial<Record<string, readonly [
   fx_sand_attack: ['tex_alpha_down', 0xe0b475, 12, 330],
   fx_poison_bomb: ['tex_pok1', 0xacdb70, 12, 600],
   fx_arcane_shot: ['tex_pok3', 0xb28bff, 8, 420],
+  fx_bash_cast: ['tex_alpha_center', 0xffffff, 18, 600],
+  fx_holy_light_cast: ['tex_pok3', 0xffd977, 34, 600],
+  fx_holy_smite: ['tex_pok3', 0xffc94a, 40, 420],
   fx_arcane_pull: ['tex_pok3', 0xb28bff, 10, 500],
 };
 
@@ -95,6 +97,11 @@ export const COMBAT_WAVES: Readonly<Partial<Record<string, readonly [
   fx_abracadabra_gravity: [0xb9a4e8],
   fx_abracadabra_luck: [0xffd372],
   fx_bash: [0xffe9c6],
+  fx_holy_light: [0xffcaca],
+  fx_holy_smite: [0xffd36a],
+  fx_zeny_rain: [0xffd2aa],
+  fx_zeny_advance_pulse: [0xffbd30],
+  fx_cart_revolution: [0xffe0ab],
   fx_bash_slam: [0xffce91],
   fx_magnum: [0xffa445],
   fx_sword_dance: [0xe0d6ff],

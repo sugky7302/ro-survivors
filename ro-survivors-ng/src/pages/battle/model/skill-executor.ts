@@ -52,6 +52,7 @@ import {
   ELEMENT_BOLT_SKILLS,
   FIRE_BOLT_CAST_SOUNDS,
   skillCastVolume,
+  skillHitVolume,
   SOUL_STRIKE_FLIGHT_MS,
   thunderstormImpactSound,
 } from './battle-skill-audio';
@@ -144,6 +145,12 @@ export function toPublicSkillSlot(slot: RuntimeSkillSlot): BattleSkillSlotState 
 /** Conduit 的位元依火、水、風排列，對齊原作 Zh 和 wk。 */
 /** 原作 Frost Diver 的冰柱在出手 550 ms 後判定命中。 */
 const FROST_DIVER_FLIGHT_MS = 550;
+
+/** 原作 kt.delay 的秘法射擊飛行時間。 */
+const ARCANE_SHOT_FLIGHT_MS = 180;
+
+/** 原作 kt.delay 的神聖之光落點延遲。 */
+const HOLY_LIGHT_IMPACT_MS = 100;
 
 /** 原作 Kt 當下結算近戰傷害。用短暫的固定時間分開出手與命中回饋。 */
 const MELEE_HIT_FEEDBACK_MS = 100;
@@ -2208,14 +2215,26 @@ export function executeActiveSkill(
       const feedbackDelayMs = !slot.isBasic && spec.tags.includes(SkillTag.Melee) ? MELEE_HIT_FEEDBACK_MS : 0;
       /** 近戰命中特效與延後的命中音效一同送出。 */
       const emitImpact = (x: number, y: number, radius: number, fx: string, durationMs: number): void => {
-        const show = () => host.emitFx(x, y, radius, fx, durationMs);
+        const show = () => {
+          host.emitFx(x, y, radius, fx, durationMs);
+          if (fx === 'fx_mammonite' || fx === 'fx_holy_smite') {
+            host.emitSfx('ef_hit2', skillHitVolume('ef_hit2'), 8);
+          }
+          if (fx === 'fx_mammonite') {
+            host.scheduleAction(30, () => host.emitSfx('ef_coin2', skillHitVolume('ef_coin2', 1.4), 8));
+          }
+        };
         if (feedbackDelayMs > 0) host.scheduleAction(feedbackDelayMs, show);
         else show();
       };
 
       host.emitSkillCast(spec.id, dx / len, dy / len, !slot.isBasic);
       if (spec.sound) host.emitSfx(spec.sound, skillCastVolume(spec.sound, 0.45));
-      if (frostDiver) {
+      if (spec.id === 'bash') {
+        host.emitFx(host.playerX, host.playerY, 65, 'fx_bash_cast', 600);
+      } else if (spec.id === 'arcane_shot') {
+        host.emitFx(host.playerX, host.playerY, 0, 'fx_arcane_shot_cast', ARCANE_SHOT_FLIGHT_MS, hitCenter);
+      } else if (frostDiver) {
         for (const target of targets) {
           host.emitFx(host.playerX, host.playerY, 0, 'fx_frost_diver_trail', FROST_DIVER_FLIGHT_MS, target);
         }
@@ -2243,8 +2262,7 @@ export function executeActiveSkill(
           emitImpact(impact.x, impact.y, 44, `fx_${spec.id}`, frostDiver ? 1000 : 320);
           if (spec.id === 'arcane_shot' && target.id === primary.id) {
             const mark = deityRank > 0 ? 0.2 + 0.02 * (deityRank - 1) : 0;
-            host.scheduleAction(180, () => host.applyArcanePull?.(
-              hitCenter, 140 * host.stats.areaMult * eff.areaFactor, mark, computeSkillPower(spec, host.derived)));
+            host.applyArcanePull?.(hitCenter, 140 * host.stats.areaMult * eff.areaFactor, mark, computeSkillPower(spec, host.derived));
           }
           if (frostDiver && deityRank > 0 && target.id === primary.id) {
             host.castFrostDiverBolt?.(target.id);
@@ -2288,7 +2306,8 @@ export function executeActiveSkill(
           }
         }
       };
-      if (frostDiver) host.scheduleAction(FROST_DIVER_FLIGHT_MS, strike);
+      const impactDelayMs = frostDiver ? FROST_DIVER_FLIGHT_MS : spec.id === 'arcane_shot' ? ARCANE_SHOT_FLIGHT_MS : 0;
+      if (impactDelayMs > 0) host.scheduleAction(impactDelayMs, strike);
       else strike();
 
       return true;
@@ -2304,9 +2323,11 @@ export function executeActiveSkill(
       if (!plan) return false;
       const { x: centerX, y: centerY, waveBaseRadius, hits, scatterRadius, area, areaFactor, greaterFan } = plan;
       const scatterInterval = scatterRadius !== undefined ? spec.tick : undefined;
-      if (spec.id === 'arrow_rain') {
-        // 原作 Z7 在箭雨開始時標記散布區，並於 1.95 秒後移除。
-        host.emitFx(centerX, centerY, waveBaseRadius + (scatterRadius ?? 0), 'fx_arrow_rain_circle', 1950);
+      const arrowRain = spec.id === 'arrow_rain';
+      if (arrowRain) {
+        // 原作 eW 在出手時顯示散布區與射向空中的箭。
+        host.emitFx(centerX, centerY, waveBaseRadius + (scatterRadius ?? 0), 'fx_arrow_rain_circle', 1950,
+          { x: host.playerX, y: host.playerY });
       }
       const thunderstorm = spec.id === 'thunderstorm';
       if (thunderstorm) {
@@ -2315,22 +2336,29 @@ export function executeActiveSkill(
         if (!spec.sound) host.emitSfx('magician_thunderstorm', skillCastVolume('magician_thunderstorm', 0.45), 2);
       }
       const bouncingCart = spec.id === 'cart_revolution' && deityRank > 0;
-      const zenyRain = spec.id === 'zeny_rain' && deityRank > 0;
+      const zenyRain = spec.id === 'zeny_rain';
+      const zenyAdvance = zenyRain && deityRank > 0;
       const zenyHits = new Set<number>();
       const hitDelayMs = zenyRain ? 550 : Math.round((scatterInterval ?? spec.burstGap ?? 0.25) * 1000);
       let firstHitMs = scatterInterval === undefined ? 0 : Math.round((spec.burstGap ?? 0) * 1000);
+      if (arrowRain) firstHitMs = 550;
       if (thunderstorm) firstHitMs = THUNDERSTORM_FIRST_HIT_MS;
       if (spec.id === 'fire_pillar') {
         host.emitFx(centerX, centerY, waveBaseRadius, 'fx_fire_pillar_cast', 1100);
       }
-      if (spec.id === 'poison_bomb' || spec.id === 'ground_drift') {
-        host.emitFx(host.playerX, host.playerY, waveBaseRadius, `fx_${spec.id}_cast`, Math.max(200, firstHitMs),
-          { x: centerX, y: centerY });
+      if (spec.id === 'cart_revolution') {
+        firstHitMs = Math.round(400 / Math.max(0.01, 1 + eff.speedBonus));
+      } else if (spec.id === 'poison_bomb' || spec.id === 'fire_arrow') {
+        firstHitMs = Math.round((spec.burstGap ?? 0) * 1000);
       }
-      if (bouncingCart) firstHitMs = Math.round(400 / Math.max(0.01, 1 + eff.speedBonus));
+      if (['poison_bomb', 'ground_drift', 'cart_revolution', 'fire_arrow'].includes(spec.id)) {
+        const visualMs = spec.id === 'ground_drift' ? Math.max(200, firstHitMs) : firstHitMs;
+        host.emitFx(host.playerX, host.playerY, waveBaseRadius, `fx_${spec.id}_cast`, visualMs, { x: centerX, y: centerY });
+      }
       if (zenyRain) {
         firstHitMs = 300;
-        host.emitFx(centerX, centerY, waveBaseRadius, 'fx_zeny_advance', firstHitMs + hits * hitDelayMs);
+        host.emitFx(centerX, centerY, waveBaseRadius, zenyAdvance ? 'fx_zeny_advance' : 'fx_zeny_rain_cast',
+          firstHitMs + hits * hitDelayMs);
       }
       if (deityRank > 0) {
         if (spec.id === 'magnum') {
@@ -2344,7 +2372,7 @@ export function executeActiveSkill(
         }
       }
 
-      /** 在落點結算傷害。同一道落雷命中多個目標時只播放一次音效。 */
+      /** 在落點結算。落點音效按波播放，與落點範圍內的目標數量無關。 */
       const applyWave = (waveIdx: number): void => {
         let waveX = centerX;
         let waveY = centerY;
@@ -2360,6 +2388,14 @@ export function executeActiveSkill(
           const { sound, volume, limit } = thunderstormImpactSound(waveIdx);
           host.emitSfx(sound, volume, limit);
         }
+        const impactSound = arrowRain ? 'hit_arrow'
+          : zenyRain ? 'ef_coin'
+          : spec.id === 'poison_bomb' ? 'ef_venomsplasher'
+          : spec.id === 'cart_revolution' ? 'ef_magnumbreak' : undefined;
+        if (impactSound) host.emitSfx(impactSound, skillHitVolume(impactSound), 3);
+        if (!thunderstorm) {
+          host.emitFx(waveX, waveY, waveRadius, zenyAdvance ? 'fx_zeny_advance_pulse' : `fx_${spec.id}`, 450);
+        }
         const waveDmg = rawDamage * (waveIdx === 0 ? 1 : spec.repeatHit ?? 1) * (greaterFan ? 1.3 : 1);
         for (const e of enemies) {
           host.dealDirectDamage({
@@ -2368,14 +2404,11 @@ export function executeActiveSkill(
             skillId: spec.id,
             isBasic: slot.isBasic,
             element: spec.element,
-            hitFlags: zenyRain && !zenyHits.has(e.id) ? { ...hitFlags, stun: 1.2 } : hitFlags,
+            hitFlags: zenyAdvance && !zenyHits.has(e.id) ? { ...hitFlags, stun: 1.2 } : hitFlags,
             fromX: waveX,
             fromY: waveY,
           });
-          if (zenyRain) zenyHits.add(e.id);
-        }
-        if (!thunderstorm) {
-          host.emitFx(waveX, waveY, waveRadius, zenyRain ? 'fx_zeny_advance_pulse' : `fx_${spec.id}`, 450);
+          if (zenyAdvance) zenyHits.add(e.id);
         }
         if (bouncingCart && waveIdx === 0) {
           bounceCartRevolution(host, { x: waveX, y: waveY, radius: waveBaseRadius,
@@ -2547,7 +2580,9 @@ export function executeActiveSkill(
       if (pool.length === 0) return false;
 
       const isElementBolt = ELEMENT_BOLT_SKILLS.has(spec.id);
-      const flightMs = isElementBolt ? ELEMENT_BOLT_FLIGHT_MS : spec.id === 'soul_strike' ? SOUL_STRIKE_FLIGHT_MS : 0;
+      const holyLight = spec.id === 'holy_light';
+      const flightMs = isElementBolt ? ELEMENT_BOLT_FLIGHT_MS
+        : spec.id === 'soul_strike' ? SOUL_STRIKE_FLIGHT_MS : holyLight ? HOLY_LIGHT_IMPACT_MS : 0;
       const gapMs = isElementBolt ? ELEMENT_BOLT_BURST_GAP_MS : Math.round((spec.burstGap ?? 0.15) * 1000);
       const first = pool[0]!;
       const dx = first.x - host.playerX;
@@ -2558,7 +2593,7 @@ export function executeActiveSkill(
       const coldBolt = spec.id === 'coldbolt';
       const lightningBolt = spec.id === 'lightning';
       const castIndex = slot.casts;
-      const strikeCount = (flightMs > 0 ? pool.length : targetOverride ? 1 : totalTargets) * burst;
+      const strikeCount = (flightMs > 0 && !holyLight ? pool.length : targetOverride ? 1 : totalTargets) * burst;
 
       host.emitSkillCast(spec.id, dx / len, dy / len, true);
       // 原作雷擊聲在落地播放。新版把它當作出手聲，命中仍播放撞擊變體。
@@ -2590,8 +2625,8 @@ export function executeActiveSkill(
             );
           }
           if (flightMs > 0) {
-            const launchFx = lightningBolt ? 'fx_lightning_cloud' : `fx_${spec.id}`;
-            host.emitFx(aim.x, aim.y, 40, launchFx, flightMs);
+            const launchFx = lightningBolt ? 'fx_lightning_cloud' : holyLight ? 'fx_holy_light_cast' : `fx_${spec.id}`;
+            host.emitFx(aim.x, aim.y, holyLight ? (spec.splash ?? 80) : 40, launchFx, flightMs);
           }
 
           /** 落點使用仍可命中的目標。原作雷擊可在落下時改打附近敵人。 */
@@ -2610,7 +2645,7 @@ export function executeActiveSkill(
               fromX: host.playerX,
               fromY: host.playerY,
             });
-            if (flightMs === 0) host.emitFx(hit.x, hit.y, 40, `fx_${spec.id}`, 300);
+            if (flightMs === 0 || holyLight) host.emitFx(hit.x, hit.y, 40, `fx_${spec.id}`, 300);
             if (spec.id === 'holy_light' && deityRank > 0) {
               scheduleJudex(host, {
                 x: hit.x, y: hit.y, radius: (spec.splash ?? 80) * host.stats.areaMult * eff.areaFactor,
@@ -2622,7 +2657,7 @@ export function executeActiveSkill(
           else impact();
         };
         const targetDelay = isElementBolt ? elementBoltTargetDelay(castIndex, target.id, targetIndex, pool.length) : 0;
-        const delay = targetDelay + (flightMs > 0 ? i % burst : i) * gapMs;
+        const delay = targetDelay + (flightMs > 0 && !holyLight ? i % burst : i) * gapMs;
         if (delay <= 0) strike();
         else host.scheduleAction(delay, strike);
       }

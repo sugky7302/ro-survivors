@@ -1984,7 +1984,7 @@ export class BattleScene {
         if (event.fx === 'fx_arrow_rain_circle' && event.durationMs) {
           this.castVisuals.addPersistent(event.x, event.y, event.radius, event.durationMs);
         }
-        this.mageVisuals.add(event, state.player);
+        this.mageVisuals.add(event, state.player, this.appearance?.equipment?.cart);
         if (event.sprite) {
           void this.spawnRangedSprite(event.sprite, event.x, event.y, event.spriteOptions).catch(() => undefined);
         } else if (event.strKey) {

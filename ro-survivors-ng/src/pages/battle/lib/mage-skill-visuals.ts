@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {
-  loadSpriteAsset, resolveManifestFxTextureUrl, resolveManifestSpritePath, sampleStrAnimation, sharedStrLoader,
+  loadSpriteAsset, paperdollDirection, resolveManifestFxTextureUrl, resolveManifestSpritePath, sampleStrAnimation, sharedStrLoader,
   strAnimationDuration, type AssetManifest, type SpriteAsset, type StrAnimationAsset,
 } from '@shared/lib/assets';
 import { createSpriteAtlasTexture, SpriteBillboard, spriteFrameRect } from '@shared/lib/world-renderer';
@@ -8,8 +8,11 @@ import { ELEMENT_BOLT_FLIGHT_MS, LIGHTNING_STR_START_MS, SOUL_STRIKE_FLIGHT_MS }
 import type { BattleEvent, BattleMonsterState, BattleZoneState, MonsterGroundSprite } from '../model/battle-state';
 import { COMBAT_ATLAS, COMBAT_CAST_SPARKS, COMBAT_PARTICLES, COMBAT_STR, COMBAT_WAVES } from './combat-skill-art';
 
+/** 戰鬥平面上的位置，與地形高度分開處理。 */
 type Point = { readonly x: number; readonly y: number };
+/** 戰鬥模擬器交給場景的單次特效事件。 */
 type VisualEvent = Extract<BattleEvent, { type: 'fx' }>;
+/** 場景依目前動畫年齡推進並回收的特效。 */
 type Visual = { age: number; duration: number; frame: (age: number, opacity: number) => void; dispose: () => void };
 
 const BOLT_DURATION = ELEMENT_BOLT_FLIGHT_MS;
@@ -22,7 +25,7 @@ const SOUL_TRAIL_COUNT = 5;
 const LENS_SECTORS = [17, 67, 117, 167, 217, 272, 317, 350] as const;
 // 原作 Ft 與 Ba.LENS 使用同一組光紋。
 const LENS_SKILLS = new Set([
-  'napalm', 'holy_light', 'atk_bow', 'double_strafe', 'arrow_repel', 'throw_stone', 'shuriken', 'kunai', 'huuma',
+  'bash', 'arrow_shower', 'holy_smite', 'napalm', 'holy_light', 'atk_bow', 'double_strafe', 'arrow_repel', 'throw_stone', 'shuriken', 'kunai', 'huuma',
   'atk_shuriken', 'spear_boomerang', 'beast_strafing', 'phantasmic_arrow', 'arrow_vulcan', 'finger_offensive', 'axe_boomerang',
   'atk_sword', 'atk_twohand', 'atk_axe', 'atk_axe2', 'atk_spear', 'atk_lance', 'atk_dagger', 'atk_blunt',
   'atk_katar', 'atk_book', 'atk_whip', 'sword_dance', 'arcane_shot', 'pierce', 'auto_counter', 'holy_cross',
@@ -76,6 +79,7 @@ export class MageSkillVisuals {
   private readonly effects: Visual[] = [];
   private readonly sightOrbs = new Map<number, SpriteBillboard>();
   private readonly frozenMonsters = new Map<number, SpriteBillboard>();
+  private defaultCart?: SpriteAsset;
   private sightAssetLoad?: Promise<void>;
   private sightArt?: { readonly asset: SpriteAsset; readonly texture: THREE.Texture };
   private readonly walls = new Map<number, Visual>();
@@ -113,13 +117,17 @@ export class MageSkillVisuals {
     for (const id of TIMED_STR_IDS) {
       if (this.manifest.str?.[id]) void this.loadStr(id).catch(() => undefined);
     }
-    for (const id of [...MONSTER_GROUND_PRELOAD, ICE_OVERLAY]) {
+    for (const id of [...MONSTER_GROUND_PRELOAD, ICE_OVERLAY, 'fx_arrow', 'fx_coin']) {
       void this.loadGroundAtlas(id).catch(() => undefined);
     }
+    const cartPath = this.manifest.carts?.[0];
+    if (cartPath) void loadSpriteAsset(cartPath).then((asset) => {
+      if (!this.disposed) this.defaultCart = asset;
+    }).catch(() => undefined);
   }
 
   /** 將一次戰鬥事件轉成獨立播放的畫面。 */
-  add(event: VisualEvent, player: Point): void {
+  add(event: VisualEvent, player: Point, cart?: SpriteAsset): void {
     if (event.groundSprite) {
       const options = event.groundSprite;
       const ready = this.groundAtlases.get(event.fx);
@@ -135,6 +143,19 @@ export class MageSkillVisuals {
       case 'fx_coldbolt': this.addBolt(event, ['tex_icearrow']); break;
       case 'fx_frost_diver_trail': this.addFrostDiverTrail(event); break;
       case 'fx_frost_diver': this.addStr('str_freeze', event, 0.9); break;
+      case 'fx_arrow_rain_circle':
+      case 'fx_arrow_rain':
+      case 'fx_arcane_shot_cast':
+      case 'fx_fire_arrow_cast':
+        this.addSkillArrow(event);
+        break;
+      case 'fx_zeny_rain_cast':
+      case 'fx_zeny_advance':
+        this.addCoinRain(event);
+        break;
+      case 'fx_cart_revolution_cast':
+        this.addThrownCart(event, cart ?? this.defaultCart);
+        break;
       case 'fx_poison_bomb_cast': this.addCombatFlight(event, 'tex_poisonbottle'); break;
       case 'fx_ground_drift_cast': this.addCombatFlight(event, undefined, 'fx_grounddrift'); break;
       case 'fx_tornado_kick':
@@ -187,6 +208,145 @@ export class MageSkillVisuals {
     else void this.loadGroundAtlas(id).then((asset) => {
       if (asset && !this.disposed) this.addGroundImpact(point, asset, options, lift);
     }).catch(() => undefined);
+  }
+
+  /** 以箭圖集顯示施放方向。箭雨的上升箭與落點箭使用各自的路徑。 */
+  private addSkillArrow(event: VisualEvent): void {
+    const asset = this.groundAtlases.get('fx_arrow');
+    if (!asset) return;
+    const rising = event.fx === 'fx_arrow_rain_circle';
+    const falling = event.fx === 'fx_arrow_rain';
+    const fire = event.fx === 'fx_fire_arrow_cast';
+    const targetX = event.targetX ?? event.x;
+    const targetY = event.targetY ?? event.y;
+    const source = rising ? { x: targetX, y: targetY } : event;
+    const destination = rising ? event : { x: targetX, y: targetY };
+    const assetFrame = asset.data.frames[falling ? 0 : rising ? 4 : 2];
+    if (!assetFrame) return;
+    const duration = rising ? 230 : falling ? 150 : event.durationMs ?? 180;
+    const arrowCount = rising ? 5 : 1;
+    const fromHeight = falling ? 240 : 38;
+    const toHeight = rising ? 440 : 14;
+    const direction = new THREE.Vector3(destination.x - source.x, -20, destination.y - source.y);
+    const viewDirection = new THREE.Vector3();
+    const cameraInverse = new THREE.Quaternion();
+    for (let i = 0; i < arrowCount; i++) {
+      const delay = i * 45;
+      const arrow = new SpriteBillboard(asset.image);
+      arrow.setTexture(asset.image, this.groundTexture(asset));
+      arrow.setFrame(spriteFrameRect(assetFrame));
+      const mesh = arrow.object3d;
+      const material = mesh.material as THREE.MeshBasicMaterial;
+      if (fire) material.color.setHex(0xffa64d);
+      else if (!rising && !falling) material.color.setHex(0xb28bff);
+      mesh.name = 'skill-arrow-flight';
+      mesh.visible = false;
+      this.group.add(mesh);
+      this.effects.push({
+        age: 0, duration: duration + delay,
+        frame: (age, opacity) => {
+          const progress = Math.max(0, (age - delay) / duration);
+          const x = THREE.MathUtils.lerp(source.x, destination.x, progress);
+          const y = THREE.MathUtils.lerp(source.y, destination.y, progress) + (i - (arrowCount - 1) / 2) * 17 * progress;
+          const lift = fire ? 150 * Math.sin(Math.PI * progress) : 0;
+          mesh.position.set(x, this.ground(x, y) + THREE.MathUtils.lerp(fromHeight, toHeight, progress) + lift, y);
+          arrow.faceCamera(this.camera);
+          if (!rising && !falling) {
+            cameraInverse.copy(this.camera.quaternion).invert();
+            viewDirection.copy(direction).applyQuaternion(cameraInverse);
+            mesh.rotateZ(Math.atan2(viewDirection.y + (fire ? 100 * Math.cos(Math.PI * progress) : 0), viewDirection.x));
+          }
+          mesh.scale.setScalar(0.7);
+          mesh.visible = age >= delay;
+          material.opacity = opacity;
+        },
+        dispose: () => {
+          mesh.removeFromParent();
+          arrow.dispose();
+        },
+      });
+    }
+  }
+
+  /** 拋出玩家的手推車部件。沒有裝備部件時使用原作預設手推車。 */
+  private addThrownCart(event: VisualEvent, asset?: SpriteAsset): void {
+    if (!asset || event.targetX === undefined || event.targetY === undefined) return;
+    const { targetX, targetY } = event;
+    const dir = paperdollDirection(targetX - event.x, targetY - event.y, this.camera.rotation.y);
+    const entry = asset.data.actions['walk']?.dirs[dir]?.[0];
+    const frame = asset.data.frames[typeof entry === 'number' ? entry : entry?.[0] ?? -1];
+    if (!frame) return;
+    const cart = new SpriteBillboard(asset.image);
+    cart.setTexture(asset.image, this.groundTexture(asset));
+    cart.setFrame(spriteFrameRect(frame));
+    const mesh = cart.object3d;
+    const material = mesh.material as THREE.MeshBasicMaterial;
+    mesh.name = 'cart-revolution-flight';
+    mesh.visible = false;
+    this.group.add(mesh);
+    const duration = event.durationMs ?? 400;
+    this.effects.push({
+      age: 0, duration,
+      frame: (age, opacity) => {
+        const progress = age / duration;
+        const x = THREE.MathUtils.lerp(event.x, targetX, progress);
+        const y = THREE.MathUtils.lerp(event.y, targetY, progress);
+        mesh.position.set(x, this.ground(x, y) + 90 * Math.sin(Math.PI * progress) * (1 - 0.25 * progress), y);
+        cart.faceCamera(this.camera);
+        mesh.rotateZ(0.4 * Math.sin(Math.PI * progress));
+        mesh.visible = true;
+        material.opacity = opacity;
+      },
+      dispose: () => {
+        mesh.removeFromParent();
+        cart.dispose();
+      },
+    });
+  }
+
+  /** 在落點區域持續落下原作硬幣，直到最後一波結束。 */
+  private addCoinRain(event: VisualEvent): void {
+    const asset = this.groundAtlases.get('fx_coin');
+    const action = asset?.data.actions['a0'];
+    const frames = action?.dirs[0];
+    if (!asset || !action || !frames?.length) return;
+    const duration = event.durationMs ?? 1950;
+    const coins = Array.from({ length: 12 }, (_, index) => {
+      const coin = new SpriteBillboard(asset.image);
+      coin.setTexture(asset.image, this.groundTexture(asset));
+      const mesh = coin.object3d;
+      mesh.name = 'zeny-rain-coin';
+      mesh.visible = false;
+      this.group.add(mesh);
+      const distance = event.radius * Math.sqrt((index + 0.5) / 12);
+      const angle = index * 2.399963;
+      return { coin, mesh, x: event.x + distance * Math.cos(angle), y: event.y + distance * Math.sin(angle) };
+    });
+    this.effects.push({
+      age: 0, duration,
+      frame: (age, opacity) => {
+        for (const [index, { coin, mesh, x, y }] of coins.entries()) {
+          const elapsed = age - index * 42;
+          if (elapsed < 0) continue;
+          const progress = elapsed % 510 / 510;
+          const entry = frames[Math.floor(elapsed / Math.max(1, action.delay)) % frames.length];
+          const frame = asset.data.frames[typeof entry === 'number' ? entry : entry?.[0] ?? -1];
+          if (!frame) continue;
+          coin.setFrame(spriteFrameRect(frame));
+          mesh.position.set(x, this.ground(x, y) + 4 + 265 * (1 - progress), y);
+          mesh.scale.setScalar(1.25);
+          coin.faceCamera(this.camera);
+          mesh.visible = true;
+          (mesh.material as THREE.MeshBasicMaterial).opacity = opacity * Math.min(1, (duration - age) / 180);
+        }
+      },
+      dispose: () => {
+        for (const { coin, mesh } of coins) {
+          mesh.removeFromParent();
+          coin.dispose();
+        }
+      },
+    });
   }
 
   /** 在落地結算前顯示瓶罐或榴彈的拋物線。 */
@@ -489,6 +649,7 @@ export class MageSkillVisuals {
     });
   }
 
+  /** 在有效命中的目標上播放對應的原作光紋。 */
   addImpact(event: Extract<BattleEvent, { type: 'damage' }>): void {
     if (LENS_SKILLS.has(event.skillId)) {
       this.addLens(event);
@@ -497,6 +658,7 @@ export class MageSkillVisuals {
     switch (event.skillId) {
       case 'firebolt':
       case 'fire_arrow':
+      case 'fire_wall':
       case 'solar_burst': this.addFireHit(event); break;
       case 'steal_coin':
       case 'greed':
