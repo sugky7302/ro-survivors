@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { expect, it } from 'vitest';
-import { SpriteBillboard } from './sprite-billboard';
+import { SpriteBillboard, type SpriteFrameRect } from './sprite-billboard';
 
 import { paperdollFrameRect, placePaperdollBillboard } from './paperdoll-billboard';
 
@@ -30,4 +30,29 @@ it('角色平面使用圖集倍率，部件位移維持原始世界單位', () =
   expect(position.getX(1) - position.getX(0)).toBe(24);
   expect(position.getY(0) - position.getY(2)).toBe(30);
   billboard.dispose();
+});
+
+it('同圖集同影格共用幾何，換影格及釋放其中一張平面不影響另一張', () => {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 64;
+  const frames = new Map<SpriteFrameRect, THREE.BufferGeometry>();
+  const first = new SpriteBillboard(canvas);
+  const second = new SpriteBillboard(canvas);
+  const frame = paperdollFrameRect([0, 0, 16, 20, 8, 17], 0, 0);
+  const other = paperdollFrameRect([16, 0, 16, 20, 8, 17], 0, 0);
+  first.setFrame(frame, frames);
+  second.setFrame(frame, frames);
+  const shared = first.object3d.geometry;
+  expect(second.object3d.geometry).toBe(shared);
+  const before = Array.from(shared.getAttribute('uv').array);
+  let disposed = false;
+  shared.addEventListener('dispose', () => { disposed = true; });
+  first.setFrame(other, frames);
+  expect(first.object3d.geometry).not.toBe(shared);
+  first.dispose();
+  second.dispose();
+  expect(Array.from(shared.getAttribute('uv').array)).toEqual(before);
+  expect(disposed).toBe(false);
+  for (const geometry of frames.values()) geometry.dispose();
+  expect(disposed).toBe(true);
 });

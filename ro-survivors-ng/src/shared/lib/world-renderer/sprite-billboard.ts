@@ -102,8 +102,20 @@ export class SpriteBillboard {
     this.material.needsUpdate = true;
   }
 
-  /** 依影格矩形更新平面尺寸與 UV，並以 origin 作為錨點。 */
-  setFrame(frame: SpriteFrameRect): void {
+  /**
+   * 依影格矩形更新平面尺寸與 UV。使用快取時，影格不得修改，且同一快取只供相同圖集和倍率使用。
+   * 呼叫端在場景銷毀時釋放共用幾何。
+   */
+  setFrame(frame: SpriteFrameRect, shared?: Map<SpriteFrameRect, THREE.BufferGeometry>): void {
+    const cached = shared?.get(frame);
+    if (cached) {
+      this.mesh.geometry = cached;
+      this.mesh.scale.setScalar(1);
+      return;
+    }
+    const geometry = shared ? this.geometry.clone() : this.geometry;
+    this.mesh.geometry = geometry;
+    shared?.set(frame, geometry);
     const image = this.image;
     const imageWidth = image.width || 1;
     const imageHeight = image.height || 1;
@@ -112,13 +124,13 @@ export class SpriteBillboard {
     const right = left + frame.w * scale;
     const top = frame.originY * scale;
     const bottom = top - frame.h * scale;
-    const positions = this.geometry.getAttribute('position') as THREE.BufferAttribute;
+    const positions = geometry.getAttribute('position') as THREE.BufferAttribute;
     positions.setXYZ(0, left, top, 0);
     positions.setXYZ(1, right, top, 0);
     positions.setXYZ(2, left, bottom, 0);
     positions.setXYZ(3, right, bottom, 0);
     positions.needsUpdate = true;
-    const uvs = this.geometry.getAttribute('uv') as THREE.BufferAttribute;
+    const uvs = geometry.getAttribute('uv') as THREE.BufferAttribute;
     const u0 = (frame.x + (frame.mirrorX ? frame.w : 0)) / imageWidth;
     const u1 = (frame.x + (frame.mirrorX ? 0 : frame.w)) / imageWidth;
     uvs.setXY(0, u0, frame.y / imageHeight);

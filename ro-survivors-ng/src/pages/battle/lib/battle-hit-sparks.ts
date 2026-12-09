@@ -63,6 +63,12 @@ export class BattleHitSparks {
     layer.add(this.points);
   }
 
+  /** 回報是否還有依可見時間前進的火花。 */
+  get active(): boolean {
+    return this.groups.length > 0;
+  }
+
+  /** 保留最新的火花群。超過上限時淘汰最舊一群。 */
   add(hit: HitSpark, ground: number, now: number): void {
     if (this.groups.length === MAX_ACTIVE_GROUPS) this.groups.shift();
     const rotation = this.nextGroup++ * 2.399963;

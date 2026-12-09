@@ -501,7 +501,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
   // 實體清單與遞增 ID
   private nextEntityId = 1;
-  private monsters: RuntimeMonster[] = [];
+  private readonly monsters: RuntimeMonster[] = [];
+  private readonly monstersById = new Map<number, RuntimeMonster>();
   private projectiles: RuntimeProjectile[] = [];
   private zones: RuntimeZone[] = [];
   private pickups: RuntimePickup[] = [];
@@ -680,7 +681,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.skillDeityPending = false;
 
     this.nextEntityId = 1;
-    this.monsters = [];
+    this.monsters.length = 0;
+    this.monstersById.clear();
     this.storyActor = undefined;
     this.projectiles = [];
     this.zones = [];
@@ -905,7 +907,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
           if (!canMonsterSprout(monster.defId, this.monsters.filter((m) => m.defId === monster.defId && !m.dead).length)) {
             return;
           }
-          this.monsters.push(monster);
+          this.addMonster(monster);
           this.events.push({
             type: 'monster_spawn',
             monsterId: monster.id,
@@ -1131,7 +1133,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     }
 
     // 14. 清除已死亡的怪物與已收集的拾取物
-    this.monsters = this.monsters.filter((m) => !m.dead);
+    this.removeDeadMonsters();
     this.pickups = this.pickups.filter((p) => !p.dead);
 
     // 15. 檢查勝利條件（排程頭目全數登場且場上無存活頭目 → 進入 15 秒拾取寬限 → victory）
@@ -1772,7 +1774,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       if (boss.defId === 'high_orc') this.storyActor = undefined;
       const health = STORY_BOSS_HP[id];
       if (health) boss.maxHp = boss.hp = health;
-      this.monsters.push(boss);
+      this.addMonster(boss);
       this.events.push({ type: 'boss_announce', defId: id, tier: boss.tier, x, y });
     }
     return this.getState();
@@ -1862,7 +1864,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     if (spec.statuses) {
       Object.assign(monster.statuses, spec.statuses);
     }
-    this.monsters.push(monster);
+    this.addMonster(monster);
     this.events.push({
       type: 'monster_spawn',
       monsterId: monster.id,
@@ -2427,7 +2429,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         if (b['enraged'] === true) boss.enraged = true;
         if (pyramid) this.restorePyramidCombat(boss, b['combat']);
         restoredBosses[index] = boss;
-        this.monsters.push(boss);
+        this.addMonster(boss);
       }
     }
     restoredBosses.forEach((boss, index) => {
@@ -2640,7 +2642,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         monster.speedMult = Math.min(10, nonNegativeNumber(unit['speedMult'], monster.speedMult));
         if (id === 't3_totem') monster.pyramidTotemPulseAtSec = seconds + Math.min(10, nonNegativeNumber(unit['pulseIn']));
         this.restorePyramidCombat(monster, unit['combat']);
-        this.monsters.push(monster);
+        this.addMonster(monster);
       }
     }
   }
@@ -3116,18 +3118,18 @@ export class DefaultBattleSimulator implements BattleSimulator {
       readBuff: (id) => this.buffs.find((buff) => buff.id === id)?.value ?? 0,
       spendBuff: (id) => this.spendBuff(id),
       findEnemyById: (id) => {
-        const monster = this.monsters.find((entry) => entry.id === id && this.canTargetMonster(entry));
-        return monster ? this.toSkillTargetRef(monster) : null;
+        const monster = this.monstersById.get(id);
+        return monster && this.canTargetMonster(monster) ? this.toSkillTargetRef(monster) : null;
       },
-      findNearestEnemy: (maxRange) => this.findNearestEnemies(1, maxRange)[0] ?? null,
+      findNearestEnemy: (maxRange) => this.findNearestEnemy(maxRange),
       findNearestEnemies: (count, maxRange) => this.findNearestEnemies(count, maxRange),
       findEnemiesInRadius: (x, y, radius, order) => this.findEnemiesInRadius(x, y, radius, order),
       findRandomEnemies: (count, maxRange) => this.findRandomEnemies(count, maxRange),
       launchFalcon: (target, timing) => this.launchFalcon(target, timing),
 
       dealDirectDamage: (params) => {
-        const target = this.monsters.find((m) => m.id === params.targetId && this.canTargetMonster(m));
-        if (!target) return;
+        const target = this.monstersById.get(params.targetId);
+        if (!target || !this.canTargetMonster(target)) return;
         if (params.finalDamage) {
           if (params.hitFlags) this.applyDeityStatus(target.id, params.skillId, params.hitFlags, params.fromX, params.fromY);
           this.applyRawDamageToMonster(target, Math.max(1, Math.round(params.rawDamage)), false,
@@ -3820,6 +3822,37 @@ export class DefaultBattleSimulator implements BattleSimulator {
     slot.cooldownMs = 0;
   }
 
+  /** 同步場上順序與識別碼索引。連續命中可以直接查找仍在場的目標。 */
+  private addMonster(monster: RuntimeMonster): void {
+    this.monsters.push(monster);
+    this.monstersById.set(monster.id, monster);
+  }
+
+  /** 移除死亡目標並保持存活怪物順序，避免改變下一次命中的亂數順序。 */
+  private removeDeadMonsters(): void {
+    let kept = 0;
+    for (const monster of this.monsters) {
+      if (monster.dead) this.monstersById.delete(monster.id);
+      else this.monsters[kept++] = monster;
+    }
+    this.monsters.length = kept;
+  }
+
+  /** 只取一個目標時不排序。相同優先級與距離沿用場上順序。 */
+  private findNearestEnemy(maxRange: number): SkillTargetRef | null {
+    const rangeSq = maxRange ** 2;
+    let best: RuntimeMonster | undefined;
+    let bestDistanceSq = rangeSq;
+    for (const monster of this.monsters) {
+      const distanceSq = (monster.x - this.playerX) ** 2 + (monster.y - this.playerY) ** 2;
+      if (distanceSq > rangeSq || !this.canTargetMonster(monster)) continue;
+      if (best && (compareTargetPriority(monster, best) || distanceSq - bestDistanceSq) >= 0) continue;
+      best = monster;
+      bestDistanceSq = distanceSq;
+    }
+    return best ? this.toSkillTargetRef(best) : null;
+  }
+
   /** 先檢查玩家射程，同層沿用中心距離與場上順序。 */
   private findNearestEnemies(count: number, maxRange: number): SkillTargetRef[] {
     const candidates = this.findSkillCandidates(maxRange);
@@ -3843,11 +3876,10 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private findEnemiesInRadius(x: number, y: number, radius: number, order?: 'priority'): SkillTargetRef[] {
     const out: SkillTargetRef[] = [];
     for (const m of this.monsters) {
-      if (!this.canTargetMonster(m)) continue;
       const reach = radius + m.radius;
       const dx = m.x - x;
       const dy = m.y - y;
-      if (dx * dx + dy * dy <= reach * reach) {
+      if (dx * dx + dy * dy <= reach * reach && this.canTargetMonster(m)) {
         out.push(this.toSkillTargetRef(m));
       }
     }
@@ -3887,7 +3919,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     if (!monster) return;
     monster.hp *= hpMult;
     monster.maxHp *= hpMult;
-    this.monsters.push(monster);
+    this.addMonster(monster);
     if (!quiet) this.events.push({
       type: 'monster_spawn',
       monsterId: monster.id,
@@ -5693,7 +5725,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
           monster.hp = 0;
           this.events.push({ type: 'fx', x: monster.x, y: monster.y, radius: 22, fx: 'fx_smoke' });
         }
-        this.monsters = this.monsters.filter((monster) => !monster.dead);
+        this.removeDeadMonsters();
       }
       // 勝利後全圖吸取地上所有經驗與戰利品
       for (const p of this.pickups) {
@@ -6095,7 +6127,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     monster.maxHp = hp;
     monster.baseDamage = dmg;
     monster.damage = dmg;
-    this.monsters.push(monster);
+    this.addMonster(monster);
     endless.counted.set(monster.id, kind);
     if (kind !== TowerKillKind.Mob) {
       endless.bossIds.push(monster.id);
@@ -6115,7 +6147,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private completeEndlessFloor(endless: MutableEndlessState): void {
     const res = clearEndlessFloor(endless);
     // 過層清怪並回復 25% 最大生命（對齊 bundle Uz = 0.25）
-    this.monsters = [];
+    this.monsters.length = 0;
+    this.monstersById.clear();
     const heal = Math.round(this.stats.maxHp * TOWER_RULES.healAfterFloor);
     if (heal > 0 && !this.dead) {
       this.hp = Math.min(this.stats.maxHp, this.hp + heal);

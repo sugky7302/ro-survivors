@@ -211,6 +211,9 @@ interface MonsterSpriteFrame extends SpriteFrameRect {
 /** 怪物活動精靈可播放的原作動作。 */
 type MonsterSpriteAction = 'idle' | 'walk' | 'attack' | 'hurt' | 'die';
 
+// 原始影格來自圖集。重用矩形也讓同一影格共用 GPU 幾何。
+const monsterFrameRects = new WeakMap<readonly number[], MonsterSpriteFrame>();
+
 // 原作 mJ 使用 wr 將不同圖集的動作調整成固定總時長。
 const MONSTER_WALK_ANIMATION_MS = 700 / 1.3;
 const MONSTER_DEATH_ANIMATION_MS = 700;
@@ -248,7 +251,20 @@ function monsterSpriteFrame(
   const entry = sequence[action === 'walk' || action === 'idle'
     ? tick % sequence.length : Math.min(tick, sequence.length - 1)];
   const frame = frames[typeof entry === 'number' ? entry : (entry?.[0] ?? 0)];
-  return frame ? { ...spriteFrameRect(frame), sourceScale: frame[6] ?? 1 } : undefined;
+  if (!frame) return undefined;
+  let rect = monsterFrameRects.get(frame);
+  if (!rect) {
+    rect = { ...spriteFrameRect(frame), sourceScale: frame[6] ?? 1 };
+    monsterFrameRects.set(frame, rect);
+  }
+  return rect;
+}
+
+/** 依攻擊與受擊事件決定動作已經播放的時間。 */
+function monsterActionTime(monster: BattleMonsterState, action: MonsterSpriteAction, elapsedMs: number): number {
+  return action === 'attack'
+    ? monster.bossAttackAnimMs ?? monster.rangedAttackAnimMs ?? monster.meleeAttackAnimMs ?? 0
+    : action === 'hurt' ? monster.hurtAnimMs ?? 0 : elapsedMs;
 }
 
 /** 選取怪物當前動作、方向及原始圖集影格。 */
@@ -260,10 +276,8 @@ export function monsterFrame(
   idle = false,
 ): MonsterSpriteFrame | undefined {
   const action = monsterAction(monster, idle);
-  const actionTime = action === 'attack'
-    ? monster.bossAttackAnimMs ?? monster.rangedAttackAnimMs ?? monster.meleeAttackAnimMs ?? 0
-    : action === 'hurt' ? monster.hurtAnimMs ?? 0 : elapsedMs;
-  return monsterSpriteFrame(asset, action, monsterDirection(monster, cameraYaw), actionTime);
+  return monsterSpriteFrame(asset, action, monsterDirection(monster, cameraYaw),
+    monsterActionTime(monster, action, elapsedMs));
 }
 
 /** 比對圖集座標、錨點、倍率與鏡像，避免重覆上傳相同的幾何資料。 */
@@ -464,6 +478,7 @@ const PICKUP_COIN_SCALE = 1.25;
 interface MonsterAtlas {
   readonly texture: THREE.Texture;
   readonly normal: THREE.MeshBasicMaterial;
+  readonly frames: Map<SpriteFrameRect, THREE.BufferGeometry>;
 }
 
 /** 怪物精靈的影格、地面錨點與個別呈現狀態。 */
@@ -490,6 +505,9 @@ type MonsterDeath = Extract<BattleEvent, { type: 'monster_die' }>;
 
 // 選卡時約每 33 ms 繪製一次背景。容許 0.5 ms 的影格時間捨入誤差。
 const PICKER_RENDER_INTERVAL_MS = 1000 / 30 - 0.5;
+// 進場最長 460 毫秒。該期間降低已暫停場景的繪製頻率，讓卡面優先合成。
+const PICKER_ENTRY_MS = 460;
+const PICKER_ENTRY_RENDER_INTERVAL_MS = 1000 / 12 - 0.5;
 
 /**
  * 戰鬥 3D 場景：地圖、玩家紙娃娃、怪物、投射物、區域、掉落、紅圈預警、
@@ -509,6 +527,7 @@ export class BattleScene {
   private lookKey = '';
   private lookRevision = 0;
   private monsterBillboards = new Map<number, MonsterBillboardView>();
+  private readonly monsterBillboardOffset = new THREE.Vector3();
   private readonly monsterAtlases = new Map<SpriteAsset['image'], MonsterAtlas>();
   private readonly monsterAuraGeometry = new THREE.PlaneGeometry(2, 2);
   /** 查詢地面特效所用的場景高度。 */
@@ -529,6 +548,8 @@ export class BattleScene {
   private lastWorldElapsedMs?: number;
   private deathFadeTimeMs = 0;
   private pickerCanSkipNextFrame = false;
+  private pickerOpenedAtMs?: number;
+  private hasMonsterDeathFades = false;
   private pendingVisibleFrameMs = 0;
   private readonly mageVisuals: MageSkillVisuals;
   private readonly mapTorches?: MapTorchVisuals;
@@ -735,8 +756,12 @@ export class BattleScene {
     const hidden = Boolean(globalThis.document?.hidden);
     if (!hidden) this.pendingVisibleFrameMs += timing?.visibleFrameMs ?? frameMs;
     const pickerPaused = state.phase === BattlePhase.Picker && frameMs === 0 && timing?.visibleFrameMs !== undefined;
+    this.pickerOpenedAtMs = pickerPaused ? this.pickerOpenedAtMs ?? timestamp : undefined;
+    const pickerEntering = this.pickerOpenedAtMs !== undefined && timestamp - this.pickerOpenedAtMs < PICKER_ENTRY_MS;
+    const pickerInterval = pickerEntering && !this.hasMonsterDeathFades && !this.hitSparks.active
+      ? PICKER_ENTRY_RENDER_INTERVAL_MS : PICKER_RENDER_INTERVAL_MS;
     if (pickerPaused && this.pickerCanSkipNextFrame && events.length === 0
-      && this.pendingVisibleFrameMs < PICKER_RENDER_INTERVAL_MS) return;
+      && this.pendingVisibleFrameMs < pickerInterval) return;
     // 事件當幀與下一幀都要繪製，讓新開始化光的怪物立即開始淡出。
     this.pickerCanSkipNextFrame = pickerPaused && events.length === 0;
     const visibleFrameMs = this.pendingVisibleFrameMs;
@@ -1061,7 +1086,8 @@ export class BattleScene {
       aura?.dispose();
     }
     this.monsterAuraGeometry.dispose();
-    for (const { texture, normal } of this.monsterAtlases.values()) {
+    for (const { texture, normal, frames } of this.monsterAtlases.values()) {
+      for (const geometry of frames.values()) geometry.dispose();
       normal.dispose();
       texture.dispose();
     }
@@ -1240,7 +1266,13 @@ export class BattleScene {
   /** 依當幀地面錨點與受擊狀態更新精靈。共用材質仍由渲染器依深度排列。 */
   private renderMonsters(state: BattleState, now: number, timestamp: number, reducedMotion: boolean): void {
     const seen = new Set<number>();
+    this.hasMonsterDeathFades = false;
     const actors = state.storyActor ? [...state.monsters, state.storyActor] : state.monsters;
+    // 每張怪物精靈都是紙娃娃的第 0 層。同一影格只取一次相機方向。
+    const back = this.world.cameraRef.getWorldDirection(this.monsterBillboardOffset).negate();
+    const facing = Math.atan2(back.x, back.z);
+    const heightScale = 1 / Math.max(0.5, Math.hypot(back.x, back.z));
+    back.multiplyScalar(28);
     for (const monster of actors) {
       let view = this.monsterBillboards.get(monster.id);
       if (view?.deathFade) continue;
@@ -1266,7 +1298,7 @@ export class BattleScene {
       flash.value = impact?.flash ? 1 : 0;
       const scale = monsterScale(monster);
       view.scale = scale;
-      this.placeMonsterBillboard(view);
+      this.placeMonsterBillboard(view, facing, heightScale);
       const statusVisual = monsterStatusVisual(monster.statuses);
       const tint = monsterSpriteTint(view.baseTint, monster, statusVisual, flash.value > 0);
       const opacity = monster.bossOpacity ?? 1;
@@ -1326,6 +1358,7 @@ export class BattleScene {
           const { startMs, durationMs } = view.deathFade;
           const progress = (this.deathFadeTimeMs - startMs) / durationMs;
           if (progress < 1) {
+            this.hasMonsterDeathFades = true;
             flash.value = Math.min(1.15, progress * 2.2);
             material.color.setHex(0xffffff);
             material.opacity = 1 - progress ** 1.4;
@@ -1334,12 +1367,12 @@ export class BattleScene {
                 view.asset, 'die', view.direction, this.deathFadeTimeMs - startMs,
               ));
             }
-            this.placeMonsterBillboard(view);
+            this.placeMonsterBillboard(view, facing, heightScale);
             continue;
           }
         } else if (this.hitFeedback.retainsDefeated(id, timestamp, reducedMotion)) {
           flash.value = 1;
-          this.placeMonsterBillboard(view);
+          this.placeMonsterBillboard(view, facing, heightScale);
           continue;
         }
         billboard.object3d.removeFromParent();
@@ -1359,13 +1392,12 @@ export class BattleScene {
   }
 
   /** 怪物的圖集像素以原作比例放入世界。角色補償倍率只留在紙娃娃。 */
-  private placeMonsterBillboard(view: MonsterBillboardView): void {
+  private placeMonsterBillboard(view: MonsterBillboardView, facing: number, heightScale: number): void {
     const scale = view.scale * (view.frame?.sourceScale ?? 1) / BILLBOARD_SCALE;
     const mesh = view.billboard.object3d;
-    const { x, y, z } = view.groundAnchor;
-    mesh.scale.setScalar(scale);
-    placePaperdollBillboard(mesh, this.world.cameraRef, x, y, z, 0);
-    mesh.scale.y *= scale;
+    mesh.scale.set(scale, heightScale * scale, scale);
+    mesh.rotation.set(0, facing, 0);
+    mesh.position.copy(view.groundAnchor).add(this.monsterBillboardOffset);
   }
 
   /** 以現有影格規則更新怪物精靈，圖集在更換角色素材時才重新綁定。 */
@@ -1398,7 +1430,7 @@ export class BattleScene {
     const elapsed = view.animation.elapsed(action, now);
     view.animationElapsedMs = elapsed;
     view.direction = monsterDirection(monster, this.cameraYaw);
-    const frame = monsterFrame(asset, monster, elapsed, this.cameraYaw, idle);
+    const frame = monsterSpriteFrame(asset, action, view.direction, monsterActionTime(monster, action, elapsed));
     if (!frame) return;
     const assetChanged = view.asset !== asset;
     if (assetChanged) {
@@ -1417,7 +1449,7 @@ export class BattleScene {
   /** 只在影格更新時改寫精靈平面與貼圖座標。 */
   private setMonsterFrame(view: MonsterBillboardView, frame?: MonsterSpriteFrame): void {
     if (frame && !sameSpriteFrame(view.frame, frame)) {
-      view.billboard.setFrame(frame);
+      view.billboard.setFrame(frame, view.atlas?.frames);
       view.frame = frame;
     }
   }
@@ -1434,7 +1466,7 @@ export class BattleScene {
       normal.color.setHex(0xffffff);
       normal.opacity = 1;
       monsterFlashUniform(normal);
-      atlas = { texture, normal };
+      atlas = { texture, normal, frames: new Map() };
       this.monsterAtlases.set(image, atlas);
     }
     return atlas;

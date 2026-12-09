@@ -33,6 +33,10 @@
   animation-delay: calc(var(--pk-i, 0) * var(--pk-stagger-ms, 70ms));
 }
 
+/* 合成層只在進場期間保留，卡片的靜態陰影隨整張卡一起縮放。 */
+.pk-revealing :is(.pk-head, #lu-sockets, .pk-slot) { will-change: transform, opacity; }
+.pk-revealing.motion-reduced :is(.pk-head, #lu-sockets, .pk-slot) { will-change: opacity; }
+
 /* 動畫期間卡片不接受點擊（誤觸防護），點擊與快捷鍵在 TS 另有一道檢查。 */
 .pk-revealing .pk-card { pointer-events: none; }
 

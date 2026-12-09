@@ -67,6 +67,35 @@ function skillTimeline(
 }
 
 describe('技能出手與命中時序', () => {
+  it('密集雷暴術的目標索引依場上順序結算並略過剛死亡的怪物', () => {
+    const character = createCharacter({
+      name: 'Storm', job: JobId.Mage, slot: 0, look: DEFAULT_CHARACTER_LOOK, stats: initialStats(),
+    }, { id: 'storm-target-index', createdAt: 1, characters: [] });
+    const sim = new DefaultBattleSimulator();
+    sim.init({
+      character, stash: normalizeAccountStash({}), stageId: 'prontera',
+      difficulty: DEFAULT_DIFFICULTY, isStory: true, rng: () => 0.25,
+      mapBounds: { width: 2400, height: 2400, spawnX: 1200, spawnY: 1200, isWalkable: () => true },
+    });
+    sim['skills'].length = 0;
+    const x = 1280;
+    const y = 1200;
+    for (let i = 0; i < 16; i++) {
+      sim.spawnTestMonster({ defId: 'poring', x, y, hp: i % 2 === 0 ? 1 : 100_000, statuses: { stunMs: 20_000 } });
+    }
+    const alive = sim.getState().monsters.map(({ id }) => id);
+    const host = sim['buildSkillHost'](sim['getBuffSnapshot']());
+    expect(host.findEnemiesInRadius(x, y, 1).map(({ id }) => id)).toEqual(alive);
+    expect(executeActiveSkill(createRuntimeSkillSlot('thunderstorm', false), host)).toBe(true);
+    const kills: number[] = [];
+    for (let step = 0; step < 75; step++) {
+      sim.step(STEP_MS, { moveX: 0, moveY: 0 });
+      for (const event of sim.drainEvents()) if (event.type === 'monster_die') kills.push(event.monsterId);
+    }
+    expect(kills).toEqual(alive.filter((_id, index) => index % 2 === 0));
+    expect(host.findEnemyById?.(kills[0]!)).toBeNull();
+  });
+
   it.each([
     { id: 'firebolt', cast: /^ef_firearrow/, hit: /^ef_firehit$/, fx: 'fx_firebolt', hitSteps: 27, damageSteps: 27 },
     { id: 'coldbolt', cast: /^ef_icearrow/, hit: /^hit_fist[34]$/, fx: 'fx_coldbolt', hitSteps: 27, damageSteps: 27 },

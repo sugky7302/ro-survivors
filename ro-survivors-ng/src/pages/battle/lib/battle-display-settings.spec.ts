@@ -212,6 +212,31 @@ describe('BattleScene 畫面設定', () => {
     }
   });
 
+  it('選卡進場期間減少靜止背景重繪，進場後恢復原頻率', async () => {
+    vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
+    const now = vi.spyOn(performance, 'now').mockReturnValue(1000);
+    const scene = await createScene();
+    const picker = { ...emptyState, phase: 'picker' } as const;
+    const timing = { deltaMs: 0, visibleFrameMs: 1000 / 60, speed: 1 };
+    try {
+      scene.render(picker, [], undefined, timing);
+      const draw = vi.spyOn(scene['world'], 'render');
+      for (let frame = 0; frame < 4; frame++) scene.render(picker, [], undefined, timing);
+      expect(draw).not.toHaveBeenCalled();
+      scene.render(picker, [], undefined, timing);
+      expect(draw).toHaveBeenCalledOnce();
+
+      draw.mockClear();
+      now.mockReturnValue(1500);
+      scene.render(picker, [], undefined, timing);
+      expect(draw).not.toHaveBeenCalled();
+      scene.render(picker, [], undefined, timing);
+      expect(draw).toHaveBeenCalledOnce();
+    } finally {
+      scene.dispose();
+    }
+  });
+
   it('死亡後一個固定步內開始化光。選卡時繼續，手動暫停時停止', async () => {
     vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
     const scene = await createScene();
