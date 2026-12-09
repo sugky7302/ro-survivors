@@ -101,13 +101,14 @@ function needsStandaloneBackup(source: SaveV1): boolean {
   const account = source.data[ACCOUNT_STASH_STORAGE_KEY];
   if (isAccountStashV1(account) && (
     account.runeFragments !== undefined || account.runes !== undefined || account.runeCatalog !== undefined ||
-    account.runeRewardedRuns !== undefined || account.inventory?.some((gear) => gear.forge !== undefined)
+    account.runeRewardedRuns !== undefined || account.inventory?.some((gear) => gear.forge !== undefined || gear.affixPoolRules === 1)
   )) return true;
   const characters = source.data[SAVE_CHARACTERS_KEY];
   if (isCharacterRosterV1(characters) && characters.some((character) =>
     character.forgeStageEligibility?.length || character.runeWordChoice !== undefined || character.promotionTrialClaimed ||
-    character.inventory?.some((gear) => gear['forge'] !== undefined))) return true;
+    character.inventory?.some((gear) => gear['forge'] !== undefined || gear['affixPoolRules'] === 1))) return true;
   return Object.entries(source.data).some(([key, run]) =>
     key.startsWith('ro-survivors.run.v1.') && (!isRunSnapshotV1(run) || run.runId !== undefined ||
-      run.forgeLoadout !== undefined || run.runLoot.some((gear) => gear['forge'] !== undefined)));
+      run.forgeLoadout !== undefined || run.affixPoolRules === 1 ||
+      run.runLoot.some((gear) => gear['forge'] !== undefined || gear['affixPoolRules'] === 1)));
 }

@@ -4,6 +4,8 @@
     "quadruple": "四重"
   },
   "loot": {
+    "gearAffixLine": "{text}",
+    "replayNeedsNewerVersion": "請使用支援這個詞綴版本的遊戲來播放重播。",
     "refineMultiplier": "精煉 +{n}：{m}",
     "get": "取得",
     "obtained": "獲得的戰利品",

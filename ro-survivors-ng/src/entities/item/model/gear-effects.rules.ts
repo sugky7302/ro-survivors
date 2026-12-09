@@ -9,6 +9,7 @@ import { EQUIPMENT_CATALOG } from './equipment';
 import {
   getAffixStatEffects,
   getEffectiveItemTier,
+  getGearBaseBonuses,
   getRareImplicitEffects,
 } from './equipment.rules';
 import { getGearAffixRefineMultiplier } from './refine.rules';
@@ -24,6 +25,7 @@ export function getGearStatEffects(
   instance: {
     readonly itemId: number;
     readonly tier?: number;
+    readonly affixPoolRules?: 1;
     readonly refine?: number;
     readonly affixes?: readonly unknown[];
     readonly forge?: unknown;
@@ -46,10 +48,10 @@ export function getGearStatEffects(
     });
   };
 
-  for (const bonus of def.bonuses) {
+  for (const bonus of getGearBaseBonuses(instance.itemId, instance.affixPoolRules)) {
     for (const effect of bonus.effects) push(effect);
   }
-  for (const effect of getRareImplicitEffects(instance.itemId, tier)) push(effect);
+  for (const effect of getRareImplicitEffects(instance.itemId, tier, instance.affixPoolRules)) push(effect);
   for (const effect of getAffixStatEffects(instance.affixes as readonly GearAffix[] | undefined)) push(effect);
 
   return effects;

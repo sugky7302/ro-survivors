@@ -3,6 +3,7 @@ import {
   getEffectiveItemTier,
   getLegacyDropAffixValue,
   getTierDefinition,
+  getSlotDropAffixValue,
   isLegacyAffixStat,
   isPrimaryAffixStat,
   isSecondaryAffixStat,
@@ -24,7 +25,7 @@ const LEGACY_COMPAT_BASE_VALUES: Readonly<Record<LegacyAffixStat, number>> = {
 };
 
 /** 倉庫的原始詞條允許未辨識欄位，修補不變更其他存檔資料。 */
-type SavedGear = Pick<GearInstance, 'itemId' | 'tier' | 'refine' | 'forge'> & {
+type SavedGear = Pick<GearInstance, 'itemId' | 'tier' | 'refine' | 'forge' | 'affixPoolRules'> & {
   readonly affixes?: readonly unknown[];
 };
 
@@ -69,7 +70,8 @@ export function repairZeroGearAffixes<G extends SavedGear>(gear: G): G {
     } else if (quality !== undefined && index < fixedCount && FORGE_FIXED_STATS[index] === affix.stat) {
       minimum = forgeAffixAt(quality, { stat: affix.stat, tierRoll: 0, valueRoll: 0 }, true).value;
     } else {
-      minimum = minimumLegacyAffixValue(affix.stat, tier);
+      minimum = (gear.affixPoolRules === 1 ? getSlotDropAffixValue(affix.stat, tier) : undefined)
+        ?? minimumLegacyAffixValue(affix.stat, tier);
     }
 
     if (minimum === undefined) return affix;

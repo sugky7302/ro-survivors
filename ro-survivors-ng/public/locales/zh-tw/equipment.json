@@ -2897,6 +2897,7 @@
     "hp": "最大 HP",
     "lowHpDamage": "低血量傷害",
     "pickup": "Alcance de recogida",
+    "pickupPercent": "拾取半徑",
     "pierce": "貫穿",
     "potionMult": "Curación de pociones",
     "projSpeedMult": "Vel. de proyectil",

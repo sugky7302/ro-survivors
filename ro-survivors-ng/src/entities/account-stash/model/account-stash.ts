@@ -18,6 +18,8 @@ export interface GearInstance {
   readonly quality?: number;
   readonly tier?: number;
   readonly ilvl?: number;
+  /** 1 表示使用部位詞綴，缺少欄位時沿用舊裝備效果。 */
+  readonly affixPoolRules?: 1;
   /** 保留已扣費的升階候選與保底。由裝備入口解讀和驗證。 */
   readonly forge?: unknown;
   readonly isNew?: boolean;
@@ -65,6 +67,7 @@ function isCount(value: unknown): value is number {
 export function isGearInstance(value: unknown): value is GearInstance {
   return isRecord(value) && typeof value['uid'] === 'string' && isCount(value['itemId']) &&
     Array.isArray(value['cards']) && value['cards'].every((card) => card === null || isCount(card)) &&
+    (value['affixPoolRules'] === undefined || value['affixPoolRules'] === 1) &&
     (value['affixes'] === undefined || Array.isArray(value['affixes'])) &&
     (value['jewels'] === undefined || Array.isArray(value['jewels'])) &&
     (value['runes'] === undefined || (Array.isArray(value['runes']) &&

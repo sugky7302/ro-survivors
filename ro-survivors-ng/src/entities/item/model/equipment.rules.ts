@@ -3,6 +3,8 @@
  * 不依賴其他 entity slice，不存取全域 DOM / localStorage。
  */
 
+import { AFFIX_SLOT_DATA, SLOT_AFFIX_EFFECTS } from './affix-slots.data';
+import { LegacyAffixStat as LegacyStat, SlotAffixStat } from './item-identifiers';
 import { EQUIPMENT_CATALOG, RARE_IMPLICIT_DEFINITIONS, RARE_IMPLICIT_MAP } from './equipment';
 import {
   AFFIX_SLOTS_BY_RARITY,
@@ -29,6 +31,7 @@ import {
   type GearAffix,
   type GearInstance,
   GearSlotKind,
+  type ItemBonusDefinition,
   type ItemStatEffect,
   type ItemTier,
   type ItemTierDefinition,
@@ -117,7 +120,7 @@ export function getEffectiveItemTier(instance: Pick<GearInstance, 'tier'>, fallb
 }
 
 /** 取得稀有裝備隨階級成長的隱性數值加成清單（對應 bundle YX / ng） */
-export function getRareImplicitEffects(itemId: number, tier: number = 1): ItemStatEffect[] {
+export function getRareImplicitEffects(itemId: number, tier: number = 1, affixPoolRules?: 1): ItemStatEffect[] {
   const keys = RARE_IMPLICIT_MAP[itemId];
   if (!keys || keys.length === 0) return [];
   const mult = getTierDefinition(tier).mult;
@@ -125,10 +128,37 @@ export function getRareImplicitEffects(itemId: number, tier: number = 1): ItemSt
   for (const key of keys) {
     const def = RARE_IMPLICIT_DEFINITIONS[key];
     if (def) {
-      effects.push({ stat: def.stat, value: def.baseValue * mult });
+      const effect = { stat: def.stat, value: def.baseValue * mult };
+      effects.push(affixPoolRules === 1 ? replaceInnateEffect(itemId, effect) : effect);
     }
   }
   return effects;
+}
+
+/** 查詢新底材的合法固定效果。若無替換，保留原效果參照。 */
+function replaceInnateEffect(itemId: number, effect: ItemStatEffect): ItemStatEffect {
+  const definition = EQUIPMENT_CATALOG[itemId];
+  if (!definition) return effect;
+  const overrides = AFFIX_SLOT_DATA.replacementOverrides[itemId];
+  const replacements = AFFIX_SLOT_DATA.replacements[definition.slot];
+  const stat = effect.stat as keyof NonNullable<typeof replacements>;
+  const replacement = overrides?.[stat] ?? replacements?.[stat];
+  return replacement
+    ? { stat: replacement.stat, value: Number((effect.value * replacement.scale).toFixed(4)) }
+    : effect;
+}
+
+/** 取得底材固定詞綴。替換後以數值與語系鍵組成描述。 */
+export function getGearBaseBonuses(
+  itemId: number,
+  affixPoolRules?: 1,
+): readonly (Omit<ItemBonusDefinition, 'text'> & { readonly text?: string })[] {
+  const bonuses = EQUIPMENT_CATALOG[itemId]?.bonuses ?? [];
+  if (affixPoolRules !== 1) return bonuses;
+  return bonuses.map((bonus) => {
+    const effects = bonus.effects.map((effect) => replaceInnateEffect(itemId, effect));
+    return effects.some((effect, index) => effect !== bonus.effects[index]) ? { effects } : bonus;
+  });
 }
 
 /** 取得某品質擁有的基礎隨機詞綴數量（不含傳說額外技能詞綴，對應 bundle OJ） */
@@ -162,6 +192,22 @@ export function getLegacyDropAffixValue(stat: PrimaryAffixStat | SecondaryAffixS
   return Math.max(1, Math.round(SECONDARY_AFFIXES[stat].base * multiplier * scale + 1e-9)) / scale;
 }
 
+/** 取得部位詞綴的同階數值。未知詞綴交由原存檔流程處理。 */
+export function getSlotDropAffixValue(stat: string, tier: ItemTier): number | undefined {
+  if (isPrimaryAffixStat(stat) || isSecondaryAffixStat(stat)) return getLegacyDropAffixValue(stat, tier);
+  const multiplier = getTierDefinition(tier).mult;
+  if (stat === SlotAffixStat.CritDamage) return 0.03 * multiplier;
+  if (stat === SlotAffixStat.DamageReduction || stat === LegacyStat.Cast || stat === LegacyStat.Pickup) {
+    return 0.01 * multiplier;
+  }
+  return undefined;
+}
+
+/** 檢查詞綴是否使用部位規則新增的鍵值。 */
+function isSlotAffixStat(stat: string): stat is SlotAffixStat {
+  return Object.hasOwn(SLOT_AFFIX_EFFECTS, stat);
+}
+
 /** 檢查單一詞綴鍵值是否屬於主屬性 */
 export function isPrimaryAffixStat(stat: string): stat is PrimaryAffixStat {
   return Object.hasOwn(PRIMARY_AFFIXES, stat);
@@ -187,6 +233,8 @@ export function getAffixStatEffects(affixes: readonly GearAffix[] | undefined): 
       result.push({ stat: PRIMARY_AFFIXES[affix.stat].stat, value: affix.value });
     } else if (isSecondaryAffixStat(affix.stat)) {
       result.push({ stat: SECONDARY_AFFIXES[affix.stat].stat, value: affix.value });
+    } else if (isSlotAffixStat(affix.stat)) {
+      result.push({ stat: SLOT_AFFIX_EFFECTS[affix.stat], value: affix.value });
     } else if (isLegacyAffixStat(affix.stat)) {
       const legacy = LEGACY_AFFIX_STAT_MAP[affix.stat];
       result.push({ stat: legacy.stat, value: affix.value * legacy.scale });
@@ -221,7 +269,8 @@ export function areAffixesValid(affixes: readonly GearAffix[] | undefined): bool
       affix.stat === BASIC_ATTACK_SKILL_ID ||
       isPrimaryAffixStat(affix.stat) ||
       isSecondaryAffixStat(affix.stat) ||
-      isLegacyAffixStat(affix.stat),
+      isLegacyAffixStat(affix.stat) ||
+      isSlotAffixStat(affix.stat),
   );
 }
 
@@ -329,6 +378,7 @@ export function isValidGearInstance(value: unknown): value is GearInstance {
   ) {
     return false;
   }
+  if (obj['affixPoolRules'] !== undefined && obj['affixPoolRules'] !== 1) return false;
   if (!Array.isArray(obj['cards']) || obj['cards'].length > 4) {
     return false;
   }

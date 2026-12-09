@@ -86,6 +86,7 @@ export function assignStarterGear(
           itemId,
           cards: Array.from({ length: getCardSlotCount(itemId) }, () => null),
           owner: character.id,
+          affixPoolRules: 1,
         },
       ];
     },

@@ -4,6 +4,8 @@
     "quadruple": "Cuádruple lanzamiento"
   },
   "loot": {
+    "gearAffixLine": "{text}",
+    "replayNeedsNewerVersion": "Abre esta repetición en una versión del juego que admita sus reglas de afijos.",
     "refineMultiplier": "Refinado +{n}: {m}",
     "get": "Coger",
     "obtained": "Botín obtenido",

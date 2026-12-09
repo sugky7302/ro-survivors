@@ -648,6 +648,10 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     this.compactDrops.set(readCompactDrops(this.storage));
     const replayId = query.get('replayId');
     const replay = replayId ? findLocalTowerReplay(this.storage, replayId) : undefined;
+    if (replay?.affixPoolRules !== undefined && replay.affixPoolRules !== 1) {
+      this.error.set('battle.loot.replayNeedsNewerVersion');
+      return;
+    }
     if (replayId && !replay) {
       this.backToTown();
       return;
@@ -784,6 +788,8 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         damagePotionRules: replay.damagePotionRules === 1,
         deityCombatRules: replay.deityCombatRules === 1,
         bossLootRules: replay.bossLootRules === 1,
+        affixPoolRules: replay.affixPoolRules === 1,
+        affixLoadout: replay.affixLoadout,
         meatPickupRules: replay.meatPickupRules === 1,
       } : stageId === 'endless' ? {
         ...config,
@@ -2398,6 +2404,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       this.runs.settle(this.characterId, {
         ...battleRewards(summary, this.story?.finished ? summary.stageId : undefined),
         settleId: this.runSettleId,
+        ...(this.state?.affixPoolRules && { affixPoolRules: 1 as const }),
         storyChoice: this.rewardChoice,
         cheated: !!summary.cheat,
       }, !this.story);
@@ -2433,6 +2440,10 @@ export class BattlePage implements AfterViewInit, OnDestroy {
           ...(this.state?.damagePotionRules && { damagePotionRules: 1 as const }),
           ...(this.state?.deityCombatRules && { deityCombatRules: 1 as const }),
           ...(this.state?.bossLootRules && { bossLootRules: 1 as const }),
+          ...(this.state?.affixPoolRules && {
+            affixPoolRules: 1 as const,
+            affixLoadout: this.simulator?.toSnapshot().affixLoadout,
+          }),
           ...(this.state?.meatPickupRules && { meatPickupRules: 1 as const }),
           totalTicks: this.recordTick,
           runs: [...this.recordRuns],

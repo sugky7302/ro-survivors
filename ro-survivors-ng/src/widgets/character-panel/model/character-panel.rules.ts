@@ -104,6 +104,7 @@ export function computeGearInstanceScore(gear: GearInstance, jobId: JobId): numb
       tier: gear.tier,
       refine: gear.refine,
       forge: gear.forge,
+      affixPoolRules: gear.affixPoolRules,
       affixes: asGearAffixes(gear.affixes),
     },
     jobId,

@@ -907,6 +907,7 @@ export type BattleEvent =
       readonly quality: number;
       readonly tier?: number;
       readonly affixes?: GearInstance['affixes'];
+      readonly affixPoolRules?: 1;
     }
   | { readonly type: 'combo_tier'; readonly tier: number; readonly count: number }
   | { readonly type: 'revive'; readonly x: number; readonly y: number; readonly revivesLeft: number }
@@ -956,6 +957,8 @@ export interface BattleState {
   readonly soulCharge?: number;
   /** 本局套用「首領不是必掉裝備」的機率上限。舊快照與舊重播省略。 */
   readonly bossLootRules?: true;
+  /** 本局使用部位詞綴。未設定時沿用舊池。 */
+  readonly affixPoolRules?: true;
   readonly phase: BattlePhase;
   readonly difficulty: DifficultyConfig;
   readonly autoPick?: boolean;
@@ -1057,6 +1060,10 @@ export interface BattleInitConfig {
   readonly deityCombatRules?: boolean;
   /** 舊續玩與舊重播指定 false，沿用原作首領必掉的高難度飽和規則。 */
   readonly bossLootRules?: boolean;
+  /** 新局預設啟用部位詞綴，續玩及重播傳入錄製版本。 */
+  readonly affixPoolRules?: boolean;
+  /** 續玩或重播使用錄製的入場裝備。 */
+  readonly affixLoadout?: import('@shared/lib/storage').LoadoutRecord;
   /** 新局預設在滿 HP 時保留肉。舊續玩與舊重播傳入 false。 */
   readonly meatPickupRules?: boolean;
   /** 舊有續玩快照要求保留原技能修飾規則。 */

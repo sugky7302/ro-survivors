@@ -5,6 +5,7 @@ export interface LootGearEntry {
   readonly quality?: number;
   readonly affixes?: readonly unknown[];
   readonly ilvl?: number;
+  readonly affixPoolRules?: 1;
   readonly tier?: number;
   readonly src?: string;
   readonly unid?: boolean;

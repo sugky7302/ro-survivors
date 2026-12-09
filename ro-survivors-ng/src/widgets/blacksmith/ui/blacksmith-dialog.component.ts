@@ -1095,6 +1095,7 @@ export class BlacksmithDialogComponent {
         tier: gear.tier,
         refine: gear.refine,
         forge: gear.forge,
+        affixPoolRules: gear.affixPoolRules,
         affixes: gear.affixes as readonly GearAffix[] | undefined,
       },
       job,

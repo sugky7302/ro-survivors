@@ -1,3 +1,4 @@
+import { isLoadoutRecord, type LoadoutRecord } from '@shared/lib/storage';
 import festivalSnapshot from '../data/festival-snapshot.data.json';
 import snapshotStages from '../data/snapshot-stages.data.json';
 import type { FestivalSnapshotBoss } from './festival-snapshot.schema';
@@ -75,6 +76,10 @@ export interface RunSnapshotV1 {
   readonly soulCharge?: number;
   /** 1 = 首領裝備機率上限 90%。舊快照省略時沿用原作的高難度飽和規則。 */
   readonly bossLootRules?: 1;
+  /** 一般裝備使用依部位加權的詞綴池。 */
+  readonly affixPoolRules?: 1;
+  /** 入場實例與孔位資料，供新規則續玩。 */
+  readonly affixLoadout?: LoadoutRecord;
   /** 保留同局的結算識別碼，續玩仍用原值。 */
   readonly runId?: string;
   /** 新制戰鬥保存入場裝備，續玩時使用同一份孔位和詞條。 */
@@ -173,6 +178,8 @@ export function isRunSnapshotV1(value: unknown, isStage: (id: string) => boolean
     !Number.isFinite(endow['remainingMs']) || !Number.isFinite(endow['value']))) return false;
   if (value['runId'] !== undefined && typeof value['runId'] !== 'string') return false;
   if (value['deityCombatRules'] !== undefined && value['deityCombatRules'] !== 1) return false;
+  if (value['affixPoolRules'] !== undefined && value['affixPoolRules'] !== 1) return false;
+  if (value['affixLoadout'] !== undefined && !isLoadoutRecord(value['affixLoadout'])) return false;
   if (value['bossLootRules'] !== undefined && value['bossLootRules'] !== 1) return false;
   if (value['meatPickupRules'] !== undefined && value['meatPickupRules'] !== 1) return false;
   if (value['soulCharge'] !== undefined &&

@@ -4,6 +4,8 @@
     "quadruple": "Quadruple Cast"
   },
   "loot": {
+    "gearAffixLine": "{text}",
+    "replayNeedsNewerVersion": "Open this replay in a game version that supports its affix rules.",
     "refineMultiplier": "Refine +{n}: {m}",
     "get": "Get",
     "obtained": "Loot obtained",

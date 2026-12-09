@@ -2,6 +2,7 @@
  * 無盡之塔本機重播紀錄儲存與決定性輸入編解碼（AD-8：只處理本機紀錄，零後端呼叫）。
  * 來源對齊：build/main-B5fPZH1M.js (`s9=[0.5,1,2,4,8,16]`、`ZA(runs)`、`Yp(ticks)`、`#demo-bar`)。
  */
+import { isLoadoutRecord } from '@shared/lib/storage';
 import type { StoragePort } from '@shared/lib/storage';
 import type {
   LocalTowerReplay,
@@ -127,6 +128,8 @@ export function parseLocalTowerReplays(raw: string | null): readonly LocalTowerR
       if (
         typeof item['id'] !== 'string' ||
         typeof item['characterId'] !== 'string' ||
+        (item['affixPoolRules'] !== undefined && !nonNegativeInteger(item['affixPoolRules'])) ||
+        (item['affixLoadout'] !== undefined && !isLoadoutRecord(item['affixLoadout'])) ||
         typeof item['characterName'] !== 'string' ||
         typeof item['job'] !== 'string' ||
         !nonNegativeInteger(item['startFloor']) ||
@@ -160,6 +163,8 @@ export function parseLocalTowerReplays(raw: string | null): readonly LocalTowerR
         ...(item['earlyExpRules'] === 1 ? { earlyExpRules: 1 } : {}),
         ...(item['damagePotionRules'] === 1 ? { damagePotionRules: 1 } : {}),
         ...(item['deityCombatRules'] === 1 ? { deityCombatRules: 1 } : {}),
+        ...(nonNegativeInteger(item['affixPoolRules']) ? { affixPoolRules: item['affixPoolRules'] } : {}),
+        ...(isLoadoutRecord(item['affixLoadout']) ? { affixLoadout: item['affixLoadout'] } : {}),
         ...(item['bossLootRules'] === 1 ? { bossLootRules: 1 } : {}),
         ...(item['meatPickupRules'] === 1 ? { meatPickupRules: 1 } : {}),
         totalTicks,

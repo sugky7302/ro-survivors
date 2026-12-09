@@ -2897,6 +2897,7 @@
     "hp": "HP máximo",
     "lowHpDamage": "Dano com pouca vida",
     "pickup": "Alcance de recogida",
+    "pickupPercent": "Raio de coleta",
     "pierce": "Perfuração",
     "potionMult": "Curación de pociones",
     "projSpeedMult": "Vel. de proyectil",

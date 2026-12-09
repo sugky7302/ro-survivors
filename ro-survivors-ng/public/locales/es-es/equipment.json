@@ -3230,6 +3230,7 @@
     "hp": "HP máximo",
     "lowHpDamage": "Daño a baja vida",
     "pickup": "Alcance de recogida",
+    "pickupPercent": "Radio de recogida",
     "pierce": "Perforación",
     "potionMult": "Curación de pociones",
     "projSpeedMult": "Vel. de proyectil",

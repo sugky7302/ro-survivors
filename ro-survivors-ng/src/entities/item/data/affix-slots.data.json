@@ -1,0 +1,178 @@
+{
+  "$schema": "./affix-slots.schema.json",
+  "$source": "docs/equipment-affix-slots/PLAN.md §3.1、§3.2、§4",
+  "slots": {
+    "weapon": {
+      "preferred": [],
+      "third": [
+        { "stat": "critDmg", "weight": 4 },
+        { "stat": "cd", "weight": 3 },
+        { "stat": "pierce", "weight": 2 },
+        { "stat": "area", "weight": 1 }
+      ],
+      "fourth": [
+        { "stat": "critDmg", "weight": 3 },
+        { "stat": "cd", "weight": 2 },
+        { "stat": "area", "weight": 2 },
+        { "stat": "pierce", "weight": 1 },
+        { "stat": "cast", "weight": 1 }
+      ]
+    },
+    "shield": {
+      "preferred": [
+        "vit",
+        "str"
+      ],
+      "third": [
+        { "stat": "armor", "weight": 4 },
+        { "stat": "hp", "weight": 3 },
+        { "stat": "flee", "weight": 1 }
+      ],
+      "fourth": [
+        { "stat": "hp", "weight": 4 },
+        { "stat": "armor", "weight": 3 },
+        { "stat": "flee", "weight": 2 },
+        { "stat": "damageReduction", "weight": 1 }
+      ]
+    },
+    "armor": {
+      "preferred": [
+        "vit",
+        "str"
+      ],
+      "third": [
+        { "stat": "armor", "weight": 5 },
+        { "stat": "hp", "weight": 3 },
+        { "stat": "flee", "weight": 1 }
+      ],
+      "fourth": [
+        { "stat": "hp", "weight": 5 },
+        { "stat": "armor", "weight": 3 },
+        { "stat": "flee", "weight": 1 },
+        { "stat": "damageReduction", "weight": 1 }
+      ]
+    },
+    "head_top": {
+      "preferred": [
+        "int",
+        "vit"
+      ],
+      "third": [
+        { "stat": "cd", "weight": 4 },
+        { "stat": "area", "weight": 3 },
+        { "stat": "hp", "weight": 1 }
+      ],
+      "fourth": [
+        { "stat": "hp", "weight": 4 },
+        { "stat": "flee", "weight": 2 },
+        { "stat": "area", "weight": 1 }
+      ]
+    },
+    "head_mid": {
+      "preferred": [
+        "int",
+        "dex"
+      ],
+      "third": [
+        { "stat": "area", "weight": 4 },
+        { "stat": "cd", "weight": 3 },
+        { "stat": "flee", "weight": 1 }
+      ],
+      "fourth": [
+        { "stat": "hp", "weight": 3 },
+        { "stat": "area", "weight": 2 },
+        { "stat": "flee", "weight": 1 }
+      ]
+    },
+    "head_low": {
+      "preferred": [
+        "vit",
+        "luk"
+      ],
+      "third": [
+        { "stat": "hp", "weight": 3 },
+        { "stat": "flee", "weight": 2 },
+        { "stat": "area", "weight": 1 }
+      ],
+      "fourth": [
+        { "stat": "hp", "weight": 4 },
+        { "stat": "flee", "weight": 2 }
+      ]
+    },
+    "garment": {
+      "preferred": [
+        "agi",
+        "vit"
+      ],
+      "third": [
+        { "stat": "flee", "weight": 4 },
+        { "stat": "armor", "weight": 2 },
+        { "stat": "hp", "weight": 2 }
+      ],
+      "fourth": [
+        { "stat": "flee", "weight": 4 },
+        { "stat": "armor", "weight": 3 },
+        { "stat": "spd", "weight": 2 }
+      ]
+    },
+    "shoes": {
+      "preferred": [
+        "agi",
+        "dex"
+      ],
+      "third": [
+        { "stat": "spd", "weight": 4 },
+        { "stat": "flee", "weight": 3 },
+        { "stat": "hp", "weight": 1 }
+      ],
+      "fourth": [
+        { "stat": "spd", "weight": 5 },
+        { "stat": "flee", "weight": 3 },
+        { "stat": "hp", "weight": 2 },
+        { "stat": "pickup", "weight": 1 }
+      ]
+    },
+    "acc": {
+      "preferred": [
+        "luk",
+        "dex"
+      ],
+      "third": [
+        { "stat": "crit", "weight": 5 },
+        { "stat": "area", "weight": 2 },
+        { "stat": "cd", "weight": 2 },
+        { "stat": "discovery", "weight": 1 }
+      ],
+      "fourth": [
+        { "stat": "discovery", "weight": 4 },
+        { "stat": "hp", "weight": 3 },
+        { "stat": "crit", "weight": 2 },
+        { "stat": "area", "weight": 1 }
+      ]
+    }
+  },
+  "replacementOverrides": {
+    "2234": { "critChance": { "stat": "areaMult", "scale": 1.8 } }
+  },
+  "replacements": {
+    "weapon": {
+      "critChance": { "stat": "critMult", "scale": 3.6 }
+    },
+    "head_top": {
+      "critChance": { "stat": "haste", "scale": 0.72 },
+      "discovery": { "stat": "areaMult", "scale": 0.8 }
+    },
+    "head_mid": {
+      "critChance": { "stat": "haste", "scale": 0.72 },
+      "critMult": { "stat": "flee", "scale": 0.2273 },
+      "discovery": { "stat": "areaMult", "scale": 0.8 }
+    },
+    "armor": {
+      "critChance": { "stat": "damageReduction", "scale": 0.72 },
+      "discovery": { "stat": "maxHp", "scale": 320 }
+    },
+    "garment": {
+      "critChance": { "stat": "flee", "scale": 0.8182 }
+    }
+  }
+}

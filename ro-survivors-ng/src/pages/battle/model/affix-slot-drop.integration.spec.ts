@@ -1,0 +1,112 @@
+import { describe, expect, it, vi } from 'vitest';
+import { normalizeAccountStash, type GearInstance } from '@entities/account-stash';
+import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities/character';
+import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
+import { isRunSnapshotV1 } from '@entities/run-session';
+import { createBattleSimulator } from './battle-simulator';
+import { BattlePickupKind, type BattleInitConfig } from './battle-state';
+import { createMulberry32 } from './deterministic-rng';
+import { rollDroppedGearInstance, type RuntimePickup } from './loot-system';
+import { computeBattleStats } from './player-init';
+
+/** 建立可驗證裝備效果及地面拾取的固定戰鬥。 */
+function makeConfig(gear?: GearInstance): BattleInitConfig {
+  const hero = createCharacter(
+    { name: 'Tester', job: 'swordsman', slot: 0, look: DEFAULT_CHARACTER_LOOK, stats: initialStats() },
+    { id: 'affix-hero', createdAt: 1, characters: [] },
+  );
+  return {
+    character: gear ? { ...hero, equipped: { weapon: gear.uid } } : hero,
+    stash: normalizeAccountStash({ inventory: gear ? [gear] : [] }),
+    stageId: 'prontera',
+    difficulty: DEFAULT_DIFFICULTY,
+    seed: 1337,
+    rng: createMulberry32(1337),
+  };
+}
+
+/** 呼叫正常撿取處理，將地面裝備寫入本局戰利品與揭曉事件。 */
+function pickGear(sim: ReturnType<typeof createBattleSimulator>, itemId: number, quality = 3) {
+  const { x, y } = sim.getState().player;
+  const entry: RuntimePickup = {
+    id: 101, x, y, value: 0, kind: BattlePickupKind.Gear, itemId, quality,
+    magnetizing: false, vacuum: true, dead: false,
+  };
+  const target = sim as unknown as { collectPickup(pickup: RuntimePickup): void };
+  target.collectPickup(entry);
+  return sim.drainEvents().find((event) => event.type === 'drop_reveal');
+}
+
+describe('新版一般掉落與戰鬥版本', () => {
+  it('實際戰鬥屬性把 T2 暴擊倍率 1.60 加至 1.66，暴擊率保持相同', () => {
+    const base = { uid: 'weapon', itemId: 1107, cards: [], tier: 2, affixPoolRules: 1 } as const;
+    const added = { ...base, affixes: [{ stat: 'critDmg', value: 0.06 }] };
+    const baseline = computeBattleStats({ ...makeConfig(base), runLevel: 1, runItems: {}, passives: {} }).stats;
+    const withAffix = computeBattleStats({ ...makeConfig(added), runLevel: 1, runItems: {}, passives: {} }).stats;
+    expect(baseline.critMult).toBeCloseTo(1.60);
+    expect(withAffix.critMult).toBeCloseTo(1.66);
+    expect(withAffix.critChance).toBe(baseline.critChance);
+  });
+
+  it('新局及新續玩保留入場裝備、既有規則旗標與已撿取詞綴', () => {
+    const affixGear = { uid: 'original', itemId: 1107, cards: [null], affixPoolRules: 1,
+      affixes: [{ stat: 'critDmg', value: 0.06 }] } as const;
+    const sim = createBattleSimulator();
+    const player = sim.init(makeConfig(affixGear)).player;
+    expect(pickGear(sim, 2357)).toMatchObject({ affixPoolRules: 1, itemId: 2357 });
+    const saved = sim.toSnapshot(1);
+    expect(isRunSnapshotV1(saved)).toBe(true);
+    expect(isRunSnapshotV1({ ...saved, affixPoolRules: 2 })).toBe(false);
+    expect(saved).toMatchObject({
+      affixPoolRules: 1, earlyExpRules: 1, damagePotionRules: 1, deityCombatRules: 1, bossLootRules: 1, meatPickupRules: 1,
+      affixLoadout: { equipped: { weapon: 'original' }, gear: [affixGear] },
+    });
+    const resumed = createBattleSimulator();
+    const empty = makeConfig();
+    expect(resumed.fromSnapshot(saved, empty).player.stats.critMult).toBe(player.stats.critMult);
+    expect(resumed.toSnapshot(2).runLoot).toEqual(saved.runLoot);
+    expect(pickGear(resumed, 2619)).toMatchObject({ affixPoolRules: 1, itemId: 2619 });
+    const replay = createBattleSimulator();
+    expect(replay.init({ ...empty, affixPoolRules: true, affixLoadout: saved.affixLoadout }).player.stats.critMult)
+      .toBe(player.stats.critMult);
+  });
+
+  it('舊續玩和舊重播同種子維持舊詞綴、擲骰次序及後續 RNG', () => {
+    const live = createBattleSimulator();
+    live.init(makeConfig());
+    const { affixPoolRules: _version, affixLoadout: _loadout, ...legacy } = live.toSnapshot(1);
+    const continued = createBattleSimulator();
+    const replay = createBattleSimulator();
+    const continuationRng = vi.fn(createMulberry32(444));
+    const replayRng = vi.fn(createMulberry32(444));
+    continued.fromSnapshot(legacy, { ...makeConfig(), rng: continuationRng });
+    replay.init({ ...makeConfig(), rng: replayRng, affixPoolRules: false });
+    const initialRngCalls = continuationRng.mock.calls.length;
+    expect(replayRng).toHaveBeenCalledTimes(initialRngCalls);
+
+    const expectedRng = createMulberry32(444);
+    for (let i = 0; i < initialRngCalls; i++) expectedRng();
+    for (const itemId of [2357, 1107, 2619]) {
+      const expected = rollDroppedGearInstance({ uid: 'reference', itemId, quality: 3, tier: 1, itemLevel: 1, rng: expectedRng });
+      expect(pickGear(continued, itemId)).toMatchObject({ itemId, affixes: expected.affixes });
+      expect(pickGear(replay, itemId)).toMatchObject({ itemId, affixes: expected.affixes });
+    }
+    expect(continued.toSnapshot(2).affixPoolRules).toBeUndefined();
+    expect(replay.toSnapshot(2).affixPoolRules).toBeUndefined();
+    expect(continuationRng.mock.calls.length - initialRngCalls).toBe(12);
+    expect(replayRng.mock.calls.length - initialRngCalls).toBe(12);
+    expect(continuationRng()).toBe(expectedRng());
+    expect(replayRng.mock.results.at(-1)?.value).not.toBeUndefined();
+    expect(replayRng()).toBe(continuationRng.mock.results.at(-1)?.value);
+  });
+
+  it('圓盾試行的結果與擲骰維持相同', () => {
+    const params = { uid: 'shield', itemId: 2104, quality: 3, tier: 1, itemLevel: 1 } as const;
+    const legacy = vi.fn(createMulberry32(33));
+    const modern = vi.fn(createMulberry32(33));
+    const previous = rollDroppedGearInstance({ ...params, rng: legacy });
+    expect(previous.forge).toBeDefined();
+    expect(rollDroppedGearInstance({ ...params, rng: modern, affixPoolRules: 1 })).toEqual(previous);
+    expect(modern.mock.results).toEqual(legacy.mock.results);
+  });
+});

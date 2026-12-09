@@ -7,7 +7,7 @@
 import {
   getAffixStatEffects,
   getEffectiveItemTier,
-  getEquipmentById,
+  getGearBaseBonuses,
   getRareImplicitEffects,
 } from './equipment.rules';
 import { ForgeSkillEffectKind } from './forge-skill-effect';
@@ -29,6 +29,8 @@ const AFFIX_LABEL_KEYS: Readonly<Record<string, string>> = {
   dex: 'attribute.stat.dex',
   luk: 'attribute.stat.luk',
   crit: 'equipment.affix.crit',
+  critDmg: 'equipment.affix.critMult',
+  damageReduction: 'equipment.affix.damageReduction',
   pierce: 'equipment.affix.pierce',
   cd: 'equipment.affix.cd',
   area: 'equipment.affix.area',
@@ -48,7 +50,7 @@ const AFFIX_LABEL_KEYS: Readonly<Record<string, string>> = {
 };
 
 const AFFIX_PERCENT_STATS = new Set<string>([
-  'crit', 'pierce', 'area', 'spd', 'flee', 'discovery',
+  'crit', 'critDmg', 'damageReduction', 'pierce', 'area', 'spd', 'flee', 'discovery',
   'dmg', 'exp', 'zeny', 'dodge',
 ]);
 
@@ -144,6 +146,7 @@ export function buildGearAffixLines(
   gear: {
     readonly itemId: number;
     readonly tier?: number;
+    readonly affixPoolRules?: 1;
     readonly refine?: number;
     readonly affixes?: readonly unknown[];
     readonly forge?: unknown;
@@ -162,17 +165,25 @@ export function buildGearAffixLines(
     }));
   }
   const lines: GearAffixLine[] = [];
-  const def = getEquipmentById(gear.itemId);
   const refineMult = getRefineMultiplier(gear.refine ?? 0);
   const tier = getEffectiveItemTier(gear);
 
-  // 靜態詞條（翻譯鍵，原作 vL 亦乘精煉倍率，但文字為固定描述）
-  for (const bonus of def?.bonuses ?? []) {
-    lines.push({ text: translate(bonus.text), source: 'fixed' });
+  // 未替換的固定詞綴沿用原語系文字。替換值與戰鬥效果共用。
+  for (const bonus of getGearBaseBonuses(gear.itemId, gear.affixPoolRules)) {
+    if (bonus.text) {
+      lines.push({ text: translate(bonus.text), source: 'fixed' });
+      continue;
+    }
+    for (const { stat, value } of bonus.effects) {
+      lines.push({
+        text: formatGearStatEffect(stat, value * refineMult, translate),
+        source: 'fixed',
+      });
+    }
   }
 
   // 稀有內建詞條也屬於固定屬性，並套用精煉倍率。
-  for (const effect of getRareImplicitEffects(gear.itemId, tier)) {
+  for (const effect of getRareImplicitEffects(gear.itemId, tier, gear.affixPoolRules)) {
     const refined = effect.value * refineMult;
     lines.push({
       text: formatGearStatEffect(effect.stat, refined, translate),
@@ -182,7 +193,10 @@ export function buildGearAffixLines(
 
   // 隨機詞綴（主要素質乘倍率後取整）
   for (const affix of (gear.affixes ?? []) as readonly GearAffix[]) {
-    lines.push({ text: formatAffix(affix, refineMult, translate, skillName), source: 'random' });
+    const text = gear.affixPoolRules === 1 && affix.stat === 'pickup'
+      ? `+${fmtPercent(affix.value * refineMult)}% ${translate('equipment.affix.pickupPercent')}`
+      : formatAffix(affix, refineMult, translate, skillName);
+    lines.push({ text, source: 'random' });
   }
 
   return lines;

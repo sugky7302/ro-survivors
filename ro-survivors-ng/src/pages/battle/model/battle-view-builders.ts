@@ -387,6 +387,11 @@ function formatAffixDetail(
   return { key: 'battle.ui.vStatX9973b0', args: { v: val, stat: translate(statKey) } };
 }
 
+/** 戰鬥頁使用已載入的主屬性名稱。其他詞綴使用裝備語系。 */
+function translateBattleGear(translate: TranslateFn): TranslateFn {
+  return (key, args) => translate(key.replace(/^attribute\.stat\./, 'battle.stats.'), args);
+}
+
 /** 由模擬器 `drop_reveal` 事件組裝 `DropRevealItemView`（供 `<app-drop-reveal>` 顯示）。 */
 export function buildDropRevealItemView(
   event: DropRevealEvent,
@@ -456,16 +461,13 @@ export function buildDropRevealItemView(
     ? (resolveManifestItemIconUrl(manifest, event.itemId) ?? undefined)
     : undefined;
   const details: { readonly key: string; readonly args?: TranslationArgs }[] = [];
-  if (equip) {
-    for (const bonus of equip.bonuses) {
-      details.push({ key: bonus.text });
-    }
-  }
-  if (event.affixes) {
-    for (const affix of event.affixes) {
-      if (isGearAffix(affix)) {
-        details.push(formatAffixDetail(affix, translate));
-      }
+  if (event.affixPoolRules === 1) {
+    const lines = buildGearAffixLines(event, translateBattleGear(translate), (id) => getActiveSkillSpec(id)?.name ?? id);
+    details.push(...lines.map((line) => ({ key: 'battle.loot.gearAffixLine', args: { text: formatGearAffixLine(line) } })));
+  } else {
+    for (const bonus of equip?.bonuses ?? []) details.push({ key: bonus.text });
+    for (const affix of event.affixes ?? []) {
+      if (isGearAffix(affix)) details.push(formatAffixDetail(affix, translate));
     }
   }
 
@@ -514,7 +516,7 @@ function buildGearLootDetails(
   const details = [
     stats,
     refine > 0 ? translate('battle.loot.refineMultiplier', { n: refine, m: percent.format(getRefineMultiplier(refine)) }) : '',
-    ...buildGearAffixLines(gear, translate, (id) => getActiveSkillSpec(id)?.name ?? id)
+    ...buildGearAffixLines(gear, translateBattleGear(translate), (id) => getActiveSkillSpec(id)?.name ?? id)
       .map(formatGearAffixLine),
     cards.length ? `${translate('battle.ui.cards')} · ${cards.join(', ')}` : '',
     empty > 0 ? translate('battle.ui.nFreeCardSockets', { n: empty }) : '',

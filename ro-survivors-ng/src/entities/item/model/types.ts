@@ -1,4 +1,4 @@
-import type { PrimaryAffixStat, SecondaryAffixStat, LegacyAffixStat } from './item-identifiers';
+import type { PrimaryAffixStat, SecondaryAffixStat, LegacyAffixStat, SlotAffixStat } from './item-identifiers';
 /**
  * 裝備實體型別定義。
  * 裝備職業限制沿用公開的職業識別碼。
@@ -44,6 +44,7 @@ export type AffixStatKey =
   | PrimaryAffixStat
   | SecondaryAffixStat
   | LegacyAffixStat
+  | SlotAffixStat
   | ForgeSkillEffectKind
   | 'skill'
   | 'basic';
@@ -64,6 +65,8 @@ export interface GearInstance {
   readonly quality?: number;
   readonly tier?: number;
   readonly ilvl?: number;
+  /** 1 表示這件一般裝備使用部位詞綴。 */
+  readonly affixPoolRules?: 1;
   /** 試驗精煉狀態。使用前由裝備規則驗證。 */
   readonly forge?: unknown;
   readonly refine?: number;

@@ -1,0 +1,248 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "const": "./affix-slots.schema.json"
+    },
+    "$source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "slots": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "enum": [
+          "head_top",
+          "head_mid",
+          "head_low",
+          "armor",
+          "weapon",
+          "shield",
+          "garment",
+          "shoes",
+          "acc"
+        ]
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "preferred": {
+            "maxItems": 2,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "str",
+                "agi",
+                "vit",
+                "int",
+                "dex",
+                "luk"
+              ]
+            }
+          },
+          "third": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "stat": {
+                  "type": "string",
+                  "enum": [
+                    "crit",
+                    "pierce",
+                    "cd",
+                    "area",
+                    "hp",
+                    "armor",
+                    "spd",
+                    "flee",
+                    "discovery",
+                    "critDmg",
+                    "damageReduction",
+                    "cast",
+                    "pickup"
+                  ]
+                },
+                "weight": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "stat",
+                "weight"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "fourth": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "stat": {
+                  "type": "string",
+                  "enum": [
+                    "crit",
+                    "pierce",
+                    "cd",
+                    "area",
+                    "hp",
+                    "armor",
+                    "spd",
+                    "flee",
+                    "discovery",
+                    "critDmg",
+                    "damageReduction",
+                    "cast",
+                    "pickup"
+                  ]
+                },
+                "weight": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "stat",
+                "weight"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "preferred",
+          "third",
+          "fourth"
+        ],
+        "additionalProperties": false
+      },
+      "required": [
+        "head_top",
+        "head_mid",
+        "head_low",
+        "armor",
+        "weapon",
+        "shield",
+        "garment",
+        "shoes",
+        "acc"
+      ]
+    },
+    "replacements": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "enum": [
+          "head_top",
+          "head_mid",
+          "head_low",
+          "armor",
+          "weapon",
+          "shield",
+          "garment",
+          "shoes",
+          "acc"
+        ]
+      },
+      "additionalProperties": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string",
+          "enum": [
+            "critChance",
+            "critMult",
+            "discovery",
+            "pierceChance"
+          ]
+        },
+        "additionalProperties": {
+          "type": "object",
+          "properties": {
+            "stat": {
+              "type": "string",
+              "enum": [
+                "critMult",
+                "haste",
+                "areaMult",
+                "damageReduction",
+                "maxHp",
+                "flee"
+              ]
+            },
+            "scale": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [
+            "stat",
+            "scale"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "replacementOverrides": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^\\d+$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string",
+          "enum": [
+            "critChance",
+            "critMult",
+            "discovery",
+            "pierceChance"
+          ]
+        },
+        "additionalProperties": {
+          "type": "object",
+          "properties": {
+            "stat": {
+              "type": "string",
+              "enum": [
+                "critMult",
+                "haste",
+                "areaMult",
+                "damageReduction",
+                "maxHp",
+                "flee"
+              ]
+            },
+            "scale": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [
+            "stat",
+            "scale"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  },
+  "required": [
+    "$schema",
+    "$source",
+    "slots",
+    "replacements",
+    "replacementOverrides"
+  ],
+  "additionalProperties": false
+}

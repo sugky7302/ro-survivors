@@ -2897,6 +2897,7 @@
     "hp": "Max HP",
     "lowHpDamage": "Damage at low HP",
     "pickup": "Alcance de recogida",
+    "pickupPercent": "Pickup radius",
     "pierce": "Pierce",
     "potionMult": "Curación de pociones",
     "projSpeedMult": "Vel. de proyectil",

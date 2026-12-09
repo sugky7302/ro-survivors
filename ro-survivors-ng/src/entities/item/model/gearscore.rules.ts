@@ -229,7 +229,7 @@ export function scoreItemTierAndQuality(
 
 /** 計算裝備本體分數（含基礎攻防、靜態詞條、隱性詞條、隨機詞綴、精煉、品質階級分，不含卡片與寶石，對應 bundle tI） */
 export function scoreItemIntrinsic(
-  instance: Pick<GearInstance, 'itemId' | 'quality' | 'tier' | 'refine' | 'affixes' | 'forge'>,
+  instance: Pick<GearInstance, 'itemId' | 'quality' | 'tier' | 'refine' | 'affixes' | 'forge' | 'affixPoolRules'>,
   jobOrScaling: string,
   options?: { readonly fallbackTier?: ItemTier; readonly damagingSkills?: readonly string[] },
 ): number {
@@ -256,7 +256,7 @@ export function scoreItemIntrinsic(
  * 卡片總分會納入雙手武器 1.6x 補償；寶石總分於補償後直接加總。
  */
 export function calculateItemGearScore(
-  instance: Pick<GearInstance, 'itemId' | 'quality' | 'tier' | 'refine' | 'affixes' | 'forge'>,
+  instance: Pick<GearInstance, 'itemId' | 'quality' | 'tier' | 'refine' | 'affixes' | 'forge' | 'affixPoolRules'>,
   jobOrScaling: string,
   options?: {
     readonly cardScoresSum?: number;

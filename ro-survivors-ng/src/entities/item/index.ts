@@ -174,3 +174,5 @@ export { ForgeSkillEffectKind, isForgeSkillEffectKind, type ForgeSkillEffect } f
 export { RUNES, RUNE_WORDS, type RuneEffects, type RuneId, type RuneWord } from './model/runes';
 export { WIND_FEATHER_SKILLS, activeRuneWord, collectRuneEffects, equippedRuneWords, isRuneId,
   matchRuneWord, possibleRuneWords, type RuneWordSelection, type WindFeatherSkill } from './model/runes.rules';
+
+export { rollSlotDropAffixes } from './model/affix-slots.rules';

@@ -545,6 +545,10 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private soulCharge = 0;
   /** 是否套用「首領不是必掉裝備」的機率上限；舊續玩與舊重播為 false。 */
   private bossLootRules = true;
+  /** 依新局、快照或重播版本決定一般裝備池。 */
+  private affixPoolRules = true;
+  /** 新局的入場裝備供續玩及重播重用。 */
+  private affixLoadout?: NonNullable<RunSnapshotV1['affixLoadout']>;
   /** 開局時鎖定新制裝備及其詞條和孔位。 */
   private forgeLoadout?: NonNullable<RunSnapshotV1['forgeLoadout']>;
   private storyActor?: BattleMonsterState;
@@ -552,9 +556,25 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
   /** 初始化一局獨立戰鬥，重設前一局的選取設定。 */
   init(config: BattleInitConfig): BattleState {
+    this.affixPoolRules = config.affixPoolRules !== false;
+    const locked = this.affixPoolRules ? config.affixLoadout : undefined;
+    const lockedGear = locked?.gear.filter(isGearInstance);
+    if (locked && lockedGear && lockedGear.length === locked.gear.length) {
+      config = {
+        ...config,
+        character: { ...config.character, equipped: locked.equipped, runeWordChoice: locked.runeWordChoice },
+        stash: { ...config.stash, inventory: lockedGear },
+      };
+    }
     const equipped = config.character.equipped;
     const equipmentIds = new Set(Object.values(equipped));
     const gear = config.stash.inventory.filter(({ uid }) => equipmentIds.has(uid));
+    const found = new Set(gear.map(({ uid }) => uid));
+    this.affixLoadout = this.affixPoolRules ? structuredClone({
+      equipped: Object.fromEntries(Object.entries(equipped).filter(([, uid]) => found.has(uid))),
+      gear,
+      runeWordChoice: config.character.runeWordChoice,
+    }) : undefined;
     this.forgeLoadout = config.forgeSkillRules !== false && gear.some((entry) => readForgeState(entry))
       ? structuredClone({ equipped, gear, runeWordChoice: config.character.runeWordChoice }) : undefined;
     this.config = this.forgeLoadout ? {
@@ -1265,6 +1285,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       ...(this.config.damagePotionRules !== false && { damagePotionRules: true as const }),
       ...(this.deityCombatRules && { deityCombatRules: true as const }),
       ...(this.bossLootRules && { bossLootRules: true as const }),
+      ...(this.affixPoolRules && { affixPoolRules: true as const }),
       ...(this.config.meatPickupRules !== false && { meatPickupRules: true as const }),
       ...(this.soulCharge > 0 && { soulCharge: this.soulCharge }),
       difficulty: this.difficulty,
@@ -1982,6 +2003,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         ...(this.config.damagePotionRules !== false && { damagePotionRules: 1 as const }),
         ...(this.deityCombatRules && { deityCombatRules: 1 as const }),
         ...(this.bossLootRules && { bossLootRules: 1 as const }),
+        ...(this.affixPoolRules && { affixPoolRules: 1 as const, affixLoadout: this.affixLoadout }),
         ...(this.config.meatPickupRules !== false && { meatPickupRules: 1 as const }),
         ...(this.soulCharge > 0 && { soulCharge: this.soulCharge }),
         ...(this.forgeLoadout && { forgeLoadout: this.forgeLoadout }),
@@ -2139,6 +2161,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
       damagePotionRules: snap.damagePotionRules === 1,
       deityCombatRules: snap.deityCombatRules === 1,
       bossLootRules: snap.bossLootRules === 1,
+      affixPoolRules: snap.affixPoolRules === 1,
+      affixLoadout: snap.affixLoadout,
       meatPickupRules: snap.meatPickupRules === 1,
       difficulty: restoredDifficulty,
       expandedContent:
@@ -5350,6 +5374,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
             quality: Math.max(0, p.quality ?? 0),
             tier: this.waveState.script.stageTier,
             itemLevel: Math.max(1, this.level),
+            affixPoolRules: this.affixPoolRules ? 1 : undefined,
             rng: this.rng,
           });
           this.lootGear.push(gear);
@@ -5362,6 +5387,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
               quality: gear.quality ?? 0,
               tier: gear.tier,
               affixes: gear.affixes,
+              ...(gear.affixPoolRules === 1 && { affixPoolRules: 1 as const }),
             });
           }
         }

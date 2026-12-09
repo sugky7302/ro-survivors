@@ -80,3 +80,11 @@ export const LegacyAffixStat = {
 } as const;
 /** 由 LegacyAffixStat 常數取得可用值。 */
 export type LegacyAffixStat = (typeof LegacyAffixStat)[keyof typeof LegacyAffixStat];
+
+/** 部位規則新增的隨機詞綴鍵值。 */
+export const SlotAffixStat = {
+  CritDamage: 'critDmg',
+  DamageReduction: 'damageReduction',
+} as const;
+/** 由 SlotAffixStat 常數取得可用值。 */
+export type SlotAffixStat = (typeof SlotAffixStat)[keyof typeof SlotAffixStat];

@@ -11,6 +11,7 @@ import { calculateFinalDropMult, countTier3Modifiers, TIER3_MODIFIER_MIN_STAGE_T
 import {
   AFFIX_SLOTS_BY_RARITY,
   rollForgePilot,
+  rollSlotDropAffixes,
   BASIC_ATTACK_SKILL_ID,
   SecondaryAffixStat,
   DEFENSIVE_AFFIX_POOL,
@@ -237,6 +238,30 @@ export function rollT3GearQuality(
   return minimum as RarityIndex;
 }
 
+/** 保留舊池的候選順序、擲骰次數與數值。 */
+function rollLegacyDropAffixes(itemId: number, quality: RarityIndex, tier: ItemTier, rng: () => number): GearAffix[] {
+  const slots = AFFIX_SLOTS_BY_RARITY[quality] ?? [];
+  const affixes: GearAffix[] = [];
+  const primaryPool = Object.keys(PRIMARY_AFFIXES) as PrimaryAffixStat[];
+  const offensivePool = getOffensiveAffixPool(itemId);
+
+  for (const slotKind of slots) {
+    if (slotKind === 1 || slotKind === 2) {
+      if (primaryPool.length > 0) {
+        const idx = Math.floor(rng() * primaryPool.length);
+        const stat = primaryPool.splice(idx, 1)[0]!;
+        affixes.push({ stat, value: getLegacyDropAffixValue(stat, tier) });
+      }
+    } else {
+      const pool = slotKind === 3 ? offensivePool : DEFENSIVE_AFFIX_POOL;
+      const stat = pool[Math.floor(rng() * pool.length)] ?? SecondaryAffixStat.Hp;
+      affixes.push({ stat, value: getLegacyDropAffixValue(stat, tier) });
+    }
+  }
+
+  return affixes;
+}
+
 /** 依品質與關卡階級產生完整 GearInstance（對齊 `WJ`） */
 export function rollDroppedGearInstance(params: {
   readonly uid: string;
@@ -244,6 +269,7 @@ export function rollDroppedGearInstance(params: {
   readonly quality: number;
   readonly tier: StageTier;
   readonly itemLevel: number;
+  readonly affixPoolRules?: 1;
   readonly rng: () => number;
 }): GearInstance {
   const clampedQuality = Math.max(0, Math.min(RarityIndex.Relic, Math.round(params.quality))) as RarityIndex;
@@ -253,24 +279,9 @@ export function rollDroppedGearInstance(params: {
   }, params.rng);
   if (pilot) return pilot;
   const itemTier: ItemTier = params.tier;
-  const slots = AFFIX_SLOTS_BY_RARITY[clampedQuality] ?? [];
-  const affixes: GearAffix[] = [];
-  const primaryPool = Object.keys(PRIMARY_AFFIXES) as PrimaryAffixStat[];
-  const offensivePool = getOffensiveAffixPool(params.itemId);
-
-  for (const slotKind of slots) {
-    if (slotKind === 1 || slotKind === 2) {
-      if (primaryPool.length > 0) {
-        const idx = Math.floor(params.rng() * primaryPool.length);
-        const stat = primaryPool.splice(idx, 1)[0]!;
-        affixes.push({ stat, value: getLegacyDropAffixValue(stat, itemTier) });
-      }
-    } else {
-      const pool = slotKind === 3 ? offensivePool : DEFENSIVE_AFFIX_POOL;
-      const stat = pool[Math.floor(params.rng() * pool.length)] ?? SecondaryAffixStat.Hp;
-      affixes.push({ stat, value: getLegacyDropAffixValue(stat, itemTier) });
-    }
-  }
+  const affixes = params.affixPoolRules === 1
+    ? rollSlotDropAffixes(params.itemId, clampedQuality, itemTier, params.rng)
+    : rollLegacyDropAffixes(params.itemId, clampedQuality, itemTier, params.rng);
 
   // 傳說（quality >= 4）額外附帶基礎普攻／技能詞綴
   if (clampedQuality >= QUALITY_LEGENDARY) {
@@ -291,6 +302,7 @@ export function rollDroppedGearInstance(params: {
     refine: 0,
     ilvl: params.itemLevel,
     tier: itemTier,
+    ...(params.affixPoolRules === 1 && { affixPoolRules: 1 as const }),
   };
 }
 

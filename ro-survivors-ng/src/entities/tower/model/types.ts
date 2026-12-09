@@ -1,6 +1,8 @@
 /** 無盡之塔型別。來源：build/soul_linker-JI7_ZzFw.js（樓層/強化/詛咒/神威字串），
  *  參考 my-ro-survivors/docs/tower-rules.md 的純數值（來源 work/tower-functional-catalog.json）。 */
 
+import type { LoadoutRecord } from '@shared/lib/storage';
+
 export interface TowerProgress {
   reached: number;
   best: number;
@@ -109,6 +111,10 @@ export interface LocalTowerReplay {
   readonly damagePotionRules?: 1;
   /** 錄製時套用首領裝備機率上限。缺少欄位時沿用原作的高難度飽和規則。 */
   readonly bossLootRules?: 1;
+  /** 錄製時使用部位詞綴池。缺少欄位時沿用舊池。 */
+  readonly affixPoolRules?: number;
+  /** 入場裝備實例與引用，包含各實例使用的詞綴、卡片與孔位。 */
+  readonly affixLoadout?: LoadoutRecord;
   /** 錄製時執行神祇的戰鬥效果。缺少欄位時沿用舊戰鬥行為。 */
   readonly deityCombatRules?: 1;
   /** 滿 HP 時保留地上的肉。缺省時重播舊版拾取規則。 */
