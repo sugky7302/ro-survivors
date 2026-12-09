@@ -9,7 +9,7 @@ import type { Character } from '@entities/character';
 import type { JobId } from '@entities/job';
 import { getJobLineage } from '@entities/talent';
 import {
-  FORGE_SOCKET_REMOVAL_COST, ForgeSocketKind, forgeSocketContents, forgeSocketQuality, getEquipmentById, readForgeState,
+  FORGE_SOCKET_REMOVAL_COST, ForgeSocketKind, isRuneId, quoteForgeSocket, forgeSocketContents, forgeSocketQuality, getEquipmentById, readForgeState,
 } from '@entities/item';
 import {
   JEWEL_CRAFT_DUST_COST,
@@ -193,6 +193,10 @@ export function canInsertForgeSocket(
     const card = getCardById(value) ?? getExpandedCardById(value);
     return !!card && canCardFitGearSlot(card, slot);
   }
+  if (address.kind === ForgeSocketKind.Rune) {
+    const limit = quoteForgeSocket(gear, ForgeSocketKind.Rune)?.limit ?? 0;
+    return address.index < limit && isRuneId(value);
+  }
   if (address.kind !== ForgeSocketKind.Jewel || typeof value !== 'string') return false;
   const jewel = parseJewelKey(value);
   if (!jewel || !canSocketJewelInSlot(jewel.color, slot)) return false;
@@ -208,6 +212,16 @@ export function insertForgeSocket(
 ): AccountStash | undefined {
   if (!stash.inventory.includes(gear) || !canManageForgeSockets(gear, character.id, others) ||
       !canInsertForgeSocket(gear, address, value, character.promotion ?? character.job)) return undefined;
+  if (address.kind === ForgeSocketKind.Rune && isRuneId(value)) {
+    const runes = { ...stash.runes };
+    const count = runes[value] ?? 0;
+    if (count <= 0) return undefined;
+    if (count === 1) delete runes[value];
+    else runes[value] = count - 1;
+    const slots = [...(gear.runes ?? [])];
+    slots[address.index] = value;
+    return { ...stash, runes, inventory: stash.inventory.map((entry) => entry === gear ? { ...gear, runes: slots } : entry) };
+  }
   const cards = { ...stash.cards };
   const jewels = { ...stash.jewels };
   const nextCards = [...gear.cards];

@@ -273,7 +273,7 @@ export function computeEffectiveSkillMod(
     ...(tagged && { forge: {
       healing: 1 + Math.min(FORGE_SKILL_CAPS.healing, tagged.healing),
       baseDamageFactor: (1 + talentDamage) * baseDmgFactor,
-      gearProjectiles: Math.max(0, (equipment?.count ?? 0) + tagged.count),
+      gearProjectiles: tagged.count,
       areaCapped: canForgeAdjustRadius(spec) && (gearRadius > radiusBeforeCards * FORGE_SKILL_CAPS.area ||
         scaledRadius >= radiusBeforeCards * FORGE_SKILL_CAPS.combinedArea),
     } }),
@@ -292,7 +292,7 @@ function effectiveProjectileCounts(spec: ActiveSkillSpec, stats: BattlePlayerSta
   if (getSkillCountUnit(spec.id) !== SkillCountUnit.Projectile) {
     return { native: withoutEquipment, total: withoutEquipment, capped: false };
   }
-  const budgetedGearCount = canForgeAddProjectile(spec) ? mods.forge.gearProjectiles + gearProjectiles : 0;
+  const budgetedGearCount = canForgeAddProjectile(spec) ? mods.forge.gearProjectiles : 0;
   const counts = forgeProjectileCounts(baseline, withoutEquipment, budgetedGearCount);
   return { ...counts, capped: budgetedGearCount >= 1 && counts.total === counts.native };
 }

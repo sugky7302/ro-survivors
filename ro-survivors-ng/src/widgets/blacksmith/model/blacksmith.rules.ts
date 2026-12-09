@@ -6,6 +6,8 @@ import type { AccountStash, EquipmentReference, GearInstance } from '@entities/a
 import type { Character } from '@entities/character';
 import {
   MAX_REFINE_LEVEL,
+  RUNES,
+  type RuneId,
   ForgeSocketKind,
   quoteForgeSocket,
   beginForgeReroll,
@@ -355,5 +357,18 @@ export function openBlacksmithSocket(
   return {
     ...replaceForgeGear(stash, result), materials, zeny: (stash.zeny ?? 0) - offer.zeny,
     ...(offer.material === undefined && { runeFragments: offer.owned - offer.count }),
+  };
+}
+
+/** 扣除固定碎片及 Zeny，並在同一次結算記錄符文首次取得。 */
+export function craftRune(stash: AccountStash, id: RuneId): AccountStash | undefined {
+  const recipe = RUNES[id];
+  const fragments = stash.runeFragments ?? 0;
+  const zeny = stash.zeny ?? 0;
+  if (fragments < recipe.fragments || zeny < recipe.zeny) return undefined;
+  return {
+    ...stash, runeFragments: fragments - recipe.fragments, zeny: zeny - recipe.zeny,
+    runes: { ...stash.runes, [id]: Math.min(Number.MAX_SAFE_INTEGER, (stash.runes?.[id] ?? 0) + 1) },
+    runeCatalog: [...new Set([...(stash.runeCatalog ?? []), id])],
   };
 }

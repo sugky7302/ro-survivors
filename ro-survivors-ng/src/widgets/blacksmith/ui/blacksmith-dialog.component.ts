@@ -46,6 +46,9 @@ import {
   type GearAffix,
   GearSlotKind,
   type ForgeSocketQuote,
+  RUNES,
+  isRuneId,
+  type RuneId,
   ForgeSocketKind,
 } from '@entities/item';
 import { JEWEL_TWO_HANDED_MULTIPLIER, scoreJewelSlots } from '@entities/jewel';
@@ -55,6 +58,7 @@ import { localeKeySegment, TranslatePipe, TranslateService } from '@shared/lib/i
 import { OverlayService, RoButtonDirective, RoWindowComponent } from '@shared/ui';
 import {
   craftForgeOre,
+  craftRune,
   forgeOreRecipe,
   getBlacksmithRefinePreview,
   getBlacksmithSocketOffer,
@@ -170,6 +174,26 @@ interface GainRow {
         </aside>
 
         <section class="smith-detail">
+          <details>
+            <summary>{{ 'equipment.rune.craft' | translate }}</summary>
+            <form (submit)="onCraftRune($event)">
+              <p>{{ 'equipment.rune.fragmentsHeld' | translate: { count: stash().runeFragments ?? 0 } }}</p>
+              <label for="smith-rune">{{ 'equipment.rune.chooseRune' | translate }}</label>
+              <select id="smith-rune" name="rune" #runeChoice (change)="selectRune(runeChoice.value)">
+                @for (id of runeIds; track id) {
+                  <option [value]="id">{{ runeRecipes[id].nameKey | translate }}</option>
+                }
+              </select>
+              @let id = selectedRune();
+              @let recipe = runeRecipes[id];
+              <p>{{ recipe.effectKey | translate }}</p>
+              <p>{{ (stash().runeCatalog?.includes(id) ? 'equipment.rune.discovered' : 'equipment.rune.undiscovered') | translate }}</p>
+              <button type="submit" roButton size="small" data-craft-rune
+                [disabled]="saving() || (stash().runeFragments ?? 0) < recipe.fragments || (stash().zeny ?? 0) < recipe.zeny">
+                {{ 'equipment.rune.craftFor' | translate: { fragments: recipe.fragments, zeny: recipe.zeny } }}
+              </button>
+            </form>
+          </details>
           @if (selectedGear(); as gear) {
             @if (preview(); as info) {
               <div class="eq-item">
@@ -962,6 +986,26 @@ export class BlacksmithDialogComponent {
     const gear = this.selectedGear();
     return gear ? getBlacksmithRefinePreview(gear, this.stash()) : null;
   });
+
+  /** 合成選單列出全套配方。 */
+  readonly runeIds = Object.keys(RUNES) as readonly RuneId[];
+  /** 合成按鈕使用目前配方的固定價格。 */
+  readonly runeRecipes = RUNES;
+  /** 選擇配方時先預覽，再由表單確認。 */
+  readonly selectedRune = signal<RuneId>('poringGel');
+
+  /** 接受有效符文 ID，避免遺失原配方預覽。 */
+  selectRune(value: string): void {
+    if (isRuneId(value)) this.selectedRune.set(value);
+  }
+
+  /** 將合成及圖鑑變更交給廣場保存。 */
+  onCraftRune(event: Event): void {
+    event.preventDefault();
+    if (this.saving()) return;
+    const stash = craftRune(this.stash(), this.selectedRune());
+    if (stash) this.emitStash(stash);
+  }
 
   /** 顯示三類孔位庫存、價格及開孔資格。 */
   readonly socketOffers = computed(() => {

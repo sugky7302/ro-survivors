@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ForgeSkillEffectKind } from '@entities/item';
+import { ForgeSkillEffectKind, RUNE_WORDS } from '@entities/item';
 import { ACTIVE_SKILL_SPECS, SkillTag } from '@entities/skill';
 import {
   canForgeAddProjectile, canForgeAdjustCooldown, canForgeAdjustRadius,
@@ -40,5 +40,25 @@ describe('新制技能預算', () => {
     expect(forgeProjectileCounts(2, 2, 3)).toEqual({ native: 2, total: 3 });
     expect(forgeProjectileCounts(2, 6, 2)).toEqual({ native: 6, total: 6 });
     expect(forgeProjectileCounts(2, 4, 1, 4)).toEqual({ native: 4, total: 4 });
+  });
+});
+
+describe('符文的技能效果', () => {
+  it('星瀾只縮減可調半徑的範圍技能冷卻', () => {
+    const effects = RUNE_WORDS.find(({ id }) => id === 'starTide')!.effects.skills!;
+    expect(forgeSkillEffects(effects, ACTIVE_SKILL_SPECS['storm_gust']!, SkillTag.Water)).toMatchObject({ area: 0.12, cd: 0.04 });
+    expect(forgeSkillEffects(effects, ACTIVE_SKILL_SPECS['firebolt']!, SkillTag.Fire)).toMatchObject({ area: 0, cd: 0 });
+  });
+
+  it('疾風翎只增加已指派的主投射物，霜界只提高可調半徑的水屬性技能', () => {
+    const effect = { stat: ForgeSkillEffectKind.Projectile, skill: 'arrow_repel', value: 1 };
+    expect(forgeSkillEffects([effect], ACTIVE_SKILL_SPECS['arrow_repel']!, SkillTag.Neutral).count).toBe(1);
+    expect(forgeSkillEffects([effect], ACTIVE_SKILL_SPECS['shuriken']!, SkillTag.Neutral).count).toBe(0);
+    expect(forgeSkillEffects([{ ...effect, skill: 'lightning' }], ACTIVE_SKILL_SPECS['lightning']!, SkillTag.Wind).count).toBe(0);
+    const radius = { stat: ForgeSkillEffectKind.Area, tags: [SkillTag.Water], value: 0.1 };
+    const storm = ACTIVE_SKILL_SPECS['storm_gust']!;
+    expect(forgeSkillEffects([radius], storm, SkillTag.Water).area).toBe(0.1);
+    expect(forgeSkillEffects([radius], storm, SkillTag.Fire).area).toBe(0);
+    expect(forgeSkillEffects([radius], ACTIVE_SKILL_SPECS['bash']!, SkillTag.Water).area).toBe(0);
   });
 });

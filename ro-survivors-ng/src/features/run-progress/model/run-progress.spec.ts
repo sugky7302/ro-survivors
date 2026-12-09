@@ -222,3 +222,30 @@ describe('RunProgress', () => {
     expect(readAccountStash(storage, chars.read()).zeny).toBe(120);
   });
 });
+
+describe('符文獎勵結算', () => {
+  it('同局重送到新服務實例時，碎片與其他永久進度只增加一次', () => {
+    const { storage, run, chars } = setup();
+    const result = {
+      settleId: 'stable-run', stage: 'prontera', win: true, time: 300, level: 5, kills: 20,
+      baseExp: 10, jobExp: 10, gear: [], cards: [], eggs: [],
+    };
+    run.settle(character.id, result);
+    const account = storage.read(ACCOUNT_STASH_STORAGE_KEY);
+    const roster = chars.read();
+    expect(JSON.parse(account!)).toMatchObject({ runeFragments: 2, runeRewardedRuns: ['stable-run'] });
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: [{ provide: LOCAL_STORAGE_PORT, useValue: storage }] });
+    const resumed = TestBed.inject(RunProgress);
+    resumed.settle(character.id, result);
+    expect(storage.read(ACCOUNT_STASH_STORAGE_KEY)).toBe(account);
+    expect(TestBed.inject(CharacterRepository).read()).toEqual(roster);
+    resumed.settle(character.id, { ...result, settleId: 'loss', win: false });
+    resumed.settle(character.id, { ...result, settleId: 'cheat', cheated: true });
+    expect(JSON.parse(storage.read(ACCOUNT_STASH_STORAGE_KEY)!)).toMatchObject({ runeFragments: 2, runeRewardedRuns: ['stable-run'] });
+    resumed.settle(character.id, { ...result, settleId: 'castle', stage: 'prt_castle', mvps: ['high_orc'] });
+    expect(JSON.parse(storage.read(ACCOUNT_STASH_STORAGE_KEY)!)).toMatchObject({
+      runeFragments: 5, runeRewardedRuns: ['stable-run', 'castle'],
+    });
+  });
+});

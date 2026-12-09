@@ -3970,5 +3970,100 @@
     "tbc2993d61625": "品質",
     "tfdc77859670a": "階級",
     "t9fc252c8f717": "最新"
+  },
+  "rune": {
+    "craft": "合成符文",
+    "fragmentsHeld": "持有符文碎片 {count} 枚",
+    "chooseRune": "選擇符文",
+    "discovered": "圖鑑已收錄",
+    "undiscovered": "尚未取得",
+    "craftFor": "合成 · {fragments} 枚碎片 ＋ {zeny} Zeny",
+    "active": "已啟用",
+    "inactive": "待啟用",
+    "waitSkill": "局內取得 {skill} 時生效",
+    "invalidSkill": "目前配裝無法使用 {skill}",
+    "chooseSkill": "指派技能",
+    "possible": "可組成的符文之語",
+    "missing": "尚需 {runes}",
+    "activation": "啟用符文之語",
+    "chooseWord": "選擇已穿戴的符文之語",
+    "off": "關閉",
+    "saveChoice": "套用",
+    "unknown": "未知符文",
+    "detail": "{name} · {effect}",
+    "names": {
+      "poringGel": "波利凝膠",
+      "lunaticFur": "瘋兔絨毛",
+      "thiefBugShell": "盜蟲甲片",
+      "sporeDust": "魔菇粉塵",
+      "orcFang": "獸人牙",
+      "archerFeather": "弓箭手之羽",
+      "ghostCloth": "幽靈布片",
+      "flameHeart": "火靈原石",
+      "mysticFrozen": "水靈原石",
+      "roughWind": "風靈原石",
+      "greatNature": "地靈原石",
+      "sacredWater": "聖水",
+      "starCrumb": "星星的角",
+      "baphometHorn": "巴風特斷角"
+    },
+    "effects": {
+      "poringGel": "最大 HP +2%",
+      "lunaticFur": "移動速度 +2%",
+      "thiefBugShell": "護甲 +0.5",
+      "sporeDust": "拾取半徑 +3%",
+      "orcFang": "物理技能傷害 +3%",
+      "archerFeather": "投射物技能傷害 +3%",
+      "ghostCloth": "魔法技能傷害 +3%",
+      "flameHeart": "火屬性技能傷害 +3%",
+      "mysticFrozen": "水屬性技能傷害 +3%",
+      "roughWind": "風屬性技能傷害 +3%",
+      "greatNature": "地屬性技能傷害 +3%",
+      "sacredWater": "聖屬性技能傷害 +3%",
+      "starCrumb": "可調技能半徑 +3%",
+      "baphometHorn": "近戰技能傷害 +3%"
+    },
+    "words": {
+      "dawnGuard": {
+        "name": "晨光守備",
+        "effect": "最大 HP +4%"
+      },
+      "forestStride": {
+        "name": "林間步伐",
+        "effect": "移動速度 +4%、拾取半徑 +4%"
+      },
+      "emberPulse": {
+        "name": "焰心",
+        "effect": "火屬性技能傷害 +8%"
+      },
+      "iceBoundary": {
+        "name": "霜界",
+        "effect": "水屬性技能的可調半徑 +10%"
+      },
+      "windFeather": {
+        "name": "疾風翎",
+        "effect": "指派技能每次施放增加 1 枚主投射物"
+      },
+      "breakRanks": {
+        "name": "斷陣",
+        "effect": "近戰技能傷害 +10%"
+      },
+      "earthBulwark": {
+        "name": "岩壁",
+        "effect": "護甲 +1.5、最大 HP +4%"
+      },
+      "sacredPact": {
+        "name": "光佑",
+        "effect": "聖屬性技能傷害 +8%、技能治療量 +8%"
+      },
+      "spiritPact": {
+        "name": "靈契",
+        "effect": "召喚物主動攻擊傷害 +10%"
+      },
+      "starTide": {
+        "name": "星瀾",
+        "effect": "可調範圍技能半徑 +12%、冷卻縮減 4%"
+      }
+    }
   }
 }

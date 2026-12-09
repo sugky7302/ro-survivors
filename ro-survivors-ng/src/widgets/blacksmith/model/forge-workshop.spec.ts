@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { normalizeAccountStash } from '@entities/account-stash';
 import { ForgeQuality, ForgeSocketKind, readForgeState, rollForgePilot } from '@entities/item';
-import { openBlacksmithSocket, payForgeLock, payForgeReroll, settleForgeReroll } from './blacksmith.rules';
+import { craftRune, openBlacksmithSocket, payForgeLock, payForgeReroll, settleForgeReroll } from './blacksmith.rules';
 
 /** 建立已解鎖兩條隨機詞條的稀有盾牌。 */
 function makeWorkshopStock() {
@@ -69,5 +69,16 @@ describe('新制開孔', () => {
     expect(third.inventory[0]).toMatchObject({ jewels: [null], runes: ['poringGel', null] });
     expect(third).toMatchObject({ materials: {}, runeFragments: 0, zeny: 0 });
     expect(openBlacksmithSocket(stash, gear, ForgeSocketKind.Card, 'a', [{ id: 'b', equipped: { shield: gear.uid } }])).toBeUndefined();
+  });
+});
+
+describe('合成符文', () => {
+  it('扣除材料及費用並記錄首次取得，材料不足時保留原值', () => {
+    const stash = normalizeAccountStash({ runeFragments: 8, zeny: 600 });
+    const once = craftRune(stash, 'poringGel')!;
+    const twice = craftRune(once, 'poringGel')!;
+    expect(twice).toMatchObject({ runeFragments: 0, zeny: 0, runes: { poringGel: 2 }, runeCatalog: ['poringGel'] });
+    expect(craftRune(twice, 'poringGel')).toBeUndefined();
+    expect(stash.runeFragments).toBe(8);
   });
 });

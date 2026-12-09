@@ -747,17 +747,19 @@ describe('新制裝備技能結算', () => {
     expect(computeSkillCooldownMs(slot, spec, stats, host.derived, host.buffs, true, cards) / baseCooldown).toBeCloseTo(0.4, 3);
   });
 
-  it('穿透增發分攤原施放傷害並標記額外發數的裝備觸發', () => {
-    const { host } = createMockHost();
-    const slot = createRuntimeSkillSlot('arrow_repel', false);
+  it.each(['arrow_repel', 'shuriken'])('%s 增發分攤原施放傷害並標記額外發數的裝備觸發', (id) => {
+    const { host, flushScheduled } = createMockHost();
+    const slot = createRuntimeSkillSlot(id, false);
     const ordinary = vi.fn();
     const extra = vi.fn();
     expect(executeActiveSkill(slot, { ...host, spawnProjectile: ordinary })).toBe(true);
+    flushScheduled();
     const stats = {
       ...host.stats, equipmentSkillMods: {},
       forgeSkillAffixes: [{ stat: ForgeSkillEffectKind.Projectile, skill: slot.id, value: 2 }],
     };
     expect(executeActiveSkill(slot, { ...host, stats, spawnProjectile: extra })).toBe(true);
+    flushScheduled();
     expect(extra).toHaveBeenCalledTimes(2);
     expect(extra.mock.calls[0]![0]).toMatchObject({ pierce: ordinary.mock.calls[0]![0].pierce });
     expect(extra.mock.calls[1]![0].hitContext).toEqual({ suppressEquipmentProcs: true });

@@ -19,7 +19,7 @@ import { GameLoop } from '@shared/lib/game-loop';
 import { InputRouter } from '@shared/lib/input';
 import { fetchAssetManifest } from '@shared/lib/assets';
 import type { AssetManifest } from '@shared/lib/assets';
-import { hasEquippedForgeChoice } from '@entities/item';
+import { activeRuneWord, hasEquippedForgeChoice } from '@entities/item';
 import { localeKeySegment, TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { RoButtonDirective, RoWindowComponent } from '@shared/ui';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
@@ -562,12 +562,18 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     this.saveChange({ stash });
   }
 
+  /** 同時保存角色及倉庫。已指派的配方失效時將選項清為關閉。 */
   protected saveChange(change: Partial<CharacterPanelChangeEvent> & { cosmetics?: CosmeticCollection }): void {
     const values = new Map<ProgressKey, unknown>();
-    const character = change.character;
-    if (character) {
-      values.set(CHARACTER_STORAGE_KEY, this.roster().map((entry) => entry.id === character.id ? character : entry));
-    }
+    const inventory = (change.stash ?? this.stash()).inventory;
+    const roster = this.roster();
+    const updated = roster.map((entry) => {
+      const character = change.character?.id === entry.id ? change.character : entry;
+      const choice = character.runeWordChoice;
+      return choice?.uid && !activeRuneWord(character.equipped ?? {}, inventory, choice)
+        ? { ...character, runeWordChoice: { uid: null } } : character;
+    });
+    if (updated.some((entry, index) => entry !== roster[index])) values.set(CHARACTER_STORAGE_KEY, updated);
     if (change.stash) values.set(ACCOUNT_STASH_STORAGE_KEY, change.stash);
     if (change.cosmetics) values.set(COSMETICS_STORAGE_KEY, change.cosmetics);
     if (change.wornCosmetics && this.characterId) {

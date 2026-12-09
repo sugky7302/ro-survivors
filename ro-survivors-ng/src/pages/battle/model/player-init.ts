@@ -24,6 +24,8 @@ import {
 import type { Character } from '@entities/character';
 import {
   isForgeSkillEffectKind,
+  activeRuneWord,
+  collectRuneEffects,
   ForgeSkillEffectKind,
   readForgeState,
   type ForgeSkillEffect,
@@ -788,6 +790,21 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
     }
   }
 
+  if (useForgeSkillRules) {
+    const equippedItems = equipped.map(({ instance }) => instance);
+    const choice = character.runeWordChoice;
+    const word = activeRuneWord(character.equipped, equippedItems, choice)?.word;
+    const assigned = choice?.skill;
+    const skill = assigned ? ACTIVE_SKILL_SPECS[assigned] : undefined;
+    const validSkill = skill && jobLineage.some((job) => getJobSkillPool(job).includes(skill.id)) &&
+      (!skill.needsShield || hasShield) && (!skill.weapons || (weaponType !== undefined && skill.weapons.includes(weaponType)));
+    const rune = collectRuneEffects(equippedItems, word, validSkill ? assigned : undefined);
+    stats.maxHpPct += rune.hp;
+    stats.armor += rune.armor;
+    stats.speedMult += rune.speed;
+    stats.pickupRadius *= 1 + rune.pickup;
+    forgeSkillAffixes.push(...rune.skills);
+  }
   const gearProjectiles = useForgeSkillRules ? stats.extraProjectiles : undefined;
   const equipmentSkillMods = useForgeSkillRules
     ? Object.fromEntries(Object.entries(skillMods).map(([id, mod]) => [id, { ...mod }])) : undefined;

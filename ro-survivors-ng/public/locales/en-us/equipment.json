@@ -3970,5 +3970,100 @@
     "tbc2993d61625": "Quality",
     "tfdc77859670a": "Tier",
     "t9fc252c8f717": "Newest"
+  },
+  "rune": {
+    "craft": "Craft runes",
+    "fragmentsHeld": "Rune fragments: {count}",
+    "chooseRune": "Choose a rune",
+    "discovered": "Discovered",
+    "undiscovered": "Undiscovered",
+    "craftFor": "Craft · {fragments} fragments + {zeny} Zeny",
+    "active": "Active",
+    "inactive": "Inactive",
+    "waitSkill": "Takes effect when you learn {skill} during the run",
+    "invalidSkill": "Current loadout cannot use {skill}",
+    "chooseSkill": "Assign a skill",
+    "possible": "Possible rune words",
+    "missing": "Still needed: {runes}",
+    "activation": "Activate a rune word",
+    "chooseWord": "Choose an equipped rune word",
+    "off": "Off",
+    "saveChoice": "Apply",
+    "unknown": "Unknown rune",
+    "detail": "{name} · {effect}",
+    "names": {
+      "poringGel": "Poring Gel",
+      "lunaticFur": "Lunatic Fur",
+      "thiefBugShell": "Thief Bug Shell",
+      "sporeDust": "Spore Dust",
+      "orcFang": "Orc Fang",
+      "archerFeather": "Archer Feather",
+      "ghostCloth": "Ghost Cloth",
+      "flameHeart": "Flame Heart",
+      "mysticFrozen": "Mystic Frozen",
+      "roughWind": "Rough Wind",
+      "greatNature": "Great Nature",
+      "sacredWater": "Sacred Water",
+      "starCrumb": "Star Crumb",
+      "baphometHorn": "Baphomet Horn"
+    },
+    "effects": {
+      "poringGel": "Max HP +2%",
+      "lunaticFur": "Move speed +2%",
+      "thiefBugShell": "Armor +0.5",
+      "sporeDust": "Pickup radius +3%",
+      "orcFang": "Physical skill damage +3%",
+      "archerFeather": "Projectile skill damage +3%",
+      "ghostCloth": "Magic skill damage +3%",
+      "flameHeart": "Fire skill damage +3%",
+      "mysticFrozen": "Water skill damage +3%",
+      "roughWind": "Wind skill damage +3%",
+      "greatNature": "Earth skill damage +3%",
+      "sacredWater": "Holy skill damage +3%",
+      "starCrumb": "Adjustable skill radius +3%",
+      "baphometHorn": "Melee skill damage +3%"
+    },
+    "words": {
+      "dawnGuard": {
+        "name": "Dawn Guard",
+        "effect": "Max HP +4%"
+      },
+      "forestStride": {
+        "name": "Forest Stride",
+        "effect": "Move speed +4%, pickup radius +4%"
+      },
+      "emberPulse": {
+        "name": "Ember Pulse",
+        "effect": "Fire skill damage +8%"
+      },
+      "iceBoundary": {
+        "name": "Ice Boundary",
+        "effect": "Adjustable water skill radius +10%"
+      },
+      "windFeather": {
+        "name": "Wind Feather",
+        "effect": "The assigned skill fires one extra primary projectile per cast"
+      },
+      "breakRanks": {
+        "name": "Break Ranks",
+        "effect": "Melee skill damage +10%"
+      },
+      "earthBulwark": {
+        "name": "Earth Bulwark",
+        "effect": "Armor +1.5, max HP +4%"
+      },
+      "sacredPact": {
+        "name": "Sacred Pact",
+        "effect": "Holy skill damage +8%, skill healing +8%"
+      },
+      "spiritPact": {
+        "name": "Spirit Pact",
+        "effect": "Active summon attack damage +10%"
+      },
+      "starTide": {
+        "name": "Star Tide",
+        "effect": "Adjustable area skill radius +12%, cooldown reduction 4%"
+      }
+    }
   }
 }

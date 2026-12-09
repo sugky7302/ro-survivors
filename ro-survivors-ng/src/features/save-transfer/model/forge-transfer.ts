@@ -29,7 +29,7 @@ export function projectForgeArchive(
   const characters = data[SAVE_CHARACTERS_KEY];
   const stock = isAccountStashV1(account) ? account
     : account === undefined && isCharacterRosterV1(characters) ? migrateLegacyStash(characters) : {};
-  const { runeFragments: _fragments, runes: _runes, ...legacyStock } = stock;
+  const { runeFragments: _fragments, runes: _runes, runeCatalog: _catalog, runeRewardedRuns: _rewarded, ...legacyStock } = stock;
   const cards = { ...stock.cards };
   const jewels = { ...stock.jewels };
   const differences: ForgeV1Difference[] = [];
@@ -55,7 +55,7 @@ export function projectForgeArchive(
   };
   const inventory = stock.inventory?.map(project);
   if (isCharacterRosterV1(characters)) {
-    data[SAVE_CHARACTERS_KEY] = characters.map(({ forgeStageEligibility: _eligibility, ...character }) => ({
+    data[SAVE_CHARACTERS_KEY] = characters.map(({ forgeStageEligibility: _eligibility, runeWordChoice: _word, ...character }) => ({
       ...character,
       ...(character.inventory ? { inventory: character.inventory.map((gear) => isGearInstance(gear) ? project(gear) : gear) } : {}),
     }));
@@ -63,12 +63,12 @@ export function projectForgeArchive(
   for (const key of Object.keys(data) as (keyof typeof data)[]) {
     const run = data[key];
     if (!key.startsWith('ro-survivors.run.v1.') || !isSaveRecord(run)) continue;
-    const { forgeLoadout: _loadout, ...legacyRun } = run;
+    const { forgeLoadout: _loadout, runId: _runId, ...legacyRun } = run;
     data[key] = { ...legacyRun, ...(Array.isArray(run['runLoot']) && {
       runLoot: run['runLoot'].map((entry) => isGearInstance(entry) ? project(entry) : entry),
     }) };
   }
-  if (differences.length || _fragments !== undefined || _runes !== undefined) {
+  if (differences.length || _fragments !== undefined || _runes !== undefined || _catalog !== undefined || _rewarded !== undefined) {
     data[ACCOUNT_STASH_STORAGE_KEY] = { ...legacyStock, ...(inventory ? { inventory } : {}), cards, jewels };
   }
   return { save: { ...save, data }, differences };

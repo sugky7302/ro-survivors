@@ -37,10 +37,13 @@ export interface ForgeState {
 /** 保存一次確認所用的三個不同候選。 */
 export type ForgeChoices = readonly [ForgeRoll, ForgeRoll, ForgeRoll];
 
-/** 目前只有盾牌登錄了完整基礎與指定技能候選池。 */
+/** 可逐件轉換的符文底材。新制掉落仍由測試開關決定。 */
 export function isForgeBase(itemId: number): boolean {
   const def = EQUIPMENT_CATALOG[itemId];
-  return def?.slot === GearSlotKind.Shield && !def.starter;
+  return !!def && !def.starter && (
+    def.slot === GearSlotKind.Weapon || def.slot === GearSlotKind.Shield || def.slot === GearSlotKind.Armor ||
+    def.slot === GearSlotKind.Garment || def.slot === GearSlotKind.Shoes
+  );
 }
 
 /** 資源已由呼叫端驗證後，回傳唯一一次精煉應保存的裝備。 */

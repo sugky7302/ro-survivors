@@ -21,6 +21,7 @@ import { patchProgressValues, readProgressEntries, readProgressValue, replacePro
 import { getSpecialStageById, getStageById } from '@entities/stage';
 import { bestClearedTowerFloor, createTowerProgress, readTowerProgress, recordTowerRunProgress } from '@entities/tower';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
+import { grantRuneVictory } from './rune-rewards';
 import { storyPayout, type StoryRewardChoice } from './story-rewards';
 
 /** 本場結算資料。剩餘場內 Zeny 以整數匯入共用錢包。 */
@@ -153,7 +154,8 @@ export class RunProgress {
     if (!savedCharacter) return;
 
     const stage = rewards.stage;
-    const stageFinalBoss = stage ? (getStageById(stage, true) ?? getSpecialStageById(stage))?.mvp?.id : undefined;
+    const regularStage = stage ? getStageById(stage, true) : undefined;
+    const stageFinalBoss = regularStage?.mvp?.id ?? (stage ? getSpecialStageById(stage)?.mvp?.id : undefined);
     const previousCharacter = normalizeCharacter(savedCharacter);
     const story = rewards.completedStory;
     const payout = story ? storyPayout(previousCharacter, story, rewards.storyChoice ?? {}) : undefined;
@@ -181,6 +183,10 @@ export class RunProgress {
       ...(nextTower ? { endless: nextTower } : {}),
     };
     const stash = readAccountStash(this.storage, roster);
+    if (rewards.settleId && stash.runeRewardedRuns?.includes(rewards.settleId)) return;
+    const rewarded = regularStage && rewards.settleId && rewards.win && !rewards.skipped
+      ? grantRuneVictory(stash, rewards.settleId, regularStage.id, regularStage.tier,
+          stageFinalBoss !== undefined && Boolean(rewards.mvps?.includes(stageFinalBoss))) : stash;
     const gear = [...rewards.gear, ...(payout?.gear ?? [])].flatMap((entry) => {
       const item = gearFromRun(entry);
       return item ? [{ ...item, uid: globalThis.crypto.randomUUID(), isNew: true }] : [];
@@ -208,7 +214,7 @@ export class RunProgress {
     const entries = new Map(readProgressEntries(this.storage));
     entries.set(CHARACTER_STORAGE_KEY, JSON.stringify(roster.map((entry) => entry.id === characterId ? updatedCharacter : entry)));
     entries.set(ACCOUNT_STASH_STORAGE_KEY, JSON.stringify({
-      ...stash, inventory: [...stash.inventory, ...gear], cards, jewels, materials, kafra: stash.kafra + (rewards.kafra ?? 0),
+      ...rewarded, inventory: [...stash.inventory, ...gear], cards, jewels, materials, kafra: stash.kafra + (rewards.kafra ?? 0),
       ...(zeny > 0 && { zeny }),
       unlocks: [...new Set(story === 'sunken_story' ? [...stash.unlocks, 'gunslinger'] : stash.unlocks)],
     }));

@@ -532,10 +532,10 @@ export class DefaultBattleSimulator implements BattleSimulator {
     const equipmentIds = new Set(Object.values(equipped));
     const gear = config.stash.inventory.filter(({ uid }) => equipmentIds.has(uid));
     this.forgeLoadout = config.forgeSkillRules !== false && gear.some((entry) => readForgeState(entry))
-      ? structuredClone({ equipped, gear }) : undefined;
+      ? structuredClone({ equipped, gear, runeWordChoice: config.character.runeWordChoice }) : undefined;
     this.config = this.forgeLoadout ? {
       ...config,
-      character: { ...config.character, equipped: this.forgeLoadout.equipped },
+      character: { ...config.character, equipped: this.forgeLoadout.equipped, runeWordChoice: this.forgeLoadout.runeWordChoice },
       stash: { ...config.stash, inventory: gear.map((entry) => structuredClone(entry)) },
     } : config;
     this.cheat = undefined;
@@ -2036,7 +2036,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       Object.values(locked.equipped).every((uid) => lockedGear.some((gear) => gear.uid === uid));
     this.init({
       ...config,
-      ...(compatible && { character: { ...config.character, equipped: locked.equipped },
+      ...(compatible && { character: { ...config.character, equipped: locked.equipped, runeWordChoice: locked.runeWordChoice },
         stash: { ...config.stash, inventory: lockedGear } }),
       forgeSkillRules: Boolean(compatible),
       stageId: snap.stage,

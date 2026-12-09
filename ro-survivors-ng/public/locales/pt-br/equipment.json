@@ -3970,5 +3970,100 @@
     "tbc2993d61625": "Qualidade",
     "tfdc77859670a": "Tier",
     "t9fc252c8f717": "Mais recentes"
+  },
+  "rune": {
+    "craft": "Fabricar runas",
+    "fragmentsHeld": "Fragmentos de runa: {count}",
+    "chooseRune": "Escolha uma runa",
+    "discovered": "Descoberta",
+    "undiscovered": "Ainda não descoberta",
+    "craftFor": "Fabricar · {fragments} fragmentos + {zeny} Zeny",
+    "active": "Ativa",
+    "inactive": "Inativa",
+    "waitSkill": "Entra em vigor ao aprender {skill} na partida",
+    "invalidSkill": "O equipamento atual não permite usar {skill}",
+    "chooseSkill": "Atribua uma habilidade",
+    "possible": "Palavras rúnicas possíveis",
+    "missing": "Ainda faltam: {runes}",
+    "activation": "Ativar palavra rúnica",
+    "chooseWord": "Escolha uma palavra rúnica equipada",
+    "off": "Desativada",
+    "saveChoice": "Aplicar",
+    "unknown": "Runa desconhecida",
+    "detail": "{name} · {effect}",
+    "names": {
+      "poringGel": "Gel de Poring",
+      "lunaticFur": "Pelo de Lunático",
+      "thiefBugShell": "Casca de Besouro Ladrão",
+      "sporeDust": "Pó de Esporo",
+      "orcFang": "Presa de Orc",
+      "archerFeather": "Pena de Arqueiro",
+      "ghostCloth": "Tecido Fantasma",
+      "flameHeart": "Coração Flamejante",
+      "mysticFrozen": "Gelo Místico",
+      "roughWind": "Vento Bruto",
+      "greatNature": "Grande Natureza",
+      "sacredWater": "Água Sagrada",
+      "starCrumb": "Fragmento Estelar",
+      "baphometHorn": "Chifre de Bafomé"
+    },
+    "effects": {
+      "poringGel": "HP máximo +2%",
+      "lunaticFur": "Velocidade de movimento +2%",
+      "thiefBugShell": "Armadura +0,5",
+      "sporeDust": "Raio de coleta +3%",
+      "orcFang": "Dano de habilidades físicas +3%",
+      "archerFeather": "Dano de habilidades de projétil +3%",
+      "ghostCloth": "Dano de habilidades mágicas +3%",
+      "flameHeart": "Dano de fogo +3%",
+      "mysticFrozen": "Dano de água +3%",
+      "roughWind": "Dano de vento +3%",
+      "greatNature": "Dano de terra +3%",
+      "sacredWater": "Dano sagrado +3%",
+      "starCrumb": "Raio ajustável de habilidades +3%",
+      "baphometHorn": "Dano de habilidades corpo a corpo +3%"
+    },
+    "words": {
+      "dawnGuard": {
+        "name": "Guarda da Alvorada",
+        "effect": "HP máximo +4%"
+      },
+      "forestStride": {
+        "name": "Passo da Floresta",
+        "effect": "Velocidade de movimento +4%, raio de coleta +4%"
+      },
+      "emberPulse": {
+        "name": "Pulso de Brasa",
+        "effect": "Dano de habilidades de fogo +8%"
+      },
+      "iceBoundary": {
+        "name": "Limite do Gelo",
+        "effect": "Raio ajustável de habilidades de água +10%"
+      },
+      "windFeather": {
+        "name": "Pena do Vento",
+        "effect": "A habilidade atribuída lança um projétil principal extra por uso"
+      },
+      "breakRanks": {
+        "name": "Quebra de Fileiras",
+        "effect": "Dano de habilidades corpo a corpo +10%"
+      },
+      "earthBulwark": {
+        "name": "Baluarte de Terra",
+        "effect": "Armadura +1,5, HP máximo +4%"
+      },
+      "sacredPact": {
+        "name": "Pacto Sagrado",
+        "effect": "Dano sagrado +8%, cura de habilidades +8%"
+      },
+      "spiritPact": {
+        "name": "Pacto Espiritual",
+        "effect": "Dano dos ataques ativos de invocações +10%"
+      },
+      "starTide": {
+        "name": "Maré Estelar",
+        "effect": "Raio ajustável de área +12%, redução de recarga 4%"
+      }
+    }
   }
 }

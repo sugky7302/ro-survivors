@@ -1,5 +1,7 @@
 import { formatItemDisplayName, getEquipmentById } from './equipment.rules';
 import { buildGearAffixLines, type GearAffixLine } from './gear-affix-lines';
+import { RUNES } from './runes';
+import { isRuneId, matchRuneWord } from './runes.rules';
 import type { GearAffix } from './types';
 import type { Locale, TranslationArgs } from '@shared/lib/i18n';
 
@@ -12,6 +14,9 @@ interface GearTextInput {
   readonly tier?: number;
   readonly refine?: number;
   readonly affixes?: readonly unknown[];
+  readonly cards?: readonly (number | null)[];
+  readonly forge?: unknown;
+  readonly runes?: readonly (string | null)[];
 }
 
 /** 主屬性前綴與後綴共用的語系 key。 */
@@ -89,9 +94,21 @@ export function buildKeyedGearAffixLines(
   skillNameKey: (id: string) => string,
 ): GearAffixLine[] {
   const bonuses = getEquipmentById(gear.itemId)?.bonuses;
-  return buildGearAffixLines(gear, (source, args) => {
+  const lines = buildGearAffixLines(gear, (source, args) => {
     const index = bonuses?.findIndex(({ text }) => text === source) ?? -1;
     const key = index >= 0 ? `equipment.${gear.itemId}.effect.${index + 1}` : AFFIX_KEYS[source];
-    return key ? translate(key, args) : source.startsWith('skill.') ? translate(source, args) : source;
+    return key ? translate(key, args) : /^(skill|equipment)\./.test(source) ? translate(source, args) : source;
   }, skillNameKey);
+  if (!gear.runes?.length) return lines;
+  for (const id of gear.runes) {
+    if (!isRuneId(id)) continue;
+    lines.push({ text: translate('equipment.rune.detail', {
+      name: translate(RUNES[id].nameKey), effect: translate(RUNES[id].effectKey),
+    }), starred: false });
+  }
+  const word = matchRuneWord({ ...gear, cards: gear.cards ?? [] });
+  if (word) lines.push({ text: translate('equipment.rune.detail', {
+    name: translate(word.nameKey), effect: translate(word.effectKey),
+  }), starred: true });
+  return lines;
 }

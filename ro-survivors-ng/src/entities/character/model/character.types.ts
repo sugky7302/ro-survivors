@@ -82,6 +82,8 @@ export interface CharacterV1 {
   readonly stagesCleared?: readonly string[];
   /** 保留轉換前已通過的關卡裝備分數門檻。 */
   readonly forgeStageEligibility?: readonly string[];
+  /** undefined 採用預設欄位順序，uid 為 null 時關閉。 */
+  readonly runeWordChoice?: { readonly uid: string | null; readonly skill?: 'arrow_repel' | 'shuriken' };
   readonly mvpsDefeated?: readonly string[];
   readonly inventory?: readonly LegacyEquipmentV1[];
   readonly cards?: Readonly<Record<number, number>>;

@@ -19,6 +19,8 @@ import { getCardArtworkId } from '@entities/card';
 import type { Character } from '@entities/character';
 import type { WornCosmetics } from '@entities/cosmetics';
 import {
+  activeRuneWord,
+  matchRuneWord,
   canEquipInSlot,
   computeRefinedBaseStats,
   formatKeyedGearName,
@@ -208,6 +210,12 @@ interface CardSlotVm {
               </div>
               <span class="muted">{{ metaText(eq) }}</span>
               <div class="base-stats">{{ baseStatsSummary(eq) }}</div>
+              @if (runeWordFor(eq); as word) {
+                <div data-equipped-rune-word>
+                  <b class="quality-name" [attr.data-quality]="word.quality">{{ word.nameKey | translate }}</b>
+                  · {{ (activeWordUid() === eq.uid ? 'equipment.rune.active' : 'equipment.rune.inactive') | translate }}
+                </div>
+              }
               @if (affixLines(eq); as lines) {
                 <ul class="bon-list">
                   @for (line of lines; track $index) {
@@ -993,6 +1001,17 @@ export class EquipTabComponent {
     if (s.def > 0) parts.push(`DEF ${Math.round(s.def)}`);
     return parts.join(' · ') || '—';
   }
+
+  /** 找到目前裝備按孔序組成的配方。 */
+  runeWordFor(gear: GearInstance) {
+    return matchRuneWord(gear);
+  }
+
+  /** 依目前配裝顯示出戰時採用的唯一配方。 */
+  readonly activeWordUid = computed(() => {
+    const character = this.character();
+    return activeRuneWord(character.equipped, this.stash().inventory, character.runeWordChoice)?.uid;
+  });
 
   /** 原作 Ri()：靜態詞條 → 稀有內建詞條（★）→ 隨機詞綴（共用 buildKeyedGearAffixLines）。 */
   affixLines(gear: GearInstance) {

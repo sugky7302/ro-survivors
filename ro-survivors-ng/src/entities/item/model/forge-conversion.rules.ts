@@ -1,7 +1,7 @@
 import { FORGE_QUALITIES, FORGE_RANDOM_STATS, FORGE_SHIELD_SKILLS, ForgeQuality } from './forge.data';
 import { forgeAffixAt, forgeChoices, forgeQualityAt, isForgeBase, materializeForge, rollKey, type ForgeRoll } from './forge.rules';
-import { getCardSlotCount, getTierDefinition } from './equipment.rules';
-import type { GearAffix, GearInstance } from './types';
+import { getEquipmentById, getCardSlotCount, getTierDefinition } from './equipment.rules';
+import { GearSlotKind, type GearAffix, type GearInstance } from './types';
 
 /** 轉換使用的舊實例欄位可包含尚未解讀的匯入詞條。 */
 type LegacyForgeGear = Omit<GearInstance, 'affixes' | 'jewels'> & {
@@ -53,6 +53,7 @@ export function previewForgeConversion(gear: LegacyForgeGear, legacyJewelSlots: 
       !Number.isInteger(level) || level < 0 || level > 10) return undefined;
   const quality = forgeQualityAt(start as ForgeQuality, level);
   const rule = FORGE_QUALITIES[quality];
+  const cardLimit = rule.cardSockets[getEquipmentById(gear.itemId)?.slot === GearSlotKind.Weapon ? 0 : 1];
   const cards = Array.from({ length: Math.max(gear.cards.length, getCardSlotCount(gear.itemId, start)) },
     (_, index) => gear.cards[index] ?? null);
   const jewels = Array.from({ length: Math.max(gear.jewels?.length ?? 0, legacyJewelSlots) }, (_, index) => {
@@ -67,9 +68,9 @@ export function previewForgeConversion(gear: LegacyForgeGear, legacyJewelSlots: 
   }
   return {
     start: start as ForgeQuality, quality, level, rolls: [...rolls.values()], keepLimit: rule.random,
-    cards: cards.slice(0, rule.cardSockets[1]),
+    cards: cards.slice(0, cardLimit),
     jewels: jewels.slice(0, rule.jewelSockets),
-    returnedCards: cards.slice(rule.cardSockets[1]).filter((card): card is number => card !== null),
+    returnedCards: cards.slice(cardLimit).filter((card): card is number => card !== null),
     returnedJewels: jewels.slice(rule.jewelSockets).filter((jewel): jewel is string => jewel !== null),
   };
 }

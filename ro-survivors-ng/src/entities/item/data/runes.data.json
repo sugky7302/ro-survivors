@@ -1,0 +1,443 @@
+{
+  "$schema": "./runes.schema.json",
+  "$source": "docs/equipment-affixes/PLAN.md §5.1、§5.2",
+  "RUNES": {
+    "poringGel": {
+      "nameKey": "equipment.rune.names.poringGel",
+      "effectKey": "equipment.rune.effects.poringGel",
+      "stage": "prontera",
+      "fragments": 4,
+      "zeny": 300,
+      "effects": {
+        "hp": 0.02
+      }
+    },
+    "lunaticFur": {
+      "nameKey": "equipment.rune.names.lunaticFur",
+      "effectKey": "equipment.rune.effects.lunaticFur",
+      "stage": "prontera",
+      "fragments": 4,
+      "zeny": 300,
+      "effects": {
+        "speed": 0.02
+      }
+    },
+    "thiefBugShell": {
+      "nameKey": "equipment.rune.names.thiefBugShell",
+      "effectKey": "equipment.rune.effects.thiefBugShell",
+      "stage": "prontera",
+      "fragments": 4,
+      "zeny": 300,
+      "effects": {
+        "armor": 0.5
+      }
+    },
+    "sporeDust": {
+      "nameKey": "equipment.rune.names.sporeDust",
+      "effectKey": "equipment.rune.effects.sporeDust",
+      "stage": "payon",
+      "fragments": 4,
+      "zeny": 300,
+      "effects": {
+        "pickup": 0.03
+      }
+    },
+    "orcFang": {
+      "nameKey": "equipment.rune.names.orcFang",
+      "effectKey": "equipment.rune.effects.orcFang",
+      "stage": "payon",
+      "fragments": 6,
+      "zeny": 500,
+      "effects": {
+        "skills": [
+          {
+            "stat": "skillShapeDamage",
+            "tags": [
+              "physical"
+            ],
+            "value": 0.03
+          }
+        ]
+      }
+    },
+    "archerFeather": {
+      "nameKey": "equipment.rune.names.archerFeather",
+      "effectKey": "equipment.rune.effects.archerFeather",
+      "stage": "payon_cave",
+      "fragments": 6,
+      "zeny": 500,
+      "effects": {
+        "skills": [
+          {
+            "stat": "skillShapeDamage",
+            "tags": [
+              "projectile"
+            ],
+            "value": 0.03
+          }
+        ]
+      }
+    },
+    "ghostCloth": {
+      "nameKey": "equipment.rune.names.ghostCloth",
+      "effectKey": "equipment.rune.effects.ghostCloth",
+      "stage": "payon_cave",
+      "fragments": 6,
+      "zeny": 500,
+      "effects": {
+        "skills": [
+          {
+            "stat": "skillShapeDamage",
+            "tags": [
+              "magic"
+            ],
+            "value": 0.03
+          }
+        ]
+      }
+    },
+    "flameHeart": {
+      "nameKey": "equipment.rune.names.flameHeart",
+      "effectKey": "equipment.rune.effects.flameHeart",
+      "stage": "geffen",
+      "fragments": 8,
+      "zeny": 800,
+      "effects": {
+        "skills": [
+          {
+            "stat": "skillElement",
+            "skill": "fire",
+            "value": 0.03
+          }
+        ]
+      }
+    },
+    "mysticFrozen": {
+      "nameKey": "equipment.rune.names.mysticFrozen",
+      "effectKey": "equipment.rune.effects.mysticFrozen",
+      "stage": "byalan",
+      "fragments": 8,
+      "zeny": 800,
+      "effects": {
+        "skills": [
+          {
+            "stat": "skillElement",
+            "skill": "water",
+            "value": 0.03
+          }
+        ]
+      }
+    },
+    "roughWind": {
+      "nameKey": "equipment.rune.names.roughWind",
+      "effectKey": "equipment.rune.effects.roughWind",
+      "stage": "geffen",
+      "fragments": 8,
+      "zeny": 800,
+      "effects": {
+        "skills": [
+          {
+            "stat": "skillElement",
+            "skill": "wind",
+            "value": 0.03
+          }
+        ]
+      }
+    },
+    "greatNature": {
+      "nameKey": "equipment.rune.names.greatNature",
+      "effectKey": "equipment.rune.effects.greatNature",
+      "stage": "pyramid",
+      "fragments": 8,
+      "zeny": 800,
+      "effects": {
+        "skills": [
+          {
+            "stat": "skillElement",
+            "skill": "earth",
+            "value": 0.03
+          }
+        ]
+      }
+    },
+    "sacredWater": {
+      "nameKey": "equipment.rune.names.sacredWater",
+      "effectKey": "equipment.rune.effects.sacredWater",
+      "stage": "pyramid",
+      "fragments": 8,
+      "zeny": 800,
+      "effects": {
+        "skills": [
+          {
+            "stat": "skillElement",
+            "skill": "holy",
+            "value": 0.03
+          }
+        ]
+      }
+    },
+    "starCrumb": {
+      "nameKey": "equipment.rune.names.starCrumb",
+      "effectKey": "equipment.rune.effects.starCrumb",
+      "stage": "geffen",
+      "fragments": 10,
+      "zeny": 1100,
+      "effects": {
+        "skills": [
+          {
+            "stat": "skillArea",
+            "value": 0.03
+          }
+        ]
+      }
+    },
+    "baphometHorn": {
+      "nameKey": "equipment.rune.names.baphometHorn",
+      "effectKey": "equipment.rune.effects.baphometHorn",
+      "stage": "geffen",
+      "fragments": 10,
+      "zeny": 1100,
+      "effects": {
+        "skills": [
+          {
+            "stat": "skillShapeDamage",
+            "tags": [
+              "melee"
+            ],
+            "value": 0.03
+          }
+        ]
+      }
+    }
+  },
+  "RUNE_WORDS": [
+    {
+      "nameKey": "equipment.rune.words.dawnGuard.name",
+      "effectKey": "equipment.rune.words.dawnGuard.effect",
+      "id": "dawnGuard",
+      "quality": 3,
+      "slots": [
+        "shield",
+        "armor"
+      ],
+      "runes": [
+        "poringGel",
+        "thiefBugShell"
+      ],
+      "effects": {
+        "hp": 0.04
+      }
+    },
+    {
+      "nameKey": "equipment.rune.words.forestStride.name",
+      "effectKey": "equipment.rune.words.forestStride.effect",
+      "id": "forestStride",
+      "quality": 3,
+      "slots": [
+        "garment",
+        "shoes"
+      ],
+      "runes": [
+        "lunaticFur",
+        "sporeDust"
+      ],
+      "effects": {
+        "speed": 0.04,
+        "pickup": 0.04
+      }
+    },
+    {
+      "nameKey": "equipment.rune.words.emberPulse.name",
+      "effectKey": "equipment.rune.words.emberPulse.effect",
+      "id": "emberPulse",
+      "quality": 3,
+      "slots": [
+        "weapon"
+      ],
+      "runes": [
+        "flameHeart",
+        "starCrumb"
+      ],
+      "effects": {
+        "skills": [
+          {
+            "stat": "skillElement",
+            "skill": "fire",
+            "value": 0.08
+          }
+        ]
+      }
+    },
+    {
+      "nameKey": "equipment.rune.words.iceBoundary.name",
+      "effectKey": "equipment.rune.words.iceBoundary.effect",
+      "id": "iceBoundary",
+      "quality": 4,
+      "slots": [
+        "weapon"
+      ],
+      "runes": [
+        "mysticFrozen",
+        "ghostCloth",
+        "starCrumb"
+      ],
+      "effects": {
+        "skills": [
+          {
+            "stat": "skillArea",
+            "tags": [
+              "water"
+            ],
+            "value": 0.1
+          }
+        ]
+      }
+    },
+    {
+      "nameKey": "equipment.rune.words.windFeather.name",
+      "effectKey": "equipment.rune.words.windFeather.effect",
+      "id": "windFeather",
+      "quality": 4,
+      "slots": [
+        "weapon"
+      ],
+      "runes": [
+        "roughWind",
+        "archerFeather",
+        "lunaticFur"
+      ],
+      "effects": {},
+      "assignsSkill": true
+    },
+    {
+      "nameKey": "equipment.rune.words.breakRanks.name",
+      "effectKey": "equipment.rune.words.breakRanks.effect",
+      "id": "breakRanks",
+      "quality": 4,
+      "slots": [
+        "weapon"
+      ],
+      "runes": [
+        "baphometHorn",
+        "orcFang",
+        "thiefBugShell"
+      ],
+      "effects": {
+        "skills": [
+          {
+            "stat": "skillShapeDamage",
+            "tags": [
+              "melee"
+            ],
+            "value": 0.1
+          }
+        ]
+      }
+    },
+    {
+      "nameKey": "equipment.rune.words.earthBulwark.name",
+      "effectKey": "equipment.rune.words.earthBulwark.effect",
+      "id": "earthBulwark",
+      "quality": 4,
+      "slots": [
+        "shield",
+        "armor"
+      ],
+      "runes": [
+        "greatNature",
+        "thiefBugShell",
+        "poringGel"
+      ],
+      "effects": {
+        "armor": 1.5,
+        "hp": 0.04
+      }
+    },
+    {
+      "nameKey": "equipment.rune.words.sacredPact.name",
+      "effectKey": "equipment.rune.words.sacredPact.effect",
+      "id": "sacredPact",
+      "quality": 5,
+      "slots": [
+        "weapon",
+        "shield"
+      ],
+      "runes": [
+        "sacredWater",
+        "poringGel",
+        "ghostCloth",
+        "starCrumb"
+      ],
+      "effects": {
+        "skills": [
+          {
+            "stat": "skillElement",
+            "skill": "holy",
+            "value": 0.08
+          },
+          {
+            "stat": "skillHealing",
+            "value": 0.08
+          }
+        ]
+      }
+    },
+    {
+      "nameKey": "equipment.rune.words.spiritPact.name",
+      "effectKey": "equipment.rune.words.spiritPact.effect",
+      "id": "spiritPact",
+      "quality": 5,
+      "slots": [
+        "weapon"
+      ],
+      "runes": [
+        "ghostCloth",
+        "sporeDust",
+        "sacredWater",
+        "baphometHorn"
+      ],
+      "effects": {
+        "skills": [
+          {
+            "stat": "skillSummon",
+            "value": 0.1
+          }
+        ]
+      }
+    },
+    {
+      "nameKey": "equipment.rune.words.starTide.name",
+      "effectKey": "equipment.rune.words.starTide.effect",
+      "id": "starTide",
+      "quality": 6,
+      "slots": [
+        "weapon"
+      ],
+      "runes": [
+        "starCrumb",
+        "roughWind",
+        "mysticFrozen",
+        "flameHeart"
+      ],
+      "effects": {
+        "skills": [
+          {
+            "stat": "skillArea",
+            "tags": [
+              "area"
+            ],
+            "value": 0.12
+          },
+          {
+            "stat": "skillCooldown",
+            "value": 0.04,
+            "tags": [
+              "area"
+            ],
+            "requiresRadius": true
+          }
+        ]
+      }
+    }
+  ]
+}

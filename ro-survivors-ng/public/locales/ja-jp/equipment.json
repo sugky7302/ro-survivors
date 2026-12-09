@@ -3970,5 +3970,100 @@
     "tbc2993d61625": "品質",
     "tfdc77859670a": "ティア",
     "t9fc252c8f717": "新着順"
+  },
+  "rune": {
+    "craft": "ルーンを合成",
+    "fragmentsHeld": "ルーンの欠片 {count} 個",
+    "chooseRune": "ルーンを選択",
+    "discovered": "発見済み",
+    "undiscovered": "未発見",
+    "craftFor": "合成 · 欠片 {fragments} 個 ＋ {zeny} Zeny",
+    "active": "発動中",
+    "inactive": "未発動",
+    "waitSkill": "戦闘中に{skill}を習得すると発動",
+    "invalidSkill": "現在の装備では{skill}を使用できません",
+    "chooseSkill": "スキルを指定",
+    "possible": "作成できるルーンワード",
+    "missing": "必要: {runes}",
+    "activation": "ルーンワードを発動",
+    "chooseWord": "装備中のルーンワードを選択",
+    "off": "無効",
+    "saveChoice": "適用",
+    "unknown": "不明なルーン",
+    "detail": "{name} · {effect}",
+    "names": {
+      "poringGel": "ポリンのゲル",
+      "lunaticFur": "ルナティックの毛",
+      "thiefBugShell": "盗蟲の甲殻",
+      "sporeDust": "スポアの胞子",
+      "orcFang": "オークの牙",
+      "archerFeather": "弓手の羽",
+      "ghostCloth": "幽霊の布",
+      "flameHeart": "フレイムハート",
+      "mysticFrozen": "ミスティックフローズン",
+      "roughWind": "ラフウィンド",
+      "greatNature": "グレイトネイチャ",
+      "sacredWater": "聖水",
+      "starCrumb": "星のかけら",
+      "baphometHorn": "バフォメットの角"
+    },
+    "effects": {
+      "poringGel": "最大HP +2%",
+      "lunaticFur": "移動速度 +2%",
+      "thiefBugShell": "防具値 +0.5",
+      "sporeDust": "回収半径 +3%",
+      "orcFang": "物理スキルダメージ +3%",
+      "archerFeather": "投射物スキルダメージ +3%",
+      "ghostCloth": "魔法スキルダメージ +3%",
+      "flameHeart": "火属性スキルダメージ +3%",
+      "mysticFrozen": "水属性スキルダメージ +3%",
+      "roughWind": "風属性スキルダメージ +3%",
+      "greatNature": "地属性スキルダメージ +3%",
+      "sacredWater": "聖属性スキルダメージ +3%",
+      "starCrumb": "調整可能なスキル半径 +3%",
+      "baphometHorn": "近接スキルダメージ +3%"
+    },
+    "words": {
+      "dawnGuard": {
+        "name": "暁の守り",
+        "effect": "最大HP +4%"
+      },
+      "forestStride": {
+        "name": "森の足取り",
+        "effect": "移動速度 +4%、回収半径 +4%"
+      },
+      "emberPulse": {
+        "name": "熾火の鼓動",
+        "effect": "火属性スキルダメージ +8%"
+      },
+      "iceBoundary": {
+        "name": "霜の境界",
+        "effect": "水属性スキルの調整可能な半径 +10%"
+      },
+      "windFeather": {
+        "name": "疾風の羽",
+        "effect": "指定スキルの主投射物が使用ごとに1個増加"
+      },
+      "breakRanks": {
+        "name": "陣崩し",
+        "effect": "近接スキルダメージ +10%"
+      },
+      "earthBulwark": {
+        "name": "大地の防壁",
+        "effect": "防具値 +1.5、最大HP +4%"
+      },
+      "sacredPact": {
+        "name": "聖なる契約",
+        "effect": "聖属性ダメージ +8%、スキル回復量 +8%"
+      },
+      "spiritPact": {
+        "name": "精霊の契約",
+        "effect": "召喚体の能動攻撃ダメージ +10%"
+      },
+      "starTide": {
+        "name": "星の潮",
+        "effect": "調整可能な範囲スキル半径 +12%、クールダウン短縮 4%"
+      }
+    }
   }
 }

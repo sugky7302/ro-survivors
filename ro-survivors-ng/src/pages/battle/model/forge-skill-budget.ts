@@ -53,7 +53,7 @@ export function forgeProjectileCounts(base: number, cards: number, gear: number,
 
 /** 檢查混合效果的每項條件。元素標籤只採當次事件的屬性。 */
 function matches(effect: ForgeSkillEffect, spec: ActiveSkillSpec, element: string): boolean {
-  if (!Number.isFinite(effect.value) || effect.value <= 0) return false;
+  if (!Number.isFinite(effect.value) || effect.value <= 0 || (effect.requiresRadius && !canForgeAdjustRadius(spec))) return false;
   if (effect.stat === ForgeSkillEffectKind.Element) {
     if (effect.skill !== element || !ELEMENT_TAGS.has(element)) return false;
   } else if (effect.skill && effect.skill !== spec.id) {
@@ -70,6 +70,7 @@ export function forgeSkillEffects(effects: readonly ForgeSkillEffect[], spec: Ac
     if (!matches(effect, spec, element)) continue;
     switch (effect.stat) {
       case ForgeSkillEffectKind.Element:
+      case ForgeSkillEffectKind.ShapeDamage:
         sum.damage += effect.value;
         break;
       case ForgeSkillEffectKind.Summon:

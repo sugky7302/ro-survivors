@@ -57,10 +57,13 @@ export interface RunSnapshotV1 {
   readonly v: 1;
   /** 既有存檔沒有欄位，續玩沿用舊戰鬥規則。 */
   readonly overflowRules?: 1;
+  /** 保留同局的結算識別碼，續玩仍用原值。 */
+  readonly runId?: string;
   /** 新制戰鬥保存入場裝備，續玩時使用同一份孔位和詞條。 */
   readonly forgeLoadout?: {
     readonly equipped: Readonly<Record<string, string>>;
     readonly gear: readonly JsonRecord[];
+    readonly runeWordChoice?: { readonly uid: string | null; readonly skill?: 'arrow_repel' | 'shuriken' };
   };
   readonly cheat?: RunCheatState;
   readonly savedAt?: number;
@@ -146,6 +149,7 @@ export function isRunSnapshotV1(value: unknown, isStage: (id: string) => boolean
         !['str', 'agi', 'vit', 'int', 'dex', 'luk'].includes(id) || typeof n !== 'number' || !Number.isFinite(n));
       return typeof field !== 'number' || !Number.isFinite(field) || field < 0;
     }))) return false;
+  if (value['runId'] !== undefined && typeof value['runId'] !== 'string') return false;
   const loadout = value['forgeLoadout'];
   if (loadout !== undefined && (!isRecord(loadout) || !isRecord(loadout['equipped']) ||
       !Object.values(loadout['equipped']).every((uid) => typeof uid === 'string') ||

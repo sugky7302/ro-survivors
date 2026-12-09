@@ -27,6 +27,7 @@ export interface ForgeSocketGear {
 /** 下一孔的位置、資格與費用。沒有材料 ID 表示使用符文碎片。 */
 export interface ForgeSocketQuote {
   readonly kind: ForgeSocketKind;
+  readonly quality: ForgeQuality;
   readonly opened: number;
   readonly limit: number;
   readonly count: number;
@@ -74,9 +75,9 @@ export function quoteForgeSocket(gear: ForgeSocketGear, kind: ForgeSocketKind): 
   const limit = forgeSocketLimit(quality, slot, kind);
   const next = opened + 1;
   switch (kind) {
-    case ForgeSocketKind.Card: return { kind, opened, limit, count: 1, zeny: 120 * next, material: 1011 };
-    case ForgeSocketKind.Jewel: return { kind, opened, limit, count: 1, zeny: 300 * next, material: slot === GearSlotKind.Weapon ? 984 : 985 };
-    case ForgeSocketKind.Rune: return { kind, opened, limit, count: 2 * next, zeny: 400 * next };
+    case ForgeSocketKind.Card: return { kind, quality, opened, limit, count: 1, zeny: 120 * next, material: 1011 };
+    case ForgeSocketKind.Jewel: return { kind, quality, opened, limit, count: 1, zeny: 300 * next, material: slot === GearSlotKind.Weapon ? 984 : 985 };
+    case ForgeSocketKind.Rune: return { kind, quality, opened, limit, count: 2 * next, zeny: 400 * next };
   }
 }
 

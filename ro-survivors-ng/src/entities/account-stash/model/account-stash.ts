@@ -39,6 +39,10 @@ export interface AccountStashV1 {
   readonly runeFragments?: number;
   /** 單機存檔保存從裝備卸下的符文。 */
   readonly runes?: Readonly<Record<string, number>>;
+  /** 首次取得的符文。符文用完時仍保留圖鑑。 */
+  readonly runeCatalog?: readonly string[];
+  /** 隨庫存結算保存的全帳號局識別碼。 */
+  readonly runeRewardedRuns?: readonly string[];
 }
 
 export interface AccountStash extends AccountStashV1 {
@@ -73,7 +77,11 @@ export function isAccountStashV1(value: unknown): value is AccountStashV1 {
     return map === undefined || (isRecord(map) && Object.values(map).every(isCount));
   }) && ['kafra', 'dust', 'zeny', 'runeFragments'].every((key) => value[key] === undefined || isCount(value[key])) &&
     (value['inventory'] === undefined || (Array.isArray(value['inventory']) && value['inventory'].every(isGearInstance))) &&
-    (value['unlocks'] === undefined || Array.isArray(value['unlocks']));
+    (value['unlocks'] === undefined || Array.isArray(value['unlocks'])) &&
+    ['runeCatalog', 'runeRewardedRuns'].every((key) => {
+      const entries = value[key];
+      return entries === undefined || (Array.isArray(entries) && entries.every((entry) => typeof entry === 'string'));
+    });
 }
 
 /** 補齊帳號庫存的預設值，保留裝備實例上的精煉狀態。 */

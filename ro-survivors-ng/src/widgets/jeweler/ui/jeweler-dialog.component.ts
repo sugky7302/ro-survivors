@@ -17,8 +17,18 @@ import type { AccountStash, EquipmentReference, GearInstance } from '@entities/a
 import { getCardById, getExpandedCardById } from '@entities/card';
 import type { Character } from '@entities/character';
 import { JobId } from '@entities/job';
+import { getJobLineage } from '@entities/talent';
+import { ACTIVE_SKILL_SPECS, getJobSkillPool } from '@entities/skill';
 import {
   ForgeSocketKind,
+  WIND_FEATHER_SKILLS,
+  RUNES,
+  activeRuneWord,
+  equippedRuneWords,
+  isRuneId,
+  matchRuneWord,
+  possibleRuneWords,
+  type WindFeatherSkill,
   FORGE_SOCKET_REMOVAL_COST,
   forgeSocketContents,
   formatItemDisplayName,
@@ -78,6 +88,8 @@ export type JewelerTab = 'set' | 'craft' | 'break';
 
 export interface JewelerChangeEvent {
   readonly stash: AccountStash;
+  /** 啟用符文之語時，同一事件保存角色選擇。 */
+  readonly character?: Character;
 }
 
 /** 各寶石顏色的顯示翻譯 key。 */
@@ -200,13 +212,70 @@ interface PendingSocketRemoval {
                       </div>
                     }
                   </div>
+                  @if (matchedWord(); as word) {
+                    <div class="forge-word" data-rune-word>
+                      <strong class="quality-name" [attr.data-quality]="word.quality">
+                        {{ word.nameKey | translate }}
+                      </strong>
+                      <small>{{ (activeWord()?.uid === gear.uid ? 'equipment.rune.active' : 'equipment.rune.inactive') | translate }}</small>
+                      <div>{{ word.effectKey | translate }}</div>
+                      @if (word.assignsSkill && activeWord()?.uid === gear.uid) {
+                        @if (character().runeWordChoice?.skill; as skill) {
+                          <small>{{ ('equipment.rune.' + (windSkills().includes(skill) ? 'waitSkill' : 'invalidSkill')) | translate:
+                            { skill: skillName(skill) } }}</small>
+                        } @else {
+                          <small>{{ 'equipment.rune.chooseSkill' | translate }}</small>
+                        }
+                      }
+                    </div>
+                  }
+                  @if (recipePreviews().length) {
+                    <details>
+                      <summary>{{ 'equipment.rune.possible' | translate }}</summary>
+                      @for (entry of recipePreviews(); track entry.word.id) {
+                        <p>
+                          <strong>{{ entry.word.nameKey | translate }}</strong>
+                          <span> · {{ 'equipment.rune.missing' | translate: { runes: entry.missing.join(' → ') } }}</span>
+                        </p>
+                      }
+                    </details>
+                  }
+                  @if (equippedWords().length || character().runeWordChoice) {
+                    <form (submit)="saveActivation($event)">
+                      <fieldset>
+                        <legend>{{ 'equipment.rune.activation' | translate }}</legend>
+                        <label for="forge-word-choice">{{ 'equipment.rune.chooseWord' | translate }}</label>
+                        <select id="forge-word-choice" name="rune-word" #wordChoice
+                          (change)="selectActivation(wordChoice.value)">
+                          <option value="" [selected]="!activationUid()">{{ 'equipment.rune.off' | translate }}</option>
+                          @for (entry of equippedWords(); track entry.uid) {
+                            <option [value]="entry.uid" [selected]="activationUid() === entry.uid">{{ entry.word.nameKey | translate }}</option>
+                          }
+                        </select>
+                        @if (activationWord()?.word?.assignsSkill) {
+                          <label for="forge-word-skill">{{ 'equipment.rune.chooseSkill' | translate }}</label>
+                          <select id="forge-word-skill" name="rune-skill" required #skillChoice
+                            (change)="assignSkill(skillChoice.value)">
+                            <option value="" [selected]="!assignment()">{{ 'equipment.rune.chooseSkill' | translate }}</option>
+                            @for (id of windSkills(); track id) {
+                              <option [value]="id" [selected]="assignment() === id">{{ skillName(id) }}</option>
+                            }
+                          </select>
+                        }
+                        <button type="submit" roButton size="small" data-rune-activate>{{ 'equipment.rune.saveChoice' | translate }}</button>
+                      </fieldset>
+                    </form>
+                  }
                   @if (forgeHole(); as hole) {
-                    @if (hole.value === null && hole.kind !== socketKind.Rune) {
+                    @if (hole.value === null) {
                       <div class="sub-head">{{ 'equipment.sockets.insert' | translate }}</div>
                       <div class="jewel-list">
                         @for (entry of forgeChoices(); track entry.value) {
                           <button type="button" class="jewel-row" (click)="insert(gear, hole, entry.value)">
-                            <span class="j-name">{{ entry.label }}</span>
+                            <span class="j-name">{{ entry.label }}
+                              @if (entry.rune) { <small>{{ entry.rune | translate }}</small> }
+                              @if (entry.preview) { <small>{{ entry.preview.nameKey | translate }}</small> }
+                            </span>
                             <span class="j-qty">×{{ entry.count }}</span>
                           </button>
                         } @empty {
@@ -518,6 +587,9 @@ interface PendingSocketRemoval {
     }
 
     .cand-list,
+    .forge-word { margin-block: 8px; }
+    .forge-word small, .j-name small { margin-inline-start: 6px; }
+    fieldset select { margin-inline: 6px; font: inherit; }
     .forge-holes { display: grid; gap: 5px; margin-block: 8px; }
     .forge-hole { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .forge-hole button[aria-pressed="true"] { outline: 2px solid var(--ro-green); }
@@ -818,8 +890,6 @@ export class JewelerDialogComponent {
   readonly removalIds = signal<readonly string[]>([]);
   /** 確認中使用的原始拆卸內容。 */
   readonly pendingRemoval = signal<PendingSocketRemoval | null>(null);
-  /** 孔位種類及費用提供給範本。 */
-  readonly socketKind = ForgeSocketKind;
   /** 每一件鑲嵌物的拆卸費。 */
   readonly removalPrice = FORGE_SOCKET_REMOVAL_COST;
 
@@ -837,6 +907,76 @@ export class JewelerDialogComponent {
     return holes.find(({ id }) => id === this.forgeHoleId()) ?? holes[0];
   });
 
+  /** 依穿戴欄位排序顯示可啟用的配方。 */
+  readonly equippedWords = computed(() => equippedRuneWords(this.character().equipped, this.stash().inventory));
+  /** 顯示已實際啟用的配方，與暫存的選單不同。 */
+  readonly activeWord = computed(() => activeRuneWord(
+    this.character().equipped, this.stash().inventory, this.character().runeWordChoice));
+  /** 顯示所選裝備已完成的配方。 */
+  readonly matchedWord = computed(() => {
+    const gear = this.selectedGear();
+    return gear && matchRuneWord(gear);
+  });
+  /** 列出仍能依孔序完成的配方及缺少的符文。 */
+  readonly recipePreviews = computed(() => {
+    const gear = this.selectedGear();
+    return gear ? possibleRuneWords(gear).filter((word) => word.id !== this.matchedWord()?.id).map((word) => ({
+      word, missing: word.runes.filter((id, index) => gear.runes?.[index] !== id)
+        .map((id) => this.i18n.t(RUNES[id].nameKey)),
+    })) : [];
+  });
+  /** 選擇先保存在視窗，直到玩家送出。 */
+  readonly requestedUid = signal<string | undefined>(undefined);
+  /** 疾風翎所選技能需再次通過配戴和職業檢查。 */
+  readonly requestedSkill = signal<WindFeatherSkill | undefined>(undefined);
+  /** 保留同一個啟用選項的既有技能。 */
+  readonly activationUid = computed(() => this.requestedUid() ?? this.activeWord()?.uid ?? '');
+  /** 找出目前編輯中的配方。 */
+  readonly activationWord = computed(() => this.equippedWords().find(({ uid }) => uid === this.activationUid()));
+  /** 找出目前編輯中的技能。 */
+  readonly assignment = computed(() => this.requestedSkill() ??
+    (this.activationUid() === this.character().runeWordChoice?.uid ? this.character().runeWordChoice?.skill : undefined));
+  /** 疾風翎只列出當前職業與武器可用的技能。 */
+  readonly windSkills = computed(() => {
+    const c = this.character();
+    const weapon = this.stash().inventory.find(({ uid }) => uid === c.equipped['weapon']);
+    const weaponType = weapon && getEquipmentById(weapon.itemId)?.wtype;
+    return WIND_FEATHER_SKILLS.filter((id) => {
+      const spec = ACTIVE_SKILL_SPECS[id];
+      return spec && weaponType && getJobLineage(c.promotion ?? c.job).some((job) => getJobSkillPool(job).includes(id)) &&
+        (!spec.weapons || spec.weapons.includes(weaponType));
+    });
+  });
+
+  /** 用語系的技能名稱顯示已指派項目。 */
+  skillName(id: WindFeatherSkill): string {
+    return this.i18n.t(`skill.${localeKeySegment(id)}.name`);
+  }
+
+  /** 切換配方時清除其他配方的暫存技能。 */
+  selectActivation(uid: string): void {
+    this.requestedUid.set(uid);
+    this.requestedSkill.set(undefined);
+  }
+
+  /** 暫存目前職業可用的技能。 */
+  assignSkill(value: string): void {
+    this.requestedSkill.set(this.windSkills().find((id) => id === value));
+  }
+
+  /** 儲存唯一啟用項。選擇關閉時明確保存 null。 */
+  saveActivation(event: Event): void {
+    event.preventDefault();
+    const entry = this.activationWord();
+    const skill = this.assignment();
+    if ((this.activationUid() && !entry) ||
+        (entry?.word.assignsSkill && (!skill || !this.windSkills().includes(skill)))) return;
+    const runeWordChoice = { uid: entry?.uid ?? null, ...(entry?.word.assignsSkill && { skill }) };
+    this.stashChanged.emit({ stash: this.stash(), character: { ...this.character(), runeWordChoice } });
+    this.requestedUid.set(undefined);
+    this.requestedSkill.set(undefined);
+  }
+
   /** 只列出可鑲入目前空孔的已持有物件。 */
   readonly forgeChoices = computed(() => {
     const gear = this.selectedGear();
@@ -844,11 +984,15 @@ export class JewelerDialogComponent {
     if (!gear || !hole || hole.value !== null) return [];
     const character = this.character();
     const stock = hole.kind === ForgeSocketKind.Card ? this.stash().cards
-      : hole.kind === ForgeSocketKind.Jewel ? this.stash().jewels ?? {} : {};
+      : hole.kind === ForgeSocketKind.Jewel ? this.stash().jewels ?? {} : this.stash().runes ?? {};
     return Object.entries(stock).flatMap(([key, count]) => {
       const value = hole.kind === ForgeSocketKind.Card ? Number(key) : key;
-      return count > 0 && canInsertForgeSocket(gear, hole, value, character.promotion ?? character.job)
-        ? [{ value, count, label: this.socketName({ ...hole, value }) }] : [];
+      if (count <= 0 || !canInsertForgeSocket(gear, hole, value, character.promotion ?? character.job)) return [];
+      const rune = hole.kind === ForgeSocketKind.Rune && isRuneId(value) ? value : undefined;
+      const preview = rune ? matchRuneWord({
+        ...gear, runes: gear.runes?.map((id, index) => index === hole.index ? rune : id),
+      }) : undefined;
+      return [{ value, count, label: this.socketName({ ...hole, value }), rune: rune ? RUNES[rune].effectKey : undefined, preview }];
     });
   });
 
@@ -863,9 +1007,12 @@ export class JewelerDialogComponent {
   /** 顯示這一批拆卸的總費用。 */
   readonly removalCost = computed(() => forgeSocketRemovalCost(this.markedHoles()));
 
-  /** 翻譯鑲入的卡片、寶石或空孔。已保存的符文使用其 ID。 */
+  /** 翻譯鑲入的卡片、寶石或空孔。未知符文仍能從舊存檔拆卸。 */
   socketName({ kind, value }: ForgeHoleRow): string {
     if (value === null) return this.i18n.t('equipment.sockets.empty');
+    if (kind === ForgeSocketKind.Rune) {
+      return this.i18n.t(isRuneId(value) ? RUNES[value].nameKey : 'equipment.rune.unknown');
+    }
     if (kind === ForgeSocketKind.Jewel && typeof value === 'string') return this.formatJewelLabel(value);
     if (kind === ForgeSocketKind.Card && typeof value === 'number') {
       const card = getCardById(value) ?? getExpandedCardById(value);

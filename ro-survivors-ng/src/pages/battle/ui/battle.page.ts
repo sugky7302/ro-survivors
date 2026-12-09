@@ -759,6 +759,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       };
       this.baseInitConfig = baseInit;
       this.simulator = createBattleSimulator();
+      if (resume && snapshot?.runId) this.runSettleId = snapshot.runId;
       this.state = resume && snapshot ? this.simulator.fromSnapshot(snapshot, baseInit) : this.simulator.init(baseInit);
       this.lastCheckpoint = this.state.wave.elapsedMs;
       this.syncState();
@@ -1334,7 +1335,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private checkpoint(showError = false): boolean {
     if (!this.simulator || !this.characterId || !this.captureAllowed()) return false;
     try {
-      this.runs.suspend(this.characterId, this.simulator.toSnapshot());
+      this.runs.suspend(this.characterId, { ...this.simulator.toSnapshot(), runId: this.runSettleId });
       return true;
     } catch {
       if (showError) this.error.set('battle.ui.couldnTSaveTheChanges');

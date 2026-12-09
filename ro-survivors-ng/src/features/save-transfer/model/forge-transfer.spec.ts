@@ -27,7 +27,7 @@ function memory(account: unknown = { inventory: [gear] }): StoragePort {
 
 describe('裝備存檔投影與完整備份', () => {
   it('相容投影限制品質、精煉、詞條及裝備孔位，在匯出副本回填鑲嵌物', () => {
-    const storage = memory({ inventory: [gear], runeFragments: 4, runes: { poringGel: 1 } });
+    const storage = memory({ inventory: [gear], runeFragments: 4, runes: { poringGel: 1 }, runeCatalog: ['poringGel'], runeRewardedRuns: ['settled'] });
     const raw = storage.read(ACCOUNT_STASH_STORAGE_KEY);
     const { save, differences } = previewTransferSave(storage, now);
     const account = save.data[ACCOUNT_STASH_STORAGE_KEY];
@@ -36,7 +36,7 @@ describe('裝備存檔投影與完整備份', () => {
         affixes: [{stat: 'str', value: 3}, {stat: 'dex', value: 3}, {stat: 'armor', value: 1.2}] }],
       cards: { 4002: 1 }, jewels: { 'blue-1': 1 },
     });
-    expect(JSON.stringify(account)).not.toMatch(/"forge"|"runes"|"runeFragments"/);
+    expect(JSON.stringify(account)).not.toMatch(/"forge"|"runes"|"runeFragments"|"runeCatalog"|"runeRewardedRuns"/);
     expect(differences).toMatchObject([{ uid: gear.uid, fromQuality: 6, toQuality: 4, fromRefine: 15, toRefine: 10 }]);
     expect(readTransferSave(JSON.stringify(save))).toEqual(JSON.parse(JSON.stringify(save)));
     expect(storage.read(ACCOUNT_STASH_STORAGE_KEY)).toBe(raw);
@@ -53,7 +53,7 @@ describe('裝備存檔投影與完整備份', () => {
       },
     };
     expect(readForgeState(pending)?.pending).toBeDefined();
-    const savedAccount = { inventory: [pending], runeFragments: 4, runes: { poringGel: 1 } };
+    const savedAccount = { inventory: [pending], runeFragments: 4, runes: { poringGel: 1 }, runeCatalog: ['poringGel'], runeRewardedRuns: ['settled'] };
     const source = memory(savedAccount);
     expect(() => previewTransferSave(source, now)).toThrow();
     const full = createFullTransferSave(source, now);
