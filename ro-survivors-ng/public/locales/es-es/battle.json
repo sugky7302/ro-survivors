@@ -41,10 +41,10 @@
     "speedMult": "Velocidad",
     "pickupRadius": "Recogida",
     "flee": "Evasión",
-    "doubleChance": "Prob. de lanzamiento múltiple"
+    "doubleChance": "Prob. de doble lanzamiento"
   },
   "overflow": {
-    "basicCritical": "Niveles de crítico del ataque básico",
+    "basicCritical": "Rendimiento de crítico",
     "unavailable": "No se aplica",
     "critical": "Niveles de crítico",
     "normalHit": "Normal {chance}",
@@ -54,6 +54,7 @@
     "perSecond": "{rate}/s",
     "attackDamage": "Exceso de velocidad de ataque",
     "multicast": "Distribución de lanzamientos",
+    "multicastYield": "Rendimiento de doble lanzamiento",
     "castCount": "{count} lanzamientos {chance}",
     "expectedCasts": "Lanzamientos esperados",
     "casts": "{count}"

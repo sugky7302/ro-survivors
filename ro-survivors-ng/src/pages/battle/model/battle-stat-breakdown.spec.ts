@@ -7,7 +7,7 @@ import {
   type Character,
 } from '@entities/character';
 
-import { buildBattleStatBreakdown, STAT_BREAKDOWN_KEYS } from './battle-stat-breakdown';
+import { buildBattleStatBreakdown, formatCriticalYield, formatDoubleCastYield, STAT_BREAKDOWN_KEYS } from './battle-stat-breakdown';
 import { computeBattleStats } from './player-init';
 
 function makeCharacter(): { readonly character: Character; readonly stash: AccountStash } {
@@ -123,5 +123,20 @@ describe('角色資訊分項（使用者 2026-12-08）', () => {
     }
     // 沒有任何加成時，傷害加成顯示 0%。
     expect(rows.find((row) => row.key === 'damageMult')?.total).toBe(0);
+  });
+
+  it('暴擊效益只列機率大於 0 的階，以「倍率x．機率%」由高倍率到低倍率', () => {
+    expect(formatCriticalYield(0.036, 1.5, 'zh-TW')).toBe('1.5x．3.6%');
+    expect(formatCriticalYield(1.5, 1.5, 'zh-TW')).toBe('1.5x．50% | 2.5x．50%');
+    // 倍率最多兩位小數並去掉多餘的 0。
+    expect(formatCriticalYield(1.5, 1.75, 'zh-TW')).toBe('1.75x．50% | 2.92x．50%');
+  });
+
+  it('雙重詠唱效益只列機率大於 0 的 2x／3x／4x，全部為 0 顯示「—」', () => {
+    expect(formatDoubleCastYield(0.35, 'zh-TW')).toBe('2x．35%');
+    expect(formatDoubleCastYield(2.5, 'zh-TW')).toBe('3x．50% | 4x．50%');
+    expect(formatDoubleCastYield(0, 'zh-TW')).toBe('—');
+    // 機率最多一位小數。
+    expect(formatDoubleCastYield(0.333, 'zh-TW')).toBe('2x．33.3%');
   });
 });

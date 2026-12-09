@@ -30,7 +30,7 @@
     "meatHeal": "肉的治療量",
     "flee": "迴避",
     "cap50": "上限 50%",
-    "critical": "爆擊",
+    "critical": "暴擊",
     "label303PorLuk": "3% + 每點 LUK 0.3%",
     "thisBuildSpendsB0BStatusPointsItNeedsBBaseLv1": "這個配置花費 <b>{0}</b> 素質點數：需要 <b>基本 Lv {1}</b>。",
     "notEvenLevel99IsEnough": "（連 99 級都不夠！）",
@@ -60,7 +60,7 @@
     "baseX7b47361a": "基礎",
     "scalesWith": "成長依據",
     "usesTheStatsFromTheStatsCalculatorItIsAnEstim": "使用素質計算機中的素質。這只是估算：忽略標記、增益、具特殊效果的天賦與目標弱點。",
-    "criticalAndDoubleCast": "爆擊與雙重詠唱",
+    "criticalAndDoubleCast": "暴擊與雙重詠唱",
     "doubleCastMakesASkillOrAttackFireTwiceInARowW": "雙重詠唱讓技能或攻擊連續發動兩次，且不消耗額外冷卻。",
     "manyStatsDonTAddUpLinearlyTheFirstPointsAreWo": "許多數值並非線性相加：前幾點很值錢，後面越來越少。沒有任何配置能靠堆一種東西破壞遊戲，所以平均分配通常比較划算。",
     "interactiveCurves": "互動曲線",
@@ -85,7 +85,7 @@
     "notes": "備註",
     "meleeBasicAttackXd6020f17": "近戰普通攻擊",
     "whatAddsAndWhatChains": "哪些相加、哪些相乘",
-    "damageCritHpOrAreaBonusesFromDifferentSources": "來自不同來源的傷害、爆擊、HP 或範圍加成會先<b>相加</b>再套用。冷卻縮減與詠唱速度也會相加，但之後會經過其曲線。冷卻類寶箱道具會連乘：−16% 與 −12% 讓冷卻變成 74%，而不是 72%。",
+    "damageCritHpOrAreaBonusesFromDifferentSources": "來自不同來源的傷害、暴擊、HP 或範圍加成會先<b>相加</b>再套用。冷卻縮減與詠唱速度也會相加，但之後會經過其曲線。冷卻類寶箱道具會連乘：−16% 與 −12% 讓冷卻變成 74%，而不是 72%。",
     "diminishingReturns": "收益遞減",
     "whatTheRunAddsCountsInFullUpToAThresholdPastI": "本局獲得的加成在門檻以內全額計算；超過門檻後，每一點效果遞減，總值會接近上限但永遠不會到達。各技能的升級卡片合併計算；每張寶箱卡片與每個被動技能各自單獨計算，各有自己的曲線；裝備、天賦與 Deity 永遠全額計算。範圍另外計算：本局所得（寶箱、被動技能、卡片與 Deity）合計後只經過一條曲線，裝備與天賦則另外全額疊加。",
     "source": "來源",
@@ -406,9 +406,9 @@
     "expGranted": "獲得經驗",
     "gearAtk": "裝備 ATK",
     "gearMatk": "裝備 MATK",
-    "baseCrit": "基礎爆擊",
+    "baseCrit": "基礎暴擊",
     "perLukPoint": "每點 LUK",
-    "baseCritDamage": "基礎爆擊傷害",
+    "baseCritDamage": "基礎暴擊傷害",
     "doubleCastPerDex": "每點 DEX 雙重詠唱",
     "doubleCastPerLuk": "每點 LUK 雙重詠唱",
     "matk": "MATK",
@@ -446,7 +446,7 @@
     "eachSkillSLevelUpCards": "各技能的升級卡片",
     "poisonDamage": "毒傷害",
     "chestsAndPassives": "寶箱與被動技能",
-    "criticalDamage": "爆擊傷害",
+    "criticalDamage": "暴擊傷害",
     "everythingFromTheRunTogether": "本局所有來源合計",
     "monsterHit": "怪物打擊",
     "armor": "護甲",
@@ -466,7 +466,7 @@
     "dex": "DEX",
     "dexterityShorterCastsInstantAt100DexForSingle": "靈巧：縮短詠唱（單體 100 DEX、範圍 150 DEX 時瞬發）。每點 +0.1% 雙重詠唱；遠程職業每點另 +3 ATK。",
     "luk": "LUK",
-    "luck03Crit01FleeAnd005DoubleCastPerPoint": "幸運：每點 +0.3% 爆擊、+0.1% 迴避與 +0.05% 雙重詠唱。",
+    "luck03Crit01FleeAnd005DoubleCastPerPoint": "幸運：每點 +0.3% 暴擊、+0.1% 迴避與 +0.05% 雙重詠唱。",
     "baseDamage": "基礎傷害",
     "theSkillSOwnValueItNeverChangesDuringTheRun": "技能本身的數值：本局中不會改變",
     "label1Mejoras": "× (1 + 強化)",
@@ -477,8 +477,8 @@
     "damageBonusesFromGearChestsAndTalentsRunLevel": "來自裝備、寶箱與天賦的傷害加成，× 本局等級，× 增益",
     "label90110": "× 90–110%",
     "randomVarianceOfEveryHit": "每一擊的隨機浮動",
-    "criticalXec4bce5a": "× 爆擊",
-    "siEsCritico16DeBaseMasElDanoCriticoQueSumes": "爆擊時：基礎 ×1.6，再加上你額外的爆擊傷害",
+    "criticalXec4bce5a": "× 暴擊",
+    "siEsCritico16DeBaseMasElDanoCriticoQueSumes": "暴擊時：基礎 ×1.6，再加上你額外的暴擊傷害",
     "target": "× 目標",
     "bossesElitesUndeadMarkedPoisonedPetrifiedTarg": "頭目、菁英、不死族、被標記、中毒、石化的目標…",
     "element": "× 屬性",
@@ -516,7 +516,7 @@
     "label0Int": "+{0} INT",
     "label0Dex": "+{0} DEX",
     "label0Luk": "+{0} LUK",
-    "label0DeCritico": "+{0}% 爆擊",
+    "label0DeCritico": "+{0}% 暴擊",
     "label0DeDano": "+{0}% 傷害",
     "label0HpMaximo": "+{0} 最大 HP",
     "label0DeCeleridad": "+{0} 冷卻縮減",
@@ -820,7 +820,7 @@
       "description": "對最近的敵人施以兩記雙手劍重擊並將其擊飛：其後方的敵人受到該擊 60% 的傷害並被擊退。"
     },
     "spearQuicken": {
-      "description": "10 秒內：+25 冷卻縮減與 +4% 爆擊。"
+      "description": "10 秒內：+25 冷卻縮減與 +4% 暴擊。"
     },
     "shieldCharge": {
       "description": "持盾衝向最近的敵人：大嘴鳥向前猛衝，擊中、推開並可能暈眩直線上的所有敵人。需要盾牌。"
@@ -940,7 +940,7 @@
       "description": "對最近的敵人施以毀滅性的終結一擊：爆裂並傷害周圍所有敵人。"
     },
     "fury": {
-      "description": "釋放氣勢：12 秒內 +10% 爆擊與 +10 冷卻縮減。"
+      "description": "釋放氣勢：12 秒內 +10% 暴擊與 +10 冷卻縮減。"
     },
     "asuraStrike": {
       "description": "將全部的氣集中在一記兇猛的拳頭，打向射程內最強的敵人。"
@@ -1094,8 +1094,8 @@
     "eArea": "範圍秘藥",
     "eArmor": "護甲秘藥",
     "eCast": "詠唱秘藥",
-    "eCrit": "爆擊秘藥",
-    "eCritdmg": "爆擊傷害秘藥",
+    "eCrit": "暴擊秘藥",
+    "eCritdmg": "暴擊傷害秘藥",
     "eDmg": "傷害秘藥",
     "eDodge": "迴避秘藥",
     "eDot": "持續傷害秘藥",
@@ -1137,7 +1137,7 @@
     "4001": {
       "bonuses": {
         "0": "+3% 迴避",
-        "1": "+2% 爆擊"
+        "1": "+2% 暴擊"
       }
     },
     "4002": {
@@ -1158,7 +1158,7 @@
     },
     "4006": {
       "bonuses": {
-        "0": "+3% 爆擊",
+        "0": "+3% 暴擊",
         "1": "+2% 迴避"
       }
     },
@@ -1212,7 +1212,7 @@
     "4019": {
       "bonuses": {
         "0": "+3% 傷害",
-        "1": "+1% 爆擊"
+        "1": "+1% 暴擊"
       }
     },
     "4020": {
@@ -1251,7 +1251,7 @@
     },
     "4026": {
       "bonuses": {
-        "0": "+2% 爆擊",
+        "0": "+2% 暴擊",
         "1": "+2% 傷害"
       }
     },
@@ -1268,7 +1268,7 @@
     "4029": {
       "bonuses": {
         "0": "+3% 傷害",
-        "1": "+2% 爆擊"
+        "1": "+2% 暴擊"
       }
     },
     "4030": {
@@ -1293,7 +1293,7 @@
     },
     "4037": {
       "bonuses": {
-        "0": "+3% 爆擊",
+        "0": "+3% 暴擊",
         "1": "+2% 傷害"
       }
     },
@@ -1420,7 +1420,7 @@
     },
     "4086": {
       "bonuses": {
-        "0": "+5% 爆擊"
+        "0": "+5% 暴擊"
       }
     },
     "4089": {
@@ -1436,7 +1436,7 @@
     },
     "4091": {
       "bonuses": {
-        "0": "+5% 爆擊"
+        "0": "+5% 暴擊"
       }
     },
     "4093": {
@@ -1446,8 +1446,8 @@
     },
     "4094": {
       "bonuses": {
-        "0": "+2% 爆擊",
-        "1": "+5% 爆擊傷害"
+        "0": "+2% 暴擊",
+        "1": "+5% 暴擊傷害"
       }
     },
     "4095": {
@@ -1563,19 +1563,19 @@
     "4155": {
       "bonuses": {
         "0": "+8% 傷害",
-        "1": "+3% 爆擊"
+        "1": "+3% 暴擊"
       }
     },
     "4156": {
       "bonuses": {
-        "0": "+2% 爆擊",
-        "1": "+10% 爆擊傷害"
+        "0": "+2% 暴擊",
+        "1": "+10% 暴擊傷害"
       }
     },
     "4157": {
       "bonuses": {
-        "0": "+2% 爆擊",
-        "1": "+10% 爆擊傷害"
+        "0": "+2% 暴擊",
+        "1": "+10% 暴擊傷害"
       }
     },
     "4159": {
@@ -1586,7 +1586,7 @@
     },
     "4172": {
       "bonuses": {
-        "0": "+20% 爆擊傷害"
+        "0": "+20% 暴擊傷害"
       }
     },
     "4174": {
@@ -1624,7 +1624,7 @@
     "4197": {
       "bonuses": {
         "0": "+6% 迴避",
-        "1": "+3% 爆擊"
+        "1": "+3% 暴擊"
       }
     },
     "4199": {
@@ -1708,13 +1708,13 @@
     "4291": {
       "bonuses": {
         "0": "+8% 傷害",
-        "1": "+3% 爆擊"
+        "1": "+3% 暴擊"
       }
     },
     "4292": {
       "bonuses": {
-        "0": "+2% 爆擊",
-        "1": "+10% 爆擊傷害"
+        "0": "+2% 暴擊",
+        "1": "+10% 暴擊傷害"
       }
     },
     "4296": {
@@ -1781,7 +1781,7 @@
     "4525": {
       "bonuses": {
         "0": "+8% 迴避",
-        "1": "+3% 爆擊"
+        "1": "+3% 暴擊"
       }
     },
     "94147": {
@@ -1792,8 +1792,8 @@
     },
     "95061": {
       "bonuses": {
-        "0": "+4% 爆擊",
-        "1": "+8% 爆擊傷害"
+        "0": "+4% 暴擊",
+        "1": "+8% 暴擊傷害"
       }
     },
     "95062": {
@@ -1847,8 +1847,8 @@
   "gearAffixes": {
     "0": "無",
     "1": "一項主要素質",
-    "2": "一項主要素質 + 爆擊、冷卻縮減或範圍（防具與遠程武器則可能是貫穿）",
-    "3": "兩項主要素質 + 爆擊／冷卻縮減／範圍 + HP／護甲／速度／迴避",
+    "2": "一項主要素質 + 暴擊、冷卻縮減或範圍（防具與遠程武器則可能是貫穿）",
+    "3": "兩項主要素質 + 暴擊／冷卻縮減／範圍 + HP／護甲／速度／迴避",
     "4": "史詩的全部效果，再加上對某一技能 +10–20% 傷害：第 3 階級以前為能使用這件裝備的一轉職業技能；第 4 階級起為能使用它的二轉職業技能。也可能改為每階級 +5% 普通攻擊傷害（第 1 階級 +5%，第 2 階級 +10%……）：普通攻擊算作這件裝備可抽到的技能之一，機率都一樣。",
     "5": "傳說的全部效果，但加成會落在你那一局帶著的其中一個主動技能或普通攻擊上，機率都一樣（只限傳說在這件裝備上可能出現的技能）。"
   },

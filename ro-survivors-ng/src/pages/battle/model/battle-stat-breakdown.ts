@@ -15,7 +15,7 @@
 
 import type { AccountStash } from '@entities/account-stash';
 import type { AchievementProgress, PerkId } from '@entities/achievement';
-import type { Character } from '@entities/character';
+import { overflowCriticalMultiplier, overflowOutcomes, type Character } from '@entities/character';
 import type { PetCollection } from '@entities/pet';
 
 import type { BattlePlayerStats, BattleStatBreakdownRow } from './battle-state';
@@ -135,6 +135,29 @@ export function buildBattleStatBreakdown(input: StatBreakdownInput): readonly Ba
 /** 回傳沒有任何裝備的角色（其他欄位保持不變）。 */
 function withoutEquipment(character: Character): Character {
   return { ...character, equipped: {} };
+}
+
+/** 依語系格式化效益的機率：最多一位小數並去掉多餘的 0。 */
+function yieldPercent(locale: string, chance: number): string {
+  return new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(chance * 100) + '%';
+}
+
+/** 格式化暴擊效益：只列機率大於 0 的暴擊階，以「倍率x．機率%」由低階到高階排列，與雙重詠唱效益一致。 */
+export function formatCriticalYield(critChance: number, critMultiplier: number, locale: string): string {
+  const multFormat = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format;
+  return overflowOutcomes(critChance)
+    .filter(({ count, chance }) => count > 0 && chance > 0)
+    .map(({ count, chance }) =>
+      `${multFormat(overflowCriticalMultiplier(count, critMultiplier))}x．${yieldPercent(locale, chance)}`)
+    .join(' | ');
+}
+
+/** 格式化雙重詠唱效益：只列機率大於 0 的 2x／3x／4x，全部為 0 顯示「—」。 */
+export function formatDoubleCastYield(doubleChance: number, locale: string): string {
+  const parts = overflowOutcomes(doubleChance, 3)
+    .filter(({ count, chance }) => count >= 1 && chance > 0)
+    .map(({ count, chance }) => `${1 + count}x．${yieldPercent(locale, chance)}`);
+  return parts.length ? parts.join(' | ') : '—';
 }
 
 /** 提供給測試與呼叫端的輸入別名，避免直接相依 `ComputeStatsInput` 的欄位順序。 */

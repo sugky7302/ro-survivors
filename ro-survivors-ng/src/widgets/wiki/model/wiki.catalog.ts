@@ -96,7 +96,7 @@ export const WIKI_SECTIONS: readonly WikiSectionMeta[] = [
     keywords: ["Cómo se juega", 'start', 'guide', '入門', '新手', 'inicio', '怎麼玩'],
   },
   { id: 'stats', titleKey: 'wiki.guide.stats', keywords: ["Estadísticas", 'stats', 'str', 'agi', 'vit', 'int', 'dex', 'luk', '素質', '計算機'] },
-  { id: 'damage', titleKey: 'wiki.guide.damageAtkMatk', keywords: ["Daño: ATK y MATK", 'Daño', 'damage', 'atk', 'matk', 'crit', '傷害', '公式', '爆擊'] },
+  { id: 'damage', titleKey: 'wiki.guide.damageAtkMatk', keywords: ["Daño: ATK y MATK", 'Daño', 'damage', 'atk', 'matk', 'crit', '傷害', '公式', '暴擊'] },
   {
     id: 'curves',
     titleKey: 'wiki.guide.diminishingReturnsX948d52c2',

@@ -51,7 +51,7 @@
     "levelup": "{usage} — Sube un nivel y abre el menú de subida de nivel.",
     "chest": "{usage} — Abre el menú de recompensas del cofre.",
     "crit": "{usage} — Fija la probabilidad de crítico en porcentaje. Con un 100 %, el golpe crítico está garantizado.",
-    "double": "{usage} — Fija la probabilidad de lanzamiento múltiple en porcentaje. Con un 100 %, se garantiza un lanzamiento adicional."
+    "double": "{usage} — Fija la probabilidad de doble lanzamiento en porcentaje. Con un 100 %, se garantiza un lanzamiento adicional."
   },
   "combat": {
     "environment": "Entorno",

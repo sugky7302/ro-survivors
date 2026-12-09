@@ -93,6 +93,7 @@ import {
   resolveBattleAreaName,
 } from '../model/battle-view-builders';
 import { buildPlayerStatusHud } from '../model/player-status-hud';
+import { formatCriticalYield, formatDoubleCastYield } from '../model/battle-stat-breakdown';
 import { battleChestCost } from '../model/battle-constants';
 import { buildChestSlots } from '../model/chest-slots.rules';
 import { StoryController, type StoryCommand, type StoryMap } from '../model/story/story-controller';
@@ -1610,28 +1611,39 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     return rows;
   }
 
-  /** 讓技能提示與角色視窗共用相同的有效機率、倍率和次數格式。 */
+  /** 讓技能提示與角色視窗共用相同的有效機率、倍率和次數格式；角色視窗以 yieldFormat 顯示效益格式。 */
   private buildOverflowRows(
     overflow: NonNullable<BattleSkillTooltipStats['overflow']>,
     locale: string,
     criticalLabel = 'battle.overflow.critical',
+    yieldFormat = false,
   ): SkillTooltipRow[] {
     const format = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format;
     const percent = (chance: number) => format(chance * 100) + '%';
-    const critical = overflowOutcomes(overflow.critChance).map(({ count, chance }) =>
-      count === 0
-        ? this.translate.translate('battle.overflow.normalHit', { chance: percent(chance) })
-        : this.translate.translate('battle.overflow.criticalTier', {
-          tier: format(count), chance: percent(chance),
-          multiplier: format(overflowCriticalMultiplier(count, overflow.critMultiplier)),
+    const rows: SkillTooltipRow[] = [];
+
+    if (yieldFormat) {
+      rows.push({
+        label: criticalLabel,
+        value: formatCriticalYield(overflow.critChance, overflow.critMultiplier, locale),
+      });
+    } else {
+      const critical = overflowOutcomes(overflow.critChance).map(({ count, chance }) =>
+        count === 0
+          ? this.translate.translate('battle.overflow.normalHit', { chance: percent(chance) })
+          : this.translate.translate('battle.overflow.criticalTier', {
+            tier: format(count), chance: percent(chance),
+            multiplier: format(overflowCriticalMultiplier(count, overflow.critMultiplier)),
+          }),
+      );
+      rows.push({
+        label: criticalLabel,
+        value: this.translate.translate('battle.overflow.distribution', {
+          raw: percent(overflow.critChance), outcomes: critical.join(' · '),
         }),
-    );
-    const rows: SkillTooltipRow[] = [{
-      label: criticalLabel,
-      value: this.translate.translate('battle.overflow.distribution', {
-        raw: percent(overflow.critChance), outcomes: critical.join(' · '),
-      }),
-    }];
+      });
+    }
+
     if (overflow.attack) {
       rows.push({
         label: 'battle.overflow.attackRate',
@@ -1641,23 +1653,32 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         value: '×' + format(overflow.attack.damageMultiplier),
       });
     }
+
     if (overflow.doubleChance !== undefined) {
       const amounts = overflowOutcomes(overflow.doubleChance, 3);
-      const casts = amounts.map(({ count, chance }) =>
-        this.translate.translate('battle.overflow.castCount', { count: format(1 + count), chance: percent(chance) }));
+      if (yieldFormat) {
+        rows.push({
+          label: 'battle.overflow.multicastYield',
+          value: formatDoubleCastYield(overflow.doubleChance, locale),
+        });
+      } else {
+        const casts = amounts.map(({ count, chance }) =>
+          this.translate.translate('battle.overflow.castCount', { count: format(1 + count), chance: percent(chance) }));
+        rows.push({
+          label: 'battle.overflow.multicast',
+          value: this.translate.translate('battle.overflow.distribution', {
+            raw: percent(overflow.doubleChance), outcomes: casts.join(' · '),
+          }),
+        });
+      }
       const expected = amounts.reduce((sum, { count, chance }) => sum + (1 + count) * chance, 0);
       rows.push({
-        label: 'battle.overflow.multicast',
-        value: this.translate.translate('battle.overflow.distribution', {
-          raw: percent(overflow.doubleChance), outcomes: casts.join(' · '),
-        }),
-      }, {
         label: 'battle.overflow.expectedCasts',
         value: this.translate.translate('battle.overflow.casts', { count: format(expected) }),
       });
     } else {
       rows.push({
-        label: 'battle.overflow.multicast',
+        label: yieldFormat ? 'battle.overflow.multicastYield' : 'battle.overflow.multicast',
         value: this.translate.translate('battle.overflow.unavailable'),
       });
     }
@@ -1844,7 +1865,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     return {
       rows,
       ...(overflow && { metrics: this.buildOverflowRows(
-        overflow, formatLocale(this.translate.locale(), 'interface'), 'battle.overflow.basicCritical',
+        overflow, formatLocale(this.translate.locale(), 'interface'), 'battle.overflow.basicCritical', true,
       ) }),
       characterName: state.player.name,
       jobLabel: job ? this.translate.t(job.statWindowNameKey) : state.player.jobId,

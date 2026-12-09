@@ -208,7 +208,7 @@ describe('battle-view-builders 與 DemoBarComponent 翻譯檢視', () => {
       localeFixtureTranslator('zh-TW'),
       'zh-TW',
     );
-    expect(items[0]?.details).toContain('+5% 爆擊');
+    expect(items[0]?.details).toContain('+5% 暴擊');
   });
 
   it('buildSummaryLootItems 與 buildSummaryDps 正確組裝 5 類戰利品與各技能 DPS', () => {

@@ -41,10 +41,10 @@
     "speedMult": "Move speed",
     "pickupRadius": "Pickup radius",
     "flee": "Flee",
-    "doubleChance": "Multicast chance"
+    "doubleChance": "Double Cast Rate"
   },
   "overflow": {
-    "basicCritical": "Basic attack critical tiers",
+    "basicCritical": "Critical Yield",
     "unavailable": "Not applicable",
     "critical": "Critical tiers",
     "normalHit": "Normal {chance}",
@@ -54,6 +54,7 @@
     "perSecond": "{rate}/s",
     "attackDamage": "Basic attack overflow",
     "multicast": "Cast count distribution",
+    "multicastYield": "Double Cast Yield",
     "castCount": "{count} casts {chance}",
     "expectedCasts": "Expected casts",
     "casts": "{count}"

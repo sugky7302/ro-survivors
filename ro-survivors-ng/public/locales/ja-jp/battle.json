@@ -41,10 +41,10 @@
     "speedMult": "移動速度",
     "pickupRadius": "回収範囲",
     "flee": "回避",
-    "doubleChance": "多重発動率"
+    "doubleChance": "二重詠唱率"
   },
   "overflow": {
-    "basicCritical": "通常攻撃のクリティカル段階",
+    "basicCritical": "クリティカル効率",
     "unavailable": "対象外",
     "critical": "クリティカル段階",
     "normalHit": "通常 {chance}",
@@ -54,6 +54,7 @@
     "perSecond": "{rate} 回／秒",
     "attackDamage": "通常攻撃の超過倍率",
     "multicast": "発動回数の分布",
+    "multicastYield": "二重詠唱効率",
     "castCount": "{count} 回 {chance}",
     "expectedCasts": "期待発動回数",
     "casts": "{count} 回"

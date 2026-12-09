@@ -191,7 +191,7 @@
           "kick": "如滿月般的迴旋踢：傷害並推開周圍所有敵人。"
         }
       },
-      "fury": "釋放氣勢：12 秒內 +10% 爆擊與 +10 冷卻縮減。",
+      "fury": "釋放氣勢：12 秒內 +10% 暴擊與 +10 冷卻縮減。",
       "graffiti": "在一群敵人腳下塗鴉 7 秒：踩到的敵人會減速、受到些許傷害，且受到所有傷害提高 10%。",
       "grand": {
         "cross": "在身邊展開巨大的光之十字：沉重的神聖傷害（對不死與暗屬性有效），但消耗當前 HP 的 8%。"
@@ -310,7 +310,7 @@
       },
       "spear": {
         "boomerang": "擲出長矛：貫穿所有敵人並回到手中。",
-        "quicken": "10 秒內：+25 冷卻縮減與 +4% 爆擊。"
+        "quicken": "10 秒內：+25 冷卻縮減與 +4% 暴擊。"
       },
       "spread": {
         "attack": "霰彈槍轟擊周圍所有敵人。"
@@ -726,7 +726,7 @@
   },
   "fury": {
     "name": "爆氣",
-    "tooltipDescription": "釋放氣勢：12 秒內 +10% 爆擊與 +10 冷卻縮減。",
+    "tooltipDescription": "釋放氣勢：12 秒內 +10% 暴擊與 +10 冷卻縮減。",
     "originalName": "Fury"
   },
   "graffiti": {
@@ -1107,7 +1107,7 @@
   },
   "spearQuicken": {
     "name": "長矛加速術",
-    "tooltipDescription": "10 秒內：+25 冷卻縮減與 +4% 爆擊。",
+    "tooltipDescription": "10 秒內：+25 冷卻縮減與 +4% 暴擊。",
     "originalName": "Spear Quicken"
   },
   "spreadAttack": {

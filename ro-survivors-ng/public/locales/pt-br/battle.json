@@ -41,10 +41,10 @@
     "speedMult": "Velocidade",
     "pickupRadius": "Coleta",
     "flee": "Esquiva",
-    "doubleChance": "Chance de conjuração múltipla"
+    "doubleChance": "Taxa de conjuração dupla"
   },
   "overflow": {
-    "basicCritical": "Níveis de crítico do ataque básico",
+    "basicCritical": "Rendimento de crítico",
     "unavailable": "Não se aplica",
     "critical": "Níveis de crítico",
     "normalHit": "Normal {chance}",
@@ -54,6 +54,7 @@
     "perSecond": "{rate}/s",
     "attackDamage": "Excesso de velocidade de ataque",
     "multicast": "Distribuição de conjurações",
+    "multicastYield": "Rendimento de conjuração dupla",
     "castCount": "{count} conjurações {chance}",
     "expectedCasts": "Conjurações esperadas",
     "casts": "{count}"

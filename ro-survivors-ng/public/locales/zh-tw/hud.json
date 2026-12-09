@@ -21,7 +21,7 @@
     "towerUpgrade": "塔內強化",
     "effect": {
       "damage": "傷害提升",
-      "crit": "爆擊機率提升",
+      "crit": "暴擊機率提升",
       "pierce": "貫穿機率提升",
       "lifesteal": "生命偷取",
       "flee": "迴避提升",

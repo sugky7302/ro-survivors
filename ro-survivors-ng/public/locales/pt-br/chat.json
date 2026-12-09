@@ -51,7 +51,7 @@
     "levelup": "{usage} — Sobe um nível e abre o menu de subida de nível.",
     "chest": "{usage} — Abre o menu de recompensas do baú.",
     "crit": "{usage} — Define a chance crítica em porcentagem. Com 100%, o acerto crítico é garantido.",
-    "double": "{usage} — Define a chance de conjuração múltipla em porcentagem. Com 100%, uma conjuração adicional é garantida."
+    "double": "{usage} — Define a taxa de conjuração dupla em porcentagem. Com 100%, uma conjuração adicional é garantida."
   },
   "combat": {
     "environment": "Ambiente",

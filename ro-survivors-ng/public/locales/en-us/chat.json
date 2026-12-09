@@ -51,7 +51,7 @@
     "levelup": "{usage} — Gain one level and open the level-up menu.",
     "chest": "{usage} — Open the chest reward menu.",
     "crit": "{usage} — Set the critical hit rate as a percentage. At 100%, a hit is guaranteed to crit.",
-    "double": "{usage} — Set the multicast rate as a percentage. At 100%, one extra cast is guaranteed."
+    "double": "{usage} — Set the double cast rate as a percentage. At 100%, one extra cast is guaranteed."
   },
   "combat": {
     "environment": "Environment",
