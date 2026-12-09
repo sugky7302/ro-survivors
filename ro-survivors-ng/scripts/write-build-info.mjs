@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 /**
  * 在 build / start / test 前產生 src/app/build-info.generated.ts，
- * 寫入建置時間 ISO 字串與本專案目前的短 commit hash（取不到 git 時回退為 'dev'）。
+ * 寫入重寫版 SemVer 與短 SHA。歷史不完整時沿用最近一份已發布公告。
  */
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { calculateReleases, readRewriteHistory } from './version-history.mjs';
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const outPath = path.join(rootDir, 'src/app/build-info.generated.ts');
@@ -23,13 +24,20 @@ try {
   commit = 'dev';
 }
 
-const date = new Date().toISOString();
+let version;
+try {
+  version = calculateReleases(readRewriteHistory(rootDir)).at(-1).version;
+} catch {
+  const index = JSON.parse(fs.readFileSync(path.join(rootDir, 'src/features/read-changelog/data/changelog-index.data.json'), 'utf8'));
+  const news = JSON.parse(fs.readFileSync(path.join(rootDir, 'public/locales/en-us/changelog/standalone.json'), 'utf8'));
+  version = news.ngReleases[index.ng[0]].version;
+}
 const content = [
   '// 由 scripts/write-build-info.mjs 自動產生，請勿手動編輯。',
   "import type { AppBuildInfo } from '@shared/ui';",
   '',
   'export const APP_BUILD: AppBuildInfo = {',
-  `  date: ${JSON.stringify(date)},`,
+  `  version: ${JSON.stringify(version)},`,
   `  commit: ${JSON.stringify(commit)},`,
   '};',
   '',
@@ -37,4 +45,4 @@ const content = [
 
 fs.mkdirSync(path.dirname(outPath), { recursive: true });
 fs.writeFileSync(outPath, content, 'utf8');
-console.log(`[build-info] 已寫入 ${path.relative(rootDir, outPath)}（${date} · ${commit}）`);
+console.log(`[build-info] 已寫入 ${path.relative(rootDir, outPath)}（v${version} · ${commit}）`);

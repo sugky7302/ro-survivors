@@ -69,7 +69,7 @@ describe('標題入口', () => {
           { provide: MenuAudio, useValue: { start: vi.fn(), stop: vi.fn() } },
           {
             provide: APP_BUILD_INFO,
-            useValue: { date: '2026-05-01T10:30:00.000Z', commit: 'abc1234' },
+            useValue: { version: '0.4.0', commit: 'abc1234' },
           },
         ],
       }).compileComponents();
@@ -82,7 +82,8 @@ describe('標題入口', () => {
       const host = fixture.nativeElement as HTMLElement;
       expect(host.querySelector('ro-brand .brand-ro')?.textContent?.trim()).toBe('RO');
       expect(host.querySelector('ro-brand .brand-sub')?.textContent?.trim()).toBe('Survivors');
-      expect(host.querySelector('#sp-version')?.textContent?.trim()).toBe('v2026.05.01 · abc1234');
+      expect(host.querySelector('#sp-version')?.textContent?.trim()).toBe('v0.4.0 · abc1234');
+      expect(host.querySelector('.sp-today-meta')?.textContent).toContain('0.4.0');
       expect(host.querySelector('.sp-feat')).toBeTruthy();
       expect(host.querySelector('.sp-legal')?.textContent).toContain('Gravity Co., Ltd.');
       expect(host.querySelector('.sp-meta')?.textContent).toContain('原作者為R大');

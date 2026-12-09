@@ -5,7 +5,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, viewChild } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { RoButtonDirective } from '@shared/ui';
-import { latestStandaloneRelease } from '../model/changelog';
+import { latestNgRelease, publicationLocale } from '../model/changelog';
 import { ChangelogComponent } from './changelog.component';
 
 @Component({
@@ -20,7 +20,7 @@ import { ChangelogComponent } from './changelog.component';
           <span class="sp-today-meta">{{ meta() }}</span>
         }
       </div>
-      <div class="ro-body sp-today-body">
+      <div class="ro-body sp-today-body" [attr.lang]="documentLocale()">
         @if (release(); as current) {
           <ul class="sp-today-list">
             @for (change of current.changes; track $index) {
@@ -136,11 +136,14 @@ import { ChangelogComponent } from './changelog.component';
 export class SplashNewsComponent {
   private readonly i18n = inject(TranslateService);
   private readonly newsRef = viewChild.required(ChangelogComponent);
+
+  /** 開啟完整消息，先顯示最新 NG 公告。 */
   protected openHistory(): void {
     this.newsRef().open();
   }
   /** 依目前語系重新讀取最新公告，切換語言後立即更新「今日更新」內容。 */
-  protected readonly release = computed(() => latestStandaloneRelease(this.i18n.locale()));
+  protected readonly documentLocale = computed(() => publicationLocale(this.i18n.locale()));
+  protected readonly release = computed(() => latestNgRelease(this.i18n.locale()));
   protected readonly meta = computed(() => {
     const current = this.release();
     return current ? `${current.version} — ${current.date}` : '';

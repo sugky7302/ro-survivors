@@ -1,5 +1,57 @@
 {
   "heading": "Novedades de la versión",
+  "ngReleases": {
+    "v0p4p0": {
+      "version": "0.4.0",
+      "date": "9 de diciembre de 2026",
+      "changes": {
+        "1": "[Nuevo] Segundas profesiones: Magos y Sabios reciben habilidades y talentos. Completa una prueba breve para elegir una recompensa de ascenso.",
+        "2": "[Nuevo] Grieta de la Marea Profunda: lleva a un personaje de segunda profesión a un mapa nuevo y desafía a su jefe.",
+        "3": "[Nuevo] Ranuras y runas: inserta o retira mejoras y combina runas para formar palabras rúnicas.",
+        "4": "[Nuevo] Compañeros de profesión: los Cazadores pueden luchar con un halcón. Caballeros y Cruzados pueden montar un Peco con su talento.",
+        "5": "[Cambio] Primeros niveles: alcanza el nivel 2 de la partida con 3 EXP y sube más rápido al principio.",
+        "6": "[Cambio] Daño en pantalla: abrevia cifras grandes con K/M/B o muestra los números completos desde las opciones de juego.",
+        "7": "[Cambio] EXP de profesión: los umbrales cuentan los niveles de ambas profesiones. Los resultados indican por qué ganas 0 EXP.",
+        "8": "[Arreglo] Críticos: los números de daño se separan para que se puedan leer."
+      }
+    },
+    "v0p3p0": {
+      "version": "0.3.0",
+      "date": "8 de diciembre de 2026",
+      "changes": {
+        "1": "[Nuevo] Mejora de equipo: hay ocho grados de calidad. Refina a +15, vuelve a tirar los atributos o bloquea los que quieras conservar.",
+        "2": "[Nuevo] Críticos y lanzamientos: los críticos, la velocidad de ataque básico y los lanzamientos múltiples tienen efectos por encima de sus antiguos límites.",
+        "3": "[Nuevo] Copias automáticas: elige una carpeta para hacer copias periódicas de personajes y cuenta.",
+        "4": "[Nuevo] Atajos de combate: cambia el botín reducido, las elecciones automáticas, los cofres automáticos y la velocidad 1×/2×/3× en plena partida.",
+        "5": "[Cambio] Información del personaje: consulta por separado las bonificaciones del personaje, equipo y partida, además del total.",
+        "6": "[Cambio] Mejora de hechizos: Descarga de Fuego, Hielo y Rayo ganan un proyectil por nivel. Las cartas también pueden aumentar su daño."
+      }
+    },
+    "v0p2p0": {
+      "version": "0.2.0",
+      "date": "7 de diciembre de 2026",
+      "changes": {
+        "1": "[Nuevo] Mapas de expansión: explora el Laberinto de Prontera, la Aldea Orca y la Fábrica de Juguetes.",
+        "2": "[Nuevo] Ataques de jefes: los jefes del Barco Hundido, Payon, Geffen y otras fases tienen ataques y avisos propios.",
+        "3": "[Nuevo] Cartas de expansión: combina bonificaciones de raza, elemento y tamaño con efectos de sueño y congelación.",
+        "4": "[Cambio] Controles de combate: puedes moverte y pausar con controles táctiles, además de acercar o girar la cámara.",
+        "5": "[Cambio] Opciones de juego: activa el contenido ampliado y ajusta el límite de FPS, la vibración y la opacidad de los efectos.",
+        "6": "[Arreglo] Fases de expansión: los detalles de la fase muestran las cartas que sueltan sus jefes."
+      }
+    },
+    "v0p1p0": {
+      "version": "0.1.0",
+      "date": "6 de diciembre de 2026",
+      "changes": {
+        "1": "[Nuevo] Aventura en solitario: los personajes, el equipo y el progreso se guardan en el navegador. Exporta la partida desde la selección de personaje.",
+        "2": "[Nuevo] Torre sin fin: supera pisos, compra mejoras y consulta las repeticiones locales.",
+        "3": "[Nuevo] Festival de los Faroles: usa incienso, consigue premios y consulta el historial en solitario.",
+        "4": "[Nuevo] Resultados: consulta el botín de la partida y el daño de cada habilidad.",
+        "5": "[Cambio] Aspecto: el equipo, los colores y la mascota que usas en la plaza te acompañan al combate.",
+        "6": "[Arreglo] Refinamiento: si un fallo destruye una pieza, el juego muestra el resultado y retira sus cartas."
+      }
+    }
+  },
   "releases": {
     "v1p3p0": {
       "version": "1.3.0",

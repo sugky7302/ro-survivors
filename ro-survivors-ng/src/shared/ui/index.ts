@@ -5,8 +5,7 @@ export { RoBrandComponent, type RoBrandVariant } from './brand/ro-brand.componen
 export {
   APP_BUILD_INFO,
   DEFAULT_APP_BUILD_INFO,
-  formatOptionsVersion,
-  formatSplashVersion,
+  formatAppVersion,
   type AppBuildInfo,
 } from './app-version';
 export { RoWindowComponent } from './ro-window';

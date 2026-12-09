@@ -11,13 +11,14 @@ export interface ReleaseNote {
   readonly title: string;
   readonly tab: string;
   readonly html: string;
+  readonly series: 'ng' | 'original';
 }
 
 /** 有獨立發布原稿的公告語系。 */
 type PublicationLocale = 'es' | 'en' | 'zh-TW';
 
-/** 單機版公告包含排序後的變更，並保留各變更的顯示標籤。 */
-interface StandaloneRelease {
+/** 結構化公告包含排序後的變更，並保留各變更的顯示標籤。 */
+interface StructuredRelease {
   readonly version: string;
   readonly date: string;
   readonly changes: readonly string[];
@@ -88,8 +89,8 @@ function readText(catalog: LocaleCatalog, key: string): string {
 }
 
 /** 讀取指定版本。每項變更以一開始的數字 key 維持顯示順序。 */
-function readStandaloneRelease(catalog: LocaleCatalog, id: string): StandaloneRelease {
-  const release = readGroup(readGroup(catalog, 'releases'), id);
+function readRelease(group: LocaleCatalog, id: string): StructuredRelease {
+  const release = readGroup(group, id);
   const changes = readGroup(release, 'changes');
   return {
     version: readText(release, 'version'),
@@ -98,30 +99,33 @@ function readStandaloneRelease(catalog: LocaleCatalog, id: string): StandaloneRe
   };
 }
 
-/** 依版本索引渲染最新的單機版公告，供完整更新紀錄使用。 */
-function standaloneReleaseNotes(catalog: LocaleCatalog): readonly ReleaseNote[] {
+/** 依版本索引渲染指定系列的公告，供完整更新紀錄使用。 */
+function releaseNotes(catalog: LocaleCatalog, series: ReleaseNote['series']): readonly ReleaseNote[] {
   const heading = escapeHtml(readText(catalog, 'heading'));
-  return releaseIndex.standalone.map((id) => {
-    const release = readStandaloneRelease(catalog, id);
+  const index = series === 'ng' ? releaseIndex.ng : releaseIndex.standalone;
+  const group = readGroup(catalog, series === 'ng' ? 'ngReleases' : 'releases');
+  return index.map((id) => {
+    const release = readRelease(group, id);
     return {
       title: release.date ? `${release.version} — ${release.date}` : release.version,
       tab: release.version,
       html: `<h3>${heading}</h3><ul>${release.changes.map(renderStandaloneChange).join('')}</ul>`,
+      series,
     };
   });
 }
 
-/** 同步取用標題畫面的最新單機版公告。版本索引指定最新的一則。 */
-export function latestStandaloneRelease(
+/** 同步取用標題畫面的最新 NG 公告。版本索引指定最新的一則。 */
+export function latestNgRelease(
   locale: Locale,
 ): {
   readonly version: string;
   readonly date: string;
   readonly changes: readonly { readonly topic: string; readonly text: string }[];
 } | null {
-  const [latest] = releaseIndex.standalone;
+  const [latest] = releaseIndex.ng;
   if (!latest) return null;
-  const release = readStandaloneRelease(previewCatalogs[publicationLocale(locale)], latest);
+  const release = readRelease(readGroup(previewCatalogs[publicationLocale(locale)], 'ngReleases'), latest);
   return {
     version: release.version,
     date: release.date,
@@ -144,12 +148,19 @@ export function publicationLocale(locale: Locale): PublicationLocale {
 /** 依公告發布語系延遲載入完整紀錄。版本順序由同一份索引決定。 */
 export async function loadNews(locale: Locale): Promise<readonly ReleaseNote[]> {
   const catalog = await loadLocaleDomain(publicationLocale(locale), 'changelog');
+  const standalone = readGroup(catalog, 'standalone');
   const archive = readGroup(catalog, 'archive');
   return [
-    ...standaloneReleaseNotes(readGroup(catalog, 'standalone')),
+    ...releaseNotes(standalone, 'ng'),
+    ...releaseNotes(standalone, 'original'),
     ...releaseIndex.archive.map((id) => {
       const release = readGroup(archive, id);
-      return { title: readText(release, 'title'), tab: readText(release, 'tab'), html: readText(release, 'html') };
+      return {
+        title: readText(release, 'title'),
+        tab: readText(release, 'tab'),
+        html: readText(release, 'html'),
+        series: 'original' as const,
+      };
     }),
   ];
 }

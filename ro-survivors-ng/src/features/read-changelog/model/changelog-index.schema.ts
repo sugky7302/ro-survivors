@@ -10,6 +10,7 @@ const changelogIndex = z.strictObject({
   $schema: z.literal('./changelog-index.schema.json'),
   $source: z.string().min(1),
   revision: z.string().min(1),
+  ng: releaseIds,
   standalone: releaseIds,
   archive: releaseIds,
 });

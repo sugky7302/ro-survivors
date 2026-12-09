@@ -1,5 +1,57 @@
 {
-  "heading": "Novedades de la versión",
+  "heading": "Version highlights",
+  "ngReleases": {
+    "v0p4p0": {
+      "version": "0.4.0",
+      "date": "December 9, 2026",
+      "changes": {
+        "1": "[New] Second jobs: Wizards and Sages get skills and talents. Finish a short promotion trial to pick a one-time reward.",
+        "2": "[New] Deep Tide Rift: take a second-job character into a new map and challenge the Deep Tide Lord.",
+        "3": "[New] Sockets and runes: socket and remove upgrades, and combine runes into runewords.",
+        "4": "[New] Job companions: Hunters can fight alongside a falcon. Knights and Crusaders can ride a Peco with the mount talent.",
+        "5": "[Change] Early leveling: reach run Lv.2 with 3 EXP and level up faster early in the run.",
+        "6": "[Change] Damage display: use K/M/B for large numbers, or switch to full numbers in Game settings.",
+        "7": "[Change] Job EXP: stage thresholds account for both job ranks. The results screen explains when you earn 0 Job EXP.",
+        "8": "[Fix] Critical hits: multiple damage numbers spread apart so they stay readable."
+      }
+    },
+    "v0p3p0": {
+      "version": "0.3.0",
+      "date": "December 8, 2026",
+      "changes": {
+        "1": "[New] Equipment upgrades: gear comes in eight quality tiers. Refine it to +15, reroll affixes or lock ones you want to keep.",
+        "2": "[New] Crits and casts: critical hits, basic attack speed and multicast gain effects beyond their original limits.",
+        "3": "[New] Automatic backups: choose a folder to back up your characters and account regularly.",
+        "4": "[New] Battle shortcuts: switch reduced loot, auto-pick, auto-chests and 1×/2×/3× speed during a run.",
+        "5": "[Change] Character info: see character, equipment and run bonuses separately, along with the total.",
+        "6": "[Change] Spell upgrades: Fire Bolt, Cold Bolt and Lightning Bolt gain a projectile each level. Upgrade cards can also boost damage."
+      }
+    },
+    "v0p2p0": {
+      "version": "0.2.0",
+      "date": "December 7, 2026",
+      "changes": {
+        "1": "[New] Expanded maps: explore Prontera Labyrinth, Orc Village and Toy Factory.",
+        "2": "[New] Boss attacks: bosses in Sunken Ship, Payon, Geffen and other stages have their own moves and warnings.",
+        "3": "[New] Expanded cards: build around race, element and size bonuses, plus sleep and freeze effects.",
+        "4": "[Change] Battle controls: touch movement and pause are available alongside camera zoom and rotation.",
+        "5": "[Change] Game settings: toggle expanded content and adjust the FPS limit, screen shake and effect opacity.",
+        "6": "[Fix] Expanded stages: the stage details show which cards their bosses drop."
+      }
+    },
+    "v0p1p0": {
+      "version": "0.1.0",
+      "date": "December 6, 2026",
+      "changes": {
+        "1": "[New] Solo adventure: characters, gear and progress are saved in your browser. Export your save from character selection.",
+        "2": "[New] Endless Tower: climb floors, buy upgrades and watch local replays.",
+        "3": "[New] Lantern Festival: use incense, draw rewards and check your history while playing solo.",
+        "4": "[New] Run results: review your loot and each skill’s damage.",
+        "5": "[Change] Character appearance: your gear, colors and pet carry from town into battle.",
+        "6": "[Fix] Refining: when a failed refine destroys equipment, the game shows the result and clears its cards."
+      }
+    }
+  },
   "releases": {
     "v1p3p0": {
       "version": "1.3.0",

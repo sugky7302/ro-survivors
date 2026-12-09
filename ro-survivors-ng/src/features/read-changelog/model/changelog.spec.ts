@@ -1,6 +1,6 @@
 import { useLocaleFixtures } from '@shared/lib/i18n/testing';
 import { describe, expect, it } from 'vitest';
-import { hasUnreadNews, latestStandaloneRelease, loadNews, markNewsRead } from './changelog';
+import { hasUnreadNews, latestNgRelease, loadNews, markNewsRead } from './changelog';
 
 useLocaleFixtures();
 
@@ -13,36 +13,41 @@ describe('新聞日誌', () => {
       loadNews('ja'),
       loadNews('pt-BR'),
     ]);
-    // 45 = 單機版 1.3.0、1.2.0、1.1.0 三則公告 + 原有的 42 則（單機版說明 + 原作版本）。
-    expect(es).toHaveLength(45);
-    expect(en).toHaveLength(45);
-    expect(zh).toHaveLength(45);
-    expect(es[0].title).toBe('1.3.0 — 8 de diciembre de 2026');
-    expect(es[1].title).toBe('1.2.0 — 7 de diciembre de 2026');
-    expect(es[2].title).toBe('1.1.0 — 6 de diciembre de 2026');
-    expect(en[0].title).toContain('December 8, 2026');
-    expect(zh[0].title).toContain('2026 年 12 月 8 日');
-    expect(es[3].html).toMatch(/navegador guarda.*recursos de terceros/i);
-    expect(en[3].html).toMatch(/browser stores progress.*Third-party assets/);
-    expect(zh[3].html).toMatch(/瀏覽器.*遊戲進度.*第三方素材/);
+    for (const notes of [es, en, zh]) {
+      expect(notes).toHaveLength(49);
+      expect(notes.slice(0, 4).map(({ series, tab }) => [series, tab])).toEqual([
+        ['ng', '0.4.0'], ['ng', '0.3.0'], ['ng', '0.2.0'], ['ng', '0.1.0'],
+      ]);
+      expect(notes.slice(4).every(({ series }) => series === 'original')).toBe(true);
+    }
+    expect(es[0].title).toBe('0.4.0 — 9 de diciembre de 2026');
+    expect(en[0].title).toContain('December 9, 2026');
+    expect(zh[0].title).toContain('2026 年 12 月 9 日');
+    expect(es.slice(4, 7).map(({ tab }) => tab)).toEqual(['1.3.0', '1.2.0', '1.1.0']);
+    expect(en[4].html).toContain('<h3>Version highlights</h3>');
+    expect(zh[4].html).toContain('<h3>版本更新內容</h3>');
+    expect(es[7].html).toMatch(/navegador guarda.*recursos de terceros/i);
+    expect(en[7].html).toMatch(/browser stores progress.*Third-party assets/);
+    expect(zh[7].html).toMatch(/瀏覽器.*遊戲進度.*第三方素材/);
     // ja、pt-BR 沒有原作公告資料，沿用英文（新版既有慣例）；單機版公告是新的陣列副本，比對內容相等。
     expect(ja).toEqual(en);
     expect(pt).toEqual(en);
   });
 
   it('A2 最新公告依語系回傳英文或繁中內容，日文與葡文回退英文', () => {
-    const en = latestStandaloneRelease('en');
-    const zh = latestStandaloneRelease('zh-TW');
+    const en = latestNgRelease('en');
+    const zh = latestNgRelease('zh-TW');
     expect(en).not.toBeNull();
     expect(zh).not.toBeNull();
     expect(en!.changes.map((entry) => entry.topic + entry.text).join(' '))
       .not.toEqual(zh!.changes.map((entry) => entry.topic + entry.text).join(' '));
-    expect(latestStandaloneRelease('ja')).toEqual(en);
-    expect(latestStandaloneRelease('pt-BR')).toEqual(en);
+    expect(en?.version).toBe('0.4.0');
+    expect(latestNgRelease('ja')).toEqual(en);
+    expect(latestNgRelease('pt-BR')).toEqual(en);
   });
 
   it('以公告版本記錄已讀，跨語系共用', () => {
-    const data = new Map<string, string>();
+    const data = new Map([['ro-survivors.news-seen', '1.3.0']]);
     const storage = {
       keys: () => [...data.keys()],
       read: (key: string) => data.get(key) ?? null,
@@ -55,7 +60,7 @@ describe('新聞日誌', () => {
     };
     expect(hasUnreadNews(storage)).toBe(true);
     markNewsRead(storage);
-    expect(data.get('ro-survivors.news-seen')).toBe('1.3.0');
+    expect(data.get('ro-survivors.news-seen')).toBe('ng-0.4.0-original-1.3.0');
     expect(hasUnreadNews(storage)).toBe(false);
   });
 });

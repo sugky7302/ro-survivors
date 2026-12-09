@@ -120,7 +120,7 @@ it('撥桿具 role="switch" 與可切換語意，恢復預設值位於頁尾左�
       },
       {
         provide: APP_BUILD_INFO,
-        useValue: { date: '2026-05-01T10:30:00.000Z', commit: 'abc1234' },
+        useValue: { version: '0.4.0', commit: 'abc1234' },
       },
     ],
   });
@@ -154,7 +154,7 @@ it('撥桿具 role="switch" 與可切換語意，恢復預設值位於頁尾左�
     const footerBtns = Array.from(footer.querySelectorAll<HTMLButtonElement>('button'));
     expect(footerBtns[0]?.id).toBe('opt-defaults');
     expect(footerBtns.at(-1)?.id).toBe('opt-close');
-    expect(footer.querySelector('#opt-version')?.textContent).toContain('abc1234');
+    expect(footer.querySelector('#opt-version')?.textContent?.trim()).toBe('v0.4.0 · abc1234');
 
     // 切至語言分頁時隱藏「恢復預設值」
     root.querySelectorAll<HTMLButtonElement>('[role="tab"]')[3].click();

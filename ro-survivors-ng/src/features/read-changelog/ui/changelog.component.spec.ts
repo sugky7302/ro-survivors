@@ -31,6 +31,7 @@ it('B6 新聞視窗預設開啟最新版本、清除紅點，可切至單機版�
     },
   });
   try {
+    await i18n.preloadDomains(['title']);
     await i18n.setLocale('es');
     const fixture = TestBed.createComponent(ChangelogComponent);
     fixture.detectChanges();
@@ -39,12 +40,15 @@ it('B6 新聞視窗預設開啟最新版本、清除紅點，可切至單機版�
     root.querySelector<HTMLButtonElement>('.sp-news-btn')!.click();
     await vi.waitFor(() => {
       fixture.detectChanges();
-      expect(root.querySelector('.news-body h2')?.textContent).toContain('1.3.0');
+      expect(root.querySelector('.news-body h2')?.textContent).toContain('0.4.0');
     });
 
-    // 預設停在索引 0（單機版 1.3.0 公告），索引 3 為單機版說明
+    // NG 公告排列在原作紀錄之前，預設停在最新的 NG 版本。
     const tabs = root.querySelectorAll<HTMLButtonElement>('#news-tabs button[role="tab"]');
     expect(tabs[0].classList.contains('active')).toBe(true);
+    expect([...root.querySelectorAll('.news-series')].map((entry) => entry.textContent?.trim())).toEqual([
+      'RO Survivors NG', 'Original',
+    ]);
     expect(root.querySelector('.news-body .news-tag')).toBeTruthy();
 
     const revision = values.get('ro-survivors.news-seen');
@@ -55,11 +59,18 @@ it('B6 新聞視窗預設開啟最新版本、清除紅點，可切至單機版�
     await i18n.setLocale('zh-TW');
     await vi.waitFor(() => {
       fixture.detectChanges();
-      expect(root.querySelector('.news-body[lang="zh-TW"] h2')?.textContent).toContain('1.3.0');
+      expect(root.querySelector('.news-body[lang="zh-TW"] h2')?.textContent).toContain('0.4.0');
     });
 
-    // 點擊索引 3 可檢視單機版說明（索引 0、1、2 為單機版 1.3.0、1.2.0 與 1.1.0 公告）
-    root.querySelector<HTMLButtonElement>('#news-tabs button[data-i="3"]')!.click();
+    const original = root.querySelector<HTMLButtonElement>('#news-tabs button[data-i="4"]')!;
+    original.click();
+    fixture.detectChanges();
+    expect(root.querySelector('.news-body h3')?.textContent).toBe('版本更新內容');
+    original.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    fixture.detectChanges();
+    expect(root.querySelector('.news-body h2')?.textContent).toContain('1.2.0');
+
+    root.querySelector<HTMLButtonElement>('#news-tabs button[data-i="7"]')!.click();
     fixture.detectChanges();
     expect(root.querySelector('.news-body h2')?.textContent).toBe('開源單機版');
 

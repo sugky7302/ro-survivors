@@ -14,6 +14,14 @@
       "type": "string",
       "minLength": 1
     },
+    "ng": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-zA-Z0-9]*$"
+      }
+    },
     "standalone": {
       "minItems": 1,
       "type": "array",
@@ -35,6 +43,7 @@
     "$schema",
     "$source",
     "revision",
+    "ng",
     "standalone",
     "archive"
   ],

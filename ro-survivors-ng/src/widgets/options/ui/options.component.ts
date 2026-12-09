@@ -37,7 +37,7 @@ import { RoButtonDirective, RoWindowComponent } from '@shared/ui';
             {{ 'global.close' | translate }}
           </button>
           <small class="opt-version" id="opt-version">
-            {{ 'global.version' | translate: { v: settings.versionLabel() } }}
+            {{ settings.versionLabel }}
           </small>
         </div>
       </ro-window>

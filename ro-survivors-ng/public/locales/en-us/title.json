@@ -1,5 +1,7 @@
 {
   "news": {
+    "ngSeries": "RO Survivors NG",
+    "originalSeries": "Original",
     "title": "News",
     "unread": "Unread news",
     "empty": "News coming soon.",

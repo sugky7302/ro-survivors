@@ -17,7 +17,7 @@ import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { PwaChannel } from '@shared/lib/pwa';
 import {
   APP_BUILD_INFO,
-  formatSplashVersion,
+  formatAppVersion,
   RoBrandComponent,
   RoButtonDirective,
   RoWindowComponent,
@@ -55,7 +55,7 @@ export class TitlePageComponent {
   private readonly destroy = inject(DestroyRef);
   private readonly wiki = viewChild.required<ElementRef<HTMLDialogElement>>('wiki');
   private loadRequest = 0;
-  protected readonly versionText = formatSplashVersion(inject(APP_BUILD_INFO));
+  protected readonly versionText = formatAppVersion(inject(APP_BUILD_INFO));
   protected readonly updating = inject(PwaChannel).progress;
   protected readonly state = signal<TitleState>({ phase: 'loading', percent: 0 });
   protected readonly navigating = signal(false);

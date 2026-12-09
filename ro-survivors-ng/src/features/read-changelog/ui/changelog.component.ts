@@ -15,14 +15,6 @@ import { RoButtonDirective, RoWindowComponent } from '@shared/ui';
 import { hasUnreadNews, loadNews, markNewsRead, publicationLocale } from '../model/changelog';
 import type { ReleaseNote } from '../model/changelog';
 
-/**
- * 預設開啟最新發布版本。清單順序：單機版公告（1.3.0、1.2.0、1.1.0…）→ 單機版說明 → 原作版本。
- * 因此索引 0 就是最新的一版。
- */
-function defaultReleaseIndex(releases: readonly ReleaseNote[]): number {
-  return releases.length > 0 ? 0 : 0;
-}
-
 @Component({
   selector: 'app-changelog',
   imports: [RoButtonDirective, RoWindowComponent, TranslatePipe],
@@ -51,24 +43,38 @@ function defaultReleaseIndex(releases: readonly ReleaseNote[]): number {
               id="news-tabs"
               role="tablist"
               [attr.aria-label]="'title.news.title' | translate"
+              (keydown)="navigateReleases($event)"
             >
-              @for (note of releases(); track $index) {
-                <button
-                  type="button"
-                  role="tab"
-                  [class.active]="index() === $index"
-                  [attr.aria-selected]="index() === $index"
-                  [attr.data-i]="$index"
-                  (click)="selectRelease($index)"
-                >
-                  {{ note.tab }}
-                </button>
+              @for (group of groups(); track group.label) {
+                <div class="news-tab-group" role="group" [attr.aria-label]="group.label | translate">
+                  <span class="news-series" aria-hidden="true">{{ group.label | translate }}</span>
+                  <div class="news-tab-items">
+                    @for (note of group.notes; track $index) {
+                      @let tabIndex = group.start + $index;
+                      <button
+                        type="button"
+                        role="tab"
+                        [id]="panelId() + '-' + tabIndex"
+                        [class.active]="index() === tabIndex"
+                        [attr.aria-selected]="index() === tabIndex"
+                        [attr.aria-controls]="panelId()"
+                        [tabIndex]="index() === tabIndex ? 0 : -1"
+                        [attr.data-i]="tabIndex"
+                        (click)="selectRelease(tabIndex)"
+                      >
+                        {{ note.tab }}
+                      </button>
+                    }
+                  </div>
+                </div>
               }
             </div>
           }
           <section
             class="news-body"
-            id="news-body"
+            [id]="panelId()"
+            [attr.role]="entry() ? 'tabpanel' : null"
+            [attr.aria-labelledby]="entry() ? panelId() + '-' + index() : null"
             #body
             aria-live="polite"
             [attr.lang]="documentLocale()"
@@ -157,6 +163,22 @@ function defaultReleaseIndex(releases: readonly ReleaseNote[]): number {
       gap: 4px;
       scrollbar-width: thin;
       background: var(--ro-panel-2);
+    }
+    .news-tab-group, .news-tab-items {
+      display: flex;
+      flex: none;
+    }
+    .news-tab-group { flex-direction: column; }
+    .news-tab-items {
+      gap: 4px;
+      min-width: 0;
+    }
+    .news-series {
+      padding: 4px 12px;
+      font-size: var(--fs-sm);
+      font-weight: 900;
+      color: var(--ro-blue-3);
+      white-space: nowrap;
     }
     .news-tabs button {
       flex: none;
@@ -288,6 +310,8 @@ function defaultReleaseIndex(releases: readonly ReleaseNote[]): number {
         border-right: 1px solid var(--ro-line);
         scrollbar-gutter: stable;
       }
+      .news-tab-items { flex-direction: column; }
+      .news-tab-group + .news-tab-group { margin-top: 8px; }
       .news-tabs button {
         padding: 7px 12px;
         border-right: none;
@@ -311,6 +335,7 @@ function defaultReleaseIndex(releases: readonly ReleaseNote[]): number {
         overflow-x: auto;
         border-bottom: 1px solid var(--ro-line);
       }
+      .news-tab-group + .news-tab-group { margin-inline-start: 8px; }
       .news-tabs button {
         padding: 6px 14px;
         border-bottom: none;
@@ -340,10 +365,20 @@ export class ChangelogComponent {
   readonly releases = signal<readonly ReleaseNote[]>([]);
   protected readonly unread = signal(hasUnreadNews(this.storage));
   protected readonly loading = signal(false);
-  protected readonly index = signal(1);
+  protected readonly index = signal(0);
   protected readonly documentLocale = computed(() => publicationLocale(this.i18n.locale()));
+  protected readonly panelId = computed(() => this.hideButton() ? 'today-news-body' : 'news-body');
   protected readonly entry = computed(() => this.releases()[this.index()]);
+  protected readonly groups = computed(() => {
+    const ng = this.releases().filter((note) => note.series === 'ng');
+    const original = this.releases().filter((note) => note.series === 'original');
+    return [
+      { label: 'title.news.ngSeries', start: 0, notes: ng },
+      { label: 'title.news.originalSeries', start: ng.length, notes: original },
+    ];
+  });
 
+  /** 開啟時依語系載入公告。切換語系時保留使用者選定的版本。 */
   constructor() {
     effect((onCleanup) => {
       if (!this.opened()) return;
@@ -356,7 +391,7 @@ export class ChangelogComponent {
           if (cancelled) return;
           this.releases.set(releases);
           if (!this.userPicked() || !releases[this.index()]) {
-            this.index.set(defaultReleaseIndex(releases));
+            this.index.set(0);
           }
         })
         .catch(() => {
@@ -374,21 +409,39 @@ export class ChangelogComponent {
     });
   }
 
+  /** 選取版本，讓索引在切換語系時保留。 */
   protected selectRelease(next: number): void {
     this.userPicked.set(true);
     this.index.set(next);
   }
 
+  /** 以方向鍵在兩組版本間移動，並同步顯示新選取的公告。 */
+  protected navigateReleases(event: KeyboardEvent): void {
+    const count = this.releases().length;
+    if (count === 0) return;
+    const key = event.key;
+    let next: number;
+    if (key === 'Home') next = 0;
+    else if (key === 'End') next = count - 1;
+    else if (key === 'ArrowLeft' || key === 'ArrowUp') next = (this.index() + count - 1) % count;
+    else if (key === 'ArrowRight' || key === 'ArrowDown') next = (this.index() + 1) % count;
+    else return;
+    event.preventDefault();
+    this.selectRelease(next);
+    this.dialog().nativeElement.querySelector<HTMLButtonElement>(`[data-i="${next}"]`)?.focus();
+  }
+
   /** 供標題畫面「今日更新」的「完整更新紀錄」按鈕使用。 */
   open(): void {
     this.userPicked.set(false);
-    this.index.set(defaultReleaseIndex(this.releases()));
+    this.index.set(0);
     this.opened.set(true);
     markNewsRead(this.storage);
     this.unread.set(false);
     this.dialog().nativeElement.showModal();
   }
 
+  /** 關閉對話框並停止當前語系的公告載入。 */
   protected close(event?: Event): void {
     event?.preventDefault();
     this.opened.set(false);

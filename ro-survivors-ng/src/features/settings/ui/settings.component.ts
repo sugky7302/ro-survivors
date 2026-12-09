@@ -10,7 +10,7 @@ import type { PlayerPreferences, SettingsTab } from '@entities/player-settings';
 import { isLocale, localeKeySegment, localeOptions, TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import {
   APP_BUILD_INFO,
-  formatOptionsVersion,
+  formatAppVersion,
   RoButtonDirective,
   RoTabsComponent,
 } from '@shared/ui';
@@ -93,7 +93,7 @@ export class SettingsComponent {
   /** 供外層 OptionsComponent 頁尾使用（恢復預設值、安裝、版本）。 */
   readonly canReset = computed(() => this.tab() !== 'lang');
   readonly canInstall = this.installPrompt.available;
-  readonly versionLabel = computed(() => formatOptionsVersion(this.buildInfo, this.locale()));
+  readonly versionLabel = formatAppVersion(this.buildInfo);
 
   reset(): void {
     this.repository.reset(this.tab());

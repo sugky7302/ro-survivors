@@ -3,7 +3,7 @@ import { CHAT_CHANNELS, ChatChannel, ChatLog, COMBAT_CATEGORIES, type ChatMessag
 import { PlayerPreferencesRepository } from '@entities/player-settings';
 import { CHEAT_USAGE, parseCheatCommand, type CheatCommand } from '@features/cheat-commands';
 import { AutoBackupService, AutoBackupStatus } from '@features/auto-backup';
-import { APP_BUILD_INFO, formatSplashVersion } from '@shared/ui';
+import { APP_BUILD_INFO, formatAppVersion } from '@shared/ui';
 import { formatCompactNumber } from '@shared/lib/number-format';
 import { TranslatePipe, TranslateService, type TranslationArgs } from '@shared/lib/i18n';
 
@@ -45,7 +45,7 @@ export class ChatLogComponent {
   constructor() {
     const translate = inject(TranslateService);
     void translate.preloadDomains(['chat']);
-    const version = formatSplashVersion(inject(APP_BUILD_INFO));
+    const version = formatAppVersion(inject(APP_BUILD_INFO));
     this.log.systemOnce(version, 'chat.system.version', { version });
     const backup = inject(AutoBackupService);
     effect(() => {
