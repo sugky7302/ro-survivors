@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { ForgeQuality, rollForgePilot } from '@entities/item';
 import { normalizeAccountStash } from '@entities/account-stash';
 import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities/character';
 import { TranslateService } from '@shared/lib/i18n';
@@ -28,12 +29,12 @@ describe('JewelerDialogComponent', () => {
     const tabs = Array.from(el.querySelectorAll('#jw-tabs button')).map((b) =>
       b.textContent?.trim(),
     );
-    expect(tabs).toEqual(['鑲嵌']);
+    expect(tabs).toEqual([]);
     expect(el.querySelector('#jw-wallet')).toBeNull();
     expect(el.querySelector('.jw-empty')?.textContent?.trim()).toBe(
       '你沒有第 3 階裝備。只有第 3 階關卡的裝備有寶石孔。',
     );
-    expect(el.querySelector('.jw-split')).toBeNull();
+    expect(el.querySelector('.jw-hole-grid')).toBeNull();
   });
 
   it('擁有第 3 階裝備或寶石粉時顯示全部三個分頁與錢包', async () => {
@@ -76,7 +77,8 @@ describe('JewelerDialogComponent', () => {
     fixture.detectChanges();
 
     // 1. 移除已鑲嵌寶石跳出銷毀確認，確認後原寶石不返還庫存且粉塵仍為 0
-    fixture.componentInstance.onRemoveFromHole('t3-wep', 'g.str.2');
+    const root: HTMLElement = fixture.nativeElement;
+    root.querySelector<HTMLButtonElement>('.work-foot button')?.click();
     expect(overlay.activeDialog()).toBeTruthy();
     overlay.closeTopDialog('ok');
     await fixture.whenStable();
@@ -97,4 +99,52 @@ describe('JewelerDialogComponent', () => {
     expect(el.querySelector('.break-warn')).toBeTruthy();
     fixture.destroy();
   });
+});
+
+it('點選已鑲孔位可標記和取消拆卸，確認後扣款並退回卡片', async () => {
+  const i18n = TestBed.inject(TranslateService);
+  await i18n.setLocale('zh-TW');
+  await i18n.preloadDomains(['npc', 'equipment', 'attribute', 'card', 'skill']);
+  const fixture = TestBed.createComponent(JewelerDialogComponent);
+  const gear = rollForgePilot({
+    uid: 'new-shield', itemId: 2104, quality: ForgeQuality.Epic, cards: [4066], runes: [null],
+  }, () => 0.3)!;
+  fixture.componentRef.setInput('character', hero);
+  fixture.componentRef.setInput('stash', normalizeAccountStash({ inventory: [gear], zeny: 529 }));
+  fixture.detectChanges();
+  const root: HTMLElement = fixture.nativeElement;
+  const remove = root.querySelector<HTMLButtonElement>('[data-forge-remove]')!;
+  const card = root.querySelector<HTMLButtonElement>('[data-forge-hole="card-0"]')!;
+  const rune = root.querySelector<HTMLButtonElement>('[data-forge-hole="rune-0"]')!;
+  expect(remove.disabled).toBe(true);
+  expect(root.querySelector('ro-detail-footer')?.textContent).toContain('GS');
+
+  card.click();
+  fixture.detectChanges();
+  expect(card.getAttribute('aria-pressed')).toBe('true');
+  expect(remove.textContent).toContain('100 Zeny');
+  card.click();
+  fixture.detectChanges();
+  expect(remove.disabled).toBe(true);
+
+  rune.click();
+  fixture.detectChanges();
+  expect(rune.getAttribute('aria-pressed')).toBe('true');
+  expect(root.querySelector('.jw-stock-empty')?.textContent).toContain('倉庫沒有可鑲入的物品。');
+  card.click();
+  fixture.detectChanges();
+  const dialog = root.querySelector<HTMLDialogElement>('dialog')!;
+  const modal = vi.fn();
+  dialog.showModal = modal;
+  remove.click();
+  expect(modal).toHaveBeenCalledOnce();
+  const saved = vi.fn();
+  fixture.componentInstance.stashChanged.subscribe(saved);
+  dialog.returnValue = 'confirm';
+  dialog.dispatchEvent(new Event('close'));
+  expect(saved).toHaveBeenCalledWith({ stash: expect.objectContaining({
+    zeny: 429,
+    cards: { 4066: 1 },
+    inventory: [expect.objectContaining({ cards: [null] })],
+  }) });
 });

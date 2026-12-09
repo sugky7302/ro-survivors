@@ -5,7 +5,36 @@
     "replacementOffer": "Sold the weapon you started with? I'll make {who} another one just like it for {price}.",
     "startingWeapon": "Starting weapon"
   },
+  "workshop": {
+    "zeny": "{count} Zeny",
+    "cost": "Cost",
+    "missingZeny": "Need {count} more Zeny",
+    "shortBoth": "Missing materials and Zeny",
+    "shortMaterial": "Missing materials",
+    "shortZeny": "Not enough Zeny"
+  },
   "blacksmith": {
+    "layout": {
+      "refineTarget": "Refine to +{level}",
+      "material": "Need {need} · Have {owned}",
+      "refinePreview": "Refinement preview",
+      "successRate": "Success chance",
+      "failures": "{count} failed attempts",
+      "rates": "Refinement rates",
+      "missingMaterial": "Missing {count} × {name}",
+      "socketTitle": "Current sockets",
+      "socketKind": "Socket",
+      "socketCount": "Open / Limit",
+      "socketMaterial": "Materials",
+      "socketAction": "Status and action",
+      "socketFull": "Fully opened",
+      "socketLocked": "Unavailable",
+      "socketNote": "After opening a socket, visit the Jeweler to insert an item.",
+      "forgePreview": "Forge preview",
+      "lock": "Lock",
+      "unlock": "Unlock",
+      "rerollSelect": "Reroll"
+    },
     "chooseEquipment": "Choose a piece of equipment.",
     "work": {
       "refine": {
@@ -95,6 +124,16 @@
     }
   },
   "jeweler": {
+    "layout": {
+      "holes": "Sockets",
+      "holeCount": "{count} socket(s)",
+      "chooseEmpty": "Select an empty socket to insert an item.",
+      "noRuneWord": "This item cannot form a rune word yet.",
+      "marked": "Marked for removal",
+      "noMarked": "No sockets marked for removal",
+      "markedCount": "{count} socket(s) marked for removal",
+      "legacyRemoval": "Removing a legacy jewel destroys it."
+    },
     "break": "Break",
     "color": {
       "aquamarine": "Aquamarine",

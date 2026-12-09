@@ -5,7 +5,36 @@
     "replacementOffer": "最初の武器を売ってしまいましたか？ {price}で{who}に同じものを作ってあげますよ。",
     "startingWeapon": "初期武器"
   },
+  "workshop": {
+    "zeny": "{count} Zeny",
+    "cost": "費用",
+    "missingZeny": "あと{count} Zeny必要です",
+    "shortBoth": "素材とZenyが不足",
+    "shortMaterial": "素材が不足",
+    "shortZeny": "Zenyが不足"
+  },
   "blacksmith": {
+    "layout": {
+      "refineTarget": "今回の精錬 +{level}",
+      "material": "必要 {need}個 · 所持 {owned}個",
+      "refinePreview": "精錬プレビュー",
+      "successRate": "成功率",
+      "failures": "累計失敗 {count}回",
+      "rates": "精錬成功率一覧",
+      "missingMaterial": "{name}があと{count}個必要です",
+      "socketTitle": "現在のスロット",
+      "socketKind": "スロット",
+      "socketCount": "開放済み／上限",
+      "socketMaterial": "必要な素材",
+      "socketAction": "状態と操作",
+      "socketFull": "上限に到達",
+      "socketLocked": "未解放",
+      "socketNote": "スロット開放後、宝石商でアイテムを装着できます。",
+      "forgePreview": "鋳造プレビュー",
+      "lock": "固定",
+      "unlock": "固定を解除",
+      "rerollSelect": "再抽選"
+    },
     "chooseEquipment": "装備を選んでください。",
     "work": {
       "refine": {
@@ -95,6 +124,16 @@
     }
   },
   "jeweler": {
+    "layout": {
+      "holes": "スロット",
+      "holeCount": "{count}個のスロット",
+      "chooseEmpty": "アイテムを装着する空きスロットを選んでください。",
+      "noRuneWord": "この装備で組み合わせられるルーンワードはありません。",
+      "marked": "取り外し対象",
+      "noMarked": "取り外すスロットが選ばれていません",
+      "markedCount": "{count}個のスロットを選択中",
+      "legacyRemoval": "旧式の宝石は取り外すと消失します。"
+    },
     "break": "砕く",
     "color": {
       "aquamarine": "アクアマリン",

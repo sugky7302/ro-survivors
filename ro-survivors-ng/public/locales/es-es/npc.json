@@ -5,7 +5,36 @@
     "replacementOffer": "¿Has vendido el arma con la que empezaste? Te hago otra igual para {who} por {price}.",
     "startingWeapon": "Arma de inicio"
   },
+  "workshop": {
+    "zeny": "{count} Zeny",
+    "cost": "Coste",
+    "missingZeny": "Faltan {count} Zeny",
+    "shortBoth": "Faltan materiales y Zeny",
+    "shortMaterial": "Faltan materiales",
+    "shortZeny": "Falta Zeny"
+  },
   "blacksmith": {
+    "layout": {
+      "refineTarget": "Refinar a +{level}",
+      "material": "Necesitas {need} · Tienes {owned}",
+      "refinePreview": "Vista previa del refinado",
+      "successRate": "Probabilidad de éxito",
+      "failures": "{count} intentos fallidos",
+      "rates": "Probabilidades de refinado",
+      "missingMaterial": "Faltan {count} × {name}",
+      "socketTitle": "Ranuras actuales",
+      "socketKind": "Ranura",
+      "socketCount": "Abiertas / Límite",
+      "socketMaterial": "Materiales",
+      "socketAction": "Estado y acción",
+      "socketFull": "Todas abiertas",
+      "socketLocked": "No disponible",
+      "socketNote": "Tras abrir una ranura, visita al Joyero para insertar un objeto.",
+      "forgePreview": "Vista previa de la forja",
+      "lock": "Bloquear",
+      "unlock": "Desbloquear",
+      "rerollSelect": "Cambiar"
+    },
     "chooseEquipment": "Elige una pieza de equipo.",
     "work": {
       "refine": {
@@ -95,6 +124,16 @@
     }
   },
   "jeweler": {
+    "layout": {
+      "holes": "Ranuras",
+      "holeCount": "{count} ranura(s)",
+      "chooseEmpty": "Elige una ranura vacía para insertar un objeto.",
+      "noRuneWord": "Esta pieza todavía no puede formar palabras rúnicas.",
+      "marked": "Marcada para extraer",
+      "noMarked": "Ninguna ranura marcada para extraer",
+      "markedCount": "{count} ranura(s) marcada(s) para extraer",
+      "legacyRemoval": "Las joyas antiguas se destruyen al extraerlas."
+    },
     "break": "Romper",
     "color": {
       "aquamarine": "Aguamarina",

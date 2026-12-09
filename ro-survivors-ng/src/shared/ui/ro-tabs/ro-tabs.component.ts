@@ -25,7 +25,7 @@ export interface RoTabItem {
   imports: [TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="tabs" role="tablist" [attr.aria-label]="ariaLabel() ?? ('global.tabs.navigation' | translate)">
+    <div class="tabs" [class.underline]="appearance() === 'underline'" role="tablist" [attr.aria-label]="ariaLabel() ?? ('global.tabs.navigation' | translate)">
       @for (tab of tabs(); track tab.id) {
         <button
           #tabButton
@@ -49,6 +49,47 @@ export interface RoTabItem {
     </div>
   `,
   styles: `
+    .tabs.underline {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      gap: 8px;
+      padding: 0;
+      border: 0;
+      border-block-end: 1px solid var(--ro-line);
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .underline .tab-btn {
+      flex: none;
+      min-inline-size: 98px;
+      padding: 10px 16px;
+      border-radius: 8px 8px 0 0;
+    }
+
+    .underline .tab-btn[aria-selected="true"] {
+      color: var(--ro-blue-3);
+      background: #eaf0fb;
+      box-shadow: none;
+    }
+
+    .underline .tab-btn[aria-selected="true"]::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 0;
+      border-block-end: 3px solid currentColor;
+    }
+
+    .underline .tab-btn:focus-visible { outline-offset: -3px; }
+
+    @media (max-width: 720px) {
+      .underline .tab-btn {
+        min-inline-size: 0;
+        padding-inline: 10px;
+      }
+    }
+
     .tab-badge {
       font-size: var(--fs-xs);
       font-weight: 900;
@@ -68,6 +109,7 @@ export class RoTabsComponent {
   readonly tabs = input.required<readonly RoTabItem[]>();
   readonly activeId = model<string>('');
   readonly ariaLabel = input<string>();
+  readonly appearance = input<'default' | 'underline'>('default');
 
   private readonly tabButtons = viewChildren<ElementRef<HTMLButtonElement>>('tabButton');
 

@@ -20,6 +20,8 @@ import { getJobLineage } from '@entities/talent';
 import { ACTIVE_SKILL_SPECS, getJobSkillPool } from '@entities/skill';
 import {
   ForgeSocketKind,
+  calculateItemGearScore,
+  isTwoHandedWeapon,
   WIND_FEATHER_SKILLS,
   RUNES,
   activeRuneWord,
@@ -28,18 +30,18 @@ import {
   matchRuneWord,
   possibleRuneWords,
   type WindFeatherSkill,
-  FORGE_SOCKET_REMOVAL_COST,
   forgeSocketContents,
   formatItemDisplayName,
   getEquipmentById,
-  getRarityByIndex,
   type GearAffix,
   gearMetaText,
   gearTooltipContent,
 } from '@entities/item';
-import { getCardById, getExpandedCardById } from '@entities/card';
+import { getCardById, getExpandedCardById, scoreCardSlots } from '@entities/card';
 import {
   JEWEL_BASIC_SKILL_PREFIX,
+  JEWEL_TWO_HANDED_MULTIPLIER,
+  scoreJewelSlots,
   JEWEL_BREAK_DUST,
   JEWEL_COLORS,
   JEWEL_COLOR_META,
@@ -65,6 +67,7 @@ import {
 import { AssetManifestService, resolveManifestIconUrl, resolveManifestItemIconUrl } from '@shared/lib/assets';
 import { localeKeySegment, TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import {
+  DetailFooterComponent,
   OverlayService,
   RoButtonDirective,
   RoQualityTooltipDirective,
@@ -142,82 +145,106 @@ interface PendingSocketRemoval {
 @Component({
   selector: 'ro-jeweler-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RoWindowComponent, RoTabsComponent, RoButtonDirective, RoQualityTooltipDirective, TranslatePipe],
+  imports: [RoWindowComponent, RoTabsComponent, RoButtonDirective, RoQualityTooltipDirective, DetailFooterComponent, TranslatePipe],
+  styleUrl: '../../../shared/styles/ro-workshop.css',
   template: `
     <ro-window
-      class="jw-window"
+      class="work-window"
+      [padded]="false"
       [windowTitle]="'npc.names.jeweler' | translate"
-      [closable]="false"
+      [closable]="true"
+      [closeLabel]="'global.close' | translate"
+      (closed)="closed.emit()"
     >
-      <div class="jw-top">
-        <ro-tabs id="jw-tabs" [tabs]="tabItems()" [(activeId)]="activeTab" />
-        @if (hasTier3Content()) {
+      <span roWindowHeaderExtra class="work-wallet">{{ 'npc.workshop.zeny' | translate: { count: stash().zeny ?? 0 } }}</span>
+      @if (hasTier3Content()) {
+        <div class="jw-top">
+          <ro-tabs id="jw-tabs" [tabs]="tabItems()" [(activeId)]="activeTab" />
           <div id="jw-wallet" class="jw-wallet">
             <span>{{ 'npc.jeweler.gemDust' | translate }}: <b>{{ stash().dust ?? 0 }}</b></span>
             <span>{{ 'npc.currency.kafra' | translate }}: <b>{{ stash().kafra }}</b></span>
           </div>
-        }
-      </div>
-
-      <div id="jw-content">
+        </div>
+      }
+      <div id="jw-content" [class.work-content]="activeTab() !== 'set'">
       @switch (activeTab()) {
         @case ('set') {
-          @if (socketableGear().length === 0) {
-            <div class="empty-note jw-empty">
-              {{
-                'npc.jeweler.noGear'
-                  | translate
-              }}
-            </div>
-          } @else {
-          <div class="jw-split">
-            <aside class="jw-side">
-              <div class="sub-head">{{ 'equipment.sockets.gear' | translate }} ({{ socketableGear().length }})</div>
-              <div class="cand-list">
+          <div class="jw-split work-layout">
+            <aside class="work-sidebar">
+              <h2 class="work-heading jw-count">
+                {{ 'equipment.sockets.gear' | translate }} <span>{{ socketableGear().length }}</span>
+              </h2>
+              <div class="work-gear-list">
                 @for (gear of socketableGear(); track gear.uid) {
-                  <button
-                    type="button"
-                    class="cand-row"
-                    [class.sel]="selectedGear()?.uid === gear.uid"
-                    [roQualityTooltip]="gearTooltip(gear)"
-                    (click)="selectGear(gear.uid)"
-                  >
-                    <span class="ico">
-                      @if (itemIcon(gear.itemId); as url) {
-                        <img [src]="url" alt="" />
-                      }
+                  <button type="button" class="cand-row work-gear quality-name"
+                    [class.sel]="selectedGear()?.uid === gear.uid" [attr.aria-pressed]="selectedGear()?.uid === gear.uid"
+                    [attr.data-uid]="gear.uid" [attr.data-quality]="gear.quality ?? 0"
+                    [roQualityTooltip]="gearTooltip(gear)" (click)="selectGear(gear.uid)">
+                    <span class="work-icon">
+                      @if (itemIcon(gear.itemId); as url) { <img [src]="url" alt="" /> }
                     </span>
-                    <span class="cand-name" [class]="rarityCls(gear)">{{ gearName(gear) }}</span>
-                    <span class="hole-badge">{{ gear.forge === undefined ? holesOf(gear).length : forgeHoles(gear).length }}</span>
+                    <span class="work-card-copy">
+                      <b class="work-card-name">{{ gearName(gear) }}</b>
+                      <small class="work-card-meta">{{ 'npc.jeweler.layout.holeCount' | translate: { count: holeCount(gear) } }}</small>
+                      <span class="work-card-score">GS {{ gearScore(gear) }}</span>
+                    </span>
                   </button>
+                } @empty {
+                  <p class="jw-empty work-muted">{{ 'npc.jeweler.noGear' | translate }}</p>
                 }
               </div>
             </aside>
 
-            <section class="jw-detail">
+            <section class="jw-detail work-main">
               @if (selectedGear(); as gear) {
-                <div class="gear-title" [class]="rarityCls(gear)">{{ gearName(gear) }}</div>
-                <div class="muted gear-meta">{{ gearMeta(gear) }}</div>
+                <div class="work-item jw-gear-heading">
+                  <span class="work-icon">
+                    @if (itemIcon(gear.itemId); as url) { <img [src]="url" alt="" /> }
+                  </span>
+                  <div>
+                    <h2 class="quality-name" [attr.data-quality]="gear.quality ?? 0">{{ gearName(gear) }}</h2>
+                    <div class="work-muted gear-meta">{{ gearMeta(gear) }}</div>
+                  </div>
+                  <ro-detail-footer [details]="{ rows: [], badge: ('equipment.tooltip.gsBadge' | translate: { score: gearScore(gear) }) }" />
+                </div>
 
+                <h3 class="work-heading">{{ 'npc.jeweler.layout.holes' | translate }}</h3>
                 @if (gear.forge !== undefined) {
-                  <p class="muted">{{ 'equipment.forge.balance' | translate: { zeny: stash().zeny ?? 0 } }}</p>
-                  <div class="forge-holes" data-forge-holes>
+                  <div class="jw-hole-grid" data-forge-holes>
                     @for (hole of forgeHoles(gear); track hole.id) {
-                      <div class="forge-hole">
-                        <button type="button" roButton size="small" [attr.data-forge-hole]="hole.id"
-                          [attr.aria-pressed]="forgeHole()?.id === hole.id" (click)="forgeHoleId.set(hole.id)">
-                          {{ ('equipment.sockets.' + hole.kind) | translate }} {{ hole.index + 1 }}
-                          · {{ socketName(hole) }}
-                        </button>
-                        @if (hole.value !== null) {
-                          <label>
-                            <input type="checkbox" [checked]="isMarked(hole.id)" (change)="toggleRemove(hole.id)" />
-                            {{ 'equipment.sockets.markRemoval' | translate: { zeny: removalPrice[hole.kind] } }}
-                          </label>
+                      <button type="button" class="jw-hole" [attr.data-forge-hole]="hole.id"
+                        [class.current]="forgeHole()?.id === hole.id" [class.marked]="isMarked(hole.id)"
+                        [attr.aria-pressed]="hole.value === null ? forgeHole()?.id === hole.id : isMarked(hole.id)"
+                        (click)="chooseForgeHole(hole)">
+                        <img [src]="holeIcon(hole.kind)" alt="" />
+                        <strong>{{ ('equipment.sockets.' + hole.kind) | translate }} {{ hole.index + 1 }}</strong>
+                        <span class="work-muted">{{ socketName(hole) }}</span>
+                        @if (isMarked(hole.id)) {
+                          <small>{{ 'npc.jeweler.layout.marked' | translate }}</small>
                         }
+                      </button>
+                    }
+                  </div>
+
+                  <h3 class="work-heading jw-stock-title">{{ 'equipment.sockets.insert' | translate }}</h3>
+                  @let emptyHole = forgeHole();
+                  <div class="jewel-list">
+                    @for (entry of forgeChoices(); track entry.value) {
+                      <button type="button" class="jewel-row" (click)="emptyHole && insert(gear, emptyHole, entry.value)">
+                        <span class="j-name">{{ entry.label }}
+                          @if (entry.rune) { <small>{{ entry.rune | translate }}</small> }
+                          @if (entry.preview) { <small>{{ entry.preview.nameKey | translate }}</small> }
+                        </span>
+                        <span class="j-qty">×{{ entry.count }}</span>
+                      </button>
+                    } @empty {
+                      <div class="work-box jw-stock-empty">
+                        <img src="assets/icons/gd_kafracontract.png" alt="" />
+                        <p>{{ (forgeHole()?.value === null ? 'equipment.sockets.noCompatible' : 'npc.jeweler.layout.chooseEmpty') | translate }}</p>
                       </div>
                     }
                   </div>
+
                   @if (matchedWord(); as word) {
                     <div class="forge-word" data-rune-word>
                       <strong class="quality-name" [attr.data-quality]="word.quality">
@@ -235,17 +262,17 @@ interface PendingSocketRemoval {
                       }
                     </div>
                   }
-                  @if (recipePreviews().length) {
-                    <details>
+                    <details class="work-disclosure">
                       <summary>{{ 'equipment.rune.possible' | translate }}</summary>
                       @for (entry of recipePreviews(); track entry.word.id) {
                         <p>
                           <strong>{{ entry.word.nameKey | translate }}</strong>
                           <span> · {{ 'equipment.rune.missing' | translate: { runes: entry.missing.join(' → ') } }}</span>
                         </p>
+                      } @empty {
+                        <p class="work-muted">{{ 'npc.jeweler.layout.noRuneWord' | translate }}</p>
                       }
                     </details>
-                  }
                   @if (equippedWords().length || character().runeWordChoice) {
                     <form (submit)="saveActivation($event)">
                       <fieldset>
@@ -272,94 +299,45 @@ interface PendingSocketRemoval {
                       </fieldset>
                     </form>
                   }
-                  @if (forgeHole(); as hole) {
-                    @if (hole.value === null) {
-                      <div class="sub-head">{{ 'equipment.sockets.insert' | translate }}</div>
-                      <div class="jewel-list">
-                        @for (entry of forgeChoices(); track entry.value) {
-                          <button type="button" class="jewel-row" (click)="insert(gear, hole, entry.value)">
-                            <span class="j-name">{{ entry.label }}
-                              @if (entry.rune) { <small>{{ entry.rune | translate }}</small> }
-                              @if (entry.preview) { <small>{{ entry.preview.nameKey | translate }}</small> }
-                            </span>
-                            <span class="j-qty">×{{ entry.count }}</span>
-                          </button>
-                        } @empty {
-                          <div class="empty-note">{{ 'equipment.sockets.noCompatible' | translate }}</div>
+                } @else {
+                  <div class="jw-hole-grid">
+                    @for (key of holesOf(gear); track $index) {
+                      <button type="button" class="jw-hole" [class.current]="selectedHole() === $index"
+                        [attr.aria-pressed]="selectedHole() === $index" (click)="selectedHole.set($index)">
+                        <img src="assets/icons/jewel_o.png" alt="" />
+                        <strong>{{ 'equipment.sockets.jewel' | translate }} {{ $index + 1 }}</strong>
+                        @if (key) {
+                          <span class="quality-name" [attr.data-quality]="jewelQuality(key)">{{ formatJewelLabel(key) }}</span>
+                        } @else {
+                          <span class="work-muted">{{ 'equipment.sockets.empty' | translate }}</span>
                         }
+                      </button>
+                    }
+                  </div>
+                  <h3 class="work-heading jw-stock-title">{{ 'equipment.sockets.insert' | translate }}</h3>
+                  <div class="jewel-list">
+                    @for (j of compatibleOwnedJewels(); track j.key) {
+                      <button
+                        type="button"
+                        class="jewel-row"
+                        (click)="onSocketToHole(gear.uid, j.key)"
+                      >
+                        <span class="dot" [style.background]="j.colorCss"></span>
+                        <span class="j-name" [class]="'r' + j.parsed.quality">{{ j.label }}</span>
+                        <span class="j-val">{{ j.valueText }}</span>
+                        <span class="j-qty">×{{ j.count }}</span>
+                      </button>
+                    } @empty {
+                      <div class="work-box jw-stock-empty">
+                        <img src="assets/icons/gd_kafracontract.png" alt="" />
+                        <p>{{ 'equipment.sockets.noCompatible' | translate }}</p>
                       </div>
                     }
-                  }
-                  <button type="button" roButton size="small" data-forge-remove
-                    [disabled]="markedHoles().length === 0 || (stash().zeny ?? 0) < removalCost()"
-                    (click)="confirmRemoval(confirmation, gear)">
-                    {{ 'equipment.sockets.removeFor' | translate: { zeny: removalCost() } }}
-                  </button>
-                  <dialog #confirmation class="socket-confirmation" aria-labelledby="socket-confirm-title"
-                    (close)="settleRemoval(confirmation)">
-                    <h1 id="socket-confirm-title">{{ 'equipment.sockets.removeTitle' | translate }}</h1>
-                    <p>{{ 'equipment.sockets.removeHint' | translate: { zeny: pendingRemoval()?.cost ?? 0 } }}</p>
-                    <form method="dialog">
-                      <button roButton value="cancel" autofocus>{{ 'global.close' | translate }}</button>
-                      <button roButton value="confirm" variant="primary">{{ 'equipment.sockets.removeTitle' | translate }}</button>
-                    </form>
-                  </dialog>
-                } @else {
-                <div class="hole-row">
-                  @for (key of holesOf(gear); track $index) {
-                    <button
-                      type="button"
-                      class="hole-btn"
-                      [class.sel]="selectedHole() === $index"
-                      [class.filled]="key !== null"
-                      (click)="selectedHole.set($index)"
-                    >
-                      @if (key) {
-                        <span class="dot" [style.background]="colorCssOf(key)"></span>
-                        <span class="quality-name" [attr.data-quality]="jewelQuality(key)">{{ formatJewelLabel(key) }}</span>
-                      } @else {
-                        <span class="muted">#{{ $index + 1 }}</span>
-                      }
-                    </button>
-                  }
-                </div>
-
-                @if (currentHoleKey(); as curKey) {
-                  <div class="remove-bar">
-                    <button
-                      type="button"
-                      roButton
-                      size="small"
-                      variant="danger"
-                      (click)="onRemoveFromHole(gear.uid, curKey)"
-                    >
-                      {{ 'npc.jeweler.unequip' | translate }}
-                    </button>
                   </div>
-                }
-
-                <div class="sub-head">{{ 'npc.jeweler.socket' | translate }}</div>
-                <div class="jewel-list">
-                  @for (j of compatibleOwnedJewels(); track j.key) {
-                    <button
-                      type="button"
-                      class="jewel-row"
-                      (click)="onSocketToHole(gear.uid, j.key)"
-                    >
-                      <span class="dot" [style.background]="j.colorCss"></span>
-                      <span class="j-name" [class]="'r' + j.parsed.quality">{{ j.label }}</span>
-                      <span class="j-val">{{ j.valueText }}</span>
-                      <span class="j-qty">×{{ j.count }}</span>
-                    </button>
-                  } @empty {
-                    <div class="empty-note">{{ 'npc.jeweler.noJewels' | translate }}</div>
-                  }
-                </div>
                 }
               }
             </section>
           </div>
-          }
         }
 
         @case ('craft') {
@@ -488,14 +466,45 @@ interface PendingSocketRemoval {
       }
       </div>
 
-      <div roWindowFooter class="btn-row pad">
-        <button id="jw-close" type="button" roButton (click)="closed.emit()">
-          {{ 'global.close' | translate }}
-        </button>
-        @if (activeTab() === 'break' && breakDustPreview() > 0) {
+      <div roWindowFooter class="work-foot">
+        @if (activeTab() === 'set') {
+          @let gear = selectedGear();
+          <p class="work-foot-note work-muted" role="status">
+            <span aria-hidden="true">ⓘ</span>
+            @if (gear && gear.forge === undefined && currentHoleKey()) {
+              {{ 'npc.jeweler.layout.legacyRemoval' | translate }}
+            } @else if (markedHoles().length === 0) {
+              {{ 'npc.jeweler.layout.noMarked' | translate }}
+            } @else if ((stash().zeny ?? 0) < removalCost()) {
+              {{ 'npc.workshop.missingZeny' | translate: { count: removalCost() - (stash().zeny ?? 0) } }}
+            } @else {
+              {{ 'npc.jeweler.layout.markedCount' | translate: { count: markedHoles().length } }}
+            }
+          </p>
+          @if (gear && gear.forge === undefined) {
+            @let key = currentHoleKey();
+            <button type="button" roButton variant="danger" [disabled]="!key" (click)="key && onRemoveFromHole(gear.uid, key)">
+              {{ 'npc.jeweler.unequip' | translate }}
+            </button>
+          } @else {
+            <button type="button" roButton variant="primary" data-forge-remove
+              [disabled]="!gear || markedHoles().length === 0 || (stash().zeny ?? 0) < removalCost()"
+              (click)="gear && confirmRemoval(confirmation, gear)">
+              {{ 'equipment.sockets.removeFor' | translate: { zeny: removalCost() } }}
+            </button>
+          }
+          <dialog #confirmation class="socket-confirmation" aria-labelledby="socket-confirm-title"
+            (close)="settleRemoval(confirmation)">
+            <h1 id="socket-confirm-title">{{ 'equipment.sockets.removeTitle' | translate }}</h1>
+            <p>{{ 'equipment.sockets.removeHint' | translate: { zeny: pendingRemoval()?.cost ?? 0 } }}</p>
+            <form method="dialog">
+              <button roButton value="cancel" autofocus>{{ 'global.close' | translate }}</button>
+              <button roButton value="confirm" variant="primary">{{ 'equipment.sockets.removeTitle' | translate }}</button>
+            </form>
+          </dialog>
+        } @else if (activeTab() === 'break' && breakDustPreview() > 0) {
           <span class="dust-preview">+{{ breakDustPreview() }} {{ 'npc.jeweler.gemDust' | translate }}</span>
         }
-        <span class="spacer"></span>
         @if (activeTab() === 'craft') {
           <button
             type="button"
@@ -521,22 +530,41 @@ interface PendingSocketRemoval {
     </ro-window>
   `,
   styles: `
-    .jw-window {
-      width: min(820px, calc(100vw - 24px));
-      max-height: calc(100dvh - 32px);
+    .work-content, .jw-top { padding-inline: var(--work-pad); }
+    .work-content { padding-bottom: 18px; }
+    #jw-content { min-height: 0; }
+    .jw-split { min-height: 100%; }
+    .jw-top + #jw-content .jw-split { min-height: 0; }
+    .jw-count { display: flex; gap: 8px; align-items: center; }
+    .jw-count span { border-radius: 6px; background: #dce6f8; color: var(--ro-blue-3); padding: 2px 8px; font-size: var(--fs-md); }
+    .jw-gear-heading { padding-bottom: 12px; border-bottom: 1px solid var(--ro-line); margin-bottom: 18px; }
+    .jw-hole-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr)); gap: 10px; }
+    .jw-hole {
+      display: grid;
+      grid-template-columns: 18px auto minmax(0, 1fr);
+      align-items: center;
+      gap: 8px;
+      min-height: 54px;
+      padding: 9px 12px;
+      border: 1px solid #a3b2db;
+      border-radius: 10px;
+      background: linear-gradient(#fcfdff, #e3e9f7);
+      color: var(--ro-text);
+      font: inherit;
+      text-align: start;
+      cursor: pointer;
     }
-
-    #jw-content {
-      margin-top: 10px;
-      min-height: 0;
-    }
-
-    .jw-empty {
-      padding: 28px 12px;
-      text-align: center;
-      color: var(--ro-muted);
-      font-size: var(--fs-md);
-    }
+    .jw-hole img, .jw-stock-empty img { width: 18px; height: 18px; object-fit: contain; image-rendering: pixelated; }
+    .jw-hole span { text-align: end; overflow-wrap: anywhere; }
+    .jw-hole.current { border-color: #7897e4; background: #eaf0fb; }
+    .jw-hole.marked { border-color: #ad5c46; background: #fdf0ed; }
+    .jw-hole small { grid-column: 2 / -1; color: #98503d; }
+    .jw-stock-title { margin: 20px 0 8px; }
+    .jw-stock-empty { display: grid; place-items: center; gap: 8px; min-height: 86px; color: var(--ro-muted); }
+    .jw-stock-empty p { margin: 0; text-align: center; }
+    .jw-detail .work-disclosure { margin-top: 18px; }
+    .jw-empty { margin: 4px 0; }
+    .work-foot:not(:has(p)) { justify-content: flex-end; }
 
     .jw-top {
       display: flex;
@@ -544,7 +572,7 @@ interface PendingSocketRemoval {
       justify-content: space-between;
       gap: 10px;
       flex-wrap: wrap;
-      margin-bottom: 10px;
+      padding-block: 8px;
     }
 
     .jw-wallet {
@@ -563,22 +591,6 @@ interface PendingSocketRemoval {
       font-weight: 900;
     }
 
-    .jw-split {
-      display: grid;
-      grid-template-columns: 240px 1fr;
-      gap: 12px;
-      min-height: 320px;
-    }
-
-    .jw-side {
-      border-right: 1px solid var(--ro-line);
-      padding-right: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .jw-detail,
     .craft-layout,
     .break-layout {
       display: flex;
@@ -592,13 +604,9 @@ interface PendingSocketRemoval {
       color: var(--ro-blue-3);
     }
 
-    .cand-list,
     .forge-word { margin-block: 8px; }
     .forge-word small, .j-name small { margin-inline-start: 6px; }
     fieldset select { margin-inline: 6px; font: inherit; }
-    .forge-holes { display: grid; gap: 5px; margin-block: 8px; }
-    .forge-hole { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    .forge-hole button[aria-pressed="true"] { outline: 2px solid var(--ro-green); }
     .socket-confirmation { max-width: min(420px, 90vw); color: var(--ro-ink); background: var(--ro-panel); border: 1px solid var(--ro-line); }
     .socket-confirmation form { display: flex; gap: 8px; justify-content: end; }
     .socket-confirmation:modal, .socket-confirmation::backdrop { overscroll-behavior: contain; }
@@ -612,7 +620,6 @@ interface PendingSocketRemoval {
       overflow-y: auto;
     }
 
-    .cand-row,
     .jewel-row {
       display: flex;
       align-items: center;
@@ -631,79 +638,10 @@ interface PendingSocketRemoval {
       cursor: default;
     }
 
-    .cand-row.sel,
-    .cand-row:hover,
-    .jewel-row:not(.static):hover {
-      border-color: var(--ro-blue-1);
-      background: #eef3ff;
-    }
-
-    .ico {
-      width: 24px;
-      height: 24px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex: none;
-    }
-
     .ico img {
       width: 20px;
       height: 20px;
       image-rendering: pixelated;
-    }
-
-    .cand-name,
-    .j-name {
-      flex: 1;
-      font-weight: 800;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .hole-badge,
-    .j-val,
-    .j-qty {
-      font-size: 11px;
-      color: var(--ro-muted);
-      font-weight: 800;
-    }
-
-    .gear-title {
-      font-size: var(--fs-md);
-      font-weight: 900;
-    }
-
-    .hole-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .hole-btn {
-      min-width: 120px;
-      padding: 8px 10px;
-      border-radius: 10px;
-      border: 1px dashed var(--ro-border);
-      background: var(--ro-panel);
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font: inherit;
-      font-size: var(--fs-xs);
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .hole-btn.filled {
-      border-style: solid;
-      background: #fff;
-    }
-
-    .hole-btn.sel {
-      border-color: var(--ro-blue-2);
-      box-shadow: 0 0 0 2px rgba(58, 91, 180, 0.3);
     }
 
     .dot {
@@ -824,18 +762,6 @@ interface PendingSocketRemoval {
 
     :is(.r0, .r1, .r2, .r3, .r4, .r5) { color: var(--quality-light-ink); }
 
-    @media (max-width: 680px) {
-      .jw-split {
-        grid-template-columns: 1fr;
-      }
-
-      .jw-side {
-        border-right: 0;
-        border-bottom: 1px solid var(--ro-line);
-        padding-right: 0;
-        padding-bottom: 8px;
-      }
-    }
   `,
 })
 export class JewelerDialogComponent {
@@ -897,7 +823,7 @@ export class JewelerDialogComponent {
   /** 確認中使用的原始拆卸內容。 */
   readonly pendingRemoval = signal<PendingSocketRemoval | null>(null);
   /** 每一件鑲嵌物的拆卸費。 */
-  readonly removalPrice = FORGE_SOCKET_REMOVAL_COST;
+
 
   /** 依各類孔位的原順序建立顯示列。 */
   forgeHoles(gear: GearInstance): readonly ForgeHoleRow[] {
@@ -1043,6 +969,38 @@ export class JewelerDialogComponent {
     if (stash) this.stashChanged.emit({ stash });
   }
 
+  /** 空孔可接收倉庫物品。點選已有鑲嵌物的孔則切換拆卸標記。 */
+  chooseForgeHole(hole: ForgeHoleRow): void {
+    this.forgeHoleId.set(hole.id);
+    if (hole.value !== null) this.toggleRemove(hole.id);
+  }
+
+  /** 使用遊戲素材標識孔位種類。 */
+  holeIcon(kind: ForgeSocketKind): string {
+    switch (kind) {
+      case ForgeSocketKind.Card: return 'assets/icons/card.png';
+      case ForgeSocketKind.Rune: return 'assets/icons/rk_runemastery.png';
+      case ForgeSocketKind.Jewel: return 'assets/icons/jewel_o.png';
+    }
+  }
+
+  /** 舊制保留原寶石孔上限，新制只計入已開孔。 */
+  holeCount(gear: GearInstance): number {
+    return gear.forge === undefined ? jewelSocketCount(gear) : this.forgeHoles(gear).length;
+  }
+
+  /** 顯示含卡片與寶石的裝備總分。 */
+  gearScore(gear: GearInstance): number {
+    const definition = getEquipmentById(gear.itemId);
+    if (!definition) return 0;
+    const job = this.character().job;
+    const multiplier = isTwoHandedWeapon(definition) ? JEWEL_TWO_HANDED_MULTIPLIER : 1;
+    return calculateItemGearScore({ ...gear, affixes: gear.affixes as readonly GearAffix[] | undefined }, job, {
+      cardScoresSum: scoreCardSlots(gear.cards, job),
+      jewelScoresSum: scoreJewelSlots(gear.jewels as readonly (string | null)[] | undefined, job, multiplier),
+    });
+  }
+
   /** 在原生對話框中確認總費用。 */
   confirmRemoval(dialog: HTMLDialogElement, gear: GearInstance): void {
     const selection = this.markedHoles();
@@ -1171,7 +1129,7 @@ export class JewelerDialogComponent {
   );
 
   constructor() {
-    void this.i18n.preloadDomains(['equipment', 'skill']);
+    void this.i18n.preloadDomains(['npc', 'equipment', 'skill', 'attribute', 'card']);
     effect(() => {
       if (!this.hasTier3Content() && this.activeTab() !== this.defaultTab) {
         this.activeTab.set(this.defaultTab);
@@ -1236,7 +1194,8 @@ export class JewelerDialogComponent {
 
   /** 顯示鑲嵌目標的品質、Tier 與部位。 */
   protected gearMeta(gear: GearInstance): string {
-    return gearMetaText(gear, (key) => this.i18n.translate(key));
+    const [quality, tier, slot] = gearMetaText(gear, (key) => this.i18n.translate(key)).split(' · ');
+    return [quality, slot, tier].filter(Boolean).join(' · ');
   }
 
   /** 已鑲嵌卡片的顯示名稱；找不到時退回卡片編號。 */
@@ -1251,10 +1210,6 @@ export class JewelerDialogComponent {
       refine: gear.refine,
       affixes: gear.affixes as readonly GearAffix[] | undefined,
     }, (key) => this.i18n.translate(key), this.i18n.locale());
-  }
-
-  rarityCls(gear: GearInstance): string {
-    return getRarityByIndex(gear.quality ?? 0).cls;
   }
 
   holesOf(gear: GearInstance): readonly (string | null)[] {

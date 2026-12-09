@@ -5,7 +5,36 @@
     "replacementOffer": "Vendeu a arma com que você começou? Faço outra igual para {who} por {price}.",
     "startingWeapon": "Arma inicial"
   },
+  "workshop": {
+    "zeny": "{count} Zeny",
+    "cost": "Custo",
+    "missingZeny": "Faltam {count} Zeny",
+    "shortBoth": "Faltam materiais e Zeny",
+    "shortMaterial": "Faltam materiais",
+    "shortZeny": "Zeny insuficiente"
+  },
   "blacksmith": {
+    "layout": {
+      "refineTarget": "Refinar para +{level}",
+      "material": "Precisa de {need} · Tem {owned}",
+      "refinePreview": "Prévia do refino",
+      "successRate": "Chance de sucesso",
+      "failures": "{count} tentativas malsucedidas",
+      "rates": "Chances de refino",
+      "missingMaterial": "Faltam {count} × {name}",
+      "socketTitle": "Encaixes atuais",
+      "socketKind": "Encaixe",
+      "socketCount": "Abertos / Limite",
+      "socketMaterial": "Materiais",
+      "socketAction": "Estado e ação",
+      "socketFull": "Todos abertos",
+      "socketLocked": "Indisponível",
+      "socketNote": "Depois de abrir um encaixe, visite o Joalheiro para inserir um item.",
+      "forgePreview": "Prévia da forja",
+      "lock": "Bloquear",
+      "unlock": "Desbloquear",
+      "rerollSelect": "Rerrolar"
+    },
     "chooseEquipment": "Escolha uma peça de equipamento.",
     "work": {
       "refine": {
@@ -95,6 +124,16 @@
     }
   },
   "jeweler": {
+    "layout": {
+      "holes": "Encaixes",
+      "holeCount": "{count} encaixe(s)",
+      "chooseEmpty": "Selecione um encaixe vazio para inserir um item.",
+      "noRuneWord": "Este equipamento ainda não pode formar uma palavra rúnica.",
+      "marked": "Marcado para remoção",
+      "noMarked": "Nenhum encaixe marcado para remoção",
+      "markedCount": "{count} encaixe(s) marcado(s) para remoção",
+      "legacyRemoval": "Remover uma joia antiga a destrói."
+    },
     "break": "Quebrar",
     "color": {
       "aquamarine": "Água-marinha",

@@ -1,0 +1,207 @@
+/* 鐵匠與珠寶商共用視窗版面。 */
+.work-window {
+  --work-side: 26.6%;
+  --work-pad: 26px;
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-md: 15px;
+  --fs-lg: 18px;
+  --fs-xl: 22px;
+  font-size: 14px;
+  width: min(1080px, calc((100vw - 24px) / var(--ui)));
+  height: min(580px, calc((100dvh - 24px) / var(--ui)));
+  background: linear-gradient(180deg, #f9fafc, #eef2fa);
+}
+
+.work-wallet {
+  flex: none;
+  padding: 5px 16px;
+  border: 1px solid var(--ro-border);
+  border-radius: 9px;
+  background: var(--ro-panel-2);
+  color: var(--ro-text);
+  font-size: var(--fs-md);
+  text-shadow: none;
+  white-space: nowrap;
+}
+
+.work-layout {
+  display: grid;
+  grid-template-columns: var(--work-side) minmax(0, 1fr);
+  min-height: 100%;
+}
+
+.work-sidebar,
+.work-main,
+.work-page {
+  min-width: 0;
+  padding: 20px var(--work-pad);
+}
+
+.work-sidebar {
+  padding-block: 26px;
+  padding-inline: 19px;
+  border-inline-end: 1px solid var(--ro-line);
+}
+
+.work-heading {
+  margin: 0 0 10px;
+  color: var(--ro-text);
+  font-size: var(--fs-lg);
+  line-height: 1.25;
+}
+
+.work-gear-list {
+  display: grid;
+  gap: 5px;
+  margin-top: 14px;
+}
+
+.work-gear {
+  display: grid;
+  grid-template-columns: 39px minmax(0, 1fr) auto;
+  gap: 2px 9px;
+  align-items: center;
+  position: relative;
+  min-height: 62px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--ro-line);
+  border-radius: 9px;
+  background: #fdfdff;
+  color: var(--quality-light-ink, var(--ro-text));
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.work-gear::before {
+  content: '';
+  position: absolute;
+  inset-block: 9px;
+  inset-inline-start: 1px;
+  border-radius: 3px;
+  width: 3px;
+  background: currentColor;
+  opacity: .30;
+}
+
+.work-gear:is(:hover, [aria-pressed="true"]) {
+  background: #eaf0fb;
+  border-color: #7897e4;
+}
+
+.work-gear:focus-visible,
+.work-disclosure > summary:focus-visible {
+  outline: 2px solid var(--ro-blue-2);
+  outline-offset: -3px;
+}
+
+.work-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 39px;
+  height: 39px;
+  border: 1px solid #919fc5;
+  border-radius: 8px;
+  background: linear-gradient(#f4f6fa, #e3e7f2);
+}
+
+.work-icon img {
+  max-width: 82%;
+  max-height: 82%;
+  image-rendering: pixelated;
+}
+
+.work-card-name,
+.work-card-meta {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.work-card-copy {
+  display: grid;
+  grid-column: span 2;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 3px 6px;
+}
+
+.work-card-name {
+  grid-column: 1 / -1;
+  font-size: var(--fs-md);
+}
+
+.work-card-meta,
+.work-card-score,
+.work-muted {
+  color: var(--ro-muted);
+  font-size: var(--fs-sm);
+}
+
+.work-card-score { white-space: nowrap; }
+
+.work-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  min-height: 60px;
+  margin-bottom: 12px;
+}
+
+.work-item .work-icon { width: 58px; height: 58px; border-radius: 10px; }
+.work-item .work-icon img { width: 72%; height: 72%; object-fit: contain; }
+.work-item h2 { margin: 0 0 3px; font-size: clamp(16px, 2vw, 23px); overflow-wrap: anywhere; }
+
+.work-foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  flex: none;
+  min-height: 62px;
+  padding: 8px var(--work-pad) 8px calc(var(--work-side) + var(--work-pad));
+  border-top: 1px solid var(--ro-line);
+  background: var(--ro-panel-2);
+}
+
+.work-foot p { margin: 0; }
+.work-foot .ro-btn { flex: none; min-width: 180px; margin: 0; }
+.work-foot .ro-btn.primary:disabled {
+  opacity: 1;
+  filter: none;
+  color: #606b85;
+  background: linear-gradient(#f2f5fa, #e2e7f2);
+  box-shadow: none;
+  text-shadow: none;
+}
+.work-foot-note { display: flex; align-items: baseline; gap: 8px; }
+
+.work-box,
+.work-disclosure {
+  min-width: 0;
+  border: 1px solid var(--ro-line);
+  border-radius: 9px;
+  background: #f3f6fb;
+}
+
+.work-box { padding: 14px 16px; }
+.work-disclosure { padding: 9px 13px; }
+.work-disclosure > summary { font-weight: 800; cursor: pointer; }
+
+@media (max-width: 720px) {
+  .work-window { --work-pad: 12px; --fs-md: 14px; font-size: 13px; }
+  .work-layout { display: block; }
+  .work-sidebar { padding: 10px var(--work-pad); border-inline-end: 0; border-bottom: 1px solid var(--ro-line); }
+  .work-gear-list { display: flex; overflow-x: auto; margin-top: 8px; padding-bottom: 2px; }
+  .work-gear-list > .work-gear { flex: 0 0 min(205px, 85%); }
+  .work-main, .work-page { padding-block: 12px; }
+  .work-item { gap: 8px; }
+  .work-item .work-icon { width: 44px; height: 44px; }
+  .work-foot { padding-inline: var(--work-pad); flex-wrap: wrap; gap: 6px; }
+  .work-foot .ro-btn { margin-inline-start: auto; max-width: 100%; }
+}

@@ -79,7 +79,7 @@ describe('ro-blacksmith-dialog 原作版面', () => {
     expect(refineBtn?.disabled).toBe(true);
   });
 
-  it('物品列顯示名稱、已裝備狀態、卡槽 ◆◇ 與 GS；未裝備顯示部位名', async () => {
+  it('裝備列顯示名稱、已裝備狀態與 GS，未裝備時顯示部位', async () => {
     const { fixture } = await setup();
     const root: HTMLElement = fixture.nativeElement;
     const rows = Array.from(root.querySelectorAll<HTMLElement>('.cand'));
@@ -88,7 +88,6 @@ describe('ro-blacksmith-dialog 原作版面', () => {
     const equipped = rows[0]!;
     expect(equipped.textContent).toContain('Falchion');
     expect(equipped.textContent).toContain('Equipado');
-    expect(equipped.querySelector('.card-gems')?.textContent).toBe('◆◇');
     expect(equipped.querySelector('.gs')?.textContent).toContain('GS');
 
     const texts = rows.map((row) => row.textContent ?? '');
@@ -110,16 +109,17 @@ describe('ro-blacksmith-dialog 原作版面', () => {
     expect(chips[2]?.hasAttribute('disabled')).toBe(true);
   });
 
-  it('精煉詳情與提示共用品質、Tier 和實際部位，基礎攻擊另列', async () => {
+  it('精煉詳情顯示品質、實際部位、Tier 和 GS，攻擊顯示於預覽', async () => {
     const { fixture } = await setup();
     const root: HTMLElement = fixture.nativeElement;
     root.querySelector<HTMLButtonElement>('.cand[data-uid="w1"]')!.click();
     fixture.detectChanges();
     const gear = fixture.componentInstance.selectedGear()!;
     const subtitle = root.querySelector('.smith-detail .gear-meta')?.textContent?.trim();
-    expect(subtitle).toBe('Raro · Tier 1 · Arma');
-    expect(fixture.componentInstance.gearTooltip(gear).body?.subtitle).toBe(subtitle);
-    expect(root.querySelector('.smith-detail .base-stats')?.textContent).toMatch(/\+\d+ ATK/u);
+    expect(subtitle).toBe('Raro · Arma · Tier 1');
+    expect(fixture.componentInstance.gearTooltip(gear).body?.subtitle).toBe('Raro · Tier 1 · Arma');
+    expect(root.querySelector('.smith-detail .ref-gain')?.textContent).toContain('ATK');
+    expect(root.querySelector('.smith-detail ro-detail-footer')?.textContent).toContain('GS');
   });
 });
 
@@ -207,7 +207,8 @@ describe('ro-blacksmith-dialog 原作版面', () => {
     // 選取 +4 裝備：顯示 90% 成功率與爆裝警告 .ref-warn，精煉按鈕啟用
     fixture.componentInstance.selectGear('w-risk');
     fixture.detectChanges();
-    expect(root.querySelector('.ref-warn')?.textContent).toContain('90%');
+    expect(root.querySelector('.success-rate')?.textContent).toContain('90%');
+    expect(root.querySelector('.ref-warn')?.textContent).toBeTruthy();
     expect(root.querySelector<HTMLButtonElement>('[roWindowFooter] button.primary')?.disabled).toBe(false);
 
     expect(root.querySelector('.cand[data-uid="w-max"]')).toBeNull();
@@ -239,26 +240,30 @@ describe('鐵匠工作頁籤', () => {
     expect(root.querySelector('[data-craft-rune]')).toBeNull();
     click('[data-uid="work-shield"]');
 
-    tabs[1]!.click();
+    tabs[2]!.click();
     fixture.detectChanges();
     expect(visibleUids()).toEqual(['work-shield']);
     expect(root.querySelector('.cand.sel')?.getAttribute('data-uid')).toBe('work-shield');
     expect(root.querySelector('[data-reroll-affix]')).toBeTruthy();
+    expect(root.querySelector<HTMLButtonElement>('[data-pay-reroll]')?.disabled).toBe(true);
     expect(root.querySelector('[data-refine]')).toBeNull();
     expect(root.querySelector('[data-open-socket]')).toBeNull();
 
-    tabs[1]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    tabs[2]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
     fixture.detectChanges();
-    expect(tabs[2]?.getAttribute('aria-selected')).toBe('true');
+    expect(tabs[1]?.getAttribute('aria-selected')).toBe('true');
     expect(fixture.componentInstance.filterTabs().map(({ count }) => count)).toEqual([1, 0, 1]);
     expect(root.querySelector('.cand.sel')?.getAttribute('data-uid')).toBe('work-shield');
     expect(root.querySelector<HTMLButtonElement>('[data-open-socket]')?.disabled).toBe(true);
+    expect(root.querySelectorAll('[data-forge-sockets] th[scope="col"]')).toHaveLength(5);
+    expect(root.querySelector('[data-forge-sockets] .work-danger')?.textContent).toBeTruthy();
     expect(root.querySelector('[data-reroll-affix]')).toBeNull();
 
     tabs[3]!.click();
     fixture.detectChanges();
     expect(visibleUids()).toEqual([]);
-    expect(root.querySelector('.cand-list .empty-note')?.textContent).toContain('No necesitas elegir equipo');
+    expect(root.querySelector('.inv-filters')).toBeNull();
+    expect(root.querySelectorAll('.rune-list [data-rune]')).toHaveLength(14);
     expect(root.querySelector('[data-craft-rune]')).toBeTruthy();
     expect(fixture.componentInstance.selectedGear()).toBeNull();
     expect(storage.read('ro-survivors:blacksmith-tab')).toBe('runes');
@@ -311,7 +316,7 @@ describe('鐵匠工作頁籤', () => {
     tabs[0]!.click();
     fixture.detectChanges();
     expect(root.querySelector('.cand')).toBeNull();
-    tabs[1]!.click();
+    tabs[2]!.click();
     fixture.detectChanges();
     expect(root.querySelector('[data-forge-options]')).toBeTruthy();
     root.querySelector<HTMLInputElement>('input[name="forge-affix"]')!.click();
@@ -323,4 +328,52 @@ describe('鐵匠工作頁籤', () => {
     fixture.destroy();
     storage.remove('ro-survivors:blacksmith-tab');
   });
+});
+
+it('透過底部主按鈕提交重擲與合成符文，選擇詞綴時不扣款', async () => {
+  const { fixture, character } = await setup();
+  const storage = TestBed.inject(LOCAL_STORAGE_PORT);
+  const gear = rollForgePilot({
+    uid: 'footer-shield', itemId: 2104, quality: ForgeQuality.Rare, cards: [],
+  }, () => 0.3)!;
+  const stock = normalizeAccountStash({ inventory: [gear], zeny: 1000, materials: { 1011: 1 }, runeFragments: 4 });
+  fixture.componentRef.setInput('character', { ...character, id: 'footer-smith' });
+  fixture.componentRef.setInput('stash', stock);
+  fixture.detectChanges();
+  const component = fixture.componentInstance;
+  component.stashChanged.subscribe(({ stash }) => fixture.componentRef.setInput('stash', stash));
+  const root: HTMLElement = fixture.nativeElement;
+  root.querySelector<HTMLButtonElement>('.cand')!.click();
+  fixture.detectChanges();
+  const tabs = root.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+  tabs[2]!.click();
+  fixture.detectChanges();
+  root.querySelector<HTMLButtonElement>('[data-reroll-affix]')!.click();
+  fixture.detectChanges();
+  expect(component.stash().zeny).toBe(1000);
+  root.querySelector<HTMLButtonElement>('[data-pay-reroll]')!.click();
+  await fixture.whenStable();
+  fixture.detectChanges();
+  expect(component.stash().zeny).toBe(500);
+  expect(readForgeState(component.stash().inventory[0]!)?.reroll).toBeDefined();
+
+  tabs[3]!.click();
+  fixture.detectChanges();
+  const craft = root.querySelector<HTMLButtonElement>('[data-craft-rune]')!;
+  expect(craft.disabled).toBe(false);
+  const first = root.querySelector<HTMLButtonElement>('[data-rune="poringGel"]')!;
+  const second = root.querySelector<HTMLButtonElement>('[data-rune="lunaticFur"]')!;
+  expect(first.getAttribute('aria-pressed')).toBe('true');
+  first.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+  fixture.detectChanges();
+  expect(second.tabIndex).toBe(0);
+  expect(second.getAttribute('aria-pressed')).toBe('false');
+  second.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  fixture.detectChanges();
+  expect(second.getAttribute('aria-pressed')).toBe('true');
+  craft.click();
+  fixture.detectChanges();
+  expect(component.stash()).toMatchObject({ zeny: 200, runeFragments: 0, runes: { lunaticFur: 1 } });
+  fixture.destroy();
+  storage.remove('ro-survivors:blacksmith-tab');
 });

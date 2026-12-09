@@ -60,6 +60,23 @@
   min-height: 0;
 }
 
+.ro-window.work-window > .ro-body { flex: 1; }
+
+.ro-window.work-window > .ro-title {
+  box-sizing: border-box;
+  min-height: 60px;
+  padding-inline: 20px;
+  font-size: var(--fs-xl);
+}
+
+@media (max-width: 720px) {
+  .ro-window.work-window > .ro-title {
+    min-height: 48px;
+    padding-inline: 10px;
+    font-size: var(--fs-lg);
+  }
+}
+
 .ro-body.no-pad {
   padding: 0;
 }

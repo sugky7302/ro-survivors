@@ -5,7 +5,36 @@
     "replacementOffer": "賣掉了一開始的武器嗎？我可以用 {price} 幫 {who} 再打一把一模一樣的。",
     "startingWeapon": "初始武器"
   },
+  "workshop": {
+    "zeny": "{count} Zeny",
+    "cost": "費用",
+    "missingZeny": "Zeny 不足，還差 {count} Zeny",
+    "shortBoth": "材料與 Zeny 不足",
+    "shortMaterial": "材料不足",
+    "shortZeny": "Zeny 不足"
+  },
   "blacksmith": {
+    "layout": {
+      "refineTarget": "本次精煉至 +{level}",
+      "material": "需要 {need} 個 · 持有 {owned} 個",
+      "refinePreview": "精煉預覽",
+      "successRate": "本次成功率",
+      "failures": "累計失敗 {count} 次",
+      "rates": "精煉機率一覽",
+      "missingMaterial": "材料不足，還差 {count} 個{name}",
+      "socketTitle": "目前孔位",
+      "socketKind": "孔位",
+      "socketCount": "已開／上限",
+      "socketMaterial": "所需材料",
+      "socketAction": "狀態與操作",
+      "socketFull": "已開滿",
+      "socketLocked": "尚未開放",
+      "socketNote": "開孔後，可至珠寶商鑲入物品。",
+      "forgePreview": "鑄造預覽",
+      "lock": "鎖定",
+      "unlock": "解除鎖定",
+      "rerollSelect": "重擲"
+    },
     "chooseEquipment": "選擇一件裝備。",
     "work": {
       "refine": {
@@ -95,6 +124,16 @@
     }
   },
   "jeweler": {
+    "layout": {
+      "holes": "孔位",
+      "holeCount": "{count} 個孔位",
+      "chooseEmpty": "請選擇要鑲入物品的空孔。",
+      "noRuneWord": "這件裝備目前沒有可組成的符文之語。",
+      "marked": "已標記拆卸",
+      "noMarked": "尚未標記要拆卸的孔位",
+      "markedCount": "已標記 {count} 個孔位",
+      "legacyRemoval": "舊制寶石拆下時會銷毀。"
+    },
     "break": "粉碎",
     "color": {
       "aquamarine": "海藍寶",
