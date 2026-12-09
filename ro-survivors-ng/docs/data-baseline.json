@@ -92,8 +92,8 @@
     "source": "src/entities/stage/data/expanded-stages.data.json",
     "field": "stages",
     "mode": "numbers",
-    "count": 97,
-    "sha256": "7904913e7a5cef21488f1622e2d623b4f3d469bb70d2a145004fddf4804e3835"
+    "count": 125,
+    "sha256": "1ec89c79565c508945b6eba5a8a56e7518415d266e1207710aa52087282a4263"
   },
   {
     "id": "tower.catalog",
@@ -180,16 +180,16 @@
     "source": "src/entities/monster/data/expanded-monsters.data.json",
     "field": "monsters",
     "mode": "numbers",
-    "count": 134,
-    "sha256": "0a6122b51d096aa98fe78974ab0c75d21b9af19276f4d5f0aa8ed32c11007bf8"
+    "count": 214,
+    "sha256": "f7005eb2cc096151190d6a41980dde740e4266a28a1174ec71f2d88764ec5ea9"
   },
   {
     "id": "monster.expandedAttributes",
     "source": "src/entities/monster/data/expanded-monsters.data.json",
     "field": "attributes",
     "mode": "values",
-    "count": 23,
-    "sha256": "f5e0cacbd9ce5c04a83298b6cb4f78e17b643286fb0206ea88b83735f5f96b74"
+    "count": 34,
+    "sha256": "c577975e1d99285a846e1df48157654c42fb8d8caff89c349c15f50d5efcc912"
   },
   {
     "id": "monster.attributesFull",
@@ -308,8 +308,8 @@
     "source": "src/entities/stage/data/expanded-encounters.data.json",
     "field": "encounters",
     "mode": "values",
-    "count": 4,
-    "sha256": "ce46c2fce4149ead2be40173bdf74475d39e36a7c981c8752b9d04b7c0b37bab"
+    "count": 7,
+    "sha256": "0065e7f28b241ed74f79e01c25bda26d878b2aa7a480a73ad74719088c2850f3"
   },
   {
     "id": "map.catalog",
@@ -364,8 +364,8 @@
     "source": "src/entities/run-session/data/snapshot-stages.data.json",
     "field": "stages",
     "mode": "values",
-    "count": 17,
-    "sha256": "e844a5a70113c2d855587820e00e59102cc0bc3a324bbb8b4e2dc8209d80a58c"
+    "count": 18,
+    "sha256": "ebccf46b3e7356c6f4592ef2534f85f061c4d5b730cd7daef705477e8a22d35f"
   },
   {
     "id": "d6.equipment",

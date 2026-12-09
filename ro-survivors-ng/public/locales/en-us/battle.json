@@ -1493,5 +1493,14 @@
       "label": "Bleeding",
       "name": "Bleeding"
     }
+  },
+  "deepTide": {
+    "lance": "Tide Lance",
+    "sweep": "Ebb Sweep",
+    "rings": "Broken Tide Rings",
+    "lanes": "Triple Tide Lanes",
+    "doubleRing": "Twin Ring Surge",
+    "pillars": "Pillar Barricade",
+    "charge": "Merman Charge"
   }
 }

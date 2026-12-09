@@ -2,6 +2,7 @@ export {
   ELITE_MULTIPLIERS,
   MONSTER_ATTRIBUTES,
   MONSTER_DIE_SOUNDS,
+  MONSTER_SUBSTITUTE_SOUND_IDS,
   eliteMonsterHp,
   getMonster,
   getMonsterAttributes,

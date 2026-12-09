@@ -67,6 +67,7 @@ export interface ResolvedStageScript {
   readonly waves: readonly StageWaveDefinition[];
   readonly bosses: readonly (StageBossSpawn & { readonly t: number })[];
   readonly defaultPool: readonly string[];
+  readonly eliteMonsterId?: string;
 }
 
 /** 場上可變怪物實體 */
@@ -112,8 +113,14 @@ export interface RuntimeMonster {
   bornAtSec: number;
 }
 
+/** 判斷是否使用 T3 薩滿的頭目排程。 */
 export function isShamanCaster(monster: RuntimeMonster): boolean {
   return monster.isT3Unit && monster.defId === 't3_caster';
+}
+
+/** 普通怪物只有在菁英波次生成時才使用魚人衝鋒。 */
+export function isTideElite(monster: RuntimeMonster): boolean {
+  return monster.elite && monster.defId === 'tide_merman';
 }
 
 export const T3_CASTER_INTERVAL_SEC = 120;
@@ -172,7 +179,7 @@ export interface WaveSpawnerState {
   t3CasterTimerSec: number;
   festivalRare?: FestivalRare;
   meteorAcc: number;
-  pyramidSpawnable?: BattleMapBounds['isWalkable'];
+  connectedSpawnable?: BattleMapBounds['isWalkable'];
 }
 
 /** 解析關卡 ID 成標準戰鬥腳本 */
@@ -228,6 +235,7 @@ export function resolveStageScript(stageId: string, expandedContent = false): Re
     waves,
     bosses,
     defaultPool,
+    ...(stage?.eliteMonsterId && { eliteMonsterId: stage.eliteMonsterId }),
   };
 }
 
@@ -542,11 +550,11 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
   const { elapsedSec, dtSec, difficulty, rng } = host;
   const pyramid = script.stageId === 'pyramid';
   const { width, height, spawnX, spawnY, isWalkable } = host.bounds;
-  if (pyramid && isWalkable) {
-    state.pyramidSpawnable ??= connectedWalkablePoints(isWalkable, width, height, spawnX, spawnY);
+  if ((pyramid || script.stageId === 'deep_tide_rift') && isWalkable) {
+    state.connectedSpawnable ??= connectedWalkablePoints(isWalkable, width, height, spawnX, spawnY);
   }
-  const spawnBounds = state.pyramidSpawnable
-    ? { ...host.bounds, isWalkable: state.pyramidSpawnable }
+  const spawnBounds = state.connectedSpawnable
+    ? { ...host.bounds, isWalkable: state.connectedSpawnable }
     : host.bounds;
 
   // 1. 獸潮橫幅倒數
@@ -559,8 +567,8 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
   if (nextBoss && elapsedSec >= nextBoss.t) {
     const throneKing = script.stageId === 'goblin_throne' && nextBoss.id === 'goblin_king_t';
     let pt = throneKing ? THRONE_PERCH : pickSpawnPoint(host.playerX, host.playerY, spawnBounds, 380, 520, rng);
-    if (state.pyramidSpawnable && !state.pyramidSpawnable(pt.x, pt.y)) {
-      pt = nearestWalkablePoint(state.pyramidSpawnable, width, height, pt.x, pt.y) ?? { x: host.playerX, y: host.playerY };
+    if (state.connectedSpawnable && !state.connectedSpawnable(pt.x, pt.y)) {
+      pt = nearestWalkablePoint(state.connectedSpawnable, width, height, pt.x, pt.y) ?? { x: host.playerX, y: host.playerY };
     }
     const boss = createRuntimeMonster({
       id: host.nextMonsterId(),
@@ -716,13 +724,15 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
     state.spawnAcc += dtSec * wave.perSecond * difficulty.count * warmup;
     while (state.spawnAcc >= 1) {
       state.spawnAcc -= 1;
-      const defId = pool[Math.floor(rng() * pool.length)] ?? 'poring';
+      const picked = pool[Math.floor(rng() * pool.length)] ?? 'poring';
       const isElite = !host.isStory && elapsedSec >= state.nextEliteAtSec;
+      const defId = isElite && script.eliteMonsterId && pool.includes(script.eliteMonsterId)
+        ? script.eliteMonsterId : picked;
       if (isElite) {
         state.nextEliteAtSec += DEFAULT_ELITE_INTERVAL_SEC / eventsMult;
       }
       const pt = pickSpawnPoint(host.playerX, host.playerY, spawnBounds, 420, 620, rng);
-      if (state.pyramidSpawnable && !state.pyramidSpawnable(pt.x, pt.y)) continue;
+      if (state.connectedSpawnable && !state.connectedSpawnable(pt.x, pt.y)) continue;
       const mob = createRuntimeMonster({
         id: host.nextMonsterId(),
         defId,
@@ -943,6 +953,8 @@ export const MONSTER_HURT_ANIMATION_MS = 220;
 export const RANGED_ATTACK_SOUNDS: Readonly<Record<string, string>> = {
   mandragora: 'mandragora_attack',
   hydra: 'hydra_attack',
+  tide_hydra: 'hydra_attack',
+  tide_tentacle: 'kraken_leg_attack',
   penomena: 'hydra_attack',
   kraken_leg: 'kraken_leg_attack',
   greatest_general: 'greatest_general_attack',
@@ -1025,6 +1037,8 @@ export function updateMonstersMovementAndAttacks(
           m.telegraph = null;
           if (!playerDead) {
             if (tg.isArrow) {
+              const audio = m.def.ranged?.substituteAudio;
+              if (audio?.phase === 'release') host.emitRangedSound?.(audio.sound);
               host.onMonsterShootArrow(m, tg.x, tg.y, tg.arrowSpeed, (m.def.ranged?.range ?? 0) * 1.3, tg.fx);
             } else {
               host.emitGroundImpact(tg.x, tg.y, tg.radius, tg.fx);
@@ -1041,7 +1055,7 @@ export function updateMonstersMovementAndAttacks(
     }
 
     const shamanCaster = isShamanCaster(m);
-    const hasBossAttacks = (m.tier !== MonsterTier.Normal || shamanCaster) &&
+    const hasBossAttacks = (m.tier !== MonsterTier.Normal || shamanCaster || isTideElite(m)) &&
       (bossAttackDefinitions(m.defId).length > 0 || bossPhaseDefinitions(m.defId).length > 0);
     if (hasBossAttacks && host.updateBossAttack?.(m)) {
       m.vx = 0;
@@ -1144,7 +1158,8 @@ export function updateMonstersMovementAndAttacks(
       && hasWalkableLine(bounds.isWalkable, m.x, m.y, playerX, playerY, bounds.walkCells)) {
       m.attackCooldownMs = Math.round(ranged.cd * (0.85 + rng() * 0.3) * 1000);
       m.rangedAnimLeftMs = MONSTER_ATTACK_ANIMATION_MS;
-      const sound = RANGED_ATTACK_SOUNDS[m.defId];
+      const audio = ranged.substituteAudio;
+      const sound = audio ? (audio.phase === 'windup' ? audio.sound : undefined) : RANGED_ATTACK_SOUNDS[m.defId];
       if (sound) host.emitRangedSound?.(sound);
       const totalMs = Math.max(200, Math.round((ranged.arrow ? ranged.windup : ranged.warn) * 1000));
       m.telegraph = {

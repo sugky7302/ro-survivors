@@ -1,6 +1,6 @@
 {
   "$schema": "./expanded-monsters.schema.json",
-  "$source": "E6 官網擴充資料。依金字塔、迷宮、獸人村和玩具工廠的既有成長曲線、RO Renewal 屬性及本機素材設定。",
+  "$source": "E6 官網擴充資料。依金字塔、迷宮、獸人村和玩具工廠的既有成長曲線、RO Renewal 屬性及本機素材設定。substituteAudio 是使用者指定的替代音效。",
   "monsters": [
     {
       "id": "verit",
@@ -107,7 +107,12 @@
         "windup": 0.3,
         "radius": 0,
         "fx": "fx_arrow",
-        "arrow": 560
+        "arrow": 560,
+        "substituteAudio": {
+          "sound": "skel_archer_attack",
+          "phase": "release",
+          "hitSound": "hit_arrow"
+        }
       }
     },
     {
@@ -160,7 +165,11 @@
         "windup": 0.3,
         "radius": 0,
         "fx": "fx_arrow",
-        "arrow": 600
+        "arrow": 600,
+        "substituteAudio": {
+          "sound": "skel_archer_attack",
+          "phase": "release"
+        }
       }
     },
     {
@@ -190,7 +199,11 @@
         "warn": 1.1,
         "windup": 0.15,
         "radius": 42,
-        "fx": "fx_hydra_atk"
+        "fx": "fx_hydra_atk",
+        "substituteAudio": {
+          "sound": "hydra_attack",
+          "phase": "windup"
+        }
       }
     },
     {
@@ -239,6 +252,166 @@
       "radius": 36,
       "tier": "mvp",
       "scale": 1.45
+    },
+    {
+      "id": "tide_hydra",
+      "name": "monster.tideHydra.name",
+      "level": 81,
+      "hp": 12000,
+      "speed": 0,
+      "damage": 60,
+      "exp": 28,
+      "radius": 15,
+      "tier": "normal",
+      "ranged": {
+        "range": 320,
+        "cd": 2.6,
+        "warn": 1.5,
+        "windup": 0.12,
+        "radius": 38,
+        "fx": "fx_hydra_atk"
+      },
+      "sprite": "hydra",
+      "attackSound": "hydra_attack"
+    },
+    {
+      "id": "tide_phen",
+      "name": "monster.tidePhen.name",
+      "level": 81,
+      "hp": 14300,
+      "speed": 113,
+      "damage": 65,
+      "exp": 34,
+      "radius": 16,
+      "tier": "normal",
+      "sprite": "phen",
+      "attackSound": "phen_attack"
+    },
+    {
+      "id": "tide_obeaune",
+      "name": "monster.tideObeaune.name",
+      "level": 82,
+      "hp": 15300,
+      "speed": 90,
+      "damage": 67,
+      "exp": 37,
+      "radius": 16,
+      "tier": "normal",
+      "sprite": "obeaune"
+    },
+    {
+      "id": "tide_merman",
+      "name": "monster.tideMerman.name",
+      "level": 84,
+      "hp": 19500,
+      "speed": 98,
+      "damage": 82,
+      "exp": 42,
+      "radius": 17,
+      "tier": "normal",
+      "sprite": "merman",
+      "attackSound": "merman_attack"
+    },
+    {
+      "id": "tide_tentacle",
+      "name": "monster.tideTentacle.name",
+      "level": 84,
+      "hp": 16400,
+      "speed": 28,
+      "damage": 74,
+      "exp": 39,
+      "radius": 22,
+      "tier": "normal",
+      "ranged": {
+        "range": 420,
+        "cd": 2.8,
+        "warn": 1.3,
+        "windup": 0.12,
+        "radius": 46,
+        "fx": "fx_hydra_atk"
+      },
+      "sprite": "kraken_leg",
+      "attackSound": "kraken_leg_attack"
+    },
+    {
+      "id": "tide_armored_merman",
+      "name": "monster.tideArmoredMerman.name",
+      "level": 87,
+      "hp": 26700,
+      "speed": 79,
+      "damage": 96,
+      "exp": 52,
+      "radius": 17,
+      "tier": "normal",
+      "sprite": "merman",
+      "attackSound": "merman_attack"
+    },
+    {
+      "id": "tide_crab",
+      "name": "monster.tideCrab.name",
+      "level": 88,
+      "hp": 23600,
+      "speed": 83,
+      "damage": 90,
+      "exp": 49,
+      "radius": 15,
+      "tier": "normal",
+      "sprite": "vadon"
+    },
+    {
+      "id": "tide_sentry",
+      "name": "monster.tideSentry.name",
+      "level": 84,
+      "hp": 620000,
+      "speed": 82,
+      "damage": 118,
+      "exp": 1350,
+      "radius": 28,
+      "tier": "mini",
+      "scale": 1.25,
+      "sprite": "king_dramoh",
+      "attackSound": "king_dramoh_attack"
+    },
+    {
+      "id": "tide_spirit",
+      "name": "monster.tideSpirit.name",
+      "level": 87,
+      "hp": 1020000,
+      "speed": 91,
+      "damage": 128,
+      "exp": 1900,
+      "radius": 24,
+      "tier": "mini",
+      "scale": 1.35,
+      "sprite": "strouf",
+      "attackSound": "strouf_attack"
+    },
+    {
+      "id": "deep_tide_lord",
+      "name": "monster.deepTideLord.name",
+      "level": 90,
+      "hp": 5220000,
+      "speed": 57,
+      "damage": 145,
+      "exp": 4900,
+      "radius": 41,
+      "tier": "mvp",
+      "scale": 1.5,
+      "sprite": "kraken",
+      "attackSound": "kraken_attack"
+    },
+    {
+      "id": "tide_pillar",
+      "name": "monster.tidePillar.name",
+      "level": 90,
+      "hp": 30500,
+      "speed": 0,
+      "damage": 0,
+      "exp": 0,
+      "radius": 22,
+      "tier": "normal",
+      "sprite": "kraken_leg",
+      "tint": 7572717
     }
   ],
   "attributes": {
@@ -424,6 +597,94 @@
       "race": "formless",
       "size": "large",
       "source": "RO Renewal",
+      "inOriginalJr": false
+    },
+    "tide_hydra": {
+      "element": "water",
+      "elementLevel": 2,
+      "race": "plant",
+      "size": "small",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr",
+      "inOriginalJr": false
+    },
+    "tide_phen": {
+      "element": "water",
+      "elementLevel": 1,
+      "race": "fish",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr",
+      "inOriginalJr": false
+    },
+    "tide_obeaune": {
+      "element": "water",
+      "elementLevel": 2,
+      "race": "fish",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr",
+      "inOriginalJr": false
+    },
+    "tide_merman": {
+      "element": "water",
+      "elementLevel": 3,
+      "race": "demihuman",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr",
+      "inOriginalJr": false
+    },
+    "tide_tentacle": {
+      "element": "water",
+      "elementLevel": 3,
+      "race": "fish",
+      "size": "large",
+      "source": "RO Renewal (Divine Pride: Water Lv3; some instances Lv4) + original jr",
+      "inOriginalJr": false
+    },
+    "tide_armored_merman": {
+      "element": "water",
+      "elementLevel": 3,
+      "race": "demihuman",
+      "size": "medium",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr",
+      "inOriginalJr": false
+    },
+    "tide_crab": {
+      "element": "water",
+      "elementLevel": 1,
+      "race": "fish",
+      "size": "small",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr",
+      "inOriginalJr": false
+    },
+    "tide_sentry": {
+      "element": "water",
+      "elementLevel": 2,
+      "race": "fish",
+      "size": "large",
+      "source": "RO Renewal (Divine Pride: classic Water Lv2; Illusion variant Water Lv3) + original jr",
+      "inOriginalJr": false
+    },
+    "tide_spirit": {
+      "element": "water",
+      "elementLevel": 3,
+      "race": "fish",
+      "size": "large",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr",
+      "inOriginalJr": false
+    },
+    "deep_tide_lord": {
+      "element": "water",
+      "elementLevel": 4,
+      "race": "fish",
+      "size": "large",
+      "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr",
+      "inOriginalJr": false
+    },
+    "tide_pillar": {
+      "element": "water",
+      "elementLevel": 3,
+      "race": "fish",
+      "size": "large",
+      "source": "RO Renewal (Divine Pride: Water Lv3; some instances Lv4) + original jr",
       "inOriginalJr": false
     }
   }

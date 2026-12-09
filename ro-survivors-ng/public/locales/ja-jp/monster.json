@@ -509,5 +509,38 @@
   },
   "zombie": {
     "name": "ゾンビ"
+  },
+  "tideHydra": {
+    "name": "裂け目のヒドラ"
+  },
+  "tidePhen": {
+    "name": "変異魚"
+  },
+  "tideObeaune": {
+    "name": "裂け目の人魚"
+  },
+  "tideMerman": {
+    "name": "潮巡りの魚人"
+  },
+  "tideTentacle": {
+    "name": "漂う触手"
+  },
+  "tideArmoredMerman": {
+    "name": "重装魚人"
+  },
+  "tideCrab": {
+    "name": "裂け目のカニ"
+  },
+  "tideSentry": {
+    "name": "引き潮の番人"
+  },
+  "tideSpirit": {
+    "name": "潮穴の精霊"
+  },
+  "deepTideLord": {
+    "name": "深潮の領主"
+  },
+  "tidePillar": {
+    "name": "潮の柱"
   }
 }

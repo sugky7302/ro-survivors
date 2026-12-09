@@ -120,6 +120,32 @@
               "arrow": {
                 "type": "number",
                 "exclusiveMinimum": 0
+              },
+              "substituteAudio": {
+                "readOnly": true,
+                "type": "object",
+                "properties": {
+                  "sound": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "phase": {
+                    "type": "string",
+                    "enum": [
+                      "windup",
+                      "release"
+                    ]
+                  },
+                  "hitSound": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "sound",
+                  "phase"
+                ],
+                "additionalProperties": false
               }
             },
             "required": [

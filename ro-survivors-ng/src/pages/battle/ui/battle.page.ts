@@ -39,7 +39,7 @@ import { CharacterRepository, type Character, type CharacterLook, BASE_LEVEL_CAP
 import { ACHIEVEMENT_STORAGE_KEY, activeAchievementPerks, completedAchievements, normalizeAchievements, type AchievementProgress } from '@entities/achievement';
 import type { DifficultyPace } from '@entities/difficulty';
 import { getRarityByIndex } from '@entities/item';
-import { getMonster, MonsterTier } from '@entities/monster';
+import { getMonster, MONSTER_SUBSTITUTE_SOUND_IDS, MonsterTier } from '@entities/monster';
 import { getJob, getStartSkill } from '@entities/job';
 import { petSpriteId } from '@entities/pet';
 import { canCaptureRun } from '@entities/run-session';
@@ -696,7 +696,9 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       if (this.destroyed) return;
       this.manifest = manifest;
       for (const url of criticalHitSoundUrls(manifest)) this.battleSfx.preloadSfx(url);
-      const monsterSounds = new Set([...Object.values(RANGED_ATTACK_SOUNDS), ...Object.values(MONSTER_FUSE_SOUNDS)]);
+      const monsterSounds = new Set([
+        ...Object.values(RANGED_ATTACK_SOUNDS), ...Object.values(MONSTER_FUSE_SOUNDS), ...MONSTER_SUBSTITUTE_SOUND_IDS,
+      ]);
       for (const sound of monsterSounds) {
         const url = resolveManifestSoundUrl(manifest, sound);
         if (url) this.battleSfx.preloadSfx(url);

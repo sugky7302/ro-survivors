@@ -1493,5 +1493,14 @@
       "label": "出血",
       "name": "Bleeding"
     }
+  },
+  "deepTide": {
+    "lance": "潮槍突き",
+    "sweep": "引き潮なぎ払い",
+    "rings": "切れ目のある潮輪",
+    "lanes": "三列の潮波",
+    "doubleRing": "二重輪の衝撃",
+    "pillars": "潮柱の封鎖",
+    "charge": "魚人の突進"
   }
 }

@@ -357,10 +357,12 @@ function showAboveTerrain(mesh: EffectMesh): void {
   mesh.material.depthTest = false;
 }
 
+/** 為預警與爆發共用同一個地面範圍，包含環形安全缺口。 */
 function bossAreaGeometry(area: BattleBossArea, circleOutline = false): THREE.BufferGeometry {
   switch (area.kind) {
     case 'ring':
-      return new THREE.RingGeometry(area.innerRadius, area.radius, 48);
+      return new THREE.RingGeometry(area.innerRadius, area.radius, 48, 1,
+        area.gap ? -area.gap.angle + area.gap.width / 2 : 0, Math.PI * 2 - (area.gap?.width ?? 0));
     case 'line':
       return new THREE.PlaneGeometry(area.radius, area.width);
     case 'cone':

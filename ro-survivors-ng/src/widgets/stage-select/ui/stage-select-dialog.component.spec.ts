@@ -97,7 +97,7 @@ it('E1 顯示十二張關卡橫幅，鎖定關卡不能出發且不受上一張�
   expect(root.querySelector<HTMLButtonElement>('[data-action="depart"]')?.disabled).toBe(true);
 });
 
-it('原生金字塔保留解鎖門檻，三個後續關卡使用擴充標籤', async () => {
+it('原生金字塔保留解鎖門檻，後續四關使用擴充標籤', async () => {
   const { fixture, root, click } = setup({ mvpsDefeated: ['goblin_king_t'] });
   await TestBed.inject(TranslateService).preloadDomains(['stage', 'attribute', 'monster']);
   await TestBed.inject(TranslateService).setLocale('zh-TW');
@@ -131,7 +131,7 @@ it('原生金字塔保留解鎖門檻，三個後續關卡使用擴充標籤', a
   const cards = [...root.querySelectorAll('[data-stage]')].map((el) => el.getAttribute('data-stage'));
   const pyramidIdx = cards.indexOf('pyramid');
   expect(pyramidIdx).toBeGreaterThan(-1);
-  expect(cards.slice(-3)).toEqual(['maze', 'orc_village', 'toy_factory']);
+  expect(cards.slice(-4)).toEqual(['maze', 'orc_village', 'toy_factory', 'deep_tide_rift']);
 
   click('[data-stage="pyramid"]');
   expect(root.querySelector('.req-strip')?.textContent).toContain('哥布靈王');
@@ -190,6 +190,7 @@ it('原生金字塔保留解鎖門檻，三個後續關卡使用擴充標籤', a
   expect(root.querySelector('[data-stage="maze"]')).toBeNull();
   expect(root.querySelector('[data-stage="orc_village"]')).toBeNull();
   expect(root.querySelector('[data-stage="toy_factory"]')).toBeNull();
+  expect(root.querySelector('[data-stage="deep_tide_rift"]')).toBeNull();
   expect(root.querySelectorAll('[data-stage]')[10].getAttribute('data-stage')).toBe('pyramid');
   expect(depart.textContent?.trim()).toBe('出發');
   expect(depart.disabled).toBe(false);

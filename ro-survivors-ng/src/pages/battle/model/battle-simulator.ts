@@ -257,6 +257,7 @@ interface ProjectileCarry {
   readonly targets: Map<RuntimeMonster, { x: number; y: number }>;
 }
 
+/** 模擬中的投射物。發射時保存來源與音效，讓遠程攻擊可在來源死亡後結算。 */
 interface RuntimeProjectile {
   /** 延遲命中保留發動時的來源與倍率。 */
   readonly hitContext?: SkillHitContext;
@@ -265,6 +266,7 @@ interface RuntimeProjectile {
   readonly isBasic: boolean;
   readonly owner: 'player' | 'monster';
   readonly attackerId?: number;
+  readonly hitSound?: string;
   x: number;
   y: number;
   vx: number;
@@ -282,6 +284,9 @@ interface RuntimeProjectile {
   readonly carry?: ProjectileCarry;
   shakeOnShieldEnd?: boolean;
 }
+
+/** 怪物一般攻擊沿用既有音量，每種音效最多同時播放三個聲部。 */
+const MONSTER_ATTACK_SFX_OPTIONS = { volume: 0.3, limit: 3 } as const;
 
 /** 記錄地面與召喚效果的脈衝時間，以及陷阱剩餘觸發次數。 */
 interface RuntimeZone {
@@ -983,7 +988,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
         ),
       }),
       isBossObject: (monster) =>
-        monster.defId === 'kobold_runner' || monster.defId === 'kobold_banner' || monster.defId === 'argiope_egg',
+        monster.defId === 'kobold_runner' || monster.defId === 'kobold_banner' || monster.defId === 'argiope_egg'
+        || monster.defId === 'tide_pillar',
       getDecoy: (monster) => {
         const vending = this.vending;
         return vending?.targets.has(monster.id) ? { x: vending.skill.x, y: vending.skill.y, speed: vending.skill.deity ? 1.4 : 1 } : undefined;
@@ -991,9 +997,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
       onDecoyHit: () => this.vendingMeleeHit(),
       onMonsterMeleeHit: (monster) => {
         if (monster.def.attackSound) {
-          this.events.push({ type: 'sfx', sound: monster.def.attackSound, volume: 0.3, limit: 3 });
+          this.events.push({ type: 'sfx', sound: monster.def.attackSound, ...MONSTER_ATTACK_SFX_OPTIONS });
         }
-        this.hurtPlayer(monster.damage, monster, false, undefined, true);
+        this.hurtPlayer(monster.damage, monster, false, undefined, { melee: true });
       },
       onMonsterRangedHit: (monster, x, y, radius, damage) => {
         if (Math.hypot(this.playerX - x, this.playerY - y) < radius) {
@@ -1001,7 +1007,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         }
       },
       // 怪物遠程攻擊音效維持原音量（使用者要求只加大技能音效）。
-      emitRangedSound: (sound) => this.events.push({ type: 'sfx', sound, volume: 0.3, limit: 3 }),
+      emitRangedSound: (sound) => this.events.push({ type: 'sfx', sound, ...MONSTER_ATTACK_SFX_OPTIONS }),
       onMonsterShootArrow: (monster, tx, ty, speed, range, fx) => {
         const dx = tx - monster.x;
         const dy = ty - monster.y;
@@ -1012,6 +1018,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
           isBasic: false,
           owner: 'monster',
           attackerId: monster.id,
+          hitSound: monster.def.ranged?.substituteAudio?.hitSound,
           x: monster.x,
           y: monster.y,
           vx: (dx / len) * speed,
@@ -4043,6 +4050,16 @@ export class DefaultBattleSimulator implements BattleSimulator {
     monster.hp = 0;
     this.bossAttacks.cancel(monster);
 
+    if (monster.defId === 'tide_pillar') {
+      this.events.push({
+        type: 'monster_die', monsterId: monster.id, defId: monster.defId, tier: monster.tier, x: monster.x, y: monster.y,
+      });
+      return;
+    }
+    if (monster.defId === 'deep_tide_lord') {
+      for (const pillar of this.monsters.filter(({ defId }) => defId === 'tide_pillar')) this.killMonster(pillar, true);
+    }
+
     // 原作 killEnemy 的逃走台詞也用於未經低血檢查的一擊擊殺。
     if (monster.def.flee) {
       this.events.push({ type: 'announce', key: 'battle.ui.nameLine', args: {
@@ -4232,7 +4249,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
               : p.skillId.startsWith('mob_')
                 ? p.skillId.slice(4)
                 : undefined;
-            this.hurtPlayer(p.rawDamage, attacker, false, fallbackDefId);
+            this.hurtPlayer(p.rawDamage, attacker, false, fallbackDefId, { hitSound: p.hitSound });
             this.projectiles.splice(i, 1);
           }
         }
@@ -4677,13 +4694,13 @@ export class DefaultBattleSimulator implements BattleSimulator {
     return true;
   }
 
-  /** 結算一次受擊。成功擋下時只執行對應技能的受擊反應。 */
+  /** 結算一次受擊。投射物確實造成傷害或消耗護盾時，播放該投射物的專用命中聲。 */
   private hurtPlayer(
     rawDamage: number,
     attacker: RuntimeMonster | undefined,
     trueDamage: boolean,
     attackerDefIdOverride?: string,
-    melee = false,
+    { melee = false, hitSound }: { readonly melee?: boolean; readonly hitSound?: string } = {},
   ): void {
     if (this.cheat?.god || this.dead || this.invulnMs > 0 || this.pyramidLootProtected()) return;
 
@@ -4765,6 +4782,10 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
     if (res.guarded) resolveAutoGuardBlock(this.buildTalentHookHost(buffs));
     if (res.dodged || res.blocked) return;
+
+    if (hitSound && (res.hpDamage > 0 || res.shieldAbsorbed > 0)) {
+      this.events.push({ type: 'sfx', sound: hitSound, ...MONSTER_ATTACK_SFX_OPTIONS });
+    }
 
     this.shield = Math.max(0, this.shield - res.shieldAbsorbed);
 

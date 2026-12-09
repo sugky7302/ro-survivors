@@ -106,6 +106,22 @@ export interface BossCast {
 }
 
 export type Factory = (cast: BossCast) => number;
+
+/** 登錄一招頭目攻擊的距離、冷卻及可用場地。 */
+export interface BossAttack {
+  readonly nameKey: string;
+  readonly cooldownMs: number;
+  readonly range: number;
+  readonly run: Factory;
+  readonly summon?: boolean;
+  readonly sharedCooldown?: { readonly id: string; readonly durationMs: number };
+  readonly fieldOnly?: boolean;
+  readonly fieldStageId?: string;
+  readonly tier3?: boolean;
+  /** 王座退場依原作 busyUntil 判定，部分招式另有較長的 castLockUntil。 */
+  readonly throneBusyMs?: number;
+}
+
 export type CircleArea = Extract<BattleBossArea, { kind: 'circle' }>;
 
 /** 原作 g1。火區每 500 ms 結算，第一跳在 650 ms。 */

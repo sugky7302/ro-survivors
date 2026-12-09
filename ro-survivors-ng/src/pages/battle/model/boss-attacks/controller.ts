@@ -5,7 +5,7 @@ import type { BattleBossArea, BattleBossAttackTelegraph, BattleBossBlade, Battle
 import { createMulberry32 } from '../deterministic-rng';
 import { connectedWalkablePoints, groundChargeDistance, hasWalkableLine, nearestWalkablePoint, sweepGroundMotion } from '../nearest-walkable';
 import { nonNegativeNumber, snapshotRecord } from '../pyramid-snapshot';
-import { isShamanCaster, type RuntimeMonster } from '../wave-spawner';
+import { isShamanCaster, isTideElite, type RuntimeMonster } from '../wave-spawner';
 import { BOSS_CAST_SOUNDS, bossAttackDefinitions, bossPhaseDefinitions, type BossAttack, type BossPhaseAttack } from './catalog';
 import type { BossCast, BossDamage, Factory, Impact, PersistentArea, Point } from './cast';
 import { isInsideBossArea } from './geometry';
@@ -268,8 +268,9 @@ export class BossAttackController {
     if (brain && this.guardReduction(monster, now) > 0) brain.guardHitAt = now;
   }
 
+  /** 提供有專用招式的怪物目前預警與演出。 */
   view(monster: RuntimeMonster, now: number): BossView | undefined {
-    if (monster.dead || (monster.tier === MonsterTier.Normal && !isShamanCaster(monster))) return undefined;
+    if (monster.dead || (monster.tier === MonsterTier.Normal && !isShamanCaster(monster) && !isTideElite(monster))) return undefined;
     const isLeader = monster.defId === 'kobold_leader';
     const bossDuel = isLeader ? this.geffen.duelView(monster, now) : undefined;
     const bossBanner = isLeader ? this.geffen.bannerView(monster) : undefined;
@@ -322,7 +323,7 @@ export class BossAttackController {
       this.cancel(monster);
       return false;
     }
-    if (monster.tier === MonsterTier.Normal && !isShamanCaster(monster)) return false;
+    if (monster.tier === MonsterTier.Normal && !isShamanCaster(monster) && !isTideElite(monster)) return false;
     const now = host.nowMs;
     let brain = this.brains.get(monster);
     if (!brain) {

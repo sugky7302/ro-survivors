@@ -465,7 +465,9 @@ const percentPetBonuses = new Set<PetBonus['stat']>([
                       <div class="wk-stage-row wk-stage-requirements">
                         @let previous = previousWikiStage(stage, index);
                         @if (previous) {
-                          @if (stage.expanded) {
+                          @if (stage.requirePrerequisiteClear) {
+                            <span class="stg-req">{{ 'stage.selector.clearPrerequisite' | translate: { stage: (stageText(previous.id) | translate) } }}</span>
+                          } @else if (stage.expanded) {
                             <span class="stg-req">{{ 'wiki.guide.defeatMvp' | translate: { mvp: (monsterName(previous.mvp.id) | translate) } }}</span>
                           } @else {
                             <span class="stg-req">{{ 'wiki.guide.labelmvpDe0' | translate: { '0': (stageText(previous.id) | translate) } }}</span>
@@ -473,6 +475,9 @@ const percentPetBonuses = new Set<PetBonus['stat']>([
                         }
                         @if (stage.gsMin) {
                           <span class="stg-req">GS {{ stage.gsMin }}</span>
+                        }
+                        @if (stage.requiresPromotion) {
+                          <span class="stg-req">{{ 'stage.selector.requiresPromotion' | translate }}</span>
                         }
                         @if (stage.jobLvMin) {
                           <span class="stg-req">{{ 'wiki.guide.jobLv' | translate }} {{ stage.jobLvMin }}</span>

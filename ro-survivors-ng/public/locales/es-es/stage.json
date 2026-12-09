@@ -149,7 +149,14 @@
     "mini": "Minijefe",
     "locked": "Bloqueado",
     "cleared": "Superado",
-    "available": "Disponible"
+    "available": "Disponible",
+    "requiresPromotion": "Completa el segundo cambio de clase",
+    "clearPrerequisite": "Completa {stage}"
   },
-  "tierLabel": "Grado {n}"
+  "tierLabel": "Grado {n}",
+  "deepTideRift": {
+    "name": "Grieta de la Marea Profunda",
+    "place": "Aguas de la Marea Profunda",
+    "description": "Cruza las corrientes y derrota al Señor de la Marea Profunda."
+  }
 }

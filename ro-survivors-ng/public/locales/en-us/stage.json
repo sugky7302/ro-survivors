@@ -149,7 +149,14 @@
     "mini": "Mini",
     "locked": "Locked",
     "cleared": "Cleared",
-    "available": "Available"
+    "available": "Available",
+    "requiresPromotion": "Complete your second job change",
+    "clearPrerequisite": "Clear {stage}"
   },
-  "tierLabel": "Tier {n}"
+  "tierLabel": "Tier {n}",
+  "deepTideRift": {
+    "name": "Deep Tide Rift",
+    "place": "Deep Tide Waters",
+    "description": "Cross the shifting currents and defeat the Deep Tide Lord."
+  }
 }

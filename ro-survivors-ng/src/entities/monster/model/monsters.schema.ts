@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { MonsterTier } from './monster';
 
+/** 驗證遠程攻擊資料。原作缺少音檔時，可明確指定替代聲與播放階段。 */
 const rangedAttack = z.strictObject({
   range: z.number().nonnegative(),
   cd: z.number().positive(),
@@ -9,6 +10,11 @@ const rangedAttack = z.strictObject({
   radius: z.number().nonnegative(),
   fx: z.string().min(1),
   arrow: z.number().positive().optional(),
+  substituteAudio: z.strictObject({
+    sound: z.string().min(1),
+    phase: z.enum(['windup', 'release']),
+    hitSound: z.string().min(1).optional(),
+  }).readonly().optional(),
 }).readonly();
 
 const nameKey = z.string().regex(/^monster\.[a-zA-Z0-9]+\.name$/);
@@ -50,7 +56,7 @@ export const monsterCatalogSchema = z.array(monsterDefinitionSchema).min(1)
 /** 怪物目錄的唯讀戰鬥資料。顯示名稱、公告名稱及逃跑台詞由語系檔解析。 */
 export type MonsterDef = z.infer<typeof monsterDefinitionSchema>;
 
-/** 遠程攻擊的距離、時間與投射物設定，供預告和命中計算共用。 */
+/** 遠程攻擊的距離、時間與投射物設定。替代音效只用於有明確設定的怪物。 */
 export type RangedAttack = z.infer<typeof rangedAttack>;
 
 /** 原生怪物目錄與以怪物 ID 索引的死亡音效。 */

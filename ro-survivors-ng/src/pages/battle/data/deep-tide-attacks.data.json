@@ -1,0 +1,11 @@
+{
+  "$schema": "./deep-tide-attacks.schema.json",
+  "$source": "第 278 批原創遭遇，二轉內容擴充計畫 S4 與第 5.3 節。",
+  "charge": { "nameKey": "battle.deepTide.charge", "cooldownSec": 5, "range": 480, "windupMs": 1000, "damage": 1.25 },
+  "lance": { "nameKey": "battle.deepTide.lance", "cooldownSec": 5, "range": 430, "windupMs": 1000, "damage": 1.6 },
+  "sweep": { "nameKey": "battle.deepTide.sweep", "cooldownSec": 7, "range": 240, "windupMs": 1050, "damage": 1.45 },
+  "rings": { "nameKey": "battle.deepTide.rings", "cooldownSec": 8, "range": 570, "windupMs": 1100, "damage": 1.65 },
+  "lanes": { "nameKey": "battle.deepTide.lanes", "cooldownSec": 7, "range": 680, "windupMs": 1100, "damage": 1.7 },
+  "doubleRing": { "nameKey": "battle.deepTide.doubleRing", "cooldownSec": 8, "range": 565, "windupMs": 1050, "damage": 1.8 },
+  "pillars": { "nameKey": "battle.deepTide.pillars", "cooldownSec": 16, "range": 650, "windupMs": 3500, "damage": 1.7 }
+}

@@ -509,5 +509,38 @@
   },
   "zombie": {
     "name": "Zombie"
+  },
+  "tideHydra": {
+    "name": "Hidra de la grieta"
+  },
+  "tidePhen": {
+    "name": "Pez mutado"
+  },
+  "tideObeaune": {
+    "name": "Sirena de la grieta"
+  },
+  "tideMerman": {
+    "name": "Tritón de marea"
+  },
+  "tideTentacle": {
+    "name": "Tentáculo flotante"
+  },
+  "tideArmoredMerman": {
+    "name": "Tritón blindado"
+  },
+  "tideCrab": {
+    "name": "Cangrejo de la grieta"
+  },
+  "tideSentry": {
+    "name": "Centinela de la bajamar"
+  },
+  "tideSpirit": {
+    "name": "Espíritu de la cueva de marea"
+  },
+  "deepTideLord": {
+    "name": "Señor de la Marea Profunda"
+  },
+  "tidePillar": {
+    "name": "Pilar de marea"
   }
 }

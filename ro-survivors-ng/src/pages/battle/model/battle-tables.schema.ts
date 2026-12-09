@@ -35,6 +35,7 @@ export type RunItemSpec = z.infer<typeof runItem>;
 export default z.strictObject({
   $schema: z.literal('./battle-tables.schema.json'),
   $source: z.string().min(1),
+  dropAliases: z.record(id, id).readonly(),
   gearDrops: z.record(id, z.array(gearDrop).readonly()).readonly(),
   cardDrops: z.record(id, itemId).readonly(),
   runItems: z.record(id, runItem).readonly(),

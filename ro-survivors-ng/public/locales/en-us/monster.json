@@ -509,5 +509,38 @@
   },
   "zombie": {
     "name": "Zombie"
+  },
+  "tideHydra": {
+    "name": "Rift Hydra"
+  },
+  "tidePhen": {
+    "name": "Mutated Fish"
+  },
+  "tideObeaune": {
+    "name": "Rift Mermaid"
+  },
+  "tideMerman": {
+    "name": "Tide Merman"
+  },
+  "tideTentacle": {
+    "name": "Drifting Tentacle"
+  },
+  "tideArmoredMerman": {
+    "name": "Armored Merman"
+  },
+  "tideCrab": {
+    "name": "Rift Shellcrab"
+  },
+  "tideSentry": {
+    "name": "Ebb Sentry"
+  },
+  "tideSpirit": {
+    "name": "Tide Hollow Spirit"
+  },
+  "deepTideLord": {
+    "name": "Deep Tide Lord"
+  },
+  "tidePillar": {
+    "name": "Tide Pillar"
   }
 }

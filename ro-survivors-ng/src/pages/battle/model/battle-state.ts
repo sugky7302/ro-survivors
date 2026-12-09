@@ -331,7 +331,12 @@ export interface BattleAttackTelegraph {
 /** 頭目預警區使用地面座標。直線的 radius 是長度。 */
 export type BattleBossArea = Pick<BattleAttackTelegraph, 'x' | 'y' | 'radius'> & (
   | { readonly kind: 'circle' }
-  | { readonly kind: 'ring'; readonly innerRadius: number }
+  | {
+      readonly kind: 'ring';
+      readonly innerRadius: number;
+      /** 以世界座標角度表示可通過的缺口，省略時為完整環形。 */
+      readonly gap?: { readonly angle: number; readonly width: number };
+    }
   | { readonly kind: 'line'; readonly angle: number; readonly width: number }
   | { readonly kind: 'cone'; readonly angle: number; readonly halfAngle: number }
 );

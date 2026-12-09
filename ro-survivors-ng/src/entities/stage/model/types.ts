@@ -7,6 +7,7 @@ export interface StageUnlockProgressInput {
   readonly forgeStageEligibility?: readonly string[];
   readonly mvpsDefeated?: readonly string[];
   readonly stagesCleared?: readonly string[];
+  readonly job?: string;
   readonly promotion?: string | null;
 }
 
@@ -16,6 +17,7 @@ export interface StageUnlockStatus {
   readonly mvpOk: boolean;
   readonly gsOk: boolean;
   readonly jobOk: boolean;
+  readonly promotionOk?: boolean;
   readonly unlocked: boolean;
   readonly cleared: boolean;
   readonly storyOk: boolean;

@@ -303,6 +303,52 @@ describe('模擬器整合測試：天賦鉤子（cast / damageMult / kill / burn
     expect(sim.drainEvents().filter((event) => event.type === 'sfx')).toEqual([]);
   });
 
+  it.each([
+    { defId: 'orc_archer', sound: 'skel_archer_attack', phase: 'release', hitSound: 'hit_arrow' },
+    { defId: 'cruiser', sound: 'skel_archer_attack', phase: 'release' },
+    { defId: 'gazeti', sound: 'hydra_attack', phase: 'windup' },
+    { defId: 'skel_archer', sound: 'skel_archer_attack', phase: 'windup' },
+    { defId: 'hydra', sound: 'hydra_attack', phase: 'windup' },
+  ])('$defId 依攻擊階段播放指定音效', ({ defId, sound, phase, hitSound }) => {
+    const sim = createBattleSimulator();
+    sim.init({ ...makeConfig(), rng: () => 0.9 });
+    const id = sim.spawnTestMonster({ defId, x: 1420, y: 1200, hp: 50_000, bornAtSec: -10 });
+    sim.drainEvents();
+    const frames = Array.from({ length: 48 }, () => {
+      const state = sim.step(50, { moveX: 0, moveY: 0 });
+      return { state, events: sim.drainEvents() };
+    });
+    const skillId = `mob_${defId}`;
+    const windup = frames.find(({ state }) => state.monsters.some((m) => m.id === id && m.telegraph));
+    const release = frames.find(({ state }) => state.projectiles.some((p) => p.skillId === skillId));
+    const impact = frames.find(({ events }) =>
+      events.some((e) => e.type === 'damage' && e.isPlayerTarget && e.skillId === skillId));
+    const expectedStart = phase === 'release' ? release : windup;
+    const events = frames.flatMap((frame) => frame.events);
+    expect(expectedStart?.events).toContainEqual({ type: 'sfx', sound, volume: 0.3, limit: 3 });
+    expect(events.filter((e) => e.type === 'sfx' && e.sound === sound)).toHaveLength(1);
+    expect(impact).toBeDefined();
+    if (hitSound) {
+      expect(impact?.events).toContainEqual({ type: 'sfx', sound: hitSound, volume: 0.3, limit: 3 });
+      expect(events.filter((e) => e.type === 'sfx' && e.sound === hitSound)).toHaveLength(1);
+    } else {
+      expect(events.some((e) => e.type === 'sfx' && e.sound === 'hit_arrow')).toBe(false);
+    }
+  });
+
+  it('獸人弓箭手的箭射偏時只播放發射音效', () => {
+    const sim = createBattleSimulator();
+    sim.init({ ...makeConfig(), rng: () => 0.9 });
+    sim.spawnTestMonster({ defId: 'orc_archer', x: 1420, y: 1200, hp: 50_000, bornAtSec: -10 });
+
+    for (let i = 0; i < 18; i++) sim.step(50, { moveX: 0, moveY: 0 });
+    expect(sim.getState().projectiles.some((p) => p.skillId === 'mob_orc_archer')).toBe(true);
+    expect(sim.drainEvents()).toContainEqual({ type: 'sfx', sound: 'skel_archer_attack', volume: 0.3, limit: 3 });
+    sim.moveStoryPlayer(1200, 1390);
+    for (let i = 0; i < 20; i++) sim.step(50, { moveX: 0, moveY: 0 });
+    expect(sim.drainEvents().some((e) => e.type === 'sfx' && e.sound === 'hit_arrow')).toBe(false);
+  });
+
   it('曼陀羅草破土上限（mandragora cap = 6）：場上已有 6 隻時波次不再生成第 7 隻', () => {
     const sim = createBattleSimulator();
     const cfg = makeConfig({ stageId: 'prontera', seed: 808 });

@@ -292,6 +292,102 @@
       "name": "stage.toyFactory.name",
       "place": "stage.toyFactory.place",
       "description": "stage.toyFactory.description"
+    },
+    {
+      "id": "deep_tide_rift",
+      "levels": "81–90",
+      "tier": 3,
+      "gsMin": 2000,
+      "expanded": true,
+      "requiresPromotion": true,
+      "requirePrerequisiteClear": true,
+      "prerequisiteStageId": "toy_factory",
+      "map": "byalan_field",
+      "spawnCell": [
+        140,
+        140
+      ],
+      "bgm": "byalan",
+      "runLength": 600,
+      "jobCap": 35,
+      "jobExp": 1,
+      "gemExp": 1,
+      "mvpTime": 120,
+      "monsters": [
+        "tide_hydra",
+        "tide_phen",
+        "tide_obeaune",
+        "tide_merman",
+        "tide_tentacle",
+        "tide_armored_merman",
+        "tide_crab"
+      ],
+      "eliteMonsterId": "tide_merman",
+      "minis": [
+        {
+          "id": "tide_sentry",
+          "t": 210
+        },
+        {
+          "id": "tide_spirit",
+          "t": 390
+        }
+      ],
+      "mvp": {
+        "id": "deep_tide_lord",
+        "t": 600
+      },
+      "waves": [
+        {
+          "from": 0,
+          "to": 90,
+          "pool": [
+            "tide_hydra",
+            "tide_phen",
+            "tide_obeaune"
+          ],
+          "perSecond": 1.4,
+          "maxAlive": 32
+        },
+        {
+          "from": 90,
+          "to": 210,
+          "pool": [
+            "tide_hydra",
+            "tide_phen",
+            "tide_obeaune"
+          ],
+          "perSecond": 2.4,
+          "maxAlive": 49
+        },
+        {
+          "from": 210,
+          "to": 390,
+          "pool": [
+            "tide_merman",
+            "tide_tentacle",
+            "tide_obeaune",
+            "tide_phen"
+          ],
+          "perSecond": 3.3,
+          "maxAlive": 71
+        },
+        {
+          "from": 390,
+          "to": 600,
+          "pool": [
+            "tide_merman",
+            "tide_tentacle",
+            "tide_armored_merman",
+            "tide_crab"
+          ],
+          "perSecond": 4.2,
+          "maxAlive": 88
+        }
+      ],
+      "name": "stage.deepTideRift.name",
+      "place": "stage.deepTideRift.place",
+      "description": "stage.deepTideRift.description"
     }
   ]
 }

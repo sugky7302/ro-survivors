@@ -17,6 +17,14 @@ const expandedAttributes = expandedMonsters.attributes as Readonly<Record<string
 const nativeMonsters = [...originalMonsters.monsters, ...pyramidMonsters.monsters] as readonly MonsterDef[];
 const expandedCatalog = expandedMonsters.monsters as readonly MonsterDef[];
 
+/** 怪物替代音效的素材 ID，供戰鬥頁在首次出招前預載。 */
+export const MONSTER_SUBSTITUTE_SOUND_IDS: readonly string[] = [...nativeMonsters, ...expandedCatalog]
+  .flatMap(({ ranged }) => {
+    const audio = ranged?.substituteAudio;
+    if (!audio) return [];
+    return audio.hitSound ? [audio.sound, audio.hitSound] : [audio.sound];
+  });
+
 /**
  * 精英怪的倍率。
  * 證據：build/soul_linker-JI7_ZzFw.js：

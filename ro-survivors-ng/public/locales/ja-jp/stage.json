@@ -149,7 +149,14 @@
     "mini": "中ボス",
     "locked": "ロック中",
     "cleared": "クリア済み",
-    "available": "挑戦可能"
+    "available": "挑戦可能",
+    "requiresPromotion": "二次職に転職する",
+    "clearPrerequisite": "{stage}をクリア"
   },
-  "tierLabel": "第 {n} 階級"
+  "tierLabel": "第 {n} 階級",
+  "deepTideRift": {
+    "name": "深潮の裂け目",
+    "place": "深潮の海域",
+    "description": "潮流を抜け、深潮の領主を倒そう。"
+  }
 }

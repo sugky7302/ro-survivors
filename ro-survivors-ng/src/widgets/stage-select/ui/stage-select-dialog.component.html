@@ -96,12 +96,22 @@
           <div class="req-strip">
             @if (row.unlock.needMvpStage; as prev) {
               <span class="req-chip" [class.ok]="row.unlock.mvpOk" [class.bad]="!row.unlock.mvpOk">
-                {{ row.unlock.mvpOk ? '✓' : '✗' }} {{ 'stage.selector.defeatMvp' | translate: { mvp: monsterName(prev.mvp.id) } }}
+                {{ row.unlock.mvpOk ? '✓' : '✗' }}
+                @if (row.stage.requirePrerequisiteClear) {
+                  {{ 'stage.selector.clearPrerequisite' | translate: { stage: (prev.name | translate) } }}
+                } @else {
+                  {{ 'stage.selector.defeatMvp' | translate: { mvp: monsterName(prev.mvp.id) } }}
+                }
               </span>
             }
             @if (row.stage.gsMin) {
               <span class="req-chip" [class.ok]="row.unlock.gsOk" [class.bad]="!row.unlock.gsOk">
                 {{ row.unlock.gsOk ? '✓' : '✗' }} {{ 'stage.selector.gearscoreMinYouHaveGs' | translate: { min: row.stage.gsMin, gs: gearScore() } }}
+              </span>
+            }
+            @if (row.stage.requiresPromotion) {
+              <span class="req-chip" [class.ok]="row.unlock.promotionOk" [class.bad]="!row.unlock.promotionOk">
+                {{ row.unlock.promotionOk ? '✓' : '✗' }} {{ 'stage.selector.requiresPromotion' | translate }}
               </span>
             }
             @if (row.stage.jobLvMin) {

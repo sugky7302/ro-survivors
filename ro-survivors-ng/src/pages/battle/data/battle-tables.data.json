@@ -1,6 +1,11 @@
 {
   "$schema": "./battle-tables.schema.json",
   "$source": "ro-survivors-frontend-2026-12-02/build/soul_linker-JI7_ZzFw.js（Build 7e733d390） 的 mod.c7（qi）、mod.f$（dg）與 mod.dj（xs）。",
+  "dropAliases": {
+    "tide_sentry": "king_dramoh",
+    "tide_spirit": "strouf",
+    "deep_tide_lord": "kraken"
+  },
   "gearDrops": {
     "poring": [
       {

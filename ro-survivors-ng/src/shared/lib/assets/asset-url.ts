@@ -17,6 +17,7 @@ const expansionStageBannerPaths: ReadonlyMap<string, string> = new Map([
   ['maze', '../expansion/stages/maze.jpg'],
   ['orc_village', '../expansion/stages/orcs.jpg'],
   ['toy_factory', '../expansion/stages/xmas.jpg'],
+  ['deep_tide_rift', 'stages/byalan.jpg'],
 ]);
 const expansionSpriteIds = new Set([
   'isis', 'mummy', 'ancient_mummy', 'matyr', 'verit', 'minorous', 'side_winder',

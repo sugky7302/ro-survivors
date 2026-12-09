@@ -1493,5 +1493,14 @@
       "label": "Sangrando",
       "name": "Bleeding"
     }
+  },
+  "deepTide": {
+    "lance": "Lanza de marea",
+    "sweep": "Barrido de bajamar",
+    "rings": "Anillos de marea abiertos",
+    "lanes": "Tres líneas de marea",
+    "doubleRing": "Impacto de doble anillo",
+    "pillars": "Barrera de pilares",
+    "charge": "Carga del tritón"
   }
 }

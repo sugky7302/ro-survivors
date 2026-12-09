@@ -1,0 +1,271 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "const": "./deep-tide-attacks.schema.json"
+    },
+    "$source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "charge": {
+      "readOnly": true,
+      "type": "object",
+      "properties": {
+        "nameKey": {
+          "type": "string",
+          "pattern": "^battle\\.deepTide\\.[a-zA-Z]+$"
+        },
+        "cooldownSec": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "range": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "windupMs": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "damage": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": [
+        "nameKey",
+        "cooldownSec",
+        "range",
+        "windupMs",
+        "damage"
+      ],
+      "additionalProperties": false
+    },
+    "lance": {
+      "readOnly": true,
+      "type": "object",
+      "properties": {
+        "nameKey": {
+          "type": "string",
+          "pattern": "^battle\\.deepTide\\.[a-zA-Z]+$"
+        },
+        "cooldownSec": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "range": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "windupMs": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "damage": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": [
+        "nameKey",
+        "cooldownSec",
+        "range",
+        "windupMs",
+        "damage"
+      ],
+      "additionalProperties": false
+    },
+    "sweep": {
+      "readOnly": true,
+      "type": "object",
+      "properties": {
+        "nameKey": {
+          "type": "string",
+          "pattern": "^battle\\.deepTide\\.[a-zA-Z]+$"
+        },
+        "cooldownSec": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "range": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "windupMs": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "damage": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": [
+        "nameKey",
+        "cooldownSec",
+        "range",
+        "windupMs",
+        "damage"
+      ],
+      "additionalProperties": false
+    },
+    "rings": {
+      "readOnly": true,
+      "type": "object",
+      "properties": {
+        "nameKey": {
+          "type": "string",
+          "pattern": "^battle\\.deepTide\\.[a-zA-Z]+$"
+        },
+        "cooldownSec": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "range": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "windupMs": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "damage": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": [
+        "nameKey",
+        "cooldownSec",
+        "range",
+        "windupMs",
+        "damage"
+      ],
+      "additionalProperties": false
+    },
+    "lanes": {
+      "readOnly": true,
+      "type": "object",
+      "properties": {
+        "nameKey": {
+          "type": "string",
+          "pattern": "^battle\\.deepTide\\.[a-zA-Z]+$"
+        },
+        "cooldownSec": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "range": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "windupMs": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "damage": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": [
+        "nameKey",
+        "cooldownSec",
+        "range",
+        "windupMs",
+        "damage"
+      ],
+      "additionalProperties": false
+    },
+    "doubleRing": {
+      "readOnly": true,
+      "type": "object",
+      "properties": {
+        "nameKey": {
+          "type": "string",
+          "pattern": "^battle\\.deepTide\\.[a-zA-Z]+$"
+        },
+        "cooldownSec": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "range": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "windupMs": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "damage": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": [
+        "nameKey",
+        "cooldownSec",
+        "range",
+        "windupMs",
+        "damage"
+      ],
+      "additionalProperties": false
+    },
+    "pillars": {
+      "readOnly": true,
+      "type": "object",
+      "properties": {
+        "nameKey": {
+          "type": "string",
+          "pattern": "^battle\\.deepTide\\.[a-zA-Z]+$"
+        },
+        "cooldownSec": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "range": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "windupMs": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "damage": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": [
+        "nameKey",
+        "cooldownSec",
+        "range",
+        "windupMs",
+        "damage"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "$schema",
+    "$source",
+    "charge",
+    "lance",
+    "sweep",
+    "rings",
+    "lanes",
+    "doubleRing",
+    "pillars"
+  ],
+  "additionalProperties": false
+}

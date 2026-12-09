@@ -17,6 +17,31 @@
     "stormy_knight": {
       "gear": [],
       "card": 4318
+    },
+    "tide_sentry": {
+      "gear": [
+        2104,
+        2235,
+        2603
+      ],
+      "card": 4524
+    },
+    "tide_spirit": {
+      "gear": [
+        1460,
+        2424,
+        2603
+      ],
+      "card": 4111
+    },
+    "deep_tide_lord": {
+      "gear": [
+        2205,
+        2509,
+        1460,
+        2235
+      ],
+      "card": 4525
     }
   }
 }

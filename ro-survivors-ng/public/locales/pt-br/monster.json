@@ -509,5 +509,38 @@
   },
   "zombie": {
     "name": "Zumbi"
+  },
+  "tideHydra": {
+    "name": "Hidra da fenda"
+  },
+  "tidePhen": {
+    "name": "Peixe mutante"
+  },
+  "tideObeaune": {
+    "name": "Sereia da fenda"
+  },
+  "tideMerman": {
+    "name": "Tritão da maré"
+  },
+  "tideTentacle": {
+    "name": "Tentáculo flutuante"
+  },
+  "tideArmoredMerman": {
+    "name": "Tritão blindado"
+  },
+  "tideCrab": {
+    "name": "Caranguejo da fenda"
+  },
+  "tideSentry": {
+    "name": "Sentinela da vazante"
+  },
+  "tideSpirit": {
+    "name": "Espírito da caverna da maré"
+  },
+  "deepTideLord": {
+    "name": "Senhor da Maré Profunda"
+  },
+  "tidePillar": {
+    "name": "Pilar da maré"
   }
 }

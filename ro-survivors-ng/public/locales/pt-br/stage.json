@@ -149,7 +149,14 @@
     "mini": "Minichefe",
     "locked": "Bloqueado",
     "cleared": "Concluído",
-    "available": "Disponível"
+    "available": "Disponível",
+    "requiresPromotion": "Conclua a segunda mudança de classe",
+    "clearPrerequisite": "Conclua {stage}"
   },
-  "tierLabel": "Nível {n}"
+  "tierLabel": "Nível {n}",
+  "deepTideRift": {
+    "name": "Fenda da Maré Profunda",
+    "place": "Águas da Maré Profunda",
+    "description": "Atravesse as correntes e derrote o Senhor da Maré Profunda."
+  }
 }

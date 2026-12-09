@@ -149,7 +149,14 @@
     "mini": "小頭目",
     "locked": "未解鎖",
     "cleared": "已通關",
-    "available": "可挑戰"
+    "available": "可挑戰",
+    "requiresPromotion": "完成二轉",
+    "clearPrerequisite": "通關{stage}"
   },
-  "tierLabel": "第 {n} 階"
+  "tierLabel": "第 {n} 階",
+  "deepTideRift": {
+    "name": "深潮裂口",
+    "place": "深潮海域",
+    "description": "深入裂口，穿越潮流擊敗深潮領主。"
+  }
 }

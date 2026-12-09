@@ -187,6 +187,7 @@ export class StageSelectDialogComponent {
           forgeStageEligibility: char.forgeStageEligibility,
           mvpsDefeated: char.mvpsDefeated,
           stagesCleared: char.stagesCleared,
+          job: char.job,
           promotion: char.promotion,
         },
         index,

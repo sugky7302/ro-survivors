@@ -47,7 +47,7 @@ export function battleConfig(
   }
 
   const gated = storyParent ?? stage;
-  if (gated && !resuming) {
+  if (gated && (!resuming || gated.requiresPromotion)) {
     const unlock = evaluateStageUnlockById({
       ...character, gearScore: computeCharacterGearScore(character, stash),
     }, gated.id, expandedContent);

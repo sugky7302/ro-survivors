@@ -4,7 +4,7 @@
  * 不直接存取 localStorage，僅提供儲存鍵值產生與純陣列正規化。
  */
 
-import type { JobId } from '@entities/job/@x/stage';
+import { isJobId, isSecondJob, type JobId } from '@entities/job/@x/stage';
 import {
   EXPANDED_STAGES, EXPANDED_STAGE_ENCOUNTERS, MVP_SUBSTITUTES,
   SPECIAL_STAGES, STAGES, STAGES_SEEN_KEY_PREFIX, STAGE_ENCOUNTERS,
@@ -92,9 +92,13 @@ export function evaluateStageUnlock(
     ? getStageById(stage.prerequisiteStageId, expandedContent)
     : stages[prevIdx];
   const needMvpStage = stage.season ? null : previous ?? null;
-  const mvpOk = !needMvpStage || hasDefeatedMvp(defeated, needMvpStage.mvp.id);
+  const mvpOk = !needMvpStage || (hasDefeatedMvp(defeated, needMvpStage.mvp.id)
+    && (!stage.requirePrerequisiteClear || clearedStages.includes(needMvpStage.id)));
   const gsOk = progress.gearScore >= stage.gsMin ||
-    (Array.isArray(progress.forgeStageEligibility) && progress.forgeStageEligibility.includes(stage.id));
+    (!stage.requiresPromotion && Array.isArray(progress.forgeStageEligibility)
+      && progress.forgeStageEligibility.includes(stage.id));
+  const job = progress.promotion ?? progress.job;
+  const promotionOk = !stage.requiresPromotion || (typeof job === 'string' && isJobId(job) && isSecondJob(job));
   const jobOk = !stage.jobLvMin || progress.jobLevel >= stage.jobLvMin;
   const storyOk = !stage.story || clearedStages.includes(stage.story);
   const closed = !!stage.storyOnly && (!!progress.promotion || clearedStages.includes(stage.id));
@@ -104,7 +108,8 @@ export function evaluateStageUnlock(
     mvpOk,
     gsOk,
     jobOk,
-    unlocked: mvpOk && gsOk && jobOk,
+    unlocked: mvpOk && gsOk && jobOk && promotionOk,
+    ...(stage.requiresPromotion && { promotionOk }),
     cleared: hasDefeatedMvp(defeated, stage.mvp.id),
     storyOk,
     closed,

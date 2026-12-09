@@ -9,7 +9,11 @@ import {
   maceGuard, t3ArgiopeRain, t3KoboldCombo, t3LeaderSlash,
 } from './geffen-attacks';
 
-import { firePatch, goldBurst, jumpTo, vortex, type AreaImpact, type BossCast, type CircleArea, type Factory, type Impact, type Point } from './cast';
+import {
+  firePatch, goldBurst, jumpTo, vortex, type AreaImpact, type BossAttack, type BossCast, type CircleArea,
+  type Factory, type Impact, type Point,
+} from './cast';
+import { deepTideBosses } from './deep-tide-attacks';
 import {
   captureNet, electricMoat, goblinCharge, goblinHook, kingFury, kingLunges, kingSweep, kingTreasure,
   lightningChain, lightningTrident, royalGuard, royalSiege, royalStorm, spearThrow, spinningSpear,
@@ -33,21 +37,7 @@ import {
   coldBoltBarrage, frostDiverBurst, frostNova, galeCharge, glacialLeap, stormGust, windCutter,
 } from './toy-factory-attacks';
 
-export type { Point } from './cast';
-
-export interface BossAttack {
-  readonly nameKey: string;
-  readonly cooldownMs: number;
-  readonly range: number;
-  readonly run: Factory;
-  readonly summon?: boolean;
-  readonly sharedCooldown?: { readonly id: string; readonly durationMs: number };
-  readonly fieldOnly?: boolean;
-  readonly fieldStageId?: string;
-  readonly tier3?: boolean;
-  /** 王座退場依原作 busyUntil 判定，部分招式另有較長的 castLockUntil。 */
-  readonly throneBusyMs?: number;
-}
+export type { BossAttack, Point } from './cast';
 
 export interface BossPhaseAttack extends Pick<BossAttack, 'nameKey' | 'run'> {
   readonly atHpRatio: number;
@@ -120,6 +110,10 @@ export const BOSS_CAST_SOUNDS: ReadonlyMap<string, string> = new Map([
   ['hatii', 'ef_frostdiver'],
   ['stormy_knight', 'wx_wind2'],
   ['t3_caster', 'necromancer_attack'],
+  ['tide_merman', 'merman_attack'],
+  ['tide_sentry', 'king_dramoh_attack'],
+  ['tide_spirit', 'strouf_attack'],
+  ['deep_tide_lord', 'kraken_attack'],
 ]);
 
 function attack(nameKey: string, cooldownSec: number, range: number, run: Factory): BossAttack {
@@ -575,6 +569,7 @@ const goblinKingAttacks = {
 
 // 原作 Ec。每隻頭目依原作順序登記招式。
 const catalog = new Map<string, BossAttack[]>([
+  ...deepTideBosses,
   ['eclipse', [
     attack('Salto lunar', 7, 460, jump(95, 1300, 2.2, dustImpact(95))),
     attack('Embestida', 8, 420, lineCharge(420, 80, 1100, 2)),
