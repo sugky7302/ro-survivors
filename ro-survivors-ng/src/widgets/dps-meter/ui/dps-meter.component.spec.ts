@@ -30,8 +30,8 @@ describe('DpsMeterComponent', () => {
     const fixture = TestBed.createComponent(DpsMeterComponent);
     const computedView = buildDpsViewFromEntries(
       [
-        { key: 'bash', skillKey: 'Bash', damage: 1800, maxHit: 420, sinceSec: 10 },
-        { key: 'magnum', skillKey: 'Magnum Break', damage: 200, maxHit: 95, sinceSec: 20 },
+        { key: 'bash', skillKey: 'Bash', damage: 18000, maxHit: 4200, sinceSec: 10 },
+        { key: 'magnum', skillKey: 'Magnum Break', damage: 2000, maxHit: 950, sinceSec: 20 },
       ],
       30,
     );
@@ -43,20 +43,20 @@ describe('DpsMeterComponent', () => {
     expect(rows).toHaveLength(2);
     expect(rows[0].classList.contains('dark')).toBe(true);
     expect(rows[0].classList.contains('full')).toBe(true);
-    expect(rows[0].textContent).toContain('1.8k');
-    expect(rows[0].textContent).toContain('90');
+    expect(rows[0].textContent).toContain('18K');
+    expect(rows[0].textContent).toContain('900');
     expect(rows[0].textContent).toContain('90%');
+    expect(rows[1].textContent).toContain('2000');
     expect(rows[1].textContent).toContain('200');
-    expect(rows[1].textContent).toContain('20');
     expect(rows[1].textContent).toContain('10%');
-    expect(root.querySelector('[data-testid="dps-total"]')?.textContent).toContain('2.0k');
-    expect(root.querySelector('[data-testid="dps-total"]')?.textContent).toContain('67');
+    expect(root.querySelector('[data-testid="dps-total"]')?.textContent).toContain('20K');
+    expect(root.querySelector('[data-testid="dps-total"]')?.textContent).toContain('667');
 
-    // 懸停第一列應顯示最高單擊（420）與開始時間（0:10）
+    // 懸停第一列應顯示最高單擊（4200）與開始時間（0:10）。
     rows[0].dispatchEvent(new MouseEvent('mouseenter', { bubbles: true }));
     fixture.detectChanges();
     const detail = root.querySelector('[data-testid="dps-detail"]');
-    expect(detail?.querySelector('[data-testid="dps-max-hit"]')?.textContent?.trim()).toBe('420');
+    expect(detail?.querySelector('[data-testid="dps-max-hit"]')?.textContent?.trim()).toBe('4200');
     expect(detail?.textContent).toContain('90.0%');
     expect(detail?.textContent).toContain('0:10');
 

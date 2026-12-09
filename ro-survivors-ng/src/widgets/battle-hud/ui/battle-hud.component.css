@@ -313,10 +313,22 @@
 }
 
 .bar.boss {
+  position: relative;
   flex: 1;
   height: 14px;
   border-radius: 8px;
   box-shadow: 0 0 0 2px #fff9, 0 2px 8px #0006, inset 0 1px 2px #0008;
+}
+
+.boss-hp {
+  position: absolute;
+  inset: 0;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 14px;
+  text-shadow: var(--outline);
+  pointer-events: none;
 }
 
 .bar.boss > div {
@@ -329,6 +341,11 @@
 
 .mini .bar.boss {
   height: 10px;
+}
+
+.mini .boss-hp {
+  font-size: 9px;
+  line-height: 10px;
 }
 
 .mini .bar.boss > div {

@@ -1,9 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { PlayerPreferencesRepository } from '@entities/player-settings';
+import { formatCompactNumber } from '@shared/lib/number-format';
 import { TranslatePipe } from '@shared/lib/i18n';
 import { RoWindowComponent } from '@shared/ui';
 import {
   computeDpsBarStyle,
-  formatCompactDamage,
   formatDamageSince,
   formatDpsPercent,
   type DpsBarStyle,
@@ -58,7 +59,7 @@ interface DpsRowModel {
                   @if (row.compactDps !== null) {
                     {{ row.compactDamage }} ({{ row.compactDps }}, {{ row.percentText }})
                   } @else {
-                    {{ row.entry.damage }} ({{ row.percentText }})
+                    {{ row.compactDamage }} ({{ row.percentText }})
                   }
                 </span>
               </div>
@@ -123,6 +124,7 @@ interface DpsRowModel {
   ],
 })
 export class DpsMeterComponent {
+  private readonly preferences = inject(PlayerPreferencesRepository);
   readonly view = input.required<DpsView>();
   protected readonly hoveredKey = signal<string | null>(null);
 
@@ -140,18 +142,18 @@ export class DpsMeterComponent {
         bar: computeDpsBarStyle(entry.ratio, fillPct),
         percentText: formatDpsPercent(entry.ratio, false),
         detailPercentText: formatDpsPercent(entry.ratio, true),
-        compactDamage: formatCompactDamage(entry.damage),
-        compactDps: entry.dps !== undefined ? formatCompactDamage(entry.dps) : null,
+        compactDamage: this.formatWhole(entry.damage),
+        compactDps: entry.dps !== undefined ? this.formatWhole(entry.dps) : null,
         sinceText: entry.sinceSec !== undefined ? formatDamageSince(entry.sinceSec) : null,
       };
     });
   });
 
-  protected readonly compactTotal = computed(() => formatCompactDamage(this.view().totalDamage));
+  protected readonly compactTotal = computed(() => this.formatWhole(this.view().totalDamage));
 
   protected readonly totalDpsText = computed(() => {
     const totalDps = this.view().totalDps;
-    return totalDps !== undefined ? formatCompactDamage(totalDps) : null;
+    return totalDps !== undefined ? this.formatWhole(totalDps) : null;
   });
 
   protected readonly activeDetail = computed(() => {
@@ -164,7 +166,8 @@ export class DpsMeterComponent {
     if (this.hoveredKey() === id) this.hoveredKey.set(null);
   }
 
+  /** 顯示目前偏好指定的整數格式。 */
   protected formatWhole(value: number): string {
-    return String(Math.round(Number.isFinite(value) ? value : 0));
+    return formatCompactNumber(value, this.preferences.preferences().numberDisplay);
   }
 }

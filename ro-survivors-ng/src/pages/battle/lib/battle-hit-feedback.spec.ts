@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { Matrix4, Scene } from 'three';
+import { Matrix4, Scene, Sprite } from 'three';
 import type { AssetManifest } from '@shared/lib/assets';
 import { BattleDamageNumbers, criticalNumberPose, criticalNumberStyle } from './battle-damage-numbers';
 
@@ -118,6 +118,32 @@ describe('暴擊浮字', () => {
     const straight = criticalNumberPose(160, 0, true, false);
     expect(straight.drift).toBe(0);
     expect(straight.lift).toBeGreaterThan(0);
+  });
+
+  it('一般傷害、治療與受傷的字級為同時點一階暴擊的八成', () => {
+    const canvas = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
+      return { canvas: this, strokeText: vi.fn(), fillText: vi.fn() } as unknown as CanvasRenderingContext2D;
+    });
+    const scene = new Scene();
+    const numbers = new BattleDamageNumbers(scene, { icons: {}, sprites: {} } as AssetManifest, () => 0);
+    try {
+      numbers.add(HIT, '#fff', 0);
+      numbers.add({ type: 'heal', x: HIT.x, y: HIT.y, amount: HIT.amount }, '#00ff00', 0);
+      numbers.add({ ...HIT, isPlayerTarget: true }, '#ff0000', 0);
+      numbers.add({ ...HIT, crit: true }, '#ffe066', 0);
+      numbers.update(160, false, new Matrix4());
+
+      const glyphScales = scene.children.map((child) => {
+        expect(child).toBeInstanceOf(Sprite);
+        const sprite = child as Sprite;
+        return sprite.scale.y / (sprite.material.map!.image as HTMLCanvasElement).height;
+      });
+      expect(glyphScales).toHaveLength(4);
+      for (const regular of glyphScales.slice(0, 3)) expect(regular).toBeCloseTo(glyphScales[3] * 0.8);
+    } finally {
+      numbers.dispose();
+      canvas.mockRestore();
+    }
   });
 
   it('三重或四重提示在暴擊浮字相交時提高位置', () => {

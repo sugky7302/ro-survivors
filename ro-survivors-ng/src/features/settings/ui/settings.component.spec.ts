@@ -20,6 +20,33 @@ function memoryStorage(initial: Record<string, string> = {}): StoragePort {
 }
 
 describe('SettingsComponent 與 ExpandedContentSetting（擴充內容設定）', () => {
+  it('舊存檔預設縮寫，切換後儲存原始數字，並可由遊戲分頁重設', async () => {
+    const storage = memoryStorage({ [SETTINGS_KEY]: JSON.stringify({ lang: 'zh-TW' }) });
+    TestBed.configureTestingModule({
+      providers: [{ provide: LOCAL_STORAGE_PORT, useValue: storage }],
+    });
+    await TestBed.inject(TranslateService).preloadDomains(['settings']);
+    const fixture = TestBed.createComponent(SettingsComponent);
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+    Array.from(root.querySelectorAll<HTMLButtonElement>('#opt-tabs button'))
+      .find((button) => button.textContent?.includes('遊戲'))!.click();
+    fixture.detectChanges();
+
+    const select = root.querySelector<HTMLSelectElement>('#number-display')!;
+    expect(select.labels?.[0]?.textContent).toContain('數字顯示');
+    expect(select.value).toBe('compact');
+    select.value = 'raw';
+    select.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(JSON.parse(storage.read(SETTINGS_KEY)!)).toMatchObject({ numberDisplay: 'raw' });
+    expect(select.value).toBe('raw');
+    fixture.componentInstance.reset();
+    fixture.detectChanges();
+    expect(JSON.parse(storage.read(SETTINGS_KEY)!)).toMatchObject({ numberDisplay: 'compact' });
+    expect(select.value).toBe('compact');
+  });
+
   it('舊存檔缺少 expandedContent 欄位時預設視為開啟，並將開關放在遊戲分頁原作設定之後', async () => {
     const storage = memoryStorage({ [SETTINGS_KEY]: JSON.stringify({ lang: 'zh-TW', damageNumbers: false }) });
     expect(readExpandedContentSetting(storage)).toBe(true);

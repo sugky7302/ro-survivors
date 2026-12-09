@@ -113,12 +113,23 @@
       @for (control of game; track control.key) {
         <ng-container [ngTemplateOutlet]="toggleRow" [ngTemplateOutletContext]="control" />
       }
-      <label class="opt-row">
+      <label class="opt-row" for="number-display">
+        <span><b>{{ 'settings.game.numberDisplay' | translate }}</b></span>
+        <select id="number-display" #numberDisplay (change)="value('numberDisplay', numberDisplay.value)">
+          <option value="compact" [selected]="current().numberDisplay === 'compact'">
+            {{ 'settings.game.numberCompact' | translate }}
+          </option>
+          <option value="raw" [selected]="current().numberDisplay === 'raw'">
+            {{ 'settings.game.numberRaw' | translate }}
+          </option>
+        </select>
+      </label>
+      <label class="opt-row" for="interface-scale">
         <span
           ><b>{{ 'settings.graphics.interfaceScale' | translate }}</b
           ><small>{{ 'settings.graphics.interfaceScaleHint' | translate }}</small></span
         >
-        <select #scale (change)="value('uiScale', scale.value)">
+        <select id="interface-scale" #scale (change)="value('uiScale', scale.value)">
           @for (option of scales; track option) {
             <option [value]="option" [selected]="option === current().uiScale">
               {{ option ? (option * 100 | number: '1.0-0') + '%' : ('global.auto' | translate) }}

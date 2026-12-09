@@ -24,15 +24,6 @@ export interface DpsSourceInput {
   readonly sinceSec?: number;
 }
 
-/** 對齊原作 `Ha(a)`：`>=1e6` 取 1 位小數 `M`、`>=1e4` 取整數 `k`、`>=1e3` 取 1 位小數 `k`、其餘四捨五入。 */
-export function formatCompactDamage(value: number): string {
-  const safe = Number.isFinite(value) ? Math.max(0, value) : 0;
-  if (safe >= 1e6) return `${(safe / 1e6).toFixed(1)}M`;
-  if (safe >= 1e4) return `${Math.round(safe / 1e3)}k`;
-  if (safe >= 1e3) return `${(safe / 1e3).toFixed(1)}k`;
-  return String(Math.round(safe));
-}
-
 /** 對齊原作 `fC` / `SR` 百分比格式：列表 `<10%` 顯示 1 位小數否則取整數；詳情固定 1 位小數。 */
 export function formatDpsPercent(ratio: number, detailed = false): string {
   const pct = Number.isFinite(ratio) ? Math.max(0, Math.min(100, ratio * 100)) : 0;

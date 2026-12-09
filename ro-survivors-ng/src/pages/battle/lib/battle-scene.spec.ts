@@ -100,13 +100,16 @@ describe('battle-scene 純規則', () => {
   });
 
   it('damageNumberColor：爆擊金、毒紫、玩家受擊紅、一般白', () => {
-    expect(damageNumberColor({ type: 'heal', x: 0, y: 0, amount: 1 })).toBe('#7de36b');
+    expect(damageNumberColor({ type: 'heal', x: 0, y: 0, amount: 1 })).toBe('#00ff00');
     expect(
       damageNumberColor({ type: 'damage', x: 0, y: 0, amount: 1, crit: true, isPlayerTarget: false, skillId: 'a' }),
     ).toBe('#ffd24a');
     expect(
       damageNumberColor({ type: 'damage', x: 0, y: 0, amount: 1, crit: false, isPlayerTarget: true, skillId: 'a' }),
-    ).toBe('#ff5a5a');
+    ).toBe('#ff0000');
+    expect(damageNumberColor({
+      type: 'damage', x: 0, y: 0, amount: 1, crit: false, isPlayerTarget: true, skillId: 'a', status: 'poison',
+    })).toBe('#ff0000');
   });
 
   it('菁英加金色。未設定光暈色的小頭目與 MVP 沿用圖集顏色', () => {

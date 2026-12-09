@@ -2,20 +2,11 @@ import { describe, expect, it } from 'vitest';
 import {
   buildDpsViewFromEntries,
   computeDpsBarStyle,
-  formatCompactDamage,
   formatDamageSince,
   formatDpsPercent,
 } from './dps-meter.rules';
 
 describe('DPS 計量表純規則（對齊原作 Ha / pC / Dw / fC / SR）', () => {
-  it('依原作 Ha 規則縮寫傷害與 DPS 數值', () => {
-    expect(formatCompactDamage(0)).toBe('0');
-    expect(formatCompactDamage(999.4)).toBe('999');
-    expect(formatCompactDamage(1250)).toBe('1.3k');
-    expect(formatCompactDamage(12500)).toBe('13k');
-    expect(formatCompactDamage(2_450_000)).toBe('2.5M');
-  });
-
   it('依原作 fC / SR 規則格式化百分比與首次傷害時間', () => {
     expect(formatDpsPercent(0.074)).toBe('7.4%');
     expect(formatDpsPercent(0.625)).toBe('63%');

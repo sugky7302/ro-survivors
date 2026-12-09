@@ -97,3 +97,4 @@ interface PlayerPreferences {
 | 2026-12-07 | 提供獨立的擴充內容開關。 | 開啟後加入擴充內容。關閉時沿用原作內容與數值。 | [eeeaa33](https://github.com/sugky7302/ro-survivors/commit/eeeaa336ff7f365f4968412e8587c243b1f08a35)、[4c7cae9](https://github.com/sugky7302/ro-survivors/commit/4c7cae997d3070bbb8584a32dd6d5be79efd6dcd) | 已完成 |
 | 2026-12-08 | 選擇資料夾後自動備份 JSON。保留最新檔及最近七天的每日檔，可用既有匯入還原。 | 新增同格式自動備份、寫入排程與重新授權。 | [663ef1a](https://github.com/sugky7302/ro-survivors/commit/663ef1a061b449f8491e162aa892828b3477a93e) | 已完成 |
 | 2026-12-08 | 外層介面使用語言 key，維持原有五語系文字。 | 把標題、設定與共用介面文字移至領域檔。 | [723128a](https://github.com/sugky7302/ro-survivors/commit/723128a8724ad4c5706f09c63814dbf1664e9cde) | 已完成（K2） |
+| 2026-12-09 | 在「遊戲」分頁切換縮寫或原始數字。 | 預設縮寫。舊存檔缺少欄位時使用預設值。 | 待提交 | 第 289 批 |

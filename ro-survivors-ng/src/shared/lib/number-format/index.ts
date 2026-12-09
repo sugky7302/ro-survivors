@@ -1,0 +1,26 @@
+/** 選擇大型數值的顯示方式。 */
+export type NumberDisplay = 'compact' | 'raw';
+
+const THOUSAND = { divisor: 1_000, suffix: 'K' };
+const MILLION = { divisor: 1_000_000, suffix: 'M' };
+const BILLION = { divisor: 1_000_000_000, suffix: 'B' };
+const integerFormat = new Intl.NumberFormat('en-US', { useGrouping: false, maximumFractionDigits: 0 });
+
+/** 格式化整數。縮寫從一萬開始，四捨五入到最多兩位小數，並將進位結果換成較大的單位。 */
+export function formatCompactNumber(value: number, display: NumberDisplay = 'compact'): string {
+  if (!Number.isFinite(value)) return '0';
+  const magnitude = Math.abs(value);
+  const sign = value < 0 ? '-' : '';
+  if (display === 'raw' || magnitude < 10_000) {
+    const rounded = Math.round(magnitude);
+    if (rounded === 0) return '0';
+    return sign + (rounded < 1e21 ? String(rounded) : integerFormat.format(rounded));
+  }
+
+  // 在原始數值的尺度比較進位門檻，避免先除再乘的浮點誤差。
+  const unit = magnitude >= BILLION.divisor - 5_000 ? BILLION
+    : magnitude >= MILLION.divisor - 5 ? MILLION
+      : THOUSAND;
+  const rounded = Math.round(magnitude / (unit.divisor / 100)) / 100;
+  return sign + rounded + unit.suffix;
+}

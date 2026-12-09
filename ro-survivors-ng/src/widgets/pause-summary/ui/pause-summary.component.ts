@@ -1,4 +1,6 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, inject, Output, input } from '@angular/core';
+import { PlayerPreferencesRepository } from '@entities/player-settings';
+import { formatCompactNumber } from '@shared/lib/number-format';
 import { TranslatePipe, TranslateService, type TranslationArgs } from '@shared/lib/i18n';
 import { RoButtonDirective } from '@shared/ui';
 import { RoWindowComponent } from '@shared/ui';
@@ -110,13 +112,13 @@ export interface PauseSummaryView {
                 <div class="go-chip"><span>{{ 'battle.summary.job' | translate }}</span><b>{{ s.jobName }}</b></div>
                 <div class="go-chip"><span>{{ 'battle.summary.time' | translate }}</span><b>{{ clock(s.elapsedMs) }}</b></div>
                 <div class="go-chip"><span>{{ 'battle.summary.runLevel' | translate }}</span><b>{{ s.levelReached }}</b></div>
-                <div class="go-chip"><span>{{ 'battle.summary.monsters' | translate }}</span><b>{{ s.kills }}</b></div>
-                <div class="go-chip"><span>{{ 'battle.summary.bosses' | translate }}</span><b>{{ s.bossKills }}</b></div>
-                <div class="go-chip"><span>{{ 'battle.summary.zeny' | translate }}</span><b>{{ s.zenyEarned }}</b></div>
+                <div class="go-chip"><span>{{ 'battle.summary.monsters' | translate }}</span><b>{{ fmt(s.kills) }}</b></div>
+                <div class="go-chip"><span>{{ 'battle.summary.bosses' | translate }}</span><b>{{ fmt(s.bossKills) }}</b></div>
+                <div class="go-chip"><span>{{ 'battle.summary.zeny' | translate }}</span><b>{{ fmt(s.zenyEarned) }}</b></div>
                 @if (s.endless; as tower) {
                   @if (showTowerScore(s.endless)) {
-                    <div class="go-chip"><span>{{ 'battle.ui.score' | translate }}</span><b>{{ tower.score }}</b></div>
-                    <div class="go-chip"><span>{{ 'battle.summary.bestCombo' | translate }}</span><b>{{ tower.bestCombo }}</b></div>
+                    <div class="go-chip"><span>{{ 'battle.ui.score' | translate }}</span><b>{{ fmt(tower.score) }}</b></div>
+                    <div class="go-chip"><span>{{ 'battle.summary.bestCombo' | translate }}</span><b>{{ fmt(tower.bestCombo) }}</b></div>
                   }
                   <div class="go-chip"><span>{{ 'battle.replay.floor' | translate }}</span><b>{{ tower.startFloor + tower.clearedFloors - (tower.clearedFloors > 0 ? 1 : 0) }}</b></div>
                   <div class="go-chip"><span>{{ 'battle.summary.floorsCleared' | translate }}</span><b>{{ tower.clearedFloors }}</b></div>
@@ -244,6 +246,7 @@ export class PauseSummaryComponent {
   readonly endless = input(false);
   readonly floorMode = input(false);
   readonly saveUsed = input(false);
+  private readonly preferences = inject(PlayerPreferencesRepository);
   readonly summary = input<PauseSummaryView | null>(null);
   /** 暫停時顯示已取得的本局戰利品。 */
   readonly pausedLoot = input<SummaryLootView | null>(null);
@@ -280,11 +283,9 @@ export class PauseSummaryComponent {
     return Math.max(0, Math.min(100, ratio * 100));
   }
 
-  protected fmt(n: number): string {
-    if (n >= 1e6) return `${(n / 1e6).toFixed(1)}M`;
-    if (n >= 1e4) return `${Math.round(n / 1e3)}k`;
-    if (n >= 1e3) return `${(n / 1e3).toFixed(1)}k`;
-    return String(Math.round(n));
+  /** 顯示目前偏好指定的整數格式。 */
+  protected fmt(value: number): string {
+    return formatCompactNumber(value, this.preferences.preferences().numberDisplay);
   }
 
   protected pct(ratio: number): string {

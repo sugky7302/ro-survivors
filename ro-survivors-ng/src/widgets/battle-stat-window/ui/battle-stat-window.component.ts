@@ -1,4 +1,6 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
+import { PlayerPreferencesRepository } from '@entities/player-settings';
+import { formatCompactNumber } from '@shared/lib/number-format';
 import { TranslatePipe } from '@shared/lib/i18n';
 import { RoWindowComponent } from '@shared/ui/ro-window';
 import type { BattleStatWindowView } from '../model/battle-stat-window.view';
@@ -149,11 +151,16 @@ import type { BattleStatWindowView } from '../model/battle-stat-window.view';
   `,
 })
 export class BattleStatWindowComponent {
+  private readonly preferences = inject(PlayerPreferencesRepository);
   readonly view = input.required<BattleStatWindowView>();
   readonly close = output<void>();
 
-  /** 顯示數值：百分比欄位補 `%`，其餘直接顯示整數。 */
+  /** 保留百分比和素質點的精度，依設定縮寫一萬以上的數值。 */
   protected format(value: number, unit: 'flat' | 'percent'): string {
-    return unit === 'percent' ? `${value}%` : String(value);
+    if (unit === 'percent') return `${value}%`;
+    const display = this.preferences.preferences().numberDisplay;
+    return display === 'compact' && Math.abs(value) >= 10_000
+      ? formatCompactNumber(value, display)
+      : String(value);
   }
 }

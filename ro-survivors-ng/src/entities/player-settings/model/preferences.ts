@@ -1,4 +1,5 @@
 import { DEFAULT_AUDIO_CONFIG, type AudioConfig } from '@shared/lib/audio';
+import type { NumberDisplay } from '@shared/lib/number-format';
 
 export const SETTINGS_KEY = 'ro-survivors:settings';
 
@@ -7,9 +8,11 @@ export const FRAME_RATES = [30, 60, 120] as const;
 export const QUALITY_OPTIONS = ['high', 'mid', 'low'] as const;
 
 type Quality = (typeof QUALITY_OPTIONS)[number];
+/** 本機遊戲偏好。缺少的欄位由 normalizePreferences 補上預設值。 */
 export interface PlayerPreferences extends AudioConfig {
   readonly damageNumbers: boolean;
   readonly straightNumbers: boolean;
+  readonly numberDisplay: NumberDisplay;
   readonly screenShake: boolean;
   readonly autoPause: boolean;
   readonly uiScale: (typeof UI_SCALES)[number];
@@ -30,6 +33,7 @@ export const DEFAULT_PREFERENCES: PlayerPreferences = {
   ...DEFAULT_AUDIO_CONFIG,
   damageNumbers: true,
   straightNumbers: false,
+  numberDisplay: 'compact',
   screenShake: true,
   autoPause: true,
   uiScale: 0,
@@ -52,7 +56,7 @@ export function resolveFpsLimit(preferences: Pick<PlayerPreferences, 'fpsCap' | 
 const RESET_FIELDS = {
   sound: ['master', 'music', 'sfx', 'ambient', 'ui', 'muted', 'muteHidden'],
   graphics: ['fxOpacity', 'fxQuality', 'resolution', 'fpsCap', 'fpsLimit', 'weatherFx'],
-  game: ['damageNumbers', 'straightNumbers', 'screenShake', 'autoPause', 'uiScale', 'expandedContent', 'cheatsEnabled'],
+  game: ['damageNumbers', 'straightNumbers', 'numberDisplay', 'screenShake', 'autoPause', 'uiScale', 'expandedContent', 'cheatsEnabled'],
   controls: ['gamepad'],
   lang: [],
 } as const satisfies Record<string, readonly (keyof PlayerPreferences)[]>;
@@ -62,6 +66,7 @@ export function resetSettingsTab(tab: SettingsTab): Partial<PlayerPreferences> {
   return Object.fromEntries(RESET_FIELDS[tab].map((key) => [key, DEFAULT_PREFERENCES[key]]));
 }
 
+/** 保留可辨識的偏好，並用預設值補齊舊存檔或無效欄位。 */
 export function normalizePreferences(
   data: Readonly<Record<string, unknown>> = {},
 ): PlayerPreferences {
@@ -86,6 +91,7 @@ export function normalizePreferences(
     muteHidden: bool('muteHidden'),
     damageNumbers: bool('damageNumbers'),
     straightNumbers: bool('straightNumbers'),
+    numberDisplay: select('numberDisplay', ['compact', 'raw'], defaults.numberDisplay),
     screenShake: bool('screenShake'),
     autoPause: bool('autoPause'),
     uiScale: select('uiScale', UI_SCALES, 0),

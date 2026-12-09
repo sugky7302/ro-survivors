@@ -25,6 +25,8 @@ import {
   type Character,
   type PrimaryStat,
 } from '@entities/character';
+import { PlayerPreferencesRepository } from '@entities/player-settings';
+import { formatCompactNumber } from '@shared/lib/number-format';
 import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { RoButtonDirective } from '@shared/ui';
 import { computeCharacterStats } from '../model/character-panel.rules';
@@ -386,6 +388,7 @@ interface DerivedRowVm {
   `,
 })
 export class StatsTabComponent {
+  private readonly preferences = inject(PlayerPreferencesRepository);
   private readonly i18n = inject(TranslateService);
 
   /** 屬性上限（原作 `ul` = 99）：只有達到它才顯示「máx.」。 */
@@ -409,6 +412,7 @@ export class StatsTabComponent {
 
   private readonly rawDerivedList = computed<readonly DerivedRowVm[]>(() => {
     const d = this.derived();
+    const display = this.preferences.preferences().numberDisplay;
     const rawHaste = d.haste;
     const hasteText = Math.round(rawHaste * 100);
     const coolPct = rawHaste > 0 ? Math.round((1 - 1 / (1 + rawHaste)) * 100) : 0;
@@ -418,11 +422,11 @@ export class StatsTabComponent {
     const areaCast = castTimeSeconds(5, 'area', dex, castHaste);
     const fmtSec = (v: number): string => (v > 0 ? `${Math.round(v * 100) / 100} s` : this.i18n.translate('character.stats.instant'));
     return [
-      { labelKey: 'attribute.derived.maxHp', text: `${d.maxHp}` },
-      { labelKey: 'attribute.derived.regen', text: `${Math.round(d.regen)} HP/s` },
-      { labelKey: 'attribute.derived.meleeAtk', text: `${d.atk} (${Math.round(d.powerMelee * 100)}%)` },
-      { labelKey: 'attribute.derived.rangedAtk', text: `${d.atkRanged} (${Math.round(d.powerRanged * 100)}%)` },
-      { labelKey: 'attribute.derived.matk', text: `${d.matk} (${Math.round(d.powerMagic * 100)}%)` },
+      { labelKey: 'attribute.derived.maxHp', text: formatCompactNumber(d.maxHp, display) },
+      { labelKey: 'attribute.derived.regen', text: `${formatCompactNumber(d.regen, display)} HP/s` },
+      { labelKey: 'attribute.derived.meleeAtk', text: `${formatCompactNumber(d.atk, display)} (${Math.round(d.powerMelee * 100)}%)` },
+      { labelKey: 'attribute.derived.rangedAtk', text: `${formatCompactNumber(d.atkRanged, display)} (${Math.round(d.powerRanged * 100)}%)` },
+      { labelKey: 'attribute.derived.matk', text: `${formatCompactNumber(d.matk, display)} (${Math.round(d.powerMagic * 100)}%)` },
       { labelKey: 'attribute.derived.haste', text: `${hasteText} (-${coolPct}% ${this.i18n.translate('character.stats.cooldownSuffix')})` },
       { labelKey: 'attribute.derived.critChance', text: `${Math.round(d.critChancePct)}%` },
       { labelKey: 'attribute.derived.castSingleMax', text: fmtSec(singleCast) },
@@ -444,22 +448,23 @@ export class StatsTabComponent {
 
   readonly summaryStrip = computed<readonly DerivedRowVm[]>(() => {
     const d = this.derived();
+    const display = this.preferences.preferences().numberDisplay;
     const pct = (v: number): string => `${Math.round(v)}%`;
     const rawHaste = d.haste;
     const coolInt = Math.round((1 - 1 / (1 + Math.max(0, rawHaste))) * 100);
     const rawCast = d.castHaste;
     const castCool = Math.round((1 - 1 / (1 + Math.max(0, rawCast))) * 100);
     const rows: DerivedRowVm[] = [
-      { labelKey: 'attribute.derived.hp', text: `${d.maxHp}` },
+      { labelKey: 'attribute.derived.hp', text: formatCompactNumber(d.maxHp, display) },
       { labelKey: 'attribute.derived.damage', text: `+${pct(d.damageMultPct - 100)}` },
       { labelKey: 'attribute.derived.haste', text: `${Math.round(rawHaste * 100)} (-${coolInt}% ${this.i18n.translate('character.stats.cooldownSuffix')})` },
       { labelKey: 'attribute.derived.speed', text: `+${pct(d.speedMultPct - 100)}` },
-      { labelKey: 'attribute.derived.def', text: `${Math.round(d.def)} (-${pct(d.damageReductionPct)} ${this.i18n.translate('character.stats.damageSuffix')})` },
+      { labelKey: 'attribute.derived.def', text: `${formatCompactNumber(d.def, display)} (-${pct(d.damageReductionPct)} ${this.i18n.translate('character.stats.damageSuffix')})` },
       { labelKey: 'attribute.derived.takenDamage', text: `-${pct(d.damageReductionPct)}` },
       { labelKey: 'attribute.derived.critChance', text: pct(d.critChancePct) },
       { labelKey: 'attribute.derived.flee', text: pct(d.fleePct) },
       { labelKey: 'attribute.derived.area', text: `+${pct(d.areaMultPct - 100)}` },
-      { labelKey: 'attribute.derived.armor', text: `${Math.round(d.armor)}` },
+      { labelKey: 'attribute.derived.armor', text: formatCompactNumber(d.armor, display) },
       { labelKey: 'attribute.derived.exp', text: `+${pct(d.expMultPct - 100)}` },
       { labelKey: 'attribute.derived.zeny', text: `+${pct(d.zenyMultPct - 100)}` },
       { labelKey: 'attribute.derived.pierce', text: pct(d.piercePct) },

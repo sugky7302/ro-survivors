@@ -91,7 +91,7 @@ it('B5 依序開啟選角、廣場與戰鬥共用的設定視窗，讀取同一�
     expect(sound(third.root).value).toBe('35');
     select(third.root, 2);
     third.fixture.detectChanges();
-    expect(third.root.querySelector<HTMLSelectElement>('.opt-body select')?.value).toBe('1.35');
+    expect(third.root.querySelector<HTMLSelectElement>('#interface-scale')?.value).toBe('1.35');
     expect(TestBed.inject(PlayerPreferencesRepository).preferences()).toMatchObject({
       master: 0.35,
       fxQuality: 'high',

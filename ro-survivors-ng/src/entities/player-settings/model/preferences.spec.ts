@@ -35,6 +35,12 @@ describe('本機遊戲偏好', () => {
     });
   });
 
+  it('讀取原始數字偏好，並在欄位缺少或無效時使用縮寫', () => {
+    expect(normalizePreferences().numberDisplay).toBe('compact');
+    expect(normalizePreferences({ numberDisplay: 'raw' }).numberDisplay).toBe('raw');
+    expect(normalizePreferences({ numberDisplay: 'unknown' }).numberDisplay).toBe('compact');
+  });
+
   it('依原作開關換算 FPS 上限，停用時回傳不限速', () => {
     expect(resolveFpsLimit(DEFAULT_PREFERENCES)).toBe(0);
     for (const fpsLimit of FRAME_RATES) {

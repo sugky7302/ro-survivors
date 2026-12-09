@@ -1,10 +1,11 @@
 import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, effect, ElementRef, inject, Injector, output, signal, viewChild } from '@angular/core';
-import { CHAT_CHANNELS, ChatChannel, ChatLog, COMBAT_CATEGORIES } from '@entities/chat-log';
+import { CHAT_CHANNELS, ChatChannel, ChatLog, COMBAT_CATEGORIES, type ChatMessage } from '@entities/chat-log';
 import { PlayerPreferencesRepository } from '@entities/player-settings';
 import { CHEAT_USAGE, parseCheatCommand, type CheatCommand } from '@features/cheat-commands';
 import { AutoBackupService, AutoBackupStatus } from '@features/auto-backup';
 import { APP_BUILD_INFO, formatSplashVersion } from '@shared/ui';
-import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
+import { formatCompactNumber } from '@shared/lib/number-format';
+import { TranslatePipe, TranslateService, type TranslationArgs } from '@shared/lib/i18n';
 
 /** 共用的本機聊天面板。頁面負責將已驗證的命令交給目前戰鬥。 */
 @Component({
@@ -63,6 +64,14 @@ export class ChatLogComponent {
       if (this.followsNewest) afterNextRender(() => this.scrollToEnd(), { injector: this.injector });
     });
     inject(DestroyRef).onDestroy(() => this.media?.removeEventListener('change', listener));
+  }
+
+  /** 戰鬥數值在顯示時格式化，讓已記錄的訊息隨設定更新。 */
+  protected messageArgs(message: ChatMessage): TranslationArgs | undefined {
+    const { args, category } = message;
+    const amount = args?.['amount'];
+    if (!category || typeof amount !== 'number') return args;
+    return { ...args, amount: formatCompactNumber(amount, this.preferences.preferences().numberDisplay) };
   }
 
   /** 回傳目前裝置上實際套用的收合狀態。 */

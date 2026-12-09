@@ -4,8 +4,10 @@ import {
   getSpriteFrameEntry, loadSpriteAsset, resolveManifestIconUrl, resolveManifestSpritePath,
   type AssetManifest, type SpriteAsset,
 } from '@shared/lib/assets';
+import { formatCompactNumber } from '@shared/lib/number-format';
 import type { BattleEvent } from '../model/battle-state';
 import { criticalMonsterHitTier } from './battle-hit-feedback';
+import { criticalNumberSymbol, paintCriticalNumberSymbol } from './critical-number-glyphs';
 import { DamageNumberTextures, type DamageNumberInk } from './damage-number-textures';
 
 /** 進入傷害浮字層的傷害或治療事件。 */
@@ -52,8 +54,8 @@ interface DamageNumber {
   ageMs: number;
 }
 
-/** 保留浮字開關、直線模式與依品質限制顯示數量的設定。 */
-type NumberPreferences = Pick<PlayerPreferences, 'damageNumbers' | 'straightNumbers' | 'fxQuality'>;
+/** 浮字開關、動態模式、數字格式與品質限制。 */
+type NumberPreferences = Pick<PlayerPreferences, 'damageNumbers' | 'straightNumbers' | 'fxQuality' | 'numberDisplay'>;
 
 // 第二、四階取相鄰的黃、橘、紅錨點之間的 RGB 中值。
 const CRITICAL_COLORS = ['#ffe066', '#ffc052', '#ff9f3d', '#ff7d49', '#ff5a55'] as const;
@@ -70,11 +72,14 @@ const CRITICAL_CANVAS_WIDTH = 128;
 const CRITICAL_CANVAS_HEIGHT = 96;
 const HIGH_TIER_CANVAS_WIDTH = 256;
 const MARK_ADVANCE = 5;
+const MAX_GLYPH_ADVANCE = 8;
 const CRITICAL_HEIGHT = CRITICAL_CANVAS_HEIGHT * 1.8 / CRITICAL_ATLAS_SCALE;
 const CRITICAL_POP_SCALE = 2.125;
-// 一般傷害浮字的世界尺寸。
-const NORMAL_WIDTH = 48;
-const NORMAL_HEIGHT = 24;
+// 共用圖集像素。一般浮字每像素的世界尺寸為一階暴擊的 80%。
+const NORMAL_PIXEL_SCALE = 0.8 * CRITICAL_HEIGHT / CRITICAL_CANVAS_HEIGHT;
+const NORMAL_CANVAS_WIDTH = 80;
+const NORMAL_CANVAS_HEIGHT = 40;
+const NORMAL_HEIGHT = NORMAL_CANVAS_HEIGHT * NORMAL_PIXEL_SCALE;
 const CRITICAL_GAP = 5;
 const CRITICAL_OFFSETS = [
   [0, -1], [-1, 0], [1, 0], [-1, -1], [1, -1], [0, 1], [-1, 1], [1, 1], [0, -2], [-2, 0], [2, 0],
@@ -123,7 +128,7 @@ export class BattleDamageNumbers {
   private readonly numbers: DamageNumber[] = [];
   private readonly criticalStarts: number[] = [];
   private readonly textures = new DamageNumberTextures();
-  private readonly glyphs: HTMLCanvasElement[] = [];
+  private readonly glyphs = new Map<string, HTMLCanvasElement>();
   private atlas?: SpriteAsset;
   private burst?: HTMLImageElement;
   private disposed = false;
@@ -140,14 +145,16 @@ export class BattleDamageNumbers {
     this.ready = this.loadArt(manifest);
   }
 
-  /** 切換顯示設定時立即移除已停止顯示的浮字。 */
+  /** 關閉浮字或切換數字格式時清除現有浮字，新命中立即採用新設定。 */
   applySettings(preferences: Partial<NumberPreferences>): void {
+    const previousDisplay = this.preferences.numberDisplay;
     this.preferences = {
       damageNumbers: preferences.damageNumbers ?? this.preferences.damageNumbers,
       straightNumbers: preferences.straightNumbers ?? this.preferences.straightNumbers,
       fxQuality: preferences.fxQuality ?? this.preferences.fxQuality,
+      numberDisplay: preferences.numberDisplay ?? previousDisplay,
     };
-    if (!this.preferences.damageNumbers) this.clearNumbers();
+    if (!this.preferences.damageNumbers || this.preferences.numberDisplay !== previousDisplay) this.clearNumbers();
   }
 
   /** 傷害文字共用場上限額。暴擊最多每 50 毫秒建立三張貼圖。 */
@@ -157,26 +164,33 @@ export class BattleDamageNumbers {
     const limit = NUMBER_LIMIT[this.preferences.fxQuality] - (tier ? 0 : CRITICAL_RESERVED);
     if (this.numbers.length >= limit || (tier && !this.allowCritical(timestamp))) return;
 
-    const canvasWidth = tier > 1 ? HIGH_TIER_CANVAS_WIDTH : CRITICAL_CANVAS_WIDTH;
     const style = criticalNumberStyle(tier);
-    const entry = tier
-      ? this.textures.acquire(event.amount, style.color, {
-        variant: style.markCount,
-        width: canvasWidth,
-        height: CRITICAL_CANVAS_HEIGHT,
-        paint: (context, amount) => this.paintCritical(context, amount, tier),
-      })
-      : this.textures.acquire(event.amount, color);
+    const amount = formatCompactNumber(event.amount, this.preferences.numberDisplay);
+    const tint = tier ? style.color : color;
+    const markCount = tier ? style.markCount : 0;
+    const defaultWidth = tier
+      ? (tier > 1 ? HIGH_TIER_CANVAS_WIDTH : CRITICAL_CANVAS_WIDTH)
+      : NORMAL_CANVAS_WIDTH;
+    // 長整數加寬貼圖，讓同尺度的像素字形在兩種數字格式皆可讀。
+    const textWidth = (amount.length * MAX_GLYPH_ADVANCE + markCount * MARK_ADVANCE + 1) * CRITICAL_ATLAS_SCALE;
+    const canvasWidth = Math.max(defaultWidth, Math.ceil(textWidth + 4));
+    const entry = this.textures.acquire(amount, tint, {
+      variant: `${tier}:${Boolean(this.atlas)}`,
+      width: canvasWidth,
+      height: tier ? CRITICAL_CANVAS_HEIGHT : NORMAL_CANVAS_HEIGHT,
+      paint: (context) => this.paintNumber(context, amount, tint, markCount, tier),
+    });
     if (!entry) return;
     // 首領貼圖或地形不應擋住浮字。
     const material = new THREE.SpriteMaterial({
-      map: entry.texture, transparent: true, depthWrite: false, depthTest: false, toneMapped: !tier,
+      map: entry.texture, transparent: true, depthWrite: false, depthTest: false, toneMapped: false,
     });
     const sprite = new THREE.Sprite(material);
     const startY = this.heightAt(event.x, event.y) + 60;
     sprite.renderOrder = tier ? 21 : 20;
     sprite.position.set(event.x, startY, event.y);
-    const width = tier ? canvasWidth * 1.8 / CRITICAL_ATLAS_SCALE : NORMAL_WIDTH;
+    const width = tier ? canvasWidth * 1.8 / CRITICAL_ATLAS_SCALE
+      : canvasWidth * NORMAL_PIXEL_SCALE;
     if (tier) sprite.scale.set(width * style.scale, CRITICAL_HEIGHT * style.scale, 1);
     else sprite.scale.set(width, NORMAL_HEIGHT, 1);
     if (!tier || !this.criticalOnOverlay) this.scene.add(sprite);
@@ -198,7 +212,7 @@ export class BattleDamageNumbers {
         number.startX + pose.drift * rightX, number.startY + pose.lift, number.startZ + pose.drift * rightZ,
       );
       if (tier) sprite.scale.set(number.width * pose.scale, CRITICAL_HEIGHT * pose.scale, 1);
-      else sprite.scale.set(NORMAL_WIDTH * pose.scale, NORMAL_HEIGHT * pose.scale, 1);
+      else sprite.scale.set(number.width * pose.scale, NORMAL_HEIGHT * pose.scale, 1);
       sprite.material.opacity = pose.opacity;
       if (sprite.material.opacity > 0) this.numbers[kept++] = number;
       else this.remove(number);
@@ -293,7 +307,7 @@ export class BattleDamageNumbers {
     this.disposed = true;
     this.clearNumbers();
     this.textures.dispose();
-    this.glyphs.length = 0;
+    this.glyphs.clear();
     this.atlas = undefined;
     this.burst = undefined;
   }
@@ -308,7 +322,7 @@ export class BattleDamageNumbers {
     return true;
   }
 
-  /** 將數字圖集依暴擊色票著色。載入後可重複用於任意傷害值。 */
+  /** 讀取所有浮字共用的數字圖集與暴擊星爆。 */
   private async loadArt(manifest: AssetManifest): Promise<void> {
     const atlasPath = resolveManifestSpritePath(manifest, 'fx_numbers');
     const burstPath = resolveManifestIconUrl(manifest, 'crit_burst');
@@ -320,62 +334,79 @@ export class BattleDamageNumbers {
     if (loadedBurst.status === 'fulfilled') this.burst = burst;
     if (loadedAtlas.status !== 'fulfilled' || !loadedAtlas.value) return;
     this.atlas = loadedAtlas.value;
-    const image = this.atlas.image;
-    for (const color of CRITICAL_COLORS) {
-      const tinted = document.createElement('canvas');
-      tinted.width = image.width;
-      tinted.height = image.height;
-      const context = tinted.getContext('2d');
-      if (!context) break;
-      context.drawImage(image, 0, 0);
-      context.globalCompositeOperation = 'multiply';
-      context.fillStyle = color;
-      context.fillRect(0, 0, image.width, image.height);
-      context.globalCompositeOperation = 'destination-in';
-      context.drawImage(image, 0, 0);
-      this.glyphs.push(tinted);
-    }
   }
 
-  /** 合成星爆與像素字，回傳用來判斷重疊的可見尺寸。 */
-  private paintCritical(context: CanvasRenderingContext2D, amount: string, tier: number): DamageNumberInk {
-    const { color, markCount } = criticalNumberStyle(tier);
-    const glyphs = this.glyphs[criticalColorIndex(tier)];
+  /** 依事件色票著色並共用圖集。保留原圖的暗描邊及透明區域。 */
+  private tintedGlyphs(color: string): HTMLCanvasElement | undefined {
+    const image = this.atlas?.image;
+    if (!image) return undefined;
+    const cached = this.glyphs.get(color);
+    if (cached) return cached;
+    const tinted = document.createElement('canvas');
+    tinted.width = image.width;
+    tinted.height = image.height;
+    const context = tinted.getContext('2d');
+    if (!context) return undefined;
+    context.drawImage(image, 0, 0);
+    context.globalCompositeOperation = 'multiply';
+    context.fillStyle = color;
+    context.fillRect(0, 0, image.width, image.height);
+    context.globalCompositeOperation = 'destination-in';
+    context.drawImage(image, 0, 0);
+    this.glyphs.set(color, tinted);
+    return tinted;
+  }
+
+  /** 合成浮字。暴擊另加星爆和階級記號，並以可見尺寸判斷重疊。 */
+  private paintNumber(
+    context: CanvasRenderingContext2D, amount: string, color: string, markCount: number, tier: number,
+  ): DamageNumberInk {
+    const glyphs = this.tintedGlyphs(color);
     const data = this.atlas?.data;
-    const frames = data ? Array.from(amount).flatMap((digit) => {
-      const entry = getSpriteFrameEntry(data, 'a0', 0, Number(digit));
+    const burst = tier ? this.burst : undefined;
+    const characters = data ? Array.from(amount, (character) => {
+      const rows = criticalNumberSymbol(character);
+      if (rows) return { rows, width: rows[0].length + 2, height: 11 };
+      const entry = getSpriteFrameEntry(data, 'a0', 0, Number(character));
       const frame = entry && data.frames[entry[0]];
-      return frame ? [frame] : [];
-    }) : [];
-    const hasGlyphs = glyphs && frames.length === amount.length;
-    const digitsWidth = hasGlyphs ? frames.reduce((sum, frame) => sum + frame[2] - 1, 1) : amount.length * 8;
-    const width = digitsWidth + markCount * MARK_ADVANCE;
+      return frame && { frame, width: frame[2], height: frame[3] };
+    }).filter((character) => character !== undefined) : [];
+    const hasGlyphs = glyphs && characters.length === amount.length;
+    const amountWidth = hasGlyphs ? characters.reduce((sum, { width }) => sum + width - 1, 1) : amount.length * 8;
+    const width = amountWidth + markCount * MARK_ADVANCE;
     const centerX = context.canvas.width / 2;
     const centerY = context.canvas.height / 2;
-    const burstWidth = this.burst
-      ? Math.max(this.burst.width * 0.55, digitsWidth + 14) / (tier > 1 ? 1.12 : 1)
-      : digitsWidth;
-    const burstHeight = this.burst ? burstWidth * this.burst.height / this.burst.width : 11;
-    const scale = Math.min(CRITICAL_ATLAS_SCALE,
-      (context.canvas.width - 4) / Math.max(width, burstWidth), (context.canvas.height - 4) / burstHeight);
-    if (this.burst) {
+    const burstWidth = burst ? Math.max(burst.width * 0.55, amountWidth + 14) / (tier > 1 ? 1.12 : 1) : 0;
+    const burstHeight = burst ? burstWidth * burst.height / burst.width : 0;
+    const scale = CRITICAL_ATLAS_SCALE;
+    const burstScale = burst
+      ? Math.min(scale, (context.canvas.width - 4) / burstWidth, (context.canvas.height - 4) / burstHeight)
+      : 0;
+    if (burst) {
       context.imageSmoothingEnabled = false;
-      context.drawImage(this.burst, centerX - burstWidth * scale / 2, centerY - burstHeight * scale / 2,
-        burstWidth * scale, burstHeight * scale);
+      context.drawImage(burst, centerX - burstWidth * burstScale / 2, centerY - burstHeight * burstScale / 2,
+        burstWidth * burstScale, burstHeight * burstScale);
     }
     if (!hasGlyphs) {
       const text = amount + '!'.repeat(markCount);
       this.paintText(context, text, color);
       return {
-        width: Math.max(this.burst ? burstWidth * scale : 0, Math.min(context.canvas.width, text.length * 17 + 4)),
-        height: Math.max(this.burst ? burstHeight * scale : 0, 32),
+        width: Math.max(burstWidth * burstScale, Math.min(context.canvas.width, text.length * 17 + 4)),
+        height: Math.max(burstHeight * burstScale, 32),
       };
     }
     context.imageSmoothingEnabled = false;
     let x = Math.round(centerX - width * scale / 2);
-    for (const [sx, sy, w, h] of frames) {
-      context.drawImage(glyphs, sx, sy, w, h, x, Math.round(centerY - h * scale / 2), w * scale, h * scale);
-      x += (w - 1) * scale;
+    for (const character of characters) {
+      const { width, height } = character;
+      const y = Math.round(centerY - height * scale / 2);
+      if ('rows' in character && character.rows) {
+        paintCriticalNumberSymbol(context, character.rows, x, y, scale, color);
+      } else if (character.frame) {
+        const [sx, sy] = character.frame;
+        context.drawImage(glyphs, sx, sy, width, height, x, y, width * scale, height * scale);
+      }
+      x += (width - 1) * scale;
     }
     const y = Math.round(centerY - 5.5 * scale);
     // 原作圖集只有數字。用同高的像素筆畫補上驚嘆號。
@@ -388,12 +419,12 @@ export class BattleDamageNumbers {
       context.fillRect(left + scale, y + 8 * scale, 2 * scale, 2 * scale);
     }
     return {
-      width: Math.max(width + 2, this.burst ? burstWidth : 0) * scale + 2,
-      height: Math.max(11, ...frames.map((frame) => frame[3]), this.burst ? burstHeight : 0) * scale + 2,
+      width: Math.max((width + 2) * scale, burstWidth * burstScale) + 2,
+      height: Math.max(Math.max(11, ...characters.map(({ height }) => height)) * scale, burstHeight * burstScale) + 2,
     };
   }
 
-  /** 像素圖集缺失時以相同色彩與符號顯示暴擊。 */
+  /** 在圖集載入前或載入失敗時，以相同色彩和符號顯示浮字。 */
   private paintText(context: CanvasRenderingContext2D, amount: string, color: string): void {
     context.font = '900 28px Nunito, sans-serif';
     context.textAlign = 'center';

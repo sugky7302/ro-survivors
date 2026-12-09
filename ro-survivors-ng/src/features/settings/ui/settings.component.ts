@@ -120,7 +120,8 @@ export class SettingsComponent {
     this.repository.patch({ [key]: Number(value) / 100 });
   }
 
-  protected value(key: 'fxQuality' | 'resolution' | 'uiScale' | 'fpsLimit', value: string): void {
+  /** 儲存選單值。數值欄位在存入前轉回數字。 */
+  protected value(key: 'fxQuality' | 'resolution' | 'uiScale' | 'fpsLimit' | 'numberDisplay', value: string): void {
     this.repository.patch({
       [key]: key === 'uiScale' || key === 'fpsLimit' ? Number(value) : value,
     });

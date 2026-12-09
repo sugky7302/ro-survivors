@@ -43,7 +43,7 @@
       @for (message of log.linesForTab(); track message.id) {
         <div class="chat-line" [attr.data-channel]="message.channel">
           @if (log.selected() === 'all') { <span class="channel-name">{{ ('chat.channel.' + message.channel) | translate }}</span> }
-          <span>{{ message.text ?? ((message.key ?? '') | translate: message.args) }}</span>
+          <span>{{ message.text ?? ((message.key ?? '') | translate: messageArgs(message)) }}</span>
         </div>
       } @empty { <p class="chat-empty">{{ 'chat.empty' | translate }}</p> }
     </div>

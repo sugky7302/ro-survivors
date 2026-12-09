@@ -2,7 +2,6 @@ export { DpsMeterComponent } from './ui/dps-meter.component';
 export {
   buildDpsViewFromEntries,
   computeDpsBarStyle,
-  formatCompactDamage,
   formatDamageSince,
   formatDpsPercent,
   type DpsBarStyle,

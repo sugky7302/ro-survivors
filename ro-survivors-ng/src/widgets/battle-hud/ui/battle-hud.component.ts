@@ -2,10 +2,13 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  inject,
   input,
   output,
   viewChild,
 } from '@angular/core';
+import { PlayerPreferencesRepository } from '@entities/player-settings';
+import { formatCompactNumber } from '@shared/lib/number-format';
 import { TranslatePipe } from '@shared/lib/i18n';
 import { RoQualityTooltipDirective } from '@shared/ui';
 import type { BattleHudView } from '../model/battle-hud.view';
@@ -91,7 +94,7 @@ const MAX_BOSS_ROWS = 6;
             @if (view().zenyIcon; as zIcon) {
               <img id="zeny-icon" [src]="zIcon" alt="" />
             }
-            <span id="zeny-text">{{ view().zeny ?? 0 }} z</span>
+            <span id="zeny-text">{{ numberText(view().zeny ?? 0) }} z</span>
             @if (view().chestCost != null) {
               <small id="chest-cost">{{ 'hud.display.chestNZ' | translate: { n: view().chestCost! } }}</small>
             }
@@ -126,8 +129,10 @@ const MAX_BOSS_ROWS = 6;
               </div>
               <div class="boss-segs">
                 <div class="bar boss" role="meter" [attr.aria-label]="bossName" aria-valuemin="0"
-                  aria-valuemax="100" [attr.aria-valuenow]="boss.percent > 100 ? 100 : boss.percent">
+                  aria-valuemax="100" [attr.aria-valuenow]="boss.percent > 100 ? 100 : boss.percent"
+                  [attr.aria-valuetext]="hpText(boss)">
                   <div [style.width.%]="boss.percent"></div>
+                  <span class="boss-hp">{{ hpText(boss) }}</span>
                 </div>
               </div>
             </div>
@@ -172,6 +177,7 @@ export class BattleHudComponent {
   /** 點左上角的小按鈕開關角色資訊視窗（快捷鍵 C 由戰鬥頁處理）。 */
   readonly toggleStats = output<void>();
 
+  private readonly preferences = inject(PlayerPreferencesRepository);
   private readonly bottomBar = viewChild(BattleHudBottomBarComponent);
 
   /** Repaints the skill cooldown sweeps every frame (see BattleHudBottomBarComponent.paintCooldowns). */
@@ -227,10 +233,14 @@ export class BattleHudComponent {
    */
   protected readonly hpTone = computed(() => hpBarTone(this.hpPct() / 100));
 
-  /** 原作 `hp-text = \`\${ceil(hp)} / \${max}\``。 */
-  protected hpText(): string {
-    const v = this.view();
-    return `${Math.ceil(v.hp)} / ${v.maxHp}`;
+  /** 顯示玩家或首領的血量。剩餘生命量無條件進位。 */
+  protected hpText({ hp, maxHp }: Pick<BattleHudView, 'hp' | 'maxHp'> = this.view()): string {
+    return `${this.numberText(Math.ceil(hp))} / ${this.numberText(maxHp)}`;
+  }
+
+  /** 顯示目前偏好指定的整數格式。 */
+  protected numberText(value: number): string {
+    return formatCompactNumber(value, this.preferences.preferences().numberDisplay);
   }
 
   protected expPct(): number {

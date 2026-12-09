@@ -82,12 +82,13 @@ import {
 
 /** 傷害浮字顏色。 */
 export function damageNumberColor(event: Extract<BattleEvent, { type: 'damage' | 'heal' }>): string {
-  if (event.type === 'heal') return '#7de36b';
+  if (event.type === 'heal') return '#00ff00';
+  if (event.isPlayerTarget) return '#ff0000';
   if (event.crit) return '#ffd24a';
   if (event.status === 'poison') return '#9d5cff';
   if (event.status === 'burn') return '#ff7a3c';
   if (event.status === 'bleed') return '#ff4d5e';
-  return event.isPlayerTarget ? '#ff5a5a' : '#ffffff';
+  return '#ffffff';
 }
 
 /** 怪物生成時已套用資料倍率及精英倍率。 */
@@ -628,7 +629,7 @@ export class BattleScene {
   /** 即時套用畫面偏好。舊呼叫者可省略浮字設定。 */
   applyDisplaySettings(
     preferences: Pick<PlayerPreferences, 'screenShake' | 'fxOpacity'> &
-      Partial<Pick<PlayerPreferences, 'damageNumbers' | 'straightNumbers' | 'fxQuality'>>,
+      Partial<Pick<PlayerPreferences, 'damageNumbers' | 'straightNumbers' | 'fxQuality' | 'numberDisplay'>>,
   ): void {
     this.damageNumbers.applySettings(preferences);
     this.screenShake = preferences.screenShake;
