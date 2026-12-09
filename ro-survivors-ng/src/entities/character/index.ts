@@ -10,7 +10,7 @@ export type { CharacterCreation, CharacterRunResult } from './model/character';
 export type { CharacterJobReference } from './model/character-jobs.schema';
 export {
   BASE_LEVEL_CAP, CURRENT_LEVEL_RULES, JOB_LEVEL_CAP, PRIMARY_STATS, STAT_MAXIMUM, STAT_MINIMUM,
-  baseExperienceToNext, canRaiseStat, grantExperience, initialStats, jobExperienceToNext,
+  baseExperienceToNext, canRaiseStat, grantExperience, initialStats, jobExperienceToNext, jobRankOffset,
   remainingStatPoints, rollStartingStats, statBudget, statUpgradeCost,
 } from './model/character-growth';
 export type { LevelProgress } from './model/character-growth';

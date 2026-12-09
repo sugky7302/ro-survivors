@@ -80,6 +80,18 @@ async function renderPaused(
 }
 
 describe('PauseSummaryComponent', () => {
+  it.each([
+    [{ key: 'battle.summary.jobExpMax' }, 'Job 等級已滿。'],
+    [{ key: 'battle.summary.jobExpStageCap', args: { lv: 12 } }, '已達本關一轉 Job 經驗衰減門檻（Job Lv 12）。'],
+    [{ key: 'battle.summary.jobExpSecondJobStageCap', args: { lv: 20 } }, '已達本關二轉 Job 經驗衰減門檻（Job Lv 20）。'],
+    [{ key: 'battle.summary.jobExpRounded' }, '本局職業經驗四捨五入為 0。'],
+  ] as const)('在職業經驗列下顯示零點經驗原因', async (jobExpNotice, text) => {
+    const root = await render(summary({ baseExpGained: 422, jobExpGained: 0, jobExpNotice }), 'zh-TW');
+    const notice = root.querySelector('[data-testid="summary-job-exp-notice"]');
+    expect(notice?.textContent?.trim()).toBe(text);
+    expect(notice?.previousElementSibling?.textContent).toContain('+0');
+  });
+
   it('結算畫面列出全部戰利品與 DPS 摘要', async () => {
     const root = await render(summary({
       lootItems: [

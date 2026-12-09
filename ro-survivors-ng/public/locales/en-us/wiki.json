@@ -168,6 +168,7 @@
     "twoDifferentLevels": "Two different levels",
     "baseLv": "Base Lv",
     "upTo99GrantsStatusPointsForStrAgiVitIntDexAnd": "Up to 99. Grants status points for STR, AGI, VIT, INT, DEX and LUK. Its EXP grows exponentially, like RO.",
+    "secondJobCap": "2nd job Lv {lv}",
     "jobLv": "Job Lv",
     "upTo0EachLevelGrantsOneTalentPointItRisesMore": "Up to {0}. Each level grants one talent point. It rises more than twice as fast as Base Lv.",
     "runLevel": "Run level",

@@ -30,6 +30,7 @@ export {
   hasDefeatedMvp,
   listStages,
   normalizeSeenStages,
+  stageJobRank,
 } from './model/stage.rules';
 export { EXPANDED_STAGE_ENCOUNTERS, FESTIVAL_BALL_CARD_SOURCES, PYRAMID_GEAR_SOURCES, STAGE_ENCOUNTERS } from './model/stage-catalog';
 export type { FestivalBallCardSource, StageEncounterDetails } from './model/stage-encounters.schema';

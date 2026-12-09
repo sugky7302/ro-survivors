@@ -168,6 +168,7 @@
     "twoDifferentLevels": "Dois níveis diferentes",
     "baseLv": "Base Lv",
     "upTo99GrantsStatusPointsForStrAgiVitIntDexAnd": "Até 99. Dá pontos de atributo para FOR, AGI, VIT, INT, DES e SOR. A EXP cresce de forma exponencial, como no RO.",
+    "secondJobCap": "2ª classe, nível {lv}",
     "jobLv": "Job Lv",
     "upTo0EachLevelGrantsOneTalentPointItRisesMore": "Até {0}. Cada nível dá um ponto de talento. Sobe mais que o dobro do ritmo da base.",
     "runLevel": "Nível de partida",

@@ -2249,11 +2249,35 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       : '';
     const rank = current ? (characterJob(current.job)?.rank ?? 1) : 1;
     const locksJobExperience = Boolean(current?.promotion) && rank === 1;
-    const jobExpGained = jobChanged || locksJobExperience ? 0 : s.jobExpGained;
     const baseCap = BASE_LEVEL_CAP;
     const jobCap = JOB_LEVEL_CAP[rank];
     const isBaseMax = newLevel >= baseCap;
     const isJobMax = !locksJobExperience && newJobLevel >= jobCap;
+    let jobExpGained = s.jobExpGained;
+    let jobExpNotice: PauseSummaryView['jobExpNotice'];
+    if (jobChanged) {
+      jobExpGained = 0;
+      jobExpNotice = { key: 'battle.summary.jobExpPromotion' };
+    } else if (locksJobExperience) {
+      jobExpGained = 0;
+      jobExpNotice = { key: 'battle.summary.jobExpLegacy' };
+    } else if (oldJobLevel >= jobCap) {
+      jobExpGained = 0;
+      jobExpNotice = { key: 'battle.summary.jobExpMax' };
+    } else if (isJobMax && before) {
+      // 職業滿級後，結算只顯示實際用於升級的經驗。
+      jobExpGained = -before.jobExp;
+      for (let level = oldJobLevel; level < jobCap; level++) jobExpGained += jobExperienceToNext(level);
+      jobExpGained = Math.round(jobExpGained);
+    } else if (s.zeroJobExpStageCap) {
+      const { level, rank } = s.zeroJobExpStageCap;
+      jobExpNotice = {
+        key: rank === 2 ? 'battle.summary.jobExpSecondJobStageCap' : 'battle.summary.jobExpStageCap',
+        args: { lv: level },
+      };
+    } else if (s.jobExpRoundedToZero) {
+      jobExpNotice = { key: 'battle.summary.jobExpRounded' };
+    }
 
     return {
       victory: s.victory,
@@ -2264,7 +2288,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       bossKills: s.bossKills,
       zenyEarned: s.zenyEarned,
       jobName,
-      hasExp: s.baseExpGained > 0 || s.jobExpGained > 0,
+      hasExp: s.baseExpGained > 0 || s.jobExpGained > 0 || jobChanged || s.jobExpRoundedToZero === true,
       baseExpGained: s.baseExpGained,
       baseLevelsGained: newLevel - oldLevel,
       newBaseLevel: newLevel,
@@ -2272,6 +2296,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       baseExpRatio: isBaseMax ? 1 : ((after?.exp ?? 0) / baseExperienceToNext(newLevel)),
       isBaseMaxLevel: isBaseMax,
       jobExpGained,
+      ...(jobExpNotice && { jobExpNotice }),
       jobLevelsGained: newJobLevel - oldJobLevel,
       newJobLevel,
       talentPointsGained: newJobLevel - oldJobLevel,

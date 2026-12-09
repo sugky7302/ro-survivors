@@ -10,7 +10,7 @@ import { getEquipmentById, readForgeState } from '@entities/item';
 import { getSkill, isSecondJobSkill, SECOND_JOB_SKILLS, SkillTag } from '@entities/skill';
 import type { CheatCommand } from '@features/cheat-commands';
 import type { PerkId } from '@entities/achievement';
-import { JOB_LEVEL_CAP, OVERFLOW_CRIT_BASE, grantExperience, jobExperienceToNext, type LevelProgress } from '@entities/character';
+import { JOB_LEVEL_CAP, OVERFLOW_CRIT_BASE, grantExperience, jobExperienceToNext, jobRankOffset, type LevelProgress } from '@entities/character';
 import { normalizeDifficulty, type DifficultyConfig, type DifficultyPace } from '@entities/difficulty';
 import { getJob } from '@entities/job';
 import {
@@ -28,6 +28,7 @@ import {
 } from '@entities/monster';
 import { PET_CATALOG, PetSignatureKind } from '@entities/pet';
 import { EXPANDED_RUN_ITEM_SPECS } from '@entities/run-item';
+import { stageJobRank } from '@entities/stage';
 import {
   captureRunSnapshot,
   festivalBallsFromSnapshot,
@@ -37,7 +38,6 @@ import {
   type RunPlayerStatusSnapshot,
   type RunSnapshotV1,
 } from '@entities/run-session';
-import { getStageMaxLevel } from '@entities/stage';
 import {
   EXPANDED_STATUS_IDS,
   HARD_CC_IMMUNITY_SEC,
@@ -440,6 +440,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private charTrackBaseLevel = 1;
   private charJobProgress: LevelProgress = { level: 1, exp: 0 };
   private charJobLimit: number = JOB_LEVEL_CAP[1];
+  private charJobStageCap = Infinity;
 
   // 屬性、衍生威力、配置
   private stats!: BattlePlayerState['stats'];
@@ -687,7 +688,10 @@ export class DefaultBattleSimulator implements BattleSimulator {
     }
 
     const jobDef = getJob(config.character.promotion ?? config.character.job) ?? getJob(config.character.job);
-    this.charJobLimit = JOB_LEVEL_CAP[jobDef?.rank ?? 1];
+    const jobRank = getJob(config.character.job)?.rank ?? 1;
+    this.charJobLimit = JOB_LEVEL_CAP[jobRank];
+    // 上游 Iw 將關卡門檻換成角色所在的轉職階段，再與當局職業等級比較。
+    this.charJobStageCap = (script.jobCap ?? Infinity) + jobRankOffset(stageJobRank(script.stageTier)) - jobRankOffset(jobRank);
     this.playerBaseSpeed = jobDef?.speed ?? 140;
 
     // 1. 計算開場屬性
@@ -4270,7 +4274,6 @@ export class DefaultBattleSimulator implements BattleSimulator {
     // 角色局外 Base / Job EXP 累計（對齊 Iw.kill）
     if (!this.dead) {
       const script = this.waveState.script;
-      const stageCap = script.jobCap ?? getStageMaxLevel(script.stageId);
       const mobExp = monster.exp * (monster.elite ? 5 : 1);
       const baseGain =
         mobExp *
@@ -4278,7 +4281,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         levelDiffExpPenalty(this.charTrackBaseLevel, monster.def.level);
       this.charBaseExpGained += baseGain;
 
-      const overCap = this.charJobProgress.level - stageCap;
+      const overCap = this.charJobProgress.level - this.charJobStageCap;
       const jobPenalty = overCap < 0 ? 1 : JOB_CAP_DECAY_BASE ** (overCap + 1);
       const jobGain = baseGain * JOB_EXP_RATIO * (script.jobExpMult ?? 1) * jobPenalty;
       this.charJobExpGained += jobGain;
@@ -5665,10 +5668,18 @@ export class DefaultBattleSimulator implements BattleSimulator {
     );
   }
 
+  /** 產生全局獎勵摘要，並保留職業經驗因關卡衰減或四捨五入歸零的原因。 */
   private finishBattle(victory: boolean, aborted: boolean): void {
     this.phase = victory ? 'victory' : 'defeat';
     this.lootUntilMs = null;
     this.pendingPicker = null;
+    const jobExpGained = Math.round(this.charJobExpGained);
+    const { jobCap, stageTier } = this.waveState.script;
+    const roundedToZero = jobExpGained === 0 && this.charJobExpGained > 0;
+    // 舊快照可能已將少量職業經驗取整為零，仍可從關卡門檻及基本經驗解釋結果。
+    const zeroJobExpStageCap = jobExpGained === 0 && this.charBaseExpGained > 0
+      && jobCap !== undefined && this.config.character.jobLevel >= this.charJobStageCap
+      ? { level: jobCap, rank: stageJobRank(stageTier) } : undefined;
     this.summary = {
       victory,
       aborted,
@@ -5680,7 +5691,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
       bossKills: this.bossKills,
       bestCombo: this.combo.best,
       baseExpGained: Math.round(this.charBaseExpGained),
-      jobExpGained: Math.round(this.charJobExpGained),
+      jobExpGained,
+      ...(roundedToZero && { jobExpRoundedToZero: true as const }),
+      ...(zeroJobExpStageCap !== undefined && { zeroJobExpStageCap }),
       zenyEarned: this.zeny,
       kafraEarned: this.kafra,
       mvpsDefeated: [...this.mvpsDefeated],

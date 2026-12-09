@@ -9,6 +9,7 @@ import { ELITE_MULTIPLIERS, getMonster, MonsterTier, type MonsterDef } from '@en
 import {
   getSpecialStageById,
   getStageById,
+  STAGES,
   type StageBossSpawn,
   type StageDefinition,
   type StageTier,
@@ -182,10 +183,12 @@ export interface WaveSpawnerState {
   connectedSpawnable?: BattleMapBounds['isWalkable'];
 }
 
-/** 解析關卡 ID 成標準戰鬥腳本 */
+/** 解析關卡 ID。職業經驗門檻獨立於倍率，劇情關沿用所屬關卡的門檻。 */
 export function resolveStageScript(stageId: string, expandedContent = false): ResolvedStageScript {
   const stage = getStageById(stageId, expandedContent);
   const special = stage ? undefined : getSpecialStageById(stageId);
+  const jobCap = stage?.jobCap ?? special?.jobCap
+    ?? (special && STAGES.find((entry) => entry.story === stageId)?.jobCap);
 
   const mapId = stage?.map ?? special?.map ?? 'prontera';
   const stageTier: StageTier = stage?.tier ?? 1;
@@ -227,7 +230,8 @@ export function resolveStageScript(stageId: string, expandedContent = false): Re
     runLengthSec,
     mvpTimeSec: stage?.mvpTime ?? MVP_TIMED_WINDOW_SEC,
     ...(stage?.mobLevel !== undefined ? { mobLevel: stage.mobLevel } : {}),
-    ...(stage?.jobExp !== undefined ? { jobCap: stage.jobCap, jobExpMult: stage.jobExp } : {}),
+    ...(jobCap !== undefined && { jobCap }),
+    ...(stage?.jobExp !== undefined && { jobExpMult: stage.jobExp }),
     charExpMult,
     gemExpMult,
     isSeason,

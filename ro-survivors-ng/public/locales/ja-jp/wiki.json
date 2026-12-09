@@ -168,6 +168,7 @@
     "twoDifferentLevels": "2種類のレベル",
     "baseLv": "Base Lv",
     "upTo99GrantsStatusPointsForStrAgiVitIntDexAnd": "最大99。STR、AGI、VIT、INT、DEX、LUKのステータスポイントを得ます。必要EXPはROと同じく指数的に増えます。",
+    "secondJobCap": "二次職 Lv {lv}",
     "jobLv": "Job Lv",
     "upTo0EachLevelGrantsOneTalentPointItRisesMore": "最大{0}。レベルごとにタレントポイントを1得ます。ベースLvの2倍以上の速さで上がります。",
     "runLevel": "ランレベル",

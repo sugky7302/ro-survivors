@@ -118,6 +118,44 @@ describe('局內前期經驗規則', () => {
 
 describe('後期關卡職業經驗門檻（原作 ec5e6d2）', () => {
   it.each([
+    [1, 32, undefined], [11, 32, undefined], [12, 3, undefined], [13, 0, 12],
+  ])('普隆德拉 Job Lv %i 的角色取得 %i Job 經驗', (jobLevel, jobExpGained, zeroJobExpStageCap) => {
+    const config = createTestConfig();
+    const sim = createBattleSimulator();
+    sim.init({ ...config, character: { ...config.character, jobLevel } });
+    killSteamrider(sim);
+    const summary = sim.abort();
+    expect(summary).toMatchObject({ baseExpGained: 25, jobExpGained });
+    expect(summary.zeroJobExpStageCap).toEqual(
+      zeroJobExpStageCap === undefined ? undefined : { level: zeroJobExpStageCap, rank: 1 },
+    );
+  });
+
+  it('沉船劇情沿用沉船門檻，MVP 競技場不建立門檻及角色經驗', () => {
+    expect(resolveStageScript('sunken_story').jobCap).toBe(25);
+    expect(resolveStageScript('mvp_arena').jobCap).toBeUndefined();
+    const sim = createBattleSimulator();
+    sim.init(createTestConfig({ stageId: 'mvp_arena' }));
+    killSteamrider(sim);
+    expect(sim.abort()).toMatchObject({ baseExpGained: 0, jobExpGained: 0 });
+  });
+
+  it.each([
+    { stageId: 'prontera', job: 'knight', jobLevel: 1, expected: 0, cap: { level: 12, rank: 1 } },
+    { stageId: 'payon_cave', job: 'knight', jobLevel: 1, expected: 0, cap: { level: 49, rank: 1 } },
+    { stageId: 'geffen', job: 'knight', jobLevel: 1, expected: 96, cap: undefined },
+    { stageId: 'geffen', job: 'swordsman', jobLevel: 49, expected: 96, cap: undefined },
+  ] as const)('$stageId 對 $job Job Lv $jobLevel 以累計等級比較門檻', ({ stageId, job, jobLevel, expected, cap }) => {
+    const config = createTestConfig({ stageId });
+    const sim = createBattleSimulator();
+    sim.init({ ...config, character: { ...config.character, job, jobLevel } });
+    killSteamrider(sim);
+    const summary = sim.abort();
+    expect(summary).toMatchObject({ baseExpGained: 25, jobExpGained: expected });
+    expect(summary.zeroJobExpStageCap).toEqual(cap);
+  });
+
+  it.each([
     ['geffen', 20, 3],
     ['goblin_camp', 26, 3],
     ['goblin_throne', 32, 3],
@@ -126,7 +164,7 @@ describe('後期關卡職業經驗門檻（原作 ec5e6d2）', () => {
     expect(resolveStageScript(stageId)).toMatchObject({ jobCap, jobExpMult });
     for (const [offset, penalty] of [[-1, 1], [0, 0.1], [1, 0.01]]) {
       const config = createTestConfig({ stageId });
-      const character = { ...config.character, promotion: 'knight' as const, jobLevel: jobCap + offset };
+      const character = { ...config.character, job: 'knight' as const, promotion: 'knight' as const, jobLevel: jobCap + offset };
       const sim = createBattleSimulator();
       sim.init({ ...config, character });
       killSteamrider(sim);
@@ -140,7 +178,7 @@ describe('後期關卡職業經驗門檻（原作 ec5e6d2）', () => {
     const setup = createTestConfig({ stageId: 'goblin_camp' });
     const config: BattleInitConfig = {
       ...setup,
-      character: { ...setup.character, promotion: 'knight', jobLevel: 25, jobExp: jobExperienceToNext(25) - 1 },
+      character: { ...setup.character, job: 'knight', promotion: 'knight', jobLevel: 25, jobExp: jobExperienceToNext(25) - 1 },
     };
     const sim = createBattleSimulator();
     sim.init(config);

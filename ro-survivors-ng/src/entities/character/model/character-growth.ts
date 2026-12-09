@@ -58,6 +58,12 @@ export function jobExperienceToNext(level: number): number {
   return Math.max(10, Math.round(0.75 * 0.47 * 30 * scaledLevel ** 2 * 1.07 ** scaledLevel));
 }
 
+/** 將職業等級換算到累計等級時，加入各前置轉職階段的等級上限。 */
+export function jobRankOffset(rank: keyof typeof JOB_LEVEL_CAP): number {
+  return (rank >= 2 ? JOB_LEVEL_CAP[1] : 0) + (rank >= 3 ? JOB_LEVEL_CAP[2] : 0);
+}
+
+/** 目前等級與該級尚未消耗的經驗。 */
 export interface LevelProgress {
   readonly level: number;
   readonly exp: number;

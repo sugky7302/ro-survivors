@@ -145,11 +145,11 @@ describe('RunProgress', () => {
     const { storage, run, chars } = setup();
     const result = {
       gear: [], cards: [], eggs: [], win: true, level: 12, time: 95, kills: 1,
-      baseExp: 0, jobExp: 0, stage: 'prt_castle', completedStory: 'prt_castle',
+      baseExp: 13, jobExp: 19, stage: 'prt_castle', completedStory: 'prt_castle',
       storyChoice: { promotion: 'knight' as const, trialReward },
     };
     run.settle(character.id, result, false);
-    expect(chars.read()[0]).toMatchObject({ job: 'knight', promotionTrialClaimed: true });
+    expect(chars.read()[0]).toMatchObject({ job: 'knight', exp: 13, jobLevel: 1, jobExp: 0, promotionTrialClaimed: true });
     const awarded = readAccountStash(storage, chars.read());
     expect(awarded.materials).toEqual(trialReward === 'material' ? { 1010: 1 } : {});
     expect(awarded.inventory.map(({ itemId }) => itemId)).toEqual(trialReward === 'gear' ? [22847, 1104] : [22847]);

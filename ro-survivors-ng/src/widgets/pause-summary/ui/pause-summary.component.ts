@@ -50,6 +50,8 @@ export interface PauseSummaryView {
   readonly baseExpRatio: number;
   readonly isBaseMaxLevel: boolean;
   readonly jobExpGained: number;
+  /** 和本局 Job 經驗一併顯示的歸零原因。 */
+  readonly jobExpNotice?: { readonly key: string; readonly args?: TranslationArgs };
   readonly jobLevelsGained: number;
   readonly newJobLevel: number;
   readonly talentPointsGained: number;
@@ -146,6 +148,9 @@ export interface PauseSummaryView {
                   }
                   <div class="bar exp" [class.full]="s.isBaseMaxLevel"><div [style.width.%]="expPct(s.baseExpRatio)"></div></div>
                   <span>{{ 'battle.summary.jobExp' | translate }}: <b>+{{ s.jobExpGained }}</b> · Job Lv <b>{{ s.newJobLevel }}</b></span>
+                  @if (s.jobExpNotice; as notice) {
+                    <span data-testid="summary-job-exp-notice">{{ notice.key | translate: notice.args }}</span>
+                  }
                   @if (s.jobLevelsGained > 0) {
                     <span class="levelup-msg">{{ 'battle.summary.youReachedJobLvLv' | translate: { lv: s.newJobLevel } }} {{ (s.talentPointsGained > 1 ? 'battle.summary.nTalentPoints' : 'battle.summary.nTalentPoint') | translate: { n: s.talentPointsGained } }}</span>
                   }

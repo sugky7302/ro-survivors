@@ -301,6 +301,8 @@ it('進度章顯示 Base EXP 對數曲線與經驗表、各關卡 Job Lv 上限�
   const capRows = wiki.page.querySelectorAll<HTMLTableRowElement>('#wk-job-cap-table tbody tr');
   expect(capRows).toHaveLength(expectedJobCaps.length);
   expect(capRows[0].cells[1].textContent?.trim()).toBe(`Job Lv ${expectedJobCaps[0].jobCap}`);
+  const geffen = expectedJobCaps.findIndex(({ id }) => id === 'geffen');
+  expect(capRows[geffen].cells[1].textContent?.trim()).toBe('二轉 Job Lv 20');
 });
 
 it('各部位裝備章支援部位分頁、★ 詞條與關卡掉落來源', async () => {

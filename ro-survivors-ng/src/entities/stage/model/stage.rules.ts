@@ -140,6 +140,11 @@ export function getStageTier(stageId: string): StageTier {
   return stage?.tier ?? 1;
 }
 
+/** T3 關卡的職業經驗門檻用二轉等級，其餘關卡用一轉等級。 */
+export function stageJobRank(tier: StageTier): 1 | 2 {
+  return tier >= 3 ? 2 : 1;
+}
+
 /** 取得該關卡若設有隱藏職業解鎖時對應的關卡定義（對應 bundle ox 的純查詢部分） */
 export function findSecretJobStage(jobId: JobId): StageDefinition | null {
   return STAGES.find((stage) => stage.secret?.job === jobId) ?? null;

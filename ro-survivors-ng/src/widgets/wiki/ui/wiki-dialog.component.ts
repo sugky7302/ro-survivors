@@ -38,7 +38,7 @@ import {
   type JewelColor,
 } from '@entities/jewel';
 import { getMonster } from '@entities/monster';
-import { getStageById, listStages, stageTranslationKey, type StageDefinition } from '@entities/stage';
+import { getStageById, listStages, stageJobRank, stageTranslationKey, type StageDefinition } from '@entities/stage';
 import { TALENT_POINTS_PER_ROW } from '@entities/talent';
 import { PET_ACCESSORY_MULTIPLIER, PET_ACCESSORY_PRICE, PET_EGG_DROP_CHANCE, PET_EVOLUTION_KILLS, PET_INTIMACY_TIERS, type PetBonus } from '@entities/pet';
 import { ExpandedContentSetting } from '@features/settings';
@@ -369,7 +369,13 @@ const percentPetBonuses = new Set<PetBonus['stat']>([
                       @for (stage of stageJobCaps; track stage.id) {
                         <tr>
                           <td>{{ stageText(stage.id) | translate }}</td>
-                          <td>{{ 'wiki.guide.jobLv' | translate }} {{ stage.jobCap }}</td>
+                          <td>
+                            @if (stageJobRank(stage.tier) === 2) {
+                              {{ 'wiki.guide.secondJobCap' | translate: { lv: stage.jobCap! } }}
+                            } @else {
+                              {{ 'wiki.guide.jobLv' | translate }} {{ stage.jobCap }}
+                            }
+                          </td>
                         </tr>
                       }
                     </tbody>
@@ -784,6 +790,7 @@ export class WikiDialogComponent {
 
   /** 原作 `z9` 各關卡職業等級上限表（直接讀自 `@entities/stage` `STAGES`，排除 `storyOnly`）。 */
   protected readonly stageJobCaps = this.data.stages.filter((stage) => Boolean(stage.jobCap) && !stage.storyOnly);
+  protected readonly stageJobRank = stageJobRank;
 
   /** 原作 `N9` 五種主要品質卡片（機率由 `rarityProbabilities(0)` 計算）。 */
   protected readonly qualityCards = computed(() => {

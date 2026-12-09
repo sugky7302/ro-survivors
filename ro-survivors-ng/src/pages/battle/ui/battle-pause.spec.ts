@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { signal } from '@angular/core';
-import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities/character';
+import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats, jobExperienceToNext } from '@entities/character';
 import { getJob } from '@entities/job';
 import type { CheatCommand } from '@features/cheat-commands';
 import type { PauseSummaryView } from '@widgets/pause-summary';
@@ -150,8 +150,13 @@ describe('戰鬥頁結算職業經驗', () => {
 
   it.each([
     { before: knight, after: { ...knight, jobLevel: 2, jobExp: 5 }, earned: 15, gained: 1, ratio: 0.5 },
-    { before: { ...base, jobLevel: 35 }, after: knight, earned: 0, gained: 0, ratio: 0 },
-  ])('依結算後的職業顯示經驗與天賦點', ({ before, after, earned, gained, ratio }) => {
+    { before: { ...base, jobLevel: 50 }, after: knight, earned: 0, gained: 0, ratio: 0,
+      notice: { key: 'battle.summary.jobExpPromotion' } },
+    { before: { ...base, jobLevel: 50 }, after: { ...base, jobLevel: 50 }, earned: 0, gained: 0, ratio: 1,
+      notice: { key: 'battle.summary.jobExpMax' } },
+    { before: { ...knight, jobLevel: 49, jobExp: jobExperienceToNext(49) - 3 },
+      after: { ...knight, jobLevel: 50 }, earned: 3, gained: 1, ratio: 1 },
+  ])('依結算後的職業顯示經驗與天賦點', ({ before, after, earned, gained, ratio, notice }) => {
     const page = Object.assign(Object.create(BattlePage.prototype) as {
       toSummaryView(summary: BattleSummary): PauseSummaryView,
     }, {
@@ -162,8 +167,10 @@ describe('戰鬥頁結算職業經驗', () => {
       }, manifest: null, state: null,
     });
     expect(page.toSummaryView(result)).toMatchObject({
-      jobName: 'Knight', jobExpGained: earned,
+      jobName: after.job === 'knight' ? 'Knight' : getJob('swordsman')?.nameKey,
+      jobExpGained: earned,
       newJobLevel: after.jobLevel, jobLevelsGained: gained, talentPointsGained: gained, jobExpRatio: ratio,
     });
+    expect(page.toSummaryView(result).jobExpNotice).toEqual(notice);
   });
 });

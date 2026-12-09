@@ -168,6 +168,7 @@
     "twoDifferentLevels": "兩種不同的等級",
     "baseLv": "Base Lv",
     "upTo99GrantsStatusPointsForStrAgiVitIntDexAnd": "最高 99。提供 STR、AGI、VIT、INT、DEX 與 LUK 的素質點數。所需經驗呈指數成長，與 RO 相同。",
+    "secondJobCap": "二轉 Job Lv {lv}",
     "jobLv": "Job Lv",
     "upTo0EachLevelGrantsOneTalentPointItRisesMore": "最高 {0}。每一級給一點天賦點數。升級速度是基本 Lv 的兩倍以上。",
     "runLevel": "本局等級",

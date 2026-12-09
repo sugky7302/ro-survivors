@@ -733,6 +733,10 @@ export interface BattleSummary {
   readonly bestCombo: number;
   readonly baseExpGained: number;
   readonly jobExpGained: number;
+  /** 該局 Job 經驗受關卡衰減且四捨五入後為零時，記錄衰減門檻。 */
+  readonly zeroJobExpStageCap?: { readonly level: number; readonly rank: 1 | 2 };
+  /** 本局取得少量 Job 經驗，四捨五入後為零。 */
+  readonly jobExpRoundedToZero?: true;
   readonly zenyEarned: number;
   readonly kafraEarned: number;
   readonly mvpsDefeated: readonly string[];
