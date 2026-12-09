@@ -15,6 +15,13 @@ import { createBattleSimulator } from './battle-simulator';
 import type { BattleEvent, BattleInitConfig, BattleSimulator } from './battle-state';
 import { createRuntimeMonster, resolveStageScript } from './wave-spawner';
 
+/** 新局 mixPool 下可能出現的怪物聯集；沒有 mixPool 時退回所有波次池。 */
+function scriptMixPool(stageId: string): ReadonlySet<string> {
+  const script = resolveStageScript(stageId, true);
+  return new Set(script.mixPool ?? script.waves.flatMap((wave) => wave.pool));
+}
+
+
 const stageId = 'pyramid';
 const idle = { moveX: 0, moveY: 0 };
 
@@ -130,7 +137,9 @@ describe('原生夢羅克金字塔', () => {
     advance(sim, 3500);
     const early = sim.getState().monsters;
     expect(early.length).toBeGreaterThan(0);
-    expect(early.every(({ defId }) => ['mummy', 'skeleton', 'familiar'].includes(defId))).toBe(true);
+    // 新局使用原作 mixPool：整關怪物池聯集都會出現，仍只能是本關的怪物。
+    const pyramidPool = scriptMixPool(stageId);
+    expect(early.every(({ defId }) => pyramidPool.has(defId))).toBe(true);
     expect(early.some(({ elite }) => elite)).toBe(true);
 
     for (const [index, [time, id, maxHp]] of [[180, 'ghostring', 950_000], [360, 'deviling', 1_200_000]].entries()) {

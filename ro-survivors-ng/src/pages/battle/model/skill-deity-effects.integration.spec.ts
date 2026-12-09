@@ -35,6 +35,8 @@ function battle(
     mapBounds: { width: 2400, height: 2400, spawnX: CENTER, spawnY: CENTER, isWalkable: () => true },
     testInitialSkills: [skill, ...otherSkills],
     rng: () => 0.5,
+    // 只驗證神祇技能效果：固定不啟用 mixPool，避免環境生成影響時間軸。
+    stageMixPoolRules: false,
   };
   const sim = createBattleSimulator();
   sim.init(config);

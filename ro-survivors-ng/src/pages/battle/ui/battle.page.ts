@@ -716,11 +716,10 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       }
       const expandedContent = config.expandedContent;
       // 舊續玩與舊重播沒有旗標，沿用原本的逐波怪物池。
-      // TODO: docs/run-exp/PLAN.md - 原作 mixPool 會改變全關卡的怪物組成，
-      // 等專屬批次重新校正依生成順序的整合測試後再把新局預設改為 true。
+      // 新局預設使用原作 mixPool（整關怪物聯集）；舊續玩與舊重播沒有旗標時沿用逐波怪物池。
       const stageMixPoolRules = replay
         ? replay.stageMixPoolRules === 1
-        : resume && snapshot ? snapshot.stageMixPoolRules === 1 : false;
+        : resume && snapshot ? snapshot.stageMixPoolRules === 1 : true;
       const script = resolveStageScript(stageId, expandedContent, stageMixPoolRules);
       const mapId = isStoryId(stageId) ? STORY_MAPS[stageId] : script.mapId;
       this.mapId = mapId;

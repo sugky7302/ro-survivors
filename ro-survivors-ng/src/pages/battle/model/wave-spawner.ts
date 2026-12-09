@@ -195,12 +195,11 @@ export interface WaveSpawnerState {
 /**
  * 解析關卡腳本。
  *
- * `mixPoolRules` 為原作 `mixPool` 行為（整關怪物聯集生成）。目前預設關閉，
- * 因為它會改變所有關卡的怪物組成與既有整合測試的生成順序；
- * 待重新校正那些測試後再於新局預設開啟（見 docs/run-exp/PLAN.md）。
+ * `mixPoolRules` 為原作 `mixPool` 行為（整關怪物聯集生成），新局預設開啟；
+ * 舊續玩與舊重播解析腳本時傳 false，沿用逐波怪物池。
  */
 export function resolveStageScript(
-  stageId: string, expandedContent = false, mixPoolRules = false,
+  stageId: string, expandedContent = false, mixPoolRules = true,
 ): ResolvedStageScript {
   const stage = getStageById(stageId, expandedContent);
   const special = stage ? undefined : getSpecialStageById(stageId);

@@ -24,6 +24,8 @@ function setup(seed: number, defId: string, distance = 180, hp = 100_000, vit = 
     seed,
     rng: () => 0.99,
     isStory: true,
+    // 只驗證頭目招式：固定不啟用 mixPool，避免環境生成影響時間軸（mixPool 另有整合測試）。
+    stageMixPoolRules: false,
   });
   const id = sim.spawnTestMonster({ defId, x: CENTER + distance, y: CENTER, hp });
   if (id === null) throw new Error(defId);

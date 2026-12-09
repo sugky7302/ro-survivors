@@ -680,7 +680,8 @@ describe('DefaultBattleSimulator 端對端無畫面戰鬥模擬', () => {
 
   it.each([
     { earlyExpRules: false, expected: { hp: 181, kills: 29, level: 3, exp: 13, x: 1506, y: 1474, dmg: 1013 } },
-    { earlyExpRules: true, expected: { hp: 185, kills: 27, level: 4, exp: 7, x: 1506, y: 1474, dmg: 890 } },
+    // 新局啟用 mixPool（整關怪物聯集），怪物等級提高後擊殺與傷害都增加。
+    { earlyExpRules: true, expected: { hp: 187, kills: 44, level: 7, exp: 24, x: 1506, y: 1474, dmg: 1578 } },
   ])('無天賦時前期經驗規則 $earlyExpRules 維持固定種子的 60 秒戰鬥結果',
     ({ earlyExpRules, expected }) => {
       const sim = createBattleSimulator();
@@ -769,5 +770,27 @@ describe('新制裝備續玩', () => {
     const { forgeLoadout: _loadout, ...legacy } = saved;
     sim.fromSnapshot(legacy, config);
     expect(sim.toSnapshot().forgeLoadout).toBeUndefined();
+  });
+});
+
+describe('char_exp 除錯事件', () => {
+  it('作弊局輸出每殺的角色經驗明細，正常局不輸出', () => {
+    const run = (cheat: boolean) => {
+      const config = createTestConfig();
+      const sim = createBattleSimulator();
+      sim.init({ ...config, ...(cheat && { debugEvents: true }) });
+      sim.spawnTestMonster({ defId: 'poring', x: config.mapBounds!.spawnX + 60, y: config.mapBounds!.spawnY, hp: 1 });
+      const events: ReturnType<typeof sim.drainEvents>[number][] = [];
+      for (let i = 0; i < 80; i++) {
+        sim.step(50, { moveX: 0, moveY: 0 });
+        events.push(...sim.drainEvents());
+      }
+      return events.filter((event) => event.type === 'char_exp');
+    };
+    expect(run(false)).toHaveLength(0);
+    const logs = run(true);
+    expect(logs.length).toBeGreaterThan(0);
+    expect(logs[0]).toMatchObject({ defId: 'poring', mobLevel: 1, charLevel: 1 });
+    expect(logs[0]).toMatchObject({ baseGain: expect.any(Number), jobGain: expect.any(Number) });
   });
 });

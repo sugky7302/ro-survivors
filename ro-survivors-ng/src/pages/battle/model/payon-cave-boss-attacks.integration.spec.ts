@@ -26,6 +26,8 @@ function config(seed: number, stageId: BattleInitConfig['stageId'] = 'prontera')
     seed,
     rng: () => 0.99,
     isStory: true,
+    // 只驗證頭目招式與鐘罩階段：固定不啟用 mixPool，避免環境生成影響時間軸。
+    stageMixPoolRules: false,
   };
 }
 

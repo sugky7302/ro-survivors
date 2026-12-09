@@ -1,4 +1,5 @@
 import { useLocaleFixtures } from '@shared/lib/i18n/testing';
+import { resolveStageScript } from './wave-spawner';
 import { TestBed } from '@angular/core/testing';
 import { ACCOUNT_STASH_STORAGE_KEY } from '@entities/account-stash';
 import { CHARACTER_STORAGE_KEY, createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities/character';
@@ -16,6 +17,13 @@ import { stageBgmId } from './battle-audio';
 import { battleConfig, battleRewards } from './battle-entry';
 import { createBattleSimulator } from './battle-simulator';
 import type { BattleEvent, BattleInitConfig, BattleSimulator } from './battle-state';
+
+/** 新局 mixPool 下可能出現的怪物聯集；沒有 mixPool 時退回所有波次池。 */
+function scriptMixPool(stageId: string): ReadonlySet<string> {
+  const script = resolveStageScript(stageId, true);
+  return new Set(script.mixPool ?? script.waves.flatMap((wave) => wave.pool));
+}
+
 
 useLocaleFixtures();
 
@@ -151,7 +159,9 @@ describe('E6-3 獸人村與獸人英雄遠征', () => {
     advance(sim, 3500);
     const early = sim.getState().monsters;
     expect(early.length).toBeGreaterThan(0);
-    expect(early.every(({ defId }) => defId === 'orc_skeleton' || defId === 'orc_warrior' || defId === 'orc_lady')).toBe(true);
+    // 新局使用原作 mixPool：整關怪物池聯集都會出現，仍只能是本關的怪物。
+    const orcPool = scriptMixPool(stageId);
+    expect(early.every(({ defId }) => orcPool.has(defId))).toBe(true);
     expect(early.some(({ elite }) => elite)).toBe(true);
 
     // 驗證新增遠程怪物 orc_archer 沿用原作箭矢投射物機制

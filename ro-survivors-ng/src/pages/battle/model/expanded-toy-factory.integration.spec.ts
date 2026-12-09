@@ -23,7 +23,14 @@ import { BossAttackController } from './boss-attacks/controller';
 import { createMulberry32 } from './deterministic-rng';
 import { rollMonsterDeathDrops } from './loot-system';
 import { computeBattleStats } from './player-init';
-import { createRuntimeMonster } from './wave-spawner';
+import { createRuntimeMonster, resolveStageScript } from './wave-spawner';
+
+/** 新局 mixPool 下可能出現的怪物聯集；沒有 mixPool 時退回所有波次池。 */
+function scriptMixPool(stageId: string): ReadonlySet<string> {
+  const script = resolveStageScript(stageId, true);
+  return new Set(script.mixPool ?? script.waves.flatMap((wave) => wave.pool));
+}
+
 
 useLocaleFixtures();
 
@@ -251,7 +258,9 @@ describe('E6-4 玩具工廠、冰暴騎士與卡崙遠征', () => {
     advance(sim, 3500);
     const early = sim.getState().monsters;
     expect(early.length).toBeGreaterThan(0);
-    expect(early.every(({ defId }) => defId === 'cookie' || defId === 'christmas_goblin' || defId === 'myst_case')).toBe(true);
+    // 新局使用原作 mixPool：整關怪物池聯集都會出現，仍只能是本關的怪物。
+    const toyPool = scriptMixPool(stageId);
+    expect(early.every(({ defId }) => toyPool.has(defId))).toBe(true);
     expect(early.some(({ elite }) => elite)).toBe(true);
 
     // 驗證遠程怪物 cruiser（箭矢投射物）與 gazeti（地面預警法陣）沿用原作遠程機制

@@ -908,6 +908,16 @@ export type BattleEvent =
       readonly args?: Readonly<Record<string, string | number>>;
     }
   | { readonly type: 'chest_insufficient_zeny'; readonly have: number; readonly cost: number }
+  /** 每殺角色經驗除錯事件（僅作弊局或開啟除錯事件時輸出，對齊 `Iw.kill`）。 */
+  | {
+    readonly type: 'char_exp';
+    readonly defId: string;
+    readonly mobLevel: number;
+    /** 等級差懲罰取用的角色等級。 */
+    readonly charLevel: number;
+    readonly baseGain: number;
+    readonly jobGain: number;
+  }
   | { readonly type: 'horde_announce'; readonly durationMs: number }
   | { readonly type: 'level_up'; readonly level: number }
   | {
@@ -1085,6 +1095,8 @@ export interface BattleInitConfig {
   readonly earlyExpRules?: boolean;
   /** 舊續玩與舊重播指定 false，沿用逐波怪物池。 */
   readonly stageMixPoolRules?: boolean;
+  /** 輸出 `char_exp` 除錯事件（作弊局一律輸出）。 */
+  readonly debugEvents?: boolean;
   /** 舊續玩與重播傳入 false。新場次預設使用新版倍率。 */
   readonly damagePotionRules?: boolean;
   /** 寶箱重抽是否使用新規則；舊續玩與舊重播為 false。 */

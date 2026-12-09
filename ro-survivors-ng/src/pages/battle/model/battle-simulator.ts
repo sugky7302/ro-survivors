@@ -599,7 +599,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     } : config;
     this.cheat = undefined;
     this.overflowRules = config.overflowRules !== false;
-    this.stageMixPoolRules = config.stageMixPoolRules === true;
+    this.stageMixPoolRules = config.stageMixPoolRules !== false;
     this.deityCombatRules = config.deityCombatRules !== false;
     this.soulCharge = 0;
     this.soulChargeAppliedAtMs = 0;
@@ -614,7 +614,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.petSpeech = createPetSpeechState();
     this.difficulty = normalizeDifficulty({ ...config.difficulty });
 
-    const script = resolveStageScript(config.stageId, this.expandedContent);
+    // 模擬器自行解析腳本時也要帶入版本旗標，否則舊續玩與舊重播會拿到 mixPool。
+    const script = resolveStageScript(config.stageId, this.expandedContent, config.stageMixPoolRules !== false);
     this.secondJobSkillRules = config.secondJobSkillRules !== false && this.expandedContent &&
       !config.isStory && config.stageId !== 'endless' && !script.isArena;
     this.waveState = createWaveSpawnerState(script, this.difficulty);
@@ -4556,6 +4557,17 @@ export class DefaultBattleSimulator implements BattleSimulator {
       const jobGain = baseGain * JOB_EXP_RATIO * (script.jobExpMult ?? 1) * jobPenalty;
       this.charJobExpGained += jobGain;
       if (script.jobCap !== undefined) this.advanceCharacterJob(jobGain);
+      // 除錯事件只在作弊局或明確開啟時輸出，避免正常遊玩多餘的事件成本。
+      if (this.cheat || this.config.debugEvents) {
+        this.events.push({
+          type: 'char_exp',
+          defId: monster.defId,
+          mobLevel: monster.def.level,
+          charLevel: this.charTrackBaseLevel,
+          baseGain,
+          jobGain,
+        });
+      }
     }
 
     // Tier 3 復仇觸發

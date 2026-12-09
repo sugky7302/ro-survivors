@@ -22,6 +22,8 @@ function engage(defId: string, nameKey: string, distance: number, bossUp: 0 | 1 
     mapBounds: { width: 2400, height: 2400, spawnX: PLAYER.x, spawnY: PLAYER.y },
     seed,
     rng: () => 0.5,
+    // 只驗證頭目招式：固定不啟用 mixPool，避免環境生成影響時間軸。
+    stageMixPoolRules: false,
   };
   const sim = createBattleSimulator();
   sim.init(config);
