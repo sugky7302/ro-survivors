@@ -316,6 +316,23 @@ it('E1 以關卡資料顯示圖卡、出場時間、頭目屬性與掉落', asyn
   expect(root.querySelector('.stg-monster-tooltip')?.textContent).toContain('280,000');
 });
 
+it('遠征提示將小野豬卡片限制在 27 × 27 像素的圖示框', async () => {
+  const { fixture, root, click } = setup();
+  const i18n = TestBed.inject(TranslateService);
+  await i18n.preloadDomains(['stage', 'attribute', 'monster', 'equipment', 'card']);
+  await i18n.setLocale('zh-TW');
+  fixture.detectChanges();
+
+  click('.stg-mob[aria-label="小野豬"]');
+
+  const icon = root.querySelector<HTMLImageElement>('.stg-monster-tooltip .stg-drops img[src*="4017.png"]')!;
+  expect(icon.parentElement?.textContent).toContain('小野豬卡片');
+  const { width, height, objectFit, imageRendering } = getComputedStyle(icon);
+  expect({ width, height, objectFit, imageRendering }).toEqual({
+    width: '27px', height: '27px', objectFit: 'contain', imageRendering: 'pixelated',
+  });
+});
+
 it('E2 難度控制留在掉寶下方，滑桿、節奏及選卡時間可更新', async () => {
   const { fixture, root, click } = setup();
   await TestBed.inject(TranslateService).preloadDomains(['stage', 'attribute', 'monster', 'equipment', 'card']);
