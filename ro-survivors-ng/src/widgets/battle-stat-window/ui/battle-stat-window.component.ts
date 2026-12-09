@@ -39,10 +39,10 @@ import type { BattleStatWindowView } from '../model/battle-stat-window.view';
             @for (row of view().rows; track row.key) {
               <tr [attr.data-stat]="row.key">
                 <th scope="row">{{ ('battle.stats.' + row.key) | translate }}</th>
-                <td>{{ format(row.base, row.unit) }}</td>
-                <td [class.positive]="row.gear > 0">{{ format(row.gear, row.unit) }}</td>
-                <td [class.positive]="row.run > 0">{{ format(row.run, row.unit) }}</td>
-                <td class="total">{{ format(row.total, row.unit) }}</td>
+                <td [class.negative]="row.base < 0">{{ format(row.base, row.unit) }}</td>
+                <td [class.positive]="row.gear > 0" [class.negative]="row.gear < 0">{{ format(row.gear, row.unit) }}</td>
+                <td [class.positive]="row.run > 0" [class.negative]="row.run < 0">{{ format(row.run, row.unit) }}</td>
+                <td class="total" [class.negative]="row.total < 0">{{ format(row.total, row.unit) }}</td>
               </tr>
             }
             @for (metric of view().metrics ?? []; track metric.label) {
@@ -130,6 +130,10 @@ import type { BattleStatWindowView } from '../model/battle-stat-window.view';
 
     .stat-table td.positive {
       color: #1d7a45;
+    }
+
+    .stat-table td.negative {
+      color: #b42318;
     }
 
     .stat-table td.total {

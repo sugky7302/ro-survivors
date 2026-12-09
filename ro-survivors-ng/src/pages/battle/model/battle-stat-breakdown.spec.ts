@@ -67,6 +67,8 @@ describe('角色資訊分項（使用者 2026-12-08）', () => {
     expect(byKey.get('atk')?.total).toBe(Math.round(battleStats.atk));
     expect(byKey.get('critChance')?.total).toBe(Math.round(battleStats.critChance * 100));
     expect(byKey.get('haste')?.total).toBe(Math.round(battleStats.haste * 100));
+    // 傷害加成以 100% 為基準，只顯示相對加成。
+    expect(byKey.get('damageMult')?.total).toBe(Math.round((battleStats.damageMult - 1) * 100));
   });
 
   it('有裝備、有升級卡、有料理時三欄都有貢獻', () => {
@@ -118,5 +120,7 @@ describe('角色資訊分項（使用者 2026-12-08）', () => {
       expect(row.run, row.key).toBe(0);
       expect(row.total, row.key).toBe(row.base);
     }
+    // 沒有任何加成時，傷害加成顯示 0%。
+    expect(rows.find((row) => row.key === 'damageMult')?.total).toBe(0);
   });
 });

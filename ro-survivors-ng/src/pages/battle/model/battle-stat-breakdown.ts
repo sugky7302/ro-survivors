@@ -44,6 +44,11 @@ export interface StatBreakdownInput extends ComputeStatsInput {
 interface RowSpec {
   readonly key: StatBreakdownKey;
   readonly unit: 'flat' | 'percent';
+  /**
+   * 顯示前先減去的基準值。傷害加成以 100% 為不增不減，
+   * 減去 1 後顯示為相對加成：無加成為 0%，低於原本時為負值。
+   */
+  readonly baseline?: number;
 }
 
 /**
@@ -63,7 +68,7 @@ const ROW_SPECS: readonly RowSpec[] = [
   { key: 'armor', unit: 'flat' },
   { key: 'critChance', unit: 'percent' },
   { key: 'critMult', unit: 'percent' },
-  { key: 'damageMult', unit: 'percent' },
+  { key: 'damageMult', unit: 'percent', baseline: 1 },
   { key: 'damageReduction', unit: 'percent' },
   { key: 'haste', unit: 'percent' },
   { key: 'castHaste', unit: 'percent' },
@@ -73,9 +78,14 @@ const ROW_SPECS: readonly RowSpec[] = [
   { key: 'doubleChance', unit: 'percent' },
 ];
 
-/** 把統計值換成顯示用的整數（百分比乘 100）。 */
-function toDisplay(stats: BattlePlayerStats, key: StatBreakdownKey, unit: 'flat' | 'percent'): number {
-  const raw = stats[key];
+/** 把統計值換成顯示用的整數（先減去基準值，百分比再乘 100）。 */
+function toDisplay(
+  stats: BattlePlayerStats,
+  key: StatBreakdownKey,
+  unit: 'flat' | 'percent',
+  baseline = 0,
+): number {
+  const raw = stats[key] - baseline;
   return Math.round(unit === 'percent' ? raw * 100 : raw);
 }
 
@@ -109,10 +119,10 @@ export function buildBattleStatBreakdown(input: StatBreakdownInput): readonly Ba
     agiDexBuff: 0,
   }).stats;
 
-  return ROW_SPECS.map(({ key, unit }) => {
-    const base = toDisplay(baseOnly, key, unit);
-    const gear = toDisplay(withGear, key, unit) - base;
-    const total = toDisplay(battleStats, key, unit);
+  return ROW_SPECS.map(({ key, unit, baseline }) => {
+    const base = toDisplay(baseOnly, key, unit, baseline);
+    const gear = toDisplay(withGear, key, unit, baseline) - base;
+    const total = toDisplay(battleStats, key, unit, baseline);
     return { key, base, gear, run: total - base - gear, total, unit };
   });
 }
