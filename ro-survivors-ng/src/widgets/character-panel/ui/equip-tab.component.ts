@@ -15,7 +15,7 @@ import {
   signal,
 } from '@angular/core';
 import type { AccountStash, GearInstance } from '@entities/account-stash';
-import { getCardArtworkId } from '@entities/card';
+import { getCardArtworkId, getCardById, getExpandedCardById } from '@entities/card';
 import type { Character } from '@entities/character';
 import type { WornCosmetics } from '@entities/cosmetics';
 import {
@@ -32,6 +32,10 @@ import {
   getEquipmentById,
   getGearStatEffects,
   getRarityByIndex,
+  gearBaseStatsSummary,
+  gearSlotId,
+  gearTooltipContent,
+  GEAR_SLOT_LABEL_KEYS,
   EquipmentSlotId,
 } from '@entities/item';
 import {
@@ -67,18 +71,8 @@ const RIGHT_SLOT_IDS: readonly EquipmentSlotId[] = [
 ];
 
 /** 裝備欄位的翻譯 key。 */
-const SLOT_LABEL_KEYS: Readonly<Record<EquipmentSlotId, string>> = {
-  [EquipmentSlotId.HeadTop]: 'equipment.slot.headTop',
-  [EquipmentSlotId.HeadMid]: 'equipment.slot.headMid',
-  [EquipmentSlotId.HeadLow]: 'equipment.slot.headLow',
-  [EquipmentSlotId.Armor]: 'equipment.slot.armor',
-  [EquipmentSlotId.Weapon]: 'equipment.slot.weapon',
-  [EquipmentSlotId.Shield]: 'equipment.slot.shield',
-  [EquipmentSlotId.Garment]: 'equipment.slot.garment',
-  [EquipmentSlotId.Shoes]: 'equipment.slot.shoes',
-  [EquipmentSlotId.Acc1]: 'equipment.slot.accessory',
-  [EquipmentSlotId.Acc2]: 'equipment.slot.accessory',
-};
+/** 欄位顯示名稱沿用裝備提示的共用對照表。 */
+const SLOT_LABEL_KEYS = GEAR_SLOT_LABEL_KEYS;
 
 /** 呈現裝備欄的品名與數值。空欄沒有裝備提示。 */
 interface SlotCardVm {
@@ -227,7 +221,6 @@ interface CardSlotVm {
               }
               @if (affixLines(eq); as lines) {
                 @if (lines.length) {
-                  <small class="muted">{{ 'equipment.affix.markerLegend' | translate }}</small>
                   <ul class="bon-list" role="list">
                     @for (line of lines; track $index) {
                       <li [class.accent]="line.source === 'fixed' || line.source === 'rune-word'">{{ affixLineText(line) }}</li>
@@ -1006,36 +999,31 @@ export class EquipTabComponent {
     return `${quality} · ${tier}${slot}${rare}${starter}`;
   }
 
-  /** 組成共用提示需要的資料，沿用比較區的精煉數值及詞條格式。 */
+  /** 組成共用提示需要的資料：裝備欄、背包與商人共用同一份建構器。 */
   private buildGearTooltip(
     gear: GearInstance,
     slotId: EquipmentSlotId,
     title: string,
     iconUrl: string | null,
   ): QualityTooltipContent {
-    return {
+    return gearTooltipContent({
+      gear,
       title,
-      quality: getRarityByIndex(gear.quality ?? 0).index,
-      body: {
-        subtitle: this.metaText(gear, slotId),
-        icon: iconUrl ?? undefined,
-        lines: [
-          this.baseStatsSummary(gear),
-          ...this.affixLines(gear)
-            .filter(({ text }) => text)
-            .map(formatGearAffixLine),
-        ],
-      },
-    };
+      icon: iconUrl ?? undefined,
+      slotLabel: this.i18n.translate(SLOT_LABEL_KEYS[slotId]),
+      score: this.scoreOf(gear),
+      sockets: gear.cards.map((cardId) => (cardId === null ? null : this.cardName(cardId))),
+    }, (key, args) => this.i18n.t(key, args));
+  }
+
+  /** 已鑲嵌卡片的顯示名稱；找不到時退回卡片編號。 */
+  private cardName(cardId: number): string {
+    const card = getCardById(cardId) ?? getExpandedCardById(cardId);
+    return card ? this.i18n.t(card.englishName ?? card.name) : `#${cardId}`;
   }
 
   baseStatsSummary(gear: GearInstance): string {
-    const s = computeRefinedBaseStats(gear);
-    const parts: string[] = [];
-    if (s.atk > 0) parts.push(`+${s.atk} ATK`);
-    if (s.matk > 0) parts.push(`+${s.matk} MATK`);
-    if (s.def > 0) parts.push(`DEF ${Math.round(s.def)}`);
-    return parts.join(' · ') || '—';
+    return gearBaseStatsSummary(gear);
   }
 
   /** 找到目前裝備按孔序組成的配方。 */

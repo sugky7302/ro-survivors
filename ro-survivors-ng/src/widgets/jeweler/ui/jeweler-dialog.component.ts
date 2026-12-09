@@ -14,7 +14,6 @@ import {
   signal,
 } from '@angular/core';
 import type { AccountStash, EquipmentReference, GearInstance } from '@entities/account-stash';
-import { getCardById, getExpandedCardById } from '@entities/card';
 import type { Character } from '@entities/character';
 import { JobId } from '@entities/job';
 import { getJobLineage } from '@entities/talent';
@@ -35,7 +34,11 @@ import {
   getEquipmentById,
   getRarityByIndex,
   type GearAffix,
+  gearSlotId,
+  gearTooltipContent,
+  GEAR_SLOT_LABEL_KEYS,
 } from '@entities/item';
+import { getCardById, getExpandedCardById } from '@entities/card';
 import {
   JEWEL_BASIC_SKILL_PREFIX,
   JEWEL_BREAK_DUST,
@@ -68,6 +71,7 @@ import {
   RoQualityTooltipDirective,
   RoTabsComponent,
   RoWindowComponent,
+  type QualityTooltipContent,
   type RoTabItem,
 } from '@shared/ui';
 import {
@@ -176,7 +180,7 @@ interface PendingSocketRemoval {
                     type="button"
                     class="cand-row"
                     [class.sel]="selectedGear()?.uid === gear.uid"
-                    [roQualityTooltip]="{ title: gearName(gear), quality: gear.quality ?? 0 }"
+                    [roQualityTooltip]="gearTooltip(gear)"
                     (click)="selectGear(gear.uid)"
                   >
                     <span class="ico">
@@ -1219,6 +1223,23 @@ export class JewelerDialogComponent {
   itemIcon(itemId: number): string | null {
     const manifest = this.manifestService.manifest();
     return manifest ? resolveManifestItemIconUrl(manifest, itemId) : null;
+  }
+
+  /** 有孔裝備的完整提示，與角色視窗裝備欄共用同一份建構器。 */
+  gearTooltip(gear: GearInstance): QualityTooltipContent {
+    const slotId = gearSlotId(gear);
+    return gearTooltipContent({
+      gear,
+      title: this.gearName(gear),
+      slotLabel: this.i18n.translate(GEAR_SLOT_LABEL_KEYS[slotId]),
+      sockets: gear.cards.map((cardId) => (cardId === null ? null : this.cardName(cardId))),
+    }, (key, args) => this.i18n.t(key, args));
+  }
+
+  /** 已鑲嵌卡片的顯示名稱；找不到時退回卡片編號。 */
+  private cardName(cardId: number): string {
+    const card = getCardById(cardId) ?? getExpandedCardById(cardId);
+    return card ? this.i18n.t(card.englishName ?? card.name) : `#${cardId}`;
   }
 
   gearName(gear: GearInstance): string {

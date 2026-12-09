@@ -51,12 +51,19 @@ import {
   isRuneId,
   type RuneId,
   ForgeSocketKind,
+  gearSlotId,
+  gearTooltipContent,
+  GEAR_SLOT_LABEL_KEYS,
 } from '@entities/item';
 import { JEWEL_TWO_HANDED_MULTIPLIER, scoreJewelSlots } from '@entities/jewel';
 import { getSkill } from '@entities/skill';
+import { getCardById, getExpandedCardById } from '@entities/card';
 import { AssetManifestService, resolveManifestItemIconUrl } from '@shared/lib/assets';
 import { localeKeySegment, TranslatePipe, TranslateService } from '@shared/lib/i18n';
-import { OverlayService, RoButtonDirective, RoQualityTooltipDirective, RoWindowComponent } from '@shared/ui';
+import {
+  OverlayService, RoButtonDirective, RoQualityTooltipDirective, RoWindowComponent,
+  type QualityTooltipContent,
+} from '@shared/ui';
 import {
   craftForgeOre,
   craftRune,
@@ -148,7 +155,7 @@ interface GainRow {
                 [class]="'q' + (gear.quality ?? 0)"
                 [class.sel]="selectedGear()?.uid === gear.uid"
                 [attr.data-uid]="gear.uid"
-                [roQualityTooltip]="{ title: displayName(gear), quality: gear.quality ?? 0 }"
+                [roQualityTooltip]="gearTooltip(gear)"
                 (click)="selectGear(gear.uid)"
               >
                 <span class="ico">
@@ -1049,6 +1056,23 @@ export class BlacksmithDialogComponent {
   itemIcon(itemId: number): string | null {
     const manifest = this.manifestService.manifest();
     return manifest ? resolveManifestItemIconUrl(manifest, itemId) : null;
+  }
+
+  /** 裝備清單的完整提示，與角色視窗裝備欄共用同一份建構器。 */
+  gearTooltip(gear: GearInstance): QualityTooltipContent {
+    const slotId = gearSlotId(gear);
+    return gearTooltipContent({
+      gear,
+      title: this.displayName(gear),
+      slotLabel: this.i18n.translate(GEAR_SLOT_LABEL_KEYS[slotId]),
+      sockets: gear.cards.map((cardId) => (cardId === null ? null : this.cardName(cardId))),
+    }, (key, args) => this.i18n.t(key, args));
+  }
+
+  /** 已鑲嵌卡片的顯示名稱；找不到時退回卡片編號。 */
+  private cardName(cardId: number): string {
+    const card = getCardById(cardId) ?? getExpandedCardById(cardId);
+    return card ? this.i18n.t(card.englishName ?? card.name) : `#${cardId}`;
   }
 
   displayName(gear: GearInstance): string {

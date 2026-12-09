@@ -107,6 +107,11 @@ export {
 } from './model/gear-affix-lines';
 
 export {
+  GEAR_SLOT_LABEL_KEYS, gearBaseStatsSummary, gearMetaText, gearSlotId, gearTooltipContent,
+  type GearTooltipGear, type GearTooltipInput,
+} from './model/gear-tooltip';
+
+export {
   attemptRefine,
   canRefineInstance,
   computeRawBaseStats,

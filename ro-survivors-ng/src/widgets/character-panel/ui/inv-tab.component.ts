@@ -40,6 +40,10 @@ import {
   getEffectiveItemTier,
   getEquipmentById,
   getRarityByIndex,
+  gearSlotId,
+  gearTooltipContent,
+  GEAR_SLOT_LABEL_KEYS,
+  EquipmentSlotId,
 } from '@entities/item';
 import { AssetManifestService, resolveManifestItemIconUrl } from '@shared/lib/assets';
 import { localeKeySegment, TranslatePipe, TranslateService } from '@shared/lib/i18n';
@@ -53,6 +57,8 @@ import {
   findOtherHolderName,
 } from '../model/character-panel.rules';
 import { buildKeyedGearAffixLines, formatGearAffixLine } from '@entities/item';
+import { getCardById, getExpandedCardById } from '@entities/card';
+import type { QualityTooltipContent } from '@shared/ui';
 import { getSkill } from '@entities/skill';
 
 @Component({
@@ -159,7 +165,7 @@ import { getSkill } from '@entities/skill';
                   [attr.data-uid]="gear.uid"
                   [attr.data-quality]="gear.quality ?? 0"
                   [attr.aria-label]="displayName(gear)"
-                  [roQualityTooltip]="{ title: displayName(gear), quality: gear.quality ?? 0 }"
+                  [roQualityTooltip]="gearTooltip(gear)"
                   (click)="selectedUid.set(gear.uid); readGear.emit(gear.uid)"
                 >
                   @if (itemIcon(gear.itemId); as url) {
@@ -199,7 +205,6 @@ import { getSkill } from '@entities/skill';
           </div>
           @if (affixLines(gear); as lines) {
             @if (lines.length) {
-              <small class="detail-meta">{{ 'equipment.affix.markerLegend' | translate }}</small>
               <ul class="bonus-list" role="list">
                 @for (line of lines; track $index) {
                   <li [class.accent]="line.source === 'fixed' || line.source === 'rune-word'">{{ affixLineText(line) }}</li>
@@ -911,6 +916,27 @@ export class InvTabComponent {
   }
 
   /** 整理裝備本身的屬性與已鑲嵌的符文效果。 */
+  /**
+   * 背包格子的完整裝備提示：與角色視窗裝備欄共用同一份建構器，
+   * 內容包含名稱、品質、Tier、部位、GS、基礎數值、全部屬性與插槽。
+   */
+  gearTooltip(gear: GearInstance): QualityTooltipContent {
+    const slotId = gearSlotId(gear);
+    return gearTooltipContent({
+      gear,
+      title: this.displayName(gear),
+      slotLabel: this.i18n.translate(GEAR_SLOT_LABEL_KEYS[slotId]),
+      score: this.scoreOf(gear),
+      sockets: gear.cards.map((cardId) => (cardId === null ? null : this.cardName(cardId))),
+    }, (key, args) => this.i18n.t(key, args));
+  }
+
+  /** 已鑲嵌卡片的顯示名稱；找不到時退回卡片編號。 */
+  private cardName(cardId: number): string {
+    const card = getCardById(cardId) ?? getExpandedCardById(cardId);
+    return card ? this.i18n.t(card.englishName ?? card.name) : `#${cardId}`;
+  }
+
   affixLines(gear: GearInstance) {
     return buildKeyedGearAffixLines(gear, (key, args) => this.i18n.t(key, args),
       (id) => getSkill(id) ? `skill.${localeKeySegment(id)}.name` : id);

@@ -52,6 +52,8 @@ export interface TooltipDetails {
   /** 限制提示在可視視窗中的寬度，單位為已套用介面縮放的 CSS 像素。 */
   readonly maxViewportWidth?: number;
   readonly lines?: readonly string[];
+  /** 條列不顯示項目符號（裝備提示的行首自帶 ◆／◇）。 */
+  readonly plainLines?: boolean;
   readonly effectRows?: readonly StatDeltaRow[];
   readonly rows?: readonly { readonly label: string; readonly value: string }[];
 }

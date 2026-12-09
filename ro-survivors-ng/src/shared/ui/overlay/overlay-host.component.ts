@@ -91,7 +91,7 @@ import { layoutRoPointTooltip, layoutRoTooltip } from './tooltip-placement';
           </div>
         }
         @if (tip.body?.lines?.length) {
-          <ul class="tooltip-lines">
+          <ul class="tooltip-lines" [class.plain]="tip.body?.plainLines">
             @for (line of tip.body?.lines; track $index) { <li>{{ line }}</li> }
           </ul>
         }
@@ -177,6 +177,8 @@ import { layoutRoPointTooltip, layoutRoTooltip } from './tooltip-placement';
     .tooltip-heading img { inline-size: 26px; block-size: 26px; object-fit: contain; image-rendering: pixelated; }
     .tooltip-heading small { color: var(--ro-muted); }
     .tooltip-lines { padding-inline-start: 18px; margin: 8px 0 0; }
+    /* 裝備提示的行首自帶 ◆／◇，不再加項目符號。 */
+    .tooltip-lines.plain { padding-inline-start: 0; list-style: none; }
     .tooltip-effects { margin-block-start: 8px; }
     .tooltip-rows { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; margin: 7px 0 0; }
     .tooltip-rows dd { margin: 0; text-align: end; font-weight: 700; }

@@ -3211,7 +3211,6 @@
   "affix": {
     "skillLevelV1Omitted": "El archivo compatible omite el afijo de nivel efectivo de habilidad.",
     "skillLevel": "{skill}: nivel efectivo +1 (tras aprenderla)",
-    "markerLegend": "◆ Atributos fijos · ◇ Atributos aleatorios",
     "area": "Área",
     "armor": "Armadura",
     "basic": "Ataque básico",
@@ -3556,5 +3555,11 @@
         "effect": "Radio ajustable de área +12%, reducción de recarga 4%"
       }
     }
+  },
+  "tooltip": {
+    "empty": "Ninguno",
+    "score": "Puntuación de equipo",
+    "socketed": "Engastado",
+    "sockets": "Ranuras"
   }
 }

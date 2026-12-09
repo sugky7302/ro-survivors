@@ -2878,7 +2878,6 @@
   "affix": {
     "skillLevelV1Omitted": "相容存檔會省略指定技能有效等級詞綴。",
     "skillLevel": "{skill} 有效等級 +1（取得後生效）",
-    "markerLegend": "◆ 固定屬性 · ◇ 隨機屬性",
     "area": "範圍",
     "armor": "護甲",
     "basic": "普通攻擊",
@@ -3556,5 +3555,11 @@
   },
   "49003": {
     "assetName": "嗜血狂戰士圍巾"
+  },
+  "tooltip": {
+    "empty": "無",
+    "score": "裝備分數",
+    "socketed": "鑲嵌",
+    "sockets": "插槽"
   }
 }

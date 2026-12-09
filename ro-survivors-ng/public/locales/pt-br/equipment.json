@@ -2878,7 +2878,6 @@
   "affix": {
     "skillLevelV1Omitted": "O arquivo compatível omite o afixo de nível efetivo de habilidade.",
     "skillLevel": "{skill}: nível efetivo +1 (após aprender)",
-    "markerLegend": "◆ Atributos fixos · ◇ Atributos aleatórios",
     "area": "Área",
     "armor": "Armadura",
     "basic": "Ataque básico",
@@ -3556,5 +3555,11 @@
   },
   "49003": {
     "assetName": "Cachecol Selvagem Sangrento"
+  },
+  "tooltip": {
+    "empty": "Nenhum",
+    "score": "Pontuação de equipamento",
+    "socketed": "Engastado",
+    "sockets": "Encaixes"
   }
 }
