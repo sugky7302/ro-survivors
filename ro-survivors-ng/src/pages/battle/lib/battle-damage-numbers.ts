@@ -52,6 +52,8 @@ interface DamageNumber {
   pending?: PendingDamageTotal;
   readonly tier: number;
   readonly width: number;
+  readonly playerHit?: boolean;
+  playerHitLift?: number;
   ink?: DamageNumberInk;
   offset?: readonly [number, number];
   bounds?: NumberBounds;
@@ -103,6 +105,7 @@ const TOTAL_COLOR = '#e6ff00';
 const TOTAL_HOLD_MS = 80;
 const TOTAL_HEAD_LIFT = 92;
 const NORMAL_HEIGHT = NORMAL_CANVAS_HEIGHT * NORMAL_PIXEL_SCALE;
+const PLAYER_HIT_GAP = 5;
 const CRITICAL_GAP = 5;
 const CRITICAL_OFFSETS = [
   [0, -1], [-1, 0], [1, 0], [-1, -1], [1, -1], [0, 1], [-1, 1], [1, 1], [0, -2], [-2, 0], [2, 0],
@@ -138,6 +141,12 @@ export function criticalNumberPose(ageMs: number, tier: number, straight: boolea
     scale: criticalNumberStyle(tier).scale * (straight || reducedMotion ? 1 : CRITICAL_POP_SCALE * (1 - progress)),
     opacity: straight ? Math.min(1, (1 - progress) / 0.4) : 1 - progress,
   };
+}
+
+/** 將貼圖的可見字形寬度轉成世界單位，省略貼圖留白。 */
+function visibleNumberWidth({ sprite, ink }: DamageNumber): number {
+  const width = (sprite.material.map?.image as HTMLCanvasElement | undefined)?.width;
+  return width && ink ? sprite.scale.x * ink.width / width : sprite.scale.x;
 }
 
 /** 確認錯開後的浮字仍完整落在看得到的位置。 */
@@ -224,6 +233,7 @@ export class BattleDamageNumbers {
     if (!tier || !this.criticalOnOverlay) this.addWorldNumber(sprite);
     this.numbers.push({
       sprite, startX: event.x, startY, startZ: event.y, textureKey: entry.key, tier, width, ink: entry.ink, ageMs: 0,
+      playerHit: event.type === 'damage' && event.isPlayerTarget,
     });
   }
 
@@ -354,6 +364,32 @@ export class BattleDamageNumbers {
       else this.remove(number);
     }
     this.numbers.length = kept;
+    for (const number of this.numbers) {
+      if (number.playerHit) this.separatePlayerHit(number, cameraMatrix);
+    }
+  }
+
+  /** 提高被同一處浮字遮住的玩家傷害。這組浮字淡出前保留已取得的高度。 */
+  private separatePlayerHit(number: DamageNumber, cameraMatrix: THREE.Matrix4): void {
+    const [rightX, rightY, rightZ, , upX, upY, upZ] = cameraMatrix.elements;
+    const { sprite } = number;
+    const origin = sprite.position;
+    const width = visibleNumberWidth(number);
+    let lift = number.playerHitLift ?? 0;
+    for (const other of this.numbers) {
+      if (other.playerHit || other.tier || !other.sprite.visible) continue;
+      const position = other.sprite.position;
+      const dx = position.x - origin.x, dy = position.y - origin.y, dz = position.z - origin.z;
+      const horizontal = dx * rightX + dy * rightY + dz * rightZ;
+      const vertical = dx * upX + dy * upY + dz * upZ;
+      const halfHeight = (sprite.scale.y + other.sprite.scale.y) / 2;
+      if (Math.abs(horizontal) < (width + visibleNumberWidth(other)) / 2 && Math.abs(vertical - lift) < halfHeight) {
+        lift = vertical + halfHeight + PLAYER_HIT_GAP;
+      }
+    }
+    if (lift === 0) return;
+    number.playerHitLift = lift;
+    origin.set(origin.x + upX * lift, origin.y + upY * lift, origin.z + upZ * lift);
   }
 
   /** 結束頭頂累計；發射時沿用原本取出的精靈與畫布。 */

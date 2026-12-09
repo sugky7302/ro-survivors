@@ -22,7 +22,7 @@ it('靈魂攻擊從施放者出發，經弧線抵達目標', () => {
   const source = { x: 10, y: 10 };
   const target = { x: 310, y: 10 };
   expect(mageSoulPose(source, target, 0, 0)).toMatchObject(source);
-  expect(mageSoulPose(source, target, 0, 0.5).y).toBeCloseTo(90);
+  expect(mageSoulPose(source, target, 0, 0.5)).toEqual({ x: 64, y: 138, height: 37.5 });
   expect(mageSoulPose(source, target, 0, 1).x).toBeCloseTo(target.x);
   expect(mageSoulPose(source, target, 0, 1).y).toBeCloseTo(target.y);
 });
@@ -425,4 +425,43 @@ it('刀刃波與目標命中的 STR 分開，落星出手沿用 tex_pok3', () =>
   visuals.add({ type: 'fx', ...player, radius: 40, fx: 'fx_falling_star_cast', durationMs: 400 }, player);
   expect(loadTexture).toHaveBeenCalledWith('assets/fxtex/tex_pok3.png');
   visuals.dispose();
+});
+
+it.each([125, 400])('聖靈召喚素材在 %d 毫秒後就緒時，軌跡沿用出手時鐘', async (delay) => {
+  const group = new THREE.Group();
+  const manifest = { sprites: { fx_particle1: 'sprites/fx_particle1.json' }, fxTextures: {} } as unknown as AssetManifest;
+  let resolveAsset!: (asset: Awaited<ReturnType<typeof sharedSpriteLoader.load>>) => void;
+  const assetReady = new Promise<Awaited<ReturnType<typeof sharedSpriteLoader.load>>>((resolve) => {
+    resolveAsset = resolve;
+  });
+  vi.spyOn(sharedSpriteLoader, 'load').mockReturnValue(assetReady);
+  const visuals = new MageSkillVisuals(group, manifest, () => 0, new THREE.PerspectiveCamera());
+  const source = { x: 0, y: 0 };
+  const target = { x: 240, y: 0 };
+  try {
+    visuals.add({ ...target, type: 'fx', fx: 'fx_soul_strike', radius: 40, durationMs: 250 }, source);
+    visuals.update(delay, 1);
+    resolveAsset({
+      image: new Image(32, 32),
+      data: { image: 'particle.png', frames: [[0, 0, 32, 32, 16, 16]],
+        actions: { a0: { delay: 20, dirs: [[0]], sounds: {} } } },
+    });
+    await assetReady;
+    await Promise.resolve();
+    await Promise.resolve();
+    visuals.update(0, 1);
+
+    if (delay >= 330) {
+      expect(group.children).toHaveLength(0);
+    } else {
+      const lead = group.children[0]!;
+      expect(lead.visible).toBe(true);
+      expect(lead.position.x).toBeCloseTo(mageSoulPose(source, target, 0, 0.5).x);
+      visuals.update(205, 1);
+      visuals.update(0, 1);
+      expect(group.children).toHaveLength(0);
+    }
+  } finally {
+    visuals.dispose();
+  }
 });

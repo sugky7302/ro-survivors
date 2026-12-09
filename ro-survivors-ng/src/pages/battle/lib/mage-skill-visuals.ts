@@ -68,17 +68,18 @@ export function mageBoltPose(age: number, textureCount: number, direction: numbe
   };
 }
 
-/** soul_linker x8。每個粒子都沿同一條曲線延後出發。 */
+/** 依原作 x8 的半格 32 單位計算彎道。每粒尾跡沿同一條曲線延後出發。 */
 export function mageSoulPose(source: Point, target: Point, index: number, progress: number) {
   const dx = target.x - source.x;
   const dy = target.y - source.y;
   const length = Math.hypot(dx, dy) || 1;
   const angle = index % 5 * 2 * Math.PI / 5;
   const arc = Math.sin(Math.PI * progress);
-  const lateral = 80 * (1 + index % 5 * 0.1) * arc;
+  const retreat = 3 * 32 * arc;
+  const lateral = 4 * 32 * (1 + index % 5 * 0.1) * arc;
   return {
-    x: source.x + dx * progress - (dx * 60 * arc + dy * lateral * Math.cos(angle)) / length,
-    y: source.y + dy * progress - (dy * 60 * arc - dx * lateral * Math.cos(angle)) / length,
+    x: source.x + dx * progress - (dx * retreat + dy * lateral * Math.cos(angle)) / length,
+    y: source.y + dy * progress - (dy * retreat - dx * lateral * Math.cos(angle)) / length,
     height: 45 - 15 * progress + Math.max(-30, lateral * Math.sin(angle) * 0.8),
   };
 }
@@ -108,6 +109,9 @@ export class MageSkillVisuals {
   private readonly cameraBack = new THREE.Vector3();
   private readonly boltRight = new THREE.Vector3();
   private readonly boltUp = new THREE.Vector3();
+  private readonly soulTextureReady: Promise<THREE.Texture | undefined>;
+  private soulTexture?: THREE.Texture;
+  private visualElapsedMs = 0;
   private soulIndex = 0;
   private boltIndex = 0;
   private windIndex = 0;
@@ -132,6 +136,7 @@ export class MageSkillVisuals {
     for (const id of [...MONSTER_GROUND_PRELOAD, ICE_OVERLAY, 'fx_arrow', 'fx_coin']) {
       void this.loadGroundAtlas(id).catch(() => undefined);
     }
+    this.soulTextureReady = this.loadSoulTexture().catch(() => undefined);
     const cartPath = this.manifest.carts?.[0];
     if (cartPath) void loadSpriteAsset(cartPath).then((asset) => {
       if (!this.disposed) this.defaultCart = asset;
@@ -1323,7 +1328,9 @@ export class MageSkillVisuals {
     return this.walls.has(id);
   }
 
+  /** 依可見戰鬥時間推進特效。暫停時素材就緒也不會使特效老化。 */
   update(dt: number, opacity: number): void {
+    this.visualElapsedMs += dt;
     for (let i = this.effects.length - 1; i >= 0; i--) {
       const effect = this.effects[i]!;
       if (effect.age >= effect.duration) {
@@ -1544,47 +1551,66 @@ export class MageSkillVisuals {
     });
   }
 
+  /** 預載聖靈共用的粒子影格。場景釋放時一併釋放貼圖。 */
+  private async loadSoulTexture(): Promise<THREE.Texture | undefined> {
+    const path = this.manifest.sprites?.['fx_particle1'];
+    if (!path) return undefined;
+    const asset = await loadSpriteAsset(path);
+    if (this.disposed) return undefined;
+    const first = asset.data.actions['a0']?.dirs[0]?.[0];
+    const rect = first === undefined ? undefined : asset.data.frames[typeof first === 'number' ? first : first[0]!];
+    if (!rect) return undefined;
+    const [x = 0, y = 0, width = 0, height = 0] = rect;
+    const texture = new THREE.Texture(asset.image);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.repeat.set(width / asset.image.width, height / asset.image.height);
+    texture.offset.set(x / asset.image.width, 1 - (y + height) / asset.image.height);
+    texture.needsUpdate = true;
+    this.textures.set(asset.image, texture);
+    this.soulTexture = texture;
+    return texture;
+  }
+
+  /** 軌跡從收到出手事件開始計時。素材晚到時從當前位置顯示。 */
   private addSoul(source: Point, target: Point, index: number): void {
-    const path = this.manifest.sprites['fx_particle1'];
-    if (!path) return;
-    void loadSpriteAsset(path).then((asset) => {
-      if (this.disposed) return;
-      const first = asset.data.actions['a0']?.dirs[0]?.[0];
-      const rect = first === undefined ? undefined : asset.data.frames[typeof first === 'number' ? first : first[0]!];
-      if (!rect) return;
-      let texture = this.textures.get(asset.image);
-      if (!texture) {
-        const [x = 0, y = 0, width = 0, height = 0] = rect;
-        texture = new THREE.Texture(asset.image);
-        texture.colorSpace = THREE.SRGBColorSpace;
-        texture.repeat.set(width / asset.image.width, height / asset.image.height);
-        texture.offset.set(x / asset.image.width, 1 - (y + height) / asset.image.height);
-        texture.needsUpdate = true;
-        this.textures.set(asset.image, texture);
+    if (this.soulTexture) {
+      this.showSoulFlight(source, target, index, this.soulTexture, 0);
+      return;
+    }
+    const launchedAt = this.visualElapsedMs;
+    void this.soulTextureReady.then((texture) => {
+      if (texture && !this.disposed) {
+        this.showSoulFlight(source, target, index, texture, this.visualElapsedMs - launchedAt);
       }
-      const sprites = Array.from({ length: SOUL_TRAIL_COUNT }, (_, i) =>
-        this.sprite(i === 0 ? THREE.NormalBlending : THREE.AdditiveBlending));
-      for (const sprite of sprites) {
-        sprite.material.map = texture;
-        sprite.material.color.setHex(0xdfe6ff);
-      }
-      this.effects.push({
-        age: 0,
-        duration: SOUL_STRIKE_FLIGHT_MS + (SOUL_TRAIL_COUNT - 1) * SOUL_TRAIL_DELAY,
-        frame: (age, opacity) => {
-          for (const [i, sprite] of sprites.entries()) {
-            const progress = (age - i * SOUL_TRAIL_DELAY) / SOUL_STRIKE_FLIGHT_MS;
-            sprite.visible = progress > 0 && progress < 1;
-            if (!sprite.visible) continue;
-            const pose = mageSoulPose(source, target, index, progress);
-            const size = 64 * (1 + 3 * progress) * (1 - i * 0.12);
-            sprite.scale.set(size, size, 1);
-            sprite.material.opacity = (1 - i * 0.17) * opacity;
-            this.place(sprite, pose.x, pose.y, pose.height);
-          }
-        },
-        dispose: () => this.removeSprites(sprites),
-      });
-    }).catch(() => undefined);
+    });
+  }
+
+  /** 建立仍有可見時間的聖靈與尾跡。頭部與每粒尾跡都有原作時限。 */
+  private showSoulFlight(source: Point, target: Point, index: number, texture: THREE.Texture, age: number): void {
+    const duration = SOUL_STRIKE_FLIGHT_MS + (SOUL_TRAIL_COUNT - 1) * SOUL_TRAIL_DELAY;
+    if (age >= duration) return;
+    const sprites = Array.from({ length: SOUL_TRAIL_COUNT }, (_, i) =>
+      this.sprite(i === 0 ? THREE.NormalBlending : THREE.AdditiveBlending));
+    for (const sprite of sprites) {
+      sprite.material.map = texture;
+      sprite.material.color.setHex(0xdfe6ff);
+    }
+    this.effects.push({
+      age,
+      duration,
+      frame: (age, opacity) => {
+        for (const [i, sprite] of sprites.entries()) {
+          const progress = (age - i * SOUL_TRAIL_DELAY) / SOUL_STRIKE_FLIGHT_MS;
+          sprite.visible = progress > 0 && progress < 1;
+          if (!sprite.visible) continue;
+          const pose = mageSoulPose(source, target, index, progress);
+          const size = 64 * (1 + 3 * progress) * (1 - i * 0.12);
+          sprite.scale.set(size, size, 1);
+          sprite.material.opacity = (1 - i * 0.17) * opacity;
+          this.place(sprite, pose.x, pose.y, pose.height);
+        }
+      },
+      dispose: () => this.removeSprites(sprites),
+    });
   }
 }

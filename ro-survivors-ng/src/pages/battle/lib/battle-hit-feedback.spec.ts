@@ -147,6 +147,30 @@ describe('暴擊浮字', () => {
     }
   });
 
+  it.each([true, false])('玩家受傷與一般傷害共用錨點時錯開，保留一般傷害原位（先受傷 %s）', (incomingFirst) => {
+    const canvas = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
+      return { canvas: this, strokeText: vi.fn(), fillText: vi.fn() } as unknown as CanvasRenderingContext2D;
+    });
+    const scene = new Scene();
+    const numbers = new BattleDamageNumbers(scene, { icons: {}, sprites: {} } as AssetManifest, () => 0);
+    const incoming = { ...HIT, amount: 2, isPlayerTarget: true };
+    const outgoing = { ...HIT, amount: 2 };
+    try {
+      numbers.add(incomingFirst ? incoming : outgoing, incomingFirst ? '#ff0000' : '#fff', 0);
+      numbers.add(incomingFirst ? outgoing : incoming, incomingFirst ? '#fff' : '#ff0000', 0);
+      numbers.update(0, true, new Matrix4());
+      const [first, second] = scene.children as Sprite[];
+      const red = incomingFirst ? first! : second!;
+      const white = incomingFirst ? second! : first!;
+      expect(white.position.toArray()).toEqual([HIT.x, 60, HIT.y]);
+      expect(red.position.y - white.position.y).toBeGreaterThan(white.scale.y);
+      expect(red.scale.toArray()).toEqual(white.scale.toArray());
+    } finally {
+      numbers.dispose();
+      canvas.mockRestore();
+    }
+  });
+
   it('三重或四重提示在暴擊浮字相交時提高位置', () => {
     const canvas = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
       return { canvas: this, strokeText: vi.fn(), fillText: vi.fn() } as unknown as CanvasRenderingContext2D;
