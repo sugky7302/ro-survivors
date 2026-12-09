@@ -58,8 +58,10 @@
   text-shadow: 1px 1px #1d2d57;
 }
 .stg-monster-tooltip h4, .stg-monster-tooltip p { margin: 0; }
+.stg-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 2px; }
 .stg-drops { display: flex; flex-wrap: wrap; gap: 6px 10px; list-style: none; padding: 0; margin: 0; }
 .stg-drops li { display: inline-flex; gap: 5px; align-items: center; }
+.stg-drops img { width: 27px; height: 27px; object-fit: contain; image-rendering: pixelated; }
 
 /* 難度選單：<dialog> 只當容器，外觀交給 ro-difficulty-dialog（移除 UA 白底與黑框） */
 .stg-difficulty-dialog {
