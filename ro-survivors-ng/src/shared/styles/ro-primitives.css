@@ -434,6 +434,33 @@ level-up-picker :is(.skill-slot, .run-slot) img {
   font-size: var(--fs-md);
 }
 
+/* 分段選項：遠征難度、特殊副本升級累積等二到多選一的膠囊按鈕共用同一組樣式。 */
+.seg-pills {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--ro-panel-2);
+}
+
+.seg-pills > button {
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 900;
+  font-size: var(--fs-xs);
+  color: var(--ro-muted);
+  padding: 2px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.seg-pills > button.active,
+.seg-pills > button[aria-pressed="true"] {
+  background: var(--ro-blue-2);
+  color: #fff;
+}
+
 @media (max-height: 500px) {
   .ro-title,
   .btn-row.pad {

@@ -80,11 +80,10 @@ import { RoButtonDirective } from '@shared/ui';
       <div class="opts-row">
         <div class="opt-group">
           <span class="opt-lbl">{{ 'stage.difficulty.pace' | translate }}</span>
-          <div class="pill-group">
+          <div class="seg-pills">
             @for (p of paceOptions; track p) {
               <button
                 type="button"
-                class="pill"
                 [class.active]="currentPace() === p"
                 [attr.aria-pressed]="currentPace() === p"
                 [attr.data-pace]="p"
@@ -98,11 +97,10 @@ import { RoButtonDirective } from '@shared/ui';
 
         <div class="opt-group">
           <span class="opt-lbl">{{ 'stage.difficulty.pickerTime' | translate }}</span>
-          <div class="pill-group">
+          <div class="seg-pills">
             @for (pk of pickOptions; track pk) {
               <button
                 type="button"
-                class="pill"
                 [class.active]="currentPick() === pk"
                 [attr.aria-pressed]="currentPick() === pk"
                 [attr.data-pick]="pk"
@@ -267,31 +265,6 @@ import { RoButtonDirective } from '@shared/ui';
     .opt-lbl {
       font-weight: 800;
       color: var(--ro-muted);
-    }
-
-    .pill-group {
-      display: inline-flex;
-      gap: 2px;
-      padding: 2px;
-      border-radius: 999px;
-      background: var(--ro-panel-2);
-    }
-
-    .pill {
-      border: 0;
-      background: none;
-      font: inherit;
-      font-weight: 900;
-      font-size: var(--fs-xs);
-      color: var(--ro-muted);
-      padding: 2px 8px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-
-    .pill.active {
-      background: var(--ro-blue-2);
-      color: #fff;
     }
 
     .check-opt {

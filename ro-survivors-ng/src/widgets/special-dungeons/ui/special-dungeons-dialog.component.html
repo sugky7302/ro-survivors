@@ -1,7 +1,7 @@
 <ro-expedition-window [heading]="'stage.special.heading' | translate" [closeLabel]="'global.close' | translate"
   (closed)="closed.emit()">
   <div expeditionSide>
-    <div class="sd-note">{{ 'stage.special.note' | translate }}</div>
+    <div class="stg-gs">{{ 'stage.special.note' | translate }}</div>
     <nav class="stg-list" [attr.aria-label]="'stage.special.heading' | translate">
       @for (entry of dungeons; track entry.id) {
         <button type="button" class="stg-card" [class.sel]="entry.id === selected().id" [class.cleared]="claimed()"
@@ -14,7 +14,7 @@
             <b>{{ entry.nameKey | translate }}</b>
             <small>{{ 'stage.special.bossCount' | translate: { n: bosses().length } }}</small>
           </span>
-          <span class="sd-state">{{ stateKey() | translate }}</span>
+          <span class="stg-state">{{ stateKey() | translate }}</span>
         </button>
       }
     </nav>
@@ -22,10 +22,10 @@
 
   <div expeditionDetail>
     <div class="stg-banner">
-      <img class="sd-banner-art" [src]="bannerUrl(selected())" alt="" (error)="onBannerError($event)" />
-      <div class="sd-banner-badges">
+      <img class="banner-art" [src]="bannerUrl(selected())" alt="" (error)="onBannerError($event)" />
+      <div class="banner-badges">
         <span class="stg-banner-lv">{{ 'stage.special.bossCount' | translate: { n: bosses().length } }}</span>
-        <span class="sd-state" [class.sd-state-cleared]="claimed()">{{ stateKey() | translate }}</span>
+        <span class="stg-state" [class.stg-state-cleared]="claimed()">{{ stateKey() | translate }}</span>
       </div>
       <ro-sprite-preview class="stg-banner-mvp" [sprite]="bossSprite(topBossId())" [width]="144" [height]="166" />
       <div class="stg-banner-text">
@@ -46,7 +46,7 @@
     <section class="stg-sec">
       <h4>{{ 'stage.special.prize' | translate }}</h4>
       <div class="sd-prize">
-        <span class="sd-prize-art"><img [src]="prizeArt(selected())" alt="" /></span>
+        <span class="stg-loot card"><img [src]="prizeArt(selected())" alt="" /></span>
         <span>
           {{ selected().prizeKey | translate }}
           @if (claimed()) {
@@ -58,10 +58,10 @@
 
     <section class="stg-sec">
       <h4>{{ 'stage.special.bosses' | translate }}</h4>
-      <div class="sd-bosses">
+      <div class="stg-bosses wrap">
         @for (boss of bosses(); track boss.id + $index) {
-          <span class="sd-boss" [class.mvp]="boss.mvp" [attr.data-mob]="boss.id">
-            <ro-sprite-preview class="sd-boss-face" [sprite]="bossSprite(boss.id)" [width]="62" [height]="62" />
+          <span class="stg-boss" [class.mvp]="boss.mvp" [attr.data-mob]="boss.id">
+            <ro-sprite-preview class="stg-boss-face" [sprite]="bossSprite(boss.id)" [width]="62" [height]="62" />
             <span>
               <b>{{ bossName(boss.id) }}</b>
               <small>{{ bossType(boss.mvp) }} · {{ spawnTime(boss.t) }}</small>
@@ -75,13 +75,13 @@
 
     <section class="stg-sec">
       <h4>{{ 'stage.special.banking' | translate }}</h4>
-      <div class="sd-bank">
-        <button type="button" roButton size="small" [active]="bank() === 0" [attr.data-bank]="0"
+      <div class="seg-pills">
+        <button type="button" [class.active]="bank() === 0" [attr.data-bank]="0"
           [attr.aria-pressed]="bank() === 0" (click)="setBank(0)">{{ 'stage.special.bankInstant' | translate }}</button>
-        <button type="button" roButton size="small" [active]="bank() === 1" [attr.data-bank]="1"
+        <button type="button" [class.active]="bank() === 1" [attr.data-bank]="1"
           [attr.aria-pressed]="bank() === 1" (click)="setBank(1)">{{ 'stage.special.bankSaved' | translate }}</button>
       </div>
-      <small class="sd-bank-note">{{ 'stage.special.bankNote' | translate }}</small>
+      <small class="sd-note">{{ 'stage.special.bankNote' | translate }}</small>
     </section>
   </div>
 
