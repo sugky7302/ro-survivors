@@ -47,6 +47,17 @@
 
 .pk-card-frame:has(.pk-card:is(:hover, :focus-visible)) .pk-aura { opacity: 1; }
 
+/* 卡片進場時先省去雲霧的遮罩合成。卡片就位後再淡入光暈。 */
+.pk-revealing .pk-aura {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.pk-revealing .pk-aura::before,
+.pk-revealing .pk-aura::after {
+  animation: none;
+}
+
 .motion-reduced .pk-aura {
   transition: none;
 }

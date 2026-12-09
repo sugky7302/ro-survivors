@@ -45,6 +45,7 @@ import { BattleHitFeedback, criticalNumberScale, isDirectMonsterHit, type Monste
 import { BattleHitSparks, monsterFlashUniform } from './battle-hit-sparks';
 import { compositeMonsterTint, MonsterGroundAura } from './monster-ground-aura';
 import { BattleCastBars } from './battle-cast-bars';
+import { DamageNumberTextures } from './damage-number-textures';
 import { BattleCastVisuals } from './battle-cast-visuals';
 import { BossWarningMaterial } from './boss-warning-material';
 import { createRodProjectileTexture } from './rod-projectile';
@@ -463,6 +464,9 @@ type MonsterBillboardView = {
 /** 擷取死亡位置與階級來呈現化光。 */
 type MonsterDeath = Extract<BattleEvent, { type: 'monster_die' }>;
 
+// 選卡時約每 33 ms 繪製一次背景。容許 0.5 ms 的影格時間捨入誤差。
+const PICKER_RENDER_INTERVAL_MS = 1000 / 30 - 0.5;
+
 /**
  * 戰鬥 3D 場景：地圖、玩家紙娃娃、怪物、投射物、區域、掉落、紅圈預警、
  * 傷害浮字與鏡頭跟隨／震動。只讀取 BattleState 與 drainEvents 的事件，不改變模擬狀態。
@@ -499,6 +503,8 @@ export class BattleScene {
   private cosmeticPhysicsLoading = false;
   private lastWorldElapsedMs?: number;
   private deathFadeTimeMs = 0;
+  private pickerCanSkipNextFrame = false;
+  private pendingVisibleFrameMs = 0;
   private readonly mageVisuals: MageSkillVisuals;
   private readonly mapTorches?: MapTorchVisuals;
   private readonly castBars: BattleCastBars;
@@ -526,7 +532,8 @@ export class BattleScene {
   }>();
   private vendingAsset?: SpriteAsset;
   private vendingAssetLoad?: Promise<void>;
-  private damageSprites: Array<{ sprite: THREE.Sprite; criticalAtMs?: number }> = [];
+  private readonly damageNumberTextures = new DamageNumberTextures();
+  private damageSprites: Array<{ sprite: THREE.Sprite; textureKey: string; criticalAtMs?: number }> = [];
   /** 寵物發言泡泡（原作 JH.say 的 chat-bubble）。 */
   private speechSprites: Array<{
     sprite: THREE.Sprite;
@@ -673,7 +680,7 @@ export class BattleScene {
     );
   }
 
-  /** 依狀態與事件渲染一幀。化光使用可見影格時間，能在寶箱或升級選卡期間完成。 */
+  /** 依狀態與事件渲染場景。選卡時降低背景繪製頻率，仍立即呈現事件並累計化光時間。 */
   render(
     state: BattleState,
     events: readonly BattleEvent[],
@@ -685,6 +692,15 @@ export class BattleScene {
     const fallbackDelta = this.lastTime === null ? 0 : Math.max(0, Math.min(100, timestamp - this.lastTime));
     this.lastTime = timestamp;
     const frameMs = timing?.deltaMs ?? fallbackDelta;
+    const hidden = Boolean(globalThis.document?.hidden);
+    if (!hidden) this.pendingVisibleFrameMs += timing?.visibleFrameMs ?? frameMs;
+    const pickerPaused = state.phase === BattlePhase.Picker && frameMs === 0 && timing?.visibleFrameMs !== undefined;
+    if (pickerPaused && this.pickerCanSkipNextFrame && events.length === 0
+      && this.pendingVisibleFrameMs < PICKER_RENDER_INTERVAL_MS) return;
+    // 事件當幀與下一幀都要繪製，讓新開始化光的怪物立即開始淡出。
+    this.pickerCanSkipNextFrame = pickerPaused && events.length === 0;
+    const visibleFrameMs = this.pendingVisibleFrameMs;
+    this.pendingVisibleFrameMs = 0;
     const deltaMs = frameMs * (timing?.speed ?? 1);
     const dtSec = deltaMs / 1000;
     const now = (this.visualTimeMs ?? timestamp) + deltaMs;
@@ -730,7 +746,6 @@ export class BattleScene {
     } : state;
     const reducedMotion = this.reducedMotion?.matches ?? false;
     const hideCosmetics = reducedMotion || Boolean(cinematicPlayer);
-    const hidden = Boolean(globalThis.document?.hidden);
     const physicsPaused = state.phase !== BattlePhase.Running || hidden;
     if (!hideCosmetics && !physicsPaused) this.loadCosmeticPhysics();
     const elapsedMs = state.wave?.elapsedMs ?? 0;
@@ -741,7 +756,7 @@ export class BattleScene {
     }
     // 選卡會停住戰鬥畫面上的其他特效。已死亡怪物仍依可見影格化光。
     if (!hidden && (state.phase === BattlePhase.Running || state.phase === BattlePhase.Picker)) {
-      this.deathFadeTimeMs += timing?.visibleFrameMs ?? frameMs;
+      this.deathFadeTimeMs += visibleFrameMs;
     }
     this.lastWorldElapsedMs = elapsedMs;
     this.cosmeticPhysics?.step(frameMs / 1000, hideCosmetics, physicsPaused);
@@ -783,7 +798,7 @@ export class BattleScene {
     this.updateRangedSprites(dtSec * 1000);
     this.mageVisuals.update(skillVisualDt, this.fxOpacity);
 
-    for (const { sprite, criticalAtMs } of this.damageSprites) {
+    for (const { sprite, textureKey, criticalAtMs } of this.damageSprites) {
       sprite.position.z += 40 * dtSec;
       const material = sprite.material;
       material.opacity -= dtSec * 0.8;
@@ -793,8 +808,8 @@ export class BattleScene {
       }
       if (material.opacity <= 0) {
         sprite.removeFromParent();
-        material.map?.dispose();
         material.dispose();
+        this.damageNumberTextures.release(textureKey);
       }
     }
     this.damageSprites = this.damageSprites.filter(({ sprite }) => sprite.material.opacity > 0);
@@ -1043,9 +1058,11 @@ export class BattleScene {
       speech.material.dispose();
     }
     for (const { sprite } of this.damageSprites) {
-      sprite.material.map?.dispose();
+      sprite.removeFromParent();
       sprite.material.dispose();
     }
+    this.damageSprites = [];
+    this.damageNumberTextures.dispose();
     for (const billboard of this.rangedSprites.keys()) billboard.dispose();
     this.rangedSprites.clear();
     for (const id of this.vendingViews.keys()) this.removeVending(id);
@@ -2089,31 +2106,20 @@ export class BattleScene {
     this.speechSprites.push({ sprite, material, ageMs: 0, durationMs, fadeMs, lift, monsterId: boss?.id });
   }
 
+  /** 加入獨立計時的傷害浮字。同時顯示的同數值、同顏色浮字共用紋理。 */
   private spawnDamageNumber(x: number, y: number, amount: number, color: string, criticalAtMs?: number): void {
-    const canvas = document.createElement('canvas');
-    canvas.width = 128;
-    canvas.height = 64;
-    const context = canvas.getContext('2d');
-    if (!context) return;
-    context.font = '900 28px Nunito, sans-serif';
-    context.textAlign = 'center';
-    context.textBaseline = 'middle';
-    context.lineWidth = 4;
-    context.strokeStyle = '#1a1a1a';
-    context.strokeText(String(Math.round(amount)), 64, 32);
-    context.fillStyle = color;
-    context.fillText(String(Math.round(amount)), 64, 32);
-    const texture = new THREE.CanvasTexture(canvas);
+    const entry = this.damageNumberTextures.acquire(amount, color);
+    if (!entry) return;
     // 傷害數字不做深度測試並最後繪製：首領與菁英的貼圖又高又大，
     // 若照一般深度排序，數字會被怪物本身或隆起的地形擋住而看不到。
-    const material = new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false, depthTest: false });
+    const material = new THREE.SpriteMaterial({ map: entry.texture, transparent: true, depthWrite: false, depthTest: false });
     const sprite = new THREE.Sprite(material);
     sprite.renderOrder = 20;
     const ground = this.terrain?.heightAt(x, y) ?? 0;
     sprite.position.set(x, ground + 60, y);
     sprite.scale.set(48, 24, 1);
     this.world.sceneRef.add(sprite);
-    this.damageSprites.push({ sprite, criticalAtMs });
+    this.damageSprites.push({ sprite, textureKey: entry.key, criticalAtMs });
   }
 
   private spawnStrEffect(x: number, y: number, strKey: string, radius: number): void {

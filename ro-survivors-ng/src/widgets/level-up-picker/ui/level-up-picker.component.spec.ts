@@ -612,6 +612,16 @@ describe('選單出現動畫（使用者 2026-12-08）', () => {
     expect(choose.mock.calls).toEqual([[0], [1]]);
   });
 
+  it.each(['level', 'chest'] as const)('%s 進場時先隱藏雲霧光暈，播完才開始光暈動畫', async (source) => {
+    const view = source === 'chest' ? chestPicker() : picker();
+    const choices = view.choices.map((choice) => ({ ...choice, rarity: 3 }));
+    const { fixture, root } = await openPicker({ ...view, choices }, false);
+    const aura = root.querySelector<HTMLElement>('.pk-aura')!;
+    expect(getComputedStyle(aura).visibility).toBe('hidden');
+    finishReveal(fixture);
+    expect(getComputedStyle(aura).visibility).toBe('visible');
+  });
+
   it('減少動態效果時只做 150 ms 淡入，不縮放也不旋轉', async () => {
     // 測試環境預設沒有 matchMedia，這裡模擬系統開啟「減少動態效果」。
     vi.stubGlobal('matchMedia', (query: string) => ({

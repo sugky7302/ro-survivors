@@ -221,6 +221,15 @@ describe('BattleScene 畫面設定', () => {
       scene.render(picker, [], undefined, firstFrame);
       expect(regular.material.opacity).toBeLessThan(1);
       expect(regular.flash.value).toBeGreaterThan(0);
+
+      const draw = vi.spyOn(scene['world'], 'render');
+      const fadeClock = scene['deathFadeTimeMs'];
+      scene.render(picker, [], undefined, firstFrame);
+      expect(draw).not.toHaveBeenCalled();
+      scene.render(picker, [], undefined, firstFrame);
+      expect(draw).toHaveBeenCalledOnce();
+      expect(scene['deathFadeTimeMs'] - fadeClock).toBeCloseTo(2 * firstFrame.visibleFrameMs);
+
       scene.render(running, [], undefined, { deltaMs: 300, speed: 2 });
       const fadeOpacity = regular.material.opacity;
       expect(fadeOpacity).toBeLessThan(1);
