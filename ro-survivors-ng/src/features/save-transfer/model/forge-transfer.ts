@@ -1,6 +1,7 @@
 import { ACCOUNT_STASH_STORAGE_KEY, isAccountStashV1, isGearInstance, migrateLegacyStash, type GearInstance } from '@entities/account-stash';
 import { isCharacterRosterV1 } from '@entities/character';
-import { forgeV1Quality, projectForgeGearV1, readForgeState } from '@entities/item';
+import { forgeV1Quality, projectForgeGearV1, readForgeState, SKILL_LEVEL_AFFIX } from '@entities/item';
+import { isLoadoutRecord } from '@shared/lib/storage';
 import { getJewelSocketCount } from '@entities/jewel';
 import { isSaveRecord, SAVE_CHARACTERS_KEY, type SaveV1 } from '@entities/save-game';
 
@@ -15,6 +16,7 @@ export interface ForgeV1Difference {
   readonly cards: number;
   readonly jewels: number;
   readonly affixes: number;
+  readonly omittedSkillLevel?: true;
 }
 
 /** 通知介面先完成已扣費的候選。 */
@@ -34,8 +36,22 @@ export function projectForgeArchive(
   const jewels = { ...stock.jewels };
   const differences: ForgeV1Difference[] = [];
   const changed = new Set<string>();
+  /** 舊版無法表示技能等級詞綴，僅移除匯出副本中的該項。 */
   const project = (gear: GearInstance) => {
-    if (gear.forge === undefined) return gear;
+    if (gear.forge === undefined) {
+      const affixes = gear.affixes?.filter((affix) => !isSaveRecord(affix) || affix['stat'] !== SKILL_LEVEL_AFFIX);
+      if (!affixes || affixes.length === gear.affixes?.length) return gear;
+      if (!changed.has(gear.uid)) {
+        changed.add(gear.uid);
+        differences.push({
+          uid: gear.uid, itemId: gear.itemId,
+          fromQuality: gear.quality ?? 0, toQuality: gear.quality ?? 0,
+          fromRefine: gear.refine ?? 0, toRefine: gear.refine ?? 0,
+          cards: 0, jewels: 0, affixes: affixes.length, omittedSkillLevel: true,
+        });
+      }
+      return { ...gear, affixes };
+    }
     const state = readForgeState(gear);
     if (!allowPending && (state?.pending || state?.reroll)) throw new PendingForgeExportError();
     const quality = forgeV1Quality(gear.itemId, gear.quality ?? 0);
@@ -63,8 +79,13 @@ export function projectForgeArchive(
   for (const key of Object.keys(data) as (keyof typeof data)[]) {
     const run = data[key];
     if (!key.startsWith('ro-survivors.run.v1.') || !isSaveRecord(run)) continue;
-    const { forgeLoadout: _loadout, runId: _runId, ...legacyRun } = run;
-    data[key] = { ...legacyRun, ...(Array.isArray(run['runLoot']) && {
+    const { forgeLoadout: _loadout, runId: _runId, skillLevelAffixRules: _levelRules, ...legacyRun } = run;
+    const loadout = run['affixLoadout'];
+    data[key] = { ...legacyRun,
+      ...(isLoadoutRecord(loadout) && _levelRules === 1 && {
+        affixLoadout: { ...loadout, gear: loadout.gear.map((entry) => isGearInstance(entry) ? project(entry) : entry) },
+      }),
+      ...(Array.isArray(run['runLoot']) && {
       runLoot: run['runLoot'].map((entry) => isGearInstance(entry) ? project(entry) : entry),
     }) };
   }

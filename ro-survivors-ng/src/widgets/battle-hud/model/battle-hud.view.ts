@@ -17,6 +17,8 @@ export interface SkillCooldownView {
   readonly isPassive?: boolean;
   /** 技能等級（原作右下角 `.lvl`）。 */
   readonly level?: number;
+  /** 技能有裝備加值時，顯示局內、共享及裝備的等級算式。 */
+  readonly levelFormula?: string;
   /** 聖靈召喚目前累積的靈魂充能層數，顯示在左下角小徽章；0 層時省略。 */
   readonly soulCharge?: number;
   readonly tooltip?: SkillTooltipData;

@@ -82,6 +82,8 @@ export interface RunSnapshotV1 {
   readonly bossLootRules?: 1;
   /** 一般裝備使用依部位加權的詞綴池。 */
   readonly affixPoolRules?: 1;
+  /** 1 表示支援有效等級詞綴的掉落和結算。 */
+  readonly skillLevelAffixRules?: 1;
   /** 入場實例與孔位資料，供新規則續玩。 */
   readonly affixLoadout?: LoadoutRecord;
   /** 1 = 原作 0 傷害技能不套用退回傷害。舊快照省略時沿用舊版的 14 點基礎傷害。 */
@@ -185,6 +187,8 @@ export function isRunSnapshotV1(value: unknown, isStage: (id: string) => boolean
   if (value['runId'] !== undefined && typeof value['runId'] !== 'string') return false;
   if (value['deityCombatRules'] !== undefined && value['deityCombatRules'] !== 1) return false;
   if (value['affixPoolRules'] !== undefined && value['affixPoolRules'] !== 1) return false;
+  if (value['skillLevelAffixRules'] !== undefined &&
+      (value['skillLevelAffixRules'] !== 1 || value['affixPoolRules'] !== 1)) return false;
   if (value['chestRerollRules'] !== undefined && value['chestRerollRules'] !== 1) return false;
   if (value['affixLoadout'] !== undefined && !isLoadoutRecord(value['affixLoadout'])) return false;
   if (value['bossLootRules'] !== undefined && value['bossLootRules'] !== 1) return false;

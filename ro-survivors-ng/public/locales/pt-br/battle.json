@@ -1,4 +1,12 @@
 {
+  "skillLevel": {
+    "label": "Nível efetivo",
+    "summary": "Partida {run} + Equipamento {gear} = {effective}",
+    "sharedSummary": "Partida {run} + Compartilhado {shared} + Equipamento {gear} = {effective}",
+    "capped": "Limite de equipamento atingido",
+    "waiting": "Ativo após aprender",
+    "preview": "Nv. efetivo {before} → {after}"
+  },
   "multiCast": {
     "triple": "Conjuração tripla",
     "quadruple": "Conjuração quádrupla"

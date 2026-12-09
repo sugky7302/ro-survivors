@@ -168,8 +168,18 @@ export interface PickerEffectPreview {
   readonly player?: { readonly before: PickerPlayerValues; readonly after: PickerPlayerValues };
 }
 
+/** 分別保留局內、共享及裝備等級。 */
+export interface BattleSkillLevelBreakdown {
+  readonly run: number;
+  readonly shared: number;
+  readonly gear: 1;
+  readonly effective: number;
+  readonly capped: boolean;
+}
+
 /** 原作 o4 讀取的目前戰鬥數值。 */
 export interface BattleSkillTooltipStats {
+  readonly gearLevel?: BattleSkillLevelBreakdown;
   readonly damagePerHit: number;
   readonly damageBonus: number;
   readonly cooldownMs: number;
@@ -195,6 +205,7 @@ export interface BattleCastVisual {
 
 /** 玩家已習得主動／普攻技能執行狀態 */
 export interface BattleSkillSlotState {
+  readonly gearLevel?: BattleSkillLevelBreakdown;
   readonly id: string;
   readonly isBasic: boolean;
   readonly level: number;
@@ -963,6 +974,8 @@ export interface BattleState {
   readonly bossLootRules?: true;
   /** 本局使用部位詞綴。未設定時沿用舊池。 */
   readonly affixPoolRules?: true;
+  /** 本局使用有效等級詞綴。 */
+  readonly skillLevelAffixRules?: true;
   /** 本局讓原作 0 傷害技能不套用退回傷害。舊快照與舊重播省略。 */
   readonly zeroDamageSkillRules?: true;
   readonly phase: BattlePhase;
@@ -1072,6 +1085,8 @@ export interface BattleInitConfig {
   readonly bossLootRules?: boolean;
   /** 新局預設啟用部位詞綴，續玩及重播傳入錄製版本。 */
   readonly affixPoolRules?: boolean;
+  /** 續玩或重播可關閉未錄製的有效等級詞綴規則。 */
+  readonly skillLevelAffixRules?: boolean;
   /** 續玩或重播使用錄製的入場裝備。 */
   readonly affixLoadout?: import('@shared/lib/storage').LoadoutRecord;
   /** 舊續玩與舊重播指定 false，dmgBase 0 的技能沿用舊版 14 點基礎傷害。 */

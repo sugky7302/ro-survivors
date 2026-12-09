@@ -89,6 +89,13 @@
   box-shadow: 0 0 0 1px #fff;
 }
 
+.skill-slot .level-formula {
+  max-width: calc(100% - 4px);
+  overflow-wrap: anywhere;
+  font-size: 0.75em;
+  font-variant-numeric: tabular-nums;
+}
+
 /* 聖靈召喚的靈魂充能徽章固定在左下角，和右下角的技能等級分開。 */
 .skill-slot .soul-charge {
   position: absolute;

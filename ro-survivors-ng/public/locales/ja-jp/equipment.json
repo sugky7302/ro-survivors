@@ -2876,6 +2876,8 @@
     "unequip": "外す"
   },
   "affix": {
+    "skillLevelV1Omitted": "互換セーブではスキルの有効レベル効果が省略されます。",
+    "skillLevel": "{skill} 有効レベル +1（習得後に有効）",
     "markerLegend": "◆ 固定属性 · ◇ ランダム属性",
     "area": "範囲",
     "armor": "アーマー",

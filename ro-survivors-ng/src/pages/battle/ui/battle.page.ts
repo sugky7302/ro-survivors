@@ -648,7 +648,9 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     this.compactDrops.set(readCompactDrops(this.storage));
     const replayId = query.get('replayId');
     const replay = replayId ? findLocalTowerReplay(this.storage, replayId) : undefined;
-    if (replay?.affixPoolRules !== undefined && replay.affixPoolRules !== 1) {
+    if ((replay?.affixPoolRules !== undefined && replay.affixPoolRules !== 1) ||
+        (replay?.skillLevelAffixRules !== undefined &&
+          (replay.skillLevelAffixRules !== 1 || replay.affixPoolRules !== 1))) {
       this.error.set('battle.loot.replayNeedsNewerVersion');
       return;
     }
@@ -796,6 +798,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         deityCombatRules: replay.deityCombatRules === 1,
         bossLootRules: replay.bossLootRules === 1,
         affixPoolRules: replay.affixPoolRules === 1,
+        skillLevelAffixRules: replay.skillLevelAffixRules === 1,
         affixLoadout: replay.affixLoadout,
         zeroDamageSkillRules: replay.zeroDamageSkillRules === 1,
         meatPickupRules: replay.meatPickupRules === 1,
@@ -1569,6 +1572,10 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         const icon = slot.isBasic
           ? this.basicAttackIcon(player)
           : (spec && this.manifest ? (resolveManifestIconUrl(this.manifest, spec.icon) ?? '') : '');
+        const level = slot.gearLevel;
+        const levelFormula = level
+          ? [level.run, ...(level.shared ? [level.shared] : []), level.gear].join('+') + '=' + level.effective
+          : undefined;
         return {
           id: slot.id,
           nameKey: spec?.name ?? slot.id,
@@ -1577,6 +1584,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
           maxCooldownMs: slot.maxCooldownMs,
           isBasic: slot.isBasic,
           level: slot.level,
+          ...(levelFormula && { levelFormula }),
           ...(slot.id === 'soul_strike' && (state.soulCharge ?? 0) > 0
             ? { soulCharge: state.soulCharge! } : {}),
           tooltip: {
@@ -1612,6 +1620,14 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     const signedPct = (value: number) => (value >= 0 ? '+' : '−') + percent(Math.abs(value));
     const seconds = (value: number) => format(value, 2) + ' s';
     const rows: SkillTooltipRow[] = [];
+    if (info.gearLevel) {
+      const { run, shared, gear, effective, capped } = info.gearLevel;
+      rows.push({
+        label: 'battle.skillLevel.label',
+        value: this.label(shared ? 'battle.skillLevel.sharedSummary' : 'battle.skillLevel.summary', { run, shared, gear, effective }),
+      });
+      if (capped) rows.push({ label: 'battle.skillLevel.label', value: this.label('battle.skillLevel.capped') });
+    }
     if (info.damagePerHit > 0) rows.push({ label: 'battle.ui.damagePerHit', value: '~' + format(info.damagePerHit, 0) });
     rows.push({ label: 'battle.damage.totalDamage', value: signedPct(info.damageBonus) });
     const cdReduction = info.baseCooldownMs > 0 ? info.cooldownMs / info.baseCooldownMs - 1 : 0;
@@ -2450,6 +2466,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
           ...(this.state?.chestRerollRules && { chestRerollRules: 1 as const }),
           ...(this.state?.deityCombatRules && { deityCombatRules: 1 as const }),
           ...(this.state?.bossLootRules && { bossLootRules: 1 as const }),
+          ...(this.state?.skillLevelAffixRules && { skillLevelAffixRules: 1 as const }),
           ...(this.state?.affixPoolRules && {
             affixPoolRules: 1 as const,
             affixLoadout: this.simulator?.toSnapshot().affixLoadout,

@@ -555,6 +555,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private bossLootRules = true;
   /** 依新局、快照或重播版本決定一般裝備池。 */
   private affixPoolRules = true;
+  /** 新局使用有效等級詞綴，舊局依存檔版本決定。 */
+  private skillLevelAffixRules = true;
   /** 新局的入場裝備供續玩及重播重用。 */
   private affixLoadout?: NonNullable<RunSnapshotV1['affixLoadout']>;
   /** 是否讓原作 0 傷害技能不套用 14 點退回傷害；舊續玩與舊重播為 false。 */
@@ -567,6 +569,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
   /** 初始化一局獨立戰鬥，重設前一局的選取設定。 */
   init(config: BattleInitConfig): BattleState {
     this.affixPoolRules = config.affixPoolRules !== false;
+    this.skillLevelAffixRules = this.affixPoolRules && config.skillLevelAffixRules !== false;
     const locked = this.affixPoolRules ? config.affixLoadout : undefined;
     const lockedGear = locked?.gear.filter(isGearInstance);
     if (locked && lockedGear && lockedGear.length === locked.gear.length) {
@@ -1234,7 +1237,11 @@ export class DefaultBattleSimulator implements BattleSimulator {
       revivesLeft: Math.max(0, this.stats.revives - this.revivesUsed),
       revivesUsed: this.revivesUsed,
       stats: this.stats,
-      skills: this.skills.map(toPublicSkillSlot),
+      skills: this.skills.map((slot) => {
+        const gearLevel = this.derived.skillLevelSources?.[slot.id]
+          ? sharedSkillUpgrades(slot, this.skills, this.derived).gearLevel : undefined;
+        return toPublicSkillSlot(slot, gearLevel);
+      }),
       passives: { ...this.passiveRanks },
       runItems: this.toItemKeyedRunItems(),
       runItemSlots: this.toPublicRunItemSlots(),
@@ -1301,6 +1308,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       ...(this.deityCombatRules && { deityCombatRules: true as const }),
       ...(this.bossLootRules && { bossLootRules: true as const }),
       ...(this.affixPoolRules && { affixPoolRules: true as const }),
+      ...(this.skillLevelAffixRules && { skillLevelAffixRules: true as const }),
       ...(this.zeroDamageSkillRules && { zeroDamageSkillRules: true as const }),
       ...(this.config.meatPickupRules !== false && { meatPickupRules: true as const }),
       ...(this.soulCharge > 0 && { soulCharge: this.soulCharge }),
@@ -2036,6 +2044,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         ...(this.deityCombatRules && { deityCombatRules: 1 as const }),
         ...(this.bossLootRules && { bossLootRules: 1 as const }),
         ...(this.affixPoolRules && { affixPoolRules: 1 as const, affixLoadout: this.affixLoadout }),
+        ...(this.skillLevelAffixRules && { skillLevelAffixRules: 1 as const }),
         ...(this.zeroDamageSkillRules && { zeroDamageSkillRules: 1 as const }),
         ...(this.config.meatPickupRules !== false && { meatPickupRules: 1 as const }),
         ...(this.soulCharge > 0 && { soulCharge: this.soulCharge }),
@@ -2197,6 +2206,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       deityCombatRules: snap.deityCombatRules === 1,
       bossLootRules: snap.bossLootRules === 1,
       affixPoolRules: snap.affixPoolRules === 1,
+      skillLevelAffixRules: snap.skillLevelAffixRules === 1,
       affixLoadout: snap.affixLoadout,
       zeroDamageSkillRules: snap.zeroDamageSkillRules === 1,
       meatPickupRules: snap.meatPickupRules === 1,
@@ -2673,6 +2683,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       agiDexBuff: this.getBuffSnapshot().agiDex,
       overflowRules: this.overflowRules,
       forgeSkillRules: this.config.forgeSkillRules,
+      skillLevelAffixRules: this.skillLevelAffixRules,
       easyMode: this.difficulty.easy === 1,
       expandedContent: this.expandedContent,
       secondJobSkillRules: this.secondJobSkillRules,
@@ -5485,6 +5496,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
             tier: this.waveState.script.stageTier,
             itemLevel: Math.max(1, this.level),
             affixPoolRules: this.affixPoolRules ? 1 : undefined,
+            skillLevelAffixRules: this.skillLevelAffixRules ? 1 : undefined,
             rng: this.rng,
           });
           this.lootGear.push(gear);

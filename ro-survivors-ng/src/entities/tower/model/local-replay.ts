@@ -129,6 +129,7 @@ export function parseLocalTowerReplays(raw: string | null): readonly LocalTowerR
         typeof item['id'] !== 'string' ||
         typeof item['characterId'] !== 'string' ||
         (item['affixPoolRules'] !== undefined && !nonNegativeInteger(item['affixPoolRules'])) ||
+        (item['skillLevelAffixRules'] !== undefined && !nonNegativeInteger(item['skillLevelAffixRules'])) ||
         (item['affixLoadout'] !== undefined && !isLoadoutRecord(item['affixLoadout'])) ||
         typeof item['characterName'] !== 'string' ||
         typeof item['job'] !== 'string' ||
@@ -165,6 +166,7 @@ export function parseLocalTowerReplays(raw: string | null): readonly LocalTowerR
         ...(item['damagePotionRules'] === 1 ? { damagePotionRules: 1 } : {}),
         ...(item['deityCombatRules'] === 1 ? { deityCombatRules: 1 } : {}),
         ...(nonNegativeInteger(item['affixPoolRules']) ? { affixPoolRules: item['affixPoolRules'] } : {}),
+        ...(nonNegativeInteger(item['skillLevelAffixRules']) ? { skillLevelAffixRules: item['skillLevelAffixRules'] } : {}),
         ...(item['chestRerollRules'] === 1 ? { chestRerollRules: 1 } : {}),
         ...(isLoadoutRecord(item['affixLoadout']) ? { affixLoadout: item['affixLoadout'] } : {}),
         ...(item['bossLootRules'] === 1 ? { bossLootRules: 1 } : {}),

@@ -202,6 +202,7 @@ export interface SkillExecutionHost {
 }
 
 export interface SkillUpgrades {
+  readonly gearLevel?: import('./battle-state').BattleSkillLevelBreakdown;
   readonly rank: number;
   readonly up: BattleSkillModDelta;
 }

@@ -270,6 +270,7 @@ export function rollDroppedGearInstance(params: {
   readonly tier: StageTier;
   readonly itemLevel: number;
   readonly affixPoolRules?: 1;
+  readonly skillLevelAffixRules?: 1;
   readonly rng: () => number;
 }): GearInstance {
   const clampedQuality = Math.max(0, Math.min(RarityIndex.Relic, Math.round(params.quality))) as RarityIndex;
@@ -280,7 +281,7 @@ export function rollDroppedGearInstance(params: {
   if (pilot) return pilot;
   const itemTier: ItemTier = params.tier;
   const affixes = params.affixPoolRules === 1
-    ? rollSlotDropAffixes(params.itemId, clampedQuality, itemTier, params.rng)
+    ? rollSlotDropAffixes(params.itemId, clampedQuality, itemTier, params.rng, params.skillLevelAffixRules)
     : rollLegacyDropAffixes(params.itemId, clampedQuality, itemTier, params.rng);
 
   // 傳說（quality >= 4）額外附帶基礎普攻／技能詞綴

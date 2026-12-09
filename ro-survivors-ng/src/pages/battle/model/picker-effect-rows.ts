@@ -214,12 +214,33 @@ export function pickerSkillEffects(
     return pickerRunItemEffects(choice, preview.player, translate, locale);
   }
   if (choice.kind === BattlePickerChoiceKind.NewSkill && preview?.skill) {
-    return { effectRows: newSkillRows(preview.skill.after, translate, locale), lines: [] };
+    return {
+      effectRows: newSkillRows(preview.skill.after, translate, locale),
+      lines: preview.skill.after.gearLevel ? [translate('battle.skillLevel.waiting')] : [],
+    };
   }
   const effectRows: StatDeltaRow[] = [];
   const deity = choice.kind === BattlePickerChoiceKind.Deity;
   const rank = Math.max(1, Number(choice.descriptionArgs?.['n']) || 1);
   const lines = deity ? [...deityEffectTexts(choice.targetId, rank, translate, true)] : [];
+  const beforeSkill = preview?.skill?.before;
+  const afterSkill = preview?.skill?.after;
+  if (beforeSkill?.gearLevel && afterSkill?.gearLevel && beforeSkill.gearLevel.effective !== afterSkill.gearLevel.effective) {
+    lines.push(translate('battle.skillLevel.preview', {
+      before: beforeSkill.gearLevel.effective, after: afterSkill.gearLevel.effective,
+    }));
+    const hitsKey = 'skill.tooltip.hitsPerTarget';
+    const before = detailValue(beforeSkill, hitsKey);
+    const after = detailValue(afterSkill, hitsKey);
+    if (before !== undefined && after !== undefined && before !== after) {
+      effectRows.push({
+        label: translate(hitsKey),
+        current: formatStatValue(before, locale),
+        after: formatStatValue(after, locale),
+        amount: formatSignedStatValue(after - before, locale),
+      });
+    }
+  }
   const upgrades = deity ? deityUpgradeParts(choice, rank) : upgradeParts(choice);
   const spec = ACTIVE_SKILL_SPECS[choice.targetId];
   const speed = spec?.type === SkillType.Orbit ? 'orbitSpeed' : 'projSpeed';

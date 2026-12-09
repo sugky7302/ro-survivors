@@ -36,9 +36,14 @@
             <ul>
               @for (entry of differences(); track entry.uid) {
                 <li>{{ ('equipment.' + entry.itemId + '.name') | translate }} ·
-                  {{ 'equipment.forge.exportDifference' | translate:
-                    { before: entry.fromQuality, after: entry.toQuality, old: entry.fromRefine, next: entry.toRefine,
-                      cards: entry.cards, jewels: entry.jewels, affixes: entry.affixes } }}</li>
+                  @if (entry.omittedSkillLevel) {
+                    {{ 'equipment.affix.skillLevelV1Omitted' | translate }}
+                  } @else {
+                    {{ 'equipment.forge.exportDifference' | translate:
+                      { before: entry.fromQuality, after: entry.toQuality, old: entry.fromRefine, next: entry.toRefine,
+                        cards: entry.cards, jewels: entry.jewels, affixes: entry.affixes } }}
+                  }
+                </li>
               }
             </ul>
           </details>

@@ -1,4 +1,12 @@
 {
+  "skillLevel": {
+    "label": "有效等級",
+    "summary": "局內 {run} + 裝備 {gear} = {effective}",
+    "sharedSummary": "局內 {run} + 共享 {shared} + 裝備 {gear} = {effective}",
+    "capped": "已達裝備上限",
+    "waiting": "取得後生效",
+    "preview": "有效 Lv {before} → {after}"
+  },
   "multiCast": {
     "triple": "三重",
     "quadruple": "四重"

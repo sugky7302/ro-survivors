@@ -2876,6 +2876,8 @@
     "unequip": "Unequip"
   },
   "affix": {
+    "skillLevelV1Omitted": "The compatible save omits the effective skill level affix.",
+    "skillLevel": "{skill} effective level +1 (after learning)",
     "markerLegend": "◆ Fixed attributes · ◇ Random attributes",
     "area": "Area",
     "armor": "Armor",

@@ -2876,6 +2876,8 @@
     "unequip": "卸下"
   },
   "affix": {
+    "skillLevelV1Omitted": "相容存檔會省略指定技能有效等級詞綴。",
+    "skillLevel": "{skill} 有效等級 +1（取得後生效）",
     "markerLegend": "◆ 固定屬性 · ◇ 隨機屬性",
     "area": "範圍",
     "armor": "護甲",

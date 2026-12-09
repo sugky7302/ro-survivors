@@ -3,8 +3,9 @@
  * 不依賴其他 entity slice，不存取全域 DOM / localStorage。
  */
 
+import { isSkillLevelTarget } from './skill-level-affix.rules';
 import { AFFIX_SLOT_DATA, SLOT_AFFIX_EFFECTS } from './affix-slots.data';
-import { LegacyAffixStat as LegacyStat, SlotAffixStat } from './item-identifiers';
+import { LegacyAffixStat as LegacyStat, SlotAffixStat, SKILL_LEVEL_AFFIX } from './item-identifiers';
 import { EQUIPMENT_CATALOG, RARE_IMPLICIT_DEFINITIONS, RARE_IMPLICIT_MAP } from './equipment';
 import {
   AFFIX_SLOTS_BY_RARITY,
@@ -266,6 +267,7 @@ export function areAffixesValid(affixes: readonly GearAffix[] | undefined): bool
   return affixes.every(
     (affix) =>
       affix.stat === 'skill' ||
+      (affix.stat === SKILL_LEVEL_AFFIX && affix.value === 1 && isSkillLevelTarget(affix.skill)) ||
       affix.stat === BASIC_ATTACK_SKILL_ID ||
       isPrimaryAffixStat(affix.stat) ||
       isSecondaryAffixStat(affix.stat) ||

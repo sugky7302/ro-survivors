@@ -66,6 +66,7 @@ import type {
   BattleCastVisual,
   BattlePlayerStats,
   BattleSkillModDelta,
+  BattleSkillLevelBreakdown,
   BattleSkillSlotState,
   BattleSkillTooltipStats,
   BattleSkillUpgradeEntry,
@@ -131,12 +132,13 @@ export function createRuntimeSkillSlot(skillId: string, isBasic: boolean): Runti
 }
 
 /** 轉換為公開唯讀 BattleSkillSlotState */
-export function toPublicSkillSlot(slot: RuntimeSkillSlot): BattleSkillSlotState {
+export function toPublicSkillSlot(slot: RuntimeSkillSlot, gearLevel?: BattleSkillLevelBreakdown): BattleSkillSlotState {
   const spec = ACTIVE_SKILL_SPECS[slot.id];
   return {
     id: slot.id,
     isBasic: slot.isBasic,
     level: slot.level,
+    ...(gearLevel && { gearLevel }),
     cooldownMs: Math.max(0, Math.round(slot.cooldownMs)),
     maxCooldownMs: Math.max(1, Math.round(slot.maxCooldownMs)),
     ...(slot.castingMs > 0 ? {
@@ -188,7 +190,30 @@ const LIGHTNING_FALLBACK_RANGE = 450;
 
 const ELEMENT_BOLTS = ['firebolt', 'coldbolt', 'lightning'] as const;
 
+/** 先合併局內箭術，再套用指定技能最多 +1 的裝備等級。 */
 export function sharedSkillUpgrades(
+  slot: RuntimeSkillSlot,
+  skills: readonly RuntimeSkillSlot[],
+  derived: BattleDerivedPower,
+): SkillUpgrades {
+  const shared = sharedRunSkillUpgrades(slot, skills, derived);
+  const sources = derived.skillLevelSources?.[slot.id] ?? 0;
+  if (slot.isBasic || sources < 1 || slot.level < 1) return shared;
+  return {
+    ...shared,
+    rank: shared.rank + 1,
+    gearLevel: {
+      run: slot.level,
+      shared: shared.rank - slot.level,
+      gear: 1,
+      effective: shared.rank + 1,
+      capped: sources > 1,
+    },
+  };
+}
+
+/** 按當前天賦合併已取得箭術的局內等級和既有修飾。 */
+function sharedRunSkillUpgrades(
   slot: RuntimeSkillSlot,
   skills: readonly RuntimeSkillSlot[],
   derived: BattleDerivedPower,
@@ -382,7 +407,7 @@ export function skillTooltipStats(
 ): BattleSkillTooltipStats | undefined {
   const spec = getActiveSkillSpec(slot.id);
   if (!spec) return undefined;
-  const { rank, up } = sharedSkillUpgrades(slot, skills, derived);
+  const { rank, up, gearLevel } = sharedSkillUpgrades(slot, skills, derived);
   const mods = computeEffectiveSkillMod(slot, spec, stats, derived, easyMode, up);
   const attack = overflowRules && slot.isBasic
     ? basicAttackOverflow(rawSkillCooldownMs(spec, stats, buffs, mods.cdBonus)) : undefined;
@@ -391,6 +416,7 @@ export function skillTooltipStats(
   const reach = mods.reachFactor * stats.reachMult;
   const castSeconds = castTimeSeconds(skillBaseCastTime(spec), spec.castKind, stats.dex, stats.castHaste);
   return {
+    ...(gearLevel && { gearLevel }),
     damagePerHit: Math.max(0, spec.dmgBase * totalDamageFactor),
     damageBonus: totalDamageFactor - 1,
     cooldownMs: attack?.cooldownMs ?? computeSkillCooldownMs(slot, spec, stats, derived, buffs, easyMode, up),

@@ -88,3 +88,6 @@ export const SlotAffixStat = {
 } as const;
 /** 由 SlotAffixStat 常數取得可用值。 */
 export type SlotAffixStat = (typeof SlotAffixStat)[keyof typeof SlotAffixStat];
+
+/** 普通裝備的指定技能有效等級詞條。 */
+export const SKILL_LEVEL_AFFIX = 'skillLevel';

@@ -1,9 +1,10 @@
 import { AFFIX_SLOT_DATA } from './affix-slots.data';
 import { EQUIPMENT_CATALOG } from './equipment';
 import { getAffixStatEffects, getGearBaseBonuses, getRareImplicitEffects, getSlotDropAffixValue } from './equipment.rules';
-import { GearSlotKind, PrimaryAffixStat } from './item-identifiers';
+import { GearSlotKind, PrimaryAffixStat, SKILL_LEVEL_AFFIX } from './item-identifiers';
 import { AFFIX_SLOTS_BY_RARITY, PIERCE_ELIGIBLE_WEAPON_TYPES } from './rarity';
 import { MAGIC_WEAPON_TYPES } from './refine';
+import { gearSkillLevelTargets, type SkillLevelTarget } from './skill-level-affix.rules';
 import type { AffixStatKey, EquipmentDefinition, GearAffix, ItemTier, RarityIndex } from './types';
 
 /** 遠程武器沿底材類型偏重 DEX 與 AGI。 */
@@ -13,6 +14,7 @@ const DEX_WEAPON_TYPES = new Set(['활', '권총', '라이플', '샷건', '수�
 interface WeightedAffix {
   readonly stat: AffixStatKey;
   readonly weight: number;
+  readonly skill?: SkillLevelTarget;
 }
 
 /** 取得底材所屬的主屬性偏重。 */
@@ -40,12 +42,22 @@ function weightedPick(pool: readonly WeightedAffix[], rng: () => number, itemId:
   return pool[pool.length - 1]!;
 }
 
+/** 以總權重 2 加入指定技能詞條族，族內目標平分權重。 */
+function withSkillLevelFamily(pool: readonly WeightedAffix[], targets: readonly SkillLevelTarget[]): readonly WeightedAffix[] {
+  if (targets.length === 0) return pool;
+  return [
+    ...pool.map((entry) => ({ ...entry, weight: entry.weight * targets.length })),
+    ...targets.map<WeightedAffix>((skill) => ({ stat: SKILL_LEVEL_AFFIX, skill, weight: 2 })),
+  ];
+}
+
 /** 產生同品質的一般掉落詞綴。保留有效欄數與擲骰順序。 */
 export function rollSlotDropAffixes(
   itemId: number,
   quality: RarityIndex,
   tier: ItemTier,
   rng: () => number,
+  skillLevelAffixRules?: 1,
 ): GearAffix[] {
   const item = EQUIPMENT_CATALOG[itemId];
   if (!item) throw new Error(`找不到部位詞綴的裝備底材 ${itemId}。`);
@@ -62,6 +74,7 @@ export function rollSlotDropAffixes(
   const eligible = (pool: readonly WeightedAffix[]) => pool.filter((entry) =>
     !used.has(effectKey(entry)) && (entry.stat !== 'pierce' || canPierce));
   const affixes: GearAffix[] = [];
+  const skillTargets = skillLevelAffixRules === 1 ? gearSkillLevelTargets(itemId, quality) : [];
 
   for (const position of slots) {
     let pool = eligible(position === 3 ? slot.third : position === 4 ? slot.fourth : primary);
@@ -70,7 +83,11 @@ export function rollSlotDropAffixes(
       const fourth = eligible(slot.fourth);
       if (fourth.length === 1) pool = pool.filter((entry) => effectKey(entry) !== effectKey(fourth[0]!));
     }
-    const entry = weightedPick(pool, rng, itemId, position);
+    const entry = weightedPick(position === 4 ? withSkillLevelFamily(pool, skillTargets) : pool, rng, itemId, position);
+    if (entry.stat === SKILL_LEVEL_AFFIX && entry.skill) {
+      affixes.push({ stat: entry.stat, value: 1, skill: entry.skill });
+      continue;
+    }
     const value = getSlotDropAffixValue(entry.stat, tier);
     if (value === undefined) throw new Error(`未定義部位詞綴數值 ${entry.stat}。`);
     used.add(effectKey(entry));

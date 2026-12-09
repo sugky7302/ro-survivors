@@ -37,6 +37,7 @@ import {
   getGearStatEffects,
   getGearAffixRefineMultiplier,
   getSkillDamageAffixes,
+  readGearSkillLevelAffix,
   isTwoHandedWeapon,
   type GearAffix,
 } from '@entities/item';
@@ -126,6 +127,8 @@ export interface BattleDerivedPower {
   readonly ext: Readonly<Record<string, number>>;
   /** 天賦附加的技能命中效果表（對應 bundle `loadout.mods[skill].hit`） */
   readonly skillHitMods: Readonly<Record<string, SkillHitFlags>>;
+  /** 依目標技能保存合法的入場詞綴來源數。 */
+  readonly skillLevelSources?: Readonly<Record<string, number>>;
 }
 
 /** 查詢天賦擴充數值（精確對應原作 `ie(t, "name")`） */
@@ -167,6 +170,7 @@ export interface ComputeStatsInput {
   readonly secondJobSkillRules?: boolean;
   /** 舊快照續玩時保留原規則。 */
   readonly forgeSkillRules?: boolean;
+  readonly skillLevelAffixRules?: boolean;
   readonly character: Character;
   readonly stash: AccountStash;
   readonly pets?: PetCollection;
@@ -703,6 +707,7 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
   const jobLineage = getJobLineage(activeJobId);
   const useForgeSkillRules = input.forgeSkillRules !== false && equipped.some(({ instance }) => readForgeState(instance));
   const forgeSkillAffixes: ForgeSkillEffect[] = [];
+  const skillLevelSources: Record<string, number> = {};
   const equippedCardIds: number[] = [];
   for (const { instance } of equipped) {
     const def = getEquipmentById(instance.itemId);
@@ -718,6 +723,9 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
     for (const eff of getGearStatEffects(instance)) {
       applyStatDelta(stats, eff.stat, eff.value);
     }
+
+    const levelTarget = input.skillLevelAffixRules && readGearSkillLevelAffix(instance);
+    if (levelTarget) skillLevelSources[levelTarget] = (skillLevelSources[levelTarget] ?? 0) + 1;
 
     // 3d. 技能／普攻傷害詞綴（受精煉倍率）
     const refineMult = getGearAffixRefineMultiplier(instance);
@@ -1147,6 +1155,7 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
     activeJobId,
     ext,
     skillHitMods,
+    ...(Object.keys(skillLevelSources).length && { skillLevelSources }),
   };
 
   const {

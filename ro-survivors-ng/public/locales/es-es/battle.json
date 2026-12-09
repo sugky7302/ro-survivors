@@ -1,4 +1,12 @@
 {
+  "skillLevel": {
+    "label": "Nivel efectivo",
+    "summary": "Partida {run} + Equipo {gear} = {effective}",
+    "sharedSummary": "Partida {run} + Compartido {shared} + Equipo {gear} = {effective}",
+    "capped": "Límite de equipo alcanzado",
+    "waiting": "Se activa al aprenderla",
+    "preview": "Nv. efectivo {before} → {after}"
+  },
   "multiCast": {
     "triple": "Triple lanzamiento",
     "quadruple": "Cuádruple lanzamiento"

@@ -1,4 +1,12 @@
 {
+  "skillLevel": {
+    "label": "Effective level",
+    "summary": "Run {run} + Gear {gear} = {effective}",
+    "sharedSummary": "Run {run} + Shared {shared} + Gear {gear} = {effective}",
+    "capped": "Equipment bonus capped",
+    "waiting": "Active after learning",
+    "preview": "Effective Lv {before} → {after}"
+  },
   "multiCast": {
     "triple": "Triple Cast",
     "quadruple": "Quadruple Cast"

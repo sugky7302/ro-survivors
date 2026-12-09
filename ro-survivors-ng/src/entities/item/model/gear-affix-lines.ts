@@ -14,6 +14,8 @@ import { ForgeSkillEffectKind } from './forge-skill-effect';
 import { FORGE_QUALITIES } from './forge.data';
 import { forgeQualityAt, readForgeState } from './forge.rules';
 import { getRefineMultiplier } from './refine.rules';
+import { SKILL_LEVEL_AFFIX } from './item-identifiers';
+import { isSkillLevelTarget, SKILL_LEVEL_NAMES } from './skill-level-affix.rules';
 import type { GearAffix } from './types';
 import type { Translator } from '@shared/lib/i18n/catalog';
 
@@ -225,6 +227,9 @@ function formatAffix(
   translate: Translator,
   skillName?: (skillId: string) => string,
 ): string {
+  if (affix.stat === SKILL_LEVEL_AFFIX && affix.value === 1 && isSkillLevelTarget(affix.skill)) {
+    return translate('equipment.affix.skillLevel', { skill: translate(SKILL_LEVEL_NAMES[affix.skill]) });
+  }
   const forgeText = formatForgeSkillAffix(affix, translate);
   if (forgeText) return forgeText;
   if (affix.stat === 'skill' && affix.skill) {

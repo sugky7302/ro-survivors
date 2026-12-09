@@ -3209,6 +3209,8 @@
     "unequip": "Quitar"
   },
   "affix": {
+    "skillLevelV1Omitted": "El archivo compatible omite el afijo de nivel efectivo de habilidad.",
+    "skillLevel": "{skill}: nivel efectivo +1 (tras aprenderla)",
     "markerLegend": "◆ Atributos fijos · ◇ Atributos aleatorios",
     "area": "Área",
     "armor": "Armadura",

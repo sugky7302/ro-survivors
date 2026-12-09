@@ -2876,6 +2876,8 @@
     "unequip": "Desequipar"
   },
   "affix": {
+    "skillLevelV1Omitted": "O arquivo compatível omite o afixo de nível efetivo de habilidade.",
+    "skillLevel": "{skill}: nível efetivo +1 (após aprender)",
     "markerLegend": "◆ Atributos fixos · ◇ Atributos aleatórios",
     "area": "Área",
     "armor": "Armadura",

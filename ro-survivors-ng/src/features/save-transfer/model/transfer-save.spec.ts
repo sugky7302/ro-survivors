@@ -7,7 +7,7 @@ import {
 } from '@entities/save-game';
 import type { ProgressKey } from '@entities/save-game';
 import type { StoragePort } from '@shared/lib/storage';
-import { createFullTransferSave, createTransferSave, readTransferSave, transferBackup } from './transfer-save';
+import { createFullTransferSave, createTransferSave, previewTransferSave, readTransferSave, transferBackup } from './transfer-save';
 
 const now = new Date('2026-12-01T06:02:03Z');
 const legacyCharacter = {
@@ -36,6 +36,20 @@ function memory(entries: Map<string, string>): StoragePort {
 }
 
 describe('v1 存檔傳輸', () => {
+  it('指定技能有效等級保留於單機備份，相容副本省略並列出差異', () => {
+    const ordinary = { stat: 'int', value: 2 };
+    const skillLevel = { stat: 'skillLevel', skill: 'lightning', value: 1 };
+    const gear = { uid: 'staff', itemId: 1604, quality: 3, cards: [null], affixPoolRules: 1, affixes: [ordinary, skillLevel] };
+    const accountKey = 'ro-survivors.account.v1';
+    const storage = memory(new Map([[accountKey, JSON.stringify({ inventory: [gear] })]]));
+    const full = createFullTransferSave(storage, now);
+    expect(readTransferSave(JSON.stringify(full)).data[accountKey]).toMatchObject({ inventory: [gear] });
+    const compatible = previewTransferSave(storage, now);
+    expect(compatible.save.data[accountKey]).toMatchObject({ inventory: [{ ...gear, affixes: [ordinary] }] });
+    expect(compatible.differences).toMatchObject([{ uid: 'staff', omittedSkillLevel: true, affixes: 1 }]);
+    expect(JSON.parse(storage.read(accountKey)!)).toMatchObject({ inventory: [gear] });
+  });
+
   it('完整備份保留試煉標記。原作 v1 省略標記並保留二轉職業', () => {
     const hero = { ...legacyCharacter, job: 'knight', promotion: 'knight', promotionTrialClaimed: true };
     const source = memory(new Map([[SAVE_CHARACTERS_KEY, JSON.stringify([hero])]]));

@@ -176,3 +176,7 @@ export { WIND_FEATHER_SKILLS, activeRuneWord, collectRuneEffects, equippedRuneWo
   matchRuneWord, possibleRuneWords, type RuneWordSelection, type WindFeatherSkill } from './model/runes.rules';
 
 export { rollSlotDropAffixes } from './model/affix-slots.rules';
+export {
+  readGearSkillLevelAffix, type SkillLevelTarget,
+} from './model/skill-level-affix.rules';
+export { SKILL_LEVEL_AFFIX } from './model/item-identifiers';

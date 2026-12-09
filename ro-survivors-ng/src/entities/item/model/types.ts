@@ -1,4 +1,4 @@
-import type { PrimaryAffixStat, SecondaryAffixStat, LegacyAffixStat, SlotAffixStat } from './item-identifiers';
+import type { PrimaryAffixStat, SecondaryAffixStat, LegacyAffixStat, SlotAffixStat, SKILL_LEVEL_AFFIX } from './item-identifiers';
 /**
  * 裝備實體型別定義。
  * 裝備職業限制沿用公開的職業識別碼。
@@ -46,6 +46,7 @@ export type AffixStatKey =
   | LegacyAffixStat
   | SlotAffixStat
   | ForgeSkillEffectKind
+  | typeof SKILL_LEVEL_AFFIX
   | 'skill'
   | 'basic';
 

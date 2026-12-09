@@ -1,4 +1,12 @@
 {
+  "skillLevel": {
+    "label": "有効レベル",
+    "summary": "ラン中 {run} + 装備 {gear} = {effective}",
+    "sharedSummary": "ラン中 {run} + 共有 {shared} + 装備 {gear} = {effective}",
+    "capped": "装備の上限に達しました",
+    "waiting": "習得後に有効",
+    "preview": "有効Lv {before} → {after}"
+  },
   "multiCast": {
     "triple": "三重詠唱",
     "quadruple": "四重詠唱"

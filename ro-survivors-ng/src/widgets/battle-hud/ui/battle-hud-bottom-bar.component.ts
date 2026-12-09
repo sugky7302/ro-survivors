@@ -34,7 +34,7 @@ import { cooldownProgress, isCooldownReady, type CooldownSample } from '../model
             }
           }
           @if (skill.level != null) {
-            <span class="lvl">{{ skill.level }}</span>
+            <span class="lvl" [class.level-formula]="skill.levelFormula">{{ skill.levelFormula ?? skill.level }}</span>
           }
           @if (skill.soulCharge) {
             <span class="soul-charge" [attr.data-soul-charge]="skill.id"
