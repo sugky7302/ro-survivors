@@ -687,7 +687,7 @@
   "fireArrow": {
     "name": "Flecha de Fogo",
     "tooltipDescription": "Uma flecha de fogo lançada em arco contra o inimigo mais próximo: explode como uma bola de fogo que causa dano e incendeia tudo no impacto, espalhando fogo mais adiante e queimando os inimigos ao redor.",
-    "originalName": "Flecha ígnea"
+    "originalName": "Fire Arrow"
   },
   "firePillar": {
     "name": "Coluna de Fogo",
@@ -792,7 +792,7 @@
   "holySmite": {
     "name": "Golpe Sagrado",
     "tooltipDescription": "Um golpe de maça abençoada contra o inimigo mais próximo: um golpe físico brutal que o atordoa brevemente. Abençoa sua arma para cada inimigo atingido: seus próximos ataques básicos causam +50% de dano e liberam uma onda sagrada que atinge os inimigos ao redor. Requer maça, soqueira ou livro.",
-    "originalName": "Golpe sagrado"
+    "originalName": "Holy Smite"
   },
   "homunculus": {
     "name": "Vanilmirth",
@@ -996,7 +996,7 @@
   "retreat": {
     "name": "Recuo",
     "tooltipDescription": "Você salta para trás, afastando-se do inimigo mais próximo, e ao pousar dispara uma flecha poderosa que atravessa todos em linha reta. Você fica imune a dano por 1,5 s.",
-    "originalName": "Retirada"
+    "originalName": "Retreat"
   },
   "roundhouse": {
     "name": "Rasteira",

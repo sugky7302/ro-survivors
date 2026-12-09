@@ -687,7 +687,7 @@
   "fireArrow": {
     "name": "火焰箭",
     "tooltipDescription": "向最近的敵人拋射火焰箭：如火球般爆炸，對命中範圍內的一切造成傷害並點燃，火花濺射到更外圍燃燒周圍敵人。",
-    "originalName": "Flecha ígnea"
+    "originalName": "Fire Arrow"
   },
   "firePillar": {
     "name": "火柱攻擊",
@@ -792,7 +792,7 @@
   "holySmite": {
     "name": "神聖重擊",
     "tooltipDescription": "對最近的敵人施以受祝福的錘擊：兇猛的物理打擊並使其短暫暈眩。每命中一個敵人就祝福你的武器一次：接下來的普通攻擊傷害 +50%，並釋放擊中周圍的神聖波動。需要鈍器、拳套或書本。",
-    "originalName": "Golpe sagrado"
+    "originalName": "Holy Smite"
   },
   "homunculus": {
     "name": "凡尼米斯",
@@ -996,7 +996,7 @@
   "retreat": {
     "name": "撤退",
     "tooltipDescription": "你向後跳離最近的敵人，落地時射出強力一箭，貫穿直線上的一切。1.5 秒內免疫傷害。",
-    "originalName": "Retirada"
+    "originalName": "Retreat"
   },
   "roundhouse": {
     "name": "轉身踢",

@@ -687,7 +687,7 @@
   "fireArrow": {
     "name": "ファイアーアロー",
     "tooltipDescription": "最も近い敵へ放物線を描く炎の矢を放ちます。火の玉のように炸裂して着弾地点の敵にダメージを与えて炎上させ、さらに外側へ飛び散った炎が周囲の敵を炎上させます。",
-    "originalName": "Flecha ígnea"
+    "originalName": "Fire Arrow"
   },
   "firePillar": {
     "name": "ファイアーピラー",
@@ -792,7 +792,7 @@
   "holySmite": {
     "name": "ホーリースマイト",
     "tooltipDescription": "最も近い敵に祝福されたメイスの一撃を叩き込みます。強烈な物理攻撃で一瞬スタンさせます。命中した敵1体ごとに武器を祝福し、次からの通常攻撃のダメージ+50%、周囲に届く聖なる波動を放ちます。メイス、ナックル、本のいずれかが必要です。",
-    "originalName": "Golpe sagrado"
+    "originalName": "Holy Smite"
   },
   "homunculus": {
     "name": "バニルミルト",
@@ -996,7 +996,7 @@
   "retreat": {
     "name": "リトリート",
     "tooltipDescription": "最も近い敵から後方へ跳び退き、着地と同時に直線上の敵すべてを貫く強力な矢を放ちます。1.5秒間ダメージを受けません。",
-    "originalName": "Retirada"
+    "originalName": "Retreat"
   },
   "roundhouse": {
     "name": "回し蹴り",

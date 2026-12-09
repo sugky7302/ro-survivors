@@ -687,7 +687,7 @@
   "fireArrow": {
     "name": "Fire Arrow",
     "tooltipDescription": "A fire arrow lobbed at the nearest enemy: it bursts like a fireball that damages and burns everything in the impact, and splashes fire further out that burns the enemies around it.",
-    "originalName": "Flecha ígnea"
+    "originalName": "Fire Arrow"
   },
   "firePillar": {
     "name": "Fire Pillar",
@@ -792,7 +792,7 @@
   "holySmite": {
     "name": "Holy Smite",
     "tooltipDescription": "A blessed mace blow to the nearest enemy: a brutal physical hit that stuns it briefly. It blesses your weapon for each enemy it hits: your next basic attacks deal +50% damage and release a holy wave that hits those around. Requires a mace, knuckles or a book.",
-    "originalName": "Golpe sagrado"
+    "originalName": "Holy Smite"
   },
   "homunculus": {
     "name": "Vanilmirth",
@@ -996,7 +996,7 @@
   "retreat": {
     "name": "Retreat",
     "tooltipDescription": "You leap back, away from the nearest enemy, and on landing fire a powerful arrow at it that pierces everything in line. You are immune to damage for 1.5 s.",
-    "originalName": "Retirada"
+    "originalName": "Retreat"
   },
   "roundhouse": {
     "name": "Roundhouse",

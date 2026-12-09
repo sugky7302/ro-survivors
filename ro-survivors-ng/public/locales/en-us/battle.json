@@ -123,7 +123,7 @@
   "pause": {
     "title": "Pause",
     "resume": "Resume",
-    "exitToMenu": "Exit to menu",
+    "suspendAndExit": "Pause and leave (resume later)",
     "exitFloor": "Exit (you continue on this floor)",
     "endAndExit": "Finish and exit",
     "saveAndExitOnce": "Save and exit (only once)"

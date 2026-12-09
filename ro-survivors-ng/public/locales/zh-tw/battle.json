@@ -123,7 +123,7 @@
   "pause": {
     "title": "暫停",
     "resume": "繼續",
-    "exitToMenu": "離開到選單",
+    "suspendAndExit": "暫停並離開（可續玩）",
     "exitFloor": "離開（下次從這一層繼續）",
     "endAndExit": "結束並離開",
     "saveAndExitOnce": "儲存並離開（僅限一次）"

@@ -178,6 +178,30 @@ describe('LevelUpPickerComponent', () => {
     expect(textOf('.pk-slot:nth-child(2) .pk-lines')).toBe('+3% 傷害');
   });
 
+  it('火焰箭、神聖重擊與撤退在五種語系共用英文原名', async () => {
+    const names = [
+      ['fire_arrow', 'fireArrow', 'Fire Arrow'],
+      ['holy_smite', 'holySmite', 'Holy Smite'],
+      ['retreat', 'retreat', 'Retreat'],
+    ] as const;
+    const choices = names.map(([id, key]) => ({
+      id: 'new:' + id, titleKey: `skill.${key}.name`, descriptionKey: 'skill.picker.newSkill', icon: id,
+    }));
+    const { fixture, root } = await openPicker({ ...picker(), choices });
+    const i18n = TestBed.inject(TranslateService);
+    for (const locale of ['zh-TW', 'en', 'es', 'pt-BR', 'ja']) {
+      await i18n.setLocale(locale);
+      fixture.detectChanges();
+      const cards = [...root.querySelectorAll('.pk-card')];
+      for (const [index, [, key, english]] of names.entries()) {
+        expect(i18n.translate(`skill.${key}.originalName`)).toBe(english);
+        const title = cards[index].querySelector('.pk-name')!.textContent?.trim();
+        const subtitle = cards[index].querySelector('.pk-sub')?.textContent;
+        if (title !== english) expect(subtitle).toContain(`(${english})`);
+      }
+    }
+  });
+
   it('五種語系的新學箭術卡使用更新後的共用技能說明', async () => {
     const bolts = [
       { id: 'firebolt', name: 'skill.firebolt.name' },

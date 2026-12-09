@@ -90,7 +90,6 @@ export class ChatLogComponent {
 
   /** 離開輸入狀態並交還鍵盤。由滑鼠送出時，焦點也可能在送出按鈕上。 */
   endTyping(): void {
-    if (!this.typing()) return;
     this.typing.set(false);
     const composer = this.input()?.nativeElement;
     const focused = composer?.ownerDocument.activeElement;
@@ -173,15 +172,12 @@ export class ChatLogComponent {
     }
   }
 
-  /** 純文字以一般訊息顯示。命令解析結果與說明進入系統頻道。 */
+  /** 送出時先交還鍵盤。一般訊息和命令結果分別進入對應頻道。 */
   protected submit(event: SubmitEvent): void {
     event.preventDefault();
     const value = this.text().trim();
-    // 使用者 2026-12-09：空白輸入按 Enter 會停用輸入框（再按一次 Enter 才重新啟用）。
-    if (!value) {
-      this.endTyping();
-      return;
-    }
+    this.endTyping();
+    if (!value) return;
     this.text.set('');
     const composer = this.input()?.nativeElement;
     if (composer) composer.value = '';

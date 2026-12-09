@@ -9,11 +9,11 @@ export function isTowerFloorMode(floorsNext: number | null | undefined): boolean
   return floorsNext !== null && floorsNext !== undefined;
 }
 
-/** 原作 btn-quit 文字。 */
-export function pauseQuitLabel(endless: boolean, floorMode: boolean, saveUsed: boolean): string {
-  if (!endless) return 'battle.pause.exitToMenu';
-  if (floorMode) return 'battle.pause.exitFloor';
-  return saveUsed ? 'battle.pause.endAndExit' : 'battle.pause.saveAndExitOnce';
+/** 依實際退出動作選擇按鈕文字。樓層模式會保留目前樓層的進度。 */
+export function pauseQuitLabel(endless: boolean, floorMode: boolean, saveUsed: boolean, canSuspend: boolean): string {
+  if (endless && floorMode) return 'battle.pause.exitFloor';
+  if (pauseQuitAction(endless, floorMode, saveUsed, canSuspend) === 'abort') return 'battle.pause.endAndExit';
+  return endless ? 'battle.pause.saveAndExitOnce' : 'battle.pause.suspendAndExit';
 }
 
 export type PauseQuitAction = 'abort' | 'suspend';

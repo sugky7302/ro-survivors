@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ChatChannel, ChatLog } from '@entities/chat-log';
+import { PlayerPreferencesRepository } from '@entities/player-settings';
 import { useLocaleFixtures } from '@shared/lib/i18n/testing';
 import { describe, expect, it } from 'vitest';
 import { ChatLogComponent } from './chat-log.component';
@@ -44,7 +45,7 @@ describe('聊天視窗輸入狀態（使用者 2026-12-09）', () => {
     expect(input.disabled).toBe(false);
   });
 
-  it('有內容時送出訊息並保持輸入狀態；Esc 離開輸入狀態', async () => {
+  it('送出一般訊息後關閉輸入，再啟用時可用 Esc 離開', async () => {
     const { fixture, root, log } = await open();
     log.collapse(false);
     log.select(ChatChannel.General);
@@ -60,7 +61,12 @@ describe('聊天視窗輸入狀態（使用者 2026-12-09）', () => {
     fixture.detectChanges();
 
     expect(log.linesForTab().some((line) => line.text === 'hello')).toBe(true);
-    expect(root.querySelector('.chat-panel')!.classList.contains('typing')).toBe(true);
+    expect(input.disabled).toBe(true);
+    expect(document.activeElement).not.toBe(input);
+    await fixture.whenStable();
+    fixture.componentInstance.focusComposer();
+    fixture.detectChanges();
+    expect(input.disabled).toBe(false);
 
     input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     fixture.detectChanges();
@@ -76,12 +82,59 @@ describe('聊天視窗輸入狀態（使用者 2026-12-09）', () => {
     const send = root.querySelector<HTMLButtonElement>('button[type=submit]')!;
     input.value = '/time 15:00';
     input.dispatchEvent(new Event('input'));
-    fixture.componentInstance.command.subscribe(() => fixture.componentInstance.endTyping());
+    TestBed.inject(PlayerPreferencesRepository).patch({ cheatsEnabled: true });
+    const commands: string[] = [];
+    fixture.componentInstance.command.subscribe(({ kind }) => commands.push(kind));
     send.focus();
     expect(document.activeElement).toBe(send);
     send.click();
     fixture.detectChanges();
     expect(input.disabled).toBe(true);
+    expect(document.activeElement).not.toBe(send);
+    expect(commands).toEqual(['time']);
+  });
+
+  it.each([
+    ['/help', true, 'chat.command.helpIntro'],
+    ['/missing', true, 'chat.command.unknown'],
+    ['/crit nope', true, 'chat.command.usage'],
+    ['/crit 100', false, 'chat.command.disabled'],
+  ] as const)('送出 %s 後顯示結果並離開輸入', async (value, cheatsEnabled, resultKey) => {
+    const { fixture, root, log } = await open();
+    TestBed.inject(PlayerPreferencesRepository).patch({ cheatsEnabled });
+    fixture.componentInstance.focusComposer();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const input = root.querySelector<HTMLInputElement>('[data-chat-input]')!;
+    expect(document.activeElement).toBe(input);
+    input.value = value;
+    input.dispatchEvent(new Event('input'));
+    root.querySelector('form')!.requestSubmit();
+    fixture.detectChanges();
+
+    expect(log.linesForTab().some(({ key }) => key === resultKey)).toBe(true);
+    expect(input.disabled).toBe(true);
+    expect(input.value).toBe('');
+    expect(document.activeElement).not.toBe(input);
+  });
+
+  it('離開輸入後以滑鼠送出保留的草稿，也交還送出按鈕的焦點', async () => {
+    const { fixture, root, log } = await open();
+    fixture.componentInstance.focusComposer();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const input = root.querySelector<HTMLInputElement>('[data-chat-input]')!;
+    input.value = 'draft';
+    input.dispatchEvent(new Event('input'));
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    fixture.detectChanges();
+    expect(input.disabled).toBe(true);
+
+    const send = root.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    send.focus();
+    send.click();
+    fixture.detectChanges();
+    expect(log.linesForTab().some(({ text }) => text === 'draft')).toBe(true);
     expect(document.activeElement).not.toBe(send);
   });
 

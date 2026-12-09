@@ -687,7 +687,7 @@
   "fireArrow": {
     "name": "Flecha ígnea",
     "tooltipDescription": "Flecha de fuego en parábola sobre el enemigo más cercano: revienta como una bola de fuego que daña y quema a los del impacto, y salpica fuego más lejos que quema a los de alrededor.",
-    "originalName": "Flecha ígnea"
+    "originalName": "Fire Arrow"
   },
   "firePillar": {
     "name": "Pilar de fuego",
@@ -792,7 +792,7 @@
   "holySmite": {
     "name": "Golpe sagrado",
     "tooltipDescription": "Mazazo bendito al enemigo más cercano: un golpe físico brutal que lo aturde un instante. Bendice tu arma por cada enemigo que golpea: tus siguientes ataques básicos hacen +50% de daño y sueltan una onda sagrada que alcanza a los de alrededor. Requiere maza, nudillos o libro.",
-    "originalName": "Golpe sagrado"
+    "originalName": "Holy Smite"
   },
   "homunculus": {
     "name": "Vanilmirth",
@@ -996,7 +996,7 @@
   "retreat": {
     "name": "Retirada",
     "tooltipDescription": "Saltas hacia atrás, lejos del enemigo más cercano, y al aterrizar le disparas una flecha potente que atraviesa a todos los que hay en línea. Eres inmune al daño durante 1,5 s.",
-    "originalName": "Retirada"
+    "originalName": "Retreat"
   },
   "roundhouse": {
     "name": "Patada giratoria",

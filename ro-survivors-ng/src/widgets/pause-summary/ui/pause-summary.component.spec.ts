@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
-import { TranslateService } from '@shared/lib/i18n';
+import { TranslateService, type Locale } from '@shared/lib/i18n';
 import { OverlayService } from '@shared/ui';
 import { PauseSummaryComponent, type PauseSummaryView } from './pause-summary.component';
 import { useLocaleFixtures } from '@shared/lib/i18n/testing';
@@ -56,11 +56,14 @@ interface PauseFixture {
   clicks: { resume: number; suspend: number; abort: number; openOptions: number };
 }
 
-async function renderPaused(overrides: { endless?: boolean; floorMode?: boolean; saveUsed?: boolean; canSuspend?: boolean } = {}): Promise<PauseFixture> {
+/** 掛載指定退出狀態與語系的暫停選單。 */
+async function renderPaused(
+  overrides: { endless?: boolean; floorMode?: boolean; saveUsed?: boolean; canSuspend?: boolean; locale?: Locale } = {},
+): Promise<PauseFixture> {
   TestBed.resetTestingModule();
   await TestBed.configureTestingModule({ imports: [PauseSummaryComponent] }).compileComponents();
   await TestBed.inject(TranslateService).preloadDomains(['battle', 'skill', 'monster', 'equipment']);
-  await TestBed.inject(TranslateService).setLocale('es');
+  await TestBed.inject(TranslateService).setLocale(overrides.locale ?? 'es');
   const fixture = TestBed.createComponent(PauseSummaryComponent);
   fixture.componentRef.setInput('phase', 'paused');
   fixture.componentRef.setInput('endless', overrides.endless ?? false);
@@ -213,10 +216,10 @@ describe('PauseSummaryComponent', () => {
     expect(root.querySelector<HTMLElement>('.bar.exp.job > div')?.style.width).toBe('50%');
   });
 
-  it('一般關卡暫停選單只顯示三個按鈕，Salir al menú 依 canSuspend 發出 suspend 或 abort', async () => {
+  it('一般關卡依是否可續玩顯示文案，並發出對應動作', async () => {
     const can = await renderPaused({ endless: false, canSuspend: true });
     const buttons = [...can.root.querySelectorAll('button')].map((b) => b.textContent?.trim());
-    expect(buttons).toEqual(['Continuar', 'Opciones', 'Salir al menú']);
+    expect(buttons).toEqual(['Continuar', 'Opciones', 'Pausar y salir (puedes reanudar)']);
     const quit = can.root.querySelectorAll('button')[2] as HTMLButtonElement;
     quit.click();
     expect(can.clicks.suspend).toBe(1);
@@ -224,9 +227,21 @@ describe('PauseSummaryComponent', () => {
 
     const cannot = await renderPaused({ endless: false, canSuspend: false });
     const quit2 = cannot.root.querySelectorAll('button')[2] as HTMLButtonElement;
+    expect(quit2.textContent?.trim()).toBe('Terminar y salir');
     quit2.click();
     expect(cannot.clicks.suspend).toBe(0);
     expect(cannot.clicks.abort).toBe(1);
+  });
+
+  it.each([
+    ['zh-TW', '暫停並離開（可續玩）'],
+    ['en', 'Pause and leave (resume later)'],
+    ['es', 'Pausar y salir (puedes reanudar)'],
+    ['pt-BR', 'Pausar e sair (retome depois)'],
+    ['ja', '一時中断して退出（再開できます）'],
+  ] as const)('可續玩的一般關卡在 %s 明示可以續玩', async (locale, label) => {
+    const { root } = await renderPaused({ locale });
+    expect(root.querySelector('.pause-btns button:nth-child(3)')?.textContent?.trim()).toBe(label);
   });
 
   it('無盡之塔樓層模式顯示 Salir (sigues en este piso)，不顯示 Terminar la partida', async () => {

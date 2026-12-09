@@ -265,9 +265,9 @@ export class PauseSummaryComponent {
     else this.abort.emit();
   }
 
-  /** 原作 btn-quit 文字。 */
+  /** 依是否能建立續玩快照顯示退出文案。 */
   protected quitLabel(): string {
-    return pauseQuitLabel(this.endless(), this.floorMode(), this.saveUsed());
+    return pauseQuitLabel(this.endless(), this.floorMode(), this.saveUsed(), this.canSuspend());
   }
 
   /** 原作結算 dW：樓層模式隱藏 Puntuación/Mejor combo。 */
