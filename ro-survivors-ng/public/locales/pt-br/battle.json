@@ -44,7 +44,8 @@
     "doubleChance": "Taxa de conjuração dupla",
     "attackSpeed": "ASPD",
     "attackSpeedValue": "{aspd} ({rate}/s)",
-    "attackSpeedOverflow": "{value} | básico {multiplier}x"
+    "attackSpeedOverflow": "{value} | básico {multiplier}x",
+    "attackSpeedHint": "O ASPD base é a velocidade da arma mais a sua própria AGI."
   },
   "overflow": {
     "basicCritical": "Rendimento de crítico",

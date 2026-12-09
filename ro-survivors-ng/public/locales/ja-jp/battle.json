@@ -44,7 +44,8 @@
     "doubleChance": "二重詠唱率",
     "attackSpeed": "ASPD",
     "attackSpeedValue": "{aspd}（{rate} 回/s）",
-    "attackSpeedOverflow": "{value} | 通常攻撃 {multiplier}x"
+    "attackSpeedOverflow": "{value} | 通常攻撃 {multiplier}x",
+    "attackSpeedHint": "「装備なし」の ASPD は武器の攻撃速度に自身の AGI を加えた値です。"
   },
   "overflow": {
     "basicCritical": "クリティカル効率",

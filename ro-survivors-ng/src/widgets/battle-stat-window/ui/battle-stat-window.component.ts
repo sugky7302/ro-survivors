@@ -65,7 +65,10 @@ import type { BattleStatWindowView } from '../model/battle-stat-window.view';
           </tbody>
         </table>
       </div>
-      <p class="stat-hint">{{ 'battle.stats.hint' | translate }}</p>
+      <p class="stat-hint">
+        {{ 'battle.stats.hint' | translate }}
+        @if (view().attackSpeed) { {{ 'battle.stats.attackSpeedHint' | translate }} }
+      </p>
     </ro-window>
   `,
   styles: `

@@ -44,7 +44,8 @@
     "doubleChance": "雙重詠唱率",
     "attackSpeed": "ASPD",
     "attackSpeedValue": "{aspd}（{rate} 次/s）",
-    "attackSpeedOverflow": "{value} | 普攻 {multiplier}x"
+    "attackSpeedOverflow": "{value} | 普攻 {multiplier}x",
+    "attackSpeedHint": "角色自帶的 ASPD 是武器基礎攻速加上自身 AGI。"
   },
   "overflow": {
     "basicCritical": "暴擊效益",

@@ -12,7 +12,7 @@ import { getEquipmentById, readForgeState } from '@entities/item';
 import { getSkill, isSecondJobSkill, MAGE_DEITY, SECOND_JOB_SKILLS, SkillTag } from '@entities/skill';
 import type { CheatCommand } from '@features/cheat-commands';
 import type { PerkId } from '@entities/achievement';
-import { JOB_LEVEL_CAP, OVERFLOW_CRIT_BASE, grantExperience, jobExperienceToNext, jobRankOffset, type LevelProgress } from '@entities/character';
+import { AGI_HASTE_PER_POINT, JOB_LEVEL_CAP, OVERFLOW_CRIT_BASE, grantExperience, hasteFactor, jobExperienceToNext, jobRankOffset, type LevelProgress } from '@entities/character';
 import { normalizeDifficulty, type DifficultyConfig, type DifficultyPace } from '@entities/difficulty';
 import { getJob } from '@entities/job';
 import {
@@ -2702,13 +2702,16 @@ export class DefaultBattleSimulator implements BattleSimulator {
       return basicAttackOverflowForStats(spec, stats, withBuffs ? buffs : EMPTY_BUFF_SNAPSHOT, cdBonus);
     };
 
-    // 角色自帶與裝備階段不含臨時增益，這些都算在局內加成欄。
-    const base = overflowFor(baseOnly, false);
+    // 角色自帶＝武器基礎攻速再加上自身 AGI 的加速（使用者 2026-12-09）；
+    // 裝備欄取「有裝備」相對「無裝備」的差（含裝備 AGI 與冷卻縮減），
+    // 其餘加速（天賦、等級、升級卡、料理、祝福、臨時增益）都算在局內加成欄。
+    const selfInterval = 1000 * spec.cdBase * hasteFactor(AGI_HASTE_PER_POINT * baseOnly.agi);
+    const unmounted = overflowFor(baseOnly, false);
     const gear = overflowFor(withGear, false);
     const total = overflowFor(this.stats, true);
     return {
-      row: buildAttackSpeedRow(base.cooldownMs, gear.cooldownMs, total.cooldownMs),
-      baseAttacksPerSecond: attacksPerSecondFromIntervalMs(base.cooldownMs),
+      row: buildAttackSpeedRow(selfInterval, unmounted.cooldownMs, gear.cooldownMs, total.cooldownMs),
+      baseAttacksPerSecond: attacksPerSecondFromIntervalMs(selfInterval),
       attacksPerSecond: attacksPerSecondFromIntervalMs(total.cooldownMs),
       ...(total.damageMultiplier > 1 && { overflowDamageMultiplier: total.damageMultiplier }),
     };

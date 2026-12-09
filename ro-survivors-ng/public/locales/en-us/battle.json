@@ -44,7 +44,8 @@
     "doubleChance": "Double Cast Rate",
     "attackSpeed": "ASPD",
     "attackSpeedValue": "{aspd} ({rate}/s)",
-    "attackSpeedOverflow": "{value} | basic {multiplier}x"
+    "attackSpeedOverflow": "{value} | basic {multiplier}x",
+    "attackSpeedHint": "The base ASPD is the weapon’s attack speed plus your own AGI."
   },
   "overflow": {
     "basicCritical": "Critical Yield",

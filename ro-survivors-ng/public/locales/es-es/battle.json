@@ -44,7 +44,8 @@
     "doubleChance": "Prob. de doble lanzamiento",
     "attackSpeed": "ASPD",
     "attackSpeedValue": "{aspd} ({rate}/s)",
-    "attackSpeedOverflow": "{value} | básico {multiplier}x"
+    "attackSpeedOverflow": "{value} | básico {multiplier}x",
+    "attackSpeedHint": "El ASPD base es la velocidad del arma más tu propia AGI."
   },
   "overflow": {
     "basicCritical": "Rendimiento de crítico",

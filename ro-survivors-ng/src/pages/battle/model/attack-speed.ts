@@ -46,25 +46,32 @@ export function formatAttackSpeedTotal(
 
 /** 攻擊速度列的顯示數值：三欄相加必定等於總計。 */
 export interface AttackSpeedRow {
-  /** 角色自帶的 ASPD。 */
+  /** 角色自帶＝武器基礎攻速換算的 ASPD（不含任何加速）。 */
   readonly base: number;
-  /** 裝備造成的 ASPD 差值。 */
+  /** 裝備造成的 ASPD 差值（相對沒有裝備時的階段）。 */
   readonly gear: number;
-  /** 局內加成造成的 ASPD 差值（吸收四捨五入的誤差）。 */
+  /** 局內加成造成的 ASPD 差值（吸收素質加速與四捨五入的誤差）。 */
   readonly run: number;
   /** 戰鬥實際使用的 ASPD。 */
   readonly total: number;
 }
 
 /**
- * 由三個階段的實際普攻間隔算出 ASPD 分項。
+ * 由各階段的實際普攻間隔算出 ASPD 分項（使用者 2026-12-09 決定採 C 方案）。
  *
- * 先各自換算成 ASPD 再取差值，四捨五入的誤差一律記在局內加成欄，
- * 因此畫面上一樣是「角色自帶 + 裝備 + 局內 = 總計」。
+ * - 角色自帶：武器基礎間隔（`spec.cdBase × 1000`，不含任何加速）。
+ * - 裝備加成：穿著裝備的階段相對「無裝備但含素質」階段的 ASPD 差。
+ * - 局內加成：總計扣掉前兩欄，因此素質、等級、升級卡、料理、祝福與臨時增益都在這裡，
+ *   四捨五入的誤差也一併留在這欄，畫面上一樣是「角色自帶 + 裝備 + 局內 = 總計」。
  */
-export function buildAttackSpeedRow(baseIntervalMs: number, gearIntervalMs: number, totalIntervalMs: number): AttackSpeedRow {
-  const base = aspdFromIntervalMs(baseIntervalMs);
+export function buildAttackSpeedRow(
+  weaponIntervalMs: number,
+  unmountedIntervalMs: number,
+  gearIntervalMs: number,
+  totalIntervalMs: number,
+): AttackSpeedRow {
+  const base = aspdFromIntervalMs(weaponIntervalMs);
   const total = aspdFromIntervalMs(totalIntervalMs);
-  const gear = aspdFromIntervalMs(gearIntervalMs) - base;
+  const gear = aspdFromIntervalMs(gearIntervalMs) - aspdFromIntervalMs(unmountedIntervalMs);
   return { base, gear, run: total - base - gear, total };
 }
