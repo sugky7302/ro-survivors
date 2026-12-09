@@ -28,7 +28,10 @@
           @for (slot of bar.filled; track slot.id) {
             <span class="skill-slot" [class.basic]="slot.isBasic" [class.passive]="slot.isPassive"
               tabindex="0" [attr.aria-label]="slot.nameKey | translate"
-              [roSkillTooltip]="{ id: slot.id, nameKey: slot.nameKey, icon: iconUrl(slot.icon), level: slot.level, rows: slot.rows }"
+              [roSkillTooltip]="{
+                id: slot.id, nameKey: slot.nameKey, icon: iconUrl(slot.icon), level: slot.level,
+                rows: slot.rows, upgrades: slot.upgrades
+              }"
               tooltipPlacement="above">
               @if (slot.icon) {
                 <img [src]="iconUrl(slot.icon)" [alt]="slot.nameKey | translate" />

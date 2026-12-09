@@ -1,6 +1,6 @@
 /** 升級選卡 view 的純資料規則（供 battle.page.pickerView 使用）。 */
 
-import type { SkillTooltipRow } from '@entities/skill';
+import type { SkillTooltipData } from '@entities/skill';
 
 export interface PickerSkillSlotSource {
   readonly id: string;
@@ -9,13 +9,12 @@ export interface PickerSkillSlotSource {
 }
 
 /** 升級選單中的已學技能及其目前數值。 */
-export interface PickerSkillSlotBuilt {
+export interface PickerSkillSlotBuilt extends Pick<SkillTooltipData, 'rows' | 'upgrades'> {
   readonly id: string;
   readonly nameKey: string;
   readonly icon: string;
   readonly level: number;
   readonly isPassive?: boolean;
-  readonly rows?: readonly SkillTooltipRow[];
 }
 
 export interface PickerSkillSlotsBuilt {

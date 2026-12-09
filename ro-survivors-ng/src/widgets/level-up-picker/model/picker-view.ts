@@ -1,5 +1,5 @@
 import type { QualityTooltipContent, StatDeltaRow } from '@shared/ui';
-import type { SkillTooltipRow } from '@entities/skill';
+import type { SkillTooltipData } from '@entities/skill';
 
 /** 三選一卡片的顯示資料。戰鬥頁的 BattlePickerState 在結構上符合此型別。 */
 export interface PickerChoiceView {
@@ -31,13 +31,12 @@ export interface PickerChoiceView {
 }
 
 /** 欄位圖示由戰鬥頁解析。普通攻擊獨立於技能欄位計數。 */
-export interface PickerSkillSlotView {
+export interface PickerSkillSlotView extends Pick<SkillTooltipData, 'rows' | 'upgrades'> {
   readonly id: string;
   readonly nameKey: string;
   readonly icon: string;
   readonly level: number;
   readonly isPassive?: boolean;
-  readonly rows?: readonly SkillTooltipRow[];
 }
 
 export interface PickerSkillSlotsView {

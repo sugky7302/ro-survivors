@@ -1,5 +1,6 @@
 import type { SkillCountUnit } from '@entities/skill';
 import type { TranslationArgs, Translator } from '@shared/lib/i18n';
+import type { BattleSkillModDelta, BattleSkillUpgradeEntry } from './battle-state';
 
 const percentEffects = new Set([
   'dmg', 'area', 'reach', 'pierce', 'projSpeed', 'orbitSpeed', 'moveSpeed', 'duration', 'splash', 'cone',
@@ -49,3 +50,19 @@ export function mergeUpgradeHistory<T extends MergeableUpgrade>(history: readonl
   }
   return [...merged.values()];
 }
+
+/** 依固定維度順序顯示強化。傷害使用局內卡片加總，讓缺少歷程的舊續玩仍可顯示。 */
+export function formatSkillTooltipUpgrades(
+  history: readonly BattleSkillUpgradeEntry[], cardDamage: number,
+  speedKind: 'orbitSpeed' | 'projSpeed', countUnit: SkillCountUnit, translate: Translator,
+): string[] {
+  const upgrades: MergeableUpgrade[] = mergeUpgradeHistory(history)
+    .filter(({ aspect }) => aspect !== 'dmg')
+    .sort((a, b) => (upgradeDisplayOrder[a.aspect] ?? Infinity) - (upgradeDisplayOrder[b.aspect] ?? Infinity));
+  if (cardDamage > 0) upgrades.unshift({ aspect: 'dmg', amount: cardDamage });
+  return upgrades.map((entry) => formatUpgradeHistory(entry, speedKind, countUnit, translate));
+}
+
+const upgradeDisplayOrder: Readonly<Record<keyof BattleSkillModDelta, number>> = {
+  dmg: 0, cd: 1, targets: 2, count: 3, area: 4, reach: 5, pierce: 6, speed: 7, duration: 8, effect: 9,
+};

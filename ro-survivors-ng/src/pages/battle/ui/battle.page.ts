@@ -49,6 +49,7 @@ import {
   getSkillCountUnit,
   getSkillTags,
   SkillType,
+  type SkillTooltipData,
   type SkillTooltipRow,
 } from '@entities/skill';
 import {
@@ -119,7 +120,7 @@ import {
 import { DpsMeterComponent, buildDpsViewFromEntries, type DpsView } from '@widgets/dps-meter';
 import { PauseSummaryComponent, type PauseSummaryView } from '@widgets/pause-summary';
 import { PlayerPreferencesRepository, resolveFpsLimit } from '@entities/player-settings';
-import { formatUpgradeHistory, mergeUpgradeHistory } from '../model/upgrade-text';
+import { formatSkillTooltipUpgrades } from '../model/upgrade-text';
 import { pickerSkillEffects } from '../model/picker-effect-rows';
 import {
   BattlePhase,
@@ -1622,11 +1623,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
           tooltip: {
             id: slot.id, nameKey: spec?.name ?? slot.id, icon, level: slot.level, type: spec?.type,
             tags: getSkillTags(slot.id),
-            rows: this.buildSkillTooltipRows(slot.id, player.stats.critChance, player.stats.doubleChance),
-            upgrades: mergeUpgradeHistory(slot.history).filter(({ aspect }) => aspect !== 'dmg').map((upgrade) => formatUpgradeHistory(
-              upgrade, spec?.type === SkillType.Orbit ? 'orbitSpeed' : 'projSpeed',
-              getSkillCountUnit(slot.id), (key, args) => this.label(key, args),
-            )),
+            ...this.buildSkillTooltipDetails(slot, player.stats, spec?.type),
           },
         };
       }).concat(Object.entries(player.passives).map(([id, level]) => {
@@ -1639,6 +1636,19 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       runItems: runItemHud.runItems,
       runItemSlots: runItemHud.runItemSlots,
       runItemMaxSlots: runItemHud.runItemMaxSlots,
+    };
+  }
+
+  /** 讓戰鬥技能欄與升級選單顯示相同的本局數值及強化。 */
+  private buildSkillTooltipDetails(
+    slot: BattleState['player']['skills'][number], stats: BattleState['player']['stats'], type?: SkillType,
+  ): Pick<SkillTooltipData, 'rows' | 'upgrades'> {
+    return {
+      rows: this.buildSkillTooltipRows(slot.id, stats.critChance, stats.doubleChance),
+      upgrades: formatSkillTooltipUpgrades(
+        slot.history, slot.mods.dmg, type === SkillType.Orbit ? 'orbitSpeed' : 'projSpeed',
+        getSkillCountUnit(slot.id), (key, args) => this.label(key, args),
+      ),
     };
   }
 
@@ -1662,13 +1672,6 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     }
     if (info.damagePerHit > 0) rows.push({ label: 'battle.ui.damagePerHit', value: '~' + format(info.damagePerHit, 0) });
     rows.push({ label: 'battle.damage.totalDamage', value: signedPct(info.damageBonus) });
-    const cardDamage = info.cardUpgrades?.dmg ?? 0;
-    if (cardDamage > 0) {
-      const effective = info.effectiveCardDamage ?? cardDamage;
-      const note = cardDamage - effective > 1e-8
-        ? ' (' + this.label('global.statDelta.effective', { value: signedPct(effective) }) + ')' : '';
-      rows.push({ label: 'battle.ui.runDamageCards', value: signedPct(cardDamage) + note });
-    }
     const cdReduction = info.baseCooldownMs > 0 ? info.cooldownMs / info.baseCooldownMs - 1 : 0;
     rows.push({
       label: 'battle.ui.cooldown',
@@ -2087,6 +2090,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       skillSlots = buildPickerSkillSlots(sources, jobRank, (slot) => {
         const active = getActiveSkillSpec(slot.id);
         const passive = PASSIVE_SKILL_SPECS[slot.id];
+        const activeSlot = player.skills.find((skill) => skill.id === slot.id);
         const iconId = active?.icon ?? passive?.icon;
         return {
           nameKey: active?.name ?? passive?.name ?? slot.id,
@@ -2094,7 +2098,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
             ? this.basicAttackIcon(player)
             : (iconId && manifest ? (resolveManifestIconUrl(manifest, iconId) ?? '') : ''),
           ...(passive ? { isPassive: true } : {}),
-          ...(active ? { rows: this.buildSkillTooltipRows(slot.id, player.stats.critChance, player.stats.doubleChance) } : {}),
+          ...(active && activeSlot ? this.buildSkillTooltipDetails(activeSlot, player.stats, active.type) : {}),
         };
       });
       level = pickerProgressLevel(player.level, player.pendingLevelUps);
