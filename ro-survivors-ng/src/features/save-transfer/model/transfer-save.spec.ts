@@ -7,7 +7,7 @@ import {
 } from '@entities/save-game';
 import type { ProgressKey } from '@entities/save-game';
 import type { StoragePort } from '@shared/lib/storage';
-import { createTransferSave, readTransferSave, transferBackup } from './transfer-save';
+import { createFullTransferSave, createTransferSave, readTransferSave, transferBackup } from './transfer-save';
 
 const now = new Date('2026-12-01T06:02:03Z');
 const legacyCharacter = {
@@ -36,6 +36,25 @@ function memory(entries: Map<string, string>): StoragePort {
 }
 
 describe('v1 存檔傳輸', () => {
+  it('完整備份保留試煉標記。原作 v1 省略標記並保留二轉職業', () => {
+    const hero = { ...legacyCharacter, job: 'knight', promotion: 'knight', promotionTrialClaimed: true };
+    const source = memory(new Map([[SAVE_CHARACTERS_KEY, JSON.stringify([hero])]]));
+    const full = readTransferSave(JSON.stringify(createFullTransferSave(source, now)));
+    const compatible = createTransferSave(source, now);
+    expect(full.version).toBe(2);
+    expect(full.data[SAVE_CHARACTERS_KEY]).toMatchObject([{ promotionTrialClaimed: true }]);
+    expect(compatible.data[SAVE_CHARACTERS_KEY]).toMatchObject([{ job: 'knight', promotion: 'knight' }]);
+    expect(JSON.stringify(compatible)).not.toContain('promotionTrialClaimed');
+
+    const target = memory(new Map());
+    transferBackup(target, full, now, () => undefined);
+    expect(JSON.parse(target.read(SAVE_CHARACTERS_KEY)!)[0].promotionTrialClaimed).toBe(true);
+    transferBackup(target, old, now, (backup) => expect(backup.version).toBe(2));
+    expect(JSON.parse(target.read(SAVE_CHARACTERS_KEY)!)[0]).toMatchObject({
+      id: legacyCharacter.id, job: 'novice', promotionTrialClaimed: true,
+    });
+  });
+
   it('匯入匯出會用原作名稱保存染色，並依角色擊殺補登 Shadow', () => {
     const achievementKey = 'ro-survivors.achievements.v1';
     const entries = new Map<string, string>([

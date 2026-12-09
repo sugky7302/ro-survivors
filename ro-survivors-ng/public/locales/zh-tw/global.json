@@ -200,5 +200,26 @@
   },
   "tabs": {
     "navigation": "頁籤導覽"
+  },
+  "promotionTrial": {
+    "title": "{job}轉職試煉",
+    "intro": "選一條專精試用。試煉後仍可在職業分頁選擇正式專精。",
+    "practiceBranch": "練習{branch}",
+    "dodgeTitle": "閃避攻擊",
+    "dodgeHint": "攻擊預警出現在你腳下。移到安全位置。",
+    "stay": "留在原位",
+    "move": "移到安全位置",
+    "tryAgain": "原位仍在攻擊範圍內。請再選一次。",
+    "skillTitle": "選擇技能",
+    "skillHint": "從這條專精的兩個技能中選一個練習。",
+    "pickSkill": "選擇{skill}",
+    "castTitle": "施放技能",
+    "cast": "對標靶施放{skill}",
+    "rewardTitle": "試煉完成，選一份獎勵",
+    "targetHit": "{skill}已命中練習標靶。選擇後即完成轉職。",
+    "material": "領取 1 份普通材料 · {item}",
+    "gear": "領取 1 件第 {tier} 階練習底材 · {item}",
+    "back": "返回職業選擇",
+    "skip": "跳過試煉並轉職"
   }
 }

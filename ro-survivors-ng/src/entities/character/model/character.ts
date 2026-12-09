@@ -42,6 +42,7 @@ function validLegacyGear(value: unknown): boolean {
     ['affixes', 'jewels'].every((key) => value[key] === undefined || Array.isArray(value[key]));
 }
 
+/** 驗證角色欄位，並接受沒有單機試煉欄位的舊存檔。 */
 export function isCharacterV1(value: unknown): value is CharacterV1 {
   return isRecord(value) &&
     typeof value['id'] === 'string' && ID_PATTERN.test(value['id']) &&
@@ -51,6 +52,7 @@ export function isCharacterV1(value: unknown): value is CharacterV1 {
     isLook(value['look']) && isRecord(value['record']) &&
     ['level', 'jobLevel'].every((key) => value[key] === undefined || (isCount(value[key]) && value[key] > 0)) &&
     (value['equipped'] === undefined || isRecord(value['equipped'])) &&
+    (value['promotionTrialClaimed'] === undefined || value['promotionTrialClaimed'] === true) &&
     (value['stagesCleared'] === undefined || Array.isArray(value['stagesCleared'])) &&
     (value['inventory'] === undefined || (Array.isArray(value['inventory']) && value['inventory'].every(validLegacyGear))) &&
     ['cards', 'materials', 'jewels'].every((key) => {

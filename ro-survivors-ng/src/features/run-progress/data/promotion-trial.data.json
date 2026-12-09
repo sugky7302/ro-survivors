@@ -1,0 +1,6 @@
+{
+  "$schema": "./promotion-trial.schema.json",
+  "$source": "第 279 批新增轉職試煉。沿用既有的精煉材料、圓盾與普隆德拉城階級。",
+  "materialId": 1010,
+  "gearId": 2104
+}

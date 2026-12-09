@@ -200,5 +200,26 @@
   },
   "tabs": {
     "navigation": "タブナビゲーション"
+  },
+  "promotionTrial": {
+    "title": "{job}の転職試練",
+    "intro": "専門分野を一つ試せます。正式な専門分野は後で職業タブから選べます。",
+    "practiceBranch": "{branch}を練習する",
+    "dodgeTitle": "攻撃を避ける",
+    "dodgeHint": "足元に攻撃予告が出ました。安全な場所に移動してください。",
+    "stay": "その場に留まる",
+    "move": "安全な場所に移動する",
+    "tryAgain": "今いる場所はまだ攻撃範囲内です。もう一度選んでください。",
+    "skillTitle": "スキルを選ぶ",
+    "skillHint": "この専門分野の二つのスキルから、練習するものを一つ選んでください。",
+    "pickSkill": "{skill}を選ぶ",
+    "castTitle": "スキルを使う",
+    "cast": "標的に{skill}を使う",
+    "rewardTitle": "試練完了。報酬を一つ選ぶ",
+    "targetHit": "{skill}が練習用の標的に命中しました。報酬を選ぶと転職が完了します。",
+    "material": "一般素材を1個受け取る · {item}",
+    "gear": "第{tier}階級の練習用装備を1個受け取る · {item}",
+    "back": "職業選択に戻る",
+    "skip": "試練を飛ばして転職する"
   }
 }

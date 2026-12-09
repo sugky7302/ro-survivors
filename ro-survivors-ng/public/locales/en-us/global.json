@@ -200,5 +200,26 @@
   },
   "tabs": {
     "navigation": "Tab navigation"
+  },
+  "promotionTrial": {
+    "title": "{job} promotion trial",
+    "intro": "Try a specialization. You can choose your permanent specialization later on the Job tab.",
+    "practiceBranch": "Practice {branch}",
+    "dodgeTitle": "Dodge the attack",
+    "dodgeHint": "An attack warning appears beneath you. Move to safety.",
+    "stay": "Stay in place",
+    "move": "Move to safety",
+    "tryAgain": "Your current position is still in the attack area. Try again.",
+    "skillTitle": "Choose a skill",
+    "skillHint": "Pick one of the two skills from this specialization to practice.",
+    "pickSkill": "Choose {skill}",
+    "castTitle": "Cast your skill",
+    "cast": "Cast {skill} at the target",
+    "rewardTitle": "Trial complete. Choose one reward",
+    "targetHit": "{skill} hit the practice target. Choosing a reward completes your promotion.",
+    "material": "Claim 1 common material · {item}",
+    "gear": "Claim 1 Tier {tier} practice base · {item}",
+    "back": "Back to job selection",
+    "skip": "Skip trial and promote"
   }
 }

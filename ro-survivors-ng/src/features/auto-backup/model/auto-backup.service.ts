@@ -3,7 +3,8 @@
  * 啟動掛鉤在 app 層（`provideAppInitializer`）。
  */
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
-import { createSaveV1, progressRevision, readProgressEntries, serializeSaveV1 } from '@entities/save-game';
+import { isCharacterRosterV1 } from '@entities/character';
+import { createSaveV1, createStandaloneSave, progressRevision, readProgressEntries, SAVE_CHARACTERS_KEY, serializeSaveV1 } from '@entities/save-game';
 import { decodeRunSnapshot, RUN_SNAPSHOT_PREFIX } from '@entities/run-session';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { AutoBackupController } from './auto-backup-controller';
@@ -65,7 +66,10 @@ export class AutoBackupService {
           // 本機作弊續玩鍵本來就不在白名單內。匯入過舊格式時也排除帶作弊標記的快照。
           if (key.startsWith(RUN_SNAPSHOT_PREFIX) && decodeRunSnapshot(raw)?.cheat) entries.delete(key);
         }
-        return serializeSaveV1(createSaveV1(entries, now));
+        const source = createSaveV1(entries, now);
+        const roster = source.data[SAVE_CHARACTERS_KEY];
+        return isCharacterRosterV1(roster) && roster.some(({ promotionTrialClaimed }) => promotionTrialClaimed)
+          ? JSON.stringify(createStandaloneSave(source), null, 2) : serializeSaveV1(source);
       },
       onChange: (next) => this.state.set(next),
     });

@@ -200,5 +200,26 @@
   },
   "tabs": {
     "navigation": "Navegación por pestañas"
+  },
+  "promotionTrial": {
+    "title": "Prueba de ascenso a {job}",
+    "intro": "Prueba una especialización. Podrás elegir la definitiva en la pestaña de profesión.",
+    "practiceBranch": "Practicar {branch}",
+    "dodgeTitle": "Esquiva el ataque",
+    "dodgeHint": "Aparece una advertencia de ataque bajo tus pies. Ve a una zona segura.",
+    "stay": "Quédate en el sitio",
+    "move": "Ve a la zona segura",
+    "tryAgain": "Sigues dentro de la zona de ataque. Inténtalo de nuevo.",
+    "skillTitle": "Elige una habilidad",
+    "skillHint": "Escoge una de las dos habilidades de esta especialización para practicar.",
+    "pickSkill": "Elegir {skill}",
+    "castTitle": "Lanza la habilidad",
+    "cast": "Lanzar {skill} al objetivo",
+    "rewardTitle": "Prueba completada. Elige una recompensa",
+    "targetHit": "{skill} alcanzó el objetivo de práctica. Al elegir una recompensa completarás el ascenso.",
+    "material": "Recibir 1 material común · {item}",
+    "gear": "Recibir 1 pieza de práctica de grado {tier} · {item}",
+    "back": "Volver a elegir profesión",
+    "skip": "Omitir la prueba y ascender"
   }
 }

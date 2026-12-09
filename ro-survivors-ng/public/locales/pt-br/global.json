@@ -200,5 +200,26 @@
   },
   "tabs": {
     "navigation": "Navegação por abas"
+  },
+  "promotionTrial": {
+    "title": "Prova de promoção a {job}",
+    "intro": "Experimente uma especialização. Você poderá escolher a definitiva na aba de classe.",
+    "practiceBranch": "Praticar {branch}",
+    "dodgeTitle": "Desvie do ataque",
+    "dodgeHint": "Um aviso de ataque aparece sob seus pés. Mova-se para uma área segura.",
+    "stay": "Ficar no lugar",
+    "move": "Mover-se para uma área segura",
+    "tryAgain": "Você ainda está na área do ataque. Tente novamente.",
+    "skillTitle": "Escolha uma habilidade",
+    "skillHint": "Selecione uma das duas habilidades da especialização para praticar.",
+    "pickSkill": "Escolher {skill}",
+    "castTitle": "Use sua habilidade",
+    "cast": "Usar {skill} no alvo",
+    "rewardTitle": "Prova concluída. Escolha uma recompensa",
+    "targetHit": "{skill} acertou o alvo de treino. A escolha da recompensa conclui a promoção.",
+    "material": "Receber 1 material comum · {item}",
+    "gear": "Receber 1 equipamento-base de treino do nível {tier} · {item}",
+    "back": "Voltar à escolha de classe",
+    "skip": "Pular a prova e concluir a promoção"
   }
 }

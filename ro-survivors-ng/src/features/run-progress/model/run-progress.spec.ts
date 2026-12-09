@@ -122,7 +122,39 @@ describe('RunProgress', () => {
       record: { runs: 0, wins: 0 },
     });
     expect(readAccountStash(storage, chars.read()).inventory).toMatchObject([{ itemId: 22847 }]);
+    expect(updated.promotionTrialClaimed).toBeUndefined();
+    expect(readAccountStash(storage, chars.read()).materials).toEqual({});
     expect(run.read(character.id)).toMatchObject({ time: originalSnapshot.time });
+  });
+
+  it.each(['material', 'gear'] as const)('完成試煉後只保存一次 %s 獎勵，重建結算服務後也無法再領', (trialReward) => {
+    const { storage, run, chars } = setup();
+    const result = {
+      gear: [], cards: [], eggs: [], win: true, level: 12, time: 95, kills: 1,
+      baseExp: 0, jobExp: 0, stage: 'prt_castle', completedStory: 'prt_castle',
+      storyChoice: { promotion: 'knight' as const, trialReward },
+    };
+    run.settle(character.id, result, false);
+    expect(chars.read()[0]).toMatchObject({ job: 'knight', promotionTrialClaimed: true });
+    const awarded = readAccountStash(storage, chars.read());
+    expect(awarded.materials).toEqual(trialReward === 'material' ? { 1010: 1 } : {});
+    expect(awarded.inventory.map(({ itemId }) => itemId)).toEqual(trialReward === 'gear' ? [22847, 2104] : [22847]);
+    if (trialReward === 'gear') expect(awarded.inventory[1]).toMatchObject({ tier: 2, quality: 0 });
+    const resumed = TestBed.runInInjectionContext(() => new RunProgress());
+    resumed.settle(character.id, { ...result, storyChoice: { promotion: 'knight', trialReward: 'material' } }, false);
+    resumed.settle(character.id, { ...result, storyChoice: { promotion: 'crusader', trialReward: 'gear' } }, false);
+    expect(readAccountStash(storage, chars.read())).toEqual(awarded);
+  });
+
+  it('已二轉的舊角色即使重播城堡結算也不會補發試煉獎勵', () => {
+    const { storage, run, chars } = setup([{ ...character, promotion: 'knight' }]);
+    run.settle(character.id, {
+      gear: [], cards: [], eggs: [], win: true, level: 12, time: 95, kills: 1,
+      baseExp: 0, jobExp: 0, stage: 'prt_castle', completedStory: 'prt_castle',
+      storyChoice: { promotion: 'knight', trialReward: 'gear' },
+    }, false);
+    expect(chars.read()[0]?.promotionTrialClaimed).toBeUndefined();
+    expect(readAccountStash(storage, chars.read()).inventory).toEqual([]);
   });
 
   it('完成城堡故事並二轉後，保留已配點的一轉天賦及獨立點數預算', () => {

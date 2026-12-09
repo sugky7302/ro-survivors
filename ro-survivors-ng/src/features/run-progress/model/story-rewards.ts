@@ -3,6 +3,7 @@ import type { JobId } from '@entities/job';
 import { getEquipmentById } from '@entities/item';
 import { getSecondJobs } from '@entities/job';
 import { getStageMaxLevel, getStageTier } from '@entities/stage';
+import { promotionTrialAvailable, type PromotionTrialReward } from './promotion-trial';
 
 // 來源：build/soul_linker-JI7_ZzFw.js 的 KO、TU 與 u1.prt_castle.reward。
 const STORY_WEAPONS: Partial<Record<JobId, readonly number[]>> = {
@@ -13,9 +14,11 @@ const STORY_WEAPONS: Partial<Record<JobId, readonly number[]>> = {
 const CASTLE_BADGE = 22847;
 const STORY_QUALITY = 2;
 
+/** 在故事結算時一起保存的武器、轉職及已完成的試煉獎勵。 */
 export interface StoryRewardChoice {
   readonly weapon?: number;
   readonly promotion?: JobId;
+  readonly trialReward?: PromotionTrialReward;
 }
 
 /** 依一轉職系提供沉船故事的武器選項，並略過已領取武器的角色。 */
@@ -37,6 +40,7 @@ export function storyWeaponName(id: number): string {
   return getEquipmentById(id)?.name ?? String(id);
 }
 
+/** 依最新角色存檔驗證轉職和獎勵資格，避免重播結算時再次發放。 */
 export function storyPayout(character: Character, stageId: string, choice: StoryRewardChoice) {
   const weapon = storyWeaponIds(character, stageId).find((id) => id === choice.weapon);
   const promotion = storyPromotions(character, stageId).find(({ id }) => id === choice.promotion)?.id;
@@ -44,5 +48,7 @@ export function storyPayout(character: Character, stageId: string, choice: Story
   const gear = [weapon, badge ? CASTLE_BADGE : undefined].flatMap((id) => id === undefined ? [] : [{
     id, quality: STORY_QUALITY, ilvl: getStageMaxLevel(stageId), tier: getStageTier(stageId),
   }]);
-  return { weapon, promotion, gear };
+  const trial = promotion && promotionTrialAvailable(character, stageId) &&
+    (choice.trialReward === 'material' || choice.trialReward === 'gear') ? choice.trialReward : undefined;
+  return { weapon, promotion, gear, trial };
 }

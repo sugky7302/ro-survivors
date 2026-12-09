@@ -77,6 +77,8 @@ export interface CharacterV1 {
   readonly starterGiven?: boolean;
   readonly promotion?: JobId;
   readonly standalonePromotion?: StandalonePromotion;
+  /** 試煉獎勵入庫後寫入的標記。原作相容匯出會省略此欄位。 */
+  readonly promotionTrialClaimed?: true;
   readonly pet?: string;
   readonly spec?: number;
   readonly stagesCleared?: readonly string[];
