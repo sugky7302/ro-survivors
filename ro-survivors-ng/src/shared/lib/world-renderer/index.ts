@@ -26,3 +26,4 @@ export type { DecodedWallGeometry } from './wall-geometry';
 export { BILLBOARD_SCALE, SpriteBillboard, createSpriteAtlasTexture, spriteFrameRect, spriteWorldSize } from './sprite-billboard';
 export type { SpriteFrameRect } from './sprite-billboard';
 export { paperdollFrameRect, placePaperdollBillboard } from './paperdoll-billboard';
+export { SPRITE_NEAR_BIAS, placeUprightBillboard } from './sprite-billboard';

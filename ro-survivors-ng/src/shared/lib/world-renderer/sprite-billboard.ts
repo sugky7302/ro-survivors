@@ -52,6 +52,35 @@ export function createSpriteAtlasTexture(image: HTMLImageElement | HTMLCanvasEle
 }
 
 /**
+ * 直立精靈朝向鏡頭平移的深度偏量（世界單位）。
+ * 沿視線軸平移不會改變投影位置，只把平面推離地形表面；角色紙娃娃、怪物與寵物共用此值。
+ */
+export const SPRITE_NEAR_BIAS = 28;
+
+const back = new THREE.Vector3();
+
+/**
+ * 讓精靈平面直立於地面並朝鏡頭方向平移，規則與角色紙娃娃、怪物一致。
+ * 相機俯視時，貼齊鏡頭的四邊形會斜穿地形而被裁掉下半身；改直立並以視線軸偏量
+ * 推離地表即可完整顯示。相同偏量下精靈之間的遠近關係不變，`layer` 只用於同組圖層排序。
+ */
+export function placeUprightBillboard(
+  mesh: THREE.Mesh,
+  camera: THREE.Camera,
+  x: number,
+  ground: number,
+  z: number,
+  layer = 0,
+): void {
+  camera.getWorldDirection(back).negate();
+  const horizontal = Math.hypot(back.x, back.z);
+  const bias = SPRITE_NEAR_BIAS + layer * 0.6;
+  mesh.rotation.set(0, Math.atan2(back.x, back.z), 0);
+  mesh.scale.y = 1 / Math.max(0.5, horizontal);
+  mesh.position.set(x + back.x * bias, ground + back.y * bias, z + back.z * bias);
+}
+
+/**
  * 面向鏡頭的精靈平面（billboard）。以一張平面承載 sprite 影格貼圖，
  * 平面尺寸依影格像素與呼叫端指定的倍率換算。
  * 以影格的 origin 作為錨點（腳底）對齊世界位置。

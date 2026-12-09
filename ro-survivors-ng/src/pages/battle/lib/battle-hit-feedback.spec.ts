@@ -291,7 +291,7 @@ describe('暴擊浮字', () => {
       expect(shadows).toHaveLength(10);
       strokeText.mockClear();
       numbers.update(0, false, camera, 650);
-      expect(paints.slice(-2)).toEqual([{ text: '600K', color: '#e6ff00' }, { text: '110K', color: '#e6ff00' }]);
+      expect(paints.slice(-2)).toEqual([{ text: '600K', color: '#f6ff02' }, { text: '110K', color: '#f6ff02' }]);
       expect(strokeText).not.toHaveBeenCalled();
       expect(shadows).toEqual(Array.from({ length: 7 }, () => [
         { color: '#101420', blur: 3, composite: 'destination-over' },

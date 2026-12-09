@@ -7,6 +7,7 @@ import {
   WorldRenderer,
   paperdollFrameRect,
   placePaperdollBillboard,
+  placeUprightBillboard,
   spriteFrameRect,
   type SpriteFrameRect,
 } from '@shared/lib/world-renderer';
@@ -248,10 +249,10 @@ export class PlazaScene {
     cam.lookAt(pose3d.lookAt.x, pose3d.lookAt.y, pose3d.lookAt.z);
     cam.updateMatrixWorld();
 
+    // NPC 與寵物同樣直立擺放，避免鏡頭俯角讓平面斜穿石板地被裁掉下半身。
     for (const billboard of this.npcBillboards.values()) {
       const pos = billboard.object3d.position;
-      pos.y = this.terrain?.heightAt(pos.x, pos.z) ?? 0;
-      billboard.faceCamera(cam);
+      placeUprightBillboard(billboard.object3d, cam, pos.x, this.terrain?.heightAt(pos.x, pos.z) ?? 0, pos.z, 0);
     }
     this.renderPlayer(player, ground, pose, now);
     this.world.render();
@@ -319,11 +320,13 @@ export class PlazaScene {
     this.petBillboard.object3d.visible = false;
     if (pet) {
       const { x, y } = petFollowPosition(player.x, player.y, pose.facing?.x ?? 1, pose.facing?.y ?? 0);
-      this.petBillboard.object3d.position.set(x, this.terrain?.heightAt(x, y) ?? ground, y);
-      this.petBillboard.faceCamera(this.world.cameraRef);
       const petAction = pose.moving ? 'walk' : 'idle';
       const petTick = paperdollAnimationFrame(pet.data, petAction, pose.direction, elapsed);
+      // 先換影格再擺位：換影格會重設縮放，擺位要保留直立的高度補償。
       this.applyFrame(this.petBillboard, pet, spriteFrame(pet, petAction, pose.direction, petTick));
+      placeUprightBillboard(
+        this.petBillboard.object3d, this.world.cameraRef, x, this.terrain?.heightAt(x, y) ?? ground, y, 0,
+      );
     }
   }
 

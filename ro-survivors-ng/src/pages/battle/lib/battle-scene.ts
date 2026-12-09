@@ -9,6 +9,7 @@ import {
   createSpriteAtlasTexture,
   paperdollFrameRect,
   placePaperdollBillboard,
+  placeUprightBillboard,
   spriteFrameRect,
   type SpriteFrameRect,
   type WorldRendererOptions,
@@ -1221,10 +1222,11 @@ export class BattleScene {
       const petFrame = battleSpriteFrame(pet, petAction, petDirection, petTick);
       if (petFrame) {
         const { x, y } = petPose;
-        this.petBillboard.object3d.position.set(x, (this.terrain?.heightAt(x, y) ?? ground) + 2, y);
-        this.petBillboard.faceCamera(this.world.cameraRef);
         this.petBillboard.setTexture(pet.image);
         this.petBillboard.setFrame(petFrame);
+        // 與怪物相同：先換影格再直立擺位，換影格會重設縮放。
+        placeUprightBillboard(this.petBillboard.object3d, this.world.cameraRef, x,
+          (this.terrain?.heightAt(x, y) ?? ground) + 2, y, 0);
         this.petBillboard.object3d.visible = true;
       }
     }
