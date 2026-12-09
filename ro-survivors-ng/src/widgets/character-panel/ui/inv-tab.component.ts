@@ -14,7 +14,9 @@ import {
   signal,
   viewChild,
   ElementRef,
+  type TemplateRef,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import {
   INVENTORY_CATEGORIES,
   INVENTORY_SORT_OPTIONS,
@@ -65,7 +67,7 @@ import { getSkill } from '@entities/skill';
 @Component({
   selector: 'ro-inv-tab',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RoWindowComponent, RoButtonDirective, RoQualityTooltipDirective, TranslatePipe, DetailFooterComponent],
+  imports: [RoWindowComponent, RoButtonDirective, RoQualityTooltipDirective, NgTemplateOutlet, TranslatePipe, DetailFooterComponent],
   template: `
     <div class="browse-layout">
       <div class="inv-box inv-main">
@@ -196,7 +198,9 @@ import { getSkill } from '@entities/skill';
       </div>
 
       <div class="inv-box browse-detail">
-        @if (selectedGear(); as gear) {
+        @if (socketPanel(); as panel) {
+          <ng-container [ngTemplateOutlet]="panel" />
+        } @else if (selectedGear(); as gear) {
           <div class="detail-head">
             <b [class]="rarityCls(gear)">{{ displayName(gear) }}</b>
           </div>
@@ -253,6 +257,7 @@ import { getSkill } from '@entities/skill';
                   type="button"
                   roButton
                   size="small"
+                  [attr.data-open-card-socket]="gear.uid"
                   (click)="openSocketCards.emit(gear.uid)"
                 >
                   {{ 'card.socket.title' | translate }}
@@ -647,6 +652,8 @@ export class InvTabComponent {
 
   readonly character = input.required<Character>();
   readonly stash = input.required<AccountStash>();
+  /** 角色視窗交給右側詳情顯示的插卡面板。 */
+  readonly socketPanel = input<TemplateRef<unknown> | null>(null);
   readonly otherCharacters = input<
     readonly {
       readonly id: string;

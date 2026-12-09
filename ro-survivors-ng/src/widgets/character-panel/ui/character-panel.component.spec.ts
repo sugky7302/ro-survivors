@@ -45,7 +45,7 @@ async function createFixture(overrides?: Partial<Character>, savedStash?: Accoun
   } }] });
   const i18n = TestBed.inject(TranslateService);
   await i18n.setLocale('es');
-  await i18n.preloadDomains(['character', 'equipment', 'attribute', 'card', 'job', 'talent', 'skill', 'pet', 'monster']);
+  await i18n.preloadDomains(['character', 'equipment', 'attribute', 'card', 'job', 'talent', 'skill', 'pet', 'monster', 'npc']);
   const fixture = TestBed.createComponent(CharacterPanelComponent);
   fixture.componentRef.setInput('character', character);
   fixture.componentRef.setInput('stash', stash);
@@ -85,6 +85,84 @@ async function answer(fixture: ComponentFixture<CharacterPanelComponent>, action
 }
 
 describe('CharacterPanelComponent', () => {
+  it.each([
+    { from: '背包', tab: 1 },
+    { from: '卡片頁', tab: 2 },
+  ])('$from：插入波利卡片到尚未寫入存檔的空卡槽', async ({ tab }) => {
+    const { fixture } = await createFixture({ equipped: { armor: 'armor' } }, {
+      inventory: [{ uid: 'armor', itemId: 2355, quality: 2, cards: [] }],
+      cards: { 4001: 3, 4004: 2 },
+    });
+    const root: HTMLElement = fixture.nativeElement;
+    const i18n = TestBed.inject(TranslateService);
+    bindChanges(fixture);
+    selectTab(fixture, tab);
+    click(fixture, tab === 1 ? '[data-uid="armor"]' : '[data-card-id="4001"]');
+    const opener = [...root.querySelectorAll<HTMLButtonElement>('button')].find(
+      (button) => button.textContent?.trim() === i18n.t('card.socket.title'),
+    );
+    expect(opener).toBeDefined();
+    opener!.click();
+    fixture.detectChanges();
+
+    const cardName = i18n.t('card.4001.name');
+    const row = [...root.querySelectorAll<HTMLButtonElement>('.sock-cand')].find(
+      (button) => button.textContent?.includes(cardName),
+    );
+    expect(row).toBeDefined();
+    row!.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.stash().inventory[0]?.cards).toEqual([4001]);
+    expect(fixture.componentInstance.stash().cards[4001]).toBe(2);
+    expect(root.querySelector('.sock.filled')?.textContent).toContain(cardName);
+    expect(row?.textContent).toContain('×2');
+    expect(root.querySelector('.sock-overlay')).toBeNull();
+    expect(root.querySelector('ro-card-socket-panel')?.closest(tab === 1 ? 'ro-inv-tab' : 'ro-cards-tab')).toBeTruthy();
+  });
+
+  it('插卡面板預選第一個空槽，並可選第 1 槽免費替換與退回舊卡', async () => {
+    const { fixture } = await createFixture({ equipped: { armor: 'armor' } }, {
+      inventory: [{ uid: 'armor', itemId: 2355, quality: 4, cards: [4001] }],
+      cards: { 4001: 3, 4003: 2, 4004: 2 },
+    });
+    const root: HTMLElement = fixture.nativeElement;
+    const i18n = TestBed.inject(TranslateService);
+    const overlay = fixture.debugElement.injector.get(OverlayService);
+    bindChanges(fixture);
+    selectTab(fixture, 1);
+    click(fixture, '[data-uid="armor"]');
+    click(fixture, '[data-open-card-socket="armor"]');
+
+    expect(root.querySelector('.sock.sel')?.textContent?.trim()).toBe('#2');
+    const incompatible = root.querySelector<HTMLButtonElement>('.sock-cand[data-card-id="4004"]')!;
+    expect(incompatible.getAttribute('aria-disabled')).toBe('true');
+    expect(incompatible.textContent).toContain(i18n.t('card.socket.incompatibleSlot', { slot: i18n.t('card.filter.accessory') }));
+    incompatible.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.stash().inventory[0]?.cards).toEqual([4001]);
+    expect(fixture.componentInstance.stash().cards[4004]).toBe(2);
+
+    const row = root.querySelector<HTMLButtonElement>('.sock-cand[data-card-id="4001"]')!;
+    const expectedEffect = i18n.t('card.4001.effect.1');
+    row.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+    fixture.detectChanges();
+    expect(overlay.tooltip()?.body?.lines).toContain(expectedEffect);
+    row.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }));
+    const occupied = root.querySelector<HTMLButtonElement>('.sock.filled')!;
+    occupied.focus();
+    fixture.detectChanges();
+    expect(overlay.tooltip()?.body?.lines).toContain(expectedEffect);
+    expect(occupied.getAttribute('aria-describedby')).toBe(overlay.tooltip()?.id);
+
+    click(fixture, '.sock-cand[data-card-id="4001"]');
+    expect(fixture.componentInstance.stash().inventory[0]?.cards).toEqual([4001, 4001]);
+    expect(fixture.componentInstance.stash().cards[4001]).toBe(2);
+    click(fixture, '.sock:first-child');
+    click(fixture, '.sock-cand[data-card-id="4003"]');
+    expect(fixture.componentInstance.stash().inventory[0]?.cards).toEqual([4003, 4001]);
+    expect(fixture.componentInstance.stash().cards[4001]).toBe(3);
+  });
+
   it('從背包卸下實際穿戴欄位，並可穿上另一件同款飾品', async () => {
     const ring = { itemId: 2607, cards: [] };
     const { fixture } = await createFixture({ equipped: { acc2: 'worn', weapon: 'weapon' } }, {

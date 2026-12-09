@@ -831,6 +831,9 @@
     "done": "完成"
   },
   "socket": {
+    "incompatibleSlot": "這張卡片只適用於{slot}。",
+    "alreadyInSlot": "這個卡槽已插入這張卡片。",
+    "forgeAtJeweler": "請到珠寶商處理鑄造裝備的卡槽。",
     "remove": "移除所有卡片",
     "removeAll": "移除全身卡片",
     "removeEquippedMany": "將從身上所有裝備移除 {n} 張卡片，卡片會回到你的卡冊。",

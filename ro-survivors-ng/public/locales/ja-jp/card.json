@@ -831,6 +831,9 @@
     "done": "完了"
   },
   "socket": {
+    "incompatibleSlot": "このカードは「{slot}」にだけ装着できます。",
+    "alreadyInSlot": "選択したスロットにはこのカードが装着済みです。",
+    "forgeAtJeweler": "鍛造装備のカードスロットは宝石商で管理してください。",
     "remove": "カードを全部外す",
     "removeAll": "全装備のカードを外す",
     "removeEquippedMany": "装備中のすべての装備からカードを{n}枚外します。カードはアルバムに戻ります。",

@@ -831,6 +831,9 @@
     "done": "Done"
   },
   "socket": {
+    "incompatibleSlot": "This card fits only {slot}.",
+    "alreadyInSlot": "This card is already in the selected slot.",
+    "forgeAtJeweler": "Use the jeweler to manage card slots on forged gear.",
     "remove": "Remove cards",
     "removeAll": "Remove all cards",
     "removeEquippedMany": "{n} cards will be removed from all the gear you are wearing. They go back to your album.",

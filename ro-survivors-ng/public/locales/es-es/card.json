@@ -831,6 +831,9 @@
     "done": "Hecho"
   },
   "socket": {
+    "incompatibleSlot": "Esta carta solo encaja en {slot}.",
+    "alreadyInSlot": "Esta carta ya está en la ranura seleccionada.",
+    "forgeAtJeweler": "Acude al joyero para gestionar las ranuras de cartas del equipo forjado.",
     "remove": "Quitar cartas",
     "removeAll": "Quitar todas las cartas",
     "removeEquippedMany": "Se van a quitar {n} cartas de todo el equipo que llevas puesto. Vuelven a tu álbum.",

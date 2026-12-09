@@ -107,10 +107,6 @@ ro-character-panel {
     min-height: 280px;
   }
 
-  .socket-only-host {
-    display: contents;
-  }
-
   .cp-foot {
     border-top: 1px solid var(--ro-line);
     margin-top: auto;

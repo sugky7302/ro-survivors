@@ -119,3 +119,4 @@ export type CardCollection = Record<number, number>;
 | 2026-12-07 | 讓擴充怪物與擴充卡片可施加對應的異常狀態。 | 加入睡眠、詛咒、沉默、中毒、出血及石化規則和卡片效果。 | [e68e1c4](https://github.com/sugky7302/ro-survivors/commit/e68e1c450862c5dab3a6dc9a9fdd1be533ba12db)、[2fd14e9](https://github.com/sugky7302/ro-survivors/commit/2fd14e9a057294799d1b9d79da830e91fc2fa69f)、[bac642e](https://github.com/sugky7302/ro-survivors/commit/bac642e4144a303742318737e2d07a26f6310a86)、[45ad7c1](https://github.com/sugky7302/ro-survivors/commit/45ad7c18ba9535ca35665dc22a64624a1021a962) | 已完成（E3） |
 | 2026-12-08 | 角色、倉庫與插卡介面只列已獲得的卡片。百科完整列出。移除「擴充」標記。 | 保留原作百科的圖鑑用途。持有介面只列持有卡片。 | [2c63229](https://github.com/sugky7302/ro-survivors/commit/2c632290734b6c93ce8a19166679ca012aae77aa) | 已完成 |
 | 2026-12-09 | 原生及擴充卡片資料改用 JSON。 | 新版保留卡片名稱查找、效果及掉落識別碼。 | 待提交 | 已交件（D6、第 256 批） |
+| 2026-12-10 | 背包與卡片頁的插卡操作應立即更新卡槽與庫存。卡片和已插卡的卡槽要支援滑鼠及鍵盤提示。 | 原作以角色視窗內的覆蓋層插卡。新版原地展開詳情，顯示不相符的部位，並依畫面可用卡槽補足舊存檔未寫入的空槽。 | 待提交 | 已實作（第 362 批） |

@@ -4,8 +4,11 @@
  */
 
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
+  Injector,
   ViewEncapsulation,
   computed,
   inject,
@@ -88,6 +91,8 @@ import {
   unequipGearSlot,
 } from '../model/character-panel.rules';
 import type { CharacterPanelChangeEvent, CharacterPanelTab } from '../model/character-panel.types';
+import { gearCardSlots } from '../model/card-panel-details';
+import { CardSocketPanelComponent } from './card-socket-panel.component';
 import { CardsTabComponent } from './cards-tab.component';
 import { EquipTabComponent } from './equip-tab.component';
 import { InvTabComponent } from './inv-tab.component';
@@ -108,6 +113,7 @@ import { TalentsTabComponent } from './talents-tab.component';
     EquipTabComponent,
     InvTabComponent,
     CardsTabComponent,
+    CardSocketPanelComponent,
     StatsTabComponent,
     TalentsTabComponent,
     LoadoutPresetsDialogComponent,
@@ -170,6 +176,7 @@ import { TalentsTabComponent } from './talents-tab.component';
         @switch (activeTab()) {
           @case ('equip') {
             <ro-equip-tab
+              [socketPanel]="socketGear() ? socketPanel : null"
               [character]="character()"
               [stash]="stash()"
               [otherCharacters]="otherCharacters()"
@@ -179,11 +186,12 @@ import { TalentsTabComponent } from './talents-tab.component';
               (stripAll)="onStripAll()"
               (stripEquippedCards)="onStripEquippedCards($event)"
               (readGear)="onReadGear($event)"
-              (openSocketCards)="openSocketOverlay($event)"
+              (openSocketCards)="openSocketPanel($event)"
             />
           }
           @case ('inv') {
             <ro-inv-tab
+              [socketPanel]="socketGear() ? socketPanel : null"
               [character]="character()"
               [stash]="stash()"
               [otherCharacters]="otherCharacters()"
@@ -191,7 +199,7 @@ import { TalentsTabComponent } from './talents-tab.component';
               (unequipItem)="onUnequipItem($event)"
               (toggleProtect)="onToggleProtect($event.uid, $event.safe)"
               (stripCards)="onStripCardsFromGear($event)"
-              (openSocketCards)="openSocketOverlay($event)"
+              (openSocketCards)="openSocketPanel($event)"
               (sellItem)="onSellItem($event)"
               (discardItem)="onDiscardItem($event)"
               (converted)="stateChanged.emit($event)"
@@ -202,11 +210,8 @@ import { TalentsTabComponent } from './talents-tab.component';
             <ro-cards-tab
               [character]="character()"
               [stash]="stash()"
-              [socketTargetUid]="socketTargetUid()"
-              (openSocketForGear)="socketTargetUid.set($event)"
-              (closeSocketOverlay)="socketTargetUid.set(null)"
-              (socketCard)="onSocketCard($event.gearUid, $event.slotIndex, $event.cardId)"
-              (unsocketCard)="onUnsocketCard($event.gearUid, $event.slotIndex)"
+              [socketPanel]="socketGear() ? socketPanel : null"
+              (openSocketForGear)="openSocketPanel($event)"
             />
           }
           @case ('pets') {
@@ -242,17 +247,18 @@ import { TalentsTabComponent } from './talents-tab.component';
         }
       </div>
 
-      @if (activeTab() !== 'cards' && socketTargetUid()) {
-        <ro-cards-tab
-          class="socket-only-host"
-          [character]="character()"
-          [stash]="stash()"
-          [socketTargetUid]="socketTargetUid()"
-          (closeSocketOverlay)="socketTargetUid.set(null)"
-          (socketCard)="onSocketCard($event.gearUid, $event.slotIndex, $event.cardId)"
-          (unsocketCard)="onUnsocketCard($event.gearUid, $event.slotIndex)"
-        />
-      }
+      <ng-template #socketPanel>
+        @if (socketGear(); as gear) {
+          <ro-card-socket-panel
+            [gear]="gear"
+            [stock]="stash().cards"
+            [job]="character().job"
+            (inserted)="onSocketCard(gear.uid, $event.slotIndex, $event.cardId)"
+            (removed)="onUnsocketCard(gear.uid, $event)"
+            (closed)="closeSocketPanel()"
+          />
+        }
+      </ng-template>
 
       <div roWindowFooter class="btn-row pad cp-foot">
         <button type="button" roButton (click)="closed.emit()">
@@ -277,6 +283,8 @@ import { TalentsTabComponent } from './talents-tab.component';
 })
 export class CharacterPanelComponent {
   private readonly overlay = inject(OverlayService);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
   private readonly assets = inject(AssetManifestService);
   private readonly characters = inject(CharacterRepository);
   private readonly i18n = inject(TranslateService);
@@ -314,7 +322,11 @@ export class CharacterPanelComponent {
   readonly backRequested = output<void>();
   readonly closed = output<void>();
 
-  readonly socketTargetUid = signal<string | null>(null);
+  private readonly socketTargetUid = signal<string | null>(null);
+  protected readonly socketGear = computed(() => {
+    const uid = this.socketTargetUid();
+    return uid ? this.stash().inventory.find((gear) => gear.uid === uid) : undefined;
+  });
   readonly presetsOpen = signal<boolean>(false);
   readonly presetContext = computed<ApplyPresetContext>(() => ({
     otherCharacters: this.otherCharacters(),
@@ -376,7 +388,7 @@ export class CharacterPanelComponent {
     ];
   });
 
-  /** 關閉面板內的配裝或鑲嵌覆蓋層。面板本身由外層對話框的 cancel 事件關閉。 */
+  /** 優先關閉配裝視窗或插卡面板，再由外層對話框處理角色視窗的 Escape。 */
   onNestedEscape(event: Event): void {
     if (event.defaultPrevented || this.overlay.activeDialog()) return;
     if (event instanceof KeyboardEvent && event.repeat) return;
@@ -388,22 +400,38 @@ export class CharacterPanelComponent {
     }
     if (this.socketTargetUid()) {
       event.preventDefault();
-      this.socketTargetUid.set(null);
+      this.closeSocketPanel();
     }
   }
 
+  /** 切換分頁時結束目前分頁的插卡操作。 */
   onTabChange(tabId: string): void {
+    if (tabId !== this.activeTab()) this.socketTargetUid.set(null);
     this.activeTab.set(tabId as CharacterPanelTab);
   }
 
+  /** 標記裝備已閱。背包選取新裝備時回到一般詳情。 */
   onReadGear(uid: string): void {
+    if (this.activeTab() === 'inv' && uid !== this.socketTargetUid()) this.socketTargetUid.set(null);
     const character = this.character();
     const stash = markEquipmentRead(this.stash(), uid, character.id);
     if (stash !== this.stash()) this.stateChanged.emit({ character, stash });
   }
 
-  openSocketOverlay(gearUid: string): void {
+  /** 從目前分頁在原詳情的位置開啟插卡面板。 */
+  protected openSocketPanel(gearUid: string): void {
     this.socketTargetUid.set(gearUid);
+  }
+
+  /** 回到一般詳情，並將焦點交還給原裝備的插卡入口。 */
+  protected closeSocketPanel(): void {
+    const uid = this.socketTargetUid();
+    this.socketTargetUid.set(null);
+    afterNextRender(() => {
+      const openers = this.host.nativeElement.querySelectorAll<HTMLButtonElement>('[data-open-card-socket]');
+      const opener = Array.from(openers).find((button) => button.getAttribute('data-open-card-socket') === uid);
+      opener?.focus();
+    }, { injector: this.injector });
   }
 
   async onEquipToSlot(uid: string, slotId: EquipmentSlotId): Promise<void> {
@@ -531,12 +559,13 @@ export class CharacterPanelComponent {
     }
   }
 
+  /** 依面板顯示的卡槽處理一般裝備，庫存和卡槽使用同一次更新。 */
   onSocketCard(gearUid: string, slotIndex: number, cardId: number): void {
     const gear = this.stash().inventory.find((g) => g.uid === gearUid);
     if (!gear || gear.forge !== undefined) return;
     const def = getEquipmentById(gear.itemId);
     if (!def) return;
-    const res = socketCard(gear.cards, this.stash().cards, slotIndex, cardId, def.slot);
+    const res = socketCard(gearCardSlots(gear), this.stash().cards, slotIndex, cardId, def.slot);
     if (!res.changed) return;
     const nextStash: AccountStash = {
       ...this.stash(),

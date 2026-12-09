@@ -13,7 +13,9 @@ import {
   input,
   output,
   signal,
+  type TemplateRef,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import type { AccountStash, GearInstance } from '@entities/account-stash';
 import type { Character } from '@entities/character';
 import type { WornCosmetics } from '@entities/cosmetics';
@@ -105,7 +107,7 @@ interface CandidateGearVm {
 @Component({
   selector: 'ro-equip-tab',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RoButtonDirective, RoQualityTooltipDirective, TranslatePipe, CharacterPaperdollComponent, DetailFooterComponent],
+  imports: [NgTemplateOutlet, RoButtonDirective, RoQualityTooltipDirective, TranslatePipe, CharacterPaperdollComponent, DetailFooterComponent],
   template: `
     <div class="equip-layout">
       <div class="equip-col">
@@ -197,7 +199,9 @@ interface CandidateGearVm {
     <div class="eq-work">
       <div class="inv-box">
         <div class="box-title">{{ selectedSlotLabelKey() | translate }} · {{ 'equipment.panel.equipped' | translate }}</div>
-        @if (currentEquippedGear(); as eq) {
+        @if (socketPanel(); as panel) {
+          <ng-container [ngTemplateOutlet]="panel" />
+        } @else if (currentEquippedGear(); as eq) {
           <div class="eq-item">
             <img class="big" [src]="itemIcon(eq.itemId) ?? ''" alt="" />
             <div class="eq-info">
@@ -224,7 +228,7 @@ interface CandidateGearVm {
               <ro-detail-footer [details]="gearDetail(eq)">
                 <div class="gear-actions">
                   @if (maxCardSlots(eq) > 0) {
-                    <button type="button" roButton size="small" variant="primary" (click)="openSocketCards.emit(eq.uid)">
+                    <button type="button" roButton size="small" variant="primary" [attr.data-open-card-socket]="eq.uid" (click)="openSocketCards.emit(eq.uid)">
                       {{ 'equipment.panel.addCards' | translate }}
                     </button>
                   }
@@ -716,6 +720,8 @@ export class EquipTabComponent {
   readonly character = input.required<Character>();
   readonly wornCosmetics = input<WornCosmetics>({});
   readonly stash = input.required<AccountStash>();
+  /** 插卡時原地取代已穿戴詳情。 */
+  readonly socketPanel = input<TemplateRef<unknown> | null>(null);
   readonly otherCharacters = input<
     readonly {
       readonly id: string;
