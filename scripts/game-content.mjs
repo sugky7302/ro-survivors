@@ -1,12 +1,9 @@
 import {createHash} from "node:crypto";
 import {execFileSync} from "node:child_process";
-import {appendFileSync} from "node:fs";
-import {fileURLToPath} from "node:url";
-import {resolve} from "node:path";
 
 export const GAME_DIRECTORY="ro-survivors-frontend-2026-12-02";
 
-// Match the files staged by pages.yml, including removals and renamed assets.
+// Match the files staged by stage-pages.mjs, including removals and renamed assets.
 export function gameFingerprint(entries){
   if(!Array.isArray(entries))throw new Error("Missing game tree");
   const files=[];
@@ -77,17 +74,4 @@ export async function githubGet(path){
     throw error;
   }
   return response.json();
-}
-
-if(process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)){
-  try{
-    const branch=process.env.RO_CI_ALL_PAGE_REFS==="true"?null:process.env.RO_CI_DEFAULT_BRANCH??"main";
-    const plan=await contentPlan({get:githubGet,repository:process.env.GITHUB_REPOSITORY??"",branch,entries:localGameTree()});
-    if(process.argv.includes("--require-live") && plan.changed)throw new Error("正式版維護更新不能包含尚未上線的遊戲內容。 ");
-    console.log(`Game publication: ${plan.reason}; deploy=${plan.changed}. Baseline: ${plan.previousSha??"none"}.`);
-    if(process.env.GITHUB_OUTPUT)appendFileSync(process.env.GITHUB_OUTPUT,`changed=${plan.changed}\n`);
-  }catch(error){
-    console.error(`Game content comparison failed; deployment blocked: ${error.message}`);
-    process.exitCode=1;
-  }
 }
