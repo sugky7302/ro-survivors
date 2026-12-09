@@ -166,7 +166,7 @@ export interface PauseSummaryView {
             <section class="go-box">
               <div class="go-box-title">
                 <span>{{ 'battle.damage.title' | translate }}</span>
-                <b>{{ fmt(s.totalDamage) }} · {{ fmt(totalDps()) }} DPS</b>
+                <b>{{ fmtDamage(s.totalDamage) }} · {{ fmtDamage(totalDps()) }} DPS</b>
               </div>
               <div class="dps-list go-dps" data-testid="summary-dps">
                 @if (s.dps.length === 0) {
@@ -177,7 +177,7 @@ export interface PauseSummaryView {
                     <div class="dps-row" [class.dark]="bar.dark" [class.full]="bar.full">
                       <div class="dps-fill" [style.width.%]="entryFill(entry)" [style.background]="bar.background"></div>
                       <span class="dps-name">{{ i + 1 }}. {{ entryLabel(entry) }}</span>
-                      <span class="dps-val"><small>{{ fmt(entry.damage) }} · {{ fmt(entry.dps) }} DPS</small><b>{{ pct(entry.ratio) }}</b></span>
+                      <span class="dps-val"><small>{{ fmtDamage(entry.damage) }} · {{ fmtDamage(entry.dps) }} DPS</small><b>{{ pct(entry.ratio) }}</b></span>
                     </div>
                   }
                 }
@@ -289,8 +289,13 @@ export class PauseSummaryComponent {
   }
 
   /** 顯示目前偏好指定的整數格式。 */
-  protected fmt(value: number): string {
-    return formatCompactNumber(value, this.preferences.preferences().numberDisplay);
+  protected fmt(value: number, compactFrom?: number): string {
+    return formatCompactNumber(value, this.preferences.preferences().numberDisplay, compactFrom);
+  }
+
+  /** 本局傷害與 DPS 從一千開始縮寫。 */
+  protected fmtDamage(value: number): string {
+    return this.fmt(value, 1_000);
   }
 
   protected pct(ratio: number): string {

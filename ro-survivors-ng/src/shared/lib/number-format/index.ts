@@ -6,12 +6,16 @@ const MILLION = { divisor: 1_000_000, suffix: 'M' };
 const BILLION = { divisor: 1_000_000_000, suffix: 'B' };
 const integerFormat = new Intl.NumberFormat('en-US', { useGrouping: false, maximumFractionDigits: 0 });
 
-/** 格式化整數。縮寫從十萬開始，四捨五入到最多兩位小數，並將進位結果換成較大的單位。 */
-export function formatCompactNumber(value: number, display: NumberDisplay = 'compact'): string {
+/** 依整數絕對值與指定門檻縮寫，最多顯示兩位小數。預設門檻為十萬。 */
+export function formatCompactNumber(
+  value: number,
+  display: NumberDisplay = 'compact',
+  compactFrom = 100_000,
+): string {
   if (!Number.isFinite(value)) return '0';
   const magnitude = Math.abs(value);
   const sign = value < 0 ? '-' : '';
-  if (display === 'raw' || magnitude < 100_000) {
+  if (display === 'raw' || magnitude < Math.max(THOUSAND.divisor, compactFrom)) {
     const rounded = Math.round(magnitude);
     if (rounded === 0) return '0';
     return sign + (rounded < 1e21 ? String(rounded) : integerFormat.format(rounded));

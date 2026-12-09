@@ -67,11 +67,11 @@ interface DpsRowModel {
           </div>
           <div class="dps-total" data-testid="dps-total">
             <span>{{ 'battle.damage.total' | translate }}</span>
-            @if (totalDpsText(); as totalDps) {
-              <b>{{ compactTotal() }} · {{ totalDps }} {{ 'battle.damage.dps' | translate }}</b>
-            } @else {
-              <b>{{ view().totalDamage }}</b>
-            }
+            <b>
+              {{ compactTotal() }}@if (totalDpsText(); as totalDps) {
+                · {{ totalDps }} {{ 'battle.damage.dps' | translate }}
+              }
+            </b>
           </div>
           @if (activeDetail(); as detail) {
             <div class="dps-detail" data-testid="dps-detail" role="tooltip">
@@ -166,8 +166,8 @@ export class DpsMeterComponent {
     if (this.hoveredKey() === id) this.hoveredKey.set(null);
   }
 
-  /** 顯示目前偏好指定的整數格式。 */
+  /** 傷害統計從一千開始縮寫，並套用原始數字偏好。 */
   protected formatWhole(value: number): string {
-    return formatCompactNumber(value, this.preferences.preferences().numberDisplay);
+    return formatCompactNumber(value, this.preferences.preferences().numberDisplay, 1_000);
   }
 }

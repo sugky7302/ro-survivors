@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { PlayerPreferencesRepository, type PlayerPreferences } from '@entities/player-settings';
 import { describe, expect, it } from 'vitest';
 import { TranslateService, type Locale } from '@shared/lib/i18n';
 import { OverlayService } from '@shared/ui';
@@ -38,9 +39,16 @@ function summary(overrides: Partial<PauseSummaryView> = {}): PauseSummaryView {
 }
 
 /** 掛載結算畫面與測試資料。 */
-async function render(view: PauseSummaryView, locale: 'zh-TW' | 'es' = 'es'): Promise<HTMLElement> {
+async function render(
+  view: PauseSummaryView,
+  locale: 'zh-TW' | 'es' = 'es',
+  numberDisplay: PlayerPreferences['numberDisplay'] = 'compact',
+): Promise<HTMLElement> {
   TestBed.resetTestingModule();
-  await TestBed.configureTestingModule({ imports: [PauseSummaryComponent] }).compileComponents();
+  await TestBed.configureTestingModule({
+    imports: [PauseSummaryComponent],
+    providers: [{ provide: PlayerPreferencesRepository, useValue: { preferences: () => ({ numberDisplay }) } }],
+  }).compileComponents();
   await TestBed.inject(TranslateService).preloadDomains(['battle', 'skill', 'monster', 'equipment']);
   await TestBed.inject(TranslateService).setLocale(locale);
   const fixture = TestBed.createComponent(PauseSummaryComponent);
@@ -119,6 +127,26 @@ describe('PauseSummaryComponent', () => {
     expect(dps).toBeTruthy();
     expect(dps!.querySelectorAll('.dps-row').length).toBe(2);
     expect(root.textContent).toContain('800');
+  });
+
+  it.each([
+    ['compact', '1.25M · 1.25M DPS', '1M · 33.97K DPS'],
+    ['raw', '1250000 · 1250000 DPS', '999995 · 33970 DPS'],
+  ] as const)('結算依 %s 模式顯示本局傷害，金幣維持全域門檻', async (numberDisplay, total, row) => {
+    const root = await render(summary({
+      elapsedMs: 1_000,
+      totalDamage: 1_250_000,
+      zenyEarned: 1_234,
+      dps: [{ name: 'skill.bash.name', damage: 999_995, dps: 33_970, ratio: 0.8 }],
+    }), 'zh-TW', numberDisplay);
+    const dps = root.querySelector('[data-testid="summary-dps"]')!;
+    expect(dps.previousElementSibling?.querySelector('b')?.textContent).toBe(total);
+    expect(dps.querySelector('.dps-val small')?.textContent).toBe(row);
+    expect(dps.querySelector('.dps-val b')?.textContent).toBe('80%');
+    const zeny = [...root.querySelectorAll('.go-chip')].find(
+      (chip) => chip.querySelector('span')?.textContent?.includes('金幣'),
+    );
+    expect(zeny?.querySelector('b')?.textContent).toBe('1234');
   });
 
   it('C17 結算畫面列出本局獲得的金幣', async () => {
