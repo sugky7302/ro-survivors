@@ -108,22 +108,23 @@ interface DpsRowModel {
       ro-window { max-block-size: var(--dps-window-height, none); }
       .dps { display: flex; flex-direction: column; gap: 4px; padding: 8px; color: var(--ro-text); font-size: var(--fs-md); }
       .dps-empty { opacity: 0.75; font-size: 11px; }
-      .dps-list { display: flex; flex-direction: column; gap: 3px; max-block-size: min(132px, 25dvh / var(--ui)); overflow-y: auto; }
+      .dps-list { display: flex; flex-direction: column; gap: 3px; max-block-size: min(var(--dps-list-height, 132px), 25dvh / var(--ui)); overflow-y: auto; }
       .dps-row { position: relative; display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 4px; padding: 0 6px 5px; border-radius: 3px; overflow: hidden; flex: none; background: var(--ro-panel-2); color: var(--ro-text); cursor: default; }
       .dps-fill { position: absolute; inset: auto auto 0 0; block-size: 4px; pointer-events: none; }
       .dps-row.full { padding: 2px 6px; }
       .dps-row.full .dps-fill { inset-block-start: 0; block-size: auto; }
       .dps-row.full :is(.dps-name, .dps-val) { color: #fff; text-shadow: 0 1px 1px rgb(0 0 0 / 55%); }
-      .dps-name, .dps-val { position: relative; z-index: 1; white-space: nowrap; }
-      .dps-name { flex: 1 0 100%; min-inline-size: 0; white-space: normal; overflow-wrap: anywhere; }
-      .dps-val { margin-inline-start: auto; white-space: normal; overflow-wrap: anywhere; text-align: end; font-variant-numeric: tabular-nums; font-weight: 600; }
+      .dps-name, .dps-val { position: relative; z-index: 1; min-inline-size: 0; max-inline-size: 100%; overflow-wrap: anywhere; }
+      .dps-name { flex: 1 0 auto; }
+      .dps-val { margin-inline-start: auto; text-align: end; font-variant-numeric: tabular-nums; font-weight: 600; }
       .dps-total { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 4px; overflow-wrap: anywhere; font-weight: 700; margin-top: 2px; border-top: 1px solid var(--ro-line); padding-top: 3px; }
       .dps-detail { margin-top: 4px; padding: 6px 8px; border-radius: 4px; background: var(--ro-panel-2); border: 1px solid var(--ro-line); }
       .dps-detail-head { margin-bottom: 4px; }
       .dps-detail-rows { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 4px; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
       @container battle-hud (width < 440px) {
         ro-window { --fs-lg: var(--fs-sm); }
-        .dps { padding: 4px 6px; }
+        .dps { padding: 4px; }
+        .dps-row { padding-inline: 3px; }
       }
     `,
   ],

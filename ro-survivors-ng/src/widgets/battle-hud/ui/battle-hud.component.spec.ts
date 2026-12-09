@@ -375,6 +375,7 @@ describe('BattleHudComponent 戰鬥狀態', () => {
 
     const statusBar = root.querySelector('[data-testid="hud-player-statuses"]');
     expect(statusBar).toBeTruthy();
+    expect(statusBar?.nextElementSibling?.classList.contains('hud-map-controls')).toBe(true);
     expect(root.querySelector<HTMLElement>('[data-status="poison"] .status-sweep')?.style
       .getPropertyValue('--status-remaining')).toBe('0.5');
     expect(root.querySelector('[data-status="poison"] .status-stacks')).toBeNull();

@@ -17,6 +17,7 @@
 
 .hud-top-layout {
   --hud-map-size: 160px;
+  --hud-dps-size: 320px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   grid-template-areas: "profile timer corner";
@@ -28,36 +29,44 @@
 .hud-map-panels {
   grid-area: corner;
   display: grid;
-  grid-template-columns: auto minmax(0, max-content) var(--hud-map-size);
+  grid-template-columns: minmax(0, 1fr) max-content var(--hud-map-size);
+  grid-template-areas:
+    "statuses controls map"
+    "dps      dps      dps";
   align-items: start;
-  justify-content: end;
-  column-gap: 8px;
-}
-
-.hud-map-controls {
-  grid-column: 1;
-  grid-row: 1;
-}
-
-.hud-map-controls:empty { display: none; }
-
-.hud-statuses {
-  grid-column: 2;
-  grid-row: 1;
-  max-inline-size: 228px;
-}
-
-.hud-map-column {
-  grid-column: 3;
-  grid-row: 1;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  min-inline-size: 0;
   gap: 8px;
 }
 
+/* 傷害統計跨用右側欄位。右側第一列留足圖示和按鈕的高度。 */
+.hud-map-column { display: contents; }
+
+.hud-map-controls { grid-area: controls; }
+.hud-map-controls:empty { display: none; }
+
+.hud-statuses {
+  grid-area: statuses;
+  justify-self: end;
+  max-inline-size: min(228px, 100%);
+}
+
+.hud-map {
+  grid-area: map;
+  justify-self: end;
+  inline-size: var(--hud-map-size);
+}
+
+.hud-dps {
+  grid-area: dps;
+  justify-self: end;
+  inline-size: min(var(--hud-dps-size), 100%);
+  /* 空間不足時縮短列表，保留右側控制項及下方技能和道具列。 */
+  --dps-list-height: clamp(44px, calc(100dvh / var(--ui) - 420px), 132px);
+}
+
+.hud-dps:empty { display: none; }
+
 @media (pointer: coarse) {
-  .hud-map-column { margin-block-start: calc(52px / var(--ui)); }
+  .hud-map { margin-block-start: calc(52px / var(--ui)); }
 }
 
 .hud-bars,
@@ -478,7 +487,9 @@
 @container battle-hud (width < 440px) {
   .hud-top-layout {
     --hud-map-size: min(112px, 39cqi);
-    grid-template-columns: minmax(0, 1fr) var(--hud-map-size);
+    /* 小地圖維持原尺寸。右欄讓傷害統計使用更多可用寬度。 */
+    --hud-mobile-dps-rail: min(192px, 51cqi);
+    grid-template-columns: minmax(0, 1fr) var(--hud-mobile-dps-rail);
     grid-template-rows: max-content max-content 1fr auto;
     grid-template-areas:
       "profile  map"
@@ -488,13 +499,20 @@
   }
   .hud-map-panels { display: contents; }
   .hud-map-controls { grid-area: controls; }
-  .hud-statuses { grid-area: statuses; }
+  .hud-statuses { justify-self: stretch; }
   .hud-map-column {
     grid-area: map;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "map" "dps";
+    gap: 8px;
     /* 直式視窗讓明細可捲動，保留計時與聊天空間。 */
     --dps-window-height: max(64px, calc(44dvh / var(--ui) - var(--hud-map-size) - 38px));
   }
+  .hud-dps { --dps-list-height: 132px; }
+  /* 血量面板使用小地圖左側的完整空間，上方留白可供角色資訊使用。 */
+  .basic-info { inline-size: min(222px, calc(100% + var(--hud-mobile-dps-rail) - var(--hud-map-size))); }
   .hud-bars { padding-right: 6px; }
   .hud-exp span:last-child { min-width: 28px; }
-  .timer-box { inline-size: 100%; }
+  .timer-box { inline-size: var(--hud-map-size); justify-self: end; }
 }

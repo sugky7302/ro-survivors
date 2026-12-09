@@ -97,7 +97,6 @@ const MAX_BOSS_ROWS = 6;
           </div>
 
           <div class="hud-map-panels">
-            <div class="hud-map-controls"><ng-content select="[battleHudControls]" /></div>
             @if (view().playerStatuses?.length) {
               <div class="hud-statuses" data-testid="hud-player-statuses" role="status" aria-live="polite">
                 @for (row of statusRows(); track $index) {
@@ -124,15 +123,17 @@ const MAX_BOSS_ROWS = 6;
                 }
               </div>
             }
+            <div class="hud-map-controls"><ng-content select="[battleHudControls]" /></div>
             <div class="hud-map-column">
               @if (view().minimap; as mm) {
                 <battle-hud-minimap
+                  class="hud-map"
                   [minimap]="mm"
                   [dpsOpen]="view().dpsOpen ?? false"
                   (toggleDps)="toggleDps.emit()"
                 />
               }
-              <ng-content select="[battleHudDps]" />
+              <div class="hud-dps"><ng-content select="[battleHudDps]" /></div>
             </div>
           </div>
         </div>
