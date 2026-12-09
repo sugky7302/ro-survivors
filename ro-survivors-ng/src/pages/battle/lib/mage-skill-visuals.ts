@@ -15,6 +15,12 @@ type VisualEvent = Extract<BattleEvent, { type: 'fx' }>;
 /** 場景依目前動畫年齡推進並回收的特效。 */
 type Visual = { age: number; duration: number; frame: (age: number, opacity: number) => void; dispose: () => void };
 
+/** 控制 STR 的起始影格及怪物落點配對圖層。 */
+interface StrVisualOptions {
+  readonly startMs?: number;
+  readonly monsterGround?: true;
+}
+
 const BOLT_DURATION = ELEMENT_BOLT_FLIGHT_MS;
 const SIGHT_BILLBOARD_HEIGHT = 25;
 const SIGHT_BILLBOARD_SCALE = 1.8;
@@ -135,7 +141,7 @@ export class MageSkillVisuals {
       else void this.loadGroundAtlas(event.fx).then((asset) => {
         if (asset && !this.disposed) this.addGroundImpact(event, asset, options);
       }).catch(() => undefined);
-      if (options.str) this.addStr(options.str.id, event, options.str.scale);
+      if (options.str) this.addStr(options.str.id, event, options.str.scale, { monsterGround: true });
       return;
     }
     switch (event.fx) {
@@ -165,7 +171,7 @@ export class MageSkillVisuals {
         this.addDivestWeapon(event);
         break;
       case 'fx_lightning_cloud':
-        this.addStr('str_lightning', event, 0.75, LIGHTNING_STR_START_MS);
+        this.addStr('str_lightning', event, 0.75, { startMs: LIGHTNING_STR_START_MS });
         break;
       case 'fx_lightning':
         this.addStr(`str_windhit${this.windIndex++ % 3 + 1}`, event, 0.55);
@@ -1001,22 +1007,29 @@ export class MageSkillVisuals {
   }
 
   /** 將特效放在世界座標，並支援從指定時間開始播放。 */
-  private addStr(id: string, point: Point, scale: number, startMs = 0): void {
+  private addStr(id: string, point: Point, scale: number, options?: StrVisualOptions): void {
     if (!this.manifest.str?.[id]) return;
     const ready = this.readyStr.get(id);
     if (ready) {
-      this.effects.push(this.makeStr(ready, () => point, scale, startMs));
+      this.effects.push(this.makeStr(ready, () => point, scale, options));
       return;
     }
     void this.loadStr(id).then((asset) => {
-      if (!this.disposed) this.effects.push(this.makeStr(asset, () => point, scale, startMs));
+      if (!this.disposed) this.effects.push(this.makeStr(asset, () => point, scale, options));
     }).catch(() => undefined);
   }
 
-  private makeStr(asset: StrAnimationAsset, anchor: () => Point, scale: number, startMs = 0): Visual {
+  /** 怪物落點的附屬 STR 和主圖集使用相同圖層。其他 STR 依場景深度繪製。 */
+  private makeStr(
+    asset: StrAnimationAsset, anchor: () => Point, scale: number, { startMs = 0, monsterGround }: StrVisualOptions = {},
+  ): Visual {
     const sprites = asset.data.layers.map(() => {
       const sprite = this.sprite(THREE.NormalBlending);
       sprite.name = asset.id;
+      if (monsterGround) {
+        sprite.material.depthTest = false;
+        sprite.renderOrder = MONSTER_GROUND_RENDER_ORDER;
+      }
       return sprite;
     });
     return {

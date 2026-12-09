@@ -143,11 +143,17 @@ it('火狩直接命中時載入短火焰，脈衝使用獨立的特效事件', a
   }
 });
 
-it('怪物落地精靈在角色前方播放圖集影格、縮放與淡出，結束後回收', async () => {
+it('怪物落地精靈及附屬水花在角色前方，圖集播放結束後回收', async () => {
   const group = new THREE.Group();
   const camera = new THREE.PerspectiveCamera();
   camera.rotation.x = -0.6;
-  const manifest = { sprites: { fx_hydra_atk: 'sprites/fx_hydra_atk.json' } } as unknown as AssetManifest;
+  const manifest = {
+    sprites: { fx_hydra_atk: 'sprites/fx_hydra_atk.json' },
+    str: { str_waterhit: 'str/str_waterhit/str.json' },
+  } as unknown as AssetManifest;
+  vi.spyOn(sharedStrLoader, 'loadAnimation').mockResolvedValue({
+    id: 'str_waterhit', data: { fps: 60, maxKey: 60, layers: [{ tex: [], keys: [] }] }, images: [[]],
+  });
   const image = document.createElement('canvas');
   image.width = 64;
   image.height = 32;
@@ -158,7 +164,7 @@ it('怪物落地精靈在角色前方播放圖集影格、縮放與淡出，結�
   });
   const effects = new MageSkillVisuals(group, manifest, () => 34, camera);
   const event = { type: 'fx', x: 62, y: 71, radius: 38, fx: 'fx_hydra_atk',
-    groundSprite: { scale: 1.15, playbackRate: 2.2 } } as const;
+    groundSprite: { scale: 1.15, playbackRate: 2.2, str: { id: 'str_waterhit', scale: 0.9 } } } as const;
   effects.add(event, { x: 65, y: 72 });
   await Promise.resolve();
   await Promise.resolve();
@@ -171,13 +177,20 @@ it('怪物落地精靈在角色前方播放圖集影格、縮放與淡出，結�
   expect(mesh.scale.x).toBeCloseTo(1.15);
   expect(mesh.material.opacity).toBe(0.8);
   expect(mesh.quaternion.equals(camera.quaternion)).toBe(true);
+  const water = await vi.waitFor(() => {
+    const sprite = group.getObjectByName('str_waterhit') as THREE.Sprite | undefined;
+    expect(sprite).toBeDefined();
+    return sprite!;
+  });
+  expect(water.renderOrder).toBe(mesh.renderOrder);
+  expect(water.material.depthTest).toBe(false);
   effects.update(32, 0.8);
   expect(mesh.geometry.getAttribute('uv').getX(0)).toBe(0.25);
   effects.update(10, 0.8);
   expect(mesh.material.opacity).toBeLessThan(0.8);
   const dispose = vi.spyOn(mesh.geometry, 'dispose');
   effects.update(0, 0.8);
-  expect(group.children).toHaveLength(0);
+  expect(group.getObjectByName('monster-ground-impact')).toBeUndefined();
   expect(dispose).toHaveBeenCalledOnce();
   effects.dispose();
 });

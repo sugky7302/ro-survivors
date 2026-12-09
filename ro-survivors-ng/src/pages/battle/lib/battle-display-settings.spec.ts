@@ -380,14 +380,17 @@ describe('BattleScene 畫面設定', () => {
     }
   });
 
-  it('環形預警和命中特效都保留內環安全區', async () => {
+  it('怪物環形預警和命中特效都能跨越地形，並保留內環安全區', async () => {
     const scene = await createScene();
     const area = { kind: 'ring', x: 100, y: 100, radius: 320, innerRadius: 160 } as const;
     const boss = {
       id: 3, x: 100, y: 100, sprite: 'test', tier: 'mvp', hitFlashMs: 0,
       bossTelegraphs: [{ ...area, id: 1, fx: '', remainingMs: 50, totalMs: 2400 }],
+      bossZones: [{ id: 2, x: 100, y: 100, radius: 220, style: 'vortex', remainingMs: 50, totalMs: 2400 }],
+      bossTraces: [{ id: 3, style: 'thunder', areas: [area] }],
     } as unknown as BattleMonsterState;
     const ray = new Raycaster();
+    /** 檢查世界座標是否位於幾何範圍內，包含環形中央的安全區。 */
     function projectsOnto(mesh: Mesh, x: number): boolean {
       mesh.updateMatrixWorld(true);
       ray.set(new Vector3(x, 50, area.y), new Vector3(0, -1, 0));
@@ -399,14 +402,40 @@ describe('BattleScene 畫面設定', () => {
       const warning = scene['telegraphMeshes'].get('boss:1')!;
       expect(projectsOnto(warning, 180)).toBe(false);
       expect(projectsOnto(warning, 340)).toBe(true);
+      for (const key of ['boss-zone:2', 'boss-trace:3:0']) {
+        const ground = scene['telegraphMeshes'].get(key)!;
+        expect(ground.renderOrder).toBe(warning.renderOrder);
+        expect(ground.material.depthTest).toBe(false);
+      }
 
-      scene.render(emptyState, [{ type: 'boss_area_fx', style: 'wave', area }]);
+      scene.render(emptyState, [
+        { type: 'boss_area_fx', style: 'wave', area, terrainOverlay: true },
+        { type: 'boss_area_fx', style: 'wave', area },
+      ]);
       expect(scene['telegraphMeshes'].has('boss:1')).toBe(false);
-      const [impact] = scene['effects'].keys();
+      const [impact, playerEffect] = scene['effects'].keys();
       expect(projectsOnto(impact!, 180)).toBe(false);
       expect(projectsOnto(impact!, 340)).toBe(true);
+      expect(impact!.renderOrder).toBe(warning.renderOrder);
+      expect(impact!.material.depthTest).toBe(false);
+      expect(impact!.material.depthWrite).toBe(false);
+      expect(playerEffect!.material.depthTest).toBe(true);
       scene.render(emptyState, [], undefined, { deltaMs: 800, speed: 1 });
       expect(scene['effects'].size).toBe(0);
+    } finally {
+      scene.dispose();
+    }
+  });
+
+  it('只有怪物落點的 STR 地面效果使用預警的深度規則', async () => {
+    const scene = await createScene();
+    const event = { type: 'fx', x: 100, y: 100, radius: 80, fx: 'str_dust', strKey: 'str_dust' } as const;
+    try {
+      scene.render(emptyState, [{ ...event, terrainOverlay: true }, event]);
+      const [monster, player] = scene['effects'].keys();
+      expect(monster!.material.depthTest).toBe(false);
+      expect(monster!.renderOrder).toBeGreaterThan(player!.renderOrder);
+      expect(player!.material.depthTest).toBe(true);
     } finally {
       scene.dispose();
     }

@@ -938,7 +938,8 @@ export interface MonsterUpdateHost {
 export const MONSTER_ATTACK_ANIMATION_MS = 450;
 export const MONSTER_HURT_ANIMATION_MS = 220;
 
-// 原作精靈 attack 動作的第一個音效。擴充的三種射手沒有可播放的音檔。
+// 使用原作精靈 attack 動作的第一個音效。原作找不到音檔時略過播放。
+// 狗妖與哥布林弓箭手的 attack_bow2／attack_bow1 未收錄。
 export const RANGED_ATTACK_SOUNDS: Readonly<Record<string, string>> = {
   mandragora: 'mandragora_attack',
   hydra: 'hydra_attack',
@@ -948,8 +949,6 @@ export const RANGED_ATTACK_SOUNDS: Readonly<Record<string, string>> = {
   skel_archer: 'skel_archer_attack',
   stone_shooter: 'stone_shooter_attack',
   flora: 'flora_damage',
-  kobold_archer: 'attack_bow2',
-  goblin_archer: 'attack_bow1',
 };
 
 /** 推進怪物移動、分離碰撞、近戰攻擊與遠程預警（對齊 `Co.updateEnemies`） */

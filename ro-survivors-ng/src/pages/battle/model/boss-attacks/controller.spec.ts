@@ -162,7 +162,7 @@ describe('頭目招式排程', () => {
     expect(burst.warnings.map(({ radius }) => radius)).not.toContain(270);
     expect(burst.warnings.map(({ radius }) => radius)).toContain(82);
     expect(burst.areaEffects).toEqual([
-      { type: 'boss_area_fx', style: 'wave', area: { kind: 'circle', x: 850, y: 1500, radius: 270 } },
+      { type: 'boss_area_fx', style: 'wave', terrainOverlay: true, area: { kind: 'circle', x: 850, y: 1500, radius: 270 } },
     ]);
     expect(burst.damage).toEqual([fight.boss.damage * 0.55]);
     expect(fight.tick(4001).areaEffects).toEqual([]);

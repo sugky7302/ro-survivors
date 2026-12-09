@@ -255,14 +255,18 @@ describe('模擬器整合測試：天賦鉤子（cast / damageMult / kill / burn
     expect(state.monsters.some((m) => m.id === sphereId)).toBe(false);
     expect(state.player.hp).toBeLessThan(beforeHp);
     const events = sim.drainEvents();
+    expect(events.filter((event) => event.type === 'sfx' && event.sound === 'water_spray')).toEqual([
+      { type: 'sfx', sound: 'water_spray', volume: 0.45, limit: 3 },
+    ]);
     expect(events.filter((event) => event.type === 'boss_area_fx')).toEqual([
-      { type: 'boss_area_fx', style: 'wave', area: {
+      { type: 'boss_area_fx', style: 'wave', terrainOverlay: true, area: {
         kind: 'ring', x: expect.any(Number), y: 1200, innerRadius: 84, radius: 120,
       } },
     ]);
     expect(events.some((event) => event.type === 'shake')).toBe(false);
     sim.step(50, { moveX: 0, moveY: 0 });
-    expect(sim.drainEvents().some((event) => event.type === 'boss_area_fx')).toBe(false);
+    expect(sim.drainEvents().some((event) => event.type === 'boss_area_fx' ||
+      (event.type === 'sfx' && event.sound === 'water_spray'))).toBe(false);
   });
 
   it('墨蛇引信到期時即使沒有命中玩家，仍在爆發位置顯示墨圈', () => {
@@ -274,11 +278,29 @@ describe('模擬器整合測試：天賦鉤子（cast / damageMult / kill / burn
     sim.step(50, { moveX: 0, moveY: 0 });
 
     expect(sim.getState().player.hp).toBe(beforeHp);
-    expect(sim.drainEvents().filter((event) => event.type === 'boss_area_fx')).toEqual([
-      { type: 'boss_area_fx', style: 'ink_burst', area: {
+    const events = sim.drainEvents();
+    expect(events.filter((event) => event.type === 'sfx' && event.sound === 'ef_poisonattack')).toEqual([
+      { type: 'sfx', sound: 'ef_poisonattack', volume: 0.45, limit: 3 },
+    ]);
+    expect(events.filter((event) => event.type === 'boss_area_fx')).toEqual([
+      { type: 'boss_area_fx', style: 'ink_burst', terrainOverlay: true, area: {
         kind: 'ring', x: expect.any(Number), y: 1200, innerRadius: expect.closeTo(92.4), radius: 132,
       } },
     ]);
+  });
+
+  it.each(['kobold_archer', 'goblin_archer'])('%s 缺少出招音效時仍照常發射箭矢', (defId) => {
+    const sim = createBattleSimulator();
+    sim.init(makeConfig({ seed: 707 }));
+    const id = sim.spawnTestMonster({ defId, x: 1490, y: 1200, hp: 50_000 });
+    sim.drainEvents();
+
+    for (let step = 0; step < 12; step++) sim.step(50, { moveX: 0, moveY: 0 });
+    expect(sim.getState().monsters.find((monster) => monster.id === id)?.telegraph).toMatchObject({ kind: 'arrow' });
+    for (let step = 0; step < 6; step++) sim.step(50, { moveX: 0, moveY: 0 });
+
+    expect(sim.getState().projectiles).toContainEqual(expect.objectContaining({ owner: 'monster', fx: 'fx_arrow' }));
+    expect(sim.drainEvents().filter((event) => event.type === 'sfx')).toEqual([]);
   });
 
   it('曼陀羅草破土上限（mandragora cap = 6）：場上已有 6 隻時波次不再生成第 7 隻', () => {

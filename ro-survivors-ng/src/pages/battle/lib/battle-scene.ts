@@ -351,6 +351,12 @@ export async function loadBattlePaperdollAppearance(
 
 type EffectMesh = THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
 
+/** 讓貼地效果跨越隆起地形。繪製層低於怪物與角色精靈。 */
+function showAboveTerrain(mesh: EffectMesh): void {
+  mesh.renderOrder = 1;
+  mesh.material.depthTest = false;
+}
+
 function bossAreaGeometry(area: BattleBossArea, circleOutline = false): THREE.BufferGeometry {
   switch (area.kind) {
     case 'ring':
@@ -1752,7 +1758,7 @@ export class BattleScene {
         for (const [index, area] of trace.areas.entries()) {
           const key = 'boss-trace:' + trace.id + ':' + index;
           seen.add(key);
-          this.renderBossTrace(key, trace.style, area);
+          this.renderBossTrace(key, trace.style, area, { terrainOverlay: true });
         }
       }
       for (const [index, blade] of (monster.bossBlades ?? []).entries()) {
@@ -1834,7 +1840,11 @@ export class BattleScene {
     if (this.inkVignette) this.inkVignette.style.opacity = active ? '1' : '0';
   }
 
-  private renderBossTrace(key: string, style: BattleBossTrace['style'], area: BattleBossTraceArea): void {
+  /** 更新地面軌跡的形狀。頭目招式的軌跡可跨越地形。 */
+  private renderBossTrace(
+    key: string, style: BattleBossTrace['style'], area: BattleBossTraceArea,
+    options?: { readonly terrainOverlay: true },
+  ): void {
     const mesh = this.persistentBossMesh(key, () => {
       if (area.kind === 'line') return new THREE.PlaneGeometry(1, 1);
       if (area.kind === 'circle') return new THREE.CircleGeometry(1, 48);
@@ -1844,6 +1854,7 @@ export class BattleScene {
       }
       return bossAreaGeometry(area);
     }, BOSS_TRACE_COLORS[style]);
+    if (options?.terrainOverlay) showAboveTerrain(mesh);
     this.placeBossArea(mesh, area, style === 'ink_clean' || style === 'ink_sketch' ? 3 : 2);
     if (area.kind === 'line') mesh.scale.set(area.radius, area.width, 1);
     if (area.kind === 'circle') mesh.scale.setScalar(area.radius);
@@ -1876,6 +1887,7 @@ export class BattleScene {
     return mesh;
   }
 
+  /** 繪出頭目持續傷害區，並在斜坡上維持作用範圍可見。 */
   private renderBossZone(key: string, zone: BattleBossZone): void {
     const area = { ...zone, kind: 'circle' } as const;
     const isVortex = zone.style === 'vortex' || zone.style === 'rose_vortex';
@@ -1887,6 +1899,7 @@ export class BattleScene {
       mesh = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({
         color: BOSS_ZONE_COLORS[zone.style], transparent: true, side: THREE.DoubleSide, depthWrite: false,
       }));
+      showAboveTerrain(mesh);
       this.telegraphMeshes.set(key, mesh);
       this.world.sceneRef.add(mesh);
     }
@@ -1911,6 +1924,7 @@ export class BattleScene {
     mesh.material.opacity = (0.2 + 0.35 * hit) * this.fxOpacity;
   }
 
+  /** 依剩餘時間更新預警。頭目預警使用地面繪製層。 */
   private renderTelegraph(id: number | string, warning: BattleAttackTelegraph, boss?: BattleBossAttackTelegraph): void {
     const area = boss ?? { kind: 'circle', x: warning.x, y: warning.y, radius: warning.radius };
     let mesh = this.telegraphMeshes.get(id);
@@ -1921,7 +1935,7 @@ export class BattleScene {
         side: THREE.DoubleSide,
         depthWrite: false,
       }));
-      if (boss) mesh.renderOrder = 1;
+      if (boss) showAboveTerrain(mesh);
       this.telegraphMeshes.set(id, mesh);
       this.world.sceneRef.add(mesh);
     }
@@ -1988,7 +2002,7 @@ export class BattleScene {
         if (event.sprite) {
           void this.spawnRangedSprite(event.sprite, event.x, event.y, event.spriteOptions).catch(() => undefined);
         } else if (event.strKey) {
-          this.spawnStrEffect(event.x, event.y, event.strKey, event.radius);
+          this.spawnStrEffect(event.x, event.y, event.strKey, event.radius, event.terrainOverlay);
         }
       } else if (event.type === 'castle_str') {
         if (!this.castleView?.addStr(event)) this.spawnStrEffect(event.x, event.y, event.strKey, event.radius);
@@ -2004,6 +2018,7 @@ export class BattleScene {
         const mesh = new THREE.Mesh(bossAreaGeometry(event.area), new THREE.MeshBasicMaterial({
           color, opacity: 0.35, transparent: true, side: THREE.DoubleSide, depthWrite: false,
         }));
+        if (event.terrainOverlay) showAboveTerrain(mesh);
         this.placeBossArea(mesh, event.area, 2);
         this.addEffect(mesh, durationMs, event.style === 'blaze' || event.style === 'blaze_cone');
       } else if (event.type === 'boss_bubble' || event.type === 'boss_ember' || event.type === 'boss_festival_projectile') {
@@ -2143,11 +2158,13 @@ export class BattleScene {
     this.speechSprites.push({ sprite, material, ageMs: 0, durationMs, fadeMs, lift, monsterId: boss?.id });
   }
 
-  private spawnStrEffect(x: number, y: number, strKey: string, radius: number): void {
+  /** 在落點放置淡出的地面效果。怪物招式可使用預警的繪製層。 */
+  private spawnStrEffect(x: number, y: number, strKey: string, radius: number, terrainOverlay?: true): void {
     void strKey;
     const geometry = new THREE.CircleGeometry(Math.max(8, radius), 24);
     const material = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5, depthWrite: false });
     const mesh = new THREE.Mesh(geometry, material);
+    if (terrainOverlay) showAboveTerrain(mesh);
     mesh.rotation.x = -Math.PI / 2;
     const ground = this.terrain?.heightAt(x, y) ?? 0;
     mesh.position.set(x, ground + 2, y);

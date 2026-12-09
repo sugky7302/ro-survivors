@@ -372,6 +372,7 @@ export class BossAttackController {
     return this.startCast(monster, brain, host, attack, target);
   }
 
+  /** 推進哥布林王座的階段，並在頭目落地時結算範圍攻擊。 */
   private updateThrone(monster: RuntimeMonster, brain: Brain, throne: GoblinThrone, host: BossAttackHost): boolean {
     return advanceGoblinThrone(throne, monster, {
       nowMs: host.nowMs,
@@ -386,8 +387,10 @@ export class BossAttackController {
         this.advance(monster, brain, host);
       },
       impact: (center, damage) => {
-        host.emit({ type: 'boss_area_fx', area: { kind: 'circle', ...center, radius: 140 }, style: 'guards' });
-        host.emit({ type: 'fx', ...center, radius: 140, fx: 'fx_smoke', strKey: 'fx_smoke' });
+        host.emit({
+          type: 'boss_area_fx', area: { kind: 'circle', ...center, radius: 140 }, style: 'guards', terrainOverlay: true,
+        });
+        host.emit({ type: 'fx', ...center, radius: 140, fx: 'fx_smoke', strKey: 'fx_smoke', terrainOverlay: true });
         host.emit({ type: 'sfx', sound: 'hammerfall', volume: 0.4, limit: 3 });
         host.emit({ type: 'shake', durationMs: 220, magnitude: 5 });
         const player = host.target();
@@ -491,7 +494,7 @@ export class BossAttackController {
         host.emit({ type: 'fx', ...point, radius, fx: id, groundSprite });
       }
       if (impact.fx) {
-        host.emit({ type: 'fx', ...point, radius, fx: impact.fx, strKey: impact.fx, durationMs: 400 });
+        host.emit({ type: 'fx', ...point, radius, fx: impact.fx, strKey: impact.fx, durationMs: 400, terrainOverlay: true });
       }
       if (impact.sound) {
         host.emit({ type: 'sfx', sound: impact.sound, volume: impact.volume, limit: impact.limit });
@@ -536,10 +539,13 @@ export class BossAttackController {
       };
       next();
     };
-    const areaEffect: BossCast['areaEffect'] = (area, style) => host.emit({ type: 'boss_area_fx', area, style });
+    /** 在招式作用區域的地面繪製層播放瞬間效果。 */
+    const areaEffect: BossCast['areaEffect'] = (area, style) => {
+      host.emit({ type: 'boss_area_fx', area, style, terrainOverlay: true });
+    };
     const summonAt = (defId: string, point: Point) => {
       if (host.spawn(defId, point.x, point.y)) {
-        host.emit({ type: 'fx', x: point.x, y: point.y, radius: 22, fx: 'fx_smoke', strKey: 'fx_smoke' });
+        host.emit({ type: 'fx', ...point, radius: 22, fx: 'fx_smoke', strKey: 'fx_smoke', terrainOverlay: true });
       }
     };
     const cast: BossCast = {

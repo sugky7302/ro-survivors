@@ -82,7 +82,7 @@ import {
 } from './festival-rare';
 import { connectedWalkablePoints, nearestWalkablePoint, sweepGroundMotion } from './nearest-walkable';
 import { MonsterChaseNavigation } from './monster-chase-navigation';
-import { GEM_PICKUP_SFX } from './battle-audio';
+import { GEM_PICKUP_SFX, MONSTER_FUSE_SOUNDS } from './battle-audio';
 import { battlePetView, createBattlePet, updateBattlePet, type RuntimeBattlePet } from './battle-pet';
 import { compareTargetPriority, pickRandomTargets } from './target-priority';
 import { createMulberry32, towerFloorCardSeed } from './deterministic-rng';
@@ -3687,7 +3687,12 @@ export class DefaultBattleSimulator implements BattleSimulator {
         this.events.push({
           type: 'boss_area_fx',
           style: fuse.isInk ? 'ink_burst' : 'wave',
+          terrainOverlay: true,
           area: { kind: 'ring', x: m.x, y: m.y, radius: fuse.blastRadius, innerRadius: fuse.blastRadius * 0.7 },
+        });
+        this.events.push({
+          type: 'sfx', sound: fuse.isInk ? MONSTER_FUSE_SOUNDS.ink : MONSTER_FUSE_SOUNDS.water,
+          volume: 0.45, limit: 3,
         });
         if (fuse.hitsPlayer) {
           this.hurtPlayer(fuse.damage, m, false);

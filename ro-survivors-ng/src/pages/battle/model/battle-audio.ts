@@ -12,6 +12,9 @@ import { resolveManifestSoundUrl, type AssetManifest } from '@shared/lib/assets'
 /** 經驗結晶入袋使用短音效。每畫面最多送出兩次，兩次起音至少間隔 40 ms。 */
 export const GEM_PICKUP_SFX = { sound: 'ef_coin2', volume: 0.2, limit: 2, minIntervalMs: 40 } as const;
 
+/** 自爆觸發時依爆發類型播放。首次出招前預載這兩個音效。 */
+export const MONSTER_FUSE_SOUNDS = { water: 'water_spray', ink: 'ef_poisonattack' } as const;
+
 /** 兩個變體共用三個聲部，並限制暴擊群聚時的起音頻率。 */
 export const CRITICAL_HIT_SFX = {
   sounds: ['ef_hit2', 'ef_hit4'],

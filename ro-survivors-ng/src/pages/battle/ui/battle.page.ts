@@ -79,7 +79,9 @@ import { criticalMonsterHitTier } from '../lib/battle-hit-feedback';
 import { hasPlayerImpact } from '../lib/player-hit-feedback';
 import { BattleInterpolation, interpolateCastle } from '../lib/battle-interpolation';
 import type { CastleSceneFrame } from '../model/story/castle-elite-fight';
-import { CRITICAL_HIT_SFX, criticalHitSoundUrls, GEM_PICKUP_SFX, resolveBattleBgmTrack } from '../model/battle-audio';
+import {
+  CRITICAL_HIT_SFX, criticalHitSoundUrls, GEM_PICKUP_SFX, MONSTER_FUSE_SOUNDS, resolveBattleBgmTrack,
+} from '../model/battle-audio';
 import { battleConfig, battleRewards, isStoryId } from '../model/battle-entry';
 import { canBattleClickMove, computeBattleClickPath, resolveBattleMoveInput, type BattleClickBounds } from '../model/click-move';
 import {
@@ -681,7 +683,8 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       if (this.destroyed) return;
       this.manifest = manifest;
       for (const url of criticalHitSoundUrls(manifest)) this.battleSfx.preloadSfx(url);
-      for (const sound of new Set(Object.values(RANGED_ATTACK_SOUNDS))) {
+      const monsterSounds = new Set([...Object.values(RANGED_ATTACK_SOUNDS), ...Object.values(MONSTER_FUSE_SOUNDS)]);
+      for (const sound of monsterSounds) {
         const url = resolveManifestSoundUrl(manifest, sound);
         if (url) this.battleSfx.preloadSfx(url);
       }

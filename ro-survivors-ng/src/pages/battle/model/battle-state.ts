@@ -755,7 +755,13 @@ export type BattleEvent =
   | { readonly type: 'heal'; readonly x: number; readonly y: number; readonly amount: number }
   | { readonly type: 'shake'; readonly durationMs: number; readonly magnitude: number }
   | { readonly type: 'boss_cast'; readonly monsterId: number; readonly nameKey: string }
-  | { readonly type: 'boss_area_fx'; readonly area: BattleBossArea; readonly style: BattleBossAreaFx }
+  | {
+      readonly type: 'boss_area_fx';
+      readonly area: BattleBossArea;
+      readonly style: BattleBossAreaFx;
+      /** 怪物的範圍效果與預警共用地面繪製層。 */
+      readonly terrainOverlay?: true;
+    }
   | (BattleBossFlightFx & { readonly type: 'boss_bubble' })
   | (BattleBossFlightFx & {
       readonly type: 'boss_festival_projectile';
@@ -772,6 +778,8 @@ export type BattleEvent =
       readonly radius: number;
       readonly fx: string;
       readonly strKey?: string;
+      /** 怪物的落點效果須在地形上方顯示。 */
+      readonly terrainOverlay?: true;
       readonly sprite?: string;
       readonly spriteOptions?: { readonly scale: number; readonly playbackRate: number };
       readonly groundSprite?: MonsterGroundSprite;
