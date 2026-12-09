@@ -43,7 +43,7 @@ const statFormatters = new Map<Locale, {
   readonly signedPercent: Intl.NumberFormat;
 }>();
 
-/** 依介面語系格式化技能數值與加成。 */
+/** 依介面語系格式化技能提示。主要命中計數只顯示實際值。 */
 export function formatSkillTooltipStats(
   stats: readonly SkillTooltipStat[], locale: Locale, translate: Translator,
 ): SkillTooltipRow[] {
@@ -69,6 +69,8 @@ export function formatSkillTooltipStats(
       : stat.format === 'percent' ? percent.format(stat.value)
       : stat.format === 'modifier' ? signedPercent.format(stat.value)
       : integer.format(stat.value);
+    if (label === 'skill.tooltip.targets' || label === 'skill.tooltip.hitsPerTarget' ||
+        label === 'skill.tooltip.projectiles') return { label, value };
     const bonus = stat.bonus ?? 0;
     if (stat.capped) return { label, value: translate('skill.tooltip.cappedValue', { value }) };
     if (stat.radiusMeters !== undefined) {

@@ -99,9 +99,7 @@
             <button type="button" class="pk-card" [class.focused]="card.focused" [attr.data-index]="index"
               [roQualityTooltip]="card.tooltip" [qualityTooltipTouchSelect]="true" (click)="pick(index)">
               <kbd class="pk-key" aria-hidden="true">{{ index + 1 }}</kbd>
-              @if (card.badgeKey; as badge) {
-                <span class="pk-badge quality-badge">{{ badge | translate }}</span>
-              }
+              <span class="pk-badge quality-badge">{{ card.qualityKey | translate }}</span>
               @if (card.freshKey; as fresh) {
                 <span class="pk-ribbon"><span>{{ fresh | translate }}</span></span>
               }
@@ -109,7 +107,12 @@
                 <span class="pk-art"><img [src]="iconUrl(card.icon)" alt="" /></span>
               }
               <span class="pk-copy">
-                <b class="pk-name">{{ card.title }}</b>
+                <span class="pk-title-band">
+                  <b class="pk-name">{{ card.title }}</b>
+                  @if (card.badgeKey; as badge) {
+                    <small class="pk-card-kind">{{ badge | translate }}</small>
+                  }
+                </span>
                 @if (card.subtitle) {
                   <small class="pk-sub">{{ card.subtitle }}</small>
                 }

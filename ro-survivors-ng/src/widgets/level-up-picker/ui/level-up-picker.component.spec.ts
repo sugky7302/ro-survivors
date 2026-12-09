@@ -85,7 +85,7 @@ describe('LevelUpPickerComponent', () => {
     vi.restoreAllMocks();
   });
 
-  it.each(['level', 'chest'] as const)('%s 選卡僅替優良以上品質顯示光暈', async (source) => {
+  it.each(['level', 'chest'] as const)('%s 選卡顯示品級名稱與標題色帶，優秀以上另有光暈', async (source) => {
     const view = source === 'chest' ? chestPicker() : picker();
     const ranks = [0, 1, 2, 3, 4, 5, 6];
     const choices = ranks.map((rarity) => ({
@@ -94,13 +94,15 @@ describe('LevelUpPickerComponent', () => {
     const { root } = await openPicker({ ...view, choices });
     const slots = Array.from(root.querySelectorAll<HTMLElement>('.pk-slot'));
     expect(slots.map((slot) => Number(slot.dataset['quality']))).toEqual(ranks);
+    expect(slots.map((slot) => slot.querySelector('.pk-badge.quality-badge')?.textContent?.trim()))
+      .toEqual(['普通', '優秀', '稀有', '史詩', '傳說', '神兵', '傳家寶']);
+    expect(slots.every((slot) => slot.querySelector('.pk-title-band > .pk-name'))).toBe(true);
     expect(slots[0]?.querySelector('.pk-aura')).toBeNull();
     for (const slot of slots.slice(1)) {
       const aura = slot.querySelector<HTMLElement>('.pk-aura')!;
       expect(aura.getAttribute('aria-hidden')).toBe('true');
       expect(getComputedStyle(aura).pointerEvents).toBe('none');
     }
-    expect(slots.at(-1)?.querySelector('.pk-badge')?.textContent?.trim()).toBe('傳家寶');
   });
 
   it('以全畫面深色對話框呈現升級標題、當前等級與每級成長', async () => {
@@ -169,7 +171,8 @@ describe('LevelUpPickerComponent', () => {
     const { root, textOf } = await openPicker();
     expect(root.querySelectorAll('#pk-cards > .pk-slot .pk-card')).toHaveLength(3);
     expect(Array.from(root.querySelectorAll('.pk-key'), (key) => key.textContent)).toEqual(['1', '2', '3']);
-    expect(textOf('.pk-badge')).toBe('技能');
+    expect(textOf('.pk-badge')).toBe('普通');
+    expect(textOf('.pk-card-kind')).toBe('技能');
     expect(textOf('.pk-name')).toBe('狂擊');
     expect(textOf('.pk-sub')).toBe('(Bash) · 單體');
     expect(textOf('.pk-lines')).toBe('對最近的敵人施以強力一擊。傷害強化卡會讓它有機率暈眩敵人。');
@@ -461,7 +464,8 @@ describe('LevelUpPickerComponent', () => {
     expect(cards[2].querySelector('.pk-lines')?.textContent).toContain('18% 的傷害');
     for (const card of cards) {
       expect(card.getAttribute('data-quality')).toBe('3');
-      expect(card.querySelector('.pk-badge')?.textContent).toBe('神祇');
+      expect(card.querySelector('.pk-badge')?.textContent).toBe('史詩');
+      expect(card.querySelector('.pk-card-kind')?.textContent).toBe('神祇');
       const detail = card.querySelector('.pk-lines')?.textContent?.trim();
       expect(detail).toMatch(/\p{Script=Han}/u);
       expect(detail).not.toMatch(/選擇你的神祇|Elige|Brasas|Frío/);

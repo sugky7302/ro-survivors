@@ -117,6 +117,10 @@
 .pk-slot { --q: var(--quality-accent); display: flex; flex-direction: column; width: min(210px, calc((100vw - 84px) / var(--pk-scale) / var(--n) - 26px)); }
 
 .pk-card {
+  --pk-card-base: #fff;
+  --pk-card-ink: var(--ro-text);
+  --pk-focus-ring: 0 0 0 0 transparent;
+  --pk-quality-ink: color-mix(in srgb, var(--q) 76%, var(--pk-card-ink));
   position: relative;
   display: flex;
   flex: 1;
@@ -126,19 +130,34 @@
   width: 100%;
   min-height: 300px;
   padding: 26px 14px 14px;
-  border: 0;
+  border: 2px solid var(--q);
   border-radius: 14px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--q) 12%, #fff), #fff 38%, #eef3fc);
-  box-shadow: 0 0 0 4px var(--quality-border), 0 0 22px color-mix(in srgb, var(--q) 55%, transparent), 0 16px 32px #0009;
-  color: var(--ro-text);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--q) 22%, var(--pk-card-base)),
+    var(--pk-card-base) 38%, var(--quality-surface));
+  box-shadow: 0 0 0 1px var(--pk-card-base), var(--pk-focus-ring), 0 0 0 4px var(--quality-border),
+    0 0 22px color-mix(in srgb, var(--q) 55%, transparent), 0 16px 32px #0009;
+  color: var(--pk-card-ink);
   font: inherit;
   text-align: center;
   cursor: pointer;
 }
 
+:host-context([data-theme='dark']) .pk-card {
+  --pk-card-base: var(--quality-dark-surface);
+  --pk-card-ink: var(--quality-common-dark);
+  --ro-muted: var(--quality-poor-dark);
+  --ro-line: #465571;
+}
+
 .pk-card:focus-visible, .pk-act:focus-visible {
   outline: 3px solid #fff;
-  outline-offset: 5px;
+  outline-offset: 4px;
+}
+
+.pk-card:focus-visible {
+  /* 深底描邊在亮光暈後方襯出白色焦點框。 */
+  --pk-focus-ring: 0 0 0 8px var(--quality-dark-surface);
+  z-index: 1;
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -159,20 +178,22 @@
   border: 1px solid var(--ro-line);
   border-radius: 6px;
   color: var(--ro-muted);
-  background: #fff;
+  background: var(--pk-card-base);
   font: inherit;
   font-size: var(--fs-xs);
 }
 
 .pk-badge {
-  top: -11px;
+  top: -14px;
   left: 50%;
   transform: translateX(-50%);
-  padding: 2px 12px;
-  border-radius: 10px;
-  box-shadow: 0 0 0 1px var(--quality-border), 0 2px 6px #0006;
-  font-size: var(--fs-sm);
-  letter-spacing: .6px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  color: var(--pk-quality-ink);
+  box-shadow: 0 0 0 1px var(--pk-card-base), 0 2px 6px #0006;
+  font-size: var(--fs-md);
+  line-height: 1.2;
+  letter-spacing: .3px;
   text-transform: uppercase;
   white-space: nowrap;
 }
@@ -220,7 +241,19 @@
 
 .pk-art img { width: var(--pk-icon-size, 52px); height: var(--pk-icon-size, 52px); image-rendering: pixelated; filter: drop-shadow(0 3px 3px #0005); }
 .pk-copy { display: flex; flex-direction: column; gap: 4px; width: 100%; min-width: 0; overflow-wrap: anywhere; }
-.pk-name { color: var(--ro-blue-3); font-size: var(--pk-name-size, var(--fs-xl)); font-weight: 900; line-height: 1.2; }
+.pk-title-band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 2px 6px;
+  padding: 5px 7px;
+  border-inline-start: 3px solid var(--q);
+  border-radius: 6px;
+  background: var(--quality-tint);
+}
+.pk-name { color: var(--pk-quality-ink); font-size: var(--pk-name-size, var(--fs-xl)); font-weight: 900; line-height: 1.2; }
+.pk-card-kind { color: var(--pk-card-ink); font-size: var(--fs-xs); font-weight: 700; }
 .pk-sub { color: var(--ro-muted); font-size: var(--fs-md); font-weight: 800; }
 .pk-lines { display: flex; flex-direction: column; gap: var(--pk-line-gap, 6px); margin-top: var(--pk-line-margin, 4px); padding-top: var(--pk-line-padding, 10px); border-top: 1px solid var(--ro-line); font-size: var(--fs-md); font-weight: 700; line-height: 1.4; }
 
@@ -284,9 +317,10 @@
   .pk-card { display: grid; gap: 12px; min-height: 110px; padding: 16px 12px 12px; text-align: left; }
   .pk-card:has(.pk-art) { grid-template-columns: var(--pk-art-size) minmax(0, 1fr); }
   .pk-art { margin: 0; }
-  .pk-badge { top: -10px; left: 14px; transform: none; }
+  .pk-badge { left: 14px; transform: none; }
+  .pk-title-band { justify-content: flex-start; }
   .pk-key { top: 13px; }
-  .pk-card:has(.pk-ribbon) .pk-copy > :is(.pk-name, .pk-sub) { padding-inline-end: 38px; }
+  .pk-card:has(.pk-ribbon) .pk-copy > :is(.pk-title-band, .pk-sub) { padding-inline-end: 38px; }
 }
 
 @media (max-width: 720px) and (orientation: portrait) and (max-height: 760px) {
@@ -301,11 +335,17 @@
     gap: 6px;
     padding-top: 8px;
   }
-  #pk-cards { gap: 12px; padding-block: 10px 16px; }
+  #pk-cards { gap: 15px; padding-block: 14px 16px; }
   .pk-card { min-height: 0; padding: 12px 10px 8px; }
-  /* 原作 @93321 同一段：`#picker #lu-sockets small{display:none}`、`.pk-name{fs-md}`、`.pk-lines{margin-top:2px;padding-top:4px;gap:2px}`、`.pk-badge{fs-xs;top:-9px;padding:1px 10px}`。 */
+  /* 矮視窗縮小圖示並減少欄位留白，保留品質名稱的可讀性。 */
   #lu-sockets small { display: none; }
-  .pk-badge { font-size: var(--fs-xs); top: -9px; padding: 1px 10px; }
+  .pk-badge { top: -12px; padding: 3px 12px; }
+  .pk-title-band { padding-block: 3px; }
+}
+
+@media (forced-colors: active) {
+  .pk-card, .pk-badge, .pk-title-band { border-color: ButtonText; }
+  .pk-card:focus-visible, .pk-act:focus-visible { outline-color: Highlight; }
 }
 
 /* 原作 main-hOcO6pzu.css @93811 `@media(max-height:500px)and (orientation:landscape)`。 */

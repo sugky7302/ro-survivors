@@ -4,7 +4,7 @@ import {
 import {
   RUN_LEVEL_CARD_CHOICES, RUN_LEVEL_DAMAGE_PER_LEVEL, RUN_LEVEL_HP_PER_LEVEL, RUN_SKILL_SLOTS,
 } from '@entities/character';
-import { ForgeQuality, getRarityByIndex } from '@entities/item';
+import { FORGE_QUALITIES, ForgeQuality, getRarityByIndex } from '@entities/item';
 import { chestCardCopy, chestItemIcon, runItemTooltip } from '@entities/run-item';
 import { deityEffectTexts, getSkill, SkillTooltipDirective } from '@entities/skill';
 import { formatLocale, TranslatePipe, TranslateService, type TranslationArgs } from '@shared/lib/i18n';
@@ -58,7 +58,7 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
   readonly autoSelectChests = output<void>();
   readonly deitySlot = output<void>();
 
-  /** 優良以上的卡片顯示品質光暈。 */
+  /** 優秀以上的卡片顯示品質光暈。 */
   protected readonly auraMinimumQuality = ForgeQuality.Uncommon;
 
   /** 使用者開啟「減少動態效果」時，只做淡入、不縮放也不旋轉。 */
@@ -215,11 +215,12 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
     return 'assets/icons/' + icon + '.png';
   }
 
-  /** 辨識新制傳家寶，其餘卡片沿用既有稀有度。 */
-  private cardRarity(rarity?: number): { readonly index: number; readonly name: string } {
-    return rarity === ForgeQuality.Heirloom
+  /** 將既有選卡資料對齊共用品質名稱，並保留原標籤供舊資料判斷。 */
+  private cardRarity(rarity?: number) {
+    const { index, name } = rarity === ForgeQuality.Heirloom
       ? { index: rarity, name: 'equipment.forge.quality.heirloom' }
       : getRarityByIndex(rarity);
+    return { index, name, qualityKey: `equipment.forge.quality.${FORGE_QUALITIES[index as ForgeQuality].key}` };
   }
 
   /** 將寶箱項目的既有品質套用到卡片外框及品質標籤。 */
@@ -248,7 +249,8 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
       ...choice,
       icon,
       isNewSkill: false,
-      badgeKey: quality.name,
+      qualityKey: quality.qualityKey,
+      badgeKey: undefined,
       freshKey: item ? undefined : 'skill.picker.newItem',
       title,
       subtitle: typeKey ? this.label(typeKey) : '',
@@ -282,7 +284,7 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
         : (isNewSkill || effectRows.length === 0) && descriptionKey && descriptionKey !== 'skill.picker.newSkill' && descriptionKey !== typeKey
           ? [this.label(descriptionKey, choice.descriptionArgs)] : [];
 
-    const rarity = deity ? getRarityByIndex(ForgeQuality.Epic) : this.cardRarity(choice.rarity);
+    const rarity = this.cardRarity(deity ? ForgeQuality.Epic : choice.rarity);
     const quality = rarity.index;
     const tooltip = deity ? runItemTooltip({
       slot: 'skill',
@@ -304,8 +306,8 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
     return {
       ...choice,
       isNewSkill,
-      badgeKey: quality === ForgeQuality.Heirloom
-        ? rarity.name
+      qualityKey: rarity.qualityKey,
+      badgeKey: choice.badgeKey === rarity.name || choice.badgeKey === rarity.qualityKey ? undefined
         : choice.badgeKey ?? (isNewSkill ? 'skill.picker.skill' : undefined),
       freshKey: choice.freshKey ?? (isNewSkill ? 'skill.picker.newSkill' : undefined),
       title, subtitle, lines: tooltip?.body?.lines ?? lines, effectRows, tooltip,
