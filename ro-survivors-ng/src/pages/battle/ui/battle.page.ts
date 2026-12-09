@@ -3,7 +3,7 @@ import { ChatLog } from '@entities/chat-log';
 import type { CheatCommand } from '@features/cheat-commands';
 import { ChatLogComponent } from '@widgets/chat-log';
 import { battleChatSkill, recordBattleChat } from '../model/battle-chat-log';
-import { BattlePickerChoiceKind, BattlePickupKind } from '../model/battle-state';
+import { BattlePickerChoice, BattlePickerChoiceKind, BattlePickupKind } from '../model/battle-state';
 import { SKILL_DEITY_RULE } from '../model/skill-deity';
 import {
   AfterViewInit,
@@ -104,7 +104,7 @@ import { BattleScene, loadBattlePaperdollAppearance } from '../lib/battle-scene'
 import { nextBattleSpeed, readCompactDrops, runBattleSteps, writeCompactDrops, type BattleShortcutToggle } from '../model/battle-shortcuts';
 import { BattleShortcutsComponent } from './battle-shortcuts.component';
 import { DemoBarComponent } from './demo-bar.component';
-import { LevelUpPickerComponent, type PickerView } from '@widgets/level-up-picker';
+import { LevelUpPickerComponent, type PickerChoiceView, type PickerView } from '@widgets/level-up-picker';
 import {
   BattleStatWindowComponent, type BattleStatRowView, type BattleStatWindowView,
 } from '@widgets/battle-stat-window';
@@ -305,6 +305,11 @@ export function bindBattleSceneTranslator(
           <ro-story-reward [character]="current.character" [stageId]="current.stage" (chosen)="chooseStoryReward($event)" />
         </div>
       }
+      @if (pickerWarmupView(); as p) {
+        <div class="picker-overlay pk-warmup" aria-hidden="true">
+          <level-up-picker [picker]="p" />
+        </div>
+      }
       @if (pickerView(); as p) {
         <div class="picker-overlay">
           <level-up-picker
@@ -435,6 +440,8 @@ export function bindBattleSceneTranslator(
       .story-overlay { position: absolute; z-index: 55; inset: 0; display: grid; align-items: end; justify-items: center; padding: 20px; background: rgb(0 0 0 / 25%); }
       .story-overlay ro-window { width: min(520px, 100%); }
       .picker-overlay { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0, 0, 0, 0.45); }
+      /* 暖身副本以全透明方式完成版面、繪製與素材解碼，不顯示也不接收互動。 */
+      .picker-overlay.pk-warmup { opacity: 0; pointer-events: none; }
       .endless-hud { position: absolute; top: 46px; left: 50%; transform: translateX(-50%); z-index: 30; min-width: 300px; padding: 8px 12px; border-radius: 10px; background: rgba(18, 22, 42, 0.86); border: 1px solid rgba(154, 185, 255, 0.45); color: #eef3ff; display: flex; flex-direction: column; gap: 6px; font-size: var(--fs-xs, 12px); }
       .eh-row { display: flex; align-items: center; gap: 10px; justify-content: space-between; }
       .eh-time, .eh-score { font-variant-numeric: tabular-nums; }
@@ -466,6 +473,12 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   protected readonly dpsView = signal<DpsView>({ entries: [], totalDamage: 0 });
   protected readonly showDps = signal(false);
   protected readonly picker = signal<BattlePickerState | null>(null);
+  /** 戰鬥閒置時預先建立的隱藏選單（暖身首次縮放版面與素材解碼）。 */
+  protected readonly pickerWarmupView = signal<PickerView | null>(null);
+  /** 暖身只排程一次，避免重複建立隱藏選單。 */
+  private pickerWarmupScheduled = false;
+  /** 暖身副本已建立並移除，供量測與測試確認。 */
+  pickerWarmupDone = false;
   protected readonly summary = signal<PauseSummaryView | null>(null);
   protected readonly dropRevealView = signal<DropRevealView>({});
   private static readonly INITIAL_PHASE: BattlePhase = 'running';
@@ -809,6 +822,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       this.loop.setFpsLimit(resolveFpsLimit(this.preferences.preferences()));
       this.loop.start();
     });
+    this.schedulePickerWarmup();
   }
 
   ngOnDestroy(): void {
@@ -1840,6 +1854,57 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     } catch {
       // 記憶失敗不影響本局切換。
     }
+  }
+
+  /** 戰鬥閒置時預先建立一次隱藏選單，暖身首次開啟的縮放版面與素材解碼。 */
+  private schedulePickerWarmup(): void {
+    if (this.pickerWarmupScheduled || typeof requestIdleCallback !== 'function') return;
+    this.pickerWarmupScheduled = true;
+    requestIdleCallback(() => {
+      if (this.destroyed || this.picker()) return;
+      const view = this.buildWarmupPickerView();
+      if (!view) return;
+      this.pickerWarmupView.set(view);
+      // 保留一瞬間讓 Angular 建立 DOM、觸發縮放版面與圖示／光暈紋理載入，再移除隱藏副本。
+      setTimeout(() => {
+        this.pickerWarmupView.set(null);
+        this.pickerWarmupDone = true;
+      }, 400);
+    }, { timeout: 2500 });
+  }
+
+  /** 組出與正式選卡相近的暖身 view，觸發卡片縮放版面、光暈遮罩與技能圖示載入。 */
+  private buildWarmupPickerView(): PickerView | null {
+    const manifest = this.manifest;
+    if (!manifest) return null;
+    const translateFn: Translator = (key, args) => this.label(key, args);
+    const warmupSkills = ['sight', 'firebolt', 'frost_diver']
+      .map((id) => getSkill(id))
+      .filter((skill): skill is NonNullable<typeof skill> => Boolean(skill));
+    const choices: PickerChoiceView[] = warmupSkills.slice(0, 3).map((skill, index) => {
+      const icon = resolveManifestIconUrl(manifest, skill.icon) ?? '';
+      const choice: BattlePickerChoice = {
+        id: 'new:' + skill.id,
+        kind: BattlePickerChoiceKind.NewSkill,
+        targetId: skill.id,
+        titleKey: skill.name,
+        descriptionKey: skill.desc ?? skill.name,
+        icon,
+        rarity: 2 + index,
+      };
+      const effectRows = pickerSkillEffects(choice, undefined, translateFn, this.translate.locale()).effectRows;
+      const lines = effectRows.length ? [] : [this.label(skill.desc ?? skill.name)];
+      return { ...choice, lines, effectRows };
+    });
+    if (choices.length === 0) return null;
+    return {
+      source: 'level',
+      level: 2,
+      choices,
+      rerollsLeft: 0,
+      banishesLeft: 0,
+      focusesLeft: 0,
+    };
   }
 
   /** 組出 level-up-picker 的 view：基本攻擊有武器時補上武器物品圖示，並以目前語系翻譯說明行。 */
