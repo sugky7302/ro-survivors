@@ -130,7 +130,7 @@
   width: 100%;
   min-height: 300px;
   padding: 26px 14px 14px;
-  border: 2px solid var(--q);
+  border: 0;
   border-radius: 14px;
   background: linear-gradient(180deg, color-mix(in srgb, var(--q) 22%, var(--pk-card-base)),
     var(--pk-card-base) 38%, var(--quality-surface));
@@ -140,6 +140,16 @@
   font: inherit;
   text-align: center;
   cursor: pointer;
+}
+
+/* 品質外框獨立繪製，縮放時也不佔用卡片內容寬度。 */
+.pk-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--q);
+  border-radius: inherit;
+  pointer-events: none;
 }
 
 :host-context([data-theme='dark']) .pk-card {
@@ -169,8 +179,8 @@
 
 .pk-key {
   position: absolute;
-  top: 10px;
-  left: 10px;
+  top: 12px;
+  left: 12px;
   display: grid;
   place-items: center;
   width: 20px;
@@ -184,7 +194,7 @@
 }
 
 .pk-badge {
-  top: -14px;
+  top: -12px;
   left: 50%;
   transform: translateX(-50%);
   padding: 4px 14px;
@@ -198,7 +208,7 @@
   white-space: nowrap;
 }
 
-.pk-ribbon { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.pk-ribbon { position: absolute; inset: 2px; overflow: hidden; border-radius: inherit; pointer-events: none; }
 .pk-ribbon span {
   position: absolute;
   top: 18px;
@@ -217,8 +227,8 @@
 }
 
 .pk-mark {
-  top: -10px;
-  right: 12px;
+  top: -8px;
+  right: 14px;
   padding: 1px 7px;
   border: 1px solid #f0c75a;
   border-radius: 999px;
@@ -247,10 +257,6 @@
   align-items: baseline;
   justify-content: center;
   gap: 2px 6px;
-  padding: 5px 7px;
-  border-inline-start: 3px solid var(--q);
-  border-radius: 6px;
-  background: var(--quality-tint);
 }
 .pk-name { color: var(--pk-quality-ink); font-size: var(--pk-name-size, var(--fs-xl)); font-weight: 900; line-height: 1.2; }
 .pk-card-kind { color: var(--pk-card-ink); font-size: var(--fs-xs); font-weight: 700; }
@@ -317,9 +323,9 @@
   .pk-card { display: grid; gap: 12px; min-height: 110px; padding: 16px 12px 12px; text-align: left; }
   .pk-card:has(.pk-art) { grid-template-columns: var(--pk-art-size) minmax(0, 1fr); }
   .pk-art { margin: 0; }
-  .pk-badge { left: 14px; transform: none; }
+  .pk-badge { left: 16px; transform: none; }
   .pk-title-band { justify-content: flex-start; }
-  .pk-key { top: 13px; }
+  .pk-key { top: 15px; }
   .pk-card:has(.pk-ribbon) .pk-copy > :is(.pk-title-band, .pk-sub) { padding-inline-end: 38px; }
 }
 
@@ -335,16 +341,15 @@
     gap: 6px;
     padding-top: 8px;
   }
-  #pk-cards { gap: 15px; padding-block: 14px 16px; }
+  #pk-cards { gap: 12px; padding-block: 10px 16px; }
   .pk-card { min-height: 0; padding: 12px 10px 8px; }
   /* 矮視窗縮小圖示並減少欄位留白，保留品質名稱的可讀性。 */
   #lu-sockets small { display: none; }
-  .pk-badge { top: -12px; padding: 3px 12px; }
-  .pk-title-band { padding-block: 3px; }
+  .pk-badge { top: -10px; padding: 3px 12px; }
 }
 
 @media (forced-colors: active) {
-  .pk-card, .pk-badge, .pk-title-band { border-color: ButtonText; }
+  .pk-card::before, .pk-badge { border-color: ButtonText; }
   .pk-card:focus-visible, .pk-act:focus-visible { outline-color: Highlight; }
 }
 
