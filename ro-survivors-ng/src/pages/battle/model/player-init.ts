@@ -54,7 +54,7 @@ import {
 import { getJob, type JobDef } from '@entities/job';
 import { petBonuses, type PetCollection } from '@entities/pet';
 import { ACTIVE_SKILL_SPECS, getJobSkillPool } from '@entities/skill';
-import { TALENT_CATALOG, getJobLineage, type TalentStartSkill } from '@entities/talent';
+import { TALENT_CATALOG, getJobLineage, isSecondJobTalent, type TalentStartSkill } from '@entities/talent';
 
 import {
   AGI_FLEE_PER_POINT,
@@ -163,6 +163,8 @@ export interface ComputedBattleStats {
 export interface ComputeStatsInput {
   /** 套用新版戰鬥的一階暴擊基礎值。 */
   readonly overflowRules?: boolean;
+  /** 一般出征採用 S2 技能池時才合成新二轉節點。 */
+  readonly secondJobSkillRules?: boolean;
   /** 舊快照續玩時保留原規則。 */
   readonly forgeSkillRules?: boolean;
   readonly character: Character;
@@ -816,7 +818,7 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
   for (const [talentId, rank] of Object.entries(character.talents)) {
     if (!rank || rank <= 0) continue;
     const node = TALENT_CATALOG[talentId];
-    if (!node || !jobLineage.includes(node.job)) continue;
+    if (!node || !jobLineage.includes(node.job) || (!input.secondJobSkillRules && isSecondJobTalent(talentId))) continue;
     if (node.learn) learnedSkills.push(node.learn);
     if (!meetsTalentGearRequirement(node.weapons, node.needsShield, weaponType, hasShield)) {
       continue;

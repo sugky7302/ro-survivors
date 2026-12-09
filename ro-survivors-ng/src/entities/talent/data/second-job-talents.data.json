@@ -1,0 +1,72 @@
+{
+  "$schema": "./second-job-talents.schema.json",
+  "$source": "docs/second-job-expansion/PLAN.md §5.2.1，原創專精天賦。",
+  "nodes": {
+    "wizard.0.sightrasher": {
+      "id": "wizard.0.sightrasher",
+      "job": "wizard",
+      "branch": 0,
+      "row": 2,
+      "col": 3,
+      "icon": "wz_sightrasher",
+      "maxRank": 1,
+      "nameKey": "talent.wizardSightrasher.name",
+      "descriptionKeys": [
+        "talent.wizardSightrasher.description.1"
+      ],
+      "learn": "sightrasher"
+    },
+    "wizard.0.blazingFront": {
+      "id": "wizard.0.blazingFront",
+      "job": "wizard",
+      "branch": 0,
+      "row": 4,
+      "col": 0,
+      "icon": "mg_sight",
+      "maxRank": 1,
+      "nameKey": "talent.wizardBlazingFront.name",
+      "descriptionKeys": [
+        "talent.wizardBlazingFront.description.1"
+      ],
+      "mod": {
+        "skill": "sightrasher",
+        "per": {
+          "area": 0.18
+        }
+      }
+    },
+    "sage.1.endowQuake": {
+      "id": "sage.1.endowQuake",
+      "job": "sage",
+      "branch": 1,
+      "row": 2,
+      "col": 3,
+      "icon": "sa_seismicweapon",
+      "maxRank": 1,
+      "nameKey": "talent.sageEndowQuake.name",
+      "descriptionKeys": [
+        "talent.sageEndowQuake.description.1"
+      ],
+      "learn": "endow_quake"
+    },
+    "sage.1.earthConduction": {
+      "id": "sage.1.earthConduction",
+      "job": "sage",
+      "branch": 1,
+      "row": 4,
+      "col": 0,
+      "icon": "so_earth_insignia",
+      "maxRank": 1,
+      "nameKey": "talent.sageEarthConduction.name",
+      "descriptionKeys": [
+        "talent.sageEarthConduction.description.1"
+      ],
+      "mod": {
+        "skill": "endow_quake",
+        "per": {
+          "duration": 0.25
+        }
+      }
+    }
+  }
+}

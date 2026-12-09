@@ -3,7 +3,7 @@ import { equipmentNameKey, GearSlotKind, getEquipmentById, isForgeBase, isRelicI
 import type { JobId } from '@entities/job';
 import { getSkill, skillTooltipDescription } from '@entities/skill';
 import { getStageMaxLevel, getStageTier } from '@entities/stage';
-import { getJobBranches, getJobLineage, getJobTalents } from '@entities/talent';
+import { getJobBranches, getJobLineage, getJobTalents, isSecondJobTalent } from '@entities/talent';
 import rewards from '../data/promotion-trial.data.json';
 
 /** 玩家在完成試煉後選擇的獎勵。 */
@@ -23,9 +23,9 @@ export function promotionTrialAvailable(character: Character, stageId: string): 
     character.id !== 'dev' && !character['dev'];
 }
 
-/** 使用實際天賦樹及技能目錄呈現每條二轉專精的練習選項。 */
+/** 從天賦樹與技能目錄挑選專精練習技能。一般出征專用的 S2 節點在試煉中不生效。 */
 export function promotionPracticeBranches(job: JobId) {
-  const nodes = getJobTalents(job);
+  const nodes = getJobTalents(job).filter(({ id }) => !isSecondJobTalent(id));
   return getJobBranches(job).map((branch) => {
     const ids = new Set(nodes.flatMap(({ branch: index, learn }) => index === branch.index && learn ? [learn] : []));
     const skills = [...ids].flatMap((id) => {

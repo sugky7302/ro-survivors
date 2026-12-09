@@ -12,7 +12,8 @@ const startSkill = z.strictObject({
   skill: z.string().min(1),
   level: z.number().int().positive(),
 }).readonly();
-const talentNode = z.strictObject({
+/** 共用原作與擴充棋盤節點的格式。 */
+export const talentNode = z.strictObject({
   id: z.string().min(1),
   job: z.enum(JobId),
   branch: z.union([z.literal(0), z.literal(1), z.literal(2)]),

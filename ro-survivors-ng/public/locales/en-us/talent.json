@@ -12161,5 +12161,29 @@
   "wizardBranch2": {
     "description": "Jupitel Thunder and Lord of Vermilion: lightning that never stops.",
     "name": "Storm"
+  },
+  "wizardSightrasher": {
+    "name": "Sightrasher",
+    "description": {
+      "1": "Releases flames around you to deal Fire damage and knock back susceptible enemies. Allocating this talent adds the skill to the card pool in regular expeditions using the new skill pool."
+    }
+  },
+  "sageEndowQuake": {
+    "name": "Endow Quake",
+    "description": {
+      "1": "Temporarily turns basic weapon attacks into Earth attacks and increases their damage. Hits spread damage to nearby enemies. Allocating this talent adds the skill to the card pool in regular expeditions using the new skill pool."
+    }
+  },
+  "wizardBlazingFront": {
+    "name": "Blazing Front",
+    "description": {
+      "1": "Sightrasher gains 18% radius."
+    }
+  },
+  "sageEarthConduction": {
+    "name": "Earth Conduction",
+    "description": {
+      "1": "Endow Quake lasts 25% longer."
+    }
   }
 }

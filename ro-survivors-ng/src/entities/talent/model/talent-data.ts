@@ -1,5 +1,6 @@
 import branches from '../data/talent-branches.data.json';
 import talents from '../data/talents.data.json';
+import secondJobTalents from '../data/second-job-talents.data.json';
 import type { TalentBranchDefinition, TalentJobMeta } from './talent-branches.schema';
 import type { TalentNodeDefinition } from './talents.schema';
 
@@ -14,4 +15,11 @@ export const TALENT_JOB_META = branches.jobMeta as Readonly<Record<string, Talen
 export const TALENT_BRANCHES_BY_JOB = branches.branches as Readonly<Record<string, readonly TalentBranchDefinition[]>>;
 
 /** 以原有節點識別碼查找天賦定義。 */
-export const TALENT_CATALOG = talents.nodes as Readonly<Record<string, TalentNodeDefinition>>;
+export const TALENT_CATALOG = {
+  ...talents.nodes, ...secondJobTalents.nodes,
+} as Readonly<Record<string, TalentNodeDefinition>>;
+
+/** 確認節點的戰鬥效果是否需要 S2 技能池。 */
+export function isSecondJobTalent(id: string): boolean {
+  return Object.hasOwn(secondJobTalents.nodes, id);
+}

@@ -12,8 +12,8 @@ import { skillTooltipDescription } from './skill-tooltip';
 useLocaleFixtures();
 
 describe('skill-rules', () => {
-  it('收錄 179 種技能（active 84 / basic 64 / passive 29 / companion 2）', () => {
-    expect(skillsByKind('active')).toHaveLength(84);
+  it('收錄 181 種技能（active 86 / basic 64 / passive 29 / companion 2）', () => {
+    expect(skillsByKind('active')).toHaveLength(86);
     expect(skillsByKind('basic')).toHaveLength(64);
     expect(skillsByKind('passive')).toHaveLength(29);
     expect(skillsByKind('companion')).toHaveLength(2);

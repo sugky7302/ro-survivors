@@ -44,3 +44,4 @@ export {
 export {
   talentBranchKey, talentDescriptionKey, talentDescriptionKey as getTalentDescription, talentNameKey,
 } from './model/talent-text-keys';
+export { isSecondJobTalent } from './model/talent-data';

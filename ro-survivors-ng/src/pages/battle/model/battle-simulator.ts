@@ -7,7 +7,7 @@
 import { isGearInstance, type GearInstance } from '@entities/account-stash';
 import { getCardById } from '@entities/card';
 import { getEquipmentById, readForgeState } from '@entities/item';
-import { getSkill } from '@entities/skill';
+import { getSkill, isSecondJobSkill, SECOND_JOB_SKILLS, SkillTag } from '@entities/skill';
 import type { CheatCommand } from '@features/cheat-commands';
 import type { PerkId } from '@entities/achievement';
 import { JOB_LEVEL_CAP, OVERFLOW_CRIT_BASE, grantExperience, jobExperienceToNext, type LevelProgress } from '@entities/character';
@@ -71,7 +71,7 @@ import {
 } from './skill-deity';
 
 import { bounceThrowStone, hitDeityArea } from './skill-deity-effects';
-import type { DeityDash, SkillHitContext, Vending, SkillPoint } from './skill-execution-host';
+import type { DeityDash, SkillGroundCast, SkillHitContext, Vending, SkillPoint } from './skill-execution-host';
 import { loadPickerHand, migrateUpgradeEntry, readPerkCount, savePickerHand } from './run-picker-snapshot';
 import {
   capturePyramidMonster, capturePyramidPlayer, nonNegativeNumber, restorePyramidMonster,
@@ -524,6 +524,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private summary: BattleSummary | null = null;
   private endless: MutableEndlessState | null = null;
   private expandedContent = false;
+  private secondJobSkillRules = false;
   /** 本局規則於開局或讀取存檔時決定。 */
   private overflowRules = true;
   /** 開局時鎖定新制裝備及其詞條和孔位。 */
@@ -555,6 +556,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.difficulty = normalizeDifficulty({ ...config.difficulty });
 
     const script = resolveStageScript(config.stageId, this.expandedContent);
+    this.secondJobSkillRules = config.secondJobSkillRules !== false && this.expandedContent &&
+      !config.isStory && config.stageId !== 'endless' && !script.isArena;
     this.waveState = createWaveSpawnerState(script, this.difficulty);
     if (script.stageId === 'louyang' && !config.isStory) {
       this.waveState.festivalRare = festivalRareAtStart(this.seed, config.useIncense === true);
@@ -710,7 +713,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     if (this.endless) {
       for (const skillId of config.towerProgress?.skills ?? []) {
         if (this.skillSlots.length >= maxSlots) break;
-        if (ACTIVE_SKILL_SPECS[skillId] && !this.skills.some((s) => s.id === skillId)) {
+        if (!isSecondJobSkill(skillId) && ACTIVE_SKILL_SPECS[skillId] && !this.skills.some((s) => s.id === skillId)) {
           this.skills.push(createRuntimeSkillSlot(skillId, false));
           this.skillSlots.push(skillId);
         }
@@ -727,7 +730,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       for (const entry of config.testInitialSkills) {
         const id = typeof entry === 'string' ? entry : entry.id;
         const level = typeof entry === 'string' ? 1 : Math.max(1, entry.level ?? 1);
-        if (ACTIVE_SKILL_SPECS[id] && !this.skills.some((s) => s.id === id)) {
+        if (this.isRunSkillAllowed(id) && ACTIVE_SKILL_SPECS[id] && !this.skills.some((s) => s.id === id)) {
           const slot = createRuntimeSkillSlot(id, false);
           slot.level = level;
           this.skills.push(slot);
@@ -1763,7 +1766,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     const boss = this.endless?.spec.bosses.at(-1)?.id ?? this.waveState.script.bosses.at(-1)?.id;
     if ((command.kind === 'spawn' && !getMonster(command.id)) ||
       (command.kind === 'boss' && (!boss || !getMonster(boss))) ||
-      (command.kind === 'skill' && !getSkill(command.id)) ||
+      (command.kind === 'skill' && (!this.isRunSkillAllowed(command.id) || !getSkill(command.id))) ||
       (command.kind === 'item' && !command.knownMaterial && !getEquipmentById(command.id)) ||
       (command.kind === 'card' && !getCardById(command.amount))) return 'chat.command.unknownTarget';
     const previous = this.cheat;
@@ -1904,6 +1907,10 @@ export class DefaultBattleSimulator implements BattleSimulator {
       {
         stage: this.waveState.script.stageId,
         ...(this.overflowRules && { overflowRules: 1 as const }),
+        ...(this.secondJobSkillRules && {
+          secondJobSkillRules: 1 as const,
+          endowQuake: this.buffs.find(({ id }) => id === SECOND_JOB_SKILLS.endowQuake.skill.id),
+        }),
         ...(this.config.skillPoolRules !== false && { skillPoolRules: 1 as const }),
         ...(this.forgeLoadout && { forgeLoadout: this.forgeLoadout }),
         ...(this.cheat && { cheat: {
@@ -1996,6 +2003,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
         weapons: this.skills.map((s) => ({
           id: s.id,
           history: s.history.map((h) => ({ ...h })),
+          ...(s.id === SECOND_JOB_SKILLS.sightrasher.skill.id && s.castingMs > 0 && s.groundCast && {
+            sightrasherCast: { remainingMs: s.castingMs, totalMs: s.castingTotalMs, ground: s.groundCast },
+          }),
           ...(this.overflowRules && { overflow: {
             cooldownMs: Math.max(0, s.cooldownMs), maxCooldownMs: s.maxCooldownMs,
             casts: s.casts, echoes: s.echoes,
@@ -2051,6 +2061,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       stageId: snap.stage,
       towerStartFloor: snap.cheat?.towerFloor ?? config.towerStartFloor,
       overflowRules: snap.overflowRules === 1,
+      secondJobSkillRules: snap.secondJobSkillRules === 1,
       skillPoolRules: snap.skillPoolRules === 1,
       difficulty: restoredDifficulty,
       expandedContent:
@@ -2065,6 +2076,10 @@ export class DefaultBattleSimulator implements BattleSimulator {
       this.endless.highestClearedFloor = snap.cheat.towerHighest ?? 0;
     }
     this.elapsedMs = Math.max(0, snap.time * 1000);
+    const endow = snap.endowQuake;
+    if (this.secondJobSkillRules && endow && endow.remainingMs > 0 && endow.value > 0) {
+      this.addOrRefreshBuff(SECOND_JOB_SKILLS.endowQuake.skill.id, endow.value, endow.remainingMs);
+    }
     this.level = Math.max(1, snap.level ?? 1);
     this.exp = Math.max(0, snap.exp ?? 0);
     this.expNext = snap.expNext ?? expRequiredForLevel(this.level);
@@ -2137,6 +2152,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     // 還原技能槽與升級歷程
     this.skills = [];
     for (const w of snap.weapons) {
+      if (!this.isRunSkillAllowed(w.id)) continue;
       const isBasic = w.id === this.loadout.basicSkillId || Boolean(ACTIVE_SKILL_SPECS[w.id]?.tags.includes('basic'));
       const slot = createRuntimeSkillSlot(w.id, isBasic);
       for (const rawEntry of w.history) {
@@ -2148,6 +2164,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         }
       }
       if (this.overflowRules) restoreOverflowWeapon(w['overflow'], slot);
+      if (w.id === SECOND_JOB_SKILLS.sightrasher.skill.id) this.restoreSightrasherCast(slot, w['sightrasherCast']);
       this.skills.push(slot);
     }
     if (!this.skills.some((s) => s.isBasic)) {
@@ -2167,7 +2184,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         this.bastion = { remaining, absorbed: nonNegativeNumber(bastion?.['absorbed']), expiresMs: this.elapsedMs + remainingMs };
       }
     }
-    this.skillSlots = snap.slots.filter((s): s is string => typeof s === 'string');
+    this.skillSlots = snap.slots.filter((s): s is string => typeof s === 'string' && this.isRunSkillAllowed(s));
 
     // 還原被動技能
     this.passives = {};
@@ -2376,7 +2393,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
     if (hand) {
       this.pendingPicker = createPickerState({
         ...hand,
-        choices: hand.choices.map((choice) => this.restorePassivePickerChoice(choice)),
+        choices: hand.choices
+          .filter((choice) => this.isRunSkillAllowed(choice.targetId))
+          .map((choice) => this.restorePassivePickerChoice(choice)),
         rerollsLeft: this.perksLeft.reroll,
         rerollCardsLeft: hand.rerollCardsLeft ?? this.perksLeft.reroll_card,
         banishesLeft: this.perksLeft.banish,
@@ -2515,6 +2534,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       forgeSkillRules: this.config.forgeSkillRules,
       easyMode: this.difficulty.easy === 1,
       expandedContent: this.expandedContent,
+      secondJobSkillRules: this.secondJobSkillRules,
     });
     const baseStats = this.endless
       ? applyTowerUpgradesToStats(computed.stats, this.endless.towerUps)
@@ -2853,7 +2873,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       easyMode: this.difficulty.easy === 1,
       overflowRules: this.overflowRules,
       rng: this.rng,
-
+      secondJobSkillRules: this.secondJobSkillRules,
       sharedSkillUpgrades: (slot) => sharedSkillUpgrades(slot, this.skills, this.derived),
       deityRank: (skillId) => this.deityRankFor(skillId),
       chainProvoked: (radius, durationMs) => this.chainProvoked(radius, durationMs),
@@ -3769,7 +3789,10 @@ export class DefaultBattleSimulator implements BattleSimulator {
     if (statusMods && statusMods.hitMult < 1 && this.rng() >= statusMods.hitMult) {
       return;
     }
-    const effectiveRawDamage = statusMods ? params.rawDamage * statusMods.atkMult : params.rawDamage;
+    const endow = this.secondJobSkillRules && params.isBasic && !params.part && !suppressProcs
+      ? this.buffs.find(({ id }) => id === SECOND_JOB_SKILLS.endowQuake.skill.id) : undefined;
+    const rawDamage = params.rawDamage * (endow ? 1 + endow.value : 1);
+    const effectiveRawDamage = statusMods ? rawDamage * statusMods.atkMult : rawDamage;
     const effectiveStats =
       statusMods && statusMods.lukOverride !== null
         ? {
@@ -3786,13 +3809,14 @@ export class DefaultBattleSimulator implements BattleSimulator {
           }
         : this.stats;
 
+    const element = endow ? SkillTag.Earth : params.element;
     const result = computeSkillDamage({
       rawDamage: effectiveRawDamage,
       overflowRules: this.overflowRules,
       attackMultiplier: params.hitContext?.attackMultiplier,
       skillId: params.skillId,
       isBasic: params.isBasic,
-      element: params.element,
+      element,
       hitFlags: params.hitFlags,
       stats: effectiveStats,
       derived: this.derived,
@@ -3814,6 +3838,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
     });
 
     if (result.amount <= 0) return;
+    const hindsightCast = params.skillId === 'hindsight' ? HINDSIGHT_BOLT_AUDIO[params.element]?.cast : undefined;
+    if (hindsightCast) this.events.push({ type: 'sfx', sound: hindsightCast, volume: skillCastVolume(hindsightCast, 0.3), limit: 3 });
     const soundOverride = params.hitFlags?.['sound'] ?? ACTIVE_SKILL_SPECS[params.skillId]?.hit?.['sound'];
     const hitSound = battleSkillHitSound(params.skillId, Math.floor(this.elapsedMs) + monster.id,
       typeof soundOverride === 'string' ? soundOverride : undefined, params.element, params.part);
@@ -3842,7 +3868,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     }
     const hpBeforeHit = monster.hp;
     const baseDamage = result.damageBeforeOverflow ?? result.amount;
-    this.applyRawDamageToMonster(monster, result.amount, result.crit, params.skillId, params.element,
+    this.applyRawDamageToMonster(monster, result.amount, result.crit, params.skillId, element,
       undefined, params.part, params.feedbackDelayMs, result.critTier, suppressProcs);
     if (!suppressProcs) {
       runHitHooks(
@@ -3916,6 +3942,45 @@ export class DefaultBattleSimulator implements BattleSimulator {
         const duration = queryTalentExt(this.derived, 'magnumInferno') > 0 ? 5 : 10;
         this.applyMonsterBurn(monster.id, baseDamage, duration, 'magnum');
       }
+    }
+
+    if (endow) this.applyEndowSplash(monster, params.rawDamage);
+  }
+
+  /** 限制續玩及測試入口，保留塔和舊局的技能集合。 */
+  private isRunSkillAllowed(id: string): boolean {
+    return this.secondJobSkillRules || !isSecondJobSkill(id);
+  }
+
+  /** 還原火之獵殺的剩餘詠唱時間和施放位置。 */
+  private restoreSightrasherCast(slot: RuntimeSkillSlot, value: unknown): void {
+    if (!value || typeof value !== 'object') return;
+    const { remainingMs, totalMs, ground } = value as Partial<{
+      remainingMs: number; totalMs: number; ground: SkillGroundCast;
+    }>;
+    if (typeof remainingMs !== 'number' || typeof totalMs !== 'number' ||
+      !Number.isFinite(remainingMs) || !Number.isFinite(totalMs) || remainingMs <= 0 || remainingMs > totalMs ||
+      !ground?.origin || !ground.area ||
+      ![ground.origin.x, ground.origin.y, ground.area.x, ground.area.y, ground.area.radius].every(Number.isFinite) ||
+      ground.area.radius <= 0) return;
+    slot.castingMs = remainingMs;
+    slot.castingTotalMs = totalMs;
+    slot.groundCast = ground;
+  }
+
+  /** 讓地屬性武器命中時震及鄰近敵人。濺射不觸發額外的裝備或附魔效果。 */
+  private applyEndowSplash(target: RuntimeMonster, baseDamage: number): void {
+    const { spec, splashFactor, splashRadius } = SECOND_JOB_SKILLS.endowQuake;
+    const { x, y } = target;
+    const host = this.buildSkillHost(this.getBuffSnapshot());
+    host.emitFx(x, y, splashRadius, 'fx_endow_quake_hit', 350);
+    host.emitSfx(spec.sound, skillHitVolume(spec.sound), 3);
+    for (const victim of this.findEnemiesInRadius(x, y, splashRadius)) {
+      if (victim.id === target.id) continue;
+      host.dealDirectDamage({
+        targetId: victim.id, rawDamage: baseDamage * splashFactor, skillId: spec.id, isBasic: false,
+        element: spec.element, hitContext: { suppressEquipmentProcs: true }, fromX: x, fromY: y,
+      });
     }
   }
 
@@ -5407,7 +5472,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
   /** 原作 `Co.skillDeitySkills()`（`main-B5fPZH1M.js` `@568710`）：已學主動技＋基本普攻皆可作為 Deity 目標。 */
   private skillDeityEligibleSkills(): string[] {
     const list = this.skills
-      .filter((s) => !s.isBasic && Boolean(ACTIVE_SKILL_SPECS[s.id]))
+      .filter((s) => !s.isBasic && !isSecondJobSkill(s.id) && Boolean(ACTIVE_SKILL_SPECS[s.id]))
       .map((s) => s.id);
     const basic = this.skills.find((s) => s.isBasic);
     if (basic && ACTIVE_SKILL_SPECS[basic.id]) {

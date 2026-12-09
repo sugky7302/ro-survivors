@@ -76,6 +76,8 @@ export interface SkillExecutionHost {
   readonly derived: BattleDerivedPower;
   readonly buffs: ActiveBuffSnapshot;
   readonly easyMode: boolean;
+  /** 只有新版一般出征可執行擴充的二轉技能。 */
+  readonly secondJobSkillRules?: boolean;
   /** 缺少或為 false 時沿用既有冷卻和回音流程。 */
   readonly overflowRules?: boolean;
   readonly rng: () => number;

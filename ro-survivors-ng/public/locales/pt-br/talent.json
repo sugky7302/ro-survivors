@@ -12161,5 +12161,29 @@
   "wizardBranch2": {
     "description": "Trovão de Júpiter e Ira de Thor: raios que não param.",
     "name": "Tempestade"
+  },
+  "wizardSightrasher": {
+    "name": "Supernova",
+    "description": {
+      "1": "Libera chamas ao seu redor, causando dano de Fogo e repelindo inimigos suscetíveis. Ao alocar este talento, a habilidade entra na seleção de cartas nas expedições normais com a nova seleção de habilidades."
+    }
+  },
+  "sageEndowQuake": {
+    "name": "Encantar com Terremoto",
+    "description": {
+      "1": "Transforma temporariamente os ataques básicos da arma em ataques de Terra e aumenta o dano. Os acertos causam dano a inimigos próximos. Ao alocar este talento, a habilidade entra na seleção de cartas nas expedições normais com a nova seleção de habilidades."
+    }
+  },
+  "wizardBlazingFront": {
+    "name": "Frente Ardente",
+    "description": {
+      "1": "O raio de Supernova aumenta em 18%."
+    }
+  },
+  "sageEarthConduction": {
+    "name": "Condução Terrestre",
+    "description": {
+      "1": "A duração de Encantar com Terremoto aumenta em 25%."
+    }
   }
 }

@@ -2,10 +2,12 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { castTimeSeconds, initialStats, RUN_SKILL_SLOTS } from '@entities/character';
 import { getFirstJobs, getJob, getSecondJobs, JobId, jobTranslationKey, type JobDef } from '@entities/job';
 import {
+  ACTIVE_SKILL_SPECS,
   CARD_PROJECTILE_CAP,
   CARD_TARGET_CAP,
   getJobSkillPool,
   getSkill,
+  isSecondJobSkill,
   SKILL_TAG_LABEL_KEYS,
   SkillCastMode,
   SkillType,
@@ -136,12 +138,15 @@ export class WikiSkillsComponent {
     return resolveAssetUrl(`icons/${icon}.png`, this.assets.base());
   }
 
+  /** 格式化百科的詠唱提示。S2 技能使用技能規格的基準時間。 */
   private formatCastLabel(skill: SkillDef, dex: number): string {
     if (!skill.cast) return '';
+    const s2 = isSecondJobSkill(skill.id) ? ACTIVE_SKILL_SPECS[skill.id] : undefined;
     const baseCast = skill.cast.mode === SkillCastMode.Area ? 5 : 2;
-    const seconds = castTimeSeconds(baseCast, skill.cast.mode, dex, 0);
+    const seconds = castTimeSeconds(s2?.castTime ?? baseCast, skill.cast.mode, dex, 0);
     if (seconds <= 0) return this.i18n.translate('wiki.guide.instantCast');
-    const formatted = (Math.round(seconds * 10) / 10).toLocaleString(formatLocale(this.i18n.locale(), 'interface'));
+    const displayedSeconds = s2 ? seconds : Math.round(seconds * 10) / 10;
+    const formatted = displayedSeconds.toLocaleString(formatLocale(this.i18n.locale(), 'interface'));
     return `${this.i18n.translate('wiki.guide.cast')} ${formatted} s`;
   }
 

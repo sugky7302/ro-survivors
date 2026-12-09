@@ -1431,5 +1431,15 @@
     "cargaSingular": "チャージ+{0}",
     "cargaPlural": "チャージ+{0}",
     "generic": "+{0}% {aspect}"
+  },
+  "sightrasher": {
+    "name": "サイトラッシャー",
+    "originalName": "Sightrasher",
+    "tooltipDescription": "自分の周囲に炎を放ち、火属性ダメージを与えて、ノックバック可能な敵を押し戻す。"
+  },
+  "endowQuake": {
+    "name": "サイズミックウェポン",
+    "originalName": "Endow Quake",
+    "tooltipDescription": "一定時間、武器による通常攻撃を地属性に変えてダメージを増やす。命中時に周囲の敵にもダメージを与える。"
   }
 }

@@ -1011,6 +1011,8 @@ export interface BattleStatBreakdownRow {
 export interface BattleInitConfig {
   /** 舊重播和舊快照直接指定 false。 */
   readonly overflowRules?: boolean;
+  /** 供續玩指定 S2 技能池。缺少時由新局的關卡與擴充設定決定。 */
+  readonly secondJobSkillRules?: boolean;
   /** 舊快照及舊重播指定 false，保留開局時的選卡規則。 */
   readonly skillPoolRules?: boolean;
   /** 舊有續玩快照要求保留原技能修飾規則。 */

@@ -12161,5 +12161,29 @@
   "wizardBranch2": {
     "description": "雷鳴術與怒雷強擊：永不停歇的雷電。",
     "name": "暴風雨"
+  },
+  "wizardSightrasher": {
+    "name": "火之獵殺",
+    "description": {
+      "1": "在自身周圍釋放火焰，造成火屬性範圍傷害，並擊退可擊退的敵人。配置後可在採用新版技能池的一般出征中抽到此技能。"
+    }
+  },
+  "sageEndowQuake": {
+    "name": "地屬性附加",
+    "description": {
+      "1": "暫時讓武器普攻改為地屬性並提高傷害。命中時讓傷害擴及鄰近敵人。配置後可在採用新版技能池的一般出征中抽到此技能。"
+    }
+  },
+  "wizardBlazingFront": {
+    "name": "焰勢外推",
+    "description": {
+      "1": "火之獵殺的半徑增加 18%。"
+    }
+  },
+  "sageEarthConduction": {
+    "name": "地脈傳導",
+    "description": {
+      "1": "地屬性附加的持續時間增加 25%。"
+    }
   }
 }

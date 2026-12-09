@@ -33,7 +33,8 @@ const hit = z.object({
   undeadMult: optionalNumber,
   normalMult: optionalNumber,
 }).catchall(z.union([number, z.boolean(), z.string()]).optional()).readonly();
-const active = z.strictObject({
+/** 共用原作與擴充主動技能的戰鬥格式。 */
+export const activeSkillSpec = z.strictObject({
   id,
   name: names,
   // 普攻沿用武器圖示，因此規格允許空字串。
@@ -80,10 +81,10 @@ const passive = z.strictObject({
 }).readonly();
 
 /** 供戰鬥執行器使用的技能原型。 */
-export type ActiveSkillArchetype = z.infer<typeof active>['type'];
+export type ActiveSkillArchetype = z.infer<typeof activeSkillSpec>['type'];
 
 /** 主動技能調度、施放與命中使用的完整規格。 */
-export type ActiveSkillSpec = z.infer<typeof active>;
+export type ActiveSkillSpec = z.infer<typeof activeSkillSpec>;
 
 /** 被動技能的屬性增量及顯示資料。 */
 export type PassiveSkillSpec = z.infer<typeof passive>;
@@ -98,6 +99,6 @@ export type SkillHitFlags = z.infer<typeof hit>;
 export default z.strictObject({
   $schema: z.literal('./skill-specs.schema.json'),
   $source: z.string().min(1),
-  active: z.record(id, active).readonly(),
+  active: z.record(id, activeSkillSpec).readonly(),
   passive: z.record(id, passive).readonly(),
 });

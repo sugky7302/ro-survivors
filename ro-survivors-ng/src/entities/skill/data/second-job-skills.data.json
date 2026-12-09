@@ -1,0 +1,107 @@
+{
+  "$schema": "./second-job-skills.schema.json",
+  "$source": "docs/second-job-expansion/PLAN.md §5.2.1，RO 技能的倖存者改編。",
+  "sightrasher": {
+    "skill": {
+      "id": "sightrasher",
+      "name": "skill.sightrasher.name",
+      "originalNameKey": "skill.sightrasher.originalName",
+      "desc": "skill.sightrasher.tooltipDescription",
+      "icon": "wz_sightrasher",
+      "kind": "active",
+      "type": "aoe",
+      "cd": 7,
+      "tags": [
+        "area",
+        "magic",
+        "fire"
+      ],
+      "cast": {
+        "mode": "area",
+        "element": "fire"
+      }
+    },
+    "spec": {
+      "id": "sightrasher",
+      "name": "skill.sightrasher.name",
+      "icon": "wz_sightrasher",
+      "type": "aoe",
+      "tags": [
+        "area",
+        "magic",
+        "fire"
+      ],
+      "cdBase": 7,
+      "dmgBase": 40,
+      "dmgScale": 1.3,
+      "castTime": 0.5,
+      "castKind": "area",
+      "element": "fire",
+      "isBolt": false,
+      "countStep": 1,
+      "basicExp": 0.5,
+      "noRepeat": true,
+      "aspects": [
+        "dmg",
+        "area",
+        "cd"
+      ],
+      "sound": "ef_firehit",
+      "radius": 190,
+      "hit": {
+        "knock": 350
+      }
+    }
+  },
+  "endowQuake": {
+    "skill": {
+      "id": "endow_quake",
+      "name": "skill.endowQuake.name",
+      "originalNameKey": "skill.endowQuake.originalName",
+      "desc": "skill.endowQuake.tooltipDescription",
+      "icon": "sa_seismicweapon",
+      "kind": "active",
+      "type": "buff",
+      "cd": 7,
+      "tags": [
+        "buff",
+        "magic",
+        "earth"
+      ],
+      "cast": {
+        "mode": "area",
+        "element": "earth"
+      }
+    },
+    "spec": {
+      "id": "endow_quake",
+      "name": "skill.endowQuake.name",
+      "icon": "sa_seismicweapon",
+      "type": "buff",
+      "tags": [
+        "buff",
+        "magic",
+        "earth"
+      ],
+      "cdBase": 7,
+      "dmgBase": 0,
+      "dmgScale": 1.3,
+      "castTime": 0,
+      "castKind": "area",
+      "element": "earth",
+      "isBolt": false,
+      "countStep": 1,
+      "basicExp": 0.5,
+      "noRepeat": true,
+      "aspects": [
+        "duration",
+        "cd"
+      ],
+      "sound": "ef_stonecurse",
+      "duration": 5
+    },
+    "weaponBonus": 3.5,
+    "splashFactor": 4,
+    "splashRadius": 230
+  }
+}

@@ -8,7 +8,11 @@ import { SkillTag, type SkillKind } from './skill';
 import type { SkillDef, SkillEffect } from './skills.schema';
 import type { SkillLevelTable } from './skill-levels.schema';
 
-const SKILLS = skillCatalog.skills as readonly SkillDef[];
+import { SECOND_JOB_SKILLS } from './second-job-skills';
+
+const SKILLS = [
+  ...skillCatalog.skills, SECOND_JOB_SKILLS.sightrasher.skill, SECOND_JOB_SKILLS.endowQuake.skill,
+] as readonly SkillDef[];
 const SKILL_LEVEL_TABLE: SkillLevelTable = skillLevelData.levels;
 
 // 建置會驗證技能池 JSON。在此保留精確的 JobId 型別，執行期直接讀取資料。

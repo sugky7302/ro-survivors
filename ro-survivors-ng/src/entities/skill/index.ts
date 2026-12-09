@@ -35,3 +35,4 @@ export { SKILL_REGISTRY } from './model/skill-registry';
 export type { SkillRegistryEntry } from './model/skill-registry.schema';
 
 export { skillCountLabelKey } from './model/skill-tooltip-stats';
+export { isSecondJobSkill, SECOND_JOB_SKILLS } from './model/second-job-skills';

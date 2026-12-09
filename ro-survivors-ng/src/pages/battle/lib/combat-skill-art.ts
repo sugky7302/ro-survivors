@@ -66,6 +66,8 @@ export const COMBAT_PARTICLES: Readonly<Partial<Record<string, readonly [
   fx_shadowstep: ['tex_alpha_down', 0x9a9acc, 9, 520],
   fx_envenom: ['tex_pok1', 0xffb3ff, 10, 1000],
   fx_frost_nova: ['tex_ice', 0xd8efff, 14, 900],
+  fx_endow_quake_cast: ['tex_magic_green', 0xb8ee91, 9, 500],
+  fx_endow_quake_hit: ['tex_pok2', 0xa8db71, 6, 340],
   fx_storm_gust: ['tex_ice', 0xcfffff, 6, 700],
   fx_dissonance: ['tex_pok1', 0xffe4a0, 8, 900],
   fx_full_moon_kick: ['tex_pok3', 0xd8e0ff, 12, 700],
@@ -88,6 +90,7 @@ export const COMBAT_WAVES: Readonly<Partial<Record<string, readonly [
   color: number, angle?: number,
 ]>>> = {
   fx_blessing: [0xffdfa0],
+  fx_sightrasher_ring: [0xff8739],
   fx_cart_rush: [0xffb060],
   fx_armored_cart: [0xf6faff],
   fx_roundhouse: [0xfff0d0],

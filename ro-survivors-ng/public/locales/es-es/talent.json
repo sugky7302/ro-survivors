@@ -12161,5 +12161,29 @@
   "wizardBranch2": {
     "description": "Trueno de Júpiter y Señor del Bermellón: rayos que no paran.",
     "name": "Tormenta"
+  },
+  "wizardSightrasher": {
+    "name": "Explosión de visión",
+    "description": {
+      "1": "Libera llamas a tu alrededor para infligir daño de Fuego y empujar a los enemigos susceptibles. Al asignar este talento, la habilidad entra en el conjunto de cartas de las expediciones normales que usan el conjunto nuevo."
+    }
+  },
+  "sageEndowQuake": {
+    "name": "Imbuir con Tierra",
+    "description": {
+      "1": "Convierte temporalmente los ataques básicos del arma en ataques de Tierra y aumenta su daño. Los impactos dañan a los enemigos cercanos. Al asignar este talento, la habilidad entra en el conjunto de cartas de las expediciones normales que usan el conjunto nuevo."
+    }
+  },
+  "wizardBlazingFront": {
+    "name": "Frente ardiente",
+    "description": {
+      "1": "El radio de Explosión de visión aumenta un 18 %."
+    }
+  },
+  "sageEarthConduction": {
+    "name": "Conducción terrestre",
+    "description": {
+      "1": "Imbuir con Tierra dura un 25 % más."
+    }
   }
 }

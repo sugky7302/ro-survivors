@@ -1431,5 +1431,15 @@
     "cargaSingular": "+{0} carga",
     "cargaPlural": "+{0} cargas",
     "generic": "+{0}% {aspect}"
+  },
+  "sightrasher": {
+    "name": "Explosión de visión",
+    "originalName": "Sightrasher",
+    "tooltipDescription": "Libera llamas a tu alrededor para infligir daño de Fuego y empujar a los enemigos susceptibles."
+  },
+  "endowQuake": {
+    "name": "Imbuir con Tierra",
+    "originalName": "Endow Quake",
+    "tooltipDescription": "Convierte temporalmente los ataques básicos del arma en ataques de Tierra y aumenta su daño. Los impactos dañan a los enemigos cercanos."
   }
 }

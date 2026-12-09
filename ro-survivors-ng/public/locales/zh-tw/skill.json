@@ -1431,5 +1431,15 @@
     "cargaSingular": "+{0} 次充能",
     "cargaPlural": "+{0} 次充能",
     "generic": "+{0}% {aspect}"
+  },
+  "sightrasher": {
+    "name": "火之獵殺",
+    "originalName": "Sightrasher",
+    "tooltipDescription": "在自身周圍釋放火焰，造成火屬性範圍傷害，並擊退可擊退的敵人。"
+  },
+  "endowQuake": {
+    "name": "地屬性附加",
+    "originalName": "Endow Quake",
+    "tooltipDescription": "暫時讓武器普攻改為地屬性並提高傷害。命中時讓傷害擴及鄰近敵人。"
   }
 }

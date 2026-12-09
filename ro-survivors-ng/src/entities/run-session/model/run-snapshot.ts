@@ -57,6 +57,10 @@ export interface RunSnapshotV1 {
   readonly v: 1;
   /** 既有存檔沒有欄位，續玩沿用舊戰鬥規則。 */
   readonly overflowRules?: 1;
+  /** 僅新制一般出征寫入。舊存檔的技能池和戰鬥行為維持原樣。 */
+  readonly secondJobSkillRules?: 1;
+  /** 保存地屬性附加在普通出征的剩餘時間與武器增幅。 */
+  readonly endowQuake?: { readonly remainingMs: number; readonly value: number };
   /** 缺省時續玩沿用舊技能池，避免重抽或解鎖不同候選。 */
   readonly skillPoolRules?: 1;
   /** 保留同局的結算識別碼，續玩仍用原值。 */
@@ -151,6 +155,10 @@ export function isRunSnapshotV1(value: unknown, isStage: (id: string) => boolean
         !['str', 'agi', 'vit', 'int', 'dex', 'luk'].includes(id) || typeof n !== 'number' || !Number.isFinite(n));
       return typeof field !== 'number' || !Number.isFinite(field) || field < 0;
     }))) return false;
+  if (value['secondJobSkillRules'] !== undefined && value['secondJobSkillRules'] !== 1) return false;
+  const endow = value['endowQuake'];
+  if (endow !== undefined && (!isRecord(endow) ||
+    !Number.isFinite(endow['remainingMs']) || !Number.isFinite(endow['value']))) return false;
   if (value['runId'] !== undefined && typeof value['runId'] !== 'string') return false;
   const loadout = value['forgeLoadout'];
   if (loadout !== undefined && (!isRecord(loadout) || !isRecord(loadout['equipped']) ||

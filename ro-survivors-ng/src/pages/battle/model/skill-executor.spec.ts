@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { normalizeAccountStash } from '@entities/account-stash';
 import { DEFAULT_CHARACTER_LOOK, createCharacter, initialStats } from '@entities/character';
 import { ForgeSkillEffectKind } from '@entities/item';
-import { skillLevelValue, SkillTag } from '@entities/skill';
+import { isSecondJobSkill, skillLevelValue, SkillTag } from '@entities/skill';
 import { createEmptySkillMod } from './battle-constants';
 
 import { skillCastVolume } from './battle-skill-audio';
@@ -171,9 +171,10 @@ function createMockHost(
   };
 }
 
-describe('skill-executor 全 199 技能完整性與執行', () => {
+describe('skill-executor 原作 199 技能完整性與執行', () => {
+  const originalActive = Object.values(ACTIVE_SKILL_SPECS).filter((spec) => !isSecondJobSkill(spec.id));
   it('註冊了全部 168 主動技能與 31 被動技能（合計 199 技能）並涵蓋 8 種原型', () => {
-    const activeList = Object.values(ACTIVE_SKILL_SPECS);
+    const activeList = originalActive;
     const passiveList = Object.values(PASSIVE_SKILL_SPECS);
     expect(activeList.length).toBe(168);
     expect(passiveList.length).toBe(31);
@@ -285,8 +286,8 @@ describe('skill-executor 全 199 技能完整性與執行', () => {
     expect(damage[0]).toBeGreaterThan(0);
   });
 
-  it('全部 168 個主動與普攻技能皆可無例外成功施放並產生實際戰鬥效果', () => {
-    for (const spec of Object.values(ACTIVE_SKILL_SPECS)) {
+  it('原作 168 個主動與普攻技能皆可施放並產生戰鬥效果', () => {
+    for (const spec of originalActive) {
       const mock = createMockHost(true);
       const slot = createRuntimeSkillSlot(spec.id, spec.tags.includes('basic'));
       if (spec.id === 'counter_kick') {

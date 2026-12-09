@@ -1431,5 +1431,15 @@
     "cargaSingular": "+{0} carga",
     "cargaPlural": "+{0} cargas",
     "generic": "+{0}% {aspect}"
+  },
+  "sightrasher": {
+    "name": "Supernova",
+    "originalName": "Sightrasher",
+    "tooltipDescription": "Libera chamas ao seu redor, causando dano de Fogo e repelindo inimigos suscetíveis."
+  },
+  "endowQuake": {
+    "name": "Encantar com Terremoto",
+    "originalName": "Endow Quake",
+    "tooltipDescription": "Transforma temporariamente os ataques básicos da arma em ataques de Terra e aumenta o dano. Os acertos causam dano a inimigos próximos."
   }
 }

@@ -14,7 +14,8 @@ const skillEffect = z.strictObject({
   fmt: z.enum(['s', 'pct', 'n']),
 }).readonly();
 
-const skillDefinition = z.strictObject({
+/** 共用原作與擴充技能的目錄格式。 */
+export const skillDefinition = z.strictObject({
   id: z.string().min(1),
   name: z.string().regex(/^skill\.[a-zA-Z0-9]+\.name$/),
   originalNameKey: z.string().regex(/^skill\.[a-zA-Z0-9]+\.originalName$/),

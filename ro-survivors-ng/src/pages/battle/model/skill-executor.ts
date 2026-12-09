@@ -15,6 +15,7 @@ import {
   ACTIVE_SKILL_SPECS,
   PASSIVE_SKILL_SPECS,
   SKILL_REGISTRY,
+  isSecondJobSkill,
   getSkillCountUnit,
   isMeleeBasicSkill,
   PROJECTILE_CAP_SKILLS,
@@ -85,6 +86,7 @@ import {
   forgeDamageFactor, forgeProjectileCounts, forgeSkillEffects,
 } from './forge-skill-budget';
 import { findClusterSpot, type ClusterSpot } from './cluster-targeting';
+import { executeSecondJobSkill } from './second-job-casts';
 import { compareTargetPriority } from './target-priority';
 import type { RuntimeSkillSlot, SkillExecutionHost, SkillGroundCast, SkillHitContext, SkillTargetRef, SkillUpgrades } from './skill-execution-host';
 
@@ -2190,6 +2192,12 @@ export function executeActiveSkill(
   const rawDamage = baseDmg * eff.dmgFactor;
   const hitFlags = mergeSkillHitFlags(spec.hit, host.derived.skillHitMods[spec.id]);
 
+  if (isSecondJobSkill(spec.id)) {
+    if (!host.secondJobSkillRules) return false;
+    const radius = scaledSkillArea(spec.radius ?? 0, host, eff.areaFactor);
+    return executeSecondJobSkill(spec, host, slot, rawDamage, hitFlags, radius, eff.durationFactor, groundCast);
+  }
+
   // 1. 先執行專屬技能處理器（覆蓋所有 custom onFire 與含特殊 ie() 規則之技能）
   const dedicated = executeDedicatedSkill(spec, eff, rawDamage, hitFlags, host, upgrades?.rank ?? slot.level, groundCast);
   if (dedicated !== null) {
@@ -2890,8 +2898,7 @@ export function tickSkillSlot(
   const atAttackCap = host.overflowRules && slot.isBasic && slot.maxCooldownMs === BASIC_ATTACK_CAP_MS;
   if (slot.cooldownMs > (atAttackCap ? 1e-6 : 0)) return;
 
-  const castTime = skillBaseCastTime(spec);
-  const castSec = castTimeSeconds(castTime, spec.castKind, host.stats.dex, host.stats.castHaste);
+  const castSec = castTimeSeconds(skillBaseCastTime(spec), spec.castKind, host.stats.dex, host.stats.castHaste);
   if (castSec > 0.02) {
     const range = castCheckReach(slot, spec, host);
     if (spec.type !== SkillType.Buff && !host.findNearestEnemy(range)) {
