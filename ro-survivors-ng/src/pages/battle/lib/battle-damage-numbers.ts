@@ -10,6 +10,7 @@ import { criticalMonsterHitTier } from './battle-hit-feedback';
 import { criticalNumberSymbol, paintCriticalNumberSymbol } from './critical-number-glyphs';
 import { DamageNumberTextures, type DamageNumberInk, type DamageNumberSurface } from './damage-number-textures';
 import { DamageNumberSpritePool } from './damage-number-sprite-pool';
+import type { BattleSpriteBatches } from './battle-sprite-batches';
 
 /** 進入傷害浮字層的傷害或治療事件。 */
 type NumberEvent = Extract<BattleEvent, { type: 'damage' | 'heal' }>;
@@ -165,6 +166,7 @@ export class BattleDamageNumbers {
     manifest: AssetManifest,
     private readonly heightAt: (x: number, y: number) => number,
     private readonly criticalOnOverlay = false,
+    private readonly batches?: BattleSpriteBatches,
   ) {
     this.ready = this.loadArt(manifest);
   }
@@ -218,7 +220,7 @@ export class BattleDamageNumbers {
       : canvasWidth * NORMAL_PIXEL_SCALE;
     if (tier) sprite.scale.set(width * style.scale, CRITICAL_HEIGHT * style.scale, 1);
     else sprite.scale.set(width, NORMAL_HEIGHT, 1);
-    if (!tier || !this.criticalOnOverlay) this.scene.add(sprite);
+    if (!tier || !this.criticalOnOverlay) this.addWorldNumber(sprite);
     this.numbers.push({
       sprite, startX: event.x, startY, startZ: event.y, textureKey: entry.key, tier, width, ink: entry.ink, ageMs: 0,
     });
@@ -259,7 +261,7 @@ export class BattleDamageNumbers {
     // 首段若為暴擊，先只顯示原有暴擊字。第二段成立時才顯示其累計值。
     sprite.visible = !tier;
     this.paintTotal(number, false);
-    if (!this.criticalOnOverlay) this.scene.add(sprite);
+    if (!this.criticalOnOverlay) this.addWorldNumber(sprite);
     this.numbers.push(number);
     if (!targets) {
       targets = new Map();
@@ -312,7 +314,7 @@ export class BattleDamageNumbers {
         }
         if (pending.hits === 1) {
           number.startY += 60 - TOTAL_HEAD_LIFT;
-          if (this.criticalOnOverlay) this.scene.add(sprite);
+          if (this.criticalOnOverlay) this.addWorldNumber(sprite);
         }
         this.finishTotal(number);
       } else {
@@ -344,7 +346,7 @@ export class BattleDamageNumbers {
 
   /** 在攻擊特效上方繪製累計與總額，並避開已配置的暴擊。 */
   drawTotals(ctx: CanvasRenderingContext2D, project: ProjectNumber): void {
-    if (!this.numbers.some(({ surface, sprite }) => surface && sprite.visible && !sprite.parent)) return;
+    if (!this.numbers.some(({ surface, sprite }) => surface && sprite.visible && !this.isWorldNumber(sprite))) return;
     const criticalBounds: NumberBounds[] = [];
     for (const { tier, bounds } of this.numbers) {
       if (tier && bounds) criticalBounds.push(bounds);
@@ -353,7 +355,7 @@ export class BattleDamageNumbers {
     ctx.save();
     ctx.imageSmoothingEnabled = false;
     for (const { sprite, surface, ink } of this.numbers) {
-      if (!surface || !sprite.visible || sprite.parent) continue;
+      if (!surface || !sprite.visible || this.isWorldNumber(sprite)) continue;
       const { x, y, z } = sprite.position;
       const anchor = project(x, y, z);
       if (!anchor) continue;
@@ -613,9 +615,21 @@ export class BattleDamageNumbers {
     context.fillText(amount, width / 2, height / 2, width - 4);
   }
 
+  /** 將浮字加入 WebGL 繪製層。獨立使用時可直接加入場景。 */
+  private addWorldNumber(sprite: THREE.Sprite): void {
+    if (this.batches) this.batches.addNumber(sprite);
+    else this.scene.add(sprite);
+  }
+
+  /** 區分 WebGL 浮字與畫在攻擊特效上方的 Canvas 2D 累計數字。 */
+  private isWorldNumber(sprite: THREE.Sprite): boolean {
+    return this.batches?.has(sprite) ?? Boolean(sprite.parent);
+  }
+
   /** 移除浮字：精靈放回重用池，只歸還共用的紋理。 */
   private remove(number: DamageNumber): void {
     this.finishTotal(number);
+    this.batches?.remove(number.sprite);
     this.sprites.release(number.sprite);
     if (number.textureKey) this.textures.release(number.textureKey);
     if (number.surface) this.textures.releaseSurface(number.surface);

@@ -240,8 +240,9 @@ export function accumulatePoison(
   statuses.poisonSrc = bestSource;
 }
 
+/** 建立畫面用的唯讀狀態。剩餘時間已結束的可選效果不列入結果。 */
 export function toPublicMonsterStatuses(s: MutableMonsterStatuses): BattleMonsterStatuses {
-  return {
+  const status: { -readonly [Key in keyof BattleMonsterStatuses]: BattleMonsterStatuses[Key] } = {
     poisonMs: Math.max(0, Math.round(s.poisonMs)),
     poisonStacks: s.poisonStacks,
     poisonDps: s.poisonDps,
@@ -251,11 +252,6 @@ export function toPublicMonsterStatuses(s: MutableMonsterStatuses): BattleMonste
     bleedDps: s.bleedDps,
     slowMs: Math.max(0, Math.round(s.slowMs)),
     slowFactor: s.slowFactor,
-    ...(s.blindMs > 0 ? { blindMs: Math.round(s.blindMs) } : {}),
-    ...(s.zenyMarkMs > 0 ? { zenyMarkMs: Math.round(s.zenyMarkMs) } : {}),
-    ...(s.sleepMs > 0 ? { sleepMs: Math.round(s.sleepMs) } : {}),
-    ...(s.curseMs > 0 ? { curseMs: Math.round(s.curseMs) } : {}),
-    ...(s.silenceMs > 0 ? { silenceMs: Math.round(s.silenceMs) } : {}),
     stunMs: Math.max(0, Math.round(s.stunMs)),
     freezeMs: Math.max(0, Math.round(s.freezeMs)),
     petrifyMs: Math.max(0, Math.round(s.petrifyMs)),
@@ -263,6 +259,12 @@ export function toPublicMonsterStatuses(s: MutableMonsterStatuses): BattleMonste
     vulnMult: s.vulnMult,
     markedMs: Math.max(0, Math.round(s.markedMs)),
   };
+  if (s.blindMs > 0) status.blindMs = Math.round(s.blindMs);
+  if (s.zenyMarkMs > 0) status.zenyMarkMs = Math.round(s.zenyMarkMs);
+  if (s.sleepMs > 0) status.sleepMs = Math.round(s.sleepMs);
+  if (s.curseMs > 0) status.curseMs = Math.round(s.curseMs);
+  if (s.silenceMs > 0) status.silenceMs = Math.round(s.silenceMs);
+  return status;
 }
 
 /** 計算技能威力倍率（完全對齊 soul_linker `Weapon.power(e)`） */

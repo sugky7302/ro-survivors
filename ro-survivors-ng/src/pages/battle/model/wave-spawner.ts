@@ -321,14 +321,13 @@ export function toPublicMonsterState(m: RuntimeMonster): BattleMonsterState {
       }
     : undefined;
 
-  return {
+  const state: { -readonly [Key in keyof BattleMonsterState]: BattleMonsterState[Key] } = {
     id: m.id,
     defId: m.defId,
     name: m.def.name,
     sprite: m.def.sprite ?? m.defId,
     tier: m.tier,
     elite: m.elite,
-    ...(m.isT3Unit ? { isT3Unit: true } : {}),
     enraged: m.enraged,
     x: m.x,
     y: m.y,
@@ -345,12 +344,14 @@ export function toPublicMonsterState(m: RuntimeMonster): BattleMonsterState {
     exp: m.exp,
     hitFlashMs: Math.max(0, Math.round(m.hitFlashMs)),
     attackCooldownMs: Math.max(0, Math.round(m.attackCooldownMs)),
-    ...(m.rangedAnimLeftMs ? { rangedAttackAnimMs: MONSTER_ATTACK_ANIMATION_MS - m.rangedAnimLeftMs } : {}),
-    ...(m.meleeAnimLeftMs ? { meleeAttackAnimMs: MONSTER_ATTACK_ANIMATION_MS - m.meleeAnimLeftMs } : {}),
-    ...(m.hurtAnimLeftMs ? { hurtAnimMs: MONSTER_HURT_ANIMATION_MS - m.hurtAnimLeftMs } : {}),
     telegraph,
     statuses: toPublicMonsterStatuses(m.statuses),
   };
+  if (m.isT3Unit) state.isT3Unit = true;
+  if (m.rangedAnimLeftMs) state.rangedAttackAnimMs = MONSTER_ATTACK_ANIMATION_MS - m.rangedAnimLeftMs;
+  if (m.meleeAnimLeftMs) state.meleeAttackAnimMs = MONSTER_ATTACK_ANIMATION_MS - m.meleeAnimLeftMs;
+  if (m.hurtAnimLeftMs) state.hurtAnimMs = MONSTER_HURT_ANIMATION_MS - m.hurtAnimLeftMs;
+  return state;
 }
 
 /** 在玩家周圍安全距離選取可走生成點（對齊 `Co.spawnPoint`） */

@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
-import { Matrix4, Scene, Sprite } from 'three';
+import { Matrix4, PerspectiveCamera, Scene, Sprite } from 'three';
 import type { AssetManifest } from '@shared/lib/assets';
 import { BattleDamageNumbers, criticalNumberPose, criticalNumberStyle } from './battle-damage-numbers';
+import { BattleSpriteBatches } from './battle-sprite-batches';
 
 import type { BattleEvent, BattleMonsterState, BattleState } from '../model/battle-state';
 import {
@@ -294,6 +295,36 @@ describe('暴擊浮字', () => {
       expect(totalInkBottom).toBeLessThan(criticalInkTop);
     } finally {
       numbers.dispose();
+      canvas.mockRestore();
+    }
+  });
+
+  it('單段累計結束後移入 WebGL 批次，Canvas 2D 繼續繪製多段總額', () => {
+    const canvas = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
+      return { canvas: this, clearRect: vi.fn(), strokeText: vi.fn(), fillText: vi.fn() } as unknown as CanvasRenderingContext2D;
+    });
+    const scene = new Scene();
+    const batches = new BattleSpriteBatches(scene);
+    const numbers = new BattleDamageNumbers(scene, { icons: {}, sprites: {} } as AssetManifest, () => 0, true, batches);
+    const camera = new PerspectiveCamera();
+    const drawImage = vi.fn();
+    const overlay = { save: vi.fn(), restore: vi.fn(), drawImage } as unknown as CanvasRenderingContext2D;
+    const hit = { ...HIT, numberSeries: { endsAtMs: 100 }, numberTargetId: 1 };
+    try {
+      numbers.add(hit, '#fff', 0);
+      numbers.add({ ...hit, numberTargetId: 2 }, '#fff', 0);
+      numbers.add({ ...hit, numberTargetId: 2 }, '#fff', 100);
+      numbers.update(0, false, camera.matrixWorld, 180);
+      numbers.drawTotals(overlay, () => ({ x: 320, y: 240, scale: 1 }));
+      batches.prepare(camera);
+      expect(drawImage).toHaveBeenCalledTimes(1);
+      expect(scene.children.map(({ name }) => name)).toEqual(['battle-number-batch']);
+      numbers.clearNumbers();
+      batches.prepare(camera);
+      expect(scene.children[0]?.visible).toBe(false);
+    } finally {
+      numbers.dispose();
+      batches.dispose();
       canvas.mockRestore();
     }
   });

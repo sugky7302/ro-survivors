@@ -45,6 +45,7 @@ import type { CastleCamera, CastleSceneFrame } from '../model/story/castle-elite
 import { BattleDamageNumbers } from './battle-damage-numbers';
 import { BattleHitFeedback, isDirectMonsterHit, type MonsterImpactPose } from './battle-hit-feedback';
 import { BattleHitSparks, monsterFlashUniform } from './battle-hit-sparks';
+import { BattleSpriteBatches } from './battle-sprite-batches';
 import { compositeMonsterTint, MonsterGroundAura } from './monster-ground-aura';
 import { BattleCastBars } from './battle-cast-bars';
 import { bossAttackLabelKey } from '../model/boss-attacks/label';
@@ -515,6 +516,7 @@ const PICKER_ENTRY_RENDER_INTERVAL_MS = 1000 / 12 - 0.5;
  */
 export class BattleScene {
   private readonly world: WorldRenderer;
+  private readonly spriteBatches: BattleSpriteBatches;
   private terrain: TerrainRenderer | null = null;
   private readonly playerAnimation = new PaperdollAnimationClock();
   private falconFlights?: BattleFalconFlights;
@@ -630,6 +632,8 @@ export class BattleScene {
     private readonly multiCastNotice?: HTMLElement,
   ) {
     this.world = new WorldRenderer(canvas, rendererOptions);
+    this.spriteBatches = new BattleSpriteBatches(this.world.sceneRef);
+    this.world.rendererRef.setTransparentSort?.(this.spriteBatches.sortTransparent);
     this.monsterHpOverlay = monsterHpCanvas && new MonsterHpOverlay(monsterHpCanvas);
     this.world.sceneRef.add(new THREE.AmbientLight(0xffffff, 0.85));
     const sun = new THREE.DirectionalLight(0xffffff, 0.6);
@@ -638,7 +642,8 @@ export class BattleScene {
     this.world.sceneRef.add(this.fxLayer);
     this.hitSparks = new BattleHitSparks(this.world.sceneRef);
     this.damageNumbers = new BattleDamageNumbers(
-      this.world.sceneRef, manifest, (x, y) => this.terrain?.heightAt(x, y) ?? 0, this.monsterHpOverlay?.available,
+      this.world.sceneRef, manifest, (x, y) => this.terrain?.heightAt(x, y) ?? 0,
+      this.monsterHpOverlay?.available, this.spriteBatches,
     );
     this.castBars = new BattleCastBars(this.world.sceneRef);
     this.castVisuals = new BattleCastVisuals(this.world.sceneRef, manifest, (x, y) => this.terrain?.heightAt(x, y) ?? 0);
@@ -899,6 +904,7 @@ export class BattleScene {
     }
     this.speechSprites = this.speechSprites.filter((speech) => speech.durationMs + speech.fadeMs > speech.ageMs);
 
+    this.spriteBatches.prepare(this.world.cameraRef);
     this.world.render();
   }
 
@@ -1074,6 +1080,7 @@ export class BattleScene {
     this.rodTexture?.dispose();
     this.hitFeedback.clear();
     this.hitSparks.dispose();
+    this.spriteBatches.dispose();
     this.cosmeticPhysics?.clear();
     for (const marker of this.storyMarkers) {
       marker.removeFromParent();
@@ -1292,7 +1299,7 @@ export class BattleScene {
           animation: new PaperdollAnimationClock(), direction: 0, scale: 1,
         };
         this.monsterBillboards.set(monster.id, view);
-        this.world.sceneRef.add(billboard.object3d);
+        this.spriteBatches.addMonster(billboard.object3d, view.flash);
       }
       const { billboard, flash, material } = view;
       const impact = this.hitFeedback.pose(monster.id, timestamp, reducedMotion);
@@ -1377,7 +1384,7 @@ export class BattleScene {
           this.placeMonsterBillboard(view, facing, heightScale);
           continue;
         }
-        billboard.object3d.removeFromParent();
+        this.spriteBatches.remove(billboard.object3d);
         billboard.dispose();
         view.aura?.dispose();
         this.monsterBillboards.delete(id);
