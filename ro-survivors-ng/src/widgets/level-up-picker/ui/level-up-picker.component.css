@@ -117,8 +117,25 @@
 
 .lvl { background: #3a559ad9; }
 
-#pk-cards { display: flex; justify-content: center; flex-wrap: wrap; gap: 26px; padding: 26px 30px; }
-.pk-slot { --q: var(--quality-accent); display: flex; flex-direction: column; width: min(210px, calc((100vw - 84px) / var(--pk-scale) / var(--n) - 26px)); }
+/* 卡面共用第一列的高度。操作按鈕使用獨立列，可依內容換行。 */
+#pk-cards {
+  --pk-column-width: min(210px, calc((100vw - 84px) / var(--pk-scale) / var(--n) - 26px));
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, var(--pk-column-width)));
+  grid-auto-rows: 1fr auto;
+  column-gap: 26px;
+  max-inline-size: calc((100vw - 24px) / var(--pk-scale));
+  padding: 26px 30px;
+}
+
+.pk-slot {
+  --q: var(--quality-accent);
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: 1fr auto;
+  grid-template-rows: subgrid;
+  min-inline-size: 0;
+}
 
 .pk-card {
   --pk-card-base: #fff;
@@ -269,7 +286,7 @@
 
 
 #pk-bar, .pk-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-.pk-acts { margin-top: 12px; gap: 10px 5px; }
+.pk-acts { align-self: start; margin-top: 12px; gap: 10px 5px; }
 
 .pk-act {
   position: relative;
@@ -322,8 +339,15 @@
     --pk-line-margin: 0;
     --pk-line-padding: 6px;
   }
-  #pk-cards { flex-direction: column; flex-wrap: nowrap; gap: 18px; width: min(420px, calc((100vw - 24px) / var(--pk-scale))); padding: 14px 6px 24px; }
-  .pk-slot { width: 100%; }
+  #pk-cards {
+    --pk-stack-gap: 18px;
+    grid-template-columns: minmax(0, 1fr);
+    /* 每組依序配置等高卡面、操作列與卡片間距。 */
+    grid-auto-rows: 1fr auto var(--pk-stack-gap);
+    inline-size: min(420px, calc((100vw - 24px) / var(--pk-scale)));
+    padding: 14px 6px 6px;
+  }
+  .pk-slot { grid-row: span 3; }
   .pk-card { display: grid; gap: 12px; min-height: 110px; padding: 16px 12px 12px; text-align: left; }
   .pk-card:has(.pk-art) { grid-template-columns: var(--pk-art-size) minmax(0, 1fr); }
   .pk-art { margin: 0; }
@@ -345,7 +369,7 @@
     gap: 6px;
     padding-top: 8px;
   }
-  #pk-cards { gap: 12px; padding-block: 10px 16px; }
+  #pk-cards { --pk-stack-gap: 12px; padding-block: 10px 4px; }
   .pk-card { min-height: 0; padding: 12px 10px 8px; }
   /* 矮視窗縮小圖示並減少欄位留白，保留品質名稱的可讀性。 */
   #lu-sockets small { display: none; }
@@ -370,8 +394,11 @@
     padding: 8px 0;
   }
   #lu-sockets { display: none; }
-  #pk-cards { gap: 16px; padding: 16px 12px; flex-wrap: nowrap; }
-  .pk-slot { width: min(190px, calc((100vw - 60px) / var(--pk-scale) / var(--n) - 16px)); }
+  #pk-cards {
+    --pk-column-width: min(190px, calc((100vw - 60px) / var(--pk-scale) / var(--n) - 16px));
+    column-gap: 16px;
+    padding: 16px 12px;
+  }
   .pk-card { min-height: 0; padding: 18px 10px 10px; gap: 2px; }
   #pk-hint { display: none; }
   #pk-bar { position: fixed; right: max(12px, env(safe-area-inset-right)); top: max(10px, env(safe-area-inset-top)); }
