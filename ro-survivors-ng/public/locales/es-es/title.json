@@ -4,10 +4,7 @@
     "originalSeries": "Original",
     "title": "Novedades",
     "unread": "Novedades sin leer",
-    "empty": "Pronto habrá novedades.",
-    "today": "Novedades de hoy",
-    "unavailable": "La actualización de hoy no se puede mostrar. Vuelve a cargar la página más tarde.",
-    "history": "Historial completo"
+    "empty": "Pronto habrá novedades."
   },
   "legal": {
     "notice": "Aviso legal, normas y privacidad",

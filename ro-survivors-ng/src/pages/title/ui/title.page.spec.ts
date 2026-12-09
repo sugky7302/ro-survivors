@@ -83,7 +83,8 @@ describe('標題入口', () => {
       expect(host.querySelector('ro-brand .brand-ro')?.textContent?.trim()).toBe('RO');
       expect(host.querySelector('ro-brand .brand-sub')?.textContent?.trim()).toBe('Survivors');
       expect(host.querySelector('#sp-version')?.textContent?.trim()).toBe('v0.4.0 · abc1234');
-      expect(host.querySelector('.sp-today-meta')?.textContent).toContain('0.4.0');
+      expect(host.querySelector('app-entry-toolbar #news-btn')).toBeTruthy();
+      expect(host.querySelectorAll('app-changelog')).toHaveLength(1);
       expect(host.querySelector('.sp-feat')).toBeTruthy();
       expect(host.querySelector('.sp-legal')?.textContent).toContain('Gravity Co., Ltd.');
       expect(host.querySelector('.sp-meta')?.textContent).toContain('原作者為R大');

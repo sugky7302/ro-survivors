@@ -4,10 +4,7 @@
     "originalSeries": "Original",
     "title": "News",
     "unread": "Unread news",
-    "empty": "News coming soon.",
-    "today": "Today's update",
-    "unavailable": "Today's update cannot be shown. Reload the page later.",
-    "history": "Full changelog"
+    "empty": "News coming soon."
   },
   "legal": {
     "notice": "Legal notice, rules and privacy",

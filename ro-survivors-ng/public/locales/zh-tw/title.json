@@ -4,10 +4,7 @@
     "originalSeries": "原作",
     "title": "最新消息",
     "unread": "未讀更新",
-    "empty": "最新消息即將推出。",
-    "today": "今日更新",
-    "unavailable": "今日更新暫時無法顯示，請稍後重新整理。",
-    "history": "完整更新紀錄"
+    "empty": "最新消息即將推出。"
   },
   "legal": {
     "notice": "法律聲明、規則與隱私",

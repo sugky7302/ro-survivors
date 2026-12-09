@@ -1,6 +1,5 @@
 import {
   ChangeDetectionStrategy,
-  input,
   Component,
   computed,
   effect,
@@ -20,20 +19,18 @@ import type { ReleaseNote } from '../model/changelog';
   imports: [RoButtonDirective, RoWindowComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (!hideButton()) {
-      <button
-        type="button"
-        id="news-btn"
-        class="sp-news-btn"
-        [class.fresh]="unread()"
-        (click)="open()"
-      >
-        {{ 'title.news.title' | translate }}
-        @if (unread()) {
-          <span class="visually-hidden">{{ 'title.news.unread' | translate }}</span>
-        }
-      </button>
-    }
+    <button
+      type="button"
+      id="news-btn"
+      class="sp-news-btn"
+      [class.fresh]="unread()"
+      (click)="open()"
+    >
+      {{ 'title.news.title' | translate }}
+      @if (unread()) {
+        <span class="visually-hidden">{{ 'title.news.unread' | translate }}</span>
+      }
+    </button>
     <dialog #dialog id="news-popup" [attr.aria-label]="'title.news.title' | translate" (cancel)="close($event)">
       <ro-window class="news-window" [windowTitle]="'title.news.title' | translate" [padded]="false">
         <div class="news-main">
@@ -54,10 +51,10 @@ import type { ReleaseNote } from '../model/changelog';
                       <button
                         type="button"
                         role="tab"
-                        [id]="panelId() + '-' + tabIndex"
+                        [id]="'news-body-' + tabIndex"
                         [class.active]="index() === tabIndex"
                         [attr.aria-selected]="index() === tabIndex"
-                        [attr.aria-controls]="panelId()"
+                        aria-controls="news-body"
                         [tabIndex]="index() === tabIndex ? 0 : -1"
                         [attr.data-i]="tabIndex"
                         (click)="selectRelease(tabIndex)"
@@ -72,9 +69,9 @@ import type { ReleaseNote } from '../model/changelog';
           }
           <section
             class="news-body"
-            [id]="panelId()"
+            id="news-body"
             [attr.role]="entry() ? 'tabpanel' : null"
-            [attr.aria-labelledby]="entry() ? panelId() + '-' + index() : null"
+            [attr.aria-labelledby]="entry() ? 'news-body-' + index() : null"
             #body
             aria-live="polite"
             [attr.lang]="documentLocale()"
@@ -360,14 +357,11 @@ export class ChangelogComponent {
   private readonly opened = signal(false);
   private readonly userPicked = signal(false);
 
-  /** 只使用對話框、不要「Novedades」按鈕時設為 true（標題畫面的今日更新面板）。 */
-  readonly hideButton = input(false);
   readonly releases = signal<readonly ReleaseNote[]>([]);
   protected readonly unread = signal(hasUnreadNews(this.storage));
   protected readonly loading = signal(false);
   protected readonly index = signal(0);
   protected readonly documentLocale = computed(() => publicationLocale(this.i18n.locale()));
-  protected readonly panelId = computed(() => this.hideButton() ? 'today-news-body' : 'news-body');
   protected readonly entry = computed(() => this.releases()[this.index()]);
   protected readonly groups = computed(() => {
     const ng = this.releases().filter((note) => note.series === 'ng');
@@ -431,8 +425,8 @@ export class ChangelogComponent {
     this.dialog().nativeElement.querySelector<HTMLButtonElement>(`[data-i="${next}"]`)?.focus();
   }
 
-  /** 供標題畫面「今日更新」的「完整更新紀錄」按鈕使用。 */
-  open(): void {
+  /** 開啟最新公告並記錄已讀版本。 */
+  protected open(): void {
     this.userPicked.set(false);
     this.index.set(0);
     this.opened.set(true);

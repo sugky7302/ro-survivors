@@ -1,6 +1,3 @@
-import enStandalone from '../../../../public/locales/en-us/changelog/standalone.json';
-import esStandalone from '../../../../public/locales/es-es/changelog/standalone.json';
-import zhStandalone from '../../../../public/locales/zh-tw/changelog/standalone.json';
 import { loadLocaleDomain, type Locale, type LocaleCatalog } from '@shared/lib/i18n';
 import type { StoragePort } from '@shared/lib/storage';
 import catalogIndex from '../data/changelog-index.data.json';
@@ -26,11 +23,6 @@ interface StructuredRelease {
 
 const releaseIndex: ChangelogIndex = catalogIndex;
 const NEWS_SEEN_KEY = 'ro-survivors.news-seen';
-const previewCatalogs: Readonly<Record<PublicationLocale, LocaleCatalog>> = {
-  es: esStandalone,
-  en: enStandalone,
-  'zh-TW': zhStandalone,
-};
 
 /** 以跨語系的版本識別碼檢查公告是否未讀。儲存空間不可用時隱藏提示。 */
 export function hasUnreadNews(storage: StoragePort): boolean {
@@ -113,31 +105,6 @@ function releaseNotes(catalog: LocaleCatalog, series: ReleaseNote['series']): re
       series,
     };
   });
-}
-
-/** 同步取用標題畫面的最新 NG 公告。版本索引指定最新的一則。 */
-export function latestNgRelease(
-  locale: Locale,
-): {
-  readonly version: string;
-  readonly date: string;
-  readonly changes: readonly { readonly topic: string; readonly text: string }[];
-} | null {
-  const [latest] = releaseIndex.ng;
-  if (!latest) return null;
-  const release = readRelease(readGroup(previewCatalogs[publicationLocale(locale)], 'ngReleases'), latest);
-  return {
-    version: release.version,
-    date: release.date,
-    changes: release.changes.map((change) => {
-      const stripped = change.replace(/^\[([^\]]+)\]\s*/, '');
-      // 西文與英文公告可用半形冒號分開主題和正文。
-      const colon = stripped.search(/[：:]/);
-      return colon > 0
-        ? { topic: stripped.slice(0, colon + 1), text: stripped.slice(colon + 1) }
-        : { topic: '', text: stripped };
-    }),
-  };
 }
 
 /** 取得公告原稿的語系。日文及巴葡依公告發布規則顯示英文。 */

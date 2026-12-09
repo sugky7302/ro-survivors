@@ -22,7 +22,7 @@
 2. 在 `ro-survivors-ng/` 執行 `node scripts/version-candidates.mjs`。輸出依版本分組的候選提交。
 3. 每版挑最多約八項玩家可見的變更。以短句寫進 `public/locales/{zh-tw,en-us,es-es}/changelog/standalone.json` 的 `ngReleases`。使用新增、調整和修正標籤。將英文公告同步到日文與巴西葡萄牙文的 `ngReleases`。
 4. 在 `changelog-index.data.json` 的 `ng` 清單加入新版本，按發布日從新到舊排列。更新 `revision`，讓玩家看見新消息提示。
-5. 確認「今日更新」顯示最新發布的 NG 公告。「最新消息」先顯示 NG 版本，再顯示原作紀錄。
+5. 從標題右上角開啟「最新消息」。確認視窗預設顯示最新發布的 NG 公告，並依序列出 NG 版本與原作紀錄。
 
 ## 3. 已發布版本
 

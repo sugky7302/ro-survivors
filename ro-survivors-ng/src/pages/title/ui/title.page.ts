@@ -24,7 +24,6 @@ import {
 } from '@shared/ui';
 import { EntryBackdropComponent } from '@widgets/entry-backdrop';
 import { EntryToolbarComponent } from '@widgets/entry-toolbar';
-import { SplashNewsComponent } from '@features/read-changelog';
 import { WIKI_TRANSLATION_DOMAINS, WikiDialogComponent } from '@widgets/wiki';
 import { TitleShowcaseComponent } from './title-showcase.component';
 
@@ -42,7 +41,6 @@ type TitleState = { phase: 'loading'; percent: number } | { phase: 'ready' } | {
     RoWindowComponent,
     TranslatePipe,
     WikiDialogComponent,
-    SplashNewsComponent,
     TitleShowcaseComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
