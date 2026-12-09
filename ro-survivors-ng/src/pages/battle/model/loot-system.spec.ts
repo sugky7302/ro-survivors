@@ -9,7 +9,7 @@ import { getMonster, type MonsterTier } from '@entities/monster';
 
 import { CARD_DROP_RATE_BOSS, CARD_DROP_RATE_MOB } from './battle-constants';
 import { createMulberry32 } from './deterministic-rng';
-import { MONSTER_CARD_DROPS } from './battle-tables';
+import { MONSTER_CARD_DROPS, MONSTER_GEAR_DROPS } from './battle-tables';
 import {
   rollDroppedGearInstance, rollMonsterDeathDrops, rollT3GearQuality, updatePickups,
   type PickupUpdateHost, type RuntimePickup,
@@ -140,8 +140,11 @@ describe('頭目裝備與寶石擲骰輪數', () => {
     const def = getMonster('goblin_king_t')!;
     const boss = { ...monster(def.id, def.tier), def };
     const { pickups } = rolls({ monster: boss, stageTier: 3, rng: createMulberry32(28) });
-    expect(pickups.filter((pickup) => pickup.kind === 'gear').map((pickup) => pickup.itemId))
-      .toEqual([2265, 2265, 2235]);
+    // 首領整組裝備只擲一次並以 90% 為上限，每輪仍最多一件；實際品項由加權抽選決定。
+    const table = MONSTER_GEAR_DROPS[def.id]!.map((entry) => entry.id);
+    const gear = pickups.filter((pickup) => pickup.kind === 'gear').map((pickup) => pickup.itemId);
+    expect(gear).toHaveLength(3);
+    for (const id of gear) expect(table).toContain(id);
     expect(pickups.filter((pickup) => pickup.kind === 'jewel')).toHaveLength(3);
     expect(pickups.filter((pickup) => pickup.kind === 'gem')).toHaveLength(12);
   });
@@ -164,7 +167,7 @@ describe('頭目裝備與寶石擲骰輪數', () => {
     expect(pickups.filter((pickup) => ['gear', 'jewel'].includes(pickup.kind))
       .map(({ kind, itemId, jewelKey, quality }) => ({ kind, itemId, jewelKey, quality })))
       .toEqual([
-        { kind: 'jewel', itemId: undefined, jewelKey: 'g.agi.2', quality: 2 },
+        { kind: 'jewel', itemId: undefined, jewelKey: 'g.dex.2', quality: 2 },
       ]);
   });
 });

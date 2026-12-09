@@ -602,7 +602,7 @@
     "hordesEvery2Min": "Hordas cada 2 min",
     "aRingOfMonstersSurroundsYouAndClosesInSlowlyB": "Un círculo de monstruos te rodea y se cierra despacio: ábrete paso antes de que te atrape.",
     "bosses": "Jefes",
-    "miniBossesOnScheduleAndTheMvpAtTheEndTheyDrop": "Minijefes a su minuto y el MVP al final. Sueltan equipo, cartas y huevos de pet.",
+    "miniBossesOnScheduleAndTheMvpAtTheEndTheyDrop": "Los mini jefes llegan según el horario y el MVP al final. Pueden soltar equipo, cartas y huevos de mascota según la probabilidad: ningún jefe garantiza equipo.",
     "magnet": "Imán",
     "pullsEveryGemAndChestOnTheMapVeryRareFromNorm": "Atrae todas las gemas y los cofres del mapa. Muy raro en monstruos normales; las élites, un 10%.",
     "droppedByMonstersAndOnlyUsedInsideTheRunToOpe": "Lo sueltan los monstruos y solo sirve dentro de la partida: para abrir cofres.",

@@ -602,7 +602,7 @@
     "hordesEvery2Min": "2分ごとに包囲",
     "aRingOfMonstersSurroundsYouAndClosesInSlowlyB": "モンスターの輪に囲まれ、ゆっくり迫ってきます。捕まる前に突破しましょう。",
     "bosses": "ボス",
-    "miniBossesOnScheduleAndTheMvpAtTheEndTheyDrop": "決まった時間に中ボス、最後にMVP。装備、カード、ペットのタマゴをドロップします。",
+    "miniBossesOnScheduleAndTheMvpAtTheEndTheyDrop": "ミニボスは時間どおりに、MVP は最後に登場します。装備・カード・ペットの卵は確率でドロップし、必ず落ちるわけではありません。",
     "magnet": "マグネット",
     "pullsEveryGemAndChestOnTheMapVeryRareFromNorm": "マップ上のジェムと宝箱をすべて引き寄せます。通常モンスターからはごくまれ、エリートは10%の確率でドロップします。",
     "droppedByMonstersAndOnlyUsedInsideTheRunToOpe": "モンスターがドロップし、ランの中でのみ使います。宝箱を開けるためのものです。",

@@ -73,6 +73,8 @@ export interface RunSnapshotV1 {
   readonly meatPickupRules?: 1;
   /** 聖靈召喚神祇已累積、尚未用掉的靈魂充能層數。 */
   readonly soulCharge?: number;
+  /** 1 = 首領裝備機率上限 90%。舊快照省略時沿用原作的高難度飽和規則。 */
+  readonly bossLootRules?: 1;
   /** 保留同局的結算識別碼，續玩仍用原值。 */
   readonly runId?: string;
   /** 新制戰鬥保存入場裝備，續玩時使用同一份孔位和詞條。 */
@@ -171,6 +173,7 @@ export function isRunSnapshotV1(value: unknown, isStage: (id: string) => boolean
     !Number.isFinite(endow['remainingMs']) || !Number.isFinite(endow['value']))) return false;
   if (value['runId'] !== undefined && typeof value['runId'] !== 'string') return false;
   if (value['deityCombatRules'] !== undefined && value['deityCombatRules'] !== 1) return false;
+  if (value['bossLootRules'] !== undefined && value['bossLootRules'] !== 1) return false;
   if (value['meatPickupRules'] !== undefined && value['meatPickupRules'] !== 1) return false;
   if (value['soulCharge'] !== undefined &&
     (typeof value['soulCharge'] !== 'number' || !Number.isSafeInteger(value['soulCharge']) || value['soulCharge'] < 0)) {

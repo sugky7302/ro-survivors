@@ -107,6 +107,8 @@ export interface LocalTowerReplay {
   readonly earlyExpRules?: 1;
   /** 本局採用新版傷害藥水倍率。缺省時保留原作倍率。 */
   readonly damagePotionRules?: 1;
+  /** 錄製時套用首領裝備機率上限。缺少欄位時沿用原作的高難度飽和規則。 */
+  readonly bossLootRules?: 1;
   /** 錄製時執行神祇的戰鬥效果。缺少欄位時沿用舊戰鬥行為。 */
   readonly deityCombatRules?: 1;
   /** 滿 HP 時保留地上的肉。缺省時重播舊版拾取規則。 */

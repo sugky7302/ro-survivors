@@ -160,6 +160,7 @@ export function parseLocalTowerReplays(raw: string | null): readonly LocalTowerR
         ...(item['earlyExpRules'] === 1 ? { earlyExpRules: 1 } : {}),
         ...(item['damagePotionRules'] === 1 ? { damagePotionRules: 1 } : {}),
         ...(item['deityCombatRules'] === 1 ? { deityCombatRules: 1 } : {}),
+        ...(item['bossLootRules'] === 1 ? { bossLootRules: 1 } : {}),
         ...(item['meatPickupRules'] === 1 ? { meatPickupRules: 1 } : {}),
         totalTicks,
         runs,

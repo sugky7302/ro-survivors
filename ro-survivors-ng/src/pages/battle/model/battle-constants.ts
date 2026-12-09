@@ -183,6 +183,13 @@ export const GEAR_DROP_RATE_MIN_LOG = Math.log(2);
 export const GEAR_DROP_RATE_MAX_LOG = Math.log(2000);
 export const GEAR_DROP_BOSS_WEAPON_BASE = 0.05;
 export const GEAR_DROP_GLOBAL_MULT = 3;
+
+/**
+ * 首領裝備單次擲骰的機率上限（使用者 2026-12-09：「首領不是必掉裝備」）。
+ * 原作難度倍率會直接把 `ry * dropMult` 推到 1 以上，讓高難度首領每隻必掉；
+ * 新版保留難度加成，但把首領單次擲骰限制在 90%，確保首領仍可能不掉裝備。
+ */
+export const BOSS_GEAR_CHANCE_MAX = 0.9;
 /** 普通怪掉錢／掉寶箱／掉磁鐵／掉肉機率，來源：main `killEnemy` */
 export const MOB_ZENY_DROP_CHANCE = 0.22;
 export const MOB_CHEST_DROP_CHANCE = 0.0025; // f7

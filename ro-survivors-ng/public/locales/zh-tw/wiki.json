@@ -602,7 +602,7 @@
     "hordesEvery2Min": "每 2 分鐘出現怪物群",
     "aRingOfMonstersSurroundsYouAndClosesInSlowlyB": "一圈怪物包圍你並慢慢收攏：在被困住前突圍。",
     "bosses": "頭目",
-    "miniBossesOnScheduleAndTheMvpAtTheEndTheyDrop": "小頭目按時出現，MVP 在最後登場。會掉落裝備、卡片與寵物蛋。",
+    "miniBossesOnScheduleAndTheMvpAtTheEndTheyDrop": "小頭目按時出現，MVP 在最後登場。會依機率掉落裝備、卡片與寵物蛋，不是每隻必掉。",
     "magnet": "磁鐵",
     "pullsEveryGemAndChestOnTheMapVeryRareFromNorm": "吸取地圖上所有寶石和寶箱。一般怪物極少掉落；菁英有 10% 機率。",
     "droppedByMonstersAndOnlyUsedInsideTheRunToOpe": "由怪物掉落，只在本局中使用：用來開寶箱。",

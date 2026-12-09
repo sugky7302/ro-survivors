@@ -543,6 +543,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private deityCombatRules = true;
   /** 聖靈召喚神祇累積的靈魂充能層數，下次施放時轉為追加目標並清空。 */
   private soulCharge = 0;
+  /** 是否套用「首領不是必掉裝備」的機率上限；舊續玩與舊重播為 false。 */
+  private bossLootRules = true;
   /** 開局時鎖定新制裝備及其詞條和孔位。 */
   private forgeLoadout?: NonNullable<RunSnapshotV1['forgeLoadout']>;
   private storyActor?: BattleMonsterState;
@@ -564,6 +566,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.overflowRules = config.overflowRules !== false;
     this.deityCombatRules = config.deityCombatRules !== false;
     this.soulCharge = 0;
+    this.bossLootRules = config.bossLootRules !== false;
     this.expandedContent = Boolean(config.expandedContent);
     this.seed = config.seed ?? 0;
     this.rng = config.rng ?? createMulberry32(this.seed);
@@ -1261,6 +1264,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       ...(this.config.earlyExpRules !== false && { earlyExpRules: true as const }),
       ...(this.config.damagePotionRules !== false && { damagePotionRules: true as const }),
       ...(this.deityCombatRules && { deityCombatRules: true as const }),
+      ...(this.bossLootRules && { bossLootRules: true as const }),
       ...(this.config.meatPickupRules !== false && { meatPickupRules: true as const }),
       ...(this.soulCharge > 0 && { soulCharge: this.soulCharge }),
       difficulty: this.difficulty,
@@ -1977,6 +1981,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         ...(this.config.earlyExpRules !== false && { earlyExpRules: 1 as const }),
         ...(this.config.damagePotionRules !== false && { damagePotionRules: 1 as const }),
         ...(this.deityCombatRules && { deityCombatRules: 1 as const }),
+        ...(this.bossLootRules && { bossLootRules: 1 as const }),
         ...(this.config.meatPickupRules !== false && { meatPickupRules: 1 as const }),
         ...(this.soulCharge > 0 && { soulCharge: this.soulCharge }),
         ...(this.forgeLoadout && { forgeLoadout: this.forgeLoadout }),
@@ -2133,6 +2138,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       earlyExpRules: snap.earlyExpRules === 1,
       damagePotionRules: snap.damagePotionRules === 1,
       deityCombatRules: snap.deityCombatRules === 1,
+      bossLootRules: snap.bossLootRules === 1,
       meatPickupRules: snap.meatPickupRules === 1,
       difficulty: restoredDifficulty,
       expandedContent:
@@ -4423,6 +4429,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       potionDropMult: this.stats.potionDropMult,
       zenyMult: this.stats.zenyMult,
       expandedContent: this.expandedContent,
+      bossLootRules: this.bossLootRules,
       rng: this.rng,
       nextPickupId: () => this.nextEntityId++,
     });

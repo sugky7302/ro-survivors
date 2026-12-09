@@ -954,6 +954,8 @@ export interface BattleState {
   readonly meatPickupRules?: true;
   /** 聖靈召喚神祇已累積、尚未用掉的靈魂充能層數；0 層時省略。 */
   readonly soulCharge?: number;
+  /** 本局套用「首領不是必掉裝備」的機率上限。舊快照與舊重播省略。 */
+  readonly bossLootRules?: true;
   readonly phase: BattlePhase;
   readonly difficulty: DifficultyConfig;
   readonly autoPick?: boolean;
@@ -1053,6 +1055,8 @@ export interface BattleInitConfig {
   readonly damagePotionRules?: boolean;
   /** 舊續玩與舊重播指定 false，不執行神祇的戰鬥效果。 */
   readonly deityCombatRules?: boolean;
+  /** 舊續玩與舊重播指定 false，沿用原作首領必掉的高難度飽和規則。 */
+  readonly bossLootRules?: boolean;
   /** 新局預設在滿 HP 時保留肉。舊續玩與舊重播傳入 false。 */
   readonly meatPickupRules?: boolean;
   /** 舊有續玩快照要求保留原技能修飾規則。 */

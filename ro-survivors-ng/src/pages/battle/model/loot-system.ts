@@ -37,6 +37,7 @@ import { festivalBallForDefeat } from '@entities/run-session';
 import { PYRAMID_GEAR_SOURCES, type StageTier } from '@entities/stage';
 
 import {
+  BOSS_GEAR_CHANCE_MAX,
   CARD_DROP_RATE_BOSS,
   CARD_DROP_RATE_MOB,
   CHEST_OPEN_RADIUS,
@@ -323,6 +324,8 @@ export interface MonsterDropInput {
   readonly zenyMult: number;
   /** 是否啟用擴充內容（預設 false；開啟時 Mini／MVP 頭目額外以原作頭目掉卡率平均抽 1 次擴充卡片）。 */
   readonly expandedContent?: boolean;
+  /** 缺少或為 false 時沿用原作的高難度飽和規則（首領必掉）。 */
+  readonly bossLootRules?: boolean;
   readonly rng: () => number;
   nextPickupId(): number;
 }
@@ -435,19 +438,44 @@ export function rollMonsterDeathDrops(input: MonsterDropInput): MonsterDropResul
     const t3Checks = t3Loot ? countTier3Modifiers(difficulty) : 0;
     const gearTable = MONSTER_GEAR_DROPS[PYRAMID_GEAR_SOURCES[monster.defId] ?? monster.defId] ?? [];
     const minQuality = isMvp ? QUALITY_RARE : isBoss ? QUALITY_UNCOMMON : 0;
+    const rates = gearTable.map((entry) => {
+      const def = getEquipmentById(entry.id);
+      const isWeaponOrMagic = Boolean(def?.base?.atk || def?.base?.matk);
+      return Math.min(1, gearDropRate(entry.rate, isBoss, isWeaponOrMagic) * dropMult);
+    });
+    // 首領保留難度加成，但整組裝備只擲一次並限制在 90%，不讓難度倍率飽和成必掉
+    // （使用者 2026-12-09：「首領不是必掉裝備」）。舊續玩與舊重播沿用原作逐件擲骰。
+    const bossChance = isBoss && input.bossLootRules !== false
+      ? Math.min(BOSS_GEAR_CHANCE_MAX, 1 - rates.reduce((miss, rate) => miss * (1 - rate), 1))
+      : 0;
+    const dropGear = (entry: { readonly id: number }): void => {
+      const quality = t3Loot
+        ? rollT3GearQuality(minQuality, input.discovery, easyMode, t3Checks, rng)
+        : rollQualityIndex(minQuality, input.discovery, easyMode, rng);
+      pushPickup('gear', (rng() - 0.5) * 70, 10 + rng() * 20, 0, {
+        itemId: entry.id,
+        quality,
+      });
+    };
     for (let roll = 0; roll < lootRolls; roll++) {
+      if (isBoss && input.bossLootRules !== false) {
+        if (rng() >= bossChance) continue;
+        // 依各件機率加權挑一件，維持原本「不同首領偏好的掉落」分布。
+        const total = rates.reduce((sum, rate) => sum + rate, 0);
+        let pick = rng() * total;
+        const chosen = gearTable.find((entry, index) => {
+          pick -= rates[index] ?? 0;
+          return pick < 0;
+        }) ?? gearTable[0];
+        if (chosen) dropGear(chosen);
+        continue;
+      }
       for (const entry of gearTable) {
         const def = getEquipmentById(entry.id);
         const isWeaponOrMagic = Boolean(def?.base?.atk || def?.base?.matk);
         const chance = gearDropRate(entry.rate, isBoss, isWeaponOrMagic) * dropMult;
         if (rng() < chance) {
-          const quality = t3Loot
-            ? rollT3GearQuality(minQuality, input.discovery, easyMode, t3Checks, rng)
-            : rollQualityIndex(minQuality, input.discovery, easyMode, rng);
-          pushPickup('gear', (rng() - 0.5) * 70, 10 + rng() * 20, 0, {
-            itemId: entry.id,
-            quality,
-          });
+          dropGear(entry);
           if (isBoss) break;
         }
       }
