@@ -172,8 +172,7 @@ export function pickerSkillEffects(
     const [labelKey, scale, unit] = format;
     const before = deity ? undefined : runStats ? runStats[PASSIVE_STATS[aspect] ?? aspect] ?? 0
       : beforeSkill?.cardUpgrades?.[part.aspect as keyof BattleSkillModDelta];
-    const signed = (unit === 'percent' && part.aspect !== 'cd') ||
-      ['count', 'targets', 'extraProjectiles', 'effect'].includes(aspect);
+    const signed = (unit === 'percent' && part.aspect !== 'cd') || aspect === 'effect';
     const rawDamage = afterSkill?.cardUpgrades?.dmg;
     const effectiveDamage = afterSkill?.effectiveCardDamage;
     const annotation = !deity && aspect === 'dmg' && rawDamage !== undefined && effectiveDamage !== undefined

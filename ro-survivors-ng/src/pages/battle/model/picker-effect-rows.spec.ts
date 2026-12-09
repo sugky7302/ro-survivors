@@ -171,16 +171,38 @@ it('寶箱神器只顯示神器自己的傷害與暴擊加成', () => {
   expect(copy.effectRows[1]).toMatchObject({ amount: '+1%' });
 });
 
-it('聖靈召喚目標數使用卡片累計 +0 → +1，預覽不改動目前戰鬥', () => {
+it('聖靈召喚目標數使用卡片累計 0 → 1，預覽不改動目前戰鬥', () => {
   const choice = { ...upgradeChoice(undefined), targetId: 'soul_strike', aspect: 'count', amount: 1 } as const;
   const sim = battleWithHand(choice);
   const before = sim.toSnapshot(1);
   const preview = sim.previewPickerChoice(choice)!;
   const copy = pickerSkillEffects(choice, localeFixtureTranslator('zh-TW'), 'zh-TW', preview);
-  expect(copy.effectRows).toEqual([{ label: '目標數', amount: '+1', current: '+0', after: '+1' }]);
+  expect(copy.effectRows).toEqual([{ label: '目標數', amount: '+1', current: '0', after: '1' }]);
   expect(sim.toSnapshot(1)).toEqual(before);
   sim.choosePickerOption(0);
   expect(sim.getSkillTooltipStats('soul_strike')).toEqual(preview.skill?.after);
+});
+
+it('西文投射物卡只在括號外顯示正號，並使用續玩卡片累計', () => {
+  const choice = { ...upgradeChoice(undefined), targetId: 'shield_bash', aspect: 'count', amount: 1 } as const;
+  const sim = battleWithHand(choice, 'level', undefined, JobId.Swordsman, (snapshot) => ({
+    weapons: [
+      ...snapshot.weapons,
+      { id: 'shield_bash', history: [{ aspect: 'count', amount: 2, rarity: 1 }] },
+    ],
+  }));
+  const copy = pickerSkillEffects(choice, localeFixtureTranslator('es'), 'es', sim.previewPickerChoice(choice));
+  expect(copy.effectRows).toEqual([{ label: 'Proyectiles', amount: '+1', current: '2', after: '3' }]);
+});
+
+it('被動技能的額外投射物採無正號的累計格式', () => {
+  const choice: BattlePickerChoice = {
+    ...upgradeChoice(undefined), id: 'passive_up:making_arrow:0', kind: 'passive', targetId: 'making_arrow',
+    passiveBonuses: { extraProjectiles: 1 },
+  };
+  const sim = battleWithHand(choice);
+  const copy = pickerSkillEffects(choice, localeFixtureTranslator('zh-TW'), 'zh-TW', sim.previewPickerChoice(choice));
+  expect(copy.effectRows).toEqual([{ label: '投射物數', amount: '+1', current: '0', after: '1' }]);
 });
 
 it('技能冷卻顯示局內冷卻百分點，選取後仍以毫秒計算戰鬥冷卻', () => {
