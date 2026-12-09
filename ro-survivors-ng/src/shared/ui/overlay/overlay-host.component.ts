@@ -8,7 +8,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
-  computed,
   inject,
   viewChild,
   viewChildren,
@@ -16,8 +15,8 @@ import {
 import { RoButtonDirective } from '../ro-button';
 import { RoWindowComponent } from '../ro-window';
 import { StatDeltaRowsComponent } from '../stat-delta-rows.component';
-import { OverlayService, clampTooltipPosition } from './overlay-state';
-import { layoutRoTooltip } from './tooltip-placement';
+import { OverlayService } from './overlay-state';
+import { layoutRoPointTooltip, layoutRoTooltip } from './tooltip-placement';
 
 @Component({
   selector: 'ro-overlay-host',
@@ -81,8 +80,6 @@ import { layoutRoTooltip } from './tooltip-placement';
         [attr.popover]="tip.anchor ? 'manual' : null"
         [attr.id]="tip.id"
         role="tooltip"
-        [style.left.px]="tip.anchor ? null : tooltipPosition().left"
-        [style.top.px]="tip.anchor ? null : tooltipPosition().top"
       >
         @if (tip.title) {
           <div class="tooltip-heading">
@@ -166,13 +163,15 @@ import { layoutRoTooltip } from './tooltip-placement';
     }
 
     .tooltip-title.quality-name { color: var(--quality-light-ink); }
+    .tooltip {
+      overflow: hidden;
+      overflow-wrap: anywhere;
+    }
     .anchored-tooltip {
       inset: auto;
       margin: 0;
       box-sizing: border-box;
       inline-size: max-content;
-      overflow: hidden;
-      overflow-wrap: anywhere;
     }
     .detail-tooltip .tooltip-heading { display: flex; align-items: center; gap: 8px; }
     .tooltip-heading img { inline-size: 26px; block-size: 26px; object-fit: contain; image-rendering: pixelated; }
@@ -208,30 +207,19 @@ export class OverlayHostComponent {
     'dialogActionButton',
   );
 
-  readonly tooltipPosition = computed(() => {
-    const tip = this.overlay.tooltip();
-    if (!tip || tip.anchor) return { left: 0, top: 0 };
-    const viewportWidth = typeof window !== 'undefined' ? window.innerWidth : 1280;
-    const viewportHeight = typeof window !== 'undefined' ? window.innerHeight : 720;
-    return clampTooltipPosition(tip.x, tip.y, viewportWidth, viewportHeight);
-  });
-
   /** 定位浮動提示，並在對話框開啟時聚焦最後一個可用動作。 */
   constructor() {
     afterRenderEffect((onCleanup) => {
       const tip = this.overlay.tooltip();
-      const anchor = tip?.anchor;
       const panel = this.tooltipPanel()?.nativeElement;
-      if (!panel) return;
-      if (!anchor) {
-        panel.style.maxWidth = '';
-        panel.style.maxHeight = '';
-        return;
-      }
-      const view = anchor.ownerDocument.defaultView;
+      if (!panel || !tip) return;
+      const view = panel.ownerDocument.defaultView;
       if (!view) return;
-      /** 依目前錨點及視窗的位置更新提示。 */
-      const place = () => layoutRoTooltip(anchor, panel, 'above', tip.body?.maxViewportWidth);
+      /** 以已渲染的尺寸與目前可視視窗定位提示。 */
+      const place = () => {
+        if (tip.anchor) layoutRoTooltip(tip.anchor, panel, 'above', tip.body?.maxViewportWidth);
+        else layoutRoPointTooltip(tip, panel, tip.body?.maxViewportWidth);
+      };
       place();
 
       const controller = new AbortController();

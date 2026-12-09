@@ -1,9 +1,30 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { vi } from 'vitest';
 import { OverlayHostComponent, OverlayService, type QualityTooltipContent } from './index';
 import { RoQualityTooltipDirective } from './quality-tooltip.directive';
 
 describe('ui-kit/OverlayHostComponent', () => {
+  it('依有效縮放及固定定位原點換算座標提示，並使用實際尺寸限制邊界', () => {
+    const service = TestBed.inject(OverlayService);
+    const fixture = TestBed.createComponent(OverlayHostComponent);
+    service.showTooltip({ text: '提示內容', x: 50, y: 80 });
+    fixture.detectChanges();
+    const panel: HTMLElement = fixture.nativeElement.querySelector('[role="tooltip"]');
+    Object.defineProperty(panel, 'currentCSSZoom', { value: 1.55 });
+    vi.spyOn(panel, 'getBoundingClientRect').mockReturnValue(new DOMRect(30, 40, 180, 80));
+
+    service.showTooltip({ text: '提示內容', x: 50, y: 80 });
+    fixture.detectChanges();
+    expect(Number.parseFloat(panel.style.left)).toBeCloseTo((64 - 30) / 1.55);
+    expect(Number.parseFloat(panel.style.top)).toBeCloseTo((94 - 40) / 1.55);
+
+    service.showTooltip({ text: '提示內容', x: window.innerWidth, y: window.innerHeight });
+    fixture.detectChanges();
+    expect(Number.parseFloat(panel.style.left)).toBeCloseTo((window.innerWidth - 12 - 180 - 30) / 1.55);
+    expect(Number.parseFloat(panel.style.top)).toBeCloseTo((window.innerHeight - 12 - 80 - 40) / 1.55);
+  });
+
   it('開啟對話框後自動聚焦最後一個按鈕，按 Escape 關閉並還原先前焦點', async () => {
     await TestBed.configureTestingModule({ imports: [OverlayHostComponent] }).compileComponents();
     const service = TestBed.inject(OverlayService);

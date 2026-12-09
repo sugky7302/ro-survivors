@@ -102,6 +102,10 @@ import { RoButtonDirective } from '@shared/ui';
     </div>
   `,
   styles: `
+    .cp-tab-scroll {
+      --ro-talent-tooltip-font-size: var(--fs-md);
+    }
+
     .job-switch {
       display: flex;
       gap: 6px;
@@ -151,6 +155,7 @@ import { RoButtonDirective } from '@shared/ui';
     }
   `,
 })
+/** 顯示角色可切換的職業天賦，並回報投點及重置操作。 */
 export class TalentsTabComponent {
   readonly character = input.required<Character>();
   readonly stash = input.required<AccountStash>();

@@ -513,7 +513,7 @@ const WEAPON_LABEL_KEYS: Readonly<Record<string, string>> = {
       background: #fff;
       border: 1px solid var(--ro-border);
       box-shadow: 0 10px 28px rgba(36, 65, 142, 0.25);
-      font-size: var(--fs-sm);
+      font-size: var(--ro-talent-tooltip-font-size, var(--fs-sm));
       line-height: 1.45;
       pointer-events: none;
       display: flex;
@@ -555,6 +555,7 @@ const WEAPON_LABEL_KEYS: Readonly<Record<string, string>> = {
     }
   `,
 })
+/** 呈現職業天賦樹，並回報節點操作給擁有角色狀態的呼叫端。 */
 export class TalentTreeBoardComponent {
   private readonly manifestService = inject(AssetManifestService);
   private readonly i18n = inject(TranslateService);

@@ -258,8 +258,13 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
       .town-loading { position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; color: #fff; font-size: var(--fs-lg, 18px); }
       .town-canvas { width: 100%; height: 100%; display: block; }
       .town-dialog { background: transparent; border: 0; color: inherit; padding: 0; max-width: min(96vw, 1080px); max-height: 94dvh; overflow: auto; }
-      /* 原作 .overlay>* 依 --ui 放大；百科自己處理 zoom，不要再疊一次。 */
-      .town-dialog:not(:has(> ro-wiki-dialog)) { zoom: var(--ui); max-width: calc((100vw - 16px) / var(--ui)); max-height: calc((100dvh - 16px) / var(--ui)); }
+      /* 廣場視窗統一縮放內容與提示。百科使用自己的介面比例。 */
+      .town-dialog:not(:has(> ro-wiki-dialog)) {
+        zoom: var(--ui);
+        --ro-tooltip-zoom: 1;
+        max-width: calc((100vw - 16px) / var(--ui));
+        max-height: calc((100dvh - 16px) / var(--ui));
+      }
       .town-dialog::backdrop { background: rgb(0 0 0 / 36%); }
       .resume-actions { display: flex; gap: 8px; justify-content: end; }
       .town-notice { position: absolute; z-index: 10; bottom: 64px; right: 10px; max-width: 360px; padding: 12px; background: var(--ro-panel); color: var(--ro-text); border-radius: 7px; }
@@ -267,6 +272,7 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
     `,
   ],
 })
+/** 呈現廣場場景，並以同一個視窗入口管理角色與 NPC 介面。 */
 export class TownComponent implements AfterViewInit, OnDestroy {
   @ViewChild('battleCanvas', { static: true }) canvasRef!: ElementRef<HTMLCanvasElement>;
   @ViewChild(PlazaHudComponent) private hudRef?: PlazaHudComponent;

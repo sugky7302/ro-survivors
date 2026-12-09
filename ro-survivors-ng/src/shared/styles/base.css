@@ -105,9 +105,13 @@ html.touch body {
 
 /* 介面縮放（套用於 HUD、覆蓋層子視窗與浮動提示） */
 #hud > *,
-.overlay > *,
-.tooltip {
+.overlay > * {
   zoom: var(--ui);
+}
+
+/* 已套用介面比例的容器可讓提示沿用該比例。 */
+.tooltip {
+  zoom: var(--ro-tooltip-zoom, var(--ui));
 }
 
 /* 共用動畫關鍵影格 */

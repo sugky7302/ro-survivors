@@ -55,6 +55,21 @@ function setup(
 afterEach(() => sessionStorage.clear());
 
 describe('TownComponent', () => {
+  it('角色視窗已套用介面比例並讓內部提示沿用該比例', () => {
+    vi.spyOn(TownComponent.prototype, 'ngAfterViewInit').mockResolvedValue();
+    const { fixture, town } = setup();
+    fixture.detectChanges();
+    const dialog = (fixture.nativeElement as HTMLElement).querySelector('dialog.town-dialog') as HTMLDialogElement;
+    dialog.showModal = () => { dialog.open = true; };
+    dialog.close = () => { dialog.open = false; };
+    town['openCharacterPanel']();
+    fixture.detectChanges();
+
+    const style = getComputedStyle(dialog);
+    expect(dialog.querySelector('ro-character-panel ro-overlay-host')).toBeTruthy();
+    expect(style.getPropertyValue('--ro-tooltip-zoom')).toBe('1');
+  });
+
   it('使用儲存介面的倉庫和外觀，角色變更後重新讀取', () => {
     const { town, storage } = setup();
     expect(town['stash']().kafra).toBe(700);

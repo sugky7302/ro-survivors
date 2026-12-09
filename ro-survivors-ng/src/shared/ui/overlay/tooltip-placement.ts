@@ -1,3 +1,5 @@
+import { clampTooltipPosition } from './overlay-state';
+
 /** 錨點在視窗座標中的外框，供提示與畫面邊緣對齊。 */
 export interface TooltipAnchorRect {
   readonly left: number;
@@ -38,8 +40,6 @@ export function layoutRoTooltip(
   prefer: 'below' | 'above' = 'above',
   maxViewportWidth = Infinity,
 ): void {
-  const view = anchor.ownerDocument.defaultView;
-  if (!view) return;
   const hasPopover = typeof panel.showPopover === 'function';
   if (hasPopover) {
     if (!panel.matches(':popover-open')) panel.showPopover();
@@ -48,21 +48,57 @@ export function layoutRoTooltip(
     panel.style.left = '0px';
     panel.style.top = '0px';
   }
-  const visible = view.visualViewport;
-  const viewport = { width: visible?.width ?? view.innerWidth, height: visible?.height ?? view.innerHeight };
-  const offsetLeft = visible?.offsetLeft ?? 0;
-  const offsetTop = visible?.offsetTop ?? 0;
+  const context = measureTooltipContext(panel);
+  if (!context) return;
+  const { viewport, offsetLeft, offsetTop, scale, origin } = context;
   const rect = anchor.getBoundingClientRect();
-  const box = panel.getBoundingClientRect();
-  const measuredScale = panel.offsetWidth > 0 ? box.width / panel.offsetWidth : 1;
-  const scale = panel.currentCSSZoom || measuredScale || 1;
   panel.style.maxWidth = Math.max(0, Math.min(viewport.width - 16, maxViewportWidth)) / scale + 'px';
   panel.style.maxHeight = Math.max(0, viewport.height - 16) / scale + 'px';
   const trigger = { left: rect.left - offsetLeft, top: rect.top - offsetTop, bottom: rect.bottom - offsetTop, width: rect.width };
   const { left, top } = placeRoTooltip(trigger, panel.getBoundingClientRect(), viewport, scale, prefer);
   // 未進入頂層時，固定定位原點可能受祖先元素影響。
-  const originLeft = hasPopover ? 0 : box.left;
-  const originTop = hasPopover ? 0 : box.top;
+  const originLeft = hasPopover ? 0 : origin.left;
+  const originTop = hasPopover ? 0 : origin.top;
   panel.style.left = left + (offsetLeft - originLeft) / scale + 'px';
   panel.style.top = top + (offsetTop - originTop) / scale + 'px';
+}
+
+/** 將版面視窗座標的提示限於可視範圍，並換算成固定定位的實際 CSS 座標。 */
+export function layoutRoPointTooltip(
+  point: { readonly x: number; readonly y: number },
+  panel: HTMLElement,
+  maxViewportWidth = Infinity,
+): void {
+  // 先量測 CSS 原點，避免祖先的定位偏移或前一次座標影響尺寸。
+  panel.style.left = '0px';
+  panel.style.top = '0px';
+  const context = measureTooltipContext(panel);
+  if (!context) return;
+  const { viewport, offsetLeft, offsetTop, scale, origin } = context;
+  const padding = 12;
+  const maxWidth = Math.max(0, Math.min(viewport.width - padding * 2, maxViewportWidth)) / scale;
+  panel.style.maxWidth = `min(300px, ${maxWidth}px)`;
+  panel.style.maxHeight = Math.max(0, viewport.height - padding * 2) / scale + 'px';
+  const { width, height } = panel.getBoundingClientRect();
+  const { left, top } = clampTooltipPosition(
+    point.x - offsetLeft, point.y - offsetTop, viewport.width, viewport.height, width, height, padding,
+  );
+  panel.style.left = (left + offsetLeft - origin.left) / scale + 'px';
+  panel.style.top = (top + offsetTop - origin.top) / scale + 'px';
+}
+
+/** 取得可視視窗與實際 CSS 縮放，供兩種提示共用座標換算。 */
+function measureTooltipContext(panel: HTMLElement) {
+  const view = panel.ownerDocument.defaultView;
+  if (!view) return null;
+  const visible = view.visualViewport;
+  const origin = panel.getBoundingClientRect();
+  const measuredScale = panel.offsetWidth > 0 ? origin.width / panel.offsetWidth : 1;
+  return {
+    viewport: { width: visible?.width ?? view.innerWidth, height: visible?.height ?? view.innerHeight },
+    offsetLeft: visible?.offsetLeft ?? 0,
+    offsetTop: visible?.offsetTop ?? 0,
+    scale: panel.currentCSSZoom || measuredScale || 1,
+    origin,
+  };
 }
