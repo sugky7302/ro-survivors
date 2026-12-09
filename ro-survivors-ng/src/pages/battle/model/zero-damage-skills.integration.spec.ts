@@ -27,7 +27,7 @@ function battle(skill: string, rank = 0) {
     difficulty: DEFAULT_DIFFICULTY,
     isStory: true,
     mapBounds: { width: 2400, height: 2400, spawnX: CENTER, spawnY: CENTER, isWalkable: () => true },
-    testInitialSkills: [skill, 'coldbolt'],
+    testInitialSkills: [skill],
     rng: createMulberry32(4242),
   };
   const sim = createBattleSimulator();
@@ -41,6 +41,7 @@ function battle(skill: string, rank = 0) {
   return { sim, config };
 }
 
+/** 推進模擬時間並擷取這段時間的事件。 */
 function advance(sim: ReturnType<typeof battle>['sim'], durationMs: number): BattleEvent[] {
   const events: BattleEvent[] = [];
   for (let elapsed = 0; elapsed < durationMs; elapsed += STEP_MS) {
@@ -72,6 +73,7 @@ describe('原作 0 傷害技能（冰凍術）', () => {
     const frostHits = events.filter((event) => event.type === 'damage' && event.skillId === 'frost_diver');
     const coldHits = events.filter((event) => event.type === 'damage' && event.skillId === 'coldbolt');
     expect(frostHits).toHaveLength(0);
+    expect(sim.getState().player.skills.some(({ id }) => id === 'coldbolt')).toBe(false);
     expect(coldHits.length).toBeGreaterThan(0);
     expect(sim.getState().damageLog.filter((entry) => entry.skillId === 'frost_diver')).toHaveLength(0);
     expect(sim.getState().damageLog.some((entry) => entry.skillId === 'coldbolt')).toBe(true);
@@ -100,27 +102,24 @@ describe('原作 0 傷害技能（冰凍術）', () => {
   });
 });
 
-/** 統計指定技能在 6 秒內造成的傷害事件次數。 */
-function damageCount(skill: string): number {
+/** 統計指定技能在 6 秒內造成的直接傷害事件次數。 */
+function directDamageCount(skill: string): number {
   const { sim } = battle(skill);
   sim.spawnTestMonster({ defId: 'poring', x: CENTER + 60, y: CENTER, hp: 1_000_000 });
   sim.spawnTestMonster({ defId: 'poring', x: CENTER + 100, y: CENTER, hp: 1_000_000 });
-  return advance(sim, 6000).filter((event) => event.type === 'damage' && event.skillId === skill).length;
+  return advance(sim, 6000).filter((event) => event.type === 'damage' && event.skillId === skill && event.status === undefined).length;
 }
 
 describe('原作 0 傷害技能盤點', () => {
   it('清單中的控制、治療與輔助區域技能不會造成本體傷害', () => {
-    // 毒霧等持續傷害記在施放技能名下，不在這份「本體命中」檢查內。
-    const dotSkills = new Set(['enchant_poison', 'venom_dust']);
-    const offenders = [...ZERO_DAMAGE_SKILL_IDS]
-      .filter((id) => !dotSkills.has(id) && ACTIVE_SKILL_SPECS[id])
-      .filter((id) => damageCount(id) > 0);
+    const offenders = [...ZERO_DAMAGE_SKILL_IDS].filter((id) => directDamageCount(id) > 0);
+    expect(ZERO_DAMAGE_SKILL_IDS.size).toBe(17);
     expect(offenders).toEqual([]);
   }, 120_000);
 
   it('原作有傷害、資料省略 dmgBase 的二轉技能仍保留傷害', () => {
     for (const id of ['back_stab', 'cart_rush', 'blitz_beat', 'new_moon_kick']) {
-      expect(damageCount(id)).toBeGreaterThan(0);
+      expect(directDamageCount(id)).toBeGreaterThan(0);
     }
   }, 120_000);
 });

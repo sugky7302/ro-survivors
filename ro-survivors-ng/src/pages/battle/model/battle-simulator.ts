@@ -3708,6 +3708,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
           rawDamage: p.amount,
           skillId: p.skillId,
           part: p.part === 'Oratio' ? p.part : undefined,
+          // 碎冰沿用既有命中鉤子，傷害紀錄使用原作的分項。
+          damagePart: p.part === 'Estallido helado' ? p.part : undefined,
           autoCast: p.skillId === 'hindsight' || p.part === 'Halcón libre',
           isBasic: false,
           element: p.element ?? 'neutral',
@@ -4069,6 +4071,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
     readonly rawDamage: number;
     readonly skillId: string;
     readonly part?: string;
+    /** 傷害事件與統計的分項，命中鉤子仍使用 part。 */
+    readonly damagePart?: string;
     readonly numberSeries?: DamageNumberSeries;
     readonly feedbackDelayMs?: number;
     readonly hitContext?: SkillHitContext;
@@ -4200,7 +4204,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     const hpBeforeHit = monster.hp;
     const baseDamage = result.damageBeforeOverflow ?? result.amount;
     this.applyRawDamageToMonster(monster, result.amount, result.crit, params.skillId, element,
-      undefined, params.part, params.feedbackDelayMs, result.critTier, suppressProcs, params.numberSeries);
+      undefined, params.damagePart ?? params.part, params.feedbackDelayMs, result.critTier, suppressProcs, params.numberSeries);
     // 聖靈召喚神祇「靈魂充能」：每次擊殺累積 1 層，原作在確認目標倒下後立即加層。
     if (this.deityCombatRules && params.hitFlags?.['soulCharge'] && monster.dead) {
       this.soulCharge += 1;
