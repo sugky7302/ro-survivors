@@ -65,8 +65,16 @@ describe('battle-constants 純公式', () => {
   });
 
   it('局內 EXP 曲線 MX 與角色等差懲罰 GQ', () => {
-    expect(expRequiredForLevel(1)).toBe(Math.max(4, Math.ceil((6 + 7 + 0.8) * 0.35)));
-    expect(expRequiredForLevel(25)).toBe(Math.ceil(6 + 25 * 7 + 625 * 0.8));
+    const opening = [1, 2, 3, 4, 5];
+    expect(opening.map((level) => expRequiredForLevel(level))).toEqual([3, 6, 9, 14, 19]);
+    expect(opening.map((level) => expRequiredForLevel(level, false))).toEqual([5, 9, 14, 21, 28]);
+    for (let level = 2; level <= 24; level++) {
+      expect(expRequiredForLevel(level)).toBeGreaterThan(expRequiredForLevel(level - 1));
+      expect(expRequiredForLevel(level)).toBeLessThan(expRequiredForLevel(level, false));
+    }
+    for (let level = 25; level <= 50; level++) {
+      expect(expRequiredForLevel(level)).toBe(Math.ceil(6 + level * 7 + level * level * 0.8));
+    }
     expect(levelDiffExpPenalty(10, 15)).toBe(1);
     expect(levelDiffExpPenalty(12, 10)).toBeCloseTo(0.25, 6);
     expect(levelDiffExpPenalty(40, 1)).toBe(0.01);

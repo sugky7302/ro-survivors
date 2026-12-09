@@ -592,7 +592,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
     this.level = 1;
     this.exp = 0;
-    this.expNext = expRequiredForLevel(1);
+    this.expNext = expRequiredForLevel(1, this.config.earlyExpRules);
     this.pendingLevelUps = 0;
     this.bankedLevels = 0;
     this.bankedChestCosts = [];
@@ -1201,6 +1201,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       ...(this.cheat && { cheat: this.cheat }),
       ...(this.overflowRules && { overflowRules: true as const }),
       ...(this.config.skillPoolRules !== false && { skillPoolRules: true as const }),
+      ...(this.config.earlyExpRules !== false && { earlyExpRules: true as const }),
       difficulty: this.difficulty,
       autoPick: this.autoSelectSkills,
       autoChest: this.autoSelectChests,
@@ -1774,7 +1775,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     switch (command.kind) {
       case 'lv':
         this.level = command.amount;
-        this.expNext = expRequiredForLevel(this.level);
+        this.expNext = expRequiredForLevel(this.level, this.config.earlyExpRules);
         this.exp = 0;
         this.recomputeStats(false);
         this.events.push({ type: 'level_up', level: this.level });
@@ -1817,7 +1818,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       case 'levelup':
         this.level += 1;
         this.exp = 0;
-        this.expNext = expRequiredForLevel(this.level);
+        this.expNext = expRequiredForLevel(this.level, this.config.earlyExpRules);
         this.pendingLevelUps += 1;
         this.recomputeStats(false);
         this.events.push({ type: 'level_up', level: this.level });
@@ -1912,6 +1913,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
           endowQuake: this.buffs.find(({ id }) => id === SECOND_JOB_SKILLS.endowQuake.skill.id),
         }),
         ...(this.config.skillPoolRules !== false && { skillPoolRules: 1 as const }),
+        ...(this.config.earlyExpRules !== false && { earlyExpRules: 1 as const }),
         ...(this.forgeLoadout && { forgeLoadout: this.forgeLoadout }),
         ...(this.cheat && { cheat: {
           ...this.cheat, ...(this.endless && {
@@ -2039,7 +2041,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     );
   }
 
-  /** 還原本局快照與已儲存的選項，以目前規則繼續戰鬥。 */
+  /** 還原本局已儲存的選項及規則版本。缺少版本時以舊規則續玩。 */
   fromSnapshot(snapshot: RunSnapshotV1, config: BattleInitConfig): BattleState {
     const restored = restoreRunSnapshot(snapshot);
     const snap = restored.snapshot;
@@ -2063,6 +2065,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       overflowRules: snap.overflowRules === 1,
       secondJobSkillRules: snap.secondJobSkillRules === 1,
       skillPoolRules: snap.skillPoolRules === 1,
+      earlyExpRules: snap.earlyExpRules === 1,
       difficulty: restoredDifficulty,
       expandedContent:
         typeof snap.expandedContent === 'boolean'
@@ -2082,7 +2085,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     }
     this.level = Math.max(1, snap.level ?? 1);
     this.exp = Math.max(0, snap.exp ?? 0);
-    this.expNext = snap.expNext ?? expRequiredForLevel(this.level);
+    this.expNext = snap.expNext ?? expRequiredForLevel(this.level, this.config.earlyExpRules);
     this.pendingLevelUps = Math.max(0, snap.pendingLevelUps ?? 0);
     this.autoSelectSkills = snap.autoPick === 1;
     this.autoSelectChests = snap.autoChest === 1;
@@ -5010,6 +5013,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     }
   }
 
+  /** 依本局的經驗曲線結算升級與選卡，允許同一次拾取跨越多個等級。 */
   private gainRunExp(rawExp: number): void {
     if (rawExp <= 0 || this.dead) return;
     this.exp += rawExp * this.stats.expMult;
@@ -5018,7 +5022,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     while (this.exp >= this.expNext) {
       this.exp -= this.expNext;
       this.level += 1;
-      this.expNext = expRequiredForLevel(this.level);
+      this.expNext = expRequiredForLevel(this.level, this.config.earlyExpRules);
       this.pendingLevelUps += 1;
       levelsGained += 1;
       this.events.push({ type: 'level_up', level: this.level });

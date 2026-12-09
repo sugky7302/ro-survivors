@@ -103,6 +103,8 @@ export interface LocalTowerReplay {
   readonly overflowRules?: 1;
   /** 錄製時的職系技能池規則。缺省時用舊候選及順序重播。 */
   readonly skillPoolRules?: 1;
+  /** 錄製時使用調降後的前期經驗曲線。缺少欄位時維持原作曲線。 */
+  readonly earlyExpRules?: 1;
   readonly totalTicks: number;
   readonly runs: readonly TowerReplayInputRun[];
   readonly picks: readonly TowerReplayPick[];

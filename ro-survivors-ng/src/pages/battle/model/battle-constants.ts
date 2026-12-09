@@ -399,12 +399,20 @@ export function diminishRunStat(value: number): number {
   return value > 0 ? value / (1 + value / DIMINISH_REACH_SPEED_CAP) : value;
 }
 
-/** 詠唱時間計算（秒，soul_linker `VP(baseCast, mode, stats)`） */
-/** 局內升下一等所需 EXP（soul_linker `MX` / main `ay`） */
-export function expRequiredForLevel(level: number): number {
+/**
+ * 計算局內升下一等所需經驗。新局調降前期門檻，並在 Lv.25 接回原作 MX。
+ * 載入舊紀錄時傳入 false，保留整條原作曲線。
+ */
+export function expRequiredForLevel(level: number, earlyExpRules = true): number {
   const raw = 6 + level * 7 + level * level * 0.8;
-  const ramp = Math.min(1, 0.35 + (0.65 * (level - 1)) / 24);
-  return Math.max(4, Math.ceil(raw * ramp));
+  const originalRamp = Math.min(1, 0.35 + (0.65 * (level - 1)) / 24);
+  if (!earlyExpRules || level >= 25) return Math.max(4, Math.ceil(raw * originalRamp));
+  if (level <= 1) return 3;
+
+  // Lv.21 至 Lv.24 逐步回到原作經驗曲線，避免在 Lv.25 突然拉開門檻。
+  const earlyRamp = 0.2 + (0.8 * (level - 1)) / 30;
+  const transition = Math.max(0, (level - 20) / 5);
+  return Math.ceil(raw * (earlyRamp + (originalRamp - earlyRamp) * transition));
 }
 
 /** 角色等級壓制怪物等級的 Base EXP 懲罰倍率（soul_linker `GQ` / main `eb`） */

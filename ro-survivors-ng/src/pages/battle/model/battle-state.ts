@@ -924,6 +924,8 @@ export interface BattleState {
   readonly overflowRules?: true;
   /** 本局使用依完整職系組成的升級選卡池。 */
   readonly skillPoolRules?: true;
+  /** 本局使用調降後的前期經驗門檻。 */
+  readonly earlyExpRules?: true;
   readonly phase: BattlePhase;
   readonly difficulty: DifficultyConfig;
   readonly autoPick?: boolean;
@@ -1017,6 +1019,8 @@ export interface BattleInitConfig {
   readonly secondJobSkillRules?: boolean;
   /** 舊快照及舊重播指定 false，保留開局時的選卡規則。 */
   readonly skillPoolRules?: boolean;
+  /** 舊續玩與舊重播指定 false，使用原作經驗曲線。 */
+  readonly earlyExpRules?: boolean;
   /** 舊有續玩快照要求保留原技能修飾規則。 */
   readonly forgeSkillRules?: boolean;
   readonly character: Character;

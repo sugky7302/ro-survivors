@@ -72,6 +72,50 @@ function killSteamrider(sim: BattleSimulator): void {
   throw new Error('測試中的哥布靈蒸汽騎士沒有被普攻擊倒。');
 }
 
+describe('局內前期經驗規則', () => {
+  it.each([
+    { stageId: 'prontera' },
+    { stageId: 'prt_castle', isStory: true },
+    { stageId: 'mvp_arena' },
+    { stageId: 'endless' },
+  ])('$stageId 的新局以 3 點經驗升級', (mode) => {
+    const sim = createBattleSimulator();
+    const state = sim.init(createTestConfig(mode));
+    expect(state.player.expNext).toBe(3);
+    expect(state.earlyExpRules).toBe(true);
+    sim.applyCheat({ kind: 'exp', amount: 2 });
+    expect(sim.getState().player.level).toBe(1);
+    sim.applyCheat({ kind: 'exp', amount: 1 });
+    expect(sim.getState().player).toMatchObject({ level: 2, expNext: 6 });
+  });
+
+  it('新快照保存經驗曲線，舊快照缺少門檻時仍以原作門檻續玩', () => {
+    const sim = createBattleSimulator();
+    const config = createTestConfig();
+    sim.init(config);
+    sim.applyCheat({ kind: 'exp', amount: 2 });
+    const saved = decodeRunSnapshot(encodeRunSnapshot(sim.toSnapshot(1)))!;
+    expect(saved).toMatchObject({ earlyExpRules: 1, exp: 2, expNext: 3 });
+
+    for (const expNext of [saved.expNext, undefined]) {
+      const resumed = sim.fromSnapshot({ ...saved, expNext }, config);
+      expect(resumed.player).toMatchObject({ level: 1, exp: 2, expNext: 3 });
+      sim.applyCheat({ kind: 'exp', amount: 1 });
+      expect(sim.getState().player).toMatchObject({ level: 2, expNext: 6 });
+    }
+
+    for (const expNext of [5, undefined]) {
+      const resumed = sim.fromSnapshot({ ...saved, expNext, earlyExpRules: undefined }, config);
+      expect(resumed.player).toMatchObject({ level: 1, exp: 2, expNext: 5 });
+      expect(sim.toSnapshot(2).earlyExpRules).toBeUndefined();
+      sim.applyCheat({ kind: 'exp', amount: 1 });
+      expect(sim.getState().player.level).toBe(1);
+      sim.applyCheat({ kind: 'exp', amount: 2 });
+      expect(sim.getState().player).toMatchObject({ level: 2, expNext: 9 });
+    }
+  });
+});
+
 describe('後期關卡職業經驗門檻（原作 ec5e6d2）', () => {
   it.each([
     ['geffen', 20, 3],
@@ -415,25 +459,29 @@ describe('DefaultBattleSimulator 端對端無畫面戰鬥模擬', () => {
     expect(end.summary?.aborted).toBe(false);
   });
 
-  it('無天賦時固定種子與輸入維持 60 秒戰鬥結果', () => {
-    const sim = createBattleSimulator();
-    sim.init(createTestConfig({ rng: createSeededRng(42) }));
-    for (let i = 0; i < 1800; i++) {
-      const state = sim.step(33, { moveX: Math.sin(i / 90), moveY: Math.cos(i / 70) });
-      if (state.phase === 'picker') sim.choosePickerOption(0);
-    }
-    const end = sim.getState();
-    // 固定相同種子與輸入，驗證菁英優先鎖定後的戰鬥結果。
-    expect({
-      hp: end.player.hp,
-      kills: end.wave.kills,
-      level: end.player.level,
-      exp: end.player.exp,
-      x: Math.round(end.player.x),
-      y: Math.round(end.player.y),
-      dmg: end.damageLog.reduce((sum, entry) => sum + entry.totalDamage, 0),
-    }).toEqual({ hp: 181, kills: 29, level: 3, exp: 13, x: 1506, y: 1474, dmg: 1013 });
-  });
+  it.each([
+    { earlyExpRules: false, expected: { hp: 181, kills: 29, level: 3, exp: 13, x: 1506, y: 1474, dmg: 1013 } },
+    { earlyExpRules: true, expected: { hp: 185, kills: 27, level: 4, exp: 7, x: 1506, y: 1474, dmg: 890 } },
+  ])('無天賦時前期經驗規則 $earlyExpRules 維持固定種子的 60 秒戰鬥結果',
+    ({ earlyExpRules, expected }) => {
+      const sim = createBattleSimulator();
+      sim.init(createTestConfig({ rng: createSeededRng(42), earlyExpRules }));
+      for (let i = 0; i < 1800; i++) {
+        const state = sim.step(33, { moveX: Math.sin(i / 90), moveY: Math.cos(i / 70) });
+        if (state.phase === 'picker') sim.choosePickerOption(0);
+      }
+      const end = sim.getState();
+      // 舊重播鎖定既有結果，新局則鎖定提早取得選卡後的結果。
+      expect({
+        hp: end.player.hp,
+        kills: end.wave.kills,
+        level: end.player.level,
+        exp: end.player.exp,
+        x: Math.round(end.player.x),
+        y: Math.round(end.player.y),
+        dmg: end.damageLog.reduce((sum, entry) => sum + entry.totalDamage, 0),
+      }).toEqual(expected);
+    });
 
   it('天賦鉤子 guardUp 減免玩家受到的傷害（hurt 鉤子）', () => {
     const makeWeak = (talents: Record<string, number>): BattleInitConfig => {

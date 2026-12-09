@@ -157,6 +157,7 @@ export function parseLocalTowerReplays(raw: string | null): readonly LocalTowerR
         ...(item['tickRate'] === 30 || item['tickRate'] === 60 ? { tickRate: item['tickRate'] } : {}),
         ...(item['overflowRules'] === 1 ? { overflowRules: 1 } : {}),
         ...(item['skillPoolRules'] === 1 ? { skillPoolRules: 1 } : {}),
+        ...(item['earlyExpRules'] === 1 ? { earlyExpRules: 1 } : {}),
         totalTicks,
         runs,
         picks,

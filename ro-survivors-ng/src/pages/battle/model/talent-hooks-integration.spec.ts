@@ -53,11 +53,20 @@ describe('天賦鉤子模擬器整合測試', () => {
   it('start 鉤子：fountain 天賦讓 heal 在滿血無敵人時仍施放', () => {
     const withTalent = createBattleSimulator();
     withTalent.init(makeConfig('acolyte', { 'acolyte.0.fountain': 1 }, 11));
-    runSteps(withTalent, 300);
-
     const without = createBattleSimulator();
     without.init(makeConfig('acolyte', {}, 11));
-    runSteps(without, 300);
+    // 兩組都有 Heal。只步進至開局第一次冷卻結束，排除掉落、升級及附近敵人。
+    without.applyCheat({ kind: 'skill', id: 'heal', level: 1 });
+    for (const sim of [withTalent, without]) {
+      const initial = sim.getState();
+      expect(initial.player.skills.some(({ id }) => id === 'heal')).toBe(true);
+      expect(initial.player.hp).toBe(initial.player.maxHp);
+      runSteps(sim, 8);
+      const state = sim.getState();
+      expect(state.player.level).toBe(1);
+      expect(state.player.hp).toBe(state.player.maxHp);
+      expect(state.monsters).toHaveLength(0);
+    }
 
     const castHeal = (events: ReturnType<ReturnType<typeof createBattleSimulator>['drainEvents']>): boolean =>
       events.some((e) => e.type === 'skill_cast' && e.skillId === 'heal');
@@ -67,8 +76,23 @@ describe('天賦鉤子模擬器整合測試', () => {
 
   it('tick 鉤子：sentinel 天賦每 0.5 秒對鄰近敵人造成 ruwach 傷害', () => {
     const sim = createBattleSimulator();
-    sim.init(makeConfig('acolyte', { 'acolyte.2.light_strike': 1 }, 22));
-    runSteps(sim, 600);
+    const { player } = sim.init(makeConfig('acolyte', { 'acolyte.2.light_strike': 1 }, 22));
+    const stepMs = 1000 / 32;
+    const hitRadius = 85 * player.stats.areaMult;
+    // 受控敵人放在前兩次光球命中的位置。保留相同的戰鬥步進，排除波次與選卡時序。
+    for (const timeSec of [1 / 32, 17 / 32]) {
+      const angle = 2.6 * timeSec;
+      sim.spawnTestMonster({
+        defId: 'poring', hp: 1000, statuses: { stunMs: 2000 },
+        x: player.x + Math.cos(angle) * hitRadius, y: player.y + Math.sin(angle) * hitRadius,
+      });
+    }
+    const hits: number[] = [];
+    for (let tick = 0; tick < 17; tick++) {
+      sim.step(stepMs, { moveX: 0, moveY: 0 });
+      if (sim.drainEvents().some((event) => event.type === 'damage' && event.skillId === 'ruwach')) hits.push(tick);
+    }
+    expect(hits).toEqual([0, 16]);
 
     const damageLog = sim.getState().damageLog;
     const ruwach = damageLog.find((entry) => entry.skillId === 'ruwach');

@@ -172,9 +172,10 @@ describe('tower 強化', () => {
     expect(readLocalTowerReplays(storage)).toHaveLength(1);
     expect(findLocalTowerReplay(storage, 'demo-1')?.score).toBe(48500);
     expect(bestTowerRecordForCharacter(readLocalTowerReplays(storage), 'hero-1')?.floor).toBe(12);
-    saveLocalTowerReplay(storage, { ...replay, id: 'demo-60', tickRate: 60, skillPoolRules: 1 });
+    saveLocalTowerReplay(storage, { ...replay, id: 'demo-60', tickRate: 60, skillPoolRules: 1, earlyExpRules: 1 });
     expect(findLocalTowerReplay(storage, 'demo-1')?.tickRate).toBeUndefined();
-    expect(findLocalTowerReplay(storage, 'demo-60')).toMatchObject({ tickRate: 60, skillPoolRules: 1 });
+    expect(findLocalTowerReplay(storage, 'demo-60')).toMatchObject({ tickRate: 60, skillPoolRules: 1, earlyExpRules: 1 });
     expect(findLocalTowerReplay(storage, 'demo-1')?.skillPoolRules).toBeUndefined();
+    expect(findLocalTowerReplay(storage, 'demo-1')?.earlyExpRules).toBeUndefined();
   });
 });
