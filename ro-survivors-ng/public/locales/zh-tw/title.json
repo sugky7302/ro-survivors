@@ -63,5 +63,42 @@
       "en": "Back to the title screen",
       "zhTw": "返回標題畫面"
     }
+  },
+  "showcase": {
+    "heading": "玩法展示",
+    "carousel": "輪播",
+    "slidesLabel": "展示項目",
+    "previous": "上一張",
+    "next": "下一張",
+    "pause": "暫停自動播放",
+    "resume": "恢復自動播放",
+    "slide": "展示",
+    "position": "第 {n} 張，共 {total} 張",
+    "slides": {
+      "battle": {
+        "title": "自動戰鬥與升級選卡",
+        "description": "閃避怪潮時技能會自動出擊，升級後選一張卡強化這一局。"
+      },
+      "jobs": {
+        "title": "職業與二轉",
+        "description": "培養各職業的天賦，二轉後解鎖進階技能與分支。"
+      },
+      "equipment": {
+        "title": "精煉裝備與符文",
+        "description": "在鐵匠處精煉裝備並合成符文，照配方組成符文之語。"
+      },
+      "boss": {
+        "title": "挑戰 MVP 首領",
+        "description": "看準地面預警避開範圍攻擊，找出反擊首領的空檔。"
+      },
+      "pets": {
+        "title": "帶寵物出戰",
+        "description": "孵化並培養寵物，讓牠用專屬技能支援戰鬥。"
+      },
+      "tower": {
+        "title": "攀登無盡之塔",
+        "description": "帶著配裝逐層挑戰更強的敵人，刷新自己的最高樓層。"
+      }
+    }
   }
 }

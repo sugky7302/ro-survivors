@@ -63,5 +63,42 @@
       "en": "Back to the title screen",
       "zhTw": "返回標題畫面"
     }
+  },
+  "showcase": {
+    "heading": "Gameplay showcase",
+    "carousel": "carousel",
+    "slidesLabel": "Gameplay previews",
+    "previous": "Previous slide",
+    "next": "Next slide",
+    "pause": "Pause autoplay",
+    "resume": "Resume autoplay",
+    "slide": "slide",
+    "position": "{n} of {total}",
+    "slides": {
+      "battle": {
+        "title": "Automatic combat and upgrades",
+        "description": "Dodge monster waves as your skills fire automatically, then pick a card to power up your run."
+      },
+      "jobs": {
+        "title": "Classes and advanced jobs",
+        "description": "Develop your class talents and unlock advanced skills and specializations when you change jobs."
+      },
+      "equipment": {
+        "title": "Refining gear and crafting runes",
+        "description": "Refine gear and craft runes at the blacksmith, then combine them into rune words."
+      },
+      "boss": {
+        "title": "Challenge MVP bosses",
+        "description": "Watch for ground warnings, dodge area attacks, and find an opening to strike back."
+      },
+      "pets": {
+        "title": "Fight alongside pets",
+        "description": "Hatch and raise pets so their signature skills can support you in battle."
+      },
+      "tower": {
+        "title": "Climb the Endless Tower",
+        "description": "Take your loadout up against tougher foes on each floor and beat your personal best."
+      }
+    }
   }
 }

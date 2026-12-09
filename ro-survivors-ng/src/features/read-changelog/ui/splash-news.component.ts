@@ -94,7 +94,7 @@ import { ChangelogComponent } from './changelog.component';
     }
     .sp-today-body {
       box-sizing: border-box;
-      height: 216px;
+      height: var(--sp-news-body-height, 216px);
       padding: 14px 16px;
       overflow-y: auto;
       scrollbar-gutter: stable;
@@ -125,10 +125,10 @@ import { ChangelogComponent } from './changelog.component';
       outline-offset: -3px;
     }
     @media (max-height: 800px) {
-      .sp-today-body { height: 208px; }
+      .sp-today-body { height: var(--sp-news-body-height, 208px); }
     }
     @media (max-height: 560px) {
-      .sp-today-body { height: 160px; }
+      .sp-today-body { height: var(--sp-news-body-height, 160px); }
     }
   `,
 })

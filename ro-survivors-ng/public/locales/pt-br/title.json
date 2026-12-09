@@ -63,5 +63,42 @@
       "en": "Back to the title screen",
       "zhTw": "返回標題畫面"
     }
+  },
+  "showcase": {
+    "heading": "Veja como se joga",
+    "carousel": "carrossel",
+    "slidesLabel": "Prévias do jogo",
+    "previous": "Slide anterior",
+    "next": "Próximo slide",
+    "pause": "Pausar reprodução automática",
+    "resume": "Retomar reprodução automática",
+    "slide": "slide",
+    "position": "{n} de {total}",
+    "slides": {
+      "battle": {
+        "title": "Combate automático e melhorias",
+        "description": "Desvie das hordas enquanto suas habilidades disparam e escolha uma carta ao subir de nível."
+      },
+      "jobs": {
+        "title": "Classes e evoluções",
+        "description": "Desenvolva talentos e desbloqueie habilidades e especializações ao evoluir sua classe."
+      },
+      "equipment": {
+        "title": "Refino de equipamentos e runas",
+        "description": "Refine equipamentos e produza runas no ferreiro para formar palavras rúnicas."
+      },
+      "boss": {
+        "title": "Desafie chefes MVP",
+        "description": "Observe os avisos no chão, desvie dos ataques em área e encontre uma abertura para revidar."
+      },
+      "pets": {
+        "title": "Lute ao lado de mascotes",
+        "description": "Choque ovos e treine mascotes para receber ajuda de suas habilidades em batalha."
+      },
+      "tower": {
+        "title": "Suba a Torre Sem Fim",
+        "description": "Leve sua build a andares com inimigos mais fortes e bata seu próprio recorde."
+      }
+    }
   }
 }

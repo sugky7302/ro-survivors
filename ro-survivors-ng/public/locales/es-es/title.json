@@ -63,5 +63,42 @@
       "en": "Back to the title screen",
       "zhTw": "返回標題畫面"
     }
+  },
+  "showcase": {
+    "heading": "Así se juega",
+    "carousel": "carrusel",
+    "slidesLabel": "Vistas de juego",
+    "previous": "Diapositiva anterior",
+    "next": "Diapositiva siguiente",
+    "pause": "Pausar reproducción automática",
+    "resume": "Reanudar reproducción automática",
+    "slide": "diapositiva",
+    "position": "{n} de {total}",
+    "slides": {
+      "battle": {
+        "title": "Combate automático y mejoras",
+        "description": "Esquiva oleadas mientras tus habilidades se activan solas y elige una carta al subir de nivel."
+      },
+      "jobs": {
+        "title": "Clases y profesiones avanzadas",
+        "description": "Desarrolla tus talentos y desbloquea habilidades y especializaciones al cambiar de profesión."
+      },
+      "equipment": {
+        "title": "Refino de equipo y runas",
+        "description": "Refina equipo y crea runas en la herrería para combinarlas en palabras rúnicas."
+      },
+      "boss": {
+        "title": "Desafía a los jefes MVP",
+        "description": "Fíjate en los avisos del suelo, esquiva los ataques de área y busca el momento de contraatacar."
+      },
+      "pets": {
+        "title": "Combate junto a tus mascotas",
+        "description": "Incuba y cría mascotas para que sus habilidades especiales te ayuden en combate."
+      },
+      "tower": {
+        "title": "Sube la Torre Infinita",
+        "description": "Enfréntate a enemigos más duros en cada piso con tu equipo y supera tu récord."
+      }
+    }
   }
 }

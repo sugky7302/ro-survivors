@@ -5,6 +5,7 @@ const shellName = namespace + '-shell-' + version;
 const assetsName = namespace + '-assets-' + version;
 const shellEntry = new URL('index.html', scope).href;
 const assetRoot = new URL('assets/', scope).href;
+const showcaseRoot = new URL('showcase/', scope).href;
 const fontRoot = new URL('fonts/', scope).href;
 const fontStylesheet = new URL('fonts.css', fontRoot).href;
 const localeRoot = new URL('locales/', scope).href;
@@ -181,11 +182,38 @@ async function cacheFetch(name, request, networkFirst = false) {
   }
 }
 
+/** 依需求快取完整展示素材，並用完整短片回應瀏覽器的單段 Range 請求。 */
+async function showcaseFetch(url, range) {
+  const response = await cacheFetch(assetsName, url.href);
+  const bounds = /^bytes=(\d*)-(\d*)$/.exec(range ?? '');
+  if (!response.ok || !url.pathname.endsWith('.webm') || !bounds || (!bounds[1] && !bounds[2])) return response;
+
+  const body = await response.arrayBuffer();
+  const length = body.byteLength;
+  const start = bounds[1] ? Number(bounds[1]) : Math.max(0, length - Number(bounds[2]));
+  const end = bounds[1] && bounds[2] ? Math.min(length - 1, Number(bounds[2])) : length - 1;
+  if (start >= length || end < start) {
+    return new Response(null, { status: 416, headers: { 'Content-Range': 'bytes */' + length } });
+  }
+  return new Response(body.slice(start, end + 1), { status: 206, headers: {
+    'Content-Type': 'video/webm',
+    'Content-Length': String(end - start + 1),
+    'Content-Range': 'bytes ' + start + '-' + end + '/' + length,
+    'Accept-Ranges': 'bytes',
+  } });
+}
+
 self.addEventListener('fetch', (event) => {
   const request = event.request;
-  if (request.method !== 'GET' || request.headers.has('range')) return;
+  if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (!urlInScope(url)) return;
+  const range = request.headers.get('range');
+  if (url.href.startsWith(showcaseRoot) && /\.(?:webp|webm)$/.test(url.pathname)) {
+    event.respondWith(showcaseFetch(url, range));
+    return;
+  }
+  if (range) return;
   if (request.mode === 'navigate' && appRoute.test(url.pathname.slice(scope.pathname.length))) {
     event.respondWith(caches.open(shellName).then(async (cache) => await cache.match(shellEntry) ?? fetch(request)));
   } else if (url.href.startsWith(assetRoot)) {

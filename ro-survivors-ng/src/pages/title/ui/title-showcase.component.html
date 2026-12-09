@@ -1,0 +1,70 @@
+<section
+  class="showcase"
+  aria-labelledby="showcase-heading"
+  [attr.aria-roledescription]="'title.showcase.carousel' | translate"
+  (pointerenter)="hover($event, true)"
+  (pointerleave)="hover($event, false)"
+  (focusin)="focused.set(true)"
+  (focusout)="leaveFocus($event)"
+>
+  <div class="showcase-heading">
+    <h2 id="showcase-heading">{{ 'title.showcase.heading' | translate }}</h2>
+    @if (!reducedMotion()) {
+      <button roButton type="button" class="rotation" [attr.aria-label]="(paused() ? 'title.showcase.resume' : 'title.showcase.pause') | translate"
+        (click)="paused.set(!paused()); playing.set(null)">
+        @if (paused()) { <span class="resume-icon" aria-hidden="true"></span> }
+        @else { <span class="pause-icon" aria-hidden="true"></span> }
+      </button>
+    }
+  </div>
+  <div class="showcase-body">
+    <div class="arrows">
+      <button roButton type="button" class="previous" [attr.aria-label]="'title.showcase.previous' | translate"
+        aria-controls="showcase-track" (click)="goTo(active() - 1)">
+        <span class="chevron" aria-hidden="true"></span>
+      </button>
+      <button roButton type="button" class="next" [attr.aria-label]="'title.showcase.next' | translate"
+        aria-controls="showcase-track" (click)="goTo(active() + 1)">
+        <span class="chevron" aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="showcase-track" #track id="showcase-track" tabindex="0" role="group"
+      [attr.aria-label]="'title.showcase.slidesLabel' | translate" (keydown)="onTrackKey($event)"
+      (pointerdown)="startGesture()" (pointerup)="pointerDown.set(false)" (pointercancel)="pointerDown.set(false)"
+      (pointerleave)="pointerDown.set(false)">
+      @for (slide of slides; track slide.id; let index = $index) {
+        @let base = 'title.showcase.slides.' + slide.id;
+        <div class="slide" role="group" [attr.aria-roledescription]="'title.showcase.slide' | translate"
+          [attr.aria-label]="'title.showcase.position' | translate: { n: index + 1, total: slides.length }">
+          <div class="media">
+            @if (canLoadMedia() && visited().has(index)) {
+              <img [src]="mediaRoot + slide.id + '.webp'" width="1152" height="648" alt=""
+                decoding="async" loading="lazy" fetchpriority="low" draggable="false" />
+            }
+            @if (slide.clip && index === active() && canPlayClip()) {
+              <video [src]="mediaRoot + slide.id + '.webm'" [muted]="true" autoplay playsinline preload="none" aria-hidden="true"
+                [class.playing]="playing() === index" (playing)="playing.set(index)" (error)="playing.set(null)"></video>
+            }
+          </div>
+          <div class="caption">
+            <h3>{{ (base + '.title') | translate }}</h3>
+            <p>{{ (base + '.description') | translate }}</p>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+  <div class="markers" role="group" [attr.aria-label]="'title.showcase.slidesLabel' | translate">
+    @for (slide of slides; track slide.id; let index = $index) {
+      <button class="marker" type="button" [attr.aria-current]="index === active() ? 'true' : null"
+        [attr.aria-label]="('title.showcase.slides.' + slide.id + '.title') | translate"
+        aria-controls="showcase-track" (click)="goTo(index)"></button>
+    }
+  </div>
+  <p class="sr-only" aria-live="polite">
+    @let current = announcement();
+    @if (current !== null) {
+      {{ 'title.showcase.position' | translate: { n: current + 1, total: slides.length } }}
+    }
+  </p>
+</section>

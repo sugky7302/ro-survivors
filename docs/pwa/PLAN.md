@@ -94,3 +94,4 @@ interface PwaState {
 | 日期 | 需求 | 和原作差異 | 實作 commit | 狀態 |
 | --- | --- | --- | --- | --- |
 | 2026-12-08 | 啟動時請求瀏覽器的永久儲存權限。 | 新增 `navigator.storage.persist()`。瀏覽器可決定是否核准。 | [663ef1a](https://github.com/sugky7302/ro-survivors/commit/663ef1a061b449f8491e162aa892828b3477a93e) | 已完成 |
+| 2026-12-09 | 標題玩法素材依需求載入並支援離線重用。 | 新增版本化展示路徑。首次顯示才快取完整檔案，並從快取回應 WebM 的單段 Range 請求。 | 待提交 | 已實作（第 302 批） |
