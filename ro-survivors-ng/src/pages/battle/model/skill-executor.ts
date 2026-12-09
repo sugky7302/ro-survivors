@@ -16,6 +16,8 @@ import {
   ACTIVE_SKILL_SPECS,
   PASSIVE_SKILL_SPECS,
   SKILL_REGISTRY,
+  deityScale,
+  MAGE_DEITY,
   isSecondJobSkill,
   getSkillCountUnit,
   isMeleeBasicSkill,
@@ -2817,7 +2819,7 @@ export function executeActiveSkill(
           orbitRadius,
           orbitSpeed,
           sightPulse: isSight && deityRank > 0
-            ? { radius: 90 * host.stats.areaMult, damage: rawDamage * (0.35 + 0.02 * (deityRank - 1)) }
+            ? { radius: MAGE_DEITY.sightPulseRadiusMeters * 60 * host.stats.areaMult, damage: rawDamage * deityScale('sight', deityRank) }
             : undefined,
         });
       }

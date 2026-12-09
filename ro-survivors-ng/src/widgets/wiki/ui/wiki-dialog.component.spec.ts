@@ -233,6 +233,9 @@ it('神祇章切換職業與階級時更新效果及神器清單', async () => {
   expect(wiki.page.querySelectorAll('.wk-item')).toHaveLength(13);
   wiki.click('[data-deity-job="mage"]');
   expect(wiki.page.querySelector('[data-dsk="firebolt"]')).toBeTruthy();
+  expect(wiki.text('[data-dsk="firebolt"]')).toContain('最多提高 20%');
+  expect(wiki.text('[data-dsk="thunderstorm"]')).toContain('18% 的傷害');
+  expect(wiki.text('[data-dsk="coldbolt"]')).toContain('50% 機率');
 });
 
 it('職業章切換到騎士後顯示來源職業、生命與坐騎', async () => {

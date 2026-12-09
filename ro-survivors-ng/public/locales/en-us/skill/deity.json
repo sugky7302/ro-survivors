@@ -435,16 +435,16 @@
     "0": "+25% duration"
   },
   "43": {
-    "0": "Armored Cart: when it triggers it heals you for 15% of your max HP and, while it lasts, whoever hits you is knocked away",
-    "1": "Armored Cart: when it triggers it heals you for 17% of your max HP and, while it lasts, whoever hits you is knocked away",
-    "2": "Armored Cart: when it triggers it heals you for 19% of your max HP and, while it lasts, whoever hits you is knocked away",
-    "3": "Armored Cart: when it triggers it heals you for 21% of your max HP and, while it lasts, whoever hits you is knocked away",
-    "4": "Armored Cart: when it triggers it heals you for 23% of your max HP and, while it lasts, whoever hits you is knocked away",
-    "5": "Armored Cart: when it triggers it heals you for 25% of your max HP and, while it lasts, whoever hits you is knocked away",
-    "6": "Armored Cart: when it triggers it heals you for 27% of your max HP and, while it lasts, whoever hits you is knocked away",
-    "7": "Armored Cart: when it triggers it heals you for 29% of your max HP and, while it lasts, whoever hits you is knocked away",
-    "8": "Armored Cart: when it triggers it heals you for 31% of your max HP and, while it lasts, whoever hits you is knocked away",
-    "9": "Armored Cart: when it triggers it heals you for 33% of your max HP and, while it lasts, whoever hits you is knocked away"
+    "0": "Armored Cart: when it triggers it heals you for an additional 15% of your max HP and, while it lasts, whoever hits you is knocked away",
+    "1": "Armored Cart: when it triggers it heals you for an additional 17% of your max HP and, while it lasts, whoever hits you is knocked away",
+    "2": "Armored Cart: when it triggers it heals you for an additional 19% of your max HP and, while it lasts, whoever hits you is knocked away",
+    "3": "Armored Cart: when it triggers it heals you for an additional 21% of your max HP and, while it lasts, whoever hits you is knocked away",
+    "4": "Armored Cart: when it triggers it heals you for an additional 23% of your max HP and, while it lasts, whoever hits you is knocked away",
+    "5": "Armored Cart: when it triggers it heals you for an additional 25% of your max HP and, while it lasts, whoever hits you is knocked away",
+    "6": "Armored Cart: when it triggers it heals you for an additional 27% of your max HP and, while it lasts, whoever hits you is knocked away",
+    "7": "Armored Cart: when it triggers it heals you for an additional 29% of your max HP and, while it lasts, whoever hits you is knocked away",
+    "8": "Armored Cart: when it triggers it heals you for an additional 31% of your max HP and, while it lasts, whoever hits you is knocked away",
+    "9": "Armored Cart: when it triggers it heals you for an additional 33% of your max HP and, while it lasts, whoever hits you is knocked away"
   },
   "44": {
     "0": "Virulent Toxin: each Envenom stab on an enemy that already has its poison makes it 20% stronger, up to 3 times",
@@ -483,7 +483,7 @@
     "9": "+5 pulses"
   },
   "47": {
-    "0": "Greater Fan: the fans are 35% bigger at base and the first one hits 130% harder; the others, which hit less than the one before, rise with it"
+    "0": "Greater Fan: the fans are 35% bigger at base and the first one deals 130% of its normal damage; the others, which hit less than the one before, rise with it"
   },
   "48": {
     "0": "Contagion: a monster killed by Fire Arrow (hit or burn) bursts into flames within 1 m for 15% of its max HP and ignites everything it reaches; those killed by the burst do not burst again",
@@ -573,7 +573,7 @@
     "9": "Wind Walk: on landing, your next 5 skills fire twice (guaranteed double cast) and you move 57% faster for 4 s"
   },
   "59": {
-    "0": "Adoramus: the orbs blind those they touch for 2 s and heal you <1% of your max HP for each one (up to 1% per second)"
+    "0": "Adoramus: the orbs blind those they touch for 2 s and heal you 0.2% of your max HP for each one (up to 1% per second)"
   },
   "60": {
     "0": "Sandstorm: the sand hangs in the air in front of you for 3 s; it blinds anyone who crosses it and slows them by 50% for 3 s"

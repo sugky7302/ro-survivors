@@ -443,14 +443,12 @@ describe('LevelUpPickerComponent', () => {
     const { fixture, root } = await openPicker({
       ...picker(), source: 'deity', deityRankInterval: 10, choices: [],
     });
-    const i18n = TestBed.inject(TranslateService);
-    const ids = ['coldBolt', 'fireWall', 'thunderstorm', 'fireBolt', 'basic'];
+    const ids = ['coldbolt', 'fire_wall', 'thunderstorm', 'firebolt', 'atk_rod'];
     fixture.componentRef.setInput('picker', {
       ...picker(), source: 'deity', deityRankInterval: 10,
       choices: ids.map((id) => ({
         id: 'deity:' + id, titleKey: id, descriptionKey: 'skill.picker.chooseDeity',
-        descriptionArgs: { n: 1 }, icon: '', rarity: 4, badgeKey: 'skill.picker.deity',
-        lines: [i18n.translate('battle.skillDeity.' + id, { chance: 20, damage: 15, bonus: 1, seconds: 4, cap: 20 })],
+        descriptionArgs: { n: 4 }, icon: '', rarity: 4, badgeKey: 'skill.picker.deity',
         effectRows: [{ label: '傷害', amount: '+15%', after: '+15%' }],
       })),
     });
@@ -459,6 +457,8 @@ describe('LevelUpPickerComponent', () => {
     expect(root.querySelector('#pk-sub')?.textContent).toContain('每升 10 級');
     const cards = [...root.querySelectorAll('.pk-slot')];
     expect(cards).toHaveLength(5);
+    expect(cards[0].querySelector('.pk-lines')?.textContent).toContain('50% 機率');
+    expect(cards[2].querySelector('.pk-lines')?.textContent).toContain('18% 的傷害');
     for (const card of cards) {
       expect(card.getAttribute('data-quality')).toBe('3');
       expect(card.querySelector('.pk-badge')?.textContent).toBe('神祇');

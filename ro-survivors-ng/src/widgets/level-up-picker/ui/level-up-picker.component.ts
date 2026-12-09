@@ -6,7 +6,7 @@ import {
 } from '@entities/character';
 import { ForgeQuality, getRarityByIndex } from '@entities/item';
 import { chestCardCopy, chestItemIcon, runItemTooltip } from '@entities/run-item';
-import { getSkill, SkillTooltipDirective } from '@entities/skill';
+import { deityEffectTexts, getSkill, SkillTooltipDirective } from '@entities/skill';
 import { formatLocale, TranslatePipe, TranslateService, type TranslationArgs } from '@shared/lib/i18n';
 import { RoQualityTooltipDirective, StatDeltaRowsComponent } from '@shared/ui';
 import { PICKER_SKILL_COPY } from '../model/picker-skill-copy';
@@ -275,15 +275,15 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
     const subtitle = [originalName, subtype].filter(Boolean).join(' · ');
     const descriptionKey = source?.descriptionKey ?? choice.descriptionKey;
     const effectRows = choice.effectRows ?? [];
+    const deityRank = Number(choice.descriptionArgs?.['n'] ?? 1);
     const lines = choice.lines?.length ? choice.lines
       : deity
-        ? (effectRows.length ? [] : [this.i18n.translate('battle.skillDeity.fallback')])
+        ? deityEffectTexts(skillId ?? '', deityRank, (key, args) => this.label(key, args), true)
         : (isNewSkill || effectRows.length === 0) && descriptionKey && descriptionKey !== 'skill.picker.newSkill' && descriptionKey !== typeKey
           ? [this.label(descriptionKey, choice.descriptionArgs)] : [];
 
     const rarity = deity ? getRarityByIndex(ForgeQuality.Epic) : this.cardRarity(choice.rarity);
     const quality = rarity.index;
-    const deityRank = Number(choice.descriptionArgs?.['n'] ?? 1);
     const tooltip = deity ? runItemTooltip({
       slot: 'skill',
       title,
@@ -308,7 +308,7 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
         ? rarity.name
         : choice.badgeKey ?? (isNewSkill ? 'skill.picker.skill' : undefined),
       freshKey: choice.freshKey ?? (isNewSkill ? 'skill.picker.newSkill' : undefined),
-      title, subtitle, lines, effectRows, tooltip,
+      title, subtitle, lines: tooltip?.body?.lines ?? lines, effectRows, tooltip,
       quality,
       actionable: kind !== 'heal' && choice.titleKey !== 'skill.picker.meat',
     };

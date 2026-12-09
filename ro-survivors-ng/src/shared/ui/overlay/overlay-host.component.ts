@@ -219,7 +219,8 @@ export class OverlayHostComponent {
   /** 定位浮動提示，並在對話框開啟時聚焦最後一個可用動作。 */
   constructor() {
     afterRenderEffect((onCleanup) => {
-      const anchor = this.overlay.tooltip()?.anchor;
+      const tip = this.overlay.tooltip();
+      const anchor = tip?.anchor;
       const panel = this.tooltipPanel()?.nativeElement;
       if (!panel) return;
       if (!anchor) {
@@ -230,7 +231,7 @@ export class OverlayHostComponent {
       const view = anchor.ownerDocument.defaultView;
       if (!view) return;
       /** 依目前錨點及視窗的位置更新提示。 */
-      const place = () => layoutRoTooltip(anchor, panel);
+      const place = () => layoutRoTooltip(anchor, panel, 'above', tip.body?.maxViewportWidth);
       place();
 
       const controller = new AbortController();

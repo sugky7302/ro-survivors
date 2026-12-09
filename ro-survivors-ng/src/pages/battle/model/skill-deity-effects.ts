@@ -1,8 +1,7 @@
 /** 技能神祇的施放效果。來源：soul_linker-JI7_ZzFw.js。 */
-import type { SkillHitFlags } from '@entities/skill';
+import { deityScale, type SkillHitFlags } from '@entities/skill';
 import { skillCastVolume, thunderstormImpactSound } from './battle-skill-audio';
 import type { SkillExecutionHost, SkillPoint, SkillTargetRef } from './skill-execution-host';
-import { thunderstormDeityDamagePerPulse } from './skill-deity';
 import { compareTargetPriority } from './target-priority';
 
 /** 原作 U9 逐幀套用緩速（30 fps）。原作以 FX 每幀回呼，非固定 150 ms 脈衝。 */
@@ -68,7 +67,7 @@ export function endDeityScatter(
         }
         hitDeityArea(host, {
           ...area,
-          rawDamage: area.rawDamage * thunderstormDeityDamagePerPulse(rank) * pulses,
+          rawDamage: area.rawDamage * deityScale('thunderstorm', rank) * pulses,
           hitFlags: { ...area.hitFlags, knock: 180 },
         }, 'Lord of Vermilion');
       });

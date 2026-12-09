@@ -9,7 +9,7 @@ import type { FalconTiming } from './falcon-timing';
 import { isGearInstance, type GearInstance } from '@entities/account-stash';
 import { getCardById } from '@entities/card';
 import { getEquipmentById, readForgeState } from '@entities/item';
-import { getSkill, isSecondJobSkill, SECOND_JOB_SKILLS, SkillTag } from '@entities/skill';
+import { getSkill, isSecondJobSkill, MAGE_DEITY, SECOND_JOB_SKILLS, SkillTag } from '@entities/skill';
 import type { CheatCommand } from '@features/cheat-commands';
 import type { PerkId } from '@entities/achievement';
 import { JOB_LEVEL_CAP, OVERFLOW_CRIT_BASE, grantExperience, jobExperienceToNext, jobRankOffset, type LevelProgress } from '@entities/character';
@@ -4551,7 +4551,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       }
 
       if (z.sightPulse && z.nextSightPulseMs !== undefined && this.elapsedMs >= z.nextSightPulseMs) {
-        z.nextSightPulseMs += 2000;
+        z.nextSightPulseMs += MAGE_DEITY.sightPulseSeconds * 1000;
         if (!sightPulsePlayed) {
           this.events.push({ type: 'sfx', ...SIGHT_PULSE_SFX });
           sightPulsePlayed = true;

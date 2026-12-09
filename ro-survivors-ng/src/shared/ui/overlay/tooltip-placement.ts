@@ -36,6 +36,7 @@ export function layoutRoTooltip(
   anchor: HTMLElement,
   panel: HTMLElement,
   prefer: 'below' | 'above' = 'above',
+  maxViewportWidth = Infinity,
 ): void {
   const view = anchor.ownerDocument.defaultView;
   if (!view) return;
@@ -55,7 +56,7 @@ export function layoutRoTooltip(
   const box = panel.getBoundingClientRect();
   const measuredScale = panel.offsetWidth > 0 ? box.width / panel.offsetWidth : 1;
   const scale = panel.currentCSSZoom || measuredScale || 1;
-  panel.style.maxWidth = Math.max(0, viewport.width - 16) / scale + 'px';
+  panel.style.maxWidth = Math.max(0, Math.min(viewport.width - 16, maxViewportWidth)) / scale + 'px';
   panel.style.maxHeight = Math.max(0, viewport.height - 16) / scale + 'px';
   const trigger = { left: rect.left - offsetLeft, top: rect.top - offsetTop, bottom: rect.bottom - offsetTop, width: rect.width };
   const { left, top } = placeRoTooltip(trigger, panel.getBoundingClientRect(), viewport, scale, prefer);

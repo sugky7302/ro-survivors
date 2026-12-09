@@ -1,4 +1,5 @@
 import type { Translator } from '@shared/lib/i18n';
+import { deityScale, FIREBOLT_BURN_RAMP, MAGE_DEITY } from './deity-values';
 
 // soul_linker-JI7_ZzFw.js 的 dM／deityTexts，原作 1 至 10 階的效果索引。
 
@@ -37,7 +38,7 @@ const EFFECTS_BY_SKILL: Readonly<Record<string, readonly number[]>> = {
   chemical_protection: [14, 15],
   claymore_trap: [0, 23, 6, 2],
   cloaking: [14, 15],
-  coldbolt: [0, 29, 30],
+  coldbolt: [0],
   combo_finish: [0, 1, 2],
   concentration: [31, 32],
   counter_kick: [0, 1, 2],
@@ -65,10 +66,9 @@ const EFFECTS_BY_SKILL: Readonly<Record<string, readonly number[]>> = {
   finger_offensive: [0, 3, 4, 5],
   fire_arrow: [0, 6, 48],
   fire_pillar: [0, 1, 36],
-  fire_wall: [0, 23, 6, 36],
-  firebolt: [0, 29, 36],
+  fire_wall: [23],
+  firebolt: [0],
   flaming_petals: [0, 1, 36],
-  frost_diver: [12, 30, 13],
   frost_nova: [0, 1, 30],
   full_moon_kick: [0, 1, 2],
   fury: [14, 15],
@@ -94,7 +94,7 @@ const EFFECTS_BY_SKILL: Readonly<Record<string, readonly number[]>> = {
   kaizel: [14, 15],
   kaupe: [14, 15],
   kunai: [0, 3, 4, 5],
-  lightning: [0, 29, 45],
+  lightning: [0],
   lightning_strike: [0, 1, 45],
   lokis_veil: [34, 39, 18],
   lord_of_vermilion: [0, 1, 45],
@@ -104,7 +104,7 @@ const EFFECTS_BY_SKILL: Readonly<Record<string, readonly number[]>> = {
   magnus_exorcismus: [0, 1, 18],
   mammonite: [12, 16],
   meteor_storm: [0, 1, 36],
-  napalm: [0, 1, 18],
+  napalm: [6],
   new_moon_kick: [12, 2, 13],
   ore_discovery: [0, 1, 2],
   phantasmic_arrow: [0, 3, 4, 5],
@@ -128,11 +128,10 @@ const EFFECTS_BY_SKILL: Readonly<Record<string, readonly number[]>> = {
   shield_charge: [0, 1, 2],
   shuriken: [0, 3, 4, 5],
   siegfried: [14, 15],
-  sight: [0, 22, 21, 36],
   signum_crucis: [0, 23, 65],
   solar_burst: [0, 1, 36],
   sonic_blow: [12, 2, 13],
-  soul_strike: [0, 29, 18],
+  soul_strike: [0],
   spear_boomerang: [0, 3, 4, 5],
   spear_quicken: [14, 15],
   spread_attack: [0, 1, 2],
@@ -142,7 +141,7 @@ const EFFECTS_BY_SKILL: Readonly<Record<string, readonly number[]>> = {
   summon_flora: [0, 23, 6, 2],
   sword_dance: [0, 1, 66],
   throw_stone: [0, 67],
-  thunderstorm: [0, 1, 45],
+  thunderstorm: [6],
   tornado_kick: [0, 1, 2],
   tracking: [12, 2, 13],
   triple_action: [0, 3, 4, 5],
@@ -158,14 +157,50 @@ const EFFECTS_BY_SKILL: Readonly<Record<string, readonly number[]>> = {
 
 export const DEITY_WIKI_MAX_RANK = 10;
 
-/** 依階級從共用語系領域取得神祇效果。選卡可略過已放入數值列的項目。 */
+/** 以實際階級說明原作 aT 的法師特殊效果及單機版普攻強化。 */
+function deitySpecialLines(skillId: string, rank: number, translate: Translator, detailsOnly: boolean): readonly string[] {
+  const prefix = 'battle.skillDeity.';
+  if (skillId.startsWith('atk_')) {
+    return [translate(prefix + 'basic', { bonus: Math.round(deityScale('basic', rank) * 100) })];
+  }
+  switch (skillId) {
+    case 'coldbolt': return [translate(prefix + 'coldBolt', { chance: Math.min(100, Math.round(deityScale('coldbolt', rank) * 100)) })];
+    case 'firebolt': return [translate(prefix + 'fireBolt', {
+      bonus: FIREBOLT_BURN_RAMP.perStack * 100, seconds: FIREBOLT_BURN_RAMP.seconds,
+      cap: FIREBOLT_BURN_RAMP.perStack * FIREBOLT_BURN_RAMP.maxStacks * 100,
+    })];
+    case 'fire_wall': return [translate(prefix + 'fireWall')];
+    case 'thunderstorm': return [translate(prefix + 'thunderstorm', { damage: Math.round(deityScale('thunderstorm', rank) * 100) })];
+    case 'lightning': return [translate(prefix + 'lightning', {
+      targets: MAGE_DEITY.lightningJumps, damage: Math.round(deityScale('lightning', rank) * 100),
+    })];
+    case 'soul_strike': return [translate(prefix + 'soulStrike')];
+    case 'napalm': return [translate(prefix + 'napalm', {
+      count: MAGE_DEITY.napalmExtraHits, bonus: Math.round(deityScale('napalm', rank) * 100),
+      seconds: MAGE_DEITY.napalmMarkSeconds,
+    })];
+    case 'frost_diver': return [
+      translate(prefix + 'frostDiverFreeze', { seconds: MAGE_DEITY.frostDiverFreezeSeconds }),
+      translate(prefix + 'frostDiver'),
+    ];
+    case 'sight': return [
+      ...(detailsOnly ? [] : [translate(prefix + 'sightFlames', { count: Math.ceil(rank / 2) })]),
+      translate(prefix + 'sight', { seconds: MAGE_DEITY.sightPulseSeconds, damage: Math.round(deityScale('sight', rank) * 100) }),
+    ];
+    default: return [];
+  }
+}
+
+/** 依目前階級產生 HUD、選卡與百科共用的神祇效果。選卡可略過已顯示在數值列的加成。 */
 export function deityEffectTexts(
   skillId: string, rank: number, translate: Translator = (key) => key, detailsOnly = false,
 ): readonly string[] {
-  const index = Math.min(DEITY_WIKI_MAX_RANK, Math.max(1, Math.trunc(rank))) - 1;
-  const effects = EFFECTS_BY_SKILL[skillId] ?? [];
-  return effects.filter((effect) => !detailsOnly || !STAT_EFFECTS.has(effect)).map((effect) => {
+  const currentRank = Math.max(1, Math.trunc(rank) || 1);
+  const index = Math.min(DEITY_WIKI_MAX_RANK, currentRank) - 1;
+  const effects = Object.hasOwn(EFFECTS_BY_SKILL, skillId) ? EFFECTS_BY_SKILL[skillId] : [];
+  const lines = effects.filter((effect) => !detailsOnly || !STAT_EFFECTS.has(effect)).map((effect) => {
     const valueIndex = EFFECT_RANK_COUNTS[effect] === 1 ? 0 : index;
     return translate(`skill.deity.${effect}.${valueIndex}`);
   });
+  return [...lines, ...deitySpecialLines(skillId, currentRank, translate, detailsOnly)];
 }

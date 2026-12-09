@@ -435,16 +435,16 @@
     "0": "+25% de duración"
   },
   "43": {
-    "0": "Carro acorazado: al saltar te cura un 15% de tu vida máxima y, mientras dura, los que te golpean salen despedidos",
-    "1": "Carro acorazado: al saltar te cura un 17% de tu vida máxima y, mientras dura, los que te golpean salen despedidos",
-    "2": "Carro acorazado: al saltar te cura un 19% de tu vida máxima y, mientras dura, los que te golpean salen despedidos",
-    "3": "Carro acorazado: al saltar te cura un 21% de tu vida máxima y, mientras dura, los que te golpean salen despedidos",
-    "4": "Carro acorazado: al saltar te cura un 23% de tu vida máxima y, mientras dura, los que te golpean salen despedidos",
-    "5": "Carro acorazado: al saltar te cura un 25% de tu vida máxima y, mientras dura, los que te golpean salen despedidos",
-    "6": "Carro acorazado: al saltar te cura un 27% de tu vida máxima y, mientras dura, los que te golpean salen despedidos",
-    "7": "Carro acorazado: al saltar te cura un 29% de tu vida máxima y, mientras dura, los que te golpean salen despedidos",
-    "8": "Carro acorazado: al saltar te cura un 31% de tu vida máxima y, mientras dura, los que te golpean salen despedidos",
-    "9": "Carro acorazado: al saltar te cura un 33% de tu vida máxima y, mientras dura, los que te golpean salen despedidos"
+    "0": "Carro acorazado: al saltar te cura un 15% adicional de tu vida máxima y, mientras dura, los que te golpean salen despedidos",
+    "1": "Carro acorazado: al saltar te cura un 17% adicional de tu vida máxima y, mientras dura, los que te golpean salen despedidos",
+    "2": "Carro acorazado: al saltar te cura un 19% adicional de tu vida máxima y, mientras dura, los que te golpean salen despedidos",
+    "3": "Carro acorazado: al saltar te cura un 21% adicional de tu vida máxima y, mientras dura, los que te golpean salen despedidos",
+    "4": "Carro acorazado: al saltar te cura un 23% adicional de tu vida máxima y, mientras dura, los que te golpean salen despedidos",
+    "5": "Carro acorazado: al saltar te cura un 25% adicional de tu vida máxima y, mientras dura, los que te golpean salen despedidos",
+    "6": "Carro acorazado: al saltar te cura un 27% adicional de tu vida máxima y, mientras dura, los que te golpean salen despedidos",
+    "7": "Carro acorazado: al saltar te cura un 29% adicional de tu vida máxima y, mientras dura, los que te golpean salen despedidos",
+    "8": "Carro acorazado: al saltar te cura un 31% adicional de tu vida máxima y, mientras dura, los que te golpean salen despedidos",
+    "9": "Carro acorazado: al saltar te cura un 33% adicional de tu vida máxima y, mientras dura, los que te golpean salen despedidos"
   },
   "44": {
     "0": "Toxina virulenta: cada puñalada de Envenenar sobre un enemigo que ya tiene su veneno lo hace un 20% más fuerte, hasta 3 veces",
@@ -483,7 +483,7 @@
     "9": "+5 pulsos"
   },
   "47": {
-    "0": "Abanico mayor: los abanicos son un 35% más grandes de base y el primero pega 130% más; los demás, que pegan menos que el anterior, suben con él"
+    "0": "Abanico mayor: los abanicos son un 35% más grandes de base y el primero inflige el 130% de su daño; los demás, que pegan menos que el anterior, suben con él"
   },
   "48": {
     "0": "Contagio: el monstruo que muere por la Flecha ígnea (golpe o quemadura) estalla en llamas a 1 m con un 15% de su vida máxima y prende a todos los que alcanza; los que mueren por el estallido no vuelven a estallar",
@@ -573,7 +573,7 @@
     "9": "Paso del viento: al aterrizar, tus 5 siguientes skills salen dos veces (doble casteo seguro) y vas un 57% más rápido durante 4 s"
   },
   "59": {
-    "0": "Adoramus: los orbes ciegan 2 s a los que tocan y te curan un <1% de tu vida máxima por cada uno (como mucho un 1% por segundo)"
+    "0": "Adoramus: los orbes ciegan 2 s a los que tocan y te curan un 0,2% de tu vida máxima por cada uno (como mucho un 1% por segundo)"
   },
   "60": {
     "0": "Tormenta de arena: la arena se queda flotando 3 s delante de ti; ciega a los que la cruzan y los ralentiza un 50% durante 3 s"

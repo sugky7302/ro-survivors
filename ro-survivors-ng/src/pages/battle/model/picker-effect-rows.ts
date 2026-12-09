@@ -6,8 +6,7 @@ import { BattlePickerChoiceKind, type BattlePickerChoice, type BattlePickerUpgra
   type PickerEffectPreview, type PickerPlayerValues, type BattlePlayerStats } from './battle-state';
 import { battleStatDisplayBaseline } from './battle-stat-breakdown';
 import { passiveUpgradeLines } from './picker-system';
-import { computeSkillDeityMod, thunderstormDeityDamagePerPulse } from './skill-deity';
-import { FIREBOLT_BURN_RAMP_MAX, FIREBOLT_BURN_RAMP_PER, FIREBOLT_BURN_RAMP_SECS } from './talent-hooks';
+import { computeSkillDeityMod } from './skill-deity';
 
 /** 卡片上的數值標籤、倍率和單位。倍率將模型值換成顯示點數。 */
 type ValueSpec = readonly [labelKey: string, scale: number, unit?: 'percent'];
@@ -73,27 +72,6 @@ function flattenPart(part: BattlePickerUpgradeLine['part']): BattlePickerUpgrade
 function deityUpgradeParts(choice: BattlePickerChoice, rank: number): BattlePickerUpgradeLine['part'][] {
   const effects = computeSkillDeityMod(choice.targetId, rank);
   return Object.entries(effects?.mod ?? {}).flatMap(([aspect, amount]) => amount ? [{ aspect, amount }] : []);
-}
-
-/** 描述各技能的神祇行為。可比較的加成由共用效果列呈現。 */
-function deityDescription(skillId: string, rank: number, translate: Translator): readonly string[] {
-  const key = 'battle.skillDeity.';
-  if (skillId.startsWith('atk_')) return [translate(key + 'basic')];
-  switch (skillId) {
-    case 'coldbolt': {
-      const chance = Number(computeSkillDeityMod(skillId, rank)?.hit['deepFreezeChance'] ?? 0);
-      return [translate(key + 'coldBolt', { chance: Math.round(chance * 100) })];
-    }
-    case 'fire_wall': return [translate(key + 'fireWall')];
-    case 'thunderstorm': return [translate(key + 'thunderstorm', {
-      damage: Math.round(thunderstormDeityDamagePerPulse(rank) * 100),
-    })];
-    case 'firebolt': return [translate(key + 'fireBolt', {
-      bonus: FIREBOLT_BURN_RAMP_PER * 100, seconds: FIREBOLT_BURN_RAMP_SECS,
-      cap: FIREBOLT_BURN_RAMP_PER * FIREBOLT_BURN_RAMP_MAX * 100,
-    })];
-    default: return deityEffectTexts(skillId, rank, translate, true);
-  }
 }
 
 /** 讀取技能說明與施放共用的數值。缺少該屬性時由呼叫端決定基準。 */
@@ -230,7 +208,7 @@ export function pickerSkillEffects(
   const effectRows: StatDeltaRow[] = [];
   const deity = choice.kind === BattlePickerChoiceKind.Deity;
   const rank = Math.max(1, Number(choice.descriptionArgs?.['n']) || 1);
-  const lines = deity ? [...deityDescription(choice.targetId, rank, translate)] : [];
+  const lines = deity ? [...deityEffectTexts(choice.targetId, rank, translate, true)] : [];
   const upgrades = deity ? deityUpgradeParts(choice, rank) : upgradeParts(choice);
   const spec = ACTIVE_SKILL_SPECS[choice.targetId];
   const speed = spec?.type === SkillType.Orbit ? 'orbitSpeed' : 'projSpeed';
@@ -285,6 +263,5 @@ export function pickerSkillEffects(
       } : {}),
     });
   }
-  if (deity && !effectRows.length && !lines.length) lines.push(translate('battle.skillDeity.fallback'));
   return { effectRows, lines };
 }

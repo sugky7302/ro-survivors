@@ -54,7 +54,7 @@ it.each([
   ['fire_wall', 'skill.upgradeEffect.duration', '+25%', 'fireWall', undefined],
   ['thunderstorm', 'global.runItemEffect.area.label', '+12%', 'thunderstorm', { damage: 15 }],
   ['firebolt', 'global.runItemEffect.damage.label', '+15%', 'fireBolt', { bonus: 1, seconds: 4, cap: 20 }],
-  ['atk_rod', 'global.runItemEffect.haste.label', '+5%', 'basic', undefined],
+  ['atk_rod', 'global.runItemEffect.haste.label', '+5%', 'basic', { bonus: 5 }],
 ] as const)('神祇卡 %s 產生正式效果列與技能專屬說明', (skillId, label, amount, description, args) => {
   const choice: BattlePickerChoice = {
     id: 'deity:' + skillId, kind: 'deity', targetId: skillId, rarity: 4,
@@ -65,6 +65,17 @@ it.each([
   expect(copy.effectRows).toEqual(expect.arrayContaining([expect.objectContaining({ label, amount })]));
   expect(copy.lines).toEqual(['battle.skillDeity.' + description]);
   if (args) expect(translate).toHaveBeenCalledWith('battle.skillDeity.' + description, args);
+});
+
+it('無專屬效果的技能神祇卡以數值列說明加成', () => {
+  const choice: BattlePickerChoice = {
+    id: 'deity:mammonite', kind: 'deity', targetId: 'mammonite', rarity: 4,
+    titleKey: 'mammonite', descriptionKey: 'skill.picker.chooseDeity', descriptionArgs: { n: 3 }, icon: '',
+  };
+  expect(pickerSkillEffects(choice, (key) => key, 'zh-TW')).toMatchObject({
+    lines: [],
+    effectRows: expect.arrayContaining([expect.objectContaining({ amount: '+60%' })]),
+  });
 });
 
 /** 建立可由 v1 手牌走正常選卡入口的測試戰鬥。 */

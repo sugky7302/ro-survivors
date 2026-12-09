@@ -38,7 +38,9 @@ export function runItemTooltip(item: RunItemTooltipInput, t: Translator): Qualit
     body: {
       icon: item.icon,
       subtitle: t('hud.runTooltip.categoryForRun', { category }),
-      lines: item.lines,
+      ...(item.slot === 'skill' ? { maxViewportWidth: 360 } : {}),
+      lines: item.slot === 'skill' && !item.lines.length && !item.effectRows?.length
+        ? [t('battle.skillDeity.fallback')] : item.lines,
       ...(item.effectRows?.length ? { effectRows: item.effectRows } : {}),
       rows,
     },

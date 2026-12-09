@@ -49,6 +49,8 @@ export interface QualityTooltipContent {
 export interface TooltipDetails {
   readonly subtitle?: string;
   readonly icon?: string;
+  /** 限制提示在可視視窗中的寬度，單位為已套用介面縮放的 CSS 像素。 */
+  readonly maxViewportWidth?: number;
   readonly lines?: readonly string[];
   readonly effectRows?: readonly StatDeltaRow[];
   readonly rows?: readonly { readonly label: string; readonly value: string }[];

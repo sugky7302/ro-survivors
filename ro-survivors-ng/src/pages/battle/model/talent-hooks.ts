@@ -15,7 +15,7 @@ import { compareTargetPriority } from './target-priority';
 
 import type { BattlePlayerStats } from './battle-state';
 import type { ActiveBuffSnapshot, MutableMonsterStatuses } from './damage-pipeline';
-import { ACTIVE_SKILL_SPECS, SkillTag } from '@entities/skill';
+import { ACTIVE_SKILL_SPECS, FIREBOLT_BURN_RAMP, SkillTag } from '@entities/skill';
 import {
   ALL_BUNDLE_TALENT_EXT_KEYS,
   FIN_AUTO_HOOKS,
@@ -909,9 +909,9 @@ export function runTickHooks(host: TalentHookActionHost, dtSec: number): void {
 }
 
 /** 原作火球術 Brasas / burnRamp 常數（來源：soul_linker-JI7_ZzFw.js `_d={per:.01,max:20,secs:4}`）。 */
-export const FIREBOLT_BURN_RAMP_PER = 0.01;
-export const FIREBOLT_BURN_RAMP_MAX = 20;
-export const FIREBOLT_BURN_RAMP_SECS = 4;
+export const FIREBOLT_BURN_RAMP_PER = FIREBOLT_BURN_RAMP.perStack;
+export const FIREBOLT_BURN_RAMP_MAX = FIREBOLT_BURN_RAMP.maxStacks;
+export const FIREBOLT_BURN_RAMP_SECS = FIREBOLT_BURN_RAMP.seconds;
 
 /** 計算目前生效中的 firebolt burnRamp 燃燒增傷倍率（來源：main-B5fPZH1M.js `ignite` `@546672`）。 */
 export function getBurnRampMultiplier(

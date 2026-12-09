@@ -435,16 +435,16 @@
     "0": "+25% de duração"
   },
   "43": {
-    "0": "Carrinho Blindado: ao ativar, cura 15% do seu HP máximo e, enquanto durar, afasta quem atingir você",
-    "1": "Carrinho Blindado: ao ativar, cura 17% do seu HP máximo e, enquanto durar, afasta quem atingir você",
-    "2": "Carrinho Blindado: ao ativar, cura 19% do seu HP máximo e, enquanto durar, afasta quem atingir você",
-    "3": "Carrinho Blindado: ao ativar, cura 21% do seu HP máximo e, enquanto durar, afasta quem atingir você",
-    "4": "Carrinho Blindado: ao ativar, cura 23% do seu HP máximo e, enquanto durar, afasta quem atingir você",
-    "5": "Carrinho Blindado: ao ativar, cura 25% do seu HP máximo e, enquanto durar, afasta quem atingir você",
-    "6": "Carrinho Blindado: ao ativar, cura 27% do seu HP máximo e, enquanto durar, afasta quem atingir você",
-    "7": "Carrinho Blindado: ao ativar, cura 29% do seu HP máximo e, enquanto durar, afasta quem atingir você",
-    "8": "Carrinho Blindado: ao ativar, cura 31% do seu HP máximo e, enquanto durar, afasta quem atingir você",
-    "9": "Carrinho Blindado: ao ativar, cura 33% do seu HP máximo e, enquanto durar, afasta quem atingir você"
+    "0": "Carrinho Blindado: ao ativar, cura 15% a mais do seu HP máximo e, enquanto durar, afasta quem atingir você",
+    "1": "Carrinho Blindado: ao ativar, cura 17% a mais do seu HP máximo e, enquanto durar, afasta quem atingir você",
+    "2": "Carrinho Blindado: ao ativar, cura 19% a mais do seu HP máximo e, enquanto durar, afasta quem atingir você",
+    "3": "Carrinho Blindado: ao ativar, cura 21% a mais do seu HP máximo e, enquanto durar, afasta quem atingir você",
+    "4": "Carrinho Blindado: ao ativar, cura 23% a mais do seu HP máximo e, enquanto durar, afasta quem atingir você",
+    "5": "Carrinho Blindado: ao ativar, cura 25% a mais do seu HP máximo e, enquanto durar, afasta quem atingir você",
+    "6": "Carrinho Blindado: ao ativar, cura 27% a mais do seu HP máximo e, enquanto durar, afasta quem atingir você",
+    "7": "Carrinho Blindado: ao ativar, cura 29% a mais do seu HP máximo e, enquanto durar, afasta quem atingir você",
+    "8": "Carrinho Blindado: ao ativar, cura 31% a mais do seu HP máximo e, enquanto durar, afasta quem atingir você",
+    "9": "Carrinho Blindado: ao ativar, cura 33% a mais do seu HP máximo e, enquanto durar, afasta quem atingir você"
   },
   "44": {
     "0": "Toxina virulenta: cada apunhalada de Envenenar num inimigo que já tem o veneno o deixa 20% mais forte, até 3 vezes",
@@ -483,7 +483,7 @@
     "9": "+5 pulsos"
   },
   "47": {
-    "0": "Leque Maior: os leques são 35% maiores de base e o primeiro causa 130% mais dano; os demais, que causam menos que o anterior, sobem junto"
+    "0": "Leque Maior: os leques são 35% maiores de base e o primeiro causa 130% do dano normal; os demais, que causam menos que o anterior, sobem junto"
   },
   "48": {
     "0": "Contágio: o monstro morto por Flecha de Fogo (golpe ou queimadura) explode em chamas num raio de 1 m com 15% do seu HP máximo e incendeia todos que atinge; os que morrem pela explosão não explodem de novo",
@@ -573,7 +573,7 @@
     "9": "Caminho do Vento: ao pousar, suas próximas 5 habilidades saem duas vezes (conjuração dupla garantida) e você fica 57% mais rápido por 4 s"
   },
   "59": {
-    "0": "Adoramus: os orbes cegam por 2 s quem tocam e te curam <1% da sua vida máxima por cada um (no máximo 1% por segundo)"
+    "0": "Adoramus: os orbes cegam por 2 s quem tocam e te curam 0,2% da sua vida máxima por cada um (no máximo 1% por segundo)"
   },
   "60": {
     "0": "Tempestade de areia: a areia fica flutuando 3 s à sua frente; cega quem a atravessa e o deixa 50% mais lento por 3 s"

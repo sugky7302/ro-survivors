@@ -4,7 +4,7 @@
  */
 
 import type { BattleSkillModDelta } from './battle-state';
-import { ACTIVE_SKILL_SPECS, SkillType, type SkillHitFlags } from '@entities/skill';
+import { ACTIVE_SKILL_SPECS, deityScale, MAGE_DEITY, SkillType, type SkillHitFlags } from '@entities/skill';
 
 /** 原作 `D0 = { level: 20, every: 10 }`（`soul_linker-JI7_ZzFw.js` `@2566656`）。 */
 export const SKILL_DEITY_RULE = {
@@ -17,11 +17,6 @@ export function skillDeityRankForLevel(level: number): number {
   const lv = Math.trunc(level);
   if (lv < SKILL_DEITY_RULE.level) return 0;
   return 1 + Math.floor((lv - SKILL_DEITY_RULE.level) / SKILL_DEITY_RULE.every);
-}
-
-/** 依原作 nT 計算怒雷強擊中每個脈衝的傷害比例。 */
-export function thunderstormDeityDamagePerPulse(rank: number): number {
-  return 0.15 + 0.01 * (rank - 1);
 }
 
 /** 單一技能在指定 Deity 階級下的數值修飾與命中旗標（對齊 `kp.deityMod(e)`）。 */
@@ -72,7 +67,7 @@ export function computeSkillDeityMod(skillId: string, rank: number): SkillDeityM
 
   // 普通攻擊（`atk_*`）使用 `T7`（時間疊加增益，由常駐節奏套用）
   if (skillId.startsWith('atk_')) {
-    const step = 0.05 + 0.01 * (rank - 1);
+    const step = deityScale('basic', rank);
     return { mod: { dmg: step, cd: step }, hit: {} };
   }
 
@@ -189,11 +184,11 @@ export function computeSkillDeityMod(skillId: string, rank: number): SkillDeityM
       break;
     case 'coldbolt':
       mod.dmg += 0.15 * rank;
-      hit['deepFreezeChance'] = Math.max(Number(hit['deepFreezeChance'] ?? 0), 0.2 + 0.1 * (rank - 1));
+      hit['deepFreezeChance'] = Math.max(Number(hit['deepFreezeChance'] ?? 0), deityScale('coldbolt', rank));
       break;
     case 'lightning':
       mod.dmg += 0.15 * rank;
-      hit['chain'] = 0.25 + 0.02 * (rank - 1);
+      hit['chain'] = deityScale('lightning', rank);
       break;
     case 'soul_strike':
       mod.dmg += 0.15 * rank;
@@ -201,15 +196,15 @@ export function computeSkillDeityMod(skillId: string, rank: number): SkillDeityM
       break;
     case 'napalm':
       mod.area += 0.1 + 0.02 * rank;
-      mod.count += 2;
-      hit['mark'] = Math.max(Number(hit['mark'] ?? 0), 0.15 + 0.01 * (rank - 1));
-      hit['markTime'] = 4;
+      mod.count += MAGE_DEITY.napalmExtraHits;
+      hit['mark'] = Math.max(Number(hit['mark'] ?? 0), deityScale('napalm', rank));
+      hit['markTime'] = MAGE_DEITY.napalmMarkSeconds;
       break;
     case 'fire_wall':
       mod.duration += 0.2 + 0.05 * rank;
       break;
     case 'frost_diver':
-      hit['freeze'] = Number(hit['freeze'] ?? 0) + 5;
+      hit['freeze'] = Number(hit['freeze'] ?? 0) + MAGE_DEITY.frostDiverFreezeSeconds;
       break;
     case 'sight':
       mod.count += addHalfCeil(rank);

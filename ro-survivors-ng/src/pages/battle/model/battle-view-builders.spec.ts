@@ -356,4 +356,14 @@ describe('局內道具的詳細提示', () => {
       label: 'hud.runTooltip.cooldown', value: 'hud.runTooltip.cooldownValue 1.3 5.4',
     });
   });
+
+  it('雷爆術的神祇提示顯示目前階級的怒雷強擊', () => {
+    const bundle = buildRunItemHudView({
+      runItemSlots: { skill: { item: 'thunderstorm', quality: 4, vals: [1, 1, 1, 1] } },
+      translate: (key, args) => args ? key + ' ' + Object.values(args).join(' ') : key,
+    }, MOCK_MANIFEST);
+    const body = bundle.slots.find(({ itemId }) => itemId === 'thunderstorm')?.tooltip?.body;
+    expect(body?.lines).toEqual(['skill.deity.6.3', 'battle.skillDeity.thunderstorm 18']);
+    expect(body?.maxViewportWidth).toBe(360);
+  });
 });
