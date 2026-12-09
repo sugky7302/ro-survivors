@@ -190,3 +190,4 @@
 | 2026-12-09 | 局內 Lv.1 升 Lv.2 改為 3 EXP，並調降前期升級門檻。舊重播與舊續玩照原曲線。 | [battle](../battle/PLAN.md#10-使用者決定與偏離原作) | 待提交 | 已實作（第 285 批） | 第 285 批簡報及補充 |
 | 2026-12-09 | 修復法師試玩的八項問題：新聞與未讀提示依語系、角色名稱照原作 strict 過濾、匯入預覽列出裝備、結算列出本局金幣、普攻提示全中文並於結算關閉、戰鬥頻道顯示普攻名稱、確認簡易模式敵人數為原作 250%、角色資訊職業名稱改用語系 key。 | [character-create](../character-create/PLAN.md#10-使用者決定與偏離原作)、[save-transfer](../save-transfer/PLAN.md#10-使用者決定與偏離原作)、[pause-summary](../pause-summary/PLAN.md#10-使用者決定與偏離原作)、[skills](../skills/PLAN.md#10-使用者決定與偏離原作)、[battle](../battle/PLAN.md#10-使用者決定與偏離原作)、[difficulty](../difficulty/PLAN.md#10-使用者決定與偏離原作)、[jobs](../jobs/PLAN.md#10-使用者決定與偏離原作)、[news-legal-credits](../news-legal-credits/PLAN.md#10-使用者決定與偏離原作) | 待提交 | 已交件（第 280 批） | 第 280 批簡報及使用者回報 |
 | 2026-12-09 | 角色資訊的移動速度改成以 0% 為基準，低於原本時以紅色負值顯示。 | [戰鬥 HUD](../battle-hud/PLAN.md#10-使用者決定與偏離原作) | 待提交 | t24 | 使用者要求 |
+| 2026-12-09 | 普攻與技能的傷害數字照原作走拋物線；沒有開啟直線傷害數字時不應直線移動。 | [戰鬥](../battle/PLAN.md#10-使用者決定與偏離原作) | 待提交 | t24 | 使用者回報 |

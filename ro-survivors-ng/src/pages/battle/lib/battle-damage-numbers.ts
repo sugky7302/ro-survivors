@@ -72,6 +72,9 @@ const HIGH_TIER_CANVAS_WIDTH = 256;
 const MARK_ADVANCE = 5;
 const CRITICAL_HEIGHT = CRITICAL_CANVAS_HEIGHT * 1.8 / CRITICAL_ATLAS_SCALE;
 const CRITICAL_POP_SCALE = 2.125;
+// 一般傷害浮字的世界尺寸。
+const NORMAL_WIDTH = 48;
+const NORMAL_HEIGHT = 24;
 const CRITICAL_GAP = 5;
 const CRITICAL_OFFSETS = [
   [0, -1], [-1, 0], [1, 0], [-1, -1], [1, -1], [0, 1], [-1, 1], [1, 1], [0, -2], [-2, 0], [2, 0],
@@ -92,7 +95,10 @@ export function criticalNumberStyle(tier: number): CriticalNumberStyle {
   };
 }
 
-/** 取樣暴擊浮字的升降與淡出，依原作 pJ 的兩種動態模式。 */
+/**
+ * 取樣傷害浮字的升降、橫移、縮放與淡出，依原作 pJ 的兩種動態模式。
+ * 一般傷害傳入階級 0，與暴擊共用同一條拋物線。
+ */
 export function criticalNumberPose(ageMs: number, tier: number, straight: boolean, reducedMotion: boolean) {
   const progress = Math.min(1, Math.max(0, ageMs) / (straight ? 900 : 1500));
   const lift = straight
@@ -170,9 +176,9 @@ export class BattleDamageNumbers {
     const startY = this.heightAt(event.x, event.y) + 60;
     sprite.renderOrder = tier ? 21 : 20;
     sprite.position.set(event.x, startY, event.y);
-    const width = tier ? canvasWidth * 1.8 / CRITICAL_ATLAS_SCALE : 48;
+    const width = tier ? canvasWidth * 1.8 / CRITICAL_ATLAS_SCALE : NORMAL_WIDTH;
     if (tier) sprite.scale.set(width * style.scale, CRITICAL_HEIGHT * style.scale, 1);
-    else sprite.scale.set(width, 24, 1);
+    else sprite.scale.set(width, NORMAL_HEIGHT, 1);
     if (!tier || !this.criticalOnOverlay) this.scene.add(sprite);
     this.numbers.push({
       sprite, startX: event.x, startY, startZ: event.y, textureKey: entry.key, tier, width, ink: entry.ink, ageMs: 0,
@@ -186,17 +192,14 @@ export class BattleDamageNumbers {
     for (const number of this.numbers) {
       const { sprite, tier } = number;
       number.ageMs += deltaMs;
-      if (tier) {
-        const pose = criticalNumberPose(number.ageMs, tier, this.preferences.straightNumbers, reducedMotion);
-        sprite.position.set(
-          number.startX + pose.drift * rightX, number.startY + pose.lift, number.startZ + pose.drift * rightZ,
-        );
-        sprite.scale.set(number.width * pose.scale, CRITICAL_HEIGHT * pose.scale, 1);
-        sprite.material.opacity = pose.opacity;
-      } else {
-        sprite.position.z += 0.04 * deltaMs;
-        sprite.material.opacity -= 0.0008 * deltaMs;
-      }
+      // 一般與暴擊浮字都依原作 pJ 的同一條拋物線移動；只有開啟「直線傷害數字」才直線上飄。
+      const pose = criticalNumberPose(number.ageMs, tier, this.preferences.straightNumbers, reducedMotion);
+      sprite.position.set(
+        number.startX + pose.drift * rightX, number.startY + pose.lift, number.startZ + pose.drift * rightZ,
+      );
+      if (tier) sprite.scale.set(number.width * pose.scale, CRITICAL_HEIGHT * pose.scale, 1);
+      else sprite.scale.set(NORMAL_WIDTH * pose.scale, NORMAL_HEIGHT * pose.scale, 1);
+      sprite.material.opacity = pose.opacity;
       if (sprite.material.opacity > 0) this.numbers[kept++] = number;
       else this.remove(number);
     }

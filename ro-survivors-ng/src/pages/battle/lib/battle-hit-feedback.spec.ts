@@ -110,6 +110,16 @@ describe('暴擊浮字', () => {
     expect(criticalNumberPose(1500, 1, false, false).opacity).toBe(0);
   });
 
+  it('一般傷害浮字預設走原作拋物線，開啟直線模式才直線上飄', () => {
+    const arc = criticalNumberPose(160, 0, false, false);
+    expect(arc.lift).toBeGreaterThan(0);
+    expect(arc.drift).toBeGreaterThan(0);
+    expect(criticalNumberPose(1500, 0, false, false).lift).toBeLessThan(0);
+    const straight = criticalNumberPose(160, 0, true, false);
+    expect(straight.drift).toBe(0);
+    expect(straight.lift).toBeGreaterThan(0);
+  });
+
   it('三重或四重提示在暴擊浮字相交時提高位置', () => {
     const canvas = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
       return { canvas: this, strokeText: vi.fn(), fillText: vi.fn() } as unknown as CanvasRenderingContext2D;
