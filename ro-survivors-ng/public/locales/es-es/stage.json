@@ -128,5 +128,30 @@
     "cancel": "Cancelar",
     "depart": "Partir",
     "save": "Guardar"
+  },
+  "special": {
+    "heading": "Mazmorra especial",
+    "note": "Elige una mazmorra especial",
+    "available": "Disponible",
+    "cleared": "Superado",
+    "bossCount": "Jefes {n}",
+    "rules": "Reglas",
+    "prize": "Premio",
+    "bosses": "Jefes",
+    "banking": "Subidas",
+    "bankInstant": "Al momento",
+    "bankSaved": "Acumular",
+    "bankNote": "Acumular guarda cada subida y cofre hasta el final; al momento se detiene en cada uno.",
+    "enter": "Entrar",
+    "ms008": {
+      "name": "Desafío de Ms008",
+      "subtitle": "Ms008 te reta a vencer a todos los jefes de Midgard a la vez.",
+      "rule1": "45 segundos de porings, con porings élite que sueltan cofres de {n} z.",
+      "rule2": "Al minuto salen a la vez todos los MVP y jefes, repartidos por el mapa, y vienen a por ti.",
+      "rule3": "Sin límite de tiempo, sin dificultad y a velocidad normal.",
+      "rule4": "Sin botín ni EXP de personaje.",
+      "prize": "Si caen todos los jefes, una Baphomet Card [Premio] va directa a tus cartas (una por partida guardada).",
+      "prizeClaimed": "Ya conseguido en esta partida guardada."
+    }
   }
 }

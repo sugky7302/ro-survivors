@@ -128,5 +128,30 @@
     "cancel": "Cancelar",
     "depart": "Partir",
     "save": "Salvar"
+  },
+  "special": {
+    "heading": "Masmorra especial",
+    "note": "Escolha uma masmorra especial",
+    "available": "Disponível",
+    "cleared": "Concluída",
+    "bossCount": "Chefes {n}",
+    "rules": "Regras",
+    "prize": "Prêmio",
+    "bosses": "Chefes",
+    "banking": "Subidas",
+    "bankInstant": "Na hora",
+    "bankSaved": "Acumular",
+    "bankNote": "Acumular guarda cada subida e baú até o fim; na hora para em cada um.",
+    "enter": "Entrar",
+    "ms008": {
+      "name": "Desafio de Ms008",
+      "subtitle": "Ms008 desafia você a derrotar todos os chefes de Midgard de uma vez.",
+      "rule1": "45 segundos de porings, com porings élite que soltam baús de {n} z.",
+      "rule2": "Ao completar um minuto todos os MVP e chefes aparecem de uma vez, espalhados pelo mapa, e vêm atrás de você.",
+      "rule3": "Sem limite de tempo, sem dificuldade e em velocidade normal.",
+      "rule4": "Sem loot e sem EXP de personagem.",
+      "prize": "Se todos os chefes caírem, uma Carta Bafomé [Prêmio] vai direto para as suas cartas (uma por save).",
+      "prizeClaimed": "Já obtido neste save."
+    }
   }
 }

@@ -17,6 +17,7 @@
 | 廣場起點為 `roX: 0`、`roZ: 40`。原作用場景單位距離 170 搜尋最近的 NPC。接近後顯示提示，可用空白鍵或 Enter 互動。 | `build/main-B5fPZH1M.js:1322` 的 `g$`、`T0=170`、`Math.hypot`、`this.near.onTalk()`、`lobby-prompt`。 |
 | NPC 註冊資料包含 ID、精靈圖、名稱、互動文案、位置及方向。找不到精靈圖時跳過該 NPC 並記錄提示。 | `build/main-B5fPZH1M.js:1322,5435` 的 `addNpc()`、`sheetInfo()`、`Sprite no extraído`。 |
 | 探險隊長座標為 141、378、方向 0；礦物商人為 475、584、方向 3；寵物管理員為 -250、352、方向 6；造型師為 -475、584、方向 5。 | `build/main-B5fPZH1M.js:5435` 的 `npc_knight`、`npc_vendor`、`npc_petkeeper`、`npc_stylist`。 |
+| 特殊副本（原 Ms008）入口位於 -6、470、方向 0，以 `addAvatarNpc` 建立，對話開啟 `openSpecialDungeons` 的雙欄選單。線上下載頭像失敗時跳過該 NPC。 | `build/main-B5fPZH1M.js` 的 `addAvatarNpc("event", ...)`、`specialDungeonNpcName()`、`openSpecialDungeons`、`zV`。 |
 | `C` 開角色、`X` 切角色，`Esc` 提供設定。離開廣場時關閉 NPC 視窗並取消資源預載。 | `index.html:95–118` 的 `lobby-char`、`lobby-switch`、`lobby-options`；`build/main-B5fPZH1M.js:5416,5435` 的 `Ws()`、`warm-stop`。 |
 
 ## 4. FSD 結構
@@ -94,3 +95,4 @@ interface PlazaSession { characterId: string; mapId: 'prontera_plaza'; nearNpcId
 | 2026-12-08 | 廣場與 NPC 使用語言 key，維持原有五語系文字。 | 把廣場、商店、寵物管理員、鐵匠與珠寶匠遷移至領域檔。 | [7e8b0d0](https://github.com/sugky7302/ro-survivors/commit/7e8b0d0cacb94b6cf0add5016040d86eb3bb868f) | 已完成（K3） |
 | 2026-12-08 | Esc 每次只關閉最上層視窗或提示。廣場沒有覆蓋層時才開啟設定。 | 沿用原作的關閉優先順序。由原生對話框處理城鎮、NPC 與共用確認框的關閉請求。 | 待提交 | 已實作（第 235 批） |
 | 2026-12-09 | 同步上游 1.3.0 的獵人獵鷹。 | 學會閃電衝擊的獵人會在肩上顯示獵鷹。部件跟隨角色方向及身體動作的頭部錨點。啟用減少動態效果時，獵鷹保持靜止。 | 待提交 | 已實作（第 297 批） |
+| 2026-12-09 | 同步上游 1.3.0 的特殊副本 NPC（原 Ms008）。 | 原作以遠端下載的活動頭像建立入口，單機改用既有的 `npc_counselor` 精靈。座標與方向照原作 -6、470、0。點擊後開啟隊長風格的雙欄選單。 | 待提交 | 已實作（第 298 批） |

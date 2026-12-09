@@ -1,0 +1,95 @@
+<ro-expedition-window [heading]="'stage.special.heading' | translate" [closeLabel]="'global.close' | translate"
+  (closed)="closed.emit()">
+  <div expeditionSide>
+    <div class="sd-note">{{ 'stage.special.note' | translate }}</div>
+    <nav class="stg-list" [attr.aria-label]="'stage.special.heading' | translate">
+      @for (entry of dungeons; track entry.id) {
+        <button type="button" class="stg-card" [class.sel]="entry.id === selected().id" [class.cleared]="claimed()"
+          [attr.aria-current]="entry.id === selected().id ? 'true' : null"
+          [attr.data-dungeon]="entry.id" (click)="select(entry.id)">
+          <span class="stg-face">
+            <ro-sprite-preview [sprite]="bossSprite(topBossId())" />
+          </span>
+          <span class="stg-card-info">
+            <b>{{ entry.nameKey | translate }}</b>
+            <small>{{ 'stage.special.bossCount' | translate: { n: bosses().length } }}</small>
+          </span>
+          <span class="sd-state">{{ stateKey() | translate }}</span>
+        </button>
+      }
+    </nav>
+  </div>
+
+  <div expeditionDetail>
+    <div class="stg-banner">
+      <img class="sd-banner-art" [src]="bannerUrl(selected())" alt="" (error)="onBannerError($event)" />
+      <div class="sd-banner-badges">
+        <span class="stg-banner-lv">{{ 'stage.special.bossCount' | translate: { n: bosses().length } }}</span>
+        <span class="sd-state" [class.sd-state-cleared]="claimed()">{{ stateKey() | translate }}</span>
+      </div>
+      <ro-sprite-preview class="stg-banner-mvp" [sprite]="bossSprite(topBossId())" [width]="144" [height]="166" />
+      <div class="stg-banner-text">
+        <h3>{{ selected().nameKey | translate }}</h3>
+        <p>{{ selected().subtitleKey | translate }}</p>
+      </div>
+    </div>
+
+    <section class="stg-sec">
+      <h4>{{ 'stage.special.rules' | translate }}</h4>
+      <ul class="sd-rules">
+        @for (ruleKey of selected().ruleKeys; track ruleKey) {
+          <li>{{ ruleKey | translate: { n: chestCost } }}</li>
+        }
+      </ul>
+    </section>
+
+    <section class="stg-sec">
+      <h4>{{ 'stage.special.prize' | translate }}</h4>
+      <div class="sd-prize">
+        <span class="sd-prize-art"><img [src]="prizeArt(selected())" alt="" /></span>
+        <span>
+          {{ selected().prizeKey | translate }}
+          @if (claimed()) {
+            <small class="sd-claimed">{{ selected().prizeClaimedKey | translate }}</small>
+          }
+        </span>
+      </div>
+    </section>
+
+    <section class="stg-sec">
+      <h4>{{ 'stage.special.bosses' | translate }}</h4>
+      <div class="sd-bosses">
+        @for (boss of bosses(); track boss.id + $index) {
+          <span class="sd-boss" [class.mvp]="boss.mvp" [attr.data-mob]="boss.id">
+            <ro-sprite-preview class="sd-boss-face" [sprite]="bossSprite(boss.id)" [width]="62" [height]="62" />
+            <span>
+              <b>{{ bossName(boss.id) }}</b>
+              <small>{{ bossType(boss.mvp) }} · {{ spawnTime(boss.t) }}</small>
+            </span>
+          </span>
+        } @empty {
+          <span>{{ 'stage.selector.yetToBeDiscovered' | translate }}</span>
+        }
+      </div>
+    </section>
+
+    <section class="stg-sec">
+      <h4>{{ 'stage.special.banking' | translate }}</h4>
+      <div class="sd-bank">
+        <button type="button" roButton size="small" [active]="bank() === 0" [attr.data-bank]="0"
+          [attr.aria-pressed]="bank() === 0" (click)="setBank(0)">{{ 'stage.special.bankInstant' | translate }}</button>
+        <button type="button" roButton size="small" [active]="bank() === 1" [attr.data-bank]="1"
+          [attr.aria-pressed]="bank() === 1" (click)="setBank(1)">{{ 'stage.special.bankSaved' | translate }}</button>
+      </div>
+      <small class="sd-bank-note">{{ 'stage.special.bankNote' | translate }}</small>
+    </section>
+  </div>
+
+  <ng-container expeditionFooter>
+    <button type="button" roButton (click)="closed.emit()">{{ 'global.close' | translate }}</button>
+    <span class="spacer"></span>
+    <button type="button" roButton variant="primary" data-action="enter" (click)="enter()">
+      {{ 'stage.special.enter' | translate }}
+    </button>
+  </ng-container>
+</ro-expedition-window>

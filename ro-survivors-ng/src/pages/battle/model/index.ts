@@ -117,6 +117,7 @@ export {
   rollDroppedGearInstance,
   rollMonsterDeathDrops,
   rollQualityIndex,
+  rollT3GearQuality,
   toPublicPickupState,
   updatePickups,
 } from './loot-system';

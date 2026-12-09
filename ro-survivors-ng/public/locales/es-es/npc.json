@@ -45,7 +45,8 @@
     "smith": "Hablar con el herrero",
     "stylist": "Hablar con el estilista",
     "tower": "Hablar con el guardián",
-    "vendor": "Hablar con el vendedor"
+    "vendor": "Hablar con el vendedor",
+    "special": "Hablar con la mazmorra"
   },
   "inventory": {
     "filter": {
@@ -133,7 +134,8 @@
     "smith": "Herrero Hollgrehenn",
     "stylist": "Estilista",
     "tower": "Guardián de la Torre",
-    "vendor": "Vendedor de minerales"
+    "vendor": "Vendedor de minerales",
+    "special": "Mazmorra especial"
   },
   "shop": {
     "category": {

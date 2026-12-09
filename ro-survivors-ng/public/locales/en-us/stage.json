@@ -128,5 +128,30 @@
     "cancel": "Cancel",
     "depart": "Set out",
     "save": "Save"
+  },
+  "special": {
+    "heading": "Special Dungeon",
+    "note": "Choose a special dungeon to challenge",
+    "available": "Available",
+    "cleared": "Cleared",
+    "bossCount": "Bosses {n}",
+    "rules": "Rules",
+    "prize": "Prize",
+    "bosses": "Bosses",
+    "banking": "Level-up banking",
+    "bankInstant": "Instant",
+    "bankSaved": "Banked",
+    "bankNote": "Banked keeps every level-up and chest choice until the end; instant stops at each one.",
+    "enter": "Enter",
+    "ms008": {
+      "name": "Ms008 Challenge",
+      "subtitle": "Ms008 dares you to defeat every Midgard boss at once.",
+      "rule1": "The first 45 seconds are porings, and elite porings drop chests worth {n} Zeny.",
+      "rule2": "After one minute every MVP and boss appears at once, spread over the map, and comes for you.",
+      "rule3": "No time limit, no difficulty settings, normal speed.",
+      "rule4": "No loot and no character EXP.",
+      "prize": "If every boss falls, a Baphomet Card [Prize] goes straight to your cards (one per save).",
+      "prizeClaimed": "Already earned on this save."
+    }
   }
 }

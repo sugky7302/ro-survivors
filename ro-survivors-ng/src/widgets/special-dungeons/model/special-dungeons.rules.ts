@@ -1,0 +1,86 @@
+/**
+ * 特殊副本（原 Ms008 NPC）選單的純資料與規則。
+ * 對齊上游 `main-B5fPZH1M.js` 的 `openSpecialDungeons`（commit `005e1cca`、`17c8c25e`）：
+ * 左側列出可挑戰的特殊副本，右側顯示橫幅、規則、獎品、全部頭目與升級累積選項。
+ * 目前只有 Ms008 的挑戰（單機場次 `mvp_arena`），線上組隊版本不移植。
+ */
+
+import { getSpecialStageById, type SpecialStageDefinition } from '@entities/stage';
+
+/** 單一特殊副本的顯示資料。 */
+export interface SpecialDungeonEntry {
+  /** 選單使用的副本識別碼（對齊原作 `ms008`）。 */
+  readonly id: string;
+  /** 實際進入的單機場次 ID。 */
+  readonly stageId: string;
+  /** 橫幅使用的關卡圖（原作 `arena.theme ?? 'prontera'`）。 */
+  readonly bannerStageId: string;
+  /** 副本名稱與副標的翻譯 key。 */
+  readonly nameKey: string;
+  readonly subtitleKey: string;
+  /** 規則條列的翻譯 key，依原作順序顯示。 */
+  readonly ruleKeys: readonly string[];
+  /** 獎品卡 ID（Baphomet Card）與其說明翻譯 key。 */
+  readonly prizeCardId: number;
+  readonly prizeKey: string;
+  readonly prizeClaimedKey: string;
+}
+
+/** 每個頭目在副本中的登場資訊；`mvp` 區分 MVP 與 Mini。 */
+export interface SpecialDungeonBoss {
+  readonly id: string;
+  readonly t: number;
+  readonly mvp: boolean;
+}
+
+/** 特殊副本的寶箱固定價格（原作 `arena.arena?.chestCost ?? 1`）。 */
+export const SPECIAL_DUNGEON_CHEST_COST = 1;
+
+/** 選單中的副本清單。目前只有 Ms008，後續副本可在此追加。 */
+export const SPECIAL_DUNGEONS: readonly SpecialDungeonEntry[] = [
+  {
+    id: 'ms008',
+    stageId: 'mvp_arena',
+    bannerStageId: 'prontera',
+    nameKey: 'stage.special.ms008.name',
+    subtitleKey: 'stage.special.ms008.subtitle',
+    ruleKeys: [
+      'stage.special.ms008.rule1',
+      'stage.special.ms008.rule2',
+      'stage.special.ms008.rule3',
+      'stage.special.ms008.rule4',
+    ],
+    prizeCardId: 94147,
+    prizeKey: 'stage.special.ms008.prize',
+    prizeClaimedKey: 'stage.special.ms008.prizeClaimed',
+  },
+];
+
+/** 依副本識別碼查詢選單資料。 */
+export function getSpecialDungeon(id: string): SpecialDungeonEntry | undefined {
+  return SPECIAL_DUNGEONS.find((entry) => entry.id === id);
+}
+
+/** 取得副本的場次定義；缺少定義時回傳 undefined。 */
+export function getSpecialDungeonStage(entry: SpecialDungeonEntry): SpecialStageDefinition | undefined {
+  return getSpecialStageById(entry.stageId);
+}
+
+/**
+ * 依場次定義列出全部頭目，Mini 在前、MVP 在後（對齊原作 `arena.bosses` 的顯示順序）。
+ * 沒有定義時回傳空陣列，讓畫面顯示「尚未公布」而不是壞掉。
+ */
+export function listSpecialDungeonBosses(entry: SpecialDungeonEntry): readonly SpecialDungeonBoss[] {
+  const stage = getSpecialDungeonStage(entry);
+  if (!stage) return [];
+  const mvpTime = stage.mvp?.t;
+  return [
+    ...stage.minis.map((boss) => ({ id: boss.id, t: boss.t ?? 0, mvp: false })),
+    ...(stage.mvp ? [{ id: stage.mvp.id, t: mvpTime ?? stage.runLength ?? 0, mvp: true }] : []),
+  ];
+}
+
+/** 依是否已領取獎品決定清單卡片狀態（對齊原作 `cleared` / `open`）。 */
+export function specialDungeonState(claimed: boolean): 'cleared' | 'open' {
+  return claimed ? 'cleared' : 'open';
+}

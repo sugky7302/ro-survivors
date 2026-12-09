@@ -45,7 +45,8 @@
     "smith": "Talk to the blacksmith",
     "stylist": "Talk to the stylist",
     "tower": "Talk to the guardian",
-    "vendor": "Talk to the merchant"
+    "vendor": "Talk to the merchant",
+    "special": "Talk to the special dungeon"
   },
   "inventory": {
     "filter": {
@@ -133,7 +134,8 @@
     "smith": "Hollgrehenn the Blacksmith",
     "stylist": "Stylist",
     "tower": "Tower Guardian",
-    "vendor": "Ore Merchant"
+    "vendor": "Ore Merchant",
+    "special": "Special Dungeon"
   },
   "shop": {
     "category": {

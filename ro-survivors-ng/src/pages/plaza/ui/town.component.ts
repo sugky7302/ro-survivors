@@ -37,7 +37,7 @@ import {
   towerMaximumFloor,
   upgradeTower,
 } from '@entities/tower';
-import { RunProgress, StoryRewardComponent, type StoryRewardChoice } from '@features/run-progress';
+import { MS008_PRIZE_UNLOCK, RunProgress, StoryRewardComponent, type StoryRewardChoice } from '@features/run-progress';
 import { buildPaperdollLook } from '@features/manage-cosmetics';
 import { MenuAudio } from '@features/settings';
 import { CHARACTER_STORAGE_KEY, CharacterRepository, hasHunterFalcon, normalizeCharacter, type Character } from '@entities/character';
@@ -79,12 +79,14 @@ import { NpcShopComponent } from '@widgets/npc-shop';
 import { PetKeeperComponent } from '@widgets/petkeeper';
 import { CosmeticsComponent } from '@widgets/cosmetics';
 import { AchievementsComponent } from '@widgets/achievements';
+import { SpecialDungeonsDialogComponent, type SpecialDungeonLaunch } from '@widgets/special-dungeons';
 import { warmAssets, stopWarmup } from '@shared/lib/pwa';
 
 const NPC_WINDOWS = {
   smith: 'smith', jeweler: 'jeweler', festival: 'festival', librarian: 'wiki',
   captain: 'stages', tower: 'tower', vendor: 'shop', petkeeper: 'petkeeper',
   stylist: 'cosmetics', chronicle: 'achievements', armory: 'armory', kafra: 'presets',
+  special: 'special',
 } as const;
 type TownWindow = (typeof NPC_WINDOWS)[keyof typeof NPC_WINDOWS] | 'character' | 'options' | 'suspended' | 'skip-story';
 
@@ -108,6 +110,7 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
     CharacterPanelComponent,
     LoadoutPresetsDialogComponent,
     OptionsComponent, NpcShopComponent, PetKeeperComponent, CosmeticsComponent, AchievementsComponent,
+    SpecialDungeonsDialogComponent,
     RoWindowComponent, RoButtonDirective, StoryRewardComponent, TranslatePipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -156,6 +159,10 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
               (playFestival)="launch($event.stageId, false, $event.useIncense)" (closed)="closeWindow()" />
           }
           @case ('wiki') { <ro-wiki-dialog (closed)="closeWindow()" /> }
+          @case ('special') {
+            <ro-special-dungeons-dialog [claimed]="specialPrizeClaimed()"
+              (entered)="enterSpecialDungeon($event)" (closed)="closeWindow()" />
+          }
           @case ('stages') {
             <ro-stage-select-dialog [character]="character" [gearScore]="gearScore()" [otherCharacters]="otherCharacters()"
               (launched)="launchStage($event)" (storySkipped)="openSkipStory($event.storyId)" (closed)="closeWindow()" />
@@ -254,6 +261,8 @@ export class TownComponent implements AfterViewInit, OnDestroy {
   protected readonly plazaNpcs = isFestivalActive()
     ? PLAZA_NPCS
     : PLAZA_NPCS.filter((npc) => npc.id !== 'festival');
+  /** 此存檔是否已領取特殊副本（Ms008）獎品；已領取時選單卡片顯示為已通關。 */
+  protected readonly specialPrizeClaimed = computed(() => this.stash().unlocks.includes(MS008_PRIZE_UNLOCK));
   protected readonly nearNpcId = signal<string | undefined>(undefined);
   /** 靠近 NPC 時的互動翻譯 key。 */
   protected readonly promptLabel = signal('plaza.hud.interact');
@@ -622,6 +631,11 @@ export class TownComponent implements AfterViewInit, OnDestroy {
 
   protected launchStage(event: StageLaunchEvent): void {
     this.launch(event.stageId, event.isStory);
+  }
+
+  /** 進入特殊副本：升級累積已寫入難度設定，這裡只負責轉場。 */
+  protected enterSpecialDungeon(event: SpecialDungeonLaunch): void {
+    this.launch(event.stageId);
   }
 
   protected enterTower(floor: number): void {

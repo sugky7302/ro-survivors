@@ -45,7 +45,8 @@
     "smith": "與鐵匠交談",
     "stylist": "與造型師交談",
     "tower": "與守護者交談",
-    "vendor": "與商人交談"
+    "vendor": "與商人交談",
+    "special": "與特殊副本交談"
   },
   "inventory": {
     "filter": {
@@ -133,7 +134,8 @@
     "smith": "鐵匠忽克連",
     "stylist": "造型師",
     "tower": "塔之守護者",
-    "vendor": "礦石商人"
+    "vendor": "礦石商人",
+    "special": "特殊副本"
   },
   "shop": {
     "category": {

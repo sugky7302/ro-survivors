@@ -40,6 +40,9 @@ export const PLAZA_NPCS: readonly PlazaNpc[] = [
   { id: 'tower', spriteId: 'npc_tower', nameKey: 'npc.names.tower', actionKey: 'npc.interact.tower', roX: -652, roZ: 408, direction: 7 },
   { id: 'armory', spriteId: 'npc_weapons', nameKey: 'npc.names.armory', actionKey: 'npc.interact.armory', roX: 362, roZ: 720, direction: 3 },
   { id: 'kafra', spriteId: 'npc_kafra', nameKey: 'npc.names.kafra', actionKey: 'npc.interact.kafra', roX: -362, roZ: 720, direction: 5 },
+  // 原作 `addAvatarNpc("event", ..., -6, 470, 0, ...)`：特殊副本（原 Ms008）入口。
+  // 原作使用線上下載的活動頭像，單機改用既有的顧問精靈，避免與遠征隊長共圖。
+  { id: 'special', spriteId: 'npc_counselor', nameKey: 'npc.names.special', actionKey: 'npc.interact.special', roX: -6, roZ: 470, direction: 0 },
 ];
 
 /** 依 id 查詢 NPC。 */

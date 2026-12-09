@@ -45,7 +45,8 @@
     "smith": "鍛冶屋と話す",
     "stylist": "スタイリストと話す",
     "tower": "守護者と話す",
-    "vendor": "商人と話す"
+    "vendor": "商人と話す",
+    "special": "特殊ダンジョンと話す"
   },
   "inventory": {
     "filter": {
@@ -133,7 +134,8 @@
     "smith": "鍛冶屋ホルグレン",
     "stylist": "スタイリスト",
     "tower": "タワーの守護者",
-    "vendor": "鉱石商人"
+    "vendor": "鉱石商人",
+    "special": "特殊ダンジョン"
   },
   "shop": {
     "category": {

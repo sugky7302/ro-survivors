@@ -10,7 +10,10 @@ import { getMonster, type MonsterTier } from '@entities/monster';
 import { CARD_DROP_RATE_BOSS, CARD_DROP_RATE_MOB } from './battle-constants';
 import { createMulberry32 } from './deterministic-rng';
 import { MONSTER_CARD_DROPS } from './battle-tables';
-import { rollDroppedGearInstance, rollMonsterDeathDrops, updatePickups, type PickupUpdateHost, type RuntimePickup } from './loot-system';
+import {
+  rollDroppedGearInstance, rollMonsterDeathDrops, rollT3GearQuality, updatePickups,
+  type PickupUpdateHost, type RuntimePickup,
+} from './loot-system';
 import type { RuntimeMonster } from './wave-spawner';
 
 function monster(defId: string, tier: MonsterTier): RuntimeMonster {
@@ -266,5 +269,70 @@ describe('updatePickups 拾取範圍與寶石吸附加成（原作 updateDrop @6
     const outside = pickup('jewel', RADIUS * 3.5 + 5);
     run(outside);
     expect(outside.magnetizing).toBe(false);
+  });
+});
+
+describe('Tier 3 裝備品質擲骰（上游 f08d6acb）', () => {
+  /** 以固定種子統計各品質出現次數。 */
+  function distribution(overrides: { minRarity?: number; discovery?: number; easy?: boolean; checks?: number } = {}) {
+    const { minRarity = 0, discovery = 0, easy = false, checks = 0 } = overrides;
+    const counts = new Array(6).fill(0);
+    const rng = createMulberry32(20261209);
+    for (let i = 0; i < 4000; i++) counts[rollT3GearQuality(minRarity, discovery, easy, checks, rng)]!++;
+    return counts;
+  }
+
+  it('沒有詞條時不會出現低於最低可掉落階級的品質，也不產生聖物', () => {
+    // 一般怪物最低為普通，一般難度把該階級權重壓到 0.6 倍但仍會出現。
+    const normal = distribution();
+    expect(normal[0]).toBeGreaterThan(0);
+    expect(normal[5]).toBe(0);
+    // 小頭目最低為優秀、MVP 最低為稀有；更低階級完全不計權重。
+    const mini = distribution({ minRarity: 1 });
+    expect(mini[0]).toBe(0);
+    expect(mini[5]).toBe(0);
+    const boss = distribution({ minRarity: 2 });
+    expect(boss[0] + boss[1]).toBe(0);
+    expect(boss[5]).toBe(0);
+  });
+
+  it('兩個以上 Tier 3 詞條才會出現聖物，且詞條越多聖物越多', () => {
+    expect(distribution({ checks: 1 })[5]).toBe(0);
+    const two = distribution({ checks: 2 })[5]!;
+    const four = distribution({ checks: 4 })[5]!;
+    expect(two).toBeGreaterThan(0);
+    expect(four).toBeGreaterThan(two);
+  });
+
+  it('每個詞條提高傳說比例', () => {
+    const none = distribution()[4]!;
+    const checks = distribution({ checks: 4 })[4]!;
+    expect(checks).toBeGreaterThan(none);
+  });
+
+  it('簡易模式不使用詞條加成，聖物維持零', () => {
+    const easy = distribution({ easy: true, checks: 4 });
+    expect(easy[5]).toBe(0);
+    // 簡易模式壓低史詩與傳說，將權重讓給較低階級。
+    expect(easy[3]).toBeLessThan(distribution({ checks: 4 })[3]!);
+  });
+
+  it('探索度提高高階品質比例', () => {
+    const low = distribution();
+    const high = distribution({ discovery: 3 });
+    expect(high[4]! + high[3]!).toBeGreaterThan(low[4]! + low[3]!);
+  });
+
+  it('Tier 3 關卡的裝備掉落改用新擲骰，Tier 1／2 維持原規則', () => {
+    const def = getMonster('poring')!;
+    const normal = { ...monster('poring', 'normal'), def };
+    const gearQualities = (stageTier: 1 | 2 | 3) => Array.from({ length: 200 }, (_, index) => rolls({
+      monster: normal, stageTier, rng: createMulberry32(index + 1), nextPickupId: () => index,
+    }).pickups.filter(({ kind }) => kind === 'gear').map(({ quality }) => quality ?? 0)).flat();
+    const tier3 = gearQualities(3);
+    expect(tier3.every((quality) => quality >= 0 && quality <= RarityIndex.Relic)).toBe(true);
+    expect(tier3.length).toBeGreaterThan(0);
+    // Tier 1 的一般怪物仍使用舊權重表，不會出現聖物。
+    expect(gearQualities(1).every((quality) => quality <= RarityIndex.Legendary)).toBe(true);
   });
 });

@@ -7,7 +7,7 @@
 import { MonsterTier } from '@entities/monster';
 import type { GearInstance } from '@entities/account-stash';
 import { getExpandedMonsterCardDrop, listExpandedGenericDropCards } from '@entities/card';
-import { calculateFinalDropMult, type DifficultyConfig } from '@entities/difficulty';
+import { calculateFinalDropMult, countTier3Modifiers, TIER3_MODIFIER_MIN_STAGE_TIER, type DifficultyConfig } from '@entities/difficulty';
 import {
   AFFIX_SLOTS_BY_RARITY,
   rollForgePilot,
@@ -20,10 +20,10 @@ import {
   getEquipmentById,
   getOffensiveAffixPool,
   getLegacyDropAffixValue,
+  RarityIndex,
   type GearAffix,
   type ItemTier,
   type PrimaryAffixStat,
-  type RarityIndex,
 } from '@entities/item';
 import {
   JEWEL_EASY_MODE_DROP_CHANCE,
@@ -164,6 +164,78 @@ export function rollQualityIndex(
   return Math.min(4, Math.max(0, minRarity)) as RarityIndex;
 }
 
+/** Tier 3 關卡裝備品質的基礎權重（對齊原作 `rollT3GearQuality` 的 `w`）。 */
+const T3_GEAR_WEIGHTS: readonly number[] = [55, 25, 13, 6.6, 1.5, 0];
+/** 簡易模式對較高階級的保留比例（對齊原作 `keep` 表）。 */
+const T3_EASY_KEEP: readonly number[] = [1, 1, 1, 0.7, 0.33, 0.33];
+/** 兩次以上 Tier 3 詞條時開啟聖物的基礎比例，依最低可掉落階級選用。 */
+const T3_RELIC_SHARE: readonly number[] = [0.01, 0.02, 0.03];
+
+/**
+ * Tier 3 關卡的裝備品質擲骰（對齊原作 `rollT3GearQuality`，上游 commit `f08d6acb`）。
+ * 一般難度會壓低最低可掉落階級；每一個 Tier 3 詞條追加 50% 傳說權重；
+ * 兩個以上詞條開放聖物，權重從現有總量中扣除，維持總權重不變。
+ * 簡易模式不使用詞條加成，並把史詩與傳說的權重依比例讓給較低階級。
+ */
+export function rollT3GearQuality(
+  minRarity: number,
+  discovery: number,
+  easyMode: boolean,
+  checks: number,
+  rng: () => number,
+): RarityIndex {
+  const minimum = Math.max(0, Math.min(RarityIndex.Relic, Math.trunc(minRarity)));
+  const modifierChecks = easyMode ? 0 : Math.max(0, Math.trunc(checks));
+  const raw = Math.max(0, discovery);
+  const scaled = raw / (1 + raw);
+  const weights = T3_GEAR_WEIGHTS.map((weight, tier) => (tier >= minimum ? weight * (1 + scaled) ** tier : 0));
+  // 從最低階級往上扣除，讓新增的聖物權重來自既有總量。
+  const take = (amount: number): void => {
+    let remaining = amount;
+    for (let tier = 0; tier < RarityIndex.Legendary && remaining > 0; tier++) {
+      const cut = Math.min(weights[tier] ?? 0, remaining);
+      weights[tier] = (weights[tier] ?? 0) - cut;
+      remaining -= cut;
+    }
+  };
+  if (!easyMode) {
+    weights[minimum] = (weights[minimum] ?? 0) * (minimum >= 2 ? 0.9 : minimum === 1 ? 0.75 : 0.6);
+  }
+  if (modifierChecks > 0) {
+    take((weights[RarityIndex.Legendary] ?? 0) * 0.5 * modifierChecks);
+    weights[RarityIndex.Legendary] = (weights[RarityIndex.Legendary] ?? 0) * (1 + 0.5 * modifierChecks);
+  }
+  if (modifierChecks >= 2) {
+    const total = weights.reduce((sum, weight) => sum + weight, 0);
+    const relic = total * (T3_RELIC_SHARE[Math.min(minimum, 2)] ?? 0)
+      * (modifierChecks - 1) * (1 + 4 * scaled);
+    take(relic);
+    weights[RarityIndex.Relic] = relic;
+  }
+  if (easyMode) {
+    let lost = 0;
+    let kept = 0;
+    for (let tier = 0; tier < weights.length; tier++) {
+      const keep = T3_EASY_KEEP[tier] ?? 1;
+      if (keep < 1) lost += (weights[tier] ?? 0) * (1 - keep);
+      else kept += weights[tier] ?? 0;
+    }
+    if (lost > 0 && kept > 0) {
+      const lift = (kept + lost) / kept;
+      for (let tier = 0; tier < weights.length; tier++) {
+        const keep = T3_EASY_KEEP[tier] ?? 1;
+        weights[tier] = (weights[tier] ?? 0) * (keep < 1 ? keep : lift);
+      }
+    }
+  }
+  let pick = rng() * weights.reduce((sum, weight) => sum + weight, 0);
+  for (let tier = 0; tier < weights.length; tier++) {
+    pick -= weights[tier] ?? 0;
+    if (pick < 0) return tier as RarityIndex;
+  }
+  return minimum as RarityIndex;
+}
+
 /** 依品質與關卡階級產生完整 GearInstance（對齊 `WJ`） */
 export function rollDroppedGearInstance(params: {
   readonly uid: string;
@@ -173,7 +245,7 @@ export function rollDroppedGearInstance(params: {
   readonly itemLevel: number;
   readonly rng: () => number;
 }): GearInstance {
-  const clampedQuality = Math.max(0, Math.min(QUALITY_LEGENDARY, Math.round(params.quality))) as RarityIndex;
+  const clampedQuality = Math.max(0, Math.min(RarityIndex.Relic, Math.round(params.quality))) as RarityIndex;
   const pilot = rollForgePilot({
     uid: params.uid, itemId: params.itemId, quality: clampedQuality, cards: [],
     refine: 0, ilvl: params.itemLevel, tier: params.tier,
@@ -357,8 +429,10 @@ export function rollMonsterDeathDrops(input: MonsterDropInput): MonsterDropResul
   // 原作 main @636136 先完成所有裝備輪，再逐輪擲綠寶石。
   const lootRolls = isBoss ? Math.max(1, monster.def.lootRolls ?? 1) : 1;
 
-  // 3. 裝備掉落（QX + qi）
+  // 3. 裝備掉落（QX + qi）。Tier 3 關卡改用專屬品質擲骰（上游 `f08d6acb`）。
   if (!suppressSpecialLoot) {
+    const t3Loot = stageTier >= TIER3_MODIFIER_MIN_STAGE_TIER;
+    const t3Checks = t3Loot ? countTier3Modifiers(difficulty) : 0;
     const gearTable = MONSTER_GEAR_DROPS[PYRAMID_GEAR_SOURCES[monster.defId] ?? monster.defId] ?? [];
     const minQuality = isMvp ? QUALITY_RARE : isBoss ? QUALITY_UNCOMMON : 0;
     for (let roll = 0; roll < lootRolls; roll++) {
@@ -367,7 +441,9 @@ export function rollMonsterDeathDrops(input: MonsterDropInput): MonsterDropResul
         const isWeaponOrMagic = Boolean(def?.base?.atk || def?.base?.matk);
         const chance = gearDropRate(entry.rate, isBoss, isWeaponOrMagic) * dropMult;
         if (rng() < chance) {
-          const quality = rollQualityIndex(minQuality, input.discovery, easyMode, rng);
+          const quality = t3Loot
+            ? rollT3GearQuality(minQuality, input.discovery, easyMode, t3Checks, rng)
+            : rollQualityIndex(minQuality, input.discovery, easyMode, rng);
           pushPickup('gear', (rng() - 0.5) * 70, 10 + rng() * 20, 0, {
             itemId: entry.id,
             quality,

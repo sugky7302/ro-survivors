@@ -23,6 +23,7 @@ import { bestClearedTowerFloor, createTowerProgress, readTowerProgress, recordTo
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { PROMOTION_TRIAL_MATERIAL, promotionTrialGear } from './promotion-trial';
 import { grantRuneVictory } from './rune-rewards';
+import { grantMs008Prize } from './ms008-prize';
 import { storyPayout, type StoryRewardChoice } from './story-rewards';
 
 /** 本場結算資料。剩餘場內 Zeny 以整數匯入共用錢包。 */
@@ -190,12 +191,15 @@ export class RunProgress {
     const rewarded = regularStage && rewards.settleId && rewards.win && !rewards.skipped
       ? grantRuneVictory(stash, rewards.settleId, regularStage.id, regularStage.tier,
           stageFinalBoss !== undefined && Boolean(rewards.mvps?.includes(stageFinalBoss))) : stash;
+    // 單機通關 Ms008 特殊副本後直接發放 Baphomet Card，每個存檔限領一次。
+    const ms008Stash = rewards.win && stage === 'mvp_arena' && !rewards.skipped && !rewards.cheated
+      ? grantMs008Prize(rewarded, savedCharacter).stash : rewarded;
     const trialGear = trial === 'gear' && payout?.promotion ? [promotionTrialGear(payout.promotion).item] : [];
     const gear = [...rewards.gear, ...(payout?.gear ?? []), ...trialGear].flatMap((entry) => {
       const item = gearFromRun(entry);
       return item ? [{ ...item, uid: globalThis.crypto.randomUUID(), isNew: true }] : [];
     });
-    const cards = { ...stash.cards };
+    const cards = { ...ms008Stash.cards };
     for (const id of rewards.cards) {
       if (Number.isSafeInteger(id) && id >= 0) cards[id] = (cards[id] ?? 0) + 1;
     }
@@ -224,7 +228,7 @@ export class RunProgress {
     entries.set(ACCOUNT_STASH_STORAGE_KEY, JSON.stringify({
       ...rewarded, inventory: [...stash.inventory, ...gear], cards, jewels, materials, kafra: stash.kafra + (rewards.kafra ?? 0),
       ...(zeny > 0 && { zeny }),
-      unlocks: [...new Set(story === 'sunken_story' ? [...stash.unlocks, 'gunslinger'] : stash.unlocks)],
+      unlocks: [...new Set(story === 'sunken_story' ? [...ms008Stash.unlocks, 'gunslinger'] : ms008Stash.unlocks)],
     }));
     if (rewards.eggs.length || updatedCharacter.pet) {
       const pets = parsePetCollection(readProgressValue(this.storage, PET_STORAGE_KEY));

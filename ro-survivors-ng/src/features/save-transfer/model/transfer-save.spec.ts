@@ -237,3 +237,27 @@ describe('v1 存檔傳輸', () => {
     expect(createTransferSave(imported, now)).toEqual(old);
   });
 });
+
+describe('Ms008 特殊副本獎品的存檔往返', () => {
+  const accountKey = 'ro-survivors.account.v1';
+
+  it('相容匯出與完整備份都保留帳號解鎖，重新匯入後不能重領', () => {
+    const entries = new Map<string, string>([
+      [SAVE_CHARACTERS_KEY, JSON.stringify([legacyCharacter])],
+      [accountKey, JSON.stringify({ cards: { 4001: 2 }, unlocks: ['ms008-prize'] })],
+    ]);
+    const source = memory(entries);
+    for (const save of [createTransferSave(source, now), createFullTransferSave(source, now)]) {
+      const imported = readTransferSave(JSON.stringify(save));
+      const account = imported.data[accountKey] as { unlocks?: readonly string[]; cards?: Record<string, number> };
+      expect(account.unlocks).toContain('ms008-prize');
+      expect(account.cards?.['94147']).toBeUndefined();
+
+      // 匯入同一份存檔後，領取狀態仍在，因此再次通關不會重發獎品。
+      const target = memory(new Map());
+      transferBackup(target, imported, now, () => undefined);
+      const stored = JSON.parse(target.read(accountKey)!) as { unlocks?: readonly string[] };
+      expect(stored.unlocks).toContain('ms008-prize');
+    }
+  });
+});
