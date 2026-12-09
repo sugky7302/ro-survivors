@@ -105,4 +105,4 @@ interface HudState {
 | 2026-12-08 | 消除戰鬥 HUD 的元件樣式預算警告。在 1280×800、1216×650、390×680 維持逐像素相同。 | Angular 版依 8 kB 元件樣式預算精簡 CSS。保留既有 HUD 版面。 | [125f5b2](https://github.com/sugky7302/ro-survivors/commit/125f5b2bfed32247acd02e1a61d463d28c9aa906) | 已完成（第 219 批） |
 | 2026-12-08 | 第 217 批的角色資訊按鈕讓 `battle-hud.component.css` 回到 8.48 kB，再次超出 8 kB 元件樣式預算。 | 不調高預算：按鈕獨立成 `battle-hud-stats-button` 元件、狀態列／血條文字／天氣以外的 HUD chrome 搬到全域樣式，並移除與全域重複的宣告。DOM 結構不變（按鈕元件 host 用 `display: contents`），三個視窗尺寸逐像素相同。 | [bcb411f](https://github.com/sugky7302/ro-survivors/commit/bcb411fb30a53abdb786c73435178a22bdeebce7) | 已完成 |
 | 2026-12-08 | 遷移戰鬥 HUD、升級選單、暫停、結算、公告、提示及聊天紀錄。 | 使用領域語言 key，五語系顯示沿用原值。靜態資料與舊快照的既有名稱在顯示時轉為 key。 | 第 243 批補丁 | 已交件（K5） |
-| 2026-12-09 | 角色資訊的傷害加成改以 0% 為不增不減，低於原本時顯示負值。 | 傷害加成列減去 100% 基準後顯示相對加成，例如 115% 顯示為 15%。負值以紅色標示，其餘列不變。 | 待提交 | 進行中 |
+| 2026-12-09 | 角色資訊的傷害加成改以 0% 為不增不減，低於原本時顯示負值。 | 傷害加成列減去 100% 基準後顯示相對加成，例如 115% 顯示為 15%。負值以紅色標示，其餘列不變。 | [6b0905d](https://github.com/sugky7302/ro-survivors/commit/6b0905d8f2eb43ec7d55f3b555c7feac9d4057c8) | 已完成 |
