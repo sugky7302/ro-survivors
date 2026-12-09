@@ -16,9 +16,27 @@ export interface BattleStatRowView {
   readonly unit: 'flat' | 'percent';
 }
 
+/** 攻擊速度（ASPD）列的四欄顯示值；`base + gear + run === total`。 */
+export interface BattleAttackSpeedRowView {
+  /** 角色自帶的 ASPD 與每秒次數，例如「190（5 次/s）」。 */
+  readonly base: string;
+  /** 裝備造成的 ASPD 差值，例如「+3」。 */
+  readonly gear: string;
+  /** 局內加成造成的 ASPD 差值。 */
+  readonly run: string;
+  /** 戰鬥實際使用的 ASPD 與每秒次數。 */
+  readonly total: string;
+  /** 裝備差值是否為負（顯示紅色）。 */
+  readonly gearNegative?: boolean;
+  /** 局內差值是否為負（顯示紅色）。 */
+  readonly runNegative?: boolean;
+}
+
 /** 角色資訊視窗的完整顯示資料。 */
 export interface BattleStatWindowView {
   readonly rows: readonly BattleStatRowView[];
+  /** 攻擊速度（ASPD）列，沒有普攻槽時省略。 */
+  readonly attackSpeed?: BattleAttackSpeedRowView;
   /** 不分來源相加的實際速度與機率分布。 */
   readonly metrics?: readonly { readonly label: string; readonly value: string }[];
   /** 角色名稱與職業，顯示在視窗副標。 */

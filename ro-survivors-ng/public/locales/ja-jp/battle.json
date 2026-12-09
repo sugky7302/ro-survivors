@@ -41,7 +41,10 @@
     "speedMult": "移動速度",
     "pickupRadius": "回収範囲",
     "flee": "回避",
-    "doubleChance": "二重詠唱率"
+    "doubleChance": "二重詠唱率",
+    "attackSpeed": "ASPD",
+    "attackSpeedValue": "{aspd}（{rate} 回/s）",
+    "attackSpeedOverflow": "{value} | 通常攻撃 {multiplier}x"
   },
   "overflow": {
     "basicCritical": "クリティカル効率",
@@ -57,7 +60,8 @@
     "multicastYield": "二重詠唱効率",
     "castCount": "{count} 回 {chance}",
     "expectedCasts": "期待発動回数",
-    "casts": "{count} 回"
+    "casts": "{count} 回",
+    "criticalYield": "クリティカル効率"
   },
   "ui": {
     "starterGear": "初期装備",

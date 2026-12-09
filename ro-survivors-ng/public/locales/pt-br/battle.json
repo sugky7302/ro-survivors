@@ -41,7 +41,10 @@
     "speedMult": "Velocidade",
     "pickupRadius": "Coleta",
     "flee": "Esquiva",
-    "doubleChance": "Taxa de conjuração dupla"
+    "doubleChance": "Taxa de conjuração dupla",
+    "attackSpeed": "ASPD",
+    "attackSpeedValue": "{aspd} ({rate}/s)",
+    "attackSpeedOverflow": "{value} | básico {multiplier}x"
   },
   "overflow": {
     "basicCritical": "Rendimento de crítico",
@@ -57,7 +60,8 @@
     "multicastYield": "Rendimento de conjuração dupla",
     "castCount": "{count} conjurações {chance}",
     "expectedCasts": "Conjurações esperadas",
-    "casts": "{count}"
+    "casts": "{count}",
+    "criticalYield": "Rendimento de crítico"
   },
   "ui": {
     "starterGear": "equipamento inicial",

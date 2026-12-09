@@ -71,6 +71,7 @@ export type {
 } from './damage-pipeline';
 export {
   applySkillUpgrade,
+  basicAttackOverflowForStats,
   computeEffectiveSkillMod,
   computeSkillCooldownMs,
   createRuntimeSkillSlot,

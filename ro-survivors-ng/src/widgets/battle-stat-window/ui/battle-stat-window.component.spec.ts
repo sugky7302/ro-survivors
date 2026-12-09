@@ -54,6 +54,29 @@ describe('戰鬥角色資訊視窗', () => {
     expect(metric.textContent).toContain('7.14 次／秒');
   });
 
+  it('攻擊速度列顯示 ASPD（每秒次數）與裝備、局內差值', async () => {
+    const { root } = await openWindow({
+      ...view,
+      attackSpeed: { base: '185（3.33 次/s）', gear: '+2', run: '+3', total: '190（5 次/s）' },
+    });
+    const row = root.querySelector<HTMLElement>('tr[data-stat="attackSpeed"]')!;
+    expect(row.querySelector('th')?.textContent?.trim()).toBe('ASPD');
+    expect([...row.querySelectorAll('td')].map((td) => td.textContent?.trim()))
+      .toEqual(['185（3.33 次/s）', '+2', '+3', '190（5 次/s）']);
+    expect(row.querySelectorAll('td.negative')).toHaveLength(0);
+  });
+
+  it('攻擊速度差值為負時顯示紅色負值', async () => {
+    const { root } = await openWindow({
+      ...view,
+      attackSpeed: { base: '190（5 次/s）', gear: '−3', gearNegative: true, run: '0', total: '187（3.85 次/s）' },
+    });
+    const row = root.querySelector<HTMLElement>('tr[data-stat="attackSpeed"]')!;
+    const cells = [...row.querySelectorAll('td')];
+    expect(cells[1]?.textContent?.trim()).toBe('−3');
+    expect(cells[1]?.classList.contains('negative')).toBe(true);
+  });
+
   it('內容可捲動，關閉鈕送出 close', async () => {
     const { fixture, root } = await openWindow();
     const close = vi.fn();

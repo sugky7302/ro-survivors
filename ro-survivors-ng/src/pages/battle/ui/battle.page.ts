@@ -94,6 +94,7 @@ import {
 } from '../model/battle-view-builders';
 import { buildPlayerStatusHud } from '../model/player-status-hud';
 import { formatCriticalYield, formatDoubleCastYield } from '../model/battle-stat-breakdown';
+import { formatAttackSpeedTotal } from '../model/attack-speed';
 import { battleChestCost } from '../model/battle-constants';
 import { buildChestSlots } from '../model/chest-slots.rules';
 import { StoryController, type StoryCommand, type StoryMap } from '../model/story/story-controller';
@@ -107,7 +108,7 @@ import { BattleShortcutsComponent } from './battle-shortcuts.component';
 import { DemoBarComponent } from './demo-bar.component';
 import { LevelUpPickerComponent, type PickerChoiceView, type PickerView } from '@widgets/level-up-picker';
 import {
-  BattleStatWindowComponent, type BattleStatRowView, type BattleStatWindowView,
+  BattleStatWindowComponent, type BattleAttackSpeedRowView, type BattleStatRowView, type BattleStatWindowView,
 } from '@widgets/battle-stat-window';
 import { BattleHudComponent, type BattleHudView } from '@widgets/battle-hud';
 import {
@@ -1602,7 +1603,12 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       rows.push({ label: effect.label, value });
     }
     if (info.overflow) {
-      rows.push(...this.buildOverflowRows(info.overflow, locale));
+      // 普攻提示沿用角色資訊的 ASPD 格式（有溢出才補普攻倍率）。
+      const basic = id.startsWith('atk_');
+      rows.push(...this.buildOverflowRows(
+        info.overflow, locale, basic ? 'battle.overflow.basicCritical' : 'battle.overflow.criticalYield', true,
+        basic ? this.attackSpeedTotalText() : undefined,
+      ));
       return rows;
     }
     if (crit > 0) rows.push({ label: 'battle.ui.critical', value: percent(crit) });
@@ -1612,74 +1618,46 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     return rows;
   }
 
-  /** 讓技能提示與角色視窗共用相同的有效機率、倍率和次數格式；角色視窗以 yieldFormat 顯示效益格式。 */
+  /**
+   * 角色資訊視窗與技能提示共用的機率、倍率格式（使用者 2026-12-09 統一）。
+   *
+   * 暴擊與雙重詠唱都只列機率大於 0 的階級，以「倍率x．機率%」由低階到高階呈現；
+   * 技能提示另外保留暴擊率與雙重詠唱率的原始文字，角色資訊視窗則由上面的四欄分項呈現。
+   * 普攻提示在已有攻擊速度列時沿用 ASPD 格式，有溢出才補上實際普攻傷害倍率。
+   */
   private buildOverflowRows(
     overflow: NonNullable<BattleSkillTooltipStats['overflow']>,
     locale: string,
-    criticalLabel = 'battle.overflow.critical',
-    yieldFormat = false,
+    criticalLabel: string,
+    includeChanceRows = true,
+    attackSpeed?: string,
   ): SkillTooltipRow[] {
     const format = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format;
-    const percent = (chance: number) => format(chance * 100) + '%';
     const rows: SkillTooltipRow[] = [];
 
-    if (yieldFormat) {
-      rows.push({
-        label: criticalLabel,
-        value: formatCriticalYield(overflow.critChance, overflow.critMultiplier, locale),
-      });
-    } else {
-      const critical = overflowOutcomes(overflow.critChance).map(({ count, chance }) =>
-        count === 0
-          ? this.translate.translate('battle.overflow.normalHit', { chance: percent(chance) })
-          : this.translate.translate('battle.overflow.criticalTier', {
-            tier: format(count), chance: percent(chance),
-            multiplier: format(overflowCriticalMultiplier(count, overflow.critMultiplier)),
-          }),
-      );
-      rows.push({
-        label: criticalLabel,
-        value: this.translate.translate('battle.overflow.distribution', {
-          raw: percent(overflow.critChance), outcomes: critical.join(' · '),
-        }),
-      });
+    rows.push({
+      label: criticalLabel,
+      value: formatCriticalYield(overflow.critChance, overflow.critMultiplier, locale),
+    });
+    if (includeChanceRows) {
+      rows.push({ label: 'battle.stats.critChance', value: format(overflow.critChance * 100) + '%' });
     }
 
-    if (overflow.attack) {
-      rows.push({
-        label: 'battle.overflow.attackRate',
-        value: this.translate.translate('battle.overflow.perSecond', { rate: format(overflow.attack.attacksPerSecond) }),
-      }, {
-        label: 'battle.overflow.attackDamage',
-        value: '×' + format(overflow.attack.damageMultiplier),
-      });
+    if (attackSpeed !== undefined) {
+      rows.push({ label: 'battle.stats.attackSpeed', value: attackSpeed });
     }
 
     if (overflow.doubleChance !== undefined) {
-      const amounts = overflowOutcomes(overflow.doubleChance, 3);
-      if (yieldFormat) {
-        rows.push({
-          label: 'battle.overflow.multicastYield',
-          value: formatDoubleCastYield(overflow.doubleChance, locale),
-        });
-      } else {
-        const casts = amounts.map(({ count, chance }) =>
-          this.translate.translate('battle.overflow.castCount', { count: format(1 + count), chance: percent(chance) }));
-        rows.push({
-          label: 'battle.overflow.multicast',
-          value: this.translate.translate('battle.overflow.distribution', {
-            raw: percent(overflow.doubleChance), outcomes: casts.join(' · '),
-          }),
-        });
-      }
-      const expected = amounts.reduce((sum, { count, chance }) => sum + (1 + count) * chance, 0);
       rows.push({
-        label: 'battle.overflow.expectedCasts',
-        value: this.translate.translate('battle.overflow.casts', { count: format(expected) }),
+        label: 'battle.overflow.multicastYield',
+        value: formatDoubleCastYield(overflow.doubleChance, locale),
       });
+      if (includeChanceRows) {
+        rows.push({ label: 'battle.stats.doubleChance', value: format(overflow.doubleChance * 100) + '%' });
+      }
     } else {
       rows.push({
-        label: yieldFormat ? 'battle.overflow.multicastYield' : 'battle.overflow.multicast',
+        label: 'battle.overflow.multicastYield',
         value: this.translate.translate('battle.overflow.unavailable'),
       });
     }
@@ -1863,14 +1841,58 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     const basic = state.player.skills.find((slot) => slot.isBasic);
     const overflow = state.overflowRules && basic ? simulator.getSkillTooltipStats(basic.id)?.overflow : undefined;
     const job = getJob(state.player.promotionId ?? state.player.jobId);
+    const attackSpeed = this.buildAttackSpeedRow(simulator);
     return {
       rows,
+      ...(attackSpeed && { attackSpeed }),
       ...(overflow && { metrics: this.buildOverflowRows(
-        overflow, formatLocale(this.translate.locale(), 'interface'), 'battle.overflow.basicCritical', true,
+        overflow, formatLocale(this.translate.locale(), 'interface'), 'battle.overflow.basicCritical', false,
       ) }),
       characterName: state.player.name,
       jobLabel: job ? this.translate.t(job.statWindowNameKey) : state.player.jobId,
       level: state.player.level,
+    };
+  }
+
+  /**
+   * 組出攻擊速度（ASPD）四欄顯示值。
+   *
+   * 總計與角色自帶顯示「ASPD（每秒次數）」，裝備與局內欄顯示 ASPD 差值；
+   * 差值由各階段的實際普攻間隔換算，四捨五入誤差留在局內欄。
+   */
+  private buildAttackSpeedRow(simulator: BattleSimulator): BattleAttackSpeedRowView | null {
+    const breakdown = simulator.attackSpeedBreakdown();
+    if (!breakdown) return null;
+    return this.attackSpeedRowView(breakdown);
+  }
+
+  /** 以目前戰鬥值組出「ASPD（每秒次數） | 普攻 Nx」的總計文字；沒有普攻時回傳 undefined。 */
+  private attackSpeedTotalText(): string | undefined {
+    const breakdown = this.simulator?.attackSpeedBreakdown();
+    return breakdown ? this.attackSpeedRowView(breakdown).total : undefined;
+  }
+
+  /** 把攻擊速度分項換成顯示文字（角色資訊視窗與普攻提示共用）。 */
+  private attackSpeedRowView(breakdown: NonNullable<ReturnType<BattleSimulator['attackSpeedBreakdown']>>): BattleAttackSpeedRowView {
+    const locale = formatLocale(this.translate.locale(), 'interface');
+    // 每秒次數最多一位小數；普攻溢出倍率沿用既有數字格式（最多兩位小數）。
+    const rate = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+    const multiplier = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
+    const value = (aspd: number, attacksPerSecond: number) => this.translate.translate('battle.stats.attackSpeedValue', {
+      aspd,
+      rate: rate.format(attacksPerSecond),
+    });
+    const delta = (change: number) => (change > 0 ? '+' : change < 0 ? '−' : '') + Math.abs(change);
+    const { row, baseAttacksPerSecond, attacksPerSecond, overflowDamageMultiplier } = breakdown;
+    const total = value(row.total, attacksPerSecond);
+    return {
+      base: value(row.base, baseAttacksPerSecond),
+      gear: delta(row.gear),
+      gearNegative: row.gear < 0,
+      run: delta(row.run),
+      runNegative: row.run < 0,
+      total: formatAttackSpeedTotal(total, overflowDamageMultiplier,
+        (key, args) => this.translate.translate(key, args), (value) => multiplier.format(value)),
     };
   }
 

@@ -151,6 +151,7 @@ import {
   type BattleSimulator,
   type BattleSkillDamageEntry,
   type BattleSkillUpgradeEntry,
+  type BattlePlayerStats,
   type BattleStatBreakdownRow,
   type PickerEffectPreview,
   type BattleState,
@@ -224,12 +225,15 @@ import {
   computeBattleStats,
   queryTalentExt,
 } from './player-init';
-import { buildBattleStatBreakdown } from './battle-stat-breakdown';
+import { buildBattleStatBreakdown, computeStatStages } from './battle-stat-breakdown';
 import {
   type RuntimeSkillSlot,
   type SkillExecutionHost,
   type SkillTargetRef,
   applySkillUpgrade,
+  basicAttackOverflowForStats,
+  getActiveSkillSpec,
+  computeEffectiveSkillMod,
   counterPlayerHit,
   createRuntimeSkillSlot,
   executeActiveSkill,
@@ -239,6 +243,7 @@ import {
   tickSkillSlot,
   toPublicSkillSlot,
 } from './skill-executor';
+import { buildAttackSpeedRow, attacksPerSecondFromIntervalMs, type AttackSpeedRow } from './attack-speed';
 import {
   MONSTER_HURT_ANIMATION_MS,
   type RuntimeMonster,
@@ -2642,6 +2647,58 @@ export class DefaultBattleSimulator implements BattleSimulator {
       expandedContent: this.expandedContent,
       battleStats: this.stats,
     });
+  }
+
+  /**
+   * 角色資訊視窗的攻擊速度分項（使用者 2026-12-09）。
+   *
+   * 以普攻間隔換算 ASPD：角色自帶與裝備階段重跑 `computeBattleStats()`，
+   * 總計直接取戰鬥實際使用的普攻間隔，因此畫面顯示的 ASPD 就是戰鬥值。
+   * 沒有普攻槽或未啟用溢出規則時回傳 null。
+   */
+  attackSpeedBreakdown(): {
+    readonly row: AttackSpeedRow;
+    readonly baseAttacksPerSecond: number;
+    readonly attacksPerSecond: number;
+    /** 逾時普攻換來的傷害倍率；未溢出時省略。 */
+    readonly overflowDamageMultiplier?: number;
+  } | null {
+    const basic = this.skills.find((slot) => slot.isBasic);
+    const spec = basic ? getActiveSkillSpec(basic.id) : undefined;
+    if (!basic || !spec || !this.overflowRules) return null;
+
+    const { baseOnly, withGear } = computeStatStages({
+      character: this.config.character,
+      stash: this.config.stash,
+      pets: this.config.pets,
+      achievementProgress: this.config.achievementProgress,
+      activePerks: this.config.activePerks,
+      runLevel: this.level,
+      passives: this.passives,
+      runItems: this.toItemKeyedRunItems(),
+      agiDexBuff: this.getBuffSnapshot().agiDex,
+      overflowRules: this.overflowRules,
+      easyMode: this.difficulty.easy === 1,
+      expandedContent: this.expandedContent,
+    });
+
+    const buffs = this.getBuffSnapshot();
+    const { up } = sharedSkillUpgrades(basic, this.skills, this.derived);
+    const overflowFor = (stats: BattlePlayerStats, withBuffs: boolean) => {
+      const { cdBonus } = computeEffectiveSkillMod(basic, spec, stats, this.derived, this.difficulty.easy === 1, up);
+      return basicAttackOverflowForStats(spec, stats, withBuffs ? buffs : EMPTY_BUFF_SNAPSHOT, cdBonus);
+    };
+
+    // 角色自帶與裝備階段不含臨時增益，這些都算在局內加成欄。
+    const base = overflowFor(baseOnly, false);
+    const gear = overflowFor(withGear, false);
+    const total = overflowFor(this.stats, true);
+    return {
+      row: buildAttackSpeedRow(base.cooldownMs, gear.cooldownMs, total.cooldownMs),
+      baseAttacksPerSecond: attacksPerSecondFromIntervalMs(base.cooldownMs),
+      attacksPerSecond: attacksPerSecondFromIntervalMs(total.cooldownMs),
+      ...(total.damageMultiplier > 1 && { overflowDamageMultiplier: total.damageMultiplier }),
+    };
   }
 
   private getBuffSnapshot(): ActiveBuffSnapshot {

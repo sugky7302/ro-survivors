@@ -41,7 +41,10 @@
     "speedMult": "Move speed",
     "pickupRadius": "Pickup radius",
     "flee": "Flee",
-    "doubleChance": "Double Cast Rate"
+    "doubleChance": "Double Cast Rate",
+    "attackSpeed": "ASPD",
+    "attackSpeedValue": "{aspd} ({rate}/s)",
+    "attackSpeedOverflow": "{value} | basic {multiplier}x"
   },
   "overflow": {
     "basicCritical": "Critical Yield",
@@ -57,7 +60,8 @@
     "multicastYield": "Double Cast Yield",
     "castCount": "{count} casts {chance}",
     "expectedCasts": "Expected casts",
-    "casts": "{count}"
+    "casts": "{count}",
+    "criticalYield": "Critical Yield"
   },
   "ui": {
     "starterGear": "starter gear",

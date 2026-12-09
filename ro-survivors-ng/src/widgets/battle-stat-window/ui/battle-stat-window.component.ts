@@ -19,7 +19,7 @@ import type { BattleStatWindowView } from '../model/battle-stat-window.view';
       [windowTitle]="'battle.stats.title' | translate"
       [closable]="true"
       [closeLabel]="'battle.stats.close' | translate"
-      width="min(560px, calc(100vw - 24px))"
+      width="min(660px, calc(100vw - 24px))"
       (closed)="close.emit()"
     >
       <p class="stat-sub" data-testid="battle-stat-sub">
@@ -45,6 +45,15 @@ import type { BattleStatWindowView } from '../model/battle-stat-window.view';
                 <td [class.positive]="row.gear > 0" [class.negative]="row.gear < 0">{{ format(row.gear, row.unit) }}</td>
                 <td [class.positive]="row.run > 0" [class.negative]="row.run < 0">{{ format(row.run, row.unit) }}</td>
                 <td class="total" [class.negative]="row.total < 0">{{ format(row.total, row.unit) }}</td>
+              </tr>
+            }
+            @if (view().attackSpeed; as speed) {
+              <tr class="stat-attack-speed" data-stat="attackSpeed">
+                <th scope="row">{{ 'battle.stats.attackSpeed' | translate }}</th>
+                <td>{{ speed.base }}</td>
+                <td [class.positive]="speed.gear.startsWith('+')" [class.negative]="speed.gearNegative">{{ speed.gear }}</td>
+                <td [class.positive]="speed.run.startsWith('+')" [class.negative]="speed.runNegative">{{ speed.run }}</td>
+                <td class="total">{{ speed.total }}</td>
               </tr>
             }
             @for (metric of view().metrics ?? []; track metric.label) {
@@ -127,6 +136,11 @@ import type { BattleStatWindowView } from '../model/battle-stat-window.view';
 
     .stat-table .stat-metric th,
     .stat-table .stat-metric td {
+      white-space: normal;
+    }
+
+    /* 攻擊速度的總計可能帶溢出倍率，允許換行避免截字。 */
+    .stat-table .stat-attack-speed td {
       white-space: normal;
     }
 

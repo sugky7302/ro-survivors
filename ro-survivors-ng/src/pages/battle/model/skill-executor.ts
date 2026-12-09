@@ -340,6 +340,21 @@ function rawSkillCooldownMs(spec: ActiveSkillSpec, stats: BattlePlayerStats, buf
   return 1000 * (spec.cdBase * hasteFactor(totalHaste));
 }
 
+/**
+ * 以指定數值計算一次自然普攻的間隔與溢出。
+ *
+ * 角色資訊的 ASPD 分項需要「角色自帶／裝備」兩個階段的間隔，
+ * 這裡提供同一支公式，保證畫面與戰鬥使用相同的換算。
+ */
+export function basicAttackOverflowForStats(
+  spec: ActiveSkillSpec,
+  stats: BattlePlayerStats,
+  buffs: ActiveBuffSnapshot,
+  cdBonus: number,
+): ReturnType<typeof basicAttackOverflow> {
+  return basicAttackOverflow(rawSkillCooldownMs(spec, stats, buffs, cdBonus));
+}
+
 /** 依武器、裝備與臨時加速計算此發自然普攻。 */
 function readAttackSpeed(slot: RuntimeSkillSlot, spec: ActiveSkillSpec, host: SkillExecutionHost) {
   if (!host.overflowRules || !slot.isBasic) return undefined;

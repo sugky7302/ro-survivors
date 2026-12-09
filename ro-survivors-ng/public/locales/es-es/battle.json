@@ -41,7 +41,10 @@
     "speedMult": "Velocidad",
     "pickupRadius": "Recogida",
     "flee": "Evasión",
-    "doubleChance": "Prob. de doble lanzamiento"
+    "doubleChance": "Prob. de doble lanzamiento",
+    "attackSpeed": "ASPD",
+    "attackSpeedValue": "{aspd} ({rate}/s)",
+    "attackSpeedOverflow": "{value} | básico {multiplier}x"
   },
   "overflow": {
     "basicCritical": "Rendimiento de crítico",
@@ -57,7 +60,8 @@
     "multicastYield": "Rendimiento de doble lanzamiento",
     "castCount": "{count} lanzamientos {chance}",
     "expectedCasts": "Lanzamientos esperados",
-    "casts": "{count}"
+    "casts": "{count}",
+    "criticalYield": "Rendimiento de crítico"
   },
   "ui": {
     "starterGear": "equipo inicial",

@@ -102,11 +102,29 @@ function toDisplay(
  */
 export function buildBattleStatBreakdown(input: StatBreakdownInput): readonly BattleStatBreakdownRow[] {
   const { battleStats, ...computeInput } = input;
+  const { baseOnly, withGear } = computeStatStages(computeInput);
 
+  return ROW_SPECS.map(({ key, unit, baseline }) => {
+    const base = toDisplay(baseOnly, key, unit, baseline);
+    const gear = toDisplay(withGear, key, unit, baseline) - base;
+    const total = toDisplay(battleStats, key, unit, baseline);
+    return { key, base, gear, run: total - base - gear, total, unit };
+  });
+}
+
+/**
+ * 重跑 `computeBattleStats()` 取得「角色自帶」與「裝備加成」兩個階段的數值。
+ *
+ * 角色資訊的四欄分項與攻擊速度都共用這份算法，避免兩邊算出不同的基準。
+ */
+export function computeStatStages(input: ComputeStatsInput): {
+  readonly baseOnly: BattlePlayerStats;
+  readonly withGear: BattlePlayerStats;
+} {
   // 角色自帶：清空裝備與所有局內來源。
   const baseOnly = computeBattleStats({
-    ...computeInput,
-    character: withoutEquipment(computeInput.character),
+    ...input,
+    character: withoutEquipment(input.character),
     activePerks: [],
     runLevel: 1,
     passives: {},
@@ -116,7 +134,7 @@ export function buildBattleStatBreakdown(input: StatBreakdownInput): readonly Ba
 
   // 裝備加成：把裝備裝回去，其餘局內來源仍然清空。
   const withGear = computeBattleStats({
-    ...computeInput,
+    ...input,
     activePerks: [],
     runLevel: 1,
     passives: {},
@@ -124,12 +142,7 @@ export function buildBattleStatBreakdown(input: StatBreakdownInput): readonly Ba
     agiDexBuff: 0,
   }).stats;
 
-  return ROW_SPECS.map(({ key, unit, baseline }) => {
-    const base = toDisplay(baseOnly, key, unit, baseline);
-    const gear = toDisplay(withGear, key, unit, baseline) - base;
-    const total = toDisplay(battleStats, key, unit, baseline);
-    return { key, base, gear, run: total - base - gear, total, unit };
-  });
+  return { baseOnly, withGear };
 }
 
 /** 回傳沒有任何裝備的角色（其他欄位保持不變）。 */

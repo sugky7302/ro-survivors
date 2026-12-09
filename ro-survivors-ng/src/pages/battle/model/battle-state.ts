@@ -1,3 +1,4 @@
+import type { AttackSpeedRow } from './attack-speed';
 import type { FalconFlightEvent } from './falcon-timing';
 import type { ForgeSkillEffect } from '@entities/item';
 import type { RunCheatState } from '@entities/run-session';
@@ -1090,6 +1091,16 @@ export interface BattleSimulator {
   getState(): BattleState;
   /** 角色資訊視窗的四欄分項（角色自帶／裝備／局內／總計），總計等於戰鬥實際值。 */
   statBreakdown(): readonly BattleStatBreakdownRow[];
+  /** 角色資訊視窗的攻擊速度（ASPD）分項；沒有普攻槽或未啟用溢出規則時回傳 null。 */
+  attackSpeedBreakdown(): {
+    readonly row: AttackSpeedRow;
+    /** 角色自帶階段的每秒普攻次數。 */
+    readonly baseAttacksPerSecond: number;
+    /** 戰鬥實際使用的每秒普攻次數。 */
+    readonly attacksPerSecond: number;
+    /** 逾時普攻換來的傷害倍率；未溢出時省略。 */
+    readonly overflowDamageMultiplier?: number;
+  } | null;
   previewPickerChoice(choice: BattlePickerChoice): PickerEffectPreview | undefined;
   /** 已習得的主動技能可查詢目前戰鬥數值。 */
   getSkillTooltipStats(skillId: string): BattleSkillTooltipStats | undefined;
