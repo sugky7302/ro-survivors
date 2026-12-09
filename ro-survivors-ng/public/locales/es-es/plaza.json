@@ -7,11 +7,15 @@
     "switchCharacter": "Cambiar personaje"
   },
   "town": {
+    "abandon": "Abandonar partida",
+    "abandonConfirm": "¿Abandonar esta partida en <b>{stage}</b> ({t})? Se borrará el progreso guardado y no recibirás EXP ni botín.",
+    "abandonConfirmAction": "Abandonar partida",
     "discard": "Descartar",
     "discardRewards": "Cobras lo que llevabas: <b>+{exp}</b> EXP base y <b>+{job}</b> EXP de job, y el botín que habías conseguido.",
     "entering": "Entrando en Prontera…",
     "loadFailed": "No se pudo cargar el juego. Pulsa para reintentar.",
     "resume": "Continuar",
+    "runAbandoned": "Partida abandonada",
     "runDiscarded": "Partida descartada",
     "stage": {
       "byalan": "Isla de Byalan",

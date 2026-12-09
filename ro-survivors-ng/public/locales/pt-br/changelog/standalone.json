@@ -1,6 +1,17 @@
 {
   "heading": "Novedades de la versión",
   "releases": {
+    "v1p3p0": {
+      "version": "1.3.0",
+      "date": "December 8, 2026",
+      "changes": {
+        "1": "[New] Hunter's falcon: after learning Lightning Shock the falcon rests on your shoulder and dives at targets whenever you cast falcon skills.",
+        "2": "[New] Special dungeon: review its rules, prizes and bosses.",
+        "3": "[Change] Job EXP caps: each stage now uses the combined first- and second-job levels.",
+        "4": "[Fix] Mounts: Knights and Crusaders ride their Peco again after taking the mount talent.",
+        "5": "[Fix] Special dungeon prize: clearing it grants the Baphomet Card once per save, and it travels with save export and import."
+      }
+    },
     "v1p2p0": {
       "version": "1.2.0",
       "date": "December 7, 2026",

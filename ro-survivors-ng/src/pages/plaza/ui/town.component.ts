@@ -210,11 +210,24 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
                 <p [innerHTML]="'plaza.town.suspendedMessage' | translate: {
                   stage: stageName(snapshot.stage), t: runTime(snapshot.time), lv: snapshot.level ?? 1
                 }"></p>
-                <div class="resume-actions">
-                  <button roButton type="button" [disabled]="!canResumeStage(snapshot.stage)"
-                    (click)="resumeRun()">{{ 'plaza.town.resume' | translate }}</button>
-                  <button roButton type="button" (click)="discardRun()">{{ 'plaza.town.discard' | translate }}</button>
-                </div>
+                @if (abandonConfirm()) {
+                  <p role="alert" [innerHTML]="'plaza.town.abandonConfirm' | translate: {
+                    stage: stageName(snapshot.stage), t: runTime(snapshot.time)
+                  }"></p>
+                  <div class="resume-actions">
+                    <button roButton type="button" (click)="cancelAbandon()">{{ 'global.cancel' | translate }}</button>
+                    <button roButton type="button" variant="primary" (click)="abandonRun()">
+                      {{ 'plaza.town.abandonConfirmAction' | translate }}
+                    </button>
+                  </div>
+                } @else {
+                  <div class="resume-actions">
+                    <button roButton type="button" [disabled]="!canResumeStage(snapshot.stage)"
+                      (click)="resumeRun()">{{ 'plaza.town.resume' | translate }}</button>
+                    <button roButton type="button" (click)="discardRun()">{{ 'plaza.town.discard' | translate }}</button>
+                    <button roButton type="button" (click)="askAbandon()">{{ 'plaza.town.abandon' | translate }}</button>
+                  </div>
+                }
               </ro-window>
             }
           }
@@ -345,6 +358,8 @@ export class TownComponent implements AfterViewInit, OnDestroy {
   protected readonly activeWindow = signal<TownWindow | null>(null);
   protected readonly sceneVisible = signal(false);
   protected readonly suspended = signal<ReturnType<RunProgress['read']>>(null);
+  /** 續玩提示是否已進入「放棄續玩」二次確認。 */
+  protected readonly abandonConfirm = signal(false);
   protected readonly notice = signal<{ title: string; exp?: number; job?: number } | null>(null);
   /** 查找續玩提示中的關卡名稱。未知的舊存檔保留既有顯示名稱。 */
   protected stageName(id: string): string {
@@ -558,6 +573,7 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     event?.preventDefault();
     this.dialogRef?.nativeElement.close();
     this.activeWindow.set(null);
+    this.abandonConfirm.set(false);
     this.input?.attach();
     this.pendingLaunch = undefined;
   }
@@ -685,6 +701,7 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     if (snapshot) {
       this.pendingLaunch = { stageId, extra };
       this.suspended.set(snapshot);
+      this.abandonConfirm.set(false);
       this.openWindow('suspended');
       return;
     }
@@ -698,6 +715,39 @@ export class TownComponent implements AfterViewInit, OnDestroy {
   protected resumeRun(): void {
     const snapshot = this.suspended();
     if (snapshot && this.canResumeStage(snapshot.stage)) this.enterBattle(snapshot.stage, { resume: 1 });
+  }
+
+  /** 進入「放棄續玩」的二次確認，避免誤觸直接刪除快照。 */
+  protected askAbandon(): void {
+    this.abandonConfirm.set(true);
+  }
+
+  /** 取消放棄續玩，回到續玩提示的主要動作。 */
+  protected cancelAbandon(): void {
+    this.abandonConfirm.set(false);
+  }
+
+  /**
+   * 放棄未完成的續玩：刪除續玩快照，不結算、不發獎勵。
+   * 若是在出征前因續玩提示被攔下，放棄後直接前往剛才選擇的關卡。
+   */
+  protected abandonRun(): void {
+    if (!this.characterId) return;
+    try {
+      this.runs.abandon(this.characterId);
+      this.suspended.set(null);
+      this.abandonConfirm.set(false);
+      const requested = this.pendingLaunch;
+      this.pendingLaunch = undefined;
+      if (requested) {
+        this.enterBattle(requested.stageId, requested.extra);
+        return;
+      }
+      this.openWindow('stages');
+      this.notice.set({ title: 'plaza.town.runAbandoned' });
+    } catch {
+      this.notice.set({ title: 'global.saveChangesFailed' });
+    }
   }
 
   protected discardRun(): void {

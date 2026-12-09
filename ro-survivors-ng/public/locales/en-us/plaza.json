@@ -7,11 +7,15 @@
     "switchCharacter": "Switch character"
   },
   "town": {
+    "abandon": "Abandon run",
+    "abandonConfirm": "Abandon this run in <b>{stage}</b> ({t})? The saved progress is deleted and you get no EXP or loot.",
+    "abandonConfirmAction": "Abandon run",
     "discard": "Discard",
     "discardRewards": "You collect what you had: <b>+{exp}</b> base EXP, <b>+{job}</b> job EXP and the loot you had found.",
     "entering": "Entering Prontera…",
     "loadFailed": "The game could not load. Press to try again.",
     "resume": "Resume",
+    "runAbandoned": "Run abandoned",
     "runDiscarded": "Run discarded",
     "stage": {
       "byalan": "Byalan Island",

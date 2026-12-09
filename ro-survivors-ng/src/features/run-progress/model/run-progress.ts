@@ -103,6 +103,17 @@ export class RunProgress {
     return snapshot;
   }
 
+  /**
+   * 放棄未完成的續玩：只刪除續玩快照，不結算也不發任何經驗、戰利品或成就。
+   * 與 `discard()` 的差別在於 `discard()` 會依原作結算已獲得的經驗與掉落。
+   */
+  abandon(characterId: string): RunSnapshotV1 | null {
+    const snapshot = this.read(characterId);
+    if (!snapshot) return null;
+    this.clearCheatRun(characterId);
+    return snapshot;
+  }
+
   /** 蛇王在正式元宵節關卡被擊敗時立即發放染色，回傳本次是否首次解鎖。 */
   grantFestivalShadow(characterId: string): boolean {
     return this.grantRunDyes(characterId, [SHADOW_DYE]).length > 0;

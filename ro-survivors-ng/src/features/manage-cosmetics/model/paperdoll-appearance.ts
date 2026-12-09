@@ -1,4 +1,4 @@
-import { JobId } from '@entities/job';
+import { getJob, isJobId, JobId } from '@entities/job';
 import type { GearInstance } from '@entities/account-stash';
 import type { CharacterV1 } from '@entities/character';
 import { applyCosmeticAppearance, type CosmeticSlot, type WornCosmetics } from '@entities/cosmetics';
@@ -10,8 +10,22 @@ import {
   type PaperdollEquipmentLook,
 } from '@shared/lib/assets';
 
+/**
+ * 回傳紙娃娃身體素材鍵。騎士與十字軍點出第 0 列坐騎天賦後改用大嘴鳥身體，
+ * 廣場、戰鬥、選角與造型預覽都共用這個鍵（原作 `Cn`／`cC`）。
+ */
 export function characterBodyKey(character: CharacterV1): string {
-  return character.promotion ?? (character.job === 'novice' ? JobId.Swordsman : character.job);
+  const job = character.promotion ?? (character.job === 'novice' ? JobId.Swordsman : character.job);
+  return isPecoMounted(character, job) ? `${job}_peco` : job;
+}
+
+/**
+ * 判斷角色是否已騎上大嘴鳥：職業本身有坐騎，且已點該職業的第 0 列 p0 天賦。
+ * 天賦識別碼依原作以 `${job}.0.p0` 組成，舊存檔的 promotion 角色沿用二轉識別碼。
+ */
+function isPecoMounted(character: CharacterV1, job: string): boolean {
+  if (!isJobId(job) || getJob(job)?.mount !== 'peco') return false;
+  return (character.talents?.[`${job}.0.p0`] ?? 0) > 0;
 }
 
 export function buildPaperdollLook(

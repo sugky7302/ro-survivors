@@ -16,7 +16,7 @@ import { hasUnreadNews, loadNews, markNewsRead, publicationLocale } from '../mod
 import type { ReleaseNote } from '../model/changelog';
 
 /**
- * 預設開啟最新發布版本。清單順序：單機版公告（1.2.0、1.1.0…）→ 單機版說明 → 原作版本。
+ * 預設開啟最新發布版本。清單順序：單機版公告（1.3.0、1.2.0、1.1.0…）→ 單機版說明 → 原作版本。
  * 因此索引 0 就是最新的一版。
  */
 function defaultReleaseIndex(releases: readonly ReleaseNote[]): number {

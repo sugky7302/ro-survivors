@@ -1,6 +1,17 @@
 {
   "heading": "Novedades de la versión",
   "releases": {
+    "v1p3p0": {
+      "version": "1.3.0",
+      "date": "8 de diciembre de 2026",
+      "changes": {
+        "1": "[Nuevo] Halcón del hunter: tras aprender Golpe de la tormenta, el halcón descansa en tu hombro y se lanza contra los objetivos al usar sus habilidades.",
+        "2": "[Nuevo] Mazmorra especial: consulta sus reglas, premios y jefes.",
+        "3": "[Cambio] Tope de EXP de job: cada etapa usa ahora la suma de niveles de primer y segundo empleo.",
+        "4": "[Arreglo] Monturas: los Knight y Crusader vuelven a montar su Peco al aprender el talento de montura.",
+        "5": "[Arreglo] Premio de la mazmorra especial: al superarla obtienes la Baphomet Card una vez por partida, y viaja con la exportación e importación de la partida."
+      }
+    },
     "v1p2p0": {
       "version": "1.2.0",
       "date": "7 de diciembre de 2026",

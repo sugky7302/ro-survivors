@@ -7,11 +7,15 @@
     "switchCharacter": "切換角色"
   },
   "town": {
+    "abandon": "放棄續玩",
+    "abandonConfirm": "確定放棄<b>{stage}</b>（{t}）這一局？放棄後會刪除續玩進度，不會獲得任何經驗或戰利品。",
+    "abandonConfirmAction": "放棄並刪除",
     "discard": "捨棄",
     "discardRewards": "你帶走已獲得的東西：<b>+{exp}</b> 基本經驗、<b>+{job}</b> 職業經驗與找到的戰利品。",
     "entering": "正在進入普隆德拉…",
     "loadFailed": "遊戲無法載入。按此重試。",
     "resume": "繼續",
+    "runAbandoned": "已放棄續玩",
     "runDiscarded": "已捨棄本局",
     "stage": {
       "byalan": "柏伊亞嵐島",

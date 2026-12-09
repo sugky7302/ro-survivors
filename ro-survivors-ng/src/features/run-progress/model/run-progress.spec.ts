@@ -102,6 +102,22 @@ describe('RunProgress', () => {
     expect(readProgressValue(storage, ACHIEVEMENT_STORAGE_KEY)).toMatchObject({ maxJobLevel: 20 });
   });
 
+  it('放棄續玩只刪除快照，不結算也不發獎勵', () => {
+    const { storage, run, chars } = setup();
+    storage.write(ACCOUNT_STASH_STORAGE_KEY, JSON.stringify({ kafra: 650, cards: { 4001: 1 } }));
+    const before = [...readProgressEntries(storage)];
+    run.suspend(character.id, originalSnapshot);
+    expect(run.read(character.id)).not.toBeNull();
+
+    expect(run.abandon(character.id)?.stage).toBe('louyang');
+    expect(run.abandon(character.id)).toBeNull();
+    // 快照移除後不再有續玩，永久進度、倉庫與成就都維持擗置前的樣子。
+    expect(run.read(character.id)).toBeNull();
+    expect([...readProgressEntries(storage)]).toEqual(before);
+    expect(chars.read()[0]).toMatchObject({ level: 12 });
+    expect(readAccountStash(storage, [normalizeCharacter(character)])).toMatchObject({ kafra: 650, cards: { 4001: 1 } });
+  });
+
   it('以原作 v1 快照結算裝備、卡片、經驗與擊殺紀錄，重試不會重複領取', () => {
     const { storage, run, chars } = setup();
     storage.write(ACCOUNT_STASH_STORAGE_KEY, JSON.stringify({ kafra: 650, cards: { 4001: 1 } }));

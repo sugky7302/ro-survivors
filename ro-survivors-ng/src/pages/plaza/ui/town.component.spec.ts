@@ -38,7 +38,7 @@ function setup(
   storage.write(CHARACTER_STORAGE_KEY, JSON.stringify([hero]));
   storage.write(ACCOUNT_STASH_STORAGE_KEY, JSON.stringify({ kafra: 700, materials }));
   storage.write(COSMETICS_STORAGE_KEY, JSON.stringify({ owned: [5016], worn: {} }));
-  const run = { read: vi.fn(() => snapshot), discard: vi.fn(() => snapshot) };
+  const run = { read: vi.fn(() => snapshot), discard: vi.fn(() => snapshot), abandon: vi.fn(() => snapshot) };
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]), { provide: LOCAL_STORAGE_PORT, useValue: storage },
@@ -98,6 +98,29 @@ describe('TownComponent', () => {
     town['launchStage'](launch);
     town['discardRun']();
     expect(run.discard).toHaveBeenCalledWith(hero.id);
+    expect(navigate).toHaveBeenLastCalledWith(['/battle'], { queryParams: { stageId: 'prontera', characterId: hero.id } });
+  });
+
+  it('續玩提示的放棄續玩需二次確認，確認後刪除快照並直接出發', () => {
+    const snapshot: RunSnapshotV1 = {
+      v: 1, stage: 'sewer', time: 65, charExp: { base: 25 }, player: { x: 100, y: 100 },
+      slots: [], passives: [], passiveRank: [], runItems: [], runLoot: [], runCards: [], weapons: [], bosses: [], pickups: [],
+    };
+    const { town, navigate, run } = setup(snapshot);
+    town['launchStage']({ stageId: 'prontera', isStory: false, difficulty: DEFAULT_DIFFICULTY });
+    expect(town['activeWindow']()).toBe('suspended');
+    // 第一次點擊只進入確認狀態，不會刪除快照。
+    town['askAbandon']();
+    expect(town['abandonConfirm']()).toBe(true);
+    expect(run.abandon).not.toHaveBeenCalled();
+    // 取消後回到原本的續玩提示。
+    town['cancelAbandon']();
+    expect(town['abandonConfirm']()).toBe(false);
+    expect(run.abandon).not.toHaveBeenCalled();
+    // 確認放棄後刪除快照，並前往剛才選擇的關卡。
+    town['askAbandon']();
+    town['abandonRun']();
+    expect(run.abandon).toHaveBeenCalledWith(hero.id);
     expect(navigate).toHaveBeenLastCalledWith(['/battle'], { queryParams: { stageId: 'prontera', characterId: hero.id } });
   });
 

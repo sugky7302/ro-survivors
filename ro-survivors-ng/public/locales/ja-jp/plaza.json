@@ -7,11 +7,15 @@
     "switchCharacter": "キャラクター変更"
   },
   "town": {
+    "abandon": "ランを放棄",
+    "abandonConfirm": "<b>{stage}</b>（<b>{t}</b>）のランを放棄しますか？保存した進行状況は削除され、EXP や戦利品は獲得できません。",
+    "abandonConfirmAction": "放棄して削除",
     "discard": "破棄",
     "discardRewards": "獲得していたものを受け取ります：ベースEXP <b>+{exp}</b>、ジョブEXP <b>+{job}</b>、そして手に入れた戦利品。",
     "entering": "プロンテラに入っています…",
     "loadFailed": "ゲームを読み込めませんでした。押して再試行してください。",
     "resume": "再開",
+    "runAbandoned": "ランを放棄しました",
     "runDiscarded": "ランを破棄しました",
     "stage": {
       "byalan": "バイラン島",

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { GearInstance } from '@entities/account-stash';
 import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities/character';
 import type { AssetManifest } from '@shared/lib/assets';
-import { buildPaperdollLook, previewPose } from './paperdoll-appearance';
+import { buildPaperdollLook, characterBodyKey, previewPose } from './paperdoll-appearance';
 import { isStylistLookAllowed, stylistDyes } from './stylist';
 
 const character = createCharacter(
@@ -38,6 +38,17 @@ const manifest: AssetManifest = {
 };
 
 describe('紙娃娃與造型', () => {
+  it('騎士與十字軍點出坐騎天賦後改騎大嘴鳥，其他職業不受影響', () => {
+    const knight = { ...character, job: 'knight' as const, promotion: 'knight' as const };
+    const crusader = { ...character, job: 'crusader' as const, promotion: 'crusader' as const };
+    expect(characterBodyKey(knight)).toBe('knight');
+    expect(characterBodyKey({ ...knight, talents: { 'knight.0.p0': 1 } })).toBe('knight_peco');
+    expect(characterBodyKey({ ...crusader, talents: { 'crusader.0.p0': 1 } })).toBe('crusader_peco');
+    // 只認自己的第 0 列 p0 天賦；沒坐騎的職業與其他天賦都不改身體。
+    expect(characterBodyKey({ ...knight, talents: { 'knight.0.p1': 5 } })).toBe('knight');
+    expect(characterBodyKey({ ...character, talents: { 'swordsman.0.p0': 1 } })).toBe('swordsman');
+  });
+
   it('有武器或盾牌時使用備戰影格，空手時使用行走影格', () => {
     const sprite = { image: {} as HTMLCanvasElement, data: { frames: [], actions: {} } };
     expect(previewPose({ weapon: sprite })).toBe('ready');
