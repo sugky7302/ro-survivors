@@ -78,8 +78,8 @@ import { baseSkillTooltipRows, skillTooltipDescription, type SkillTooltipData } 
     .st-tags span { font-weight: 800; font-size: var(--fs-xs); padding: 1px 6px; border-radius: 7px; color: var(--ro-blue-2); background: var(--ro-panel-2); border: 1px solid var(--ro-line); }
     .talent-name { display: block; margin: 8px 10px 0; color: var(--ro-blue-2); }
     .st-desc { padding: 7px 10px; }
-    // 標籤欄依最長標籤取寬且不換行；數值欄吃剩餘寬度並可換行。
-    // 若用 1fr auto，過長的數值（例如暴擊階級分布）會把標籤擠成一字一行。
+    /* 標籤欄依最長標籤取寬且不換行；數值欄吃剩餘寬度並可換行。 */
+    /* 若用 1fr auto，過長的數值（例如暴擊階級分布）會把標籤擠成一字一行。 */
     .st-rows { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 8px; margin: 0 10px 8px; padding-top: 5px; border-top: 1px solid var(--ro-line); }
     dt { color: var(--ro-muted); white-space: nowrap; }
     dd { margin: 0; color: var(--ro-blue-3); font-weight: 700; text-align: end; overflow-wrap: anywhere; }
