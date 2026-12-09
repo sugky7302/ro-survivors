@@ -56,6 +56,13 @@ describe('技能音效音量規則（使用者 2026-12-08：所有技能的出�
     expect(battleSkillHitSound('firebolt', 0, 'ef_firehit')?.sound).toBe('ef_firehit');
   });
 
+  it('拳刃和元素注入普攻沿用各自的命中聲規則', () => {
+    expect(battleSkillHitSound('atk_katar', 0)).toBeUndefined();
+    expect(battleSkillHitSound('atk_infused', 0, undefined, 'wind')).toEqual({
+      sound: 'hit_fist1', volume: BASIC_HIT_VOLUME, limit: 4,
+    });
+  });
+
   it('命中音量不會低於原本的 0.3，也不會超過 1', () => {
     for (const skillId of Object.keys(ACTIVE_SKILL_SPECS)) {
       const explicit = ACTIVE_SKILL_SPECS[skillId]?.hit?.['sound'];

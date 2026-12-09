@@ -127,6 +127,15 @@ export const ELEMENT_BOLT_SKILLS: ReadonlySet<string> = new Set(['firebolt', 'co
 export const SIGHT_CONTACT_SFX = { sound: 'ef_firehit', volume: skillHitVolume('ef_firehit'), limit: 2 } as const;
 export const SIGHT_PULSE_SFX = { sound: 'ef_firehit', volume: skillHitVolume('ef_firehit', 1.4), limit: 2 } as const;
 
+/** 短劍命中使用獨立聲部，避免限制共用音檔的拳擊與技能。 */
+const DAGGER_HIT_SFX = {
+  sound: 'hit_fist1',
+  volume: BASIC_HIT_VOLUME,
+  limit: 3,
+  minIntervalMs: 50,
+  voiceKey: 'dagger-hit',
+} as const;
+
 const ARROW_HIT = 'hit_arrow';
 const WIND_HITS = ['hit_fist1', 'hit_fist2', 'hit_fist3'] as const;
 
@@ -201,6 +210,7 @@ export function thunderstormImpactSound(strikeIndex: number) {
 export function battleSkillHitSound(
   skillId: string, variant: number, explicit?: string, element?: string, part?: string,
 ) {
+  if (skillId === 'atk_dagger' && explicit === undefined) return DAGGER_HIT_SFX;
   if (skillId === 'sight' && !explicit && !part) return SIGHT_CONTACT_SFX;
   // 原作 Q9 依注入屬性選擇命中音。未指定屬性時，eK 預設火屬性。
   const infused = skillId === 'atk_infused'

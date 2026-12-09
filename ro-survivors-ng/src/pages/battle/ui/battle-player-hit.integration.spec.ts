@@ -114,6 +114,21 @@ it('金幣入袋的同幀節流與結晶和共用素材的寶箱各自計算', (
   expect(playSfx).toHaveBeenCalledTimes(5);
 });
 
+it('把短劍的起音間隔與聲部上限送到播放器，共用素材的拳擊維持原設定', () => {
+  const { simulator, page, playSfx } = setUp();
+  Object.assign(page, { manifest: { sounds: { hit_fist1: 'sounds/hit_fist1.wav' } } });
+  const fist = { type: 'sfx', sound: 'hit_fist1', volume: 0.3, limit: 4 } as const;
+  const dagger = { ...fist, limit: 3, minIntervalMs: 50, voiceKey: 'dagger-hit' };
+  vi.spyOn(simulator, 'drainEvents').mockReturnValueOnce([dagger, fist]);
+
+  page.render(frame);
+
+  expect(playSfx.mock.calls).toEqual([
+    ['assets/sounds/hit_fist1.wav', { volume: 0.3, limit: 3, minIntervalMs: 50, voiceKey: 'dagger-hit' }],
+    ['assets/sounds/hit_fist1.wav', { volume: 0.3, limit: 4 }],
+  ]);
+});
+
 it('每幀的普通攻擊與技能暴擊共用原作音效和起音上限', () => {
   const { simulator, page, renderScene, playSfx } = setUp();
   Object.assign(page, { manifest: { sounds: { ef_hit2: 'sounds/ef_hit2.wav', ef_hit4: 'sounds/ef_hit4.wav' } } });

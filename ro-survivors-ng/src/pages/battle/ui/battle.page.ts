@@ -1430,10 +1430,10 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         if (url) {
           if (isGemPickup) gemSounds++;
           if (isZenyPickup) zenySounds++;
+          const voiceKey = isGemPickup ? 'gem-pickup' : isZenyPickup ? 'zeny-pickup' : event.voiceKey;
           void this.battleSfx.playSfx(url, {
             volume: event.volume ?? 1,
-            ...(isGemPickup ? { voiceKey: 'gem-pickup' } : {}),
-            ...(isZenyPickup ? { voiceKey: 'zeny-pickup' } : {}),
+            ...(voiceKey !== undefined ? { voiceKey } : {}),
             ...(event.limit !== undefined ? { limit: event.limit } : {}),
             ...(event.minIntervalMs !== undefined ? { minIntervalMs: event.minIntervalMs } : {}),
           }).catch(() => undefined);

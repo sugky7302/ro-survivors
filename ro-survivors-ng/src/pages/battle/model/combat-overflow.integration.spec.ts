@@ -77,6 +77,21 @@ describe('固定種子的溢出分布', () => {
 });
 
 describe('實際技能結算的溢出規則', () => {
+  it('短劍出手播放揮擊聲，扣血時另外排入命中聲', () => {
+    const { sim } = setup();
+    const targetId = dummy(sim);
+    const slot = sim['skills'].find(({ isBasic }) => isBasic)!;
+    slot.cooldownMs = 0;
+    tickSkillSlot(slot, STEP_MS, sim['buildSkillHost'](sim['getBuffSnapshot']()));
+    const events = sim.drainEvents();
+
+    expect(sim['monsters'].find(({ id }) => id === targetId)?.hp).toBeLessThan(100_000);
+    expect(events.filter(({ type }) => type === 'sfx')).toEqual([
+      { type: 'sfx', sound: 'attack_dagger', volume: 0.54 },
+      { type: 'sfx', sound: 'hit_fist1', volume: 0.3, limit: 3, minIntervalMs: 50, voiceKey: 'dagger-hit' },
+    ]);
+  });
+
   it('在 60 Hz 持續攻擊接近每秒 7.14 次，單次命中依 k 增傷', () => {
     const { sim } = setup();
     dummy(sim);

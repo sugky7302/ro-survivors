@@ -118,6 +118,30 @@ describe('GameAudio.playSfx 音量／上限／平移（原作 playAt）', () => 
     expect(started).toBe(3);
   });
 
+  it('限制短劍命中起音至少間隔 50 ms，獨立計算三個聲部', async () => {
+    audio = new GameAudio();
+    const url = 'assets/sounds/hit_fist1.wav';
+    const options = { voiceKey: 'dagger-hit', minIntervalMs: 50, limit: 3 };
+    await Promise.all([audio.playSfx(url, options), audio.playSfx(url, options)]);
+    expect(started).toBe(1);
+
+    audioTime = 0.049;
+    await audio.playSfx(url, options);
+    expect(started).toBe(1);
+    await audio.playSfx(url, { limit: 4 });
+    expect(started).toBe(2);
+
+    for (const time of [0.05, 0.11, 0.17]) {
+      audioTime = time;
+      await audio.playSfx(url, options);
+    }
+    expect(started).toBe(4);
+
+    sources[0]!.onended?.();
+    await audio.playSfx(url, options);
+    expect(started).toBe(5);
+  });
+
   it('音量套用到 GainNode', async () => {
     audio = new GameAudio({ ...DEFAULT_AUDIO_CONFIG, muted: false });
     await audio.playSfx('sounds/poring_die.wav', { volume: 0.3, limit: 3 });

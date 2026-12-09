@@ -832,6 +832,7 @@ export type BattleEvent =
       readonly volume?: number;
       readonly limit?: number;
       readonly minIntervalMs?: number;
+      readonly voiceKey?: string;
     }
   | {
       readonly type: 'speech';
