@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { ACCOUNT_STASH_STORAGE_KEY } from '@entities/account-stash';
-import { readForgeState } from '@entities/item';
+import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities/character';
+import { activeRuneWord, readForgeState } from '@entities/item';
+import { JobId } from '@entities/job';
 import { SAVE_CHARACTERS_KEY } from '@entities/save-game';
 import type { StoragePort } from '@shared/lib/storage';
 import { createFullTransferSave, previewTransferSave, readTransferSave, transferBackup } from './transfer-save';
@@ -15,8 +17,8 @@ const gear = {
 const now = new Date('2026-12-08T06:00:00Z');
 
 /** 建立可注入局部寫入錯誤的本機儲存替身。 */
-function memory(account: unknown = { inventory: [gear] }): StoragePort {
-  const values = new Map([[SAVE_CHARACTERS_KEY, '[]'], [ACCOUNT_STASH_STORAGE_KEY, JSON.stringify(account)]]);
+function memory(account: unknown = { inventory: [gear] }, characters: readonly unknown[] = []): StoragePort {
+  const values = new Map([[SAVE_CHARACTERS_KEY, JSON.stringify(characters)], [ACCOUNT_STASH_STORAGE_KEY, JSON.stringify(account)]]);
   return {
     keys: () => [...values.keys()],
     read: (key) => values.get(key) ?? null,
@@ -72,5 +74,52 @@ describe('裝備存檔投影與完整備份', () => {
     target.write = write;
     transferBackup(target, restored, now, () => undefined);
     expect(JSON.parse(target.read(ACCOUNT_STASH_STORAGE_KEY)!)).toEqual(savedAccount);
+  });
+
+  it('沒有新制裝備時，匯入前的自動備份仍能還原整個符文庫存', () => {
+    const stock = { inventory: [], runeFragments: 12, runes: { poringGel: 1 }, runeCatalog: ['poringGel'], runeRewardedRuns: ['first-run'] };
+    const storage = memory(stock);
+    const replacement = createFullTransferSave(memory({ inventory: [] }), now);
+    let backup = '';
+    transferBackup(storage, replacement, now, (save) => { backup = JSON.stringify(save); });
+
+    const recovered = readTransferSave(backup);
+    expect(recovered.version).toBe(2);
+    transferBackup(storage, recovered, now, () => undefined);
+    expect(JSON.parse(storage.read(ACCOUNT_STASH_STORAGE_KEY)!)).toEqual(stock);
+  });
+
+  it('完整備份還原穿戴和指定符文之語，相容 v1 往返保留可表示的部分', () => {
+    const equipped = { shield: gear.uid };
+    const selection = { uid: gear.uid };
+    const character = {
+      ...createCharacter(
+        { name: '裝備備份', slot: 0, job: JobId.Swordsman, look: DEFAULT_CHARACTER_LOOK, stats: initialStats() },
+        { id: 'forge-save', createdAt: 1, characters: [] },
+      ),
+      equipped, runeWordChoice: selection, forgeStageEligibility: ['sunken'],
+    };
+    const shield = { ...gear, runes: ['poringGel', 'thiefBugShell', null] };
+    const account = { inventory: [shield], runeFragments: 9, runes: { poringGel: 2 }, runeCatalog: ['poringGel', 'thiefBugShell'], runeRewardedRuns: ['settled'] };
+    const storage = memory(account, [character]);
+    const target = memory({ inventory: [] });
+    const full = readTransferSave(JSON.stringify(createFullTransferSave(storage, now)));
+    transferBackup(target, full, now, () => undefined);
+    const savedAccount = JSON.parse(target.read(ACCOUNT_STASH_STORAGE_KEY)!);
+    const [savedCharacter] = JSON.parse(target.read(SAVE_CHARACTERS_KEY)!);
+    expect(savedAccount).toEqual(account);
+    expect(savedCharacter.runeWordChoice).toEqual(selection);
+    expect(savedCharacter.forgeStageEligibility).toEqual(['sunken']);
+    expect(activeRuneWord(savedCharacter.equipped, savedAccount.inventory, selection)?.word.id).toBe('dawnGuard');
+
+    const legacy = readTransferSave(JSON.stringify(previewTransferSave(storage, now).save));
+    transferBackup(target, legacy, now, () => undefined);
+    const legacyAccount = JSON.parse(target.read(ACCOUNT_STASH_STORAGE_KEY)!);
+    const [legacyCharacter] = JSON.parse(target.read(SAVE_CHARACTERS_KEY)!);
+    expect(legacyCharacter.equipped).toEqual(equipped);
+    expect(legacyCharacter.runeWordChoice).toBeUndefined();
+    expect(legacyAccount.inventory[0]).toMatchObject({ uid: shield.uid, refine: 10, quality: 4 });
+    expect(legacyAccount.inventory[0].runes).toBeUndefined();
+    expect(legacyAccount.runeFragments).toBeUndefined();
   });
 });

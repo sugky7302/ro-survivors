@@ -80,14 +80,18 @@ export function transferBackup(
   replaceProgressEntries(saveV1Entries({ format: 'ro-survivors-save', version: 1, exportedAt: save.exportedAt, data }), storage);
 }
 
-/** 選擇能保存新制裝備、門檻與單機續玩內容的自動備份格式。 */
+/** 保留相容匯入會省略的新制裝備、符文與續玩資料。 */
 function needsStandaloneBackup(source: SaveV1): boolean {
   const account = source.data[ACCOUNT_STASH_STORAGE_KEY];
-  if (isAccountStashV1(account) && account.inventory?.some((gear) => gear.forge !== undefined)) return true;
+  if (isAccountStashV1(account) && (
+    account.runeFragments !== undefined || account.runes !== undefined || account.runeCatalog !== undefined ||
+    account.runeRewardedRuns !== undefined || account.inventory?.some((gear) => gear.forge !== undefined)
+  )) return true;
   const characters = source.data[SAVE_CHARACTERS_KEY];
   if (isCharacterRosterV1(characters) && characters.some((character) =>
-    character.forgeStageEligibility?.length || character.inventory?.some((gear) => gear['forge'] !== undefined))) return true;
+    character.forgeStageEligibility?.length || character.runeWordChoice !== undefined ||
+    character.inventory?.some((gear) => gear['forge'] !== undefined))) return true;
   return Object.entries(source.data).some(([key, run]) =>
-    key.startsWith('ro-survivors.run.v1.') && (!isRunSnapshotV1(run) ||
-      run.runLoot.some((gear) => gear['forge'] !== undefined)));
+    key.startsWith('ro-survivors.run.v1.') && (!isRunSnapshotV1(run) || run.runId !== undefined ||
+      run.forgeLoadout !== undefined || run.runLoot.some((gear) => gear['forge'] !== undefined)));
 }

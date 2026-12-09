@@ -150,6 +150,7 @@
 | 2026-12-08 | 廣場按 Esc 只關閉最上層視窗或提示。下一次 Esc 才能開啟設定。 | [plaza](../plaza/PLAN.md#10-使用者決定與偏離原作) | [5a70763](https://github.com/sugky7302/ro-survivors/commit/5a70763b5f08922abf20ea7cb20c03b3c414c56a) | 已完成（第 235 批） | 第 235 批簡報及使用者回報 |
 | 2026-12-08 | 裝備要有丟棄功能，不能販賣的新手裝備也要能丟。 | [equipment](../equipment/PLAN.md#10-使用者決定與偏離原作) | 待補（第 242 批） | 已完成（第 242 批） | 第 242 批簡報 |
 | 2026-12-09 | 依品質開啟三類孔位。鐵匠開孔，珠寶匠鑲嵌與拆卸。新制裝備的技能修飾依能力、有效屬性與總上限結算。 | [equipment-affixes](../equipment-affixes/PLAN.md#使用者決定與偏離原作) | [a50781f](https://github.com/sugky7302/ro-survivors/commit/a50781f95c6081044f22290f5a8dd4262a3b723f) | 已完成（第 246 批） | 第 246 批簡報 |
+| 2026-12-09 | 以固定種子比較 T1～T3 裝備配裝，查核轉換後的分數與入場資格，驗證原作 v1 和單機完整備份。 | [equipment-affixes](../equipment-affixes/PLAN.md#8-分階段實作與驗收)、[equipment](../equipment/PLAN.md#10-使用者決定與偏離原作) | 待提交 | 已完成量測（第 260 批）。全面開放掉落待決定。 | 第 260 批簡報及無頭試玩 |
 | 2026-12-09 | 選擇神祇時，每張卡顯示對應技能的加成與特殊效果。數值採置中效果列。 | [level-up-picker](../level-up-picker/PLAN.md#10-使用者決定與偏離原作) | [bc145f2](https://github.com/sugky7302/ro-survivors/commit/bc145f2a44286cc36e39592e2124ac8034732944) | 已完成（第 249 批） | 第 249 批簡報及使用者截圖 |
 | 2026-12-09 | 聊天視窗太小、不能縮放、顏色不對；閒置 90% 透明、Enter 才不透明，空白輸入按 Enter 停用輸入框。 | [chat-log](../chat-log/PLAN.md#10-使用者決定與偏離原作) | 待補（第 247 批） | 已完成（第 247 批） | 第 247 批簡報及補充 |
 | 2026-12-09 | 將怪物原生、屬性、卡片、金字塔與擴充資料改成以 schema 驗證的 JSON，並遷移名稱與公告語言 key。 | [怪物](../monsters/PLAN.md)、[資料 JSON](../data-json/PLAN.md)、[語系 key](../i18n-keys/PLAN.md) | [7da67a2](https://github.com/sugky7302/ro-survivors/commit/7da67a28f50bc092f045cc3f7ea9442c1108b4b0) | 已完成（第 252 批） | 第 252 批簡報 |

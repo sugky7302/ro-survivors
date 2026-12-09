@@ -5,6 +5,7 @@ import { CARD_CATALOG, scoreCardSlots } from '@entities/card';
 import { createCharacter, initialStats } from '@entities/character';
 import { EQUIPMENT_CATALOG, isTwoHandedWeapon, scoreItemIntrinsic } from '@entities/item';
 import { JEWEL_TWO_HANDED_MULTIPLIER, scoreJewelSlots } from '@entities/jewel';
+import { evaluateStageUnlockById, getStageById } from '@entities/stage';
 import {
   canJobEquipItem,
   clearNewEquipmentFlags,
@@ -206,4 +207,28 @@ it('舊裝備轉換取消或預覽過期時保留庫存，確認才更新分數�
   expect(computeCharacterGearScore(converted.character, converted.stash)).not.toBe(before);
   expect(converted.character.forgeStageEligibility?.length).toBeGreaterThan(0);
   expect(stash.inventory).toEqual([gear]);
+});
+
+it('轉換降低實際裝備分數時，保留原先達成的分數門檻與頭目前置', () => {
+  const gear = {
+    uid: 'legacy-buckler', itemId: 2104, tier: 3, quality: 0, refine: 0, cards: [],
+    affixes: [{ stat: 'str', value: 3 }, { stat: 'dex', value: 3 }],
+  };
+  const character = {
+    ...makeChar(), equipped: { shield: gear.uid }, mvpsDefeated: [getStageById('sewer')!.mvp.id],
+  };
+  const stash = normalizeAccountStash({ inventory: [gear] });
+  const before = computeCharacterGearScore(character, stash);
+  expect(before).toBe(44);
+  expect(evaluateStageUnlockById({ ...character, gearScore: before }, 'sunken')?.unlocked).toBe(true);
+
+  const converted = convertCharacterGear(character, stash, gear, new Set([0]), () => 0.5)!;
+  const after = computeCharacterGearScore(converted.character, converted.stash);
+  expect(after).toBe(33);
+  const progress = { ...converted.character, gearScore: after };
+  expect(evaluateStageUnlockById(progress, 'sunken')).toMatchObject({ gsOk: true, unlocked: true });
+  expect(evaluateStageUnlockById({ ...progress, mvpsDefeated: [] }, 'sunken')).toMatchObject({
+    gsOk: true, mvpOk: false, unlocked: false,
+  });
+  expect(evaluateStageUnlockById(progress, 'byalan')?.gsOk).toBe(false);
 });
