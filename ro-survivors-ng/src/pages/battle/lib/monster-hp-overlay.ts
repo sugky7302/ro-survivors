@@ -58,9 +58,15 @@ export class MonsterHpOverlay {
     this.ctx = canvas.getContext('2d');
   }
 
-  /** 依場景畫布的實體解析度更新當前血條。小頭目與 MVP 疊在一般菁英血條上。 */
+  /** 回報疊層是否可用，供場景選擇暴擊浮字的繪製路徑。 */
+  get available(): boolean {
+    return this.ctx !== null;
+  }
+
+  /** 更新血條。傳入的浮字繪圖在所有血條與標記完成後執行。 */
   render(
     width: number, height: number, pixelWidth: number, pixelHeight: number, samples: readonly MonsterHpSample[],
+    drawNumbers?: (ctx: CanvasRenderingContext2D) => void,
   ): void {
     const ctx = this.ctx;
     if (!ctx) return;
@@ -98,6 +104,7 @@ export class MonsterHpOverlay {
     for (const id of this.history.keys()) if (!seen.has(id)) this.history.delete(id);
     for (const draw of simple) draw();
     for (const draw of marked) draw();
+    drawNumbers?.(ctx);
   }
 }
 

@@ -590,7 +590,9 @@ export class BattleScene {
     this.world.sceneRef.add(sun);
     this.world.sceneRef.add(this.fxLayer);
     this.hitSparks = new BattleHitSparks(this.world.sceneRef);
-    this.damageNumbers = new BattleDamageNumbers(this.world.sceneRef, manifest, (x, y) => this.terrain?.heightAt(x, y) ?? 0);
+    this.damageNumbers = new BattleDamageNumbers(
+      this.world.sceneRef, manifest, (x, y) => this.terrain?.heightAt(x, y) ?? 0, this.monsterHpOverlay?.available,
+    );
     this.castBars = new BattleCastBars(this.world.sceneRef);
     this.castVisuals = new BattleCastVisuals(this.world.sceneRef, manifest, (x, y) => this.terrain?.heightAt(x, y) ?? 0);
     this.mageVisuals = new MageSkillVisuals(
@@ -789,7 +791,6 @@ export class BattleScene {
       this.world.cameraRef, player.x, ground, player.y, deltaMs);
     this.renderMonsters(visibleState, now, timestamp, reducedMotion);
     this.mageVisuals.syncFrozenMonsters(visibleState.monsters, this.fxOpacity);
-    this.renderMonsterHp(visibleState);
     this.renderProjectiles(visibleState);
     const skillVisualDt = visibleState.phase === BattlePhase.Running ? dtSec * 1000 : 0;
     if (cinematicPlayer || player.dead) this.castVisuals.clear();
@@ -809,6 +810,7 @@ export class BattleScene {
     this.mageVisuals.update(skillVisualDt, this.fxOpacity);
 
     this.damageNumbers.update(deltaMs, reducedMotion, this.world.cameraRef.matrixWorld);
+    this.renderCombatOverlay(visibleState);
     if (cinematicPlayer || player.dead) this.multiCastRemainingMs = 0;
     this.renderMultiCastNotice(
       player, ground, state.phase === BattlePhase.Running ? frameMs : 0,
@@ -1388,8 +1390,8 @@ export class BattleScene {
     return atlas;
   }
 
-  /** 依活躍怪物目前的精靈與相機狀態繪製頭頂血條。 */
-  private renderMonsterHp(state: BattleState): void {
+  /** 將怪物頭頂血條與暴擊浮字依原作順序畫在場景上方。 */
+  private renderCombatOverlay(state: BattleState): void {
     if (!this.monsterHpOverlay) return;
     const samples: MonsterHpSample[] = [];
     for (const monster of state.monsters) {
@@ -1403,6 +1405,8 @@ export class BattleScene {
     }
     this.monsterHpOverlay.render(
       this.viewportWidth, this.viewportHeight, this.canvas.width, this.canvas.height, samples,
+      (ctx) => this.damageNumbers.drawCritical(ctx, this.viewportWidth, this.viewportHeight,
+        (x, y, z) => this.projectHudAnchor(x, y, z)),
     );
   }
 

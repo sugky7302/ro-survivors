@@ -1,9 +1,16 @@
 import { CanvasTexture, NearestFilter, SRGBColorSpace } from 'three';
 
+/** 紋理內實際有文字或星爆的尺寸，單位為來源像素。 */
+export interface DamageNumberInk {
+  readonly width: number;
+  readonly height: number;
+}
+
 /** 一個浮字持有的紋理。浮字離場時用 key 歸還。 */
 interface DamageNumberTexture {
   readonly key: string;
   readonly texture: CanvasTexture;
+  readonly ink?: DamageNumberInk;
 }
 
 /** 暴擊像素紋理的變體。階級相同時共用同一張已合成的星爆與數字。 */
@@ -11,7 +18,7 @@ interface CriticalTextureArt {
   readonly variant: number;
   readonly width: number;
   readonly height: number;
-  readonly paint: (context: CanvasRenderingContext2D, amount: string) => void;
+  readonly paint: (context: CanvasRenderingContext2D, amount: string) => DamageNumberInk | void;
 }
 
 /** 讓同時顯示的同數值、同顏色浮字共用紋理。最後一個浮字離場時釋放紋理。 */
@@ -33,8 +40,8 @@ export class DamageNumberTextures {
     canvas.height = art?.height ?? 64;
     const context = canvas.getContext('2d');
     if (!context) return null;
-    if (art) art.paint(context, text);
-    else this.paintRegular(context, text, color);
+    const ink = art?.paint(context, text);
+    if (!art) this.paintRegular(context, text, color);
     const texture = new CanvasTexture(canvas);
     if (art) {
       texture.generateMipmaps = false;
@@ -42,7 +49,7 @@ export class DamageNumberTextures {
       texture.magFilter = NearestFilter;
       texture.colorSpace = SRGBColorSpace;
     }
-    const entry = { key, texture, users: 1 };
+    const entry = { key, texture, ...(ink && { ink }), users: 1 };
     this.active.set(key, entry);
     return entry;
   }

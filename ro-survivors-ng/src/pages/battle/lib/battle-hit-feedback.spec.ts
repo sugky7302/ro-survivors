@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { Scene } from 'three';
+import { Matrix4, Scene } from 'three';
 import type { AssetManifest } from '@shared/lib/assets';
 import { BattleDamageNumbers, criticalNumberPose, criticalNumberStyle } from './battle-damage-numbers';
 
@@ -99,7 +99,7 @@ describe('暴擊浮字', () => {
     expect(styles.map(({ color }) => color))
       .toEqual(['#ffe066', '#ffc052', '#ff9f3d', '#ff7d49', '#ff5a55', '#ff5a55', '#ff5a55']);
     expect(styles.map(({ markCount }) => markCount)).toEqual([0, 2, 3, 4, 5, 8, 8]);
-    expect(styles.map(({ scale }) => scale)).toEqual([1, 1.08, 1.16, 1.24, 1.32, 1.56, 1.56]);
+    expect(styles.map(({ scale }) => scale)).toEqual([1, 1.08, 1.16, 1.24, 1.24, 1.24, 1.24]);
   });
 
   it('暴擊浮字上彈後淡出，直線與減少動態模式保留可讀性', () => {
@@ -120,6 +120,35 @@ describe('暴擊浮字', () => {
       const project = (x: number, y: number, z: number) => ({ x, y: z - y, scale: 1 });
       expect(numbers.clearNoticeY(100, 120, 32, 22, project)).toBe(102);
       expect(numbers.clearNoticeY(300, 120, 32, 22, project)).toBe(120);
+    } finally {
+      numbers.dispose();
+      canvas.mockRestore();
+    }
+  });
+
+  it('同點暴擊依可見區域錯開，最新浮字最後繪製並保留命中位置', () => {
+    const canvas = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
+      return { canvas: this, strokeText: vi.fn(), fillText: vi.fn() } as unknown as CanvasRenderingContext2D;
+    });
+    const scene = new Scene();
+    const numbers = new BattleDamageNumbers(scene, { icons: {}, sprites: {} } as AssetManifest, () => 0, true);
+    const drawImage = vi.fn();
+    const overlay = { save: vi.fn(), restore: vi.fn(), drawImage } as unknown as CanvasRenderingContext2D;
+    try {
+      numbers.add({ ...HIT, crit: true, critTier: 2, amount: 1234 }, '#fff', 0);
+      numbers.add({ ...HIT, crit: true, critTier: 4, amount: 5678 }, '#fff', 0);
+      numbers.update(0, false, new Matrix4());
+      const draw = () => numbers.drawCritical(overlay, 640, 480, () => ({ x: 320, y: 240, scale: 3 }));
+      draw();
+      expect(scene.children).toHaveLength(0);
+      expect(drawImage).toHaveBeenCalledTimes(2);
+      const [old, newest] = drawImage.mock.calls;
+      expect(newest![1] + newest![3] / 2).toBeCloseTo(320);
+      expect(newest![2] + newest![4] / 2).toBeCloseTo(240);
+      expect(old![2] + old![4] / 2).toBeLessThan(225);
+      expect(newest![3] * (8 * 17 + 4) / 256).toBeCloseTo(160);
+      draw();
+      expect(drawImage.mock.calls.slice(2)).toEqual([old, newest]);
     } finally {
       numbers.dispose();
       canvas.mockRestore();

@@ -46,4 +46,25 @@ describe('怪物血條', () => {
     overlay.render(400, 300, 800, 600, [{ ...sample, height: 20 }]);
     expect(ctx.translate).toHaveBeenLastCalledWith(200, 158);
   });
+
+  it('暴擊浮字在菁英和帶骷髏標記的首領血條之後繪製', () => {
+    const ctx = {
+      arc: vi.fn(), beginPath: vi.fn(), clearRect: vi.fn(), fill: vi.fn(), fillRect: vi.fn(),
+      restore: vi.fn(), roundRect: vi.fn(), save: vi.fn(), scale: vi.fn(), setTransform: vi.fn(),
+      translate: vi.fn(),
+    };
+    const canvas = document.createElement('canvas');
+    vi.spyOn(canvas, 'getContext').mockReturnValue(ctx as unknown as CanvasRenderingContext2D);
+    const overlay = new MonsterHpOverlay(canvas);
+    const elite = { id: 1, hp: 100, maxHp: 100, tier: MonsterTier.Normal, elite: true } as BattleMonsterState;
+    const mvp = { ...elite, id: 2, tier: MonsterTier.Mvp };
+    const floats = vi.fn();
+    overlay.render(400, 300, 400, 300, [elite, mvp].map((monster) => ({
+      monster, style: monsterHpStyle(monster)!, anchor: { x: 200, y: 200, scale: 1 }, height: 40,
+    })), floats);
+    expect(floats).toHaveBeenCalledWith(ctx);
+    expect(floats.mock.invocationCallOrder[0]).toBeGreaterThan(ctx.fillRect.mock.invocationCallOrder.at(-1)!);
+    expect(floats.mock.invocationCallOrder[0]).toBeGreaterThan(ctx.arc.mock.invocationCallOrder.at(-1)!);
+  });
+
 });
