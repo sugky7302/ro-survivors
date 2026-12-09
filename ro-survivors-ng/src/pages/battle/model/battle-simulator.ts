@@ -539,6 +539,10 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private secondJobSkillRules = false;
   /** 本局規則於開局或讀取存檔時決定。 */
   private overflowRules = true;
+  /** 是否執行神祇的戰鬥效果（極寒、連鎖閃電、靈魂充能）；舊續玩與舊重播為 false。 */
+  private deityCombatRules = true;
+  /** 聖靈召喚神祇累積的靈魂充能層數，下次施放時轉為追加目標並清空。 */
+  private soulCharge = 0;
   /** 開局時鎖定新制裝備及其詞條和孔位。 */
   private forgeLoadout?: NonNullable<RunSnapshotV1['forgeLoadout']>;
   private storyActor?: BattleMonsterState;
@@ -558,6 +562,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
     } : config;
     this.cheat = undefined;
     this.overflowRules = config.overflowRules !== false;
+    this.deityCombatRules = config.deityCombatRules !== false;
+    this.soulCharge = 0;
     this.expandedContent = Boolean(config.expandedContent);
     this.seed = config.seed ?? 0;
     this.rng = config.rng ?? createMulberry32(this.seed);
@@ -1253,6 +1259,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       ...(this.config.skillPoolRules !== false && { skillPoolRules: true as const }),
       ...(this.config.earlyExpRules !== false && { earlyExpRules: true as const }),
       ...(this.config.damagePotionRules !== false && { damagePotionRules: true as const }),
+      ...(this.deityCombatRules && { deityCombatRules: true as const }),
       difficulty: this.difficulty,
       autoPick: this.autoSelectSkills,
       autoChest: this.autoSelectChests,
@@ -1966,6 +1973,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
         ...(this.config.skillPoolRules !== false && { skillPoolRules: 1 as const }),
         ...(this.config.earlyExpRules !== false && { earlyExpRules: 1 as const }),
         ...(this.config.damagePotionRules !== false && { damagePotionRules: 1 as const }),
+        ...(this.deityCombatRules && { deityCombatRules: 1 as const }),
+        ...(this.soulCharge > 0 && { soulCharge: this.soulCharge }),
         ...(this.forgeLoadout && { forgeLoadout: this.forgeLoadout }),
         ...(this.cheat && { cheat: {
           ...this.cheat, ...(this.endless && {
@@ -2119,6 +2128,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       skillPoolRules: snap.skillPoolRules === 1,
       earlyExpRules: snap.earlyExpRules === 1,
       damagePotionRules: snap.damagePotionRules === 1,
+      deityCombatRules: snap.deityCombatRules === 1,
       difficulty: restoredDifficulty,
       expandedContent:
         typeof snap.expandedContent === 'boolean'
@@ -2143,6 +2153,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.autoSelectSkills = snap.autoPick === 1;
     this.autoSelectChests = snap.autoChest === 1;
     this.skillDeityPending = snap.skillDeityPending === 1;
+    this.soulCharge = this.deityCombatRules && typeof snap.soulCharge === 'number' && Number.isSafeInteger(snap.soulCharge)
+      ? Math.max(0, snap.soulCharge) : 0;
     this.bankedLevels = this.isBankMode() ? this.pendingLevelUps : 0;
     if (this.isBankMode() && Array.isArray(snap.banked)) {
       this.bankedChestCosts = snap.banked
@@ -2994,10 +3006,16 @@ export class DefaultBattleSimulator implements BattleSimulator {
       buffs,
       easyMode: this.difficulty.easy === 1,
       overflowRules: this.overflowRules,
+      deityCombatRules: this.deityCombatRules,
       rng: this.rng,
       secondJobSkillRules: this.secondJobSkillRules,
       sharedSkillUpgrades: (slot) => sharedSkillUpgrades(slot, this.skills, this.derived),
       deityRank: (skillId) => this.deityRankFor(skillId),
+      takeSoulCharge: () => {
+        const charges = this.soulCharge;
+        this.soulCharge = 0;
+        return charges;
+      },
       chainProvoked: (radius, durationMs) => this.chainProvoked(radius, durationMs),
       castFrostDiverBolt: (targetId) => this.castFrostDiverBolt(targetId),
       applyDeityStatus: (targetId, skillId, flags, x, y) => this.applyDeityStatus(targetId, skillId, flags, x, y),
@@ -3967,6 +3985,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       monsterStatuses: monster.statuses,
       expandedContent: this.expandedContent,
       expandedCardAttackModifiers: this.loadout.expandedAttackModifiers,
+      deityCombatRules: this.deityCombatRules,
       rng: this.rng,
     });
 
@@ -4003,6 +4022,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
     const baseDamage = result.damageBeforeOverflow ?? result.amount;
     this.applyRawDamageToMonster(monster, result.amount, result.crit, params.skillId, element,
       undefined, params.part, params.feedbackDelayMs, result.critTier, suppressProcs);
+    // 聖靈召喚神祇「靈魂充能」：每次擊殺累積 1 層，原作在確認目標倒下後立即加層。
+    if (this.deityCombatRules && params.hitFlags?.['soulCharge'] && monster.dead) this.soulCharge += 1;
     if (!suppressProcs) {
       runHitHooks(
         this.buildTalentHookHost(buffs),

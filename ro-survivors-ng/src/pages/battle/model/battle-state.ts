@@ -947,6 +947,8 @@ export interface BattleState {
   readonly earlyExpRules?: true;
   /** 場次使用新版傷害藥水倍率，供錄製重播保存。 */
   readonly damagePotionRules?: true;
+  /** 本局執行神祇的戰鬥效果（極寒、連鎖閃電、靈魂充能）。舊快照與舊重播省略。 */
+  readonly deityCombatRules?: true;
   readonly phase: BattlePhase;
   readonly difficulty: DifficultyConfig;
   readonly autoPick?: boolean;
@@ -1044,6 +1046,8 @@ export interface BattleInitConfig {
   readonly earlyExpRules?: boolean;
   /** 舊續玩與重播傳入 false。新場次預設使用新版倍率。 */
   readonly damagePotionRules?: boolean;
+  /** 舊續玩與舊重播指定 false，不執行神祇的戰鬥效果。 */
+  readonly deityCombatRules?: boolean;
   /** 舊有續玩快照要求保留原技能修飾規則。 */
   readonly forgeSkillRules?: boolean;
   readonly character: Character;

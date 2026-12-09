@@ -26,3 +26,9 @@ export const MAGE_DEITY = {
   sightPulseSeconds: 2,
   sightPulseRadiusMeters: 1.5,
 } as const;
+
+/** 冰箭術神祇「極寒」觸發時的傷害加成；原作 `Rj` 為 1，即兩倍傷害。 */
+export const COLD_BOLT_DEEP_FREEZE_BONUS = 1;
+
+/** 連鎖閃電的跳擊半徑（公尺）；原作 `zp = 3 * Us`，1 公尺換算 60 世界單位。 */
+export const LIGHTNING_CHAIN_RADIUS_METERS = 3;

@@ -67,6 +67,10 @@ export interface RunSnapshotV1 {
   readonly earlyExpRules?: 1;
   /** 本局採用新版傷害藥水倍率。缺省時保留原作倍率。 */
   readonly damagePotionRules?: 1;
+  /** 本局執行冰箭術極寒、雷擊術連鎖與聖靈召喚充能。舊快照省略時沿用舊戰鬥行為。 */
+  readonly deityCombatRules?: 1;
+  /** 聖靈召喚神祇已累積、尚未用掉的靈魂充能層數。 */
+  readonly soulCharge?: number;
   /** 保留同局的結算識別碼，續玩仍用原值。 */
   readonly runId?: string;
   /** 新制戰鬥保存入場裝備，續玩時使用同一份孔位和詞條。 */
@@ -164,6 +168,11 @@ export function isRunSnapshotV1(value: unknown, isStage: (id: string) => boolean
   if (endow !== undefined && (!isRecord(endow) ||
     !Number.isFinite(endow['remainingMs']) || !Number.isFinite(endow['value']))) return false;
   if (value['runId'] !== undefined && typeof value['runId'] !== 'string') return false;
+  if (value['deityCombatRules'] !== undefined && value['deityCombatRules'] !== 1) return false;
+  if (value['soulCharge'] !== undefined &&
+    (typeof value['soulCharge'] !== 'number' || !Number.isSafeInteger(value['soulCharge']) || value['soulCharge'] < 0)) {
+    return false;
+  }
   const loadout = value['forgeLoadout'];
   if (loadout !== undefined && (!isRecord(loadout) || !isRecord(loadout['equipped']) ||
       !Object.values(loadout['equipped']).every((uid) => typeof uid === 'string') ||

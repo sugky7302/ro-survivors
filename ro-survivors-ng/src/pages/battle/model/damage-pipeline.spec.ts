@@ -232,4 +232,65 @@ describe('damage-pipeline 傷害與狀態管線', () => {
     expect(ticks.map((t) => t.status).sort()).toEqual(['bleed', 'burn', 'poison']);
     expect(ticks.every((t) => t.amount > 0)).toBe(true);
   });
+
+  it('冰箭術極寒每次命中獨立判定，觸發時兩倍傷害並與冰凍加傷分開乘算', () => {
+    const { stats, derived } = buildFixture('mage');
+    const roll = (opts: {
+      readonly rolls: readonly number[];
+      readonly frozen?: boolean;
+      readonly rules?: boolean;
+      readonly hitFlags?: Record<string, number>;
+    }) => {
+      const queue = [...opts.rolls];
+      const statuses = createEmptyMonsterStatuses();
+      if (opts.frozen) statuses.freezeMs = 5_000;
+      const calls: number[] = [];
+      const result = computeSkillDamage({
+        rawDamage: 100,
+        skillId: 'coldbolt',
+        isBasic: false,
+        element: 'neutral',
+        hitFlags: opts.hitFlags,
+        stats,
+        derived,
+        buffs: EMPTY_BUFF_SNAPSHOT,
+        playerJobId: 'mage',
+        lowHp: false,
+        playerStill: false,
+        comboDmgMult: 1,
+        easyMode: false,
+        monsterDefId: 'lunatic',
+        monsterIsBoss: false,
+        monsterIsElite: false,
+        monsterStatuses: statuses,
+        ...(opts.rules === undefined ? {} : { deityCombatRules: opts.rules }),
+        rng: () => {
+          const value = queue.shift() ?? 0.9;
+          calls.push(value);
+          return value;
+        },
+      });
+      return { amount: result.amount, calls };
+    };
+
+    // 亂數順序：浮動 → 極寒 → 暴擊。浮動固定 1.0、暴擊不成立。
+    const plain = roll({ rolls: [0.5, 0.9] });
+    const noTrigger = roll({ rolls: [0.5, 0.9, 0.9], hitFlags: { deepFreezeChance: 0.2 } });
+    const triggered = roll({ rolls: [0.5, 0.1, 0.9], hitFlags: { deepFreezeChance: 0.2 } });
+    expect(noTrigger.amount).toBe(plain.amount);
+    expect(triggered.amount).toBe(plain.amount * 2);
+
+    // 關閉神祇戰鬥規則時不消耗極寒亂數，也不會加倍。
+    const legacy = roll({ rolls: [0.5, 0.1], rules: false, hitFlags: { deepFreezeChance: 0.2 } });
+    expect(legacy.calls).toHaveLength(2);
+    expect(legacy.amount).toBe(plain.amount);
+
+    // 冰凍中的目標仍先套用 frozenBonus，再另外乘上極寒的兩倍。
+    const frozenBonusOnly = roll({ rolls: [0.5, 0.9], frozen: true, hitFlags: { frozenBonus: 0.5 } });
+    const frozenBonusAndDeepFreeze = roll({
+      rolls: [0.5, 0.1, 0.9], frozen: true, hitFlags: { frozenBonus: 0.5, deepFreezeChance: 0.2 },
+    });
+    expect(frozenBonusOnly.amount).toBe(Math.round(plain.amount * 1.5));
+    expect(frozenBonusAndDeepFreeze.amount).toBe(Math.round(plain.amount * 1.5 * 2));
+  });
 });

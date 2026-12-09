@@ -17,6 +17,7 @@ import {
   PASSIVE_SKILL_SPECS,
   SKILL_REGISTRY,
   deityScale,
+  LIGHTNING_CHAIN_RADIUS_METERS,
   MAGE_DEITY,
   isSecondJobSkill,
   getSkillCountUnit,
@@ -2189,6 +2190,51 @@ const DELAYED_MULTI_SKILLS: Readonly<Partial<Record<string, number>>> = {
 };
 
 /** 執行單一技能（涵蓋全部 168 主動／普攻技能，先檢查專屬行為再走 8 種原型標準管線） */
+/**
+ * 原作 `chainBolt`：主雷命中後依序跳向最近的敵人，每次跳擊造成原雷擊的指定比例。
+ * 跳擊沿用主雷的命中旗標但移除 `chain`，且標上 `part` 避免再觸發神祇命中效果。
+ */
+function chainLightning(host: SkillExecutionHost, params: {
+  readonly from: { readonly x: number; readonly y: number };
+  readonly rawDamage: number;
+  readonly element: string;
+  readonly skillId: string;
+  readonly hitFlags: SkillHitFlags;
+  readonly fraction: number;
+  readonly visited: Set<number>;
+}): void {
+  const radius = LIGHTNING_CHAIN_RADIUS_METERS * 60;
+  const { chain: _chain, ...jumpFlags } = params.hitFlags;
+  let origin = params.from;
+  for (let jump = 0; jump < MAGE_DEITY.lightningJumps; jump++) {
+    let next: SkillTargetRef | undefined;
+    let best = Number.POSITIVE_INFINITY;
+    for (const enemy of host.findEnemiesInRadius(origin.x, origin.y, radius)) {
+      if (params.visited.has(enemy.id)) continue;
+      const distance = Math.hypot(enemy.x - origin.x, enemy.y - origin.y);
+      if (distance < best) {
+        best = distance;
+        next = enemy;
+      }
+    }
+    if (!next) return;
+    params.visited.add(next.id);
+    host.emitFx(next.x, next.y, 30, 'fx_lightning', 220);
+    host.dealDirectDamage({
+      targetId: next.id,
+      rawDamage: params.rawDamage * params.fraction,
+      skillId: params.skillId,
+      part: 'Chain Lightning',
+      isBasic: false,
+      element: params.element,
+      hitFlags: jumpFlags,
+      fromX: origin.x,
+      fromY: origin.y,
+    });
+    origin = { x: next.x, y: next.y };
+  }
+}
+
 export function executeActiveSkill(
   slot: RuntimeSkillSlot,
   host: SkillExecutionHost,
@@ -2678,7 +2724,10 @@ export function executeActiveSkill(
 
     case SkillType.Multi: {
       const reach = directSkillReach(spec, host, range, eff.reachFactor);
-      const totalTargets = skillPrimaryCount(spec, eff.countBonus);
+      // 聖靈召喚神祇「靈魂充能」：取目標數時一併帶入充能，並在同一施放清空（原作 bonusTargets(fire)）。
+      const soulCharge = spec.id === 'soul_strike' && host.deityCombatRules !== false && host.takeSoulCharge
+        ? host.takeSoulCharge() : 0;
+      const totalTargets = skillPrimaryCount(spec, eff.countBonus) + soulCharge;
       const burst = skillBurstCount(spec, upgrades?.rank ?? slot.level);
       const pool = targetOverride ? [targetOverride] : spec.target === 'random'
         ? host.findRandomEnemies(totalTargets, reach)
@@ -2701,6 +2750,10 @@ export function executeActiveSkill(
       const fireBolt = spec.id === 'firebolt';
       const coldBolt = spec.id === 'coldbolt';
       const lightningBolt = spec.id === 'lightning';
+      // 雷擊術神祇的跳擊比例；舊續玩與舊重播不啟用。
+      const chainFlag = hitFlags['chain'];
+      const chainFraction = lightningBolt && host.deityCombatRules !== false && typeof chainFlag === 'number'
+        ? chainFlag : 0;
       const castIndex = slot.casts;
       const strikeCount = (groupedFlight ? pool.length : targetOverride ? 1 : totalTargets) * burst;
 
@@ -2755,6 +2808,18 @@ export function executeActiveSkill(
               fromX: host.playerX,
               fromY: host.playerY,
             });
+            // 雷擊術神祇「連鎖閃電」：主雷命中後向附近敵人跳擊，跳擊不再觸發連鎖。
+            if (lightningBolt && chainFraction > 0) {
+              chainLightning(host, {
+                from: { x: hit.x, y: hit.y },
+                rawDamage,
+                element: spec.element,
+                skillId: spec.id,
+                hitFlags,
+                fraction: chainFraction,
+                visited: new Set([hit.id]),
+              });
+            }
             if (flightMs === 0 || holyLight || spec.id === 'falling_star') host.emitFx(hit.x, hit.y, 40, `fx_${spec.id}`, 300);
             if (spec.id === 'holy_light' && deityRank > 0) {
               scheduleJudex(host, {

@@ -595,3 +595,137 @@ describe('玩家技能的震動分段', () => {
     expect(events.filter(({ event }) => event.type === 'damage' && event.part === 'Vórtice')).toHaveLength(3);
   });
 });
+
+describe('神祇戰鬥效果（極寒、連鎖閃電、靈魂充能）', () => {
+  /** 建立固定亂數的單機戰鬥，並把指定技能設為神祇對象（階級由局內道具決定）。 */
+  function createRun(options: {
+    readonly skill: string;
+    readonly rng: () => number;
+    readonly rules?: boolean;
+  }) {
+    const character = createCharacter(
+      { name: 'Deity', job: 'mage', slot: 0, look: DEFAULT_CHARACTER_LOOK, stats: initialStats() },
+      { id: 'deity-combat', createdAt: 1, characters: [] },
+    );
+    const config: BattleInitConfig = {
+      character,
+      stash: normalizeAccountStash({}),
+      stageId: 'prontera',
+      difficulty: DEFAULT_DIFFICULTY,
+      isStory: true,
+      mapBounds: { width: 2400, height: 2400, spawnX: CENTER, spawnY: CENTER, isWalkable: () => true },
+      testInitialSkills: [options.skill],
+      rng: options.rng,
+      ...(options.rules === undefined ? {} : { deityCombatRules: options.rules }),
+    };
+    const sim = createBattleSimulator();
+    sim.init(config);
+    // 續玩同一份快照，取得含神祇階級的局內道具。
+    sim.fromSnapshot({
+      ...sim.toSnapshot(1),
+      runItems: [['skill', { item: options.skill, vals: [1], quality: 1 }]],
+    }, config);
+    return { sim, config };
+  }
+
+  /** 建立靜止不動、不會反擊的測試怪物。 */
+  function spawnDummy(sim: BattleSimulator, offsetX: number, hp: number): void {
+    sim.spawnTestMonster({
+      defId: 'poring', x: CENTER + offsetX, y: CENTER, hp, statuses: { stunMs: 60_000 },
+    });
+  }
+
+  /** 推進固定步進直到條件成立，回傳期間的事件。 */
+  function advanceUntil(sim: BattleSimulator, predicate: () => boolean, maxMs = 8_000): BattleEvent[] {
+    const events: BattleEvent[] = [];
+    for (let elapsed = 0; elapsed < maxMs; elapsed += STEP_MS) {
+      sim.step(STEP_MS, { moveX: 0, moveY: 0 });
+      events.push(...sim.drainEvents());
+      if (predicate()) break;
+    }
+    return events;
+  }
+
+  /** 傷害紀錄是否已出現指定技能，避免只靠事件流判斷命中時機。 */
+  function damageSeen(sim: BattleSimulator, skillId: string): boolean {
+    return sim.getState().damageLog.some((entry) => entry.skillId === skillId);
+  }
+
+  it('冰箭術極寒在每次命中獨立判定，觸發時造成兩倍傷害', () => {
+    const coldboltHit = (rules: boolean) => {
+      const { sim } = createRun({ skill: 'coldbolt', rng: () => 0.1, rules });
+      spawnDummy(sim, 90, 1_000_000);
+      const events = advanceUntil(sim, () => damageSeen(sim, 'coldbolt'));
+      const hit = events.find((event) => event.type === 'damage' && event.skillId === 'coldbolt');
+      expect(hit?.type).toBe('damage');
+      return hit?.type === 'damage' ? hit.amount : 0;
+    };
+
+    const withRules = coldboltHit(true);
+    const legacy = coldboltHit(false);
+    // 兩倍傷害在取整前套用，允許 1 點取整誤差。
+    expect(Math.abs(withRules - legacy * 2)).toBeLessThanOrEqual(1);
+    expect(withRules).toBeGreaterThan(legacy);
+  });
+
+  it('雷擊術每次主雷命中跳向附近最多兩名敵人，跳擊為 25% 且不連鎖', () => {
+    const lightningHits = (rules: boolean) => {
+      const { sim } = createRun({ skill: 'lightning', rng: () => 0.5, rules });
+      for (const offset of [90, 140, 190]) spawnDummy(sim, offset, 1_000_000);
+      const events = advanceUntil(sim, () => damageSeen(sim, 'lightning'));
+      return events.filter((event): event is Extract<BattleEvent, { type: 'damage' }> =>
+        event.type === 'damage' && event.skillId === 'lightning');
+    };
+
+    const hits = lightningHits(true);
+    const main = hits.filter((event) => event.part === undefined);
+    const jumps = hits.filter((event) => event.part === 'Chain Lightning');
+    expect(main).toHaveLength(1);
+    expect(jumps).toHaveLength(2);
+    for (const jump of jumps) {
+      expect(jump.amount).toBeGreaterThan(0);
+      // 固定亂數下主雷與跳擊只有傷害基準不同，比例約為 4 倍。
+      expect(main[0]!.amount / jump.amount).toBeCloseTo(4, 0);
+    }
+
+    // 舊續玩與舊重播不產生跳擊。
+    const legacyHits = lightningHits(false);
+    expect(legacyHits.filter((event) => event.part === 'Chain Lightning')).toHaveLength(0);
+    expect(legacyHits).toHaveLength(1);
+  });
+
+  it('聖靈召喚擊殺累積靈魂充能，下次施放轉為追加目標並由快照還原', () => {
+    const { sim, config } = createRun({ skill: 'soul_strike', rng: () => 0.5 });
+    for (const offset of [60, 90, 120]) spawnDummy(sim, offset, 1);
+
+    // 第一次施放只有 1 個目標，擊殺後得到 1 層充能。
+    advanceUntil(sim, () => (sim.toSnapshot().soulCharge ?? 0) > 0);
+    const afterKills = sim.toSnapshot();
+    expect(afterKills.deityCombatRules).toBe(1);
+    expect(afterKills.soulCharge).toBe(1);
+
+    // 下一次施放把充能換成追加目標：一次擊殺 2 隻。
+    const events: BattleEvent[] = [];
+    for (let elapsed = 0; elapsed < 8_000; elapsed += STEP_MS) {
+      sim.step(STEP_MS, { moveX: 0, moveY: 0 });
+      events.push(...sim.drainEvents());
+      if (events.filter((event) => event.type === 'monster_die').length >= 2) break;
+    }
+    expect(events.filter((event) => event.type === 'monster_die')).toHaveLength(2);
+    // 這 2 次擊殺重新累積充能。
+    expect(sim.toSnapshot().soulCharge).toBe(2);
+
+    // 續玩快照保留充能與神祇戰鬥旗標。
+    const resumed = createBattleSimulator();
+    resumed.fromSnapshot(sim.toSnapshot(), config);
+    expect(resumed.toSnapshot().soulCharge).toBe(2);
+    expect(resumed.toSnapshot().deityCombatRules).toBe(1);
+
+    // 舊快照沒有神祇戰鬥旗標時不還原充能。
+    const legacy = createBattleSimulator();
+    legacy.fromSnapshot({ ...afterKills, deityCombatRules: undefined }, config);
+    const legacySnapshot = legacy.toSnapshot();
+    expect(legacySnapshot.deityCombatRules).toBeUndefined();
+    expect(legacySnapshot.soulCharge).toBeUndefined();
+  });
+});

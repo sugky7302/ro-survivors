@@ -32,7 +32,7 @@ import {
   elementalMultiplier,
 } from './battle-constants';
 import type { BattleMonsterStatuses, BattlePlayerStats } from './battle-state';
-import { SkillTag, type ActiveSkillSpec, type SkillHitFlags } from '@entities/skill';
+import { SkillTag, type ActiveSkillSpec, type SkillHitFlags, COLD_BOLT_DEEP_FREEZE_BONUS } from '@entities/skill';
 import type { BattleDerivedPower } from './player-init';
 
 /** 玩家場上臨時增益查詢（由模擬器彙總同 ID buff 的數值） */
@@ -365,6 +365,8 @@ export interface ComputeSkillDamageParams {
   /** 啟用擴充內容（預設 false）：改用 RO 10×10×4 相剋表並套用擴充卡片攻擊乘區。 */
   readonly expandedContent?: boolean;
   readonly expandedCardAttackModifiers?: readonly CardAttackModifier[];
+  /** 舊續玩與舊重播指定 false，保留不觸發極寒的舊戰鬥結果。 */
+  readonly deityCombatRules?: boolean;
   readonly rng: () => number;
 }
 
@@ -439,6 +441,13 @@ export function computeSkillDamage(params: ComputeSkillDamageParams): SkillDamag
   // 冰凍加傷
   if (hitFlags?.frozenBonus && monsterStatuses.freezeMs > 0) {
     mult *= 1 + hitFlags.frozenBonus;
+  }
+
+  // 冰箭術神祇「極寒」：每次命中獨立判定，觸發時兩倍傷害，未凍結的目標也算。
+  // 原作在冰凍加傷之後、暴擊之前判定，兩者各自乘算、不重複計入。
+  const deepFreezeChance = Number(hitFlags?.['deepFreezeChance'] ?? 0);
+  if (params.deityCombatRules !== false && deepFreezeChance > 0 && params.rng() < deepFreezeChance) {
+    mult *= 1 + COLD_BOLT_DEEP_FREEZE_BONUS;
   }
 
   // 靜止加傷

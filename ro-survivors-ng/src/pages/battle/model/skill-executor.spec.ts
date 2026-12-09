@@ -789,3 +789,71 @@ describe('新制裝備技能結算', () => {
     expect(gearHeal.mock.calls[0]![0] / baseHeal.mock.calls[0]![0]).toBeCloseTo(1.1);
   });
 });
+
+describe('上游 1.3.0 神祇戰鬥效果', () => {
+  it('雷擊術每次主雷命中跳向附近最多兩名敵人，跳擊造成 25% 且不再連鎖', () => {
+    const { host, flushScheduled } = createMockHost();
+    const slot = createRuntimeSkillSlot('lightning', false);
+    const first: SkillTargetRef = { id: 7, defId: 'poring', x: 1100, y: 1000, radius: 22, hp: 500, maxHp: 500, isBoss: false, isElite: false, dead: false };
+    const second: SkillTargetRef = { ...first, id: 8, x: 1200 };
+    const third: SkillTargetRef = { ...first, id: 9, x: 1300 };
+    const hits = vi.spyOn(host, 'dealDirectDamage');
+    const radius = vi.spyOn(host, 'findEnemiesInRadius');
+    const chained = {
+      ...host,
+      derived: { ...host.derived, skillHitMods: { lightning: { chain: 0.25 } } },
+      findRandomEnemies: () => [first],
+      findEnemiesInRadius: () => [second, third],
+    } as SkillExecutionHost;
+
+    expect(executeActiveSkill(slot, chained)).toBe(true);
+    flushScheduled();
+    flushScheduled();
+
+    const main = hits.mock.calls.filter(([event]) => !event.part);
+    const jumps = hits.mock.calls.filter(([event]) => event.part === 'Chain Lightning');
+    expect(main).toHaveLength(1);
+    expect(jumps).toHaveLength(2);
+    expect(jumps.map(([event]) => event.targetId)).toEqual([8, 9]);
+    // 跳擊只造成主雷的 25%，並沿用主雷的命中旗標但移除連鎖。
+    for (const [event] of jumps) {
+      expect(event.rawDamage).toBeCloseTo(main[0]![0].rawDamage * 0.25);
+      expect(event.hitFlags?.['chain']).toBeUndefined();
+      expect(event.fromX).toBeDefined();
+    }
+    expect(radius.mock.calls.every(([, , value]) => value === 180)).toBe(true);
+
+    // 舊續玩與舊重播不執行連鎖。
+    hits.mockClear();
+    const legacy = { ...chained, deityCombatRules: false } as SkillExecutionHost;
+    expect(executeActiveSkill(slot, legacy)).toBe(true);
+    flushScheduled();
+    flushScheduled();
+    expect(hits.mock.calls.filter(([event]) => event.part === 'Chain Lightning')).toHaveLength(0);
+    expect(hits.mock.calls).toHaveLength(1);
+  });
+
+  it('聖靈召喚施放時把靈魂充能換成追加目標並清空', () => {
+    const { host, flushScheduled } = createMockHost();
+    const slot = createRuntimeSkillSlot('soul_strike', false);
+    const target = host.findNearestEnemy(380)!;
+    const takeSoulCharge = vi.fn(() => 2);
+    const findTargets = vi.spyOn(host, 'findNearestEnemies');
+    const soulHost = { ...host, takeSoulCharge } as SkillExecutionHost;
+
+    expect(executeActiveSkill(slot, soulHost)).toBe(true);
+    flushScheduled();
+    expect(takeSoulCharge).toHaveBeenCalledTimes(1);
+    // 原作 Soul Strike 以最近敵人為目標：1 個基礎目標加上 2 層充能。
+    expect(findTargets).toHaveBeenLastCalledWith(3, expect.any(Number));
+    expect(target).toBeDefined();
+
+    // 關閉神祇戰鬥規則時不讀取、不消耗充能。
+    const legacyTake = vi.fn(() => 2);
+    const legacyHost = { ...host, takeSoulCharge: legacyTake, deityCombatRules: false } as SkillExecutionHost;
+    executeActiveSkill(slot, legacyHost);
+    flushScheduled();
+    expect(legacyTake).not.toHaveBeenCalled();
+    expect(findTargets).toHaveBeenLastCalledWith(1, expect.any(Number));
+  });
+});

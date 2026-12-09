@@ -3,7 +3,7 @@ export { effectValue, getJobSkillPool, getSkill, getSkillTags, hasTag, skillLeve
 export { skillDamagePreview } from './model/skill-damage-preview';
 export { BOSS_SKILL_MULTIPLIERS, BOSS_SPECIAL_MULTIPLIERS } from './model/boss-skill-multipliers';
 export { DEITY_WIKI_MAX_RANK, deityEffectTexts } from './model/deity-effect-texts';
-export { deityScale, FIREBOLT_BURN_RAMP, MAGE_DEITY } from './model/deity-values';
+export { deityScale, COLD_BOLT_DEEP_FREEZE_BONUS, FIREBOLT_BURN_RAMP, LIGHTNING_CHAIN_RADIUS_METERS, MAGE_DEITY } from './model/deity-values';
 export {
   SKILL_TAG_LABEL_KEYS,
   SKILL_TYPE_WIKI_META,

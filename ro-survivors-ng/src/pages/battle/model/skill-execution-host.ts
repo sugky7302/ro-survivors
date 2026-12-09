@@ -81,6 +81,8 @@ export interface SkillExecutionHost {
   readonly secondJobSkillRules?: boolean;
   /** 缺少或為 false 時沿用既有冷卻和回音流程。 */
   readonly overflowRules?: boolean;
+  /** 缺少或為 false 時不執行神祇的戰鬥效果（連鎖閃電、靈魂充能）。 */
+  readonly deityCombatRules?: boolean;
   readonly rng: () => number;
 
   /** 先篩選玩家射程，再依優先層級選目標。同層選較近者。 */
@@ -179,6 +181,8 @@ export interface SkillExecutionHost {
   onSkillCastComplete?(skillId: string): void;
   sharedSkillUpgrades?(slot: RuntimeSkillSlot): SkillUpgrades;
   deityRank?(skillId: string): number;
+  /** 讀取並清空聖靈召喚的靈魂充能，回傳本次可追加的目標數。 */
+  takeSoulCharge?(): number;
   readPlayerPosition?(): { readonly x: number; readonly y: number };
   readBuff?(id: string): number;
   spendBuff?(id: string): boolean;
