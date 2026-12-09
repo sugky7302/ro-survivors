@@ -37,7 +37,10 @@ import {
   towerMaximumFloor,
   upgradeTower,
 } from '@entities/tower';
-import { MS008_PRIZE_UNLOCK, RunProgress, StoryRewardComponent, type StoryRewardChoice } from '@features/run-progress';
+import {
+  MS008_PRIZE_UNLOCK, RunProgress, StoryRewardComponent, resumeBlock, resumeFailureMessageKey,
+  type ResumeBlock, type StoryRewardChoice,
+} from '@features/run-progress';
 import { buildPaperdollLook } from '@features/manage-cosmetics';
 import { MenuAudio } from '@features/settings';
 import { CHARACTER_STORAGE_KEY, CharacterRepository, hasHunterFalcon, normalizeCharacter, type Character } from '@entities/character';
@@ -221,8 +224,11 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
                     </button>
                   </div>
                 } @else {
+                  @if (resumeBlocked(); as blocked) {
+                    <p class="resume-block" role="alert">{{ blocked.messageKey | translate }}</p>
+                  }
                   <div class="resume-actions">
-                    <button roButton type="button" [disabled]="!canResumeStage(snapshot.stage)"
+                    <button roButton type="button" [disabled]="!!resumeBlocked()"
                       (click)="resumeRun()">{{ 'plaza.town.resume' | translate }}</button>
                     <button roButton type="button" (click)="discardRun()">{{ 'plaza.town.discard' | translate }}</button>
                     <button roButton type="button" (click)="askAbandon()">{{ 'plaza.town.abandon' | translate }}</button>
@@ -267,6 +273,7 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
       }
       .town-dialog::backdrop { background: rgb(0 0 0 / 36%); }
       .resume-actions { display: flex; gap: 8px; justify-content: end; }
+      .resume-block { margin: 0 0 8px; padding: 8px 10px; border: 1px solid #c9a13a; border-radius: 10px; background: #fdf6e3; color: #7a5a10; }
       .town-notice { position: absolute; z-index: 10; bottom: 64px; right: 10px; max-width: 360px; padding: 12px; background: var(--ro-panel); color: var(--ro-text); border-radius: 7px; }
       .town-error { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; background: rgba(0, 0, 0, 0.55); border: 0; font: inherit; cursor: pointer; }
     `,
@@ -364,8 +371,20 @@ export class TownComponent implements AfterViewInit, OnDestroy {
   protected readonly activeWindow = signal<TownWindow | null>(null);
   protected readonly sceneVisible = signal(false);
   protected readonly suspended = signal<ReturnType<RunProgress['read']>>(null);
+  /** 本機續玩資料是否存在但無法驗證；供續玩提示說明原因。 */
+  private readonly suspendedUnreadable = signal(false);
   /** 續玩提示是否已進入「放棄續玩」二次確認。 */
   protected readonly abandonConfirm = signal(false);
+  /**
+   * 續玩受阻的原因；可以續玩時為 null。
+   * 按鈕停用時一定要說明原因，否則玩家只會覺得「按了沒反應」。
+   */
+  protected readonly resumeBlocked = computed<ResumeBlock | null>(() => resumeBlock({
+    hasSnapshot: Boolean(this.suspended()),
+    unreadable: this.suspendedUnreadable(),
+    stage: this.suspended()?.stage,
+    expandedContent: this.preferences.preferences().expandedContent,
+  }));
   protected readonly notice = signal<{ title: string; exp?: number; job?: number } | null>(null);
   /** 查找續玩提示中的關卡名稱。未知的舊存檔保留既有顯示名稱。 */
   protected stageName(id: string): string {
@@ -384,6 +403,9 @@ export class TownComponent implements AfterViewInit, OnDestroy {
   private lastConfirm = false;
 
   constructor() {
+    // 續玩失敗時戰鬥頁會帶 `resumeFailed` 回來，這裡把原因顯示給玩家（而不是静静回廣場）。
+    const failureKey = resumeFailureMessageKey(this.route.snapshot.queryParamMap.get('resumeFailed'));
+    if (failureKey) this.notice.set({ title: failureKey });
     effect(() => {
       const fpsLimit = this.fpsLimit();
       this.loop?.setFpsLimit(fpsLimit);
@@ -580,6 +602,7 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     this.dialogRef?.nativeElement.close();
     this.activeWindow.set(null);
     this.abandonConfirm.set(false);
+    this.suspendedUnreadable.set(false);
     this.input?.attach();
     this.pendingLaunch = undefined;
   }
@@ -703,10 +726,18 @@ export class TownComponent implements AfterViewInit, OnDestroy {
   /** 提供尚未結束的正常或作弊局續玩，再接受新場次。 */
   private offerRunOrEnter(stageId: string, extra: Record<string, number>): void {
     if (!this.characterId) return;
-    const snapshot = this.runs.read(this.characterId);
-    if (snapshot) {
+    const read = this.runs.inspect(this.characterId);
+    if (read.state === 'invalid') {
+      // 有續玩資料但讀不回來：先清除並告知玩家，這次不直接覆蓋成新的一局。
+      this.runs.clearUnreadable(this.characterId);
+      this.closeWindow();
+      this.notice.set({ title: 'plaza.town.resumeUnreadable' });
+      return;
+    }
+    if (read.snapshot) {
       this.pendingLaunch = { stageId, extra };
-      this.suspended.set(snapshot);
+      this.suspended.set(read.snapshot);
+      this.suspendedUnreadable.set(false);
       this.abandonConfirm.set(false);
       this.openWindow('suspended');
       return;
@@ -719,8 +750,22 @@ export class TownComponent implements AfterViewInit, OnDestroy {
   }
 
   protected resumeRun(): void {
+    const blocked = this.resumeBlocked();
+    if (blocked) {
+      // 直接按到停用的按鈕或程式呼叫時，仍要把原因顯示出來。
+      this.notice.set({ title: blocked.messageKey });
+      return;
+    }
     const snapshot = this.suspended();
-    if (snapshot && this.canResumeStage(snapshot.stage)) this.enterBattle(snapshot.stage, { resume: 1 });
+    if (!snapshot) return;
+    // 新制裝備等待選詞時不能入場：先關閉續玩提示，否則提示會被上層對話框蓋住。
+    if (hasEquippedForgeChoice(this.stash().inventory, this.activeCharacter()?.equipped ?? {})) {
+      void this.i18n.preloadDomains(['equipment']);
+      this.closeWindow();
+      this.notice.set({ title: 'equipment.forge.battleBlocked' });
+      return;
+    }
+    this.enterBattle(snapshot.stage, { resume: 1 });
   }
 
   /** 進入「放棄續玩」的二次確認，避免誤觸直接刪除快照。 */

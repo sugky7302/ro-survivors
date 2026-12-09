@@ -97,3 +97,4 @@ interface RunSnapshotV1 {
 | --- | --- | --- | --- | --- |
 | 2026-12-08 | 同步金字塔的牆面阻擋與續玩資料。 | 依原作阻擋隔牆近戰、位移與斜角。保存地面資源、詠唱、圖騰、頭目和倒數狀態。 | [0b5d0e9](https://github.com/sugky7302/ro-survivors/commit/0b5d0e91ff3a05a84216271092438460ecde0809) | 已完成（U2、U3） |
 | 2026-12-09 | 深潮裂口支援續玩。 | 續玩保留波次、頭目生命與 MVP 倒數。潮柱與進行中的預警依頭目招式重新產生。 | 待提交 | 已交件（第 278 批） |
+| 2026-12-09 | 續玩按「繼續」沒有反應。舊快照不能被無聲丟棄，驗證失敗時要提示玩家。 | `read()` 只回傳快照或 `null`，呼叫端無法分辨「沒有資料」與「資料讀不回來」。新增 `inspectRunSnapshot()`／`RunProgress.inspect()`，回報 `ok`／`empty`／`invalid`；廣場與戰鬥頁依狀態提示玩家，不再無聲開新局或回到廣場。舊快照缺少新增旗標（含 `deityCombatRules`、`soulCharge`、`damagePotionRules`、`earlyExpRules`、`meatPickupRules`）時仍判定為可用。 | 待提交 | 已交件（第 312 批） |

@@ -652,9 +652,16 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       this.backToTown();
       return;
     }
-    const snapshot = replay ? null : this.runs.read(character.id);
+    const wantsResume = !replay && query.get('resume') === '1';
+    const read = replay ? { state: 'empty' as const, snapshot: null } : this.runs.inspect(character.id);
+    const snapshot = read.snapshot;
+    // 續玩要求但本機資料讀不回來時，回廣場並帶上原因，不要静静重新開始。
+    if (wantsResume && read.state !== 'ok') {
+      this.backToTownWithResumeFailure(read.state === 'invalid' ? 'unreadable' : 'missing');
+      return;
+    }
     const requestedFloor = replay ? replay.startFloor : Number(query.get('floor')) || snapshot?.cheat?.towerFloor;
-    const resume = !replay && query.get('resume') === '1' && snapshot?.stage === stageId;
+    const resume = !replay && wantsResume && snapshot?.stage === stageId;
     this.towerFloorMode = stageId === 'endless' && requestedFloor !== undefined && requestedFloor > 1;
     this.towerSaveUsedFlag = stageId === 'endless' && resume;
     if (snapshot && !resume) {
@@ -665,8 +672,8 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       this.storage, roster, character, stageId,
       this.difficulty.load(true), query.get('incense') === '1', resume, requestedFloor,
     );
-    if (!config || (query.get('resume') === '1' && !resume)) {
-      this.backToTown();
+    if (!config || (wantsResume && !resume)) {
+      this.backToTownWithResumeFailure(wantsResume ? 'blocked' : null);
       return;
     }
     if (stageId === 'endless') {
@@ -2358,6 +2365,16 @@ export class BattlePage implements AfterViewInit, OnDestroy {
 
   protected backToTown(): void {
     void this.router.navigate(['/town'], { queryParams: { characterId: this.characterId } });
+  }
+
+  /**
+   * 續玩失敗時回到廣場，並帶上失敗原因讓廣場顯示說明。
+   * 沒有原因時等同一般返回，避免覆蓋其他流程既有的提示。
+   */
+  private backToTownWithResumeFailure(reason: 'unreadable' | 'missing' | 'blocked' | null): void {
+    void this.router.navigate(['/town'], {
+      queryParams: { characterId: this.characterId, ...(reason && { resumeFailed: reason }) },
+    });
   }
 
   protected retryLoad(): void {

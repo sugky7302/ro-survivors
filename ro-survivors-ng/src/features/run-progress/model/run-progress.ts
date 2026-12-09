@@ -16,7 +16,10 @@ import {
 import { getCardSlotCount } from '@entities/item';
 import { parseJewelKey, JewelColor } from '@entities/jewel';
 import { parsePetCollection, settlePetRun, PET_STORAGE_KEY } from '@entities/pet';
-import { decodeRunSnapshot, discardedRunResult, encodeRunSnapshot, runSnapshotKey, type RunSnapshotV1 } from '@entities/run-session';
+import {
+  decodeRunSnapshot, discardedRunResult, encodeRunSnapshot, inspectRunSnapshot, runSnapshotKey,
+  type RunSnapshotInspection, type RunSnapshotV1,
+} from '@entities/run-session';
 import { patchProgressValues, readProgressEntries, readProgressValue, replaceProgressEntries } from '@entities/save-game';
 import { getSpecialStageById, getStageById } from '@entities/stage';
 import { bestClearedTowerFloor, createTowerProgress, readTowerProgress, recordTowerRunProgress } from '@entities/tower';
@@ -62,11 +65,25 @@ export class RunProgress {
 
   /** 優先找目前的作弊局續玩。其他功能只能讀到正常快照或作弊標記。 */
   read(characterId: string): RunSnapshotV1 | null {
+    return this.inspect(characterId).snapshot;
+  }
+
+  /**
+   * 讀取續玩資料並回報狀態。
+   * `invalid` 表示本機確實有續玩資料但無法通過驗證（舊版或損壞），呼叫端必須提示玩家，
+   * 不可像 `read()` 一樣静静當成沒有資料。
+   */
+  inspect(characterId: string): RunSnapshotInspection {
     const local = this.storage.read(cheatRunKey(characterId));
-    const cheated = local === null ? null : decodeRunSnapshot(local);
-    if (cheated?.cheat) return cheated;
-    const raw = this.storage.read(runSnapshotKey(characterId));
-    return raw === null ? null : decodeRunSnapshot(raw);
+    const cheated = local === null ? { state: 'empty' as const, snapshot: null } : inspectRunSnapshot(local);
+    if (cheated.snapshot?.cheat) return cheated;
+    return inspectRunSnapshot(this.storage.read(runSnapshotKey(characterId)));
+  }
+
+  /** 清除無法讀取的續玩資料；只在已告知玩家後呼叫。 */
+  clearUnreadable(characterId: string): void {
+    this.storage.remove(runSnapshotKey(characterId));
+    this.storage.remove(cheatRunKey(characterId));
   }
 
   /** 保存可續玩的戰況。轉入作弊後刪除同場的正常版本。 */

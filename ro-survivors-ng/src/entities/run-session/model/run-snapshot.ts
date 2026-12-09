@@ -224,6 +224,29 @@ export function decodeRunSnapshot(raw: string, isStage?: (id: string) => boolean
   }
 }
 
+/** 讀取續玩資料的結果：區分「沒有資料」與「有資料但驗證失敗」，讓呼叫端能提示玩家。 */
+export type RunSnapshotReadState = 'ok' | 'empty' | 'invalid';
+
+/** 附帶讀取狀態的續玩資料。 */
+export interface RunSnapshotInspection {
+  readonly state: RunSnapshotReadState;
+  readonly snapshot: RunSnapshotV1 | null;
+}
+
+/**
+ * 解析續玩資料並回報狀態。
+ * 舊版快照缺少新增的規則旗標時仍視為可用；只有真正無法通過驗證的資料才回報 `invalid`，
+ * 讓呼叫端能提示玩家而不是靜靜丟棄。
+ */
+export function inspectRunSnapshot(
+  raw: string | null,
+  isStage: (id: string) => boolean = isRunStage,
+): RunSnapshotInspection {
+  if (raw === null) return { state: 'empty', snapshot: null };
+  const snapshot = decodeRunSnapshot(raw, isStage);
+  return snapshot ? { state: 'ok', snapshot } : { state: 'invalid', snapshot: null };
+}
+
 export function encodeRunSnapshot(snapshot: RunSnapshotV1): string {
   const json = JSON.stringify(snapshot);
   if (json === undefined || !decodeRunSnapshot(json)) throw new Error('無法序列化無效的 v1 快照。');

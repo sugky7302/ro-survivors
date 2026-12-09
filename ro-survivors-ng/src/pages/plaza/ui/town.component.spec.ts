@@ -10,7 +10,7 @@ import {
 } from '@entities/character';
 import { COSMETICS_STORAGE_KEY, festivalCosmeticIds } from '@entities/cosmetics';
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
-import type { RunSnapshotV1 } from '@entities/run-session';
+import type { RunSnapshotInspection, RunSnapshotV1 } from '@entities/run-session';
 import { RunProgress } from '@features/run-progress';
 import { MenuAudio } from '@features/settings';
 import {
@@ -38,7 +38,14 @@ function setup(
   storage.write(CHARACTER_STORAGE_KEY, JSON.stringify([hero]));
   storage.write(ACCOUNT_STASH_STORAGE_KEY, JSON.stringify({ kafra: 700, materials }));
   storage.write(COSMETICS_STORAGE_KEY, JSON.stringify({ owned: [5016], worn: {} }));
-  const run = { read: vi.fn(() => snapshot), discard: vi.fn(() => snapshot), abandon: vi.fn(() => snapshot) };
+  const run = {
+    read: vi.fn(() => snapshot),
+    inspect: vi.fn<() => RunSnapshotInspection>(() => (snapshot
+      ? { state: 'ok', snapshot } : { state: 'empty', snapshot: null })),
+    clearUnreadable: vi.fn(),
+    discard: vi.fn(() => snapshot),
+    abandon: vi.fn(() => snapshot),
+  };
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]), { provide: LOCAL_STORAGE_PORT, useValue: storage },
@@ -114,6 +121,67 @@ describe('TownComponent', () => {
     town['discardRun']();
     expect(run.discard).toHaveBeenCalledWith(hero.id);
     expect(navigate).toHaveBeenLastCalledWith(['/battle'], { queryParams: { stageId: 'prontera', characterId: hero.id } });
+  });
+
+  it('擴充關卡關閉擴充內容時，繼續會說明原因而不是沒有反應', () => {
+    const snapshot: RunSnapshotV1 = {
+      v: 1, stage: 'orc_village', time: 65, charExp: { base: 25 }, player: { x: 100, y: 100 },
+      slots: [], passives: [], passiveRank: [], runItems: [], runLoot: [], runCards: [], weapons: [], bosses: [], pickups: [],
+    };
+    const { town, navigate } = setup(snapshot);
+    town['launchStage']({ stageId: 'prontera', isStory: false, difficulty: DEFAULT_DIFFICULTY });
+    expect(town['activeWindow']()).toBe('suspended');
+
+    // 擴充內容預設開啟：可以續玩。
+    expect(town['resumeBlocked']()).toBeNull();
+    town['preferences'].patch({ expandedContent: false });
+    expect(town['resumeBlocked']()).toMatchObject({ reason: 'expanded-disabled' });
+
+    navigate.mockClear();
+    town['resumeRun']();
+    // 不能續玩時不導覽，但一定要留下說明。
+    expect(navigate).not.toHaveBeenCalled();
+    expect(town['notice']()?.title).toBe('plaza.town.resumeExpandedDisabled');
+  });
+
+  it('續玩受阻時畫面顯示原因並停用「繼續」', () => {
+    vi.spyOn(TownComponent.prototype, 'ngAfterViewInit').mockResolvedValue();
+    const snapshot: RunSnapshotV1 = {
+      v: 1, stage: 'toy_factory', time: 65, charExp: { base: 25 }, player: { x: 100, y: 100 },
+      slots: [], passives: [], passiveRank: [], runItems: [], runLoot: [], runCards: [], weapons: [], bosses: [], pickups: [],
+    };
+    const { fixture, town } = setup(snapshot);
+    fixture.detectChanges();
+    const dialog = (fixture.nativeElement as HTMLElement).querySelector('dialog.town-dialog') as HTMLDialogElement;
+    dialog.showModal = () => { dialog.open = true; };
+    dialog.close = () => { dialog.open = false; };
+
+    town['preferences'].patch({ expandedContent: false });
+    town['launchStage']({ stageId: 'prontera', isStory: false, difficulty: DEFAULT_DIFFICULTY });
+    fixture.detectChanges();
+
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('.resume-block')?.textContent?.trim()).toBe('plaza.town.resumeExpandedDisabled');
+    const resume = Array.from(element.querySelectorAll('.resume-actions button'))
+      .find((b) => b.textContent?.includes('plaza.town.resume')) as HTMLButtonElement | undefined;
+    expect(resume?.disabled).toBe(true);
+
+    // 開啟擴充內容後即可續玩，說明也跟著消失。
+    town['preferences'].patch({ expandedContent: true });
+    fixture.detectChanges();
+    expect(element.querySelector('.resume-block')).toBeNull();
+    expect((Array.from(element.querySelectorAll('.resume-actions button'))
+      .find((b) => b.textContent?.includes('plaza.town.resume')) as HTMLButtonElement | undefined)?.disabled).toBe(false);
+  });
+
+  it('續玩資料讀不回來時清除並提示玩家，不會静静開新的一局', () => {
+    const { town, navigate, run } = setup(null);
+    run.inspect.mockReturnValue({ state: 'invalid', snapshot: null });
+    town['launchStage']({ stageId: 'prontera', isStory: false, difficulty: DEFAULT_DIFFICULTY });
+    expect(run.clearUnreadable).toHaveBeenCalledWith(hero.id);
+    expect(town['notice']()?.title).toBe('plaza.town.resumeUnreadable');
+    // 先讓玩家看到說明，不自動進入戰鬥。
+    expect(navigate).not.toHaveBeenCalled();
   });
 
   it('續玩提示的放棄續玩需二次確認，確認後刪除快照並直接出發', () => {
@@ -228,7 +296,13 @@ describe('TownComponent', () => {
         { provide: LOCAL_STORAGE_PORT, useValue: storage },
         { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap({ characterId: knight.id }) } } },
         { provide: MenuAudio, useValue: { playUi: vi.fn() } },
-        { provide: RunProgress, useValue: { read: vi.fn(() => null), discard: vi.fn(() => null) } },
+        {
+          provide: RunProgress,
+          useValue: {
+            read: vi.fn(() => null), inspect: vi.fn(() => ({ state: 'empty', snapshot: null })),
+            clearUnreadable: vi.fn(), discard: vi.fn(() => null),
+          },
+        },
       ],
     });
     const nav = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);

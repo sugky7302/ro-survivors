@@ -15,6 +15,10 @@
     "entering": "Entrando em Prontera…",
     "loadFailed": "Não foi possível carregar o jogo. Toque para tentar de novo.",
     "resume": "Continuar",
+    "resumeExpandedDisabled": "Esta partida é de uma fase ampliada. Ative «Conteúdo ampliado» nas Opções para continuar.",
+    "resumeFailed": "Não é possível continuar esta partida agora. Saia de novo.",
+    "resumeMissing": "O progresso salvo desta partida não foi encontrado. Saia de novo.",
+    "resumeUnreadable": "Não foi possível ler o progresso salvo desta partida (talvez seja de uma versão antiga ou esteja corrompido) e ele foi apagado. Saia de novo.",
     "runAbandoned": "Partida abandonada",
     "runDiscarded": "Partida descartada",
     "stage": {

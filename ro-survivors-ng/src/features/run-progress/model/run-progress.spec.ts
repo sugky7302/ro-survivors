@@ -333,3 +333,37 @@ describe('符文獎勵結算', () => {
     });
   });
 });
+
+describe('續玩資料的讀取狀態', () => {
+  it('沒有資料時回報 empty', () => {
+    setup();
+    const { run } = { run: TestBed.inject(RunProgress) };
+    expect(run.inspect(character.id)).toEqual({ state: 'empty', snapshot: null });
+  });
+
+  it('舊版快照缺少新增規則旗標時仍可續玩', () => {
+    const { run } = setup();
+    const { deityCombatRules: _deity, damagePotionRules: _potion, soulCharge: _soul, ...legacy } = originalSnapshot;
+    run.suspend(character.id, legacy);
+    const read = run.inspect(character.id);
+    expect(read.state).toBe('ok');
+    expect(read.snapshot?.stage).toBe(legacy.stage);
+    expect(run.read(character.id)).not.toBeNull();
+  });
+
+  it('無法驗證的資料回報 invalid，且不會静静當成沒有資料', () => {
+    const { storage, run } = setup();
+    storage.write(`ro-survivors.run.v1.${character.id}`, JSON.stringify({ v: 1, stage: 'prontera', time: 'bad' }));
+    expect(run.read(character.id)).toBeNull();
+    expect(run.inspect(character.id)).toEqual({ state: 'invalid', snapshot: null });
+  });
+
+  it('清除無法讀取的資料後回到 empty', () => {
+    const { storage, run } = setup();
+    storage.write(`ro-survivors.run.v1.${character.id}`, '{壞掉的資料');
+    expect(run.inspect(character.id).state).toBe('invalid');
+    run.clearUnreadable(character.id);
+    expect(run.inspect(character.id).state).toBe('empty');
+    expect(storage.read(`ro-survivors.run.v1.${character.id}`)).toBeNull();
+  });
+});
