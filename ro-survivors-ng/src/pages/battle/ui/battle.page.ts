@@ -35,7 +35,7 @@ import {
   type AssetManifest,
   type PaperdollEquipmentLook,
 } from '@shared/lib/assets';
-import { CharacterRepository, type Character, type CharacterLook, BASE_LEVEL_CAP, JOB_LEVEL_CAP, baseExperienceToNext, characterJob, jobExperienceToNext, normalizeCharacter, overflowCriticalMultiplier, overflowOutcomes, statBudget } from '@entities/character';
+import { CharacterRepository, type Character, type CharacterLook, BASE_LEVEL_CAP, JOB_LEVEL_CAP, baseExperienceToNext, characterJob, hasHunterFalcon, jobExperienceToNext, normalizeCharacter, overflowCriticalMultiplier, overflowOutcomes, statBudget } from '@entities/character';
 import { ACHIEVEMENT_STORAGE_KEY, activeAchievementPerks, completedAchievements, normalizeAchievements, type AchievementProgress } from '@entities/achievement';
 import type { DifficultyPace } from '@entities/difficulty';
 import { getRarityByIndex } from '@entities/item';
@@ -800,7 +800,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       const state = this.state;
       const theme = state.endless?.themeId;
       await Promise.all([
-        scene.setPlayerLook(config.character.look, parts, pet),
+        scene.setPlayerLook(config.character.look, parts, pet, hasHunterFalcon(config.character)),
         scene.prepareMonsters(state),
         this.translate.preloadDomains(['job', 'stage', 'festival', 'chat']),
         theme ? scene.setTerrainTheme(theme).catch(() => undefined) : undefined,

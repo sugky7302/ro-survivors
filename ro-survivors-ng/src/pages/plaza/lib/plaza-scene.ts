@@ -101,7 +101,8 @@ export class PlazaScene {
   private readonly cameraUpVec = new THREE.Vector3();
   private viewportWidth = 1280;
   private viewportHeight = 800;
-  private appearance?: { body: SpriteAsset; head?: SpriteAsset; equipment?: PaperdollEquipmentAssets; pet?: SpriteAsset };
+  private appearance?: { body: SpriteAsset; head?: SpriteAsset; equipment?: PaperdollEquipmentAssets; pet?: SpriteAsset; falcon?: SpriteAsset };
+  private readonly reducedMotion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
   private lookKey = '';
   private lookRevision = 0;
   private lastTime = 0;
@@ -166,9 +167,10 @@ export class PlazaScene {
     }
   }
 
-  async setPlayerLook(look: CharacterLook, parts: PaperdollEquipmentLook, petId?: string): Promise<void> {
+  /** 載入廣場角色外觀。角色有獵鷹天賦時，另讀取肩上部件。 */
+  async setPlayerLook(look: CharacterLook, parts: PaperdollEquipmentLook, petId?: string, falcon = false): Promise<void> {
     const { gender, hair, hairColor, cloth } = look;
-    const key = JSON.stringify([look, parts, petId]);
+    const key = JSON.stringify([look, parts, petId, falcon]);
     if (this.lookKey === key) return;
     this.lookKey = key;
     const revision = ++this.lookRevision;
@@ -179,14 +181,15 @@ export class PlazaScene {
     const optionalSprite = (path?: string, palette = 0) =>
       path ? loadSpriteAsset(path, palette).catch(() => undefined) : undefined;
     try {
-      const [bodyAsset, headAsset, equipment, petAsset] = await Promise.all([
+      const [bodyAsset, headAsset, equipment, petAsset, falconAsset] = await Promise.all([
         loadSpriteAsset(body.json, cloth),
         optionalSprite(head?.json, hairColor),
         loadPaperdollEquipment(this.manifest, parts).catch(() => undefined),
         optionalSprite(pet),
+        optionalSprite(falcon ? this.manifest.characters.falcon : undefined),
       ]);
       if (!this.disposed && revision === this.lookRevision) {
-        this.appearance = { body: bodyAsset, head: headAsset, equipment, pet: petAsset };
+        this.appearance = { body: bodyAsset, head: headAsset, equipment, pet: petAsset, falcon: falconAsset };
       }
     } catch {
       if (revision === this.lookRevision) this.lookKey = '';
@@ -291,12 +294,13 @@ export class PlazaScene {
   private renderPlayer(player: PlazaPoint, ground: number, pose: PlazaPlayerPose, now: number): void {
     const appearance = this.appearance;
     if (!appearance) return;
-    const { body, head, equipment, pet } = appearance;
+    const { body, head, equipment, pet, falcon } = appearance;
     const action = pose.moving ? 'walk' : equipment?.weapon || equipment?.shield ? 'ready' : 'idle';
     const elapsed = this.playerAnimation.elapsed(action, now);
     const tick = paperdollAnimationFrame(body.data, action, pose.direction, elapsed,
       pose.moving ? PAPERDOLL_WALK_CYCLE_MS : undefined);
-    const layers = composePaperdollLayers(body, head, equipment, action, pose.direction, tick);
+    const layers = composePaperdollLayers(body, head, equipment, action, pose.direction, tick,
+      falcon ? { asset: falcon, elapsedMs: this.reducedMotion?.matches ? 0 : now } : undefined);
     for (let i = 0; i < layers.length; i++) {
       const { asset, entry, dx, dy } = layers[i];
       const frame = paperdollFrameRect(asset.data.frames[entry[0]], dx, dy);
@@ -307,6 +311,7 @@ export class PlazaScene {
         this.playerLayers[i] = billboard;
       }
       billboard.object3d.renderOrder = 3 + i;
+      billboard.object3d.name = layers[i]!.role;
       this.applyFrame(billboard, asset, frame);
       placePaperdollBillboard(billboard.object3d, this.world.cameraRef, player.x, ground, player.y, i);
     }

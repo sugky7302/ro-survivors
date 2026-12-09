@@ -43,6 +43,7 @@ export interface PaperdollEquipmentAssets {
   readonly weaponType?: string;
 }
 
+/** 紙娃娃的一個繪製圖層，以角色原點及指定繪製順序合成。 */
 export interface PaperdollLayer {
   readonly role: string;
   readonly asset: SpriteAsset;
@@ -180,6 +181,7 @@ export function composePaperdollLayers(
   action: string,
   direction: number,
   frame: number,
+  falcon?: { readonly asset: SpriteAsset; readonly elapsedMs: number },
 ): PaperdollLayer[] {
   const bodyEntry = getSpriteFrameEntry(body.data, action, direction, frame);
   if (!bodyEntry) return [];
@@ -193,9 +195,11 @@ export function composePaperdollLayers(
     asset: SpriteAsset | undefined,
     anchorToHead: boolean,
     order: number,
+    layerAction = action,
+    layerFrame = frame,
   ): void => {
     if (!asset) return;
-    const entry = getSpriteFrameEntry(asset.data, action, direction, frame);
+    const entry = getSpriteFrameEntry(asset.data, layerAction, direction, layerFrame);
     if (!entry) return;
     const dx = anchorToHead ? (bodyEntry[1] ?? 0) - (entry[1] ?? 0) : 0;
     const dy = anchorToHead ? (bodyEntry[2] ?? 0) - (entry[2] ?? 0) : 0;
@@ -213,6 +217,12 @@ export function composePaperdollLayers(
   }
   appendLayer('weapon', equipment?.weapon, false, 7);
   appendLayer('shield', equipment?.shield, false, shieldBehindBody ? 1.5 : 8);
+  if (falcon) {
+    const perch = falcon.asset.data.actions['perch'];
+    const perchFrame = perch ? Math.floor(Math.max(0, falcon.elapsedMs) / perch.delay) : 0;
+    // 由東北、東、東南觀看時，左肩在角色背面。
+    appendLayer('falcon', falcon.asset, true, normalizedDir >= 5 ? 1.25 : 10, 'perch', perchFrame);
+  }
 
   return layers.sort((left, right) => left.order - right.order);
 }

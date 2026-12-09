@@ -300,7 +300,7 @@ describe('skill-executor 原作 199 技能完整性與執行', () => {
       }
       mock.flushScheduled();
       const c = mock.counts();
-      const totalEffect = c.directHits + c.projectiles + c.zones + c.buffs + c.heals + c.shields + c.vendingMachines;
+      const totalEffect = c.directHits + c.projectiles + c.zones + c.buffs + c.heals + c.shields + c.vendingMachines + c.detectMarks;
       expect(totalEffect, `skill ${spec.id} should produce an effect`).toBeGreaterThan(0);
     }
   });

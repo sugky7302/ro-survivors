@@ -40,7 +40,7 @@ import {
 import { RunProgress, StoryRewardComponent, type StoryRewardChoice } from '@features/run-progress';
 import { buildPaperdollLook } from '@features/manage-cosmetics';
 import { MenuAudio } from '@features/settings';
-import { CHARACTER_STORAGE_KEY, CharacterRepository, normalizeCharacter, type Character } from '@entities/character';
+import { CHARACTER_STORAGE_KEY, CharacterRepository, hasHunterFalcon, normalizeCharacter, type Character } from '@entities/character';
 import { ACCOUNT_STASH_STORAGE_KEY, readAccountStash, type AccountStash } from '@entities/account-stash';
 import { COSMETICS_STORAGE_KEY, parseCosmeticCollection, wornCosmetics, type CosmeticCollection } from '@entities/cosmetics';
 import { PLAZA_NPCS, PLAZA_START, plazaNpc } from '../model/npc-registry';
@@ -451,7 +451,7 @@ export class TownComponent implements AfterViewInit, OnDestroy {
   private loadLook(scene: PlazaScene, manifest: AssetManifest, character: Character): Promise<void> {
     const parts = buildPaperdollLook(manifest, character, this.stash().inventory, wornCosmetics(this.cosmetics(), character.id));
     const pet = character.pet ? petSpriteId(this.pets(), character.pet) : undefined;
-    return scene.setPlayerLook(character.look, parts, pet);
+    return scene.setPlayerLook(character.look, parts, pet, hasHunterFalcon(character));
   }
 
   private createScene(canvas: HTMLCanvasElement, manifest: AssetManifest): PlazaScene {

@@ -1,3 +1,4 @@
+import { BattleFalconFlights } from './battle-falcon-flights';
 import { getMonster, MonsterTier } from '@entities/monster';
 import * as THREE from 'three';
 import {
@@ -306,11 +307,13 @@ function battleSpriteFrame(
   return frame ? spriteFrameRect(frame) : undefined;
 }
 
+/** 戰鬥用角色外觀。獵鷹圖集可同時提供肩上與飛行影格。 */
 export interface BattlePlayerAppearance {
   readonly body: SpriteAsset;
   readonly head?: SpriteAsset;
   readonly equipment?: PaperdollEquipmentAssets;
   readonly pet?: SpriteAsset;
+  readonly falcon?: SpriteAsset;
 }
 
 export interface BattlePaperdollLoaders {
@@ -334,6 +337,7 @@ export async function loadBattlePaperdollAppearance(
     loadSprite: (path, palette = 0) => loadSpriteAsset(path, palette),
     loadEquipment: (m, l) => loadPaperdollEquipment(m, l),
   },
+  falcon = false,
 ): Promise<BattlePlayerAppearance | null> {
   const { gender, hair, hairColor, cloth } = look;
   const body = manifest.characters.bodies[parts.bodyKey]?.[gender];
@@ -342,13 +346,14 @@ export async function loadBattlePaperdollAppearance(
   const petPath = petId ? manifest.sprites[petId] : undefined;
   const optionalSprite = (path?: string, palette = 0) =>
     path ? loaders.loadSprite(path, palette).catch(() => undefined) : Promise.resolve(undefined);
-  const [bodyAsset, headAsset, equipment, petAsset] = await Promise.all([
+  const [bodyAsset, headAsset, equipment, petAsset, falconAsset] = await Promise.all([
     loaders.loadSprite(body.json, cloth),
     optionalSprite(head?.json, hairColor),
     loaders.loadEquipment(manifest, parts).catch(() => undefined),
     optionalSprite(petPath),
+    optionalSprite(falcon ? manifest.characters.falcon : undefined),
   ]);
-  return { body: bodyAsset, head: headAsset, equipment, pet: petAsset };
+  return { body: bodyAsset, head: headAsset, equipment, pet: petAsset, falcon: falconAsset };
 }
 
 type EffectMesh = THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
@@ -490,6 +495,7 @@ export class BattleScene {
   private readonly world: WorldRenderer;
   private terrain: TerrainRenderer | null = null;
   private readonly playerAnimation = new PaperdollAnimationClock();
+  private falconFlights?: BattleFalconFlights;
   private playerPose?: { action: string; until: number };
   private previousAttackMs = 0;
   private previousCastMs = 0;
@@ -685,13 +691,14 @@ export class BattleScene {
     look: CharacterLook,
     parts: PaperdollEquipmentLook,
     petId?: string,
+    falcon = false,
   ): Promise<void> {
-    const key = JSON.stringify([look, parts, petId]);
+    const key = JSON.stringify([look, parts, petId, falcon]);
     if (this.lookKey === key) return;
     this.lookKey = key;
     const revision = ++this.lookRevision;
     try {
-      const loaded = await loadBattlePaperdollAppearance(this.manifest, look, parts, petId);
+      const loaded = await loadBattlePaperdollAppearance(this.manifest, look, parts, petId, undefined, falcon);
       if (!this.disposed && revision === this.lookRevision && loaded) {
         this.appearance = loaded;
       }
@@ -803,7 +810,8 @@ export class BattleScene {
         this.playerCloakUntilMs = elapsedMs + (event.durationMs ?? 0);
       }
     }
-    this.renderPlayer(visibleState, ground, now);
+    if (rewound) this.falconFlights?.clear();
+    this.renderPlayer(visibleState, ground, now, events, Boolean(cinematicPlayer));
     this.castBars.render(cinematicPlayer || player.dead ? [] : (player.skills ?? []),
       this.world.cameraRef, player.x, ground, player.y, deltaMs);
     this.renderMonsters(visibleState, now, timestamp, reducedMotion);
@@ -1043,6 +1051,7 @@ export class BattleScene {
     }
     for (const billboard of this.playerLayers) billboard.dispose();
     this.petBillboard.dispose();
+    this.falconFlights?.clear();
     for (const { billboard, aura } of this.monsterBillboards.values()) {
       billboard.dispose();
       aura?.dispose();
@@ -1094,11 +1103,13 @@ export class BattleScene {
   }
 
   /** 繪製角色與依模擬位置活動的寵物。 */
-  private renderPlayer(state: BattleState, ground: number, now: number): void {
+  private renderPlayer(
+    state: BattleState, ground: number, now: number, events: readonly BattleEvent[] = [], cinematic = false,
+  ): void {
     const appearance = this.appearance;
     if (!appearance) return;
     const player = state.player;
-    const { body, head, equipment, pet } = appearance;
+    const { body, head, equipment, pet, falcon } = appearance;
     const direction = battlePlayerDirection(player, this.cameraYaw);
     const castStarted = player.castAnimMs > this.previousCastMs;
     const attackStarted = player.attackAnimMs > this.previousAttackMs;
@@ -1116,7 +1127,19 @@ export class BattleScene {
     const elapsed = this.playerAnimation.elapsed(action, now, oneShot && (castStarted || attackStarted));
     const duration = oneShot ? PAPERDOLL_CAST_CYCLE_MS : action === 'walk' ? PAPERDOLL_WALK_CYCLE_MS : undefined;
     const tick = paperdollAnimationFrame(body.data, action, direction, elapsed, duration, !oneShot && !player.dead);
-    const layers = composePaperdollLayers(body, head, equipment, action, direction, tick);
+    const reducedMotion = this.reducedMotion?.matches ?? false;
+    const perched = !player.dead && !cinematic ? falcon : undefined;
+    let layers = composePaperdollLayers(body, head, equipment, action, direction, tick,
+      perched ? { asset: perched, elapsedMs: reducedMotion ? 0 : now } : undefined);
+    if (perched && !reducedMotion) {
+      this.falconFlights ??= new BattleFalconFlights(this.world.sceneRef, (x, y) => this.terrain?.heightAt(x, y) ?? 0);
+      const shoulder = layers.find((layer) => layer.role === 'falcon');
+      if (this.falconFlights.render(state, perched, events, shoulder, this.world.cameraRef, this.cameraYaw)) {
+        layers = layers.filter((layer) => layer.role !== 'falcon');
+      }
+    } else {
+      this.falconFlights?.clear();
+    }
     const pose = playerImpactPose(
       now - this.playerImpactAtMs,
       player.dead || (this.reducedMotion?.matches ?? false),
@@ -1134,6 +1157,7 @@ export class BattleScene {
         this.playerLayers[i] = billboard;
       }
       billboard.object3d.renderOrder = 3 + i;
+      billboard.object3d.name = layers[i]!.role;
       billboard.setTexture(asset.image);
       billboard.setFrame(paperdollFrameRect(frameData, dx, dy));
       placePaperdollBillboard(billboard.object3d, this.world.cameraRef, player.x, ground, player.y, i);

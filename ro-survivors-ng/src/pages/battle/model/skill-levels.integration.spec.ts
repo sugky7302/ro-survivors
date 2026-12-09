@@ -239,6 +239,28 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
     });
   });
 
+  it('獵人的閃電衝擊起飛後，依三次俯衝的時點判定命中', () => {
+    const { sim, config } = startBattle('blitz_beat', 1);
+    sim.init({ ...config, character: { ...config.character, job: 'hunter', talents: { 'hunter.0.blitz': 1 } } });
+    addTarget(sim, 140);
+    let launchMs: number | undefined;
+    const impacts: number[] = [];
+    for (let i = 0; i < 120 && impacts.length < 3; i++) {
+      const events = step(sim, 1);
+      const flight = events.find((event) => event.type === 'falcon_flight');
+      if (flight) {
+        expect(flight).toMatchObject({ outMs: 150, stayMs: 420, dives: 3 });
+        launchMs = flight.elapsedMs;
+      }
+      for (const hit of hitAmounts(events, 'blitz_beat')) {
+        expect(hit).toBeGreaterThan(0);
+        expect(launchMs).toBeDefined();
+        impacts.push(sim.getState().wave.elapsedMs - launchMs!);
+      }
+    }
+    expect(impacts).toEqual([150, 300, 450]);
+  });
+
   it('獵鷹突擊在各次俯衝播放箭聲，並為每個受擊目標播放命中聲', () => {
     const { sim } = startBattle('blitz_beat', 1);
     addTarget(sim, 140);

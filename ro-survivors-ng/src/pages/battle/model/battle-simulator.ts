@@ -1,3 +1,5 @@
+import { hasHunterFalcon } from '@entities/character';
+import type { FalconTiming } from './falcon-timing';
 /**
  * 戰鬥模擬器主實作（純 TypeScript，零 Angular / Three.js / DOM 依賴）。
  * 整合屬性合成、傷害管線、全 199 技能、波次／精英／獸潮／頭目／Tier 3、碰撞、掉落、
@@ -2970,6 +2972,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       findNearestEnemies: (count, maxRange) => this.findNearestEnemies(count, maxRange),
       findEnemiesInRadius: (x, y, radius, order) => this.findEnemiesInRadius(x, y, radius, order),
       findRandomEnemies: (count, maxRange) => this.findRandomEnemies(count, maxRange),
+      launchFalcon: (target, timing) => this.launchFalcon(target, timing),
 
       dealDirectDamage: (params) => {
         const target = this.monsters.find((m) => m.id === params.targetId && this.canTargetMonster(m));
@@ -3474,6 +3477,15 @@ export class DefaultBattleSimulator implements BattleSimulator {
     };
   }
 
+  /** 只有習得天賦的獵人可顯示獵鷹。記錄起飛瞬間，繪圖端再追蹤移動中的目標。 */
+  private launchFalcon(target: Pick<SkillTargetRef, 'id' | 'x' | 'y'>, timing: FalconTiming): void {
+    if (!hasHunterFalcon(this.config.character)) return;
+    this.events.push({
+      type: 'falcon_flight', ...timing, elapsedMs: this.elapsedMs, targetId: target.id,
+      from: { x: this.playerX, y: this.playerY }, target: { x: target.x, y: target.y },
+    });
+  }
+
   /** 讓天賦反應共用戰鬥傷害、增益與音效事件。 */
   private buildTalentHookHost(buffs: ActiveBuffSnapshot): TalentHookActionHost {
     return {
@@ -3486,6 +3498,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       stats: this.stats,
       derived: this.derived,
       deityRank: (skillId) => this.deityRankFor(skillId),
+      launchFalcon: (target, timing) => this.launchFalcon(target, timing),
       buffs,
       hookState: this.hookState,
       rng: this.rng,

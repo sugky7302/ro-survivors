@@ -1,3 +1,4 @@
+import { BLITZ_AUTO_FLIGHT, type FalconTiming } from './falcon-timing';
 import { compareTargetPriority } from './target-priority';
 /**
  * 原作天賦鉤子系統（全 52 個 `ha.*` 鉤子＋全部 221 個天賦 `ext` 效果鍵）。
@@ -348,6 +349,8 @@ export interface TalentHookActionHost {
   readonly hookState: TalentHookRuntimeState;
   readonly rng: () => number;
   deityRank?(skillId: string): number;
+  /** 顯示獵鷹天賦觸發的飛行，命中仍由排程處理。 */
+  launchFalcon?(target: Pick<HitHookTarget, 'id' | 'x' | 'y'>, timing: FalconTiming): void;
 
   /** 傳回有效範圍內的怪物，供連鎖或範圍天賦使用。 */
   findEnemiesInRadius(x: number, y: number, radius: number): readonly HitHookTarget[];
@@ -594,7 +597,8 @@ export function runHitHooks(
   // [#40] autoBlitz、ghostTrail、coupDeGrace
   if (isBasic && !part && queryTalentExt(derived, 'autoBlitz') > 0 && rng() < HOOK_AUTO_BLITZ_CHANCE) {
     const blitzDmg = Math.max(1, Math.round(15 * derived.powerRanged));
-    host.scheduleAction(120, () => {
+    host.launchFalcon?.(target, BLITZ_AUTO_FLIGHT);
+    host.scheduleAction(BLITZ_AUTO_FLIGHT.outMs, () => {
       if (!target.dead) {
         host.dealFlatDamage({
           targetId: target.id,

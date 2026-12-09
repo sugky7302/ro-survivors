@@ -93,3 +93,4 @@ interface PlazaSession { characterId: string; mapId: 'prontera_plaza'; nearNpcId
 | 2026-12-08 | 把寵物的平常跟隨位置移得更遠。 | 新版廣場與戰鬥使用 80 世界單位的側後方停靠點。受地形阻擋時調整。 | [aa27330](https://github.com/sugky7302/ro-survivors/commit/aa2733074fcc8281f6ed7afdbba80a88d4afe842) | 已完成 |
 | 2026-12-08 | 廣場與 NPC 使用語言 key，維持原有五語系文字。 | 把廣場、商店、寵物管理員、鐵匠與珠寶匠遷移至領域檔。 | [7e8b0d0](https://github.com/sugky7302/ro-survivors/commit/7e8b0d0cacb94b6cf0add5016040d86eb3bb868f) | 已完成（K3） |
 | 2026-12-08 | Esc 每次只關閉最上層視窗或提示。廣場沒有覆蓋層時才開啟設定。 | 沿用原作的關閉優先順序。由原生對話框處理城鎮、NPC 與共用確認框的關閉請求。 | 待提交 | 已實作（第 235 批） |
+| 2026-12-09 | 同步上游 1.3.0 的獵人獵鷹。 | 學會閃電衝擊的獵人會在肩上顯示獵鷹。部件跟隨角色方向及身體動作的頭部錨點。啟用減少動態效果時，獵鷹保持靜止。 | 待提交 | 已實作（第 297 批） |

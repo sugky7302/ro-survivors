@@ -1,3 +1,4 @@
+import type { FalconTiming } from './falcon-timing';
 import type { BattleBossArea, BattleBossAreaFx, BattleCastVisual, BattlePlayerStats, BattleSkillModDelta, BattleSkillUpgradeEntry } from './battle-state';
 import type { ActiveBuffSnapshot } from './damage-pipeline';
 import type { SkillHitFlags } from '@entities/skill';
@@ -85,6 +86,8 @@ export interface SkillExecutionHost {
   /** 先篩選玩家射程，再依優先層級選目標。同層選較近者。 */
   findNearestEnemy(maxRange: number): SkillTargetRef | null;
   findEnemyById?(targetId: number): SkillTargetRef | null;
+  /** 起飛視覺與技能傷害由同一時序驅動。 */
+  launchFalcon?(target: Pick<SkillTargetRef, 'id' | 'x' | 'y'>, timing: FalconTiming): void;
   /** 依優先層級與同層距離填滿射程內的目標名額。 */
   findNearestEnemies(count: number, maxRange: number): SkillTargetRef[];
   /** 純範圍命中沿用場上順序。有目標名額的技能可依優先層級排序。 */

@@ -1,3 +1,4 @@
+import type { FalconFlightEvent } from './falcon-timing';
 import type { ForgeSkillEffect } from '@entities/item';
 import type { RunCheatState } from '@entities/run-session';
 import type { CheatCommand } from '@features/cheat-commands';
@@ -759,6 +760,7 @@ export interface MonsterGroundSprite {
 
 /** 戰鬥模擬輸出給畫面與音效的單次事件。 */
 export type BattleEvent =
+  | FalconFlightEvent
   | {
       readonly type: 'damage';
       readonly x: number;

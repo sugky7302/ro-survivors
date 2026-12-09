@@ -9,6 +9,11 @@ import type { Character, CharacterDraft, CharacterLook, CharacterRecord, Charact
 import characterJobs from '../data/character-jobs.data.json';
 import type { CharacterJobReference } from './character-jobs.schema';
 
+/** 獵人習得閃電衝擊天賦後，移動中的角色會帶著獵鷹。 */
+export function hasHunterFalcon(character: Pick<CharacterV1, 'job' | 'talents'>): boolean {
+  return character.job === JobId.Hunter && (character.talents?.['hunter.0.blitz'] ?? 0) > 0;
+}
+
 export const CHARACTER_STORAGE_KEY = 'ro-survivors.characters.v1';
 export const MAX_CHARACTERS = 15;
 export const DEFAULT_CHARACTER_LOOK: CharacterLook = { gender: 'm', hair: 1, hairColor: 0, cloth: 0 };

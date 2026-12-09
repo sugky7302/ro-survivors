@@ -144,6 +144,21 @@ describe('assets/paperdoll-composer', () => {
     ]);
   });
 
+  it('獵鷹以動作的頭部錨點對齊，依八方向排序並獨立切換影格', () => {
+    const body = makeAsset(10, 20, {
+      walk: { delay: 120, dirs: Array.from({ length: 8 }, () => [[0, 10, 20], [1, 12, 24]]) },
+    });
+    const bird = makeAsset(0, 0, {
+      perch: { delay: 100, dirs: Array.from({ length: 8 }, () => [[0, 3, 6], [1, 3, 6]]) },
+    });
+    for (let dir = 0; dir < 8; dir++) {
+      const layers = composePaperdollLayers(body, undefined, undefined, 'walk', dir, 1, { asset: bird, elapsedMs: 100 });
+      expect(layers.map(({ role }) => role)).toEqual(dir >= 5 ? ['falcon', 'body'] : ['body', 'falcon']);
+      expect(layers.find(({ role }) => role === 'falcon')).toMatchObject({ entry: [1, 3, 6], dx: 9, dy: 18 });
+    }
+    expect(composePaperdollLayers(body, undefined, undefined, 'walk', 0, 1).map(({ role }) => role)).toEqual(['body']);
+  });
+
   it('依武器類型與可用影格選擇攻擊動作，idle 固定第 0 影格', () => {
     const spearWeapon = makeAsset(0, 0, {
       attack3: { delay: 100, dirs: [[0]] },

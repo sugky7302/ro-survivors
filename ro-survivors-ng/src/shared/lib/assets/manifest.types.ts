@@ -33,7 +33,9 @@ export interface ManifestCardMeta {
   readonly description: readonly string[];
 }
 
+/** 角色圖集索引。舊版素材總索引可能沒有獵鷹部件。 */
 export interface ManifestCharactersSection {
+  readonly falcon?: string;
   readonly bodies: Readonly<Record<string, Readonly<Record<CharacterGender, PalettePartRef>>>>;
   readonly heads: Readonly<Record<CharacterGender, Readonly<Record<string, PalettePartRef>>>>;
   readonly dyes?: readonly DyeDefinition[];
