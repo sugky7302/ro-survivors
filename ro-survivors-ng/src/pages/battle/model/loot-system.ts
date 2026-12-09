@@ -550,6 +550,8 @@ export interface PickupUpdateHost {
   readonly pickupRadius: number;
   readonly canAffordChest: boolean;
   readonly canOpenChestNow: boolean;
+  /** 每塊肉分別判定，因為前一塊肉可能已回滿 HP。省略時使用舊規則。 */
+  canCollectMeat?(): boolean;
   onCollectPickup(pickup: RuntimePickup): void;
   onTryOpenChest(pickup: RuntimePickup): boolean;
 }
@@ -562,6 +564,11 @@ export function updatePickups(pickups: RuntimePickup[], host: PickupUpdateHost):
 
   for (const p of pickups) {
     if (p.dead || p.petCarried) continue;
+    const checkMeat = p.kind === BattlePickupKind.Meat ? host.canCollectMeat : undefined;
+    if (checkMeat?.() === false) {
+      p.magnetizing = false;
+      continue;
+    }
     const dx = host.playerX - p.x;
     const dy = targetY - p.y;
     const distSq = dx * dx + dy * dy;
@@ -589,7 +596,8 @@ export function updatePickups(pickups: RuntimePickup[], host: PickupUpdateHost):
 
     // 原作 `updateDrop`（`@640376`）：寶石吸附距離為 `pickupRadius * kM`（`kM = 3.5`），吸附速度 600（全圖吸取 1100）
     const effectiveRadiusSq = p.kind === BattlePickupKind.Jewel ? radiusSq * 3.5 * 3.5 : radiusSq;
-    if (!p.magnetizing && distSq < effectiveRadiusSq) {
+    // 肉在滿 HP 時留在原位。若勝利寬限已安排全圖吸附，受傷後可繼續吸附。
+    if (!p.magnetizing && (distSq < effectiveRadiusSq || (checkMeat && p.vacuum))) {
       p.magnetizing = true;
     }
 

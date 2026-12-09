@@ -1081,6 +1081,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         pickupRadius: this.stats.pickupRadius + buffSnap.pickup,
         canAffordChest: this.zeny >= chestCost,
         canOpenChestNow: this.phase === BattlePhase.Running,
+        ...(this.config.meatPickupRules !== false && { canCollectMeat: () => this.canCollectMeat() }),
         onCollectPickup: (p) => this.collectPickup(p),
         onTryOpenChest: () => this.tryOpenChest(),
       });
@@ -1260,6 +1261,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       ...(this.config.earlyExpRules !== false && { earlyExpRules: true as const }),
       ...(this.config.damagePotionRules !== false && { damagePotionRules: true as const }),
       ...(this.deityCombatRules && { deityCombatRules: true as const }),
+      ...(this.config.meatPickupRules !== false && { meatPickupRules: true as const }),
       ...(this.soulCharge > 0 && { soulCharge: this.soulCharge }),
       difficulty: this.difficulty,
       autoPick: this.autoSelectSkills,
@@ -1975,6 +1977,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         ...(this.config.earlyExpRules !== false && { earlyExpRules: 1 as const }),
         ...(this.config.damagePotionRules !== false && { damagePotionRules: 1 as const }),
         ...(this.deityCombatRules && { deityCombatRules: 1 as const }),
+        ...(this.config.meatPickupRules !== false && { meatPickupRules: 1 as const }),
         ...(this.soulCharge > 0 && { soulCharge: this.soulCharge }),
         ...(this.forgeLoadout && { forgeLoadout: this.forgeLoadout }),
         ...(this.cheat && { cheat: {
@@ -2130,6 +2133,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       earlyExpRules: snap.earlyExpRules === 1,
       damagePotionRules: snap.damagePotionRules === 1,
       deityCombatRules: snap.deityCombatRules === 1,
+      meatPickupRules: snap.meatPickupRules === 1,
       difficulty: restoredDifficulty,
       expandedContent:
         typeof snap.expandedContent === 'boolean'
@@ -5292,8 +5296,14 @@ export class DefaultBattleSimulator implements BattleSimulator {
     return true;
   }
 
+  /** 依局內規則及即時 HP 判斷是否需要地上的肉。 */
+  private canCollectMeat(): boolean {
+    return this.config.meatPickupRules === false || this.hp < this.stats.maxHp;
+  }
+
   /** 發放尚未結算的地面獎勵。節慶球在擊殺時已列入本局獎勵。 */
   private collectPickup(p: RuntimePickup, silent = false): void {
+    if (p.kind === BattlePickupKind.Meat && !this.canCollectMeat()) return;
     this.events.push({
       type: 'pickup',
       kind: p.kind,
@@ -5538,7 +5548,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       // 勝利後全圖吸取地上所有經驗與戰利品
       for (const p of this.pickups) {
         if (!p.dead && p.kind !== BattlePickupKind.Chest) {
-          p.magnetizing = true;
+          p.magnetizing = p.kind !== BattlePickupKind.Meat || this.canCollectMeat();
           p.vacuum = true;
         }
       }

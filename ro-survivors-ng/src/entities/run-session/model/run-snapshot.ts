@@ -69,6 +69,8 @@ export interface RunSnapshotV1 {
   readonly damagePotionRules?: 1;
   /** 本局執行冰箭術極寒、雷擊術連鎖與聖靈召喚充能。舊快照省略時沿用舊戰鬥行為。 */
   readonly deityCombatRules?: 1;
+  /** 滿 HP 時保留地上的肉。缺省時維持舊版拾取規則。 */
+  readonly meatPickupRules?: 1;
   /** 聖靈召喚神祇已累積、尚未用掉的靈魂充能層數。 */
   readonly soulCharge?: number;
   /** 保留同局的結算識別碼，續玩仍用原值。 */
@@ -169,6 +171,7 @@ export function isRunSnapshotV1(value: unknown, isStage: (id: string) => boolean
     !Number.isFinite(endow['remainingMs']) || !Number.isFinite(endow['value']))) return false;
   if (value['runId'] !== undefined && typeof value['runId'] !== 'string') return false;
   if (value['deityCombatRules'] !== undefined && value['deityCombatRules'] !== 1) return false;
+  if (value['meatPickupRules'] !== undefined && value['meatPickupRules'] !== 1) return false;
   if (value['soulCharge'] !== undefined &&
     (typeof value['soulCharge'] !== 'number' || !Number.isSafeInteger(value['soulCharge']) || value['soulCharge'] < 0)) {
     return false;

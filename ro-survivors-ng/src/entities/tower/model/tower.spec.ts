@@ -178,9 +178,14 @@ describe('tower 強化', () => {
     expect(findLocalTowerReplay(storage, 'demo-1')?.skillPoolRules).toBeUndefined();
     expect(findLocalTowerReplay(storage, 'demo-1')?.earlyExpRules).toBeUndefined();
     expect(findLocalTowerReplay(storage, 'demo-1')?.damagePotionRules).toBeUndefined();
-    saveLocalTowerReplay(storage, { ...replay, id: 'demo-potion', damagePotionRules: 1 });
-    expect(findLocalTowerReplay(storage, 'demo-potion')).toMatchObject({
-      damagePotionRules: 1, seed: replay.seed, picks: replay.picks,
+    expect(findLocalTowerReplay(storage, 'demo-1')?.meatPickupRules).toBeUndefined();
+    const modernRules = {
+      overflowRules: 1, skillPoolRules: 1, earlyExpRules: 1,
+      damagePotionRules: 1, deityCombatRules: 1, meatPickupRules: 1,
+    } as const;
+    saveLocalTowerReplay(storage, { ...replay, id: 'demo-modern', ...modernRules });
+    expect(findLocalTowerReplay(storage, 'demo-modern')).toMatchObject({
+      ...modernRules, seed: replay.seed, picks: replay.picks,
     });
   });
 });

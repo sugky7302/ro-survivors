@@ -261,6 +261,27 @@ describe('updatePickups 拾取範圍與寶石吸附加成（原作 updateDrop @6
     expect(p.x).toBe(PLAYER + 100);
   });
 
+  it('滿 HP 暫停勝利寬限的肉吸附，受傷後從原位恢復', () => {
+    const meat = { ...pickup('meat', 100), magnetizing: true, vacuum: true };
+    let injured = false;
+    const collected: RuntimePickup[] = [];
+    const host: PickupUpdateHost = {
+      dtSec: 0.1, playerX: PLAYER, playerY: PLAYER, pickupRadius: RADIUS,
+      canAffordChest: true, canOpenChestNow: true,
+      canCollectMeat: () => injured,
+      onCollectPickup: (drop) => collected.push(drop),
+      onTryOpenChest: () => false,
+    };
+    updatePickups([meat], host);
+    expect(meat).toMatchObject({ x: PLAYER + 100, magnetizing: false, dead: false });
+    expect(collected).toEqual([]);
+
+    injured = true;
+    updatePickups([meat], host);
+    expect(collected).toEqual([meat]);
+    expect(meat.dead).toBe(true);
+  });
+
   it('寶石的吸附距離是拾取範圍的 3.5 倍', () => {
     const inside = pickup('jewel', RADIUS * 3.5 - 5);
     run(inside);

@@ -159,6 +159,79 @@ describe('傷害藥水候選倍率與續玩相容性', () => {
   });
 });
 
+describe('地上的肉與 HP', () => {
+  it('滿 HP 時保留肉並拾取其他掉落物，受傷後只吃到回滿為止', () => {
+    const sim = createBattleSimulator();
+    const config = createTestConfig({ expandedContent: true });
+    const { player } = sim.init(config);
+    const saved = sim.toSnapshot(1);
+    const ground = { x: player.x + 6, y: player.y - 20 };
+    const drops = [
+      { kind: 'meat', value: 30, ...ground },
+      { kind: 'meat', value: 60, ...ground },
+      { kind: 'gem_blue', value: 1, ...ground },
+      { kind: 'zeny', value: 2, ...ground },
+      { kind: 'loot', ref: 1104, value: 0, ...ground },
+    ];
+    const snapshot = decodeRunSnapshot(encodeRunSnapshot({ ...saved, pickups: drops }))!;
+    expect(snapshot).toMatchObject({
+      overflowRules: 1, secondJobSkillRules: 1, skillPoolRules: 1, earlyExpRules: 1,
+      damagePotionRules: 1, deityCombatRules: 1, meatPickupRules: 1,
+    });
+    sim.fromSnapshot(snapshot, config);
+    const full = sim.step(50, { moveX: 0, moveY: 0 });
+    expect(full.player).toMatchObject({ hp: player.maxHp, exp: 1 });
+    expect(full.loot.zeny).toBe(2);
+    expect(full.pickups).toMatchObject(drops.slice(0, 2).map((drop) => ({ ...drop, magnetizing: false })));
+    const events = sim.drainEvents();
+    expect(events.filter((event) => event.type === 'pickup').map((event) => event.kind)).toEqual(['gem', 'zeny', 'gear']);
+    expect(events).not.toContainEqual(expect.objectContaining({ type: 'sfx', sound: 'heal' }));
+
+    sim.fromSnapshot({ ...sim.toSnapshot(2), hp: player.maxHp - 15 }, config);
+    const healed = sim.step(50, { moveX: 0, moveY: 0 });
+    expect(healed.player.hp).toBe(player.maxHp);
+    expect(healed.pickups).toMatchObject([{ ...drops[1], magnetizing: false }]);
+    expect(sim.drainEvents()).toContainEqual(expect.objectContaining({ type: 'pickup', kind: 'meat', value: 30 }));
+  });
+
+  it('舊快照缺少新旗標時，滿 HP 仍然會拾取肉', () => {
+    const sim = createBattleSimulator();
+    const config = createTestConfig();
+    const { player } = sim.init(config);
+    const resumed = sim.fromSnapshot({
+      ...sim.toSnapshot(1), meatPickupRules: undefined,
+      pickups: [{ kind: 'meat', x: player.x, y: player.y - 20, value: 30 }],
+    }, config);
+    expect(resumed.meatPickupRules).toBeUndefined();
+    expect(sim.step(50, { moveX: 0, moveY: 0 }).pickups).toEqual([]);
+    expect(sim.drainEvents()).toContainEqual(expect.objectContaining({ type: 'pickup', kind: 'meat' }));
+    expect(sim.toSnapshot(2).meatPickupRules).toBeUndefined();
+  });
+
+  it('滿 HP 時寵物搬回金幣，略過同一位置上的肉', () => {
+    const base = createTestConfig();
+    const config: BattleInitConfig = {
+      ...base,
+      character: { ...base.character, pet: 'poring' },
+      pets: { pets: { poring: { intimacy: 0, acc: false } }, training: { shared: { gather: 1 }, signatures: {} } },
+    };
+    const sim = createBattleSimulator();
+    const { player } = sim.init(config);
+    const ground = { x: player.x + player.stats.pickupRadius + 35, y: player.y - 20 };
+    const meat = { kind: 'meat', value: 30, ...ground };
+    sim.fromSnapshot({
+      ...sim.toSnapshot(1), pickups: [meat, { kind: 'zeny', value: 3, ...ground }],
+    }, config);
+    runBattleSteps(75, () => sim.step(1_000 / 30, { moveX: 0, moveY: 0 }).loot.zeny === 0);
+    const state = sim.getState();
+    expect(state.pet?.id).toBe('poring');
+    expect(state.player.hp).toBe(player.maxHp);
+    expect(state.loot.zeny).toBe(3);
+    expect(state.pickups).toMatchObject([{ ...meat, magnetizing: false }]);
+    expect(state.pickups[0]?.petCarried).toBeUndefined();
+  });
+});
+
 describe('後期關卡職業經驗門檻（原作 ec5e6d2）', () => {
   it.each([
     [1, 32, undefined], [11, 32, undefined], [12, 3, undefined], [13, 0, 12],

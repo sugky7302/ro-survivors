@@ -109,6 +109,8 @@ export interface LocalTowerReplay {
   readonly damagePotionRules?: 1;
   /** 錄製時執行神祇的戰鬥效果。缺少欄位時沿用舊戰鬥行為。 */
   readonly deityCombatRules?: 1;
+  /** 滿 HP 時保留地上的肉。缺省時重播舊版拾取規則。 */
+  readonly meatPickupRules?: 1;
   readonly totalTicks: number;
   readonly runs: readonly TowerReplayInputRun[];
   readonly picks: readonly TowerReplayPick[];

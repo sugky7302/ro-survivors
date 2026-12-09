@@ -776,6 +776,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         earlyExpRules: replay.earlyExpRules === 1,
         damagePotionRules: replay.damagePotionRules === 1,
         deityCombatRules: replay.deityCombatRules === 1,
+        meatPickupRules: replay.meatPickupRules === 1,
       } : stageId === 'endless' ? {
         ...config,
         expandedContent,
@@ -2413,6 +2414,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
           ...(this.state?.earlyExpRules && { earlyExpRules: 1 as const }),
           ...(this.state?.damagePotionRules && { damagePotionRules: 1 as const }),
           ...(this.state?.deityCombatRules && { deityCombatRules: 1 as const }),
+          ...(this.state?.meatPickupRules && { meatPickupRules: 1 as const }),
           totalTicks: this.recordTick,
           runs: [...this.recordRuns],
           picks: [...this.recordPicks],

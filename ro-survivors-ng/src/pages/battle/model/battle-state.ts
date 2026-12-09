@@ -949,6 +949,8 @@ export interface BattleState {
   readonly damagePotionRules?: true;
   /** 本局執行神祇的戰鬥效果（極寒、連鎖閃電、靈魂充能）。舊快照與舊重播省略。 */
   readonly deityCombatRules?: true;
+  /** 本局以 HP 是否全滿決定能否拾取肉，供重播保存。 */
+  readonly meatPickupRules?: true;
   /** 聖靈召喚神祇已累積、尚未用掉的靈魂充能層數；0 層時省略。 */
   readonly soulCharge?: number;
   readonly phase: BattlePhase;
@@ -1050,6 +1052,8 @@ export interface BattleInitConfig {
   readonly damagePotionRules?: boolean;
   /** 舊續玩與舊重播指定 false，不執行神祇的戰鬥效果。 */
   readonly deityCombatRules?: boolean;
+  /** 新局預設在滿 HP 時保留肉。舊續玩與舊重播傳入 false。 */
+  readonly meatPickupRules?: boolean;
   /** 舊有續玩快照要求保留原技能修飾規則。 */
   readonly forgeSkillRules?: boolean;
   readonly character: Character;

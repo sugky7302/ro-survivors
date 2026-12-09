@@ -65,12 +65,14 @@ describe('其餘戰鬥音效（照原作 H.play）', () => {
     expect(events.some((e) => e.type === 'sfx' && e.sound === 'ef_coin' && e.volume === 0.5)).toBe(true);
   });
 
-  it('吃肉（喝藥水）發 heal（音量 0.4）', () => {
+  it('HP 未滿時吃肉發 heal（音量 0.4）', () => {
     const sim = initSim();
     const internal = sim as unknown as {
+      hp: number,
       pickups: Array<{ id: number; kind: string; x: number; y: number; value: number; magnetizing: boolean; vacuum: boolean; dead: boolean }>;
       collectPickup: (p: unknown) => void;
     };
+    internal.hp -= 10;
     internal.pickups.push({ id: 3, kind: 'meat', x: 1200, y: 1200, value: 10, magnetizing: false, vacuum: false, dead: false });
     internal.collectPickup(internal.pickups[0]);
     const events = sim.drainEvents();
