@@ -71,11 +71,11 @@ export interface ResolvedStageScript {
   readonly defaultPool: readonly string[];
   /**
    * 原作 `mixPool`：整關所有波次怪物池的聯集（僅普通怪物）。
-   * 有值時一般生成與獸潮都從這裡抽，波次池只決定血量與傷害的基準。
+   * 有值時一般生成與獸潮都從這裡抽，波次池提供血量、傷害與結晶經驗的基準。
    */
   readonly mixPool?: readonly string[];
-  /** 各波次怪物池的平均血量與傷害，供 `mixPool` 模式的縮放（原作 `waveRef`）。 */
-  readonly waveRefs?: readonly { readonly hp: number; readonly damage: number }[];
+  /** 各波次普通怪物的平均血量、傷害與經驗，供 `mixPool` 模式的縮放（原作 `waveRef`）。 */
+  readonly waveRefs?: readonly { readonly hp: number; readonly damage: number; readonly exp: number }[];
   readonly eliteMonsterId?: string;
 }
 
@@ -223,7 +223,7 @@ export function resolveStageScript(
     ];
 
   // 原作 `Co`：非故事、非無盡且有多個波次時，整關怪物池取聯集，
-  // 一般生成與獸潮都從聯集抽；波次池只保留血量與傷害基準。
+  // 一般生成與獸潮都從聯集抽；波次池提供血量、傷害與結晶經驗基準。
   const isStoryStage = Boolean(stage?.story) || stageId in STORY_MAPS;
   const mixPoolActive = mixPoolRules && !isStoryStage && stageId !== 'endless' && waves.length > 1;
   const mixPool = mixPoolActive
@@ -239,6 +239,7 @@ export function resolveStageScript(
       return {
         hp: pool.reduce((sum, monster) => sum + monster.hp, 0) / size,
         damage: pool.reduce((sum, monster) => sum + monster.damage, 0) / size,
+        exp: pool.reduce((sum, monster) => sum + monster.exp, 0) / size,
       };
     })
     : undefined;
@@ -378,13 +379,13 @@ export function pickSpawnPoint(
   return { x: fallbackX, y: fallbackY };
 }
 
-/** 建立一隻經過難度／波次／精英／Tier 3 縮放的怪物實例（對齊 `Co.spawnEnemy`） */
 /** 依經過秒數取得目前波次索引；超出範圍時沿用最後一波（原作 `Co.spawnEnemy`）。 */
 function waveRefIndex(waves: readonly StageWaveDefinition[], elapsedSec: number): number {
   const index = waves.findIndex((wave) => elapsedSec >= wave.from && elapsedSec < wave.to);
   return index < 0 ? Math.max(0, waves.length - 1) : index;
 }
 
+/** 依關卡規則建立怪物，並在生成時固定結晶經驗倍率（原作 `Co.spawnEnemy`）。 */
 export function createRuntimeMonster(params: {
   readonly id: number;
   readonly defId: string;
@@ -415,17 +416,19 @@ export function createRuntimeMonster(params: {
   const mobDmgMult = scaleByTier3Modifiers(params.difficulty.damage, t3Count);
   const timeGrowth = isBoss ? 1 : 1 + params.elapsedSec / DEFAULT_HP_GROWTH_SEC;
 
-  // 原作 `Co.spawnEnemy`：mixPool 模式下以目前波次池的平均血量／傷害縮放，
+  // 原作 `Co.spawnEnemy`：mixPool 模式下以目前波次池的平均血量、傷害與結晶經驗縮放，
   // 讓「整關怪物都會出現」的同時維持各波次的難度曲線。
   const waveRef = !isBoss && params.script?.mixPool
     ? params.script.waveRefs?.[waveRefIndex(params.script.waves, params.elapsedSec)]
     : undefined;
   const waveHpScale = waveRef && def.hp > 0 ? waveRef.hp / def.hp : 1;
   const waveDamageScale = waveRef && def.damage > 0 ? waveRef.damage / def.damage : 1;
+  // 角色 Base／Job 經驗取怪物原始 exp。只有結晶倍率採用原作的 b。
+  const waveGemScale = waveRef && def.exp > 0 ? waveRef.exp / def.exp : 1;
 
   let hp = def.hp * waveHpScale * timeGrowth * mobHpMult * NON_ENDLESS_HP_FACTOR;
   let dmg = def.damage * waveDamageScale * mobDmgMult;
-  let gemMult = params.gemExpMult;
+  let gemRamp = 1;
   const speedMult = params.speedMult ?? 1;
 
   if (params.elite && !isBoss) {
@@ -436,7 +439,7 @@ export function createRuntimeMonster(params: {
     const native = pyramidMobStats(def, params.script, params.elapsedSec, mobHpMult, mobDmgMult, params.elite);
     hp = native.hp;
     dmg = native.damage;
-    gemMult *= native.gems;
+    gemRamp = native.gems;
   }
 
   if (isBoss && t3BossUp) {
@@ -476,7 +479,7 @@ export function createRuntimeMonster(params: {
     damage,
     speedMult,
     exp: def.exp,
-    gemMult,
+    gemMult: gemRamp * params.gemExpMult * waveGemScale,
     hitFlashMs: 0,
     attackCooldownMs: 600,
     telegraph: null,

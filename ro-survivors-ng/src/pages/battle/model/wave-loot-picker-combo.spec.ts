@@ -206,6 +206,32 @@ describe('wave-spawner 波次、精英、獸潮、頭目與 Tier 3', () => {
 });
 
 describe('loot-system、picker-system 與 combo-system', () => {
+  it.each([
+    { mixPoolRules: true, elapsedSec: 89, rawExp: [1, 1], gems: [1, 1] },
+    { mixPoolRules: true, elapsedSec: 90, rawExp: [1.6, 1.6], gems: [2, 2] },
+    { mixPoolRules: false, elapsedSec: 90, rawExp: [1, 5], gems: [1, 5] },
+  ])('整關怪物池 $mixPoolRules 在 $elapsedSec 秒依目前波次縮放結晶經驗',
+    ({ mixPoolRules, elapsedSec, rawExp, gems }) => {
+      const script = resolveStageScript('prontera', false, mixPoolRules);
+      const results = ['poring', 'baby_desert_wolf'].map((defId) => {
+        const monster = createRuntimeMonster({
+          id: 1, defId, x: 500, y: 500, elapsedSec, difficulty: DEFAULT_DIFFICULTY,
+          stageTier: script.stageTier, gemExpMult: script.gemExpMult, elite: false, script,
+        })!;
+        let pickupId = 0;
+        const drops = rollMonsterDeathDrops({
+          monster, difficulty: DEFAULT_DIFFICULTY, stageTier: script.stageTier, isStory: false, isSeason: false,
+          elapsedSec, lastMeatAtSec: 0, playerHp: 100, playerMaxHp: 100, discovery: 0, extraGemChance: 0,
+          potionDropMult: 1, zenyMult: 1, rng: () => .99, nextPickupId: () => ++pickupId,
+        });
+        return { exp: monster.exp, raw: monster.exp * monster.gemMult,
+          gem: drops.pickups.find((pickup) => pickup.kind === 'gem')?.value };
+      });
+      expect(results.map(({ exp }) => exp)).toEqual([1, 5]);
+      results.forEach(({ raw }, index) => expect(raw).toBeCloseTo(rawExp[index]!));
+      expect(results.map(({ gem }) => gem)).toEqual(gems);
+    });
+
   it('Boss 與精英掉落經驗寶石、寶箱、肉塊、Zeny 與高品質隨機詞綴裝備', () => {
     const elite = createRuntimeMonster({
       id: 1,

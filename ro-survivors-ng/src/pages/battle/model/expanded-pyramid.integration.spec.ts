@@ -90,6 +90,7 @@ describe('原生夢羅克金字塔', () => {
     expect(stage.waves?.[0]).toEqual({ from: 0, to: 90, pool: ['mummy', 'skeleton', 'familiar'], perSecond: 1.2, maxAlive: 55 });
     expect(stage.waves?.at(-1)).toMatchObject({ from: 600, to: 720, perSecond: 5.6, maxAlive: 300 });
     const script = resolveStageScript(stageId);
+    const firstWaveExp = (getMonster('mummy')!.exp + getMonster('skeleton')!.exp + getMonster('familiar')!.exp) / 3;
     for (const id of stage.monsters) {
       const monster = createRuntimeMonster({
         id: 1, defId: id, x: 0, y: 0, elapsedSec: 0, difficulty: DEFAULT_DIFFICULTY,
@@ -97,7 +98,7 @@ describe('原生夢羅克金字塔', () => {
       })!;
       expect(monster.def.level).toBe(41);
       expect(monster.exp).toBe(getMonster(id)?.exp);
-      expect(monster.gemMult).toBeCloseTo(0.275);
+      expect(monster.exp * monster.gemMult).toBeCloseTo(firstWaveExp * 0.275);
     }
     expect(getMonster('ancient_mummy')).toMatchObject({ level: 27, tier: 'normal', undead: true });
     expect(getMonster('matyr')).toMatchObject({ level: 7, hp: 150, speed: 118 });

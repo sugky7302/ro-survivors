@@ -680,8 +680,8 @@ describe('DefaultBattleSimulator 端對端無畫面戰鬥模擬', () => {
 
   it.each([
     { earlyExpRules: false, expected: { hp: 181, kills: 29, level: 3, exp: 13, x: 1506, y: 1474, dmg: 1013 } },
-    // 新局啟用 mixPool（整關怪物聯集），怪物等級提高後擊殺與傷害都增加。
-    { earlyExpRules: true, expected: { hp: 187, kills: 44, level: 7, exp: 24, x: 1506, y: 1474, dmg: 1578 } },
+    // 新局依第一波的平均經驗掉落結晶。較晚升級會改變選卡時機與後續傷害。
+    { earlyExpRules: true, expected: { hp: 185, kills: 29, level: 4, exp: 10, x: 1506, y: 1474, dmg: 978 } },
   ])('無天賦時前期經驗規則 $earlyExpRules 維持固定種子的 60 秒戰鬥結果',
     ({ earlyExpRules, expected }) => {
       const sim = createBattleSimulator();
