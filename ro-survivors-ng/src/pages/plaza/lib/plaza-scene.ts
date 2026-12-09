@@ -98,6 +98,9 @@ export class PlazaScene {
   private readonly petBillboard = new SpriteBillboard(document.createElement('canvas'));
   private readonly npcBillboards = new Map<string, SpriteBillboard>();
   private readonly npcOrigins = new Map<string, number>();
+  // 直立貼圖每幀會沿視線軸偏移 object3d.position，NPC 的地面座標必須另存，
+  // 否則從 position 回讀會讓偏移逐幀累加，NPC 一路漂出畫面。
+  private readonly npcAnchors = new Map<string, { x: number; z: number }>();
   private readonly viewProjMatrix = new THREE.Matrix4();
   private readonly cameraUpVec = new THREE.Vector3();
   private viewportWidth = 1280;
@@ -138,6 +141,7 @@ export class PlazaScene {
       billboard.object3d.visible = false;
       const anchor = this.roToWorld(npc.roX, npc.roZ);
       billboard.object3d.position.set(anchor.x, 0, anchor.y);
+      this.npcAnchors.set(npc.id, { x: anchor.x, z: anchor.y });
       this.world.sceneRef.add(billboard.object3d);
       this.npcBillboards.set(npc.id, billboard);
       this.npcOrigins.set(npc.id, DEFAULT_NPC_ORIGIN_Y);
@@ -165,6 +169,7 @@ export class PlazaScene {
       if (!billboard) continue;
       billboard.object3d.position.x = npc.x;
       billboard.object3d.position.z = npc.y;
+      this.npcAnchors.set(npc.id, { x: npc.x, z: npc.y });
     }
   }
 
@@ -250,9 +255,10 @@ export class PlazaScene {
     cam.updateMatrixWorld();
 
     // NPC 與寵物同樣直立擺放，避免鏡頭俯角讓平面斜穿石板地被裁掉下半身。
-    for (const billboard of this.npcBillboards.values()) {
-      const pos = billboard.object3d.position;
-      placeUprightBillboard(billboard.object3d, cam, pos.x, this.terrain?.heightAt(pos.x, pos.z) ?? 0, pos.z, 0);
+    for (const [id, billboard] of this.npcBillboards) {
+      const anchor = this.npcAnchors.get(id);
+      if (!anchor) continue;
+      placeUprightBillboard(billboard.object3d, cam, anchor.x, this.terrain?.heightAt(anchor.x, anchor.z) ?? 0, anchor.z, 0);
     }
     this.renderPlayer(player, ground, pose, now);
     this.world.render();
@@ -269,7 +275,10 @@ export class PlazaScene {
 
     const npcs: Array<{ id: string; x: number; y: number; visible: boolean }> = [];
     for (const [id, billboard] of this.npcBillboards) {
-      const pos = billboard.object3d.position;
+      const anchor = this.npcAnchors.get(id);
+      const pos = anchor
+        ? { x: anchor.x, y: this.terrain?.heightAt(anchor.x, anchor.z) ?? 0, z: anchor.z }
+        : billboard.object3d.position;
       const originY = this.npcOrigins.get(id) ?? DEFAULT_NPC_ORIGIN_Y;
       // 原作 `spriteLift(e) = e * shared.camUp.value.y`，而 `setView` 設
       // `camUp.value.set(0, 1/Math.max(.5, Math.cos(pitch)), 0)`（soul_linker @2278600）：
