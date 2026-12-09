@@ -9,6 +9,7 @@ import type { BattleEvent } from '../model/battle-state';
 import { criticalMonsterHitTier } from './battle-hit-feedback';
 import { criticalNumberSymbol, paintCriticalNumberSymbol } from './critical-number-glyphs';
 import { DamageNumberTextures, type DamageNumberInk } from './damage-number-textures';
+import { DamageNumberSpritePool } from './damage-number-sprite-pool';
 
 /** 進入傷害浮字層的傷害或治療事件。 */
 type NumberEvent = Extract<BattleEvent, { type: 'damage' | 'heal' }>;
@@ -128,6 +129,8 @@ export class BattleDamageNumbers {
   private readonly numbers: DamageNumber[] = [];
   private readonly criticalStarts: number[] = [];
   private readonly textures = new DamageNumberTextures();
+  /** 浮字精靈與材質的重用池，避免大量命中時反覆配置與釋放。 */
+  private readonly sprites = new DamageNumberSpritePool();
   private readonly glyphs = new Map<string, HTMLCanvasElement>();
   private atlas?: SpriteAsset;
   private burst?: HTMLImageElement;
@@ -181,13 +184,9 @@ export class BattleDamageNumbers {
       paint: (context) => this.paintNumber(context, amount, tint, markCount, tier),
     });
     if (!entry) return;
-    // 首領貼圖或地形不應擋住浮字。
-    const material = new THREE.SpriteMaterial({
-      map: entry.texture, transparent: true, depthWrite: false, depthTest: false, toneMapped: false,
-    });
-    const sprite = new THREE.Sprite(material);
+    // 首領貼圖或地形不應擋住浮字；精靈與材質由池重用。
+    const sprite = this.sprites.acquire(entry.texture, tier ? 21 : 20);
     const startY = this.heightAt(event.x, event.y) + 60;
-    sprite.renderOrder = tier ? 21 : 20;
     sprite.position.set(event.x, startY, event.y);
     const width = tier ? canvasWidth * 1.8 / CRITICAL_ATLAS_SCALE
       : canvasWidth * NORMAL_PIXEL_SCALE;
@@ -306,6 +305,7 @@ export class BattleDamageNumbers {
   dispose(): void {
     this.disposed = true;
     this.clearNumbers();
+    this.sprites.dispose();
     this.textures.dispose();
     this.glyphs.clear();
     this.atlas = undefined;
@@ -437,10 +437,9 @@ export class BattleDamageNumbers {
     context.fillText(amount, width / 2, height / 2, width - 4);
   }
 
-  /** 移除浮字，歸還材質使用的共用紋理。 */
+  /** 移除浮字：精靈放回重用池，只歸還共用的紋理。 */
   private remove({ sprite, textureKey }: DamageNumber): void {
-    sprite.removeFromParent();
-    sprite.material.dispose();
+    this.sprites.release(sprite);
     this.textures.release(textureKey);
   }
 
