@@ -89,7 +89,7 @@ type EffectComparison = {
   readonly amount?: number;
 };
 
-/** 依技能的實際冷卻、發數、傷害或說明列讀取前後值。 */
+/** 依實際技能數值比較升級前後。射程加成採畫面顯示的倍率差。 */
 function skillComparison(
   aspect: string, labelKey: string, skill: NonNullable<PickerEffectPreview['skill']>, spec: ActiveSkillSpec | undefined,
 ): EffectComparison | undefined {
@@ -118,7 +118,12 @@ function skillComparison(
     return { before: previous ?? next, after: next, unit: 'seconds' };
   }
   const multiplier = ['area', 'reach', 'projSpeed', 'orbitSpeed', 'duration'].includes(aspect) ? 1 : 0;
-  return { before: ((previous ?? 0) + multiplier) * 100, after: (next + multiplier) * 100, unit: 'percent' };
+  const current = ((previous ?? 0) + multiplier) * 100;
+  const projected = (next + multiplier) * 100;
+  return {
+    before: current, after: projected, unit: 'percent',
+    ...(aspect === 'reach' && { amount: Math.round(projected) - Math.round(current) }),
+  };
 }
 
 /** 被動升級沿用舊存檔的識別碼，實際總值取自角色屬性。 */

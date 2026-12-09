@@ -369,7 +369,7 @@ function canEcho(spec: ActiveSkillSpec): boolean {
   return spec.type !== SkillType.Buff && spec.type !== SkillType.Orbit && !spec.noRepeat;
 }
 
-/** 原作 o4 使用與施放相同的冷卻、詠唱與有效技能修飾。 */
+/** 以施放所用的冷卻、詠唱與有效技能修飾組成提示數值。 */
 export function skillTooltipStats(
   slot: RuntimeSkillSlot,
   skills: readonly RuntimeSkillSlot[],
@@ -414,9 +414,7 @@ export function skillTooltipStats(
       area: spec.aspects.includes('area') ? mods.areaFactor * stats.areaMult - 1 : 0,
       areaCapped: mods.forge?.areaCapped || slot.mods.area >= UPGRADE_ASPECT_SPECS.area.max - 1e-9,
       splashAreaFactor: mods.areaFactor * stats.areaMult,
-      reach: spec.aspects.includes('reach')
-        ? spec.range ? (spec.range * reach + 30) / (spec.range + 30) - 1 : reach - 1
-        : 0,
+      reach: spec.aspects.includes('reach') ? reach - 1 : 0,
       pierce: spec.type === SkillType.Projectile ? Math.min(1, Math.max(0, stats.pierceChance + mods.pierceBonus)) : 0,
       speed: (1 + mods.speedBonus) * (spec.type === SkillType.Projectile ? stats.projSpeedMult : 1) - 1,
       duration: mods.durationFactor - 1,

@@ -2,6 +2,7 @@ import { expect, it, vi } from 'vitest';
 import { normalizeAccountStash } from '@entities/account-stash';
 import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities/character';
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
+import { EquipmentSlotId } from '@entities/item';
 import { localeFixtureTranslator } from '@shared/lib/i18n/testing';
 import { createBattleSimulator } from './battle-simulator';
 import type { BattleInitConfig, BattlePickerChoice } from './battle-state';
@@ -79,11 +80,13 @@ it('無專屬效果的技能神祇卡以數值列說明加成', () => {
 });
 
 /** 建立可由 v1 手牌走正常選卡入口的測試戰鬥。 */
-function battleWithHand(choice: BattlePickerChoice, source: 'level' | 'chest' = 'level') {
+function battleWithHand(choice: BattlePickerChoice, source: 'level' | 'chest' = 'level', weaponItemId?: number) {
+  const character = createCharacter({ name: 'QA', job: 'mage', slot: 0, look: DEFAULT_CHARACTER_LOOK,
+    stats: initialStats() }, { id: 'qa', createdAt: 1, characters: [] });
+  const weapon = weaponItemId === undefined ? undefined : { uid: 'qa-weapon', itemId: weaponItemId, cards: [] };
   const config: BattleInitConfig = {
-    character: createCharacter({ name: 'QA', job: 'mage', slot: 0, look: DEFAULT_CHARACTER_LOOK,
-      stats: initialStats() }, { id: 'qa', createdAt: 1, characters: [] }),
-    stash: normalizeAccountStash({}),
+    character: weapon ? { ...character, equipped: { [EquipmentSlotId.Weapon]: weapon.uid } } : character,
+    stash: normalizeAccountStash(weapon ? { inventory: [weapon] } : {}),
     stageId: 'prontera',
     difficulty: DEFAULT_DIFFICULTY,
     testInitialSkills: ['soul_strike', 'fire_wall'],
@@ -96,6 +99,19 @@ function battleWithHand(choice: BattlePickerChoice, source: 'level' | 'chest' = 
   sim.fromSnapshot({ ...snapshot, hand: source === 'chest' ? { chest: [], angular } : { level: [], angular } }, config);
   return sim;
 }
+
+it('短劍射程卡以實際射程顯示加成和前後值，選取後沿用同一數值', () => {
+  const choice = { ...upgradeChoice(undefined), id: 'up:atk_dagger:reach:1', targetId: 'atk_dagger',
+    aspect: 'reach', amount: .15, rarity: 1 } as const;
+  const sim = battleWithHand(choice, 'level', 1201);
+  const preview = sim.previewPickerChoice(choice)!;
+  const translate = localeFixtureTranslator('zh-TW');
+  expect(pickerSkillEffects(choice, translate, 'zh-TW', preview).effectRows).toEqual([
+    { label: '近戰攻擊範圍', amount: '+15%', current: '100%', after: '115%' },
+  ]);
+  sim.choosePickerOption(0);
+  expect(sim.getSkillTooltipStats('atk_dagger')).toEqual(preview.skill?.after);
+});
 
 it('聖靈召喚目標數使用實際的 1 → 2，預覽不改動目前戰鬥', () => {
   const choice = { ...upgradeChoice(undefined), targetId: 'soul_strike', aspect: 'count', amount: 1 } as const;

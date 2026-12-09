@@ -10,7 +10,7 @@ export interface StatDeltaRow {
   readonly after?: string;
 }
 
-/** 選卡與說明視窗共用的效果列：每個效果一行「名稱 +N（原值 → 新值）」，置中；多個效果逐行排列。 */
+/** 置中顯示選卡與說明視窗的效果。空間不足時將比較值放到下一行。 */
 @Component({
   selector: 'ro-stat-delta-rows',
   imports: [TranslatePipe],
@@ -19,8 +19,10 @@ export interface StatDeltaRow {
     <span class="delta-list" role="list">
       @for (row of rows(); track $index) {
         <span class="delta-row" role="listitem">
-          <span class="delta-label">{{ row.label }}</span>
-          <strong class="delta-amount">{{ row.amount }}</strong>
+          <span class="delta-main">
+            <span class="delta-label">{{ row.label }}</span>
+            <strong class="delta-amount">{{ row.amount }}</strong>
+          </span>
           @if (row.current !== undefined && row.after !== undefined) {
             <span class="delta-after">{{ 'global.statDelta.change' | translate: { before: row.current, after: row.after } }}</span>
           } @else if (row.after !== undefined) {
@@ -33,10 +35,34 @@ export interface StatDeltaRow {
   styles: `
     :host { display: block; min-inline-size: 0; inline-size: 100%; }
     .delta-list { display: grid; gap: var(--delta-row-gap, 4px); justify-items: center; text-align: center; }
-    .delta-row { line-height: 1.3; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
-    .delta-label { margin-inline-end: .3em; }
-    .delta-amount { font-weight: 800; }
-    .delta-after { margin-inline-start: .2em; color: var(--ro-muted); font-size: .85em; font-weight: 500; white-space: nowrap; }
+    .delta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: center;
+      gap: 0 .5em;
+      min-inline-size: 0;
+      max-inline-size: 100%;
+      line-height: 1.3;
+      font-variant-numeric: tabular-nums;
+    }
+    .delta-main {
+      display: flex;
+      align-items: end;
+      gap: .3em;
+      min-inline-size: 0;
+      max-inline-size: 100%;
+    }
+    .delta-label { min-inline-size: 0; overflow-wrap: anywhere; }
+    .delta-amount { font-weight: 800; white-space: nowrap; }
+    .delta-after {
+      min-inline-size: 0;
+      max-inline-size: 100%;
+      overflow-wrap: anywhere;
+      color: var(--ro-muted);
+      font-size: .85em;
+      font-weight: 500;
+    }
   `,
 })
 export class StatDeltaRowsComponent {

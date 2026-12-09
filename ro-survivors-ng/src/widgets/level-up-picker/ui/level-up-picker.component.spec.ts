@@ -521,6 +521,10 @@ describe('LevelUpPickerComponent', () => {
       : slot.slot === 'dish' ? { ...slot, state: 'filled' as const, itemId: 'd_dex', values: [2] } : slot);
     const { root } = await openPicker({ ...view, choices, chestSlots: { ...slots, entries } });
     const rows = [...root.querySelectorAll('.pk-slot .delta-row')];
+    expect(rows.every((row) =>
+      row.querySelector('.delta-main > .delta-label + .delta-amount') !== null &&
+      row.querySelector('.delta-main .delta-after') === null,
+    )).toBe(true);
     const copy = rows.map((row) => ['.delta-label', '.delta-amount', '.delta-after'].map(
       (selector) => row.querySelector(selector)?.textContent?.trim(),
     ));
