@@ -4,16 +4,17 @@
  * 避免各處自行拼字串而出現格式或標記不一致（使用者 2026-12-09）。
  */
 
-import type { QualityTooltipContent } from '@shared/ui/overlay/overlay.types';
-import type { Translator } from '@shared/lib/i18n/catalog';
+import type { QualityTooltipContent } from '@shared/ui';
+import type { Translator } from '@shared/lib/i18n';
 
-import { getEffectiveItemTier, getRarityByIndex } from './equipment.rules';
+import { getEffectiveItemTier, getEquipmentById, getRarityByIndex } from './equipment.rules';
 import type { GearInstance } from './types';
 import { computeRefinedBaseStats } from './refine.rules';
-import { getEquipmentById } from './equipment.rules';
 import { EQUIPMENT_SLOTS } from './rarity';
 import { EquipmentSlotId } from './item-identifiers';
 import { buildGearAffixLines, formatGearAffixLine } from './gear-affix-lines';
+import { FORGE_QUALITIES } from './forge.data';
+import { forgeQualityAt, readForgeState } from './forge.rules';
 /** 提示只需要讀取裝備的顯示欄位，存檔格式與裝備模組的實例都可直接傳入。 */
 export type GearTooltipGear = Pick<
   GearInstance, 'itemId' | 'quality' | 'tier' | 'refine' | 'forge' | 'cards'
@@ -44,8 +45,8 @@ export interface GearTooltipInput {
   readonly gear: GearTooltipGear;
   /** 已翻譯的裝備名稱。 */
   readonly title: string;
-  /** 已翻譯的部位名稱（例如「頭部（上）」）。 */
-  readonly slotLabel: string;
+  /** 實際顯示的裝備欄位。省略時由裝備定義取得部位。 */
+  readonly slotId?: EquipmentSlotId;
   /** 裝備分數；未提供時不顯示該列。 */
   readonly score?: number;
   /** 裝備圖示網址。 */
@@ -72,9 +73,14 @@ export function gearBaseStatsSummary(gear: GearTooltipGear): string {
   return parts.join(' · ') || '—';
 }
 
-/** 品質、Tier 與部位的副標，例如「稀有 · Tier 1 · 頭部（上）」。 */
-export function gearMetaText(gear: GearTooltipGear, slotLabel: string, t: Translator): string {
-  const quality = t(getRarityByIndex(gear.quality ?? 0).name);
+/** 顯示品質、Tier 與部位。鑄造裝備使用目前精煉階級的品質。 */
+export function gearMetaText(gear: GearTooltipGear, t: Translator, slotId = gearSlotId(gear)): string {
+  const forge = readForgeState(gear);
+  const qualityKey = forge
+    ? `equipment.forge.quality.${FORGE_QUALITIES[forgeQualityAt(forge.startQuality, gear.refine ?? 0)].key}`
+    : getRarityByIndex(gear.quality ?? 0).name;
+  const quality = t(qualityKey);
+  const slotLabel = t(GEAR_SLOT_LABEL_KEYS[slotId]);
   const tier = `Tier ${getEffectiveItemTier(gear)}`;
   return [quality, tier, slotLabel].filter(Boolean).join(' · ');
 }
@@ -101,7 +107,7 @@ export function gearTooltipContent(input: GearTooltipInput, t: Translator): Qual
     quality: getRarityByIndex(gear.quality ?? 0).index,
     body: {
       ...(input.icon ? { icon: input.icon } : {}),
-      subtitle: gearMetaText(gear, input.slotLabel, t),
+      subtitle: gearMetaText(gear, t, input.slotId),
       // 裝備提示不使用項目符號，行首直接是 ◆／◇。
       plainLines: true,
       lines: [gearBaseStatsSummary(gear), ...affixes],

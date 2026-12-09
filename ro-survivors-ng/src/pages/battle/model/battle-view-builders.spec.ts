@@ -230,7 +230,7 @@ describe('battle-view-builders 與 DemoBarComponent 翻譯檢視', () => {
     );
     expect(items.map((l) => l.quality)).toEqual([2, 2, 0, 3]);
     expect(items[0]).toMatchObject({ icon: 'assets/items/1104.png', title: '+3 Falchion', quality: 2 });
-    expect(items[0]?.subtitle).toContain('Arma');
+    expect(items[0]?.subtitle).toMatch(/^Raro · Tier 1 · Arma(?:$| · )/u);
     expect(items[0]?.details).toEqual(expect.arrayContaining([
       expect.stringContaining('ATK'), expect.stringContaining('battle.loot.refineMultiplier'),
       '[battle.ui.cards] · Poring Card', '[battle.ui.nFreeCardSockets]',

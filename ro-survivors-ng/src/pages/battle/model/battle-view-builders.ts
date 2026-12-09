@@ -22,10 +22,9 @@ import {
   formatGearAffixLine,
   formatGearAffixValue,
   computeRefinedBaseStats,
-  EQUIPMENT_SLOTS,
+  gearMetaText,
   formatItemDisplayName,
   translateItemAssetName,
-  getEffectiveItemTier,
   getEquipmentById,
   getRarityByIndex,
   getRefineMultiplier,
@@ -489,12 +488,9 @@ function buildGearLootDetails(
   locale: Locale,
 ): Pick<SummaryLootItemView, 'subtitle' | 'details'> {
   const def = getEquipmentById(gear.itemId);
-  const slot = EQUIPMENT_SLOTS.find((option) => option.gear === def?.slot);
-  const rarity = translate(getRarityByIndex(gear.quality ?? 0).name);
   const subtitle = [
-    rarity,
-    def?.starter ? translate('battle.ui.starterGear') : `Tier ${getEffectiveItemTier(gear)}`,
-    slot ? translate(slot.name) : '',
+    gearMetaText(gear, translate),
+    def?.starter ? translate('battle.ui.starterGear') : '',
     def?.rare ? translate('battle.ui.rare') : '',
   ].filter(Boolean).join(' · ');
   const base = computeRefinedBaseStats(gear);

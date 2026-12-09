@@ -108,6 +108,18 @@ describe('ro-blacksmith-dialog 原作版面', () => {
     const chips = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('.inv-chip'));
     expect(chips[2]?.hasAttribute('disabled')).toBe(true);
   });
+
+  it('精煉詳情與提示共用品質、Tier 和實際部位，基礎攻擊另列', async () => {
+    const { fixture } = await setup();
+    const root: HTMLElement = fixture.nativeElement;
+    root.querySelector<HTMLButtonElement>('.cand[data-uid="w1"]')!.click();
+    fixture.detectChanges();
+    const gear = fixture.componentInstance.selectedGear()!;
+    const subtitle = root.querySelector('.smith-detail .gear-meta')?.textContent?.trim();
+    expect(subtitle).toBe('Raro · Tier 1 · Arma');
+    expect(fixture.componentInstance.gearTooltip(gear).body?.subtitle).toBe(subtitle);
+    expect(root.querySelector('.smith-detail .base-stats')?.textContent).toMatch(/\+\d+ ATK/u);
+  });
 });
 
   it('記住上次選取的物品（原作 j$）', () => {

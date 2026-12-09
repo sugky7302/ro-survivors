@@ -9,9 +9,10 @@ import { useLocaleFixtures } from '@shared/lib/i18n/testing';
 
 useLocaleFixtures();
 
-async function setup(account: AccountStashV1, equipped: Record<string, string> = {}) {
+/** 建立背包，載入指定語系的正式文字。 */
+async function setup(account: AccountStashV1, equipped: Record<string, string> = {}, locale = 'es') {
   const i18n = TestBed.inject(TranslateService);
-  await i18n.setLocale('es');
+  await i18n.setLocale(locale);
   await i18n.preloadDomains(['character', 'equipment', 'attribute', 'card', 'skill', 'npc']);
   const fixture = TestBed.createComponent(InvTabComponent);
   fixture.componentRef.setInput('character', normalizeCharacter({
@@ -156,4 +157,46 @@ it('裝備丟棄：穿戴中的裝備按鈕停用並顯示原因', async () => {
   // 點下去也不會開視窗。
   root.querySelector<HTMLButtonElement>('[data-discard]')!.click();
   expect(root.querySelector<HTMLDialogElement>('.discard-dialog')?.open).toBeFalsy();
+});
+
+it.each([
+  ['zh-TW', '史詩 · Tier 1 · 頭部（上）'],
+  ['en', 'Epic · Tier 1 · Head (top)'],
+  ['es', 'Épico · Tier 1 · Cabeza (arriba)'],
+  ['pt-BR', 'Épico · Tier 1 · Cabeça (topo)'],
+  ['ja', 'エピック · Tier 1 · 頭（上段）'],
+])('背包詳情副標與格子提示在 %s 相同，基礎防禦另列', async (locale, subtitle) => {
+  const { fixture, root, click } = await setup({
+    inventory: [{ uid: 'ribbon', itemId: 2250, tier: 1, quality: 3, cards: [] }],
+  }, {}, locale);
+  click('[data-uid="ribbon"]');
+  const gear = fixture.componentInstance.selectedGear()!;
+  expect(root.querySelector('.gear-meta')?.textContent?.trim()).toBe(subtitle);
+  expect(fixture.componentInstance.gearTooltip(gear).body?.subtitle).toBe(subtitle);
+  expect(root.querySelector('.base-stats')?.textContent).toMatch(/DEF \d+/u);
+});
+
+it.each([
+  { title: '已穿戴', equippedUid: 'selected', expected: 'Unequip', worn: true },
+  { title: '未穿戴', equippedUid: null, expected: 'Equip', worn: false },
+  { title: '同款另一件已穿戴', equippedUid: 'other-copy', expected: 'Equip', worn: false },
+])('背包依 UID 判斷「$title」的主按鈕和丟棄限制', async ({ equippedUid, expected, worn }) => {
+  const gear = { itemId: 2250, quality: 3, cards: [] };
+  const { fixture, root, click } = await setup({
+    inventory: [{ ...gear, uid: 'selected' }, { ...gear, uid: 'other-copy' }],
+  }, equippedUid ? { head_top: equippedUid } : {}, 'en');
+  const equips: string[] = [];
+  const unequips: string[] = [];
+  fixture.componentInstance.equipItem.subscribe((uid) => equips.push(uid));
+  fixture.componentInstance.unequipItem.subscribe((uid) => unequips.push(uid));
+
+  click('[data-uid="selected"]');
+  const primary = root.querySelector<HTMLButtonElement>('[data-gear-primary]')!;
+  expect(primary.textContent?.trim()).toBe(expected);
+  expect(primary.disabled).toBe(false);
+  expect(root.querySelector<HTMLButtonElement>('[data-discard]')?.disabled).toBe(worn);
+  expect(Boolean(root.querySelector('[data-discard-reason]'))).toBe(worn);
+  click('[data-gear-primary]');
+  expect(equips).toEqual(worn ? [] : ['selected']);
+  expect(unequips).toEqual(worn ? ['selected'] : []);
 });

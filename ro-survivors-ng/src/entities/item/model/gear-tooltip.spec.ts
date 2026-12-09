@@ -12,16 +12,15 @@ const gear = {
 
 describe('裝備提示共用建構器', () => {
   it('標頭帶名稱、品質、副標（品質 · Tier · 部位）與圖示', () => {
-    const tip = gearTooltipContent({ gear, title: '短劍', slotLabel: '武器', icon: 'assets/item.png' }, translate);
+    const tip = gearTooltipContent({ gear, title: '短劍', icon: 'assets/item.png' }, translate);
     expect(tip.title).toBe('短劍');
     expect(tip.quality).toBe(2);
     expect(tip.body?.icon).toBe('assets/item.png');
-    expect(tip.body?.subtitle).toContain('武器');
-    expect(tip.body?.subtitle).toContain('Tier 1');
+    expect(tip.body?.subtitle).toBe('equipment.catalogText.t4cdc95fa0ba9 · Tier 1 · equipment.slot.weapon');
   });
 
   it('屬性行保留 ◆／◇，且整份提示不使用項目符號', () => {
-    const tip = gearTooltipContent({ gear, title: '短劍', slotLabel: '武器' }, translate);
+    const tip = gearTooltipContent({ gear, title: '短劍' }, translate);
     expect(tip.body?.plainLines).toBe(true);
     const lines = tip.body?.lines ?? [];
     expect(lines[0]).toBe(gearBaseStatsSummary(gear));
@@ -33,7 +32,7 @@ describe('裝備提示共用建構器', () => {
 
   it('提供分數與插槽資料時，以列顯示 GS、插槽與鑲嵌內容', () => {
     const tip = gearTooltipContent({
-      gear, title: '短劍', slotLabel: '武器', score: 42, sockets: ['波利卡', null],
+      gear, title: '短劍', score: 42, sockets: ['波利卡', null],
     }, translate);
     const rows = tip.body?.rows ?? [];
     expect(rows).toHaveLength(3);
@@ -43,14 +42,23 @@ describe('裝備提示共用建構器', () => {
   });
 
   it('沒有鑲嵌內容時顯示「無」；未提供插槽時不顯示插槽列', () => {
-    const empty = gearTooltipContent({ gear, title: '短劍', slotLabel: '武器', sockets: [null, null] }, translate);
+    const empty = gearTooltipContent({ gear, title: '短劍', sockets: [null, null] }, translate);
     expect(empty.body?.rows?.at(-1)?.value).toBe('equipment.tooltip.empty');
-    const noSockets = gearTooltipContent({ gear, title: '短劍', slotLabel: '武器' }, translate);
+    const noSockets = gearTooltipContent({ gear, title: '短劍' }, translate);
     expect(noSockets.body?.rows).toBeUndefined();
   });
 
   it('由裝備定義取得欄位代號與副標', () => {
     expect(gearSlotId({ itemId: 1104 })).toBe('weapon');
-    expect(gearMetaText(gear, '武器', translate)).toContain('Tier 1');
+    expect(gearMetaText(gear, translate)).toContain('Tier 1 · equipment.slot.weapon');
+  });
+
+  it('鑄造裝備沿用目前精煉階級的八階品質名稱', () => {
+    const poorGear = {
+      itemId: 1104, quality: -1, tier: 1, refine: 0, cards: [],
+      forge: { version: 1, startQuality: -1, failures: 0, rolls: [] },
+    } as const;
+    expect(gearTooltipContent({ gear: poorGear, title: '短劍' }, translate).body?.subtitle)
+      .toBe('equipment.forge.quality.poor · Tier 1 · equipment.slot.weapon');
   });
 });

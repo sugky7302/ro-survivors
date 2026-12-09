@@ -28,11 +28,11 @@ import {
   computeRefinedBaseStats,
   formatKeyedGearName,
   getCardSlotCount,
-  getEffectiveItemTier,
   getEquipmentById,
   getGearStatEffects,
   getRarityByIndex,
   gearBaseStatsSummary,
+  gearMetaText,
   gearSlotId,
   gearTooltipContent,
   GEAR_SLOT_LABEL_KEYS,
@@ -991,12 +991,10 @@ export class EquipTabComponent {
   /** 格式化裝備品質、階級及欄位。比較區預設使用目前選取的欄位。 */
   metaText(gear: GearInstance, slotId = this.selectedSlot()): string {
     const def = getEquipmentById(gear.itemId);
-    const quality = this.i18n.t(getRarityByIndex(gear.quality ?? 0).name);
-    const tier = def?.starter ? '' : `Tier ${getEffectiveItemTier(gear)} · `;
-    const slot = this.i18n.translate(SLOT_LABEL_KEYS[slotId]);
+    const meta = gearMetaText(gear, (key) => this.i18n.translate(key), slotId);
     const rare = def?.rare ? ` · ${this.i18n.translate('equipment.panel.rare')}` : '';
     const starter = def?.starter ? ` · ${this.i18n.translate('equipment.panel.starterGear')}` : '';
-    return `${quality} · ${tier}${slot}${rare}${starter}`;
+    return `${meta}${rare}${starter}`;
   }
 
   /** 組成共用提示需要的資料：裝備欄、背包與商人共用同一份建構器。 */
@@ -1010,7 +1008,7 @@ export class EquipTabComponent {
       gear,
       title,
       icon: iconUrl ?? undefined,
-      slotLabel: this.i18n.translate(SLOT_LABEL_KEYS[slotId]),
+      slotId,
       score: this.scoreOf(gear),
       sockets: gear.cards.map((cardId) => (cardId === null ? null : this.cardName(cardId))),
     }, (key, args) => this.i18n.t(key, args));

@@ -85,6 +85,25 @@ async function answer(fixture: ComponentFixture<CharacterPanelComponent>, action
 }
 
 describe('CharacterPanelComponent', () => {
+  it('從背包卸下實際穿戴欄位，並可穿上另一件同款飾品', async () => {
+    const ring = { itemId: 2607, cards: [] };
+    const { fixture } = await createFixture({ equipped: { acc2: 'worn', weapon: 'weapon' } }, {
+      inventory: [
+        { ...ring, uid: 'worn' }, { ...ring, uid: 'same-item' },
+        { itemId: 1104, uid: 'weapon', cards: [] },
+      ],
+    });
+    const events = bindChanges(fixture);
+    selectTab(fixture, 1);
+    click(fixture, '[data-uid="worn"]');
+    click(fixture, '[data-gear-primary]');
+    expect(events.at(-1)?.character.equipped).toEqual({ weapon: 'weapon' });
+
+    click(fixture, '[data-uid="same-item"]');
+    click(fixture, '[data-gear-primary]');
+    expect(events.at(-1)?.character.equipped).toEqual({ acc1: 'same-item', weapon: 'weapon' });
+  });
+
   it('使用實際裝備元件顯示詳細提示，並於切換或離開時關閉', async () => {
     const { fixture } = await createFixture({ equipped: { armor: 'worn', weapon: 'weapon' } }, { inventory: [
       { uid: 'worn', itemId: 2355, tier: 2, quality: 1, cards: [null], affixes: [{ stat: 'int', value: 4 }] },

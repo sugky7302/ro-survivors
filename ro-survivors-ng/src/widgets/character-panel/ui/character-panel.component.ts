@@ -43,7 +43,7 @@ import { bestClearedTowerFloor } from '@entities/tower';
 import { ACHIEVEMENT_STORAGE_KEY, progressionDyes, type AchievementProgress } from '@entities/achievement';
 import { canEquipPet, parsePetCollection, PET_STORAGE_KEY, type PetCollection } from '@entities/pet';
 import { progressRevision, readProgressValue } from '@entities/save-game';
-import { equipmentNameKey, getEquipmentById, type EquipmentSlotId } from '@entities/item';
+import { equipmentNameKey, getEquipmentById, EquipmentSlotId } from '@entities/item';
 import { getJob, jobTranslationKey, type JobId } from '@entities/job';
 import {
   SPEC_RESET_KAFRA_COST,
@@ -188,6 +188,7 @@ import { TalentsTabComponent } from './talents-tab.component';
               [stash]="stash()"
               [otherCharacters]="otherCharacters()"
               (equipItem)="onEquipAuto($event)"
+              (unequipItem)="onUnequipItem($event)"
               (toggleProtect)="onToggleProtect($event.uid, $event.safe)"
               (stripCards)="onStripCardsFromGear($event)"
               (openSocketCards)="openSocketOverlay($event)"
@@ -450,6 +451,13 @@ export class CharacterPanelComponent {
     if (res.ok) {
       this.stateChanged.emit({ character: res.character, stash: markEquipmentRead(this.stash(), uid, res.character.id) });
     }
+  }
+
+  /** 依裝備 UID 從目前角色的實際欄位卸下。 */
+  protected onUnequipItem(uid: string): void {
+    const equipped = this.character().equipped;
+    const slotId = Object.values(EquipmentSlotId).find((slot) => equipped[slot] === uid);
+    if (slotId) this.onUnequipSlot(slotId);
   }
 
   onUnequipSlot(slotId: EquipmentSlotId): void {

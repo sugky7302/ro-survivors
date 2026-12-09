@@ -20,6 +20,7 @@ import {
   INVENTORY_SORT_OPTIONS,
   checkGearDiscard,
   filterAndSortInventory,
+  gearWearer,
   type AccountStash,
   type GearInstance,
   type InventoryCategory,
@@ -34,15 +35,14 @@ import {
   type ForgeRoll,
   type ForgeConversionPreview,
   FORGE_QUALITIES,
-  computeRefinedBaseStats,
   formatKeyedGearName,
   getCardSlotCount,
   getEffectiveItemTier,
   getEquipmentById,
   getRarityByIndex,
-  gearSlotId,
+  gearBaseStatsSummary,
+  gearMetaText,
   gearTooltipContent,
-  GEAR_SLOT_LABEL_KEYS,
   EquipmentSlotId,
 } from '@entities/item';
 import { AssetManifestService, resolveManifestItemIconUrl } from '@shared/lib/assets';
@@ -200,9 +200,8 @@ import { getSkill } from '@entities/skill';
             <b [class]="rarityCls(gear)">{{ displayName(gear) }}</b>
             <span class="gs-pill">GS {{ scoreOf(gear) }}</span>
           </div>
-          <div class="detail-meta">
-            <span class="quality-name" [attr.data-quality]="tierOf(gear) - 1">Tier {{ tierOf(gear) }}</span> · {{ baseStatsText(gear) }}
-          </div>
+          <div class="detail-meta gear-meta">{{ gearMeta(gear) }}</div>
+          <div class="detail-meta base-stats">{{ baseStatsText(gear) }}</div>
           @if (affixLines(gear); as lines) {
             @if (lines.length) {
               <ul class="bonus-list" role="list">
@@ -221,15 +220,17 @@ import { getSkill } from '@entities/skill';
                 {{ 'equipment.forge.convert' | translate }}
               </button>
             }
+            @let worn = isEquippedByCurrent(gear.uid);
             <button
               type="button"
               roButton
               size="small"
               variant="primary"
-              [disabled]="!canEquipSelected() || !!holderOf(gear.uid)"
-              (click)="equipItem.emit(gear.uid)"
+              data-gear-primary
+              [disabled]="!worn && (!canEquipSelected() || !!holderOf(gear.uid))"
+              (click)="worn ? unequipItem.emit(gear.uid) : equipItem.emit(gear.uid)"
             >
-              {{ 'equipment.actions.equip' | translate }}
+              {{ (worn ? 'equipment.actions.unequip' : 'equipment.actions.equip') | translate }}
             </button>
             <button
               type="button"
@@ -611,6 +612,10 @@ import { getSkill } from '@entities/skill';
       color: var(--ro-muted);
     }
 
+    .gear-meta {
+      overflow-wrap: break-word;
+    }
+
     .bonus-list {
       margin: 0;
       padding: 0;
@@ -660,6 +665,8 @@ export class InvTabComponent {
   >([]);
 
   readonly equipItem = output<string>();
+  /** 送出目前角色要卸下的裝備 UID。 */
+  readonly unequipItem = output<string>();
   readonly toggleProtect = output<{ readonly uid: string; readonly safe: boolean }>();
   readonly stripCards = output<string>();
   readonly openSocketCards = output<string>();
@@ -877,8 +884,9 @@ export class InvTabComponent {
     return manifest ? resolveManifestItemIconUrl(manifest, itemId) : null;
   }
 
+  /** 用丟棄規則的穿戴判斷辨識目前角色穿戴的實例。 */
   isEquippedByCurrent(uid: string): boolean {
-    return Object.values(this.character().equipped).includes(uid);
+    return gearWearer(uid, this.character()) === 'self';
   }
 
   holderOf(uid: string): string | null {
@@ -897,18 +905,13 @@ export class InvTabComponent {
     return computeGearInstanceScore(gear, this.character().job);
   }
 
-  tierOf(gear: GearInstance): number {
-    return getEffectiveItemTier(gear, 1);
+  /** 顯示和物品格提示相同的品質、Tier 與部位。 */
+  protected gearMeta(gear: GearInstance): string {
+    return gearMetaText(gear, (key) => this.i18n.translate(key));
   }
 
-  baseStatsText(gear: GearInstance): string {
-    const s = computeRefinedBaseStats(gear);
-    const parts: string[] = [];
-    if (s.atk > 0) parts.push(`ATK ${s.atk}`);
-    if (s.matk > 0) parts.push(`MATK ${s.matk}`);
-    if (s.def > 0) parts.push(`DEF ${Math.round(s.def)}`);
-    return parts.join(' · ') || '—';
-  }
+  /** 顯示基礎攻防，與副標分行。 */
+  protected readonly baseStatsText = gearBaseStatsSummary;
 
   staticBonuses(gear: GearInstance): readonly string[] {
     const def = getEquipmentById(gear.itemId);
@@ -921,11 +924,9 @@ export class InvTabComponent {
    * 內容包含名稱、品質、Tier、部位、GS、基礎數值、全部屬性與插槽。
    */
   gearTooltip(gear: GearInstance): QualityTooltipContent {
-    const slotId = gearSlotId(gear);
     return gearTooltipContent({
       gear,
       title: this.displayName(gear),
-      slotLabel: this.i18n.translate(GEAR_SLOT_LABEL_KEYS[slotId]),
       score: this.scoreOf(gear),
       sockets: gear.cards.map((cardId) => (cardId === null ? null : this.cardName(cardId))),
     }, (key, args) => this.i18n.t(key, args));

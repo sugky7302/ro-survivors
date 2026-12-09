@@ -34,9 +34,8 @@ import {
   getEquipmentById,
   getRarityByIndex,
   type GearAffix,
-  gearSlotId,
+  gearMetaText,
   gearTooltipContent,
-  GEAR_SLOT_LABEL_KEYS,
 } from '@entities/item';
 import { getCardById, getExpandedCardById } from '@entities/card';
 import {
@@ -198,6 +197,7 @@ interface PendingSocketRemoval {
             <section class="jw-detail">
               @if (selectedGear(); as gear) {
                 <div class="gear-title" [class]="rarityCls(gear)">{{ gearName(gear) }}</div>
+                <div class="muted gear-meta">{{ gearMeta(gear) }}</div>
 
                 @if (gear.forge !== undefined) {
                   <p class="muted">{{ 'equipment.forge.balance' | translate: { zeny: stash().zeny ?? 0 } }}</p>
@@ -1227,13 +1227,16 @@ export class JewelerDialogComponent {
 
   /** 有孔裝備的完整提示，與角色視窗裝備欄共用同一份建構器。 */
   gearTooltip(gear: GearInstance): QualityTooltipContent {
-    const slotId = gearSlotId(gear);
     return gearTooltipContent({
       gear,
       title: this.gearName(gear),
-      slotLabel: this.i18n.translate(GEAR_SLOT_LABEL_KEYS[slotId]),
       sockets: gear.cards.map((cardId) => (cardId === null ? null : this.cardName(cardId))),
     }, (key, args) => this.i18n.t(key, args));
+  }
+
+  /** 顯示鑲嵌目標的品質、Tier 與部位。 */
+  protected gearMeta(gear: GearInstance): string {
+    return gearMetaText(gear, (key) => this.i18n.translate(key));
   }
 
   /** 已鑲嵌卡片的顯示名稱；找不到時退回卡片編號。 */

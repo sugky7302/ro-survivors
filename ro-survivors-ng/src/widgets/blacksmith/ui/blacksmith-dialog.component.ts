@@ -26,7 +26,6 @@ import {
   FORGE_QUALITIES,
   forgeAffixAt,
   formatForgeSkillAffix,
-  forgeQualityAt,
   forgeStepAt,
   readForgeState,
   type ForgeQuality,
@@ -37,9 +36,7 @@ import {
   calculateItemGearScore,
   computeRefinedBaseStats,
   formatItemDisplayName,
-  getEffectiveItemTier,
   getEquipmentById,
-  getRarityByIndex,
   getRefineKind,
   getRefineSuccessRate,
   getSafeRefineLevel,
@@ -51,9 +48,8 @@ import {
   isRuneId,
   type RuneId,
   ForgeSocketKind,
-  gearSlotId,
+  gearMetaText,
   gearTooltipContent,
-  GEAR_SLOT_LABEL_KEYS,
 } from '@entities/item';
 import { JEWEL_TWO_HANDED_MULTIPLIER, scoreJewelSlots } from '@entities/jewel';
 import { getSkill } from '@entities/skill';
@@ -219,12 +215,10 @@ interface GainRow {
                     }
                     <span class="gs">GS <b>{{ gearScore(gear) }}</b></span>
                   </div>
-                  <span class="muted">
-                    {{ qualityText(gear) }} · {{ slotAndTier(gear) }}
-                    @if (!info.forge) {
-                      · {{ 'npc.blacksmith.safeLimit' | translate: { n: info.safeLevel } }}
-                    }
-                  </span>
+                  <span class="muted gear-meta">{{ gearMeta(gear) }}</span>
+                  @if (!info.forge) {
+                    <span class="muted">{{ 'npc.blacksmith.safeLimit' | translate: { n: info.safeLevel } }}</span>
+                  }
                   @if (baseStatsText(gear, info.currentLevel); as stats) {
                     <div class="base-stats">{{ stats }}</div>
                   }
@@ -1060,11 +1054,9 @@ export class BlacksmithDialogComponent {
 
   /** 裝備清單的完整提示，與角色視窗裝備欄共用同一份建構器。 */
   gearTooltip(gear: GearInstance): QualityTooltipContent {
-    const slotId = gearSlotId(gear);
     return gearTooltipContent({
       gear,
       title: this.displayName(gear),
-      slotLabel: this.i18n.translate(GEAR_SLOT_LABEL_KEYS[slotId]),
       sockets: gear.cards.map((cardId) => (cardId === null ? null : this.cardName(cardId))),
     }, (key, args) => this.i18n.t(key, args));
   }
@@ -1127,11 +1119,9 @@ export class BlacksmithDialogComponent {
     );
   }
 
-  /** 顯示精煉面板的裝備品質。 */
-  qualityText(gear: GearInstance): string {
-    const state = readForgeState(gear);
-    return state ? this.forgeQualityText(forgeQualityAt(state.startQuality, gear.refine ?? 0))
-      : this.i18n.t(`npc.inventory.quality.${getRarityByIndex(gear.quality ?? 0).index}`);
+  /** 顯示目前裝備的品質與實際部位。精煉預覽另顯示下一階品質。 */
+  protected gearMeta(gear: GearInstance): string {
+    return gearMetaText(gear, (key) => this.i18n.translate(key));
   }
 
   /** 取得新制品質的名稱，包含原作沒有的品質。 */
@@ -1150,13 +1140,6 @@ export class BlacksmithDialogComponent {
       });
     }
     return `+${affix.value} ${affix.stat.toUpperCase()}`;
-  }
-
-  /** 顯示裝備類型及階級。 */
-  slotAndTier(gear: GearInstance): string {
-    const kind = getRefineKind(getEquipmentById(gear.itemId));
-    const slotKey = kind === 'armor' ? 'npc.inventory.slot.armor' : 'npc.inventory.slot.weapon';
-    return `${this.i18n.translate(slotKey)} · Tier ${getEffectiveItemTier(gear)}`;
   }
 
   isEquipped(uid: string): boolean {
