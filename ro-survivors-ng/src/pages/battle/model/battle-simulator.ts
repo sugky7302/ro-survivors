@@ -3007,6 +3007,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
           castAction: isCast ? 'cast' : 'attack',
         });
       },
+      emitMultiCast: (count) => this.events.push({ type: 'multi_cast', count }),
       emitFx: (x, y, radius, fx, durationMs, target) => {
         this.events.push({
           type: 'fx', x, y, radius, fx, durationMs,

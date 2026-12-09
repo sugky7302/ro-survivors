@@ -155,6 +155,8 @@ export interface SkillExecutionHost {
   healPlayer(amount: number): void;
   grantShield(amount: number): void;
   emitSkillCast(skillId: string, dirX: number, dirY: number, isCast: boolean): void;
+  /** 在自然施放排入兩次以上回音時，回報該次施放的總次數。 */
+  emitMultiCast?(count: 3 | 4): void;
   emitFx(x: number, y: number, radius: number, fx: string, durationMs?: number, target?: SkillPoint): void;
   emitSfx(sound: string, volume?: number, limit?: number): void;
   emitAreaFx?(area: BattleBossArea, style: BattleBossAreaFx): void;

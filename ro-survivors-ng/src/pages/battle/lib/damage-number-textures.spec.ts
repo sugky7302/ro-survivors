@@ -4,6 +4,25 @@ import { DamageNumberTextures } from './damage-number-textures';
 describe('傷害數字紋理', () => {
   afterEach(() => vi.restoreAllMocks());
 
+  it('暴擊像素紋理在同階同值時共用，與一般浮字及其他階級獨立', () => {
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+      strokeText: vi.fn(), fillText: vi.fn(),
+    } as unknown as CanvasRenderingContext2D);
+    const textures = new DamageNumberTextures();
+    const art = { variant: 2, width: 256, height: 96, paint: vi.fn() };
+    try {
+      const normal = textures.acquire(123, '#ffc052')!;
+      const secondTier = textures.acquire(123, '#ffc052', art)!;
+      expect(textures.acquire(123, '#ffc052', art)?.texture).toBe(secondTier.texture);
+      const thirdTier = textures.acquire(123, '#ffc052', { ...art, variant: 3 })!;
+      expect(secondTier.texture).not.toBe(normal.texture);
+      expect(secondTier.texture).not.toBe(thirdTier.texture);
+      expect(art.paint).toHaveBeenCalledTimes(2);
+    } finally {
+      textures.dispose();
+    }
+  });
+
   it('共用畫面上相同數字及顏色，並在最後一個浮字離場後釋放', () => {
     const fillText = vi.fn();
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({

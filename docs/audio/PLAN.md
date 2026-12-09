@@ -115,3 +115,4 @@ type BgmId = 'title' | 'prontera' | 'field' | 'boss' | 'byalan' | 'endless'
 - 音量規則實作在 `pages/battle/model/battle-skill-audio.ts`（`skillCastVolume()`／`skillHitVolume()`／
   `BASIC_HIT_VOLUME`），RMS 由 `ffmpeg volumedetect` 對 `assets/sounds/*.wav` 量測後寫成表。
 - 怪物、介面、拾取音效不受影響（`emitRangedSound` 等怪物音效維持原音量）。
+| 2026-12-09 | 普攻與技能暴擊播放原作撞擊聲。 | 沿用 ef_hit2、ef_hit4 與原作音量 0.5。兩個變體共用三個聲部，實際起音至少間隔 50 ms。 | 待提交 | 已實作（第 248 批） |

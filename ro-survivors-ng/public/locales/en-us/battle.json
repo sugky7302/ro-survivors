@@ -1,4 +1,8 @@
 {
+  "multiCast": {
+    "triple": "Triple Cast",
+    "quadruple": "Quadruple Cast"
+  },
   "loot": {
     "refineMultiplier": "Refine +{n}: {m}",
     "get": "Get",

@@ -1,4 +1,8 @@
 {
+  "multiCast": {
+    "triple": "Triple lanzamiento",
+    "quadruple": "Cuádruple lanzamiento"
+  },
   "loot": {
     "refineMultiplier": "Refinado +{n}: {m}",
     "get": "Coger",

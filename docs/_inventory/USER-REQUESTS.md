@@ -164,3 +164,5 @@
 | 2026-12-09 | 量測並改善戰鬥、升級選單與寶箱選單的動畫卡頓。 | [battle](../battle/PLAN.md#10-使用者決定與偏離原作)、[level-up-picker](../level-up-picker/PLAN.md#10-使用者決定與偏離原作) | [e56e17d](https://github.com/sugky7302/ro-survivors/commit/e56e17db124fcdc6a14c9ae8579c33419d4cb456) | 已完成（第 250 批） | 第 250 批簡報及使用者回報 |
 | 2026-12-09 | 重寫根目錄 README，依目前單機版實作說明玩法。保留遊戲與 Discord 連結及存檔截圖。 | [玩家玩法](../../README.md) | [6942261](https://github.com/sugky7302/ro-survivors/commit/6942261b430a52dab42935fa312ce7e1997bd44d) | 已完成（第 261 批） | 第 261 批簡報及使用者要求 |
 | 2026-12-09 | 消除技能說明元件的兩個 CSS 註解警告。 | [技能](../skills/PLAN.md#10-使用者決定與偏離原作) | [23ec25b](https://github.com/sugky7302/ro-survivors/commit/23ec25b4e95e60a30eac14585cf7c34c7e42e90d) | 已完成（第 266 批，維護項目） | t24 發現及第 266 批簡報 |
+| 2026-12-09 | 普攻及技能暴擊使用原作撞擊聲、像素數字與星爆。第二階起以驚嘆號、逐階放大和黃橘紅配色區分。 | [battle](../battle/PLAN.md#10-使用者決定與偏離原作)、[audio](../audio/PLAN.md#10-使用者決定與偏離原作) | 待提交 | 已實作（第 248 批） | 第 248 批簡報及使用者回報 |
+| 2026-12-09 | 三重與四重施放在玩家頭上顯示一次提示。提示採稀有與史詩品質色，並與傷害浮字錯開。 | [overflow-mechanics](../overflow-mechanics/PLAN.md#10-使用者決定與偏離原作) | 待提交 | 已實作（第 248 批） | 第 248 批補充簡報 |

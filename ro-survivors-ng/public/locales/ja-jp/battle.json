@@ -1,4 +1,8 @@
 {
+  "multiCast": {
+    "triple": "三重詠唱",
+    "quadruple": "四重詠唱"
+  },
   "loot": {
     "refineMultiplier": "精錬 +{n}：{m}",
     "get": "取る",

@@ -1,8 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { Scene } from 'three';
+import type { AssetManifest } from '@shared/lib/assets';
+import { BattleDamageNumbers, criticalNumberPose, criticalNumberStyle } from './battle-damage-numbers';
 
 import type { BattleEvent, BattleMonsterState, BattleState } from '../model/battle-state';
 import {
-  BattleHitFeedback, criticalNumberScale, hitSparkGroups, isDirectMonsterHit,
+  BattleHitFeedback, criticalMonsterHitTier, hitSparkGroups, isDirectMonsterHit,
   monsterHitStopMs, monsterRecoilPixels, type MonsterHit,
 } from './battle-hit-feedback';
 
@@ -26,15 +29,11 @@ describe('戰鬥打擊回饋的時間與觸發條件', () => {
     expect(monsterHitStopMs(1, 100, true, true)).toBe(80);
   });
 
-  it('後退最高 6 px 並於 120 毫秒回位，爆擊數字同時回到原尺寸', () => {
+  it('後退最高 6 px 並於 120 毫秒回位', () => {
     expect(monsterRecoilPixels(0)).toBe(0);
     expect(monsterRecoilPixels(24)).toBe(6);
     expect(monsterRecoilPixels(90)).toBeLessThan(6);
     expect(monsterRecoilPixels(120)).toBe(0);
-    expect(criticalNumberScale(0, false)).toBe(1.4);
-    expect(criticalNumberScale(60, false)).toBeCloseTo(1.1);
-    expect(criticalNumberScale(120, false)).toBe(1);
-    expect(criticalNumberScale(0, true)).toBe(1);
   });
 
   it('爆擊凍結 50 毫秒，解凍後才後退，閃白在第 80 毫秒結束', () => {
@@ -83,5 +82,73 @@ describe('戰鬥打擊回饋的時間與觸發條件', () => {
     expect(sparks).toHaveLength(1);
     expect(feedback.pose(1, 100, false)).toBeUndefined();
     expect(feedback.pose(2, 100, false)).toBeUndefined();
+  });
+});
+
+describe('暴擊浮字', () => {
+  it('普攻和技能共用暴擊階級。舊事件歸入第一階，非暴擊與持續傷害回傳零', () => {
+    expect(criticalMonsterHitTier({ ...HIT, crit: true })).toBe(1);
+    expect(criticalMonsterHitTier({ ...HIT, skillId: 'firebolt', crit: true, critTier: 3 })).toBe(3);
+    expect(criticalMonsterHitTier(HIT)).toBe(0);
+    expect(criticalMonsterHitTier({ ...HIT, crit: true, isPlayerTarget: true })).toBe(0);
+    expect(criticalMonsterHitTier({ ...HIT, crit: true, status: 'burn' })).toBe(0);
+  });
+
+  it('暴擊浮字由黃轉橘再轉紅，字級與驚嘆號隨階級增加', () => {
+    const styles = [1, 2, 3, 4, 5, 8, 20].map(criticalNumberStyle);
+    expect(styles.map(({ color }) => color))
+      .toEqual(['#ffe066', '#ffc052', '#ff9f3d', '#ff7d49', '#ff5a55', '#ff5a55', '#ff5a55']);
+    expect(styles.map(({ markCount }) => markCount)).toEqual([0, 2, 3, 4, 5, 8, 8]);
+    expect(styles.map(({ scale }) => scale)).toEqual([1, 1.08, 1.16, 1.24, 1.32, 1.56, 1.56]);
+  });
+
+  it('暴擊浮字上彈後淡出，直線與減少動態模式保留可讀性', () => {
+    expect(criticalNumberPose(0, 1, false, false).scale).toBe(2.125);
+    expect(criticalNumberPose(160, 1, false, false).lift).toBeGreaterThan(0);
+    expect(criticalNumberPose(160, 2, false, true).lift).toBe(0);
+    expect(criticalNumberPose(900, 1, true, false).opacity).toBe(0);
+    expect(criticalNumberPose(1500, 1, false, false).opacity).toBe(0);
+  });
+
+  it('三重或四重提示在暴擊浮字相交時提高位置', () => {
+    const canvas = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
+      return { canvas: this, strokeText: vi.fn(), fillText: vi.fn() } as unknown as CanvasRenderingContext2D;
+    });
+    const numbers = new BattleDamageNumbers(new Scene(), { icons: {}, sprites: {} } as AssetManifest, () => 0);
+    try {
+      numbers.add({ ...HIT, crit: true }, '#fff', 0);
+      const project = (x: number, y: number, z: number) => ({ x, y: z - y, scale: 1 });
+      expect(numbers.clearNoticeY(100, 120, 32, 22, project)).toBe(102);
+      expect(numbers.clearNoticeY(300, 120, 32, 22, project)).toBe(120);
+    } finally {
+      numbers.dispose();
+      canvas.mockRestore();
+    }
+  });
+
+  it('普攻與技能暴擊共用滾動限額，低品質限制同時浮字，關閉浮字後立即釋放', () => {
+    const canvas = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
+      return { canvas: this, strokeText: vi.fn(), fillText: vi.fn() } as unknown as CanvasRenderingContext2D;
+    });
+    const scene = new Scene();
+    const numbers = new BattleDamageNumbers(scene, { icons: {}, sprites: {} } as AssetManifest, () => 0);
+    try {
+      numbers.applySettings({ fxQuality: 'low' });
+      numbers.add(HIT, '#fff', 0);
+      expect(scene.children[0]?.renderOrder).toBe(20);
+      for (let i = 0; i < 3; i++) numbers.add({ ...HIT, crit: true }, '#fff', 0);
+      numbers.add({ ...HIT, skillId: 'firebolt', crit: true }, '#fff', 49.9);
+      expect(scene.children.filter(({ renderOrder }) => renderOrder === 21)).toHaveLength(3);
+      numbers.add({ ...HIT, skillId: 'firebolt', crit: true, critTier: 2 }, '#fff', 50);
+      expect(scene.children.filter(({ renderOrder }) => renderOrder === 21)).toHaveLength(4);
+      for (let i = 0; i < 120; i++) numbers.add(HIT, '#fff', 50);
+      expect(scene.children).toHaveLength(19);
+      numbers.applySettings({ damageNumbers: false });
+      numbers.add({ ...HIT, crit: true }, '#fff', 100);
+      expect(scene.children).toHaveLength(0);
+    } finally {
+      numbers.dispose();
+      canvas.mockRestore();
+    }
   });
 });

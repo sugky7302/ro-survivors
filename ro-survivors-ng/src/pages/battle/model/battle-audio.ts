@@ -7,9 +7,23 @@
 
 import { getStageById } from '@entities/stage';
 import type { BgmId } from '@shared/lib/audio';
+import { resolveManifestSoundUrl, type AssetManifest } from '@shared/lib/assets';
 
 /** 經驗結晶入袋使用短音效。每畫面最多送出兩次，兩次起音至少間隔 40 ms。 */
 export const GEM_PICKUP_SFX = { sound: 'ef_coin2', volume: 0.2, limit: 2, minIntervalMs: 40 } as const;
+
+/** 兩個變體共用三個聲部，並限制暴擊群聚時的起音頻率。 */
+export const CRITICAL_HIT_SFX = {
+  sounds: ['ef_hit2', 'ef_hit4'],
+  fallback: 'battle/critical-impact.wav',
+  options: { volume: 0.5, limit: 3, minIntervalMs: 50, voiceKey: 'battle-critical-hit' },
+} as const;
+
+/** 取得原作暴擊音效路徑。舊素材索引缺少音效時使用本機重擊音。 */
+export function criticalHitSoundUrls(manifest: AssetManifest | null | undefined): readonly string[] {
+  const urls = manifest ? CRITICAL_HIT_SFX.sounds.flatMap((sound) => resolveManifestSoundUrl(manifest, sound) ?? []) : [];
+  return urls.length ? urls : [CRITICAL_HIT_SFX.fallback];
+}
 
 /** 原作各關卡對應 BGM ID（對應 `assets/bgm/<id>.mp3`）。 */
 export const STAGE_BGM_MAP: Readonly<Record<string, BgmId>> = {

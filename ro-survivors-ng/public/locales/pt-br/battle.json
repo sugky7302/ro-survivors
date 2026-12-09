@@ -1,4 +1,8 @@
 {
+  "multiCast": {
+    "triple": "Conjuração tripla",
+    "quadruple": "Conjuração quádrupla"
+  },
   "loot": {
     "refineMultiplier": "Refino +{n}: {m}",
     "get": "Pegar",

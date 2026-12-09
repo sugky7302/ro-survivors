@@ -75,11 +75,11 @@ import { translateBattleLabel, BattleLabelPipe, formatLocale, monsterNameKey, Tr
 import { OverlayService, RoWindowComponent, RoButtonDirective } from '@shared/ui';
 import { OptionsComponent } from '@widgets/options';
 import { CELL_SIZE } from '@shared/lib/world-renderer';
-import { isDirectMonsterHit } from '../lib/battle-hit-feedback';
+import { criticalMonsterHitTier } from '../lib/battle-hit-feedback';
 import { hasPlayerImpact } from '../lib/player-hit-feedback';
 import { BattleInterpolation, interpolateCastle } from '../lib/battle-interpolation';
 import type { CastleSceneFrame } from '../model/story/castle-elite-fight';
-import { GEM_PICKUP_SFX, resolveBattleBgmTrack } from '../model/battle-audio';
+import { CRITICAL_HIT_SFX, criticalHitSoundUrls, GEM_PICKUP_SFX, resolveBattleBgmTrack } from '../model/battle-audio';
 import { battleConfig, battleRewards, isStoryId } from '../model/battle-entry';
 import { canBattleClickMove, computeBattleClickPath, resolveBattleMoveInput, type BattleClickBounds } from '../model/click-move';
 import {
@@ -169,7 +169,7 @@ function createDeterministicRng(seed: number): () => number {
   };
 }
 
-/** 將目前語系的翻譯函式接給戰鬥場景（供寵物發言泡泡與語系切換即時生效）。 */
+/** 將目前語系的翻譯函式接給戰鬥場景（供寵物發言泡泡及多重施放提示）。 */
 export function bindBattleSceneTranslator(
   target: { translator: Translator },
   translate: Pick<TranslateService, 'translate'> & Partial<Pick<TranslateService, 'locale'>>,
@@ -189,6 +189,7 @@ export function bindBattleSceneTranslator(
       <canvas #battleCanvas class="battle-canvas" [style.visibility]="sceneVisible() ? null : 'hidden'"></canvas>
       <canvas #monsterHpCanvas class="monster-hp-overlay" aria-hidden="true"
         [style.visibility]="sceneVisible() ? null : 'hidden'"></canvas>
+      <span #multiCastNotice class="battle-multi-cast" aria-hidden="true" hidden></span>
       @if (!sceneVisible() && !error()) {
         <div class="battle-loading" role="status">{{ 'battle.loading' | translate }}</div>
       }
@@ -358,6 +359,12 @@ export function bindBattleSceneTranslator(
       .battle-loading { position: absolute; inset: 0; z-index: 54; display: grid; place-items: center; color: #fff; font-size: var(--fs-lg, 18px); }
       .battle-canvas { width: 100%; height: 100%; display: block; }
       .monster-hp-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+      .battle-multi-cast {
+        position: absolute; top: 0; left: 0; pointer-events: none; white-space: nowrap;
+        color: var(--quality-rare); font-size: var(--fs-lg, 18px); font-weight: 900; line-height: 1.25;
+        text-shadow: 0 0 2px var(--quality-surface), 0 1px 3px var(--quality-surface);
+      }
+      .battle-multi-cast[data-count='4'] { color: var(--quality-epic); }
       .tc-btn { pointer-events: auto; touch-action: none; -webkit-user-select: none; user-select: none; width: 46px; height: 46px; border-radius: 50%; padding: 0; display: flex; align-items: center; justify-content: center; color: var(--ro-blue-3, #9dc2ff); line-height: 0; background: var(--hud-panel, rgba(18, 22, 42, 0.86)); border: 1px solid var(--ro-border, rgba(154, 185, 255, 0.45)); box-shadow: var(--hud-shadow, 0 2px 8px rgba(0, 0, 0, 0.35)); opacity: 0.88; transition: transform 0.08s; cursor: pointer; }
       .tc-btn.down { transform: scale(0.92); color: #fff; background: linear-gradient(#8fb0ee, #4d6fbf); }
       .tc-btn svg { display: block; flex: none; }
@@ -450,6 +457,7 @@ export function bindBattleSceneTranslator(
 })
 export class BattlePage implements AfterViewInit, OnDestroy {
   @ViewChild('battleCanvas', { static: true }) canvasRef!: ElementRef<HTMLCanvasElement>;
+  @ViewChild('multiCastNotice', { static: true }) private multiCastNoticeRef!: ElementRef<HTMLElement>;
   @ViewChild('monsterHpCanvas', { static: true }) private monsterHpCanvasRef!: ElementRef<HTMLCanvasElement>;
 
   protected readonly hudView = signal<BattleHudView>({ hp: 0, maxHp: 1, exp: 0, expNext: 1, level: 1, elapsedMs: 0, kills: 0, combo: 0, playerName: '', jobLabel: '', skills: [], banking: false, bankCount: 0, minimap: null });
@@ -672,6 +680,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       const manifest = await fetchAssetManifest();
       if (this.destroyed) return;
       this.manifest = manifest;
+      for (const url of criticalHitSoundUrls(manifest)) this.battleSfx.preloadSfx(url);
       for (const sound of new Set(Object.values(RANGED_ATTACK_SOUNDS))) {
         const url = resolveManifestSoundUrl(manifest, sound);
         if (url) this.battleSfx.preloadSfx(url);
@@ -698,7 +707,10 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       if (!map && script.spawnCell) throw new Error('無法載入遠征地形');
       const canvas = this.canvasRef.nativeElement;
       const size = map ? { width: map.width * CELL_SIZE, height: map.height * CELL_SIZE } : undefined;
-      const scene = new BattleScene(canvas, manifest, mapId, size, undefined, this.monsterHpCanvasRef.nativeElement);
+      const scene = new BattleScene(
+        canvas, manifest, mapId, size, undefined,
+        this.monsterHpCanvasRef.nativeElement, this.multiCastNoticeRef.nativeElement,
+      );
       scene.playNativeMonsterSound = (sound) => {
         const url = resolveManifestSoundUrl(manifest, sound);
         if (url) void this.battleSfx.playSfx(url, { volume: 0.3, limit: 3 }).catch(() => undefined);
@@ -1360,14 +1372,15 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     if (!state.player.dead && hasPlayerImpact(battleEvents)) {
       void this.battleSfx.playSfx('battle/player-impact.wav', { volume: 0.45, limit: 1 }).catch(() => undefined);
     }
+    if (events.some(criticalMonsterHitTier)) {
+      const urls = criticalHitSoundUrls(this.manifest);
+      // 音效變體使用呈現層的亂數，避免改變戰鬥與重播結果。
+      const url = urls[Math.floor(Math.random() * urls.length)];
+      void this.battleSfx.playSfx(url, CRITICAL_HIT_SFX.options).catch(() => undefined);
+    }
     const pendingReveals: DropRevealItemView[] = [];
-    let criticalSounds = 0;
     let gemSounds = 0;
     for (const event of events) {
-      if (criticalSounds < 2 && isDirectMonsterHit(event) && event.crit) {
-        criticalSounds++;
-        void this.battleSfx.playSfx('battle/critical-impact.wav', { volume: 0.25, limit: 2 }).catch(() => undefined);
-      }
       if (event.type === 'monster_die') {
         story?.defeated(event.defId, event);
       }

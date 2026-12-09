@@ -94,3 +94,23 @@ it('每畫面只送出兩次結晶音效，共用素材的頭目音效仍播放'
   page.render(frame);
   expect(playSfx).toHaveBeenCalledTimes(4);
 });
+
+it('每幀的普通攻擊與技能暴擊共用原作音效和起音上限', () => {
+  const { simulator, page, renderScene, playSfx } = setUp();
+  Object.assign(page, { manifest: { sounds: { ef_hit2: 'sounds/ef_hit2.wav', ef_hit4: 'sounds/ef_hit4.wav' } } });
+  const basic = { type: 'damage', x: 100, y: 200, amount: 25, crit: true, skillId: 'atk_sword', isPlayerTarget: false } as const;
+  const skill = { ...basic, skillId: 'firebolt', critTier: 2 };
+  vi.spyOn(simulator, 'drainEvents').mockReturnValueOnce([basic, skill, skill])
+    .mockReturnValueOnce([{ ...basic, crit: false }]).mockReturnValueOnce([skill]);
+  page.render(frame);
+  expect(playSfx).toHaveBeenCalledTimes(1);
+  expect(renderScene.mock.calls[0]?.[1]).toEqual([basic, skill, skill]);
+  page.render(frame);
+  expect(playSfx).toHaveBeenCalledTimes(1);
+  page.render(frame);
+  expect(playSfx).toHaveBeenCalledTimes(2);
+  for (const [url, options] of playSfx.mock.calls as unknown[][]) {
+    expect(url).toMatch(/^assets\/sounds\/ef_hit[24]\.wav$/);
+    expect(options).toEqual({ volume: 0.5, limit: 3, minIntervalMs: 50, voiceKey: 'battle-critical-hit' });
+  }
+});

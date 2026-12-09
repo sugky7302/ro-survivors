@@ -152,6 +152,27 @@ describe('實際技能結算的溢出規則', () => {
     for (const [i, amount] of boosted.entries()) expect(amount / baseline[i]!).toBeCloseTo(1.20, 1);
   });
 
+  it.each([
+    { doubleChance: 1, expected: [] },
+    { doubleChance: 2, expected: [{ type: 'multi_cast', count: 3 }] },
+    { doubleChance: 3, expected: [{ type: 'multi_cast', count: 4 }] },
+  ])('多重施放率 $doubleChance 只在自然施放送出相應提示', ({ doubleChance, expected }) => {
+    const { sim } = setup();
+    dummy(sim);
+    sim['stats'] = { ...sim['stats'], critChance: 0, doubleChance };
+    const slot = sim['skills'][0]!;
+    const host = sim['buildSkillHost'](sim['getBuffSnapshot']());
+    slot.cooldownMs = 0;
+    tickSkillSlot(slot, STEP_MS, host);
+    expect(sim.drainEvents().filter((event) => event.type === 'multi_cast')).toEqual(expected);
+    slot.cooldownMs = 2000;
+    for (let step = 0; step < 53; step++) tickSkillSlot(slot, STEP_MS, host);
+    expect(slot.echoes).toEqual([]);
+    const echoEvents = sim.drainEvents();
+    expect(echoEvents.filter((event) => event.type === 'skill_cast')).toHaveLength(doubleChance);
+    expect(echoEvents.some((event) => event.type === 'multi_cast')).toBe(false);
+  });
+
   it('普攻冷卻短於回音延遲時，各輪回音仍保留', () => {
     const { sim } = setup();
     dummy(sim);

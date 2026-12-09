@@ -7,7 +7,6 @@ export const MAX_HIT_SPARK_GROUPS_PER_FRAME = 24;
 const TARGET_MATCH_RADIUS = 24;
 const MONSTER_FLASH_MS = 80;
 const MONSTER_RECOIL_MS = 120;
-const CRITICAL_NUMBER_MS = 120;
 
 export interface HitSpark {
   readonly x: number;
@@ -42,6 +41,11 @@ export function isDirectMonsterHit(event: BattleEvent): event is MonsterHit {
     && !event.skillId.startsWith('status_');
 }
 
+/** 取得有暴擊回饋的直接命中階級。舊存檔與重播的布林暴擊視為第一階。 */
+export function criticalMonsterHitTier(event: BattleEvent): number {
+  return isDirectMonsterHit(event) && event.crit ? Math.max(1, Math.trunc(event.critTier ?? 1)) : 0;
+}
+
 export function monsterHitStopMs(amount: number, maxHp: number, critical: boolean, bossDefeated: boolean): number {
   if (bossDefeated) return 80;
   return critical || (maxHp > 0 && amount / maxHp >= 0.15) ? 50 : 0;
@@ -51,12 +55,6 @@ export function monsterRecoilPixels(elapsedMs: number): number {
   if (elapsedMs <= 0 || elapsedMs >= MONSTER_RECOIL_MS) return 0;
   if (elapsedMs < 24) return 6 * elapsedMs / 24;
   return 6 * (1 - (elapsedMs - 24) / (MONSTER_RECOIL_MS - 24)) ** 2;
-}
-
-export function criticalNumberScale(elapsedMs: number, reducedMotion: boolean): number {
-  if (reducedMotion || elapsedMs >= CRITICAL_NUMBER_MS) return 1;
-  const remaining = 1 - Math.max(0, elapsedMs) / CRITICAL_NUMBER_MS;
-  return 1 + 0.4 * remaining ** 2;
 }
 
 function sparkColor(element: string | undefined): number {

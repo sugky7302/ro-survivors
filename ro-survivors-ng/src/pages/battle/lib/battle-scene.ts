@@ -41,11 +41,11 @@ import { MONSTER_ATTACK_ANIMATION_MS, MONSTER_HURT_ANIMATION_MS } from '../model
 import { festivalRitualAreas } from '../model/festival-rare';
 import { gemIconForValue } from '../model/loot-system';
 import type { CastleCamera, CastleSceneFrame } from '../model/story/castle-elite-fight';
-import { BattleHitFeedback, criticalNumberScale, isDirectMonsterHit, type MonsterImpactPose } from './battle-hit-feedback';
+import { BattleDamageNumbers } from './battle-damage-numbers';
+import { BattleHitFeedback, isDirectMonsterHit, type MonsterImpactPose } from './battle-hit-feedback';
 import { BattleHitSparks, monsterFlashUniform } from './battle-hit-sparks';
 import { compositeMonsterTint, MonsterGroundAura } from './monster-ground-aura';
 import { BattleCastBars } from './battle-cast-bars';
-import { DamageNumberTextures } from './damage-number-textures';
 import { BattleCastVisuals } from './battle-cast-visuals';
 import { BossWarningMaterial } from './boss-warning-material';
 import { createRodProjectileTexture } from './rod-projectile';
@@ -532,8 +532,11 @@ export class BattleScene {
   }>();
   private vendingAsset?: SpriteAsset;
   private vendingAssetLoad?: Promise<void>;
-  private readonly damageNumberTextures = new DamageNumberTextures();
-  private damageSprites: Array<{ sprite: THREE.Sprite; textureKey: string; criticalAtMs?: number }> = [];
+  private readonly damageNumbers: BattleDamageNumbers;
+  private multiCastRemainingMs = 0;
+  private multiCastCount?: 3 | 4;
+  private multiCastWidth = 0;
+  private multiCastHeight = 0;
   /** 寵物發言泡泡（原作 JH.say 的 chat-bubble）。 */
   private speechSprites: Array<{
     sprite: THREE.Sprite;
@@ -577,6 +580,7 @@ export class BattleScene {
     size = { width: 4096, height: 4096 },
     rendererOptions?: WorldRendererOptions,
     monsterHpCanvas?: HTMLCanvasElement,
+    private readonly multiCastNotice?: HTMLElement,
   ) {
     this.world = new WorldRenderer(canvas, rendererOptions);
     this.monsterHpOverlay = monsterHpCanvas && new MonsterHpOverlay(monsterHpCanvas);
@@ -586,6 +590,7 @@ export class BattleScene {
     this.world.sceneRef.add(sun);
     this.world.sceneRef.add(this.fxLayer);
     this.hitSparks = new BattleHitSparks(this.world.sceneRef);
+    this.damageNumbers = new BattleDamageNumbers(this.world.sceneRef, manifest, (x, y) => this.terrain?.heightAt(x, y) ?? 0);
     this.castBars = new BattleCastBars(this.world.sceneRef);
     this.castVisuals = new BattleCastVisuals(this.world.sceneRef, manifest, (x, y) => this.terrain?.heightAt(x, y) ?? 0);
     this.mageVisuals = new MageSkillVisuals(
@@ -602,8 +607,12 @@ export class BattleScene {
     this.pickupTexturesReady = this.loadGroundPickupTextures();
   }
 
-  /** 依原作 screenShake、fxLayer.alpha 即時套用畫面設定。 */
-  applyDisplaySettings(preferences: Pick<PlayerPreferences, 'screenShake' | 'fxOpacity'>): void {
+  /** 即時套用畫面偏好。舊呼叫者可省略浮字設定。 */
+  applyDisplaySettings(
+    preferences: Pick<PlayerPreferences, 'screenShake' | 'fxOpacity'> &
+      Partial<Pick<PlayerPreferences, 'damageNumbers' | 'straightNumbers' | 'fxQuality'>>,
+  ): void {
+    this.damageNumbers.applySettings(preferences);
     this.screenShake = preferences.screenShake;
     if (!this.screenShake) {
       this.shakeRemainingMs = 0;
@@ -614,8 +623,9 @@ export class BattleScene {
     for (const [mesh, style] of this.effects) this.applyEffectOpacity(mesh, style);
   }
 
+  /** 等待地圖、掉落物與首次命中的浮字素材就緒。 */
   get ready(): Promise<void> {
-    return Promise.all([this.terrain?.ready, this.pickupTexturesReady]).then(() => undefined);
+    return Promise.all([this.terrain?.ready, this.pickupTexturesReady, this.damageNumbers.ready]).then(() => undefined);
   }
 
   isWalkable(x: number, y: number): boolean {
@@ -798,21 +808,12 @@ export class BattleScene {
     this.updateRangedSprites(dtSec * 1000);
     this.mageVisuals.update(skillVisualDt, this.fxOpacity);
 
-    for (const { sprite, textureKey, criticalAtMs } of this.damageSprites) {
-      sprite.position.z += 40 * dtSec;
-      const material = sprite.material;
-      material.opacity -= dtSec * 0.8;
-      if (criticalAtMs !== undefined) {
-        const scale = criticalNumberScale(timestamp - criticalAtMs, reducedMotion);
-        sprite.scale.set(48 * scale, 24 * scale, 1);
-      }
-      if (material.opacity <= 0) {
-        sprite.removeFromParent();
-        material.dispose();
-        this.damageNumberTextures.release(textureKey);
-      }
-    }
-    this.damageSprites = this.damageSprites.filter(({ sprite }) => sprite.material.opacity > 0);
+    this.damageNumbers.update(deltaMs, reducedMotion, this.world.cameraRef.matrixWorld);
+    if (cinematicPlayer || player.dead) this.multiCastRemainingMs = 0;
+    this.renderMultiCastNotice(
+      player, ground, state.phase === BattlePhase.Running ? frameMs : 0,
+      cinematicPlayer || player.dead ? [] : events,
+    );
 
     for (const speech of this.speechSprites) {
       speech.ageMs += dtSec * 1000;
@@ -1057,12 +1058,8 @@ export class BattleScene {
       speech.material.map?.dispose();
       speech.material.dispose();
     }
-    for (const { sprite } of this.damageSprites) {
-      sprite.removeFromParent();
-      sprite.material.dispose();
-    }
-    this.damageSprites = [];
-    this.damageNumberTextures.dispose();
+    this.damageNumbers.dispose();
+    if (this.multiCastNotice) this.multiCastNotice.hidden = true;
     for (const billboard of this.rangedSprites.keys()) billboard.dispose();
     this.rangedSprites.clear();
     for (const id of this.vendingViews.keys()) this.removeVending(id);
@@ -1937,12 +1934,48 @@ export class BattleScene {
   }
 
   /** 消費當幀戰鬥事件，建立各自獨立計時的演出。 */
+  /** 把施放提示固定在玩家頭上，並在暴擊浮字進入同一位置時向上讓位。 */
+  private renderMultiCastNotice(
+    player: BattleState['player'], ground: number, deltaMs: number, events: readonly BattleEvent[],
+  ): void {
+    const notice = this.multiCastNotice;
+    if (!notice) return;
+    this.multiCastRemainingMs -= deltaMs;
+    for (const event of events) {
+      if (event.type !== 'multi_cast') continue;
+      this.multiCastCount = event.count;
+      this.multiCastRemainingMs = 950;
+    }
+    if (!this.multiCastCount || this.multiCastRemainingMs <= 0 || player.dead) {
+      notice.hidden = true;
+      return;
+    }
+    const anchor = this.projectHudAnchor(player.x, ground + 112, player.y);
+    if (!anchor) {
+      notice.hidden = true;
+      return;
+    }
+    const count = this.multiCastCount;
+    const text = this.translator(count === 3 ? 'battle.multiCast.triple' : 'battle.multiCast.quadruple');
+    const nextCount = String(count);
+    if (notice.hidden || notice.textContent !== text || notice.dataset['count'] !== nextCount) {
+      notice.hidden = false;
+      notice.textContent = text;
+      notice.dataset['count'] = nextCount;
+      this.multiCastWidth = notice.offsetWidth;
+      this.multiCastHeight = notice.offsetHeight;
+    }
+    const y = this.damageNumbers.clearNoticeY(anchor.x, anchor.y, this.multiCastWidth, this.multiCastHeight,
+      (x, height, z) => this.projectHudAnchor(x, height, z));
+    notice.style.transform = `translate3d(${Math.round(anchor.x)}px, ${Math.round(y)}px, 0) translate(-50%, -100%)`;
+  }
+
+  /** 將本影格的事件分派至各戰鬥呈現層。 */
   private renderEvents(events: readonly BattleEvent[], state: BattleState, timestamp: number): void {
     for (const event of events) {
       if (event.type === 'damage' || event.type === 'heal') {
         if (isDirectMonsterHit(event)) this.mageVisuals.addImpact(event);
-        this.spawnDamageNumber(event.x, event.y, event.amount, damageNumberColor(event),
-          event.type === 'damage' && event.crit ? timestamp : undefined);
+        this.damageNumbers.add(event, damageNumberColor(event), timestamp);
       } else if (event.type === 'fx') {
         if (event.fx === 'fx_arrow_rain_circle' && event.durationMs) {
           this.castVisuals.addPersistent(event.x, event.y, event.radius, event.durationMs);
@@ -2104,22 +2137,6 @@ export class BattleScene {
     sprite.scale.set(width * 0.6, height * 0.6, 1);
     this.world.sceneRef.add(sprite);
     this.speechSprites.push({ sprite, material, ageMs: 0, durationMs, fadeMs, lift, monsterId: boss?.id });
-  }
-
-  /** 加入獨立計時的傷害浮字。同時顯示的同數值、同顏色浮字共用紋理。 */
-  private spawnDamageNumber(x: number, y: number, amount: number, color: string, criticalAtMs?: number): void {
-    const entry = this.damageNumberTextures.acquire(amount, color);
-    if (!entry) return;
-    // 傷害數字不做深度測試並最後繪製：首領與菁英的貼圖又高又大，
-    // 若照一般深度排序，數字會被怪物本身或隆起的地形擋住而看不到。
-    const material = new THREE.SpriteMaterial({ map: entry.texture, transparent: true, depthWrite: false, depthTest: false });
-    const sprite = new THREE.Sprite(material);
-    sprite.renderOrder = 20;
-    const ground = this.terrain?.heightAt(x, y) ?? 0;
-    sprite.position.set(x, ground + 60, y);
-    sprite.scale.set(48, 24, 1);
-    this.world.sceneRef.add(sprite);
-    this.damageSprites.push({ sprite, textureKey: entry.key, criticalAtMs });
   }
 
   private spawnStrEffect(x: number, y: number, strKey: string, radius: number): void {

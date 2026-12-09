@@ -16,7 +16,8 @@ const emptyState = {
   pickups: [],
 } as unknown as BattleState;
 
-async function createScene(): Promise<BattleScene> {
+/** 建立帶有替身繪圖器的場景，供測試場景事件及 DOM 提示。 */
+async function createScene(notice?: HTMLElement): Promise<BattleScene> {
   vi.stubGlobal('fetch', vi.fn(async () => new Response(null, { status: 404 })));
   const renderer = {
     setPixelRatio: vi.fn(),
@@ -26,7 +27,7 @@ async function createScene(): Promise<BattleScene> {
   } as unknown as WebGLRenderer;
   const scene = new BattleScene(document.createElement('canvas'), manifest, 'prt_fild08', undefined, {
     createRenderer: () => renderer,
-  });
+  }, undefined, notice);
   await scene.ready.catch(() => undefined);
   return scene;
 }
@@ -36,6 +37,30 @@ describe('BattleScene 畫面設定', () => {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
     vi.useRealTimers();
+  });
+
+  it('多重施放事件設定提示文字和品質標記，提示到期後隱藏', async () => {
+    const notice = document.createElement('span');
+    notice.hidden = true;
+    const scene = await createScene(notice);
+    scene.translator = (key) => ({
+      'battle.multiCast.triple': '三重',
+      'battle.multiCast.quadruple': '四重',
+    } as Record<string, string>)[key] ?? key;
+    const running = { ...emptyState, phase: 'running' } as const;
+    try {
+      scene.render(running, [{ type: 'multi_cast', count: 3 }], undefined, { deltaMs: 16, speed: 1 });
+      expect(notice.hidden).toBe(false);
+      expect(notice.textContent).toBe('三重');
+      expect(notice.dataset['count']).toBe('3');
+      scene.render(running, [{ type: 'multi_cast', count: 4 }], undefined, { deltaMs: 16, speed: 1 });
+      expect(notice.textContent).toBe('四重');
+      expect(notice.dataset['count']).toBe('4');
+      scene.render(running, [], undefined, { deltaMs: 950, speed: 1 });
+      expect(notice.hidden).toBe(true);
+    } finally {
+      scene.dispose();
+    }
   });
 
   it('以執行中的技能計時繪出原作比例的詠唱條，結束後依呈現時間淡出', async () => {

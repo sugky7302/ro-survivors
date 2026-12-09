@@ -2876,6 +2876,7 @@ function releaseSkill(
   if (host.overflowRules) {
     const count = windWalk && chance <= 1 ? 1 : Math.max(windWalk ? 1 : 0, rollOverflow(chance, host.rng(), 3));
     scheduleSkillEchoes(slot, host, count, groundCast);
+    if (count === 2 || count === 3) host.emitMultiCast?.(count === 2 ? 3 : 4);
   } else if (windWalk || host.rng() < chance) {
     slot.echoDelayMs = Math.round(DOUBLE_CAST_ECHO_DELAY_SEC * 1000);
     slot.echoAimX = host.aimX;

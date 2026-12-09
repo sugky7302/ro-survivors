@@ -1,4 +1,8 @@
 {
+  "multiCast": {
+    "triple": "三重",
+    "quadruple": "四重"
+  },
   "loot": {
     "refineMultiplier": "精煉 +{n}：{m}",
     "get": "取得",

@@ -749,6 +749,7 @@ export type BattleEvent =
       readonly part?: string;
     }
   | { readonly type: 'player_avoid'; readonly blocked: boolean; readonly defId?: string }
+  | { readonly type: 'multi_cast'; readonly count: 3 | 4 }
   | { readonly type: 'life_drain'; readonly amount: number }
   | { readonly type: 'chest_open' }
   | { readonly type: 'heal'; readonly x: number; readonly y: number; readonly amount: number }
