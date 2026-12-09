@@ -3557,6 +3557,9 @@
     "assetName": "Cachecol Selvagem Sangrento"
   },
   "tooltip": {
+    "gsBadge": "GS {score}",
+    "emptyCardSlot": "Encaixe de carta vazio",
+    "emptyInlay": "Engaste vazio",
     "empty": "Nenhum",
     "score": "Pontuação de equipamento",
     "socketed": "Engastado",

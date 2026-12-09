@@ -47,7 +47,7 @@ import {
 } from '@entities/item';
 import { AssetManifestService, resolveManifestItemIconUrl } from '@shared/lib/assets';
 import { localeKeySegment, TranslatePipe, TranslateService } from '@shared/lib/i18n';
-import { RoButtonDirective, RoQualityTooltipDirective, RoWindowComponent } from '@shared/ui';
+import { DetailFooterComponent, RoButtonDirective, RoQualityTooltipDirective, RoWindowComponent } from '@shared/ui';
 import {
   canJobEquipItem,
   characterForgePreview,
@@ -57,14 +57,15 @@ import {
   findOtherHolderName,
 } from '../model/character-panel.rules';
 import { buildKeyedGearAffixLines, formatGearAffixLine } from '@entities/item';
-import { getCardById, getExpandedCardById } from '@entities/card';
+import { buildGearDetailFooter } from '../model/gear-detail-footer';
 import type { QualityTooltipContent } from '@shared/ui';
 import { getSkill } from '@entities/skill';
 
+/** 呈現背包清單與所選裝備。裝備操作依該實例的 UID 執行。 */
 @Component({
   selector: 'ro-inv-tab',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RoWindowComponent, RoButtonDirective, RoQualityTooltipDirective, TranslatePipe],
+  imports: [RoWindowComponent, RoButtonDirective, RoQualityTooltipDirective, TranslatePipe, DetailFooterComponent],
   template: `
     <div class="browse-layout">
       <div class="inv-box inv-main">
@@ -198,7 +199,6 @@ import { getSkill } from '@entities/skill';
         @if (selectedGear(); as gear) {
           <div class="detail-head">
             <b [class]="rarityCls(gear)">{{ displayName(gear) }}</b>
-            <span class="gs-pill">GS {{ scoreOf(gear) }}</span>
           </div>
           <div class="detail-meta gear-meta">{{ gearMeta(gear) }}</div>
           <div class="detail-meta base-stats">{{ baseStatsText(gear) }}</div>
@@ -211,81 +211,80 @@ import { getSkill } from '@entities/skill';
               </ul>
             }
           }
-          <div class="detail-meta">
-            {{ 'character.tabs.cards' | translate }}: {{ filledCards(gear) }}/{{ maxCards(gear) }}
-          </div>
-          <div class="detail-actions">
-            @if (conversionFor(gear) && !holderOf(gear.uid)) {
-              <button type="button" roButton size="small" data-open-conversion (click)="openConversion(gear)">
-                {{ 'equipment.forge.convert' | translate }}
-              </button>
-            }
-            @let worn = isEquippedByCurrent(gear.uid);
-            <button
-              type="button"
-              roButton
-              size="small"
-              variant="primary"
-              data-gear-primary
-              [disabled]="!worn && (!canEquipSelected() || !!holderOf(gear.uid))"
-              (click)="worn ? unequipItem.emit(gear.uid) : equipItem.emit(gear.uid)"
-            >
-              {{ (worn ? 'equipment.actions.unequip' : 'equipment.actions.equip') | translate }}
-            </button>
-            <button
-              type="button"
-              roButton
-              size="small"
-              (click)="toggleProtect.emit({ uid: gear.uid, safe: !gear.safe })"
-            >
-              {{ 'character.inventory.protect' | translate }}
-            </button>
-            @if (filledCards(gear) > 0) {
+          <ro-detail-footer [details]="gearDetail(gear)">
+            <div class="detail-actions">
+              @if (conversionFor(gear) && !holderOf(gear.uid)) {
+                <button type="button" roButton size="small" data-open-conversion (click)="openConversion(gear)">
+                  {{ 'equipment.forge.convert' | translate }}
+                </button>
+              }
+              @let worn = isEquippedByCurrent(gear.uid);
               <button
                 type="button"
                 roButton
                 size="small"
-                (click)="stripCards.emit(gear.uid)"
+                variant="primary"
+                data-gear-primary
+                [disabled]="!worn && (!canEquipSelected() || !!holderOf(gear.uid))"
+                (click)="worn ? unequipItem.emit(gear.uid) : equipItem.emit(gear.uid)"
               >
-                {{ 'card.socket.remove' | translate }}
+                {{ (worn ? 'equipment.actions.unequip' : 'equipment.actions.equip') | translate }}
               </button>
-            }
-            @if (maxCards(gear) > 0) {
               <button
                 type="button"
                 roButton
                 size="small"
-                (click)="openSocketCards.emit(gear.uid)"
+                (click)="toggleProtect.emit({ uid: gear.uid, safe: !gear.safe })"
               >
-                {{ 'card.socket.title' | translate }}
+                {{ 'character.inventory.protect' | translate }}
               </button>
+              @if (filledCards(gear) > 0) {
+                <button
+                  type="button"
+                  roButton
+                  size="small"
+                  (click)="stripCards.emit(gear.uid)"
+                >
+                  {{ 'card.socket.remove' | translate }}
+                </button>
+              }
+              @if (maxCards(gear) > 0) {
+                <button
+                  type="button"
+                  roButton
+                  size="small"
+                  (click)="openSocketCards.emit(gear.uid)"
+                >
+                  {{ 'card.socket.title' | translate }}
+                </button>
+              }
+              <button
+                type="button"
+                roButton
+                size="small"
+                variant="danger"
+                [disabled]="!!gear.safe || isStarter(gear.itemId) || !!holderOf(gear.uid) || isEquippedByCurrent(gear.uid)"
+                (click)="sellItem.emit(gear.uid)"
+              >
+                {{ 'character.inventory.sell' | translate }} ({{ sellPrice(gear) }})
+              </button>
+              <!-- 使用者 2026-12-08：裝備丟棄（不能販賣的新手裝備也能丟）。 -->
+              <button
+                type="button"
+                roButton
+                size="small"
+                data-discard
+                [disabled]="!canDiscard(gear)"
+                [attr.title]="discardBlockKey(gear) ? (discardBlockKey(gear)! | translate) : null"
+                (click)="openDiscard(gear)"
+              >
+                {{ 'equipment.discard.action' | translate }}
+              </button>
+            </div>
+            @if (discardBlockKey(gear); as reason) {
+              <p class="discard-reason" data-discard-reason>{{ reason | translate }}</p>
             }
-            <button
-              type="button"
-              roButton
-              size="small"
-              variant="danger"
-              [disabled]="!!gear.safe || isStarter(gear.itemId) || !!holderOf(gear.uid) || isEquippedByCurrent(gear.uid)"
-              (click)="sellItem.emit(gear.uid)"
-            >
-              {{ 'character.inventory.sell' | translate }} ({{ sellPrice(gear) }})
-            </button>
-            <!-- 使用者 2026-12-08：裝備丟棄（不能販賣的新手裝備也能丟）。 -->
-            <button
-              type="button"
-              roButton
-              size="small"
-              data-discard
-              [disabled]="!canDiscard(gear)"
-              [attr.title]="discardBlockKey(gear) ? (discardBlockKey(gear)! | translate) : null"
-              (click)="openDiscard(gear)"
-            >
-              {{ 'equipment.discard.action' | translate }}
-            </button>
-          </div>
-          @if (discardBlockKey(gear); as reason) {
-            <p class="discard-reason" data-discard-reason>{{ reason | translate }}</p>
-          }
+          </ro-detail-footer>
         } @else {
           <div class="empty-note">{{ 'character.inventory.selectItemHint' | translate }}</div>
         }
@@ -597,14 +596,6 @@ import { getSkill } from '@entities/skill';
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-    }
-
-    .gs-pill {
-      font-size: var(--fs-xs);
-      font-weight: 900;
-      padding: 1px 7px;
-      border-radius: 999px;
-      background: var(--ro-panel-2);
     }
 
     .detail-meta {
@@ -927,15 +918,13 @@ export class InvTabComponent {
     return gearTooltipContent({
       gear,
       title: this.displayName(gear),
-      score: this.scoreOf(gear),
-      sockets: gear.cards.map((cardId) => (cardId === null ? null : this.cardName(cardId))),
+      detailFooter: this.gearDetail(gear),
     }, (key, args) => this.i18n.t(key, args));
   }
 
-  /** 已鑲嵌卡片的顯示名稱；找不到時退回卡片編號。 */
-  private cardName(cardId: number): string {
-    const card = getCardById(cardId) ?? getExpandedCardById(cardId);
-    return card ? this.i18n.t(card.englishName ?? card.name) : `#${cardId}`;
+  /** 回傳背包明細與提示共用的孔位圖示及 GS 標籤。 */
+  protected gearDetail(gear: GearInstance) {
+    return buildGearDetailFooter(gear, this.scoreOf(gear), this.manifestService.manifest(), (key, args) => this.i18n.t(key, args));
   }
 
   affixLines(gear: GearInstance) {

@@ -3557,6 +3557,9 @@
     "assetName": "嗜血狂戰士圍巾"
   },
   "tooltip": {
+    "gsBadge": "GS {score}",
+    "emptyCardSlot": "空的插槽",
+    "emptyInlay": "空的鑲嵌",
     "empty": "無",
     "score": "裝備分數",
     "socketed": "鑲嵌",

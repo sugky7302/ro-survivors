@@ -3557,6 +3557,9 @@
     }
   },
   "tooltip": {
+    "gsBadge": "GS {score}",
+    "emptyCardSlot": "Ranura de carta vacía",
+    "emptyInlay": "Engarce vacío",
     "empty": "Ninguno",
     "score": "Puntuación de equipo",
     "socketed": "Engastado",

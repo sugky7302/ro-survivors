@@ -3557,6 +3557,9 @@
     "assetName": "ブラッドサベージのスカーフ"
   },
   "tooltip": {
+    "gsBadge": "GS {score}",
+    "emptyCardSlot": "空のカードスロット",
+    "emptyInlay": "空の装着枠",
     "empty": "なし",
     "score": "装備スコア",
     "socketed": "装着",

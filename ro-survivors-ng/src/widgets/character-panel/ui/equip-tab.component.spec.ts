@@ -113,7 +113,7 @@ describe('ro-equip-tab 原作裝備分頁', () => {
     expect(lines.some((l) => l.source === 'random' && l.text.includes('+3 STR'))).toBe(true);
     expect(lines.some((l) => l.source === 'random' && l.text.includes('+2.2%') && l.text.includes('Crítico'))).toBe(true);
 
-    const slots = component.cardSlots(gear);
+    const slots = component.gearDetail(gear).rows;
     expect(slots).toHaveLength(2);
     expect(slots[0]?.filled).toBe(true);
     expect(slots[1]?.filled).toBe(false);
@@ -121,8 +121,10 @@ describe('ro-equip-tab 原作裝備分頁', () => {
     const root: HTMLElement = fixture.nativeElement;
     expect(root.querySelector('.bon-list')?.textContent).toContain('◆ +1.1% Área');
     expect(root.querySelector('.bon-list')?.textContent).toContain('◇ +3 STR');
-    expect(root.querySelector('.card-slot.filled')).toBeTruthy();
-    expect(root.querySelectorAll('.card-slot').length).toBe(2);
+    expect(root.querySelector('.eq-info [data-shape="card"][data-filled="true"]')).toBeTruthy();
+    expect(root.querySelectorAll('.eq-info [data-shape="card"]').length).toBe(2);
+    expect(root.querySelector('.eq-info ro-detail-footer')?.lastElementChild?.textContent)
+      .toBe(`GS ${component.scoreOf(gear)}`);
   });
 
   it('懸停或點選候選裝備時顯示 Gearscore 差值與 Ganas/Pierdes 屬性增減', async () => {

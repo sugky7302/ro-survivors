@@ -48,6 +48,13 @@ describe('裝備提示共用建構器', () => {
     expect(noSockets.body?.rows).toBeUndefined();
   });
 
+  it('角色面板的孔位與分數標籤放在詳情底部，省略舊摘要', () => {
+    const detailFooter = { rows: [], badge: 'GS 42' };
+    const tip = gearTooltipContent({ gear, title: '短劍', score: 42, sockets: [null], detailFooter }, translate);
+    expect(tip.body?.detailFooter).toEqual(detailFooter);
+    expect(tip.body?.rows).toBeUndefined();
+  });
+
   it('由裝備定義取得欄位代號與副標', () => {
     expect(gearSlotId({ itemId: 1104 })).toBe('weapon');
     expect(gearMetaText(gear, translate)).toContain('Tier 1 · equipment.slot.weapon');

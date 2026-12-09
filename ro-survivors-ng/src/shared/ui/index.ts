@@ -15,6 +15,7 @@ export {
   type RoButtonVariant,
 } from './ro-button';
 export { RoTabsComponent, type RoTabItem } from './ro-tabs';
+export { DetailFooterComponent, type DetailFooter, type DetailIconRow } from './detail-footer.component';
 export {
   DEFAULT_TOAST_DURATION_MS,
   MAX_UI_SCALE,

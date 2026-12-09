@@ -3,6 +3,7 @@
  * 來源：docs/ui-kit/PLAN.md、build/main-B5fPZH1M.js（qe / ga / toast / t4）。
  */
 import type { TemplateRef } from '@angular/core';
+import type { DetailFooter } from '../detail-footer.component';
 import type { StatDeltaRow } from '../stat-delta-rows.component';
 
 export interface DialogAction {
@@ -56,6 +57,7 @@ export interface TooltipDetails {
   readonly plainLines?: boolean;
   readonly effectRows?: readonly StatDeltaRow[];
   readonly rows?: readonly { readonly label: string; readonly value: string }[];
+  readonly detailFooter?: DetailFooter;
 }
 
 /** 顯示名稱與提示內容。提供品質階時以共用品質色呈現名稱。 */

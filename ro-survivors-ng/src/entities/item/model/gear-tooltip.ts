@@ -4,7 +4,7 @@
  * 避免各處自行拼字串而出現格式或標記不一致（使用者 2026-12-09）。
  */
 
-import type { QualityTooltipContent } from '@shared/ui';
+import type { DetailFooter, QualityTooltipContent } from '@shared/ui';
 import type { Translator } from '@shared/lib/i18n';
 
 import { getEffectiveItemTier, getEquipmentById, getRarityByIndex } from './equipment.rules';
@@ -53,6 +53,8 @@ export interface GearTooltipInput {
   readonly icon?: string;
   /** 已翻譯的鑲嵌內容；`null` 代表空孔。未提供時不顯示鑲嵌列。 */
   readonly sockets?: readonly (string | null)[];
+  /** 角色面板提供逐孔圖示與分數標籤。商人提示可以繼續使用摘要列。 */
+  readonly detailFooter?: DetailFooter;
 }
 
 /** 裝備分數與插槽列使用的固定文字。 */
@@ -94,7 +96,7 @@ export function gearTooltipContent(input: GearTooltipInput, t: Translator): Qual
   const affixes = buildGearAffixLines(gear, t, (id) => id).map(formatGearAffixLine);
   const sockets = input.sockets;
   const filled = sockets?.filter((entry) => entry !== null).length ?? 0;
-  const rows = [
+  const rows = input.detailFooter ? [] : [
     ...(input.score === undefined ? [] : [{ label: t(LABEL_KEYS.score), value: String(input.score) }]),
     ...(sockets === undefined ? [] : [{ label: t(LABEL_KEYS.sockets), value: `${filled}/${sockets.length}` }]),
     ...(sockets === undefined ? [] : [{
@@ -112,6 +114,7 @@ export function gearTooltipContent(input: GearTooltipInput, t: Translator): Qual
       plainLines: true,
       lines: [gearBaseStatsSummary(gear), ...affixes],
       ...(rows.length ? { rows } : {}),
+      ...(input.detailFooter ? { detailFooter: input.detailFooter } : {}),
     },
   };
 }

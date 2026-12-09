@@ -13,14 +13,16 @@ import {
   viewChildren,
 } from '@angular/core';
 import { RoButtonDirective } from '../ro-button';
+import { DetailFooterComponent } from '../detail-footer.component';
 import { RoWindowComponent } from '../ro-window';
 import { StatDeltaRowsComponent } from '../stat-delta-rows.component';
 import { OverlayService } from './overlay-state';
 import { layoutRoPointTooltip, layoutRoTooltip } from './tooltip-placement';
 
+/** 在根層呈現共用疊層，並統一處理提示框的定位與內容。 */
 @Component({
   selector: 'ro-overlay-host',
-  imports: [NgTemplateOutlet, RoWindowComponent, RoButtonDirective, StatDeltaRowsComponent],
+  imports: [NgTemplateOutlet, RoWindowComponent, RoButtonDirective, StatDeltaRowsComponent, DetailFooterComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (overlay.activeDialog(); as active) {
@@ -116,6 +118,9 @@ import { layoutRoPointTooltip, layoutRoTooltip } from './tooltip-placement';
             [ngTemplateOutletContext]="tip.templateContext ?? null"
           />
         }
+        @if (tip.body?.detailFooter; as footer) {
+          <ro-detail-footer class="tooltip-footer" [details]="footer" />
+        }
       </div>
     }
 
@@ -182,6 +187,7 @@ import { layoutRoPointTooltip, layoutRoTooltip } from './tooltip-placement';
     .tooltip-effects { margin-block-start: 8px; }
     .tooltip-rows { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; margin: 7px 0 0; }
     .tooltip-rows dd { margin: 0; text-align: end; font-weight: 700; }
+    .tooltip-footer { margin-block-start: 8px; }
 
     .loading-progress {
       width: min(240px, 70vw);

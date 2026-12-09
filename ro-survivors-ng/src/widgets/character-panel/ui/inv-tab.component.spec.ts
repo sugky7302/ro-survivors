@@ -177,6 +177,21 @@ it.each([
 });
 
 it.each([
+  ['zh-TW', '空的鑲嵌'],
+  ['en', 'Empty inlay slot'],
+])('背包在 %s 將孔位與 GS 同步至提示及右側詳情', async (locale, emptyInlay) => {
+  const { fixture, root, click } = await setup({
+    inventory: [{ uid: 'armor', itemId: 2357, tier: 3, quality: 3, cards: [4001] }],
+  }, {}, locale);
+  click('[data-uid="armor"]');
+  const gear = fixture.componentInstance.selectedGear()!;
+  const detail = root.querySelector('.browse-detail ro-detail-footer')!;
+  expect(detail.querySelector('[data-shape="card"][data-filled="true"]')).toBeTruthy();
+  expect(detail.querySelector('[data-shape="gem"][data-filled="false"]')?.textContent?.trim()).toBe(emptyInlay);
+  expect(detail.lastElementChild?.textContent).toBe(fixture.componentInstance.gearTooltip(gear).body?.detailFooter?.badge);
+});
+
+it.each([
   { title: '已穿戴', equippedUid: 'selected', expected: 'Unequip', worn: true },
   { title: '未穿戴', equippedUid: null, expected: 'Equip', worn: false },
   { title: '同款另一件已穿戴', equippedUid: 'other-copy', expected: 'Equip', worn: false },

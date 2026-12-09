@@ -15,7 +15,6 @@ import {
   signal,
 } from '@angular/core';
 import type { AccountStash, GearInstance } from '@entities/account-stash';
-import { getCardArtworkId, getCardById, getExpandedCardById } from '@entities/card';
 import type { Character } from '@entities/character';
 import type { WornCosmetics } from '@entities/cosmetics';
 import {
@@ -40,12 +39,12 @@ import {
 } from '@entities/item';
 import {
   AssetManifestService,
-  resolveManifestCardImageUrl,
   resolveManifestItemIconUrl,
 } from '@shared/lib/assets';
 import { localeKeySegment, TranslatePipe, TranslateService } from '@shared/lib/i18n';
-import { RoButtonDirective, RoQualityTooltipDirective, type QualityTooltipContent } from '@shared/ui';
+import { DetailFooterComponent, RoButtonDirective, RoQualityTooltipDirective, type QualityTooltipContent } from '@shared/ui';
 import { CharacterPaperdollComponent } from '@features/manage-cosmetics';
+import { buildGearDetailFooter } from '../model/gear-detail-footer';
 import {
   canJobEquipItem,
   computeGearInstanceScore,
@@ -102,16 +101,11 @@ interface CandidateGearVm {
   readonly isEquippedHere: boolean;
 }
 
-interface CardSlotVm {
-  readonly filled: boolean;
-  readonly imageUrl: string | null;
-}
-
 /** 顯示已裝備欄與候選裝備，並從實際裝備資料提供比較與提示。 */
 @Component({
   selector: 'ro-equip-tab',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RoButtonDirective, RoQualityTooltipDirective, TranslatePipe, CharacterPaperdollComponent],
+  imports: [RoButtonDirective, RoQualityTooltipDirective, TranslatePipe, CharacterPaperdollComponent, DetailFooterComponent],
   template: `
     <div class="equip-layout">
       <div class="equip-col">
@@ -209,7 +203,6 @@ interface CardSlotVm {
             <div class="eq-info">
               <div class="eq-name">
                 <b [class]="rarityClsOf(eq)">{{ displayName(eq) }}</b>
-                <span class="gs">GS <b>{{ scoreOf(eq) }}</b></span>
               </div>
               <span class="muted">{{ metaText(eq) }}</span>
               <div class="base-stats">{{ baseStatsSummary(eq) }}</div>
@@ -228,38 +221,23 @@ interface CardSlotVm {
                   </ul>
                 }
               }
-              @if (cardSlots(eq); as slots) {
-                <button class="card-slots click" type="button" [attr.aria-label]="'equipment.panel.addCards' | translate" (click)="openSocketCards.emit(eq.uid)">
-                  @for (slot of slots; track $index) {
-                    @if (slot.filled) {
-                      <span class="card-slot filled">
-                        @if (slot.imageUrl) {
-                          <img [src]="slot.imageUrl" alt="" />
-                        } @else {
-                          ◆
-                        }
-                      </span>
-                    } @else {
-                      <span class="card-slot">◇</span>
-                    }
+              <ro-detail-footer [details]="gearDetail(eq)">
+                <div class="gear-actions">
+                  @if (maxCardSlots(eq) > 0) {
+                    <button type="button" roButton size="small" variant="primary" (click)="openSocketCards.emit(eq.uid)">
+                      {{ 'equipment.panel.addCards' | translate }}
+                    </button>
                   }
-                </button>
-              }
-              <div class="gear-actions">
-                @if (maxCardSlots(eq) > 0) {
-                  <button type="button" roButton size="small" variant="primary" (click)="openSocketCards.emit(eq.uid)">
-                    {{ 'equipment.panel.addCards' | translate }}
+                  @if (filledCardCount(eq) > 0) {
+                    <button type="button" roButton size="small" (click)="stripEquippedCards.emit(filledCardCount(eq))">
+                      {{ 'card.socket.remove' | translate }}
+                    </button>
+                  }
+                  <button type="button" roButton size="small" (click)="unequipSlot.emit(selectedSlot())">
+                    {{ 'equipment.actions.unequip' | translate }}
                   </button>
-                }
-                @if (filledCardCount(eq) > 0) {
-                  <button type="button" roButton size="small" (click)="stripEquippedCards.emit(filledCardCount(eq))">
-                    {{ 'card.socket.remove' | translate }}
-                  </button>
-                }
-                <button type="button" roButton size="small" (click)="unequipSlot.emit(selectedSlot())">
-                  {{ 'equipment.actions.unequip' | translate }}
-                </button>
-              </div>
+                </div>
+              </ro-detail-footer>
             </div>
           </div>
         } @else {
@@ -304,6 +282,7 @@ interface CardSlotVm {
               }
             }
           }
+          <ro-detail-footer [details]="cand.tooltip.body?.detailFooter" />
         } @else {
           <div class="cmp-hint">
             {{ 'equipment.panel.comparisonHint' | translate }}
@@ -594,37 +573,6 @@ interface CardSlotVm {
       font-weight: 800;
       color: #2f5fbf;
       font-size: var(--fs-xs);
-    }
-
-    .card-slots {
-      display: flex;
-      gap: 4px;
-    }
-
-    .card-slots.click { cursor: pointer; padding: 0; border: 0; background: none; font: inherit; }
-
-    .card-slot {
-      width: 22px;
-      height: 22px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      border: 1px dashed #b8c2dc;
-      border-radius: 5px;
-      background: var(--ro-panel-2);
-      color: var(--ro-muted);
-      font-size: 13px;
-    }
-
-    .card-slot.filled {
-      border-style: solid;
-      background: #fff;
-    }
-
-    .card-slot img {
-      width: 20px;
-      height: 20px;
-      image-rendering: pixelated;
     }
 
     .gear-actions {
@@ -1009,15 +957,13 @@ export class EquipTabComponent {
       title,
       icon: iconUrl ?? undefined,
       slotId,
-      score: this.scoreOf(gear),
-      sockets: gear.cards.map((cardId) => (cardId === null ? null : this.cardName(cardId))),
+      detailFooter: this.gearDetail(gear),
     }, (key, args) => this.i18n.t(key, args));
   }
 
-  /** 已鑲嵌卡片的顯示名稱；找不到時退回卡片編號。 */
-  private cardName(cardId: number): string {
-    const card = getCardById(cardId) ?? getExpandedCardById(cardId);
-    return card ? this.i18n.t(card.englishName ?? card.name) : `#${cardId}`;
+  /** 共用裝備欄詳情與滑鼠提示的圖示列和分數標籤。 */
+  gearDetail(gear: GearInstance) {
+    return buildGearDetailFooter(gear, this.scoreOf(gear), this.manifestService.manifest(), (key, args) => this.i18n.t(key, args));
   }
 
   baseStatsSummary(gear: GearInstance): string {
@@ -1043,14 +989,4 @@ export class EquipTabComponent {
 
   /** 在裝備明細沿用裝備提示的屬性標記。 */
   readonly affixLineText = formatGearAffixLine;
-
-  cardSlots(gear: GearInstance): CardSlotVm[] {
-    const manifest = this.manifestService.manifest();
-    return gear.cards.map((cardId) => {
-      if (cardId === null) return { filled: false, imageUrl: null };
-      const artworkId = getCardArtworkId(cardId);
-      const imageUrl = manifest ? (resolveManifestCardImageUrl(manifest, artworkId) ?? null) : null;
-      return { filled: true, imageUrl };
-    });
-  }
 }
