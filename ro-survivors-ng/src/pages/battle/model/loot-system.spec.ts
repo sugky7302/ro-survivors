@@ -1,12 +1,16 @@
 import { describe, expect, it } from 'vitest';
 
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
+import {
+  AFFIX_SLOTS_BY_RARITY, BASIC_ATTACK_SKILL_ID, DEFENSIVE_AFFIX_POOL, getOffensiveAffixPool,
+  ITEM_TIERS, PRIMARY_AFFIXES, RarityIndex, type GearAffix,
+} from '@entities/item';
 import { getMonster, type MonsterTier } from '@entities/monster';
 
 import { CARD_DROP_RATE_BOSS, CARD_DROP_RATE_MOB } from './battle-constants';
 import { createMulberry32 } from './deterministic-rng';
 import { MONSTER_CARD_DROPS } from './battle-tables';
-import { rollMonsterDeathDrops, updatePickups, type PickupUpdateHost, type RuntimePickup } from './loot-system';
+import { rollDroppedGearInstance, rollMonsterDeathDrops, updatePickups, type PickupUpdateHost, type RuntimePickup } from './loot-system';
 import type { RuntimeMonster } from './wave-spawner';
 
 function monster(defId: string, tier: MonsterTier): RuntimeMonster {
@@ -49,6 +53,32 @@ function rolls(overrides: Partial<Parameters<typeof rollMonsterDeathDrops>[0]> =
 }
 
 const cardId = MONSTER_CARD_DROPS['poring']!;
+
+describe('舊制掉落詞條下限', () => {
+  it.each(ITEM_TIERS)('T$tier 的各品質可用詞條都能擲出正值', ({ tier }) => {
+    const itemId = 2357;
+    for (const quality of Object.values(RarityIndex)) {
+      const observed = new Set<string>();
+      const slots = AFFIX_SLOTS_BY_RARITY[quality];
+      for (let draw = 0; draw < 60; draw++) {
+        const gear = rollDroppedGearInstance({ uid: 'minimum', itemId, quality, tier, itemLevel: 1, rng: () => draw / 60 });
+        const affixes = gear.affixes as readonly GearAffix[];
+        expect(affixes).toHaveLength(slots.length + (quality >= RarityIndex.Legendary ? 1 : 0));
+        for (const { stat, value } of affixes) {
+          expect(value).toBeGreaterThan(0);
+          observed.add(stat);
+        }
+      }
+      const expected = [
+        ...(slots.some((slot) => slot <= 2) ? Object.keys(PRIMARY_AFFIXES) : []),
+        ...(slots.includes(3) ? getOffensiveAffixPool(itemId) : []),
+        ...(slots.includes(4) ? DEFENSIVE_AFFIX_POOL : []),
+        ...(quality >= RarityIndex.Legendary ? [BASIC_ATTACK_SKILL_ID] : []),
+      ];
+      expect(observed).toEqual(new Set(expected));
+    }
+  });
+});
 
 describe('rollMonsterDeathDrops 卡片掉落（原作 Co.killEnemy）', () => {
   it('MVP 以 boss 機率掉落專屬卡片（固定 RNG 小於機率）', () => {

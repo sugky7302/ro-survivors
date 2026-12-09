@@ -43,6 +43,7 @@
 - 常數物件的 key 使用 PascalCase。value 沿用存檔及靜態資料使用的值。
 - 正式程式以常數比較。靜態資料可保留原值，由 TypeScript 驗證。
 - 職業識別碼由 `entities/job` 持有。同層實體僅透過 `entities/job/@x/<slice>` 引用職業識別碼。其他職業資料由上層使用公開介面組合。
+- 裝備實體透過 `entities/item/@x/account-stash` 提供倉庫讀檔時的零詞條修補。倉庫負責讀取和保存，裝備實體負責詞條數值規則。
 
 ## AD-5 素材
 

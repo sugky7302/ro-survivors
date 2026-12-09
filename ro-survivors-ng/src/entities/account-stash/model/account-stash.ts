@@ -1,3 +1,4 @@
+import { repairZeroGearAffixes } from '@entities/item/@x/account-stash';
 import { LEGACY_STARTER_ITEM_IDS } from './inventory-options';
 
 export const ACCOUNT_STASH_STORAGE_KEY = 'ro-survivors.account.v1';
@@ -84,11 +85,11 @@ export function isAccountStashV1(value: unknown): value is AccountStashV1 {
     });
 }
 
-/** 補齊帳號庫存的預設值，保留裝備實例上的精煉狀態。 */
+/** 補齊帳號庫存的預設值，修復讀入裝備的零值詞條。 */
 export function normalizeAccountStash(saved: AccountStashV1 = {}): AccountStash {
   return {
     ...saved,
-    inventory: [...(saved.inventory ?? [])],
+    inventory: (saved.inventory ?? []).map(repairZeroGearAffixes),
     cards: { ...saved.cards },
     materials: { ...saved.materials },
     kafra: saved.kafra ?? 0,

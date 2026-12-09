@@ -12,15 +12,14 @@ import {
   AFFIX_SLOTS_BY_RARITY,
   rollForgePilot,
   BASIC_ATTACK_SKILL_ID,
+  SecondaryAffixStat,
   DEFENSIVE_AFFIX_POOL,
   PRIMARY_AFFIXES,
-  PRIMARY_AFFIX_BASE_VALUE,
-  SECONDARY_AFFIXES,
   getBasicAttackAffixValue,
   getCardSlotCount,
   getEquipmentById,
   getOffensiveAffixPool,
-  getTierDefinition,
+  getLegacyDropAffixValue,
   type GearAffix,
   type ItemTier,
   type PrimaryAffixStat,
@@ -181,7 +180,6 @@ export function rollDroppedGearInstance(params: {
   }, params.rng);
   if (pilot) return pilot;
   const itemTier: ItemTier = params.tier;
-  const tierMult = getTierDefinition(itemTier).mult;
   const slots = AFFIX_SLOTS_BY_RARITY[clampedQuality] ?? [];
   const affixes: GearAffix[] = [];
   const primaryPool = Object.keys(PRIMARY_AFFIXES) as PrimaryAffixStat[];
@@ -192,17 +190,12 @@ export function rollDroppedGearInstance(params: {
       if (primaryPool.length > 0) {
         const idx = Math.floor(params.rng() * primaryPool.length);
         const stat = primaryPool.splice(idx, 1)[0]!;
-        affixes.push({ stat, value: PRIMARY_AFFIX_BASE_VALUE * tierMult });
+        affixes.push({ stat, value: getLegacyDropAffixValue(stat, itemTier) });
       }
     } else {
       const pool = slotKind === 3 ? offensivePool : DEFENSIVE_AFFIX_POOL;
-      const stat = pool[Math.floor(params.rng() * pool.length)] ?? 'maxHp';
-      const secondary = SECONDARY_AFFIXES[stat];
-      const base = secondary?.base ?? 0.05;
-      const flat = stat === 'hp' || stat === 'armor';
-      const scale = flat ? 1 : 100;
-      const value = Math.max(1, Math.round(base * tierMult * scale + 1e-9)) / scale;
-      affixes.push({ stat, value });
+      const stat = pool[Math.floor(params.rng() * pool.length)] ?? SecondaryAffixStat.Hp;
+      affixes.push({ stat, value: getLegacyDropAffixValue(stat, itemTier) });
     }
   }
 

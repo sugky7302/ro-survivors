@@ -36,6 +36,12 @@ function isJobIdCrossReference(from, to) {
         to.file === `src/entities/job/@x/${from.slice}.ts`;
 }
 
+/** 帳號倉庫透過指定公開介面修補裝備詞條。 */
+function isGearAffixCrossReference(from, to) {
+    return from.layer === 'entities' && from.slice === 'account-stash' &&
+        to.file === 'src/entities/item/@x/account-stash.ts';
+}
+
 /** 驗證資料中的依賴圖。此函式不讀取檔案系統。 */
 export function validateGraph(graph) {
     const files = [...new Set((graph.files ?? []).map(normalizeFile))].sort();
@@ -69,8 +75,8 @@ export function validateGraph(graph) {
         if (from.rank < to.rank) {
             add({ code: 'UPWARD_IMPORT', ...location, message: `${from.layer} 層不可引用較高的 ${to.layer} 層。` });
         }
-        const jobIdCrossReference = isJobIdCrossReference(from, to);
-        if (!jobIdCrossReference && from.layer === to.layer && SLICED_LAYERS.has(from.layer) && from.slice !== to.slice) {
+        const entityCrossReference = isJobIdCrossReference(from, to) || isGearAffixCrossReference(from, to);
+        if (!entityCrossReference && from.layer === to.layer && SLICED_LAYERS.has(from.layer) && from.slice !== to.slice) {
             add({ code: 'CROSS_SLICE_IMPORT', ...location, message: `同層 Slice 不可互相引用：${from.slice} → ${to.slice}。請由較高層組合。` });
         }
         const sameSlice = from.layer === to.layer && from.slice === to.slice;
@@ -81,7 +87,7 @@ export function validateGraph(graph) {
             && !/\.(?:spec|schema)\.ts$/.test(from.file)) {
             add({ code: 'DATA_SCHEMA_RUNTIME_IMPORT', ...location, message: '正式程式只能引用資料 schema 的型別。' });
         }
-        if (to.publicApi && !sameSlice && !jobIdCrossReference && edge.to !== to.publicApi) {
+        if (to.publicApi && !sameSlice && !entityCrossReference && edge.to !== to.publicApi) {
             add({ code: 'PRIVATE_IMPORT', ...location, message: `跨 Slice 引用必須通過公開介面 ${to.publicApi}。` });
         }
     }

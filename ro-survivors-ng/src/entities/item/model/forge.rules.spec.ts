@@ -1,10 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { FORGE_MILESTONES, FORGE_QUALITIES, FORGE_RANDOM_STATS, ForgeQuality } from './forge.data';
 import {
-  attemptForge, forgeQualityAt, forgeRefineMultiplier, forgeStepAt,
+  FORGE_FIXED_STATS, FORGE_MILESTONES, FORGE_QUALITIES, FORGE_RANDOM_STATS, FORGE_SHIELD_EFFECTS, ForgeQuality,
+} from './forge.data';
+import {
+  attemptForge, forgeAffixAt, forgeQualityAt, forgeRefineMultiplier, forgeStepAt,
+  materializeForge,
   readForgeState, rollForgePilot, selectForgeAffix,
 } from './forge.rules';
+import { repairZeroGearAffixes } from './gear-affix-repair.rules';
+import { buildGearAffixLines } from './gear-affix-lines';
 import { computeRefinedBaseStats } from './refine.rules';
+import { ITEM_TIERS } from './rarity';
 import type { GearInstance } from './types';
 
 describe('方案 C 裝備規則', () => {
@@ -49,6 +55,55 @@ describe('方案 C 裝備規則', () => {
       }
     }
     expect(attemptForge(gear, () => 0)).toBeUndefined();
+  });
+
+  it.each(Object.values(ForgeQuality))('品質 %s 的各類詞條最低擲值於所有裝備階級均大於零', (quality) => {
+    const { fixed, kinds } = FORGE_QUALITIES[quality];
+    const fixedRolls = FORGE_FIXED_STATS.slice(0, fixed).map((stat) => ({ stat, tierRoll: 0, valueRoll: 0 }));
+    const randomRolls = [
+      ...FORGE_RANDOM_STATS.map((stat) => ({ stat })),
+      ...FORGE_SHIELD_EFFECTS.filter(({ kind }) => kinds.includes(kind)),
+    ].flatMap((effect) => [0, 0.75].map((tierRoll) => ({ ...effect, tierRoll, valueRoll: 0 })));
+
+    for (const { tier } of ITEM_TIERS) {
+      const base = { itemId: 2104, tier, uid: 'minimum', cards: [] };
+      const affixes = [
+        ...fixedRolls.map((roll) => forgeAffixAt(quality, roll, true)),
+        ...randomRolls.map((roll) => forgeAffixAt(quality, roll)),
+      ];
+      expect(affixes.length).toBeGreaterThan(0);
+      expect(affixes.every(({ value }) => value > 0)).toBe(true);
+
+      const rolls = FORGE_RANDOM_STATS.slice(0, FORGE_QUALITIES[quality].random)
+        .map((stat) => ({ stat, tierRoll: 0, valueRoll: 0 }));
+      const gear = materializeForge(base, 0, { version: 1, startQuality: quality, failures: 0, rolls });
+      expect(gear.affixes).toHaveLength(fixed + FORGE_QUALITIES[quality].random);
+      expect(buildGearAffixLines(gear, (key) => key)
+        .every(({ text }) => Number(text.match(/^\+([\d.]+)/)?.[1]) > 0)).toBe(true);
+    }
+  });
+
+  it('新制零值還原固定值與同層最低擲值，保留鎖定與其他詞條', () => {
+    const quality = ForgeQuality.Rare;
+    const gear = materializeForge({ itemId: 2104, uid: 'forge', tier: 3, cards: [] }, 0, {
+      version: 1, startQuality: quality, failures: 0, locks: [1],
+      rolls: [
+        { stat: 'str', tierRoll: 0, valueRoll: 0.9 },
+        { stat: 'agi', tierRoll: 0.8, valueRoll: 0.9 },
+      ],
+    });
+    const damaged = { ...gear, affixes: gear.affixes.map((affix, index) =>
+      index === 1 || index === 3 ? { ...affix, value: 0 } : affix) };
+    const restored = repairZeroGearAffixes(damaged);
+    expect(restored.affixes).toEqual([
+      ...gear.affixes.slice(0, 3),
+      forgeAffixAt(quality, { stat: 'agi', tierRoll: 0.8, valueRoll: 0 }),
+    ]);
+    expect(readForgeState(restored)).toMatchObject({
+      locks: [1], rolls: [gear.forge.rolls[0], { stat: 'agi', tierRoll: 0.8, valueRoll: 0 }],
+    });
+    expect(restored.quality).toBe(quality);
+    expect(repairZeroGearAffixes(restored)).toBe(restored);
   });
 
   it('測試掉落只影響指定基底。普通掉落可擲成粗糙', () => {

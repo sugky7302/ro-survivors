@@ -109,9 +109,9 @@ describe('ro-equip-tab 原作裝備分頁', () => {
     expect(gear.uid).toBe('w1');
 
     const lines = component.affixLines(gear);
-    expect(lines.some((l) => l.starred && l.text.includes('1% Área'))).toBe(true);
+    expect(lines.some((l) => l.starred && l.text === '+1.12% Área')).toBe(true);
     expect(lines.some((l) => !l.starred && l.text.includes('+3 STR'))).toBe(true);
-    expect(lines.some((l) => !l.starred && l.text.includes('Crítico'))).toBe(true);
+    expect(lines.some((l) => !l.starred && l.text.includes('+2.24%') && l.text.includes('Crítico'))).toBe(true);
 
     const slots = component.cardSlots(gear);
     expect(slots).toHaveLength(2);

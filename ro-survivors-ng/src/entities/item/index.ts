@@ -80,6 +80,7 @@ export {
   getEffectiveItemTier,
   getEquipmentById,
   getEquipmentSlotById,
+  getLegacyDropAffixValue,
   getOffensiveAffixPool,
   getPrimaryAffixSuffix,
   getRareImplicitEffects,

@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import {
   EQUIPMENT_CATALOG,
   EQUIPMENT_SLOTS,
+  ITEM_TIERS,
   MAX_REFINE_LEVEL,
   RARITIES,
   RARE_IMPLICIT_DEFINITIONS,
@@ -11,6 +12,7 @@ import {
   REFINE_ORE_IDS,
   RELIC_ITEM_IDS,
   attemptRefine,
+  buildGearAffixLines,
   calculateItemGearScore,
   canEquipInSlot,
   canRefineInstance,
@@ -172,6 +174,48 @@ describe('entities/item 裝備規則', () => {
     expect(isValidGearInstance({ uid: '', itemId: 1104, cards: [] })).toBe(false);
     expect(isValidGearInstance({ uid: 'g-1', itemId: 1104, refine: 11, cards: [] })).toBe(false);
     expect(isValidGearInstance({ uid: 'g-1', itemId: 1104, cards: [1, 2, 3, 4, 5] })).toBe(false);
+  });
+
+  it('T1 優秀粉紗髮圈的內建冷卻縮減顯示實際點數', () => {
+    const gear = { itemId: 2250, tier: 1, quality: 1, refine: 0, affixes: [{ stat: 'vit', value: 1 }] };
+    const haste = getGearStatEffects(gear).find((effect) => effect.stat === 'haste')?.value;
+    expect(haste).toBe(0.01);
+    expect(buildGearAffixLines(gear, localeFixtureTranslator('zh-TW'))).toEqual([
+      { text: '+1 冷卻縮減', starred: true },
+      { text: '+1 VIT', starred: false },
+    ]);
+  });
+
+  it('精煉後的內建與隨機冷卻縮減都保留實際點數', () => {
+    const gear = { itemId: 2250, tier: 1, refine: 3, affixes: [{ stat: 'cd', value: 0.02 }] };
+    expect(getGearStatEffects(gear).map(({ value }) => value)).toEqual([0.01 * 1.12, 0.02 * 1.12]);
+    expect(buildGearAffixLines(gear, localeFixtureTranslator('zh-TW'))).toEqual([
+      { text: '+1.12 冷卻縮減', starred: true },
+      { text: '+2.24 冷卻縮減', starred: false },
+    ]);
+  });
+
+  it('護甲、生命恢復與百分比詞條保留有效小數', () => {
+    const gear = {
+      itemId: 2301, refine: 0,
+      affixes: [{ stat: 'armor', value: 0.4 }, { stat: 'regen', value: 0.1 }, { stat: 'crit', value: 0.012 }],
+    };
+    expect(buildGearAffixLines(gear, (key) => key)).toEqual([
+      { text: '+0.4 equipment.affix.armor', starred: false },
+      { text: '+0.1 equipment.affix.regen', starred: false },
+      { text: '+1.2% equipment.affix.crit', starred: false },
+    ]);
+  });
+
+  it.each(ITEM_TIERS)('T$tier 所有稀有內建詞條實際值與顯示值均非零', ({ tier }) => {
+    for (const itemId of Object.keys(RARE_IMPLICIT_MAP).map(Number)) {
+      const effects = getRareImplicitEffects(itemId, tier);
+      expect(effects.length).toBeGreaterThan(0);
+      expect(effects.every(({ value }) => value > 0)).toBe(true);
+      const lines = buildGearAffixLines({ itemId, tier }, (key) => key).filter(({ starred }) => starred);
+      expect(lines).toHaveLength(effects.length);
+      expect(lines.every(({ text }) => Number(text.match(/^\+([\d.]+)/)?.[1]) > 0)).toBe(true);
+    }
   });
 
   it('getGearStatEffects：品質 0 的 Falchion 也含稀有內建 ★ area；精煉 +3 三類效果都乘上倍率', () => {

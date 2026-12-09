@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  filterAndSortInventory, isAccountStashV1, migrateLegacyStash, normalizeAccountStash, removeCharacterGear, removeGearSafely,
+  ACCOUNT_STASH_STORAGE_KEY, readAccountStash, filterAndSortInventory, isAccountStashV1, migrateLegacyStash, normalizeAccountStash, removeCharacterGear, removeGearSafely,
   setItemProtection,
 } from '../index';
 import type { GearInstance, InventoryFilterState } from '../index';
@@ -25,6 +25,25 @@ describe('帳號倉庫規則', () => {
     expect(stash.cards).toEqual({ 4001: 6 });
     expect(removeCharacterGear(stash, 'char-1').inventory).toEqual([reward]);
     expect(starter.owner).toBeUndefined();
+  });
+
+  it('讀檔依階級補正零值，保留品質、詞條順序、技能與合法值', () => {
+    const gear: GearInstance = {
+      uid: 'zero', itemId: 2250, tier: 2, quality: 4, refine: 3, cards: [4001],
+      affixes: [{ stat: 'cd', value: 0 }, { stat: 'vit', value: 2 }, { stat: 'skill', skill: 'firebolt', value: 0 }],
+    };
+    const raw = JSON.stringify({ inventory: [gear] });
+    const stash = readAccountStash({
+      keys: () => [ACCOUNT_STASH_STORAGE_KEY],
+      read: (key) => key === ACCOUNT_STASH_STORAGE_KEY ? raw : null,
+      write: () => { throw new Error('讀檔不可寫入原始備份'); },
+      remove: () => {},
+    });
+    expect(stash.inventory).toEqual([{
+      ...gear, affixes: [{ stat: 'cd', value: 0.02 }, { stat: 'vit', value: 2 }, { stat: 'skill', skill: 'firebolt', value: 0.1 }],
+    }]);
+    expect(normalizeAccountStash(stash).inventory[0]).toBe(stash.inventory[0]);
+    expect(migrateLegacyStash([{ id: 'hero', inventory: [gear] }]).inventory).toEqual(stash.inventory);
   });
 
   it('按物品歸屬、部位、新品、職業和階級篩選', () => {

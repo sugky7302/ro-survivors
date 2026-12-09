@@ -15,6 +15,7 @@ import {
   OFFENSIVE_AFFIX_POOL,
   PIERCE_ELIGIBLE_WEAPON_TYPES,
   PRIMARY_AFFIXES,
+  PRIMARY_AFFIX_BASE_VALUE,
   RARITIES,
   RELIC_ITEM_IDS,
   SECONDARY_AFFIXES,
@@ -35,7 +36,7 @@ import {
   type PrimaryAffixStat,
   type RarityDefinition,
   type RarityIndex,
-  type SecondaryAffixStat,
+  SecondaryAffixStat,
   type SkillDamageAffix,
 } from './types';
 
@@ -153,19 +154,27 @@ export function getBasicAttackAffixValue(tier: number = 1): number {
   return Number((BASIC_AFFIX_BASE_VALUE * getTierDefinition(tier).mult).toFixed(3));
 }
 
+/** 取得舊制固定擲值。品質決定槽位，裝備階級決定這些槽位的數值。 */
+export function getLegacyDropAffixValue(stat: PrimaryAffixStat | SecondaryAffixStat, tier: ItemTier): number {
+  const multiplier = getTierDefinition(tier).mult;
+  if (isPrimaryAffixStat(stat)) return PRIMARY_AFFIX_BASE_VALUE * multiplier;
+  const scale = stat === SecondaryAffixStat.Hp || stat === SecondaryAffixStat.Armor ? 1 : 100;
+  return Math.max(1, Math.round(SECONDARY_AFFIXES[stat].base * multiplier * scale + 1e-9)) / scale;
+}
+
 /** 檢查單一詞綴鍵值是否屬於主屬性 */
 export function isPrimaryAffixStat(stat: string): stat is PrimaryAffixStat {
-  return stat in PRIMARY_AFFIXES;
+  return Object.hasOwn(PRIMARY_AFFIXES, stat);
 }
 
 /** 檢查單一詞綴鍵值是否屬於副屬性 */
 export function isSecondaryAffixStat(stat: string): stat is SecondaryAffixStat {
-  return stat in SECONDARY_AFFIXES;
+  return Object.hasOwn(SECONDARY_AFFIXES, stat);
 }
 
 /** 檢查單一詞綴鍵值是否屬於舊版相容詞綴 */
 export function isLegacyAffixStat(stat: string): stat is LegacyAffixStat {
-  return stat in LEGACY_AFFIX_STAT_MAP;
+  return Object.hasOwn(LEGACY_AFFIX_STAT_MAP, stat);
 }
 
 /** 將隨機詞綴清單展開為角色屬性增量（不含 skill / basic 技能詞綴，對應 bundle B8 / KJ / Vv） */

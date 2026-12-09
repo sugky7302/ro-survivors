@@ -1,7 +1,7 @@
 /**
  * 裝備詞綴明細共用規則（對齊原作 Ri / #cp-eq-current）。
  * 回傳「靜態詞條 → 稀有內建（★）→ 隨機詞綴」文字清單；數值照原作 VX 取精煉後的值，
- * 精煉後的固定值與百分點均取整數顯示。
+ * 固定值、百分點與加速點數沿用戰鬥數值。
  */
 
 import {
@@ -45,8 +45,8 @@ const AFFIX_LABEL_KEYS: Readonly<Record<string, string>> = {
 };
 
 const AFFIX_PERCENT_STATS = new Set<string>([
-  'crit', 'pierce', 'cd', 'area', 'spd', 'flee', 'discovery',
-  'dmg', 'cast', 'exp', 'zeny', 'dodge',
+  'crit', 'pierce', 'area', 'spd', 'flee', 'discovery',
+  'dmg', 'exp', 'zeny', 'dodge',
 ]);
 
 const RARE_IMPLICIT_LABELS: Readonly<Record<string, string>> = {
@@ -99,7 +99,7 @@ export interface GearAffixLine {
 /** 翻譯新制裝備的條件技能效果，供詞條候選與裝備說明共用。 */
 export function formatForgeSkillAffix(affix: GearAffix, translate: Translator): string | undefined {
   const { stat, skill, value } = affix;
-  const percent = Math.round(value * 100);
+  const percent = Number(fmtPercent(value));
   switch (stat) {
     case ForgeSkillEffectKind.Element:
       return translate('equipment.forge.skillElement', { element: translate(`skill.tag.${skill}`), percent });
@@ -111,14 +111,14 @@ export function formatForgeSkillAffix(affix: GearAffix, translate: Translator): 
   }
 }
 
-/** 將效果值格式化為整數百分點。 */
+/** 將內部比例換算成畫面上的百分點。 */
 function fmtPercent(value: number): string {
-  return String(Math.round(value * 100));
+  return fmtFlat(value * 100);
 }
 
-/** 將固定值格式化為整數。 */
+/** 保留詞條精度，去除浮點運算產生的尾數。 */
 function fmtFlat(value: number): string {
-  return String(Math.round(value));
+  return String(Number(value.toPrecision(12)));
 }
 
 /** 顯示原作順序的詞綴與精煉後數值。新制顯示實例已套用品質的詞條。 */
@@ -178,7 +178,8 @@ function formatLabeled(
   if (percentSet.has(stat)) {
     return `+${fmtPercent(value)}% ${label}`;
   }
-  return `+${fmtFlat(value)} ${label}`;
+  const points = stat === 'haste' || stat === 'castHaste' ? value * 100 : value;
+  return `+${fmtFlat(PRIMARY_STAT_KEYS.has(stat) ? Math.round(points) : points)} ${label}`;
 }
 
 /** 依詞綴類型取得語系 key 並套用精煉倍率。 */
@@ -200,14 +201,6 @@ function formatAffix(
   }
   const effect = getAffixStatEffects([affix])[0];
   if (!effect) return '';
-  const refined = effect.value * refineMult;
-  if (PRIMARY_STAT_KEYS.has(effect.stat)) {
-    const label = translate(AFFIX_LABEL_KEYS[affix.stat] ?? affix.stat);
-    return `+${Math.round(refined)} ${label}`;
-  }
-  const label = translate(AFFIX_LABEL_KEYS[affix.stat] ?? affix.stat);
-  if (AFFIX_PERCENT_STATS.has(affix.stat)) {
-    return `+${fmtPercent(refined)}% ${label}`;
-  }
-  return `+${fmtFlat(refined)} ${label}`;
+  const value = effect.stat === 'haste' || effect.stat === 'castHaste' ? effect.value * 100 : effect.value;
+  return formatLabeled(affix.stat, value * refineMult, AFFIX_LABEL_KEYS, AFFIX_PERCENT_STATS, translate);
 }
