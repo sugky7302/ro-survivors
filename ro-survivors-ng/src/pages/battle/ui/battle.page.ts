@@ -1623,7 +1623,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
           tooltip: {
             id: slot.id, nameKey: spec?.name ?? slot.id, icon, level: slot.level, type: spec?.type,
             tags: getSkillTags(slot.id),
-            ...this.buildSkillTooltipDetails(slot, player.stats, spec?.type),
+            ...this.buildSkillTooltipDetails(slot, spec?.type),
           },
         };
       }).concat(Object.entries(player.passives).map(([id, level]) => {
@@ -1641,10 +1641,10 @@ export class BattlePage implements AfterViewInit, OnDestroy {
 
   /** 讓戰鬥技能欄與升級選單顯示相同的本局數值及強化。 */
   private buildSkillTooltipDetails(
-    slot: BattleState['player']['skills'][number], stats: BattleState['player']['stats'], type?: SkillType,
+    slot: BattleState['player']['skills'][number], type?: SkillType,
   ): Pick<SkillTooltipData, 'rows' | 'upgrades'> {
     return {
-      rows: this.buildSkillTooltipRows(slot.id, stats.critChance, stats.doubleChance),
+      rows: this.buildSkillTooltipRows(slot.id),
       upgrades: formatSkillTooltipUpgrades(
         slot.history, slot.mods.dmg, type === SkillType.Orbit ? 'orbitSpeed' : 'projSpeed',
         getSkillCountUnit(slot.id), (key, args) => this.label(key, args),
@@ -1653,7 +1653,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   }
 
   /** 依目前語系格式化戰鬥模擬器提供的技能數值。 */
-  private buildSkillTooltipRows(id: string, crit: number, doubleCast: number): SkillTooltipRow[] {
+  private buildSkillTooltipRows(id: string): SkillTooltipRow[] {
     const info = this.simulator?.getSkillTooltipStats(id);
     if (!info) return [];
     const locale = formatLocale(this.translate.locale(), 'interface');
@@ -1690,62 +1690,33 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       // 普攻提示沿用角色資訊的 ASPD 格式（有溢出才補普攻倍率）。
       const basic = id.startsWith('atk_');
       rows.push(...this.buildOverflowRows(
-        info.overflow, locale, basic ? 'battle.overflow.basicCritical' : 'battle.overflow.criticalYield', true,
+        info.overflow, locale, basic ? 'battle.overflow.basicCritical' : 'battle.overflow.criticalYield',
         basic ? this.attackSpeedTotalText() : undefined,
       ));
-      return rows;
-    }
-    if (crit > 0) rows.push({ label: 'battle.ui.critical', value: percent(crit) });
-    if (doubleCast > 0 && metadata?.type !== SkillType.Buff && metadata?.type !== SkillType.Orbit) {
-      rows.push({ label: 'battle.ui.doubleCast', value: percent(doubleCast) });
     }
     return rows;
   }
 
   /**
-   * 角色資訊視窗與技能提示共用的機率、倍率格式（使用者 2026-12-09 統一）。
-   *
-   * 暴擊與雙重詠唱都只列機率大於 0 的階級，以「倍率x．機率%」由低階到高階呈現；
-   * 技能提示另外保留暴擊率與雙重詠唱率的原始文字，角色資訊視窗則由上面的四欄分項呈現。
-   * 普攻提示在已有攻擊速度列時沿用 ASPD 格式，有溢出才補上實際普攻傷害倍率。
+   * 供角色資訊與技能提示顯示各階收益。機率依倍率由低到高排列。
+   * 普攻提示可另外傳入已格式化的攻擊速度。
    */
   private buildOverflowRows(
     overflow: NonNullable<BattleSkillTooltipStats['overflow']>,
     locale: string,
     criticalLabel: string,
-    includeChanceRows = true,
     attackSpeed?: string,
   ): SkillTooltipRow[] {
-    const format = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format;
-    const rows: SkillTooltipRow[] = [];
-
-    rows.push({
-      label: criticalLabel,
-      value: formatCriticalYield(overflow.critChance, overflow.critMultiplier, locale),
-    });
-    if (includeChanceRows) {
-      rows.push({ label: 'battle.stats.critChance', value: format(overflow.critChance * 100) + '%' });
-    }
-
-    if (attackSpeed !== undefined) {
-      rows.push({ label: 'battle.stats.attackSpeed', value: attackSpeed });
-    }
-
-    if (overflow.doubleChance !== undefined) {
-      rows.push({
+    return [
+      { label: criticalLabel, value: formatCriticalYield(overflow.critChance, overflow.critMultiplier, locale) },
+      ...(attackSpeed === undefined ? [] : [{ label: 'battle.stats.attackSpeed', value: attackSpeed }]),
+      {
         label: 'battle.overflow.multicastYield',
-        value: formatDoubleCastYield(overflow.doubleChance, locale),
-      });
-      if (includeChanceRows) {
-        rows.push({ label: 'battle.stats.doubleChance', value: format(overflow.doubleChance * 100) + '%' });
-      }
-    } else {
-      rows.push({
-        label: 'battle.overflow.multicastYield',
-        value: this.translate.translate('battle.overflow.unavailable'),
-      });
-    }
-    return rows;
+        value: overflow.doubleChance === undefined
+          ? this.translate.translate('battle.overflow.unavailable')
+          : formatDoubleCastYield(overflow.doubleChance, locale),
+      },
+    ];
   }
 
   /** 原作 `dS.label()` / `uS()` / `iH()`：原野關卡顯示時段與天氣（如「早晨 · 晴朗」）。 */
@@ -1930,7 +1901,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       rows,
       ...(attackSpeed && { attackSpeed }),
       ...(overflow && { metrics: this.buildOverflowRows(
-        overflow, formatLocale(this.translate.locale(), 'interface'), 'battle.overflow.basicCritical', false,
+        overflow, formatLocale(this.translate.locale(), 'interface'), 'battle.overflow.basicCritical',
       ) }),
       characterName: state.player.name,
       jobLabel: job ? this.translate.t(job.statWindowNameKey) : state.player.jobId,
@@ -2098,7 +2069,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
             ? this.basicAttackIcon(player)
             : (iconId && manifest ? (resolveManifestIconUrl(manifest, iconId) ?? '') : ''),
           ...(passive ? { isPassive: true } : {}),
-          ...(active && activeSlot ? this.buildSkillTooltipDetails(activeSlot, player.stats, active.type) : {}),
+          ...(active && activeSlot ? this.buildSkillTooltipDetails(activeSlot, active.type) : {}),
         };
       });
       level = pickerProgressLevel(player.level, player.pendingLevelUps);
