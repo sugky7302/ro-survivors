@@ -79,11 +79,13 @@ export class ChatLogComponent {
     afterNextRender(() => this.input()?.nativeElement.focus(), { injector: this.injector });
   }
 
-  /** 離開輸入狀態：輸入框停用、聊天框回到 90% 透明，戰鬥快捷鍵恢復。 */
-  protected endTyping(): void {
+  /** 離開輸入狀態並交還鍵盤。由滑鼠送出時，焦點也可能在送出按鈕上。 */
+  endTyping(): void {
     if (!this.typing()) return;
     this.typing.set(false);
-    this.input()?.nativeElement.blur();
+    const composer = this.input()?.nativeElement;
+    const focused = composer?.ownerDocument.activeElement;
+    if (focused instanceof HTMLElement && composer?.form?.contains(focused)) focused.blur();
   }
 
   /**

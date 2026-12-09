@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { signal } from '@angular/core';
 import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities/character';
 import { getJob } from '@entities/job';
+import type { CheatCommand } from '@features/cheat-commands';
 import type { PauseSummaryView } from '@widgets/pause-summary';
 import type { BattleSummary } from '../model/battle-state';
 import { BattlePage } from './battle.page';
@@ -88,6 +89,37 @@ describe('戰鬥頁暫停選單', () => {
     expect(page.state!.phase).toBe('running');
     expect(phase()).toBe('running');
   });
+
+
+  it.each([['paused', false, 'running'], ['running', false, 'running'], ['paused', true, 'paused']])(
+    '成功執行 /time 後收起聊天並尊重設定視窗：%s、設定開啟 %s',
+    (phase, optionsOpen, expected) => {
+      const endTyping = vi.fn();
+      const applied = vi.fn(() => null);
+      const page = Object.assign(Object.create(BattlePage.prototype) as {
+        applyChatCommand(command: CheatCommand): void;
+      }, {
+        simulator: {
+          applyCheat: applied,
+          getState: () => ({ phase, cheat: { commands: ['time'] } }),
+          setPaused: vi.fn(() => ({ phase: 'running', cheat: { commands: ['time'] } })),
+        },
+        state: { phase, cheat: { commands: ['god'] } },
+        activeReplay: () => null,
+        preferences: { preferences: () => ({ cheatsEnabled: true }) },
+        showOptions: () => optionsOpen,
+        chat: { system: vi.fn() },
+        chatPanel: { endTyping },
+        syncState: vi.fn(),
+        throttleHud: vi.fn(),
+      });
+
+      page.applyChatCommand({ kind: 'time', amount: 900 });
+      expect(applied).toHaveBeenCalledWith({ kind: 'time', amount: 900 });
+      expect(endTyping).toHaveBeenCalledOnce();
+      expect(page.state.phase).toBe(expected);
+    },
+  );
 
   it('故事對話或結算時 togglePause 不作用', () => {
     const { page } = makePage();

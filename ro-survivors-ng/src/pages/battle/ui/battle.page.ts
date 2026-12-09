@@ -955,7 +955,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     this.mouseHold = false;
   }
 
-  /** 將命令交給模擬器。第一次作弊就覆寫舊的正常續玩快照。 */
+  /** 執行局內命令並歸還戰鬥輸入。第一次作弊就覆寫舊的正常續玩快照。 */
   protected applyChatCommand(command: CheatCommand): void {
     if (!this.simulator || !this.state || this.state.summary || this.activeReplay()) {
       this.chat.system('chat.command.unavailable');
@@ -967,7 +967,11 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       ? { ...command, knownMaterial: true as const } : command;
     const error = this.simulator.applyCheat(input);
     if (error) { this.chat.system(error); return; }
+    this.chatPanel?.endTyping();
     this.state = this.simulator.getState();
+    if (this.state.phase === BattlePhase.Paused && !this.showOptions() && !this.story?.dialogue) {
+      this.state = this.simulator.setPaused(false);
+    }
     if (first) this.checkpoint();
     this.chat.system('chat.command.applied', { name: `/${command.kind}` });
     if (command.kind === 'item') {

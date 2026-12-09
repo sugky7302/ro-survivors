@@ -4,6 +4,7 @@ import { useLocaleFixtures } from '@shared/lib/i18n/testing';
 import { describe, expect, it } from 'vitest';
 import { ChatLogComponent } from './chat-log.component';
 
+/** 開啟聊天面板與測試床。呼叫端可透過實際 DOM 驗證輸入操作。 */
 async function open() {
   await TestBed.configureTestingModule({ imports: [ChatLogComponent] }).compileComponents();
   const fixture = TestBed.createComponent(ChatLogComponent);
@@ -64,6 +65,24 @@ describe('聊天視窗輸入狀態（使用者 2026-12-09）', () => {
     input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     fixture.detectChanges();
     expect(root.querySelector('.chat-panel')!.classList.contains('typing')).toBe(false);
+  });
+
+  it('按下送出按鈕後，結束輸入可將鍵盤焦點交回遊戲', async () => {
+    const { fixture, root } = await open();
+    fixture.componentInstance.focusComposer();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const input = root.querySelector<HTMLInputElement>('[data-chat-input]')!;
+    const send = root.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    input.value = '/time 15:00';
+    input.dispatchEvent(new Event('input'));
+    fixture.componentInstance.command.subscribe(() => fixture.componentInstance.endTyping());
+    send.focus();
+    expect(document.activeElement).toBe(send);
+    send.click();
+    fixture.detectChanges();
+    expect(input.disabled).toBe(true);
+    expect(document.activeElement).not.toBe(send);
   });
 
   it('聊天框預設 90% 透明，輸入狀態不透明（CSS 契約）', async () => {

@@ -624,9 +624,12 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
     }
   }
 
-  // 3b. 限時到期觸發流星雨（對齊 `Co.timeUp`：`mvpUntil >= 0 ? mvpUntil : script.runLength`；發流星雨通告，不狂暴頭目）
+  // 跳時可讓多場首領戰同時到期。等最終 MVP 登場後，再用它的完整限時判定流星雨。
+  const finalBoss = script.bosses.at(-1);
+  const awaitingMvp = state.nextBossIndex < script.bosses.length
+    && finalBoss !== undefined && finalBoss.t <= elapsedSec && getMonster(finalBoss.id)?.tier === MonsterTier.Mvp;
   const noDeadline = script.stageId === 'goblin_throne' || Boolean(state.festivalRare?.position);
-  const timeUpSec = state.mvpEnrageAtSec ?? (noDeadline ? Infinity : script.runLengthSec);
+  const timeUpSec = state.mvpEnrageAtSec ?? (noDeadline || awaitingMvp ? Infinity : script.runLengthSec);
   if (!host.isStory && !host.lootGraceActive && elapsedSec >= timeUpSec) {
     if (!state.meteorsOn) {
       state.meteorsOn = true;

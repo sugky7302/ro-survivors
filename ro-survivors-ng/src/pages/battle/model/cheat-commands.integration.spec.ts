@@ -7,10 +7,10 @@ import { parseCheatCommand } from '@features/cheat-commands';
 import { createBattleSimulator } from './battle-simulator';
 
 /** 建立無永久儲存相依的單機測試局。 */
-function testRun() {
+function testRun(stageId = 'prontera') {
   const sim = createBattleSimulator();
   const config = {
-    stageId: 'prontera', difficulty: DEFAULT_DIFFICULTY, stash: normalizeAccountStash({}), rng: () => 0.8,
+    stageId, difficulty: DEFAULT_DIFFICULTY, stash: normalizeAccountStash({}), rng: () => 0.8,
     character: createCharacter({ name: 'CheatTester', job: 'swordsman', slot: 0,
       look: DEFAULT_CHARACTER_LOOK, stats: initialStats() }, { id: 'cheat-test', createdAt: 1, characters: [] }),
   };
@@ -60,4 +60,51 @@ it('無敵也阻止已經施加的擴充異常狀態扣血', () => {
   const hp = sim.getState().player.hp;
   sim.applyCheat({ kind: 'god' });
   expect(sim.step(100, { moveX: 0, moveY: 0 }).player.hp).toBe(hp);
+});
+
+it.each([
+  ['prontera', 900, 'mastering', 120],
+  ['byalan', 900, 'kraken', 120],
+  ['pyramid', 720, 'osiris', 180],
+] as const)('/time 跳到 %s 關卡上限時，先排程 MVP 並保留完整限時', (stageId, seconds, boss, limit) => {
+  const { sim } = testRun(stageId);
+  const idle = { moveX: 0, moveY: 0 };
+  sim.applyCheat({ kind: 'time', amount: seconds });
+  for (let i = 0; i < 8; i++) sim.step(50, idle);
+
+  const before = sim.getState();
+  expect(before.wave.elapsedMs).toBe(seconds * 1000 + 400);
+  expect(before.wave.mvpEnrageAtMs).toBeGreaterThanOrEqual((seconds + limit) * 1000);
+  expect(before.wave.mvpEnrageAtMs).toBeLessThanOrEqual((seconds + limit) * 1000 + 400);
+  expect(before.wave.mvpEnraged).toBe(false);
+  expect(before.summary).toBeNull();
+  expect(sim.drainEvents()).toContainEqual(expect.objectContaining({ type: 'boss_announce', defId: boss, tier: 'mvp' }));
+
+  sim.applyCheat({ kind: 'time', amount: seconds + limit + 1 });
+  const overtime = sim.step(50, idle);
+  const events = sim.drainEvents();
+  expect(overtime.wave.mvpEnraged).toBe(true);
+  expect(overtime.monsters.find((m) => m.defId === boss)?.enraged).toBe(false);
+  expect(overtime.summary).toBeNull();
+  expect(events.filter((event) => event.type === 'announce')).toEqual([
+    { type: 'announce', key: '¡Se acabó el tiempo! Lluvia de meteoritos' },
+  ]);
+});
+
+it('/time 後擊敗正常排程的首領，等待拾取倒數並產生作弊局勝利結算', () => {
+  const { sim } = testRun();
+  const idle = { moveX: 0, moveY: 0 };
+  sim.applyCheat({ kind: 'time', amount: 720 });
+  for (let i = 0; i < 8; i++) sim.step(50, idle);
+  expect(sim.getState().monsters.some((m) => m.defId === 'mastering')).toBe(true);
+  expect(sim.getState().summary).toBeNull();
+
+  sim.applyCheat({ kind: 'kill' });
+  for (let i = 0; i < 500 && !sim.getState().summary; i++) {
+    const state = sim.step(50, idle);
+    if (state.pendingPicker) sim.choosePickerOption(0);
+  }
+  expect(sim.getState().summary).toMatchObject({
+    victory: true, mvpsDefeated: ['mastering'], cheat: { commands: ['time', 'kill'] },
+  });
 });

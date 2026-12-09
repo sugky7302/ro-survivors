@@ -45,7 +45,7 @@ interface RowSpec {
   readonly key: StatBreakdownKey;
   readonly unit: 'flat' | 'percent';
   /**
-   * 顯示前先減去的基準值。傷害加成以 100% 為不增不減，
+   * 顯示前先減去的基準值。傷害加成與移動速度以 100% 為不增不減，
    * 減去 1 後顯示為相對加成：無加成為 0%，低於原本時為負值。
    */
   readonly baseline?: number;
@@ -72,7 +72,7 @@ const ROW_SPECS: readonly RowSpec[] = [
   { key: 'damageReduction', unit: 'percent' },
   { key: 'haste', unit: 'percent' },
   { key: 'castHaste', unit: 'percent' },
-  { key: 'speedMult', unit: 'percent' },
+  { key: 'speedMult', unit: 'percent', baseline: 1 },
   { key: 'pickupRadius', unit: 'flat' },
   { key: 'flee', unit: 'percent' },
   { key: 'doubleChance', unit: 'percent' },
