@@ -181,7 +181,7 @@
     "field": "monsters",
     "mode": "numbers",
     "count": 214,
-    "sha256": "f7005eb2cc096151190d6a41980dde740e4266a28a1174ec71f2d88764ec5ea9"
+    "sha256": "f2ce32fa55b476de9b77b9f06f5915dea1a601a88c33cd27801e3aff2d3d1d24"
   },
   {
     "id": "monster.expandedAttributes",

@@ -342,14 +342,16 @@ export type BattleBossArea = Pick<BattleAttackTelegraph, 'x' | 'y' | 'radius'> &
   | { readonly kind: 'cone'; readonly angle: number; readonly halfAngle: number }
 );
 
-export type BossWarningTint = 'poison' | 'safe' | 'shadow' | 'tier3';
+/** 選擇頭目預警的主色及對應的地面呈現。 */
+export type BossWarningTint = 'poison' | 'safe' | 'shadow' | 'tier3' | 'deepTide';
 export type BattleBossAttackTelegraph = BattleBossArea & BattleAttackTelegraph & {
   readonly id: number;
   readonly tint?: BossWarningTint;
 };
 
+/** 依招式選擇命中時的地面特效。 */
 export type BattleBossAreaFx =
-  | 'wave' | 'wave_cone' | 'wave_cross' | 'wave_inner'
+  | 'wave' | 'wave_cone' | 'wave_cross' | 'wave_inner' | 'deep_tide_wave'
   | 'sound' | 'slash' | 'gold' | 'gold_drop' | 'gold_dash' | 'dark' | 'shadow_smoke'
   | 'blaze' | 'blaze_cone' | 'blaze_line' | 'wood' | 'wood_line' | 'peach' | 'peach_line' | 'flour'
   | 'rose' | 'jade_line' | 'ink_burst' | 'wash'

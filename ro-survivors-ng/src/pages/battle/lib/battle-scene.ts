@@ -380,6 +380,7 @@ const BOSS_AREA_FX = {
   wave_cone: { color: 0x91deff, durationMs: 700 },
   wave_cross: { color: 0x79d4ff, durationMs: 700 },
   wave_inner: { color: 0xa4e9ff, durationMs: 600 },
+  deep_tide_wave: { color: 0x5abbdf, durationMs: 340, opacity: 0.16 },
   sound: { color: 0xfff1c8, durationMs: 420 },
   slash: { color: 0xffe6d0, durationMs: 320 },
   gold: { color: 0xffcc68, durationMs: 700 },
@@ -2024,8 +2025,9 @@ export class BattleScene {
         if (boss) this.spawnSpeechBubble(boss.x, boss.y, bossAttackLabelKey(event.nameKey), 1400, 300, boss);
       } else if (event.type === 'boss_area_fx') {
         const { color, durationMs } = BOSS_AREA_FX[event.style];
+        const opacity = event.style === 'deep_tide_wave' ? BOSS_AREA_FX.deep_tide_wave.opacity : 0.35;
         const mesh = new THREE.Mesh(bossAreaGeometry(event.area), new THREE.MeshBasicMaterial({
-          color, opacity: 0.35, transparent: true, side: THREE.DoubleSide, depthWrite: false,
+          color, opacity, transparent: true, side: THREE.DoubleSide, depthWrite: false,
         }));
         if (event.terrainOverlay) showAboveTerrain(mesh);
         this.placeBossArea(mesh, event.area, 2);

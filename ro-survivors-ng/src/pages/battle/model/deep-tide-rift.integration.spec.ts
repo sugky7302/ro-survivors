@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { normalizeAccountStash } from '@entities/account-stash';
 import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities/character';
@@ -59,6 +59,7 @@ describe('深潮裂口', () => {
       expect(advance(sim, 2)).toContainEqual(expect.objectContaining({ type: 'boss_announce', defId: boss.id }));
     }
     const boss = sim.getState().monsters.find(({ defId }) => defId === 'deep_tide_lord')!;
+    expect(boss.maxHp).toBe(3_420_000);
     expect(sim.getState().wave.mvpEnrageAtMs).toBe(720_000);
     const saved = decodeRunSnapshot(encodeRunSnapshot({
       ...sim.toSnapshot(0), player: { x: boss.x - 31, y: boss.y },
@@ -84,6 +85,32 @@ describe('深潮裂口', () => {
       expect.objectContaining({ kind: 'line', totalMs: 1000 }),
     );
     expect(advance(sim, 24)).toContainEqual(expect.objectContaining({ type: 'boss_area_fx', style: 'wave' }));
+  });
+
+  it('深潮領主的內外圈共用安全缺口與低遮蔽特效', () => {
+    const warn = vi.fn<BossCast['warn']>();
+    const at = vi.fn<BossCast['at']>();
+    const cast = {
+      origin: () => ({ x: 1000, y: 1000 }),
+      aim: () => ({ x: 1300, y: 1000 }),
+      face: () => undefined,
+      warn,
+      at,
+    } as unknown as BossCast;
+    bossAttackDefinitions('deep_tide_lord').find(({ nameKey }) => nameKey === 'battle.deepTide.doubleRing')!.run(cast);
+    const [delay, outer] = at.mock.calls[0]!;
+    expect(delay).toBe(550);
+    outer();
+    const expectedImpact = expect.objectContaining({ tint: 'deepTide', areaFx: 'deep_tide_wave' });
+    for (const [area, , , impact] of warn.mock.calls) {
+      expect(impact).toEqual(expectedImpact);
+      expect(area).toMatchObject({ kind: 'ring', gap: { angle: 0.75, width: 0.9 } });
+      if (area.kind !== 'ring') throw new Error('深潮領主應施放環形預警。');
+      const radius = (area.innerRadius + area.radius) / 2;
+      expect(isInsideBossArea(area, area.x + Math.cos(0.75) * radius, area.y + Math.sin(0.75) * radius)).toBe(false);
+      expect(isInsideBossArea(area, area.x - radius, area.y)).toBe(true);
+    }
+    expect(warn).toHaveBeenCalledTimes(2);
   });
 
   it('環形缺口可通過，破壞一根潮柱只解除該側的預警', () => {

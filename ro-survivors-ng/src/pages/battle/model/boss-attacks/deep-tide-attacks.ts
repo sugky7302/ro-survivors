@@ -7,6 +7,9 @@ type TideSpec = (typeof specs)['charge'];
 
 const WATER = { areaFx: 'wave', fx: 'str_waterhit', sound: 'water_spray', volume: 0.35, limit: 3 } satisfies AreaImpact;
 const SURGE = { areaFx: 'wave_inner', sound: 'waves', volume: 0.4, limit: 2 } satisfies AreaImpact;
+const LORD_WAVE = { areaFx: 'deep_tide_wave', tint: 'deepTide' } satisfies AreaImpact;
+const LORD_SURGE = { ...SURGE, ...LORD_WAVE } satisfies AreaImpact;
+const PILLAR_WAVE = { ...LORD_WAVE, sound: WATER.sound, volume: WATER.volume, limit: WATER.limit } satisfies AreaImpact;
 
 /** 取得施放當下的位置及朝向，供預警與命中共用。 */
 function aim(cast: BossCast): { origin: Point; angle: number } {
@@ -45,17 +48,18 @@ function sweep(cast: BossCast, spec: TideSpec): number {
   return spec.windupMs + 280;
 }
 
-/** 依序結算內環和外環。聚靈保留缺口，領主的兩次命中間隔 550 毫秒。 */
-function rings(cast: BossCast, spec: TideSpec, broken = false): number {
+/** 在施放時鎖定兩環共用的安全缺口，兩次命中間隔 550 毫秒。 */
+function rings(cast: BossCast, spec: TideSpec, isSpirit = false): number {
   const { origin, angle } = aim(cast);
-  const gap = broken ? { angle: angle + 0.75, width: 0.9 } : undefined;
+  const gap = { angle: angle + 0.75, width: 0.9 };
+  const impact = isSpirit ? SURGE : LORD_SURGE;
   const firstRadius = 150;
   const delay = 550;
-  cast.warn({ kind: 'ring', ...origin, radius: firstRadius, innerRadius: broken ? 64 : 0, gap },
-    spec.windupMs, spec.damage, SURGE, () => cast.attack());
+  cast.warn({ kind: 'ring', ...origin, radius: firstRadius, innerRadius: isSpirit ? 64 : 0, gap },
+    spec.windupMs, spec.damage, impact, () => cast.attack());
   cast.at(delay, () => {
     cast.warn({ kind: 'ring', ...origin, radius: 314, innerRadius: firstRadius, gap },
-      spec.windupMs, spec.damage, SURGE);
+      spec.windupMs, spec.damage, impact);
   });
   return spec.windupMs + delay + 300;
 }
@@ -69,7 +73,7 @@ function lanes(cast: BossCast, spec: TideSpec): number {
     if (lane === safeLane) continue;
     const point = offset(origin, angle, -140, (lane - 1.5) * 112);
     cast.warn({ kind: 'line', ...point, angle, width: 90, radius: 770 }, spec.windupMs, spec.damage,
-      lane === (safeLane === 0 ? 1 : 0) ? SURGE : { areaFx: 'wave_inner' },
+      lane === (safeLane === 0 ? 1 : 0) ? LORD_SURGE : LORD_WAVE,
       () => cast.attack(), () => !hit, () => { hit = true; });
   }
   return spec.windupMs + 350;
@@ -85,7 +89,7 @@ function pillars(cast: BossCast, spec: TideSpec): number {
     if (!pillar) continue;
     const across = offset(origin, angle, 45, side * 127);
     const area: BattleBossArea = { kind: 'line', ...across, angle, width: 206, radius: 760 };
-    const warning = cast.warn(area, spec.windupMs, spec.damage, WATER,
+    const warning = cast.warn(area, spec.windupMs, spec.damage, PILLAR_WAVE,
       () => cast.attack(), () => !pillar.dead);
     cast.during(spec.windupMs, () => {
       if (pillar.dead) warning.cancel();

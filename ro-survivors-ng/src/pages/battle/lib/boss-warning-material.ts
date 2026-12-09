@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import type { BattleBossAttackTelegraph } from '../model/battle-state';
 
 const SHAPE = { circle: 0, cone: 1, line: 2, ring: 3 } as const;
-const TINT = { poison: 0x73d24d, safe: 0x77ef86, shadow: 0x703b8c, tier3: 0xad61ff } as const;
+const TINT = { poison: 0x73d24d, safe: 0x77ef86, shadow: 0x703b8c, tier3: 0xad61ff, deepTide: 0xe8422b } as const;
 
 /** 原作 ke／FS：外框固定可見，填色由近端向外推進。 */
 export class BossWarningMaterial extends THREE.MeshBasicMaterial {
@@ -13,6 +13,8 @@ export class BossWarningMaterial extends THREE.MeshBasicMaterial {
     warningInset: { value: 0 },
     warningProgress: { value: 0 },
     warningTime: { value: 0 },
+    warningTide: { value: false },
+    warningGap: { value: new THREE.Vector2() },
   };
 
   constructor() {
@@ -32,6 +34,7 @@ export class BossWarningMaterial extends THREE.MeshBasicMaterial {
     return 'boss-warning';
   }
 
+  /** 同步固定的命中邊界與本影格的預警進度。 */
   update(warning: BattleBossAttackTelegraph): void {
     const elapsed = THREE.MathUtils.clamp(warning.totalMs - warning.remainingMs, 0, warning.totalMs);
     const uniforms = this.warningUniforms;
@@ -40,6 +43,10 @@ export class BossWarningMaterial extends THREE.MeshBasicMaterial {
     uniforms.warningInset.value = warning.kind === 'ring' ? warning.innerRadius : warning.kind === 'cone' ? warning.halfAngle : 0;
     uniforms.warningProgress.value = warning.totalMs > 0 ? elapsed / warning.totalMs : 0;
     uniforms.warningTime.value = elapsed / 1000;
+    uniforms.warningTide.value = warning.tint === 'deepTide';
+    const gap = warning.kind === 'ring' ? warning.gap : undefined;
+    // 環形網格轉到地面時會反轉 Y 軸角度。
+    uniforms.warningGap.value.set(gap ? -gap.angle : 0, gap ? gap.width / 2 : 0);
     this.opacity = Math.min(1, elapsed / 140);
     this.color.setHex(warning.tint ? TINT[warning.tint] : 0xff2e1a);
   }
@@ -52,6 +59,8 @@ const WARNING_FRAGMENT = /* glsl */ `
   uniform float warningInset;
   uniform float warningProgress;
   uniform float warningTime;
+  uniform bool warningTide;
+  uniform vec2 warningGap;
 
   void applyWarning(vec2 point, inout vec4 color) {
     float radius = warningSize.x;
@@ -70,11 +79,26 @@ const WARNING_FRAGMENT = /* glsl */ `
       front = radial - mix(warningInset, radius, warningProgress);
     }
 
+    float fillAntialias = max(fwidth(front), 0.001);
+    float filled = 1.0 - smoothstep(-fillAntialias, fillAntialias, front);
+    if (warningTide) {
+      if (warningGap.y > 0.0) {
+        float angle = atan(point.y, point.x) - warningGap.x;
+        float delta = abs(atan(sin(angle), cos(angle)));
+        edge = max(edge, radial * sin(clamp(warningGap.y - delta, -1.5, 1.5)));
+      }
+      float aa = max(fwidth(edge), 0.001);
+      float border = 1.0 - smoothstep(3.6, 3.6 + aa, abs(edge));
+      float rim = 1.0 - smoothstep(1.5, 1.5 + aa, abs(edge));
+      color.rgb = mix(color.rgb, vec3(0.13, 0.018, 0.008), border);
+      color.rgb = mix(color.rgb, vec3(1.0, 0.46, 0.32), rim);
+      color.a *= max(0.055 + filled * 0.065, border * 0.94);
+      return;
+    }
+
     float edgeAntialias = max(fwidth(edge), 0.001);
     float outline = 1.0 - smoothstep(0.6, 0.6 + edgeAntialias * 1.5, abs(edge));
     float halo = exp(-abs(edge) / 7.0);
-    float fillAntialias = max(fwidth(front), 0.001);
-    float filled = 1.0 - smoothstep(-fillAntialias, fillAntialias, front);
     float movingEdge = exp(-abs(front) / 5.0) * step(0.001, warningProgress) * step(warningProgress, 0.999);
     float pulse = 0.9 + 0.1 * sin(warningTime * 9.0);
     float body = (0.07 + 0.16 * smoothstep(-radius * 0.6, 0.0, edge)) * pulse;

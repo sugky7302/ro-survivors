@@ -390,7 +390,7 @@
       "id": "deep_tide_lord",
       "name": "monster.deepTideLord.name",
       "level": 90,
-      "hp": 5220000,
+      "hp": 3600000,
       "speed": 57,
       "damage": 145,
       "exp": 4900,
