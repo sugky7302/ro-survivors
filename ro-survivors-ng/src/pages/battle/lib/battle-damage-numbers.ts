@@ -68,8 +68,11 @@ interface PendingDamageTotal {
   amount: number;
   hits: number;
   finishAtMs: number;
+  nextText: string;
   text?: string;
   finished?: boolean;
+  fade?: { readonly phase: 'out' | 'in'; readonly startedAtMs: number };
+  flyAtMs?: number;
 }
 
 /** 回傳正在繪製的怪物位置，讓待跳出的數字跟隨目標。 */
@@ -102,6 +105,7 @@ const NORMAL_CANVAS_WIDTH = 80;
 const NORMAL_CANVAS_HEIGHT = 40;
 const TOTAL_CANVAS_WIDTH = 384;
 const TOTAL_COLOR = '#f6ff02';
+const TOTAL_FADE_MS = 32;
 const TOTAL_HOLD_MS = 80;
 const TOTAL_HEAD_LIFT = 92;
 const NORMAL_HEIGHT = NORMAL_CANVAS_HEIGHT * NORMAL_PIXEL_SCALE;
@@ -237,7 +241,7 @@ export class BattleDamageNumbers {
     });
   }
 
-  /** 同次施放同一目標重繪累計值。若場上已滿，讓呼叫端走原有浮字限制。 */
+  /** 收集同次施放同一目標的累計值。重繪時取最新值，場上已滿時沿用原有浮字限制。 */
   private addToTotal(
     event: Extract<NumberEvent, { type: 'damage' }>, series: DamageNumberSeries, targetId: number,
     tier: number, elapsedMs: number,
@@ -245,14 +249,15 @@ export class BattleDamageNumbers {
     let targets = this.pendingByCast.get(series);
     const existing = targets?.get(targetId);
     if (existing?.pending) {
-      existing.pending.amount += event.amount;
-      existing.pending.hits++;
-      existing.pending.finishAtMs = event.numberFinishedAtMs ?? Math.max(existing.pending.finishAtMs, elapsedMs);
+      const pending = existing.pending;
+      pending.amount += event.amount;
+      pending.hits++;
+      pending.finishAtMs = event.numberFinishedAtMs ?? Math.max(pending.finishAtMs, elapsedMs);
+      pending.nextText = formatCompactNumber(pending.amount, this.preferences.numberDisplay);
+      pending.flyAtMs = undefined;
       existing.startX = event.x;
       existing.startY = this.heightAt(event.x, event.y) + TOTAL_HEAD_LIFT;
       existing.startZ = event.y;
-      this.paintTotal(existing, 'accumulating');
-      existing.sprite.visible = true;
       return true;
     }
     if (event.numberFinishedAtMs !== undefined || this.numbers.length >= NUMBER_LIMIT[this.preferences.fxQuality] - CRITICAL_RESERVED) {
@@ -265,7 +270,8 @@ export class BattleDamageNumbers {
       sprite, surface, startX: event.x, startY: this.heightAt(event.x, event.y) + TOTAL_HEAD_LIFT, startZ: event.y,
       tier: 0, width: TOTAL_CANVAS_WIDTH * NORMAL_PIXEL_SCALE, ageMs: 0,
       pending: { series, targetId, firstWasCritical: tier > 0, amount: event.amount,
-        hits: 1, finishAtMs: Math.max(series.endsAtMs, elapsedMs) },
+        hits: 1, finishAtMs: Math.max(series.endsAtMs, elapsedMs),
+        nextText: formatCompactNumber(event.amount, this.preferences.numberDisplay) },
     };
     sprite.position.set(number.startX, number.startY, number.startZ);
     sprite.scale.set(number.width, NORMAL_HEIGHT, 1);
@@ -286,7 +292,7 @@ export class BattleDamageNumbers {
   private paintTotal(number: DamageNumber, phase: 'accumulating' | 'finished' | 'single'): void {
     const { surface, pending } = number;
     if (!surface || !pending) return;
-    const text = formatCompactNumber(pending.amount, this.preferences.numberDisplay);
+    const text = pending.nextText;
     const finished = phase === 'finished';
     const single = phase === 'single';
     if (!single && text === pending.text && finished === pending.finished) return;
@@ -331,10 +337,10 @@ export class BattleDamageNumbers {
           number.startY = this.heightAt(target.x, target.z) + TOTAL_HEAD_LIFT;
           number.startZ = target.z;
         }
-        if (pending.hits > 1 && !pending.finished && elapsedMs >= pending.finishAtMs) {
-          this.paintTotal(number, 'finished');
-        }
-        if (elapsedMs < pending.finishAtMs + TOTAL_HOLD_MS) {
+        const staysAtTarget = pending.hits === 1
+          ? elapsedMs < pending.finishAtMs + TOTAL_HOLD_MS
+          : this.updateTotalPresentation(number, pending, elapsedMs, reducedMotion);
+        if (staysAtTarget) {
           sprite.position.set(number.startX, number.startY, number.startZ);
           this.numbers[kept++] = number;
           continue;
@@ -367,6 +373,43 @@ export class BattleDamageNumbers {
     for (const number of this.numbers) {
       if (number.playerHit) this.separatePlayerHit(number, cameraMatrix);
     }
+  }
+
+  /** 原地淡出後重繪同一張貼圖，讓新舊數字不重疊。總額完整顯示後才開始停留。 */
+  private updateTotalPresentation(
+    number: DamageNumber, pending: PendingDamageTotal, elapsedMs: number, reducedMotion: boolean,
+  ): boolean {
+    const { sprite } = number;
+    const finished = elapsedMs >= pending.finishAtMs;
+    const phase = finished ? 'finished' : 'accumulating';
+    if (reducedMotion) {
+      pending.fade = undefined;
+      sprite.material.opacity = 1;
+    } else if (pending.fade?.phase === 'out') {
+      const swapAtMs = pending.fade.startedAtMs + TOTAL_FADE_MS;
+      if (elapsedMs < swapAtMs) {
+        sprite.material.opacity = Math.min(1, (swapAtMs - elapsedMs) / TOTAL_FADE_MS);
+        return true;
+      }
+      this.paintTotal(number, phase);
+      pending.fade = { phase: 'in', startedAtMs: swapAtMs };
+    }
+    if (pending.fade?.phase === 'in') {
+      sprite.material.opacity = Math.min(1, (elapsedMs - pending.fade.startedAtMs) / TOTAL_FADE_MS);
+      if (sprite.material.opacity < 1) return true;
+      pending.fade = undefined;
+    }
+    if (pending.text !== pending.nextText || pending.finished !== finished) {
+      if (!reducedMotion && sprite.visible) {
+        pending.fade = { phase: 'out', startedAtMs: elapsedMs };
+        return true;
+      }
+      this.paintTotal(number, phase);
+      sprite.visible = true;
+    }
+    if (!finished) return true;
+    pending.flyAtMs ??= elapsedMs + TOTAL_HOLD_MS;
+    return elapsedMs < pending.flyAtMs;
   }
 
   /** 提高被同一處浮字遮住的玩家傷害。這組浮字淡出前保留已取得的高度。 */

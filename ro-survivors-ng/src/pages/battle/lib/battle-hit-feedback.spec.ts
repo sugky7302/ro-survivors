@@ -242,7 +242,7 @@ describe('暴擊浮字', () => {
     }
   });
 
-  it('累計與總額重用同一張無描邊貼圖和柔和陰影，暴擊保留獨立浮字', () => {
+  it('累計固定在同一錨點，舊字先淡出才換字，總額顯示後才起飛', () => {
     const paints: { text: string; color: string }[] = [];
     const shadows: { color: string; blur: number; composite: string }[] = [];
     const strokeText = vi.fn();
@@ -277,33 +277,53 @@ describe('暴擊浮字', () => {
       numbers.update(100, false, camera, 550, () => ({ x: 102, y: 0, z: 200 }));
       expect(first.position.toArray()).toEqual([102, 92, 200]);
 
-      numbers.add({ ...firebolt, amount: 200_000, crit: true, critTier: 2 }, '#fff', 550);
-      numbers.add({ ...firebolt, numberTargetId: 2, x: 140, amount: 50_000 }, '#fff', 550);
-      numbers.add({ ...firebolt, amount: 300_000 }, '#fff', 650);
+      numbers.add({ ...firebolt, amount: 200_000, crit: true, critTier: 2 }, '#fff', 550, 550);
+      numbers.add({ ...firebolt, numberTargetId: 2, x: 140, amount: 50_000 }, '#fff', 550, 550);
+      const anchor = [100, 92, 200];
+      numbers.update(0, false, camera, 550);
+      numbers.update(16, false, camera, 566);
+      expect(first.material.opacity).toBeCloseTo(0.5);
+      expect(first.position.toArray()).toEqual(anchor);
+      expect(paints).not.toContainEqual({ text: '300K', color: '#ffffff' });
+
+      numbers.update(16, false, camera, 582);
+      expect(first.material.opacity).toBe(0);
+      expect(paints).toContainEqual({ text: '300K', color: '#ffffff' });
+      numbers.update(16, false, camera, 598);
+      expect(first.material.opacity).toBeCloseTo(0.5);
+      numbers.update(16, false, camera, 614);
+      expect(first.material.opacity).toBe(1);
+      expect(first.position.toArray()).toEqual(anchor);
       expect(scene.children).toHaveLength(3);
       expect(scene.children[2]?.renderOrder).toBe(21);
       expect(first.material.map).toBe(texture);
       expect(first.scale.y).toBe(height);
-      expect(paints).toEqual(expect.arrayContaining([
-        { text: '100K', color: '#ffffff' }, { text: '300K', color: '#ffffff' }, { text: '600K', color: '#ffffff' },
-      ]));
       expect(strokeText).toHaveBeenCalledTimes(1);
-      expect(shadows).toHaveLength(10);
       strokeText.mockClear();
-      numbers.update(0, false, camera, 650);
+
+      numbers.add({ ...firebolt, amount: 120_000 }, '#fff', 650, 650);
+      numbers.add({ ...firebolt, amount: 180_000 }, '#fff', 650, 650);
+      numbers.update(36, false, camera, 650);
+      numbers.update(31, false, camera, 681);
+      expect(first.position.toArray()).toEqual(anchor);
+      expect(paints).not.toContainEqual({ text: '600K', color: '#f6ff02' });
+      numbers.update(1, false, camera, 682);
+      expect(first.material.opacity).toBe(0);
       expect(paints.slice(-2)).toEqual([{ text: '600K', color: '#f6ff02' }, { text: '110K', color: '#f6ff02' }]);
+      numbers.update(32, false, camera, 714);
+      expect(first.material.opacity).toBe(1);
       expect(strokeText).not.toHaveBeenCalled();
-      expect(shadows).toEqual(Array.from({ length: 7 }, () => [
+      expect(shadows).toEqual(Array.from({ length: 6 }, () => [
         { color: '#101420', blur: 3, composite: 'destination-over' },
         { color: 'rgba(16, 20, 32, 0.65)', blur: 2, composite: 'destination-over' },
       ]).flat());
-      numbers.update(79, false, camera, 729);
-      expect(first.position.y).toBe(92);
-      numbers.update(1, false, camera, 730);
-      numbers.update(120, false, camera, 850);
+      numbers.update(79, false, camera, 793);
+      expect(first.position.toArray()).toEqual(anchor);
+      numbers.update(1, false, camera, 794);
+      numbers.update(120, false, camera, 914);
       expect(first.position.y).toBeGreaterThan(92);
       expect(first.material.map).toBe(texture);
-      expect(clearRect).toHaveBeenCalledTimes(7);
+      expect(clearRect).toHaveBeenCalledTimes(6);
     } finally {
       numbers.dispose();
       canvas.mockRestore();
