@@ -6,6 +6,26 @@
     "startingWeapon": "初始武器"
   },
   "blacksmith": {
+    "chooseEquipment": "選擇一件裝備。",
+    "work": {
+      "refine": {
+        "description": "使用礦石精煉裝備，提升裝備屬性。",
+        "empty": "沒有可以繼續精煉的裝備。"
+      },
+      "forge": {
+        "description": "選擇升階詞綴，或鎖定及重擲現有詞綴。",
+        "empty": "沒有可以選擇、鎖定或重擲詞綴的裝備。"
+      },
+      "sockets": {
+        "description": "為裝備開啟卡片、寶石或符文孔。",
+        "empty": "沒有可以再開孔的裝備。"
+      },
+      "runes": {
+        "description": "使用符文碎片與 Zeny 合成符文。",
+        "empty": "合成符文不需要選擇裝備。",
+        "label": "符文"
+      }
+    },
     "atMaximum": "已達上限（+{n}）。",
     "chooseGear": "選擇你要精煉的物品。",
     "confirmRisk": "成功率 {p}%。若失敗，{what}會連同卡片一起損毀消失。確定嗎？",

@@ -6,6 +6,26 @@
     "startingWeapon": "Arma inicial"
   },
   "blacksmith": {
+    "chooseEquipment": "Escolha uma peça de equipamento.",
+    "work": {
+      "refine": {
+        "description": "Use minérios para refinar o equipamento e melhorar seus atributos.",
+        "empty": "Não há equipamento que possa ser refinado mais."
+      },
+      "forge": {
+        "description": "Escolha um afixo ao subir de qualidade ou bloqueie e rerrole afixos existentes.",
+        "empty": "Não há equipamento com afixos que você possa escolher, bloquear ou rerrolar."
+      },
+      "sockets": {
+        "description": "Abra encaixes para cartas, joias ou runas no equipamento.",
+        "empty": "Não há equipamento que possa receber mais encaixes."
+      },
+      "runes": {
+        "description": "Use fragmentos de runa e Zeny para criar runas.",
+        "empty": "Criar runas dispensa a seleção de equipamento.",
+        "label": "Runas"
+      }
+    },
     "atMaximum": "Já está no máximo (+{n}).",
     "chooseGear": "Escolha a peça que você quer refinar.",
     "confirmRisk": "{p}% de sucesso. Se falhar, {what} quebra e se perde com as cartas. Tem certeza?",

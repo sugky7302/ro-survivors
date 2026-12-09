@@ -6,6 +6,26 @@
     "startingWeapon": "Arma de inicio"
   },
   "blacksmith": {
+    "chooseEquipment": "Elige una pieza de equipo.",
+    "work": {
+      "refine": {
+        "description": "Usa minerales para refinar el equipo y mejorar sus atributos.",
+        "empty": "No hay equipo que se pueda seguir refinando."
+      },
+      "forge": {
+        "description": "Elige un afijo al subir de calidad, o bloquea y vuelve a tirar los afijos existentes.",
+        "empty": "No hay equipo con afijos que puedas elegir, bloquear o volver a tirar."
+      },
+      "sockets": {
+        "description": "Abre ranuras para cartas, joyas o runas en el equipo.",
+        "empty": "No hay equipo en el que se puedan abrir más ranuras."
+      },
+      "runes": {
+        "description": "Usa fragmentos de runa y Zeny para crear runas.",
+        "empty": "No necesitas elegir equipo para crear runas.",
+        "label": "Runas"
+      }
+    },
     "atMaximum": "Ya está al máximo (+{n}).",
     "chooseGear": "Elige la pieza que quieres refinar.",
     "confirmRisk": "{p}% de éxito. Si falla, {what} se rompe y se pierde con sus cartas. ¿Seguro?",

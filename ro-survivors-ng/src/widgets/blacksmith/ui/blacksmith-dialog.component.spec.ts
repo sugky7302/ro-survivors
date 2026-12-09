@@ -1,10 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { normalizeAccountStash } from '@entities/account-stash';
 import { createCharacter, initialStats } from '@entities/character';
-import { REFINE_ORE_IDS } from '@entities/item';
+import { ForgeQuality, readForgeState, REFINE_ORE_IDS, rollForgePilot } from '@entities/item';
 import { TranslateService } from '@shared/lib/i18n';
 import { AssetManifestService } from '@shared/lib/assets';
 import { describe, expect, it } from 'vitest';
+import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { BlacksmithDialogComponent } from './blacksmith-dialog.component';
 import { useLocaleFixtures } from '@shared/lib/i18n/testing';
 
@@ -181,7 +182,7 @@ describe('ro-blacksmith-dialog 原作版面', () => {
     ]);
   });
 
-  it('超過 +4 顯示爆裝風險警告與成功率（90%）；達 +10 時顯示滿級並停用精煉按鈕', async () => {
+  it('超過 +4 顯示爆裝風險警告與 90% 成功率，+10 裝備不列入精煉', async () => {
     TestBed.configureTestingModule({
       providers: [{ provide: AssetManifestService, useValue: { manifest: () => null, load: async () => null } }],
     });
@@ -209,10 +210,117 @@ describe('ro-blacksmith-dialog 原作版面', () => {
     expect(root.querySelector('.ref-warn')?.textContent).toContain('90%');
     expect(root.querySelector<HTMLButtonElement>('[roWindowFooter] button.primary')?.disabled).toBe(false);
 
-    // 選取 +10 裝備：顯示滿級提示，精煉按鈕停用
-    fixture.componentInstance.selectGear('w-max');
-    fixture.detectChanges();
-    expect(root.querySelector('.ref-safe')?.textContent).toContain('+10');
-    expect(root.querySelector<HTMLButtonElement>('[roWindowFooter] button.primary')?.disabled).toBe(true);
+    expect(root.querySelector('.cand[data-uid="w-max"]')).toBeNull();
+    expect(fixture.componentInstance.filterTabs()[0]?.count).toBe(1);
     fixture.destroy();
   });
+
+describe('鐵匠工作頁籤', () => {
+  it('按工作頁籤切換候選與操作，保留相容裝備並在重開後還原頁籤', async () => {
+    const { fixture, character, stash } = await setup();
+    const storage = TestBed.inject(LOCAL_STORAGE_PORT);
+    const root: HTMLElement = fixture.nativeElement;
+    const shield = rollForgePilot({
+      uid: 'work-shield', itemId: 2104, quality: ForgeQuality.Rare, cards: [],
+    }, () => 0)!;
+    const stock = { ...stash, inventory: [...stash.inventory, shield] };
+    fixture.componentRef.setInput('character', { ...character, id: 'work-tabs' });
+    fixture.componentRef.setInput('stash', stock);
+    fixture.detectChanges();
+    const tabs = root.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+    const click = (selector: string) => {
+      root.querySelector<HTMLButtonElement>(selector)!.click();
+      fixture.detectChanges();
+    };
+    const visibleUids = () => [...root.querySelectorAll<HTMLElement>('.cand')].map((gear) => gear.dataset['uid']);
+
+    expect(tabs[0]?.getAttribute('aria-selected')).toBe('true');
+    expect(visibleUids()).toHaveLength(4);
+    expect(root.querySelector('[data-craft-rune]')).toBeNull();
+    click('[data-uid="work-shield"]');
+
+    tabs[1]!.click();
+    fixture.detectChanges();
+    expect(visibleUids()).toEqual(['work-shield']);
+    expect(root.querySelector('.cand.sel')?.getAttribute('data-uid')).toBe('work-shield');
+    expect(root.querySelector('[data-reroll-affix]')).toBeTruthy();
+    expect(root.querySelector('[data-refine]')).toBeNull();
+    expect(root.querySelector('[data-open-socket]')).toBeNull();
+
+    tabs[1]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    fixture.detectChanges();
+    expect(tabs[2]?.getAttribute('aria-selected')).toBe('true');
+    expect(fixture.componentInstance.filterTabs().map(({ count }) => count)).toEqual([1, 0, 1]);
+    expect(root.querySelector('.cand.sel')?.getAttribute('data-uid')).toBe('work-shield');
+    expect(root.querySelector<HTMLButtonElement>('[data-open-socket]')?.disabled).toBe(true);
+    expect(root.querySelector('[data-reroll-affix]')).toBeNull();
+
+    tabs[3]!.click();
+    fixture.detectChanges();
+    expect(visibleUids()).toEqual([]);
+    expect(root.querySelector('.cand-list .empty-note')?.textContent).toContain('No necesitas elegir equipo');
+    expect(root.querySelector('[data-craft-rune]')).toBeTruthy();
+    expect(fixture.componentInstance.selectedGear()).toBeNull();
+    expect(storage.read('ro-survivors:blacksmith-tab')).toBe('runes');
+    expect(storage.read('ro-survivors.account.v1')).toBeNull();
+    fixture.destroy();
+
+    const reopened = TestBed.createComponent(BlacksmithDialogComponent);
+    reopened.componentRef.setInput('character', character);
+    reopened.componentRef.setInput('stash', stock);
+    reopened.detectChanges();
+    expect(reopened.nativeElement.querySelector('[role="tabpanel"]')?.dataset.workTab).toBe('runes');
+    reopened.destroy();
+    storage.remove('ro-survivors:blacksmith-tab');
+  });
+
+  it('精煉觸發升階選詞後切到鑄造，回到精煉時排除未選詞裝備', async () => {
+    const { fixture, character } = await setup();
+    const storage = TestBed.inject(LOCAL_STORAGE_PORT);
+    const uid = 'milestone-shield';
+    const stash = normalizeAccountStash({
+      inventory: [{
+        uid, itemId: 2104, refine: 14, quality: ForgeQuality.Artifact, cards: [],
+        forge: {
+          version: 1, startQuality: ForgeQuality.Common, failures: 7,
+          rolls: ['str', 'agi', 'int', 'dex'].map((stat) => ({ stat, tierRoll: 0.9, valueRoll: 0.4 })),
+        },
+      }],
+      materials: { 7619: 4 },
+      zeny: 4000,
+    });
+    fixture.componentRef.setInput('character', { ...character, id: 'milestone-tabs' });
+    fixture.componentRef.setInput('stash', stash);
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+    component.refined.subscribe((event) => fixture.componentRef.setInput('stash', event.stash));
+    component.stashChanged.subscribe(({ stash: saved }) => fixture.componentRef.setInput('stash', saved));
+    const root: HTMLElement = fixture.nativeElement;
+    root.querySelector<HTMLButtonElement>('.cand')!.click();
+    fixture.detectChanges();
+    root.querySelector<HTMLButtonElement>('[data-refine]')!.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(component.activeTab()).toBe('forge');
+    expect(component.selectedGear()?.uid).toBe(uid);
+    expect(root.querySelector('[data-forge-options]')).toBeTruthy();
+    expect(root.querySelector('[data-refine]')).toBeNull();
+
+    const tabs = root.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+    tabs[0]!.click();
+    fixture.detectChanges();
+    expect(root.querySelector('.cand')).toBeNull();
+    tabs[1]!.click();
+    fixture.detectChanges();
+    expect(root.querySelector('[data-forge-options]')).toBeTruthy();
+    root.querySelector<HTMLInputElement>('input[name="forge-affix"]')!.click();
+    fixture.detectChanges();
+    root.querySelector<HTMLButtonElement>('[data-forge-confirm]')!.click();
+    fixture.detectChanges();
+    expect(readForgeState(component.stash().inventory[0]!)?.pending).toBeUndefined();
+    expect(component.stash().zeny).toBe(0);
+    fixture.destroy();
+    storage.remove('ro-survivors:blacksmith-tab');
+  });
+});

@@ -6,6 +6,26 @@
     "startingWeapon": "Starting weapon"
   },
   "blacksmith": {
+    "chooseEquipment": "Choose a piece of equipment.",
+    "work": {
+      "refine": {
+        "description": "Use ore to refine equipment and improve its stats.",
+        "empty": "No equipment can be refined further."
+      },
+      "forge": {
+        "description": "Choose an affix after a quality upgrade, or lock and reroll existing affixes.",
+        "empty": "No equipment has affixes you can choose, lock, or reroll."
+      },
+      "sockets": {
+        "description": "Open card, jewel, or rune sockets on equipment.",
+        "empty": "No equipment can have another socket opened."
+      },
+      "runes": {
+        "description": "Use rune fragments and Zeny to craft runes.",
+        "empty": "Rune crafting requires no equipment.",
+        "label": "Runes"
+      }
+    },
     "atMaximum": "Already at the maximum (+{n}).",
     "chooseGear": "Choose the item you want to refine.",
     "confirmRisk": "{p}% success. If it fails, {what} breaks and is lost with its cards. Are you sure?",
