@@ -14,9 +14,11 @@ describe('DPS 計量表純規則（對齊原作 Ha / pC / Dw / fC / SR）', () =
     expect(formatDamageSince(125)).toBe('2:05');
   });
 
-  it('依原作 pC 計算條色明度與 dark / full 門檻', () => {
+  it('依傷害占比配色，深藍滿列的實際明度至多 54%', () => {
     expect(computeDpsBarStyle(0.1, 20)).toMatchObject({ light: 74, dark: false, full: false });
     expect(computeDpsBarStyle(0.45, 70)).toMatchObject({ light: 48, dark: true, full: false });
+    expect(computeDpsBarStyle(0.33, 95)).toMatchObject({ full: false, background: 'hsl(222, 62%, 57%)' });
+    expect(computeDpsBarStyle(0.33, 100)).toMatchObject({ full: true, background: 'hsl(222, 62%, 54%)' });
     expect(computeDpsBarStyle(0.6, 100)).toMatchObject({
       light: 36,
       dark: true,

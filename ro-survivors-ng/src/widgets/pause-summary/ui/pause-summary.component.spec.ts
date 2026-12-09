@@ -222,14 +222,12 @@ describe('PauseSummaryComponent', () => {
     const rows = [...root.querySelectorAll('[data-testid="summary-dps"] .dps-row')];
     expect(rows.length).toBe(2);
 
-    expect(rows[0]!.classList.contains('dark')).toBe(true);
     expect(rows[0]!.classList.contains('full')).toBe(true);
     expect((rows[0]!.querySelector('.dps-fill') as HTMLElement).style.background).toContain('rgb(');
     const firstName = rows[0]!.querySelector('.dps-name')?.textContent ?? '';
     expect(firstName).toContain('攻擊：劍');
     expect(firstName).not.toContain('·');
 
-    expect(rows[1]!.classList.contains('dark')).toBe(true);
     expect(rows[1]!.classList.contains('full')).toBe(false);
     const secondName = rows[1]!.querySelector('.dps-name')?.textContent ?? '';
     expect(secondName).toContain('狂擊 · 流血');

@@ -39,7 +39,6 @@ interface DpsRowModel {
             @for (row of rows(); track row.id) {
               <div
                 class="dps-row"
-                [class.dark]="row.bar.dark"
                 [class.full]="row.bar.full"
                 [attr.data-key]="row.id"
                 tabindex="0"
@@ -109,10 +108,11 @@ interface DpsRowModel {
       .dps { display: flex; flex-direction: column; gap: 4px; padding: 8px; color: var(--ro-text); font-size: var(--fs-md); }
       .dps-empty { opacity: 0.75; font-size: 11px; }
       .dps-list { display: flex; flex-direction: column; gap: 3px; max-block-size: min(110px, 22vh); overflow-y: auto; }
-      .dps-row { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 6px; border-radius: 3px; overflow: hidden; flex: none; background: var(--ro-panel-2); color: var(--ro-text); cursor: default; }
-      .dps-row.dark .dps-name { color: #fff; text-shadow: 0 1px 1px rgb(0 0 0 / 55%); }
-      .dps-row.full .dps-val { color: #fff; text-shadow: 0 1px 1px rgb(0 0 0 / 55%); }
-      .dps-fill { position: absolute; inset: 0 auto 0 0; pointer-events: none; }
+      .dps-row { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 6px 5px; border-radius: 3px; overflow: hidden; flex: none; background: var(--ro-panel-2); color: var(--ro-text); cursor: default; }
+      .dps-fill { position: absolute; inset: auto auto 0 0; block-size: 4px; pointer-events: none; }
+      .dps-row.full { padding: 2px 6px; }
+      .dps-row.full .dps-fill { inset-block-start: 0; block-size: auto; }
+      .dps-row.full :is(.dps-name, .dps-val) { color: #fff; text-shadow: 0 1px 1px rgb(0 0 0 / 55%); }
       .dps-name, .dps-val { position: relative; z-index: 1; white-space: nowrap; }
       .dps-name { overflow: hidden; text-overflow: ellipsis; }
       .dps-val { font-variant-numeric: tabular-nums; font-weight: 600; }

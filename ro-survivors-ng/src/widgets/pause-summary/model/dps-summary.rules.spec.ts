@@ -24,7 +24,7 @@ const ZH_DICT: Record<string, string> = {
 const tZh = (key: string): string => key === 'battle.damage.poison' ? zhBattle.damage.poison : ZH_DICT[key] ?? key;
 
 describe('dps-summary.rules', () => {
-  it('computeSummaryDpsBarStyle 對齊原作 pC 明度與 dark/full 切換', () => {
+  it('保留深藍滿列，並限制背景明度以維持白字對比', () => {
     // 第 1 名占 67%、滿條 100%：深藍 hsl(222, 62%, 36%)，名稱與右側數值皆白字
     const first = computeSummaryDpsBarStyle(0.67, 100);
     expect(first).toEqual({
@@ -34,7 +34,7 @@ describe('dps-summary.rules', () => {
       background: 'hsl(222, 62%, 36%)',
     });
 
-    // 第 2 名占 33%、半條 50%：中藍 hsl(222, 62%, 57%)，僅名稱白字（非 full）
+    // 第 2 名占 33%、半條 50%：中藍 hsl(222, 62%, 57%)，色條位於文字下方
     const second = computeSummaryDpsBarStyle(0.33, 50);
     expect(second).toEqual({
       light: 57,
@@ -42,6 +42,9 @@ describe('dps-summary.rules', () => {
       full: false,
       background: 'hsl(222, 62%, 57%)',
     });
+
+    expect(computeSummaryDpsBarStyle(0.33, 95)).toMatchObject({ full: false, background: 'hsl(222, 62%, 57%)' });
+    expect(computeSummaryDpsBarStyle(0.33, 100)).toMatchObject({ full: true, background: 'hsl(222, 62%, 54%)' });
 
     // 低占比 10%、條寬 15%：淺藍 hsl(222, 62%, 74%)，維持深字
     const low = computeSummaryDpsBarStyle(0.1, 15);

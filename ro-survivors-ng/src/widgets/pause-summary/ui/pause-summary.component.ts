@@ -174,7 +174,7 @@ export interface PauseSummaryView {
                 } @else {
                   @for (entry of s.dps; track $index; let i = $index) {
                     @let bar = entryBar(entry);
-                    <div class="dps-row" [class.dark]="bar.dark" [class.full]="bar.full">
+                    <div class="dps-row" [class.full]="bar.full">
                       <div class="dps-fill" [style.width.%]="entryFill(entry)" [style.background]="bar.background"></div>
                       <span class="dps-name">{{ i + 1 }}. {{ entryLabel(entry) }}</span>
                       <span class="dps-val"><small>{{ fmtDamage(entry.damage) }} · {{ fmtDamage(entry.dps) }} DPS</small><b>{{ pct(entry.ratio) }}</b></span>
@@ -222,13 +222,15 @@ export interface PauseSummaryView {
       .small-window:has(.paused-loot) { width: min(520px, calc((100vw - 32px) / var(--ui, 1))); }
       .dps-list { padding: 0; display: flex; flex-direction: column; gap: 3px; }
       .dps-empty { color: var(--ro-muted, #6c7896); padding: 4px 2px; }
-      .dps-row { position: relative; height: 24px; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 6px; border-radius: 6px; background: var(--ro-panel-2, #eaeff9); overflow: hidden; font-size: var(--fs-md); }
-      .dps-fill { position: absolute; inset: 0 auto 0 0; background: hsl(222, 62%, 78%); box-shadow: inset 0 1px #ffffff59; }
+      .dps-row { position: relative; height: 24px; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 6px 5px; border-radius: 6px; background: var(--ro-panel-2, #eaeff9); overflow: hidden; font-size: var(--fs-md); }
+      .dps-fill { position: absolute; inset: auto auto 0 0; block-size: 4px; background: hsl(222, 62%, 78%); box-shadow: inset 0 1px #ffffff59; }
       .dps-name, .dps-val { position: relative; color: var(--ro-text, #24304f); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6); white-space: nowrap; }
-      .dps-row.dark .dps-name, .dps-row.full .dps-val { color: #fff; text-shadow: 0 1px 1px rgba(20, 35, 80, 0.7); }
+      .dps-row.full { padding: 0 6px; }
+      .dps-row.full .dps-fill { inset-block-start: 0; block-size: auto; }
+      .dps-row.full :is(.dps-name, .dps-val) { color: #fff; text-shadow: 0 1px 1px rgba(20, 35, 80, 0.7); }
       .dps-name { overflow: hidden; text-overflow: ellipsis; font-weight: 800; }
       .dps-val { flex: none; display: flex; align-items: baseline; gap: 8px; font-weight: 700; }
-      .dps-val small { font-size: var(--fs-xs); font-weight: 700; opacity: 0.85; }
+      .dps-val small { font-size: var(--fs-xs); font-weight: 700; }
       .dps-val b { min-width: 42px; text-align: right; font-size: var(--fs-md); font-weight: 900; }
       .btn-row.pad { display: flex; justify-content: center; width: 100%; padding: 10px 12px 12px; margin-top: 0; border-top: 1px solid var(--ro-line); background: #eaeff999; }
       @media (max-width: 720px) {

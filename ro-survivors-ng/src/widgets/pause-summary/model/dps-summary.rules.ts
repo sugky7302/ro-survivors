@@ -1,16 +1,16 @@
 /**
  * 結算畫面 DPS 傷害條樣式與名稱字尾格式化純規則。
  * 來源對齊：
- * - `main-B5fPZH1M.js` `pC(u, h)`（條色明度與 `.dark` / `.full` 白字條件）
+ * - `main-B5fPZH1M.js` `pC(u, h)`（依傷害占比計算進度條明度）
  * - `main-B5fPZH1M.js` `Dw` / `wg` / `Eb` / `uR` / `hR`（命中類型正規化與 `· <part>` 字尾翻譯）
  */
 
 export interface SummaryDpsBarStyle {
-  /** `hsl(222, 62%, light%)` 的明度百分比（36..82）。 */
+  /** 依傷害占比計算的原始明度（36..82）。 */
   readonly light: number;
-  /** 明度 < 60 時，左側技能名改白字（原作 `.dps-row.dark`）。 */
+  /** 原始明度低於 60% 時使用深藍色系。 */
   readonly dark: boolean;
-  /** 深底且條寬 > 80% 時，右側數值也改白字（原作 `.dps-row.full`）。 */
+  /** 深藍色條填滿整列時使用白字。 */
   readonly full: boolean;
   /** CSS 背景色字串。 */
   readonly background: string;
@@ -33,7 +33,7 @@ export const MERGED_POISON_DPS_KEY = '*poison';
 export const MERGED_BURN_DPS_KEY = '*burn';
 
 /**
- * 計算單列 DPS 條的背景色與深色／滿條文字切換（對齊原作 `pC(u, h)`）。
+ * 沿用傷害占比配色。深藍滿列的填色明度至多 54%，確保白字達到 4.5:1。
  * @param ratio 該列傷害占總傷害比例（0..1）
  * @param fillPct 該列相對最高傷害列的寬度百分比（0..100）
  */
@@ -41,12 +41,12 @@ export function computeSummaryDpsBarStyle(ratio: number, fillPct: number): Summa
   const sharePct = Math.max(0, Math.min(100, ratio * 100));
   const light = Math.round(82 - 46 * Math.min(1, sharePct / 60));
   const dark = light < 60;
-  const full = dark && fillPct > 80;
+  const full = dark && fillPct >= 100;
   return {
     light,
     dark,
     full,
-    background: `hsl(222, 62%, ${light}%)`,
+    background: `hsl(222, 62%, ${full ? Math.min(light, 54) : light}%)`,
   };
 }
 

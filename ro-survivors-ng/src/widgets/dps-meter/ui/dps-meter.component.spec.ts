@@ -74,7 +74,6 @@ describe('DpsMeterComponent', () => {
     const root: HTMLElement = fixture.nativeElement;
     const rows = root.querySelectorAll<HTMLElement>('.dps-row');
     expect(rows).toHaveLength(2);
-    expect(rows[0].classList.contains('dark')).toBe(true);
     expect(rows[0].classList.contains('full')).toBe(true);
     expect(rows[0].textContent).toContain('18K');
     expect(rows[0].textContent).toContain('900');

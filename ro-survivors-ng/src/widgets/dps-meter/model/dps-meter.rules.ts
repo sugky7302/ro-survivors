@@ -3,7 +3,7 @@ import type { DpsEntryView, DpsView } from './dps-meter.view';
 /**
  * 即時 DPS 面板純規則，對齊原作 `main-B5fPZH1M.js`：
  * - `Ha(a)`：簡短數值格式（M / k / 整數）
- * - `pC(u, h)`：進度條明度與 `.dark` / `.full` 文字配色切換
+ * - `pC(u, h)`：依傷害占比計算進度條明度
  * - `Dw` / `fC` / `SR`：DPS、最高單擊、相對百分比與首次傷害時間計算
  */
 
@@ -39,17 +39,17 @@ export function formatDamageSince(sinceSec: number): string {
   return `${mins}:${String(secs).padStart(2, '0')}`;
 }
 
-/** 對齊原作 `pC(u, h)`：依占總傷害百分比決定明度（36..82%），深底時反白文字。 */
+/** 沿用傷害占比配色。深藍滿列維持白字，填色明度至多 54%，確保文字達到 4.5:1。 */
 export function computeDpsBarStyle(ratio: number, fillPct: number): DpsBarStyle {
   const sharePct = Number.isFinite(ratio) ? Math.max(0, Math.min(100, ratio * 100)) : 0;
   const light = Math.round(82 - 46 * Math.min(1, sharePct / 60));
   const dark = light < 60;
-  const full = dark && fillPct > 80;
+  const full = dark && fillPct >= 100;
   return {
     light,
     dark,
     full,
-    background: `hsl(222, 62%, ${light}%)`,
+    background: `hsl(222, 62%, ${full ? Math.min(light, 54) : light}%)`,
   };
 }
 
