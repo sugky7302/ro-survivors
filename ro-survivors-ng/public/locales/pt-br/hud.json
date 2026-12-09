@@ -1,22 +1,4 @@
 {
-  "legacyC": {
-    "cofreNZ": "baú {n} z"
-  },
-  "legacyD": {
-    "danoDeLaPartida": "Dano da partida"
-  },
-  "legacyE": {
-    "estadisticasDeLaPartida": "Atributos da partida"
-  },
-  "legacyH": {
-    "huecoLibre": "Espaço livre"
-  },
-  "legacyN": {
-    "nJefesMas": "+{n} chefes"
-  },
-  "legacyS": {
-    "subidas": "Níveis"
-  },
   "runTooltip": {
     "category": {
       "potion": "Poção",
@@ -110,5 +92,9 @@
     "silence": "Silêncio",
     "blind": "Cegueira",
     "bleed": "Sangramento"
+  },
+  "countdown": {
+    "loot": "Tempo para pegar o saque",
+    "mvp": "Tempo restante para derrotar o MVP"
   }
 }

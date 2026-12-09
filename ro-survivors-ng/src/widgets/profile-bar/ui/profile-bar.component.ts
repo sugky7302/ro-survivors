@@ -31,8 +31,8 @@ import { MonsterPortraitComponent } from './monster-portrait.component';
         type="button"
         id="pb-portrait"
         class="portrait"
-        [attr.title]="'Cambiar retrato' | translate"
-        [attr.aria-label]="'Cambiar retrato' | translate"
+        [attr.title]="'character.profile.changePortrait' | translate"
+        [attr.aria-label]="'character.profile.changePortrait' | translate"
         (click)="picker.showModal()"
       >
         <app-monster-portrait [monster]="portrait()" />
@@ -40,13 +40,13 @@ import { MonsterPortraitComponent } from './monster-portrait.component';
       </button>
       <div class="pb-panel">
         <div class="pb-name">
-          <b id="pb-name">{{ 'Invitado' | translate }}</b>
+          <b id="pb-name">{{ 'character.profile.guest' | translate }}</b>
           <small id="pb-kind">{{
-            'Personajes {n}/{max}' | translate: { n: count(), max: maximum() }
+            'character.profile.slots' | translate: { n: count(), max: maximum() }
           }}</small>
         </div>
         <div class="pb-ach">
-          <span>{{ 'Logros' | translate }}</span>
+          <span>{{ 'character.profile.achievements' | translate }}</span>
           <div
             class="bar exp"
             role="progressbar"
@@ -59,7 +59,7 @@ import { MonsterPortraitComponent } from './monster-portrait.component';
         </div>
         <div class="pb-row">
           <span class="pb-kafra" id="pb-kafra">
-            <b>{{ kafra() }}</b> {{ 'Puntos Kafra' | translate }}
+            <b>{{ kafra() }}</b> {{ 'character.profile.kafra' | translate }}
           </span>
           <span class="spacer"></span>
           <a
@@ -67,14 +67,14 @@ import { MonsterPortraitComponent } from './monster-portrait.component';
             size="small"
             id="pb-exit"
             routerLink="/"
-            [attr.title]="'Volver a la portada' | translate"
-            >{{ 'Salir' | translate }}</a
+            [attr.title]="'character.profile.titlePage' | translate"
+            >{{ 'character.profile.exit' | translate }}</a
           >
         </div>
       </div>
     </aside>
-    <dialog #picker [attr.aria-label]="'Elige tu retrato' | translate">
-      <ro-window [windowTitle]="'Elige tu retrato' | translate">
+    <dialog #picker [attr.aria-label]="'character.profile.choosePortrait' | translate">
+      <ro-window [windowTitle]="'character.profile.choosePortrait' | translate">
         <div class="pb-grid">
           @for (choice of choices; track choice) {
             <button
@@ -91,7 +91,7 @@ import { MonsterPortraitComponent } from './monster-portrait.component';
         <div roWindowFooter class="btn-row pad">
           <span class="spacer"></span
           ><button roButton variant="primary" type="button" (click)="picker.close()">
-            {{ 'Cerrar' | translate }}
+            {{ 'character.profile.close' | translate }}
           </button>
         </div>
       </ro-window>

@@ -5303,45 +5303,6 @@
       "1": "Bowling Bash finishes off non-boss enemies left below 20% HP."
     }
   },
-  "legacyA": {
-    "aprendeUnaSkill": "Learns a skill",
-    "arbolesDeTalentos": "Talent trees"
-  },
-  "legacyC": {
-    "cadaClaseTiene3RamasLasFilasSeAbrenCadaNPuntos": "Each class has 3 branches; rows open every {n} points spent in the branch.",
-    "clicEnUnTalentoParaPonerUnPuntoClicDerechoOElM": "Click a talent to add a point; right-click (or Remove points mode) to take it back."
-  },
-  "legacyE": {
-    "elNumeroRangosDelTalento": "The number: the talent ranks",
-    "enDesarrollo": "In development"
-  },
-  "legacyL": {
-    "losTalentosDeTodasLasClasesTalComoEstanAhoraEn": "The talents of every class, exactly as they are in the game right now. Hover (or tap) a talent or a skill to see what it does."
-  },
-  "legacyNumber": {
-    "50PuntosDeTalentoUnoPorCadaJobLvRepartidosComo": "50 talent points (one per Job Lv), spread however you like across its three branches."
-  },
-  "legacyP": {
-    "ponerPuntos": "Add points",
-    "puntosNMax": "Points: {n}/{max}"
-  },
-  "legacyQ": {
-    "quitarPuntos": "Remove points"
-  },
-  "legacyR": {
-    "reiniciarTalentos": "Reset talents"
-  },
-  "legacyS": {
-    "sin2ndJobPorAhora": "No 2nd job yet",
-    "soloConCiertasArmas": "Only with certain weapons"
-  },
-  "legacyT": {
-    "talentoFinal": "Final talent"
-  },
-  "legacyV": {
-    "vieneDeBaseCuyoArbolConserva50PuntosAlSubirEli": "It comes from {base} and keeps its tree (50 points). On promotion you choose <b>only one</b> of these three branches as your specialization and spend its 50 points there: it adds its 2 skills. Every 2nd job class is still in development and may change.",
-    "volverAlJuego": "Back to the game"
-  },
   "mage0Combustion": {
     "name": "Combustion",
     "description": {

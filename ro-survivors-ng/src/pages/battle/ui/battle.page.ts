@@ -71,7 +71,7 @@ import { RunProgress, StoryRewardComponent, storyPromotions, storyWeaponIds, typ
 import { MenuAudio } from '@features/settings';
 import { GameAudio, type BgmId } from '@shared/lib/audio';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
-import { translateBattleLabel, BattleLabelPipe, formatLocale, monsterNameKey, TranslatePipe, TranslateService, type TranslationArgs, type Translator } from '@shared/lib/i18n';
+import { formatLocale, TranslatePipe, TranslateService, type TranslationArgs, type Translator } from '@shared/lib/i18n';
 import { OverlayService, RoWindowComponent, RoButtonDirective } from '@shared/ui';
 import { OptionsComponent } from '@widgets/options';
 import { CELL_SIZE } from '@shared/lib/world-renderer';
@@ -117,7 +117,7 @@ import {
 import { DpsMeterComponent, buildDpsViewFromEntries, type DpsView } from '@widgets/dps-meter';
 import { PauseSummaryComponent, type PauseSummaryView } from '@widgets/pause-summary';
 import { PlayerPreferencesRepository, resolveFpsLimit } from '@entities/player-settings';
-import { mergeUpgradeHistory, zd } from '../model/upgrade-text';
+import { formatUpgradeHistory, mergeUpgradeHistory } from '../model/upgrade-text';
 import { pickerSkillEffects } from '../model/picker-effect-rows';
 import {
   BattlePhase,
@@ -174,17 +174,15 @@ function createDeterministicRng(seed: number): () => number {
 /** 將目前語系的翻譯函式接給戰鬥場景（供寵物發言泡泡及多重施放提示）。 */
 export function bindBattleSceneTranslator(
   target: { translator: Translator },
-  translate: Pick<TranslateService, 'translate'> & Partial<Pick<TranslateService, 'locale'>>,
+  translate: Pick<TranslateService, 'translate'>,
 ): void {
-  target.translator = (key, args) => translateBattleLabel(
-    key, (translationKey, params) => translate.translate(translationKey, params), translate.locale?.() ?? 'es', args,
-  );
+  target.translator = (key, args) => translate.translate(key, args);
 }
 
 /** 戰鬥頁面（路由 'battle'，由 t24 登記）。 */
 @Component({
   selector: 'app-battle',
-  imports: [ChatLogComponent, LevelUpPickerComponent, BattleHudComponent, DropRevealComponent, DpsMeterComponent, PauseSummaryComponent, OptionsComponent, RoWindowComponent, RoButtonDirective, StoryRewardComponent, DemoBarComponent, BattleShortcutsComponent, TranslatePipe, BattleLabelPipe, BattleStatWindowComponent],
+  imports: [ChatLogComponent, LevelUpPickerComponent, BattleHudComponent, DropRevealComponent, DpsMeterComponent, PauseSummaryComponent, OptionsComponent, RoWindowComponent, RoButtonDirective, StoryRewardComponent, DemoBarComponent, BattleShortcutsComponent, TranslatePipe, BattleStatWindowComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="battle-root">
@@ -229,7 +227,7 @@ export function bindBattleSceneTranslator(
       <div class="battle-announcements">
         <div id="announce" role="status" [class.show]="hordeAnnouncement()"
           [attr.aria-hidden]="hordeAnnouncement() ? null : 'true'">
-          {{ 'battle.legacyU.unaHordaTeRodea' | translate }}
+          {{ 'battle.ui.hordeSurrounded' | translate }}
         </div>
         <div id="chest-cost-notice" role="status" [class.show]="chestCostNotice()">
           @if (chestCostNotice(); as amounts) {
@@ -262,7 +260,7 @@ export function bindBattleSceneTranslator(
             </div>
           }
           @if (tower.announcementKey) {
-            <div class="eh-announce">{{ tower.announcementKey | battleLabel: towerAnnouncementArgs(tower.announcementArgs) }}</div>
+            <div class="eh-announce">{{ tower.announcementKey | translate: towerAnnouncementArgs(tower.announcementArgs) }}</div>
           }
         </aside>
         @if (tower.combo >= 2) {
@@ -287,15 +285,15 @@ export function bindBattleSceneTranslator(
       }
       @if (quest(); as objective) {
         <aside class="story-quest">
-          <strong>{{ objective.key | battleLabel: { n: objective.n, time: objective.time, mvp: translateMonsterName(objective.mvp) } }}</strong>
+          <strong>{{ objective.key | translate: { n: objective.n, time: objective.time, mvp: translateMonsterName(objective.mvp) } }}</strong>
           @if (objective.arrow) { <span aria-hidden="true">{{ objective.arrow }}</span> }
           @if (objective.charge > 0) { <progress [value]="objective.charge" max="1"></progress> }
         </aside>
       }
       @if (dialogue(); as line) {
         <div class="story-overlay">
-          <ro-window [windowTitle]="line[0] | battleLabel">
-            <p>{{ line[1] | battleLabel }}</p>
+          <ro-window [windowTitle]="line[0] | translate">
+            <p>{{ line[1] | translate }}</p>
             <button roButton type="button" (click)="advanceStory()">{{ 'battle.pause.resume' | translate }}</button>
           </ro-window>
         </div>
@@ -536,7 +534,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
 
   /** 為技能、道具與既有續玩資料查詢目前語系的顯示文字。 */
   private label(source: string, args?: TranslationArgs): string {
-    return translateBattleLabel(source, (key, params) => this.translate.translate(key, params), this.translate.locale(), args);
+    return this.translate.translate(source, args);
   }
 
   private readonly audio = inject(MenuAudio);
@@ -973,7 +971,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     this.chat.system('chat.command.applied', { name: `/${command.kind}` });
     if (command.kind === 'item') {
       const name = this.manifest?.items[command.id]?.name;
-      this.chat.system('chat.system.itemCount', { n: command.count, item: this.label(name ?? String(command.id)) });
+      this.chat.system('chat.system.itemCount', { n: command.count, item: name ? this.label(`equipment.${command.id}.assetName`) : String(command.id) });
     }
     this.syncState();
     this.throttleHud(this.state);
@@ -1281,7 +1279,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
 
   /** 顯示故事目標的怪物譯名。 */
   protected translateMonsterName(name: string): string {
-    return this.label(monsterNameKey(name));
+    return this.label(name);
   }
 
   /** 將無盡之塔公告中的頭目 ID 轉成目前語系的名稱。 */
@@ -1546,9 +1544,9 @@ export class BattlePage implements AfterViewInit, OnDestroy {
             id: slot.id, nameKey: spec?.name ?? slot.id, icon, level: slot.level, type: spec?.type,
             tags: getSkillTags(slot.id),
             rows: this.buildSkillTooltipRows(slot.id, player.stats.critChance, player.stats.doubleChance),
-            upgrades: mergeUpgradeHistory(slot.history).map((upgrade) => zd(
-              { ...upgrade, text: upgrade.effect }, spec?.type === SkillType.Orbit ? 'orbitSpeed' : 'projSpeed',
-              '', (key) => this.label(key), getSkillCountUnit(slot.id),
+            upgrades: mergeUpgradeHistory(slot.history).map((upgrade) => formatUpgradeHistory(
+              upgrade, spec?.type === SkillType.Orbit ? 'orbitSpeed' : 'projSpeed',
+              getSkillCountUnit(slot.id), (key, args) => this.label(key, args),
             )),
           },
         };

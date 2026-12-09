@@ -30,7 +30,7 @@ async function setup() {
   });
   const i18n = TestBed.inject(TranslateService);
   await i18n.setLocale('es');
-  await i18n.preloadDomains(['npc']);
+  await i18n.preloadDomains(['npc', 'equipment']);
   const fixture = TestBed.createComponent(BlacksmithDialogComponent);
   const character = { ...makeChar(), equipped: { weapon: 'w1' } };
   const stash = normalizeAccountStash({
@@ -139,10 +139,13 @@ describe('ro-blacksmith-dialog 原作版面', () => {
     second.destroy();
   });
 
-  it('gainRows：+3 圓月刀的 +3 → +4 比較含詞條文字（原作 z()/wn(Ri)）', () => {
+  it('gainRows：+3 圓月刀的 +3 → +4 比較含詞條文字（原作 z()/wn(Ri)）', async () => {
     TestBed.configureTestingModule({
       providers: [{ provide: AssetManifestService, useValue: { manifest: () => null, load: async () => null } }],
     });
+    const i18n = TestBed.inject(TranslateService);
+    await i18n.setLocale('zh-TW');
+    await i18n.preloadDomains(['attribute', 'equipment']);
     const fixture = TestBed.createComponent(BlacksmithDialogComponent);
     const gear = {
       uid: 'wave32-legacy-sword',
@@ -161,7 +164,7 @@ describe('ro-blacksmith-dialog 原作版面', () => {
     const rows = fixture.componentInstance.gainRows(gear, preview as Parameters<BlacksmithDialogComponent['gainRows']>[1]);
     expect(rows).toEqual([
       { k: 'ATK', x: '39', y: '41', same: false },
-      { k: '', x: '★ +1% Área', y: '★ +1% Área', same: true },
+      { k: '', x: '★ +1% 範圍', y: '★ +1% 範圍', same: true },
       { k: '', x: '+3 STR', y: '+3 STR', same: true },
     ]);
   });
@@ -170,7 +173,7 @@ describe('ro-blacksmith-dialog 原作版面', () => {
     TestBed.configureTestingModule({
       providers: [{ provide: AssetManifestService, useValue: { manifest: () => null, load: async () => null } }],
     });
-    await TestBed.inject(TranslateService).preloadDomains(['npc']);
+    await TestBed.inject(TranslateService).preloadDomains(['npc', 'equipment']);
     const fixture = TestBed.createComponent(BlacksmithDialogComponent);
     const character = makeChar();
     const stash = normalizeAccountStash({

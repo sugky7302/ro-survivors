@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
 import { rollLevelUpChoices } from './picker-system';
-import { zd } from './upgrade-text';
+import esSkill from '../../../../public/locales/es-es/skill.json';
+import { createKeyTranslator } from '@shared/lib/i18n/key-catalog';
+import { formatUpgradeHistory } from './upgrade-text';
 import { DMG_UPGRADE_BY_RARITY, RARITY_UPGRADE_MULTS } from './battle-constants';
 import { ACTIVE_SKILL_SPECS } from '@entities/skill';
 import { applySkillUpgrade, createRuntimeSkillSlot, rollSkillUpgrade } from './skill-executor';
+
+const es = createKeyTranslator({ skill: esSkill }, {});
 
 describe('技能傷害升級級距（使用者指定 +10／+20／+30／+45／+60%）', () => {
   it('級距常數依稀有度遞增', () => {
@@ -49,7 +53,7 @@ it('每個可擲屬性都以整數固定值或百分點套用與顯示', () => {
         if (!upgrade) continue;
         const { amount, aspect } = upgrade;
         const scale = aspect === 'count' || aspect === 'targets' ? 1 : 100;
-        const shownPoints = Number(zd(upgrade).match(/\d+/)?.[0]);
+        const shownPoints = Number(formatUpgradeHistory(upgrade, 'projSpeed', 'proyectil', es).match(/\d+/)?.[0]);
         covered.add(aspect);
         expect(amount).toBe(Math.round(amount * scale) / scale);
         expect(amount).toBeGreaterThan(0);
@@ -72,7 +76,7 @@ it('投射物速度 18.75% 取 19%，冷卻加速 7.5 取 8', () => {
       createRuntimeSkillSlot(spec.id, false), 1, () => (index + 0.5) / spec.aspects.length,
     )).find((entry) => entry?.aspect === aspect);
     expect(up?.amount).toBe(amount);
-    expect(zd(up!)).toBe(text);
+    expect(formatUpgradeHistory(up!, 'projSpeed', 'proyectil', es)).toBe(text);
   }
 });
 

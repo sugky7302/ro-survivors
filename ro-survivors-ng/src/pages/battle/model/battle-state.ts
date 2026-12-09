@@ -151,6 +151,7 @@ export interface BattleSkillUpgradeEntry {
   readonly rarity: number;
   readonly amount: number;
   readonly effect?: string;
+  readonly effectArgs?: Readonly<Record<string, string | number>>;
 }
 
 /** 原作 o4 讀取的目前戰鬥數值。 */
@@ -597,6 +598,7 @@ export interface BattlePickerUpgradeLine {
     readonly amount: number;
     readonly parts?: readonly BattlePickerUpgradeLine['part'][];
     readonly text?: string;
+    readonly textArgs?: Readonly<Record<string, string | number>>;
   };
   readonly current: number;
   readonly base: number;
@@ -615,6 +617,7 @@ export interface BattlePickerChoice {
   readonly aspect?: keyof BattleSkillModDelta;
   readonly amount?: number;
   readonly effect?: string;
+  readonly effectArgs?: Readonly<Record<string, string | number>>;
   /** 這張被動卡已擲出的各項屬性加成。 */
   readonly passiveBonuses?: Readonly<Record<string, number>>;
   readonly focused?: boolean;

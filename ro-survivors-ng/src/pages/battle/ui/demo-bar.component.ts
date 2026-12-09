@@ -22,19 +22,19 @@ import {
   type LocalTowerReplay,
   type TowerDemoSpeed,
 } from '@entities/tower';
-import { TranslateService, BattleLabelPipe, TranslatePipe } from '@shared/lib/i18n';
+import { TranslateService, TranslatePipe } from '@shared/lib/i18n';
 import { getActiveSkillSpec } from '../model/index';
 
 @Component({
   selector: 'battle-demo-bar',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, KeyValuePipe, TranslatePipe, BattleLabelPipe],
+  imports: [DatePipe, KeyValuePipe, TranslatePipe],
   template: `
     <div id="demo-bar" class="demo-bar">
       <div class="demo-info">
         <b>{{ 'battle.replay.demo' | translate }} #{{ replay().id }}</b>
         <span>
-          {{ replay().characterName }} · {{ jobNameKey() | battleLabel }}
+          {{ replay().characterName }} · {{ jobNameKey() | translate }}
         </span>
         <span class="muted">
           {{ replay().startedAt | date: 'short' }} ·
@@ -92,7 +92,7 @@ import { getActiveSkillSpec } from '../model/index';
           <div class="db-sec db-head">
             <b>{{ replay().characterName }}</b>
             <span>
-              {{ jobNameKey() | battleLabel }} ·
+              {{ jobNameKey() | translate }} ·
               {{ 'skill.picker.level' | translate: { n: replay().build.level } }} ·
               {{ 'battle.replay.jobN' | translate: { n: replay().build.jobLevel } }}
             </span>
@@ -117,7 +117,7 @@ import { getActiveSkillSpec } from '../model/index';
             <div class="db-sec">
               <h4>{{ 'battle.replay.towerSkills' | translate }}</h4>
               @for (sk of skillEntries(); track sk.id) {
-                <span class="db-chip">{{ sk.nameKey | battleLabel }}</span>
+                <span class="db-chip">{{ sk.nameKey | translate }}</span>
               }
             </div>
           }
@@ -125,7 +125,7 @@ import { getActiveSkillSpec } from '../model/index';
             <div class="db-sec">
               <h4>{{ 'battle.replay.towerUpgrades' | translate }}</h4>
               @for (up of towerUpgradeEntries(); track up.id) {
-                <span class="db-chip">{{ up.nameKey | battleLabel }} <b>{{ up.rank }}</b></span>
+                <span class="db-chip">{{ up.nameKey | translate }} <b>{{ up.rank }}</b></span>
               }
             </div>
           }

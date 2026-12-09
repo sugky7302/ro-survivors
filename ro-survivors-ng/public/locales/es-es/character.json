@@ -1,86 +1,4 @@
 {
-  "legacyA": {
-    "ampliado": "Ampliado",
-    "anadirCartas": "Añadir cartas"
-  },
-  "legacyB": {},
-  "legacyC": {
-    "cambiarEquipo": "Cambiar equipo",
-    "clicAnadirPuntoClicDerechoQuitar": "Clic: añadir punto · Clic derecho: quitar",
-    "clicParaGirar": "Clic para girar",
-    "comparacion": "Comparación"
-  },
-  "legacyD": {
-    "deDano": "de daño",
-    "deEnfriamiento": "de enfriamiento",
-    "dejarlas": "Dejarlas"
-  },
-  "legacyE": {
-    "enPartida": "En partida",
-    "encajarCartas": "Encajar cartas",
-    "equipado": "Equipado",
-    "equipar": "Equipar",
-    "equipo": "Equipo",
-    "escala": "escala",
-    "estado": "Estado"
-  },
-  "legacyG": {
-    "ganas": "Ganas",
-    "gearscore": "Gearscore"
-  },
-  "legacyH": {
-    "hecho": "Hecho"
-  },
-  "legacyI": {
-    "instantaneo": "instantáneo",
-    "inventario": "Inventario"
-  },
-  "legacyJ": {},
-  "legacyL": {
-    "loLlevaWho": "lo lleva {who}"
-  },
-  "legacyM": {},
-  "legacyN": {
-    "nadaEquipadoEnEstaRanura": "Nada equipado en esta ranura.",
-    "noCambiaNingunaEstadistica": "No cambia ninguna estadística.",
-    "noTienesNadaParaEstaRanura": "No tienes nada para esta ranura.",
-    "noTienesPuntosKafraSuficientes": "No tienes Puntos Kafra suficientes."
-  },
-  "legacyNumber": {
-    "2ndJob": "2nd job"
-  },
-  "legacyO": {},
-  "legacyP": {
-    "paraEstaRanura": "Para esta ranura",
-    "pasaElRatonPorUnObjetoDeLaListaOTocaloParaVerQ": "Pasa el ratón por un objeto de la lista (o tócalo) para ver qué ganas y qué pierdes.",
-    "pasarCartas": "Pasar cartas",
-    "pierdes": "Pierdes",
-    "proteger": "Proteger"
-  },
-  "legacyQ": {
-    "quitar": "Quitar",
-    "quitarCartas": "Quitar cartas",
-    "quitarTodasLasCartas": "Quitar todas las cartas"
-  },
-  "legacyR": {
-    "reiniciarEspecializacion": "Reiniciar especialización",
-    "reiniciarEstadisticas": "Reiniciar estadísticas"
-  },
-  "legacyS": {
-    "seleccionaUnObjetoParaVerSusEstadisticas": "Selecciona un objeto para ver sus estadísticas.",
-    "siCambiasPor": "Si cambias por",
-    "soloLoNuevo": "Solo lo nuevo",
-    "soloMiJob": "Solo mi job",
-    "subirClicDerechoEnSubir10Bajar": "+: subir · Clic derecho en +: subir 10 · −: bajar"
-  },
-  "legacyT": {
-    "todo": "Todo"
-  },
-  "legacyU": {},
-  "legacyV": {
-    "vender": "Vender"
-  },
-  "legacyW": {},
   "cards": {
     "empty": "Sin cartas. Cada monstruo puede soltar la suya.",
     "emptyFilter": "Nada de este tipo.",
@@ -264,6 +182,15 @@
     "status": "Estado"
   },
   "profile": {
-    "title": "Perfil"
+    "title": "Perfil",
+    "changePortrait": "Cambiar retrato",
+    "guest": "Invitado",
+    "slots": "Personajes {n}/{max}",
+    "achievements": "Logros",
+    "kafra": "Puntos Kafra",
+    "titlePage": "Volver a la portada",
+    "exit": "Salir",
+    "choosePortrait": "Elige tu retrato",
+    "close": "Cerrar"
   }
 }

@@ -30,10 +30,9 @@ function makeFixture(t) {
   return { root, write };
 }
 
-test('收集 Angular 與 TS 用到的多層 key，容許 K8 前的原文相容層', (t) => {
+test('收集 Angular 與 TS 的多層 key 並回報缺少的譯文', (t) => {
   const { root, write } = makeFixture(t);
   write('src/app/app.html', "{{ ('global.newVersion' | translate) }}");
-  write('src/pages/future-mode/ui/future-mode.html', "{{ 'Versión nueva' | translate }}");
   write('src/app/app.ts', "i18n.t('pet.training.title');");
   assert.deepEqual(checkI18nKeys(root), { count: 2, warnings: [], errors: [] });
   write('src/app/app.html', "{{ 'global.missingInHtml' | translate }}");
@@ -53,45 +52,17 @@ test('繁中空值為錯誤，其他語系缺少子檔中的文字則列清單',
   assert.ok(warnings.some(({ file, message }) => file.endsWith('/en-us') && message.includes('pet.training.title')));
 });
 
-test('已遷移的樣板與 TS 拒絕括號內的原文，其他切片沿用相容層', (t) => {
+test('全部樣板及 TS 呼叫都拒絕原文，包含新切片及三元運算', (t) => {
   const { root, write } = makeFixture(t);
   write('src/features/settings/ui/settings.html', "{{ (enabled ? 'Cancelar' : '確定！') | translate }}");
   write('src/shared/ui/component.ts', "i18n.t(ready ? 'global.newVersion' : 'Cargando…');");
-  write('src/pages/future-mode/ui/future-mode.html', "{{ 'Cancelar' | translate }}");
+  write('src/pages/future-mode/ui/future-mode.html', "{{ 'Volver' | translate }}");
   const { errors } = checkI18nKeys(root);
   assert.deepEqual(errors.map(({ message }) => message).sort(), [
-    '已遷移介面必須使用語言 key，收到 "Cancelar"。',
-    '已遷移介面必須使用語言 key，收到 "Cargando…"。',
-    '已遷移介面必須使用語言 key，收到 "確定！"。',
-  ]);
-});
-
-test('K3 拒絕廣場與 NPC 的原文呼叫，後續階段保留相容層', (t) => {
-  const { root, write } = makeFixture(t);
-  write('src/pages/plaza/ui/town.html', "{{ '與卡普拉交談' | translate }}");
-  write('src/widgets/npc-shop/ui/shop.ts', "translate.transform('Vender.');");
-  write('src/features/loadout-presets/ui/presets.ts', "i18n.t('Preset {n}');");
-  write('src/widgets/future-event/ui/festival.html', "{{ 'Festival de los Faroles' | translate }}");
-  write('src/widgets/future-mode/ui/tower.html', "{{ 'Torre sin fin' | translate }}");
-  const { errors } = checkI18nKeys(root);
-  assert.deepEqual(errors.map(({ message }) => message).sort(), [
-    '已遷移介面必須使用語言 key，收到 "Preset {n}"。',
-    '已遷移介面必須使用語言 key，收到 "Vender."。',
-    '已遷移介面必須使用語言 key，收到 "與卡普拉交談"。',
-  ]);
-});
-
-test('K4 驗證角色視窗和天賦，維持未遷移頁面的相容層', (t) => {
-  const { root, write } = makeFixture(t);
-  write('src/widgets/character-panel/ui/stats.html', "{{ 'Puntos restantes:' | translate }}");
-  write('src/features/talent-tree/ui/tree.ts', "i18n.t('需求未達成');");
-  write('src/features/manage-cosmetics/ui/cosmetic-wardrobe.component.html', "{{ 'Tu equipo' | translate }}");
-  write('src/widgets/future-reference/ui/entry.html', "{{ 'Puntos restantes:' | translate }}");
-  const { errors } = checkI18nKeys(root);
-  assert.deepEqual(errors.map(({ message }) => message).sort(), [
-    '已遷移介面必須使用語言 key，收到 "Puntos restantes:"。',
-    '已遷移介面必須使用語言 key，收到 "Tu equipo"。',
-    '已遷移介面必須使用語言 key，收到 "需求未達成"。',
+    '介面必須使用語言 key，收到 "Cancelar"。',
+    '介面必須使用語言 key，收到 "Cargando…"。',
+    '介面必須使用語言 key，收到 "Volver"。',
+    '介面必須使用語言 key，收到 "確定！"。',
   ]);
 });
 
@@ -104,10 +75,10 @@ test('K6 檢查五個介面的原文與資料欄位所用的語言 key', (t) => 
   write('src/widgets/towerkeeper/ui/tower.html', "{{ 'Endless Tower' | translate }}");
   const { errors } = checkI18nKeys(root);
   assert.deepEqual(errors.map(({ message }) => message).sort(), [
-    '已遷移介面必須使用語言 key，收到 "Endless Tower"。',
-    '已遷移介面必須使用語言 key，收到 "Expediciones"。',
-    '已遷移介面必須使用語言 key，收到 "Gacha"。',
-    '已遷移介面必須使用語言 key，收到 "Logros"。',
+    '介面必須使用語言 key，收到 "Endless Tower"。',
+    '介面必須使用語言 key，收到 "Expediciones"。',
+    '介面必須使用語言 key，收到 "Gacha"。',
+    '介面必須使用語言 key，收到 "Logros"。',
     '繁中缺少 key wiki.guide.title。',
   ]);
 });
@@ -119,8 +90,8 @@ test('K5 和 K6 同時檢查戰鬥與百科的翻譯呼叫', (t) => {
   write('src/widgets/wiki/ui/wiki.html', "{{ 'Libros' | translate }}");
   const { errors } = checkI18nKeys(root);
   assert.deepEqual(errors.map(({ message }) => message).sort(), [
-    '已遷移介面必須使用語言 key，收到 "Libros"。',
-    '已遷移介面必須使用語言 key，收到 "Pausa"。',
+    '介面必須使用語言 key，收到 "Libros"。',
+    '介面必須使用語言 key，收到 "Pausa"。',
     '繁中缺少 key chat.summary.ready。',
   ]);
 });

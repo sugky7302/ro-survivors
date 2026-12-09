@@ -18,47 +18,6 @@
     "name": "哥布靈王座",
     "place": "吉芬山區"
   },
-  "legacyA": {
-    "aDistancia": "遠程",
-    "aunPorDescubrir": "尚未發現"
-  },
-  "legacyB": {
-    "botinDeLosJefes": "頭目掉寶"
-  },
-  "legacyD": {
-    "dano": "傷害",
-    "debilA": "弱點"
-  },
-  "legacyE": {
-    "exp": "EXP",
-    "expediciones": "遠征"
-  },
-  "legacyG": {
-    "gearscoreMinTienesGs": "裝備分數 {min}（你有 {gs}）"
-  },
-  "legacyH": {
-    "historia": "劇情",
-    "hp": "HP"
-  },
-  "legacyJ": {
-    "jobLvNTienesLv": "職業等級 {n}（你有 {lv}）"
-  },
-  "legacyN": {
-    "nadaDeEquipoNiCarta": "沒有裝備或卡片。",
-    "noSeMueve": "不會移動",
-    "nuevo": "新！"
-  },
-  "legacyR": {
-    "requisitos": "條件",
-    "resiste": "抗性"
-  },
-  "legacyS": {
-    "saltarHistoria": "跳過劇情",
-    "superaLaHistoria": "通關劇情"
-  },
-  "legacyV": {
-    "venceAMvp": "擊敗 {mvp}"
-  },
   "louyang": {
     "name": "燈籠節",
     "place": "洛陽"
@@ -158,5 +117,16 @@
     "name": "深潮裂口",
     "place": "深潮海域",
     "description": "深入裂口，穿越潮流擊敗深潮領主。"
+  },
+  "difficulty": {
+    "title": "難度",
+    "loot": "戰利品",
+    "pace": "節奏",
+    "pickerTime": "選卡時間",
+    "bankedLevels": "累積升級",
+    "easy": "簡單模式",
+    "cancel": "取消",
+    "depart": "出發",
+    "save": "儲存"
   }
 }

@@ -12,11 +12,11 @@ import {
 const ZH_DICT: Record<string, string> = {
   'Ataque: Espada': '攻擊：劍',
   Bash: '狂擊',
-  Quemadura: '燃燒',
-  Combustión: '燃燒',
-  talento: '天賦',
-  Sangrado: '流血',
-  Deity: '神祇',
+  'battle.damagePart.quemadura': '燃燒',
+  'battle.damagePart.combustion': '燃燒',
+  'battle.damagePart.talento': '天賦',
+  'battle.damagePart.sangrado': '流血',
+  'battle.damagePart.deity': '神祇',
   Venenos: '毒',
   Cono: '錐形',
 };

@@ -190,10 +190,10 @@ describe('E4 料理與消耗品靜態資料、四語系、圖示與寶箱池', (
     const filled = hud.slots.filter((entry) => entry.state === 'filled');
     expect(filled.map((entry) => entry.itemId)).toEqual(['p_yggdrasil_brew', 'd_mugwort_mochi']);
     expect(filled[0]?.icon).toBe('assets/items/607.png');
-    expect(filled[0]?.nameKey).toBe('Brebaje de Yggdrasil');
+    expect(filled[0]?.nameKey).toBe('equipment.catalogText.t8e15ae49a567');
     expect(filled[0]?.level).toBe(1);
     expect(filled[1]?.icon).toBe('assets/items/554.png');
-    expect(filled[1]?.nameKey).toBe('Mochi de artemisa');
+    expect(filled[1]?.nameKey).toBe('equipment.catalogText.teddd79647cee');
 
   });
 });

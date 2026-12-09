@@ -7,7 +7,7 @@ import {
 import { ForgeQuality, getRarityByIndex } from '@entities/item';
 import { chestCardCopy, chestItemIcon, runItemTooltip } from '@entities/run-item';
 import { getSkill, SkillTooltipDirective } from '@entities/skill';
-import { translateBattleLabel, BattleLabelPipe, formatLocale, TranslatePipe, TranslateService, type TranslationArgs } from '@shared/lib/i18n';
+import { formatLocale, TranslatePipe, TranslateService, type TranslationArgs } from '@shared/lib/i18n';
 import { RoQualityTooltipDirective, StatDeltaRowsComponent } from '@shared/ui';
 import { PICKER_SKILL_COPY } from '../model/picker-skill-copy';
 import type { PickerChoiceView, PickerView } from '../model/picker-view';
@@ -25,7 +25,7 @@ const REDUCED_MOTION_MS = 150;
 /** 原作 ml、Gw 與 _b 的選卡呈現。所有選卡操作都交給戰鬥控制器。 */
 @Component({
   selector: 'level-up-picker',
-  imports: [TranslatePipe, BattleLabelPipe, RoQualityTooltipDirective, SkillTooltipDirective, StatDeltaRowsComponent],
+  imports: [TranslatePipe, RoQualityTooltipDirective, SkillTooltipDirective, StatDeltaRowsComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(window:keydown)': 'onKeydown($event)' },
   templateUrl: './level-up-picker.component.html',
@@ -41,7 +41,7 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
 
   /** 為技能、道具與既有續玩資料查詢目前語系的顯示文字。 */
   private label(source: string, args?: TranslationArgs): string {
-    return translateBattleLabel(source, (key, params) => this.i18n.translate(key, params), this.i18n.locale(), args);
+    return this.i18n.translate(source, args);
   }
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);

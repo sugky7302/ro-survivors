@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { collectKeyUses, isStrictTranslationFile, translationKeyPattern } from './i18n-key-usage.mjs';
+import { collectKeyUses, translationKeyPattern } from './i18n-key-usage.mjs';
 import { domains, flattenCatalog, localeFolders, readLocaleTree } from './i18n-locales.mjs';
 
 /** 檢查領域索引和各語系的檔案及字串結構。 */
@@ -59,8 +59,8 @@ export function checkI18nKeys(root, uses = collectKeyUses(root)) {
   for (const { text, file, line } of uses) {
     if (translationKeyPattern.test(text)) {
       if (!reference.has(text)) errors.push({ file: `${file}:${line}`, message: `繁中缺少 key ${text}。` });
-    } else if (isStrictTranslationFile(file)) {
-      errors.push({ file: `${file}:${line}`, message: `已遷移介面必須使用語言 key，收到 ${JSON.stringify(text)}。` });
+    } else {
+      errors.push({ file: `${file}:${line}`, message: `介面必須使用語言 key，收到 ${JSON.stringify(text)}。` });
     }
   }
   for (const folder of Object.values(localeFolders)) {

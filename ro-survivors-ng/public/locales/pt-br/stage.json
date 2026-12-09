@@ -18,47 +18,6 @@
     "name": "Trono Goblin",
     "place": "Colinas de Geffen"
   },
-  "legacyA": {
-    "aDistancia": "À distância",
-    "aunPorDescubrir": "Ainda não descoberto"
-  },
-  "legacyB": {
-    "botinDeLosJefes": "Saque dos chefes"
-  },
-  "legacyD": {
-    "dano": "Dano",
-    "debilA": "Fraco contra"
-  },
-  "legacyE": {
-    "exp": "EXP",
-    "expediciones": "Expedições"
-  },
-  "legacyG": {
-    "gearscoreMinTienesGs": "Gearscore {min} (você tem {gs})"
-  },
-  "legacyH": {
-    "historia": "História",
-    "hp": "HP"
-  },
-  "legacyJ": {
-    "jobLvNTienesLv": "Nv de Classe {n} (você tem {lv})"
-  },
-  "legacyN": {
-    "nadaDeEquipoNiCarta": "Sem equipamento nem carta.",
-    "noSeMueve": "Não se move",
-    "nuevo": "Novo!"
-  },
-  "legacyR": {
-    "requisitos": "Requisitos",
-    "resiste": "Resiste"
-  },
-  "legacyS": {
-    "saltarHistoria": "Pular história",
-    "superaLaHistoria": "Conclua a história"
-  },
-  "legacyV": {
-    "venceAMvp": "Derrote {mvp}"
-  },
   "louyang": {
     "name": "Festival das Lanternas",
     "place": "Louyang"
@@ -158,5 +117,16 @@
     "name": "Fenda da Maré Profunda",
     "place": "Águas da Maré Profunda",
     "description": "Atravesse as correntes e derrote o Senhor da Maré Profunda."
+  },
+  "difficulty": {
+    "title": "Dificuldade",
+    "loot": "Saque",
+    "pace": "Ritmo",
+    "pickerTime": "Tempo para escolher uma carta",
+    "bankedLevels": "Níveis acumulados",
+    "easy": "Modo fácil",
+    "cancel": "Cancelar",
+    "depart": "Partir",
+    "save": "Salvar"
   }
 }

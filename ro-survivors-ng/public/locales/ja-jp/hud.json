@@ -1,22 +1,4 @@
 {
-  "legacyC": {
-    "cofreNZ": "宝箱 {n} z"
-  },
-  "legacyD": {
-    "danoDeLaPartida": "ランのダメージ"
-  },
-  "legacyE": {
-    "estadisticasDeLaPartida": "ランのステータス"
-  },
-  "legacyH": {
-    "huecoLibre": "空きスロット"
-  },
-  "legacyN": {
-    "nJefesMas": "ほか{n}体のボス"
-  },
-  "legacyS": {
-    "subidas": "レベルアップ"
-  },
   "runTooltip": {
     "category": {
       "potion": "ポーション",
@@ -110,5 +92,9 @@
     "silence": "沈黙",
     "blind": "暗黒",
     "bleed": "出血"
+  },
+  "countdown": {
+    "loot": "戦利品の回収残り時間",
+    "mvp": "MVP撃破の残り時間"
   }
 }

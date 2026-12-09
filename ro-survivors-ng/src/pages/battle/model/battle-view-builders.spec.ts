@@ -5,7 +5,7 @@ import { EXPANDED_RUN_ITEM_LIST } from '@entities/run-item';
 import type { LocalTowerReplay } from '@entities/tower';
 import type { AssetManifest } from '@shared/lib/assets';
 import { TranslateService } from '@shared/lib/i18n';
-import { useLocaleFixtures } from '@shared/lib/i18n/testing';
+import { localeFixtureTranslator, useLocaleFixtures } from '@shared/lib/i18n/testing';
 
 import {
   RUN_ITEM_MAX_SLOTS,
@@ -81,7 +81,7 @@ describe('battle-view-builders 與 DemoBarComponent 翻譯檢視', () => {
     ]);
     expect(lockedHud.slots[0]).toMatchObject({
       slot: 'potion',
-      nameKey: 'Poción de regeneración',
+      nameKey: RUN_ITEM_SPECS['p_regen'].name,
       itemId: 'p_regen',
       icon: 'assets/items/501.png',
       quality: 3,
@@ -133,14 +133,14 @@ describe('battle-view-builders 與 DemoBarComponent 翻譯檢視', () => {
     const bosses = buildHudBosses(
       [10, 11, 12],
       [
-        { id: 10, name: 'Mastering', tier: 'mvp', hp: 4000, maxHp: 5000 } as never,
-        { id: 11, name: 'Biting Tarou', tier: 'mini', hp: 1200, maxHp: 5500 } as never,
-        { id: 12, name: 'Poring', tier: 'normal', hp: 20, maxHp: 30 } as never,
+        { id: 10, name: 'monster.mastering.name', tier: 'mvp', hp: 4000, maxHp: 5000 } as never,
+        { id: 11, name: 'monster.bitingTarou.name', tier: 'mini', hp: 1200, maxHp: 5500 } as never,
+        { id: 12, name: 'monster.poring.name', tier: 'normal', hp: 20, maxHp: 30 } as never,
       ],
     );
     expect(bosses).toEqual([
-      { id: 10, nameKey: 'monster\u0004Mastering', tier: 'mvp', hp: 4000, maxHp: 5000 },
-      { id: 11, nameKey: 'monster\u0004Biting Tarou', tier: 'mini', hp: 1200, maxHp: 5500 },
+      { id: 10, nameKey: 'monster.mastering.name', tier: 'mvp', hp: 4000, maxHp: 5000 },
+      { id: 11, nameKey: 'monster.bitingTarou.name', tier: 'mini', hp: 1200, maxHp: 5500 },
     ]);
   });
 
@@ -156,11 +156,11 @@ describe('battle-view-builders 與 DemoBarComponent 翻譯檢視', () => {
         affixes: [{ stat: 'str', value: 3 }, { stat: 'crit', value: 0.05 }],
       },
       MOCK_MANIFEST,
-      (k) => k,
+      localeFixtureTranslator('es'),
     );
     expect(gearView).toMatchObject({
       id: 'drop_1',
-      nameKey: 'Falchion',
+      nameKey: 'equipment.1104.name',
       name: 'Falchion of Strength',
       kind: 'gear',
       quality: 4,
@@ -174,7 +174,7 @@ describe('battle-view-builders 與 DemoBarComponent 翻譯檢視', () => {
     );
     expect(cardView).toMatchObject({
       id: 'card_1',
-      nameKey: 'Poring Card',
+      nameKey: 'card.4001.name',
       kind: 'card',
       quality: 2,
       artUrl: 'assets/cards/4001.png',
@@ -195,9 +195,26 @@ describe('battle-view-builders 與 DemoBarComponent 翻譯檢視', () => {
     });
   });
 
+  it('結算裝備提示依詞綴屬性取用正式語系 key', () => {
+    const { items } = buildSummaryLootItems(
+      {
+        lootGear: [{ uid: 'g1', itemId: 1104, quality: 2, cards: [], affixes: [{ stat: 'crit', value: 0.05 }] }],
+        lootCards: [],
+        lootJewels: [],
+        runBalls: [],
+        lootEggs: [],
+      },
+      MOCK_MANIFEST,
+      localeFixtureTranslator('zh-TW'),
+      'zh-TW',
+    );
+    expect(items[0]?.details).toContain('+5% 爆擊');
+  });
+
   it('buildSummaryLootItems 與 buildSummaryDps 正確組裝 5 類戰利品與各技能 DPS', () => {
+    const localize = localeFixtureTranslator('es');
     const tr = (k: string, args?: Readonly<Record<string, string | number>>) =>
-      `[${k.replace(/\{(\w+)\}/g, (token, slot: string) => String(args?.[slot] ?? token))}]`;
+      /^(equipment|card)\./.test(k) ? localize(k, args) : `[${k}]`;
     const { items, cards } = buildSummaryLootItems(
       {
         lootGear: [{ uid: 'g1', itemId: 1104, quality: 2, refine: 3, cards: [4001, null] }],
@@ -211,7 +228,7 @@ describe('battle-view-builders 與 DemoBarComponent 翻譯檢視', () => {
     );
     expect(items.map((l) => l.quality)).toEqual([2, 2, 0, 3]);
     expect(items[0]).toMatchObject({ icon: 'assets/items/1104.png', title: '+3 Falchion', quality: 2 });
-    expect(items[0]?.subtitle).toContain('[Arma]');
+    expect(items[0]?.subtitle).toContain('Arma');
     expect(items[0]?.details).toEqual(expect.arrayContaining([
       expect.stringContaining('ATK'), expect.stringContaining('battle.loot.refineMultiplier'),
       '[battle.ui.cards] · Poring Card', '[battle.ui.nFreeCardSockets]',
@@ -230,8 +247,8 @@ describe('battle-view-builders 與 DemoBarComponent 翻譯檢視', () => {
       { skillId: 'magnum', totalDamage: 400, hits: 5, kills: 2, maxHit: 120, sinceSec: 2, byPart: {} },
     ], 10000);
     expect(totalDamage).toBe(1000);
-    expect(dps[0]).toEqual({ name: 'Bash', damage: 600, dps: 600 / 9, ratio: 0.6 });
-    expect(dps[1]).toEqual({ name: 'Magnum Break', damage: 400, dps: 400 / 8, ratio: 0.4 });
+    expect(dps[0]).toEqual({ name: 'skill.bash.name', damage: 600, dps: 600 / 9, ratio: 0.6 });
+    expect(dps[1]).toEqual({ name: 'skill.magnum.name', damage: 400, dps: 400 / 8, ratio: 0.4 });
   });
 
   it('DemoBarComponent Build 面板顯示翻譯後的職業、技能與塔強化名稱（不顯示原始 ID）', async () => {

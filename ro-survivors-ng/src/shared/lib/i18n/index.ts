@@ -1,14 +1,9 @@
-export type { TranslationArgs, TranslationCatalog, Translator } from './catalog';
-export { monsterNameKey, spanishTranslator } from './catalog';
+export type { TranslationArgs, Translator } from './catalog';
 export { detectLocale, isLocale, localeKeySegment, localeOptions, supportedLocales } from './locale';
 export type { Locale } from './locale';
 export { formatLocale, formatSignedStatValue } from './locale-format';
-export { lookupItemName } from './item-names';
-export { ItemNamePipe } from './item-name.pipe';
 export { TranslatePipe } from './translate.pipe';
 export { TranslateService } from './translate.service';
 export { loadLocaleDomain, type TranslationDomain } from './locale-catalog-loader';
 export type { LocaleCatalog } from './key-catalog';
-export { translateBattleLabel } from './battle-label';
-export { BattleLabelPipe } from './battle-label.pipe';
-export { restoreCatalogSource } from './catalog-source';
+export { formatTranslation } from './catalog';

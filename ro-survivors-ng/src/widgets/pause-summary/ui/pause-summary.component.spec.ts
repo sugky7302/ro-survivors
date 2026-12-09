@@ -84,8 +84,8 @@ describe('PauseSummaryComponent', () => {
       ],
       lootCards: [{ icon: 'assets/cards/4001.png', title: 'Poring Card', quality: 3 }],
       dps: [
-        { name: 'Bash', damage: 500, dps: 50, ratio: 0.625 },
-        { name: 'Magnum Break', damage: 300, dps: 30, ratio: 0.375 },
+        { name: 'skill.bash.name', damage: 500, dps: 50, ratio: 0.625 },
+        { name: 'skill.magnum.name', damage: 300, dps: 30, ratio: 0.375 },
       ],
       totalDamage: 800,
     }));
@@ -161,8 +161,8 @@ describe('PauseSummaryComponent', () => {
   it('DPS 列的技能名稱依語系翻譯，並依原作規則套用深藍／中藍條色與命中字尾', async () => {
     const root = await render(summary({
       dps: [
-        { name: 'Ataque: Espada', damage: 1850, dps: 30, ratio: 0.67, part: 'Golpe', isBasic: true },
-        { name: 'Bash', damage: 920, dps: 16, ratio: 0.33, part: 'Sangrado' },
+        { name: 'battle.dataLabel.attackSwordX3456387e', damage: 1850, dps: 30, ratio: 0.67, part: 'Golpe', isBasic: true },
+        { name: 'skill.bash.name', damage: 920, dps: 16, ratio: 0.33, part: 'Sangrado' },
       ],
       totalDamage: 2770,
     }), 'zh-TW');

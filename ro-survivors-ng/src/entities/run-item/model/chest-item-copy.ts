@@ -9,11 +9,11 @@ import { resolveRunItemIconUrl } from '@shared/lib/assets';
 // 原作 main 的 uf 與 soul_linker 的 cm。普通卡採用中性色膠囊與白底。
 
 const categories = {
-  potion: 'Poción',
-  elixir: 'Elixir',
-  blessing: 'Bendición',
-  dish: 'Plato',
-  deity: 'Artefacto',
+  potion: 'battle.ui.potion',
+  elixir: 'battle.ui.elixir',
+  blessing: 'battle.ui.blessing',
+  dish: 'battle.ui.dish',
+  deity: 'battle.ui.artifact',
 } as const;
 
 /** 原作五類寶箱道具的槽位。 */

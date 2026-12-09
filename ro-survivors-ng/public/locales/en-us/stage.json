@@ -18,47 +18,6 @@
     "name": "Goblin Throne",
     "place": "Geffen Hills"
   },
-  "legacyA": {
-    "aDistancia": "Ranged",
-    "aunPorDescubrir": "Yet to be discovered"
-  },
-  "legacyB": {
-    "botinDeLosJefes": "Boss loot"
-  },
-  "legacyD": {
-    "dano": "Damage",
-    "debilA": "Weak to"
-  },
-  "legacyE": {
-    "exp": "EXP",
-    "expediciones": "Expeditions"
-  },
-  "legacyG": {
-    "gearscoreMinTienesGs": "Gearscore {min} (you have {gs})"
-  },
-  "legacyH": {
-    "historia": "Story",
-    "hp": "HP"
-  },
-  "legacyJ": {
-    "jobLvNTienesLv": "Job Lv {n} (you have {lv})"
-  },
-  "legacyN": {
-    "nadaDeEquipoNiCarta": "No equipment or card.",
-    "noSeMueve": "Does not move",
-    "nuevo": "New!"
-  },
-  "legacyR": {
-    "requisitos": "Requirements",
-    "resiste": "Resists"
-  },
-  "legacyS": {
-    "saltarHistoria": "Skip story",
-    "superaLaHistoria": "Clear the story"
-  },
-  "legacyV": {
-    "venceAMvp": "Defeat {mvp}"
-  },
   "louyang": {
     "name": "Lantern Festival",
     "place": "Louyang"
@@ -158,5 +117,16 @@
     "name": "Deep Tide Rift",
     "place": "Deep Tide Waters",
     "description": "Cross the shifting currents and defeat the Deep Tide Lord."
+  },
+  "difficulty": {
+    "title": "Difficulty",
+    "loot": "Loot",
+    "pace": "Rhythm",
+    "pickerTime": "Time to pick a card",
+    "bankedLevels": "Saved-up level-ups",
+    "easy": "Easy mode",
+    "cancel": "Cancel",
+    "depart": "Set out",
+    "save": "Save"
   }
 }

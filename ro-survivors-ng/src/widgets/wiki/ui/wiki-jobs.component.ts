@@ -10,9 +10,9 @@ import { localeKeySegment, TranslatePipe, TranslateService } from '@shared/lib/i
 import { WikiSliderComponent } from './wiki-slider.component';
 
 const SCALING_LABELS = {
-  melee: 'Cuerpo a cuerpo · STR',
-  ranged: 'A distancia · DEX',
-  magic: 'Mágico · INT',
+  melee: 'wiki.jobScaling.melee',
+  ranged: 'wiki.jobScaling.ranged',
+  magic: 'wiki.jobScaling.magic',
 } as const;
 const FIRST_JOBS = getFirstJobs().filter(({ tier }) => tier !== 'extended');
 const SECOND_JOBS = FIRST_JOBS.flatMap((job) => getSecondJobs(job.id));

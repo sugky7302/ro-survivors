@@ -1,15 +1,13 @@
 import data from '../data/rarity.data.json';
 import type { z } from 'zod';
 import type schema from './rarity.schema';
-import legacySources from '../../../../public/locales/en-us/equipment.json';
-import { restoreCatalogSource } from '@shared/lib/i18n';
 import { qualityColors } from '@shared/lib/quality-colors';
 import type { RarityDefinition } from './rarity.schema';
 
 /** 建置時驗證的靜態資料型別。 */
 type Catalog = z.infer<typeof schema>['catalog'];
 
-const catalog = restoreCatalogSource(data.catalog as unknown as Catalog, 'equipment', legacySources);
+const catalog = data.catalog as unknown as Catalog;
 
 export const EQUIPMENT_SLOTS = catalog.EQUIPMENT_SLOTS;
 export const TWO_HANDED_WEAPON_TYPES: ReadonlySet<string> = new Set(catalog.TWO_HANDED_WEAPON_TYPES);

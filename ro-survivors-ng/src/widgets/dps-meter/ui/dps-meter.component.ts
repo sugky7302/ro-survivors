@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
-import { BattleLabelPipe, TranslatePipe } from '@shared/lib/i18n';
+import { TranslatePipe } from '@shared/lib/i18n';
 import { RoWindowComponent } from '@shared/ui';
 import {
   computeDpsBarStyle,
@@ -26,7 +26,7 @@ interface DpsRowModel {
 /** 即時 DPS 面板：對齊原作 `gR` / `fC` / `SR`，顯示各來源傷害、DPS、相對百分比與懸停最高單擊詳情。 */
 @Component({
   selector: 'dps-meter',
-  imports: [TranslatePipe, BattleLabelPipe, RoWindowComponent],
+  imports: [TranslatePipe, RoWindowComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ro-window [windowTitle]="'battle.damage.title' | translate" [padded]="false">
@@ -52,7 +52,7 @@ interface DpsRowModel {
                   [style.background]="row.bar.background"
                 ></div>
                 <span class="dps-name">
-                  {{ row.rank }}. {{ row.entry.skillKey | battleLabel }}@if (row.entry.part) { · {{ row.entry.part | battleLabel }}}
+                  {{ row.rank }}. {{ row.entry.skillKey | translate }}@if (row.entry.part) { · {{ row.entry.part | translate }}}
                 </span>
                 <span class="dps-val">
                   @if (row.compactDps !== null) {
@@ -76,7 +76,7 @@ interface DpsRowModel {
             <div class="dps-detail" data-testid="dps-detail" role="tooltip">
               <div class="dps-detail-head">
                 <b>
-                  {{ detail.entry.skillKey | battleLabel }}@if (detail.entry.part) { · {{ detail.entry.part | battleLabel }}}
+                  {{ detail.entry.skillKey | translate }}@if (detail.entry.part) { · {{ detail.entry.part | translate }}}
                 </b>
               </div>
               <div class="dps-detail-rows">

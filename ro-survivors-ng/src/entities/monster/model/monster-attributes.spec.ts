@@ -83,10 +83,10 @@ describe('怪物屬性、種族與體型資料完整性（擴充內容 E1）', (
     expect(Object.keys(ELEMENT_LABEL_KEYS)).toEqual([...MONSTER_ELEMENTS]);
     expect(Object.keys(RACE_LABEL_KEYS)).toEqual([...MONSTER_RACES]);
     expect(Object.keys(SIZE_LABEL_KEYS)).toEqual([...MONSTER_SIZES]);
-    expect(ELEMENT_LABEL_KEYS.neutral).toBe('Neutro');
-    expect(ELEMENT_LABEL_KEYS.ghost).toBe('Fantasma');
-    expect(RACE_LABEL_KEYS.demihuman).toBe('Semihumano');
-    expect(SIZE_LABEL_KEYS.large).toBe('Grande');
+    expect(ELEMENT_LABEL_KEYS.neutral).toBe('monster.attribute.element.neutral');
+    expect(ELEMENT_LABEL_KEYS.ghost).toBe('monster.attribute.element.ghost');
+    expect(RACE_LABEL_KEYS.demihuman).toBe('monster.attribute.race.demihuman');
+    expect(SIZE_LABEL_KEYS.large).toBe('monster.attribute.size.large');
   });
 
   it('非擴充模式 getOriginalMonsterAttributes 忽略原作 jr 未收錄的 ink_snake／ink_serpent 並支援 _t 後綴繼承', () => {

@@ -12,7 +12,7 @@ function view(): BattleHudView {
     hp: 50, maxHp: 100, exp: 25, expNext: 100, level: 3,
     elapsedMs: 65000, kills: 12, combo: 7, banking: false, bankCount: 0,
     playerName: 'QA', jobLabel: 'Espadachín', minimap: null,
-    skills: [{ id: 'bash', nameKey: 'Bash', icon: '', cooldownMs: 500, maxCooldownMs: 1000 }],
+    skills: [{ id: 'bash', nameKey: 'skill.bash.name', icon: '', cooldownMs: 500, maxCooldownMs: 1000 }],
   };
 }
 
@@ -89,18 +89,18 @@ describe('BattleHudComponent 戰鬥狀態', () => {
   it('df() 依六個固定槽位順序顯示品質、+等級、空格與鎖定說明', async () => {
     const runItemSlotViews: RunItemSlotHudView[] = [
       {
-        ...emptySlot('potion', 'Poción'), state: 'filled', itemId: 'potion',
+        ...emptySlot('potion', 'battle.ui.potion'), state: 'filled', itemId: 'potion',
         icon: 'assets/items/501.png', quality: 3, qualityCls: 'r3', level: 2,
       },
-      emptySlot('elixir', 'Elixir'),
+      emptySlot('elixir', 'battle.ui.elixir'),
       {
-        ...emptySlot('blessing', 'Bendición'), state: 'filled', itemId: 'blessing',
+        ...emptySlot('blessing', 'battle.ui.blessing'), state: 'filled', itemId: 'blessing',
         icon: 'assets/items/656.png', quality: 1, qualityCls: 'r1',
       },
-      emptySlot('dish', 'Plato'),
-      emptySlot('deity', 'Artefacto'),
+      emptySlot('dish', 'battle.ui.dish'),
+      emptySlot('deity', 'battle.ui.artifact'),
       {
-        ...emptySlot('skill', 'Deity: se elige al llegar a Nv {n}'),
+        ...emptySlot('skill', 'battle.ui.deityChosenOnReachingLvN'),
         state: 'locked', nameArgs: { n: 20 },
       },
     ];
@@ -131,9 +131,9 @@ describe('BattleHudComponent 戰鬥狀態', () => {
 
   it('df() 的待選神祇槽顯示可按的 !，按一下輸出 pickDeity，隱藏時移除整格', async () => {
     const pendingSlot: RunItemSlotHudView = {
-      ...emptySlot('skill', 'Elige tu Deity'), state: 'pending',
+      ...emptySlot('skill', 'skill.picker.chooseDeity'), state: 'pending',
     };
-    const baseSlots = [emptySlot('potion', 'Poción')];
+    const baseSlots = [emptySlot('potion', 'battle.ui.potion')];
     const fixture = await render({ runItemSlotViews: [...baseSlots, pendingSlot] });
     await TestBed.inject(TranslateService).setLocale('zh-TW');
     await TestBed.inject(TranslateService).preloadDomains(['battle', 'hud', 'skill', 'monster', 'equipment']);
@@ -210,11 +210,11 @@ describe('BattleHudComponent 戰鬥狀態', () => {
 
   it('原作 jx=6：超過六個頭目時顯示五條血條與其餘頭目數', async () => {
     const bosses: NonNullable<BattleHudView['bosses']> = [
-      { id: 1, nameKey: 'Mastering', tier: 'mvp', hp: 71, maxHp: 100 },
-      { id: 2, nameKey: 'Poring', tier: 'mini', hp: 25, maxHp: 50 },
-      { id: 3, nameKey: 'Poring', tier: 'mini', hp: 10, maxHp: 50 },
+      { id: 1, nameKey: 'monster.mastering.name', tier: 'mvp', hp: 71, maxHp: 100 },
+      { id: 2, nameKey: 'monster.poring.name', tier: 'mini', hp: 25, maxHp: 50 },
+      { id: 3, nameKey: 'monster.poring.name', tier: 'mini', hp: 10, maxHp: 50 },
       ...Array.from({ length: 4 }, (_, i) => (
-        { id: i + 4, nameKey: 'Poring', tier: 'mini' as const, hp: 50, maxHp: 50 }
+        { id: i + 4, nameKey: 'monster.poring.name', tier: 'mini' as const, hp: 50, maxHp: 50 }
       )),
     ];
     const fixture = await render({ bosses });
@@ -286,7 +286,7 @@ describe('BattleHudComponent 戰鬥狀態', () => {
       maxSkills: 4,
       dpsOpen: true,
       playerBar: { x: 640, y: 420, scale: 1.2, hpRatio: 0.2 },
-      runItemSlotViews: [emptySlot('potion', 'Poción')],
+      runItemSlotViews: [emptySlot('potion', 'battle.ui.potion')],
       minimap: {
         width: 12800, height: 12800, playerX: 6400, playerY: 6400, facingX: 0, facingY: 1,
         imageUrl: '', areaName: '普隆德拉原野', coordX: 200, coordY: 200, dots: [], chests: [],
@@ -317,7 +317,7 @@ describe('BattleHudComponent 戰鬥狀態', () => {
     const fixture = await render({
       skills: [
         { id: 'atk_sword', nameKey: 'Ataque', icon: '', cooldownMs: 150, maxCooldownMs: 900, isBasic: true, level: 1 },
-        { id: 'bash', nameKey: 'Bash', icon: '', cooldownMs: 950, maxCooldownMs: 3000, isBasic: false, level: 2 },
+        { id: 'bash', nameKey: 'skill.bash.name', icon: '', cooldownMs: 950, maxCooldownMs: 3000, isBasic: false, level: 2 },
       ],
     });
     const root: HTMLElement = fixture.nativeElement;
@@ -338,8 +338,8 @@ describe('BattleHudComponent 戰鬥狀態', () => {
 
     const fixture = await render({
       playerStatuses: [
-        { id: 'poison', labelKey: 'Envenenado', remainingSec: 4.25 },
-        { id: 'curse', labelKey: 'Maldito', remainingSec: 3.1 },
+        { id: 'poison', labelKey: 'hud.status.poison', remainingSec: 4.25 },
+        { id: 'curse', labelKey: 'hud.status.curse', remainingSec: 3.1 },
       ],
     });
     const translate = TestBed.inject(TranslateService);

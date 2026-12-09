@@ -5303,45 +5303,6 @@
       "1": "怪物互擊會終結 HP 低於 20% 的非頭目敵人."
     }
   },
-  "legacyA": {
-    "aprendeUnaSkill": "學會技能",
-    "arbolesDeTalentos": "天賦樹"
-  },
-  "legacyC": {
-    "cadaClaseTiene3RamasLasFilasSeAbrenCadaNPuntos": "每個職業有 3 個分支；在分支中每投入 {n} 點就開啟下一排。",
-    "clicEnUnTalentoParaPonerUnPuntoClicDerechoOElM": "點擊天賦加一點；按右鍵（或切換到「減點」）可收回。"
-  },
-  "legacyE": {
-    "elNumeroRangosDelTalento": "數字：天賦等級",
-    "enDesarrollo": "開發中"
-  },
-  "legacyL": {
-    "losTalentosDeTodasLasClasesTalComoEstanAhoraEn": "各職業的天賦，與遊戲當前版本完全相同。將滑鼠移到（或點擊）天賦或技能上查看效果。"
-  },
-  "legacyNumber": {
-    "50PuntosDeTalentoUnoPorCadaJobLvRepartidosComo": "50 天賦點數（每職業等級一點），可自由分配到三個分支。"
-  },
-  "legacyP": {
-    "ponerPuntos": "加點",
-    "puntosNMax": "點數：{n}/{max}"
-  },
-  "legacyQ": {
-    "quitarPuntos": "減點"
-  },
-  "legacyR": {
-    "reiniciarTalentos": "重置天賦"
-  },
-  "legacyS": {
-    "sin2ndJobPorAhora": "尚無二轉",
-    "soloConCiertasArmas": "僅限特定武器"
-  },
-  "legacyT": {
-    "talentoFinal": "最終天賦"
-  },
-  "legacyV": {
-    "vieneDeBaseCuyoArbolConserva50PuntosAlSubirEli": "由{base}轉職而來並保留其天賦樹（50 點）。轉職時從這三個分支中<b>只選一個</b>作為專精，並在那裡投入 50 點：會加入它的 2 個技能。所有二轉職業仍在開發中，可能會變動。",
-    "volverAlJuego": "返回遊戲"
-  },
   "mage0Combustion": {
     "name": "燃燒",
     "description": {

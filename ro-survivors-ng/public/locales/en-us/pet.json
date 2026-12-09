@@ -1,40 +1,4 @@
 {
-  "legacyA": {
-    "accesorios": "Accessories",
-    "alSalirDelHuevoNeutral": "When hatched (Neutral)"
-  },
-  "legacyB": {
-    "bloqueado": "Locked",
-    "bonusDelPetM": "Pet bonus ×{m}"
-  },
-  "legacyC": {
-    "cuidadoraDePets": "Pet Keeper"
-  },
-  "legacyE": {
-    "evolucionar": "Evolve",
-    "evoluciones": "Evolutions"
-  },
-  "legacyH": {
-    "haNacidoPetLlevaloDesdeLaPestanaPetsDelPersona": "{pet} is born! Take it along from the character’s Pets tab."
-  },
-  "legacyI": {
-    "intimidad": "Intimacy"
-  },
-  "legacyL": {
-    "listoParaEvolucionar": "Ready to evolve!"
-  },
-  "legacyN": {
-    "necesitasAPet": "You need {pet}."
-  },
-  "legacyP": {
-    "petTieneQueEstarEnCordialNMin": "{pet} must be Cordial ({n}/{min}).",
-    "petTieneQueEstarEnLeal": "{pet} must be Loyal.",
-    "petYaLlevaSuAcc": "{pet} is now wearing its {acc}!",
-    "puestoBonusM": "Worn: bonus ×{m}"
-  },
-  "legacyY": {
-    "yaLoTienes": "You already have it."
-  },
   "training": {
     "categories": "Pet skill categories",
     "crystal": {

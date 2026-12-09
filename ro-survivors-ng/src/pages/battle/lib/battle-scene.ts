@@ -46,6 +46,7 @@ import { BattleHitFeedback, isDirectMonsterHit, type MonsterImpactPose } from '.
 import { BattleHitSparks, monsterFlashUniform } from './battle-hit-sparks';
 import { compositeMonsterTint, MonsterGroundAura } from './monster-ground-aura';
 import { BattleCastBars } from './battle-cast-bars';
+import { bossAttackLabelKey } from '../model/boss-attacks/label';
 import { BattleCastVisuals } from './battle-cast-visuals';
 import { BossWarningMaterial } from './boss-warning-material';
 import { createRodProjectileTexture } from './rod-projectile';
@@ -60,7 +61,7 @@ import { MoonBellVisual } from './moon-bell-visual';
 import { MonsterHpOverlay, monsterHpStyle, type MonsterHpAnchor, type MonsterHpSample } from './monster-hp-overlay';
 import { hasPlayerImpact, playerImpactPose } from './player-hit-feedback';
 import type { CharacterLook } from '@entities/character';
-import { monsterNameKey, spanishTranslator, type Translator } from '@shared/lib/i18n';
+import { formatTranslation, type Translator } from '@shared/lib/i18n';
 import {
   BattlePhase,
   BattlePickupKind,
@@ -556,7 +557,7 @@ export class BattleScene {
     monsterId?: number;
   }> = [];
   /** 泡泡文字翻譯器（頁面可覆寫為目前語系）。 */
-  translator: Translator = spanishTranslator;
+  translator: Translator = formatTranslation;
   private readonly storyMarkers: THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial>[] = [];
   private cameraYaw = 0;
   private targetYaw = 0;
@@ -2020,7 +2021,7 @@ export class BattleScene {
         this.spawnSpeechBubble(event.x, event.y, event.textKey, event.durationMs ?? 1600, event.fadeMs ?? 300);
       } else if (event.type === 'boss_cast') {
         const boss = state.monsters.find((monster) => monster.id === event.monsterId);
-        if (boss) this.spawnSpeechBubble(boss.x, boss.y, event.nameKey, 1400, 300, boss);
+        if (boss) this.spawnSpeechBubble(boss.x, boss.y, bossAttackLabelKey(event.nameKey), 1400, 300, boss);
       } else if (event.type === 'boss_area_fx') {
         const { color, durationMs } = BOSS_AREA_FX[event.style];
         const mesh = new THREE.Mesh(bossAreaGeometry(event.area), new THREE.MeshBasicMaterial({
@@ -2109,7 +2110,7 @@ export class BattleScene {
   private spawnSpeechBubble(
     x: number, y: number, textKey: string, durationMs: number, fadeMs: number, boss?: BattleMonsterState,
   ): void {
-    const text = boss ? `${this.translator(monsterNameKey(boss.name))}: ${this.translator(textKey)}!!` : this.translator(textKey);
+    const text = boss ? `${this.translator(boss.name)}: ${this.translator(textKey)}!!` : this.translator(textKey);
     const canvas = document.createElement('canvas');
     const context = canvas.getContext('2d');
     if (!context) return;

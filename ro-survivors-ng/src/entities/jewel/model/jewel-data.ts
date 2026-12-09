@@ -1,13 +1,11 @@
 import data from '../data/jewels.data.json';
 import type { z } from 'zod';
 import type schema from './jewels.schema';
-import legacySources from '../../../../public/locales/en-us/equipment.json';
-import { restoreCatalogSource } from '@shared/lib/i18n';
 
 /** 建置時驗證的靜態資料型別。 */
 type Catalog = z.infer<typeof schema>['catalog'];
 
-const catalog = restoreCatalogSource(data.catalog as unknown as Catalog, 'equipment', legacySources);
+const catalog = data.catalog as unknown as Catalog;
 
 export const JEWEL_COLORS = catalog.JEWEL_COLORS;
 export const JEWEL_MIN_ITEM_TIER = catalog.JEWEL_MIN_ITEM_TIER;

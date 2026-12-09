@@ -5303,45 +5303,6 @@
       "1": "Impacto de Tyr remata a los enemigos que no son jefes y se quedan por debajo del 20% de vida."
     }
   },
-  "legacyA": {
-    "aprendeUnaSkill": "Aprende uma habilidade",
-    "arbolesDeTalentos": "Árvores de talentos"
-  },
-  "legacyC": {
-    "cadaClaseTiene3RamasLasFilasSeAbrenCadaNPuntos": "Cada classe tem 3 ramos; as fileiras se abrem a cada {n} pontos postos no ramo.",
-    "clicEnUnTalentoParaPonerUnPuntoClicDerechoOElM": "Clique num talento para pôr um ponto; clique direito (ou o modo Tirar pontos) para tirá-lo."
-  },
-  "legacyE": {
-    "elNumeroRangosDelTalento": "O número: graus do talento",
-    "enDesarrollo": "Em desenvolvimento"
-  },
-  "legacyL": {
-    "losTalentosDeTodasLasClasesTalComoEstanAhoraEn": "Os talentos de todas as classes, do jeito que estão agora no jogo. Passe o mouse (ou toque) num talento ou habilidade para ver o que faz."
-  },
-  "legacyNumber": {
-    "50PuntosDeTalentoUnoPorCadaJobLvRepartidosComo": "50 pontos de talento (um por Nv de Classe), distribuídos como quiser entre os três ramos."
-  },
-  "legacyP": {
-    "ponerPuntos": "Pôr pontos",
-    "puntosNMax": "Pontos: {n}/{max}"
-  },
-  "legacyQ": {
-    "quitarPuntos": "Tirar pontos"
-  },
-  "legacyR": {
-    "reiniciarTalentos": "Redefinir talentos"
-  },
-  "legacyS": {
-    "sin2ndJobPorAhora": "Sem segunda classe por enquanto",
-    "soloConCiertasArmas": "Só com certas armas"
-  },
-  "legacyT": {
-    "talentoFinal": "Talento final"
-  },
-  "legacyV": {
-    "vieneDeBaseCuyoArbolConserva50PuntosAlSubirEli": "Vem de {base}, cuja árvore mantém (50 pontos). Ao promover, você escolhe <b>um só</b> destes três ramos como especialização e põe nele os 50 pontos: ganha as 2 habilidades dele. Cada segunda classe ainda está em desenvolvimento e pode mudar.",
-    "volverAlJuego": "Voltar ao jogo"
-  },
   "mage0Combustion": {
     "name": "Combustão",
     "description": {

@@ -20,6 +20,7 @@ describe('picker-chest-copy E4 擴充料理圖示與五語系文案', () => {
   it('5 種 E4 道具於五種語系皆輸出完整翻譯與品質數值', async () => {
     TestBed.resetTestingModule();
     const i18n = TestBed.inject(TranslateService);
+    await i18n.preloadDomains(['equipment']);
     const locales = ['zh-TW', 'en', 'es', 'ja', 'pt-BR'] as const;
     const translate: Translator = (key, args) => i18n.translate(key, args);
 

@@ -27,11 +27,11 @@
         <div class="sockets">
           @for (slot of bar.filled; track slot.id) {
             <span class="skill-slot" [class.basic]="slot.isBasic" [class.passive]="slot.isPassive"
-              tabindex="0" [attr.aria-label]="slot.nameKey | battleLabel"
+              tabindex="0" [attr.aria-label]="slot.nameKey | translate"
               [roSkillTooltip]="{ id: slot.id, nameKey: slot.nameKey, icon: iconUrl(slot.icon), level: slot.level, rows: slot.rows }"
               tooltipPlacement="above">
               @if (slot.icon) {
-                <img [src]="iconUrl(slot.icon)" [alt]="slot.nameKey | battleLabel" />
+                <img [src]="iconUrl(slot.icon)" [alt]="slot.nameKey | translate" />
               }
               <small class="lvl">{{ slot.level }}</small>
             </span>
@@ -53,19 +53,19 @@
           @for (slot of bar.slots; track slot.slot) {
             @if (slot.state === 'pending') {
               <button type="button" class="run-slot empty pending"
-                [title]="slot.nameKey | battleLabel: slot.nameArgs"
-                [attr.aria-label]="slot.nameKey | battleLabel: slot.nameArgs"
+                [title]="slot.nameKey | translate: slot.nameArgs"
+                [attr.aria-label]="slot.nameKey | translate: slot.nameArgs"
                 (click)="deitySlot.emit()"><span aria-hidden="true">!</span></button>
             } @else {
               <span class="run-slot" [class.empty]="slot.state !== 'filled'" [class.locked]="slot.state === 'locked'"
-                [attr.title]="slot.state === 'filled' ? null : (slot.nameKey | battleLabel: slot.nameArgs)"
+                [attr.title]="slot.state === 'filled' ? null : (slot.nameKey | translate: slot.nameArgs)"
                 [attr.tabindex]="slot.state === 'filled' ? 0 : null"
-                [attr.aria-label]="slot.nameKey | battleLabel: slot.nameArgs"
+                [attr.aria-label]="slot.nameKey | translate: slot.nameArgs"
                 [roQualityTooltip]="slot.tooltip ?? null" [attr.data-quality]="slot.quality">
                 @switch (slot.state) {
                   @case ('filled') {
                     @if (slot.icon) {
-                      <img [src]="iconUrl(slot.icon)" [alt]="slot.nameKey | battleLabel: slot.nameArgs" />
+                      <img [src]="iconUrl(slot.icon)" [alt]="slot.nameKey | translate: slot.nameArgs" />
                     }
                     <span class="run-refine">+{{ slot.level ?? 0 }}</span>
                   }
@@ -100,10 +100,10 @@
               [roQualityTooltip]="card.tooltip" [qualityTooltipTouchSelect]="true" (click)="pick(index)">
               <kbd class="pk-key" aria-hidden="true">{{ index + 1 }}</kbd>
               @if (card.badgeKey; as badge) {
-                <span class="pk-badge quality-badge">{{ badge | battleLabel }}</span>
+                <span class="pk-badge quality-badge">{{ badge | translate }}</span>
               }
               @if (card.freshKey; as fresh) {
-                <span class="pk-ribbon"><span>{{ fresh | battleLabel }}</span></span>
+                <span class="pk-ribbon"><span>{{ fresh | translate }}</span></span>
               }
               @if (card.icon) {
                 <span class="pk-art"><img [src]="iconUrl(card.icon)" alt="" /></span>

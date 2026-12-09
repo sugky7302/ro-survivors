@@ -237,7 +237,7 @@ describe('collectExpandedCardModifiers 擴充卡片收集與開關隔離', () =>
         statusId: 'sleep',
         chance: 0.05,
         expanded: true,
-        text: '+5% de probabilidad de dormir al golpear',
+        text: 'card.4024.expandedEffect.1',
       },
     ]);
     expect(getOriginalCardExpandedStatusInflicts(4024, true)).toHaveLength(1);

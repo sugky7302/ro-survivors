@@ -108,16 +108,16 @@ export function getOriginalElementResistance(defenseElement: MonsterElement): Mo
  * - 標題鍵：`'Elemento'`
  */
 export const ELEMENT_LABEL_KEYS: Readonly<Record<MonsterElement, string>> = {
-  neutral: 'Neutro',
-  water: 'Agua',
-  earth: 'Tierra',
-  fire: 'Fuego',
-  wind: 'Viento',
-  poison: 'Veneno',
-  holy: 'Sagrado',
-  shadow: 'Sombra',
-  ghost: 'Fantasma',
-  undead: 'No muerto',
+  neutral: 'monster.attribute.element.neutral',
+  water: 'monster.attribute.element.water',
+  earth: 'monster.attribute.element.earth',
+  fire: 'monster.attribute.element.fire',
+  wind: 'monster.attribute.element.wind',
+  poison: 'monster.attribute.element.poison',
+  holy: 'monster.attribute.element.holy',
+  shadow: 'monster.attribute.element.shadow',
+  ghost: 'monster.attribute.element.ghost',
+  undead: 'monster.attribute.element.undead',
 };
 
 /**
@@ -125,16 +125,16 @@ export const ELEMENT_LABEL_KEYS: Readonly<Record<MonsterElement, string>> = {
  * - 標題鍵：`'Raza'`
  */
 export const RACE_LABEL_KEYS: Readonly<Record<MonsterRace, string>> = {
-  formless: 'Amorfo',
-  undead: 'No muerto',
-  brute: 'Bestia',
-  plant: 'Planta',
-  insect: 'Insecto',
-  fish: 'Pez',
-  demon: 'Demonio',
-  demihuman: 'Semihumano',
-  angel: 'Ángel',
-  dragon: 'Dragón',
+  formless: 'monster.attribute.race.formless',
+  undead: 'monster.attribute.race.undead',
+  brute: 'monster.attribute.race.brute',
+  plant: 'monster.attribute.race.plant',
+  insect: 'monster.attribute.race.insect',
+  fish: 'monster.attribute.race.fish',
+  demon: 'monster.attribute.race.demon',
+  demihuman: 'monster.attribute.race.demihuman',
+  angel: 'monster.attribute.race.angel',
+  dragon: 'monster.attribute.race.dragon',
 };
 
 /**
@@ -142,7 +142,7 @@ export const RACE_LABEL_KEYS: Readonly<Record<MonsterRace, string>> = {
  * - 標題鍵：`'Tamaño'`
  */
 export const SIZE_LABEL_KEYS: Readonly<Record<MonsterSize, string>> = {
-  small: 'Pequeño',
-  medium: 'Mediano',
-  large: 'Grande',
+  small: 'monster.attribute.size.small',
+  medium: 'monster.attribute.size.medium',
+  large: 'monster.attribute.size.large',
 };

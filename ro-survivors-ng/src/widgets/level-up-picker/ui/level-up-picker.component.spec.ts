@@ -14,13 +14,13 @@ function picker(): PickerView {
     level: 2,
     skillSlots: {
       jobRank: 1,
-      basic: { id: 'atk_sword', nameKey: 'Basic Attack', icon: 'basic_attack', level: 1 },
+      basic: { id: 'atk_sword', nameKey: 'skill.picker.basicAttack', icon: 'basic_attack', level: 1 },
       learned: [],
     },
     choices: [
-      { id: 'new:bash', titleKey: 'Bash', descriptionKey: '¡NUEVA!', icon: 'sm_bash' },
-      { id: 'up:magnum:damage', titleKey: 'Magnum Break', descriptionKey: 'Nv {n}', badgeKey: 'Mejora', icon: 'sm_magnum', lines: ['+3% 傷害'] },
-      { id: 'heal:potion', titleKey: 'Carne', descriptionKey: 'Recupera 50 HP.', icon: '' },
+      { id: 'new:bash', titleKey: 'skill.bash.name', descriptionKey: 'skill.picker.newSkill', icon: 'sm_bash' },
+      { id: 'up:magnum:damage', titleKey: 'skill.magnum.name', descriptionKey: 'skill.legacyN.nvN', badgeKey: 'skill.picker.upgrade', icon: 'sm_magnum', lines: ['+3% 傷害'] },
+      { id: 'heal:potion', titleKey: 'skill.picker.meat', descriptionKey: 'battle.ui.restores50Hp', icon: '' },
     ],
     rerollsLeft: 0,
     banishesLeft: 0,
@@ -36,18 +36,18 @@ function chestPicker(): PickerView {
     chestSlots: {
       capacity: 6,
       entries: [
-        { slot: 'potion', state: 'empty', nameKey: 'Poción' },
-        { slot: 'elixir', state: 'empty', nameKey: 'Elixir' },
-        { slot: 'blessing', state: 'empty', nameKey: 'Bendición' },
-        { slot: 'dish', state: 'empty', nameKey: 'Plato' },
-        { slot: 'deity', state: 'empty', nameKey: 'Artefacto' },
-        { slot: 'skill', state: 'locked', nameKey: 'Deity: se elige al llegar a Nv {n}', nameArgs: { n: 20 } },
+        { slot: 'potion', state: 'empty', nameKey: 'battle.ui.potion' },
+        { slot: 'elixir', state: 'empty', nameKey: 'battle.ui.elixir' },
+        { slot: 'blessing', state: 'empty', nameKey: 'battle.ui.blessing' },
+        { slot: 'dish', state: 'empty', nameKey: 'battle.ui.dish' },
+        { slot: 'deity', state: 'empty', nameKey: 'battle.ui.artifact' },
+        { slot: 'skill', state: 'locked', nameKey: 'battle.ui.deityChosenOnReachingLvN', nameArgs: { n: 20 } },
       ],
     },
     choices: [
-      { id: 'run_item:p_dmg:0', titleKey: 'Poción de daño', descriptionKey: 'potion', descriptionArgs: { value: 0.18 }, icon: '657', rarity: 0 },
-      { id: 'run_item:b_reach:3', titleKey: 'Bendición de alcance', descriptionKey: 'blessing', descriptionArgs: { value: 0.18 }, icon: '686', rarity: 3 },
-      { id: 'run_item:d_vit:0', titleKey: 'Plato de VIT', descriptionKey: 'dish', descriptionArgs: { value: 1 }, icon: '12207', rarity: 0 },
+      { id: 'run_item:p_dmg:0', titleKey: 'battle.dataLabel.damagePotionXf5a6e102', descriptionKey: 'potion', descriptionArgs: { value: 0.18 }, icon: '657', rarity: 0 },
+      { id: 'run_item:b_reach:3', titleKey: 'battle.dataLabel.blessingOfReachX021001f9', descriptionKey: 'blessing', descriptionArgs: { value: 0.18 }, icon: '686', rarity: 3 },
+      { id: 'run_item:d_vit:0', titleKey: 'battle.dataLabel.vitDishX026a8379', descriptionKey: 'dish', descriptionArgs: { value: 1 }, icon: '12207', rarity: 0 },
     ],
   };
 }
@@ -127,7 +127,7 @@ describe('LevelUpPickerComponent', () => {
     const emptySlots = () => Array.from(root.querySelectorAll('.skill-slot.empty'), (slot) => slot.textContent?.trim());
     expect(emptySlots()).toEqual(Array.from({ length: RUN_SKILL_SLOTS[1] }, () => '+'));
 
-    const bash = { id: 'bash', nameKey: 'Bash', icon: 'sm_bash', level: 2 };
+    const bash = { id: 'bash', nameKey: 'skill.bash.name', icon: 'sm_bash', level: 2 };
     fixture.componentRef.setInput('picker', {
       ...view, skillSlots: { jobRank: 1, basic: view.skillSlots?.basic, learned: [bash] },
     });
@@ -137,7 +137,7 @@ describe('LevelUpPickerComponent', () => {
     expect(emptySlots()).toHaveLength(RUN_SKILL_SLOTS[1] - 1);
 
     const learned = Array.from({ length: RUN_SKILL_SLOTS[2] }, (_, index) => ({
-      id: `skill-${index}`, nameKey: 'Bash', icon: 'sm_bash', level: 2, isPassive: index === 0,
+      id: `skill-${index}`, nameKey: 'skill.bash.name', icon: 'sm_bash', level: 2, isPassive: index === 0,
     }));
     fixture.componentRef.setInput('picker', { ...view, skillSlots: { jobRank: 2, learned } });
     fixture.detectChanges();
@@ -180,12 +180,12 @@ describe('LevelUpPickerComponent', () => {
 
   it('五種語系的新學箭術卡使用更新後的共用技能說明', async () => {
     const bolts = [
-      { id: 'firebolt', name: 'Fire Bolt' },
-      { id: 'coldbolt', name: 'Cold Bolt' },
-      { id: 'lightning', name: 'Lightning Bolt' },
+      { id: 'firebolt', name: 'skill.firebolt.name' },
+      { id: 'coldbolt', name: 'skill.coldbolt.name' },
+      { id: 'lightning', name: 'skill.lightning.name' },
     ];
     const choices = bolts.map(({ id, name }) => ({
-      id: 'new:' + id, titleKey: name, descriptionKey: '¡NUEVA!', icon: id,
+      id: 'new:' + id, titleKey: name, descriptionKey: 'skill.picker.newSkill', icon: id,
     }));
     const { fixture, root } = await openPicker({ ...picker(), choices });
     const i18n = TestBed.inject(TranslateService);
@@ -388,9 +388,9 @@ describe('LevelUpPickerComponent', () => {
 
     const entries = view.chestSlots!.entries.map((slot) => {
       if (slot.slot === 'potion') {
-        return { ...slot, state: 'filled' as const, itemId: 'p_dmg', nameKey: 'Poción de daño', icon: '657', quality: 1, level: 0, values: [0.18] };
+        return { ...slot, state: 'filled' as const, itemId: 'p_dmg', nameKey: 'battle.dataLabel.damagePotionXf5a6e102', icon: '657', quality: 1, level: 0, values: [0.18] };
       }
-      return slot.slot === 'skill' ? { ...slot, state: 'pending' as const, nameKey: 'Elige tu Deity' } : slot;
+      return slot.slot === 'skill' ? { ...slot, state: 'pending' as const, nameKey: 'skill.picker.chooseDeity' } : slot;
     });
     fixture.componentRef.setInput('picker', { ...view, chestSlots: { capacity: 6, entries } });
     fixture.detectChanges();
@@ -464,9 +464,9 @@ describe('LevelUpPickerComponent', () => {
   it('記憶神器分三列顯示增加量與選取後總值，料理與新道具沿用相同版面', async () => {
     const view = chestPicker();
     const choices = [
-      { id: 'run_item:g_memory:4', targetId: 'g_memory', titleKey: 'Artefacto de la memoria',
+      { id: 'run_item:g_memory:4', targetId: 'g_memory', titleKey: 'battle.dataLabel.artifactOfMemoryXead3d535',
         descriptionKey: 'deity', descriptionArgs: { value: 12 }, icon: '6600', rarity: 4 },
-      { id: 'run_item:d_dex:2', titleKey: 'Plato de DEX', descriptionKey: 'dish',
+      { id: 'run_item:d_dex:2', titleKey: 'battle.dataLabel.dexDishXf3bd4fab', descriptionKey: 'dish',
         descriptionArgs: { value: 1 }, icon: '12205', rarity: 2 },
       view.choices[0],
     ];
@@ -493,7 +493,7 @@ describe('LevelUpPickerComponent', () => {
     const choices = [
       view.choices[0],
       { ...view.choices[1], lines: undefined, effectRows: [{ label: '目標數', amount: '+1', current: '+0', after: '+1' }] },
-      { id: 'passive_up:pushcart:2', titleKey: 'Pushcart', descriptionKey: 'Nv {n}', icon: 'mc_pushcart',
+      { id: 'passive_up:pushcart:2', titleKey: 'skill.pushcart.name', descriptionKey: 'skill.legacyN.nvN', icon: 'mc_pushcart',
         effectRows: [
           { label: '傷害', amount: '+5%', current: '+5%' },
           { label: '最大 HP', amount: '+15', current: '+15' },
@@ -540,7 +540,7 @@ describe('deitySlot 輸出（待選神祇格）', () => {
         capacity: 6,
         entries: [
           ...(base.chestSlots?.entries ?? []).filter((e) => e.slot !== 'skill'),
-          { slot: 'skill', state: 'pending', nameKey: 'Elige tu Deity' },
+          { slot: 'skill', state: 'pending', nameKey: 'skill.picker.chooseDeity' },
         ],
       },
     };

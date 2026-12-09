@@ -542,5 +542,36 @@
   },
   "tidePillar": {
     "name": "Tide Pillar"
+  },
+  "attribute": {
+    "element": {
+      "neutral": "Neutral",
+      "water": "Water",
+      "earth": "Earth",
+      "fire": "Fire",
+      "wind": "Wind",
+      "poison": "Poison",
+      "holy": "Holy",
+      "shadow": "Shadow",
+      "ghost": "Ghost",
+      "undead": "Undead"
+    },
+    "race": {
+      "formless": "Formless",
+      "undead": "Undead",
+      "brute": "Brute",
+      "plant": "Plant",
+      "insect": "Insect",
+      "fish": "Fish",
+      "demon": "Demon",
+      "demihuman": "Demi-Human",
+      "angel": "Angel",
+      "dragon": "Dragon"
+    },
+    "size": {
+      "small": "Small",
+      "medium": "Medium",
+      "large": "Large"
+    }
   }
 }

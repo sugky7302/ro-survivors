@@ -54,7 +54,7 @@ function upgradeLines(choice: BattlePickerChoice, skill: BattleSkillSlotState | 
   if (choice.lines?.length) return choice.lines;
   if (choice.kind !== BattlePickerChoiceKind.UpgradeSkill || choice.aspect === undefined || choice.amount === undefined) return [];
   return [{
-    part: { aspect: choice.aspect, amount: choice.amount, text: choice.effect },
+    part: { aspect: choice.aspect, amount: choice.amount, text: choice.effect, textArgs: choice.effectArgs },
     current: modifier(skill, choice.aspect),
     base: 0,
   }];
@@ -69,8 +69,6 @@ function deityUpgradeLines(choice: BattlePickerChoice, skill: BattleSkillSlotSta
     base: 0,
   }] : []);
 }
-
-const ORIGINAL_STAT_LINE = /^\+\d+%? (?:de (?:daño|área|perforación|Celeridad|duración|velocidad de giro|alcance cuerpo a cuerpo|velocidad de proyectil)|proyectiles?|objetivos?|cargas?|orbes?|pulsos?)$/u;
 
 /** 描述各技能的神祇行為。可比較的加成由共用效果列呈現。 */
 function deityDescription(skillId: string, rank: number, translate: Translator): readonly string[] {
@@ -89,10 +87,7 @@ function deityDescription(skillId: string, rank: number, translate: Translator):
       bonus: FIREBOLT_BURN_RAMP_PER * 100, seconds: FIREBOLT_BURN_RAMP_SECS,
       cap: FIREBOLT_BURN_RAMP_PER * FIREBOLT_BURN_RAMP_MAX * 100,
     })];
-    default: {
-      const original = deityEffectTexts(skillId, rank);
-      return deityEffectTexts(skillId, rank, translate).filter((_, index) => !ORIGINAL_STAT_LINE.test(original[index] ?? ''));
-    }
+    default: return deityEffectTexts(skillId, rank, translate, true);
   }
 }
 
@@ -121,7 +116,7 @@ export function pickerSkillEffects(
   for (const line of upgrades.flatMap((entry) => flattenLine(entry, skill))) {
     const { part } = line;
     if (part.aspect === 'effect') {
-      lines.push(translate(part.text ?? 'skill.picker.strongerEffect'));
+      lines.push(translate(part.text ?? 'skill.picker.strongerEffect', part.textArgs));
       continue;
     }
     const aspect = part.aspect === 'speed' ? speed : part.aspect;

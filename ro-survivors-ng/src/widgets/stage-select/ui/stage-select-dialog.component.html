@@ -81,8 +81,8 @@
         <h4>{{ 'stage.selector.bossLoot' | translate }}</h4>
         <div class="stg-loots">
           @for (drop of bossLoot(); track drop.key) {
-            <span class="stg-loot" [class.card]="drop.card" [title]="itemName(drop.name)">
-              <img [src]="assetUrl(drop.icon)" [alt]="itemName(drop.name)" />
+            <span class="stg-loot" [class.card]="drop.card" [title]="(drop.name | translate)">
+              <img [src]="assetUrl(drop.icon)" [alt]="(drop.name | translate)" />
             </span>
           } @empty {
             <span>{{ 'stage.selector.yetToBeDiscovered' | translate }}</span>
@@ -167,7 +167,7 @@
     @if (mob.loot.length) {
       <ul class="stg-drops">
         @for (drop of mob.loot; track drop.key) {
-          <li><img [src]="assetUrl(drop.icon)" alt="" /> {{ itemName(drop.name) }}</li>
+          <li><img [src]="assetUrl(drop.icon)" alt="" /> {{ (drop.name | translate) }}</li>
         }
       </ul>
     } @else {
@@ -184,8 +184,8 @@
         [(config)]="difficulty"
         [stageTier]="selectedRow()?.stage?.tier ?? 3"
         [solo]="true"
-        confirmLabel="Partir"
-        cancelLabel="Cancelar"
+        confirmLabel="stage.difficulty.depart"
+        cancelLabel="stage.difficulty.cancel"
         (confirmed)="confirmDifficulty()"
         (closed)="cancelDifficulty()"
       />

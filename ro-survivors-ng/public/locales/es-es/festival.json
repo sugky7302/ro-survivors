@@ -1,40 +1,4 @@
 {
-  "legacyA": {
-    "abrir": "Abrir"
-  },
-  "legacyC": {
-    "cadaBolaDaUnCosmeticoDeSuColeccionYMuyPocasVec": "Cada bola da un cosmético de su colección y, muy pocas veces, la carta de un jefe del Festival. Un cosmético repetido da un fragmento de esa bola, que sirve para craftear incienso.",
-    "carta": "¡Carta!",
-    "coleccion": "Colección",
-    "coleccionNMax": "Colección {n}/{max}",
-    "conseguido": "Conseguido",
-    "cosmeticoNuevo": "¡Cosmético nuevo!",
-    "craftear": "Craftear"
-  },
-  "legacyE": {
-    "encenderIncienso": "Encender incienso",
-    "enciendeElInciensoConElCheckDeEncimaDeJugarSeG": "Enciende el incienso con el check de encima de Jugar: se gasta uno al entrar y Evil Snake Lord sale en el {p} de las partidas (sin incienso, en el {q}). En grupo basta con el de uno."
-  },
-  "legacyF": {
-    "fragmentosConEllosSeCrafteaIncienso": "Fragmentos: con ellos se craftea incienso"
-  },
-  "legacyG": {
-    "gacha": "Gacha"
-  },
-  "legacyI": {
-    "incienso": "Incienso"
-  },
-  "legacyN": {
-    "nFragmentos": "{n} fragmentos",
-    "nIncienso": "+{n} incienso"
-  },
-  "legacyR": {
-    "repetido1Fragmento": "Repetido: +1 fragmento"
-  },
-  "legacyT": {
-    "tienesN": "Tienes {n}",
-    "tocaParaCerrar": "Toca para cerrar"
-  },
   "event": {
     "lanternFestival": "Festival de los Faroles",
     "close": "Cerrar",

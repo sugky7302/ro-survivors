@@ -5,34 +5,6 @@
   "global": [
     "global.json"
   ],
-  "app": [
-    "app/legacyA.json",
-    "app/legacyB.json",
-    "app/legacyC.json",
-    "app/legacyD.json",
-    "app/legacyE.json",
-    "app/legacyF.json",
-    "app/legacyG.json",
-    "app/legacyH.json",
-    "app/legacyI.json",
-    "app/legacyJ.json",
-    "app/legacyK.json",
-    "app/legacyL.json",
-    "app/legacyM.json",
-    "app/legacyN.json",
-    "app/legacyNumber.json",
-    "app/legacyO.json",
-    "app/legacyP.json",
-    "app/legacyQ.json",
-    "app/legacyR.json",
-    "app/legacyS.json",
-    "app/legacyT.json",
-    "app/legacyU.json",
-    "app/legacyV.json",
-    "app/legacyW.json",
-    "app/legacyY.json",
-    "app/legacyZ.json"
-  ],
   "title": [
     "title.json"
   ],

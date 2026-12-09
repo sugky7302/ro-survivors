@@ -1,3 +1,4 @@
+import { useLocaleFixtures } from '@shared/lib/i18n/testing';
 import { TestBed } from '@angular/core/testing';
 import { ACCOUNT_STASH_STORAGE_KEY } from '@entities/account-stash';
 import { CHARACTER_STORAGE_KEY, createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities/character';
@@ -15,6 +16,8 @@ import { stageBgmId } from './battle-audio';
 import { battleConfig, battleRewards } from './battle-entry';
 import { createBattleSimulator } from './battle-simulator';
 import type { BattleEvent, BattleInitConfig, BattleSimulator } from './battle-state';
+
+useLocaleFixtures();
 
 const stageId = 'maze';
 const idle = { moveX: 0, moveY: 0 };
@@ -109,19 +112,20 @@ describe('E6-2 普隆德拉迷宮與巴風特遠征', () => {
     // 四種語系（zh-TW / en / es / ja）皆完整顯示關卡與新怪物名稱
     TestBed.resetTestingModule();
     const i18n = TestBed.inject(TranslateService);
+    await i18n.preloadDomains(['stage', 'map', 'monster', 'battle']);
     for (const locale of ['zh-TW', 'en', 'es', 'ja'] as const) {
       await i18n.setLocale(locale);
-      const name = i18n.translate('Bosque Laberinto');
-      const desc = i18n.translate('Adéntrate en el bosque laberinto y derrota a Baphomet.');
+      const name = i18n.translate('stage.maze.name');
+      const desc = i18n.translate('stage.maze.description');
       if (locale !== 'es') {
         expect(name).not.toBe('Bosque Laberinto');
         expect(desc).not.toBe('Adéntrate en el bosque laberinto y derrota a Baphomet.');
       }
       if (locale === 'zh-TW') {
         expect(name).toBe('普隆德拉迷宮');
-        expect(i18n.translate('Baphomet Jr.')).toBe('小巴風特');
-        expect(i18n.translate('Hunter Fly')).toBe('獵蠅');
-        expect(i18n.translate('Killer Mantis')).toBe('殺手螳螂');
+        expect(i18n.translate('monster.baphometJr.name')).toBe('小巴風特');
+        expect(i18n.translate('monster.hunterFly.name')).toBe('獵蠅');
+        expect(i18n.translate('monster.killerMantis.name')).toBe('殺手螳螂');
       }
     }
   });

@@ -6,13 +6,13 @@ import { TranslatePipe, TranslateService } from './index';
 
 const settingsKey = 'ro-survivors:settings';
 
-/** 同時驗證新 key 及仍在遷移的原文管道。 */
+/** 驗證語系切換後的視圖及無障礙文字。 */
 @Component({
   imports: [TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <button [attr.aria-label]="'Opciones' | translate" [title]="'Opciones' | translate">
-      {{ 'Opciones' | translate }}
+    <button [attr.aria-label]="'global.options' | translate" [title]="'global.options' | translate">
+      {{ 'global.options' | translate }}
     </button>
     <p [attr.aria-label]="'global.greeting' | translate: greeting">{{ 'global.greeting' | translate: greeting }}</p>
   `,
@@ -31,9 +31,9 @@ describe('語系服務', () => {
     entries = new Map();
     requests.length = 0;
     const catalogs = new Map([
-      ['locales/zh-tw/global.json', { greeting: '你好，{名稱}', onlyChinese: '繁中後備' }],
-      ['locales/es-es/global.json', { greeting: 'Hola, {名稱}' }],
-      ['locales/ja-jp/global.json', { greeting: 'こんにちは、{名稱}' }],
+      ['locales/zh-tw/global.json', { options: '選項', greeting: '你好，{名稱}', onlyChinese: '繁中後備' }],
+      ['locales/es-es/global.json', { options: 'Opciones', greeting: 'Hola, {名稱}' }],
+      ['locales/ja-jp/global.json', { options: '設定', greeting: 'こんにちは、{名稱}' }],
       ['locales/zh-tw/pet.json', { training: { title: '寵物技能' } }],
       ['locales/es-es/pet.json', { training: { title: 'Habilidades de mascota' } }],
       ['locales/ja-jp/pet.json', { training: { title: 'ペットスキル' } }],
@@ -69,7 +69,7 @@ describe('語系服務', () => {
     expect(service.locale()).toBe('zh-TW');
     expect(document.documentElement.lang).toBe('zh-TW');
     expect(listener.mock.results[0]?.value).toBe('zh-TW');
-    expect(service.translate('Opciones')).toBe('選項');
+    expect(service.translate('global.options')).toBe('選項');
   });
 
   it.each(['{"lang":"fr-FR"}', '{損壞', '{}'])('設定不可用時使用繁中 %s', async (raw) => {
@@ -78,7 +78,7 @@ describe('語系服務', () => {
     await service.initialize();
 
     expect(service.locale()).toBe('zh-TW');
-    expect(service.translate('Opciones')).toBe('選項');
+    expect(service.translate('global.options')).toBe('選項');
     expect(requests).toEqual(['locales/zh-tw/global.json']);
   });
 

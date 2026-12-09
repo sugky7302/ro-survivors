@@ -1,3 +1,5 @@
+import { createKeyTranslator, type LocaleCatalog } from '../key-catalog';
+import type { Locale } from '../locale';
 import { afterEach, beforeEach, vi } from 'vitest';
 import esBattle from '../../../../../public/locales/es-es/battle.json';
 import esHud from '../../../../../public/locales/es-es/hud.json';
@@ -268,4 +270,22 @@ export function useLocaleFixtures(): void {
     }));
   });
   afterEach(() => vi.unstubAllGlobals());
+}
+
+/** 在純規則測試直接使用正式譯文，不需要建立 Angular 元件。 */
+export function localeFixtureTranslator(locale: Locale) {
+  const folders: Record<Locale, string> = { es: 'es-es', en: 'en-us', 'zh-TW': 'zh-tw', 'pt-BR': 'pt-br', ja: 'ja-jp' };
+
+  /** 取得可同步載入的領域。發行公告分片另由元件測試載入。 */
+  function catalog(folder: string): LocaleCatalog {
+    const prefix = `locales/${folder}/`;
+    const entries = [...catalogues].flatMap(([file, value]) => {
+      if (!file.startsWith(prefix) || typeof value === 'function') return [];
+      const domain = file.slice(prefix.length, -'.json'.length);
+      return domain.includes('/') ? [] : [[domain, value as LocaleCatalog] as const];
+    });
+    return Object.fromEntries(entries);
+  }
+
+  return createKeyTranslator(catalog(folders[locale]), catalog(folders['zh-TW']), undefined, locale === 'es' || locale === 'pt-BR');
 }

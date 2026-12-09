@@ -108,7 +108,7 @@
         {{ 'wiki.guide.label2ndJob' | translate }} {{ 'wiki.guide.power' | translate }} = {{ number(powerFormula.promotion, 2) }} × {{ 'wiki.guide.label1stJob' | translate }}
       </div>
       <ro-wiki-chart [plot]="powerChart" [marker]="damageMarker()" />
-      <ro-wiki-slider [slider]="{ id: 'wk-pw', labelKey: 'ATK / MATK', min: 0, max: 300 }" [value]="damageMarker()" (changed)="powerAt.set($event)" />
+      <ro-wiki-slider [slider]="{ id: 'wk-pw', labelKey: 'wiki.guide.atkMatk', min: 0, max: 300 }" [value]="damageMarker()" (changed)="powerAt.set($event)" />
       <div class="wk-read">{{ 'wiki.guide.with' | translate }} <b>{{ damageMarker() }}</b>
         · {{ 'wiki.guide.labelskills1stJob' | translate }} <b>{{ power(damageMarker(), 0) }}</b>
         · {{ 'wiki.guide.labelskills2ndJob' | translate }} <b>{{ power(damageMarker(), 1) }}</b>

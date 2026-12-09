@@ -542,5 +542,36 @@
   },
   "tidePillar": {
     "name": "潮の柱"
+  },
+  "attribute": {
+    "element": {
+      "neutral": "無",
+      "water": "水",
+      "earth": "地",
+      "fire": "火",
+      "wind": "風",
+      "poison": "毒",
+      "holy": "聖",
+      "shadow": "影",
+      "ghost": "念",
+      "undead": "不死"
+    },
+    "race": {
+      "formless": "無形",
+      "undead": "不死",
+      "brute": "動物",
+      "plant": "植物",
+      "insect": "昆虫",
+      "fish": "魚貝",
+      "demon": "悪魔",
+      "demihuman": "人間",
+      "angel": "天使",
+      "dragon": "竜"
+    },
+    "size": {
+      "small": "小型",
+      "medium": "中型",
+      "large": "大型"
+    }
   }
 }

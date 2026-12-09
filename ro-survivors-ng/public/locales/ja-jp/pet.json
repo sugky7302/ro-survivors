@@ -1,40 +1,4 @@
 {
-  "legacyA": {
-    "accesorios": "アクセサリー",
-    "alSalirDelHuevoNeutral": "孵化時（普通）"
-  },
-  "legacyB": {
-    "bloqueado": "ロック中",
-    "bonusDelPetM": "ペットボーナス ×{m}"
-  },
-  "legacyC": {
-    "cuidadoraDePets": "ペット飼育係"
-  },
-  "legacyE": {
-    "evolucionar": "進化",
-    "evoluciones": "進化"
-  },
-  "legacyH": {
-    "haNacidoPetLlevaloDesdeLaPestanaPetsDelPersona": "{pet}が生まれました！キャラクターの「ペット」タブから連れて行けます。"
-  },
-  "legacyI": {
-    "intimidad": "親密度"
-  },
-  "legacyL": {
-    "listoParaEvolucionar": "進化できます！"
-  },
-  "legacyN": {
-    "necesitasAPet": "{pet}が必要です。"
-  },
-  "legacyP": {
-    "petTieneQueEstarEnCordialNMin": "{pet}が仲良しである必要があります（{n}/{min}）。",
-    "petTieneQueEstarEnLeal": "{pet}が忠誠である必要があります。",
-    "petYaLlevaSuAcc": "{pet}が{acc}を身につけました！",
-    "puestoBonusM": "装着中：ボーナス ×{m}"
-  },
-  "legacyY": {
-    "yaLoTienes": "すでに持っています。"
-  },
   "training": {
     "categories": "ペットスキルの分類",
     "crystal": {

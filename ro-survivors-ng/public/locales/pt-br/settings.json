@@ -1,19 +1,4 @@
 {
-  "legacyA": {},
-  "legacyC": {},
-  "legacyD": {},
-  "legacyE": {},
-  "legacyG": {},
-  "legacyI": {},
-  "legacyM": {},
-  "legacyN": {},
-  "legacyO": {},
-  "legacyP": {},
-  "legacyR": {},
-  "legacyS": {},
-  "legacyT": {},
-  "legacyU": {},
-  "legacyV": {},
   "backup": {
     "title": "Cópia de segurança automática",
     "hint": "Guarde a sua partida numa pasta do seu computador",
@@ -63,7 +48,8 @@
     "interfaceHint": "Equipar, vender e aumentar atributos",
     "muteKeyHint": "Também pela tecla M",
     "muteBackground": "Silenciar em segundo plano",
-    "muteBackgroundHint": "Ao trocar de aba ou aplicativo"
+    "muteBackgroundHint": "Ao trocar de aba ou aplicativo",
+    "music": "Música"
   },
   "installHelp": "No Safari, toque em <b>Compartilhar</b> e depois em <b>Adicionar à Tela de Início</b>. O jogo vai abrir em tela cheia, como um app.",
   "restoreDefaults": "Restaurar padrões",

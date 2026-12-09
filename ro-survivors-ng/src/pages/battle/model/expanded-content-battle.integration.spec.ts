@@ -1,3 +1,4 @@
+import { localeFixtureTranslator } from '@shared/lib/i18n/testing';
 import { describe, expect, it } from 'vitest';
 import { normalizeAccountStash, type AccountStash, type GearInstance } from '@entities/account-stash';
 import { EXPANDED_CARD_CATALOG, listExpandedGenericDropCards } from '@entities/card';
@@ -465,7 +466,7 @@ describe('擴充內容接線至戰鬥（E1 屬性相剋、E2 擴充卡片、頭�
     const reveal = buildDropRevealItemView(
       { type: 'drop_reveal', id: 'reveal-1', kind: 'card', itemId: cardId, quality: 3 },
       null,
-      (k) => k,
+      localeFixtureTranslator('zh-TW'),
       'zh-TW',
     );
     expect(reveal.name).toBe('米洛斯卡片');
@@ -474,7 +475,7 @@ describe('擴充內容接線至戰鬥（E1 屬性相剋、E2 擴充卡片、頭�
     const summaryLoot = buildSummaryLootItems(
       { lootGear: [], lootCards: [cardId], lootJewels: [], runBalls: [], lootEggs: [] },
       null,
-      (k) => k,
+      localeFixtureTranslator('zh-TW'),
       'zh-TW',
     );
     expect(summaryLoot.cards).toHaveLength(1);

@@ -1,86 +1,4 @@
 {
-  "legacyA": {
-    "ampliado": "拡張",
-    "anadirCartas": "カードを挿す"
-  },
-  "legacyB": {},
-  "legacyC": {
-    "cambiarEquipo": "装備変更",
-    "clicAnadirPuntoClicDerechoQuitar": "クリック：ポイント追加 · 右クリック：削除",
-    "clicParaGirar": "クリックで回転",
-    "comparacion": "比較"
-  },
-  "legacyD": {
-    "deDano": "ダメージ",
-    "deEnfriamiento": "クールタイム",
-    "dejarlas": "そのままにする"
-  },
-  "legacyE": {
-    "enPartida": "ラン中",
-    "encajarCartas": "カードを挿す",
-    "equipado": "装備中",
-    "equipar": "装備",
-    "equipo": "装備",
-    "escala": "倍率",
-    "estado": "ステータス"
-  },
-  "legacyG": {
-    "ganas": "得るもの",
-    "gearscore": "ギアスコア"
-  },
-  "legacyH": {
-    "hecho": "完了"
-  },
-  "legacyI": {
-    "instantaneo": "無詠唱",
-    "inventario": "インベントリ"
-  },
-  "legacyJ": {},
-  "legacyL": {
-    "loLlevaWho": "{who}が装備中"
-  },
-  "legacyM": {},
-  "legacyN": {
-    "nadaEquipadoEnEstaRanura": "このスロットには何も装備していません。",
-    "noCambiaNingunaEstadistica": "ステータスの変化はありません。",
-    "noTienesNadaParaEstaRanura": "このスロットに装備できるものがありません。",
-    "noTienesPuntosKafraSuficientes": "カプラポイントが足りません。"
-  },
-  "legacyNumber": {
-    "2ndJob": "2次職"
-  },
-  "legacyO": {},
-  "legacyP": {
-    "paraEstaRanura": "このスロット用",
-    "pasaElRatonPorUnObjetoDeLaListaOTocaloParaVerQ": "リストのアイテムにカーソルを合わせる（またはタップする）と、増減が確認できます。",
-    "pasarCartas": "カードを移す",
-    "pierdes": "失うもの",
-    "proteger": "保護"
-  },
-  "legacyQ": {
-    "quitar": "外す",
-    "quitarCartas": "カードを全部外す",
-    "quitarTodasLasCartas": "全装備のカードを外す"
-  },
-  "legacyR": {
-    "reiniciarEspecializacion": "専門化リセット",
-    "reiniciarEstadisticas": "ステータスリセット"
-  },
-  "legacyS": {
-    "seleccionaUnObjetoParaVerSusEstadisticas": "アイテムを選択するとステータスが表示されます。",
-    "siCambiasPor": "交換すると",
-    "soloLoNuevo": "新着のみ",
-    "soloMiJob": "自分の職業のみ",
-    "subirClicDerechoEnSubir10Bajar": "+：上げる · +を右クリック：10上げる · −：下げる"
-  },
-  "legacyT": {
-    "todo": "すべて"
-  },
-  "legacyU": {},
-  "legacyV": {
-    "vender": "売る"
-  },
-  "legacyW": {},
   "cards": {
     "empty": "カードがありません。モンスターはそれぞれ自分のカードをドロップすることがあります。",
     "emptyFilter": "この種類のものはありません。",
@@ -264,6 +182,15 @@
     "status": "ステータス"
   },
   "profile": {
-    "title": "プロフィール"
+    "title": "プロフィール",
+    "changePortrait": "肖像を変更",
+    "guest": "ゲスト",
+    "slots": "キャラクター {n}/{max}",
+    "achievements": "実績",
+    "kafra": "カプラポイント",
+    "titlePage": "タイトル画面に戻る",
+    "exit": "抜ける",
+    "choosePortrait": "肖像を選択",
+    "close": "閉じる"
   }
 }

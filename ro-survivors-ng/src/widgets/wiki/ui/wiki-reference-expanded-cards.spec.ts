@@ -15,7 +15,7 @@ describe('WikiReferenceComponent 原作卡片擴充異常狀態顯示（E3 方�
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        { provide: AssetManifestService, useValue: { base: () => 'assets/', load: async () => ({ sprites: {} }) } },
+        { provide: AssetManifestService, useValue: { manifest: () => null, base: () => 'assets/', load: async () => ({ sprites: {} }) } },
       ],
     });
     const i18n = TestBed.inject(TranslateService);
@@ -50,7 +50,7 @@ describe('WikiReferenceComponent 原作卡片擴充異常狀態顯示（E3 方�
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        { provide: AssetManifestService, useValue: { base: () => 'assets/', load: async () => ({ sprites: {} }) } },
+        { provide: AssetManifestService, useValue: { manifest: () => null, base: () => 'assets/', load: async () => ({ sprites: {} }) } },
       ],
     });
     const i18n = TestBed.inject(TranslateService);

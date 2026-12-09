@@ -1,40 +1,4 @@
 {
-  "legacyA": {
-    "accesorios": "Acessórios",
-    "alSalirDelHuevoNeutral": "Ao sair do ovo (Neutro)"
-  },
-  "legacyB": {
-    "bloqueado": "Bloqueado",
-    "bonusDelPetM": "Bônus do mascote ×{m}"
-  },
-  "legacyC": {
-    "cuidadoraDePets": "Cuidadora de Mascotes"
-  },
-  "legacyE": {
-    "evolucionar": "Evoluir",
-    "evoluciones": "Evoluções"
-  },
-  "legacyH": {
-    "haNacidoPetLlevaloDesdeLaPestanaPetsDelPersona": "{pet} nasceu! Leve-o pela aba Mascotes do personagem."
-  },
-  "legacyI": {
-    "intimidad": "Intimidade"
-  },
-  "legacyL": {
-    "listoParaEvolucionar": "Pronto para evoluir!"
-  },
-  "legacyN": {
-    "necesitasAPet": "Você precisa de {pet}."
-  },
-  "legacyP": {
-    "petTieneQueEstarEnCordialNMin": "{pet} precisa estar em Cordial ({n}/{min}).",
-    "petTieneQueEstarEnLeal": "{pet} precisa estar em Leal.",
-    "petYaLlevaSuAcc": "{pet} já está usando o {acc}!",
-    "puestoBonusM": "Equipado: bônus ×{m}"
-  },
-  "legacyY": {
-    "yaLoTienes": "Você já tem."
-  },
   "training": {
     "categories": "Categorias de habilidades de mascote",
     "crystal": {

@@ -18,47 +18,6 @@
     "name": "Trono goblin",
     "place": "Montes de Geffen"
   },
-  "legacyA": {
-    "aDistancia": "A distancia",
-    "aunPorDescubrir": "Aún por descubrir"
-  },
-  "legacyB": {
-    "botinDeLosJefes": "Botín de los jefes"
-  },
-  "legacyD": {
-    "dano": "Daño",
-    "debilA": "Débil a"
-  },
-  "legacyE": {
-    "exp": "EXP",
-    "expediciones": "Expediciones"
-  },
-  "legacyG": {
-    "gearscoreMinTienesGs": "Gearscore {min} (tienes {gs})"
-  },
-  "legacyH": {
-    "historia": "Historia",
-    "hp": "HP"
-  },
-  "legacyJ": {
-    "jobLvNTienesLv": "Job Lv {n} (tienes {lv})"
-  },
-  "legacyN": {
-    "nadaDeEquipoNiCarta": "Nada de equipo ni carta.",
-    "noSeMueve": "No se mueve",
-    "nuevo": "¡Nuevo!"
-  },
-  "legacyR": {
-    "requisitos": "Requisitos",
-    "resiste": "Resiste"
-  },
-  "legacyS": {
-    "saltarHistoria": "Saltar historia",
-    "superaLaHistoria": "Supera la historia"
-  },
-  "legacyV": {
-    "venceAMvp": "Vence a {mvp}"
-  },
   "louyang": {
     "name": "Festival de los Faroles",
     "place": "Louyang"
@@ -158,5 +117,16 @@
     "name": "Grieta de la Marea Profunda",
     "place": "Aguas de la Marea Profunda",
     "description": "Cruza las corrientes y derrota al Señor de la Marea Profunda."
+  },
+  "difficulty": {
+    "title": "Dificultad",
+    "loot": "Botín",
+    "pace": "Ritmo",
+    "pickerTime": "Tiempo para elegir carta",
+    "bankedLevels": "Subidas acumuladas",
+    "easy": "Modo fácil",
+    "cancel": "Cancelar",
+    "depart": "Partir",
+    "save": "Guardar"
   }
 }

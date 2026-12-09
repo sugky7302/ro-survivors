@@ -16,7 +16,7 @@ import { DifficultyPanelComponent } from './difficulty-panel.component';
   template: `
     <ro-window
       class="diff-window"
-      [windowTitle]="'Dificultad' | translate"
+      [windowTitle]="'stage.difficulty.title' | translate"
       [closable]="true"
       [closeLabel]="cancelLabel() | translate"
       (closed)="closed.emit()"
@@ -51,8 +51,8 @@ export class DifficultyDialogComponent {
   readonly stageTier = input<number>(3);
   readonly solo = input<boolean>(true);
   /** 使用者 2026-12-08：遠征（選關）按下「出發」後跳出的難度選單，按鈕改為「出發／取消」。 */
-  readonly confirmLabel = input<string>('Guardar');
-  readonly cancelLabel = input<string>('Cerrar');
+  readonly confirmLabel = input<string>('stage.difficulty.save');
+  readonly cancelLabel = input<string>('global.close');
 
   readonly confirmed = output<DifficultyConfig>();
   readonly closed = output<void>();

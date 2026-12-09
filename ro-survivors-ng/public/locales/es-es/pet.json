@@ -1,40 +1,4 @@
 {
-  "legacyA": {
-    "accesorios": "Accesorios",
-    "alSalirDelHuevoNeutral": "Al salir del huevo (Neutral)"
-  },
-  "legacyB": {
-    "bloqueado": "Bloqueado",
-    "bonusDelPetM": "Bonus del pet ×{m}"
-  },
-  "legacyC": {
-    "cuidadoraDePets": "Cuidadora de pets"
-  },
-  "legacyE": {
-    "evolucionar": "Evolucionar",
-    "evoluciones": "Evoluciones"
-  },
-  "legacyH": {
-    "haNacidoPetLlevaloDesdeLaPestanaPetsDelPersona": "¡Ha nacido {pet}! Llévalo desde la pestaña Pets del personaje."
-  },
-  "legacyI": {
-    "intimidad": "Intimidad"
-  },
-  "legacyL": {
-    "listoParaEvolucionar": "¡Listo para evolucionar!"
-  },
-  "legacyN": {
-    "necesitasAPet": "Necesitas a {pet}."
-  },
-  "legacyP": {
-    "petTieneQueEstarEnCordialNMin": "{pet} tiene que estar en Cordial ({n}/{min}).",
-    "petTieneQueEstarEnLeal": "{pet} tiene que estar en Leal.",
-    "petYaLlevaSuAcc": "¡{pet} ya lleva su {acc}!",
-    "puestoBonusM": "Puesto: bonus ×{m}"
-  },
-  "legacyY": {
-    "yaLoTienes": "Ya lo tienes."
-  },
   "training": {
     "categories": "Categorías de habilidades de mascota",
     "crystal": {

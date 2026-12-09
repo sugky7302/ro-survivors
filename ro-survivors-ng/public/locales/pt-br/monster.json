@@ -542,5 +542,36 @@
   },
   "tidePillar": {
     "name": "Pilar da maré"
+  },
+  "attribute": {
+    "element": {
+      "neutral": "Neutro",
+      "water": "Água",
+      "earth": "Terra",
+      "fire": "Fogo",
+      "wind": "Vento",
+      "poison": "Veneno",
+      "holy": "Sagrado",
+      "shadow": "Sombra",
+      "ghost": "Fantasma",
+      "undead": "Morto-vivo"
+    },
+    "race": {
+      "formless": "Amorfo",
+      "undead": "Morto-vivo",
+      "brute": "Bruto",
+      "plant": "Planta",
+      "insect": "Inseto",
+      "fish": "Peixe",
+      "demon": "Demônio",
+      "demihuman": "Humanoide",
+      "angel": "Anjo",
+      "dragon": "Dragão"
+    },
+    "size": {
+      "small": "Pequeno",
+      "medium": "Médio",
+      "large": "Grande"
+    }
   }
 }

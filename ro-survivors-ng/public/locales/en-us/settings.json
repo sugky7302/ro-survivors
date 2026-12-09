@@ -1,19 +1,4 @@
 {
-  "legacyA": {},
-  "legacyC": {},
-  "legacyD": {},
-  "legacyE": {},
-  "legacyG": {},
-  "legacyI": {},
-  "legacyM": {},
-  "legacyN": {},
-  "legacyO": {},
-  "legacyP": {},
-  "legacyR": {},
-  "legacyS": {},
-  "legacyT": {},
-  "legacyU": {},
-  "legacyV": {},
   "backup": {
     "title": "Automatic backup",
     "hint": "Save your run into a folder on your computer",
@@ -63,7 +48,8 @@
     "interfaceHint": "Equipping, selling and raising stats",
     "muteKeyHint": "Also with the M key",
     "muteBackground": "Mute in background",
-    "muteBackgroundHint": "When you switch tabs or apps"
+    "muteBackgroundHint": "When you switch tabs or apps",
+    "music": "Music"
   },
   "installHelp": "In Safari, tap <b>Share</b> and then <b>Add to Home Screen</b>. The game will open full screen, like an app.",
   "restoreDefaults": "Restore defaults",

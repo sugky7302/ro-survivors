@@ -22,7 +22,7 @@ type KeyOfType<T> = {
 
 const sound = [
   { key: 'master', label: 'settings.sound.master', hint: 'settings.sound.masterHint' },
-  { key: 'music', label: 'Música', hint: 'settings.sound.musicHint' },
+  { key: 'music', label: 'settings.sound.music', hint: 'settings.sound.musicHint' },
   { key: 'sfx', label: 'settings.sound.effects', hint: 'settings.sound.effectsHint' },
   { key: 'ambient', label: 'settings.sound.ambient', hint: 'settings.sound.ambientHint' },
   { key: 'ui', label: 'settings.sound.interface', hint: 'settings.sound.interfaceHint' },

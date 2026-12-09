@@ -1,7 +1,6 @@
 import { computed, DOCUMENT, inject, Injectable, isDevMode, signal } from '@angular/core';
 import { LOCAL_STORAGE_PORT, patchJsonRecord, readJsonRecord } from '@shared/lib/storage';
-import { loadTranslator, spanishTranslator, type TranslationArgs, type Translator } from './catalog';
-import { lookupItemName } from './item-names';
+import type { TranslationArgs } from './catalog';
 import { createKeyTranslator, type LocaleCatalog } from './key-catalog';
 import { DEFAULT_LOCALE, resolveLocale, supportedLocales, type Locale } from './locale';
 import { loadLocaleDomain, type TranslationDomain } from './locale-catalog-loader';
@@ -13,12 +12,9 @@ const settingsKey = 'ro-survivors:settings';
 export class TranslateService {
   private readonly document = inject(DOCUMENT);
   private readonly storage = inject(LOCAL_STORAGE_PORT);
-  private readonly current = signal<{ locale: Locale; translate: Translator }>({
-    locale: DEFAULT_LOCALE,
-    translate: spanishTranslator,
-  });
+  private readonly current = signal<Locale>(DEFAULT_LOCALE);
 
-  readonly locale = computed(() => this.current().locale);
+  readonly locale = this.current.asReadonly();
   readonly supportedLocales = supportedLocales;
   private latestRequest = 0;
   private appliedLocale?: Locale;
@@ -28,9 +24,10 @@ export class TranslateService {
   private readonly catalogs = signal<Partial<Record<Locale, LocaleCatalog>>>({});
   private readonly domainRequests = new Map<string, Promise<void>>();
   private readonly translator = computed(() => {
-    const { locale, translate } = this.current();
-    return createKeyTranslator(this.catalogs()[locale] ?? {}, this.catalogs()[DEFAULT_LOCALE] ?? {}, translate,
-      isDevMode() ? (key) => console.warn(`缺少翻譯 ${key}（${locale}／${DEFAULT_LOCALE}）。`) : undefined);
+    const locale = this.locale();
+    return createKeyTranslator(this.catalogs()[locale] ?? {}, this.catalogs()[DEFAULT_LOCALE] ?? {},
+      isDevMode() ? (key) => console.warn(`缺少翻譯 ${key}（${locale}／${DEFAULT_LOCALE}）。`) : undefined,
+      locale === 'es' || locale === 'pt-BR');
   });
 
   /** 在應用程式開始繪製之前完成語系載入。 */
@@ -63,11 +60,6 @@ export class TranslateService {
   /** 保留已在使用的翻譯介面。 */
   translate(key: string, args?: TranslationArgs): string {
     return this.t(key, args);
-  }
-
-  /** 物品／卡片／寵物蛋／藥水素材名稱查表（原作 Op，只吃英文原名）。 */
-  itemName(englishName: string): string {
-    return lookupItemName(englishName, this.locale());
   }
 
   /** 讀取現有設定，未設定時以繁體中文啟動。 */
@@ -106,17 +98,7 @@ export class TranslateService {
   private async selectLocale(locale: Locale, persist: boolean): Promise<void> {
     const request = ++this.latestRequest;
     let domainCount = this.domains.size;
-    const ready = this.loadDomains(locale, this.domains);
-    let legacy: Translator;
-    try {
-      legacy = await loadTranslator(locale);
-    } catch (error) {
-      if (request !== this.latestRequest) return;
-      if (persist) throw error;
-      locale = DEFAULT_LOCALE;
-      legacy = await loadTranslator(DEFAULT_LOCALE).catch(() => spanishTranslator);
-    }
-    await ready;
+    await this.loadDomains(locale, this.domains);
     while (request === this.latestRequest && domainCount !== this.domains.size) {
       domainCount = this.domains.size;
       await this.loadDomains(locale, this.domains);
@@ -130,12 +112,12 @@ export class TranslateService {
         // 瀏覽器禁止寫入時，仍可切換本次工作階段的語系。
       }
     }
-    this.applyLocale(locale, legacy);
+    this.applyLocale(locale);
   }
 
   /** 先更新可觀察的翻譯，再通知依賴文件語言的訂閱者。 */
-  private applyLocale(locale: Locale, translate: Translator): void {
-    this.current.set({ locale, translate });
+  private applyLocale(locale: Locale): void {
+    this.current.set(locale);
     if (this.appliedLocale === locale) return;
     this.appliedLocale = locale;
     this.document.documentElement.lang = locale;

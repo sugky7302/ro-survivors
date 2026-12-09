@@ -141,7 +141,7 @@ export class SaveTransferComponent {
 
   /**
    * 原作 `describeEquipment`：清單每一行是「欄位名稱 · 道具名稱」（含精煉與詞條，
-   * 由 `TranslateService.itemName` 產生，與角色面板一致）。
+   * 由 `TranslateService.translate` 產生，與角色面板一致）。
    */
   protected equipment(character: CharacterV1): readonly string[] {
     const slots = new Set<string>(EQUIPMENT_SLOTS.map(({ id }) => id));

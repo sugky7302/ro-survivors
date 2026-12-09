@@ -12,12 +12,12 @@ import { getMonster } from '@entities/monster';
 
 /** 商店的礦石列表與說明翻譯 key。 */
 export const SHOP_ORES = [
-  { id: 1010, label: 'Phracon', hintKey: 'npc.shop.ore.1010' },
-  { id: 1011, label: 'Emveretarcon', hintKey: 'npc.shop.ore.1011' },
-  { id: 984, label: 'Oridecon', hintKey: 'npc.shop.ore.984' },
+  { id: 1010, label: 'equipment.1010.assetName', hintKey: 'npc.shop.ore.1010' },
+  { id: 1011, label: 'equipment.1011.assetName', hintKey: 'npc.shop.ore.1011' },
+  { id: 984, label: 'equipment.984.assetName', hintKey: 'npc.shop.ore.984' },
   {
     id: 985,
-    label: 'Elunium',
+    label: 'equipment.985.assetName',
     hintKey: 'npc.shop.ore.985',
   },
 ] as const;

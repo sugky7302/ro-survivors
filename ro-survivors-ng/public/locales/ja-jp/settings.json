@@ -1,19 +1,4 @@
 {
-  "legacyA": {},
-  "legacyC": {},
-  "legacyD": {},
-  "legacyE": {},
-  "legacyG": {},
-  "legacyI": {},
-  "legacyM": {},
-  "legacyN": {},
-  "legacyO": {},
-  "legacyP": {},
-  "legacyR": {},
-  "legacyS": {},
-  "legacyT": {},
-  "legacyU": {},
-  "legacyV": {},
   "backup": {
     "title": "自動バックアップ",
     "hint": "セーブをパソコンのフォルダーに保存します",
@@ -63,7 +48,8 @@
     "interfaceHint": "装備、売却、ステータス上げ",
     "muteKeyHint": "Mキーでも切り替え",
     "muteBackground": "バックグラウンドでミュート",
-    "muteBackgroundHint": "タブやアプリを切り替えたとき"
+    "muteBackgroundHint": "タブやアプリを切り替えたとき",
+    "music": "BGM"
   },
   "installHelp": "Safariで<b>共有</b>をタップし、<b>ホーム画面に追加</b>を選んでください。ゲームがアプリのように全画面で開きます。",
   "restoreDefaults": "初期設定に戻す",

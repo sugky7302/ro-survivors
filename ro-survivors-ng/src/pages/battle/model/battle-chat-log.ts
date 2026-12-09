@@ -1,5 +1,5 @@
 import type { AssetManifest } from '@shared/lib/assets';
-import { localeKeySegment, translateBattleLabel, type TranslateService } from '@shared/lib/i18n';
+import { localeKeySegment, type TranslateService } from '@shared/lib/i18n';
 import type { ChatLog } from '@entities/chat-log';
 import { getMonster, MonsterTier } from '@entities/monster';
 import { getSkill } from '@entities/skill';
@@ -10,7 +10,7 @@ export function battleChatSkill(translate: TranslateService, id: string): string
   const key = `skill.${localeKeySegment(id)}.name`;
   const name = translate.translate(key);
   return name === key
-    ? translateBattleLabel(getSkill(id)?.name ?? id, (k, args) => translate.translate(k, args), translate.locale())
+    ? translate.translate(getSkill(id)?.name ?? id)
     : name;
 }
 
@@ -27,11 +27,8 @@ export function recordBattleChat(
     if (!id) return translate.translate('chat.combat.environment');
     const cached = names.get(id);
     if (cached) return cached;
-    const key = getMonster(id)?.name ?? `monster.${localeKeySegment(id)}.name`;
-    const name = translate.translate(key);
-    const display = name === key
-      ? translateBattleLabel(id, (k, args) => translate.translate(k, args), translate.locale())
-      : name;
+    const key = getMonster(id)?.name;
+    const display = key ? translate.translate(key) : id;
     names.set(id, display);
     return display;
   };
@@ -74,7 +71,7 @@ export function recordBattleChat(
         const localized = translate.translate(key);
         const original = manifest?.items[String(event.itemId)]?.name ?? manifest?.cards[String(event.itemId)]?.name;
         chat.system('chat.system.item', { item: localized === key
-          ? translateBattleLabel(original ?? String(event.itemId), (k, args) => translate.translate(k, args), translate.locale())
+          ? original ?? String(event.itemId)
           : localized });
         break;
       }

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, inject, Output, input } from '@angular/core';
-import { translateBattleLabel, TranslatePipe, TranslateService, type TranslationArgs } from '@shared/lib/i18n';
+import { TranslatePipe, TranslateService, type TranslationArgs } from '@shared/lib/i18n';
 import { RoButtonDirective } from '@shared/ui';
 import { RoWindowComponent } from '@shared/ui';
 import { SummaryLootComponent, type SummaryLootItemView, type SummaryLootView } from './summary-loot.component';
@@ -232,7 +232,7 @@ export class PauseSummaryComponent {
 
   /** 為技能、道具與既有續玩資料查詢目前語系的顯示文字。 */
   private label(source: string, args?: TranslationArgs): string {
-    return translateBattleLabel(source, (key, params) => this.i18n.translate(key, params), this.i18n.locale(), args);
+    return this.i18n.translate(source, args);
   }
 
 

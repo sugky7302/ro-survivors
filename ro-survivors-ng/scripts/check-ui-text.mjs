@@ -6,27 +6,14 @@ import { flattenCatalog, readLocaleTree } from './i18n-locales.mjs';
 
 const LETTER = /\p{L}/u;
 const exceptionsUrl = new URL('./ui-text-exceptions.json', import.meta.url);
-const zhKeysUrl = new URL('../src/shared/lib/i18n/data/zh-tw.ts', import.meta.url);
-const standaloneKeysUrl = new URL('../src/shared/lib/i18n/data/standalone.ts', import.meta.url);
-const expansionKeysUrl = new URL('../src/shared/lib/i18n/data/expansion.ts', import.meta.url);
-const inlineKeysUrl = new URL('../src/shared/lib/i18n/data/recovered-inline.ts', import.meta.url);
 
 /** 排除：i18n 資料本身、spec 檔、資料檔（另由 check-data-localization 負責）。 */
 const EXCLUDED = /(?:^|\/)src\/shared\/lib\/i18n\/|(?:^|\/)model\/data\//;
 const SPEC_FILE = /\.spec\.ts$/;
 
-/** 讀取 zh-tw.ts、recovered-inline.ts、standalone.ts 與 expansion.ts 的翻譯鍵集合（西班牙文 key 為物件鍵）。 */
+/** 讀取繁中領域索引的語言 key。 */
 function loadTranslateKeys(projectRoot) {
   const keys = new Set();
-  for (const url of [zhKeysUrl, inlineKeysUrl, standaloneKeysUrl, expansionKeysUrl]) {
-    const source = fs.readFileSync(url, 'utf8');
-    const match = source.match(/translations\s*(?::[^=]+)?=\s*\{([\s\S]*?)\n\};/) ?? source.match(/standaloneTranslations\s*(?::[^=]+)?=\s*\{([\s\S]*?)\n\};/) ?? source.match(/expansionTranslations\s*(?::[^=]+)?=\s*\{([\s\S]*?)\n\};/) ?? source.match(/recoveredInline\s*(?::[^=]+)?=\s*\{([\s\S]*?)\n\};/);
-    if (match) {
-      for (const m of match[1].matchAll(/(?:^|,)\s*['"]((?:[^'"\\]|\\.)*)['"]\s*:/g)) {
-        keys.add(JSON.parse(`"${m[1]}"`));
-      }
-    }
-  }
   const index = path.join(projectRoot, 'public/locales/index.json');
   if (fs.existsSync(index)) {
     const layout = JSON.parse(fs.readFileSync(index, 'utf8'));

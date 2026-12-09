@@ -41,7 +41,7 @@ import {
   resolveManifestIconUrl,
   resolveManifestItemIconUrl,
 } from '@shared/lib/assets';
-import { ItemNamePipe, TranslatePipe, TranslateService } from '@shared/lib/i18n';
+import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { RoButtonDirective, RoTabsComponent, RoWindowComponent } from '@shared/ui';
 
@@ -57,7 +57,7 @@ const saveError = 'global.saveChangesFailed';
 
 @Component({
   selector: 'ro-npc-shop',
-  imports: [RoWindowComponent, RoButtonDirective, RoTabsComponent, ItemNamePipe, TranslatePipe],
+  imports: [RoWindowComponent, RoButtonDirective, RoTabsComponent, TranslatePipe],
   providers: [TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './npc-shop.component.html',
@@ -262,13 +262,13 @@ export class NpcShopComponent {
     if (!row) return;
     if (row.wornBy) {
       this.message.set(
-        `${this.i18n.itemName(row.item.name)}: ${this.translate.transform('npc.shop.wornBy', { who: row.wornBy })}`,
+        `${this.i18n.translate(row.item.name)}: ${this.translate.transform('npc.shop.wornBy', { who: row.wornBy })}`,
       );
       return;
     }
     if (row.safe) {
       this.message.set(
-        `${this.i18n.itemName(row.item.name)}: ${this.translate.transform('npc.shop.protected')}`,
+        `${this.i18n.translate(row.item.name)}: ${this.translate.transform('npc.shop.protected')}`,
       );
       return;
     }
@@ -277,7 +277,7 @@ export class NpcShopComponent {
     else next.add(uid);
     this.selectedGear.set(next);
     this.message.set(
-      `${this.i18n.itemName(row.item.name)} · ${this.i18n.t(RARITIES[row.quality] ? `npc.inventory.quality.${row.quality}` : 'npc.inventory.quality.unknown')} · ${this.points(computeItemSellPrice(row.gear))}`,
+      `${this.i18n.translate(row.item.name)} · ${this.i18n.t(RARITIES[row.quality] ? `npc.inventory.quality.${row.quality}` : 'npc.inventory.quality.unknown')} · ${this.points(computeItemSellPrice(row.gear))}`,
     );
   }
 
@@ -345,7 +345,7 @@ export class NpcShopComponent {
     else next.delete(id);
     this.selectedCards.set(next);
     this.message.set(
-      `${this.i18n.itemName(name)} · ${this.translate.transform('npc.shop.unitPrice', { n: this.formatNum(shopCardPrice(id)) })} · ${this.translate.transform('npc.shop.sellCount', { k: count, have: owned })}`,
+      `${this.i18n.translate(name)} · ${this.translate.transform('npc.shop.unitPrice', { n: this.formatNum(shopCardPrice(id)) })} · ${this.translate.transform('npc.shop.sellCount', { k: count, have: owned })}`,
     );
   }
 
@@ -392,7 +392,7 @@ export class NpcShopComponent {
         ore
           ? this.translate.transform('npc.shop.purchaseSuccess', {
               n: quantity,
-              what: this.i18n.itemName(ore.label),
+              what: this.i18n.translate(ore.label),
               price,
             })
           : this.translate.transform('npc.trade.bought'),

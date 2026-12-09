@@ -51,7 +51,7 @@ async function showPetKeeper(storage: ReturnType<typeof createBrowserStorage>) {
     ],
   });
   const i18n = TestBed.inject(TranslateService);
-  await i18n.preloadDomains(['pet', 'npc']);
+  await i18n.preloadDomains(['pet', 'npc', 'equipment']);
   const fixture = TestBed.createComponent(PetKeeperComponent);
   fixture.detectChanges();
   return fixture;

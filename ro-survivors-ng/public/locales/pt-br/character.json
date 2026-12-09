@@ -1,86 +1,4 @@
 {
-  "legacyA": {
-    "ampliado": "Ampliado",
-    "anadirCartas": "Adicionar cartas"
-  },
-  "legacyB": {},
-  "legacyC": {
-    "cambiarEquipo": "Trocar equipamento",
-    "clicAnadirPuntoClicDerechoQuitar": "Clique: adicionar ponto · clique direito: remover",
-    "clicParaGirar": "Clique para girar",
-    "comparacion": "Comparação"
-  },
-  "legacyD": {
-    "deDano": "de dano",
-    "deEnfriamiento": "de recarga",
-    "dejarlas": "Deixá-las"
-  },
-  "legacyE": {
-    "enPartida": "Em uma partida",
-    "encajarCartas": "Inserir cartas",
-    "equipado": "Equipado",
-    "equipar": "Equipar",
-    "equipo": "Equipamento",
-    "escala": "escala",
-    "estado": "Status"
-  },
-  "legacyG": {
-    "ganas": "Você ganha",
-    "gearscore": "Gearscore"
-  },
-  "legacyH": {
-    "hecho": "Feito"
-  },
-  "legacyI": {
-    "instantaneo": "instantâneo",
-    "inventario": "Inventário"
-  },
-  "legacyJ": {},
-  "legacyL": {
-    "loLlevaWho": "equipado por {who}"
-  },
-  "legacyM": {},
-  "legacyN": {
-    "nadaEquipadoEnEstaRanura": "Nada equipado neste espaço.",
-    "noCambiaNingunaEstadistica": "Nenhum atributo muda.",
-    "noTienesNadaParaEstaRanura": "Você não tem nada para este espaço.",
-    "noTienesPuntosKafraSuficientes": "Você não tem Pontos Kafra suficientes."
-  },
-  "legacyNumber": {
-    "2ndJob": "Segunda classe"
-  },
-  "legacyO": {},
-  "legacyP": {
-    "paraEstaRanura": "Para este espaço",
-    "pasaElRatonPorUnObjetoDeLaListaOTocaloParaVerQ": "Passe o mouse sobre um item da lista (ou toque nele) para ver o que você ganha e o que perde.",
-    "pasarCartas": "Mover cartas",
-    "pierdes": "Você perde",
-    "proteger": "Proteger"
-  },
-  "legacyQ": {
-    "quitar": "Desequipar",
-    "quitarCartas": "Remover cartas",
-    "quitarTodasLasCartas": "Remover todas as cartas"
-  },
-  "legacyR": {
-    "reiniciarEspecializacion": "Redefinir especialização",
-    "reiniciarEstadisticas": "Redefinir atributos"
-  },
-  "legacyS": {
-    "seleccionaUnObjetoParaVerSusEstadisticas": "Selecione um item para ver os atributos.",
-    "siCambiasPor": "Se trocar por",
-    "soloLoNuevo": "Apenas novos",
-    "soloMiJob": "Apenas minha classe",
-    "subirClicDerechoEnSubir10Bajar": "+: aumentar · clique direito em +: aumentar 10 · −: diminuir"
-  },
-  "legacyT": {
-    "todo": "Tudo"
-  },
-  "legacyU": {},
-  "legacyV": {
-    "vender": "Vender"
-  },
-  "legacyW": {},
   "cards": {
     "empty": "Sem cartas. Cada monstro pode deixar a sua.",
     "emptyFilter": "Nada desse tipo.",
@@ -264,6 +182,15 @@
     "status": "Status"
   },
   "profile": {
-    "title": "Perfil"
+    "title": "Perfil",
+    "changePortrait": "Alterar retrato",
+    "guest": "Convidado",
+    "slots": "Personagens {n}/{max}",
+    "achievements": "Conquistas",
+    "kafra": "Pontos Kafra",
+    "titlePage": "Voltar à tela inicial",
+    "exit": "Sair",
+    "choosePortrait": "Escolha seu retrato",
+    "close": "Fechar"
   }
 }

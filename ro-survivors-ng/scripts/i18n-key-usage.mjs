@@ -18,11 +18,6 @@ const k5KeyPrefix = /^(?:battle|hud|skill|chat)\./;
 const k6Paths = /^src\/widgets\/(?:stage-select|wiki|achievements|festival|towerkeeper)\//;
 const k6KeyPrefix = /^(?:stage|wiki|achievement|festival|tower)\./;
 
-/** 判斷這個檔案是否已完成多層 key 遷移。 */
-export function isStrictTranslationFile(file) {
-  return k2Paths.test(file) || k3Paths.test(file) || k4Paths.test(file) || k5Paths.test(file) || k6Paths.test(file);
-}
-
 /** 在 TS 與 Angular 樣板中收集可靜態判定的翻譯字串及其使用位置。 */
 export function collectKeyUses(root) {
   const entries = fs.readdirSync(path.join(root, 'src'), { recursive: true, withFileTypes: true });

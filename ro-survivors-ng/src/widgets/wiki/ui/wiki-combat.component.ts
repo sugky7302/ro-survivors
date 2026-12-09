@@ -78,7 +78,7 @@ export class WikiCombatComponent {
   protected readonly defDivisor = DEF_FORMULA_CONSTANT;
   protected readonly castSeconds = CAST_EXAMPLE_SECONDS;
   protected readonly statSliders = [
-    ...PRIMARY_STATS.map((key) => ({ key, id: 'wk-s-' + key, labelKey: key.toUpperCase(), min: 1, max: STAT_MAXIMUM })),
+    ...PRIMARY_STATS.map((key) => ({ key, id: 'wk-s-' + key, labelKey: `attribute.stat.${key}`, min: 1, max: STAT_MAXIMUM })),
     { key: 'gearAtk', id: 'wk-eqatk', labelKey: 'wiki.guide.gearAtk', min: 0, max: 400 },
     { key: 'gearMatk', id: 'wk-eqmatk', labelKey: 'wiki.guide.gearMatk', min: 0, max: 400 },
   ] as const;

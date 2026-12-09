@@ -44,7 +44,7 @@ import {
 import { DifficultyDialogComponent, DifficultyRepository } from '@features/difficulty';
 import { ExpandedContentSetting } from '@features/settings';
 import { AssetManifestService, resolveAssetUrl, resolveStageBannerUrl } from '@shared/lib/assets';
-import { formatLocale, monsterNameKey, TranslatePipe, TranslateService } from '@shared/lib/i18n';
+import { formatLocale, TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { RoButtonDirective, RoExpeditionWindowComponent, RoSpritePreviewComponent, layoutRoTooltip } from '@shared/ui';
 import { StagesSeenRepository } from '../api/stages-seen.repository';
 import { applySkipStageStory, canSkipStageStory } from '../model/stage-select.rules';
@@ -390,7 +390,7 @@ export class StageSelectDialogComponent {
 
   /** 顯示原生與擴充關卡共用的怪物譯名。 */
   protected monsterName(id: string): string {
-    return this.i18n.translate(monsterNameKey(this.monsterDefinition(id)?.name ?? id));
+    return this.i18n.translate(this.monsterDefinition(id)?.name ?? id);
   }
 
   private monsterDefinition(id: string) {
@@ -409,9 +409,7 @@ export class StageSelectDialogComponent {
     return resolveAssetUrl(path, this.assets.base());
   }
 
-  protected itemName(name: string): string {
-    return this.i18n.itemName(name);
-  }
+
 
   onSkipStory(): void {
     if (!this.canSkipStory()) return;

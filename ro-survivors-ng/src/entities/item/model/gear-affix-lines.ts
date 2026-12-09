@@ -19,12 +19,29 @@ import type { Translator } from '@shared/lib/i18n/catalog';
 const PRIMARY_STAT_KEYS = new Set(['str', 'agi', 'vit', 'int', 'dex', 'luk']);
 
 const AFFIX_LABEL_KEYS: Readonly<Record<string, string>> = {
-  str: 'STR', agi: 'AGI', vit: 'VIT', int: 'INT', dex: 'DEX', luk: 'LUK',
-  crit: 'Crítico', pierce: 'Perforación', cd: 'Celeridad', area: 'Área',
-  hp: 'HP máximo', armor: 'Armadura', spd: 'Velocidad', flee: 'Evasión',
-  discovery: 'Descubrimiento', basic: 'Ataque básico',
-  dmg: 'Daño', cast: 'Vel. de casteo', regen: 'Regeneración',
-  pickup: 'Alcance de recogida', exp: 'Experiencia', zeny: 'Zeny', dodge: 'Esquiva',
+  str: 'attribute.stat.str',
+  agi: 'attribute.stat.agi',
+  vit: 'attribute.stat.vit',
+  int: 'attribute.stat.int',
+  dex: 'attribute.stat.dex',
+  luk: 'attribute.stat.luk',
+  crit: 'equipment.affix.crit',
+  pierce: 'equipment.affix.pierce',
+  cd: 'equipment.affix.cd',
+  area: 'equipment.affix.area',
+  hp: 'equipment.affix.hp',
+  armor: 'equipment.affix.armor',
+  spd: 'equipment.affix.spd',
+  flee: 'equipment.affix.flee',
+  discovery: 'equipment.affix.discovery',
+  basic: 'equipment.affix.basic',
+  dmg: 'equipment.affix.dmg',
+  cast: 'equipment.affix.cast',
+  regen: 'equipment.affix.regen',
+  pickup: 'equipment.affix.pickup',
+  exp: 'equipment.affix.exp',
+  zeny: 'equipment.affix.zeny',
+  dodge: 'equipment.affix.dodge',
 };
 
 const AFFIX_PERCENT_STATS = new Set<string>([
@@ -33,16 +50,37 @@ const AFFIX_PERCENT_STATS = new Set<string>([
 ]);
 
 const RARE_IMPLICIT_LABELS: Readonly<Record<string, string>> = {
-  str: 'STR', agi: 'AGI', vit: 'VIT', int: 'INT', dex: 'DEX', luk: 'LUK',
-  areaMult: 'Área', armor: 'Armadura', bossUndeadMult: 'Daño a jefes y no-muertos',
-  castHaste: 'Vel. de casteo', critChance: 'Crítico', critMult: 'Daño crítico',
-  damageMult: 'Daño', damageReduction: 'Reducción de daño', discovery: 'Descubrimiento',
-  dotDmg: 'Daño en el tiempo', doubleChance: 'Doble', extraProjectiles: 'Proyectiles',
-  flee: 'Evasión', haste: 'Celeridad', lowHpDamage: 'Daño a baja vida',
-  maxHp: 'HP máximo', maxHpPct: 'HP máximo', pickupRadius: 'Alcance de recogida',
-  potionMult: 'Curación de pociones', projSpeedMult: 'Vel. de proyectil',
-  reachMult: 'Alcance', regen: 'Regeneración', speedMult: 'Velocidad',
-  stunChance: 'Aturdimiento', zenyMult: 'Zeny',
+  str: 'attribute.stat.str',
+  agi: 'attribute.stat.agi',
+  vit: 'attribute.stat.vit',
+  int: 'attribute.stat.int',
+  dex: 'attribute.stat.dex',
+  luk: 'attribute.stat.luk',
+  areaMult: 'equipment.affix.area',
+  armor: 'equipment.affix.armor',
+  bossUndeadMult: 'equipment.affix.bossUndeadMult',
+  castHaste: 'equipment.affix.cast',
+  critChance: 'equipment.affix.crit',
+  critMult: 'equipment.affix.critMult',
+  damageMult: 'equipment.affix.dmg',
+  damageReduction: 'equipment.affix.damageReduction',
+  discovery: 'equipment.affix.discovery',
+  dotDmg: 'equipment.affix.dotDmg',
+  doubleChance: 'equipment.affix.doubleChance',
+  extraProjectiles: 'equipment.affix.extraProjectiles',
+  flee: 'equipment.affix.flee',
+  haste: 'equipment.affix.cd',
+  lowHpDamage: 'equipment.affix.lowHpDamage',
+  maxHp: 'equipment.affix.hp',
+  maxHpPct: 'equipment.affix.hp',
+  pickupRadius: 'equipment.affix.pickup',
+  potionMult: 'equipment.affix.potionMult',
+  projSpeedMult: 'equipment.affix.projSpeedMult',
+  reachMult: 'equipment.affix.reachMult',
+  regen: 'equipment.affix.regen',
+  speedMult: 'equipment.affix.spd',
+  stunChance: 'equipment.affix.stunChance',
+  zenyMult: 'equipment.affix.zeny',
 };
 
 const RARE_IMPLICIT_PERCENT = new Set<string>([
@@ -52,6 +90,7 @@ const RARE_IMPLICIT_PERCENT = new Set<string>([
   'speedMult', 'stunChance', 'zenyMult',
 ]);
 
+/** 一列裝備詞綴及其內建詞綴標記。 */
 export interface GearAffixLine {
   readonly text: string;
   readonly starred: boolean;
@@ -127,6 +166,7 @@ export function buildGearAffixLines(
   return lines;
 }
 
+/** 以屬性 key 顯示帶正號的固定值或百分點。 */
 function formatLabeled(
   stat: string,
   value: number,
@@ -141,6 +181,7 @@ function formatLabeled(
   return `+${fmtFlat(value)} ${label}`;
 }
 
+/** 依詞綴類型取得語系 key 並套用精煉倍率。 */
 function formatAffix(
   affix: GearAffix,
   refineMult: number,
@@ -154,7 +195,7 @@ function formatAffix(
     return `+${fmtPercent(affix.value * refineMult)}% ${name}`;
   }
   if (affix.stat === 'basic') {
-    const label = translate(AFFIX_LABEL_KEYS['basic'] ?? 'basic');
+    const label = translate('equipment.affix.basic');
     return `+${fmtPercent(affix.value * refineMult)}% ${label}`;
   }
   const effect = getAffixStatEffects([affix])[0];

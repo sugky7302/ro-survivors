@@ -1,7 +1,7 @@
 import { SkillKind } from '../model/skill';
 import { afterRenderEffect, ChangeDetectionStrategy, Component, computed, ElementRef, inject, input } from '@angular/core';
 import { AssetManifestService, resolveManifestIconUrl } from '@shared/lib/assets';
-import { translateBattleLabel, TranslatePipe, TranslateService, type TranslationArgs } from '@shared/lib/i18n';
+import { TranslatePipe, TranslateService, type TranslationArgs } from '@shared/lib/i18n';
 import { placeRoTooltip } from '@shared/ui';
 import { SKILL_TAG_LABEL_KEYS, SKILL_TYPE_WIKI_META } from '../model/skill-wiki-meta';
 import { getSkill, getSkillTags } from '../model/skill-rules';
@@ -96,8 +96,7 @@ export class SkillTooltipComponent {
 
   /** 為技能、道具與既有續玩資料查詢目前語系的顯示文字。 */
   protected label(source: string, args?: TranslationArgs): string {
-    if (this.placement() !== 'above') return this.i18n.translate(source, args);
-    return translateBattleLabel(source, (key, params) => this.i18n.translate(key, params), this.i18n.locale(), args);
+    return this.i18n.translate(source, args);
   }
 
   private readonly assets = inject(AssetManifestService);

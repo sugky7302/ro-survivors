@@ -1,22 +1,4 @@
 {
-  "legacyC": {
-    "cofreNZ": "chest {n} z"
-  },
-  "legacyD": {
-    "danoDeLaPartida": "Run damage"
-  },
-  "legacyE": {
-    "estadisticasDeLaPartida": "Run stats"
-  },
-  "legacyH": {
-    "huecoLibre": "Free slot"
-  },
-  "legacyN": {
-    "nJefesMas": "+{n} more bosses"
-  },
-  "legacyS": {
-    "subidas": "Level-ups"
-  },
   "runTooltip": {
     "category": {
       "potion": "Potion",
@@ -110,5 +92,9 @@
     "silence": "Silence",
     "blind": "Blind",
     "bleed": "Bleeding"
+  },
+  "countdown": {
+    "loot": "Time left to pick up the loot",
+    "mvp": "Time left to defeat the MVP"
   }
 }

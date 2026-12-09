@@ -1,3 +1,4 @@
+import { translateItemAssetName } from '@entities/item';
 /**
  * 燈籠節活動視窗（#festival / Festival de los Faroles）。
  * 包含 3 色轉蛋球與碎片資產列、拉霸捲軸揭曉區（含重複碎裂與音效排程）、
@@ -30,7 +31,7 @@ import {
   resolveManifestItemIconUrl,
 } from '@shared/lib/assets';
 import { GameAudio } from '@shared/lib/audio';
-import { ItemNamePipe, TranslatePipe, TranslateService } from '@shared/lib/i18n';
+import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import {
   RoButtonDirective,
@@ -86,7 +87,7 @@ interface FestivalRevealSlot {
 @Component({
   selector: 'ro-festival-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RoWindowComponent, RoTabsComponent, RoButtonDirective, ItemNamePipe, TranslatePipe],
+  imports: [RoWindowComponent, RoTabsComponent, RoButtonDirective, TranslatePipe],
   template: `
     <ro-window
       class="festival-window"
@@ -162,7 +163,7 @@ interface FestivalRevealSlot {
                       </span>
                     }
                   </div>
-                  <b>{{ drawItemName(slot.draw) | itemName }}</b>
+                  <b>{{ drawItemName(slot.draw) }}</b>
                   @if (slot.draw.duplicate) {
                     <small>{{ 'festival.event.duplicate1Fragment' | translate }}</small>
                   } @else if (slot.draw.kind === 'card') {
@@ -237,7 +238,7 @@ interface FestivalRevealSlot {
                       @if (historyIcon(entry); as ico) {
                         <img [src]="ico" alt="" />
                       }
-                      <span>{{ historyItemName(entry) | itemName }}</span>
+                      <span>{{ historyItemName(entry) }}</span>
                       @if (entry.duplicate) {
                         <small>{{ 'festival.event.duplicate1Fragment' | translate }}</small>
                       } @else if (entry.kind === 'card') {
@@ -266,14 +267,14 @@ interface FestivalRevealSlot {
                         <div
                           class="col-cell"
                           [class.owned]="isCosmeticOwned(cosId)"
-                          [title]="isCosmeticOwned(cosId) ? (cosmeticName(cosId) | itemName) + ' — ' + ('festival.event.obtained' | translate) : (cosmeticName(cosId) | itemName)"
+                          [title]="isCosmeticOwned(cosId) ? (cosmeticName(cosId)) + ' — ' + ('festival.event.obtained' | translate) : (cosmeticName(cosId))"
                         >
                           @if (itemIcon(cosId); as ico) {
                             <img [src]="ico" alt="" />
                           } @else {
                             <span>#{{ cosId }}</span>
                           }
-                          <small>{{ cosmeticName(cosId) | itemName }}</small>
+                          <small>{{ cosmeticName(cosId) }}</small>
                         </div>
                       }
                     </div>
@@ -932,25 +933,24 @@ export class FestivalDialogComponent implements OnDestroy {
     return Math.floor(this.balances().fragments[ballIndex] / FESTIVAL_INCENSE_COSTS[ballIndex]);
   }
 
+  /** 依素材資料顯示節慶外觀。 */
   cosmeticName(cosId: number): string {
-    return (
-      this.manifestService.manifest()?.items[String(cosId)]?.name ??
-      getEquipmentById(cosId)?.name ??
-      cosmeticDefinition(cosId)?.slot ??
-      `#${cosId}`
-    );
+    const asset = this.manifestService.manifest()?.items[String(cosId)];
+    if (asset) return translateItemAssetName(cosId, asset.name, (key) => this.i18n.translate(key));
+    const gear = getEquipmentById(cosId);
+    return gear ? this.i18n.translate(gear.englishName ?? gear.name) : cosmeticDefinition(cosId)?.slot ?? `#${cosId}`;
   }
 
   drawItemName(draw: FestivalDrawResultItem): string {
     if (draw.kind === 'card') {
-      return getCardById(draw.itemId)?.name ?? `#${draw.itemId}`;
+      return this.i18n.translate(getCardById(draw.itemId)?.name ?? `#${draw.itemId}`);
     }
     return this.cosmeticName(draw.itemId);
   }
 
   historyItemName(entry: FestivalHistoryEntry): string {
     if (entry.kind === 'card') {
-      return getCardById(entry.itemId)?.name ?? `#${entry.itemId}`;
+      return this.i18n.translate(getCardById(entry.itemId)?.name ?? `#${entry.itemId}`);
     }
     return this.cosmeticName(entry.itemId);
   }

@@ -1,3 +1,4 @@
+import { translateItemAssetName } from '@entities/item';
 import {
   afterNextRender,
   ChangeDetectionStrategy,
@@ -47,7 +48,7 @@ import {
 } from '@entities/save-game';
 import { petName, PetPreviewComponent } from '@features/manage-pets';
 import { AssetManifestService, resolveManifestItemIconUrl } from '@shared/lib/assets';
-import { ItemNamePipe, TranslatePipe, TranslateService } from '@shared/lib/i18n';
+import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { RoButtonDirective, RoTabsComponent, RoWindowComponent } from '@shared/ui';
 import { petkeeperNameKey } from '../model/petkeeper-name-key';
@@ -59,7 +60,6 @@ import { PetTrainingPanelComponent } from './pet-training-panel.component';
     RoWindowComponent,
     RoTabsComponent,
     RoButtonDirective,
-    ItemNamePipe,
     TranslatePipe,
     PetPreviewComponent,
     PetTrainingPanelComponent,
@@ -130,7 +130,8 @@ export class PetKeeperComponent {
   }
 
   protected item(id: number): string {
-    return this.assets.manifest()?.items[id]?.name ?? String(id);
+    const name = this.assets.manifest()?.items[id]?.name;
+    return name ? translateItemAssetName(id, name, (key) => this.i18n.translate(key)) : String(id);
   }
   protected icon(id: number): string {
     const manifest = this.assets.manifest();
@@ -222,7 +223,7 @@ export class PetKeeperComponent {
       this.message.set(
         this.translate.transform('pet.keeper.accessoryPurchased', {
           pet: this.name(pet.id, 'monster'),
-          acc: this.i18n.itemName(this.item(pet.acc ?? 0)),
+          acc: this.item(pet.acc ?? 0),
         }),
       );
     } catch {

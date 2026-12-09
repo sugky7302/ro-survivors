@@ -1,86 +1,4 @@
 {
-  "legacyA": {
-    "ampliado": "擴充",
-    "anadirCartas": "插卡"
-  },
-  "legacyB": {},
-  "legacyC": {
-    "cambiarEquipo": "更換裝備",
-    "clicAnadirPuntoClicDerechoQuitar": "點擊：加點 · 右鍵：移除",
-    "clicParaGirar": "點擊以旋轉",
-    "comparacion": "比較"
-  },
-  "legacyD": {
-    "deDano": "傷害",
-    "deEnfriamiento": "冷卻",
-    "dejarlas": "保留"
-  },
-  "legacyE": {
-    "enPartida": "本局中",
-    "encajarCartas": "插入卡片",
-    "equipado": "已裝備",
-    "equipar": "裝備",
-    "equipo": "裝備",
-    "escala": "比例",
-    "estado": "狀態"
-  },
-  "legacyG": {
-    "ganas": "獲得",
-    "gearscore": "裝備分數"
-  },
-  "legacyH": {
-    "hecho": "完成"
-  },
-  "legacyI": {
-    "instantaneo": "瞬發",
-    "inventario": "背包"
-  },
-  "legacyJ": {},
-  "legacyL": {
-    "loLlevaWho": "{who} 裝備中"
-  },
-  "legacyM": {},
-  "legacyN": {
-    "nadaEquipadoEnEstaRanura": "此欄位未裝備任何物品。",
-    "noCambiaNingunaEstadistica": "素質沒有變化。",
-    "noTienesNadaParaEstaRanura": "你沒有適合此欄位的物品。",
-    "noTienesPuntosKafraSuficientes": "你的卡普拉點數不足。"
-  },
-  "legacyNumber": {
-    "2ndJob": "二轉"
-  },
-  "legacyO": {},
-  "legacyP": {
-    "paraEstaRanura": "此欄位",
-    "pasaElRatonPorUnObjetoDeLaListaOTocaloParaVerQ": "將滑鼠移到（或點擊）清單中的物品，查看增減的數值。",
-    "pasarCartas": "移動卡片",
-    "pierdes": "失去",
-    "proteger": "保護"
-  },
-  "legacyQ": {
-    "quitar": "卸下",
-    "quitarCartas": "移除所有卡片",
-    "quitarTodasLasCartas": "移除全身卡片"
-  },
-  "legacyR": {
-    "reiniciarEspecializacion": "重置專精",
-    "reiniciarEstadisticas": "重置素質"
-  },
-  "legacyS": {
-    "seleccionaUnObjetoParaVerSusEstadisticas": "選擇物品以查看素質。",
-    "siCambiasPor": "若換成",
-    "soloLoNuevo": "僅限新物品",
-    "soloMiJob": "僅限我的職業",
-    "subirClicDerechoEnSubir10Bajar": "+：提升 · 在 + 上按右鍵：提升 10 · −：降低"
-  },
-  "legacyT": {
-    "todo": "全部"
-  },
-  "legacyU": {},
-  "legacyV": {
-    "vender": "販賣"
-  },
-  "legacyW": {},
   "cards": {
     "empty": "沒有卡片。每種怪物都會掉落自己的卡片。",
     "emptyFilter": "沒有這類物品。",
@@ -264,6 +182,15 @@
     "status": "狀態"
   },
   "profile": {
-    "title": "個人資料"
+    "title": "個人資料",
+    "changePortrait": "更換頭像",
+    "guest": "訪客",
+    "slots": "角色 {n}/{max}",
+    "achievements": "成就",
+    "kafra": "卡普拉點數",
+    "titlePage": "返回標題畫面",
+    "exit": "離開",
+    "choosePortrait": "選擇你的頭像",
+    "close": "關閉"
   }
 }

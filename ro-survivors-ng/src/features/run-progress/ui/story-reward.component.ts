@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import type { Character } from '@entities/character';
 import type { JobId } from '@entities/job';
-import { BattleLabelPipe, TranslatePipe } from '@shared/lib/i18n';
+import { TranslatePipe } from '@shared/lib/i18n';
 import { RoButtonDirective, RoWindowComponent } from '@shared/ui';
 import { promotionTrialAvailable, type PromotionTrialReward } from '../model/promotion-trial';
 import { storyPromotions, storyWeaponIds, storyWeaponName, type StoryRewardChoice } from '../model/story-rewards';
@@ -9,7 +9,7 @@ import { PromotionTrialComponent } from './promotion-trial.component';
 
 @Component({
   selector: 'ro-story-reward',
-  imports: [RoButtonDirective, RoWindowComponent, TranslatePipe, BattleLabelPipe, PromotionTrialComponent],
+  imports: [RoButtonDirective, RoWindowComponent, TranslatePipe, PromotionTrialComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ro-window
@@ -20,10 +20,10 @@ import { PromotionTrialComponent } from './promotion-trial.component';
       }
       <div class="choices">
         @for (job of promotions(); track job.id) {
-          <button roButton type="button" (click)="choosePromotion(job.id)">{{ canCancel() ? (job.name | translate) : (job.name | battleLabel) }}</button>
+          <button roButton type="button" (click)="choosePromotion(job.id)">{{ job.name | translate }}</button>
         }
         @for (id of weapons(); track id) {
-          <button roButton type="button" (click)="chosen.emit({ weapon: id })">{{ canCancel() ? (weaponName(id) | translate) : (weaponName(id) | battleLabel) }}</button>
+          <button roButton type="button" (click)="chosen.emit({ weapon: id })">{{ weaponName(id) | translate }}</button>
         }
         @if (!promotions().length && !weapons().length) {
           <button roButton type="button" variant="primary" (click)="chosen.emit({})">

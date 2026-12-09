@@ -1,6 +1,6 @@
 @if (activeItems().length) {
   @let selected = activeItems()[0];
-  <dialog #dialog class="drop-reveal" [attr.aria-label]="selected.name ?? (selected.nameKey | battleLabel)"
+  <dialog #dialog class="drop-reveal" [attr.aria-label]="selected.name ?? (selected.nameKey | translate)"
     [attr.data-quality]="selected.quality" (cancel)="dismiss($event)" data-click-audio-exception="reveal-surface" (click)="dismiss()">
     @for (item of activeItems(); track item.id) {
       <div class="dr-inner" [attr.data-kind]="item.kind">
@@ -21,14 +21,14 @@
             </div>
           }
         </div>
-        <h2 class="dr-name quality-dark-name">{{ item.name ?? (item.nameKey | battleLabel) }}</h2>
+        <h2 class="dr-name quality-dark-name">{{ item.name ?? (item.nameKey | translate) }}</h2>
         @if (rarity(item.quality); as quality) {
-          <div class="dr-q quality-dark-name">{{ quality.name | battleLabel }}</div>
+          <div class="dr-q quality-dark-name">{{ quality.name | translate }}</div>
         }
         @if (item.details?.length) {
           <ul class="dr-stats">
             @for (detail of item.details; track $index) {
-              <li>{{ detail.key | battleLabel: detail.args }}</li>
+              <li>{{ detail.key | translate: detail.args }}</li>
             }
           </ul>
         }

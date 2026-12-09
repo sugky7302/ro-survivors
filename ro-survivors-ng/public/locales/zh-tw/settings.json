@@ -1,19 +1,4 @@
 {
-  "legacyA": {},
-  "legacyC": {},
-  "legacyD": {},
-  "legacyE": {},
-  "legacyG": {},
-  "legacyI": {},
-  "legacyM": {},
-  "legacyN": {},
-  "legacyO": {},
-  "legacyP": {},
-  "legacyR": {},
-  "legacyS": {},
-  "legacyT": {},
-  "legacyU": {},
-  "legacyV": {},
   "backup": {
     "title": "自動備份",
     "hint": "把存檔備份到電腦上的資料夾",
@@ -63,7 +48,8 @@
     "interfaceHint": "裝備、販賣與提升素質",
     "muteKeyHint": "也可按 M 鍵",
     "muteBackground": "背景時靜音",
-    "muteBackgroundHint": "切換分頁或 App 時"
+    "muteBackgroundHint": "切換分頁或 App 時",
+    "music": "音樂"
   },
   "installHelp": "在 Safari 中點擊<b>分享</b>，再點<b>加入主畫面</b>。遊戲會像 App 一樣全螢幕開啟。",
   "restoreDefaults": "恢復預設值",

@@ -1,36 +1,4 @@
 {
-  "legacyA": {
-    "armaDeInicio": "Arma inicial",
-    "armero": "Vendedor de Armas"
-  },
-  "legacyC": {
-    "cambiarPersonaje": "Trocar de personagem",
-    "cobrasLoQueLlevabasBExpBExpBaseYBJobBExpDe": "Você recebe o que já tinha: <b>+{exp}</b> de EXP de base, <b>+{job}</b> de EXP de classe e o saque que tinha conseguido."
-  },
-  "legacyD": {
-    "dejasteUnaPartidaEnBStageBEnElMinutoBTBNvLv": "Você deixou uma partida em <b>{stage}</b> no minuto <b>{t}</b> (Nv {lv}). Quer continuar de onde parou?",
-    "descartar": "Descartar"
-  },
-  "legacyE": {
-    "entrandoEnProntera": "Entrando em Prontera…",
-    "espacio": "Espaço"
-  },
-  "legacyH": {
-    "hasCompradoWhatPorPriceLoTienesEnElInventarioD": "Você comprou {what} por {price}. Está no inventário de {who}.",
-    "hasVendidoElArmaConLaQueEmpezasteTeHagoOtraIgu": "Vendeu a arma com que você começou? Faço outra igual para {who} por {price}."
-  },
-  "legacyN": {
-    "noTengoNingunArmaQuePuedaLlevarWho": "Não tenho nenhuma arma que {who} possa usar."
-  },
-  "legacyP": {
-    "partidaAMedias": "Partida inacabada",
-    "plazaDeLaFuente": "Praça da Fonte",
-    "prontera": "Prontera",
-    "puntosKafra": "Pontos Kafra"
-  },
-  "legacyT": {
-    "tienesN": "você tem {n}"
-  },
   "hud": {
     "fountainSquare": "Praça da Fonte",
     "interact": "Falar",

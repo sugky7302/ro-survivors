@@ -43,7 +43,7 @@ import { TALENT_POINTS_PER_ROW } from '@entities/talent';
 import { PET_ACCESSORY_MULTIPLIER, PET_ACCESSORY_PRICE, PET_EGG_DROP_CHANCE, PET_EVOLUTION_KILLS, PET_INTIMACY_TIERS, type PetBonus } from '@entities/pet';
 import { ExpandedContentSetting } from '@features/settings';
 import { AssetManifestService, resolveAssetUrl, resolveStageBannerUrl } from '@shared/lib/assets';
-import { formatLocale, monsterNameKey, TranslatePipe, TranslateService } from '@shared/lib/i18n';
+import { formatLocale, TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { RoButtonDirective, RoWindowComponent } from '@shared/ui';
 import {
   WIKI_DATA_SNAPSHOT,
@@ -741,7 +741,7 @@ export class WikiDialogComponent {
 
   /** 取得百科使用的怪物譯名鍵。 */
   protected monsterName(id: string): string {
-    return monsterNameKey(getMonster(id)?.name ?? getMonster(this.monsterSprite(id))?.name ?? id);
+    return getMonster(id)?.name ?? getMonster(this.monsterSprite(id))?.name ?? id;
   }
 
   protected monsterSprite(id: string): string {

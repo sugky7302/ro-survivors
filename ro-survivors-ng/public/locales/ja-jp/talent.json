@@ -5303,45 +5303,6 @@
       "1": "ボウリングバッシュ remata a los enemigos que no son jefes y se quedan por debajo del 20% de vida."
     }
   },
-  "legacyA": {
-    "aprendeUnaSkill": "スキルを習得",
-    "arbolesDeTalentos": "タレントツリー"
-  },
-  "legacyC": {
-    "cadaClaseTiene3RamasLasFilasSeAbrenCadaNPuntos": "各職業にはツリーが3つあり、ツリーに{n}ポイント振るごとに次の列が開きます。",
-    "clicEnUnTalentoParaPonerUnPuntoClicDerechoOElM": "タレントをクリックで1ポイント振る。右クリック（または「戻す」モード）で戻す。"
-  },
-  "legacyE": {
-    "elNumeroRangosDelTalento": "数字：タレントのランク",
-    "enDesarrollo": "開発中"
-  },
-  "legacyL": {
-    "losTalentosDeTodasLasClasesTalComoEstanAhoraEn": "現在のゲームでのすべての職業のタレントです。タレントやスキルにカーソルを合わせる（またはタップする）と効果が表示されます。"
-  },
-  "legacyNumber": {
-    "50PuntosDeTalentoUnoPorCadaJobLvRepartidosComo": "タレントポイント50（ジョブLv 1ごとに1）、3つのツリーに自由に振り分けられます。"
-  },
-  "legacyP": {
-    "ponerPuntos": "振る",
-    "puntosNMax": "ポイント：{n}/{max}"
-  },
-  "legacyQ": {
-    "quitarPuntos": "戻す"
-  },
-  "legacyR": {
-    "reiniciarTalentos": "タレントリセット"
-  },
-  "legacyS": {
-    "sin2ndJobPorAhora": "2次職はまだありません",
-    "soloConCiertasArmas": "特定の武器のみ"
-  },
-  "legacyT": {
-    "talentoFinal": "最終タレント"
-  },
-  "legacyV": {
-    "vieneDeBaseCuyoArbolConserva50PuntosAlSubirEli": "{base}から転職し、そのツリー（50ポイント）を引き継ぎます。転職時にこの3つのツリーから<b>1つだけ</b>を専門として選び、そこに50ポイントを振ります。ツリーの2つのスキルが追加されます。2次職はどれもまだ開発中で、変更される可能性があります。",
-    "volverAlJuego": "ゲームに戻る"
-  },
   "mage0Combustion": {
     "name": "燃焼",
     "description": {

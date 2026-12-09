@@ -22,6 +22,7 @@ import {
   computeRefinedBaseStats,
   EQUIPMENT_SLOTS,
   formatItemDisplayName,
+  translateItemAssetName,
   getEffectiveItemTier,
   getEquipmentById,
   getRarityByIndex,
@@ -30,7 +31,6 @@ import {
 } from '@entities/item';
 import { deityEffectTexts } from '@entities/skill';
 import type { QualityTooltipContent } from '@shared/ui';
-import { lookupItemName } from '@shared/lib/i18n/item-names';
 import {
   JEWEL_COLOR_META,
   JEWEL_FIXED_STAT_LABELS,
@@ -47,7 +47,7 @@ import {
   resolveManifestItemIconUrl,
   type AssetManifest,
 } from '@shared/lib/assets';
-import { formatLocale, monsterNameKey, type Locale, type TranslationArgs, type Translator } from '@shared/lib/i18n';
+import { formatLocale, type Locale, type TranslationArgs, type Translator } from '@shared/lib/i18n';
 import type { BossHudView, RunItemHudView } from '@widgets/battle-hud';
 import type { DropRevealItemView } from '@widgets/drop-reveal';
 import type { SummaryDpsView, SummaryLootItemView } from '@widgets/pause-summary';
@@ -157,16 +157,16 @@ const AFFIX_LABEL_KEYS: Readonly<Record<string, string>> = {
   int: 'INT',
   dex: 'DEX',
   luk: 'LUK',
-  crit: 'Crítico',
-  pierce: 'Perforación',
-  cd: 'Celeridad',
-  area: 'Área',
-  hp: 'HP máximo',
-  armor: 'Armadura',
-  spd: 'Velocidad',
-  flee: 'Evasión',
-  discovery: 'Descubrimiento',
-  basic: 'Ataque básico',
+  crit: 'equipment.affix.crit',
+  pierce: 'equipment.affix.pierce',
+  cd: 'equipment.affix.cd',
+  area: 'skill.picker.types.area',
+  hp: 'equipment.affix.hp',
+  armor: 'equipment.affix.armor',
+  spd: 'equipment.affix.spd',
+  flee: 'equipment.affix.flee',
+  discovery: 'equipment.affix.discovery',
+  basic: 'skill.tooltip.basicAttack',
 };
 
 /** 翻譯戰鬥提示文字與插值參數。 */
@@ -346,7 +346,7 @@ export function buildHudBosses(
     if (!monster || (monster.tier !== MonsterTier.Mini && monster.tier !== MonsterTier.Mvp)) continue;
     bosses.push({
       id: monster.id,
-      nameKey: monsterNameKey(monster.name),
+      nameKey: monster.name,
       tier: monster.tier,
       hp: monster.hp,
       maxHp: monster.maxHp,
@@ -416,7 +416,7 @@ export function buildDropRevealItemView(
     return {
       id: event.id,
       nameKey,
-      name: lookupItemName(nameKey, locale),
+      name: card ? translate(nameKey) : nameKey,
       kind: 'card',
       quality: event.quality,
       ...(artUrl ? { artUrl } : {}),
@@ -434,7 +434,7 @@ export function buildDropRevealItemView(
     return {
       id: event.id,
       nameKey,
-      name: lookupItemName(nameKey, locale),
+      name: translateItemAssetName(event.itemId, nameKey, translate),
       kind: 'egg',
       quality: event.quality,
       ...(iconUrl ? { iconUrl } : {}),
@@ -505,7 +505,7 @@ function buildGearLootDetails(
   const cards = sockets.flatMap((id) => {
     if (id === null) return [];
     const card = getCardById(id) ?? getExpandedCardById(id);
-    return [lookupItemName(card?.englishName ?? card?.name ?? `#${id}`, locale)];
+    return [card ? translate(card.englishName ?? card.name) : `#${id}`];
   });
   const empty = sockets.length - cards.length;
   const details = [
@@ -561,7 +561,7 @@ export function buildSummaryLootItems(
     const slot = CARD_FILTER_SLOTS.find((entry) => entry.id === card?.compound);
     cards.push({
       icon,
-      title: lookupItemName(rawName, locale),
+      title: card ? translate(rawName) : rawName,
       quality: QUALITY_EPIC,
       subtitle: slot ? `${translate('battle.ui.slotsInto')} · ${translate(slot.label)}` : translate('battle.ui.card'),
       details: [...new Set(descriptions)],
@@ -595,7 +595,7 @@ export function buildSummaryLootItems(
     if (!ball) continue;
     const names = ball.cardIds.map((id) => {
       const card = getCardById(id) ?? getExpandedCardById(id);
-      return lookupItemName(card?.englishName ?? card?.name ?? `#${id}`, locale);
+      return card ? translate(card.englishName ?? card.name) : `#${id}`;
     });
     items.push({
       icon: manifest ? (resolveManifestItemIconUrl(manifest, ball.itemId) ?? '') : '',
@@ -611,7 +611,7 @@ export function buildSummaryLootItems(
     const rawName = manifest?.items[String(eggId)]?.name ?? pet?.id ?? `#${eggId}`;
     items.push({
       icon: manifest ? (resolveManifestItemIconUrl(manifest, eggId) ?? '') : '',
-      title: lookupItemName(rawName, locale),
+      title: translateItemAssetName(eggId, rawName, translate),
       quality: QUALITY_EPIC,
       subtitle: translate('battle.ui.petEgg'),
       details: [translate('battle.ui.itHatchesWhenTheRunEndsTakeItAlongFromTheCharacterSPets')],

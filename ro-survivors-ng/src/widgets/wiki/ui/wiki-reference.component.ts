@@ -10,7 +10,7 @@ import {
 } from '@entities/card';
 import {
   buildKeyedGearAffixLines,
-  EQUIPMENT_CATALOG,
+  EQUIPMENT_CATALOG, equipmentGroupId,
   EQUIPMENT_SLOTS,
   isRelicItem,
   GearSlotKind,
@@ -19,7 +19,7 @@ import { getMonster } from '@entities/monster';
 import { FESTIVAL_BALL_CARD_SOURCES, FESTIVAL_BALL_NAME_KEYS, getStageEncounters, listStages, stageTranslationKey } from '@entities/stage';
 import { ExpandedContentSetting } from '@features/settings';
 import { AssetManifestService, resolveAssetUrl } from '@shared/lib/assets';
-import { localeKeySegment, monsterNameKey, TranslatePipe, TranslateService } from '@shared/lib/i18n';
+import { localeKeySegment, TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { WEAPON_TYPE_LABELS } from '../model/wiki-equipment-labels';
 import { normalizeWikiQuery } from '../model/wiki.catalog';
 
@@ -208,10 +208,10 @@ export class WikiReferenceComponent {
     // 依名稱與是否屬節慶分組（對齊原作 tK 同名合併，節慶版獨立顯示）。
     const byKey = new Map<string, number[]>();
     for (const id of ids) {
-      const def = EQUIPMENT_CATALOG[id];
       const drops = equipDrops.get(id) ?? [];
       const isSeason = drops.length > 0 && drops.every((d) => Boolean(stages[d.stageIndex]?.season));
-      const key = isSeason ? `${def.name}\0season` : def.name;
+      const group = equipmentGroupId(id);
+      const key = isSeason ? `${group}\0season` : String(group);
       const bucket = byKey.get(key);
       if (bucket) bucket.push(id);
       else byKey.set(key, [id]);
@@ -292,12 +292,12 @@ export class WikiReferenceComponent {
       };
     });
 
-    const displayName = this.i18n.itemName(def.englishName ?? def.name);
+    const displayName = this.i18n.translate(def.englishName ?? def.name);
     return {
       id: firstId,
       wtype: def.wtype ?? '',
       displayName,
-      englishName: def.englishName ?? def.name,
+      englishName: this.assets.manifest()?.items[firstId]?.name ?? displayName,
       isSeason,
       starLines,
       stageDrops,
@@ -331,7 +331,7 @@ export class WikiReferenceComponent {
           sources: entries.map((d) => this.formatDropSource(d)).join(', '),
         };
       });
-      const displayName = this.i18n.itemName(card.englishName ?? card.name);
+      const displayName = this.i18n.translate(card.englishName ?? card.name);
       const bonusText = card.bonuses.map((_, index) => this.i18n.translate(`wiki.card.${card.id}.bonuses.${index}`)).join(' · ');
       const expandedExtraText = getOriginalCardExpandedStatusInflicts(
         cardId,
@@ -344,7 +344,7 @@ export class WikiReferenceComponent {
         id: cardId,
         tier: card.tier,
         displayName,
-        englishName: card.englishName ?? card.name,
+        englishName: this.assets.manifest()?.cards[card.id]?.name ?? displayName,
         bonusText,
         expandedExtraText,
         stageDrops,
@@ -356,7 +356,7 @@ export class WikiReferenceComponent {
           .filter((card) => card.compound === slot)
           .sort((a, b) => a.id - b.id)
           .map((card) => {
-            const displayName = this.i18n.itemName(card.englishName ?? card.name);
+            const displayName = this.i18n.translate(card.englishName ?? card.name);
             const parts = [
               ...card.bonuses.map((_, index) => this.i18n.translate(`wiki.card.${card.id}.bonuses.${index}`)),
               ...(card.attackModifiers ?? []).map((m, index) => m.text ? this.i18n.translate(`wiki.card.${card.id}.attackModifiers.${index}`) : ''),
@@ -380,7 +380,7 @@ export class WikiReferenceComponent {
               id: card.id,
               tier: card.tier,
               displayName,
-              englishName: card.englishName ?? card.name,
+              englishName: this.assets.manifest()?.cards[card.id]?.name ?? displayName,
               bonusText: parts.join(' · '),
               expandedExtraText: '',
               stageDrops,
@@ -411,7 +411,7 @@ export class WikiReferenceComponent {
         (encounter?.monsterAlias ? getMonster(encounter.monsterAlias)?.name : undefined) ??
         encounter?.monster?.name ??
         drop.mob;
-      return `${drop.boss ? '👑 ' : ''}${this.i18n.translate(monsterNameKey(mobName))}`;
+      return `${drop.boss ? '👑 ' : ''}${this.i18n.translate(mobName)}`;
     }
     return `🎁 ${this.i18n.translate('wiki.guide.stageReward')}`;
   }

@@ -542,5 +542,36 @@
   },
   "tidePillar": {
     "name": "Pilar de marea"
+  },
+  "attribute": {
+    "element": {
+      "neutral": "Neutro",
+      "water": "Agua",
+      "earth": "Tierra",
+      "fire": "Fuego",
+      "wind": "Viento",
+      "poison": "Veneno",
+      "holy": "Sagrado",
+      "shadow": "Sombra",
+      "ghost": "Fantasma",
+      "undead": "No muerto"
+    },
+    "race": {
+      "formless": "Amorfo",
+      "undead": "No muerto",
+      "brute": "Bestia",
+      "plant": "Planta",
+      "insect": "Insecto",
+      "fish": "Pez",
+      "demon": "Demonio",
+      "demihuman": "Semihumano",
+      "angel": "Ángel",
+      "dragon": "Dragón"
+    },
+    "size": {
+      "small": "Pequeño",
+      "medium": "Mediano",
+      "large": "Grande"
+    }
   }
 }

@@ -1,3 +1,4 @@
+import { useLocaleFixtures } from '@shared/lib/i18n/testing';
 import { TestBed } from '@angular/core/testing';
 import { ACCOUNT_STASH_STORAGE_KEY } from '@entities/account-stash';
 import { CHARACTER_STORAGE_KEY, createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities/character';
@@ -15,6 +16,8 @@ import { stageBgmId } from './battle-audio';
 import { battleConfig, battleRewards } from './battle-entry';
 import { createBattleSimulator } from './battle-simulator';
 import type { BattleEvent, BattleInitConfig, BattleSimulator } from './battle-state';
+
+useLocaleFixtures();
 
 const stageId = 'orc_village';
 const idle = { moveX: 0, moveY: 0 };
@@ -110,11 +113,12 @@ describe('E6-3 獸人村與獸人英雄遠征', () => {
     // 四種語系（zh-TW / en / es / ja）皆完整顯示關卡、地點、說明與新增怪物名稱
     TestBed.resetTestingModule();
     const i18n = TestBed.inject(TranslateService);
+    await i18n.preloadDomains(['stage', 'map', 'monster', 'battle']);
     for (const locale of ['zh-TW', 'en', 'es', 'ja'] as const) {
       await i18n.setLocale(locale);
-      const name = i18n.translate('Aldea orca');
-      const place = i18n.translate('Este de Geffen');
-      const desc = i18n.translate('Recorre la aldea orca y derrota a Orc Hero.');
+      const name = i18n.translate('stage.orcVillage.name');
+      const place = i18n.translate('stage.orcVillage.place');
+      const desc = i18n.translate('stage.orcVillage.description');
       if (locale !== 'es') {
         expect(name).not.toBe('Aldea orca');
         expect(place).not.toBe('Este de Geffen');
@@ -123,9 +127,9 @@ describe('E6-3 獸人村與獸人英雄遠征', () => {
       if (locale === 'zh-TW') {
         expect(name).toBe('獸人村');
         expect(place).toBe('吉芬東方');
-        expect(i18n.translate('Orc Baby')).toBe('獸人嬰兒');
-        expect(i18n.translate('Orc Archer')).toBe('獸人弓箭手');
-        expect(i18n.translate('Orc Zombie')).toBe('獸人腐屍');
+        expect(i18n.translate('monster.orcBaby.name')).toBe('獸人嬰兒');
+        expect(i18n.translate('monster.orcArcher.name')).toBe('獸人弓箭手');
+        expect(i18n.translate('monster.orcZombie.name')).toBe('獸人腐屍');
       }
     }
   });

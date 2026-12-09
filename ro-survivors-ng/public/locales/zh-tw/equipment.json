@@ -1,56 +1,68 @@
 {
   "984": {
     "description": "精煉武器從 +8 至 +10",
-    "name": "神之金屬"
+    "name": "神之金屬",
+    "assetName": "神之金屬"
   },
   "985": {
     "description": "精煉護甲、盾牌、披肩、鞋子與頭飾從 +8 至 +10",
-    "name": "鋁"
+    "name": "鋁",
+    "assetName": "鋁"
   },
   "1010": {
     "description": "精煉任何裝備從 +1 至 +4",
-    "name": "強化武器金屬-級數一"
+    "name": "強化武器金屬-級數一",
+    "assetName": "強化武器金屬-級數一"
   },
   "1011": {
     "description": "精煉任何裝備從 +5 至 +7",
-    "name": "強化武器金屬-級數二"
+    "name": "強化武器金屬-級數二",
+    "assetName": "強化武器金屬-級數二"
   },
   "1101": {
     "name": "長劍",
-    "presetName": "長劍"
+    "presetName": "長劍",
+    "assetName": "長劍"
   },
   "1104": {
     "name": "圓月刀",
     "presetName": "圓月刀",
-    "wardrobeName": "圓月刀"
+    "wardrobeName": "圓月刀",
+    "assetName": "圓月刀"
   },
   "1105": {
     "name": "圓月刀",
     "presetName": "圓月刀",
-    "wardrobeName": "圓月刀"
+    "wardrobeName": "圓月刀",
+    "assetName": "圓月刀"
   },
   "1107": {
     "name": "厚刃劍",
     "presetName": "厚刃劍",
-    "wardrobeName": "厚刃劍"
+    "wardrobeName": "厚刃劍",
+    "assetName": "厚刃劍"
   },
   "1108": {
     "name": "厚刃劍",
     "presetName": "厚刃劍",
-    "wardrobeName": "厚刃劍"
+    "wardrobeName": "厚刃劍",
+    "assetName": "厚刃劍"
   },
   "1110": {
     "name": "擊刺長劍",
-    "presetName": "擊刺長劍"
+    "presetName": "擊刺長劍",
+    "assetName": "擊刺長劍"
   },
   "1117": {
     "name": "武士刀",
     "presetName": "武士刀",
-    "wardrobeName": "武士刀"
+    "wardrobeName": "武士刀",
+    "assetName": "武士刀"
   },
   "1118": {
     "name": "武士刀",
-    "presetName": "武士刀"
+    "presetName": "武士刀",
+    "assetName": "武士刀"
   },
   "1124": {
     "name": "獸人刀",
@@ -58,27 +70,32 @@
       "1": "+10% 傷害",
       "2": "+30 最大 HP"
     },
-    "presetName": "獸人刀"
+    "presetName": "獸人刀",
+    "assetName": "獸人刀"
   },
   "1125": {
     "name": "圓柄馬刀",
     "presetName": "圓柄馬刀",
-    "wardrobeName": "圓柄馬刀"
+    "wardrobeName": "圓柄馬刀",
+    "assetName": "圓柄馬刀"
   },
   "1126": {
     "name": "騎兵之劍",
     "presetName": "騎兵之劍",
-    "wardrobeName": "騎兵之劍"
+    "wardrobeName": "騎兵之劍",
+    "assetName": "騎兵之劍"
   },
   "1127": {
     "name": "騎兵之劍",
     "presetName": "騎兵之劍",
-    "wardrobeName": "騎兵之劍"
+    "wardrobeName": "騎兵之劍",
+    "assetName": "騎兵之劍"
   },
   "1128": {
     "name": "海東劍",
     "presetName": "海東劍",
-    "wardrobeName": "海東劍"
+    "wardrobeName": "海東劍",
+    "assetName": "海東劍"
   },
   "1131": {
     "name": "水靈之刀",
@@ -86,17 +103,20 @@
       "1": "+10% 傷害",
       "2": "+5 冷卻縮減"
     },
-    "presetName": "水靈之刀"
+    "presetName": "水靈之刀",
+    "assetName": "水靈之刀"
   },
   "1133": {
     "name": "火靈之劍",
     "presetName": "火靈之劍",
-    "wardrobeName": "火靈之劍"
+    "wardrobeName": "火靈之劍",
+    "assetName": "火靈之劍"
   },
   "1135": {
     "name": "狂擊之劍",
     "presetName": "狂擊之劍",
-    "wardrobeName": "狂擊之劍"
+    "wardrobeName": "狂擊之劍",
+    "assetName": "狂擊之劍"
   },
   "1138": {
     "name": "妖劍 弒光",
@@ -104,96 +124,116 @@
       "1": "+15% 傷害",
       "2": "+10% 對頭目與不死族傷害"
     },
-    "presetName": "妖劍 弒光"
+    "presetName": "妖劍 弒光",
+    "assetName": "妖劍 弒光"
   },
   "1152": {
     "name": "雙手劍",
-    "presetName": "雙手劍"
+    "presetName": "雙手劍",
+    "assetName": "雙手劍"
   },
   "1158": {
     "name": "Two-Handed Sword",
     "presetName": "Two-Handed Sword",
-    "wardrobeName": "Two-Handed Sword"
+    "wardrobeName": "Two-Handed Sword",
+    "assetName": "Two-Handed Sword"
   },
   "1163": {
     "name": "十字巨劍",
     "presetName": "十字巨劍",
-    "wardrobeName": "十字巨劍"
+    "wardrobeName": "十字巨劍",
+    "assetName": "十字巨劍"
   },
   "1166": {
     "name": "龍牙劍",
     "presetName": "龍牙劍",
-    "wardrobeName": "龍牙劍"
+    "wardrobeName": "龍牙劍",
+    "assetName": "龍牙劍"
   },
   "1189": {
     "name": "克拉斯拿雅劍",
     "presetName": "克拉斯拿雅劍",
-    "wardrobeName": "克拉斯拿雅劍"
+    "wardrobeName": "克拉斯拿雅劍",
+    "assetName": "克拉斯拿雅劍"
   },
   "1201": {
     "name": "短劍",
-    "presetName": "短劍"
+    "presetName": "短劍",
+    "assetName": "短劍"
   },
   "1202": {
     "name": "短劍",
     "presetName": "短劍",
-    "wardrobeName": "短劍"
+    "wardrobeName": "短劍",
+    "assetName": "短劍"
   },
   "1207": {
     "name": "笨拙短劍",
     "presetName": "笨拙短劍",
-    "wardrobeName": "笨拙短劍"
+    "wardrobeName": "笨拙短劍",
+    "assetName": "笨拙短劍"
   },
   "1208": {
     "name": "笨拙短劍",
     "presetName": "笨拙短劍",
-    "wardrobeName": "笨拙短劍"
+    "wardrobeName": "笨拙短劍",
+    "assetName": "笨拙短劍"
   },
   "1209": {
     "name": "笨拙短劍",
-    "presetName": "笨拙短劍"
+    "presetName": "笨拙短劍",
+    "assetName": "笨拙短劍"
   },
   "1210": {
     "name": "德克短劍",
-    "presetName": "德克短劍"
+    "presetName": "德克短劍",
+    "assetName": "德克短劍"
   },
   "1213": {
     "name": "大駒短劍",
-    "presetName": "大駒短劍"
+    "presetName": "大駒短劍",
+    "assetName": "大駒短劍"
   },
   "1214": {
     "name": "大駒短劍",
     "presetName": "大駒短劍",
-    "wardrobeName": "大駒短劍"
+    "wardrobeName": "大駒短劍",
+    "assetName": "大駒短劍"
   },
   "1216": {
     "name": "雙刃短劍",
     "presetName": "雙刃短劍",
-    "wardrobeName": "雙刃短劍"
+    "wardrobeName": "雙刃短劍",
+    "assetName": "雙刃短劍"
   },
   "1217": {
     "name": "雙刃短劍",
-    "presetName": "雙刃短劍"
+    "presetName": "雙刃短劍",
+    "assetName": "雙刃短劍"
   },
   "1218": {
     "name": "雙刃短劍",
     "presetName": "雙刃短劍",
-    "wardrobeName": "雙刃短劍"
+    "wardrobeName": "雙刃短劍",
+    "assetName": "雙刃短劍"
   },
   "1219": {
     "name": "長柄短劍",
     "presetName": "長柄短劍",
-    "wardrobeName": "長柄短劍"
+    "wardrobeName": "長柄短劍",
+    "assetName": "長柄短劍"
   },
   "1220": {
     "name": "長柄短劍",
     "presetName": "長柄短劍",
-    "wardrobeName": "長柄短劍"
+    "wardrobeName": "長柄短劍",
+    "assetName": "長柄短劍"
   },
   "1221": {
     "name": "長柄短劍",
     "presetName": "長柄短劍",
-    "wardrobeName": "長柄短劍"
+    "wardrobeName": "長柄短劍",
+    "assetName": "長柄短劍"
   },
   "1222": {
     "name": "大馬士革短劍",
@@ -201,17 +241,20 @@
       "1": "+8% 傷害",
       "2": "+4% 爆擊"
     },
-    "presetName": "大馬士革短劍"
+    "presetName": "大馬士革短劍",
+    "assetName": "大馬士革短劍"
   },
   "1228": {
     "name": "戰鬥短劍",
     "presetName": "戰鬥短劍",
-    "wardrobeName": "戰鬥短劍"
+    "wardrobeName": "戰鬥短劍",
+    "assetName": "戰鬥短劍"
   },
   "1234": {
     "name": "月靈短劍",
     "presetName": "月靈短劍",
-    "wardrobeName": "月靈短劍"
+    "wardrobeName": "月靈短劍",
+    "assetName": "月靈短劍"
   },
   "1250": {
     "name": "拳刃",
@@ -219,7 +262,8 @@
       "1": "+7% 傷害",
       "2": "+5% 爆擊"
     },
-    "presetName": "拳刃"
+    "presetName": "拳刃",
+    "assetName": "拳刃"
   },
   "1252": {
     "name": "EQUIPMENT_CATALOG.1252.name\u0004Katar",
@@ -228,7 +272,8 @@
       "1": "+8% 傷害",
       "2": "+4% 爆擊"
     },
-    "presetName": "卡塔勒拳刃"
+    "presetName": "卡塔勒拳刃",
+    "assetName": "卡塔勒拳刃"
   },
   "1253": {
     "name": "EQUIPMENT_CATALOG.1253.name\u0004Katar",
@@ -237,7 +282,8 @@
       "1": "+8% 傷害",
       "2": "+6% 爆擊"
     },
-    "presetName": "卡塔勒拳刃"
+    "presetName": "卡塔勒拳刃",
+    "assetName": "卡塔勒拳刃"
   },
   "1254": {
     "name": "秘刃 闇嘯",
@@ -245,7 +291,8 @@
       "1": "+10% 傷害",
       "2": "+3% 雙重詠唱"
     },
-    "presetName": "秘刃 闇嘯"
+    "presetName": "秘刃 闇嘯",
+    "assetName": "秘刃 闇嘯"
   },
   "1256": {
     "name": "冰靈拳刃",
@@ -253,12 +300,14 @@
       "1": "+10% 傷害",
       "2": "+4 冷卻縮減"
     },
-    "presetName": "冰靈拳刃"
+    "presetName": "冰靈拳刃",
+    "assetName": "冰靈拳刃"
   },
   "1258": {
     "name": "火靈拳刃",
     "presetName": "火靈拳刃",
-    "wardrobeName": "火靈拳刃"
+    "wardrobeName": "火靈拳刃",
+    "assetName": "火靈拳刃"
   },
   "1261": {
     "name": "刺殺拳刃",
@@ -266,7 +315,8 @@
       "1": "+12% 傷害",
       "2": "+5% 雙重詠唱"
     },
-    "presetName": "刺殺拳刃"
+    "presetName": "刺殺拳刃",
+    "assetName": "刺殺拳刃"
   },
   "1262": {
     "name": "洛奇的指甲",
@@ -274,7 +324,8 @@
       "1": "+15% 傷害",
       "2": "+6% 爆擊"
     },
-    "presetName": "洛奇的指甲"
+    "presetName": "洛奇的指甲",
+    "assetName": "洛奇的指甲"
   },
   "1265": {
     "name": "血拳刃",
@@ -282,43 +333,52 @@
       "1": "+16% 傷害",
       "2": "+5% 爆擊"
     },
-    "presetName": "血拳刃"
+    "presetName": "血拳刃",
+    "assetName": "血拳刃"
   },
   "1277": {
     "name": "火靈拳刃",
     "presetName": "火靈拳刃",
-    "wardrobeName": "火靈拳刃"
+    "wardrobeName": "火靈拳刃",
+    "assetName": "火靈拳刃"
   },
   "1301": {
     "name": "斧",
-    "presetName": "斧"
+    "presetName": "斧",
+    "assetName": "斧"
   },
   "1302": {
     "name": "斧",
     "presetName": "斧",
-    "wardrobeName": "斧"
+    "wardrobeName": "斧",
+    "assetName": "斧"
   },
   "1304": {
     "name": "獸人斧",
-    "presetName": "獸人斧"
+    "presetName": "獸人斧",
+    "assetName": "獸人斧"
   },
   "1309": {
     "name": "獸人斧",
-    "presetName": "獸人斧"
+    "presetName": "獸人斧",
+    "assetName": "獸人斧"
   },
   "1351": {
     "name": "巨斧",
     "presetName": "巨斧",
-    "wardrobeName": "巨斧"
+    "wardrobeName": "巨斧",
+    "assetName": "巨斧"
   },
   "1352": {
     "name": "巨斧",
-    "presetName": "巨斧"
+    "presetName": "巨斧",
+    "assetName": "巨斧"
   },
   "1355": {
     "name": "鋼斧",
     "presetName": "鋼斧",
-    "wardrobeName": "鋼斧"
+    "wardrobeName": "鋼斧",
+    "assetName": "鋼斧"
   },
   "1370": {
     "name": "超重雙手斧",
@@ -326,59 +386,71 @@
       "1": "+16% 傷害",
       "2": "-4% 移動速度"
     },
-    "presetName": "超重雙手斧"
+    "presetName": "超重雙手斧",
+    "assetName": "超重雙手斧"
   },
   "1377": {
     "name": "狂暴颶風斧",
     "presetName": "狂暴颶風斧",
-    "wardrobeName": "狂暴颶風斧"
+    "wardrobeName": "狂暴颶風斧",
+    "assetName": "狂暴颶風斧"
   },
   "1402": {
     "name": "長戟",
     "presetName": "長戟",
-    "wardrobeName": "長戟"
+    "wardrobeName": "長戟",
+    "assetName": "長戟"
   },
   "1405": {
     "name": "長矛",
     "presetName": "長矛",
-    "wardrobeName": "長矛"
+    "wardrobeName": "長矛",
+    "assetName": "長矛"
   },
   "1407": {
     "name": "步兵長矛",
     "presetName": "步兵長矛",
-    "wardrobeName": "步兵長矛"
+    "wardrobeName": "步兵長矛",
+    "assetName": "步兵長矛"
   },
   "1408": {
     "name": "步兵長矛",
     "presetName": "步兵長矛",
-    "wardrobeName": "步兵長矛"
+    "wardrobeName": "步兵長矛",
+    "assetName": "步兵長矛"
   },
   "1409": {
     "name": "步兵長矛",
-    "presetName": "步兵長矛"
+    "presetName": "步兵長矛",
+    "assetName": "步兵長矛"
   },
   "1413": {
     "name": "剛尼爾長矛",
-    "presetName": "剛尼爾長矛"
+    "presetName": "剛尼爾長矛",
+    "assetName": "剛尼爾長矛"
   },
   "1416": {
     "name": "Tjungkuletti",
     "presetName": "Tjungkuletti",
-    "wardrobeName": "Tjungkuletti"
+    "wardrobeName": "Tjungkuletti",
+    "assetName": "Tjungkuletti"
   },
   "1452": {
     "name": "彎刃長矛",
     "presetName": "彎刃長矛",
-    "wardrobeName": "彎刃長矛"
+    "wardrobeName": "彎刃長矛",
+    "assetName": "彎刃長矛"
   },
   "1460": {
     "name": "德瑞尹長戟",
     "presetName": "德瑞尹長戟",
-    "wardrobeName": "德瑞尹長戟"
+    "wardrobeName": "德瑞尹長戟",
+    "assetName": "德瑞尹長戟"
   },
   "1461": {
     "name": "德瑞尹長戟",
-    "presetName": "德瑞尹長戟"
+    "presetName": "德瑞尹長戟",
+    "assetName": "德瑞尹長戟"
   },
   "1466": {
     "name": "死神之鐮",
@@ -386,26 +458,31 @@
       "1": "+16% 傷害",
       "2": "+10% 範圍"
     },
-    "presetName": "死神之鐮"
+    "presetName": "死神之鐮",
+    "assetName": "死神之鐮"
   },
   "1477": {
     "name": "妖怪的槍",
     "presetName": "妖怪的槍",
-    "wardrobeName": "妖怪的槍"
+    "wardrobeName": "妖怪的槍",
+    "assetName": "妖怪的槍"
   },
   "1479": {
     "name": "妖怪的槍",
     "presetName": "妖怪的槍",
-    "wardrobeName": "妖怪的槍"
+    "wardrobeName": "妖怪的槍",
+    "assetName": "妖怪的槍"
   },
   "1501": {
     "name": "木錘",
-    "presetName": "木錘"
+    "presetName": "木錘",
+    "assetName": "木錘"
   },
   "1502": {
     "name": "木錘",
     "presetName": "木錘",
-    "wardrobeName": "木錘"
+    "wardrobeName": "木錘",
+    "assetName": "木錘"
   },
   "1504": {
     "name": "鐵錘",
@@ -413,40 +490,48 @@
       "1": "+6% 傷害",
       "2": "命中時 +2% 暈眩"
     },
-    "presetName": "鐵錘"
+    "presetName": "鐵錘",
+    "assetName": "鐵錘"
   },
   "1505": {
     "name": "鐵錘",
     "presetName": "鐵錘",
-    "wardrobeName": "鐵錘"
+    "wardrobeName": "鐵錘",
+    "assetName": "鐵錘"
   },
   "1506": {
     "name": "鐵錘",
-    "presetName": "鐵錘"
+    "presetName": "鐵錘",
+    "assetName": "鐵錘"
   },
   "1508": {
     "name": "粉碎錘",
     "presetName": "粉碎錘",
-    "wardrobeName": "粉碎錘"
+    "wardrobeName": "粉碎錘",
+    "assetName": "粉碎錘"
   },
   "1511": {
     "name": "流星錘",
-    "presetName": "流星錘"
+    "presetName": "流星錘",
+    "assetName": "流星錘"
   },
   "1513": {
     "name": "日星錘",
     "presetName": "日星錘",
-    "wardrobeName": "日星錘"
+    "wardrobeName": "日星錘",
+    "assetName": "日星錘"
   },
   "1517": {
     "name": "尖刃鐵錘",
     "presetName": "尖刃鐵錘",
-    "wardrobeName": "尖刃鐵錘"
+    "wardrobeName": "尖刃鐵錘",
+    "assetName": "尖刃鐵錘"
   },
   "1518": {
     "name": "尖刃鐵錘",
     "presetName": "尖刃鐵錘",
-    "wardrobeName": "尖刃鐵錘"
+    "wardrobeName": "尖刃鐵錘",
+    "assetName": "尖刃鐵錘"
   },
   "1519": {
     "name": "鏈錘",
@@ -454,17 +539,20 @@
       "1": "+7% 傷害",
       "2": "命中時 +3% 暈眩"
     },
-    "presetName": "鏈錘"
+    "presetName": "鏈錘",
+    "assetName": "鏈錘"
   },
   "1524": {
     "name": "黃金之錘",
     "presetName": "黃金之錘",
-    "wardrobeName": "黃金之錘"
+    "wardrobeName": "黃金之錘",
+    "assetName": "黃金之錘"
   },
   "1525": {
     "name": "秘銀長錘",
     "presetName": "秘銀長錘",
-    "wardrobeName": "秘銀長錘"
+    "wardrobeName": "秘銀長錘",
+    "assetName": "秘銀長錘"
   },
   "1528": {
     "name": "EQUIPMENT_CATALOG.1528.name\u0004Grand Cross",
@@ -473,11 +561,13 @@
       "1": "+10% 傷害",
       "2": "+12% 對頭目與不死族傷害"
     },
-    "presetName": "聖錘 十字星"
+    "presetName": "聖錘 十字星",
+    "assetName": "聖錘 十字星"
   },
   "1530": {
     "name": "雷神之錘",
-    "presetName": "雷神之錘"
+    "presetName": "雷神之錘",
+    "assetName": "雷神之錘"
   },
   "1550": {
     "name": "書",
@@ -485,7 +575,8 @@
       "1": "+6% 傷害",
       "2": "+4 冷卻縮減"
     },
-    "presetName": "書"
+    "presetName": "書",
+    "assetName": "書"
   },
   "1553": {
     "name": "水靈之書",
@@ -493,7 +584,8 @@
       "1": "+8% 傷害",
       "2": "+5 詠唱速度"
     },
-    "presetName": "水靈之書"
+    "presetName": "水靈之書",
+    "assetName": "水靈之書"
   },
   "1555": {
     "name": "火靈之書",
@@ -501,7 +593,8 @@
       "1": "+8% 傷害",
       "2": "+6% 範圍"
     },
-    "presetName": "火靈之書"
+    "presetName": "火靈之書",
+    "assetName": "火靈之書"
   },
   "1557": {
     "name": "預言錄",
@@ -509,7 +602,8 @@
       "1": "+14% 傷害",
       "2": "+5 冷卻縮減"
     },
-    "presetName": "預言錄"
+    "presetName": "預言錄",
+    "assetName": "預言錄"
   },
   "1558": {
     "name": "日記本",
@@ -517,90 +611,108 @@
       "1": "+10% 傷害",
       "2": "+0.6 HP/秒"
     },
-    "presetName": "日記本"
+    "presetName": "日記本",
+    "assetName": "日記本"
   },
   "1601": {
     "name": "手杖",
-    "presetName": "手杖"
+    "presetName": "手杖",
+    "assetName": "手杖"
   },
   "1602": {
     "name": "手杖",
     "presetName": "手杖",
-    "wardrobeName": "手杖"
+    "wardrobeName": "手杖",
+    "assetName": "手杖"
   },
   "1604": {
     "name": "橡木魔杖",
     "presetName": "橡木魔杖",
-    "wardrobeName": "橡木魔杖"
+    "wardrobeName": "橡木魔杖",
+    "assetName": "橡木魔杖"
   },
   "1607": {
     "name": "智慧魔杖",
     "presetName": "智慧魔杖",
-    "wardrobeName": "智慧魔杖"
+    "wardrobeName": "智慧魔杖",
+    "assetName": "智慧魔杖"
   },
   "1610": {
     "name": "言靈魔杖",
     "presetName": "言靈魔杖",
-    "wardrobeName": "言靈魔杖"
+    "wardrobeName": "言靈魔杖",
+    "assetName": "言靈魔杖"
   },
   "1612": {
     "name": "言靈魔杖",
     "presetName": "言靈魔杖",
-    "wardrobeName": "言靈魔杖"
+    "wardrobeName": "言靈魔杖",
+    "assetName": "言靈魔杖"
   },
   "1613": {
     "name": "巫杖 魂咬",
     "presetName": "巫杖 魂咬",
-    "wardrobeName": "巫杖 魂咬"
+    "wardrobeName": "巫杖 魂咬",
+    "assetName": "巫杖 魂咬"
   },
   "1648": {
     "name": "波爾多之杖",
     "presetName": "波爾多之杖",
-    "wardrobeName": "波爾多之杖"
+    "wardrobeName": "波爾多之杖",
+    "assetName": "波爾多之杖"
   },
   "1663": {
     "name": "波爾多之杖",
     "presetName": "波爾多之杖",
-    "wardrobeName": "波爾多之杖"
+    "wardrobeName": "波爾多之杖",
+    "assetName": "波爾多之杖"
   },
   "1701": {
     "name": "弓",
-    "presetName": "弓"
+    "presetName": "弓",
+    "assetName": "弓"
   },
   "1702": {
     "name": "弓",
     "presetName": "弓",
-    "wardrobeName": "弓"
+    "wardrobeName": "弓",
+    "assetName": "弓"
   },
   "1704": {
     "name": "坎普茲弓",
     "presetName": "坎普茲弓",
-    "wardrobeName": "坎普茲弓"
+    "wardrobeName": "坎普茲弓",
+    "assetName": "坎普茲弓"
   },
   "1707": {
     "name": "克羅伊特弓",
     "presetName": "克羅伊特弓",
-    "wardrobeName": "克羅伊特弓"
+    "wardrobeName": "克羅伊特弓",
+    "assetName": "克羅伊特弓"
   },
   "1708": {
     "name": "克羅伊特弓",
     "presetName": "克羅伊特弓",
-    "wardrobeName": "克羅伊特弓"
+    "wardrobeName": "克羅伊特弓",
+    "assetName": "克羅伊特弓"
   },
   "1710": {
     "name": "十字弓",
     "presetName": "十字弓",
-    "wardrobeName": "十字弓"
+    "wardrobeName": "十字弓",
+    "assetName": "十字弓"
   },
   "1711": {
     "name": "十字弓",
     "presetName": "十字弓",
-    "wardrobeName": "十字弓"
+    "wardrobeName": "十字弓",
+    "assetName": "十字弓"
   },
   "1718": {
     "name": "獵人之弓",
     "presetName": "獵人之弓",
-    "wardrobeName": "獵人之弓"
+    "wardrobeName": "獵人之弓",
+    "assetName": "獵人之弓"
   },
   "1722": {
     "name": "貝利斯塔強弩",
@@ -608,12 +720,14 @@
       "1": "+14% 傷害",
       "2": "+1 投射物"
     },
-    "presetName": "貝利斯塔強弩"
+    "presetName": "貝利斯塔強弩",
+    "assetName": "貝利斯塔強弩"
   },
   "1724": {
     "name": "天龍之翼",
     "presetName": "天龍之翼",
-    "wardrobeName": "天龍之翼"
+    "wardrobeName": "天龍之翼",
+    "assetName": "天龍之翼"
   },
   "1734": {
     "name": "獸人弓箭手之弓",
@@ -621,7 +735,8 @@
       "1": "+12% 傷害",
       "2": "+4% 爆擊"
     },
-    "presetName": "獸人弓箭手之弓"
+    "presetName": "獸人弓箭手之弓",
+    "assetName": "獸人弓箭手之弓"
   },
   "1801": {
     "name": "虎爪拳套",
@@ -629,7 +744,8 @@
       "1": "+7% 傷害",
       "2": "+3% 爆擊"
     },
-    "presetName": "虎爪拳套"
+    "presetName": "虎爪拳套",
+    "assetName": "虎爪拳套"
   },
   "1803": {
     "name": "鋼鐵拳套",
@@ -637,7 +753,8 @@
       "1": "+7% 傷害",
       "2": "+3 冷卻縮減"
     },
-    "presetName": "鋼鐵拳套"
+    "presetName": "鋼鐵拳套",
+    "assetName": "鋼鐵拳套"
   },
   "1805": {
     "name": "賀勒拳套",
@@ -645,11 +762,13 @@
       "1": "+8% 傷害",
       "2": "+3% 爆擊"
     },
-    "presetName": "賀勒拳套"
+    "presetName": "賀勒拳套",
+    "assetName": "賀勒拳套"
   },
   "1806": {
     "name": "賀勒拳套",
-    "presetName": "賀勒拳套"
+    "presetName": "賀勒拳套",
+    "assetName": "賀勒拳套"
   },
   "1809": {
     "name": "龍爪拳套",
@@ -657,7 +776,8 @@
       "1": "+10% 傷害",
       "2": "+3% 雙重詠唱"
     },
-    "presetName": "龍爪拳套"
+    "presetName": "龍爪拳套",
+    "assetName": "龍爪拳套"
   },
   "1812": {
     "name": "鷹爪拳套",
@@ -665,7 +785,8 @@
       "1": "+13% 傷害",
       "2": "+8% 對頭目與不死族傷害"
     },
-    "presetName": "鷹爪拳套"
+    "presetName": "鷹爪拳套",
+    "assetName": "鷹爪拳套"
   },
   "1813": {
     "name": "風靈拳套",
@@ -673,7 +794,8 @@
       "1": "+16% 傷害",
       "2": "+10% 低 HP 時傷害"
     },
-    "presetName": "風靈拳套"
+    "presetName": "風靈拳套",
+    "assetName": "風靈拳套"
   },
   "1901": {
     "name": "小提琴",
@@ -681,7 +803,8 @@
       "1": "+6% 傷害",
       "2": "+4 冷卻縮減"
     },
-    "presetName": "小提琴"
+    "presetName": "小提琴",
+    "assetName": "小提琴"
   },
   "1905": {
     "name": "魯特琴",
@@ -689,7 +812,8 @@
       "1": "+8% 傷害",
       "2": "+5% 範圍"
     },
-    "presetName": "魯特琴"
+    "presetName": "魯特琴",
+    "assetName": "魯特琴"
   },
   "1909": {
     "name": "豎琴",
@@ -697,7 +821,8 @@
       "1": "+10% 傷害",
       "2": "+5 冷卻縮減"
     },
-    "presetName": "豎琴"
+    "presetName": "豎琴",
+    "assetName": "豎琴"
   },
   "1913": {
     "name": "電子吉他",
@@ -705,7 +830,8 @@
       "1": "+14% 傷害",
       "2": "+4% 爆擊"
     },
-    "presetName": "電子吉他"
+    "presetName": "電子吉他",
+    "assetName": "電子吉他"
   },
   "1950": {
     "name": "鞭子",
@@ -713,7 +839,8 @@
       "1": "+6% 傷害",
       "2": "+3% 移動速度"
     },
-    "presetName": "鞭子"
+    "presetName": "鞭子",
+    "assetName": "鞭子"
   },
   "1954": {
     "name": "鋼鐵鞭子",
@@ -721,7 +848,8 @@
       "1": "+8% 傷害",
       "2": "+3% 爆擊"
     },
-    "presetName": "鋼鐵鞭子"
+    "presetName": "鋼鐵鞭子",
+    "assetName": "鋼鐵鞭子"
   },
   "1958": {
     "name": "幸運鞭子",
@@ -729,7 +857,8 @@
       "1": "+10% 傷害",
       "2": "+5% 範圍"
     },
-    "presetName": "幸運鞭子"
+    "presetName": "幸運鞭子",
+    "assetName": "幸運鞭子"
   },
   "1964": {
     "name": "秘鞭 眷戀",
@@ -737,46 +866,55 @@
       "1": "+14% 傷害",
       "2": "+5 冷卻縮減"
     },
-    "presetName": "秘鞭 眷戀"
+    "presetName": "秘鞭 眷戀",
+    "assetName": "秘鞭 眷戀"
   },
   "2101": {
     "name": "鐵盾",
-    "presetName": "鐵盾"
+    "presetName": "鐵盾",
+    "assetName": "鐵盾"
   },
   "2102": {
     "name": "鐵盾",
     "presetName": "鐵盾",
-    "wardrobeName": "鐵盾"
+    "wardrobeName": "鐵盾",
+    "assetName": "鐵盾"
   },
   "2103": {
     "name": "圓盾",
     "presetName": "圓盾",
-    "wardrobeName": "圓盾"
+    "wardrobeName": "圓盾",
+    "assetName": "圓盾"
   },
   "2104": {
     "name": "圓盾",
     "presetName": "圓盾",
-    "wardrobeName": "圓盾"
+    "wardrobeName": "圓盾",
+    "assetName": "圓盾"
   },
   "2107": {
     "name": "鏡盾",
     "presetName": "鏡盾",
-    "wardrobeName": "鏡盾"
+    "wardrobeName": "鏡盾",
+    "assetName": "鏡盾"
   },
   "2108": {
     "name": "鏡盾",
     "presetName": "鏡盾",
-    "wardrobeName": "鏡盾"
+    "wardrobeName": "鏡盾",
+    "assetName": "鏡盾"
   },
   "2110": {
     "name": "聖耀之盾",
     "presetName": "聖耀之盾",
-    "wardrobeName": "聖耀之盾"
+    "wardrobeName": "聖耀之盾",
+    "assetName": "聖耀之盾"
   },
   "2114": {
     "name": "石製圓盾",
     "presetName": "石製圓盾",
-    "wardrobeName": "石製圓盾"
+    "wardrobeName": "石製圓盾",
+    "assetName": "石製圓盾"
   },
   "2115": {
     "name": "巴基力亞鋼盾",
@@ -784,79 +922,95 @@
       "1": "+2 護甲",
       "2": "-4% 受到傷害"
     },
-    "presetName": "巴基力亞鋼盾"
+    "presetName": "巴基力亞鋼盾",
+    "assetName": "巴基力亞鋼盾"
   },
   "2116": {
     "name": "天使之保護",
     "presetName": "天使之保護",
-    "wardrobeName": "天使之保護"
+    "wardrobeName": "天使之保護",
+    "assetName": "天使之保護"
   },
   "2124": {
     "name": "刺針盾牌",
     "presetName": "刺針盾牌",
-    "wardrobeName": "刺針盾牌"
+    "wardrobeName": "刺針盾牌",
+    "assetName": "刺針盾牌"
   },
   "2201": {
     "name": "太陽眼鏡",
     "presetName": "太陽眼鏡",
-    "wardrobeName": "太陽眼鏡"
+    "wardrobeName": "太陽眼鏡",
+    "assetName": "太陽眼鏡"
   },
   "2205": {
     "name": "泳鏡",
     "presetName": "泳鏡",
-    "wardrobeName": "泳鏡"
+    "wardrobeName": "泳鏡",
+    "assetName": "泳鏡"
   },
   "2206": {
-    "wardrobeName": "Wedding Veil"
+    "wardrobeName": "Wedding Veil",
+    "assetName": "婚禮頭紗"
   },
   "2207": {
     "name": "花朵頭飾",
     "presetName": "花朵頭飾",
-    "wardrobeName": "花朵頭飾"
+    "wardrobeName": "花朵頭飾",
+    "assetName": "花朵頭飾"
   },
   "2209": {
     "name": "紫蝶髮帶",
     "presetName": "紫蝶髮帶",
-    "wardrobeName": "紫蝶髮帶"
+    "wardrobeName": "紫蝶髮帶",
+    "assetName": "紫蝶髮帶"
   },
   "2211": {
     "name": "方頭巾",
     "presetName": "方頭巾",
-    "wardrobeName": "方頭巾"
+    "wardrobeName": "方頭巾",
+    "assetName": "方頭巾"
   },
   "2212": {
     "name": "獨眼龍眼罩",
     "presetName": "獨眼龍眼罩",
-    "wardrobeName": "獨眼龍眼罩"
+    "wardrobeName": "獨眼龍眼罩",
+    "assetName": "獨眼龍眼罩"
   },
   "2213": {
     "name": "貓耳髮圈",
     "presetName": "貓耳髮圈",
-    "wardrobeName": "貓耳髮圈"
+    "wardrobeName": "貓耳髮圈",
+    "assetName": "貓耳髮圈"
   },
   "2214": {
     "name": "兔耳髮圈",
     "presetName": "兔耳髮圈",
-    "wardrobeName": "兔耳髮圈"
+    "wardrobeName": "兔耳髮圈",
+    "assetName": "兔耳髮圈"
   },
   "2220": {
     "name": "漁夫帽",
     "presetName": "漁夫帽",
-    "wardrobeName": "漁夫帽"
+    "wardrobeName": "漁夫帽",
+    "assetName": "漁夫帽"
   },
   "2221": {
     "name": "漁夫帽",
     "presetName": "漁夫帽",
-    "wardrobeName": "漁夫帽"
+    "wardrobeName": "漁夫帽",
+    "assetName": "漁夫帽"
   },
   "2226": {
     "name": "無邊帽",
     "presetName": "無邊帽",
-    "wardrobeName": "無邊帽"
+    "wardrobeName": "無邊帽",
+    "assetName": "無邊帽"
   },
   "2227": {
     "name": "無邊帽",
-    "presetName": "無邊帽"
+    "presetName": "無邊帽",
+    "assetName": "無邊帽"
   },
   "2234": {
     "name": "后冠",
@@ -864,67 +1018,80 @@
       "1": "+4 冷卻縮減",
       "2": "+2% 爆擊"
     },
-    "presetName": "后冠"
+    "presetName": "后冠",
+    "assetName": "后冠"
   },
   "2235": {
     "name": "王冠",
     "presetName": "王冠",
-    "wardrobeName": "王冠"
+    "wardrobeName": "王冠",
+    "assetName": "王冠"
   },
   "2244": {
     "name": "紅蝶髮帶",
     "presetName": "紅蝶髮帶",
-    "wardrobeName": "紅蝶髮帶"
+    "wardrobeName": "紅蝶髮帶",
+    "assetName": "紅蝶髮帶"
   },
   "2245": {
     "name": "紳士帽",
     "presetName": "紳士帽",
-    "wardrobeName": "紳士帽"
+    "wardrobeName": "紳士帽",
+    "assetName": "紳士帽"
   },
   "2246": {
     "name": "黃金帽",
     "presetName": "黃金帽",
-    "wardrobeName": "黃金帽"
+    "wardrobeName": "黃金帽",
+    "assetName": "黃金帽"
   },
   "2247": {
     "name": "回憶帽",
     "presetName": "回憶帽",
-    "wardrobeName": "回憶帽"
+    "wardrobeName": "回憶帽",
+    "assetName": "回憶帽"
   },
   "2248": {
     "name": "牛仔帽",
     "presetName": "牛仔帽",
-    "wardrobeName": "牛仔帽"
+    "wardrobeName": "牛仔帽",
+    "assetName": "牛仔帽"
   },
   "2250": {
     "name": "粉紗髮圈",
     "presetName": "粉紗髮圈",
-    "wardrobeName": "粉紗髮圈"
+    "wardrobeName": "粉紗髮圈",
+    "assetName": "粉紗髮圈"
   },
   "2251": {
     "name": "神聖之帽",
     "presetName": "神聖之帽",
-    "wardrobeName": "神聖之帽"
+    "wardrobeName": "神聖之帽",
+    "assetName": "神聖之帽"
   },
   "2252": {
     "name": "魔法帽",
     "presetName": "魔法帽",
-    "wardrobeName": "魔法帽"
+    "wardrobeName": "魔法帽",
+    "assetName": "魔法帽"
   },
   "2253": {
     "name": "向日葵",
     "presetName": "向日葵",
-    "wardrobeName": "向日葵"
+    "wardrobeName": "向日葵",
+    "assetName": "向日葵"
   },
   "2254": {
     "name": "天使髮圈",
     "presetName": "天使髮圈",
-    "wardrobeName": "天使髮圈"
+    "wardrobeName": "天使髮圈",
+    "assetName": "天使髮圈"
   },
   "2255": {
     "name": "惡魔髮圈",
     "presetName": "惡魔髮圈",
-    "wardrobeName": "惡魔髮圈"
+    "wardrobeName": "惡魔髮圈",
+    "assetName": "惡魔髮圈"
   },
   "2256": {
     "name": "山羊頭盔",
@@ -932,130 +1099,156 @@
       "1": "+10% 傷害",
       "2": "+8% 對頭目與不死族傷害"
     },
-    "presetName": "山羊頭盔"
+    "presetName": "山羊頭盔",
+    "assetName": "山羊頭盔"
   },
   "2257": {
     "name": "獸角頭飾",
     "presetName": "獸角頭飾",
-    "wardrobeName": "獸角頭飾"
+    "wardrobeName": "獸角頭飾",
+    "assetName": "獸角頭飾"
   },
   "2260": {
     "name": "迷你眼鏡",
     "presetName": "迷你眼鏡",
-    "wardrobeName": "迷你眼鏡"
+    "wardrobeName": "迷你眼鏡",
+    "assetName": "迷你眼鏡"
   },
   "2262": {
     "name": "小丑鼻子",
     "presetName": "小丑鼻子",
-    "wardrobeName": "小丑鼻子"
+    "wardrobeName": "小丑鼻子",
+    "assetName": "小丑鼻子"
   },
   "2263": {
     "name": "蘇洛面具",
     "presetName": "蘇洛面具",
-    "wardrobeName": "蘇洛面具"
+    "wardrobeName": "蘇洛面具",
+    "assetName": "蘇洛面具"
   },
   "2264": {
     "name": "殭屍帽",
     "presetName": "殭屍帽",
-    "wardrobeName": "殭屍帽"
+    "wardrobeName": "殭屍帽",
+    "assetName": "殭屍帽"
   },
   "2265": {
     "name": "Gangster Mask",
     "presetName": "Gangster Mask",
-    "wardrobeName": "Gangster Mask"
+    "wardrobeName": "Gangster Mask",
+    "assetName": "Gangster Mask"
   },
   "2268": {
     "name": "煙斗",
     "presetName": "煙斗",
-    "wardrobeName": "煙斗"
+    "wardrobeName": "煙斗",
+    "assetName": "煙斗"
   },
   "2270": {
-    "wardrobeName": "Romantic Leaf"
+    "wardrobeName": "Romantic Leaf",
+    "assetName": "草葉"
   },
   "2272": {
     "name": "停止標誌頭飾",
     "presetName": "停止標誌頭飾",
-    "wardrobeName": "停止標誌頭飾"
+    "wardrobeName": "停止標誌頭飾",
+    "assetName": "停止標誌頭飾"
   },
   "2274": {
     "name": "亡者髮箍",
     "presetName": "亡者髮箍",
-    "wardrobeName": "亡者髮箍"
+    "wardrobeName": "亡者髮箍",
+    "assetName": "亡者髮箍"
   },
   "2275": {
     "name": "紅色頭巾",
     "presetName": "紅色頭巾",
-    "wardrobeName": "紅色頭巾"
+    "wardrobeName": "紅色頭巾",
+    "assetName": "紅色頭巾"
   },
   "2276": {
     "name": "Eagle Eyes",
     "presetName": "Eagle Eyes",
-    "wardrobeName": "Eagle Eyes"
+    "wardrobeName": "Eagle Eyes",
+    "assetName": "Eagle Eyes"
   },
   "2277": {
     "name": "護士帽",
     "presetName": "護士帽",
-    "wardrobeName": "護士帽"
+    "wardrobeName": "護士帽",
+    "assetName": "護士帽"
   },
   "2280": {
     "name": "草帽",
     "presetName": "草帽",
-    "wardrobeName": "草帽"
+    "wardrobeName": "草帽",
+    "assetName": "草帽"
   },
   "2282": {
     "name": "光環",
     "presetName": "光環",
-    "wardrobeName": "光環"
+    "wardrobeName": "光環",
+    "assetName": "光環"
   },
   "2285": {
     "name": "蘋果頭飾",
     "presetName": "蘋果頭飾",
-    "wardrobeName": "蘋果頭飾"
+    "wardrobeName": "蘋果頭飾",
+    "assetName": "蘋果頭飾"
   },
   "2286": {
     "name": "妖精長耳朵飾",
     "presetName": "妖精長耳朵飾",
-    "wardrobeName": "妖精長耳朵飾"
+    "wardrobeName": "妖精長耳朵飾",
+    "assetName": "妖精長耳朵飾"
   },
   "2287": {
     "name": "海盜頭巾",
     "presetName": "海盜頭巾",
-    "wardrobeName": "海盜頭巾"
+    "wardrobeName": "海盜頭巾",
+    "assetName": "海盜頭巾"
   },
   "2288": {
     "name": "整人面具",
     "presetName": "整人面具",
-    "wardrobeName": "整人面具"
+    "wardrobeName": "整人面具",
+    "assetName": "整人面具"
   },
   "2289": {
     "name": "糞便帽",
     "presetName": "糞便帽",
-    "wardrobeName": "糞便帽"
+    "wardrobeName": "糞便帽",
+    "assetName": "糞便帽"
   },
   "2291": {
     "name": "蝴蝶假面",
     "presetName": "蝴蝶假面",
-    "wardrobeName": "蝴蝶假面"
+    "wardrobeName": "蝴蝶假面",
+    "assetName": "蝴蝶假面"
   },
   "2292": {
     "name": "鋼鐵面具",
     "presetName": "鋼鐵面具",
-    "wardrobeName": "鋼鐵面具"
+    "wardrobeName": "鋼鐵面具",
+    "assetName": "鋼鐵面具"
   },
   "2296": {
     "name": "望遠鏡",
     "presetName": "望遠鏡",
-    "wardrobeName": "望遠鏡"
+    "wardrobeName": "望遠鏡",
+    "assetName": "望遠鏡"
   },
   "2297": {
     "name": "哥布靈面具",
     "presetName": "哥布靈面具",
-    "wardrobeName": "哥布靈面具"
+    "wardrobeName": "哥布靈面具",
+    "assetName": "哥布靈面具"
   },
   "2298": {
     "name": "觸角頭飾",
     "presetName": "觸角頭飾",
-    "wardrobeName": "觸角頭飾"
+    "wardrobeName": "觸角頭飾",
+    "assetName": "觸角頭飾"
   },
   "2299": {
     "name": "獸人頭盔",
@@ -1063,39 +1256,48 @@
       "1": "+2 護甲",
       "2": "+30 最大 HP"
     },
-    "presetName": "獸人頭盔"
+    "presetName": "獸人頭盔",
+    "assetName": "獸人頭盔"
   },
   "2301": {
     "name": "棉襯衫",
-    "presetName": "棉襯衫"
+    "presetName": "棉襯衫",
+    "assetName": "棉襯衫"
   },
   "2302": {
     "name": "棉襯衫",
-    "presetName": "棉襯衫"
+    "presetName": "棉襯衫",
+    "assetName": "棉襯衫"
   },
   "2303": {
     "name": "皮製外套",
-    "presetName": "皮製外套"
+    "presetName": "皮製外套",
+    "assetName": "皮製外套"
   },
   "2304": {
     "name": "皮製外套",
-    "presetName": "皮製外套"
+    "presetName": "皮製外套",
+    "assetName": "皮製外套"
   },
   "2305": {
     "name": "冒險衣",
-    "presetName": "冒險衣"
+    "presetName": "冒險衣",
+    "assetName": "冒險衣"
   },
   "2306": {
     "name": "冒險衣",
-    "presetName": "冒險衣"
+    "presetName": "冒險衣",
+    "assetName": "冒險衣"
   },
   "2307": {
     "name": "大衣",
-    "presetName": "大衣"
+    "presetName": "大衣",
+    "assetName": "大衣"
   },
   "2308": {
     "name": "大衣",
-    "presetName": "大衣"
+    "presetName": "大衣",
+    "assetName": "大衣"
   },
   "2311": {
     "name": "毛皮大衣",
@@ -1103,63 +1305,78 @@
       "1": "+60 最大 HP",
       "2": "-4% 受到傷害"
     },
-    "presetName": "毛皮大衣"
+    "presetName": "毛皮大衣",
+    "assetName": "毛皮大衣"
   },
   "2314": {
     "name": "鋼鐵鎖子甲",
-    "presetName": "鋼鐵鎖子甲"
+    "presetName": "鋼鐵鎖子甲",
+    "assetName": "鋼鐵鎖子甲"
   },
   "2316": {
     "name": "鋼鐵鎧甲",
-    "presetName": "鋼鐵鎧甲"
+    "presetName": "鋼鐵鎧甲",
+    "assetName": "鋼鐵鎧甲"
   },
   "2320": {
     "name": "西裝外套",
-    "presetName": "西裝外套"
+    "presetName": "西裝外套",
+    "assetName": "西裝外套"
   },
   "2321": {
     "name": "絲質外袍",
-    "presetName": "絲質外袍"
+    "presetName": "絲質外袍",
+    "assetName": "絲質外袍"
   },
   "2322": {
     "name": "絲質外袍",
-    "presetName": "絲質外袍"
+    "presetName": "絲質外袍",
+    "assetName": "絲質外袍"
   },
   "2323": {
     "name": "聖職之袍",
-    "presetName": "聖職之袍"
+    "presetName": "聖職之袍",
+    "assetName": "聖職之袍"
   },
   "2324": {
     "name": "聖職之袍",
-    "presetName": "聖職之袍"
+    "presetName": "聖職之袍",
+    "assetName": "聖職之袍"
   },
   "2328": {
     "name": "木製鎧甲",
-    "presetName": "木製鎧甲"
+    "presetName": "木製鎧甲",
+    "assetName": "木製鎧甲"
   },
   "2329": {
     "name": "木製鎧甲",
-    "presetName": "木製鎧甲"
+    "presetName": "木製鎧甲",
+    "assetName": "木製鎧甲"
   },
   "2330": {
     "name": "緊身便衣",
-    "presetName": "緊身便衣"
+    "presetName": "緊身便衣",
+    "assetName": "緊身便衣"
   },
   "2333": {
     "name": "秘銀之衣",
-    "presetName": "秘銀之衣"
+    "presetName": "秘銀之衣",
+    "assetName": "秘銀之衣"
   },
   "2335": {
     "name": "盜賊之衣",
-    "presetName": "盜賊之衣"
+    "presetName": "盜賊之衣",
+    "assetName": "盜賊之衣"
   },
   "2336": {
     "name": "盜賊之衣",
-    "presetName": "盜賊之衣"
+    "presetName": "盜賊之衣",
+    "assetName": "盜賊之衣"
   },
   "2337": {
     "name": "忍服 血櫻",
-    "presetName": "忍服 血櫻"
+    "presetName": "忍服 血櫻",
+    "assetName": "忍服 血櫻"
   },
   "2353": {
     "name": "奧丁的祝福",
@@ -1168,19 +1385,23 @@
       "2": "+0.6 HP/秒",
       "3": "+1 護甲"
     },
-    "presetName": "奧丁的祝福"
+    "presetName": "奧丁的祝福",
+    "assetName": "奧丁的祝福"
   },
   "2355": {
     "name": "天使之守護",
-    "presetName": "天使之守護"
+    "presetName": "天使之守護",
+    "assetName": "天使之守護"
   },
   "2357": {
     "name": "巴基力的鎧甲",
-    "presetName": "巴基力的鎧甲"
+    "presetName": "巴基力的鎧甲",
+    "assetName": "巴基力的鎧甲"
   },
   "2359": {
     "name": "忍服 血櫻",
-    "presetName": "忍服 血櫻"
+    "presetName": "忍服 血櫻",
+    "assetName": "忍服 血櫻"
   },
   "2367": {
     "name": "剪裁服裝",
@@ -1188,39 +1409,48 @@
       "1": "+5% 爆擊",
       "2": "+3% 傷害"
     },
-    "presetName": "剪裁服裝"
+    "presetName": "剪裁服裝",
+    "assetName": "剪裁服裝"
   },
   "2399": {
     "name": "暴躁龍內衣",
-    "presetName": "暴躁龍內衣"
+    "presetName": "暴躁龍內衣",
+    "assetName": "暴躁龍內衣"
   },
   "2402": {
     "name": "輕便鞋",
-    "presetName": "輕便鞋"
+    "presetName": "輕便鞋",
+    "assetName": "輕便鞋"
   },
   "2403": {
     "name": "長靴",
-    "presetName": "長靴"
+    "presetName": "長靴",
+    "assetName": "長靴"
   },
   "2404": {
     "name": "長靴",
-    "presetName": "長靴"
+    "presetName": "長靴",
+    "assetName": "長靴"
   },
   "2405": {
     "name": "戰士長靴",
-    "presetName": "戰士長靴"
+    "presetName": "戰士長靴",
+    "assetName": "戰士長靴"
   },
   "2406": {
     "name": "戰士長靴",
-    "presetName": "戰士長靴"
+    "presetName": "戰士長靴",
+    "assetName": "戰士長靴"
   },
   "2410": {
     "name": "史雷普尼爾之靴",
-    "presetName": "史雷普尼爾之靴"
+    "presetName": "史雷普尼爾之靴",
+    "assetName": "史雷普尼爾之靴"
   },
   "2411": {
     "name": "重靴",
-    "presetName": "重靴"
+    "presetName": "重靴",
+    "assetName": "重靴"
   },
   "2418": {
     "name": "迪塔樂長靴",
@@ -1228,7 +1458,8 @@
       "1": "+70 最大 HP",
       "2": "+3% 移動速度"
     },
-    "presetName": "迪塔樂長靴"
+    "presetName": "迪塔樂長靴",
+    "assetName": "迪塔樂長靴"
   },
   "2419": {
     "name": "哥夫內軍靴",
@@ -1236,35 +1467,43 @@
       "1": "+2 護甲",
       "2": "+5% 移動速度"
     },
-    "presetName": "哥夫內軍靴"
+    "presetName": "哥夫內軍靴",
+    "assetName": "哥夫內軍靴"
   },
   "2420": {
     "name": "天使之降臨",
-    "presetName": "天使之降臨"
+    "presetName": "天使之降臨",
+    "assetName": "天使之降臨"
   },
   "2424": {
     "name": "防水長靴",
-    "presetName": "防水長靴"
+    "presetName": "防水長靴",
+    "assetName": "防水長靴"
   },
   "2502": {
     "name": "連帽披肩",
-    "presetName": "連帽披肩"
+    "presetName": "連帽披肩",
+    "assetName": "連帽披肩"
   },
   "2503": {
     "name": "披肩",
-    "presetName": "披肩"
+    "presetName": "披肩",
+    "assetName": "披肩"
   },
   "2504": {
     "name": "披肩",
-    "presetName": "披肩"
+    "presetName": "披肩",
+    "assetName": "披肩"
   },
   "2505": {
     "name": "斗篷",
-    "presetName": "斗篷"
+    "presetName": "斗篷",
+    "assetName": "斗篷"
   },
   "2506": {
     "name": "斗篷",
-    "presetName": "斗篷"
+    "presetName": "斗篷",
+    "assetName": "斗篷"
   },
   "2507": {
     "name": "伯爵斗篷",
@@ -1272,15 +1511,18 @@
       "1": "+6% 傷害",
       "2": "+2% 爆擊"
     },
-    "presetName": "伯爵斗篷"
+    "presetName": "伯爵斗篷",
+    "assetName": "伯爵斗篷"
   },
   "2509": {
     "name": "生存斗篷",
-    "presetName": "生存斗篷"
+    "presetName": "生存斗篷",
+    "assetName": "生存斗篷"
   },
   "2511": {
     "name": "邪骸戰士的斗篷",
-    "presetName": "邪骸戰士的斗篷"
+    "presetName": "邪骸戰士的斗篷",
+    "assetName": "邪骸戰士的斗篷"
   },
   "2515": {
     "name": "老鷹之翅膀",
@@ -1288,47 +1530,58 @@
       "1": "+5% 移動速度",
       "2": "+3% 迴避"
     },
-    "presetName": "老鷹之翅膀"
+    "presetName": "老鷹之翅膀",
+    "assetName": "老鷹之翅膀"
   },
   "2526": {
     "name": "龍鱗外套",
-    "presetName": "龍鱗外套"
+    "presetName": "龍鱗外套",
+    "assetName": "龍鱗外套"
   },
   "2527": {
     "name": "龍的呼吸",
-    "presetName": "龍的呼吸"
+    "presetName": "龍的呼吸",
+    "assetName": "龍的呼吸"
   },
   "2553": {
     "name": "暴躁龍斗篷",
-    "presetName": "暴躁龍斗篷"
+    "presetName": "暴躁龍斗篷",
+    "assetName": "暴躁龍斗篷"
   },
   "2603": {
     "name": "體力項鏈",
-    "presetName": "體力項鏈"
+    "presetName": "體力項鏈",
+    "assetName": "體力項鏈"
   },
   "2604": {
     "name": "防禦手套",
-    "presetName": "防禦手套"
+    "presetName": "防禦手套",
+    "assetName": "防禦手套"
   },
   "2605": {
     "name": "敏捷別針",
-    "presetName": "敏捷別針"
+    "presetName": "敏捷別針",
+    "assetName": "敏捷別針"
   },
   "2607": {
     "name": "髮夾",
-    "presetName": "髮夾"
+    "presetName": "髮夾",
+    "assetName": "髮夾"
   },
   "2608": {
     "name": "幸運珠鏈",
-    "presetName": "幸運珠鏈"
+    "presetName": "幸運珠鏈",
+    "assetName": "幸運珠鏈"
   },
   "2609": {
     "name": "骷髏戒指",
-    "presetName": "骷髏戒指"
+    "presetName": "骷髏戒指",
+    "assetName": "骷髏戒指"
   },
   "2610": {
     "name": "金戒指",
-    "presetName": "金戒指"
+    "presetName": "金戒指",
+    "assetName": "金戒指"
   },
   "2614": {
     "name": "永恆戒指",
@@ -1337,58 +1590,71 @@
       "2": "+3% 爆擊",
       "3": "+4% 傷害"
     },
-    "presetName": "永恆戒指"
+    "presetName": "永恆戒指",
+    "assetName": "永恆戒指"
   },
   "2615": {
     "name": "防禦戒指",
-    "presetName": "防禦戒指"
+    "presetName": "防禦戒指",
+    "assetName": "防禦戒指"
   },
   "2616": {
     "name": "潛能戒指",
-    "presetName": "潛能戒指"
+    "presetName": "潛能戒指",
+    "assetName": "潛能戒指"
   },
   "2617": {
     "name": "智慧手套",
-    "presetName": "智慧手套"
+    "presetName": "智慧手套",
+    "assetName": "智慧手套"
   },
   "2619": {
     "name": "神射手套",
-    "presetName": "神射手套"
+    "presetName": "神射手套",
+    "assetName": "神射手套"
   },
   "2620": {
     "name": "怪盜戒指",
-    "presetName": "怪盜戒指"
+    "presetName": "怪盜戒指",
+    "assetName": "怪盜戒指"
   },
   "2623": {
     "name": "體力項鏈",
     "effect": {
       "1": "+15% 毒、燃燒與流血傷害"
     },
-    "presetName": "體力項鏈"
+    "presetName": "體力項鏈",
+    "assetName": "體力項鏈"
   },
   "2625": {
     "name": "敏捷別針",
-    "presetName": "敏捷別針"
+    "presetName": "敏捷別針",
+    "assetName": "敏捷別針"
   },
   "2626": {
     "name": "幸運珠鏈",
-    "presetName": "幸運珠鏈"
+    "presetName": "幸運珠鏈",
+    "assetName": "幸運珠鏈"
   },
   "2627": {
     "name": "皮帶",
-    "presetName": "皮帶"
+    "presetName": "皮帶",
+    "assetName": "皮帶"
   },
   "2629": {
     "name": "雷神腰帶",
-    "presetName": "雷神腰帶"
+    "presetName": "雷神腰帶",
+    "assetName": "雷神腰帶"
   },
   "2630": {
     "name": "女神頸鍊",
-    "presetName": "女神頸鍊"
+    "presetName": "女神頸鍊",
+    "assetName": "女神頸鍊"
   },
   "2666": {
     "name": "希望之燈",
-    "presetName": "希望之燈"
+    "presetName": "希望之燈",
+    "assetName": "希望之燈"
   },
   "2678": {
     "name": "火焰國王戒指",
@@ -1396,7 +1662,8 @@
       "1": "+8% 傷害",
       "2": "+5% 範圍"
     },
-    "presetName": "火焰國王戒指"
+    "presetName": "火焰國王戒指",
+    "assetName": "火焰國王戒指"
   },
   "2679": {
     "name": "共鳴戒指",
@@ -1404,38 +1671,46 @@
       "1": "+50 最大 HP",
       "2": "+4 冷卻縮減"
     },
-    "presetName": "共鳴戒指"
+    "presetName": "共鳴戒指",
+    "assetName": "共鳴戒指"
   },
   "2700": {
     "name": "封印的紅色綢緞",
-    "presetName": "封印的紅色綢緞"
+    "presetName": "封印的紅色綢緞",
+    "assetName": "封印的紅色綢緞"
   },
   "2708": {
     "name": "中華手工藝品",
-    "presetName": "中華手工藝品"
+    "presetName": "中華手工藝品",
+    "assetName": "中華手工藝品"
   },
   "2715": {
     "name": "骷髏戒指",
-    "presetName": "骷髏戒指"
+    "presetName": "骷髏戒指",
+    "assetName": "骷髏戒指"
   },
   "2986": {
     "name": "蛇戒",
-    "presetName": "蛇戒"
+    "presetName": "蛇戒",
+    "assetName": "蛇戒"
   },
   "5008": {
     "name": "花冠",
     "presetName": "花冠",
-    "wardrobeName": "花冠"
+    "wardrobeName": "花冠",
+    "assetName": "花冠"
   },
   "5010": {
     "name": "印地安髮帶",
     "presetName": "印地安髮帶",
-    "wardrobeName": "印地安髮帶"
+    "wardrobeName": "印地安髮帶",
+    "assetName": "印地安髮帶"
   },
   "5012": {
     "name": "學士帽",
     "presetName": "學士帽",
-    "wardrobeName": "學士帽"
+    "wardrobeName": "學士帽",
+    "assetName": "學士帽"
   },
   "5013": {
     "name": "卡浩之角",
@@ -1443,22 +1718,26 @@
       "1": "+10% 範圍",
       "2": "+6% 傷害"
     },
-    "presetName": "卡浩之角"
+    "presetName": "卡浩之角",
+    "assetName": "卡浩之角"
   },
   "5017": {
     "name": "骨製頭盔",
     "presetName": "骨製頭盔",
-    "wardrobeName": "骨製頭盔"
+    "wardrobeName": "骨製頭盔",
+    "assetName": "骨製頭盔"
   },
   "5019": {
     "name": "海盜船長帽",
     "presetName": "海盜船長帽",
-    "wardrobeName": "海盜船長帽"
+    "wardrobeName": "海盜船長帽",
+    "assetName": "海盜船長帽"
   },
   "5035": {
     "name": "波利帽",
     "presetName": "波利帽",
-    "wardrobeName": "波利帽"
+    "wardrobeName": "波利帽",
+    "assetName": "波利帽"
   },
   "5038": {
     "name": "小惡魔帽",
@@ -1466,163 +1745,211 @@
       "1": "+8% 傷害",
       "2": "+3% 爆擊"
     },
-    "presetName": "小惡魔帽"
+    "presetName": "小惡魔帽",
+    "assetName": "小惡魔帽"
   },
   "5046": {
     "name": "妖道帽",
     "presetName": "妖道帽",
-    "wardrobeName": "妖道帽"
+    "wardrobeName": "妖道帽",
+    "assetName": "妖道帽"
   },
   "5062": {
-    "wardrobeName": "Straw Hat"
+    "wardrobeName": "Straw Hat",
+    "assetName": "遮陽帽"
   },
   "5064": {
-    "wardrobeName": "Smokie Leaf"
+    "wardrobeName": "Smokie Leaf",
+    "assetName": "變身樹葉"
   },
   "5087": {
     "name": "撲克臉面具",
     "presetName": "撲克臉面具",
-    "wardrobeName": "撲克臉面具"
+    "wardrobeName": "撲克臉面具",
+    "assetName": "撲克臉面具"
   },
   "5088": {
     "name": "驚訝面具",
     "presetName": "驚訝面具",
-    "wardrobeName": "驚訝面具"
+    "wardrobeName": "驚訝面具",
+    "assetName": "驚訝面具"
   },
   "5089": {
     "name": "生氣面具",
     "presetName": "生氣面具",
-    "wardrobeName": "生氣面具"
+    "wardrobeName": "生氣面具",
+    "assetName": "生氣面具"
   },
   "5090": {
     "name": "哥布靈首領面具",
     "presetName": "哥布靈首領面具",
-    "wardrobeName": "哥布靈首領面具"
+    "wardrobeName": "哥布靈首領面具",
+    "assetName": "哥布靈首領面具"
   },
   "5092": {
-    "wardrobeName": "Coif"
+    "wardrobeName": "Coif",
+    "assetName": "修女的帽子"
   },
   "5098": {
-    "wardrobeName": "Tiger Mask"
+    "wardrobeName": "Tiger Mask",
+    "assetName": "老虎面具"
   },
   "5113": {
     "name": "憤怒之嘴",
     "presetName": "憤怒之嘴",
-    "wardrobeName": "憤怒之嘴"
+    "wardrobeName": "憤怒之嘴",
+    "assetName": "憤怒之嘴"
   },
   "5126": {
-    "wardrobeName": "Morpheus's Bandana"
+    "wardrobeName": "Morpheus's Bandana",
+    "assetName": "摩菲斯的頭巾"
   },
   "5132": {
-    "wardrobeName": "Angelring Hat"
+    "wardrobeName": "Angelring Hat",
+    "assetName": "天使波利帽子"
   },
   "5149": {
-    "wardrobeName": "Silver Tiara"
+    "wardrobeName": "Silver Tiara",
+    "assetName": "銀色提阿拉"
   },
   "5167": {
     "name": "殭屍帽",
-    "presetName": "殭屍帽"
+    "presetName": "殭屍帽",
+    "assetName": "殭屍帽"
   },
   "5177": {
-    "wardrobeName": "Mythical Lion Mask"
+    "wardrobeName": "Mythical Lion Mask",
+    "assetName": "獅子假面"
   },
   "5213": {
-    "wardrobeName": "Black Bunny Band"
+    "wardrobeName": "Black Bunny Band",
+    "assetName": "兔女郎髮圈"
   },
   "5214": {
-    "wardrobeName": "Moonlight Flower Hat"
+    "wardrobeName": "Moonlight Flower Hat",
+    "assetName": "月夜貓帽子"
   },
   "5252": {
-    "wardrobeName": "Drooping Ninetail"
+    "wardrobeName": "Drooping Ninetail",
+    "assetName": "下垂的九尾狐"
   },
   "5254": {
-    "wardrobeName": "Devilring Hat"
+    "wardrobeName": "Devilring Hat",
+    "assetName": "惡魔波利帽子"
   },
   "5255": {
-    "wardrobeName": "Triple Poring Hat"
+    "wardrobeName": "Triple Poring Hat",
+    "assetName": "三層波利帽子"
   },
   "5285": {
-    "wardrobeName": "Vane Hairpin"
+    "wardrobeName": "Vane Hairpin",
+    "assetName": "風車頭飾"
   },
   "5312": {
-    "wardrobeName": "Ayothaya King's Hat"
+    "wardrobeName": "Ayothaya King's Hat",
+    "assetName": "哎喲泰雅霸王帽"
   },
   "5360": {
-    "wardrobeName": "Wickebine's Black Cat Ears"
+    "wardrobeName": "Wickebine's Black Cat Ears",
+    "assetName": "修咖巴殷的黑貓耳朵"
   },
   "5364": {
-    "wardrobeName": "Evil Snake Lord Hat"
+    "wardrobeName": "Evil Snake Lord Hat",
+    "assetName": "墨蛇君帽子"
   },
   "5366": {
-    "wardrobeName": "King's Hat"
+    "wardrobeName": "King's Hat",
+    "assetName": "國王帽子"
   },
   "5367": {
-    "wardrobeName": "Yao Jun Hat"
+    "wardrobeName": "Yao Jun Hat",
+    "assetName": "妖君帽"
   },
   "5370": {
-    "wardrobeName": "Orchid Hairband"
+    "wardrobeName": "Orchid Hairband",
+    "assetName": "蘭花頭飾"
   },
   "5380": {
-    "wardrobeName": "Fish Head Hat"
+    "wardrobeName": "Fish Head Hat",
+    "assetName": "魚頭帽子"
   },
   "5411": {
-    "wardrobeName": "White Snake Hat"
+    "wardrobeName": "White Snake Hat",
+    "assetName": "白蛇帽子"
   },
   "5451": {
-    "wardrobeName": "Gold Dragon Helm"
+    "wardrobeName": "Gold Dragon Helm",
+    "assetName": "黃金龍頭盔"
   },
   "5452": {
-    "wardrobeName": "Silver Dragon Helm"
+    "wardrobeName": "Silver Dragon Helm",
+    "assetName": "白銀龍頭盔"
   },
   "5453": {
-    "wardrobeName": "Copper Dragon Helm"
+    "wardrobeName": "Copper Dragon Helm",
+    "assetName": "青銅龍頭盔"
   },
   "5464": {
-    "wardrobeName": "Bacsojin Doll Hat"
+    "wardrobeName": "Bacsojin Doll Hat",
+    "assetName": "素貞娃娃頭飾"
   },
   "5473": {
-    "wardrobeName": "Crab Nipper Hat"
+    "wardrobeName": "Crab Nipper Hat",
+    "assetName": "螃蟹鉗髮夾"
   },
   "5498": {
-    "wardrobeName": "Wandering Wolf King Helmet"
+    "wardrobeName": "Wandering Wolf King Helmet",
+    "assetName": "流浪之王頭盔"
   },
   "5504": {
-    "wardrobeName": "RO 5th Wedding Anniversary"
+    "wardrobeName": "RO 5th Wedding Anniversary",
+    "assetName": "RO 五週年紀念頭紗"
   },
   "5508": {
-    "wardrobeName": "Shark Hat"
+    "wardrobeName": "Shark Hat",
+    "assetName": "鯊魚帽子"
   },
   "5527": {
-    "wardrobeName": "Lunatic Hat"
+    "wardrobeName": "Lunatic Hat",
+    "assetName": "瘋兔帽子"
   },
   "5528": {
-    "wardrobeName": "Frog Prince Hat"
+    "wardrobeName": "Frog Prince Hat",
+    "assetName": "青蛙王子頭飾"
   },
   "5531": {
-    "wardrobeName": "Baby Dragon Hat"
+    "wardrobeName": "Baby Dragon Hat",
+    "assetName": "寶寶龍帽子"
   },
   "5554": {
-    "wardrobeName": "Octopus Hat"
+    "wardrobeName": "Octopus Hat",
+    "assetName": "章魚帽子"
   },
   "5678": {
-    "wardrobeName": "Musical Note Headband"
+    "wardrobeName": "Musical Note Headband",
+    "assetName": "音符頭箍"
   },
   "5867": {
-    "wardrobeName": "Sleeping Cat"
+    "wardrobeName": "Sleeping Cat",
+    "assetName": "睡貓"
   },
   "5870": {
-    "wardrobeName": "Bunny Egg Shell"
+    "wardrobeName": "Bunny Egg Shell",
+    "assetName": "兔耳蛋殼帽"
   },
   "5911": {
-    "wardrobeName": "Costume Imperial Feather"
+    "wardrobeName": "Costume Imperial Feather",
+    "assetName": "(服飾)皇家羽飾"
   },
   "7619": {
     "description": "鐵匠已不再使用此礦石",
-    "name": "濃縮鋁"
+    "name": "濃縮鋁",
+    "assetName": "濃縮鋁"
   },
   "7620": {
     "description": "鐵匠已不再使用此礦石",
-    "name": "濃縮神之金屬"
+    "name": "濃縮神之金屬",
+    "assetName": "濃縮神之金屬"
   },
   "13001": {
     "name": "天龍短劍",
@@ -1630,54 +1957,65 @@
       "1": "+10% 傷害",
       "2": "+8% 對頭目與不死族傷害"
     },
-    "presetName": "天龍短劍"
+    "presetName": "天龍短劍",
+    "assetName": "天龍短劍"
   },
   "13006": {
     "name": "庫克力彎刀",
-    "presetName": "庫克力彎刀"
+    "presetName": "庫克力彎刀",
+    "assetName": "庫克力彎刀"
   },
   "13007": {
     "name": "破刃劍",
-    "presetName": "破刃劍"
+    "presetName": "破刃劍",
+    "assetName": "破刃劍"
   },
   "13011": {
     "name": "EQUIPMENT_CATALOG.13011.name\u0004Asura",
     "displayName": "匕首",
     "presetName": "匕首",
-    "wardrobeName": "匕首"
+    "wardrobeName": "匕首",
+    "assetName": "匕首"
   },
   "13030": {
     "name": "天龍短劍",
     "presetName": "天龍短劍",
-    "wardrobeName": "天龍短劍"
+    "wardrobeName": "天龍短劍",
+    "assetName": "天龍短劍"
   },
   "13046": {
     "name": "刺針短劍",
     "presetName": "刺針短劍",
-    "wardrobeName": "刺針短劍"
+    "wardrobeName": "刺針短劍",
+    "assetName": "刺針短劍"
   },
   "13101": {
     "name": "六輪發手槍",
-    "presetName": "六輪發手槍"
+    "presetName": "六輪發手槍",
+    "assetName": "六輪發手槍"
   },
   "13104": {
     "name": "加立遜手槍",
     "presetName": "加立遜手槍",
-    "wardrobeName": "加立遜手槍"
+    "wardrobeName": "加立遜手槍",
+    "assetName": "加立遜手槍"
   },
   "13150": {
     "name": "布林其來福槍",
-    "presetName": "布林其來福槍"
+    "presetName": "布林其來福槍",
+    "assetName": "布林其來福槍"
   },
   "13151": {
     "name": "風暴來福槍",
     "presetName": "風暴來福槍",
-    "wardrobeName": "風暴來福槍"
+    "wardrobeName": "風暴來福槍",
+    "assetName": "風暴來福槍"
   },
   "13152": {
     "name": "風暴來福槍",
     "presetName": "風暴來福槍",
-    "wardrobeName": "風暴來福槍"
+    "wardrobeName": "風暴來福槍",
+    "assetName": "風暴來福槍"
   },
   "13156": {
     "name": "守門霰彈槍",
@@ -1685,7 +2023,8 @@
       "1": "+12% 傷害",
       "2": "+8% 範圍"
     },
-    "presetName": "守門霰彈槍"
+    "presetName": "守門霰彈槍",
+    "assetName": "守門霰彈槍"
   },
   "13160": {
     "name": "破壞者榴彈槍",
@@ -1693,7 +2032,8 @@
       "1": "+16% 傷害",
       "2": "+1 投射物"
     },
-    "presetName": "破壞者榴彈槍"
+    "presetName": "破壞者榴彈槍",
+    "assetName": "破壞者榴彈槍"
   },
   "13301": {
     "name": "風魔輪飛鏢",
@@ -1701,7 +2041,8 @@
       "1": "+8% 傷害",
       "2": "+6% 範圍"
     },
-    "presetName": "風魔輪飛鏢"
+    "presetName": "風魔輪飛鏢",
+    "assetName": "風魔輪飛鏢"
   },
   "13303": {
     "name": "風魔熱火飛鏢",
@@ -1709,92 +2050,117 @@
       "1": "+13% 傷害",
       "2": "+8% 投射物速度"
     },
-    "presetName": "風魔熱火飛鏢"
+    "presetName": "風魔熱火飛鏢",
+    "assetName": "風魔熱火飛鏢"
   },
   "13420": {
     "name": "紅蓮劍",
     "presetName": "紅蓮劍",
-    "wardrobeName": "紅蓮劍"
+    "wardrobeName": "紅蓮劍",
+    "assetName": "紅蓮劍"
   },
   "13435": {
     "name": "火靈之劍",
-    "presetName": "火靈之劍"
+    "presetName": "火靈之劍",
+    "assetName": "火靈之劍"
   },
   "18555": {
-    "wardrobeName": "Dragon General Helm"
+    "wardrobeName": "Dragon General Helm",
+    "assetName": "龍將軍頭盔"
   },
   "18655": {
-    "wardrobeName": "Dragonfly Monocle"
+    "wardrobeName": "Dragonfly Monocle",
+    "assetName": "蜻蜓單片眼鏡"
   },
   "18677": {
     "name": "嘴刁櫻花樹枝",
     "presetName": "嘴刁櫻花樹枝",
-    "wardrobeName": "嘴刁櫻花樹枝"
+    "wardrobeName": "嘴刁櫻花樹枝",
+    "assetName": "嘴刁櫻花樹枝"
   },
   "18691": {
-    "wardrobeName": "Ascension Black Dragon"
+    "wardrobeName": "Ascension Black Dragon",
+    "assetName": "昇天黑龍"
   },
   "18703": {
-    "wardrobeName": "Stem in Mouth"
+    "wardrobeName": "Stem in Mouth",
+    "assetName": "草梗"
   },
   "18707": {
-    "wardrobeName": "Maneater Flower Hat"
+    "wardrobeName": "Maneater Flower Hat",
+    "assetName": "食人花頭飾"
   },
   "18713": {
     "name": "猴子毛帽",
     "presetName": "猴子毛帽",
-    "wardrobeName": "猴子毛帽"
+    "wardrobeName": "猴子毛帽",
+    "assetName": "猴子毛帽"
   },
   "18718": {
-    "wardrobeName": "Rose Hairband"
+    "wardrobeName": "Rose Hairband",
+    "assetName": "玫瑰花髮圈"
   },
   "18725": {
     "name": "兔耳針織帽",
     "presetName": "兔耳針織帽",
-    "wardrobeName": "兔耳針織帽"
+    "wardrobeName": "兔耳針織帽",
+    "assetName": "兔耳針織帽"
   },
   "18753": {
     "name": "肉粽帽子",
     "presetName": "肉粽帽子",
-    "wardrobeName": "肉粽帽子"
+    "wardrobeName": "肉粽帽子",
+    "assetName": "肉粽帽子"
   },
   "18893": {
     "name": "龍之爪頭盔",
     "presetName": "龍之爪頭盔",
-    "wardrobeName": "龍之爪頭盔"
+    "wardrobeName": "龍之爪頭盔",
+    "assetName": "龍之爪頭盔"
   },
   "19023": {
-    "wardrobeName": "Queen Scaraba Crown"
+    "wardrobeName": "Queen Scaraba Crown",
+    "assetName": "女王聖甲蟲頭冠"
   },
   "19040": {
-    "wardrobeName": "Bamboo Leaf Hat"
+    "wardrobeName": "Bamboo Leaf Hat",
+    "assetName": "竹葉帽子"
   },
   "19103": {
-    "wardrobeName": "Ancient King's Crown"
+    "wardrobeName": "Ancient King's Crown",
+    "assetName": "古王的王冠"
   },
   "19465": {
-    "wardrobeName": "Yellow Cherry Blossom Hat"
+    "wardrobeName": "Yellow Cherry Blossom Hat",
+    "assetName": "黃色櫻花帽"
   },
   "19998": {
-    "wardrobeName": "Costume Dragon Turtle Hat"
+    "wardrobeName": "Costume Dragon Turtle Hat",
+    "assetName": "(服飾)龍龜帽"
   },
   "19999": {
-    "wardrobeName": "Mouse Hat"
+    "wardrobeName": "Mouse Hat",
+    "assetName": "(服飾)大耳鼠帽"
   },
   "20033": {
-    "wardrobeName": "Costume Monk Crown"
+    "wardrobeName": "Costume Monk Crown",
+    "assetName": "(服飾)道士冠"
   },
   "20081": {
-    "wardrobeName": "Costume Metal Dragon Helm"
+    "wardrobeName": "Costume Metal Dragon Helm",
+    "assetName": "(服飾)金屬龍頭盔"
   },
   "20110": {
-    "wardrobeName": "Costume Coiledup Snake Hat"
+    "wardrobeName": "Costume Coiledup Snake Hat",
+    "assetName": "(服飾)盤蜷蛇帽"
   },
   "20450": {
-    "wardrobeName": "Costume Gram Peony"
+    "wardrobeName": "Costume Gram Peony",
+    "assetName": "(服飾)魅力牡丹頭飾"
   },
   "20490": {
-    "wardrobeName": "Costume Full Blossom Sakura Hairpin (Blue)"
+    "wardrobeName": "Costume Full Blossom Sakura Hairpin (Blue)",
+    "assetName": "(服飾)浮華浪漫髮簪(藍)"
   },
   "20813": {
     "name": "生存斗篷",
@@ -1802,7 +2168,8 @@
       "1": "+40 最大 HP",
       "2": "+0.3 HP/秒"
     },
-    "presetName": "生存斗篷"
+    "presetName": "生存斗篷",
+    "assetName": "生存斗篷"
   },
   "22847": {
     "name": "普隆德拉卷軸",
@@ -1812,53 +2179,69 @@
       "3": "-5% 受到傷害",
       "4": "+5% 傷害"
     },
-    "presetName": "普隆德拉卷軸"
+    "presetName": "普隆德拉卷軸",
+    "assetName": "普隆德拉卷軸"
   },
   "28560": {
     "name": "太極護符",
-    "presetName": "太極護符"
+    "presetName": "太極護符",
+    "assetName": "太極護符"
   },
   "31123": {
-    "wardrobeName": "Ghostring Tall Hat"
+    "wardrobeName": "Ghostring Tall Hat",
+    "assetName": "(服飾)藍幽靈長帽"
   },
   "31766": {
-    "wardrobeName": "Costume Peony Hair Ornament"
+    "wardrobeName": "Costume Peony Hair Ornament",
+    "assetName": "(服飾)大牡丹花髮飾"
   },
   "31798": {
-    "wardrobeName": "Costume Baby Panda"
+    "wardrobeName": "Costume Baby Panda",
+    "assetName": "(服飾)貓熊寶貝"
   },
   "31799": {
-    "wardrobeName": "Costume Pretty White Bear Ears"
+    "wardrobeName": "Costume Pretty White Bear Ears",
+    "assetName": "(服飾)北極熊髮箍"
   },
   "31865": {
-    "wardrobeName": "Costume Signon Princess Wave (Purple)"
+    "wardrobeName": "Costume Signon Princess Wave (Purple)",
+    "assetName": "(服飾)日系公主波浪雙髮辮(紫)"
   },
   "400374": {
-    "wardrobeName": "Crown of Good and Evil(Dragon 騎士)"
+    "wardrobeName": "Crown of Good and Evil(Dragon 騎士)",
+    "assetName": "善惡冠冕(盧恩龍爵)"
   },
   "400633": {
-    "wardrobeName": "Costume Chic Peony"
+    "wardrobeName": "Costume Chic Peony",
+    "assetName": "(服飾)牡丹帽"
   },
   "400725": {
-    "wardrobeName": "Ghost Ship Captain's Hat"
+    "wardrobeName": "Ghost Ship Captain's Hat",
+    "assetName": "(服飾)幽靈船的船長帽子"
   },
   "400745": {
-    "wardrobeName": "Costume Dragon Warrior Hat"
+    "wardrobeName": "Costume Dragon Warrior Hat",
+    "assetName": "(服飾)神龍大俠帽"
   },
   "400919": {
-    "wardrobeName": "Costume Petal Hood"
+    "wardrobeName": "Costume Petal Hood",
+    "assetName": "(服飾)花瓣兜帽"
   },
   "400965": {
-    "wardrobeName": "Costume Holy Veil"
+    "wardrobeName": "Costume Holy Veil",
+    "assetName": "(服飾)神聖面紗"
   },
   "410212": {
-    "wardrobeName": "Costume Little Abyss Dragon"
+    "wardrobeName": "Costume Little Abyss Dragon",
+    "assetName": "(服飾)深淵湖水龍寶寶"
   },
   "410229": {
-    "wardrobeName": "Costume Snake God's Crystal"
+    "wardrobeName": "Costume Snake God's Crystal",
+    "assetName": "(服飾)蛇神的水晶"
   },
   "420225": {
-    "wardrobeName": "Octopus Leg In Mouth"
+    "wardrobeName": "Octopus Leg In Mouth",
+    "assetName": "章魚腿"
   },
   "acc1": {
     "name": "Accesorio"
@@ -2150,38 +2533,6 @@
   },
   "kingSHat": {
     "name": "國王帽子"
-  },
-  "legacyA": {
-    "alSubirAN": "已精煉至 +{n}"
-  },
-  "legacyE": {
-    "elRefineHaFalladoWhatSeHaRoto": "精煉失敗：{what}損毀了。",
-    "eligeLaPiezaQueQuieresRefinar": "選擇你要精煉的物品。"
-  },
-  "legacyH": {
-    "herreroHollgrehenn": "鐵匠忽克連"
-  },
-  "legacyN": {
-    "nRefineConExito": "+{n}：精煉成功！",
-    "noTienesNadaQueSePuedaRefinar": "你沒有可以精煉的物品。"
-  },
-  "legacyP": {
-    "pDeExitoSiFallaLaPiezaSeRompeYSePierdeJuntoCon": "成功率 {p}%。若失敗，物品會連同卡片一起損毀消失。",
-    "pDeExitoSiFallaWhatSeRompeYSePierdeConSusCarta": "成功率 {p}%。若失敗，{what}會連同卡片一起損毀消失。確定嗎？"
-  },
-  "legacyR": {
-    "refinar": "精煉",
-    "refinarAN": "精煉至 +{n}"
-  },
-  "legacyS": {
-    "seguroHastaN": "安全精煉至 +{n}",
-    "seguroHastaNNoPuedeFallar": "+{n} 以內安全：不會失敗。"
-  },
-  "legacyT": {
-    "tambienSePierdenSusGemas": "寶石也會一起消失。"
-  },
-  "legacyY": {
-    "yaEstaAlMaximoN": "已達上限（+{n}）。"
   },
   "level10BlessingScroll": {
     "name": "天使之賜福 10等級卷軸"
@@ -2670,1203 +3021,6 @@
     "removeTitle": "拆卸所選物品",
     "removeHint": "支付 {zeny} Zeny，將所選物品退回倉庫。"
   },
-  "catalogSource": {
-    "984": {
-      "description": "精煉武器從 +8 至 +10"
-    },
-    "985": {
-      "description": "精煉護甲、盾牌、披肩、鞋子與頭飾從 +8 至 +10"
-    },
-    "1010": {
-      "description": "精煉任何裝備從 +1 至 +4"
-    },
-    "1011": {
-      "description": "精煉任何裝備從 +5 至 +7"
-    },
-    "1101": {
-      "name": "Sword"
-    },
-    "1104": {
-      "name": "Falchion"
-    },
-    "1105": {
-      "name": "Falchion"
-    },
-    "1107": {
-      "name": "Blade"
-    },
-    "1108": {
-      "name": "Blade"
-    },
-    "1110": {
-      "name": "Rapier"
-    },
-    "1117": {
-      "name": "Katana"
-    },
-    "1118": {
-      "name": "Katana"
-    },
-    "1124": {
-      "name": "Orcish Sword",
-      "effect": {
-        "1": "+10% de daño",
-        "2": "+30 HP máximo"
-      }
-    },
-    "1125": {
-      "name": "Ring Pommel Saber"
-    },
-    "1126": {
-      "name": "Saber"
-    },
-    "1127": {
-      "name": "Saber"
-    },
-    "1128": {
-      "name": "Haedong Gum"
-    },
-    "1131": {
-      "name": "Ice Falchion",
-      "effect": {
-        "2": "+5 de Celeridad"
-      }
-    },
-    "1133": {
-      "name": "Fire Brand"
-    },
-    "1135": {
-      "name": "Cutlus"
-    },
-    "1138": {
-      "name": "Mysteltainn",
-      "effect": {
-        "1": "+15% de daño",
-        "2": "+10% de daño a jefes y no-muertos"
-      }
-    },
-    "1152": {
-      "name": "Slayer"
-    },
-    "1158": {
-      "name": "Two-Handed Sword"
-    },
-    "1163": {
-      "name": "Claymore"
-    },
-    "1166": {
-      "name": "Dragon Slayer"
-    },
-    "1189": {
-      "name": "Krasnaya"
-    },
-    "1201": {
-      "name": "Knife"
-    },
-    "1202": {
-      "name": "Knife"
-    },
-    "1207": {
-      "name": "Main Gauche"
-    },
-    "1208": {
-      "name": "Main Gauche"
-    },
-    "1209": {
-      "name": "Main Gauche"
-    },
-    "1210": {
-      "name": "Dirk"
-    },
-    "1213": {
-      "name": "Dagger"
-    },
-    "1214": {
-      "name": "Dagger"
-    },
-    "1216": {
-      "name": "Stiletto"
-    },
-    "1217": {
-      "name": "Stiletto"
-    },
-    "1218": {
-      "name": "Stiletto"
-    },
-    "1219": {
-      "name": "Gladius"
-    },
-    "1220": {
-      "name": "Gladius"
-    },
-    "1221": {
-      "name": "Gladius"
-    },
-    "1222": {
-      "name": "Damascus",
-      "effect": {
-        "1": "+8% de daño",
-        "2": "+4% de crítico"
-      }
-    },
-    "1228": {
-      "name": "Combat Knife"
-    },
-    "1234": {
-      "name": "Moonlight Sword"
-    },
-    "1250": {
-      "name": "Jur",
-      "effect": {
-        "1": "+7% de daño",
-        "2": "+5% de crítico"
-      }
-    },
-    "1252": {
-      "name": "EQUIPMENT_CATALOG.1252.name\u0004Katar",
-      "displayName": "Katar"
-    },
-    "1253": {
-      "name": "EQUIPMENT_CATALOG.1253.name\u0004Katar",
-      "displayName": "Katar",
-      "effect": {
-        "2": "+6% de crítico"
-      }
-    },
-    "1254": {
-      "name": "Jamadhar",
-      "effect": {
-        "2": "+3% de doble casteo"
-      }
-    },
-    "1256": {
-      "name": "Katar of Cold Icicle",
-      "effect": {
-        "2": "+4 de Celeridad"
-      }
-    },
-    "1258": {
-      "name": "Katar of Raging Blaze"
-    },
-    "1261": {
-      "name": "Infiltrator",
-      "effect": {
-        "1": "+12% de daño",
-        "2": "+5% de doble casteo"
-      }
-    },
-    "1262": {
-      "name": "Loki's Nail"
-    },
-    "1265": {
-      "name": "Bloody Roar",
-      "effect": {
-        "1": "+16% de daño"
-      }
-    },
-    "1277": {
-      "name": "Katar of Raging Blaze"
-    },
-    "1301": {
-      "name": "Axe"
-    },
-    "1302": {
-      "name": "Axe"
-    },
-    "1304": {
-      "name": "Orcish Axe"
-    },
-    "1309": {
-      "name": "Orcish Axe"
-    },
-    "1351": {
-      "name": "Battle Axe"
-    },
-    "1352": {
-      "name": "Battle Axe"
-    },
-    "1355": {
-      "name": "Hammer"
-    },
-    "1370": {
-      "name": "Doom Slayer",
-      "effect": {
-        "2": "-4% de velocidad de movimiento"
-      }
-    },
-    "1377": {
-      "name": "Hurricane Fury"
-    },
-    "1402": {
-      "name": "Javelin"
-    },
-    "1405": {
-      "name": "Spear"
-    },
-    "1407": {
-      "name": "Pike"
-    },
-    "1408": {
-      "name": "Pike"
-    },
-    "1409": {
-      "name": "Pike"
-    },
-    "1413": {
-      "name": "Gungnir"
-    },
-    "1416": {
-      "name": "Tjungkuletti"
-    },
-    "1452": {
-      "name": "Guisarme"
-    },
-    "1460": {
-      "name": "Trident"
-    },
-    "1461": {
-      "name": "Trident"
-    },
-    "1466": {
-      "name": "Crescent Scythe",
-      "effect": {
-        "2": "+10% de área"
-      }
-    },
-    "1477": {
-      "name": "Spectral Spear"
-    },
-    "1479": {
-      "name": "Spectral Spear"
-    },
-    "1501": {
-      "name": "Club"
-    },
-    "1502": {
-      "name": "Club"
-    },
-    "1504": {
-      "name": "Mace",
-      "effect": {
-        "1": "+6% de daño",
-        "2": "+2% de aturdir al golpear"
-      }
-    },
-    "1505": {
-      "name": "Mace"
-    },
-    "1506": {
-      "name": "Mace"
-    },
-    "1508": {
-      "name": "Smasher"
-    },
-    "1511": {
-      "name": "Flail"
-    },
-    "1513": {
-      "name": "Morning Star"
-    },
-    "1517": {
-      "name": "Sword Mace"
-    },
-    "1518": {
-      "name": "Sword Mace"
-    },
-    "1519": {
-      "name": "Chain",
-      "effect": {
-        "2": "+3% de aturdir al golpear"
-      }
-    },
-    "1524": {
-      "name": "Golden Mace"
-    },
-    "1525": {
-      "name": "Long Mace"
-    },
-    "1528": {
-      "name": "EQUIPMENT_CATALOG.1528.name\u0004Grand Cross",
-      "displayName": "Grand Cross",
-      "effect": {
-        "2": "+12% de daño a jefes y no-muertos"
-      }
-    },
-    "1530": {
-      "name": "Mjolnir"
-    },
-    "1550": {
-      "name": "Book"
-    },
-    "1553": {
-      "name": "Book of Billows",
-      "effect": {
-        "2": "+5 de rapidez de casteo"
-      }
-    },
-    "1555": {
-      "name": "Book of Blazing Sun"
-    },
-    "1557": {
-      "name": "Book of Apocalypse",
-      "effect": {
-        "1": "+14% de daño"
-      }
-    },
-    "1558": {
-      "name": "Girl's Diary",
-      "effect": {
-        "2": "+0,6 HP/s"
-      }
-    },
-    "1601": {
-      "name": "Rod"
-    },
-    "1602": {
-      "name": "Rod"
-    },
-    "1604": {
-      "name": "Wand"
-    },
-    "1607": {
-      "name": "Staff"
-    },
-    "1610": {
-      "name": "Arc Wand"
-    },
-    "1612": {
-      "name": "Arc Wand"
-    },
-    "1613": {
-      "name": "Mighty Staff"
-    },
-    "1648": {
-      "name": "Staff of Bordeaux"
-    },
-    "1663": {
-      "name": "Staff of Bordeaux"
-    },
-    "1701": {
-      "name": "Bow"
-    },
-    "1702": {
-      "name": "Bow"
-    },
-    "1704": {
-      "name": "Composite Bow"
-    },
-    "1707": {
-      "name": "Great Bow"
-    },
-    "1708": {
-      "name": "Great Bow"
-    },
-    "1710": {
-      "name": "Cross Bow"
-    },
-    "1711": {
-      "name": "Cross Bow"
-    },
-    "1718": {
-      "name": "Hunter Bow"
-    },
-    "1722": {
-      "name": "Ballista"
-    },
-    "1724": {
-      "name": "Dragon Wing"
-    },
-    "1734": {
-      "name": "Orc Archer Bow"
-    },
-    "1801": {
-      "name": "Waghnak",
-      "effect": {
-        "2": "+3% de crítico"
-      }
-    },
-    "1803": {
-      "name": "Knuckle Dusters",
-      "effect": {
-        "2": "+3 de Celeridad"
-      }
-    },
-    "1805": {
-      "name": "Studded Knuckles"
-    },
-    "1806": {
-      "name": "Studded Knuckles"
-    },
-    "1809": {
-      "name": "Claw"
-    },
-    "1812": {
-      "name": "Finger"
-    },
-    "1813": {
-      "name": "Kaiser Knuckle",
-      "effect": {
-        "2": "+10% de daño con poca vida"
-      }
-    },
-    "1901": {
-      "name": "Violin"
-    },
-    "1905": {
-      "name": "Lute",
-      "effect": {
-        "2": "+5% de área"
-      }
-    },
-    "1909": {
-      "name": "Harp"
-    },
-    "1913": {
-      "name": "Electric Guitar"
-    },
-    "1950": {
-      "name": "Rope",
-      "effect": {
-        "2": "+3% de velocidad de movimiento"
-      }
-    },
-    "1954": {
-      "name": "Wire Whip"
-    },
-    "1958": {
-      "name": "Tail Whip"
-    },
-    "1964": {
-      "name": "Chemeti Whip"
-    },
-    "2101": {
-      "name": "Guard"
-    },
-    "2102": {
-      "name": "Guard"
-    },
-    "2103": {
-      "name": "Buckler"
-    },
-    "2104": {
-      "name": "Buckler"
-    },
-    "2107": {
-      "name": "Mirror Shield"
-    },
-    "2108": {
-      "name": "Mirror Shield"
-    },
-    "2110": {
-      "name": "Holy Guard"
-    },
-    "2114": {
-      "name": "Stone Buckler"
-    },
-    "2115": {
-      "name": "Valkyrie Shield",
-      "effect": {
-        "1": "+2 de armadura",
-        "2": "-4% de daño recibido"
-      }
-    },
-    "2116": {
-      "name": "Angelic Guard"
-    },
-    "2124": {
-      "name": "Thorny Buckler"
-    },
-    "2201": {
-      "name": "Sunglasses"
-    },
-    "2205": {
-      "name": "Diver Goggles"
-    },
-    "2207": {
-      "name": "Fancy Flower"
-    },
-    "2209": {
-      "name": "Ribbon"
-    },
-    "2211": {
-      "name": "Bandana"
-    },
-    "2212": {
-      "name": "Eye Patch"
-    },
-    "2213": {
-      "name": "Kitty Band"
-    },
-    "2214": {
-      "name": "Bunny Band"
-    },
-    "2220": {
-      "name": "Hat"
-    },
-    "2221": {
-      "name": "Hat"
-    },
-    "2226": {
-      "name": "Cap"
-    },
-    "2227": {
-      "name": "Cap"
-    },
-    "2234": {
-      "name": "Tiara",
-      "effect": {
-        "2": "+2% de crítico"
-      }
-    },
-    "2235": {
-      "name": "Crown"
-    },
-    "2244": {
-      "name": "Big Ribbon"
-    },
-    "2245": {
-      "name": "Sweet Gent"
-    },
-    "2246": {
-      "name": "Golden Gear"
-    },
-    "2247": {
-      "name": "Romantic Gent"
-    },
-    "2248": {
-      "name": "Western Grace"
-    },
-    "2250": {
-      "name": "Cute Ribbon"
-    },
-    "2251": {
-      "name": "Monk Hat"
-    },
-    "2252": {
-      "name": "Wizard Hat"
-    },
-    "2253": {
-      "name": "Sunflower"
-    },
-    "2254": {
-      "name": "Angel Wings"
-    },
-    "2255": {
-      "name": "Evil Wings"
-    },
-    "2256": {
-      "name": "Majestic Goat"
-    },
-    "2257": {
-      "name": "Unicorn Horn"
-    },
-    "2260": {
-      "name": "Mini Glasses"
-    },
-    "2262": {
-      "name": "Clown Nose"
-    },
-    "2263": {
-      "name": "Zorro Mask"
-    },
-    "2264": {
-      "name": "Munak Hat"
-    },
-    "2265": {
-      "name": "Gangster Mask"
-    },
-    "2268": {
-      "name": "Pipe"
-    },
-    "2272": {
-      "name": "Stop Post"
-    },
-    "2274": {
-      "name": "Ghost Bandana"
-    },
-    "2275": {
-      "name": "Red Bandana"
-    },
-    "2276": {
-      "name": "Eagle Eyes"
-    },
-    "2277": {
-      "name": "Nurse Cap"
-    },
-    "2280": {
-      "name": "Sakkat"
-    },
-    "2282": {
-      "name": "Halo"
-    },
-    "2285": {
-      "name": "Apple of Archer"
-    },
-    "2286": {
-      "name": "Elven Ears"
-    },
-    "2287": {
-      "name": "Pirate Bandana"
-    },
-    "2288": {
-      "name": "Mr. Scream"
-    },
-    "2289": {
-      "name": "Poo Poo Hat"
-    },
-    "2291": {
-      "name": "Butterfly Mask"
-    },
-    "2292": {
-      "name": "Welding Mask"
-    },
-    "2296": {
-      "name": "Binoculars"
-    },
-    "2297": {
-      "name": "Goblin Mask"
-    },
-    "2298": {
-      "name": "Green Feeler"
-    },
-    "2299": {
-      "name": "Orc Helm"
-    },
-    "2301": {
-      "name": "Cotton Shirt"
-    },
-    "2302": {
-      "name": "Cotton Shirt"
-    },
-    "2303": {
-      "name": "Jacket"
-    },
-    "2304": {
-      "name": "Jacket"
-    },
-    "2305": {
-      "name": "Adventurer's Suit"
-    },
-    "2306": {
-      "name": "Adventurer's Suit"
-    },
-    "2307": {
-      "name": "Mantle"
-    },
-    "2308": {
-      "name": "Mantle"
-    },
-    "2311": {
-      "name": "Mink Coat",
-      "effect": {
-        "1": "+60 HP máximo"
-      }
-    },
-    "2314": {
-      "name": "Chain Mail"
-    },
-    "2316": {
-      "name": "Full Plate"
-    },
-    "2320": {
-      "name": "Formal Suit"
-    },
-    "2321": {
-      "name": "Silk Robe"
-    },
-    "2322": {
-      "name": "Silk Robe"
-    },
-    "2323": {
-      "name": "Scapulare"
-    },
-    "2324": {
-      "name": "Scapulare"
-    },
-    "2328": {
-      "name": "Wooden Mail"
-    },
-    "2329": {
-      "name": "Wooden Mail"
-    },
-    "2330": {
-      "name": "Tights"
-    },
-    "2333": {
-      "name": "Silver Robe"
-    },
-    "2335": {
-      "name": "Thief Clothes"
-    },
-    "2336": {
-      "name": "Thief Clothes"
-    },
-    "2337": {
-      "name": "Ninja Suit"
-    },
-    "2353": {
-      "name": "Odin's Blessing",
-      "effect": {
-        "1": "+50 HP máximo",
-        "3": "+1 de armadura"
-      }
-    },
-    "2355": {
-      "name": "Angelic Protection"
-    },
-    "2357": {
-      "name": "Valkyrie Armor"
-    },
-    "2359": {
-      "name": "Ninja Suit"
-    },
-    "2367": {
-      "name": "Sniping Suit",
-      "effect": {
-        "2": "+3% de daño"
-      }
-    },
-    "2399": {
-      "name": "Dragon Vest"
-    },
-    "2402": {
-      "name": "Sandals"
-    },
-    "2403": {
-      "name": "Shoes"
-    },
-    "2404": {
-      "name": "Shoes"
-    },
-    "2405": {
-      "name": "Boots"
-    },
-    "2406": {
-      "name": "Boots"
-    },
-    "2410": {
-      "name": "Sleipnir"
-    },
-    "2411": {
-      "name": "Greaves"
-    },
-    "2418": {
-      "name": "Vidar's Boots",
-      "effect": {
-        "1": "+70 HP máximo"
-      }
-    },
-    "2419": {
-      "name": "Goibne's Greaves",
-      "effect": {
-        "2": "+5% de velocidad de movimiento"
-      }
-    },
-    "2420": {
-      "name": "Angel's Reincarnation"
-    },
-    "2424": {
-      "name": "Tidal Shoes"
-    },
-    "2502": {
-      "name": "Hood"
-    },
-    "2503": {
-      "name": "Muffler"
-    },
-    "2504": {
-      "name": "Muffler"
-    },
-    "2505": {
-      "name": "Manteau"
-    },
-    "2506": {
-      "name": "Manteau"
-    },
-    "2507": {
-      "name": "Cape of Ancient Lord"
-    },
-    "2509": {
-      "name": "Manteau of Survival"
-    },
-    "2511": {
-      "name": "Skeleton Manteau"
-    },
-    "2515": {
-      "name": "Eagle Wing",
-      "effect": {
-        "2": "+3% de Flee"
-      }
-    },
-    "2526": {
-      "name": "Coat of Dragon Scale"
-    },
-    "2527": {
-      "name": "Dragon Breath"
-    },
-    "2553": {
-      "name": "Dragon Manteau"
-    },
-    "2603": {
-      "name": "Necklace"
-    },
-    "2604": {
-      "name": "Glove"
-    },
-    "2605": {
-      "name": "Brooch"
-    },
-    "2607": {
-      "name": "Clip"
-    },
-    "2608": {
-      "name": "Rosary"
-    },
-    "2609": {
-      "name": "Skull Ring"
-    },
-    "2610": {
-      "name": "Gold Ring"
-    },
-    "2614": {
-      "name": "Eye of Dullahan",
-      "effect": {
-        "3": "+4% de daño"
-      }
-    },
-    "2615": {
-      "name": "Safety Ring"
-    },
-    "2616": {
-      "name": "Critical Ring"
-    },
-    "2617": {
-      "name": "Celebrant's Mitten"
-    },
-    "2619": {
-      "name": "Bow Thimble"
-    },
-    "2620": {
-      "name": "Rogue's Treasure"
-    },
-    "2623": {
-      "name": "Necklace",
-      "effect": {
-        "1": "+15% de daño de venenos, quemaduras y sangrados"
-      }
-    },
-    "2625": {
-      "name": "Brooch"
-    },
-    "2626": {
-      "name": "Rosary"
-    },
-    "2627": {
-      "name": "Belt"
-    },
-    "2629": {
-      "name": "Megingjord"
-    },
-    "2630": {
-      "name": "Brisingamen"
-    },
-    "2666": {
-      "name": "Lantern of Hope"
-    },
-    "2678": {
-      "name": "Ring of Flame Lord"
-    },
-    "2679": {
-      "name": "Ring of Resonance"
-    },
-    "2700": {
-      "name": "Red Silk Seal"
-    },
-    "2708": {
-      "name": "Chinese Handicraft"
-    },
-    "2715": {
-      "name": "Skull Ring"
-    },
-    "2986": {
-      "name": "Snake Ring"
-    },
-    "5008": {
-      "name": "Puppy Love"
-    },
-    "5010": {
-      "name": "Indian Fillet"
-    },
-    "5012": {
-      "name": "Ph.D Hat"
-    },
-    "5013": {
-      "name": "Lord Kaho's Horn"
-    },
-    "5017": {
-      "name": "Bone Helm"
-    },
-    "5019": {
-      "name": "Corsair"
-    },
-    "5035": {
-      "name": "Poring Hat"
-    },
-    "5038": {
-      "name": "Deviruchi Hat"
-    },
-    "5046": {
-      "name": "Bongun Hat"
-    },
-    "5087": {
-      "name": "Poker Face"
-    },
-    "5088": {
-      "name": "Surprised Mask"
-    },
-    "5089": {
-      "name": "Annoyed Mask"
-    },
-    "5090": {
-      "name": "Goblin Leader Mask"
-    },
-    "5113": {
-      "name": "Angry Snarl"
-    },
-    "5167": {
-      "name": "Munak Hat"
-    },
-    "7619": {
-      "description": "鐵匠已不再使用此礦石"
-    },
-    "13001": {
-      "effect": {
-        "2": "+8% de daño a jefes y no-muertos"
-      },
-      "name": "Dragon Killer"
-    },
-    "13006": {
-      "name": "Khukri"
-    },
-    "13007": {
-      "name": "Jitte"
-    },
-    "13011": {
-      "name": "EQUIPMENT_CATALOG.13011.name\u0004Asura",
-      "displayName": "Asura"
-    },
-    "13030": {
-      "name": "Dragon Killer"
-    },
-    "13046": {
-      "name": "Krieg"
-    },
-    "13101": {
-      "name": "Six Shooter"
-    },
-    "13104": {
-      "name": "Garrison"
-    },
-    "13150": {
-      "name": "Branch"
-    },
-    "13151": {
-      "name": "Cyclone"
-    },
-    "13152": {
-      "name": "Cyclone"
-    },
-    "13156": {
-      "name": "Gate Keeper",
-      "effect": {
-        "2": "+8% de área"
-      }
-    },
-    "13160": {
-      "effect": {
-        "2": "+1 proyectil"
-      },
-      "name": "Destroyer"
-    },
-    "13301": {
-      "effect": {
-        "2": "+6% de área"
-      },
-      "name": "Huuma Giant Wheel Shuriken"
-    },
-    "13303": {
-      "effect": {
-        "1": "+13% de daño",
-        "2": "+8% de velocidad de proyectil"
-      },
-      "name": "Huuma Blaze Shuriken"
-    },
-    "13420": {
-      "name": "Red Lotus Sword"
-    },
-    "13435": {
-      "name": "Fire Brand"
-    },
-    "18677": {
-      "name": "Cherry Twig in Mouth"
-    },
-    "18713": {
-      "name": "Monkey Fur Hat"
-    },
-    "18725": {
-      "name": "Rabbit Knit Hat"
-    },
-    "18753": {
-      "name": "Rice Dumpling Hat"
-    },
-    "18893": {
-      "name": "Dragon Claw Helm"
-    },
-    "20813": {
-      "effect": {
-        "1": "+40 HP máximo",
-        "2": "+0,3 HP/s"
-      },
-      "name": "Manteau of Survival"
-    },
-    "22847": {
-      "name": "Prontera Patrol Badge",
-      "effect": {
-        "1": "+8% de HP máximo",
-        "2": "+3 de armadura",
-        "3": "-5% de daño recibido",
-        "4": "+5% de daño"
-      }
-    },
-    "28560": {
-      "name": "Yin Yang Talisman"
-    },
-    "slot": {
-      "headTop": "Cabeza (arriba)",
-      "headMid": "Cabeza (medio)",
-      "headLow": "Cabeza (abajo)",
-      "weapon": "Arma",
-      "shield": "Escudo",
-      "garment": "Capa",
-      "shoes": "Calzado",
-      "acc1": "Accesorio"
-    },
-    "affix": {
-      "armor": "Armadura"
-    },
-    "catalogText": {
-      "t28c997c093ef": "Común",
-      "teb2eab7e5118": "Poco común",
-      "t4cdc95fa0ba9": "Raro",
-      "ta85eb2712d98": "Rara",
-      "tc3518f08845c": "Épico",
-      "tcc789ee03b9d": "Épica",
-      "t15f9148c7de1": "Legendario",
-      "t9d61bdabc0ab": "Legendaria",
-      "t00d9420243a8": "Relic",
-      "t6c06f562fa21": "力量",
-      "taee21f66adc8": "敏捷",
-      "tfda2f872edeb": "體質",
-      "t42f1b14c1bca": "智力",
-      "t2a210d5bcca0": "靈巧",
-      "t520e2ca33c2b": "幸運",
-      "t546baf50fa85": "爆擊",
-      "tc2ea99e16af8": "貫穿機率",
-      "t4f42f23cb105": "冷卻縮減",
-      "t3d4bce390590": "範圍",
-      "t09e5d295d045": "最大 HP",
-      "t88db19c0799a": "護甲",
-      "t66d0b2da0548": "移動速度",
-      "tfe184a955bad": "迴避",
-      "t51bb95f1315a": "尋寶率",
-      "t3a772567c7d5": "強化武器金屬-級數一",
-      "t5602a535f355": "強化武器金屬-級數二",
-      "tdf77a231087e": "神之金屬",
-      "t47be778b5dcb": "鋁",
-      "t9b78e7d2f51e": "濃縮神之金屬",
-      "t2c713aad4c1f": "濃縮鋁",
-      "t22553909f7bf": "祖母綠",
-      "tdb6bec120e64": "綠色",
-      "t1cc6d9786489": "主屬性 · 任何部位皆可鑲嵌",
-      "t4144a28abd3c": "紅寶石",
-      "t858840faacca": "紅色",
-      "t96a19851ee46": "單一技能傷害 · 武器與盾牌",
-      "t5b44d5b48ec9": "黃水晶",
-      "t055b393ec7d8": "黃色",
-      "t61435df10e60": "單一技能機能 · 飾品",
-      "t6be18e5b0294": "黃玉",
-      "tc287617e9015": "橘色",
-      "t04ff280b25cf": "攻擊副屬性 · 頭飾",
-      "t086fe3715281": "海藍寶",
-      "t62836399b345": "藍色",
-      "t5e23da33b79a": "防禦屬性 · 護甲、披肩與鞋子",
-      "t57b783f810ac": "STR",
-      "ta13395b14b42": "AGI",
-      "t22bc1ec22d58": "VIT",
-      "t6267f37775c0": "INT",
-      "tca9a5e50a221": "DEX",
-      "td103d89e2df2": "LUK",
-      "ta8ddc47ce684": "爆擊傷害",
-      "t7196bbe1511e": "HP 回復",
-      "td6889a6db702": "傷害減免",
-      "t853b96884247": "距離",
-      "t523c3f85233a": "貫穿",
-      "t5d1d4fe32d80": "Bendición de área",
-      "t6dfa86bcfc8c": "Bendición de casteo",
-      "te22fe507211b": "Bendición de enfriamiento",
-      "t020f9ad4c8c2": "Bendición de daño",
-      "t13c1c29f686c": "Bendición de doble casteo",
-      "t5b18a14652ab": "Bendición vampírica",
-      "tb253681fe007": "Bendición de la abundancia",
-      "taa43937f7915": "Bendición de alcance",
-      "tf1d00d3c73d6": "Bendición de regeneración",
-      "t0a4fddccaec3": "Bendición de la sabiduría",
-      "t42517ce36d67": "Elixir de área",
-      "tb238b5add3c9": "Elixir de armadura",
-      "t52db3a82f74c": "Elixir de casteo",
-      "t83e0b5670c2d": "Elixir de crítico",
-      "t9081a27db103": "Elixir de daño crítico",
-      "t8e6ce539f242": "Elixir de daño",
-      "t40f22a2e3448": "Elixir de Flee",
-      "t6cce3b439127": "Elixir de daño en el tiempo",
-      "t430fa24ea245": "Elixir de vida",
-      "t0ec2bedf273d": "Elixir de sorpresa",
-      "te76869fbe6b1": "Poción de área",
-      "t317864a54096": "Poción de armadura",
-      "t190878d610cb": "Poción de casteo",
-      "teb1fcce2e202": "Poción de enfriamiento",
-      "t5b2136789a32": "Poción de descubrimiento",
-      "t8e28dfefecdb": "Poción de daño",
-      "tab374ac7593d": "Poción de la avaricia",
-      "t4dd2a5fedf4b": "Poción de vida",
-      "td154490ed5d6": "Poción de recolección",
-      "t9aa077f5cf37": "Poción de alcance",
-      "t31f08d5a5219": "Poción de regeneración",
-      "tc4527f603ff3": "Poción de velocidad",
-      "teddd79647cee": "Mochi de artemisa",
-      "t6e05909ed6df": "Pergamino de agilidad",
-      "t5a76deebbf2a": "Caldo de panacea",
-      "t47feec2db129": "Estofado de aliento de dragón",
-      "t8e15ae49a567": "Brebaje de Yggdrasil",
-      "tcf018dc8ec83": "Todo",
-      "t0d2836af7b32": "Armas",
-      "ta236628a7570": "Cabeza",
-      "t54986b1e0efc": "Accesorios",
-      "t06318b5bd5be": "Materiales",
-      "tdbb862e31ed1": "Puntuación",
-      "tbc2993d61625": "Calidad",
-      "tfdc77859670a": "Tier",
-      "t9fc252c8f717": "Llegada"
-    },
-    "affixSuffix": {
-      "str": "of Strength",
-      "agi": "of Agility",
-      "vit": "of Vitality",
-      "int": "of Intelligence",
-      "dex": "of Dexterity",
-      "luk": "of Luck"
-    }
-  },
   "catalogText": {
     "t28c997c093ef": "普通",
     "teb2eab7e5118": "優良",
@@ -4065,5 +3219,338 @@
         "effect": "可調範圍技能半徑 +12%、冷卻縮減 4%"
       }
     }
+  },
+  "501": {
+    "assetName": "紅色藥水"
+  },
+  "502": {
+    "assetName": "赤色藥水"
+  },
+  "503": {
+    "assetName": "黃色藥水"
+  },
+  "504": {
+    "assetName": "白色藥水"
+  },
+  "505": {
+    "assetName": "藍色藥水"
+  },
+  "506": {
+    "assetName": "綠色藥水"
+  },
+  "522": {
+    "assetName": "瑪絲黛拉果實"
+  },
+  "525": {
+    "assetName": "萬能藥"
+  },
+  "526": {
+    "assetName": "蜂膠"
+  },
+  "545": {
+    "assetName": "紅色纖細藥水"
+  },
+  "546": {
+    "assetName": "黃色纖細藥水"
+  },
+  "547": {
+    "assetName": "白色纖細藥水"
+  },
+  "554": {
+    "assetName": "甜米糕"
+  },
+  "607": {
+    "assetName": "天地樹果實"
+  },
+  "645": {
+    "assetName": "集中藥水"
+  },
+  "656": {
+    "assetName": "覺醒藥水"
+  },
+  "657": {
+    "assetName": "菠色克藥水"
+  },
+  "686": {
+    "assetName": "地震術等級3"
+  },
+  "715": {
+    "assetName": "黃色魔力礦石"
+  },
+  "717": {
+    "assetName": "藍色魔力礦石"
+  },
+  "944": {
+    "assetName": "馬蹄"
+  },
+  "1401": {
+    "assetName": "長戟"
+  },
+  "2203": {
+    "assetName": "眼鏡"
+  },
+  "2208": {
+    "assetName": "紫蝶髮帶"
+  },
+  "2210": {
+    "assetName": "髮箍"
+  },
+  "2310": {
+    "assetName": "長大衣"
+  },
+  "2401": {
+    "assetName": "輕便鞋"
+  },
+  "2501": {
+    "assetName": "連帽披肩"
+  },
+  "2601": {
+    "assetName": "力量戒指"
+  },
+  "2602": {
+    "assetName": "智力耳環"
+  },
+  "2611": {
+    "assetName": "銀戒指"
+  },
+  "2612": {
+    "assetName": "花戒指"
+  },
+  "6481": {
+    "assetName": "神聖岩石碎片"
+  },
+  "6599": {
+    "assetName": "福金之魂"
+  },
+  "6600": {
+    "assetName": "霧尼之魂"
+  },
+  "7019": {
+    "assetName": "傲慢之像"
+  },
+  "7058": {
+    "assetName": "魔法鐵鏈"
+  },
+  "7164": {
+    "assetName": "石榴桃"
+  },
+  "7308": {
+    "assetName": "魔女藥水"
+  },
+  "7433": {
+    "assetName": "大卷軸"
+  },
+  "7555": {
+    "assetName": "Green Incense"
+  },
+  "9001": {
+    "assetName": "波利寵物蛋"
+  },
+  "9002": {
+    "assetName": "土波利寵物蛋"
+  },
+  "9003": {
+    "assetName": "波波利寵物蛋"
+  },
+  "9004": {
+    "assetName": "瘋兔寵物蛋"
+  },
+  "9005": {
+    "assetName": "小雞寵物蛋"
+  },
+  "9009": {
+    "assetName": "小野豬寵物蛋"
+  },
+  "9010": {
+    "assetName": "沙漠幼狼寵物蛋"
+  },
+  "9011": {
+    "assetName": "搖滾蝗蟲寵物蛋"
+  },
+  "9012": {
+    "assetName": "魔菇寵物蛋"
+  },
+  "9013": {
+    "assetName": "毒魔菇寵物蛋"
+  },
+  "9015": {
+    "assetName": "貍貓寵物蛋"
+  },
+  "9018": {
+    "assetName": "殭屍寵物蛋"
+  },
+  "9019": {
+    "assetName": "土人寵物蛋"
+  },
+  "9020": {
+    "assetName": "鬼女寵物蛋"
+  },
+  "9022": {
+    "assetName": "小龍寵物蛋"
+  },
+  "9025": {
+    "assetName": "妖道寵物蛋"
+  },
+  "9045": {
+    "assetName": "白幽靈寵物蛋"
+  },
+  "9046": {
+    "assetName": "哥布靈首領寵物蛋"
+  },
+  "9069": {
+    "assetName": "波利之王寵物蛋"
+  },
+  "9088": {
+    "assetName": "天使波利寵物蛋"
+  },
+  "9093": {
+    "assetName": "妖君寵物蛋"
+  },
+  "9095": {
+    "assetName": "九尾狐寵物蛋"
+  },
+  "9096": {
+    "assetName": "狂暴月夜貓寵物蛋"
+  },
+  "9103": {
+    "assetName": "樹精寵物蛋"
+  },
+  "9112": {
+    "assetName": "月夜貓寵物蛋"
+  },
+  "9138": {
+    "assetName": "吸血蝙蝠寵物蛋"
+  },
+  "9148": {
+    "assetName": "Dark Lord Egg"
+  },
+  "10003": {
+    "assetName": "潛水頭盔"
+  },
+  "10005": {
+    "assetName": "三色假髮"
+  },
+  "10007": {
+    "assetName": "寵物髮帶"
+  },
+  "10008": {
+    "assetName": "體罰棒"
+  },
+  "10011": {
+    "assetName": "星星髮夾"
+  },
+  "10012": {
+    "assetName": "寵物蛋殼帽"
+  },
+  "10013": {
+    "assetName": "寵物書包"
+  },
+  "10014": {
+    "assetName": "蝗蟲眼鏡"
+  },
+  "10015": {
+    "assetName": "寵物圍兜兜"
+  },
+  "10016": {
+    "assetName": "寵物鈴鐺"
+  },
+  "10017": {
+    "assetName": "樹皮褲"
+  },
+  "10019": {
+    "assetName": "紅色領巾"
+  },
+  "10020": {
+    "assetName": "靈幻道士之劍"
+  },
+  "10023": {
+    "assetName": "綠色福袋"
+  },
+  "10027": {
+    "assetName": "寵物靈環"
+  },
+  "10028": {
+    "assetName": "漂亮徽章"
+  },
+  "10031": {
+    "assetName": "死亡之扣環"
+  },
+  "10040": {
+    "assetName": "紅色鈴鐺項圈"
+  },
+  "11723": {
+    "assetName": "綠色水晶碎片"
+  },
+  "12016": {
+    "assetName": "移速變化藥水"
+  },
+  "12114": {
+    "assetName": "火 肯貝特"
+  },
+  "12202": {
+    "assetName": "力量料理"
+  },
+  "12203": {
+    "assetName": "敏捷料理"
+  },
+  "12204": {
+    "assetName": "智力料理"
+  },
+  "12205": {
+    "assetName": "靈巧料理"
+  },
+  "12206": {
+    "assetName": "幸運料理"
+  },
+  "12207": {
+    "assetName": "體力料理"
+  },
+  "12215": {
+    "assetName": "天使之賜福 10等級卷軸"
+  },
+  "12216": {
+    "assetName": "加速術 10等級卷軸"
+  },
+  "12219": {
+    "assetName": "風之步 10等級卷軸"
+  },
+  "12220": {
+    "assetName": "速度激發Lv.5卷軸"
+  },
+  "12259": {
+    "assetName": "幻想的靈藥"
+  },
+  "12279": {
+    "assetName": "不死屬性卷軸"
+  },
+  "12299": {
+    "assetName": "強效抗性藥水"
+  },
+  "12303": {
+    "assetName": "水之祝福"
+  },
+  "12315": {
+    "assetName": "祝福女神"
+  },
+  "22682": {
+    "assetName": "紅色水晶碎片"
+  },
+  "25759": {
+    "assetName": "綠龍魔珠"
+  },
+  "25761": {
+    "assetName": "赤龍魔珠"
+  },
+  "25764": {
+    "assetName": "銀龍魔珠"
+  },
+  "49001": {
+    "assetName": "嗜血狂戰士頭盔"
+  },
+  "49002": {
+    "assetName": "嗜血狂戰士眼罩"
+  },
+  "49003": {
+    "assetName": "嗜血狂戰士圍巾"
   }
 }

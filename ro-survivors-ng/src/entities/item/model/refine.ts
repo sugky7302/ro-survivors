@@ -1,13 +1,11 @@
 import data from '../data/refine.data.json';
 import type { z } from 'zod';
 import type schema from './refine.schema';
-import legacySources from '../../../../public/locales/en-us/equipment.json';
-import { restoreCatalogSource } from '@shared/lib/i18n';
 
 /** 建置時驗證的靜態資料型別。 */
 type Catalog = z.infer<typeof schema>['catalog'];
 
-const catalog = restoreCatalogSource(data.catalog as unknown as Catalog, 'equipment', legacySources);
+const catalog = data.catalog as unknown as Catalog;
 
 export const MAX_REFINE_LEVEL = catalog.MAX_REFINE_LEVEL;
 export const REFINE_SUCCESS_RATES = catalog.REFINE_SUCCESS_RATES;

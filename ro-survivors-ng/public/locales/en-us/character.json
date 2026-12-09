@@ -1,86 +1,4 @@
 {
-  "legacyA": {
-    "ampliado": "Expanded",
-    "anadirCartas": "Add cards"
-  },
-  "legacyB": {},
-  "legacyC": {
-    "cambiarEquipo": "Change gear",
-    "clicAnadirPuntoClicDerechoQuitar": "Click: add point · Right click: remove",
-    "clicParaGirar": "Click to rotate",
-    "comparacion": "Comparison"
-  },
-  "legacyD": {
-    "deDano": "damage",
-    "deEnfriamiento": "cooldown",
-    "dejarlas": "Leave them"
-  },
-  "legacyE": {
-    "enPartida": "In a run",
-    "encajarCartas": "Socket cards",
-    "equipado": "Equipped",
-    "equipar": "Equip",
-    "equipo": "Equipment",
-    "escala": "scale",
-    "estado": "Status"
-  },
-  "legacyG": {
-    "ganas": "You gain",
-    "gearscore": "Gearscore"
-  },
-  "legacyH": {
-    "hecho": "Done"
-  },
-  "legacyI": {
-    "instantaneo": "instant",
-    "inventario": "Inventory"
-  },
-  "legacyJ": {},
-  "legacyL": {
-    "loLlevaWho": "worn by {who}"
-  },
-  "legacyM": {},
-  "legacyN": {
-    "nadaEquipadoEnEstaRanura": "Nothing equipped in this slot.",
-    "noCambiaNingunaEstadistica": "No stat changes.",
-    "noTienesNadaParaEstaRanura": "You don't have anything for this slot.",
-    "noTienesPuntosKafraSuficientes": "You do not have enough Kafra Points."
-  },
-  "legacyNumber": {
-    "2ndJob": "2nd job"
-  },
-  "legacyO": {},
-  "legacyP": {
-    "paraEstaRanura": "For this slot",
-    "pasaElRatonPorUnObjetoDeLaListaOTocaloParaVerQ": "Hover over (or tap) an item in the list to see what you gain and lose.",
-    "pasarCartas": "Move cards",
-    "pierdes": "You lose",
-    "proteger": "Protect"
-  },
-  "legacyQ": {
-    "quitar": "Unequip",
-    "quitarCartas": "Remove cards",
-    "quitarTodasLasCartas": "Remove all cards"
-  },
-  "legacyR": {
-    "reiniciarEspecializacion": "Reset specialization",
-    "reiniciarEstadisticas": "Reset stats"
-  },
-  "legacyS": {
-    "seleccionaUnObjetoParaVerSusEstadisticas": "Select an item to see its stats.",
-    "siCambiasPor": "If you switch to",
-    "soloLoNuevo": "Only new",
-    "soloMiJob": "Only my job",
-    "subirClicDerechoEnSubir10Bajar": "+: raise · Right click on +: raise 10 · −: lower"
-  },
-  "legacyT": {
-    "todo": "All"
-  },
-  "legacyU": {},
-  "legacyV": {
-    "vender": "Sell"
-  },
-  "legacyW": {},
   "cards": {
     "empty": "No cards. Every monster can drop its own.",
     "emptyFilter": "Nothing of this kind.",
@@ -264,6 +182,15 @@
     "status": "Status"
   },
   "profile": {
-    "title": "Profile"
+    "title": "Profile",
+    "changePortrait": "Change portrait",
+    "guest": "Guest",
+    "slots": "Characters {n}/{max}",
+    "achievements": "Achievements",
+    "kafra": "Kafra Points",
+    "titlePage": "Back to the title screen",
+    "exit": "Leave",
+    "choosePortrait": "Choose your portrait",
+    "close": "Close"
   }
 }

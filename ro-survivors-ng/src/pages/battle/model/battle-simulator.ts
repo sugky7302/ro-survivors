@@ -72,7 +72,7 @@ import {
 
 import { bounceThrowStone, hitDeityArea } from './skill-deity-effects';
 import type { DeityDash, SkillHitContext, Vending, SkillPoint } from './skill-execution-host';
-import { loadPickerHand, readPerkCount, savePickerHand } from './run-picker-snapshot';
+import { loadPickerHand, migrateUpgradeEntry, readPerkCount, savePickerHand } from './run-picker-snapshot';
 import {
   capturePyramidMonster, capturePyramidPlayer, nonNegativeNumber, restorePyramidMonster,
   restorePyramidPlayer, restoreOverflowWeapon, snapshotRecord, type RuntimeBuff,
@@ -2143,7 +2143,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         if (rawEntry && typeof rawEntry === 'object') {
           const entry = rawEntry as BattleSkillUpgradeEntry;
           if (entry.aspect && typeof entry.amount === 'number') {
-            applySkillUpgrade(slot, entry);
+            applySkillUpgrade(slot, migrateUpgradeEntry(entry));
           }
         }
       }

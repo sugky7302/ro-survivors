@@ -1,36 +1,4 @@
 {
-  "legacyA": {
-    "armaDeInicio": "Arma de inicio",
-    "armero": "Armero"
-  },
-  "legacyC": {
-    "cambiarPersonaje": "Cambiar personaje",
-    "cobrasLoQueLlevabasBExpBExpBaseYBJobBExpDe": "Cobras lo que llevabas: <b>+{exp}</b> EXP base y <b>+{job}</b> EXP de job, y el botín que habías conseguido."
-  },
-  "legacyD": {
-    "dejasteUnaPartidaEnBStageBEnElMinutoBTBNvLv": "Dejaste una partida en <b>{stage}</b> en el minuto <b>{t}</b> (Nv {lv}). ¿Quieres seguir desde ahí?",
-    "descartar": "Descartar"
-  },
-  "legacyE": {
-    "entrandoEnProntera": "Entrando en Prontera…",
-    "espacio": "Espacio"
-  },
-  "legacyH": {
-    "hasCompradoWhatPorPriceLoTienesEnElInventarioD": "Has comprado {what} por {price}. Lo tienes en el inventario de {who}.",
-    "hasVendidoElArmaConLaQueEmpezasteTeHagoOtraIgu": "¿Has vendido el arma con la que empezaste? Te hago otra igual para {who} por {price}."
-  },
-  "legacyN": {
-    "noTengoNingunArmaQuePuedaLlevarWho": "No tengo ningún arma que pueda llevar {who}."
-  },
-  "legacyP": {
-    "partidaAMedias": "Partida a medias",
-    "plazaDeLaFuente": "Plaza de la fuente",
-    "prontera": "Prontera",
-    "puntosKafra": "Puntos Kafra"
-  },
-  "legacyT": {
-    "tienesN": "tienes {n}"
-  },
   "hud": {
     "fountainSquare": "Plaza de la fuente",
     "interact": "Hablar",

@@ -63,14 +63,50 @@ export function normalizeSummaryDpsPart(part: string | undefined, isBasic = fals
   return part;
 }
 
+// 傷害類型的存檔識別碼與顯示 key。名稱查找不會改動傷害分組。
+const DAMAGE_PART_KEYS: Readonly<Record<string, string>> = {
+  "Bolt": "battle.damagePart.bolt",
+  "Centinela": "battle.damagePart.centinela",
+  "Combustión": "battle.damagePart.combustion",
+  "Cono": "battle.damagePart.cono",
+  "Contraataque": "battle.damagePart.contraataque",
+  "Cápsula": "battle.damagePart.capsula",
+  "Deity": "battle.damagePart.deity",
+  "Disparo de gracia": "battle.damagePart.disparoDeGracia",
+  "Duple Light": "battle.damagePart.dupleLight",
+  "Emboscada": "battle.damagePart.emboscada",
+  "Epiclesis": "battle.damagePart.epiclesis",
+  "Espinas": "battle.damagePart.espinas",
+  "Esquirlas": "battle.damagePart.esquirlas",
+  "Estallido helado": "battle.damagePart.estallidoHelado",
+  "Estela fantasma": "battle.damagePart.estelaFantasma",
+  "Golpe": "battle.damagePart.golpe",
+  "Halcón libre": "battle.damagePart.halconLibre",
+  "Luz del escudo": "battle.damagePart.luzDelEscudo",
+  "Onda sagrada": "battle.damagePart.ondaSagrada",
+  "Oratio": "battle.damagePart.oratio",
+  "Pisotón": "battle.damagePart.pisoton",
+  "Quemadura": "battle.damagePart.quemadura",
+  "Rayo": "battle.damagePart.rayo",
+  "Rebote": "battle.damagePart.rebote",
+  "Reflect Shield": "battle.damagePart.reflectShield",
+  "Remate": "battle.damagePart.remate",
+  "Retreat": "battle.damagePart.retreat",
+  "Sangrado": "battle.damagePart.sangrado",
+  "Sharp Shooting": "battle.damagePart.sharpShooting",
+  "talento": "battle.damagePart.talento",
+  "Vórtice": "battle.damagePart.vortex",
+  "Aplastamiento": "battle.damagePart.crush",
+};
+
 /**
  * 依原作 `Eb(a)` 規則翻譯命中類型：先直查完整鍵；若無翻譯且呈 `A (B)` 形式，分別翻譯 `A` 與 `B`。
  */
 export function translateSummaryDpsPart(part: string, translate: (key: string) => string): string {
-  const direct = translate(part);
+  const direct = Object.hasOwn(DAMAGE_PART_KEYS, part) ? translate(DAMAGE_PART_KEYS[part]) : part;
   if (direct !== part) return direct;
   const match = /^(.+) \((.+)\)$/.exec(part);
-  return match ? `${translate(match[1])} (${translate(match[2])})` : direct;
+  return match ? `${translateSummaryDpsPart(match[1], translate)} (${translateSummaryDpsPart(match[2], translate)})` : direct;
 }
 
 /**

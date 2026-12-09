@@ -7,7 +7,7 @@ export interface LocaleCatalog {
 
 const keyPattern = /^[a-z][a-zA-Z0-9]*(?:\.[a-zA-Z0-9]+)+$/;
 
-/** 辨識多層翻譯 key，讓遷移中的原文照原字典查找。 */
+/** 辨識多層翻譯 key。 */
 export function isTranslationKey(key: string): boolean {
   return keyPattern.test(key);
 }
@@ -22,18 +22,28 @@ export function readTranslation(catalog: LocaleCatalog, key: string): string | u
   return typeof value === 'string' && value.trim() ? value : undefined;
 }
 
-/** 依目前語系、繁中及原 key 的順序查找，保留原文翻譯相容層。 */
+/** 依目前語系、繁中及原 key 的順序查找。 */
 export function createKeyTranslator(
   current: LocaleCatalog,
   fallback: LocaleCatalog,
-  legacy: Translator,
   missing?: (key: string) => void,
+  decimalComma = false,
 ): Translator {
   const warned = new Set<string>();
   return (key, args) => {
-    if (!isTranslationKey(key)) return legacy(key, args);
+    if (!key) return key;
+    if (!isTranslationKey(key)) {
+      if (!warned.has(key)) missing?.(key);
+      warned.add(key);
+      return key;
+    }
     const text = readTranslation(current, key) ?? readTranslation(fallback, key);
-    if (text !== undefined) return formatTranslation(text, args);
+    if (text !== undefined) {
+      const values = decimalComma && args ? Object.fromEntries(Object.entries(args).map(([name, value]) =>
+        [name, /^\d+$/.test(name) && typeof value === 'number' ? String(value).replace('.', ',') : value],
+      )) : args;
+      return formatTranslation(text, values);
+    }
     if (missing && !warned.has(key)) {
       warned.add(key);
       missing(key);

@@ -9,12 +9,12 @@ import { useLocaleFixtures } from '@shared/lib/i18n/testing';
 useLocaleFixtures();
 
 const card: DropRevealItemView = {
-  id: 'card-1', kind: 'card', nameKey: 'Poring', quality: 3,
+  id: 'card-1', kind: 'card', nameKey: 'monster.poring.name', quality: 3,
   artUrl: 'assets/cards/poring.png', iconUrl: 'assets/items/4001.png',
-  details: [{ key: 'Poco común' }],
+  details: [{ key: 'equipment.catalogText.teb2eab7e5118' }],
 };
 const gear: DropRevealItemView = {
-  id: 'gear-1', kind: 'gear', nameKey: 'Mastering', quality: 4,
+  id: 'gear-1', kind: 'gear', nameKey: 'monster.mastering.name', quality: 4,
   iconUrl: 'assets/items/1202.png',
 };
 
@@ -71,7 +71,7 @@ describe('DropRevealComponent', () => {
   it('使用立繪、稀有度與翻譯，依序揭曉下一個掉落並改用圖示', async () => {
     const { fixture, host, root } = render([card, gear]);
     await TestBed.inject(TranslateService).setLocale('zh-TW');
-    await TestBed.inject(TranslateService).preloadDomains(['battle', 'skill', 'equipment']);
+    await TestBed.inject(TranslateService).preloadDomains(['battle', 'skill', 'equipment', 'monster']);
     fixture.detectChanges();
 
     expect(root.querySelector('dialog')?.open).toBe(true);

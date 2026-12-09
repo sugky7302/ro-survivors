@@ -1,6 +1,4 @@
 import source from '../data/battle-tables.data.json';
-import legacySources from '../../../../public/locales/en-us/battle.json';
-import { restoreCatalogSource } from '@shared/lib/i18n';
 import type { MonsterGearDropEntry, RunItemSpec } from './battle-tables.schema';
 
 export type { MonsterGearDropEntry, RunItemSpec, RunItemStatRatio } from './battle-tables.schema';
@@ -21,7 +19,5 @@ export const MONSTER_GEAR_DROPS = withDropAliases<readonly MonsterGearDropEntry[
 /** 依怪物識別碼查找專屬卡片。 */
 export const MONSTER_CARD_DROPS = withDropAliases<number>(source.cardDrops);
 
-/** 保留既有戰鬥名稱查找語境，同步查找局內道具數值。 */
-export const RUN_ITEM_SPECS = restoreCatalogSource(
-  source.runItems as unknown as Readonly<Record<string, RunItemSpec>>, 'battle', legacySources,
-);
+/** 依局內道具識別碼查找數值及標籤 key。 */
+export const RUN_ITEM_SPECS = source.runItems as unknown as Readonly<Record<string, RunItemSpec>>;

@@ -1,36 +1,4 @@
 {
-  "legacyA": {
-    "armaDeInicio": "初始武器",
-    "armero": "武器商人"
-  },
-  "legacyC": {
-    "cambiarPersonaje": "切換角色",
-    "cobrasLoQueLlevabasBExpBExpBaseYBJobBExpDe": "你帶走已獲得的東西：<b>+{exp}</b> 基本經驗、<b>+{job}</b> 職業經驗與找到的戰利品。"
-  },
-  "legacyD": {
-    "dejasteUnaPartidaEnBStageBEnElMinutoBTBNvLv": "你在<b>{stage}</b>第<b>{t}</b>分鐘（Lv {lv}）離開了一局。要從那裡繼續嗎？",
-    "descartar": "捨棄"
-  },
-  "legacyE": {
-    "entrandoEnProntera": "正在進入普隆德拉…",
-    "espacio": "空格"
-  },
-  "legacyH": {
-    "hasCompradoWhatPorPriceLoTienesEnElInventarioD": "你用 {price} 買了 {what}，已放進 {who} 的物品欄。",
-    "hasVendidoElArmaConLaQueEmpezasteTeHagoOtraIgu": "賣掉了一開始的武器嗎？我可以用 {price} 幫 {who} 再打一把一模一樣的。"
-  },
-  "legacyN": {
-    "noTengoNingunArmaQuePuedaLlevarWho": "我這裡沒有 {who} 能用的武器。"
-  },
-  "legacyP": {
-    "partidaAMedias": "未完成的一局",
-    "plazaDeLaFuente": "噴泉廣場",
-    "prontera": "普隆德拉",
-    "puntosKafra": "卡普拉點數"
-  },
-  "legacyT": {
-    "tienesN": "你有 {n} 個"
-  },
   "hud": {
     "fountainSquare": "噴泉廣場",
     "interact": "交談",

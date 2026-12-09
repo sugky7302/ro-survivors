@@ -1,22 +1,4 @@
 {
-  "legacyC": {
-    "cofreNZ": "寶箱 {n} z"
-  },
-  "legacyD": {
-    "danoDeLaPartida": "本局傷害"
-  },
-  "legacyE": {
-    "estadisticasDeLaPartida": "本局素質"
-  },
-  "legacyH": {
-    "huecoLibre": "空欄位"
-  },
-  "legacyN": {
-    "nJefesMas": "還有{n}個頭目"
-  },
-  "legacyS": {
-    "subidas": "升級"
-  },
   "runTooltip": {
     "category": {
       "potion": "藥水",
@@ -110,5 +92,9 @@
     "silence": "沉默",
     "blind": "黑暗",
     "bleed": "出血"
+  },
+  "countdown": {
+    "loot": "剩餘拾取戰利品時間",
+    "mvp": "剩餘擊敗 MVP 時間"
   }
 }

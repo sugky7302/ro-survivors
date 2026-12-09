@@ -35,7 +35,7 @@ import {
 } from '@entities/pet';
 import { patchProgressValues, progressRevision, readProgressValue } from '@entities/save-game';
 import { AssetManifestService, resolveManifestItemIconUrl } from '@shared/lib/assets';
-import { monsterNameKey, TranslatePipe } from '@shared/lib/i18n';
+import { TranslatePipe } from '@shared/lib/i18n';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { RoButtonDirective, RoTabsComponent, RoWindowComponent } from '@shared/ui';
 
@@ -173,13 +173,13 @@ export class AchievementsComponent {
       if (updated !== progress)
         patchProgressValues(this.storage, new Map([[ACHIEVEMENT_STORAGE_KEY, updated]]));
     } catch {
-      this.message.set('No se pudieron guardar los cambios.');
+      this.message.set('global.saveChangesFailed');
     }
   }
 
   /** 將成就的怪物 ID 轉成目前語系的名稱。 */
   private monsterName(id: string): string {
-    return this.translate.transform(monsterNameKey(getMonster(id)?.name ?? id));
+    return this.translate.transform(getMonster(id)?.name ?? id);
   }
 
   private load() {

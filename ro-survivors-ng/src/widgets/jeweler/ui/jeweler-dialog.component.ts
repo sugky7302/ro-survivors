@@ -1016,7 +1016,7 @@ export class JewelerDialogComponent {
     if (kind === ForgeSocketKind.Jewel && typeof value === 'string') return this.formatJewelLabel(value);
     if (kind === ForgeSocketKind.Card && typeof value === 'number') {
       const card = getCardById(value) ?? getExpandedCardById(value);
-      if (card) return this.i18n.itemName(card.englishName ?? card.name);
+      if (card) return this.i18n.translate(card.englishName ?? card.name);
     }
     return String(value);
   }

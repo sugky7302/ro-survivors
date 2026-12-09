@@ -18,47 +18,6 @@
     "name": "ゴブリンの玉座",
     "place": "ゲフェンの山"
   },
-  "legacyA": {
-    "aDistancia": "遠距離",
-    "aunPorDescubrir": "未発見"
-  },
-  "legacyB": {
-    "botinDeLosJefes": "ボスの戦利品"
-  },
-  "legacyD": {
-    "dano": "ダメージ",
-    "debilA": "弱点"
-  },
-  "legacyE": {
-    "exp": "EXP",
-    "expediciones": "遠征"
-  },
-  "legacyG": {
-    "gearscoreMinTienesGs": "ギアスコア{min}（現在{gs}）"
-  },
-  "legacyH": {
-    "historia": "ストーリー",
-    "hp": "HP"
-  },
-  "legacyJ": {
-    "jobLvNTienesLv": "ジョブLv {n}（現在{lv}）"
-  },
-  "legacyN": {
-    "nadaDeEquipoNiCarta": "装備・カードなし。",
-    "noSeMueve": "移動しない",
-    "nuevo": "NEW!"
-  },
-  "legacyR": {
-    "requisitos": "条件",
-    "resiste": "耐性"
-  },
-  "legacyS": {
-    "saltarHistoria": "ストーリーをスキップ",
-    "superaLaHistoria": "ストーリーをクリア"
-  },
-  "legacyV": {
-    "venceAMvp": "{mvp}を倒す"
-  },
   "louyang": {
     "name": "灯籠祭り",
     "place": "龍之城"
@@ -158,5 +117,16 @@
     "name": "深潮の裂け目",
     "place": "深潮の海域",
     "description": "潮流を抜け、深潮の領主を倒そう。"
+  },
+  "difficulty": {
+    "title": "難易度",
+    "loot": "戦利品",
+    "pace": "リズム",
+    "pickerTime": "カード選択の時間",
+    "bankedLevels": "ためたレベルアップ",
+    "easy": "イージーモード",
+    "cancel": "キャンセル",
+    "depart": "出発",
+    "save": "保存"
   }
 }

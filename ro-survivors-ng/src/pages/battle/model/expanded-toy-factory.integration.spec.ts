@@ -1,3 +1,5 @@
+import { useLocaleFixtures } from '@shared/lib/i18n/testing';
+import { localeFixtureTranslator } from '@shared/lib/i18n/testing';
 import { TestBed } from '@angular/core/testing';
 import { ACCOUNT_STASH_STORAGE_KEY, normalizeAccountStash } from '@entities/account-stash';
 import { CHARACTER_STORAGE_KEY, createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities/character';
@@ -22,6 +24,8 @@ import { createMulberry32 } from './deterministic-rng';
 import { rollMonsterDeathDrops } from './loot-system';
 import { computeBattleStats } from './player-init';
 import { createRuntimeMonster } from './wave-spawner';
+
+useLocaleFixtures();
 
 const stageId = 'toy_factory';
 const idle = { moveX: 0, moveY: 0 };
@@ -195,37 +199,38 @@ describe('E6-4 玩具工廠、冰暴騎士與卡崙遠征', () => {
     TestBed.resetTestingModule();
     const i18n = TestBed.inject(TranslateService);
     const keys = [
-      'Fábrica de juguetes',
-      'Lutie',
-      'Cruza la ciudad nevada de Lutie y derrota a Stormy Knight.',
-      'Cookie', 'Christmas Goblin', 'Myst Case', 'Cruiser', 'Siroma', 'Gazeti', 'Ice Titan',
-      'Garm Baby', 'Garm', 'Stormy Knight',
-      'Ventisca', 'Nova gélida', 'Corte vendaval', 'Carga de ventisca',
-      'Lanza de hielo', 'Estallido glacial', 'Salto glacial',
+      'stage.toyFactory.name',
+      'stage.toyFactory.place',
+      'stage.toyFactory.desc',
+      'monster.cookie.name', 'monster.christmasGoblin.name', 'monster.mystCase.name', 'monster.cruiser.name', 'monster.siroma.name', 'monster.gazeti.name', 'monster.iceTitan.name',
+      getMonster('baby_hatii')!.name, getMonster('hatii')!.name, getMonster('stormy_knight')!.name,
+      'battle.bossAttack.ventisca', 'battle.bossAttack.novaGelida', 'battle.bossAttack.corteVendaval', 'battle.bossAttack.cargaDeVentisca',
+      'battle.bossAttack.lanzaDeHielo', 'battle.bossAttack.estallidoGlacial', 'battle.bossAttack.saltoGlacial',
     ] as const;
     await i18n.setLocale(locale);
+    await i18n.preloadDomains(['stage', 'map', 'monster', 'battle', 'card']);
     if (locale === 'zh-TW') {
-      expect(i18n.translate('Fábrica de juguetes')).toBe('玩具工廠');
-      expect(i18n.translate('Lutie')).toBe('薑餅城');
-      expect(i18n.translate('Stormy Knight')).toBe('冰暴騎士');
-      expect(i18n.translate('Garm')).toBe('卡崙');
-      expect(i18n.translate('Garm Baby')).toBe('卡崙寶寶');
-      expect(i18n.translate('Ventisca')).toBe('暴風雪');
-      expect(i18n.translate('Nova gélida')).toBe('冰凍新星');
-      expect(i18n.translate('Corte vendaval')).toBe('烈風斬');
-      expect(i18n.translate('Carga de ventisca')).toBe('寒風突擊');
-      expect(i18n.translate('Lanza de hielo')).toBe('冰箭連發');
-      expect(i18n.translate('Estallido glacial')).toBe('寒霜衝擊');
-      expect(i18n.translate('Salto glacial')).toBe('冰狼撲擊');
+      expect(i18n.translate('stage.toyFactory.name')).toBe('玩具工廠');
+      expect(i18n.translate('stage.toyFactory.place')).toBe('薑餅城');
+      expect(i18n.translate('monster.stormyKnight.name')).toBe('冰暴騎士');
+      expect(i18n.translate(getMonster('hatii')!.name)).toBe('卡崙');
+      expect(i18n.translate(getMonster('baby_hatii')!.name)).toBe('卡崙寶寶');
+      expect(i18n.translate('battle.bossAttack.ventisca')).toBe('暴風雪');
+      expect(i18n.translate('battle.bossAttack.novaGelida')).toBe('冰凍新星');
+      expect(i18n.translate('battle.bossAttack.corteVendaval')).toBe('烈風斬');
+      expect(i18n.translate('battle.bossAttack.cargaDeVentisca')).toBe('寒風突擊');
+      expect(i18n.translate('battle.bossAttack.lanzaDeHielo')).toBe('冰箭連發');
+      expect(i18n.translate('battle.bossAttack.estallidoGlacial')).toBe('寒霜衝擊');
+      expect(i18n.translate('battle.bossAttack.saltoGlacial')).toBe('冰狼撲擊');
     } else if (locale === 'es') {
-      expect(i18n.translate('Fábrica de juguetes')).toBe('Fábrica de juguetes');
+      expect(i18n.translate('stage.toyFactory.name')).toBe('Fábrica de juguetes');
     } else {
       for (const key of keys) {
         expect(i18n.translate(key).length).toBeGreaterThan(0);
       }
-      expect(i18n.translate('Fábrica de juguetes')).not.toBe('Fábrica de juguetes');
-      expect(i18n.translate('Nova gélida')).not.toBe('Nova gélida');
-      expect(i18n.translate('Salto glacial')).not.toBe('Salto glacial');
+      expect(i18n.translate('stage.toyFactory.name')).not.toBe('Fábrica de juguetes');
+      expect(i18n.translate('battle.bossAttack.novaGelida')).not.toBe('Nova gélida');
+      expect(i18n.translate('battle.bossAttack.saltoGlacial')).not.toBe('Salto glacial');
     }
   });
 
@@ -581,30 +586,30 @@ describe('E6-4 冰暴騎士卡片（4318）與卡崙卡片（4324）實戰掉落
     expect(buildDropRevealItemView(
       { type: 'drop_reveal', id: 'sk', kind: 'card', itemId: 4318, quality: 3 },
       null,
-      (k) => k,
+      localeFixtureTranslator('zh-TW'),
       'zh-TW',
     )).toMatchObject({ name: '冰暴騎士卡片', artUrl: 'expansion/cards/4318.png' });
 
     expect(buildDropRevealItemView(
       { type: 'drop_reveal', id: 'garm', kind: 'card', itemId: 4324, quality: 3 },
       null,
-      (k) => k,
+      localeFixtureTranslator('zh-TW'),
       'zh-TW',
     )).toMatchObject({ name: '卡崙卡片', artUrl: 'expansion/cards/4324.png' });
 
     expect(buildSummaryLootItems(
       { lootGear: [], lootCards: [4318, 4324], lootJewels: [], runBalls: [], lootEggs: [] },
       null,
-      (k) => k,
+      localeFixtureTranslator('zh-TW'),
       'zh-TW',
     ).cards).toMatchObject([
       {
         icon: 'expansion/cards/4318.png', title: '冰暴騎士卡片', quality: 3,
-        details: ['+20% de probabilidad de congelar al golpear'],
+        details: ['攻擊時 +20% 機率令目標冰凍'],
       },
       {
         icon: 'expansion/cards/4324.png', title: '卡崙卡片', quality: 3,
-        details: ['+50% de probabilidad de congelar al atacante cuerpo a cuerpo'],
+        details: ['受到近戰攻擊時 +50% 機率令攻擊者冰凍'],
       },
     ]);
   });
@@ -989,8 +994,9 @@ describe('E6-4 冰暴騎士與卡崙卡片四語系（補充確認）', () => {
     const i18n = TestBed.inject(TranslateService);
     for (const locale of ['zh-TW', 'en', 'pt-BR', 'ja', 'es'] as const) {
       await i18n.setLocale(locale);
-      const skText = i18n.translate('+20% de probabilidad de congelar al golpear');
-      const garmText = i18n.translate('+50% de probabilidad de congelar al atacante cuerpo a cuerpo');
+    await i18n.preloadDomains(['stage', 'map', 'monster', 'battle', 'card']);
+      const skText = i18n.translate('card.4318.effect.1');
+      const garmText = i18n.translate('card.4324.effect.1');
       expect(skText).toContain('20');
       expect(garmText).toContain('50');
       if (locale !== 'es') {

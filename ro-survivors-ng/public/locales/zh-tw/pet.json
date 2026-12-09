@@ -1,40 +1,4 @@
 {
-  "legacyA": {
-    "accesorios": "飾品",
-    "alSalirDelHuevoNeutral": "孵化時（普通）"
-  },
-  "legacyB": {
-    "bloqueado": "未解鎖",
-    "bonusDelPetM": "寵物加成 ×{m}"
-  },
-  "legacyC": {
-    "cuidadoraDePets": "寵物管理員"
-  },
-  "legacyE": {
-    "evolucionar": "進化",
-    "evoluciones": "進化"
-  },
-  "legacyH": {
-    "haNacidoPetLlevaloDesdeLaPestanaPetsDelPersona": "{pet}誕生了！可在角色的「寵物」分頁中攜帶。"
-  },
-  "legacyI": {
-    "intimidad": "親密度"
-  },
-  "legacyL": {
-    "listoParaEvolucionar": "可以進化了！"
-  },
-  "legacyN": {
-    "necesitasAPet": "你需要{pet}。"
-  },
-  "legacyP": {
-    "petTieneQueEstarEnCordialNMin": "{pet}必須達到親密（{n}/{min}）。",
-    "petTieneQueEstarEnLeal": "{pet}必須達到忠誠。",
-    "petYaLlevaSuAcc": "{pet}現在戴上了{acc}！",
-    "puestoBonusM": "已穿戴：加成 ×{m}"
-  },
-  "legacyY": {
-    "yaLoTienes": "你已經擁有了。"
-  },
   "training": {
     "categories": "寵物技能分類",
     "crystal": {

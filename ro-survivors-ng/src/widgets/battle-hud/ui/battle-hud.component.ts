@@ -6,7 +6,7 @@ import {
   output,
   viewChild,
 } from '@angular/core';
-import { BattleLabelPipe, TranslatePipe } from '@shared/lib/i18n';
+import { TranslatePipe } from '@shared/lib/i18n';
 import { RoQualityTooltipDirective } from '@shared/ui';
 import type { BattleHudView } from '../model/battle-hud.view';
 import type { CooldownSample } from '../model/cooldown-progress';
@@ -26,7 +26,7 @@ const MAX_BOSS_ROWS = 6;
 @Component({
   selector: 'battle-hud',
   imports: [
-    TranslatePipe, BattleLabelPipe, RoQualityTooltipDirective, BattleHudBottomBarComponent, BattleHudMinimapComponent,
+    TranslatePipe, RoQualityTooltipDirective, BattleHudBottomBarComponent, BattleHudMinimapComponent,
     BattleHudStatsButtonComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -71,10 +71,10 @@ const MAX_BOSS_ROWS = 6;
         <div class="hud-statuses" data-testid="hud-player-statuses" role="status" aria-live="polite">
           @for (status of view().playerStatuses; track status.id) {
             <span class="status-badge" [attr.data-status]="status.id" [class]="'status-badge status-' + status.id"
-              [class.status-buff]="status.isBuff" tabindex="0" [attr.aria-label]="status.labelKey | battleLabel"
+              [class.status-buff]="status.isBuff" tabindex="0" [attr.aria-label]="status.labelKey | translate"
               [roQualityTooltip]="status.tooltip ?? null">
               <span class="status-icon" aria-hidden="true">{{ status.isBuff ? '+' : statusIcon(status.id) }}</span>
-              <span class="status-name">{{ status.labelKey | battleLabel }}</span>
+              <span class="status-name">{{ status.labelKey | translate }}</span>
               <span class="status-time">{{ status.stacks === undefined ? formatStatusSec(status.remainingSec) : ('hud.runTooltip.stackCounter' | translate: { count: status.stacks }) }}</span>
             </span>
           }
@@ -118,7 +118,7 @@ const MAX_BOSS_ROWS = 6;
       @if (bossRows().length) {
         <div id="boss-bar" class="boss-bar" data-testid="hud-boss-bar">
           @for (boss of bossRows(); track boss.id) {
-            @let bossName = boss.nameKey | battleLabel;
+            @let bossName = boss.nameKey | translate;
             <div class="boss-row" [class.mini]="boss.tier === 'mini'" [attr.data-boss]="boss.id">
               <div class="boss-name">
                 <span class="mvp-tag">{{ (boss.tier === 'mvp' ? 'hud.display.mvp' : 'hud.display.boss') | translate }}</span>
@@ -205,7 +205,7 @@ export class BattleHudComponent {
       : Math.max(0, Math.ceil((deadline - elapsedMs) / 1000));
     const mvp = lootUntilMs == null && mvpEnrageAtMs != null;
     const urgent = lootUntilMs != null || (mvp && total <= 30);
-    const label = lootUntilMs != null ? 'Tiempo para recoger el botín' : mvp ? 'Tiempo para vencer al MVP' : '';
+    const label = lootUntilMs != null ? 'hud.countdown.loot' : mvp ? 'hud.countdown.mvp' : '';
     const minutes = String(Math.floor(total / 60)).padStart(2, '0');
     const seconds = String(total % 60).padStart(2, '0');
     return { text: `${minutes}:${seconds}`, mvp, urgent, label };

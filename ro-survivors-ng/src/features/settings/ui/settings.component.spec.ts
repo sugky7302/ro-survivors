@@ -28,7 +28,7 @@ describe('SettingsComponent 與 ExpandedContentSetting（擴充內容設定）',
       providers: [{ provide: LOCAL_STORAGE_PORT, useValue: storage }],
     });
     const i18n = TestBed.inject(TranslateService);
-    await i18n.preloadDomains(['settings']);
+    await i18n.preloadDomains(['settings', 'card', 'battle', 'equipment']);
     const expanded = TestBed.inject(ExpandedContentSetting);
     expect(expanded.isEnabled()).toBe(true);
 
@@ -74,28 +74,27 @@ describe('SettingsComponent 與 ExpandedContentSetting（擴充內容設定）',
     });
     const i18n = TestBed.inject(TranslateService);
 
-    await i18n.preloadDomains(['settings']);
-    expect(i18n.translate('Contenido ampliado')).toBe('擴充內容');
-    expect(i18n.translate('Ampliado')).toBe('擴充');
-    expect(i18n.translate('+15% de daño a Grande')).toBe('對大型目標傷害 +15%');
-    expect(i18n.translate('-30% de daño de elemento No muerto')).toBe('受到不死屬性傷害 -30%');
-    expect(i18n.itemName('Orc Zombie Card')).toBe('獸人腐屍卡片');
-    expect(i18n.itemName('Minorous Card')).toBe('米洛斯卡片');
-    expect(i18n.itemName('Teddy Bear Card')).toBe('玩偶熊卡片');
+    await i18n.preloadDomains(['settings', 'card', 'battle', 'equipment']);
+    expect(i18n.translate('settings.game.expandedContent')).toBe('擴充內容');
+    expect(i18n.translate('battle.dataLabel.label15DamageToLargeTargetsXcb1bea6f')).toBe('對大型目標傷害 +15%');
+    expect(i18n.translate('battle.dataLabel.label30DamageFromUndeadElementX5d416d03')).toBe('受到不死屬性傷害 -30%');
+    expect(i18n.translate('card.4071.name')).toBe('獸人腐屍卡片');
+    expect(i18n.translate('card.4126.name')).toBe('米洛斯卡片');
+    expect(i18n.translate('card.4340.name')).toBe('玩偶熊卡片');
 
     await i18n.setLocale('en');
-    expect(i18n.translate('Contenido ampliado')).toBe('Expanded content');
-    expect(i18n.translate('+15% de daño a Grande')).toBe('+15% damage to Large targets');
-    expect(i18n.itemName('Minorous Card')).toBe('Minorous Card');
+    expect(i18n.translate('settings.game.expandedContent')).toBe('Expanded content');
+    expect(i18n.translate('battle.dataLabel.label15DamageToLargeTargetsXcb1bea6f')).toBe('+15% damage to Large targets');
+    expect(i18n.translate('card.4126.name')).toBe('Minorous Card');
 
     await i18n.setLocale('pt-BR');
-    expect(i18n.translate('Contenido ampliado')).toBe('Conteúdo ampliado');
-    expect(i18n.translate('+5 ATK')).toBe('+5 ATQ');
-    expect(i18n.itemName('Orc Zombie Card')).toBe('Carta Orc Zumbi');
+    expect(i18n.translate('settings.game.expandedContent')).toBe('Conteúdo ampliado');
+    expect(i18n.translate('battle.dataLabel.label5AtkX57611c5f')).toBe('+5 ATQ');
+    expect(i18n.translate('card.4071.name')).toBe('Carta Orc Zumbi');
 
     await i18n.setLocale('ja');
-    expect(i18n.translate('Contenido ampliado')).toBe('拡張コンテンツ');
-    expect(i18n.translate('-30% de daño de raza No muerto')).toBe('不死形モンスターからのダメージ -30%');
-    expect(i18n.itemName('Teddy Bear Card')).toBe('ベアドールカード');
+    expect(i18n.translate('settings.game.expandedContent')).toBe('拡張コンテンツ');
+    expect(i18n.translate('battle.dataLabel.label30DamageFromUndeadRaceX1ca6ff39')).toBe('不死形モンスターからのダメージ -30%');
+    expect(i18n.translate('card.4340.name')).toBe('ベアドールカード');
   });
 });

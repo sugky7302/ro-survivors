@@ -41,7 +41,6 @@ import {
   type LoadoutPresetData,
   type PresetWarning,
 } from './preset.types';
-import { lookupItemName } from '@shared/lib/i18n/item-names';
 
 /** 擷取角色當前育成狀態為 v1 方案快照（對應 bundle v9） */
 export function captureLoadoutPreset(
@@ -325,7 +324,7 @@ export function applyLoadoutPreset(
         const cardDef = getCardById(wanted);
         warnings.push({
           key: 'npc.kafra.warning.missingCard',
-          args: { card: cardDef && translateKey ? translateKey(cardNameKey(wanted)) : lookupItemName(cardDef?.name ?? `#${wanted}`, locale) },
+          args: { card: cardDef && translateKey ? translateKey(cardNameKey(wanted)) : cardDef?.name ?? `#${wanted}` },
         });
       }
     }

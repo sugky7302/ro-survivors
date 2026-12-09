@@ -41,7 +41,7 @@ import { RoButtonDirective } from '@shared/ui';
     <div class="diff-panel">
       <div class="diff-summary">
         <div class="mult-badge">
-          <span>{{ 'Botín' | translate }}</span>
+          <span>{{ 'stage.difficulty.loot' | translate }}</span>
           <b>×{{ finalDropMult().toFixed(2) }}</b>
         </div>
         <div class="mult-sub">
@@ -79,7 +79,7 @@ import { RoButtonDirective } from '@shared/ui';
 
       <div class="opts-row">
         <div class="opt-group">
-          <span class="opt-lbl">{{ 'Ritmo' | translate }}</span>
+          <span class="opt-lbl">{{ 'stage.difficulty.pace' | translate }}</span>
           <div class="pill-group">
             @for (p of paceOptions; track p) {
               <button
@@ -97,7 +97,7 @@ import { RoButtonDirective } from '@shared/ui';
         </div>
 
         <div class="opt-group">
-          <span class="opt-lbl">{{ 'Tiempo para elegir carta' | translate }}</span>
+          <span class="opt-lbl">{{ 'stage.difficulty.pickerTime' | translate }}</span>
           <div class="pill-group">
             @for (pk of pickOptions; track pk) {
               <button
@@ -121,7 +121,7 @@ import { RoButtonDirective } from '@shared/ui';
             [checked]="config().bank === 1"
             (change)="toggleFlag('bank', $event)"
           />
-          <span>{{ 'Subidas acumuladas' | translate }}</span>
+          <span>{{ 'stage.difficulty.bankedLevels' | translate }}</span>
         </label>
 
         <label class="check-opt">
@@ -131,7 +131,7 @@ import { RoButtonDirective } from '@shared/ui';
             [checked]="config().easy === 1"
             (change)="toggleEasy($event)"
           />
-          <span>{{ 'Modo fácil' | translate }}</span>
+          <span>{{ 'stage.difficulty.easy' | translate }}</span>
         </label>
       </div>
 

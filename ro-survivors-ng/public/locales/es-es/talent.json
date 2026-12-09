@@ -5303,45 +5303,6 @@
       "1": "Derribo en cadena remata a los enemigos que no son jefes y se quedan por debajo del 20% de vida."
     }
   },
-  "legacyA": {
-    "aprendeUnaSkill": "Aprende una skill",
-    "arbolesDeTalentos": "Árboles de talentos"
-  },
-  "legacyC": {
-    "cadaClaseTiene3RamasLasFilasSeAbrenCadaNPuntos": "Cada clase tiene 3 ramas; las filas se abren cada {n} puntos puestos en la rama.",
-    "clicEnUnTalentoParaPonerUnPuntoClicDerechoOElM": "Clic en un talento para poner un punto; clic derecho (o el modo Quitar puntos) para quitarlo."
-  },
-  "legacyE": {
-    "elNumeroRangosDelTalento": "El número: rangos del talento",
-    "enDesarrollo": "En desarrollo"
-  },
-  "legacyL": {
-    "losTalentosDeTodasLasClasesTalComoEstanAhoraEn": "Los talentos de todas las clases, tal como están ahora en el juego. Pasa el ratón (o toca) por un talento o una skill para ver lo que hace."
-  },
-  "legacyNumber": {
-    "50PuntosDeTalentoUnoPorCadaJobLvRepartidosComo": "50 puntos de talento (uno por cada Job Lv), repartidos como quieras entre sus tres ramas."
-  },
-  "legacyP": {
-    "ponerPuntos": "Poner puntos",
-    "puntosNMax": "Puntos: {n}/{max}"
-  },
-  "legacyQ": {
-    "quitarPuntos": "Quitar puntos"
-  },
-  "legacyR": {
-    "reiniciarTalentos": "Reiniciar talentos"
-  },
-  "legacyS": {
-    "sin2ndJobPorAhora": "Sin 2nd job por ahora",
-    "soloConCiertasArmas": "Solo con ciertas armas"
-  },
-  "legacyT": {
-    "talentoFinal": "Talento final"
-  },
-  "legacyV": {
-    "vieneDeBaseCuyoArbolConserva50PuntosAlSubirEli": "Viene de {base}, cuyo árbol conserva (50 puntos). Al subir eliges <b>una sola</b> de estas tres ramas como especialización y pones en ella sus 50 puntos: suma sus 2 skills. Cada clase de 2nd job está aún en desarrollo y puede cambiar.",
-    "volverAlJuego": "Volver al juego"
-  },
   "mage0Combustion": {
     "name": "Combustión",
     "description": {
