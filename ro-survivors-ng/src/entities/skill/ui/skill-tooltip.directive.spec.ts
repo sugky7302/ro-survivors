@@ -52,4 +52,19 @@ describe('技能提示入口', () => {
     expect(tooltip()).toBeNull();
     expect(fire.hasAttribute('aria-describedby')).toBe(false);
   });
+
+  it('C9 戰鬥結束事件關閉所有技能提示', async () => {
+    await TestBed.inject(TranslateService).setLocale('zh-TW');
+    await TestBed.inject(TranslateService).preloadDomains(['skill']);
+    const fixture = TestBed.createComponent(FixtureComponent);
+    fixture.detectChanges();
+    const [bash] = fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>;
+    bash.dispatchEvent(new Event('focus'));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(document.querySelector('[role="tooltip"]')).toBeTruthy();
+
+    window.dispatchEvent(new Event('ro-close-tooltips'));
+    expect(document.querySelector('[role="tooltip"]')).toBeNull();
+  });
 });

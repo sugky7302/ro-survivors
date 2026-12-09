@@ -87,11 +87,27 @@ describe('存檔傳輸視窗', () => {
     expect(imported).not.toHaveBeenCalled();
   });
 
+  it('A5 匯入預覽列出檔案內各部位裝備', async () => {
+    const { root, pick, awaitText } = await setup();
+    const mage = {
+      ...hero, id: 'mage', name: 'Wizard', job: 'mage', slot: 0,
+      equipped: { weapon: 'u1', armor: 'u2' },
+      inventory: [{ uid: 'u1', itemId: 1601, cards: [] }, { uid: 'u2', itemId: 2301, cards: [] }],
+    };
+    pick({ size: 1024, text: async () => archive([mage]) });
+    await awaitText('dialog[open] details summary', 'Wizard');
+    const details = [...root.querySelectorAll('dialog[open] details')];
+    expect(details).toHaveLength(1);
+    const lines = [...details[0].querySelectorAll('li')].map((item) => item.textContent?.trim());
+    expect(lines).toContain('武器 · 手杖');
+    expect(lines).toContain('護甲 · 棉襯衫');
+  });
+
   it('B4 匯入前先備份，替換失敗時回滾全部舊值並顯示錯誤', async () => {
     const { root, values, fixture, pick, awaitText, write, remove, downloaded, imported } = await setup(true);
     const before = Object.fromEntries(values);
     pick({ size: 1024, text: async () => archive([incoming]) });
-    await awaitText('dialog[open] li', 'New Hero');
+    await awaitText('dialog[open] summary', 'New Hero');
     expect(write).not.toHaveBeenCalled();
     expect(remove).not.toHaveBeenCalled();
     root.querySelector<HTMLButtonElement>('dialog[open] button.primary')!.click();

@@ -38,6 +38,19 @@ describe('角色規則', () => {
     expect(() => createCharacter({ ...draft, stats: { ...draft.stats, str: 99 } }, context)).toThrow();
   });
 
+  it('A4 依原作 strict 過濾不雅詞：忽略大小寫與前後空白，只拒斥詞首', () => {
+    // fuck* 只拒斥以 fuck 開頭的名稱，大小寫與前後空白不影響判斷。
+    expect(characterNameError('fuck', [])).toBe('blocked-name');
+    expect(characterNameError('FUCK', [])).toBe('blocked-name');
+    expect(characterNameError('  fuck  ', [])).toBe('blocked-name');
+    expect(characterNameError('fucking', [])).toBe('blocked-name');
+    // 夾在一般字串中間（不以 fuck 開頭）依原作不加拒斥。
+    expect(characterNameError('abcfuck', [])).toBeNull();
+    // 多詞短語與西班牙語不雅詞也納入 strict 清單。
+    expect(characterNameError('son of a bitch', [])).toBe('blocked-name');
+    expect(characterNameError('cabron', [])).toBe('blocked-name');
+  });
+
   it('使用指定的亂數配點，每次只選擇可負擔的素質', () => {
     const draws = Array<number>(24).fill(0);
     const stats = rollStartingStats(draws);

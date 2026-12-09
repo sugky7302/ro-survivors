@@ -1,6 +1,6 @@
 import { useLocaleFixtures } from '@shared/lib/i18n/testing';
 import { describe, expect, it } from 'vitest';
-import { hasUnreadNews, loadNews, markNewsRead } from './changelog';
+import { hasUnreadNews, latestStandaloneRelease, loadNews, markNewsRead } from './changelog';
 
 useLocaleFixtures();
 
@@ -27,6 +27,17 @@ describe('新聞日誌', () => {
     // ja、pt-BR 沒有原作公告資料，沿用英文（新版既有慣例）；單機版公告是新的陣列副本，比對內容相等。
     expect(ja).toEqual(en);
     expect(pt).toEqual(en);
+  });
+
+  it('A2 最新公告依語系回傳英文或繁中內容，日文與葡文回退英文', () => {
+    const en = latestStandaloneRelease('en');
+    const zh = latestStandaloneRelease('zh-TW');
+    expect(en).not.toBeNull();
+    expect(zh).not.toBeNull();
+    expect(en!.changes.map((entry) => entry.topic + entry.text).join(' '))
+      .not.toEqual(zh!.changes.map((entry) => entry.topic + entry.text).join(' '));
+    expect(latestStandaloneRelease('ja')).toEqual(en);
+    expect(latestStandaloneRelease('pt-BR')).toEqual(en);
   });
 
   it('以公告版本記錄已讀，跨語系共用', () => {

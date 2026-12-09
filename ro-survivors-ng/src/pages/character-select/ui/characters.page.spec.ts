@@ -83,7 +83,7 @@ it('B2/B4 由選角匯入與再匯出 v1，刷新欄位與摘要，重開後保�
       input.dispatchEvent(new Event('change', { bubbles: true }));
       await vi.waitFor(() => {
         fixture.detectChanges();
-        expect(root.querySelector('app-save-transfer dialog[open] ul')?.textContent).toMatch(/First Hero[\s\S]*Later Hero/);
+        expect(root.querySelector('app-save-transfer dialog[open]')?.textContent).toMatch(/First Hero[\s\S]*Later Hero/);
       });
     };
     await preview();

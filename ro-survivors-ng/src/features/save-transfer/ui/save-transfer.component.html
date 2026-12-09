@@ -59,14 +59,21 @@
           </details>
         }
       } @else {
-        <ul>
-          @for (character of characters(); track character.id) {
-            <li>
+        @for (character of characters(); track character.id; let first = $first) {
+          <details [open]="first">
+            <summary>
               {{ character.name }} · {{ job(character) }} · Lv
-              {{ character.level ?? 1 }}
-            </li>
-          }
-        </ul>
+              {{ character.level ?? 1 }} · Job Lv {{ character.jobLevel ?? 1 }}
+            </summary>
+            <ul>
+              @for (item of equipment(character); track $index) {
+                <li>{{ item }}</li>
+              } @empty {
+                <li>{{ 'character.save.noEquipment' | translate }}</li>
+              }
+            </ul>
+          </details>
+        }
         <p>
           {{
             'character.save.replaceWarning'

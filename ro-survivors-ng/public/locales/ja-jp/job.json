@@ -2,118 +2,118 @@
   "acolyte": {
     "description": "自身を回復し、アンデッドを懲らしめる。",
     "name": "アコライト",
-    "statWindowName": "Acolyte"
+    "statWindowName": "アコライト"
   },
   "alchemist": {
     "description": "酸、火炎瓶、植物、そしてホムンクルス。",
     "name": "アルケミスト",
-    "statWindowName": "Alchemist"
+    "statWindowName": "アルケミスト"
   },
   "archer": {
     "description": "素早く、貫通する矢を放つ。",
     "name": "アーチャー",
-    "statWindowName": "Archer"
+    "statWindowName": "アーチャー"
   },
   "assassin": {
     "description": "カタール、毒、そして影からの一撃。",
     "name": "アサシン",
-    "statWindowName": "Assassin"
+    "statWindowName": "アサシン"
   },
   "bard": {
     "description": "自分を強化し、群れを惑わす歌と踊り。",
     "name": "バード",
     "femaleName": "ダンサー",
-    "statWindowName": "Bard"
+    "statWindowName": "バード"
   },
   "blacksmith": {
     "description": "鍛冶屋：スタンさせるハンマーの一撃と鍛え上げた怪力。",
     "name": "ブラックスミス",
-    "statWindowName": "Blacksmith"
+    "statWindowName": "ブラックスミス"
   },
   "crusader": {
     "description": "ペコに乗った聖なる戦士：盾、信仰、光の一撃。",
     "name": "クルセイダー",
-    "statWindowName": "Crusader"
+    "statWindowName": "クルセイダー"
   },
   "gunslinger": {
     "description": "扇状に広がる弾丸の連射。",
     "name": "ガンスリンガー",
-    "statWindowName": "Gunslinger"
+    "statWindowName": "ガンスリンガー"
   },
   "hunter": {
     "description": "鷹と罠を操る狩人。",
     "name": "ハンター",
-    "statWindowName": "Hunter"
+    "statWindowName": "ハンター"
   },
   "knight": {
     "description": "ペコペコに乗った騎士：長い射程の槍と両手剣。",
     "name": "ナイト",
-    "statWindowName": "Knight"
+    "statWindowName": "ナイト"
   },
   "mage": {
     "description": "打たれ弱いが、遠距離では致命的。",
     "name": "マジシャン",
-    "statWindowName": "Mage"
+    "statWindowName": "マジシャン"
   },
   "merchant": {
     "description": "強烈だが遅いZenyの一撃。",
     "name": "マーチャント",
-    "statWindowName": "Merchant"
+    "statWindowName": "マーチャント"
   },
   "monk": {
     "description": "拳、気弾、そして阿修羅覇凰拳へ至るコンボ。",
     "name": "モンク",
-    "statWindowName": "Monk"
+    "statWindowName": "モンク"
   },
   "ninja": {
     "description": "手裏剣の雨。",
     "name": "忍者",
-    "statWindowName": "Ninja"
+    "statWindowName": "忍者"
   },
   "priest": {
     "description": "回復、祝福、そして退魔。",
     "name": "プリースト",
-    "statWindowName": "Priest"
+    "statWindowName": "プリースト"
   },
   "rogue": {
     "description": "ならず者：背後からの刺突、略奪、汚い手口。",
     "name": "ローグ",
-    "statWindowName": "Rogue"
+    "statWindowName": "ローグ"
   },
   "sage": {
     "description": "元素の学者：魔法のフィールド、大地、自動詠唱の呪文。",
     "name": "セージ",
-    "statWindowName": "Sage"
+    "statWindowName": "セージ"
   },
   "soulLinker": {
     "description": "魂の呪文とカ系の防護。",
     "name": "ソウルリンカー",
-    "statWindowName": "Soul Linker"
+    "statWindowName": "ソウルリンカー"
   },
   "starGladiator": {
     "description": "太陽、月、星の力を蹴りのひとつひとつに。",
     "name": "拳聖",
-    "statWindowName": "Star Gladiator"
+    "statWindowName": "拳聖"
   },
   "swordsman": {
     "description": "HPとアーマーが高い。強力な近接攻撃。",
     "name": "ソードマン",
-    "statWindowName": "Swordsman"
+    "statWindowName": "ソードマン"
   },
   "taekwon": {
     "description": "群れをなぎ払う回し蹴り。",
     "name": "テコンキッド",
-    "statWindowName": "Taekwon"
+    "statWindowName": "テコンキッド"
   },
   "thief": {
     "description": "非常に素早い。毒を与える刺突。",
     "name": "シーフ",
-    "statWindowName": "Thief"
+    "statWindowName": "シーフ"
   },
   "wizard": {
     "description": "大量破壊の魔法：隕石、吹雪、嵐。",
     "name": "ウィザード",
-    "statWindowName": "Wizard"
+    "statWindowName": "ウィザード"
   },
   "rank": {
     "first": "1次職",

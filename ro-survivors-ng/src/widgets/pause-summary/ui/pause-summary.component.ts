@@ -34,6 +34,8 @@ export interface PauseSummaryView {
   readonly levelReached: number;
   readonly kills: number;
   readonly bossKills: number;
+  /** 本局獲得並已入帳的金幣。 */
+  readonly zenyEarned: number;
   /** 已翻譯的職業名稱。 */
   readonly jobName: string;
   /** 是否顯示經驗區（原作 `t` 存在時才顯示）。 */
@@ -110,6 +112,7 @@ export interface PauseSummaryView {
                 <div class="go-chip"><span>{{ 'battle.summary.runLevel' | translate }}</span><b>{{ s.levelReached }}</b></div>
                 <div class="go-chip"><span>{{ 'battle.summary.monsters' | translate }}</span><b>{{ s.kills }}</b></div>
                 <div class="go-chip"><span>{{ 'battle.summary.bosses' | translate }}</span><b>{{ s.bossKills }}</b></div>
+                <div class="go-chip"><span>{{ 'battle.summary.zeny' | translate }}</span><b>{{ s.zenyEarned }}</b></div>
                 @if (s.endless; as tower) {
                   @if (showTowerScore(s.endless)) {
                     <div class="go-chip"><span>{{ 'battle.ui.score' | translate }}</span><b>{{ tower.score }}</b></div>

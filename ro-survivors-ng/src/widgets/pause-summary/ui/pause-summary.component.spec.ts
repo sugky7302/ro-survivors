@@ -14,6 +14,7 @@ function summary(overrides: Partial<PauseSummaryView> = {}): PauseSummaryView {
     levelReached: 4,
     kills: 12,
     bossKills: 1,
+    zenyEarned: 6,
     jobName: 'Espadachín',
     hasExp: true,
     baseExpGained: 100,
@@ -103,6 +104,14 @@ describe('PauseSummaryComponent', () => {
     expect(dps).toBeTruthy();
     expect(dps!.querySelectorAll('.dps-row').length).toBe(2);
     expect(root.textContent).toContain('800');
+  });
+
+  it('C17 結算畫面列出本局獲得的金幣', async () => {
+    const root = await render(summary({ zenyEarned: 6 }), 'zh-TW');
+    const chips = [...root.querySelectorAll('.go-chip')];
+    const zeny = chips.find((chip) => chip.querySelector('span')?.textContent?.includes('金幣'));
+    expect(zeny).toBeTruthy();
+    expect(zeny!.querySelector('b')?.textContent).toBe('6');
   });
 
   it('暫停與結算畫面的戰利品支援滑鼠、鍵盤和 Escape', async () => {

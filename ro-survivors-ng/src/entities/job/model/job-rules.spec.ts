@@ -40,14 +40,16 @@ describe('job-rules', () => {
     expect(getSecondJobs('taekwon').map((j) => j.id).sort()).toEqual(['soul_linker', 'star_gladiator']);
   });
 
-  it('職業的譯名與素質視窗沿用的原名使用各自的語言 key', async () => {
+  it('職業的譯名與素質視窗名稱都使用語言 key，不再顯示英文原名', async () => {
     const i18n = TestBed.inject(TranslateService);
     await i18n.preloadDomains(['job']);
     await i18n.setLocale('zh-TW');
     const bard = getJob(JobId.Bard)!;
     expect(i18n.t(jobTranslationKey(bard, 'femaleName'))).toBe('舞孃');
     expect(i18n.t(jobTranslationKey(bard))).toBe('吟遊詩人');
-    expect(i18n.t(bard.statWindowNameKey)).toBe('Bard');
+    expect(i18n.t(bard.statWindowNameKey)).toBe('吟遊詩人');
+    const mage = getJob(JobId.Mage)!;
+    expect(i18n.t(mage.statWindowNameKey)).toBe('魔法師');
     const knight = getJob(JobId.Knight)!;
     expect(jobTranslationKey(knight, 'femaleName')).toBe(jobTranslationKey(knight));
   });

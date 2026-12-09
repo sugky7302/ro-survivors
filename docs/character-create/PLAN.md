@@ -89,3 +89,4 @@ interface CharacterPreview { direction: number; action: 'idle' | 'walk' | 'ready
 | 日期 | 需求 | 和原作差異 | 實作 commit | 狀態 |
 | --- | --- | --- | --- | --- |
 | 2026-12-08 | 素質未達 99 時顯示下一點花費。點數不足仍能看出限制原因。 | 修正新版提前顯示「最大」的問題。保留原作上限與花費。 | [6ea448f](https://github.com/sugky7302/ro-survivors/commit/6ea448fefe3ac8ec9e7e6c8da58e665b1ecdaf66) | 已完成 |
+| 2026-12-09 | 角色名稱依原作 strict 過濾不雅詞（fuck* 等），大小寫與前後空白不影響，夾在字中不拒斥。 | 補齊原作 light 與 strict 兩份詞表。 | 待提交 | 已交件（第 280 批） |

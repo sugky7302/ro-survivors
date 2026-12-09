@@ -2,7 +2,7 @@
  * 標題畫面的「今日更新」預覽（原作 `#sp-today`，`standalone-news.js` 的 `renderSplashRelease`）。
  * 顯示最新一版公告的版本／日期、逐條變更（`[標籤] 內容`），並提供「完整更新紀錄」開啟既有的公告視窗。
  */
-import { ChangeDetectionStrategy, Component, computed, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, viewChild } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { RoButtonDirective } from '@shared/ui';
 import { latestStandaloneRelease } from '../model/changelog';
@@ -139,7 +139,8 @@ export class SplashNewsComponent {
   protected openHistory(): void {
     this.newsRef().open();
   }
-  protected readonly release = signal(latestStandaloneRelease(this.i18n.locale()));
+  /** 依目前語系重新讀取最新公告，切換語言後立即更新「今日更新」內容。 */
+  protected readonly release = computed(() => latestStandaloneRelease(this.i18n.locale()));
   protected readonly meta = computed(() => {
     const current = this.release();
     return current ? `${current.version} — ${current.date}` : '';

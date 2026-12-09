@@ -2232,6 +2232,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       levelReached: s.levelReached,
       kills: s.kills,
       bossKills: s.bossKills,
+      zenyEarned: s.zenyEarned,
       jobName,
       hasExp: s.baseExpGained > 0 || s.jobExpGained > 0,
       baseExpGained: s.baseExpGained,
@@ -2351,6 +2352,8 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       this.settled = true;
       this.failedSettlement.set(false);
       this.error.set(undefined);
+      // 結算視窗出現前關閉所有技能與品質提示，避免提示蓋在結算上。
+      this.canvasRef.nativeElement.ownerDocument.defaultView?.dispatchEvent(new Event('ro-close-tooltips'));
       this.summary.set(this.toSummaryView(summary));
       return true;
     } catch {

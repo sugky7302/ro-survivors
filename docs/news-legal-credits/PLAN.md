@@ -91,3 +91,4 @@ interface Publication { locale: PublicationLocale; title: string; sectionIds: re
 | 2026-12-06 | 單機版移除線上帳號、帳號同步、分流、聊天、好友、組隊、交易、信箱、組隊擲骰與伺服器遙測。 | 新版以本機進度為資料來源，省略原作依賴伺服器的功能。 | [eaa67bf](https://github.com/sugky7302/ro-survivors/commit/eaa67bfea2279cb79eac36eb2363744632fa5d9a)、[671de63](https://github.com/sugky7302/ro-survivors/commit/671de631f3a678a1fa5dccacc5b929632019c39c)、[9b7fd61](https://github.com/sugky7302/ro-survivors/commit/9b7fd61e6e206d80a1df56e9846a80c500896231) | 已完成 |
 | 2026-12-08 | 標題顯示 1.2.0 今日更新、完整公告入口和版本已讀狀態。 | 公告沿用原作單機資訊，省略多人聊天。 | [e586a3f](https://github.com/sugky7302/ro-survivors/commit/e586a3f410a34a49efa3b10502521788eafd2b61) | 已完成（U10） |
 | 2026-12-09 | 將歷史與單機版公告移至語系 JSON。 | 標題同步讀取單機版預覽。視窗開啟時載入完整紀錄，保留分頁順序、原稿 HTML 及跨語系已讀狀態。 | 待提交 | 已交件（第 258 批） |
+| 2026-12-09 | 標題切換語系時今日更新與未讀提示立即更新。 | 依語系重讀最新公告。 | 待提交 | 已交件（第 280 批） |

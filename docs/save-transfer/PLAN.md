@@ -102,3 +102,4 @@ interface SavePreview {
 | 2026-12-08 | 城堡二轉後正常取得職業經驗並升級。遷移舊轉職存檔並保留一轉進度。 | 依原作二轉欄位與 Job Lv 上限。舊格式在讀取時轉換。 | [42e8638](https://github.com/sugky7302/ro-survivors/commit/42e8638fe141cd1cc2e91d960d0d962dd593c1c0) | 已完成 |
 | 2026-12-08 | 保留舊裝備與存檔。新欄位能續玩，原作 v1 匯出採相容投影。 | 新版保存規則版本、候選與保底。原作匯出依 v1 欄位限制處理新制內容。 | [3f76064](https://github.com/sugky7302/ro-survivors/commit/3f76064f944a4ba2477a659e0c8ed9d5f764ef2b)、[201b871](https://github.com/sugky7302/ro-survivors/commit/201b8716a3f6183b1c56b8e97c8620feae08373a) | 已完成 |
 | 2026-12-09 | 轉職試煉獎勵每個角色只能領取一次。 | 完整備份保存 `promotionTrialClaimed`。相容 v1 省略旗標並保存二轉職業。覆蓋同一角色時保留本機已領取標記。 | 待提交 | 第 279 批 |
+| 2026-12-09 | 匯入預覽列出檔案內各部位裝備。 | 沿用匯出預覽的裝備列。 | 待提交 | 已交件（第 280 批） |

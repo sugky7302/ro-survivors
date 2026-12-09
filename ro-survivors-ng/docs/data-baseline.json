@@ -572,8 +572,8 @@
     "source": "src/entities/character/data/name-filter.data.json",
     "field": "BLOCKED_NAME_PATTERNS",
     "mode": "values",
-    "count": 46,
-    "sha256": "340e6d63536df85096800f7d6f0f30b80ae56f814a5fe5205cbfa1bf7cbf0b45"
+    "count": 158,
+    "sha256": "0b8c90460703fa91c4168e89bccb84295463f311cd46f35145bf5cdc2bb75955"
   },
   {
     "id": "d8-name-filter-NAME_CHARACTER_SUBSTITUTIONS",

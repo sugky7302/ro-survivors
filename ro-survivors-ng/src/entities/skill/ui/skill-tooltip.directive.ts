@@ -44,6 +44,11 @@ export class SkillTooltipDirective {
       else this.close();
     });
     inject(DestroyRef).onDestroy(() => this.close());
+    // 戰鬥結束或結算出現時，由頁面發出事件關閉所有技能提示。
+    const win = this.trigger.ownerDocument.defaultView;
+    const closeAll = () => this.close();
+    win?.addEventListener('ro-close-tooltips', closeAll);
+    inject(DestroyRef).onDestroy(() => win?.removeEventListener('ro-close-tooltips', closeAll));
   }
 
   /** 提示可用時，從滑鼠進入開啟或延續目前提示。 */

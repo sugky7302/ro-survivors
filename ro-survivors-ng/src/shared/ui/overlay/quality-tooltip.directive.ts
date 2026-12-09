@@ -49,6 +49,11 @@ export class RoQualityTooltipDirective implements OnDestroy {
       event.preventDefault();
       event.stopImmediatePropagation();
     }, { capture: true, signal: this.lifetime.signal });
+    // 戰鬥結束或結算出現時，由頁面發出事件關閉所有品質提示。
+    const win = this.host.ownerDocument.defaultView;
+    const hideAll = () => this.hide();
+    win?.addEventListener('ro-close-tooltips', hideAll);
+    this.lifetime.signal.addEventListener('abort', () => win?.removeEventListener('ro-close-tooltips', hideAll));
   }
 
   /** 滑鼠或觸控筆移入時顯示說明。 */
