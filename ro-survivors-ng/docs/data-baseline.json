@@ -84,8 +84,8 @@
     "source": "src/entities/stage/data/stages.data.json",
     "field": "stages",
     "mode": "numbers",
-    "count": 407,
-    "sha256": "91528a304989a51509fedef6946ca311da9bb0d8e92fbdfe8013373e8a000a9e"
+    "count": 417,
+    "sha256": "c268eb8ca4124923189fe435308d4df044b8a4edd3adaffe7b9acac806c27b5f"
   },
   {
     "id": "stage.expanded",

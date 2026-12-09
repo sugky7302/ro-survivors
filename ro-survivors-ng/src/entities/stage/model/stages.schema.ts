@@ -33,9 +33,18 @@ const common = z.strictObject({
   jobCap: z.number().int().nonnegative().optional(),
   charExp: z.number().nonnegative().optional(),
   gemExp: z.number().nonnegative().optional(),
-  /** 原作 `script.mobHp`／`script.mobAtk`：關卡層級的怪物血量與傷害倍率。 */
+  /** 原作 `script.mobHp`／`script.mobAtk`／`script.mobDmg`：關卡層級的怪物血量與傷害倍率。 */
   mobHp: z.number().positive().optional(),
   mobAtk: z.number().positive().optional(),
+  mobDmg: z.number().positive().optional(),
+  /** 原作 `script.climb`／`script.hpClimb`：隨時間爬升的血量與傷害倍率。 */
+  climb: z.number().positive().optional(),
+  hpClimb: z.number().positive().optional(),
+  /** 原作 `script.mobCurve`：沿用其他關卡的難度曲線並乘上倍率。 */
+  mobCurve: z.strictObject({
+    like: z.string().min(1),
+    mult: z.number().positive(),
+  }).readonly().optional(),
   reward: z.number().nonnegative().optional(),
   storyOnly: z.boolean().optional(),
   season: z.boolean().optional(),

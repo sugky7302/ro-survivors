@@ -55,6 +55,37 @@
             "type": "number",
             "exclusiveMinimum": 0
           },
+          "mobDmg": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "climb": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "hpClimb": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "mobCurve": {
+            "readOnly": true,
+            "type": "object",
+            "properties": {
+              "like": {
+                "type": "string",
+                "minLength": 1
+              },
+              "mult": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "like",
+              "mult"
+            ],
+            "additionalProperties": false
+          },
           "reward": {
             "type": "number",
             "minimum": 0
@@ -442,6 +473,37 @@
           "mobAtk": {
             "type": "number",
             "exclusiveMinimum": 0
+          },
+          "mobDmg": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "climb": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "hpClimb": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "mobCurve": {
+            "readOnly": true,
+            "type": "object",
+            "properties": {
+              "like": {
+                "type": "string",
+                "minLength": 1
+              },
+              "mult": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "like",
+              "mult"
+            ],
+            "additionalProperties": false
           },
           "reward": {
             "type": "number",

@@ -71,6 +71,14 @@ export interface ResolvedStageScript {
   readonly mobHpMult?: number;
   /** 關卡層級怪物傷害倍率（原作 `script.mobAtk`）。 */
   readonly mobAtkMult?: number;
+  /** 關卡層級額外傷害倍率（原作 `script.mobDmg`）。 */
+  readonly mobDmgMult?: number;
+  /** 時間爬升倍率（原作 `script.climb`）。 */
+  readonly climb?: number;
+  /** 血量時間爬升倍率（原作 `script.hpClimb`）。 */
+  readonly hpClimb?: number;
+  /** 沿用其他關卡難度曲線（原作 `script.mobCurve`）。 */
+  readonly mobCurve?: { readonly like: string; readonly mult: number };
   readonly isArena: boolean;
   readonly waves: readonly StageWaveDefinition[];
   readonly bosses: readonly (StageBossSpawn & { readonly t: number })[];
@@ -283,6 +291,10 @@ export function resolveStageScript(
     ...(monsterScalingRules && { monsterScalingRules: true as const }),
     ...(stage?.mobHp !== undefined && { mobHpMult: stage.mobHp }),
     ...(stage?.mobAtk !== undefined && { mobAtkMult: stage.mobAtk }),
+    ...(stage?.mobDmg !== undefined && { mobDmgMult: stage.mobDmg }),
+    ...(stage?.climb !== undefined && { climb: stage.climb }),
+    ...(stage?.hpClimb !== undefined && { hpClimb: stage.hpClimb }),
+    ...(stage?.mobCurve !== undefined && { mobCurve: stage.mobCurve }),
     waves,
     bosses,
     defaultPool,
@@ -401,6 +413,51 @@ export function mobDamageRamp(elapsedSec: number): number {
   return MOB_DAMAGE_RAMP_BASE + (1 - MOB_DAMAGE_RAMP_BASE) * Math.min(1, Math.max(0, elapsedSec) / MOB_DAMAGE_RAMP_SEC);
 }
 
+/** 原作 `mO` 的時間曲線：血量／傷害／結晶倍率隨時間爬升。 */
+function stageRamp(time: number): { hp: number; damage: number } {
+  const progress = Math.min(1, time / 450);
+  const early = 0.24 + 0.76 * Math.min(1, time / 60);
+  return { hp: (0.104 + 0.896 * progress) * early, damage: 0.3 + 0.7 * progress };
+}
+
+/** 原作 `iw`：關卡在指定時間的基準血量與傷害曲線（波次平均 × 各倍率）。 */
+function stageCurve(script: ResolvedStageScript, time: number): { hp: number; dmg: number } {
+  const wave = script.waves.find((row) => time >= row.from && time < row.to) ?? script.waves.at(-1)!;
+  const pool = wave.pool
+    .map((id) => getMonster(id))
+    .filter((monster): monster is MonsterDef => monster?.tier === MonsterTier.Normal);
+  const size = Math.max(1, pool.length);
+  const averageHp = pool.reduce((sum, monster) => sum + monster.hp, 0) / size;
+  const averageDamage = pool.reduce((sum, monster) => sum + monster.damage, 0) / size;
+  const ramp = stageRamp(time);
+  const progress = Math.min(1, time / Math.max(1, script.runLengthSec));
+  const climb = script.climb !== undefined ? 1 + (script.climb - 1) * progress : 1;
+  const hpClimb = script.hpClimb !== undefined ? 1 + (script.hpClimb - 1) * Math.sqrt(progress) : 1;
+  return {
+    hp: averageHp * (1 + time / DEFAULT_HP_GROWTH_SEC) * ramp.hp * (script.mobHpMult ?? 1) * climb * hpClimb,
+    dmg: averageDamage * ramp.damage * (script.mobAtkMult ?? 1) * climb * (script.mobDmgMult ?? 1),
+  };
+}
+
+/** 原作 `SX`（`_j`）：依 `mobCurve.like` 的參考關卡曲線換算血量與傷害倍率。 */
+export function mobCurveMultiplier(
+  script: ResolvedStageScript, time: number,
+): { readonly hp: number; readonly dmg: number } {
+  const curve = script.mobCurve;
+  if (!curve) return { hp: 1, dmg: 1 };
+  const reference = resolveStageScript(curve.like);
+  const shared = Math.min(120, script.runLengthSec, reference.runLengthSec);
+  const mapped = time <= shared
+    ? time
+    : shared + (time - shared) * (reference.runLengthSec - shared) / Math.max(1, script.runLengthSec - shared);
+  const current = stageCurve(script, time);
+  const target = stageCurve(reference, mapped);
+  return {
+    hp: current.hp > 0 ? (target.hp * curve.mult) / current.hp : 1,
+    dmg: current.dmg > 0 ? (target.dmg * curve.mult) / current.dmg : 1,
+  };
+}
+
 /** 依經過秒數取得目前波次索引；超出範圍時沿用最後一波（原作 `Co.spawnEnemy`）。 */
 function waveRefIndex(waves: readonly StageWaveDefinition[], elapsedSec: number): number {
   const index = waves.findIndex((wave) => elapsedSec >= wave.from && elapsedSec < wave.to);
@@ -458,6 +515,18 @@ export function createRuntimeMonster(params: {
   let dmg = def.damage * waveDamageScale * mobDmgMult * stageDamageMult;
   // 原作 `g.damage`：開場怪物傷害只有 30%，450 秒後才到 100%。
   if (monsterScaling && !isBoss) dmg *= mobDamageRamp(params.elapsedSec);
+  // 原作 `climb`／`hpClimb`／`mobCurve`：金字塔有自己的原生曲線路徑，不重複套用。
+  if (monsterScaling && !isBoss && params.script && params.script.stageId !== 'pyramid') {
+    const progress = Math.min(1, params.elapsedSec / Math.max(1, params.script.runLengthSec));
+    const climb = params.script.climb !== undefined ? 1 + (params.script.climb - 1) * progress : 1;
+    const hpClimb = params.script.hpClimb !== undefined
+      ? 1 + (params.script.hpClimb - 1) * Math.sqrt(progress) : 1;
+    hp *= climb * hpClimb;
+    dmg *= climb;
+    const curve = mobCurveMultiplier(params.script, params.elapsedSec);
+    hp *= curve.hp;
+    dmg *= curve.dmg;
+  }
   let gemRamp = 1;
   const speedMult = params.speedMult ?? 1;
 
