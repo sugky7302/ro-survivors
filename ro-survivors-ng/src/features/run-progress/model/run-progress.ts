@@ -21,7 +21,7 @@ import { patchProgressValues, readProgressEntries, readProgressValue, replacePro
 import { getSpecialStageById, getStageById } from '@entities/stage';
 import { bestClearedTowerFloor, createTowerProgress, readTowerProgress, recordTowerRunProgress } from '@entities/tower';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
-import { PROMOTION_TRIAL_REWARDS } from './promotion-trial';
+import { PROMOTION_TRIAL_MATERIAL, promotionTrialGear } from './promotion-trial';
 import { grantRuneVictory } from './rune-rewards';
 import { storyPayout, type StoryRewardChoice } from './story-rewards';
 
@@ -190,7 +190,7 @@ export class RunProgress {
     const rewarded = regularStage && rewards.settleId && rewards.win && !rewards.skipped
       ? grantRuneVictory(stash, rewards.settleId, regularStage.id, regularStage.tier,
           stageFinalBoss !== undefined && Boolean(rewards.mvps?.includes(stageFinalBoss))) : stash;
-    const trialGear = trial === 'gear' ? [PROMOTION_TRIAL_REWARDS.gear.item] : [];
+    const trialGear = trial === 'gear' && payout?.promotion ? [promotionTrialGear(payout.promotion).item] : [];
     const gear = [...rewards.gear, ...(payout?.gear ?? []), ...trialGear].flatMap((entry) => {
       const item = gearFromRun(entry);
       return item ? [{ ...item, uid: globalThis.crypto.randomUUID(), isNew: true }] : [];
@@ -207,7 +207,7 @@ export class RunProgress {
     }
     const materials = { ...stash.materials };
     if (trial === 'material') {
-      const { itemId } = PROMOTION_TRIAL_REWARDS.material;
+      const { itemId } = PROMOTION_TRIAL_MATERIAL;
       materials[itemId] = Math.min(Number.MAX_SAFE_INTEGER, (materials[itemId] ?? 0) + 1);
     }
     // 原作節慶掉落使用三種龍珠的索引。

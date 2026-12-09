@@ -1,15 +1,20 @@
 import { characterJob, type Character } from '@entities/character';
-import { equipmentNameKey } from '@entities/item';
+import { equipmentNameKey, GearSlotKind, getEquipmentById, isForgeBase, isRelicItem, listEquipmentBySlot, RarityIndex } from '@entities/item';
 import type { JobId } from '@entities/job';
 import { getSkill, skillTooltipDescription } from '@entities/skill';
 import { getStageMaxLevel, getStageTier } from '@entities/stage';
-import { getJobBranches, getJobTalents } from '@entities/talent';
+import { getJobBranches, getJobLineage, getJobTalents } from '@entities/talent';
 import rewards from '../data/promotion-trial.data.json';
 
 /** 玩家在完成試煉後選擇的獎勵。 */
 export type PromotionTrialReward = 'material' | 'gear';
 
 const CASTLE = 'prt_castle';
+
+// 優先給無內建加成的練習底材，再依 ID 決定同類候選的順序。
+const PRACTICE_WEAPONS = listEquipmentBySlot(GearSlotKind.Weapon)
+  .filter(({ id, rare }) => isForgeBase(id) && !rare && !isRelicItem(id))
+  .sort((a, b) => Number(a.bonuses.length > 0) - Number(b.bonuses.length > 0) || a.id - b.id);
 
 /** 只有第一次轉職的正式角色可以進入試煉。 */
 export function promotionTrialAvailable(character: Character, stageId: string): boolean {
@@ -31,10 +36,25 @@ export function promotionPracticeBranches(job: JobId) {
   }).filter(({ skills }) => skills.length > 0);
 }
 
-export const PROMOTION_TRIAL_REWARDS = {
-  material: { itemId: rewards.materialId, nameKey: equipmentNameKey(rewards.materialId) },
-  gear: {
-    nameKey: equipmentNameKey(rewards.gearId),
-    item: { id: rewards.gearId, quality: 0, tier: getStageTier(CASTLE), ilvl: getStageMaxLevel(CASTLE) },
-  },
+export const PROMOTION_TRIAL_MATERIAL = {
+  itemId: rewards.materialId, nameKey: equipmentNameKey(rewards.materialId),
 } as const;
+
+/** 依二轉專用武器、起始武器類型及職系限制選擇底材，供預覽和結算共用。 */
+export function promotionTrialGear(promotion: JobId) {
+  const lineage = getJobLineage(promotion);
+  const starterType = characterJob(promotion)?.starterItemIds
+    .map(getEquipmentById).find((item) => item?.slot === GearSlotKind.Weapon)?.wtype;
+  const candidates = PRACTICE_WEAPONS.filter(({ jobs, wtype }) => jobs?.length
+    ? jobs.some((job) => lineage.includes(job))
+    : starterType !== undefined && wtype === starterType);
+  const weapon = candidates.find(({ jobs }) => jobs?.length === 1 && jobs[0] === promotion) ??
+    candidates.find(({ wtype }) => starterType !== undefined && wtype === starterType) ??
+    candidates[0];
+  const id = weapon?.id ?? rewards.fallbackGearId;
+  return {
+    nameKey: equipmentNameKey(id),
+    slotKey: weapon ? 'equipment.slot.weapon' : 'equipment.slot.shield',
+    item: { id, quality: RarityIndex.Common, tier: getStageTier(CASTLE), ilvl: getStageMaxLevel(CASTLE) },
+  } as const;
+}

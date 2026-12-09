@@ -218,7 +218,7 @@
     "rewardTitle": "Trial complete. Choose one reward",
     "targetHit": "{skill} hit the practice target. Choosing a reward completes your promotion.",
     "material": "Claim 1 common material · {item}",
-    "gear": "Claim 1 Tier {tier} practice base · {item}",
+    "gear": "Claim 1 Tier {tier} practice base · {item} ({slot})",
     "back": "Back to job selection",
     "skip": "Skip trial and promote"
   }

@@ -2,7 +2,7 @@ import { afterNextRender, afterRenderEffect, ChangeDetectionStrategy, Component,
 import type { JobId } from '@entities/job';
 import { TranslatePipe } from '@shared/lib/i18n';
 import { RoButtonDirective, RoWindowComponent } from '@shared/ui';
-import { PROMOTION_TRIAL_REWARDS, promotionPracticeBranches, type PromotionTrialReward } from '../model/promotion-trial';
+import { PROMOTION_TRIAL_MATERIAL, promotionPracticeBranches, promotionTrialGear, type PromotionTrialReward } from '../model/promotion-trial';
 
 const TrialStep = {
   Intro: 'intro', Dodge: 'dodge', Skill: 'skill', Cast: 'cast', Reward: 'reward',
@@ -71,16 +71,19 @@ type TrialStep = (typeof TrialStep)[keyof typeof TrialStep];
             }
           }
           @case (steps.Reward) {
+            @let reward = gear();
             <h2 tabindex="-1" data-trial-focus>{{ 'global.promotionTrial.rewardTitle' | translate }}</h2>
             @if (chosenSkill(); as skill) {
               <p>{{ 'global.promotionTrial.targetHit' | translate: { skill: (skill.nameKey | translate) } }}</p>
             }
             <div class="trial-actions">
               <button roButton type="button" (click)="finished.emit('material')">
-                {{ 'global.promotionTrial.material' | translate: { item: (rewards.material.nameKey | translate) } }}
+                {{ 'global.promotionTrial.material' | translate: { item: (material.nameKey | translate) } }}
               </button>
               <button roButton type="button" (click)="finished.emit('gear')">
-                {{ 'global.promotionTrial.gear' | translate: { item: (rewards.gear.nameKey | translate), tier: rewards.gear.item.tier } }}
+                {{ 'global.promotionTrial.gear' | translate: {
+                  item: (reward.nameKey | translate), tier: reward.item.tier, slot: (reward.slotKey | translate)
+                } }}
               </button>
             </div>
           }
@@ -133,7 +136,8 @@ export class PromotionTrialComponent {
   protected readonly steps = TrialStep;
   protected readonly step = signal<TrialStep>(TrialStep.Intro);
   protected readonly missedDodge = signal(false);
-  protected readonly rewards = PROMOTION_TRIAL_REWARDS;
+  protected readonly material = PROMOTION_TRIAL_MATERIAL;
+  protected readonly gear = computed(() => promotionTrialGear(this.promotion()));
   protected readonly branches = computed(() => promotionPracticeBranches(this.promotion()));
   protected readonly practiceSkills = computed(() =>
     this.branches().find(({ index }) => index === this.branchIndex())?.skills ?? []);

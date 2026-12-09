@@ -144,7 +144,7 @@ export { computeCardSellPrice, computeItemSellPrice } from './model/sell-price';
 export { buildKeyedGearAffixLines, equipmentNameKey, formatKeyedGearName } from './model/equipment-text';
 export { ForgeQuality, ForgeAffixKind, FORGE_QUALITIES, FORGE_MILESTONES, FORGE_MAX_REFINE } from './model/forge.data';
 export {
-  attemptForge, hasEquippedForgeChoice, forgeAffixAt, forgeChance, forgeOre, forgeQualityAt, forgeStepAt,
+  attemptForge, hasEquippedForgeChoice, forgeAffixAt, forgeChance, forgeOre, forgeQualityAt, forgeStepAt, isForgeBase,
   readForgeState, rollForgePilot, selectForgeAffix,
 } from './model/forge.rules';
 export type { ForgeState, ForgeRoll } from './model/forge.rules';

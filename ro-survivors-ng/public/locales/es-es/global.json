@@ -218,7 +218,7 @@
     "rewardTitle": "Prueba completada. Elige una recompensa",
     "targetHit": "{skill} alcanzó el objetivo de práctica. Al elegir una recompensa completarás el ascenso.",
     "material": "Recibir 1 material común · {item}",
-    "gear": "Recibir 1 pieza de práctica de grado {tier} · {item}",
+    "gear": "Recibir 1 pieza de práctica de grado {tier} · {item} ({slot})",
     "back": "Volver a elegir profesión",
     "skip": "Omitir la prueba y ascender"
   }

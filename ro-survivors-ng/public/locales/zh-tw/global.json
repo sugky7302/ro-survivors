@@ -218,7 +218,7 @@
     "rewardTitle": "試煉完成，選一份獎勵",
     "targetHit": "{skill}已命中練習標靶。選擇後即完成轉職。",
     "material": "領取 1 份普通材料 · {item}",
-    "gear": "領取 1 件第 {tier} 階練習底材 · {item}",
+    "gear": "領取 1 件第 {tier} 階練習底材 · {item}（{slot}）",
     "back": "返回職業選擇",
     "skip": "跳過試煉並轉職"
   }

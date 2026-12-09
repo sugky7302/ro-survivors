@@ -4,10 +4,13 @@ import { createBrowserStorage, LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { ACCOUNT_STASH_STORAGE_KEY, readAccountStash } from '@entities/account-stash';
 import { ACHIEVEMENT_STORAGE_KEY } from '@entities/achievement';
 import { CHARACTER_STORAGE_KEY, CURRENT_LEVEL_RULES, CharacterRepository, jobExperienceToNext, normalizeCharacter, type CharacterV1 } from '@entities/character';
+import { GearSlotKind, getEquipmentById, RarityIndex } from '@entities/item';
+import { getFirstJobs, getSecondJobs } from '@entities/job';
 import { type RunSnapshotV1 } from '@entities/run-session';
 import { PET_STORAGE_KEY } from '@entities/pet';
 import { readProgressEntries, readProgressValue } from '@entities/save-game';
 import { allocateTalent, getJobTalents, getRemainingTalentPoints } from '@entities/talent';
+import { promotionTrialGear } from './promotion-trial';
 import { RunProgress } from './run-progress';
 
 const character: CharacterV1 = {
@@ -15,6 +18,17 @@ const character: CharacterV1 = {
   look: { gender: 'm', hair: 1, hairColor: 0, cloth: 0 }, record: {},
 };
 
+// 固定目前裝備目錄下各職實際可領取的武器。
+const expectedTrialWeapon: Readonly<Record<string, number>> = {
+  knight: 1104, crusader: 1104, wizard: 1602, sage: 1602,
+  hunter: 1702, bard: 1901, priest: 1502, monk: 1803,
+  assassin: 1258, rogue: 1202, blacksmith: 1302, alchemist: 1302,
+  star_gladiator: 1806, soul_linker: 1806,
+};
+const trialJobs = getFirstJobs().flatMap(({ id: base }) =>
+  getSecondJobs(base).map(({ id }) => ({ base, id })));
+
+/** 建立使用隔離儲存的結算服務。 */
 function setup(roster: readonly CharacterV1[] = [character]) {
   const storage = createBrowserStorage(() => sessionStorage);
   storage.write(CHARACTER_STORAGE_KEY, JSON.stringify(roster));
@@ -138,12 +152,34 @@ describe('RunProgress', () => {
     expect(chars.read()[0]).toMatchObject({ job: 'knight', promotionTrialClaimed: true });
     const awarded = readAccountStash(storage, chars.read());
     expect(awarded.materials).toEqual(trialReward === 'material' ? { 1010: 1 } : {});
-    expect(awarded.inventory.map(({ itemId }) => itemId)).toEqual(trialReward === 'gear' ? [22847, 2104] : [22847]);
+    expect(awarded.inventory.map(({ itemId }) => itemId)).toEqual(trialReward === 'gear' ? [22847, 1104] : [22847]);
     if (trialReward === 'gear') expect(awarded.inventory[1]).toMatchObject({ tier: 2, quality: 0 });
     const resumed = TestBed.runInInjectionContext(() => new RunProgress());
     resumed.settle(character.id, { ...result, storyChoice: { promotion: 'knight', trialReward: 'material' } }, false);
     resumed.settle(character.id, { ...result, storyChoice: { promotion: 'crusader', trialReward: 'gear' } }, false);
     expect(readAccountStash(storage, chars.read())).toEqual(awarded);
+  });
+
+  it.each(trialJobs)('二轉為 $id 時，預覽與結算使用同一件相容的普通武器底材', ({ base, id }) => {
+    const veteran: CharacterV1 = { ...character, id: 'wave281-veteran', slot: 1, promotion: 'knight' };
+    const { storage, run, chars } = setup([{ ...character, job: base }, veteran]);
+    const itemId = expectedTrialWeapon[id];
+    const weapon = getEquipmentById(itemId);
+    expect(weapon).toMatchObject({ slot: GearSlotKind.Weapon });
+    expect(weapon?.jobs?.some((job) => job === base || job === id)).toBe(true);
+    expect(promotionTrialGear(id)).toMatchObject({
+      nameKey: `equipment.${itemId}.name`, slotKey: 'equipment.slot.weapon',
+      item: { id: itemId, tier: 2, quality: RarityIndex.Common },
+    });
+
+    run.skipStory(character.id, 'prt_castle', { promotion: id, trialReward: 'gear' });
+
+    expect(chars.read()[0]).toMatchObject({ job: id, promotionTrialClaimed: true });
+    const awarded = readAccountStash(storage, chars.read());
+    expect(awarded.materials).toEqual({});
+    expect(awarded.inventory).toMatchObject([
+      { itemId: 22847 }, { itemId, tier: 2, quality: RarityIndex.Common },
+    ]);
   });
 
   it('已二轉的舊角色即使重播城堡結算也不會補發試煉獎勵', () => {

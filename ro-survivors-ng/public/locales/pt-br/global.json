@@ -218,7 +218,7 @@
     "rewardTitle": "Prova concluída. Escolha uma recompensa",
     "targetHit": "{skill} acertou o alvo de treino. A escolha da recompensa conclui a promoção.",
     "material": "Receber 1 material comum · {item}",
-    "gear": "Receber 1 equipamento-base de treino do nível {tier} · {item}",
+    "gear": "Receber 1 equipamento-base de treino do nível {tier} · {item} ({slot})",
     "back": "Voltar à escolha de classe",
     "skip": "Pular a prova e concluir a promoção"
   }
