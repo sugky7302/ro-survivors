@@ -95,6 +95,25 @@ it('每畫面只送出兩次結晶音效，共用素材的頭目音效仍播放'
   expect(playSfx).toHaveBeenCalledTimes(4);
 });
 
+it('金幣入袋的同幀節流與結晶和共用素材的寶箱各自計算', () => {
+  const { simulator, page, playSfx } = setUp();
+  Object.assign(page, { manifest: { sounds: { ef_coin: 'sounds/ef_coin.wav', ef_coin2: 'sounds/ef_coin2.wav' } } });
+  const coin = { type: 'sfx', sound: 'ef_coin', volume: 0.25, limit: 2, minIntervalMs: 40 } as const;
+  const gem = { type: 'sfx', sound: 'ef_coin2', volume: 0.2, limit: 2, minIntervalMs: 40 } as const;
+  const chest = { type: 'sfx', sound: 'ef_coin', volume: 0.5 } as const;
+  vi.spyOn(simulator, 'drainEvents').mockReturnValueOnce([coin, gem, coin, coin, chest]).mockReturnValueOnce([coin]);
+
+  page.render(frame);
+  expect(playSfx.mock.calls).toEqual([
+    ['assets/sounds/ef_coin.wav', { voiceKey: 'zeny-pickup', volume: 0.25, limit: 2, minIntervalMs: 40 }],
+    ['assets/sounds/ef_coin2.wav', { voiceKey: 'gem-pickup', volume: 0.2, limit: 2, minIntervalMs: 40 }],
+    ['assets/sounds/ef_coin.wav', { voiceKey: 'zeny-pickup', volume: 0.25, limit: 2, minIntervalMs: 40 }],
+    ['assets/sounds/ef_coin.wav', { volume: 0.5 }],
+  ]);
+  page.render(frame);
+  expect(playSfx).toHaveBeenCalledTimes(5);
+});
+
 it('每幀的普通攻擊與技能暴擊共用原作音效和起音上限', () => {
   const { simulator, page, renderScene, playSfx } = setUp();
   Object.assign(page, { manifest: { sounds: { ef_hit2: 'sounds/ef_hit2.wav', ef_hit4: 'sounds/ef_hit4.wav' } } });

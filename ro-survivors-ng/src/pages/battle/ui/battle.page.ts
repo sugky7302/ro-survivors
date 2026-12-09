@@ -80,7 +80,7 @@ import { hasPlayerImpact } from '../lib/player-hit-feedback';
 import { BattleInterpolation, interpolateCastle } from '../lib/battle-interpolation';
 import type { CastleSceneFrame } from '../model/story/castle-elite-fight';
 import {
-  CRITICAL_HIT_SFX, criticalHitSoundUrls, GEM_PICKUP_SFX, MONSTER_FUSE_SOUNDS, resolveBattleBgmTrack,
+  CRITICAL_HIT_SFX, criticalHitSoundUrls, GEM_PICKUP_SFX, MONSTER_FUSE_SOUNDS, resolveBattleBgmTrack, ZENY_PICKUP_SFX,
 } from '../model/battle-audio';
 import { battleConfig, battleRewards, isStoryId } from '../model/battle-entry';
 import { canBattleClickMove, computeBattleClickPath, resolveBattleMoveInput, type BattleClickBounds } from '../model/click-move';
@@ -1403,6 +1403,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     }
     const pendingReveals: DropRevealItemView[] = [];
     let gemSounds = 0;
+    let zenySounds = 0;
     for (const event of events) {
       if (event.type === 'monster_die') {
         story?.defeated(event.defId, event);
@@ -1417,13 +1418,17 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       if (event.type === 'tower_theme') void scene.setTerrainTheme(event.themeId).catch(() => undefined);
       if (event.type === 'sfx' && this.manifest) {
         const isGemPickup = event.sound === GEM_PICKUP_SFX.sound && event.minIntervalMs === GEM_PICKUP_SFX.minIntervalMs;
+        const isZenyPickup = event.sound === ZENY_PICKUP_SFX.sound && event.minIntervalMs === ZENY_PICKUP_SFX.minIntervalMs;
         if (isGemPickup && gemSounds >= GEM_PICKUP_SFX.limit) continue;
+        if (isZenyPickup && zenySounds >= ZENY_PICKUP_SFX.limit) continue;
         const url = resolveManifestSoundUrl(this.manifest, event.sound);
         if (url) {
           if (isGemPickup) gemSounds++;
+          if (isZenyPickup) zenySounds++;
           void this.battleSfx.playSfx(url, {
             volume: event.volume ?? 1,
             ...(isGemPickup ? { voiceKey: 'gem-pickup' } : {}),
+            ...(isZenyPickup ? { voiceKey: 'zeny-pickup' } : {}),
             ...(event.limit !== undefined ? { limit: event.limit } : {}),
             ...(event.minIntervalMs !== undefined ? { minIntervalMs: event.minIntervalMs } : {}),
           }).catch(() => undefined);

@@ -440,11 +440,15 @@ type EffectStyle = Pick<THREE.Material, 'opacity' | 'transparent' | 'depthWrite'
   readonly fixedOpacity: boolean;
 };
 type BossFlightEvent = Extract<BattleEvent, { type: 'boss_bubble' | 'boss_ember' | 'boss_festival_projectile' }>;
+/** 掉落物網格和各自的呈現時間，不影響拾取或物理。 */
 type PickupVisual = {
   readonly billboard: SpriteBillboard;
   readonly shadow?: THREE.Mesh<THREE.CircleGeometry, THREE.MeshBasicMaterial>;
   readonly glow?: THREE.Mesh<THREE.CircleGeometry, THREE.MeshBasicMaterial>;
+  readonly coin?: { readonly startMs: number; frame?: number };
 };
+
+const PICKUP_COIN_SCALE = 2.5;
 
 /** 場景所有精靈共用同一圖集。一般外觀共用材質，受擊與特殊色調使用個別材質。 */
 interface MonsterAtlas {
@@ -530,6 +534,7 @@ export class BattleScene {
   private readonly pickupShadow = new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.3, depthWrite: false });
   private readonly pickupTextures = new Map<string, { image: SpriteAsset['image']; frame: SpriteFrameRect }>();
   private readonly pickupTexturesReady: Promise<void>;
+  private pickupCoinAtlas?: { readonly asset: SpriteAsset; readonly texture: THREE.Texture };
   private readonly pickupBeams = new Map<number, BattlePickupBeam>();
   private telegraphMeshes = new Map<number | string, EffectMesh>();
   private readonly koboldDuels = new Map<number, KoboldDuelVisual>();
@@ -617,6 +622,7 @@ export class BattleScene {
     this.petBillboard.object3d.visible = false;
     this.world.sceneRef.add(this.petBillboard.object3d);
     this.pickupTexturesReady = this.loadGroundPickupTextures();
+    void this.loadPickupCoin().catch(() => undefined);
   }
 
   /** 即時套用畫面偏好。舊呼叫者可省略浮字設定。 */
@@ -1054,6 +1060,8 @@ export class BattleScene {
     for (const texture of this.monsterStatusTextures.values()) texture.dispose();
     this.monsterStatusTextures.clear();
     for (const [id, view] of this.pickupViews) this.removePickupView(id, view);
+    this.pickupCoinAtlas?.texture.dispose();
+    this.pickupCoinAtlas = undefined;
     this.pickupDisc.dispose();
     this.pickupShadow.dispose();
     this.pickupTextures.clear();
@@ -1585,19 +1593,20 @@ export class BattleScene {
 
   /** 繪製掉落物與品質光柱，並將收回或移除的物件一併釋放。 */
   private renderPickups(
-    state: BattleState, deaths: readonly MonsterDeath[], now: number, reducedMotion: boolean,
+    state: Pick<BattleState, 'pickups'>, deaths: readonly MonsterDeath[], now: number, reducedMotion: boolean,
   ): void {
     const seen = new Set<number>();
     for (const pickup of state.pickups) {
       seen.add(pickup.id);
       let view = this.pickupViews.get(pickup.id);
       if (!view) {
-        view = this.createPickupView(pickup);
+        view = this.createPickupView(pickup, now);
         this.pickupViews.set(pickup.id, view);
         const source = pickup.magnetizing || pickup.petCarried ? undefined : nearbyDropSource(pickup, deaths);
         if (source) this.cosmeticPhysics?.bouncePickup(pickup, source);
       }
       const { billboard, shadow, glow } = view;
+      if (view.coin) this.updatePickupCoin(view, now, reducedMotion);
       const ground = this.terrain?.heightAt(pickup.x, pickup.y) ?? 0;
       const bob = now * 0.004 + pickup.id * 2.4;
       const lift = shadow ? 6 - (reducedMotion ? 0 : Math.sin(bob) * 3) : 8;
@@ -1645,10 +1654,12 @@ export class BattleScene {
     }
   }
 
-  private createPickupView(pickup: BattlePickupState): PickupVisual {
+  /** 以掉落種類選擇圖集或圖示，並為金幣記錄圖集循環的起點。 */
+  private createPickupView(pickup: BattlePickupState, now: number): PickupVisual {
     const billboard = new SpriteBillboard(document.createElement('canvas'));
     billboard.object3d.visible = false;
     this.world.sceneRef.add(billboard.object3d);
+    if (pickup.kind === BattlePickupKind.Zeny) return { billboard, coin: { startMs: now } };
     if (pickup.kind !== BattlePickupKind.Gem && pickup.kind !== BattlePickupKind.Chest) {
       void this.applyPickupIcon(billboard, pickup).catch(() => undefined);
       return { billboard };
@@ -1680,6 +1691,30 @@ export class BattleScene {
     if (this.pickupTextures.has(key)) loadFrame();
     else void this.pickupTexturesReady.then(loadFrame);
     return { billboard, shadow, glow };
+  }
+
+  /** 載入場景共用的旋轉金幣圖集，讓所有地上金幣共用最近鄰貼圖。 */
+  private async loadPickupCoin(): Promise<void> {
+    const path = resolveManifestSpritePath(this.manifest, 'fx_coin');
+    if (!path) return;
+    const asset = await loadSpriteAsset(path);
+    if (this.disposed) return;
+    this.pickupCoinAtlas = { asset, texture: createSpriteAtlasTexture(asset.image) };
+  }
+
+  /** 以場景時間循環原作影格。減少動態效果時停在正面第一格。 */
+  private updatePickupCoin({ billboard, coin }: PickupVisual, now: number, reducedMotion: boolean): void {
+    const atlas = this.pickupCoinAtlas;
+    if (!coin || !atlas) return;
+    const tick = paperdollAnimationFrame(atlas.asset.data, 'a0', 0, reducedMotion ? 0 : now - coin.startMs);
+    if (tick === coin.frame) return;
+    const frame = battleSpriteFrame(atlas.asset, 'a0', 0, tick);
+    if (!frame) return;
+    billboard.setTexture(atlas.asset.image, atlas.texture);
+    billboard.setFrame({ ...frame, originX: frame.w / 2, originY: frame.h * 0.8 });
+    billboard.object3d.scale.setScalar(PICKUP_COIN_SCALE);
+    billboard.object3d.visible = true;
+    coin.frame = tick;
   }
 
   private removePickupView(id: number, { billboard, shadow, glow }: PickupVisual): void {
@@ -1714,6 +1749,7 @@ export class BattleScene {
     await Promise.allSettled([...icons, chest()]);
   }
 
+  /** 載入採用單張圖示的掉落物。載入期間遭移除時略過更新。 */
   private async applyPickupIcon(billboard: SpriteBillboard, pickup: BattlePickupState): Promise<void> {
     let url: string | undefined;
     if (pickup.kind === BattlePickupKind.Jewel) {

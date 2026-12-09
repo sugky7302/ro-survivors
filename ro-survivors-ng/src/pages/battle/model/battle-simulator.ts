@@ -82,7 +82,7 @@ import {
 } from './festival-rare';
 import { connectedWalkablePoints, nearestWalkablePoint, sweepGroundMotion } from './nearest-walkable';
 import { MonsterChaseNavigation } from './monster-chase-navigation';
-import { GEM_PICKUP_SFX, MONSTER_FUSE_SOUNDS } from './battle-audio';
+import { GEM_PICKUP_SFX, MONSTER_FUSE_SOUNDS, ZENY_PICKUP_SFX } from './battle-audio';
 import { battlePetView, createBattlePet, updateBattlePet, type RuntimeBattlePet } from './battle-pet';
 import { compareTargetPriority, pickRandomTargets } from './target-priority';
 import { createMulberry32, towerFloorCardSeed } from './deterministic-rng';
@@ -5221,7 +5221,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         break;
       case BattlePickupKind.Zeny:
         this.zeny += p.value;
-        this.events.push({ type: 'sfx', sound: 'ef_coin', volume: 0.25, limit: 2 });
+        this.events.push({ type: 'sfx', ...ZENY_PICKUP_SFX });
         break;
       case BattlePickupKind.Gear:
         this.events.push({ type: 'sfx', sound: 'ef_angelus', volume: 0.35, limit: 2 });

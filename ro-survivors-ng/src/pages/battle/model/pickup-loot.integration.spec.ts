@@ -87,6 +87,23 @@ describe('經驗結晶與寶箱的戰鬥流程', () => {
     expect(state.player.exp).toBe(6 * state.player.stats.expMult);
   });
 
+  it('金幣入袋才增加金額並送出獨立節流的 ef_coin 音效', () => {
+    const { sim, config, snapshot } = start();
+    const initial = sim.fromSnapshot({
+      ...snapshot,
+      pickups: [2, 5, 8].map((value) => ({ kind: 'zeny', x: CENTER, y: CENTER - 20, value })),
+    }, config);
+    expect(initial.pickups).toHaveLength(3);
+
+    const collected = sim.step(25, IDLE);
+    expect(collected.pickups).toHaveLength(0);
+    expect(collected.loot.zeny - initial.loot.zeny).toBe(15);
+    expect(sim.drainEvents().filter((event) => event.type === 'sfx')).toEqual(
+      Array.from({ length: 3 }, () => ({ type: 'sfx', sound: 'ef_coin', volume: 0.25, limit: 2, minIntervalMs: 40 })),
+    );
+    expect(sim.step(25, IDLE).loot.zeny).toBe(collected.loot.zeny);
+  });
+
   it('從原作快照還原三種經驗結晶與木寶箱，站在吸附範圍外時保留在地上', () => {
     const { sim, config, snapshot } = start();
     const kinds = ['gem_blue', 'gem_yellow', 'gem_red', 'chest'];

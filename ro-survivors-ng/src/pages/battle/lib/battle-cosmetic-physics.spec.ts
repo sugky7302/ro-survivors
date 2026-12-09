@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { Vector3 } from 'three';
-import { pickupIconKey } from './battle-scene';
+import { MeshBasicMaterial, NearestFilter, PerspectiveCamera, Scene, Vector3 } from 'three';
+import { createSpriteAtlasTexture } from '@shared/lib/world-renderer';
+import { BattleScene, pickupIconKey } from './battle-scene';
 import type { BattlePickupState } from '../model/battle-state';
 import { BattleCosmeticPhysics, nearbyDropSource } from './battle-cosmetic-physics';
 
@@ -15,12 +16,53 @@ describe('戰鬥掉落物的物理效果', () => {
     expect(nearbyDropSource({ x: 400, y: 400 }, [death, another])).toBeUndefined();
   });
 
-  it('經驗寶石與金錢使用 manifest 內的圖示鍵', () => {
+  it('依經驗值使用對應的結晶圖示鍵', () => {
     expect(pickupIconKey({ kind: 'gem', value: 2 })).toBe('gem_blue');
     expect(pickupIconKey({ kind: 'gem', value: 3 })).toBe('gem_yellow');
     expect(pickupIconKey({ kind: 'gem', value: 10 })).toBe('gem_yellow');
     expect(pickupIconKey({ kind: 'gem', value: 11 })).toBe('gem_red');
-    expect(pickupIconKey({ kind: 'zeny', value: 1 })).toBe('zeny');
+  });
+
+  it('地上金幣共用最近鄰貼圖，循環六格並在減少動態效果時回到第一格', () => {
+    const image = document.createElement('canvas');
+    image.width = 40;
+    image.height = 9;
+    const frames = [9, 7, 5, 2, 5, 7].map((width, index) => [index * 6, 0, width, 9, 0, 5]);
+    const data = { frames, actions: { a0: { delay: 100, dirs: [[0, 1, 2, 3, 4, 5]] } } };
+    const texture = createSpriteAtlasTexture(image);
+    const world = { sceneRef: new Scene(), cameraRef: new PerspectiveCamera() };
+    const scene: BattleScene = Object.assign(Object.create(BattleScene.prototype), {
+      world, pickupViews: new Map(), pickupBeams: new Map(),
+    });
+    const coins = [{ ...pickup, kind: 'zeny' }, { ...pickup, id: 11, kind: 'zeny' }] as const;
+    const state = { pickups: coins };
+    scene['renderPickups'](state, [], 1000, false);
+    const coin = scene['pickupViews'].get(10)!;
+    expect(coin.billboard.object3d.visible).toBe(false);
+    Object.assign(scene, { pickupCoinAtlas: { asset: { data, image }, texture } });
+    const mesh = coin.billboard.object3d;
+    const material = mesh.material as MeshBasicMaterial;
+    for (const elapsed of [0, 99, 100, 200, 300, 400, 500, 600]) {
+      scene['renderPickups'](state, [], 1000 + elapsed, false);
+      expect(coin.coin?.frame).toBe(Math.floor(elapsed / 100) % 6);
+    }
+    expect(mesh.visible).toBe(true);
+    expect(mesh.scale.x).toBe(2.5);
+    expect(material.map).toBe(texture);
+    expect(material.map?.minFilter).toBe(NearestFilter);
+    expect(material.map?.magFilter).toBe(NearestFilter);
+    const sibling = scene['pickupViews'].get(11)!.billboard.object3d;
+    expect((sibling.material as MeshBasicMaterial).map).toBe(texture);
+    scene['renderPickups'](state, [], 1700, false);
+    expect(coin.coin?.frame).toBe(1);
+    scene['renderPickups'](state, [], 1800, true);
+    expect(coin.coin?.frame).toBe(0);
+    scene['renderPickups'](state, [], 1900, true);
+    expect(coin.coin?.frame).toBe(0);
+    expect(mesh.visible).toBe(true);
+    scene['renderPickups']({ pickups: [] }, [], 2000, false);
+    expect(world.sceneRef.children).toHaveLength(0);
+    texture.dispose();
   });
 
   it('保留最多 64 個掉落剛體，讓最早的掉落物優先落地', async () => {
