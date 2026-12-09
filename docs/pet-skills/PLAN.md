@@ -2,7 +2,7 @@
 
 ## 1. 目標
 
-讓隨行寵物停在角色側後方。讓玩家在廣場訓練帳號共用的寵物技能。戰鬥中的寵物會拾取資源及使用自己的專屬技能。
+讓玩家在廣場訓練帳號共用的寵物技能。戰鬥中的寵物會跟隨角色、拾取資源及使用自己的專屬技能。
 
 ## 2. 範圍
 
@@ -21,7 +21,7 @@
 
 ## 4. FSD 結構
 
-寵物訓練定義、等級運算及側後方幾何在 `entities/pet/model`。資料以 TypeScript 常數保存，待 D0 接好 JSON、zod 與 `data` 邊界後遷移。通用帳號錢包保存在 `entities/account-stash`。寵物管理員使用兩個實體的公開 API，透過現有進度交易同步保存。戰鬥的搬運計時、碰撞與專屬技能執行在 `pages/battle/model`。畫面從戰鬥狀態讀取位置。廣場在 `pages/plaza/lib` 以相同規則計算停靠位置。
+寵物訓練定義、等級運算及側後方幾何在 `entities/pet/model`。資料以 TypeScript 常數保存，待 D0 接好 JSON、zod 與 `data` 邊界後遷移。通用帳號錢包保存在 `entities/account-stash`。寵物管理員使用兩個實體的公開 API，透過現有進度交易同步保存。戰鬥的搬運計時、碰撞與專屬技能執行在 `pages/battle/model`。畫面從戰鬥狀態讀取位置。[廣場巡邏](../plaza/PLAN.md#10-使用者決定與偏離原作)由 `pages/plaza/model` 管理。
 
 ## 5. 資料模型
 

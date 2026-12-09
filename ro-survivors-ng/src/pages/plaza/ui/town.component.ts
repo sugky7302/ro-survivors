@@ -476,7 +476,7 @@ export class TownComponent implements AfterViewInit, OnDestroy {
       if (this.destroyed || this.scene !== scene) return;
       await this.snapWalkGrid();
       if (this.destroyed || this.scene !== scene) return;
-      scene.render(this.player, this.camera, this.playerPose());
+      scene.render(this.player, this.camera, this.playerPose(), this.walkGrid);
       this.manifest.set(manifest);
       this.sceneVisible.set(true);
     } catch {
@@ -1030,10 +1030,11 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     }
   }
 
+  /** 畫出玩家、寵物與 NPC，並同步畫面上的名牌位置。 */
   private render(): void {
     const scene = this.scene;
     if (!scene) return;
-    scene.render(this.player, this.camera, this.playerPose());
+    scene.render(this.player, this.camera, this.playerPose(), this.walkGrid);
     const labels = scene.projectLabels(this.player);
     this.hudRef?.updateLabelPositions(labels.npcs, labels.player);
   }
@@ -1042,7 +1043,6 @@ export class TownComponent implements AfterViewInit, OnDestroy {
   private playerPose() {
     return {
       moving: this.moving, direction: directionFromMove(this.facing.x, this.facing.y, this.camera.yaw),
-      facing: this.facing,
     };
   }
 }

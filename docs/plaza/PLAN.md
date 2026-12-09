@@ -14,6 +14,7 @@
 | 行為 | 證據 |
 |---|---|
 | 選定角色後載入 `prontera_plaza` 和外觀資源。場景就緒才收起遮罩。廣場建立時帶入角色當前寵物。 | `build/main-B5fPZH1M.js:1322,5435` 的 `Hf`、`os()`、`new mU`、`world3d.whenReady()`、`setPet()`。 |
+| 寵物依實際位移決定朝向。離角色 46 世界單位後開始追趕，超過 420 時移到角色附近。停下時維持待機。 | `build/main-B5fPZH1M.js:1112,1452` 的 `M1.update`、`Pd`、`QH` 與廣場的行走碰撞回呼。 |
 | 廣場起點為 `roX: 0`、`roZ: 40`。原作用場景單位距離 170 搜尋最近的 NPC。接近後顯示提示，可用空白鍵或 Enter 互動。 | `build/main-B5fPZH1M.js:1322` 的 `g$`、`T0=170`、`Math.hypot`、`this.near.onTalk()`、`lobby-prompt`。 |
 | NPC 註冊資料包含 ID、精靈圖、名稱、互動文案、位置及方向。找不到精靈圖時跳過該 NPC 並記錄提示。 | `build/main-B5fPZH1M.js:1322,5435` 的 `addNpc()`、`sheetInfo()`、`Sprite no extraído`。 |
 | 探險隊長座標為 141、378、方向 0；礦物商人為 475、584、方向 3；寵物管理員為 -250、352、方向 6；造型師為 -475、584、方向 5。 | `build/main-B5fPZH1M.js:5435` 的 `npc_knight`、`npc_vendor`、`npc_petkeeper`、`npc_stylist`。 |
@@ -27,6 +28,7 @@ src/pages/town/
 ├── ui/town.component.ts
 ├── ui/plaza-hud.component.ts
 ├── model/town-engine.ts
+├── model/plaza-pet-patrol.ts
 ├── model/npc-registry.ts
 ├── lib/plaza-scene.ts
 └── index.ts
@@ -92,6 +94,7 @@ interface PlazaSession { characterId: string; mapId: 'prontera_plaza'; nearNpcId
 | 2026-12-08 | 修正角色腳部裁切、走路懸空和紙娃娃對齊。 | 依原作半格地形高度、直立精靈和部件深度。 | [123f600](https://github.com/sugky7302/ro-survivors/commit/123f6004a51629885eb70a60d330649ed693953a) | 已完成 |
 | 2026-12-08 | 地形與精靈畫好才顯示場景。轉場避免閃綠畫面。 | 沿用原作藍色載入背景。 | [8907dd2](https://github.com/sugky7302/ro-survivors/commit/8907dd28770100b987e81fed36b6c87767a305c7) | 已完成 |
 | 2026-12-08 | 把寵物的平常跟隨位置移得更遠。 | 新版廣場與戰鬥使用 80 世界單位的側後方停靠點。受地形阻擋時調整。 | [aa27330](https://github.com/sugky7302/ro-survivors/commit/aa2733074fcc8281f6ed7afdbba80a88d4afe842) | 已完成 |
+| 2026-12-10 | 廣場寵物在角色周圍隨機巡邏。 | 寵物在 60～140 世界單位內選擇可達點，抵達後等待 1.5～4 秒。超過 180 單位時追趕，超過 600 單位時移到角色附近。寵物依自身移動播放動畫。啟用減少動態時在角色附近待機。 | 待提交 | 已實作（第 355 批） |
 | 2026-12-08 | 廣場與 NPC 使用語言 key，維持原有五語系文字。 | 把廣場、商店、寵物管理員、鐵匠與珠寶匠遷移至領域檔。 | [7e8b0d0](https://github.com/sugky7302/ro-survivors/commit/7e8b0d0cacb94b6cf0add5016040d86eb3bb868f) | 已完成（K3） |
 | 2026-12-08 | Esc 每次只關閉最上層視窗或提示。廣場沒有覆蓋層時才開啟設定。 | 沿用原作的關閉優先順序。由原生對話框處理城鎮、NPC 與共用確認框的關閉請求。 | 待提交 | 已實作（第 235 批） |
 | 2026-12-09 | 同步上游 1.3.0 的獵人獵鷹。 | 學會閃電衝擊的獵人會在肩上顯示獵鷹。部件跟隨角色方向及身體動作的頭部錨點。啟用減少動態效果時，獵鷹保持靜止。 | 待提交 | 已實作（第 297 批） |

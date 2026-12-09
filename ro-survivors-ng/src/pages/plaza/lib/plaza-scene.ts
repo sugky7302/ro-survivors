@@ -1,4 +1,3 @@
-import { petFollowPosition } from '@entities/pet';
 import * as THREE from 'three';
 import {
   BILLBOARD_SCALE,
@@ -27,12 +26,14 @@ import {
   type SpriteAsset,
 } from '@shared/lib/assets';
 import type { CharacterLook } from '@entities/character';
+import type { WalkGrid } from '@shared/lib/walk-grid';
 import { PLAZA_MAP_ID, type PlazaNpc } from '../model/npc-registry';
 import { computePlazaCameraPose, type PlazaCameraState } from '../model/plaza-camera';
 import {
   projectWorldPointToScreen,
   type ScreenPoint,
 } from '../model/plaza-labels';
+import { PlazaPetPatrol } from '../model/plaza-pet-patrol';
 import type { PlazaPoint } from '../model/town-engine';
 
 const WORLD_WIDTH = 4096;
@@ -40,6 +41,8 @@ const WORLD_HEIGHT = 4096;
 const DEFAULT_NPC_ORIGIN_Y = 88;
 const NPC_LABEL_MARGIN_PX = 6;
 const PLAYER_LABEL_OFFSET_Y = -6;
+// 原作 M1 的 ZH。寵物以自己的走路動作計時。
+const PET_WALK_CYCLE_MS = 600;
 
 export interface ProjectedPlazaLabels {
   readonly npcs: ReadonlyArray<{ readonly id: string; readonly x: number; readonly y: number; readonly visible: boolean }>;
@@ -79,11 +82,10 @@ export function directionFromMove(moveX: number, moveY: number, yaw = 0): number
   return paperdollDirection(moveX, moveY, yaw);
 }
 
-/** 廣場角色目前的動畫及世界面向。 */
+/** 廣場角色目前的動畫及貼圖方向。 */
 interface PlazaPlayerPose {
   readonly moving: boolean;
   readonly direction: number;
-  readonly facing?: Readonly<{ x: number; y: number }>;
 }
 
 /**
@@ -96,6 +98,8 @@ export class PlazaScene {
   private readonly playerAnimation = new PaperdollAnimationClock();
   private readonly playerLayers: SpriteBillboard[] = [];
   private readonly petBillboard = new SpriteBillboard(document.createElement('canvas'));
+  private readonly petAnimation = new PaperdollAnimationClock();
+  private readonly petPatrol = new PlazaPetPatrol();
   private readonly npcBillboards = new Map<string, SpriteBillboard>();
   private readonly npcOrigins = new Map<string, number>();
   // 直立貼圖每幀會沿視線軸偏移 object3d.position，NPC 的地面座標必須另存，
@@ -195,6 +199,7 @@ export class PlazaScene {
         optionalSprite(falcon ? this.manifest.characters.falcon : undefined),
       ]);
       if (!this.disposed && revision === this.lookRevision) {
+        if (this.appearance?.pet !== petAsset) this.petPatrol.reset();
         this.appearance = { body: bodyAsset, head: headAsset, equipment, pet: petAsset, falcon: falconAsset };
       }
     } catch {
@@ -226,6 +231,7 @@ export class PlazaScene {
     player: PlazaPoint,
     camera: PlazaCameraState,
     pose: PlazaPlayerPose,
+    walkGrid: WalkGrid | null,
   ): void {
     if (this.disposed) return;
     const now = performance.now();
@@ -261,6 +267,7 @@ export class PlazaScene {
       placeUprightBillboard(billboard.object3d, cam, anchor.x, this.terrain?.heightAt(anchor.x, anchor.z) ?? 0, anchor.z, 0);
     }
     this.renderPlayer(player, ground, pose, now);
+    this.renderPet(player, camera.yaw, now, dtSec, walkGrid ?? this.terrain?.walkGrid());
     this.world.render();
   }
 
@@ -300,11 +307,11 @@ export class PlazaScene {
     return { npcs, player: playerPoint };
   }
 
-  /** 依角色動作合成紙娃娃，並在具備寵物時更新其側後方位置。 */
+  /** 依角色動作與鏡頭方向合成紙娃娃。 */
   private renderPlayer(player: PlazaPoint, ground: number, pose: PlazaPlayerPose, now: number): void {
     const appearance = this.appearance;
     if (!appearance) return;
-    const { body, head, equipment, pet, falcon } = appearance;
+    const { body, head, equipment, falcon } = appearance;
     const action = pose.moving ? 'walk' : equipment?.weapon || equipment?.shield ? 'ready' : 'idle';
     const elapsed = this.playerAnimation.elapsed(action, now);
     const tick = paperdollAnimationFrame(body.data, action, pose.direction, elapsed,
@@ -326,17 +333,24 @@ export class PlazaScene {
       placePaperdollBillboard(billboard.object3d, this.world.cameraRef, player.x, ground, player.y, i);
     }
     for (const billboard of this.playerLayers.slice(layers.length)) billboard.object3d.visible = false;
+  }
+
+  /** 依寵物自己的位置與動作擺放貼圖，並將朝向投影至鏡頭。 */
+  private renderPet(player: PlazaPoint, yaw: number, now: number, dtSec: number, grid?: WalkGrid | null): void {
     this.petBillboard.object3d.visible = false;
-    if (pet) {
-      const { x, y } = petFollowPosition(player.x, player.y, pose.facing?.x ?? 1, pose.facing?.y ?? 0);
-      const petAction = pose.moving ? 'walk' : 'idle';
-      const petTick = paperdollAnimationFrame(pet.data, petAction, pose.direction, elapsed);
-      // 先換影格再擺位：換影格會重設縮放，擺位要保留直立的高度補償。
-      this.applyFrame(this.petBillboard, pet, spriteFrame(pet, petAction, pose.direction, petTick));
-      placeUprightBillboard(
-        this.petBillboard.object3d, this.world.cameraRef, x, this.terrain?.heightAt(x, y) ?? ground, y, 0,
-      );
-    }
+    const pet = this.appearance?.pet;
+    if (!pet || !grid) return;
+    const reduced = this.reducedMotion?.matches ?? false;
+    const { position: { x, y }, facing, moving } = this.petPatrol.advance(player, grid, dtSec, reduced);
+    const action = moving ? 'walk' : 'idle';
+    const direction = directionFromMove(facing.x, facing.y, yaw);
+    const elapsed = this.petAnimation.elapsed(action, now);
+    const tick = paperdollAnimationFrame(pet.data, action, direction, elapsed, PET_WALK_CYCLE_MS);
+    // 先換影格再擺位：換影格會重設縮放，擺位要保留直立的高度補償。
+    this.applyFrame(this.petBillboard, pet, spriteFrame(pet, action, direction, tick));
+    placeUprightBillboard(
+      this.petBillboard.object3d, this.world.cameraRef, x, this.terrain?.heightAt(x, y) ?? 0, y, 0,
+    );
   }
 
   resize(width: number, height: number): void {
