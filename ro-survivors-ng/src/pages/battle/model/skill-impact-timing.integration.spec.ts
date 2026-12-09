@@ -11,7 +11,10 @@ import { createRuntimeSkillSlot, executeActiveSkill } from './skill-executor';
 const STEP_MS = 1000 / 60;
 
 /** 限制在單一技能及固定目標，記錄每筆事件的模擬步數。 */
-function skillTimeline(skillId: string, distance = 60, simultaneousColdBolts = false) {
+function skillTimeline(
+  skillId: string, distance = 60,
+  { simultaneousColdBolts = false, displaceAfterFirstArrow = false, additionalTargets = 0 } = {},
+) {
   const character = createCharacter({
     name: 'Timing', job: JobId.Archer, slot: 0, look: DEFAULT_CHARACTER_LOOK, stats: initialStats(),
   }, { id: 'skill-impact-timing', createdAt: 1, characters: [] });
@@ -24,13 +27,21 @@ function skillTimeline(skillId: string, distance = 60, simultaneousColdBolts = f
     isStory: true,
     mapBounds: { width: 2400, height: 2400, spawnX: 1200, spawnY: 1200, isWalkable: () => true },
     testInitialSkills: simultaneousColdBolts ? [] : [skillId],
-    rng: () => 0,
+    // 流星墜落先驗證一次施放。固定抽樣值避免回音插入第一批落點的視窗。
+    rng: () => skillId === 'falling_star' ? 0.45 : 0,
   });
-  if (skillId === 'arrow_rain') {
-    // 普攻與箭雨共用 hit_arrow。此情境只讓箭雨產生命中聲。
+  if (skillId === 'arrow_rain' || skillId === 'double_strafe') {
+    // 弓普攻共用 hit_arrow。只保留待測技能。
     sim['skills'] = sim['skills'].filter((slot) => slot.id === skillId);
   }
-  sim.spawnTestMonster({ defId: 'poring', x: 1200 + distance, y: 1200, hp: 100_000, statuses: { stunMs: 20_000 } });
+  const monsterId = sim.spawnTestMonster({
+    defId: 'poring', x: 1200 + distance, y: 1200, hp: 100_000, statuses: { stunMs: 20_000 },
+  });
+  for (let i = 0; i < additionalTargets; i++) {
+    sim.spawnTestMonster({
+      defId: 'poring', x: 1200 + distance, y: 1200 + (i + 1) * 35, hp: 100_000, statuses: { stunMs: 20_000 },
+    });
+  }
   if (simultaneousColdBolts) {
     const host = sim['buildSkillHost'](sim['getBuffSnapshot']());
     const singleTargetHost = { ...host, findRandomEnemies: (_count: number, reach: number) => host.findRandomEnemies(1, reach) };
@@ -45,6 +56,10 @@ function skillTimeline(skillId: string, distance = 60, simultaneousColdBolts = f
     const state = sim.step(STEP_MS, { moveX: 0, moveY: 0 });
     if (resolutionStep === undefined && state.damageLog.some((entry) => entry.skillId === skillId)) {
       resolutionStep = step;
+      if (displaceAfterFirstArrow) {
+        const target = sim['monsters'].find((monster) => monster.id === monsterId)!;
+        target.y += 100;
+      }
     }
     for (const event of sim.drainEvents()) timeline.push({ step, event });
   }
@@ -198,7 +213,7 @@ describe('技能出手與命中時序', () => {
   );
 
   it('冰箭術同一步每次命中保留拳擊聲，冰聲只播一次', () => {
-    const { timeline, resolutionStep } = skillTimeline('coldbolt', 60, true);
+    const { timeline, resolutionStep } = skillTimeline('coldbolt', 60, { simultaneousColdBolts: true });
     const sounds = timeline.flatMap(({ step, event }) =>
       step === resolutionStep && event.type === 'sfx' ? [event] : [],
     );
@@ -210,18 +225,63 @@ describe('技能出手與命中時序', () => {
     })));
   });
 
-  it('雙重箭即使在近距離也於發射後碰撞，距離增加時命中較晚', () => {
-    /** 回傳指定距離的實際飛行步數。 */
-    const flightSteps = (distance: number): number => {
-      const { timeline, resolutionStep } = skillTimeline('double_strafe', distance);
-      const release = timeline.find(({ event }) => event.type === 'skill_cast' && event.skillId === 'double_strafe');
-      expect(release).toBeDefined();
-      expect(resolutionStep).toBeDefined();
-      return resolutionStep! - release!.step;
-    };
+  it.each([10, 150])('二連矢在距離 %s 逐發出手及命中', (distance) => {
+    const id = 'double_strafe';
+    const { timeline } = skillTimeline(id, distance);
+    const release = timeline.find(({ event }) => event.type === 'skill_cast' && event.skillId === id);
+    expect(release).toBeDefined();
+    const first = timeline.filter(({ step }) => step >= release!.step && step <= release!.step + 12);
+    expect(first.filter(({ event }) => event.type === 'fx' && event.fx.startsWith('fx_double_strafe_'))
+      .map(({ step }) => step - release!.step)).toEqual([0, 3]);
+    expect(first.filter(({ event }) => event.type === 'damage' && event.skillId === id)
+      .map(({ step }) => step - release!.step)).toEqual([8, 11]);
+    expect(first.filter(({ event }) => event.type === 'sfx' && event.sound === 'hit_arrow')
+      .map(({ step }) => step - release!.step)).toEqual([8, 11]);
+  });
 
-    const close = flightSteps(10);
-    expect(close).toBe(1);
-    expect(flightSteps(150)).toBeGreaterThan(close);
+  it('目標在二連矢首發命中後離開落點，第二發落空且保持靜音', () => {
+    const id = 'double_strafe';
+    const { timeline, resolutionStep } = skillTimeline(id, 150, { displaceAfterFirstArrow: true });
+    expect(resolutionStep).toBeDefined();
+    const firstVolley = timeline.filter(({ step }) => step <= resolutionStep! + 4);
+    expect(firstVolley.filter(({ event }) => event.type === 'fx' && event.fx.startsWith('fx_double_strafe_'))).toHaveLength(2);
+    expect(firstVolley.filter(({ event }) => event.type === 'damage' && event.skillId === id)).toHaveLength(1);
+    expect(firstVolley.filter(({ event }) => event.type === 'sfx' && event.sound === 'hit_arrow')).toHaveLength(1);
+  });
+
+  it('手推車衝刺 260 ms 後顯示終點塵土', () => {
+    const { timeline } = skillTimeline('cart_rush');
+    const start = timeline.find(({ event }) => event.type === 'fx' && event.fx === 'fx_cart_rush_travel');
+    const end = timeline.find(({ event }) => event.type === 'fx' && event.fx === 'fx_cart_rush_end');
+    expect(start?.event).toMatchObject({ durationMs: 260 });
+    expect(end?.step).toBe(start!.step + 16);
+  });
+
+  it('流星墜落在出手時鎖定各個目標，落點同一步命中', () => {
+    const id = 'falling_star';
+    const { timeline } = skillTimeline(id, 75, { additionalTargets: 2 });
+    const release = timeline.find(({ event }) => event.type === 'skill_cast' && event.skillId === id)!;
+    const firstCast = timeline.filter(({ step }) => step >= release.step && step <= release.step + 24);
+    expect(firstCast.filter(({ event }) => event.type === 'fx' && event.fx === 'fx_falling_star_cast').map(({ step }) => step))
+      .toEqual([release.step, release.step, release.step]);
+    expect(firstCast.filter(({ event }) => event.type === 'damage' && event.skillId === id).map(({ step }) => step))
+      .toEqual([release.step + 24, release.step + 24, release.step + 24]);
+  });
+
+  it.each([
+    ['earth_spike', 'fx_earth_spike', 'ef_hit4', 12],
+    ['falling_star', 'fx_falling_star_cast', 'meteor', 24],
+    ['esma', 'fx_esma_cast', 'ef_soulstrike', 15],
+  ] as const)('%s 在出手特效後才結算傷害', (id, fx, cast, delay) => {
+    const { timeline } = skillTimeline(id);
+    const release = timeline.find(({ event }) => event.type === 'skill_cast' && event.skillId === id);
+    const launch = timeline.find(({ event }) => event.type === 'fx' && event.fx === fx);
+    const hit = timeline.find(({ event }) => event.type === 'damage' && event.skillId === id);
+    expect(launch?.step).toBe(release?.step);
+    expect(launch).toBeDefined();
+    expect(hit?.step).toBe(launch!.step + delay);
+    expect(timeline.find(({ event }) => event.type === 'sfx' && event.sound === cast)?.step).toBe(launch!.step);
+    expect(timeline.find(({ step, event }) => step >= launch!.step && event.type === 'sfx' && event.sound === 'ef_hit2')?.step)
+      .toBe(hit!.step);
   });
 });

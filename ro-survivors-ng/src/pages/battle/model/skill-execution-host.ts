@@ -106,6 +106,7 @@ export interface SkillExecutionHost {
     readonly fromY: number;
   }): void;
 
+  /** 加入實體投射物，從發射後的模擬步開始移動及碰撞。 */
   spawnProjectile(params: {
     readonly hitContext?: SkillHitContext;
     readonly skillId: string;
@@ -121,6 +122,8 @@ export interface SkillExecutionHost {
     readonly element: string;
     readonly fx: string;
     readonly hitFlags?: SkillHitFlags;
+    /** 一次盾擊以首面盾牌播放發射及消失回饋。 */
+    readonly leadShield?: boolean;
     readonly returning?: boolean;
   }): void;
 

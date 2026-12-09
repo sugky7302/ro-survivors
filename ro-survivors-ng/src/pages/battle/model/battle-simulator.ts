@@ -2831,7 +2831,6 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
   /** 建立技能執行所需的戰鬥動作，並將音效送入同一場戰鬥的事件佇列。 */
   private buildSkillHost(buffs: ActiveBuffSnapshot): SkillExecutionHost {
-    let firstShield: RuntimeProjectile | undefined;
     return {
       playerX: this.playerX,
       playerY: this.playerY,
@@ -2937,10 +2936,17 @@ export class DefaultBattleSimulator implements BattleSimulator {
           hitFlags: p.hitFlags,
           hitContext: p.hitContext,
           returning: p.returning,
+          shakeOnShieldEnd: p.leadShield,
           hitIds: new Set<number>(),
         };
         this.projectiles.push(projectile);
-        if (p.skillId === 'shield_bash') firstShield ??= projectile;
+        if (p.leadShield) {
+          this.emitShake(180, 6);
+          this.events.push(
+            { type: 'fx', x: p.x, y: p.y, radius: p.radius, fx: 'fx_shield_bash_launch', durationMs: 380 },
+            { type: 'sfx', sound: 'ef_magnumbreak', volume: skillCastVolume('ef_magnumbreak', 0.35), limit: 2 },
+          );
+        }
       },
 
       spawnZone: (z) => {
@@ -2980,12 +2986,6 @@ export class DefaultBattleSimulator implements BattleSimulator {
         this.shield = Math.max(this.shield, amount);
       },
       emitSkillCast: (skillId, dirX, dirY, isCast) => {
-        // Shield Bash 的原作模型只讓第 0 發在發射和消失時震動。
-        if (skillId === 'shield_bash' && firstShield) {
-          firstShield.shakeOnShieldEnd = true;
-          firstShield = undefined;
-          this.emitShake(180, 6);
-        }
         if (skillId === 'enlarge_weight') this.emitShake(200, 6);
         if (skillId === 'demoralizing_shout' || (skillId === 'crazy_uproar' && this.deityRankFor(skillId) > 0)) {
           this.emitShake(180, 3);
@@ -3414,6 +3414,13 @@ export class DefaultBattleSimulator implements BattleSimulator {
             undefined, p.part);
           return;
         }
+        if (p.skillId === 'hindsight' && p.element) {
+          const cast = HINDSIGHT_BOLT_AUDIO[p.element]?.cast;
+          if (cast) this.events.push(
+            { type: 'fx', x: target.x, y: target.y, radius: 42, fx: `fx_hindsight_${p.element}`, durationMs: 400 },
+            { type: 'sfx', sound: cast, volume: skillCastVolume(cast, 0.3), limit: 3 },
+          );
+        }
         this.damageMonsterWithPipeline({
           monster: target,
           rawDamage: p.amount,
@@ -3800,8 +3807,6 @@ export class DefaultBattleSimulator implements BattleSimulator {
     });
 
     if (result.amount <= 0) return;
-    const hindsightCast = params.skillId === 'hindsight' ? HINDSIGHT_BOLT_AUDIO[params.element]?.cast : undefined;
-    if (hindsightCast) this.events.push({ type: 'sfx', sound: hindsightCast, volume: skillCastVolume(hindsightCast, 0.3), limit: 3 });
     const soundOverride = params.hitFlags?.['sound'] ?? ACTIVE_SKILL_SPECS[params.skillId]?.hit?.['sound'];
     const hitSound = battleSkillHitSound(params.skillId, Math.floor(this.elapsedMs) + monster.id,
       typeof soundOverride === 'string' ? soundOverride : undefined, params.element, params.part);
@@ -4212,7 +4217,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       p.y += p.vy * travelSec;
 
       if (p.ttlMs <= 0 && !p.carry) {
-        if (p.shakeOnShieldEnd) this.emitShake(120, 4);
+        if (p.shakeOnShieldEnd) this.emitShieldEnd(p);
         this.projectiles.splice(i, 1);
         continue;
       }
@@ -4263,6 +4268,12 @@ export class DefaultBattleSimulator implements BattleSimulator {
           fromX: p.x,
           fromY: p.y,
         });
+        if (p.skillId === 'arrow_repel') {
+          this.events.push({
+            type: 'fx', x: m.x, y: m.y, radius: 40, fx: 'fx_arrow_repel_hit', durationMs: 220,
+            targetX: m.x + p.vx * 0.12, targetY: m.y + p.vy * 0.12,
+          });
+        }
         if (p.pierceLeft <= 0) {
           consumed = true;
           break;
@@ -4272,10 +4283,19 @@ export class DefaultBattleSimulator implements BattleSimulator {
       const expired = consumed || p.ttlMs <= 0;
       if (p.carry) this.updateProjectileCarry(p, p.carry, expired);
       if (expired) {
-        if (p.shakeOnShieldEnd) this.emitShake(120, 4);
+        if (p.shakeOnShieldEnd) this.emitShieldEnd(p);
         this.projectiles.splice(i, 1);
       }
     }
+  }
+
+  /** 首面盾牌消失時回報原作終點震動、塵土與敲擊聲。 */
+  private emitShieldEnd(projectile: RuntimeProjectile): void {
+    this.emitShake(120, 4);
+    this.events.push(
+      { type: 'fx', x: projectile.x, y: projectile.y, radius: projectile.radius, fx: 'fx_shield_bash_end', durationMs: 380 },
+      { type: 'sfx', sound: 'ef_hit2', volume: skillHitVolume('ef_hit2'), limit: 3 },
+    );
   }
 
   /** main Co.dragCarried、Co.vortexGather、Co.vortexCarry。 */

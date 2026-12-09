@@ -255,10 +255,10 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
   });
 
   it.each([
-    [0.15, 'ef_firearrow', ['ef_firehit'], 3],
-    [0.45, 'ef_icearrow1', ['hit_fist3'], 4],
-    [0.85, 'ef_lightbolt', ['hit_fist1', 'hit_fist2', 'hit_fist3'], 4],
-  ] as const)('自動念咒抽到 %s 時播放對應的元素出手聲與命中聲', (elementRoll, cast, variants, limit) => {
+    [0.15, 'fire', 'ef_firearrow', ['ef_firehit'], 3],
+    [0.45, 'water', 'ef_icearrow1', ['hit_fist3'], 4],
+    [0.85, 'wind', 'ef_lightbolt', ['hit_fist1', 'hit_fist2', 'hit_fist3'], 4],
+  ] as const)('自動念咒抽到 %s 時播放對應的元素出手聲與命中聲', (elementRoll, element, cast, variants, limit) => {
     let random = 0.15;
     const { sim } = startBattle('hindsight', 1, COOLDOWN_CARD, () => random);
     addTarget(sim, 45);
@@ -276,7 +276,11 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
     expect(step(sim, 5)).not.toContainEqual(castEvent);
     const hit = step(sim, 1);
     expect(hitAmounts(hit, 'hindsight')).toHaveLength(1);
-    expect(hit).toContainEqual(castEvent);
+    const launch = hit.findIndex((event) => event.type === 'fx' && event.fx === `fx_hindsight_${element}`);
+    const damage = hit.findIndex((event) => event.type === 'damage' && event.skillId === 'hindsight');
+    expect(launch).toBeGreaterThanOrEqual(0);
+    expect(damage).toBeGreaterThan(launch);
+    expect(hit[launch + 1]).toEqual(castEvent);
     expect(hit).toContainEqual({
       type: 'sfx',
       sound: expect.stringMatching(new RegExp('^(' + variants.join('|') + ')$')),
@@ -384,7 +388,7 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
     const { sim, config, stats } = startBattle(id, rank);
     addTarget(sim, 90);
     const events = step(sim, 17);
-    const pulse = events.find((event) => event.type === 'fx' && event.fx === 'fx_sword_dance');
+    const pulse = events.find((event) => event.type === 'fx' && event.fx === 'fx_sword_dance_cast');
     expect(pulse?.type === 'fx' ? pulse.radius : undefined).toBeCloseTo(skillLevelValue(id, 'radius', 1)! * stats.areaMult);
     expect(hitAmounts(events, id)).toEqual([expectedDamage(id, config)]);
   });

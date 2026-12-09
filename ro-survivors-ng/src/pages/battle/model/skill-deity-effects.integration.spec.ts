@@ -309,7 +309,14 @@ describe('戰鬥神祇技能效果', () => {
 
   it('Shield Bash 的盾牌同時射向環形上的各個方向', () => {
     const sim = battle('shield_bash');
-    const launch = advance(sim, 400);
+    const charge = advance(sim, 400);
+    expect(charge).toContainEqual(expect.objectContaining({ type: 'fx', fx: 'fx_shield_bash_form', durationMs: 500 }));
+    expect(sim.getState().projectiles.filter((projectile) => projectile.skillId === 'shield_bash')).toHaveLength(0);
+
+    const launch = advance(sim, 500);
+    expect(launch).toContainEqual(expect.objectContaining({ type: 'fx', fx: 'fx_shield_bash_launch' }));
+    expect(launch).toContainEqual(expect.objectContaining({ type: 'sfx', sound: 'ef_shieldpress' }));
+    expect(launch).toContainEqual(expect.objectContaining({ type: 'sfx', sound: 'ef_magnumbreak' }));
     const shields = sim.getState().projectiles.filter((projectile) => projectile.skillId === 'shield_bash');
     expect(shields.length).toBeGreaterThan(1);
     expect(shields.reduce((sum, projectile) => sum + projectile.vx, 0)).toBeCloseTo(0);
@@ -317,6 +324,8 @@ describe('戰鬥神祇技能效果', () => {
     expect(launch.filter((event) => event.type === 'shake')).toEqual([{ type: 'shake', durationMs: 180, magnitude: 6 }]);
     const end = advance(sim, 600);
     expect(end.filter((event) => event.type === 'shake')).toEqual([{ type: 'shake', durationMs: 120, magnitude: 4 }]);
+    expect(end).toContainEqual(expect.objectContaining({ type: 'fx', fx: 'fx_shield_bash_end' }));
+    expect(end).toContainEqual(expect.objectContaining({ type: 'sfx', sound: 'ef_hit2' }));
   });
 
   it('Endure 的 Bastion 吸收受擊傷害，到期後反擊並免費施放兩種技能', () => {
@@ -560,12 +569,12 @@ describe('玩家技能的震動分段', () => {
     enemy(sim, 120);
     enemy(sim, 150, { isT3Unit: true });
     enemy(sim, 180, { tier: 'mini' });
-    const events = timeline(sim, 1100);
+    const events = timeline(sim, 1700);
     const cast = events.find(({ event }) => event.type === 'skill_cast' && event.skillId === 'shield_bash')!;
     expect(events.filter(({ event }) => event.type === 'shake')).toEqual([
-      { at: cast.at, event: { type: 'shake', durationMs: 180, magnitude: 6 } },
-      { at: cast.at + 560 + STEP_MS, event: { type: 'shake', durationMs: 160, magnitude: 5 } },
-      { at: cast.at + 560 + STEP_MS, event: { type: 'shake', durationMs: 120, magnitude: 4 } },
+      { at: cast.at + 500, event: { type: 'shake', durationMs: 180, magnitude: 6 } },
+      { at: cast.at + 1060 + STEP_MS, event: { type: 'shake', durationMs: 160, magnitude: 5 } },
+      { at: cast.at + 1060 + STEP_MS, event: { type: 'shake', durationMs: 120, magnitude: 4 } },
     ]);
     expect(events.filter(({ event }) => event.type === 'damage' && event.part === 'Aplastamiento (talento)'))
       .toHaveLength(2);

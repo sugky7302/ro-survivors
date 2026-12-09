@@ -797,6 +797,8 @@ export class BattleScene {
       this.world.cameraRef, player.x, ground, player.y, deltaMs);
     this.renderMonsters(visibleState, now, timestamp, reducedMotion);
     this.mageVisuals.syncFrozenMonsters(visibleState.monsters, this.fxOpacity);
+    this.mageVisuals.updatePlayerPoint(player);
+    this.mageVisuals.syncSkillProjectiles(visibleState.projectiles, this.fxOpacity);
     this.renderProjectiles(visibleState);
     const skillVisualDt = visibleState.phase === BattlePhase.Running ? dtSec * 1000 : 0;
     if (cinematicPlayer || player.dead) this.castVisuals.clear();
@@ -804,6 +806,7 @@ export class BattleScene {
     this.mapTorches?.render(this.terrain?.firePoints ?? [], player, this.world.cameraRef, skillVisualDt, this.fxOpacity);
     this.mageVisuals.syncWalls(visibleState.zones, skillVisualDt, this.fxOpacity);
     this.mageVisuals.syncSightOrbs(visibleState.zones, this.fxOpacity);
+    this.mageVisuals.syncSkillZones(visibleState.zones, this.fxOpacity);
     this.renderZones(visibleState);
     this.renderVending(visibleState);
     this.renderPickups(visibleState, deaths, now, reducedMotion);
@@ -1442,9 +1445,11 @@ export class BattleScene {
     if (sound) this.playNativeMonsterSound?.(sound);
   }
 
+  /** 在專用模型缺席時，繪製投射物的共用外觀並回收已消失的網格。 */
   private renderProjectiles(state: BattleState): void {
     const seen = new Set<number>();
     for (const projectile of state.projectiles) {
+      if (this.mageVisuals.hasSkillProjectile(projectile.id)) continue;
       seen.add(projectile.id);
       const rod = projectile.skillId === 'atk_rod' && projectile.owner === 'player';
       let mesh = this.projectileMeshes.get(projectile.id);
@@ -1488,7 +1493,8 @@ export class BattleScene {
   private renderZones(state: BattleState): void {
     const seen = new Set<number>();
     for (const zone of state.zones) {
-      if (this.mageVisuals.hasWall(zone.id) || this.mageVisuals.hasSightOrb(zone.id)) continue;
+      if (this.mageVisuals.hasWall(zone.id) || this.mageVisuals.hasSightOrb(zone.id)
+        || this.mageVisuals.hasSkillZone(zone.id)) continue;
       seen.add(zone.id);
       let mesh = this.zoneMeshes.get(zone.id);
       if (!mesh) {

@@ -680,6 +680,7 @@ function executeDedicatedSkill(
         }, healAmount, deityRank);
       }
       host.emitFx(host.playerX, host.playerY, r, 'fx_heal', 500);
+      host.emitFx(host.playerX, host.playerY, r, 'fx_heal_column', 1500);
       host.emitSfx('heal', skillCastVolume('heal'));
       return true;
     }
@@ -841,7 +842,10 @@ function executeDedicatedSkill(
           });
         }
       }
+      const cartEnd = { x: host.playerX + host.facingX * 280, y: host.playerY + host.facingY * 280 };
       host.emitFx(host.playerX, host.playerY, 110, 'fx_cart_rush', 500);
+      host.emitFx(host.playerX, host.playerY, 75, 'fx_cart_rush_travel', 260, cartEnd);
+      host.scheduleAction(260, () => host.emitFx(cartEnd.x, cartEnd.y, 80, 'fx_cart_rush_end', 400));
       return true;
     }
 
@@ -2099,6 +2103,61 @@ function withForgeSkillEvents(
   };
 }
 
+/** 依原作 c8 逐發確認落點；目標離開發射時的落點超過 60 單位便落空。 */
+function executeDoubleStrafe(
+  host: SkillExecutionHost, slot: RuntimeSkillSlot, spec: ActiveSkillSpec,
+  eff: ReturnType<typeof computeEffectiveSkillMod>, reach: number, rawDamage: number,
+  hitFlags: SkillHitFlags, deityRank: number, targetOverride?: SkillTargetRef,
+): boolean {
+  const targets = targetOverride ? [targetOverride] : host.findNearestEnemies(Math.max(1, 1 + eff.targetsBonus), reach);
+  const first = targets[0];
+  if (!first) return false;
+  const angle = Math.atan2(first.y - host.playerY, first.x - host.playerX);
+  host.emitSkillCast(spec.id, Math.cos(angle), Math.sin(angle), !slot.isBasic);
+  const flightMs = 130 / Math.max(0.01, host.stats.projSpeedMult * (1 + eff.speedBonus));
+  if (deityRank > 0) {
+    fireSharpStrafe(host, targets, rawDamage, hitFlags, flightMs);
+    return true;
+  }
+
+  const counts = effectiveProjectileCounts(spec, host.stats, eff);
+  const damage = rawDamage * (counts.native / counts.total);
+  for (let index = 0; index < counts.total; index++) {
+    const launch = () => {
+      const origin = host.readPlayerPosition?.() ?? { x: host.playerX, y: host.playerY };
+      const hitContext: SkillHitContext | undefined = index >= counts.native ? { suppressEquipmentProcs: true } : undefined;
+      const aimed = new Set<number>();
+      for (const [targetIndex, target] of targets.entries()) {
+        const current = host.findEnemyById ? host.findEnemyById(target.id) : target;
+        const aim = current ?? host.findNearestEnemies(targets.length, reach).find((enemy) => !aimed.has(enemy.id));
+        if (!aim || aimed.has(aim.id)) continue;
+        aimed.add(aim.id);
+        const fx = (index + targetIndex) % 2 === 0 ? 'fx_double_strafe_left' : 'fx_double_strafe_right';
+        host.emitFx(origin.x, origin.y, 0, fx, flightMs, aim);
+        host.scheduleAction(flightMs, () => {
+          const hit = host.findEnemyById ? host.findEnemyById(aim.id) : aim;
+          if (!hit || Math.hypot(hit.x - aim.x, hit.y - aim.y) > 60) return;
+          host.dealDirectDamage({
+            targetId: hit.id, rawDamage: damage, skillId: spec.id, isBasic: slot.isBasic,
+            element: spec.element, hitFlags, hitContext, fromX: origin.x, fromY: origin.y,
+          });
+        });
+      }
+    };
+    if (index === 0) launch();
+    else host.scheduleAction(index * 50, launch);
+  }
+  return true;
+}
+
+/** 原作 kt 從出手特效到命中判定的時間。 */
+const DELAYED_MULTI_SKILLS: Readonly<Partial<Record<string, number>>> = {
+  holy_light: HOLY_LIGHT_IMPACT_MS,
+  earth_spike: 200,
+  falling_star: 400,
+  esma: 250,
+};
+
 /** 執行單一技能（涵蓋全部 168 主動／普攻技能，先檢查專屬行為再走 8 種原型標準管線） */
 export function executeActiveSkill(
   slot: RuntimeSkillSlot,
@@ -2360,6 +2419,12 @@ export function executeActiveSkill(
         host.emitFx(centerX, centerY, waveBaseRadius, zenyAdvance ? 'fx_zeny_advance' : 'fx_zeny_rain_cast',
           firstHitMs + hits * hitDelayMs);
       }
+      if (spec.id === 'magnum') {
+        host.emitFx(centerX, centerY, waveBaseRadius, 'fx_magnum_cast', 750,
+          { x: centerX + host.facingX, y: centerY + host.facingY });
+      } else if (spec.id === 'sword_dance') {
+        host.emitFx(centerX, centerY, waveBaseRadius, 'fx_sword_dance_cast', (hits - 1) * hitDelayMs + 700);
+      }
       if (deityRank > 0) {
         if (spec.id === 'magnum') {
           // @2969407：ru.buff=5。後續攻擊點燃目標。
@@ -2393,7 +2458,7 @@ export function executeActiveSkill(
           : spec.id === 'poison_bomb' ? 'ef_venomsplasher'
           : spec.id === 'cart_revolution' ? 'ef_magnumbreak' : undefined;
         if (impactSound) host.emitSfx(impactSound, skillHitVolume(impactSound), 3);
-        if (!thunderstorm) {
+        if (!thunderstorm && spec.id !== 'sword_dance') {
           host.emitFx(waveX, waveY, waveRadius, zenyAdvance ? 'fx_zeny_advance_pulse' : `fx_${spec.id}`, 450);
         }
         const waveDmg = rawDamage * (waveIdx === 0 ? 1 : spec.repeatHit ?? 1) * (greaterFan ? 1.3 : 1);
@@ -2509,16 +2574,8 @@ export function executeActiveSkill(
 
     case SkillType.Projectile: {
       const reach = directSkillReach(spec, host, range, eff.reachFactor);
-      if (spec.id === 'double_strafe' && deityRank > 0) {
-        const targets = host.findNearestEnemies(Math.max(1, 1 + eff.targetsBonus), reach);
-        const target = targets[0];
-        if (!target) return false;
-        fireSharpStrafe(host, targets, rawDamage, hitFlags,
-          130 / Math.max(0.01, host.stats.projSpeedMult * (1 + eff.speedBonus)));
-        const angle = Math.atan2(target.y - host.playerY, target.x - host.playerX);
-        host.emitSkillCast(spec.id, Math.cos(angle), Math.sin(angle), true);
-        if (spec.sound) host.emitSfx(spec.sound, skillCastVolume(spec.sound, 0.4));
-        return true;
+      if (spec.id === 'double_strafe') {
+        return executeDoubleStrafe(host, slot, spec, eff, reach, rawDamage, hitFlags, deityRank, targetOverride);
       }
       const target = host.findNearestEnemy(reach);
       if (!target && !aimOverride && !(spec.id === 'shield_bash' && deityRank > 0)) return false;
@@ -2539,16 +2596,25 @@ export function executeActiveSkill(
       const shieldRing = spec.id === 'shield_bash' && deityRank > 0;
       const projectileCount = shieldRing ? totalCount * Math.max(1, 1 + eff.targetsBonus) : totalCount;
       const staggerMs = reg?.stagger ? Math.round(reg.stagger * 1000) : 0;
+      const shieldWindupMs = spec.id === 'shield_bash' ? 500 : 0;
+      if (shieldWindupMs > 0) host.emitSkillCast(spec.id, Math.cos(baseAngle), Math.sin(baseAngle), !slot.isBasic);
 
       for (let i = 0; i < projectileCount; i++) {
         const offset = totalCount === 1 ? 0 : (i - (totalCount - 1) / 2) * spread;
         const angle = shieldRing ? i / projectileCount * Math.PI * 2 : baseAngle + offset;
+        if (shieldWindupMs > 0) {
+          host.emitFx(host.playerX, host.playerY, projectileRadius, 'fx_shield_bash_form', shieldWindupMs,
+            { x: host.playerX + Math.cos(angle) * 60, y: host.playerY + Math.sin(angle) * 60 });
+        }
         const launch = (): void => {
+          const start = { x: host.playerX, y: host.playerY };
+          const origin = shieldWindupMs > 0 ? host.readPlayerPosition?.() ?? start : start;
           host.spawnProjectile({
             skillId: spec.id,
             isBasic: slot.isBasic,
-            x: host.playerX,
-            y: host.playerY,
+            x: origin.x + (shieldWindupMs > 0 ? 48 * Math.cos(angle) : 0),
+            y: origin.y + (shieldWindupMs > 0 ? 48 * Math.sin(angle) : 0),
+            ...(shieldWindupMs > 0 && { leadShield: i === 0 }),
             vx: Math.cos(angle) * speed,
             vy: Math.sin(angle) * speed,
             radius: projectileRadius,
@@ -2560,13 +2626,17 @@ export function executeActiveSkill(
             fx: `fx_${spec.id}`,
             hitFlags,
           });
+          if (shieldWindupMs > 0 && spec.sound) host.emitSfx(spec.sound, skillCastVolume(spec.sound, 0.35), 3);
         };
-        if (shieldRing || i === 0 || staggerMs <= 0) launch();
-        else host.scheduleAction(staggerMs * i, launch);
+        const delay = shieldWindupMs + (shieldRing ? 0 : i * staggerMs);
+        if (delay <= 0) launch();
+        else host.scheduleAction(delay, launch);
       }
 
-      host.emitSkillCast(spec.id, Math.cos(baseAngle), Math.sin(baseAngle), !slot.isBasic);
-      if (spec.sound) host.emitSfx(spec.sound, skillCastVolume(spec.sound, 0.4));
+      if (shieldWindupMs === 0) {
+        host.emitSkillCast(spec.id, Math.cos(baseAngle), Math.sin(baseAngle), !slot.isBasic);
+        if (spec.sound) host.emitSfx(spec.sound, skillCastVolume(spec.sound, 0.4));
+      }
       return true;
     }
 
@@ -2581,8 +2651,11 @@ export function executeActiveSkill(
 
       const isElementBolt = ELEMENT_BOLT_SKILLS.has(spec.id);
       const holyLight = spec.id === 'holy_light';
+      const delayMs = DELAYED_MULTI_SKILLS[spec.id];
       const flightMs = isElementBolt ? ELEMENT_BOLT_FLIGHT_MS
-        : spec.id === 'soul_strike' ? SOUL_STRIKE_FLIGHT_MS : holyLight ? HOLY_LIGHT_IMPACT_MS : 0;
+        : spec.id === 'soul_strike' ? SOUL_STRIKE_FLIGHT_MS : delayMs ?? 0;
+      // 原作 kt 以每個已選目標的段序號安排出手。神聖之光保留既有目標排程。
+      const groupedFlight = flightMs > 0 && !holyLight;
       const gapMs = isElementBolt ? ELEMENT_BOLT_BURST_GAP_MS : Math.round((spec.burstGap ?? 0.15) * 1000);
       const first = pool[0]!;
       const dx = first.x - host.playerX;
@@ -2593,7 +2666,7 @@ export function executeActiveSkill(
       const coldBolt = spec.id === 'coldbolt';
       const lightningBolt = spec.id === 'lightning';
       const castIndex = slot.casts;
-      const strikeCount = (flightMs > 0 && !holyLight ? pool.length : targetOverride ? 1 : totalTargets) * burst;
+      const strikeCount = (groupedFlight ? pool.length : targetOverride ? 1 : totalTargets) * burst;
 
       host.emitSkillCast(spec.id, dx / len, dy / len, true);
       // 原作雷擊聲在落地播放。新版把它當作出手聲，命中仍播放撞擊變體。
@@ -2625,7 +2698,8 @@ export function executeActiveSkill(
             );
           }
           if (flightMs > 0) {
-            const launchFx = lightningBolt ? 'fx_lightning_cloud' : holyLight ? 'fx_holy_light_cast' : `fx_${spec.id}`;
+            const launchFx = lightningBolt ? 'fx_lightning_cloud'
+              : holyLight || spec.id === 'falling_star' || spec.id === 'esma' ? `fx_${spec.id}_cast` : `fx_${spec.id}`;
             host.emitFx(aim.x, aim.y, holyLight ? (spec.splash ?? 80) : 40, launchFx, flightMs);
           }
 
@@ -2645,7 +2719,7 @@ export function executeActiveSkill(
               fromX: host.playerX,
               fromY: host.playerY,
             });
-            if (flightMs === 0 || holyLight) host.emitFx(hit.x, hit.y, 40, `fx_${spec.id}`, 300);
+            if (flightMs === 0 || holyLight || spec.id === 'falling_star') host.emitFx(hit.x, hit.y, 40, `fx_${spec.id}`, 300);
             if (spec.id === 'holy_light' && deityRank > 0) {
               scheduleJudex(host, {
                 x: hit.x, y: hit.y, radius: (spec.splash ?? 80) * host.stats.areaMult * eff.areaFactor,
@@ -2657,7 +2731,7 @@ export function executeActiveSkill(
           else impact();
         };
         const targetDelay = isElementBolt ? elementBoltTargetDelay(castIndex, target.id, targetIndex, pool.length) : 0;
-        const delay = targetDelay + (flightMs > 0 && !holyLight ? i % burst : i) * gapMs;
+        const delay = targetDelay + (groupedFlight ? i % burst : i) * gapMs;
         if (delay <= 0) strike();
         else host.scheduleAction(delay, strike);
       }

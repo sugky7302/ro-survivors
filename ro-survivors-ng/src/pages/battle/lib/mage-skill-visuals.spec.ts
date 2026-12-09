@@ -295,3 +295,134 @@ it('箭雨風暴的命中效果使用原作透鏡貼圖', () => {
   expect(load.mock.calls.map(([url]) => url)).toEqual(['assets/fxtex/tex_lens1.png', 'assets/fxtex/tex_lens2.png']);
   effects.dispose();
 });
+
+it('二連矢兩發沿相反曲線飛行，並使用原作箭圖集', async () => {
+  const group = new THREE.Group();
+  const manifest = { sprites: { fx_arrow: 'sprites/fx_arrow.json' } } as unknown as AssetManifest;
+  const image = document.createElement('canvas');
+  const load = vi.spyOn(sharedSpriteLoader, 'load').mockResolvedValue({
+    image, data: { actions: {}, frames: [[0, 0, 8, 8, 4, 4], [0, 0, 8, 8, 4, 4], [0, 0, 30, 8, 15, 4]] },
+  });
+  const visuals = new MageSkillVisuals(group, manifest, () => 0, new THREE.PerspectiveCamera());
+  await Promise.resolve();
+  await Promise.resolve();
+  const source = { x: 0, y: 0 };
+  const event = { type: 'fx', ...source, radius: 0, targetX: 150, targetY: 0, durationMs: 130 } as const;
+  visuals.add({ ...event, fx: 'fx_double_strafe_left' }, source);
+  visuals.add({ ...event, fx: 'fx_double_strafe_right' }, source);
+  visuals.update(65, 1);
+  visuals.update(0, 1);
+  const [left, right] = group.children;
+  expect(load).toHaveBeenCalledWith('sprites/fx_arrow.json', 0, 'assets/');
+  expect(left?.position.x).toBe(75);
+  expect(right?.position.x).toBe(75);
+  expect(left!.position.z).toBeLessThan(0);
+  expect(right!.position.z).toBeGreaterThan(0);
+  visuals.dispose();
+});
+
+it('盾牌衝擊成形時，即使角色橫向施放仍看得到盾面', () => {
+  const group = new THREE.Group();
+  const camera = new THREE.PerspectiveCamera();
+  camera.position.set(60, 140, 300);
+  const visuals = new MageSkillVisuals(group, { fxTextures: {} } as AssetManifest, () => 0, camera);
+  const player = { x: 0, y: 0 };
+  visuals.add({ type: 'fx', ...player, radius: 50, fx: 'fx_shield_bash_form', durationMs: 500,
+    targetX: 60, targetY: 0 }, player);
+  visuals.update(250, 1);
+  visuals.update(0, 1);
+  const shield = group.getObjectByName('shield-bash-model');
+  expect(shield?.position.toArray()).toEqual([60, 39, 0]);
+  expect(shield?.rotation.y).toBeCloseTo(Math.PI / 3);
+  visuals.dispose();
+});
+
+it('投石載入原作石頭貼圖並自轉，衝鋒箭以方向性飛行尾跡呈現', () => {
+  const group = new THREE.Group();
+  const manifest = { fxTextures: { tex_stone: 'fxtex/tex_stone.png', tex_pok3: 'fxtex/tex_pok3.png' } } as unknown as AssetManifest;
+  const load = vi.spyOn(THREE.TextureLoader.prototype, 'load').mockReturnValue(new THREE.Texture(document.createElement('img')));
+  const visuals = new MageSkillVisuals(group, manifest, () => 0, new THREE.PerspectiveCamera());
+  const common = { x: 60, y: 42, vx: 300, vy: 0, angle: 0, owner: 'player', radius: 18,
+    ttlMs: 900, maxTtlMs: 1000, pierceLeft: 1 } as const;
+  visuals.syncSkillProjectiles([
+    { ...common, id: 1, skillId: 'throw_stone', fx: 'fx_throw_stone' },
+    { ...common, id: 2, skillId: 'arrow_repel', fx: 'fx_arrow_repel' },
+  ], 1);
+  const stone = group.getObjectByName('throw-stone-flight') as THREE.Sprite;
+  expect(load).toHaveBeenCalledWith('assets/fxtex/tex_stone.png');
+  expect(stone.material.rotation).toBe(1);
+  expect(group.getObjectByName('arrow-repel-flight')?.position.toArray()).toEqual([60, 27, 42]);
+  visuals.add({ type: 'fx', fx: 'fx_arrow_repel_hit', x: 60, y: 42, targetX: 100, targetY: 42,
+    radius: 40, durationMs: 220 }, common);
+  expect(load).toHaveBeenCalledWith('assets/fxtex/tex_pok3.png');
+  visuals.syncSkillProjectiles([], 1);
+  expect(visuals.hasSkillProjectile(1)).toBe(false);
+  expect(visuals.hasSkillProjectile(2)).toBe(false);
+  visuals.dispose();
+  expect(group.children).toHaveLength(0);
+});
+
+it('聖光球與地面技能使用區域位置並在到期後回收', () => {
+  const group = new THREE.Group();
+  const manifest = { fxTextures: { tex_alpha_down: 'fxtex/tex_alpha_down.png' } } as unknown as AssetManifest;
+  const load = vi.spyOn(THREE.TextureLoader.prototype, 'load').mockReturnValue(new THREE.Texture(document.createElement('img')));
+  const visuals = new MageSkillVisuals(group, manifest, () => 0, new THREE.PerspectiveCamera());
+  const zones: BattleZoneState[] = ['ruwach', 'signum_crucis', 'aqua_benedicta', 'caltrops'].map((skillId, index) => ({
+    skillId, fx: `fx_${skillId}`, id: index + 1, x: 80, y: 42, owner: 'player',
+    kind: skillId === 'ruwach' ? 'orbit' : 'ground', radius: 60, ttlMs: 900, maxTtlMs: 1000,
+  }));
+  visuals.syncSkillZones(zones, 1);
+  expect(load).toHaveBeenCalledWith('assets/fxtex/tex_alpha_down.png');
+  expect(group.getObjectByName('ruwach-orb')?.position.toArray()).toEqual([80, 28, 42]);
+  for (const name of ['signum_crucis-ground', 'aqua_benedicta-ground', 'caltrops-ground']) {
+    expect(group.getObjectByName(name)?.position.toArray()).toEqual([80, 3, 42]);
+  }
+  visuals.syncSkillZones([], 1);
+  expect(group.children).toHaveLength(0);
+  visuals.dispose();
+});
+
+it('劍舞五把劍與治療雙環會跟隨角色，怒爆播放兩層原作貼圖', () => {
+  const group = new THREE.Group();
+  const manifest = { fxTextures: {
+    tex_ring_white: 'fxtex/tex_ring_white.png', tex_ring_yellow: 'fxtex/tex_ring_yellow.png', tex_bigbang: 'fxtex/tex_bigbang.png',
+  } } as unknown as AssetManifest;
+  const load = vi.spyOn(THREE.TextureLoader.prototype, 'load').mockReturnValue(new THREE.Texture());
+  const visuals = new MageSkillVisuals(group, manifest, () => 11, new THREE.PerspectiveCamera());
+  const player = { x: 60, y: 42 };
+  for (const fx of ['fx_sword_dance_cast', 'fx_heal_column', 'fx_magnum_cast', 'fx_magnum']) {
+    visuals.add({ type: 'fx', ...player, radius: 80, fx, durationMs: 750 }, player);
+  }
+  expect(group.children.filter((child) => child.name === 'sword-dance-blade')).toHaveLength(5);
+  expect(group.children.filter((child) => child.name === 'heal-column')).toHaveLength(2);
+  expect(group.children.filter((child) => child.name === 'magnum-blast-layer')).toHaveLength(2);
+  expect(load.mock.calls.map(([url]) => url)).toEqual([
+    'assets/fxtex/tex_ring_white.png', 'assets/fxtex/tex_ring_yellow.png', 'assets/fxtex/tex_bigbang.png',
+  ]);
+  visuals.updatePlayerPoint({ x: 75, y: 50 });
+  visuals.update(100, 1);
+  visuals.update(0, 1);
+  expect(group.getObjectByName('heal-column')?.position.toArray()).toEqual([75, 137, 50]);
+  visuals.dispose();
+});
+
+it('刀刃波與目標命中的 STR 分開，落星出手沿用 tex_pok3', () => {
+  const group = new THREE.Group();
+  const manifest = {
+    fxTextures: { tex_pok3: 'fxtex/tex_pok3.png' },
+    str: { str_dkb1: 'str/str_dkb1/str.json', str_dkhit: 'str/str_dkhit/str.json' },
+  } as unknown as AssetManifest;
+  const loadTexture = vi.spyOn(THREE.TextureLoader.prototype, 'load').mockReturnValue(new THREE.Texture());
+  const loadStr = vi.spyOn(sharedStrLoader, 'loadAnimation').mockResolvedValue({
+    id: 'test', data: { fps: 60, maxKey: 1, layers: [] }, images: [],
+  });
+  const visuals = new MageSkillVisuals(group, manifest, () => 0, new THREE.PerspectiveCamera());
+  const player = { x: 60, y: 42 };
+  visuals.add({ type: 'fx', ...player, radius: 80, fx: 'fx_fan_of_knives' }, player);
+  expect(loadStr.mock.calls.map(([, id]) => id)).toEqual(['str_dkb1']);
+  visuals.addImpact({ type: 'damage', x: 300, y: 50, amount: 10, crit: false, isPlayerTarget: false, skillId: 'fan_of_knives' });
+  expect(loadStr.mock.calls.map(([, id]) => id)).toEqual(['str_dkb1', 'str_dkhit']);
+  visuals.add({ type: 'fx', ...player, radius: 40, fx: 'fx_falling_star_cast', durationMs: 400 }, player);
+  expect(loadTexture).toHaveBeenCalledWith('assets/fxtex/tex_pok3.png');
+  visuals.dispose();
+});

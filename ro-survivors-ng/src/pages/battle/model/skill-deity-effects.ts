@@ -186,7 +186,8 @@ export function fireSharpStrafe(
   flightMs: number,
 ): void {
   const origin = { x: host.playerX, y: host.playerY };
-  for (const target of targets) {
+  for (const [index, target] of targets.entries()) {
+    host.emitFx(origin.x, origin.y, 0, index % 2 ? 'fx_double_strafe_right' : 'fx_double_strafe_left', flightMs, target);
     host.scheduleAction(flightMs, () => host.dealDirectDamage({
       targetId: target.id, skillId: 'double_strafe', rawDamage: damage,
       isBasic: false, element: 'neutral', hitFlags, fromX: origin.x, fromY: origin.y,

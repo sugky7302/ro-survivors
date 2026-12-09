@@ -5,7 +5,7 @@ import {
 } from '@shared/lib/assets';
 import { createSpriteAtlasTexture, SpriteBillboard, spriteFrameRect } from '@shared/lib/world-renderer';
 import { ELEMENT_BOLT_FLIGHT_MS, LIGHTNING_STR_START_MS, SOUL_STRIKE_FLIGHT_MS } from '../model/battle-skill-audio';
-import type { BattleEvent, BattleMonsterState, BattleZoneState, MonsterGroundSprite } from '../model/battle-state';
+import type { BattleEvent, BattleMonsterState, BattleProjectileState, BattleZoneState, MonsterGroundSprite } from '../model/battle-state';
 import { COMBAT_ATLAS, COMBAT_CAST_SPARKS, COMBAT_PARTICLES, COMBAT_STR, COMBAT_WAVES } from './combat-skill-art';
 
 /** 戰鬥平面上的位置，與地形高度分開處理。 */
@@ -20,6 +20,9 @@ interface StrVisualOptions {
   readonly startMs?: number;
   readonly monsterGround?: true;
 }
+
+/** 視覺物件以模擬 ID 保存，並於同一 ID 結束時釋放。 */
+type CombatFieldVisual<T> = { readonly frame: (state: T, opacity: number) => void; readonly dispose: () => void };
 
 const BOLT_DURATION = ELEMENT_BOLT_FLIGHT_MS;
 const SIGHT_BILLBOARD_HEIGHT = 25;
@@ -53,8 +56,8 @@ const MONSTER_GROUND_PRELOAD = ['fx_hydra_atk', 'fx_mandragora_atk', 'fx_firepil
 const FIRE_BOLT_FRAMES = Array.from({ length: 6 }, (_, i) => `tex_firebolt${i + 1}`);
 
 /** soul_linker Hu。落下弧線用二次時間，貼圖每 30 ms 換格。 */
-export function mageBoltPose(age: number, textureCount: number, direction: number) {
-  const progress = THREE.MathUtils.clamp(age / BOLT_DURATION, 0, 1);
+export function mageBoltPose(age: number, textureCount: number, direction: number, duration = BOLT_DURATION) {
+  const progress = THREE.MathUtils.clamp(age / duration, 0, 1);
   const remaining = 1 - progress * progress;
   return {
     frame: Math.floor(age / 30) % textureCount,
@@ -84,6 +87,9 @@ export function mageSoulPose(source: Point, target: Point, index: number, progre
 export class MageSkillVisuals {
   private readonly effects: Visual[] = [];
   private readonly sightOrbs = new Map<number, SpriteBillboard>();
+  private readonly skillProjectiles = new Map<number, CombatFieldVisual<BattleProjectileState>>();
+  private readonly skillZones = new Map<number, CombatFieldVisual<BattleZoneState>>();
+  private playerPoint: Point = { x: 0, y: 0 };
   private readonly frozenMonsters = new Map<number, SpriteBillboard>();
   private defaultCart?: SpriteAsset;
   private sightAssetLoad?: Promise<void>;
@@ -134,6 +140,7 @@ export class MageSkillVisuals {
 
   /** 將一次戰鬥事件轉成獨立播放的畫面。 */
   add(event: VisualEvent, player: Point, cart?: SpriteAsset): void {
+    this.playerPoint = player;
     if (event.groundSprite) {
       const options = event.groundSprite;
       const ready = this.groundAtlases.get(event.fx);
@@ -149,6 +156,23 @@ export class MageSkillVisuals {
       case 'fx_coldbolt': this.addBolt(event, ['tex_icearrow']); break;
       case 'fx_frost_diver_trail': this.addFrostDiverTrail(event); break;
       case 'fx_frost_diver': this.addStr('str_freeze', event, 0.9); break;
+      case 'fx_falling_star_cast':
+        this.addBolt(event, ['tex_pok3'], event.durationMs ?? 400, 0.9);
+        break;
+      case 'fx_esma_cast':
+        this.addLens(event);
+        break;
+      case 'fx_hindsight_fire':
+        this.addBolt(event, FIRE_BOLT_FRAMES, event.durationMs ?? 400, 0.5);
+        break;
+      case 'fx_hindsight_water':
+        this.addBolt(event, ['tex_icearrow'], event.durationMs ?? 400, 0.5);
+        break;
+      case 'fx_hindsight_wind':
+        this.addStr('str_lightning', event, 0.55);
+        break;
+      case 'fx_double_strafe_left':
+      case 'fx_double_strafe_right':
       case 'fx_arrow_rain_circle':
       case 'fx_arrow_rain':
       case 'fx_arcane_shot_cast':
@@ -160,7 +184,32 @@ export class MageSkillVisuals {
         this.addCoinRain(event);
         break;
       case 'fx_cart_revolution_cast':
+      case 'fx_cart_rush_travel':
         this.addThrownCart(event, cart ?? this.defaultCart);
+        break;
+      case 'fx_shield_bash_form':
+        this.addShieldForm(event);
+        break;
+      case 'fx_sword_dance_cast':
+        this.addSwordDance(event);
+        break;
+      case 'fx_heal_column':
+        this.addCombatColumns(event, [
+          [30, 30, 252, 'tex_ring_white', 0xc7ffc7],
+          [32, 32, 252, 'tex_ring_white', 0xb8ffb8],
+        ], true);
+        break;
+      case 'fx_magnum_cast':
+        this.addCombatWave(event, player, 0xffa440, 270, 'tex_ring_yellow');
+        break;
+      case 'fx_magnum':
+        this.addCombatColumns(event, [
+          [event.radius * 0.65, event.radius, 28, 'tex_ring_yellow', 0xffca62],
+          [event.radius * 0.72, event.radius * 0.2, 120, 'tex_bigbang', 0xff9d44],
+        ]);
+        break;
+      case 'fx_arrow_repel_hit':
+        this.addArrowRepelWake(event);
         break;
       case 'fx_poison_bomb_cast': this.addCombatFlight(event, 'tex_poisonbottle'); break;
       case 'fx_ground_drift_cast': this.addCombatFlight(event, undefined, 'fx_grounddrift'); break;
@@ -223,6 +272,8 @@ export class MageSkillVisuals {
     const rising = event.fx === 'fx_arrow_rain_circle';
     const falling = event.fx === 'fx_arrow_rain';
     const fire = event.fx === 'fx_fire_arrow_cast';
+    const bend = event.fx === 'fx_double_strafe_right' ? 1
+      : event.fx === 'fx_double_strafe_left' ? -1 : 0;
     const targetX = event.targetX ?? event.x;
     const targetY = event.targetY ?? event.y;
     const source = rising ? { x: targetX, y: targetY } : event;
@@ -232,7 +283,11 @@ export class MageSkillVisuals {
     const duration = rising ? 230 : falling ? 150 : event.durationMs ?? 180;
     const arrowCount = rising ? 5 : 1;
     const fromHeight = falling ? 240 : 38;
-    const toHeight = rising ? 440 : 14;
+    const toHeight = rising ? 440 : bend ? 26 : 14;
+    const dx = destination.x - source.x;
+    const dy = destination.y - source.y;
+    const distance = Math.hypot(dx, dy) || 1;
+    const curve = bend * Math.min(85, 20 + distance * 0.18);
     const direction = new THREE.Vector3(destination.x - source.x, -20, destination.y - source.y);
     const viewDirection = new THREE.Vector3();
     const cameraInverse = new THREE.Quaternion();
@@ -244,7 +299,7 @@ export class MageSkillVisuals {
       const mesh = arrow.object3d;
       const material = mesh.material as THREE.MeshBasicMaterial;
       if (fire) material.color.setHex(0xffa64d);
-      else if (!rising && !falling) material.color.setHex(0xb28bff);
+      else if (event.fx === 'fx_arcane_shot_cast') material.color.setHex(0xb28bff);
       mesh.name = 'skill-arrow-flight';
       mesh.visible = false;
       this.group.add(mesh);
@@ -252,14 +307,18 @@ export class MageSkillVisuals {
         age: 0, duration: duration + delay,
         frame: (age, opacity) => {
           const progress = Math.max(0, (age - delay) / duration);
-          const x = THREE.MathUtils.lerp(source.x, destination.x, progress);
-          const y = THREE.MathUtils.lerp(source.y, destination.y, progress) + (i - (arrowCount - 1) / 2) * 17 * progress;
-          const lift = fire ? 150 * Math.sin(Math.PI * progress) : 0;
+          const bow = 2 * progress * (1 - progress) * curve;
+          const x = THREE.MathUtils.lerp(source.x, destination.x, progress) - dy / distance * bow;
+          const y = THREE.MathUtils.lerp(source.y, destination.y, progress) + dx / distance * bow
+            + (i - (arrowCount - 1) / 2) * 17 * progress;
+          const lift = (fire ? 150 : bend ? 14 : 0) * Math.sin(Math.PI * progress);
           mesh.position.set(x, this.ground(x, y) + THREE.MathUtils.lerp(fromHeight, toHeight, progress) + lift, y);
           arrow.faceCamera(this.camera);
           if (!rising && !falling) {
             cameraInverse.copy(this.camera.quaternion).invert();
-            viewDirection.copy(direction).applyQuaternion(cameraInverse);
+            const tangent = 2 * (1 - 2 * progress) * curve;
+            viewDirection.set(direction.x - dy / distance * tangent, direction.y, direction.z + dx / distance * tangent)
+              .applyQuaternion(cameraInverse);
             mesh.rotateZ(Math.atan2(viewDirection.y + (fire ? 100 * Math.cos(Math.PI * progress) : 0), viewDirection.x));
           }
           mesh.scale.setScalar(0.7);
@@ -297,9 +356,10 @@ export class MageSkillVisuals {
         const progress = age / duration;
         const x = THREE.MathUtils.lerp(event.x, targetX, progress);
         const y = THREE.MathUtils.lerp(event.y, targetY, progress);
-        mesh.position.set(x, this.ground(x, y) + 90 * Math.sin(Math.PI * progress) * (1 - 0.25 * progress), y);
+        const arc = event.fx === 'fx_cart_rush_travel' ? 8 : 90;
+        mesh.position.set(x, this.ground(x, y) + arc * Math.sin(Math.PI * progress) * (1 - 0.25 * progress), y);
         cart.faceCamera(this.camera);
-        mesh.rotateZ(0.4 * Math.sin(Math.PI * progress));
+        mesh.rotateZ(arc / 225 * Math.sin(Math.PI * progress));
         mesh.visible = true;
         material.opacity = opacity;
       },
@@ -307,6 +367,119 @@ export class MageSkillVisuals {
         mesh.removeFromParent();
         cart.dispose();
       },
+    });
+  }
+
+  /** 以五把原作 VG 的鍔、劍身和劍柄形狀繞著施放者播放。 */
+  private addSwordDance(event: VisualEvent): void {
+    const blade = new THREE.ConeGeometry(7, 65, 4);
+    const grip = new THREE.BoxGeometry(24, 5, 8);
+    const sharp = new THREE.MeshBasicMaterial({ color: 0xc5b3ff, transparent: true, depthWrite: false });
+    const guard = new THREE.MeshBasicMaterial({ color: 0xffe7a0, transparent: true, depthWrite: false });
+    const swords = Array.from({ length: 5 }, () => {
+      const sword = new THREE.Group();
+      sword.name = 'sword-dance-blade';
+      const edge = new THREE.Mesh(blade, sharp);
+      edge.position.y = 20;
+      const hilt = new THREE.Mesh(grip, guard);
+      hilt.position.y = -12;
+      sword.add(edge, hilt);
+      this.group.add(sword);
+      return sword;
+    });
+    const duration = event.durationMs ?? 1300;
+    this.effects.push({
+      age: 0, duration,
+      frame: (age, opacity) => {
+        const player = this.playerPoint;
+        sharp.opacity = guard.opacity = opacity * Math.min(1, (duration - age) / 210);
+        for (const [index, sword] of swords.entries()) {
+          const spin = index * Math.PI * 2 / swords.length + age * 0.0094;
+          const entry = THREE.MathUtils.clamp((age - index * 35) / 170, 0, 1);
+          const orbit = event.radius * 0.55 * (0.35 + entry * 0.65);
+          const x = player.x + Math.cos(spin) * orbit;
+          const y = player.y + Math.sin(spin) * orbit;
+          sword.position.set(x, this.ground(x, y) + 42 + 66 * (1 - entry), y);
+          sword.rotation.set(0.78, -spin, 0.28);
+          sword.scale.setScalar(entry);
+        }
+      },
+      dispose: () => {
+        for (const sword of swords) sword.removeFromParent();
+        blade.dispose();
+        grip.dispose();
+        sharp.dispose();
+        guard.dispose();
+      },
+    });
+  }
+
+  /** 依各層的原作貼圖與尺寸建立環柱。治療柱跟隨施放者。 */
+  private addCombatColumns(
+    event: VisualEvent,
+    layers: readonly (readonly [number, number, number, string, number])[],
+    followsPlayer = false,
+  ): void {
+    const duration = event.fx === 'fx_magnum' ? 300 : event.durationMs ?? 600;
+    for (const [bottom, top, height, texture, color] of layers) {
+      const geometry = new THREE.CylinderGeometry(top, bottom, height, 32, 1, true);
+      const material = new THREE.MeshBasicMaterial({
+        map: this.fileTexture(texture), color, transparent: true, depthWrite: false,
+        side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+      });
+      const mesh = new THREE.Mesh(geometry, material);
+      mesh.name = event.fx === 'fx_magnum' ? 'magnum-blast-layer' : 'heal-column';
+      this.group.add(mesh);
+      this.effects.push({
+        age: 0, duration,
+        frame: (age, opacity) => {
+          const { x, y } = followsPlayer ? this.playerPoint : event;
+          const progress = age / duration;
+          mesh.position.set(x, this.ground(x, y) + height / 2, y);
+          mesh.rotation.y = age * 0.008;
+          mesh.scale.set(0.45 + progress * 0.65, 1, 0.45 + progress * 0.65);
+          material.opacity = opacity * Math.min(1, age / 40) * (1 - progress) * 0.7;
+        },
+        dispose: () => {
+          mesh.removeFromParent();
+          geometry.dispose();
+          material.dispose();
+        },
+      });
+    }
+  }
+
+  /** 將玩家每次渲染的位置提供給隨身演出，不重新建立特效。 */
+  updatePlayerPoint(player: Point): void {
+    this.playerPoint = player;
+  }
+
+  /** 衝鋒箭命中後沿飛行方向留下短促的青白流光。 */
+  private addArrowRepelWake(event: VisualEvent): void {
+    const { targetX, targetY } = event;
+    if (targetX === undefined || targetY === undefined) return;
+    const dx = targetX - event.x;
+    const dy = targetY - event.y;
+    const texture = this.fileTexture('tex_pok3');
+    if (!texture) return;
+    const sparks = Array.from({ length: 10 }, () => this.sprite(THREE.AdditiveBlending));
+    const duration = event.durationMs ?? 220;
+    this.effects.push({
+      age: 0, duration,
+      frame: (age, opacity) => {
+        const progress = age / duration;
+        for (const [index, spark] of sparks.entries()) {
+          const offset = (index - 4.5) * 0.08;
+          this.place(spark, event.x + (dx - dy * offset) * progress, event.y + (dy + dx * offset) * progress,
+            26 + index * 1.8 + 24 * Math.sin(progress * Math.PI));
+          spark.scale.setScalar(7 + 9 * (1 - progress));
+          spark.material.map = texture;
+          spark.material.color.setHex(0xa8d7ff);
+          spark.material.opacity = opacity * (1 - progress) * 0.8;
+          spark.visible = Boolean(texture.image);
+        }
+      },
+      dispose: () => this.removeSprites(sparks),
     });
   }
 
@@ -682,6 +855,13 @@ export class MageSkillVisuals {
       case 'sight':
         if (!event.part) this.addFireHit(event);
         break;
+      case 'hindsight':
+        if (event.element === 'fire') this.addFireHit(event);
+        else if (event.element === 'wind') this.addStr(`str_windhit${this.windIndex++ % 3 + 1}`, event, 0.55);
+        break;
+      case 'fan_of_knives':
+        this.addStr('str_dkhit', event, 0.35);
+        break;
       case 'jupitel_thunder': this.addStr('str_lightning', event, 0.5); break;
       case 'acid_terror': this.addStr('str_venomsplasher', event, 0.5); break;
       case 'venom_knife': this.addVenomHit(event); break;
@@ -798,6 +978,255 @@ export class MageSkillVisuals {
         light.dispose();
       },
     });
+  }
+
+  /** 投射物的材質依技能選擇，位置沿既有的碰撞中心更新。 */
+  syncSkillProjectiles(projectiles: readonly BattleProjectileState[], opacity: number): void {
+    const visible = new Set<number>();
+    for (const projectile of projectiles) {
+      if (projectile.owner !== 'player') continue;
+      let visual = this.skillProjectiles.get(projectile.id);
+      if (!visual) {
+        visual = this.createSkillProjectile(projectile);
+        if (!visual) continue;
+        this.skillProjectiles.set(projectile.id, visual);
+      }
+      visible.add(projectile.id);
+      visual.frame(projectile, opacity);
+    }
+    for (const [id, visual] of this.skillProjectiles) {
+      if (visible.has(id)) continue;
+      visual.dispose();
+      this.skillProjectiles.delete(id);
+    }
+  }
+
+  /** 自訂投射物存在時，場景可跳過同 ID 的通用球體。 */
+  hasSkillProjectile(id: number): boolean {
+    return this.skillProjectiles.has(id);
+  }
+
+  /** 建立有盾形輪廓的兩層模型。成形與飛行共用材質外觀。 */
+  private makeShieldVisual() {
+    const shape = new THREE.Shape();
+    shape.moveTo(-22, 27);
+    shape.lineTo(22, 27);
+    shape.lineTo(22, 2);
+    shape.quadraticCurveTo(22, -14, 0, -28);
+    shape.quadraticCurveTo(-22, -14, -22, 2);
+    shape.closePath();
+    const geometry = new THREE.ExtrudeGeometry(shape, {
+      depth: 4, steps: 1, bevelThickness: 1.3, bevelSize: 1.1, bevelSegments: 1, curveSegments: 8,
+    });
+    const faceGeometry = new THREE.ShapeGeometry(shape);
+    const rim = new THREE.MeshBasicMaterial({ color: 0xffce66, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+    const face = new THREE.MeshBasicMaterial({ color: 0xc26327, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+    const mesh = new THREE.Group();
+    const border = new THREE.Mesh(geometry, rim);
+    const center = new THREE.Mesh(faceGeometry, face);
+    center.scale.set(0.84, 0.86, 1);
+    center.position.z = 5.4;
+    mesh.add(border, center);
+    mesh.name = 'shield-bash-model';
+    this.group.add(mesh);
+    return {
+      mesh,
+      /** 將同一透明度套用在盾緣與盾面。 */
+      opacity(value: number): void {
+        rim.opacity = face.opacity = value;
+      },
+      /** 釋放兩層盾牌共用的形狀與各自材質。 */
+      dispose(): void {
+        mesh.removeFromParent();
+        geometry.dispose();
+        faceGeometry.dispose();
+        rim.dispose();
+        face.dispose();
+      },
+    };
+  }
+
+  /** 限制盾牌和相機的夾角，保留飛行方向的同時讓盾面清楚可見。 */
+  private orientShield(mesh: THREE.Group, angle: number): void {
+    const cameraYaw = Math.atan2(this.camera.position.x - mesh.position.x, this.camera.position.z - mesh.position.z);
+    const facing = Math.PI / 2 - angle;
+    const relative = THREE.MathUtils.euclideanModulo(facing - cameraYaw + Math.PI, 2 * Math.PI) - Math.PI;
+    mesh.rotation.y = cameraYaw + THREE.MathUtils.clamp(relative, -Math.PI / 3, Math.PI / 3);
+  }
+
+  /** 盾形在角色前方 60 單位聚形，發射後由飛行投射物接手。 */
+  private addShieldForm(event: VisualEvent): void {
+    const { targetX, targetY } = event;
+    if (targetX === undefined || targetY === undefined) return;
+    const shield = this.makeShieldVisual();
+    const duration = event.durationMs ?? 500;
+    this.effects.push({
+      age: 0, duration,
+      frame: (age, opacity) => {
+        const { x, y } = this.playerPoint;
+        const angle = Math.atan2(targetY - event.y, targetX - event.x);
+        const progress = age / duration;
+        const distance = 60 - Math.max(0, progress - 0.65) / 0.35 * 12;
+        const shieldX = x + Math.cos(angle) * distance;
+        const shieldY = y + Math.sin(angle) * distance;
+        shield.mesh.position.set(shieldX, this.ground(shieldX, shieldY) + 39, shieldY);
+        this.orientShield(shield.mesh, angle);
+        shield.mesh.scale.setScalar(0.15 + 0.85 * progress);
+        shield.opacity(Math.min(1, 4 * progress) * opacity);
+      },
+      dispose: shield.dispose,
+    });
+  }
+
+  /** 原作投石使用 tex_stone。盾擊及衝鋒箭用與原作同方向的立體輪廓。 */
+  private createSkillProjectile(projectile: BattleProjectileState): CombatFieldVisual<BattleProjectileState> | undefined {
+    if (projectile.skillId === 'throw_stone') {
+      const stone = this.fileTexture('tex_stone');
+      if (!stone) return undefined;
+      const sprite = this.sprite(THREE.NormalBlending);
+      sprite.name = 'throw-stone-flight';
+      sprite.material.map = stone;
+      return {
+        frame: (p, opacity) => {
+          this.place(sprite, p.x, p.y, 34);
+          sprite.scale.setScalar(23);
+          sprite.material.rotation = (p.maxTtlMs - p.ttlMs) * 0.01;
+          sprite.material.opacity = opacity;
+          sprite.visible = Boolean(stone.image);
+        },
+        dispose: () => this.removeSprites([sprite]),
+      };
+    }
+    if (projectile.skillId === 'shield_bash') {
+      const shield = this.makeShieldVisual();
+      return {
+        frame: (p, opacity) => {
+          shield.mesh.position.set(p.x, this.ground(p.x, p.y) + 39, p.y);
+          this.orientShield(shield.mesh, p.angle);
+          shield.opacity(opacity);
+        },
+        dispose: shield.dispose,
+      };
+    }
+    if (projectile.skillId !== 'arrow_repel') return undefined;
+    const trail = new THREE.CylinderGeometry(1, 20, 110, 16, 1, true);
+    trail.rotateZ(-Math.PI / 2);
+    trail.translate(-38, 0, 0);
+    const material = new THREE.MeshBasicMaterial({
+      color: 0xa6dfff, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+    });
+    const mesh = new THREE.Mesh(trail, material);
+    mesh.name = 'arrow-repel-flight';
+    this.group.add(mesh);
+    return {
+      frame: (p, opacity) => {
+        mesh.position.set(p.x, this.ground(p.x, p.y) + 27, p.y);
+        mesh.rotation.y = -p.angle;
+        material.opacity = 0.6 * opacity * Math.min(1, p.ttlMs / 150);
+      },
+      dispose: () => {
+        mesh.removeFromParent();
+        trail.dispose();
+        material.dispose();
+      },
+    };
+  }
+
+  /** 同步聖光環繞球及地面場，使用區域自己的位置和剩餘時間。 */
+  syncSkillZones(zones: readonly BattleZoneState[], opacity: number): void {
+    const active = new Set<number>();
+    for (const zone of zones) {
+      let visual = this.skillZones.get(zone.id);
+      if (!visual) {
+        visual = this.createSkillZone(zone);
+        if (!visual) continue;
+        this.skillZones.set(zone.id, visual);
+      }
+      active.add(zone.id);
+      visual.frame(zone, opacity);
+    }
+    for (const [id, visual] of this.skillZones) {
+      if (active.has(id)) continue;
+      visual.dispose();
+      this.skillZones.delete(id);
+    }
+  }
+
+  /** 自訂環繞球和地面場存在時，場景可跳過同 ID 的通用外圈。 */
+  hasSkillZone(id: number): boolean {
+    return this.skillZones.has(id);
+  }
+
+  /** 聖光使用發光球。聖水、十字區域與撒菱使用各自的地面幾何。 */
+  private createSkillZone(zone: BattleZoneState): CombatFieldVisual<BattleZoneState> | undefined {
+    if (zone.skillId === 'ruwach') {
+      const texture = this.fileTexture('tex_alpha_down');
+      if (!texture) return undefined;
+      const halo = this.sprite(THREE.AdditiveBlending);
+      const core = this.sprite(THREE.AdditiveBlending);
+      halo.name = core.name = 'ruwach-orb';
+      halo.material.map = core.material.map = texture;
+      halo.material.color.setHex(0x609aff);
+      core.material.color.setHex(0xe7fbff);
+      return {
+        frame: (z, opacity) => {
+          this.place(halo, z.x, z.y, 28);
+          core.position.copy(halo.position);
+          halo.scale.setScalar(82);
+          core.scale.setScalar(27);
+          halo.material.opacity = 0.57 * opacity;
+          core.material.opacity = opacity;
+          halo.visible = core.visible = Boolean(texture.image);
+        },
+        dispose: () => this.removeSprites([halo, core]),
+      };
+    }
+    const aqua = zone.skillId === 'aqua_benedicta';
+    const signum = zone.skillId === 'signum_crucis';
+    const caltrops = zone.skillId === 'caltrops';
+    if (!aqua && !signum && !caltrops) return undefined;
+    const group = new THREE.Group();
+    group.name = `${zone.skillId}-ground`;
+    const material = new THREE.MeshBasicMaterial({
+      color: aqua ? 0x78dfff : signum ? 0xffd36a : 0xcdd4d7,
+      opacity: 0.58, transparent: true, side: THREE.DoubleSide, depthWrite: false,
+    });
+    const ring = new THREE.RingGeometry(aqua ? 0.78 : 0.93, 1, 40);
+    const marking = caltrops ? new THREE.TetrahedronGeometry(0.22) : new THREE.PlaneGeometry(signum ? 0.12 : 0.85, 0.8);
+    if (!caltrops) {
+      const mesh = new THREE.Mesh(ring, material);
+      mesh.rotation.x = -Math.PI / 2;
+      group.add(mesh);
+    }
+    for (let index = 0; index < (caltrops ? 5 : 2); index++) {
+      const detail = new THREE.Mesh(marking, material);
+      if (caltrops) {
+        const angle = index * 2.4;
+        detail.position.set(Math.cos(angle) * 0.53, 0.12, Math.sin(angle) * 0.53);
+        detail.rotation.y = angle;
+      } else {
+        detail.rotation.set(-Math.PI / 2, 0, index * Math.PI / 2);
+        detail.position.y = 0.01;
+        if (aqua) detail.scale.setScalar(0.34 + 0.27 * index);
+      }
+      group.add(detail);
+    }
+    this.group.add(group);
+    return {
+      frame: (z, opacity) => {
+        group.position.set(z.x, this.ground(z.x, z.y) + 3, z.y);
+        group.scale.setScalar(z.radius);
+        const age = z.maxTtlMs - z.ttlMs;
+        material.opacity = (0.51 + (aqua ? 0.14 * Math.sin(age * 0.008) : 0)) * opacity
+          * Math.min(1, z.ttlMs / 280);
+      },
+      dispose: () => {
+        group.removeFromParent();
+        ring.dispose();
+        marking.dispose();
+        material.dispose();
+      },
+    };
   }
 
   /** 火球使用插值後的碰撞位置，並以區域存活時間選取原作影格。 */
@@ -921,6 +1350,10 @@ export class MageSkillVisuals {
     }
     this.frozenMonsters.clear();
     this.sightArt?.texture.dispose();
+    for (const visual of this.skillProjectiles.values()) visual.dispose();
+    for (const visual of this.skillZones.values()) visual.dispose();
+    this.skillProjectiles.clear();
+    this.skillZones.clear();
     for (const effect of this.effects) effect.dispose();
     for (const wall of this.walls.values()) wall.dispose();
     for (const texture of this.textures.values()) texture.dispose();
@@ -966,7 +1399,8 @@ export class MageSkillVisuals {
     sprite.position.set(x, this.ground(x, y) + height, y);
   }
 
-  private addBolt(point: Point, frames: readonly string[]): void {
+  /** 以原作落下曲線推進元素箭或落星，時長與倍率由技能事件決定。 */
+  private addBolt(point: Point, frames: readonly string[], duration = BOLT_DURATION, scale = 0.55): void {
     const textures = frames.map((id) => this.fileTexture(id)).filter((texture) => texture !== null);
     if (!textures.length) return;
     const sprite = this.sprite(THREE.AdditiveBlending);
@@ -974,15 +1408,15 @@ export class MageSkillVisuals {
     sprite.material.depthTest = false;
     this.effects.push({
       age: 0,
-      duration: BOLT_DURATION,
+      duration,
       frame: (age, opacity) => {
-        const pose = mageBoltPose(age, textures.length, direction);
+        const pose = mageBoltPose(age, textures.length, direction, duration);
         const texture = textures[pose.frame]!;
         const image = texture.image as HTMLImageElement | undefined;
         sprite.visible = Boolean(image);
         sprite.material.map = texture;
         sprite.material.opacity = pose.opacity * opacity;
-        if (image) sprite.scale.set(0.55 * image.width, 0.55 * image.height, 1);
+        if (image) sprite.scale.set(scale * image.width, scale * image.height, 1);
         // 原作 placeOverlay：整個箭術在落點的投影平面上位移與旋轉。
         sprite.material.rotation = pose.rotation;
         this.boltRight.setFromMatrixColumn(this.camera.matrixWorld, 0);
