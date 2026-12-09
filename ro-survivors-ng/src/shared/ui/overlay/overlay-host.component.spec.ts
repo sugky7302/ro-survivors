@@ -98,7 +98,7 @@ class QualityTooltipFixture {
   picks = 0;
 }
 
-describe('詳細品質提示', () => {
+describe('品質提示', () => {
   it('鍵盤聚焦顯示、更新數值，Escape 只關閉提示並復原描述', async () => {
     const fixture = TestBed.createComponent(QualityTooltipFixture);
     fixture.detectChanges();
@@ -138,6 +138,35 @@ describe('詳細品質提示', () => {
     expect(escape.defaultPrevented).toBe(true);
     expect(overlay.tooltip()).toBeNull();
     expect(trigger.getAttribute('aria-describedby')).toBe('help');
+  });
+
+  it('簡短品質提示以實際尺寸定位，捲動後重新量測並翻至物品格下方', async () => {
+    const fixture = TestBed.createComponent(QualityTooltipFixture);
+    fixture.componentInstance.tip.set({ title: '測試品質名稱', quality: 2 });
+    fixture.detectChanges();
+
+    const trigger: HTMLButtonElement = fixture.nativeElement.querySelector('#item');
+    const anchorRect = vi.spyOn(trigger, 'getBoundingClientRect').mockReturnValue(new DOMRect(200, 200, 40, 20));
+    trigger.focus();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const panel: HTMLElement = fixture.nativeElement.querySelector('[role="tooltip"]');
+    vi.spyOn(panel, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 128, 48));
+    const measureAfterScroll = async () => {
+      trigger.parentElement!.dispatchEvent(new Event('scroll'));
+      await new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve()));
+    };
+
+    await measureAfterScroll();
+    expect(TestBed.inject(OverlayService).tooltip()?.anchor).toBe(trigger);
+    expect(panel.style.left).toBe('156px');
+    expect(panel.style.top).toBe('144px');
+
+    anchorRect.mockReturnValue(new DOMRect(200, 5, 40, 20));
+    await measureAfterScroll();
+    expect(panel.style.top).toBe('33px');
+    expect(document.activeElement).toBe(trigger);
   });
 
   it('第一下觸控顯示提示，點外面關閉，下一次可連續觸控選卡', () => {

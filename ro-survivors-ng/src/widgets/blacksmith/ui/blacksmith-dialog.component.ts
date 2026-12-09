@@ -55,7 +55,7 @@ import { JEWEL_TWO_HANDED_MULTIPLIER, scoreJewelSlots } from '@entities/jewel';
 import { getSkill } from '@entities/skill';
 import { AssetManifestService, resolveManifestItemIconUrl } from '@shared/lib/assets';
 import { localeKeySegment, TranslatePipe, TranslateService } from '@shared/lib/i18n';
-import { OverlayService, RoButtonDirective, RoWindowComponent } from '@shared/ui';
+import { OverlayService, RoButtonDirective, RoQualityTooltipDirective, RoWindowComponent } from '@shared/ui';
 import {
   craftForgeOre,
   craftRune,
@@ -114,7 +114,7 @@ interface GainRow {
 @Component({
   selector: 'ro-blacksmith-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RoWindowComponent, RoButtonDirective, TranslatePipe],
+  imports: [RoWindowComponent, RoButtonDirective, RoQualityTooltipDirective, TranslatePipe],
   template: `
     <ro-window
       class="smith-window"
@@ -147,6 +147,7 @@ interface GainRow {
                 [class]="'q' + (gear.quality ?? 0)"
                 [class.sel]="selectedGear()?.uid === gear.uid"
                 [attr.data-uid]="gear.uid"
+                [roQualityTooltip]="{ title: displayName(gear), quality: gear.quality ?? 0 }"
                 (click)="selectGear(gear.uid)"
               >
                 <span class="ico">

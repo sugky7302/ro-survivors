@@ -86,18 +86,17 @@ export class RoQualityTooltipDirective implements OnDestroy {
     if (this.pinned) this.hide();
   }
 
-  /** 用觸發元素的位置開啟提示。詳細內容會在渲染後量測。 */
+  /** 將觸發元素交給覆蓋層，讓覆蓋層在渲染後量測提示與錨點。 */
   private show(): void {
     const content = this.roQualityTooltip();
     if (this.qualityTooltipCustom() || !content?.title) return;
     const detailed = Boolean(content.body);
     if (this.listeners && detailed !== Boolean(this.content?.body)) this.stopListening();
-    const { left, bottom } = this.host.getBoundingClientRect();
     this.content = content;
     this.active = {
       ...content,
-      ...(content.body ? { anchor: this.host, id: this.id } : {}),
-      x: left, y: bottom + 6,
+      anchor: this.host,
+      id: detailed ? this.id : undefined,
     };
     if (!this.listeners) this.listenForDismissal(detailed);
     this.overlay.showTooltip(this.active);
@@ -124,11 +123,6 @@ export class RoQualityTooltipDirective implements OnDestroy {
     document.addEventListener('pointerdown', (event) => {
       if (!event.composedPath().includes(this.host)) this.hide();
     }, { capture: true, signal });
-    const refresh = () => this.show();
-    const viewport = document.defaultView?.visualViewport;
-    document.defaultView?.addEventListener('resize', refresh, { signal });
-    viewport?.addEventListener('resize', refresh, { signal });
-    viewport?.addEventListener('scroll', refresh, { signal });
   }
 
   /** 滑鼠移出後關閉詳細提示。觸控固定的提示等候後續操作。 */

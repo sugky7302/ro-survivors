@@ -65,6 +65,7 @@ import { localeKeySegment, TranslatePipe, TranslateService } from '@shared/lib/i
 import {
   OverlayService,
   RoButtonDirective,
+  RoQualityTooltipDirective,
   RoTabsComponent,
   RoWindowComponent,
   type RoTabItem,
@@ -138,7 +139,7 @@ interface PendingSocketRemoval {
 @Component({
   selector: 'ro-jeweler-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RoWindowComponent, RoTabsComponent, RoButtonDirective, TranslatePipe],
+  imports: [RoWindowComponent, RoTabsComponent, RoButtonDirective, RoQualityTooltipDirective, TranslatePipe],
   template: `
     <ro-window
       class="jw-window"
@@ -175,6 +176,7 @@ interface PendingSocketRemoval {
                     type="button"
                     class="cand-row"
                     [class.sel]="selectedGear()?.uid === gear.uid"
+                    [roQualityTooltip]="{ title: gearName(gear), quality: gear.quality ?? 0 }"
                     (click)="selectGear(gear.uid)"
                   >
                     <span class="ico">

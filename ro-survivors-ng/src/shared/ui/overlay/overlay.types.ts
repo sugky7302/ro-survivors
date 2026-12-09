@@ -55,18 +55,21 @@ export interface TooltipDetails {
 }
 
 /** 顯示名稱與提示內容。提供品質階時以共用品質色呈現名稱。 */
-export interface TooltipRequest {
+interface TooltipContent {
   readonly text?: string;
   readonly title?: string;
   readonly quality?: number;
   readonly template?: TemplateRef<unknown>;
   readonly templateContext?: Record<string, unknown>;
   readonly body?: TooltipDetails;
-  readonly anchor?: HTMLElement;
   readonly id?: string;
-  readonly x: number;
-  readonly y: number;
 }
+
+/** 錨點提示使用元素位置，座標提示使用視窗座標。 */
+export type TooltipRequest = TooltipContent & (
+  | { readonly anchor: HTMLElement }
+  | { readonly anchor?: undefined; readonly x: number; readonly y: number }
+);
 
 export interface LoadingState {
   readonly label: string;

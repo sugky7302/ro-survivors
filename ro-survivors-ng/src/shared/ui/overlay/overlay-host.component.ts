@@ -76,6 +76,7 @@ import { layoutRoTooltip } from './tooltip-placement';
         #tooltipPanel
         class="tooltip"
         [class.quality-tooltip]="tip.quality != null"
+        [class.anchored-tooltip]="tip.anchor"
         [class.detail-tooltip]="tip.body"
         [attr.popover]="tip.anchor ? 'manual' : null"
         [attr.id]="tip.id"
@@ -165,11 +166,12 @@ import { layoutRoTooltip } from './tooltip-placement';
     }
 
     .tooltip-title.quality-name { color: var(--quality-light-ink); }
-    .detail-tooltip {
+    .anchored-tooltip {
       inset: auto;
       margin: 0;
       box-sizing: border-box;
       inline-size: max-content;
+      overflow: hidden;
       overflow-wrap: anywhere;
     }
     .detail-tooltip .tooltip-heading { display: flex; align-items: center; gap: 8px; }
@@ -208,7 +210,7 @@ export class OverlayHostComponent {
 
   readonly tooltipPosition = computed(() => {
     const tip = this.overlay.tooltip();
-    if (!tip) return { left: 0, top: 0 };
+    if (!tip || tip.anchor) return { left: 0, top: 0 };
     const viewportWidth = typeof window !== 'undefined' ? window.innerWidth : 1280;
     const viewportHeight = typeof window !== 'undefined' ? window.innerHeight : 720;
     return clampTooltipPosition(tip.x, tip.y, viewportWidth, viewportHeight);
@@ -216,10 +218,40 @@ export class OverlayHostComponent {
 
   /** 定位浮動提示，並在對話框開啟時聚焦最後一個可用動作。 */
   constructor() {
-    afterRenderEffect(() => {
+    afterRenderEffect((onCleanup) => {
       const anchor = this.overlay.tooltip()?.anchor;
       const panel = this.tooltipPanel()?.nativeElement;
-      if (anchor && panel) layoutRoTooltip(anchor, panel);
+      if (!panel) return;
+      if (!anchor) {
+        panel.style.maxWidth = '';
+        panel.style.maxHeight = '';
+        return;
+      }
+      const view = anchor.ownerDocument.defaultView;
+      if (!view) return;
+      /** 依目前錨點及視窗的位置更新提示。 */
+      const place = () => layoutRoTooltip(anchor, panel);
+      place();
+
+      const controller = new AbortController();
+      const { signal } = controller;
+      let frame: number | undefined;
+      /** 每個影格最多處理一次捲動或尺寸變更。 */
+      const schedulePosition = () => {
+        if (frame !== undefined) return;
+        frame = view.requestAnimationFrame(() => {
+          frame = undefined;
+          place();
+        });
+      };
+      view.addEventListener('scroll', schedulePosition, { capture: true, passive: true, signal });
+      view.addEventListener('resize', schedulePosition, { signal });
+      view.visualViewport?.addEventListener('scroll', schedulePosition, { signal });
+      view.visualViewport?.addEventListener('resize', schedulePosition, { signal });
+      onCleanup(() => {
+        controller.abort();
+        if (frame !== undefined) view.cancelAnimationFrame(frame);
+      });
     });
     // 對話框開啟後自動聚焦最後一個可用動作按鈕（對應原作 lastElementChild.focus()）
     afterRenderEffect(() => {

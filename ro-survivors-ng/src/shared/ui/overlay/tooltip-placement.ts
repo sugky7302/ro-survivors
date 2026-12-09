@@ -25,7 +25,8 @@ export function placeRoTooltip(
   const below = anchor.bottom + gap;
   const above = anchor.top - box.height - gap;
   const fitsBelow = below + box.height <= viewport.height - 8;
-  const top = prefer === 'above' && above >= 8 ? above : fitsBelow ? below : Math.max(8, above);
+  const preferredTop = prefer === 'above' && above >= 8 ? above : fitsBelow ? below : above;
+  const top = Math.max(8, Math.min(viewport.height - box.height - 8, preferredTop));
   const validScale = scale > 0 && Number.isFinite(scale) ? scale : 1;
   return { left: left / validScale, top: top / validScale };
 }
@@ -38,10 +39,13 @@ export function layoutRoTooltip(
 ): void {
   const view = anchor.ownerDocument.defaultView;
   if (!view) return;
-  if (typeof panel.showPopover === 'function') {
+  const hasPopover = typeof panel.showPopover === 'function';
+  if (hasPopover) {
     if (!panel.matches(':popover-open')) panel.showPopover();
   } else {
     panel.removeAttribute('popover');
+    panel.style.left = '0px';
+    panel.style.top = '0px';
   }
   const visible = view.visualViewport;
   const viewport = { width: visible?.width ?? view.innerWidth, height: visible?.height ?? view.innerHeight };
@@ -49,11 +53,15 @@ export function layoutRoTooltip(
   const offsetTop = visible?.offsetTop ?? 0;
   const rect = anchor.getBoundingClientRect();
   const box = panel.getBoundingClientRect();
-  const scale = panel.offsetWidth > 0 ? box.width / panel.offsetWidth : 1;
+  const measuredScale = panel.offsetWidth > 0 ? box.width / panel.offsetWidth : 1;
+  const scale = panel.currentCSSZoom || measuredScale || 1;
   panel.style.maxWidth = Math.max(0, viewport.width - 16) / scale + 'px';
   panel.style.maxHeight = Math.max(0, viewport.height - 16) / scale + 'px';
   const trigger = { left: rect.left - offsetLeft, top: rect.top - offsetTop, bottom: rect.bottom - offsetTop, width: rect.width };
   const { left, top } = placeRoTooltip(trigger, panel.getBoundingClientRect(), viewport, scale, prefer);
-  panel.style.left = left + offsetLeft / scale + 'px';
-  panel.style.top = top + offsetTop / scale + 'px';
+  // 未進入頂層時，固定定位原點可能受祖先元素影響。
+  const originLeft = hasPopover ? 0 : box.left;
+  const originTop = hasPopover ? 0 : box.top;
+  panel.style.left = left + (offsetLeft - originLeft) / scale + 'px';
+  panel.style.top = top + (offsetTop - originTop) / scale + 'px';
 }

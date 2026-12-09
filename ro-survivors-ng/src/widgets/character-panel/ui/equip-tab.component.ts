@@ -37,7 +37,7 @@ import {
   resolveManifestItemIconUrl,
 } from '@shared/lib/assets';
 import { localeKeySegment, TranslatePipe, TranslateService } from '@shared/lib/i18n';
-import { RoButtonDirective } from '@shared/ui';
+import { RoButtonDirective, RoQualityTooltipDirective } from '@shared/ui';
 import { CharacterPaperdollComponent } from '@features/manage-cosmetics';
 import {
   canJobEquipItem,
@@ -110,7 +110,7 @@ interface CardSlotVm {
 @Component({
   selector: 'ro-equip-tab',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RoButtonDirective, TranslatePipe, CharacterPaperdollComponent],
+  imports: [RoButtonDirective, RoQualityTooltipDirective, TranslatePipe, CharacterPaperdollComponent],
   template: `
     <div class="equip-layout">
       <div class="equip-col">
@@ -120,6 +120,7 @@ interface CardSlotVm {
             class="equip-slot"
             [class.sel]="selectedSlot() === slot.id"
             [attr.data-slot]="slot.id"
+            [roQualityTooltip]="slot.gear ? { title: slot.name, quality: slot.gear.quality ?? 0 } : null"
             (click)="selectSlot(slot.id)"
             (contextmenu)="onSlotContextMenu($event, slot)"
           >
@@ -168,6 +169,7 @@ interface CardSlotVm {
             class="equip-slot"
             [class.sel]="selectedSlot() === slot.id"
             [attr.data-slot]="slot.id"
+            [roQualityTooltip]="slot.gear ? { title: slot.name, quality: slot.gear.quality ?? 0 } : null"
             (click)="selectSlot(slot.id)"
             (contextmenu)="onSlotContextMenu($event, slot)"
           >
@@ -315,6 +317,7 @@ interface CardSlotVm {
               [class]="'q' + (cand.gear.quality ?? 0)"
               [class.sel]="hoveredCandidateUid() === cand.gear.uid"
               [class.worn]="!!cand.holder"
+              [roQualityTooltip]="{ title: cand.name, quality: cand.gear.quality ?? 0 }"
               (mouseenter)="hoveredCandidateUid.set(cand.gear.uid)"
               (focus)="hoveredCandidateUid.set(cand.gear.uid)"
               data-ui-click tabindex="0"

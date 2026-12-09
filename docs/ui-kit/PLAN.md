@@ -101,3 +101,4 @@ interface LoadingState { label: string; progress?: number }
 | 2026-12-08 | 讓局內道具、增益及寶箱卡提供說明。顯示名稱、品質、類型、數值、時間、層數和冷卻。 | 新版共用藍白提示。支援滑鼠、鍵盤及觸控，提示限制在視窗內。 | [3ddd4ec](https://github.com/sugky7302/ro-survivors/commit/3ddd4ec847286eea0fc90d34d3b1766f6edc3fba) | 已完成 |
 | 2026-12-08 | 品質顏色改用使用者指定的兩套色票：淺色色票用在淺底面板（#f0f3fa），深色色票用在深底面板、掉落揭示與 3D 光柱（#151c2d）。卡片與標籤的邊框取階級色 30%，底色取 12%。 | 原作使用魔獸世界的品質色（#9D9D9D、#FFFFFF、#1EFF00 等），而且直接以實色當邊框。 | [be8b17b](https://github.com/sugky7302/ro-survivors/commit/be8b17b4ca3714e8bc267933fb2c4632055d2c5c) | 已完成 |
 | 2026-12-08 | 品質標籤壓在卡片邊緣時，底色混入面板底色，不使用透明底，避免文字落在深色戰鬥場景上看不見。 | 使用者範例使用透明底；這是落地時的必要調整。 | [be8b17b](https://github.com/sugky7302/ro-survivors/commit/be8b17b4ca3714e8bc267933fb2c4632055d2c5c) | 已完成 |
+| 2026-12-09 | 名稱與詳細說明都貼近觸發元素，縮放及捲動後仍留在畫面內。 | 新版共用提示的頂層顯示、錨點定位、翻轉與邊界計算。 | 待提交 | 已實作（第 293 批） |
