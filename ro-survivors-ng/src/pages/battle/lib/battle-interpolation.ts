@@ -1,5 +1,7 @@
 import { CELL_SIZE } from '@shared/lib/world-renderer';
-import type { BattleMonsterState, BattleState } from '../model/battle-state';
+import type {
+  BattleMonsterState, BattlePickupState, BattleProjectileState, BattleState, BattleZoneState,
+} from '../model/battle-state';
 import type { CastleSceneFrame } from '../model/story/castle-elite-fight';
 
 type Point = { readonly x: number; readonly y: number };
@@ -20,69 +22,160 @@ function position<T extends Point>(previous: Point | undefined, current: T, alph
   return { ...current, x: mix(previous.x, current.x, alpha), y: mix(previous.y, current.y, alpha) };
 }
 
-function indexPositions<T extends Positioned>(items: readonly T[]): Map<number, T> {
-  return new Map(items.map((item) => [item.id, item]));
+/** 讓呈現層覆寫插值欄位，模擬狀態本身維持唯讀。 */
+type Mutable<T> = { -readonly [K in keyof T]: T[K] };
+
+/** 重用同一份模擬狀態的淺層副本。切換來源時帶入新欄位並去掉已移除的欄位。 */
+class RenderCopy<T extends object> {
+  private source?: T;
+  private view?: Mutable<T>;
+
+  /** 取得呈現層可寫的副本。呼叫端只覆寫原本就需要插值的欄位。 */
+  of(source: T): Mutable<T> {
+    if (source !== this.source) {
+      this.source = source;
+      this.view = Object.assign({}, source);
+    }
+    return this.view!;
+  }
 }
 
-function positions<T extends Positioned>(previous: ReadonlyMap<number, Point>, current: readonly T[], alpha: number): readonly T[] {
-  if (!previous.size || !current.length) return current;
-  return current.map((item) => position(previous.get(item.id), item, alpha));
+/** 對於未移動或瞬移的物件，直接使用模擬狀態。 */
+function samplePosition<T extends Point>(
+  copy: RenderCopy<T>, previous: Point | undefined, current: T, alpha: number,
+): T {
+  if (!previous || !canBlend(previous, current) || (previous.x === current.x && previous.y === current.y)) return current;
+  const view = copy.of(current);
+  view.x = mix(previous.x, current.x, alpha);
+  view.y = mix(previous.y, current.y, alpha);
+  return view;
 }
 
+/** 動作重設或結束時採用新時間。 */
 function animationAge(previous: number | undefined, current: number | undefined, alpha: number): number | undefined {
   return previous !== undefined && current !== undefined && current >= previous
     ? mix(previous, current, alpha) : current;
 }
 
-/** 在連續影格內插值相同動作的年齡，切換動作時使用新時間。 */
-function monsterPose(previous: BattleMonsterState | undefined, current: BattleMonsterState, alpha: number): BattleMonsterState {
+/** 合併位置及動畫年齡，讓一隻怪物在同幀只需一份呈現副本。 */
+function sampleMonster(
+  copy: RenderCopy<BattleMonsterState>,
+  previous: BattleMonsterState | undefined,
+  current: BattleMonsterState,
+  alpha: number,
+): BattleMonsterState {
   if (!previous || !canBlend(previous, current)) return current;
-  const placed = position(previous, current, alpha);
+  const x = mix(previous.x, current.x, alpha);
+  const y = mix(previous.y, current.y, alpha);
   const bossElevation = current.bossElevation === undefined && previous.bossElevation === undefined
     ? undefined : mix(previous.bossElevation ?? 0, current.bossElevation ?? 0, alpha);
   const bossAttackAnimMs = animationAge(previous.bossAttackAnimMs, current.bossAttackAnimMs, alpha);
   const rangedAttackAnimMs = animationAge(previous.rangedAttackAnimMs, current.rangedAttackAnimMs, alpha);
   const meleeAttackAnimMs = animationAge(previous.meleeAttackAnimMs, current.meleeAttackAnimMs, alpha);
   const hurtAnimMs = animationAge(previous.hurtAnimMs, current.hurtAnimMs, alpha);
-  if (bossElevation === current.bossElevation && bossAttackAnimMs === current.bossAttackAnimMs
-    && rangedAttackAnimMs === current.rangedAttackAnimMs && meleeAttackAnimMs === current.meleeAttackAnimMs
-    && hurtAnimMs === current.hurtAnimMs) return placed;
-  return { ...placed, bossElevation, bossAttackAnimMs, rangedAttackAnimMs, meleeAttackAnimMs, hurtAnimMs };
+  const animated = bossElevation !== current.bossElevation || bossAttackAnimMs !== current.bossAttackAnimMs
+    || rangedAttackAnimMs !== current.rangedAttackAnimMs || meleeAttackAnimMs !== current.meleeAttackAnimMs
+    || hurtAnimMs !== current.hurtAnimMs;
+  if (!animated && x === current.x && y === current.y) return current;
+
+  const view = copy.of(current);
+  view.x = x;
+  view.y = y;
+  view.bossElevation = bossElevation;
+  view.bossAttackAnimMs = bossAttackAnimMs;
+  view.rangedAttackAnimMs = rangedAttackAnimMs;
+  view.meleeAttackAnimMs = meleeAttackAnimMs;
+  view.hurtAnimMs = hurtAnimMs;
+  return view;
 }
 
-/** 渲染以實體 ID 對齊兩次模擬狀態。索引在相同的前一步畫面中重用。 */
-export class BattleInterpolation {
-  private previous?: BattleState;
-  private monsters = new Map<number, BattleMonsterState>();
-  private projectiles = new Map<number, Point>();
-  private pickups = new Map<number, Point>();
-  private zones = new Map<number, Point>();
+/** 渲染名單依 ID 對齊前一步。各畫面緩衝區保有自己的呈現副本。 */
+class RenderList<T extends Positioned> {
+  private readonly copies: Array<RenderCopy<T>> = [];
+  private readonly displayed: T[] = [];
 
-  /** 對齊前一步位置，讓角色與搬運中的寵物共用同一個插值比例。 */
-  sample(previous: BattleState | undefined, current: BattleState, alpha: number): BattleState {
-    if (previous !== this.previous) {
-      this.previous = previous;
-      this.monsters = indexPositions(previous?.monsters ?? []);
-      this.projectiles = indexPositions(previous?.projectiles ?? []);
-      this.pickups = indexPositions(previous?.pickups ?? []);
-      this.zones = indexPositions(previous?.zones ?? []);
+  /** 順序及成員由當前模擬狀態決定。 */
+  sample(
+    previous: ReadonlyMap<number, T>,
+    current: readonly T[],
+    alpha: number,
+    project: (copy: RenderCopy<T>, previous: T | undefined, current: T, alpha: number) => T,
+  ): readonly T[] {
+    const { copies, displayed } = this;
+    copies.length = displayed.length = current.length;
+    if (!previous.size || !current.length) return current;
+    for (let index = 0; index < current.length; index++) {
+      const item = current[index]!;
+      const copy = copies[index] ??= new RenderCopy();
+      displayed[index] = project(copy, previous.get(item.id), item, alpha);
     }
+    return displayed;
+  }
+}
+
+/** 每份前一步名單只建立一次 ID 索引。未更換的名單可直接重用。 */
+class PositionIndex<T extends Positioned> {
+  private source?: readonly T[];
+  private readonly entries = new Map<number, T>();
+
+  /** 更新既有 Map，避免為每隻實體建立一組鍵值陣列。 */
+  of(source: readonly T[]): ReadonlyMap<number, T> {
+    if (source !== this.source) {
+      this.source = source;
+      this.entries.clear();
+      for (const item of source) this.entries.set(item.id, item);
+    }
+    return this.entries;
+  }
+}
+
+/** 保存一次同步繪製需要的淺層狀態。 */
+class RenderFrame {
+  readonly state = new RenderCopy<BattleState>();
+  readonly player = new RenderCopy<BattleState['player']>();
+  readonly pet = new RenderCopy<NonNullable<BattleState['pet']>>();
+  readonly storyActor = new RenderCopy<BattleMonsterState>();
+  readonly monsters = new RenderList<BattleMonsterState>();
+  readonly projectiles = new RenderList<BattleProjectileState>();
+  readonly pickups = new RenderList<BattlePickupState>();
+  readonly zones = new RenderList<BattleZoneState>();
+}
+
+/** 只在呈現層對齊兩次模擬狀態，保留上一個畫面供死亡受擊特效使用。 */
+export class BattleInterpolation {
+  private readonly monsters = new PositionIndex<BattleMonsterState>();
+  private readonly projectiles = new PositionIndex<BattleProjectileState>();
+  private readonly pickups = new PositionIndex<BattlePickupState>();
+  private readonly zones = new PositionIndex<BattleZoneState>();
+  private next = new RenderFrame();
+  private last = new RenderFrame();
+
+  /**
+   * 對齊前一步位置及怪物的動畫年齡。回傳畫面保證可用到下一次 sample
+   * 結束，之後可能重用。呼叫端只應將它用於同步繪製。
+   */
+  sample(previous: BattleState | undefined, current: BattleState, alpha: number): BattleState {
     if (!previous || previous === current || alpha >= 1 || previous.wave.mapId !== current.wave.mapId
       || previous.endless?.floorsNext !== current.endless?.floorsNext) return current;
-    return {
-      ...current,
-      player: position(previous.player, current.player, alpha),
-      ...(current.pet && { pet: position(
-        previous.pet?.id === current.pet.id ? previous.pet : undefined, current.pet, alpha,
-      ) }),
-      storyActor: current.storyActor && monsterPose(
-        previous.storyActor?.id === current.storyActor.id ? previous.storyActor : undefined, current.storyActor, alpha,
-      ),
-      monsters: current.monsters.map((item) => monsterPose(this.monsters.get(item.id), item, alpha)),
-      projectiles: positions(this.projectiles, current.projectiles, alpha),
-      pickups: positions(this.pickups, current.pickups, alpha),
-      zones: positions(this.zones, current.zones, alpha),
-    };
+    const frame = this.next;
+    this.next = this.last;
+    this.last = frame;
+
+    const view = frame.state.of(current);
+    view.player = samplePosition(frame.player, previous.player, current.player, alpha);
+    const pet = current.pet;
+    if (pet) view.pet = samplePosition(frame.pet, previous.pet?.id === pet.id ? previous.pet : undefined, pet, alpha);
+    const actor = current.storyActor;
+    view.storyActor = actor && sampleMonster(
+      frame.storyActor, previous.storyActor?.id === actor.id ? previous.storyActor : undefined, actor, alpha,
+    );
+    view.monsters = frame.monsters.sample(this.monsters.of(previous.monsters), current.monsters, alpha, sampleMonster);
+    view.projectiles = frame.projectiles.sample(
+      this.projectiles.of(previous.projectiles), current.projectiles, alpha, samplePosition,
+    );
+    view.pickups = frame.pickups.sample(this.pickups.of(previous.pickups), current.pickups, alpha, samplePosition);
+    view.zones = frame.zones.sample(this.zones.of(previous.zones), current.zones, alpha, samplePosition);
+    return view;
   }
 }
 

@@ -48,6 +48,31 @@ describe('戰鬥呈現的步間插值', () => {
     });
   });
 
+  it('交替重用畫面緩衝區，保留前一幀並清除替換來源的選填欄位', () => {
+    const history = new BattleInterpolation();
+    const initial = sample(10);
+    const current = sample(30);
+    const first = history.sample(initial, current, 0.25);
+    const previousMonsters = first.monsters;
+    const second = history.sample(initial, current, 0.5);
+    expect(previousMonsters[0]?.x).toBe(15);
+    expect(second.monsters[0]?.x).toBe(20);
+
+    const third = history.sample(initial, current, 0.75);
+    expect(third.monsters).toBe(previousMonsters);
+    expect(third.monsters[0]?.x).toBe(25);
+    expect(second.monsters[0]?.x).toBe(20);
+
+    const withOpacity = { ...sample(40), monsters: [{ ...sample(40).monsters[0]!, bossOpacity: 0.2 }] };
+    const displayed = history.sample(current, withOpacity, 0.5);
+    expect(displayed.monsters[0]?.bossOpacity).toBe(0.2);
+    const last = sample(50);
+    expect(history.sample(withOpacity, last, 1)).toBe(last);
+    history.sample(withOpacity, last, 0.25);
+    expect(history.sample(withOpacity, last, 0.5).monsters[0]).not.toHaveProperty('bossOpacity');
+    expect(last.monsters[0]?.x).toBe(50);
+  });
+
   it('平滑移動劇情鏡頭目標，遇到剪接時直接切換', () => {
     const frame = (x: number): CastleSceneFrame => ({
       actors: [{ id: 'hero', kind: 'paladin', x, y: 3, facingX: 1, facingY: 0, action: 'attack', actionMs: x }],

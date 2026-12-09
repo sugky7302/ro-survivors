@@ -65,6 +65,50 @@ describe('戰鬥透明精靈批次', () => {
     t2.dispose();
   });
 
+  it('穩定的精靈不重送實例資料，變動只標記對應的區段', () => {
+    const scene = new THREE.Scene();
+    const batch = new BattleSpriteBatches(scene);
+    const image = document.createElement('canvas');
+    const texture = new THREE.Texture(image);
+    const far = testMonster(-1, image, texture, 0xffffff);
+    const near = testMonster(1, image, texture, 0xffffff);
+    const flash = { value: 0 };
+    near.mesh.position.x = 0.1;
+    batch.addMonster(far.mesh, { value: 0 });
+    batch.addMonster(near.mesh, flash);
+    const camera = testCamera();
+    batch.prepare(camera);
+    const attribute = draws(scene)[0]!.geometry.getAttribute('spriteOrigin') as THREE.InterleavedBufferAttribute;
+    const { data } = attribute;
+    data.onUploadCallback();
+    const version = data.version;
+    batch.prepare(camera);
+    expect(data.version).toBe(version);
+    expect(data.updateRanges).toEqual([]);
+
+    flash.value = 1.1;
+    batch.prepare(camera);
+    expect(data.version).toBe(version + 1);
+    expect(data.updateRanges).toEqual([{ start: data.stride, count: data.stride }]);
+    far.mesh.position.x = 0.3;
+    batch.prepare(camera);
+    expect(data.updateRanges).toEqual([
+      { start: data.stride, count: data.stride }, { start: 0, count: data.stride },
+    ]);
+    expect(attribute.getX(0)).toBeCloseTo(0.3);
+
+    data.onUploadCallback();
+    camera.position.z = -10;
+    camera.lookAt(0, 0, 0);
+    batch.prepare(camera);
+    expect([attribute.getZ(0), attribute.getZ(1)]).toEqual([1, -1]);
+    expect(data.updateRanges).toEqual([{ start: 0, count: data.stride * 2 }]);
+    batch.dispose();
+    near.billboard.dispose();
+    far.billboard.dispose();
+    texture.dispose();
+  });
+
   it('保留同層透明物件的分隔位置，並重用移除後的批次', () => {
     const scene = new THREE.Scene();
     const batch = new BattleSpriteBatches(scene);

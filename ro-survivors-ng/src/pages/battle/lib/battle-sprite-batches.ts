@@ -11,6 +11,32 @@ interface SpriteSource {
   readonly kind: SpriteKind;
   readonly object: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial> | THREE.Sprite;
   readonly flash?: { readonly value: number };
+  readonly transform?: MonsterTransform;
+}
+
+/** 只在根層怪物的朝向或比例改變時重算基底。 */
+class MonsterTransform {
+  private readonly quaternion = new THREE.Quaternion();
+  private readonly scale = new THREE.Vector3();
+  private initialized = false;
+
+  /** 同步局部矩陣。平移不會改變基底，可以直接填入矩陣。 */
+  sync(object: THREE.Object3D): void {
+    if (!this.initialized || !this.quaternion.equals(object.quaternion) || !this.scale.equals(object.scale)) {
+      this.initialized = true;
+      this.quaternion.copy(object.quaternion);
+      this.scale.copy(object.scale);
+      object.updateMatrix();
+      return;
+    }
+    const { x, y, z } = object.position;
+    const matrix = object.matrix.elements;
+    if (matrix[12] !== x || matrix[13] !== y || matrix[14] !== z) {
+      matrix[12] = x;
+      matrix[13] = y;
+      matrix[14] = z;
+    }
+  }
 }
 
 /** Three.js 用於透明圖層的深度與同深度順序。 */
@@ -92,16 +118,24 @@ const FRAGMENT_SHADER = /* glsl */ `
   }
 `;
 
+const ORIGIN = 0;
+const RIGHT = ORIGIN + 3;
+const UP = RIGHT + 3;
+const BOUNDS = UP + 3;
+const UV = BOUNDS + 4;
+const TINT = UV + 4;
+const EFFECT = TINT + 4;
+const INSTANCE_STRIDE = EFFECT + 2;
+
 const INSTANCE_LAYOUT = [
-  ['spriteOrigin', 3],
-  ['spriteRight', 3],
-  ['spriteUp', 3],
-  ['spriteBounds', 4],
-  ['spriteUv', 4],
-  ['spriteTint', 4],
-  ['spriteEffect', 2],
+  ['spriteOrigin', 3, ORIGIN],
+  ['spriteRight', 3, RIGHT],
+  ['spriteUp', 3, UP],
+  ['spriteBounds', 4, BOUNDS],
+  ['spriteUv', 4, UV],
+  ['spriteTint', 4, TINT],
+  ['spriteEffect', 2, EFFECT],
 ] as const;
-const INSTANCE_STRIDE = INSTANCE_LAYOUT.reduce((stride, [, size]) => stride + size, 0);
 
 /** 保留一批相鄰精靈的 GPU 緩衝區。下一幀重用容量，僅上傳已寫入的區段。 */
 class SpriteDraw {
@@ -109,6 +143,7 @@ class SpriteDraw {
   readonly mesh: THREE.Mesh<THREE.InstancedBufferGeometry, THREE.ShaderMaterial>;
   private capacity = 0;
   private instances!: THREE.InstancedInterleavedBuffer;
+  private readonly row = new Float32Array(INSTANCE_STRIDE);
 
   /** 建立一個透明圖層的提交。材質與幾何由本批所有。 */
   constructor(kind: SpriteKind) {
@@ -133,42 +168,38 @@ class SpriteDraw {
   upload(sources: readonly SpriteSource[], textures: ReadonlyMap<THREE.Texture, number>, order: number): void {
     if (sources.length > this.capacity) this.allocate(sources.length);
     const geometry = this.mesh.geometry;
-    const origin = geometry.getAttribute('spriteOrigin') as THREE.InterleavedBufferAttribute;
-    const right = geometry.getAttribute('spriteRight') as THREE.InterleavedBufferAttribute;
-    const up = geometry.getAttribute('spriteUp') as THREE.InterleavedBufferAttribute;
-    const bounds = geometry.getAttribute('spriteBounds') as THREE.InterleavedBufferAttribute;
-    const uv = geometry.getAttribute('spriteUv') as THREE.InterleavedBufferAttribute;
-    const tint = geometry.getAttribute('spriteTint') as THREE.InterleavedBufferAttribute;
-    const effect = geometry.getAttribute('spriteEffect') as THREE.InterleavedBufferAttribute;
+    const data = this.instances.array as Float32Array;
+    let dirtyStart = -1;
+    let changed = false;
     for (let index = 0; index < sources.length; index++) {
       const source = sources[index]!;
-      const { object } = source;
-      const { color, opacity, map } = object.material;
-      origin.setXYZ(index, object.position.x, object.position.y, object.position.z);
-      tint.setXYZW(index, color.r, color.g, color.b, opacity);
-      effect.setXY(index, textures.get(map!)!, source.flash?.value ?? 0);
-      if (source.kind === 'number') {
-        const { x, y } = object.scale;
-        bounds.setXYZW(index, -x / 2, y / 2, x / 2, -y / 2);
-        uv.setXYZW(index, 0, 1, 1, 0);
-        continue;
+      this.writeRow(source, textures.get(source.object.material.map!)!);
+      const offset = index * INSTANCE_STRIDE;
+      let field = 0;
+      while (field < INSTANCE_STRIDE && data[offset + field] === this.row[field]) field++;
+      if (field < INSTANCE_STRIDE) {
+        data.set(this.row, offset);
+        if (dirtyStart < 0) dirtyStart = offset;
+        changed = true;
+      } else if (dirtyStart >= 0) {
+        this.instances.addUpdateRange(dirtyStart, offset - dirtyStart);
+        dirtyStart = -1;
       }
-      const matrix = object.matrix.elements;
-      right.setXYZ(index, matrix[0], matrix[1], matrix[2]);
-      up.setXYZ(index, matrix[4], matrix[5], matrix[6]);
-      const positions = object.geometry.getAttribute('position');
-      bounds.setXYZW(index, positions.getX(0), positions.getY(0), positions.getX(3), positions.getY(3));
-      const corners = object.geometry.getAttribute('uv');
-      uv.setXYZW(index, corners.getX(0), corners.getY(0), corners.getX(3), corners.getY(3));
     }
+    // Three.js 上傳後才清除區段。若這個批次暫時未繪製，保留仍待上傳的資料。
+    if (dirtyStart >= 0) this.instances.addUpdateRange(dirtyStart, sources.length * INSTANCE_STRIDE - dirtyStart);
+    if (changed) this.instances.needsUpdate = true;
     const atlases = this.material.uniforms['atlases']!.value as THREE.Texture[];
     let used = 0;
-    for (const texture of textures.keys()) atlases[used++] = texture;
-    while (used < TEXTURES_PER_DRAW) atlases[used++] = atlases[0]!;
+    for (const texture of textures.keys()) {
+      if (atlases[used] !== texture) atlases[used] = texture;
+      used++;
+    }
+    while (used < TEXTURES_PER_DRAW) {
+      if (atlases[used] !== atlases[0]) atlases[used] = atlases[0]!;
+      used++;
+    }
     geometry.instanceCount = sources.length;
-    this.instances.clearUpdateRanges();
-    this.instances.addUpdateRange(0, sources.length * INSTANCE_STRIDE);
-    this.instances.needsUpdate = true;
     this.mesh.renderOrder = order;
     this.mesh.visible = true;
   }
@@ -186,6 +217,51 @@ class SpriteDraw {
     this.material.dispose();
   }
 
+  /** 以 GPU 的 Float32 精度填入一列，再和目前的實例資料比較。 */
+  private writeRow(source: SpriteSource, textureSlot: number): void {
+    const { object } = source;
+    const { color, opacity } = object.material;
+    const row = this.row;
+    row[ORIGIN] = object.position.x;
+    row[ORIGIN + 1] = object.position.y;
+    row[ORIGIN + 2] = object.position.z;
+    row[TINT] = color.r;
+    row[TINT + 1] = color.g;
+    row[TINT + 2] = color.b;
+    row[TINT + 3] = opacity;
+    row[EFFECT] = textureSlot;
+    row[EFFECT + 1] = source.flash?.value ?? 0;
+    if (source.kind === 'number') {
+      const { x, y } = object.scale;
+      row[BOUNDS] = -x / 2;
+      row[BOUNDS + 1] = y / 2;
+      row[BOUNDS + 2] = x / 2;
+      row[BOUNDS + 3] = -y / 2;
+      row[UV] = 0;
+      row[UV + 1] = 1;
+      row[UV + 2] = 1;
+      row[UV + 3] = 0;
+    } else {
+      const matrix = object.matrix.elements;
+      row[RIGHT] = matrix[0];
+      row[RIGHT + 1] = matrix[1];
+      row[RIGHT + 2] = matrix[2];
+      row[UP] = matrix[4];
+      row[UP + 1] = matrix[5];
+      row[UP + 2] = matrix[6];
+      const positions = object.geometry.getAttribute('position');
+      row[BOUNDS] = positions.getX(0);
+      row[BOUNDS + 1] = positions.getY(0);
+      row[BOUNDS + 2] = positions.getX(3);
+      row[BOUNDS + 3] = positions.getY(3);
+      const corners = object.geometry.getAttribute('uv');
+      row[UV] = corners.getX(0);
+      row[UV + 1] = corners.getY(0);
+      row[UV + 2] = corners.getX(3);
+      row[UV + 3] = corners.getY(3);
+    }
+  }
+
   /** 保留成長後的容量，避免怪物數量小幅變動就重建幾何。 */
   private allocate(count: number): void {
     const capacity = Math.max(16, 2 ** Math.ceil(Math.log2(count)));
@@ -194,10 +270,10 @@ class SpriteDraw {
     geometry.setIndex([0, 2, 1, 1, 2, 3]);
     const instances = new THREE.InstancedInterleavedBuffer(new Float32Array(capacity * INSTANCE_STRIDE), INSTANCE_STRIDE);
     instances.setUsage(THREE.DynamicDrawUsage);
-    let offset = 0;
-    for (const [name, size] of INSTANCE_LAYOUT) {
+    // 首次 bufferData 上傳也需要清掉已全部上傳的區段。
+    instances.onUpload(() => instances.clearUpdateRanges());
+    for (const [name, size, offset] of INSTANCE_LAYOUT) {
       geometry.setAttribute(name, new THREE.InterleavedBufferAttribute(instances, size, offset));
-      offset += size;
     }
     this.instances = instances;
     this.mesh.geometry.dispose();
@@ -258,8 +334,14 @@ export class BattleSpriteBatches {
     for (const entry of this.sources.values()) {
       const object = entry.source!.object;
       if (!object.visible || !object.material.visible || !object.material.map || !object.layers.test(camera.layers)) continue;
-      object.updateMatrix();
-      entry.z = this.depth(object, object.matrix);
+      const transform = entry.source!.transform;
+      if (transform) {
+        transform.sync(object);
+        entry.z = this.depth(object, object.matrix);
+      } else {
+        const { x, y, z } = object.position;
+        entry.z = this.clip.set(x, y, z, 1).applyMatrix4(this.screenMatrix).z;
+      }
       entries.push(entry);
       this.activeOrders.add(entry.order);
     }
@@ -267,7 +349,6 @@ export class BattleSpriteBatches {
       for (const kind of ['monster', 'number'] as const) for (const draw of this.draws[kind]) draw.hide();
       return;
     }
-    this.scene.updateMatrixWorld();
     this.scene.traverseVisible((object) => {
       if (this.representatives.has(object) || !this.activeOrders.has(object.renderOrder)
         || !object.layers.test(camera.layers)) return;
@@ -277,6 +358,8 @@ export class BattleSpriteBatches {
       let parent = object.parent;
       while (parent && !(parent instanceof THREE.Group && parent.layers.test(camera.layers))) parent = parent.parent;
       if (parent?.renderOrder) return;
+      // WebGL 稍後會更新整個場景。排序前只更新會切開批次的物件及其父層。
+      object.updateWorldMatrix(true, false);
       entries.push({ id: object.id, z: this.depth(drawable, object.matrixWorld), order: object.renderOrder });
     });
     entries.sort((a, b) => a.order - b.order || b.z - a.z || a.id - b.id);
@@ -333,7 +416,8 @@ export class BattleSpriteBatches {
 
   /** 保存原精靈的排序識別碼，讓同深度時仍依建立順序繪製。 */
   private add(kind: SpriteKind, object: SpriteSource['object'], flash?: SpriteSource['flash']): void {
-    this.sources.set(object, { id: object.id, order: object.renderOrder, z: 0, source: { kind, object, flash } });
+    const transform = kind === 'monster' ? new MonsterTransform() : undefined;
+    this.sources.set(object, { id: object.id, order: object.renderOrder, z: 0, source: { kind, object, flash, transform } });
   }
 
   /** 依 Three.js 的分支取排序深度。Mesh 用包圍球中心，Sprite 用軸心。 */
