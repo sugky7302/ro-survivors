@@ -12,9 +12,10 @@ export function criticalNumberSymbol(character: string): readonly string[] | und
   return LETTERS[character];
 }
 
-/** 用暴擊色繪製補充字形，並使用與數字圖集同粗的一像素描邊。 */
+/** 以圖集尺寸繪製補充字形，並依浮字樣式決定是否描邊。 */
 export function paintCriticalNumberSymbol(
   context: CanvasRenderingContext2D, rows: readonly string[], x: number, y: number, scale: number, color: string,
+  outlined = true,
 ): void {
   const pixels: [number, number][] = [];
   const top = y + (10 - rows.length) * scale;
@@ -23,8 +24,10 @@ export function paintCriticalNumberSymbol(
       if (row[dx] === '#') pixels.push([x + (dx + 1) * scale, top + dy * scale]);
     }
   }
-  context.fillStyle = '#1a1a1a';
-  for (const [left, top] of pixels) context.fillRect(left - scale, top - scale, 3 * scale, 3 * scale);
+  if (outlined) {
+    context.fillStyle = '#1a1a1a';
+    for (const [left, top] of pixels) context.fillRect(left - scale, top - scale, 3 * scale, 3 * scale);
+  }
   context.fillStyle = color;
   for (const [left, top] of pixels) context.fillRect(left, top, scale, scale);
 }

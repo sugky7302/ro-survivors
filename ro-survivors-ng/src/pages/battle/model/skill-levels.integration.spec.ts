@@ -173,9 +173,11 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
     const impact = { type: 'sfx', sound: 'ef_firehit', volume: skillHitVolume('ef_firehit'), limit: 3 };
     const castFrames: number[] = [];
     const impactFrames: number[] = [];
+    const hits: Extract<BattleEvent, { type: 'damage' }>[] = [];
     const variants = new Set<string>();
     for (let frame = 1; frame <= 150; frame++) {
       for (const event of step(sim, 1)) {
+        if (event.type === 'damage' && event.skillId === 'firebolt') hits.push(event);
         if (event.type !== 'sfx') continue;
         if (cast.has(event.sound)) {
           expect(event).toMatchObject({ volume: skillCastVolume('ef_firearrow', 0.35), limit: 4 });
@@ -191,6 +193,11 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
     expect(castFrames).toHaveLength(3);
     expect(variants).toEqual(cast);
     expect(impactFrames).toEqual(castFrames.map((frame) => frame + 18));
+    expect(hits).toHaveLength(3);
+    expect(hits[0]?.numberSeries).toBeDefined();
+    expect(hits[0]?.numberTargetId).toBeDefined();
+    expect(hits.map(({ numberSeries }) => numberSeries).every((series) => series === hits[0]?.numberSeries)).toBe(true);
+    expect(new Set(hits.map(({ numberTargetId }) => numberTargetId)).size).toBe(1);
   });
 
   it('雷擊出手一次播放 ef_lightbolt，所有落點的傷害與命中變體同步', () => {

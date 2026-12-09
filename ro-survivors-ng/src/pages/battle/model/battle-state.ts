@@ -770,6 +770,11 @@ export interface MonsterGroundSprite {
   readonly str?: { readonly id: string; readonly scale: number };
 }
 
+/** 同一次施放的傷害浮字標記。只供畫面以物件身分識別，時間以模擬時鐘為準。 */
+export interface DamageNumberSeries {
+  readonly endsAtMs: number;
+}
+
 /** 戰鬥模擬輸出給畫面與音效的單次事件。 */
 export type BattleEvent =
   | FalconFlightEvent
@@ -783,6 +788,9 @@ export type BattleEvent =
       readonly critTier?: number;
       readonly isPlayerTarget: boolean;
       readonly targetDefId?: string;
+      readonly numberSeries?: DamageNumberSeries;
+      readonly numberTargetId?: number;
+      readonly numberFinishedAtMs?: number;
       readonly skillId: string;
       readonly element?: string;
       readonly status?: 'poison' | 'burn' | 'bleed';

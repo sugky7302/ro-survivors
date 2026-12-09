@@ -216,4 +216,85 @@ describe('暴擊浮字', () => {
       canvas.mockRestore();
     }
   });
+
+  it('逐段更新各目標的同一張貼圖。末段總額用無描邊黃字，暴擊仍有獨立浮字', () => {
+    const paints: { text: string; color: string }[] = [];
+    const strokeText = vi.fn();
+    const clearRect = vi.fn();
+    const canvas = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
+      return {
+        canvas: this, strokeText, clearRect, fillStyle: '',
+        /** 記錄重繪數字的字串與色票。 */
+        fillText(this: CanvasRenderingContext2D, text: string) {
+          paints.push({ text, color: String(this.fillStyle) });
+        },
+      } as unknown as CanvasRenderingContext2D;
+    });
+    const scene = new Scene();
+    const numbers = new BattleDamageNumbers(scene, { icons: {}, sprites: {} } as AssetManifest, () => 0);
+    const camera = new Matrix4();
+    const series = { endsAtMs: 650 };
+    const firebolt = { ...HIT, skillId: 'firebolt', numberSeries: series, numberTargetId: 1 };
+    try {
+      numbers.applySettings({ numberDisplay: 'compact' });
+      numbers.add({ ...firebolt, amount: 100_000 }, '#fff', 450);
+      const first = scene.children[0] as Sprite;
+      const texture = first.material.map;
+      const height = first.scale.y;
+      numbers.add({ ...firebolt, numberTargetId: 2, x: 140, amount: 60_000 }, '#fff', 450);
+      numbers.update(100, false, camera, 550, () => ({ x: 102, y: 0, z: 200 }));
+      expect(first.position.toArray()).toEqual([102, 92, 200]);
+
+      numbers.add({ ...firebolt, amount: 200_000, crit: true, critTier: 2 }, '#fff', 550);
+      numbers.add({ ...firebolt, numberTargetId: 2, x: 140, amount: 50_000 }, '#fff', 550);
+      numbers.add({ ...firebolt, amount: 300_000 }, '#fff', 650);
+      expect(scene.children).toHaveLength(3);
+      expect(scene.children[2]?.renderOrder).toBe(21);
+      expect(first.material.map).toBe(texture);
+      expect(first.scale.y).toBe(height);
+      expect(paints).toEqual(expect.arrayContaining([
+        { text: '100K', color: '#ffffff' }, { text: '300K', color: '#ffffff' }, { text: '600K', color: '#ffffff' },
+      ]));
+      strokeText.mockClear();
+      numbers.update(0, false, camera, 650);
+      expect(paints.slice(-2)).toEqual([{ text: '600K', color: '#ffe066' }, { text: '110K', color: '#ffe066' }]);
+      expect(strokeText).not.toHaveBeenCalled();
+      numbers.update(79, false, camera, 729);
+      expect(first.position.y).toBe(92);
+      numbers.update(1, false, camera, 730);
+      numbers.update(120, false, camera, 850);
+      expect(first.position.y).toBeGreaterThan(92);
+      expect(first.material.map).toBe(texture);
+      expect(clearRect).toHaveBeenCalledTimes(7);
+    } finally {
+      numbers.dispose();
+      canvas.mockRestore();
+    }
+  });
+
+  it('混合暴擊時累計值讓開星爆，暴擊保留在原錨點', () => {
+    const canvas = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
+      return { canvas: this, clearRect: vi.fn(), strokeText: vi.fn(), fillText: vi.fn() } as unknown as CanvasRenderingContext2D;
+    });
+    const drawImage = vi.fn();
+    const overlay = { save: vi.fn(), restore: vi.fn(), drawImage } as unknown as CanvasRenderingContext2D;
+    const numbers = new BattleDamageNumbers(new Scene(), { icons: {}, sprites: {} } as AssetManifest, () => 0, true);
+    const hit = { ...HIT, numberSeries: { endsAtMs: 100 }, numberTargetId: 1 };
+    try {
+      numbers.add(hit, '#fff', 0);
+      numbers.add({ ...hit, crit: true }, '#fff', 100);
+      const project = () => ({ x: 320, y: 240, scale: 3 });
+      numbers.drawCritical(overlay, 640, 480, project);
+      numbers.drawTotals(overlay, project);
+      expect(drawImage).toHaveBeenCalledTimes(2);
+      const [critical, total] = drawImage.mock.calls;
+      expect(critical![2] + critical![4] / 2).toBe(240);
+      const criticalInkTop = 240 - critical![4] * 32 / 96 / 2;
+      const totalInkBottom = total![2] + total![4] / 2 + total![4] * 32 / 40 / 2;
+      expect(totalInkBottom).toBeLessThan(criticalInkTop);
+    } finally {
+      numbers.dispose();
+      canvas.mockRestore();
+    }
+  });
 });

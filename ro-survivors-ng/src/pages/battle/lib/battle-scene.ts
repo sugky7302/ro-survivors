@@ -840,6 +840,7 @@ export class BattleScene {
       }
     }
     if (rewound) this.falconFlights?.clear();
+    if (rewound) this.damageNumbers.clearNumbers();
     this.renderPlayer(visibleState, ground, now, events, Boolean(cinematicPlayer));
     this.castBars.render(cinematicPlayer || player.dead ? [] : (player.skills ?? []),
       this.world.cameraRef, player.x, ground, player.y, deltaMs);
@@ -866,7 +867,8 @@ export class BattleScene {
     this.updateRangedSprites(dtSec * 1000);
     this.mageVisuals.update(skillVisualDt, this.fxOpacity);
 
-    this.damageNumbers.update(deltaMs, reducedMotion, this.world.cameraRef.matrixWorld);
+    this.damageNumbers.update(deltaMs, reducedMotion, this.world.cameraRef.matrixWorld, elapsedMs,
+      (id) => this.monsterBillboards.get(id)?.groundAnchor);
     this.renderCombatOverlay(visibleState);
     if (cinematicPlayer || player.dead) this.multiCastRemainingMs = 0;
     this.renderMultiCastNotice(
@@ -1472,7 +1474,7 @@ export class BattleScene {
     return atlas;
   }
 
-  /** 將怪物頭頂血條與暴擊浮字依原作順序畫在場景上方。 */
+  /** 將怪物頭頂血條、暴擊與累計傷害依序畫在場景上方。 */
   private renderCombatOverlay(state: BattleState): void {
     if (!this.monsterHpOverlay) return;
     const samples: MonsterHpSample[] = [];
@@ -1487,8 +1489,12 @@ export class BattleScene {
     }
     this.monsterHpOverlay.render(
       this.viewportWidth, this.viewportHeight, this.canvas.width, this.canvas.height, samples,
-      (ctx) => this.damageNumbers.drawCritical(ctx, this.viewportWidth, this.viewportHeight,
-        (x, y, z) => this.projectHudAnchor(x, y, z)),
+      (ctx) => {
+        /** 由戰鬥相機投影頭頂的數字與血條。 */
+        const project = (x: number, y: number, z: number) => this.projectHudAnchor(x, y, z);
+        this.damageNumbers.drawCritical(ctx, this.viewportWidth, this.viewportHeight, project);
+        this.damageNumbers.drawTotals(ctx, project);
+      },
     );
   }
 
@@ -2100,7 +2106,7 @@ export class BattleScene {
     for (const event of events) {
       if (event.type === 'damage' || event.type === 'heal') {
         if (isDirectMonsterHit(event)) this.mageVisuals.addImpact(event);
-        this.damageNumbers.add(event, damageNumberColor(event), timestamp);
+        this.damageNumbers.add(event, damageNumberColor(event), timestamp, state.wave?.elapsedMs ?? 0);
       } else if (event.type === 'fx') {
         if (event.fx === 'fx_arrow_rain_circle' && event.durationMs) {
           this.castVisuals.addPersistent(event.x, event.y, event.radius, event.durationMs);

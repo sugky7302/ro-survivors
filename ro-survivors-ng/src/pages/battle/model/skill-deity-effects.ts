@@ -1,12 +1,14 @@
 /** 技能神祇的施放效果。來源：soul_linker-JI7_ZzFw.js。 */
 import { deityScale, type SkillHitFlags } from '@entities/skill';
 import { skillCastVolume, thunderstormImpactSound } from './battle-skill-audio';
-import type { SkillExecutionHost, SkillPoint, SkillTargetRef } from './skill-execution-host';
+import type { DamageNumberSeries } from './battle-state';
+import { createDamageNumberSeries, type SkillExecutionHost, type SkillPoint, type SkillTargetRef } from './skill-execution-host';
 import { compareTargetPriority } from './target-priority';
 
 /** 原作 U9 逐幀套用緩速（30 fps）。原作以 FX 每幀回呼，非固定 150 ms 脈衝。 */
 export const CART_DUST_SLOW_FRAME_MS = 33;
 
+/** 保存衍生技能的範圍、傷害與共用的施放浮字標記。 */
 interface DeityArea {
   readonly x: number;
   readonly y: number;
@@ -15,6 +17,7 @@ interface DeityArea {
   readonly rawDamage: number;
   readonly element: string;
   readonly hitFlags?: SkillHitFlags;
+  readonly numberSeries?: DamageNumberSeries;
 }
 
 export function hitDeityArea(host: SkillExecutionHost, area: DeityArea, part: string): void {
@@ -169,6 +172,7 @@ export function fireDeityLine(
       if (host.findEnemyById && !host.findEnemyById(target.id)) return;
       host.dealDirectDamage({
         targetId: target.id, skillId: area.skillId, part, rawDamage: area.rawDamage,
+        ...(area.numberSeries && { numberSeries: area.numberSeries }),
         isBasic: false, element: area.element, hitFlags, fromX: area.x, fromY: area.y,
       });
       if (part === 'Retreat') host.emitSfx('hit_arrow', skillCastVolume('hit_arrow', 0.4));
@@ -185,10 +189,13 @@ export function fireSharpStrafe(
   flightMs: number,
 ): void {
   const origin = { x: host.playerX, y: host.playerY };
+  const reach = targets.reduce((max, target) => Math.max(max, Math.hypot(target.x - origin.x, target.y - origin.y)), 0);
+  const numberSeries = createDamageNumberSeries(host, Math.max(flightMs, 50 + (reach + 360) / 2.6));
   for (const [index, target] of targets.entries()) {
     host.emitFx(origin.x, origin.y, 0, index % 2 ? 'fx_double_strafe_right' : 'fx_double_strafe_left', flightMs, target);
     host.scheduleAction(flightMs, () => host.dealDirectDamage({
       targetId: target.id, skillId: 'double_strafe', rawDamage: damage,
+      numberSeries,
       isBasic: false, element: 'neutral', hitFlags, fromX: origin.x, fromY: origin.y,
     }));
   }
@@ -197,7 +204,7 @@ export function fireSharpStrafe(
     for (const target of targets) {
       const angle = Math.atan2(target.y - start.y, target.x - start.x);
       fireDeityLine(host, { ...start, skillId: 'double_strafe', element: 'neutral',
-        rawDamage: damage * 0.6, hitFlags }, { x: Math.cos(angle), y: Math.sin(angle) },
+        rawDamage: damage * 0.6, hitFlags, numberSeries }, { x: Math.cos(angle), y: Math.sin(angle) },
       Math.hypot(target.x - start.x, target.y - start.y) + 360, 'Sharp Shooting');
     }
   });
@@ -221,6 +228,7 @@ export function bounceCartRevolution(
       host.dealDirectDamage({
         targetId: enemy.id, skillId: 'cart_revolution', part: 'Rebote',
         rawDamage: damage * (visited.has(enemy.id) ? 0.5 : 1),
+        ...(area.numberSeries && { numberSeries: area.numberSeries }),
         isBasic: false, element: area.element, hitFlags: { knock: 260 }, fromX: target.x, fromY: target.y,
       });
       visited.add(enemy.id);

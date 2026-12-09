@@ -5,10 +5,10 @@ import {
   type AssetManifest, type SpriteAsset,
 } from '@shared/lib/assets';
 import { formatCompactNumber } from '@shared/lib/number-format';
-import type { BattleEvent } from '../model/battle-state';
+import type { BattleEvent, DamageNumberSeries } from '../model/battle-state';
 import { criticalMonsterHitTier } from './battle-hit-feedback';
 import { criticalNumberSymbol, paintCriticalNumberSymbol } from './critical-number-glyphs';
-import { DamageNumberTextures, type DamageNumberInk } from './damage-number-textures';
+import { DamageNumberTextures, type DamageNumberInk, type DamageNumberSurface } from './damage-number-textures';
 import { DamageNumberSpritePool } from './damage-number-sprite-pool';
 
 /** 進入傷害浮字層的傷害或治療事件。 */
@@ -43,17 +43,34 @@ type ProjectNumber = (x: number, y: number, z: number) => { x: number; y: number
 /** 浮字透明度和高度依累計的呈現時間更新。 */
 interface DamageNumber {
   readonly sprite: THREE.Sprite;
-  readonly startX: number;
-  readonly startY: number;
-  readonly startZ: number;
-  readonly textureKey: string;
+  startX: number;
+  startY: number;
+  startZ: number;
+  readonly textureKey?: string;
+  readonly surface?: DamageNumberSurface;
+  pending?: PendingDamageTotal;
   readonly tier: number;
   readonly width: number;
-  readonly ink?: DamageNumberInk;
+  ink?: DamageNumberInk;
   offset?: readonly [number, number];
   bounds?: NumberBounds;
   ageMs: number;
 }
+
+/** 累計只記錄實際命中。各目標的數值與等待時間獨立。 */
+interface PendingDamageTotal {
+  readonly series: DamageNumberSeries;
+  readonly targetId: number;
+  readonly firstWasCritical: boolean;
+  amount: number;
+  hits: number;
+  finishAtMs: number;
+  text?: string;
+  yellow?: boolean;
+}
+
+/** 回傳正在繪製的怪物位置，讓待跳出的數字跟隨目標。 */
+type ReadNumberTarget = (id: number) => { readonly x: number; readonly y: number; readonly z: number } | undefined;
 
 /** 浮字開關、動態模式、數字格式與品質限制。 */
 type NumberPreferences = Pick<PlayerPreferences, 'damageNumbers' | 'straightNumbers' | 'fxQuality' | 'numberDisplay'>;
@@ -80,6 +97,9 @@ const CRITICAL_POP_SCALE = 2.125;
 const NORMAL_PIXEL_SCALE = 0.8 * CRITICAL_HEIGHT / CRITICAL_CANVAS_HEIGHT;
 const NORMAL_CANVAS_WIDTH = 80;
 const NORMAL_CANVAS_HEIGHT = 40;
+const TOTAL_CANVAS_WIDTH = 384;
+const TOTAL_HOLD_MS = 80;
+const TOTAL_HEAD_LIFT = 92;
 const NORMAL_HEIGHT = NORMAL_CANVAS_HEIGHT * NORMAL_PIXEL_SCALE;
 const CRITICAL_GAP = 5;
 const CRITICAL_OFFSETS = [
@@ -127,6 +147,7 @@ function insideViewport(bounds: NumberBounds, width: number, height: number): bo
 /** 管理傷害浮字的資源與上限。暴擊的星爆和數字合成至同一張貼圖。 */
 export class BattleDamageNumbers {
   private readonly numbers: DamageNumber[] = [];
+  private readonly pendingByCast = new Map<DamageNumberSeries, Map<number, DamageNumber>>();
   private readonly criticalStarts: number[] = [];
   private readonly textures = new DamageNumberTextures();
   /** 浮字精靈與材質的重用池，避免大量命中時反覆配置與釋放。 */
@@ -161,9 +182,14 @@ export class BattleDamageNumbers {
   }
 
   /** 傷害文字共用場上限額。暴擊最多每 50 毫秒建立三張貼圖。 */
-  add(event: NumberEvent, color: string, timestamp: number): void {
+  add(event: NumberEvent, color: string, timestamp: number, elapsedMs = 0): void {
     if (!this.preferences.damageNumbers || event.amount <= 0) return;
     const tier = criticalMonsterHitTier(event);
+    if (event.type === 'damage' && event.numberSeries && event.numberTargetId !== undefined &&
+        this.addToTotal(event, event.numberSeries, event.numberTargetId, tier, elapsedMs)) {
+      // 每段暴擊維持原有顏色、星爆和出現頻率。
+      if (!tier) return;
+    }
     const limit = NUMBER_LIMIT[this.preferences.fxQuality] - (tier ? 0 : CRITICAL_RESERVED);
     if (this.numbers.length >= limit || (tier && !this.allowCritical(timestamp))) return;
 
@@ -198,13 +224,100 @@ export class BattleDamageNumbers {
     });
   }
 
+  /** 同次施放同一目標重繪累計值。若場上已滿，讓呼叫端走原有浮字限制。 */
+  private addToTotal(
+    event: Extract<NumberEvent, { type: 'damage' }>, series: DamageNumberSeries, targetId: number,
+    tier: number, elapsedMs: number,
+  ): boolean {
+    let targets = this.pendingByCast.get(series);
+    const existing = targets?.get(targetId);
+    if (existing?.pending) {
+      existing.pending.amount += event.amount;
+      existing.pending.hits++;
+      existing.pending.finishAtMs = event.numberFinishedAtMs ?? Math.max(existing.pending.finishAtMs, elapsedMs);
+      existing.startX = event.x;
+      existing.startY = this.heightAt(event.x, event.y) + TOTAL_HEAD_LIFT;
+      existing.startZ = event.y;
+      this.paintTotal(existing, false);
+      existing.sprite.visible = true;
+      return true;
+    }
+    if (event.numberFinishedAtMs !== undefined || this.numbers.length >= NUMBER_LIMIT[this.preferences.fxQuality] - CRITICAL_RESERVED) {
+      return false;
+    }
+    const surface = this.textures.acquireSurface(TOTAL_CANVAS_WIDTH, NORMAL_CANVAS_HEIGHT);
+    if (!surface) return false;
+    const sprite = this.sprites.acquire(surface.texture, 20);
+    const number: DamageNumber = {
+      sprite, surface, startX: event.x, startY: this.heightAt(event.x, event.y) + TOTAL_HEAD_LIFT, startZ: event.y,
+      tier: 0, width: TOTAL_CANVAS_WIDTH * NORMAL_PIXEL_SCALE, ageMs: 0,
+      pending: { series, targetId, firstWasCritical: tier > 0, amount: event.amount,
+        hits: 1, finishAtMs: Math.max(series.endsAtMs, elapsedMs) },
+    };
+    sprite.position.set(number.startX, number.startY, number.startZ);
+    sprite.scale.set(number.width, NORMAL_HEIGHT, 1);
+    // 首段若為暴擊，先只顯示原有暴擊字。第二段成立時才顯示其累計值。
+    sprite.visible = !tier;
+    this.paintTotal(number, false);
+    if (!this.criticalOnOverlay) this.scene.add(sprite);
+    this.numbers.push(number);
+    if (!targets) {
+      targets = new Map();
+      this.pendingByCast.set(series, targets);
+    }
+    targets.set(targetId, number);
+    return true;
+  }
+
+  /** 更新同一張累計紋理。末段總額沿用一階暴擊色，省略描邊及星爆。 */
+  private paintTotal(number: DamageNumber, finished: boolean): void {
+    const { surface, pending } = number;
+    if (!surface || !pending) return;
+    const text = formatCompactNumber(pending.amount, this.preferences.numberDisplay);
+    const yellow = finished && pending.hits > 1;
+    if (text === pending.text && yellow === pending.yellow) return;
+    pending.text = text;
+    pending.yellow = yellow;
+    const { context, texture } = surface;
+    context.clearRect(0, 0, TOTAL_CANVAS_WIDTH, NORMAL_CANVAS_HEIGHT);
+    number.ink = this.paintNumber(context, text, yellow ? CRITICAL_COLORS[0] : '#ffffff', 0, 0, !yellow);
+    texture.needsUpdate = true;
+  }
+
   /** 更新正在顯示的浮字。暫停時傳入零，讓文字停於同一影格。 */
-  update(deltaMs: number, reducedMotion: boolean, cameraMatrix: THREE.Matrix4): void {
+  update(deltaMs: number, reducedMotion: boolean, cameraMatrix: THREE.Matrix4,
+    elapsedMs = 0, readTarget?: ReadNumberTarget,
+  ): void {
     const [rightX, , rightZ] = cameraMatrix.elements;
     let kept = 0;
     for (const number of this.numbers) {
       const { sprite, tier } = number;
-      number.ageMs += deltaMs;
+      const { pending } = number;
+      if (pending) {
+        const target = readTarget?.(pending.targetId);
+        if (target) {
+          number.startX = target.x;
+          number.startY = this.heightAt(target.x, target.z) + TOTAL_HEAD_LIFT;
+          number.startZ = target.z;
+        }
+        if (pending.hits > 1 && !pending.yellow && elapsedMs >= pending.finishAtMs) this.paintTotal(number, true);
+        if (elapsedMs < pending.finishAtMs + TOTAL_HOLD_MS) {
+          sprite.position.set(number.startX, number.startY, number.startZ);
+          this.numbers[kept++] = number;
+          continue;
+        }
+        if (pending.firstWasCritical && pending.hits === 1) {
+          this.remove(number);
+          continue;
+        }
+        if (pending.hits === 1) {
+          number.startY += 60 - TOTAL_HEAD_LIFT;
+          if (this.criticalOnOverlay) this.scene.add(sprite);
+        }
+        this.finishTotal(number);
+      } else {
+        number.ageMs += deltaMs;
+      }
       // 一般與暴擊浮字都依原作 pJ 的同一條拋物線移動；只有開啟「直線傷害數字」才直線上飄。
       const pose = criticalNumberPose(number.ageMs, tier, this.preferences.straightNumbers, reducedMotion);
       sprite.position.set(
@@ -217,6 +330,51 @@ export class BattleDamageNumbers {
       else this.remove(number);
     }
     this.numbers.length = kept;
+  }
+
+  /** 結束頭頂累計；發射時沿用原本取出的精靈與畫布。 */
+  private finishTotal(number: DamageNumber): void {
+    const { pending } = number;
+    if (!pending) return;
+    const targets = this.pendingByCast.get(pending.series);
+    targets?.delete(pending.targetId);
+    if (targets?.size === 0) this.pendingByCast.delete(pending.series);
+    number.pending = undefined;
+  }
+
+  /** 在攻擊特效上方繪製累計與總額，並避開已配置的暴擊。 */
+  drawTotals(ctx: CanvasRenderingContext2D, project: ProjectNumber): void {
+    if (!this.numbers.some(({ surface, sprite }) => surface && sprite.visible && !sprite.parent)) return;
+    const criticalBounds: NumberBounds[] = [];
+    for (const { tier, bounds } of this.numbers) {
+      if (tier && bounds) criticalBounds.push(bounds);
+    }
+    criticalBounds.sort((a, b) => (b.y - b.height / 2) - (a.y - a.height / 2));
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+    for (const { sprite, surface, ink } of this.numbers) {
+      if (!surface || !sprite.visible || sprite.parent) continue;
+      const { x, y, z } = sprite.position;
+      const anchor = project(x, y, z);
+      if (!anchor) continue;
+      const width = sprite.scale.x * anchor.scale;
+      const height = sprite.scale.y * anchor.scale;
+      const halfInkWidth = width * (ink?.width ?? TOTAL_CANVAS_WIDTH) / (2 * TOTAL_CANVAS_WIDTH);
+      const halfInkHeight = height * (ink?.height ?? NORMAL_CANVAS_HEIGHT) / (2 * NORMAL_CANVAS_HEIGHT);
+      let centerY = anchor.y;
+      for (const bounds of criticalBounds) {
+        const top = bounds.y - bounds.height / 2 - CRITICAL_GAP;
+        const bottom = bounds.y + bounds.height / 2 + CRITICAL_GAP;
+        if (Math.abs(anchor.x - bounds.x) < bounds.width / 2 + halfInkWidth + CRITICAL_GAP &&
+            centerY + halfInkHeight > top && centerY - halfInkHeight < bottom) {
+          centerY = top - halfInkHeight;
+        }
+      }
+      centerY = Math.max(halfInkHeight, centerY);
+      ctx.globalAlpha = sprite.material.opacity;
+      ctx.drawImage(surface.context.canvas, anchor.x - width / 2, centerY - height / 2, width, height);
+    }
+    ctx.restore();
   }
 
   /** 保留最新命中的位置。較舊的浮字保留可用槽位，擁擠時往鄰近空位讓開。 */
@@ -279,7 +437,8 @@ export class BattleDamageNumbers {
     project: ProjectNumber,
   ): number {
     const intervals: { top: number; bottom: number }[] = [];
-    for (const { sprite, tier, bounds } of this.numbers) {
+    for (const { sprite, tier, bounds, surface, ink } of this.numbers) {
+      if (!sprite.visible) continue;
       if (tier && this.criticalOnOverlay) {
         if (bounds && Math.abs(x - bounds.x) <= (width + bounds.width) / 2) {
           const top = bounds.y - bounds.height / 2 - 2;
@@ -288,8 +447,10 @@ export class BattleDamageNumbers {
         continue;
       }
       const center = project(sprite.position.x, sprite.position.y, sprite.position.z);
-      if (!center || Math.abs(x - center.x) > (width + sprite.scale.x * center.scale) / 2) continue;
-      const halfHeight = sprite.scale.y * center.scale / 2;
+      const spriteWidth = surface && ink ? sprite.scale.x * ink.width / TOTAL_CANVAS_WIDTH : sprite.scale.x;
+      const spriteHeight = surface && ink ? sprite.scale.y * ink.height / NORMAL_CANVAS_HEIGHT : sprite.scale.y;
+      if (!center || Math.abs(x - center.x) > (width + spriteWidth * center.scale) / 2) continue;
+      const halfHeight = spriteHeight * center.scale / 2;
       const top = center.y - halfHeight - 2;
       if (top >= y) continue;
       intervals.push({ top, bottom: center.y + halfHeight + 2 });
@@ -336,11 +497,12 @@ export class BattleDamageNumbers {
     this.atlas = loadedAtlas.value;
   }
 
-  /** 依事件色票著色並共用圖集。保留原圖的暗描邊及透明區域。 */
-  private tintedGlyphs(color: string): HTMLCanvasElement | undefined {
+  /** 共用著色圖集。總額黃字使用去除原圖黑色描邊的版本。 */
+  private tintedGlyphs(color: string, outlined: boolean): HTMLCanvasElement | undefined {
     const image = this.atlas?.image;
     if (!image) return undefined;
-    const cached = this.glyphs.get(color);
+    const key = outlined ? color : `plain:${color}`;
+    const cached = this.glyphs.get(key);
     if (cached) return cached;
     const tinted = document.createElement('canvas');
     tinted.width = image.width;
@@ -348,20 +510,34 @@ export class BattleDamageNumbers {
     const context = tinted.getContext('2d');
     if (!context) return undefined;
     context.drawImage(image, 0, 0);
-    context.globalCompositeOperation = 'multiply';
+    if (!outlined) {
+      try {
+        const pixels = context.getImageData(0, 0, image.width, image.height);
+        for (let i = 0; i < pixels.data.length; i += 4) {
+          if ((pixels.data[i]! | pixels.data[i + 1]! | pixels.data[i + 2]!) === 0) pixels.data[i + 3] = 0;
+        }
+        context.putImageData(pixels, 0, 0);
+      } catch {
+        return undefined;
+      }
+    }
+    context.globalCompositeOperation = outlined ? 'multiply' : 'source-in';
     context.fillStyle = color;
     context.fillRect(0, 0, image.width, image.height);
-    context.globalCompositeOperation = 'destination-in';
-    context.drawImage(image, 0, 0);
-    this.glyphs.set(color, tinted);
+    if (outlined) {
+      context.globalCompositeOperation = 'destination-in';
+      context.drawImage(image, 0, 0);
+    }
+    this.glyphs.set(key, tinted);
     return tinted;
   }
 
   /** 合成浮字。暴擊另加星爆和階級記號，並以可見尺寸判斷重疊。 */
   private paintNumber(
     context: CanvasRenderingContext2D, amount: string, color: string, markCount: number, tier: number,
+    outlined = true,
   ): DamageNumberInk {
-    const glyphs = this.tintedGlyphs(color);
+    const glyphs = this.tintedGlyphs(color, outlined);
     const data = this.atlas?.data;
     const burst = tier ? this.burst : undefined;
     const characters = data ? Array.from(amount, (character) => {
@@ -378,7 +554,7 @@ export class BattleDamageNumbers {
     const centerY = context.canvas.height / 2;
     const burstWidth = burst ? Math.max(burst.width * 0.55, amountWidth + 14) / (tier > 1 ? 1.12 : 1) : 0;
     const burstHeight = burst ? burstWidth * burst.height / burst.width : 0;
-    const scale = CRITICAL_ATLAS_SCALE;
+    const scale = Math.min(CRITICAL_ATLAS_SCALE, (context.canvas.width - 4) / Math.max(1, width));
     const burstScale = burst
       ? Math.min(scale, (context.canvas.width - 4) / burstWidth, (context.canvas.height - 4) / burstHeight)
       : 0;
@@ -389,7 +565,7 @@ export class BattleDamageNumbers {
     }
     if (!hasGlyphs) {
       const text = amount + '!'.repeat(markCount);
-      this.paintText(context, text, color);
+      this.paintText(context, text, color, outlined);
       return {
         width: Math.max(burstWidth * burstScale, Math.min(context.canvas.width, text.length * 17 + 4)),
         height: Math.max(burstHeight * burstScale, 32),
@@ -401,7 +577,7 @@ export class BattleDamageNumbers {
       const { width, height } = character;
       const y = Math.round(centerY - height * scale / 2);
       if ('rows' in character && character.rows) {
-        paintCriticalNumberSymbol(context, character.rows, x, y, scale, color);
+        paintCriticalNumberSymbol(context, character.rows, x, y, scale, color, outlined);
       } else if (character.frame) {
         const [sx, sy] = character.frame;
         context.drawImage(glyphs, sx, sy, width, height, x, y, width * scale, height * scale);
@@ -425,26 +601,28 @@ export class BattleDamageNumbers {
   }
 
   /** 在圖集載入前或載入失敗時，以相同色彩和符號顯示浮字。 */
-  private paintText(context: CanvasRenderingContext2D, amount: string, color: string): void {
+  private paintText(context: CanvasRenderingContext2D, amount: string, color: string, outlined: boolean): void {
     context.font = '900 28px Nunito, sans-serif';
     context.textAlign = 'center';
     context.textBaseline = 'middle';
     context.lineWidth = 4;
     context.strokeStyle = '#1a1a1a';
     const { width, height } = context.canvas;
-    context.strokeText(amount, width / 2, height / 2, width - 4);
+    if (outlined) context.strokeText(amount, width / 2, height / 2, width - 4);
     context.fillStyle = color;
     context.fillText(amount, width / 2, height / 2, width - 4);
   }
 
   /** 移除浮字：精靈放回重用池，只歸還共用的紋理。 */
-  private remove({ sprite, textureKey }: DamageNumber): void {
-    this.sprites.release(sprite);
-    this.textures.release(textureKey);
+  private remove(number: DamageNumber): void {
+    this.finishTotal(number);
+    this.sprites.release(number.sprite);
+    if (number.textureKey) this.textures.release(number.textureKey);
+    if (number.surface) this.textures.releaseSurface(number.surface);
   }
 
   /** 清除場上浮字及尚在時間窗內的暴擊記錄。 */
-  private clearNumbers(): void {
+  clearNumbers(): void {
     for (const number of this.numbers) this.remove(number);
     this.numbers.length = 0;
     this.criticalStarts.length = 0;

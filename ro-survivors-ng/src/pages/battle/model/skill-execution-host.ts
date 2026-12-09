@@ -1,5 +1,5 @@
 import type { FalconTiming } from './falcon-timing';
-import type { BattleBossArea, BattleBossAreaFx, BattleCastVisual, BattlePlayerStats, BattleSkillModDelta, BattleSkillUpgradeEntry } from './battle-state';
+import type { BattleBossArea, BattleBossAreaFx, BattleCastVisual, BattlePlayerStats, BattleSkillModDelta, BattleSkillUpgradeEntry, DamageNumberSeries } from './battle-state';
 import type { ActiveBuffSnapshot } from './damage-pipeline';
 import type { SkillHitFlags } from '@entities/skill';
 import type { BattleDerivedPower } from './player-init';
@@ -77,6 +77,8 @@ export interface SkillExecutionHost {
   readonly derived: BattleDerivedPower;
   readonly buffs: ActiveBuffSnapshot;
   readonly easyMode: boolean;
+  /** 開始執行技能時的模擬時間，供浮字判斷多段施放何時結束。 */
+  readonly elapsedMs?: number;
   /** 只有新版一般出征可執行擴充的二轉技能。 */
   readonly secondJobSkillRules?: boolean;
   /** 缺少或為 false 時沿用既有冷卻和回音流程。 */
@@ -105,6 +107,7 @@ export interface SkillExecutionHost {
     readonly rawDamage: number;
     readonly skillId: string;
     readonly part?: string;
+    readonly numberSeries?: DamageNumberSeries;
     readonly finalDamage?: boolean;
     /** 保留即時傷害，將命中音效與視覺回饋延後。 */
     readonly feedbackDelayMs?: number;
@@ -199,6 +202,11 @@ export interface SkillExecutionHost {
   applyArcanePull?(point: { readonly x: number; readonly y: number }, radius: number, mark: number, power: number): void;
   startVending?(vending: Vending): void;
   extraSkillCooldownMs?(skillId: string): number;
+}
+
+/** 建立只供浮字辨識的一次施放標記，不新增模擬排程。 */
+export function createDamageNumberSeries(host: SkillExecutionHost, lastHitMs: number): DamageNumberSeries {
+  return { endsAtMs: (host.elapsedMs ?? 0) + lastHitMs };
 }
 
 export interface SkillUpgrades {

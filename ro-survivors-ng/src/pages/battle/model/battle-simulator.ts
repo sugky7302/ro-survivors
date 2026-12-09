@@ -137,6 +137,7 @@ import {
   BattlePickupKind,
   type BattleBuffState,
   type BattleEvent,
+  type DamageNumberSeries,
   type BattleInitConfig,
   type BattleMonsterState,
   type BattleInput,
@@ -3126,6 +3127,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       // 原作 Vending 把機器運作時間寫入 cdExtra。
       extraSkillCooldownMs: (id) => id === 'vending' ? this.vendingMachines.at(-1)?.skill.durationMs ?? 0 : 0,
       readPlayerPosition: () => ({ x: this.playerX, y: this.playerY }),
+      elapsedMs: this.elapsedMs,
       readBuff: (id) => this.buffs.find((buff) => buff.id === id)?.value ?? 0,
       spendBuff: (id) => this.spendBuff(id),
       findEnemyById: (id) => {
@@ -3152,6 +3154,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
           rawDamage: params.rawDamage,
           skillId: params.skillId,
           part: params.part,
+          numberSeries: params.numberSeries,
           feedbackDelayMs: params.feedbackDelayMs,
           hitContext: params.hitContext,
           isBasic: params.isBasic,
@@ -4050,6 +4053,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     readonly rawDamage: number;
     readonly skillId: string;
     readonly part?: string;
+    readonly numberSeries?: DamageNumberSeries;
     readonly feedbackDelayMs?: number;
     readonly hitContext?: SkillHitContext;
     readonly autoCast?: boolean;
@@ -4180,7 +4184,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     const hpBeforeHit = monster.hp;
     const baseDamage = result.damageBeforeOverflow ?? result.amount;
     this.applyRawDamageToMonster(monster, result.amount, result.crit, params.skillId, element,
-      undefined, params.part, params.feedbackDelayMs, result.critTier, suppressProcs);
+      undefined, params.part, params.feedbackDelayMs, result.critTier, suppressProcs, params.numberSeries);
     // 聖靈召喚神祇「靈魂充能」：每次擊殺累積 1 層，原作在確認目標倒下後立即加層。
     if (this.deityCombatRules && params.hitFlags?.['soulCharge'] && monster.dead) this.soulCharge += 1;
     if (!suppressProcs) {
@@ -4337,6 +4341,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     feedbackDelayMs?: number,
     critTier?: number,
     suppressProcs = false,
+    numberSeries?: DamageNumberSeries,
   ): void {
     if (!this.canTargetMonster(monster) || amount <= 0) return;
     const clampedDamage = Math.min(monster.hp, amount);
@@ -4354,6 +4359,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
       ...(critTier !== undefined && { critTier }),
       isPlayerTarget: false,
       targetDefId: monster.defId,
+      ...(numberSeries && { numberSeries, numberTargetId: monster.id }),
+      ...(numberSeries && killed && { numberFinishedAtMs: this.elapsedMs + (feedbackDelayMs ?? 0) }),
       skillId,
       element,
       status,

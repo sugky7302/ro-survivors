@@ -94,7 +94,8 @@ import {
 import { findClusterSpot, type ClusterSpot } from './cluster-targeting';
 import { executeSecondJobSkill } from './second-job-casts';
 import { compareTargetPriority } from './target-priority';
-import type { RuntimeSkillSlot, SkillExecutionHost, SkillGroundCast, SkillHitContext, SkillTargetRef, SkillUpgrades } from './skill-execution-host';
+import { createDamageNumberSeries, type RuntimeSkillSlot, type SkillExecutionHost, type SkillGroundCast,
+  type SkillHitContext, type SkillTargetRef, type SkillUpgrades } from './skill-execution-host';
 
 export type { RuntimeSkillSlot, SkillExecutionHost, SkillTargetRef } from './skill-execution-host';
 
@@ -998,6 +999,7 @@ function executeDedicatedSkill(
       if (!target) return false;
       const dmg = 28 * eff.dmgFactor;
       const splashR = 110 * host.stats.areaMult * eff.areaFactor;
+      const numberSeries = createDamageNumberSeries(host, 100);
       /** 只在主目標仍可命中時播放揮擊和命中聲。 */
       const strike = (): void => {
         const current = host.findEnemyById ? host.findEnemyById(target.id) : target;
@@ -1006,6 +1008,7 @@ function executeDedicatedSkill(
         host.dealDirectDamage({
           targetId: target.id,
           rawDamage: dmg,
+          numberSeries,
           skillId: spec.id,
           isBasic: false,
           element: 'neutral',
@@ -1018,6 +1021,7 @@ function executeDedicatedSkill(
           host.dealDirectDamage({
             targetId: other.id,
             rawDamage: dmg * 0.65,
+            numberSeries,
             skillId: spec.id,
             isBasic: false,
             element: 'neutral',
@@ -1201,6 +1205,9 @@ function executeDedicatedSkill(
         .filter((enemy) => !enemy.dead && Math.hypot(enemy.x - host.playerX, enemy.y - host.playerY) <= 480);
       if (candidates.length === 0) return false;
       const count = deadly ? 1 : 1 + Math.max(0, eff.countBonus);
+      const lastFlight = blitzFlight(count - 1);
+      const numberSeries = deadly ? undefined
+        : createDamageNumberSeries(host, lastFlight.outMs + (lastFlight.dives - 1) * BLITZ_DIVE_INTERVAL_MS);
       const cluster = deadly ? findBlitzCluster(candidates, host, radius) : undefined;
       const strikeFlags: SkillHitFlags = {
         ...hitFlags, sound: 'ef_hit2', knock: deadly ? 140 : 30,
@@ -1220,6 +1227,7 @@ function executeDedicatedSkill(
               host.dealDirectDamage({
                 targetId: enemy.id,
                 rawDamage: 15 * eff.dmgFactor * (deadly ? 4.5 : 1) * (enemy.id === target.id ? 1 : 0.7),
+                ...(numberSeries && { numberSeries }),
                 skillId: spec.id,
                 isBasic: false,
                 element: 'neutral',
@@ -1936,11 +1944,15 @@ function executeArrowShower(
   const dirY = Math.sin(angle);
 
   const rank = host.deityRank?.(spec.id) ?? 0;
+  const numberSeries = volleys > 1 || rank > 0
+    ? createDamageNumberSeries(host, (volleys - 1) * 160 + (rank > 0 ? 120 : 0))
+    : undefined;
   const hitCone = (reach: number, spread: number, damage: number, flags: SkillHitFlags, part?: string): void => {
     for (const enemy of host.findEnemiesInRadius(x, y, reach)) {
       if (enemy.dead || !inCone(enemy, angle, spread)) continue;
       host.dealDirectDamage({
         targetId: enemy.id, rawDamage: damage, skillId: spec.id, part, isBasic: slot.isBasic,
+        ...(numberSeries && { numberSeries }),
         element: spec.element, hitFlags: flags, fromX: x, fromY: y,
       });
     }
@@ -2178,6 +2190,7 @@ function executeDoubleStrafe(
 
   const counts = effectiveProjectileCounts(spec, host.stats, eff);
   const damage = rawDamage * (counts.native / counts.total);
+  const numberSeries = counts.total > 1 ? createDamageNumberSeries(host, (counts.total - 1) * 50 + flightMs) : undefined;
   for (let index = 0; index < counts.total; index++) {
     const launch = () => {
       const origin = host.readPlayerPosition?.() ?? { x: host.playerX, y: host.playerY };
@@ -2195,6 +2208,7 @@ function executeDoubleStrafe(
           if (!hit || Math.hypot(hit.x - aim.x, hit.y - aim.y) > 60) return;
           host.dealDirectDamage({
             targetId: hit.id, rawDamage: damage, skillId: spec.id, isBasic: slot.isBasic,
+            ...(numberSeries && { numberSeries }),
             element: spec.element, hitFlags, hitContext, fromX: origin.x, fromY: origin.y,
           });
         });
@@ -2529,6 +2543,9 @@ export function executeActiveSkill(
         host.emitFx(centerX, centerY, waveBaseRadius, zenyAdvance ? 'fx_zeny_advance' : 'fx_zeny_rain_cast',
           firstHitMs + hits * hitDelayMs);
       }
+      const numberSeries = hits > 1 || bouncingCart
+        ? createDamageNumberSeries(host, firstHitMs + Math.max((hits - 1) * hitDelayMs, bouncingCart ? 600 : 0))
+        : undefined;
       if (spec.id === 'magnum') {
         host.emitFx(centerX, centerY, waveBaseRadius, 'fx_magnum_cast', 750,
           { x: centerX + host.facingX, y: centerY + host.facingY });
@@ -2576,6 +2593,7 @@ export function executeActiveSkill(
           host.dealDirectDamage({
             targetId: e.id,
             rawDamage: waveDmg,
+            ...(numberSeries && { numberSeries }),
             skillId: spec.id,
             isBasic: slot.isBasic,
             element: spec.element,
@@ -2587,7 +2605,7 @@ export function executeActiveSkill(
         }
         if (bouncingCart && waveIdx === 0) {
           bounceCartRevolution(host, { x: waveX, y: waveY, radius: waveBaseRadius,
-            skillId: spec.id, rawDamage, element: spec.element }, new Set(enemies.map((enemy) => enemy.id)));
+            skillId: spec.id, rawDamage, element: spec.element, numberSeries }, new Set(enemies.map((enemy) => enemy.id)));
         }
       };
 
@@ -2784,6 +2802,12 @@ export function executeActiveSkill(
         ? chainFlag : 0;
       const castIndex = slot.casts;
       const strikeCount = (groupedFlight ? pool.length : targetOverride ? 1 : totalTargets) * burst;
+      const lastTarget = pool[pool.length - 1]!;
+      const lastImpactMs = flightMs + (groupedFlight ? (burst - 1) * gapMs : (strikeCount - 1) * gapMs)
+        + (isElementBolt ? elementBoltTargetDelay(castIndex, lastTarget.id, pool.length - 1, pool.length) : 0);
+      const numberSeries = burst > 1 || strikeCount > pool.length
+        ? createDamageNumberSeries(host, lastImpactMs)
+        : undefined;
 
       host.emitSkillCast(spec.id, dx / len, dy / len, true);
       // 原作雷擊聲在落地播放。新版把它當作出手聲，命中仍播放撞擊變體。
@@ -2829,6 +2853,7 @@ export function executeActiveSkill(
             host.dealDirectDamage({
               targetId: hit.id,
               rawDamage,
+              ...(numberSeries && { numberSeries }),
               skillId: spec.id,
               isBasic: false,
               element: spec.element,
