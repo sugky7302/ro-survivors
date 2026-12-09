@@ -2,6 +2,7 @@ export type {
   SpecialStageDefinition,
   StageBossSpawn,
   StageDefinition,
+  StageRamp,
   StageSecretUnlock,
   StageTier,
   StageWaveDefinition,

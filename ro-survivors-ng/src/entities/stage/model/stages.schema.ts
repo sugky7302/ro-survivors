@@ -25,6 +25,16 @@ const boss = z.strictObject({
   }).readonly().optional(),
 }).readonly();
 const secret = z.strictObject({ job: z.enum(JobId) }).readonly();
+const ramp = z.strictObject({
+  hp: z.number().positive(),
+  damage: z.number().positive(),
+  gems: z.number().positive(),
+  full: z.number().positive(),
+  early: z.strictObject({
+    hp: z.number().positive(),
+    until: z.number().positive(),
+  }).readonly().optional(),
+}).readonly();
 const common = z.strictObject({
   id: z.string().min(1),
   name: stageKey,
@@ -33,6 +43,12 @@ const common = z.strictObject({
   jobCap: z.number().int().nonnegative().optional(),
   charExp: z.number().nonnegative().optional(),
   gemExp: z.number().nonnegative().optional(),
+  /** 原作關卡的開場倍率及爬升時長。缺少時各倍率為 1。 */
+  ramp: ramp.optional(),
+  /** 血量時間成長的基準秒數，缺少時使用 240 秒。 */
+  hpGrowth: z.number().positive().optional(),
+  /** 逐波怪物池模式使用的個別怪物血量倍率。 */
+  mobHpBy: z.record(z.string().min(1), z.number().positive()).readonly().optional(),
   /** 原作 `script.mobHp`／`script.mobAtk`／`script.mobDmg`：關卡層級的怪物血量與傷害倍率。 */
   mobHp: z.number().positive().optional(),
   mobAtk: z.number().positive().optional(),
@@ -88,6 +104,9 @@ export type SpecialStageDefinition = z.infer<typeof specialStage>;
 
 /** 關卡分類階級，供解鎖規則與難度設定使用。 */
 export type StageTier = z.infer<typeof stageTier>;
+
+/** 描述原作關卡的開場倍率及各段爬升時長。 */
+export type StageRamp = z.infer<typeof ramp>;
 
 /** 依時間區段指定怪物池及出怪限制。 */
 export type StageWaveDefinition = z.infer<typeof wave>;

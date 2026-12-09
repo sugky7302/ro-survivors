@@ -347,6 +347,8 @@ describe('王座專屬攻擊', () => {
 
   it('Foso electrificado 落向中心後輪替四次對角電擊', () => {
     const { sim, warnings, boss } = engage(9, THRONE);
+    // 小怪可能在最後一輪前提供升級經驗。自動選卡讓攻擊計時繼續。
+    sim.setAutoSelectSkills(true);
     expect(advance(sim, 2500)).toContainEqual(cast('Foso electrificado'));
     expect(warnings()[0]).toMatchObject({ kind: 'circle', radius: 140, totalMs: 1000 });
     const jump = advance(sim, 1000);

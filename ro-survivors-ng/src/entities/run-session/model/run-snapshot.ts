@@ -70,6 +70,8 @@ export interface RunSnapshotV1 {
   readonly stageMixPoolRules?: 1;
   /** 本局套用原作怪物縮放（`g.damage` 爬升、`mobHp`、`mobAtk`）。缺少欄位時沿用滿值傷害。 */
   readonly monsterScalingRules?: 1;
+  /** 有值時使用原作關卡爬升、取整及最終 MVP 登場規則。 */
+  readonly stageRampRules?: 1;
   /** 本局採用新版傷害藥水倍率。缺省時保留原作倍率。 */
   readonly damagePotionRules?: 1;
   /** 本局寶箱重抽只從寶箱池抽。舊快照省略時沿用舊行為。 */

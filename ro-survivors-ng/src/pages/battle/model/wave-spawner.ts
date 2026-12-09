@@ -12,6 +12,7 @@ import {
   STAGES,
   type StageBossSpawn,
   type StageDefinition,
+  type StageRamp,
   type StageTier,
   type StageWaveDefinition,
 } from '@entities/stage';
@@ -67,6 +68,11 @@ export interface ResolvedStageScript {
   readonly isSeason: boolean;
   /** 新局套用原作的怪物縮放（`g.damage` 爬升、`mobHp`、`mobAtk`）；舊續玩與舊重播為 false。 */
   readonly monsterScalingRules?: boolean;
+  /** 啟用逐關爬升、原作取整及最終頭目登場規則。 */
+  readonly stageRampRules?: boolean;
+  readonly ramp?: StageRamp;
+  readonly hpGrowthSec?: number;
+  readonly mobHpBy?: Readonly<Record<string, number>>;
   /** 關卡層級怪物血量倍率（原作 `script.mobHp`）。 */
   readonly mobHpMult?: number;
   /** 關卡層級怪物傷害倍率（原作 `script.mobAtk`）。 */
@@ -133,6 +139,10 @@ export interface RuntimeMonster {
   rangedImpact?: { readonly x: number; readonly y: number; readonly radius: number; remainingMs: number };
   readonly statuses: MutableMonsterStatuses;
   dead: boolean;
+  /** 最終 MVP 登場後以無獎勵的消失流程移除。 */
+  mvpClearAtSec?: number;
+  /** 由 MVP 召喚的單位可留在清場後的戰鬥。 */
+  mvpSummon?: true;
   bornAtSec: number;
 }
 
@@ -194,6 +204,8 @@ export interface WaveSpawnerState {
   nextHordeAtSec: number;
   hordeRemainingMs: number;
   mvpEnrageAtSec: number | null;
+  /** 有清場排程時才掃描待移除的怪物。 */
+  mvpClearUntilSec?: number;
   mvpEnraged: boolean;
   meteorsOn: boolean;
   pendingMeteors: PendingMeteor[];
@@ -205,18 +217,18 @@ export interface WaveSpawnerState {
   connectedSpawnable?: BattleMapBounds['isWalkable'];
 }
 
-/** 解析關卡 ID。職業經驗門檻獨立於倍率，劇情關沿用所屬關卡的門檻。 */
 /**
- * 解析關卡腳本。
- *
- * `mixPoolRules` 為原作 `mixPool` 行為（整關怪物聯集生成），新局預設開啟；
- * 舊續玩與舊重播解析腳本時傳 false，沿用逐波怪物池。
+ * 解析關卡及其職業經驗門檻。劇情關沿用所屬關卡的門檻。
+ * 紀錄型入口須傳入原始規則旗標。新局由模擬器開啟原作爬升與整關怪物池。
  */
 export function resolveStageScript(
   stageId: string, expandedContent = false, mixPoolRules = true, monsterScalingRules = true,
+  stageRampRules = false,
 ): ResolvedStageScript {
   const stage = getStageById(stageId, expandedContent);
   const special = stage ? undefined : getSpecialStageById(stageId);
+  const definition = stage ?? special;
+  const scaling = stage ?? (stageRampRules ? special : undefined);
   const jobCap = stage?.jobCap ?? special?.jobCap
     ?? (special && STAGES.find((entry) => entry.story === stageId)?.jobCap);
 
@@ -289,12 +301,16 @@ export function resolveStageScript(
     isSeason,
     isArena,
     ...(monsterScalingRules && { monsterScalingRules: true as const }),
-    ...(stage?.mobHp !== undefined && { mobHpMult: stage.mobHp }),
-    ...(stage?.mobAtk !== undefined && { mobAtkMult: stage.mobAtk }),
-    ...(stage?.mobDmg !== undefined && { mobDmgMult: stage.mobDmg }),
-    ...(stage?.climb !== undefined && { climb: stage.climb }),
-    ...(stage?.hpClimb !== undefined && { hpClimb: stage.hpClimb }),
-    ...(stage?.mobCurve !== undefined && { mobCurve: stage.mobCurve }),
+    ...(stageRampRules && { stageRampRules: true as const }),
+    ...(definition?.ramp && { ramp: definition.ramp }),
+    ...(definition?.hpGrowth !== undefined && { hpGrowthSec: definition.hpGrowth }),
+    ...(definition?.mobHpBy && { mobHpBy: definition.mobHpBy }),
+    ...(scaling?.mobHp !== undefined && { mobHpMult: scaling.mobHp }),
+    ...(scaling?.mobAtk !== undefined && { mobAtkMult: scaling.mobAtk }),
+    ...(scaling?.mobDmg !== undefined && { mobDmgMult: scaling.mobDmg }),
+    ...(scaling?.climb !== undefined && { climb: scaling.climb }),
+    ...(scaling?.hpClimb !== undefined && { hpClimb: scaling.hpClimb }),
+    ...(scaling?.mobCurve !== undefined && { mobCurve: scaling.mobCurve }),
     waves,
     bosses,
     defaultPool,
@@ -413,11 +429,24 @@ export function mobDamageRamp(elapsedSec: number): number {
   return MOB_DAMAGE_RAMP_BASE + (1 - MOB_DAMAGE_RAMP_BASE) * Math.min(1, Math.max(0, elapsedSec) / MOB_DAMAGE_RAMP_SEC);
 }
 
-/** 原作 `mO` 的時間曲線：血量／傷害／結晶倍率隨時間爬升。 */
-function stageRamp(time: number): { hp: number; damage: number } {
+/** 保留第 352 批用於舊紀錄的參考曲線。 */
+function legacyCurveRamp(time: number): { hp: number; damage: number } {
   const progress = Math.min(1, time / 450);
   const early = 0.24 + 0.76 * Math.min(1, time / 60);
   return { hp: (0.104 + 0.896 * progress) * early, damage: 0.3 + 0.7 * progress };
+}
+
+/** 依原作 `mO` 換算目前倍率。只有血量另受開場 `early` 曲線影響。 */
+function stageRamp(ramp: StageRamp | undefined, elapsedSec: number): { hp: number; damage: number; gems: number } {
+  if (!ramp) return { hp: 1, damage: 1, gems: 1 };
+  const time = Math.max(0, elapsedSec);
+  const progress = Math.min(1, time / ramp.full);
+  const early = ramp.early ? ramp.early.hp + (1 - ramp.early.hp) * Math.min(1, time / ramp.early.until) : 1;
+  return {
+    hp: (ramp.hp + (1 - ramp.hp) * progress) * early,
+    damage: ramp.damage + (1 - ramp.damage) * progress,
+    gems: ramp.gems + (1 - ramp.gems) * progress,
+  };
 }
 
 /** 原作 `iw`：關卡在指定時間的基準血量與傷害曲線（波次平均 × 各倍率）。 */
@@ -429,12 +458,13 @@ function stageCurve(script: ResolvedStageScript, time: number): { hp: number; dm
   const size = Math.max(1, pool.length);
   const averageHp = pool.reduce((sum, monster) => sum + monster.hp, 0) / size;
   const averageDamage = pool.reduce((sum, monster) => sum + monster.damage, 0) / size;
-  const ramp = stageRamp(time);
+  const ramp = script.stageRampRules ? stageRamp(script.ramp, time) : legacyCurveRamp(time);
   const progress = Math.min(1, time / Math.max(1, script.runLengthSec));
   const climb = script.climb !== undefined ? 1 + (script.climb - 1) * progress : 1;
   const hpClimb = script.hpClimb !== undefined ? 1 + (script.hpClimb - 1) * Math.sqrt(progress) : 1;
+  const hpGrowth = (script.stageRampRules ? script.hpGrowthSec : undefined) ?? DEFAULT_HP_GROWTH_SEC;
   return {
-    hp: averageHp * (1 + time / DEFAULT_HP_GROWTH_SEC) * ramp.hp * (script.mobHpMult ?? 1) * climb * hpClimb,
+    hp: averageHp * (1 + time / hpGrowth) * ramp.hp * (script.mobHpMult ?? 1) * climb * hpClimb,
     dmg: averageDamage * ramp.damage * (script.mobAtkMult ?? 1) * climb * (script.mobDmgMult ?? 1),
   };
 }
@@ -445,7 +475,7 @@ export function mobCurveMultiplier(
 ): { readonly hp: number; readonly dmg: number } {
   const curve = script.mobCurve;
   if (!curve) return { hp: 1, dmg: 1 };
-  const reference = resolveStageScript(curve.like);
+  const reference = resolveStageScript(curve.like, false, true, true, script.stageRampRules);
   const shared = Math.min(120, script.runLengthSec, reference.runLengthSec);
   const mapped = time <= shared
     ? time
@@ -462,6 +492,37 @@ export function mobCurveMultiplier(
 function waveRefIndex(waves: readonly StageWaveDefinition[], elapsedSec: number): number {
   const index = waves.findIndex((wave) => elapsedSec >= wave.from && elapsedSec < wave.to);
   return index < 0 ? Math.max(0, waves.length - 1) : index;
+}
+
+/** 依原作 mJ 與 spawnEnemy 的各階段取整，計算新局普通怪的數值。 */
+function nativeStageMobStats(
+  def: MonsterDef, script: ResolvedStageScript, time: number, difficultyHp: number, difficultyDamage: number,
+  elite: boolean, waveHpScale: number, waveDamageScale: number,
+): { hp: number; damage: number; gems: number } {
+  const ramp = stageRamp(script.ramp, time);
+  const timeGrowth = 1 + time / (script.hpGrowthSec ?? DEFAULT_HP_GROWTH_SEC);
+  const scaling = script.monsterScalingRules === true;
+  const mobHp = scaling ? script.mobHpMult ?? 1 : 1;
+  const mobAtk = scaling ? script.mobAtkMult ?? 1 : 1;
+  const mobDmg = scaling ? script.mobDmgMult ?? 1 : 1;
+  const progress = Math.min(1, time / script.runLengthSec);
+  const climb = scaling && script.climb !== undefined ? 1 + (script.climb - 1) * progress : 1;
+  const hpClimb = scaling && script.hpClimb !== undefined ? 1 + (script.hpClimb - 1) * Math.sqrt(progress) : 1;
+  const curve = scaling ? mobCurveMultiplier(script, time) : { hp: 1, dmg: 1 };
+
+  let hp = Math.round(def.hp * timeGrowth * difficultyHp * (elite ? ELITE_MULTIPLIERS.hp : 1));
+  let damage = Math.round(def.damage * (elite ? ELITE_MULTIPLIERS.damage : 1));
+  hp = Math.max(1, Math.round(hp * ramp.hp * mobHp * waveHpScale));
+  damage = Math.max(1, Math.round(damage * ramp.damage * waveDamageScale * mobAtk));
+  hp = Math.round(Math.round(hp * climb) * hpClimb);
+  damage = Math.round(damage * climb);
+  hp = Math.max(1, Math.round(hp * curve.hp));
+  damage = Math.max(1, Math.round(damage * curve.dmg));
+  return {
+    hp: Math.max(1, Math.round(hp * NON_ENDLESS_HP_FACTOR)),
+    damage: Math.round(damage * difficultyDamage * mobDmg),
+    gems: ramp.gems,
+  };
 }
 
 /** 依關卡規則建立怪物，並在生成時固定結晶經驗倍率（原作 `Co.spawnEnemy`）。 */
@@ -511,43 +572,57 @@ export function createRuntimeMonster(params: {
   const stageHpMult = monsterScaling ? (script?.mobHpMult ?? 1) : 1;
   const stageDamageMult = monsterScaling ? (script?.mobAtkMult ?? 1) : 1;
 
-  let hp = def.hp * waveHpScale * timeGrowth * mobHpMult * stageHpMult * NON_ENDLESS_HP_FACTOR;
-  let dmg = def.damage * waveDamageScale * mobDmgMult * stageDamageMult;
-  // 原作 `g.damage`：開場怪物傷害只有 30%，450 秒後才到 100%。
-  if (monsterScaling && !isBoss) dmg *= mobDamageRamp(params.elapsedSec);
-  // 原作 `climb`／`hpClimb`／`mobCurve`：金字塔有自己的原生曲線路徑，不重複套用。
-  if (monsterScaling && !isBoss && params.script && params.script.stageId !== 'pyramid') {
-    const progress = Math.min(1, params.elapsedSec / Math.max(1, params.script.runLengthSec));
-    const climb = params.script.climb !== undefined ? 1 + (params.script.climb - 1) * progress : 1;
-    const hpClimb = params.script.hpClimb !== undefined
-      ? 1 + (params.script.hpClimb - 1) * Math.sqrt(progress) : 1;
-    hp *= climb * hpClimb;
-    dmg *= climb;
-    const curve = mobCurveMultiplier(params.script, params.elapsedSec);
-    hp *= curve.hp;
-    dmg *= curve.dmg;
-  }
+  let hp: number;
+  let dmg: number;
   let gemRamp = 1;
-  const speedMult = params.speedMult ?? 1;
-
-  if (params.elite && !isBoss) {
-    hp *= ELITE_MULTIPLIERS.hp;
-    dmg *= ELITE_MULTIPLIERS.damage;
-  }
-  if (!isBoss && params.script?.stageId === 'pyramid') {
-    const native = pyramidMobStats(def, params.script, params.elapsedSec, mobHpMult, mobDmgMult, params.elite);
+  const native = script?.stageRampRules && !isBoss && script.stageId !== 'pyramid'
+    ? nativeStageMobStats(def, script, params.elapsedSec, mobHpMult, mobDmgMult, params.elite,
+        waveRef ? waveHpScale : script.mobHpBy?.[def.id] ?? 1, waveDamageScale)
+    : undefined;
+  if (native) {
     hp = native.hp;
     dmg = native.damage;
     gemRamp = native.gems;
-  }
+  } else {
+    hp = def.hp * waveHpScale * timeGrowth * mobHpMult * stageHpMult * NON_ENDLESS_HP_FACTOR;
+    dmg = def.damage * waveDamageScale * mobDmgMult * stageDamageMult;
+    // 原作 `g.damage`：開場怪物傷害只有 30%，450 秒後才到 100%。
+    if (monsterScaling && !isBoss) dmg *= mobDamageRamp(params.elapsedSec);
+    // 原作 `climb`／`hpClimb`／`mobCurve`：金字塔有自己的原生曲線路徑，不重複套用。
+    if (monsterScaling && !isBoss && params.script && params.script.stageId !== 'pyramid') {
+      const progress = Math.min(1, params.elapsedSec / Math.max(1, params.script.runLengthSec));
+      const climb = params.script.climb !== undefined ? 1 + (params.script.climb - 1) * progress : 1;
+      const hpClimb = params.script.hpClimb !== undefined
+        ? 1 + (params.script.hpClimb - 1) * Math.sqrt(progress) : 1;
+      hp *= climb * hpClimb;
+      dmg *= climb;
+      const curve = mobCurveMultiplier(params.script, params.elapsedSec);
+      hp *= curve.hp;
+      dmg *= curve.dmg;
+    }
 
-  if (isBoss && t3BossUp) {
-    hp *= T3_BOSS_UP.hp;
-    dmg *= T3_BOSS_UP.dmg;
-  }
+    if (params.elite && !isBoss) {
+      hp *= ELITE_MULTIPLIERS.hp;
+      dmg *= ELITE_MULTIPLIERS.damage;
+    }
+    if (!isBoss && params.script?.stageId === 'pyramid') {
+      const native = pyramidMobStats(def, params.script, params.elapsedSec, mobHpMult, mobDmgMult, params.elite);
+      hp = native.hp;
+      dmg = native.damage;
+      gemRamp = native.gems;
+    }
 
-  const maxHp = Math.max(1, Math.round(hp));
-  const damage = Math.max(1, Math.round(dmg));
+    if (isBoss && t3BossUp) {
+      hp *= T3_BOSS_UP.hp;
+      dmg *= T3_BOSS_UP.dmg;
+    }
+
+    hp = Math.max(1, Math.round(hp));
+    dmg = Math.max(1, Math.round(dmg));
+  }
+  const maxHp = hp;
+  const damage = dmg;
+  const speedMult = params.speedMult ?? 1;
   const elite = params.elite && !isBoss;
   // 保留碰撞半徑規則。原作 mJ 的精靈倍率和碰撞半徑分開計算。
   const radiusScale = elite ? 1.3 : 1;
@@ -704,6 +779,30 @@ function throneHordePoint(
   return undefined;
 }
 
+/** 依原作 `clearMobs` 為登場前已存在的普通怪排定消失時間。 */
+function scheduleMvpClear(state: WaveSpawnerState, host: SpawnTickHost): void {
+  state.mvpClearUntilSec = host.elapsedSec + 1.2;
+  for (const monster of host.monsters) {
+    if (monster.dead || monster.tier !== MonsterTier.Normal || monster.mvpSummon || monster.mvpClearAtSec !== undefined) continue;
+    monster.mvpClearAtSec = host.elapsedSec + host.rng() * 1.2;
+  }
+}
+
+/** 同組頭目到場後，嘗試在第一隻塔羅附近的可走點生成。 */
+function sewerSiblingSpawn(
+  defId: string, host: SpawnTickHost, bounds: BattleMapBounds,
+): { x: number; y: number } | undefined {
+  if (getMonster(defId)?.group !== 'tarou') return undefined;
+  const sibling = host.monsters.find((monster) => !monster.dead && monster.def.group === 'tarou');
+  if (!sibling) return undefined;
+  const angle = host.rng() * Math.PI * 2;
+  const x = Math.max(0, Math.min(bounds.width, sibling.x + Math.cos(angle) * 90));
+  const y = Math.max(0, Math.min(bounds.height, sibling.y + Math.sin(angle) * 90));
+  if (!bounds.isWalkable) return { x, y };
+  const point = nearestWalkablePoint(bounds.isWalkable, bounds.width, bounds.height, x, y);
+  return bounds.isWalkable(point.x, point.y) ? point : undefined;
+}
+
 /** 推進單步波次生成、頭目排程、精英、獸潮、MVP 狂暴與 Tier 3 修飾詞（對齊 `Co.spawn`） */
 export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): void {
   const { script } = state;
@@ -722,11 +821,25 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
     state.hordeRemainingMs = Math.max(0, state.hordeRemainingMs - dtSec * 1000);
   }
 
+  // 清場走移除流程，跳過擊殺、掉落與死亡觸發。
+  if (state.mvpClearUntilSec !== undefined) {
+    for (const monster of host.monsters) {
+      if (monster.dead || monster.mvpClearAtSec === undefined || monster.mvpClearAtSec > elapsedSec + 1e-9) continue;
+      monster.dead = true;
+      monster.hp = 0;
+      host.emitFx(monster.x, monster.y, 22, 'fx_smoke');
+    }
+    if (elapsedSec + 1e-9 >= state.mvpClearUntilSec) state.mvpClearUntilSec = undefined;
+  }
+
   // 2. 頭目（Mini / MVP）排程登場
   const nextBoss = host.isStory ? undefined : script.bosses[state.nextBossIndex];
   if (nextBoss && elapsedSec >= nextBoss.t) {
     const throneKing = script.stageId === 'goblin_throne' && nextBoss.id === 'goblin_king_t';
-    let pt = throneKing ? THRONE_PERCH : pickSpawnPoint(host.playerX, host.playerY, spawnBounds, 380, 520, rng);
+    const sibling = script.stageRampRules && script.stageId === 'sewer'
+      ? sewerSiblingSpawn(nextBoss.id, host, spawnBounds) : undefined;
+    let pt = throneKing ? THRONE_PERCH
+      : sibling ?? pickSpawnPoint(host.playerX, host.playerY, spawnBounds, 380, 520, rng);
     if (state.connectedSpawnable && !state.connectedSpawnable(pt.x, pt.y)) {
       pt = nearestWalkablePoint(state.connectedSpawnable, width, height, pt.x, pt.y) ?? { x: host.playerX, y: host.playerY };
     }
@@ -751,6 +864,9 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
       // 最終 MVP 登場時採用該關卡的限時。
       if (state.nextBossIndex >= script.bosses.length && boss.tier === MonsterTier.Mvp && !throneKing) {
         state.mvpEnrageAtSec = elapsedSec + script.mvpTimeSec;
+        if (script.stageRampRules && !pyramid) {
+          scheduleMvpClear(state, host);
+        }
       }
     }
   }
@@ -944,6 +1060,7 @@ function tickFestivalRare(state: WaveSpawnerState, host: SpawnTickHost): void {
   state.festivalRare = { ...rare, spawned: true };
   host.addMonster(boss);
   host.onBossAnnounce(boss.defId, 'mvp', boss.x, boss.y);
+  if (state.script.stageRampRules && state.nextBossIndex >= state.script.bosses.length) scheduleMvpClear(state, host);
 }
 
 /** 原作 Sz.turns（main @406819）。逢偶數分鐘生成，普通關卡 MVP 出現後終止。 */
@@ -954,7 +1071,9 @@ function tickShamanCaster(state: WaveSpawnerState, host: SpawnTickHost): void {
   if (mvpArrived) {
     if (state.t3CasterTimerSec === Infinity) return;
     state.t3CasterTimerSec = Infinity;
-    for (const monster of host.monsters) if (!monster.dead && isShamanCaster(monster)) host.onDismissShaman?.(monster);
+    for (const monster of host.monsters) {
+      if (!monster.dead && monster.mvpClearAtSec === undefined && isShamanCaster(monster)) host.onDismissShaman?.(monster);
+    }
     return;
   }
   const scheduled = state.t3CasterTimerSec;

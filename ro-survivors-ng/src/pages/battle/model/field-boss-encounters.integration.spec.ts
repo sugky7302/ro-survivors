@@ -97,8 +97,8 @@ describe('Tier 3 薩滿的施法與退場', () => {
     }
   });
 
-  it('MVP 正式出場時收回薩滿並停止後續生成', () => {
-    const init = config('goblin_camp', { difficulty: { ...DEFAULT_DIFFICULTY, caster: 1 } });
+  it.each([false, true])('規則 %s 正式出場時收回薩滿並停止後續生成', (stageRampRules) => {
+    const init = config('goblin_camp', { stageRampRules, difficulty: { ...DEFAULT_DIFFICULTY, caster: 1 } });
     const sim = runBefore(init, 389.9, 1);
     // 薩滿的正式生成另有測試。先放入已生成的薩滿，再經正式波次觸發 MVP 登場。
     const shamanId = sim.spawnTestMonster({
@@ -111,7 +111,13 @@ describe('Tier 3 薩滿的施法與退場', () => {
 
     const events = advance(sim, 50);
     expect(events).toContainEqual(expect.objectContaining({ type: 'boss_announce', defId: 'goblin_king' }));
-    expect(events).toContainEqual(expect.objectContaining({ type: 'monster_die', defId: 't3_caster' }));
+    const death = expect.objectContaining({ type: 'monster_die', defId: 't3_caster' });
+    if (stageRampRules) {
+      expect(events).not.toContainEqual(death);
+      expect(advance(sim, 1200)).not.toContainEqual(death);
+    } else {
+      expect(events).toContainEqual(death);
+    }
     expect(sim.getState().monsters.some((monster) => monster.defId === 't3_caster')).toBe(false);
     const later = runBefore(init, 479.95, 2);
     expect(advance(later, 50).some((event) => event.type === 'monster_spawn' && event.defId === 't3_caster')).toBe(false);

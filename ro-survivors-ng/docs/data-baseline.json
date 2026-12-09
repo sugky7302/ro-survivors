@@ -84,8 +84,8 @@
     "source": "src/entities/stage/data/stages.data.json",
     "field": "stages",
     "mode": "numbers",
-    "count": 417,
-    "sha256": "c268eb8ca4124923189fe435308d4df044b8a4edd3adaffe7b9acac806c27b5f"
+    "count": 482,
+    "sha256": "1ff4583f0a1295e75fd2f921986abe59a9f2c1c8171bfbbd09bdfbeb44785347"
   },
   {
     "id": "stage.expanded",
@@ -268,8 +268,8 @@
     "source": "src/entities/stage/data/stages.data.json",
     "field": "specials",
     "mode": "numbers",
-    "count": 79,
-    "sha256": "65a7cb203855c6d29bba9232388fd4a31f1fe217c9e3fbb26858227946c88ea6"
+    "count": 85,
+    "sha256": "fff85ba8772260362148b4ed1fdab3650e71a9caca9d937de97ae2c4af0cf7c0"
   },
   {
     "id": "stage.mvpSubstitutes",

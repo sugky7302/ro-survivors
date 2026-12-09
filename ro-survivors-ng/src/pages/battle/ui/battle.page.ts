@@ -728,7 +728,10 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       const monsterScalingRules = replay
         ? replay.monsterScalingRules === 1
         : resume && snapshot ? snapshot.monsterScalingRules === 1 : true;
-      const script = resolveStageScript(stageId, expandedContent, stageMixPoolRules, monsterScalingRules);
+      const stageRampRules = replay
+        ? replay.stageRampRules === 1
+        : resume && snapshot ? snapshot.stageRampRules === 1 : true;
+      const script = resolveStageScript(stageId, expandedContent, stageMixPoolRules, monsterScalingRules, stageRampRules);
       const mapId = isStoryId(stageId) ? STORY_MAPS[stageId] : script.mapId;
       this.mapId = mapId;
       const mapUrl = resolveManifestMapUrl(manifest, mapId);
@@ -823,13 +826,15 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         seed: this.recordSeed,
       };
       this.baseInitConfig = {
-        ...baseInit, stageMixPoolRules, monsterScalingRules,
+        ...baseInit, stageMixPoolRules, monsterScalingRules, stageRampRules,
         ...(this.debugEvents && { debugEvents: true }),
       };
       this.simulator = createBattleSimulator();
       if (resume && snapshot?.runId) this.runSettleId = snapshot.runId;
       // 除錯旗標必須在 init 之前放進設定，模擬器才會輸出 char_exp 事件。
-      const initConfig: BattleInitConfig = this.debugEvents ? { ...baseInit, debugEvents: true } : baseInit;
+      const initConfig: BattleInitConfig = {
+        ...baseInit, stageRampRules, ...(this.debugEvents && { debugEvents: true }),
+      };
       this.state = resume && snapshot ? this.simulator.fromSnapshot(snapshot, initConfig) : this.simulator.init(initConfig);
       this.lastCheckpoint = this.state.wave.elapsedMs;
       this.syncState();
@@ -2449,6 +2454,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     this.commitResults();
   }
 
+  /** 結算已完成的戰鬥，並在符合資格時保存本機塔樓重播。 */
   private commitResults(): boolean {
     const summary = this.state?.summary;
     if (!summary || !this.characterId || this.activeReplay()) return false;
@@ -2497,6 +2503,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
           ...(this.state?.earlyExpRules && { earlyExpRules: 1 as const }),
           ...(this.state?.stageMixPoolRules && { stageMixPoolRules: 1 as const }),
           ...(this.state?.monsterScalingRules && { monsterScalingRules: 1 as const }),
+          ...(this.state?.stageRampRules && { stageRampRules: 1 as const }),
           ...(this.state?.damagePotionRules && { damagePotionRules: 1 as const }),
           ...(this.state?.chestRerollRules && { chestRerollRules: 1 as const }),
           ...(this.state?.deityCombatRules && { deityCombatRules: 1 as const }),

@@ -153,6 +153,55 @@ describe('E7 波次與戰局期限', () => {
     expect(prontera.step(50, idle).wave.waveIndex).toBe(1);
   });
 
+  it('最終 MVP 登場後分批移除舊小怪，保留戰績、獎勵及後來生成的普通怪', () => {
+    const sim = restore(config({ stageRampRules: true }), {
+      time: 719.95, nextBoss: resolveStageScript('prontera').bosses.length - 1,
+    });
+    const poring = sim.spawnTestMonster({ defId: 'poring', x: 330, y: 330, hp: 2000 });
+    const lunatic = sim.spawnTestMonster({ defId: 'lunatic', x: 1960, y: 1960, hp: 2000, elite: true });
+    const prior = sim.toSnapshot(0);
+    expect(advance(sim, 50)).toContainEqual(expect.objectContaining({ type: 'boss_announce', defId: 'mastering' }));
+    const arriving = sim.getState();
+    expect(arriving.monsters.some(({ id }) => id === poring)).toBe(true);
+    const reinforcement = sim.spawnTestMonster({ defId: 'poring', x: 2020, y: 2020, hp: 2000 });
+    const events = advance(sim, 1200);
+    const after = sim.getState();
+    expect(after.monsters.some(({ id }) => id === poring || id === lunatic)).toBe(false);
+    expect(after.monsters.some(({ defId }) => defId === 'mastering')).toBe(true);
+    expect(after.monsters.some(({ id }) => id === reinforcement)).toBe(true);
+    expect(events.some(({ type }) => type === 'monster_die' || type === 'char_exp')).toBe(false);
+    expect(sim.toSnapshot(0)).toMatchObject({
+      kills: prior.kills, exp: prior.exp, charExp: prior.charExp, pickups: prior.pickups, runLoot: prior.runLoot,
+    });
+  });
+
+  it('缺少新旗標的舊續玩保留普通怪與既有怪物縮放旗標', () => {
+    const sim = restore(config(), {
+      stageRampRules: undefined, monsterScalingRules: 1,
+      time: 719.95, nextBoss: resolveStageScript('prontera').bosses.length - 1,
+    });
+    const poring = sim.spawnTestMonster({ defId: 'poring', x: 330, y: 330, hp: 2000 });
+    advance(sim, 1250);
+    expect(sim.getState().monsters.some(({ id }) => id === poring)).toBe(true);
+    expect(sim.toSnapshot(0)).toMatchObject({ monsterScalingRules: 1 });
+    expect(sim.toSnapshot(0).stageRampRules).toBeUndefined();
+  });
+
+  it.each([false, true])('下水道第三分鐘依版本旗標 %s 套用小頭目同組位置', (stageRampRules) => {
+    const sim = restore(config({ stageId: 'sewer', stageRampRules }), { time: 179.95 });
+    const names: string[] = [];
+    for (let tick = 0; tick < 3; tick++) {
+      const first = sim.getState().monsters.find(({ defId }) => defId === 'tarou_bite');
+      const events = advance(sim, 50);
+      const spawn = events.find((e): e is Extract<BattleEvent, { type: 'boss_announce' }> =>
+        e.type === 'boss_announce' && e.tier === 'mini');
+      expect(spawn).toBeDefined();
+      names.push(spawn!.defId);
+      if (stageRampRules && first) expect(Math.hypot(spawn!.x - first.x, spawn!.y - first.y)).toBeCloseTo(90);
+    }
+    expect(names).toEqual(['tarou_bite', 'tarou_plague', 'tarou_burrow']);
+  });
+
   it('E7 MVP 限時與普通關卡總期限到期皆觸發流星雨和敗北', () => {
     // main Co.timeUp 回退 script.runLength+hostLag，Co.meteorRain 從期限開始（0s 預警、0.5s 特效、1.15s 落地）。
     const nextBoss = resolveStageScript('prontera').bosses.length;

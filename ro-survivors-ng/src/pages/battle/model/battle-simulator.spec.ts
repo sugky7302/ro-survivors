@@ -689,7 +689,7 @@ describe('DefaultBattleSimulator 端對端無畫面戰鬥模擬', () => {
       // 舊重播同時沒有怪物縮放旗標，沿用原本的滿值傷害。
       sim.init(createTestConfig({
         rng: createSeededRng(42), earlyExpRules,
-        stageMixPoolRules: earlyExpRules, monsterScalingRules: earlyExpRules,
+        stageMixPoolRules: earlyExpRules, monsterScalingRules: earlyExpRules, stageRampRules: false,
       }));
       for (let i = 0; i < 1800; i++) {
         const state = sim.step(33, { moveX: Math.sin(i / 90), moveY: Math.cos(i / 70) });

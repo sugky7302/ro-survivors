@@ -989,6 +989,8 @@ export interface BattleState {
   readonly stageMixPoolRules?: true;
   /** 本局套用原作怪物縮放（`g.damage` 爬升、`mobHp`、`mobAtk`）。舊快照和舊重播省略。 */
   readonly monsterScalingRules?: true;
+  /** 啟用逐關爬升、原作取整及最終 MVP 登場規則。 */
+  readonly stageRampRules?: true;
   /** 場次使用新版傷害藥水倍率，供錄製重播保存。 */
   readonly damagePotionRules?: true;
   /** 本局寶箱重抽只從寶箱池抽（新規則）。缺少欄位時沿用舊行為。 */
@@ -1108,6 +1110,8 @@ export interface BattleInitConfig {
   readonly stageMixPoolRules?: boolean;
   /** 新局套用原作的怪物縮放（`g.damage` 爬升、`mobHp`、`mobAtk`）；舊續玩與舊重播為 false。 */
   readonly monsterScalingRules?: boolean;
+  /** 啟用逐關爬升、原作取整及最終 MVP 登場規則。 */
+  readonly stageRampRules?: boolean;
   /** 輸出 `char_exp` 除錯事件（作弊局一律輸出）。 */
   readonly debugEvents?: boolean;
   /** 舊續玩與重播傳入 false。新場次預設使用新版倍率。 */

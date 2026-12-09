@@ -550,6 +550,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private stageMixPoolRules = true;
   /** 新局套用原作怪物縮放；舊續玩與舊重播缺少旗標時沿用滿值傷害。 */
   private monsterScalingRules = true;
+  private stageRampRules = true;
   /** 是否執行神祇的戰鬥效果（極寒、連鎖閃電、靈魂充能）；舊續玩與舊重播為 false。 */
   private deityCombatRules = true;
   /** 聖靈召喚神祇累積的靈魂充能層數，下次施放時轉為追加目標並清空。 */
@@ -603,6 +604,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.overflowRules = config.overflowRules !== false;
     this.stageMixPoolRules = config.stageMixPoolRules !== false;
     this.monsterScalingRules = config.monsterScalingRules !== false;
+    this.stageRampRules = config.stageRampRules !== false;
     this.deityCombatRules = config.deityCombatRules !== false;
     this.soulCharge = 0;
     this.soulChargeAppliedAtMs = 0;
@@ -618,7 +620,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.difficulty = normalizeDifficulty({ ...config.difficulty });
 
     // 模擬器自行解析腳本時也要帶入版本旗標，否則舊續玩與舊重播會拿到 mixPool。
-    const script = resolveStageScript(config.stageId, this.expandedContent, config.stageMixPoolRules !== false, config.monsterScalingRules !== false);
+    const script = resolveStageScript(config.stageId, this.expandedContent, this.stageMixPoolRules, this.monsterScalingRules,
+      this.stageRampRules);
     this.secondJobSkillRules = config.secondJobSkillRules !== false && this.expandedContent &&
       !config.isStory && config.stageId !== 'endless' && !script.isArena;
     this.waveState = createWaveSpawnerState(script, this.difficulty);
@@ -1054,7 +1057,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         emit: (event) => this.events.push(event),
         spawn: (defId, x, y) => this.spawnBossMinion(
           this.waveState.script.stageId === 'pyramid' && monster.defId === 'osiris' && defId === 'zombie' ? 'mummy' : defId,
-          x, y,
+          x, y, monster.tier,
         ),
       }),
       isBossObject: (monster) =>
@@ -1319,6 +1322,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       ...(this.config.earlyExpRules !== false && { earlyExpRules: true as const }),
       ...(this.stageMixPoolRules && { stageMixPoolRules: true as const }),
       ...(this.monsterScalingRules && { monsterScalingRules: true as const }),
+      ...(this.stageRampRules && { stageRampRules: true as const }),
       ...(this.config.damagePotionRules !== false && { damagePotionRules: true as const }),
       ...(this.config.chestRerollRules !== false && { chestRerollRules: true as const }),
       ...(this.deityCombatRules && { deityCombatRules: true as const }),
@@ -2059,6 +2063,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         ...(this.config.earlyExpRules !== false && { earlyExpRules: 1 as const }),
         ...(this.stageMixPoolRules && { stageMixPoolRules: 1 as const }),
         ...(this.monsterScalingRules && { monsterScalingRules: 1 as const }),
+        ...(this.stageRampRules && { stageRampRules: 1 as const }),
         ...(this.config.damagePotionRules !== false && { damagePotionRules: 1 as const }),
         ...(this.config.chestRerollRules !== false && { chestRerollRules: 1 as const }),
         ...(this.deityCombatRules && { deityCombatRules: 1 as const }),
@@ -2222,6 +2227,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       earlyExpRules: snap.earlyExpRules === 1,
       stageMixPoolRules: snap.stageMixPoolRules === 1,
       monsterScalingRules: snap.monsterScalingRules === 1,
+      stageRampRules: snap.stageRampRules === 1,
       damagePotionRules: snap.damagePotionRules === 1,
       chestRerollRules: snap.chestRerollRules === 1,
       deityCombatRules: snap.deityCombatRules === 1,
@@ -3969,10 +3975,12 @@ export class DefaultBattleSimulator implements BattleSimulator {
     return monster;
   }
 
-  private spawnBossMinion(defId: string, x: number, y: number): boolean {
+  /** 生成頭目召喚物。一般關卡的 MVP 召喚物可留在清場後的戰鬥。 */
+  private spawnBossMinion(defId: string, x: number, y: number, sourceTier: MonsterTier): boolean {
     const tower = this.endless;
     if (!tower) {
-      this.spawnMonsterMinion(defId, x, y, 1);
+      const minion = this.spawnMonsterMinion(defId, x, y, 1);
+      if (minion && sourceTier === MonsterTier.Mvp) minion.mvpSummon = true;
       return true;
     }
     if (tower.state !== 'fight') return false;

@@ -47,6 +47,70 @@
             "type": "number",
             "minimum": 0
           },
+          "ramp": {
+            "readOnly": true,
+            "type": "object",
+            "properties": {
+              "hp": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "damage": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "gems": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "full": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "early": {
+                "readOnly": true,
+                "type": "object",
+                "properties": {
+                  "hp": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "until": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                },
+                "required": [
+                  "hp",
+                  "until"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "hp",
+              "damage",
+              "gems",
+              "full"
+            ],
+            "additionalProperties": false
+          },
+          "hpGrowth": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "mobHpBy": {
+            "readOnly": true,
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "minLength": 1
+            },
+            "additionalProperties": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
           "mobHp": {
             "type": "number",
             "exclusiveMinimum": 0

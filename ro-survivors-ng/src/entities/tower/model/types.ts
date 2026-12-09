@@ -111,6 +111,8 @@ export interface LocalTowerReplay {
   readonly stageMixPoolRules?: 1;
   /** 本局套用原作怪物縮放（`g.damage` 爬升、`mobHp`、`mobAtk`）。缺少欄位時沿用滿值傷害。 */
   readonly monsterScalingRules?: 1;
+  /** 有值時使用原作關卡爬升、取整及最終 MVP 登場規則。 */
+  readonly stageRampRules?: 1;
   /** 本局採用新版傷害藥水倍率。缺省時保留原作倍率。 */
   readonly damagePotionRules?: 1;
   /** 錄製時套用首領裝備機率上限。缺少欄位時沿用原作的高難度飽和規則。 */
