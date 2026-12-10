@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { bossAtomQueueSchema } from './boss-atom-queue';
+import { bossAtomAreaSchema, bossAtomQueueSchema } from './boss-atom-queue';
 
 const count = z.number().int().nonnegative();
 const time = z.number();
@@ -29,13 +29,21 @@ export const bossTreeSnapshotSchema = z.strictObject({
     from: point, to: point, start: time, end: time, kind: z.enum(['dash', 'jump']), jumpHeight: time.optional(),
   }).optional(),
   elevation: time.nonnegative().optional(),
+  burrow: z.strictObject({ until: time, start: time, sinkMs: time.positive() }).optional(),
   flight: z.strictObject({ until: time, elevation: time, opacity: time }).optional(),
   fade: z.strictObject({ start: time, durationMs: time, from: time, to: time }).optional(),
   bellLastTick: time.optional(),
+  inkVisionUntil: time.optional(),
+  traces: z.array(z.strictObject({
+    id: count.positive(),
+    style: z.enum(['thunder', 'spear', 'guards', 'net', 'ink_sketch', 'ink_stroke', 'ink_seal', 'ink_frame', 'ink_clean', 'ink_water']),
+    areas: z.array(bossAtomAreaSchema).max(96),
+  })).max(128).optional(),
   randomByHandle: z.array(z.tuple([count.positive(), count.max(0xffffffff)])).max(16).optional(),
   zones: z.array(z.strictObject({
     kind: z.literal('circle'), x: time, y: time, radius: time.positive(), id: count.positive(),
-    style: z.literal('fire'), pulledAt: time, totalMs: time, endsAt: time,
+    style: z.enum(['fire', 'ink', 'vortex', 'rose_vortex']), pulledAt: time, totalMs: time, endsAt: time,
+    pull: z.strictObject({ speed: time.positive(), innerRadius: time.nonnegative() }).optional(),
   })).max(128).optional(),
 });
 

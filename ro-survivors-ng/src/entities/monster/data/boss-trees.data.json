@@ -1938,6 +1938,581 @@
           }
         ]
       }
+    },
+    {
+      "monsterId": "spring_rabbit",
+      "revision": 1,
+      "minRules": 7,
+      "scheduler": "legacy-boss-v1",
+      "attacks": [
+        {
+          "id": "spring-hops",
+          "legacySlot": 0,
+          "announcement": "battle.bossAttack.saltosDePrimavera",
+          "lockMs": 2480,
+          "root": {
+            "id": "spring-hops.effect",
+            "type": "SpringHops"
+          }
+        },
+        {
+          "id": "burrow",
+          "legacySlot": 1,
+          "announcement": "battle.bossAttack.madriguera",
+          "lockMs": 4200,
+          "root": {
+            "id": "burrow.effect",
+            "type": "Excavate",
+            "count": 3,
+            "radius": 90,
+            "windupMs": 900,
+            "multiplier": 1.9
+          }
+        },
+        {
+          "id": "spin-kick",
+          "legacySlot": 2,
+          "announcement": "battle.bossAttack.patadaGiratoria",
+          "lockMs": 1100,
+          "root": {
+            "id": "spin-kick.effect",
+            "type": "Circle",
+            "radius": 220,
+            "windupMs": 900,
+            "multiplier": 1.8,
+            "style": "dust"
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-spring-hops",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "spring-hops"
+                  },
+                  {
+                    "id": "cast-burrow",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "burrow"
+                  },
+                  {
+                    "id": "cast-spin-kick",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "spin-kick"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "monsterId": "bacsojin",
+      "revision": 1,
+      "minRules": 7,
+      "scheduler": "legacy-boss-v1",
+      "attacks": [
+        {
+          "id": "jade-fan",
+          "legacySlot": 0,
+          "announcement": "battle.bossAttack.abanicoDeJade",
+          "lockMs": 1800,
+          "root": {
+            "id": "jade-fan.effect",
+            "type": "LakeEncounter",
+            "script": "jadeFan"
+          }
+        },
+        {
+          "id": "paper-cranes",
+          "legacySlot": 1,
+          "announcement": "battle.bossAttack.grullasDePapel",
+          "lockMs": 1200,
+          "root": {
+            "id": "paper-cranes.effect",
+            "type": "LakeEncounter",
+            "script": "paperCranes"
+          }
+        },
+        {
+          "id": "reflection",
+          "legacySlot": 2,
+          "announcement": "battle.bossAttack.reflejoDelLago",
+          "lockMs": 1750,
+          "root": {
+            "id": "reflection.effect",
+            "type": "LakeEncounter",
+            "script": "lakeReflection"
+          }
+        },
+        {
+          "id": "lotus",
+          "legacySlot": 3,
+          "announcement": "battle.bossAttack.florDeLoto",
+          "lockMs": 2100,
+          "root": {
+            "id": "lotus.effect",
+            "type": "LakeEncounter",
+            "script": "lotusFlower"
+          }
+        },
+        {
+          "id": "guards",
+          "legacySlot": 4,
+          "announcement": "battle.bossAttack.guardia",
+          "lockMs": 800,
+          "root": {
+            "id": "guards.effect",
+            "type": "Summon"
+          }
+        }
+      ],
+      "phases": [
+        {
+          "atHpRatio": 0.66,
+          "effect": {
+            "kind": "program",
+            "lockMs": 3500,
+            "root": {
+              "id": "lakeVortex.phase",
+              "type": "LakeEncounter",
+              "script": "lakeVortex"
+            }
+          }
+        },
+        {
+          "atHpRatio": 0.33,
+          "haste": 0.6,
+          "effect": {
+            "kind": "program",
+            "lockMs": 2700,
+            "root": {
+              "id": "floodingLake.phase",
+              "type": "LakeEncounter",
+              "script": "floodingLake"
+            }
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-jade-fan",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "jade-fan"
+                  },
+                  {
+                    "id": "cast-paper-cranes",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "paper-cranes"
+                  },
+                  {
+                    "id": "cast-reflection",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "reflection"
+                  },
+                  {
+                    "id": "cast-lotus",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "lotus"
+                  },
+                  {
+                    "id": "cast-guards",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "guards"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "monsterId": "kraken",
+      "revision": 1,
+      "minRules": 7,
+      "scheduler": "legacy-boss-v1",
+      "attacks": [
+        {
+          "id": "tentacle-rows",
+          "legacySlot": 0,
+          "announcement": "battle.bossAttack.hilerasDeTentaculos",
+          "lockMs": 2100,
+          "root": {
+            "id": "tentacle-rows.effect",
+            "type": "LakeEncounter",
+            "script": "tentacleRows"
+          }
+        },
+        {
+          "id": "cross-waves",
+          "legacySlot": 1,
+          "announcement": "battle.bossAttack.latigazoCruzado",
+          "lockMs": 2100,
+          "root": {
+            "id": "cross-waves.effect",
+            "type": "LakeEncounter",
+            "script": "crossWaves"
+          }
+        },
+        {
+          "id": "ink-cloud",
+          "legacySlot": 2,
+          "announcement": "battle.bossAttack.nubeDeTinta",
+          "lockMs": 900,
+          "root": {
+            "id": "ink-cloud.effect",
+            "type": "LakeEncounter",
+            "script": "inkCloud"
+          }
+        },
+        {
+          "id": "inner-wave",
+          "legacySlot": 3,
+          "announcement": "battle.bossAttack.abrazoDelKraken",
+          "lockMs": 2500,
+          "root": {
+            "id": "inner-wave.effect",
+            "type": "LakeEncounter",
+            "script": "innerWave"
+          }
+        },
+        {
+          "id": "vortex",
+          "legacySlot": 4,
+          "announcement": "battle.bossAttack.vorticeDelAbismo",
+          "lockMs": 3500,
+          "root": {
+            "id": "vortex.effect",
+            "type": "LakeEncounter",
+            "script": "abyssVortex"
+          }
+        },
+        {
+          "id": "summon",
+          "legacySlot": 5,
+          "announcement": "battle.bossAttack.tentaculos",
+          "lockMs": 800,
+          "root": {
+            "id": "summon.effect",
+            "type": "Summon"
+          }
+        }
+      ],
+      "phases": [
+        {
+          "atHpRatio": 0.5,
+          "effect": {
+            "kind": "program",
+            "lockMs": 800,
+            "root": {
+              "id": "krakenSummon.phase",
+              "type": "LakeEncounter",
+              "script": "krakenSummon"
+            }
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-tentacle-rows",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "tentacle-rows"
+                  },
+                  {
+                    "id": "cast-cross-waves",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "cross-waves"
+                  },
+                  {
+                    "id": "cast-ink-cloud",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "ink-cloud"
+                  },
+                  {
+                    "id": "cast-inner-wave",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "inner-wave"
+                  },
+                  {
+                    "id": "cast-vortex",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "vortex"
+                  },
+                  {
+                    "id": "cast-summon",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "summon"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "monsterId": "dark_snake_lord",
+      "revision": 1,
+      "minRules": 7,
+      "scheduler": "legacy-boss-v1",
+      "attacks": [
+        {
+          "id": "venom-strokes",
+          "legacySlot": 0,
+          "announcement": "battle.bossAttack.trazosVenenosos",
+          "lockMs": 1000,
+          "root": {
+            "id": "venom-strokes.effect",
+            "type": "InkEncounter",
+            "script": "venomStrokes"
+          }
+        },
+        {
+          "id": "calligraphy",
+          "legacySlot": 1,
+          "announcement": "battle.bossAttack.caligrafiaDeLaSerpiente",
+          "lockMs": 4330,
+          "root": {
+            "id": "calligraphy.effect",
+            "type": "InkEncounter",
+            "script": "snakeCalligraphy"
+          }
+        },
+        {
+          "id": "brush",
+          "legacySlot": 2,
+          "announcement": "battle.bossAttack.pinceladasSerpenteantes",
+          "lockMs": 1000,
+          "root": {
+            "id": "brush.effect",
+            "type": "InkEncounter",
+            "script": "serpentineBrush"
+          }
+        },
+        {
+          "id": "living-painting",
+          "legacySlot": 3,
+          "announcement": "battle.bossAttack.pinturaViviente",
+          "lockMs": 1200,
+          "root": {
+            "id": "living-painting.effect",
+            "type": "InkEncounter",
+            "script": "livingPainting"
+          }
+        },
+        {
+          "id": "ink-seals",
+          "legacySlot": 4,
+          "announcement": "battle.bossAttack.sellosDeTinta",
+          "lockMs": 800,
+          "root": {
+            "id": "ink-seals.effect",
+            "type": "InkEncounter",
+            "script": "inkSeals"
+          }
+        },
+        {
+          "id": "ink-eyes",
+          "legacySlot": 5,
+          "announcement": "battle.bossAttack.tintaEnLosOjos",
+          "lockMs": 1100,
+          "root": {
+            "id": "ink-eyes.effect",
+            "type": "InkEncounter",
+            "script": "inkInEyes"
+          }
+        }
+      ],
+      "phases": [
+        {
+          "atHpRatio": 0.66,
+          "effect": {
+            "kind": "program",
+            "lockMs": 800,
+            "root": {
+              "id": "inkFrame.phase",
+              "type": "InkEncounter",
+              "script": "inkFrame"
+            }
+          }
+        },
+        {
+          "atHpRatio": 0.33,
+          "haste": 0.6,
+          "effect": {
+            "kind": "program",
+            "lockMs": 1500,
+            "root": {
+              "id": "masterpiece.phase",
+              "type": "InkEncounter",
+              "script": "masterpiece"
+            }
+          }
+        },
+        {
+          "atHpRatio": 0.1,
+          "effect": {
+            "kind": "program",
+            "lockMs": 8300,
+            "root": {
+              "id": "lastStroke.phase",
+              "type": "InkEncounter",
+              "script": "lastStroke"
+            }
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-venom-strokes",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "venom-strokes"
+                  },
+                  {
+                    "id": "cast-calligraphy",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "calligraphy"
+                  },
+                  {
+                    "id": "cast-brush",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "brush"
+                  },
+                  {
+                    "id": "cast-living-painting",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "living-painting"
+                  },
+                  {
+                    "id": "cast-ink-seals",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "ink-seals"
+                  },
+                  {
+                    "id": "cast-ink-eyes",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "ink-eyes"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

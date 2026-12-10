@@ -4,11 +4,13 @@ import { CALLIGRAPHY } from './ink-script';
 const TAU = Math.PI * 2;
 const INK = { sound: 'ef_poisonattack', volume: 0.35, limit: 3 } satisfies Impact;
 
-function offset(origin: Point, angle: number, distance: number): Point {
+/** 從墨跡的起點沿指定方向取樣。 */
+export function inkOffset(origin: Point, angle: number, distance: number): Point {
   return { x: origin.x + Math.cos(angle) * distance, y: origin.y + Math.sin(angle) * distance };
 }
 
-function bezier(from: Point, control: Point, to: Point, count: number): readonly Point[] {
+/** 以相同的二次曲線建立預警、筆尖及殘墨使用的路徑。 */
+export function inkBezier(from: Point, control: Point, to: Point, count: number): Point[] {
   return Array.from({ length: count + 1 }, (_, i) => {
     const t = i / count;
     const u = 1 - t;
@@ -71,8 +73,8 @@ export function venomStrokes(cast: BossCast): number {
       const aim = cast.aim();
       const angle = cast.rng() * TAU;
       const side = cast.rng() < 0.5 ? -1 : 1;
-      const points = bezier(offset(aim, angle, 430), offset(aim, angle + Math.PI / 2, side * 230),
-        offset(aim, angle, -430), 16);
+      const points = inkBezier(inkOffset(aim, angle, 430), inkOffset(aim, angle + Math.PI / 2, side * 230),
+        inkOffset(aim, angle, -430), 16);
       cast.attack();
       inkStroke(cast, points, { width: 85, sketchMs: 900, paintMs: 450, lingerMs: 6000, damage: 2, residueDamage: 0.25 });
     });
@@ -104,7 +106,7 @@ export function serpentineBrush(cast: BossCast): number {
   for (let i = 0; i < count; i++) {
     const lane = (i - (count - 1) / 2) * 230;
     const points = Array.from({ length: 11 }, (_, j) =>
-      offset(offset(origin, angle, j * 100), angle + Math.PI / 2, lane + 70 * Math.sin(phase + j * 0.8)));
+      inkOffset(inkOffset(origin, angle, j * 100), angle + Math.PI / 2, lane + 70 * Math.sin(phase + j * 0.8)));
     inkStroke(cast, points, {
       width: 75, sketchMs: 900, paintMs: 700, lingerMs: 3000, damage: 2.2, residueDamage: 0.2, quiet: i > 0,
     });
@@ -130,10 +132,10 @@ function paintSnakes(
   cast.attack();
   for (let i = 0; i < count; i++) {
     const angle = base + i * TAU / count;
-    const from = offset(origin, angle, style.start);
-    const to = cast.jumpLanding(offset(origin, angle, style.end));
-    const mid = offset({ x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 }, angle + 1.57, style.bend);
-    inkStroke(cast, bezier(from, mid, to, style.steps), { ...style, quiet: i > 0 });
+    const from = inkOffset(origin, angle, style.start);
+    const to = cast.jumpLanding(inkOffset(origin, angle, style.end));
+    const mid = inkOffset({ x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 }, angle + 1.57, style.bend);
+    inkStroke(cast, inkBezier(from, mid, to, style.steps), { ...style, quiet: i > 0 });
     cast.at(style.sketchMs + style.paintMs, () => cast.summonAt(style.id, to));
   }
 }
@@ -159,7 +161,7 @@ export function inkSeals(cast: BossCast): number {
   cast.announce('battle.announcement.eraseTheSeals');
   cast.effect(aim, 70, { ...INK, volume: 0.4, limit: 2 });
   for (let i = 0; i < 4; i++) {
-    const point = cast.jumpLanding(offset(aim, base + i * TAU / 4, 230));
+    const point = cast.jumpLanding(inkOffset(aim, base + i * TAU / 4, 230));
     const marker = cast.trace('ink_seal');
     marker([{ kind: 'circle', ...point, radius: 70 }]);
     let erased = false;
@@ -196,7 +198,7 @@ export function inkInEyes(cast: BossCast): number {
     undefined, undefined, () => {
       const player = cast.liveAim();
       if (!player || !cast.inkVision(10_000)) return;
-      const wash = cast.jumpLanding(offset(player, cast.rng() * TAU, 280));
+      const wash = cast.jumpLanding(inkOffset(player, cast.rng() * TAU, 280));
       const marker = cast.trace('ink_water');
       marker([{ kind: 'circle', ...wash, radius: 80 }]);
       cast.announce('battle.announcement.washTheInkOffInTheWater');
@@ -247,10 +249,10 @@ export function lastStroke(cast: BossCast): number {
   for (let i = 1; i <= Math.ceil(165 * 7 / 50) + 1; i++) {
     const previous = points[i - 1]!;
     angle += (cast.rng() - 0.5) * 0.7;
-    let point = offset(previous, angle, 50);
+    let point = inkOffset(previous, angle, 50);
     if (!cast.isWalkable(point)) {
       angle += Math.PI / 2;
-      point = offset(previous, angle, 50);
+      point = inkOffset(previous, angle, 50);
     }
     points.push(point);
   }

@@ -30,6 +30,16 @@ const atom = z.discriminatedUnion('type', [
   z.strictObject({ id, type: z.literal('RingWaves'), radii: z.array(positive).min(1).max(16),
     windupMs: ms, intervalMs: ms, multiplier: amount }),
   z.strictObject({ id, type: z.literal('DeepTide'), attack: z.enum(['charge', 'lance', 'sweep', 'rings', 'lanes', 'doubleRing', 'pillars']) }),
+  z.strictObject({ id, type: z.literal('InkEncounter'), script: z.enum([
+    'venomStrokes', 'snakeCalligraphy', 'serpentineBrush', 'livingPainting', 'inkSeals', 'inkInEyes',
+    'inkFrame', 'masterpiece', 'lastStroke',
+  ]) }),
+  z.strictObject({ id, type: z.literal('LakeEncounter'), script: z.enum([
+    'jadeFan', 'paperCranes', 'lakeReflection', 'lotusFlower', 'lakeVortex', 'floodingLake',
+    'tentacleRows', 'crossWaves', 'inkCloud', 'innerWave', 'abyssVortex', 'krakenSummon',
+  ]) }),
+  z.strictObject({ id, type: z.literal('SpringHops') }),
+  z.strictObject({ id, type: z.literal('Excavate'), count, radius: positive, windupMs: ms, multiplier: amount }),
   z.strictObject({ id, type: z.literal('FireMoon'), radius: positive, windupMs: ms, multiplier: amount }),
 ]);
 const program = z.strictObject({ id, legacySlot: z.number().int().min(0).max(15),

@@ -428,8 +428,9 @@ describe('位移與階段的取消及恢復', () => {
       const restored = resume(sim, init);
       const after = restored.getState().monsters.find((entry) => entry.defId === id);
       expect(after).toMatchObject({ x: before.x, y: before.y, hp: 1 });
-      expect(after?.bossTelegraphs ?? []).toHaveLength(0);
-      expect(after?.bossElevation ?? 0).toBe(0);
+      const preservesMotion = id === RABBIT;
+      expect(after?.bossTelegraphs ?? []).toEqual(preservesMotion ? before.bossTelegraphs : []);
+      expect(after?.bossElevation ?? 0).toBe(preservesMotion ? before.bossElevation : 0);
       for (let elapsed = 0; boss() && elapsed < 750; elapsed += 20) {
         sim.moveStoryPlayer(boss().x, boss().y);
         advance(sim, 20);
@@ -443,6 +444,7 @@ describe('位移與階段的取消及恢復', () => {
   it.each([
     [WANDERER, 4, 170, 'Sombras errantes', 700, false],
     [RABBIT, 0, 300, 'Madriguera', 600, false],
+    [RABBIT, 0, 300, 'Madriguera', 600, true],
     [WANDERER, 4, 170, 'Sombras errantes', 700, true],
   ] as const)('%s 的隱身與未結算預警依場次版本恢復', (id, seed, distance, name, duration, tree) => {
     const { sim, init, boss } = engage(seed, id, distance, 100_000, tree);

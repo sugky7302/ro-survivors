@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { normalizeAccountStash } from '@entities/account-stash';
 import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities/character';
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
+import { decodeRunSnapshot, encodeRunSnapshot } from '@entities/run-session';
 
 import { createBattleSimulator } from './battle-simulator';
 import type { BattleEvent, BattleInitConfig, BattleSimulator } from './battle-state';
@@ -241,6 +242,27 @@ describe('Evil Snake Lord', () => {
     expect(run.getState().monsters.find((monster) => monster.defId === SNAKE)?.hp).toBe(before + 7500);
   });
 
+  it('正式存檔接回墨印已累積的擦除時間', () => {
+    const { sim, init } = engage(4, SNAKE, 410);
+    const original = resume(sim, init, 80_000);
+    expect(advance(original, 2500)).toContainEqual(cast('Sellos de tinta'));
+    const first = snakeTraces(original, 'ink_seal')[0]!.areas[0]!;
+    original.moveStoryPlayer(first.x, first.y);
+    advance(original, 1000);
+    const recent = snakeTraces(original, 'ink_seal');
+    expect(recent[0]!.areas[0]!.radius).toBeLessThan(50);
+    const saved = decodeRunSnapshot(encodeRunSnapshot(original.toSnapshot(0)))!;
+    expect(saved.bosses[0]?.['bossTree']).toBeDefined();
+
+    const continued = createBattleSimulator();
+    continued.fromSnapshot(saved, init);
+    continued.drainEvents();
+    expect(snakeTraces(continued, 'ink_seal')).toEqual(recent);
+    expect(sounds(advance(continued, 500), 'magnus')).toEqual(sounds(advance(original, 500), 'magnus'));
+    expect(snakeTraces(continued, 'ink_seal')).toEqual(snakeTraces(original, 'ink_seal'));
+    expect(snakeTraces(continued, 'ink_seal')).toHaveLength(3);
+  });
+
   it('Tinta en los ojos 命中才遮蔽畫面，踏入清水停止週期傷害', () => {
     const { sim, boss } = engage(1, SNAKE, 470);
     expect(advance(sim, 2500)).toContainEqual(cast('Tinta en los ojos'));
@@ -362,15 +384,15 @@ describe('頭目位移與階段的死亡取消與快照恢復', () => {
     const phase = resume(sim, init, 1, phaseIndex);
     expect(advance(phase, 50)).toContainEqual(cast(name));
 
+    const boss = phase.getState().monsters.find((monster) => monster.defId === id)!;
     const restored = resume(phase, init, 100_000);
     expect(restored.toSnapshot(0).bosses[0]?.['bossPhase']).toBe(phaseIndex + 1);
     const restoredBoss = restored.getState().monsters.find((monster) => monster.defId === id);
-    expect(restoredBoss?.bossTelegraphs ?? []).toHaveLength(0);
-    expect(restoredBoss?.bossTraces ?? []).toHaveLength(0);
-    expect(restoredBoss?.bossZones ?? []).toHaveLength(0);
+    expect(restoredBoss?.bossTelegraphs).toEqual(boss.bossTelegraphs);
+    expect(restoredBoss?.bossTraces).toEqual(boss.bossTraces);
+    expect(restoredBoss?.bossZones).toEqual(boss.bossZones);
     expect(advance(restored, 50)).not.toContainEqual(cast(name));
 
-    const boss = phase.getState().monsters.find((monster) => monster.defId === id)!;
     phase.moveStoryPlayer(boss.x, boss.y);
     advance(phase, 120);
     expect(phase.getState().monsters.find((monster) => monster.defId === id)).toBeUndefined();

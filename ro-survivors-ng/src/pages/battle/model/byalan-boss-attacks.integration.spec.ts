@@ -93,7 +93,12 @@ describe('Kraken 的血量階段', () => {
     expect(saved.bosses).toMatchObject([{ id: 'kraken', bossPhase: 1 }]);
     const restored = createBattleSimulator();
     restored.fromSnapshot(saved, init);
-    expect(restored.getState().monsters).toMatchObject([{ defId: 'kraken', hp: 5000, maxHp: 10000 }]);
+    const before = sim.getState().monsters;
+    const after = restored.getState().monsters;
+    expect(after.find(({ defId }) => defId === 'kraken')).toMatchObject({ hp: 5000, maxHp: 10000 });
+    const tentacles = after.filter(({ defId }) => defId === 'kraken_leg');
+    expect(tentacles).toHaveLength(5);
+    expect(tentacles.map(({ id }) => id)).toEqual(before.filter(({ defId }) => defId === 'kraken_leg').map(({ id }) => id));
     restored.drainEvents();
     const events = step(restored, 3200);
     expect(events).not.toContainEqual(cast('battle.announcement.furyOfTheDeep'));

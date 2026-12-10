@@ -439,15 +439,28 @@ export function mochiPass(cast: BossCast): number {
   return 1000;
 }
 
-export function springHops(cast: BossCast): number {
-  const origin = cast.origin();
-  const aim = cast.aim();
+/**
+ * 依施放時的位置及亂數建立五段連跳。每段以之前的可落地座標起算。
+ */
+export function springHopLandings(
+  origin: Point, aim: Point, rng: () => number, safe: (point: Point) => Point,
+): readonly Point[] {
   const base = direction(origin, aim);
   const stride = Math.max(80, Math.min(170, Math.hypot(aim.x - origin.x, aim.y - origin.y) * 1.15 / 5));
-  const side = cast.rng() < 0.5 ? -1 : 1;
+  const side = rng() < 0.5 ? -1 : 1;
+  const points: Point[] = [];
   let previous = origin;
   for (let i = 0; i < 5; i++) {
-    const to = cast.jumpLanding(offset(previous, base + side * (0.8 - 0.4 * i), stride));
+    previous = safe(offset(previous, base + side * (0.8 - 0.4 * i), stride));
+    points.push(previous);
+  }
+  return points;
+}
+
+/** 依預先選定的落點排程連跳，以及唱完最後一跳的姿勢。 */
+export function springHops(cast: BossCast): number {
+  const points = springHopLandings(cast.origin(), cast.aim(), cast.rng, cast.jumpLanding);
+  for (const [i, to] of points.entries()) {
     cast.at(i * 120, () => {
       cast.warn(circle(to, 95), 900 + i * 200, 1.8, i === 0 ? {
         fx: 'str_dust', sound: 'hammerfall', volume: 0.4, limit: 3,
@@ -458,7 +471,6 @@ export function springHops(cast: BossCast): number {
       cast.face(to);
       cast.move(cast.origin(), to, 0, 320, 'jump', 70);
     });
-    previous = to;
   }
   cast.at(2180, () => cast.attack());
   return 2480;

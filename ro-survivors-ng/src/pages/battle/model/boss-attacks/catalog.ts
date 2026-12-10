@@ -375,7 +375,7 @@ function emberRain(
 }
 
 /** 原作 _f。水花與地刺在同一落點，分別依落點半徑縮放。 */
-function tentacleImpact(radius: number): Impact {
+export function tentacleImpact(radius: number): Impact {
   return { groundSprite: {
     id: 'fx_hydra_atk', scale: Math.max(0.8, radius / 40), playbackRate: 2.2,
     str: { id: 'str_waterhit', scale: Math.max(0.5, radius / 70) },
@@ -887,7 +887,8 @@ export function bossAttackDefinitions(id: string, tier3 = false): readonly BossA
   return extra ? [...attacks, { ...extra, tier3: true }] : attacks;
 }
 
-const phaseSummon: MonsterSummonSpec = {
+/** 深海異形進入後半階段時共用的觸手召喚規格。 */
+export const krakenPhaseSummon: MonsterSummonSpec = {
   bossId: 'kraken', skillNameKey: 'battle.announcement.furyOfTheDeep', minionId: 'kraken_leg', count: 5,
   cooldownSec: 0, range: 0, ringRadius: MONSTER_SUMMON_RING_RADIUS, castLockSec: MONSTER_SUMMON_CAST_LOCK_SEC,
 };
@@ -912,11 +913,11 @@ const phaseCatalog = new Map<string, readonly BossPhaseAttack[]>([
   ]],
   ['kraken', [{
     atHpRatio: 0.5,
-    nameKey: phaseSummon.skillNameKey,
+    nameKey: krakenPhaseSummon.skillNameKey,
     run: (cast) => {
       cast.attack();
-      cast.summon(phaseSummon);
-      return phaseSummon.castLockSec * 1000;
+      cast.summon(krakenPhaseSummon);
+      return krakenPhaseSummon.castLockSec * 1000;
     },
   }]],
 ]);

@@ -1,12 +1,16 @@
+import type { MonsterSummonSpec } from '@entities/monster';
 import { z } from 'zod';
-import type { Point } from './cast';
+import type { BattleBossTrace, BattleBossTraceArea } from '../battle-state';
+import type { Impact, Point } from './cast';
+import { inkJobSchema } from './ink-encounter-queue';
 
 const number = z.number();
 const handle = z.number().int().positive();
 const time = number.nonnegative();
 const point = { x: number, y: number };
 const pointSchema = z.strictObject(point);
-const area = z.discriminatedUnion('kind', [
+/** 解析已保存的預警與場地腳本使用的區域。 */
+export const bossAtomAreaSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('circle'), ...point, radius: number.positive() }),
   z.strictObject({ kind: z.literal('cone'), ...point, angle: number, halfAngle: number.positive(), radius: number.positive() }),
   z.strictObject({ kind: z.literal('line'), ...point, angle: number, radius: number.nonnegative(), width: number.positive() }),
@@ -18,6 +22,8 @@ const fx = z.enum([
   'blazeCone', 'moonHit', 'emberFirst', 'emberNext', 'plainSlash', 'ringWave',
   'holy', 'jelly', 'sound', 'dust', 'silentDust', 'dustCharge', 'darkSmoke',
   'tideWater', 'tideSweep', 'tideSurge', 'tideLordWave', 'tideLordSurge', 'tidePillar',
+  'inkEyes', 'quiet', 'burrowStart', 'rose', 'roseQuake', 'roseFlood', 'roseQuiet', 'lotusLead', 'jadeLine',
+  'tentacleLead', 'tentacle', 'krakenCross', 'krakenOuter', 'krakenInner', 'inkCloudLead', 'inkCloud', 'lakeVortex', 'abyssVortex',
 ]);
 
 /** 預警及命中共用的效果識別。 */
@@ -25,7 +31,8 @@ export type BossAtomFx = z.infer<typeof fx>;
 
 // 將施放者的招式來源保留到延遲命中。舊快照可以省略。
 const task = { at: time, handle, skillKey: z.string().min(1).optional() };
-const warning = { area, multiplier: number.nonnegative(), fx, pose: z.boolean(), fireMs: time.optional(),
+const warning = { area: bossAtomAreaSchema, multiplier: number.nonnegative(), fx, pose: z.boolean(), fireMs: time.optional(),
+  surfaceMs: time.optional(), center: pointSchema.optional(),
   dash: z.strictObject({ to: pointSchema, durationMs: time.positive() }).optional(),
   pillarId: handle.optional(), oncePerHandle: z.literal(true).optional(), skipDamage: z.literal(true).optional(),
 };
@@ -43,6 +50,14 @@ const queued = z.discriminatedUnion('type', [
   z.strictObject({ ...task, type: z.literal('finish') }),
   z.strictObject({ ...task, type: z.literal('pillarWatch'), pillarId: handle, warningId: handle, endsAt: time }),
   z.strictObject({ ...task, type: z.literal('pillarEnd'), pillarId: handle }),
+  z.strictObject({ ...task, type: z.literal('pose') }),
+  z.strictObject({ ...task, type: z.literal('ink'), job: inkJobSchema }),
+  z.strictObject({ ...task, type: z.literal('vortex'), center: pointSchema, radius: number.positive(),
+    speed: number.positive(), style: z.enum(['rose_vortex', 'vortex']) }),
+  z.strictObject({ ...task, type: z.literal('hop'), to: pointSchema, durationMs: time.positive(), height: time }),
+  z.strictObject({ ...task, type: z.literal('burrow'), durationMs: time, sinkMs: time.positive() }),
+  z.strictObject({ ...task, type: z.literal('excavate'), fallback: pointSchema, radius: number.positive(),
+    windupMs: time, multiplier: time, surfaceMs: time }),
   z.strictObject({ ...task, type: z.literal('shadowIntro') }),
   z.strictObject({ ...task, type: z.literal('shadowSurface'), to: pointSchema, aim: pointSchema }),
   z.strictObject({ ...task, type: z.literal('shadowFade') }),
@@ -56,7 +71,7 @@ const queued = z.discriminatedUnion('type', [
     halfAngle: time.positive(), windupMs: time, multiplier: time }),
   z.strictObject({ ...task, type: z.literal('coneWindup'), fallback: pointSchema, radius: time.positive(),
     halfAngle: time.positive(), windupMs: time, multiplier: time, fx }),
-  z.strictObject({ ...task, type: z.literal('zoneHit'), area, multiplier: time }),
+  z.strictObject({ ...task, type: z.literal('zoneHit'), area: bossAtomAreaSchema, multiplier: time }),
   z.strictObject({ ...task, type: z.literal('zoneEnd'), zoneId: handle }),
 ]);
 
@@ -72,7 +87,12 @@ export interface BossAtomHost {
   readonly handle: number;
   pose(at: number): void;
   face(target: Point): void;
-  summon(rng: () => number): void;
+  summon(rng: () => number, spec?: MonsterSummonSpec): void;
+  announce(key: string): void;
+  effect(point: Point, radius: number, impact: Impact): void;
+  nextTrace(): number;
+  trace(id: number, style: BattleBossTrace['style'], areas: readonly BattleBossTraceArea[]): void;
+  walkable(point: Point): boolean;
   safe(point: Point): Point;
   groundDistance(origin: Point, angle: number, length: number): number;
   lockFor(durationMs: number): void;
