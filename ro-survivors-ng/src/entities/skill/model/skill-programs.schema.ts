@@ -1,5 +1,7 @@
 import { z } from 'zod';
-import { actionNodeSchema } from '@shared/lib/combat-action';
+import { actionNodeSchema, type ActionNode, validateActionTree } from '@shared/lib/combat-action';
+import specs from '../data/skill-specs.data.json';
+import { SkillType } from './skill';
 
 const id = z.string().regex(/^[A-Za-z][A-Za-z0-9_.-]*$/);
 const ms = z.number().int().nonnegative();
@@ -17,6 +19,7 @@ const area = atom('Area', {
   sound: z.enum(['thunderstormImpact']).optional(),
 });
 const leaf = z.discriminatedUnion('type', [
+  atom('ProjectileVolley', { fx: id.optional() }),
   atom('Emit', {
     target: z.enum(['nearest', 'random']), flightMs: ms, gapMs: ms, fx: id,
     fallback: z.strictObject({ launchRange: range, impactRange: range, reserve: z.number().min(0).max(1) }).optional(),
@@ -40,14 +43,39 @@ const leaf = z.discriminatedUnion('type', [
 ]);
 const root = actionNodeSchema(leaf);
 
-/** 第一階段的技能程式使用固定輸入通道，技能數值繼續讀取既有曲線。 */
+/** 取得巢狀動作是否使用投射物發射，供技能類型驗證。 */
+function hasProjectileVolley(node: ActionNode<z.infer<typeof leaf>>): boolean {
+  if ('children' in node) return node.children.some(hasProjectileVolley);
+  if ('child' in node) return hasProjectileVolley(node.child);
+  return node.type === 'ProjectileVolley';
+}
+
+/** 技能程式只登記所需原子。技能數值繼續讀取既有曲線。 */
 const skillProgram = z.strictObject({
-  id: z.enum(['firebolt', 'thunderstorm', 'soul_strike', 'blessing', 'summon_flora']),
+  id: z.enum(Object.keys(specs.active)),
   revision: z.literal(1),
+  since: z.literal(2).optional(),
   root,
+}).superRefine(({ id, root, since }, context) => {
+  try {
+    validateActionTree(root);
+  } catch (error) {
+    context.addIssue({ code: 'custom', path: ['root'], message: String(error) });
+    return;
+  }
+  if (hasProjectileVolley(root) &&
+      (since !== 2 || specs.active[id as keyof typeof specs.active].type !== SkillType.Projectile)) {
+    context.addIssue({ code: 'custom', path: ['root'], message: `ProjectileVolley: ${id} requires projectile data and skillAtomsRules 2` });
+  }
 });
 const storage = z.strictObject({ $schema: z.string(), $source: z.string(), schemaVersion: z.literal(1),
-  programs: z.array(skillProgram).min(1).max(5) });
+  programs: z.array(skillProgram).min(1) }).superRefine(({ programs }, context) => {
+    const seen = new Set<string>();
+    programs.forEach(({ id }, index) => {
+      if (seen.has(id)) context.addIssue({ code: 'custom', path: ['programs', index, 'id'], message: `Duplicate skill program: ${id}` });
+      seen.add(id);
+    });
+  });
 
 /** 當前技能程式可使用的原子。 */
 export type SkillAtom = z.infer<typeof leaf>;

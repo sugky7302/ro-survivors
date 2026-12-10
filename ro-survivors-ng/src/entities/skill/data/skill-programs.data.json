@@ -61,6 +61,86 @@
           { "id": "flora.cue", "type": "CastCue" }
         ]
       }
+    },
+    {
+      "id": "acid_terror", "revision": 1, "since": 2,
+      "root": { "id": "projectile.volley", "type": "ProjectileVolley" }
+    },
+    {
+      "id": "arrow_vulcan", "revision": 1, "since": 2,
+      "root": { "id": "projectile.volley", "type": "ProjectileVolley" }
+    },
+    {
+      "id": "atk_bow", "revision": 1, "since": 2,
+      "root": { "id": "projectile.volley", "type": "ProjectileVolley" }
+    },
+    {
+      "id": "atk_gun", "revision": 1, "since": 2,
+      "root": { "id": "projectile.volley", "type": "ProjectileVolley" }
+    },
+    {
+      "id": "atk_instrument", "revision": 1, "since": 2,
+      "root": { "id": "projectile.volley", "type": "ProjectileVolley" }
+    },
+    {
+      "id": "atk_rod", "revision": 1, "since": 2,
+      "root": { "id": "projectile.volley", "type": "ProjectileVolley" }
+    },
+    {
+      "id": "atk_shuriken", "revision": 1, "since": 2,
+      "root": { "id": "projectile.volley", "type": "ProjectileVolley" }
+    },
+    {
+      "id": "axe_boomerang", "revision": 1, "since": 2,
+      "root": { "id": "projectile.volley", "type": "ProjectileVolley" }
+    },
+    {
+      "id": "beast_strafing", "revision": 1, "since": 2,
+      "root": { "id": "projectile.volley", "type": "ProjectileVolley" }
+    },
+    {
+      "id": "finger_offensive", "revision": 1, "since": 2,
+      "root": { "id": "projectile.volley", "type": "ProjectileVolley" }
+    },
+    {
+      "id": "huuma", "revision": 1, "since": 2,
+      "root": { "id": "projectile.volley", "type": "ProjectileVolley" }
+    },
+    {
+      "id": "jupitel_thunder", "revision": 1, "since": 2,
+      "root": { "id": "projectile.volley", "type": "ProjectileVolley" }
+    },
+    {
+      "id": "kunai", "revision": 1, "since": 2,
+      "root": { "id": "projectile.volley", "type": "ProjectileVolley" }
+    },
+    {
+      "id": "phantasmic_arrow", "revision": 1, "since": 2,
+      "root": { "id": "projectile.volley", "type": "ProjectileVolley" }
+    },
+    {
+      "id": "rapid_shower", "revision": 1, "since": 2,
+      "root": { "id": "projectile.volley", "type": "ProjectileVolley" }
+    },
+    {
+      "id": "shield_boomerang", "revision": 1, "since": 2,
+      "root": { "id": "projectile.volley", "type": "ProjectileVolley" }
+    },
+    {
+      "id": "shuriken", "revision": 1, "since": 2,
+      "root": { "id": "projectile.volley", "type": "ProjectileVolley" }
+    },
+    {
+      "id": "spear_boomerang", "revision": 1, "since": 2,
+      "root": { "id": "projectile.volley", "type": "ProjectileVolley" }
+    },
+    {
+      "id": "triple_action", "revision": 1, "since": 2,
+      "root": { "id": "projectile.volley", "type": "ProjectileVolley" }
+    },
+    {
+      "id": "venom_knife", "revision": 1, "since": 2,
+      "root": { "id": "projectile.volley", "type": "ProjectileVolley" }
     }
   ]
 }

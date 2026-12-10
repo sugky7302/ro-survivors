@@ -16,6 +16,36 @@ export interface SkillTargetRef {
   readonly dead: boolean;
 }
 
+/** 把發動時的倍率與額外回音標記帶到實際命中。 */
+export interface SkillHitContext {
+  readonly attackMultiplier?: number;
+  readonly extraEcho?: true;
+  /** 增發命中可傷害怪物，但不增加裝備觸發次數。 */
+  readonly suppressEquipmentProcs?: true;
+}
+
+/** 實體投射物的發射資料，可保存後在指定步進還原。 */
+export interface SkillProjectileSpawn {
+  readonly skillAtom?: true;
+  readonly hitContext?: SkillHitContext;
+  readonly skillId: string;
+  readonly isBasic: boolean;
+  readonly x: number;
+  readonly y: number;
+  readonly vx: number;
+  readonly vy: number;
+  readonly radius: number;
+  readonly ttlMs: number;
+  readonly pierce: number;
+  readonly rawDamage: number;
+  readonly element: string;
+  readonly fx: string;
+  readonly hitFlags?: SkillHitFlags;
+  /** 一次盾擊以首面盾牌播放發射及消失回饋。 */
+  readonly leadShield?: boolean;
+  readonly returning?: boolean;
+}
+
 /** 釋放時凍結傷害與位置。延遲命中查詢當下目標與戰鬥狀態。 */
 export interface AtomDamageSource {
   readonly skillId: string;
@@ -40,11 +70,13 @@ export type SkillAtomTask =
       readonly impactRange?: number; readonly reservation?: number }
   | { readonly kind: 'pulse'; readonly source: AtomDamageSource; readonly wave: number;
       readonly radius: number; readonly scatter?: number; readonly sound: boolean; readonly deityFinal?: true }
+  | { readonly kind: 'projectile'; readonly projectile: SkillProjectileSpawn }
   | { readonly kind: 'zoneHit'; readonly source: AtomDamageSource; readonly targetId: number };
 
 /** 原子到期時只需查目標、結算及發出呈現事件。 */
 export interface SkillAtomImpactHost {
   rng(): number;
+  spawnProjectile(params: SkillProjectileSpawn): void;
   findEnemiesInRadius(x: number, y: number, radius: number): SkillTargetRef[];
   dealDirectDamage(params: {
     readonly targetId: number; readonly rawDamage: number; readonly skillId: string; readonly element: string;

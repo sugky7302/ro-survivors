@@ -11,9 +11,20 @@ import type { BattleInitConfig, BattleSimulator } from './battle-state';
 const STEP = 1000 / 60;
 const IDLE = { moveX: 0, moveY: 0 };
 const IDS = ['firebolt', 'thunderstorm', 'soul_strike', 'blessing', 'summon_flora'] as const;
+const PROJECTILES = [
+  'acid_terror', 'arrow_vulcan', 'atk_bow', 'atk_gun',
+  'atk_instrument', 'atk_rod', 'atk_shuriken', 'axe_boomerang',
+  'beast_strafing', 'finger_offensive', 'huuma', 'jupitel_thunder',
+  'kunai', 'phantasmic_arrow', 'rapid_shower', 'shield_boomerang',
+  'shuriken', 'spear_boomerang', 'triple_action', 'venom_knife',
+] as const;
+const SEEDS = [397, 398, 399, 400, 401, 402, 403, 404, 405, 406] as const;
 
 /** 以正式模擬器啟動單一技能場景，並保留目標順序和戰鬥亂數。 */
-function start(skill: string, skillAtomsRules: boolean, projectileTargetsRules = true, enhanced = false) {
+function start(
+  skill: string, skillAtomsRules: BattleInitConfig['skillAtomsRules'],
+  projectileTargetsRules = true, enhanced = false, seed = 392,
+) {
   const character = createCharacter(
     { name: '原子驗收', job: JobId.Mage, slot: 0, look: DEFAULT_CHARACTER_LOOK, stats: initialStats() },
     { id: 'atom-test', createdAt: 1, characters: [] },
@@ -23,7 +34,7 @@ function start(skill: string, skillAtomsRules: boolean, projectileTargetsRules =
     stash: normalizeAccountStash(enhanced ? { inventory: [{ uid: 'test-rod', itemId: 1601, cards: [] }] } : {}),
     stageId: 'prontera', difficulty: DEFAULT_DIFFICULTY,
     mapBounds: { width: 2400, height: 2400, spawnX: 1200, spawnY: 1200 },
-    isStory: true, seed: 392, testInitialSkills: [{ id: skill, level: 5 }],
+    isStory: true, seed, testInitialSkills: [{ id: skill, level: 5 }],
     skillAtomsRules, projectileTargetsRules,
   };
   const sim = createBattleSimulator();
@@ -51,11 +62,11 @@ function start(skill: string, skillAtomsRules: boolean, projectileTargetsRules =
 }
 
 /** 計算逐步完整事件序列的雜湊，保留同一步的原始順序。 */
-function trace(sim: BattleSimulator, frames: number) {
+function trace(sim: BattleSimulator, frames: number, stepMs = STEP) {
   const digest = createHash('sha256');
   const events = [];
   for (let step = 0; step < frames; step++) {
-    sim.step(STEP, IDLE);
+    sim.step(stepMs, IDLE);
     for (const event of sim.drainEvents()) {
       events.push(event);
       digest.update(JSON.stringify({ step, event }) + '\n');
@@ -69,7 +80,7 @@ describe('技能原子化', () => {
     for (const enhanced of [false, true]) for (const projectileTargetsRules of [false, true]) {
       const previous = start(skill, false, projectileTargetsRules, enhanced);
       const next = start(skill, true, projectileTargetsRules, enhanced);
-      expect(next.state.skillAtomsRules).toBe(true);
+      expect(next.state.skillAtomsRules).toBe(2);
       expect(previous.state.skillAtomsRules).toBeUndefined();
       const a = trace(previous.sim, 660);
       const b = trace(next.sim, 660);
@@ -101,5 +112,55 @@ describe('技能原子化', () => {
     const resumed = createBattleSimulator();
     expect(resumed.fromSnapshot(sim.toSnapshot(0), { ...config, skillAtomsRules: true }).skillAtomsRules).toBeUndefined();
     expect(resumed.toSnapshot(0).skillAtomsRules).toBeUndefined();
+  });
+
+  it.each(PROJECTILES.flatMap((skill) => SEEDS.map((seed, index) => ({ skill, seed, index }))))(
+    '$skill 的投射物與舊版維持相同事件及順序，種子 $seed',
+    ({ skill, seed, index }) => {
+      const stepMs = index % 2 === 0 ? STEP : 2 * STEP;
+      for (const enhanced of [false, true]) for (const projectileTargetsRules of [false, true]) {
+        const previous = start(skill, false, projectileTargetsRules, enhanced, seed);
+        const next = start(skill, 2, projectileTargetsRules, enhanced, seed);
+        const a = trace(previous.sim, 240, stepMs);
+        const b = trace(next.sim, 240, stepMs);
+        expect(a.events.some((event) => event.type === 'skill_cast' && event.skillId === skill)).toBe(true);
+        expect(a.events.some((event) => event.type === 'damage' && event.skillId === skill)).toBe(true);
+        expect(b.sha, JSON.stringify({ skill, seed, enhanced, stepMs, projectileTargetsRules })).toBe(a.sha);
+      }
+    },
+  );
+
+  it.each(PROJECTILES)('%s 的飛行中投射物從 JSON 快照續玩', (skill) => {
+    const { sim, config } = start(skill, 2, true, true);
+    let cast = false;
+    for (let i = 0; i < 600 && !cast; i++) {
+      sim.step(STEP, IDLE);
+      cast = sim.drainEvents().some((event) => event.type === 'skill_cast' && event.skillId === skill);
+    }
+    expect(cast).toBe(true);
+    const snapshot = sim.toSnapshot(397);
+    const resumed = createBattleSimulator();
+    const state = resumed.fromSnapshot(JSON.parse(JSON.stringify(snapshot)), config);
+    expect(state.skillAtomsRules).toBe(2);
+    expect(state.projectiles.length).toBeGreaterThan(0);
+    resumed.drainEvents();
+    const continuous = trace(sim, 90);
+    expect(continuous.events.some((event) => event.type === 'damage' && event.skillId === skill)).toBe(true);
+    expect(trace(resumed, 90).sha).toBe(continuous.sha);
+  });
+
+  it('第 392 批的版本 1 快照維持投射物的舊執行器', () => {
+    const { sim, config } = start('arrow_vulcan', 1, true, true);
+    let cast = false;
+    for (let i = 0; i < 600 && !cast; i++) {
+      sim.step(STEP, IDLE);
+      cast = sim.drainEvents().some((event) => event.type === 'skill_cast' && event.skillId === 'arrow_vulcan');
+    }
+    expect(cast).toBe(true);
+    const snapshot = sim.toSnapshot(397);
+    expect(snapshot.skillAtomsRules).toBe(1);
+    expect(snapshot.skillAtomState).toBeUndefined();
+    const resumed = createBattleSimulator();
+    expect(resumed.fromSnapshot(JSON.parse(JSON.stringify(snapshot)), { ...config, skillAtomsRules: 2 }).skillAtomsRules).toBe(1);
   });
 });

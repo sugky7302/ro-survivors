@@ -3,6 +3,7 @@ import { deityScale, skillPrimaryCount, type ActiveSkillSpec, type SkillAtom, ty
 import { runActionNode } from '@shared/lib/combat-action';
 import { skillCastVolume } from './battle-skill-audio';
 import type { DamageNumberSeries } from './battle-state';
+import { emitProjectileVolley, type ProjectileVolleyCast } from './skill-projectile-atom';
 import { elementBoltTargetDelay, findBoltFallback, findNearestBoltReplacement } from './skill-bolt-targets';
 import { createDamageNumberSeries, type RuntimeSkillSlot, type SkillExecutionHost, type SkillTargetRef } from './skill-execution-host';
 
@@ -32,6 +33,7 @@ export interface SkillAtomCast {
   readonly reach: number;
   readonly burst: number;
   readonly targetOverride?: SkillTargetRef;
+  readonly projectile?: ProjectileVolleyCast;
   readonly blessingDamage: number;
   readonly blessHaste: number;
 }
@@ -104,6 +106,9 @@ function launch(task: Extract<SkillAtomTask, { kind: 'launch' }>, host: SkillAto
 /** 推進一筆到期原子。呼叫者持有全場唯一的排程順序。 */
 export function runSkillAtomTask(task: SkillAtomTask, host: SkillAtomImpactHost): void {
   switch (task.kind) {
+    case 'projectile':
+      host.spawnProjectile(task.projectile);
+      return;
     case 'launch':
       launch(task, host);
       return;
@@ -178,6 +183,7 @@ function visit(atom: SkillAtom, cast: SkillAtomCast): boolean {
   const { host, slot, area } = cast;
   switch (atom.type) {
     case 'Emit': return emitStrikes(atom, cast);
+    case 'ProjectileVolley': return cast.projectile ? emitProjectileVolley(cast.projectile, atom.fx) : false;
     case 'ResolveArea': return !!area;
     case 'Pulse': return pulse(atom, cast);
     case 'RequireEnemy': return !!host.findNearestEnemy(atom.range);

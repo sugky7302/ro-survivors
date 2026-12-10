@@ -2263,6 +2263,7 @@ function chainLightning(host: SkillExecutionHost, params: {
   }
 }
 
+/** 按本局程式版本釋放技能。未遷移的技能沿用既有執行路徑。 */
 export function executeActiveSkill(
   slot: RuntimeSkillSlot,
   host: SkillExecutionHost,
@@ -2304,15 +2305,24 @@ export function executeActiveSkill(
   }
 
   const impacts = host.skillAtoms;
-  const program = impacts && getSkillProgram(spec.id);
+  const program = impacts && getSkillProgram(spec.id, host.skillAtomsRules ?? 1);
   if (program && impacts) {
     const rank = upgrades?.rank ?? slot.level;
+    const reach = directSkillReach(spec, host, baseValue('range') ?? spec.range, eff.reachFactor);
+    const counts = spec.type === SkillType.Projectile ? effectiveProjectileCounts(spec, host.stats, eff) : undefined;
     return executeSkillAtoms(program, {
       spec, slot, host, impacts, rawDamage, hitFlags, targetOverride, deityRank,
       area: spec.type === SkillType.Aoe ? planSkillArea(spec, host, eff, deityRank, groundCast?.area) : undefined,
       areaFactor: eff.areaFactor, durationFactor: eff.durationFactor, damageFactor: eff.dmgFactor,
       countBonus: eff.countBonus, burst: skillBurstCount(spec, rank),
-      reach: directSkillReach(spec, host, baseValue('range') ?? spec.range, eff.reachFactor),
+      reach,
+      projectile: counts && {
+        host, impacts, spec, isBasic: slot.isBasic, rawDamage, hitFlags, aimOverride, reach,
+        radius: baseValue('radius') ?? spec.radius, basePierce: baseValue('pierce') ?? spec.pierce ?? 0,
+        pierceBonus: eff.pierceBonus, targetsBonus: eff.targetsBonus, speedBonus: eff.speedBonus,
+        durationFactor: eff.durationFactor, areaFactor: eff.areaFactor, nativeCount: counts.native,
+        totalCount: counts.total, staggerMs: reg?.stagger ? Math.round(reg.stagger * 1000) : 0,
+      },
       blessingDamage: getEffectVal(spec, 'dmg', eff.effectRank, 0.12),
       blessHaste: queryTalentExt(host.derived, 'blessHaste'),
     });
@@ -3221,6 +3231,7 @@ function tickSkillEchoes(slot: RuntimeSkillSlot, dtMs: number, host: SkillExecut
 function withSkillHitContext(host: SkillExecutionHost, hitContext: SkillHitContext): SkillExecutionHost {
   return {
     ...host,
+    projectileHitContext: { ...host.projectileHitContext, ...hitContext },
     ...(hitContext.extraEcho && {
       consumeSelfHp: undefined, freeDeityCast: undefined, castFrostDiverBolt: undefined,
     }),

@@ -1,8 +1,8 @@
 import { skillAtomSnapshotSchema } from './skill-atom-snapshot';
-import { getSkillProgram } from '@entities/skill';
+import { getSkillProgram, LATEST_SKILL_ATOMS_RULES } from '@entities/skill';
 import { thunderstormImpactSound } from './battle-skill-audio';
 import { runSkillAtomTask } from './skill-atom-executor';
-import type { AtomDamageSource, SkillAtomImpactHost, SkillAtomTask } from './skill-atom-types';
+import type { AtomDamageSource, SkillAtomImpactHost, SkillAtomTask, SkillProjectileSpawn } from './skill-atom-types';
 import { hasHunterFalcon } from '@entities/character';
 import type { FalconTiming } from './falcon-timing';
 /**
@@ -282,6 +282,7 @@ interface ProjectileCarry {
 
 /** 模擬中的投射物。發射時保存來源與音效，讓遠程攻擊可在來源死亡後結算。 */
 interface RuntimeProjectile {
+  readonly skillAtom?: true;
   /** 延遲命中保留發動時的來源與倍率。 */
   readonly hitContext?: SkillHitContext;
   readonly id: number;
@@ -518,6 +519,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private readonly atomAreaTargets: RuntimeMonster[] = [];
   private readonly atomHost: SkillAtomImpactHost = {
     rng: () => this.rng(),
+    spawnProjectile: (projectile) => this.spawnSkillProjectile(projectile),
     findEnemyById: (id) => this.findSkillEnemyById(id),
     trackedEnemy: (id) => {
       const monster = this.monstersById.get(id);
@@ -586,7 +588,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
   /** 新局：投射物目標數＝同時瞄準的不同敵人數（原作 `Gt.fire`）。 */
   private projectileTargetsRules = true;
   private bossTreeRules: false | 1 | 2 = false;
-  private skillAtomsRules = true;
+  private skillAtomsRules: false | 1 | 2 = LATEST_SKILL_ATOMS_RULES;
   private stageRampRules = true;
   /** 是否執行神祇的戰鬥效果（極寒、連鎖閃電、靈魂充能）；舊續玩與舊重播為 false。 */
   private deityCombatRules = true;
@@ -650,7 +652,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.stageMixPoolRules = config.stageMixPoolRules !== false;
     this.monsterScalingRules = config.monsterScalingRules !== false;
     this.projectileTargetsRules = config.projectileTargetsRules !== false;
-    this.skillAtomsRules = config.skillAtomsRules !== false;
+    this.skillAtomsRules = config.skillAtomsRules === undefined || config.skillAtomsRules === true
+      ? LATEST_SKILL_ATOMS_RULES : config.skillAtomsRules;
     this.stageRampRules = config.stageRampRules !== false;
     this.deityCombatRules = config.deityCombatRules !== false;
     this.soulCharge = 0;
@@ -1374,7 +1377,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       ...(this.stageMixPoolRules && { stageMixPoolRules: true as const }),
       ...(this.monsterScalingRules && { monsterScalingRules: true as const }),
       ...(this.projectileTargetsRules && { projectileTargetsRules: true as const }),
-      ...(this.skillAtomsRules && { skillAtomsRules: true as const }),
+      ...(this.skillAtomsRules && { skillAtomsRules: this.skillAtomsRules }),
       ...(this.stageRampRules && { stageRampRules: true as const }),
       ...(this.config.damagePotionRules !== false && { damagePotionRules: true as const }),
       ...(this.config.chestRerollRules !== false && { chestRerollRules: true as const }),
@@ -2150,7 +2153,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         ...(this.stageMixPoolRules && { stageMixPoolRules: 1 as const }),
         ...(this.monsterScalingRules && { monsterScalingRules: 1 as const }),
         ...(this.projectileTargetsRules && { projectileTargetsRules: 1 as const }),
-        ...(this.skillAtomsRules && { skillAtomsRules: 1 as const }),
+        ...(this.skillAtomsRules && { skillAtomsRules: this.skillAtomsRules }),
         ...((this.skillAtomsRules || hasActiveTree) && {
           skillAtomState: this.captureSkillAtoms(activeBosses, activePickups, hasActiveTree),
         }),
@@ -2296,13 +2299,14 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
   /** 原子快照保留等待中的工作、召喚與命中需要的場上實體。 */
   private captureSkillAtoms(bosses: readonly RuntimeMonster[], pickups: readonly RuntimePickup[], force = false) {
-    if (!force && !this.skills.some((slot) => getSkillProgram(slot.id)) && !this.scheduled.some((item) => 'atom' in item)) {
+    if (!force && !this.skills.some((slot) => getSkillProgram(slot.id, this.skillAtomsRules || 0)) &&
+      !this.scheduled.some((item) => 'atom' in item) && !this.projectiles.some((projectile) => projectile.skillAtom)) {
       return undefined;
     }
     const groups = new Map<DamageNumberSeries, number>();
     const tasks = this.scheduled.flatMap((item) => {
       if (!('atom' in item)) return [];
-      const series = item.atom.source.series;
+      const series = item.atom.kind === 'projectile' ? undefined : item.atom.source.series;
       if (series && !groups.has(series)) groups.set(series, groups.size);
       return [{ ...item, seriesGroup: series ? groups.get(series) : undefined }];
     });
@@ -2325,8 +2329,22 @@ export class DefaultBattleSimulator implements BattleSimulator {
         ...zone, hitContext: undefined, trapTriggers: undefined, healPerTick: undefined, orbitAngle: undefined,
         orbitRadius: undefined, orbitSpeed: undefined, wallSpin: undefined, sightPulse: undefined, nextSightPulseMs: undefined,
       })),
+      ...(this.skillAtomsRules === 2 && { projectiles: this.captureAtomProjectiles() }),
       player: capturePyramidPlayer(this.buffs, this.skills, this.invulnMs, this.pendingPicker?.source === 'deity'),
     };
+  }
+
+  /** 保存原子發出的投射物。拖曳中的目標以怪物 ID 表示。 */
+  private captureAtomProjectiles() {
+    return this.projectiles.flatMap((projectile) => {
+      if (!projectile.skillAtom || projectile.owner !== 'player') return [];
+      const { hitIds, carry, owner: _owner, attackerId: _attacker, hitSound: _sound, skillAtom: _atom, ...fields } = projectile;
+      return [{
+        ...fields, hitIds: [...hitIds],
+        carry: carry && { kind: carry.kind, multiplier: carry.multiplier,
+          targets: Array.from(carry.targets, ([monster, offset]) => ({ id: monster.id, ...offset })) },
+      }];
+    });
   }
 
   /** 先恢復穩定 ID，再恢復既有優先序、傷害預留及一次施放共用的浮字身分。 */
@@ -2352,8 +2370,23 @@ export class DefaultBattleSimulator implements BattleSimulator {
     }
     this.monsters.sort((a, b) => a.id - b.id);
     this.zones.push(...saved.zones);
+    if (this.skillAtomsRules === 2) {
+      for (const { hitIds, carry, ...fields } of saved.projectiles ?? []) {
+        const targets: ProjectileCarry['targets'] = new Map();
+        for (const { id, x, y } of carry?.targets ?? []) {
+          const monster = this.monstersById.get(id);
+          if (monster) targets.set(monster, { x, y });
+        }
+        this.projectiles.push({ ...fields, owner: 'player', skillAtom: true, hitIds: new Set(hitIds),
+          carry: carry && { kind: carry.kind, multiplier: carry.multiplier, targets } });
+      }
+    }
     const groups = new Map<number, DamageNumberSeries>();
     for (const { delayMs, atom, seriesGroup } of saved.tasks) {
+      if (atom.kind === 'projectile') {
+        if (this.skillAtomsRules === 2) this.atomHost.schedule(delayMs, atom);
+        continue;
+      }
       const source = atom.source;
       if (seriesGroup !== undefined && source.series) {
         const previous = groups.get(seriesGroup) ?? source.series;
@@ -2374,7 +2407,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       ? bossDirectorSnapshotSchema.parse(snap.bossTreeState) : undefined;
     const bossDirector = directorState && Math.abs(directorState.elapsedMs - snap.time * 1000) < 0.501
       ? directorState : undefined;
-    const parsedAtoms = (snap.skillAtomsRules === 1 || !!bossDirector) && skillAtomSnapshotSchema.safeParse(snap.skillAtomState);
+    const parsedAtoms = (snap.skillAtomsRules !== undefined || !!bossDirector) && skillAtomSnapshotSchema.safeParse(snap.skillAtomState);
     const savedAtoms = parsedAtoms && parsedAtoms.success && Math.abs(parsedAtoms.data.elapsedMs - snap.time * 1000) < 0.501
       ? parsedAtoms.data : undefined;
 
@@ -2402,7 +2435,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       stageMixPoolRules: snap.stageMixPoolRules === 1,
       monsterScalingRules: snap.monsterScalingRules === 1,
       projectileTargetsRules: snap.projectileTargetsRules === 1,
-      skillAtomsRules: snap.skillAtomsRules === 1,
+      skillAtomsRules: snap.skillAtomsRules ?? false,
       bossTreeRules: bossDirector ? snap.bossTreeRules : false,
       stageRampRules: snap.stageRampRules === 1,
       damagePotionRules: snap.damagePotionRules === 1,
@@ -3366,6 +3399,49 @@ export class DefaultBattleSimulator implements BattleSimulator {
     });
   }
 
+  /** 登記投射物與對應的發射回饋。技能原子與舊執行器共用命中流程。 */
+  private spawnSkillProjectile(p: SkillProjectileSpawn): void {
+    const vortex = Number(p.hitFlags?.['vortex'] ?? 0);
+    const drag = Number(p.hitFlags?.['drag'] ?? 0);
+    // 原作 main Co.vortexGather。渦流最多移動 600 單位。
+    const ttlMs = vortex > 0 ? Math.min(p.ttlMs, 600_000 / Math.hypot(p.vx, p.vy)) : p.ttlMs;
+    const carry: ProjectileCarry | undefined = vortex > 0 || drag > 0
+      ? { kind: vortex > 0 ? 'vortex' : 'drag', multiplier: vortex || drag, targets: new Map() }
+      : undefined;
+    const projectile: RuntimeProjectile = {
+      id: this.nextEntityId++,
+      ...(p.skillAtom && { skillAtom: true }),
+      skillId: p.skillId,
+      isBasic: p.isBasic,
+      owner: 'player',
+      x: p.x,
+      y: p.y,
+      vx: p.vx,
+      vy: p.vy,
+      radius: p.radius,
+      pierceLeft: p.pierce,
+      ttlMs,
+      maxTtlMs: ttlMs,
+      carry,
+      rawDamage: p.rawDamage,
+      element: p.element,
+      fx: p.fx,
+      hitFlags: p.hitFlags,
+      hitContext: p.hitContext,
+      returning: p.returning,
+      shakeOnShieldEnd: p.leadShield,
+      hitIds: new Set<number>(),
+    };
+    this.projectiles.push(projectile);
+    if (p.leadShield) {
+      this.emitShake(180, 6);
+      this.events.push(
+        { type: 'fx', x: p.x, y: p.y, radius: p.radius, fx: 'fx_shield_bash_launch', durationMs: 380 },
+        { type: 'sfx', sound: 'ef_magnumbreak', volume: skillCastVolume('ef_magnumbreak', 0.35), limit: 2 },
+      );
+    }
+  }
+
   /** 將新舊技能特效交給相同的視覺事件及震動規則。 */
   private emitSkillFx(
     x: number, y: number, radius: number, fx: string, durationMs: number | undefined, target?: SkillPoint,
@@ -3402,6 +3478,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       deadTargetMultiHitRules: this.deadTargetMultiHitRules,
       projectileTargetsRules: this.projectileTargetsRules,
       skillAtoms: this.skillAtomsRules ? this.atomHost : undefined,
+      skillAtomsRules: this.skillAtomsRules || undefined,
       rng: this.rng,
       secondJobSkillRules: this.secondJobSkillRules,
       sharedSkillUpgrades: (slot) => sharedSkillUpgrades(slot, this.skills, this.derived),
@@ -3458,46 +3535,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
       dealDirectDamage: (params) => this.dealSkillDamage(params),
 
-      spawnProjectile: (p) => {
-        const vortex = Number(p.hitFlags?.['vortex'] ?? 0);
-        const drag = Number(p.hitFlags?.['drag'] ?? 0);
-        // 原作 main Co.vortexGather。渦流最多移動 600 單位。
-        const ttlMs = vortex > 0 ? Math.min(p.ttlMs, 600_000 / Math.hypot(p.vx, p.vy)) : p.ttlMs;
-        const carry: ProjectileCarry | undefined = vortex > 0 || drag > 0
-          ? { kind: vortex > 0 ? 'vortex' : 'drag', multiplier: vortex || drag, targets: new Map() }
-          : undefined;
-        const projectile: RuntimeProjectile = {
-          id: this.nextEntityId++,
-          skillId: p.skillId,
-          isBasic: p.isBasic,
-          owner: 'player',
-          x: p.x,
-          y: p.y,
-          vx: p.vx,
-          vy: p.vy,
-          radius: p.radius,
-          pierceLeft: p.pierce,
-          ttlMs,
-          maxTtlMs: ttlMs,
-          carry,
-          rawDamage: p.rawDamage,
-          element: p.element,
-          fx: p.fx,
-          hitFlags: p.hitFlags,
-          hitContext: p.hitContext,
-          returning: p.returning,
-          shakeOnShieldEnd: p.leadShield,
-          hitIds: new Set<number>(),
-        };
-        this.projectiles.push(projectile);
-        if (p.leadShield) {
-          this.emitShake(180, 6);
-          this.events.push(
-            { type: 'fx', x: p.x, y: p.y, radius: p.radius, fx: 'fx_shield_bash_launch', durationMs: 380 },
-            { type: 'sfx', sound: 'ef_magnumbreak', volume: skillCastVolume('ef_magnumbreak', 0.35), limit: 2 },
-          );
-        }
-      },
+      spawnProjectile: (projectile) => this.spawnSkillProjectile(projectile),
 
       spawnZone: (z) => {
         this.zones.push({
@@ -4977,7 +5015,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       const moveY = p.y - oldY;
       const moveSq = moveX ** 2 + moveY ** 2;
       for (const m of this.monsters) {
-        if (!this.canTargetMonster(m) || p.hitIds.has(m.id)) continue;
+        if (m.dead) continue;
         const reach = p.radius + m.radius;
         const relative = p.carry && moveSq > 0
           ? Math.max(0, Math.min(1, ((m.x - oldX) * moveX + (m.y - oldY) * moveY) / moveSq))
@@ -4985,6 +5023,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
         const dx = m.x - (p.carry ? oldX + moveX * relative : p.x);
         const dy = m.y - (p.carry ? oldY + moveY * relative : p.y);
         if (dx * dx + dy * dy > reach * reach) continue;
+        // 先排除未接觸的怪物，接觸後才查詢首領的隱藏狀態與既有命中。
+        if (p.hitIds.has(m.id) || !this.canTargetMonster(m)) continue;
 
         p.hitIds.add(m.id);
         const carry = m.tier === MonsterTier.Normal && !m.isT3Unit ? p.carry : undefined;

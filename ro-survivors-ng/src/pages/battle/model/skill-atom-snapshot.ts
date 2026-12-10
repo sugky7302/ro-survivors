@@ -15,7 +15,24 @@ const damage = z.strictObject({
   skillId: z.enum(['firebolt', 'soul_strike', 'thunderstorm', 'summon_flora']),
   element: key, rawDamage: n, fromX: n, fromY: n, isBasic: z.boolean(), hitFlags: flags, series: series.optional(),
 });
+const hitContext = z.strictObject({
+  attackMultiplier: n.optional(), extraEcho: z.literal(true).optional(), suppressEquipmentProcs: z.literal(true).optional(),
+});
+const projectile = {
+  ...position, skillId: key, isBasic: z.boolean(), vx: n, vy: n, radius: n, ttlMs: n,
+  rawDamage: n, element: key, fx: key, hitFlags: flags.optional(), hitContext: hitContext.optional(),
+  returning: z.boolean().optional(),
+};
+const inFlightProjectile = z.strictObject({
+  ...projectile, id, pierceLeft: n, maxTtlMs: n, hitIds: z.array(id), shakeOnShieldEnd: z.boolean().optional(),
+  carry: z.strictObject({
+    kind: z.enum(['drag', 'vortex']), multiplier: n, targets: z.array(z.strictObject({ id, ...position })),
+  }).optional(),
+});
 const atom = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('projectile'), projectile: z.strictObject({
+    ...projectile, skillAtom: z.literal(true), pierce: n, leadShield: z.boolean().optional(),
+  }) }),
   z.strictObject({ kind: z.literal('launch'), source: damage, target, reach: n, enabledFallback: z.boolean(),
     firstInGroup: z.boolean(), soundIndex: unsigned, atom: z.strictObject({
       id: key, type: z.literal('Emit'), target: z.enum(['nearest', 'random']), flightMs: unsigned, gapMs: unsigned, fx: key,
@@ -47,6 +64,6 @@ export const skillAtomSnapshotSchema = z.strictObject({
   nextHordeAtSec: n.optional(),
   rng: z.strictObject({ mode: z.enum(['mulberry32', 'lcg']), state: unsigned.max(0xffffffff) }).optional(),
   tasks: z.array(z.strictObject({ delayMs: n, atom, seriesGroup: unsigned.optional() })),
-  bossIds: z.array(id), pickupIds: z.array(id),
+  bossIds: z.array(id), pickupIds: z.array(id), projectiles: z.array(inFlightProjectile).optional(),
   monsters: z.array(monster), zones: z.array(zone), player: z.unknown(),
 });

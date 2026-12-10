@@ -1,5 +1,5 @@
-import type { SkillAtomImpactHost, SkillTargetRef } from './skill-atom-types';
-export type { SkillTargetRef } from './skill-atom-types';
+import type { SkillAtomImpactHost, SkillHitContext, SkillProjectileSpawn, SkillTargetRef } from './skill-atom-types';
+export type { SkillHitContext, SkillTargetRef } from './skill-atom-types';
 import type { FalconTiming } from './falcon-timing';
 import type { BattleBossArea, BattleBossAreaFx, BattleCastVisual, BattlePlayerStats, BattleSkillModDelta, BattleSkillUpgradeEntry, DamageNumberSeries } from './battle-state';
 import type { ActiveBuffSnapshot } from './damage-pipeline';
@@ -19,14 +19,6 @@ export interface PendingSkillEcho {
   readonly aimY: number;
   readonly groundCast?: SkillGroundCast;
   readonly copyIndex: 1 | 2 | 3;
-}
-
-/** 把發動時的倍率與額外回音標記帶到實際命中。 */
-export interface SkillHitContext {
-  readonly attackMultiplier?: number;
-  readonly extraEcho?: true;
-  /** 增發命中可傷害怪物，但不增加裝備觸發次數。 */
-  readonly suppressEquipmentProcs?: true;
 }
 
 /** 內部可變主動技能槽位執行期資料 */
@@ -80,6 +72,10 @@ export interface SkillExecutionHost {
   readonly projectileTargetsRules?: boolean;
   /** 新局提供可續玩的原子排程介面。 */
   readonly skillAtoms?: SkillAtomImpactHost;
+  /** 版本決定本局可執行哪些原子程式。 */
+  readonly skillAtomsRules?: 1 | 2;
+  /** 投射物延遲排程須保存目前武器或回音的命中旗標。 */
+  readonly projectileHitContext?: SkillHitContext;
   readonly rng: () => number;
 
   /** 先篩選玩家射程，再依優先層級選目標。同層選較近者。 */
@@ -117,25 +113,7 @@ export interface SkillExecutionHost {
   }): void;
 
   /** 加入實體投射物，從發射後的模擬步開始移動及碰撞。 */
-  spawnProjectile(params: {
-    readonly hitContext?: SkillHitContext;
-    readonly skillId: string;
-    readonly isBasic: boolean;
-    readonly x: number;
-    readonly y: number;
-    readonly vx: number;
-    readonly vy: number;
-    readonly radius: number;
-    readonly ttlMs: number;
-    readonly pierce: number;
-    readonly rawDamage: number;
-    readonly element: string;
-    readonly fx: string;
-    readonly hitFlags?: SkillHitFlags;
-    /** 一次盾擊以首面盾牌播放發射及消失回饋。 */
-    readonly leadShield?: boolean;
-    readonly returning?: boolean;
-  }): void;
+  spawnProjectile(params: SkillProjectileSpawn): void;
 
   spawnZone(params: {
     readonly hitContext?: SkillHitContext;

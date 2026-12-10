@@ -730,8 +730,8 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         ? replay.projectileTargetsRules === 1
         : resume && snapshot ? snapshot.projectileTargetsRules === 1 : true;
       const skillAtomsRules = replay
-        ? replay.skillAtomsRules === 1
-        : resume && snapshot ? snapshot.skillAtomsRules === 1 : true;
+        ? replay.skillAtomsRules ?? false
+        : resume && snapshot ? snapshot.skillAtomsRules ?? false : true;
       const script = resolveStageScript(stageId, expandedContent, stageMixPoolRules, monsterScalingRules, stageRampRules);
       const mapId = isStoryId(stageId) ? STORY_MAPS[stageId] : script.mapId;
       this.mapId = mapId;
@@ -2484,7 +2484,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
           ...(this.state?.stageMixPoolRules && { stageMixPoolRules: 1 as const }),
           ...(this.state?.monsterScalingRules && { monsterScalingRules: 1 as const }),
           ...(this.state?.projectileTargetsRules && { projectileTargetsRules: 1 as const }),
-          ...(this.state?.skillAtomsRules && { skillAtomsRules: 1 as const }),
+          ...(this.state?.skillAtomsRules && { skillAtomsRules: this.state.skillAtomsRules }),
           ...(this.state?.stageRampRules && { stageRampRules: 1 as const }),
           ...(this.state?.damagePotionRules && { damagePotionRules: 1 as const }),
           ...(this.state?.chestRerollRules && { chestRerollRules: 1 as const }),

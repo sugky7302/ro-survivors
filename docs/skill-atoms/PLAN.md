@@ -446,7 +446,7 @@ const modifier = z.discriminatedUnion('op', [
 
 - 玩家原子使用模擬器已有的 `createMulberry32` 流。首領按第 390 批保留共用首領流及每招子流。編譯、預覽和取消不得抽樣。清冊要記錄每個查詢和排程實際抽樣的時點、流別和次數。變體音效若原先只按索引輪替，維持索引。
 - 同一時刻依既有階段，按到期時間和遞增登記序結算。保留既有怪物登記順序、同層目標優先規則與報酬取整。固定模擬步進維持各模式的既有速率。相容運算保留原延遲值與進入到期階段的規則。`Math.random`、牆鐘時間、物件列舉順序和渲染時序禁止影響戰鬥。
-- `RunSnapshotV1` 與 `LocalTowerReplay` 建議新增可選的 `skillAtomsRules: 1` 和 `skillProgramSet`。版本旗標控制新舊執行器，程式集 ID 和版本固定本局已啟用的技能。`bossBehaviorTreeRules` 可各自開啟。首領的 `effect.program` 需要已知且相容的程式集。保留所有現有旗標，例如 `stageRampRules`、`affixTierRules`、`deityCombatRules`、`deadTargetMultiHitRules` 與 `projectileTargetsRules`。
+- `RunSnapshotV1` 與 `LocalTowerReplay` 用可選的 `skillAtomsRules` 固定本局技能程式可用範圍。缺少旗標時沿用舊執行器。版本 1 啟用首批五個技能，版本 2 再啟用第 397a 批的投射物技能。後續如需載入可替換的程式集，再保存 `skillProgramSet`。`bossBehaviorTreeRules` 可各自開啟。首領的 `effect.program` 需要已知且相容的程式集。保留所有現有旗標，例如 `stageRampRules`、`affixTierRules`、`deityCombatRules`、`deadTargetMultiHitRules` 與 `projectileTargetsRules`。
 - 舊快照與舊重播缺旗標時，載入原有路徑。新版期間讀取記錄的程式集版本及鎖定的裝備／修飾器。未知版本或缺少程式集時回報既有相容錯誤，保留原檔及資料。塔樓輸入重播用記錄的種子、版本、輸入與 tick 速率重新推進。
 - 新版快照另保存需要恢復的 `castId`、節點索引、群組、附掛效果、排程到期時間及登記序、被佔用的控制、當前有效程式版本、必要實體和冷卻。每條 RNG 流保存可恢復的 32 位元內部狀態，或可等效恢復的種子與抽樣次數。事件重入和一次性觸發資料亦保存。統一序列化待執行資料，移除新版遷移路徑上的閉包。
 - 一般怪物與掉落原本只部分保存。續玩同段雜湊使用包含必要實體的驗收快照。若新程式引用了一隻舊格式不保存的普通怪，依能力恢復該最小實體，或按該原子的所有權契約取消。已命中的傷害不可重播。
@@ -484,6 +484,18 @@ const modifier = z.discriminatedUnion('op', [
 - 共用執行器提供有序組合、有界重複及事件鉤子。`patch`、`wrap` 與 `append` 已有組合與通知測試。實際裝備效果在第 4 階段依裁決接入。首領行為樹在技能原子之後實作。
 - 第一階段的 `Parallel` 依陣列順序登記同一批工作。已登記的原子依共同排程推進。跨節點等待及所有者主動取消契約列入後續首領行為樹整合。
 
+### 第 397 批共用原型遷移
+
+| 分批 | 技能 | 進度 |
+| --- | --- | --- |
+| 397a 投射物 | `acid_terror`、`arrow_vulcan`、`atk_bow`、`atk_gun`、`atk_instrument`、`atk_rod`、`atk_shuriken`、`axe_boomerang`、`beast_strafing`、`finger_offensive`、`huuma`、`jupitel_thunder`、`kunai`、`phantasmic_arrow`、`rapid_shower`、`shield_boomerang`、`shuriken`、`spear_boomerang`、`triple_action`、`venom_knife` | 20 個已遷移。 |
+| 範圍 | 清冊中 `aoe` 類型。包含箭雨。 | 27 個待遷移。 |
+| 單體、多段、環繞 | 清冊的 21 個 `single`、`earth_spike`、`call_spirits`。 | 23 個待遷移。 |
+
+- `ProjectileVolley` 直接讀取既有技能曲線、目標數、每目標發數、貫穿及局內強化。資料可設定特效。延後發射與已在飛行的投射物可保存碰撞紀錄、命中來源及拖曳目標。
+- `skillAtomsRules` 版本 1 保留第 392 批出征的路徑。版本 2 啟用投射物原子。`projectileTargetsRules` 繼續控制目標數與貫穿的版本。
+- 共用投射物舊分支仍服務未遷移技能。待舊版本淘汰且專屬投射物遷移後，可清理舊共用分支中的發射迴圈。該分支目前無可獨立刪除的整行。
+
 
 ## 9. 待決事項
 
@@ -503,6 +515,7 @@ const modifier = z.discriminatedUnion('op', [
 | 2026-12-10 | 將技能動作原子化，供 JSON 編輯。天賦和鑲嵌等可包裝、追加或改值。與首領行為樹共用動作。 | 技能新增可編輯的宣告式資料與驗證。既有技能以同種子、同順序事件雜湊作為相容目標。 | 規格提案（第 391 批） |
 | 2026-12-10 | 實作順序：先技能原子，再首領行為樹。JSON 先只給開發者在 repo 編輯，至少遷移 5 個技能後再決定是否做可視化編輯器。裂空、霜棺先用第 5 節試作預設，試玩再調。 | 新版設計決定。 | 已裁決 |
 | 2026-12-10 | 先完成技能原子執行器與五個技能，再接首領行為樹。JSON 先給開發者編輯。裂空、霜棺採第 5 節試作預設。 | 技能資料可編輯。既有傷害、時序、目標、神祇與掉落規則用同種子事件對照。 | 第一階段已實作（第 392 批），遺物效果待第 4 階段 |
+| 2026-12-10 | 共用原型分批遷移，保留各版快照與重播。 | 20 個投射物技能新增可編輯程式；目標、傷害、命中、音效及順序維持同種子結果。 | 第 397a 批已實作。其餘 50 個候選待遷移。 |
 
 ## 11. 第一手參考資料
 
