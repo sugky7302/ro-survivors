@@ -734,6 +734,10 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       const stageRampRules = replay
         ? replay.stageRampRules === 1
         : resume && snapshot ? snapshot.stageRampRules === 1 : true;
+      // 新局：投射物目標數＝同時瞄準的不同敵人數；舊續玩與舊重播維持單一瞄準方向。
+      const projectileTargetsRules = replay
+        ? replay.projectileTargetsRules === 1
+        : resume && snapshot ? snapshot.projectileTargetsRules === 1 : true;
       const script = resolveStageScript(stageId, expandedContent, stageMixPoolRules, monsterScalingRules, stageRampRules);
       const mapId = isStoryId(stageId) ? STORY_MAPS[stageId] : script.mapId;
       this.mapId = mapId;
@@ -832,7 +836,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         seed: this.recordSeed,
       };
       this.baseInitConfig = {
-        ...baseInit, stageMixPoolRules, monsterScalingRules, stageRampRules,
+        ...baseInit, stageMixPoolRules, monsterScalingRules, stageRampRules, projectileTargetsRules,
         ...(this.debugEvents && { debugEvents: true }),
       };
       this.simulator = createBattleSimulator();
@@ -2481,6 +2485,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
           ...(this.state?.earlyExpRules && { earlyExpRules: 1 as const }),
           ...(this.state?.stageMixPoolRules && { stageMixPoolRules: 1 as const }),
           ...(this.state?.monsterScalingRules && { monsterScalingRules: 1 as const }),
+          ...(this.state?.projectileTargetsRules && { projectileTargetsRules: 1 as const }),
           ...(this.state?.stageRampRules && { stageRampRules: 1 as const }),
           ...(this.state?.damagePotionRules && { damagePotionRules: 1 as const }),
           ...(this.state?.chestRerollRules && { chestRerollRules: 1 as const }),

@@ -550,6 +550,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private stageMixPoolRules = true;
   /** 新局套用原作怪物縮放；舊續玩與舊重播缺少旗標時沿用滿值傷害。 */
   private monsterScalingRules = true;
+  /** 新局：投射物目標數＝同時瞄準的不同敵人數（原作 `Gt.fire`）。 */
+  private projectileTargetsRules = true;
   private stageRampRules = true;
   /** 是否執行神祇的戰鬥效果（極寒、連鎖閃電、靈魂充能）；舊續玩與舊重播為 false。 */
   private deityCombatRules = true;
@@ -612,6 +614,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.overflowRules = config.overflowRules !== false;
     this.stageMixPoolRules = config.stageMixPoolRules !== false;
     this.monsterScalingRules = config.monsterScalingRules !== false;
+    this.projectileTargetsRules = config.projectileTargetsRules !== false;
     this.stageRampRules = config.stageRampRules !== false;
     this.deityCombatRules = config.deityCombatRules !== false;
     this.soulCharge = 0;
@@ -1331,6 +1334,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       ...(this.config.earlyExpRules !== false && { earlyExpRules: true as const }),
       ...(this.stageMixPoolRules && { stageMixPoolRules: true as const }),
       ...(this.monsterScalingRules && { monsterScalingRules: true as const }),
+      ...(this.projectileTargetsRules && { projectileTargetsRules: true as const }),
       ...(this.stageRampRules && { stageRampRules: true as const }),
       ...(this.config.damagePotionRules !== false && { damagePotionRules: true as const }),
       ...(this.config.chestRerollRules !== false && { chestRerollRules: true as const }),
@@ -2088,6 +2092,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         ...(this.config.earlyExpRules !== false && { earlyExpRules: 1 as const }),
         ...(this.stageMixPoolRules && { stageMixPoolRules: 1 as const }),
         ...(this.monsterScalingRules && { monsterScalingRules: 1 as const }),
+        ...(this.projectileTargetsRules && { projectileTargetsRules: 1 as const }),
         ...(this.stageRampRules && { stageRampRules: 1 as const }),
         ...(this.config.damagePotionRules !== false && { damagePotionRules: 1 as const }),
         ...(this.config.chestRerollRules !== false && { chestRerollRules: 1 as const }),
@@ -2255,6 +2260,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       earlyExpRules: snap.earlyExpRules === 1,
       stageMixPoolRules: snap.stageMixPoolRules === 1,
       monsterScalingRules: snap.monsterScalingRules === 1,
+      projectileTargetsRules: snap.projectileTargetsRules === 1,
       stageRampRules: snap.stageRampRules === 1,
       damagePotionRules: snap.damagePotionRules === 1,
       chestRerollRules: snap.chestRerollRules === 1,
@@ -3153,6 +3159,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       deityCombatRules: this.deityCombatRules,
       zeroDamageSkillRules: this.zeroDamageSkillRules,
       deadTargetMultiHitRules: this.deadTargetMultiHitRules,
+      projectileTargetsRules: this.projectileTargetsRules,
       rng: this.rng,
       secondJobSkillRules: this.secondJobSkillRules,
       sharedSkillUpgrades: (slot) => sharedSkillUpgrades(slot, this.skills, this.derived),

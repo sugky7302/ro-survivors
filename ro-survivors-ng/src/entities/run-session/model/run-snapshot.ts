@@ -70,6 +70,8 @@ export interface RunSnapshotV1 {
   readonly stageMixPoolRules?: 1;
   /** 本局套用原作怪物縮放（`g.damage` 爬升、`mobHp`、`mobAtk`）。缺少欄位時沿用滿值傷害。 */
   readonly monsterScalingRules?: 1;
+  /** 本局投射物目標數為同時瞄準的不同敵人數（原作 `Gt.fire`）。缺少欄位時沿用單一瞄準。 */
+  readonly projectileTargetsRules?: 1;
   /** 有值時使用原作關卡爬升、取整及最終 MVP 登場規則。 */
   readonly stageRampRules?: 1;
   /** 本局採用新版傷害藥水倍率。缺省時保留原作倍率。 */

@@ -2740,12 +2740,23 @@ export function executeActiveSkill(
       const target = host.findNearestEnemy(reach);
       if (!target && !aimOverride && !(spec.id === 'shield_bash' && deityRank > 0)) return false;
 
+      // 原作 `Gt.fire`：目標數＝同時瞄準的不同敵人數（`Hr`／`nearestEnemies`），
+      // 每個目標各發 `count` 枚投射物；敵人不足時只瞄準現有的數量。
+      // 舊續玩與舊塔樓重播沒有旗標，維持單一瞄準方向。
+      const multiTarget = host.projectileTargetsRules === true ? Math.max(1, 1 + eff.targetsBonus) : 1;
+      const aimTargets: readonly (SkillTargetRef | undefined)[] = aimOverride
+        ? [undefined]
+        : multiTarget > 1
+          ? (host.findNearestEnemies(multiTarget, reach) as SkillTargetRef[])
+          : [target ?? undefined];
+      if (aimTargets.length === 0 && !(spec.id === 'shield_bash' && deityRank > 0)) return false;
       const dirX = aimOverride ? aimOverride.x : target ? target.x - host.playerX : host.aimX;
       const dirY = aimOverride ? aimOverride.y : target ? target.y - host.playerY : host.aimY;
       const baseAngle = Math.atan2(dirY, dirX);
 
       const projectileCounts = effectiveProjectileCounts(spec, host.stats, eff);
       const totalCount = projectileCounts.total;
+      // 原作 `Gt`：每枚投射物都是完整傷害，不因目標數變多而平分。
       const damagePerProjectile = rawDamage * (projectileCounts.native / totalCount);
       const spread = spec.spread ?? (totalCount > 1 ? 0.16 : 0);
       const speed = (spec.speed ?? 480) * host.stats.projSpeedMult * (1 + eff.speedBonus);
@@ -2759,38 +2770,50 @@ export function executeActiveSkill(
       const shieldWindupMs = spec.id === 'shield_bash' ? 500 : 0;
       if (shieldWindupMs > 0) host.emitSkillCast(spec.id, Math.cos(baseAngle), Math.sin(baseAngle), !slot.isBasic);
 
-      for (let i = 0; i < projectileCount; i++) {
-        const offset = totalCount === 1 ? 0 : (i - (totalCount - 1) / 2) * spread;
-        const angle = shieldRing ? i / projectileCount * Math.PI * 2 : baseAngle + offset;
-        if (shieldWindupMs > 0) {
-          host.emitFx(host.playerX, host.playerY, projectileRadius, 'fx_shield_bash_form', shieldWindupMs,
-            { x: host.playerX + Math.cos(angle) * 60, y: host.playerY + Math.sin(angle) * 60 });
+      // 原作對每個選中的敵人各發 `count` 枚；敵人不足時只有現有目標。
+      const volleyAngles = shieldRing
+        ? [null]
+        : aimTargets.length > 0
+          ? aimTargets.map((entry) => entry ? Math.atan2(entry.y - host.playerY, entry.x - host.playerX) : baseAngle)
+          : [baseAngle];
+      let fired = 0;
+      for (const volleyAngle of volleyAngles) {
+        for (let i = 0; i < projectileCount; i++, fired++) {
+          const offset = totalCount === 1 ? 0 : (i - (totalCount - 1) / 2) * spread;
+          const angle = volleyAngle === null ? fired / projectileCount * Math.PI * 2 : volleyAngle + offset;
+          if (shieldWindupMs > 0) {
+            host.emitFx(host.playerX, host.playerY, projectileRadius, 'fx_shield_bash_form', shieldWindupMs,
+              { x: host.playerX + Math.cos(angle) * 60, y: host.playerY + Math.sin(angle) * 60 });
+          }
+          const launch = (): void => {
+            const start = { x: host.playerX, y: host.playerY };
+            const origin = shieldWindupMs > 0 ? host.readPlayerPosition?.() ?? start : start;
+            host.spawnProjectile({
+              skillId: spec.id,
+              isBasic: slot.isBasic,
+              x: origin.x + (shieldWindupMs > 0 ? 48 * Math.cos(angle) : 0),
+              y: origin.y + (shieldWindupMs > 0 ? 48 * Math.sin(angle) : 0),
+              ...(shieldWindupMs > 0 && { leadShield: i === 0 }),
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed,
+              radius: projectileRadius,
+              ttlMs: Math.round(lifeSec * 1000),
+              // 原作：穿透只看貫穿機率與技能本身的 pierce，與目標數無關。
+              // 舊續玩與舊重播沒有 projectileTargetsRules，仍把目標數算進穿透，
+              // 否則同種子重播的命中序列會改變。
+              pierce: basePierce + extraPierce + (host.projectileTargetsRules === true ? 0 : eff.targetsBonus),
+              rawDamage: damagePerProjectile,
+              ...(i >= projectileCounts.native && !shieldRing && { hitContext: { suppressEquipmentProcs: true } }),
+              element: spec.element,
+              fx: `fx_${spec.id}`,
+              hitFlags,
+            });
+            if (shieldWindupMs > 0 && spec.sound) host.emitSfx(spec.sound, skillCastVolume(spec.sound, 0.35), 3);
+          };
+          const delay = shieldWindupMs + (shieldRing ? 0 : i * staggerMs);
+          if (delay <= 0) launch();
+          else host.scheduleAction(delay, launch);
         }
-        const launch = (): void => {
-          const start = { x: host.playerX, y: host.playerY };
-          const origin = shieldWindupMs > 0 ? host.readPlayerPosition?.() ?? start : start;
-          host.spawnProjectile({
-            skillId: spec.id,
-            isBasic: slot.isBasic,
-            x: origin.x + (shieldWindupMs > 0 ? 48 * Math.cos(angle) : 0),
-            y: origin.y + (shieldWindupMs > 0 ? 48 * Math.sin(angle) : 0),
-            ...(shieldWindupMs > 0 && { leadShield: i === 0 }),
-            vx: Math.cos(angle) * speed,
-            vy: Math.sin(angle) * speed,
-            radius: projectileRadius,
-            ttlMs: Math.round(lifeSec * 1000),
-            pierce: basePierce + extraPierce + eff.targetsBonus,
-            rawDamage: damagePerProjectile,
-            ...(i >= projectileCounts.native && !shieldRing && { hitContext: { suppressEquipmentProcs: true } }),
-            element: spec.element,
-            fx: `fx_${spec.id}`,
-            hitFlags,
-          });
-          if (shieldWindupMs > 0 && spec.sound) host.emitSfx(spec.sound, skillCastVolume(spec.sound, 0.35), 3);
-        };
-        const delay = shieldWindupMs + (shieldRing ? 0 : i * staggerMs);
-        if (delay <= 0) launch();
-        else host.scheduleAction(delay, launch);
       }
 
       if (shieldWindupMs === 0) {
