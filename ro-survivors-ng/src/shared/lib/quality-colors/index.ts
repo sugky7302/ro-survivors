@@ -4,12 +4,12 @@
  */
 export const QUALITY_PALETTE_LIGHT = {
   poor: '#64748B',
-  common: '#1E293B',
-  uncommon: '#15803D',
+  common: '#000000',
+  uncommon: '#1EFF00',
   rare: '#1D4ED8',
-  epic: '#7E22CE',
-  legendary: '#C2410C',
-  artifact: '#9A6700',
+  epic: '#A335EE',
+  legendary: '#BF642F',
+  artifact: '#CEBC86',
   heirloom: '#0E7490',
 } as const;
 

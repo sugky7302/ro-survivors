@@ -5,12 +5,12 @@
   --quality-dark-surface: #151c2d;
 
   --quality-poor-light: #64748b;
-  --quality-common-light: #1e293b;
-  --quality-uncommon-light: #15803d;
+  --quality-common-light: #000000;
+  --quality-uncommon-light: #1EFF00;
   --quality-rare-light: #1d4ed8;
-  --quality-epic-light: #7e22ce;
-  --quality-legendary-light: #c2410c;
-  --quality-artifact-light: #9a6700;
+  --quality-epic-light: #A335EE;
+  --quality-legendary-light: #BF642F;
+  --quality-artifact-light: #CEBC86;
   --quality-heirloom-light: #0e7490;
 
   --quality-poor-dark: #8e9bae;
