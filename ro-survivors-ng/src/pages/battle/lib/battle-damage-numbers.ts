@@ -72,6 +72,8 @@ interface DamageNumber {
   readonly velocityX?: number;
   readonly playerHit?: boolean;
   playerHitLift?: number;
+  /** 同一位置連續跳出時累積的抬升量，讓連擊形成上飄的階梯。 */
+  stackLift?: number;
   ink?: DamageNumberInk;
   offset?: readonly [number, number];
   bounds?: NumberBounds;
@@ -99,15 +101,26 @@ interface PendingDamageTotal extends DamageTotalPlacement {
   stacked: boolean;
 }
 
+/** 一輪施放對單一目標的累計統計，供頭頂總和與回音浮字使用。 */
+interface SeriesTotalStats {
+  hits: number;
+  sum: number;
+  lastAmount: number;
+  lastX: number;
+  lastY: number;
+  lastColor: string;
+  lastCritical: boolean;
+}
+
 /** 回傳正在繪製的怪物位置，讓待跳出的數字跟隨目標。 */
 type ReadNumberTarget = (id: number) => { readonly x: number; readonly y: number; readonly z: number } | undefined;
 
 /** 浮字開關、動態模式、數字格式與品質限制。 */
 type NumberPreferences = Pick<PlayerPreferences, 'damageNumbers' | 'straightNumbers' | 'fxQuality' | 'numberDisplay'>;
 
-// 第二、四階取相鄰的黃、橘、紅錨點之間的 RGB 中值。
-const CRITICAL_COLORS = ['#ffe066', '#ffc052', '#ff9f3d', '#ff7d49', '#ff5a55'] as const;
-const MAX_CRITICAL_MARKS = 8;
+// 暴擊色階的錨點：最黃 → 橘 → 最紅。字級與記號不隨階級變化，只換顏色。
+const CRITICAL_COLOR_STOPS = ['#ffe066', '#ffc052', '#ff9f3d', '#ff7d49', '#ff5a55'] as const;
+const MAX_CRITICAL_TIERS = 8;
 
 // 原作 e7 的同時顯示上限。保留少量位置給暴擊浮字。
 const NUMBER_LIMIT = { high: 120, mid: 60, low: 25 } as const;
@@ -130,17 +143,24 @@ const NORMAL_CANVAS_HEIGHT = 40;
 const TOTAL_CANVAS_WIDTH = 384;
 const START_LIFT = 60;
 const MAX_NUMBER_PIXEL_SCALE = 2.5;
-const TOTAL_CRITICAL_COLOR = '#ffe066';
+const TOTAL_COLOR = '#ffe066';
 const TOTAL_WEAK_COLOR = '#ff9a4a';
 const TOTAL_RESIST_COLOR = '#a8b0b8';
 const TOTAL_HOLD_MS = 80;
 /**
- * 一般動態模式下，累計浮字在最後一擊後維持全不透明、停在目標頭頂的時間。
- * 使用者反映累計浮字「不太明顯、停留時間不夠久」：原本最後一擊後立刻以 1500 毫秒的
- * 拋物線淡出，數字邊飄邊淡，很難看清總和。改成停留後才播放原本的漂浮與淡出；
- * 停留 1000 毫秒又被反應「太久」，折衷為 500 毫秒。
+ * 連擊總和的字級：固定比暴擊大一點，且不畫暴擊星爆。
+ * 使用者：「連擊累計的字型應該比暴擊大一點，然後不管連擊有沒有含暴擊，
+ * 都不要加暴擊的外框，因為這只是連擊統計而已。」
  */
-const TOTAL_HOLD_AFTER_HIT_MS = 500;
+/** 每次命中對連擊總和的放大倍率；不衰減，加過一次就維持。 */
+const TOTAL_HIT_BUMP = 1.35;
+const TOTAL_PIXEL_SCALE = CRITICAL_HEIGHT / CRITICAL_CANVAS_HEIGHT * 1.2;
+/**
+ * 連擊計時器：只要在時限內再有傷害，就在頭頂的黃色累計上續加並重新計時；
+ * 計時結束才讓總和播放拋物線動畫（使用者：「每次傷害只要超過 1 段就會開啟一個連擊
+ * 計時器，只要計時器沒到期，它就會累加並重置秒數，計時結束才播放拋物線」）。
+ */
+const COMBO_TIMER_MS = 500;
 const TOTAL_HEAD_LIFT = 92;
 const NORMAL_HEIGHT = NORMAL_CANVAS_HEIGHT * NORMAL_PIXEL_SCALE;
 const PLAYER_HIT_GAP = 5;
@@ -152,24 +172,30 @@ const CRITICAL_OFFSETS = [
   [0, -1], [-1, 0], [1, 0], [-1, -1], [1, -1], [0, 1], [-1, 1], [1, 1], [0, -2], [-2, 0], [2, 0],
 ] as const;
 
-/** 取樣暴擊色。第五階以上沿用紅色。 */
-function criticalColorIndex(tier: number): number {
-  return Math.min(CRITICAL_COLORS.length - 1, Math.max(0, Math.trunc(tier) - 1));
+/** 兩個十六進位色碼之間的線性插值。 */
+function mixHexColor(from: string, to: string, ratio: number): string {
+  const channel = (hex: string, index: number) => Number.parseInt(hex.slice(1 + index * 2, 3 + index * 2), 16);
+  const mixed = [0, 1, 2].map((index) => Math.round(channel(from, index) + (channel(to, index) - channel(from, index)) * ratio));
+  return `#${mixed.map((value) => value.toString(16).padStart(2, '0')).join('')}`;
 }
 
-/** 前四階的暴擊浮字依階級等距放大。 */
-function criticalNumberScale(tier: number): number {
-  return 1 + 0.08 * (Math.min(4, Math.max(1, Math.trunc(tier))) - 1);
+/**
+ * 取樣暴擊色：第一階最黃，階級越高越偏紅，最高階為紅色。
+ * 只換顏色，字級與驚嘆號不再隨階級變化（使用者：「字級固定、也不要有記號，
+ * 就單純顏色不一樣就好，最高級是紅色」）。
+ */
+function criticalColor(tier: number): string {
+  const level = Math.min(MAX_CRITICAL_TIERS, Math.max(1, Math.trunc(tier)));
+  const stops = CRITICAL_COLOR_STOPS.length - 1;
+  const position = (level - 1) / Math.max(1, MAX_CRITICAL_TIERS - 1) * stops;
+  const low = Math.min(stops, Math.floor(position));
+  const high = Math.min(stops, low + 1);
+  return mixHexColor(CRITICAL_COLOR_STOPS[low]!, CRITICAL_COLOR_STOPS[high]!, position - low);
 }
 
-/** 回傳階級的視覺樣式。限制字級及驚嘆號，避免極端階級遮住戰鬥畫面。 */
+/** 回傳階級的視覺樣式。字級固定、不加記號，只有顏色由黃轉紅。 */
 export function criticalNumberStyle(tier: number): CriticalNumberStyle {
-  const level = Math.min(MAX_CRITICAL_MARKS, Math.max(1, Math.trunc(tier)));
-  return {
-    color: CRITICAL_COLORS[criticalColorIndex(level)] ?? CRITICAL_COLORS[0],
-    scale: criticalNumberScale(level),
-    markCount: level === 1 ? 0 : level,
-  };
+  return { color: criticalColor(tier), scale: 1, markCount: 0 };
 }
 
 /**
@@ -187,7 +213,7 @@ export function criticalNumberPose(
     : 140 * Math.sin(1.5 * Math.PI * progress) - 290 * progress;
   out.lift = reducedMotion ? 0 : lift;
   out.drift = reducedMotion ? 0 : straight ? velocityX * travelMs / 1000 : 260 * progress;
-  out.scale = criticalNumberScale(tier) * (straight || reducedMotion ? 1 : CRITICAL_POP_SCALE * (1 - progress));
+  out.scale = straight || reducedMotion ? 1 : CRITICAL_POP_SCALE * (1 - progress);
   out.opacity = straight ? Math.min(1, (1 - progress) / 0.4) : 1 - progress;
   return out;
 }
@@ -208,6 +234,8 @@ function insideViewport(bounds: NumberBounds, width: number, height: number): bo
 export class BattleDamageNumbers {
   private readonly numbers: DamageNumber[] = [];
   private readonly pendingByCast = new Map<DamageNumberSeries, Map<number, DamageNumber>>();
+  /** 每次施放對每個目標的累計次數與總和，用來決定何時顯示頭頂的總和數字。 */
+  private readonly seriesTotals = new Map<DamageNumberSeries, Map<number, SeriesTotalStats>>();
   private readonly pose: DamageNumberPose = { lift: 0, drift: 0, scale: 1, opacity: 1 };
   private readonly noticeTops = new Float64Array(NUMBER_LIMIT.high);
   private readonly noticeBottoms = new Float64Array(NUMBER_LIMIT.high);
@@ -256,8 +284,11 @@ export class BattleDamageNumbers {
   add(event: NumberEvent, color: string, timestamp: number, elapsedMs = 0): void {
     if (!this.preferences.damageNumbers || event.amount <= 0) return;
     const tier = criticalMonsterHitTier(event);
-    if (event.type === 'damage' && event.numberSeries && event.numberTargetId !== undefined &&
-        this.addToTotal(event, event.numberSeries, event.numberTargetId, color, tier > 0, elapsedMs)) return;
+    // 原作每一擊都各自跳出並往上飄，累計總和另外顯示在頭頂，
+    // 因此這裡不再把多段命中合併成同一個浮字。
+    if (event.type === 'damage' && event.numberSeries && event.numberTargetId !== undefined) {
+      this.addToTotal(event, event.numberSeries, event.numberTargetId, color, tier > 0, elapsedMs);
+    }
     const limit = NUMBER_LIMIT[this.preferences.fxQuality] - (tier ? 0 : CRITICAL_RESERVED);
     if (this.numbers.length >= limit || (tier && !this.allowCritical(timestamp))) return;
 
@@ -287,12 +318,28 @@ export class BattleDamageNumbers {
     if (tier) sprite.scale.set(width * style.scale, CRITICAL_HEIGHT * style.scale, 1);
     else sprite.scale.set(width, NORMAL_HEIGHT, 1);
     if (!tier || !this.criticalOnOverlay) this.addWorldNumber(sprite);
+    if (event.type !== 'damage' || !event.isPlayerTarget) this.liftStackAt(event.x, event.y);
     this.numbers.push({
       sprite, startX: event.x, groundY, startZ: event.y, textureKey: entry.key, tier, width, ink: entry.ink,
       height: tier ? CRITICAL_HEIGHT : NORMAL_HEIGHT,
       velocityX: this.straightVelocity(), ageMs: 0, travelMs: 0, bump: 1,
       playerHit: event.type === 'damage' && event.isPlayerTarget,
     });
+  }
+
+  /**
+   * 同一位置連續跳出時，把還在場上的舊數字往上推一行。
+   * 少了這一步，多段命中的數字會疊在同一點上，看起來像一團字而不是原作那種
+   * 一階一階往上飄的連擊。
+   */
+  private liftStackAt(x: number, y: number): void {
+    const step = NORMAL_HEIGHT + 4;
+    for (const other of this.numbers) {
+      // 玩家受傷浮字有自己的錯開規則，不參與連擊階梯。
+      if (other.pending || other.playerHit || other.ageMs > 600) continue;
+      if (Math.hypot(other.startX - x, other.startZ - y) > 48) continue;
+      other.stackLift = Math.min((other.stackLift ?? 0) + step, step * 6);
+    }
   }
 
   /** 每個直線浮字取一次呈現層速度，與模擬的亂數序列分開。 */
@@ -303,13 +350,24 @@ export class BattleDamageNumbers {
 
   /** 二連矢後段沿用原浮字。視覺變動由顯示層亂數決定。 */
   addEcho(series: DamageNumberSeries, targetId: number, elapsedMs: number): void {
+    if (!this.preferences.damageNumbers) return;
+    const random = globalThis.crypto.getRandomValues(this.randomWord)[0]! / 2 ** 32;
     const number = this.pendingByCast.get(series)?.get(targetId);
     const pending = number?.pending;
-    if (!this.preferences.damageNumbers || !number || !pending || pending.lastHit <= 0) return;
-    const random = globalThis.crypto.getRandomValues(this.randomWord)[0]! / 2 ** 32;
-    const amount = Math.max(1, Math.round(pending.lastHit * (0.9 + random * 0.2)));
-    pending.finishAtMs = Math.max(pending.finishAtMs, elapsedMs);
-    this.advanceTotal(number, pending, amount);
+    if (number && pending && pending.lastHit > 0) {
+      const amount = Math.max(1, Math.round(pending.lastHit * (0.9 + random * 0.2)));
+      pending.finishAtMs = Math.max(pending.finishAtMs, elapsedMs);
+      this.advanceTotal(number, pending, amount);
+      return;
+    }
+    // 還沒形成累計（單擊或少於兩擊）時，回音照樣在最後一擊的位置跳一個數字。
+    const stats = this.seriesTotals.get(series)?.get(targetId);
+    if (!stats) return;
+    const amount = Math.max(1, Math.round(stats.lastAmount * (0.9 + random * 0.2)));
+    this.add({
+      type: 'damage', x: stats.lastX, y: stats.lastY, amount, crit: false,
+      skillId: '', isPlayerTarget: false,
+    }, stats.lastColor, 0, elapsedMs);
   }
 
   /** 原作沿用同一個浮字的錨點與水平速度，命中時立即更新數字。 */
@@ -317,21 +375,38 @@ export class BattleDamageNumbers {
     event: Extract<NumberEvent, { type: 'damage' }>, series: DamageNumberSeries, targetId: number,
     color: string, critical: boolean, elapsedMs: number,
   ): boolean {
-    let targets = this.pendingByCast.get(series);
+    let perTarget = this.seriesTotals.get(series);
+    if (!perTarget) {
+      perTarget = new Map();
+      this.seriesTotals.set(series, perTarget);
+    }
+    const stats = perTarget.get(targetId) ?? {
+      hits: 0, sum: 0, lastAmount: 0, lastX: event.x, lastY: event.y, lastColor: color, lastCritical: false,
+    };
+    stats.hits += 1;
+    stats.sum += event.amount;
+    stats.lastAmount = event.amount;
+    stats.lastX = event.x;
+    stats.lastY = event.y;
+    stats.lastColor = color;
+    stats.lastCritical ||= critical;
+    perTarget.set(targetId, stats);
+
+    const targets = this.pendingByCast.get(series);
     const existing = targets?.get(targetId);
-    const current = targets?.get(targetId);
-    if (current?.pending) {
-      const pending = current.pending;
+    if (existing?.pending) {
+      const pending = existing.pending;
       pending.lastHit = event.amount;
       pending.color = color;
       pending.elementMult = event.numberElementMult ?? 1;
       pending.critical ||= critical;
-      pending.finishAtMs = event.numberFinishedAtMs !== undefined && !series.echoesOnDeadTarget
-        ? event.numberFinishedAtMs : Math.max(pending.finishAtMs, elapsedMs);
-      this.advanceTotal(current, pending, event.amount);
+      pending.finishAtMs = this.comboDeadline(event, series, elapsedMs);
+      this.advanceTotal(existing, pending, stats.sum - pending.amount);
       return true;
     }
-    if ((event.numberFinishedAtMs !== undefined && !series.echoesOnDeadTarget) ||
+    // 第一擊只讓各自的浮字跳出；第二擊起才在頭頂另外顯示累計總和。
+    if (stats.hits < 2 ||
+        (event.numberFinishedAtMs !== undefined && !series.echoesOnDeadTarget) ||
         this.numbers.length >= NUMBER_LIMIT[this.preferences.fxQuality] - CRITICAL_RESERVED) {
       return false;
     }
@@ -339,29 +414,32 @@ export class BattleDamageNumbers {
     const surface = this.textures.acquireSurface(TOTAL_CANVAS_WIDTH, CRITICAL_CANVAS_HEIGHT);
     if (!surface) return false;
     const sprite = this.sprites.acquire(surface.texture, 20);
-    const pixelScale = critical ? CRITICAL_HEIGHT / CRITICAL_CANVAS_HEIGHT : NORMAL_PIXEL_SCALE;
+    // 總和固定用同一個字級，含暴擊也不再放大。
+    const pixelScale = TOTAL_PIXEL_SCALE;
     const pending: PendingDamageTotal = {
-      series, targetId, critical, amount: event.amount, hits: 1, lastHit: event.amount,
+      series, targetId, critical, amount: stats.sum, hits: stats.hits, lastHit: event.amount,
       color, elementMult: event.numberElementMult ?? 1,
-      finishAtMs: Math.max(series.endsAtMs, elapsedMs),
+      finishAtMs: this.comboDeadline(event, series, elapsedMs),
       column: Number.NaN, row: Number.NaN, layer: -1, offsetY: 0,
       screenX: 0, screenY: 0, screenScale: 0, drawnY: 0, stacked: false,
     };
     const number: DamageNumber = {
       sprite, surface, startX: event.x, groundY: this.heightAt(event.x, event.y), startZ: event.y,
       tier: 0, width: TOTAL_CANVAS_WIDTH * pixelScale, height: CRITICAL_CANVAS_HEIGHT * pixelScale,
-      velocityX: this.straightVelocity(), ageMs: 0, travelMs: 0, bump: 1, pending,
+      // 總和從第 2 擊才出現，建立時就套用命中放大。
+      velocityX: this.straightVelocity(), ageMs: 0, travelMs: 0, bump: TOTAL_HIT_BUMP, pending,
     };
     sprite.position.set(number.startX, number.groundY + START_LIFT, number.startZ);
     sprite.scale.set(number.width, number.height, 1);
     this.paintTotal(number, pending);
     if (!this.criticalOnOverlay) this.addWorldNumber(sprite);
     this.numbers.push(number);
-    if (!targets) {
-      targets = new Map();
-      this.pendingByCast.set(series, targets);
+    let created = targets;
+    if (!created) {
+      created = new Map();
+      this.pendingByCast.set(series, created);
     }
-    targets.set(targetId, number);
+    created.set(targetId, number);
     return true;
   }
 
@@ -389,7 +467,7 @@ export class BattleDamageNumbers {
     pending.hits++;
     pending.released = false;
     number.ageMs = Math.min(number.ageMs, 150);
-    number.bump = 1.35;
+    number.bump = TOTAL_HIT_BUMP;
     this.paintTotal(number, pending);
   }
 
@@ -397,11 +475,12 @@ export class BattleDamageNumbers {
   private paintTotal(number: DamageNumber, pending: PendingDamageTotal): void {
     const { context, texture } = number.surface!;
     const { color, elementMult } = pending;
-    const tint = pending.critical ? TOTAL_CRITICAL_COLOR
-      : elementMult > 1 ? TOTAL_WEAK_COLOR : elementMult < 1 ? TOTAL_RESIST_COLOR : color;
+    // 原作把累計總和畫成亮黃，只有屬性倍率才改用弱點、抗性色票。
+    const tint = elementMult > 1 ? TOTAL_WEAK_COLOR : elementMult < 1 ? TOTAL_RESIST_COLOR : TOTAL_COLOR;
     const amount = formatCompactNumber(pending.amount, this.preferences.numberDisplay);
     context.clearRect(0, 0, context.canvas.width, context.canvas.height);
-    number.ink = this.paintNumber(context, amount, tint, 0, pending.critical ? 1 : 0);
+    // 連擊總和只是統計數字：不畫暴擊星爆，也不加驚嘆號。
+    number.ink = this.paintNumber(context, amount, tint, 0, 0);
     texture.needsUpdate = true;
   }
 
@@ -431,7 +510,7 @@ export class BattleDamageNumbers {
       }
       number.ageMs += animationDeltaMs;
       number.travelMs += animationDeltaMs;
-      number.bump = Math.max(1, number.bump - animationDeltaMs * 0.0025);
+      // 命中的放大倍率不衰減：連擊總和加一次就固定維持放大後的字級。
       const pose = criticalNumberPose(
         number.ageMs, tier, velocityX !== undefined, reducedMotion, velocityX, number.travelMs, this.pose,
       );
@@ -445,7 +524,10 @@ export class BattleDamageNumbers {
         ? liftedDepth / Math.max(groundDepth, scaleLimitDepth) : 1;
       const drift = pose.drift * relativeScale;
       const scale = pose.scale * relativeScale * (reducedMotion ? 1 : number.bump);
-      sprite.position.set(startX + drift * rightX, groundY + liftedY + drift * rightY, startZ + drift * rightZ);
+      const stackLift = number.stackLift ?? 0;
+      sprite.position.set(
+        startX + drift * rightX, groundY + liftedY + stackLift + drift * rightY, startZ + drift * rightZ,
+      );
       sprite.scale.set(width * scale, height * scale, 1);
       sprite.material.opacity = pose.opacity;
       if (pose.opacity > 0) this.numbers[kept++] = number;
@@ -458,28 +540,43 @@ export class BattleDamageNumbers {
   }
 
   /**
+   * 連擊計時器的到期時間：每次命中都從當下重新計時；目標死亡時以該事件的
+   * `numberFinishedAtMs` 收尾，避免已死目標的計時器多留在畫面上。
+   */
+  private comboDeadline(
+    event: Extract<NumberEvent, { type: 'damage' }>, series: DamageNumberSeries, elapsedMs: number,
+  ): number {
+    if (event.numberFinishedAtMs !== undefined && !series.echoesOnDeadTarget) {
+      return event.numberFinishedAtMs;
+    }
+    return Math.max(elapsedMs, series.endsAtMs) + COMBO_TIMER_MS;
+  }
+
+  /**
    * 一般動態模式的累計浮字在最後一擊後先停在目標頭頂，維持全不透明，
    * 之後才播放原本 1500 毫秒的上飄與淡出。單擊浮字不套用，避免一般傷害延後消失。
    */
   private holdNormalTotal(
     number: DamageNumber, pending: PendingDamageTotal, elapsedMs: number, readTarget?: ReadNumberTarget,
   ): boolean {
-    if (pending.hits < 2 || elapsedMs < pending.finishAtMs) return false;
-    if (elapsedMs >= pending.finishAtMs + TOTAL_HOLD_AFTER_HIT_MS) {
+    if (pending.hits < 2) return false;
+    if (elapsedMs >= pending.finishAtMs) {
       pending.released = true;
       number.ageMs = 0;
       return false;
     }
+    // 目標在兩次命中之間移動時，累計跟著目標更新位置；停留高度與釋放後的
+    // 第一幀一致，避免開始上飄時位置跳動。
     const target = readTarget?.(pending.targetId);
     if (target) {
       number.startX = target.x;
       number.groundY = this.heightAt(target.x, target.z);
       number.startZ = target.z;
     }
-    // 停留高度與釋放後的第一幀一致，避免開始上飄時位置跳動。
     const { sprite } = number;
     sprite.position.set(number.startX, number.groundY + START_LIFT, number.startZ);
-    sprite.scale.set(number.width, number.height, 1);
+    // 命中時的放大也套用在停留中的總和；倍率不衰減，加過一次就維持。
+    sprite.scale.set(number.width * number.bump, number.height * number.bump, 1);
     sprite.material.opacity = 1;
     return true;
   }
@@ -502,7 +599,7 @@ export class BattleDamageNumbers {
     }
     const { sprite } = number;
     sprite.position.set(number.startX, number.groundY + TOTAL_HEAD_LIFT, number.startZ);
-    sprite.scale.set(number.width, number.height, 1);
+    sprite.scale.set(number.width * number.bump, number.height * number.bump, 1);
     sprite.material.opacity = 1;
     return true;
   }
@@ -537,6 +634,8 @@ export class BattleDamageNumbers {
     const targets = this.pendingByCast.get(pending.series);
     targets?.delete(pending.targetId);
     if (targets?.size === 0) this.pendingByCast.delete(pending.series);
+    // 施放結束就丟掉統計，避免長時間戰鬥累積每一輪施放的參照。
+    this.seriesTotals.delete(pending.series);
     number.pending = undefined;
   }
 
@@ -922,6 +1021,7 @@ export class BattleDamageNumbers {
   clearNumbers(): void {
     for (const number of this.numbers) this.remove(number);
     this.numbers.length = 0;
+    this.seriesTotals.clear();
     this.criticalStarts.length = 0;
     this.totalGrid.begin();
     this.totalCriticalCount = 0;

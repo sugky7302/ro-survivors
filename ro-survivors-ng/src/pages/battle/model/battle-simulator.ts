@@ -1585,6 +1585,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     return this.getState();
   }
 
+  /** 放逐指定技能，並只替換升級選單中的該張卡片。 */
   banishPickerOption(index: number): BattleState {
     if (this.phase !== BattlePhase.Picker || !this.pendingPicker || this.perksLeft.banish <= 0) {
       return this.getState();
@@ -1597,8 +1598,22 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.focusedIds.delete(target.targetId);
 
     const source = this.pendingPicker.source;
-    const choices =
-      source === 'chest' ? this.rollCurrentChestChoices() : this.rollCurrentLevelChoices();
+    const previousChoices = this.pendingPicker.choices;
+    let choices: BattlePickerChoice[];
+    if (source === 'chest') {
+      choices = this.rollCurrentChestChoices();
+    } else {
+      const rolled = this.rollCurrentLevelChoices();
+      const retainedIds = new Set(
+        previousChoices.filter((_, choiceIndex) => choiceIndex !== index).map(({ targetId }) => targetId),
+      );
+      const replacement = rolled.find((choice) =>
+        choice.kind !== BattlePickerChoiceKind.Heal && !retainedIds.has(choice.targetId),
+      ) ?? rolled.find((choice) => choice.kind === BattlePickerChoiceKind.Heal);
+      choices = replacement
+        ? previousChoices.map((choice, choiceIndex) => choiceIndex === index ? replacement : choice)
+        : previousChoices.filter((_, choiceIndex) => choiceIndex !== index);
+    }
     this.pendingPicker = createPickerState({
       source,
       level: this.pendingPicker.level,

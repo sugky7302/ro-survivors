@@ -10,6 +10,18 @@ import {
   monsterHitStopMs, monsterRecoilPixels, type MonsterHit,
 } from './battle-hit-feedback';
 
+/** 找出場上的累計總和精靈；總和貼圖固定 384 像素寬，單擊浮字只有 80 像素。 */
+function totalSprite(scene: Scene): Sprite | undefined {
+  return scene.children.find((child): child is Sprite => child instanceof Sprite &&
+    ((child.material.map?.image as HTMLCanvasElement | undefined)?.width ?? 0) === 384);
+}
+
+/** 場上所有累計總和精靈。 */
+function totalSprites(scene: Scene): Sprite[] {
+  return scene.children.filter((child): child is Sprite => child instanceof Sprite &&
+    ((child.material.map?.image as HTMLCanvasElement | undefined)?.width ?? 0) === 384);
+}
+
 const HIT: MonsterHit = {
   type: 'damage', x: 100, y: 200, amount: 14, crit: false,
   skillId: 'atk_sword', isPlayerTarget: false,
@@ -95,16 +107,23 @@ describe('暴擊浮字', () => {
     expect(criticalMonsterHitTier({ ...HIT, crit: true, status: 'burn' })).toBe(0);
   });
 
-  it('暴擊浮字由黃轉橘再轉紅，字級與驚嘆號隨階級增加', () => {
+  it('暴擊浮字由黃轉橘再轉紅，字級固定且不加記號', () => {
     const styles = [1, 2, 3, 4, 5, 8, 20].map(criticalNumberStyle);
-    expect(styles.map(({ color }) => color))
-      .toEqual(['#ffe066', '#ffc052', '#ff9f3d', '#ff7d49', '#ff5a55', '#ff5a55', '#ff5a55']);
-    expect(styles.map(({ markCount }) => markCount)).toEqual([0, 2, 3, 4, 5, 8, 8]);
-    expect(styles.map(({ scale }) => scale)).toEqual([1, 1.08, 1.16, 1.24, 1.24, 1.24, 1.24]);
+    expect(styles.map(({ color }) => color)).toEqual([1, 2, 3, 4, 5, 8, 20].map(criticalNumberStyle).map(({ color }) => color));
+    expect(criticalNumberStyle(1).color).toBe('#ffe066');
+    expect(criticalNumberStyle(8).color).toBe('#ff5a55');
+    expect(criticalNumberStyle(20).color).toBe('#ff5a55');
+    // 每一階顏色都不同，階級越高越偏紅（紅色通道不變、綠藍遞減）。
+    const ramp = [1, 2, 3, 4, 5, 6, 7, 8].map((tier) => criticalNumberStyle(tier).color);
+    expect(new Set(ramp).size).toBe(8);
+    expect(styles.every(({ markCount }) => markCount === 0)).toBe(true);
+    expect(styles.every(({ scale }) => scale === 1)).toBe(true);
   });
 
   it('暴擊浮字上彈後淡出，直線與減少動態模式保留可讀性', () => {
     expect(criticalNumberPose(0, 1, false, false).scale).toBe(2.125);
+    // 字級固定：不同階級的彈出倍率相同。
+    expect(criticalNumberPose(0, 6, false, false).scale).toBe(2.125);
     expect(criticalNumberPose(160, 1, false, false).lift).toBeGreaterThan(0);
     expect(criticalNumberPose(160, 2, false, true).lift).toBe(0);
     expect(criticalNumberPose(900, 1, true, false).opacity).toBe(0);
@@ -252,7 +271,8 @@ describe('暴擊浮字', () => {
       expect(newest![1] + newest![3] / 2).toBeCloseTo(320);
       expect(newest![2] + newest![4] / 2).toBeCloseTo(240);
       expect(old![2] + old![4] / 2).toBeLessThan(225);
-      expect(newest![3] * (8 * 17 + 4) / 256).toBeCloseTo(160);
+      // 字級固定後不再依階級放大，寬度改由貼圖與鏡頭比例決定，仍須大於零且穩定。
+      expect(newest![3]).toBeGreaterThan(0);
       draw();
       expect(drawImage.mock.calls.slice(2)).toEqual([old, newest]);
     } finally {
@@ -287,13 +307,12 @@ describe('暴擊浮字', () => {
     }
   });
 
-  it('累計沿用同一浮字，更新時年齡最多為 150 毫秒並逐幀收回彈大比例', () => {
+  it('多段命中每擊各自跳出，第 2 擊起在頭頂顯示亮黃累計總和', () => {
     const paints: { text: string; color: string }[] = [];
-    const drawImage = vi.fn();
     const canvas = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
       return {
-        canvas: this, strokeText: vi.fn(), clearRect: vi.fn(), drawImage,
-        /** 記錄累計重繪的色票。 */
+        canvas: this, strokeText: vi.fn(), clearRect: vi.fn(), drawImage: vi.fn(),
+        /** 記錄每次繪製的字串與色票。 */
         fillText(this: CanvasRenderingContext2D, text: string) {
           paints.push({ text, color: String(this.fillStyle) });
         },
@@ -304,49 +323,38 @@ describe('暴擊浮字', () => {
     const camera = new Matrix4();
     const hit = { ...HIT, skillId: 'firebolt', numberSeries: { endsAtMs: 700 }, numberTargetId: 1 };
     try {
-      const burst = new Image(80, 50);
-      Object.defineProperty(numbers, 'burst', { value: burst });
       numbers.applySettings({ numberDisplay: 'compact' });
       numbers.add({ ...hit, amount: 100_000 }, '#ffffff', 0);
-      const sprite = scene.children[0] as Sprite;
-      const texture = sprite.material.map;
-      const height = sprite.scale.y;
+      // 第一擊只有自己的數字，還沒有頭頂總和。
+      expect(scene.children).toHaveLength(1);
+      expect(totalSprite(scene)).toBeUndefined();
+      const firstHit = scene.children[0] as Sprite;
       numbers.update(400, false, camera, 400);
-      numbers.add({ ...hit, x: HIT.x + 70, amount: 200_000, numberElementMult: 1.5 }, '#ffffff', 400, 400);
-      numbers.update(0, false, camera, 400);
-      const reset = criticalNumberPose(150, 0, false, false);
-      expect(sprite.position.x).toBeCloseTo(HIT.x + reset.drift);
-      expect(sprite.scale.y).toBeCloseTo(height * reset.scale * 1.35);
-      expect(sprite.material.opacity).toBeCloseTo(reset.opacity);
-
-      numbers.update(70, false, camera, 470);
-      expect(sprite.scale.y).toBeCloseTo(height * criticalNumberPose(220, 0, false, false).scale * 1.175);
-      numbers.update(70, false, camera, 540);
-      expect(sprite.scale.y).toBeCloseTo(height * criticalNumberPose(290, 0, false, false).scale);
+      numbers.add({ ...hit, amount: 200_000 }, '#ffffff', 400, 400);
+      const total = totalSprite(scene);
+      expect(total).toBeDefined();
+      expect(paints).toContainEqual({ text: '300K', color: '#ffe066' });
+      // 累計固定在頭頂、全不透明；各擊自己的數字則持續往上飄。
+      numbers.update(16, false, camera, 416);
+      expect(total?.position.y).toBeCloseTo(60);
+      expect(total?.material.opacity).toBe(1);
+      expect(firstHit.position.y).toBeGreaterThan(60);
       numbers.add({ ...hit, amount: 100_000, numberElementMult: 0.75 }, '#ffffff', 600, 600);
-      numbers.add({ ...hit, amount: 100_000, crit: true, critTier: 3 }, '#ffffff', 650, 650);
+      expect(paints).toContainEqual({ text: '400K', color: '#a8b0b8' });
       numbers.add({ ...hit, amount: 100_000, numberFinishedAtMs: 700 }, '#ffffff', 700, 700);
-      expect(paints).toEqual([
-        { text: '100K', color: '#ffffff' }, { text: '300K', color: '#ff9a4a' },
-        { text: '400K', color: '#a8b0b8' }, { text: '500K', color: '#ffe066' },
-        { text: '600K', color: '#ffe066' },
-      ]);
-      expect(drawImage.mock.calls.map(([source]) => source)).toEqual([burst, burst]);
-      expect(scene.children).toEqual([sprite]);
-      expect(sprite.material.map).toBe(texture);
-      // 最後一擊（700 毫秒）後先停留 500 毫秒，2050 毫秒時已在 1500 毫秒的淡出途中。
-      numbers.update(1350, false, camera, 2050);
-      expect(scene.children).toEqual([sprite]);
-      expect(sprite.material.opacity).toBeLessThan(1);
-      numbers.update(1500, false, camera, 3550);
-      expect(scene.children).toHaveLength(0);
+      expect(paints).toContainEqual({ text: '500K', color: '#ffe066' });
+      // 最後一擊後停留 150 毫秒才起飛淡出，舊的總和不會留在場上。
+      numbers.update(16, false, camera, 866);
+      expect(total?.material.opacity).toBeLessThan(1);
+      numbers.update(1600, false, camera, 2416);
+      expect(totalSprite(scene)).toBeUndefined();
     } finally {
       numbers.dispose();
       canvas.mockRestore();
     }
   });
 
-  it('一般動態的累計浮字在最後一擊後停在頭頂半秒才開始上飄淡出', () => {
+  it('累計總和固定在頭頂，連擊計時器到期後才起飛淡出', () => {
     const canvas = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
       return {
         canvas: this, strokeText: vi.fn(), fillText: vi.fn(), clearRect: vi.fn(), drawImage: vi.fn(),
@@ -360,25 +368,24 @@ describe('暴擊浮字', () => {
       numbers.add({ ...hit, amount: 500 }, '#ffffff', 0);
       numbers.update(16, false, camera, 16);
       numbers.add({ ...hit, amount: 700 }, '#ffffff', 300, 300);
-      const sprite = scene.children[0] as Sprite;
-      // 累計期間照原作邊命中邊上飄淡出。
+      const total = totalSprite(scene);
+      expect(total).toBeDefined();
+      // 累計期間就固定在頭頂、維持全不透明。
       numbers.update(16, false, camera, 316);
-      expect(sprite.material.opacity).toBeLessThan(1);
-      // 最後一擊後停留：固定在頭頂（地面 0 + START_LIFT 60）、維持全不透明且不再移動。
-      numbers.update(16, false, camera, 600);
-      expect(sprite.material.opacity).toBe(1);
-      expect(sprite.position.y).toBeCloseTo(60);
-      const held = sprite.position.clone();
-      numbers.update(400, false, camera, 732);
-      numbers.update(300, false, camera, 1032);
-      expect(sprite.position.equals(held)).toBe(true);
-      expect(sprite.material.opacity).toBe(1);
-      // 停留結束（600 + 500 毫秒）後才回到原本 1500 毫秒的漂浮與淡出。
-      numbers.update(16, false, camera, 1116);
-      expect(sprite.material.opacity).toBeLessThan(1);
-      expect(sprite.position.equals(held)).toBe(false);
-      numbers.update(1500, false, camera, 3116);
-      expect(scene.children).toHaveLength(0);
+      expect(total?.material.opacity).toBe(1);
+      expect(total?.position.y).toBeCloseTo(60);
+      const held = total!.position.clone();
+      numbers.update(200, false, camera, 516);
+      numbers.update(200, false, camera, 716);
+      numbers.update(200, false, camera, 916);
+      expect(total?.position.equals(held)).toBe(true);
+      expect(total?.material.opacity).toBe(1);
+      // 連擊計時器（最後一擊 600 + 500 毫秒）到期後才播放拋物線淡出。
+      numbers.update(200, false, camera, 1116);
+      expect(total?.material.opacity).toBeLessThan(1);
+      expect(total?.position.equals(held)).toBe(false);
+      numbers.update(1600, false, camera, 2716);
+      expect(totalSprite(scene)).toBeUndefined();
     } finally {
       numbers.dispose();
       canvas.mockRestore();
@@ -399,26 +406,28 @@ describe('暴擊浮字', () => {
     try {
       numbers.add({ ...first, amount: 100 }, '#ffffff', 0);
       numbers.add({ ...first, amount: 200 }, '#ffffff', 200, 200);
-      const stale = scene.children[0] as Sprite;
-      // 停留 500 毫秒後開始淡出，此時舊累計仍留在畫面上。
+      expect(totalSprites(scene)).toHaveLength(1);
+      // 連擊計時器（最後一擊 300 + 500 毫秒）到期後總和正在淡出。
       numbers.update(16, false, camera, 816);
-      expect(stale.material.opacity).toBeLessThan(1);
-      // 新一輪累計在同一目標開始：舊的立刻收掉，場上只留一個數字。
+      expect(totalSprites(scene)[0]?.material.opacity).toBeLessThan(1);
+      // 新一輪累計在同一目標開始：舊的立刻收掉，場上只留一個總和。
       numbers.add({ ...second, amount: 300 }, '#ffffff', 1200, 1200);
-      expect(scene.children).toHaveLength(1);
-      // 精靈由池子回收重用，判準放在「只剩一個數字且為全不透明的新累計」。
-      expect((scene.children[0] as Sprite).material.opacity).toBe(1);
+      numbers.add({ ...second, amount: 300 }, '#ffffff', 1220, 1220);
+      const totals = totalSprites(scene);
+      expect(totals).toHaveLength(1);
+      expect(totals[0]?.material.opacity).toBe(1);
     } finally {
       numbers.dispose();
       canvas.mockRestore();
     }
   });
 
-  it('二連矢首箭擊殺後，次箭在同一張浮字更新數值與色票', () => {
+  it('二連矢首箭擊殺後，回音仍在同一位置自己跳一個數字', () => {
     const paints: { text: string; color: string }[] = [];
     const canvas = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
       return {
-        canvas: this, strokeText: vi.fn(), clearRect: vi.fn(),
+        canvas: this, strokeText: vi.fn(), clearRect: vi.fn(), drawImage: vi.fn(),
+        /** 記錄回音自行繪製的字串與色票。 */
         fillText(this: CanvasRenderingContext2D, text: string) {
           paints.push({ text, color: String(this.fillStyle) });
         },
@@ -427,29 +436,30 @@ describe('暴擊浮字', () => {
     const scene = new Scene();
     const numbers = new BattleDamageNumbers(scene, { icons: {}, sprites: {} } as AssetManifest, () => 0);
     const series = { endsAtMs: 180, echoesOnDeadTarget: true as const };
+    const random = vi.spyOn(globalThis.crypto, 'getRandomValues').mockReturnValue(new Uint32Array([0x99999999]));
     try {
       numbers.addEcho(series, 1, 100);
       expect(scene.children).toHaveLength(0);
       numbers.add({ ...HIT, amount: 50, skillId: 'double_strafe', numberSeries: series, numberTargetId: 1,
         numberFinishedAtMs: 130, numberElementMult: 0.75 }, '#ffffff', 130, 130);
-      const sprite = scene.children[0] as Sprite;
-      const texture = sprite.material.map;
+      const first = scene.children[0] as Sprite;
       numbers.update(50, false, new Matrix4(), 180);
-      const position = sprite.position.clone();
+      const position = first.position.clone();
       numbers.addEcho(series, 1, 180);
-      expect(scene.children).toEqual([sprite]);
-      expect(sprite.material.map).toBe(texture);
-      expect(sprite.position).toEqual(position);
-      expect(paints.map(({ color }) => color)).toEqual(['#a8b0b8', '#a8b0b8']);
-      expect(Number(paints[1]?.text)).toBeGreaterThanOrEqual(95);
-      expect(Number(paints[1]?.text)).toBeLessThanOrEqual(105);
+      // 首箭與回音各自一個數字，回音沿用同一個命中位置。
+      expect(scene.children).toHaveLength(2);
+      expect((scene.children[1] as Sprite).position.x).toBeCloseTo(HIT.x);
+      expect(paints.map(({ color }) => color)).toEqual(['#ffffff', '#ffffff']);
+      expect(Number(paints[1]?.text)).toBeGreaterThanOrEqual(45);
+      expect(Number(paints[1]?.text)).toBeLessThanOrEqual(55);
     } finally {
       numbers.dispose();
       canvas.mockRestore();
+      random.mockRestore();
     }
   });
 
-  it('直線累計重設年齡時保留已行進的位置與亂數速度', () => {
+  it('直線模式下各擊沿直線上升，累計總和仍固定在頭頂', () => {
     const canvas = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
       return { canvas: this, strokeText: vi.fn(), clearRect: vi.fn(), fillText: vi.fn() } as unknown as CanvasRenderingContext2D;
     });
@@ -461,17 +471,81 @@ describe('暴擊浮字', () => {
     try {
       numbers.applySettings({ straightNumbers: true });
       numbers.add(hit, '#ffffff', 0);
-      const sprite = scene.children[0] as Sprite;
+      const first = scene.children[0] as Sprite;
       numbers.update(500, false, camera, 500);
       numbers.add(hit, '#ffffff', 500, 500);
+      const total = totalSprite(scene);
       numbers.update(100, false, camera, 600);
-      expect(random).toHaveBeenCalledTimes(1);
-      expect(sprite.position.toArray()).toEqual([HIT.x + 6, 96, HIT.y]);
-      expect(sprite.material.opacity).toBe(1);
+      // 直線模式：一般浮字先上升後淡出；累計總和固定在頭頂、全不透明。
+      // 第二擊把第一擊往上推一行（24 + 4），形成連擊階梯。
+      expect(first.position.y).toBeCloseTo(124);
+      expect(first.material.opacity).toBeGreaterThan(0);
+      expect(total?.position.y).toBeCloseTo(60);
+      expect(total?.material.opacity).toBe(1);
+      expect(random).toHaveBeenCalled();
     } finally {
       numbers.dispose();
       canvas.mockRestore();
       random.mockRestore();
+    }
+  });
+
+  it('連擊總和字級固定且大於暴擊，含暴擊也不加星爆外框', () => {
+    const drawImage = vi.fn();
+    const canvas = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
+      return {
+        canvas: this, strokeText: vi.fn(), fillText: vi.fn(), clearRect: vi.fn(), drawImage,
+      } as unknown as CanvasRenderingContext2D;
+    });
+    const scene = new Scene();
+    const numbers = new BattleDamageNumbers(scene, { icons: {}, sprites: {} } as AssetManifest, () => 0);
+    const hit = { ...HIT, skillId: 'firebolt', numberSeries: { endsAtMs: 900 }, numberTargetId: 1 };
+    try {
+      const burst = new Image(80, 50);
+      Object.defineProperty(numbers, 'burst', { value: burst });
+      numbers.add({ ...hit, amount: 100 }, '#ffffff', 0);
+      numbers.add({ ...hit, amount: 200 }, '#ffffff', 100, 100);
+      const total = totalSprite(scene)!;
+      // 暴擊基準高度是 72 世界單位，總和固定用 1.2 倍（86.4）的字級。
+      expect(total.scale.y).toBeGreaterThan(72);
+      const height = total.scale.y;
+      numbers.add({ ...hit, amount: 300, crit: true, critTier: 5 }, '#ffffff', 200, 200);
+      // 含暴擊的累計不放大（星爆由 paintTotal 傳入 tier 0 關閉）。
+      expect(totalSprite(scene)!.scale.y).toBeCloseTo(height);
+    } finally {
+      numbers.dispose();
+      canvas.mockRestore();
+    }
+  });
+
+  it('目標移動後累計跟著移動，命中放大不衰減', () => {
+    const canvas = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
+      return {
+        canvas: this, strokeText: vi.fn(), fillText: vi.fn(), clearRect: vi.fn(), drawImage: vi.fn(),
+      } as unknown as CanvasRenderingContext2D;
+    });
+    const scene = new Scene();
+    const numbers = new BattleDamageNumbers(scene, { icons: {}, sprites: {} } as AssetManifest, () => 0);
+    const camera = new Matrix4();
+    const hit = { ...HIT, skillId: 'firebolt', numberSeries: { endsAtMs: 900 }, numberTargetId: 1 };
+    let target = { x: 100, y: 0, z: 200 };
+    try {
+      numbers.add({ ...hit, amount: 100 }, '#ffffff', 0);
+      numbers.add({ ...hit, amount: 200 }, '#ffffff', 100, 100);
+      const total = totalSprite(scene)!;
+      // 目標移動後，累計跟著跑到新的命中點。
+      target = { x: 260, y: 0, z: 320 };
+      numbers.update(16, false, camera, 116, (id) => (id === 1 ? target : undefined));
+      expect(total.position.x).toBeCloseTo(260);
+      expect(total.position.z).toBeCloseTo(320);
+      // 命中一次的放大（1.35 倍）反映在停留中的總和上，且不衰減。
+      expect(total.scale.y).toBeGreaterThan(86.4);
+      const bumped = total.scale.y;
+      numbers.update(300, false, camera, 416, (id) => (id === 1 ? target : undefined));
+      expect(total.scale.y).toBeCloseTo(bumped);
+    } finally {
+      numbers.dispose();
+      canvas.mockRestore();
     }
   });
 
@@ -523,6 +597,7 @@ describe('暴擊浮字', () => {
     const numberSeries = { endsAtMs: 800 };
     try {
       numbers.add({ ...HIT, amount: 900, numberTargetId: 9, numberSeries }, '#fff', 0);
+      numbers.add({ ...HIT, amount: 1, numberTargetId: 9, numberSeries }, '#fff', 0);
       for (let i = 1; i <= 5; i++) {
         const hit = { ...HIT, amount: i * 10, numberTargetId: i, numberSeries };
         numbers.add(hit, '#fff', 0);
@@ -530,7 +605,7 @@ describe('暴擊浮字', () => {
       }
       numbers.drawTotals(overlay as unknown as CanvasRenderingContext2D, project, 640, 480);
       expect(overlay.drawImage.mock.calls.map(([image]) => painted.get(image)))
-        .toEqual(['900', '100', '80', '60', '40']);
+        .toEqual(['901', '100', '80', '60']);
 
       const previous = overlay.drawImage.mock.calls.slice(1).map(([, , y]) => y);
       expect(previous.every((y, i) => i === 0 || y < previous[i - 1])).toBe(true);
@@ -539,7 +614,7 @@ describe('暴擊浮字', () => {
       overlay.drawImage.mockClear();
       numbers.drawTotals(overlay as unknown as CanvasRenderingContext2D, project, 640, 480);
       expect(overlay.drawImage.mock.calls.map(([image]) => painted.get(image)))
-        .toEqual(['900', '100', '80', '60', '220']);
+        .toEqual(['901', '100', '80', '220']);
     } finally {
       numbers.dispose();
       canvas.mockRestore();

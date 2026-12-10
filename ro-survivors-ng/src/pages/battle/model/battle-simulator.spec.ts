@@ -521,6 +521,22 @@ describe('DefaultBattleSimulator 端對端無畫面戰鬥模擬', () => {
     expect(rerolled.choices.every((choice) => choice.kind !== 'run_item')).toBe(true);
   });
 
+  it('放逐升級卡只替換該卡，並將技能從之後的選項移除', () => {
+    const sim = createBattleSimulator();
+    sim.init(createTestConfig({ activePerks: ['banish'] }));
+    sim.applyCheat({ kind: 'levelup' });
+    const before = sim.getState().pendingPicker!;
+    const target = before.choices[1]!;
+
+    const after = sim.banishPickerOption(1).pendingPicker!;
+
+    expect(after.choices[0]).toEqual(before.choices[0]);
+    expect(after.choices[2]).toEqual(before.choices[2]);
+    expect(after.choices[1]!.targetId).not.toBe(target.targetId);
+    expect(after.banishedIds).toContain(target.targetId);
+    expect(after.banishesLeft).toBe(before.banishesLeft - 1);
+  });
+
   it('舊續玩沒有 chestRerollRules 時沿用舊的單卡重抽行為，快照往返保留新旗標', () => {
     // 舊行為：寶箱的單卡重抽會抽到技能池，因此結果不再是寶箱卡。
     const legacySim = createBattleSimulator();
