@@ -19,6 +19,8 @@ const levelChoices = [
     descriptionKey: 'skill.picker.level', descriptionArgs: { n: 2 } },
   { id: 'new:coldbolt', kind: 'new_skill', targetId: 'coldbolt', titleKey: 'skill.coldbolt.name',
     icon: 'mg_coldbolt', rarity: 0, badgeKey: 'skill.picker.skill' },
+  { id: 'new:lightning', kind: 'new_skill', targetId: 'lightning', titleKey: 'skill.lightning.name',
+    icon: 'mg_lightningbolt', rarity: 0, badgeKey: 'skill.picker.skill' },
 ];
 const chestChoices = [
   { id: 'run_item:p_dmg:0', kind: 'run_item', targetId: 'p_dmg', titleKey: 'battle.dataLabel.damagePotionXf5a6e102',
@@ -162,6 +164,41 @@ try {
     assert.equal(badge.right - actions.right, original.badge.right - original.actions.right);
   }
 
+  const many = await measure(cdp, 'level', 5, 1);
+  checkLayout(many, false);
+  for (const { card } of many.cards) {
+    assert.equal(card.width, 190, '五張以上套用原作的較窄欄寬');
+    assert.equal(card.height, 250, '五張以上採原作的卡面高度');
+  }
+
+  await measure(cdp, 'level', 3, 1);
+  const overflowResult = await cdp.evaluate((selector) => {
+    const picker = document.querySelector(selector);
+    const detail = picker.querySelector('.pk-details');
+    for (let index = 0; index < 14; index++) {
+      const text = document.createElement('span');
+      text.textContent = '測試較長的效果說明 ' + index;
+      detail.append(text);
+    }
+    const overflow = detail.scrollHeight > detail.clientHeight;
+    detail.scrollTop = detail.scrollHeight;
+    return {
+      overflow,
+      scrollTop: detail.scrollTop,
+      heights: [...picker.querySelectorAll('.pk-card')].map((card) => card.offsetHeight),
+    };
+  }, readyPicker);
+  assert.equal(overflowResult.overflow, true);
+  assert.ok(overflowResult.scrollTop > 0, '較長的效果可在卡片內捲動');
+  assert.deepEqual(overflowResult.heights, [300, 300, 300]);
+  await cdp.evaluate((selector) => {
+    const detail = document.querySelector(selector + ' .pk-details');
+    for (const child of [...detail.children].slice(1)) {
+      if (child.textContent.startsWith('測試較長的效果說明')) child.remove();
+    }
+    detail.scrollTop = 0;
+  }, readyPicker);
+
   const viewports = [
     { label: 'desktop', width: 1440, height: 960, mobile: false },
     { label: 'landscape', width: 700, height: 460, mobile: false },
@@ -189,6 +226,9 @@ try {
       }
     }
   }
+  const stackedMany = await measure(cdp, 'level', 5, 1, viewports[2]);
+  checkLayout(stackedMany, true);
+  assert.ok(stackedMany.cards.every(({ card }) => card.height < 250), '直式五張卡須依內容縮排');
   await writeFile(join(output, 'matrix.json'), JSON.stringify(matrix, null, 2));
   console.log('通過版面矩陣 ' + matrix.length + ' 組。');
   assert.deepEqual(cdp.blockedRequests, []);

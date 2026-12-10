@@ -128,6 +128,23 @@
   padding: 26px 30px;
 }
 
+/* 原作 250px 只套用於五張以上，桌面一般卡組自 300px 起。 */
+.pk-sized {
+  --pk-card-height: 300px;
+  --pk-line-margin: 8px;
+}
+
+#pk-cards.pk-sized.many {
+  --pk-column-width: min(190px, calc((100vw - 60px) / var(--pk-scale) / var(--n) - 16px));
+  --pk-card-height: 250px;
+  --pk-card-padding: 22px 10px 12px;
+  --pk-art-size: 68px;
+  --pk-name-size: var(--fs-lg);
+  --pk-line-size: var(--fs-sm);
+  column-gap: 16px;
+  padding: 22px 16px;
+}
+
 .pk-slot {
   --q: var(--quality-accent);
   display: grid;
@@ -161,6 +178,12 @@
   font: inherit;
   text-align: center;
   cursor: pointer;
+}
+
+.pk-sized .pk-card {
+  block-size: var(--pk-card-height);
+  min-block-size: var(--pk-card-min-height, var(--pk-card-height));
+  padding: var(--pk-card-padding, 26px 14px 14px);
 }
 
 /* 品質外框獨立繪製，縮放時也不佔用卡片內容寬度。 */
@@ -229,6 +252,12 @@
   white-space: nowrap;
 }
 
+.pk-sized .pk-badge {
+  top: -11px;
+  padding: 2px 12px;
+  font-size: var(--fs-sm);
+}
+
 .pk-ribbon { position: absolute; inset: 2px; overflow: hidden; border-radius: inherit; pointer-events: none; }
 .pk-ribbon span {
   position: absolute;
@@ -271,7 +300,18 @@
 }
 
 .pk-art img { width: var(--pk-icon-size, 52px); height: var(--pk-icon-size, 52px); image-rendering: pixelated; filter: drop-shadow(0 3px 3px #0005); }
-.pk-copy { display: flex; flex-direction: column; gap: 4px; width: 100%; min-width: 0; overflow-wrap: anywhere; }
+.pk-copy, .pk-details { display: flex; flex-direction: column; gap: var(--pk-copy-gap, 4px); }
+.pk-copy { width: 100%; min-width: 0; overflow-wrap: anywhere; }
+
+/* 尺寸受限時，只捲動效果與說明區。品名、徽章與卡片外的操作留在原位。 */
+.pk-sized .pk-copy { flex: 1; min-block-size: 0; }
+.pk-sized .pk-details {
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin-inline: -8px;
+  padding-inline: 8px;
+}
 .pk-title-band {
   display: flex;
   flex-wrap: wrap;
@@ -282,7 +322,7 @@
 .pk-name { color: var(--pk-quality-ink); font-size: var(--pk-name-size, var(--fs-xl)); font-weight: 900; line-height: 1.2; }
 .pk-card-kind { color: var(--pk-card-ink); font-size: var(--fs-xs); font-weight: 700; }
 .pk-sub { color: var(--ro-muted); font-size: var(--fs-md); font-weight: 800; }
-.pk-lines { display: flex; flex-direction: column; gap: var(--pk-line-gap, 6px); margin-top: var(--pk-line-margin, 4px); padding-top: var(--pk-line-padding, 10px); border-top: 1px solid var(--ro-line); font-size: var(--fs-md); font-weight: 700; line-height: 1.4; }
+.pk-lines { display: flex; flex-direction: column; gap: var(--pk-line-gap, 6px); margin-top: var(--pk-line-margin, 4px); padding-top: var(--pk-line-padding, 10px); border-top: 1px solid var(--ro-line); font-size: var(--pk-line-size, var(--fs-md)); font-weight: 700; line-height: 1.4; }
 
 
 #pk-bar, .pk-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
@@ -347,6 +387,25 @@
     inline-size: min(420px, calc((100vw - 24px) / var(--pk-scale)));
     padding: 14px 6px 6px;
   }
+  #pk-cards.pk-sized {
+    --pk-card-height: auto;
+    --pk-card-min-height: 0px;
+    --pk-card-padding: 16px 12px 12px;
+    --pk-copy-gap: 2px;
+    --pk-line-margin: 4px;
+  }
+  #pk-cards.pk-sized.many {
+    --pk-card-height: auto;
+    --pk-card-padding: 11px 10px 7px;
+    --pk-stack-gap: 10px;
+    --pk-art-size: 46px;
+    --pk-icon-size: 32px;
+    --pk-name-size: var(--fs-md);
+    --pk-copy-gap: 0px;
+    --pk-line-margin: 2px;
+    --pk-line-padding: 4px;
+    padding: 8px 6px 0;
+  }
   .pk-slot { grid-row: span 3; }
   .pk-card { display: grid; gap: 12px; min-height: 110px; padding: 16px 12px 12px; text-align: left; }
   .pk-card:has(.pk-art) { grid-template-columns: var(--pk-art-size) minmax(0, 1fr); }
@@ -355,6 +414,10 @@
   .pk-title-band { justify-content: flex-start; }
   .pk-key { top: 15px; }
   .pk-card:has(.pk-ribbon) .pk-copy > :is(.pk-title-band, .pk-sub) { padding-inline-end: 38px; }
+  .pk-sized .pk-card { align-items: start; column-gap: 12px; }
+  .pk-sized .pk-art { align-self: center; }
+  .pk-sized .pk-badge { left: 14px; top: -10px; }
+  .pk-sized.many .pk-badge { top: -9px; padding: 1px 10px; font-size: var(--fs-xs); }
 }
 
 @media (max-width: 720px) and (orientation: portrait) and (max-height: 760px) {
@@ -370,10 +433,12 @@
     padding-top: 8px;
   }
   #pk-cards { --pk-stack-gap: 12px; padding-block: 10px 4px; }
+  #pk-cards.pk-sized:not(.many) { --pk-card-padding: 12px 10px 8px; --pk-copy-gap: 0px; --pk-line-margin: 2px; }
   .pk-card { min-height: 0; padding: 12px 10px 8px; }
   /* 矮視窗縮小圖示並減少欄位留白，保留品質名稱的可讀性。 */
   #lu-sockets small { display: none; }
   .pk-badge { top: -10px; padding: 3px 12px; }
+  .pk-sized .pk-badge { top: -9px; padding: 1px 10px; font-size: var(--fs-xs); }
 }
 
 @media (forced-colors: active) {
@@ -398,6 +463,13 @@
     --pk-column-width: min(190px, calc((100vw - 60px) / var(--pk-scale) / var(--n) - 16px));
     column-gap: 16px;
     padding: 16px 12px;
+  }
+  #pk-cards.pk-sized:not(.many) {
+    --pk-card-height: auto;
+    --pk-card-min-height: 0px;
+    --pk-card-padding: 18px 10px 10px;
+    --pk-line-margin: 4px;
+    --pk-line-size: var(--fs-sm);
   }
   .pk-card { min-height: 0; padding: 18px 10px 10px; gap: 2px; }
   #pk-hint { display: none; }
