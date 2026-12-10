@@ -196,7 +196,7 @@ import {
 } from './talent-hooks';
 import { RUN_ITEM_SPECS } from './battle-tables';
 import {
-  BASIC_ATTACK_CAST_SOUNDS, battleSkillHitSound, COLD_BOLT_ICE_HIT_SFX,
+  BASIC_ATTACK_CAST_SOUNDS, battleSkillHitSound, COLD_BOLT_ICE_HIT_SFX, cumulativeHitSounds,
   HINDSIGHT_BOLT_AUDIO, SIGHT_PULSE_SFX, skillCastVolume, skillHitVolume,
 } from './battle-skill-audio';
 import { ACTIVE_SKILL_SPECS, PASSIVE_SKILL_SPECS, type SkillHitFlags } from '@entities/skill';
@@ -4208,9 +4208,10 @@ export class DefaultBattleSimulator implements BattleSimulator {
     if (params.skillId === 'soul_strike') {
       this.events.push({ type: 'fx', x: monster.x, y: monster.y, radius: 30, fx: 'fx_soul_strike_hit' });
     }
-    if (hitSound) {
+    const hitSoundEvent = hitSound && { type: 'sfx' as const, ...hitSound };
+    if (hitSoundEvent) {
       this.emitHitFeedback(() => {
-        this.events.push({ type: 'sfx', ...hitSound });
+        this.events.push(hitSoundEvent);
         if (params.skillId === 'coldbolt' && !this.coldBoltIceHitEmitted) {
           this.coldBoltIceHitEmitted = true;
           this.events.push({ type: 'sfx', ...COLD_BOLT_ICE_HIT_SFX });
@@ -4231,7 +4232,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
     const hpBeforeHit = monster.hp;
     const baseDamage = result.damageBeforeOverflow ?? result.amount;
     this.applyRawDamageToMonster(monster, result.amount, result.crit, params.skillId, element,
-      undefined, params.damagePart ?? params.part, params.feedbackDelayMs, result.critTier, suppressProcs, params.numberSeries, result.elementMult);
+      undefined, params.damagePart ?? params.part, params.feedbackDelayMs, result.critTier, suppressProcs,
+      params.numberSeries, result.elementMult, hitSoundEvent);
     // 聖靈召喚神祇「靈魂充能」：每次擊殺累積 1 層，原作在確認目標倒下後立即加層。
     if (this.deityCombatRules && params.hitFlags?.['soulCharge'] && monster.dead) {
       this.soulCharge += 1;
@@ -4393,6 +4395,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     suppressProcs = false,
     numberSeries?: DamageNumberSeries,
     numberElementMult?: number,
+    hitSound?: Extract<BattleEvent, { type: 'sfx' }>,
   ): void {
     if (!this.canTargetMonster(monster) || amount <= 0) return;
     const clampedDamage = Math.min(monster.hp, amount);
@@ -4418,6 +4421,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       status,
       ...(part ? { part } : {}),
     };
+    if (numberSeries && hitSound) cumulativeHitSounds.set(event, hitSound);
     const hurtSound = !killed && !status ? monster.def.hurtSound : undefined;
     this.emitHitFeedback(() => {
       monster.hitFlashMs = 120;

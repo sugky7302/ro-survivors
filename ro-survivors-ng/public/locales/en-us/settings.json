@@ -36,6 +36,8 @@
     "useGamepadHint": "When off, the game ignores the controller even if it is plugged in (only in this browser)"
   },
   "sound": {
+    "cumulativeHitPitch": "Rising pitch on cumulative hits",
+    "cumulativeHitPitchHint": "Hit sounds rise in pitch with each hit added to the same damage number.",
     "muteAll": "Mute all",
     "master": "Master volume",
     "masterHint": "All game sound",
@@ -71,6 +73,10 @@
     "numberRaw": "Full numbers",
     "screenShake": "Screen shake",
     "screenShakeHint": "Magnum Break, meteors and other heavy hits",
+    "criticalScreenShake": "Critical hit screen shake",
+    "criticalScreenShakeHint": "Critical hits shake the screen slightly. Requires Screen shake. Disabled when reduced motion is enabled.",
+    "criticalVibration": "Critical hit vibration",
+    "criticalVibrationHint": "Critical hits briefly vibrate supported devices. Disabled when reduced motion is enabled.",
     "autoPause": "Auto-pause",
     "autoPauseHint": "Pauses the run when you switch tabs or apps",
     "expandedContent": "Expanded content",

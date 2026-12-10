@@ -36,6 +36,8 @@
     "useGamepadHint": "關閉時，即使已連接手把，遊戲也不會理會它（僅限此瀏覽器）"
   },
   "sound": {
+    "cumulativeHitPitch": "累計命中音調上揚",
+    "cumulativeHitPitchHint": "同一個傷害數字每累計一段，命中音調就提高一點。",
     "muteAll": "全部靜音",
     "master": "主音量",
     "masterHint": "遊戲所有聲音",
@@ -71,6 +73,10 @@
     "numberRaw": "原始數字",
     "screenShake": "畫面震動",
     "screenShakeHint": "怒爆、隕石等重擊",
+    "criticalScreenShake": "暴擊畫面震動",
+    "criticalScreenShakeHint": "暴擊時輕微震動畫面。需開啟畫面震動。系統減少動態效果時停用。",
+    "criticalVibration": "手機暴擊震動",
+    "criticalVibrationHint": "暴擊時短暫震動支援的裝置。系統減少動態效果時停用。",
     "autoPause": "自動暫停",
     "autoPauseHint": "切換分頁或 App 時暫停遊戲",
     "expandedContent": "擴充內容",

@@ -76,6 +76,7 @@ import { formatLocale, TranslatePipe, TranslateService, type TranslationArgs, ty
 import { OverlayService, RoWindowComponent, RoButtonDirective } from '@shared/ui';
 import { OptionsComponent } from '@widgets/options';
 import { CELL_SIZE } from '@shared/lib/world-renderer';
+import { CumulativeHitPitch } from '../lib/cumulative-hit-pitch';
 import { criticalMonsterHitTier } from '../lib/battle-hit-feedback';
 import { hasPlayerImpact } from '../lib/player-hit-feedback';
 import { BattleInterpolation, interpolateCastle } from '../lib/battle-interpolation';
@@ -543,6 +544,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private readonly lootToastIds: number[] = [];
   @ViewChild('hud') private hudRef?: BattleHudComponent;
   private readonly battleSfx = new GameAudio();
+  private readonly cumulativeHitPitch = new CumulativeHitPitch();
 
   private currentBgm: BgmId | null = null;
 
@@ -1462,6 +1464,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       const url = urls[Math.floor(Math.random() * urls.length)];
       void this.battleSfx.playSfx(url, CRITICAL_HIT_SFX.options).catch(() => undefined);
     }
+    const hitRates = this.cumulativeHitPitch.collect(events, this.preferences.preferences().cumulativeHitPitch);
     const pendingReveals: DropRevealItemView[] = [];
     let gemSounds = 0;
     let zenySounds = 0;
@@ -1487,8 +1490,10 @@ export class BattlePage implements AfterViewInit, OnDestroy {
           if (isGemPickup) gemSounds++;
           if (isZenyPickup) zenySounds++;
           const voiceKey = isGemPickup ? 'gem-pickup' : isZenyPickup ? 'zeny-pickup' : event.voiceKey;
+          const playbackRate = hitRates?.get(event);
           void this.battleSfx.playSfx(url, {
             volume: event.volume ?? 1,
+            ...(playbackRate !== undefined ? { playbackRate } : {}),
             ...(voiceKey !== undefined ? { voiceKey } : {}),
             ...(event.limit !== undefined ? { limit: event.limit } : {}),
             ...(event.minIntervalMs !== undefined ? { minIntervalMs: event.minIntervalMs } : {}),

@@ -1,3 +1,10 @@
+import type { BattleEvent } from './battle-state';
+
+/** 連結既有傷害與命中音效。關聯隨事件回收，且不寫入事件內容或重播。 */
+export const cumulativeHitSounds = new WeakMap<
+  Extract<BattleEvent, { type: 'damage' }>, Extract<BattleEvent, { type: 'sfx' }>
+>();
+
 /**
  * 技能音效音量規則（使用者 2026-12-08：所有技能的出手與命中都要加大）。
  *

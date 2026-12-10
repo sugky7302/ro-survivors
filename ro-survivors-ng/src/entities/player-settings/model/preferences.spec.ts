@@ -35,6 +35,18 @@ describe('本機遊戲偏好', () => {
     });
   });
 
+  it('三個打擊回饋開關預設開啟，保留關閉狀態並從各自分頁重設', () => {
+    const disabled = { cumulativeHitPitch: false, criticalScreenShake: false, criticalVibration: false };
+    expect(normalizePreferences(disabled)).toMatchObject(disabled);
+    expect(normalizePreferences()).toMatchObject({
+      cumulativeHitPitch: true, criticalScreenShake: true, criticalVibration: true,
+    });
+    expect(resetSettingsTab('sound')).toMatchObject({ cumulativeHitPitch: true });
+    expect(resetSettingsTab('sound')).not.toHaveProperty('criticalVibration');
+    expect(resetSettingsTab('game')).toMatchObject({ criticalScreenShake: true, criticalVibration: true });
+    expect(resetSettingsTab('game')).not.toHaveProperty('cumulativeHitPitch');
+  });
+
   it('讀取原始數字偏好，並在欄位缺少或無效時使用縮寫', () => {
     expect(normalizePreferences().numberDisplay).toBe('compact');
     expect(normalizePreferences({ numberDisplay: 'raw' }).numberDisplay).toBe('raw');

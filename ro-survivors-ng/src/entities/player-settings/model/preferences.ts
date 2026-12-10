@@ -14,6 +14,9 @@ export interface PlayerPreferences extends AudioConfig {
   readonly straightNumbers: boolean;
   readonly numberDisplay: NumberDisplay;
   readonly screenShake: boolean;
+  readonly cumulativeHitPitch: boolean;
+  readonly criticalScreenShake: boolean;
+  readonly criticalVibration: boolean;
   readonly autoPause: boolean;
   readonly uiScale: (typeof UI_SCALES)[number];
   readonly fxOpacity: number;
@@ -35,6 +38,9 @@ export const DEFAULT_PREFERENCES: PlayerPreferences = {
   straightNumbers: false,
   numberDisplay: 'compact',
   screenShake: true,
+  cumulativeHitPitch: true,
+  criticalScreenShake: true,
+  criticalVibration: true,
   autoPause: true,
   uiScale: 0,
   fxOpacity: 1,
@@ -54,9 +60,12 @@ export function resolveFpsLimit(preferences: Pick<PlayerPreferences, 'fpsCap' | 
 }
 
 const RESET_FIELDS = {
-  sound: ['master', 'music', 'sfx', 'ambient', 'ui', 'muted', 'muteHidden'],
+  sound: ['master', 'music', 'sfx', 'ambient', 'ui', 'muted', 'muteHidden', 'cumulativeHitPitch'],
   graphics: ['fxOpacity', 'fxQuality', 'resolution', 'fpsCap', 'fpsLimit', 'weatherFx'],
-  game: ['damageNumbers', 'straightNumbers', 'numberDisplay', 'screenShake', 'autoPause', 'uiScale', 'expandedContent', 'cheatsEnabled'],
+  game: [
+    'damageNumbers', 'straightNumbers', 'numberDisplay', 'screenShake', 'criticalScreenShake', 'criticalVibration',
+    'autoPause', 'uiScale', 'expandedContent', 'cheatsEnabled',
+  ],
   controls: ['gamepad'],
   lang: [],
 } as const satisfies Record<string, readonly (keyof PlayerPreferences)[]>;
@@ -93,6 +102,9 @@ export function normalizePreferences(
     straightNumbers: bool('straightNumbers'),
     numberDisplay: select('numberDisplay', ['compact', 'raw'], defaults.numberDisplay),
     screenShake: bool('screenShake'),
+    cumulativeHitPitch: bool('cumulativeHitPitch'),
+    criticalScreenShake: bool('criticalScreenShake'),
+    criticalVibration: bool('criticalVibration'),
     autoPause: bool('autoPause'),
     uiScale: select('uiScale', UI_SCALES, 0),
     fxOpacity: number('fxOpacity', 0.1, 1),

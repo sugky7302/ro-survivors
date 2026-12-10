@@ -36,6 +36,8 @@
     "useGamepadHint": "Desligado, o jogo ignora o controle mesmo conectado (só neste navegador)"
   },
   "sound": {
+    "cumulativeHitPitch": "Tom crescente em acertos acumulados",
+    "cumulativeHitPitchHint": "O som fica mais agudo a cada acerto somado ao mesmo número de dano.",
     "muteAll": "Silenciar tudo",
     "master": "Volume geral",
     "masterHint": "Todo o som do jogo",
@@ -71,6 +73,10 @@
     "numberRaw": "Números completos",
     "screenShake": "Tremor de tela",
     "screenShakeHint": "Impacto Explosivo, meteoros e outros golpes fortes",
+    "criticalScreenShake": "Tremor de tela em acertos críticos",
+    "criticalScreenShakeHint": "Acertos críticos fazem a tela tremer levemente. Requer o tremor de tela. É desativado ao reduzir o movimento.",
+    "criticalVibration": "Vibração em acertos críticos",
+    "criticalVibrationHint": "Acertos críticos vibram brevemente em dispositivos compatíveis. É desativada ao reduzir o movimento.",
     "autoPause": "Pausa automática",
     "autoPauseHint": "Pausa a partida ao trocar de aba ou aplicativo",
     "expandedContent": "Conteúdo ampliado",

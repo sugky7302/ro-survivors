@@ -44,6 +44,14 @@
           hint: 'settings.sound.muteBackgroundHint',
         }"
       />
+      <ng-container
+        [ngTemplateOutlet]="toggleRow"
+        [ngTemplateOutletContext]="{
+          key: 'cumulativeHitPitch',
+          label: 'settings.sound.cumulativeHitPitch',
+          hint: 'settings.sound.cumulativeHitPitchHint',
+        }"
+      />
     }
     @case ('graphics') {
       <label class="opt-row opt-range">

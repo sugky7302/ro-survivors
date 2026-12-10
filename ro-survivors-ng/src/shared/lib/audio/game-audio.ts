@@ -112,7 +112,7 @@ export class GameAudio {
 
   /** 播放一個 SFX（依 URL 載入並解碼）。
    * 照原作 `playAt`：`volume` 是增益，`limit` 是同時播放上限，`pan` 是立體聲平移。
-   * 指定 `minIntervalMs` 時，從上次實際起音算起。`voiceKey` 可讓共用素材的提示各自限流。 */
+   * `playbackRate` 改變音高及播放速度。指定 `minIntervalMs` 時，從上次實際起音算起。`voiceKey` 可讓共用素材的提示各自限流。 */
   async playSfx(
     url: string,
     options:
@@ -123,11 +123,12 @@ export class GameAudio {
           readonly minIntervalMs?: number;
           readonly voiceKey?: string;
           readonly pan?: number;
+          readonly playbackRate?: number;
           readonly group?: Exclude<AudioGroup, 'master' | 'music'>;
         } = 'sfx',
   ): Promise<void> {
     const opts = typeof options === 'string' ? { group: options } : options;
-    const { volume = 1, limit = 4, minIntervalMs = 0, voiceKey = url, pan = 0, group = 'sfx' } = opts;
+    const { volume = 1, limit = 4, minIntervalMs = 0, voiceKey = url, pan = 0, group = 'sfx', playbackRate } = opts;
     if (this.disposed || this.muted) return;
     // 瀏覽器尚未收到手勢時略過這次音效。之後由正常手勢解鎖。
     if (globalThis.navigator?.userActivation?.hasBeenActive === false) return;
@@ -150,6 +151,7 @@ export class GameAudio {
 
     const source = ctx.createBufferSource();
     source.buffer = buffer;
+    if (playbackRate !== undefined) source.playbackRate.value = playbackRate;
     const groupGain = this.gains.get(group) ?? ctx.destination;
     let node: AudioNode = groupGain;
     if (volume !== 1) {

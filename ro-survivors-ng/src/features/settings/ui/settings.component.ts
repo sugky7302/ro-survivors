@@ -50,6 +50,16 @@ const game = [
     label: 'settings.game.screenShake',
     hint: 'settings.game.screenShakeHint',
   },
+  {
+    key: 'criticalScreenShake',
+    label: 'settings.game.criticalScreenShake',
+    hint: 'settings.game.criticalScreenShakeHint',
+  },
+  {
+    key: 'criticalVibration',
+    label: 'settings.game.criticalVibration',
+    hint: 'settings.game.criticalVibrationHint',
+  },
   { key: 'cheatsEnabled', label: 'settings.game.cheatsEnabled', hint: 'settings.game.cheatsEnabledHint' },
   {
     key: 'autoPause',

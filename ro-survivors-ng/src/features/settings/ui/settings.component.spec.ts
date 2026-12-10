@@ -20,6 +20,31 @@ function memoryStorage(initial: Record<string, string> = {}): StoragePort {
 }
 
 describe('SettingsComponent 與 ExpandedContentSetting（擴充內容設定）', () => {
+  it('音效與遊戲分頁顯示三個打擊回饋開關並保存關閉狀態', async () => {
+    const storage = memoryStorage({ [SETTINGS_KEY]: JSON.stringify({ lang: 'zh-TW' }) });
+    TestBed.configureTestingModule({
+      providers: [{ provide: LOCAL_STORAGE_PORT, useValue: storage }],
+    });
+    await TestBed.inject(TranslateService).preloadDomains(['settings']);
+    const fixture = TestBed.createComponent(SettingsComponent);
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+    const pitch = root.querySelector<HTMLInputElement>('[aria-label="累計命中音調上揚"]')!;
+    expect(pitch.checked).toBe(true);
+    pitch.click();
+    Array.from(root.querySelectorAll<HTMLButtonElement>('#opt-tabs button'))
+      .find((button) => button.textContent?.includes('遊戲'))!.click();
+    fixture.detectChanges();
+    for (const label of ['暴擊畫面震動', '手機暴擊震動']) {
+      const toggle = root.querySelector<HTMLInputElement>(`[aria-label="${label}"]`)!;
+      expect(toggle.checked).toBe(true);
+      toggle.click();
+    }
+    expect(JSON.parse(storage.read(SETTINGS_KEY)!)).toMatchObject({
+      cumulativeHitPitch: false, criticalScreenShake: false, criticalVibration: false,
+    });
+  });
+
   it('舊存檔預設縮寫，切換後儲存原始數字，並可由遊戲分頁重設', async () => {
     const storage = memoryStorage({ [SETTINGS_KEY]: JSON.stringify({ lang: 'zh-TW' }) });
     TestBed.configureTestingModule({

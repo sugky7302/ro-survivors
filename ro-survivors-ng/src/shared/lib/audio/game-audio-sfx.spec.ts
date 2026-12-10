@@ -11,7 +11,9 @@ class FakeStereoPanner extends FakeGainNode {
   pan = { value: 0 };
 }
 
+/** 模擬 Web Audio 的音檔來源，供起音與聲部測試。 */
 class FakeBufferSource {
+  playbackRate = { value: 1 };
   buffer: unknown = null;
   onended: (() => void) | null = null;
   start = vi.fn();
@@ -83,6 +85,25 @@ describe('GameAudio.playSfx 音量／上限／平移（原作 playAt）', () => 
     expect(fetchAudio).toHaveBeenCalledTimes(1);
     expect(started).toBe(1);
     expect(gains.at(-1)?.gain.value).toBe(0.3);
+  });
+
+  it('音調沿用同一個聲部和起音間隔，其他播放維持原音', async () => {
+    audio = new GameAudio();
+    const url = 'assets/sounds/ef_firehit.wav';
+    const options = { voiceKey: 'combo-hit', minIntervalMs: 50, limit: 1 };
+    await audio.playSfx(url, { ...options, playbackRate: 1.03 });
+    expect(sources[0]?.playbackRate.value).toBe(1.03);
+    audioTime = 0.025;
+    await audio.playSfx(url, { ...options, playbackRate: 1.06 });
+    expect(started).toBe(1);
+    sources[0]?.onended?.();
+    audioTime = 0.049;
+    await audio.playSfx(url, { ...options, playbackRate: 1.06 });
+    expect(started).toBe(1);
+    audioTime = 0.050;
+    await audio.playSfx(url, { ...options, playbackRate: 1.06 });
+    await audio.playSfx(url);
+    expect(sources.map((source) => source.playbackRate.value)).toEqual([1.03, 1.06, 1]);
   });
 
   it('同音效第 4 次（上限 3）不播放，結束後可再播放', async () => {

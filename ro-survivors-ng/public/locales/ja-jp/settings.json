@@ -36,6 +36,8 @@
     "useGamepadHint": "オフにすると、接続されていてもコントローラーを無視します（このブラウザのみ）"
   },
   "sound": {
+    "cumulativeHitPitch": "累積ヒット音のピッチ上昇",
+    "cumulativeHitPitchHint": "同じダメージ数値にヒットが加わるたびに、ヒット音が少し高くなります。",
     "muteAll": "すべてミュート",
     "master": "マスター音量",
     "masterHint": "ゲームのすべての音",
@@ -71,6 +73,10 @@
     "numberRaw": "省略なし",
     "screenShake": "画面の揺れ",
     "screenShakeHint": "マグナムブレイク、隕石などの強烈な攻撃",
+    "criticalScreenShake": "クリティカル時の画面揺れ",
+    "criticalScreenShakeHint": "クリティカル時に画面が軽く揺れます。画面揺れの設定が必要です。視差効果を減らす設定が有効な場合は無効になります。",
+    "criticalVibration": "クリティカル時の端末振動",
+    "criticalVibrationHint": "対応端末がクリティカル時に短く振動します。視差効果を減らす設定が有効な場合は無効になります。",
     "autoPause": "自動ポーズ",
     "autoPauseHint": "タブやアプリを切り替えるとランを一時停止します",
     "expandedContent": "拡張コンテンツ",

@@ -7,7 +7,7 @@ import type { AssetManifest, SpriteAsset } from '@shared/lib/assets';
 import type { BattleEvent, BattleMonsterState, BattleState } from '../model/battle-state';
 import { BattleScene, shakeOffset } from './battle-scene';
 
-const manifest = { maps: {}, sprites: {}, icons: {}, items: {} } as AssetManifest;
+const manifest = { maps: {}, sprites: {}, icons: {}, items: {}, fxTextures: {} } as AssetManifest;
 const emptyState = {
   player: { x: 100, y: 100 },
   projectiles: [],
@@ -207,6 +207,85 @@ describe('BattleScene 畫面設定', () => {
       now.mockReturnValue(375);
       scene.render(emptyState, []);
       expect(camera.position.equals(stable)).toBe(true);
+    } finally {
+      scene.dispose();
+    }
+  });
+
+  it('暴擊震動依階級衰減並共用首領幅度上限，塔樓倍速不縮短脈衝', async () => {
+    vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
+    vi.spyOn(crypto, 'getRandomValues').mockImplementation((words) => words);
+    const now = vi.spyOn(performance, 'now').mockReturnValue(100);
+    const scene = await createScene();
+    const crit = {
+      type: 'damage', skillId: 'bash', x: 100, y: 100, crit: true, amount: 10, isPlayerTarget: false,
+    } as const;
+    const camera = scene['world'].cameraRef;
+    const timing = { deltaMs: 16, speed: 4 };
+    try {
+      scene.render(emptyState, [], undefined, timing);
+      const stable = camera.position.clone();
+      scene.render(emptyState, [crit], undefined, timing);
+      expect(camera.position.x - stable.x).toBeCloseTo(shakeOffset(100, 2).x);
+
+      scene.render(emptyState, [{ ...crit, critTier: 5 }], undefined, timing);
+      expect(camera.position.x - stable.x).toBeCloseTo(shakeOffset(100, 3.5).x);
+
+      now.mockReturnValue(150);
+      scene.render(emptyState, [crit], undefined, timing);
+      expect(camera.position.x - stable.x).toBeCloseTo(shakeOffset(150, 1.75).x);
+
+      now.mockReturnValue(200);
+      scene.render(emptyState, [], undefined, timing);
+      expect(camera.position.equals(stable)).toBe(true);
+
+      scene.render(emptyState, [{ type: 'shake', durationMs: 30, magnitude: 20 }, crit], undefined, timing);
+      expect(camera.position.distanceTo(stable)).toBeCloseTo(10);
+      scene.render(emptyState, [], undefined, timing);
+      expect(camera.position.x - stable.x).toBeCloseTo(shakeOffset(200, 2).x);
+    } finally {
+      scene.dispose();
+    }
+  });
+
+  it('暴擊手機震動以實際時間節流，系統減少動態效果會同時關閉兩種震動', async () => {
+    vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
+    const motion = { matches: false };
+    vi.stubGlobal('matchMedia', () => motion);
+    const vibrate = vi.fn(() => true);
+    vi.stubGlobal('navigator', { vibrate, userActivation: { hasBeenActive: true } });
+    const now = vi.spyOn(performance, 'now').mockReturnValue(100);
+    const scene = await createScene();
+    const crit = {
+      type: 'damage', skillId: 'bash', x: 100, y: 100, crit: true, amount: 10, isPlayerTarget: false,
+    } as const;
+    const camera = scene['world'].cameraRef;
+    try {
+      scene.render(emptyState, []);
+      const stable = camera.position.clone();
+      scene.render(emptyState, [crit, crit]);
+      now.mockReturnValue(249);
+      scene.render(emptyState, [crit]);
+      expect(vibrate.mock.calls).toEqual([[18]]);
+      now.mockReturnValue(250);
+      scene.render(emptyState, [crit]);
+      expect(vibrate.mock.calls).toEqual([[18], [18]]);
+      expect(camera.position.equals(stable)).toBe(false);
+
+      motion.matches = true;
+      now.mockReturnValue(400);
+      scene.render(emptyState, [crit, { type: 'shake', durationMs: 200, magnitude: 7 }]);
+      expect(camera.position.equals(stable)).toBe(true);
+      expect(vibrate).toHaveBeenCalledTimes(2);
+
+      motion.matches = false;
+      scene.applyDisplaySettings({ screenShake: true, fxOpacity: 1, criticalScreenShake: false, criticalVibration: false });
+      scene.render(emptyState, [crit]);
+      expect(camera.position.equals(stable)).toBe(true);
+      expect(vibrate).toHaveBeenCalledTimes(2);
+      scene.applyDisplaySettings({ screenShake: true, fxOpacity: 1, criticalVibration: true });
+      vi.stubGlobal('navigator', {});
+      expect(() => scene.render(emptyState, [crit])).not.toThrow();
     } finally {
       scene.dispose();
     }

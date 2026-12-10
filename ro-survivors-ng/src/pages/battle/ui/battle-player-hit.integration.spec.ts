@@ -3,10 +3,12 @@ import { describe, expect, it, vi } from 'vitest';
 import { normalizeAccountStash } from '@entities/account-stash';
 import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities/character';
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
+import { DEFAULT_PREFERENCES } from '@entities/player-settings';
 
 import { createBattleSimulator } from '../model/battle-simulator';
 import type { TickState } from '@shared/lib/game-loop';
 import { BattleInterpolation } from '../lib/battle-interpolation';
+import { CumulativeHitPitch } from '../lib/cumulative-hit-pitch';
 import { BattlePage } from './battle.page';
 
 const frame: TickState = { alpha: 0.5, elapsedMs: 10, deltaMs: 10, renderDeltaMs: 10, fixedSteps: 0, running: true };
@@ -37,6 +39,8 @@ function setUp(expandedContent = false) {
     simulator,
     scene: { render: renderScene },
     battleSfx: { playSfx },
+    cumulativeHitPitch: new CumulativeHitPitch(),
+    preferences: { preferences: () => DEFAULT_PREFERENCES },
     chat: { combat: vi.fn(), flush: vi.fn(), system: vi.fn() },
     translate: { translate: (key: string) => key, locale: () => 'es' },
     throttleHud: vi.fn(),

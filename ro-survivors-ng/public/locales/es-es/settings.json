@@ -36,6 +36,8 @@
     "useGamepadHint": "Apagado, el juego no hace caso al mando aunque esté conectado (solo en este navegador)"
   },
   "sound": {
+    "cumulativeHitPitch": "Tono ascendente en golpes acumulados",
+    "cumulativeHitPitchHint": "El tono del impacto sube con cada golpe que se suma a la misma cifra de daño.",
     "muteAll": "Silenciar todo",
     "master": "Volumen general",
     "masterHint": "Todo el sonido del juego",
@@ -71,6 +73,10 @@
     "numberRaw": "Números completos",
     "screenShake": "Temblor de pantalla",
     "screenShakeHint": "Explosión Magnum, meteoritos y otros golpes fuertes",
+    "criticalScreenShake": "Sacudida de pantalla con críticos",
+    "criticalScreenShakeHint": "Los golpes críticos sacuden un poco la pantalla. Requiere activar la sacudida de pantalla. Se desactiva al reducir el movimiento.",
+    "criticalVibration": "Vibración con golpes críticos",
+    "criticalVibrationHint": "Los golpes críticos hacen vibrar brevemente los dispositivos compatibles. Se desactiva al reducir el movimiento.",
     "autoPause": "Pausa automática",
     "autoPauseHint": "Pausa la partida al cambiar de pestaña o de app",
     "expandedContent": "Contenido ampliado",

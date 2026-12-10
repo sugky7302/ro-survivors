@@ -44,7 +44,7 @@ import { festivalRitualAreas } from '../model/festival-rare';
 import { gemIconForValue } from '../model/loot-system';
 import type { CastleCamera, CastleSceneFrame } from '../model/story/castle-elite-fight';
 import { BattleDamageNumbers } from './battle-damage-numbers';
-import { BattleHitFeedback, isDirectMonsterHit, type MonsterImpactPose } from './battle-hit-feedback';
+import { BattleHitFeedback, criticalMonsterHitTier, isDirectMonsterHit, type MonsterImpactPose } from './battle-hit-feedback';
 import { BattleHitSparks, monsterFlashUniform } from './battle-hit-sparks';
 import { BattleSpriteBatches } from './battle-sprite-batches';
 import { compositeMonsterTint, MonsterGroundAura } from './monster-ground-aura';
@@ -191,7 +191,12 @@ export function telegraphOpacity(remainingMs: number, totalMs: number): number {
   return 0.25 + 0.5 * (1 - ratio);
 }
 
-/** 相機震動偏移。使用時間取樣，避免消耗亂數。 */
+const CRITICAL_SHAKE_MS = 100;
+const MAX_SHAKE_OFFSET = 10;
+const CRITICAL_VIBRATION_MS = 18;
+const VIBRATION_INTERVAL_MS = 150;
+
+/** 取樣相機震動。可用呈現層的相位，無須讀取模擬亂數。 */
 export function shakeOffset(
   elapsedMs: number,
   magnitude: number,
@@ -563,6 +568,13 @@ export class BattleScene {
   private screenShake = DEFAULT_PREFERENCES.screenShake;
   private shakeRemainingMs = 0;
   private shakeMagnitude = 0;
+  private criticalScreenShake = DEFAULT_PREFERENCES.criticalScreenShake;
+  private criticalVibration = DEFAULT_PREFERENCES.criticalVibration;
+  private criticalShakeEnd = 0;
+  private criticalShakeTier = 0;
+  private criticalShakeSeed = 0;
+  private readonly shakeRandomWord = new Uint32Array(1);
+  private lastVibrationAt = -Infinity;
   private fxOpacity = DEFAULT_PREFERENCES.fxOpacity;
   private readonly pickupViews = new Map<number, PickupVisual>();
   private readonly pickupDisc = new THREE.CircleGeometry(1, 20);
@@ -664,13 +676,17 @@ export class BattleScene {
     void this.loadPickupCoin().catch(() => undefined);
   }
 
-  /** 即時套用畫面偏好。舊呼叫者可省略浮字設定。 */
+  /** 即時套用畫面與震動偏好。省略的暴擊開關沿用目前設定。 */
   applyDisplaySettings(
     preferences: Pick<PlayerPreferences, 'screenShake' | 'fxOpacity'> &
-      Partial<Pick<PlayerPreferences, 'damageNumbers' | 'straightNumbers' | 'fxQuality' | 'numberDisplay'>>,
+      Partial<Pick<PlayerPreferences,
+        'damageNumbers' | 'straightNumbers' | 'fxQuality' | 'numberDisplay' | 'criticalScreenShake' | 'criticalVibration'>>,
   ): void {
     this.damageNumbers.applySettings(preferences);
     this.screenShake = preferences.screenShake;
+    this.criticalScreenShake = preferences.criticalScreenShake ?? this.criticalScreenShake;
+    this.criticalVibration = preferences.criticalVibration ?? this.criticalVibration;
+    if (!this.screenShake || !this.criticalScreenShake) this.criticalShakeEnd = 0;
     if (!this.screenShake) {
       this.shakeRemainingMs = 0;
       this.shakeMagnitude = 0;
@@ -790,17 +806,8 @@ export class BattleScene {
     const ground = this.terrain?.heightAt(player.x, player.y) ?? 0;
 
     // 鏡頭：依原作 world3d.setView（Vt.zoom = 0.2、PE/QH/TE/ZH 與直向螢幕補償 CG = 0.75）跟隨玩家並套用震動。
-    this.shakeRemainingMs = Math.max(0, this.shakeRemainingMs - dtSec * 1000);
-    if (this.shakeRemainingMs === 0) this.shakeMagnitude = 0;
-    if (this.screenShake) {
-      for (const event of events) {
-        if (event.type === 'shake') {
-          this.shakeRemainingMs = Math.max(this.shakeRemainingMs, event.durationMs);
-          this.shakeMagnitude = Math.max(this.shakeMagnitude, event.magnitude);
-        }
-      }
-    }
-    const shake = shakeOffset(now, this.shakeMagnitude);
+    const reducedMotion = this.reducedMotion?.matches ?? false;
+    const shake = this.sampleShake(events, timestamp, now, deltaMs, reducedMotion, hidden);
     if (castle?.camera) this.applyCastleCamera(castle.camera, shake);
     else this.applyBattleCamera(player.x, player.y, ground, shake.x, shake.y, frameMs / 1000);
 
@@ -816,7 +823,6 @@ export class BattleScene {
     const visibleState = cinematicPlayer ? {
       ...state, player, storyActor: undefined, monsters: [], pickups: [], projectiles: [], zones: [], vendingMachines: [],
     } : state;
-    const reducedMotion = this.reducedMotion?.matches ?? false;
     const hideCosmetics = reducedMotion || Boolean(cinematicPlayer);
     const physicsPaused = state.phase !== BattlePhase.Running || hidden;
     if (!hideCosmetics && !physicsPaused) this.loadCosmeticPhysics();
@@ -998,6 +1004,63 @@ export class BattleScene {
   /** 右鍵拖曳：原作 targetYaw -= dx * 0.005。 */
   rotateDrag(dx: number): void {
     this.targetYaw = orbitYawDrag(this.targetYaw, dx);
+  }
+
+  /** 合併原有事件與暴擊震動。較小的暴擊脈衝不延長首領事件。 */
+  private sampleShake(
+    events: readonly BattleEvent[], timestamp: number, visualTime: number, deltaMs: number,
+    reducedMotion: boolean, hidden: boolean,
+  ): { x: number; y: number } {
+    if (reducedMotion || hidden) {
+      this.shakeRemainingMs = 0;
+      this.shakeMagnitude = 0;
+      this.criticalShakeEnd = 0;
+      return { x: 0, y: 0 };
+    }
+    this.shakeRemainingMs = Math.max(0, this.shakeRemainingMs - deltaMs);
+    if (this.shakeRemainingMs === 0) this.shakeMagnitude = 0;
+    let criticalTier = 0;
+    const criticalCamera = this.screenShake && this.criticalScreenShake;
+    for (const event of events) {
+      if (event.type === 'shake' && this.screenShake) {
+        this.shakeRemainingMs = Math.max(this.shakeRemainingMs, event.durationMs);
+        this.shakeMagnitude = Math.max(this.shakeMagnitude, event.magnitude);
+      } else if (criticalCamera || this.criticalVibration) {
+        criticalTier = Math.max(criticalTier, criticalMonsterHitTier(event));
+      }
+    }
+    if (criticalTier > 0) {
+      if (this.criticalVibration) this.vibrateCriticalHit(timestamp);
+      if (criticalCamera) {
+        if (timestamp >= this.criticalShakeEnd) {
+          this.criticalShakeSeed = globalThis.crypto.getRandomValues(this.shakeRandomWord)[0]! / 2 ** 32;
+          this.criticalShakeEnd = timestamp + CRITICAL_SHAKE_MS;
+          this.criticalShakeTier = criticalTier;
+        } else {
+          this.criticalShakeTier = Math.max(this.criticalShakeTier, criticalTier);
+        }
+      }
+    }
+    const remaining = Math.max(0, this.criticalShakeEnd - timestamp) / CRITICAL_SHAKE_MS;
+    const criticalMagnitude = (2 + 0.5 * Math.min(3, Math.max(0, this.criticalShakeTier - 1))) * remaining;
+    const offset = criticalMagnitude > this.shakeMagnitude
+      ? shakeOffset(timestamp, criticalMagnitude, this.criticalShakeSeed)
+      : shakeOffset(visualTime, this.shakeMagnitude);
+    const distance = Math.hypot(offset.x, offset.y);
+    if (distance > MAX_SHAKE_OFFSET) {
+      offset.x *= MAX_SHAKE_OFFSET / distance;
+      offset.y *= MAX_SHAKE_OFFSET / distance;
+    }
+    return offset;
+  }
+
+  /** 以實際時間限制手機震動。瀏覽器沒有 API 或尚未收到手勢時直接略過。 */
+  private vibrateCriticalHit(timestamp: number): void {
+    const device = globalThis.navigator;
+    if (timestamp - this.lastVibrationAt < VIBRATION_INTERVAL_MS || typeof device?.vibrate !== 'function'
+      || device.userActivation?.hasBeenActive === false) return;
+    this.lastVibrationAt = timestamp;
+    device.vibrate(CRITICAL_VIBRATION_MS);
   }
 
   /** Q/E 與手把右搖桿：原作 targetYaw += s * dt * 1.3。 */
