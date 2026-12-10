@@ -22,7 +22,7 @@ export interface DpsEntryView {
 export interface DpsView {
   readonly entries: readonly DpsEntryView[];
   readonly totalDamage: number;
-  /** 本局總 DPS（原作 `total / Math.max(1, time)`）。 */
+  /** 總傷害除以 HUD 顯示的經過秒數。第一秒完成前為零。 */
   readonly totalDps?: number;
   /** 本局經過秒數（供計算或顯示基準）。 */
   readonly elapsedSec?: number;

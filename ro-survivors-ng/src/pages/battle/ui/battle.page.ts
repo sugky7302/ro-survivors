@@ -163,8 +163,6 @@ interface BattleShortcutView {
 const HUD_INTERVAL_MS = 100;
 /** 角色資訊視窗開啟時重算分項的間隔（毫秒）。 */
 const STAT_VIEW_INTERVAL_MS = 500;
-/** DPS 面板更新間隔（ms），原作 `fR=500`。 */
-const DPS_INTERVAL_MS = 500;
 /** DPS 面板開關的本機鍵，原作 `px="ro-survivors.dps-open"`。 */
 const DPS_OPEN_KEY = 'ro-survivors.dps-open';
 
@@ -1372,6 +1370,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     this.endlessView.set(state.endless ?? null);
     if (state.summary && !this.settlementAttempted && !this.activeReplay() && !this.hasActiveDropReveal()) {
       this.settlementAttempted = true;
+      this.throttleHud(state, true);
       this.commitResults();
     }
     this.canSuspend.set(!this.activeReplay() && this.captureAllowed());
@@ -1536,9 +1535,10 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     this.throttleHud(state);
   }
 
-  private throttleHud(state: BattleState): void {
+  /** 每次發佈 HUD 時以同一個戰鬥狀態更新 DPS。事件可立即發佈。 */
+  private throttleHud(state: BattleState, immediate = false): void {
     const now = performance.now();
-    if (now - this.lastHudAt < HUD_INTERVAL_MS) return;
+    if (!immediate && now - this.lastHudAt < HUD_INTERVAL_MS) return;
     this.lastHudAt = now;
     this.refreshStory();
     this.hudView.set(this.buildHudView(state));
@@ -1547,10 +1547,12 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       this.lastStatViewAt = now;
       this.statView.set(this.buildStatView());
     }
-    // 原作 DPS 面板關閉時不更新。
-    if (shouldUpdateDps(this.showDps(), now, this.lastDpsAt)) {
+    // 計時換秒時也更新 DPS，避免在兩次定期更新之間使用不同秒數。
+    const elapsedSec = state.wave.elapsedMs / 1000;
+    const clockChanged = Math.floor(elapsedSec) !== Math.floor(this.dpsView().elapsedSec ?? -1);
+    if (this.showDps() && (immediate || clockChanged || shouldUpdateDps(true, now, this.lastDpsAt))) {
       this.lastDpsAt = now;
-      this.dpsView.set(this.buildDpsView(state.damageLog, state.wave.elapsedMs / 1000));
+      this.dpsView.set(this.buildDpsView(state.damageLog, elapsedSec));
     }
   }
 
@@ -1966,10 +1968,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   protected toggleDps(): void {
     const next = dpsToggleNext(this.showDps());
     this.showDps.set(next);
-    if (next && this.state) {
-      this.lastDpsAt = performance.now();
-      this.dpsView.set(this.buildDpsView(this.state.damageLog, this.state.wave.elapsedMs / 1000));
-    }
+    if (next && this.state) this.throttleHud(this.state, true);
     try {
       this.storage.write(DPS_OPEN_KEY, dpsMemoryValue(next));
     } catch {
@@ -2141,9 +2140,12 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     this.picker.set(this.state.pendingPicker);
   }
 
+  /** 切換暫停。進入暫停時先發佈停止步進當下的 HUD 與 DPS。 */
   protected togglePause(): void {
     if (!this.simulator || !this.state || this.story?.dialogue || this.state.summary) return;
-    this.state = this.simulator.setPaused(this.state.phase !== BattlePhase.Paused);
+    const wasPaused = this.state.phase === BattlePhase.Paused;
+    this.state = this.simulator.setPaused(!wasPaused);
+    if (!wasPaused && this.state.phase === BattlePhase.Paused) this.throttleHud(this.state, true);
     this.phase.set(this.state.phase);
   }
 

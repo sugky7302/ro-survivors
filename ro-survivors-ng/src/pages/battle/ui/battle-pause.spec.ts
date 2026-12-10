@@ -1,18 +1,116 @@
 import { describe, expect, it, vi } from 'vitest';
 import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats, jobExperienceToNext } from '@entities/character';
 import { getJob } from '@entities/job';
 import type { CheatCommand } from '@features/cheat-commands';
+import { TranslateService } from '@shared/lib/i18n';
+import { useLocaleFixtures } from '@shared/lib/i18n/testing';
+import { BattleHudComponent, type BattleHudView } from '@widgets/battle-hud';
+import { DpsMeterComponent, type DpsView } from '@widgets/dps-meter';
 import type { PauseSummaryView } from '@widgets/pause-summary';
-import type { BattleSummary } from '../model/battle-state';
+import type { BattleSkillDamageEntry, BattleState, BattleSummary } from '../model/battle-state';
 import { BattlePage } from './battle.page';
+
+useLocaleFixtures();
+
+/** 以截圖的總傷害與一個來源重現計時差異。 */
+const screenshotDamage: readonly BattleSkillDamageEntry[] = [
+  { skillId: 'firebolt', totalDamage: 41_210, maxHit: 200, sinceSec: 0, hits: 210, kills: 0, byPart: {} },
+];
+
+/** 以戰鬥時鐘及錯開的 HUD 更新時機，測試頁面的真實發佈方法。 */
+function makeTimingPage() {
+  const initial: BattleHudView = {
+    hp: 10, maxHp: 10, exp: 0, expNext: 1, level: 1, elapsedMs: 0,
+    kills: 0, combo: 0, playerName: 'QA', jobLabel: '', skills: [],
+    banking: false, bankCount: 0, minimap: null,
+  };
+  const hudView = signal(initial);
+  const dpsView = signal<DpsView>({ entries: [], totalDamage: 0 });
+  const showDps = signal(false);
+  const page = Object.assign(Object.create(BattlePage.prototype) as {
+    state: BattleState;
+    throttleHud(state: BattleState, immediate?: boolean): void;
+    toggleDps(): void;
+    togglePause(): void;
+    simulator: { setPaused(): BattleState };
+  }, {
+    hudView, dpsView, showDps, statsOpen: () => false, phase: signal('running'),
+    refreshStory: vi.fn(), storage: { write: vi.fn() },
+    buildHudView: (state: BattleState) => ({ ...initial, ...state.wave }),
+    lastHudAt: 0, lastDpsAt: 0,
+  });
+  page.simulator = { setPaused: () => ({ ...page.state, phase: 'paused' }) };
+  return { page, hudView, dpsView, showDps };
+}
+
+/** 保留頁面計時發佈所使用的狀態欄位。 */
+function timingState(elapsedMs: number, damageLog = screenshotDamage): BattleState {
+  return { wave: { elapsedMs }, damageLog, phase: 'running' } as BattleState;
+}
+
+describe('戰鬥計時與即時 DPS', () => {
+  it('MVP 倒數為 02:43 時，HUD 顯示 02:49 並用 169 秒計算總 DPS', async () => {
+    await TestBed.configureTestingModule({ imports: [BattleHudComponent, DpsMeterComponent] }).compileComponents();
+    const translate = TestBed.inject(TranslateService);
+    await translate.setLocale('zh-TW');
+    await translate.preloadDomains(['battle', 'hud', 'skill']);
+    const hud = TestBed.createComponent(BattleHudComponent);
+    const meter = TestBed.createComponent(DpsMeterComponent);
+    const { page, hudView, dpsView } = makeTimingPage();
+    const state = timingState(169_600);
+    page.state = { ...state, wave: { ...state.wave, mvpEnrageAtMs: 332_000 } };
+    page.toggleDps();
+    hud.componentRef.setInput('view', hudView());
+    meter.componentRef.setInput('view', dpsView());
+    hud.detectChanges();
+    meter.detectChanges();
+
+    expect(hud.nativeElement.querySelector('#timer').textContent.trim()).toBe('02:49');
+    expect(hud.nativeElement.querySelector('.timer-countdown time').textContent.trim()).toBe('02:43');
+    expect(meter.nativeElement.querySelector('[data-testid="dps-total"] b').textContent).toMatch(/41\.21K\s*·\s*244 DPS/i);
+  });
+
+  it('打開即時面板時同時更新舊的 HUD 時鐘', () => {
+    const { page, hudView, dpsView } = makeTimingPage();
+    page.throttleHud(timingState(163_000), true);
+    page.state = timingState(169_600);
+    page.toggleDps();
+    expect(hudView().elapsedMs).toBe(169_600);
+    expect(dpsView().elapsedSec).toBe(169.6);
+  });
+
+  it('計時換秒與進入暫停時，立即同步即時 DPS', () => {
+    const { page, hudView, dpsView, showDps } = makeTimingPage();
+    const now = vi.spyOn(performance, 'now').mockReturnValue(1000);
+    try {
+      showDps.set(true);
+      page.throttleHud(timingState(162_980));
+      now.mockReturnValue(1100);
+      page.throttleHud(timingState(163_010));
+      expect(hudView().elapsedMs).toBe(163_010);
+      expect(dpsView().elapsedSec).toBe(163.01);
+      expect(dpsView().totalDps).toBeCloseTo(41_210 / 163, 6);
+
+      now.mockReturnValue(1110);
+      page.state = timingState(163_200, [{ ...screenshotDamage[0]!, totalDamage: 42_000 }]);
+      page.togglePause();
+      expect(hudView().elapsedMs).toBe(163_200);
+      expect(dpsView().totalDamage).toBe(42_000);
+      expect(dpsView().totalDps).toBeCloseTo(42_000 / 163, 6);
+    } finally {
+      now.mockRestore();
+    }
+  });
+});
 
 /** 用頁面原型呼叫實際的 togglePause／resume／openOptions／closeOptions，省略 DOM、場景與模擬器。 */
 function makePage() {
   const phase = signal('running');
   const showOptions = signal(false);
   const calls: string[] = [];
-  const page = BattlePage.prototype as unknown as {
+  const page = Object.create(BattlePage.prototype) as {
     simulator: { setPaused: (paused: boolean) => { phase: string } };
     state: { phase: string; summary: boolean } | null;
     story: { dialogue: boolean } | undefined;
@@ -20,6 +118,7 @@ function makePage() {
     showOptions: ReturnType<typeof signal<boolean>>;
     input: { detach: () => void; attach: () => void };
     hasActiveDropReveal: () => boolean;
+    throttleHud: () => void;
     togglePause(): void;
     resume(): void;
     touchPause(): void;
@@ -43,6 +142,7 @@ function makePage() {
   page.showOptions = showOptions;
   page.input = input;
   page.hasActiveDropReveal = () => false;
+  page.throttleHud = vi.fn();
   return { page, phase, showOptions, calls };
 }
 

@@ -72,8 +72,13 @@ const MAX_BOSS_ROWS = 6;
 
           <div id="timer-box" class="timer-box" data-testid="hud-timer">
             @let time = clock();
-            <div id="timer" class="timer" [class.mvp]="time.mvp" [class.loot]="time.urgent"
-              [title]="time.label | translate">{{ time.text }}</div>
+            <time id="timer" class="timer" [attr.datetime]="'PT' + time.elapsed + 'S'">{{ time.text }}</time>
+            @if (time.countdown; as countdown) {
+              <div class="timer timer-countdown" [class.mvp]="countdown.mvp" [class.loot]="countdown.urgent">
+                <span>{{ countdown.label | translate }}</span>
+                <time [attr.datetime]="'PT' + countdown.seconds + 'S'">{{ countdown.text }}</time>
+              </div>
+            }
             <div class="hud-chips">
               <span class="chip" id="kills" data-testid="hud-kills">☠ {{ view().kills }}</span>
               <span class="chip" id="zeny" data-testid="hud-zeny">
@@ -225,20 +230,32 @@ export class BattleHudComponent {
     }));
   });
 
-  /** 原作 timer 優先顯示撿寶期限，其次顯示 MVP 期限。 */
+  /** 同時呈現經過時間及目前期限。撿寶期限優先於 MVP 期限。 */
   protected readonly clock = computed(() => {
     const { elapsedMs, mvpEnrageAtMs, lootUntilMs } = this.view();
+    const elapsed = Math.floor(elapsedMs / 1000);
     const deadline = lootUntilMs ?? mvpEnrageAtMs;
-    const total = deadline == null
-      ? Math.floor(elapsedMs / 1000)
-      : Math.max(0, Math.ceil((deadline - elapsedMs) / 1000));
-    const mvp = lootUntilMs == null && mvpEnrageAtMs != null;
-    const urgent = lootUntilMs != null || (mvp && total <= 30);
-    const label = lootUntilMs != null ? 'hud.countdown.loot' : mvp ? 'hud.countdown.mvp' : '';
+    const mvp = lootUntilMs == null;
+    const remaining = deadline == null ? 0 : Math.max(0, Math.ceil((deadline - elapsedMs) / 1000));
+    return {
+      elapsed,
+      text: this.formatClock(elapsed),
+      countdown: deadline == null ? null : {
+        seconds: remaining,
+        text: this.formatClock(remaining),
+        mvp,
+        urgent: !mvp || remaining <= 30,
+        label: mvp ? 'hud.countdown.mvp' : 'hud.countdown.loot',
+      },
+    };
+  });
+
+  /** 以固定的分鐘與秒數格式顯示本局計時。 */
+  private formatClock(total: number): string {
     const minutes = String(Math.floor(total / 60)).padStart(2, '0');
     const seconds = String(total % 60).padStart(2, '0');
-    return { text: `${minutes}:${seconds}`, mvp, urgent, label };
-  });
+    return `${minutes}:${seconds}`;
+  }
 
   protected initial(): string {
     const name = this.view().playerName.trim();

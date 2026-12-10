@@ -172,20 +172,21 @@ describe('BattleHudComponent 戰鬥狀態', () => {
     await TestBed.inject(TranslateService).preloadDomains(['battle', 'hud', 'skill', 'monster', 'equipment']);
     fixture.detectChanges();
     const root: HTMLElement = fixture.nativeElement;
-    const timer = root.querySelector<HTMLElement>('.timer')!;
-    expect(timer.textContent).toBe('00:31');
-    expect(timer.title).toBe('剩餘擊敗 MVP 時間');
+    expect(root.querySelector('#timer')?.textContent).toBe('01:05');
+    const timer = root.querySelector<HTMLElement>('.timer-countdown')!;
+    expect(timer.querySelector('time')?.textContent).toBe('00:31');
+    expect(timer.textContent).toContain('剩餘擊敗 MVP 時間');
     expect(timer.classList.contains('mvp')).toBe(true);
     expect(timer.classList.contains('loot')).toBe(false);
 
     fixture.componentRef.setInput('view', { ...view(), elapsedMs: 65_001, mvpEnrageAtMs: 95_001 });
     fixture.detectChanges();
-    expect(timer.textContent).toBe('00:30');
+    expect(timer.querySelector('time')?.textContent).toBe('00:30');
     expect(timer.classList.contains('loot')).toBe(true);
 
     fixture.componentRef.setInput('view', { ...view(), elapsedMs: 100_000, mvpEnrageAtMs: 95_001 });
     fixture.detectChanges();
-    expect(timer.textContent).toBe('00:00');
+    expect(timer.querySelector('time')?.textContent).toBe('00:00');
   });
 
   it('勝利後撿寶倒數優先於 MVP 倒數，從 15 秒更新到最後一秒', async () => {
@@ -194,18 +195,19 @@ describe('BattleHudComponent 戰鬥狀態', () => {
     await TestBed.inject(TranslateService).preloadDomains(['battle', 'hud', 'skill', 'monster', 'equipment']);
     fixture.detectChanges();
     const root: HTMLElement = fixture.nativeElement;
-    const timer = root.querySelector<HTMLElement>('.timer')!;
-    expect(timer.textContent).toBe('00:15');
-    expect(timer.title).toBe('剩餘拾取戰利品時間');
+    expect(root.querySelector('#timer')?.textContent).toBe('01:05');
+    const timer = root.querySelector<HTMLElement>('.timer-countdown')!;
+    expect(timer.querySelector('time')?.textContent).toBe('00:15');
+    expect(timer.textContent).toContain('剩餘拾取戰利品時間');
     expect(timer.classList.contains('mvp')).toBe(false);
     expect(timer.classList.contains('loot')).toBe(true);
 
     fixture.componentRef.setInput('view', { ...view(), elapsedMs: 79_999, lootUntilMs: 80_000 });
     fixture.detectChanges();
-    expect(timer.textContent).toBe('00:01');
+    expect(timer.querySelector('time')?.textContent).toBe('00:01');
     fixture.componentRef.setInput('view', { ...view(), elapsedMs: 80_000, lootUntilMs: 80_000 });
     fixture.detectChanges();
-    expect(timer.textContent).toBe('00:00');
+    expect(timer.querySelector('time')?.textContent).toBe('00:00');
   });
 
   it('原作 jx=6：超過六個頭目時顯示五條血條與其餘頭目數', async () => {
@@ -253,8 +255,7 @@ describe('BattleHudComponent 戰鬥狀態', () => {
     const root: HTMLElement = fixture.nativeElement;
     const timer = root.querySelector<HTMLElement>('.timer')!;
     expect(timer.textContent).toBe('01:05');
-    expect(timer.title).toBe('');
-    expect(timer.classList.contains('loot')).toBe(false);
+    expect(root.querySelector('.timer-countdown')).toBeNull();
     expect(root.querySelector('.boss-bar')).toBeNull();
   });
 

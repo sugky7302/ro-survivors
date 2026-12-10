@@ -57,7 +57,7 @@ export function computeDpsBarStyle(ratio: number, fillPct: number): DpsBarStyle 
  * 依原作 `Dw` / `fC` / `SR` 規則，由各來源傷害紀錄組裝即時 `DpsView`：
  * - 過濾 `< 1` 的項目並依總傷害由高至低排序
  * - 計算相對百分比 `ratio = damage / totalDamage`
- * - 計算單項 DPS `damage / Math.max(1, elapsedSec - sinceSec)` 與總 DPS `totalDamage / Math.max(1, elapsedSec)`
+ * - 各來源使用首次命中後的秒數。總 DPS 使用 HUD 顯示的完整秒數。
  * - 保留 `maxHit` 與 `sinceSec` 供詳情顯示
  */
 export function buildDpsViewFromEntries(
@@ -69,7 +69,7 @@ export function buildDpsViewFromEntries(
     .filter((entry) => Number.isFinite(entry.damage) && entry.damage >= 1)
     .sort((a, b) => b.damage - a.damage);
   const totalDamage = active.reduce((sum, entry) => sum + entry.damage, 0);
-  const totalDuration = Math.max(1, safeElapsed);
+  const totalDuration = Math.floor(safeElapsed);
   const entries: DpsEntryView[] = active.map((entry) => {
     const since = Number.isFinite(entry.sinceSec) ? Math.max(0, entry.sinceSec!) : 0;
     const duration = Math.max(1, safeElapsed - since);
@@ -89,7 +89,7 @@ export function buildDpsViewFromEntries(
   return {
     entries,
     totalDamage,
-    totalDps: totalDamage > 0 ? totalDamage / totalDuration : 0,
+    totalDps: totalDuration > 0 ? totalDamage / totalDuration : 0,
     elapsedSec: safeElapsed,
   };
 }

@@ -267,6 +267,16 @@
   text-shadow: 0 1px 0 #fff;
 }
 
+.timer-countdown {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 5px;
+  padding: 3px 8px;
+  font-size: var(--fs-sm);
+  letter-spacing: normal;
+}
+
 .timer.mvp,
 .timer.loot {
   color: light-dark(#c0392b, var(--danger));
@@ -476,6 +486,7 @@
     margin: 0;
   }
   .timer { text-align: center; padding: 0; font-size: var(--fs-md); letter-spacing: 0; }
+  .timer-countdown { grid-column: 1 / -1; grid-row: 3; padding: 3px 5px; font-size: var(--fs-xs); }
   .hud-chips { grid-column: 2; grid-row: 1 / span 2; flex-direction: column; align-items: stretch; gap: 2px; }
   .chip { justify-content: center; padding: 1px 3px; font-size: var(--fs-xs); line-height: 1.2; text-align: center; }
   #zeny img { inline-size: 11px; block-size: 11px; }

@@ -311,10 +311,12 @@ export class PauseSummaryComponent {
     return p < 10 ? `${p.toFixed(1)}%` : `${Math.round(p)}%`;
   }
 
+  /** 使用結算計時顯示的完整秒數，與戰鬥 HUD 的總 DPS 一致。 */
   protected totalDps(): number {
     const s = this.summary();
     if (!s) return 0;
-    return s.elapsedMs > 0 ? s.totalDamage / (s.elapsedMs / 1000) : 0;
+    const seconds = Math.floor(s.elapsedMs / 1000);
+    return seconds > 0 ? s.totalDamage / seconds : 0;
   }
 
   protected entryFill(entry: SummaryDpsView): number {
