@@ -8,8 +8,8 @@ export const QUALITY_PALETTE_LIGHT = {
   uncommon: '#1EFF00',
   rare: '#1D4ED8',
   epic: '#A335EE',
-  legendary: '#BF642F',
-  artifact: '#CEBC86',
+  legendary: '#FF8000',
+  artifact: '#BF642F',
   heirloom: '#0E7490',
 } as const;
 

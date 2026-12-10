@@ -19,7 +19,7 @@ describe('共用品質色票', () => {
   it('使用使用者指定的淺色與深色兩套色票', () => {
     expect(QUALITY_PALETTE_LIGHT).toEqual({
       poor: '#64748B', common: '#000000', uncommon: '#1EFF00', rare: '#1D4ED8',
-      epic: '#A335EE', legendary: '#BF642F', artifact: '#CEBC86', heirloom: '#0E7490',
+      epic: '#A335EE', legendary: '#FF8000', artifact: '#BF642F', heirloom: '#0E7490',
     });
     expect(QUALITY_PALETTE_DARK).toEqual({
       poor: '#8E9BAE', common: '#E2E8F0', uncommon: '#34D399', rare: '#38BDF8',
@@ -31,7 +31,7 @@ describe('共用品質色票', () => {
   it('DOM 取淺色色碼，Three.js 取深色色票的數值', () => {
     expect(qualityColors(-1)).toEqual({ hex: '#64748B', hexDark: '#8E9BAE', color: 0x8e9bae });
     expect(qualityColors(0)).toEqual({ hex: '#000000', hexDark: '#E2E8F0', color: 0xe2e8f0 });
-    expect(qualityColors(5)).toEqual({ hex: '#CEBC86', hexDark: '#E5C07B', color: 0xe5c07b });
+    expect(qualityColors(5)).toEqual({ hex: '#BF642F', hexDark: '#E5C07B', color: 0xe5c07b });
     expect(qualityColors(6)).toEqual({ hex: '#0E7490', hexDark: '#22D3EE', color: 0x22d3ee });
   });
 

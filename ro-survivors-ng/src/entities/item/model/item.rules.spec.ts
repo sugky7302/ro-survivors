@@ -49,7 +49,7 @@ describe('entities/item 靜態資料完整性', () => {
     // hex 給淺底介面，color 給 3D 場景（取深色色票）。
     expect(RARITIES.map(({ hex, color }) => [hex, color])).toEqual([
       ['#000000', 0xe2e8f0], ['#1EFF00', 0x34d399], ['#1D4ED8', 0x38bdf8],
-      ['#A335EE', 0xc084fc], ['#BF642F', 0xfb923c], ['#CEBC86', 0xe5c07b],
+      ['#A335EE', 0xc084fc], ['#FF8000', 0xfb923c], ['#BF642F', 0xe5c07b],
     ]);
     expect(RELIC_ITEM_IDS.size).toBe(6);
     expect(Object.keys(RARE_IMPLICIT_DEFINITIONS)).toHaveLength(27);
