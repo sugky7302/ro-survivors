@@ -1,4 +1,5 @@
 import type { JobId } from '@entities/job/@x/character';
+import type { PersonalCosmeticSelection } from '@shared/lib/assets';
 
 /** 角色公開介面沿用的職業識別碼型別。 */
 export type CharacterJobId = JobId;
@@ -15,11 +16,13 @@ export const PrimaryStat = {
 export type PrimaryStat = (typeof PrimaryStat)[keyof typeof PrimaryStat];
 export type CharacterStats = Readonly<Record<PrimaryStat, number>>;
 
+/** 基礎外觀與可選的本機造型。 */
 export interface CharacterLook {
   readonly gender: 'm' | 'f';
   readonly hair: number;
   readonly hairColor: number;
   readonly cloth: number;
+  readonly personal?: PersonalCosmeticSelection;
 }
 
 export interface CharacterRecord {

@@ -15,6 +15,9 @@ import type { WornCosmetics } from '@entities/cosmetics';
 import {
   AssetManifestService,
   getHairStyleIds,
+  personalCosmeticOptions,
+  personalCosmeticPart,
+  type PersonalCosmeticKind,
   type PalettePartRef,
 } from '@shared/lib/assets';
 import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
@@ -70,32 +73,47 @@ import { StylistSwatchComponent } from './stylist-swatch.component';
           </div>
         </div>
         <div class="form-col">
-          <div class="field">
-            <span class="field-label">{{ 'npc.stylist.hairstyle' | translate }}</span>
-            <div class="stepper">
-              <button
-                id="st-hair-prev"
-                roButton
-                size="small"
-                type="button"
-                [attr.aria-label]="'global.previous' | translate"
-                (click)="stepHair(-1)"
-              >
-                ◀
-              </button>
-              <span id="st-hair">{{ hairPosition() }} / {{ hairTotal() }}</span>
-              <button
-                id="st-hair-next"
-                roButton
-                size="small"
-                type="button"
-                [attr.aria-label]="'global.next' | translate"
-                (click)="stepHair(1)"
-              >
-                ▶
-              </button>
+          @for (choice of personalChoices(); track choice.kind) {
+            <div class="field">
+              <label class="field-label" [for]="'st-personal-' + choice.kind">{{ choice.label | translate }}</label>
+              <select #personalChoice [id]="'st-personal-' + choice.kind" [name]="choice.kind"
+                class="personal-choice" [value]="look.personal?.[choice.kind] ?? ''"
+                (change)="pickPersonal(choice.kind, personalChoice.value)">
+                <option value="" [selected]="!look.personal?.[choice.kind]">{{ 'npc.stylist.defaultAppearance' | translate }}</option>
+                @for (option of choice.options; track option.id) {
+                  <option [value]="option.id" [selected]="look.personal?.[choice.kind] === option.id">{{ option.name }}</option>
+                }
+              </select>
             </div>
-          </div>
+          }
+          @if (!personalHairPart()) {
+            <div class="field">
+              <span class="field-label">{{ 'npc.stylist.hairstyle' | translate }}</span>
+              <div class="stepper">
+                <button
+                  id="st-hair-prev"
+                  roButton
+                  size="small"
+                  type="button"
+                  [attr.aria-label]="'global.previous' | translate"
+                  (click)="stepHair(-1)"
+                >
+                  ◀
+                </button>
+                <span id="st-hair">{{ hairPosition() }} / {{ hairTotal() }}</span>
+                <button
+                  id="st-hair-next"
+                  roButton
+                  size="small"
+                  type="button"
+                  [attr.aria-label]="'global.next' | translate"
+                  (click)="stepHair(1)"
+                >
+                  ▶
+                </button>
+              </div>
+            </div>
+          }
           <div class="field">
             <span class="field-label">{{ 'npc.stylist.hairColor' | translate }}</span>
             <div id="st-haircolors" class="swatches">
@@ -104,8 +122,8 @@ import { StylistSwatchComponent } from './stylist-swatch.component';
                   roButton
                   type="button"
                   class="swatch"
-                  [active]="look.hairColor === row"
-                  [attr.aria-pressed]="look.hairColor === row"
+                  [active]="displayHairColor() === row"
+                  [attr.aria-pressed]="displayHairColor() === row"
                   [attr.title]="hairColorLabel(row)"
                   [attr.aria-label]="hairColorLabel(row)"
                   (click)="pickHairColor(row)"
@@ -115,29 +133,31 @@ import { StylistSwatchComponent } from './stylist-swatch.component';
               }
             </div>
           </div>
-          <div class="field">
-            <span class="field-label">{{ 'npc.stylist.clothesColor' | translate }}</span>
-            <div id="st-clothcolors" class="swatches">
-              @for (dye of dyes(); track dye.row) {
-                <button
-                  roButton
-                  type="button"
-                  class="swatch"
-                  [class.locked]="dye.locked"
-                  [active]="look.cloth === dye.row"
-                  [attr.aria-pressed]="look.cloth === dye.row"
-                  [attr.title]="dyeTitle(dye)"
-                  [attr.aria-label]="dyeTitle(dye)"
-                  (click)="pickClothColor(dye.row)"
-                >
-                  <ro-stylist-swatch [part]="bodyPart()" [row]="dye.row" />
-                  @if (dye.locked) {
-                    <i class="swatch-lock" aria-hidden="true">🔒</i>
-                  }
-                </button>
-              }
+          @if (!personalOutfitPart()) {
+            <div class="field">
+              <span class="field-label">{{ 'npc.stylist.clothesColor' | translate }}</span>
+              <div id="st-clothcolors" class="swatches">
+                @for (dye of dyes(); track dye.row) {
+                  <button
+                    roButton
+                    type="button"
+                    class="swatch"
+                    [class.locked]="dye.locked"
+                    [active]="look.cloth === dye.row"
+                    [attr.aria-pressed]="look.cloth === dye.row"
+                    [attr.title]="dyeTitle(dye)"
+                    [attr.aria-label]="dyeTitle(dye)"
+                    (click)="pickClothColor(dye.row)"
+                  >
+                    <ro-stylist-swatch [part]="bodyPart()" [row]="dye.row" />
+                    @if (dye.locked) {
+                      <i class="swatch-lock" aria-hidden="true">🔒</i>
+                    }
+                  </button>
+                }
+              </div>
             </div>
-          </div>
+          }
           <div id="st-note" class="info-panel" role="status">
             @if (selectedLockedDye(); as locked) {
               🔒 <b>{{ dyeName(locked) }}</b
@@ -159,6 +179,17 @@ import { StylistSwatchComponent } from './stylist-swatch.component';
     }
   `,
   styles: `
+    .personal-choice {
+      inline-size: 100%;
+      min-block-size: 42px;
+      padding: 4px 8px;
+      font: inherit;
+      color: var(--ro-text);
+      background: var(--ro-surface);
+      border: 1px solid var(--ro-border);
+      border-radius: 8px;
+    }
+
     .create-body {
       display: flex;
       gap: 14px;
@@ -253,6 +284,7 @@ import { StylistSwatchComponent } from './stylist-swatch.component';
     }
   `,
 })
+/** 以草稿預覽原有配色和選用的個人造型。 */
 export class StylistFormComponent {
   readonly character = input.required<CharacterV1>();
   readonly inventory = input<readonly GearInstance[]>([]);
@@ -287,10 +319,40 @@ export class StylistFormComponent {
     return idx >= 0 ? idx + 1 : 1;
   });
   protected readonly hairTotal = computed(() => this.hairIds().length || 1);
+  private readonly bodyKey = computed(() => {
+    const preferred = characterBodyKey(this.character());
+    return this.assets.manifest()?.characters.bodies[preferred]?.[this.character().look.gender] ? preferred : 'swordsman';
+  });
+
+  protected readonly personalChoices = computed(() => {
+    const manifest = this.assets.manifest();
+    const gender = this.draft()?.gender;
+    if (!manifest || !gender) return [];
+    const kinds: readonly PersonalCosmeticKind[] = ['outfit', 'hair', 'headwear', 'robe'];
+    return kinds
+      .map((kind) => ({ kind, label: `npc.stylist.personal.${kind}`,
+        options: personalCosmeticOptions(manifest, kind, gender, this.bodyKey()) }))
+      .filter(({ options }) => options.length > 0);
+  });
+
+  protected readonly personalHairPart = computed(() => this.selectedPersonalPart('hair'));
+  protected readonly personalOutfitPart = computed(() => this.selectedPersonalPart('outfit'));
+  protected readonly displayHairColor = computed(() => this.personalHairPart()
+    ? this.draft()?.personal?.hairColor ?? 0 : this.draft()?.hairColor ?? 0);
+
+  /** 查找可用於目前職業及體型的草稿部件。 */
+  private selectedPersonalPart(kind: PersonalCosmeticKind): PalettePartRef | undefined {
+    const manifest = this.assets.manifest();
+    const draft = this.draft();
+    return manifest && draft
+      ? personalCosmeticPart(manifest, kind, draft.gender, this.bodyKey(), draft.personal?.[kind])
+      : undefined;
+  }
+
   protected readonly headPart = computed<PalettePartRef | undefined>(() => {
     const look = this.draft();
     if (!look) return undefined;
-    return this.assets.manifest()?.characters.heads[look.gender]?.[look.hair];
+    return this.personalHairPart() ?? this.assets.manifest()?.characters.heads[look.gender]?.[look.hair];
   });
   protected readonly bodyPart = computed<PalettePartRef | undefined>(() => {
     const look = this.draft();
@@ -336,7 +398,12 @@ export class StylistFormComponent {
     return (
       before.hair !== next.hair ||
       before.hairColor !== next.hairColor ||
-      before.cloth !== next.cloth
+      before.cloth !== next.cloth ||
+      before.personal?.hair !== next.personal?.hair ||
+      before.personal?.hairColor !== next.personal?.hairColor ||
+      before.personal?.outfit !== next.personal?.outfit ||
+      before.personal?.headwear !== next.personal?.headwear ||
+      before.personal?.robe !== next.personal?.robe
     );
   });
   readonly canApply = computed(() => this.changed() && this.isAllowed());
@@ -351,7 +418,9 @@ export class StylistFormComponent {
   }
 
   @HostListener('window:keydown', ['$event'])
+  /** 選單的方向鍵交給原生控制項。 */
   protected onKeydown(event: KeyboardEvent): void {
+    if (event.target instanceof HTMLSelectElement) return;
     if (event.key === 'ArrowLeft') this.rotate(1);
     else if (event.key === 'ArrowRight') this.rotate(-1);
   }
@@ -371,10 +440,25 @@ export class StylistFormComponent {
     this.markEdited();
   }
 
+  /** 切換本機外觀草稿。切換髮型時重設個人的髮色列。 */
+  protected pickPersonal(kind: PersonalCosmeticKind, id: string): void {
+    const look = this.draft();
+    if (!look) return;
+    const personal = { ...look.personal };
+    if (id) personal[kind] = id;
+    else delete personal[kind];
+    if (kind === 'hair') delete personal.hairColor;
+    this.draft.set({ ...look, personal: Object.keys(personal).length ? personal : undefined });
+    this.markEdited();
+  }
+
+  /** 分開保存基本髮色與個人髮型所用的髮色。 */
   protected pickHairColor(row: number): void {
     const look = this.draft();
     if (!look) return;
-    this.draft.set({ ...look, hairColor: row });
+    this.draft.set(this.personalHairPart()
+      ? { ...look, personal: { ...look.personal, hairColor: row } }
+      : { ...look, hairColor: row });
     this.markEdited();
   }
 

@@ -36,9 +36,15 @@ function isCount(value: unknown): value is number {
   return Number.isSafeInteger(value) && (value as number) >= 0;
 }
 
+/** 驗證角色外觀。舊存檔可省略個人造型。 */
 function isLook(value: unknown): value is CharacterLook {
   return isRecord(value) && (value['gender'] === 'm' || value['gender'] === 'f') &&
-    ['hair', 'hairColor', 'cloth'].every((key) => isCount(value[key]));
+    ['hair', 'hairColor', 'cloth'].every((key) => isCount(value[key])) &&
+    (value['personal'] === undefined || (isRecord(value['personal']) &&
+      Object.entries(value['personal']).every(([key, entry]) => key === 'hairColor'
+        ? isCount(entry)
+        : ['outfit', 'hair', 'headwear', 'robe'].includes(key) &&
+          typeof entry === 'string' && /^[a-z0-9_]+$/.test(entry))));
 }
 
 function validLegacyGear(value: unknown): boolean {

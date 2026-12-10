@@ -88,3 +88,8 @@ export {
 export {
   PAPERDOLL_CAST_CYCLE_MS, PAPERDOLL_WALK_CYCLE_MS, PaperdollAnimationClock, paperdollAnimationFrame, paperdollDirection,
 } from './paperdoll-animation';
+
+export {
+  loadPaperdollBodyAndHead, personalCosmeticOptions, personalCosmeticPart,
+} from './personal-appearance';
+export type { PersonalCosmeticKind, PersonalCosmeticSelection } from './manifest.types';

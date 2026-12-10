@@ -28,6 +28,7 @@ function isPecoMounted(character: CharacterV1, job: string): boolean {
   return (character.talents?.[`${job}.0.p0`] ?? 0) > 0;
 }
 
+/** 為選取的職業及體型組合裝備、收藏和本機外觀。 */
 export function buildPaperdollLook(
   manifest: AssetManifest,
   character: CharacterV1,
@@ -77,7 +78,10 @@ export function buildPaperdollLook(
     const wtype = id && getEquipmentById(id)?.wtype;
     if (id && wtype) weaponTypes[id] = wtype;
   }
-  return { ...appearance, bodyKey, gender, weaponTypes };
+  return {
+    ...appearance, bodyKey, gender, weaponTypes,
+    ...(character.look.personal && { personal: character.look.personal }),
+  };
 }
 
 // 來源：build/main-B5fPZH1M.js 的 U3()。武器與盾牌的 idle 影格為透明。

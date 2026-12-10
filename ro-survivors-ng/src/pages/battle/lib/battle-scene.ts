@@ -28,6 +28,7 @@ import {
   paperdollDirection,
   getSpriteFrameEntry,
   loadPaperdollEquipment,
+  loadPaperdollBodyAndHead,
   loadSpriteAsset,
   resolveManifestIconUrl,
   resolveManifestItemIconUrl,
@@ -360,21 +361,17 @@ export async function loadBattlePaperdollAppearance(
   },
   falcon = false,
 ): Promise<BattlePlayerAppearance | null> {
-  const { gender, hair, hairColor, cloth } = look;
-  const body = manifest.characters.bodies[parts.bodyKey]?.[gender];
-  if (!body) return null;
-  const head = manifest.characters.heads[gender]?.[String(hair)];
+  if (!manifest.characters.bodies[parts.bodyKey]?.[look.gender]) return null;
   const petPath = petId ? manifest.sprites[petId] : undefined;
-  const optionalSprite = (path?: string, palette = 0) =>
-    path ? loaders.loadSprite(path, palette).catch(() => undefined) : Promise.resolve(undefined);
-  const [bodyAsset, headAsset, equipment, petAsset, falconAsset] = await Promise.all([
-    loaders.loadSprite(body.json, cloth),
-    optionalSprite(head?.json, hairColor),
+  const optionalSprite = (path?: string) =>
+    path ? loaders.loadSprite(path, 0).catch(() => undefined) : Promise.resolve(undefined);
+  const [appearance, equipment, petAsset, falconAsset] = await Promise.all([
+    loadPaperdollBodyAndHead(manifest, parts.bodyKey, look, loaders.loadSprite),
     loaders.loadEquipment(manifest, parts).catch(() => undefined),
     optionalSprite(petPath),
     optionalSprite(falcon ? manifest.characters.falcon : undefined),
   ]);
-  return { body: bodyAsset, head: headAsset, equipment, pet: petAsset, falcon: falconAsset };
+  return appearance ? { ...appearance, equipment, pet: petAsset, falcon: falconAsset } : null;
 }
 
 type EffectMesh = THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;

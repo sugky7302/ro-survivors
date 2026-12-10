@@ -18,6 +18,7 @@ import {
   paperdollDirection,
   getSpriteFrameEntry,
   loadPaperdollEquipment,
+  loadPaperdollBodyAndHead,
   loadSpriteAsset,
   resolveManifestMapUrl,
   type AssetManifest,
@@ -179,28 +180,23 @@ export class PlazaScene {
 
   /** 載入廣場角色外觀。角色有獵鷹天賦時，另讀取肩上部件。 */
   async setPlayerLook(look: CharacterLook, parts: PaperdollEquipmentLook, petId?: string, falcon = false): Promise<void> {
-    const { gender, hair, hairColor, cloth } = look;
     const key = JSON.stringify([look, parts, petId, falcon]);
     if (this.lookKey === key) return;
     this.lookKey = key;
     const revision = ++this.lookRevision;
-    const body = this.manifest.characters.bodies[parts.bodyKey]?.[gender];
-    if (!body) return;
-    const head = this.manifest.characters.heads[gender]?.[hair];
     const pet = petId ? this.manifest.sprites[petId] : undefined;
     const optionalSprite = (path?: string, palette = 0) =>
       path ? loadSpriteAsset(path, palette).catch(() => undefined) : undefined;
     try {
-      const [bodyAsset, headAsset, equipment, petAsset, falconAsset] = await Promise.all([
-        loadSpriteAsset(body.json, cloth),
-        optionalSprite(head?.json, hairColor),
+      const [appearance, equipment, petAsset, falconAsset] = await Promise.all([
+        loadPaperdollBodyAndHead(this.manifest, parts.bodyKey, look),
         loadPaperdollEquipment(this.manifest, parts).catch(() => undefined),
         optionalSprite(pet),
         optionalSprite(falcon ? this.manifest.characters.falcon : undefined),
       ]);
-      if (!this.disposed && revision === this.lookRevision) {
+      if (appearance && !this.disposed && revision === this.lookRevision) {
         if (this.appearance?.pet !== petAsset) this.petPatrol.reset();
-        this.appearance = { body: bodyAsset, head: headAsset, equipment, pet: petAsset, falcon: falconAsset };
+        this.appearance = { ...appearance, equipment, pet: petAsset, falcon: falconAsset };
       }
     } catch {
       if (revision === this.lookRevision) this.lookKey = '';

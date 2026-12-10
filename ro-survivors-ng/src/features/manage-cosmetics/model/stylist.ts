@@ -1,6 +1,6 @@
 import type { CharacterLook, CharacterV1 } from '@entities/character';
 import { TOWER_DYE_REWARDS } from '@entities/cosmetics';
-import { getCreationClothRows, getDyeDefinitions, getHairStyleIds } from '@shared/lib/assets';
+import { getCreationClothRows, getDyeDefinitions, getHairStyleIds, personalCosmeticPart, type PersonalCosmeticKind } from '@shared/lib/assets';
 import type { AssetManifest } from '@shared/lib/assets';
 import { characterBodyKey } from './paperdoll-appearance';
 
@@ -84,6 +84,7 @@ export function stylistDyes(
   });
 }
 
+/** 驗證可套用的原造型與新增的個人選項。 */
 export function isStylistLookAllowed(
   manifest: AssetManifest,
   character: CharacterV1,
@@ -96,6 +97,19 @@ export function isStylistLookAllowed(
     !getHairStyleIds(manifest, look.gender).includes(look.hair)
   )
     return false;
+  const preferred = characterBodyKey(character);
+  const bodyKey = manifest.characters.bodies[preferred]?.[look.gender] ? preferred : 'swordsman';
+  const personal = look.personal;
+  const kinds: readonly PersonalCosmeticKind[] = ['outfit', 'hair', 'headwear', 'robe'];
+  for (const kind of kinds) {
+    const id = personal?.[kind];
+    if (id && id !== character.look.personal?.[kind] &&
+        !personalCosmeticPart(manifest, kind, look.gender, bodyKey, id)) return false;
+  }
+  const importedHair = personalCosmeticPart(manifest, 'hair', look.gender, bodyKey, personal?.hair);
+  const personalHairColor = personal?.hairColor ?? 0;
+  if (!Number.isInteger(personalHairColor) || personalHairColor < 0 ||
+      (importedHair && personalHairColor >= importedHair.palettes)) return false;
   const paletteCount = manifest.characters.heads[look.gender]?.[look.hair]?.palettes ?? 1;
   return (
     Number.isInteger(look.hairColor) &&

@@ -4,34 +4,28 @@
  * 參考 my-ro-survivors/src/shared/lib/sprite-assets/load-sprite.ts。
  */
 import { DEFAULT_ASSET_BASE, resolveAssetUrl } from './asset-url';
+import { renderPersonalSprite, type PersonalSpriteSource } from './personal-sprite';
 
-export type SpriteFrameEntry = number | readonly number[];
+import type { SpriteAsset, SpriteData } from './sprite.types';
 
-export interface SpriteActionData {
-  readonly delay: number;
-  readonly dirs: ReadonlyArray<readonly SpriteFrameEntry[]>;
-  readonly sounds?: Readonly<Record<string, string>>;
-}
+export type { SpriteActionData, SpriteAsset, SpriteData, SpriteFrameEntry } from './sprite.types';
 
-export interface SpriteData {
-  readonly height?: number;
-  readonly image?: string;
-  readonly palette?: string;
-  readonly palettes?: number;
-  readonly frames: ReadonlyArray<readonly number[]>;
-  readonly actions: Readonly<Record<string, SpriteActionData>>;
-}
-
-export interface SpriteAsset {
-  readonly image: HTMLImageElement | HTMLCanvasElement;
-  readonly data: SpriteData;
-}
-
-interface RawSpriteSource {
+/** 共用素材庫的已解碼圖像與選用色盤。 */
+interface StandardSpriteSource {
   readonly data: SpriteData;
   readonly image: HTMLImageElement;
   readonly palette?: HTMLImageElement;
 }
+
+/** 個人圖集保持原始切片，直到所選造型第一次載入。 */
+interface ImportedSpriteSource {
+  readonly personal: PersonalSpriteSource;
+  readonly image: HTMLImageElement;
+  readonly indexed?: HTMLImageElement;
+}
+
+/** 原始圖集共同使用同一組載入快取。 */
+type RawSpriteSource = StandardSpriteSource | ImportedSpriteSource;
 
 interface TimedSourceEntry {
   readonly promise: Promise<RawSpriteSource>;
@@ -136,10 +130,12 @@ export class SpriteAssetLoader {
 
     const pending = this.loadRawSource(normalizedPath, base)
       .then((raw): SpriteAsset => {
-        const image = raw.palette
-          ? renderPaletteCanvas(raw.image, raw.palette, paletteRow)
-          : raw.image;
-        const asset: SpriteAsset = { image, data: raw.data };
+        const asset: SpriteAsset = 'personal' in raw
+          ? renderPersonalSprite(raw.image, raw.indexed, raw.personal, paletteRow)
+          : {
+            image: raw.palette ? renderPaletteCanvas(raw.image, raw.palette, paletteRow) : raw.image,
+            data: raw.data,
+          };
         if (typeof WeakRef !== 'undefined') {
           this.renderedCache.set(cacheKey, new WeakRef(asset));
         } else {
@@ -194,10 +190,19 @@ export class SpriteAssetLoader {
     if (!response.ok) {
       throw new Error(`無法載入精靈資料（HTTP ${response.status}）：${jsonUrl}`);
     }
-    const data = (await response.json()) as SpriteData;
+    const payload: unknown = await response.json();
     const folder = normalizedPath.includes('/')
       ? normalizedPath.slice(0, normalizedPath.lastIndexOf('/') + 1)
       : '';
+    if (normalizedPath.startsWith('personal-cosmetics/')) {
+      const personal = payload as PersonalSpriteSource;
+      const [image, indexed] = await Promise.all([
+        decodeImage(resolveAssetUrl(`${folder}${personal.sheet}`, base)),
+        personal.indexedSheet ? decodeImage(resolveAssetUrl(`${folder}${personal.indexedSheet}`, base)) : undefined,
+      ]);
+      return { personal, image, indexed };
+    }
+    const data = payload as SpriteData;
     const fileStem = normalizedPath.slice(normalizedPath.lastIndexOf('/') + 1).replace(/\.json$/, '');
     const imageUrl = resolveAssetUrl(`${folder}${data.image ?? `${fileStem}.png`}`, base);
     const paletteUrl = data.palette ? resolveAssetUrl(`${folder}${data.palette}`, base) : null;

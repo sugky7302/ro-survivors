@@ -11,6 +11,40 @@ export interface PalettePartRef {
   readonly palettes: number;
 }
 
+/** 個人素材獨立於原角色髮型和衣色，移除本機素材後可回復原造型。 */
+export interface PersonalCosmeticSelection {
+  readonly outfit?: string;
+  readonly hair?: string;
+  readonly hairColor?: number;
+  readonly headwear?: string;
+  readonly robe?: string;
+}
+
+/** 造型選擇欄位與本機目錄類別共用名稱。 */
+export type PersonalCosmeticKind = Exclude<keyof PersonalCosmeticSelection, 'hairColor'>;
+
+/** 一項造型及其可用體型。 */
+interface PersonalCosmeticEntry {
+  readonly id: string;
+  readonly name: string;
+  readonly parts: Readonly<Partial<Record<CharacterGender, PalettePartRef>>>;
+}
+
+/** 背飾另按穿戴職業和騎乘狀態區分圖集。 */
+interface PersonalRobeEntry {
+  readonly id: string;
+  readonly name: string;
+  readonly parts: Readonly<Partial<Record<string, PersonalCosmeticEntry['parts']>>>;
+}
+
+/** 由本機試玩伺服器選擇性掛載的圖集索引。 */
+export interface PersonalCosmeticCatalog {
+  readonly outfit: readonly PersonalCosmeticEntry[];
+  readonly hair: readonly PersonalCosmeticEntry[];
+  readonly headwear: readonly PersonalCosmeticEntry[];
+  readonly robe: readonly PersonalRobeEntry[];
+}
+
 export interface DyeDefinition {
   readonly id: number;
   readonly name: string;
@@ -36,6 +70,7 @@ export interface ManifestCardMeta {
 /** 角色圖集索引。舊版素材總索引可能沒有獵鷹部件。 */
 export interface ManifestCharactersSection {
   readonly falcon?: string;
+  readonly personalCosmetics?: PersonalCosmeticCatalog;
   readonly bodies: Readonly<Record<string, Readonly<Record<CharacterGender, PalettePartRef>>>>;
   readonly heads: Readonly<Record<CharacterGender, Readonly<Record<string, PalettePartRef>>>>;
   readonly dyes?: readonly DyeDefinition[];

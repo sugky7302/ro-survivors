@@ -253,6 +253,13 @@
     "tierFilter": "Tier:"
   },
   "stylist": {
+    "defaultAppearance": "Use original look",
+    "personal": {
+      "outfit": "Personal outfits",
+      "hair": "Personal hairstyles",
+      "headwear": "Personal headwear",
+      "robe": "Personal back accessories"
+    },
     "appearanceHint": "Change your hairstyle, hair color and clothes color whenever you like, free of charge. The clothes color stays when you change job.",
     "apply": "Apply",
     "clothesColor": "Clothes color",

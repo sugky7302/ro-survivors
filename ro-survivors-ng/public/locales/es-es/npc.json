@@ -253,6 +253,13 @@
     "tierFilter": "Grado:"
   },
   "stylist": {
+    "defaultAppearance": "Usar aspecto original",
+    "personal": {
+      "outfit": "Atuendos personales",
+      "hair": "Peinados personales",
+      "headwear": "Tocados personales",
+      "robe": "Accesorios de espalda personales"
+    },
     "appearanceHint": "Cambia el peinado, el color de pelo y el de la ropa cuando quieras, sin coste. El color de ropa se conserva al cambiar de job.",
     "apply": "Aplicar",
     "clothesColor": "Color de ropa",

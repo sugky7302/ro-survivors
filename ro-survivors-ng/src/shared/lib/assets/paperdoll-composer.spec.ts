@@ -1,6 +1,8 @@
 import {
   composePaperdollLayers,
   getSpriteFrameEntry,
+  loadPaperdollBodyAndHead,
+  personalCosmeticOptions,
   resolveEquipmentSpritePaths,
   selectEquipmentAttackAction,
   type AssetManifest,
@@ -76,6 +78,47 @@ const TEST_MANIFEST: AssetManifest = {
 };
 
 describe('assets/paperdoll-composer', () => {
+  it('依體型及職業提供個人造型，缺檔時回退到原本的髮型與服裝', async () => {
+    const base = { json: 'base-body.json', palettes: 3 };
+    const hair = { json: 'base-hair.json', palettes: 2 };
+    const outfit = { json: 'personal-outfit.json', palettes: 1 };
+    const customHair = { json: 'personal-hair.json', palettes: 9 };
+    const robe = { json: 'personal-robe.json', palettes: 1 };
+    const manifest: AssetManifest = {
+      ...TEST_MANIFEST,
+      characters: {
+        bodies: { swordsman: { m: base, f: base }, knight_peco: { m: base, f: base } },
+        heads: { m: { 1: hair }, f: { 1: hair } },
+        personalCosmetics: {
+          outfit: [{ id: 'beach', name: 'Beach', parts: { m: outfit } }],
+          hair: [{ id: 'style_1', name: 'Style 1', parts: { m: customHair } }],
+          headwear: [{ id: 'ribbon', name: 'Ribbon', parts: { m: hair } }],
+          robe: [{ id: 'wings', name: 'Wings', parts: { swordsman: { m: robe } } }],
+        },
+      },
+    };
+    const look = { gender: 'm', hair: 1, hairColor: 1, cloth: 2, personal: {
+      outfit: 'beach', hair: 'style_1', hairColor: 3, headwear: 'ribbon', robe: 'wings',
+    } } as const;
+    expect(personalCosmeticOptions(manifest, 'robe', 'm', 'mage')).toEqual([]);
+    expect(personalCosmeticOptions(manifest, 'outfit', 'm', 'knight_peco')).toEqual([]);
+    expect(personalCosmeticOptions(manifest, 'hair', 'f', 'swordsman')).toEqual([]);
+    expect(resolveEquipmentSpritePaths(manifest, { ...look, bodyKey: 'swordsman' })).toMatchObject({
+      personalHeadwear: 'base-hair.json', robe: 'personal-robe.json',
+    });
+
+    const asset = makeAsset(0, 0);
+    const load = vi.fn(async (path: string) => {
+      if (path.startsWith('personal')) throw new Error('個人造型缺檔');
+      return asset;
+    });
+    expect(await loadPaperdollBodyAndHead(manifest, 'swordsman', look, load)).toEqual({ body: asset, head: asset });
+    expect(load).toHaveBeenCalledWith('personal-outfit.json', 0);
+    expect(load).toHaveBeenCalledWith('personal-hair.json', 3);
+    expect(load).toHaveBeenCalledWith('base-body.json', 2);
+    expect(load).toHaveBeenCalledWith('base-hair.json', 1);
+  });
+
   it('解析刺客雙持、頭飾由下而上與手推車路徑', () => {
     const paths = resolveEquipmentSpritePaths(TEST_MANIFEST, {
       bodyKey: 'assassin',

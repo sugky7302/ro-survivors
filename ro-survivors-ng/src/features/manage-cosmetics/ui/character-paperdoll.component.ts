@@ -20,6 +20,7 @@ import {
   AssetManifestService,
   composePaperdollLayers,
   loadPaperdollEquipment,
+  loadPaperdollBodyAndHead,
   loadSpriteAsset,
   measurePaperdollBounds,
 } from '@shared/lib/assets';
@@ -99,16 +100,14 @@ export class CharacterPaperdollComponent {
         .load()
         .then(async (manifest) => {
           const look = buildPaperdollLook(manifest, character, inventory, worn);
-          const { hair, hairColor, cloth, gender } = character.look;
-          const body = manifest.characters.bodies[look.bodyKey]?.[gender];
-          const head = manifest.characters.heads[gender]?.[hair];
-          if (!body) throw new Error('找不到角色精靈。');
           const base = this.assets.base();
-          const [bodySprite, headSprite, equipment] = await Promise.all([
-            loadSpriteAsset(body.json, cloth, base),
-            head ? loadSpriteAsset(head.json, hairColor, base).catch(() => undefined) : undefined,
+          const [parts, equipment] = await Promise.all([
+            loadPaperdollBodyAndHead(manifest, look.bodyKey, character.look,
+              (path, palette) => loadSpriteAsset(path, palette, base)),
             loadPaperdollEquipment(manifest, look, base).catch(() => undefined),
           ]);
+          if (!parts) throw new Error('找不到角色精靈。');
+          const { body: bodySprite, head: headSprite } = parts;
           if (!cancelled) {
             const resolvedPose = this.pose() === 'idle' ? 'idle' : previewPose(equipment);
             this.frame.set({

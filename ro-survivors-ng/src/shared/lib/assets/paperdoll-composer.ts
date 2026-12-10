@@ -4,7 +4,8 @@
  * 參考 my-ro-survivors/src/shared/lib/sprite-assets/equipment-sprites.ts 與 sprite-composition.ts。
  */
 import { DEFAULT_ASSET_BASE } from './asset-url';
-import type { AssetManifest, CharacterGender } from './manifest.types';
+import type { AssetManifest, CharacterGender, PersonalCosmeticSelection } from './manifest.types';
+import { personalCosmeticPart } from './personal-appearance';
 import {
   loadSpriteAsset,
   type SpriteAsset,
@@ -24,6 +25,7 @@ export interface PaperdollEquipmentLook {
   readonly shield?: number;
   readonly offhand?: number;
   readonly cart?: number;
+  readonly personal?: PersonalCosmeticSelection;
   /** 物品 ID 對應武器類型名稱（如 "단검"、"검"、"창"），用於雙持與同類武器備援解析。 */
   readonly weaponTypes?: Readonly<Record<string, string>>;
 }
@@ -33,6 +35,8 @@ export interface PaperdollEquipmentPaths {
   readonly shield?: string;
   readonly headgear: readonly string[];
   readonly cart?: string;
+  readonly personalHeadwear?: string;
+  readonly robe?: string;
 }
 
 export interface PaperdollEquipmentAssets {
@@ -40,6 +44,7 @@ export interface PaperdollEquipmentAssets {
   readonly shield?: SpriteAsset;
   readonly headgear: readonly SpriteAsset[];
   readonly cart?: SpriteAsset;
+  readonly robe?: SpriteAsset;
   readonly weaponType?: string;
 }
 
@@ -118,7 +123,13 @@ export function resolveEquipmentSpritePaths(
       ? manifest.carts[look.cart]
       : undefined;
 
-  return { weapon, shield, headgear, cart };
+  const personalHeadwear = personalCosmeticPart(manifest, 'headwear', gender, bodyKey, look.personal?.headwear)?.json;
+  const robe = personalCosmeticPart(manifest, 'robe', gender, bodyKey, look.personal?.robe)?.json;
+  return {
+    weapon, shield, headgear, cart,
+    ...(personalHeadwear && { personalHeadwear }),
+    ...(robe && { robe }),
+  };
 }
 
 /** 依武器類型與動作可用性決定攻擊動畫名稱。 */
@@ -211,6 +222,7 @@ export function composePaperdollLayers(
   const cartBehindBody = normalizedDir <= 2 || normalizedDir === 7;
 
   appendLayer('cart', equipment?.cart, false, cartBehindBody ? 1 : 9);
+  appendLayer('robe', equipment?.robe, false, normalizedDir >= 3 && normalizedDir <= 5 ? 2.5 : 1.75);
   appendLayer('head', head, true, 3);
   for (const [index, headgearAsset] of (equipment?.headgear ?? []).entries()) {
     appendLayer(`headgear${index}`, headgearAsset, true, 4 + index);
@@ -279,15 +291,21 @@ export async function loadPaperdollEquipment(
   const loadOptional = (path: string | undefined): Promise<SpriteAsset | undefined> =>
     path ? loadSpriteAsset(path, 0, base) : Promise.resolve(undefined);
 
-  const [weapon, shield, cart, ...headgear] = await Promise.all([
+  /** 圖層載入失敗時，保留原裝備的頭飾。 */
+  async function loadHeadgear(): Promise<SpriteAsset[]> {
+    const imported = await loadOptional(paths.personalHeadwear).catch(() => undefined);
+    return imported ? [imported] : Promise.all(paths.headgear.map((path) => loadSpriteAsset(path, 0, base)));
+  }
+  const [weapon, shield, cart, robe, headgear] = await Promise.all([
     loadOptional(paths.weapon),
     loadOptional(paths.shield),
     loadOptional(paths.cart),
-    ...paths.headgear.map((path) => loadSpriteAsset(path, 0, base)),
+    loadOptional(paths.robe).catch(() => undefined),
+    loadHeadgear(),
   ]);
 
   const weaponType =
     look.weapon && look.weaponTypes ? look.weaponTypes[String(look.weapon)] : undefined;
 
-  return { weapon, shield, cart, headgear, weaponType };
+  return { weapon, shield, cart, headgear, weaponType, ...(robe && { robe }) };
 }

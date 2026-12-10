@@ -8,6 +8,7 @@ import errno
 from functools import partial
 from http import HTTPStatus
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import json
 import mimetypes
 from pathlib import Path
 import re
@@ -60,9 +61,13 @@ class QaRequestHandler(SimpleHTTPRequestHandler):
 
     protocol_version = "HTTP/1.1"
 
-    def __init__(self, *args, build_dir: Path, assets_dir: Path, **kwargs):
+    def __init__(self, *args, build_dir: Path, assets_dir: Path,
+                 personal_dir: Path | None = None, personal_manifest: bytes | None = None, **kwargs):
+        """建立只供應此伺服器所掛載素材的請求處理器。"""
         self.build_dir = build_dir
         self.assets_dir = assets_dir
+        self.personal_dir = personal_dir
+        self.personal_manifest = personal_manifest
         super().__init__(*args, directory=str(build_dir), **kwargs)
 
     def setup(self) -> None:
@@ -92,7 +97,11 @@ class QaRequestHandler(SimpleHTTPRequestHandler):
             self.send_error(HTTPStatus.NOT_FOUND, "File not found")
             return
 
-        data = target.read_bytes()
+        data = (
+            self.personal_manifest
+            if self.personal_manifest is not None and clean_path == "/assets/manifest.json"
+            else target.read_bytes()
+        )
         content_type = self._guess_mime(target)
         self.send_response(HTTPStatus.OK)
         self.send_header("Content-Type", content_type)
@@ -104,6 +113,11 @@ class QaRequestHandler(SimpleHTTPRequestHandler):
             self.wfile.write(data)
 
     def _resolve_target(self, clean_path: str) -> Path | None:
+        personal_prefix = "/assets/personal-cosmetics/"
+        if clean_path.startswith(personal_prefix):
+            if self.personal_dir is None:
+                return None
+            return self._safe_join(self.personal_dir, clean_path[len(personal_prefix):])
         if clean_path == "/assets" or clean_path.startswith("/assets/"):
             rel = clean_path[len("/assets/"):] if clean_path.startswith("/assets/") else ""
             return self._safe_join(self.assets_dir, rel)
@@ -185,6 +199,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default=str(default_assets_dir()),
         help="素材目錄路徑（預設：../ro-survivors-frontend-2026-12-02/assets）",
     )
+    parser.add_argument(
+        "--personal-cosmetics-dir", type=Path,
+        help="選用本機造型匯入目錄，僅在此本機伺服器供應。",
+    )
     return parser.parse_args(argv)
 
 
@@ -209,7 +227,24 @@ def main(argv: list[str] | None = None) -> int:
         print(f"錯誤：在素材目錄找不到 manifest.json：{assets_dir}", file=sys.stderr)
         return 1
 
-    handler = partial(QaRequestHandler, build_dir=build_dir, assets_dir=assets_dir)
+    personal_dir = args.personal_cosmetics_dir.resolve() if args.personal_cosmetics_dir else None
+    personal_manifest = None
+    if personal_dir is not None:
+        try:
+            catalog = json.loads((personal_dir / "catalog.json").read_text(encoding="utf-8"))
+            if not isinstance(catalog, dict) or any(
+                not isinstance(catalog.get(key), list) for key in ("outfit", "hair", "headwear", "robe")
+            ):
+                raise ValueError("造型索引缺少必要的類別。")
+            manifest = json.loads((assets_dir / "manifest.json").read_text(encoding="utf-8"))
+            manifest["characters"]["personalCosmetics"] = catalog
+            personal_manifest = json.dumps(manifest, ensure_ascii=False, separators=(",", ":")).encode()
+        except (OSError, KeyError, ValueError) as error:
+            print(f"錯誤：無法掛載本機造型：{error}", file=sys.stderr)
+            return 1
+
+    handler = partial(QaRequestHandler, build_dir=build_dir, assets_dir=assets_dir,
+                      personal_dir=personal_dir, personal_manifest=personal_manifest)
     try:
         server = QaHttpServer((HOST, args.port), handler)
     except OSError as error:

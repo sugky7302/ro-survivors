@@ -253,6 +253,13 @@
     "tierFilter": "Nível:"
   },
   "stylist": {
+    "defaultAppearance": "Usar visual original",
+    "personal": {
+      "outfit": "Trajes pessoais",
+      "hair": "Penteados pessoais",
+      "headwear": "Adornos de cabeça pessoais",
+      "robe": "Acessórios pessoais para as costas"
+    },
     "appearanceHint": "Mude o penteado, a cor do cabelo e a cor da roupa quando quiser, de graça. A cor da roupa é mantida quando você muda de classe.",
     "apply": "Aplicar",
     "clothesColor": "Cor da roupa",

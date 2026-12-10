@@ -21,6 +21,7 @@ import {
   AssetManifestService,
   composePaperdollLayers,
   loadPaperdollEquipment,
+  loadPaperdollBodyAndHead,
   loadSpriteAsset,
   measurePaperdollBounds,
 } from '@shared/lib/assets';
@@ -94,16 +95,14 @@ export class SlotCharacterPreviewComponent {
         .load()
         .then(async (manifest) => {
           const look = buildPaperdollLook(manifest, character, inventory, worn);
-          const { gender, hair, hairColor, cloth } = character.look;
-          const body = manifest.characters.bodies[look.bodyKey]?.[gender];
-          const head = manifest.characters.heads[gender]?.[String(hair)];
-          if (!body) return;
           const base = this.assets.base();
-          const [bodySprite, headSprite, equipment] = await Promise.all([
-            loadSpriteAsset(body.json, cloth, base),
-            head ? loadSpriteAsset(head.json, hairColor, base).catch(() => undefined) : undefined,
+          const [parts, equipment] = await Promise.all([
+            loadPaperdollBodyAndHead(manifest, look.bodyKey, character.look,
+              (path, palette) => loadSpriteAsset(path, palette, base)),
             loadPaperdollEquipment(manifest, look, base).catch(() => undefined),
           ]);
+          if (!parts) return;
+          const { body: bodySprite, head: headSprite } = parts;
           if (cancelled) return;
           const activePose: 'ready' | 'walk' =
             equipment?.weapon || equipment?.shield ? 'ready' : 'walk';

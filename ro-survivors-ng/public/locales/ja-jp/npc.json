@@ -253,6 +253,13 @@
     "tierFilter": "階級："
   },
   "stylist": {
+    "defaultAppearance": "元の外見を使う",
+    "personal": {
+      "outfit": "個人用の衣装",
+      "hair": "個人用の髪型",
+      "headwear": "個人用の頭装備",
+      "robe": "個人用の背中装備"
+    },
     "appearanceHint": "髪型、髪の色、服の色をいつでも無料で変更できます。服の色は転職しても変わりません。",
     "apply": "適用",
     "clothesColor": "服の色",

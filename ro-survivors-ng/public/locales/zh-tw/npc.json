@@ -253,6 +253,13 @@
     "tierFilter": "階級："
   },
   "stylist": {
+    "defaultAppearance": "沿用原造型",
+    "personal": {
+      "outfit": "個人服裝",
+      "hair": "個人髮型",
+      "headwear": "個人頭飾",
+      "robe": "個人背飾"
+    },
     "appearanceHint": "隨時免費更換髮型、髮色與服裝顏色。轉職後服裝顏色會保留。",
     "apply": "套用",
     "clothesColor": "服裝顏色",
