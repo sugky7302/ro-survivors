@@ -20,7 +20,8 @@ import type { BattleEvent, BattleInitConfig, BattleSimulator } from './battle-st
 
 /** 新局 mixPool 下可能出現的怪物聯集；沒有 mixPool 時退回所有波次池。 */
 function scriptMixPool(stageId: string): ReadonlySet<string> {
-  const script = resolveStageScript(stageId, true);
+  // 新局預設啟用 1.4 原作遭遇。
+  const script = resolveStageScript(stageId, true, true, true, true, false, true);
   return new Set(script.mixPool ?? script.waves.flatMap((wave) => wave.pool));
 }
 
@@ -104,7 +105,7 @@ describe('E6-3 獸人村與獸人英雄遠征', () => {
     expect(stage.levels).toBe('61–70');
     expect(stage.map).toBe('gef_fild10');
     expect(stage.spawnCell).toEqual([200, 216]);
-    expect(stageBgmId(stageId)).toBe('geffen');
+    expect(stageBgmId(stageId)).toBe('orc_village');
 
     for (const id of ['orc_baby', 'orc_zombie', 'orc_archer'] as const) {
       expect(getMonster(id)?.level).toBeGreaterThan(60);
@@ -116,7 +117,7 @@ describe('E6-3 獸人村與獸人英雄遠征', () => {
       range: 380, fx: 'fx_arrow', arrow: 560,
     });
     expect(resolveManifestMapUrl({ maps: {} } as never, 'gef_fild10')).toBe('assets/../expansion/maps/gef_fild10/map.json');
-    expect(resolveStageBannerUrl('orc_village')).toBe('assets/../expansion/stages/orcs.jpg');
+    expect(resolveStageBannerUrl('orc_village')).toBe('assets/stages/orc_village.jpg');
 
     // 四種語系（zh-TW / en / es / ja）皆完整顯示關卡、地點、說明與新增怪物名稱
     TestBed.resetTestingModule();

@@ -17,6 +17,37 @@
   "argos": {
     "name": "Argos"
   },
+  "attribute": {
+    "element": {
+      "neutral": "Neutral",
+      "water": "Water",
+      "earth": "Earth",
+      "fire": "Fire",
+      "wind": "Wind",
+      "poison": "Poison",
+      "holy": "Holy",
+      "shadow": "Shadow",
+      "ghost": "Ghost",
+      "undead": "Undead"
+    },
+    "race": {
+      "formless": "Formless",
+      "undead": "Undead",
+      "brute": "Brute",
+      "plant": "Plant",
+      "insect": "Insect",
+      "fish": "Fish",
+      "demon": "Demon",
+      "demihuman": "Demi-Human",
+      "angel": "Angel",
+      "dragon": "Dragon"
+    },
+    "size": {
+      "small": "Small",
+      "medium": "Medium",
+      "large": "Large"
+    }
+  },
   "babyDesertWolf": {
     "name": "Baby Desert Wolf"
   },
@@ -79,6 +110,9 @@
   },
   "darkSnakeLord": {
     "name": "Evil Snake Lord"
+  },
+  "deepTideLord": {
+    "name": "Deep Tide Lord"
   },
   "deviace": {
     "name": "Deviace"
@@ -278,6 +312,9 @@
   "mandragora": {
     "name": "Mandragora"
   },
+  "mantis": {
+    "name": "Mantis"
+  },
   "marina": {
     "name": "Marina"
   },
@@ -427,6 +464,9 @@
     "name": "Spring Rabbit",
     "announcementName": "Spring Rabbit"
   },
+  "stemWorm": {
+    "name": "Stem Worm"
+  },
   "stoneShooter": {
     "name": "Stone Shooter"
   },
@@ -474,6 +514,36 @@
   "thiefBugFemale": {
     "name": "Thief Bug Female"
   },
+  "tideArmoredMerman": {
+    "name": "Armored Merman"
+  },
+  "tideCrab": {
+    "name": "Rift Shellcrab"
+  },
+  "tideHydra": {
+    "name": "Rift Hydra"
+  },
+  "tideMerman": {
+    "name": "Tide Merman"
+  },
+  "tideObeaune": {
+    "name": "Rift Mermaid"
+  },
+  "tidePhen": {
+    "name": "Mutated Fish"
+  },
+  "tidePillar": {
+    "name": "Tide Pillar"
+  },
+  "tideSentry": {
+    "name": "Ebb Sentry"
+  },
+  "tideSpirit": {
+    "name": "Tide Hollow Spirit"
+  },
+  "tideTentacle": {
+    "name": "Drifting Tentacle"
+  },
   "toad": {
     "name": "Toad"
   },
@@ -509,69 +579,5 @@
   },
   "zombie": {
     "name": "Zombie"
-  },
-  "tideHydra": {
-    "name": "Rift Hydra"
-  },
-  "tidePhen": {
-    "name": "Mutated Fish"
-  },
-  "tideObeaune": {
-    "name": "Rift Mermaid"
-  },
-  "tideMerman": {
-    "name": "Tide Merman"
-  },
-  "tideTentacle": {
-    "name": "Drifting Tentacle"
-  },
-  "tideArmoredMerman": {
-    "name": "Armored Merman"
-  },
-  "tideCrab": {
-    "name": "Rift Shellcrab"
-  },
-  "tideSentry": {
-    "name": "Ebb Sentry"
-  },
-  "tideSpirit": {
-    "name": "Tide Hollow Spirit"
-  },
-  "deepTideLord": {
-    "name": "Deep Tide Lord"
-  },
-  "tidePillar": {
-    "name": "Tide Pillar"
-  },
-  "attribute": {
-    "element": {
-      "neutral": "Neutral",
-      "water": "Water",
-      "earth": "Earth",
-      "fire": "Fire",
-      "wind": "Wind",
-      "poison": "Poison",
-      "holy": "Holy",
-      "shadow": "Shadow",
-      "ghost": "Ghost",
-      "undead": "Undead"
-    },
-    "race": {
-      "formless": "Formless",
-      "undead": "Undead",
-      "brute": "Brute",
-      "plant": "Plant",
-      "insect": "Insect",
-      "fish": "Fish",
-      "demon": "Demon",
-      "demihuman": "Demi-Human",
-      "angel": "Angel",
-      "dragon": "Dragon"
-    },
-    "size": {
-      "small": "Small",
-      "medium": "Medium",
-      "large": "Large"
-    }
   }
 }

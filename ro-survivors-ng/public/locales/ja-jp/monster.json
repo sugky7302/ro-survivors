@@ -17,6 +17,37 @@
   "argos": {
     "name": "アルゴス"
   },
+  "attribute": {
+    "element": {
+      "neutral": "無",
+      "water": "水",
+      "earth": "地",
+      "fire": "火",
+      "wind": "風",
+      "poison": "毒",
+      "holy": "聖",
+      "shadow": "影",
+      "ghost": "念",
+      "undead": "不死"
+    },
+    "race": {
+      "formless": "無形",
+      "undead": "不死",
+      "brute": "動物",
+      "plant": "植物",
+      "insect": "昆虫",
+      "fish": "魚貝",
+      "demon": "悪魔",
+      "demihuman": "人間",
+      "angel": "天使",
+      "dragon": "竜"
+    },
+    "size": {
+      "small": "小型",
+      "medium": "中型",
+      "large": "大型"
+    }
+  },
   "babyDesertWolf": {
     "name": "子デザートウルフ"
   },
@@ -79,6 +110,9 @@
   },
   "darkSnakeLord": {
     "name": "エビルスネークロード"
+  },
+  "deepTideLord": {
+    "name": "深潮の領主"
   },
   "deviace": {
     "name": "デビアス"
@@ -278,6 +312,9 @@
   "mandragora": {
     "name": "マンドラゴラ"
   },
+  "mantis": {
+    "name": "マンティス"
+  },
   "marina": {
     "name": "マリナ"
   },
@@ -427,6 +464,9 @@
     "name": "スプリングラビット",
     "announcementName": "スプリングラビット"
   },
+  "stemWorm": {
+    "name": "ステムワーム"
+  },
   "stoneShooter": {
     "name": "ストーンシューター"
   },
@@ -474,6 +514,36 @@
   "thiefBugFemale": {
     "name": "雌盗蟲"
   },
+  "tideArmoredMerman": {
+    "name": "重装魚人"
+  },
+  "tideCrab": {
+    "name": "裂け目のカニ"
+  },
+  "tideHydra": {
+    "name": "裂け目のヒドラ"
+  },
+  "tideMerman": {
+    "name": "潮巡りの魚人"
+  },
+  "tideObeaune": {
+    "name": "裂け目の人魚"
+  },
+  "tidePhen": {
+    "name": "変異魚"
+  },
+  "tidePillar": {
+    "name": "潮の柱"
+  },
+  "tideSentry": {
+    "name": "引き潮の番人"
+  },
+  "tideSpirit": {
+    "name": "潮穴の精霊"
+  },
+  "tideTentacle": {
+    "name": "漂う触手"
+  },
   "toad": {
     "name": "トード"
   },
@@ -509,69 +579,5 @@
   },
   "zombie": {
     "name": "ゾンビ"
-  },
-  "tideHydra": {
-    "name": "裂け目のヒドラ"
-  },
-  "tidePhen": {
-    "name": "変異魚"
-  },
-  "tideObeaune": {
-    "name": "裂け目の人魚"
-  },
-  "tideMerman": {
-    "name": "潮巡りの魚人"
-  },
-  "tideTentacle": {
-    "name": "漂う触手"
-  },
-  "tideArmoredMerman": {
-    "name": "重装魚人"
-  },
-  "tideCrab": {
-    "name": "裂け目のカニ"
-  },
-  "tideSentry": {
-    "name": "引き潮の番人"
-  },
-  "tideSpirit": {
-    "name": "潮穴の精霊"
-  },
-  "deepTideLord": {
-    "name": "深潮の領主"
-  },
-  "tidePillar": {
-    "name": "潮の柱"
-  },
-  "attribute": {
-    "element": {
-      "neutral": "無",
-      "water": "水",
-      "earth": "地",
-      "fire": "火",
-      "wind": "風",
-      "poison": "毒",
-      "holy": "聖",
-      "shadow": "影",
-      "ghost": "念",
-      "undead": "不死"
-    },
-    "race": {
-      "formless": "無形",
-      "undead": "不死",
-      "brute": "動物",
-      "plant": "植物",
-      "insect": "昆虫",
-      "fish": "魚貝",
-      "demon": "悪魔",
-      "demihuman": "人間",
-      "angel": "天使",
-      "dragon": "竜"
-    },
-    "size": {
-      "small": "小型",
-      "medium": "中型",
-      "large": "大型"
-    }
   }
 }

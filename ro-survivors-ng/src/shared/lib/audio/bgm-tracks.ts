@@ -1,6 +1,6 @@
 import type { BgmId } from './types';
 
-/** 原作 `assets/bgm/` 的 13 首 BGM 清單。 */
+/** 原作 `assets/bgm/` 的 15 首 BGM 清單，含 1.4 的獸人村與迷宮。 */
 export const BGM_IDS: readonly BgmId[] = [
   'title',
   'prontera',
@@ -10,7 +10,9 @@ export const BGM_IDS: readonly BgmId[] = [
   'endless',
   'geffen',
   'glast',
+  'labyrinth',
   'louyang',
+  'orc_village',
   'payon',
   'payon_cave',
   'sewer',

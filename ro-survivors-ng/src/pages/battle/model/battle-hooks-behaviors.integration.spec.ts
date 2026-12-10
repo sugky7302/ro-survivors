@@ -306,7 +306,8 @@ describe('模擬器整合測試：天賦鉤子（cast / damageMult / kill / burn
   });
 
   it.each([
-    { defId: 'orc_archer', sound: 'skel_archer_attack', phase: 'release', hitSound: 'hit_arrow' },
+    // 第 403 批：獸人弓箭手改用原作 1.4 的弓箭音效。
+    { defId: 'orc_archer', sound: 'orc_village_orc_archer_attack', phase: 'release', hitSound: 'hit_arrow' },
     { defId: 'cruiser', sound: 'skel_archer_attack', phase: 'release' },
     { defId: 'gazeti', sound: 'hydra_attack', phase: 'windup' },
     { defId: 'skel_archer', sound: 'skel_archer_attack', phase: 'windup' },
@@ -345,7 +346,7 @@ describe('模擬器整合測試：天賦鉤子（cast / damageMult / kill / burn
 
     for (let i = 0; i < 18; i++) sim.step(50, { moveX: 0, moveY: 0 });
     expect(sim.getState().projectiles.some((p) => p.skillId === 'mob_orc_archer')).toBe(true);
-    expect(sim.drainEvents()).toContainEqual({ type: 'sfx', sound: 'skel_archer_attack', volume: 0.3, limit: 3 });
+    expect(sim.drainEvents()).toContainEqual({ type: 'sfx', sound: 'orc_village_orc_archer_attack', volume: 0.3, limit: 3 });
     sim.moveStoryPlayer(1200, 1390);
     for (let i = 0; i < 20; i++) sim.step(50, { moveX: 0, moveY: 0 });
     expect(sim.drainEvents().some((e) => e.type === 'sfx' && e.sound === 'hit_arrow')).toBe(false);

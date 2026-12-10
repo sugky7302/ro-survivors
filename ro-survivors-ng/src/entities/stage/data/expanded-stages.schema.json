@@ -338,7 +338,9 @@
               "endless",
               "geffen",
               "glast",
+              "labyrinth",
               "louyang",
+              "orc_village",
               "payon",
               "payon_cave",
               "sewer",
@@ -433,6 +435,49 @@
             "additionalProperties": false
           },
           "waves": {
+            "readOnly": true,
+            "type": "array",
+            "items": {
+              "readOnly": true,
+              "type": "object",
+              "properties": {
+                "from": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "to": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "pool": {
+                  "readOnly": true,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "perSecond": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "maxAlive": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "from",
+                "to",
+                "pool",
+                "perSecond",
+                "maxAlive"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nativeWaves": {
             "readOnly": true,
             "type": "array",
             "items": {

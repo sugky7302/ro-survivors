@@ -109,6 +109,8 @@ export interface LocalTowerReplay {
   readonly earlyExpRules?: 1;
   /** 本局一般生成從整關怪物聯集抽（原作 mixPool）。缺少欄位時沿用逐波怪物池。 */
   readonly stageMixPoolRules?: 1;
+  /** 錄製時使用 1.4 原作遭遇。缺少欄位時重播走既有波次。 */
+  readonly nativeEncounterRules?: 1;
   /** 本局套用原作怪物縮放（`g.damage` 爬升、`mobHp`、`mobAtk`）。缺少欄位時沿用滿值傷害。 */
   readonly monsterScalingRules?: 1;
   /** 1.4.0 單機技能平衡版本，舊重播省略。 */

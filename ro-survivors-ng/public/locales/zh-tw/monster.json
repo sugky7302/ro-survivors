@@ -17,6 +17,37 @@
   "argos": {
     "name": "毒蜘蛛"
   },
+  "attribute": {
+    "element": {
+      "neutral": "無屬性",
+      "water": "水",
+      "earth": "地",
+      "fire": "火",
+      "wind": "風",
+      "poison": "毒",
+      "holy": "神聖",
+      "shadow": "暗影",
+      "ghost": "念",
+      "undead": "不死"
+    },
+    "race": {
+      "formless": "無形",
+      "undead": "不死",
+      "brute": "動物",
+      "plant": "植物",
+      "insect": "昆蟲",
+      "fish": "魚貝",
+      "demon": "惡魔",
+      "demihuman": "人形",
+      "angel": "天使",
+      "dragon": "龍族"
+    },
+    "size": {
+      "small": "小型",
+      "medium": "中型",
+      "large": "大型"
+    }
+  },
   "babyDesertWolf": {
     "name": "沙漠幼狼"
   },
@@ -79,6 +110,9 @@
   },
   "darkSnakeLord": {
     "name": "蛇王"
+  },
+  "deepTideLord": {
+    "name": "深潮領主"
   },
   "deviace": {
     "name": "狄奧斯"
@@ -278,6 +312,9 @@
   "mandragora": {
     "name": "曼陀蘿魔花"
   },
+  "mantis": {
+    "name": "螳螂"
+  },
   "marina": {
     "name": "水母"
   },
@@ -427,6 +464,9 @@
     "name": "彈簧兔",
     "announcementName": "彈簧兔"
   },
+  "stemWorm": {
+    "name": "灰森靈"
+  },
   "stoneShooter": {
     "name": "石砲火樹"
   },
@@ -474,6 +514,36 @@
   "thiefBugFemale": {
     "name": "母盜蟲"
   },
+  "tideArmoredMerman": {
+    "name": "重裝魚人"
+  },
+  "tideCrab": {
+    "name": "裂口甲蟹"
+  },
+  "tideHydra": {
+    "name": "裂口海葵"
+  },
+  "tideMerman": {
+    "name": "潮巡魚人"
+  },
+  "tideObeaune": {
+    "name": "裂口人魚"
+  },
+  "tidePhen": {
+    "name": "異變魚"
+  },
+  "tidePillar": {
+    "name": "潮柱"
+  },
+  "tideSentry": {
+    "name": "回潮哨衛"
+  },
+  "tideSpirit": {
+    "name": "潮穴聚靈"
+  },
+  "tideTentacle": {
+    "name": "浮游觸手"
+  },
   "toad": {
     "name": "蛙王"
   },
@@ -509,69 +579,5 @@
   },
   "zombie": {
     "name": "腐屍"
-  },
-  "tideHydra": {
-    "name": "裂口海葵"
-  },
-  "tidePhen": {
-    "name": "異變魚"
-  },
-  "tideObeaune": {
-    "name": "裂口人魚"
-  },
-  "tideMerman": {
-    "name": "潮巡魚人"
-  },
-  "tideTentacle": {
-    "name": "浮游觸手"
-  },
-  "tideArmoredMerman": {
-    "name": "重裝魚人"
-  },
-  "tideCrab": {
-    "name": "裂口甲蟹"
-  },
-  "tideSentry": {
-    "name": "回潮哨衛"
-  },
-  "tideSpirit": {
-    "name": "潮穴聚靈"
-  },
-  "deepTideLord": {
-    "name": "深潮領主"
-  },
-  "tidePillar": {
-    "name": "潮柱"
-  },
-  "attribute": {
-    "element": {
-      "neutral": "無屬性",
-      "water": "水",
-      "earth": "地",
-      "fire": "火",
-      "wind": "風",
-      "poison": "毒",
-      "holy": "神聖",
-      "shadow": "暗影",
-      "ghost": "念",
-      "undead": "不死"
-    },
-    "race": {
-      "formless": "無形",
-      "undead": "不死",
-      "brute": "動物",
-      "plant": "植物",
-      "insect": "昆蟲",
-      "fish": "魚貝",
-      "demon": "惡魔",
-      "demihuman": "人形",
-      "angel": "天使",
-      "dragon": "龍族"
-    },
-    "size": {
-      "small": "小型",
-      "medium": "中型",
-      "large": "大型"
-    }
   }
 }

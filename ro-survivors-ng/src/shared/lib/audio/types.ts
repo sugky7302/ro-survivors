@@ -22,7 +22,7 @@ export interface AudioConfig {
   muteHidden: boolean;
 }
 
-/** 13 首 BGM（原作 `assets/bgm/`）。 */
+/** 15 首 BGM（原作 `assets/bgm/`，含 1.4 新增的獸人村與迷宮）。 */
 export const BgmId = {
   Title: 'title',
   Prontera: 'prontera',
@@ -32,7 +32,9 @@ export const BgmId = {
   Endless: 'endless',
   Geffen: 'geffen',
   Glast: 'glast',
+  Labyrinth: 'labyrinth',
   Louyang: 'louyang',
+  OrcVillage: 'orc_village',
   Payon: 'payon',
   PayonCave: 'payon_cave',
   Sewer: 'sewer',

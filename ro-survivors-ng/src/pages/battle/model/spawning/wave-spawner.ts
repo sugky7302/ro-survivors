@@ -230,7 +230,7 @@ export interface WaveSpawnerState {
  */
 export function resolveStageScript(
   stageId: string, expandedContent = false, mixPoolRules = true, monsterScalingRules = true,
-  stageRampRules = false, arenaChallengeRules = false,
+  stageRampRules = false, arenaChallengeRules = false, nativeEncounterRules = false,
 ): ResolvedStageScript {
   const stage = getStageById(stageId, expandedContent);
   const special = stage ? undefined : getSpecialStageById(stageId);
@@ -251,8 +251,11 @@ export function resolveStageScript(
   const rawMonsters = stage?.monsters ?? special?.monsters ?? ['poring', 'lunatic', 'fabre'];
   const defaultPool = rawMonsters.length > 0 ? rawMonsters : ['poring'];
 
+  // 1.4 的原作遭遇：迷宮與獸人村改抽原生物種組合。舊續玩與重播沒有旗標時維持既有波次。
+  const nativeWaves = nativeEncounterRules ? stage?.nativeWaves : undefined;
   const waves: readonly StageWaveDefinition[] =
-    (stage?.waves && stage.waves.length > 0 ? stage.waves : special?.waves) ?? [
+    (nativeWaves && nativeWaves.length > 0 ? nativeWaves
+      : stage?.waves && stage.waves.length > 0 ? stage.waves : special?.waves) ?? [
       { from: 0, to: runLengthSec, pool: defaultPool, perSecond: 1.5, maxAlive: 50 },
     ];
 

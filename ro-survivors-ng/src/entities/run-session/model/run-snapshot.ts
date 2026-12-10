@@ -70,6 +70,8 @@ export interface RunSnapshotV1 {
   readonly earlyExpRules?: 1;
   /** 本局一般生成從整關怪物聯集抽（原作 mixPool）。缺少欄位時沿用逐波怪物池。 */
   readonly stageMixPoolRules?: 1;
+  /** 本局使用 1.4 原作遭遇（獸人村、迷宮原生物種組合）。舊快照省略時沿用既有波次。 */
+  readonly nativeEncounterRules?: 1;
   /** 本局套用原作怪物縮放（`g.damage` 爬升、`mobHp`、`mobAtk`）。缺少欄位時沿用滿值傷害。 */
   readonly monsterScalingRules?: 1;
   /** 本局投射物目標數為同時瞄準的不同敵人數（原作 `Gt.fire`）。缺少欄位時沿用單一瞄準。 */

@@ -411,7 +411,8 @@
       "damage": 18,
       "exp": 9,
       "radius": 18,
-      "tier": "normal"
+      "tier": "normal",
+      "deathSound": "orc_skeleton_die"
     },
     {
       "id": "ghostring",
@@ -1280,7 +1281,10 @@
       "damage": 36,
       "exp": 20,
       "radius": 20,
-      "tier": "normal"
+      "tier": "normal",
+      "attackSound": "orc_village_ork_warrior_breath",
+      "hurtSound": "orc_village_ork_warrior_damage",
+      "deathSound": "orc_village_ork_warrior_die1"
     },
     {
       "id": "orc_lady",
@@ -1291,7 +1295,10 @@
       "damage": 34,
       "exp": 20,
       "radius": 17,
-      "tier": "normal"
+      "tier": "normal",
+      "attackSound": "labyrinth_chocho_attack",
+      "hurtSound": "labyrinth_chocho_damage",
+      "deathSound": "labyrinth_chocho_die"
     },
     {
       "id": "high_orc",

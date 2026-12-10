@@ -90,6 +90,8 @@ export const stageDefinitionSchema = common.extend({
   jobExp: z.number().nonnegative().optional(),
   mvp: boss,
   waves: z.array(wave).readonly().optional(),
+  /** 1.4 原作遭遇（獸人村、迷宮）；只有新局以 `nativeEncounterRules` 啟用。 */
+  nativeWaves: z.array(wave).readonly().optional(),
 }).readonly();
 const specialStage = common.extend({
   mvp: boss.nullable(),

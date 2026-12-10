@@ -20,7 +20,8 @@ import type { BattleEvent, BattleInitConfig, BattleSimulator } from './battle-st
 
 /** 新局 mixPool 下可能出現的怪物聯集；沒有 mixPool 時退回所有波次池。 */
 function scriptMixPool(stageId: string): ReadonlySet<string> {
-  const script = resolveStageScript(stageId, true);
+  // 新局預設啟用 1.4 原作遭遇。
+  const script = resolveStageScript(stageId, true, true, true, true, false, true);
   return new Set(script.mixPool ?? script.waves.flatMap((wave) => wave.pool));
 }
 
@@ -105,7 +106,7 @@ describe('E6-2 普隆德拉迷宮與巴風特遠征', () => {
     expect(stage.levels).toBe('51–60');
     expect(stage.map).toBe('prt_maze02');
     expect(stage.spawnCell).toEqual([85, 127]);
-    expect(stageBgmId(stageId)).toBe('payon');
+    expect(stageBgmId(stageId)).toBe('labyrinth');
 
     // 新增迷宮怪物的 RO 屬性與擴充精靈路徑
     for (const id of ['hunter_fly', 'killer_mantis', 'baphomet_jr'] as const) {
@@ -115,7 +116,7 @@ describe('E6-2 普隆德拉迷宮與巴風特遠征', () => {
       expect(resolveManifestSpritePath({ sprites: {} } as never, id)).toBe(`../expansion/sprites/${id}.json`);
     }
     expect(resolveManifestMapUrl({ maps: {} } as never, 'prt_maze02')).toBe('assets/../expansion/maps/prt_maze02/map.json');
-    expect(resolveStageBannerUrl('maze')).toBe('assets/../expansion/stages/maze.jpg');
+    expect(resolveStageBannerUrl('maze')).toBe('assets/stages/labyrinth.jpg');
 
     // 四種語系（zh-TW / en / es / ja）皆完整顯示關卡與新怪物名稱
     TestBed.resetTestingModule();

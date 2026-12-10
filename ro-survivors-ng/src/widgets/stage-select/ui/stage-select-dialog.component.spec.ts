@@ -139,7 +139,7 @@ it('原生金字塔保留解鎖門檻，後續四關使用擴充標籤', async (
   const mazeCard = root.querySelector('[data-stage="maze"]')!;
   expect(mazeCard.querySelector('.stg-expanded')?.textContent?.trim()).toBe('擴充');
   click('[data-stage="maze"]');
-  expect(root.querySelector<HTMLImageElement>('.banner-box img')?.getAttribute('src')).toBe('assets/../expansion/stages/maze.jpg');
+  expect(root.querySelector<HTMLImageElement>('.banner-box img')?.getAttribute('src')).toBe('assets/stages/labyrinth.jpg');
   expect(root.querySelector('.req-strip')?.textContent).toContain('俄塞里斯');
   expect(root.querySelector('.req-strip')?.textContent).not.toContain('Osiris');
   expect(root.querySelector('.stg-bosses')?.textContent).toContain('巴風特');
@@ -152,7 +152,7 @@ it('原生金字塔保留解鎖門檻，後續四關使用擴充標籤', async (
   const orcCard = root.querySelector('[data-stage="orc_village"]')!;
   expect(orcCard.querySelector('.stg-expanded')?.textContent?.trim()).toBe('擴充');
   click('[data-stage="orc_village"]');
-  expect(root.querySelector<HTMLImageElement>('.banner-box img')?.getAttribute('src')).toBe('assets/../expansion/stages/orcs.jpg');
+  expect(root.querySelector<HTMLImageElement>('.banner-box img')?.getAttribute('src')).toBe('assets/stages/orc_village.jpg');
   expect(root.querySelector('.req-strip')?.textContent).toContain('巴風特');
   expect(root.querySelector('.req-strip')?.textContent).not.toContain('Baphomet');
   expect(root.querySelector('.stg-bosses')?.textContent).toContain('獸人戰士長');

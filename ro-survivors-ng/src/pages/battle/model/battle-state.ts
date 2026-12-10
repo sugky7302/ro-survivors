@@ -995,6 +995,8 @@ export interface BattleState {
   readonly earlyExpRules?: true;
   /** 本局一般生成與獸潮從整關怪物聯集抽（原作 mixPool）。舊快照和舊重播省略。 */
   readonly stageMixPoolRules?: true;
+  /** 本局使用 1.4 原作遭遇（獸人村、迷宮的原生物種組合）。舊快照省略。 */
+  readonly nativeEncounterRules?: true;
   /** 本局套用原作怪物縮放（`g.damage` 爬升、`mobHp`、`mobAtk`）。舊快照和舊重播省略。 */
   readonly monsterScalingRules?: true;
   /** 本局投射物目標數為同時瞄準的不同敵人數（原作 `Gt.fire`）。舊快照和舊重播省略。 */
@@ -1131,6 +1133,8 @@ export interface BattleInitConfig {
   readonly earlyExpRules?: boolean;
   /** 舊續玩與舊重播指定 false，沿用逐波怪物池。 */
   readonly stageMixPoolRules?: boolean;
+  /** 新局使用 1.4 原作遭遇；舊續玩與重播為 false。 */
+  readonly nativeEncounterRules?: boolean;
   /** 新局套用原作的怪物縮放（`g.damage` 爬升、`mobHp`、`mobAtk`）；舊續玩與舊重播為 false。 */
   readonly monsterScalingRules?: boolean;
   /** 新局：投射物目標數＝同時瞄準的不同敵人數；舊續玩與舊重播為 false。 */

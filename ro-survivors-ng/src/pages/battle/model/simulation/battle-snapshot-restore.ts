@@ -87,6 +87,7 @@ export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV
     skillPoolRules: snap.skillPoolRules === 1,
     earlyExpRules: snap.earlyExpRules === 1,
     stageMixPoolRules: snap.stageMixPoolRules === 1,
+    nativeEncounterRules: snap.nativeEncounterRules === 1,
     monsterScalingRules: snap.monsterScalingRules === 1,
     projectileTargetsRules: snap.projectileTargetsRules === 1,
     multiTargetRules: snap.multiTargetRules === 1,

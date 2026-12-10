@@ -14,7 +14,7 @@
         85,
         127
       ],
-      "bgm": "payon",
+      "bgm": "labyrinth",
       "runLength": 600,
       "jobCap": 20,
       "gemExp": 1,
@@ -106,7 +106,83 @@
       ],
       "name": "stage.maze.name",
       "place": "stage.maze.place",
-      "description": "stage.maze.description"
+      "description": "stage.maze.description",
+      "nativeWaves": [
+        {
+          "from": 0,
+          "to": 75,
+          "pool": [
+            "stem_worm",
+            "side_winder",
+            "hunter_fly"
+          ],
+          "perSecond": 1.5,
+          "maxAlive": 32
+        },
+        {
+          "from": 75,
+          "to": 150,
+          "pool": [
+            "stem_worm",
+            "side_winder",
+            "hunter_fly",
+            "mantis"
+          ],
+          "perSecond": 2.5,
+          "maxAlive": 52
+        },
+        {
+          "from": 150,
+          "to": 275,
+          "pool": [
+            "hunter_fly",
+            "mantis",
+            "side_winder",
+            "killer_mantis"
+          ],
+          "perSecond": 2.5,
+          "maxAlive": 52
+        },
+        {
+          "from": 275,
+          "to": 400,
+          "pool": [
+            "mantis",
+            "killer_mantis",
+            "hunter_fly",
+            "side_winder",
+            "baphomet_jr"
+          ],
+          "perSecond": 3.4,
+          "maxAlive": 72
+        },
+        {
+          "from": 400,
+          "to": 500,
+          "pool": [
+            "killer_mantis",
+            "mantis",
+            "side_winder",
+            "baphomet_jr",
+            "hunter_fly"
+          ],
+          "perSecond": 4.2,
+          "maxAlive": 88
+        },
+        {
+          "from": 500,
+          "to": 600,
+          "pool": [
+            "killer_mantis",
+            "mantis",
+            "baphomet_jr",
+            "hunter_fly",
+            "side_winder"
+          ],
+          "perSecond": 4.2,
+          "maxAlive": 88
+        }
+      ]
     },
     {
       "id": "orc_village",
@@ -120,7 +196,7 @@
         200,
         216
       ],
-      "bgm": "geffen",
+      "bgm": "orc_village",
       "runLength": 600,
       "jobCap": 20,
       "gemExp": 1,
@@ -202,7 +278,82 @@
       ],
       "name": "stage.orcVillage.name",
       "place": "stage.orcVillage.place",
-      "description": "stage.orcVillage.description"
+      "description": "stage.orcVillage.description",
+      "nativeWaves": [
+        {
+          "from": 0,
+          "to": 75,
+          "pool": [
+            "orc_warrior",
+            "orc_lady",
+            "orc_baby"
+          ],
+          "perSecond": 1.6,
+          "maxAlive": 34
+        },
+        {
+          "from": 75,
+          "to": 150,
+          "pool": [
+            "orc_warrior",
+            "orc_lady",
+            "orc_archer",
+            "orc_skeleton"
+          ],
+          "perSecond": 2.6,
+          "maxAlive": 54
+        },
+        {
+          "from": 150,
+          "to": 275,
+          "pool": [
+            "orc_warrior",
+            "orc_lady",
+            "orc_skeleton",
+            "orc_archer"
+          ],
+          "perSecond": 2.6,
+          "maxAlive": 54
+        },
+        {
+          "from": 275,
+          "to": 400,
+          "pool": [
+            "orc_warrior",
+            "orc_lady",
+            "orc_archer",
+            "orc_skeleton",
+            "orc_baby"
+          ],
+          "perSecond": 3.6,
+          "maxAlive": 75
+        },
+        {
+          "from": 400,
+          "to": 500,
+          "pool": [
+            "orc_warrior",
+            "orc_lady",
+            "orc_skeleton",
+            "orc_archer",
+            "orc_baby"
+          ],
+          "perSecond": 4.4,
+          "maxAlive": 90
+        },
+        {
+          "from": 500,
+          "to": 600,
+          "pool": [
+            "orc_warrior",
+            "orc_lady",
+            "orc_skeleton",
+            "orc_archer"
+          ],
+          "perSecond": 4.4,
+          "maxAlive": 90
+        }
+      ]
     },
     {
       "id": "toy_factory",

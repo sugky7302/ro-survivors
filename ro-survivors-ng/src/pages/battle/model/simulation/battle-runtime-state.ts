@@ -319,6 +319,8 @@ export class BattleRuntimeState {
   overflowRules = true;
   /** 新局一般生成從整關怪物聯集抽（原作 mixPool）；舊續玩與舊重播缺少旗標時沿用逐波怪物池。 */
   stageMixPoolRules = true;
+  /** 新局：獸人村與迷宮改抽原作遭遇。 */
+  nativeEncounterRules = false;
   /** 新局套用原作怪物縮放；舊續玩與舊重播缺少旗標時沿用滿值傷害。 */
   monsterScalingRules = true;
   /** 新局：投射物目標數＝同時瞄準的不同敵人數（原作 `Gt.fire`）。 */

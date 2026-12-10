@@ -14,8 +14,9 @@ const expansionMapPaths: ReadonlyMap<string, string> = new Map([
   ['xmas', '../expansion/maps/xmas/map.json'],
 ]);
 const expansionStageBannerPaths: ReadonlyMap<string, string> = new Map([
-  ['maze', '../expansion/stages/maze.jpg'],
-  ['orc_village', '../expansion/stages/orcs.jpg'],
+  // 1.4：迷宮與獸人村改用原作的關卡封面。
+  ['maze', 'stages/labyrinth.jpg'],
+  ['orc_village', 'stages/orc_village.jpg'],
   ['toy_factory', '../expansion/stages/xmas.jpg'],
   ['deep_tide_rift', 'stages/byalan.jpg'],
 ]);
@@ -27,10 +28,13 @@ const expansionSpriteIds = new Set([
 const expansionSpriteOverrides = new Set([
   'side_winder', 'baphomet_jr', 'hunter_fly', 'killer_mantis', 'orc_baby', 'orc_archer',
 ]);
+/** 1.4 原生怪物直接沿用原作 `assets/sprites/labyrinth/` 的圖集，不再另存一份。 */
+const nativeLabyrinthSprites = new Set(['stem_worm', 'mantis']);
 const expansionCardIds = new Set([4071, 4116, 4126, 4188, 4318, 4324, 4340, 4375]);
 
 /** 取得精靈描述檔路徑。迷宮森林與獸人村的擴充精靈保留既有圖集與動作設定。 */
 export function resolveManifestSpritePath(manifest: AssetManifest, spriteId: string): string | undefined {
+  if (nativeLabyrinthSprites.has(spriteId)) return `sprites/labyrinth/${spriteId}.json`;
   if (expansionSpriteOverrides.has(spriteId)) return `../expansion/sprites/${spriteId}.json`;
   return manifest.sprites[spriteId]
     ?? (expansionSpriteIds.has(spriteId) ? '../expansion/sprites/' + spriteId + '.json' : undefined);

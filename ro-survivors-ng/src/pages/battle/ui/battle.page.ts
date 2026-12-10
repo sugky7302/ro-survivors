@@ -726,6 +726,10 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       const stageMixPoolRules = replay
         ? replay.stageMixPoolRules === 1
         : resume && snapshot ? snapshot.stageMixPoolRules === 1 : true;
+      // 1.4 原作遭遇（獸人村、迷宮）；舊續玩與舊重播沒有旗標時沿用既有波次。
+      const nativeEncounterRules = replay
+        ? replay.nativeEncounterRules === 1
+        : resume && snapshot ? snapshot.nativeEncounterRules === 1 : true;
       // 新局套用原作怪物縮放；舊續玩與舊重播缺少旗標時沿用滿值傷害。
       const monsterScalingRules = replay
         ? replay.monsterScalingRules === 1
@@ -743,7 +747,9 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       const skillAtomsRules = replay
         ? replay.skillAtomsRules ?? false
         : resume && snapshot ? snapshot.skillAtomsRules ?? false : true;
-      const script = resolveStageScript(stageId, expandedContent, stageMixPoolRules, monsterScalingRules, stageRampRules);
+      // 追加挑戰名單只影響特殊副本的生成內容，這裡只需要地圖與波次骨架。
+      const script = resolveStageScript(stageId, expandedContent, stageMixPoolRules, monsterScalingRules, stageRampRules,
+        false, nativeEncounterRules);
       const mapId = isStoryId(stageId) ? STORY_MAPS[stageId] : script.mapId;
       this.mapId = mapId;
       const mapUrl = resolveManifestMapUrl(manifest, mapId);
@@ -843,7 +849,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         seed: this.recordSeed,
       };
       this.baseInitConfig = {
-        ...baseInit, stageMixPoolRules, monsterScalingRules, stageRampRules, projectileTargetsRules, multiTargetRules, skillAtomsRules,
+        ...baseInit, stageMixPoolRules, nativeEncounterRules, monsterScalingRules, stageRampRules, projectileTargetsRules, multiTargetRules, skillAtomsRules,
         ...(this.debugEvents && { debugEvents: true }),
       };
       this.simulator = createBattleSimulator();
@@ -2514,6 +2520,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
           ...(this.state?.skillPoolRules && { skillPoolRules: 1 as const }),
           ...(this.state?.earlyExpRules && { earlyExpRules: 1 as const }),
           ...(this.state?.stageMixPoolRules && { stageMixPoolRules: 1 as const }),
+          ...(this.state?.nativeEncounterRules && { nativeEncounterRules: 1 as const }),
           ...(this.state?.monsterScalingRules && { monsterScalingRules: 1 as const }),
           ...(this.state?.projectileTargetsRules && { projectileTargetsRules: 1 as const }),
           ...(this.state?.multiTargetRules && { multiTargetRules: 1 as const }),

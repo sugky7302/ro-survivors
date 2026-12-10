@@ -37,7 +37,7 @@ type BattleStateView = Pick<BattleSimulationContext,
   | 'phase' | 'pickups' | 'playerStatusImmunityMs' | 'playerStatuses' | 'playerVx' | 'playerVy'
   | 'playerX' | 'playerY' | 'projectileTargetsRules' | 'projectiles' | 'revivesUsed' | 'shield'
   | 'skillAtomsRules' | 'skillLevelAffixRules' | 'skills' | 'soulCharge' | 'soulChargeAppliedAtMs'
-  | 'stageMixPoolRules' | 'stageRampRules' | 'stats' | 'storyActor' | 'summary' | 'toItemKeyedRunItems'
+  | 'stageMixPoolRules' | 'nativeEncounterRules' | 'stageRampRules' | 'stats' | 'storyActor' | 'summary' | 'toItemKeyedRunItems'
   | 'toPublicRunItemSlots' | 'vendingMachines' | 'waveState' | 'yggdrasilBrewUsed' | 'zeny' | 'zeroDamageSkillRules'
   | 'zones'
 >;
@@ -156,6 +156,7 @@ export function getState(this: BattleStateView): BattleState {
     ...(this.config.skillPoolRules !== false && { skillPoolRules: true as const }),
     ...(this.config.earlyExpRules !== false && { earlyExpRules: true as const }),
     ...(this.stageMixPoolRules && { stageMixPoolRules: true as const }),
+    ...(this.nativeEncounterRules && { nativeEncounterRules: true as const }),
     ...(this.monsterScalingRules && { monsterScalingRules: true as const }),
     ...(this.projectileTargetsRules && { projectileTargetsRules: true as const }),
     ...(this.multiTargetRules && { multiTargetRules: true as const }),

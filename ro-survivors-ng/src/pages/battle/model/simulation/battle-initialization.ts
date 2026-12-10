@@ -44,7 +44,7 @@ type BattleInitialization = Pick<BattleSimulationContext,
   | 'projectiles' | 'provokedUntil' | 'recomputeStats' | 'regen5TimerSec' | 'revivesUsed' | 'rng'
   | 'runItemSlots' | 'ruwachHealCount' | 'ruwachHealUntil' | 'scheduled' | 'secondJobSkillRules'
   | 'seed' | 'shield' | 'skillAtomsRules' | 'skillDeityPending' | 'skillLevelAffixRules' | 'skillSlots'
-  | 'skills' | 'soulCharge' | 'soulChargeAppliedAtMs' | 'stageMixPoolRules' | 'stageRampRules'
+  | 'skills' | 'soulCharge' | 'soulChargeAppliedAtMs' | 'stageMixPoolRules' | 'nativeEncounterRules' | 'stageRampRules'
   | 'stats' | 'stillTimeSec' | 'storyActor' | 'summary' | 'vending' | 'vendingMachines' | 'victoryGraceMs'
   | 'waveState' | 'yggdrasil' | 'yggdrasilBrewUsed' | 'zeny' | 'zeroDamageSkillRules' | 'zones'
 >;
@@ -85,6 +85,7 @@ export function init(this: BattleInitialization, config: BattleInitConfig): Batt
   this.cheat = undefined;
   this.overflowRules = config.overflowRules !== false;
   this.stageMixPoolRules = config.stageMixPoolRules !== false;
+  this.nativeEncounterRules = config.nativeEncounterRules !== false;
   this.monsterScalingRules = config.monsterScalingRules !== false;
   this.projectileTargetsRules = config.projectileTargetsRules !== false;
   this.multiTargetRules = config.multiTargetRules !== false;
@@ -109,7 +110,7 @@ export function init(this: BattleInitialization, config: BattleInitConfig): Batt
 
   // 模擬器自行解析腳本時也要帶入版本旗標，否則舊續玩與舊重播會拿到 mixPool。
   const script = resolveStageScript(config.stageId, this.expandedContent, this.stageMixPoolRules, this.monsterScalingRules,
-    this.stageRampRules, config.arenaChallengeRules !== false);
+    this.stageRampRules, config.arenaChallengeRules !== false, this.nativeEncounterRules);
   this.secondJobSkillRules = config.secondJobSkillRules !== false && this.expandedContent &&
     !config.isStory && config.stageId !== 'endless' && !script.isArena;
   const baseMobScale = config.standaloneBalanceRules && !config.isStory && !script.isArena && config.stageId !== 'endless'

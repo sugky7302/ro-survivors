@@ -30,7 +30,7 @@ type BattleSnapshotWrite = Pick<BattleSimulationContext,
   | 'pendingPicker' | 'perksLeft' | 'phase' | 'pickups' | 'playerStatusImmunityMs' | 'playerStatuses'
   | 'playerX' | 'playerY' | 'projectileTargetsRules' | 'projectiles' | 'revivesUsed' | 'rng'
   | 'runItemSlots' | 'scheduled' | 'secondJobSkillRules' | 'seed' | 'shield' | 'skillAtomsRules'
-  | 'skillDeityPending' | 'skillLevelAffixRules' | 'skillSlots' | 'skills' | 'soulCharge' | 'stageMixPoolRules'
+  | 'skillDeityPending' | 'skillLevelAffixRules' | 'skillSlots' | 'skills' | 'soulCharge' | 'stageMixPoolRules' | 'nativeEncounterRules'
   | 'stageRampRules' | 'waveState' | 'yggdrasilBrewUsed' | 'zeny' | 'zeroDamageSkillRules' | 'zones'
 >;
 
@@ -103,6 +103,7 @@ export function toSnapshot(this: BattleSnapshotWrite, savedAt = Date.now()): Run
       ...(this.config.skillPoolRules !== false && { skillPoolRules: 1 as const }),
       ...(this.config.earlyExpRules !== false && { earlyExpRules: 1 as const }),
       ...(this.stageMixPoolRules && { stageMixPoolRules: 1 as const }),
+      ...(this.nativeEncounterRules && { nativeEncounterRules: 1 as const }),
       ...(this.monsterScalingRules && { monsterScalingRules: 1 as const }),
       ...(this.projectileTargetsRules && { projectileTargetsRules: 1 as const }),
       ...(this.multiTargetRules && { multiTargetRules: 1 as const }),

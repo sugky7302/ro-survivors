@@ -163,6 +163,7 @@ export function parseLocalTowerReplays(raw: string | null): readonly LocalTowerR
         ...(item['skillPoolRules'] === 1 ? { skillPoolRules: 1 } : {}),
         ...(item['earlyExpRules'] === 1 ? { earlyExpRules: 1 } : {}),
         ...(item['stageMixPoolRules'] === 1 ? { stageMixPoolRules: 1 } : {}),
+        ...(item['nativeEncounterRules'] === 1 ? { nativeEncounterRules: 1 } : {}),
         ...(item['monsterScalingRules'] === 1 ? { monsterScalingRules: 1 } : {}),
         ...(item['standaloneBalanceRules'] === 1 ? { standaloneBalanceRules: 1 } : {}),
         ...(item['expansionGearRules'] === 1 ? { expansionGearRules: 1 } : {}),

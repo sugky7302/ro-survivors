@@ -92,8 +92,8 @@
     "source": "src/entities/stage/data/expanded-stages.data.json",
     "field": "stages",
     "mode": "numbers",
-    "count": 125,
-    "sha256": "1ec89c79565c508945b6eba5a8a56e7518415d266e1207710aa52087282a4263"
+    "count": 173,
+    "sha256": "470609bb151197ada02c4070efb8898d492663f68e69dba3ae9b244ba9aed5e6"
   },
   {
     "id": "tower.catalog",
@@ -180,8 +180,8 @@
     "source": "src/entities/monster/data/expanded-monsters.data.json",
     "field": "monsters",
     "mode": "numbers",
-    "count": 214,
-    "sha256": "f2ce32fa55b476de9b77b9f06f5915dea1a601a88c33cd27801e3aff2d3d1d24"
+    "count": 226,
+    "sha256": "6597623f0438e6a7f8ce16ecaeb29fbc359def1f16a1e6c667c1bcfeb69a9647"
   },
   {
     "id": "monster.expandedAttributes",

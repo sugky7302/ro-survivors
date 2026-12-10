@@ -33,7 +33,24 @@
       "damage": 64,
       "exp": 32,
       "radius": 16,
-      "tier": "normal"
+      "tier": "normal",
+      "attackSound": "labyrinth_anacondaq_attack",
+      "hurtSound": "labyrinth_anacondaq_damage",
+      "deathSound": "labyrinth_anacondaq_die"
+    },
+    {
+      "id": "stem_worm",
+      "name": "monster.stemWorm.name",
+      "level": 47,
+      "hp": 9600,
+      "speed": 55,
+      "damage": 60,
+      "exp": 29,
+      "radius": 20,
+      "tier": "normal",
+      "attackSound": "labyrinth_worm_tail_attack",
+      "hurtSound": "labyrinth_worm_tail_damage",
+      "deathSound": "labyrinth_worm_tail_die"
     },
     {
       "id": "hunter_fly",
@@ -47,6 +64,20 @@
       "tier": "normal"
     },
     {
+      "id": "mantis",
+      "name": "monster.mantis.name",
+      "level": 53,
+      "hp": 13000,
+      "speed": 130,
+      "damage": 70,
+      "exp": 36,
+      "radius": 16,
+      "tier": "normal",
+      "attackSound": "labyrinth_mantis_attack",
+      "hurtSound": "labyrinth_monster_insect",
+      "deathSound": "labyrinth_mantis_die"
+    },
+    {
       "id": "killer_mantis",
       "name": "monster.killerMantis.name",
       "level": 55,
@@ -55,7 +86,10 @@
       "damage": 73,
       "exp": 38,
       "radius": 18,
-      "tier": "normal"
+      "tier": "normal",
+      "attackSound": "labyrinth_mantis_attack",
+      "hurtSound": "labyrinth_monster_insect",
+      "deathSound": "labyrinth_mantis_die"
     },
     {
       "id": "baphomet_jr",
@@ -66,7 +100,10 @@
       "damage": 78,
       "exp": 41,
       "radius": 17,
-      "tier": "normal"
+      "tier": "normal",
+      "attackSound": "labyrinth_baphomet__attack",
+      "hurtSound": "labyrinth_baphomet__damage",
+      "deathSound": "labyrinth_baphomet__die"
     },
     {
       "id": "orc_baby",
@@ -77,7 +114,10 @@
       "damage": 82,
       "exp": 44,
       "radius": 15,
-      "tier": "normal"
+      "tier": "normal",
+      "attackSound": "orc_village_orc_baby_attack",
+      "hurtSound": "orc_village_orc_baby_damage",
+      "deathSound": "orc_village_orc_baby_die"
     },
     {
       "id": "orc_zombie",
@@ -109,11 +149,12 @@
         "fx": "fx_arrow",
         "arrow": 560,
         "substituteAudio": {
-          "sound": "skel_archer_attack",
+          "sound": "orc_village_orc_archer_attack",
           "phase": "release",
           "hitSound": "hit_arrow"
         }
-      }
+      },
+      "hurtSound": "orc_village_monster_woodenmail"
     },
     {
       "id": "cookie",

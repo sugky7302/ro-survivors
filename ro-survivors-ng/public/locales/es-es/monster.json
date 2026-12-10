@@ -17,6 +17,37 @@
   "argos": {
     "name": "Argos"
   },
+  "attribute": {
+    "element": {
+      "neutral": "Neutro",
+      "water": "Agua",
+      "earth": "Tierra",
+      "fire": "Fuego",
+      "wind": "Viento",
+      "poison": "Veneno",
+      "holy": "Sagrado",
+      "shadow": "Sombra",
+      "ghost": "Fantasma",
+      "undead": "No muerto"
+    },
+    "race": {
+      "formless": "Amorfo",
+      "undead": "No muerto",
+      "brute": "Bestia",
+      "plant": "Planta",
+      "insect": "Insecto",
+      "fish": "Pez",
+      "demon": "Demonio",
+      "demihuman": "Semihumano",
+      "angel": "Ángel",
+      "dragon": "Dragón"
+    },
+    "size": {
+      "small": "Pequeño",
+      "medium": "Mediano",
+      "large": "Grande"
+    }
+  },
   "babyDesertWolf": {
     "name": "Baby Desert Wolf"
   },
@@ -79,6 +110,9 @@
   },
   "darkSnakeLord": {
     "name": "Evil Snake Lord"
+  },
+  "deepTideLord": {
+    "name": "Señor de la Marea Profunda"
   },
   "deviace": {
     "name": "Deviace"
@@ -278,6 +312,9 @@
   "mandragora": {
     "name": "Mandragora"
   },
+  "mantis": {
+    "name": "Mantis"
+  },
   "marina": {
     "name": "Marina"
   },
@@ -427,6 +464,9 @@
     "name": "Spring Rabbit",
     "announcementName": "Spring Rabbit"
   },
+  "stemWorm": {
+    "name": "Stem Worm"
+  },
   "stoneShooter": {
     "name": "Stone Shooter"
   },
@@ -474,6 +514,36 @@
   "thiefBugFemale": {
     "name": "Thief Bug Female"
   },
+  "tideArmoredMerman": {
+    "name": "Tritón blindado"
+  },
+  "tideCrab": {
+    "name": "Cangrejo de la grieta"
+  },
+  "tideHydra": {
+    "name": "Hidra de la grieta"
+  },
+  "tideMerman": {
+    "name": "Tritón de marea"
+  },
+  "tideObeaune": {
+    "name": "Sirena de la grieta"
+  },
+  "tidePhen": {
+    "name": "Pez mutado"
+  },
+  "tidePillar": {
+    "name": "Pilar de marea"
+  },
+  "tideSentry": {
+    "name": "Centinela de la bajamar"
+  },
+  "tideSpirit": {
+    "name": "Espíritu de la cueva de marea"
+  },
+  "tideTentacle": {
+    "name": "Tentáculo flotante"
+  },
   "toad": {
     "name": "Toad"
   },
@@ -509,69 +579,5 @@
   },
   "zombie": {
     "name": "Zombie"
-  },
-  "tideHydra": {
-    "name": "Hidra de la grieta"
-  },
-  "tidePhen": {
-    "name": "Pez mutado"
-  },
-  "tideObeaune": {
-    "name": "Sirena de la grieta"
-  },
-  "tideMerman": {
-    "name": "Tritón de marea"
-  },
-  "tideTentacle": {
-    "name": "Tentáculo flotante"
-  },
-  "tideArmoredMerman": {
-    "name": "Tritón blindado"
-  },
-  "tideCrab": {
-    "name": "Cangrejo de la grieta"
-  },
-  "tideSentry": {
-    "name": "Centinela de la bajamar"
-  },
-  "tideSpirit": {
-    "name": "Espíritu de la cueva de marea"
-  },
-  "deepTideLord": {
-    "name": "Señor de la Marea Profunda"
-  },
-  "tidePillar": {
-    "name": "Pilar de marea"
-  },
-  "attribute": {
-    "element": {
-      "neutral": "Neutro",
-      "water": "Agua",
-      "earth": "Tierra",
-      "fire": "Fuego",
-      "wind": "Viento",
-      "poison": "Veneno",
-      "holy": "Sagrado",
-      "shadow": "Sombra",
-      "ghost": "Fantasma",
-      "undead": "No muerto"
-    },
-    "race": {
-      "formless": "Amorfo",
-      "undead": "No muerto",
-      "brute": "Bestia",
-      "plant": "Planta",
-      "insect": "Insecto",
-      "fish": "Pez",
-      "demon": "Demonio",
-      "demihuman": "Semihumano",
-      "angel": "Ángel",
-      "dragon": "Dragón"
-    },
-    "size": {
-      "small": "Pequeño",
-      "medium": "Mediano",
-      "large": "Grande"
-    }
   }
 }

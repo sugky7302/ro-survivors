@@ -17,6 +17,37 @@
   "argos": {
     "name": "Argos"
   },
+  "attribute": {
+    "element": {
+      "neutral": "Neutro",
+      "water": "Água",
+      "earth": "Terra",
+      "fire": "Fogo",
+      "wind": "Vento",
+      "poison": "Veneno",
+      "holy": "Sagrado",
+      "shadow": "Sombra",
+      "ghost": "Fantasma",
+      "undead": "Morto-vivo"
+    },
+    "race": {
+      "formless": "Amorfo",
+      "undead": "Morto-vivo",
+      "brute": "Bruto",
+      "plant": "Planta",
+      "insect": "Inseto",
+      "fish": "Peixe",
+      "demon": "Demônio",
+      "demihuman": "Humanoide",
+      "angel": "Anjo",
+      "dragon": "Dragão"
+    },
+    "size": {
+      "small": "Pequeno",
+      "medium": "Médio",
+      "large": "Grande"
+    }
+  },
   "babyDesertWolf": {
     "name": "Filhote de Lobo do Deserto"
   },
@@ -79,6 +110,9 @@
   },
   "darkSnakeLord": {
     "name": "Senhor Serpente Maligno"
+  },
+  "deepTideLord": {
+    "name": "Senhor da Maré Profunda"
   },
   "deviace": {
     "name": "Deviace"
@@ -278,6 +312,9 @@
   "mandragora": {
     "name": "Mandrágora"
   },
+  "mantis": {
+    "name": "Mantis"
+  },
   "marina": {
     "name": "Marina"
   },
@@ -427,6 +464,9 @@
     "name": "Coelho da Primavera",
     "announcementName": "Coelho da Primavera"
   },
+  "stemWorm": {
+    "name": "Stem Worm"
+  },
   "stoneShooter": {
     "name": "Atirador de Pedras"
   },
@@ -474,6 +514,36 @@
   "thiefBugFemale": {
     "name": "Besouro-Ladrão Fêmea"
   },
+  "tideArmoredMerman": {
+    "name": "Tritão blindado"
+  },
+  "tideCrab": {
+    "name": "Caranguejo da fenda"
+  },
+  "tideHydra": {
+    "name": "Hidra da fenda"
+  },
+  "tideMerman": {
+    "name": "Tritão da maré"
+  },
+  "tideObeaune": {
+    "name": "Sereia da fenda"
+  },
+  "tidePhen": {
+    "name": "Peixe mutante"
+  },
+  "tidePillar": {
+    "name": "Pilar da maré"
+  },
+  "tideSentry": {
+    "name": "Sentinela da vazante"
+  },
+  "tideSpirit": {
+    "name": "Espírito da caverna da maré"
+  },
+  "tideTentacle": {
+    "name": "Tentáculo flutuante"
+  },
   "toad": {
     "name": "Sapo-Cururu"
   },
@@ -509,69 +579,5 @@
   },
   "zombie": {
     "name": "Zumbi"
-  },
-  "tideHydra": {
-    "name": "Hidra da fenda"
-  },
-  "tidePhen": {
-    "name": "Peixe mutante"
-  },
-  "tideObeaune": {
-    "name": "Sereia da fenda"
-  },
-  "tideMerman": {
-    "name": "Tritão da maré"
-  },
-  "tideTentacle": {
-    "name": "Tentáculo flutuante"
-  },
-  "tideArmoredMerman": {
-    "name": "Tritão blindado"
-  },
-  "tideCrab": {
-    "name": "Caranguejo da fenda"
-  },
-  "tideSentry": {
-    "name": "Sentinela da vazante"
-  },
-  "tideSpirit": {
-    "name": "Espírito da caverna da maré"
-  },
-  "deepTideLord": {
-    "name": "Senhor da Maré Profunda"
-  },
-  "tidePillar": {
-    "name": "Pilar da maré"
-  },
-  "attribute": {
-    "element": {
-      "neutral": "Neutro",
-      "water": "Água",
-      "earth": "Terra",
-      "fire": "Fogo",
-      "wind": "Vento",
-      "poison": "Veneno",
-      "holy": "Sagrado",
-      "shadow": "Sombra",
-      "ghost": "Fantasma",
-      "undead": "Morto-vivo"
-    },
-    "race": {
-      "formless": "Amorfo",
-      "undead": "Morto-vivo",
-      "brute": "Bruto",
-      "plant": "Planta",
-      "insect": "Inseto",
-      "fish": "Peixe",
-      "demon": "Demônio",
-      "demihuman": "Humanoide",
-      "angel": "Anjo",
-      "dragon": "Dragão"
-    },
-    "size": {
-      "small": "Pequeno",
-      "medium": "Médio",
-      "large": "Grande"
-    }
   }
 }
