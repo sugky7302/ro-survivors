@@ -104,6 +104,8 @@
 | E17 | `endless-tower` | 無盡之塔、樓層、Deity、詛咒、塔內強化、塔 HUD、倍速 | `widgets` 加 `features/tower-*` | 簡化（移除線上排行榜，重播只播放本機紀錄） | t27 §6.3、§10、t28 #14 |
 | E18 | `overflow-mechanics` | 暴擊率、普攻速度與雙重詠唱的溢出 | `entities/character` 加 `pages/battle` | 已完成 | [第 229 批計畫](../overflow-mechanics/PLAN.md) |
 | E19 | `chat-log` | 廣場與戰鬥的本機訊息、測試指令與作弊局續玩 | `entities/chat-log`、`features/cheat-commands`、`widgets/chat-log` | 本機功能 | [第 239 批計畫](../chat-log/PLAN.md) |
+| E20 | `battle-arena` | 戰鬥模擬、戰場畫面與關卡模組，供戰鬥頁和訓練場共用 | `widgets/battle-arena` | 本機重構 | [計畫](../battle-arena/PLAN.md) |
+| E21 | `training-ground` | 測試技能、道具、作弊指令與連擊浮字的獨立頁面 | `pages/training-ground` 加 `features/training-tools` | 本機功能 | [計畫](../training-ground/PLAN.md) |
 
 ## F. 單機版建議移除
 

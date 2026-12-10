@@ -1,0 +1,196 @@
+# 戰場核心下移與關卡分組（`battle-arena`）
+
+狀態為規劃，本文件不包含實作。程式依據為 `53f8443c` 的 `ro-survivors-ng/src/`。本計畫接續已完成的 [戰鬥頁 FSD 拆分](../battle-fsd-split/PLAN.md)。
+
+## 1. 目標
+
+本計畫有兩個目標：
+
+- 讓 `pages/battle` 和新的 `pages/training-ground` 共用同一套戰鬥模擬與戰場畫面。
+- 讓單一關卡的首領、地圖機制和劇情集中在同一個資料夾，讓新增或修改一個關卡時只需要處理一個資料夾。
+
+## 2. 範圍
+
+- **包含**：
+  - 把戰鬥模擬、戰場渲染與畫布元件從 `pages/battle` 移到 `widgets/battle-arena`。
+  - 建立 `stages/<stage-id>/` 與關卡註冊表。
+  - 收斂技能執行的依賴。
+- **不包含**：
+  - 訓練場頁面本身的功能。訓練場的功能見 [訓練場計畫](../training-ground/PLAN.md)。
+  - 戰鬥規則、數值、畫面與存檔格式的變更。每一步都是純重構。
+
+## 3. 觸發原因
+
+[戰鬥頁 FSD 拆分](../battle-fsd-split/PLAN.md#10-跨頁需求出現時的分層條件)第 10 節規定：第二個頁面需要執行同一套戰鬥模擬時，才把核心下移。2026-12-10 使用者決定把訓練場做成獨立頁面，所以這個條件已經成立。
+
+FSD 不允許同一層的 slice 互相匯入，所以 `pages/training-ground` 不能匯入 `pages/battle`。兩個頁面需要的程式碼，必須放在它們共同的下層。
+
+## 4. 分層判斷
+
+### 4.1 為什麼放在 widgets，不放在 entities
+
+戰鬥模擬依賴約 20 個 entity，例如 `character`、`difficulty`、`account-stash`、`skill`、`monster`。它也依賴 `@features/run-progress` 和 `@features/cheat-commands`。
+
+- entities 層不能匯入 features。entity 之間互相匯入時，也必須透過 `@x`。
+- widgets 層可以匯入 entities 和 features。
+- 一個包含畫布、模擬與特效的戰場，屬於「可重用、自成一體的大型區塊」，符合 widget 的定義。
+
+因此核心放在 `widgets/battle-arena`。
+
+### 4.2 widget 之間不能互相匯入
+
+`widgets/battle-arena` 不能匯入 `battle-hud`、`dps-meter`、`level-up-picker`、`drop-reveal`、`pause-summary` 等其他 widget。所以這些 widget 由頁面組裝：
+
+1. `battle-arena` 透過公開 API 輸出畫面資料與事件。
+2. 頁面讀取這些輸出，再傳給 HUD 類 widget。
+
+目前 `pages/battle` 已經用這種方式傳資料給 HUD，所以下移後介面方向不變。
+
+### 4.3 判斷原則
+
+一段程式碼要放在哪一層，依下列順序判斷：
+
+1. 找出所有會使用它的 slice。
+2. 選擇所有使用者都能匯入，而且能滿足它自身依賴的最低一層。
+
+依這個原則，`bosses/` 中的共用核心目前放在 `battle-arena`。例如 `geometry.ts` 和 `cast.ts` 都依賴 `battle-state` 的型別。
+
+`behavior-tree.ts` 只依賴 `@entities/monster` 的節點型別，例如 `BossTreeNode`。2026-12-10 用 grep 確認，`bosses/` 以外只有 `entities/monster` 的 schema 使用行為樹。技能目前不使用行為樹：技能由 `skill-atom-executor` 直接執行，首領由行為樹選招後交給 `boss-atom-executor` 執行，兩者沒有共用程式碼。
+
+行為樹的位置依使用者決定：
+
+| 情況 | 位置 |
+| --- | --- |
+| 只有首領使用 | `battle-arena/model/boss-runtime/` |
+| 戰場內的其他系統也要使用，例如技能、寵物、召喚物 | 改成不綁定首領的通用執行器，放在 `battle-arena/model/behavior-tree/`。各系統提供自己的 host 與節點型別。 |
+| 戰場以外也要使用，例如 wiki 或行為樹編輯器 | 通用執行器放在 `shared/lib/behavior-tree/`。首領節點的 schema 留在 `entities/monster`。 |
+
+前兩種情況都在同一個 widget 內，所以不會產生層級問題。只有第三種情況需要下移。
+
+### 4.4 靜態資料的位置
+
+[data-json 決定](../data-json/PLAN.md)規定：靜態資料放在 slice 的 `data/`，文字使用 i18n key。怪物和關卡的定義也被其他 slice 使用，例如 wiki、掉落預覽與關卡選擇。因此 `entities/monster` 和 `entities/stage` 的 JSON 留在原位置。關卡資料夾只放執行邏輯，以及只有該關卡使用的資料。
+
+## 5. 目標結構
+
+```text
+widgets/battle-arena/
+  index.ts                 # 公開 API：元件、ArenaConfig、輸出的畫面資料型別
+  ui/                      # 畫布宿主元件（從 battle.page.ts 抽出）
+  lib/                     # 戰場渲染（原 pages/battle/lib，排除關卡專屬視覺）
+  model/
+    simulation/
+    combat/
+    skills/
+    player/
+    loot/
+    progression/
+    spawning/
+    boss-runtime/          # behavior-tree、boss-atom-executor、boss-atom-queue、controller、geometry、cast、label、boss-tree-snapshot
+    story-runtime/         # story-controller、story-quest.rules、共用劇情型別
+  stages/
+    registry.ts            # 唯一列出所有關卡模組的地方
+    stage-module.ts        # StageModule 介面
+    sunken/                # 首領、地圖機制、劇情（sunken_story）、專屬視覺
+    prt_castle/            # 首領、劇情（prt_castle）、castle-elite-fight 與其畫面
+    goblin_throne/
+    pyramid/
+    ...
+
+pages/battle/              # 正式流程：進場、結算、暫停摘要、存檔、塔樓進度、HUD 組裝
+pages/training-ground/     # 見訓練場計畫
+```
+
+### 5.1 關卡資料夾
+
+- 資料夾名稱使用 `entities/stage` 的關卡 ID，例如 `prontera`、`sewer`、`payon_cave`、`goblin_throne`。擴充關卡也使用自己的 ID。
+- 資料夾內不分 `ui/`、`lib/`、`model/`。一個關卡的首領行為、地圖機制、遭遇、劇情與專屬視覺都放在同一層。
+- 劇情放進對應的關卡資料夾。例如 `story-data.ts` 中的 `sunken_story` 移到 `sunken/`，`prt_castle` 移到 `prt_castle/`。
+- 每個關卡資料夾用 `index.ts` 匯出一個 `StageModule`。
+- 只有一個關卡使用的視覺放進該關卡資料夾。例如 `kobold-duel-visual`、`moon-bell-visual` 和 `castle-elite-fight-view`。
+
+### 5.2 `StageModule` 與註冊表
+
+`StageModule` 描述一個關卡提供給戰場的內容。實作前，先盤點現有呼叫點，再訂出欄位。初稿如下：
+
+- `id`：關卡 ID。
+- 首領：行為樹登記與專屬招式。
+- 地圖機制：每個模擬步的掛鉤。
+- 劇情：劇情腳本與任務規則。
+- 專屬視覺：場景載入時建立，離開時清理。
+
+`stages/registry.ts` 是唯一列出所有關卡的地方。新增一個關卡時，只需要新增一個資料夾，並在註冊表加一行。
+
+`StageModule` 的形狀可以支援 dynamic import。讓關卡按需載入是之後的選項，不在本計畫範圍內。
+
+### 5.3 共用與專屬的分界
+
+`bosses/` 中有一些檔案被多個關卡使用，例如 `field-encounter-*`、`festival-encounter-*`、`phase-two-atoms`。分組前，先用 grep 確認每個檔案被哪些關卡 ID 使用，再依下列規則處理：
+
+| 使用者 | 位置 |
+| --- | --- |
+| 只有一個關卡 | `stages/<stage-id>/` |
+| 兩個以上關卡，而且是同一種遭遇規則 | `model/boss-runtime/` |
+| 節慶等跨關卡活動 | `stages/festival/`，透過註冊表掛到多個關卡 |
+
+### 5.4 技能
+
+技能分成兩部分，處理方式不同：
+
+- **定義與純計算**：例如 `skill-modifiers`、`skill-upgrades`、`skill-area-plans` 和 `skill-deity`。確認它們不依賴 `battle-state` 後，移到 `entities/skill`。
+- **執行**：執行時需要戰場，所以留在 `battle-arena/model/skills/`。`skill-execution-host.ts` 是技能與戰場之間的介面。它目前仍然匯入 `battle-state`、`player-init` 與 `damage-pipeline` 的型別。要把這些型別收斂成 host 自己的介面，讓施放程式只依賴 host。
+- **施放程式**：依職業分組，例如 `casts/mage/`、`casts/merchant/`。
+
+技能執行只依賴 host 介面之後，訓練場測試技能時也比較容易提供替身目標。
+
+## 6. 相依與協調
+
+- [首領行為樹](../boss-behavior-tree/PLAN.md)還在分批遷移 `bosses/`。移動某個關卡的首領檔案前，先確認該批次已完成。
+- `scripts/check-boundaries.mjs` 必須接受 `stages/`、`boss-runtime/`、`story-runtime/` 這些自訂目錄。第一步先確認這一點。
+- `scripts/check-static-data.test.mjs` 寫死了 `picker-system.ts`、`skill-executor.ts` 和 `picker-view.rules.ts` 的路徑。移動這些檔案時，同一批要更新腳本。
+- `docs/` 中指向 `pages/battle/model/` 與 `pages/battle/lib/` 的現行連結，必須在搬移的那一批一起更新。歷史紀錄保留當時的路徑。
+
+## 7. 遷移步驟
+
+每一步是一個獨立 commit。每一步完成後，在 `ro-survivors-ng/` 執行 `pnpm run check`。
+
+1. **建立基準。** 執行 `pnpm run check` 並記錄結果。確認 `check-boundaries.mjs` 接受第 6 節的自訂目錄。
+2. **盤點頁面流程與戰場核心。** 逐一列出 `pages/battle/model` 根目錄的檔案屬於哪一邊，並把清單寫進本文件。初步判斷如下，實際歸屬以匯入和呼叫點為準：
+   - 頁面流程：`battle-entry`、`battle-page.rules`、`tower-display.rules`、結算與存檔相關模組。
+   - 戰場核心：其他所有模組。
+3. **建立 `widgets/battle-arena` 骨架。** 先訂出 `ArenaConfig` 和輸出的畫面資料型別，再建立 `index.ts`。輸出的畫面資料必須足以讓頁面組裝 HUD 類 widget。
+4. **搬移 model 核心。** 使用 `git mv` 把戰場核心移到 `widgets/battle-arena/model/`，然後修正匯入。這一步不修改邏輯。
+5. **搬移渲染。** 使用 `git mv` 把 `pages/battle/lib` 移到 `widgets/battle-arena/lib/`。
+6. **抽出畫布元件。** 從 `battle.page.ts` 抽出畫布宿主、遊戲迴圈與輸入處理，放到 `widgets/battle-arena/ui/`。`BattlePage` 改為組裝戰場 widget 與 HUD 類 widget。
+7. **建立 `StageModule` 與註冊表。** 先只放一個關卡。建議從 `prt_castle` 開始，因為它同時有首領、劇情和專屬視覺，可以驗證介面是否足夠。
+8. **逐關卡搬移。** 每個關卡一個 commit。依第 5.3 節的規則分類共用與專屬檔案。劇情跟著所屬關卡一起搬移。
+9. **收斂技能依賴。** 依第 5.4 節處理。先移動純計算，再收斂 host 介面，最後依職業分組施放程式。
+10. **建立訓練場。** 依 [訓練場計畫](../training-ground/PLAN.md)實作。
+
+## 8. 驗收條件
+
+- 每一步的 `pnpm run check` 結果與搬移前相同。
+- `pages/battle` 與 `pages/training-ground` 都只透過 `widgets/battle-arena/index.ts` 使用戰場。
+- `widgets/battle-arena` 沒有匯入任何 page 或其他 widget。
+- 同一種子與輸入產生一致的戰鬥狀態、事件順序、傷害與掉落結果。舊的續玩快照與重播仍然相容。
+- 新增一個關卡只需要新增 `stages/<stage-id>/`，並在 `stages/registry.ts` 加一行。
+- 共用核心中沒有 `if (stageId === ...)` 這類關卡專屬分支。
+- 新增或修改的具名宣告依 `AGENTS.md` 補齊中文文件註解。
+
+## 9. 待驗證事項
+
+- 第 2 步的頁面流程與戰場核心分界。
+- `StageModule` 的欄位。在第 7 步用 `prt_castle` 驗證。
+- `bosses/` 中每個檔案的關卡歸屬。
+- 擴充關卡要和基本關卡放在同一層，或放在 `stages/expanded/` 下。
+
+## 10. 使用者決定與偏離原作
+
+| 日期 | 決定 | 狀態 |
+| --- | --- | --- |
+| 2026-12-10 | 訓練場做成獨立頁面。戰鬥核心因此下移到 `widgets/battle-arena`，讓兩個頁面共用。 | 規劃完成 |
+| 2026-12-10 | 首領、地圖機制與關卡資料依關卡分組，放在 `stages/<stage-id>/`。資料夾內不分 `ui/lib/model`。 | 規劃完成 |
+| 2026-12-10 | 劇情放進對應的 `stages/<stage-id>/`。 | 規劃完成 |
+| 2026-12-10 | 關卡資料夾命名為 `stages`。 | 規劃完成 |
+| 2026-12-10 | `behavior-tree`、`geometry`、`cast` 等首領共用核心放在 `battle-arena/model/boss-runtime/`。兩個頁面都透過戰場 widget 使用它們。 | 規劃完成 |
+| 2026-12-10 | 技能目前不使用行為樹。若技能或其他系統之後需要行為樹，依第 4.3 節的表格決定位置。 | 規劃完成 |

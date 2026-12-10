@@ -329,3 +329,8 @@
 | 2026-12-10 | 戰鬥頁拆分時，`battle-simulator.ts` 與拆出的每個檔案以約 500 行為目標；`model/boss-attacks/` 改名為 `model/bosses/`。 | [battle-fsd-split](../battle-fsd-split/PLAN.md#11-使用者決定與偏離原作) | 待提交 | 模擬器與首領路徑已拆分 | 使用者對話 |
 | 2026-12-10 | 實作校正後的戰鬥頁 FSD 拆分計畫。 | [實作紀錄](../battle-fsd-split/PLAN.md#12-實作紀錄) | 待提交 | 完成子系統分組、呈現拆分和首領目錄改名 | 使用者對話 |
 | 2026-12-10 | 接續反向遷移哥布林首領、營地與王座。 | [首領行為樹](../boss-behavior-tree/PLAN.md#16-使用者決定與偏離原作) | 待提交 | 第 396i 批已遷移 3 個登記 ID | 使用者分工指示及第 396 批簡報 |
+| 2026-12-10 | 新增訓練場獨立頁面，用來測試技能、道具、作弊指令與連擊浮字。戰鬥核心因此下移到 `widgets/battle-arena`。 | [battle-arena](../battle-arena/PLAN.md#10-使用者決定與偏離原作)、[training-ground](../training-ground/PLAN.md#8-使用者決定與偏離原作) | 待提交 | 已寫入計畫，尚未實作 | 使用者對話 |
+| 2026-12-10 | 首領、地圖機制與劇情依關卡分組到 `stages/<stage-id>/`，資料夾內不分 `ui/lib/model`。 | [battle-arena](../battle-arena/PLAN.md#10-使用者決定與偏離原作) | 待提交 | 已寫入計畫，尚未實作 | 使用者對話 |
+| 2026-12-10 | 訓練場入口放在廣場 NPC，使用目前角色的複本並在離開後捨棄；提供 1 個假人、多個假人、局內道具、技能、天賦、素質，可任意調整等級與技能等級。 | [training-ground](../training-ground/PLAN.md#8-使用者決定與偏離原作)、[plaza](../plaza/PLAN.md) | 待提交 | 已寫入計畫，尚未實作 | 使用者對話 |
+| 2026-12-10 | 訓練場技能限目前職業；裝備不能由訓練工具調整，但可以使用作弊指令；多個假人最多 20 個並排成正方形；NPC 放在廣場中央。 | [training-ground](../training-ground/PLAN.md#8-使用者決定與偏離原作) | 待提交 | 已寫入計畫，尚未實作 | 使用者對話 |
+| 2026-12-10 | 訓練場假人可調整血量、防禦、屬性、種族與體型；訓練場 NPC 使用波利外觀。 | [training-ground](../training-ground/PLAN.md#8-使用者決定與偏離原作) | 待提交 | 已寫入計畫，尚未實作 | 使用者對話 |
