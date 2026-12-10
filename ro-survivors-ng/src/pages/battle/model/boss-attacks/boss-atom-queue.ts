@@ -1,0 +1,72 @@
+import { z } from 'zod';
+import type { Point } from './cast';
+
+const number = z.number();
+const handle = z.number().int().positive();
+const time = number.nonnegative();
+const point = { x: number, y: number };
+const pointSchema = z.strictObject(point);
+const area = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('circle'), ...point, radius: number.positive() }),
+  z.strictObject({ kind: z.literal('cone'), ...point, angle: number, halfAngle: number.positive(), radius: number.positive() }),
+  z.strictObject({ kind: z.literal('line'), ...point, angle: number, radius: number.positive(), width: number.positive() }),
+  z.strictObject({ kind: z.literal('ring'), ...point, radius: number.positive(), innerRadius: number.nonnegative() }),
+]);
+const fx = z.enum([
+  'tail', 'thunder', 'surf', 'surfSecondary', 'sword', 'ghostLine', 'quietSlash', 'shadowCone', 'safe',
+  'blazeCone', 'moonHit', 'emberFirst', 'emberNext',
+]);
+
+/** 預警及命中共用的效果識別。 */
+export type BossAtomFx = z.infer<typeof fx>;
+
+const task = { at: time, handle };
+const warning = { area, multiplier: number.nonnegative(), fx, pose: z.boolean(), fireMs: time.optional() };
+const blink = { fallback: pointSchema, radius: number.positive(), multiplier: time, windupMs: time, last: z.boolean() };
+const queued = z.discriminatedUnion('type', [
+  z.strictObject({ ...task, type: z.literal('aim'), fallback: z.strictObject(point), dx: number, dy: number,
+    radius: number.positive(), windupMs: time, multiplier: number.nonnegative() }),
+  z.strictObject({ ...task, type: z.literal('warn'), ...warning, windupMs: time }),
+  z.strictObject({ ...task, type: z.literal('impact'), ...warning, warningId: handle, windupMs: time }),
+  z.strictObject({ ...task, type: z.literal('finish') }),
+  z.strictObject({ ...task, type: z.literal('shadowIntro') }),
+  z.strictObject({ ...task, type: z.literal('shadowSurface'), to: pointSchema, aim: pointSchema }),
+  z.strictObject({ ...task, type: z.literal('shadowFade') }),
+  z.strictObject({ ...task, type: z.literal('blinkStart'), ...blink }),
+  z.strictObject({ ...task, type: z.literal('blinkLand'), ...blink }),
+  z.strictObject({ ...task, type: z.literal('emberAim'), fallback: pointSchema, dx: number, dy: number,
+    radius: number.positive(), windupMs: time, multiplier: time, fireMs: time, first: z.boolean(),
+    offset: pointSchema, height: number, emberRadius: number }),
+  z.strictObject({ ...task, type: z.literal('ember'), target: pointSchema, offset: pointSchema, height: number, radius: number }),
+  z.strictObject({ ...task, type: z.literal('zoneHit'), area, multiplier: time }),
+  z.strictObject({ ...task, type: z.literal('zoneEnd'), zoneId: handle }),
+]);
+
+/** 等待推進的資料型工作。物件只在已接受的原子派工時建立。 */
+export type BossAtomTask = z.infer<typeof queued>;
+/** 接受時使用的場地與施放上下文。 */
+export interface BossAtomHost {
+  readonly now: number;
+  readonly source: Point;
+  readonly target: Point;
+  readonly lockedTarget: Point;
+  readonly rng: () => number;
+  readonly handle: number;
+  pose(at: number): void;
+  face(target: Point): void;
+  summon(rng: () => number): void;
+  safe(point: Point): Point;
+  rememberRandom(): void;
+  enqueue(task: BossAtomTask): void;
+}
+
+/** 可保存的警示與工作同時記錄，以便還原時沿用預警 ID 及到期順序。 */
+export const bossAtomQueueSchema = z.array(queued).max(4096);
+
+/** 在到期時間後插入工作。同時刻依原登記次序結算。 */
+export function enqueueBossAtom(queue: BossAtomTask[], next: BossAtomTask): void {
+  let i = queue.length;
+  while (i > 0 && queue[i - 1]!.at > next.at) i--;
+  if (i === queue.length) queue.push(next);
+  else queue.splice(i, 0, next);
+}

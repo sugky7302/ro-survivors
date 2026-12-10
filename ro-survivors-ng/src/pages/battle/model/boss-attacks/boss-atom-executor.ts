@@ -1,54 +1,37 @@
 import type { BossAtom, BossProgramNode } from '@entities/monster';
 import { runActionNode } from '@shared/lib/combat-action';
-import { z } from 'zod';
 
 import type { BattleBossArea } from '../battle-state';
-import type { AreaImpact, Point } from './cast';
+import type { AreaImpact } from './cast';
+import type { BossAtomFx, BossAtomHost } from './boss-atom-queue';
+import { startPhaseTwoAtom } from './phase-two-atoms';
 
-const number = z.number();
-const handle = z.number().int().positive();
-const time = number.nonnegative();
-const point = { x: number, y: number };
-const area = z.discriminatedUnion('kind', [
-  z.strictObject({ kind: z.literal('circle'), ...point, radius: number.positive() }),
-  z.strictObject({ kind: z.literal('cone'), ...point, angle: number, halfAngle: number.positive(), radius: number.positive() }),
-]);
-const fx = z.enum(['tail', 'thunder', 'surf', 'surfSecondary']);
+const bash = { areaFx: 'slash', sound: 'ef_bash', volume: 0.4, limit: 3 } as const;
+const fire = { sound: 'ef_firehit', volume: 0.45, limit: 4 } as const;
 
-const task = { at: time, handle };
-const warning = { area, multiplier: number.nonnegative(), fx, pose: z.boolean() };
-const queued = z.discriminatedUnion('type', [
-  z.strictObject({ ...task, type: z.literal('aim'), fallback: z.strictObject(point), dx: number, dy: number,
-    radius: number.positive(), windupMs: time, multiplier: number.nonnegative() }),
-  z.strictObject({ ...task, type: z.literal('warn'), ...warning, windupMs: time }),
-  z.strictObject({ ...task, type: z.literal('impact'), ...warning, warningId: handle, windupMs: time }),
-  z.strictObject({ ...task, type: z.literal('finish') }),
-]);
-
-/** 等待推進的資料型工作。物件只在已接受的原子派工時建立。 */
-export type BossAtomTask = z.infer<typeof queued>;
-/** 接受時使用的場地與施放上下文。 */
-export interface BossAtomHost {
-  readonly now: number;
-  readonly source: Point;
-  readonly target: Point;
-  readonly rng: () => number;
-  readonly handle: number;
-  pose(at: number): void;
-  face(target: Point): void;
-  summon(rng: () => number): void;
-  enqueue(task: BossAtomTask): void;
-}
-
-export const BOSS_ATOM_IMPACTS = {
+const impacts = {
   tail: { areaFx: 'wave_cone', sound: 'water_spray', volume: 0.4, limit: 3 },
   thunder: { fx: 'str_lightning', sound: 'ef_thunderstorm', volume: 0.3, limit: 4 },
   surf: { areaFx: 'wave_cone', sound: 'waves', volume: 0.45, limit: 2, shake: { durationMs: 200, magnitude: 3 } },
   surfSecondary: { areaFx: 'wave_cone' },
-} as const satisfies Record<z.infer<typeof fx>, AreaImpact>;
+  sword: { ...bash, volume: 0.5, limit: 2, shake: { durationMs: 250, magnitude: 5 } },
+  ghostLine: { ...bash, shake: { durationMs: 150, magnitude: 3 } },
+  quietSlash: { areaFx: 'slash' },
+  shadowCone: bash,
+  safe: { tint: 'safe' },
+  blazeCone: { ...fire, areaFx: 'blaze_cone', shake: { durationMs: 200, magnitude: 3 } },
+  moonHit: { ...fire, areaFx: 'blaze' },
+  emberFirst: { ...fire, areaFx: 'blaze' },
+  emberNext: { areaFx: 'blaze' },
+} as const satisfies Record<BossAtomFx, AreaImpact>;
 
-/** 可保存的警示與工作同時記錄，以便還原時沿用預警 ID 及到期順序。 */
-export const bossAtomQueueSchema = z.array(queued).max(4096);
+/** 取得預警與命中共用的效果。狐火與月步的震動依實際半徑計算。 */
+export function bossAtomImpact(key: BossAtomFx, radius?: number): AreaImpact {
+  if (radius !== undefined && (key === 'moonHit' || key === 'emberFirst')) {
+    return { ...impacts[key], shake: { durationMs: 250, magnitude: Math.min(6, 2 + radius / 50) } };
+  }
+  return impacts[key];
+}
 
 /** 直接執行原子。排程在接收時定序，落雷則等到投放時才讀取目標座標。 */
 export function startBossAtom(atom: BossAtom, context: BossAtomHost): boolean {
@@ -93,18 +76,11 @@ export function startBossAtom(atom: BossAtom, context: BossAtomHost): boolean {
       }
       return true;
     }
+    default: return startPhaseTwoAtom(atom, context);
   }
 }
 
 /** 透過技能原子的共用執行器登記一個首領技能程式。 */
 export function startBossProgram(root: BossProgramNode, context: BossAtomHost): boolean {
   return runActionNode(root, context, 1, startBossAtom);
-}
-
-/** 在到期時間後插入工作。同時刻依原登記次序結算。 */
-export function enqueueBossAtom(queue: BossAtomTask[], next: BossAtomTask): void {
-  let i = queue.length;
-  while (i > 0 && queue[i - 1]!.at > next.at) i--;
-  if (i === queue.length) queue.push(next);
-  else queue.splice(i, 0, next);
 }

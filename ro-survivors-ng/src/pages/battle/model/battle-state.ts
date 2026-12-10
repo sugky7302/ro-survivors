@@ -1129,7 +1129,7 @@ export interface BattleInitConfig {
   /** 缺省的新局啟用原子，續玩及重播由各自版本指定。 */
   readonly skillAtomsRules?: boolean;
   /** 新的非塔樓場次預設開啟。舊快照與塔樓重播不用這個版本。 */
-  readonly bossTreeRules?: boolean;
+  readonly bossTreeRules?: boolean | 1 | 2;
   /** 啟用逐關爬升、原作取整及最終 MVP 登場規則。 */
   readonly stageRampRules?: boolean;
   /** 輸出 `char_exp` 除錯事件（作弊局一律輸出）。 */

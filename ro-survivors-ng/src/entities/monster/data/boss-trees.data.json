@@ -118,6 +118,303 @@
           }
         ]
       }
+    },
+    {
+      "monsterId": "wanderer",
+      "revision": 1,
+      "scheduler": "legacy-boss-v1",
+      "attacks": [
+        {
+          "id": "thousand-cuts",
+          "legacySlot": 0,
+          "announcement": "battle.bossAttack.milCortes",
+          "lockMs": 2300,
+          "root": {
+            "id": "thousand-cuts.effect",
+            "type": "ThousandCuts"
+          }
+        },
+        {
+          "id": "wandering-shadows",
+          "legacySlot": 1,
+          "announcement": "battle.bossAttack.sombrasErrantes",
+          "lockMs": 2400,
+          "root": {
+            "id": "wandering-shadows.effect",
+            "type": "WanderingShadows"
+          }
+        },
+        {
+          "id": "draw-sword",
+          "legacySlot": 2,
+          "announcement": "battle.bossAttack.desenvaine",
+          "lockMs": 1800,
+          "root": {
+            "id": "draw-sword.effect",
+            "type": "DrawSword"
+          }
+        },
+        {
+          "id": "spinning-cross",
+          "legacySlot": 3,
+          "announcement": "battle.bossAttack.cruzGiratoria",
+          "lockMs": 1950,
+          "root": {
+            "id": "spinning-cross.effect",
+            "type": "SpinningCross"
+          }
+        }
+      ],
+      "phases": [
+        {
+          "atHpRatio": 0.5,
+          "haste": 0.6,
+          "effect": {
+            "kind": "program",
+            "lockMs": 1200,
+            "root": {
+              "id": "spirit.effect",
+              "type": "WanderingSpirit"
+            }
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-thousand-cuts",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "thousand-cuts"
+                  },
+                  {
+                    "id": "cast-wandering-shadows",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "wandering-shadows"
+                  },
+                  {
+                    "id": "cast-draw-sword",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "draw-sword"
+                  },
+                  {
+                    "id": "cast-spinning-cross",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "spinning-cross"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "monsterId": "moonlight",
+      "revision": 1,
+      "scheduler": "legacy-boss-v1",
+      "attacks": [
+        {
+          "id": "ember-rain",
+          "legacySlot": 0,
+          "announcement": "battle.bossAttack.fuegoFatuo",
+          "lockMs": 900,
+          "root": {
+            "id": "ember-rain.effect",
+            "type": "EmberRain",
+            "count": 7,
+            "radius": 66,
+            "windupMs": 1100,
+            "intervalMs": 240,
+            "spread": 190,
+            "multiplier": 1.7,
+            "fireMs": 2500,
+            "ballSize": 600
+          }
+        },
+        {
+          "id": "moon-step",
+          "legacySlot": 1,
+          "announcement": "battle.bossAttack.pasoDeLaLuna",
+          "lockMs": 1570,
+          "root": {
+            "id": "moon-step.effect",
+            "type": "ShadowBlink",
+            "count": 1,
+            "gapMs": 0,
+            "radius": 160,
+            "windupMs": 1050,
+            "multiplier": 2.4
+          }
+        },
+        {
+          "id": "moon-dance",
+          "legacySlot": 2,
+          "announcement": "battle.bossAttack.danzaLunar",
+          "lockMs": 3620,
+          "root": {
+            "id": "moon-dance.effect",
+            "type": "ShadowBlink",
+            "count": 3,
+            "gapMs": 1100,
+            "radius": 130,
+            "windupMs": 900,
+            "multiplier": 1.8
+          }
+        },
+        {
+          "id": "flame-fan",
+          "legacySlot": 3,
+          "announcement": "battle.bossAttack.abanicoDeLlamas",
+          "lockMs": 1200,
+          "root": {
+            "id": "flame-fan.effect",
+            "type": "BlazeCone",
+            "radius": 280,
+            "halfAngle": 0.6,
+            "windupMs": 1000,
+            "multiplier": 2.4
+          }
+        },
+        {
+          "id": "fire-moon",
+          "legacySlot": 4,
+          "announcement": "battle.bossAttack.lunaDeFuego",
+          "lockMs": 1800,
+          "root": {
+            "id": "fire-moon.effect",
+            "type": "FireMoon",
+            "radius": 250,
+            "windupMs": 1600,
+            "multiplier": 2.7
+          }
+        },
+        {
+          "id": "nine-tails",
+          "legacySlot": 5,
+          "announcement": "battle.bossAttack.lasNueveColas",
+          "lockMs": 800,
+          "root": {
+            "id": "nine-tails.effect",
+            "type": "Summon"
+          }
+        }
+      ],
+      "phases": [
+        {
+          "atHpRatio": 0.66,
+          "effect": {
+            "kind": "moonBell",
+            "durationMs": 9000,
+            "sealed": false
+          }
+        },
+        {
+          "atHpRatio": 0.33,
+          "effect": {
+            "kind": "moonBell",
+            "durationMs": 23000,
+            "sealed": true
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "advance-bell",
+            "type": "Action",
+            "kind": "Script",
+            "script": "moonBell"
+          },
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-ember-rain",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "ember-rain"
+                  },
+                  {
+                    "id": "cast-moon-step",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "moon-step"
+                  },
+                  {
+                    "id": "cast-moon-dance",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "moon-dance"
+                  },
+                  {
+                    "id": "cast-flame-fan",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "flame-fan"
+                  },
+                  {
+                    "id": "cast-fire-moon",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "fire-moon"
+                  },
+                  {
+                    "id": "cast-nine-tails",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "nine-tails"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

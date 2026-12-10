@@ -259,19 +259,29 @@ export class BossTreeState {
   }
 }
 
+/** 相容調度採資料順序。專屬腳本先於血量切階與選招。 */
+export interface LegacyTreeSelector {
+  readonly candidates: readonly Extract<BossTreeAction, { kind: 'Cast' }>[];
+  readonly script?: Extract<BossTreeAction, { kind: 'Script' }>['script'];
+}
+
 /** 可直接編譯成候選表的舊調度樹。其他樹形使用一般執行器。 */
-export function compileLegacySelector(root: BossTreeNode): readonly Extract<BossTreeAction, { kind: 'Cast' }>[] | undefined {
-  if (root.type !== 'Selector' || root.policy !== 'priority' || root.children.length !== 2) return undefined;
-  const [phase, normal] = root.children;
+export function compileLegacySelector(root: BossTreeNode): LegacyTreeSelector | undefined {
+  if (root.type !== 'Selector' || root.policy !== 'priority' ||
+      (root.children.length !== 2 && root.children.length !== 3)) return undefined;
+  const scriptNode = root.children.length === 3 ? root.children[0] : undefined;
+  if (scriptNode && (scriptNode.type !== 'Action' || scriptNode.kind !== 'Script')) return undefined;
+  const phase = root.children.at(-2);
+  const normal = root.children.at(-1);
   if (phase?.type !== 'Action' || phase.kind !== 'AdvancePhase' ||
       normal?.type !== 'Sequence' || normal.children.length !== 2) return undefined;
   const [gate, choice] = normal.children;
   if (gate?.type !== 'Condition' || gate.kind !== 'CanSelectAttack' ||
       choice?.type !== 'Selector' || choice.policy !== 'uniformReady') return undefined;
-  const result: Extract<BossTreeAction, { kind: 'Cast' }>[] = [];
+  const candidates: Extract<BossTreeAction, { kind: 'Cast' }>[] = [];
   for (const leaf of choice.children) {
     if (leaf.type !== 'Action' || leaf.kind !== 'Cast' || leaf.join === 'finished') return undefined;
-    result.push(leaf);
+    candidates.push(leaf);
   }
-  return result;
+  return { candidates, script: scriptNode?.script };
 }

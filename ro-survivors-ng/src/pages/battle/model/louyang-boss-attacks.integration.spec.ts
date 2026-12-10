@@ -39,8 +39,9 @@ function advance(sim: BattleSimulator, ms: number): BattleEvent[] {
   return events;
 }
 
-function engage(seed: number, id: string, distance = 170, hp = 100_000) {
-  const init = config(seed);
+/** 建立指定首領的戰鬥。版本缺省時走目前新局的規則。 */
+function engage(seed: number, id: string, distance = 170, hp = 100_000, bossTreeRules?: boolean) {
+  const init = { ...config(seed), bossTreeRules };
   const sim = createBattleSimulator();
   sim.init(init);
   sim.spawnTestMonster({ defId: id, x: CENTER + distance, y: CENTER, hp });
@@ -440,19 +441,21 @@ describe('位移與階段的取消及恢復', () => {
     });
 
   it.each([
-    [WANDERER, 4, 170, 'Sombras errantes', 700],
-    [RABBIT, 0, 300, 'Madriguera', 600],
-  ] as const)('%s 的隱身與未結算預警不寫入快照', (id, seed, distance, name, duration) => {
-    const { sim, init, boss } = engage(seed, id, distance);
+    [WANDERER, 4, 170, 'Sombras errantes', 700, false],
+    [RABBIT, 0, 300, 'Madriguera', 600, false],
+    [WANDERER, 4, 170, 'Sombras errantes', 700, true],
+  ] as const)('%s 的隱身與未結算預警依場次版本恢復', (id, seed, distance, name, duration, tree) => {
+    const { sim, init, boss } = engage(seed, id, distance, 100_000, tree);
     expect(advance(sim, 2500)).toContainEqual(cast(name));
     advance(sim, duration);
-    expect(boss().bossOpacity).toBe(0);
-    expect(boss().bossTelegraphs?.length).toBeGreaterThan(0);
+    const before = boss();
+    expect(before.bossOpacity).toBe(0);
+    expect(before.bossTelegraphs?.length).toBeGreaterThan(0);
     const restored = resume(sim, init);
     const after = restored.getState().monsters.find((entry) => entry.defId === id);
-    expect(after).toMatchObject({ x: boss().x, y: boss().y, hp: boss().hp });
-    expect(after?.bossTelegraphs ?? []).toHaveLength(0);
-    expect(after?.bossOpacity ?? 1).toBe(1);
+    expect(after).toMatchObject({ x: before.x, y: before.y, hp: before.hp });
+    expect(after?.bossTelegraphs ?? []).toEqual(tree ? before.bossTelegraphs : []);
+    expect(after?.bossOpacity ?? 1).toBe(tree ? 0 : 1);
   });
 
   it.each([

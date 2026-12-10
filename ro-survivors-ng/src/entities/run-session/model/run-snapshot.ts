@@ -76,8 +76,8 @@ export interface RunSnapshotV1 {
   readonly skillAtomsRules?: 1;
   /** 原子執行器的資料型延遲工作與續玩狀態。 */
   readonly skillAtomState?: unknown;
-  /** 啟用版本 1 首領行為樹。缺少欄位時用舊控制器。 */
-  readonly bossTreeRules?: 1;
+  /** 1 為海神。2 加入邪骸浪人與月夜貓。缺少欄位時用舊控制器。 */
+  readonly bossTreeRules?: 1 | 2;
   /** 行為樹所用的場次亂數、時鐘及排程識別碼。 */
   readonly bossTreeState?: unknown;
   /** 有值時使用原作關卡爬升、取整及最終 MVP 登場規則。 */
@@ -206,7 +206,7 @@ export function isRunSnapshotV1(value: unknown, isStage: (id: string) => boolean
     !Number.isFinite(endow['remainingMs']) || !Number.isFinite(endow['value']))) return false;
   if (value['runId'] !== undefined && typeof value['runId'] !== 'string') return false;
   if (value['skillAtomsRules'] !== undefined && value['skillAtomsRules'] !== 1) return false;
-  if (value['bossTreeRules'] !== undefined && value['bossTreeRules'] !== 1) return false;
+  if (value['bossTreeRules'] !== undefined && value['bossTreeRules'] !== 1 && value['bossTreeRules'] !== 2) return false;
   if (value['deityCombatRules'] !== undefined && value['deityCombatRules'] !== 1) return false;
   const affixPoolRules = value['affixPoolRules'];
   if (affixPoolRules !== undefined && affixPoolRules !== 1 && affixPoolRules !== 2) return false;

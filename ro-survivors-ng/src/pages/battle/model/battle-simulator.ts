@@ -585,7 +585,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private monsterScalingRules = true;
   /** 新局：投射物目標數＝同時瞄準的不同敵人數（原作 `Gt.fire`）。 */
   private projectileTargetsRules = true;
-  private bossTreeRules = false;
+  private bossTreeRules: false | 1 | 2 = false;
   private skillAtomsRules = true;
   private stageRampRules = true;
   /** 是否執行神祇的戰鬥效果（極寒、連鎖閃電、靈魂充能）；舊續玩與舊重播為 false。 */
@@ -661,7 +661,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.expandedContent = Boolean(config.expandedContent);
     this.seed = config.seed ?? 0;
     this.rng = config.rng ?? createMulberry32(this.seed);
-    this.bossTreeRules = config.stageId !== 'endless' && config.bossTreeRules !== false;
+    this.bossTreeRules = config.stageId !== 'endless' && config.bossTreeRules !== false && (config.bossTreeRules === 1 ? 1 : 2);
     this.bossAttacks.reset(this.seed, this.bossTreeRules);
     // 寵物發言用獨立 RNG（原作 JH.say 用 oa()，不消耗戰鬥 RNG）。
     this.petRng = createMulberry32((this.seed ^ 0x6d2b79f5) >>> 0);
@@ -2154,7 +2154,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         ...((this.skillAtomsRules || hasActiveTree) && {
           skillAtomState: this.captureSkillAtoms(activeBosses, activePickups, hasActiveTree),
         }),
-        ...(this.bossTreeRules && { bossTreeRules: 1 as const, bossTreeState: this.bossAttacks.captureTreeDirector(this.elapsedMs) }),
+        ...(this.bossTreeRules && { bossTreeRules: this.bossTreeRules, bossTreeState: this.bossAttacks.captureTreeDirector(this.elapsedMs) }),
         ...(this.stageRampRules && { stageRampRules: 1 as const }),
         ...(this.config.damagePotionRules !== false && { damagePotionRules: 1 as const }),
         ...(this.config.chestRerollRules !== false && { chestRerollRules: 1 as const }),
@@ -2370,7 +2370,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     const restored = restoreRunSnapshot(snapshot);
     const snap = restored.snapshot;
     const pyramid = snap.stage === 'pyramid';
-    const directorState = snap.bossTreeRules === 1 && snap.stage !== 'endless'
+    const directorState = (snap.bossTreeRules === 1 || snap.bossTreeRules === 2) && snap.stage !== 'endless'
       ? bossDirectorSnapshotSchema.parse(snap.bossTreeState) : undefined;
     const bossDirector = directorState && Math.abs(directorState.elapsedMs - snap.time * 1000) < 0.501
       ? directorState : undefined;
@@ -2403,7 +2403,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       monsterScalingRules: snap.monsterScalingRules === 1,
       projectileTargetsRules: snap.projectileTargetsRules === 1,
       skillAtomsRules: snap.skillAtomsRules === 1,
-      bossTreeRules: !!bossDirector,
+      bossTreeRules: bossDirector ? snap.bossTreeRules : false,
       stageRampRules: snap.stageRampRules === 1,
       damagePotionRules: snap.damagePotionRules === 1,
       chestRerollRules: snap.chestRerollRules === 1,

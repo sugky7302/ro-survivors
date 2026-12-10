@@ -15,9 +15,22 @@ const atom = z.discriminatedUnion('type', [
   z.strictObject({ id, type: z.literal('ConeWaves'), count, waves: count, radius: positive, windupMs: ms,
     multiplier: amount }),
   z.strictObject({ id, type: z.literal('Summon') }),
+  z.strictObject({ id, type: z.enum(['ThousandCuts', 'WanderingShadows', 'DrawSword', 'SpinningCross', 'WanderingSpirit']) }),
+  z.strictObject({ id, type: z.literal('ShadowBlink'), count, gapMs: ms, radius: positive, windupMs: ms, multiplier: amount }),
+  z.strictObject({ id, type: z.literal('EmberRain'), count, radius: positive, windupMs: ms.min(520), intervalMs: ms,
+    spread: amount, multiplier: amount, fireMs: ms, ballSize: positive }),
+  z.strictObject({ id, type: z.literal('BlazeCone'), radius: positive, halfAngle: positive, windupMs: ms, multiplier: amount }),
+  z.strictObject({ id, type: z.literal('FireMoon'), radius: positive, windupMs: ms, multiplier: amount }),
 ]);
-const program = z.strictObject({ id, legacySlot: z.number().int().min(0).max(15), announcement: z.string().startsWith('battle.bossAttack.'),
-  lockMs: ms, root: actionNodeSchema(atom) });
+const program = z.strictObject({ id, legacySlot: z.number().int().min(0).max(15),
+  announcement: z.string().startsWith('battle.bossAttack.'), lockMs: ms, root: actionNodeSchema(atom) });
+const phase = z.strictObject({
+  atHpRatio: amount.max(1), haste: positive.optional(),
+  effect: z.discriminatedUnion('kind', [
+    z.strictObject({ kind: z.literal('program'), lockMs: ms, root: actionNodeSchema(atom) }),
+    z.strictObject({ kind: z.literal('moonBell'), durationMs: ms, sealed: z.boolean() }),
+  ]),
+});
 
 const invalidTreeMessage = '重複 ID、樹節點超限或招式參照無效。';
 
@@ -46,6 +59,8 @@ const action = z.discriminatedUnion('kind', [
 export type BossAtom = z.infer<typeof atom>;
 /** 經驗證的首領技能程式。 */
 export type BossProgram = z.infer<typeof program>;
+/** 按血量及模式進入的首領階段。 */
+export type BossTreePhase = z.infer<typeof phase>;
 /** 由場地提供的純查詢。 */
 export type BossTreeCondition = z.infer<typeof condition>;
 /** 由戰鬥頁提供的首領動作。 */
@@ -86,7 +101,7 @@ const bossTreesSchema = z.strictObject({
   schemaVersion: z.literal(1),
   trees: z.array(z.strictObject({
     monsterId: id, revision: z.literal(1), scheduler: z.literal('legacy-boss-v1'),
-    attacks: z.array(program).max(16), root: node,
+    attacks: z.array(program).max(16), phases: z.array(phase).max(16).optional(), root: node,
   })).max(128),
 }).superRefine(({ trees }, context) => {
   const monsters = new Set<string>();
@@ -109,6 +124,10 @@ const bossTreesSchema = z.strictObject({
 
     try {
       for (const attack of tree.attacks) validateActionTree(attack.root);
+      for (const [slot, entry] of tree.phases?.entries() ?? []) {
+        if (slot > 0 && entry.atHpRatio >= tree.phases![slot - 1]!.atHpRatio) throw new Error(invalidTreeMessage);
+        if (entry.effect.kind === 'program') validateActionTree(entry.effect.root);
+      }
     } catch (error) {
       const message = error instanceof Error ? error.message : invalidTreeMessage;
       context.addIssue({ code: 'custom', path: ['trees', index, 'attacks'], message });

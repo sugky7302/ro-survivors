@@ -75,5 +75,5 @@ export type { WeaponSizeCategory } from './model/combat-tables';
 
 export { bossTreeDefinition } from './model/boss-trees';
 export type {
-  BossAtom, BossProgram, BossProgramNode, BossTreeAction, BossTreeCondition, BossTreeDefinition, BossTreeNode,
+  BossAtom, BossProgram, BossProgramNode, BossTreeAction, BossTreeCondition, BossTreeDefinition, BossTreeNode, BossTreePhase,
 } from './model/boss-trees.schema';

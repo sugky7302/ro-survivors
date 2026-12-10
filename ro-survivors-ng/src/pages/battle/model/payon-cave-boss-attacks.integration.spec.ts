@@ -7,6 +7,7 @@ import { createBattleSimulator } from './battle-simulator';
 import { BossAttackController } from './boss-attacks/controller';
 import { createRuntimeMonster } from './wave-spawner';
 import type { BattleEvent, BattleInitConfig, BattleSimulator } from './battle-state';
+import { skillAtomSnapshotSchema } from './skill-atom-snapshot';
 
 const CENTER = 1500;
 const IDLE = { moveX: 0, moveY: 0 };
@@ -94,11 +95,17 @@ function moonlight(sim: BattleSimulator) {
   return sim.getState().monsters.find((monster) => monster.defId === 'moonlight')!;
 }
 
+/** 當測試調整個別首領 HP 時，同步更新精確戰況及舊存檔欄位。 */
 function restore(sim: BattleSimulator, init: BattleInitConfig, hpById: Record<string, number> = {}) {
   const saved = sim.toSnapshot(0);
   const resumed = createBattleSimulator();
+  const atoms = skillAtomSnapshotSchema.safeParse(saved.skillAtomState);
+  const skillAtomState = atoms.success ? {
+    ...atoms.data,
+    monsters: atoms.data.monsters.map((m) => m.defId in hpById ? { ...m, hp: hpById[m.defId]! } : m),
+  } : saved.skillAtomState;
   resumed.fromSnapshot({
-    ...saved, bosses: saved.bosses.map((boss) =>
+    ...saved, skillAtomState, bosses: saved.bosses.map((boss) =>
       typeof boss['id'] === 'string' && boss['id'] in hpById ? { ...boss, hp: hpById[boss['id']] } : boss),
   }, init);
   resumed.drainEvents();
