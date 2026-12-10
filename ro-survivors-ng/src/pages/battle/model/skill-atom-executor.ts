@@ -7,14 +7,7 @@ import { emitProjectileVolley, type ProjectileVolleyCast } from './skill-project
 import { elementBoltTargetDelay, findBoltFallback, findNearestBoltReplacement } from './skill-bolt-targets';
 import { createDamageNumberSeries, type RuntimeSkillSlot, type SkillExecutionHost, type SkillTargetRef } from './skill-execution-host';
 
-/** 保留原技能的區域中心、散布、單波半徑與波數。 */
-interface CastArea {
-  readonly x: number;
-  readonly y: number;
-  readonly waveBaseRadius: number;
-  readonly hits: number;
-  readonly scatterRadius?: number;
-}
+import { hitAreaPulse, hitConeEcho, hitConeVolley, scheduleAreaPulses, scheduleConeVolleys, type SkillAreaPlan } from './skill-area-atoms';
 
 /** 由現有技能曲線及修飾計算得出的一次施放參數。 */
 export interface SkillAtomCast {
@@ -24,7 +17,8 @@ export interface SkillAtomCast {
   readonly impacts: SkillAtomImpactHost;
   readonly rawDamage: number;
   readonly hitFlags: SkillHitFlags;
-  readonly area?: CastArea | null;
+  readonly area?: SkillAreaPlan | null;
+  readonly coneVolleys: number;
   readonly areaFactor: number;
   readonly durationFactor: number;
   readonly damageFactor: number;
@@ -42,6 +36,12 @@ export interface SkillAtomCast {
 function damageSource(cast: SkillAtomCast, series?: DamageNumberSeries): AtomDamageSource {
   return { skillId: cast.slot.id, element: cast.spec.element, rawDamage: cast.rawDamage, isBasic: cast.slot.isBasic,
     hitFlags: cast.hitFlags, fromX: cast.host.playerX, fromY: cast.host.playerY, series };
+}
+
+/** 只讓新遷移的範圍原子採用舊共用原型已有的回音命中來源。 */
+function areaDamageSource(cast: SkillAtomCast): AtomDamageSource {
+  const hitContext = cast.host.skillHitContext;
+  return { ...damageSource(cast), hitContext: hitContext?.extraEcho || cast.slot.isBasic ? hitContext : undefined };
 }
 
 /** 按目標外層、發數內層的次序登記發射。元素箭各目標的偏移沿用原序號。 */
@@ -106,6 +106,15 @@ function launch(task: Extract<SkillAtomTask, { kind: 'launch' }>, host: SkillAto
 /** 推進一筆到期原子。呼叫者持有全場唯一的排程順序。 */
 export function runSkillAtomTask(task: SkillAtomTask, host: SkillAtomImpactHost): void {
   switch (task.kind) {
+    case 'areaHit':
+      hitAreaPulse(task, host);
+      return;
+    case 'coneVolley':
+      hitConeVolley(task, host);
+      return;
+    case 'coneEcho':
+      hitConeEcho(task, host);
+      return;
     case 'projectile':
       host.spawnProjectile(task.projectile);
       return;
@@ -138,7 +147,10 @@ export function runSkillAtomTask(task: SkillAtomTask, host: SkillAtomImpactHost)
         y += Math.sin(angle) * distance * 0.7;
       }
       if (task.deityFinal) host.emitFx(x, y, task.radius, 'fx_lord_of_vermilion', 450);
-      host.damageArea(source, x, y, task.radius, task.sound, task.wave, task.deityFinal);
+      host.damageArea(source, x, y, task.radius, {
+        thunderstormWave: task.sound ? task.wave : undefined,
+        part: task.deityFinal ? 'Lord of Vermilion' : undefined,
+      });
     }
   }
 }
@@ -184,6 +196,10 @@ function visit(atom: SkillAtom, cast: SkillAtomCast): boolean {
   switch (atom.type) {
     case 'Emit': return emitStrikes(atom, cast);
     case 'ProjectileVolley': return cast.projectile ? emitProjectileVolley(cast.projectile, atom.fx) : false;
+    case 'AreaPulse': return !!area && scheduleAreaPulses(atom, area, areaDamageSource(cast), host, cast.impacts, cast.spec);
+    case 'ConeVolley':
+      return scheduleConeVolleys(atom, areaDamageSource(cast), host, cast.impacts, cast.spec,
+        cast.coneVolleys, host.stats.areaMult * cast.areaFactor, cast.deityRank);
     case 'ResolveArea': return !!area;
     case 'Pulse': return pulse(atom, cast);
     case 'RequireEnemy': return !!host.findNearestEnemy(atom.range);

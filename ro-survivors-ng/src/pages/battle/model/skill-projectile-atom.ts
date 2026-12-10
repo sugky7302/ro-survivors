@@ -45,7 +45,7 @@ export function emitProjectileVolley(cast: ProjectileVolleyCast, fx = `fx_${cast
   const radius = (cast.radius ?? 18) * host.stats.areaMult * cast.areaFactor;
   const rawDamage = cast.rawDamage * (cast.nativeCount / totalCount);
   const ttlMs = Math.round(life * 1000);
-  const context = host.projectileHitContext;
+  const context = host.skillHitContext;
   for (let index = 0; index < (targets?.length ?? 1); index++) {
     const aim = targets?.[index];
     const baseAngle = aim ? Math.atan2(aim.y - host.playerY, aim.x - host.playerX) : angle;
@@ -53,7 +53,7 @@ export function emitProjectileVolley(cast: ProjectileVolleyCast, fx = `fx_${cast
       const offset = totalCount === 1 ? 0 : (shot - (totalCount - 1) / 2) * spread;
       const direction = baseAngle + offset;
       const projectile: Parameters<SkillExecutionHost['spawnProjectile']>[0] & {
-        hitContext?: SkillExecutionHost['projectileHitContext'];
+        hitContext?: SkillExecutionHost['skillHitContext'];
       } = {
         skillAtom: true as const, skillId: spec.id, isBasic: cast.isBasic, x: host.playerX, y: host.playerY,
         vx: Math.cos(direction) * speed, vy: Math.sin(direction) * speed, radius, ttlMs, pierce, rawDamage,

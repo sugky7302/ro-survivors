@@ -141,6 +141,115 @@
     {
       "id": "venom_knife", "revision": 1, "since": 2,
       "root": { "id": "projectile.volley", "type": "ProjectileVolley" }
+    },
+    {
+      "id": "arrow_shower", "revision": 1, "since": 3,
+      "root": { "id": "area.cone", "type": "ConeVolley",
+        "gapMs": 160, "echoMs": 120, "fx": "fx_arrow_shower", "echoFx": "fx_galerna" }
+    },
+    {
+      "id": "auto_counter", "revision": 1, "since": 3,
+      "root": { "id": "area.pulse", "type": "AreaPulse" }
+    },
+    {
+      "id": "axe_tornado", "revision": 1, "since": 3,
+      "root": { "id": "area.pulse", "type": "AreaPulse" }
+    },
+    {
+      "id": "benedictio", "revision": 1, "since": 3,
+      "root": { "id": "area.pulse", "type": "AreaPulse" }
+    },
+    {
+      "id": "brandish_spear", "revision": 1, "since": 3,
+      "root": { "id": "area.pulse", "type": "AreaPulse" }
+    },
+    {
+      "id": "combo_finish", "revision": 1, "since": 3,
+      "root": { "id": "area.pulse", "type": "AreaPulse" }
+    },
+    {
+      "id": "desperado", "revision": 1, "since": 3,
+      "root": { "id": "area.pulse", "type": "AreaPulse" }
+    },
+    {
+      "id": "dissonance", "revision": 1, "since": 3,
+      "root": { "id": "area.pulse", "type": "AreaPulse" }
+    },
+    {
+      "id": "estin", "revision": 1, "since": 3,
+      "root": { "id": "area.pulse", "type": "AreaPulse" }
+    },
+    {
+      "id": "flaming_petals", "revision": 1, "since": 3,
+      "root": { "id": "area.pulse", "type": "AreaPulse" }
+    },
+    {
+      "id": "frost_nova", "revision": 1, "since": 3,
+      "root": { "id": "area.pulse", "type": "AreaPulse" }
+    },
+    {
+      "id": "full_moon_kick", "revision": 1, "since": 3,
+      "root": { "id": "area.pulse", "type": "AreaPulse" }
+    },
+    {
+      "id": "grimtooth", "revision": 1, "since": 3,
+      "root": { "id": "area.pulse", "type": "AreaPulse" }
+    },
+    {
+      "id": "heavens_drive", "revision": 1, "since": 3,
+      "root": { "id": "area.pulse", "type": "AreaPulse" }
+    },
+    {
+      "id": "lightning_strike", "revision": 1, "since": 3,
+      "root": { "id": "area.pulse", "type": "AreaPulse" }
+    },
+    {
+      "id": "lord_of_vermilion", "revision": 1, "since": 3,
+      "root": { "id": "area.pulse", "type": "AreaPulse" }
+    },
+    {
+      "id": "magnus_exorcismus", "revision": 1, "since": 3,
+      "root": { "id": "area.pulse", "type": "AreaPulse" }
+    },
+    {
+      "id": "meteor_storm", "revision": 1, "since": 3,
+      "root": { "id": "area.pulse", "type": "AreaPulse" }
+    },
+    {
+      "id": "napalm", "revision": 1, "since": 3,
+      "root": { "id": "area.pulse", "type": "AreaPulse" }
+    },
+    {
+      "id": "ore_discovery", "revision": 1, "since": 3,
+      "root": { "id": "area.pulse", "type": "AreaPulse" }
+    },
+    {
+      "id": "raid", "revision": 1, "since": 3,
+      "root": { "id": "area.pulse", "type": "AreaPulse" }
+    },
+    {
+      "id": "roundhouse", "revision": 1, "since": 3,
+      "root": { "id": "area.pulse", "type": "AreaPulse" }
+    },
+    {
+      "id": "rush_quake", "revision": 1, "since": 3,
+      "root": { "id": "area.pulse", "type": "AreaPulse" }
+    },
+    {
+      "id": "solar_burst", "revision": 1, "since": 3,
+      "root": { "id": "area.pulse", "type": "AreaPulse" }
+    },
+    {
+      "id": "spread_attack", "revision": 1, "since": 3,
+      "root": { "id": "area.pulse", "type": "AreaPulse" }
+    },
+    {
+      "id": "storm_gust", "revision": 1, "since": 3,
+      "root": { "id": "area.pulse", "type": "AreaPulse" }
+    },
+    {
+      "id": "tornado_kick", "revision": 1, "since": 3,
+      "root": { "id": "area.pulse", "type": "AreaPulse" }
     }
   ]
 }

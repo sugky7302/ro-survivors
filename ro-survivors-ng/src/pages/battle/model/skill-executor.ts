@@ -1,3 +1,4 @@
+import { inSkillCone, selectSkillConeAngle } from './skill-cone-targets';
 import { getSkillProgram } from '@entities/skill';
 import { executeSkillAtoms } from './skill-atom-executor';
 import { elementBoltTargetDelay, findBoltFallback, findNearestBoltReplacement } from './skill-bolt-targets';
@@ -1903,37 +1904,7 @@ function executeArrowShower(
   if (enemies.length === 0) return false;
 
   const halfAngle = Math.min(120, 60 * (1 + (areaFactor - 1) * 0.5)) * Math.PI / 360;
-  const angleTo = (enemy: SkillTargetRef): number => Math.atan2(enemy.y - y, enemy.x - x);
-  const inCone = (enemy: SkillTargetRef, angle: number, spread = halfAngle): boolean => {
-    const delta = angleTo(enemy) - angle;
-    const offset = Math.atan2(Math.sin(delta), Math.cos(delta));
-    const distance = Math.hypot(enemy.x - x, enemy.y - y);
-    return Math.abs(offset) <= spread + Math.min(0.6, 22 / Math.max(1, distance));
-  };
-
-  // 原作 IU 用部分 Fisher–Yates 洗牌取樣，評分時仍使用全部敵人。
-  const candidates = enemies.slice();
-  const candidateCount = Math.min(16, candidates.length);
-  if (candidates.length > candidateCount) {
-    for (let i = 0; i < candidateCount; i++) {
-      const j = i + Math.floor(host.rng() * (candidates.length - i));
-      [candidates[i], candidates[j]] = [candidates[j]!, candidates[i]!];
-    }
-  }
-
-  let angle = 0;
-  let bestScore = -1;
-  for (const candidate of candidates.slice(0, candidateCount)) {
-    const direction = angleTo(candidate);
-    let score = 0;
-    for (const enemy of enemies) {
-      if (inCone(enemy, direction)) score += enemy.isBoss ? 6 : enemy.isElite ? 3 : 1;
-    }
-    if (score > bestScore) {
-      bestScore = score;
-      angle = direction;
-    }
-  }
+  const angle = selectSkillConeAngle(enemies, x, y, halfAngle, host.rng);
   const dirX = Math.cos(angle);
   const dirY = Math.sin(angle);
 
@@ -1943,7 +1914,7 @@ function executeArrowShower(
     : undefined;
   const hitCone = (reach: number, spread: number, damage: number, flags: SkillHitFlags, part?: string): void => {
     for (const enemy of host.findEnemiesInRadius(x, y, reach)) {
-      if (enemy.dead || !inCone(enemy, angle, spread)) continue;
+      if (enemy.dead || !inSkillCone(x, y, enemy.x, enemy.y, angle, spread)) continue;
       host.dealDirectDamage({
         targetId: enemy.id, rawDamage: damage, skillId: spec.id, part, isBasic: slot.isBasic,
         ...(numberSeries && { numberSeries }),
@@ -2310,9 +2281,12 @@ export function executeActiveSkill(
     const rank = upgrades?.rank ?? slot.level;
     const reach = directSkillReach(spec, host, baseValue('range') ?? spec.range, eff.reachFactor);
     const counts = spec.type === SkillType.Projectile ? effectiveProjectileCounts(spec, host.stats, eff) : undefined;
+    const volleys = spec.type === SkillType.Aoe ? baseValue('volleys') : undefined;
     return executeSkillAtoms(program, {
       spec, slot, host, impacts, rawDamage, hitFlags, targetOverride, deityRank,
-      area: spec.type === SkillType.Aoe ? planSkillArea(spec, host, eff, deityRank, groundCast?.area) : undefined,
+      area: spec.type === SkillType.Aoe && volleys === undefined
+        ? planSkillArea(spec, host, eff, deityRank, groundCast?.area) : undefined,
+      coneVolleys: volleys === undefined ? 0 : Math.max(1, volleys + eff.countBonus),
       areaFactor: eff.areaFactor, durationFactor: eff.durationFactor, damageFactor: eff.dmgFactor,
       countBonus: eff.countBonus, burst: skillBurstCount(spec, rank),
       reach,
@@ -3231,7 +3205,7 @@ function tickSkillEchoes(slot: RuntimeSkillSlot, dtMs: number, host: SkillExecut
 function withSkillHitContext(host: SkillExecutionHost, hitContext: SkillHitContext): SkillExecutionHost {
   return {
     ...host,
-    projectileHitContext: { ...host.projectileHitContext, ...hitContext },
+    skillHitContext: { ...host.skillHitContext, ...hitContext },
     ...(hitContext.extraEcho && {
       consumeSelfHp: undefined, freeDeityCast: undefined, castFrostDiverBolt: undefined,
     }),

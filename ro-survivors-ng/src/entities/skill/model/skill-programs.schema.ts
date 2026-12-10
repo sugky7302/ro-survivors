@@ -20,6 +20,8 @@ const area = atom('Area', {
 });
 const leaf = z.discriminatedUnion('type', [
   atom('ProjectileVolley', { fx: id.optional() }),
+  atom('AreaPulse', { fx: id.optional(), durationMs: ms.optional() }),
+  atom('ConeVolley', { gapMs: ms, echoMs: ms, fx: id, echoFx: id }),
   atom('Emit', {
     target: z.enum(['nearest', 'random']), flightMs: ms, gapMs: ms, fx: id,
     fallback: z.strictObject({ launchRange: range, impactRange: range, reserve: z.number().min(0).max(1) }).optional(),
@@ -43,18 +45,18 @@ const leaf = z.discriminatedUnion('type', [
 ]);
 const root = actionNodeSchema(leaf);
 
-/** 取得巢狀動作是否使用投射物發射，供技能類型驗證。 */
-function hasProjectileVolley(node: ActionNode<z.infer<typeof leaf>>): boolean {
-  if ('children' in node) return node.children.some(hasProjectileVolley);
-  if ('child' in node) return hasProjectileVolley(node.child);
-  return node.type === 'ProjectileVolley';
+/** 查詢巢狀程式是否使用指定原子，供技能類型驗證。 */
+function includesAction(node: ActionNode<z.infer<typeof leaf>>, type: z.infer<typeof leaf>['type']): boolean {
+  if ('children' in node) return node.children.some((child) => includesAction(child, type));
+  if ('child' in node) return includesAction(node.child, type);
+  return node.type === type;
 }
 
 /** 技能程式只登記所需原子。技能數值繼續讀取既有曲線。 */
 const skillProgram = z.strictObject({
   id: z.enum(Object.keys(specs.active)),
   revision: z.literal(1),
-  since: z.literal(2).optional(),
+  since: z.union([z.literal(2), z.literal(3)]).optional(),
   root,
 }).superRefine(({ id, root, since }, context) => {
   try {
@@ -63,9 +65,13 @@ const skillProgram = z.strictObject({
     context.addIssue({ code: 'custom', path: ['root'], message: String(error) });
     return;
   }
-  if (hasProjectileVolley(root) &&
-      (since !== 2 || specs.active[id as keyof typeof specs.active].type !== SkillType.Projectile)) {
+  const type = specs.active[id as keyof typeof specs.active].type;
+  if (includesAction(root, 'ProjectileVolley') && (since !== 2 || type !== SkillType.Projectile)) {
     context.addIssue({ code: 'custom', path: ['root'], message: `ProjectileVolley: ${id} requires projectile data and skillAtomsRules 2` });
+  }
+  if ((includesAction(root, 'AreaPulse') || includesAction(root, 'ConeVolley')) &&
+      (since !== 3 || type !== SkillType.Aoe)) {
+    context.addIssue({ code: 'custom', path: ['root'], message: `Area atom: ${id} requires area data and skillAtomsRules 3` });
   }
 });
 const storage = z.strictObject({ $schema: z.string(), $source: z.string(), schemaVersion: z.literal(1),

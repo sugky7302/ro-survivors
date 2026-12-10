@@ -73,9 +73,9 @@ export interface SkillExecutionHost {
   /** 新局提供可續玩的原子排程介面。 */
   readonly skillAtoms?: SkillAtomImpactHost;
   /** 版本決定本局可執行哪些原子程式。 */
-  readonly skillAtomsRules?: 1 | 2;
-  /** 投射物延遲排程須保存目前武器或回音的命中旗標。 */
-  readonly projectileHitContext?: SkillHitContext;
+  readonly skillAtomsRules?: 1 | 2 | 3;
+  /** 延遲命中須保存目前武器或回音的來源旗標。 */
+  readonly skillHitContext?: SkillHitContext;
   readonly rng: () => number;
 
   /** 先篩選玩家射程，再依優先層級選目標。同層選較近者。 */

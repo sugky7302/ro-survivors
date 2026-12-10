@@ -11,12 +11,12 @@ const target = z.strictObject({
   isBoss: z.boolean(), isElite: z.boolean(), dead: z.boolean(),
 });
 const series = z.strictObject({ endsAtMs: n, echoesOnDeadTarget: z.literal(true).optional() });
-const damage = z.strictObject({
-  skillId: z.enum(['firebolt', 'soul_strike', 'thunderstorm', 'summon_flora']),
-  element: key, rawDamage: n, fromX: n, fromY: n, isBasic: z.boolean(), hitFlags: flags, series: series.optional(),
-});
 const hitContext = z.strictObject({
   attackMultiplier: n.optional(), extraEcho: z.literal(true).optional(), suppressEquipmentProcs: z.literal(true).optional(),
+});
+const damage = z.strictObject({
+  skillId: key,
+  element: key, rawDamage: n, fromX: n, fromY: n, isBasic: z.boolean(), hitFlags: flags, series: series.optional(), hitContext: hitContext.optional(),
 });
 const projectile = {
   ...position, skillId: key, isBasic: z.boolean(), vx: n, vy: n, radius: n, ttlMs: n,
@@ -29,7 +29,13 @@ const inFlightProjectile = z.strictObject({
     kind: z.enum(['drag', 'vortex']), multiplier: n, targets: z.array(z.strictObject({ id, ...position })),
   }).optional(),
 });
+const cone = { source: damage, radius: n, angle: n, halfAngle: n, fx: key };
 const atom = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('areaHit'), source: damage, radius: n, fx: key, durationMs: n,
+    scatter: z.strictObject({ area: n, factor: n }).optional() }),
+  z.strictObject({ kind: z.literal('coneVolley'), ...cone, sound: key.optional(),
+    echo: z.strictObject({ delayMs: n, scale: n, fx: key }).optional() }),
+  z.strictObject({ kind: z.literal('coneEcho'), ...cone }),
   z.strictObject({ kind: z.literal('projectile'), projectile: z.strictObject({
     ...projectile, skillAtom: z.literal(true), pierce: n, leadShield: z.boolean().optional(),
   }) }),

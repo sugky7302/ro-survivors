@@ -114,7 +114,7 @@ export interface LocalTowerReplay {
   /** 本局投射物目標數為同時瞄準的不同敵人數（原作 `Gt.fire`）。缺少欄位時沿用單一瞄準。 */
   readonly projectileTargetsRules?: 1;
   /** 以版本 1 技能程式重播。舊紀錄省略。 */
-  readonly skillAtomsRules?: 1 | 2;
+  readonly skillAtomsRules?: 1 | 2 | 3;
   /** 有值時使用原作關卡爬升、取整及最終 MVP 登場規則。 */
   readonly stageRampRules?: 1;
   /** 本局採用新版傷害藥水倍率。缺省時保留原作倍率。 */

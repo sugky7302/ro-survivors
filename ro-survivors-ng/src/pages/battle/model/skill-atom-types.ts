@@ -56,6 +56,7 @@ export interface AtomDamageSource {
   readonly isBasic: boolean;
   readonly hitFlags: SkillHitFlags;
   readonly series?: DamageNumberSeries;
+  readonly hitContext?: SkillHitContext;
 }
 
 /** 保存元素箭與聖靈在登記時選定的發射設定。 */
@@ -70,6 +71,13 @@ export type SkillAtomTask =
       readonly impactRange?: number; readonly reservation?: number }
   | { readonly kind: 'pulse'; readonly source: AtomDamageSource; readonly wave: number;
       readonly radius: number; readonly scatter?: number; readonly sound: boolean; readonly deityFinal?: true }
+  | { readonly kind: 'areaHit'; readonly source: AtomDamageSource; readonly radius: number;
+      readonly fx: string; readonly durationMs: number; readonly scatter?: { readonly area: number; readonly factor: number } }
+  | { readonly kind: 'coneVolley'; readonly source: AtomDamageSource; readonly radius: number;
+      readonly angle: number; readonly halfAngle: number; readonly fx: string; readonly sound?: string;
+      readonly echo?: { readonly delayMs: number; readonly scale: number; readonly fx: string } }
+  | { readonly kind: 'coneEcho'; readonly source: AtomDamageSource; readonly radius: number;
+      readonly angle: number; readonly halfAngle: number; readonly fx: string }
   | { readonly kind: 'projectile'; readonly projectile: SkillProjectileSpawn }
   | { readonly kind: 'zoneHit'; readonly source: AtomDamageSource; readonly targetId: number };
 
@@ -83,12 +91,16 @@ export interface SkillAtomImpactHost {
     readonly hitFlags: SkillHitFlags; readonly fromX: number; readonly fromY: number; readonly isBasic: boolean;
     readonly numberSeries?: DamageNumberSeries;
   }): void;
-  emitFx(x: number, y: number, radius: number, fx: string, durationMs: number): void;
+  emitFx(x: number, y: number, radius: number, fx: string, durationMs: number, target?: { x: number; y: number }): void;
   emitSfx(sound: string, volume: number, limit?: number): void;
   findEnemyById(id: number): SkillTargetRef | null;
   trackedEnemy(id: number): SkillTargetRef | undefined;
   reserve(id: number, amount: number): boolean;
   release(id: number, amount: number): void;
   schedule(delayMs: number, task: SkillAtomTask): void;
-  damageArea(source: AtomDamageSource, x: number, y: number, radius: number, sound: boolean, wave: number, deityFinal?: true): void;
+  damageArea(source: AtomDamageSource, x: number, y: number, radius: number, options?: {
+    readonly thunderstormWave?: number;
+    readonly part?: string;
+    readonly cone?: { readonly angle: number; readonly halfAngle: number };
+  }): void;
 }

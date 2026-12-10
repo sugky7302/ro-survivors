@@ -18,6 +18,15 @@ const PROJECTILES = [
   'kunai', 'phantasmic_arrow', 'rapid_shower', 'shield_boomerang',
   'shuriken', 'spear_boomerang', 'triple_action', 'venom_knife',
 ] as const;
+const AREAS = [
+  'arrow_shower', 'auto_counter', 'axe_tornado', 'benedictio',
+  'brandish_spear', 'combo_finish', 'desperado', 'dissonance',
+  'estin', 'flaming_petals', 'frost_nova', 'full_moon_kick',
+  'grimtooth', 'heavens_drive', 'lightning_strike', 'lord_of_vermilion',
+  'magnus_exorcismus', 'meteor_storm', 'napalm', 'ore_discovery',
+  'raid', 'roundhouse', 'rush_quake', 'solar_burst',
+  'spread_attack', 'storm_gust', 'tornado_kick',
+] as const;
 const SEEDS = [397, 398, 399, 400, 401, 402, 403, 404, 405, 406] as const;
 
 /** 以正式模擬器啟動單一技能場景，並保留目標順序和戰鬥亂數。 */
@@ -61,14 +70,19 @@ function start(
   return { sim, state, config };
 }
 
-/** 計算逐步完整事件序列的雜湊，保留同一步的原始順序。 */
-function trace(sim: BattleSimulator, frames: number, stepMs = STEP) {
+/** 計算完整事件雜湊。指定技能時，至少留出首次施放後的波次時間。 */
+function trace(sim: BattleSimulator, frames: number, stepMs = STEP, waitForSkill?: string) {
   const digest = createHash('sha256');
   const events = [];
-  for (let step = 0; step < frames; step++) {
+  let limit = waitForSkill ? 600 + frames : frames;
+  for (let step = 0; step < limit; step++) {
     sim.step(stepMs, IDLE);
     for (const event of sim.drainEvents()) {
       events.push(event);
+      if (waitForSkill && event.type === 'skill_cast' && event.skillId === waitForSkill) {
+        limit = step + frames;
+        waitForSkill = undefined;
+      }
       digest.update(JSON.stringify({ step, event }) + '\n');
     }
   }
@@ -80,7 +94,7 @@ describe('技能原子化', () => {
     for (const enhanced of [false, true]) for (const projectileTargetsRules of [false, true]) {
       const previous = start(skill, false, projectileTargetsRules, enhanced);
       const next = start(skill, true, projectileTargetsRules, enhanced);
-      expect(next.state.skillAtomsRules).toBe(2);
+      expect(next.state.skillAtomsRules).toBe(3);
       expect(previous.state.skillAtomsRules).toBeUndefined();
       const a = trace(previous.sim, 660);
       const b = trace(next.sim, 660);
@@ -163,4 +177,46 @@ describe('技能原子化', () => {
     const resumed = createBattleSimulator();
     expect(resumed.fromSnapshot(JSON.parse(JSON.stringify(snapshot)), { ...config, skillAtomsRules: 2 }).skillAtomsRules).toBe(1);
   });
+  it('版本 2 快照不會切換到範圍原子', () => {
+    const { sim, config } = start('meteor_storm', 2);
+    const result = trace(sim, 1, STEP, 'meteor_storm');
+    expect(result.events.some((event) => event.type === 'skill_cast' && event.skillId === 'meteor_storm')).toBe(true);
+    const snapshot = sim.toSnapshot(397);
+    expect(snapshot.skillAtomState).toBeUndefined();
+    const resumed = createBattleSimulator();
+    expect(resumed.fromSnapshot(JSON.parse(JSON.stringify(snapshot)), { ...config, skillAtomsRules: 3 }).skillAtomsRules).toBe(2);
+  });
+
+  it.each(AREAS.flatMap((skill) => SEEDS.map((seed, index) => ({ skill, seed, index }))))(
+    '$skill 的範圍波次與舊版維持相同事件及順序，種子 $seed',
+    ({ skill, seed, index }) => {
+      const stepMs = index % 2 === 0 ? STEP : 2 * STEP;
+      for (const enhanced of [false, true]) for (const projectileTargetsRules of [false, true]) {
+        const previous = start(skill, false, projectileTargetsRules, enhanced, seed);
+        const next = start(skill, true, projectileTargetsRules, enhanced, seed);
+        const a = trace(previous.sim, 135, stepMs, skill);
+        const b = trace(next.sim, 135, stepMs, skill);
+        expect(a.events.some((event) => event.type === 'skill_cast' && event.skillId === skill)).toBe(true);
+        expect(b.sha, JSON.stringify({ skill, seed, enhanced, stepMs, projectileTargetsRules })).toBe(a.sha);
+      }
+    },
+  );
+
+  it.each(AREAS)('%s 的待結算波次從 JSON 快照續玩', (skill) => {
+    const { sim, config } = start(skill, true, true, true);
+    let cast = false;
+    for (let i = 0; i < 600 && !cast; i++) {
+      sim.step(STEP, IDLE);
+      cast = sim.drainEvents().some((event) => event.type === 'skill_cast' && event.skillId === skill);
+    }
+    expect(cast).toBe(true);
+    const snapshot = sim.toSnapshot(397);
+    const resumed = createBattleSimulator();
+    resumed.fromSnapshot(JSON.parse(JSON.stringify(snapshot)), config);
+    resumed.drainEvents();
+    const continuous = trace(sim, 120);
+    expect(continuous.events.some((event) => event.type === 'damage' && event.skillId === skill)).toBe(true);
+    expect(trace(resumed, 120).sha).toBe(continuous.sha);
+  });
+
 });

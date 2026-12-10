@@ -3,7 +3,7 @@ import source from '../data/skill-programs.data.json';
 import type { SkillProgram } from './skill-programs.schema';
 
 /** 新局使用的技能原子規則版本。舊資料以自己保存的版本查表。 */
-export const LATEST_SKILL_ATOMS_RULES = 2;
+export const LATEST_SKILL_ATOMS_RULES = 3;
 
 const programs = new Map<string, SkillProgram>();
 // 建置前由資料驗證器執行 Zod schema，執行時只建立查詢表。

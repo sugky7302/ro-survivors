@@ -1,3 +1,4 @@
+import { inSkillCone } from './skill-cone-targets';
 import { skillAtomSnapshotSchema } from './skill-atom-snapshot';
 import { getSkillProgram, LATEST_SKILL_ATOMS_RULES } from '@entities/skill';
 import { thunderstormImpactSound } from './battle-skill-audio';
@@ -516,7 +517,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private pickups: RuntimePickup[] = [];
   private scheduled: ScheduledAction[] = [];
   private readonly dueActions: ScheduledAction[] = [];
-  private readonly atomAreaTargets: RuntimeMonster[] = [];
+  private readonly atomAreaTargets: RuntimeMonster[][] = [[]];
+  private atomAreaDepth = 0;
   private readonly atomHost: SkillAtomImpactHost = {
     rng: () => this.rng(),
     spawnProjectile: (projectile) => this.spawnSkillProjectile(projectile),
@@ -527,7 +529,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     },
     findEnemiesInRadius: (x, y, radius) => this.findEnemiesInRadius(x, y, radius),
     dealDirectDamage: (params) => this.dealSkillDamage(params),
-    emitFx: (x, y, radius, fx, durationMs) => this.emitSkillFx(x, y, radius, fx, durationMs),
+    emitFx: (x, y, radius, fx, durationMs, target) => this.emitSkillFx(x, y, radius, fx, durationMs, target),
     emitSfx: (sound, volume, limit) => this.events.push({ type: 'sfx', sound, volume,
       ...(limit !== undefined && { limit }) }),
     reserve: (id, amount) => {
@@ -541,7 +543,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       if (monster) this.releaseBoltDamage(monster, amount);
     },
     schedule: (delayMs, atom) => this.scheduled.push({ delayMs, atom }),
-    damageArea: (source, x, y, radius, sound, wave, deityFinal) => this.damageSkillAtomArea(source, x, y, radius, sound, wave, deityFinal),
+    damageArea: (source, x, y, radius, options) => this.damageSkillAtomArea(source, x, y, radius, options),
   };
   private readonly provokedUntil = new Map<number, number>();
   private ruwachHealUntil = 0;
@@ -588,7 +590,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
   /** 新局：投射物目標數＝同時瞄準的不同敵人數（原作 `Gt.fire`）。 */
   private projectileTargetsRules = true;
   private bossTreeRules: false | 1 | 2 = false;
-  private skillAtomsRules: false | 1 | 2 = LATEST_SKILL_ATOMS_RULES;
+  private skillAtomsRules: false | 1 | 2 | 3 = LATEST_SKILL_ATOMS_RULES;
   private stageRampRules = true;
   /** 是否執行神祇的戰鬥效果（極寒、連鎖閃電、靈魂充能）；舊續玩與舊重播為 false。 */
   private deityCombatRules = true;
@@ -2329,7 +2331,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         ...zone, hitContext: undefined, trapTriggers: undefined, healPerTick: undefined, orbitAngle: undefined,
         orbitRadius: undefined, orbitSpeed: undefined, wallSpin: undefined, sightPulse: undefined, nextSightPulseMs: undefined,
       })),
-      ...(this.skillAtomsRules === 2 && { projectiles: this.captureAtomProjectiles() }),
+      ...(this.skillAtomsRules && this.skillAtomsRules >= 2 && { projectiles: this.captureAtomProjectiles() }),
       player: capturePyramidPlayer(this.buffs, this.skills, this.invulnMs, this.pendingPicker?.source === 'deity'),
     };
   }
@@ -2370,7 +2372,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     }
     this.monsters.sort((a, b) => a.id - b.id);
     this.zones.push(...saved.zones);
-    if (this.skillAtomsRules === 2) {
+    if (this.skillAtomsRules && this.skillAtomsRules >= 2) {
       for (const { hitIds, carry, ...fields } of saved.projectiles ?? []) {
         const targets: ProjectileCarry['targets'] = new Map();
         for (const { id, x, y } of carry?.targets ?? []) {
@@ -2384,7 +2386,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     const groups = new Map<number, DamageNumberSeries>();
     for (const { delayMs, atom, seriesGroup } of saved.tasks) {
       if (atom.kind === 'projectile') {
-        if (this.skillAtomsRules === 2) this.atomHost.schedule(delayMs, atom);
+        if (this.skillAtomsRules && this.skillAtomsRules >= 2) this.atomHost.schedule(delayMs, atom);
         continue;
       }
       const source = atom.source;
@@ -3336,28 +3338,35 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
   /** 依場上順序結算脈衝，重用候選緩衝。傷害可能產生新實體，不納入已開始的波次。 */
   private damageSkillAtomArea(
-    source: AtomDamageSource, x: number, y: number, radius: number, sound: boolean, wave: number, deityFinal?: true,
+    source: AtomDamageSource, x: number, y: number, radius: number, options: Parameters<SkillAtomImpactHost['damageArea']>[4],
   ): void {
-    const targets = this.atomAreaTargets;
-    for (const monster of this.monsters) {
-      const reach = radius + monster.radius;
-      const dx = monster.x - x;
-      const dy = monster.y - y;
-      if (dx * dx + dy * dy <= reach * reach && this.canTargetMonster(monster)) targets.push(monster);
+    const depth = this.atomAreaDepth++;
+    const targets = this.atomAreaTargets[depth] ??= [];
+    try {
+      const cone = options?.cone;
+      for (const monster of this.monsters) {
+        const reach = radius + monster.radius;
+        const dx = monster.x - x;
+        const dy = monster.y - y;
+        if (dx * dx + dy * dy <= reach * reach && this.canTargetMonster(monster) &&
+            (!cone || inSkillCone(x, y, monster.x, monster.y, cone.angle, cone.halfAngle))) targets.push(monster);
+      }
+      if (options?.thunderstormWave !== undefined && targets.length > 0) {
+        const impact = thunderstormImpactSound(options.thunderstormWave);
+        this.atomHost.emitSfx(impact.sound, impact.volume, impact.limit);
+      }
+      if (targets.length === 0) return;
+      const hit = { monster: targets[0]!, rawDamage: source.rawDamage, skillId: source.skillId,
+        isBasic: source.isBasic, element: source.element, hitFlags: source.hitFlags,
+        hitContext: source.hitContext, numberSeries: source.series, fromX: x, fromY: y, part: options?.part };
+      for (const monster of targets) {
+        hit.monster = monster;
+        this.damageMonsterWithPipeline(hit);
+      }
+    } finally {
+      targets.length = 0;
+      this.atomAreaDepth--;
     }
-    if (sound && targets.length > 0) {
-      const impact = thunderstormImpactSound(wave);
-      this.atomHost.emitSfx(impact.sound, impact.volume, impact.limit);
-    }
-    if (targets.length === 0) return;
-    const hit = { monster: targets[0]!, rawDamage: source.rawDamage, skillId: source.skillId,
-      isBasic: source.isBasic, element: source.element, hitFlags: source.hitFlags,
-      numberSeries: source.series, fromX: x, fromY: y, part: deityFinal ? 'Lord of Vermilion' : undefined };
-    for (const monster of targets) {
-      hit.monster = monster;
-      this.damageMonsterWithPipeline(hit);
-    }
-    targets.length = 0;
   }
 
   /** 依實體 ID 查詢可被當前技能命中的活怪。 */
