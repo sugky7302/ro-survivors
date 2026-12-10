@@ -5,7 +5,7 @@
  */
 import { type AreaImpact, type BossCast, type Factory } from './cast';
 
-const FROST_IMPACT: AreaImpact = {
+export const FROST_IMPACT: AreaImpact = {
   fx: 'str_freeze',
   sound: 'ef_frostdiver',
   volume: 0.35,
@@ -14,7 +14,7 @@ const FROST_IMPACT: AreaImpact = {
   shake: { durationMs: 180, magnitude: 4 },
 };
 
-const FROST_NOVA_IMPACT: AreaImpact = {
+export const FROST_NOVA_IMPACT: AreaImpact = {
   fx: 'str_freeze',
   sound: 'ef_frostdiver2',
   volume: 0.4,
@@ -23,7 +23,7 @@ const FROST_NOVA_IMPACT: AreaImpact = {
   shake: { durationMs: 220, magnitude: 5 },
 };
 
-const COLD_BOLT_IMPACT: AreaImpact = {
+export const COLD_BOLT_IMPACT: AreaImpact = {
   fx: 'str_waterhit',
   sound: 'ef_icearrow1',
   volume: 0.35,
@@ -31,7 +31,7 @@ const COLD_BOLT_IMPACT: AreaImpact = {
   areaFx: 'wave',
 };
 
-const WIND_CUTTER_IMPACT: AreaImpact = {
+export const WIND_CUTTER_IMPACT: AreaImpact = {
   fx: 'str_windhit2',
   sound: 'wx_wind2',
   volume: 0.45,

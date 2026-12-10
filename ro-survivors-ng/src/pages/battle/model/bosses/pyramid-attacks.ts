@@ -1,15 +1,18 @@
 import type { BattleBossArea } from '../battle-state';
-import type { BossCast, Factory, Point } from './cast';
+import type { BossCast, Factory, Impact, Point } from './cast';
 
 const WARNING = { tint: 'tier3' } as const;
 const DAMAGE = { maxHpFraction: 0.3 };
 export const PYRAMID_BOSS_IMPACT_SPRITE = 'fx_pyramid_blackbubble';
 
-/** 原作 pyramidNativeImpact。播放金字塔的暗色泡泡，並限制縮放比例。 */
+/** 建立金字塔的暗色泡泡特效，並以原作上下限限制縮放比例。 */
+export function pyramidBossImpact(radius: number): Impact {
+  return { sprite: { id: PYRAMID_BOSS_IMPACT_SPRITE, scale: Math.max(0.5, Math.min(3.5, radius / 80)), playbackRate: 1 } };
+}
+
+/** 原作 pyramidNativeImpact。在指定落點播放暗色泡泡。 */
 function pyramidImpact(cast: BossCast, point: Point, radius: number): void {
-  cast.effect(point, radius, {
-    sprite: { id: PYRAMID_BOSS_IMPACT_SPRITE, scale: Math.max(0.5, Math.min(3.5, radius / 80)), playbackRate: 1 },
-  });
+  cast.effect(point, radius, pyramidBossImpact(radius));
 }
 
 /** 原作 dz。從詠唱時的目標位置開始，以固定步長排出圓形和連線。 */

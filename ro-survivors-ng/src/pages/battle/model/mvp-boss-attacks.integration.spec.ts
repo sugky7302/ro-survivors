@@ -360,11 +360,16 @@ describe('頭目位移與階段的死亡取消與快照恢復', () => {
     advance(sim, 800);
     const inAir = boss();
     expect(inAir.bossElevation).toBeGreaterThan(0);
-    const restored = resume(sim, init);
+    const restored = createBattleSimulator();
+    const saved = decodeRunSnapshot(encodeRunSnapshot(sim.toSnapshot(0)))!;
+    restored.fromSnapshot(saved, init);
+    restored.drainEvents();
     const restoredBoss = restored.getState().monsters.find((monster) => monster.defId === OSIRIS);
     expect(restoredBoss).toMatchObject({ x: inAir.x, y: inAir.y });
-    expect(restoredBoss?.bossTelegraphs ?? []).toHaveLength(0);
-    expect(restoredBoss?.bossElevation ?? 0).toBe(0);
+    expect(restoredBoss?.bossTelegraphs).toEqual(inAir.bossTelegraphs);
+    expect(restoredBoss?.bossElevation).toBe(inAir.bossElevation);
+    const originalEvents = sounds(advance(restored, 300), 'ef_soulstrike');
+    expect(originalEvents).toHaveLength(1);
     for (let elapsed = 0; boss() && elapsed < 250; elapsed += 20) {
       sim.moveStoryPlayer(boss().x, boss().y);
       advance(sim, 20);

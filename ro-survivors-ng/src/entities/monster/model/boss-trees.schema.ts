@@ -66,6 +66,10 @@ const atom = z.discriminatedUnion('type', [
     'spinSpear', 'hook', 'net', 'spears', 'lightningTrident', 'spinningTrident', 'treasure', 'siege', 'sweep',
     'lunges', 'moat', 'storm', 'fury', 't3Charge', 't3Chain', 't3Guard',
   ]) }),
+  z.strictObject({ id, type: z.literal('WorkshopEncounter'), script: z.enum([
+    'tombRings', 'coldBolt', 'frostDiver', 'glacialLeap', 'stormGust', 'frostNova',
+    'windCutter', 'galeCharge', 'steamDrift', 'steamBoard',
+  ]) }),
   z.strictObject({ id, type: z.literal('FireMoon'), radius: positive, windupMs: ms, multiplier: amount }),
 ]);
 const program = z.strictObject({ id, legacySlot: z.number().int().min(0).max(15),

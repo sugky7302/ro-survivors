@@ -16,6 +16,8 @@ import { startLakeEncounterAtom } from './lake-encounter-atoms';
 import { springHopLandings } from './louyang-attacks';
 import { startFieldAtom } from './field-encounter-atoms';
 import { startPhaseTwoAtom } from './phase-two-atoms';
+import { COLD_BOLT_IMPACT, FROST_IMPACT, FROST_NOVA_IMPACT, WIND_CUTTER_IMPACT } from './toy-factory-attacks';
+import { startWorkshopAtom } from './workshop-encounter-atoms';
 
 const bash = { areaFx: 'slash', sound: 'ef_bash', volume: 0.4, limit: 3 } as const;
 const fire = { sound: 'ef_firehit', volume: 0.45, limit: 4 } as const;
@@ -48,6 +50,12 @@ const impacts = {
   sound: { areaFx: 'sound', sound: 'mc_loud', volume: 0.4, limit: 2 },
   dust: { fx: 'str_dust', sound: 'hammerfall', volume: 0.4, limit: 3 },
   silentDust: { fx: 'str_dust' },
+  coldBolt: COLD_BOLT_IMPACT,
+  frostNova: FROST_NOVA_IMPACT,
+  frostGust: FROST_IMPACT,
+  windCutter: WIND_CUTTER_IMPACT,
+  stormVortex: { areaFx: 'wave' },
+  pyramidRings: { tint: 'tier3' },
   darkSmoke: { areaFx: 'dark', sound: 'ef_soulstrike', volume: 0.35, limit: 3 },
   dustCharge: {},
   streakCharge: {},
@@ -130,6 +138,9 @@ export function bossAtomImpact(key: BossAtomFx, radius?: number): AreaImpact {
 export function startBossAtom(atom: BossAtom, context: BossAtomHost): boolean {
   const { handle, now, source, target } = context;
   switch (atom.type) {
+    case 'WorkshopEncounter':
+      startWorkshopAtom(atom, context);
+      return true;
     case 'FieldEncounter':
       startFieldAtom(atom, context);
       return true;

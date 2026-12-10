@@ -112,23 +112,36 @@ it('春兔使用行為樹，並能在連跳中恢復位移', () => {
   throw new Error('春兔未保存連跳位移。');
 });
 
-it.each(['spring_rabbit', 'bacsojin', 'kraken', 'dark_snake_lord'] as const)('%s 的階段、召喚及場地效果維持完全一致', (id) => {
+/** 比較同一個種子的完整戰鬥軌跡，並記錄新版實際施放的招式。 */
+function checkEncounterSeed(id: BossId, seed: number, casts: Set<string>): string {
+  const walls = seed % 2 === 0;
+  const legacy = run(id, seed, 6, walls);
+  const tree = run(id, seed, true, walls);
+  const originalStep = tree.step;
+  tree.step = (at) => {
+    const frame = originalStep(at);
+    for (const event of frame[0]) if (!Array.isArray(event) && event.type === 'boss_cast') casts.add(event.nameKey);
+    return frame;
+  };
+  const hash = checkTrace(legacy, tree, 0, 2050, walls ? 25 : 37);
+  expect(tree.controller.captureTree(tree.boss)).toBeDefined();
+  return hash;
+}
+
+it.each(['spring_rabbit', 'bacsojin', 'kraken'] as const)('%s 的階段、召喚及場地效果維持完全一致', (id) => {
   const casts = new Set<string>();
   const digest = createHash('sha256');
-  for (let seed = 1; seed <= 8; seed++) {
-    const legacy = run(id, seed, 6, seed % 2 === 0);
-    const tree = run(id, seed, true, seed % 2 === 0);
-    const originalStep = tree.step;
-    tree.step = (at) => {
-      const frame = originalStep(at);
-      for (const event of frame[0]) if (!Array.isArray(event) && event.type === 'boss_cast') casts.add(event.nameKey);
-      return frame;
-    };
-    digest.update(checkTrace(legacy, tree, 0, 2050, seed % 2 === 0 ? 25 : 37));
-    expect(tree.controller.captureTree(tree.boss)).toBeDefined();
-  }
+  for (let seed = 1; seed <= 8; seed++) digest.update(checkEncounterSeed(id, seed, casts));
   expect(casts.size).toBe(bosses[id]);
   console.info(id, digest.digest('hex'));
+}, 30_000);
+
+// 蛇王每個種子都能覆蓋九招。各自完成比對，可避免八組模擬共用一個測試時限。
+it.each([1, 2, 3, 4, 5, 6, 7, 8])('dark_snake_lord 種子 %i 的階段、召喚及場地效果維持完全一致', (seed) => {
+  const casts = new Set<string>();
+  const hash = checkEncounterSeed('dark_snake_lord', seed, casts);
+  expect(casts.size).toBe(bosses.dark_snake_lord);
+  console.info(`dark_snake_lord-${seed}`, hash);
 }, 30_000);
 
 it.each([

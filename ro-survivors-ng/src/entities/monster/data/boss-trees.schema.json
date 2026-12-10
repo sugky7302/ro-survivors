@@ -1308,6 +1308,40 @@
                 },
                 "type": {
                   "type": "string",
+                  "const": "WorkshopEncounter"
+                },
+                "script": {
+                  "type": "string",
+                  "enum": [
+                    "tombRings",
+                    "coldBolt",
+                    "frostDiver",
+                    "glacialLeap",
+                    "stormGust",
+                    "frostNova",
+                    "windCutter",
+                    "galeCharge",
+                    "steamDrift",
+                    "steamBoard"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "script"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+                },
+                "type": {
+                  "type": "string",
                   "const": "FireMoon"
                 },
                 "radius": {
@@ -2452,6 +2486,40 @@
                     "t3Charge",
                     "t3Chain",
                     "t3Guard"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "script"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+                },
+                "type": {
+                  "type": "string",
+                  "const": "WorkshopEncounter"
+                },
+                "script": {
+                  "type": "string",
+                  "enum": [
+                    "tombRings",
+                    "coldBolt",
+                    "frostDiver",
+                    "glacialLeap",
+                    "stormGust",
+                    "frostNova",
+                    "windCutter",
+                    "galeCharge",
+                    "steamDrift",
+                    "steamBoard"
                   ]
                 }
               },
@@ -3792,6 +3860,40 @@
                             "t3Charge",
                             "t3Chain",
                             "t3Guard"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "type",
+                        "script"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+                        },
+                        "type": {
+                          "type": "string",
+                          "const": "WorkshopEncounter"
+                        },
+                        "script": {
+                          "type": "string",
+                          "enum": [
+                            "tombRings",
+                            "coldBolt",
+                            "frostDiver",
+                            "glacialLeap",
+                            "stormGust",
+                            "frostNova",
+                            "windCutter",
+                            "galeCharge",
+                            "steamDrift",
+                            "steamBoard"
                           ]
                         }
                       },

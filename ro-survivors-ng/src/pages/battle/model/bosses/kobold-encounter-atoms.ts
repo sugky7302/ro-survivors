@@ -76,7 +76,7 @@ export function startKoboldEncounterAtom(
       for (let i = 0; i < 3; i++) schedule(i * 550, { kind: 'leaderSlash', fallback: target });
       break;
     case 'leaderSpin': {
-      const warningId = context.koboldWarn({ area: koboldCircle(origin, 120), windupMs: 700, multiplier: 0, fx: 'quiet', pose: false });
+      const warningId = context.warnNow({ area: koboldCircle(origin, 120), windupMs: 700, multiplier: 0, fx: 'quiet', pose: false });
       schedule(700, { kind: 'spinStart', fallback: target });
       schedule(20, { kind: 'moveWarning', warningId, endsAt: now + 700 });
       break;

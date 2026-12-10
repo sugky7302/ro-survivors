@@ -80,14 +80,14 @@ describe('哥布林王座階段', () => {
     const before = monster(original, THRONE)!;
     expect(before.bossTelegraphs?.length).toBeGreaterThan(0);
     const saved = decodeRunSnapshot(encodeRunSnapshot(original.toSnapshot(0)))!;
-    expect(saved).toMatchObject({ bossTreeRules: 13, standaloneBalanceRules: 1 });
+    expect(saved).toMatchObject({ bossTreeRules: 14, standaloneBalanceRules: 1 });
     expect(saved.bosses[0]?.['bossTree']).toMatchObject({
       queue: expect.arrayContaining([expect.objectContaining({ type: 'goblin', job: expect.objectContaining({ kind: 'volley' }) })]),
     });
 
     const continued = createBattleSimulator();
     continued.fromSnapshot(saved, { ...init, standaloneBalanceRules: false });
-    expect(continued.toSnapshot(0)).toMatchObject({ bossTreeRules: 13, standaloneBalanceRules: 1 });
+    expect(continued.toSnapshot(0)).toMatchObject({ bossTreeRules: 14, standaloneBalanceRules: 1 });
     expect(monster(continued, THRONE)?.goblinThrone).toEqual(before.goblinThrone);
     expect(monster(continued, THRONE)?.bossTelegraphs).toEqual(before.bossTelegraphs);
     const first = advance(original, 3700).filter((event) => event.type === 'boss_area_fx' && event.style === 'arrows');

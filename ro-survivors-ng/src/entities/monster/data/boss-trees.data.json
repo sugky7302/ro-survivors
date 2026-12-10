@@ -5468,6 +5468,434 @@
           }
         ]
       }
+    },
+    {
+      "monsterId": "osiris",
+      "revision": 1,
+      "minRules": 14,
+      "scheduler": "legacy-boss-v1",
+      "attacks": [
+        {
+          "id": "mummy-curse",
+          "legacySlot": 0,
+          "announcement": "battle.bossAttack.maldicionDeLaMomia",
+          "lockMs": 900,
+          "root": {
+            "id": "mummy-curse.effect",
+            "type": "FallingCircles",
+            "count": 8,
+            "radius": 66,
+            "windupMs": 1100,
+            "intervalMs": 220,
+            "spread": 200,
+            "multiplier": 1.7,
+            "style": "darkSmoke"
+          }
+        },
+        {
+          "id": "desert-sands",
+          "legacySlot": 1,
+          "announcement": "battle.bossAttack.arenasDelDesierto",
+          "lockMs": 1800,
+          "root": {
+            "id": "desert-sands.effect",
+            "type": "Circle",
+            "radius": 225,
+            "windupMs": 1600,
+            "multiplier": 2.4,
+            "style": "dust"
+          }
+        },
+        {
+          "id": "teleport",
+          "legacySlot": 2,
+          "announcement": "battle.bossAttack.teletransporte",
+          "lockMs": 1400,
+          "root": {
+            "id": "teleport.effect",
+            "type": "Jump",
+            "radius": 100,
+            "windupMs": 1100,
+            "multiplier": 2.4,
+            "style": "darkSmoke"
+          }
+        },
+        {
+          "id": "summon",
+          "legacySlot": 3,
+          "announcement": "battle.bossAttack.callMummies",
+          "lockMs": 800,
+          "root": {
+            "id": "summon.effect",
+            "type": "Summon"
+          }
+        },
+        {
+          "id": "tomb-rings",
+          "legacySlot": 4,
+          "announcement": "battle.bossAttack.anillosDeLaTumba",
+          "lockMs": 4200,
+          "root": {
+            "id": "tomb-rings.effect",
+            "type": "WorkshopEncounter",
+            "script": "tombRings"
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-mummy-curse",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "mummy-curse"
+                  },
+                  {
+                    "id": "cast-desert-sands",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "desert-sands"
+                  },
+                  {
+                    "id": "cast-teleport",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "teleport"
+                  },
+                  {
+                    "id": "cast-summon",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "summon"
+                  },
+                  {
+                    "id": "cast-tomb-rings",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "tomb-rings"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "monsterId": "hatii",
+      "revision": 1,
+      "minRules": 14,
+      "scheduler": "legacy-boss-v1",
+      "attacks": [
+        {
+          "id": "ice-bolt",
+          "legacySlot": 0,
+          "announcement": "battle.bossAttack.lanzaDeHielo",
+          "lockMs": 900,
+          "root": {
+            "id": "ice-bolt.effect",
+            "type": "WorkshopEncounter",
+            "script": "coldBolt"
+          }
+        },
+        {
+          "id": "frost-diver",
+          "legacySlot": 1,
+          "announcement": "battle.bossAttack.estallidoGlacial",
+          "lockMs": 1500,
+          "root": {
+            "id": "frost-diver.effect",
+            "type": "WorkshopEncounter",
+            "script": "frostDiver"
+          }
+        },
+        {
+          "id": "glacial-leap",
+          "legacySlot": 2,
+          "announcement": "battle.bossAttack.saltoGlacial",
+          "lockMs": 1500,
+          "root": {
+            "id": "glacial-leap.effect",
+            "type": "WorkshopEncounter",
+            "script": "glacialLeap"
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-ice-bolt",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "ice-bolt"
+                  },
+                  {
+                    "id": "cast-frost-diver",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "frost-diver"
+                  },
+                  {
+                    "id": "cast-glacial-leap",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "glacial-leap"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "monsterId": "stormy_knight",
+      "revision": 1,
+      "minRules": 14,
+      "scheduler": "legacy-boss-v1",
+      "attacks": [
+        {
+          "id": "storm-gust",
+          "legacySlot": 0,
+          "announcement": "battle.bossAttack.ventisca",
+          "lockMs": 1200,
+          "root": {
+            "id": "storm-gust.effect",
+            "type": "WorkshopEncounter",
+            "script": "stormGust"
+          }
+        },
+        {
+          "id": "frost-nova",
+          "legacySlot": 1,
+          "announcement": "battle.bossAttack.novaGelida",
+          "lockMs": 1800,
+          "root": {
+            "id": "frost-nova.effect",
+            "type": "WorkshopEncounter",
+            "script": "frostNova"
+          }
+        },
+        {
+          "id": "wind-cutter",
+          "legacySlot": 2,
+          "announcement": "battle.bossAttack.corteVendaval",
+          "lockMs": 1100,
+          "root": {
+            "id": "wind-cutter.effect",
+            "type": "WorkshopEncounter",
+            "script": "windCutter"
+          }
+        },
+        {
+          "id": "gale-charge",
+          "legacySlot": 3,
+          "announcement": "battle.bossAttack.cargaDeVentisca",
+          "lockMs": 1430,
+          "root": {
+            "id": "gale-charge.effect",
+            "type": "WorkshopEncounter",
+            "script": "galeCharge"
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-storm-gust",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "storm-gust"
+                  },
+                  {
+                    "id": "cast-frost-nova",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "frost-nova"
+                  },
+                  {
+                    "id": "cast-wind-cutter",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "wind-cutter"
+                  },
+                  {
+                    "id": "cast-gale-charge",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "gale-charge"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "monsterId": "goblin_steamrider",
+      "revision": 1,
+      "minRules": 14,
+      "scheduler": "legacy-boss-v1",
+      "attacks": [
+        {
+          "id": "steam-charge",
+          "legacySlot": 0,
+          "announcement": "battle.bossAttack.embestidaDeVapor",
+          "lockMs": 2380,
+          "root": {
+            "id": "steam-charge.effect",
+            "type": "GroundCharge",
+            "length": 560,
+            "width": 100,
+            "windupMs": 900,
+            "multiplier": 2.3,
+            "count": 2,
+            "gapMs": 1000,
+            "trail": {
+              "material": "fire",
+              "durationMs": 3000,
+              "multiplier": 0.3
+            }
+          }
+        },
+        {
+          "id": "steam-drift",
+          "legacySlot": 1,
+          "announcement": "battle.bossAttack.derrape",
+          "lockMs": 2940,
+          "root": {
+            "id": "steam-drift.effect",
+            "type": "WorkshopEncounter",
+            "script": "steamDrift"
+          }
+        },
+        {
+          "id": "steam-board",
+          "legacySlot": 2,
+          "announcement": "battle.bossAttack.tableroDeVapor",
+          "lockMs": 3750,
+          "root": {
+            "id": "steam-board.effect",
+            "type": "WorkshopEncounter",
+            "script": "steamBoard"
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-steam-charge",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "steam-charge"
+                  },
+                  {
+                    "id": "cast-steam-drift",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "steam-drift"
+                  },
+                  {
+                    "id": "cast-steam-board",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "steam-board"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

@@ -1,12 +1,13 @@
 import type { MonsterSummonSpec } from '@entities/monster';
 import { z } from 'zod';
 import type { BattleBossTrace, BattleBossTraceArea } from '../battle-state';
-import type { Impact, Point } from './cast';
+import type { CircleArea, Impact, PersistentArea, Point } from './cast';
 import { festivalCueSchema, festivalJobSchema } from './festival-encounter-queue';
 import { koboldCueSchema, koboldJobSchema } from './kobold-encounter-queue';
 import { fieldCueSchema, fieldJobSchema } from './field-encounter-queue';
 import { goblinCueSchema, goblinJobSchema } from './goblin-encounter-queue';
 import { inkJobSchema } from './ink-encounter-queue';
+import { workshopCueSchema, workshopJobSchema } from './workshop-encounter-queue';
 
 const number = z.number();
 const handle = z.number().int().positive();
@@ -29,6 +30,7 @@ const fx = z.enum([
   'bubbleSpray', 'waterJump', 'poisonFog', 'poisonFogLead',
   'groundCharge', 'waterRing', 'waterHit', 'goldExcavate',
   'tideWater', 'tideSweep', 'tideSurge', 'tideLordWave', 'tideLordSurge', 'tidePillar',
+  'coldBolt', 'frostNova', 'stormVortex', 'frostGust', 'windCutter', 'pyramidRings',
   'throneArrows', 'goblinHammer', 'crackerLine', 'crackerGridLead', 'peach', 'peachQuiet', 'peachLine', 'peachShade',
   'wood', 'woodQuiet', 'woodQuake', 'woodLine', 'fallingWood', 'mochiQuake', 'mochiQuakeLead', 'flour',
   'koboldSlash', 'chargeLine', 'koboldT3', 'koboldT3Line', 'flourQuiet', 'cakeRain', 'inkEyes', 'quiet', 'burrowStart', 'rose', 'roseQuake', 'roseFlood', 'roseQuiet', 'lotusLead', 'jadeLine',
@@ -46,7 +48,7 @@ const chargeTrail = z.discriminatedUnion('material', [
 ]);
 const spray = z.strictObject({ durationMs: time.positive(), bubbles: handle.max(64), last: z.boolean() });
 const warning = { area: bossAtomAreaSchema, multiplier: number.nonnegative(), fx, pose: z.boolean(), fireMs: time.optional(),
-  fieldCue: fieldCueSchema.optional(), spray: spray.optional(),
+  fieldCue: fieldCueSchema.optional(), spray: spray.optional(), workshopCue: workshopCueSchema.optional(),
   surfaceMs: time.optional(), center: pointSchema.optional(),
   koboldCue: koboldCueSchema.optional(), goblinCue: goblinCueSchema.optional(), trueDamage: number.min(0).max(1).optional(),
   chargeTrail: z.strictObject({ trail: chargeTrail, last: z.boolean() }).optional(),
@@ -84,6 +86,7 @@ const queued = z.discriminatedUnion('type', [
   z.strictObject({ ...task, type: z.literal('festival'), job: festivalJobSchema }),
   z.strictObject({ ...task, type: z.literal('kobold'), job: koboldJobSchema }),
   z.strictObject({ ...task, type: z.literal('goblin'), job: goblinJobSchema }),
+  z.strictObject({ ...task, type: z.literal('workshop'), job: workshopJobSchema }),
   z.strictObject({ ...task, type: z.literal('vortex'), center: pointSchema, radius: number.positive(),
     speed: number.positive(), style: z.enum(['rose_vortex', 'vortex']) }),
   z.strictObject({ ...task, type: z.literal('hop'), to: pointSchema, durationMs: time.positive(), height: time }),
@@ -128,7 +131,12 @@ export interface BossAtomHost {
   poseKobolds(): void;
   koboldCounter(durationMs: number): void;
   koboldLeader(kind: 'rally' | 'duel' | 'banner'): void;
-  koboldWarn(warning: Omit<Extract<BossAtomTask, { type: 'warn' }>, 'type' | 'at' | 'handle' | 'skillKey'>): number;
+  /** 在當次施放直接登記預警，回傳後續可取消的預警識別碼。 */
+  warnNow(warning: Omit<Extract<BossAtomTask, { type: 'warn' }>, 'type' | 'at' | 'handle' | 'skillKey'>): number;
+  /** 以施放時的首領座標為起點，保存可續玩的位移。 */
+  move(to: Point, delayMs: number, durationMs: number, kind: 'jump' | 'dash'): void;
+  /** 立即登記場地區域，保存各次傷害與清除時間。 */
+  persist(area: CircleArea, durationMs: number, spec: PersistentArea): void;
   pose(at: number): void;
   face(target: Point): void;
   summon(rng: () => number, spec?: MonsterSummonSpec | string): void;
