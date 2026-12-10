@@ -1,3 +1,13 @@
+import { ForgeQuality, getEquipmentById, isRelicItem } from '@entities/item';
+
+const ITEM_QUALITIES = {
+  poor: ForgeQuality.Poor, common: ForgeQuality.Common, uncommon: ForgeQuality.Uncommon, rare: ForgeQuality.Rare,
+  epic: ForgeQuality.Epic, legendary: ForgeQuality.Legendary, artifact: ForgeQuality.Artifact,
+} as const;
+
+/** 可指定給新裝備的品質。傳家寶由升階取得。 */
+type CheatItemQuality = (typeof ITEM_QUALITIES)[keyof typeof ITEM_QUALITIES];
+
 /** 指令處理器接受的屬性名稱。 */
 export type CheatStat = 'str' | 'agi' | 'vit' | 'int' | 'dex' | 'luk';
 
@@ -7,7 +17,7 @@ export type CheatCommand =
   | { readonly kind: 'lv' | 'exp' | 'zeny' | 'time' | 'speed' | 'crit' | 'double' | 'card'; readonly amount: number }
   | { readonly kind: 'spawn'; readonly id: string; readonly count: number; readonly variant?: 'elite' | 'boss' }
   | { readonly kind: 'skill'; readonly id: string; readonly level: number }
-  | { readonly kind: 'item'; readonly id: number; readonly count: number; readonly knownMaterial?: true }
+  | { readonly kind: 'item'; readonly id: number; readonly count: number; readonly quality?: CheatItemQuality; readonly knownMaterial?: true }
   | { readonly kind: 'stat'; readonly stat: CheatStat; readonly amount: number };
 
 /** 區分本機說明、可執行命令和可翻譯的輸入錯誤。 */
@@ -20,7 +30,7 @@ export type CheatParseResult = { readonly kind: 'help' }
 export const CHEAT_USAGE = {
   help: '/help', lv: '/lv <n>', exp: '/exp <n>', zeny: '/zeny <n>', hp: '/hp', god: '/god', kill: '/kill',
   spawn: '/spawn <monsterId> [count] [elite|boss]', boss: '/boss', skill: '/skill <skillId> [level]',
-  item: '/item <itemId> [count]', card: '/card <cardId>', stat: '/stat <str|agi|vit|int|dex|luk> <n>',
+  item: '/item <itemId> [count] [quality]', card: '/card <cardId>', stat: '/stat <str|agi|vit|int|dex|luk> <n>',
   time: '/time <mm:ss>', speed: '/speed <x>', levelup: '/levelup', chest: '/chest',
   crit: '/crit <%>', double: '/double <%>',
 } as const;
@@ -34,6 +44,12 @@ function boundedInt(token: string | undefined, min: number, max: number): number
   if (!token || !/^\d+$/.test(token)) return undefined;
   const value = Number(token);
   return value >= min && value <= max ? value : undefined;
+}
+
+/** 將品質名稱或十進位索引轉成裝備品質。 */
+function parseItemQuality(token: string): CheatItemQuality | undefined {
+  if (Object.hasOwn(ITEM_QUALITIES, token)) return ITEM_QUALITIES[token as keyof typeof ITEM_QUALITIES];
+  return Object.values(ITEM_QUALITIES).find((quality) => String(quality) === token);
 }
 
 /** 分析指令名稱與參數。停用時所有斜線輸入都回覆同一狀態。 */
@@ -64,7 +80,11 @@ export function parseCheatCommand(text: string, enabled: boolean): CheatParseRes
     case 'item': {
       const id = boundedInt(a, 1, 1_000_000);
       const count = boundedInt(b ?? '1', 1, 100);
-      if (id !== undefined && count !== undefined && args.length <= 2) command = { kind: key, id, count };
+      if (id === undefined || count === undefined || args.length > 3) break;
+      const quality = c === undefined ? undefined : parseItemQuality(c);
+      if (c !== undefined && (quality === undefined || !getEquipmentById(id))) break;
+      if (quality === ForgeQuality.Artifact && !isRelicItem(id)) break;
+      command = { kind: key, id, count, ...(quality !== undefined && { quality }) };
       break;
     }
     case 'spawn': {

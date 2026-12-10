@@ -43,7 +43,7 @@
     "spawn": "{usage} — Spawn monsters by ID. The default count is 1. Use elite for elite monsters or boss for bosses.",
     "boss": "{usage} — Summon the final boss of the current stage or floor.",
     "skill": "{usage} — Grant a skill by ID. The default skill level is 1.",
-    "item": "{usage} — Grant equipment or materials by numeric item ID. The default count is 1.",
+    "item": "{usage} — Grant equipment or materials by numeric ID. The default count is 1. Equipment quality defaults to common. Use -1 through 5 or poor, common, uncommon, rare, epic, legendary, artifact. Artifact (5) is only available for relics.",
     "card": "{usage} — Grant one card by numeric card ID.",
     "stat": "{usage} — Set the selected attribute to n. str is Strength, agi is Agility, vit is Vitality, int is Intelligence, dex is Dexterity, and luk is Luck.",
     "time": "{usage} — Set the elapsed time. mm is minutes and ss is seconds (00–59).",

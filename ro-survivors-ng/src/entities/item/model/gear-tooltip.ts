@@ -13,7 +13,7 @@ import { computeRefinedBaseStats } from './refine.rules';
 import { EQUIPMENT_SLOTS } from './rarity';
 import { EquipmentSlotId } from './item-identifiers';
 import { buildGearAffixLines, formatGearAffixLine } from './gear-affix-lines';
-import { FORGE_QUALITIES } from './forge.data';
+import { FORGE_QUALITIES, ForgeQuality } from './forge.data';
 import { forgeQualityAt, readForgeState } from './forge.rules';
 /** 提示只需要讀取裝備的顯示欄位，存檔格式與裝備模組的實例都可直接傳入。 */
 export type GearTooltipGear = Pick<
@@ -78,8 +78,10 @@ export function gearBaseStatsSummary(gear: GearTooltipGear): string {
 /** 顯示品質、Tier 與部位。鑄造裝備使用目前精煉階級的品質。 */
 export function gearMetaText(gear: GearTooltipGear, t: Translator, slotId = gearSlotId(gear)): string {
   const forge = readForgeState(gear);
-  const qualityKey = forge
-    ? `equipment.forge.quality.${FORGE_QUALITIES[forgeQualityAt(forge.startQuality, gear.refine ?? 0)].key}`
+  const forgeQuality = forge ? forgeQualityAt(forge.startQuality, gear.refine ?? 0)
+    : gear.quality === ForgeQuality.Poor ? ForgeQuality.Poor : undefined;
+  const qualityKey = forgeQuality !== undefined
+    ? `equipment.forge.quality.${FORGE_QUALITIES[forgeQuality].key}`
     : getRarityByIndex(gear.quality ?? 0).name;
   const quality = t(qualityKey);
   const slotLabel = t(GEAR_SLOT_LABEL_KEYS[slotId]);
@@ -106,7 +108,7 @@ export function gearTooltipContent(input: GearTooltipInput, t: Translator): Qual
   ];
   return {
     title: input.title,
-    quality: getRarityByIndex(gear.quality ?? 0).index,
+    quality: gear.quality === ForgeQuality.Poor ? ForgeQuality.Poor : getRarityByIndex(gear.quality).index,
     body: {
       ...(input.icon ? { icon: input.icon } : {}),
       subtitle: gearMetaText(gear, t, input.slotId),

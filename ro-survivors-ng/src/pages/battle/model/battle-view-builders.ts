@@ -467,7 +467,7 @@ export function buildSummaryLootItems(
     items.push({
       icon: tooltip.body?.icon ?? '',
       title: tooltip.title,
-      quality: getRarityByIndex(gear.quality).index,
+      quality: tooltip.quality ?? 0,
       gearTooltip: tooltip,
     });
   }

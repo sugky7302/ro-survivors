@@ -68,4 +68,11 @@ describe('裝備提示共用建構器', () => {
     expect(gearTooltipContent({ gear: poorGear, title: '短劍' }, translate).body?.subtitle)
       .toBe('equipment.forge.quality.poor · Tier 1 · equipment.slot.weapon');
   });
+
+  it('未鑄造的粗糙裝備使用粗糙標籤與色票索引', () => {
+    const poorGear = { itemId: 1104, quality: -1, tier: 1, refine: 0, cards: [] } as const;
+    const tip = gearTooltipContent({ gear: poorGear, title: '短劍' }, translate);
+    expect(tip.quality).toBe(-1);
+    expect(tip.body?.subtitle).toBe('equipment.forge.quality.poor · Tier 1 · equipment.slot.weapon');
+  });
 });

@@ -2,15 +2,16 @@ import { expect, it } from 'vitest';
 import { normalizeAccountStash } from '@entities/account-stash';
 import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities/character';
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
+import { ForgeQuality, getCardSlotCount, rollSlotDropAffixes } from '@entities/item';
 import { decodeRunSnapshot, encodeRunSnapshot } from '@entities/run-session';
 import { parseCheatCommand } from '@features/cheat-commands';
 import { createBattleSimulator } from './battle-simulator';
 
 /** 建立無永久儲存相依的單機測試局。 */
-function testRun(stageId = 'prontera') {
+function testRun(stageId = 'prontera', rng = () => 0.8) {
   const sim = createBattleSimulator();
   const config = {
-    stageId, difficulty: DEFAULT_DIFFICULTY, stash: normalizeAccountStash({}), rng: () => 0.8,
+    stageId, difficulty: DEFAULT_DIFFICULTY, stash: normalizeAccountStash({}), rng,
     character: createCharacter({ name: 'CheatTester', job: 'swordsman', slot: 0,
       look: DEFAULT_CHARACTER_LOOK, stats: initialStats() }, { id: 'cheat-test', createdAt: 1, characters: [] }),
   };
@@ -37,6 +38,41 @@ it.each<[string, Record<string, unknown>]>([
   expect(sim.applyCheat(parsed.command)).toBeNull();
   expect(sim.getState()).toMatchObject(expected);
   expect(sim.getState().cheat?.commands).toEqual([parsed.command.kind]);
+});
+
+it.each([
+  ['/item 1101 2 legendary', 1101, ForgeQuality.Legendary, 2],
+  ['/item 2630 1 artifact', 2630, ForgeQuality.Artifact, 1],
+] as const)('%s 按本局部位詞綴池與卡槽建立裝備', (input, itemId, quality, count) => {
+  const { sim, config } = testRun();
+  const parsed = parseCheatCommand(input, true);
+  if (parsed.kind !== 'command') throw new Error(input);
+  expect(sim.applyCheat(parsed.command)).toBeNull();
+  const { gear } = sim.getState().loot;
+  expect(gear).toHaveLength(count);
+  expect(new Set(gear.map(({ uid }) => uid)).size).toBe(count);
+  for (const item of gear) {
+    expect(item).toMatchObject({
+      itemId, quality, tier: 1, ilvl: 1, refine: 0, affixPoolRules: 2,
+      affixes: rollSlotDropAffixes(itemId, quality, 1, config.rng, 1, 2),
+      cards: Array.from({ length: getCardSlotCount(itemId, quality) }, () => null),
+    });
+    expect(item.affixes?.length).toBeGreaterThan(0);
+  }
+  const snapshot = decodeRunSnapshot(encodeRunSnapshot(sim.toSnapshot()))!;
+  expect(sim.fromSnapshot(snapshot, config).loot.gear).toMatchObject(gear);
+});
+
+it('/item 保留粗糙與指定普通，底材上限保護直接送入的品質值', () => {
+  const { sim } = testRun('prontera', () => 0);
+  expect(sim.applyCheat({ kind: 'item', id: 1101, count: 1, quality: ForgeQuality.Poor })).toBeNull();
+  expect(sim.applyCheat({ kind: 'item', id: 2104, count: 1, quality: ForgeQuality.Common })).toBeNull();
+  expect(sim.applyCheat({ kind: 'item', id: 1101, count: 1, quality: ForgeQuality.Artifact })).toBeNull();
+  expect(sim.getState().loot.gear).toMatchObject([
+    { itemId: 1101, quality: ForgeQuality.Poor, affixes: [] },
+    { itemId: 2104, quality: ForgeQuality.Common, forge: { startQuality: ForgeQuality.Common } },
+    { itemId: 1101, quality: ForgeQuality.Legendary },
+  ]);
 });
 
 it('無效目標不標記。續玩還原作弊種類、倍率和獨立的結算標記', () => {

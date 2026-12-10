@@ -22,3 +22,24 @@ it('處理大小寫、百分比和時間，並拒絕越界或未知的命令', (
   }
   expect(parseCheatCommand('/constructor', true)).toEqual({ kind: 'unknown', name: 'constructor' });
 });
+
+it.each([
+  ['poor', -1], ['common', 0], ['uncommon', 1], ['rare', 2], ['epic', 3], ['LeGenDary', 4], ['artifact', 5],
+] as const)('/item 接受品質名稱 %s 及索引 %i', (name, quality) => {
+  const id = quality === 5 ? 2630 : 1101;
+  for (const token of [name, String(quality)]) {
+    expect(parseCheatCommand(`/item ${id} 2 ${token}`, true))
+      .toEqual({ kind: 'command', command: { kind: 'item', id, count: 2, quality } });
+  }
+});
+
+it('只有六件聖物可指定神器品質', () => {
+  for (const id of [1413, 1530, 2357, 2410, 2629, 2630]) {
+    expect(parseCheatCommand(`/item ${id} 1 artifact`, true)).toMatchObject({ kind: 'command', command: { id, quality: 5 } });
+  }
+  for (const parameters of ['1101 1 artifact', '1101 1 5', '1101 1 -2', '1101 1 6', '1101 1 heirloom',
+    '1101 1 constructor', '1101 1 4.0', '1101 legendary', '1101 0 epic', '1101 101 epic', '501 1 rare']) {
+    expect(parseCheatCommand(`/item ${parameters}`, true)).toEqual({ kind: 'usage', usage: CHEAT_USAGE.item });
+  }
+  expect(parseCheatCommand('/item 501', true)).toEqual({ kind: 'command', command: { kind: 'item', id: 501, count: 1 } });
+});

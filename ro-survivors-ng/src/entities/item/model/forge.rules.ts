@@ -183,14 +183,15 @@ export function materializeForge<G>(
   return { ...gear, quality, refine: level, affixes, forge: state };
 }
 
-/** 把測試基底的新掉落標記為新制。普通測試品有 15% 成為粗糙。 */
+/** 把試行基底標記為新制。未指定固定品質時，普通有 15% 成為粗糙。 */
 export function rollForgePilot<G extends Pick<GearInstance, 'itemId' | 'quality' | 'refine' | 'forge'>>(
   gear: G,
   rng: () => number,
+  fixedQuality = false,
 ) {
   if (!FORGE_PILOT.enabled || gear.itemId !== FORGE_PILOT.itemId || gear.quality === ForgeQuality.Heirloom || (gear.refine ?? 0) !== 0 ||
       gear.forge !== undefined || !Object.values(ForgeQuality).includes(gear.quality as ForgeQuality)) return undefined;
-  const quality = gear.quality === ForgeQuality.Common && rng() < 0.15
+  const quality = !fixedQuality && gear.quality === ForgeQuality.Common && rng() < 0.15
     ? ForgeQuality.Poor : gear.quality as ForgeQuality;
   const rolls: ForgeRoll[] = [];
   for (let i = 0; i < FORGE_QUALITIES[quality].random; i++) {

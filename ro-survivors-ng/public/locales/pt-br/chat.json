@@ -43,7 +43,7 @@
     "spawn": "{usage} — Gera monstros pelo ID. A quantidade (count) padrão é 1. Use elite para elites ou boss para chefes.",
     "boss": "{usage} — Invoca o chefe final da fase ou do andar atual.",
     "skill": "{usage} — Concede uma habilidade pelo ID. O nível (level) padrão é 1.",
-    "item": "{usage} — Concede equipamento ou materiais pelo ID numérico. A quantidade (count) padrão é 1.",
+    "item": "{usage} — Concede equipamento ou materiais pelo ID numérico. A quantidade padrão é 1. A qualidade padrão do equipamento é common. Use de -1 a 5 ou poor, common, uncommon, rare, epic, legendary, artifact. Apenas relíquias aceitam artifact (5).",
     "card": "{usage} — Concede uma carta pelo ID numérico.",
     "stat": "{usage} — Define o atributo escolhido como n. str é Força, agi é Agilidade, vit é Vitalidade, int é Inteligência, dex é Destreza e luk é Sorte.",
     "time": "{usage} — Define o tempo decorrido. mm indica os minutos e ss os segundos (00–59).",

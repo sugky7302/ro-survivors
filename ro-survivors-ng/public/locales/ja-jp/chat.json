@@ -43,7 +43,7 @@
     "spawn": "{usage} — 指定したIDのモンスターを出現させる。count は出現数で、省略時は1体。elite はエリート、boss はボスを指定する。",
     "boss": "{usage} — 現在のステージまたは階層の最終ボスを召喚する。",
     "skill": "{usage} — 指定したIDのスキルを習得する。level はスキルレベルで、省略時は1。",
-    "item": "{usage} — 数値IDで装備や素材を入手する。count は個数で、省略時は1個。",
+    "item": "{usage} — 数値IDで装備や素材を入手します。個数の既定値は1です。装備の品質は省略時にcommonになります。-1から5、または poor, common, uncommon, rare, epic, legendary, artifact を指定できます。artifact（5）は聖遺物専用です。",
     "card": "{usage} — 数値IDでカードを1枚入手する。",
     "stat": "{usage} — 指定した能力値を n に設定する。str は力、agi は敏捷、vit は体力、int は知力、dex は器用さ、luk は運を表す。",
     "time": "{usage} — 経過時間を指定した時刻に設定する。mm は分、ss は秒（00～59）を表す。",

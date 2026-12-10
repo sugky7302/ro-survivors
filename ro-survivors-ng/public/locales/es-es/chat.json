@@ -43,7 +43,7 @@
     "spawn": "{usage} — Genera monstruos por su ID. La cantidad (count) es 1 por defecto. Usa elite para élites o boss para jefes.",
     "boss": "{usage} — Invoca al jefe final de la zona o el piso actual.",
     "skill": "{usage} — Otorga una habilidad por su ID. El nivel (level) es 1 por defecto.",
-    "item": "{usage} — Otorga equipo o materiales por su ID numérico. La cantidad (count) es 1 por defecto.",
+    "item": "{usage} — Otorga equipo o materiales por su ID numérico. La cantidad predeterminada es 1. La calidad predeterminada del equipo es common. Usa de -1 a 5 o poor, common, uncommon, rare, epic, legendary, artifact. Solo las reliquias admiten artifact (5).",
     "card": "{usage} — Otorga una carta por su ID numérico.",
     "stat": "{usage} — Fija en n el atributo elegido. str es Fuerza, agi es Agilidad, vit es Vitalidad, int es Inteligencia, dex es Destreza y luk es Suerte.",
     "time": "{usage} — Fija el tiempo transcurrido. mm indica los minutos y ss los segundos (00–59).",

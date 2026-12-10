@@ -43,7 +43,7 @@
     "spawn": "{usage} — 生成指定識別碼的怪物。count 預設為 1。elite 生成菁英，boss 生成首領。",
     "boss": "{usage} — 召喚本關或本層的最終首領。",
     "skill": "{usage} — 用技能識別碼取得技能。level 為技能等級，預設為 1。",
-    "item": "{usage} — 用道具數字識別碼取得裝備或素材。count 為數量，預設為 1。",
+    "item": "{usage} — 依數字 ID 取得裝備或素材。數量預設為 1。裝備品質預設為 common，可輸入 -1～5 或 poor, common, uncommon, rare, epic, legendary, artifact。artifact（5）只適用於聖物。",
     "card": "{usage} — 用卡片數字識別碼取得一張卡片。",
     "stat": "{usage} — 把指定能力值設為 n。str 為力量，agi 為敏捷，vit 為體質，int 為智力，dex 為靈巧，luk 為幸運。",
     "time": "{usage} — 把經過時間設為指定時間。mm 是分鐘，ss 是秒（00–59）。",

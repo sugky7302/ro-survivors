@@ -8,7 +8,7 @@ import type { FalconTiming } from './falcon-timing';
 
 import { isGearInstance, type GearInstance } from '@entities/account-stash';
 import { getCardById } from '@entities/card';
-import { getEquipmentById, readForgeState } from '@entities/item';
+import { getEquipmentById, readForgeState, RarityIndex } from '@entities/item';
 import { getSkill, isSecondJobSkill, MAGE_DEITY, SECOND_JOB_SKILLS, SkillTag } from '@entities/skill';
 import type { CheatCommand } from '@features/cheat-commands';
 import type { PerkId } from '@entities/achievement';
@@ -1953,7 +1953,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
           break;
         }
         for (let index = 0; index < command.count; index++) {
-          this.lootGear.push({ uid: `cheat-${this.nextEntityId++}`, itemId: command.id, quality: 0, cards: [] });
+          this.lootGear.push(this.rollGear(`cheat-${this.nextEntityId++}`, command.id, command.quality ?? RarityIndex.Common, true));
         }
         break;
       case 'card': this.lootCards.push(command.amount); break;
@@ -1988,6 +1988,18 @@ export class DefaultBattleSimulator implements BattleSimulator {
         break;
     }
     return null;
+  }
+
+  /** 使用本局階級與詞綴版本產生裝備。測試指令可指定固定品質。 */
+  private rollGear(uid: string, itemId: number, quality: number, fixedQuality = false): GearInstance {
+    return rollDroppedGearInstance({
+      uid, itemId, quality, fixedQuality,
+      tier: this.waveState.script.stageTier,
+      itemLevel: Math.max(1, this.level),
+      affixPoolRules: this.affixPoolRules,
+      skillLevelAffixRules: this.skillLevelAffixRules ? 1 : undefined,
+      rng: this.rng,
+    });
   }
 
   /** 在玩家附近的可行走位置生成指定怪物。 */
@@ -5547,16 +5559,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       case BattlePickupKind.Gear:
         this.events.push({ type: 'sfx', sound: 'ef_angelus', volume: 0.35, limit: 2 });
         if (p.itemId !== undefined) {
-          const gear = rollDroppedGearInstance({
-            uid: `drop_${this.waveState.script.stageId}_${this.nextEntityId++}`,
-            itemId: p.itemId,
-            quality: Math.max(0, p.quality ?? 0),
-            tier: this.waveState.script.stageTier,
-            itemLevel: Math.max(1, this.level),
-            affixPoolRules: this.affixPoolRules,
-            skillLevelAffixRules: this.skillLevelAffixRules ? 1 : undefined,
-            rng: this.rng,
-          });
+          const gear = this.rollGear(`drop_${this.waveState.script.stageId}_${this.nextEntityId++}`, p.itemId, p.quality ?? RarityIndex.Common);
           this.lootGear.push(gear);
           if (!silent) {
             this.events.push({

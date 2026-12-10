@@ -19,8 +19,10 @@ import {
   getBasicAttackAffixValue,
   getCardSlotCount,
   getEquipmentById,
+  ForgeQuality,
   getOffensiveAffixPool,
   getLegacyDropAffixValue,
+  isRelicItem,
   RarityIndex,
   type GearAffix,
   type ItemTier,
@@ -262,42 +264,47 @@ function rollLegacyDropAffixes(itemId: number, quality: RarityIndex, tier: ItemT
   return affixes;
 }
 
-/** 依品質與關卡階級產生完整 GearInstance（對齊 `WJ`） */
+/** 依品質與關卡階級產生完整裝備。指定固定品質時允許粗糙，並依底材限制最高品質。 */
 export function rollDroppedGearInstance(params: {
   readonly uid: string;
   readonly itemId: number;
   readonly quality: number;
   readonly tier: StageTier;
   readonly itemLevel: number;
+  readonly fixedQuality?: boolean;
   readonly affixPoolRules?: 1 | 2;
   readonly skillLevelAffixRules?: 1;
   readonly rng: () => number;
 }): GearInstance {
-  const clampedQuality = Math.max(0, Math.min(RarityIndex.Relic, Math.round(params.quality))) as RarityIndex;
+  const minQuality = params.fixedQuality ? ForgeQuality.Poor : RarityIndex.Common;
+  const maxQuality = params.fixedQuality && !isRelicItem(params.itemId) ? RarityIndex.Legendary : RarityIndex.Relic;
+  const quality = Math.max(minQuality, Math.min(maxQuality, Math.round(params.quality)));
   const pilot = rollForgePilot({
-    uid: params.uid, itemId: params.itemId, quality: clampedQuality, cards: [],
+    uid: params.uid, itemId: params.itemId, quality, cards: [],
     refine: 0, ilvl: params.itemLevel, tier: params.tier,
-  }, params.rng);
+  }, params.rng, params.fixedQuality);
   if (pilot) return pilot;
   const itemTier: ItemTier = params.tier;
+  // 舊制部位池的最低品質是普通。粗糙與普通都沒有隨機詞綴。
+  const affixQuality = Math.max(RarityIndex.Common, quality) as RarityIndex;
   const affixes = params.affixPoolRules
-    ? rollSlotDropAffixes(params.itemId, clampedQuality, itemTier, params.rng, params.skillLevelAffixRules, params.affixPoolRules)
-    : rollLegacyDropAffixes(params.itemId, clampedQuality, itemTier, params.rng);
+    ? rollSlotDropAffixes(params.itemId, affixQuality, itemTier, params.rng, params.skillLevelAffixRules, params.affixPoolRules)
+    : rollLegacyDropAffixes(params.itemId, affixQuality, itemTier, params.rng);
 
   // 舊版全裝備的傳說額外詞綴沿用普攻。新版由部位池選擇。
-  if (params.affixPoolRules !== 2 && clampedQuality >= QUALITY_LEGENDARY) {
+  if (params.affixPoolRules !== 2 && quality >= QUALITY_LEGENDARY) {
     affixes.push({
       stat: BASIC_ATTACK_SKILL_ID,
       value: getBasicAttackAffixValue(itemTier),
     });
   }
 
-  const cardSlotCount = getCardSlotCount(params.itemId, clampedQuality);
+  const cardSlotCount = getCardSlotCount(params.itemId, quality);
 
   return {
     uid: params.uid,
     itemId: params.itemId,
-    quality: clampedQuality,
+    quality,
     affixes,
     cards: Array.from({ length: cardSlotCount }, () => null),
     refine: 0,
