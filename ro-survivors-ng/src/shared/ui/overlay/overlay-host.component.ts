@@ -233,7 +233,7 @@ export class OverlayHostComponent {
       const controller = new AbortController();
       const { signal } = controller;
       let frame: number | undefined;
-      /** 每個影格最多處理一次捲動或尺寸變更。 */
+      /** 每個影格最多處理一次捲動、視窗或內容尺寸變更。 */
       const schedulePosition = () => {
         if (frame !== undefined) return;
         frame = view.requestAnimationFrame(() => {
@@ -245,8 +245,12 @@ export class OverlayHostComponent {
       view.addEventListener('resize', schedulePosition, { signal });
       view.visualViewport?.addEventListener('scroll', schedulePosition, { signal });
       view.visualViewport?.addEventListener('resize', schedulePosition, { signal });
+      // 效果列與字型可能在首次定位後改變提示的寬高。
+      const resizeObserver = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(schedulePosition);
+      resizeObserver?.observe(panel);
       onCleanup(() => {
         controller.abort();
+        resizeObserver?.disconnect();
         if (frame !== undefined) view.cancelAnimationFrame(frame);
       });
     });

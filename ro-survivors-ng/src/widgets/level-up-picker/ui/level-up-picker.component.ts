@@ -243,7 +243,7 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
       quality: quality.index,
       lines,
       effectRows,
-      stacks: (item?.values?.length ?? 0) + 1,
+      stacks: item?.values?.length ? item.values.length + 1 : undefined,
     }, (key, args) => this.label(key, args)) : null;
     return {
       ...choice,

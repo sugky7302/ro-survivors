@@ -414,6 +414,7 @@
   .pk-title-band { justify-content: flex-start; }
   .pk-key { top: 15px; }
   .pk-card:has(.pk-ribbon) .pk-copy > :is(.pk-title-band, .pk-sub) { padding-inline-end: 38px; }
+  .pk-card:has(.pk-ribbon) .pk-effects { padding-inline: 24px; }
   .pk-sized .pk-card { align-items: start; column-gap: 12px; }
   .pk-sized .pk-art { align-self: center; }
   .pk-sized .pk-badge { left: 14px; top: -10px; }

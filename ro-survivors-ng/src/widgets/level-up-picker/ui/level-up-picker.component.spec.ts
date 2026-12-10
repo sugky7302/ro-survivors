@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { RUN_LEVEL_DAMAGE_PER_LEVEL, RUN_SKILL_SLOTS } from '@entities/character';
 import { TranslateService } from '@shared/lib/i18n';
 import { useLocaleFixtures } from '@shared/lib/i18n/testing';
+import { OverlayService } from '@shared/ui';
 import type { PickerView } from '../model/picker-view';
 import { LevelUpPickerComponent } from './level-up-picker.component';
 
@@ -487,6 +488,26 @@ describe('LevelUpPickerComponent', () => {
     expect(cards.map((card) => card.querySelector('.delta-amount')?.textContent)).toEqual(['+18%', '+18%', '+1']);
     expect(root.querySelectorAll('.delta-after')).toHaveLength(0);
     expect(cards.map((card) => card.querySelector('.pk-ribbon')?.textContent)).toEqual(['新！', '新！', '新！']);
+  });
+
+  it('寶箱提示只在已持有道具時顯示選取後的層數', async () => {
+    const view = chestPicker();
+    const { fixture, root } = await openPicker(view);
+    const overlay = TestBed.inject(OverlayService);
+    const card = root.querySelector('.pk-card')!;
+    card.dispatchEvent(new FocusEvent('focus'));
+    expect(overlay.tooltip()?.body?.rows).toEqual([]);
+
+    fixture.componentRef.setInput('picker', {
+      ...view,
+      chestSlots: {
+        capacity: 6,
+        entries: [{ slot: 'potion', state: 'filled', itemId: 'p_dmg', nameKey: 'battle.ui.potion', values: [.1] }],
+      },
+    } satisfies PickerView);
+    fixture.detectChanges();
+    card.dispatchEvent(new FocusEvent('focus'));
+    expect(overlay.tooltip()?.body?.rows).toEqual([{ label: '層數', value: '2' }]);
   });
 
   it.each([[0, 10], [1, 15], [2, 20], [3, 25], [4, 30]])(

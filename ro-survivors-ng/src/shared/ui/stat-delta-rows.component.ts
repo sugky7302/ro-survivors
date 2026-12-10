@@ -22,8 +22,7 @@ export interface StatDeltaRow {
       @for (row of rows(); track $index) {
         <span class="delta-row" role="listitem">
           <span class="delta-main">
-            <span class="delta-label">{{ row.label }}</span>
-            <strong class="delta-amount">{{ row.amount }}</strong>
+            <span class="delta-label">{{ row.label }}</span>&nbsp;<strong class="delta-amount">{{ row.amount }}</strong>
           </span>
           @if (row.after !== undefined) {
             <span class="delta-comparison">
@@ -43,7 +42,7 @@ export interface StatDeltaRow {
   `,
   styles: `
     :host { display: block; min-inline-size: 0; inline-size: 100%; }
-    .delta-list { display: grid; gap: var(--delta-row-gap, 4px); justify-items: center; text-align: center; }
+    .delta-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--delta-row-gap, 4px); text-align: center; }
     .delta-row {
       display: flex;
       flex-wrap: wrap;
@@ -56,13 +55,10 @@ export interface StatDeltaRow {
       font-variant-numeric: tabular-nums;
     }
     .delta-main {
-      display: flex;
-      align-items: end;
-      gap: .3em;
       min-inline-size: 0;
       max-inline-size: 100%;
+      overflow-wrap: anywhere;
     }
-    .delta-label { min-inline-size: 0; overflow-wrap: anywhere; }
     .delta-amount { font-weight: 800; white-space: nowrap; }
     .delta-comparison {
       display: flex;
