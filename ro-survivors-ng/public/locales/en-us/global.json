@@ -1,4 +1,5 @@
 {
+  "legacyZenyConverted": "Converted your old balance: Zeny ×{zeny} → Kafra Points ×{kafra}.",
   "gainPerLevels": "+{h}% per {levels} levels",
   "later": "Later",
   "newVersion": "New version",

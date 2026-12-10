@@ -2,11 +2,7 @@
   <ro-window class="chronicle-window" [windowTitle]="'npc.names.petkeeper' | translate">
     <div class="shop-top">
       <ro-tabs [tabs]="tabs()" [(activeId)]="tab" [ariaLabel]="'npc.names.petkeeper' | translate" />
-      @if (tab() === 'skills') {
-        <span class="kafra">{{ formatZeny(state().stash.zeny ?? 0) }}</span>
-      } @else {
-        <span id="pk-kafra" class="kafra">{{ formatKafra(state().stash.kafra) }}</span>
-      }
+      <span id="pk-kafra" class="kafra">{{ formatKafra(state().stash.kafra) }}</span>
     </div>
     <div id="pk-list" class="chr-list pk-list" role="tabpanel" [attr.aria-label]="tab() === 'skills' ? ('pet.training.title' | translate) : ('npc.names.petkeeper' | translate)">
       @if (tab() === 'acc') {
@@ -65,7 +61,7 @@
           </div>
         }
       } @else {
-        <ro-pet-training-panel [collection]="state().collection" [zeny]="state().stash.zeny ?? 0"
+        <ro-pet-training-panel [collection]="state().collection" [kafra]="state().stash.kafra"
           (changeRank)="train($event)" (resetRanks)="resetTraining()" />
       }
     </div>

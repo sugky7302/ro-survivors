@@ -11,6 +11,7 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { AutoBackupService } from '@features/auto-backup';
 import { LegalNoticeComponent } from '@features/legal-notice';
+import { injectLegacyZenyNotice } from '@features/save-transfer';
 import { InstallPrompt, MenuAudio } from '@features/settings';
 import { AssetManifestService, loadSpriteAsset, runStartupPreload } from '@shared/lib/assets';
 import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
@@ -66,7 +67,11 @@ export class TitlePageComponent {
 
   constructor() {
     inject(InstallPrompt);
-    afterNextRender(() => void this.load());
+    const showLegacyZenyNotice = injectLegacyZenyNotice();
+    afterNextRender(() => {
+      showLegacyZenyNotice();
+      void this.load();
+    });
   }
 
   protected async load(): Promise<void> {

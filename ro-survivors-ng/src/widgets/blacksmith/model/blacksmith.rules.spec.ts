@@ -81,8 +81,8 @@ describe('方案 C 鐵匠結算', () => {
       },
     };
     const char = { ...makeChar(), equipped: { shield: gear.uid } };
-    let stash = normalizeAccountStash({ inventory: [gear], materials: { 7619: 40 }, zeny: 40000 });
-    const poor = { ...stash, zeny: 3999 };
+    let stash = normalizeAccountStash({ inventory: [gear], materials: { 7619: 40 }, kafra: 5000 });
+    const poor = { ...stash, kafra: 499 };
     expect(performLocalRefine(char, poor, gear.uid, [], () => 0).stash).toBe(poor);
     for (let attempt = 0; attempt < 7; attempt++) {
       expect(getBlacksmithRefinePreview(stash.inventory[0]!, stash)?.successRate).toBe(30 + attempt * 10);
@@ -91,7 +91,7 @@ describe('方案 C 鐵匠結算', () => {
       expect(result.stash.inventory[0]).toMatchObject({ refine: 14, cards: gear.cards, jewels: gear.jewels });
       expect(readForgeState(result.stash.inventory[0]!)?.failures).toBe(attempt + 1);
       expect(result.stash.materials[7619]).toBe(40 - (attempt + 1) * 4);
-      expect(result.stash.zeny).toBe(40000 - (attempt + 1) * 4000);
+      expect(result.stash.kafra).toBe(5000 - (attempt + 1) * 500);
       stash = result.stash;
     }
     const promoted = performLocalRefine(char, stash, gear.uid, [], () => 0.99);
@@ -105,16 +105,16 @@ describe('方案 C 鐵匠結算', () => {
     const settled = settleForgeAffix(reopened, gear.uid, 15, 1)!;
     expect(readForgeState(settled.inventory[0]!)?.pending).toBeUndefined();
     expect(settled.inventory[0]).toMatchObject({ cards: gear.cards, jewels: gear.jewels, quality: ForgeQuality.Heirloom });
-    expect(settled.zeny).toBe(8000);
+    expect(settled.kafra).toBe(1000);
     expect(settled.materials).toEqual({ 7619: 8 });
     expect(settleForgeAffix(settled, gear.uid, 15, 1)).toBeUndefined();
   });
 
-  it('以三枚同種一般礦與 400 Zeny 合成濃縮礦', () => {
-    const stash = normalizeAccountStash({ materials: { 985: 3, 984: 3 }, zeny: 400 });
+  it('以三枚同種一般礦與 50 卡普拉點數 合成濃縮礦', () => {
+    const stash = normalizeAccountStash({ materials: { 985: 3, 984: 3 }, kafra: 50 });
     const result = craftForgeOre(stash, 7619)!;
     expect(result.materials).toEqual({ 7619: 1, 984: 3 });
-    expect(result.zeny).toBe(0);
+    expect(result.kafra).toBe(0);
     expect(craftForgeOre(result, 7620)).toBeUndefined();
   });
 });

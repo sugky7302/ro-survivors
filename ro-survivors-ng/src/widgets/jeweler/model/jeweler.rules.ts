@@ -3,7 +3,7 @@
  * 對齊原作 main-B5fPZH1M.js：saveLocalJewelSocket、breakJewels (Ul)、craftJewel (Tr=100, Ar=1000, A5)。
  */
 
-import type { AccountStash, EquipmentReference, GearInstance } from '@entities/account-stash';
+import { zenyToKafra, type AccountStash, type EquipmentReference, type GearInstance } from '@entities/account-stash';
 import { canCardFitGearSlot, getCardById, getExpandedCardById } from '@entities/card';
 import type { Character } from '@entities/character';
 import type { JobId } from '@entities/job';
@@ -245,7 +245,7 @@ export function insertForgeSocket(
 
 /** 加總已選孔位的退回庫存費用。 */
 export function forgeSocketRemovalCost(selection: readonly ForgeSocketAddress[]): number {
-  return selection.reduce((cost, entry) => cost + FORGE_SOCKET_REMOVAL_COST[entry.kind], 0);
+  return zenyToKafra(selection.reduce((cost, entry) => cost + FORGE_SOCKET_REMOVAL_COST[entry.kind], 0));
 }
 
 /** 驗證整批後一次扣費與退庫。某孔有異動時，整批維持原狀。 */
@@ -255,7 +255,7 @@ export function removeForgeSockets(
 ): AccountStash | undefined {
   if (!stash.inventory.includes(gear) || !canManageForgeSockets(gear, characterId, others) || selection.length === 0) return undefined;
   const cost = forgeSocketRemovalCost(selection);
-  if ((stash.zeny ?? 0) < cost || new Set(selection.map(({ kind, index }) => `${kind}:${index}`)).size !== selection.length ||
+  if (stash.kafra < cost || new Set(selection.map(({ kind, index }) => `${kind}:${index}`)).size !== selection.length ||
       selection.some(({ kind, index, value }) => forgeSocketContents(gear, kind)[index] !== value)) return undefined;
 
   const cards = { ...stash.cards };
@@ -280,6 +280,6 @@ export function removeForgeSockets(
   const next = { ...gear, cards: nextCards, jewels: nextJewels, ...(gear.runes && { runes: nextRunes }) };
   return {
     ...stash, cards, jewels, ...(selection.some(({ kind }) => kind === ForgeSocketKind.Rune) && { runes }),
-    zeny: (stash.zeny ?? 0) - cost, inventory: stash.inventory.map((entry) => entry === gear ? next : entry),
+    kafra: stash.kafra - cost, inventory: stash.inventory.map((entry) => entry === gear ? next : entry),
   };
 }

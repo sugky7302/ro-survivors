@@ -36,8 +36,10 @@ export interface PauseSummaryView {
   readonly levelReached: number;
   readonly kills: number;
   readonly bossKills: number;
-  /** 本局獲得並已入帳的金幣。 */
+  /** 本局結算時剩餘的場內 Zeny。 */
   readonly zenyEarned: number;
+  /** 已將場內金幣換成並匯入帳號的點數。重播或作弊局省略。 */
+  readonly convertedKafra?: number;
   /** 已翻譯的職業名稱。 */
   readonly jobName: string;
   /** 是否顯示經驗區（原作 `t` 存在時才顯示）。 */
@@ -116,7 +118,13 @@ export interface PauseSummaryView {
                 <div class="go-chip"><span>{{ 'battle.summary.runLevel' | translate }}</span><b>{{ s.levelReached }}</b></div>
                 <div class="go-chip"><span>{{ 'battle.summary.monsters' | translate }}</span><b>{{ fmt(s.kills) }}</b></div>
                 <div class="go-chip"><span>{{ 'battle.summary.bosses' | translate }}</span><b>{{ fmt(s.bossKills) }}</b></div>
-                <div class="go-chip"><span>{{ 'battle.summary.zeny' | translate }}</span><b>{{ fmt(s.zenyEarned) }}</b></div>
+                <div class="go-chip" [class.go-conversion]="s.convertedKafra !== undefined">
+                  @if (s.convertedKafra !== undefined) {
+                    <b>{{ 'battle.summary.zenyConverted' | translate: { zeny: fmt(s.zenyEarned), kafra: fmt(s.convertedKafra) } }}</b>
+                  } @else {
+                    <span>{{ 'battle.summary.zeny' | translate }}</span><b>{{ fmt(s.zenyEarned) }}</b>
+                  }
+                </div>
                 @if (s.endless; as tower) {
                   @if (showTowerScore(s.endless)) {
                     <div class="go-chip"><span>{{ 'battle.ui.score' | translate }}</span><b>{{ fmt(tower.score) }}</b></div>
@@ -211,6 +219,7 @@ export interface PauseSummaryView {
       .go-chip { display: flex; flex-direction: column; align-items: center; padding: 4px 6px; border-radius: 8px; background: var(--ro-panel-2, #eef2fa); }
       .go-chip span { font-size: var(--fs-xs); color: var(--ro-muted, #6c7896); }
       .go-chip b { font-size: var(--fs-md); }
+      .go-conversion { grid-column: 1 / -1; }
       .go-exp { line-height: 1.6; font-size: var(--fs-md); display: flex; flex-direction: column; }
       .go-exp b { font-weight: 800; }
       .levelup-msg { color: light-dark(#2f5fbf, var(--ro-blue-3)); font-weight: 800; }

@@ -25,21 +25,21 @@ describe('帳號共用的寵物訓練', () => {
   );
 
   it('升降級依階扣款，兩種拾取本能互斥，重置總額對得上花費', () => {
-    let result = { training: EMPTY_PET_TRAINING, zeny: 3000 };
-    expect(changePetTraining(result.training, result.zeny, { shared: 'leash' }, 1)).toBeUndefined();
+    let result = { training: EMPTY_PET_TRAINING, balance: 3000 };
+    expect(changePetTraining(result.training, result.balance, { shared: 'leash' }, 1)).toBeUndefined();
     expect(changePetTraining(result.training, 299, { shared: 'gather' }, 1)).toBeUndefined();
     for (const shared of ['gather', 'leash', 'leash', 'paws', 'crystal', 'instinct'] as const) {
-      result = changePetTraining(result.training, result.zeny, { shared }, 1)!;
+      result = changePetTraining(result.training, result.balance, { shared }, 1)!;
     }
-    result = changePetTraining(result.training, result.zeny, { pet: 'poring' }, 1)!;
-    expect(result.zeny).toBe(950);
-    expect(changePetTraining(result.training, result.zeny, { shared: 'gold' }, 1)).toBeUndefined();
-    expect(changePetTraining(result.training, result.zeny, { shared: 'gather' }, -1)).toBeUndefined();
-    expect(changePetTraining(result.training, result.zeny, { shared: 'instinct' }, -1)).toBeUndefined();
-    expect(petTrainingRefund(result.training) + result.zeny).toBe(3000);
-    const lowered = changePetTraining(result.training, result.zeny, { shared: 'leash' }, -1)!;
-    expect(lowered.zeny - result.zeny).toBe(320);
-    expect(petTrainingRefund(lowered.training) + lowered.zeny).toBe(3000);
+    result = changePetTraining(result.training, result.balance, { pet: 'poring' }, 1)!;
+    expect(result.balance).toBe(950);
+    expect(changePetTraining(result.training, result.balance, { shared: 'gold' }, 1)).toBeUndefined();
+    expect(changePetTraining(result.training, result.balance, { shared: 'gather' }, -1)).toBeUndefined();
+    expect(changePetTraining(result.training, result.balance, { shared: 'instinct' }, -1)).toBeUndefined();
+    expect(petTrainingRefund(result.training) + result.balance).toBe(3000);
+    const lowered = changePetTraining(result.training, result.balance, { shared: 'leash' }, -1)!;
+    expect(lowered.balance - result.balance).toBe(320);
+    expect(petTrainingRefund(lowered.training) + lowered.balance).toBe(3000);
   });
 
   it('每種寵物皆有專屬技能，三階效果逐級增加且冷卻遞減', () => {

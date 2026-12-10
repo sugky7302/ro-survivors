@@ -6,7 +6,7 @@ import { craftRune, openBlacksmithSocket, payForgeLock, payForgeReroll, settleFo
 /** 建立已解鎖兩條隨機詞條的稀有盾牌。 */
 function makeWorkshopStock() {
   return normalizeAccountStash({
-    zeny: 5000, materials: { 1011: 10 },
+    kafra: 625, materials: { 1011: 10 },
     inventory: [{
       uid: 'test-shield', itemId: 2104, cards: [], quality: 2, refine: 0,
       forge: {
@@ -18,16 +18,16 @@ function makeWorkshopStock() {
 }
 
 describe('鐵匠鑄造', () => {
-  it('鎖定最多兩條，每條扣 100 Zeny，解除免費', () => {
+  it('鎖定最多兩條，每條扣 13 點，解除免費', () => {
     const start = makeWorkshopStock();
     const locked = payForgeLock(start, start.inventory[0]!, 0)!;
-    expect(locked.zeny).toBe(4900);
+    expect(locked.kafra).toBe(612);
     expect(readForgeState(locked.inventory[0]!)?.locks).toEqual([0]);
     expect(payForgeReroll(locked, locked.inventory[0]!, 0)).toBeUndefined();
     const second = payForgeLock(locked, locked.inventory[0]!, 1)!;
-    expect(second.zeny).toBe(4800);
+    expect(second.kafra).toBe(599);
     const unlocked = payForgeLock(second, second.inventory[0]!, 0)!;
-    expect(unlocked.zeny).toBe(4800);
+    expect(unlocked.kafra).toBe(599);
     expect(readForgeState(unlocked.inventory[0]!)?.locks).toEqual([1]);
   });
 
@@ -36,7 +36,7 @@ describe('鐵匠鑄造', () => {
     const uid = start.inventory[0]!.uid;
     const paid = payForgeReroll(start, start.inventory[0]!, 0, () => 0.55)!;
     const resumed = normalizeAccountStash(JSON.parse(JSON.stringify(paid)));
-    expect(resumed.zeny).toBe(4500);
+    expect(resumed.kafra).toBe(562);
     expect(resumed.materials[1011]).toBe(9);
     expect(readForgeState(resumed.inventory[0]!)?.reroll).toEqual(readForgeState(paid.inventory[0]!)?.reroll);
     expect(payForgeReroll(resumed, resumed.inventory[0]!, 0)).toBeUndefined();
@@ -50,16 +50,16 @@ describe('鐵匠鑄造', () => {
       const replacement = state.reroll!.choices.findIndex((roll) => roll.stat !== previous.stat || roll.skill !== previous.skill);
       stash = settleForgeReroll(next, uid, 0, replacement)!;
       expect(readForgeState(stash.inventory[0]!)?.rerollsUsed).toBe(count);
-      expect(stash.zeny).toBe(next.zeny);
+      expect(stash.kafra).toBe(next.kafra);
     }
     expect(payForgeReroll(stash, stash.inventory[0]!, 0)).toBeUndefined();
   });
 });
 
 describe('新制開孔', () => {
-  it('按序開孔、扣除材料與 Zeny，並保留既有符文', () => {
+  it('按序開孔、扣除材料與卡普拉點數，並保留既有符文', () => {
     const gear = rollForgePilot({ uid: 'socket-test', itemId: 2104, quality: ForgeQuality.Epic, cards: [], runes: ['poringGel'] }, () => 0)!;
-    const stash = normalizeAccountStash({ inventory: [gear], materials: { 1011: 1, 985: 1 }, runeFragments: 4, zeny: 1220 });
+    const stash = normalizeAccountStash({ inventory: [gear], materials: { 1011: 1, 985: 1 }, runeFragments: 4, kafra: 153 });
     const first = openBlacksmithSocket(stash, gear, ForgeSocketKind.Card, 'a', [])!;
     expect(first.inventory[0]?.cards).toEqual([null]);
     expect(first.materials[1011]).toBeUndefined();
@@ -67,17 +67,17 @@ describe('新制開孔', () => {
     const second = openBlacksmithSocket(first, first.inventory[0]!, ForgeSocketKind.Jewel, 'a', [])!;
     const third = openBlacksmithSocket(second, second.inventory[0]!, ForgeSocketKind.Rune, 'a', [])!;
     expect(third.inventory[0]).toMatchObject({ jewels: [null], runes: ['poringGel', null] });
-    expect(third).toMatchObject({ materials: {}, runeFragments: 0, zeny: 0 });
+    expect(third).toMatchObject({ materials: {}, runeFragments: 0, kafra: 0 });
     expect(openBlacksmithSocket(stash, gear, ForgeSocketKind.Card, 'a', [{ id: 'b', equipped: { shield: gear.uid } }])).toBeUndefined();
   });
 });
 
 describe('合成符文', () => {
   it('扣除材料及費用並記錄首次取得，材料不足時保留原值', () => {
-    const stash = normalizeAccountStash({ runeFragments: 8, zeny: 600 });
+    const stash = normalizeAccountStash({ runeFragments: 8, kafra: 76 });
     const once = craftRune(stash, 'poringGel')!;
     const twice = craftRune(once, 'poringGel')!;
-    expect(twice).toMatchObject({ runeFragments: 0, zeny: 0, runes: { poringGel: 2 }, runeCatalog: ['poringGel'] });
+    expect(twice).toMatchObject({ runeFragments: 0, kafra: 0, runes: { poringGel: 2 }, runeCatalog: ['poringGel'] });
     expect(craftRune(twice, 'poringGel')).toBeUndefined();
     expect(stash.runeFragments).toBe(8);
   });

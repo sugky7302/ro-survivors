@@ -34,7 +34,7 @@
     "max": "Nivel máximo",
     "minus": "Reembolsar un nivel de {name}",
     "needPet": "Consigue esta mascota para mejorar su habilidad.",
-    "needZeny": "Te faltan {n} zeny para mejorar.",
+    "needKafra": "Te faltan {n} puntos Kafra para mejorar.",
     "paws": {
       "desc": "Cada nivel aumenta la velocidad de movimiento un 20% y acorta el descanso 0,2 segundos.",
       "name": "Patas rápidas"
@@ -42,7 +42,7 @@
     "plus": "Mejorar {name}",
     "prerequisite": "Desbloquea {name} para mejorar esta habilidad.",
     "rank": "Nivel {n}/{max}",
-    "refund": "Devuelve {n} zeny",
+    "refund": "Reembolso de {n} puntos Kafra",
     "reset": "Reiniciar habilidades",
     "saved": "Entrenamiento guardado.",
     "section": {
@@ -80,7 +80,7 @@
       "willow": "Ramas enredadoras"
     },
     "title": "Habilidades de mascota",
-    "zeny": "{n} zeny"
+    "kafra": "{n} puntos Kafra"
   },
   "keeper": {
     "accessories": "Accesorios",

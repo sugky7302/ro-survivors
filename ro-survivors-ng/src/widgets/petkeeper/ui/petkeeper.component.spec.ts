@@ -106,8 +106,8 @@ describe('PetKeeperComponent', () => {
     const keys = [
       ...[
         'title', 'categories', 'section.gather', 'section.preference', 'section.signature', 'damage',
-        'zeny', 'rank', 'max', 'plus', 'minus', 'reset', 'refund', 'needPet', 'prerequisite', 'exclusive',
-        'dependent', 'needZeny', 'saved', ...effects, ...shared.flatMap((id) => [`${id}.name`, `${id}.desc`]),
+        'kafra', 'rank', 'max', 'plus', 'minus', 'reset', 'refund', 'needPet', 'prerequisite', 'exclusive',
+        'dependent', 'needKafra', 'saved', ...effects, ...shared.flatMap((id) => [`${id}.name`, `${id}.desc`]),
       ].map((key) => `pet.training.${key}`),
       ...signatures,
     ];
@@ -125,7 +125,7 @@ describe('PetKeeperComponent', () => {
         const translated = i18n.translate(key).trim();
         expect(translated, `${locale} /${key}`).toBeTruthy();
         expect(translated, `${locale} /${key}`).not.toBe(key);
-        if (locale !== 'en' && key !== 'pet.training.zeny') {
+        if (locale !== 'en' && key !== 'pet.training.kafra') {
           expect(translated, `${locale} /${key}`).not.toBe(english.get(key));
         }
       }
@@ -164,7 +164,7 @@ describe('PetKeeperComponent', () => {
     expect(firstHint().textContent).toBe('先把長繩和快爪降到 0 階，才能退回寵物撿結晶。');
     expect(minus().disabled).toBe(true);
     expect(minus().getAttribute('aria-describedby')).toBe(firstHint().id);
-    expect(cards()[1].querySelector('.training-hint')?.textContent).toBe('還差 319 金幣才能升級。');
+    expect(cards()[1].querySelector('.training-hint')?.textContent).toBe('還差 39 卡普拉點數才能升級。');
 
     root.querySelectorAll<HTMLButtonElement>('ro-pet-training-panel nav button')[2].click();
     fixture.detectChanges();
@@ -200,10 +200,10 @@ describe('PetKeeperComponent', () => {
     fixture.detectChanges();
     expect(plus(cards()[1]).disabled).toBe(true);
     expect(cards()[1].querySelector('.training-hint')?.textContent).toBe('先把結晶牧者降到 0 階，才能解鎖這項技能。');
-    expect(JSON.parse(storage.read(ACCOUNT_STASH_STORAGE_KEY)!).zeny).toBe(570);
+    expect(JSON.parse(storage.read(ACCOUNT_STASH_STORAGE_KEY)!).kafra).toBe(326);
     el.querySelector<HTMLButtonElement>('ro-pet-training-panel .reset')!.click();
     fixture.detectChanges();
-    expect(JSON.parse(storage.read(ACCOUNT_STASH_STORAGE_KEY)!)).toMatchObject({ kafra: 256, zeny: 1500 });
+    expect(JSON.parse(storage.read(ACCOUNT_STASH_STORAGE_KEY)!)).toMatchObject({ kafra: 444 });
     expect(JSON.parse(storage.read(PET_STORAGE_KEY)!)).toMatchObject({
       pets: { poring: { intimacy: 250, acc: true } }, training: { shared: {}, signatures: {} },
     });

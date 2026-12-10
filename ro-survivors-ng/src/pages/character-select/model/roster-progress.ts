@@ -1,9 +1,7 @@
 import { JobId } from '@entities/job';
 import {
   ACCOUNT_STASH_STORAGE_KEY,
-  isAccountStashV1,
-  migrateLegacyStash,
-  normalizeAccountStash,
+  readAccountStash,
   removeCharacterGear,
   type AccountStash,
   type GearInstance,
@@ -36,11 +34,9 @@ function readParsed(storage: StoragePort, key: string): unknown {
   return raw === null ? undefined : JSON.parse(raw);
 }
 
+/** 讀取倉庫與角色初次進入時使用的舊進度。 */
 export function readStash(storage: StoragePort, characters: readonly CharacterV1[]): AccountStash {
-  const saved = readParsed(storage, ACCOUNT_STASH_STORAGE_KEY);
-  if (saved === undefined) return migrateLegacyStash(characters);
-  if (!isAccountStashV1(saved)) throw new Error('帳號倉庫資料無效。');
-  return normalizeAccountStash(saved);
+  return readAccountStash(storage, characters);
 }
 
 /** 讀取並解析本機外觀收藏（含各角色穿戴中的外觀頭飾／武器／盾牌）。 */

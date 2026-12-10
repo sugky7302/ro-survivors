@@ -87,14 +87,21 @@ export function petFetchStats(training: PetTraining) {
   } as const;
 }
 
-/** 查詢指定卡片目前可升級或退級的條件。 */
-export function petTrainingOffer(training: PetTraining, choice: PetTrainingChoice): PetTrainingOffer {
+/** 轉換存在的費用。超過等級上限時保留未定義。 */
+function trainingCost(zeny: number | undefined, quote: (zeny: number) => number): number | undefined {
+  return zeny === undefined ? undefined : quote(zeny);
+}
+
+/** 查詢指定卡片目前可升級或退級的條件與費用。 */
+export function petTrainingOffer(
+  training: PetTraining, choice: PetTrainingChoice, quote: (zeny: number) => number = (zeny) => zeny,
+): PetTrainingOffer {
   if ('pet' in choice) {
     const extra = training.signatures[choice.pet] ?? 0;
     const active = Boolean(training.shared.instinct);
     return {
-      level: active ? extra + 1 : 0, max: 3, price: PET_SIGNATURE_COST[extra],
-      refund: PET_SIGNATURE_COST[extra - 1], blocked: !active,
+      level: active ? extra + 1 : 0, max: 3, price: trainingCost(PET_SIGNATURE_COST[extra], quote),
+      refund: trainingCost(PET_SIGNATURE_COST[extra - 1], quote), blocked: !active,
       blockedBy: active ? undefined : { reason: 'prerequisite', id: 'instinct' },
       dependent: false, dependents: [],
     };
@@ -113,18 +120,21 @@ export function petTrainingOffer(training: PetTraining, choice: PetTrainingChoic
       ? PET_CATALOG.filter(({ id: pet }) => (signatures[pet] ?? 0) > 0).map(({ id: pet }) => ({ pet }))
       : [];
   return {
-    level, max: costs.length, price: costs[level], refund: costs[level - 1],
+    level, max: costs.length, price: trainingCost(costs[level], quote), refund: trainingCost(costs[level - 1], quote),
     blocked: Boolean(blockedBy), blockedBy, dependent: dependents.length > 0, dependents,
   };
 }
 
 /** 計算一次升降級的帳號結果。先決條件不符時不產生帳務動作。 */
-export function changePetTraining(training: PetTraining, zeny: number, choice: PetTrainingChoice, delta: 1 | -1) {
-  const offer = petTrainingOffer(training, choice);
+export function changePetTraining(
+  training: PetTraining, wallet: number, choice: PetTrainingChoice, delta: 1 | -1,
+  quote: (zeny: number) => number = (zeny) => zeny,
+) {
+  const offer = petTrainingOffer(training, choice, quote);
   const amount = delta === 1 ? offer.price : offer.refund;
-  if (amount === undefined || (delta === 1 && (offer.blocked || zeny < amount))
+  if (amount === undefined || (delta === 1 && (offer.blocked || wallet < amount))
       || (delta === -1 && offer.dependent)) return undefined;
-  const balance = zeny - delta * amount;
+  const balance = wallet - delta * amount;
   if (!Number.isSafeInteger(balance)) return undefined;
   const shared = { ...training.shared };
   const signatures = { ...training.signatures };
@@ -137,17 +147,17 @@ export function changePetTraining(training: PetTraining, zeny: number, choice: P
     if (next) signatures[choice.pet] = next;
     else delete signatures[choice.pet];
   }
-  return { training: { shared, signatures }, zeny: balance };
+  return { training: { shared, signatures }, balance };
 }
 
-/** 取得從零級升到目前等級的累計 Zeny。 */
-export function petTrainingRefund(training: PetTraining): number {
+/** 分別計算各階退款。呼叫端使用和升級相同的費用換算。 */
+export function petTrainingRefund(training: PetTraining, quote: (zeny: number) => number = (zeny) => zeny): number {
   let refund = 0;
   for (const id of Object.keys(PET_TRAINING_COST) as PetTrainingId[]) {
-    refund += PET_TRAINING_COST[id].slice(0, training.shared[id] ?? 0).reduce((sum: number, cost) => sum + cost, 0);
+    refund += PET_TRAINING_COST[id].slice(0, training.shared[id] ?? 0).reduce((sum: number, cost) => sum + quote(cost), 0);
   }
   for (const rank of Object.values(training.signatures)) {
-    refund += PET_SIGNATURE_COST.slice(0, rank).reduce((sum: number, cost) => sum + cost, 0);
+    refund += PET_SIGNATURE_COST.slice(0, rank).reduce((sum: number, cost) => sum + quote(cost), 0);
   }
   return refund;
 }

@@ -34,7 +34,7 @@
     "max": "Max rank",
     "minus": "Refund one rank of {name}",
     "needPet": "Obtain this pet to upgrade its skill.",
-    "needZeny": "You need {n} more Zeny to upgrade.",
+    "needKafra": "You need {n} more Kafra Points to upgrade.",
     "paws": {
       "desc": "Each rank increases movement speed by 20% and cuts rest time by 0.2 seconds.",
       "name": "Quick Paws"
@@ -42,7 +42,7 @@
     "plus": "Upgrade {name}",
     "prerequisite": "Unlock {name} to upgrade this skill.",
     "rank": "Rank {n}/{max}",
-    "refund": "Refund {n} Zeny",
+    "refund": "Refund {n} Kafra Points",
     "reset": "Reset skills",
     "saved": "Pet training saved.",
     "section": {
@@ -80,7 +80,7 @@
       "willow": "Willow Tangle"
     },
     "title": "Pet Skills",
-    "zeny": "{n} Zeny"
+    "kafra": "{n} Kafra Points"
   },
   "keeper": {
     "accessories": "Accessories",

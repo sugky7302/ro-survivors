@@ -304,7 +304,9 @@ describe('RunProgress', () => {
     expect(petsAfter.pets.poring.intimacy).toBe(petsBefore.pets.poring.intimacy + 10);
     expect(achAfter.runs).toBe(achBefore.runs + 1);
     expect(achAfter.totalKills).toBe(achBefore.totalKills + 20);
-    expect(readAccountStash(storage, chars.read()).zeny).toBe(120);
+    const stash = readAccountStash(storage, chars.read());
+    expect(stash.kafra).toBe(15);
+    expect(stash).not.toHaveProperty('zeny');
   });
 });
 

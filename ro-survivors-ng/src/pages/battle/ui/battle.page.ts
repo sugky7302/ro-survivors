@@ -2304,7 +2304,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   }
 
   /** 使用結算後的角色進度顯示職業名稱、等級與經驗條。 */
-  private toSummaryView(s: BattleSummary | null): PauseSummaryView | null {
+  private toSummaryView(s: BattleSummary | null, convertedKafra?: number): PauseSummaryView | null {
     if (!s) return null;
     const { items: lootItems, cards: lootCards } = buildSummaryLootItems(
       s, this.manifest, (key, args) => this.label(key, args), this.translate.locale(), this.character?.job,
@@ -2365,6 +2365,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       kills: s.kills,
       bossKills: s.bossKills,
       zenyEarned: s.zenyEarned,
+      ...(!s.cheat && convertedKafra !== undefined && { convertedKafra }),
       jobName,
       hasExp: s.baseExpGained > 0 || s.jobExpGained > 0 || jobChanged || s.jobExpRoundedToZero === true,
       baseExpGained: s.baseExpGained,
@@ -2439,7 +2440,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         this.characters.read().map(normalizeCharacter),
       );
       const achievementsBefore = summary.cheat ? [] : completedAchievements(savedAchievements());
-      this.runs.settle(this.characterId, {
+      const convertedKafra = this.runs.settle(this.characterId, {
         ...battleRewards(summary, this.story?.finished ? summary.stageId : undefined),
         settleId: this.runSettleId,
         ...(this.state?.affixPoolRules && { affixPoolRules: this.state.affixPoolRules }),
@@ -2514,7 +2515,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       this.error.set(undefined);
       // 結算視窗出現前關閉所有技能與品質提示，避免提示蓋在結算上。
       this.canvasRef.nativeElement.ownerDocument.defaultView?.dispatchEvent(new Event('ro-close-tooltips'));
-      this.summary.set(this.toSummaryView(summary));
+      this.summary.set(this.toSummaryView(summary, convertedKafra));
       return true;
     } catch {
       this.failedSettlement.set(true);

@@ -2,7 +2,7 @@
  * 鐵匠在本機檢查材料並結算精煉。新制保存候選與保底，舊制沿用爆裝規則。
  */
 
-import type { AccountStash, EquipmentReference, GearInstance } from '@entities/account-stash';
+import { zenyToKafra, type AccountStash, type EquipmentReference, type GearInstance } from '@entities/account-stash';
 import type { Character } from '@entities/character';
 import {
   MAX_REFINE_LEVEL,
@@ -57,7 +57,7 @@ export interface BlacksmithRefinePreview {
     readonly milestone?: number;
     readonly milestoneQuality?: ForgeQuality;
     readonly oreCount: number;
-    readonly zeny: number;
+    readonly kafra: number;
   };
 }
 
@@ -98,6 +98,7 @@ export function getBlacksmithRefinePreview(
     const target = Math.min(FORGE_MAX_REFINE, currentLevel + 1);
     const step = forgeStepAt(target)!;
     const oreId = forgeOre(step, kind);
+    const kafra = zenyToKafra(step.zeny);
     const oreOwned = stash.materials[oreId] ?? 0;
     const quality = forgeQualityAt(state.startQuality, currentLevel);
     const milestone = FORGE_MILESTONES.find((level) => level > currentLevel);
@@ -105,12 +106,12 @@ export function getBlacksmithRefinePreview(
       kind, currentLevel, nextLevel: target, maxLevel: FORGE_MAX_REFINE, safeLevel,
       successRate: currentLevel === FORGE_MAX_REFINE ? 0 : forgeChance(step, state.failures),
       oreId, oreOwned, canBreak: false,
-      canRefine: !state.pending && !state.reroll && currentLevel < FORGE_MAX_REFINE && oreOwned >= step.count && (stash.zeny ?? 0) >= step.zeny,
+      canRefine: !state.pending && !state.reroll && currentLevel < FORGE_MAX_REFINE && oreOwned >= step.count && stash.kafra >= kafra,
       forge: {
         state, quality,
         milestone,
         milestoneQuality: milestone === undefined ? undefined : forgeQualityAt(state.startQuality, milestone),
-        oreCount: step.count, zeny: step.zeny,
+        oreCount: step.count, kafra,
       },
     };
   }
@@ -190,7 +191,7 @@ export function performLocalRefine(
       destroyedCards: [],
       character,
       stash: {
-        ...stash, materials: nextMaterials, zeny: (stash.zeny ?? 0) - preview.forge.zeny,
+        ...stash, materials: nextMaterials, kafra: stash.kafra - preview.forge.kafra,
         inventory: stash.inventory.map((entry) => entry.uid === uid ? attempt.gear : entry),
       },
     };
@@ -268,23 +269,30 @@ export function settleForgeAffix(stash: AccountStash, uid: string, level: number
   return { ...stash, inventory: stash.inventory.map((entry) => entry.uid === uid ? result : entry) };
 }
 
-/** 濃縮礦固定由三枚同種一般礦和 400 Zeny 合成。 */
+/** 濃縮礦固定由三枚同種一般礦和 50 卡普拉點數 合成。 */
 export function forgeOreRecipe(oreId: number): { readonly input: number; readonly count: number; readonly cost: number } | undefined {
-  if (oreId === 7620) return { input: 984, count: 3, cost: 400 };
-  if (oreId === 7619) return { input: 985, count: 3, cost: 400 };
+  if (oreId === 7620) return { input: 984, count: 3, cost: zenyToKafra(400) };
+  if (oreId === 7619) return { input: 985, count: 3, cost: zenyToKafra(400) };
   return undefined;
 }
 
 /** 一次保存濃縮礦合成的扣料、扣款和產物。 */
 export function craftForgeOre(stash: AccountStash, oreId: number): AccountStash | undefined {
   const recipe = forgeOreRecipe(oreId);
-  if (!recipe || (stash.materials[recipe.input] ?? 0) < recipe.count || (stash.zeny ?? 0) < recipe.cost) return undefined;
+  if (!recipe || (stash.materials[recipe.input] ?? 0) < recipe.count || stash.kafra < recipe.cost) return undefined;
   const materials = { ...stash.materials };
   materials[recipe.input] = materials[recipe.input]! - recipe.count;
   if (materials[recipe.input] === 0) delete materials[recipe.input];
   materials[oreId] = (materials[oreId] ?? 0) + 1;
-  return { ...stash, zeny: (stash.zeny ?? 0) - recipe.cost, materials };
+  return { ...stash, kafra: stash.kafra - recipe.cost, materials };
 }
+
+/** 依品質回傳一次重擲所收的卡普拉點數。 */
+export function forgeRerollKafraCost(quality: ForgeQuality): number {
+  return zenyToKafra(forgeRerollCost(quality));
+}
+
+export const FORGE_LOCK_KAFRA_COST = zenyToKafra(FORGE_LOCK_COST);
 
 /** 扣除一次鑄造成本。材料、費用及候選由呼叫端一起寫入庫存。 */
 export function payForgeReroll(
@@ -292,15 +300,15 @@ export function payForgeReroll(
 ): AccountStash | undefined {
   const state = readForgeState(gear);
   if (!state || stash.inventory.find((entry) => entry.uid === gear.uid) !== gear) return undefined;
-  const cost = forgeRerollCost(forgeQualityAt(state.startQuality, gear.refine ?? 0));
+  const cost = forgeRerollKafraCost(forgeQualityAt(state.startQuality, gear.refine ?? 0));
   const owned = stash.materials[FORGE_REROLL_ORE] ?? 0;
-  if (owned < 1 || (stash.zeny ?? 0) < cost) return undefined;
+  if (owned < 1 || stash.kafra < cost) return undefined;
   const result = beginForgeReroll(gear, index, rng);
   if (!result) return undefined;
   const materials = { ...stash.materials };
   if (owned > 1) materials[FORGE_REROLL_ORE] = owned - 1;
   else delete materials[FORGE_REROLL_ORE];
-  return { ...replaceForgeGear(stash, result), materials, zeny: (stash.zeny ?? 0) - cost };
+  return { ...replaceForgeGear(stash, result), materials, kafra: stash.kafra - cost };
 }
 
 /** 確認已扣費的候選或保留原值。 */
@@ -315,11 +323,11 @@ export function payForgeLock(stash: AccountStash, gear: GearInstance, index: num
   if (stash.inventory.find((entry) => entry.uid === gear.uid) !== gear) return undefined;
   const state = readForgeState(gear);
   if (!state) return undefined;
-  const cost = state.locks?.includes(index) ? 0 : FORGE_LOCK_COST;
-  if ((stash.zeny ?? 0) < cost) return undefined;
+  const cost = state.locks?.includes(index) ? 0 : FORGE_LOCK_KAFRA_COST;
+  if (stash.kafra < cost) return undefined;
   const result = toggleForgeLock(gear, index);
   if (!result) return undefined;
-  return { ...replaceForgeGear(stash, result), zeny: (stash.zeny ?? 0) - cost };
+  return { ...replaceForgeGear(stash, result), kafra: stash.kafra - cost };
 }
 
 /** 只置換鑄造成功的裝備實例。 */
@@ -332,7 +340,9 @@ export function getBlacksmithSocketOffer(gear: GearInstance, stash: AccountStash
   const quote = quoteForgeSocket(gear, kind);
   if (!quote) return undefined;
   const owned = quote.material === undefined ? stash.runeFragments ?? 0 : stash.materials[quote.material] ?? 0;
-  return { ...quote, owned, available: quote.opened < quote.limit && owned >= quote.count && (stash.zeny ?? 0) >= quote.zeny };
+  const { zeny, ...socket } = quote;
+  const kafra = zenyToKafra(zeny);
+  return { ...socket, kafra, owned, available: quote.opened < quote.limit && owned >= quote.count && stash.kafra >= kafra };
 }
 
 /** 驗證最新裝備與餘額，同時開啟一個空孔並扣除費用。 */
@@ -355,19 +365,19 @@ export function openBlacksmithSocket(
     : kind === ForgeSocketKind.Jewel ? { ...gear, jewels: [...(gear.jewels ?? []), null] }
     : { ...gear, runes: [...(gear.runes ?? []), null] };
   return {
-    ...replaceForgeGear(stash, result), materials, zeny: (stash.zeny ?? 0) - offer.zeny,
+    ...replaceForgeGear(stash, result), materials, kafra: stash.kafra - offer.kafra,
     ...(offer.material === undefined && { runeFragments: offer.owned - offer.count }),
   };
 }
 
-/** 扣除固定碎片及 Zeny，並在同一次結算記錄符文首次取得。 */
+/** 扣除固定碎片及卡普拉點數，並在同一次結算記錄符文首次取得。 */
 export function craftRune(stash: AccountStash, id: RuneId): AccountStash | undefined {
   const recipe = RUNES[id];
   const fragments = stash.runeFragments ?? 0;
-  const zeny = stash.zeny ?? 0;
-  if (fragments < recipe.fragments || zeny < recipe.zeny) return undefined;
+  const cost = zenyToKafra(recipe.zeny);
+  if (fragments < recipe.fragments || stash.kafra < cost) return undefined;
   return {
-    ...stash, runeFragments: fragments - recipe.fragments, zeny: zeny - recipe.zeny,
+    ...stash, runeFragments: fragments - recipe.fragments, kafra: stash.kafra - cost,
     runes: { ...stash.runes, [id]: Math.min(Number.MAX_SAFE_INTEGER, (stash.runes?.[id] ?? 0) + 1) },
     runeCatalog: [...new Set([...(stash.runeCatalog ?? []), id])],
   };

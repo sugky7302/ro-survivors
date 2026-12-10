@@ -6,12 +6,11 @@
     "startingWeapon": "Arma inicial"
   },
   "workshop": {
-    "zeny": "{count} Zeny",
+    "kafra": "{count} pontos Kafra",
     "cost": "Custo",
-    "missingZeny": "Faltam {count} Zeny",
-    "shortBoth": "Faltam materiais e Zeny",
+    "missingKafra": "Faltam {count} pontos Kafra",
+    "shortBoth": "Faltam materiais e pontos Kafra",
     "shortMaterial": "Faltam materiais",
-    "shortZeny": "Zeny insuficiente",
     "needCount": "Precisa de {count}",
     "ownedCount": "Tem {count}",
     "shortKafra": "Pontos Kafra insuficientes",

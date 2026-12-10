@@ -1,5 +1,6 @@
 import { repairZeroGearAffixes } from '@entities/item/@x/account-stash';
 import { LEGACY_STARTER_ITEM_IDS } from './inventory-options';
+import { zenyToKafra } from './zeny-to-kafra';
 
 export const ACCOUNT_STASH_STORAGE_KEY = 'ro-survivors.account.v1';
 
@@ -27,7 +28,13 @@ export interface GearInstance {
   readonly [key: string]: unknown;
 }
 
-/** v1 帳號倉庫。Zeny 省略時視為零。 */
+/** 一次性遷移通知。點數是實際加入帳號的金額。 */
+export interface LegacyZenyNotice {
+  readonly zeny: number;
+  readonly kafra: number;
+}
+
+/** v1 帳號倉庫。Zeny 欄位只在讀取舊存檔時使用。 */
 export interface AccountStashV1 {
   readonly inventory?: readonly GearInstance[];
   readonly cards?: Readonly<Record<number, number>>;
@@ -35,6 +42,8 @@ export interface AccountStashV1 {
   readonly jewels?: Readonly<Record<string, number>>;
   readonly kafra?: number;
   readonly zeny?: number;
+  /** 尚未在遊戲入口顯示的餘額轉換結果。 */
+  readonly legacyZenyNotice?: LegacyZenyNotice;
   readonly dust?: number;
   readonly unlocks?: readonly string[];
   readonly prizeEnd?: number;
@@ -82,10 +91,22 @@ export function isAccountStashV1(value: unknown): value is AccountStashV1 {
   }) && ['kafra', 'dust', 'zeny', 'runeFragments'].every((key) => value[key] === undefined || isCount(value[key])) &&
     (value['inventory'] === undefined || (Array.isArray(value['inventory']) && value['inventory'].every(isGearInstance))) &&
     (value['unlocks'] === undefined || Array.isArray(value['unlocks'])) &&
+    (value['legacyZenyNotice'] === undefined || (isRecord(value['legacyZenyNotice']) &&
+      isCount(value['legacyZenyNotice']['zeny']) && isCount(value['legacyZenyNotice']['kafra']))) &&
     ['runeCatalog', 'runeRewardedRuns'].every((key) => {
       const entries = value[key];
       return entries === undefined || (Array.isArray(entries) && entries.every((entry) => typeof entry === 'string'));
     });
+}
+
+/** 移除舊 Zeny 並累加卡普拉點數。呼叫端必須把結果寫為同一筆倉庫資料。 */
+export function convertLegacyAccountZeny(saved: AccountStashV1): AccountStashV1 {
+  if (saved.zeny === undefined) return saved;
+  const { zeny, ...account } = saved;
+  if (zeny === 0) return account;
+  const balance = account.kafra ?? 0;
+  const kafra = Math.min(Number.MAX_SAFE_INTEGER, balance + zenyToKafra(zeny));
+  return { ...account, kafra, legacyZenyNotice: { zeny, kafra: kafra - balance } };
 }
 
 /** 補齊帳號庫存的預設值，修復讀入裝備的零值詞條。 */

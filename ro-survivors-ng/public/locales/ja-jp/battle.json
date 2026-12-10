@@ -169,6 +169,7 @@
     "bleeding": "出血"
   },
   "summary": {
+    "zenyConverted": "Zeny ×{zeny} → カプラポイント ×{kafra}",
     "poisons": "毒",
     "options": "設定",
     "endTheRun": "ランを終了",

@@ -153,13 +153,12 @@ interface PendingSocketRemoval {
       [closeLabel]="'global.close' | translate"
       (closed)="closed.emit()"
     >
-      <span roWindowHeaderExtra class="work-wallet">{{ 'npc.workshop.zeny' | translate: { count: stash().zeny ?? 0 } }}</span>
+      <span roWindowHeaderExtra class="work-wallet">{{ 'npc.workshop.kafra' | translate: { count: stash().kafra } }}</span>
       @if (hasTier3Content()) {
         <div class="jw-top">
           <ro-tabs id="jw-tabs" [tabs]="tabItems()" [(activeId)]="activeTab" />
           <div id="jw-wallet" class="jw-wallet">
             <span>{{ 'npc.jeweler.gemDust' | translate }}: <b>{{ stash().dust ?? 0 }}</b></span>
-            <span>{{ 'npc.currency.kafra' | translate }}: <b>{{ stash().kafra }}</b></span>
           </div>
         </div>
       }
@@ -464,15 +463,15 @@ interface PendingSocketRemoval {
       <div roWindowFooter class="work-foot">
         @if (activeTab() === 'set') {
           @let gear = selectedGear();
-          @let shortZeny = (stash().zeny ?? 0) < removalCost();
-          <p class="work-foot-note work-muted" role="status" [class.ro-shortage]="!!gear?.forge && shortZeny">
+          @let shortKafra = stash().kafra < removalCost();
+          <p class="work-foot-note work-muted" role="status" [class.ro-shortage]="!!gear?.forge && shortKafra">
             <span aria-hidden="true">ⓘ</span>
             @if (gear && gear.forge === undefined && currentHoleKey()) {
               {{ 'npc.jeweler.layout.legacyRemoval' | translate }}
             } @else if (markedHoles().length === 0) {
               {{ 'npc.jeweler.layout.noMarked' | translate }}
-            } @else if ((stash().zeny ?? 0) < removalCost()) {
-              {{ 'npc.workshop.missingZeny' | translate: { count: removalCost() - (stash().zeny ?? 0) } }}
+            } @else if (shortKafra) {
+              {{ 'npc.workshop.missingKafra' | translate: { count: removalCost() - stash().kafra } }}
             } @else {
               {{ 'npc.jeweler.layout.markedCount' | translate: { count: markedHoles().length } }}
             }
@@ -484,15 +483,15 @@ interface PendingSocketRemoval {
             </button>
           } @else {
             <button type="button" roButton variant="primary" data-forge-remove
-              [disabled]="!gear || markedHoles().length === 0 || (stash().zeny ?? 0) < removalCost()"
+              [disabled]="!gear || markedHoles().length === 0 || stash().kafra < removalCost()"
               (click)="gear && confirmRemoval(confirmation, gear)">
-              <span [class.ro-shortage]="shortZeny">{{ 'equipment.sockets.removeFor' | translate: { zeny: removalCost() } }}</span>
+              <span [class.ro-shortage]="shortKafra">{{ 'equipment.sockets.removeFor' | translate: { kafra: removalCost() } }}</span>
             </button>
           }
           <dialog #confirmation class="socket-confirmation" aria-labelledby="socket-confirm-title"
             (close)="settleRemoval(confirmation)">
             <h1 id="socket-confirm-title">{{ 'equipment.sockets.removeTitle' | translate }}</h1>
-            <p>{{ 'equipment.sockets.removeHint' | translate: { zeny: pendingRemoval()?.cost ?? 0 } }}</p>
+            <p>{{ 'equipment.sockets.removeHint' | translate: { kafra: pendingRemoval()?.cost ?? 0 } }}</p>
             <form method="dialog">
               <button roButton value="cancel" autofocus>{{ 'global.close' | translate }}</button>
               <button roButton value="confirm" variant="primary">{{ 'equipment.sockets.removeTitle' | translate }}</button>

@@ -34,7 +34,7 @@
     "max": "Nível máximo",
     "minus": "Reembolsar um nível de {name}",
     "needPet": "Obtenha este mascote para melhorar a habilidade dele.",
-    "needZeny": "Faltam {n} Zeny para melhorar a habilidade.",
+    "needKafra": "Faltam {n} pontos Kafra para melhorar a habilidade.",
     "paws": {
       "desc": "Cada nível aumenta a velocidade de movimento em 20% e reduz o descanso em 0,2 segundo.",
       "name": "Patas velozes"
@@ -42,7 +42,7 @@
     "plus": "Melhorar {name}",
     "prerequisite": "Desbloqueie {name} para melhorar esta habilidade.",
     "rank": "Nível {n}/{max}",
-    "refund": "Reembolsa {n} Zeny",
+    "refund": "Reembolso de {n} pontos Kafra",
     "reset": "Redefinir habilidades",
     "saved": "Treinamento do mascote salvo.",
     "section": {
@@ -80,7 +80,7 @@
       "willow": "Ramos Enredantes"
     },
     "title": "Habilidades de mascote",
-    "zeny": "{n} Zeny"
+    "kafra": "{n} pontos Kafra"
   },
   "keeper": {
     "accessories": "Acessórios",

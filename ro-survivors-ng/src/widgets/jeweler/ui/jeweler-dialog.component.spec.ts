@@ -110,7 +110,7 @@ it('點選已鑲孔位可標記和取消拆卸，確認後扣款並退回卡片'
     uid: 'new-shield', itemId: 2104, quality: ForgeQuality.Epic, cards: [4066], runes: [null],
   }, () => 0.3)!;
   fixture.componentRef.setInput('character', hero);
-  fixture.componentRef.setInput('stash', normalizeAccountStash({ inventory: [gear], zeny: 529 }));
+  fixture.componentRef.setInput('stash', normalizeAccountStash({ inventory: [gear], kafra: 67 }));
   fixture.detectChanges();
   const root: HTMLElement = fixture.nativeElement;
   const remove = root.querySelector<HTMLButtonElement>('[data-forge-remove]')!;
@@ -122,7 +122,7 @@ it('點選已鑲孔位可標記和取消拆卸，確認後扣款並退回卡片'
   card.click();
   fixture.detectChanges();
   expect(card.getAttribute('aria-pressed')).toBe('true');
-  expect(remove.textContent).toContain('100 Zeny');
+  expect(remove.textContent).toContain('13 卡普拉點數');
   card.click();
   fixture.detectChanges();
   expect(remove.disabled).toBe(true);
@@ -143,7 +143,7 @@ it('點選已鑲孔位可標記和取消拆卸，確認後扣款並退回卡片'
   dialog.returnValue = 'confirm';
   dialog.dispatchEvent(new Event('close'));
   expect(saved).toHaveBeenCalledWith({ stash: expect.objectContaining({
-    zeny: 429,
+    kafra: 54,
     cards: { 4066: 1 },
     inventory: [expect.objectContaining({ cards: [null] })],
   }) });

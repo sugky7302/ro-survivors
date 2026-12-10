@@ -31,7 +31,7 @@ import {
 import { getJob, jobTranslationKey, JobId } from '@entities/job';
 import { CharacterCreateComponent } from '@features/character-create';
 import { LocalPresetRepository } from '@features/loadout-presets';
-import { SaveTransferComponent } from '@features/save-transfer';
+import { injectLegacyZenyNotice, SaveTransferComponent } from '@features/save-transfer';
 import { InstallPrompt } from '@features/settings';
 import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
@@ -86,6 +86,7 @@ export class CharactersComponent {
   private readonly presets = inject(LocalPresetRepository);
   private readonly router = inject(Router);
   private readonly i18n = inject(TranslateService);
+  private readonly showLegacyZenyNotice = injectLegacyZenyNotice();
   private readonly renameDialog = viewChild.required<ElementRef<HTMLDialogElement>>('renameDialog');
   private readonly deleteDialog = viewChild.required<ElementRef<HTMLDialogElement>>('deleteDialog');
   private readonly wiki = viewChild.required<ElementRef<HTMLDialogElement>>('wiki');
@@ -134,6 +135,7 @@ export class CharactersComponent {
   protected refresh(preferredId: string | null = null): void {
     try {
       const characters = this.repository.read();
+      this.showLegacyZenyNotice();
       const stash = readStash(this.storage, characters);
       this.characters.set(characters);
       this.stash.set(stash);

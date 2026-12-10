@@ -19,14 +19,12 @@ import {
   viewChild,
   viewChildren,
 } from '@angular/core';
-import type { AccountStash, EquipmentReference, GearInstance } from '@entities/account-stash';
+import { zenyToKafra, type AccountStash, type EquipmentReference, type GearInstance } from '@entities/account-stash';
 import type { Character } from '@entities/character';
 import {
   FORGE_MAX_REFINE,
-  FORGE_LOCK_COST,
   FORGE_REROLL_LIMIT,
   FORGE_REROLL_ORE,
-  forgeRerollCost,
   forgeCraftState,
   FORGE_QUALITIES,
   forgeAffixAt,
@@ -76,6 +74,8 @@ import {
   isRefinableGear,
   performLocalRefine,
   type BlacksmithRefineOutcome,
+  FORGE_LOCK_KAFRA_COST,
+  forgeRerollKafraCost,
 } from '../model/blacksmith.rules';
 
 /** 保存一次精煉所更新的角色與庫存。 */
@@ -145,7 +145,7 @@ interface GainRow {
       [closeLabel]="'global.close' | translate"
       (closed)="closed.emit()"
     >
-      <span roWindowHeaderExtra class="work-wallet">{{ 'npc.workshop.zeny' | translate: { count: stash().zeny ?? 0 } }}</span>
+      <span roWindowHeaderExtra class="work-wallet">{{ 'npc.workshop.kafra' | translate: { count: stash().kafra } }}</span>
 
       <div class="work-layout">
         <aside class="work-sidebar">
@@ -162,7 +162,7 @@ interface GainRow {
                     <strong>{{ rune.nameKey | translate }}</strong>
                     <small>{{ rune.effectKey | translate }}</small>
                     <small>{{ (stash().runeCatalog?.includes(id) ? 'equipment.rune.discovered' : 'equipment.rune.undiscovered') | translate }}</small>
-                    <small>{{ 'equipment.rune.craftFor' | translate: { fragments: rune.fragments, zeny: rune.zeny } }}</small>
+                    <small>{{ 'equipment.rune.craftFor' | translate: { fragments: rune.fragments, kafra: runeCost(rune.zeny) } }}</small>
                   </span>
                 </button>
               }
@@ -232,8 +232,8 @@ interface GainRow {
                   {{ 'equipment.sockets.fragments' | translate }}
                   <b [class.ro-shortage]="(stash().runeFragments ?? 0) < recipe.fragments">{{ recipe.fragments }}</b>
                   <span aria-hidden="true"> · </span>
-                  <b [class.ro-shortage]="(stash().zeny ?? 0) < recipe.zeny">
-                    {{ 'npc.workshop.zeny' | translate: { count: recipe.zeny } }}
+                  <b [class.ro-shortage]="stash().kafra < runeCost(recipe.zeny)">
+                    {{ 'npc.workshop.kafra' | translate: { count: runeCost(recipe.zeny) } }}
                   </b>
                 </p>
               </section>
@@ -258,8 +258,8 @@ interface GainRow {
                       </div>
                       <div class="cost-row">
                         <span class="work-muted">{{ 'npc.workshop.cost' | translate }}</span>
-                        <strong [class.ro-shortage]="(stash().zeny ?? 0) < (info.forge?.zeny ?? 0)">
-                          {{ 'npc.workshop.zeny' | translate: { count: info.forge?.zeny ?? 0 } }}
+                        <strong [class.ro-shortage]="stash().kafra < (info.forge?.kafra ?? 0)">
+                          {{ 'npc.workshop.kafra' | translate: { count: info.forge?.kafra ?? 0 } }}
                         </strong>
                       </div>
                       @if (oreRecipe(); as recipe) {
@@ -271,8 +271,8 @@ interface GainRow {
                             {{ oreName(recipe.input) }} ×{{ recipe.count }}
                           </span>
                           <span aria-hidden="true"> · </span>
-                          <span [class.ro-shortage]="(stash().zeny ?? 0) < recipe.cost">
-                            {{ 'npc.workshop.zeny' | translate: { count: recipe.cost } }}
+                          <span [class.ro-shortage]="stash().kafra < recipe.cost">
+                            {{ 'npc.workshop.kafra' | translate: { count: recipe.cost } }}
                           </span>
                         </p>
                       }
@@ -352,8 +352,8 @@ interface GainRow {
                             </td>
                             <td>
                               @if (hasRoom) {
-                                <span [class.ro-shortage]="(stash().zeny ?? 0) < offer.zeny">
-                                  {{ 'npc.workshop.zeny' | translate: { count: offer.zeny } }}
+                                <span [class.ro-shortage]="stash().kafra < offer.kafra">
+                                  {{ 'npc.workshop.kafra' | translate: { count: offer.kafra } }}
                                 </span>
                               }
                             </td>
@@ -427,13 +427,13 @@ interface GainRow {
                                 <span class="forge-action">
                                   <button type="button" roButton size="small" [attr.data-lock-affix]="$index"
                                     [attr.aria-pressed]="locked"
-                                    [disabled]="saving() || (!locked && ((forge.state.locks?.length ?? 0) >= 2 || (stash().zeny ?? 0) < lockCost))"
+                                    [disabled]="saving() || (!locked && ((forge.state.locks?.length ?? 0) >= 2 || stash().kafra < lockCost))"
                                     (click)="onForgeLock($index)">
                                     {{ (locked ? 'npc.blacksmith.layout.unlock' : 'npc.blacksmith.layout.lock') | translate }}
                                   </button>
                                   <small class="work-muted">
-                                    <span [class.ro-shortage]="!locked && (stash().zeny ?? 0) < lockCost">
-                                      {{ 'npc.workshop.zeny' | translate: { count: locked ? 0 : lockCost } }}
+                                    <span [class.ro-shortage]="!locked && stash().kafra < lockCost">
+                                      {{ 'npc.workshop.kafra' | translate: { count: locked ? 0 : lockCost } }}
                                     </span>
                                   </small>
                                 </span>
@@ -445,8 +445,8 @@ interface GainRow {
                                     {{ 'npc.blacksmith.layout.rerollSelect' | translate }}
                                   </button>
                                   <small class="work-muted">
-                                    <span [class.ro-shortage]="(stash().zeny ?? 0) < rerollCost(forge.quality)">
-                                      {{ 'npc.workshop.zeny' | translate: { count: rerollCost(forge.quality) } }}
+                                    <span [class.ro-shortage]="stash().kafra < rerollCost(forge.quality)">
+                                      {{ 'npc.workshop.kafra' | translate: { count: rerollCost(forge.quality) } }}
                                     </span>
                                   </small>
                                 </span>
@@ -487,11 +487,11 @@ interface GainRow {
               {{ message.text }}
             } @else if (activeTab() === 'refine' && preview(); as info) {
               @let oreMissing = (info.forge?.oreCount ?? 1) - info.oreOwned;
-              @let zenyMissing = (info.forge?.zeny ?? 0) - (stash().zeny ?? 0);
+              @let missingKafra = (info.forge?.kafra ?? 0) - stash().kafra;
               @if (oreMissing > 0) {
                 {{ 'npc.blacksmith.layout.missingMaterial' | translate: { count: oreMissing, name: oreName(info.oreId) } }}
-              } @else if (zenyMissing > 0) {
-                {{ 'npc.workshop.missingZeny' | translate: { count: zenyMissing } }}
+              } @else if (missingKafra > 0) {
+                {{ 'npc.workshop.missingKafra' | translate: { count: missingKafra } }}
               } @else if (info.canBreak) {
                 {{ 'npc.blacksmith.riskHint' | translate: { p: info.successRate } }}
                 @if (selectedGear(); as gear) {
@@ -507,12 +507,12 @@ interface GainRow {
             } @else if (activeTab() === 'runes') {
               @let recipe = runeRecipes[selectedRune()];
               @let fragmentsMissing = recipe.fragments - (stash().runeFragments ?? 0);
-              @let zenyMissing = recipe.zeny - (stash().zeny ?? 0);
+              @let missingKafra = runeCost(recipe.zeny) - stash().kafra;
               @if (fragmentsMissing > 0) {
                 {{ 'npc.blacksmith.layout.missingMaterial' | translate:
                   { count: fragmentsMissing, name: ('equipment.sockets.fragments' | translate) } }}
-              } @else if (zenyMissing > 0) {
-                {{ 'npc.workshop.missingZeny' | translate: { count: zenyMissing } }}
+              } @else if (missingKafra > 0) {
+                {{ 'npc.workshop.missingKafra' | translate: { count: missingKafra } }}
               } @else {
                 {{ (sectionKey() + '.description') | translate }}
               }
@@ -540,7 +540,7 @@ interface GainRow {
                   [disabled]="index === null || saving() || forge.state.locks?.includes(index) ||
                     !canPayReroll(forge.quality, forge.state.rerollsUsed)"
                   (click)="index !== null && onForgeReroll(index)">
-                  {{ 'equipment.forge.rerollFor' | translate: { zeny: rerollCost(forge.quality) } }}
+                  {{ 'equipment.forge.rerollFor' | translate: { kafra: rerollCost(forge.quality) } }}
                 </button>
               }
             }
@@ -558,7 +558,7 @@ interface GainRow {
           @case ('runes') {
             @let recipe = runeRecipes[selectedRune()];
             <button type="button" roButton variant="primary" data-craft-rune
-              [disabled]="saving() || (stash().runeFragments ?? 0) < recipe.fragments || (stash().zeny ?? 0) < recipe.zeny"
+              [disabled]="saving() || (stash().runeFragments ?? 0) < recipe.fragments || stash().kafra < runeCost(recipe.zeny)"
               (click)="onCraftRune()">
               {{ 'equipment.rune.craft' | translate }}
             </button>
@@ -684,8 +684,9 @@ export class BlacksmithDialogComponent {
   readonly selectedUid = signal<string | null>(null);
   readonly lastMessage = signal<{ readonly ok: boolean; readonly text: string } | null>(null);
 
-  readonly lockCost = FORGE_LOCK_COST;
-  readonly rerollCost = forgeRerollCost;
+  readonly lockCost = FORGE_LOCK_KAFRA_COST;
+  readonly runeCost = zenyToKafra;
+  readonly rerollCost = forgeRerollKafraCost;
   readonly selectedChoice = signal<number | null>(null);
   readonly rerollIndex = signal<number | null>(null);
   readonly saving = signal(false);
@@ -723,7 +724,7 @@ export class BlacksmithDialogComponent {
 
   readonly ladderSteps = Array.from({ length: FORGE_MAX_REFINE }, (_, i) => i + 1);
 
-  /** 列出可進行這項作業的裝備。材料與 Zeny 只限制提交。 */
+  /** 列出可進行這項作業的裝備。材料與卡普拉點數只限制提交。 */
   readonly candidates = computed<readonly GearInstance[]>(() => {
     const tab = this.activeTab();
     if (tab === 'runes') return [];
@@ -847,17 +848,17 @@ export class BlacksmithDialogComponent {
   });
 
   /** 依資源種類翻譯開孔材料。 */
-  socketMaterial(offer: ForgeSocketQuote): string {
+  socketMaterial(offer: Pick<ForgeSocketQuote, 'material'>): string {
     return offer.material === undefined ? this.i18n.t('equipment.sockets.fragments') : this.oreName(offer.material);
   }
 
-  /** 依開孔報價指出材料、Zeny 或兩者不足。 */
-  socketShortage(offer: ForgeSocketQuote & { readonly owned: number }): string | undefined {
+  /** 依開孔報價指出材料、卡普拉點數或兩者不足。 */
+  socketShortage(offer: { readonly kafra: number; readonly count: number; readonly owned: number }): string | undefined {
     const materials = offer.owned < offer.count;
-    const zeny = (this.stash().zeny ?? 0) < offer.zeny;
-    if (materials && zeny) return 'npc.workshop.shortBoth';
+    const kafra = this.stash().kafra < offer.kafra;
+    if (materials && kafra) return 'npc.workshop.shortBoth';
     if (materials) return 'npc.workshop.shortMaterial';
-    if (zeny) return 'npc.workshop.shortZeny';
+    if (kafra) return 'npc.workshop.shortKafra';
     return undefined;
   }
 
@@ -866,20 +867,20 @@ export class BlacksmithDialogComponent {
     const stash = this.stash();
     if (this.activeTab() === 'runes') {
       const recipe = this.runeRecipes[this.selectedRune()];
-      return (stash.runeFragments ?? 0) < recipe.fragments || (stash.zeny ?? 0) < recipe.zeny;
+      return (stash.runeFragments ?? 0) < recipe.fragments || stash.kafra < this.runeCost(recipe.zeny);
     }
     const quote = this.activeTab() === 'refine' ? this.preview() : null;
-    return !!quote && (quote.oreOwned < (quote.forge?.oreCount ?? 1) || (stash.zeny ?? 0) < (quote.forge?.zeny ?? 0));
+    return !!quote && (quote.oreOwned < (quote.forge?.oreCount ?? 1) || stash.kafra < (quote.forge?.kafra ?? 0));
   }
 
   /** 預覽重擲所缺的資源。已付費的選詞視窗不呼叫此方法。 */
   protected forgeShortage(quality: ForgeQuality): string | undefined {
     const stash = this.stash();
     const oreMissing = (stash.materials[FORGE_REROLL_ORE] ?? 0) < 1;
-    const zenyMissing = (stash.zeny ?? 0) < forgeRerollCost(quality);
-    if (oreMissing && zenyMissing) return 'npc.workshop.shortBoth';
+    const kafraMissing = stash.kafra < this.rerollCost(quality);
+    if (oreMissing && kafraMissing) return 'npc.workshop.shortBoth';
     if (oreMissing) return 'npc.workshop.shortMaterial';
-    if (zenyMissing) return 'npc.workshop.shortZeny';
+    if (kafraMissing) return 'npc.workshop.shortKafra';
     return undefined;
   }
 
@@ -1062,7 +1063,7 @@ export class BlacksmithDialogComponent {
   readonly canCraft = computed(() => {
     const recipe = this.oreRecipe();
     const stash = this.stash();
-    return !!recipe && (stash.materials[recipe.input] ?? 0) >= recipe.count && (stash.zeny ?? 0) >= recipe.cost;
+    return !!recipe && (stash.materials[recipe.input] ?? 0) >= recipe.count && stash.kafra >= recipe.cost;
   });
 
   /** 提交一次已支付的升階選擇。 */
@@ -1082,10 +1083,10 @@ export class BlacksmithDialogComponent {
     return FORGE_REROLL_LIMIT - used;
   }
 
-  /** 同時檢查材料、Zeny 和換詞剩餘次數。 */
+  /** 同時檢查材料、卡普拉點數 和換詞剩餘次數。 */
   canPayReroll(quality: ForgeQuality, used = 0): boolean {
     return this.rerollsLeft(used) > 0 && (this.stash().materials[FORGE_REROLL_ORE] ?? 0) > 0 &&
-      (this.stash().zeny ?? 0) >= forgeRerollCost(quality);
+      this.stash().kafra >= this.rerollCost(quality);
   }
 
   /** 提交鎖定或免費解除鎖定。 */

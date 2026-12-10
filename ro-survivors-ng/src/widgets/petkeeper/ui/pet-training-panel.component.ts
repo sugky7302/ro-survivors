@@ -1,3 +1,4 @@
+import { zenyToKafra } from '@entities/account-stash';
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
 import {
   EMPTY_PET_TRAINING,
@@ -62,7 +63,7 @@ interface PetTrainingHint {
 /** 提供各類寵物技能的等級、成本與可執行動作。 */
 export class PetTrainingPanelComponent {
   readonly collection = input.required<PetCollection>();
-  readonly zeny = input.required<number>();
+  readonly kafra = input.required<number>();
   readonly changeRank = output<{ choice: PetTrainingChoice; delta: 1 | -1 }>();
   readonly resetRanks = output<void>();
   private readonly i18n = inject(TranslateService);
@@ -71,7 +72,7 @@ export class PetTrainingPanelComponent {
   protected readonly sectionKeys = SECTION_KEYS;
   protected readonly category = signal<(typeof CATEGORIES)[number]>('gather');
   protected readonly ranks = computed(() => this.collection().training ?? EMPTY_PET_TRAINING);
-  protected readonly refund = computed(() => petTrainingRefund(this.ranks()));
+  protected readonly refund = computed(() => petTrainingRefund(this.ranks(), zenyToKafra));
   protected readonly cards = computed(() => {
     switch (this.category()) {
       case 'gather': return (['gather', 'leash', 'paws'] as const).map((id) => this.sharedCard(id));
@@ -80,7 +81,7 @@ export class PetTrainingPanelComponent {
         this.sharedCard('instinct'),
         ...visiblePetDefinitions(this.collection()).map(({ id }) => {
           const choice = { pet: id };
-          const offer = petTrainingOffer(this.ranks(), choice);
+          const offer = petTrainingOffer(this.ranks(), choice, zenyToKafra);
           const skill = petSignature(id, this.ranks());
           const args = {
             value: this.amount(skill.kind === PetSignatureKind.Damage ? skill.value : skill.value * 100),
@@ -98,7 +99,7 @@ export class PetTrainingPanelComponent {
     }
   });
 
-  /** 依目前語系格式化共用 Zeny 及技能數字。 */
+  /** 依目前語系格式化共用卡普拉點數 及技能數字。 */
   protected amount(n: number): string {
     return n.toLocaleString(formatLocale(this.i18n.locale()), { maximumFractionDigits: 2 });
   }
@@ -118,7 +119,7 @@ export class PetTrainingPanelComponent {
   /** 回傳共用訓練卡片，不附著於個別寵物。 */
   private sharedCard(id: PetTrainingId) {
     const choice = { shared: id };
-    const offer = petTrainingOffer(this.ranks(), choice);
+    const offer = petTrainingOffer(this.ranks(), choice, zenyToKafra);
     const [title, description] = COMMON_KEYS[id];
     return {
       choice, offer, title, label: '', icon: COMMON_ICONS[id],
@@ -145,8 +146,8 @@ export class PetTrainingPanelComponent {
         text: translate('pet.training.dependent', { skills, rank, name: translate(title) }),
       };
     }
-    if (offer.price !== undefined && offer.price > this.zeny()) {
-      return { action: 'upgrade', text: translate('pet.training.needZeny', { n: this.amount(offer.price - this.zeny()) }) };
+    if (offer.price !== undefined && offer.price > this.kafra()) {
+      return { action: 'upgrade', text: translate('pet.training.needKafra', { n: this.amount(offer.price - this.kafra()) }) };
     }
     return null;
   }

@@ -6,12 +6,11 @@
     "startingWeapon": "初期武器"
   },
   "workshop": {
-    "zeny": "{count} Zeny",
+    "kafra": "{count} カプラポイント",
     "cost": "費用",
-    "missingZeny": "あと{count} Zeny必要です",
-    "shortBoth": "素材とZenyが不足",
+    "missingKafra": "あと{count} カプラポイント必要です",
+    "shortBoth": "素材とカプラポイントが不足",
     "shortMaterial": "素材が不足",
-    "shortZeny": "Zenyが不足",
     "needCount": "必要 {count}個",
     "ownedCount": "所持 {count}個",
     "shortKafra": "カプラポイントが不足",

@@ -12,4 +12,5 @@ export type { GearDiscardCheck, GearDiscardOwner, GearDiscardResult } from './mo
 export { filterAndSortInventory } from './model/inventory-query';
 export type { InventoryCategory, InventoryFilterState, InventoryMetadata, InventoryQueryResult, InventorySortKey } from './model/inventory-query';
 export { FESTIVAL_FRAGMENT_IDS, INVENTORY_CATEGORIES, INVENTORY_SORT_OPTIONS, ORE_IDS } from './model/inventory-options';
-export { readAccountStash } from './api/read-account-stash';
+export { readAccountStash, takeLegacyZenyNotice } from './api/read-account-stash';
+export { zenyToKafra } from './model/zeny-to-kafra';

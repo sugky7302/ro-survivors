@@ -169,6 +169,7 @@
     "bleeding": "Sangrado"
   },
   "summary": {
+    "zenyConverted": "Zeny ×{zeny} → puntos Kafra ×{kafra}",
     "poisons": "Venenos",
     "options": "Opciones",
     "endTheRun": "Terminar la partida",

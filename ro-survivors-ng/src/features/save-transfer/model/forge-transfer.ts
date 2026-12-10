@@ -31,7 +31,10 @@ export function projectForgeArchive(
   const characters = data[SAVE_CHARACTERS_KEY];
   const stock = isAccountStashV1(account) ? account
     : account === undefined && isCharacterRosterV1(characters) ? migrateLegacyStash(characters) : {};
-  const { runeFragments: _fragments, runes: _runes, runeCatalog: _catalog, runeRewardedRuns: _rewarded, ...legacyStock } = stock;
+  const {
+    runeFragments: _fragments, runes: _runes, runeCatalog: _catalog, runeRewardedRuns: _rewarded,
+    legacyZenyNotice: _notice, ...legacyStock
+  } = stock;
   const cards = { ...stock.cards };
   const jewels = { ...stock.jewels };
   const differences: ForgeV1Difference[] = [];
@@ -89,7 +92,7 @@ export function projectForgeArchive(
       runLoot: run['runLoot'].map((entry) => isGearInstance(entry) ? project(entry) : entry),
     }) };
   }
-  if (differences.length || _fragments !== undefined || _runes !== undefined || _catalog !== undefined || _rewarded !== undefined) {
+  if (differences.length || _fragments !== undefined || _runes !== undefined || _catalog !== undefined || _rewarded !== undefined || _notice !== undefined) {
     data[ACCOUNT_STASH_STORAGE_KEY] = { ...legacyStock, ...(inventory ? { inventory } : {}), cards, jewels };
   }
   return { save: { ...save, data }, differences };

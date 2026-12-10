@@ -34,7 +34,7 @@
     "max": "滿階",
     "minus": "退回{name}的一階",
     "needPet": "取得這隻寵物後可升級牠的技能。",
-    "needZeny": "還差 {n} 金幣才能升級。",
+    "needKafra": "還差 {n} 卡普拉點數才能升級。",
     "paws": {
       "desc": "每階增加 20% 移動速度，並縮短 0.2 秒休息時間。",
       "name": "快爪"
@@ -42,7 +42,7 @@
     "plus": "升級{name}",
     "prerequisite": "先解鎖{name}，才能升級這項技能。",
     "rank": "第 {n}／{max} 階",
-    "refund": "退回 {n} 金幣",
+    "refund": "退回 {n} 卡普拉點數",
     "reset": "重置技能",
     "saved": "已儲存寵物訓練。",
     "section": {
@@ -80,7 +80,7 @@
       "willow": "柳枝纏繞"
     },
     "title": "寵物技能",
-    "zeny": "{n} 金幣"
+    "kafra": "{n} 卡普拉點數"
   },
   "keeper": {
     "accessories": "飾品",

@@ -43,6 +43,7 @@ import {
 } from '@features/run-progress';
 import { buildPaperdollLook } from '@features/manage-cosmetics';
 import { MenuAudio } from '@features/settings';
+import { injectLegacyZenyNotice } from '@features/save-transfer';
 import { CHARACTER_STORAGE_KEY, CharacterRepository, hasHunterFalcon, normalizeCharacter, type Character } from '@entities/character';
 import { ACCOUNT_STASH_STORAGE_KEY, readAccountStash, type AccountStash } from '@entities/account-stash';
 import { COSMETICS_STORAGE_KEY, parseCosmeticCollection, wornCosmetics, type CosmeticCollection } from '@entities/cosmetics';
@@ -403,6 +404,8 @@ export class TownComponent implements AfterViewInit, OnDestroy {
   private lastConfirm = false;
 
   constructor() {
+    const showLegacyZenyNotice = injectLegacyZenyNotice();
+    showLegacyZenyNotice();
     // 續玩失敗時戰鬥頁會帶 `resumeFailed` 回來，這裡把原因顯示給玩家（而不是静静回廣場）。
     const failureKey = resumeFailureMessageKey(this.route.snapshot.queryParamMap.get('resumeFailed'));
     if (failureKey) this.notice.set({ title: failureKey });

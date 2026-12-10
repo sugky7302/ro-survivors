@@ -19,7 +19,7 @@ describe('新制鑲嵌', () => {
   const ruby = 'r.firebolt.2';
   const stock = normalizeAccountStash({
     inventory: [gear], cards: { [card.id]: 1, [wrongCard.id]: 1 },
-    jewels: { [ruby]: 1 }, zeny: 700,
+    jewels: { [ruby]: 1 }, kafra: 88,
   });
 
   it('用品質和部位限制孔數', () => {
@@ -48,10 +48,10 @@ describe('新制鑲嵌', () => {
       { ...cardHole, value: card.id }, { ...jewelHole, value: ruby },
       { kind: ForgeSocketKind.Rune, index: 0, value: 'poringGel' },
     ];
-    expect(removeForgeSockets({ ...jewelSet, zeny: 599 }, installed, selection, character.id)).toBeUndefined();
+    expect(removeForgeSockets({ ...jewelSet, kafra: 74 }, installed, selection, character.id)).toBeUndefined();
     expect(removeForgeSockets(jewelSet, installed, [...selection, selection[0]!], character.id)).toBeUndefined();
     const removed = removeForgeSockets(jewelSet, installed, selection, character.id)!;
-    expect(removed).toMatchObject({ zeny: 100, cards: { [card.id]: 1 }, jewels: { [ruby]: 1 }, runes: { poringGel: 1 } });
+    expect(removed).toMatchObject({ kafra: 13, cards: { [card.id]: 1 }, jewels: { [ruby]: 1 }, runes: { poringGel: 1 } });
     expect(removed.inventory[0]).toMatchObject({ cards: [null], jewels: [null], runes: [null, null] });
     expect(installed).toMatchObject({ cards: [card.id], jewels: [ruby], runes: ['poringGel', null] });
   });

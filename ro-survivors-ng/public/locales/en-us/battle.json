@@ -169,6 +169,7 @@
     "bleeding": "Bleed"
   },
   "summary": {
+    "zenyConverted": "Zeny ×{zeny} → Kafra Points ×{kafra}",
     "poisons": "Poisons",
     "options": "Options",
     "endTheRun": "End the run",

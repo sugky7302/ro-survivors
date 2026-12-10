@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import {
-  ACCOUNT_STASH_STORAGE_KEY, isGearInstance, readAccountStash, type GearInstance,
+  ACCOUNT_STASH_STORAGE_KEY, isGearInstance, readAccountStash, zenyToKafra, type GearInstance,
 } from '@entities/account-stash';
 import {
   CHARACTER_STORAGE_KEY, CharacterRepository, migrateStandalonePromotion, normalizeCharacter, settleCharacterRun, type CharacterRunResult,
@@ -29,7 +29,7 @@ import { grantRuneVictory } from './rune-rewards';
 import { grantMs008Prize } from './ms008-prize';
 import { storyPayout, type StoryRewardChoice } from './story-rewards';
 
-/** 本場結算資料。剩餘場內 Zeny 以整數匯入共用錢包。 */
+/** 本場結算資料。剩餘場內 Zeny 換成卡普拉點數後匯入共用錢包。 */
 export interface RunRewards extends CharacterRunResult {
   /** 選用：本局結算唯一識別碼，避免重試或重複呼叫 `settle()` 時重複發獎。 */
   readonly settleId?: string;
@@ -174,16 +174,16 @@ export class RunProgress {
     }, false);
   }
 
-  /** 以單次交易結算經驗與獎勵。首次完成城堡轉職時，二轉從 Job Lv 1 開始。 */
-  settle(characterId: string, rewards: RunRewards, consumeSnapshot = true): void {
+  /** 以單次交易結算經驗與獎勵，回傳本場由 Zeny 換得的實際點數。 */
+  settle(characterId: string, rewards: RunRewards, consumeSnapshot = true): number {
     if (rewards.cheated || (consumeSnapshot && this.read(characterId)?.cheat)) {
       this.clearCheatRun(characterId);
-      return;
+      return 0;
     }
-    if (rewards.settleId && this.settledIds.has(rewards.settleId)) return;
+    if (rewards.settleId && this.settledIds.has(rewards.settleId)) return 0;
     const roster = this.characters.read();
     const savedCharacter = roster.find(({ id }) => id === characterId);
-    if (!savedCharacter) return;
+    if (!savedCharacter) return 0;
 
     const stage = rewards.stage;
     const regularStage = stage ? getStageById(stage, true) : undefined;
@@ -217,7 +217,7 @@ export class RunProgress {
       ...(trial ? { promotionTrialClaimed: true as const } : {}),
     };
     const stash = readAccountStash(this.storage, roster);
-    if (rewards.settleId && stash.runeRewardedRuns?.includes(rewards.settleId)) return;
+    if (rewards.settleId && stash.runeRewardedRuns?.includes(rewards.settleId)) return 0;
     const rewarded = regularStage && rewards.settleId && rewards.win && !rewards.skipped
       ? grantRuneVictory(stash, rewards.settleId, regularStage.id, regularStage.tier,
           stageFinalBoss !== undefined && Boolean(rewards.mvps?.includes(stageFinalBoss))) : stash;
@@ -252,14 +252,13 @@ export class RunProgress {
       const id = ballItemIds[ball];
       if (id !== undefined) materials[id] = (materials[id] ?? 0) + 1;
     }
-    const paidZeny = !rewards.skipped && Number.isFinite(rewards.zeny)
-      ? Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, Math.floor(rewards.zeny!))) : 0;
-    const zeny = Math.min(Number.MAX_SAFE_INTEGER, (stash.zeny ?? 0) + paidZeny);
+    const baseKafra = Math.min(Number.MAX_SAFE_INTEGER, stash.kafra + (rewards.kafra ?? 0));
+    const convertedKafra = rewards.skipped ? 0 : zenyToKafra(rewards.zeny ?? 0);
+    const kafra = Math.min(Number.MAX_SAFE_INTEGER, baseKafra + convertedKafra);
     const entries = new Map(readProgressEntries(this.storage));
     entries.set(CHARACTER_STORAGE_KEY, JSON.stringify(roster.map((entry) => entry.id === characterId ? updatedCharacter : entry)));
     entries.set(ACCOUNT_STASH_STORAGE_KEY, JSON.stringify({
-      ...rewarded, inventory: [...stash.inventory, ...gear], cards, jewels, materials, kafra: stash.kafra + (rewards.kafra ?? 0),
-      ...(zeny > 0 && { zeny }),
+      ...rewarded, inventory: [...stash.inventory, ...gear], cards, jewels, materials, kafra,
       unlocks: [...new Set(story === 'sunken_story' ? [...ms008Stash.unlocks, 'gunslinger'] : ms008Stash.unlocks)],
     }));
     if (rewards.eggs.length || updatedCharacter.pet) {
@@ -298,6 +297,7 @@ export class RunProgress {
     if (consumeSnapshot) entries.delete(runSnapshotKey(characterId));
     replaceProgressEntries(entries, this.storage);
     if (rewards.settleId) this.settledIds.add(rewards.settleId);
+    return kafra - baseKafra;
   }
 }
 

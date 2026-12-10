@@ -1,4 +1,5 @@
 {
+  "legacyZenyConverted": "已將舊餘額 Zeny ×{zeny} 換成卡普拉點數 ×{kafra}。",
   "gainPerLevels": "每 {levels} 級 +{h}%",
   "later": "稍後",
   "newVersion": "新版本",

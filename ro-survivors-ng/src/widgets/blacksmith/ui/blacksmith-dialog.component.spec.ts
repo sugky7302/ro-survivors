@@ -217,6 +217,21 @@ describe('ro-blacksmith-dialog 原作版面', () => {
   });
 
 describe('鐵匠工作頁籤', () => {
+  it('精煉費用差一點時，把點數報價與差額都標成不足', async () => {
+    const { fixture } = await setup();
+    const gear = rollForgePilot({ uid: 'kafra-short', itemId: 2104, quality: ForgeQuality.Rare, cards: [] }, () => 0.3)!;
+    fixture.componentRef.setInput('stash', normalizeAccountStash({
+      inventory: [gear], materials: { 1010: 1 }, kafra: 3,
+    }));
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+    root.querySelector<HTMLButtonElement>('[data-uid="kafra-short"]')!.click();
+    fixture.detectChanges();
+    expect(root.querySelector<HTMLButtonElement>('[data-refine]')?.disabled).toBe(true);
+    expect(root.querySelector('.cost-row .ro-shortage')?.textContent).toContain('4 puntos Kafra');
+    expect(root.querySelector('.work-foot-note.ro-shortage')?.textContent).toContain('Faltan 1 puntos Kafra');
+  });
+
   it('按工作頁籤切換候選與操作，保留相容裝備並在重開後還原頁籤', async () => {
     const { fixture, character, stash } = await setup();
     const storage = TestBed.inject(LOCAL_STORAGE_PORT);
@@ -292,7 +307,7 @@ describe('鐵匠工作頁籤', () => {
         },
       }],
       materials: { 7619: 4 },
-      zeny: 4000,
+      kafra: 500,
     });
     fixture.componentRef.setInput('character', { ...character, id: 'milestone-tabs' });
     fixture.componentRef.setInput('stash', stash);
@@ -324,7 +339,7 @@ describe('鐵匠工作頁籤', () => {
     root.querySelector<HTMLButtonElement>('[data-forge-confirm]')!.click();
     fixture.detectChanges();
     expect(readForgeState(component.stash().inventory[0]!)?.pending).toBeUndefined();
-    expect(component.stash().zeny).toBe(0);
+    expect(component.stash().kafra).toBe(0);
     fixture.destroy();
     storage.remove('ro-survivors:blacksmith-tab');
   });
@@ -336,7 +351,7 @@ it('透過底部主按鈕提交重擲與合成符文，選擇詞綴時不扣款'
   const gear = rollForgePilot({
     uid: 'footer-shield', itemId: 2104, quality: ForgeQuality.Rare, cards: [],
   }, () => 0.3)!;
-  const stock = normalizeAccountStash({ inventory: [gear], zeny: 1000, materials: { 1011: 1 }, runeFragments: 4 });
+  const stock = normalizeAccountStash({ inventory: [gear], kafra: 125, materials: { 1011: 1 }, runeFragments: 4 });
   fixture.componentRef.setInput('character', { ...character, id: 'footer-smith' });
   fixture.componentRef.setInput('stash', stock);
   fixture.detectChanges();
@@ -350,11 +365,11 @@ it('透過底部主按鈕提交重擲與合成符文，選擇詞綴時不扣款'
   fixture.detectChanges();
   root.querySelector<HTMLButtonElement>('[data-reroll-affix]')!.click();
   fixture.detectChanges();
-  expect(component.stash().zeny).toBe(1000);
+  expect(component.stash().kafra).toBe(125);
   root.querySelector<HTMLButtonElement>('[data-pay-reroll]')!.click();
   await fixture.whenStable();
   fixture.detectChanges();
-  expect(component.stash().zeny).toBe(500);
+  expect(component.stash().kafra).toBe(62);
   expect(readForgeState(component.stash().inventory[0]!)?.reroll).toBeDefined();
 
   tabs[3]!.click();
@@ -373,7 +388,7 @@ it('透過底部主按鈕提交重擲與合成符文，選擇詞綴時不扣款'
   expect(second.getAttribute('aria-pressed')).toBe('true');
   craft.click();
   fixture.detectChanges();
-  expect(component.stash()).toMatchObject({ zeny: 200, runeFragments: 0, runes: { lunaticFur: 1 } });
+  expect(component.stash()).toMatchObject({ kafra: 24, runeFragments: 0, runes: { lunaticFur: 1 } });
   fixture.destroy();
   storage.remove('ro-survivors:blacksmith-tab');
 });

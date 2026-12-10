@@ -1,4 +1,5 @@
 {
+  "legacyZenyConverted": "旧残高の Zeny ×{zeny} をカプラポイント ×{kafra} に交換しました。",
   "gainPerLevels": "{levels} レベルごとに +{h}%",
   "later": "あとで",
   "newVersion": "新バージョン",

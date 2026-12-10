@@ -169,6 +169,7 @@
     "bleeding": "流血"
   },
   "summary": {
+    "zenyConverted": "Zeny ×{zeny} → 卡普拉點數 ×{kafra}",
     "poisons": "毒",
     "options": "選項",
     "endTheRun": "結束本局",

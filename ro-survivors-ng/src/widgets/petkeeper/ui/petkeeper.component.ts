@@ -15,6 +15,7 @@ import {
   ACCOUNT_STASH_STORAGE_KEY,
   normalizeAccountStash,
   readAccountStash,
+  zenyToKafra,
 } from '@entities/account-stash';
 import {
   ACHIEVEMENT_STORAGE_KEY,
@@ -151,15 +152,11 @@ export class PetKeeperComponent {
     const pet = this.state().collection.pets[id];
     return !pet || pet.intimacy < PET_INTIMACY_TIERS[1].min;
   }
+  /** 依目前語系顯示帳號共用的卡普拉點數。 */
   protected formatKafra(n: number): string {
     return this.translate.transform('npc.currency.kafraAmount', {
       n: n.toLocaleString(this.i18n.locale()),
     });
-  }
-
-  /** 依目前語系顯示帳號共用的 Zeny 餘額。 */
-  protected formatZeny(n: number): string {
-    return this.translate.transform('pet.training.zeny', { n: n.toLocaleString(this.i18n.locale()) });
   }
 
   /** 顯示目前寵物的配件購買條件或加成。 */
@@ -254,30 +251,30 @@ export class PetKeeperComponent {
       const { collection, stash } = this.load();
       const { choice, delta } = request;
       if ('pet' in choice && !Object.hasOwn(collection.pets, choice.pet)) return;
-      const result = changePetTraining(collection.training ?? EMPTY_PET_TRAINING, stash.zeny ?? 0, choice, delta);
-      if (result) this.saveTraining(collection, stash, result.training, result.zeny);
+      const result = changePetTraining(collection.training ?? EMPTY_PET_TRAINING, stash.kafra, choice, delta, zenyToKafra);
+      if (result) this.saveTraining(collection, stash, result.training, result.balance);
     } catch {
       this.message.set(this.i18n.translate('global.saveChangesFailed'));
     }
   }
 
-  /** 重置所有寵物技能並退回本功能花費的 Zeny。 */
+  /** 重置所有寵物技能並退回本功能花費的卡普拉點數。 */
   protected resetTraining(): void {
     try {
       const { collection, stash } = this.load();
-      const refund = petTrainingRefund(collection.training ?? EMPTY_PET_TRAINING);
-      const zeny = (stash.zeny ?? 0) + refund;
-      if (refund > 0 && Number.isSafeInteger(zeny)) this.saveTraining(collection, stash, EMPTY_PET_TRAINING, zeny);
+      const refund = petTrainingRefund(collection.training ?? EMPTY_PET_TRAINING, zenyToKafra);
+      const kafra = (stash.kafra) + refund;
+      if (refund > 0 && Number.isSafeInteger(kafra)) this.saveTraining(collection, stash, EMPTY_PET_TRAINING, kafra);
     } catch {
       this.message.set(this.i18n.translate('global.saveChangesFailed'));
     }
   }
 
   /** 同一筆交易保存訓練等級及共用錢包。 */
-  private saveTraining(collection: PetCollection, stash: ReturnType<typeof readAccountStash>, training: PetTraining, zeny: number): void {
+  private saveTraining(collection: PetCollection, stash: ReturnType<typeof readAccountStash>, training: PetTraining, kafra: number): void {
     patchProgressValues(this.storage, new Map<ProgressKey, unknown>([
       [PET_STORAGE_KEY, { ...collection, training }],
-      [ACCOUNT_STASH_STORAGE_KEY, { ...stash, zeny }],
+      [ACCOUNT_STASH_STORAGE_KEY, { ...stash, kafra }],
     ]));
     this.message.set(this.i18n.translate('pet.training.saved'));
   }
