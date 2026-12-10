@@ -140,6 +140,25 @@ describe('assets/paperdoll-composer', () => {
     expect(paths.cart).toBe('parts/cart/cart1.json');
   });
 
+  it('共用背身影格的備戰方向以同一順序顯示背飾，並跟隨服裝錨點', () => {
+    const body = makeAsset(0, 0, {
+      idle: { delay: 100, dirs: [[], [], [[0, -5, -60]], [[1, 11, -77]]] },
+      ready: { delay: 100, dirs: [[], [], [[1, 11, -77]], [[1, 11, -77]]] },
+    });
+    const robe = makeAsset(0, 0, {
+      idle: { delay: 100, dirs: [[], [], [[0, -6, -57]], [[1, 10, -74]]] },
+      ready: { delay: 100, dirs: [[], [], [[1, 12, -72]], [[1, 12, -72]]] },
+    });
+    const equipment = { robe, headgear: [] };
+
+    expect(composePaperdollLayers(body, undefined, equipment, 'idle', 2, 0))
+      .toMatchObject([{ role: 'robe', dx: 1, dy: -3 }, { role: 'body' }]);
+    for (const direction of [2, 3]) {
+      expect(composePaperdollLayers(body, undefined, equipment, 'ready', direction, 0))
+        .toMatchObject([{ role: 'body' }, { role: 'robe', dx: -1, dy: -5 }]);
+    }
+  });
+
   it('合成圖層時正確計算頭部錨點偏移並依方向排序盾牌與手推車', () => {
     const body = makeAsset(10, 20);
     const head = makeAsset(4, 15);

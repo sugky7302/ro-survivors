@@ -222,7 +222,14 @@ export function composePaperdollLayers(
   const cartBehindBody = normalizedDir <= 2 || normalizedDir === 7;
 
   appendLayer('cart', equipment?.cart, false, cartBehindBody ? 1 : 9);
-  appendLayer('robe', equipment?.robe, false, normalizedDir >= 3 && normalizedDir <= 5 ? 2.5 : 1.75);
+  if (equipment?.robe) {
+    // 備戰等動作可讓側向與相鄰後向共用身體影格。相同的背身姿勢需要一致的遮擋順序。
+    const adjacentRear = normalizedDir === 2 ? 3 : normalizedDir === 6 ? 5 : undefined;
+    const sharesRearFrame = adjacentRear !== undefined &&
+      getSpriteFrameEntry(body.data, action, adjacentRear, frame)?.[0] === bodyEntry[0];
+    const showOverBody = sharesRearFrame || (normalizedDir >= 3 && normalizedDir <= 5);
+    appendLayer('robe', equipment.robe, true, showOverBody ? 2.5 : 1.75);
+  }
   appendLayer('head', head, true, 3);
   for (const [index, headgearAsset] of (equipment?.headgear ?? []).entries()) {
     appendLayer(`headgear${index}`, headgearAsset, true, 4 + index);
