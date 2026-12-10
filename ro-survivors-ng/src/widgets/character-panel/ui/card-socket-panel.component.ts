@@ -9,27 +9,26 @@ import {
 } from '@entities/card';
 import type { Character } from '@entities/character';
 import { formatKeyedGearName, getEquipmentById } from '@entities/item';
+import { buildGearTooltip } from '@features/inspect-gear';
 import { ExpandedContentSetting } from '@features/settings';
-import { AssetManifestService, resolveManifestItemIconUrl } from '@shared/lib/assets';
+import { AssetManifestService } from '@shared/lib/assets';
 import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
-import { RoButtonDirective, RoQualityTooltipDirective, type QualityTooltipContent } from '@shared/ui';
+import { RoGearIconComponent, RoButtonDirective, RoQualityTooltipDirective, type QualityTooltipContent } from '@shared/ui';
 import { cardPanelEffects, cardPanelImage, gearCardSlots } from '../model/card-panel-details';
 
 /** 供角色視窗各分頁嵌入的插卡詳情，共用庫存、選擇與卡片提示。 */
 @Component({
   selector: 'ro-card-socket-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RoButtonDirective, RoQualityTooltipDirective, TranslatePipe],
+  imports: [RoGearIconComponent, RoButtonDirective, RoQualityTooltipDirective, TranslatePipe],
   template: `
     <header class="sock-heading">
       <h2 #heading tabindex="-1">{{ 'card.socket.title' | translate }}</h2>
       <button type="button" roButton size="small" (click)="closed.emit()">{{ 'card.panel.done' | translate }}</button>
     </header>
 
-    <div class="sock-gear-head">
-      @if (gearIcon(); as icon) {
-        <img [src]="icon" alt="" />
-      }
+    <div class="sock-gear-head" tabindex="0" [roQualityTooltip]="gearTooltip()">
+      <ro-gear-icon [itemId]="gear().itemId" [quality]="gear().quality" size="small" />
       <b>{{ gearName() }}</b>
     </div>
 
@@ -116,11 +115,6 @@ import { cardPanelEffects, cardPanelImage, gearCardSlots } from '../model/card-p
       margin-bottom: 8px;
     }
 
-    .sock-gear-head img {
-      width: 28px;
-      height: 28px;
-      image-rendering: pixelated;
-    }
 
     .sock-row {
       display: flex;
@@ -240,10 +234,10 @@ export class CardSocketPanelComponent {
   protected readonly gearName = computed(() => formatKeyedGearName(
     this.gear(), (key) => this.i18n.t(key), this.i18n.locale(),
   ));
-  protected readonly gearIcon = computed(() => {
-    const manifest = this.manifest.manifest();
-    return manifest ? resolveManifestItemIconUrl(manifest, this.gear().itemId) : null;
-  });
+  protected readonly gearTooltip = computed(() => buildGearTooltip(
+    this.gear(), this.job(), this.manifest.manifest(),
+    (key, args) => this.i18n.t(key, args), this.i18n.locale(),
+  ));
   protected readonly candidates = computed(() => {
     const def = getEquipmentById(this.gear().itemId);
     if (!def || this.slots().length === 0) return [];

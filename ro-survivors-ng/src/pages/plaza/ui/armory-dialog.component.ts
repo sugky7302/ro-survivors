@@ -7,9 +7,9 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output, si
 import type { AccountStash } from '@entities/account-stash';
 import type { Character } from '@entities/character';
 import { formatItemDisplayName } from '@entities/item';
-import { AssetManifestService, resolveManifestItemIconUrl } from '@shared/lib/assets';
+import { AssetManifestService } from '@shared/lib/assets';
 import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
-import { RoButtonDirective, RoWindowComponent } from '@shared/ui';
+import { RoGearIconComponent, RoButtonDirective, RoWindowComponent } from '@shared/ui';
 import {
   ARMORY_WEAPON_PRICE,
   buyArmoryStarterWeapon,
@@ -22,10 +22,11 @@ export interface ArmoryPurchaseEvent {
   readonly itemId: number;
 }
 
+/** 依目前角色職業顯示可補購的新手武器。 */
 @Component({
   selector: 'ro-armory-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RoWindowComponent, RoButtonDirective, TranslatePipe],
+  imports: [RoGearIconComponent, RoWindowComponent, RoButtonDirective, TranslatePipe],
   template: `
     <ro-window
       class="armory-window"
@@ -46,7 +47,7 @@ export interface ArmoryPurchaseEvent {
           <div class="armory-list">
             @for (weapon of weapons(); track weapon.id) {
               <div class="armory-row" [attr.data-weapon-id]="weapon.id">
-                <img class="armory-icon" [src]="itemIcon(weapon.id)" alt="" />
+                <ro-gear-icon class="armory-icon" [itemId]="weapon.id" />
                 <div class="armory-info">
                   <b>{{ weaponName(weapon.id) }}</b>
                   <small>{{ 'npc.armory.startingWeapon' | translate }}</small>
@@ -120,12 +121,7 @@ export interface ArmoryPurchaseEvent {
         background: rgb(0 0 0 / 18%);
         border: 1px solid light-dark(rgb(255 255 255 / 10%), color-mix(in srgb, var(--ro-line) 10%, transparent));
       }
-      .armory-icon {
-        width: 32px;
-        height: 32px;
-        object-fit: contain;
-        image-rendering: pixelated;
-      }
+      .armory-icon { --gear-icon-size: 32px; }
       .armory-info {
         display: flex;
         flex-direction: column;
@@ -187,13 +183,6 @@ export class ArmoryDialogComponent {
     return formatItemDisplayName({ itemId }, (key) => this.i18n.translate(key), this.i18n.locale());
   }
 
-  protected itemIcon(itemId: number): string {
-    const manifest = this.assets.manifest();
-    return (
-      (manifest && resolveManifestItemIconUrl(manifest, itemId, this.assets.base())) ??
-      this.assets.resolveUrl(`items/${itemId}.png`)
-    );
-  }
 
   protected ownedCount(itemId: number): number {
     return countOwnedStarterWeapon(this.stash(), this.character().id, itemId);

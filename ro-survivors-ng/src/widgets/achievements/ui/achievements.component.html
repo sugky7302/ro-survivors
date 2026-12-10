@@ -103,11 +103,11 @@
                 >
               </div>
               @if (row.definition.reward; as reward) {
-                <img
-                  class="reward"
-                  [src]="rewardIcon(reward)"
-                  [alt]="rewardName(reward) | translate"
-                />
+                @if (equipmentReward(reward)) {
+                  <ro-gear-icon [itemId]="reward" [label]="rewardName(reward) | translate" size="small" />
+                } @else {
+                  <img class="reward" [src]="rewardIcon(reward)" [alt]="rewardName(reward) | translate" />
+                }
               }
               <b class="done">+{{ row.definition.points }}</b>
             </div>

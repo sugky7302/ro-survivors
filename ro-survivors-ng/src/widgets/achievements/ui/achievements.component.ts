@@ -37,11 +37,12 @@ import { patchProgressValues, progressRevision, readProgressValue } from '@entit
 import { AssetManifestService, resolveManifestItemIconUrl } from '@shared/lib/assets';
 import { TranslatePipe } from '@shared/lib/i18n';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
-import { RoButtonDirective, RoTabsComponent, RoWindowComponent } from '@shared/ui';
+import { RoGearIconComponent, RoButtonDirective, RoTabsComponent, RoWindowComponent } from '@shared/ui';
 
+/** 顯示帳號成就、目前進度及獎勵。獎勵圖示依物品種類呈現。 */
 @Component({
   selector: 'ro-achievements',
-  imports: [RoWindowComponent, RoTabsComponent, RoButtonDirective, TranslatePipe],
+  imports: [RoGearIconComponent, RoWindowComponent, RoTabsComponent, RoButtonDirective, TranslatePipe],
   providers: [TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './achievements.component.html',
@@ -120,6 +121,7 @@ export class AchievementsComponent {
     return this.translate.transform(key, args);
   }
 
+  /** 解析非裝備獎勵的圖示。 */
   protected rewardIcon(id: number): string {
     const manifest = this.assets.manifest();
     return (
@@ -127,7 +129,9 @@ export class AchievementsComponent {
       this.assets.resolveUrl(`items/${id}.png`)
     );
   }
-  /** 取得成就獎勵的名稱 key。資料缺失時顯示物品 ID。 */
+  protected readonly equipmentReward = getEquipmentById;
+
+  /** 取得成就獎勵的替代文字。 */
   protected rewardName(id: number): string {
     return getEquipmentById(id) ? equipmentNameKey(id) : String(id);
   }

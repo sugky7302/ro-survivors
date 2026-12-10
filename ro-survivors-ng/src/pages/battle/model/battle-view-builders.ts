@@ -19,15 +19,12 @@ import {
   isExpandedCard,
 } from '@entities/card';
 import {
-  formatKeyedGearName,
-  gearTooltipContent,
   translateItemAssetName,
   getEquipmentById,
   getRarityByIndex,
   type GearAffix,
 } from '@entities/item';
 import { deityEffectTexts } from '@entities/skill';
-import type { QualityTooltipContent } from '@shared/ui';
 import {
   JEWEL_COLOR_META,
   JEWEL_FIXED_STAT_LABELS,
@@ -46,7 +43,8 @@ import {
 } from '@shared/lib/assets';
 import { formatLocale, type Locale, type TranslationArgs, type Translator } from '@shared/lib/i18n';
 import type { BossHudView, RunItemHudView } from '@widgets/battle-hud';
-import { buildGearDetailFooter, computeGearInstanceScore } from '@widgets/character-panel';
+import type { QualityTooltipContent } from '@shared/ui';
+import { buildGearTooltip } from '@features/inspect-gear';
 import type { DropRevealItemView } from '@widgets/drop-reveal';
 import type { SummaryDpsView, SummaryLootItemView } from '@widgets/pause-summary';
 import { QUALITY_EPIC } from './battle-constants';
@@ -425,29 +423,15 @@ export function buildDropRevealItemView(
   }
 
   const item = gear ?? { ...event, uid: event.id, cards: [] };
-  const tooltip = buildBattleGearTooltip(item, manifest, translate, locale, job);
+  const tooltip = buildGearTooltip(item, job, manifest, translate, locale);
   return {
     id: event.id,
     nameKey: getEquipmentById(event.itemId)?.name ?? tooltip.title,
     name: tooltip.title,
     kind: 'gear',
     quality: event.quality,
-    iconUrl: tooltip.body?.icon,
     gearTooltip: tooltip,
   };
-}
-
-/** 戰鬥與角色視窗共用同一份裝備詳情、逐孔內容和職業分數。 */
-function buildBattleGearTooltip(
-  gear: GearInstance, manifest: AssetManifest | null, translate: TranslateFn, locale: Locale, job: JobId,
-): QualityTooltipContent {
-  const icon = manifest && resolveManifestItemIconUrl(manifest, gear.itemId);
-  return gearTooltipContent({
-    gear,
-    title: formatKeyedGearName(gear, translate, locale),
-    icon: icon || undefined,
-    detailFooter: buildGearDetailFooter(gear, computeGearInstanceScore(gear, job), manifest, translate),
-  }, translate);
 }
 
 /** 由本局戰利品組裝暫停與結算畫面的圖示和提示。 */
@@ -463,9 +447,8 @@ export function buildSummaryLootItems(
 
   for (const gear of summary.lootGear) {
     const visibleGear = { ...gear, affixes: gear.affixes?.filter(isGearAffix) };
-    const tooltip = buildBattleGearTooltip(visibleGear, manifest, translate, locale, job);
+    const tooltip = buildGearTooltip(visibleGear, job, manifest, translate, locale);
     items.push({
-      icon: tooltip.body?.icon ?? '',
       title: tooltip.title,
       quality: tooltip.quality ?? 0,
       gearTooltip: tooltip,

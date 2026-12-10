@@ -1,0 +1,54 @@
+:host {
+  --gear-icon-default-size: 36px;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  box-sizing: border-box;
+  inline-size: var(--gear-icon-size, var(--gear-icon-default-size));
+  block-size: var(--gear-icon-size, var(--gear-icon-default-size));
+  background: var(--quality-bg);
+  border: 1px solid var(--quality-border);
+  border-radius: 5px;
+  box-shadow: inset 0 0 8px var(--quality-glow);
+  color: var(--quality-text);
+}
+
+:host([data-size='small']) { --gear-icon-default-size: 26px; }
+:host([data-size='large']) { --gear-icon-default-size: 58px; }
+
+img {
+  inline-size: 80%;
+  block-size: 80%;
+  min-inline-size: 0;
+  min-block-size: 0;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.fallback { font-size: 10px; overflow-wrap: anywhere; }
+.badge {
+  position: absolute;
+  padding-inline: 2px;
+  border-radius: 3px;
+  background: #151b25e8;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.equipped { inset-block-start: 1px; inset-inline-start: 1px; background: #255e9a; }
+.refine { inset-block-end: 1px; inset-inline-start: 1px; }
+.quantity, .locked { inset-inline-end: 1px; }
+.quantity { inset-block-end: 1px; }
+.locked { inset-block-start: 1px; }
+.fresh {
+  position: absolute;
+  inset-block-start: -2px;
+  inset-inline-end: -2px;
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: #e75558;
+}
+:host(:has(.locked)) .fresh { inset-inline-end: 11px; }

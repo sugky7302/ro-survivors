@@ -44,22 +44,20 @@ import {
   getRarityByIndex,
   gearBaseStatsSummary,
   gearMetaText,
-  gearTooltipContent,
   EquipmentSlotId,
 } from '@entities/item';
 import { AssetManifestService, resolveManifestItemIconUrl } from '@shared/lib/assets';
 import { localeKeySegment, TranslatePipe, TranslateService } from '@shared/lib/i18n';
-import { DetailFooterComponent, RoButtonDirective, RoQualityTooltipDirective, RoWindowComponent } from '@shared/ui';
+import { RoGearIconComponent, DetailFooterComponent, RoButtonDirective, RoQualityTooltipDirective, RoWindowComponent } from '@shared/ui';
 import {
   canJobEquipItem,
   characterForgePreview,
   convertCharacterGear,
-  computeGearInstanceScore,
   computeGearSellPrice,
   findOtherHolderName,
 } from '../model/character-panel.rules';
 import { buildKeyedGearAffixLines, formatGearAffixLine } from '@entities/item';
-import { buildGearDetailFooter } from '../model/gear-detail-footer';
+import { buildGearDetailFooter, buildGearTooltip, computeGearInstanceScore } from '@features/inspect-gear';
 import type { QualityTooltipContent } from '@shared/ui';
 import { getSkill } from '@entities/skill';
 
@@ -67,7 +65,7 @@ import { getSkill } from '@entities/skill';
 @Component({
   selector: 'ro-inv-tab',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RoWindowComponent, RoButtonDirective, RoQualityTooltipDirective, NgTemplateOutlet, TranslatePipe, DetailFooterComponent],
+  imports: [RoGearIconComponent, RoWindowComponent, RoButtonDirective, RoQualityTooltipDirective, NgTemplateOutlet, TranslatePipe, DetailFooterComponent],
   template: `
     <div class="browse-layout">
       <div class="inv-box inv-main">
@@ -162,32 +160,17 @@ import { getSkill } from '@entities/skill';
               @for (gear of res.items; track gear.uid) {
                 <button
                   type="button"
-                  class="grid-cell"
+                  class="grid-cell gear-cell"
                   [class.sel]="selectedUid() === gear.uid"
                   [class.equipped]="isEquippedByCurrent(gear.uid)"
                   [attr.data-uid]="gear.uid"
-                  [attr.data-quality]="gear.quality ?? 0"
                   [attr.aria-label]="displayName(gear)"
                   [roQualityTooltip]="gearTooltip(gear)"
                   (click)="selectedUid.set(gear.uid); readGear.emit(gear.uid)"
                 >
-                  @if (itemIcon(gear.itemId); as url) {
-                    <img [src]="url" alt="" />
-                  } @else {
-                    <span>#{{ gear.itemId }}</span>
-                  }
-                  @if (isEquippedByCurrent(gear.uid)) {
-                    <span class="eq-tag" aria-hidden="true">E</span>
-                  }
-                  @if (gear.refine) {
-                    <span class="refine-tag">+{{ gear.refine }}</span>
-                  }
-                  @if (gear.safe) {
-                    <span class="lock-tag" aria-hidden="true">🔒</span>
-                  }
-                  @if (gear.isNew) {
-                    <span class="new-dot" aria-hidden="true"></span>
-                  }
+                  <ro-gear-icon [itemId]="gear.itemId" [quality]="gear.quality"
+                    [equipped]="isEquippedByCurrent(gear.uid)" [refine]="gear.refine ?? 0"
+                    [locked]="gear.safe ?? false" [fresh]="gear.isNew ?? false" />
                 </button>
               } @empty {
                 <div class="muted-empty">—</div>
@@ -303,9 +286,7 @@ import { getSkill } from '@entities/skill';
           [closeLabel]="'equipment.discard.cancel' | translate" (closed)="closeDiscard()">
           <h1 id="discard-heading" class="discard-heading">{{ displayName(gear) }}</h1>
           <div class="discard-item">
-            @if (itemIcon(gear.itemId); as url) {
-              <img class="discard-icon" [src]="url" alt="" />
-            }
+            <ro-gear-icon [itemId]="gear.itemId" [quality]="gear.quality" />
             <ul class="discard-meta">
               <li>{{ 'equipment.discard.quality' | translate }}: <b [class]="rarityCls(gear)">{{ qualityLabel(gear) | translate }}</b></li>
               <li>{{ 'equipment.discard.refine' | translate }}: <b>+{{ gear.refine ?? 0 }}</b></li>
@@ -521,46 +502,21 @@ import { getSkill } from '@entities/skill';
       font-size: 10px;
     }
 
-    .grid-cell[data-quality] {
-      border-color: var(--quality-border);
-      box-shadow: inset 0 0 8px var(--quality-glow);
-      background: var(--quality-bg);
-    }
-
     .grid-cell img {
       width: 28px;
       height: 28px;
       image-rendering: pixelated;
     }
 
-    .grid-cell.sel {
-      border-color: var(--ro-blue-2);
-      box-shadow: 0 0 0 2px rgba(58, 91, 180, 0.3);
-      background: light-dark(#edf3ff, var(--ro-surface));
+    .gear-cell {
+      padding: 0;
+      border: 0;
+      background: transparent;
     }
 
-    .grid-cell.equipped {
-      border-color: var(--ro-green);
-    }
-
-    .refine-tag {
-      position: absolute;
-      left: 2px;
-      top: 1px;
-      font-size: 9px;
-      font-weight: 900;
-      color: var(--ro-blue-3);
-      background: light-dark(rgba(255, 255, 255, 0.85), color-mix(in srgb, var(--ro-surface) 85%, transparent));
-      padding: 0 3px;
-      border-radius: 4px;
-    }
-
-    .lock-tag {
-      position: absolute;
-      right: 1px;
-      bottom: 1px;
-      font-size: 10px;
-    }
+    .gear-cell ro-gear-icon { --gear-icon-size: 100%; }
+    .gear-cell.sel { outline: 2px solid var(--ro-blue-2); }
+    .gear-cell.equipped:not(.sel) { outline: 1px solid var(--ro-green); }
 
     .badge {
       position: absolute;
@@ -569,28 +525,6 @@ import { getSkill } from '@entities/skill';
       font-size: 10px;
       font-weight: 900;
       color: var(--ro-blue-3);
-    }
-
-    .new-dot {
-      position: absolute;
-      right: 3px;
-      top: 3px;
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--ro-red);
-    }
-
-    .eq-tag {
-      position: absolute;
-      left: 2px;
-      bottom: 1px;
-      font-size: 9px;
-      font-weight: 900;
-      color: var(--ro-green);
-      background: light-dark(rgba(255, 255, 255, 0.85), color-mix(in srgb, var(--ro-surface) 85%, transparent));
-      padding: 0 3px;
-      border-radius: 4px;
     }
 
     .empty-note {
@@ -925,16 +859,14 @@ export class InvTabComponent {
    * 內容包含名稱、品質、Tier、部位、GS、基礎數值、全部屬性與插槽。
    */
   gearTooltip(gear: GearInstance): QualityTooltipContent {
-    return gearTooltipContent({
-      gear,
-      title: this.displayName(gear),
-      detailFooter: this.gearDetail(gear),
-    }, (key, args) => this.i18n.t(key, args));
+    return buildGearTooltip(gear, this.character().job, this.manifestService.manifest(),
+      (key, args) => this.i18n.t(key, args), this.i18n.locale());
   }
 
   /** 回傳背包明細與提示共用的孔位圖示及 GS 標籤。 */
   protected gearDetail(gear: GearInstance) {
-    return buildGearDetailFooter(gear, this.scoreOf(gear), this.manifestService.manifest(), (key, args) => this.i18n.t(key, args));
+    return buildGearDetailFooter(gear, this.scoreOf(gear), this.manifestService.manifest(),
+      (key, args) => this.i18n.t(key, args), this.i18n.locale());
   }
 
   affixLines(gear: GearInstance) {

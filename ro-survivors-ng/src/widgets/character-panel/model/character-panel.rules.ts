@@ -9,7 +9,7 @@ import {
   type EquipmentReference,
   type GearInstance,
 } from '@entities/account-stash';
-import { canCardFitGearSlot, getCardById, scoreCardSlots, stripAllCards } from '@entities/card';
+import { canCardFitGearSlot, getCardById, stripAllCards } from '@entities/card';
 import {
   PRIMARY_STATS,
   AGI_HASTE_PER_POINT,
@@ -23,7 +23,6 @@ import {
   confirmForgeConversion,
   type ForgeConversionPreview,
   readForgeState,
-  calculateItemGearScore,
   canEquipInSlot,
   computeRefinedBaseStats,
   defToDamageReduction,
@@ -35,7 +34,6 @@ import {
   isTwoHandedWeapon,
   EquipmentSlotId,
   GearSlotKind,
-  type GearAffix,
   type ItemTier,
 } from '@entities/item';
 import {
@@ -44,13 +42,13 @@ import {
   getJewelValue,
   getJewelSocketCount,
   parseJewelKey,
-  scoreJewelSlots,
   JewelColor,
   type FixedJewelStatKey,
 } from '@entities/jewel';
 import { getJob, type JobId } from '@entities/job';
 import { listStages } from '@entities/stage';
 import { getJobLineage, getTalentById } from '@entities/talent';
+import { computeGearInstanceScore } from '@features/inspect-gear';
 import type { DerivedCombatStats } from './character-panel.types';
 
 /** 檢查指定職業（含一轉血統）是否可穿戴該裝備 */
@@ -62,11 +60,7 @@ export function canJobEquipItem(jobId: JobId, itemId: number): boolean {
   return lineage.some((j) => def.jobs!.includes(j));
 }
 
-function asGearAffixes(raw: readonly unknown[] | undefined): readonly GearAffix[] | undefined {
-  if (!raw) return undefined;
-  return raw as readonly GearAffix[];
-}
-
+/** 將舊存檔的寶石欄位交給寶石規則解讀。 */
 function asJewelKeys(raw: readonly unknown[] | undefined): readonly (string | null)[] | undefined {
   if (!raw) return undefined;
   return raw as readonly (string | null)[];
@@ -88,28 +82,6 @@ function powerCurve(atk: number, rank = 1): number {
     return Math.max(value, 1.25 * powerCurve(atk, rank - 1));
   }
   return value;
-}
-
-/** 計算單件裝備含卡片與寶石的總裝備分數（對應 bundle Xo） */
-export function computeGearInstanceScore(gear: GearInstance, jobId: JobId): number {
-  const def = getEquipmentById(gear.itemId);
-  if (!def) return 0;
-  const cardSum = scoreCardSlots(gear.cards, jobId);
-  const jewelMult = isTwoHandedWeapon(def) ? JEWEL_TWO_HANDED_MULTIPLIER : 1;
-  const jewelSum = scoreJewelSlots(asJewelKeys(gear.jewels), jobId, jewelMult);
-  return calculateItemGearScore(
-    {
-      itemId: gear.itemId,
-      quality: gear.quality,
-      tier: gear.tier,
-      refine: gear.refine,
-      forge: gear.forge,
-      affixPoolRules: gear.affixPoolRules,
-      affixes: asGearAffixes(gear.affixes),
-    },
-    jobId,
-    { cardScoresSum: cardSum, jewelScoresSum: jewelSum },
-  );
 }
 
 /** 計算角色全身已穿戴裝備之總裝備分數（對應 bundle hl） */

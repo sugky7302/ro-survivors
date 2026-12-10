@@ -47,23 +47,9 @@ export interface GearTooltipInput {
   readonly title: string;
   /** 實際顯示的裝備欄位。省略時由裝備定義取得部位。 */
   readonly slotId?: EquipmentSlotId;
-  /** 裝備分數；未提供時不顯示該列。 */
-  readonly score?: number;
-  /** 裝備圖示網址。 */
-  readonly icon?: string;
-  /** 已翻譯的鑲嵌內容；`null` 代表空孔。未提供時不顯示鑲嵌列。 */
-  readonly sockets?: readonly (string | null)[];
-  /** 角色面板提供逐孔圖示與分數標籤。商人提示可以繼續使用摘要列。 */
-  readonly detailFooter?: DetailFooter;
+  /** 裝備分數與逐孔插槽。 */
+  readonly detailFooter: DetailFooter;
 }
-
-/** 裝備分數與插槽列使用的固定文字。 */
-const LABEL_KEYS = {
-  score: 'equipment.tooltip.score',
-  sockets: 'equipment.tooltip.sockets',
-  socketed: 'equipment.tooltip.socketed',
-  empty: 'equipment.tooltip.empty',
-} as const;
 
 /** 基礎攻防的單行摘要，例如「+25 ATK · DEF 2」；沒有數值時回傳空字串。 */
 export function gearBaseStatsSummary(gear: GearTooltipGear): string {
@@ -79,7 +65,7 @@ export function gearBaseStatsSummary(gear: GearTooltipGear): string {
 export function gearMetaText(gear: GearTooltipGear, t: Translator, slotId = gearSlotId(gear)): string {
   const forge = readForgeState(gear);
   const forgeQuality = forge ? forgeQualityAt(forge.startQuality, gear.refine ?? 0)
-    : gear.quality === ForgeQuality.Poor ? ForgeQuality.Poor : undefined;
+    : gear.quality === ForgeQuality.Poor || gear.quality === ForgeQuality.Heirloom ? gear.quality : undefined;
   const qualityKey = forgeQuality !== undefined
     ? `equipment.forge.quality.${FORGE_QUALITIES[forgeQuality].key}`
     : getRarityByIndex(gear.quality ?? 0).name;
@@ -96,27 +82,17 @@ export function gearMetaText(gear: GearTooltipGear, t: Translator, slotId = gear
 export function gearTooltipContent(input: GearTooltipInput, t: Translator): QualityTooltipContent {
   const { gear } = input;
   const affixes = buildGearAffixLines(gear, t, (id) => id).map(formatGearAffixLine);
-  const sockets = input.sockets;
-  const filled = sockets?.filter((entry) => entry !== null).length ?? 0;
-  const rows = input.detailFooter ? [] : [
-    ...(input.score === undefined ? [] : [{ label: t(LABEL_KEYS.score), value: String(input.score) }]),
-    ...(sockets === undefined ? [] : [{ label: t(LABEL_KEYS.sockets), value: `${filled}/${sockets.length}` }]),
-    ...(sockets === undefined ? [] : [{
-      label: t(LABEL_KEYS.socketed),
-      value: filled > 0 ? sockets.filter((entry) => entry !== null).join(', ') : t(LABEL_KEYS.empty),
-    }]),
-  ];
   return {
     title: input.title,
-    quality: gear.quality === ForgeQuality.Poor ? ForgeQuality.Poor : getRarityByIndex(gear.quality).index,
+    quality: gear.quality === ForgeQuality.Poor || gear.quality === ForgeQuality.Heirloom
+      ? gear.quality : getRarityByIndex(gear.quality).index,
     body: {
-      ...(input.icon ? { icon: input.icon } : {}),
+      gearItemId: gear.itemId,
       subtitle: gearMetaText(gear, t, input.slotId),
       // 裝備提示不使用項目符號，行首直接是 ◆／◇。
       plainLines: true,
       lines: [gearBaseStatsSummary(gear), ...affixes].filter(Boolean),
-      ...(rows.length ? { rows } : {}),
-      ...(input.detailFooter ? { detailFooter: input.detailFooter } : {}),
+      detailFooter: input.detailFooter,
     },
   };
 }

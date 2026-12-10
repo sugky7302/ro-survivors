@@ -17,6 +17,8 @@ import {
   readAccountStash,
 } from '@entities/account-stash';
 import { getCardById } from '@entities/card';
+import { isJobId, JobId } from '@entities/job';
+import { buildGearTooltip } from '@features/inspect-gear';
 import { CharacterRepository } from '@entities/character';
 import type { CharacterV1 } from '@entities/character';
 import {
@@ -43,7 +45,7 @@ import {
 } from '@shared/lib/assets';
 import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
-import { RoButtonDirective, RoTabsComponent, RoWindowComponent } from '@shared/ui';
+import { RoGearIconComponent, RoQualityTooltipDirective, RoButtonDirective, RoTabsComponent, RoWindowComponent } from '@shared/ui';
 
 /** 販售面板共用背包分類，並加入卡片分類。 */
 const categories = [
@@ -55,9 +57,10 @@ const loadError = 'global.saveLoadFailed';
 /** 保存交易失敗的翻譯 key。 */
 const saveError = 'global.saveChangesFailed';
 
+/** 呈現倉庫販售清單與素材購買。交易以確認當下的庫存重新驗證。 */
 @Component({
   selector: 'ro-npc-shop',
-  imports: [RoWindowComponent, RoButtonDirective, RoTabsComponent, TranslatePipe],
+  imports: [RoGearIconComponent, RoQualityTooltipDirective, RoWindowComponent, RoButtonDirective, RoTabsComponent, TranslatePipe],
   providers: [TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './npc-shop.component.html',
@@ -97,6 +100,7 @@ export class NpcShopComponent {
       return {
         stash: normalizeAccountStash(),
         roster: [],
+        job: JobId.Swordsman,
         wearerByUid: new Map<string, string>(),
         id: this.characterId() ?? '',
         error: loadError,
@@ -104,7 +108,7 @@ export class NpcShopComponent {
     }
   });
   private readonly ownedGear = computed(() => {
-    const { stash, roster, wearerByUid, id } = this.current();
+    const { stash, roster, wearerByUid, id, job } = this.current();
     return stash.inventory.flatMap((gear) => {
       const item = getEquipmentById(gear.itemId);
       if (!item || (gear.owner && gear.owner !== id)) return [];
@@ -118,6 +122,8 @@ export class NpcShopComponent {
           wornBy: wearer,
           safe: Boolean(gear.safe),
           blocked: !isSellableGear(gear, id, roster),
+          tooltip: buildGearTooltip(gear, job, this.assets.manifest(),
+            (key, args) => this.i18n.t(key, args), this.i18n.locale()),
         },
       ];
     });
@@ -220,7 +226,8 @@ export class NpcShopComponent {
     void this.assets.load().catch(() => undefined);
   }
 
-  protected gearIcon(id: number): string {
+  /** 解析商店販售的精煉素材圖示。 */
+  protected oreIcon(id: number): string {
     const manifest = this.assets.manifest();
     return (
       (manifest && resolveManifestItemIconUrl(manifest, id, this.assets.base())) ??
@@ -419,6 +426,7 @@ export class NpcShopComponent {
     return !this.selectedTiers().size || this.selectedTiers().has(tier);
   }
 
+  /** 讀取交易庫存、穿戴者與計算 GS 所用的職業。 */
   private load() {
     const characters = this.characters.read();
     const roster = characters.map(({ id, equipped }: CharacterV1) => ({
@@ -431,10 +439,13 @@ export class NpcShopComponent {
         if (uid) wearerByUid.set(uid, c.name);
       }
     }
+    const id = this.characterId() ?? this.characters.activeId() ?? '';
+    const job = characters.find((character) => character.id === id)?.job;
     return {
+      job: job && isJobId(job) ? job : JobId.Swordsman,
       roster,
       wearerByUid,
-      id: this.characterId() ?? this.characters.activeId() ?? '',
+      id,
       stash: readAccountStash(this.storage, characters),
     };
   }

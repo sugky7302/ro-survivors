@@ -16,10 +16,9 @@ import {
 import type { AccountStash } from '@entities/account-stash';
 import { PRIMARY_STATS, type Character } from '@entities/character';
 import type { WornCosmetics } from '@entities/cosmetics';
-import { EQUIPMENT_SLOTS } from '@entities/item';
-import { AssetManifestService, resolveManifestItemIconUrl } from '@shared/lib/assets';
+import { EQUIPMENT_SLOTS, equipmentNameKey } from '@entities/item';
 import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
-import { OverlayService, RoButtonDirective, RoWindowComponent } from '@shared/ui';
+import { RoGearIconComponent, OverlayService, RoButtonDirective, RoWindowComponent } from '@shared/ui';
 import { LocalPresetRepository } from '../api/local-preset-repository';
 import { applyLoadoutPreset, captureLoadoutPreset } from '../model/preset.rules';
 import type {
@@ -29,10 +28,12 @@ import type {
   PresetWarning,
 } from '../model/preset.types';
 
+/** 已儲存的裝備圖示。庫存缺件時保留原本的物品編號。 */
 interface PresetGearIconVm {
   readonly uid: string;
   readonly itemId: number;
-  readonly iconUrl: string | null;
+  readonly quality?: number;
+  readonly nameKey: string;
   readonly gone: boolean;
 }
 
@@ -46,10 +47,11 @@ interface PresetSlotCardVm {
   readonly talentPoints: number;
 }
 
+/** 編輯角色的配裝方案。已移出庫存的裝備保留缺件提示。 */
 @Component({
   selector: 'ro-loadout-presets-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RoWindowComponent, RoButtonDirective, TranslatePipe],
+  imports: [RoGearIconComponent, RoWindowComponent, RoButtonDirective, TranslatePipe],
   template: `
     <div class="overlay preset-backdrop" data-click-audio-exception="backdrop" (click)="onBackdropClick($event)">
       <ro-window
@@ -109,13 +111,8 @@ interface PresetSlotCardVm {
               @if (card.slot) {
                 <div class="ps-gear">
                   @for (g of card.gearIcons; track g.uid) {
-                    <span class="ps-gear-item" [class.gone]="g.gone">
-                      @if (g.iconUrl) {
-                        <img [src]="g.iconUrl" alt="" />
-                      } @else {
-                        <span>#{{ g.itemId }}</span>
-                      }
-                    </span>
+                    <ro-gear-icon class="ps-gear-item" [class.gone]="g.gone" [itemId]="g.itemId"
+                      [quality]="g.quality" [label]="g.nameKey | translate" size="small" />
                   }
                 </div>
                 <div class="ps-meta">
@@ -264,23 +261,7 @@ interface PresetSlotCardVm {
       gap: 4px;
     }
 
-    .ps-gear-item {
-      width: 28px;
-      height: 28px;
-      border-radius: 7px;
-      border: 1px solid var(--ro-slot-border);
-      background: var(--ro-slot);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 10px;
-    }
-
-    .ps-gear-item img {
-      width: 22px;
-      height: 22px;
-      image-rendering: pixelated;
-    }
+    .ps-gear-item { --gear-icon-size: 28px; }
 
     .ps-gear-item.gone {
       opacity: 0.35;
@@ -325,7 +306,6 @@ interface PresetSlotCardVm {
 })
 export class LoadoutPresetsDialogComponent {
   private readonly repo = inject(LocalPresetRepository);
-  private readonly manifestService = inject(AssetManifestService);
   private readonly overlay = inject(OverlayService);
   private readonly i18n = inject(TranslateService);
 
@@ -353,8 +333,7 @@ export class LoadoutPresetsDialogComponent {
   }
 
   readonly slotVms = computed<readonly PresetSlotCardVm[]>(() => {
-    const invUids = new Set(this.stash().inventory.map((g) => g.uid));
-    const manifest = this.manifestService.manifest();
+    const inventory = new Map(this.stash().inventory.map((gear) => [gear.uid, gear]));
     const list = this.slots();
 
     return ([0, 1, 2] as const).map((index) => {
@@ -379,8 +358,9 @@ export class LoadoutPresetsDialogComponent {
         gearIcons.push({
           uid,
           itemId,
-          iconUrl: manifest ? resolveManifestItemIconUrl(manifest, itemId) : null,
-          gone: !invUids.has(uid),
+          quality: inventory.get(uid)?.quality,
+          nameKey: equipmentNameKey(itemId),
+          gone: !inventory.has(uid),
         });
       }
       const statSummary = PRIMARY_STATS.map(

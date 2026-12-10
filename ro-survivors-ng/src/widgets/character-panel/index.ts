@@ -13,7 +13,6 @@ export {
   clearNewEquipmentFlags,
   computeCharacterGearScore,
   computeDerivedCombatStats,
-  computeGearInstanceScore,
   computeGearSellPrice,
   equipGearItem,
   findOtherHolderName,
@@ -22,5 +21,3 @@ export {
   stripAllEquippedGear,
   unequipGearSlot,
 } from './model/character-panel.rules';
-
-export { buildGearDetailFooter } from './model/gear-detail-footer';

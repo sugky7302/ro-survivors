@@ -1,0 +1,10 @@
+@if (imageUrl(); as src) {
+  <img [src]="src" alt="" (error)="onImageError(src)" />
+} @else {
+  <span class="fallback">#{{ itemId() }}</span>
+}
+@if (equipped()) { <span class="badge equipped">E</span> }
+@if (refine() > 0) { <span class="badge refine">+{{ refine() }}</span> }
+@if (quantity() > 1) { <span class="badge quantity">×{{ quantity() }}</span> }
+@if (locked()) { <span class="badge locked">🔒</span> }
+@if (fresh()) { <span class="fresh"></span> }

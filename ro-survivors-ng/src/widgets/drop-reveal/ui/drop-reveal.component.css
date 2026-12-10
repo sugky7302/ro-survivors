@@ -173,3 +173,5 @@
   zoom: 1;
   text-align: start;
 }
+
+.drop-gear-icon { --gear-icon-size: 96px; }

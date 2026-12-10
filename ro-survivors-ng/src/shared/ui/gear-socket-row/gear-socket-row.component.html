@@ -1,0 +1,26 @@
+@let slot = row();
+@let state = slot.filled ? 'socketed' : 'empty';
+@if (selectable()) {
+  <button type="button" class="slot-row" [attr.data-state]="state" [attr.aria-pressed]="selected()"
+    (click)="activated.emit()">
+    <ng-container [ngTemplateOutlet]="contents" />
+  </button>
+} @else {
+  <div class="slot-row" [attr.data-state]="state">
+    <ng-container [ngTemplateOutlet]="contents" />
+  </div>
+}
+<ng-template #contents>
+  <span class="slot-icon" [class.card]="slot.shape === 'card'" [class.gem]="slot.shape === 'gem'"
+    aria-hidden="true">
+    @if (slot.filled && slot.icon) {
+      <img [src]="slot.icon" alt="" />
+    } @else if (slot.filled && slot.shape === 'gem') {
+      <span class="rune-symbol"></span>
+    }
+  </span>
+  <span class="slot-label">{{ slot.label }}</span>
+  @if (slot.filled && slot.bonus; as bonus) {
+    <span class="slot-bonus">{{ bonus }}</span>
+  }
+</ng-template>

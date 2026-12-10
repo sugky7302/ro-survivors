@@ -40,7 +40,7 @@ it('百科顯示單機廣場 NPC、寵物親密度及成就點數', async () => 
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
-      { provide: AssetManifestService, useValue: { manifest: () => null, base: () => 'assets/', load: async () => ({ sprites: {} }) } },
+      { provide: AssetManifestService, useValue: { resolveUrl: (path: string) => `assets/${path}`, manifest: () => null, base: () => 'assets/', load: async () => ({ sprites: {} }) } },
     ],
   });
   const fixture = TestBed.createComponent(WikiDialogComponent);
@@ -110,7 +110,7 @@ async function openWikiSection(section: WikiSectionId) {
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
-      { provide: AssetManifestService, useValue: { manifest: () => null, base: () => 'assets/', load: async () => ({ sprites: {} }) } },
+      { provide: AssetManifestService, useValue: { resolveUrl: (path: string) => `assets/${path}`, manifest: () => null, base: () => 'assets/', load: async () => ({ sprites: {} }) } },
     ],
   });
   const fixture = TestBed.createComponent(WikiDialogComponent);

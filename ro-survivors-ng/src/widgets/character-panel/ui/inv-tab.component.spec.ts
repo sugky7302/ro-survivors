@@ -96,7 +96,7 @@ it('C5 不預選物品、已裝備 E 徽章、卡普拉文字與詞綴明細', a
   // 卡普拉文字
   expect(root.querySelector('.kafra')?.textContent).toContain('Puntos Kafra');
   // E 徽章
-  expect(root.querySelector('[data-uid="w1"] .eq-tag')?.textContent).toBe('E');
+  expect(root.querySelector('[data-uid="w1"] ro-gear-icon .equipped')?.textContent).toBe('E');
   // 選取已裝備武器
   root.querySelector<HTMLButtonElement>('[data-uid="w1"]')!.click();
   fixture.detectChanges();

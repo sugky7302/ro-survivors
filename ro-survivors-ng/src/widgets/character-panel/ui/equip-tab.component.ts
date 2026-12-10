@@ -35,21 +35,18 @@ import {
   gearBaseStatsSummary,
   gearMetaText,
   gearSlotId,
-  gearTooltipContent,
   GEAR_SLOT_LABEL_KEYS,
   EquipmentSlotId,
 } from '@entities/item';
 import {
   AssetManifestService,
-  resolveManifestItemIconUrl,
 } from '@shared/lib/assets';
 import { localeKeySegment, TranslatePipe, TranslateService } from '@shared/lib/i18n';
-import { DetailFooterComponent, RoButtonDirective, RoQualityTooltipDirective, type QualityTooltipContent } from '@shared/ui';
+import { RoGearIconComponent, DetailFooterComponent, RoButtonDirective, RoQualityTooltipDirective, type QualityTooltipContent } from '@shared/ui';
 import { CharacterPaperdollComponent } from '@features/manage-cosmetics';
-import { buildGearDetailFooter } from '../model/gear-detail-footer';
+import { buildGearDetailFooter, buildGearTooltip, computeGearInstanceScore } from '@features/inspect-gear';
 import {
   canJobEquipItem,
-  computeGearInstanceScore,
   findOtherHolderName,
 } from '../model/character-panel.rules';
 import { getSkill } from '@entities/skill';
@@ -81,7 +78,6 @@ interface SlotCardVm {
   readonly labelKey: string;
   readonly gear: GearInstance | null;
   readonly name: string;
-  readonly iconUrl: string | null;
   readonly tooltip: QualityTooltipContent | null;
   readonly rarityCls: string;
   readonly score: number;
@@ -94,7 +90,6 @@ interface SlotCardVm {
 interface CandidateGearVm {
   readonly gear: GearInstance;
   readonly name: string;
-  readonly iconUrl: string | null;
   readonly tooltip: QualityTooltipContent;
   readonly rarityCls: string;
   readonly score: number;
@@ -107,7 +102,7 @@ interface CandidateGearVm {
 @Component({
   selector: 'ro-equip-tab',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgTemplateOutlet, RoButtonDirective, RoQualityTooltipDirective, TranslatePipe, CharacterPaperdollComponent, DetailFooterComponent],
+  imports: [RoGearIconComponent, NgTemplateOutlet, RoButtonDirective, RoQualityTooltipDirective, TranslatePipe, CharacterPaperdollComponent, DetailFooterComponent],
   template: `
     <div class="equip-layout">
       <div class="equip-col">
@@ -121,11 +116,11 @@ interface CandidateGearVm {
             (click)="selectSlot(slot.id)"
             (contextmenu)="onSlotContextMenu($event, slot)"
           >
-            <span class="ico">
-              @if (slot.iconUrl) {
-                <img [src]="slot.iconUrl" alt="" />
-              }
-            </span>
+            @if (slot.gear; as gear) {
+              <ro-gear-icon class="slot-icon" [itemId]="gear.itemId" [quality]="gear.quality" />
+            } @else {
+              <span class="empty-slot-icon" aria-hidden="true"></span>
+            }
             <span class="slot-info">
               <span class="lbl">{{ slot.labelKey | translate }}</span>
               @if (slot.gear) {
@@ -170,11 +165,11 @@ interface CandidateGearVm {
             (click)="selectSlot(slot.id)"
             (contextmenu)="onSlotContextMenu($event, slot)"
           >
-            <span class="ico">
-              @if (slot.iconUrl) {
-                <img [src]="slot.iconUrl" alt="" />
-              }
-            </span>
+            @if (slot.gear; as gear) {
+              <ro-gear-icon class="slot-icon" [itemId]="gear.itemId" [quality]="gear.quality" />
+            } @else {
+              <span class="empty-slot-icon" aria-hidden="true"></span>
+            }
             <span class="slot-info">
               <span class="lbl">{{ slot.labelKey | translate }}</span>
               @if (slot.gear) {
@@ -203,7 +198,7 @@ interface CandidateGearVm {
           <ng-container [ngTemplateOutlet]="panel" />
         } @else if (currentEquippedGear(); as eq) {
           <div class="eq-item">
-            <img class="big" [src]="itemIcon(eq.itemId) ?? ''" alt="" />
+            <ro-gear-icon class="equipped-icon" [itemId]="eq.itemId" [quality]="eq.quality" size="large" />
             <div class="eq-info">
               <div class="eq-name">
                 <b [class]="rarityClsOf(eq)">{{ displayName(eq) }}</b>
@@ -313,11 +308,7 @@ interface CandidateGearVm {
               (keydown.enter)="activateCandidateFromKey($event)"
               (keydown.space)="activateCandidateFromKey($event)"
             >
-              <div class="ico">
-                @if (cand.iconUrl) {
-                  <img [src]="cand.iconUrl" alt="" />
-                }
-              </div>
+              <ro-gear-icon class="slot-icon" [itemId]="cand.gear.itemId" [quality]="cand.gear.quality" />
               <div class="cand-info">
                 <b [class]="cand.rarityCls">{{ cand.name }}</b>
                 <small>{{ cand.holder ? ('equipment.panel.wornBy' | translate: { who: cand.holder }) : (selectedSlotLabelKey() | translate) }}</small>
@@ -383,27 +374,16 @@ interface CandidateGearVm {
       background: light-dark(#f1f5ff, var(--ro-surface));
     }
 
-    .equip-slot .ico {
+    .slot-icon { --gear-icon-size: 32px; }
+
+    .empty-slot-icon {
+      box-sizing: border-box;
       width: 32px;
       height: 32px;
       flex: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: var(--ro-slot);
-      border: 1px solid var(--ro-slot-border);
-      border-radius: 8px;
-    }
-
-    .equip-slot .ico img {
-      width: 24px;
-      height: 24px;
-      image-rendering: pixelated;
-    }
-
-    .equip-slot .ico:empty {
       background: var(--ro-panel-2);
       border: 1px dashed light-dark(#b8c2dc, var(--ro-border));
+      border-radius: 8px;
     }
 
     .slot-info {
@@ -507,17 +487,7 @@ interface CandidateGearVm {
       align-items: flex-start;
     }
 
-    .eq-item .big {
-      width: 40px;
-      height: 40px;
-      padding: 6px;
-      box-sizing: content-box;
-      image-rendering: pixelated;
-      flex: none;
-      background: var(--ro-slot);
-      border: 1px solid var(--ro-slot-border);
-      border-radius: 12px;
-    }
+    .equipped-icon { --gear-icon-size: 54px; }
 
     .eq-info {
       flex: 1;
@@ -644,23 +614,6 @@ interface CandidateGearVm {
 
     .cand:is(.q0, .q1, .q2, .q3, .q4, .q5) { border-left-color: var(--quality-border); }
 
-    .cand .ico {
-      width: 32px;
-      height: 32px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: var(--ro-slot);
-      border: 1px solid var(--ro-slot-border);
-      border-radius: 8px;
-    }
-
-    .cand .ico img {
-      width: 24px;
-      height: 24px;
-      image-rendering: pixelated;
-    }
-
     .cand-info {
       min-width: 0;
     }
@@ -760,14 +713,12 @@ export class EquipTabComponent {
     const char = this.character();
     const uid = char.equipped[slotId];
     const gear = uid ? (this.stash().inventory.find((g) => g.uid === uid) ?? null) : null;
-    const manifest = this.manifestService.manifest();
     if (!gear) {
       return {
         id: slotId,
         labelKey: SLOT_LABEL_KEYS[slotId],
         gear: null,
         name: '',
-        iconUrl: null,
         tooltip: null,
         rarityCls: 'r0',
         score: 0,
@@ -779,14 +730,12 @@ export class EquipTabComponent {
     const filledCards = gear.cards.filter((c) => c !== null).length;
     const maxCards = getCardSlotCount(gear.itemId, gear.quality ?? 0, gear);
     const name = this.displayName(gear);
-    const iconUrl = manifest ? resolveManifestItemIconUrl(manifest, gear.itemId) : null;
     return {
       id: slotId,
       labelKey: SLOT_LABEL_KEYS[slotId],
       gear,
       name,
-      iconUrl,
-      tooltip: this.buildGearTooltip(gear, slotId, name, iconUrl),
+      tooltip: this.gearTooltip(gear, slotId),
       rarityCls: getRarityByIndex(gear.quality ?? 0).cls,
       score: computeGearInstanceScore(gear, char.job),
       filledCards,
@@ -809,7 +758,6 @@ export class EquipTabComponent {
     const slotId = this.selectedSlot();
     const current = this.currentEquippedGear();
     const currentScore = current ? computeGearInstanceScore(current, char.job) : 0;
-    const manifest = this.manifestService.manifest();
     const others = this.otherCharacters();
     const equippedSet = new Set(Object.values(char.equipped));
 
@@ -823,12 +771,10 @@ export class EquipTabComponent {
       .map((gear) => {
         const score = computeGearInstanceScore(gear, char.job);
         const name = this.displayName(gear);
-        const iconUrl = manifest ? resolveManifestItemIconUrl(manifest, gear.itemId) : null;
         return {
           gear,
           name,
-          iconUrl,
-          tooltip: this.buildGearTooltip(gear, slotId, name, iconUrl),
+          tooltip: this.gearTooltip(gear, slotId),
           rarityCls: getRarityByIndex(gear.quality ?? 0).cls,
           score,
           diff: score - currentScore,
@@ -919,10 +865,6 @@ export class EquipTabComponent {
     }
   }
 
-  itemIcon(itemId: number): string | null {
-    const manifest = this.manifestService.manifest();
-    return manifest ? resolveManifestItemIconUrl(manifest, itemId) : null;
-  }
 
   displayName(gear: GearInstance): string {
     return formatKeyedGearName(gear, (key) => this.i18n.t(key), this.i18n.locale());
@@ -953,25 +895,16 @@ export class EquipTabComponent {
     return `${meta}${rare}${starter}`;
   }
 
-  /** 組成共用提示需要的資料：裝備欄、背包與商人共用同一份建構器。 */
-  private buildGearTooltip(
-    gear: GearInstance,
-    slotId: EquipmentSlotId,
-    title: string,
-    iconUrl: string | null,
-  ): QualityTooltipContent {
-    return gearTooltipContent({
-      gear,
-      title,
-      icon: iconUrl ?? undefined,
-      slotId,
-      detailFooter: this.gearDetail(gear),
-    }, (key, args) => this.i18n.t(key, args));
+  /** 依欄位建立裝備提示。 */
+  private gearTooltip(gear: GearInstance, slotId: EquipmentSlotId): QualityTooltipContent {
+    return buildGearTooltip(gear, this.character().job, this.manifestService.manifest(),
+      (key, args) => this.i18n.t(key, args), this.i18n.locale(), slotId);
   }
 
   /** 共用裝備欄詳情與滑鼠提示的圖示列和分數標籤。 */
   gearDetail(gear: GearInstance) {
-    return buildGearDetailFooter(gear, this.scoreOf(gear), this.manifestService.manifest(), (key, args) => this.i18n.t(key, args));
+    return buildGearDetailFooter(gear, this.scoreOf(gear), this.manifestService.manifest(),
+      (key, args) => this.i18n.t(key, args), this.i18n.locale());
   }
 
   baseStatsSummary(gear: GearInstance): string {

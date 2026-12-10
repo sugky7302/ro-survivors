@@ -15,7 +15,7 @@ export {
   type RoButtonVariant,
 } from './ro-button';
 export { RoTabsComponent, type RoTabItem } from './ro-tabs';
-export { DetailFooterComponent, type DetailFooter, type DetailIconRow } from './detail-footer.component';
+export { DetailFooterComponent, type DetailFooter } from './detail-footer.component';
 export {
   DEFAULT_TOAST_DURATION_MS,
   MAX_UI_SCALE,
@@ -44,3 +44,6 @@ export type { QualityTooltipContent, TooltipDetails } from './overlay';
 export { StatDeltaRowsComponent, type StatDeltaRow } from './stat-delta-rows.component';
 
 export { RoTooltipContentComponent } from './overlay/tooltip-content.component';
+
+export { RoGearIconComponent, type GearIconSize } from './gear-icon/gear-icon.component';
+export { RoGearSocketRowComponent, type DetailIconRow } from './gear-socket-row/gear-socket-row.component';

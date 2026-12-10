@@ -115,14 +115,12 @@
               [class.worn]="!!row.wornBy"
               [class.safe]="row.safe"
               [attr.aria-pressed]="selectedGear().has(row.gear.uid)"
-              [attr.title]="(row.item.name | translate) + ' · ' + points(itemPrice(row.gear))"
+              [roQualityTooltip]="row.tooltip"
               [attr.aria-label]="(row.item.name | translate) + ' · ' + points(itemPrice(row.gear))"
               (click)="toggleGear(row.gear.uid)"
             >
-              <img [src]="gearIcon(row.item.id)" alt="" />
-              @if (row.safe) {
-                <span class="safe-mark" aria-hidden="true">🔒</span>
-              }
+              <ro-gear-icon [itemId]="row.item.id" [quality]="row.quality" size="small"
+                [equipped]="!!row.wornBy" [refine]="row.gear.refine ?? 0" [locked]="row.safe" />
               <span class="price">{{ formatNum(itemPrice(row.gear)) }}</span>
             </button>
           }
@@ -163,7 +161,7 @@
         <div class="ore-list">
           @for (ore of ores; track ore.id) {
             <div class="ore-row">
-              <img [src]="gearIcon(ore.id)" alt="" />
+              <img [src]="oreIcon(ore.id)" alt="" />
               <div class="ore-detail">
                 <b>{{ ore.label | translate }}</b
                 ><small>{{ ore.hintKey | translate }}</small>

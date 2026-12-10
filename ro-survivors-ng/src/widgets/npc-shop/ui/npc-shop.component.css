@@ -193,12 +193,6 @@ ro-window {
   color: #fff;
   text-shadow: var(--outline);
 }
-.safe-mark {
-  position: absolute;
-  left: 2px;
-  top: 1px;
-  font-size: 9px;
-}
 .shop-grid .empty-note {
   grid-column: 1 / -1;
 }

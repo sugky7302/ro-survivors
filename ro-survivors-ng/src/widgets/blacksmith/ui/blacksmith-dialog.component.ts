@@ -20,7 +20,6 @@ import {
   viewChildren,
 } from '@angular/core';
 import type { AccountStash, EquipmentReference, GearInstance } from '@entities/account-stash';
-import { scoreCardSlots } from '@entities/card';
 import type { Character } from '@entities/character';
 import {
   FORGE_MAX_REFINE,
@@ -39,13 +38,11 @@ import {
   REFINE_ORES,
   buildGearAffixLines,
   formatGearAffixLine,
-  calculateItemGearScore,
   computeRefinedBaseStats,
   formatItemDisplayName,
   getEquipmentById,
   getRefineKind,
   getRefineSuccessRate,
-  isTwoHandedWeapon,
   type GearAffix,
   GearSlotKind,
   type ForgeSocketQuote,
@@ -54,15 +51,14 @@ import {
   type RuneId,
   ForgeSocketKind,
   gearMetaText,
-  gearTooltipContent,
 } from '@entities/item';
-import { JEWEL_TWO_HANDED_MULTIPLIER, scoreJewelSlots } from '@entities/jewel';
 import { getSkill } from '@entities/skill';
-import { getCardById, getExpandedCardById } from '@entities/card';
+import { buildGearTooltip, computeGearInstanceScore } from '@features/inspect-gear';
 import { AssetManifestService, resolveManifestItemIconUrl } from '@shared/lib/assets';
 import { localeKeySegment, TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import {
+  RoGearIconComponent,
   DetailFooterComponent, OverlayService, RoButtonDirective, RoQualityTooltipDirective, RoTabsComponent, RoWindowComponent,
   type QualityTooltipContent,
 } from '@shared/ui';
@@ -138,7 +134,7 @@ interface GainRow {
 @Component({
   selector: 'ro-blacksmith-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RoWindowComponent, RoButtonDirective, RoQualityTooltipDirective, RoTabsComponent, DetailFooterComponent, TranslatePipe],
+  imports: [RoGearIconComponent, RoWindowComponent, RoButtonDirective, RoQualityTooltipDirective, RoTabsComponent, DetailFooterComponent, TranslatePipe],
   styleUrl: '../../../shared/styles/ro-workshop.css',
   template: `
     <ro-window
@@ -187,13 +183,7 @@ interface GainRow {
                   [class.sel]="selectedGear()?.uid === gear.uid" [attr.aria-pressed]="selectedGear()?.uid === gear.uid"
                   [attr.data-uid]="gear.uid" [attr.data-quality]="gear.quality ?? 0"
                   [roQualityTooltip]="gearTooltip(gear)" (click)="selectGear(gear.uid)">
-                  <span class="work-icon">
-                    @if (itemIcon(gear.itemId); as url) {
-                      <img [src]="url" alt="" />
-                    } @else {
-                      <span>#{{ gear.itemId }}</span>
-                    }
-                  </span>
+                  <ro-gear-icon [itemId]="gear.itemId" [quality]="gear.quality" />
                   <span class="work-card-copy">
                     <b class="work-card-name">{{ displayName(gear) }}</b>
                     <small class="work-card-meta">{{ statusKey(gear) | translate }}</small>
@@ -219,9 +209,7 @@ interface GainRow {
                 <div class="work-muted">{{ 'equipment.rune.fragmentsHeld' | translate: { count: stash().runeFragments ?? 0 } }}</div>
               </div>
             } @else if (gear) {
-              <span class="work-icon">
-                @if (itemIcon(gear.itemId); as url) { <img [src]="url" alt="" /> }
-              </span>
+              <ro-gear-icon [itemId]="gear.itemId" [quality]="gear.quality" size="large" />
               <div>
                 <h2 class="quality-name" [attr.data-quality]="gear.quality ?? 0">{{ displayName(gear) }}</h2>
                 <div class="work-muted gear-meta">{{ gearMeta(gear) }}</div>
@@ -880,6 +868,7 @@ export class BlacksmithDialogComponent {
     this.lastMessage.set(null);
   }
 
+  /** 解析精煉素材的小圖。 */
   itemIcon(itemId: number): string | null {
     const manifest = this.manifestService.manifest();
     return manifest ? resolveManifestItemIconUrl(manifest, itemId) : null;
@@ -887,18 +876,10 @@ export class BlacksmithDialogComponent {
 
   /** 裝備清單的完整提示，與角色視窗裝備欄共用同一份建構器。 */
   gearTooltip(gear: GearInstance): QualityTooltipContent {
-    return gearTooltipContent({
-      gear,
-      title: this.displayName(gear),
-      sockets: gear.cards.map((cardId) => (cardId === null ? null : this.cardName(cardId))),
-    }, (key, args) => this.i18n.t(key, args));
+    return buildGearTooltip(gear, this.character().job, this.manifestService.manifest(),
+      (key, args) => this.i18n.t(key, args), this.i18n.locale());
   }
 
-  /** 已鑲嵌卡片的顯示名稱；找不到時退回卡片編號。 */
-  private cardName(cardId: number): string {
-    const card = getCardById(cardId) ?? getExpandedCardById(cardId);
-    return card ? this.i18n.t(card.englishName ?? card.name) : `#${cardId}`;
-  }
 
   displayName(gear: GearInstance): string {
     return formatItemDisplayName({
@@ -922,25 +903,7 @@ export class BlacksmithDialogComponent {
 
   /** 計入新制品質、既有卡片與寶石。 */
   gearScore(gear: GearInstance): number {
-    const def = getEquipmentById(gear.itemId);
-    if (!def) return 0;
-    const job = this.character().job;
-    const cardSum = scoreCardSlots(gear.cards, job);
-    const jewelMult = isTwoHandedWeapon(def) ? JEWEL_TWO_HANDED_MULTIPLIER : 1;
-    const jewelSum = scoreJewelSlots(gear.jewels as readonly (string | null)[] | undefined, job, jewelMult);
-    return calculateItemGearScore(
-      {
-        itemId: gear.itemId,
-        quality: gear.quality,
-        tier: gear.tier,
-        refine: gear.refine,
-        forge: gear.forge,
-        affixPoolRules: gear.affixPoolRules,
-        affixes: gear.affixes as readonly GearAffix[] | undefined,
-      },
-      job,
-      { cardScoresSum: cardSum, jewelScoresSum: jewelSum },
-    );
+    return computeGearInstanceScore(gear, this.character().job);
   }
 
   /** 顯示目前裝備的品質與實際部位。精煉預覽另顯示下一階品質。 */

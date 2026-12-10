@@ -191,3 +191,18 @@ test('全職業升級選卡使用存在的技能圖示，並修復續玩手牌�
   }
   context.diagnostic(`已檢查 ${jobs.length} 個職業、${freshCount} 種新技能／被動卡及 ${upgradeCount} 種強化卡。`);
 });
+
+test('裝備提示統一由 inspect-gear 組裝，共用提示負責渲染', () => {
+  const root = path.resolve(import.meta.dirname, '../src');
+  const constructors = [];
+  const renderers = [];
+  for (const relative of fs.readdirSync(root, { recursive: true })) {
+    if (!/\.(ts|html)$/.test(relative) || /\.spec\.ts$/.test(relative)) continue;
+    const source = fs.readFileSync(path.join(root, relative), 'utf8');
+    if (/\bgearTooltipContent\s*\(\s*\{/.test(source)) constructors.push(relative);
+    if (/class="tooltip-heading"/.test(source) && /<ro-gear-icon\b/.test(source)) renderers.push(relative);
+    assert.doesNotMatch(source, /sockets:\s*gear\.cards\.map\(/u, relative);
+  }
+  assert.deepEqual(constructors, ['features/inspect-gear/model/gear-tooltip.ts']);
+  assert.deepEqual(renderers, ['shared/ui/overlay/tooltip-content.component.ts']);
+});

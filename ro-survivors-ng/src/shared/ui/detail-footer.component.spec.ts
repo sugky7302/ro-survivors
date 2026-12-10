@@ -24,7 +24,7 @@ describe('DetailFooterComponent', () => {
     expect(buttons.map((button) => button.getAttribute('aria-pressed'))).toEqual(['true', 'false']);
     expect(footer.querySelector('li[data-shape="gem"] button')).toBeNull();
     expect(buttons[0].querySelector('img')?.getAttribute('alt')).toBe('');
-    expect(buttons[1].querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+    expect(buttons[1].querySelector('.slot-icon.card')?.getAttribute('aria-hidden')).toBe('true');
     buttons[1].click();
     expect(selected).toEqual([1]);
     expect(footer.lastElementChild?.textContent).toBe('GS 20');

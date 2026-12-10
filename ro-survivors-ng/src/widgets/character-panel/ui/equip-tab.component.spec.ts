@@ -26,7 +26,7 @@ async function setup() {
   TestBed.configureTestingModule({
     providers: [{
       provide: AssetManifestService,
-      useValue: { manifest: () => null, load: () => Promise.reject(new Error('no manifest')), base: () => '' },
+      useValue: { resolveUrl: (path: string) => `assets/${path}`, manifest: () => null, load: () => Promise.reject(new Error('no manifest')), base: () => '' },
     }],
   });
   const i18n = TestBed.inject(TranslateService);

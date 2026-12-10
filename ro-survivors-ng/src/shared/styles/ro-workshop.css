@@ -107,18 +107,13 @@
   outline: 1px solid var(--ro-blue-1);
 }
 
-.work-gear[data-quality] .work-icon,
-.work-item[data-quality] .work-icon {
-  background: var(--quality-bg);
-  border-color: var(--quality-border);
-  box-shadow: inset 0 0 8px var(--quality-glow);
-}
-
 .work-gear:focus-visible,
 .work-disclosure > summary:focus-visible {
   outline: 2px solid var(--ro-blue-2);
   outline-offset: -3px;
 }
+
+.work-gear ro-gear-icon { --gear-icon-size: 39px; }
 
 .work-icon {
   display: grid;
@@ -247,6 +242,7 @@
 }
 
 .work-item .work-icon { width: 44px; height: 44px; }
+  .work-item ro-gear-icon { --gear-icon-size: 44px; }
   .work-foot { padding-inline: var(--work-pad); flex-wrap: wrap; gap: 6px; }
   .work-foot .ro-btn { margin-inline-start: auto; max-width: 100%; }
 }

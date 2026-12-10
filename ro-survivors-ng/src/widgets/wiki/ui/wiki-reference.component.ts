@@ -21,6 +21,7 @@ import { FESTIVAL_BALL_CARD_SOURCES, FESTIVAL_BALL_NAME_KEYS, getStageEncounters
 import { ExpandedContentSetting } from '@features/settings';
 import { AssetManifestService, resolveAssetUrl } from '@shared/lib/assets';
 import { localeKeySegment, TranslatePipe, TranslateService } from '@shared/lib/i18n';
+import { RoGearIconComponent } from '@shared/ui';
 import { WEAPON_TYPE_LABELS } from '../model/wiki-equipment-labels';
 import { normalizeWikiQuery } from '../model/wiki.catalog';
 
@@ -148,7 +149,7 @@ function slotNameKey(slot: GearSlotKind): string {
 @Component({
   selector: 'ro-wiki-reference',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe],
+  imports: [RoGearIconComponent, TranslatePipe],
   templateUrl: './wiki-reference.component.html',
   styleUrl: './wiki-reference.component.css',
 })
@@ -189,9 +190,6 @@ export class WikiReferenceComponent {
     return tabs.find((tab) => tab.slot === this.selectedCardSlot()) ?? tabs[0] ?? null;
   });
 
-  protected itemIconUrl(itemId: number): string {
-    return resolveAssetUrl(`items/${itemId}.png`, this.assets.base());
-  }
 
   protected cardArtUrl(cardId: number): string {
     const path = getCardArtworkPath(cardId);

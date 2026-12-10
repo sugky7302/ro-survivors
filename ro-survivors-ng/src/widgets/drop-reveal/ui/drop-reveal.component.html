@@ -11,7 +11,12 @@
             <i class="dr-p" [style.--x]="particle.x + 'px'" [style.--y]="particle.y + 'px'"
               [style.--d]="particle.delay + 'ms'"></i>
           }
-          @if (item.artUrl || item.iconUrl) {
+          @let gearItemId = item.gearTooltip?.body?.gearItemId;
+          @if (gearItemId != null) {
+            <div class="dr-card gear">
+              <ro-gear-icon class="drop-gear-icon" [itemId]="gearItemId" [quality]="item.gearTooltip?.quality" size="large" />
+            </div>
+          } @else if (item.artUrl || item.iconUrl) {
             <div class="dr-card" [class.gear]="!item.artUrl">
               @if (item.artUrl) {
                 <img class="art" [src]="item.artUrl" alt="" />

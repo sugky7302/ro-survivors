@@ -20,8 +20,6 @@ import { getJobLineage } from '@entities/talent';
 import { ACTIVE_SKILL_SPECS, getJobSkillPool } from '@entities/skill';
 import {
   ForgeSocketKind,
-  calculateItemGearScore,
-  isTwoHandedWeapon,
   WIND_FEATHER_SKILLS,
   RUNES,
   activeRuneWord,
@@ -35,13 +33,9 @@ import {
   getEquipmentById,
   type GearAffix,
   gearMetaText,
-  gearTooltipContent,
 } from '@entities/item';
-import { getCardById, getExpandedCardById, scoreCardSlots } from '@entities/card';
 import {
   JEWEL_BASIC_SKILL_PREFIX,
-  JEWEL_TWO_HANDED_MULTIPLIER,
-  scoreJewelSlots,
   JEWEL_BREAK_DUST,
   JEWEL_COLORS,
   JEWEL_COLOR_META,
@@ -64,9 +58,12 @@ import {
   type JewelUtilityKind,
   type ParsedJewel,
 } from '@entities/jewel';
-import { AssetManifestService, resolveManifestIconUrl, resolveManifestItemIconUrl } from '@shared/lib/assets';
+import { getCardById, getExpandedCardById } from '@entities/card';
+import { buildGearTooltip, computeGearInstanceScore } from '@features/inspect-gear';
+import { AssetManifestService, resolveManifestIconUrl } from '@shared/lib/assets';
 import { localeKeySegment, TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import {
+  RoGearIconComponent,
   DetailFooterComponent,
   OverlayService,
   RoButtonDirective,
@@ -145,7 +142,7 @@ interface PendingSocketRemoval {
 @Component({
   selector: 'ro-jeweler-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RoWindowComponent, RoTabsComponent, RoButtonDirective, RoQualityTooltipDirective, DetailFooterComponent, TranslatePipe],
+  imports: [RoGearIconComponent, RoWindowComponent, RoTabsComponent, RoButtonDirective, RoQualityTooltipDirective, DetailFooterComponent, TranslatePipe],
   styleUrl: '../../../shared/styles/ro-workshop.css',
   template: `
     <ro-window
@@ -180,9 +177,7 @@ interface PendingSocketRemoval {
                     [class.sel]="selectedGear()?.uid === gear.uid" [attr.aria-pressed]="selectedGear()?.uid === gear.uid"
                     [attr.data-uid]="gear.uid" [attr.data-quality]="gear.quality ?? 0"
                     [roQualityTooltip]="gearTooltip(gear)" (click)="selectGear(gear.uid)">
-                    <span class="work-icon">
-                      @if (itemIcon(gear.itemId); as url) { <img [src]="url" alt="" /> }
-                    </span>
+                    <ro-gear-icon [itemId]="gear.itemId" [quality]="gear.quality" />
                     <span class="work-card-copy">
                       <b class="work-card-name">{{ gearName(gear) }}</b>
                       <small class="work-card-meta">{{ 'npc.jeweler.layout.holeCount' | translate: { count: holeCount(gear) } }}</small>
@@ -198,9 +193,7 @@ interface PendingSocketRemoval {
             <section class="jw-detail work-main">
               @if (selectedGear(); as gear) {
                 <div class="work-item jw-gear-heading quality-card" [attr.data-quality]="gear.quality ?? 0">
-                  <span class="work-icon">
-                    @if (itemIcon(gear.itemId); as url) { <img [src]="url" alt="" /> }
-                  </span>
+                  <ro-gear-icon [itemId]="gear.itemId" [quality]="gear.quality" size="large" />
                   <div>
                     <h2 class="quality-name" [attr.data-quality]="gear.quality ?? 0">{{ gearName(gear) }}</h2>
                     <div class="work-muted gear-meta">{{ gearMeta(gear) }}</div>
@@ -991,14 +984,7 @@ export class JewelerDialogComponent {
 
   /** 顯示含卡片與寶石的裝備總分。 */
   gearScore(gear: GearInstance): number {
-    const definition = getEquipmentById(gear.itemId);
-    if (!definition) return 0;
-    const job = this.character().job;
-    const multiplier = isTwoHandedWeapon(definition) ? JEWEL_TWO_HANDED_MULTIPLIER : 1;
-    return calculateItemGearScore({ ...gear, affixes: gear.affixes as readonly GearAffix[] | undefined }, job, {
-      cardScoresSum: scoreCardSlots(gear.cards, job),
-      jewelScoresSum: scoreJewelSlots(gear.jewels as readonly (string | null)[] | undefined, job, multiplier),
-    });
+    return computeGearInstanceScore(gear, this.character().job);
   }
 
   /** 在原生對話框中確認總費用。 */
@@ -1178,18 +1164,11 @@ export class JewelerDialogComponent {
     return JEWEL_UTILITY_LABELS[u];
   }
 
-  itemIcon(itemId: number): string | null {
-    const manifest = this.manifestService.manifest();
-    return manifest ? resolveManifestItemIconUrl(manifest, itemId) : null;
-  }
 
   /** 有孔裝備的完整提示，與角色視窗裝備欄共用同一份建構器。 */
   gearTooltip(gear: GearInstance): QualityTooltipContent {
-    return gearTooltipContent({
-      gear,
-      title: this.gearName(gear),
-      sockets: gear.cards.map((cardId) => (cardId === null ? null : this.cardName(cardId))),
-    }, (key, args) => this.i18n.t(key, args));
+    return buildGearTooltip(gear, this.character().job, this.manifestService.manifest(),
+      (key, args) => this.i18n.t(key, args), this.i18n.locale());
   }
 
   /** 顯示鑲嵌目標的品質、Tier 與部位。 */
@@ -1198,11 +1177,6 @@ export class JewelerDialogComponent {
     return [quality, slot, tier].filter(Boolean).join(' · ');
   }
 
-  /** 已鑲嵌卡片的顯示名稱；找不到時退回卡片編號。 */
-  private cardName(cardId: number): string {
-    const card = getCardById(cardId) ?? getExpandedCardById(cardId);
-    return card ? this.i18n.t(card.englishName ?? card.name) : `#${cardId}`;
-  }
 
   gearName(gear: GearInstance): string {
     return formatItemDisplayName({

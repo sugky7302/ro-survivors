@@ -164,8 +164,8 @@ describe('battle-view-builders 與 DemoBarComponent 翻譯檢視', () => {
       name: 'Falchion of Strength',
       kind: 'gear',
       quality: 4,
-      iconUrl: 'assets/items/1104.png',
     });
+    expect(gearView.gearTooltip?.body?.gearItemId).toBe(1104);
     expect(gearView.gearTooltip?.body?.lines).toContain('◇ +3 STR');
     expect(gearView.gearTooltip?.body?.detailFooter?.rows.filter(({ shape }) => shape === 'card').length).toBeGreaterThan(0);
 
@@ -246,8 +246,9 @@ describe('battle-view-builders 與 DemoBarComponent 翻譯檢視', () => {
       tr,
     );
     expect(items.map((l) => l.quality)).toEqual([2, 2, 0, 3]);
-    expect(items[0]).toMatchObject({ icon: 'assets/items/1104.png', title: '+3 Falchion', quality: 2 });
+    expect(items[0]).toMatchObject({ title: '+3 Falchion', quality: 2 });
     const tooltip = items[0]?.gearTooltip?.body;
+    expect(tooltip?.gearItemId).toBe(1104);
     expect(tooltip?.subtitle).toMatch(/^Raro · Tier 1 · Arma$/u);
     expect(tooltip?.lines?.[0]).toContain('ATK');
     expect(tooltip?.detailFooter?.rows.slice(0, 2)).toMatchObject([

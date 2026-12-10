@@ -3,11 +3,11 @@ import {
   input, signal, viewChild,
 } from '@angular/core';
 import { TranslatePipe } from '@shared/lib/i18n';
-import { layoutRoTooltip, RoQualityTooltipDirective, RoTooltipContentComponent, type QualityTooltipContent } from '@shared/ui';
+import { RoGearIconComponent, layoutRoTooltip, RoQualityTooltipDirective, RoTooltipContentComponent, type QualityTooltipContent } from '@shared/ui';
 
 /** 戰利品圖示及已依目前語系整理的道具明細。 */
 export interface SummaryLootItemView {
-  readonly icon: string;
+  readonly icon?: string;
   readonly title: string;
   /** 採用掉落物的品質索引，普通從 0 起算。 */
   readonly quality: number;
@@ -34,7 +34,7 @@ let nextTooltipId = 0;
 /** 暫停與結算共用的戰利品圖示和詳細提示。 */
 @Component({
   selector: 'ro-summary-loot',
-  imports: [TranslatePipe, RoQualityTooltipDirective, RoTooltipContentComponent],
+  imports: [RoGearIconComponent, TranslatePipe, RoQualityTooltipDirective, RoTooltipContentComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="go-loot" data-testid="summary-loot">
@@ -49,7 +49,12 @@ let nextTooltipId = 0;
                 (pointermove)="hover($event, item)" (pointerleave)="leave()"
                 [roQualityTooltip]="item" [qualityTooltipCustom]="true"
                 (qualityTooltipFocus)="show($event, item)" (blur)="scheduleClose()" (click)="show($event, item, true)">
-                <img [attr.data-quality]="item.quality" [src]="item.icon || null" alt="" />
+                @let gearItemId = item.gearTooltip?.body?.gearItemId;
+                @if (gearItemId != null) {
+                  <ro-gear-icon class="loot-gear-icon" [itemId]="gearItemId" [quality]="item.gearTooltip?.quality" />
+                } @else {
+                  <img [attr.data-quality]="item.quality" [src]="item.icon || null" alt="" />
+                }
               </button>
             }
           </div>
@@ -79,6 +84,7 @@ let nextTooltipId = 0;
     }
   `,
   styles: `
+    .loot-gear-icon { --gear-icon-size: 30px; }
     :host { display: block; }
     .go-loot { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; }
     .go-box { min-width: 0; padding: 8px 10px 4px; border-radius: 12px; background: var(--ro-surface);

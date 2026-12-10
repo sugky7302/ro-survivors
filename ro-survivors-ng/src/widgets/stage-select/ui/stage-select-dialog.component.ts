@@ -45,7 +45,7 @@ import { DifficultyDialogComponent, DifficultyRepository } from '@features/diffi
 import { ExpandedContentSetting } from '@features/settings';
 import { AssetManifestService, resolveAssetUrl, resolveStageBannerUrl } from '@shared/lib/assets';
 import { formatLocale, TranslatePipe, TranslateService } from '@shared/lib/i18n';
-import { RoButtonDirective, RoExpeditionWindowComponent, RoSpritePreviewComponent, layoutRoTooltip } from '@shared/ui';
+import { RoGearIconComponent, RoButtonDirective, RoExpeditionWindowComponent, RoSpritePreviewComponent, layoutRoTooltip } from '@shared/ui';
 import { StagesSeenRepository } from '../api/stages-seen.repository';
 import { applySkipStageStory, canSkipStageStory } from '../model/stage-select.rules';
 
@@ -74,11 +74,18 @@ interface MonsterTooltip {
   readonly pinned: boolean;
 }
 
-function stageLoot(id: string, expandedContent: boolean) {
+/** 遠征掉落預覽是物品目錄。實際品質在戰鬥掉落時決定。 */
+type StageLootEntry = {
+  readonly key: number;
+  readonly name: string;
+} & ({ readonly card: false } | { readonly card: true; readonly icon: string });
+
+/** 依怪物編號列出裝備與卡片的掉落預覽。 */
+function stageLoot(id: string, expandedContent: boolean): readonly StageLootEntry[] {
   const encounter = getStageEncounters(expandedContent)[id];
-  const equipment = (encounter?.gear ?? []).flatMap((itemId) => {
+  const equipment = (encounter?.gear ?? []).flatMap<StageLootEntry>((itemId) => {
     const gear = getEquipmentById(itemId);
-    return gear ? [{ key: gear.id, icon: gear.icon ?? `items/${gear.id}.png`, name: gear.englishName ?? gear.name, card: false }] : [];
+    return gear ? [{ key: gear.id, name: gear.englishName ?? gear.name, card: false }] : [];
   });
   const card = encounter?.card
     ? (getCardById(encounter.card) ?? (expandedContent ? getExpandedCardById(encounter.card) : undefined))
@@ -102,7 +109,7 @@ function stageLoot(id: string, expandedContent: boolean) {
 @Component({
   selector: 'ro-stage-select-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RoExpeditionWindowComponent, RoSpritePreviewComponent, RoButtonDirective, DifficultyDialogComponent, TranslatePipe],
+  imports: [RoGearIconComponent, RoExpeditionWindowComponent, RoSpritePreviewComponent, RoButtonDirective, DifficultyDialogComponent, TranslatePipe],
   templateUrl: './stage-select-dialog.component.html',
   styleUrl: './stage-select-dialog.component.css',
 })
