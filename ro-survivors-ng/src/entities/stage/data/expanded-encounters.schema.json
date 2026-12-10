@@ -83,12 +83,58 @@
         ],
         "additionalProperties": false
       }
+    },
+    "gearDrops": {
+      "readOnly": true,
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "minLength": 1
+      },
+      "additionalProperties": {
+        "readOnly": true,
+        "type": "array",
+        "items": {
+          "readOnly": true,
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "rate": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "id",
+            "rate"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "gearSources": {
+      "readOnly": true,
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "minLength": 1
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
     }
   },
   "required": [
     "$schema",
     "$source",
-    "encounters"
+    "encounters",
+    "gearDrops",
+    "gearSources"
   ],
   "additionalProperties": false
 }

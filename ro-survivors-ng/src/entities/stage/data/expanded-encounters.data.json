@@ -1,6 +1,6 @@
 {
   "$schema": "./expanded-encounters.schema.json",
-  "$source": "擴充目錄中的擴充卡片掉落，以及既有戰鬥掉落表。",
+  "$source": "擴充目錄與既有戰鬥掉落表。裝備新增資料來自原作 4be0745d 的單機擴充模組。",
   "encounters": {
     "baphomet": {
       "gear": [],
@@ -43,5 +43,62 @@
       ],
       "card": 4525
     }
+  },
+  "gearDrops": {
+    "orc_hero": [
+      {
+        "id": 2299,
+        "rate": 250
+      },
+      {
+        "id": 1304,
+        "rate": 200
+      },
+      {
+        "id": 2205,
+        "rate": 150
+      },
+      {
+        "id": 1460,
+        "rate": 100
+      }
+    ],
+    "baphomet": [
+      {
+        "id": 2256,
+        "rate": 250
+      },
+      {
+        "id": 1466,
+        "rate": 200
+      },
+      {
+        "id": 2255,
+        "rate": 150
+      },
+      {
+        "id": 1460,
+        "rate": 100
+      }
+    ],
+    "baphomet_jr": [
+      {
+        "id": 2255,
+        "rate": 3
+      },
+      {
+        "id": 2609,
+        "rate": 20
+      }
+    ]
+  },
+  "gearSources": {
+    "orc_baby": "kobold_3",
+    "orc_archer": "goblin_archer",
+    "stem_worm": "elder_willow",
+    "side_winder": "nine_tail",
+    "hunter_fly": "horong",
+    "mantis": "the_paper",
+    "killer_mantis": "sohee"
   }
 }

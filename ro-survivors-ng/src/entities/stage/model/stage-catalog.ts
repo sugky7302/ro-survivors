@@ -32,4 +32,12 @@ export const STAGE_ENCOUNTERS: typeof encounters = {
 
 /** 擴充模式額外顯示的遭遇資料與節慶球的卡片來源。 */
 export const EXPANDED_STAGE_ENCOUNTERS: typeof encounters = expandedEncounters.encounters;
+
+/** 擴充遭遇新增的裝備識別碼與原作掉落率。 */
+export const EXPANSION_GEAR_DROPS: Readonly<Partial<Record<string, readonly { readonly id: number; readonly rate: number }[]>>> =
+  expandedEncounters.gearDrops;
+
+/** 擴充遭遇借用的原生裝備來源，僅影響裝備掉落。 */
+export const EXPANSION_GEAR_SOURCES: Readonly<Partial<Record<string, string>>> = expandedEncounters.gearSources;
+
 export const FESTIVAL_BALL_CARD_SOURCES = nativeEncounters.festivalCards as readonly FestivalBallCardSource[];

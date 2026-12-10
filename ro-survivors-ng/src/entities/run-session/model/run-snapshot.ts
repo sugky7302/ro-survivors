@@ -143,6 +143,8 @@ export interface RunSnapshotV1 {
   readonly autoDeity?: 1;
   /** 遊戲 1.4.0 的單機平衡版本。舊續玩省略。 */
   readonly standaloneBalanceRules?: 1;
+  /** 本局使用擴充遭遇的新裝備掉落表。舊快照省略。 */
+  readonly expansionGearRules?: 1;
   readonly banked?: readonly unknown[];
   readonly hp?: number;
   readonly zeny?: number;
@@ -234,6 +236,7 @@ export function isRunSnapshotV1(value: unknown, isStage: (id: string) => boolean
   if (value['affixLoadout'] !== undefined && !isLoadoutRecord(value['affixLoadout'])) return false;
   if (value['bossLootRules'] !== undefined && value['bossLootRules'] !== 1) return false;
   if (value['standaloneBalanceRules'] !== undefined && value['standaloneBalanceRules'] !== 1) return false;
+  if (value['expansionGearRules'] !== undefined && value['expansionGearRules'] !== 1) return false;
   if (value['autoDeity'] !== undefined && value['autoDeity'] !== 1) return false;
   if (value['affixTierRules'] !== undefined && value['affixTierRules'] !== 1) return false;
   if (value['zeroDamageSkillRules'] !== undefined && value['zeroDamageSkillRules'] !== 1) return false;

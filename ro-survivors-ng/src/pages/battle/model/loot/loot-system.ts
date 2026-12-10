@@ -38,7 +38,7 @@ import {
 } from '@entities/jewel';
 import { FESTIVAL_SNAKE_PET_ID, PET_CATALOG, PET_EGG_DROP_CHANCE } from '@entities/pet';
 import { festivalBallForDefeat } from '@entities/run-session';
-import { PYRAMID_GEAR_SOURCES, STANDALONE_WEAPON_DROPS, type StageTier } from '@entities/stage';
+import type { StageTier } from '@entities/stage';
 
 import {
   BOSS_GEAR_CHANCE_MAX,
@@ -63,7 +63,7 @@ import {
   gearDropRate,
 } from '../battle-constants';
 import { type BattleGemIcon, type BattleMapBounds, BattlePickupKind, type BattlePickupState } from '../battle-state';
-import { MONSTER_CARD_DROPS, MONSTER_GEAR_DROPS } from '../battle-tables';
+import { MONSTER_CARD_DROPS, getMonsterGearDrops } from '../battle-tables';
 import { connectedWalkablePoints, hasWalkableLine, nearestWalkablePoint } from '../nearest-walkable';
 import type { RuntimeMonster } from '../spawning/wave-spawner';
 
@@ -407,6 +407,8 @@ export interface MonsterDropInput {
   readonly bossLootRules?: boolean;
   /** 套用 1.4.0 的單機掉落表、機率及品質權重。 */
   readonly standaloneBalanceRules?: boolean;
+  /** 擴充遭遇使用 1.4.0 新增裝備資料。 */
+  readonly expansionGearRules?: boolean;
   readonly rng: () => number;
   nextPickupId(): number;
 }
@@ -518,10 +520,9 @@ export function rollMonsterDeathDrops(input: MonsterDropInput): MonsterDropResul
   if (!suppressSpecialLoot) {
     const t3Loot = stageTier >= TIER3_MODIFIER_MIN_STAGE_TIER;
     const t3Checks = t3Loot ? countTier3Modifiers(difficulty) : 0;
-    const gearSource = PYRAMID_GEAR_SOURCES[monster.defId] ?? monster.defId;
-    const originalGear = MONSTER_GEAR_DROPS[gearSource] ?? [];
-    const additions = input.standaloneBalanceRules ? STANDALONE_WEAPON_DROPS[gearSource] ?? [] : [];
-    const gearTable = additions.length > 0 ? [...originalGear, ...additions] : originalGear;
+    const gearTable = getMonsterGearDrops(
+      monster.defId, input.standaloneBalanceRules, input.expandedContent && input.expansionGearRules,
+    );
     const minQuality = isMvp ? QUALITY_RARE : isBoss ? QUALITY_UNCOMMON : 0;
     const rollRate = dropMult * (input.standaloneBalanceRules && !isBoss ? 2 : 1);
     const rates = gearTable.map((entry) => {

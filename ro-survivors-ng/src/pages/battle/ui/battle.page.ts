@@ -815,6 +815,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         deityCombatRules: replay.deityCombatRules === 1,
         bossLootRules: replay.bossLootRules === 1,
         standaloneBalanceRules: replay.standaloneBalanceRules === 1,
+        expansionGearRules: replay.expansionGearRules === 1,
         affixPoolRules: replay.affixPoolRules === 1 || replay.affixPoolRules === 2 ? replay.affixPoolRules : false,
         affixTierRules: replay.affixTierRules === 1,
         skillLevelAffixRules: replay.skillLevelAffixRules === 1,
@@ -2513,6 +2514,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
           ...(this.state?.deityCombatRules && { deityCombatRules: 1 as const }),
           ...(this.state?.bossLootRules && { bossLootRules: 1 as const }),
           ...(this.state?.standaloneBalanceRules && { standaloneBalanceRules: 1 as const }),
+          ...(this.state?.expansionGearRules && { expansionGearRules: 1 as const }),
           ...(this.state?.skillLevelAffixRules && { skillLevelAffixRules: 1 as const }),
           ...(this.state?.affixPoolRules && {
             affixPoolRules: this.state.affixPoolRules,

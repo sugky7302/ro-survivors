@@ -1022,6 +1022,8 @@ export interface BattleState {
   readonly bossLootRules?: true;
   /** 本局使用 1.4.0 的單機平衡與掉落規則。 */
   readonly standaloneBalanceRules?: true;
+  /** 啟用時本局使用擴充遭遇的新裝備掉落表。 */
+  readonly expansionGearRules?: true;
   /** 本局使用部位詞綴。未設定時沿用舊池。 */
   readonly affixPoolRules?: 1 | 2;
   /** 本局一般掉落使用 T1～T7 詞綴階級；舊續玩與舊重播為 false。 */
@@ -1153,6 +1155,8 @@ export interface BattleInitConfig {
   readonly bossLootRules?: boolean;
   /** 由新局啟用，續玩與重播依各自保存的旗標。 */
   readonly standaloneBalanceRules?: boolean;
+  /** 新局使用擴充遭遇的新裝備掉落表。續玩與重播依紀錄版本決定。 */
+  readonly expansionGearRules?: boolean;
   /** 新局預設啟用部位詞綴，續玩及重播傳入錄製版本。 */
   readonly affixPoolRules?: 1 | 2 | boolean;
   readonly affixTierRules?: boolean;

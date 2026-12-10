@@ -27,6 +27,19 @@ describe('1.4.0 單機掉落', () => {
     expect(roll(RarityIndex.Common, 0, true, true, 4, () => 0.999)).toBe(RarityIndex.Legendary);
   });
 
+  it.each(['orc_hero', 'baphomet'])('%s 的新版裝備在 90%% 邊界依第 315 批規則擲骰', (id) => {
+    const enemy = monster(id, 'mvp');
+    const difficulty = { ...DEFAULT_DIFFICULTY, count: 3.5, damage: 1.75, hp: 2.5, speed: 1.75, events: 2.5 };
+    const gear = (draw: number, expandedContent = true, expansionGearRules = true) => rolls({
+      monster: enemy, difficulty, expandedContent, expansionGearRules, bossLootRules: true,
+      standaloneBalanceRules: true, rng: () => draw,
+    }).pickups.filter(({ kind }) => kind === 'gear');
+    expect(gear(0.899)).toHaveLength(1);
+    expect(gear(0.9)).toHaveLength(0);
+    expect(gear(0.899, true, false)).toHaveLength(0);
+    expect(gear(0.899, false)).toHaveLength(0);
+  });
+
   it('只有新版擊殺掉落表包含新增武器', () => {
     const enemy = monster('drainliar', 'normal');
     const dropped = (standaloneBalanceRules: boolean) => rolls({

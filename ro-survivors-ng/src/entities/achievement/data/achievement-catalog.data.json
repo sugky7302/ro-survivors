@@ -1,6 +1,6 @@
 {
   "$schema": "./achievement-catalog.schema.json",
-  "$source": "main-B5fPZH1M.js 的 nC、Ga、Bt()、CI()、al()、EI()、bm、$w()、Bi。",
+  "$source": "main-B5fPZH1M.js 的 nC、Ga、Bt()、CI()、al()、EI()、bm、$w()、Bi。獸人英雄與巴風特使用原作 4be0745d 的擊殺門檻。",
   "catalog": {
     "ACHIEVEMENT_CATEGORIES": [
       {
@@ -1139,6 +1139,124 @@
           },
           "n": 30,
           "s": "achievement.argument.goblinThrone"
+        }
+      },
+      {
+        "category": "bosses",
+        "id": "mvp_orc_hero_1",
+        "name": "achievement.entryText.defeatM",
+        "description": "achievement.entryText.defeatMForTheFirstTime",
+        "points": 1,
+        "goal": 1,
+        "measure": {
+          "kind": "kills",
+          "ids": [
+            "orc_hero"
+          ]
+        },
+        "vars": {
+          "m": {
+            "monsterId": "orc_hero"
+          }
+        }
+      },
+      {
+        "category": "bosses",
+        "id": "mvp_orc_hero_10",
+        "name": "achievement.entryText.mN",
+        "description": "achievement.entryText.defeatMNTimes",
+        "points": 2,
+        "goal": 10,
+        "measure": {
+          "kind": "kills",
+          "ids": [
+            "orc_hero"
+          ]
+        },
+        "vars": {
+          "m": {
+            "monsterId": "orc_hero"
+          },
+          "n": 10
+        }
+      },
+      {
+        "category": "bosses",
+        "id": "mvp_orc_hero_30",
+        "name": "achievement.entryText.mN",
+        "description": "achievement.entryText.defeatMNTimes",
+        "points": 3,
+        "goal": 30,
+        "measure": {
+          "kind": "kills",
+          "ids": [
+            "orc_hero"
+          ]
+        },
+        "vars": {
+          "m": {
+            "monsterId": "orc_hero"
+          },
+          "n": 30
+        }
+      },
+      {
+        "category": "bosses",
+        "id": "mvp_baphomet_1",
+        "name": "achievement.entryText.defeatM",
+        "description": "achievement.entryText.defeatMForTheFirstTime",
+        "points": 1,
+        "goal": 1,
+        "measure": {
+          "kind": "kills",
+          "ids": [
+            "baphomet"
+          ]
+        },
+        "vars": {
+          "m": {
+            "monsterId": "baphomet"
+          }
+        }
+      },
+      {
+        "category": "bosses",
+        "id": "mvp_baphomet_10",
+        "name": "achievement.entryText.mN",
+        "description": "achievement.entryText.defeatMNTimes",
+        "points": 2,
+        "goal": 10,
+        "measure": {
+          "kind": "kills",
+          "ids": [
+            "baphomet"
+          ]
+        },
+        "vars": {
+          "m": {
+            "monsterId": "baphomet"
+          },
+          "n": 10
+        }
+      },
+      {
+        "category": "bosses",
+        "id": "mvp_baphomet_30",
+        "name": "achievement.entryText.mN",
+        "description": "achievement.entryText.defeatMNTimes",
+        "points": 3,
+        "goal": 30,
+        "measure": {
+          "kind": "kills",
+          "ids": [
+            "baphomet"
+          ]
+        },
+        "vars": {
+          "m": {
+            "monsterId": "baphomet"
+          },
+          "n": 30
         }
       },
       {

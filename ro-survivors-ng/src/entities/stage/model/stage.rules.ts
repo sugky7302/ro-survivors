@@ -6,7 +6,7 @@
 
 import { isJobId, isSecondJob, type JobId } from '@entities/job/@x/stage';
 import {
-  EXPANDED_STAGES, EXPANDED_STAGE_ENCOUNTERS, MVP_SUBSTITUTES,
+  EXPANDED_STAGES, EXPANDED_STAGE_ENCOUNTERS, EXPANSION_GEAR_DROPS, EXPANSION_GEAR_SOURCES, MVP_SUBSTITUTES,
   PYRAMID_GEAR_SOURCES, SPECIAL_STAGES, STAGES, STAGES_SEEN_KEY_PREFIX, STAGE_ENCOUNTERS,
 } from './stage-catalog';
 import type { StageEncounterDetails } from './stage-encounters.schema';
@@ -37,7 +37,24 @@ function withStandaloneWeapons(
 }
 
 const standaloneEncounters = withStandaloneWeapons(STAGE_ENCOUNTERS);
-const standaloneExpandedEncounters = withStandaloneWeapons(encountersWithExpansion);
+const standaloneExpandedEncounters = withExpansionGear(withStandaloneWeapons(encountersWithExpansion));
+
+/** 合併擴充遭遇的裝備預覽，保留各怪物自己的卡片與其他預覽資料。 */
+function withExpansionGear(
+  entries: Readonly<Partial<Record<string, StageEncounterDetails>>>,
+): Readonly<Partial<Record<string, StageEncounterDetails>>> {
+  const updated = { ...entries };
+  const monsterIds = new Set([...Object.keys(EXPANSION_GEAR_DROPS), ...Object.keys(EXPANSION_GEAR_SOURCES)]);
+  for (const id of monsterIds) {
+    const entry = entries[id];
+    const added = EXPANSION_GEAR_DROPS[id] ?? [];
+    const sourceId = EXPANSION_GEAR_SOURCES[id];
+    const inherited = sourceId ? STAGE_ENCOUNTERS[sourceId]?.gear ?? [] : [];
+    const gear = [...new Set([...(entry?.gear ?? []), ...added.map((drop) => drop.id), ...inherited])];
+    updated[id] = { ...entry, gear };
+  }
+  return updated;
+}
 
 /** 依擴充內容設定取得關卡遭遇與掉寶預覽。 */
 export function getStageEncounters(

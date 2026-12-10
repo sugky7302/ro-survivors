@@ -628,6 +628,40 @@ describe('DefaultBattleSimulator 端對端無畫面戰鬥模擬', () => {
     expect(restoredState.loot.zeny).toBe(sim.getState().loot.zeny);
   });
 
+  it('擴充掉落旗標隨快照往返，缺省的舊快照沿用同種子擊殺事件', () => {
+    const config = (expansionGearRules: boolean) => createTestConfig({
+      stageId: 'orc_village', expandedContent: true, standaloneBalanceRules: true,
+      expansionGearRules, rng: createSeededRng(402),
+    });
+    const legacy = createBattleSimulator();
+    legacy.init(config(false));
+    const legacySnapshot = decodeRunSnapshot(encodeRunSnapshot(legacy.toSnapshot(0)))!;
+    expect(legacySnapshot.expansionGearRules).toBeUndefined();
+
+    const resumed = createBattleSimulator();
+    expect(resumed.fromSnapshot(legacySnapshot, config(true)).expansionGearRules).toBeUndefined();
+
+    const fresh = createBattleSimulator();
+    fresh.init(config(true));
+    const newSnapshot = decodeRunSnapshot(encodeRunSnapshot(fresh.toSnapshot(0)))!;
+    expect(newSnapshot.expansionGearRules).toBe(1);
+    expect(decodeRunSnapshot(JSON.stringify({ ...newSnapshot, expansionGearRules: 2 }))).toBeNull();
+    const restored = createBattleSimulator();
+    expect(restored.fromSnapshot(newSnapshot, config(false)).expansionGearRules).toBe(true);
+
+    const traces = [legacy, resumed, fresh, restored].map((sim) => {
+      sim.drainEvents();
+      expect(sim.spawnTestMonster({ defId: 'orc_hero', tier: 'mvp', x: 1300, y: 1200, hp: 1 })).not.toBeNull();
+      sim.applyCheat({ kind: 'kill' });
+      const events = sim.drainEvents();
+      expect(events.some((event) => event.type === 'monster_die')).toBe(true);
+      return { events, pickups: sim.getState().pickups };
+    });
+    expect(traces[1]).toEqual(traces[0]);
+    expect(traces[3]).toEqual(traces[2]);
+    expect(traces[0].pickups.some(({ kind }) => kind === 'gear')).toBe(false);
+  });
+
   it('以 60 Hz 續玩 30 Hz 建立的快照，保留經過時間與座標', () => {
     const oldRun = createBattleSimulator();
     const config = createTestConfig({ isStory: true });

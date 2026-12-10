@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it } from 'vitest';
-import { ACHIEVEMENT_STORAGE_KEY } from '@entities/achievement';
+import { ACHIEVEMENT_CATALOG, ACHIEVEMENT_STORAGE_KEY } from '@entities/achievement';
 import { CHARACTER_STORAGE_KEY, type CharacterV1 } from '@entities/character';
 import { TranslateService } from '@shared/lib/i18n';
 import { createBrowserStorage, LOCAL_STORAGE_PORT } from '@shared/lib/storage';
@@ -71,16 +71,17 @@ describe('AchievementsComponent（事蹟記錄者）', () => {
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
-    // 有未讀成就時預設切至成就紀錄分頁，顯示已完成數（2/109）、點數（4 / 4）與「新」標記
+    // 有未讀成就時預設切至成就紀錄分頁，顯示已完成數、點數與「新」標記。
+    const achievementCount = ACHIEVEMENT_CATALOG.length;
     expect(el.querySelector('#chr-points')?.textContent).toMatch(/4\s*\/\s*4/);
-    expect(el.querySelector('.log-summary')?.textContent).toContain('2/109');
+    expect(el.querySelector('.log-summary')?.textContent).toContain(`2/${achievementCount}`);
     expect(el.querySelectorAll('#chr-log .new').length).toBe(2);
 
     // 篩選列應含「全部」+ 6 大分類（共 7 顆按鈕），且可逐類切換
     const filters = el.querySelectorAll<HTMLButtonElement>('#chr-filters button');
     expect(filters).toHaveLength(7);
     const totalRows = el.querySelectorAll('#chr-log .chr-row').length;
-    expect(totalRows).toBe(109);
+    expect(totalRows).toBe(achievementCount);
     let categorySum = 0;
     for (let i = 1; i < filters.length; i++) {
       filters[i].click();
@@ -89,7 +90,7 @@ describe('AchievementsComponent（事蹟記錄者）', () => {
       expect(count).toBeGreaterThan(0);
       categorySum += count;
     }
-    expect(categorySum).toBe(109);
+    expect(categorySum).toBe(achievementCount);
 
     // 切回強化分頁並購買 3 點強化：點數剩餘 1 / 4，剩餘點數不足時按鈕停用
     el.querySelectorAll<HTMLButtonElement>('[role="tab"]')[0].click();

@@ -132,8 +132,8 @@
     "source": "src/entities/achievement/data/achievement-catalog.data.json",
     "field": "catalog.ACHIEVEMENT_DEFINITIONS",
     "mode": "numbers",
-    "count": 318,
-    "sha256": "31e8f4035e0e959148d8f6206abba3badadb1351fd523c79edfdb25032629235"
+    "count": 334,
+    "sha256": "fc578f9d6d6ed91be86008484e8edc6fbc4b0925dc5e26d2f5d33a0eef9eaaa0"
   },
   {
     "id": "battle.monsterGear",
@@ -461,7 +461,7 @@
     "field": "catalog",
     "mode": "values",
     "count": 3,
-    "sha256": "b74221da1c30d5f5c27519e6e1dfb1de42768f72eb41ecc37c571886b0bf5942"
+    "sha256": "991802443d58731bec86c3ec3c20b8172aef3bc66dbf1431934e95669ab9bb70"
   },
   {
     "id": "d6.inventory-options",

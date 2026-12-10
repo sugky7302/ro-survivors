@@ -7,11 +7,11 @@ import {
 } from '../index';
 
 describe('成就規則', () => {
-  it('完整收錄 6 類、109 個成就、224 點與 5 項特權', () => {
+  it('完整收錄 6 類、115 個成就、236 點與 5 項特權', () => {
     expect(ACHIEVEMENT_CATEGORIES).toHaveLength(6);
-    expect(ACHIEVEMENT_CATALOG).toHaveLength(109);
-    expect(new Set(ACHIEVEMENT_CATALOG.map(({ id }) => id)).size).toBe(109);
-    expect(ACHIEVEMENT_CATALOG.reduce((sum, { points }) => sum + points, 0)).toBe(224);
+    expect(ACHIEVEMENT_CATALOG).toHaveLength(115);
+    expect(new Set(ACHIEVEMENT_CATALOG.map(({ id }) => id)).size).toBe(115);
+    expect(ACHIEVEMENT_CATALOG.reduce((sum, { points }) => sum + points, 0)).toBe(236);
     expect(ACHIEVEMENT_PERKS.map(({ cost }) => cost)).toEqual([
       [3, 4, 5, 6, 7, 8, 9], [2, 3, 3, 4, 4, 5, 5, 6, 6, 7], [3, 4, 6, 8], [4, 7], [4, 7, 10],
     ]);
@@ -37,6 +37,31 @@ describe('成就規則', () => {
     const definition = ACHIEVEMENT_CATALOG.find(({ id }) => id === 'minis_prontera');
     if (!definition) throw new Error('找不到首領成就。');
     expect(measureAchievement(definition, settled)).toBe(2);
+  });
+
+  it.each(['orc_hero', 'baphomet'])('%s 首領成就依帳號累計擊殺發放 1／2／3 點', (id) => {
+    const character: AchievementCharacter = {
+      id: 'char-1', job: 'mage', level: 1, jobLevel: 1, mvpsDefeated: [id],
+      record: { totalKills: 0, runs: 0, wins: 0 },
+    };
+    const initial = normalizeAchievements({ kills: { baphomet_jr: 30 } }, [character]);
+    expect(completedAchievements(initial).map((entry) => [entry.id, entry.points])).toEqual([
+      [`mvp_${id}_1`, 1],
+    ]);
+    const prior = normalizeAchievements({ kills: { [id]: 9 } }, [character]);
+    expect(prior.kills[id]).toBe(9);
+    const ten = settleAchievementRun(prior, {
+      characterId: 'char-1', job: 'mage', kills: 1, killsBy: { [id]: 1 }, mvps: [id], win: true,
+    });
+    expect(ten.kills[id]).toBe(10);
+    expect(achievementPoints(ten).earned).toBe(3);
+    const thirty = settleAchievementRun(ten, {
+      characterId: 'char-1', job: 'mage', kills: 20, killsBy: { [id]: 20 }, mvps: [id], win: true,
+    });
+    expect(completedAchievements(thirty).map((entry) => [entry.id, entry.points])).toEqual([
+      [`mvp_${id}_1`, 1], [`mvp_${id}_10`, 2], [`mvp_${id}_30`, 3],
+    ]);
+    expect(achievementPoints(thirty).earned).toBe(6);
   });
 
   it('依完成點數購買特權，並讀取使用者已停用的特權', () => {

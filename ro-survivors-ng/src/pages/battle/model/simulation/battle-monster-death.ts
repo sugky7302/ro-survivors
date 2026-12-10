@@ -188,6 +188,7 @@ export function killMonster(this: BattleMonsterDeath, monster: RuntimeMonster, s
     expandedContent: this.expandedContent,
     bossLootRules: this.bossLootRules,
     standaloneBalanceRules: this.config.standaloneBalanceRules,
+    expansionGearRules: this.config.expansionGearRules,
     rng: this.rng,
     nextPickupId: () => this.nextEntityId++,
   });
