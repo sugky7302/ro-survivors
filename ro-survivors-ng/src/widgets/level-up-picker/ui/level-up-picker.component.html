@@ -171,7 +171,7 @@
     @if (cards().length > 1) {
       <p id="pk-hint">{{ 'skill.picker.pickACard1N' | translate: { n: cards().length } }}</p>
     }
-    @if (showPerk('reroll', picker().rerollsLeft) || isLevelPicker() || showAutoChests()) {
+    @if (showPerk('reroll', picker().rerollsLeft) || isLevelPicker() || showAutoChests() || picker().source === 'deity') {
       <div id="pk-bar">
         @if (showPerk('reroll', picker().rerollsLeft)) {
           <button type="button" class="pk-act" [disabled]="picker().rerollsLeft <= 0"
@@ -186,6 +186,10 @@
           <button type="button" class="pk-act pk-auto"
             [attr.title]="'skill.picker.picksThisAndEveryNextChestAtRandomWithoutPausingTheRunS' | translate"
             (click)="enableAutoSelect()">{{ 'skill.picker.autoChests' | translate }}</button>
+        } @else if (picker().source === 'deity') {
+          <button type="button" class="pk-act pk-auto"
+            [attr.title]="'battle.shortcuts.preferMostUpgradedDeitySkill' | translate"
+            (click)="autoSelectDeity.emit()">{{ 'skill.picker.autoDeity' | translate }}</button>
         }
       </div>
     }

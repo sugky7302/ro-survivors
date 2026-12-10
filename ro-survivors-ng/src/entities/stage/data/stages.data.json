@@ -1345,7 +1345,7 @@
       "id": "louyang",
       "levels": "26–30",
       "tier": 2,
-      "gsMin": 0,
+      "gsMin": 500,
       "monsters": [
         "leaf_cat",
         "the_paper",

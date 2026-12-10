@@ -1,5 +1,10 @@
 {
   "armory": {
+    "collectionEquipment": "Equipamentos da coleção",
+    "collectionCards": "Cartas da coleção",
+    "collectionOffer": "Compre equipamentos comuns do nível 1 e cartas com Pontos Kafra.",
+    "searchCollection": "Buscar na coleção",
+    "noCollectionOffers": "Nenhum item corresponde à busca.",
     "noCompatibleWeapon": "Não tenho nenhuma arma que {who} possa usar.",
     "purchaseSuccess": "Você comprou {what} por {price}. Está no inventário de {who}.",
     "replacementOffer": "Vendeu a arma com que você começou? Faço outra igual para {who} por {price}.",

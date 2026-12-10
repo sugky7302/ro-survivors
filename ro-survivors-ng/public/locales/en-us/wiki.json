@@ -1,5 +1,9 @@
 {
   "guide": {
+    "collectionEquipment": "Collection shop exclusives",
+    "collectionEquipmentSubtitle": "Gear with no stage drops",
+    "collectionEquipmentHint": "Buy these items from the weapon merchant in the plaza. Each item lists the jobs that can equip it.",
+    "collectionAllJobs": "All jobs",
     "whatEachOneDoes": "What each one does",
     "statCalculator": "Stat calculator",
     "label1stJob": "1st job",

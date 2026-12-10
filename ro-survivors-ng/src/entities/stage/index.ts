@@ -35,6 +35,8 @@ export {
 } from './model/stage.rules';
 export { EXPANDED_STAGE_ENCOUNTERS, FESTIVAL_BALL_CARD_SOURCES, PYRAMID_GEAR_SOURCES, STAGE_ENCOUNTERS } from './model/stage-catalog';
 export type { FestivalBallCardSource, StageEncounterDetails } from './model/stage-encounters.schema';
+export { STANDALONE_WEAPON_DROPS } from './model/standalone-weapon-drops';
+export { FESTIVAL_RECOMMENDED_LEVEL } from './model/stage-catalog';
 
 /** 取得依關卡 ID 登錄的選關顯示文字。 */
 export { FESTIVAL_BALL_NAME_KEYS, stageTranslationKey } from './model/stage-text';

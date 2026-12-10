@@ -8,6 +8,8 @@ import type { FestivalBallCardSource, StageEncounterDetails } from './stage-enco
 /** 依選關順序讀取資料。主線及特殊模式維持不同的查找入口。 */
 export const STAGES = nativeCatalog.stages as readonly StageDefinition[];
 export const SPECIAL_STAGES = nativeCatalog.specials as Readonly<Record<string, SpecialStageDefinition>>;
+/** 燈籠節的建議角色等級，只供畫面顯示。 */
+export const FESTIVAL_RECOMMENDED_LEVEL = 40;
 // 建置時驗證 JSON 所含的座標 tuple 與擴充旗標。
 export const EXPANDED_STAGES = expandedCatalog.stages as unknown as readonly StageDefinition[];
 

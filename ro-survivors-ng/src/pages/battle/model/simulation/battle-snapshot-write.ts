@@ -18,7 +18,7 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 /** 本模組需要的單局狀態與回呼。 */
 type BattleSnapshotWrite = Pick<BattleSimulationContext,
   | 'affixLoadout' | 'affixPoolRules' | 'affixTierRules' | 'aimX' | 'aimY' | 'autoSelectChests'
-  | 'autoSelectSkills' | 'banishedIds' | 'bankedChestCosts' | 'bastion' | 'bossAttacks' | 'bossKills'
+  | 'autoSelectDeity' | 'autoSelectSkills' | 'banishedIds' | 'bankedChestCosts' | 'bastion' | 'bossAttacks' | 'bossKills'
   | 'bossLootRules' | 'bossTreeRules' | 'buffs' | 'capturePyramidCombat'
   | 'capturePyramidModifiers' | 'captureSkillAtoms' | 'charBaseExpGained' | 'charJobExpGained'
   | 'charTrackBaseLevel' | 'cheat' | 'chestsOpened' | 'combo' | 'config' | 'damageLogMap' | 'deadTargetMultiHitRules'
@@ -116,6 +116,7 @@ export function toSnapshot(this: BattleSnapshotWrite, savedAt = Date.now()): Run
       ...(this.config.chestRerollRules !== false && { chestRerollRules: 1 as const }),
       ...(this.deityCombatRules && { deityCombatRules: 1 as const }),
       ...(this.bossLootRules && { bossLootRules: 1 as const }),
+      ...(this.config.standaloneBalanceRules && { standaloneBalanceRules: 1 as const }),
       ...(this.affixPoolRules && { affixPoolRules: this.affixPoolRules, affixLoadout: this.affixLoadout }),
       ...(this.affixTierRules && { affixTierRules: 1 as const }),
       ...(this.skillLevelAffixRules && { skillLevelAffixRules: 1 as const }),
@@ -138,6 +139,7 @@ export function toSnapshot(this: BattleSnapshotWrite, savedAt = Date.now()): Run
       ...(this.bankedChestCosts.length > 0 && { banked: this.bankedChestCosts }),
       ...(this.autoSelectSkills ? { autoPick: 1 as const } : {}),
       ...(this.autoSelectChests ? { autoChest: 1 as const } : {}),
+      ...(this.autoSelectDeity ? { autoDeity: 1 as const } : {}),
       ...(this.skillDeityPending ? { skillDeityPending: 1 as const } : {}),
       ...(pyramid ? {
         pyramidPlayer: {

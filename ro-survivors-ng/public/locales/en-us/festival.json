@@ -18,6 +18,7 @@
     "nIncense": "+{n} incense",
     "lightTheIncenseWithTheCheckboxAbovePlayOneIsU": "Light the incense with the checkbox above Play: one is used when you enter and Evil Snake Lord shows up in {p} of runs (without incense, {q}). In a party, one is enough.",
     "lightIncense": "Light incense",
+    "entryRequirement": "Recommended Lv. {level}+. Gear score {score}/{min}.",
     "play": "Play",
     "gacha": "Gacha",
     "collection": "Collection"

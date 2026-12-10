@@ -33,6 +33,7 @@ import {
 } from '../forge-skill-budget';
 import { type RuntimeSkillSlot, type SkillExecutionHost, type SkillUpgrades } from './skill-execution-host';
 import { getActiveSkillSpec } from './skill-slots';
+import { standaloneSkillDamageScale } from './standalone-balance';
 
 const ELEMENT_BOLTS = ['firebolt', 'coldbolt', 'lightning'] as const;
 
@@ -119,7 +120,8 @@ export function computeEffectiveSkillMod(
   const kickMultiplier = TAEKWON_KICK_IDS.has(slot.id) ? TAEKWON_KICK_DAMAGE_MULTIPLIER : 1;
   const equipment = stats.equipmentSkillMods?.[slot.id];
   const tagged = stats.equipmentSkillMods && forgeSkillEffects(stats.forgeSkillAffixes ?? [], spec, element);
-  const baseDmgFactor = power * spec.dmgScale * kickMultiplier;
+  const scale = derived.standaloneBalanceRules ? standaloneSkillDamageScale(spec.id, spec.dmgScale) : spec.dmgScale;
+  const baseDmgFactor = power * scale * kickMultiplier;
   const talentDamage = gearMod.dmg - (equipment?.dmg ?? 0);
   const dmgFactor = (tagged ? forgeDamageFactor(talentDamage, (equipment?.dmg ?? 0) + tagged.damage, upDmg)
     : 1 + gearMod.dmg + upDmg) * baseDmgFactor;

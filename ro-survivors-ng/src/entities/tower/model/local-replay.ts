@@ -164,6 +164,7 @@ export function parseLocalTowerReplays(raw: string | null): readonly LocalTowerR
         ...(item['earlyExpRules'] === 1 ? { earlyExpRules: 1 } : {}),
         ...(item['stageMixPoolRules'] === 1 ? { stageMixPoolRules: 1 } : {}),
         ...(item['monsterScalingRules'] === 1 ? { monsterScalingRules: 1 } : {}),
+        ...(item['standaloneBalanceRules'] === 1 ? { standaloneBalanceRules: 1 } : {}),
         ...(item['projectileTargetsRules'] === 1 ? { projectileTargetsRules: 1 } : {}),
         ...(item['multiTargetRules'] === 1 ? { multiTargetRules: 1 } : {}),
         ...(item['skillAtomsRules'] === 1 || item['skillAtomsRules'] === 2 ||

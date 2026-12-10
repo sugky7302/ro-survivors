@@ -109,6 +109,7 @@ export function calculateStats(
     easyMode: this.difficulty.easy === 1,
     expandedContent: this.expandedContent,
     secondJobSkillRules: this.secondJobSkillRules,
+    standaloneBalanceRules: this.config.standaloneBalanceRules,
   });
   const baseStats = this.endless
     ? applyTowerUpgradesToStats(computed.stats, this.endless.towerUps)

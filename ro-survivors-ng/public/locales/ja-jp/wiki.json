@@ -1,5 +1,9 @@
 {
   "guide": {
+    "collectionEquipment": "コレクション限定",
+    "collectionEquipmentSubtitle": "ステージでドロップしない装備",
+    "collectionEquipmentHint": "広場の武器商人から購入できます。各装備には使用可能な職業が表示されます。",
+    "collectionAllJobs": "全職業",
     "whatEachOneDoes": "それぞれの効果",
     "statCalculator": "ステータス計算機",
     "label1stJob": "1次職",

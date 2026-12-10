@@ -124,6 +124,7 @@
     "pace": "Rhythm",
     "pickerTime": "Time to pick a card",
     "bankedLevels": "Saved-up level-ups",
+    "easyBalance": "Monsters have 70% HP and damage on Normal and 50% on Easy. Easy halves regular monster card drops, removes boss card drops and lowers Epic and Legendary gear odds.",
     "easy": "Easy mode",
     "cancel": "Cancel",
     "depart": "Set out",

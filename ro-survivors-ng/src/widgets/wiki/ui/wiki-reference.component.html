@@ -1,8 +1,12 @@
-@if (section() === 'equip') {
+@if (section() === 'equip' || section() === 'collection') {
   <section class="stg-sec wk-box">
-    <h4 class="box-title">{{ 'wiki.guide.eachPieceS' | translate }}</h4>
-    <p class="wk-p">{{ 'wiki.guide.manyPiecesCarrySomethingOfTheirOwnTakenFromWh' | translate }}</p>
-    <p class="wk-p">{{ 'wiki.guide.lanternFestivalGearDroppedByItsMonstersManySh' | translate }}</p>
+    @if (section() === 'collection') {
+      <p class="wk-p">{{ 'wiki.guide.collectionEquipmentHint' | translate }}</p>
+    } @else {
+      <h4 class="box-title">{{ 'wiki.guide.eachPieceS' | translate }}</h4>
+      <p class="wk-p">{{ 'wiki.guide.manyPiecesCarrySomethingOfTheirOwnTakenFromWh' | translate }}</p>
+      <p class="wk-p">{{ 'wiki.guide.lanternFestivalGearDroppedByItsMonstersManySh' | translate }}</p>
+    }
   </section>
 
   <div class="tabs wk-ptabs">
@@ -43,11 +47,15 @@
                 } @else {
                   <small class="wk-nostar">{{ 'wiki.guide.noOnlyItsTierAndAffixes' | translate }}</small>
                 }
-                <ul>
-                  @for (drop of item.stageDrops; track drop.stageId) {
-                    <li><b>{{ drop.stageName }}</b> <em class="quality-name" [attr.data-quality]="drop.tier - 1">T{{ drop.tier }}</em>: {{ drop.sources }}</li>
-                  }
-                </ul>
+                @if (item.jobsText) {
+                  <small>{{ item.jobsText }}</small>
+                } @else {
+                  <ul>
+                    @for (drop of item.stageDrops; track drop.stageId) {
+                      <li><b>{{ drop.stageName }}</b> <em class="quality-name" [attr.data-quality]="drop.tier - 1">T{{ drop.tier }}</em>: {{ drop.sources }}</li>
+                    }
+                  </ul>
+                }
               </div>
             </article>
           }

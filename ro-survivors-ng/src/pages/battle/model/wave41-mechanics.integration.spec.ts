@@ -107,6 +107,19 @@ describe('Wave 41 (1) 技能升級卡數量與目標上限（soul_linker countLe
 });
 
 describe('Wave 41 (2) Deity 局內技能進化系統（D0={level:20,every:10} / JJ / 選單 / 升階 / 塔內隱藏）', () => {
+  it('獨立開關可處理已開啟的神祇選單，並保存到續玩', () => {
+    const config = makeConfig({ testInitialSkills: ['bash'] });
+    const sim = restoreSim(config, { level: 20, weapons: [{ id: 'bash', history: [] }], slots: ['bash'] });
+    expect(sim.openSkillDeityPicker().pendingPicker?.source).toBe('deity');
+    expect(sim.setAutoSelectSkills(true).pendingPicker?.source).toBe('deity');
+    expect(sim.setAutoSelectChests(true).pendingPicker?.source).toBe('deity');
+    const next = sim.setAutoSelectDeity(true);
+    expect(next.pendingPicker).toBeNull();
+    expect(next.player.skillDeityId).toBe('bash');
+    const snapshot = sim.toSnapshot(0);
+    expect(snapshot.autoDeity).toBe(1);
+    expect(sim.fromSnapshot(snapshot, config)).toMatchObject({ autoDeity: true, player: { skillDeityId: 'bash' } });
+  });
   it('JJ(level) 依 D0={level:20,every:10} 計算階級，Lv 20 自動開啟 Deity 選擇、套用增幅並每 10 級自動升階', () => {
     expect(SKILL_DEITY_RULE).toEqual({ level: 20, every: 10 });
     expect(skillDeityRankForLevel(19)).toBe(0);

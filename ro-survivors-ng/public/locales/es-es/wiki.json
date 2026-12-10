@@ -1,5 +1,9 @@
 {
   "guide": {
+    "collectionEquipment": "Exclusivos de la colección",
+    "collectionEquipmentSubtitle": "Equipo que no cae en las fases",
+    "collectionEquipmentHint": "Compra estos artículos al comerciante de armas de la plaza. Cada artículo indica qué profesiones pueden equiparlo.",
+    "collectionAllJobs": "Todas las profesiones",
     "whatEachOneDoes": "Qué hace cada una",
     "statCalculator": "Calculadora de stats",
     "label1stJob": "1st job",

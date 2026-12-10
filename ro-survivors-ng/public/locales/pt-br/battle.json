@@ -128,6 +128,8 @@
     "cards": "Cartas",
     "chest": "Baú",
     "showDropsAsBriefNoticesKeepEveryReward": "Mostra drops em avisos curtos; mantém os prêmios.",
+    "deity": "Divindade",
+    "preferMostUpgradedDeitySkill": "Escolhe a habilidade com mais melhorias. Em caso de empate, prioriza uma habilidade marcada.",
     "preferFocusedSkillsOtherwiseChooseAtRandom": "Prioriza habilidades marcadas; senão escolhe ao acaso.",
     "chooseCompatibleRewardsSelectReplacementsByHand": "Escolhe prêmios compatíveis; trocas são manuais."
   },

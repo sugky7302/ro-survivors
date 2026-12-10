@@ -128,6 +128,8 @@
     "cards": "スキル",
     "chest": "宝箱",
     "showDropsAsBriefNoticesKeepEveryReward": "報酬をそのまま獲得し、表示を短い通知にします。",
+    "deity": "神格",
+    "preferMostUpgradedDeitySkill": "強化回数が最も多いスキルを選びます。同数ならマーク済みのスキルを優先します。",
     "preferFocusedSkillsOtherwiseChooseAtRandom": "指定したスキルを優先し、それ以外はランダムに選びます。",
     "chooseCompatibleRewardsSelectReplacementsByHand": "適合する報酬を自動選択し、装備交換は手動で選びます。"
   },

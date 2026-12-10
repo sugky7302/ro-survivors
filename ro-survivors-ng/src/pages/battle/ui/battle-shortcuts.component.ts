@@ -7,6 +7,7 @@ const TOGGLES = [
   { id: 'compact', label: 'battle.shortcuts.skip', hint: 'battle.shortcuts.showDropsAsBriefNoticesKeepEveryReward' },
   { id: 'autoPick', label: 'battle.shortcuts.cards', hint: 'battle.shortcuts.preferFocusedSkillsOtherwiseChooseAtRandom' },
   { id: 'autoChest', label: 'battle.shortcuts.chest', hint: 'battle.shortcuts.chooseCompatibleRewardsSelectReplacementsByHand' },
+  { id: 'autoDeity', label: 'battle.shortcuts.deity', hint: 'battle.shortcuts.preferMostUpgradedDeitySkill' },
 ] as const;
 
 /** 顯示一般單機關卡的倍速及自動操作。父頁面管理本機設定與戰鬥快照。 */

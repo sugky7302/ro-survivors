@@ -128,6 +128,8 @@
     "cards": "Cartas",
     "chest": "Cofre",
     "showDropsAsBriefNoticesKeepEveryReward": "Omite la presentación del botín; conserva los premios.",
+    "deity": "Deidad",
+    "preferMostUpgradedDeitySkill": "Elige la habilidad con más mejoras. En caso de empate, prioriza una habilidad marcada.",
     "preferFocusedSkillsOtherwiseChooseAtRandom": "Prioriza las habilidades enfocadas; las demás se eligen al azar.",
     "chooseCompatibleRewardsSelectReplacementsByHand": "Elige premios compatibles; los reemplazos se eligen a mano."
   },

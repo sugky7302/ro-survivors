@@ -159,7 +159,7 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
               (stashChanged)="saveChange($event)" (closed)="closeWindow()" />
           }
           @case ('festival') {
-            <ro-festival-dialog [stash]="stash()" [cosmetics]="cosmetics()" (stateChanged)="saveChange($event)"
+            <ro-festival-dialog [stash]="stash()" [cosmetics]="cosmetics()" [gearScore]="gearScore()" (stateChanged)="saveChange($event)"
               (playFestival)="launch($event.stageId, false, $event.useIncense)" (closed)="closeWindow()" />
           }
           @case ('wiki') { <ro-wiki-dialog (closed)="closeWindow()" /> }

@@ -124,6 +124,7 @@
     "pace": "Ritmo",
     "pickerTime": "Tempo para escolher uma carta",
     "bankedLevels": "Níveis acumulados",
+    "easyBalance": "Os monstros têm 70% dos HP e do dano no Normal e 50% no Fácil. O Fácil reduz pela metade as cartas de monstros comuns, remove cartas de chefes e reduz a chance de equipamentos épicos e lendários.",
     "easy": "Modo fácil",
     "cancel": "Cancelar",
     "depart": "Partir",

@@ -81,8 +81,10 @@ describe('entities/stage 替代 MVP 與解鎖條件規則', () => {
     expect(castleOk.unlocked).toBe(true);
   });
 
-  it('季節關卡（洛陽燈籠節）免前置 MVP 且 gsMin=0 直接解鎖', () => {
-    const louyang = evaluateStageUnlockById({ jobLevel: 1, gearScore: 0 }, 'louyang')!;
+  it('洛陽燈籠節免前置 MVP，需要即時裝備分數達 500', () => {
+    expect(evaluateStageUnlockById({ jobLevel: 1, gearScore: 499, forgeStageEligibility: ['louyang'] }, 'louyang'))
+      .toMatchObject({ unlocked: false });
+    const louyang = evaluateStageUnlockById({ jobLevel: 1, gearScore: 500 }, 'louyang')!;
     expect(louyang.needMvpStage).toBeNull();
     expect(louyang.unlocked).toBe(true);
   });

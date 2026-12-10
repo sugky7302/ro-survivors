@@ -85,7 +85,7 @@
     "field": "stages",
     "mode": "numbers",
     "count": 482,
-    "sha256": "1ff4583f0a1295e75fd2f921986abe59a9f2c1c8171bfbbd09bdfbeb44785347"
+    "sha256": "9e6c7af94cd31c286dde53241b401587e234bd0039b550e8fb83a24a0bf51bac"
   },
   {
     "id": "stage.expanded",
@@ -452,8 +452,8 @@
     "source": "src/entities/cosmetics/data/cosmetic-catalog.data.json",
     "field": "catalog",
     "mode": "numbers",
-    "count": 265,
-    "sha256": "7a5c4ba03262fb0ddb15f35ae21c3bb61ee76990c08cec79059bfe0b12213d59"
+    "count": 274,
+    "sha256": "ca711c9a2d407b3d84282b5b652ee0da71a1594a634ad995a8d3c4257bebeb25"
   },
   {
     "id": "d6.achievement-catalog",

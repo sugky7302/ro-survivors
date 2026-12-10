@@ -1,5 +1,10 @@
 {
   "armory": {
+    "collectionEquipment": "收藏裝備",
+    "collectionCards": "收藏卡片",
+    "collectionOffer": "第 1 階普通品質裝備與卡片，可用卡普拉點數購買。",
+    "searchCollection": "搜尋收藏商品",
+    "noCollectionOffers": "找不到符合條件的收藏商品。",
     "noCompatibleWeapon": "我這裡沒有 {who} 能用的武器。",
     "purchaseSuccess": "你用 {price} 買了 {what}，已放進 {who} 的物品欄。",
     "replacementOffer": "賣掉了一開始的武器嗎？我可以用 {price} 幫 {who} 再打一把一模一樣的。",

@@ -31,6 +31,7 @@ function createDialog(
   });
   const fixture = TestBed.createComponent(FestivalDialogComponent);
   fixture.componentRef.setInput('stash', normalizeAccountStash({ materials }));
+  fixture.componentRef.setInput('gearScore', 500);
   fixture.componentRef.setInput('cosmetics', { owned: [...owned], worn: {} } satisfies CosmeticCollection);
   fixture.detectChanges();
   return { fixture, component: fixture.componentInstance, storage };
@@ -39,6 +40,19 @@ function createDialog(
 afterEach(() => sessionStorage.clear());
 
 describe('FestivalDialogComponent', () => {
+  it('裝備分數不足時鎖住出發但保留祭典操作', () => {
+    const { fixture, component } = createDialog({ [FESTIVAL_INCENSE_ID]: 1 });
+    const play = vi.fn();
+    component.playFestival.subscribe(play);
+    fixture.componentRef.setInput('gearScore', 499);
+    fixture.detectChanges();
+    component.onPlayFestival();
+    expect(play).not.toHaveBeenCalled();
+    fixture.componentRef.setInput('gearScore', 500);
+    fixture.detectChanges();
+    component.onPlayFestival();
+    expect(play).toHaveBeenCalledWith({ stageId: 'louyang', useIncense: false });
+  });
   it('可離線操作扭蛋／收藏／香火三分頁，抽獎寫入本機紀錄並顯示停格捲軸', () => {
     const fetchSpy = vi.spyOn(globalThis, 'fetch');
     const { fixture, component, storage } = createDialog({

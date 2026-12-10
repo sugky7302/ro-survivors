@@ -25,6 +25,7 @@ export type WikiSectionId =
   | 'progress'
   | 'gear'
   | 'equip'
+  | 'collection'
   | 'cards'
   | 'jewels'
   | 'stages'
@@ -122,6 +123,7 @@ export const WIKI_SECTIONS: readonly WikiSectionMeta[] = [
   },
   { id: 'gear', titleKey: 'wiki.guide.gearRefine', keywords: ["Equipo y refine", 'Refinar', 'gear', 'refine', 'blacksmith', 'ore', '精煉', '鐵匠', '礦石'] },
   { id: 'equip', titleKey: 'wiki.guide.gearBySlot', keywords: ["Equipo por pieza", 'Equipo', 'equip', 'weapon', 'armor', '裝備', '武器', '護甲'] },
+  { id: 'collection', titleKey: 'wiki.guide.collectionEquipment', keywords: ['collection', 'Kafra', '收藏商店', '武器商人'] },
   { id: 'cards', titleKey: 'wiki.guide.cardsBySlot', keywords: ["Cartas por pieza", 'Cartas', 'cards', 'socket', '卡片', '插卡', 'boss'] },
   { id: 'jewels', titleKey: 'wiki.guide.jewels', keywords: ["Gemas", 'Joyero', 'jewels', 'gem', 'dust', '寶石', '珠寶', '粉塵', 'tier 3'] },
   { id: 'stages', titleKey: 'wiki.guide.stages', keywords: ["Stages", 'Expediciones', 'stages', 'mvp', 'boss', 'prontera', 'geffen', '關卡', '遠征'] },

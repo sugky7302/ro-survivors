@@ -4,6 +4,27 @@ import { clearLocalPreviewWorker, isLocalPreviewHost, previewBuildChanged } from
 
 let warmGeneration = 0;
 
+const releasePattern = /^\d+\.\d+\.\d+$/;
+
+/** 讀取由已發布建置標記的版本。舊 worker 沒有標記時維持提示。 */
+function workerRelease(worker: ServiceWorker | null): string | null {
+  if (!worker?.scriptURL) return null;
+  const release = new URL(worker.scriptURL).searchParams.get('release');
+  return release && releasePattern.test(release) ? release : null;
+}
+
+/** 讀取同源建置資訊。離線或中途部署時交由下一次檢查重試。 */
+async function fetchBuildInfo(view: Window, base: URL): Promise<{ readonly version?: unknown; readonly commit?: unknown } | null> {
+  try {
+    const response = await view.fetch(new URL('build-info.json', base), { cache: 'no-store' });
+    if (!response.ok) return null;
+    const info: unknown = await response.json();
+    return typeof info === 'object' && info !== null ? info : null;
+  } catch {
+    return null;
+  }
+}
+
 /** 請離線 worker 預載廣場與關卡地圖。 */
 export function warmAssets(manifest: AssetManifest, mapIds: readonly string[]): void {
   const worker = globalThis.navigator?.serviceWorker;
@@ -47,21 +68,41 @@ export class PwaChannel {
     const worker = view.navigator.serviceWorker;
     if (!worker || !view.isSecureContext) return;
 
+    let initialRelease = workerRelease(worker.controller);
     const prompt = () => {
-      this.available.set(Boolean(this.installed?.waiting && worker.controller && isSafe() && Date.now() >= this.declinedUntil));
+      const waiting = this.installed?.waiting;
+      if (!waiting || !worker.controller || !isSafe() || Date.now() < this.declinedUntil || this.pendingReload) {
+        this.available.set(false);
+        return;
+      }
+      if (initialRelease !== null && initialRelease === workerRelease(waiting)) {
+        this.available.set(false);
+        if (view.location.pathname === base.pathname) {
+          this.pendingReload = true;
+          waiting.postMessage('skip-waiting');
+        }
+      } else {
+        this.available.set(true);
+      }
     };
     this.refreshPrompt = prompt;
     const register = async () => {
       const url = new URL('sw.js', base);
-      const [entry, workerSource] = await Promise.all([
+      const [entry, workerSource, buildInfo] = await Promise.all([
         view.fetch(new URL('index.html', base), { cache: 'no-store' }),
         view.fetch(url, { cache: 'no-store' }),
+        fetchBuildInfo(view, base),
       ]);
       if (!entry.ok || !workerSource.ok) throw new Error('Cannot read the app shell');
       const html = await entry.text();
       if (!/main-[\w-]+\.js/.test(html)) return;
       const version = await view.crypto.subtle.digest('SHA-256', new TextEncoder().encode(html + await workerSource.text()));
       url.searchParams.set('v', Array.from(new Uint8Array(version).slice(0, 12), (value) => value.toString(16).padStart(2, '0')).join(''));
+      const release = buildInfo?.version;
+      if (typeof release === 'string' && releasePattern.test(release)) {
+        if (buildInfo?.commit === commit) initialRelease = release;
+        url.searchParams.set('release', release);
+      }
       const registration = await worker.register(url, { scope: base.href, updateViaCache: 'none' });
       if (this.installed === registration) return;
       this.installed = registration;
@@ -129,16 +170,11 @@ export class PwaChannel {
       if (checking || reloading) return;
       checking = true;
       try {
-        const response = await view.fetch(new URL('build-info.json', base), { cache: 'no-store' });
-        if (response.ok) {
-          const next = previewBuildChanged(commit, await response.json());
-          if (next !== null) {
-            changed = next;
-            refresh();
-          }
+        const next = previewBuildChanged(commit, await fetchBuildInfo(view, base));
+        if (next !== null) {
+          changed = next;
+          refresh();
         }
-      } catch {
-        // 重建期間可能暫時讀不到版本檔。保留已知狀態並等下次輪詢。
       } finally {
         checking = false;
       }

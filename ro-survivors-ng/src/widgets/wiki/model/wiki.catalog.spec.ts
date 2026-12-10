@@ -9,8 +9,9 @@ import {
 } from '../index';
 
 describe('widgets/wiki 目錄、搜尋與計算機純規則', () => {
-  it('包含 20 個單機章節（含 jewels、不含 online）且引用完整實體目錄', () => {
-    expect(WIKI_SECTIONS).toHaveLength(20);
+  it('包含 21 個單機章節，並引用完整實體目錄', () => {
+    expect(WIKI_SECTIONS).toHaveLength(21);
+    expect(WIKI_SECTIONS.some((s) => s.id === 'collection')).toBe(true);
     expect(WIKI_SECTIONS.some((s) => s.id === 'jewels')).toBe(true);
     expect(WIKI_SECTIONS.some((s) => (s.id as string) === 'online')).toBe(false);
     expect(WIKI_DATA_SNAPSHOT.equipmentList).toHaveLength(306);

@@ -9,9 +9,9 @@ import type { CosmeticCollection, CosmeticDefinition } from '../index';
 const empty: CosmeticCollection = { owned: [], worn: {} };
 
 describe('外觀收藏規則', () => {
-  it('完整收錄 216 項外觀與 22 項首領擊殺獎勵', () => {
-    expect(COSMETIC_CATALOG).toHaveLength(216);
-    expect(new Set(COSMETIC_CATALOG.map(({ id }) => id)).size).toBe(216);
+  it('完整收錄 225 項外觀與 22 項首領擊殺獎勵', () => {
+    expect(COSMETIC_CATALOG).toHaveLength(225);
+    expect(new Set(COSMETIC_CATALOG.map(({ id }) => id)).size).toBe(225);
     expect(COSMETIC_CATALOG.filter(({ kills }) => kills)).toHaveLength(22);
     expect(cosmeticDefinition(2270)).toMatchObject({ slot: 'head_low', ball: 0 });
   });
@@ -21,6 +21,7 @@ describe('外觀收藏規則', () => {
     const unlocked = unlockKillCosmetics(empty, { tarou_bite: 100, tarou_plague: 99, tarou_burrow: 1 });
     expect(unlocked.owned).toEqual([19999]);
     expect(unlockLootCosmetics(unlocked, [1104, 1104, 2270, 0]).owned).toEqual([19999, 1104]);
+    expect(unlockLootCosmetics(empty, [1252, 1803]).owned).toEqual([1252, 1803]);
   });
 
   it('依節慶球列出獎勵，並優先選取較低樓層的未取得獎勵', () => {

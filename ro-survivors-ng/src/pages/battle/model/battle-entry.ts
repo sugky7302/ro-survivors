@@ -61,7 +61,7 @@ export function battleConfig(
     achievementProgress: achievements,
     character, stash, stageId,
     difficulty: story || endless ? DEFAULT_DIFFICULTY : difficulty,
-    isStory: story, useIncense, expandedContent,
+    isStory: story, useIncense, expandedContent, standaloneBalanceRules: true,
     pets: parsePetCollection(readProgressValue(storage, PET_STORAGE_KEY)),
     wornCosmetics: wornCosmetics(parseCosmeticCollection(readProgressValue(storage, COSMETICS_STORAGE_KEY)), saved.id),
     ...(endless ? { towerStartFloor: resolvedTowerFloor, towerMaxFloor, towerProgress, towerFloorsMode: towerStartFloor !== undefined } : {}),

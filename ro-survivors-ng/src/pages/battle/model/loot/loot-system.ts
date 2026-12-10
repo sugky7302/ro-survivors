@@ -38,7 +38,7 @@ import {
 } from '@entities/jewel';
 import { FESTIVAL_SNAKE_PET_ID, PET_CATALOG, PET_EGG_DROP_CHANCE } from '@entities/pet';
 import { festivalBallForDefeat } from '@entities/run-session';
-import { PYRAMID_GEAR_SOURCES, type StageTier } from '@entities/stage';
+import { PYRAMID_GEAR_SOURCES, STANDALONE_WEAPON_DROPS, type StageTier } from '@entities/stage';
 
 import {
   BOSS_GEAR_CHANCE_MAX,
@@ -175,6 +175,55 @@ const T3_GEAR_WEIGHTS: readonly number[] = [55, 25, 13, 6.6, 1.5, 0];
 const T3_EASY_KEEP: readonly number[] = [1, 1, 1, 0.7, 0.33, 0.33];
 /** 兩次以上 Tier 3 詞條時開啟聖物的基礎比例，依最低可掉落階級選用。 */
 const T3_RELIC_SHARE: readonly number[] = [0.01, 0.02, 0.03];
+
+/** 擲骰 1.4.0 的裝備品質。一般與 T3 使用各自的品質下限，鄰級權重最多為前一級的 90%。 */
+export function rollStandaloneGearQuality(
+  enemyFloor: RarityIndex, discovery: number, easy: boolean, t3: boolean, checks: number, rng: () => number,
+): RarityIndex {
+  const floor = easy ? enemyFloor : t3 ? enemyFloor + 1 : Math.max(1, enemyFloor);
+  const raw = Math.max(0, discovery);
+  const scaled = raw / (1 + raw);
+  const weights = T3_GEAR_WEIGHTS.map((weight, rank) => rank >= floor ? weight * (1 + scaled) ** rank : 0);
+  const takeFromLowerTiers = (amount: number) => {
+    const available = weights.slice(0, RarityIndex.Legendary).reduce((sum, weight) => sum + weight, 0);
+    if (available <= 0) return;
+    const keep = Math.max(0.01, 1 - amount / available);
+    for (let rank = 0; rank < RarityIndex.Legendary; rank++) weights[rank]! *= keep;
+  };
+
+  if (easy && enemyFloor === RarityIndex.Common) weights[RarityIndex.Common]! *= 0.5;
+  if (!easy && t3) {
+    weights[floor]! *= [1, 0.75, 0.9][enemyFloor] ?? 1;
+    weights[1]! *= 0.385;
+    weights[2]! *= 0.55;
+    if (checks > 0) {
+      const legendaryBonus = weights[RarityIndex.Legendary]! * 0.5 * checks;
+      takeFromLowerTiers(legendaryBonus);
+      weights[RarityIndex.Legendary]! += legendaryBonus;
+      const relic = weights.reduce((sum, weight) => sum + weight, 0)
+        * (T3_RELIC_SHARE[enemyFloor] ?? 0) * checks * (1 + 4 * scaled);
+      takeFromLowerTiers(relic);
+      weights[RarityIndex.Relic] = relic;
+    }
+  }
+  if (easy) {
+    const lost = weights.reduce((sum, weight, rank) => sum + weight * (1 - T3_EASY_KEEP[rank]!), 0);
+    const kept = weights.slice(0, RarityIndex.Epic).reduce((sum, weight) => sum + weight, 0);
+    const lift = kept > 0 ? 1 + lost / kept : 1;
+    for (let rank = 0; rank < weights.length; rank++) {
+      weights[rank]! *= rank < RarityIndex.Epic ? lift : T3_EASY_KEEP[rank]!;
+    }
+  }
+  for (let rank = floor + 1; rank < weights.length; rank++) {
+    weights[rank] = Math.min(weights[rank]!, 0.9 * weights[rank - 1]!);
+  }
+  let rolled = rng() * weights.reduce((sum, weight) => sum + weight, 0);
+  for (let rank = floor; rank < weights.length; rank++) {
+    rolled -= weights[rank]!;
+    if (rolled < 0) return rank as RarityIndex;
+  }
+  return floor as RarityIndex;
+}
 
 /**
  * Tier 3 關卡的裝備品質擲骰（對齊原作 `rollT3GearQuality`，上游 commit `f08d6acb`）。
@@ -356,6 +405,8 @@ export interface MonsterDropInput {
   readonly expandedContent?: boolean;
   /** 缺少或為 false 時沿用原作的高難度飽和規則（首領必掉）。 */
   readonly bossLootRules?: boolean;
+  /** 套用 1.4.0 的單機掉落表、機率及品質權重。 */
+  readonly standaloneBalanceRules?: boolean;
   readonly rng: () => number;
   nextPickupId(): number;
 }
@@ -426,7 +477,8 @@ export function rollMonsterDeathDrops(input: MonsterDropInput): MonsterDropResul
     MONSTER_CARD_DROPS[monster.defId] ??
     (input.expandedContent ? getExpandedMonsterCardDrop(monster.defId) : undefined);
   if (cardId && !suppressSpecialLoot && !(input.isSeason && isBoss)) {
-    const cardRate = (isBoss ? CARD_DROP_RATE_BOSS : CARD_DROP_RATE_MOB) * dropMult;
+    const cardRate = (isBoss ? CARD_DROP_RATE_BOSS : CARD_DROP_RATE_MOB) * dropMult
+      * (input.standaloneBalanceRules && easyMode ? 0.5 : 1);
     if (!(isBoss && easyMode) && rng() < cardRate) {
       pushPickup('card', -14, 4, 0, { itemId: cardId, quality: QUALITY_EPIC });
     }
@@ -466,12 +518,16 @@ export function rollMonsterDeathDrops(input: MonsterDropInput): MonsterDropResul
   if (!suppressSpecialLoot) {
     const t3Loot = stageTier >= TIER3_MODIFIER_MIN_STAGE_TIER;
     const t3Checks = t3Loot ? countTier3Modifiers(difficulty) : 0;
-    const gearTable = MONSTER_GEAR_DROPS[PYRAMID_GEAR_SOURCES[monster.defId] ?? monster.defId] ?? [];
+    const gearSource = PYRAMID_GEAR_SOURCES[monster.defId] ?? monster.defId;
+    const originalGear = MONSTER_GEAR_DROPS[gearSource] ?? [];
+    const additions = input.standaloneBalanceRules ? STANDALONE_WEAPON_DROPS[gearSource] ?? [] : [];
+    const gearTable = additions.length > 0 ? [...originalGear, ...additions] : originalGear;
     const minQuality = isMvp ? QUALITY_RARE : isBoss ? QUALITY_UNCOMMON : 0;
+    const rollRate = dropMult * (input.standaloneBalanceRules && !isBoss ? 2 : 1);
     const rates = gearTable.map((entry) => {
       const def = getEquipmentById(entry.id);
       const isWeaponOrMagic = Boolean(def?.base?.atk || def?.base?.matk);
-      return Math.min(1, gearDropRate(entry.rate, isBoss, isWeaponOrMagic) * dropMult);
+      return Math.min(1, gearDropRate(entry.rate, isBoss, isWeaponOrMagic) * rollRate);
     });
     // 首領保留難度加成，但整組裝備只擲一次並限制在 90%，不讓難度倍率飽和成必掉
     // （使用者 2026-12-09：「首領不是必掉裝備」）。舊續玩與舊重播沿用原作逐件擲骰。
@@ -479,7 +535,9 @@ export function rollMonsterDeathDrops(input: MonsterDropInput): MonsterDropResul
       ? Math.min(BOSS_GEAR_CHANCE_MAX, 1 - rates.reduce((miss, rate) => miss * (1 - rate), 1))
       : 0;
     const dropGear = (entry: { readonly id: number }): void => {
-      const quality = t3Loot
+      const quality = input.standaloneBalanceRules
+        ? rollStandaloneGearQuality(minQuality, input.discovery, easyMode, t3Loot, t3Checks, rng)
+        : t3Loot
         ? rollT3GearQuality(minQuality, input.discovery, easyMode, t3Checks, rng)
         : rollQualityIndex(minQuality, input.discovery, easyMode, rng);
       pushPickup('gear', (rng() - 0.5) * 70, 10 + rng() * 20, 0, {
@@ -503,7 +561,7 @@ export function rollMonsterDeathDrops(input: MonsterDropInput): MonsterDropResul
       for (const entry of gearTable) {
         const def = getEquipmentById(entry.id);
         const isWeaponOrMagic = Boolean(def?.base?.atk || def?.base?.matk);
-        const chance = gearDropRate(entry.rate, isBoss, isWeaponOrMagic) * dropMult;
+        const chance = gearDropRate(entry.rate, isBoss, isWeaponOrMagic) * rollRate;
         if (rng() < chance) {
           dropGear(entry);
           if (isBoss) break;

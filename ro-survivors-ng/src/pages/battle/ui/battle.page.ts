@@ -159,6 +159,7 @@ interface BattleShortcutView {
   readonly speed: DifficultyPace;
   readonly autoPick: boolean;
   readonly autoChest: boolean;
+  readonly autoDeity: boolean;
   readonly dead: boolean;
 }
 /** HUD 更新間隔（ms）。原作每幀比對後更新 DOM；這裡以 10 Hz 節流 signals。 */
@@ -317,6 +318,7 @@ export function bindBattleSceneTranslator(
             (focus)="focusPicker($event)"
             (autoSelectSkills)="autoSelectSkills()"
             (autoSelectChests)="autoSelectChests()"
+            (autoSelectDeity)="autoSelectDeity(true)"
             (deitySlot)="pickDeity()"
           />
         </div>
@@ -502,13 +504,14 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   protected readonly towerSpeed = signal<TowerSpeed>(1);
   protected readonly shortcutView = signal<BattleShortcutView | null>(null, {
     equal: (a, b) => a?.speed === b?.speed && a?.autoPick === b?.autoPick
-      && a?.autoChest === b?.autoChest && a?.dead === b?.dead,
+      && a?.autoChest === b?.autoChest && a?.autoDeity === b?.autoDeity && a?.dead === b?.dead,
   });
   private readonly compactDrops = signal(false);
   protected readonly shortcutToggles = computed(() => ({
     compact: this.compactDrops(),
     autoPick: this.shortcutView()?.autoPick ?? false,
     autoChest: this.shortcutView()?.autoChest ?? false,
+    autoDeity: this.shortcutView()?.autoDeity ?? false,
   }));
   protected readonly activeReplay = signal<LocalTowerReplay | null>(null);
   protected readonly replayTick = signal(0);
@@ -811,6 +814,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         chestRerollRules: replay.chestRerollRules === 1,
         deityCombatRules: replay.deityCombatRules === 1,
         bossLootRules: replay.bossLootRules === 1,
+        standaloneBalanceRules: replay.standaloneBalanceRules === 1,
         affixPoolRules: replay.affixPoolRules === 1 || replay.affixPoolRules === 2 ? replay.affixPoolRules : false,
         affixTierRules: replay.affixTierRules === 1,
         skillLevelAffixRules: replay.skillLevelAffixRules === 1,
@@ -1370,7 +1374,8 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     if (!state) return;
     this.phase.set(state.phase);
     this.shortcutView.set(!state.endless && !this.story && !state.summary && !this.activeReplay()
-      ? { speed: state.difficulty.pace ?? 1, autoPick: !!state.autoPick, autoChest: !!state.autoChest, dead: state.player.dead }
+      ? { speed: state.difficulty.pace ?? 1, autoPick: !!state.autoPick, autoChest: !!state.autoChest,
+          autoDeity: !!state.autoDeity, dead: state.player.dead }
       : null);
     this.picker.set(this.activeReplay() ? null : state.pendingPicker);
     this.endlessView.set(state.endless ?? null);
@@ -2286,6 +2291,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         break;
       case 'autoPick': this.autoSelectSkills(!shortcuts.autoPick); break;
       case 'autoChest': this.autoSelectChests(!shortcuts.autoChest); break;
+      case 'autoDeity': this.autoSelectDeity(!shortcuts.autoDeity); break;
     }
   }
 
@@ -2301,6 +2307,14 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   protected autoSelectChests(value = true): void {
     if (!this.simulator) return;
     this.state = this.simulator.setAutoSelectChests(value);
+    this.syncState();
+    this.checkpoint();
+  }
+
+  /** 切換本局的神祇自動選擇並保存續玩快照。 */
+  protected autoSelectDeity(value: boolean): void {
+    if (!this.simulator) return;
+    this.state = this.simulator.setAutoSelectDeity(value);
     this.syncState();
     this.checkpoint();
   }
@@ -2498,6 +2512,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
           ...(this.state?.chestRerollRules && { chestRerollRules: 1 as const }),
           ...(this.state?.deityCombatRules && { deityCombatRules: 1 as const }),
           ...(this.state?.bossLootRules && { bossLootRules: 1 as const }),
+          ...(this.state?.standaloneBalanceRules && { standaloneBalanceRules: 1 as const }),
           ...(this.state?.skillLevelAffixRules && { skillLevelAffixRules: 1 as const }),
           ...(this.state?.affixPoolRules && {
             affixPoolRules: this.state.affixPoolRules,

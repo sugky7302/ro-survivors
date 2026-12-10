@@ -5,16 +5,20 @@
 
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
 import type { AccountStash } from '@entities/account-stash';
+import { getCardById } from '@entities/card';
 import type { Character } from '@entities/character';
 import { formatItemDisplayName } from '@entities/item';
-import { AssetManifestService } from '@shared/lib/assets';
+import { AssetManifestService, resolveManifestCardImageUrl } from '@shared/lib/assets';
 import { TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { RoGearIconComponent, RoButtonDirective, RoWindowComponent } from '@shared/ui';
 import {
   ARMORY_WEAPON_PRICE,
   buyArmoryStarterWeapon,
+  buyCollectionOffer,
   countOwnedStarterWeapon,
+  listCollectionOffers,
   listArmoryWeaponsForCharacter,
+  type CollectionOffer,
 } from '../model/armory.rules';
 
 export interface ArmoryPurchaseEvent {
@@ -36,7 +40,43 @@ export interface ArmoryPurchaseEvent {
       (closed)="closed.emit()"
     >
       <div class="armory-body">
-        @if (weapons().length > 0) {
+        <div class="armory-tabs" role="group" [attr.aria-label]="'npc.names.armory' | translate">
+          @for (tab of tabs; track tab.id) {
+            <button roButton type="button" [attr.aria-pressed]="activeTab() === tab.id"
+              [variant]="activeTab() === tab.id ? 'primary' : 'default'" (click)="selectTab(tab.id)">
+              {{ tab.label | translate }}
+            </button>
+          }
+        </div>
+        @if (activeTab() !== 'starter') {
+          <p class="armory-intro">{{ 'npc.armory.collectionOffer' | translate }}</p>
+          <input type="search" [placeholder]="'npc.armory.searchCollection' | translate"
+            [attr.aria-label]="'npc.armory.searchCollection' | translate"
+            [value]="query()" (input)="query.set($any($event.target).value)" />
+          <div class="armory-list">
+            @for (offer of collectionOffers(); track offer.id) {
+              <div class="armory-row" [attr.data-collection-id]="offer.id">
+                @if (offer.kind === 'gear') {
+                  <ro-gear-icon class="armory-icon" [itemId]="offer.id" />
+                } @else if (cardImage(offer.id); as image) {
+                  <img [src]="image" width="32" height="38" alt="" loading="lazy" />
+                } @else {
+                  <span></span>
+                }
+                <b class="armory-info">{{ offerName(offer) }}</b>
+                <span class="armory-qty">
+                  {{ 'npc.inventory.ownedAmount' | translate: { n: collectionOwned(offer) } }}
+                </span>
+                <button roButton type="button" class="armory-buy-btn" [disabled]="stash().kafra < offer.price"
+                  (click)="buyCollection(offer)">
+                  {{ offer.price }} {{ 'npc.currency.kafra' | translate }}
+                </button>
+              </div>
+            } @empty {
+              <p class="armory-intro">{{ 'npc.armory.noCollectionOffers' | translate }}</p>
+            }
+          </div>
+        } @else if (weapons().length > 0) {
           @let shortKafra = stash().kafra < price;
           <p class="armory-intro">
             {{
@@ -77,11 +117,11 @@ export interface ArmoryPurchaseEvent {
           </p>
         }
 
-        @if (lastPurchasedItemId(); as boughtId) {
+        @if (lastPurchase(); as bought) {
           <p class="armory-feedback" role="status">
             {{
               'npc.armory.purchaseSuccess'
-                | translate: { what: weaponName(boughtId), price: formattedPrice(), who: character().name }
+                | translate: { what: bought.name, price: bought.price, who: character().name }
             }}
           </p>
         }
@@ -110,10 +150,17 @@ export interface ArmoryPurchaseEvent {
         margin: 0;
         line-height: 1.5;
       }
+      .armory-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
       .armory-list {
         display: flex;
         flex-direction: column;
         gap: 8px;
+        max-height: 50dvh;
+        overflow-y: auto;
       }
       .armory-row {
         display: grid;
@@ -173,7 +220,21 @@ export class ArmoryDialogComponent {
   private readonly assets = inject(AssetManifestService);
 
   protected readonly price = ARMORY_WEAPON_PRICE;
-  protected readonly lastPurchasedItemId = signal<number | null>(null);
+  protected readonly lastPurchase = signal<{ readonly name: string; readonly price: string } | null>(null);
+  protected readonly tabs = [
+    { id: 'starter', label: 'npc.armory.startingWeapon' },
+    { id: 'gear', label: 'npc.armory.collectionEquipment' },
+    { id: 'card', label: 'npc.armory.collectionCards' },
+  ] as const;
+  protected readonly activeTab = signal<'starter' | CollectionOffer['kind']>('starter');
+  protected readonly query = signal('');
+  protected readonly collectionOffers = computed(() => {
+    const kind = this.activeTab();
+    if (kind === 'starter') return [];
+    const query = this.query().trim().toLocaleLowerCase();
+    return listCollectionOffers(this.character(), kind)
+      .filter((offer) => this.offerName(offer).toLocaleLowerCase().includes(query) || String(offer.id) === query);
+  });
   protected readonly weapons = computed(() => listArmoryWeaponsForCharacter(this.character()));
   protected readonly formattedPrice = computed(
     () => `${ARMORY_WEAPON_PRICE} ${this.i18n.translate('npc.currency.kafra')}`,
@@ -187,6 +248,39 @@ export class ArmoryDialogComponent {
     return formatItemDisplayName({ itemId }, (key) => this.i18n.translate(key), this.i18n.locale());
   }
 
+  /** 返回收藏商品名稱供畫面和搜尋使用。 */
+  protected offerName(offer: CollectionOffer): string {
+    if (offer.kind === 'gear') return this.weaponName(offer.id);
+    const card = getCardById(offer.id);
+    return card ? this.i18n.translate(card.englishName ?? card.name) : String(offer.id);
+  }
+
+  /** 讀取卡片索引的縮圖路徑。 */
+  protected cardImage(id: number): string | null {
+    const manifest = this.assets.manifest();
+    return manifest ? resolveManifestCardImageUrl(manifest, id, this.assets.base()) : null;
+  }
+
+  /** 切換商品類型並清除上一類型的搜尋與回饋。 */
+  protected selectTab(tab: 'starter' | CollectionOffer['kind']): void {
+    this.activeTab.set(tab);
+    this.query.set('');
+    this.lastPurchase.set(null);
+  }
+
+  /** 計算帳號倉庫持有的同種收藏商品。 */
+  protected collectionOwned(offer: CollectionOffer): number {
+    return offer.kind === 'card' ? this.stash().cards[offer.id] ?? 0
+      : this.stash().inventory.filter(({ itemId }) => itemId === offer.id).length;
+  }
+
+  /** 由廣場保存完成扣款及入庫的同一份結果。 */
+  protected buyCollection(offer: CollectionOffer): void {
+    const stash = buyCollectionOffer(this.stash(), this.character(), offer);
+    if (!stash) return;
+    this.lastPurchase.set({ name: this.offerName(offer), price: `${offer.price} ${this.i18n.translate('npc.currency.kafra')}` });
+    this.purchased.emit({ stash, itemId: offer.id });
+  }
 
   protected ownedCount(itemId: number): number {
     return countOwnedStarterWeapon(this.stash(), this.character().id, itemId);
@@ -195,7 +289,7 @@ export class ArmoryDialogComponent {
   protected buy(itemId: number): void {
     const result = buyArmoryStarterWeapon(this.stash(), this.character(), itemId);
     if (!result.ok) return;
-    this.lastPurchasedItemId.set(itemId);
+    this.lastPurchase.set({ name: this.weaponName(itemId), price: this.formattedPrice() });
     this.purchased.emit({ stash: result.stash, itemId });
   }
 }

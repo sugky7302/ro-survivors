@@ -4,7 +4,7 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattleRunControls = Pick<BattleSimulationContext,
-  | 'autoSelectChests' | 'autoSelectSkills' | 'difficulty' | 'events' | 'finishBattle' | 'getState'
+  | 'autoSelectChests' | 'autoSelectDeity' | 'autoSelectSkills' | 'difficulty' | 'events' | 'finishBattle' | 'getState'
   | 'phase' | 'resolveAutomaticPicker' | 'summary'
 >;
 
@@ -29,6 +29,13 @@ export function setAutoSelectSkills(this: BattleRunControls, value: boolean): Ba
 /** 啟用後，自動選取相容的寶箱獎勵，保留需要替換的寶箱選單。 */
 export function setAutoSelectChests(this: BattleRunControls, value: boolean): BattleState {
   this.autoSelectChests = value;
+  if (value) this.resolveAutomaticPicker();
+  return this.getState();
+}
+
+/** 依原作使用獨立開關，自動選擇已出現或待選的神祇。 */
+export function setAutoSelectDeity(this: BattleRunControls, value: boolean): BattleState {
+  this.autoSelectDeity = value;
   if (value) this.resolveAutomaticPicker();
   return this.getState();
 }

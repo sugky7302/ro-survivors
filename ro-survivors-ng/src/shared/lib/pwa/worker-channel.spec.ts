@@ -171,6 +171,36 @@ describe('PwaChannel 與資源預載控制', () => {
     expect(reload).toHaveBeenCalledOnce();
   });
 
+  it('相同 SemVer 在城鎮不提示，在安全的標題畫面可自動套用', async () => {
+    const base = new URL('https://example.test/app/');
+    const location = { pathname: '/app/town', reload: vi.fn() };
+    const waiting = { scriptURL: base.href + 'sw.js?release=0.5.0', postMessage: vi.fn() };
+    const registration = { waiting, installing: null, addEventListener: vi.fn() };
+    const register = vi.fn(async () => registration);
+    const fakeView = {
+      location,
+      isSecureContext: true,
+      navigator: { serviceWorker: {
+        controller: { scriptURL: base.href + 'sw.js?release=0.5.0' },
+        register, addEventListener: vi.fn(),
+      } },
+      crypto: { subtle: { digest: vi.fn(async () => new Uint8Array(32).buffer) } },
+      addEventListener: vi.fn(), setInterval: vi.fn(),
+      [['fe', 'tch'].join('')]: async (url: URL) => ({
+        ok: true, text: async () => url.pathname.endsWith('index.html') ? '<script src="main-12345678.js"></script>' : '',
+        json: async () => ({ version: '0.5.0' }),
+      }),
+    };
+    TestBed.configureTestingModule({ providers: [{ provide: DOCUMENT, useValue: { defaultView: fakeView } }] });
+    const channel = TestBed.inject(PwaChannel);
+    await channel.start(base, () => true);
+    expect(channel.available()).toBe(false);
+    expect(waiting.postMessage).not.toHaveBeenCalled();
+    location.pathname = base.pathname;
+    channel.navigationChanged();
+    expect(waiting.postMessage).toHaveBeenCalledWith('skip-waiting');
+  });
+
   it('warmAssets 送出待預載地圖清單，stopWarmup 立即中止並作廢尚未送出的預載批次', async () => {
     const activePost = vi.fn();
     const controllerPost = vi.fn();

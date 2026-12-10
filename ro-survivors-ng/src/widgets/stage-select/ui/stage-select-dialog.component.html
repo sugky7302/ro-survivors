@@ -18,7 +18,7 @@
             @if (row.stage.expanded) { <small class="stg-expanded">{{ 'stage.selector.expanded' | translate }}</small> }
             <small>{{ bossType(true) }} {{ monsterName(row.stage.mvp.id) }}</small>
           </span>
-          <span class="stg-lv">{{ 'stage.selector.lvN' | translate: { n: row.stage.levels } }}</span>
+          <span class="stg-lv">{{ 'stage.selector.lvN' | translate: { n: row.stage.id === 'louyang' ? festivalLevel : row.stage.levels } }}</span>
           <span class="stg-state">{{ stateKey(row) | translate }}</span>
           @if (row.isNew) { <span class="stg-new">{{ 'stage.selector.new' | translate }}</span> }
         </button>
@@ -33,7 +33,7 @@
           <img class="banner-art" [src]="bannerUrl(stage.id)" alt="" (error)="onBannerError($event)" />
         }
         <div class="banner-badges">
-          <span class="stg-banner-lv">{{ 'stage.selector.lvN' | translate: { n: row.stage.levels } }}</span>
+          <span class="stg-banner-lv">{{ 'stage.selector.lvN' | translate: { n: row.stage.id === 'louyang' ? festivalLevel : row.stage.levels } }}</span>
           <span class="stg-state" [class.stg-state-locked]="!row.unlock.unlocked">{{ stateKey(row) | translate }}</span>
         </div>
         <ro-sprite-preview class="stg-banner-mvp" [sprite]="monsterSprite(row.stage.mvp.id)" [width]="144" [height]="166" />

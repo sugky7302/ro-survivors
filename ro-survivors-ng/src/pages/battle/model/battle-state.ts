@@ -1020,6 +1020,8 @@ export interface BattleState {
   readonly soulChargeAgeMs?: number;
   /** 本局套用「首領不是必掉裝備」的機率上限。舊快照與舊重播省略。 */
   readonly bossLootRules?: true;
+  /** 本局使用 1.4.0 的單機平衡與掉落規則。 */
+  readonly standaloneBalanceRules?: true;
   /** 本局使用部位詞綴。未設定時沿用舊池。 */
   readonly affixPoolRules?: 1 | 2;
   /** 本局一般掉落使用 T1～T7 詞綴階級；舊續玩與舊重播為 false。 */
@@ -1033,6 +1035,7 @@ export interface BattleState {
   readonly difficulty: DifficultyConfig;
   readonly autoPick?: boolean;
   readonly autoChest?: boolean;
+  readonly autoDeity?: boolean;
   readonly mapBounds: BattleMapBounds;
   readonly player: BattlePlayerState;
   readonly pet?: BattlePetState;
@@ -1148,6 +1151,8 @@ export interface BattleInitConfig {
   readonly deityCombatRules?: boolean;
   /** 舊續玩與舊重播指定 false，沿用原作首領必掉的高難度飽和規則。 */
   readonly bossLootRules?: boolean;
+  /** 由新局啟用，續玩與重播依各自保存的旗標。 */
+  readonly standaloneBalanceRules?: boolean;
   /** 新局預設啟用部位詞綴，續玩及重播傳入錄製版本。 */
   readonly affixPoolRules?: 1 | 2 | boolean;
   readonly affixTierRules?: boolean;
@@ -1244,6 +1249,8 @@ export interface BattleSimulator {
   setAutoSelectSkills(value: boolean): BattleState;
   /** 原作 autoChest：自動寶箱。 */
   setAutoSelectChests(value: boolean): BattleState;
+  /** 啟用或停止獨立的神祇自動選擇。 */
+  setAutoSelectDeity(value: boolean): BattleState;
   /** 手動開啟累積升級（Bank）選單 */
   openBankedPicker(): BattleState;
   /** 手動開啟 Lv 20 技能 Deity 進化選單（對齊 `Co.openSkillDeity()`） */

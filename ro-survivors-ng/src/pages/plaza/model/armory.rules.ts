@@ -6,8 +6,11 @@
 
 import type { AccountStash, GearInstance } from '@entities/account-stash';
 import type { Character } from '@entities/character';
-import { getEquipmentById, GearSlotKind, type EquipmentDefinition } from '@entities/item';
+import { getCardById } from '@entities/card';
+import { COLLECTION_EQUIPMENT_IDS, computeItemSellPrice, getCardSlotCount,
+  getEquipmentById, GearSlotKind, type EquipmentDefinition } from '@entities/item';
 import { getJobLineage } from '@entities/talent';
+import { shopCardPrice } from '@features/npc-shop';
 
 /** 原作 `k_`（@56559）：武器商販售的 7 把新手武器 ID 清單。 */
 export const ARMORY_STARTER_WEAPON_IDS = [1101, 1601, 1701, 1501, 1201, 1301, 13101] as const;
@@ -23,6 +26,16 @@ export type ArmoryPurchaseResult =
   | { readonly ok: true; readonly stash: AccountStash; readonly item: GearInstance }
   | { readonly ok: false; readonly reason: ArmoryPurchaseError };
 
+const collectionCards = [4003, 4007, 4085, 4143, 4144];
+
+/** 收藏商店對當前角色提供的商品與成交價格。 */
+export interface CollectionOffer {
+  readonly kind: 'gear' | 'card';
+  readonly id: number;
+  readonly price: number;
+}
+
+/** 建立新裝備識別碼。 */
 function makeStarterWeaponUid(): string {
   return `arm_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
 }
@@ -32,7 +45,11 @@ export function canCharacterEquipStarterWeapon(
   character: Pick<Character, 'job' | 'promotion' | 'look'>,
   def: EquipmentDefinition | undefined,
 ): boolean {
-  if (!def || def.slot !== GearSlotKind.Weapon) return false;
+  return def?.slot === GearSlotKind.Weapon && canCharacterUseArmoryGear(character, def);
+}
+
+/** 判定角色的性別與一、二轉職業血統是否符合購買條件。 */
+function canCharacterUseArmoryGear(character: Pick<Character, 'job' | 'promotion' | 'look'>, def: EquipmentDefinition): boolean {
   const requiredGender = (def as { readonly gender?: 'm' | 'f' }).gender;
   if (requiredGender && requiredGender !== character.look.gender) return false;
   if (!def.jobs || def.jobs.length === 0) return true;
@@ -41,6 +58,45 @@ export function canCharacterEquipStarterWeapon(
     for (const jobId of getJobLineage(character.promotion)) lineage.add(jobId);
   }
   return def.jobs.some((jobId) => lineage.has(jobId));
+}
+
+/** 建立普通品質的可交易收藏裝備，以現有插槽規則決定卡槽數。 */
+function collectionGear(id: number): Pick<GearInstance, 'itemId' | 'quality' | 'tier' | 'affixes' | 'isNew' | 'affixPoolRules' | 'cards'> {
+  return {
+    itemId: id, quality: 0, tier: 1, affixes: [], isNew: true, affixPoolRules: 2,
+    cards: Array.from({ length: getCardSlotCount(id, 0) }, () => null),
+  };
+}
+
+/** 列出具完整定義且可購買的收藏裝備及卡片。價格依回收價格計算。 */
+export function listCollectionOffers(
+  character: Pick<Character, 'job' | 'promotion' | 'look'>, kind: CollectionOffer['kind'],
+): readonly CollectionOffer[] {
+  if (kind === 'card') {
+    return collectionCards.filter((id) => Boolean(getCardById(id)))
+      .map((id) => ({ kind, id, price: Math.max(60, 2 * shopCardPrice(id)) }));
+  }
+  return COLLECTION_EQUIPMENT_IDS.flatMap((id) => {
+    const def = getEquipmentById(id);
+    return !def || def.starter || !canCharacterUseArmoryGear(character, def)
+      ? [] : [{ kind, id, price: Math.max(60, 5 * computeItemSellPrice(collectionGear(id))) }];
+  });
+}
+
+/** 重新核對可購買的品項與點數，以單份倉庫更新交付收藏商品。 */
+export function buyCollectionOffer(
+  stash: AccountStash, character: Pick<Character, 'job' | 'promotion' | 'look'>, offer: CollectionOffer,
+): AccountStash | null {
+  const current = listCollectionOffers(character, offer.kind).find(({ id }) => id === offer.id);
+  if (!current || current.price !== offer.price || stash.kafra < current.price) return null;
+  const kafra = stash.kafra - current.price;
+  if (offer.kind === 'card') {
+    const count = (stash.cards[offer.id] ?? 0) + 1;
+    return Number.isSafeInteger(count) ? { ...stash, kafra, cards: { ...stash.cards, [offer.id]: count } } : null;
+  }
+  const uid = makeStarterWeaponUid();
+  if (stash.inventory.some((item) => item.uid === uid)) return null;
+  return { ...stash, kafra, inventory: [...stash.inventory, { ...collectionGear(offer.id), uid }] };
 }
 
 /** 列出目前角色可在武器商補購的新手武器清單（維持原作 `k_` 順序）。 */

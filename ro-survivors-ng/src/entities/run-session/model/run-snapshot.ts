@@ -132,6 +132,10 @@ export interface RunSnapshotV1 {
   readonly pyramidModifiers?: JsonRecord;
   readonly closeAt?: number;
   readonly autoChest?: 1;
+  /** 本局啟用自動選擇神祇，省略時由玩家選擇。 */
+  readonly autoDeity?: 1;
+  /** 遊戲 1.4.0 的單機平衡版本。舊續玩省略。 */
+  readonly standaloneBalanceRules?: 1;
   readonly banked?: readonly unknown[];
   readonly hp?: number;
   readonly zeny?: number;
@@ -222,6 +226,8 @@ export function isRunSnapshotV1(value: unknown, isStage: (id: string) => boolean
   if (value['chestRerollRules'] !== undefined && value['chestRerollRules'] !== 1) return false;
   if (value['affixLoadout'] !== undefined && !isLoadoutRecord(value['affixLoadout'])) return false;
   if (value['bossLootRules'] !== undefined && value['bossLootRules'] !== 1) return false;
+  if (value['standaloneBalanceRules'] !== undefined && value['standaloneBalanceRules'] !== 1) return false;
+  if (value['autoDeity'] !== undefined && value['autoDeity'] !== 1) return false;
   if (value['affixTierRules'] !== undefined && value['affixTierRules'] !== 1) return false;
   if (value['zeroDamageSkillRules'] !== undefined && value['zeroDamageSkillRules'] !== 1) return false;
   if (value['deadTargetMultiHitRules'] !== undefined && value['deadTargetMultiHitRules'] !== 1) return false;

@@ -1,6 +1,6 @@
 {
   "$schema": "./cosmetic-catalog.schema.json",
-  "$source": "soul_linker-JI7_ZzFw.js 的 zf、_P、DX、ef 及節慶與塔樓掉落。",
+  "$source": "soul_linker-JI7_ZzFw.js 的 zf、_P、DX、ef 及節慶與塔樓掉落。 新增拳套與拳刃來源為 1.4.0 standalone-weapon-drops.js。",
   "catalog": {
     "COSMETIC_DEFINITIONS": [
       {
@@ -1771,6 +1771,88 @@
           "penomena"
         ],
         "nameKey": "equipment.420225.wardrobeName"
+      },
+      {
+        "id": 1252,
+        "slot": "weapon",
+        "drop": [
+          "thief_bug_female"
+        ],
+        "wtype": "카타르",
+        "nameKey": "equipment.1252.assetName"
+      },
+      {
+        "id": 1254,
+        "slot": "weapon",
+        "drop": [
+          "wolf",
+          "kobold"
+        ],
+        "wtype": "카타르",
+        "nameKey": "equipment.1254.assetName"
+      },
+      {
+        "id": 1256,
+        "slot": "weapon",
+        "drop": [
+          "marse"
+        ],
+        "wtype": "카타르",
+        "nameKey": "equipment.1256.assetName"
+      },
+      {
+        "id": 1262,
+        "slot": "weapon",
+        "drop": [
+          "osiris"
+        ],
+        "wtype": "카타르",
+        "nameKey": "equipment.1262.assetName"
+      },
+      {
+        "id": 1803,
+        "slot": "weapon",
+        "drop": [
+          "drainliar"
+        ],
+        "wtype": "너클",
+        "nameKey": "equipment.1803.assetName"
+      },
+      {
+        "id": 1805,
+        "slot": "weapon",
+        "drop": [
+          "merman"
+        ],
+        "wtype": "너클",
+        "nameKey": "equipment.1805.assetName"
+      },
+      {
+        "id": 1809,
+        "slot": "weapon",
+        "drop": [
+          "munak"
+        ],
+        "wtype": "너클",
+        "nameKey": "equipment.1809.assetName"
+      },
+      {
+        "id": 1812,
+        "slot": "weapon",
+        "drop": [
+          "moonlight"
+        ],
+        "wtype": "너클",
+        "nameKey": "equipment.1812.assetName"
+      },
+      {
+        "id": 1813,
+        "slot": "weapon",
+        "drop": [
+          "goblin_king"
+        ],
+        "wtype": "너클",
+        "nameKey": "equipment.1813.assetName"
       }
     ]
   }

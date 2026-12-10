@@ -35,6 +35,7 @@ import {
 } from '@entities/monster';
 import {
   listStages,
+  FESTIVAL_RECOMMENDED_LEVEL,
   stageTranslationKey,
   getStageEncounters,
   evaluateStageUnlock,
@@ -129,6 +130,7 @@ export class StageSelectDialogComponent {
   private readonly expandedContent = inject(ExpandedContentSetting);
   readonly seenStages = signal<readonly string[]>([]);
   readonly difficulty = signal<DifficultyConfig>({ ...DEFAULT_DIFFICULTY, pace: 1, bank: 0, easy: 0 });
+  protected readonly festivalLevel = `${FESTIVAL_RECOMMENDED_LEVEL}+`;
   /** 目前顯示的怪物提示。 */
   protected readonly monsterTooltip = signal<MonsterTooltip | null>(null);
   /** 怪物提示容器，繪製後用於定位。 */

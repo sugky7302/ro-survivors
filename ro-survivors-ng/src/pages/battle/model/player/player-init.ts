@@ -98,6 +98,8 @@ import { TALENT_EFFECT_DETAILS } from '../talent-effects';
 
 /** 內建戰鬥衍生倍率（含職階威力曲線、基礎普攻跳階與二轉係數，供 damage-pipeline 使用） */
 export interface BattleDerivedPower {
+  /** 新局技能採用上游 1.4.0 戰鬥平衡。 */
+  readonly standaloneBalanceRules?: boolean;
   readonly powerMelee: number;
   readonly powerRanged: number;
   readonly powerMagic: number;
@@ -164,6 +166,8 @@ export interface ComputedBattleStats {
 
 /** 單次屬性重算輸入參數 */
 export interface ComputeStatsInput {
+  /** 啟用新版技能威力及成長。 */
+  readonly standaloneBalanceRules?: boolean;
   /** 套用新版戰鬥的一階暴擊基礎值。 */
   readonly overflowRules?: boolean;
   /** 一般出征採用 S2 技能池時才合成新二轉節點。 */
@@ -1016,7 +1020,7 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
   const jumpHybrid =
     powerCurve(stats.atkRanged + stats.matk, jobRank) / powerCurve(stats.atkRanged + stats.matk, 1);
 
-  const jobSkillScale = JOB_SKILL_POWER_SCALE[activeJobId] ?? 1;
+  const jobSkillScale = input.standaloneBalanceRules ? 1 : JOB_SKILL_POWER_SCALE[activeJobId] ?? 1;
   const skillMelee =
     jobSkillScale === 1 ? 1 : powerCurve(stats.atk, jobRank, jobSkillScale) / powerMelee;
   const skillRanged =
@@ -1130,6 +1134,7 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
   };
 
   const derived: BattleDerivedPower = {
+    ...(input.standaloneBalanceRules && { standaloneBalanceRules: true }),
     powerMelee,
     powerRanged,
     powerMagic,

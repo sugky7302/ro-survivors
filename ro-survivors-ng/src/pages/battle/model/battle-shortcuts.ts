@@ -4,7 +4,7 @@ import type { StoragePort } from '@shared/lib/storage';
 const COMPACT_DROPS_KEY = 'ro-survivors:battle-compact-drops';
 
 /** 由快捷面板切換的三種開關。 */
-export type BattleShortcutToggle = 'compact' | 'autoPick' | 'autoChest';
+export type BattleShortcutToggle = 'compact' | 'autoPick' | 'autoChest' | 'autoDeity';
 
 /** 依原作順序循環單機戰鬥的三種倍速。 */
 export function nextBattleSpeed(speed: DifficultyPace): DifficultyPace {

@@ -18,6 +18,7 @@ import {
   setBattleSpeed,
   setAutoSelectSkills,
   setAutoSelectChests,
+  setAutoSelectDeity,
   setPaused,
   abort,
 } from './battle-run-controls';
@@ -239,6 +240,7 @@ export class DefaultBattleSimulator extends BattleRuntimeState implements Battle
   hasPendingDropReveal = hasPendingDropReveal;
   setAutoSelectSkills = setAutoSelectSkills;
   setAutoSelectChests = setAutoSelectChests;
+  setAutoSelectDeity = setAutoSelectDeity;
   resolveAutomaticPicker = resolveAutomaticPicker;
   rerollCard = rerollCard;
   banishUpgrade = banishUpgrade;

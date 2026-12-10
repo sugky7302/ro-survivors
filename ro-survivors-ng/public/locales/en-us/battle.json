@@ -128,6 +128,8 @@
     "cards": "Cards",
     "chest": "Chest",
     "showDropsAsBriefNoticesKeepEveryReward": "Show drops as brief notices; keep every reward.",
+    "deity": "Deity",
+    "preferMostUpgradedDeitySkill": "Choose the most upgraded skill. Prefer a focused skill when tied.",
     "preferFocusedSkillsOtherwiseChooseAtRandom": "Prefer focused skills; otherwise choose at random.",
     "chooseCompatibleRewardsSelectReplacementsByHand": "Choose compatible rewards; select replacements by hand."
   },

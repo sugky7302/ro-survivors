@@ -1,5 +1,10 @@
 {
   "armory": {
+    "collectionEquipment": "コレクション装備",
+    "collectionCards": "コレクションカード",
+    "collectionOffer": "カプラポイントでティア1のコモン装備とカードを購入できます。",
+    "searchCollection": "コレクションを検索",
+    "noCollectionOffers": "一致する商品がありません。",
     "noCompatibleWeapon": "{who}が使える武器はありません。",
     "purchaseSuccess": "{what}を{price}で購入しました。{who}のインベントリに入っています。",
     "replacementOffer": "最初の武器を売ってしまいましたか？ {price}で{who}に同じものを作ってあげますよ。",

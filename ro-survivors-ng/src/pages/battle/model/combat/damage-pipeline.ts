@@ -310,7 +310,9 @@ export function computeSkillPower(
           : 1;
 
   const power = raw * skillScale;
-  return TAEKWON_KICK_IDS.has(spec.id) ? Math.max(power, derived.powerMagic * derived.skillMagic) : power;
+  if (!TAEKWON_KICK_IDS.has(spec.id)) return power;
+  const physical = derived.standaloneBalanceRules ? derived.powerMelee * derived.skillMelee : power;
+  return Math.max(physical, derived.powerMagic * derived.skillMagic);
 }
 
 /** 玩家是否處於低血量狀態（對齊 `Co.lowHp`） */

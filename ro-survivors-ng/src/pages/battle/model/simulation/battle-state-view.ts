@@ -24,7 +24,7 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattleStateView = Pick<BattleSimulationContext,
-  | 'affixPoolRules' | 'affixTierRules' | 'attackAnimMs' | 'autoSelectChests' | 'autoSelectSkills'
+  | 'affixPoolRules' | 'affixTierRules' | 'attackAnimMs' | 'autoSelectChests' | 'autoSelectDeity' | 'autoSelectSkills'
   | 'bankedChestCosts' | 'bankedLevels' | 'bastion' | 'battlePet' | 'bossAttacks' | 'bossKills'
   | 'bossLootRules' | 'buffs' | 'buildDamageLogSnapshot' | 'castAnimMs' | 'castElement' | 'cheat'
   | 'chestsOpened' | 'combo' | 'config' | 'damageLogMap' | 'dead' | 'deadTargetMultiHitRules'
@@ -165,6 +165,7 @@ export function getState(this: BattleStateView): BattleState {
     ...(this.config.chestRerollRules !== false && { chestRerollRules: true as const }),
     ...(this.deityCombatRules && { deityCombatRules: true as const }),
     ...(this.bossLootRules && { bossLootRules: true as const }),
+    ...(this.config.standaloneBalanceRules && { standaloneBalanceRules: true as const }),
     ...(this.affixPoolRules && { affixPoolRules: this.affixPoolRules }),
     ...(this.affixTierRules && { affixTierRules: true as const }),
     ...(this.skillLevelAffixRules && { skillLevelAffixRules: true as const }),
@@ -179,6 +180,7 @@ export function getState(this: BattleStateView): BattleState {
     difficulty: this.difficulty,
     autoPick: this.autoSelectSkills,
     autoChest: this.autoSelectChests,
+    autoDeity: this.autoSelectDeity,
     mapBounds: this.mapBounds,
     player,
     ...(this.battlePet && { pet: battlePetView(this.battlePet) }),

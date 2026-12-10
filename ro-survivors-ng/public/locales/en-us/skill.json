@@ -26,6 +26,7 @@
     "picksThisAndEveryNextSkillCardAtRandomWithoutPausingThe": "Picks this and every next skill card at random, without pausing the run. Chests stay manual.",
     "autoSkills": "Auto skills",
     "picksThisAndEveryNextChestAtRandomWithoutPausingTheRunS": "Picks this and every next chest at random, without pausing the run. Skills stay manual.",
+    "autoDeity": "Auto-select deity",
     "autoChests": "Auto chests",
     "newSkill": "NEW!",
     "skill": "Skill",

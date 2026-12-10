@@ -1,5 +1,9 @@
 {
   "guide": {
+    "collectionEquipment": "Exclusivos da coleção",
+    "collectionEquipmentSubtitle": "Equipamentos que não caem nas fases",
+    "collectionEquipmentHint": "Compre estes itens com o mercador de armas da praça. Cada item mostra as classes que podem equipá-lo.",
+    "collectionAllJobs": "Todas as classes",
     "whatEachOneDoes": "O que cada um faz",
     "statCalculator": "Calculadora de atributos",
     "label1stJob": "Primeira classe",

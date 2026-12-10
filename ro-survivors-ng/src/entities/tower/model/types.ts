@@ -111,6 +111,8 @@ export interface LocalTowerReplay {
   readonly stageMixPoolRules?: 1;
   /** 本局套用原作怪物縮放（`g.damage` 爬升、`mobHp`、`mobAtk`）。缺少欄位時沿用滿值傷害。 */
   readonly monsterScalingRules?: 1;
+  /** 1.4.0 單機技能平衡版本，舊重播省略。 */
+  readonly standaloneBalanceRules?: 1;
   /** 本局投射物目標數為同時瞄準的不同敵人數（原作 `Gt.fire`）。缺少欄位時沿用單一瞄準。 */
   readonly projectileTargetsRules?: 1;
   /** 錄製時標準多目標技能使用獨立目標數加成。舊重播省略。 */

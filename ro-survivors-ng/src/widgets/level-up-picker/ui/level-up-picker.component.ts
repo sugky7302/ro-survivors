@@ -56,6 +56,7 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
   readonly focus = output<number>();
   readonly autoSelectSkills = output<void>();
   readonly autoSelectChests = output<void>();
+  readonly autoSelectDeity = output<void>();
   readonly deitySlot = output<void>();
 
   /** 優秀以上的卡片顯示品質光暈。 */

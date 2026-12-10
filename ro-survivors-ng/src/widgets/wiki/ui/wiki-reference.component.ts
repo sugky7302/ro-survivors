@@ -10,14 +10,16 @@ import {
 } from '@entities/card';
 import {
   buildKeyedGearAffixLines,
-  formatGearAffixLine,
-  EQUIPMENT_CATALOG, equipmentGroupId,
+  formatGearAffixLine, formatItemDisplayName,
+  COLLECTION_EQUIPMENT_IDS, EQUIPMENT_CATALOG, equipmentGroupId,
   EQUIPMENT_SLOTS,
   isRelicItem,
   GearSlotKind,
 } from '@entities/item';
+import { getFirstJobs, getSecondJobs, jobTranslationKey } from '@entities/job';
 import { getMonster } from '@entities/monster';
 import { FESTIVAL_BALL_CARD_SOURCES, FESTIVAL_BALL_NAME_KEYS, getStageEncounters, listStages, stageTranslationKey } from '@entities/stage';
+import { getJobLineage } from '@entities/talent';
 import { ExpandedContentSetting } from '@features/settings';
 import { AssetManifestService, resolveAssetUrl } from '@shared/lib/assets';
 import { localeKeySegment, TranslatePipe, TranslateService } from '@shared/lib/i18n';
@@ -140,6 +142,7 @@ const EQUIP_DROP_INDEX_BASE = buildEquipmentDropIndex(false);
 const EQUIP_DROP_INDEX_EXPANDED = buildEquipmentDropIndex(true);
 const CARD_DROP_INDEX_BASE = buildCardDropIndex(false);
 const CARD_DROP_INDEX_EXPANDED = buildCardDropIndex(true);
+const CONTROLLABLE_JOBS = getFirstJobs().flatMap((job) => [job, ...getSecondJobs(job.id)]);
 
 function slotNameKey(slot: GearSlotKind): string {
   return EQUIPMENT_SLOTS.find((entry) => entry.gear === slot)?.name ?? slot;
@@ -158,7 +161,7 @@ export class WikiReferenceComponent {
   private readonly i18n = inject(TranslateService);
   private readonly expandedContent = inject(ExpandedContentSetting);
 
-  readonly section = input.required<'equip' | 'cards'>();
+  readonly section = input.required<'equip' | 'cards' | 'collection'>();
   readonly searchQuery = input<string>('');
 
   protected readonly selectedEquipSlot = signal<GearSlotKind>('weapon');
@@ -166,10 +169,11 @@ export class WikiReferenceComponent {
 
   protected readonly equipTabs = computed(() => {
     const query = normalizeWikiQuery(this.searchQuery());
+    const collection = this.section() === 'collection';
     return EQUIP_SLOT_ORDER.map((slot) => {
-      const groups = this.buildEquipSlotGroups(slot, query);
+      const groups = this.buildEquipSlotGroups(slot, query, collection);
       return { slot, labelKey: slotNameKey(slot), count: groups.totalItems, groups: groups.sections };
-    }).filter((tab) => tab.count > 0 || !query);
+    }).filter((tab) => tab.count > 0 || (!query && !collection));
   });
 
   protected readonly activeEquipTab = computed(() => {
@@ -196,11 +200,14 @@ export class WikiReferenceComponent {
     return isExpandedCard(cardId) ? path : resolveAssetUrl(path, this.assets.base());
   }
 
-  private buildEquipSlotGroups(slot: GearSlotKind, query: string) {
+  /** 以部位與武器類型分組，可切換顯示收藏商店的專屬商品。 */
+  private buildEquipSlotGroups(slot: GearSlotKind, query: string, collection: boolean) {
     const expanded = this.expandedContent.enabled();
     const stages = listStages(expanded);
     const equipDrops = expanded ? EQUIP_DROP_INDEX_EXPANDED : EQUIP_DROP_INDEX_BASE;
-    const ids = [...equipDrops.keys()]
+    const ids = (collection
+      ? COLLECTION_EQUIPMENT_IDS.filter((id) => !equipDrops.has(id) && !EQUIPMENT_CATALOG[id]?.starter)
+      : [...equipDrops.keys()])
       .filter((id) => EQUIPMENT_CATALOG[id]?.slot === slot)
       .sort((a, b) => a - b);
 
@@ -209,7 +216,7 @@ export class WikiReferenceComponent {
     for (const id of ids) {
       const drops = equipDrops.get(id) ?? [];
       const isSeason = drops.length > 0 && drops.every((d) => Boolean(stages[d.stageIndex]?.season));
-      const group = equipmentGroupId(id);
+      const group = collection ? id : equipmentGroupId(id);
       const key = isSeason ? `${group}\0season` : String(group);
       const bucket = byKey.get(key);
       if (bucket) bucket.push(id);
@@ -217,10 +224,10 @@ export class WikiReferenceComponent {
     }
 
     const cards = [...byKey.values()]
-      .map((groupIds) => this.buildEquipCard(groupIds, expanded))
+      .map((groupIds) => this.buildEquipCard(groupIds, expanded, collection))
       .filter((card) => {
         if (!query) return true;
-        const hay = normalizeWikiQuery(`${card.displayName} ${card.englishName} ${slot} ${card.sourcesText}`);
+        const hay = normalizeWikiQuery(`${card.displayName} ${card.englishName} ${slot} ${card.sourcesText} ${card.jobsText}`);
         return hay.includes(query);
       });
 
@@ -247,14 +254,14 @@ export class WikiReferenceComponent {
   }
 
   /** 整理同名裝備的詞綴及各掉落關卡。 */
-  private buildEquipCard(groupIds: readonly number[], expanded: boolean) {
+  private buildEquipCard(groupIds: readonly number[], expanded: boolean, collection: boolean) {
     const stages = listStages(expanded);
     const equipDrops = expanded ? EQUIP_DROP_INDEX_EXPANDED : EQUIP_DROP_INDEX_BASE;
     const firstId = groupIds[0];
     const def = EQUIPMENT_CATALOG[firstId];
     const allDrops = groupIds.flatMap((id) => equipDrops.get(id) ?? []);
     const isSeason = allDrops.length > 0 && allDrops.every((d) => Boolean(stages[d.stageIndex]?.season));
-    const tiers = [...new Set(allDrops.map((d) => stages[d.stageIndex].tier))].sort((a, b) => a - b);
+    const tiers = collection ? [1 as const] : [...new Set(allDrops.map((d) => stages[d.stageIndex].tier))].sort((a, b) => a - b);
     const t: TranslateService['translate'] = (key, args) => this.i18n.translate(key, args);
 
     const fixedLines = tiers
@@ -291,7 +298,11 @@ export class WikiReferenceComponent {
       };
     });
 
-    const displayName = this.i18n.translate(def.englishName ?? def.name);
+    const displayName = collection ? formatItemDisplayName({ itemId: firstId }, t, this.i18n.locale())
+      : this.i18n.translate(def.englishName ?? def.name);
+    const allowed = collection && def.jobs?.length
+      ? CONTROLLABLE_JOBS.filter((job) => getJobLineage(job.id).some((id) => def.jobs!.includes(id)))
+      : [];
     return {
       id: firstId,
       wtype: def.wtype ?? '',
@@ -301,6 +312,9 @@ export class WikiReferenceComponent {
       fixedLines,
       stageDrops,
       sourcesText: stageDrops.map((s) => `${s.stageName} ${s.sources}`).join(' '),
+      jobsText: collection ? allowed.length
+        ? allowed.map((job) => this.i18n.translate(jobTranslationKey(job))).join(' / ')
+        : this.i18n.translate('wiki.guide.collectionAllJobs') : '',
     };
   }
 

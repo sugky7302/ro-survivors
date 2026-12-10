@@ -124,6 +124,7 @@
     "pace": "Ritmo",
     "pickerTime": "Tiempo para elegir carta",
     "bankedLevels": "Subidas acumuladas",
+    "easyBalance": "Los monstruos tienen un 70 % de PS y daño en Normal y un 50 % en Fácil. Fácil reduce a la mitad las cartas de monstruos normales, elimina las cartas de jefes y reduce la probabilidad de equipo épico y legendario.",
     "easy": "Modo fácil",
     "cancel": "Cancelar",
     "depart": "Partir",

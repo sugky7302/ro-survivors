@@ -50,7 +50,8 @@ it('百科顯示單機廣場 NPC、寵物親密度及成就點數', async () => 
 
   fixture.detectChanges();
   expect(element.querySelector('.ro-window-close')).toBeNull();
-  expect(element.querySelectorAll('.wk-nav-card')).toHaveLength(20);
+  expect(element.querySelectorAll('.wk-nav-card')).toHaveLength(21);
+  expect(element.querySelector('[data-section="collection"]')?.textContent).toContain('收藏商店專屬');
   expect(element.querySelectorAll('.wk-step-card')).toHaveLength(7);
   expect(element.querySelector('.wk-banner h3')?.textContent).toContain('歡迎來到圖書館');
 

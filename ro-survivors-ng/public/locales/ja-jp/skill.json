@@ -26,6 +26,7 @@
     "picksThisAndEveryNextSkillCardAtRandomWithoutPausingThe": "今回と以降のスキルカードをランダムに選び、ゲームを止めません。宝箱は手動のままです。",
     "autoSkills": "自動スキル",
     "picksThisAndEveryNextChestAtRandomWithoutPausingTheRunS": "今回と以降の宝箱をランダムに選び、ゲームを止めません。スキルは手動のままです。",
+    "autoDeity": "神格を自動選択",
     "autoChests": "自動宝箱",
     "newSkill": "NEW!",
     "skill": "スキル",

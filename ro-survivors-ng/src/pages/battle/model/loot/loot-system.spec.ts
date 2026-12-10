@@ -11,10 +11,31 @@ import { CARD_DROP_RATE_BOSS, CARD_DROP_RATE_MOB } from '../battle-constants';
 import { createMulberry32 } from '../deterministic-rng';
 import { MONSTER_CARD_DROPS, MONSTER_GEAR_DROPS } from '../battle-tables';
 import {
-  rollDroppedGearInstance, rollMonsterDeathDrops, rollT3GearQuality, updatePickups,
+  rollDroppedGearInstance, rollMonsterDeathDrops, rollStandaloneGearQuality, rollT3GearQuality, updatePickups,
   type PickupUpdateHost, type RuntimePickup,
 } from './loot-system';
 import type { RuntimeMonster } from '../spawning/wave-spawner';
+
+describe('1.4.0 單機掉落', () => {
+  it('一般難度依怪物類別提高品質下限，只有 T3 挑戰能掉聖物', () => {
+    const roll = rollStandaloneGearQuality;
+    expect(roll(RarityIndex.Common, 0, false, false, 0, () => 0)).toBe(RarityIndex.Uncommon);
+    expect(roll(RarityIndex.Common, 0, true, false, 0, () => 0)).toBe(RarityIndex.Common);
+    expect(roll(RarityIndex.Uncommon, 0, false, true, 0, () => 0)).toBe(RarityIndex.Rare);
+    expect(roll(RarityIndex.Rare, 0, false, true, 0, () => 0)).toBe(RarityIndex.Epic);
+    expect(roll(RarityIndex.Common, 0, false, true, 1, () => 0.999)).toBe(RarityIndex.Relic);
+    expect(roll(RarityIndex.Common, 0, true, true, 4, () => 0.999)).toBe(RarityIndex.Legendary);
+  });
+
+  it('只有新版擊殺掉落表包含新增武器', () => {
+    const enemy = monster('drainliar', 'normal');
+    const dropped = (standaloneBalanceRules: boolean) => rolls({
+      monster: enemy, standaloneBalanceRules, rng: () => 0,
+    }).pickups.filter(({ kind }) => kind === 'gear').map(({ itemId }) => itemId);
+    expect(dropped(true)).toContain(1803);
+    expect(dropped(false)).not.toContain(1803);
+  });
+});
 
 function monster(defId: string, tier: MonsterTier): RuntimeMonster {
   return {

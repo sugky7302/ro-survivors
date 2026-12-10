@@ -90,6 +90,12 @@ export const WIKI_PRESENTATION: Readonly<Record<WikiSectionId, WikiPresentation>
     subtitleKey: 'wiki.guide.itsAndWhereItDrops',
     banner: { titleKey: 'wiki.guide.gearBySlot', subtitleKey: 'wiki.guide.everythingThatDropsInTheStages', tagKey: 'wiki.guide.loot', art: 'sewer', tone: 'green' },
   },
+  collection: {
+    face: { kind: 'image', value: 'items/13301.png' },
+    subtitleKey: 'wiki.guide.collectionEquipmentSubtitle',
+    banner: { titleKey: 'wiki.guide.collectionEquipment', subtitleKey: 'wiki.guide.collectionEquipmentSubtitle',
+      tagKey: 'wiki.guide.loot', art: 'prontera', tone: 'green' },
+  },
   cards: {
     face: { kind: 'image', value: 'cards/4001.png' },
     subtitleKey: 'wiki.guide.theirBonusesAndWhoDropsThem',

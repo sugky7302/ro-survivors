@@ -1,5 +1,10 @@
 {
   "armory": {
+    "collectionEquipment": "Collection gear",
+    "collectionCards": "Collection cards",
+    "collectionOffer": "Buy common Tier 1 gear and cards with Kafra Points.",
+    "searchCollection": "Search collection",
+    "noCollectionOffers": "No matching collection items.",
     "noCompatibleWeapon": "I don't have any weapon {who} can use.",
     "purchaseSuccess": "You bought {what} for {price}. It's in {who}'s inventory.",
     "replacementOffer": "Sold the weapon you started with? I'll make {who} another one just like it for {price}.",

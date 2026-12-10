@@ -54,6 +54,8 @@ import {
 
 /** 關卡解析後的戰鬥排程資料 */
 export interface ResolvedStageScript {
+  /** 1.4.0 難度基準與原有 HP、傷害滑桿相乘。 */
+  readonly baseMobScale?: number;
   readonly stageId: string;
   readonly mapId: string;
   readonly spawnCell?: StageDefinition['spawnCell'];
@@ -554,8 +556,10 @@ export function createRuntimeMonster(params: {
   const t3BossUp = params.stageTier >= 3 && params.difficulty.bossUp === 1;
 
   // 難度倍率（含 Tier 3 修飾詞遞增）
-  const mobHpMult = scaleByTier3Modifiers(params.difficulty.hp, t3Count);
-  const mobDmgMult = scaleByTier3Modifiers(params.difficulty.damage, t3Count);
+  const baseMobScale = params.script?.baseMobScale ?? 1;
+  const exactSliders = baseMobScale !== 1 && t3Count === 0;
+  const mobHpMult = (exactSliders ? params.difficulty.hp : scaleByTier3Modifiers(params.difficulty.hp, t3Count)) * baseMobScale;
+  const mobDmgMult = (exactSliders ? params.difficulty.damage : scaleByTier3Modifiers(params.difficulty.damage, t3Count)) * baseMobScale;
   const timeGrowth = isBoss ? 1 : 1 + params.elapsedSec / DEFAULT_HP_GROWTH_SEC;
 
   // 原作 `Co.spawnEnemy`：mixPool 模式下以目前波次池的平均血量、傷害與結晶經驗縮放，

@@ -400,6 +400,10 @@ const percentPetBonuses = new Set<PetBonus['stat']>([
               <ro-wiki-reference section="equip" [searchQuery]="searchQuery()" />
             }
 
+            @case ('collection') {
+              <ro-wiki-reference section="collection" [searchQuery]="searchQuery()" />
+            }
+
             @case ('cards') {
               <ro-wiki-reference section="cards" [searchQuery]="searchQuery()" />
             }

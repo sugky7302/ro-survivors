@@ -18,6 +18,7 @@
     "nIncense": "+{n} incienso",
     "lightTheIncenseWithTheCheckboxAbovePlayOneIsU": "Enciende el incienso con el check de encima de Jugar: se gasta uno al entrar y Evil Snake Lord sale en el {p} de las partidas (sin incienso, en el {q}). En grupo basta con el de uno.",
     "lightIncense": "Encender incienso",
+    "entryRequirement": "Nivel recomendado: {level} o más. Puntuación de equipo: {score}/{min}.",
     "play": "Jugar",
     "gacha": "Gacha",
     "collection": "Colección"

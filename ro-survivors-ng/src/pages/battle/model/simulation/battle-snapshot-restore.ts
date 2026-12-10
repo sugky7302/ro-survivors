@@ -36,7 +36,7 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 /** 本模組需要的單局狀態與回呼。 */
 type BattleSnapshotRestore = Pick<BattleSimulationContext,
   | 'addMonster' | 'addOrRefreshBuff' | 'advanceCharacterJob' | 'askSkillDeity' | 'autoSelectChests'
-  | 'autoSelectSkills' | 'banishedIds' | 'bankedChestCosts' | 'bankedLevels' | 'bastion' | 'battlePet'
+  | 'autoSelectDeity' | 'autoSelectSkills' | 'banishedIds' | 'bankedChestCosts' | 'bankedLevels' | 'bastion' | 'battlePet'
   | 'bossAttacks' | 'bossKills' | 'bossTreeRules' | 'buffs' | 'charBaseExpGained' | 'charJobExpGained'
   | 'charTrackBaseLevel' | 'cheat' | 'chestsOpened' | 'combo' | 'config' | 'damageLogMap' | 'deityCombatRules'
   | 'difficulty' | 'elapsedMs' | 'endless' | 'exp' | 'expNext' | 'expandedContent' | 'findBossMinion'
@@ -97,6 +97,7 @@ export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV
     chestRerollRules: snap.chestRerollRules === 1,
     deityCombatRules: snap.deityCombatRules === 1,
     bossLootRules: snap.bossLootRules === 1,
+    standaloneBalanceRules: snap.standaloneBalanceRules === 1,
     affixPoolRules: snap.affixPoolRules ?? false,
     affixTierRules: snap.affixTierRules === 1,
     skillLevelAffixRules: snap.skillLevelAffixRules === 1,
@@ -130,6 +131,7 @@ export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV
   this.pendingLevelUps = Math.max(0, snap.pendingLevelUps ?? 0);
   this.autoSelectSkills = snap.autoPick === 1;
   this.autoSelectChests = snap.autoChest === 1;
+  this.autoSelectDeity = snap.autoDeity === 1;
   this.skillDeityPending = snap.skillDeityPending === 1;
   this.soulCharge = this.deityCombatRules && typeof snap.soulCharge === 'number' && Number.isSafeInteger(snap.soulCharge)
     ? Math.max(0, snap.soulCharge) : 0;

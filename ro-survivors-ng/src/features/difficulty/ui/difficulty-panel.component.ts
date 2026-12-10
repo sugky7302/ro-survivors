@@ -122,10 +122,11 @@ import { RoButtonDirective } from '@shared/ui';
           <span>{{ 'stage.difficulty.bankedLevels' | translate }}</span>
         </label>
 
-        <label class="check-opt">
+        <label class="check-opt" [title]="'stage.difficulty.easyBalance' | translate">
           <input
             data-flag="easy"
             type="checkbox"
+            [attr.aria-description]="'stage.difficulty.easyBalance' | translate"
             [checked]="config().easy === 1"
             (change)="toggleEasy($event)"
           />

@@ -7,11 +7,12 @@
 import { isJobId, isSecondJob, type JobId } from '@entities/job/@x/stage';
 import {
   EXPANDED_STAGES, EXPANDED_STAGE_ENCOUNTERS, MVP_SUBSTITUTES,
-  SPECIAL_STAGES, STAGES, STAGES_SEEN_KEY_PREFIX, STAGE_ENCOUNTERS,
+  PYRAMID_GEAR_SOURCES, SPECIAL_STAGES, STAGES, STAGES_SEEN_KEY_PREFIX, STAGE_ENCOUNTERS,
 } from './stage-catalog';
 import type { StageEncounterDetails } from './stage-encounters.schema';
 import type { SpecialStageDefinition, StageDefinition, StageTier } from './stages.schema';
 import type { StageUnlockProgressInput, StageUnlockStatus } from './types';
+import { STANDALONE_WEAPON_DROPS } from './standalone-weapon-drops';
 
 const expandedStageIds = new Set(EXPANDED_STAGES.map(({ id }) => id));
 const stagesWithExpansion = [
@@ -23,11 +24,26 @@ const encountersWithExpansion: Readonly<Partial<Record<string, StageEncounterDet
   ...EXPANDED_STAGE_ENCOUNTERS,
 };
 
-/** 依擴充內容設定取得關卡遭遇／頭目掉寶顯示資料。關閉時與原作 STAGE_ENCOUNTERS 完全相同。 */
+/** 擴充圖鑑掉落來源，讓金字塔同來源的怪物同步顯示新武器。 */
+function withStandaloneWeapons(
+  entries: Readonly<Partial<Record<string, StageEncounterDetails>>>,
+): Readonly<Partial<Record<string, StageEncounterDetails>>> {
+  const updated = { ...entries };
+  for (const [id, entry] of Object.entries(entries)) {
+    const drops = STANDALONE_WEAPON_DROPS[PYRAMID_GEAR_SOURCES[id] ?? id];
+    if (entry && drops) updated[id] = { ...entry, gear: [...new Set([...entry.gear, ...drops.map((drop) => drop.id)])] };
+  }
+  return updated;
+}
+
+const standaloneEncounters = withStandaloneWeapons(STAGE_ENCOUNTERS);
+const standaloneExpandedEncounters = withStandaloneWeapons(encountersWithExpansion);
+
+/** 依擴充內容設定取得關卡遭遇與掉寶預覽。 */
 export function getStageEncounters(
   expandedContent = false,
 ): Readonly<Partial<Record<string, StageEncounterDetails>>> {
-  return expandedContent ? encountersWithExpansion : STAGE_ENCOUNTERS;
+  return expandedContent ? standaloneExpandedEncounters : standaloneEncounters;
 }
 
 /** 依擴充內容設定取得可列出的關卡。擴充版會取代相同 ID 的原作預告。 */
@@ -95,7 +111,7 @@ export function evaluateStageUnlock(
   const mvpOk = !needMvpStage || (hasDefeatedMvp(defeated, needMvpStage.mvp.id)
     && (!stage.requirePrerequisiteClear || clearedStages.includes(needMvpStage.id)));
   const gsOk = progress.gearScore >= stage.gsMin ||
-    (!stage.requiresPromotion && Array.isArray(progress.forgeStageEligibility)
+    (stage.id !== 'louyang' && !stage.requiresPromotion && Array.isArray(progress.forgeStageEligibility)
       && progress.forgeStageEligibility.includes(stage.id));
   const job = progress.promotion ?? progress.job;
   const promotionOk = !stage.requiresPromotion || (typeof job === 'string' && isJobId(job) && isSecondJob(job));

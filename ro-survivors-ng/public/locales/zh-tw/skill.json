@@ -26,6 +26,7 @@
     "picksThisAndEveryNextSkillCardAtRandomWithoutPausingThe": "這次與之後的技能卡都隨機選擇，遊戲不會暫停。寶箱仍需手動選。",
     "autoSkills": "自動技能",
     "picksThisAndEveryNextChestAtRandomWithoutPausingTheRunS": "這次與之後的寶箱都隨機選擇，遊戲不會暫停。技能仍需手動選。",
+    "autoDeity": "自動選擇神祇",
     "autoChests": "自動寶箱",
     "newSkill": "新！",
     "skill": "技能",

@@ -25,6 +25,7 @@ import {
 } from '@entities/cosmetics';
 import { getEquipmentById } from '@entities/item';
 import { PlayerPreferencesRepository } from '@entities/player-settings';
+import { FESTIVAL_RECOMMENDED_LEVEL, getStageById } from '@entities/stage';
 import {
   AssetManifestService,
   resolveManifestCardImageUrl,
@@ -344,6 +345,9 @@ interface FestivalRevealSlot {
       </div>
 
       <div roWindowFooter class="btn-row pad fe-foot">
+        <span class="muted" [class.ro-shortage]="!canPlay()">
+          {{ 'festival.event.entryRequirement' | translate: { level: recommendedLevel, score: gearScore(), min: minimumGearScore } }}
+        </span>
         <button type="button" roButton (click)="onClose()">
           {{ 'festival.event.close' | translate }}
         </button>
@@ -364,6 +368,7 @@ interface FestivalRevealSlot {
           type="button"
           roButton
           variant="primary"
+          [disabled]="!canPlay()"
           (click)="onPlayFestival()"
         >
           {{ 'festival.event.play' | translate }}
@@ -783,6 +788,7 @@ interface FestivalRevealSlot {
 
     .fe-foot {
       align-items: center;
+      flex-wrap: wrap;
     }
 
     .inc-toggle {
@@ -837,6 +843,10 @@ export class FestivalDialogComponent implements OnDestroy {
 
   readonly stash = input.required<AccountStash>();
   readonly cosmetics = input.required<CosmeticCollection>();
+  readonly gearScore = input.required<number>();
+  readonly minimumGearScore = getStageById('louyang')!.gsMin;
+  readonly recommendedLevel = FESTIVAL_RECOMMENDED_LEVEL;
+  protected readonly canPlay = computed(() => this.gearScore() >= this.minimumGearScore);
 
   readonly stateChanged = output<FestivalChangeEvent>();
   readonly playFestival = output<FestivalPlayEvent>();
@@ -1000,7 +1010,9 @@ export class FestivalDialogComponent implements OnDestroy {
     this.revealSlots.set([]);
   }
 
+  /** 開始燈籠節。未達裝備分數時保留抽獎、合成及香火設定。 */
   onPlayFestival(): void {
+    if (!this.canPlay()) return;
     this.clearTimers();
     this.playFestival.emit({
       stageId: 'louyang',

@@ -45,5 +45,5 @@ const content = [
 
 fs.mkdirSync(path.dirname(outPath), { recursive: true });
 fs.writeFileSync(outPath, content, 'utf8');
-fs.writeFileSync(path.join(rootDir, 'public/build-info.json'), JSON.stringify({ commit }) + '\n', 'utf8');
+fs.writeFileSync(path.join(rootDir, 'public/build-info.json'), JSON.stringify({ commit, version }) + '\n', 'utf8');
 console.log(`[build-info] 已寫入 ${path.relative(rootDir, outPath)}（v${version} · ${commit}）`);

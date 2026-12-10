@@ -1,5 +1,9 @@
 {
   "guide": {
+    "collectionEquipment": "收藏商店專屬",
+    "collectionEquipmentSubtitle": "不會從關卡掉落的裝備",
+    "collectionEquipmentHint": "向廣場的武器商人購買。每件裝備下方列出可使用的職業。",
+    "collectionAllJobs": "所有職業",
     "whatEachOneDoes": "各素質的作用",
     "statCalculator": "素質計算機",
     "label1stJob": "一轉",

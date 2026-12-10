@@ -6,14 +6,14 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattlePickerActions = Pick<BattleSimulationContext,
-  | 'applyPickerChoice' | 'applyPickerSelection' | 'askSkillDeity' | 'autoSelectChests' | 'autoSelectSkills'
+  | 'applyPickerChoice' | 'applyPickerSelection' | 'askSkillDeity' | 'autoSelectChests' | 'autoSelectDeity' | 'autoSelectSkills'
   | 'banishedIds' | 'bankedChestCosts' | 'bankedLevels' | 'chestRerollRules' | 'config' | 'dead'
   | 'difficulty' | 'endless' | 'events' | 'finishSkillDeityPicker' | 'focusedIds' | 'gainRunExp'
   | 'getState' | 'invulnMs' | 'isBankMode' | 'needsSkillDeity' | 'openChestPicker' | 'openLevelPicker'
   | 'openNextBankedReward' | 'pendingChestCost' | 'pendingLevelUps' | 'pendingPicker' | 'perksLeft'
   | 'phase' | 'rerollChestChoices' | 'resolveAutomaticPicker' | 'rng' | 'rollChestSlotReplacement'
   | 'rollCurrentChestChoices' | 'rollCurrentLevelChoices' | 'runItemSlots' | 'setSkillDeity'
-  | 'skillDeityEligibleSkills' | 'waveState'
+  | 'skillDeityEligibleSkills' | 'skills' | 'waveState'
 >;
 
 /** 選取手上的卡片，接著處理任何相容的自動選取。 */
@@ -218,7 +218,7 @@ export function openNextBankedReward(this: BattlePickerActions): void {
   }
 }
 
-/** 依原作 dE／uE 使用手上的選項。銀行與神祇等選單交由玩家。 */
+/** 依目前的自動操作使用手上的選項。銀行選單仍由玩家處理。 */
 export function resolveAutomaticPicker(this: BattlePickerActions): void {
   while (!this.dead && this.phase === BattlePhase.Picker && this.pendingPicker) {
     const { source, choices } = this.pendingPicker;
@@ -230,10 +230,27 @@ export function resolveAutomaticPicker(this: BattlePickerActions): void {
       const choice = autoChestChoice(choices, Object.fromEntries(this.runItemSlots), this.focusedIds, this.rng);
       if (!choice) return;
       this.applyPickerSelection(choices.indexOf(choice));
+    } else if (source === 'deity' && this.autoSelectDeity) {
+      if (!resolveAutomaticDeity(this)) return;
     } else {
       return;
     }
   }
+  if (this.autoSelectDeity && !this.dead && this.phase === BattlePhase.Running) resolveAutomaticDeity(this);
+}
+
+/** 優先選擇升級最多的合格技能。同級優先選關注技能，其餘使用本局亂數。 */
+function resolveAutomaticDeity(battle: BattlePickerActions): boolean {
+  if (!battle.needsSkillDeity()) return false;
+  const eligible = new Set(battle.skillDeityEligibleSkills());
+  const candidates = battle.skills.filter((skill) => eligible.has(skill.id));
+  if (candidates.length === 0) return false;
+  const highest = Math.max(...candidates.map((skill) => skill.level));
+  const top = candidates.filter((skill) => skill.level === highest);
+  const choice = top.find((skill) => battle.focusedIds.has(skill.id)) ?? top[Math.floor(battle.rng() * top.length)]!;
+  battle.setSkillDeity(choice.id);
+  if (battle.pendingPicker?.source === 'deity') battle.finishSkillDeityPicker();
+  return true;
 }
 
 /** 原作 rerollCard：單卡重抽（同技能換一個強化）。 */

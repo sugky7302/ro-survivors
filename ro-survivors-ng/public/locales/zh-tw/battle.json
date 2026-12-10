@@ -128,6 +128,8 @@
     "cards": "選取卡片",
     "chest": "選取寶箱",
     "showDropsAsBriefNoticesKeepEveryReward": "略過掉落展示，改用簡短提示。獎勵照常取得。",
+    "deity": "神祇",
+    "preferMostUpgradedDeitySkill": "自動選擇升級次數最多的技能。同級時優先選擇已標記的技能。",
     "preferFocusedSkillsOtherwiseChooseAtRandom": "優先選擇已標記的技能。其餘依原規則隨機選擇。",
     "chooseCompatibleRewardsSelectReplacementsByHand": "自動選擇相容獎勵。需要替換現有物品時仍手動選擇。"
   },

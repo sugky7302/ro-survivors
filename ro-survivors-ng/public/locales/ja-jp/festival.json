@@ -18,6 +18,7 @@
     "nIncense": "お香 +{n}",
     "lightTheIncenseWithTheCheckboxAbovePlayOneIsU": "「プレイ」の上のチェックでお香を焚くと、入場時に1本使い、Evil Snake Lordの出現率が{p}になります（お香なしは{q}）。パーティーでは誰か1人が焚けば十分です。",
     "lightIncense": "お香を焚く",
+    "entryRequirement": "推奨 Lv.{level} 以上。装備スコア {score}/{min}。",
     "play": "プレイ",
     "gacha": "ガチャ",
     "collection": "コレクション"

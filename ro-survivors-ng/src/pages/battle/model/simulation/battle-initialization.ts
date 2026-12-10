@@ -26,7 +26,7 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 /** 本模組需要的單局狀態與回呼。 */
 type BattleInitialization = Pick<BattleSimulationContext,
   | 'affixLoadout' | 'affixPoolRules' | 'affixTierRules' | 'aimX' | 'aimY' | 'attackAnimMs' | 'autoSelectChests'
-  | 'autoSelectSkills' | 'banishedIds' | 'bankedChestCosts' | 'bankedLevels' | 'bastion' | 'battlePet'
+  | 'autoSelectDeity' | 'autoSelectSkills' | 'banishedIds' | 'bankedChestCosts' | 'bankedLevels' | 'bastion' | 'battlePet'
   | 'bleedHealLeft' | 'bleedHealResetSec' | 'bossAttacks' | 'bossKills' | 'bossLootRules' | 'bossTreeRules'
   | 'buffs' | 'castAnimMs' | 'castElement' | 'charBaseExpGained' | 'charJobExpGained' | 'charJobLimit'
   | 'charJobProgress' | 'charJobStageCap' | 'charTrackBaseLevel' | 'cheat' | 'chestsOpened' | 'combo'
@@ -112,7 +112,10 @@ export function init(this: BattleInitialization, config: BattleInitConfig): Batt
     this.stageRampRules);
   this.secondJobSkillRules = config.secondJobSkillRules !== false && this.expandedContent &&
     !config.isStory && config.stageId !== 'endless' && !script.isArena;
-  this.waveState = createWaveSpawnerState(script, this.difficulty);
+  const baseMobScale = config.standaloneBalanceRules && !config.isStory && !script.isArena && config.stageId !== 'endless'
+    ? this.difficulty.easy === 1 ? 0.5 : 0.7
+    : 1;
+  this.waveState = createWaveSpawnerState({ ...script, baseMobScale }, this.difficulty);
   if (script.stageId === 'louyang' && !config.isStory) {
     this.waveState.festivalRare = festivalRareAtStart(this.seed, config.useIncense === true);
   }
@@ -178,6 +181,7 @@ export function init(this: BattleInitialization, config: BattleInitConfig): Batt
   this.pendingPicker = null;
   this.autoSelectSkills = false;
   this.autoSelectChests = false;
+  this.autoSelectDeity = false;
   this.pendingChestCost = 0;
   this.skillDeityPending = false;
 

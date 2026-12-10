@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { getExpandedMonsterCardDrop } from '@entities/card';
 import {
   EXPANDED_STAGE_ENCOUNTERS,
+  PYRAMID_GEAR_SOURCES,
+  STANDALONE_WEAPON_DROPS,
   STAGE_ENCOUNTERS,
   getStageEncounters,
   listStages,
@@ -9,9 +11,12 @@ import {
 import { MONSTER_CARD_DROPS, MONSTER_GEAR_DROPS } from './battle-tables';
 
 describe('E6 擴充頭目掉寶顯示資料與實戰掉落表一致性', () => {
-  it('關閉擴充時 getStageEncounters(false) 與原作 STAGE_ENCOUNTERS 完全相同', () => {
-    expect(getStageEncounters(false)).toBe(STAGE_ENCOUNTERS);
-    expect(getStageEncounters()).toBe(STAGE_ENCOUNTERS);
+  it('關閉擴充時，保留原版條目、合併新增武器，隱藏擴充遭遇', () => {
+    const encounters = getStageEncounters(false);
+    expect(getStageEncounters()).toBe(encounters);
+    expect(Object.keys(encounters)).toEqual(Object.keys(STAGE_ENCOUNTERS));
+    expect(encounters['eddga']).toEqual(STAGE_ENCOUNTERS['eddga']);
+    expect(encounters['drainliar']?.gear).toContain(1803);
     expect(getStageEncounters(false)['baphomet']).toBeUndefined();
     expect(getStageEncounters(false)['orc_hero']).toBeUndefined();
     expect(getStageEncounters(false)['hatii']).toBeUndefined();
@@ -24,7 +29,8 @@ describe('E6 擴充頭目掉寶顯示資料與實戰掉落表一致性', () => {
     expect(encounters['orc_hero']).toEqual({ gear: [], card: 4143 });
     expect(encounters['hatii']).toEqual({ gear: [], card: 4324 });
     expect(encounters['stormy_knight']).toEqual({ gear: [], card: 4318 });
-    expect(encounters['osiris']).toEqual(STAGE_ENCOUNTERS['osiris']);
+    expect(encounters['osiris']).toEqual({ ...STAGE_ENCOUNTERS['osiris'],
+      gear: [...STAGE_ENCOUNTERS['osiris']!.gear, 1262] });
     expect(encounters['vagabond_wolf']).toEqual(STAGE_ENCOUNTERS['vagabond_wolf']);
     expect(encounters['dragon_fly']).toEqual(STAGE_ENCOUNTERS['dragon_fly']);
     expect(encounters['high_orc']).toEqual(STAGE_ENCOUNTERS['high_orc']);
@@ -72,7 +78,9 @@ describe('E6 擴充頭目掉寶顯示資料與實戰掉落表一致性', () => {
     for (const bossId of bossIds) {
       const shown = encounters[bossId];
       const actualCard = MONSTER_CARD_DROPS[bossId] ?? getExpandedMonsterCardDrop(bossId);
-      const actualGearIds = [...new Set((MONSTER_GEAR_DROPS[bossId] ?? []).map((g) => g.id))].sort((a, b) => a - b);
+      const source = PYRAMID_GEAR_SOURCES[bossId] ?? bossId;
+      const actualGear = [...(MONSTER_GEAR_DROPS[source] ?? []), ...(STANDALONE_WEAPON_DROPS[source] ?? [])];
+      const actualGearIds = [...new Set(actualGear.map((g) => g.id))].sort((a, b) => a - b);
       const shownGearIds = [...(shown?.gear ?? [])].sort((a, b) => a - b);
 
       expect(shown?.card, `頭目 ${bossId} 卡片顯示須與實戰掉落一致`).toBe(actualCard);

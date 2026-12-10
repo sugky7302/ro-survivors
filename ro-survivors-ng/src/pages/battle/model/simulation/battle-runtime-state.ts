@@ -179,6 +179,7 @@ export class BattleRuntimeState {
   petSpeech: PetSpeechState = createPetSpeechState();
   autoSelectSkills = false;
   autoSelectChests = false;
+  autoSelectDeity = false;
   difficulty!: DifficultyConfig;
   mapBounds: BattleMapBounds = DEFAULT_MAP_BOUNDS;
   monsterNavigation?: MonsterChaseNavigation;
