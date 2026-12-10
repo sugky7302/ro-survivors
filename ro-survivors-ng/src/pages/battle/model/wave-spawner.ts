@@ -144,6 +144,8 @@ export interface RuntimeMonster {
   /** 由 MVP 召喚的單位可留在清場後的戰鬥。 */
   mvpSummon?: true;
   bornAtSec: number;
+  /** 召喚出這隻怪物的首領識別碼。 */
+  summonerId?: number;
 }
 
 /** 判斷是否使用 T3 薩滿的頭目排程。 */

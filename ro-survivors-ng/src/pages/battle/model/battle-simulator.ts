@@ -93,6 +93,7 @@ import { GEM_PICKUP_SFX, MONSTER_FUSE_SOUNDS, ZENY_PICKUP_SFX } from './battle-a
 import { battlePetView, createBattlePet, updateBattlePet, type RuntimeBattlePet } from './battle-pet';
 import { compareTargetPriority, pickRandomTargets } from './target-priority';
 import { createBattleReplayRng, createMulberry32, towerFloorCardSeed, type BattleRandom } from './deterministic-rng';
+import { bossDirectorSnapshotSchema } from './boss-attacks/boss-tree-snapshot';
 import { BossAttackController } from './boss-attacks/controller';
 import { THRONE_FINAL_AT_MS } from './boss-attacks/goblin-throne';
 import {
@@ -584,6 +585,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private monsterScalingRules = true;
   /** 新局：投射物目標數＝同時瞄準的不同敵人數（原作 `Gt.fire`）。 */
   private projectileTargetsRules = true;
+  private bossTreeRules = false;
   private skillAtomsRules = true;
   private stageRampRules = true;
   /** 是否執行神祇的戰鬥效果（極寒、連鎖閃電、靈魂充能）；舊續玩與舊重播為 false。 */
@@ -659,7 +661,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.expandedContent = Boolean(config.expandedContent);
     this.seed = config.seed ?? 0;
     this.rng = config.rng ?? createMulberry32(this.seed);
-    this.bossAttacks.reset(this.seed);
+    this.bossTreeRules = config.stageId !== 'endless' && config.bossTreeRules !== false;
+    this.bossAttacks.reset(this.seed, this.bossTreeRules);
     // 寵物發言用獨立 RNG（原作 JH.say 用 oa()，不消耗戰鬥 RNG）。
     this.petRng = createMulberry32((this.seed ^ 0x6d2b79f5) >>> 0);
     this.petSpeech = createPetSpeechState();
@@ -1071,6 +1074,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
         endless: Boolean(this.endless),
         allowFieldOnlyAttacks: !this.endless,
         fieldStageId: this.config.isStory || this.endless ? undefined : this.waveState.script.stageId,
+        playerStillMs: this.stillTimeSec * 1000,
+        countMinions: this.countBossMinions,
         target: () => this.dead ? undefined : { x: this.playerX, y: this.playerY },
         pullPlayer: ({ x, y }) => this.resolvePlayerPosition(x, y, false),
         hurt: (damage, trueDamage = false, source = monster) => this.hurtPlayer(damage, source, trueDamage),
@@ -1103,7 +1108,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         emit: (event) => this.events.push(event),
         spawn: (defId, x, y) => this.spawnBossMinion(
           this.waveState.script.stageId === 'pyramid' && monster.defId === 'osiris' && defId === 'zombie' ? 'mummy' : defId,
-          x, y, monster.tier,
+          x, y, monster.tier, monster.id,
         ),
       }),
       isBossObject: (monster) =>
@@ -2100,6 +2105,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       const moonBell = this.bossAttacks.snapshotBell(m, (guardian) => activeBosses.indexOf(guardian));
       const geffenEncounter = this.bossAttacks.snapshotGeffen(m);
       const goblinThrone = this.bossAttacks.snapshotThrone(m);
+      const bossTree = this.bossAttacks.captureTree(m);
       return {
         id: m.defId,
         x: m.x,
@@ -2112,9 +2118,11 @@ export class DefaultBattleSimulator implements BattleSimulator {
         ...(moonBell ? { moonBell } : {}),
         ...(geffenEncounter ? { geffenEncounter } : {}),
         ...(goblinThrone ? { goblinThrone } : {}),
+        ...(bossTree ? { bossTree } : {}),
       };
     });
 
+    const hasActiveTree = bosses.some(({ bossTree }) => bossTree !== undefined);
     const activePickups = this.pickups.filter((p) => !p.dead);
     const pickups = activePickups.map((p) => ({
       kind: p.kind === BattlePickupKind.Gem ? p.gemIcon ?? gemIconForValue(p.value)
@@ -2142,7 +2150,11 @@ export class DefaultBattleSimulator implements BattleSimulator {
         ...(this.stageMixPoolRules && { stageMixPoolRules: 1 as const }),
         ...(this.monsterScalingRules && { monsterScalingRules: 1 as const }),
         ...(this.projectileTargetsRules && { projectileTargetsRules: 1 as const }),
-        ...(this.skillAtomsRules && { skillAtomsRules: 1 as const, skillAtomState: this.captureSkillAtoms(activeBosses, activePickups) }),
+        ...(this.skillAtomsRules && { skillAtomsRules: 1 as const }),
+        ...((this.skillAtomsRules || hasActiveTree) && {
+          skillAtomState: this.captureSkillAtoms(activeBosses, activePickups, hasActiveTree),
+        }),
+        ...(this.bossTreeRules && { bossTreeRules: 1 as const, bossTreeState: this.bossAttacks.captureTreeDirector(this.elapsedMs) }),
         ...(this.stageRampRules && { stageRampRules: 1 as const }),
         ...(this.config.damagePotionRules !== false && { damagePotionRules: 1 as const }),
         ...(this.config.chestRerollRules !== false && { chestRerollRules: 1 as const }),
@@ -2283,8 +2295,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
   }
 
   /** 原子快照保留等待中的工作、召喚與命中需要的場上實體。 */
-  private captureSkillAtoms(bosses: readonly RuntimeMonster[], pickups: readonly RuntimePickup[]) {
-    if (!this.skills.some((slot) => getSkillProgram(slot.id)) && !this.scheduled.some((item) => 'atom' in item)) {
+  private captureSkillAtoms(bosses: readonly RuntimeMonster[], pickups: readonly RuntimePickup[], force = false) {
+    if (!force && !this.skills.some((slot) => getSkillProgram(slot.id)) && !this.scheduled.some((item) => 'atom' in item)) {
       return undefined;
     }
     const groups = new Map<DamageNumberSeries, number>();
@@ -2306,7 +2318,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         elite: m.elite, isT3Unit: m.isT3Unit, radius: m.radius, scale: m.scale, exp: m.exp, gemMult: m.gemMult,
         damage: m.damage, baseDamage: m.baseDamage, speedMult: m.speedMult, hitFlashMs: m.hitFlashMs,
         vx: m.vx, vy: m.vy, kx: m.kx, ky: m.ky, facingX: m.facingX, facingY: m.facingY,
-        mvpClearAtSec: m.mvpClearAtSec, mvpSummon: m.mvpSummon,
+        mvpClearAtSec: m.mvpClearAtSec, mvpSummon: m.mvpSummon, summonerId: m.summonerId,
         combat: { v: 1, ...capturePyramidMonster(m) },
       })),
       zones: this.zones.filter((zone) => zone.skillId === 'summon_flora').map((zone) => ({
@@ -2358,7 +2370,11 @@ export class DefaultBattleSimulator implements BattleSimulator {
     const restored = restoreRunSnapshot(snapshot);
     const snap = restored.snapshot;
     const pyramid = snap.stage === 'pyramid';
-    const parsedAtoms = snap.skillAtomsRules === 1 && skillAtomSnapshotSchema.safeParse(snap.skillAtomState);
+    const directorState = snap.bossTreeRules === 1 && snap.stage !== 'endless'
+      ? bossDirectorSnapshotSchema.parse(snap.bossTreeState) : undefined;
+    const bossDirector = directorState && Math.abs(directorState.elapsedMs - snap.time * 1000) < 0.501
+      ? directorState : undefined;
+    const parsedAtoms = (snap.skillAtomsRules === 1 || !!bossDirector) && skillAtomSnapshotSchema.safeParse(snap.skillAtomState);
     const savedAtoms = parsedAtoms && parsedAtoms.success && Math.abs(parsedAtoms.data.elapsedMs - snap.time * 1000) < 0.501
       ? parsedAtoms.data : undefined;
 
@@ -2387,6 +2403,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       monsterScalingRules: snap.monsterScalingRules === 1,
       projectileTargetsRules: snap.projectileTargetsRules === 1,
       skillAtomsRules: snap.skillAtomsRules === 1,
+      bossTreeRules: !!bossDirector,
       stageRampRules: snap.stageRampRules === 1,
       damagePotionRules: snap.damagePotionRules === 1,
       chestRerollRules: snap.chestRerollRules === 1,
@@ -2412,6 +2429,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       this.endless.highestClearedFloor = snap.cheat.towerHighest ?? 0;
     }
     this.elapsedMs = savedAtoms?.elapsedMs ?? Math.max(0, snap.time * 1000);
+    if (bossDirector) this.bossAttacks.restoreTreeDirector(bossDirector);
     if (savedAtoms?.rng) this.rng = savedAtoms.rng.mode === 'lcg'
       ? createBattleReplayRng(savedAtoms.rng.state) : createMulberry32(savedAtoms.rng.state);
     const endow = snap.endowQuake;
@@ -2644,6 +2662,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     }
     restoredBosses.forEach((boss, index) => {
       if (!boss) return;
+      this.bossAttacks.restoreTree(boss, snap.bosses[index]?.['bossTree'], this.elapsedMs);
       this.bossAttacks.resumeBell(boss, snap.bosses[index]?.['moonBell'], this.elapsedMs, restoredBosses,
         Boolean(this.endless));
       if (snap.stage === 'goblin_throne') this.bossAttacks.resumeThrone(boss, snap.bosses[index]?.['goblinThrone']);
@@ -4220,12 +4239,24 @@ export class DefaultBattleSimulator implements BattleSimulator {
     return monster;
   }
 
+  /** 計數場上活著的一般怪物，或指定首領召喚的活怪。 */
+  private readonly countBossMinions = (owner?: RuntimeMonster): number => {
+    let count = 0;
+    for (const unit of this.monsters) {
+      if (!unit.dead && (owner ? unit.summonerId === owner.id : unit.tier === MonsterTier.Normal)) count++;
+    }
+    return count;
+  };
+
   /** 生成頭目召喚物。一般關卡的 MVP 召喚物可留在清場後的戰鬥。 */
-  private spawnBossMinion(defId: string, x: number, y: number, sourceTier: MonsterTier): boolean {
+  private spawnBossMinion(defId: string, x: number, y: number, sourceTier: MonsterTier, summonerId?: number): boolean {
     const tower = this.endless;
     if (!tower) {
       const minion = this.spawnMonsterMinion(defId, x, y, 1);
-      if (minion && sourceTier === MonsterTier.Mvp) minion.mvpSummon = true;
+      if (minion) {
+        minion.summonerId = summonerId;
+        if (sourceTier === MonsterTier.Mvp) minion.mvpSummon = true;
+      }
       return true;
     }
     if (tower.state !== 'fight') return false;

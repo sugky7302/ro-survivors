@@ -1,0 +1,123 @@
+{
+  "$schema": "./boss-trees.schema.json",
+  "$source": "第 390 批規格與戰鬥頁 boss-attacks/catalog.ts。",
+  "schemaVersion": 1,
+  "trees": [
+    {
+      "monsterId": "strouf",
+      "revision": 1,
+      "scheduler": "legacy-boss-v1",
+      "attacks": [
+        {
+          "id": "tail",
+          "announcement": "battle.bossAttack.coletazo",
+          "lockMs": 1100,
+          "root": {
+            "id": "tail.area",
+            "type": "Cone",
+            "radius": 240,
+            "halfAngle": 0.65,
+            "windupMs": 900,
+            "multiplier": 2
+          },
+          "legacySlot": 0
+        },
+        {
+          "id": "lightning",
+          "announcement": "battle.bossAttack.thunderstorm",
+          "lockMs": 900,
+          "root": {
+            "id": "lightning.pulse",
+            "type": "FallingCircles",
+            "count": 3,
+            "radius": 105,
+            "windupMs": 1100,
+            "intervalMs": 350,
+            "spread": 230,
+            "multiplier": 2
+          },
+          "legacySlot": 1
+        },
+        {
+          "id": "surf",
+          "announcement": "battle.bossAttack.marejada",
+          "lockMs": 4800,
+          "root": {
+            "id": "surf.pulse",
+            "type": "ConeWaves",
+            "count": 3,
+            "waves": 3,
+            "radius": 620,
+            "windupMs": 1500,
+            "multiplier": 2
+          },
+          "legacySlot": 2
+        },
+        {
+          "id": "school",
+          "announcement": "battle.bossAttack.schoolOfFish",
+          "lockMs": 800,
+          "root": {
+            "id": "school.summon",
+            "type": "Summon"
+          },
+          "legacySlot": 3
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-tail",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "tail"
+                  },
+                  {
+                    "id": "cast-lightning",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "lightning"
+                  },
+                  {
+                    "id": "cast-surf",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "surf"
+                  },
+                  {
+                    "id": "cast-school",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "school"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

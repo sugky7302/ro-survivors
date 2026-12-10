@@ -32,7 +32,7 @@ const monster = z.strictObject({
   id, defId: key, ...position, bornAtSec: n, hp: n, maxHp: n, elite: z.boolean(), isT3Unit: z.boolean(),
   radius: n, scale: n, exp: n, gemMult: n, damage: n, baseDamage: n, speedMult: n, hitFlashMs: n,
   vx: n, vy: n, kx: n, ky: n, facingX: n, facingY: n.optional(), mvpClearAtSec: n.optional(),
-  mvpSummon: z.literal(true).optional(), combat: z.unknown(),
+  mvpSummon: z.literal(true).optional(), summonerId: z.number().int().positive().optional(), combat: z.unknown(),
 });
 const zone = z.strictObject({
   ...position, id, skillId: z.literal('summon_flora'), owner: z.literal('player'), kind: z.literal('ground'),

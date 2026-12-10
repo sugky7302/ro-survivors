@@ -1,0 +1,35 @@
+import { z } from 'zod';
+
+import { bossAtomQueueSchema } from './boss-atom-executor';
+
+const count = z.number().int().nonnegative();
+const time = z.number();
+/** 使用固定上限驗證節點陣列。 */
+const list = (item: z.ZodNumber) => z.array(item).min(1).max(128);
+const point = z.strictObject({ x: time, y: time });
+const tree = z.strictObject({
+  states: list(count.max(3)), cursors: list(count.max(128)), timers: list(time),
+  handles: list(count), once: list(time),
+});
+
+/** 同一局的首領亂數、工作識別碼及群組冷卻。 */
+export const bossDirectorSnapshotSchema = z.strictObject({
+  version: z.literal(1), elapsedMs: time.nonnegative(), rng: count.max(0xffffffff), nextWarning: count.positive(),
+  nextHandle: count.positive(), groupReadyAt: z.array(z.tuple([z.string(), time.nonnegative()])).max(128),
+});
+
+/** 一隻首領的工作及樹狀態。已失效的動作不寫入快照。 */
+export const bossTreeSnapshotSchema = z.strictObject({
+  version: z.literal(1), tree, born: time.nonnegative(),
+  readyAt: z.array(time.nonnegative()).max(16), globalReadyAt: time.nonnegative(),
+  lockedUntil: time.nonnegative(), phaseAt: time.nonnegative(),
+  animStart: time.nullable(), queue: bossAtomQueueSchema,
+  motionHandle: count.optional(), flightHandle: count.optional(),
+  motion: z.strictObject({ from: point, to: point, start: time, end: time, kind: z.literal('dash') }).optional(),
+  flight: z.strictObject({ until: time, elevation: time, opacity: time }).optional(),
+});
+
+/** 同局所有首領共用的版本化狀態。 */
+export type BossDirectorSnapshot = z.infer<typeof bossDirectorSnapshotSchema>;
+/** 個別首領的版本化工作和節點狀態。 */
+export type BossTreeSnapshot = z.infer<typeof bossTreeSnapshotSchema>;

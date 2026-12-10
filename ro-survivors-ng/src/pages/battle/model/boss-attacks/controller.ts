@@ -1,4 +1,7 @@
-import { planMonsterSplit, MonsterTier } from '@entities/monster';
+import {
+  bossTreeDefinition, planMonsterSplit, MONSTER_SUMMON_SPECS, MonsterTier,
+  type BossProgram, type BossTreeAction, type BossTreeCondition, type MonsterSummonSpec,
+} from '@entities/monster';
 import type { RunSnapshotV1 } from '@entities/run-session';
 import type { ExpandedStatusId } from '@entities/status-effect';
 import type { BattleBossArea, BattleBossAttackTelegraph, BattleBossBlade, BattleBossTrace, BattleBossZone, BattleEvent, BattleMapBounds, BattleMonsterState } from '../battle-state';
@@ -7,8 +10,13 @@ import { connectedWalkablePoints, groundChargeDistance, hasWalkableLine, nearest
 import { nonNegativeNumber, snapshotRecord } from '../pyramid-snapshot';
 import { isShamanCaster, isTideElite, type RuntimeMonster } from '../wave-spawner';
 import { BOSS_CAST_SOUNDS, bossAttackDefinitions, bossPhaseDefinitions, type BossAttack, type BossPhaseAttack } from './catalog';
-import type { BossCast, BossDamage, Factory, Impact, PersistentArea, Point } from './cast';
+import type { AreaImpact, BossCast, BossDamage, Factory, Impact, PersistentArea, Point } from './cast';
 import { isInsideBossArea } from './geometry';
+import { BossTree, BossTreeState, compileLegacySelector, TreeStatus, type BossTreeHost } from './behavior-tree';
+import {
+  BOSS_ATOM_IMPACTS, enqueueBossAtom, startBossProgram, type BossAtomTask,
+} from './boss-atom-executor';
+import { bossTreeSnapshotSchema, type BossDirectorSnapshot, type BossTreeSnapshot } from './boss-tree-snapshot';
 import {
   advanceGoblinThrone, createGoblinThrone, goblinThroneView, restoreGoblinThrone, throneElevation, throneLandingArea,
   type GoblinThrone,
@@ -27,6 +35,9 @@ interface BossAttackHost {
   readonly endless: boolean;
   readonly allowFieldOnlyAttacks?: boolean;
   readonly fieldStageId?: string;
+  readonly playerStillMs?: number;
+  readonly floorStartedMs?: number;
+  countMinions?(owner?: RuntimeMonster): number;
   target(): Point | undefined;
   pullPlayer?(point: Point): void;
   hurt(damage: number, trueDamage?: boolean, source?: RuntimeMonster): void;
@@ -59,6 +70,46 @@ type Motion = {
   readonly source?: RuntimeMonster;
 };
 
+/** 海神的已編譯選招、時間及可保存的工作。 */
+interface TreeBinding {
+  readonly state: BossTreeState;
+  readonly programs: ReadonlyMap<string, BossProgram>;
+  readonly attackIndexes: ReadonlyMap<string, number>;
+  readonly queue: BossAtomTask[];
+  readonly compiled?: CompiledSelector;
+  phaseAt: number;
+  running: boolean;
+  motionHandle?: number;
+  flightHandle?: number;
+}
+
+/** 樹本步使用的戰況及戰鬥輸出。每個控制器重用同一份檢視。 */
+interface TreeFrame {
+  monster: RuntimeMonster;
+  brain: Brain;
+  tree: TreeBinding;
+  host: BossAttackHost;
+  target?: Point;
+  distance: number;
+  phase?: BossPhaseAttack;
+  phaseIndex: number;
+  canSelect: boolean;
+  hold: boolean;
+}
+
+const stroufDefinition = bossTreeDefinition('strouf')!;
+const stroufTree = new BossTree(stroufDefinition.root);
+const stroufSelector = compileLegacySelector(stroufDefinition.root);
+
+/** 舊調度形狀的候選表，保留 JSON 走訪順序與各招冷卻索引。 */
+interface CompiledSelector {
+  readonly order: readonly { node: Extract<BossTreeAction, { kind: 'Cast' }>; index: number; attack: BossAttack }[];
+  readonly maxRange: number;
+}
+const stroufPrograms = new Map(stroufDefinition.attacks.map((program) => [program.id, program]));
+const stroufSummon = MONSTER_SUMMON_SPECS.find(({ bossId }) => bossId === 'strouf')!;
+
+/** 單一首領的冷卻、持續效果及可選的行為樹。 */
 interface Brain {
   readonly attacks: readonly BossAttack[];
   readonly phases: readonly BossPhaseAttack[];
@@ -66,6 +117,7 @@ interface Brain {
   readonly pending: ScheduledAction[];
   readonly warnings: Warning[];
   readonly zones: Zone[];
+  readonly tree?: TreeBinding;
   globalReadyAt: number;
   lockedUntil: number;
   animStart: number;
@@ -130,11 +182,71 @@ function advanceMotion(monster: RuntimeMonster, brain: Brain, bounds: BattleMapB
   if (progress === 1) brain.motion = undefined;
 }
 
+/** 依舊控制器的順序發出預警命中的素材事件。 */
+function emitBossImpact(host: BossAttackHost, point: Point, radius: number, impact: Impact): void {
+  if (impact.sprite) {
+    const { id, ...spriteOptions } = impact.sprite;
+    host.emit({ type: 'fx', ...point, radius, fx: id, sprite: id, spriteOptions });
+  }
+  if (impact.groundSprite) {
+    const { id, ...groundSprite } = impact.groundSprite;
+    host.emit({ type: 'fx', ...point, radius, fx: id, groundSprite });
+  }
+  if (impact.fx) {
+    host.emit({ type: 'fx', ...point, radius, fx: impact.fx, strKey: impact.fx, durationMs: 400, terrainOverlay: true });
+  }
+  if (impact.sound) {
+    host.emit({ type: 'sfx', sound: impact.sound, volume: impact.volume, limit: impact.limit });
+  }
+  if (impact.shake) host.emit({ type: 'shake', ...impact.shake });
+}
+
+/** 使用同一個召喚規則，保留亂數抽取、站位及音效的順序。 */
+function summonBossMinions(monster: RuntimeMonster, host: BossAttackHost, spec: MonsterSummonSpec, rng: () => number): void {
+  const spawns = planMonsterSplit({
+    spec, originX: monster.x, originY: monster.y,
+    // createRuntimeMonster 已依戰鬥時間加成 HP。
+    waveTimeSec: 0, mobHpMult: 1, rng,
+    clampWalkable: (x, y) => {
+      const next = clampToMap(host.bounds, { x, y });
+      const { isWalkable, width, height } = host.bounds;
+      const point = isWalkable ? nearestWalkablePoint(isWalkable, width, height, next.x, next.y) : next;
+      return [point.x, point.y];
+    },
+  });
+  for (const spawn of spawns) {
+    if (host.spawn(spawn.defId, spawn.x, spawn.y)) {
+      host.emit({ type: 'fx', ...spawn, radius: 22, fx: 'fx_smoke', strKey: 'fx_smoke', terrainOverlay: true });
+    }
+  }
+}
+
 /** 原作 $p：每隻頭目維護獨立的冷卻、施放鎖及尚未結算的招式。 */
 export class BossAttackController {
   private brains = new WeakMap<RuntimeMonster, Brain>();
   private rng = createMulberry32(0);
   private nextWarning = 1;
+  private nextHandle = 1;
+  private treeEnabled = false;
+  private treeFrame?: TreeFrame;
+  private readonly readyTreeAttacks = new Uint8Array(16);
+  private readonly treeHost: BossTreeHost;
+
+  /** 建立可重用的行為樹接點。舊控制器的入口與效果順序相同。 */
+  constructor() {
+    const current = () => this.treeFrame!;
+    this.treeHost = {
+      get now() { return current().host.nowMs; },
+      get phase() { return current().phaseIndex; },
+      random: () => this.rng(),
+      condition: (node) => this.treeCondition(node, current()),
+      canStart: (node) => this.canStartTreeAction(node, current()),
+      start: (node) => this.startTreeAction(node, current()),
+      pending: (handle) => this.treeActionPending(current().tree, handle),
+      cancel: (handle) => this.cancelTreeAction(current(), handle),
+      holdMovement: () => { current().hold = true; },
+    };
+  }
   private seed = 0;
   private resumedThrones = new WeakMap<RuntimeMonster, GoblinThrone>();
   private geffen = new GeffenEncounter(sweepDash);
@@ -143,12 +255,16 @@ export class BossAttackController {
   private venom?: { readonly source: RuntimeMonster; until: number };
   private inkVision?: { readonly source: RuntimeMonster; readonly until: number };
 
-  reset(seed: number): void {
+  /** 開始新局；省略版本時用原控制器。 */
+  reset(seed: number, treeEnabled = false): void {
     this.brains = new WeakMap();
     this.resumedThrones = new WeakMap();
     this.seed = seed;
     this.rng = createMulberry32(seed ^ 0xb055a77a);
     this.nextWarning = 1;
+    this.nextHandle = 1;
+    this.treeEnabled = treeEnabled;
+    this.treeFrame = undefined;
     this.geffen = new GeffenEncounter(sweepDash);
     this.groupReadyAt.clear();
     this.trueDamageReadyAt = new WeakMap();
@@ -156,6 +272,7 @@ export class BossAttackController {
     this.inkVision = undefined;
   }
 
+  /** 移除首領，連同擁有的待執行命中和預警一併釋放。 */
   cancel(monster: RuntimeMonster): void {
     this.brains.delete(monster);
     this.resumedThrones.delete(monster);
@@ -337,6 +454,10 @@ export class BossAttackController {
       this.brains.set(monster, brain);
     }
 
+    const compiled = brain.tree?.compiled;
+    if (compiled && !brain.phases.length && !brain.tree!.running) {
+      return this.updateCompiledTree(monster, brain, brain.tree!, compiled, host);
+    }
     this.advance(monster, brain, host);
     if (monster.dead) return false;
     if (monster.defId === 'kobold_leader') this.geffen.advance(monster, host);
@@ -347,6 +468,7 @@ export class BossAttackController {
     const target = host.target();
     const phaseIndex = monster.bossPhase ?? 0;
     const phase = brain.phases[phaseIndex];
+    if (brain.tree) return this.updateTree(monster, brain, brain.tree, host, target, phaseIndex, phase);
     // 原作 $p 的血量階段先於一般冷卻、施放鎖與控制判定。
     if (target && phase && monster.hp <= monster.maxHp * phase.atHpRatio && !this.isHidden(monster, now)) {
       monster.bossPhase = phaseIndex + 1;
@@ -366,11 +488,354 @@ export class BossAttackController {
     const attack = brain.attacks[index]!;
     brain.readyAt[index] = now + attack.cooldownMs / host.cadence;
     if (attack.sharedCooldown) this.groupReadyAt.set(attack.sharedCooldown.id, now + attack.sharedCooldown.durationMs);
-    const phaseHaste = brain.phases.slice(0, phaseIndex).reduce((haste, entry) => entry.haste ?? haste, 1);
-    const globalCooldownMs = isShamanCaster(monster) ? 4000 : monster.tier === MonsterTier.Mvp ? 2200 : 3000;
-    brain.globalReadyAt = now + globalCooldownMs
-      * host.gcdMultiplier * monster.bossBrainHaste * phaseHaste / host.cadence;
+    this.startGlobalCooldown(monster, brain, host, phaseIndex);
     return this.startCast(monster, brain, host, attack, target);
+  }
+
+  /** 保存共同的亂數、預警及動作識別碼。 */
+  captureTreeDirector(elapsedMs: number): BossDirectorSnapshot {
+    return {
+      version: 1, elapsedMs, rng: this.rng.capture!().state, nextWarning: this.nextWarning,
+      nextHandle: this.nextHandle, groupReadyAt: [...this.groupReadyAt],
+    };
+  }
+
+  /** 在恢復個別首領前接回已保存的亂數序列。 */
+  restoreTreeDirector(saved: BossDirectorSnapshot): void {
+    this.rng = createMulberry32(saved.rng);
+    this.nextWarning = saved.nextWarning;
+    this.nextHandle = saved.nextHandle;
+    for (const [id, deadline] of saved.groupReadyAt) this.groupReadyAt.set(id, deadline);
+  }
+
+  /** 保存已啟用行為樹的首領。所有排程資料可經 JSON 往返。 */
+  captureTree(monster: RuntimeMonster): BossTreeSnapshot | undefined {
+    const brain = this.brains.get(monster);
+    const tree = brain?.tree;
+    if (!brain || !tree) return undefined;
+    const motion = brain.motion;
+    return {
+      version: 1, tree: tree.state.capture(), born: monster.bornAtSec * 1000,
+      readyAt: [...brain.readyAt], globalReadyAt: brain.globalReadyAt, lockedUntil: brain.lockedUntil,
+      animStart: Number.isFinite(brain.animStart) ? brain.animStart : null, phaseAt: tree.phaseAt,
+      queue: [...tree.queue], flight: brain.flight, flightHandle: tree.flightHandle, motionHandle: tree.motionHandle,
+      motion: motion?.kind === 'dash' ? { from: motion.from, to: motion.to, start: motion.start, end: motion.end, kind: 'dash' } : undefined,
+    };
+  }
+
+  /** 還原當前版本的海神，並用已登記的命中重建預警。 */
+  restoreTree(monster: RuntimeMonster, raw: unknown, elapsedMs: number): void {
+    if (!this.treeEnabled || monster.defId !== 'strouf' || raw === undefined) return;
+    const saved = bossTreeSnapshotSchema.parse(raw);
+    const rng = this.rng;
+    // 建立固定長度的冷卻陣列時，使用臨時亂數流。還原不可消耗場次亂數。
+    this.rng = createMulberry32(0);
+    let brain: Brain;
+    try {
+      brain = this.createBrain(monster, elapsedMs, true, false, true);
+    } finally {
+      this.rng = rng;
+    }
+    if (brain.readyAt.length !== saved.readyAt.length) throw new Error('首領快照的招式數不同。');
+    const tree = brain.tree!;
+    Object.assign(tree, {
+      state: new BossTreeState(stroufTree, saved.tree), queue: saved.queue, phaseAt: saved.phaseAt,
+      running: saved.tree.states[0] === TreeStatus.Running, motionHandle: saved.motionHandle, flightHandle: saved.flightHandle,
+    });
+    monster.bornAtSec = saved.born / 1000;
+    Object.assign(brain, {
+      readyAt: saved.readyAt, globalReadyAt: saved.globalReadyAt, lockedUntil: saved.lockedUntil,
+      animStart: saved.animStart ?? -Infinity, motion: saved.motion, flight: saved.flight,
+    });
+    for (const work of saved.queue) {
+      if (work.type === 'impact') this.registerTreeWarning(brain, work, work.warningId, work.at);
+    }
+    brain.warnings.sort((a, b) => a.id - b.id);
+    this.brains.set(monster, brain);
+  }
+
+  /** 直接執行無持續葉與切階的相容樹。仍依 JSON 順序選招。 */
+  private updateCompiledTree(
+    monster: RuntimeMonster, brain: Brain, tree: TreeBinding, selector: CompiledSelector, host: BossAttackHost,
+  ): boolean {
+    const now = host.nowMs;
+    if ((tree.queue[0]?.at ?? Infinity) <= now) this.advanceTreeAtoms(monster, brain, tree, host);
+    if (monster.dead) return false;
+    if (now < brain.lockedUntil) return true;
+    if (now < brain.globalReadyAt || monster.telegraph?.isArrow || controlled(monster)) return false;
+    const target = host.target();
+    if (!target) return false;
+    const dx = target.x - monster.x;
+    const dy = target.y - monster.y;
+    if (Math.abs(dx) > selector.maxRange || Math.abs(dy) > selector.maxRange) return false;
+    const distance = Math.hypot(dx, dy);
+    let count = 0;
+    for (let slot = 0; slot < selector.order.length; slot++) {
+      const { attack, index } = selector.order[slot]!;
+      if (now >= brain.readyAt[index]! && distance <= attack.range &&
+          (!attack.sharedCooldown || now >= (this.groupReadyAt.get(attack.sharedCooldown.id) ?? 0))) {
+        this.readyTreeAttacks[count++] = slot;
+      }
+    }
+    if (!count) return false;
+    const leaf = selector.order[this.readyTreeAttacks[Math.floor(this.rng() * count)]!]!;
+    return this.castTreeProgram(monster, brain, tree, tree.programs.get(leaf.node.attack)!, leaf.attack, leaf.index, target, host);
+  }
+
+  /** 接受技能並保存招式及共用冷卻。原子完成時間獨立於施放鎖。 */
+  private castTreeProgram(
+    monster: RuntimeMonster, brain: Brain, tree: TreeBinding, program: BossProgram, attack: BossAttack,
+    index: number, target: Point, host: BossAttackHost,
+  ): boolean {
+    this.cooldownTreeCast(monster, brain, host, attack, index, program);
+    this.executeTreeAtom(monster, brain, tree, host, target, this.nextHandle++, program);
+    return program.lockMs > 0;
+  }
+
+  /** 登記已接受招式的時間與呈現事件。 */
+  private cooldownTreeCast(
+    monster: RuntimeMonster, brain: Brain, host: BossAttackHost, attack: BossAttack, index: number, program: BossProgram,
+  ): void {
+    const now = host.nowMs;
+    brain.readyAt[index] = now + attack.cooldownMs / host.cadence;
+    if (attack.sharedCooldown) this.groupReadyAt.set(attack.sharedCooldown.id, now + attack.sharedCooldown.durationMs);
+    this.startGlobalCooldown(monster, brain, host, monster.bossPhase ?? 0);
+    this.announceCast(monster, host, attack.nameKey);
+    brain.lockedUntil = now + program.lockMs;
+  }
+
+  /** 推進已選用樹的首領。通常只有招式就緒時才需要走訪節點。 */
+  private updateTree(
+    monster: RuntimeMonster, brain: Brain, tree: TreeBinding, host: BossAttackHost, target: Point | undefined,
+    phaseIndex: number, phase: BossPhaseAttack | undefined,
+  ): boolean {
+    const now = host.nowMs;
+    const hold = now < brain.lockedUntil ||
+      Boolean(brain.formation && !brain.formation.source.dead && now < brain.formation.until);
+    const canSelect = !hold && !!target && now >= brain.globalReadyAt && !monster.telegraph?.isArrow && !controlled(monster);
+    if (!canSelect && !phase && !tree.running) return hold;
+    const distance = target ? Math.hypot(target.x - monster.x, target.y - monster.y) : Infinity;
+    const current = this.treeFrame ??= { monster, brain, tree, host, target, distance, phase, phaseIndex, canSelect, hold };
+    current.monster = monster;
+    current.brain = brain;
+    current.tree = tree;
+    current.host = host;
+    current.target = target;
+    current.distance = distance;
+    current.phase = phase;
+    current.phaseIndex = phaseIndex;
+    current.canSelect = canSelect;
+    current.hold = hold;
+    tree.running = tree.state.tick(this.treeHost) === TreeStatus.Running;
+    return current.hold;
+  }
+
+  /** 共用既有共用冷卻公式，避免兩種控制器長期漂移。 */
+  private startGlobalCooldown(monster: RuntimeMonster, brain: Brain, host: BossAttackHost, phaseIndex: number): void {
+    let phaseHaste = 1;
+    for (let i = 0; i < phaseIndex && i < brain.phases.length; i++) phaseHaste = brain.phases[i]!.haste ?? phaseHaste;
+    const base = isShamanCaster(monster) ? 4000 : monster.tier === MonsterTier.Mvp ? 2200 : 3000;
+    brain.globalReadyAt = host.nowMs + base * host.gcdMultiplier * monster.bossBrainHaste * phaseHaste / host.cadence;
+  }
+
+  /** 讀取本步的首領、玩家及時間條件。 */
+  private treeCondition(node: BossTreeCondition, current: TreeFrame): boolean {
+    const { monster, host, tree, phaseIndex, distance, target } = current;
+    if (node.kind === 'CanSelectAttack') return current.canSelect;
+    if (node.kind === 'PlayerStationary') return !!target && (host.playerStillMs ?? 0) >= node.heldMs;
+    if (node.kind === 'PlayerDistance' && !target) return false;
+    let value: number;
+    switch (node.kind) {
+      case 'HpRatio': value = monster.hp / monster.maxHp; break;
+      case 'Phase': value = phaseIndex; break;
+      case 'PlayerDistance': value = distance; break;
+      case 'MinionCount': value = host.countMinions?.(node.scope === 'owner' ? monster : undefined) ?? 0; break;
+      case 'Time': value = host.nowMs - (node.from === 'spawn' ? monster.bornAtSec * 1000
+        : node.from === 'floor' ? host.floorStartedMs ?? 0 : node.from === 'phase' ? tree.phaseAt : 0); break;
+    }
+    return node.op === 'lte' ? value <= node.value : node.op === 'gte' ? value >= node.value : value === node.value;
+  }
+
+  /** 純查詢，先驗證階段、射程、或技能是否能開始。 */
+  private canStartTreeAction(node: BossTreeAction, current: TreeFrame): boolean {
+    const { monster, brain, tree, host, target, phase, distance } = current;
+    if (node.kind === 'AdvancePhase') {
+      return !!target && !!phase && monster.hp <= monster.maxHp * phase.atHpRatio && !this.isHidden(monster, host.nowMs);
+    }
+    if (node.kind === 'Cast') {
+      const i = tree.attackIndexes.get(node.attack) ?? -1;
+      const attack = brain.attacks[i];
+      return current.canSelect && !!attack && host.nowMs >= brain.readyAt[i]! && distance <= attack.range
+        && (!attack.sharedCooldown || host.nowMs >= (this.groupReadyAt.get(attack.sharedCooldown.id) ?? 0));
+    }
+    if (node.kind === 'Move') return !!target && !brain.motion;
+    if (node.kind === 'Hide') return !brain.flight;
+    if (node.kind === 'Script') return (node.script === 'moonBell' && !!brain.bell)
+      || (node.script === 'goblinThrone' && !!brain.throne && !!host.startThroneClock)
+      || (node.script === 'geffen' && monster.defId === 'kobold_leader');
+    if (node.kind === 'Summon' || (node.kind === 'Atom' && node.atom.type === 'Summon')) return !!target && host.allowSummons;
+    return !!target;
+  }
+
+  /** 啟動樹葉並登記其擁有的動作。施放鎖獨立於等待結果。 */
+  private startTreeAction(node: BossTreeAction, current: TreeFrame): number {
+    const { monster, brain, tree, host, target, phase } = current;
+    const now = host.nowMs;
+    if (node.kind === 'AdvancePhase') {
+      monster.bossPhase = current.phaseIndex + 1;
+      tree.phaseAt = now;
+      brain.globalReadyAt = now + 3000;
+      current.hold = this.startCast(monster, brain, host, phase!, target!);
+      return 0;
+    }
+    if (node.kind === 'Script') {
+      if (node.script === 'moonBell' && !advanceMoonBell(brain.bell!, monster, host)) brain.bell = undefined;
+      if (node.script === 'goblinThrone') current.hold = this.updateThrone(monster, brain, brain.throne!, host);
+      if (node.script === 'geffen') this.geffen.advance(monster, host);
+      return 0;
+    }
+    const handle = this.nextHandle++;
+    if (node.kind === 'Move' || node.kind === 'Hide') {
+      if (node.kind === 'Move') {
+        const angle = Math.atan2(target!.y - monster.y, target!.x - monster.x);
+        const to = clampToMap(host.bounds, { x: monster.x + Math.cos(angle) * node.distance,
+          y: monster.y + Math.sin(angle) * node.distance });
+        if (node.durationMs === 0) {
+          const next = sweepDash(host.bounds, monster, to);
+          monster.x = next.x;
+          monster.y = next.y;
+        }
+        else {
+          brain.motion = { from: { x: monster.x, y: monster.y }, to, start: now, end: now + node.durationMs, kind: 'dash' };
+          tree.motionHandle = handle;
+        }
+      } else {
+        brain.flight = { until: now + node.durationMs, elevation: 0, opacity: 0 };
+        tree.flightHandle = handle;
+      }
+      if (node.durationMs > 0) enqueueBossAtom(tree.queue, { type: 'finish', at: now + node.durationMs, handle });
+      return handle;
+    }
+    const program = node.kind === 'Cast' ? tree.programs.get(node.attack) : undefined;
+    if (program) {
+      const index = tree.attackIndexes.get(program.id)!;
+      this.cooldownTreeCast(monster, brain, host, brain.attacks[index]!, index, program);
+      current.hold = program.lockMs > 0;
+      current.canSelect = false;
+    }
+    this.executeTreeAtom(monster, brain, tree, host, target!, handle, program, node);
+    return handle;
+  }
+
+  /** 經共用技能樹登記原子並推進立即到期的工作。 */
+  private executeTreeAtom(
+    monster: RuntimeMonster, brain: Brain, tree: TreeBinding, host: BossAttackHost, target: Point, handle: number,
+    program?: BossProgram, node?: BossTreeAction,
+  ): void {
+    const now = host.nowMs;
+    const rng = createMulberry32(Math.floor(this.rng() * 0x80000000));
+    const aim = host.target() ?? target!;
+    const context = {
+      handle, now, source: monster, target: aim, rng,
+      pose: (at: number) => { brain.animStart = at; },
+      face: (point: Point) => {
+        if (point.x === monster.x && point.y === monster.y) return;
+        monster.facingX = point.x - monster.x;
+        monster.facingY = point.y - monster.y;
+      },
+      summon: () => {
+        brain.animStart = now;
+        summonBossMinions(monster, host, stroufSummon, rng);
+      },
+      enqueue: (task: BossAtomTask) => enqueueBossAtom(tree.queue, task),
+    };
+    if (program) startBossProgram(program.root, context);
+    else if (node?.kind === 'Atom') startBossProgram(node.atom, context);
+    else if (node?.kind === 'Summon') context.summon();
+    this.advance(monster, brain, host);
+  }
+
+  /** 不配置搜尋回呼，檢查是否仍有此葉節點的工作。 */
+  private treeActionPending(tree: TreeBinding, handle: number): boolean {
+    for (const task of tree.queue) if (task.handle === handle) return true;
+    return false;
+  }
+
+  /** 撤銷指定葉節點尚未結算的工作及它持有的移動或隱身。 */
+  private cancelTreeAction({ tree, brain }: TreeFrame, handle: number): void {
+    for (let i = tree.queue.length - 1; i >= 0; i--) {
+      const task = tree.queue[i]!;
+      if (task.handle !== handle) continue;
+      if (task.type === 'impact') this.removeTreeWarning(brain, task.warningId);
+      tree.queue.splice(i, 1);
+    }
+    if (tree.motionHandle === handle) {
+      tree.motionHandle = undefined;
+      brain.motion = undefined;
+    }
+    if (tree.flightHandle === handle) {
+      tree.flightHandle = undefined;
+      brain.flight = undefined;
+    }
+  }
+
+  /** 用同一筆可保存的資料建立預警並延遲結算。 */
+  private registerTreeWarning(
+    brain: Brain, work: Extract<BossAtomTask, { type: 'warn' | 'impact' }>, id: number, endsAt: number,
+  ): void {
+    const impact: AreaImpact = BOSS_ATOM_IMPACTS[work.fx];
+    brain.warnings.push({ ...work.area, id, endsAt, totalMs: work.windupMs,
+      fx: impact.fx ?? '', tint: impact.tint });
+  }
+
+  /** 移除單一工作擁有的預警。沒有相符 ID 時保持現狀。 */
+  private removeTreeWarning(brain: Brain, id: number): boolean {
+    for (let i = 0; i < brain.warnings.length; i++) {
+      if (brain.warnings[i]!.id !== id) continue;
+      brain.warnings.splice(i, 1);
+      return true;
+    }
+    return false;
+  }
+
+  /** 按到期時間與原登記順序推進原子，死亡或離場時跳過未完成工作。 */
+  private advanceTreeAtoms(monster: RuntimeMonster, brain: Brain, tree: TreeBinding, host: BossAttackHost): void {
+    while (!monster.dead && tree.queue[0] && tree.queue[0].at <= host.nowMs) {
+      const task = tree.queue.shift()!;
+      advanceMotion(monster, brain, host.bounds, task.at);
+      this.advanceZonePull(brain, host, task.at);
+      if (task.type === 'finish') {
+        if (tree.motionHandle === task.handle) tree.motionHandle = undefined;
+        if (tree.flightHandle === task.handle) {
+          tree.flightHandle = undefined;
+          brain.flight = undefined;
+        }
+        continue;
+      }
+      if (task.type === 'impact') {
+        if (!this.removeTreeWarning(brain, task.warningId)) continue;
+        if (task.pose) brain.animStart = task.at;
+        const impact: AreaImpact = BOSS_ATOM_IMPACTS[task.fx];
+        if (impact.areaFx) host.emit({ type: 'boss_area_fx', area: task.area, style: impact.areaFx, terrainOverlay: true });
+        emitBossImpact(host, task.area, task.area.radius, impact);
+        const target = host.target();
+        if (!monster.dead && target && task.multiplier > 0 && isInsideBossArea(task.area, target.x, target.y)) {
+          host.hurt(monster.damage * task.multiplier);
+        }
+        continue;
+      }
+      let warning: Extract<BossAtomTask, { type: 'warn' }>;
+      if (task.type === 'aim') {
+        const p = host.target() ?? task.fallback;
+        warning = { type: 'warn', handle: task.handle, at: task.at, windupMs: task.windupMs,
+          area: { kind: 'circle', x: p.x + task.dx, y: p.y + task.dy, radius: task.radius },
+          multiplier: task.multiplier, fx: 'thunder', pose: false };
+      } else warning = task;
+      const { area, multiplier, pose, fx, at, windupMs, handle } = warning;
+      const id = this.nextWarning++;
+      this.registerTreeWarning(brain, warning, id, at + windupMs);
+      enqueueBossAtom(tree.queue, { type: 'impact', at: at + windupMs, handle, warningId: id, area, multiplier, pose, fx, windupMs });
+    }
   }
 
   /** 推進哥布林王座的階段，並在頭目落地時結算範圍攻擊。 */
@@ -402,20 +867,49 @@ export class BossAttackController {
     });
   }
 
+  /** 依原有順序過濾招式並初始化冷卻。 */
   private createBrain(
     monster: RuntimeMonster, now: number, allowSummons: boolean, endless: boolean, allowFieldOnlyAttacks: boolean, tier3 = false,
     fieldStageId?: string,
   ): Brain {
-    const attacks = bossAttackDefinitions(monster.defId, tier3).filter((attack) =>
+    const catalog = bossAttackDefinitions(monster.defId, tier3);
+    const attacks = catalog.filter((attack) =>
       (allowSummons || !attack.summon) && (allowFieldOnlyAttacks || !attack.fieldOnly)
       && (!attack.fieldStageId || attack.fieldStageId === fieldStageId));
     const born = Math.min(now, monster.bornAtSec * 1000);
+    const tree = this.treeEnabled && monster.defId === 'strouf' && !endless
+      ? this.createTreeBinding(catalog, attacks, born) : undefined;
     return {
       attacks,
       phases: bossPhaseDefinitions(monster.defId, endless),
       readyAt: attacks.map(() => born + this.rng() * 3000),
       pending: [], warnings: [], zones: [],
+      tree,
       globalReadyAt: born + 2500, lockedUntil: 0, animStart: -Infinity, elevation: 0,
+    };
+  }
+
+  /** 載入首領的候選索引。被模式過濾的技能在編譯時略過。 */
+  private createTreeBinding(catalog: readonly BossAttack[], attacks: readonly BossAttack[], born: number): TreeBinding {
+    const attackIndexes = new Map(stroufDefinition.attacks.map(({ id, legacySlot }) =>
+      [id, attacks.indexOf(catalog[legacySlot]!)])
+    );
+    let compiled: CompiledSelector | undefined;
+    if (stroufSelector) {
+      const order = [];
+      let maxRange = 0;
+      for (const node of stroufSelector) {
+        const index = attackIndexes.get(node.attack)!;
+        const attack = attacks[index];
+        if (!attack) continue;
+        order.push({ node, index, attack });
+        maxRange = Math.max(maxRange, attack.range);
+      }
+      compiled = { order, maxRange };
+    }
+    return {
+      state: new BossTreeState(stroufTree), programs: stroufPrograms, attackIndexes,
+      queue: [], phaseAt: born, running: false, compiled,
     };
   }
 
@@ -439,7 +933,9 @@ export class BossAttackController {
     if (sound) host.emit({ type: 'sfx', sound, volume: 0.45, limit: 2 });
   }
 
+  /** 先處理到期工作，再推進剩餘的移動與牽引。 */
   private advance(monster: RuntimeMonster, brain: Brain, host: BossAttackHost): void {
+    if ((brain.tree?.queue[0]?.at ?? Infinity) <= host.nowMs) this.advanceTreeAtoms(monster, brain, brain.tree!, host);
     while (!monster.dead && brain.pending[0] && brain.pending[0].at <= host.nowMs) {
       const action = brain.pending.shift()!;
       advanceMotion(monster, brain, host.bounds, action.at);
@@ -485,23 +981,7 @@ export class BossAttackController {
     let at = host.nowMs;
     // 延遲動作需要這一幀的玩家座標。位置、存活狀態與輸出由 host 查詢。
     /** 將命中特效轉成繪製事件，素材載入由畫面層處理。 */
-    const effect = (point: Point, radius: number, impact: Impact) => {
-      if (impact.sprite) {
-        const { id, ...spriteOptions } = impact.sprite;
-        host.emit({ type: 'fx', ...point, radius, fx: id, sprite: id, spriteOptions });
-      }
-      if (impact.groundSprite) {
-        const { id, ...groundSprite } = impact.groundSprite;
-        host.emit({ type: 'fx', ...point, radius, fx: id, groundSprite });
-      }
-      if (impact.fx) {
-        host.emit({ type: 'fx', ...point, radius, fx: impact.fx, strKey: impact.fx, durationMs: 400, terrainOverlay: true });
-      }
-      if (impact.sound) {
-        host.emit({ type: 'sfx', sound: impact.sound, volume: impact.volume, limit: impact.limit });
-      }
-      if (impact.shake) host.emit({ type: 'shake', ...impact.shake });
-    };
+    const effect = (point: Point, radius: number, impact: Impact) => emitBossImpact(host, point, radius, impact);
     const schedule = (delayMs: number, run: () => void) => {
       const time = at + delayMs;
       brain.pending.push({
@@ -794,26 +1274,7 @@ export class BossAttackController {
         return durationMs + MOON_BELL_RECOVERY_MS;
       },
       summonAt: (id, point) => summonAt(id, safePoint(point)),
-      summon: (spec) => {
-        const spawns = planMonsterSplit({
-          spec,
-          originX: monster.x,
-          originY: monster.y,
-          // createRuntimeMonster 已依戰鬥時間加成 HP。
-          waveTimeSec: 0,
-          mobHpMult: 1,
-          rng,
-          clampWalkable: (x, y) => {
-            const next = clampToMap(host.bounds, { x, y });
-            const { isWalkable, width, height } = host.bounds;
-            const point = isWalkable ? nearestWalkablePoint(isWalkable, width, height, next.x, next.y) : next;
-            return [point.x, point.y];
-          },
-        });
-        for (const spawn of spawns) {
-          summonAt(spawn.defId, spawn);
-        }
-      },
+      summon: (spec) => summonBossMinions(monster, host, spec, rng),
     };
     return run(cast);
   }
