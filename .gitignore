@@ -10,3 +10,6 @@ test-results/
 __pycache__/
 /.impeccable/review/
 save/
+# 本機獨立 repo 與個人造型原始素材，不納入版本控制。
+/ro-survivors-main/
+/Midgard Survivors *.zip
