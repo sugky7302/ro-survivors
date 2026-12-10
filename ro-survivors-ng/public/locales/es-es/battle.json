@@ -168,6 +168,17 @@
     "poison": "Venenos",
     "bleeding": "Sangrado"
   },
+  "incomingDamage": {
+    "title": "Daño recibido por origen",
+    "fatal": "Golpe final",
+    "partial": "El registro comienza al reanudar la partida guardada anterior.",
+    "melee": "Ataque de contacto",
+    "ranged": "Ataque a distancia",
+    "boss": "Habilidad del jefe",
+    "explosion": "Explosión",
+    "meteor": "Meteoro",
+    "hazard": "Daño ambiental"
+  },
   "summary": {
     "zenyConverted": "Zeny ×{zeny} → puntos Kafra ×{kafra}",
     "poisons": "Venenos",

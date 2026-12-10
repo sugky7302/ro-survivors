@@ -1,3 +1,4 @@
+import { buildIncomingDamageView } from '../model/incoming-damage-view';
 import { createBattleReplayRng } from '../model/deterministic-rng';
 import { readProgressValue } from '@entities/save-game';
 import { ChatLog } from '@entities/chat-log';
@@ -2363,6 +2364,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
 
     return {
       victory: s.victory,
+      incomingDamage: s.incomingDamage && buildIncomingDamageView(s.incomingDamage, (key) => this.label(key)),
       cheatCommands: s.cheat?.commands,
       elapsedMs: s.elapsedMs,
       levelReached: s.levelReached,

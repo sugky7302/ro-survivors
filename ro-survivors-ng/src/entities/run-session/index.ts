@@ -10,3 +10,4 @@ export type {
 } from './model/run-snapshot';
 export { RUN_SNAPSHOT_STAGES } from './model/run-snapshot';
 export type { RunStageId } from './model/snapshot-stages.schema';
+export { incomingDamageSnapshotSchema, type IncomingDamageSnapshot, type IncomingDamageSource } from './model/incoming-damage';

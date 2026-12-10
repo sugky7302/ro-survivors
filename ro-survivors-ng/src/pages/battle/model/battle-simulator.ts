@@ -1,3 +1,4 @@
+import { IncomingDamageLog } from './incoming-damage-log';
 import { inSkillCone } from './skill-cone-targets';
 import { skillAtomSnapshotSchema } from './skill-atom-snapshot';
 import { getSkillProgram, LATEST_SKILL_ATOMS_RULES } from '@entities/skill';
@@ -41,6 +42,7 @@ import {
   captureRunSnapshot,
   festivalBallsFromSnapshot,
   restoreRunSnapshot,
+  type IncomingDamageSource,
   type RunCheatState,
   type RunItemSnapshot,
   type RunPlayerStatusSnapshot,
@@ -560,6 +562,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private kills = 0;
   private bossKills = 0;
   private killsByMonster: Record<string, number> = {};
+  private readonly incomingDamage = new IncomingDamageLog();
   private damageLogMap = new Map<string, MutableDamageEntry>();
 
   private zeny = 0;
@@ -770,6 +773,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.bossKills = 0;
     this.killsByMonster = {};
     this.damageLogMap.clear();
+    this.incomingDamage.reset();
 
     this.zeny = 0;
     this.kafra = 0;
@@ -1001,12 +1005,12 @@ export class DefaultBattleSimulator implements BattleSimulator {
           this.events.push({ type: 'horde_announce', durationMs });
         },
         onMeteorHurtPlayer: (hpFraction) => {
-          this.hurtPlayer(this.stats.maxHp * hpFraction, undefined, true);
+          this.hurtPlayer(this.stats.maxHp * hpFraction, undefined, true, undefined, { kind: 'meteor' });
         },
         onMeteorImpact: (mx, my, radius, hpFraction) => {
           this.emitShake(150, 4);
           if (Math.hypot(this.playerX - mx, this.playerY - my) < radius) {
-            this.hurtPlayer(this.stats.maxHp * hpFraction, undefined, true);
+            this.hurtPlayer(this.stats.maxHp * hpFraction, undefined, true, undefined, { kind: 'meteor' });
           }
           // 原作 `Co.meteorRain`：落地時擊殺半徑內非頭目怪物（`h.def.boss || this.killEnemy(h)`）
           for (const target of [...this.monsters]) {
@@ -1084,7 +1088,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
         countMinions: this.countBossMinions,
         target: () => this.dead ? undefined : { x: this.playerX, y: this.playerY },
         pullPlayer: ({ x, y }) => this.resolvePlayerPosition(x, y, false),
-        hurt: (damage, trueDamage = false, source = monster) => this.hurtPlayer(damage, source, trueDamage),
+        hurt: (damage, trueDamage = false, source = monster, skillKey) =>
+          this.hurtPlayer(damage, source, trueDamage, undefined, { kind: 'boss', skillKey }),
         inflictPlayerStatus: (statusId, chance) => this.applyPlayerExpandedStatus(statusId, chance),
         startThroneClock: this.waveState.script.stageId === 'goblin_throne' ? () => {
           this.waveState.mvpEnrageAtSec ??= this.elapsedMs / 1000 + MVP_TIMED_WINDOW_SEC;
@@ -1133,7 +1138,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       },
       onMonsterRangedHit: (monster, x, y, radius, damage) => {
         if (Math.hypot(this.playerX - x, this.playerY - y) < radius) {
-          this.hurtPlayer(damage, monster, false);
+          this.hurtPlayer(damage, monster, false, undefined, { kind: 'ranged' });
         }
       },
       // 怪物遠程攻擊音效維持原音量（使用者要求只加大技能音效）。
@@ -2288,6 +2293,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         dmgLog,
         dmgSince,
         dmgMax,
+        incomingDamage: this.incomingDamage.snapshot(),
       },
       savedAt,
       {
@@ -2654,6 +2660,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     }
 
     this.damageLogMap.clear();
+    this.incomingDamage.restore(snap.incomingDamage);
     for (const [skillId, parts] of restored.dmgLog) {
       const byPart: Record<string, number> = {};
       let total = 0;
@@ -4371,7 +4378,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
           volume: 0.45, limit: 3,
         });
         if (fuse.hitsPlayer) {
-          this.hurtPlayer(fuse.damage, m, false);
+          this.hurtPlayer(fuse.damage, m, false, undefined, { kind: 'explosion' });
         }
         m.dead = true;
         m.hp = 0;
@@ -5059,7 +5066,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
               : p.skillId.startsWith('mob_')
                 ? p.skillId.slice(4)
                 : undefined;
-            this.hurtPlayer(p.rawDamage, attacker, false, fallbackDefId, { hitSound: p.hitSound });
+            this.hurtPlayer(p.rawDamage, attacker, false, fallbackDefId, { hitSound: p.hitSound, kind: 'ranged' });
             this.projectiles.splice(i, 1);
           }
         }
@@ -5337,7 +5344,11 @@ export class DefaultBattleSimulator implements BattleSimulator {
         const appliedDmg = isReducedDot
           ? Math.min(tick.damage, Math.max(1, Math.round(tick.damage * (1 - dotReduction))))
           : tick.damage;
+        const before = this.hp;
         this.hp = isReducedDot ? Math.max(tick.nextHp, this.hp - appliedDmg) : tick.nextHp;
+        const source = { kind: 'status', statusId: active.id } as const;
+        const lostHp = before - Math.max(0, this.hp);
+        this.incomingDamage.record(source, lostHp);
         this.hitFlashMs = 150;
         this.events.push({
           type: 'damage',
@@ -5349,7 +5360,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
           skillId: `status_${active.id}`,
         });
         if (this.hp <= 0) {
-          this.handlePlayerDeath(buffs);
+          this.handlePlayerDeath(buffs, source, lostHp);
           return;
         }
         if (this.tryTriggerYggdrasilBrew()) {
@@ -5516,7 +5527,12 @@ export class DefaultBattleSimulator implements BattleSimulator {
     attacker: RuntimeMonster | undefined,
     trueDamage: boolean,
     attackerDefIdOverride?: string,
-    { melee = false, hitSound }: { readonly melee?: boolean; readonly hitSound?: string } = {},
+    { melee = false, hitSound, kind, skillKey }: {
+      readonly melee?: boolean;
+      readonly hitSound?: string;
+      readonly kind?: 'ranged' | 'boss' | 'explosion' | 'meteor';
+      readonly skillKey?: string;
+    } = {},
   ): void {
     if (this.cheat?.god || this.dead || this.invulnMs > 0 || this.pyramidLootProtected()) return;
 
@@ -5624,7 +5640,12 @@ export class DefaultBattleSimulator implements BattleSimulator {
       if (this.bastion.remaining <= 0) this.burstBastion();
     }
 
+    const lostHp = Math.min(this.hp, hpDamage);
+    const damageSource: IncomingDamageSource = attackerDefId && kind !== 'meteor'
+      ? { kind: melee ? 'melee' : kind ?? 'boss', monsterId: attackerDefId, skillKey }
+      : { kind: kind === 'meteor' ? 'meteor' : 'hazard' };
     if (hpDamage > 0) {
+      this.incomingDamage.record(damageSource, lostHp);
       this.hp -= hpDamage;
       this.hitFlashMs = 150;
       if (this.expandedContent && this.playerStatuses.length > 0) {
@@ -5667,7 +5688,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
     // 死亡判定與復活（revives 或 Kaizel 增益）
     if (this.hp <= 0) {
-      this.handlePlayerDeath(buffs);
+      this.handlePlayerDeath(buffs, damageSource, lostHp);
       return;
     }
 
@@ -5697,7 +5718,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
   }
 
   /** 處理致死傷害。凱澤爾救援在消耗增益時播放一次復活聲。 */
-  private handlePlayerDeath(buffs: ActiveBuffSnapshot): void {
+  private handlePlayerDeath(buffs: ActiveBuffSnapshot, source: IncomingDamageSource, lostHp: number): void {
     if (buffs.kaizel || this.revivesUsed < this.stats.revives) {
       if (buffs.kaizel) {
         this.events.push({ type: 'sfx', sound: 'ef_angelus', volume: skillCastVolume('ef_angelus', 0.6) });
@@ -5730,6 +5751,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
     this.hp = 0;
     this.dead = true;
+    this.incomingDamage.markFatal(source, lostHp);
     this.deathTimerMs = DEATH_TRANSITION_SEC * 1000;
     // 原作 hurtPlayer 死亡：H.play("player_clothes", .6)
     this.events.push({ type: 'sfx', sound: 'player_clothes', volume: 0.6 });
@@ -6456,6 +6478,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       runBalls: [...this.lootBalls],
       killsByMonster: { ...this.killsByMonster },
       damageBySkill: this.buildDamageLogSnapshot(),
+      ...(!victory && !aborted && { incomingDamage: this.incomingDamage.summary() }),
       ...(this.endless ? { endless: toEndlessSummary(this.endless) } : {}),
     };
     this.events.push({ type: 'battle_end', victory });

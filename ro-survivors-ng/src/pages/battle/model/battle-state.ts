@@ -1,3 +1,4 @@
+import type { IncomingDamageSummary } from './incoming-damage-log';
 import type { AttackSpeedRow } from './attack-speed';
 import type { FalconFlightEvent } from './falcon-timing';
 import type { ForgeSkillEffect } from '@entities/item';
@@ -769,6 +770,7 @@ export interface BattleSummary {
   readonly runBalls: readonly number[];
   readonly killsByMonster: Readonly<Record<string, number>>;
   readonly damageBySkill: readonly BattleSkillDamageEntry[];
+  readonly incomingDamage?: IncomingDamageSummary;
   readonly endless?: BattleEndlessSummary;
 }
 

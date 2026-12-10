@@ -52,7 +52,7 @@ async function render(
   await TestBed.inject(TranslateService).preloadDomains(['battle', 'skill', 'monster', 'equipment']);
   await TestBed.inject(TranslateService).setLocale(locale);
   const fixture = TestBed.createComponent(PauseSummaryComponent);
-  fixture.componentRef.setInput('phase', 'victory');
+  fixture.componentRef.setInput('phase', view.victory ? 'victory' : 'defeat');
   fixture.componentRef.setInput('summary', view);
   fixture.detectChanges();
   return fixture.nativeElement as HTMLElement;
@@ -350,4 +350,28 @@ describe('結算樓層模式（原作 dW）', () => {
     fixture.detectChanges();
     expect(emitted).toEqual([3]); // 1 + 2
   });
+});
+
+it('在戰敗結算列出承受傷害排名與最後一擊', async () => {
+  const root = await render(summary({
+    victory: false,
+    incomingDamage: {
+      partial: true,
+      total: 50,
+      rows: [
+        { id: 'melee', label: '盜蟲 · 接觸攻擊', damage: 33, ratio: .66 },
+        { id: 'boss', label: '黃金盜蟲 · 黃金大顎', damage: 17, ratio: .34 },
+      ],
+      fatal: { label: '黃金盜蟲 · 黃金大顎', damage: 17 },
+    },
+  }), 'zh-TW');
+  expect(root.querySelector('#incoming-damage-title')?.textContent).toContain('承受傷害來源');
+  expect(root.querySelector('.incoming-fatal')?.textContent).toContain('黃金盜蟲 · 黃金大顎');
+  expect(root.querySelector('.incoming-fatal')?.textContent).toContain('17 HP');
+  expect(root.querySelector('.incoming-note')?.textContent).toContain('讀取舊存檔後');
+  const rows = [...root.querySelectorAll('.incoming-rows li')];
+  expect(rows.map(row => row.querySelector('.incoming-row > span')?.textContent?.trim()))
+    .toEqual(['盜蟲 · 接觸攻擊', '黃金盜蟲 · 黃金大顎']);
+  expect(rows[0]?.textContent).toContain('33 HP');
+  expect(rows[0]?.textContent).toContain('66%');
 });

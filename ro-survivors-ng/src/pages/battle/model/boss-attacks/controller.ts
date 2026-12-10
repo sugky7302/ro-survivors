@@ -26,6 +26,7 @@ import {
   advanceMoonBell, captureMoonBell, MOON_BELL_RECOVERY_MS, moonBellView, restoreMoonBell, startMoonBell, type MoonBell,
 } from './moon-bell';
 
+/** 提供首領招式目前的戰況。命中可附帶發起該次排程的招式名稱。 */
 interface BossAttackHost {
   readonly nowMs: number;
   readonly bounds: BattleMapBounds;
@@ -40,7 +41,7 @@ interface BossAttackHost {
   countMinions?(owner?: RuntimeMonster): number;
   target(): Point | undefined;
   pullPlayer?(point: Point): void;
-  hurt(damage: number, trueDamage?: boolean, source?: RuntimeMonster): void;
+  hurt(damage: number, trueDamage?: boolean, source?: RuntimeMonster, skillKey?: string): void;
   inflictPlayerStatus?(statusId: ExpandedStatusId, chance: number): void;
   readonly geffen?: GeffenCombatHost;
   readonly startThroneClock?: () => void;
@@ -1158,11 +1159,12 @@ export class BossAttackController {
     };
   }
 
+  /** 啟動首領招式，並為這次施放保存後續命中使用的名稱。 */
   private startCast(
     monster: RuntimeMonster, brain: Brain, host: BossAttackHost, attack: BossPhaseAttack | BossAttack, target: Point,
   ): boolean {
     this.announceCast(monster, host, attack.nameKey);
-    const lockMs = this.cast(monster, brain, host, attack.run, target);
+    const lockMs = this.cast(monster, brain, host, attack.run, target, attack.nameKey);
     brain.lockedUntil = host.nowMs + lockMs;
     if (brain.throne) {
       const busyMs = 'throneBusyMs' in attack ? attack.throneBusyMs ?? lockMs : lockMs;
@@ -1220,7 +1222,7 @@ export class BossAttackController {
 
   /** 為一次招式建立場地查詢和延遲動作介面。 */
   private cast(
-    monster: RuntimeMonster, brain: Brain, host: BossAttackHost, run: Factory, target: Point,
+    monster: RuntimeMonster, brain: Brain, host: BossAttackHost, run: Factory, target: Point, skillKey?: string,
   ): number {
     const rng = createMulberry32(Math.floor(this.rng() * 0x80000000));
     let at = host.nowMs;
@@ -1244,10 +1246,10 @@ export class BossAttackController {
       const player = host.target();
       if (!player || !isInsideBossArea(area, player.x, player.y) || (shouldHit && !shouldHit())) return;
       if (typeof damage === 'number') {
-        if (damage > 0) host.hurt(monster.damage * damage);
+        if (damage > 0) host.hurt(monster.damage * damage, undefined, undefined, skillKey);
       } else if (host.geffen && at >= (this.trueDamageReadyAt.get(monster) ?? 0)) {
         this.trueDamageReadyAt.set(monster, at + 3000);
-        host.hurt(host.geffen.maxPlayerHp * damage.maxHpFraction, true);
+        host.hurt(host.geffen.maxPlayerHp * damage.maxHpFraction, true, undefined, skillKey);
       }
       onHit?.();
     };
@@ -1282,7 +1284,7 @@ export class BossAttackController {
       healthRatio: () => monster.hp / monster.maxHp,
       maxHp: () => monster.maxHp,
       healFraction: (fraction) => { monster.hp = Math.min(monster.maxHp, monster.hp + monster.maxHp * fraction); },
-      harmPlayer: (multiplier) => { if (host.target()) host.hurt(monster.damage * multiplier); },
+      harmPlayer: (multiplier) => { if (host.target()) host.hurt(monster.damage * multiplier, undefined, undefined, skillKey); },
       inkVision: (durationMs) => {
         if (durationMs === 0) {
           if (this.inkVision?.source === monster) this.inkVision = undefined;
@@ -1396,7 +1398,7 @@ export class BossAttackController {
         const tick = () => {
           const player = host.target();
           if (this.venom !== venom || at >= venom.until || !player) return;
-          host.hurt(monster.damage * multiplier);
+          host.hurt(monster.damage * multiplier, undefined, undefined, skillKey);
           areaEffect({ kind: 'circle', ...player, radius: 22 }, 'venom');
           schedule(500, tick);
         };
@@ -1446,7 +1448,7 @@ export class BossAttackController {
             areaEffect(area, 'charge');
             if (index === 0) effect(from, width, { sound: 'hammerfall', volume: 0.3, limit: 3 });
           }, undefined, () => {
-            if (!member.dead) host.hurt(member.damage * damage, false, member);
+            if (!member.dead) host.hurt(member.damage * damage, false, member, skillKey);
           });
         });
       },

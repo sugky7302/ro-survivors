@@ -168,6 +168,17 @@
     "poison": "毒",
     "bleeding": "流血"
   },
+  "incomingDamage": {
+    "title": "承受傷害來源",
+    "fatal": "最後一擊",
+    "partial": "這份統計從讀取舊存檔後開始。",
+    "melee": "接觸攻擊",
+    "ranged": "遠程攻擊",
+    "boss": "首領技能",
+    "explosion": "爆炸",
+    "meteor": "流星",
+    "hazard": "環境傷害"
+  },
   "summary": {
     "zenyConverted": "Zeny ×{zeny} → 卡普拉點數 ×{kafra}",
     "poisons": "毒",

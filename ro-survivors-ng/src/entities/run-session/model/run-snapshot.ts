@@ -1,3 +1,4 @@
+import type { IncomingDamageSnapshot } from './incoming-damage';
 import { isLoadoutRecord, type LoadoutRecord } from '@shared/lib/storage';
 import festivalSnapshot from '../data/festival-snapshot.data.json';
 import snapshotStages from '../data/snapshot-stages.data.json';
@@ -177,6 +178,8 @@ export interface RunSnapshotV1 {
   readonly dmgLog?: readonly Pair<readonly Pair<number>[]>[];
   readonly dmgSince?: readonly Pair<number>[];
   readonly dmgMax?: readonly Pair<number>[];
+  /** 新版保存已承受的實際 HP 傷害。舊版省略。 */
+  readonly incomingDamage?: IncomingDamageSnapshot;
 }
 
 function isRecord(value: unknown): value is JsonRecord {

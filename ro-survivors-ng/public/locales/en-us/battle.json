@@ -168,6 +168,17 @@
     "poison": "Poisons",
     "bleeding": "Bleed"
   },
+  "incomingDamage": {
+    "title": "Damage taken by source",
+    "fatal": "Killing blow",
+    "partial": "This record starts when the older save was resumed.",
+    "melee": "Contact attack",
+    "ranged": "Ranged attack",
+    "boss": "Boss skill",
+    "explosion": "Explosion",
+    "meteor": "Meteor",
+    "hazard": "Environmental damage"
+  },
   "summary": {
     "zenyConverted": "Zeny ×{zeny} → Kafra Points ×{kafra}",
     "poisons": "Poisons",

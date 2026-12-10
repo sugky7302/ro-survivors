@@ -169,6 +169,10 @@ describe('Golden Thief Bug 的招式', () => {
     expect(boss()?.bossTelegraphs).toMatchObject([{ kind: 'circle', radius: 95, totalMs: 1100 }]);
     const impacts = step(sim, 3800);
     expect(hits(impacts, id)).toHaveLength(3);
+    expect(sim.toSnapshot().incomingDamage?.rows).toContainEqual({
+      source: { kind: 'boss', monsterId: id, skillKey: 'Excavación dorada' },
+      damage: hits(impacts, id).reduce((sum, hit) => sum + (hit.type === 'damage' ? hit.amount : 0), 0),
+    });
     expect(sounds(impacts, 'ef_coin')).toHaveLength(3);
     expect(sounds(impacts, 'hammerfall')).toHaveLength(0);
     expect(shakes(impacts)).toEqual(Array(3).fill({ type: 'shake', durationMs: 200, magnitude: 3.9 }));

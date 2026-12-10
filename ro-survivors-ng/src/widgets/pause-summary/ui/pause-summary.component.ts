@@ -28,10 +28,23 @@ export interface SummaryDpsView {
   readonly isBasic?: boolean;
 }
 
-/** 暫停選單與結算畫面（對齊原作 `#pause` 與 `#gameover`）。 */
+/** 依實際扣除 HP 排序的結算資料。所有來源名稱皆已翻譯。 */
+export interface SummaryIncomingDamageView {
+  readonly rows: readonly {
+    readonly id: string;
+    readonly label: string;
+    readonly damage: number;
+    readonly ratio: number;
+  }[];
+  readonly total: number;
+  readonly partial: boolean;
+  readonly fatal?: Readonly<{ label: string; damage: number }>;
+}
+
 /** 戰鬥結算介面使用的經驗、戰利品與統計資料。 */
 export interface PauseSummaryView {
   readonly victory: boolean;
+  readonly incomingDamage?: SummaryIncomingDamageView;
   readonly elapsedMs: number;
   readonly levelReached: number;
   readonly kills: number;
@@ -82,6 +95,7 @@ export interface PauseSummaryView {
 }
 
 /** 暫停選單與結算畫面。 */
+/** 顯示戰鬥暫停操作與結算。戰敗時呈現本局受傷統計。 */
 @Component({
   selector: 'pause-summary',
   imports: [TranslatePipe, RoWindowComponent, RoButtonDirective, SummaryLootComponent],
@@ -171,6 +185,35 @@ export interface PauseSummaryView {
               <ro-summary-loot [items]="s.lootItems" [cards]="s.lootCards" />
             }
 
+            @if (!s.victory && s.incomingDamage; as damage) {
+              <section class="go-box" aria-labelledby="incoming-damage-title">
+                <h3 id="incoming-damage-title" class="go-box-title">
+                  <span>{{ 'battle.incomingDamage.title' | translate }}</span>
+                  <b>{{ fmtDamage(damage.total) }} HP</b>
+                </h3>
+                @if (damage.fatal; as fatal) {
+                  <p class="incoming-fatal">
+                    <strong>{{ 'battle.incomingDamage.fatal' | translate }}</strong>
+                    <span>{{ fatal.label }}</span>
+                    <b>{{ fmtDamage(fatal.damage) }} HP</b>
+                  </p>
+                }
+                @if (damage.partial) {
+                  <p class="incoming-note">{{ 'battle.incomingDamage.partial' | translate }}</p>
+                }
+                <ol class="incoming-rows">
+                  @for (row of damage.rows; track row.id) {
+                    <li>
+                      <div class="incoming-row">
+                        <span>{{ row.label }}</span>
+                        <b><span>{{ fmtDamage(row.damage) }} HP</span> · {{ pct(row.ratio) }}</b>
+                      </div>
+                    </li>
+                  }
+                </ol>
+              </section>
+            }
+
             <section class="go-box">
               <div class="go-box-title">
                 <span>{{ 'battle.damage.title' | translate }}</span>
@@ -226,6 +269,14 @@ export interface PauseSummaryView {
       .bar.job > div { background: linear-gradient(90deg, #2f9a68, #48c58a 70%, light-dark(#a3edc4, var(--ro-positive-panel))); }
       .paused-loot { margin: 0 10px 10px; }
       .small-window:has(.paused-loot) { width: min(520px, calc((100vw - 32px) / var(--ui, 1))); }
+      .incoming-fatal, .incoming-row { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
+      .incoming-fatal { margin: 0 0 8px; padding: 5px 8px; border: 1px solid var(--ro-line); border-radius: 8px;
+        background: var(--ro-panel-2); font-size: var(--fs-md); overflow-wrap: anywhere; }
+      .incoming-fatal strong { color: var(--ro-red); }
+      .incoming-row { padding: 3px 0; overflow-wrap: anywhere; }
+      .incoming-row b, .incoming-fatal b { margin-inline-start: auto; white-space: nowrap; }
+      .incoming-note { margin: 0 0 6px; color: var(--ro-muted); font-size: var(--fs-sm); }
+      .incoming-rows { margin: 0; padding-inline-start: 20px; font-size: var(--fs-sm); }
       .dps-list { padding: 0; display: flex; flex-direction: column; gap: 3px; }
       .dps-empty { color: var(--ro-muted, #6c7896); padding: 4px 2px; }
       .dps-row { position: relative; height: 24px; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 6px 5px; border-radius: 6px; background: var(--ro-panel-2, #eaeff9); overflow: hidden; font-size: var(--fs-md); }

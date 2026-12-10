@@ -1,5 +1,5 @@
 export { PauseSummaryComponent } from './ui/pause-summary.component';
-export type { PausePhase, PauseSummaryView, SummaryDpsView } from './ui/pause-summary.component';
+export type { PausePhase, PauseSummaryView, SummaryDpsView, SummaryIncomingDamageView } from './ui/pause-summary.component';
 export { isTowerFloorMode, pauseQuitAction, pauseQuitLabel, type PauseQuitAction } from './model/pause-quit.rules';
 export {
   BASIC_CONE_DPS_PART,

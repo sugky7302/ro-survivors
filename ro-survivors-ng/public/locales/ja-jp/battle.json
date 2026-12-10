@@ -168,6 +168,17 @@
     "poison": "毒",
     "bleeding": "出血"
   },
+  "incomingDamage": {
+    "title": "被ダメージの内訳",
+    "fatal": "とどめの一撃",
+    "partial": "この記録は旧セーブからの再開時点以降のものです。",
+    "melee": "接触攻撃",
+    "ranged": "遠距離攻撃",
+    "boss": "ボススキル",
+    "explosion": "爆発",
+    "meteor": "隕石",
+    "hazard": "環境ダメージ"
+  },
   "summary": {
     "zenyConverted": "Zeny ×{zeny} → カプラポイント ×{kafra}",
     "poisons": "毒",
