@@ -204,7 +204,7 @@ interface PresetSlotCardVm {
     .ps-card {
       padding: 10px 12px;
       border-radius: 12px;
-      background: #fff;
+      background: var(--ro-surface);
       border: 1px solid var(--ro-line);
       display: flex;
       flex-direction: column;
@@ -313,9 +313,9 @@ interface PresetSlotCardVm {
       margin-top: 10px;
       padding: 8px 12px;
       border-radius: 10px;
-      background: #fff6e6;
-      border: 1px solid #e7c98a;
-      color: #7c4d00;
+      background: light-dark(#fff6e6, var(--ro-warm-panel));
+      border: 1px solid light-dark(#e7c98a, var(--ro-border));
+      color: light-dark(#7c4d00, #f2cb8d);
       font-size: var(--fs-sm);
       display: flex;
       flex-direction: column;

@@ -165,7 +165,7 @@ interface DerivedRowVm {
     .stat-strip {
       padding: 10px 12px;
       border-radius: 12px;
-      background: #fff;
+      background: var(--ro-surface);
       border: 1px solid var(--ro-line);
     }
 

@@ -296,7 +296,7 @@ const WEAPON_LABEL_KEYS: Readonly<Record<string, string>> = {
     .tree {
       border-radius: 12px;
       border: 1px solid var(--ro-line);
-      background: #fff;
+      background: var(--ro-surface);
       overflow: hidden;
     }
 
@@ -316,7 +316,7 @@ const WEAPON_LABEL_KEYS: Readonly<Record<string, string>> = {
       padding: 6px 10px;
       color: #fff;
       font-weight: 900;
-      background: linear-gradient(180deg, #8eaaf0, var(--ro-blue-2));
+      background: linear-gradient(180deg, #8eaaf0, var(--ro-blue-fill));
     }
 
     .tree-head img {
@@ -329,7 +329,7 @@ const WEAPON_LABEL_KEYS: Readonly<Record<string, string>> = {
     .tree-head .pts {
       margin-left: auto;
       font-size: var(--fs-xs);
-      background: rgba(255, 255, 255, 0.22);
+      background: light-dark(rgba(255, 255, 255, 0.22), color-mix(in srgb, var(--ro-surface) 22%, transparent));
       padding: 1px 8px;
       border-radius: 8px;
     }
@@ -415,7 +415,7 @@ const WEAPON_LABEL_KEYS: Readonly<Record<string, string>> = {
       line-height: 1;
       padding: 2px 4px;
       border-radius: 6px;
-      background: #fff;
+      background: var(--ro-surface);
       border: 1px solid var(--ro-line);
       color: var(--ro-muted);
     }
@@ -429,7 +429,7 @@ const WEAPON_LABEL_KEYS: Readonly<Record<string, string>> = {
 
     .talent.learn {
       border-color: var(--ro-green);
-      background: #eef8f0;
+      background: light-dark(#eef8f0, var(--ro-positive-panel));
     }
 
     .talent.learn .rk {
@@ -447,12 +447,12 @@ const WEAPON_LABEL_KEYS: Readonly<Record<string, string>> = {
 
     .talent.some {
       border-color: var(--ro-green);
-      background: #eef8f0;
+      background: light-dark(#eef8f0, var(--ro-positive-panel));
     }
 
     .talent.maxed {
       border-color: #c79a3a;
-      background: #fff4dd;
+      background: light-dark(#fff4dd, var(--ro-warm-panel));
     }
 
     .talent.some .rk,
@@ -472,7 +472,7 @@ const WEAPON_LABEL_KEYS: Readonly<Record<string, string>> = {
       border: 1px solid var(--ro-blue-3);
       border-radius: var(--r-xs, 4px);
       color: var(--ro-text);
-      background: var(--ro-blue-2);
+      background: var(--ro-blue-fill);
       font: inherit;
       cursor: pointer;
     }
@@ -490,7 +490,7 @@ const WEAPON_LABEL_KEYS: Readonly<Record<string, string>> = {
     }
 
     .talent.closed {
-      background: #eceff5;
+      background: light-dark(#eceff5, var(--ro-panel-2));
       border-style: dashed;
     }
 
@@ -510,7 +510,7 @@ const WEAPON_LABEL_KEYS: Readonly<Record<string, string>> = {
       max-width: min(340px, calc(100vw - 16px));
       padding: 9px 12px;
       border-radius: 12px;
-      background: #fff;
+      background: var(--ro-surface);
       border: 1px solid var(--ro-border);
       box-shadow: 0 10px 28px rgba(36, 65, 142, 0.25);
       font-size: var(--ro-talent-tooltip-font-size, var(--fs-sm));
@@ -545,11 +545,11 @@ const WEAPON_LABEL_KEYS: Readonly<Record<string, string>> = {
     }
 
     .wpn.off {
-      color: #a0522d;
+      color: light-dark(#a0522d, #f2cb8d);
     }
 
     .req {
-      color: #a0522d;
+      color: light-dark(#a0522d, #f2cb8d);
       font-size: var(--fs-xs);
       font-weight: 700;
     }

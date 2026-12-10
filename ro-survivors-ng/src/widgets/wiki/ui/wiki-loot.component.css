@@ -29,9 +29,9 @@
   font-size: 10px;
   font-style: normal;
   font-weight: 800;
-  color: #2c8a47;
-  background: #eefaf1;
-  border: 1px solid #bfe6c8;
+  color: light-dark(#2c8a47, var(--success));
+  background: light-dark(#eefaf1, var(--ro-positive-panel));
+  border: 1px solid light-dark(#bfe6c8, var(--ro-line));
 }
 
 .wk-chance i { background: #df8426; }

@@ -70,7 +70,7 @@ export interface RoTabItem {
 
     .underline .tab-btn[aria-selected="true"] {
       color: var(--ro-blue-3);
-      background: #eaf0fb;
+      background: light-dark(#eaf0fb, var(--ro-panel-2));
       box-shadow: none;
     }
 
@@ -100,7 +100,7 @@ export interface RoTabItem {
     }
 
     .tab-btn.active .tab-badge {
-      background: rgba(255, 255, 255, 0.26);
+      background: light-dark(rgba(255, 255, 255, 0.26), color-mix(in srgb, var(--ro-surface) 26%, transparent));
     }
   `,
 })

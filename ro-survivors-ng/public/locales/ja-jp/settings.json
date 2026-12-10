@@ -15,6 +15,10 @@
     "unsupported": "このブラウザーではフォルダーを選べません。キャラクター選択画面の「セーブを書き出す」を使ってください。"
   },
   "graphics": {
+    "theme": "外観",
+    "themeSystem": "システム設定に従う",
+    "themeLight": "ライト",
+    "themeDark": "ダーク",
     "effectOpacity": "エフェクトの不透明度",
     "effectOpacityHint": "スキルと攻撃。ボスの警告と戦利品は常にはっきり表示されます",
     "effectsQuality": "エフェクトの品質",

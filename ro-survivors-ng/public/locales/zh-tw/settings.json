@@ -15,6 +15,10 @@
     "unsupported": "這個瀏覽器不支援選擇資料夾。請改用角色選擇畫面的「匯出存檔」。"
   },
   "graphics": {
+    "theme": "外觀",
+    "themeSystem": "跟隨系統",
+    "themeLight": "淺色",
+    "themeDark": "深色",
     "effectOpacity": "特效透明度",
     "effectOpacityHint": "技能與打擊；頭目警告與掉寶永遠完整顯示",
     "effectsQuality": "特效品質",

@@ -7,7 +7,7 @@
 .ro-window {
   display: flex;
   flex-direction: column;
-  background: linear-gradient(180deg, #fdfdff, var(--ro-panel) 60%, #eef2fa);
+  background: linear-gradient(180deg, light-dark(#fdfdff, var(--ro-surface)), var(--ro-panel) 60%, light-dark(#eef2fa, var(--ro-panel-2)));
   border: 1px solid var(--ro-border);
   border-radius: var(--radius-window);
   box-shadow:
@@ -89,9 +89,9 @@
   gap: 6px;
   font: inherit;
   font-weight: 800;
-  color: #2a3a6a;
-  background: linear-gradient(#fff, #e2e8f7);
-  border: 1px solid #a3b2db;
+  color: light-dark(#2a3a6a, var(--ro-blue-3));
+  background: linear-gradient(var(--ro-surface), light-dark(#e2e8f7, var(--ro-panel-2)));
+  border: 1px solid light-dark(#a3b2db, var(--ro-border));
   border-radius: var(--radius-btn);
   padding: 7px 18px;
   margin: 4px;
@@ -99,7 +99,7 @@
   text-decoration: none;
   box-shadow:
     0 2px #bcc7e6,
-    inset 0 1px #fff;
+    inset 0 1px light-dark(#fff, var(--ro-highlight));
   transition:
     transform 0.08s,
     filter 0.15s,
@@ -116,7 +116,7 @@
   transform: translateY(2px);
   box-shadow:
     0 0 #bcc7e6,
-    inset 0 1px #fff;
+    inset 0 1px light-dark(#fff, var(--ro-highlight));
 }
 
 .ro-btn.primary {
@@ -153,13 +153,13 @@
 }
 
 .ro-btn.active {
-  color: #1d3478;
-  background: linear-gradient(#e3ecff, #b4caf2);
+  color: light-dark(#1d3478, var(--ro-blue-3));
+  background: linear-gradient(light-dark(#e3ecff, var(--ro-panel-2)), light-dark(#b4caf2, var(--ro-selected)));
   border-color: var(--ro-blue-2);
   text-shadow: none;
   box-shadow:
     0 2px #8fa6d8,
-    inset 0 1px #fff;
+    inset 0 1px light-dark(#fff, var(--ro-highlight));
 }
 
 .ro-btn:disabled {
@@ -188,7 +188,7 @@
   padding: 10px 12px 12px;
   margin-top: 0;
   border-top: 1px solid var(--ro-line);
-  background: rgba(234, 239, 249, 0.6);
+  background: light-dark(rgba(234, 239, 249, 0.6), color-mix(in srgb, var(--ro-panel-2) 60%, transparent));
 }
 
 /* 頁籤列 */
@@ -211,7 +211,7 @@
   gap: 6px;
   font: inherit;
   font-weight: 800;
-  color: #5a6a92;
+  color: light-dark(#5a6a92, var(--ro-blue-3));
   background: transparent;
   border: none;
   border-radius: 9px;
@@ -225,7 +225,7 @@
 
 .tab-btn:hover:not(:disabled, .active, [aria-selected="true"]) {
   color: var(--ro-blue-3);
-  background: rgba(255, 255, 255, 0.6);
+  background: light-dark(rgba(255, 255, 255, 0.6), color-mix(in srgb, var(--ro-surface) 60%, transparent));
 }
 
 .tab-btn.active,
@@ -277,8 +277,8 @@
 
 .overlay.menu {
   background:
-    radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255, 255, 255, 0.55), transparent 70%),
-    linear-gradient(180deg, #b9cdf2, #8fa8de 55%, #6b86c6);
+    radial-gradient(ellipse 80% 60% at 50% 0%, light-dark(rgba(255, 255, 255, 0.55), color-mix(in srgb, var(--ro-surface) 55%, transparent)), transparent 70%),
+    var(--ro-menu-backdrop);
 }
 
 /* 載入遮罩 */
@@ -292,7 +292,7 @@
   width: 42px;
   height: 42px;
   border-radius: 50%;
-  border: 3px solid rgba(255, 255, 255, 0.35);
+  border: 3px solid light-dark(rgba(255, 255, 255, 0.35), color-mix(in srgb, var(--ro-line) 35%, transparent));
   border-top-color: #fff;
   animation: spin 0.9s linear infinite;
 }
@@ -327,8 +327,8 @@
   background: linear-gradient(
     90deg,
     transparent,
-    rgba(248, 249, 253, 0.95) 18%,
-    rgba(248, 249, 253, 0.95) 82%,
+    light-dark(rgba(248, 249, 253, 0.95), color-mix(in srgb, var(--ro-surface) 95%, transparent)) 18%,
+    light-dark(rgba(248, 249, 253, 0.95), color-mix(in srgb, var(--ro-surface) 95%, transparent)) 82%,
     transparent
   );
   border-style: solid;
@@ -359,30 +359,30 @@
 
 :where(battle-hud-bottom-bar, level-up-picker) .skill-slot {
   border-radius: var(--ro-skill-slot-radius, 9px);
-  box-shadow: inset 0 1px #fff, 0 1px 2px #0003;
+  box-shadow: inset 0 1px light-dark(#fff, var(--ro-highlight)), 0 1px 2px #0003;
 }
 
 :where(battle-hud-bottom-bar, level-up-picker) :is(.run-slot, .run-stats-btn) {
   width: 32px;
   height: 32px;
   border-radius: 9px;
-  box-shadow: inset 0 1px #fff;
+  box-shadow: inset 0 1px light-dark(#fff, var(--ro-highlight));
 }
 
 :where(battle-hud-bottom-bar, level-up-picker) .skill-slot.basic {
   border-color: var(--ro-blue-2);
   border-radius: 50%;
-  background: linear-gradient(#f3f7ff, #d3e0f8);
+  background: linear-gradient(light-dark(#f3f7ff, var(--ro-surface)), light-dark(#d3e0f8, var(--ro-panel-2)));
 }
 
 :where(battle-hud-bottom-bar, level-up-picker) .skill-slot.passive {
   border-color: #6fa8cf;
-  background: linear-gradient(#f4faff, #dbecf8);
+  background: linear-gradient(light-dark(#f4faff, var(--ro-surface)), light-dark(#dbecf8, var(--ro-panel-2)));
 }
 
 :where(battle-hud-bottom-bar, level-up-picker) :is(.skill-slot, .run-slot).empty {
-  border: 1px dashed #a9b4d2;
-  background: #ffffff80;
+  border: 1px dashed light-dark(#a9b4d2, var(--ro-border));
+  background: light-dark(#ffffff80, color-mix(in srgb, var(--ro-surface) 50.2%, transparent));
   box-shadow: none;
 }
 
@@ -422,17 +422,18 @@ level-up-picker :is(.skill-slot, .run-slot) img {
   max-width: min(300px, calc(100vw - 16px));
   padding: 8px 12px;
   border-radius: 10px;
-  background: linear-gradient(180deg, #fff, var(--ro-panel));
+  background: var(--item-card-surface);
   border: 1px solid var(--ro-border);
   box-shadow: 0 8px 24px rgba(24, 38, 78, 0.3);
   font-size: var(--fs-md);
   line-height: 1.45;
-  color: var(--ro-text);
+  color: var(--item-card-text);
   pointer-events: none;
 }
 
 .tooltip.quality-tooltip {
   z-index: 70;
+  border-color: var(--quality-border);
 }
 
 .info-panel {
@@ -474,7 +475,7 @@ level-up-picker :is(.skill-slot, .run-slot) img {
 
 .seg-pills > button.active,
 .seg-pills > button[aria-pressed="true"] {
-  background: var(--ro-blue-2);
+  background: var(--ro-blue-fill);
   color: #fff;
 }
 

@@ -1,78 +1,196 @@
-/* 品質色票。數值與 shared/lib/quality-colors 共用契約。 */
-/* 淺色色票用在淺底面板，深色色票用在深底面板與 3D 場景。 */
+/* 八種品質的指定色票。Three.js 文字與識別色由 shared/lib/quality-colors 使用深色值。 */
 :root {
-  --quality-light-surface: #f0f3fa;
-  --quality-dark-surface: #151c2d;
+  --item-card-surface: light-dark(#ffffff, #121418);
+  --item-card-text: light-dark(#334155, #cbd5e1);
+  --item-card-muted: light-dark(#64748b, #94a3b8);
+  --quality-light-surface: #ffffff;
+  --quality-dark-surface: #121418;
+  --quality-surface: var(--item-card-surface);
 
   --quality-poor-light: #64748b;
-  --quality-common-light: #000000;
-  --quality-uncommon-light: #1EFF00;
+  --quality-poor-dark: #9d9d9d;
+  --quality-poor-text: light-dark(var(--quality-poor-light), var(--quality-poor-dark));
+  --quality-poor-bg: light-dark(#f1f5f9, rgba(157,157,157,.12));
+  --quality-poor-border: light-dark(#cbd5e1, rgba(157,157,157,.35));
+  --quality-poor-glow: light-dark(transparent, rgba(157,157,157,.15));
+  --quality-poor: var(--quality-poor-text);
+  --quality-poor-panel-ink: light-dark(#617087, var(--quality-poor-dark));
+  --quality-poor-badge-ink: light-dark(#627188, var(--quality-poor-dark));
+
+  --quality-common-light: #1e293b;
+  --quality-common-dark: #ffffff;
+  --quality-common-text: light-dark(var(--quality-common-light), var(--quality-common-dark));
+  --quality-common-bg: light-dark(#f8fafc, rgba(255,255,255,.1));
+  --quality-common-border: light-dark(#cbd5e1, rgba(255,255,255,.3));
+  --quality-common-glow: light-dark(transparent, rgba(255,255,255,.15));
+  --quality-common: var(--quality-common-text);
+
+  --quality-uncommon-light: #007a1c;
+  --quality-uncommon-dark: #1eff00;
+  --quality-uncommon-text: light-dark(var(--quality-uncommon-light), var(--quality-uncommon-dark));
+  --quality-uncommon-bg: light-dark(#e6f9ec, rgba(30,255,0,.12));
+  --quality-uncommon-border: light-dark(#86efac, rgba(30,255,0,.45));
+  --quality-uncommon-glow: light-dark(transparent, rgba(30,255,0,.25));
+  --quality-uncommon: var(--quality-uncommon-text);
+
   --quality-rare-light: #1d4ed8;
-  --quality-epic-light: #A335EE;
-  --quality-legendary-light: #FF8000;
-  --quality-artifact-light: #BF642F;
+  --quality-rare-dark: #4d88ff;
+  --quality-rare-text: light-dark(var(--quality-rare-light), var(--quality-rare-dark));
+  --quality-rare-bg: light-dark(#eff6ff, rgba(77,136,255,.14));
+  --quality-rare-border: light-dark(#93c5fd, rgba(77,136,255,.45));
+  --quality-rare-glow: light-dark(transparent, rgba(77,136,255,.25));
+  --quality-rare: var(--quality-rare-text);
+
+  --quality-epic-light: #a335ee;
+  --quality-epic-dark: #c66bff;
+  --quality-epic-text: light-dark(var(--quality-epic-light), var(--quality-epic-dark));
+  --quality-epic-bg: light-dark(#faf5ff, rgba(163,53,238,.15));
+  --quality-epic-border: light-dark(#d8b4fe, rgba(198,107,255,.45));
+  --quality-epic-glow: light-dark(transparent, rgba(163,53,238,.3));
+  --quality-epic: var(--quality-epic-text);
+  --quality-epic-panel-ink: light-dark(#a034ea, var(--quality-epic-dark));
+
+  --quality-legendary-light: #c25100;
+  --quality-legendary-dark: #ff8000;
+  --quality-legendary-text: light-dark(var(--quality-legendary-light), var(--quality-legendary-dark));
+  --quality-legendary-bg: light-dark(#fff7ed, rgba(255,128,0,.14));
+  --quality-legendary-border: light-dark(#fdba74, rgba(255,128,0,.45));
+  --quality-legendary-glow: light-dark(transparent, rgba(255,128,0,.28));
+  --quality-legendary: var(--quality-legendary-text);
+  --quality-legendary-panel-ink: light-dark(#ba4e00, var(--quality-legendary-dark));
+  --quality-legendary-badge-ink: light-dark(#bf5000, var(--quality-legendary-dark));
+
+  --quality-artifact-light: #8c4419;
+  --quality-artifact-dark: #e6cc80;
+  --quality-artifact-text: light-dark(var(--quality-artifact-light), var(--quality-artifact-dark));
+  --quality-artifact-bg: light-dark(#fdf8f6, rgba(230,204,128,.13));
+  --quality-artifact-border: light-dark(#d6b6a3, rgba(230,204,128,.45));
+  --quality-artifact-glow: light-dark(transparent, rgba(230,204,128,.25));
+  --quality-artifact: var(--quality-artifact-text);
+
   --quality-heirloom-light: #0e7490;
-
-  --quality-poor-dark: #8e9bae;
-  --quality-common-dark: #e2e8f0;
-  --quality-uncommon-dark: #34d399;
-  --quality-rare-dark: #38bdf8;
-  --quality-epic-dark: #c084fc;
-  --quality-legendary-dark: #fb923c;
-  --quality-artifact-dark: #e5c07b;
-  --quality-heirloom-dark: #22d3ee;
-
-  --quality-poor: var(--quality-poor-light);
-  --quality-common: var(--quality-common-light);
-  --quality-uncommon: var(--quality-uncommon-light);
-  --quality-rare: var(--quality-rare-light);
-  --quality-epic: var(--quality-epic-light);
-  --quality-legendary: var(--quality-legendary-light);
-  --quality-artifact: var(--quality-artifact-light);
-  --quality-heirloom: var(--quality-heirloom-light);
-
-  --quality-surface: var(--quality-light-surface);
-  --quality-accent: var(--quality-common);
-  --quality-accent-dark: var(--quality-common-dark);
+  --quality-heirloom-dark: #00ccff;
+  --quality-heirloom-text: light-dark(var(--quality-heirloom-light), var(--quality-heirloom-dark));
+  --quality-heirloom-bg: light-dark(#ecfeff, rgba(0,204,255,.13));
+  --quality-heirloom-border: light-dark(#67e8f9, rgba(0,204,255,.45));
+  --quality-heirloom-glow: light-dark(transparent, rgba(0,204,255,.25));
+  --quality-heirloom: var(--quality-heirloom-text);
 }
 
-/* 深色主題與個別深底區塊改用深色色票。 */
-[data-theme='dark'], .quality-on-dark {
-  --quality-poor: var(--quality-poor-dark);
-  --quality-common: var(--quality-common-dark);
-  --quality-uncommon: var(--quality-uncommon-dark);
-  --quality-rare: var(--quality-rare-dark);
-  --quality-epic: var(--quality-epic-dark);
-  --quality-legendary: var(--quality-legendary-dark);
-  --quality-artifact: var(--quality-artifact-dark);
-  --quality-heirloom: var(--quality-heirloom-dark);
-  --quality-surface: var(--quality-dark-surface);
+/* 既有類別與 data-quality 繼續對應同一套品質。 */
+:where([data-quality='-1']) {
+  --quality-text: var(--quality-poor-text);
+  --quality-bg: var(--quality-poor-bg);
+  --quality-border: var(--quality-poor-border);
+  --quality-glow: var(--quality-poor-glow);
+  --quality-panel-ink: var(--quality-poor-panel-ink);
+  --quality-badge-ink: var(--quality-poor-badge-ink);
+  --quality-dark-ink: var(--quality-poor-dark);
+}
+:root, :where([data-quality='0'], .r0, .q0, .tone-r0) {
+  --quality-text: var(--quality-common-text);
+  --quality-bg: var(--quality-common-bg);
+  --quality-border: var(--quality-common-border);
+  --quality-glow: var(--quality-common-glow);
+  --quality-panel-ink: var(--quality-common-text);
+  --quality-badge-ink: var(--quality-common-text);
+  --quality-dark-ink: var(--quality-common-dark);
+}
+:where([data-quality='1'], .r1, .q1, .tone-r1) {
+  --quality-text: var(--quality-uncommon-text);
+  --quality-bg: var(--quality-uncommon-bg);
+  --quality-border: var(--quality-uncommon-border);
+  --quality-glow: var(--quality-uncommon-glow);
+  --quality-panel-ink: var(--quality-uncommon-text);
+  --quality-badge-ink: var(--quality-uncommon-text);
+  --quality-dark-ink: var(--quality-uncommon-dark);
+}
+:where([data-quality='2'], .r2, .q2, .tone-r2) {
+  --quality-text: var(--quality-rare-text);
+  --quality-bg: var(--quality-rare-bg);
+  --quality-border: var(--quality-rare-border);
+  --quality-glow: var(--quality-rare-glow);
+  --quality-panel-ink: var(--quality-rare-text);
+  --quality-badge-ink: var(--quality-rare-text);
+  --quality-dark-ink: var(--quality-rare-dark);
+}
+:where([data-quality='3'], .r3, .q3, .tone-r3) {
+  --quality-text: var(--quality-epic-text);
+  --quality-bg: var(--quality-epic-bg);
+  --quality-border: var(--quality-epic-border);
+  --quality-glow: var(--quality-epic-glow);
+  --quality-panel-ink: var(--quality-epic-panel-ink);
+  --quality-badge-ink: var(--quality-epic-text);
+  --quality-dark-ink: var(--quality-epic-dark);
+}
+:where([data-quality='4'], .r4, .q4, .tone-r4) {
+  --quality-text: var(--quality-legendary-text);
+  --quality-bg: var(--quality-legendary-bg);
+  --quality-border: var(--quality-legendary-border);
+  --quality-glow: var(--quality-legendary-glow);
+  --quality-panel-ink: var(--quality-legendary-panel-ink);
+  --quality-badge-ink: var(--quality-legendary-badge-ink);
+  --quality-dark-ink: var(--quality-legendary-dark);
+}
+:where([data-quality='5'], .r5, .q5, .tone-r5) {
+  --quality-text: var(--quality-artifact-text);
+  --quality-bg: var(--quality-artifact-bg);
+  --quality-border: var(--quality-artifact-border);
+  --quality-glow: var(--quality-artifact-glow);
+  --quality-panel-ink: var(--quality-artifact-text);
+  --quality-badge-ink: var(--quality-artifact-text);
+  --quality-dark-ink: var(--quality-artifact-dark);
+}
+:where([data-quality='6']) {
+  --quality-text: var(--quality-heirloom-text);
+  --quality-bg: var(--quality-heirloom-bg);
+  --quality-border: var(--quality-heirloom-border);
+  --quality-glow: var(--quality-heirloom-glow);
+  --quality-panel-ink: var(--quality-heirloom-text);
+  --quality-badge-ink: var(--quality-heirloom-text);
+  --quality-dark-ink: var(--quality-heirloom-dark);
 }
 
-:where([data-quality='-1']) { --quality-accent: var(--quality-poor); --quality-accent-dark: var(--quality-poor-dark); }
-:where([data-quality='0'], .r0, .q0, .tone-r0) { --quality-accent: var(--quality-common); --quality-accent-dark: var(--quality-common-dark); }
-:where([data-quality='1'], .r1, .q1, .tone-r1) { --quality-accent: var(--quality-uncommon); --quality-accent-dark: var(--quality-uncommon-dark); }
-:where([data-quality='2'], .r2, .q2, .tone-r2) { --quality-accent: var(--quality-rare); --quality-accent-dark: var(--quality-rare-dark); }
-:where([data-quality='3'], .r3, .q3, .tone-r3) { --quality-accent: var(--quality-epic); --quality-accent-dark: var(--quality-epic-dark); }
-:where([data-quality='4'], .r4, .q4, .tone-r4) { --quality-accent: var(--quality-legendary); --quality-accent-dark: var(--quality-legendary-dark); }
-:where([data-quality='5'], .r5, .q5, .tone-r5) { --quality-accent: var(--quality-artifact); --quality-accent-dark: var(--quality-artifact-dark); }
-:where([data-quality='6']) { --quality-accent: var(--quality-heirloom); --quality-accent-dark: var(--quality-heirloom-dark); }
-
-/* 文字直接使用色票；邊框取 30%、底色取 12%，讓卡片與標籤的階級色一致。 */
-:where([data-quality], .r0, .r1, .r2, .r3, .r4, .r5,
+/* 相容舊元件的名稱。低優先權確保品質可從祖先傳到標題與圖示。 */
+:where(:root, [data-quality], .r0, .r1, .r2, .r3, .r4, .r5,
   .q0, .q1, .q2, .q3, .q4, .q5, .tone-r0, .tone-r1, .tone-r2, .tone-r3, .tone-r4, .tone-r5) {
-  --quality-light-ink: var(--quality-accent);
-  --quality-dark-ink: var(--quality-accent-dark);
-  --quality-border: color-mix(in srgb, var(--quality-accent) 30%, transparent);
-  --quality-tint: color-mix(in srgb, var(--quality-accent) 12%, var(--quality-surface));
+  --quality-accent: var(--quality-text);
+  --quality-accent-dark: var(--quality-dark-ink);
+  --quality-light-ink: var(--quality-panel-ink);
+  --quality-tint: var(--quality-bg);
 }
 
-.quality-name { color: var(--quality-light-ink, var(--ro-text)); }
-.quality-dark-name { color: var(--quality-dark-ink, #e2e8f0); }
+.quality-on-dark { color-scheme: dark; }
+.quality-name { color: var(--quality-panel-ink); text-shadow: 0 0 10px var(--quality-glow); }
+.quality-dark-name { color: var(--quality-dark-ink); text-shadow: 0 0 10px var(--quality-glow); }
+
+.quality-card {
+  color: var(--item-card-text);
+  background: var(--item-card-surface);
+  border-color: var(--quality-border);
+}
+
+.quality-card[data-quality]:hover {
+  box-shadow: 0 0 16px var(--quality-glow);
+}
+
+.quality-card.quality-name,
+.quality-card .quality-name,
+.quality-tooltip .quality-name {
+  color: var(--quality-text);
+}
 
 .quality-badge {
-  color: var(--quality-accent);
-  /* 標籤常壓在卡片邊緣、一半在深色場景上，所以底色混入面板底色而不是透明。 */
-  background-color: color-mix(in srgb, var(--quality-accent) 12%, var(--quality-surface));
-  border: 1px solid color-mix(in srgb, var(--quality-accent) 30%, transparent);
+  color: var(--quality-badge-ink);
+  /* 浮動徽章靠在卡片邊緣時，也以穩定的卡片底色和半透明品質底色疊合。 */
+  background: linear-gradient(var(--quality-bg), var(--quality-bg)), var(--item-card-surface);
+  border: 1px solid var(--quality-border);
 }
+
+.quality-icon {
+  background-color: var(--quality-bg);
+  border-color: var(--quality-border);
+  box-shadow: inset 0 0 8px var(--quality-glow);
+}
+
+.quality-swatch { background-color: var(--quality-text); }

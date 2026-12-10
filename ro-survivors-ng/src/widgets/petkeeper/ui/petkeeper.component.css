@@ -54,13 +54,13 @@ ro-window {
   align-items: center;
   gap: 8px;
   padding: 6px 10px 6px 6px;
-  background: #fff;
+  background: var(--ro-surface);
   border: 1px solid var(--ro-line);
   border-radius: 10px;
 }
 .chr-ach.done {
-  background: #f3f8ff;
-  border-color: #b9cdf2;
+  background: light-dark(#f3f8ff, var(--ro-surface));
+  border-color: light-dark(#b9cdf2, var(--ro-border));
 }
 .pk-icon {
   width: 34px;

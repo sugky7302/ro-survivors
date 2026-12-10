@@ -82,7 +82,7 @@
   font-size: var(--fs-md);
   font-weight: 800;
   color: var(--ro-blue-3);
-  background: #f0f6ffeb;
+  background: light-dark(#f0f6ffeb, color-mix(in srgb, var(--ro-surface) 92.2%, transparent));
 }
 
 #pk-gain span { color: var(--ro-blue-1); }
@@ -99,7 +99,7 @@
   padding: 6px 8px;
   border: 1px solid var(--ro-line);
   border-radius: 12px;
-  background: #f0f6ffeb;
+  background: light-dark(#f0f6ffeb, color-mix(in srgb, var(--ro-surface) 92.2%, transparent));
 }
 
 #lu-sockets > span { font-weight: 800; color: var(--ro-blue-2); }
@@ -146,7 +146,6 @@
 }
 
 .pk-slot {
-  --q: var(--quality-accent);
   display: grid;
   grid-row: span 2;
   grid-template-rows: auto auto;
@@ -155,10 +154,9 @@
 }
 
 .pk-card {
-  --pk-card-base: #fff;
-  --pk-card-ink: var(--ro-text);
+  --item-card-surface: light-dark(#ffffff, #13161d);
+  --pk-divider: light-dark(#e2e8f0, rgba(255, 255, 255, .1));
   --pk-focus-ring: 0 0 0 0 transparent;
-  --pk-quality-ink: color-mix(in srgb, var(--q) 76%, var(--pk-card-ink));
   position: relative;
   display: flex;
   flex: 1;
@@ -170,11 +168,9 @@
   padding: 26px 14px 14px;
   border: 0;
   border-radius: 14px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--q) 22%, var(--pk-card-base)),
-    var(--pk-card-base) 38%, var(--quality-surface));
-  box-shadow: 0 0 0 1px var(--pk-card-base), var(--pk-focus-ring), 0 0 0 4px var(--quality-border),
-    0 0 22px color-mix(in srgb, var(--q) 55%, transparent), 0 16px 32px #0009;
-  color: var(--pk-card-ink);
+  background: linear-gradient(180deg, var(--quality-bg), var(--item-card-surface) 45%), var(--item-card-surface);
+  box-shadow: var(--pk-focus-ring), 0 0 16px var(--quality-glow), 0 16px 32px #0009;
+  color: var(--item-card-text);
   font: inherit;
   text-align: center;
   cursor: pointer;
@@ -190,16 +186,9 @@
   content: '';
   position: absolute;
   inset: 0;
-  border: 2px solid var(--q);
+  border: 1.5px solid var(--quality-border);
   border-radius: inherit;
   pointer-events: none;
-}
-
-:host-context([data-theme='dark']) .pk-card {
-  --pk-card-base: var(--quality-dark-surface);
-  --pk-card-ink: var(--quality-common-dark);
-  --ro-muted: var(--quality-poor-dark);
-  --ro-line: #465571;
 }
 
 .pk-card:focus-visible, .pk-act:focus-visible {
@@ -230,8 +219,8 @@
   height: 20px;
   border: 1px solid var(--ro-line);
   border-radius: 6px;
-  color: var(--ro-muted);
-  background: var(--pk-card-base);
+  color: var(--item-card-muted);
+  background: light-dark(var(--item-card-surface), #1e222d);
   font: inherit;
   font-size: var(--fs-xs);
 }
@@ -242,8 +231,7 @@
   transform: translateX(-50%);
   padding: 4px 14px;
   border-radius: 999px;
-  color: var(--pk-quality-ink);
-  box-shadow: 0 0 0 1px var(--pk-card-base), 0 2px 6px #0006;
+  box-shadow: 0 0 0 1px var(--item-card-surface), 0 2px 6px #0006;
   font-size: var(--fs-md);
   line-height: 1.2;
   letter-spacing: .3px;
@@ -279,10 +267,10 @@
   top: -8px;
   right: 14px;
   padding: 1px 7px;
-  border: 1px solid #f0c75a;
+  border: 1px solid light-dark(#f0c75a, var(--ro-border));
   border-radius: 999px;
-  background: #fff4cf;
-  color: #8a5a00;
+  background: light-dark(#fff4cf, var(--ro-warm-panel));
+  color: light-dark(#8a5a00, #f2cb8d);
   font-size: var(--fs-xs);
 }
 
@@ -294,8 +282,9 @@
   height: var(--pk-art-size, 84px);
   margin-bottom: 4px;
   border-radius: 50%;
-  background: radial-gradient(circle at 50% 40%, #fff 30%, color-mix(in srgb, var(--q) 30%, #dfe8f8));
-  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--q) 60%, #fff), 0 4px 10px #24304f33;
+  background: radial-gradient(circle, var(--item-card-surface), var(--quality-bg)), var(--item-card-surface);
+  border: 1px solid var(--quality-text);
+  box-shadow: 0 0 12px var(--quality-glow), inset 0 0 8px var(--quality-glow);
 }
 
 .pk-art img { width: var(--pk-icon-size, 52px); height: var(--pk-icon-size, 52px); image-rendering: pixelated; filter: drop-shadow(0 3px 3px #0005); }
@@ -309,10 +298,12 @@
   justify-content: center;
   gap: 2px 6px;
 }
-.pk-name { color: var(--pk-quality-ink); font-size: var(--pk-name-size, var(--fs-xl)); font-weight: 900; line-height: 1.2; }
-.pk-card-kind { color: var(--pk-card-ink); font-size: var(--fs-xs); font-weight: 700; }
-.pk-sub { color: var(--ro-muted); font-size: var(--fs-md); font-weight: 800; }
-.pk-lines { display: flex; flex-direction: column; gap: var(--pk-line-gap, 6px); margin-top: var(--pk-line-margin, 4px); padding-top: var(--pk-line-padding, 10px); border-top: 1px solid var(--ro-line); font-size: var(--pk-line-size, var(--fs-md)); font-weight: 700; line-height: 1.4; }
+/* 文字可隨裝置移到漸層上方。帶色底使用同品質的對比色。 */
+.pk-name, .pk-sub { color: var(--quality-badge-ink); }
+.pk-name { text-shadow: 0 0 10px var(--quality-glow); font-size: var(--pk-name-size, var(--fs-xl)); font-weight: 900; line-height: 1.2; }
+.pk-card-kind { color: var(--item-card-muted); font-size: var(--fs-xs); font-weight: 700; }
+.pk-sub { font-size: var(--fs-md); font-weight: 800; }
+.pk-lines { display: flex; flex-direction: column; gap: var(--pk-line-gap, 6px); margin-top: var(--pk-line-margin, 4px); padding-top: var(--pk-line-padding, 10px); border-top: 1px solid var(--pk-divider); font-size: var(--pk-line-size, var(--fs-md)); font-weight: 700; line-height: 1.4; }
 
 
 #pk-bar, .pk-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
@@ -322,7 +313,7 @@
   position: relative;
   height: 32px;
   padding: 0 10px;
-  border: 1px solid #a3b2db;
+  border: 1px solid light-dark(#a3b2db, var(--ro-border));
   border-radius: 10px;
   color: var(--ro-blue-3);
   background: linear-gradient(#fff, #e2e8f7);
@@ -332,6 +323,11 @@
   font-weight: 900;
   white-space: nowrap;
   cursor: pointer;
+}
+
+/* 自動選卡按鈕可用瀏覽器已支援的普通漸層，外層主題才替換其端點。 */
+:host-context([data-theme='dark']) .pk-act {
+  background: linear-gradient(var(--ro-surface), var(--ro-panel-2));
 }
 
 .pk-act:disabled { opacity: .45; cursor: default; }

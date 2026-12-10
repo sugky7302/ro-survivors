@@ -210,7 +210,8 @@ interface GainRow {
         <section class="smith-detail work-main">
           @let gear = selectedGear();
           @let info = preview();
-          <div class="work-item">
+          <div class="work-item" [class.quality-card]="gear && activeTab() !== 'runes'"
+            [attr.data-quality]="activeTab() === 'runes' ? null : gear?.quality">
             @if (activeTab() === 'runes') {
               <span class="work-icon"><img src="assets/icons/rk_runemastery.png" alt="" /></span>
               <div>
@@ -563,9 +564,9 @@ interface GainRow {
     .ore-card img { width: 32px; height: 32px; object-fit: contain; image-rendering: pixelated; }
     .cost-row, .refine-meta, .success-rate { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
     .cost-row, .refine-meta { margin: 16px 0; }
-    .success-rate { border-radius: 7px; padding: 7px 10px; background: #e6f3e8; color: #21733e; font-weight: 800; }
+    .success-rate { border-radius: 7px; padding: 7px 10px; background: light-dark(#e6f3e8, var(--ro-positive-panel)); color: light-dark(#21733e, var(--success)); font-weight: 800; }
     .success-rate b { font-size: 23px; }
-    .success-rate.risky { background: #fdf0ed; color: #98362a; }
+    .success-rate.risky { background: light-dark(#fdf0ed, var(--ro-warm-panel)); color: light-dark(#98362a, var(--danger)); }
     .ref-gain { display: grid; grid-template-columns: 1fr auto auto auto; gap: 8px; margin-top: 14px; }
     .ref-gain b { color: var(--ro-blue-3); }
     .affix-preview { grid-column: 1 / -1; }
@@ -573,21 +574,21 @@ interface GainRow {
     .ref-ladder { display: grid; grid-template-columns: repeat(auto-fit, minmax(35px, 1fr)); gap: 3px; margin-top: 8px; }
     .ref-ladder span { border: 1px solid var(--ro-line); border-radius: 5px; padding: 3px; text-align: center; }
     .ref-ladder b { display: block; }
-    .ref-ladder .done { background: #e2f3e6; }
+    .ref-ladder .done { background: light-dark(#e2f3e6, var(--ro-positive-panel)); }
     .ref-ladder .next { border-color: var(--ro-blue-2); }
-    .ref-ladder .risk, .work-danger, .ref-warn { color: #a33325; }
+    .ref-ladder .risk, .work-danger, .ref-warn { color: light-dark(#a33325, var(--danger)); }
 
     .socket-scroll { overflow-x: auto; border: 1px solid var(--ro-line); border-radius: 9px; }
-    table { width: 100%; min-width: 480px; border-collapse: separate; border-spacing: 0; background: #fdfdff; }
+    table { width: 100%; min-width: 480px; border-collapse: separate; border-spacing: 0; background: light-dark(#fdfdff, var(--ro-surface)); }
     th, td { padding: 12px; text-align: start; }
     thead { color: var(--ro-muted); background: var(--ro-panel-2); }
-    tbody th { position: sticky; inset-inline-start: 0; background: #fdfdff; }
+    tbody th { position: sticky; inset-inline-start: 0; background: light-dark(#fdfdff, var(--ro-surface)); }
     tbody :is(th, td) { border-top: 1px solid var(--ro-line); }
     td small { display: block; margin-top: 2px; color: var(--ro-muted); }
-    .socket-action .work-danger { color: #a33325; }
+    .socket-action .work-danger { color: light-dark(#a33325, var(--danger)); }
     .socket-action { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     .socket-action .ro-btn { margin: 0; white-space: nowrap; }
-    .socket-full { color: #21733e; white-space: nowrap; }
+    .socket-full { color: light-dark(#21733e, var(--success)); white-space: nowrap; }
 
     .forge-workshop { display: grid; gap: 6px; }
     .forge-workshop-row {
@@ -608,7 +609,7 @@ interface GainRow {
     .forge-options p { margin: 0 0 6px; }
     .forge-choices { display: grid; gap: 6px; }
     .forge-choices .card { display: flex; align-items: center; gap: 6px; padding: 6px; cursor: pointer; }
-    .forge-choices .card:has(> :checked) { background: #eaf0fb; }
+    .forge-choices .card:has(> :checked) { background: light-dark(#eaf0fb, var(--ro-panel-2)); }
     .rune-list { max-block-size: min(412px, 55dvh); overflow-y: auto; padding: 2px; }
     .rune-card-copy { display: grid; gap: 3px; grid-column: span 2; min-width: 0; overflow-wrap: anywhere; }
     .rune-card-copy small { color: var(--ro-muted); }

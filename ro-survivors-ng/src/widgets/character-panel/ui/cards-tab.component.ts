@@ -119,7 +119,7 @@ interface OwnedCardVm {
         </div>
       </div>
 
-      <div class="inv-box browse-detail">
+      <div class="inv-box browse-detail quality-card">
         @if (socketPanel(); as panel) {
           <ng-container [ngTemplateOutlet]="panel" />
         } @else if (selectedCard(); as entry) {
@@ -181,10 +181,11 @@ interface OwnedCardVm {
       align-items: start;
     }
 
+    .inv-box.quality-card { background: var(--item-card-surface); color: var(--item-card-text); }
     .inv-box {
       padding: 10px;
       border-radius: 12px;
-      background: #fff;
+      background: var(--ro-surface);
       border: 1px solid var(--ro-line);
       display: flex;
       flex-direction: column;
@@ -226,7 +227,7 @@ interface OwnedCardVm {
     }
 
     .pill-btn.active {
-      background: var(--ro-blue-2);
+      background: var(--ro-blue-fill);
       border-color: var(--ro-blue-3);
       color: #fff;
     }
@@ -267,7 +268,7 @@ interface OwnedCardVm {
       height: 82px;
       border-radius: 9px;
       border: 1px solid var(--ro-slot-border);
-      background: #faf6fc;
+      background: light-dark(#faf6fc, var(--ro-magic-panel));
       padding: 3px;
       cursor: pointer;
       display: flex;

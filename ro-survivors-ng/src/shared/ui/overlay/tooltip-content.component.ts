@@ -12,7 +12,7 @@ import type { QualityTooltipContent } from './overlay.types';
     @let tip = content();
     @if (tip.title) {
       <div class="tooltip-heading" [class.detail]="tip.body">
-        @if (tip.body?.icon; as icon) { <img [src]="icon" alt="" /> }
+        @if (tip.body?.icon; as icon) { <img [src]="icon" alt="" [class.quality-icon]="tip.quality != null" [attr.data-quality]="tip.quality" /> }
         <div>
           <div class="tooltip-title" [class.quality-name]="tip.quality != null" [attr.data-quality]="tip.quality">{{ tip.title }}</div>
           @if (tip.body?.subtitle; as subtitle) { <small>{{ subtitle }}</small> }
@@ -49,10 +49,11 @@ import type { QualityTooltipContent } from './overlay.types';
       margin-bottom: 3px;
     }
 
-    .tooltip-title.quality-name { color: var(--quality-light-ink); }
+    .tooltip-title.quality-name { color: var(--quality-text); }
     .tooltip-heading.detail { display: flex; align-items: center; gap: 8px; }
     .tooltip-heading img { inline-size: 26px; block-size: 26px; object-fit: contain; image-rendering: pixelated; }
-    .tooltip-heading small { color: var(--ro-muted); }
+    .tooltip-heading img.quality-icon { padding: 2px; border: 1px solid var(--quality-border); border-radius: 5px; }
+    .tooltip-heading small { color: var(--item-card-muted); }
     .tooltip-lines { padding-inline-start: 18px; margin: 8px 0 0; }
     .tooltip-lines.plain { padding-inline-start: 0; list-style: none; }
     .tooltip-effects { margin-block-start: 8px; }

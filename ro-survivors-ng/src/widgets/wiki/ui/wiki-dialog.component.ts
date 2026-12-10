@@ -145,7 +145,7 @@ const percentPetBonuses = new Set<PetBonus['stat']>([
                     @case ('quality') {
                       <span class="wk-qdots">
                         @for (rarity of data.rarities; track rarity.index) {
-                          <i [style.background-color]="rarity.hex"></i>
+                          <i class="quality-swatch" [attr.data-quality]="rarity.index"></i>
                         }
                       </span>
                     }

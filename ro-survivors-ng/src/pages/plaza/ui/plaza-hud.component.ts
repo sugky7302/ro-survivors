@@ -158,7 +158,7 @@ export interface ProjectedNpcHead {
         color: var(--ro-blue-3);
         text-shadow: none;
         letter-spacing: 0.2px;
-        background: #fff;
+        background: var(--ro-surface);
         border: 1px solid var(--ro-line);
         box-shadow: 0 1px 0 var(--ro-line);
       }

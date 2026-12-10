@@ -172,9 +172,9 @@ import { getActiveSkillSpec } from '../model/index';
     }
 
     .demo-ctrl button {
-      background: rgba(255, 255, 255, 0.12);
+      background: light-dark(rgba(255, 255, 255, 0.12), color-mix(in srgb, var(--ro-surface) 12%, transparent));
       color: #fff;
-      border: 1px solid rgba(180, 200, 240, 0.35);
+      border: 1px solid light-dark(rgba(180, 200, 240, 0.35), color-mix(in srgb, var(--ro-border) 35%, transparent));
       border-radius: 6px;
       padding: 4px 8px;
       cursor: pointer;
@@ -183,7 +183,7 @@ import { getActiveSkillSpec } from '../model/index';
 
     .demo-ctrl button.on {
       background: #4e78e6;
-      border-color: #9ab9ff;
+      border-color: light-dark(#9ab9ff, var(--ro-border));
     }
 
     .demo-time {
@@ -196,7 +196,7 @@ import { getActiveSkillSpec } from '../model/index';
       min-width: 120px;
       height: 10px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.18);
+      background: light-dark(rgba(255, 255, 255, 0.18), color-mix(in srgb, var(--ro-surface) 18%, transparent));
       overflow: hidden;
       cursor: pointer;
     }
@@ -204,7 +204,7 @@ import { getActiveSkillSpec } from '../model/index';
     .demo-track i {
       display: block;
       height: 100%;
-      background: linear-gradient(90deg, #6ea6ff, #ffd06b);
+      background: linear-gradient(90deg, #6ea6ff, light-dark(#ffd06b, var(--ro-selected)));
     }
 
     .demo-speeds {
@@ -217,7 +217,7 @@ import { getActiveSkillSpec } from '../model/index';
       flex-direction: column;
       gap: 6px;
       padding-top: 6px;
-      border-top: 1px solid rgba(255, 255, 255, 0.15);
+      border-top: 1px solid light-dark(rgba(255, 255, 255, 0.15), color-mix(in srgb, var(--ro-line) 15%, transparent));
     }
 
     .db-sec {
@@ -237,8 +237,8 @@ import { getActiveSkillSpec } from '../model/index';
     .db-chip {
       padding: 2px 7px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: light-dark(rgba(255, 255, 255, 0.12), color-mix(in srgb, var(--ro-surface) 12%, transparent));
+      border: 1px solid light-dark(rgba(255, 255, 255, 0.22), color-mix(in srgb, var(--ro-line) 22%, transparent));
     }
   `,
 })

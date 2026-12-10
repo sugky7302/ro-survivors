@@ -173,8 +173,8 @@ import { RoButtonDirective } from '@shared/ui';
       flex-wrap: wrap;
       padding: 8px 10px;
       border-radius: 10px;
-      background: #eef3ff;
-      border: 1px solid #c5d4f5;
+      background: light-dark(#eef3ff, var(--ro-surface));
+      border: 1px solid light-dark(#c5d4f5, var(--ro-border));
     }
 
     .mult-badge {
@@ -203,9 +203,9 @@ import { RoButtonDirective } from '@shared/ui';
     .t3-chip {
       padding: 1px 7px;
       border-radius: 999px;
-      background: #fff1dc;
-      border: 1px solid #e7b86a;
-      color: #8f4e00;
+      background: light-dark(#fff1dc, var(--ro-warm-panel));
+      border: 1px solid light-dark(#e7b86a, var(--ro-border));
+      color: light-dark(#8f4e00, #f2cb8d);
     }
 
     .quick-btns {
@@ -278,8 +278,8 @@ import { RoButtonDirective } from '@shared/ui';
     .diff-t3 {
       padding: 8px 10px;
       border-radius: 10px;
-      background: #fff9ef;
-      border: 1px solid #ead1a3;
+      background: light-dark(#fff9ef, var(--ro-warm-panel));
+      border: 1px solid light-dark(#ead1a3, var(--ro-border));
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -290,7 +290,7 @@ import { RoButtonDirective } from '@shared/ui';
       align-items: center;
       justify-content: space-between;
       font-size: var(--fs-xs);
-      color: #8a4f00;
+      color: light-dark(#8a4f00, #f2cb8d);
     }
 
     .t3-grid {
@@ -305,8 +305,8 @@ import { RoButtonDirective } from '@shared/ui';
       gap: 6px;
       padding: 5px 7px;
       border-radius: 8px;
-      background: #fff;
-      border: 1px solid #ecd9b5;
+      background: var(--ro-surface);
+      border: 1px solid light-dark(#ecd9b5, var(--ro-line));
       cursor: pointer;
       font-size: var(--fs-xs);
     }

@@ -69,7 +69,7 @@ it('B5 依序開啟選角、廣場與戰鬥共用的設定視窗，讀取同一�
     second.fixture.detectChanges();
     expect(
       Array.from(second.root.querySelectorAll<HTMLSelectElement>('.opt-body select'), ({ value }) => value),
-    ).toEqual(['low', 'mid', '30']);
+    ).toEqual(['system', 'low', 'mid', '30']);
     second.root.querySelector<HTMLButtonElement>('.opt-footer button')!.click();
     second.fixture.detectChanges();
     expect(JSON.parse(saved)).toMatchObject({

@@ -16,33 +16,48 @@
   /* 介面縮放比例（由設定套用至根元素；桌面依螢幕尺寸自動放大） */
   --ui: 1;
 
-  /* RO 經典淺藍主題色盤 */
-  --ro-blue-1: #6f8fd8;
-  --ro-blue-2: #3a5bb4;
-  --ro-blue-3: #24418e;
-  --ro-blue-4: #cc90c2;
-  --ro-panel: #f6f8fd;
-  --ro-panel-2: #eaeff9;
-  --ro-line: #d3dbef;
-  --ro-border: #6b7ba8;
-  --ro-hover: #edf2fc;
-  --ro-text: #24304f;
-  --ro-muted: #6c7896;
-  --ro-title: linear-gradient(180deg, #97b1e6 0%, #7d9ad6 45%, #5f7fc0 55%, #3a559a 100%);
-  --ro-slot: linear-gradient(#f7f8fc, #e3e7f2);
-  --ro-slot-border: #8b96b8;
+  color-scheme: light dark;
 
-  /* HUD 與語意色彩 */
-  --hud-panel: linear-gradient(180deg, rgba(250, 251, 255, 0.94), rgba(232, 236, 246, 0.92));
-  --hud-shadow: 0 2px 8px rgba(0, 0, 0, 0.35), inset 0 1px 0 #fff;
+  /* 全遊戲介面。原有淺色值與深色對應值供共用元件及頁面使用。 */
+  --ro-blue-1: light-dark(#6f8fd8, #7b94c4);
+  --ro-blue-2: light-dark(#3a5bb4, #abc6fd);
+  --ro-blue-3: light-dark(#24418e, #c4d6fa);
+  --ro-blue-4: light-dark(#cc90c2, #e2b4d9);
+  --ro-blue-fill: light-dark(#3a5bb4, #3d5e93);
+  --ro-surface: light-dark(#ffffff, #1c2432);
+  --ro-panel: light-dark(#f6f8fd, #1a2230);
+  --ro-panel-2: light-dark(#eaeff9, #222d40);
+  --ro-selected: light-dark(#dbe7ff, #2b3e60);
+  --ro-field: light-dark(#ffffff, #151e2c);
+  --ro-line: light-dark(#d3dbef, #3f4f66);
+  --ro-border: light-dark(#6b7ba8, #607591);
+  --ro-hover: light-dark(#edf2fc, #29374e);
+  --ro-text: light-dark(#24304f, #dbe5f4);
+  --ro-muted: light-dark(#6c7896, #a5b4cc);
+  --ro-highlight: light-dark(#ffffff, #4b5b71);
+  --ro-positive-panel: light-dark(#eef9f1, #183328);
+  --ro-negative-panel: light-dark(#fff0ee, #3c222b);
+  --ro-warm-panel: light-dark(#fff6e6, #372a1d);
+  --ro-magic-panel: light-dark(#f3ecff, #302442);
+  --ro-title: linear-gradient(180deg,
+    light-dark(#97b1e6, #344966) 0%, light-dark(#7d9ad6, #2d405c) 45%,
+    light-dark(#5f7fc0, #283956) 55%, light-dark(#3a559a, #22314c) 100%);
+  --ro-menu-backdrop: linear-gradient(180deg,
+    light-dark(#b9cdf2, #283752), light-dark(#8fa8de, #1c2739) 55%, light-dark(#6b86c6, #141d2d));
+  --ro-slot: linear-gradient(light-dark(#f7f8fc, #28374e), light-dark(#e3e7f2, #1c2739));
+  --ro-slot-border: light-dark(#8b96b8, #647897);
+
+  /* HUD 與語意色彩。戰鬥場景本身透過獨立的繪圖器上色。 */
+  --hud-panel: linear-gradient(180deg,
+    light-dark(rgba(250, 251, 255, .94), rgba(27, 38, 55, .97)),
+    light-dark(rgba(232, 236, 246, .92), rgba(21, 30, 44, .95)));
+  --hud-shadow: 0 2px 8px rgba(0, 0, 0, .35), inset 0 1px 0 var(--ro-highlight);
   --ready: #8fd0ff;
   --exp: #3a8ee8;
   --boss: #c0392b;
-  --danger: #b83333;
-  --success: #2f8f4e;
+  --danger: light-dark(#b83333, #ff9da1);
+  --success: light-dark(#2f8f4e, #8ce4a6);
   --outline: 0 1px 1px #000, 0 0 2px #000, 0 0 3px rgba(0, 0, 0, 0.8);
-
-  /* 裝備品質色（r0 ~ r5，來源：soul_linker-JI7_ZzFw.js cm 陣列） */
 
   /* 圓角與動畫時長 */
   --radius-window: 12px;
@@ -51,6 +66,10 @@
   --dur-overlay-in: 180ms;
   --dur-window-in: 220ms;
 }
+
+/* 根元素選擇明確的模式，原生表單、捲軸及 light-dark() 使用相同配色。 */
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'], .dark, [data-theme='dark'] { color-scheme: dark; }
 
 /* 原作 main-hOcO6pzu.css @41866：桌面依螢幕尺寸自動放大介面。 */
 @media (min-width: 1280px) and (min-height: 760px) {

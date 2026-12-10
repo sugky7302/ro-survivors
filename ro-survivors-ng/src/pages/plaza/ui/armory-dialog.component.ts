@@ -118,7 +118,7 @@ export interface ArmoryPurchaseEvent {
         padding: 8px 10px;
         border-radius: 6px;
         background: rgb(0 0 0 / 18%);
-        border: 1px solid rgb(255 255 255 / 10%);
+        border: 1px solid light-dark(rgb(255 255 255 / 10%), color-mix(in srgb, var(--ro-line) 10%, transparent));
       }
       .armory-icon {
         width: 32px;
@@ -146,7 +146,7 @@ export interface ArmoryPurchaseEvent {
         padding: 8px 10px;
         border-radius: 6px;
         background: rgb(72 150 96 / 20%);
-        border: 1px solid rgb(120 214 148 / 35%);
+        border: 1px solid light-dark(rgb(120 214 148 / 35%), color-mix(in srgb, var(--ro-border) 35%, transparent));
       }
       .armory-footer {
         display: flex;
@@ -154,7 +154,7 @@ export interface ArmoryPurchaseEvent {
         justify-content: space-between;
         gap: 12px;
         padding-top: 6px;
-        border-top: 1px solid rgb(255 255 255 / 10%);
+        border-top: 1px solid light-dark(rgb(255 255 255 / 10%), color-mix(in srgb, var(--ro-line) 10%, transparent));
       }
       .armory-kafra {
         opacity: 0.8;

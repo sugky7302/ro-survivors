@@ -49,7 +49,7 @@ button {
   line-height: 12px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  color: #44577c;
+  color: light-dark(#44577c, var(--ro-blue-3));
   background: transparent;
   border: 1px solid transparent;
   border-radius: 5px;
@@ -57,7 +57,7 @@ button {
   touch-action: manipulation;
 }
 
-button:hover:not(:disabled) { background: #dae4f7; }
+button:hover:not(:disabled) { background: light-dark(#dae4f7, var(--ro-panel-2)); }
 
 button.active,
 button.active:hover:not(:disabled) {

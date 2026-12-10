@@ -24,11 +24,11 @@
   flex: none;
   padding: 3px 7px;
   border-radius: 8px;
-  background: #e9eef9;
+  background: light-dark(#e9eef9, var(--ro-panel-2));
   font-size: var(--fs-xs);
 }
-.req-chip.ok { background: #e4f3e8; }
-.req-chip.bad { background: #faeae7; color: #8e3028; }
+.req-chip.ok { background: light-dark(#e4f3e8, var(--ro-positive-panel)); }
+.req-chip.bad { background: light-dark(#faeae7, var(--ro-warm-panel)); color: light-dark(#8e3028, var(--danger)); }
 .stg-monster-tooltip {
   position: fixed;
   z-index: 100;

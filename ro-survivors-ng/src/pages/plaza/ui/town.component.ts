@@ -260,7 +260,7 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
   styles: [
     `
       :host { display: block; width: 100%; height: 100%; }
-      .town-root { position: relative; width: 100%; height: 100%; overflow: hidden; background: linear-gradient(180deg, #b9cdf2, #8fa8de 55%, #6b86c6); }
+      .town-root { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--ro-menu-backdrop); }
       .town-loading { position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; color: #fff; font-size: var(--fs-lg, 18px); }
       .town-canvas { width: 100%; height: 100%; display: block; }
       .town-dialog { background: transparent; border: 0; color: inherit; padding: 0; max-width: min(96vw, 1080px); max-height: 94dvh; overflow: auto; }
@@ -273,7 +273,7 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
       }
       .town-dialog::backdrop { background: rgb(0 0 0 / 36%); }
       .resume-actions { display: flex; gap: 8px; justify-content: end; }
-      .resume-block { margin: 0 0 8px; padding: 8px 10px; border: 1px solid #c9a13a; border-radius: 10px; background: #fdf6e3; color: #7a5a10; }
+      .resume-block { margin: 0 0 8px; padding: 8px 10px; border: 1px solid #c9a13a; border-radius: 10px; background: light-dark(#fdf6e3, var(--ro-warm-panel)); color: light-dark(#7a5a10, #f2cb8d); }
       .town-notice { position: absolute; z-index: 10; bottom: 64px; right: 10px; max-width: 360px; padding: 12px; background: var(--ro-panel); color: var(--ro-text); border-radius: 7px; }
       .town-error { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; background: rgba(0, 0, 0, 0.55); border: 0; font: inherit; cursor: pointer; }
     `,

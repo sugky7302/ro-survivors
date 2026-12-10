@@ -107,13 +107,13 @@ import type { ReleaseNote } from '../model/changelog';
       font-weight: 900;
       font-size: var(--fs-md);
       color: var(--ro-blue-3);
-      background: rgb(255 255 255 / 0.9);
+      background: light-dark(rgb(255 255 255 / 0.9), color-mix(in srgb, var(--ro-surface) 90%, transparent));
       box-shadow: 0 2px 8px rgb(36 65 142 / 0.2);
       display: inline-flex;
       align-items: center;
     }
     .sp-news-btn:hover {
-      background: #fff;
+      background: var(--ro-surface);
     }
     .sp-news-btn.fresh::after {
       content: '';
@@ -124,7 +124,7 @@ import type { ReleaseNote } from '../model/changelog';
       height: 10px;
       border-radius: 50%;
       background: #e8463a;
-      border: 2px solid #fff;
+      border: 2px solid light-dark(#fff, var(--ro-line));
     }
     .visually-hidden {
       position: absolute;
@@ -194,7 +194,7 @@ import type { ReleaseNote } from '../model/changelog';
     }
     .news-tabs button.active {
       color: var(--ro-blue-3);
-      background: #fff;
+      background: var(--ro-surface);
       border-color: var(--ro-line);
     }
     .news-body {
@@ -262,9 +262,9 @@ import type { ReleaseNote } from '../model/changelog';
       text-transform: uppercase;
     }
     :host ::ng-deep .news-body .news-tag.tag-new {
-      color: #2e7d32;
-      background: #e6f4e6;
-      border-color: #9fd0a1;
+      color: light-dark(#2e7d32, var(--success));
+      background: light-dark(#e6f4e6, var(--ro-positive-panel));
+      border-color: light-dark(#9fd0a1, var(--ro-border));
     }
     :host ::ng-deep .news-body .news-tag.tag-change {
       color: var(--ro-blue-3);
@@ -272,18 +272,18 @@ import type { ReleaseNote } from '../model/changelog';
       border-color: var(--ro-blue-1);
     }
     :host ::ng-deep .news-body .news-tag.tag-better {
-      color: #7b4bb0;
-      background: #f2ebfa;
-      border-color: #c6aee3;
+      color: light-dark(#7b4bb0, var(--ro-blue-3));
+      background: light-dark(#f2ebfa, var(--ro-magic-panel));
+      border-color: light-dark(#c6aee3, var(--ro-border));
     }
     :host ::ng-deep .news-body .news-tag.tag-fix {
-      color: #b45a14;
-      background: #fdf0e3;
-      border-color: #ecbb8c;
+      color: light-dark(#b45a14, #f2cb8d);
+      background: light-dark(#fdf0e3, var(--ro-warm-panel));
+      border-color: light-dark(#ecbb8c, var(--ro-border));
     }
     :host ::ng-deep .news-body .news-tag.tag-other {
       color: var(--ro-muted);
-      background: #fff;
+      background: var(--ro-surface);
       border-color: var(--ro-line);
     }
     :host ::ng-deep .news-window > .ro-body {

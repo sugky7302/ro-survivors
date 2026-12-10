@@ -118,7 +118,7 @@ import { RoButtonDirective } from '@shared/ui';
       align-items: center;
       gap: 6px;
       border: 1px solid var(--ro-line);
-      background: linear-gradient(#fff, #e2e8f7);
+      background: linear-gradient(var(--ro-surface), light-dark(#e2e8f7, var(--ro-panel-2)));
       color: var(--ro-text);
       font: inherit;
       font-size: var(--fs-sm);
@@ -130,7 +130,7 @@ import { RoButtonDirective } from '@shared/ui';
     }
 
     .pill-btn.active {
-      background: linear-gradient(#edf4ff, #b4caf2);
+      background: linear-gradient(light-dark(#edf4ff, var(--ro-surface)), light-dark(#b4caf2, var(--ro-selected)));
       border-color: var(--ro-blue-2);
       color: var(--ro-blue-3);
     }

@@ -364,7 +364,7 @@ interface CandidateGearVm {
       min-height: 42px;
       padding: 4px 8px 4px 5px;
       cursor: pointer;
-      background: #fff;
+      background: var(--ro-surface);
       border: 1px solid var(--ro-line);
       border-radius: 10px;
       text-align: left;
@@ -380,7 +380,7 @@ interface CandidateGearVm {
     }
 
     .equip-slot.sel {
-      background: #f1f5ff;
+      background: light-dark(#f1f5ff, var(--ro-surface));
     }
 
     .equip-slot .ico {
@@ -403,7 +403,7 @@ interface CandidateGearVm {
 
     .equip-slot .ico:empty {
       background: var(--ro-panel-2);
-      border: 1px dashed #b8c2dc;
+      border: 1px dashed light-dark(#b8c2dc, var(--ro-border));
     }
 
     .slot-info {
@@ -442,7 +442,7 @@ interface CandidateGearVm {
     }
 
     .equip-slot .cards {
-      color: #b04ab0;
+      color: light-dark(#b04ab0, #debbf7);
       font-size: var(--fs-sm);
       white-space: nowrap;
     }
@@ -470,7 +470,7 @@ interface CandidateGearVm {
       gap: 8px;
       padding: 10px;
       border-radius: 12px;
-      background: linear-gradient(180deg, #eef3fc, #dfe8f8);
+      background: linear-gradient(180deg, light-dark(#eef3fc, var(--ro-surface)), light-dark(#dfe8f8, var(--ro-panel-2)));
       border: 1px solid var(--ro-line);
     }
 
@@ -486,7 +486,7 @@ interface CandidateGearVm {
     .inv-box {
       padding: 10px;
       border-radius: 12px;
-      background: #fff;
+      background: var(--ro-surface);
       border: 1px solid var(--ro-line);
       display: flex;
       flex-direction: column;
@@ -577,7 +577,7 @@ interface CandidateGearVm {
     .base-stats {
       margin-top: 2px;
       font-weight: 800;
-      color: #2f5fbf;
+      color: light-dark(#2f5fbf, var(--ro-blue-3));
       font-size: var(--fs-xs);
     }
 
@@ -626,7 +626,7 @@ interface CandidateGearVm {
       gap: 8px;
       padding: 4px 6px 4px 4px;
       cursor: pointer;
-      background: #fff;
+      background: var(--ro-surface);
       border: 1px solid var(--ro-line);
       border-left-width: 3px;
       border-radius: 10px;
@@ -639,7 +639,7 @@ interface CandidateGearVm {
       box-shadow: 0 0 0 2px #6f8fd840;
     }
 
-    .cand.sel { background: #f1f5ff; }
+    .cand.sel { background: light-dark(#f1f5ff, var(--ro-surface)); }
     .cand.worn { opacity: 0.55; cursor: default; }
 
     .cand:is(.q0, .q1, .q2, .q3, .q4, .q5) { border-left-color: var(--quality-border); }

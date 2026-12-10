@@ -15,7 +15,7 @@ import { baseSkillTooltipRows, skillTooltipDescription, type SkillTooltipData } 
   host: { role: 'tooltip', popover: 'manual' },
   template: `
     @if (placement() === 'above') {
-      <header class="st-head">
+      <header class="st-head quality-on-dark">
         @if (icon(); as url) { <img [src]="url" alt="" /> }
         <div>
           <b [class.quality-badge]="data().quality != null" [attr.data-quality]="data().quality">{{ name() }} @if (originalName(); as original) { <span>({{ original }})</span> }</b>
@@ -59,8 +59,8 @@ import { baseSkillTooltipRows, skillTooltipDescription, type SkillTooltipData } 
       max-inline-size: calc((100vw - 16px) / var(--ui, 1));
       max-block-size: calc((100dvh - 16px) / var(--ui, 1));
       overflow: auto;
-      background: var(--ro-panel);
-      color: var(--ro-text);
+      background: var(--item-card-surface);
+      color: var(--item-card-text);
       border: 1px solid var(--ro-border);
       border-radius: 10px;
       box-shadow: 0 6px 22px #12265644;

@@ -17,7 +17,7 @@
   border-radius: 12px;
   color: var(--ro-text);
   border: 1px solid var(--ro-line);
-  background: linear-gradient(160deg,#fff,#e5edfb);
+  background: linear-gradient(160deg,var(--ro-surface),light-dark(#e5edfb, var(--ro-panel-2)));
   transition: transform .12s,border-color .12s;
 }
 .wk-job:hover:not(.sel) {
@@ -27,7 +27,7 @@
 .wk-job.sel {
   border-color: var(--ro-blue-2);
   box-shadow: 0 0 0 2px #3a5bb44d;
-  background: linear-gradient(160deg,#fff,#cfdef9);
+  background: linear-gradient(160deg,var(--ro-surface),light-dark(#cfdef9, var(--ro-selected)));
 }
 .wk-job img {
   width: 28px;
@@ -58,7 +58,7 @@
   display: grid;
   place-items: center;
   border-radius: 14px;
-  background: radial-gradient(circle at 50% 60%,#fff,#c6d7f5);
+  background: radial-gradient(circle at 50% 60%,var(--ro-surface),light-dark(#c6d7f5, var(--ro-selected)));
 }
 .wk-jobd-face img {
   width: 40px;
@@ -81,7 +81,7 @@
 .wk-bar i {
   height: 8px;
   border-radius: 4px;
-  background: #e3e9f6;
+  background: light-dark(#e3e9f6, var(--ro-panel-2));
   overflow: hidden;
 }
 .wk-bar em {
@@ -106,7 +106,7 @@
   gap: 5px;
   padding: 3px 8px 3px 3px;
   border-radius: 9px;
-  background: #f2f6fd;
+  background: light-dark(#f2f6fd, var(--ro-surface));
   border: 1px solid var(--ro-line);
   font-size: var(--fs-xs);
   font-weight: 800;
@@ -126,9 +126,9 @@
   font-weight: 900;
   letter-spacing: 0;
   text-transform: none;
-  color: #b25a0c;
-  background: #fff1e2;
-  border: 1px solid #f6cfae;
+  color: light-dark(#b25a0c, #f2cb8d);
+  background: light-dark(#fff1e2, var(--ro-warm-panel));
+  border: 1px solid light-dark(#f6cfae, var(--ro-border));
   white-space: nowrap;
   vertical-align: middle;
 }
@@ -147,9 +147,9 @@
   border-radius: 7px;
   font-size: 9px;
   font-weight: 900;
-  color: #b25a0c;
-  background: #fff1e2;
-  border: 1px solid #f6cfae;
+  color: light-dark(#b25a0c, #f2cb8d);
+  background: light-dark(#fff1e2, var(--ro-warm-panel));
+  border: 1px solid light-dark(#f6cfae, var(--ro-border));
   white-space: nowrap;
 }
 .wk-tab-ic {
@@ -166,8 +166,8 @@
 .wk-deity-sk {
   padding: 6px 9px;
   border-radius: 10px;
-  background: linear-gradient(#fbfaff,#f1ecfb);
-  border: 1px solid #ddd2f3;
+  background: linear-gradient(light-dark(#fbfaff, var(--ro-magic-panel)),light-dark(#f1ecfb, var(--ro-magic-panel)));
+  border: 1px solid light-dark(#ddd2f3, var(--ro-border));
 }
 .wk-deity-hd {
   display: flex;
@@ -182,7 +182,7 @@
 }
 .wk-deity-hd b {
   font-size: var(--fs-sm);
-  color: #6a48b0;
+  color: light-dark(#6a48b0, var(--ro-blue-3));
 }
 .wk-deity-sk ul {
   margin: 4px 0 0;
@@ -198,7 +198,7 @@
   padding: 6px 12px;
   border-radius: 999px;
   border: 1px solid var(--ro-line);
-  background: #eef3ff;
+  background: light-dark(#eef3ff, var(--ro-surface));
   color: var(--ro-blue-3);
   font: inherit;
   font-size: var(--fs-xs);

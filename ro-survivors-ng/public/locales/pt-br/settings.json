@@ -15,6 +15,10 @@
     "unsupported": "Este navegador não permite escolher uma pasta. Use «Exportar partida» na seleção de personagem."
   },
   "graphics": {
+    "theme": "Aparência",
+    "themeSystem": "Seguir o sistema",
+    "themeLight": "Claro",
+    "themeDark": "Escuro",
     "effectOpacity": "Opacidade dos efeitos",
     "effectOpacityHint": "Habilidades e golpes; os avisos dos chefes e o saque sempre aparecem por inteiro",
     "effectsQuality": "Qualidade dos efeitos",

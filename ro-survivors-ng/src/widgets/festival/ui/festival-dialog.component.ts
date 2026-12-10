@@ -401,22 +401,22 @@ interface FestivalRevealSlot {
       gap: 6px;
       padding: 4px 10px;
       border-radius: 999px;
-      background: #fff8eb;
-      border: 1px solid #e6c684;
+      background: light-dark(#fff8eb, var(--ro-warm-panel));
+      border: 1px solid light-dark(#e6c684, var(--ro-border));
       font-size: var(--fs-xs);
-      color: #6b3b00;
+      color: light-dark(#6b3b00, #f2cb8d);
     }
 
     .fe-chip.frag {
-      background: #f4f7fc;
+      background: light-dark(#f4f7fc, var(--ro-surface));
       border-color: var(--ro-line);
       color: var(--ro-text);
     }
 
     .fe-chip.incense {
-      background: #fff0f2;
-      border-color: #e6a8b2;
-      color: #8c1f2e;
+      background: light-dark(#fff0f2, var(--ro-negative-panel));
+      border-color: light-dark(#e6a8b2, var(--ro-border));
+      color: light-dark(#8c1f2e, var(--danger));
     }
 
     .fe-chip img {
@@ -433,7 +433,7 @@ interface FestivalRevealSlot {
       padding: 10px;
       border-radius: 12px;
       background: linear-gradient(135deg, #3c1420, #681c2b);
-      border: 1px solid #d4a44a;
+      border: 1px solid light-dark(#d4a44a, var(--ro-border));
       color: #fff6dc;
       cursor: pointer;
     }
@@ -456,7 +456,7 @@ interface FestivalRevealSlot {
       width: 200px;
       padding: 10px 8px 8px;
       border-radius: 12px;
-      background: #fffffff2;
+      background: light-dark(#fffffff2, color-mix(in srgb, var(--ro-surface) 94.9%, transparent));
       border: 2px solid var(--ro-line);
       box-shadow: 0 8px 22px #140a2866;
       text-align: center;
@@ -488,7 +488,7 @@ interface FestivalRevealSlot {
       height: var(--h);
       overflow: hidden;
       border-radius: 10px;
-      background: linear-gradient(90deg, #eef3fc, #fff 30%, #fff 70%, #eef3fc);
+      background: linear-gradient(90deg, light-dark(#eef3fc, var(--ro-surface)), var(--ro-surface) 30%, var(--ro-surface) 70%, light-dark(#eef3fc, var(--ro-surface)));
       box-shadow: inset 0 2px 6px #140a282e;
       -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
       mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
@@ -612,7 +612,7 @@ interface FestivalRevealSlot {
       gap: 10px;
       padding: 10px;
       border-radius: 12px;
-      background: #fff;
+      background: var(--ro-surface);
       border: 1px solid var(--ro-line);
     }
 
@@ -625,8 +625,8 @@ interface FestivalRevealSlot {
     .ball-card {
       padding: 10px;
       border-radius: 10px;
-      background: linear-gradient(180deg, #fffdf8, #fff5e3);
-      border: 1px solid #e6c98e;
+      background: linear-gradient(180deg, light-dark(#fffdf8, var(--ro-warm-panel)), light-dark(#fff5e3, var(--ro-warm-panel)));
+      border: 1px solid light-dark(#e6c98e, var(--ro-border));
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -681,8 +681,8 @@ interface FestivalRevealSlot {
     }
 
     .fe-hist-item.rare {
-      border-color: #e2b23c;
-      background: #fff8e3;
+      border-color: light-dark(#e2b23c, var(--ro-border));
+      background: light-dark(#fff8e3, var(--ro-warm-panel));
     }
 
     .fe-hist-item.dup {
@@ -736,7 +736,7 @@ interface FestivalRevealSlot {
       opacity: 1;
       border-style: solid;
       border-color: var(--ro-green);
-      background: #eef9f1;
+      background: light-dark(#eef9f1, var(--ro-positive-panel));
     }
 
     .col-cell img {
@@ -803,8 +803,8 @@ interface FestivalRevealSlot {
 
     .inc-toggle.on {
       border-color: #d45d79;
-      background: #fff0f4;
-      color: #8c1f2e;
+      background: light-dark(#fff0f4, var(--ro-negative-panel));
+      color: light-dark(#8c1f2e, var(--danger));
     }
 
     .inc-toggle img {

@@ -52,7 +52,7 @@ export type RoBrandVariant = 'splash' | 'compact';
       font-weight: 900;
       letter-spacing: 1px;
       color: #fff;
-      background: var(--ro-blue-2);
+      background: var(--ro-blue-fill);
       border-radius: 6px;
       padding: 3px 8px;
       line-height: 1.2;
@@ -60,7 +60,7 @@ export type RoBrandVariant = 'splash' | 'compact';
     }
     .brand-tag.light {
       color: var(--ro-blue-3);
-      background: #fff;
+      background: var(--ro-surface);
       text-transform: none;
       letter-spacing: 0;
     }
@@ -133,7 +133,7 @@ export type RoBrandVariant = 'splash' | 'compact';
     }
     .brand-pill {
       color: var(--ro-blue-3);
-      background: rgb(255 255 255 / 0.78);
+      background: light-dark(rgb(255 255 255 / 0.78), color-mix(in srgb, var(--ro-surface) 78%, transparent));
       border-radius: 999px;
       font-weight: 800;
       text-shadow: none;

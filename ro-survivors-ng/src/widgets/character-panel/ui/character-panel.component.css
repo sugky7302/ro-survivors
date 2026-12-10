@@ -19,7 +19,7 @@ ro-character-panel {
     margin-bottom: 10px;
     padding: 8px 12px;
     border-radius: 12px;
-    background: #fff;
+    background: var(--ro-surface);
     border: 1px solid var(--ro-line);
   }
 
@@ -40,11 +40,11 @@ ro-character-panel {
 
   .bar.exp > div {
     height: 100%;
-    background: linear-gradient(90deg, #3a5bb4, #6f8fd8 70%, #b3c9f7);
+    background: linear-gradient(90deg, #3a5bb4, #6f8fd8 70%, light-dark(#b3c9f7, var(--ro-selected)));
   }
 
   .bar.exp.job > div {
-    background: linear-gradient(90deg, #2f9a68, #48c58a 70%, #a3edc4);
+    background: linear-gradient(90deg, #2f9a68, #48c58a 70%, light-dark(#a3edc4, var(--ro-positive-panel)));
   }
 
   .exp-text {
@@ -66,9 +66,9 @@ ro-character-panel {
     padding: 2px 10px;
     border-radius: 10px;
     white-space: nowrap;
-    color: #2f5fbf;
-    background: #e6eeff;
-    border: 1px solid #bccdf2;
+    color: light-dark(#2f5fbf, var(--ro-blue-3));
+    background: light-dark(#e6eeff, var(--ro-panel-2));
+    border: 1px solid light-dark(#bccdf2, var(--ro-border));
   }
 
   .points-pill:focus-visible {
@@ -91,7 +91,7 @@ ro-character-panel {
     gap: 6px;
     padding: 4px 12px;
     border-radius: 10px;
-    background: #fff;
+    background: var(--ro-surface);
     border: 1px solid var(--ro-line);
     font-size: var(--fs-xs);
     color: var(--ro-muted);
@@ -181,8 +181,8 @@ ro-character-panel {
 /* 原作的角色面板放在 .overlay.menu：全畫面淺藍漸層，視窗置中（main-hOcO6pzu.css @22022）。 */
 dialog.town-dialog[open]:has(> ro-character-panel)::backdrop {
   background:
-    radial-gradient(ellipse 80% 60% at 50% 0%, rgb(255 255 255 / 55%), transparent 70%),
-    linear-gradient(180deg, #b9cdf2, #8fa8de 55%, #6b86c6);
+    radial-gradient(ellipse 80% 60% at 50% 0%, light-dark(rgb(255 255 255 / 55%), color-mix(in srgb, var(--ro-surface) 55%, transparent)), transparent 70%),
+    var(--ro-menu-backdrop);
 }
 
 dialog.town-dialog[open]:has(> ro-character-panel > .cp-fixed-actions) {

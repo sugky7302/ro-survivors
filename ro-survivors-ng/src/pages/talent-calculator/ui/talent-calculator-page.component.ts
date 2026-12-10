@@ -249,14 +249,14 @@ interface JobLineVm {
       min-height: 100vh;
       padding: 20px 14px 44px;
       background:
-        radial-gradient(ellipse 80% 50% at 50% 0%, rgba(255, 255, 255, 0.6), transparent 70%),
-        linear-gradient(180deg, #b9cdf2 0%, #8fa8de 55%, #6b86c6 100%);
+        radial-gradient(ellipse 80% 50% at 50% 0%, light-dark(rgba(255, 255, 255, 0.6), color-mix(in srgb, var(--ro-surface) 60%, transparent)), transparent 70%),
+        var(--ro-menu-backdrop);
     }
 
     .calc-main {
       max-width: 1180px;
       margin: 0 auto;
-      background: linear-gradient(180deg, #fdfdff, var(--ro-panel) 60%, #eef2fa);
+      background: linear-gradient(180deg, light-dark(#fdfdff, var(--ro-surface)), var(--ro-panel) 60%, light-dark(#eef2fa, var(--ro-panel-2)));
       border: 1px solid var(--ro-border);
       border-radius: 14px;
       box-shadow: 0 18px 50px rgba(36, 65, 142, 0.3);
@@ -286,7 +286,7 @@ interface JobLineVm {
       gap: 3px;
       padding: 3px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.92);
+      background: light-dark(rgba(255, 255, 255, 0.92), color-mix(in srgb, var(--ro-surface) 92%, transparent));
     }
 
     .lang-switch button {
@@ -302,7 +302,7 @@ interface JobLineVm {
     }
 
     .lang-switch button.active {
-      background: var(--ro-blue-2);
+      background: var(--ro-blue-fill);
       color: #fff;
     }
 
@@ -313,11 +313,11 @@ interface JobLineVm {
       font-size: 14px;
       padding: 4px 12px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.22);
+      background: light-dark(rgba(255, 255, 255, 0.22), color-mix(in srgb, var(--ro-surface) 22%, transparent));
     }
 
     .home-link:hover {
-      background: rgba(255, 255, 255, 0.34);
+      background: light-dark(rgba(255, 255, 255, 0.34), color-mix(in srgb, var(--ro-surface) 34%, transparent));
     }
 
     .calc-article {
@@ -344,7 +344,7 @@ interface JobLineVm {
       gap: 3px;
       padding: 6px;
       border-radius: 12px;
-      background: #fff;
+      background: var(--ro-surface);
       border: 1px solid var(--ro-line);
     }
 
@@ -398,7 +398,7 @@ interface JobLineVm {
     }
 
     .job.active {
-      background: var(--ro-blue-2);
+      background: var(--ro-blue-fill);
       color: #fff;
       border-color: var(--ro-blue-3);
     }
@@ -435,9 +435,9 @@ interface JobLineVm {
     }
 
     .tag.dev {
-      background: #fff4dd;
-      border-color: #e8c98a;
-      color: #8a5a00;
+      background: light-dark(#fff4dd, var(--ro-warm-panel));
+      border-color: light-dark(#e8c98a, var(--ro-border));
+      color: light-dark(#8a5a00, #f2cb8d);
     }
 
     .jobdesc {
@@ -474,7 +474,7 @@ interface JobLineVm {
       height: 34px;
       padding: 3px;
       border-radius: 8px;
-      background: #fff;
+      background: var(--ro-surface);
       border: 1px solid var(--ro-line);
       cursor: help;
       display: inline-flex;
@@ -520,7 +520,7 @@ interface JobLineVm {
     .mode-group button,
     .reset-btn {
       border: 1px solid var(--ro-line);
-      background: #fff;
+      background: var(--ro-surface);
       font: inherit;
       font-weight: 900;
       font-size: 13px;
@@ -536,7 +536,7 @@ interface JobLineVm {
     }
 
     .mode-group button.active {
-      background: var(--ro-blue-2);
+      background: var(--ro-blue-fill);
       color: #fff;
     }
 
@@ -571,7 +571,7 @@ interface JobLineVm {
 
     .legend i.l {
       border-color: var(--ro-green);
-      background: #eef8f0;
+      background: light-dark(#eef8f0, var(--ro-positive-panel));
     }
 
     .legend i.f {

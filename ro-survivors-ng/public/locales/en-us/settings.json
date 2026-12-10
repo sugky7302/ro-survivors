@@ -15,6 +15,10 @@
     "unsupported": "This browser cannot pick a folder. Use “Export save” on the character select screen instead."
   },
   "graphics": {
+    "theme": "Appearance",
+    "themeSystem": "Follow system",
+    "themeLight": "Light",
+    "themeDark": "Dark",
     "effectOpacity": "Effect opacity",
     "effectOpacityHint": "Skills and hits; boss warnings and loot always stay fully visible",
     "effectsQuality": "Effect quality",

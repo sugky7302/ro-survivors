@@ -1,6 +1,7 @@
 import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import {
+  COLOR_THEMES,
   FRAME_RATES,
   PlayerPreferencesRepository,
   QUALITY_OPTIONS,
@@ -93,6 +94,12 @@ export class SettingsComponent {
   protected readonly game = game;
   protected readonly scales = UI_SCALES;
   protected readonly fps = FRAME_RATES;
+  protected readonly colorThemes = COLOR_THEMES;
+  protected readonly colorThemeLabels = {
+    system: 'settings.graphics.themeSystem',
+    light: 'settings.graphics.themeLight',
+    dark: 'settings.graphics.themeDark',
+  } as const;
   protected readonly quality = QUALITY_OPTIONS;
   protected readonly qualityLabels = { high: 'settings.quality.high', mid: 'settings.quality.medium', low: 'settings.quality.low' };
   protected readonly tab = signal<SettingsTab>('sound');
@@ -131,7 +138,7 @@ export class SettingsComponent {
   }
 
   /** 儲存選單值。數值欄位在存入前轉回數字。 */
-  protected value(key: 'fxQuality' | 'resolution' | 'uiScale' | 'fpsLimit' | 'numberDisplay', value: string): void {
+  protected value(key: 'colorTheme' | 'fxQuality' | 'resolution' | 'uiScale' | 'fpsLimit' | 'numberDisplay', value: string): void {
     this.repository.patch({
       [key]: key === 'uiScale' || key === 'fpsLimit' ? Number(value) : value,
     });

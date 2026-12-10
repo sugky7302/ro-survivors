@@ -99,9 +99,9 @@
   width: 72px;
   height: 72px;
   border-radius: 50%;
-  background: radial-gradient(circle at 50% 35%, #fff, #dfe7f8 55%, #b3c6ec);
+  background: radial-gradient(circle at 50% 35%, var(--ro-surface), light-dark(#dfe7f8, var(--ro-panel-2)) 55%, light-dark(#b3c6ec, var(--ro-selected)));
   border: 2px solid var(--ro-blue-1);
-  box-shadow: 0 0 0 2px #fff, 0 3px 8px #0006, inset 0 -6px 12px #3a559a40;
+  box-shadow: 0 0 0 2px light-dark(#fff, var(--ro-highlight)), 0 3px 8px #0006, inset 0 -6px 12px #3a559a40;
   display: grid;
   place-items: center;
 }
@@ -116,7 +116,7 @@
 .hud-initial {
   font-size: 30px;
   font-weight: 900;
-  color: #2f4a8a;
+  color: light-dark(#2f4a8a, var(--ro-blue-3));
 }
 
 .hud-lv {
@@ -234,7 +234,7 @@
 
 .bar.exp > div {
   /* 原作經驗條顏色（#2465d6 → #3ea2f2 → #8ee0ff），扁平填色、不變色。 */
-  background: linear-gradient(90deg, #2465d6, #3ea2f2 70%, #8ee0ff);
+  background: linear-gradient(90deg, #2465d6, #3ea2f2 70%, light-dark(#8ee0ff, var(--ro-selected)));
   border-radius: inherit;
 }
 
@@ -269,7 +269,7 @@
 
 .timer.mvp,
 .timer.loot {
-  color: #c0392b;
+  color: light-dark(#c0392b, var(--danger));
 }
 
 .timer.loot {
@@ -312,7 +312,7 @@
   position: absolute;
   inset: 0 0 auto 0;
   height: 2px;
-  background: rgb(255 255 255 / 35%);
+  background: light-dark(rgb(255 255 255 / 35%), color-mix(in srgb, var(--ro-surface) 35%, transparent));
 }
 
 .boss-bar {

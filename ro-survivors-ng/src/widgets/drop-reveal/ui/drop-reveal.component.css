@@ -61,7 +61,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--ro-surface);
   box-shadow: 0 0 6px #fff, 0 0 12px var(--q);
   opacity: 0;
   animation: dr-burst 1.3s var(--d) cubic-bezier(.1,.7,.3,1) forwards;
@@ -76,13 +76,14 @@
   border-radius: 10px;
   box-sizing: border-box;
   overflow: hidden;
-  background: linear-gradient(#fff, #e6edf9);
-  box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--q), 0 0 34px var(--q), 0 14px 30px #0009;
+  background: var(--item-card-surface);
+  border: 1px solid var(--quality-border);
+  box-shadow: 0 0 16px var(--quality-glow), 0 14px 30px #0009;
   animation: dr-in .95s cubic-bezier(.2,1.15,.3,1) both;
 }
 
 .dr-card .art { width: 100%; height: 100%; border-radius: 6px; object-fit: cover; }
-.dr-card.gear { display: grid; place-items: center; width: 150px; height: 150px; background: radial-gradient(circle at 50% 38%, #fff, #dde6f7 72%); }
+.dr-card.gear { display: grid; place-items: center; width: 150px; height: 150px; background: var(--item-card-surface); }
 .dr-card .icon { width: 96px; height: 96px; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 4px 4px #0006); }
 
 .dr-card::after {
@@ -91,7 +92,7 @@
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  background: linear-gradient(115deg, transparent 35%, #ffffffd9 48%, transparent 62%);
+  background: linear-gradient(115deg, transparent 35%, light-dark(#ffffffd9, color-mix(in srgb, var(--ro-surface) 85.1%, transparent)) 48%, transparent 62%);
   background-size: 260% 100%;
   animation: dr-shine 1.1s .85s ease-out both;
 }
@@ -101,7 +102,7 @@
   margin: 4px 0 0;
   font-size: var(--fs-xl, 24px);
   font-weight: 900;
-  text-shadow: 0 2px 0 #0b1226;
+  text-shadow: 0 2px 0 #0b1226, 0 0 10px var(--quality-glow);
   animation: dr-pop .4s .6s both;
 }
 
@@ -111,7 +112,6 @@
   font-weight: 900;
   letter-spacing: 1px;
   text-transform: uppercase;
-  background: var(--quality-dark-surface);
   padding: 2px 8px;
   border-radius: 8px;
   animation: dr-pop .4s .7s both;

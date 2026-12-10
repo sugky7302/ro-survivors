@@ -42,15 +42,15 @@ ro-expedition-window {
     min-height: 72px;
     border: 1px solid var(--ro-line);
     border-radius: 14px;
-    background: linear-gradient(100deg, #f4f8ff, #dfe9fb);
+    background: linear-gradient(100deg, light-dark(#f4f8ff, var(--ro-surface)), light-dark(#dfe9fb, var(--ro-panel-2)));
     color: var(--ro-text);
     text-align: start;
     font: inherit;
     cursor: pointer;
   }
   .stg-card:hover, .stg-card.sel { border-color: var(--ro-blue-2); }
-  .stg-card.sel { background: linear-gradient(100deg, #fff, #d3e2fb); box-shadow: 0 0 0 2px #3a5bb440; }
-  .stg-card.locked { background: linear-gradient(100deg, #f2f4f9, #e3e8f2); }
+  .stg-card.sel { background: linear-gradient(100deg, var(--ro-surface), light-dark(#d3e2fb, var(--ro-panel-2))); box-shadow: 0 0 0 2px #3a5bb440; }
+  .stg-card.locked { background: linear-gradient(100deg, light-dark(#f2f4f9, var(--ro-surface)), light-dark(#e3e8f2, var(--ro-panel-2))); }
   .stg-card.locked .stg-face { filter: grayscale(.65); }
   .stg-face {
     display: grid;
@@ -60,7 +60,7 @@ ro-expedition-window {
     place-items: center;
     overflow: hidden;
     border-radius: 12px;
-    background: radial-gradient(circle at 50% 60%, #fff, #c6d7f5);
+    background: radial-gradient(circle at 50% 60%, var(--ro-surface), light-dark(#c6d7f5, var(--ro-selected)));
   }
   .stg-face img { max-width: 42px; max-height: 42px; object-fit: contain; image-rendering: pixelated; }
   .stg-card-info { min-width: 0; }
@@ -84,7 +84,7 @@ ro-expedition-window {
     background:
       linear-gradient(180deg, #17274220 25%, #172742bb),
       var(--expedition-art, none) center 60% / cover,
-      linear-gradient(135deg, #b8ccee, #657eaf);
+      linear-gradient(135deg, light-dark(#b8ccee, var(--ro-selected)), #657eaf);
     color: #fff;
     box-shadow: inset 0 0 0 2px #ffffff65;
   }
@@ -103,7 +103,7 @@ ro-expedition-window {
     width: fit-content;
     padding: 2px 8px;
     border-radius: 9px;
-    background: var(--ro-blue-2);
+    background: var(--ro-blue-fill);
     color: #fff;
     font-size: var(--fs-xs);
     font-weight: 800;
@@ -128,13 +128,13 @@ ro-expedition-window {
     padding: 2px 8px;
     border: 1px solid var(--ro-line);
     border-radius: 9px;
-    background: #f6f9ff;
+    background: light-dark(#f6f9ff, var(--ro-surface));
     color: var(--ro-blue-3);
     font-size: var(--fs-xs);
     font-weight: 800;
   }
-  .locked .stg-state, .stg-state-locked { color: #9b3027; }
-  .cleared .stg-state, .stg-state-cleared { color: #fff; background: var(--ro-blue-2); }
+  .locked .stg-state, .stg-state-locked { color: light-dark(#9b3027, var(--danger)); }
+  .cleared .stg-state, .stg-state-cleared { color: #fff; background: var(--ro-blue-fill); }
   .banner-art {
     position: absolute;
     inset: 0;
@@ -164,7 +164,7 @@ ro-expedition-window {
     padding: 3px 6px;
     border: 1px solid var(--ro-line);
     border-radius: 9px;
-    background: #f2f6ff;
+    background: light-dark(#f2f6ff, var(--ro-surface));
     color: var(--ro-blue-3);
     font: inherit;
     font-size: var(--fs-xs);
@@ -178,9 +178,9 @@ ro-expedition-window {
     height: 67px;
     border: 1px solid var(--ro-line);
     border-radius: 11px;
-    background: radial-gradient(circle, #f7faff, #d8e3f6);
+    background: radial-gradient(circle, light-dark(#f7faff, var(--ro-surface)), light-dark(#d8e3f6, var(--ro-panel-2)));
   }
-  .stg-boss.mvp .stg-boss-face { border-color: #c4873b; background: #fff5e1; }
+  .stg-boss.mvp .stg-boss-face { border-color: #c4873b; background: light-dark(#fff5e1, var(--ro-warm-panel)); }
   .stg-boss b, .stg-boss small { display: block; }
   .stg-boss small { color: var(--ro-muted); }
   .stg-mob, .stg-loot { padding: 4px; }

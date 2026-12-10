@@ -48,12 +48,12 @@ import { TranslatePipe } from '@shared/lib/i18n';
       pointer-events: auto;
     }
 
-    .hud-stats-btn:hover { background: #fff; }
+    .hud-stats-btn:hover { background: var(--ro-surface); }
     .hud-stats-btn kbd {
       padding: 0 4px;
       border: 1px solid var(--ro-line);
       border-radius: 5px;
-      background: #fff;
+      background: var(--ro-surface);
       font: inherit;
       font-size: 9px;
     }

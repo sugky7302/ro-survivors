@@ -76,6 +76,7 @@ import { layoutRoPointTooltip, layoutRoTooltip } from './tooltip-placement';
         #tooltipPanel
         class="tooltip"
         [class.quality-tooltip]="tip.quality != null"
+        [attr.data-quality]="tip.quality"
         [class.anchored-tooltip]="tip.anchor"
         [class.detail-tooltip]="tip.body"
         [attr.popover]="tip.anchor ? 'manual' : null"
@@ -145,7 +146,7 @@ import { layoutRoPointTooltip, layoutRoTooltip } from './tooltip-placement';
       height: 8px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.22);
-      border: 1px solid rgba(255, 255, 255, 0.4);
+      border: 1px solid light-dark(rgba(255, 255, 255, 0.4), color-mix(in srgb, var(--ro-line) 40%, transparent));
       overflow: hidden;
     }
 

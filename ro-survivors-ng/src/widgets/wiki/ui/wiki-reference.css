@@ -19,7 +19,7 @@ ro-wiki-dialog {
     padding: 10px;
     border: 1px solid var(--ro-line);
     border-radius: 12px;
-    background: #fff;
+    background: var(--ro-surface);
   }
   .wk-box > .box-title {
     margin: 0;
@@ -55,8 +55,8 @@ ro-wiki-dialog {
     font-size: var(--fs-sm);
     line-height: 1.45;
     position: relative;
-    background: #eef4ff;
-    border: 1px solid #c9d8f5;
+    background: light-dark(#eef4ff, var(--ro-surface));
+    border: 1px solid light-dark(#c9d8f5, var(--ro-border));
     color: var(--ro-text);
   }
   .wk-tip::before {
@@ -66,15 +66,15 @@ ro-wiki-dialog {
     top: 8px;
   }
   .wk-tip.good {
-    background: #eefaf1;
-    border-color: #bfe6c8;
+    background: light-dark(#eefaf1, var(--ro-positive-panel));
+    border-color: light-dark(#bfe6c8, var(--ro-line));
   }
   .wk-tip.good::before {
     content: "💡";
   }
   .wk-tip.warn {
-    background: #fff4ec;
-    border-color: #f6cfae;
+    background: light-dark(#fff4ec, var(--ro-warm-panel));
+    border-color: light-dark(#f6cfae, var(--ro-border));
   }
   .wk-tip.warn::before {
     content: "⚠️";
@@ -89,7 +89,7 @@ ro-wiki-dialog {
     flex-direction: column;
     padding: 5px 12px;
     border-radius: 10px;
-    background: linear-gradient(#f8faff,#e6ecf8);
+    background: linear-gradient(light-dark(#f8faff, var(--ro-surface)),light-dark(#e6ecf8, var(--ro-panel-2)));
     border: 1px solid var(--ro-line);
   }
   .wk-chip small {
@@ -116,7 +116,7 @@ ro-wiki-dialog {
     width: 100%;
     border-collapse: collapse;
     font-size: var(--fs-sm);
-    background: #fff;
+    background: var(--ro-surface);
   }
 
   .wk-table th {
@@ -151,7 +151,7 @@ ro-wiki-dialog {
 
   .wk-table tbody tr:nth-child(2n) td,
   .wk-table tbody tr:nth-child(2n) th {
-    background: #f5f8fe;
+    background: light-dark(#f5f8fe, var(--ro-surface));
   }
 
   .wk-table.wk-compact td,
@@ -175,7 +175,7 @@ ro-wiki-dialog {
     padding: 8px 10px;
     border: 1px solid var(--ro-line);
     border-radius: 12px;
-    background: linear-gradient(160deg, #fff, #eaf0fb);
+    background: linear-gradient(160deg, var(--ro-surface), light-dark(#eaf0fb, var(--ro-panel-2)));
   }
   .wk-mini b { color: var(--ro-blue-3); font-size: var(--fs-md); }
   .wk-mini small { color: var(--ro-muted); font-size: var(--fs-xs); line-height: 1.4; }
@@ -195,7 +195,7 @@ ro-wiki-dialog {
     gap: 8px;
     padding: 5px 8px;
     border-radius: 10px;
-    background: linear-gradient(#fbfcff,#eef2fa);
+    background: linear-gradient(light-dark(#fbfcff, var(--ro-surface)),light-dark(#eef2fa, var(--ro-panel-2)));
     border: 1px solid var(--ro-line);
   }
   .wk-item img {
@@ -230,8 +230,8 @@ ro-wiki-dialog {
     font-weight: 700;
     line-height: 1.6;
     color: var(--ro-blue-3);
-    background: linear-gradient(#f7f9ff,#e9effb);
-    border: 1px dashed #b7c7ea;
+    background: linear-gradient(light-dark(#f7f9ff, var(--ro-surface)),light-dark(#e9effb, var(--ro-panel-2)));
+    border: 1px dashed light-dark(#b7c7ea, var(--ro-border));
     overflow-x: auto;
   }
   .wk-select {
@@ -247,7 +247,7 @@ ro-wiki-dialog {
     padding: 4px 8px;
     border-radius: 8px;
     border: 1px solid var(--ro-line);
-    background: #fff;
+    background: var(--ro-surface);
     color: var(--ro-text);
   }
 }

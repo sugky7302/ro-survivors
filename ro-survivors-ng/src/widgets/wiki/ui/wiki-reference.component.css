@@ -31,7 +31,7 @@
   gap: 8px;
   padding: 6px 9px;
   border-radius: 10px;
-  background: linear-gradient(#fbfcff, #eef2fa);
+  background: linear-gradient(light-dark(#fbfcff, var(--ro-surface)), light-dark(#eef2fa, var(--ro-panel-2)));
   border: 1px solid var(--ro-line);
 }
 
@@ -66,7 +66,7 @@
   display: inline;
   font-size: 10px;
   font-weight: 800;
-  color: #c0502a;
+  color: light-dark(#c0502a, #f2cb8d);
   margin-left: 4px;
 }
 
@@ -75,7 +75,7 @@
   display: block;
   font-size: var(--fs-xs);
   font-weight: 700;
-  color: #b0780e;
+  color: light-dark(#b0780e, #f2cb8d);
 }
 
 .wk-nostar {

@@ -10,7 +10,7 @@ ro-wiki-dialog {
     padding: 6px 10px 6px 6px;
     border: 1px solid var(--ro-line);
     border-radius: 12px;
-    background: linear-gradient(160deg, #fff, #e9f0fb);
+    background: linear-gradient(160deg, var(--ro-surface), light-dark(#e9f0fb, var(--ro-panel-2)));
   }
   .wk-npc-face {
     display: grid;
@@ -19,7 +19,7 @@ ro-wiki-dialog {
     height: 64px;
     overflow: hidden;
     border-radius: 10px;
-    background: radial-gradient(circle at 50% 70%, #fff, #d2dff6);
+    background: radial-gradient(circle at 50% 70%, var(--ro-surface), light-dark(#d2dff6, var(--ro-panel-2)));
   }
   .wk-npc b { display: block; color: var(--ro-blue-3); }
   .wk-npc small { font-size: var(--fs-xs); color: var(--ro-muted); line-height: 1.4; }
@@ -35,15 +35,15 @@ ro-wiki-dialog {
   .wk-pet {
     align-items: center;
     text-align: center;
-    background: linear-gradient(160deg, #fff, #e8f5ec);
-    border-color: #cfe8d6;
+    background: linear-gradient(160deg, var(--ro-surface), light-dark(#e8f5ec, var(--ro-positive-panel)));
+    border-color: light-dark(#cfe8d6, var(--ro-line));
   }
-  .wk-pet.evo { background: linear-gradient(160deg, #fffdf6, #fbefd3); border-color: #f0d27a; }
+  .wk-pet.evo { background: linear-gradient(160deg, light-dark(#fffdf6, var(--ro-warm-panel)), light-dark(#fbefd3, var(--ro-warm-panel))); border-color: light-dark(#f0d27a, var(--ro-border)); }
   .wk-pet-face { height: 56px; display: grid; place-items: end center; }
   .wk-pet b { font-size: var(--fs-sm); color: var(--ro-blue-3); }
   .wk-pet small { font-size: 10px; color: var(--ro-muted); line-height: 1.35; }
-  .wk-pet .wk-pet-how { display: flex; align-items: center; gap: 3px; color: #257540; font-weight: bold; }
-  .wk-pet.evo .wk-pet-how { color: #815800; }
+  .wk-pet .wk-pet-how { display: flex; align-items: center; gap: 3px; color: light-dark(#257540, var(--success)); font-weight: bold; }
+  .wk-pet.evo .wk-pet-how { color: light-dark(#815800, #f2cb8d); }
   .wk-egg { width: 16px; height: 16px; image-rendering: pixelated; }
   .wk-aspects { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
   .wk-aspect { padding: 2px 8px; border: 1px solid var(--ro-border, #6b7ba8); border-radius: 999px; font-size: 11px; }
@@ -59,7 +59,7 @@ ro-wiki-dialog {
     padding: 6px 12px;
     border-radius: 999px;
     border: 1px solid var(--ro-line);
-    background: #eef3ff;
+    background: light-dark(#eef3ff, var(--ro-surface));
     color: var(--ro-blue-3);
     font: inherit;
     font-size: var(--fs-xs);
@@ -81,7 +81,7 @@ ro-wiki-dialog {
     gap: 8px;
     padding: 5px 8px;
     border-radius: 8px;
-    background: #fff;
+    background: var(--ro-surface);
     border: 1px solid var(--ro-line);
     font-size: var(--fs-xs);
   }
@@ -103,7 +103,7 @@ ro-wiki-dialog {
     padding: 10px;
     border: 1px solid var(--ro-line);
     border-radius: 12px;
-    background: linear-gradient(145deg, #f8fafd, #e5ecfa);
+    background: linear-gradient(145deg, light-dark(#f8fafd, var(--ro-surface)), light-dark(#e5ecfa, var(--ro-panel-2)));
     color: var(--ro-blue-3);
   }
   .wk-step-card .wk-step-icon { font-size: 24px; }
@@ -113,7 +113,7 @@ ro-wiki-dialog {
     right: 8px;
     font-size: var(--fs-xl);
     font-weight: 900;
-    color: #7689af;
+    color: light-dark(#7689af, var(--ro-blue-3));
   }
   .wk-step-card small { color: var(--ro-muted); font-size: var(--fs-xs); line-height: 1.4; }
 
@@ -139,7 +139,7 @@ ro-wiki-dialog {
   .wk-stage-top span {
     padding: 2px 9px;
     border-radius: 10px;
-    background: #ffffffe6;
+    background: light-dark(#ffffffe6, color-mix(in srgb, var(--ro-surface) 90.2%, transparent));
     color: var(--ro-blue-2);
     font-size: var(--fs-xs);
     font-weight: 900;
@@ -171,19 +171,19 @@ ro-wiki-dialog {
     height: 30px;
     overflow: hidden;
     border-radius: 8px;
-    background: #ffffffd9;
+    background: light-dark(#ffffffd9, color-mix(in srgb, var(--ro-surface) 85.1%, transparent));
   }
   .wk-stage-row .stg-req {
     padding: 1px 8px;
     border: 1px solid var(--ro-line);
     border-radius: 8px;
-    background: #fff;
+    background: var(--ro-surface);
     color: var(--ro-text);
     text-shadow: none;
     font-size: var(--fs-sm);
     font-weight: 800;
   }
-  .wk-stage-row .stg-req.ok { border-color: #bccdf2; }
+  .wk-stage-row .stg-req.ok { border-color: light-dark(#bccdf2, var(--ro-border)); }
 
   .wk-run-levels {
     list-style: none;
@@ -231,7 +231,7 @@ ro-wiki-dialog {
     padding: 10px;
     border-radius: 12px;
     border: 1px solid var(--ro-line);
-    background: #fff;
+    background: var(--ro-surface);
   }
   .wk-trio-c b { font-size: var(--fs-md); color: var(--ro-blue-3); }
   .wk-trio-c small { font-size: var(--fs-xs); line-height: 1.4; color: var(--ro-muted); }

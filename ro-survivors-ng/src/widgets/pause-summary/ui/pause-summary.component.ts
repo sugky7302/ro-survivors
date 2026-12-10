@@ -203,7 +203,7 @@ export interface PauseSummaryView {
       .pause-btns { display: flex; flex-direction: column; gap: 4px; padding: 14px 18px; }
       .summary-window { width: min(520px, calc((100vw - 32px) / var(--ui, 1))); max-height: calc((100dvh - 24px) / var(--ui, 1)); }
       .go-stats { margin: 2px 0 12px; display: flex; flex-direction: column; gap: 8px; text-align: left; }
-      .go-box { padding: 8px 10px; border-radius: 12px; background: #fff; border: 1px solid var(--ro-line, #c5d3ee); box-shadow: 0 1px 2px #24304f14; }
+      .go-box { padding: 8px 10px; border-radius: 12px; background: var(--ro-surface); border: 1px solid var(--ro-line, light-dark(#c5d3ee, var(--ro-border))); box-shadow: 0 1px 2px #24304f14; }
       .go-box-title { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px;
         font-weight: 900; font-size: var(--fs-sm); letter-spacing: 0.6px; text-transform: uppercase; color: var(--ro-blue-2, #3a5bb4); }
       .go-box-title b { font-size: var(--fs-md); letter-spacing: 0; text-transform: none; color: var(--ro-blue-3, #24427e); }
@@ -213,11 +213,11 @@ export interface PauseSummaryView {
       .go-chip b { font-size: var(--fs-md); }
       .go-exp { line-height: 1.6; font-size: var(--fs-md); display: flex; flex-direction: column; }
       .go-exp b { font-weight: 800; }
-      .levelup-msg { color: #2f5fbf; font-weight: 800; }
+      .levelup-msg { color: light-dark(#2f5fbf, var(--ro-blue-3)); font-weight: 800; }
       .bar { position: relative; height: 10px; border-radius: 6px; background: linear-gradient(#3a3f4c, #555b6a); border: 1px solid #2a2e38; box-shadow: inset 0 1px 2px #00000080; overflow: hidden; margin: 4px 0; }
-      .bar > div { position: relative; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #2465d6, #3ea2f2 70%, #8ee0ff); }
-      .bar > div::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 48%; background: linear-gradient(#ffffff80, #ffffff14); border-radius: inherit; }
-      .bar.job > div { background: linear-gradient(90deg, #2f9a68, #48c58a 70%, #a3edc4); }
+      .bar > div { position: relative; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #2465d6, #3ea2f2 70%, light-dark(#8ee0ff, var(--ro-selected))); }
+      .bar > div::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 48%; background: linear-gradient(light-dark(#ffffff80, color-mix(in srgb, var(--ro-surface) 50.2%, transparent)), light-dark(#ffffff14, color-mix(in srgb, var(--ro-surface) 7.84%, transparent))); border-radius: inherit; }
+      .bar.job > div { background: linear-gradient(90deg, #2f9a68, #48c58a 70%, light-dark(#a3edc4, var(--ro-positive-panel))); }
       .paused-loot { margin: 0 10px 10px; }
       .small-window:has(.paused-loot) { width: min(520px, calc((100vw - 32px) / var(--ui, 1))); }
       .dps-list { padding: 0; display: flex; flex-direction: column; gap: 3px; }
@@ -232,7 +232,7 @@ export interface PauseSummaryView {
       .dps-val { flex: none; display: flex; align-items: baseline; gap: 8px; font-weight: 700; }
       .dps-val small { font-size: var(--fs-xs); font-weight: 700; }
       .dps-val b { min-width: 42px; text-align: right; font-size: var(--fs-md); font-weight: 900; }
-      .btn-row.pad { display: flex; justify-content: center; width: 100%; padding: 10px 12px 12px; margin-top: 0; border-top: 1px solid var(--ro-line); background: #eaeff999; }
+      .btn-row.pad { display: flex; justify-content: center; width: 100%; padding: 10px 12px 12px; margin-top: 0; border-top: 1px solid var(--ro-line); background: light-dark(#eaeff999, color-mix(in srgb, var(--ro-panel-2) 60%, transparent)); }
       @media (max-width: 720px) {
         .btn-row.pad { padding: 8px; }
       }

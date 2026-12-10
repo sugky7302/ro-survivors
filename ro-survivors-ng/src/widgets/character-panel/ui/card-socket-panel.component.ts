@@ -142,14 +142,14 @@ import { cardPanelEffects, cardPanelImage, gearCardSlots } from '../model/card-p
       font: inherit;
       font-size: var(--fs-xs);
       color: var(--ro-text);
-      background: #faf6fc;
+      background: light-dark(#faf6fc, var(--ro-magic-panel));
       border: 1px dashed #b8a0c8;
       border-radius: 10px;
     }
 
     .sock.filled {
       border-style: solid;
-      background: #fff;
+      background: var(--ro-surface);
     }
 
     .sock.sel {
@@ -196,12 +196,12 @@ import { cardPanelEffects, cardPanelImage, gearCardSlots } from '../model/card-p
 
     .sock-cand:not([aria-disabled]):hover {
       border-color: var(--ro-blue-1);
-      background: #edf3ff;
+      background: light-dark(#edf3ff, var(--ro-surface));
     }
 
     .sock-cand[aria-disabled="true"] {
       cursor: default;
-      background: #fff;
+      background: var(--ro-surface);
     }
 
     .sock-reason {

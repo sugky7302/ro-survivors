@@ -71,7 +71,7 @@ ro-window {
   align-items: center;
   gap: 8px;
   padding: 6px 10px;
-  background: #fff;
+  background: var(--ro-surface);
   border: 1px solid var(--ro-line);
   border-radius: 10px;
 }
@@ -85,13 +85,13 @@ ro-window {
   align-items: center;
   padding: 9px;
   gap: 8px;
-  background: #fff;
+  background: var(--ro-surface);
   border: 1px solid var(--ro-line);
   border-radius: 10px;
 }
 .chr-row.achieved {
-  background: #f3f8ff;
-  border-color: #b9cdf2;
+  background: light-dark(#f3f8ff, var(--ro-surface));
+  border-color: light-dark(#b9cdf2, var(--ro-border));
 }
 .chr-info {
   flex: 1;
@@ -123,7 +123,7 @@ ro-window {
   border: 1px solid var(--ro-border);
 }
 .chr-pips i.on {
-  background: var(--ro-blue-2);
+  background: var(--ro-blue-fill);
   border-color: var(--ro-blue-3);
 }
 .chr-pips span {

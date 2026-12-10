@@ -47,7 +47,7 @@ import { TranslatePipe } from '@shared/lib/i18n';
       height: 26px;
       border: 0;
       border-radius: 7px;
-      background: rgba(255, 255, 255, 0.18);
+      background: light-dark(rgba(255, 255, 255, 0.18), color-mix(in srgb, var(--ro-surface) 18%, transparent));
       color: #fff;
       font-size: 18px;
       font-weight: 800;
@@ -58,7 +58,7 @@ import { TranslatePipe } from '@shared/lib/i18n';
     }
 
     .ro-window-close:hover {
-      background: rgba(255, 255, 255, 0.34);
+      background: light-dark(rgba(255, 255, 255, 0.34), color-mix(in srgb, var(--ro-surface) 34%, transparent));
     }
   `,
 })

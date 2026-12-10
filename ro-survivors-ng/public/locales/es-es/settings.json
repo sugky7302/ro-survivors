@@ -15,6 +15,10 @@
     "unsupported": "Este navegador no permite elegir una carpeta. Usa «Exportar partida» en la selección de personaje."
   },
   "graphics": {
+    "theme": "Apariencia",
+    "themeSystem": "Seguir el sistema",
+    "themeLight": "Claro",
+    "themeDark": "Oscuro",
     "effectOpacity": "Opacidad de los efectos",
     "effectOpacityHint": "Skills y golpes; los avisos de los jefes y el botín siempre se ven enteros",
     "effectsQuality": "Calidad de los efectos",

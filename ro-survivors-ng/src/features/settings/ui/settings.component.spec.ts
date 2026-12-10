@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { SETTINGS_KEY } from '@entities/player-settings';
+import { PlayerPreferencesRepository, SETTINGS_KEY } from '@entities/player-settings';
 import { TranslateService } from '@shared/lib/i18n';
 import { LOCAL_STORAGE_PORT, type StoragePort } from '@shared/lib/storage';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { ExpandedContentSetting, readExpandedContentSetting } from '../model/expanded-content';
 import { SettingsComponent } from './settings.component';
 import { useLocaleFixtures } from '@shared/lib/i18n/testing';
@@ -43,6 +43,45 @@ describe('SettingsComponent 與 ExpandedContentSetting（擴充內容設定）',
     expect(JSON.parse(storage.read(SETTINGS_KEY)!)).toMatchObject({
       cumulativeHitPitch: false, criticalScreenShake: false, criticalVibration: false,
     });
+  });
+
+  it('外觀由舊偏好跟隨系統，手動指定後保留，畫面分頁重設後再追蹤系統', async () => {
+    const storage = memoryStorage({ [SETTINGS_KEY]: JSON.stringify({ lang: 'zh-TW' }) });
+    const system = Object.assign(new EventTarget(), { matches: true });
+    vi.stubGlobal('matchMedia', vi.fn(() => system));
+    try {
+      TestBed.configureTestingModule({ providers: [{ provide: LOCAL_STORAGE_PORT, useValue: storage }] });
+      await TestBed.inject(TranslateService).preloadDomains(['settings']);
+      const fixture = TestBed.createComponent(SettingsComponent);
+      fixture.detectChanges();
+      const root: HTMLElement = fixture.nativeElement;
+      Array.from(root.querySelectorAll<HTMLButtonElement>('#opt-tabs button'))
+        .find((button) => button.textContent?.includes('畫面'))!.click();
+      fixture.detectChanges();
+      const select = root.querySelector<HTMLSelectElement>('#color-theme')!;
+      expect(select.labels?.[0]?.textContent).toContain('外觀');
+      expect(select.value).toBe('system');
+      expect(document.documentElement.dataset['theme']).toBe('dark');
+
+      select.value = 'light';
+      select.dispatchEvent(new Event('change'));
+      fixture.detectChanges();
+      expect(JSON.parse(storage.read(SETTINGS_KEY)!)).toMatchObject({ colorTheme: 'light' });
+      expect(document.documentElement.dataset['theme']).toBe('light');
+      system.dispatchEvent(new Event('change'));
+      expect(document.documentElement.dataset['theme']).toBe('light');
+
+      fixture.componentInstance.reset();
+      fixture.detectChanges();
+      expect(TestBed.inject(PlayerPreferencesRepository).preferences().colorTheme).toBe('system');
+      expect(document.documentElement.dataset['theme']).toBe('dark');
+      system.matches = false;
+      system.dispatchEvent(new Event('change'));
+      expect(document.documentElement.dataset['theme']).toBe('light');
+    } finally {
+      delete document.documentElement.dataset['theme'];
+      vi.unstubAllGlobals();
+    }
   });
 
   it('舊存檔預設縮寫，切換後儲存原始數字，並可由遊戲分頁重設', async () => {

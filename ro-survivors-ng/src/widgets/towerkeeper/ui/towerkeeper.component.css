@@ -2,7 +2,7 @@ nav[expeditionSide] { flex: 1; }
 .tk-banner {
   min-height: 215px;
   justify-content: flex-start;
-  background: linear-gradient(170deg, #c1d1ee, #405581);
+  background: linear-gradient(170deg, light-dark(#c1d1ee, var(--ro-selected)), #405581);
 }
 .tk-banner .stg-banner-text { max-width: min(73%, 340px); margin-top: auto; }
 .tk-chips, .tk-floors, .tk-replay-list, .tk-floor-row, .tk-slots, .tk-reset-row, .tk-upgrade-heading {
@@ -16,9 +16,9 @@ nav[expeditionSide] { flex: 1; }
   min-width: 76px;
   gap: 2px;
   padding: 4px 8px;
-  border: 1px solid #a1b6db;
+  border: 1px solid light-dark(#a1b6db, var(--ro-border));
   border-radius: 8px;
-  background: #f6f9ff;
+  background: light-dark(#f6f9ff, var(--ro-surface));
   color: var(--ro-blue-3);
   text-align: center;
 }
@@ -60,9 +60,9 @@ nav[expeditionSide] { flex: 1; }
   padding: 0;
   border: 1px dashed var(--ro-border);
   border-radius: 9px;
-  background: #e1e9f8;
+  background: light-dark(#e1e9f8, var(--ro-panel-2));
 }
-.tk-slot.on { border-style: solid; background: #fff; }
+.tk-slot.on { border-style: solid; background: var(--ro-surface); }
 .tk-slot img, .tk-tile img { width: 26px; height: 26px; object-fit: contain; image-rendering: pixelated; }
 .tk-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(155px, 100%), 1fr)); gap: 7px; margin: 6px 0; }
 .tk-tile {
@@ -73,14 +73,14 @@ nav[expeditionSide] { flex: 1; }
   min-height: 43px;
   border: 1px solid var(--ro-line);
   border-radius: 9px;
-  background: #f5f8fe;
+  background: light-dark(#f5f8fe, var(--ro-surface));
   color: var(--ro-text);
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
 .tk-tile b, .tk-tile small { display: block; }
-.tk-tile.on { border-color: var(--ro-blue-2); background: #e5edff; }
+.tk-tile.on { border-color: var(--ro-blue-2); background: light-dark(#e5edff, var(--ro-panel-2)); }
 .tk-tile:disabled { opacity: .65; cursor: default; }
 .tk-upgrade { justify-content: space-between; }
 .tk-replay-list { flex-wrap: wrap; }

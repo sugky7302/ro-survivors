@@ -62,7 +62,7 @@ let nextTooltipId = 0;
         @if (tip.item.gearTooltip; as gearTooltip) {
           <ro-tooltip-content [content]="gearTooltip" />
         } @else {
-          <header class="loot-tip-heading">
+          <header class="loot-tip-heading quality-on-dark">
             @if (tip.item.icon) { <img [src]="tip.item.icon" alt="" /> }
             <div>
               <strong class="quality-dark-name">{{ tip.item.title }}</strong>
@@ -81,8 +81,8 @@ let nextTooltipId = 0;
   styles: `
     :host { display: block; }
     .go-loot { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; }
-    .go-box { min-width: 0; padding: 8px 10px 4px; border-radius: 12px; background: #fff;
-      border: 1px solid var(--ro-line, #c5d3ee); box-shadow: 0 1px 2px #24304f14; }
+    .go-box { min-width: 0; padding: 8px 10px 4px; border-radius: 12px; background: var(--ro-surface);
+      border: 1px solid var(--ro-line, light-dark(#c5d3ee, var(--ro-border))); box-shadow: 0 1px 2px #24304f14; }
     .go-box-title { margin: 0 0 6px; font-weight: 900; font-size: var(--fs-sm);
       letter-spacing: .6px; text-transform: uppercase; text-align: start; color: var(--ro-blue-2, #3a5bb4); }
     .go-items, .go-cards { overflow-x: auto; overflow-y: hidden; padding: 2px 2px 4px; }
@@ -94,16 +94,16 @@ let nextTooltipId = 0;
     .loot-trigger:is(:focus-visible, [aria-expanded="true"]) { outline: 2px solid var(--ro-blue-2); }
     .loot-trigger img { display: block; box-sizing: border-box; }
     .go-items img { width: 30px; height: 30px; image-rendering: pixelated; padding: 2px;
-      border: 1px solid var(--ro-blue-1, #5b7fd4); border-radius: 7px; background: linear-gradient(#f3f7ff, #d3e0f8); }
+      border: 1px solid var(--ro-blue-1, #5b7fd4); border-radius: 7px; background: linear-gradient(light-dark(#f3f7ff, var(--ro-surface)), light-dark(#d3e0f8, var(--ro-panel-2))); }
     .go-cards img { height: 64px; width: auto; aspect-ratio: 3 / 4; border-radius: 6px; border: 1px solid; }
     .loot-trigger img[data-quality] { border-color: var(--quality-border);
-      box-shadow: inset 0 0 0 1px var(--quality-border); background: var(--quality-tint); }
+      box-shadow: inset 0 0 8px var(--quality-glow); background: var(--quality-bg); }
     .loot-tip { inset: auto; margin: 0; box-sizing: border-box; overflow: auto;
       overscroll-behavior: contain; pointer-events: auto; text-align: start; }
     .loot-tip.tooltip { inline-size: max-content; }
     .loot-tip:not(.tooltip) { position: fixed; z-index: 100; inset: auto; margin: 0; width: 290px; padding: 0;
       overflow: auto; overscroll-behavior: contain; box-sizing: border-box;
-      color: var(--ro-text); background: var(--ro-panel); border: 1px solid var(--ro-border);
+      color: var(--item-card-text); background: var(--item-card-surface); border: 1px solid var(--ro-border);
       border-radius: 10px; box-shadow: 0 6px 22px #12265644; text-align: start; font: inherit; font-size: var(--fs-md); }
     .loot-tip-heading { display: flex; align-items: center; gap: 8px; padding: 8px 10px;
       color: #fff; background: linear-gradient(#243d67, var(--quality-dark-surface)); text-shadow: 1px 1px #1d2d57; }

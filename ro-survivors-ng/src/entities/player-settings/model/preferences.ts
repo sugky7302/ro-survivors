@@ -5,11 +5,16 @@ export const SETTINGS_KEY = 'ro-survivors:settings';
 
 export const UI_SCALES = [0, 0.8, 0.9, 1, 1.15, 1.35, 1.55] as const;
 export const FRAME_RATES = [30, 60, 120] as const;
+export const COLOR_THEMES = ['system', 'light', 'dark'] as const;
+/** 外觀偏好。system 會在系統配色改變時即時更新。 */
+export type ColorTheme = (typeof COLOR_THEMES)[number];
+
 export const QUALITY_OPTIONS = ['high', 'mid', 'low'] as const;
 
 type Quality = (typeof QUALITY_OPTIONS)[number];
 /** 本機遊戲偏好。缺少的欄位由 normalizePreferences 補上預設值。 */
 export interface PlayerPreferences extends AudioConfig {
+  readonly colorTheme: ColorTheme;
   readonly damageNumbers: boolean;
   readonly straightNumbers: boolean;
   readonly numberDisplay: NumberDisplay;
@@ -34,6 +39,7 @@ export interface PlayerPreferences extends AudioConfig {
 // 來源：build/soul_linker-JI7_ZzFw.js 的 Vv，以及 build/main-B5fPZH1M.js 的 LA。
 export const DEFAULT_PREFERENCES: PlayerPreferences = {
   ...DEFAULT_AUDIO_CONFIG,
+  colorTheme: 'system',
   damageNumbers: true,
   straightNumbers: false,
   numberDisplay: 'compact',
@@ -61,7 +67,7 @@ export function resolveFpsLimit(preferences: Pick<PlayerPreferences, 'fpsCap' | 
 
 const RESET_FIELDS = {
   sound: ['master', 'music', 'sfx', 'ambient', 'ui', 'muted', 'muteHidden', 'cumulativeHitPitch'],
-  graphics: ['fxOpacity', 'fxQuality', 'resolution', 'fpsCap', 'fpsLimit', 'weatherFx'],
+  graphics: ['colorTheme', 'fxOpacity', 'fxQuality', 'resolution', 'fpsCap', 'fpsLimit', 'weatherFx'],
   game: [
     'damageNumbers', 'straightNumbers', 'numberDisplay', 'screenShake', 'criticalScreenShake', 'criticalVibration',
     'autoPause', 'uiScale', 'expandedContent', 'cheatsEnabled',
@@ -98,6 +104,7 @@ export function normalizePreferences(
     ui: number('ui', 0, 1),
     muted: bool('muted'),
     muteHidden: bool('muteHidden'),
+    colorTheme: select('colorTheme', COLOR_THEMES, defaults.colorTheme),
     damageNumbers: bool('damageNumbers'),
     straightNumbers: bool('straightNumbers'),
     numberDisplay: select('numberDisplay', ['compact', 'raw'], defaults.numberDisplay),

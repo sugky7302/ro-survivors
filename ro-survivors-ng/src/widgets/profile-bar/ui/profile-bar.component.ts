@@ -115,10 +115,10 @@ import { MonsterPortraitComponent } from './monster-portrait.component';
       display: flex;
       align-items: center;
       justify-content: center;
-      background: radial-gradient(circle at 50% 35%, #fff, #dfe7f8 55%, #b3c6ec);
+      background: radial-gradient(circle at 50% 35%, var(--ro-surface), light-dark(#dfe7f8, var(--ro-panel-2)) 55%, light-dark(#b3c6ec, var(--ro-selected)));
       border: 2px solid var(--ro-blue-1);
       box-shadow:
-        0 0 0 2px #fff,
+        0 0 0 2px light-dark(#fff, var(--ro-highlight)),
         0 3px 8px rgb(0 0 0 / 0.4),
         inset 0 -6px 12px rgb(58 85 154 / 0.25);
     }
@@ -202,7 +202,7 @@ import { MonsterPortraitComponent } from './monster-portrait.component';
     .pb-ach .bar > div {
       position: absolute;
       inset: 0 auto 0 0;
-      background: linear-gradient(90deg, #2465d6, #3ea2f2 70%, #8ee0ff);
+      background: linear-gradient(90deg, #2465d6, #3ea2f2 70%, light-dark(#8ee0ff, var(--ro-selected)));
     }
     .pb-ach span:last-child {
       min-width: 36px;

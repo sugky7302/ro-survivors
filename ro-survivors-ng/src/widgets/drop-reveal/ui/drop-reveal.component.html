@@ -26,9 +26,9 @@
             <ro-tooltip-content [content]="gearTooltip" />
           </div>
         } @else {
-          <h2 class="dr-name quality-dark-name">{{ item.name ?? (item.nameKey | translate) }}</h2>
+          <h2 class="dr-name quality-dark-name quality-on-dark">{{ item.name ?? (item.nameKey | translate) }}</h2>
           @if (rarity(item.quality); as quality) {
-            <div class="dr-q quality-dark-name">{{ quality.name | translate }}</div>
+            <div class="dr-q quality-badge quality-on-dark">{{ quality.name | translate }}</div>
           }
           @if (item.details?.length) {
             <ul class="dr-stats">

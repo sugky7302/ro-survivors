@@ -197,7 +197,7 @@ interface PendingSocketRemoval {
 
             <section class="jw-detail work-main">
               @if (selectedGear(); as gear) {
-                <div class="work-item jw-gear-heading">
+                <div class="work-item jw-gear-heading quality-card" [attr.data-quality]="gear.quality ?? 0">
                   <span class="work-icon">
                     @if (itemIcon(gear.itemId); as url) { <img [src]="url" alt="" /> }
                   </span>
@@ -536,7 +536,7 @@ interface PendingSocketRemoval {
     .jw-split { min-height: 100%; }
     .jw-top + #jw-content .jw-split { min-height: 0; }
     .jw-count { display: flex; gap: 8px; align-items: center; }
-    .jw-count span { border-radius: 6px; background: #dce6f8; color: var(--ro-blue-3); padding: 2px 8px; font-size: var(--fs-md); }
+    .jw-count span { border-radius: 6px; background: light-dark(#dce6f8, var(--ro-panel-2)); color: var(--ro-blue-3); padding: 2px 8px; font-size: var(--fs-md); }
     .jw-gear-heading { padding-bottom: 12px; border-bottom: 1px solid var(--ro-line); margin-bottom: 18px; }
     .jw-hole-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr)); gap: 10px; }
     .jw-hole {
@@ -546,9 +546,9 @@ interface PendingSocketRemoval {
       gap: 8px;
       min-height: 54px;
       padding: 9px 12px;
-      border: 1px solid #a3b2db;
+      border: 1px solid light-dark(#a3b2db, var(--ro-border));
       border-radius: 10px;
-      background: linear-gradient(#fcfdff, #e3e9f7);
+      background: linear-gradient(light-dark(#fcfdff, var(--ro-surface)), light-dark(#e3e9f7, var(--ro-panel-2)));
       color: var(--ro-text);
       font: inherit;
       text-align: start;
@@ -556,9 +556,9 @@ interface PendingSocketRemoval {
     }
     .jw-hole img, .jw-stock-empty img { width: 18px; height: 18px; object-fit: contain; image-rendering: pixelated; }
     .jw-hole span { text-align: end; overflow-wrap: anywhere; }
-    .jw-hole.current { border-color: #7897e4; background: #eaf0fb; }
-    .jw-hole.marked { border-color: #ad5c46; background: #fdf0ed; }
-    .jw-hole small { grid-column: 2 / -1; color: #98503d; }
+    .jw-hole.current { border-color: #7897e4; background: light-dark(#eaf0fb, var(--ro-panel-2)); }
+    .jw-hole.marked { border-color: #ad5c46; background: light-dark(#fdf0ed, var(--ro-warm-panel)); }
+    .jw-hole small { grid-column: 2 / -1; color: light-dark(#98503d, #f2cb8d); }
     .jw-stock-title { margin: 20px 0 8px; }
     .jw-stock-empty { display: grid; place-items: center; gap: 8px; min-height: 86px; color: var(--ro-muted); }
     .jw-stock-empty p { margin: 0; text-align: center; }
@@ -582,7 +582,7 @@ interface PendingSocketRemoval {
       color: var(--ro-muted);
       padding: 4px 10px;
       border-radius: 999px;
-      background: #fff;
+      background: var(--ro-surface);
       border: 1px solid var(--ro-line);
     }
 
@@ -627,7 +627,7 @@ interface PendingSocketRemoval {
       padding: 5px 8px;
       border-radius: 9px;
       border: 1px solid var(--ro-line);
-      background: #fff;
+      background: var(--ro-surface);
       font: inherit;
       font-size: var(--fs-xs);
       text-align: left;
@@ -668,7 +668,7 @@ interface PendingSocketRemoval {
       align-items: center;
       gap: 6px;
       border: 1px solid var(--ro-line);
-      background: #fff;
+      background: var(--ro-surface);
       color: var(--ro-text);
       font: inherit;
       font-size: var(--fs-xs);
@@ -680,7 +680,7 @@ interface PendingSocketRemoval {
 
     .color-btn.active,
     .pill.active {
-      background: var(--ro-blue-2);
+      background: var(--ro-blue-fill);
       border-color: var(--ro-blue-3);
       color: #fff;
     }
@@ -715,18 +715,18 @@ interface PendingSocketRemoval {
       gap: 8px;
       padding: 10px 12px;
       border-radius: 10px;
-      background: #eef9f1;
-      border: 1px solid #96d1a4;
-      color: #1f6b33;
+      background: light-dark(#eef9f1, var(--ro-positive-panel));
+      border: 1px solid light-dark(#96d1a4, var(--ro-border));
+      color: light-dark(#1f6b33, var(--success));
       font-size: var(--fs-sm);
     }
 
     .break-warn {
       padding: 7px 10px;
       border-radius: 8px;
-      background: #fff4df;
-      border: 1px solid #e6c278;
-      color: #824f00;
+      background: light-dark(#fff4df, var(--ro-warm-panel));
+      border: 1px solid light-dark(#e6c278, var(--ro-border));
+      color: light-dark(#824f00, #f2cb8d);
       font-size: var(--fs-xs);
       font-weight: 800;
     }

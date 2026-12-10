@@ -177,7 +177,7 @@ import { StylistSwatchComponent } from './stylist-swatch.component';
       overflow: hidden;
       background:
         radial-gradient(ellipse 30% 6% at 50% 90%, rgba(29, 45, 87, 0.3), transparent),
-        radial-gradient(ellipse at 50% 85%, #f1f6ff, #c6d7f5, #8fa8de);
+        radial-gradient(ellipse at 50% 85%, light-dark(#f1f6ff, var(--ro-surface)), light-dark(#c6d7f5, var(--ro-selected)), #8fa8de);
       box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.2);
     }
     .form-col {

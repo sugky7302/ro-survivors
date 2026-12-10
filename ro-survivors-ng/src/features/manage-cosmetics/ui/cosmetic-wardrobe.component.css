@@ -57,7 +57,7 @@
   font-size: 9px;
   font-weight: 900;
   color: var(--ro-green);
-  background: rgba(255, 255, 255, 0.9);
+  background: light-dark(rgba(255, 255, 255, 0.9), color-mix(in srgb, var(--ro-surface) 90%, transparent));
   padding: 0 3px;
   border-radius: 4px;
 }

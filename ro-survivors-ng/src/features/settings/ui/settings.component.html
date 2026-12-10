@@ -54,6 +54,16 @@
       />
     }
     @case ('graphics') {
+      <label class="opt-row">
+        <span><b>{{ 'settings.graphics.theme' | translate }}</b></span>
+        <select id="color-theme" #theme (change)="value('colorTheme', theme.value)">
+          @for (option of colorThemes; track option) {
+            <option [value]="option" [selected]="option === current().colorTheme">
+              {{ colorThemeLabels[option] | translate }}
+            </option>
+          }
+        </select>
+      </label>
       <label class="opt-row opt-range">
         <span
           ><b>{{ 'settings.graphics.effectOpacity' | translate }}</b

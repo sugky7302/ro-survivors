@@ -65,7 +65,7 @@ app-entry-toolbar {
   margin: 6px 0 0;
   padding: 4px 12px;
   border-radius: 999px;
-  background: rgb(255 255 255 / 0.85);
+  background: light-dark(rgb(255 255 255 / 0.85), color-mix(in srgb, var(--ro-surface) 85%, transparent));
   color: var(--ro-blue-3);
   font-size: var(--fs-sm);
   font-weight: 800;
@@ -144,7 +144,7 @@ app-entry-toolbar {
   font-size: var(--fs-xs);
   line-height: 1.45;
   color: var(--ro-text);
-  background: rgb(255 255 255 / 0.72);
+  background: light-dark(rgb(255 255 255 / 0.72), color-mix(in srgb, var(--ro-surface) 72%, transparent));
   padding: 6px 12px;
   border-radius: 8px;
 }
@@ -153,7 +153,7 @@ app-entry-toolbar {
   font-size: var(--fs-sm);
   font-weight: 700;
   color: var(--ro-text);
-  background: rgb(255 255 255 / 0.72);
+  background: light-dark(rgb(255 255 255 / 0.72), color-mix(in srgb, var(--ro-surface) 72%, transparent));
   padding: 4px 12px;
   border-radius: 8px;
 }

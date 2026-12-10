@@ -364,7 +364,7 @@ export function bindBattleSceneTranslator(
   styles: [
     `
       :host { display: block; width: 100%; height: 100%; }
-      .battle-root { position: relative; width: 100%; height: 100%; overflow: hidden; background: linear-gradient(180deg, #b9cdf2, #8fa8de 55%, #6b86c6); }
+      .battle-root { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--ro-menu-backdrop); }
       .battle-loading { position: absolute; inset: 0; z-index: 54; display: grid; place-items: center; color: #fff; font-size: var(--fs-lg, 18px); }
       .battle-canvas { width: 100%; height: 100%; display: block; }
       .monster-hp-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -414,8 +414,8 @@ export function bindBattleSceneTranslator(
         max-inline-size: 100%;
         padding-block: 4px;
         padding-inline: clamp(12px, 4vw, 36px);
-        color: #283e78;
-        background: linear-gradient(90deg, transparent, #f8f9fd 12%, #f8f9fd 88%, transparent);
+        color: light-dark(#283e78, var(--ro-blue-3));
+        background: linear-gradient(90deg, transparent, light-dark(#f8f9fd, var(--ro-surface)) 12%, light-dark(#f8f9fd, var(--ro-surface)) 88%, transparent);
         font-size: var(--fs-2xl);
         font-weight: 800;
         line-height: 1.25;
@@ -442,16 +442,16 @@ export function bindBattleSceneTranslator(
       .picker-overlay { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0, 0, 0, 0.45); }
       /* 暖身副本以全透明方式完成版面、繪製與素材解碼，不顯示也不接收互動。 */
       .picker-overlay.pk-warmup { opacity: 0; pointer-events: none; }
-      .endless-hud { position: absolute; top: 46px; left: 50%; transform: translateX(-50%); z-index: 30; min-width: 300px; padding: 8px 12px; border-radius: 10px; background: rgba(18, 22, 42, 0.86); border: 1px solid rgba(154, 185, 255, 0.45); color: #eef3ff; display: flex; flex-direction: column; gap: 6px; font-size: var(--fs-xs, 12px); }
+      .endless-hud { position: absolute; top: 46px; left: 50%; transform: translateX(-50%); z-index: 30; min-width: 300px; padding: 8px 12px; border-radius: 10px; background: rgba(18, 22, 42, 0.86); border: 1px solid light-dark(rgba(154, 185, 255, 0.45), color-mix(in srgb, var(--ro-border) 45%, transparent)); color: #eef3ff; display: flex; flex-direction: column; gap: 6px; font-size: var(--fs-xs, 12px); }
       .eh-row { display: flex; align-items: center; gap: 10px; justify-content: space-between; }
       .eh-time, .eh-score { font-variant-numeric: tabular-nums; }
-      .eh-speed { padding: 2px 8px; border-radius: 999px; border: 1px solid rgba(180, 200, 240, 0.45); background: rgba(255, 255, 255, 0.14); color: #fff; font-weight: 800; cursor: pointer; }
-      .eh-speed.on { background: #e29b2a; border-color: #ffe08a; color: #1b1200; }
+      .eh-speed { padding: 2px 8px; border-radius: 999px; border: 1px solid light-dark(rgba(180, 200, 240, 0.45), color-mix(in srgb, var(--ro-border) 45%, transparent)); background: light-dark(rgba(255, 255, 255, 0.14), color-mix(in srgb, var(--ro-surface) 14%, transparent)); color: #fff; font-weight: 800; cursor: pointer; }
+      .eh-speed.on { background: #e29b2a; border-color: light-dark(#ffe08a, var(--ro-line)); color: #1b1200; }
       .eh-quota { display: flex; align-items: center; gap: 8px; }
-      .eh-bar { flex: 1; height: 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.18); overflow: hidden; }
+      .eh-bar { flex: 1; height: 8px; border-radius: 999px; background: light-dark(rgba(255, 255, 255, 0.18), color-mix(in srgb, var(--ro-surface) 18%, transparent)); overflow: hidden; }
       .eh-bar i { display: block; height: 100%; background: linear-gradient(90deg, #56b3ff, #ffd66b); }
       .eh-announce { text-align: center; color: #ffe08a; font-weight: 700; }
-      .endless-combo { position: absolute; top: 120px; right: 16px; z-index: 30; padding: 6px 12px; border-radius: 10px; background: rgba(48, 20, 48, 0.85); border: 1px solid #ff9ed2; color: #fff; display: flex; align-items: baseline; gap: 6px; }
+      .endless-combo { position: absolute; top: 120px; right: 16px; z-index: 30; padding: 6px 12px; border-radius: 10px; background: rgba(48, 20, 48, 0.85); border: 1px solid light-dark(#ff9ed2, var(--ro-border)); color: #fff; display: flex; align-items: baseline; gap: 6px; }
       .endless-combo b { font-size: 20px; }
     /* 使用者 2026-12-08：角色資訊視窗固定在左上角血量／經驗面板下方，不遮住其他必要 HUD。 */
     .battle-stats-panel {

@@ -197,12 +197,12 @@ import { getSkill } from '@entities/skill';
         }
       </div>
 
-      <div class="inv-box browse-detail">
+      <div class="inv-box browse-detail quality-card">
         @if (socketPanel(); as panel) {
           <ng-container [ngTemplateOutlet]="panel" />
         } @else if (selectedGear(); as gear) {
           <div class="detail-head">
-            <b [class]="rarityCls(gear)">{{ displayName(gear) }}</b>
+            <b class="quality-name" [attr.data-quality]="gear.quality ?? 0">{{ displayName(gear) }}</b>
           </div>
           <div class="detail-meta gear-meta">{{ gearMeta(gear) }}</div>
           @if (baseStatsText(gear); as stats) {
@@ -437,10 +437,11 @@ import { getSkill } from '@entities/skill';
       align-items: start;
     }
 
+    .inv-box.quality-card { background: var(--item-card-surface); color: var(--item-card-text); }
     .inv-box {
       padding: 10px;
       border-radius: 12px;
-      background: #fff;
+      background: var(--ro-surface);
       border: 1px solid var(--ro-line);
       display: flex;
       flex-direction: column;
@@ -494,7 +495,7 @@ import { getSkill } from '@entities/skill';
     }
 
     .pill-btn.active {
-      background: var(--ro-blue-2);
+      background: var(--ro-blue-fill);
       border-color: var(--ro-blue-3);
       color: #fff;
     }
@@ -522,8 +523,8 @@ import { getSkill } from '@entities/skill';
 
     .grid-cell[data-quality] {
       border-color: var(--quality-border);
-      box-shadow: inset 0 0 0 1px var(--quality-border);
-      background: var(--quality-tint);
+      box-shadow: inset 0 0 8px var(--quality-glow);
+      background: var(--quality-bg);
     }
 
     .grid-cell img {
@@ -535,7 +536,7 @@ import { getSkill } from '@entities/skill';
     .grid-cell.sel {
       border-color: var(--ro-blue-2);
       box-shadow: 0 0 0 2px rgba(58, 91, 180, 0.3);
-      background: #edf3ff;
+      background: light-dark(#edf3ff, var(--ro-surface));
     }
 
     .grid-cell.equipped {
@@ -549,7 +550,7 @@ import { getSkill } from '@entities/skill';
       font-size: 9px;
       font-weight: 900;
       color: var(--ro-blue-3);
-      background: rgba(255, 255, 255, 0.85);
+      background: light-dark(rgba(255, 255, 255, 0.85), color-mix(in srgb, var(--ro-surface) 85%, transparent));
       padding: 0 3px;
       border-radius: 4px;
     }
@@ -587,7 +588,7 @@ import { getSkill } from '@entities/skill';
       font-size: 9px;
       font-weight: 900;
       color: var(--ro-green);
-      background: rgba(255, 255, 255, 0.85);
+      background: light-dark(rgba(255, 255, 255, 0.85), color-mix(in srgb, var(--ro-surface) 85%, transparent));
       padding: 0 3px;
       border-radius: 4px;
     }

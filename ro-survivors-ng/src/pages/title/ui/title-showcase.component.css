@@ -18,7 +18,7 @@
   gap: 12px;
   min-block-size: 44px;
   padding: 4px 12px 4px 16px;
-  background: linear-gradient(#e4ecff, #c3d4f5);
+  background: linear-gradient(light-dark(#e4ecff, var(--ro-panel-2)), light-dark(#c3d4f5, var(--ro-selected)));
   color: var(--ro-blue-3);
 }
 
@@ -182,7 +182,7 @@
 
 .marker[aria-current="true"]::before {
   inline-size: 19px;
-  background: var(--ro-blue-2);
+  background: var(--ro-blue-fill);
 }
 
 .showcase-track:focus-visible,

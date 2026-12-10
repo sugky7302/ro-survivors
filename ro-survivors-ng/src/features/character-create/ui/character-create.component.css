@@ -32,7 +32,7 @@ ro-window {
   border-radius: 12px;
   background:
     radial-gradient(ellipse 30% 6% at 50% 90%, rgb(29 45 87 / 0.3), transparent),
-    radial-gradient(ellipse at 50% 85%, #f1f6ff, #c6d7f5, #8fa8de);
+    radial-gradient(ellipse at 50% 85%, light-dark(#f1f6ff, var(--ro-surface)), light-dark(#c6d7f5, var(--ro-selected)), #8fa8de);
   box-shadow: inset 0 0 18px rgb(0 0 0 / 0.2);
 }
 .center {
@@ -47,7 +47,7 @@ ro-window {
   min-height: 44px;
   line-height: 1.65;
   font-size: var(--fs-sm);
-  background: #fff;
+  background: var(--ro-surface);
   border: 1px solid var(--ro-line);
   border-radius: 12px;
   box-shadow: inset 0 1px 3px rgb(36 48 79 / 0.06);
@@ -164,7 +164,7 @@ legend {
   color: var(--ro-text);
 }
 .cc-stat-left b {
-  color: #2f6f2f;
+  color: light-dark(#2f6f2f, var(--success));
 }
 .cc-stats {
   display: grid;

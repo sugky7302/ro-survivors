@@ -93,14 +93,14 @@ import { isLocale, localeOptions, TranslatePipe, TranslateService } from '@share
       font-weight: 900;
       font-size: var(--fs-md);
       color: var(--ro-blue-3);
-      background: rgb(255 255 255 / 0.9);
+      background: light-dark(rgb(255 255 255 / 0.9), color-mix(in srgb, var(--ro-surface) 90%, transparent));
       box-shadow: 0 2px 8px rgb(36 65 142 / 0.2);
       display: inline-flex;
       align-items: center;
       text-decoration: none;
     }
     .sp-news-btn:hover {
-      background: #fff;
+      background: var(--ro-surface);
     }
     .sp-lang {
       position: relative;
@@ -118,11 +118,11 @@ import { isLocale, localeOptions, TranslatePipe, TranslateService } from '@share
       color: var(--ro-blue-3);
       padding: 0 12px;
       border-radius: 999px;
-      background: rgb(255 255 255 / 0.9);
+      background: light-dark(rgb(255 255 255 / 0.9), color-mix(in srgb, var(--ro-surface) 90%, transparent));
       box-shadow: 0 2px 8px rgb(36 65 142 / 0.2);
     }
     .sp-lang-btn:hover {
-      background: #fff;
+      background: var(--ro-surface);
     }
     .sp-caret {
       width: 0;
@@ -144,7 +144,7 @@ import { isLocale, localeOptions, TranslatePipe, TranslateService } from '@share
       margin: 0;
       padding: 4px;
       list-style: none;
-      background: #fff;
+      background: var(--ro-surface);
       border: 1px solid var(--ro-line);
       border-radius: 12px;
       box-shadow: 0 10px 28px rgb(36 65 142 / 0.25);
@@ -177,7 +177,7 @@ import { isLocale, localeOptions, TranslatePipe, TranslateService } from '@share
     }
     .sp-lang-list li[aria-selected='true'] {
       color: var(--ro-blue-3);
-      background: #e3eafa;
+      background: light-dark(#e3eafa, var(--ro-panel-2));
     }
     .sp-lang-err {
       color: var(--ro-panel);

@@ -92,7 +92,7 @@ import type { BattleStatWindowView } from '../model/battle-stat-window.view';
       overscroll-behavior: contain;
       border: 1px solid var(--ro-line);
       border-radius: 10px;
-      background: #fff;
+      background: var(--ro-surface);
     }
 
     .stat-table {
@@ -112,7 +112,7 @@ import type { BattleStatWindowView } from '../model/battle-stat-window.view';
     .stat-table thead th {
       position: sticky;
       top: 0;
-      background: #e8f0ff;
+      background: light-dark(#e8f0ff, var(--ro-panel-2));
       color: var(--ro-blue-3);
       font-weight: 900;
       border-bottom: 1px solid var(--ro-line);
@@ -125,7 +125,7 @@ import type { BattleStatWindowView } from '../model/battle-stat-window.view';
 
     .stat-table tbody tr + tr th,
     .stat-table tbody tr + tr td {
-      border-top: 1px solid #eef2fa;
+      border-top: 1px solid light-dark(#eef2fa, var(--ro-line));
     }
 
     .stat-table tbody th {
@@ -148,16 +148,16 @@ import type { BattleStatWindowView } from '../model/battle-stat-window.view';
     }
 
     .stat-table td.positive {
-      color: #1d7a45;
+      color: light-dark(#1d7a45, var(--success));
     }
 
     .stat-table td.negative {
-      color: #b42318;
+      color: light-dark(#b42318, var(--danger));
     }
 
     .stat-table td.total {
       font-weight: 900;
-      color: #1d2d57;
+      color: light-dark(#1d2d57, var(--ro-blue-3));
     }
 
     .stat-hint {
