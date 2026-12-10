@@ -93,15 +93,17 @@ export class TownEngine {
   private center: PlazaPoint;
   npcWorlds: Array<PlazaPoint & { id: string }>;
 
+  /** 依據點的地圖尺寸與可移動區域建立碰撞及 NPC 座標。 */
   constructor(
     readonly worldWidth: number,
     readonly worldHeight: number,
     npcs: readonly PlazaNpc[],
     private readonly isWalkable: (x: number, y: number) => boolean,
+    private readonly movement = { center: plazaCenter(worldWidth, worldHeight), radius: PLAZA_MOVE_RADIUS },
   ) {
-    this.center = plazaCenter(worldWidth, worldHeight);
+    this.center = movement.center;
     this.npcWorlds = npcs.map((npc) => {
-      const world = plazaRoToWorld(npc.roX, npc.roZ);
+      const world = { x: worldWidth / 2 + npc.roX, y: worldHeight / 2 + npc.roZ };
       return { id: npc.id, x: world.x, y: world.y };
     });
   }
@@ -118,7 +120,7 @@ export class TownEngine {
     dtSec: number,
   ): PlazaPoint {
     const moved = applyMovement(pos, move, speed, dtSec);
-    const clamped = clampToPlaza(moved, this.center, PLAZA_MOVE_RADIUS);
+    const clamped = clampToPlaza(moved, this.center, this.movement.radius);
     return resolveWalkable(clamped, pos, this.isWalkable);
   }
 

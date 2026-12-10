@@ -24,7 +24,8 @@ export interface ProjectedNpcHead {
   imports: [TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div id="lobby-ui" class="plaza-hud">
+    <div id="lobby-ui" class="plaza-hud" [class.south-gate]="southGate()"
+      (keydown.enter)="$event.stopPropagation()" (keydown.space)="$event.stopPropagation()">
       <div id="lobby-labels" #labelsContainer>
         @if (playerName(); as name) {
           <div class="lobby-name self" data-player-label>{{ name }}</div>
@@ -34,28 +35,37 @@ export interface ProjectedNpcHead {
         }
       </div>
 
-      <div id="lobby-place">
-        <b>{{ 'plaza.hud.prontera' | translate }}</b>
-        <small>{{ 'plaza.hud.fountainSquare' | translate }}</small>
-      </div>
+      <header id="lobby-heading">
+        <div id="lobby-place">
+          <b>{{ (southGate() ? 'plaza.hud.southGate' : 'plaza.hud.prontera') | translate }}</b>
+          @if (!southGate()) {
+            <small>{{ 'plaza.hud.fountainSquare' | translate }}</small>
+          }
+        </div>
 
-      <div id="lobby-actions">
-        <button type="button" class="ro-btn" id="lobby-char" (click)="characterPanel.emit()">
-          {{ 'global.character' | translate }} <kbd class="desktop-only">C</kbd>
-        </button>
-        <button type="button" class="ro-btn" id="lobby-switch" (click)="switchCharacter.emit()">
-          {{ 'plaza.hud.switchCharacter' | translate }} <kbd class="desktop-only">X</kbd>
-        </button>
-        <button
-          type="button"
-          class="ro-btn"
-          id="lobby-options"
-          [attr.aria-label]="'global.options' | translate"
-          (click)="options.emit()"
-        >
-          ⚙ <kbd class="desktop-only">Esc</kbd>
-        </button>
-      </div>
+        <div id="lobby-actions">
+          <button type="button" class="ro-btn" id="lobby-char" (click)="characterPanel.emit()">
+            {{ 'global.character' | translate }} <kbd class="desktop-only">C</kbd>
+          </button>
+          @if (!southGate()) {
+            <button type="button" class="ro-btn" id="lobby-switch" (click)="switchCharacter.emit()">
+              {{ 'plaza.hud.switchCharacter' | translate }} <kbd class="desktop-only">X</kbd>
+            </button>
+          }
+          <button type="button" class="ro-btn" id="lobby-travel" (click)="travel.emit()">
+            {{ (southGate() ? 'plaza.hud.returnToPlaza' : 'plaza.hud.goSouthGate') | translate }}
+          </button>
+          <button
+            type="button"
+            class="ro-btn"
+            id="lobby-options"
+            [attr.aria-label]="'global.options' | translate"
+            (click)="options.emit()"
+          >
+            ⚙ <kbd class="desktop-only">Esc</kbd>
+          </button>
+        </div>
+      </header>
 
       @if (nearNpcId(); as npcId) {
         <button
@@ -77,8 +87,12 @@ export interface ProjectedNpcHead {
         pointer-events: none;
         z-index: 4;
       }
-      #lobby-ui > * {
+      #lobby-ui > :not(#lobby-heading),
+      #lobby-heading > * {
         zoom: var(--ui);
+      }
+      #lobby-heading {
+        display: contents;
       }
       #lobby-labels {
         position: absolute;
@@ -215,6 +229,10 @@ export interface ProjectedNpcHead {
           right: auto;
           left: 50%;
           transform: translateX(-50%);
+          inline-size: max-content;
+          max-inline-size: calc((100% - 20px) / var(--ui));
+          justify-content: center;
+          flex-wrap: wrap;
         }
         #lobby-actions .ro-btn {
           white-space: nowrap;
@@ -226,10 +244,53 @@ export interface ProjectedNpcHead {
           white-space: nowrap;
         }
       }
+      @media (max-width: 600px) {
+        .south-gate #lobby-heading {
+          position: absolute;
+          inset-block-start: max(8px, env(safe-area-inset-top));
+          inset-inline: 10px;
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          justify-content: space-between;
+          gap: 5px 10px;
+          padding: 5px 8px;
+          border: 1px solid var(--ro-border);
+          border-radius: 14px;
+          background: var(--hud-panel);
+          box-shadow: var(--hud-shadow);
+        }
+        .south-gate #lobby-place,
+        .south-gate #lobby-actions {
+          position: static;
+          transform: none;
+        }
+        .south-gate #lobby-place {
+          text-align: start;
+          padding: 0;
+          border: 0;
+          background: none;
+          box-shadow: none;
+        }
+        .south-gate #lobby-actions {
+          margin-inline-start: auto;
+          inline-size: auto;
+          max-inline-size: 100%;
+          justify-content: end;
+        }
+        .south-gate #lobby-actions .ro-btn {
+          min-block-size: 36px;
+        }
+        .south-gate #lobby-actions .desktop-only {
+          display: none;
+        }
+      }
+
     `,
   ],
 })
 export class PlazaHudComponent {
+  readonly southGate = input(false);
   readonly npcs = input<readonly PlazaNpc[]>([]);
   readonly playerName = input<string | undefined>(undefined);
   readonly nearNpcId = input<string | undefined>(undefined);
@@ -239,6 +300,7 @@ export class PlazaHudComponent {
   @Output() characterPanel = new EventEmitter<void>();
   @Output() switchCharacter = new EventEmitter<void>();
   @Output() options = new EventEmitter<void>();
+  @Output() travel = new EventEmitter<void>();
 
   @ViewChild('labelsContainer') private labelsContainer?: ElementRef<HTMLDivElement>;
 

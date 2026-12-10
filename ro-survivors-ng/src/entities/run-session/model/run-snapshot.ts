@@ -1,3 +1,4 @@
+import { resolveRunReturnHub, type RunReturnHub } from './run-return-hub';
 import type { IncomingDamageSnapshot } from './incoming-damage';
 import { isLoadoutRecord, type LoadoutRecord } from '@shared/lib/storage';
 import festivalSnapshot from '../data/festival-snapshot.data.json';
@@ -119,6 +120,8 @@ export interface RunSnapshotV1 {
   readonly deadTargetMultiHitRules?: 1;
   /** 保留同局的結算識別碼，續玩仍用原值。 */
   readonly runId?: string;
+  /** 保存本局出發的局外據點，供續玩及結束時返回。 */
+  readonly returnHub?: typeof RunReturnHub.SouthGate;
   /** 新制戰鬥保存入場裝備，續玩時使用同一份孔位和詞條。 */
   readonly forgeLoadout?: {
     readonly equipped: Readonly<Record<string, string>>;
@@ -208,6 +211,7 @@ export function isRunSnapshotV1(value: unknown, isStage: (id: string) => boolean
   if (!isRecord(value) || value['v'] !== 1 || typeof value['stage'] !== 'string' ||
     (!isStage(value['stage']) && !(value['stage'] === 'endless' && isRecord(value['cheat']))) || typeof value['time'] !== 'number' ||
     !Number.isFinite(value['time']) || value['time'] < 0) return false;
+  if (value['returnHub'] !== undefined && !resolveRunReturnHub(value['stage'], value['returnHub'])) return false;
   const cheat = value['cheat'];
   if (cheat !== undefined && (!isRecord(cheat) || !Array.isArray(cheat['commands']) ||
     !cheat['commands'].length || !cheat['commands'].every(name => typeof name === 'string' && /^[a-z]+$/.test(name)) ||

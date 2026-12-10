@@ -44,7 +44,7 @@ import { getRarityByIndex } from '@entities/item';
 import { getMonster, MONSTER_SUBSTITUTE_SOUND_IDS, MonsterTier } from '@entities/monster';
 import { getJob, getStartSkill } from '@entities/job';
 import { petSpriteId } from '@entities/pet';
-import { canCaptureRun } from '@entities/run-session';
+import { canCaptureRun, resolveRunReturnHub } from '@entities/run-session';
 import {
   formatSkillTooltipStats,
   getSkill,
@@ -549,6 +549,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private scene: BattleScene | null = null;
   private manifest: AssetManifest | null = null;
   private stageId = '';
+  private returnHub: ReturnType<typeof resolveRunReturnHub>;
   private mapId = '';
   private minimapUrl = '';
   private portraitUrl = '';
@@ -646,6 +647,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     // 除錯模式：把每殺經驗寫進 window.__charExpLog 供 QA 讀取。
     this.debugEvents = query.get('debug') === 'events';
     this.stageId = stageId;
+    this.returnHub = resolveRunReturnHub(stageId, query.get('returnHub'));
     this.compactDrops.set(readCompactDrops(this.storage));
     const replayId = query.get('replayId');
     const replay = replayId ? findLocalTowerReplay(this.storage, replayId) : undefined;
@@ -669,6 +671,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     }
     const requestedFloor = replay ? replay.startFloor : Number(query.get('floor')) || snapshot?.cheat?.towerFloor;
     const resume = !replay && wantsResume && snapshot?.stage === stageId;
+    if (resume) this.returnHub = resolveRunReturnHub(stageId, snapshot.returnHub);
     this.towerFloorMode = stageId === 'endless' && requestedFloor !== undefined && requestedFloor > 1;
     this.towerSaveUsedFlag = stageId === 'endless' && resume;
     if (snapshot && !resume) {
@@ -1432,7 +1435,9 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private checkpoint(showError = false): boolean {
     if (!this.simulator || !this.characterId || !this.captureAllowed()) return false;
     try {
-      this.runs.suspend(this.characterId, { ...this.simulator.toSnapshot(), runId: this.runSettleId });
+      this.runs.suspend(this.characterId, {
+        ...this.simulator.toSnapshot(), runId: this.runSettleId, ...(this.returnHub && { returnHub: this.returnHub }),
+      });
       return true;
     } catch {
       if (showError) this.error.set('battle.ui.couldnTSaveTheChanges');
@@ -2433,8 +2438,9 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     this.backToTown();
   }
 
+  /** 結算、離開或存檔離開時，返回本局的出發據點。 */
   protected backToTown(): void {
-    void this.router.navigate(['/town'], { queryParams: { characterId: this.characterId } });
+    this.backToTownWithResumeFailure(null);
   }
 
   /**
@@ -2443,7 +2449,11 @@ export class BattlePage implements AfterViewInit, OnDestroy {
    */
   private backToTownWithResumeFailure(reason: 'unreadable' | 'missing' | 'blocked' | null): void {
     void this.router.navigate(['/town'], {
-      queryParams: { characterId: this.characterId, ...(reason && { resumeFailed: reason }) },
+      queryParams: {
+        characterId: this.characterId,
+        ...(this.returnHub && { hub: this.returnHub }),
+        ...(reason && { resumeFailed: reason }),
+      },
     });
   }
 

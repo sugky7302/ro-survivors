@@ -103,6 +103,40 @@ describe('TownComponent', () => {
     expect(navigate).toHaveBeenCalledWith(['/battle'], { queryParams: { stageId: 'prontera', characterId: hero.id } });
   });
 
+  it('南門沿用角色與倉庫，允許燈籠節和特殊副本出發，並返回中心廣場', () => {
+    const { fixture, town, navigate } = setup(null, { [FESTIVAL_INCENSE_ID]: 2 });
+    town['travelBetweenHubs']();
+    expect(navigate).toHaveBeenLastCalledWith(['/town'], {
+      queryParams: { characterId: hero.id, hub: 'south-gate' },
+    });
+
+    fixture.componentRef.setInput('southGate', true);
+    expect(town['stash']().kafra).toBe(700);
+    for (const [id, window] of [
+      ['captain', 'stages'], ['armory', 'armory'], ['vendor', 'shop'], ['smith', 'smith'],
+      ['jeweler', 'jeweler'], ['petkeeper', 'petkeeper'], ['stylist', 'cosmetics'],
+      ['librarian', 'wiki'], ['chronicle', 'achievements'], ['kafra', 'presets'],
+      ['festival', 'festival'], ['special', 'special'],
+    ]) {
+      town['interactNpc'](id);
+      expect(town['activeWindow']()).toBe(window);
+      town['closeWindow']();
+    }
+    town['interactNpc']('tower');
+    expect(town['activeWindow']()).toBeNull();
+    town['launch']('louyang', false, true);
+    expect(town['stash']().materials[FESTIVAL_INCENSE_ID]).toBe(1);
+    expect(navigate).toHaveBeenLastCalledWith(['/battle'], {
+      queryParams: { stageId: 'louyang', characterId: hero.id, incense: 1, returnHub: 'south-gate' },
+    });
+    town['enterSpecialDungeon']({ stageId: 'mvp_arena', bank: 0 });
+    expect(navigate).toHaveBeenLastCalledWith(['/battle'], {
+      queryParams: { stageId: 'mvp_arena', characterId: hero.id, returnHub: 'south-gate' },
+    });
+    town['travelBetweenHubs']();
+    expect(navigate).toHaveBeenLastCalledWith(['/town'], { queryParams: { characterId: hero.id } });
+  });
+
   it('在續玩和捨棄時套用各自的關卡', () => {
     const snapshot: RunSnapshotV1 = {
       v: 1, stage: 'sewer', time: 65, charExp: { base: 25 }, player: { x: 100, y: 100 },

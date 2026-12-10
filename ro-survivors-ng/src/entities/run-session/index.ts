@@ -1,3 +1,4 @@
+export { RunReturnHub, resolveRunReturnHub } from './model/run-return-hub';
 export type { RunCheatState } from './model/run-snapshot';
 export {
   RUN_SNAPSHOT_PREFIX, canCaptureRun, captureRunSnapshot, decodeRunSnapshot, discardedRunResult, encodeRunSnapshot,

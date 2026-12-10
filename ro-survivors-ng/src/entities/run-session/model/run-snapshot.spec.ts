@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  RUN_SNAPSHOT_STAGES, canCaptureRun, captureRunSnapshot, decodeRunSnapshot, discardedRunResult, encodeRunSnapshot,
+  RUN_SNAPSHOT_STAGES, RunReturnHub, canCaptureRun, captureRunSnapshot, decodeRunSnapshot, discardedRunResult, encodeRunSnapshot,
   festivalBallsFromSnapshot, isRunStage, restoreRunSnapshot, runSnapshotKey,
 } from '../index';
 import type { RunSnapshotCapture } from '../index';
@@ -49,6 +49,18 @@ describe('局內快照規則', () => {
     expect(restored.dmgLog).toEqual(capture.dmgLog);
     expect(restored.dmgSince).toEqual(capture.dmgSince);
     expect(restored.dmgMax).toEqual(capture.dmgMax);
+  });
+
+  it('兩種南門副本往返保留據點。舊快照缺省，無盡之塔拒絕南門回程。', () => {
+    for (const stage of ['louyang', 'mvp_arena']) {
+      const snapshot = captureRunSnapshot({ ...capture, stage }, 500);
+      expect(decodeRunSnapshot(encodeRunSnapshot(snapshot))?.returnHub).toBeUndefined();
+      const current = { ...snapshot, returnHub: RunReturnHub.SouthGate };
+      expect(decodeRunSnapshot(encodeRunSnapshot(current))?.returnHub).toBe(RunReturnHub.SouthGate);
+      expect(decodeRunSnapshot(JSON.stringify({ ...current, returnHub: 'invalid' }))).toBeNull();
+      expect(decodeRunSnapshot(JSON.stringify({ ...current, stage: 'endless', cheat: { commands: ['god'] } })))
+        .toBeNull();
+    }
   });
 
   it('回退尚未完成的開箱費用，並保留已產生的選牌', () => {

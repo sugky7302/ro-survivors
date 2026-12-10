@@ -5,6 +5,7 @@ import {
   TerrainRenderer,
   WorldRenderer,
   paperdollFrameRect,
+  roToWorld,
   placePaperdollBillboard,
   placeUprightBillboard,
   spriteFrameRect,
@@ -119,10 +120,12 @@ export class PlazaScene {
   private disposed = false;
   private readonly npcReady: Promise<void>;
 
+  /** 建立指定據點的地形與精靈。未指定地圖時使用中心廣場。 */
   constructor(
     canvas: HTMLCanvasElement,
     private readonly manifest: AssetManifest,
     npcs: readonly PlazaNpc[],
+    layout = { mapId: PLAZA_MAP_ID, worldWidth: WORLD_WIDTH, worldHeight: WORLD_HEIGHT },
   ) {
     this.world = new WorldRenderer(canvas);
     this.world.sceneRef.add(new THREE.AmbientLight(0xffffff, 0.85));
@@ -130,12 +133,12 @@ export class PlazaScene {
     sun.position.set(400, 800, 300);
     this.world.sceneRef.add(sun);
 
-    const mapUrl = resolveManifestMapUrl(manifest, PLAZA_MAP_ID) ?? `maps/${PLAZA_MAP_ID}/map.json`;
+    const mapUrl = resolveManifestMapUrl(manifest, layout.mapId) ?? `maps/${layout.mapId}/map.json`;
     const mapRoot = mapUrl.slice(0, mapUrl.lastIndexOf('/') + 1);
     this.terrain = new TerrainRenderer(this.world.sceneRef, {
       mapRoot,
-      worldWidth: WORLD_WIDTH,
-      worldHeight: WORLD_HEIGHT,
+      worldWidth: layout.worldWidth,
+      worldHeight: layout.worldHeight,
     });
 
     this.petBillboard.object3d.visible = false;
@@ -145,7 +148,7 @@ export class PlazaScene {
       const spritePath = manifest.sprites[npc.spriteId];
       const billboard = new SpriteBillboard(document.createElement('canvas'));
       billboard.object3d.visible = false;
-      const anchor = this.roToWorld(npc.roX, npc.roZ);
+      const anchor = roToWorld(npc.roX, npc.roZ, layout.worldWidth, layout.worldHeight);
       billboard.object3d.position.set(anchor.x, 0, anchor.y);
       this.npcAnchors.set(npc.id, { x: anchor.x, z: anchor.y });
       this.world.sceneRef.add(billboard.object3d);
@@ -202,6 +205,11 @@ export class PlazaScene {
     } catch {
       if (revision === this.lookRevision) this.lookKey = '';
     }
+  }
+
+  /** 取得與地形位置一致的碰撞網格。地圖未就緒時回傳空值。 */
+  walkGrid(): WalkGrid | null {
+    return this.terrain?.walkGrid() ?? null;
   }
 
   /** 世界座標是否可行走（地形碰撞查詢）。 */
@@ -364,10 +372,6 @@ export class PlazaScene {
     this.petBillboard.dispose();
     this.terrain?.dispose();
     this.world.dispose();
-  }
-
-  private roToWorld(roX: number, roZ: number): { x: number; y: number } {
-    return { x: WORLD_WIDTH / 2 + roX, y: WORLD_HEIGHT / 2 + roZ };
   }
 
   private applyFrame(

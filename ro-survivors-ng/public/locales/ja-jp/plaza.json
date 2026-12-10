@@ -1,5 +1,8 @@
 {
   "hud": {
+    "southGate": "プロンテラ南門",
+    "goSouthGate": "南門へ",
+    "returnToPlaza": "広場へ戻る",
     "fountainSquare": "噴水広場",
     "interact": "話す",
     "prontera": "Prontera",
@@ -13,6 +16,7 @@
     "discard": "破棄",
     "discardRewards": "獲得していたものを受け取ります：ベースEXP <b>+{exp}</b>、ジョブEXP <b>+{job}</b>、そして手に入れた戦利品。",
     "entering": "プロンテラに入っています…",
+    "enteringSouthGate": "プロンテラ南門に移動中…",
     "loadFailed": "ゲームを読み込めませんでした。押して再試行してください。",
     "resume": "再開",
     "resumeExpandedDisabled": "このプレイは拡張ステージです。続けるには設定で「拡張コンテンツ」を有効にしてください。",

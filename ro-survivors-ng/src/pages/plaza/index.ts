@@ -1,4 +1,4 @@
-export { TownComponent } from './ui/town.component';
+export { TownRouteComponent as TownComponent } from './ui/town-route.component';
 export { PlazaHudComponent } from './ui/plaza-hud.component';
 export { PLAZA_ROUTES } from './plaza.routes';
 export { TownEngine, applyMovement, clampToPlaza, nearestNpc, plazaCenter, resolveWalkable } from './model/town-engine';

@@ -39,6 +39,38 @@ describe('PlazaHudComponent', () => {
     expect(el.querySelector('#lobby-prompt')).toBeNull();
   });
 
+  it('南門共用標題與操作列，返回按鈕通知城鎮頁', async () => {
+    const { fixture, hud, el } = await createHud();
+    expect(el.querySelector('#lobby-travel')?.textContent).toContain('前往南門');
+    const travel = vi.fn();
+    hud.travel.subscribe(travel);
+    fixture.componentRef.setInput('southGate', true);
+    fixture.detectChanges();
+
+    expect(el.querySelector('#lobby-heading #lobby-place')?.textContent).toContain('普隆德拉南門');
+    expect(el.querySelector('#lobby-heading #lobby-char')).not.toBeNull();
+    expect(el.querySelector('#lobby-switch')).toBeNull();
+    const returnButton = el.querySelector<HTMLButtonElement>('#lobby-heading #lobby-travel');
+    expect(returnButton?.textContent).toContain('返回廣場');
+    returnButton?.click();
+    expect(travel).toHaveBeenCalledOnce();
+  });
+
+  it('HUD 按鈕接收 Enter 與空白鍵，並保留瀏覽器預設啟動行為', async () => {
+    const { el } = await createHud();
+    const controls = el.querySelector<HTMLElement>('#lobby-actions')!;
+    const button = controls.querySelector<HTMLButtonElement>('#lobby-char')!;
+    const shortcut = vi.fn();
+    el.addEventListener('keydown', shortcut);
+
+    for (const key of ['Enter', ' ']) {
+      const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+      button.dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(false);
+    }
+    expect(shortcut).not.toHaveBeenCalled();
+  });
+
   it('靠近 NPC 時顯示單顆深藍膠囊互動鈕（含 <kbd>空格</kbd>）且點擊會觸發 interact', async () => {
     const { hud, el } = await createHud('captain', 'npc.interact.captain');
     const onInteract = vi.fn();

@@ -1,5 +1,8 @@
 {
   "hud": {
+    "southGate": "普隆德拉南門",
+    "goSouthGate": "前往南門",
+    "returnToPlaza": "返回廣場",
     "fountainSquare": "噴泉廣場",
     "interact": "交談",
     "prontera": "普隆德拉",
@@ -13,6 +16,7 @@
     "discard": "捨棄",
     "discardRewards": "你帶走已獲得的東西：<b>+{exp}</b> 基本經驗、<b>+{job}</b> 職業經驗與找到的戰利品。",
     "entering": "正在進入普隆德拉…",
+    "enteringSouthGate": "正在進入普隆德拉南門…",
     "loadFailed": "遊戲無法載入。按此重試。",
     "resume": "繼續",
     "resumeExpandedDisabled": "這一局在擴充關卡，請先到設定開啟「擴充內容」才能繼續。",

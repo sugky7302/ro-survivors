@@ -1,5 +1,8 @@
 {
   "hud": {
+    "southGate": "Prontera South Gate",
+    "goSouthGate": "Go to South Gate",
+    "returnToPlaza": "Return to Plaza",
     "fountainSquare": "Fountain Square",
     "interact": "Talk",
     "prontera": "Prontera",
@@ -13,6 +16,7 @@
     "discard": "Discard",
     "discardRewards": "You collect what you had: <b>+{exp}</b> base EXP, <b>+{job}</b> job EXP and the loot you had found.",
     "entering": "Entering Prontera…",
+    "enteringSouthGate": "Entering Prontera South Gate…",
     "loadFailed": "The game could not load. Press to try again.",
     "resume": "Resume",
     "resumeExpandedDisabled": "This run is in an expanded stage. Enable “Expanded content” in Settings to continue.",

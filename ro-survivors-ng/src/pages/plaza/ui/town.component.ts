@@ -10,6 +10,7 @@ import {
   OnDestroy,
   ViewChild,
   inject,
+  input,
   computed,
   effect,
   signal,
@@ -27,6 +28,7 @@ import { patchProgressValues, progressRevision, readProgressValue, type Progress
 import { PET_STORAGE_KEY, parsePetCollection, petSpriteId } from '@entities/pet';
 import { getStageById, getSpecialStageById, getStageDisplayName, STAGES } from '@entities/stage';
 import { getJob } from '@entities/job';
+import { RunReturnHub, resolveRunReturnHub } from '@entities/run-session';
 import { PlayerPreferencesRepository, resolveFpsLimit } from '@entities/player-settings';
 import {
   bestTowerRecordForCharacter,
@@ -47,7 +49,8 @@ import { injectLegacyZenyNotice } from '@features/save-transfer';
 import { CHARACTER_STORAGE_KEY, CharacterRepository, hasHunterFalcon, normalizeCharacter, type Character } from '@entities/character';
 import { ACCOUNT_STASH_STORAGE_KEY, readAccountStash, type AccountStash } from '@entities/account-stash';
 import { COSMETICS_STORAGE_KEY, parseCosmeticCollection, wornCosmetics, type CosmeticCollection } from '@entities/cosmetics';
-import { PLAZA_NPCS, PLAZA_START, plazaNpc } from '../model/npc-registry';
+import { PLAZA_NPCS, PLAZA_START } from '../model/npc-registry';
+import { SOUTH_GATE, SOUTH_GATE_NPCS, southGateWalkGrid } from '../model/south-gate';
 import {
   PLAZA_CAMERA,
   applyPlazaZoomFactor,
@@ -60,7 +63,7 @@ import { resolvePlazaShortcut } from '../model/plaza-shortcuts';
 import { canSkipStory } from '../model/story-skip.rules';
 import { advanceClickPath, computeClickPath, computeClickTarget, MOUSE_FOLLOW_INTERVAL, stepMouseFollow } from '../model/click-move';
 import { plazaRoToWorld, PLAZA_MOVE_RADIUS, TownEngine, type PlazaPoint } from '../model/town-engine';
-import type { WalkGrid } from '@shared/lib/walk-grid';
+import { isWalkableCell, type WalkGrid } from '@shared/lib/walk-grid';
 import { NPC_INTERACTION_DISTANCE } from '../model/npc-registry';
 import { PlazaScene, directionFromMove } from '../lib/plaza-scene';
 import { PlazaHudComponent } from './plaza-hud.component';
@@ -122,16 +125,18 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
     <div class="town-root">
       <canvas #battleCanvas class="town-canvas" [style.visibility]="sceneVisible() ? null : 'hidden'"></canvas>
       @if (!sceneVisible() && !error()) {
-        <div class="town-loading" role="status">{{ 'plaza.town.entering' | translate }}</div>
+        <div class="town-loading" role="status">{{ (southGate() ? 'plaza.town.enteringSouthGate' : 'plaza.town.entering') | translate }}</div>
       }
       <plaza-hud
-        [npcs]="plazaNpcs"
+        [npcs]="plazaNpcs()"
+        [southGate]="southGate()"
         [playerName]="activeCharacter()?.name"
         [nearNpcId]="nearNpcId()"
         [promptLabel]="promptLabel()"
         (interact)="interactNpc($event)"
         (characterPanel)="openCharacterPanel()"
         (switchCharacter)="goCharacters()"
+        (travel)="travelBetweenHubs()"
         (options)="openOptions()"
       />
       @if (sceneVisible()) {
@@ -285,9 +290,11 @@ export class TownComponent implements AfterViewInit, OnDestroy {
   @ViewChild('battleCanvas', { static: true }) canvasRef!: ElementRef<HTMLCanvasElement>;
   @ViewChild(PlazaHudComponent) private hudRef?: PlazaHudComponent;
 
-  protected readonly plazaNpcs = isFestivalActive()
-    ? PLAZA_NPCS
-    : PLAZA_NPCS.filter((npc) => npc.id !== 'festival');
+  readonly southGate = input(false);
+  protected readonly plazaNpcs = computed(() => {
+    const npcs = this.southGate() ? SOUTH_GATE_NPCS : PLAZA_NPCS;
+    return isFestivalActive() ? npcs : npcs.filter((npc) => npc.id !== 'festival');
+  });
   /** 此存檔是否已領取特殊副本（Ms008）獎品；已領取時選單卡片顯示為已通關。 */
   protected readonly specialPrizeClaimed = computed(() => this.stash().unlocks.includes(MS008_PRIZE_UNLOCK));
   protected readonly nearNpcId = signal<string | undefined>(undefined);
@@ -439,6 +446,7 @@ export class TownComponent implements AfterViewInit, OnDestroy {
   private mouseHold = false;
   private mouseFollowAccum = 0;
 
+  /** 載入目前據點並在角色與地形就緒後啟動輸入及場景。 */
   async ngAfterViewInit(): Promise<void> {
     const character = this.activeCharacter();
     if (!character) {
@@ -456,24 +464,25 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     }
     if (this.destroyed) return;
     const canvas = this.canvasRef.nativeElement;
-    const worldWidth = 4096;
-    const worldHeight = 4096;
-    const start = plazaRoToWorld(PLAZA_START.roX, PLAZA_START.roZ);
+    const southGate = this.southGate() ? SOUTH_GATE : undefined;
+    const worldWidth = southGate?.worldWidth ?? 4096;
+    const worldHeight = southGate?.worldHeight ?? 4096;
+    const start = southGate?.start ?? plazaRoToWorld(PLAZA_START.roX, PLAZA_START.roZ);
     this.player = { x: start.x, y: start.y };
 
     const scene = this.createScene(canvas, manifest);
     this.scene = scene;
-    warmAssets(manifest, ['prontera_plaza', 'sunken', ...STAGES.flatMap(({ map }) => map ? [map] : [])]);
+    warmAssets(manifest, [southGate?.mapId ?? 'prontera_plaza', 'sunken', ...STAGES.flatMap(({ map }) => map ? [map] : [])]);
     this.scene.resize(canvas.clientWidth || 1280, canvas.clientHeight || 800);
-    this.engine = new TownEngine(worldWidth, worldHeight, this.plazaNpcs, (x, y) =>
-      this.scene?.terrainWalkable(x, y) ?? true,
-    );
+    this.engine = new TownEngine(worldWidth, worldHeight, this.plazaNpcs(), (x, y) =>
+      southGate && this.walkGrid ? isWalkableCell(this.walkGrid, x, y) : this.scene?.terrainWalkable(x, y) ?? true,
+    southGate?.movement);
     try {
       await Promise.all([
         scene.ready,
         this.loadLook(scene, manifest, character),
         this.i18n.preloadDomains([
-          ...WIKI_TRANSLATION_DOMAINS, 'talent', 'tower', 'chat',
+          ...WIKI_TRANSLATION_DOMAINS, 'global', 'talent', 'tower', 'chat',
         ]),
       ]);
       if (this.destroyed || this.scene !== scene) return;
@@ -482,6 +491,7 @@ export class TownComponent implements AfterViewInit, OnDestroy {
       scene.render(this.player, this.camera, this.playerPose(), this.walkGrid);
       this.manifest.set(manifest);
       this.sceneVisible.set(true);
+      if (southGate) this.audio.useTrack('field');
     } catch {
       if (!this.destroyed) this.error.set(LOAD_FAILED_KEY);
       return;
@@ -509,8 +519,9 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     return scene.setPlayerLook(character.look, parts, pet, hasHunterFalcon(character));
   }
 
+  /** 兩座據點共用場景渲染器與角色圖層。 */
   private createScene(canvas: HTMLCanvasElement, manifest: AssetManifest): PlazaScene {
-    return new PlazaScene(canvas, manifest, this.plazaNpcs);
+    return new PlazaScene(canvas, manifest, this.plazaNpcs(), this.southGate() ? SOUTH_GATE : undefined);
   }
 
   /** 原作 `Gt.fail` 的「按此重試」：重新載入頁面。 */
@@ -586,9 +597,10 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     }
   }
 
+  /** 只開啟目前據點提供的 NPC 服務。 */
   protected interactNpc(npcId: string): void {
     if (this.activeWindow() || !Object.hasOwn(NPC_WINDOWS, npcId)) return;
-    if (npcId === 'festival' && !isFestivalActive()) return;
+    if (!this.plazaNpcs().some((npc) => npc.id === npcId)) return;
     this.openWindow(NPC_WINDOWS[npcId as keyof typeof NPC_WINDOWS]);
   }
 
@@ -612,6 +624,13 @@ export class TownComponent implements AfterViewInit, OnDestroy {
 
   protected goCharacters(): void {
     void this.router.navigate(['/characters']);
+  }
+
+  /** 沿用目前角色前往另一座據點。南門的離開按鈕返回中心廣場。 */
+  protected travelBetweenHubs(): void {
+    void this.router.navigate(['/town'], {
+      queryParams: { characterId: this.characterId, ...(!this.southGate() && { hub: RunReturnHub.SouthGate }) },
+    });
   }
 
   protected onArmoryPurchased(stash: AccountStash): void {
@@ -851,7 +870,10 @@ export class TownComponent implements AfterViewInit, OnDestroy {
       }
     }
     this.closeWindow();
-    void this.router.navigate(['/battle'], { queryParams: { stageId, characterId: this.characterId, ...queryExtra } });
+    const returnHub = this.southGate() ? resolveRunReturnHub(stageId, RunReturnHub.SouthGate) : undefined;
+    void this.router.navigate(['/battle'], {
+      queryParams: { stageId, characterId: this.characterId, ...queryExtra, ...(returnHub && { returnHub }) },
+    });
   }
 
   private openWindow(window: TownWindow): void {
@@ -925,7 +947,7 @@ export class TownComponent implements AfterViewInit, OnDestroy {
       player: this.player,
       npcs: this.engine.npcWorlds,
       center: this.engine.centerPoint,
-      radius: PLAZA_MOVE_RADIUS,
+      radius: this.southGate() ? SOUTH_GATE.movement.radius : PLAZA_MOVE_RADIUS,
       npcTalkDistance: NPC_INTERACTION_DISTANCE,
       grid: this.walkGrid,
     });
@@ -933,13 +955,21 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     this.clickTalkToId = this.clickPath ? talkToId : null;
   }
 
+  /** 吸附角色及 NPC 到目前據點連通的行走網格。 */
   private async snapWalkGrid(): Promise<void> {
     if (!this.engine) return;
-    const response = await fetch('assets/maps/prontera_plaza/walk.bin', { signal: this.walkGridLoad.signal });
-    if (!response.ok) return;
-    const mask = new Uint8Array(await response.arrayBuffer());
-    if (!this.engine) return;
-    const grid = { width: 128, height: 128, cellSize: 32, mask };
+    let grid: WalkGrid;
+    if (this.southGate()) {
+      const source = this.scene?.walkGrid();
+      if (!source) throw new Error('南門地圖缺少碰撞網格。');
+      grid = southGateWalkGrid(source);
+    } else {
+      const response = await fetch('assets/maps/prontera_plaza/walk.bin', { signal: this.walkGridLoad.signal });
+      if (!response.ok) return;
+      const mask = new Uint8Array(await response.arrayBuffer());
+      if (!this.engine) return;
+      grid = { width: 128, height: 128, cellSize: 32, mask };
+    }
     this.walkGrid = grid;
     this.engine.snapToWalkable(grid);
     this.scene?.syncNpcPositions(this.engine.npcWorlds);
@@ -1023,7 +1053,7 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     if (nearId !== this.nearNpcId()) {
       this.zone.run(() => {
         this.nearNpcId.set(nearId);
-        this.promptLabel.set(nearId ? (plazaNpc(nearId)?.actionKey ?? 'plaza.hud.interact') : 'plaza.hud.interact');
+        this.promptLabel.set(this.plazaNpcs().find((npc) => npc.id === nearId)?.actionKey ?? 'plaza.hud.interact');
       });
     }
     if (confirm && nearId) {

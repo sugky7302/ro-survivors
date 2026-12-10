@@ -1,5 +1,8 @@
 {
   "hud": {
+    "southGate": "Puerta sur de Prontera",
+    "goSouthGate": "Ir a la puerta sur",
+    "returnToPlaza": "Volver a la plaza",
     "fountainSquare": "Plaza de la fuente",
     "interact": "Hablar",
     "prontera": "Prontera",
@@ -13,6 +16,7 @@
     "discard": "Descartar",
     "discardRewards": "Cobras lo que llevabas: <b>+{exp}</b> EXP base y <b>+{job}</b> EXP de job, y el botín que habías conseguido.",
     "entering": "Entrando en Prontera…",
+    "enteringSouthGate": "Entrando por la puerta sur de Prontera…",
     "loadFailed": "No se pudo cargar el juego. Pulsa para reintentar.",
     "resume": "Continuar",
     "resumeExpandedDisabled": "Esta partida es de un escenario ampliado. Activa «Contenido ampliado» en Opciones para continuar.",
