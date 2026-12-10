@@ -3,6 +3,7 @@ import { deityScale, skillPrimaryCount, type ActiveSkillSpec, type SkillAtom, ty
 import { runActionNode } from '@shared/lib/combat-action';
 import { skillCastVolume } from './battle-skill-audio';
 import type { DamageNumberSeries } from './battle-state';
+import { spawnSkillOrbits, strikeTargets, type DirectStrikePlan, type SkillOrbitPlan } from './skill-strike-atoms';
 import { emitProjectileVolley, type ProjectileVolleyCast } from './skill-projectile-atom';
 import { elementBoltTargetDelay, findBoltFallback, findNearestBoltReplacement } from './skill-bolt-targets';
 import { createDamageNumberSeries, type RuntimeSkillSlot, type SkillExecutionHost, type SkillTargetRef } from './skill-execution-host';
@@ -28,6 +29,8 @@ export interface SkillAtomCast {
   readonly burst: number;
   readonly targetOverride?: SkillTargetRef;
   readonly projectile?: ProjectileVolleyCast;
+  readonly direct?: DirectStrikePlan;
+  readonly orbit?: SkillOrbitPlan;
   readonly blessingDamage: number;
   readonly blessHaste: number;
 }
@@ -106,6 +109,15 @@ function launch(task: Extract<SkillAtomTask, { kind: 'launch' }>, host: SkillAto
 /** 推進一筆到期原子。呼叫者持有全場唯一的排程順序。 */
 export function runSkillAtomTask(task: SkillAtomTask, host: SkillAtomImpactHost): void {
   switch (task.kind) {
+    case 'showFx':
+      host.emitFx(task.x, task.y, task.radius, task.fx, task.durationMs);
+      return;
+    case 'playSound':
+      host.emitSfx(task.event.sound, task.event.volume, task.event.limit);
+      return;
+    case 'hitFeedback':
+      host.showHitFeedback(task);
+      return;
     case 'areaHit':
       hitAreaPulse(task, host);
       return;
@@ -195,6 +207,8 @@ function visit(atom: SkillAtom, cast: SkillAtomCast): boolean {
   const { host, slot, area } = cast;
   switch (atom.type) {
     case 'Emit': return emitStrikes(atom, cast);
+    case 'DirectStrike': return !!cast.direct && strikeTargets(atom, cast.direct, damageSource(cast), host, cast.impacts, cast.spec);
+    case 'Orbit': return !!cast.orbit && spawnSkillOrbits(atom, cast.orbit, damageSource(cast), host, cast.spec);
     case 'ProjectileVolley': return cast.projectile ? emitProjectileVolley(cast.projectile, atom.fx) : false;
     case 'AreaPulse': return !!area && scheduleAreaPulses(atom, area, areaDamageSource(cast), host, cast.impacts, cast.spec);
     case 'ConeVolley':

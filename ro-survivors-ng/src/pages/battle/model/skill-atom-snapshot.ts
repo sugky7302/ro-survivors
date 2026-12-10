@@ -29,8 +29,19 @@ const inFlightProjectile = z.strictObject({
     kind: z.enum(['drag', 'vortex']), multiplier: n, targets: z.array(z.strictObject({ id, ...position })),
   }).optional(),
 });
+const damageFeedback = z.strictObject({
+  type: z.literal('damage'), ...position, amount: n, crit: z.boolean(), critTier: n.optional(),
+  isPlayerTarget: z.boolean(), targetDefId: key.optional(),
+  numberSeries: series.optional(), numberTargetId: id.optional(), numberElementMult: n.optional(), numberFinishedAtMs: n.optional(),
+  skillId: key, element: key.optional(), status: z.enum(['poison', 'burn', 'bleed']).optional(), part: z.string().optional(),
+});
 const cone = { source: damage, radius: n, angle: n, halfAngle: n, fx: key };
 const atom = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('showFx'), ...position, radius: n, fx: key, durationMs: n }),
+  z.strictObject({ kind: z.literal('playSound'), event: z.strictObject({
+    type: z.literal('sfx'), sound: key, volume: n, limit: n.optional(),
+  }) }),
+  z.strictObject({ kind: z.literal('hitFeedback'), targetId: id, hurtSound: key.optional(), event: damageFeedback }),
   z.strictObject({ kind: z.literal('areaHit'), source: damage, radius: n, fx: key, durationMs: n,
     scatter: z.strictObject({ area: n, factor: n }).optional() }),
   z.strictObject({ kind: z.literal('coneVolley'), ...cone, sound: key.optional(),
@@ -58,9 +69,10 @@ const monster = z.strictObject({
   mvpSummon: z.literal(true).optional(), summonerId: z.number().int().positive().optional(), combat: z.unknown(),
 });
 const zone = z.strictObject({
-  ...position, id, skillId: z.literal('summon_flora'), owner: z.literal('player'), kind: z.literal('ground'),
+  ...position, id, skillId: z.enum(['summon_flora', 'call_spirits']), owner: z.literal('player'), kind: z.enum(['ground', 'orbit']),
   radius: n, ttlMs: n, maxTtlMs: n, tickMs: n, tickAccMs: n, pulseThroughExpiry: z.boolean().optional(),
   nearestTargetDelayMs: n.optional(), rawDamagePerTick: n, element: key, fx: key, hitFlags: flags.optional(),
+  hitContext: hitContext.optional(), orbitAngle: n.optional(), orbitRadius: n.optional(), orbitSpeed: n.optional(),
 });
 
 /** 受支援的技能延遲工作、施放者時鐘及必要場上實體。 */

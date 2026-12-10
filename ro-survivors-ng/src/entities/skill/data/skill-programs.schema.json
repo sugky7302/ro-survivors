@@ -204,6 +204,10 @@
               {
                 "type": "number",
                 "const": 3
+              },
+              {
+                "type": "number",
+                "const": 4
               }
             ]
           },
@@ -308,6 +312,55 @@
                 "type": {
                   "type": "string",
                   "const": "ProjectileVolley"
+                },
+                "fx": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+                }
+              },
+              "required": [
+                "id",
+                "type"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+                },
+                "type": {
+                  "type": "string",
+                  "const": "DirectStrike"
+                },
+                "fx": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+                },
+                "fxDurationMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "id",
+                "type"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+                },
+                "type": {
+                  "type": "string",
+                  "const": "Orbit"
                 },
                 "fx": {
                   "type": "string",

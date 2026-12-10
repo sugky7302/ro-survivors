@@ -998,7 +998,7 @@ export interface BattleState {
   /** 本局投射物目標數為同時瞄準的不同敵人數（原作 `Gt.fire`）。舊快照和舊重播省略。 */
   readonly projectileTargetsRules?: true;
   /** 目前場次啟用技能原子程式。 */
-  readonly skillAtomsRules?: 1 | 2 | 3;
+  readonly skillAtomsRules?: 1 | 2 | 3 | 4;
   /** 啟用逐關爬升、原作取整及最終 MVP 登場規則。 */
   readonly stageRampRules?: true;
   /** 場次使用新版傷害藥水倍率，供錄製重播保存。 */
@@ -1127,7 +1127,7 @@ export interface BattleInitConfig {
   /** 新局：投射物目標數＝同時瞄準的不同敵人數；舊續玩與舊重播為 false。 */
   readonly projectileTargetsRules?: boolean;
   /** 缺省的新局啟用原子，續玩及重播由各自版本指定。 */
-  readonly skillAtomsRules?: boolean | 1 | 2 | 3;
+  readonly skillAtomsRules?: boolean | 1 | 2 | 3 | 4;
   /** 新的非塔樓場次預設開啟。舊快照與塔樓重播不用這個版本。 */
   readonly bossTreeRules?: boolean | 1 | 2;
   /** 啟用逐關爬升、原作取整及最終 MVP 登場規則。 */

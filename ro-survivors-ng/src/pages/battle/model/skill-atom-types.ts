@@ -1,5 +1,5 @@
 import type { SkillAtom, SkillHitFlags } from '@entities/skill';
-import type { DamageNumberSeries } from './battle-state';
+import type { BattleEvent, DamageNumberSeries } from './battle-state';
 
 /** 供技能執行器讀取的精簡怪物目標描述 */
 export interface SkillTargetRef {
@@ -78,6 +78,11 @@ export type SkillAtomTask =
       readonly echo?: { readonly delayMs: number; readonly scale: number; readonly fx: string } }
   | { readonly kind: 'coneEcho'; readonly source: AtomDamageSource; readonly radius: number;
       readonly angle: number; readonly halfAngle: number; readonly fx: string }
+  | { readonly kind: 'showFx'; readonly x: number; readonly y: number; readonly radius: number;
+      readonly fx: string; readonly durationMs: number }
+  | { readonly kind: 'playSound'; readonly event: Extract<BattleEvent, { type: 'sfx' }> & { readonly volume: number } }
+  | { readonly kind: 'hitFeedback'; readonly targetId: number; readonly hurtSound?: string;
+      readonly event: Extract<BattleEvent, { type: 'damage' }> }
   | { readonly kind: 'projectile'; readonly projectile: SkillProjectileSpawn }
   | { readonly kind: 'zoneHit'; readonly source: AtomDamageSource; readonly targetId: number };
 
@@ -85,6 +90,7 @@ export type SkillAtomTask =
 export interface SkillAtomImpactHost {
   rng(): number;
   spawnProjectile(params: SkillProjectileSpawn): void;
+  showHitFeedback(task: Extract<SkillAtomTask, { kind: 'hitFeedback' }>): void;
   findEnemiesInRadius(x: number, y: number, radius: number): SkillTargetRef[];
   dealDirectDamage(params: {
     readonly targetId: number; readonly rawDamage: number; readonly skillId: string; readonly element: string;

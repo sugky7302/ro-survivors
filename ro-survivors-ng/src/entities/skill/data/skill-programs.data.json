@@ -250,6 +250,98 @@
     {
       "id": "tornado_kick", "revision": 1, "since": 3,
       "root": { "id": "area.pulse", "type": "AreaPulse" }
+    },
+    {
+      "id": "asura_strike", "revision": 1, "since": 4,
+      "root": { "id": "direct.strike", "type": "DirectStrike" }
+    },
+    {
+      "id": "atk_axe", "revision": 1, "since": 4,
+      "root": { "id": "direct.strike", "type": "DirectStrike" }
+    },
+    {
+      "id": "atk_axe2", "revision": 1, "since": 4,
+      "root": { "id": "direct.strike", "type": "DirectStrike" }
+    },
+    {
+      "id": "atk_blunt", "revision": 1, "since": 4,
+      "root": { "id": "direct.strike", "type": "DirectStrike" }
+    },
+    {
+      "id": "atk_book", "revision": 1, "since": 4,
+      "root": { "id": "direct.strike", "type": "DirectStrike" }
+    },
+    {
+      "id": "atk_fist", "revision": 1, "since": 4,
+      "root": { "id": "direct.strike", "type": "DirectStrike" }
+    },
+    {
+      "id": "atk_infused_melee", "revision": 1, "since": 4,
+      "root": { "id": "direct.strike", "type": "DirectStrike" }
+    },
+    {
+      "id": "atk_katar", "revision": 1, "since": 4,
+      "root": { "id": "direct.strike", "type": "DirectStrike" }
+    },
+    {
+      "id": "atk_knuckle", "revision": 1, "since": 4,
+      "root": { "id": "direct.strike", "type": "DirectStrike" }
+    },
+    {
+      "id": "atk_lance", "revision": 1, "since": 4,
+      "root": { "id": "direct.strike", "type": "DirectStrike" }
+    },
+    {
+      "id": "atk_spear", "revision": 1, "since": 4,
+      "root": { "id": "direct.strike", "type": "DirectStrike" }
+    },
+    {
+      "id": "atk_sword", "revision": 1, "since": 4,
+      "root": { "id": "direct.strike", "type": "DirectStrike" }
+    },
+    {
+      "id": "atk_twohand", "revision": 1, "since": 4,
+      "root": { "id": "direct.strike", "type": "DirectStrike" }
+    },
+    {
+      "id": "atk_whip", "revision": 1, "since": 4,
+      "root": { "id": "direct.strike", "type": "DirectStrike" }
+    },
+    {
+      "id": "call_spirits", "revision": 1, "since": 4,
+      "root": { "id": "spirits.orbit", "type": "Orbit" }
+    },
+    {
+      "id": "chain_combo", "revision": 1, "since": 4,
+      "root": { "id": "direct.strike", "type": "DirectStrike" }
+    },
+    {
+      "id": "earth_spike", "revision": 1, "since": 4,
+      "root": { "id": "earth.emit", "type": "Emit", "target": "nearest", "flightMs": 200, "gapMs": 120, "fx": "fx_earth_spike" }
+    },
+    {
+      "id": "envenom", "revision": 1, "since": 4,
+      "root": { "id": "direct.strike", "type": "DirectStrike" }
+    },
+    {
+      "id": "estun", "revision": 1, "since": 4,
+      "root": { "id": "direct.strike", "type": "DirectStrike" }
+    },
+    {
+      "id": "heel_drop", "revision": 1, "since": 4,
+      "root": { "id": "direct.strike", "type": "DirectStrike" }
+    },
+    {
+      "id": "holy_cross", "revision": 1, "since": 4,
+      "root": { "id": "direct.strike", "type": "DirectStrike" }
+    },
+    {
+      "id": "intimidate", "revision": 1, "since": 4,
+      "root": { "id": "direct.strike", "type": "DirectStrike" }
+    },
+    {
+      "id": "sonic_blow", "revision": 1, "since": 4,
+      "root": { "id": "direct.strike", "type": "DirectStrike" }
     }
   ]
 }

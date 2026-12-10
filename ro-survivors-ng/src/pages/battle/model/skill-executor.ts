@@ -2283,13 +2283,30 @@ export function executeActiveSkill(
     const counts = spec.type === SkillType.Projectile ? effectiveProjectileCounts(spec, host.stats, eff) : undefined;
     const volleys = spec.type === SkillType.Aoe ? baseValue('volleys') : undefined;
     return executeSkillAtoms(program, {
-      spec, slot, host, impacts, rawDamage, hitFlags, targetOverride, deityRank,
+      spec, slot, host, impacts, rawDamage, targetOverride, deityRank,
+      hitFlags: spec.type === SkillType.Single
+        ? mergeSkillHitFlags(hitFlags, undefined, { knock: hitFlags.knock ?? 40 }) : hitFlags,
       area: spec.type === SkillType.Aoe && volleys === undefined
         ? planSkillArea(spec, host, eff, deityRank, groundCast?.area) : undefined,
       coneVolleys: volleys === undefined ? 0 : Math.max(1, volleys + eff.countBonus),
       areaFactor: eff.areaFactor, durationFactor: eff.durationFactor, damageFactor: eff.dmgFactor,
       countBonus: eff.countBonus, burst: skillBurstCount(spec, rank),
       reach,
+      direct: spec.type === SkillType.Single ? {
+        targets: skillPrimaryCount(spec, eff.targetsBonus + eff.countBonus), reach,
+        conePct: reg?.conePct ?? 0,
+        splashRadius: (baseValue('splash') ?? reg?.slamRadius ?? spec.splash ?? 0) * host.stats.areaMult * eff.areaFactor,
+        splashPct: spec.splashPct ?? 0.6,
+        feedbackDelayMs: !slot.isBasic && spec.tags.includes(SkillTag.Melee) ? MELEE_HIT_FEEDBACK_MS : 0,
+      } : undefined,
+      orbit: spec.type === SkillType.Orbit ? {
+        count: skillPrimaryCount(spec, eff.countBonus),
+        radius: (baseValue('radius') ?? spec.radius ?? 90) * host.stats.areaMult * eff.areaFactor,
+        hitRadius: 32 * host.stats.areaMult * eff.areaFactor,
+        durationMs: Math.round((baseValue('duration') ?? spec.duration ?? 8) * 1000 * eff.durationFactor),
+        tickMs: Math.max(200, Math.round((spec.tick ?? 0.45) * 1000)),
+        speed: (spec.speed ?? 2.8) * (1 + eff.speedBonus),
+      } : undefined,
       projectile: counts && {
         host, impacts, spec, isBasic: slot.isBasic, rawDamage, hitFlags, aimOverride, reach,
         radius: baseValue('radius') ?? spec.radius, basePierce: baseValue('pierce') ?? spec.pierce ?? 0,

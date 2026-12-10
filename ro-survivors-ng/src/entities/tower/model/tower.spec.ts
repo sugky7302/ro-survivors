@@ -202,5 +202,7 @@ describe('tower 強化', () => {
     expect(findLocalTowerReplay(storage, 'demo-projectiles')).toMatchObject({ ...modernRules, skillAtomsRules: 2 });
     saveLocalTowerReplay(storage, { ...replay, id: 'demo-area', ...modernRules, skillAtomsRules: 3 });
     expect(findLocalTowerReplay(storage, 'demo-area')).toMatchObject({ ...modernRules, skillAtomsRules: 3 });
+    saveLocalTowerReplay(storage, { ...replay, id: 'demo-strikes', ...modernRules, skillAtomsRules: 4 });
+    expect(findLocalTowerReplay(storage, 'demo-strikes')).toMatchObject({ ...modernRules, skillAtomsRules: 4 });
   });
 });

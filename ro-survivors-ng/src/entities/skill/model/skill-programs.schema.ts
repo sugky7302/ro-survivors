@@ -20,6 +20,8 @@ const area = atom('Area', {
 });
 const leaf = z.discriminatedUnion('type', [
   atom('ProjectileVolley', { fx: id.optional() }),
+  atom('DirectStrike', { fx: id.optional(), fxDurationMs: ms.optional() }),
+  atom('Orbit', { fx: id.optional() }),
   atom('AreaPulse', { fx: id.optional(), durationMs: ms.optional() }),
   atom('ConeVolley', { gapMs: ms, echoMs: ms, fx: id, echoFx: id }),
   atom('Emit', {
@@ -56,7 +58,7 @@ function includesAction(node: ActionNode<z.infer<typeof leaf>>, type: z.infer<ty
 const skillProgram = z.strictObject({
   id: z.enum(Object.keys(specs.active)),
   revision: z.literal(1),
-  since: z.union([z.literal(2), z.literal(3)]).optional(),
+  since: z.union([z.literal(2), z.literal(3), z.literal(4)]).optional(),
   root,
 }).superRefine(({ id, root, since }, context) => {
   try {
@@ -72,6 +74,10 @@ const skillProgram = z.strictObject({
   if ((includesAction(root, 'AreaPulse') || includesAction(root, 'ConeVolley')) &&
       (since !== 3 || type !== SkillType.Aoe)) {
     context.addIssue({ code: 'custom', path: ['root'], message: `Area atom: ${id} requires area data and skillAtomsRules 3` });
+  }
+  if ((includesAction(root, 'DirectStrike') && type !== SkillType.Single) ||
+      (includesAction(root, 'Orbit') && type !== SkillType.Orbit)) {
+    context.addIssue({ code: 'custom', path: ['root'], message: `Incompatible combat atom for ${id}` });
   }
 });
 const storage = z.strictObject({ $schema: z.string(), $source: z.string(), schemaVersion: z.literal(1),

@@ -73,7 +73,7 @@ export interface RunSnapshotV1 {
   /** 本局投射物目標數為同時瞄準的不同敵人數（原作 `Gt.fire`）。缺少欄位時沿用單一瞄準。 */
   readonly projectileTargetsRules?: 1;
   /** 啟用版本 1 技能程式。舊快照省略。 */
-  readonly skillAtomsRules?: 1 | 2 | 3;
+  readonly skillAtomsRules?: 1 | 2 | 3 | 4;
   /** 原子執行器的資料型延遲工作與續玩狀態。 */
   readonly skillAtomState?: unknown;
   /** 1 為海神。2 加入邪骸浪人與月夜貓。缺少欄位時用舊控制器。 */
@@ -206,7 +206,7 @@ export function isRunSnapshotV1(value: unknown, isStage: (id: string) => boolean
     !Number.isFinite(endow['remainingMs']) || !Number.isFinite(endow['value']))) return false;
   if (value['runId'] !== undefined && typeof value['runId'] !== 'string') return false;
   if (value['skillAtomsRules'] !== undefined && value['skillAtomsRules'] !== 1 &&
-      value['skillAtomsRules'] !== 2 && value['skillAtomsRules'] !== 3) return false;
+      value['skillAtomsRules'] !== 2 && value['skillAtomsRules'] !== 3 && value['skillAtomsRules'] !== 4) return false;
   if (value['bossTreeRules'] !== undefined && value['bossTreeRules'] !== 1 && value['bossTreeRules'] !== 2) return false;
   if (value['deityCombatRules'] !== undefined && value['deityCombatRules'] !== 1) return false;
   const affixPoolRules = value['affixPoolRules'];

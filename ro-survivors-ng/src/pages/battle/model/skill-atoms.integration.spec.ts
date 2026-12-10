@@ -27,12 +27,26 @@ const AREAS = [
   'raid', 'roundhouse', 'rush_quake', 'solar_burst',
   'spread_attack', 'storm_gust', 'tornado_kick',
 ] as const;
+const STRIKES = [
+  'asura_strike', 'atk_axe', 'atk_axe2', 'atk_blunt',
+  'atk_book', 'atk_fist', 'atk_infused_melee', 'atk_katar',
+  'atk_knuckle', 'atk_lance', 'atk_spear', 'atk_sword',
+  'atk_twohand', 'atk_whip', 'call_spirits', 'chain_combo',
+  'earth_spike', 'envenom', 'estun', 'heel_drop',
+  'holy_cross', 'intimidate', 'sonic_blow',
+] as const;
+const BASIC_STRIKES = STRIKES.filter((skill) => skill.startsWith('atk_'));
+const ACTIVE_STRIKES = STRIKES.filter((skill) => !skill.startsWith('atk_'));
+const RULE_CASES = [
+  { enhanced: false, projectileTargetsRules: false }, { enhanced: false, projectileTargetsRules: true },
+  { enhanced: true, projectileTargetsRules: false }, { enhanced: true, projectileTargetsRules: true },
+] as const;
 const SEEDS = [397, 398, 399, 400, 401, 402, 403, 404, 405, 406] as const;
 
 /** 以正式模擬器啟動單一技能場景，並保留目標順序和戰鬥亂數。 */
 function start(
   skill: string, skillAtomsRules: BattleInitConfig['skillAtomsRules'],
-  projectileTargetsRules = true, enhanced = false, seed = 392,
+  projectileTargetsRules = true, enhanced = false, seed = 392, near = false,
 ) {
   const character = createCharacter(
     { name: '原子驗收', job: JobId.Mage, slot: 0, look: DEFAULT_CHARACTER_LOOK, stats: initialStats() },
@@ -62,12 +76,17 @@ function start(
       soulCharge: skill === 'soul_strike' ? 2 : 0,
     }, config);
   }
+  placeTargets(sim, near);
+  return { sim, state, config };
+}
+
+/** 放入固定的試打目標，普攻續玩後可用同一批新遭遇驗證。 */
+function placeTargets(sim: BattleSimulator, near: boolean): void {
   for (let i = 0; i < 5; i++) {
-    sim.spawnTestMonster({ defId: 'poring', x: 1260 + i * 8, y: 1170 + i * 14,
+    sim.spawnTestMonster({ defId: 'poring', x: (near ? 1230 : 1260) + i * 8, y: 1170 + i * 14,
       hp: 100_000, statuses: { stunMs: 60_000 } });
   }
   sim.drainEvents();
-  return { sim, state, config };
 }
 
 /** 計算完整事件雜湊。指定技能時，至少留出首次施放後的波次時間。 */
@@ -94,7 +113,7 @@ describe('技能原子化', () => {
     for (const enhanced of [false, true]) for (const projectileTargetsRules of [false, true]) {
       const previous = start(skill, false, projectileTargetsRules, enhanced);
       const next = start(skill, true, projectileTargetsRules, enhanced);
-      expect(next.state.skillAtomsRules).toBe(3);
+      expect(next.state.skillAtomsRules).toBe(4);
       expect(previous.state.skillAtomsRules).toBeUndefined();
       const a = trace(previous.sim, 660);
       const b = trace(next.sim, 660);
@@ -128,19 +147,18 @@ describe('技能原子化', () => {
     expect(resumed.toSnapshot(0).skillAtomsRules).toBeUndefined();
   });
 
-  it.each(PROJECTILES.flatMap((skill) => SEEDS.map((seed, index) => ({ skill, seed, index }))))(
-    '$skill 的投射物與舊版維持相同事件及順序，種子 $seed',
-    ({ skill, seed, index }) => {
+  it.each(PROJECTILES.flatMap((skill) => SEEDS.flatMap((seed, index) =>
+    RULE_CASES.map((rules) => ({ skill, seed, index, ...rules })))))(
+    '$skill 的投射物與舊版維持相同事件及順序，種子 $seed，強化 $enhanced，目標規則 $projectileTargetsRules',
+    ({ skill, seed, index, enhanced, projectileTargetsRules }) => {
       const stepMs = index % 2 === 0 ? STEP : 2 * STEP;
-      for (const enhanced of [false, true]) for (const projectileTargetsRules of [false, true]) {
-        const previous = start(skill, false, projectileTargetsRules, enhanced, seed);
-        const next = start(skill, 2, projectileTargetsRules, enhanced, seed);
-        const a = trace(previous.sim, 240, stepMs);
-        const b = trace(next.sim, 240, stepMs);
-        expect(a.events.some((event) => event.type === 'skill_cast' && event.skillId === skill)).toBe(true);
-        expect(a.events.some((event) => event.type === 'damage' && event.skillId === skill)).toBe(true);
-        expect(b.sha, JSON.stringify({ skill, seed, enhanced, stepMs, projectileTargetsRules })).toBe(a.sha);
-      }
+      const previous = start(skill, false, projectileTargetsRules, enhanced, seed);
+      const next = start(skill, 2, projectileTargetsRules, enhanced, seed);
+      const a = trace(previous.sim, 240, stepMs);
+      const b = trace(next.sim, 240, stepMs);
+      expect(a.events.some((event) => event.type === 'skill_cast' && event.skillId === skill)).toBe(true);
+      expect(a.events.some((event) => event.type === 'damage' && event.skillId === skill)).toBe(true);
+      expect(b.sha, JSON.stringify({ skill, seed, enhanced, stepMs, projectileTargetsRules })).toBe(a.sha);
     },
   );
 
@@ -187,23 +205,22 @@ describe('技能原子化', () => {
     expect(resumed.fromSnapshot(JSON.parse(JSON.stringify(snapshot)), { ...config, skillAtomsRules: 3 }).skillAtomsRules).toBe(2);
   });
 
-  it.each(AREAS.flatMap((skill) => SEEDS.map((seed, index) => ({ skill, seed, index }))))(
-    '$skill 的範圍波次與舊版維持相同事件及順序，種子 $seed',
-    ({ skill, seed, index }) => {
+  it.each(AREAS.flatMap((skill) => SEEDS.flatMap((seed, index) =>
+    RULE_CASES.map((rules) => ({ skill, seed, index, ...rules })))))(
+    '$skill 的範圍波次與舊版維持相同事件及順序，種子 $seed，強化 $enhanced，目標規則 $projectileTargetsRules',
+    ({ skill, seed, index, enhanced, projectileTargetsRules }) => {
       const stepMs = index % 2 === 0 ? STEP : 2 * STEP;
-      for (const enhanced of [false, true]) for (const projectileTargetsRules of [false, true]) {
-        const previous = start(skill, false, projectileTargetsRules, enhanced, seed);
-        const next = start(skill, true, projectileTargetsRules, enhanced, seed);
-        const a = trace(previous.sim, 135, stepMs, skill);
-        const b = trace(next.sim, 135, stepMs, skill);
-        expect(a.events.some((event) => event.type === 'skill_cast' && event.skillId === skill)).toBe(true);
-        expect(b.sha, JSON.stringify({ skill, seed, enhanced, stepMs, projectileTargetsRules })).toBe(a.sha);
-      }
+      const previous = start(skill, false, projectileTargetsRules, enhanced, seed);
+      const next = start(skill, 3, projectileTargetsRules, enhanced, seed);
+      const a = trace(previous.sim, 135, stepMs, skill);
+      const b = trace(next.sim, 135, stepMs, skill);
+      expect(a.events.some((event) => event.type === 'skill_cast' && event.skillId === skill)).toBe(true);
+      expect(b.sha, JSON.stringify({ skill, seed, enhanced, stepMs, projectileTargetsRules })).toBe(a.sha);
     },
   );
 
   it.each(AREAS)('%s 的待結算波次從 JSON 快照續玩', (skill) => {
-    const { sim, config } = start(skill, true, true, true);
+    const { sim, config } = start(skill, 3, true, true);
     let cast = false;
     for (let i = 0; i < 600 && !cast; i++) {
       sim.step(STEP, IDLE);
@@ -217,6 +234,66 @@ describe('技能原子化', () => {
     const continuous = trace(sim, 120);
     expect(continuous.events.some((event) => event.type === 'damage' && event.skillId === skill)).toBe(true);
     expect(trace(resumed, 120).sha).toBe(continuous.sha);
+  });
+
+  it('版本 3 快照維持單體技能的舊路徑', () => {
+    const { sim, config } = start('envenom', 3, true, false, 397, true);
+    const result = trace(sim, 1, STEP, 'envenom');
+    expect(result.events.some((event) => event.type === 'skill_cast' && event.skillId === 'envenom')).toBe(true);
+    const snapshot = sim.toSnapshot(397);
+    expect(snapshot.skillAtomState).toBeUndefined();
+    const resumed = createBattleSimulator();
+    expect(resumed.fromSnapshot(JSON.parse(JSON.stringify(snapshot)), { ...config, skillAtomsRules: 4 }).skillAtomsRules).toBe(3);
+  });
+
+  it.each(STRIKES.flatMap((skill) => SEEDS.map((seed, index) => ({ skill, seed, index }))))(
+    '$skill 的單體、多段及環繞效果與舊版維持相同事件及順序，種子 $seed',
+    ({ skill, seed, index }) => {
+      const stepMs = index % 2 === 0 ? STEP : 2 * STEP;
+      const enhanced = (index & 2) === 0;
+      const projectileTargetsRules = (index & 4) === 0;
+      const previous = start(skill, false, projectileTargetsRules, enhanced, seed, true);
+      const next = start(skill, 4, projectileTargetsRules, enhanced, seed, true);
+      const a = trace(previous.sim, 300, stepMs);
+      const b = trace(next.sim, 300, stepMs);
+      expect(a.events.some((event) => event.type === 'skill_cast' && event.skillId === skill)).toBe(true);
+      expect(a.events.some((event) => event.type === 'damage' && event.skillId === skill)).toBe(true);
+      expect(b.sha, JSON.stringify({ skill, seed, enhanced, stepMs, projectileTargetsRules })).toBe(a.sha);
+    },
+  );
+
+  it.each(ACTIVE_STRIKES)('%s 單體、多段及環繞效果從 JSON 快照續玩', (skill) => {
+    const { sim, config } = start(skill, 4, true, true, 397, true);
+    let cast = false;
+    for (let i = 0; i < 600 && !cast; i++) {
+      sim.step(STEP, IDLE);
+      cast = sim.drainEvents().some((event) => event.type === 'skill_cast' && event.skillId === skill);
+    }
+    expect(cast).toBe(true);
+    const snapshot = sim.toSnapshot(397);
+    const resumed = createBattleSimulator();
+    expect(resumed.fromSnapshot(JSON.parse(JSON.stringify(snapshot)), config).skillAtomsRules).toBe(4);
+    resumed.drainEvents();
+    expect(trace(resumed, 180).sha).toBe(trace(sim, 180).sha);
+  });
+
+  it.each(BASIC_STRIKES)('%s 維持普攻續玩規則，讀檔後對下一批怪物的事件一致', (skill) => {
+    const hashes = [];
+    for (const rules of [false, 4] as const) {
+      const { sim, config } = start(skill, rules, true, true, 397, true);
+      const cast = trace(sim, 1, STEP, skill);
+      expect(cast.events.some((event) => event.type === 'skill_cast' && event.skillId === skill)).toBe(true);
+      const snapshot = sim.toSnapshot(397);
+      expect(snapshot.skillAtomState).toBeUndefined();
+      const resumed = createBattleSimulator();
+      expect(resumed.fromSnapshot(JSON.parse(JSON.stringify(snapshot)), config).skillAtomsRules).toBe(rules || undefined);
+      expect(resumed.getState().monsters).toHaveLength(0);
+      placeTargets(resumed, true);
+      const result = trace(resumed, 180);
+      expect(result.events.some((event) => event.type === 'damage' && event.skillId === skill)).toBe(true);
+      hashes.push(result.sha);
+    }
+    expect(hashes[1]).toBe(hashes[0]);
   });
 
 });

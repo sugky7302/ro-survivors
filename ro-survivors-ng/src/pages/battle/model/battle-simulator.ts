@@ -522,6 +522,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private readonly atomHost: SkillAtomImpactHost = {
     rng: () => this.rng(),
     spawnProjectile: (projectile) => this.spawnSkillProjectile(projectile),
+    showHitFeedback: (task) => this.presentMonsterHit(this.monstersById.get(task.targetId), task.event, task.hurtSound),
     findEnemyById: (id) => this.findSkillEnemyById(id),
     trackedEnemy: (id) => {
       const monster = this.monstersById.get(id);
@@ -590,7 +591,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
   /** 新局：投射物目標數＝同時瞄準的不同敵人數（原作 `Gt.fire`）。 */
   private projectileTargetsRules = true;
   private bossTreeRules: false | 1 | 2 = false;
-  private skillAtomsRules: false | 1 | 2 | 3 = LATEST_SKILL_ATOMS_RULES;
+  private skillAtomsRules: false | 1 | 2 | 3 | 4 = LATEST_SKILL_ATOMS_RULES;
   private stageRampRules = true;
   /** 是否執行神祇的戰鬥效果（極寒、連鎖閃電、靈魂充能）；舊續玩與舊重播為 false。 */
   private deityCombatRules = true;
@@ -2299,16 +2300,18 @@ export class DefaultBattleSimulator implements BattleSimulator {
     );
   }
 
-  /** 原子快照保留等待中的工作、召喚與命中需要的場上實體。 */
+  /** 等待中的工作及持續技能保留命中需要的實體。已結束的普攻沿用原續玩範圍。 */
   private captureSkillAtoms(bosses: readonly RuntimeMonster[], pickups: readonly RuntimePickup[], force = false) {
-    if (!force && !this.skills.some((slot) => getSkillProgram(slot.id, this.skillAtomsRules || 0)) &&
-      !this.scheduled.some((item) => 'atom' in item) && !this.projectiles.some((projectile) => projectile.skillAtom)) {
+    if (!force && !this.skills.some((slot) => !slot.isBasic && getSkillProgram(slot.id, this.skillAtomsRules || 0)) &&
+      !this.scheduled.some((item) => 'atom' in item) && !this.projectiles.some((projectile) => projectile.skillAtom) &&
+      !(this.skillAtomsRules === 4 && this.zones.some((zone) => zone.skillId === 'call_spirits'))) {
       return undefined;
     }
     const groups = new Map<DamageNumberSeries, number>();
     const tasks = this.scheduled.flatMap((item) => {
       if (!('atom' in item)) return [];
-      const series = item.atom.kind === 'projectile' ? undefined : item.atom.source.series;
+      const series = 'source' in item.atom ? item.atom.source.series
+        : item.atom.kind === 'hitFeedback' ? item.atom.event.numberSeries : undefined;
       if (series && !groups.has(series)) groups.set(series, groups.size);
       return [{ ...item, seriesGroup: series ? groups.get(series) : undefined }];
     });
@@ -2327,9 +2330,10 @@ export class DefaultBattleSimulator implements BattleSimulator {
         mvpClearAtSec: m.mvpClearAtSec, mvpSummon: m.mvpSummon, summonerId: m.summonerId,
         combat: { v: 1, ...capturePyramidMonster(m) },
       })),
-      zones: this.zones.filter((zone) => zone.skillId === 'summon_flora').map((zone) => ({
-        ...zone, hitContext: undefined, trapTriggers: undefined, healPerTick: undefined, orbitAngle: undefined,
-        orbitRadius: undefined, orbitSpeed: undefined, wallSpin: undefined, sightPulse: undefined, nextSightPulseMs: undefined,
+      zones: this.zones.filter((zone) => zone.skillId === 'summon_flora' ||
+        (this.skillAtomsRules === 4 && zone.skillId === 'call_spirits')).map((zone) => ({
+        ...zone, trapTriggers: undefined, healPerTick: undefined, wallSpin: undefined,
+        sightPulse: undefined, nextSightPulseMs: undefined,
       })),
       ...(this.skillAtomsRules && this.skillAtomsRules >= 2 && { projectiles: this.captureAtomProjectiles() }),
       player: capturePyramidPlayer(this.buffs, this.skills, this.invulnMs, this.pendingPicker?.source === 'deity'),
@@ -2387,6 +2391,16 @@ export class DefaultBattleSimulator implements BattleSimulator {
     for (const { delayMs, atom, seriesGroup } of saved.tasks) {
       if (atom.kind === 'projectile') {
         if (this.skillAtomsRules && this.skillAtomsRules >= 2) this.atomHost.schedule(delayMs, atom);
+        continue;
+      }
+      if (!('source' in atom)) {
+        if (this.skillAtomsRules === 4) {
+          const series = atom.kind === 'hitFeedback' ? atom.event.numberSeries : undefined;
+          const shared = seriesGroup === undefined ? series : groups.get(seriesGroup) ?? series;
+          if (seriesGroup !== undefined && shared) groups.set(seriesGroup, shared);
+          this.atomHost.schedule(delayMs, atom.kind === 'hitFeedback' && shared
+            ? { ...atom, event: { ...atom.event, numberSeries: shared } } : atom);
+        }
         continue;
       }
       const source = atom.source;
@@ -3399,6 +3413,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       part: params.part,
       numberSeries: params.numberSeries,
       feedbackDelayMs: params.feedbackDelayMs,
+      skillAtom: params.skillAtom,
       hitContext: params.hitContext,
       isBasic: params.isBasic,
       element: params.element,
@@ -4372,12 +4387,20 @@ export class DefaultBattleSimulator implements BattleSimulator {
    */
   private applyZeroDamageHit(
     monster: RuntimeMonster,
-    params: { readonly skillId: string; readonly element: string; readonly part?: string; readonly feedbackDelayMs?: number; readonly hitFlags?: SkillHitFlags; readonly fromX: number; readonly fromY: number },
+    params: { readonly skillId: string; readonly element: string; readonly part?: string; readonly feedbackDelayMs?: number;
+      readonly skillAtom?: true; readonly hitFlags?: SkillHitFlags; readonly fromX: number; readonly fromY: number },
   ): void {
     const soundOverride = params.hitFlags?.['sound'] ?? ACTIVE_SKILL_SPECS[params.skillId]?.hit?.['sound'];
     const hitSound = battleSkillHitSound(params.skillId, Math.floor(this.elapsedMs) + monster.id,
       typeof soundOverride === 'string' ? soundOverride : undefined, params.element, params.part);
-    if (hitSound) this.emitHitFeedback(() => this.events.push({ type: 'sfx', ...hitSound }), params.feedbackDelayMs);
+    if (hitSound) {
+      const event = { type: 'sfx' as const, ...hitSound };
+      if (params.skillAtom && params.feedbackDelayMs && params.feedbackDelayMs > 0) {
+        this.atomHost.schedule(params.feedbackDelayMs, { kind: 'playSound', event });
+      } else {
+        this.emitHitFeedback(() => this.events.push(event), params.feedbackDelayMs);
+      }
+    }
     if (monster.dead) return;
     const lowHp = isPlayerLowHp(this.hp, this.stats.maxHp, this.derived.berserk);
     const { knockForce } = applyHitStatuses({
@@ -4412,6 +4435,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     readonly damagePart?: string;
     readonly numberSeries?: DamageNumberSeries;
     readonly feedbackDelayMs?: number;
+    readonly skillAtom?: true;
     readonly hitContext?: SkillHitContext;
     readonly autoCast?: boolean;
     readonly isBasic: boolean;
@@ -4520,13 +4544,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     }
     const hitSoundEvent = hitSound && { type: 'sfx' as const, ...hitSound };
     if (hitSoundEvent) {
-      this.emitHitFeedback(() => {
-        this.events.push(hitSoundEvent);
-        if (params.skillId === 'coldbolt' && !this.coldBoltIceHitEmitted) {
-          this.coldBoltIceHitEmitted = true;
-          this.events.push({ type: 'sfx', ...COLD_BOLT_ICE_HIT_SFX });
-        }
-      }, params.feedbackDelayMs);
+      this.emitSkillHitSound(hitSoundEvent, params.skillId, params.feedbackDelayMs, params.skillAtom);
     }
     if (guardReduction > 0) this.bossAttacks.markGuardHit(monster, this.elapsedMs);
 
@@ -4543,7 +4561,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     const baseDamage = result.damageBeforeOverflow ?? result.amount;
     this.applyRawDamageToMonster(monster, result.amount, result.crit, params.skillId, element,
       undefined, params.damagePart ?? params.part, params.feedbackDelayMs, result.critTier, suppressProcs,
-      params.numberSeries, result.elementMult, hitSoundEvent);
+      params.numberSeries, result.elementMult, hitSoundEvent, params.skillAtom);
     // 聖靈召喚神祇「靈魂充能」：每次擊殺累積 1 層，原作在確認目標倒下後立即加層。
     if (this.deityCombatRules && params.hitFlags?.['soulCharge'] && monster.dead) {
       this.soulCharge += 1;
@@ -4691,6 +4709,43 @@ export class DefaultBattleSimulator implements BattleSimulator {
     else fn();
   }
 
+  /** 原子延後的命中聲保留可讀檔的事件。冰箭命中仍在播音時去重。 */
+  private emitSkillHitSound(
+    event: Extract<SkillAtomTask, { kind: 'playSound' }>['event'], skillId: string,
+    delayMs = 0, skillAtom?: true,
+  ): void {
+    if (delayMs > 0 && skillAtom && skillId !== 'coldbolt') {
+      this.atomHost.schedule(delayMs, { kind: 'playSound', event });
+      return;
+    }
+    this.emitHitFeedback(() => {
+      this.events.push(event);
+      if (skillId === 'coldbolt' && !this.coldBoltIceHitEmitted) {
+        this.coldBoltIceHitEmitted = true;
+        this.events.push({ type: 'sfx', ...COLD_BOLT_ICE_HIT_SFX });
+      }
+    }, delayMs);
+  }
+
+  /** 在命中事件到期時提示傷害。怪物已離場時仍發出這次命中的事件。 */
+  private presentMonsterHit(
+    monster: RuntimeMonster | undefined, event: Extract<BattleEvent, { type: 'damage' }>, hurtSound?: string,
+  ): void {
+    if (monster) {
+      monster.hitFlashMs = 120;
+      if (!monster.dead && !event.status && monster.tier === MonsterTier.Normal &&
+          !monster.meleeAnimLeftMs && !monster.rangedAnimLeftMs &&
+          monster.statuses.freezeMs <= 0 && monster.statuses.stunMs <= 0 &&
+          this.elapsedMs >= (monster.hurtAnimReadyAtMs ?? 0)) {
+        monster.hurtAnimLeftMs = MONSTER_HURT_ANIMATION_MS;
+        // 原作 N8 限制同一怪物每秒最多播放一次受擊動作。
+        monster.hurtAnimReadyAtMs = this.elapsedMs + 1000;
+      }
+    }
+    this.events.push(event);
+    if (hurtSound) this.events.push({ type: 'sfx', sound: hurtSound, volume: 0.3, limit: 3 });
+  }
+
   /** 更新怪物生命與戰鬥統計，並按設定呈現這次傷害。 */
   private applyRawDamageToMonster(
     monster: RuntimeMonster,
@@ -4706,6 +4761,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     numberSeries?: DamageNumberSeries,
     numberElementMult?: number,
     hitSound?: Extract<BattleEvent, { type: 'sfx' }>,
+    skillAtom?: true,
   ): void {
     if (!this.canTargetMonster(monster) || amount <= 0) return;
     const clampedDamage = Math.min(monster.hp, amount);
@@ -4733,19 +4789,11 @@ export class DefaultBattleSimulator implements BattleSimulator {
     };
     if (numberSeries && hitSound) cumulativeHitSounds.set(event, hitSound);
     const hurtSound = !killed && !status ? monster.def.hurtSound : undefined;
-    this.emitHitFeedback(() => {
-      monster.hitFlashMs = 120;
-      if (!monster.dead && !status && monster.tier === MonsterTier.Normal &&
-          !monster.meleeAnimLeftMs && !monster.rangedAnimLeftMs &&
-          monster.statuses.freezeMs <= 0 && monster.statuses.stunMs <= 0 &&
-          this.elapsedMs >= (monster.hurtAnimReadyAtMs ?? 0)) {
-        monster.hurtAnimLeftMs = MONSTER_HURT_ANIMATION_MS;
-        // 原作 N8 限制同一怪物每秒最多播放一次受擊動作。
-        monster.hurtAnimReadyAtMs = this.elapsedMs + 1000;
-      }
-      this.events.push(event);
-      if (hurtSound) this.events.push({ type: 'sfx', sound: hurtSound, volume: 0.3, limit: 3 });
-    }, feedbackDelayMs);
+    if (skillAtom && feedbackDelayMs && feedbackDelayMs > 0) {
+      this.atomHost.schedule(feedbackDelayMs, { kind: 'hitFeedback', targetId: monster.id, hurtSound, event });
+    } else {
+      this.emitHitFeedback(() => this.presentMonsterHit(monster, event, hurtSound), feedbackDelayMs);
+    }
 
     if (killed) {
       this.killMonster(monster, suppressProcs);

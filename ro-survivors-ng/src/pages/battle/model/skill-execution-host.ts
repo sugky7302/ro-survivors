@@ -73,7 +73,7 @@ export interface SkillExecutionHost {
   /** 新局提供可續玩的原子排程介面。 */
   readonly skillAtoms?: SkillAtomImpactHost;
   /** 版本決定本局可執行哪些原子程式。 */
-  readonly skillAtomsRules?: 1 | 2 | 3;
+  readonly skillAtomsRules?: 1 | 2 | 3 | 4;
   /** 延遲命中須保存目前武器或回音的來源旗標。 */
   readonly skillHitContext?: SkillHitContext;
   readonly rng: () => number;
@@ -96,6 +96,7 @@ export interface SkillExecutionHost {
   findRandomEnemies(count: number, maxRange: number): SkillTargetRef[];
 
   dealDirectDamage(params: {
+    readonly skillAtom?: true;
     readonly hitContext?: SkillHitContext;
     readonly targetId: number;
     readonly rawDamage: number;
