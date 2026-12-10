@@ -24,6 +24,26 @@ export function paperdollAnimationFrame(
   return loop ? frame % count : Math.min(frame, count - 1);
 }
 
+/** 判斷指定方向的攻擊或施法是否只用同一張身體影格與錨點。 */
+export function isFixedPaperdollCombatPose(data: SpriteData, action: string, direction: number): boolean {
+  if (!['attack', 'attack2', 'attack3', 'cast'].includes(action)) return false;
+  const dirs = data.actions[action]?.dirs;
+  if (!dirs?.length) return false;
+
+  const directionIndex = ((direction % dirs.length) + dirs.length) % dirs.length;
+  const sequence = dirs[directionIndex];
+  const first = sequence?.[0];
+  if (first === undefined) return false;
+
+  const [frame, anchorX = 0, anchorY = 0] = typeof first === 'number' ? [first] : first;
+  if (frame < 0 || !data.frames[frame]) return false;
+
+  return sequence.every((entry) => {
+    if (typeof entry === 'number') return entry === frame && anchorX === 0 && anchorY === 0;
+    return entry[0] === frame && (entry[1] ?? 0) === anchorX && (entry[2] ?? 0) === anchorY;
+  });
+}
+
 /** soul_linker yl / eN 將世界向量換回鏡頭座標，再查八方向圖集。 */
 export function paperdollDirection(x: number, y: number, yaw = 0): number {
   if (x === 0 && y === 0) return 0;

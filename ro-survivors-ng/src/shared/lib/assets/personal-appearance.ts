@@ -66,13 +66,15 @@ export async function loadPaperdollBodyAndHead(
   async function loadPart(
     preferred: PalettePartRef | undefined, preferredColor: number,
     original: PalettePartRef | undefined, originalColor: number,
+    outfitTag?: Pick<SpriteAsset, 'personalOutfit'>,
   ): Promise<SpriteAsset | undefined> {
     const imported = preferred && await loadSprite(preferred.json, preferredColor).catch(() => undefined);
+    if (imported && outfitTag) return { ...imported, ...outfitTag };
     return imported ?? (original && await loadSprite(original.json, originalColor));
   }
 
   const [bodyAsset, headAsset] = await Promise.all([
-    loadPart(outfit, 0, body, look.cloth),
+    loadPart(outfit, 0, body, look.cloth, { personalOutfit: true }),
     loadPart(hair, personal?.hairColor ?? 0, head, look.hairColor).catch(() => undefined),
   ]);
   return bodyAsset ? { body: bodyAsset, head: headAsset } : null;

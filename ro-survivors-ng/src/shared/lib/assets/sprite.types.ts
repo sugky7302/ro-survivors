@@ -22,4 +22,6 @@ export interface SpriteData {
 export interface SpriteAsset {
   readonly image: HTMLImageElement | HTMLCanvasElement;
   readonly data: SpriteData;
+  /** 成功載入並用作身體圖層的個人服裝。 */
+  readonly personalOutfit?: boolean;
 }

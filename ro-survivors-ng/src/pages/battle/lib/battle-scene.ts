@@ -24,6 +24,7 @@ import {
   PAPERDOLL_WALK_CYCLE_MS,
   PaperdollAnimationClock,
   composePaperdollLayers,
+  isFixedPaperdollCombatPose,
   paperdollAnimationFrame,
   paperdollDirection,
   getSpriteFrameEntry,
@@ -305,14 +306,17 @@ export function battlePlayerDirection(
   return paperdollDirection(moves ? player.vx : player.facingX, moves ? player.vy : player.facingY, yaw);
 }
 
-/** 依戰鬥玩家動作狀態與手持裝備決定紙娃娃動作名稱（對齊原作 battle / plaza 紙娃娃）。 */
+/** 依戰鬥狀態決定角色動作。個人服裝只有固定的戰鬥姿勢時，移動期間使用走路影格。 */
 export function battlePlayerAction(
   player: Pick<BattlePlayerState, 'dead' | 'attackAnimMs' | 'castAnimMs' | 'moving'>,
   equipment?: PaperdollEquipmentAssets,
+  pose?: { readonly body: SpriteAsset; readonly direction: number; readonly activeAction?: string },
 ): string {
   if (player.dead) return 'dead';
-  if (player.attackAnimMs > 0) return selectEquipmentAttackAction(equipment);
-  if (player.castAnimMs > 0) return 'cast';
+  const combatAction = pose?.activeAction ?? (player.attackAnimMs > 0
+    ? selectEquipmentAttackAction(equipment) : player.castAnimMs > 0 ? 'cast' : undefined);
+  if (combatAction && !(player.moving && pose?.body.personalOutfit &&
+    isFixedPaperdollCombatPose(pose.body.data, combatAction, pose.direction))) return combatAction;
   if (player.moving) return 'walk';
   return equipment?.weapon || equipment?.shield ? 'ready' : 'idle';
 }
@@ -1230,7 +1234,9 @@ export class BattleScene {
       };
     }
     const activePose = !player.dead && this.playerPose && now < this.playerPose.until ? this.playerPose : undefined;
-    const action = now < this.storyHurtUntil ? 'hurt' : activePose?.action ?? battlePlayerAction(player, equipment);
+    const action = now < this.storyHurtUntil ? 'hurt' : battlePlayerAction(player, equipment, {
+      body, direction, activeAction: activePose?.action,
+    });
     const oneShot = activePose?.action === action;
     const elapsed = this.playerAnimation.elapsed(action, now, oneShot && (castStarted || attackStarted));
     const duration = oneShot ? PAPERDOLL_CAST_CYCLE_MS : action === 'walk' ? PAPERDOLL_WALK_CYCLE_MS : undefined;

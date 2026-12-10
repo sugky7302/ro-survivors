@@ -149,6 +149,31 @@ describe('battle-scene 純規則', () => {
     expect(battlePlayerAction({ dead: false, attackAnimMs: 0, castAnimMs: 0, moving: false }, withWeapon)).toBe('ready');
   });
 
+  it('個人服裝在固定的攻擊或施法姿勢期間移動時，維持走路動畫', () => {
+    const body: SpriteAsset = {
+      image: {} as HTMLCanvasElement,
+      data: {
+        frames: [[0, 0, 32, 48, 16, 40], [32, 0, 32, 48, 16, 40]],
+        actions: {
+          attack: { delay: 100, dirs: [[[0, 5, -60], [0, 5, -60]]] },
+          attack2: { delay: 100, dirs: [[[0, 5, -60], [1, 7, -60]]] },
+          cast: { delay: 100, dirs: [[[0, 5, -60], [0, 5, -60]]] },
+          walk: { delay: 100, dirs: [[[0, 5, -60], [1, 5, -60]]] },
+        },
+      },
+    };
+    const outfit = { ...body, personalOutfit: true };
+    const moving = { dead: false, moving: true, attackAnimMs: 120, castAnimMs: 0 };
+    const idle = { ...moving, moving: false };
+
+    expect(battlePlayerAction(moving, undefined, { body: outfit, direction: 0 })).toBe('walk');
+    expect(battlePlayerAction({ ...moving, attackAnimMs: 0 }, undefined,
+      { body: outfit, direction: 0, activeAction: 'cast' })).toBe('walk');
+    expect(battlePlayerAction(idle, undefined, { body: outfit, direction: 0, activeAction: 'cast' })).toBe('cast');
+    expect(battlePlayerAction(moving, undefined, { body: outfit, direction: 0, activeAction: 'attack2' })).toBe('attack2');
+    expect(battlePlayerAction(moving, undefined, { body, direction: 0 })).toBe('attack');
+  });
+
   it('D5 外觀一致：戰鬥紙娃娃與廣場使用相同的頭飾外觀覆寫、隱藏頭飾與服裝染料（cloth）', async () => {
     const manifest: AssetManifest = {
       sprites: { poring: 'sprites/poring.json' },
