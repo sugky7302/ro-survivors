@@ -84,23 +84,21 @@ test('淺色模式的按鈕權杖維持原本外觀', () => {
   assert.equal(token('--ro-btn-primary-bottom').light, '#4d6fbf');
 });
 
-test('淺色品質強調色比原文字色亮，且在白底與卡片漸層上達 3:1', () => {
+test('淺色只有優秀使用較亮的強調色，且在白底與卡片漸層上達 3:1', () => {
   const palette = readFileSync(path.join(root, 'src/shared/styles/quality-colors.css'), 'utf8');
-  for (const quality of ['poor', 'common', 'uncommon', 'rare', 'epic', 'legendary', 'artifact']) {
-    const prefix = `--quality-${quality}`;
-    const accent = palette.match(new RegExp(`${prefix}-accent: light-dark\\((#[0-9a-f]{6}), var\\(${prefix}-dark\\)\\)`))?.[1];
-    const tint = palette.match(new RegExp(`${prefix}-bg: light-dark\\((#[0-9a-f]{6}),`))?.[1];
-    const ink = palette.match(new RegExp(`${prefix}-light: (#[0-9a-f]{6});`))?.[1];
-    assert.ok(accent && tint && ink, `${quality} 的色票不完整`);
-    if (quality === 'uncommon') assert.equal(accent, '#00a32a');
-    assert.ok(luminance(accent) > luminance(ink), `${quality} 的強調色沒有比文字色亮`);
-    assert.ok(contrast(accent, '#ffffff') >= 3, `${quality} 的強調色對白底不足 3:1`);
-    assert.ok(contrast(accent, tint) >= 3, `${quality} 的強調色對漸層底不足 3:1`);
+  const accent = palette.match(/--quality-uncommon-accent: light-dark\((#[0-9a-f]{6}), var\(--quality-uncommon-dark\)\)/)?.[1];
+  const tint = palette.match(/--quality-uncommon-bg: light-dark\((#[0-9a-f]{6}),/)?.[1];
+  assert.equal(accent, '#00a32a');
+  assert.ok(tint);
+  assert.ok(contrast(accent, '#ffffff') >= 3, '優秀的強調色對白底不足 3:1');
+  assert.ok(contrast(accent, tint) >= 3, '優秀的強調色對漸層底不足 3:1');
+  for (const quality of ['poor', 'common', 'rare', 'epic', 'legendary', 'artifact']) {
+    assert.match(palette, new RegExp(`--quality-${quality}-accent: var\\(--quality-${quality}-text\\);`), `${quality} 應沿用原文字色`);
   }
 });
 
 test('淺色升級卡的大字和圖示外圈使用品質強調色', () => {
   const picker = readFileSync(path.join(root, 'src/widgets/level-up-picker/ui/level-up-picker.component.css'), 'utf8');
-  assert.match(picker, /:host-context\(\[data-theme='light'\]\)[^{]+:is\(\.pk-name, \.pk-level\)\s*\{\s*color: var\(--quality-accent\);\s*font-size: 19px;/);
+  assert.match(picker, /:host-context\(\[data-theme='light'\]\)[^{]+:is\(\.pk-name, \.pk-level\)\s*\{\s*color: var\(--quality-accent\);\s*\}/);
   assert.match(picker, /\.pk-art\s*\{[^}]*border: 1px solid var\(--quality-accent\);/);
 });

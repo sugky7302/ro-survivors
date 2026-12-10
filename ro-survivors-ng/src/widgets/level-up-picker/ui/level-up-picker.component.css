@@ -304,13 +304,8 @@
 .pk-card-kind { color: var(--item-card-muted); font-size: var(--fs-xs); font-weight: 700; }
 .pk-sub { font-size: var(--fs-md); font-weight: 800; }
 
-/* 淺色一般卡組使用達到大字門檻的粗體。緊湊卡組沿用小字對比色。 */
-@media (min-width: 721px) and (min-height: 501px) {
-  :host-context([data-theme='light']) #pk-cards.pk-sized:not(.many) :is(.pk-name, .pk-level) {
-    color: var(--quality-accent);
-    font-size: 19px;
-  }
-}
+/* 淺色卡組的名稱與等級使用品質強調色；目前只有優秀的強調色比文字色亮。 */
+:host-context([data-theme='light']) :is(.pk-name, .pk-level) { color: var(--quality-accent); }
 
 .pk-lines { display: flex; flex-direction: column; gap: var(--pk-line-gap, 6px); margin-top: var(--pk-line-margin, 4px); padding-top: var(--pk-line-padding, 10px); border-top: 1px solid var(--pk-divider); font-size: var(--pk-line-size, var(--fs-md)); font-weight: 700; line-height: 1.4; }
 
