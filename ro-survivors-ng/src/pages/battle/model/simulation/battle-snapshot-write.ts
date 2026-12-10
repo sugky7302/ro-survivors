@@ -112,6 +112,7 @@ export function toSnapshot(this: BattleSnapshotWrite, savedAt = Date.now()): Run
       }),
       ...(this.bossTreeRules && { bossTreeRules: this.bossTreeRules, bossTreeState: this.bossAttacks.captureTreeDirector(this.elapsedMs) }),
       ...(this.stageRampRules && { stageRampRules: 1 as const }),
+      ...(this.waveState.script.arenaChallengeRules && { arenaChallengeRules: 1 as const }),
       ...(this.config.damagePotionRules !== false && { damagePotionRules: 1 as const }),
       ...(this.config.chestRerollRules !== false && { chestRerollRules: 1 as const }),
       ...(this.deityCombatRules && { deityCombatRules: 1 as const }),

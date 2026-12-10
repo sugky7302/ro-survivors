@@ -72,6 +72,68 @@ function killSteamrider(sim: BattleSimulator): void {
   throw new Error('測試中的哥布靈蒸汽騎士沒有被普攻擊倒。');
 }
 
+describe('特殊副本的 1.4.0 挑戰版本', () => {
+  /** 從開戰前的快照推進至首領全部登場，收集可比較的登場事件。 */
+  function spawnArenaRoster(sim: BattleSimulator, config: BattleInitConfig, legacy: boolean): BattleEvent[] {
+    sim.init(config);
+    const snapshot = decodeRunSnapshot(encodeRunSnapshot({
+      ...sim.toSnapshot(1),
+      time: 59.99,
+      ...(legacy && { arenaChallengeRules: undefined }),
+    }))!;
+    sim.fromSnapshot(snapshot, config);
+    const events: BattleEvent[] = [];
+    for (let i = 0; i < 45; i++) {
+      sim.step(25, { moveX: 0, moveY: 0 });
+      events.push(...sim.drainEvents());
+    }
+    return events.filter(({ type }) => type === 'boss_announce');
+  }
+
+  it('只在新特殊副本追加兩位 MVP，並於續玩恢復專屬數值', () => {
+    const config = createTestConfig({ stageId: 'mvp_arena', seed: 405, expandedContent: false });
+    const sim = createBattleSimulator();
+    const events = spawnArenaRoster(sim, config, false);
+    expect(events).toHaveLength(42);
+    expect(events.slice(-3)).toEqual([
+      expect.objectContaining({ defId: 'high_orc', tier: 'mini' }),
+      expect.objectContaining({ defId: 'orc_hero', tier: 'mvp' }),
+      expect.objectContaining({ defId: 'baphomet', tier: 'mvp' }),
+    ]);
+    const saved = decodeRunSnapshot(encodeRunSnapshot(sim.toSnapshot(2)))!;
+    expect(saved).toMatchObject({ arenaChallengeRules: 1, nextBoss: 42 });
+    expect(saved.mvpUntil).toBeUndefined();
+    const resumed = createBattleSimulator().fromSnapshot(saved, config);
+    expect(resumed.monsters).toEqual(expect.arrayContaining([
+      expect.objectContaining({ defId: 'orc_hero', maxHp: 1500000, damage: 110, exp: 2600 }),
+      expect.objectContaining({ defId: 'baphomet', maxHp: 1500000, damage: 120, exp: 3200 }),
+    ]));
+    expect(resolveStageScript('orc_village', true).bosses.at(-1)?.stats?.hp).toBe(4750000);
+    expect(resolveStageScript('maze', true).bosses.at(-1)?.stats?.hp).toBe(3850000);
+  });
+
+  it('舊續玩沿用 40 位首領且同種子登場事件一致', () => {
+    const legacy = createBattleSimulator();
+    const oldConfig = createTestConfig({ stageId: 'mvp_arena', seed: 405 });
+    const expected = spawnArenaRoster(legacy, oldConfig, true);
+    expect(expected).toHaveLength(40);
+    expect(expected.at(-1)).toMatchObject({ defId: 'high_orc' });
+    expect(legacy.toSnapshot(2)).toMatchObject({ nextBoss: 40 });
+    expect(legacy.toSnapshot(2).arenaChallengeRules).toBeUndefined();
+    const newConfig = createTestConfig({ stageId: 'mvp_arena', seed: 405 });
+    const events = spawnArenaRoster(createBattleSimulator(), newConfig, false);
+    expect(events.slice(0, 40)).toEqual(expected);
+  });
+
+  it('塔樓的場次與錄製資料不使用特殊副本挑戰版本', () => {
+    const sim = createBattleSimulator();
+    sim.init(createTestConfig({ stageId: 'endless', seed: 405 }));
+    expect(sim.toSnapshot(1).arenaChallengeRules).toBeUndefined();
+    expect(resolveStageScript('endless', false, true, true, true, true))
+      .toEqual(resolveStageScript('endless', false, true, true, true, false));
+  });
+});
+
 describe('局內前期經驗規則', () => {
   it.each([
     { stageId: 'prontera' },

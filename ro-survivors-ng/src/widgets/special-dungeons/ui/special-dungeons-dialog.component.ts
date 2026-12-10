@@ -57,12 +57,6 @@ export class SpecialDungeonsDialogComponent {
   protected readonly bosses = computed(() => listSpecialDungeonBosses(this.selected()));
   protected readonly state = computed(() => specialDungeonState(this.claimed()));
 
-  /** 清單與橫幅顯示的頭目圖：優先用 MVP，其次最後一位頭目（對齊原作 `face`）。 */
-  protected readonly topBossId = computed(() => {
-    const list = this.bosses();
-    return list.find((boss) => boss.mvp)?.id ?? list[list.length - 1]?.id ?? 'baphomet';
-  });
-
   constructor() {
     this.bank.set(this.diffRepo.load(true).bank === 1 ? 1 : 0);
   }

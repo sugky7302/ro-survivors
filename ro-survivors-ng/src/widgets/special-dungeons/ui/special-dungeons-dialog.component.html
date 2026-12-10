@@ -8,7 +8,7 @@
           [attr.aria-current]="entry.id === selected().id ? 'true' : null"
           [attr.data-dungeon]="entry.id" (click)="select(entry.id)">
           <span class="stg-face">
-            <ro-sprite-preview [sprite]="bossSprite(topBossId())" />
+            <ro-sprite-preview [sprite]="bossSprite(entry.previewBossId)" />
           </span>
           <span class="stg-card-info">
             <b>{{ entry.nameKey | translate }}</b>
@@ -27,7 +27,7 @@
         <span class="stg-banner-lv">{{ 'stage.special.bossCount' | translate: { n: bosses().length } }}</span>
         <span class="stg-state" [class.stg-state-cleared]="claimed()">{{ stateKey() | translate }}</span>
       </div>
-      <ro-sprite-preview class="stg-banner-mvp" [sprite]="bossSprite(topBossId())" [width]="144" [height]="166" />
+      <ro-sprite-preview class="stg-banner-mvp" [sprite]="bossSprite(selected().previewBossId)" [width]="144" [height]="166" />
       <div class="stg-banner-text">
         <h3>{{ selected().nameKey | translate }}</h3>
         <p>{{ selected().subtitleKey | translate }}</p>

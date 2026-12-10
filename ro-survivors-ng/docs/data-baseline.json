@@ -268,8 +268,8 @@
     "source": "src/entities/stage/data/stages.data.json",
     "field": "specials",
     "mode": "numbers",
-    "count": 85,
-    "sha256": "fff85ba8772260362148b4ed1fdab3650e71a9caca9d937de97ae2c4af0cf7c0"
+    "count": 99,
+    "sha256": "731606956972cd9a5e412a1f7b4c64ede1c0378e1f1cfba2b60c08f8da032706"
   },
   {
     "id": "stage.mvpSubstitutes",

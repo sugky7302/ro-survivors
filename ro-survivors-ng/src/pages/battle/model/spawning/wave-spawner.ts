@@ -9,6 +9,7 @@ import { ELITE_MULTIPLIERS, getMonster, MonsterTier, type MonsterDef } from '@en
 import {
   getSpecialStageById,
   getStageById,
+  listSpecialStageBosses,
   STAGES,
   type StageBossSpawn,
   type StageDefinition,
@@ -88,6 +89,8 @@ export interface ResolvedStageScript {
   /** 沿用其他關卡難度曲線（原作 `script.mobCurve`）。 */
   readonly mobCurve?: { readonly like: string; readonly mult: number };
   readonly isArena: boolean;
+  /** 本場特殊副本使用 1.4.0 的追加挑戰名單。 */
+  readonly arenaChallengeRules?: true;
   readonly waves: readonly StageWaveDefinition[];
   readonly bosses: readonly (StageBossSpawn & { readonly t: number })[];
   readonly defaultPool: readonly string[];
@@ -223,11 +226,11 @@ export interface WaveSpawnerState {
 
 /**
  * 解析關卡及其職業經驗門檻。劇情關沿用所屬關卡的門檻。
- * 紀錄型入口須傳入原始規則旗標。新局由模擬器開啟原作爬升與整關怪物池。
+ * 紀錄型入口須傳入原始規則旗標。由模擬器決定是否為新局套用追加挑戰名單。
  */
 export function resolveStageScript(
   stageId: string, expandedContent = false, mixPoolRules = true, monsterScalingRules = true,
-  stageRampRules = false,
+  stageRampRules = false, arenaChallengeRules = false,
 ): ResolvedStageScript {
   const stage = getStageById(stageId, expandedContent);
   const special = stage ? undefined : getSpecialStageById(stageId);
@@ -243,6 +246,7 @@ export function resolveStageScript(
   const gemExpMult = stage?.gemExp ?? special?.gemExp ?? 1;
   const isSeason = Boolean(stage?.season ?? special?.season);
   const isArena = stageId === 'mvp_arena' || Boolean((special as { readonly arena?: boolean } | undefined)?.arena);
+  const useArenaChallenges = arenaChallengeRules && stageId === 'mvp_arena';
 
   const rawMonsters = stage?.monsters ?? special?.monsters ?? ['poring', 'lunatic', 'fabre'];
   const defaultPool = rawMonsters.length > 0 ? rawMonsters : ['poring'];
@@ -279,8 +283,7 @@ export function resolveStageScript(
     rawBosses.push(...stage.minis);
     if (stage.mvp) rawBosses.push(stage.mvp);
   } else if (special) {
-    rawBosses.push(...special.minis);
-    if (special.mvp) rawBosses.push(special.mvp);
+    rawBosses.push(...listSpecialStageBosses(special, { arenaChallengeRules: useArenaChallenges }));
   }
 
   const bosses = rawBosses
@@ -304,6 +307,7 @@ export function resolveStageScript(
     gemExpMult,
     isSeason,
     isArena,
+    ...(useArenaChallenges && { arenaChallengeRules: true as const }),
     ...(monsterScalingRules && { monsterScalingRules: true as const }),
     ...(stageRampRules && { stageRampRules: true as const }),
     ...(definition?.ramp && { ramp: definition.ramp }),
@@ -867,8 +871,9 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
       const announceTier: 'mini' | 'mvp' = boss.tier === MonsterTier.Mvp ? 'mvp' : 'mini';
       host.onBossAnnounce(boss.defId, announceTier, boss.x, boss.y);
 
-      // 最終 MVP 登場時採用該關卡的限時。
-      if (state.nextBossIndex >= script.bosses.length && boss.tier === MonsterTier.Mvp && !throneKing) {
+      // 特殊副本原本沒有最終 MVP 限時。追加的巴風特登場時也保留這項規則。
+      if (!script.arenaChallengeRules && state.nextBossIndex >= script.bosses.length
+        && boss.tier === MonsterTier.Mvp && !throneKing) {
         state.mvpEnrageAtSec = elapsedSec + script.mvpTimeSec;
         if (script.stageRampRules && !pyramid) {
           scheduleMvpClear(state, host);

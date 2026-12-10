@@ -93,6 +93,7 @@ export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV
     skillAtomsRules: snap.skillAtomsRules ?? false,
     bossTreeRules: bossDirector ? snap.bossTreeRules : false,
     stageRampRules: snap.stageRampRules === 1,
+    arenaChallengeRules: snap.arenaChallengeRules === 1,
     damagePotionRules: snap.damagePotionRules === 1,
     chestRerollRules: snap.chestRerollRules === 1,
     deityCombatRules: snap.deityCombatRules === 1,

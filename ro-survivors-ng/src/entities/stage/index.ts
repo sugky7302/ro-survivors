@@ -29,6 +29,7 @@ export {
   getStageTier,
   getStagesSeenStorageKey,
   hasDefeatedMvp,
+  listSpecialStageBosses,
   listStages,
   normalizeSeenStages,
   stageJobRank,

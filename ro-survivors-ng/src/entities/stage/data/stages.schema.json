@@ -816,6 +816,66 @@
               ],
               "additionalProperties": false
             }
+          },
+          "arenaChallenges": {
+            "readOnly": true,
+            "type": "array",
+            "items": {
+              "readOnly": true,
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "t": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "stats": {
+                  "readOnly": true,
+                  "type": "object",
+                  "properties": {
+                    "level": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "hp": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "damage": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "exp": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "speed": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "lootRolls": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "level",
+                    "hp",
+                    "damage",
+                    "exp"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "id"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [

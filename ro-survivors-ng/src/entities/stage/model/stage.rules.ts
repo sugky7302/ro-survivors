@@ -10,7 +10,7 @@ import {
   PYRAMID_GEAR_SOURCES, SPECIAL_STAGES, STAGES, STAGES_SEEN_KEY_PREFIX, STAGE_ENCOUNTERS,
 } from './stage-catalog';
 import type { StageEncounterDetails } from './stage-encounters.schema';
-import type { SpecialStageDefinition, StageDefinition, StageTier } from './stages.schema';
+import type { SpecialStageDefinition, StageBossSpawn, StageDefinition, StageTier } from './stages.schema';
 import type { StageUnlockProgressInput, StageUnlockStatus } from './types';
 import { STANDALONE_WEAPON_DROPS } from './standalone-weapon-drops';
 
@@ -81,6 +81,14 @@ export function getStageIndexById(stageId: string, expandedContent = false): num
 /** 依 ID 查詢劇情或特殊模式關卡（sunken_story / endless / mvp_arena） */
 export function getSpecialStageById(stageId: string): SpecialStageDefinition | undefined {
   return SPECIAL_STAGES[stageId];
+}
+
+/** 依場次版本取得特殊關卡的首領順序，舊場次保留原有排程索引。 */
+export function listSpecialStageBosses(
+  stage: SpecialStageDefinition, options?: { readonly arenaChallengeRules: boolean },
+): readonly StageBossSpawn[] {
+  const base = stage.mvp ? [...stage.minis, stage.mvp] : stage.minis;
+  return options?.arenaChallengeRules && stage.arenaChallenges ? [...base, ...stage.arenaChallenges] : base;
 }
 
 /** 取得關卡的顯示名稱 key。未知的舊關卡保留原識別碼。 */

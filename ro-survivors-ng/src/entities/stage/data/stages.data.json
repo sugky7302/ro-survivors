@@ -1,6 +1,6 @@
 {
   "$schema": "./stages.schema.json",
-  "$source": "ro-survivors-frontend-2026-12-02/build/main-B5fPZH1M.js、ro-survivors-frontend-2026-12-02/build/soul_linker-JI7_ZzFw.js 的 We、sn、pt（c5）、mI 與 standalone-pyramid.js。",
+  "$source": "ro-survivors-frontend-2026-12-02/build/main-B5fPZH1M.js、ro-survivors-frontend-2026-12-02/build/soul_linker-JI7_ZzFw.js 的 We、sn、pt（c5）、mI 與 standalone-pyramid.js。特殊副本追加首領取自原作 1.4.0 的 Ub 與 CO（4be0745d、5b21ae15）。",
   "stages": [
     {
       "id": "prontera",
@@ -1759,6 +1759,32 @@
         "t": 60
       },
       "map": "endless",
+      "arenaChallenges": [
+        {
+          "id": "orc_hero",
+          "t": 60,
+          "stats": {
+            "level": 48,
+            "hp": 1578947,
+            "damage": 110,
+            "exp": 2600,
+            "speed": 96,
+            "lootRolls": 2
+          }
+        },
+        {
+          "id": "baphomet",
+          "t": 60,
+          "stats": {
+            "level": 52,
+            "hp": 1578947,
+            "damage": 120,
+            "exp": 3200,
+            "speed": 100,
+            "lootRolls": 2
+          }
+        }
+      ],
       "runLength": 1000000000,
       "charExp": 0,
       "gemExp": 12,

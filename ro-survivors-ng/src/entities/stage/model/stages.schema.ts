@@ -94,6 +94,8 @@ export const stageDefinitionSchema = common.extend({
 const specialStage = common.extend({
   mvp: boss.nullable(),
   waves: z.array(wave).readonly(),
+  /** 新開特殊副本使用的追加首領。舊快照使用既有登場順序。 */
+  arenaChallenges: z.array(boss).readonly().optional(),
 }).readonly();
 
 /** 一般與擴充關卡的定義。顯示文字由語系檔解析。 */

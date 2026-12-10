@@ -5,7 +5,8 @@
  * 目前只有 Ms008 的挑戰（單機場次 `mvp_arena`），線上組隊版本不移植。
  */
 
-import { getSpecialStageById, type SpecialStageDefinition } from '@entities/stage';
+import { getMonster, MonsterTier } from '@entities/monster';
+import { getSpecialStageById, listSpecialStageBosses, type SpecialStageDefinition } from '@entities/stage';
 
 /** 單一特殊副本的顯示資料。 */
 export interface SpecialDungeonEntry {
@@ -15,6 +16,8 @@ export interface SpecialDungeonEntry {
   readonly stageId: string;
   /** 橫幅使用的關卡圖（原作 `arena.theme ?? 'prontera'`）。 */
   readonly bannerStageId: string;
+  /** 清單與詳情都顯示這位首領，獨立於登場順序。 */
+  readonly previewBossId: string;
   /** 副本名稱與副標的翻譯 key。 */
   readonly nameKey: string;
   readonly subtitleKey: string;
@@ -42,6 +45,7 @@ export const SPECIAL_DUNGEONS: readonly SpecialDungeonEntry[] = [
     id: 'ms008',
     stageId: 'mvp_arena',
     bannerStageId: 'prontera',
+    previewBossId: 'baphomet',
     nameKey: 'stage.special.ms008.name',
     subtitleKey: 'stage.special.ms008.subtitle',
     ruleKeys: [
@@ -67,17 +71,17 @@ export function getSpecialDungeonStage(entry: SpecialDungeonEntry): SpecialStage
 }
 
 /**
- * 依場次定義列出全部頭目，Mini 在前、MVP 在後（對齊原作 `arena.bosses` 的顯示順序）。
- * 沒有定義時回傳空陣列，讓畫面顯示「尚未公布」而不是壞掉。
+ * 依新局登場順序列出所有挑戰首領。首領階級取自怪物定義。
+ * 缺少副本定義時回傳空陣列，讓選單顯示「尚未公布」。
  */
 export function listSpecialDungeonBosses(entry: SpecialDungeonEntry): readonly SpecialDungeonBoss[] {
   const stage = getSpecialDungeonStage(entry);
   if (!stage) return [];
-  const mvpTime = stage.mvp?.t;
-  return [
-    ...stage.minis.map((boss) => ({ id: boss.id, t: boss.t ?? 0, mvp: false })),
-    ...(stage.mvp ? [{ id: stage.mvp.id, t: mvpTime ?? stage.runLength ?? 0, mvp: true }] : []),
-  ];
+  return listSpecialStageBosses(stage, { arenaChallengeRules: true }).map((boss) => ({
+    id: boss.id,
+    t: boss.t ?? (boss === stage.mvp ? stage.runLength ?? 0 : 0),
+    mvp: getMonster(boss.id)?.tier === MonsterTier.Mvp,
+  }));
 }
 
 /** 依是否已領取獎品決定清單卡片狀態（對齊原作 `cleared` / `open`）。 */

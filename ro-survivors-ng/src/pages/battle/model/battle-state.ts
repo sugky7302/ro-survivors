@@ -1143,6 +1143,8 @@ export interface BattleInitConfig {
   readonly bossTreeRules?: boolean | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15;
   /** 啟用逐關爬升、原作取整及最終 MVP 登場規則。 */
   readonly stageRampRules?: boolean;
+  /** 特殊副本新局加入兩位挑戰首領。舊續玩明確關閉。 */
+  readonly arenaChallengeRules?: boolean;
   /** 輸出 `char_exp` 除錯事件（作弊局一律輸出）。 */
   readonly debugEvents?: boolean;
   /** 舊續玩與重播傳入 false。新場次預設使用新版倍率。 */
