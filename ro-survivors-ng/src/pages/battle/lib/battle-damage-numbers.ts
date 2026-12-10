@@ -10,6 +10,7 @@ import { criticalMonsterHitTier } from './battle-hit-feedback';
 import { criticalNumberSymbol, paintCriticalNumberSymbol } from './critical-number-glyphs';
 import { DamageNumberTextures, type DamageNumberInk, type DamageNumberSurface } from './damage-number-textures';
 import { DamageNumberSpritePool } from './damage-number-sprite-pool';
+import { DamageTotalGrid, type DamageTotalPlacement } from './damage-total-grid';
 import type { BattleSpriteBatches } from './battle-sprite-batches';
 
 /** 進入傷害浮字層的傷害或治療事件。 */
@@ -20,6 +21,14 @@ interface CriticalNumberStyle {
   readonly color: string;
   readonly scale: number;
   readonly markCount: number;
+}
+
+/** 取樣後的浮字動畫值，可跨浮字重用。 */
+interface DamageNumberPose {
+  lift: number;
+  drift: number;
+  scale: number;
+  opacity: number;
 }
 
 /** 已配置浮字在當前畫面上的有色區域。 */
@@ -38,8 +47,15 @@ interface CriticalDraw {
   readonly opacity: number;
 }
 
-/** 軸心投影後的螢幕位置與像素比例。 */
-type ProjectNumber = (x: number, y: number, z: number) => { x: number; y: number; scale: number } | null;
+/** 傷害浮字可重用的投影結果。座標與比例皆使用 CSS 像素。 */
+export interface ProjectedDamageNumber {
+  x: number;
+  y: number;
+  scale: number;
+}
+
+/** 投影至疊層。傳入緩衝區時由呼叫者持有結果。 */
+type ProjectNumber = (x: number, y: number, z: number, out?: ProjectedDamageNumber) => ProjectedDamageNumber | null;
 
 /** 浮字透明度和高度依累計的呈現時間更新。 */
 interface DamageNumber {
@@ -65,7 +81,7 @@ interface DamageNumber {
 }
 
 /** 累計依施放與目標區分。原作的星爆一旦出現就保留到這個浮字離場。 */
-interface PendingDamageTotal {
+interface PendingDamageTotal extends DamageTotalPlacement {
   readonly series: DamageNumberSeries;
   readonly targetId: number;
   amount: number;
@@ -73,6 +89,11 @@ interface PendingDamageTotal {
   finishAtMs: number;
   critical: boolean;
   released?: boolean;
+  screenX: number;
+  screenY: number;
+  screenScale: number;
+  drawnY: number;
+  stacked: boolean;
 }
 
 /** 回傳正在繪製的怪物位置，讓待跳出的數字跟隨目標。 */
@@ -113,6 +134,9 @@ const TOTAL_HOLD_MS = 80;
 const TOTAL_HEAD_LIFT = 92;
 const NORMAL_HEIGHT = NORMAL_CANVAS_HEIGHT * NORMAL_PIXEL_SCALE;
 const PLAYER_HIT_GAP = 5;
+const TOTAL_STACK_GAP = 3;
+const STACK_MAX_INK_WIDTH = 84;
+const STACK_MAX_INK_HEIGHT = 40;
 const CRITICAL_GAP = 5;
 const CRITICAL_OFFSETS = [
   [0, -1], [-1, 0], [1, 0], [-1, -1], [1, -1], [0, 1], [-1, 1], [1, 1], [0, -2], [-2, 0], [2, 0],
@@ -123,12 +147,17 @@ function criticalColorIndex(tier: number): number {
   return Math.min(CRITICAL_COLORS.length - 1, Math.max(0, Math.trunc(tier) - 1));
 }
 
+/** 前四階的暴擊浮字依階級等距放大。 */
+function criticalNumberScale(tier: number): number {
+  return 1 + 0.08 * (Math.min(4, Math.max(1, Math.trunc(tier))) - 1);
+}
+
 /** 回傳階級的視覺樣式。限制字級及驚嘆號，避免極端階級遮住戰鬥畫面。 */
 export function criticalNumberStyle(tier: number): CriticalNumberStyle {
   const level = Math.min(MAX_CRITICAL_MARKS, Math.max(1, Math.trunc(tier)));
   return {
     color: CRITICAL_COLORS[criticalColorIndex(level)] ?? CRITICAL_COLORS[0],
-    scale: 1 + 0.08 * (Math.min(level, 4) - 1),
+    scale: criticalNumberScale(level),
     markCount: level === 1 ? 0 : level,
   };
 }
@@ -140,17 +169,17 @@ export function criticalNumberStyle(tier: number): CriticalNumberStyle {
 export function criticalNumberPose(
   ageMs: number, tier: number, straight: boolean, reducedMotion: boolean,
   velocityX = 0, travelMs = ageMs,
-) {
+  out: DamageNumberPose = { lift: 0, drift: 0, scale: 1, opacity: 1 },
+): DamageNumberPose {
   const progress = Math.min(1, Math.max(0, ageMs) / (straight ? 900 : 1500));
   const lift = straight
     ? 0.06 * travelMs
     : 140 * Math.sin(1.5 * Math.PI * progress) - 290 * progress;
-  return {
-    lift: reducedMotion ? 0 : lift,
-    drift: reducedMotion ? 0 : straight ? velocityX * travelMs / 1000 : 260 * progress,
-    scale: criticalNumberStyle(tier).scale * (straight || reducedMotion ? 1 : CRITICAL_POP_SCALE * (1 - progress)),
-    opacity: straight ? Math.min(1, (1 - progress) / 0.4) : 1 - progress,
-  };
+  out.lift = reducedMotion ? 0 : lift;
+  out.drift = reducedMotion ? 0 : straight ? velocityX * travelMs / 1000 : 260 * progress;
+  out.scale = criticalNumberScale(tier) * (straight || reducedMotion ? 1 : CRITICAL_POP_SCALE * (1 - progress));
+  out.opacity = straight ? Math.min(1, (1 - progress) / 0.4) : 1 - progress;
+  return out;
 }
 
 /** 將貼圖的可見字形寬度轉成世界單位，省略貼圖留白。 */
@@ -169,6 +198,15 @@ function insideViewport(bounds: NumberBounds, width: number, height: number): bo
 export class BattleDamageNumbers {
   private readonly numbers: DamageNumber[] = [];
   private readonly pendingByCast = new Map<DamageNumberSeries, Map<number, DamageNumber>>();
+  private readonly pose: DamageNumberPose = { lift: 0, drift: 0, scale: 1, opacity: 1 };
+  private readonly noticeTops = new Float64Array(NUMBER_LIMIT.high);
+  private readonly noticeBottoms = new Float64Array(NUMBER_LIMIT.high);
+  private readonly totalGrid = new DamageTotalGrid(NUMBER_LIMIT.high);
+  private readonly projectedTotal: ProjectedDamageNumber = { x: 0, y: 0, scale: 0 };
+  private readonly totalCriticalBounds: (NumberBounds | undefined)[] = new Array(NUMBER_LIMIT.high);
+  private totalCriticalCount = 0;
+  private totalDeltaMs = 0;
+  private totalReducedMotion = false;
   private readonly criticalStarts: number[] = [];
   private readonly randomWord = new Uint32Array(1);
   private readonly textures = new DamageNumberTextures();
@@ -286,6 +324,8 @@ export class BattleDamageNumbers {
     const pending: PendingDamageTotal = {
       series, targetId, critical, amount: event.amount, hits: 1,
       finishAtMs: Math.max(series.endsAtMs, elapsedMs),
+      column: Number.NaN, row: Number.NaN, layer: -1, offsetY: 0,
+      screenX: 0, screenY: 0, screenScale: 0, drawnY: 0, stacked: false,
     };
     const number: DamageNumber = {
       sprite, surface, startX: event.x, groundY: this.heightAt(event.x, event.y), startZ: event.y,
@@ -321,6 +361,8 @@ export class BattleDamageNumbers {
     elapsedMs = 0, readTarget?: ReadNumberTarget, focalLengthPx = 0,
     liftScale = 1 / Math.max(0.5, cameraMatrix.elements[5]),
   ): void {
+    this.totalDeltaMs = deltaMs;
+    this.totalReducedMotion = reducedMotion;
     const [rightX, rightY, rightZ, , , , , , backX, backY, backZ, , eyeX, eyeY, eyeZ] = cameraMatrix.elements;
     const scaleLimitDepth = focalLengthPx / MAX_NUMBER_PIXEL_SCALE;
     let kept = 0;
@@ -338,7 +380,9 @@ export class BattleDamageNumbers {
       number.ageMs += animationDeltaMs;
       number.travelMs += animationDeltaMs;
       number.bump = Math.max(1, number.bump - animationDeltaMs * 0.0025);
-      const pose = criticalNumberPose(number.ageMs, tier, velocityX !== undefined, reducedMotion, velocityX, number.travelMs);
+      const pose = criticalNumberPose(
+        number.ageMs, tier, velocityX !== undefined, reducedMotion, velocityX, number.travelMs, this.pose,
+      );
       const { startX, groundY, startZ } = number;
       const baseLift = reducedMotion && pending && pending.hits > 1 ? TOTAL_HEAD_LIFT : START_LIFT;
       const liftedY = (baseLift + pose.lift) * (reducedMotion ? 1 : liftScale);
@@ -417,39 +461,119 @@ export class BattleDamageNumbers {
     number.pending = undefined;
   }
 
-  /** 在攻擊特效上方繪製累計與總額，並避開已配置的暴擊。 */
-  drawTotals(ctx: CanvasRenderingContext2D, project: ProjectNumber): void {
-    if (!this.numbers.some(({ surface, sprite }) => surface && sprite.visible && !this.isWorldNumber(sprite))) return;
-    const criticalBounds: NumberBounds[] = [];
-    for (const { tier, bounds } of this.numbers) {
-      if (tier && bounds) criticalBounds.push(bounds);
-    }
-    criticalBounds.sort((a, b) => (b.y - b.height / 2) - (a.y - a.height / 2));
-    ctx.save();
-    ctx.imageSmoothingEnabled = false;
-    for (const { sprite, surface, ink } of this.numbers) {
+  /** 在攻擊特效上方繪製累計。單次命中維持原位置，多段命中才受分格上限限制。 */
+  drawTotals(
+    ctx: CanvasRenderingContext2D, project: ProjectNumber, viewWidth: number, viewHeight: number,
+  ): void {
+    if (!this.criticalOnOverlay || this.numbers.length === 0) return;
+    this.totalGrid.begin();
+    let painting = false;
+    for (let index = 0; index < this.numbers.length; index++) {
+      const number = this.numbers[index]!;
+      const { sprite, surface, pending, ink } = number;
       if (!surface || !sprite.visible || this.isWorldNumber(sprite)) continue;
-      const { x, y, z } = sprite.position;
-      const anchor = project(x, y, z);
-      if (!anchor) continue;
-      const width = sprite.scale.x * anchor.scale;
-      const height = sprite.scale.y * anchor.scale;
-      const halfInkWidth = width * (ink?.width ?? TOTAL_CANVAS_WIDTH) / (2 * TOTAL_CANVAS_WIDTH);
-      const halfInkHeight = height * (ink?.height ?? CRITICAL_CANVAS_HEIGHT) / (2 * CRITICAL_CANVAS_HEIGHT);
-      let centerY = anchor.y;
-      for (const bounds of criticalBounds) {
-        const top = bounds.y - bounds.height / 2 - CRITICAL_GAP;
-        const bottom = bounds.y + bounds.height / 2 + CRITICAL_GAP;
-        if (Math.abs(anchor.x - bounds.x) < bounds.width / 2 + halfInkWidth + CRITICAL_GAP &&
-            centerY + halfInkHeight > top && centerY - halfInkHeight < bottom) {
-          centerY = top - halfInkHeight;
-        }
+      if (!painting) {
+        this.collectTotalCriticalBounds();
+        ctx.save();
+        ctx.imageSmoothingEnabled = false;
+        painting = true;
       }
-      centerY = Math.max(halfInkHeight, centerY);
-      ctx.globalAlpha = sprite.material.opacity;
-      ctx.drawImage(surface.context.canvas, anchor.x - width / 2, centerY - height / 2, width, height);
+      const { x, y, z } = sprite.position;
+      const anchor = project(x, y, z, this.projectedTotal);
+      if (!pending || pending.hits < 2) {
+        if (anchor) this.drawTotal(ctx, number, anchor.x, anchor.y, anchor.scale);
+        continue;
+      }
+      if (!anchor) {
+        pending.layer = -1;
+        continue;
+      }
+      const halfWidth = sprite.scale.x * anchor.scale * (ink?.width ?? TOTAL_CANVAS_WIDTH) / (2 * TOTAL_CANVAS_WIDTH);
+      const halfHeight = this.totalHalfInkHeight(number, anchor.scale);
+      if (anchor.x + halfWidth < 0 || anchor.x - halfWidth > viewWidth ||
+          anchor.y + halfHeight < 0 || anchor.y - halfHeight > viewHeight) {
+        pending.layer = -1;
+        continue;
+      }
+      pending.screenX = anchor.x;
+      pending.screenY = anchor.y;
+      pending.screenScale = anchor.scale;
+      this.totalGrid.offer(index, pending, anchor.x, anchor.y, pending.amount);
+    }
+
+    if (!painting) return;
+    const count = this.totalGrid.settle(this.totalDeltaMs, this.totalReducedMotion);
+    let lowerInkTop = Infinity;
+    for (let i = 0; i < count; i++) {
+      const number = this.numbers[this.totalGrid.order[i]!]!;
+      const pending = number.pending!;
+      if (pending.layer === 0) lowerInkTop = Infinity;
+      const next = i + 1 < count ? this.numbers[this.totalGrid.order[i + 1]!]!.pending : undefined;
+      // 有堆疊時才限制星爆和文字的大小。之後沿用限制，避免名額改變時反覆放大。
+      pending.stacked ||= pending.layer > 0 || (next?.layer ?? 0) > 0;
+      if (pending.stacked && number.ink) {
+        pending.screenScale = Math.min(
+          pending.screenScale,
+          STACK_MAX_INK_WIDTH * TOTAL_CANVAS_WIDTH / (number.sprite.scale.x * number.ink.width),
+          STACK_MAX_INK_HEIGHT * CRITICAL_CANVAS_HEIGHT / (number.sprite.scale.y * number.ink.height),
+        );
+      }
+      lowerInkTop = this.drawTotal(
+        ctx, number, pending.screenX, pending.screenY, pending.screenScale, pending.offsetY, lowerInkTop,
+      );
     }
     ctx.restore();
+  }
+
+  /** 沿用暴擊邊界的由下往上次序，重用累計浮字的查詢緩衝區。 */
+  private collectTotalCriticalBounds(): void {
+    let count = 0;
+    for (const { tier, bounds } of this.numbers) {
+      if (!tier || !bounds) continue;
+      const top = bounds.y - bounds.height / 2;
+      let at = count;
+      while (at > 0) {
+        const other = this.totalCriticalBounds[at - 1]!;
+        if (other.y - other.height / 2 >= top) break;
+        this.totalCriticalBounds[at--] = other;
+      }
+      this.totalCriticalBounds[at] = bounds;
+      count++;
+    }
+    this.totalCriticalCount = count;
+  }
+
+  /** 依投影比例將圖集可見筆畫的半高換為畫面像素。 */
+  private totalHalfInkHeight(number: DamageNumber, scale: number): number {
+    return number.sprite.scale.y * scale * (number.ink?.height ?? CRITICAL_CANVAS_HEIGHT) / (2 * CRITICAL_CANVAS_HEIGHT);
+  }
+
+  /** 保留已有暴擊的位置。同格的上層也避開下一層實際繪製的字形。 */
+  private drawTotal(
+    ctx: CanvasRenderingContext2D, number: DamageNumber, x: number, y: number, scale: number,
+    offsetY = 0, lowerInkTop = Infinity,
+  ): number {
+    const { sprite, surface, ink, pending } = number;
+    const width = sprite.scale.x * scale;
+    const height = sprite.scale.y * scale;
+    const halfInkWidth = width * (ink?.width ?? TOTAL_CANVAS_WIDTH) / (2 * TOTAL_CANVAS_WIDTH);
+    const halfInkHeight = this.totalHalfInkHeight(number, scale);
+    let centerY = Math.min(y - offsetY, lowerInkTop - TOTAL_STACK_GAP - halfInkHeight);
+    for (let i = 0; i < this.totalCriticalCount; i++) {
+      const bounds = this.totalCriticalBounds[i]!;
+      const top = bounds.y - bounds.height / 2 - CRITICAL_GAP;
+      const bottom = bounds.y + bounds.height / 2 + CRITICAL_GAP;
+      if (Math.abs(x - bounds.x) < bounds.width / 2 + halfInkWidth + CRITICAL_GAP &&
+          centerY + halfInkHeight > top && centerY - halfInkHeight < bottom) {
+        centerY = top - halfInkHeight;
+      }
+    }
+    // 只限制底層的畫布上界，避免已到頂端的多層字被擠成同一列。
+    if (offsetY === 0) centerY = Math.max(halfInkHeight, centerY);
+    if (pending) pending.drawnY = centerY;
+    ctx.globalAlpha = sprite.material.opacity;
+    ctx.drawImage(surface!.context.canvas, x - width / 2, centerY - height / 2, width, height);
+    return centerY - halfInkHeight;
   }
 
   /** 保留最新命中的位置。較舊的浮字保留可用槽位，擁擠時往鄰近空位讓開。 */
@@ -511,28 +635,50 @@ export class BattleDamageNumbers {
     x: number, y: number, width: number, height: number,
     project: ProjectNumber,
   ): number {
-    const intervals: { top: number; bottom: number }[] = [];
-    for (const { sprite, tier, bounds, surface, ink } of this.numbers) {
+    let count = 0;
+    for (const { sprite, tier, bounds, surface, ink, pending } of this.numbers) {
       if (!sprite.visible) continue;
+      let centerX: number;
+      let centerY: number;
+      let inkWidth: number;
+      let inkHeight: number;
       if (tier && this.criticalOnOverlay) {
-        if (bounds && Math.abs(x - bounds.x) <= (width + bounds.width) / 2) {
-          const top = bounds.y - bounds.height / 2 - 2;
-          if (top < y) intervals.push({ top, bottom: bounds.y + bounds.height / 2 + 2 });
+        if (!bounds) continue;
+        centerX = bounds.x;
+        centerY = bounds.y;
+        inkWidth = bounds.width;
+        inkHeight = bounds.height;
+      } else {
+        const stacked = this.criticalOnOverlay && pending && pending.hits > 1;
+        if (stacked && pending.layer < 0) continue;
+        const center = this.projectedTotal;
+        if (stacked) {
+          center.x = pending.screenX;
+          center.y = pending.drawnY;
+          center.scale = pending.screenScale;
         }
-        continue;
+        const anchor = stacked ? center : project(sprite.position.x, sprite.position.y, sprite.position.z, center);
+        if (!anchor) continue;
+        centerX = anchor.x;
+        centerY = anchor.y;
+        inkWidth = (surface && ink ? sprite.scale.x * ink.width / TOTAL_CANVAS_WIDTH : sprite.scale.x) * anchor.scale;
+        inkHeight = (surface && ink ? sprite.scale.y * ink.height / CRITICAL_CANVAS_HEIGHT : sprite.scale.y) * anchor.scale;
       }
-      const center = project(sprite.position.x, sprite.position.y, sprite.position.z);
-      const spriteWidth = surface && ink ? sprite.scale.x * ink.width / TOTAL_CANVAS_WIDTH : sprite.scale.x;
-      const spriteHeight = surface && ink ? sprite.scale.y * ink.height / CRITICAL_CANVAS_HEIGHT : sprite.scale.y;
-      if (!center || Math.abs(x - center.x) > (width + spriteWidth * center.scale) / 2) continue;
-      const halfHeight = spriteHeight * center.scale / 2;
-      const top = center.y - halfHeight - 2;
+      if (Math.abs(x - centerX) > (width + inkWidth) / 2) continue;
+      const top = centerY - inkHeight / 2 - 2;
       if (top >= y) continue;
-      intervals.push({ top, bottom: center.y + halfHeight + 2 });
+      let index = count;
+      while (index > 0 && this.noticeTops[index - 1]! < top) {
+        this.noticeTops[index] = this.noticeTops[index - 1]!;
+        this.noticeBottoms[index] = this.noticeBottoms[index - 1]!;
+        index--;
+      }
+      this.noticeTops[index] = top;
+      this.noticeBottoms[index] = centerY + inkHeight / 2 + 2;
+      count++;
     }
-    intervals.sort((a, b) => b.top - a.top);
-    for (const { top, bottom } of intervals) {
-      if (bottom > y - height) y = top;
+    for (let i = 0; i < count; i++) {
+      if (this.noticeBottoms[i]! > y - height) y = this.noticeTops[i]!;
     }
     return y;
   }
@@ -698,5 +844,7 @@ export class BattleDamageNumbers {
     for (const number of this.numbers) this.remove(number);
     this.numbers.length = 0;
     this.criticalStarts.length = 0;
+    this.totalGrid.begin();
+    this.totalCriticalCount = 0;
   }
 }

@@ -387,7 +387,7 @@ describe('暴擊浮字', () => {
       numbers.add({ ...hit, numberTargetId: 2 }, '#fff', 0);
       numbers.add({ ...hit, numberTargetId: 2 }, '#fff', 100);
       numbers.update(0, true, camera.matrixWorld, 180);
-      numbers.drawTotals(overlay, () => ({ x: 320, y: 240, scale: 1 }));
+      numbers.drawTotals(overlay, () => ({ x: 320, y: 240, scale: 1 }), 640, 480);
       batches.prepare(camera);
       expect(drawImage).toHaveBeenCalledTimes(1);
       expect(scene.children.map(({ name }) => name)).toEqual(['battle-number-batch']);
@@ -397,6 +397,44 @@ describe('暴擊浮字', () => {
     } finally {
       numbers.dispose();
       batches.dispose();
+      canvas.mockRestore();
+    }
+  });
+
+  it('只限制多段累計，隱藏的累計仍能接收命中並在有空位時出現', () => {
+    const painted = new Map<HTMLCanvasElement, string>();
+    const canvas = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
+      const surface = this;
+      return {
+        canvas: surface, clearRect: vi.fn(), strokeText: vi.fn(),
+        fillText: (value: string) => painted.set(surface, value),
+      } as unknown as CanvasRenderingContext2D;
+    });
+    const numbers = new BattleDamageNumbers(new Scene(), { icons: {}, sprites: {} } as AssetManifest, () => 0, true);
+    const overlay = { save: vi.fn(), restore: vi.fn(), drawImage: vi.fn() };
+    const project = () => ({ x: 320, y: 300, scale: 1 });
+    const numberSeries = { endsAtMs: 800 };
+    try {
+      numbers.add({ ...HIT, amount: 900, numberTargetId: 9, numberSeries }, '#fff', 0);
+      for (let i = 1; i <= 5; i++) {
+        const hit = { ...HIT, amount: i * 10, numberTargetId: i, numberSeries };
+        numbers.add(hit, '#fff', 0);
+        numbers.add(hit, '#fff', 0);
+      }
+      numbers.drawTotals(overlay as unknown as CanvasRenderingContext2D, project, 640, 480);
+      expect(overlay.drawImage.mock.calls.map(([image]) => painted.get(image)))
+        .toEqual(['900', '100', '80', '60', '40']);
+
+      const previous = overlay.drawImage.mock.calls.slice(1).map(([, , y]) => y);
+      expect(previous.every((y, i) => i === 0 || y < previous[i - 1])).toBe(true);
+
+      numbers.add({ ...HIT, amount: 200, numberTargetId: 1, numberSeries }, '#fff', 100);
+      overlay.drawImage.mockClear();
+      numbers.drawTotals(overlay as unknown as CanvasRenderingContext2D, project, 640, 480);
+      expect(overlay.drawImage.mock.calls.map(([image]) => painted.get(image)))
+        .toEqual(['900', '100', '80', '60', '220']);
+    } finally {
+      numbers.dispose();
       canvas.mockRestore();
     }
   });

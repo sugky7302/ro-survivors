@@ -43,7 +43,7 @@ import { MONSTER_ATTACK_ANIMATION_MS, MONSTER_HURT_ANIMATION_MS } from '../model
 import { festivalRitualAreas } from '../model/festival-rare';
 import { gemIconForValue } from '../model/loot-system';
 import type { CastleCamera, CastleSceneFrame } from '../model/story/castle-elite-fight';
-import { BattleDamageNumbers } from './battle-damage-numbers';
+import { BattleDamageNumbers, type ProjectedDamageNumber } from './battle-damage-numbers';
 import { BattleHitFeedback, criticalMonsterHitTier, isDirectMonsterHit, type MonsterImpactPose } from './battle-hit-feedback';
 import { BattleHitSparks, monsterFlashUniform } from './battle-hit-sparks';
 import { BattleSpriteBatches } from './battle-sprite-batches';
@@ -61,7 +61,7 @@ import { PYRAMID_BOSS_IMPACT_SPRITE } from '../model/boss-attacks/pyramid-attack
 import { MageSkillVisuals } from './mage-skill-visuals';
 import { MapTorchVisuals } from './map-torch-visuals';
 import { MoonBellVisual } from './moon-bell-visual';
-import { MonsterHpOverlay, monsterHpStyle, type MonsterHpAnchor, type MonsterHpSample } from './monster-hp-overlay';
+import { MonsterHpOverlay, monsterHpStyle, type MonsterHpSample } from './monster-hp-overlay';
 import { hasPlayerImpact, playerImpactPose } from './player-hit-feedback';
 import type { CharacterLook } from '@entities/character';
 import { formatTranslation, type Translator } from '@shared/lib/i18n';
@@ -883,7 +883,7 @@ export class BattleScene {
     const numberCamera = this.world.cameraRef;
     const focalLengthPx = this.viewportHeight / (2 * Math.tan(numberCamera.fov * Math.PI / 360));
     this.damageNumbers.update(deltaMs, reducedMotion, numberCamera.matrixWorld, elapsedMs,
-      (id) => this.monsterBillboards.get(id)?.groundAnchor, focalLengthPx, this.numberLiftScale);
+      this.readDamageTarget, focalLengthPx, this.numberLiftScale);
     this.renderCombatOverlay(visibleState);
     if (cinematicPlayer || player.dead) this.multiCastRemainingMs = 0;
     this.renderMultiCastNotice(
@@ -959,7 +959,9 @@ export class BattleScene {
   }
 
   /** 將世界座標投影到 HUD。保留未限制的比例以計算血條偏移。 */
-  private projectHudAnchor(x: number, ground: number, z: number): MonsterHpAnchor | null {
+  private projectHudAnchor(
+    x: number, ground: number, z: number, out?: ProjectedDamageNumber,
+  ): ProjectedDamageNumber | null {
     const cam = this.world.cameraRef;
     cam.getWorldDirection(this.camFwd);
     const depth = this.projVec
@@ -973,11 +975,11 @@ export class BattleScene {
     if (ndc.z < -1 || ndc.z > 1) return null;
     const screenX = ((ndc.x + 1) / 2) * this.viewportWidth;
     const screenY = ((1 - ndc.y) / 2) * this.viewportHeight;
-    return {
-      x: screenX,
-      y: screenY,
-      scale: pixelScale,
-    };
+    if (!out) return { x: screenX, y: screenY, scale: pixelScale };
+    out.x = screenX;
+    out.y = screenY;
+    out.scale = pixelScale;
+    return out;
   }
 
   /** 對齊原作 `soul_linker` `setView`（`Vt.zoom = 0.2`、`PE`/`QH`/`TE`/`ZH`、`CG = 0.75`）。 */
@@ -1552,6 +1554,19 @@ export class BattleScene {
     return atlas;
   }
 
+  /** 回傳目前畫面上的目標錨點，供累計浮字跟隨。 */
+  private readonly readDamageTarget = (id: number) => this.monsterBillboards.get(id)?.groundAnchor;
+
+  /** 投影到戰鬥疊層。累計浮字提供自己的投影緩衝區。 */
+  private readonly projectCombatNumber = (x: number, y: number, z: number, out?: ProjectedDamageNumber) =>
+    this.projectHudAnchor(x, y, z, out);
+
+  /** 繪製在血條與攻擊特效上方的暴擊和累計浮字。 */
+  private readonly drawCombatNumbers = (ctx: CanvasRenderingContext2D): void => {
+    this.damageNumbers.drawCritical(ctx, this.viewportWidth, this.viewportHeight, this.projectCombatNumber);
+    this.damageNumbers.drawTotals(ctx, this.projectCombatNumber, this.viewportWidth, this.viewportHeight);
+  };
+
   /** 將怪物頭頂血條、暴擊與累計傷害依序畫在場景上方。 */
   private renderCombatOverlay(state: BattleState): void {
     if (!this.monsterHpOverlay) return;
@@ -1567,12 +1582,7 @@ export class BattleScene {
     }
     this.monsterHpOverlay.render(
       this.viewportWidth, this.viewportHeight, this.canvas.width, this.canvas.height, samples,
-      (ctx) => {
-        /** 由戰鬥相機投影頭頂的數字與血條。 */
-        const project = (x: number, y: number, z: number) => this.projectHudAnchor(x, y, z);
-        this.damageNumbers.drawCritical(ctx, this.viewportWidth, this.viewportHeight, project);
-        this.damageNumbers.drawTotals(ctx, project);
-      },
+      this.drawCombatNumbers,
     );
   }
 
@@ -2175,7 +2185,7 @@ export class BattleScene {
       this.multiCastHeight = notice.offsetHeight;
     }
     const y = this.damageNumbers.clearNoticeY(anchor.x, anchor.y, this.multiCastWidth, this.multiCastHeight,
-      (x, height, z) => this.projectHudAnchor(x, height, z));
+      this.projectCombatNumber);
     notice.style.transform = `translate3d(${Math.round(anchor.x)}px, ${Math.round(y)}px, 0) translate(-50%, -100%)`;
   }
 
