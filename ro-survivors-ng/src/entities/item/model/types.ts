@@ -53,6 +53,8 @@ export type AffixStatKey =
 /** 裝備實例上的隨機詞綴 */
 export interface GearAffix {
   readonly stat: AffixStatKey;
+  /** 詞綴階級 T1–T7；舊制詞綴沒有此欄位。 */
+  readonly tier?: number;
   readonly value: number;
   readonly skill?: string;
   /** 條件修飾同時要求的技能標籤。 */

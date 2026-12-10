@@ -1,6 +1,7 @@
 import { AFFIX_SLOT_DATA } from './affix-slots.data';
 import { EQUIPMENT_CATALOG } from './equipment';
 import { getBasicAttackAffixValue, getAffixStatEffects, getGearBaseBonuses, getRareImplicitEffects, getSlotDropAffixValue } from './equipment.rules';
+import { affixTierRange, rollAffixTier, rollAffixTierValue } from './affix-tiers';
 import { GearSlotKind, isHeadGearSlot, PrimaryAffixStat, RarityIndex, SKILL_LEVEL_AFFIX } from './item-identifiers';
 import { AFFIX_SLOTS_BY_RARITY, BASIC_ATTACK_SKILL_ID, PIERCE_ELIGIBLE_WEAPON_TYPES } from './rarity';
 import { MAGIC_WEAPON_TYPES } from './refine';
@@ -51,15 +52,24 @@ function withSkillLevelFamily(pool: readonly WeightedAffix[], targets: readonly 
   ];
 }
 
-/** 產生同品質的一般掉落詞綴。保留有效欄數與擲骰順序。 */
-export function rollSlotDropAffixes(
+/** 一個詞綴欄位的選取結果；數值由呼叫端依舊制或詞綴階級規則填入。 */
+export interface SlotAffixPick {
+  readonly stat: AffixStatKey;
+  readonly skill?: SkillLevelTarget;
+}
+
+/**
+ * 依部位、品質與欄序選出詞綴欄位（不決定數值）。
+ * 舊制數值與新制 T1～T7 共用這段選欄邏輯，確保兩種規則的選欄亂數序列一致。
+ */
+export function pickSlotAffixes(
   itemId: number,
   quality: RarityIndex,
   tier: ItemTier,
   rng: () => number,
   skillLevelAffixRules?: 1,
   version: 1 | 2 = 1,
-): GearAffix[] {
+): SlotAffixPick[] {
   const item = EQUIPMENT_CATALOG[itemId];
   if (!item) throw new Error(`找不到部位詞綴的裝備底材 ${itemId}。`);
   const slots = AFFIX_SLOTS_BY_RARITY[quality] ?? [];
@@ -75,7 +85,7 @@ export function rollSlotDropAffixes(
   const allowFlee = version === 1 || !isHeadGearSlot(item.slot);
   const eligible = (pool: readonly WeightedAffix[]) => pool.filter((entry) =>
     !used.has(effectKey(entry)) && (entry.stat !== 'pierce' || canPierce) && (entry.stat !== 'flee' || allowFlee));
-  const affixes: GearAffix[] = [];
+  const picks: SlotAffixPick[] = [];
   const skillTargets = skillLevelAffixRules === 1 ? gearSkillLevelTargets(itemId, quality) : [];
 
   for (const position of slots) {
@@ -90,17 +100,15 @@ export function rollSlotDropAffixes(
     if (version === 2 && !pool.length) pool = eligible(primary);
     const entry = weightedPick(pool, rng, itemId, position);
     if (entry.stat === SKILL_LEVEL_AFFIX && entry.skill) {
-      affixes.push({ stat: entry.stat, value: 1, skill: entry.skill });
+      picks.push({ stat: entry.stat, skill: entry.skill });
       continue;
     }
-    const value = getSlotDropAffixValue(entry.stat, tier);
-    if (value === undefined) throw new Error(`未定義部位詞綴數值 ${entry.stat}。`);
     used.add(effectKey(entry));
-    affixes.push({ stat: entry.stat, value });
+    picks.push({ stat: entry.stat });
   }
   if (version === 2 && quality >= RarityIndex.Legendary) {
     if (item.slot === GearSlotKind.Weapon || item.slot === GearSlotKind.Acc) {
-      affixes.push({ stat: BASIC_ATTACK_SKILL_ID, value: getBasicAttackAffixValue(tier) });
+      picks.push({ stat: BASIC_ATTACK_SKILL_ID });
     } else {
       const combined = new Map<AffixStatKey, WeightedAffix>();
       for (const entry of eligible([...slot.third, ...slot.fourth])) {
@@ -108,10 +116,64 @@ export function rollSlotDropAffixes(
       }
       const pool = combined.size ? [...combined.values()] : eligible(primary);
       const entry = weightedPick(pool, rng, itemId, 5);
-      const value = getSlotDropAffixValue(entry.stat, tier);
-      if (value === undefined) throw new Error(`未定義部位詞綴數值 ${entry.stat}。`);
-      affixes.push({ stat: entry.stat, value });
+      picks.push({ stat: entry.stat });
     }
   }
-  return affixes;
+  return picks;
+}
+
+/**
+ * 產生同品質的一般掉落詞綴（舊制數值）。
+ * 選欄與舊版完全相同，數值以部位詞綴的固定值乘裝備階級。
+ */
+export function rollSlotDropAffixes(
+  itemId: number,
+  quality: RarityIndex,
+  tier: ItemTier,
+  rng: () => number,
+  skillLevelAffixRules?: 1,
+  version: 1 | 2 = 1,
+): GearAffix[] {
+  return pickSlotAffixes(itemId, quality, tier, rng, skillLevelAffixRules, version).map((pick) => {
+    if (pick.stat === SKILL_LEVEL_AFFIX && pick.skill) {
+      return { stat: pick.stat, value: 1, skill: pick.skill };
+    }
+    // 傳說的普攻額外詞綴沿用原作數值，不屬於部位詞綴表。
+    if (pick.stat === BASIC_ATTACK_SKILL_ID) {
+      return { stat: pick.stat, value: getBasicAttackAffixValue(tier) };
+    }
+    const value = getSlotDropAffixValue(pick.stat, tier);
+    if (value === undefined) throw new Error(`未定義部位詞綴數值 ${pick.stat}。`);
+    return { stat: pick.stat, value };
+  });
+}
+
+/**
+ * 產生同品質的一般掉落詞綴（新制 T1～T7 數值）。
+ * 選欄序列與舊制一致；每個詞綴另外擲一次階級（下限由品質決定、上限由裝備等級決定）與一次數值。
+ * 指定的技能有效等級詞綴不受階級影響，維持固定 +1。
+ */
+export function rollTieredSlotAffixes(
+  itemId: number,
+  quality: RarityIndex,
+  tier: ItemTier,
+  rng: () => number,
+  skillLevelAffixRules?: 1,
+  version: 1 | 2 = 1,
+): GearAffix[] {
+  const range = affixTierRange(quality, tier);
+  const picks = pickSlotAffixes(itemId, quality, tier, rng, skillLevelAffixRules, version);
+  return picks.map((pick) => {
+    if (pick.stat === SKILL_LEVEL_AFFIX && pick.skill) {
+      return { stat: pick.stat, value: 1, skill: pick.skill };
+    }
+    // 普攻額外詞綴沿用原作數值，不參與 T1～T7 擲骰（不多耗亂數）。
+    if (pick.stat === BASIC_ATTACK_SKILL_ID) {
+      return { stat: pick.stat, value: getBasicAttackAffixValue(tier) };
+    }
+    const affixTier = rollAffixTier(range.floor, range.cap, rng);
+    const value = rollAffixTierValue(pick.stat, affixTier, rng) ?? getSlotDropAffixValue(pick.stat, tier);
+    if (value === undefined) throw new Error(`未定義部位詞綴數值 ${pick.stat}。`);
+    return { stat: pick.stat, value, tier: affixTier };
+  });
 }

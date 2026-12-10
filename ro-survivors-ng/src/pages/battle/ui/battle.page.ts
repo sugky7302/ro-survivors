@@ -809,6 +809,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         deityCombatRules: replay.deityCombatRules === 1,
         bossLootRules: replay.bossLootRules === 1,
         affixPoolRules: replay.affixPoolRules === 1 || replay.affixPoolRules === 2 ? replay.affixPoolRules : false,
+        affixTierRules: replay.affixTierRules === 1,
         skillLevelAffixRules: replay.skillLevelAffixRules === 1,
         affixLoadout: replay.affixLoadout,
         zeroDamageSkillRules: replay.zeroDamageSkillRules === 1,
@@ -2445,6 +2446,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         ...battleRewards(summary, this.story?.finished ? summary.stageId : undefined),
         settleId: this.runSettleId,
         ...(this.state?.affixPoolRules && { affixPoolRules: this.state.affixPoolRules }),
+        ...(this.state?.affixTierRules && { affixTierRules: 1 as const }),
         storyChoice: this.rewardChoice,
         cheated: !!summary.cheat,
       }, !this.story);

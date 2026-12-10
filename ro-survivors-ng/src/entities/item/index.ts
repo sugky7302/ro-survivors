@@ -180,7 +180,13 @@ export { RUNES, RUNE_WORDS, type RuneEffects, type RuneId, type RuneWord } from 
 export { WIND_FEATHER_SKILLS, activeRuneWord, collectRuneEffects, equippedRuneWords, isRuneId,
   matchRuneWord, possibleRuneWords, type RuneWordSelection, type WindFeatherSkill } from './model/runes.rules';
 
-export { rollSlotDropAffixes } from './model/affix-slots.rules';
+export {
+  pickSlotAffixes, rollSlotDropAffixes, rollTieredSlotAffixes, type SlotAffixPick,
+} from './model/affix-slots.rules';
+export {
+  AFFIX_TIER_COUNT, AFFIX_TIER_DATA, affixTierBands, affixTierCap, affixTierFloor, affixTierRange,
+  affixTierUnit, affixTierWeight, hasAffixTierBand, rollAffixTier, rollAffixTierValue, type AffixTier,
+} from './model/affix-tiers';
 export {
   readGearSkillLevelAffix, type SkillLevelTarget,
 } from './model/skill-level-affix.rules';

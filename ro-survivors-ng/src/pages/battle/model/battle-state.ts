@@ -950,6 +950,8 @@ export type BattleEvent =
       readonly tier?: number;
       readonly affixes?: GearInstance['affixes'];
       readonly affixPoolRules?: 1 | 2;
+      /** 本局一般掉落使用 T1～T7 詞綴階級；`false` 代表舊續玩或舊重播。 */
+      readonly affixTierRules?: boolean;
     }
   | { readonly type: 'combo_tier'; readonly tier: number; readonly count: number }
   | { readonly type: 'revive'; readonly x: number; readonly y: number; readonly revivesLeft: number }
@@ -1012,6 +1014,8 @@ export interface BattleState {
   readonly bossLootRules?: true;
   /** 本局使用部位詞綴。未設定時沿用舊池。 */
   readonly affixPoolRules?: 1 | 2;
+  /** 本局一般掉落使用 T1～T7 詞綴階級；舊續玩與舊重播為 false。 */
+  readonly affixTierRules?: true;
   /** 本局使用有效等級詞綴。 */
   readonly skillLevelAffixRules?: true;
   /** 本局讓原作 0 傷害技能不套用退回傷害。舊快照與舊重播省略。 */
@@ -1130,6 +1134,7 @@ export interface BattleInitConfig {
   readonly bossLootRules?: boolean;
   /** 新局預設啟用部位詞綴，續玩及重播傳入錄製版本。 */
   readonly affixPoolRules?: 1 | 2 | boolean;
+  readonly affixTierRules?: boolean;
   /** 續玩或重播可關閉未錄製的有效等級詞綴規則。 */
   readonly skillLevelAffixRules?: boolean;
   /** 續玩或重播使用錄製的入場裝備。 */

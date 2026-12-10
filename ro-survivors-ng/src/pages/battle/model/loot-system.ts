@@ -12,6 +12,7 @@ import {
   AFFIX_SLOTS_BY_RARITY,
   rollForgePilot,
   rollSlotDropAffixes,
+  rollTieredSlotAffixes,
   BASIC_ATTACK_SKILL_ID,
   SecondaryAffixStat,
   DEFENSIVE_AFFIX_POOL,
@@ -274,6 +275,8 @@ export function rollDroppedGearInstance(params: {
   readonly fixedQuality?: boolean;
   readonly affixPoolRules?: 1 | 2;
   readonly skillLevelAffixRules?: 1;
+  /** 新局使用 T1～T7 詞綴階級；舊續玩與舊重播不帶此旗標。 */
+  readonly affixTierRules?: 1;
   readonly rng: () => number;
 }): GearInstance {
   const minQuality = params.fixedQuality ? ForgeQuality.Poor : RarityIndex.Common;
@@ -287,8 +290,15 @@ export function rollDroppedGearInstance(params: {
   const itemTier: ItemTier = params.tier;
   // 舊制部位池的最低品質是普通。粗糙與普通都沒有隨機詞綴。
   const affixQuality = Math.max(RarityIndex.Common, quality) as RarityIndex;
+  // 只有九部位池（版本 2）搭配新旗標時才使用 T1～T7 詞綴階級；
+  // 版本 1 與舊旗標一律維持原數值，確保舊續玩與舊重播的亂數序列不變。
+  const tieredPool = params.affixPoolRules === 2 && params.affixTierRules === 1;
   const affixes = params.affixPoolRules
-    ? rollSlotDropAffixes(params.itemId, affixQuality, itemTier, params.rng, params.skillLevelAffixRules, params.affixPoolRules)
+    ? (tieredPool
+      ? rollTieredSlotAffixes(params.itemId, affixQuality, itemTier, params.rng,
+        params.skillLevelAffixRules, 2)
+      : rollSlotDropAffixes(params.itemId, affixQuality, itemTier, params.rng,
+        params.skillLevelAffixRules, params.affixPoolRules))
     : rollLegacyDropAffixes(params.itemId, affixQuality, itemTier, params.rng);
 
   // 舊版全裝備的傳說額外詞綴沿用普攻。新版由部位池選擇。

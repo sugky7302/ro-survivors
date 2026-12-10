@@ -562,6 +562,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private affixPoolRules: 1 | 2 | undefined = 2;
   /** 新局使用有效等級詞綴，舊局依存檔版本決定。 */
   private skillLevelAffixRules = true;
+  /** 新局一般掉落使用 T1～T7 詞綴階級；舊續玩與舊重播為 false。 */
+  private affixTierRules = true;
   /** 新局的入場裝備供續玩及重播重用。 */
   private affixLoadout?: NonNullable<RunSnapshotV1['affixLoadout']>;
   /** 是否讓原作 0 傷害技能不套用 14 點退回傷害；舊續玩與舊重播為 false。 */
@@ -578,6 +580,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
     const version = config.affixPoolRules;
     this.affixPoolRules = version === false ? undefined : version === 1 || version === true ? 1 : 2;
     this.skillLevelAffixRules = this.affixPoolRules !== undefined && config.skillLevelAffixRules !== false;
+    // 只有帶旗標的新局使用詞綴階級；舊續玩與舊重播不帶此旗標。
+    this.affixTierRules = this.affixPoolRules !== undefined && config.affixTierRules !== false;
     const locked = this.affixPoolRules ? config.affixLoadout : undefined;
     const lockedGear = locked?.gear.filter(isGearInstance);
     if (locked && lockedGear && lockedGear.length === locked.gear.length) {
@@ -1333,6 +1337,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       ...(this.deityCombatRules && { deityCombatRules: true as const }),
       ...(this.bossLootRules && { bossLootRules: true as const }),
       ...(this.affixPoolRules && { affixPoolRules: this.affixPoolRules }),
+      ...(this.affixTierRules && { affixTierRules: true as const }),
       ...(this.skillLevelAffixRules && { skillLevelAffixRules: true as const }),
       ...(this.zeroDamageSkillRules && { zeroDamageSkillRules: true as const }),
       ...(this.deadTargetMultiHitRules && { deadTargetMultiHitRules: true as const }),
@@ -2004,6 +2009,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       itemLevel: Math.max(1, this.level),
       affixPoolRules: this.affixPoolRules,
       skillLevelAffixRules: this.skillLevelAffixRules ? 1 : undefined,
+      ...(this.affixTierRules && { affixTierRules: 1 as const }),
       rng: this.rng,
     });
   }
@@ -2088,6 +2094,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         ...(this.deityCombatRules && { deityCombatRules: 1 as const }),
         ...(this.bossLootRules && { bossLootRules: 1 as const }),
         ...(this.affixPoolRules && { affixPoolRules: this.affixPoolRules, affixLoadout: this.affixLoadout }),
+        ...(this.affixTierRules && { affixTierRules: 1 as const }),
         ...(this.skillLevelAffixRules && { skillLevelAffixRules: 1 as const }),
         ...(this.zeroDamageSkillRules && { zeroDamageSkillRules: 1 as const }),
         ...(this.deadTargetMultiHitRules && { deadTargetMultiHitRules: 1 as const }),
@@ -2254,6 +2261,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       deityCombatRules: snap.deityCombatRules === 1,
       bossLootRules: snap.bossLootRules === 1,
       affixPoolRules: snap.affixPoolRules ?? false,
+      affixTierRules: snap.affixTierRules === 1,
       skillLevelAffixRules: snap.skillLevelAffixRules === 1,
       affixLoadout: snap.affixLoadout,
       zeroDamageSkillRules: snap.zeroDamageSkillRules === 1,

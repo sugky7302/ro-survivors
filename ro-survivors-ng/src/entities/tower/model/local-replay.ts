@@ -168,6 +168,7 @@ export function parseLocalTowerReplays(raw: string | null): readonly LocalTowerR
         ...(item['damagePotionRules'] === 1 ? { damagePotionRules: 1 } : {}),
         ...(item['deityCombatRules'] === 1 ? { deityCombatRules: 1 } : {}),
         ...(nonNegativeInteger(item['affixPoolRules']) ? { affixPoolRules: item['affixPoolRules'] } : {}),
+        ...(item['affixTierRules'] === 1 ? { affixTierRules: 1 } : {}),
         ...(nonNegativeInteger(item['skillLevelAffixRules']) ? { skillLevelAffixRules: item['skillLevelAffixRules'] } : {}),
         ...(item['chestRerollRules'] === 1 ? { chestRerollRules: 1 } : {}),
         ...(isLoadoutRecord(item['affixLoadout']) ? { affixLoadout: item['affixLoadout'] } : {}),

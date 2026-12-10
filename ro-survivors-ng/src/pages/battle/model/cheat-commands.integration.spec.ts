@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { normalizeAccountStash } from '@entities/account-stash';
 import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities/character';
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
-import { ForgeQuality, getCardSlotCount, rollSlotDropAffixes } from '@entities/item';
+import { ForgeQuality, getCardSlotCount, rollSlotDropAffixes, rollTieredSlotAffixes } from '@entities/item';
 import { decodeRunSnapshot, encodeRunSnapshot } from '@entities/run-session';
 import { parseCheatCommand } from '@features/cheat-commands';
 import { createBattleSimulator } from './battle-simulator';
@@ -54,7 +54,8 @@ it.each([
   for (const item of gear) {
     expect(item).toMatchObject({
       itemId, quality, tier: 1, ilvl: 1, refine: 0, affixPoolRules: 2,
-      affixes: rollSlotDropAffixes(itemId, quality, 1, config.rng, 1, 2),
+      // 新局帶 affixTierRules，/item 走 T1～T7 詞綴階級。
+      affixes: rollTieredSlotAffixes(itemId, quality, 1, config.rng, 1, 2),
       cards: Array.from({ length: getCardSlotCount(itemId, quality) }, () => null),
     });
     expect(item.affixes?.length).toBeGreaterThan(0);

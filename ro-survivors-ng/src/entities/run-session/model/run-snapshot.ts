@@ -84,6 +84,8 @@ export interface RunSnapshotV1 {
   readonly soulCharge?: number;
   /** 1 = 首領裝備機率上限 90%。舊快照省略時沿用原作的高難度飽和規則。 */
   readonly bossLootRules?: 1;
+  /** 本局一般掉落使用 T1～T7 詞綴階級。舊快照省略時沿用舊數值規則。 */
+  readonly affixTierRules?: 1;
   /** 一般裝備使用依部位加權的詞綴池。 */
   readonly affixPoolRules?: 1 | 2;
   /** 1 表示支援有效等級詞綴的掉落和結算。 */
@@ -200,6 +202,7 @@ export function isRunSnapshotV1(value: unknown, isStage: (id: string) => boolean
   if (value['chestRerollRules'] !== undefined && value['chestRerollRules'] !== 1) return false;
   if (value['affixLoadout'] !== undefined && !isLoadoutRecord(value['affixLoadout'])) return false;
   if (value['bossLootRules'] !== undefined && value['bossLootRules'] !== 1) return false;
+  if (value['affixTierRules'] !== undefined && value['affixTierRules'] !== 1) return false;
   if (value['zeroDamageSkillRules'] !== undefined && value['zeroDamageSkillRules'] !== 1) return false;
   if (value['deadTargetMultiHitRules'] !== undefined && value['deadTargetMultiHitRules'] !== 1) return false;
   if (value['meatPickupRules'] !== undefined && value['meatPickupRules'] !== 1) return false;
