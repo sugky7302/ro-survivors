@@ -172,3 +172,4 @@ export interface ManifestCardMeta {
 | 2026-12-08 | 修正冰箭術和火箭術落下貼圖太大、歪斜的問題。 | 依原作落下高度、朝向、大小與錨點。 | [8907dd2](https://github.com/sugky7302/ro-survivors/commit/8907dd28770100b987e81fed36b6c87767a305c7) | 已完成 |
 | 2026-12-08 | 補上聖靈召喚及同類投射物的命中特效和命中聲。 | 依原作補上命中分支。 | [725c79d](https://github.com/sugky7302/ro-survivors/commit/725c79d6046ae32e35fb6e37c28ab2644193d7ad) | 已完成 |
 | 2026-12-08 | 補上火狩環繞火球、灼燒命中特效及音效。 | 依原作用 fx_sight 火球與灼燒素材。 | [e5d4626](https://github.com/sugky7302/ro-survivors/commit/e5d46267d98679500e7459fdd354e6eff443d9f9) | 已完成 |
+| 2026-12-10 | 保留擴充關卡的既有素材來源。 | 擴充地圖及迷宮森林、獸人村既有的六個怪物精靈優先使用改寫版的擴充素材。同名索引不會改變來源。 | 待提交 | 第 400 批 |

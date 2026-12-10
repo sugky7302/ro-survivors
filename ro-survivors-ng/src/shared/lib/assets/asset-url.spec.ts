@@ -10,11 +10,14 @@ import {
   resolveManifestIconUrl,
   resolveManifestItemArtUrl,
   resolveManifestItemIconUrl,
+  resolveManifestMapUrl,
+  resolveManifestSpritePath,
   resolveRunItemIconUrl,
   resolveStageBannerUrl,
   type AssetManifest,
 } from './index';
 
+/** 提供可加上衝突項目的最小素材索引。 */
 function createSampleManifest(): AssetManifest {
   return {
     sprites: { poring: 'sprites/poring.json' },
@@ -95,6 +98,29 @@ describe('assets/asset-url', () => {
     expect(resolveManifestCardImageUrl(manifest, 4324)).toBe('assets/../expansion/cards/4324.png');
     expect(resolveManifestCardImageUrl(manifest, 999999)).toBeNull();
     expect(resolveManifestBgmUrl(manifest, 'prontera')).toBe('assets/bgm/prontera.mp3');
+  });
+
+  it('共用索引加入同名素材後仍載入改寫版的擴充地圖及精靈', () => {
+    const manifest = {
+      ...createSampleManifest(),
+      maps: {
+        prontera_plaza: 'maps/prontera_plaza/map.json',
+        gef_fild10: 'maps/gef_fild10/map.json',
+        prt_maze02: 'maps/prt_maze02/map.json',
+      },
+      sprites: {
+        isis: 'sprites/pyramid/isis.json',
+        orc_baby: 'sprites/orc_village/orc_baby.json',
+        side_winder: 'sprites/labyrinth/side_winder.json',
+      },
+    };
+    expect(resolveManifestMapUrl(manifest, 'gef_fild10')).toBe('assets/../expansion/maps/gef_fild10/map.json');
+    expect(resolveManifestMapUrl(manifest, 'prt_maze02')).toBe('assets/../expansion/maps/prt_maze02/map.json');
+    expect(resolveManifestMapUrl(manifest, 'prontera_plaza')).toBe('assets/maps/prontera_plaza/map.json');
+    expect(resolveManifestSpritePath(manifest, 'orc_baby')).toBe('../expansion/sprites/orc_baby.json');
+    expect(resolveManifestSpritePath(manifest, 'side_winder')).toBe('../expansion/sprites/side_winder.json');
+    expect(resolveManifestSpritePath(manifest, 'isis')).toBe('sprites/pyramid/isis.json');
+    expect(resolveManifestSpritePath(manifest, 'orc_zombie')).toBe('../expansion/sprites/orc_zombie.json');
   });
 
   it('計算創角可用服裝色盤列、染料合法性與髮型排序', () => {

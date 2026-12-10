@@ -20,16 +20,18 @@ const expansionStageBannerPaths: ReadonlyMap<string, string> = new Map([
   ['deep_tide_rift', 'stages/byalan.jpg'],
 ]);
 const expansionSpriteIds = new Set([
-  'isis', 'mummy', 'ancient_mummy', 'matyr', 'verit', 'minorous', 'side_winder',
-  'baphomet_jr', 'hunter_fly', 'killer_mantis',
-  'orc_baby', 'orc_archer', 'orc_zombie',
+  'isis', 'mummy', 'ancient_mummy', 'matyr', 'verit', 'minorous', 'orc_zombie',
   'cookie', 'christmas_goblin', 'myst_case', 'cruiser', 'siroma', 'gazeti', 'ice_titan',
   'baby_hatii', 'hatii', 'stormy_knight',
 ]);
+const expansionSpriteOverrides = new Set([
+  'side_winder', 'baphomet_jr', 'hunter_fly', 'killer_mantis', 'orc_baby', 'orc_archer',
+]);
 const expansionCardIds = new Set([4071, 4116, 4126, 4188, 4318, 4324, 4340, 4375]);
 
-/** 取得精靈描述檔路徑，讓載入器以相同目錄解析 PNG。 */
+/** 取得精靈描述檔路徑。迷宮森林與獸人村的擴充精靈保留既有圖集與動作設定。 */
 export function resolveManifestSpritePath(manifest: AssetManifest, spriteId: string): string | undefined {
+  if (expansionSpriteOverrides.has(spriteId)) return `../expansion/sprites/${spriteId}.json`;
   return manifest.sprites[spriteId]
     ?? (expansionSpriteIds.has(spriteId) ? '../expansion/sprites/' + spriteId + '.json' : undefined);
 }
@@ -130,13 +132,13 @@ export function resolveManifestFxTextureUrl(
   return path ? resolveAssetUrl(path, base) : null;
 }
 
-/** 解析 manifest 中的地圖設定檔路徑。 */
+/** 解析地圖設定檔路徑。擴充地圖使用自身的牆面、光影及地表素材。 */
 export function resolveManifestMapUrl(
   manifest: AssetManifest,
   mapId: string,
   base: string = DEFAULT_ASSET_BASE,
 ): string | null {
-  const path = manifest.maps[mapId] ?? expansionMapPaths.get(mapId);
+  const path = expansionMapPaths.get(mapId) ?? manifest.maps[mapId];
   return path ? resolveAssetUrl(path, base) : null;
 }
 
