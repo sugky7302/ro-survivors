@@ -117,12 +117,12 @@
 
 .lvl { background: #3a559ad9; }
 
-/* 卡面共用第一列的高度。操作按鈕使用獨立列，可依內容換行。 */
+/* 橫排卡面依同列最高內容伸展。操作按鈕使用獨立列，可依內容換行。 */
 #pk-cards {
   --pk-column-width: min(210px, calc((100vw - 84px) / var(--pk-scale) / var(--n) - 26px));
   display: grid;
   grid-template-columns: repeat(var(--n), minmax(0, var(--pk-column-width)));
-  grid-auto-rows: 1fr auto;
+  grid-auto-rows: auto;
   column-gap: 26px;
   max-inline-size: calc((100vw - 24px) / var(--pk-scale));
   padding: 26px 30px;
@@ -130,13 +130,13 @@
 
 /* 原作 250px 只套用於五張以上，桌面一般卡組自 300px 起。 */
 .pk-sized {
-  --pk-card-height: 300px;
+  --pk-card-min-height: 300px;
   --pk-line-margin: 8px;
 }
 
 #pk-cards.pk-sized.many {
   --pk-column-width: min(190px, calc((100vw - 60px) / var(--pk-scale) / var(--n) - 16px));
-  --pk-card-height: 250px;
+  --pk-card-min-height: 250px;
   --pk-card-padding: 22px 10px 12px;
   --pk-art-size: 68px;
   --pk-name-size: var(--fs-lg);
@@ -149,7 +149,7 @@
   --q: var(--quality-accent);
   display: grid;
   grid-row: span 2;
-  grid-template-rows: 1fr auto;
+  grid-template-rows: auto auto;
   grid-template-rows: subgrid;
   min-inline-size: 0;
 }
@@ -181,8 +181,7 @@
 }
 
 .pk-sized .pk-card {
-  block-size: var(--pk-card-height);
-  min-block-size: var(--pk-card-min-height, var(--pk-card-height));
+  min-block-size: var(--pk-card-min-height);
   padding: var(--pk-card-padding, 26px 14px 14px);
 }
 
@@ -303,15 +302,6 @@
 .pk-copy, .pk-details { display: flex; flex-direction: column; gap: var(--pk-copy-gap, 4px); }
 .pk-copy { width: 100%; min-width: 0; overflow-wrap: anywhere; }
 
-/* 尺寸受限時，只捲動效果與說明區。品名、徽章與卡片外的操作留在原位。 */
-.pk-sized .pk-copy { flex: 1; min-block-size: 0; }
-.pk-sized .pk-details {
-  min-block-size: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  margin-inline: -8px;
-  padding-inline: 8px;
-}
 .pk-title-band {
   display: flex;
   flex-wrap: wrap;
@@ -380,33 +370,31 @@
     --pk-line-padding: 6px;
   }
   #pk-cards {
-    --pk-stack-gap: 18px;
     grid-template-columns: minmax(0, 1fr);
-    /* 每組依序配置等高卡面、操作列與卡片間距。 */
-    grid-auto-rows: 1fr auto var(--pk-stack-gap);
+    row-gap: 18px;
     inline-size: min(420px, calc((100vw - 24px) / var(--pk-scale)));
-    padding: 14px 6px 6px;
+    padding: 14px 6px 24px;
   }
   #pk-cards.pk-sized {
-    --pk-card-height: auto;
     --pk-card-min-height: 0px;
     --pk-card-padding: 16px 12px 12px;
     --pk-copy-gap: 2px;
     --pk-line-margin: 4px;
   }
   #pk-cards.pk-sized.many {
-    --pk-card-height: auto;
+    --pk-card-min-height: 0px;
     --pk-card-padding: 11px 10px 7px;
-    --pk-stack-gap: 10px;
     --pk-art-size: 46px;
     --pk-icon-size: 32px;
     --pk-name-size: var(--fs-md);
     --pk-copy-gap: 0px;
     --pk-line-margin: 2px;
     --pk-line-padding: 4px;
-    padding: 8px 6px 0;
+    row-gap: 10px;
+    padding: 8px 6px 10px;
   }
-  .pk-slot { grid-row: span 3; }
+  /* 直排的每張卡和操作列共用自己的高度，避免短卡留下多餘空間。 */
+  .pk-slot { grid-row: auto; grid-template-rows: auto; }
   .pk-card { display: grid; gap: 12px; min-height: 110px; padding: 16px 12px 12px; text-align: left; }
   .pk-card:has(.pk-art) { grid-template-columns: var(--pk-art-size) minmax(0, 1fr); }
   .pk-art { margin: 0; }
@@ -433,7 +421,7 @@
     gap: 6px;
     padding-top: 8px;
   }
-  #pk-cards { --pk-stack-gap: 12px; padding-block: 10px 4px; }
+  #pk-cards { row-gap: 12px; padding-block: 10px 16px; }
   #pk-cards.pk-sized:not(.many) { --pk-card-padding: 12px 10px 8px; --pk-copy-gap: 0px; --pk-line-margin: 2px; }
   .pk-card { min-height: 0; padding: 12px 10px 8px; }
   /* 矮視窗縮小圖示並減少欄位留白，保留品質名稱的可讀性。 */
@@ -466,7 +454,6 @@
     padding: 16px 12px;
   }
   #pk-cards.pk-sized:not(.many) {
-    --pk-card-height: auto;
     --pk-card-min-height: 0px;
     --pk-card-padding: 18px 10px 10px;
     --pk-line-margin: 4px;
