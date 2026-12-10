@@ -165,6 +165,7 @@ export function parseLocalTowerReplays(raw: string | null): readonly LocalTowerR
         ...(item['stageMixPoolRules'] === 1 ? { stageMixPoolRules: 1 } : {}),
         ...(item['monsterScalingRules'] === 1 ? { monsterScalingRules: 1 } : {}),
         ...(item['projectileTargetsRules'] === 1 ? { projectileTargetsRules: 1 } : {}),
+        ...(item['skillAtomsRules'] === 1 ? { skillAtomsRules: 1 } : {}),
         ...(item['stageRampRules'] === 1 ? { stageRampRules: 1 } : {}),
         ...(item['damagePotionRules'] === 1 ? { damagePotionRules: 1 } : {}),
         ...(item['deityCombatRules'] === 1 ? { deityCombatRules: 1 } : {}),

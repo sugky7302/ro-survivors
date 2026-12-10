@@ -1,0 +1,62 @@
+import type { SkillAtom, SkillHitFlags } from '@entities/skill';
+import type { DamageNumberSeries } from './battle-state';
+
+/** 供技能執行器讀取的精簡怪物目標描述 */
+export interface SkillTargetRef {
+  readonly id: number;
+  readonly defId: string;
+  readonly x: number;
+  readonly y: number;
+  readonly radius: number;
+  readonly hp: number;
+  readonly maxHp: number;
+  readonly incomingBoltDamage?: number;
+  readonly isBoss: boolean;
+  readonly isElite: boolean;
+  readonly dead: boolean;
+}
+
+/** 釋放時凍結傷害與位置。延遲命中查詢當下目標與戰鬥狀態。 */
+export interface AtomDamageSource {
+  readonly skillId: string;
+  readonly element: string;
+  readonly rawDamage: number;
+  readonly fromX: number;
+  readonly fromY: number;
+  readonly isBasic: boolean;
+  readonly hitFlags: SkillHitFlags;
+  readonly series?: DamageNumberSeries;
+}
+
+/** 保存元素箭與聖靈在登記時選定的發射設定。 */
+export type BoltAtom = Extract<SkillAtom, { readonly type: 'Emit' }>;
+
+/** 可進入續玩排程的技能原子。所有引用均為資料或穩定實體 ID。 */
+export type SkillAtomTask =
+  | { readonly kind: 'launch'; readonly atom: BoltAtom; readonly source: AtomDamageSource;
+      target: SkillTargetRef; readonly reach: number; readonly enabledFallback: boolean;
+      readonly firstInGroup: boolean; readonly soundIndex: number }
+  | { readonly kind: 'impact'; readonly source: AtomDamageSource; readonly aim: SkillTargetRef;
+      readonly impactRange?: number; readonly reservation?: number }
+  | { readonly kind: 'pulse'; readonly source: AtomDamageSource; readonly wave: number;
+      readonly radius: number; readonly scatter?: number; readonly sound: boolean; readonly deityFinal?: true }
+  | { readonly kind: 'zoneHit'; readonly source: AtomDamageSource; readonly targetId: number };
+
+/** 原子到期時只需查目標、結算及發出呈現事件。 */
+export interface SkillAtomImpactHost {
+  rng(): number;
+  findEnemiesInRadius(x: number, y: number, radius: number): SkillTargetRef[];
+  dealDirectDamage(params: {
+    readonly targetId: number; readonly rawDamage: number; readonly skillId: string; readonly element: string;
+    readonly hitFlags: SkillHitFlags; readonly fromX: number; readonly fromY: number; readonly isBasic: boolean;
+    readonly numberSeries?: DamageNumberSeries;
+  }): void;
+  emitFx(x: number, y: number, radius: number, fx: string, durationMs: number): void;
+  emitSfx(sound: string, volume: number, limit?: number): void;
+  findEnemyById(id: number): SkillTargetRef | null;
+  trackedEnemy(id: number): SkillTargetRef | undefined;
+  reserve(id: number, amount: number): boolean;
+  release(id: number, amount: number): void;
+  schedule(delayMs: number, task: SkillAtomTask): void;
+  damageArea(source: AtomDamageSource, x: number, y: number, radius: number, sound: boolean, wave: number, deityFinal?: true): void;
+}

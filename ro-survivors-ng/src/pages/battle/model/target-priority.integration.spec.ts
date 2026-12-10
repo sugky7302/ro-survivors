@@ -11,14 +11,16 @@ import { createMulberry32 } from './deterministic-rng';
 import { createRuntimeSkillSlot, executeActiveSkill, tickSkillSlot } from './skill-executor';
 
 /** 建立固定地形與亂數的戰鬥。停用關卡生成，以控制目標順序。 */
-function setup(skills: readonly BattleTestInitialSkill[] = [], seed = 237, deadTargetMultiHitRules = true) {
+function setup(
+  skills: readonly BattleTestInitialSkill[] = [], seed = 237, deadTargetMultiHitRules = true, skillAtomsRules = true,
+) {
   const character = createCharacter({
     name: 'Target priority', job: JobId.Mage, slot: 0, look: DEFAULT_CHARACTER_LOOK, stats: initialStats(),
   }, { id: 'target-priority', createdAt: 1, characters: [] });
   const sim = new DefaultBattleSimulator();
   const { player } = sim.init({
     character, stash: normalizeAccountStash({ inventory: [] }), stageId: 'prontera',
-    difficulty: DEFAULT_DIFFICULTY, isStory: true, seed, deadTargetMultiHitRules, rng: createMulberry32(seed), testInitialSkills: skills,
+    difficulty: DEFAULT_DIFFICULTY, isStory: true, seed, deadTargetMultiHitRules, skillAtomsRules, rng: createMulberry32(seed), testInitialSkills: skills,
     mapBounds: { width: 2400, height: 2400, spawnX: 1200, spawnY: 1200, isWalkable: () => true },
   });
   /** 以角色為基準放置指定優先層的靜止怪物。 */
@@ -86,19 +88,22 @@ describe('戰鬥自動鎖定', () => {
   });
 
   it.each([
-    { rules: false, dx: 300 },
-    { rules: true, dx: 270 },
-  ])('火箭術依版本保留發射備援，套用新規則 $rules', ({ rules, dx }) => {
-    const { sim, host, spawn, player } = setup([], 237, rules);
+    { skillAtoms: false, rules: false, dx: 300 },
+    { skillAtoms: false, rules: true, dx: 270 },
+    { skillAtoms: true, rules: false, dx: 300 },
+    { skillAtoms: true, rules: true, dx: 270 },
+  ])('火箭術保留發射備援，技能原子 $skillAtoms，備援版本 $rules', ({ skillAtoms, rules, dx }) => {
+    const { sim, host, spawn, player } = setup([], 237, rules, skillAtoms);
     const staleId = spawn(265, 0);
     const stale = host.findEnemyById?.(staleId)!;
     sim['monsters'].find((monster) => monster.id === staleId)!.dead = true;
     spawn(270, 0);
     spawn(300, 0, { elite: true });
     spawn(386, 0, { tier: MonsterTier.Mvp });
-    const emitFx = vi.spyOn(host, 'emitFx');
     expect(executeActiveSkill(createRuntimeSkillSlot('firebolt', false), host, undefined, stale)).toBe(true);
-    expect(emitFx).toHaveBeenCalledWith(player.x + dx, player.y, 40, 'fx_firebolt', expect.any(Number));
+    expect(sim.drainEvents()).toContainEqual(expect.objectContaining({
+      type: 'fx', x: player.x + dx, y: player.y, radius: 40, fx: 'fx_firebolt', durationMs: expect.any(Number),
+    }));
   });
 
   it.each([true, false])('雷擊術保留有效目標，須改選時採用新規則 %s', (rules) => {

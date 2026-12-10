@@ -1,3 +1,5 @@
+import type { SkillAtomImpactHost, SkillTargetRef } from './skill-atom-types';
+export type { SkillTargetRef } from './skill-atom-types';
 import type { FalconTiming } from './falcon-timing';
 import type { BattleBossArea, BattleBossAreaFx, BattleCastVisual, BattlePlayerStats, BattleSkillModDelta, BattleSkillUpgradeEntry, DamageNumberSeries } from './battle-state';
 import type { ActiveBuffSnapshot } from './damage-pipeline';
@@ -49,21 +51,6 @@ export interface RuntimeSkillSlot {
   casts: number;
 }
 
-/** 供技能執行器讀取的精簡怪物目標描述 */
-export interface SkillTargetRef {
-  readonly id: number;
-  readonly defId: string;
-  readonly x: number;
-  readonly y: number;
-  readonly radius: number;
-  readonly hp: number;
-  readonly maxHp: number;
-  readonly incomingBoltDamage?: number;
-  readonly isBoss: boolean;
-  readonly isElite: boolean;
-  readonly dead: boolean;
-}
-
 /** 技能施放時回調給主模擬器的純動作介面（新增鉤子均為選用，維持向後相容） */
 export interface SkillExecutionHost {
   readonly playerX: number;
@@ -91,6 +78,8 @@ export interface SkillExecutionHost {
   readonly deadTargetMultiHitRules?: boolean;
   /** 新局：投射物的目標數是同時瞄準的不同敵人數（原作 `Gt.fire`）；缺少或為 false 時沿用單一瞄準方向。 */
   readonly projectileTargetsRules?: boolean;
+  /** 新局提供可續玩的原子排程介面。 */
+  readonly skillAtoms?: SkillAtomImpactHost;
   readonly rng: () => number;
 
   /** 先篩選玩家射程，再依優先層級選目標。同層選較近者。 */

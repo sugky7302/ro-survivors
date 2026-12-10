@@ -997,6 +997,8 @@ export interface BattleState {
   readonly monsterScalingRules?: true;
   /** 本局投射物目標數為同時瞄準的不同敵人數（原作 `Gt.fire`）。舊快照和舊重播省略。 */
   readonly projectileTargetsRules?: true;
+  /** 目前場次啟用技能原子程式。 */
+  readonly skillAtomsRules?: true;
   /** 啟用逐關爬升、原作取整及最終 MVP 登場規則。 */
   readonly stageRampRules?: true;
   /** 場次使用新版傷害藥水倍率，供錄製重播保存。 */
@@ -1124,6 +1126,8 @@ export interface BattleInitConfig {
   readonly monsterScalingRules?: boolean;
   /** 新局：投射物目標數＝同時瞄準的不同敵人數；舊續玩與舊重播為 false。 */
   readonly projectileTargetsRules?: boolean;
+  /** 缺省的新局啟用原子，續玩及重播由各自版本指定。 */
+  readonly skillAtomsRules?: boolean;
   /** 啟用逐關爬升、原作取整及最終 MVP 登場規則。 */
   readonly stageRampRules?: boolean;
   /** 輸出 `char_exp` 除錯事件（作弊局一律輸出）。 */

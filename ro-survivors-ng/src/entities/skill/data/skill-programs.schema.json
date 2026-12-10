@@ -1,0 +1,550 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "$source": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "type": "number",
+      "const": 1
+    },
+    "programs": {
+      "minItems": 1,
+      "maxItems": 5,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "firebolt",
+              "thunderstorm",
+              "soul_strike",
+              "blessing",
+              "summon_flora"
+            ]
+          },
+          "revision": {
+            "type": "number",
+            "const": 1
+          },
+          "root": {
+            "$ref": "#/$defs/__schema0"
+          }
+        },
+        "required": [
+          "id",
+          "revision",
+          "root"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "$schema",
+    "$source",
+    "schemaVersion",
+    "programs"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "__schema0": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "Sequence",
+                "Parallel"
+              ]
+            },
+            "children": {
+              "minItems": 1,
+              "maxItems": 16,
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/__schema0"
+              }
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "children"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+            },
+            "type": {
+              "type": "string",
+              "const": "Repeat"
+            },
+            "count": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 128
+                },
+                {
+                  "type": "string",
+                  "const": "effectiveCount"
+                }
+              ]
+            },
+            "child": {
+              "$ref": "#/$defs/__schema0"
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "count",
+            "child"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+                },
+                "type": {
+                  "type": "string",
+                  "const": "Emit"
+                },
+                "target": {
+                  "type": "string",
+                  "enum": [
+                    "nearest",
+                    "random"
+                  ]
+                },
+                "flightMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "gapMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "fx": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+                },
+                "fallback": {
+                  "type": "object",
+                  "properties": {
+                    "launchRange": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "impactRange": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "reserve": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  },
+                  "required": [
+                    "launchRange",
+                    "impactRange",
+                    "reserve"
+                  ],
+                  "additionalProperties": false
+                },
+                "launchSounds": {
+                  "minItems": 1,
+                  "maxItems": 16,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+                  }
+                },
+                "soundVolume": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "soundLimit": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "target",
+                "flightMs",
+                "gapMs",
+                "fx"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+                },
+                "type": {
+                  "type": "string",
+                  "const": "ResolveArea"
+                }
+              },
+              "required": [
+                "id",
+                "type"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+                },
+                "type": {
+                  "type": "string",
+                  "const": "Pulse"
+                },
+                "firstMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "gapMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "area": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "Area"
+                    },
+                    "order": {
+                      "type": "string",
+                      "const": "field"
+                    },
+                    "damage": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+                        },
+                        "type": {
+                          "type": "string",
+                          "const": "Damage"
+                        },
+                        "scale": {
+                          "type": "number",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "type",
+                        "scale"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "sound": {
+                      "type": "string",
+                      "enum": [
+                        "thunderstormImpact"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "type",
+                    "order",
+                    "damage"
+                  ],
+                  "additionalProperties": false
+                },
+                "deityScatter": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "firstMs",
+                "gapMs",
+                "area",
+                "deityScatter"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+                },
+                "type": {
+                  "type": "string",
+                  "const": "RequireEnemy"
+                },
+                "range": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "range"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+                },
+                "type": {
+                  "type": "string",
+                  "const": "ApplyStatus"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "blessing",
+                    "haste",
+                    "regen"
+                  ]
+                },
+                "value": {
+                  "type": "string",
+                  "enum": [
+                    "blessingDamage",
+                    "blessHaste",
+                    "clementia"
+                  ]
+                },
+                "baseMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "status",
+                "value",
+                "baseMs"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+                },
+                "type": {
+                  "type": "string",
+                  "const": "Summon"
+                },
+                "radius": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "xSpread": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "ySpread": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "baseMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "firstTickMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "tickMs": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "targetDelayMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "damage": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "fx": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "radius",
+                "xSpread",
+                "ySpread",
+                "baseMs",
+                "firstTickMs",
+                "tickMs",
+                "targetDelayMs",
+                "damage",
+                "fx"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+                },
+                "type": {
+                  "type": "string",
+                  "const": "Visual"
+                },
+                "fx": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+                },
+                "radius": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    {
+                      "type": "string",
+                      "const": "area"
+                    }
+                  ]
+                },
+                "durationMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "fx",
+                "radius",
+                "durationMs"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+                },
+                "type": {
+                  "type": "string",
+                  "const": "Sound"
+                },
+                "sound": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+                },
+                "volume": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "limit": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "sound",
+                "volume"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+                },
+                "type": {
+                  "type": "string",
+                  "const": "CastCue"
+                }
+              },
+              "required": [
+                "id",
+                "type"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

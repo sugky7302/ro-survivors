@@ -1,3 +1,6 @@
+import { getSkillProgram } from '@entities/skill';
+import { executeSkillAtoms } from './skill-atom-executor';
+import { elementBoltTargetDelay, findBoltFallback, findNearestBoltReplacement } from './skill-bolt-targets';
 import { BLITZ_DEADLY_FLIGHT, BLITZ_DIVE_INTERVAL_MS, DETECTING_FLIGHT, blitzFlight } from './falcon-timing';
 /**
  * 全 199 技能執行與升級引擎（179 個 Ae/Ye/Ct/YT 技能＋20 個武器普攻）。
@@ -170,19 +173,6 @@ const ELEMENT_BOLT_BURST_GAP_MS = 100;
 
 /** 雷暴 STR 在第 12 格（60 fps）首次觸地。 */
 const THUNDERSTORM_FIRST_HIT_MS = 200;
-
-/** 依施放序號、目標 ID 和首發順序錯開不同目標。每個目標的多發共用偏移，維持 100 ms 間距。 */
-function elementBoltTargetDelay(castIndex: number, targetId: number, index: number, targetCount: number): number {
-  if (index === 0) return 0;
-  const maxDelay = 200;
-  const spacing = Math.min(50, maxDelay / (targetCount - 1));
-  const base = index * spacing;
-  const jitter = Math.min(15, Math.max(0, spacing - 1000 / 60), maxDelay - base);
-  // 整數雜湊讓相同施放可重現，且不推進戰鬥亂數。
-  const seed = Math.imul(castIndex + 1, 0x9e3779b1) ^ Math.imul(index, 0x85ebca6b) ^ targetId;
-  const hash = Math.imul(seed ^ (seed >>> 16), 0x45d9f3b);
-  return base + jitter * ((hash ^ (hash >>> 16)) >>> 0) / 0x100000000;
-}
 
 /** 原作 kt 在飛行期間尋找替代目標的範圍。 */
 const ELEMENT_BOLT_FALLBACK_RANGE = 180;
@@ -2130,39 +2120,6 @@ function findStrongestTarget(host: SkillExecutionHost, reach: number): SkillTarg
     .sort((a, b) => compareTargetPriority(a, b) || b.hp - a.hp)[0];
 }
 
-/** 備援目標須在原落點的搜尋範圍及施放射程內。同層選離原落點最近者。 */
-function findBoltFallback(
-  host: SkillExecutionHost, point: SkillTargetRef, radius: number, reach: number,
-): SkillTargetRef | undefined {
-  let best: SkillTargetRef | undefined;
-  let bestDistance = Infinity;
-  for (const enemy of host.findEnemiesInRadius(point.x, point.y, radius)) {
-    if (enemy.dead || Math.hypot(enemy.x - host.playerX, enemy.y - host.playerY) > reach) continue;
-    const distance = (point.x - enemy.x) ** 2 + (point.y - enemy.y) ** 2;
-    if (distance > radius ** 2 || (best && (compareTargetPriority(enemy, best) || distance - bestDistance) >= 0)) continue;
-    best = enemy;
-    bestDistance = distance;
-  }
-  return best;
-}
-
-/** 元素箭以落點為中心選最近的活敵。預留傷害只影響發射時的選擇。 */
-function findNearestBoltReplacement(
-  host: SkillExecutionHost, point: SkillTargetRef, radius: number, needsOpenHp: boolean,
-): SkillTargetRef | undefined {
-  let closest: SkillTargetRef | undefined;
-  let closestDistSq = radius ** 2;
-  for (const enemy of host.findEnemiesInRadius(point.x, point.y, radius)) {
-    if (enemy.dead || enemy.id === point.id || (needsOpenHp && (enemy.incomingBoltDamage ?? 0) >= enemy.hp)) continue;
-    const distanceSq = (point.x - enemy.x) ** 2 + (point.y - enemy.y) ** 2;
-    if (distanceSq < closestDistSq) {
-      closest = enemy;
-      closestDistSq = distanceSq;
-    }
-  }
-  return closest;
-}
-
 /** 將條件傷害與治療效果放在實際事件邊界。延後發動的事件共用當次施放的數值。 */
 function withForgeSkillEvents(
   host: SkillExecutionHost, spec: ActiveSkillSpec, eff: ReturnType<typeof computeEffectiveSkillMod>,
@@ -2344,6 +2301,21 @@ export function executeActiveSkill(
     if (!host.secondJobSkillRules) return false;
     const radius = scaledSkillArea(spec.radius ?? 0, host, eff.areaFactor);
     return executeSecondJobSkill(spec, host, slot, rawDamage, hitFlags, radius, eff.durationFactor, groundCast);
+  }
+
+  const impacts = host.skillAtoms;
+  const program = impacts && getSkillProgram(spec.id);
+  if (program && impacts) {
+    const rank = upgrades?.rank ?? slot.level;
+    return executeSkillAtoms(program, {
+      spec, slot, host, impacts, rawDamage, hitFlags, targetOverride, deityRank,
+      area: spec.type === SkillType.Aoe ? planSkillArea(spec, host, eff, deityRank, groundCast?.area) : undefined,
+      areaFactor: eff.areaFactor, durationFactor: eff.durationFactor, damageFactor: eff.dmgFactor,
+      countBonus: eff.countBonus, burst: skillBurstCount(spec, rank),
+      reach: directSkillReach(spec, host, baseValue('range') ?? spec.range, eff.reachFactor),
+      blessingDamage: getEffectVal(spec, 'dmg', eff.effectRank, 0.12),
+      blessHaste: queryTalentExt(host.derived, 'blessHaste'),
+    });
   }
 
   // 1. 先執行專屬技能處理器（覆蓋所有 custom onFire 與含特殊 ie() 規則之技能）
@@ -2886,7 +2858,7 @@ export function executeActiveSkill(
                 ?? (i % burst === 0 ? point : undefined);
             }
           } else if (!aim && isElementBolt) {
-            aim = findBoltFallback(host, target, ELEMENT_BOLT_FALLBACK_RANGE, reach);
+            aim = findBoltFallback(host, target, ELEMENT_BOLT_FALLBACK_RANGE, reach, host.playerX, host.playerY);
           }
           if (!aim) return;
           const releaseBolt = originalBoltRules ? host.reserveBoltDamage?.(aim.id, rawDamage * 0.9) : undefined;
@@ -2917,7 +2889,7 @@ export function executeActiveSkill(
             if (!hit && originalBoltRules) {
               hit = findNearestBoltReplacement(host, aim, ELEMENT_BOLT_IMPACT_FALLBACK_RANGE, false);
             } else if (!hit && lightningBolt) {
-              hit = findBoltFallback(host, aim, ELEMENT_BOLT_IMPACT_FALLBACK_RANGE, reach);
+              hit = findBoltFallback(host, aim, ELEMENT_BOLT_IMPACT_FALLBACK_RANGE, reach, host.playerX, host.playerY);
             }
             if (!hit) return;
             if (lightningBolt) host.emitFx(hit.x, hit.y, 40, 'fx_lightning', 300);

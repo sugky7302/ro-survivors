@@ -1,3 +1,4 @@
+import { createBattleReplayRng } from '../model/deterministic-rng';
 import { readProgressValue } from '@entities/save-game';
 import { ChatLog } from '@entities/chat-log';
 import type { CheatCommand } from '@features/cheat-commands';
@@ -166,14 +167,6 @@ const STAT_VIEW_INTERVAL_MS = 500;
 const DPS_INTERVAL_MS = 500;
 /** DPS 面板開關的本機鍵，原作 `px="ro-survivors.dps-open"`。 */
 const DPS_OPEN_KEY = 'ro-survivors.dps-open';
-
-function createDeterministicRng(seed: number): () => number {
-  let s = seed >>> 0;
-  return () => {
-    s = (Math.imul(1664525, s) + 1013904223) >>> 0;
-    return s / 4294967296;
-  };
-}
 
 /** 將目前語系的翻譯函式接給戰鬥場景（供寵物發言泡泡及多重施放提示）。 */
 export function bindBattleSceneTranslator(
@@ -738,6 +731,9 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       const projectileTargetsRules = replay
         ? replay.projectileTargetsRules === 1
         : resume && snapshot ? snapshot.projectileTargetsRules === 1 : true;
+      const skillAtomsRules = replay
+        ? replay.skillAtomsRules === 1
+        : resume && snapshot ? snapshot.skillAtomsRules === 1 : true;
       const script = resolveStageScript(stageId, expandedContent, stageMixPoolRules, monsterScalingRules, stageRampRules);
       const mapId = isStoryId(stageId) ? STORY_MAPS[stageId] : script.mapId;
       this.mapId = mapId;
@@ -804,7 +800,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         towerStartFloor: replay.startFloor,
         towerMaxFloor: replay.maxFloor,
         seed: replay.seed,
-        rng: createDeterministicRng(replay.seed),
+        rng: createBattleReplayRng(replay.seed),
         overflowRules: replay.overflowRules === 1,
         skillPoolRules: replay.skillPoolRules === 1,
         earlyExpRules: replay.earlyExpRules === 1,
@@ -824,7 +820,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         ...config,
         expandedContent,
         seed: this.recordSeed,
-        rng: createDeterministicRng(this.recordSeed),
+        rng: createBattleReplayRng(this.recordSeed),
       } : fieldBounds ? {
         ...config,
         expandedContent,
@@ -836,14 +832,14 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         seed: this.recordSeed,
       };
       this.baseInitConfig = {
-        ...baseInit, stageMixPoolRules, monsterScalingRules, stageRampRules, projectileTargetsRules,
+        ...baseInit, stageMixPoolRules, monsterScalingRules, stageRampRules, projectileTargetsRules, skillAtomsRules,
         ...(this.debugEvents && { debugEvents: true }),
       };
       this.simulator = createBattleSimulator();
       if (resume && snapshot?.runId) this.runSettleId = snapshot.runId;
       // 除錯旗標必須在 init 之前放進設定，模擬器才會輸出 char_exp 事件。
       const initConfig: BattleInitConfig = {
-        ...baseInit, stageRampRules, ...(this.debugEvents && { debugEvents: true }),
+        ...baseInit, stageRampRules, projectileTargetsRules, skillAtomsRules, ...(this.debugEvents && { debugEvents: true }),
       };
       this.state = resume && snapshot ? this.simulator.fromSnapshot(snapshot, initConfig) : this.simulator.init(initConfig);
       this.lastCheckpoint = this.state.wave.elapsedMs;
@@ -1287,7 +1283,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     const wasPlaying = this.replayPlaying();
     this.replayPlaying.set(false);
     if (clamped < this.replayTick()) {
-      this.state = simulator.init({ ...base, seed: demo.seed, rng: createDeterministicRng(demo.seed) });
+      this.state = simulator.init({ ...base, seed: demo.seed, rng: createBattleReplayRng(demo.seed) });
       this.replayTick.set(0);
       this.replayPickCursor = 0;
     }
@@ -2486,6 +2482,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
           ...(this.state?.stageMixPoolRules && { stageMixPoolRules: 1 as const }),
           ...(this.state?.monsterScalingRules && { monsterScalingRules: 1 as const }),
           ...(this.state?.projectileTargetsRules && { projectileTargetsRules: 1 as const }),
+          ...(this.state?.skillAtomsRules && { skillAtomsRules: 1 as const }),
           ...(this.state?.stageRampRules && { stageRampRules: 1 as const }),
           ...(this.state?.damagePotionRules && { damagePotionRules: 1 as const }),
           ...(this.state?.chestRerollRules && { chestRerollRules: 1 as const }),

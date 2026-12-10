@@ -1,0 +1,66 @@
+{
+  "$schema": "./skill-programs.schema.json",
+  "$source": "docs/skill-atoms/PLAN.md；skill-executor.ts 與 battle-skill-audio.ts 的相容時序",
+  "schemaVersion": 1,
+  "programs": [
+    {
+      "id": "firebolt", "revision": 1,
+      "root": {
+        "id": "fire.emit", "type": "Emit", "target": "random", "flightMs": 450, "gapMs": 100,
+        "fx": "fx_firebolt", "fallback": { "launchRange": 180, "impactRange": 450, "reserve": 0.9 },
+        "launchSounds": ["ef_firearrow", "ef_firearrow2", "ef_firearrow3"], "soundVolume": 0.35, "soundLimit": 4
+      }
+    },
+    {
+      "id": "soul_strike", "revision": 1,
+      "root": {
+        "id": "soul.emit", "type": "Emit", "target": "nearest", "flightMs": 250, "gapMs": 150,
+        "fx": "fx_soul_strike"
+      }
+    },
+    {
+      "id": "thunderstorm", "revision": 1,
+      "root": {
+        "id": "storm.cast", "type": "Sequence",
+        "children": [
+          { "id": "storm.center", "type": "ResolveArea" },
+          { "id": "storm.visual", "type": "Visual", "fx": "fx_thunderstorm", "radius": "area", "durationMs": 1000 },
+          { "id": "storm.sound", "type": "Sound", "sound": "magician_thunderstorm", "volume": 0.45, "limit": 2 },
+          { "id": "storm.pulse", "type": "Pulse", "firstMs": 200, "gapMs": 160, "deityScatter": true,
+            "area": { "id": "storm.area", "type": "Area", "order": "field", "sound": "thunderstormImpact",
+              "damage": { "id": "storm.damage", "type": "Damage", "scale": 1 } } },
+          { "id": "storm.cue", "type": "CastCue" }
+        ]
+      }
+    },
+    {
+      "id": "blessing", "revision": 1,
+      "root": {
+        "id": "bless.cast", "type": "Sequence",
+        "children": [
+          { "id": "bless.damage", "type": "ApplyStatus", "status": "blessing", "value": "blessingDamage", "baseMs": 12000 },
+          { "id": "bless.haste", "type": "ApplyStatus", "status": "haste", "value": "blessHaste", "baseMs": 12000 },
+          { "id": "bless.regen", "type": "ApplyStatus", "status": "regen", "value": "clementia", "baseMs": 12000 },
+          { "id": "bless.visual", "type": "Visual", "fx": "fx_blessing", "radius": 70, "durationMs": 600 },
+          { "id": "bless.sound", "type": "Sound", "sound": "ef_blessing", "volume": 0.5 },
+          { "id": "bless.cue", "type": "CastCue" }
+        ]
+      }
+    },
+    {
+      "id": "summon_flora", "revision": 1,
+      "root": {
+        "id": "flora.cast", "type": "Sequence",
+        "children": [
+          { "id": "flora.gate", "type": "RequireEnemy", "range": 350 },
+          { "id": "flora.repeat", "type": "Repeat", "count": "effectiveCount",
+            "child": { "id": "flora.summon", "type": "Summon", "radius": 170, "xSpread": 60, "ySpread": 45,
+              "baseMs": 14000, "firstTickMs": 400, "tickMs": 900, "targetDelayMs": 200,
+              "damage": 16, "fx": "fx_summon_flora" } },
+          { "id": "flora.sound", "type": "Sound", "sound": "ef_beginspell", "volume": 0.4 },
+          { "id": "flora.cue", "type": "CastCue" }
+        ]
+      }
+    }
+  ]
+}

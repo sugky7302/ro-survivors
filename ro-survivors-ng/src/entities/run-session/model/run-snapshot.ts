@@ -72,6 +72,10 @@ export interface RunSnapshotV1 {
   readonly monsterScalingRules?: 1;
   /** 本局投射物目標數為同時瞄準的不同敵人數（原作 `Gt.fire`）。缺少欄位時沿用單一瞄準。 */
   readonly projectileTargetsRules?: 1;
+  /** 啟用版本 1 技能程式。舊快照省略。 */
+  readonly skillAtomsRules?: 1;
+  /** 原子執行器的資料型延遲工作與續玩狀態。 */
+  readonly skillAtomState?: unknown;
   /** 有值時使用原作關卡爬升、取整及最終 MVP 登場規則。 */
   readonly stageRampRules?: 1;
   /** 本局採用新版傷害藥水倍率。缺省時保留原作倍率。 */
@@ -175,6 +179,7 @@ function isRecord(value: unknown): value is JsonRecord {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
+/** 驗證可匯入的續玩版本與必要欄位，保留舊版可選設定。 */
 export function isRunSnapshotV1(value: unknown, isStage: (id: string) => boolean = isRunStage): value is RunSnapshotV1 {
   if (!isRecord(value) || value['v'] !== 1 || typeof value['stage'] !== 'string' ||
     (!isStage(value['stage']) && !(value['stage'] === 'endless' && isRecord(value['cheat']))) || typeof value['time'] !== 'number' ||
@@ -196,6 +201,7 @@ export function isRunSnapshotV1(value: unknown, isStage: (id: string) => boolean
   if (endow !== undefined && (!isRecord(endow) ||
     !Number.isFinite(endow['remainingMs']) || !Number.isFinite(endow['value']))) return false;
   if (value['runId'] !== undefined && typeof value['runId'] !== 'string') return false;
+  if (value['skillAtomsRules'] !== undefined && value['skillAtomsRules'] !== 1) return false;
   if (value['deityCombatRules'] !== undefined && value['deityCombatRules'] !== 1) return false;
   const affixPoolRules = value['affixPoolRules'];
   if (affixPoolRules !== undefined && affixPoolRules !== 1 && affixPoolRules !== 2) return false;

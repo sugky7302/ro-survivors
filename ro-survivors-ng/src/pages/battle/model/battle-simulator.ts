@@ -1,3 +1,8 @@
+import { skillAtomSnapshotSchema } from './skill-atom-snapshot';
+import { getSkillProgram } from '@entities/skill';
+import { thunderstormImpactSound } from './battle-skill-audio';
+import { runSkillAtomTask } from './skill-atom-executor';
+import type { AtomDamageSource, SkillAtomImpactHost, SkillAtomTask } from './skill-atom-types';
 import { hasHunterFalcon } from '@entities/character';
 import type { FalconTiming } from './falcon-timing';
 /**
@@ -87,7 +92,7 @@ import { MonsterChaseNavigation } from './monster-chase-navigation';
 import { GEM_PICKUP_SFX, MONSTER_FUSE_SOUNDS, ZENY_PICKUP_SFX } from './battle-audio';
 import { battlePetView, createBattlePet, updateBattlePet, type RuntimeBattlePet } from './battle-pet';
 import { compareTargetPriority, pickRandomTargets } from './target-priority';
-import { createMulberry32, towerFloorCardSeed } from './deterministic-rng';
+import { createBattleReplayRng, createMulberry32, towerFloorCardSeed, type BattleRandom } from './deterministic-rng';
 import { BossAttackController } from './boss-attacks/controller';
 import { THRONE_FINAL_AT_MS } from './boss-attacks/goblin-throne';
 import {
@@ -366,10 +371,10 @@ interface MutableDamageEntry {
   readonly byPart: Record<string, number>;
 }
 
-interface ScheduledAction {
-  delayMs: number;
-  readonly fn: () => void;
-}
+/** 舊閉包與新原子共用排程，以保留同一步的插入次序。 */
+type ScheduledAction = { delayMs: number } & (
+  { readonly fn: () => void } | { readonly atom: SkillAtomTask }
+);
 
 /** 原作 soul_linker：在技能效果發生時觸發，包含延遲命中與神祇效果。 */
 const SKILL_EFFECT_SHAKES: Readonly<Record<string, readonly [durationMs: number, magnitude: number] | undefined>> = {
@@ -395,7 +400,7 @@ type RuntimeRunItemSlots = Map<BattleRunItemSlotId, { item: string; vals: number
 /** 管理純 TypeScript 戰鬥模擬的執行期狀態與續玩快照。 */
 export class DefaultBattleSimulator implements BattleSimulator {
   private config!: BattleInitConfig;
-  private rng = createMulberry32(0);
+  private rng: BattleRandom = createMulberry32(0);
   private seed = 0;
   private petRng: () => number = Math.random;
   private petSpeech: PetSpeechState = createPetSpeechState();
@@ -508,6 +513,33 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private zones: RuntimeZone[] = [];
   private pickups: RuntimePickup[] = [];
   private scheduled: ScheduledAction[] = [];
+  private readonly dueActions: ScheduledAction[] = [];
+  private readonly atomAreaTargets: RuntimeMonster[] = [];
+  private readonly atomHost: SkillAtomImpactHost = {
+    rng: () => this.rng(),
+    findEnemyById: (id) => this.findSkillEnemyById(id),
+    trackedEnemy: (id) => {
+      const monster = this.monstersById.get(id);
+      return monster && this.toSkillTargetRef(monster);
+    },
+    findEnemiesInRadius: (x, y, radius) => this.findEnemiesInRadius(x, y, radius),
+    dealDirectDamage: (params) => this.dealSkillDamage(params),
+    emitFx: (x, y, radius, fx, durationMs) => this.emitSkillFx(x, y, radius, fx, durationMs),
+    emitSfx: (sound, volume, limit) => this.events.push({ type: 'sfx', sound, volume,
+      ...(limit !== undefined && { limit }) }),
+    reserve: (id, amount) => {
+      const monster = this.monstersById.get(id);
+      if (!monster || monster.dead) return false;
+      this.incomingBoltDamage.set(monster, (this.incomingBoltDamage.get(monster) ?? 0) + amount);
+      return true;
+    },
+    release: (id, amount) => {
+      const monster = this.monstersById.get(id);
+      if (monster) this.releaseBoltDamage(monster, amount);
+    },
+    schedule: (delayMs, atom) => this.scheduled.push({ delayMs, atom }),
+    damageArea: (source, x, y, radius, sound, wave, deityFinal) => this.damageSkillAtomArea(source, x, y, radius, sound, wave, deityFinal),
+  };
   private readonly provokedUntil = new Map<number, number>();
   private ruwachHealUntil = 0;
   private ruwachHealCount = 0;
@@ -552,6 +584,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private monsterScalingRules = true;
   /** 新局：投射物目標數＝同時瞄準的不同敵人數（原作 `Gt.fire`）。 */
   private projectileTargetsRules = true;
+  private skillAtomsRules = true;
   private stageRampRules = true;
   /** 是否執行神祇的戰鬥效果（極寒、連鎖閃電、靈魂充能）；舊續玩與舊重播為 false。 */
   private deityCombatRules = true;
@@ -615,6 +648,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.stageMixPoolRules = config.stageMixPoolRules !== false;
     this.monsterScalingRules = config.monsterScalingRules !== false;
     this.projectileTargetsRules = config.projectileTargetsRules !== false;
+    this.skillAtomsRules = config.skillAtomsRules !== false;
     this.stageRampRules = config.stageRampRules !== false;
     this.deityCombatRules = config.deityCombatRules !== false;
     this.soulCharge = 0;
@@ -1335,6 +1369,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       ...(this.stageMixPoolRules && { stageMixPoolRules: true as const }),
       ...(this.monsterScalingRules && { monsterScalingRules: true as const }),
       ...(this.projectileTargetsRules && { projectileTargetsRules: true as const }),
+      ...(this.skillAtomsRules && { skillAtomsRules: true as const }),
       ...(this.stageRampRules && { stageRampRules: true as const }),
       ...(this.config.damagePotionRules !== false && { damagePotionRules: true as const }),
       ...(this.config.chestRerollRules !== false && { chestRerollRules: true as const }),
@@ -2065,20 +2100,19 @@ export class DefaultBattleSimulator implements BattleSimulator {
       };
     });
 
-    const pickups = this.pickups
-      .filter((p) => !p.dead)
-      .map((p) => ({
-        kind: p.kind === BattlePickupKind.Gem ? p.gemIcon ?? gemIconForValue(p.value)
-          : p.kind === BattlePickupKind.Gear ? 'loot' : p.kind === BattlePickupKind.Jewel ? 'drop' : p.kind,
-        x: p.x,
-        y: p.y,
-        value: p.value,
-        ...(pyramid ? { magnet: p.magnetizing, vacuum: p.vacuum } : {}),
-        ...(p.itemId !== undefined || p.kind === BattlePickupKind.Ball ? { ref: p.itemId ?? 0 } : {}),
-        ...(p.quality !== undefined ? { quality: p.quality } : {}),
-        ...(p.jewelKey !== undefined ? { jewel: p.jewelKey } : {}),
-        ...(p.ballIndex !== undefined ? { ball: p.ballIndex } : {}),
-      }));
+    const activePickups = this.pickups.filter((p) => !p.dead);
+    const pickups = activePickups.map((p) => ({
+      kind: p.kind === BattlePickupKind.Gem ? p.gemIcon ?? gemIconForValue(p.value)
+        : p.kind === BattlePickupKind.Gear ? 'loot' : p.kind === BattlePickupKind.Jewel ? 'drop' : p.kind,
+      x: p.x,
+      y: p.y,
+      value: p.value,
+      ...(pyramid ? { magnet: p.magnetizing, vacuum: p.vacuum } : {}),
+      ...(p.itemId !== undefined || p.kind === BattlePickupKind.Ball ? { ref: p.itemId ?? 0 } : {}),
+      ...(p.quality !== undefined ? { quality: p.quality } : {}),
+      ...(p.jewelKey !== undefined ? { jewel: p.jewelKey } : {}),
+      ...(p.ballIndex !== undefined ? { ball: p.ballIndex } : {}),
+    }));
 
     return captureRunSnapshot(
       {
@@ -2093,6 +2127,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         ...(this.stageMixPoolRules && { stageMixPoolRules: 1 as const }),
         ...(this.monsterScalingRules && { monsterScalingRules: 1 as const }),
         ...(this.projectileTargetsRules && { projectileTargetsRules: 1 as const }),
+        ...(this.skillAtomsRules && { skillAtomsRules: 1 as const, skillAtomState: this.captureSkillAtoms(activeBosses, activePickups) }),
         ...(this.stageRampRules && { stageRampRules: 1 as const }),
         ...(this.config.damagePotionRules !== false && { damagePotionRules: 1 as const }),
         ...(this.config.chestRerollRules !== false && { chestRerollRules: 1 as const }),
@@ -2232,11 +2267,85 @@ export class DefaultBattleSimulator implements BattleSimulator {
     );
   }
 
+  /** 原子快照保留等待中的工作、召喚與命中需要的場上實體。 */
+  private captureSkillAtoms(bosses: readonly RuntimeMonster[], pickups: readonly RuntimePickup[]) {
+    if (!this.skills.some((slot) => getSkillProgram(slot.id)) && !this.scheduled.some((item) => 'atom' in item)) {
+      return undefined;
+    }
+    const groups = new Map<DamageNumberSeries, number>();
+    const tasks = this.scheduled.flatMap((item) => {
+      if (!('atom' in item)) return [];
+      const series = item.atom.source.series;
+      if (series && !groups.has(series)) groups.set(series, groups.size);
+      return [{ ...item, seriesGroup: series ? groups.get(series) : undefined }];
+    });
+    return {
+      version: 1, seed: this.seed >>> 0, rng: this.rng.capture?.(),
+      elapsedMs: this.elapsedMs, hp: this.hp, exp: this.exp, nextEntityId: this.nextEntityId,
+      facingX: this.facingX, facingY: this.facingY, aimX: this.aimX, aimY: this.aimY,
+      spawnAcc: this.waveState.spawnAcc, mvpClearUntilSec: this.waveState.mvpClearUntilSec,
+      nextHordeAtSec: Number.isFinite(this.waveState.nextHordeAtSec) ? this.waveState.nextHordeAtSec : undefined,
+      tasks, bossIds: bosses.map(({ id }) => id), pickupIds: pickups.map(({ id }) => id),
+      monsters: this.monsters.filter((m) => !m.dead).map((m) => ({
+        id: m.id, defId: m.defId, x: m.x, y: m.y, hp: m.hp, maxHp: m.maxHp, bornAtSec: m.bornAtSec,
+        elite: m.elite, isT3Unit: m.isT3Unit, radius: m.radius, scale: m.scale, exp: m.exp, gemMult: m.gemMult,
+        damage: m.damage, baseDamage: m.baseDamage, speedMult: m.speedMult, hitFlashMs: m.hitFlashMs,
+        vx: m.vx, vy: m.vy, kx: m.kx, ky: m.ky, facingX: m.facingX, facingY: m.facingY,
+        mvpClearAtSec: m.mvpClearAtSec, mvpSummon: m.mvpSummon,
+        combat: { v: 1, ...capturePyramidMonster(m) },
+      })),
+      zones: this.zones.filter((zone) => zone.skillId === 'summon_flora').map((zone) => ({
+        ...zone, hitContext: undefined, trapTriggers: undefined, healPerTick: undefined, orbitAngle: undefined,
+        orbitRadius: undefined, orbitSpeed: undefined, wallSpin: undefined, sightPulse: undefined, nextSightPulseMs: undefined,
+      })),
+      player: capturePyramidPlayer(this.buffs, this.skills, this.invulnMs, this.pendingPicker?.source === 'deity'),
+    };
+  }
+
+  /** 先恢復穩定 ID，再恢復既有優先序、傷害預留及一次施放共用的浮字身分。 */
+  private restoreSkillAtoms(saved: import('zod').infer<typeof skillAtomSnapshotSchema>): void {
+    this.facingX = saved.facingX;
+    this.facingY = saved.facingY;
+    this.aimX = saved.aimX;
+    this.aimY = saved.aimY;
+    this.waveState.spawnAcc = saved.spawnAcc;
+    this.waveState.mvpClearUntilSec = saved.mvpClearUntilSec;
+    if (saved.nextHordeAtSec !== undefined) this.waveState.nextHordeAtSec = saved.nextHordeAtSec;
+    for (const { combat, ...unit } of saved.monsters) {
+      const existing = this.monstersById.get(unit.id);
+      if (existing && existing.defId !== unit.defId) continue;
+      const monster = existing ?? createRuntimeMonster({
+        ...unit, elapsedSec: unit.bornAtSec, difficulty: this.difficulty,
+        stageTier: this.waveState.script.stageTier, gemExpMult: this.waveState.script.gemExpMult,
+      });
+      if (!monster) continue;
+      Object.assign(monster, unit);
+      restorePyramidMonster(monster, combat);
+      if (!existing) this.addMonster(monster);
+    }
+    this.monsters.sort((a, b) => a.id - b.id);
+    this.zones.push(...saved.zones);
+    const groups = new Map<number, DamageNumberSeries>();
+    for (const { delayMs, atom, seriesGroup } of saved.tasks) {
+      const source = atom.source;
+      if (seriesGroup !== undefined && source.series) {
+        const previous = groups.get(seriesGroup) ?? source.series;
+        groups.set(seriesGroup, previous);
+        source.series = previous;
+      }
+      if (atom.kind === 'impact' && atom.reservation !== undefined) this.atomHost.reserve(atom.aim.id, atom.reservation);
+      this.atomHost.schedule(delayMs, atom);
+    }
+  }
+
   /** 還原本局已儲存的選項及規則版本。缺少版本時以舊規則續玩。 */
   fromSnapshot(snapshot: RunSnapshotV1, config: BattleInitConfig): BattleState {
     const restored = restoreRunSnapshot(snapshot);
     const snap = restored.snapshot;
     const pyramid = snap.stage === 'pyramid';
+    const parsedAtoms = snap.skillAtomsRules === 1 && skillAtomSnapshotSchema.safeParse(snap.skillAtomState);
+    const savedAtoms = parsedAtoms && parsedAtoms.success && Math.abs(parsedAtoms.data.elapsedMs - snap.time * 1000) < 0.501
+      ? parsedAtoms.data : undefined;
 
     const restoredDifficulty = snap.difficulty
       ? normalizeDifficulty(snap.difficulty as Partial<DifficultyConfig>)
@@ -2253,6 +2362,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       forgeSkillRules: Boolean(compatible),
       legacyStarTide: Boolean(compatible && locked.relicRuneRules !== 1),
       stageId: snap.stage,
+      ...(savedAtoms && { seed: savedAtoms.seed }),
       towerStartFloor: snap.cheat?.towerFloor ?? config.towerStartFloor,
       overflowRules: snap.overflowRules === 1,
       secondJobSkillRules: snap.secondJobSkillRules === 1,
@@ -2261,6 +2371,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       stageMixPoolRules: snap.stageMixPoolRules === 1,
       monsterScalingRules: snap.monsterScalingRules === 1,
       projectileTargetsRules: snap.projectileTargetsRules === 1,
+      skillAtomsRules: snap.skillAtomsRules === 1,
       stageRampRules: snap.stageRampRules === 1,
       damagePotionRules: snap.damagePotionRules === 1,
       chestRerollRules: snap.chestRerollRules === 1,
@@ -2285,13 +2396,15 @@ export class DefaultBattleSimulator implements BattleSimulator {
       this.endless.score = snap.cheat.towerScore ?? 0;
       this.endless.highestClearedFloor = snap.cheat.towerHighest ?? 0;
     }
-    this.elapsedMs = Math.max(0, snap.time * 1000);
+    this.elapsedMs = savedAtoms?.elapsedMs ?? Math.max(0, snap.time * 1000);
+    if (savedAtoms?.rng) this.rng = savedAtoms.rng.mode === 'lcg'
+      ? createBattleReplayRng(savedAtoms.rng.state) : createMulberry32(savedAtoms.rng.state);
     const endow = snap.endowQuake;
     if (this.secondJobSkillRules && endow && endow.remainingMs > 0 && endow.value > 0) {
       this.addOrRefreshBuff(SECOND_JOB_SKILLS.endowQuake.skill.id, endow.value, endow.remainingMs);
     }
     this.level = Math.max(1, snap.level ?? 1);
-    this.exp = Math.max(0, snap.exp ?? 0);
+    this.exp = Math.max(0, savedAtoms && Math.floor(savedAtoms.exp) === snap.exp ? savedAtoms.exp : snap.exp ?? 0);
     this.expNext = snap.expNext ?? expRequiredForLevel(this.level, this.config.earlyExpRules);
     this.pendingLevelUps = Math.max(0, snap.pendingLevelUps ?? 0);
     this.autoSelectSkills = snap.autoPick === 1;
@@ -2385,6 +2498,11 @@ export class DefaultBattleSimulator implements BattleSimulator {
     }
 
     const pyramidPlayer = pyramid ? restorePyramidPlayer(snap.pyramidPlayer, this.skills) : undefined;
+    if (savedAtoms && !pyramidPlayer) {
+      const caster = restorePyramidPlayer(savedAtoms.player, this.skills);
+      this.buffs = caster.buffs;
+      this.invulnMs = caster.shieldMs;
+    }
     if (pyramidPlayer) {
       this.buffs = pyramidPlayer.buffs;
       this.invulnMs = pyramidPlayer.shieldMs;
@@ -2476,6 +2594,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
     const reachable = pyramid && isWalkable
       ? connectedWalkablePoints(isWalkable, width, height, this.playerX, this.playerY) : undefined;
     const restoredBosses: (RuntimeMonster | undefined)[] = [];
+    const bossIds = savedAtoms?.bossIds.length === snap.bosses.length ? savedAtoms.bossIds : [];
+    const pickupIds = savedAtoms?.pickupIds.length === snap.pickups.length ? savedAtoms.pickupIds : [];
+    if (savedAtoms) this.nextEntityId = savedAtoms.nextEntityId;
     for (const [index, b] of snap.bosses.entries()) {
       const defId = typeof b['id'] === 'string' ? b['id'] : null;
       if (!defId) continue;
@@ -2483,7 +2604,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       const y = typeof b['y'] === 'number' && Number.isFinite(b['y']) ? b['y'] : this.playerY;
       const position = reachable ? nearestWalkablePoint(reachable, width, height, x, y) : { x, y };
       const boss = createRuntimeMonster({
-        id: this.nextEntityId++,
+        id: bossIds[index] ?? this.nextEntityId++,
         defId,
         stats: this.waveState.script.bosses.find(({ id }) => id === defId)?.stats,
         ...position,
@@ -2524,7 +2645,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       }
     }
 
-    for (const p of snap.pickups) {
+    for (const [index, p] of snap.pickups.entries()) {
       const rawKind = p['kind'];
       const gemIcon = isGemIcon(rawKind) ? rawKind : undefined;
       const kind = gemIcon ? 'gem' : rawKind === 'loot' ? 'gear' : rawKind === 'drop' ? 'jewel' : rawKind;
@@ -2535,7 +2656,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       const jewel = p['jewel'] ?? p['jewelKey'];
       const ball = p['ball'] ?? p['ballIndex'];
       this.pickups.push({
-        id: this.nextEntityId++,
+        id: pickupIds[index] ?? this.nextEntityId++,
         kind: kind as RuntimePickup['kind'],
         x: typeof p['x'] === 'number' ? p['x'] : this.playerX,
         y: typeof p['y'] === 'number' ? p['y'] : this.playerY,
@@ -2558,7 +2679,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
     // 重算屬性並還原 HP
     this.recomputeStats(false);
-    this.hp = Math.max(1, Math.min(this.stats.maxHp, snap.hp ?? this.stats.maxHp));
+    this.hp = Math.max(1, Math.min(this.stats.maxHp, savedAtoms && Math.round(savedAtoms.hp) === snap.hp ? savedAtoms.hp : snap.hp ?? this.stats.maxHp));
+    if (savedAtoms) this.restoreSkillAtoms(savedAtoms);
 
     // 擴充模式：還原玩家異常狀態、硬控免疫倒數與天地樹果釀觸發狀態
     this.playerStatuses = [];
@@ -3020,18 +3142,23 @@ export class DefaultBattleSimulator implements BattleSimulator {
     }
   }
 
+  /** 先篩出本步到期項目。工作新增的排程最早在下一步執行。 */
   private flushScheduledActions(dtMs: number): void {
-    const due: Array<() => void> = [];
+    const due = this.dueActions;
     let write = 0;
     for (let i = 0; i < this.scheduled.length; i++) {
       const item = this.scheduled[i]!;
       item.delayMs -= dtMs;
       // 60 Hz 的分數步長不得把 250 ms 之類的整步延遲推遲一格。
-      if (item.delayMs <= 1e-6) due.push(item.fn);
+      if (item.delayMs <= 1e-6) due.push(item);
       else this.scheduled[write++] = item;
     }
     this.scheduled.length = write;
-    for (const fn of due) fn();
+    for (const item of due) {
+      if ('atom' in item) runSkillAtomTask(item.atom, this.atomHost);
+      else item.fn();
+    }
+    due.length = 0;
   }
 
   /** 依角色狀態與輸入投影位移，點地移動至多前進到目前路徑點。 */
@@ -3140,6 +3267,86 @@ export class DefaultBattleSimulator implements BattleSimulator {
     }
   }
 
+  /** 依場上順序結算脈衝，重用候選緩衝。傷害可能產生新實體，不納入已開始的波次。 */
+  private damageSkillAtomArea(
+    source: AtomDamageSource, x: number, y: number, radius: number, sound: boolean, wave: number, deityFinal?: true,
+  ): void {
+    const targets = this.atomAreaTargets;
+    for (const monster of this.monsters) {
+      const reach = radius + monster.radius;
+      const dx = monster.x - x;
+      const dy = monster.y - y;
+      if (dx * dx + dy * dy <= reach * reach && this.canTargetMonster(monster)) targets.push(monster);
+    }
+    if (sound && targets.length > 0) {
+      const impact = thunderstormImpactSound(wave);
+      this.atomHost.emitSfx(impact.sound, impact.volume, impact.limit);
+    }
+    if (targets.length === 0) return;
+    const hit = { monster: targets[0]!, rawDamage: source.rawDamage, skillId: source.skillId,
+      isBasic: source.isBasic, element: source.element, hitFlags: source.hitFlags,
+      numberSeries: source.series, fromX: x, fromY: y, part: deityFinal ? 'Lord of Vermilion' : undefined };
+    for (const monster of targets) {
+      hit.monster = monster;
+      this.damageMonsterWithPipeline(hit);
+    }
+    targets.length = 0;
+  }
+
+  /** 依實體 ID 查詢可被當前技能命中的活怪。 */
+  private findSkillEnemyById(id: number): SkillTargetRef | null {
+    const monster = this.monstersById.get(id);
+    return monster && this.canTargetMonster(monster) ? this.toSkillTargetRef(monster) : null;
+  }
+
+  /** 釋放該發元素箭的估計傷害，其他發仍保留自己的額度。 */
+  private releaseBoltDamage(monster: RuntimeMonster, amount: number): void {
+    const remaining = (this.incomingBoltDamage.get(monster) ?? 0) - amount;
+    if (remaining > 0.000001) this.incomingBoltDamage.set(monster, remaining);
+    else this.incomingBoltDamage.delete(monster);
+  }
+
+  /** 由技能共用傷害流程結算命中。已不可受擊的目標略過。 */
+  private dealSkillDamage(params: Parameters<SkillExecutionHost['dealDirectDamage']>[0]): void {
+    const target = this.monstersById.get(params.targetId);
+    if (!target || !this.canTargetMonster(target)) return;
+    if (params.finalDamage) {
+      if (params.hitFlags) this.applyDeityStatus(target.id, params.skillId, params.hitFlags, params.fromX, params.fromY);
+      this.applyRawDamageToMonster(target, Math.max(1, Math.round(params.rawDamage)), false,
+        params.skillId, params.element, undefined, params.part);
+      return;
+    }
+    this.damageMonsterWithPipeline({
+      monster: target,
+      rawDamage: params.rawDamage,
+      skillId: params.skillId,
+      part: params.part,
+      numberSeries: params.numberSeries,
+      feedbackDelayMs: params.feedbackDelayMs,
+      hitContext: params.hitContext,
+      isBasic: params.isBasic,
+      element: params.element,
+      hitFlags: params.hitFlags,
+      fromX: params.fromX,
+      fromY: params.fromY,
+    });
+  }
+
+  /** 將新舊技能特效交給相同的視覺事件及震動規則。 */
+  private emitSkillFx(
+    x: number, y: number, radius: number, fx: string, durationMs: number | undefined, target?: SkillPoint,
+  ): void {
+    this.events.push({
+      type: 'fx', x, y, radius, fx, durationMs,
+      ...(target && { targetX: target.x, targetY: target.y }),
+    });
+    if (fx === 'fx_bash_slam') this.events.push({
+      type: 'boss_area_fx', area: { kind: 'circle', x, y, radius }, style: 'charge',
+    });
+    const shake = SKILL_EFFECT_SHAKES[fx];
+    if (shake) this.emitShake(...shake);
+  }
+
   /** 建立技能執行所需的戰鬥動作，並將音效送入同一場戰鬥的事件佇列。 */
   private buildSkillHost(buffs: ActiveBuffSnapshot): SkillExecutionHost {
     return {
@@ -3160,6 +3367,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       zeroDamageSkillRules: this.zeroDamageSkillRules,
       deadTargetMultiHitRules: this.deadTargetMultiHitRules,
       projectileTargetsRules: this.projectileTargetsRules,
+      skillAtoms: this.skillAtomsRules ? this.atomHost : undefined,
       rng: this.rng,
       secondJobSkillRules: this.secondJobSkillRules,
       sharedSkillUpgrades: (slot) => sharedSkillUpgrades(slot, this.skills, this.derived),
@@ -3196,10 +3404,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       elapsedMs: this.elapsedMs,
       readBuff: (id) => this.buffs.find((buff) => buff.id === id)?.value ?? 0,
       spendBuff: (id) => this.spendBuff(id),
-      findEnemyById: (id) => {
-        const monster = this.monstersById.get(id);
-        return monster && this.canTargetMonster(monster) ? this.toSkillTargetRef(monster) : null;
-      },
+      findEnemyById: (id) => this.findSkillEnemyById(id),
       trackEnemy: (id) => {
         const monster = this.monstersById.get(id);
         return monster ? () => this.toSkillTargetRef(monster) : undefined;
@@ -3208,11 +3413,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         const monster = this.monstersById.get(id);
         if (!monster || monster.dead) return undefined;
         this.incomingBoltDamage.set(monster, (this.incomingBoltDamage.get(monster) ?? 0) + amount);
-        return () => {
-          const remaining = (this.incomingBoltDamage.get(monster) ?? 0) - amount;
-          if (remaining > 0.000001) this.incomingBoltDamage.set(monster, remaining);
-          else this.incomingBoltDamage.delete(monster);
-        };
+        return () => this.releaseBoltDamage(monster, amount);
       },
       echoDamageNumber: (series, targetId) => this.events.push({ type: 'damage_number_echo', series, targetId }),
       findNearestEnemy: (maxRange) => this.findNearestEnemy(maxRange),
@@ -3221,30 +3422,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       findRandomEnemies: (count, maxRange) => this.findRandomEnemies(count, maxRange),
       launchFalcon: (target, timing) => this.launchFalcon(target, timing),
 
-      dealDirectDamage: (params) => {
-        const target = this.monstersById.get(params.targetId);
-        if (!target || !this.canTargetMonster(target)) return;
-        if (params.finalDamage) {
-          if (params.hitFlags) this.applyDeityStatus(target.id, params.skillId, params.hitFlags, params.fromX, params.fromY);
-          this.applyRawDamageToMonster(target, Math.max(1, Math.round(params.rawDamage)), false,
-            params.skillId, params.element, undefined, params.part);
-          return;
-        }
-        this.damageMonsterWithPipeline({
-          monster: target,
-          rawDamage: params.rawDamage,
-          skillId: params.skillId,
-          part: params.part,
-          numberSeries: params.numberSeries,
-          feedbackDelayMs: params.feedbackDelayMs,
-          hitContext: params.hitContext,
-          isBasic: params.isBasic,
-          element: params.element,
-          hitFlags: params.hitFlags,
-          fromX: params.fromX,
-          fromY: params.fromY,
-        });
-      },
+      dealDirectDamage: (params) => this.dealSkillDamage(params),
 
       spawnProjectile: (p) => {
         const vortex = Number(p.hitFlags?.['vortex'] ?? 0);
@@ -3349,17 +3527,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         });
       },
       emitMultiCast: (count) => this.events.push({ type: 'multi_cast', count }),
-      emitFx: (x, y, radius, fx, durationMs, target) => {
-        this.events.push({
-          type: 'fx', x, y, radius, fx, durationMs,
-          ...(target && { targetX: target.x, targetY: target.y }),
-        });
-        if (fx === 'fx_bash_slam') this.events.push({
-          type: 'boss_area_fx', area: { kind: 'circle', x, y, radius }, style: 'charge',
-        });
-        const shake = SKILL_EFFECT_SHAKES[fx];
-        if (shake) this.emitShake(...shake);
-      },
+      emitFx: (x, y, radius, fx, durationMs, target) => this.emitSkillFx(x, y, radius, fx, durationMs, target),
       emitSfx: (sound, volume, limit) => {
         this.events.push({ type: 'sfx', sound, volume, ...(limit !== undefined && { limit }) });
       },
@@ -3930,8 +4098,15 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private removeDeadMonsters(): void {
     let kept = 0;
     for (const monster of this.monsters) {
-      if (monster.dead) this.monstersById.delete(monster.id);
-      else this.monsters[kept++] = monster;
+      if (monster.dead) {
+        // 待發射的元素箭保留原目標最後的位置，供下一步尋找備援。
+        if (this.skillAtomsRules) for (const item of this.scheduled) {
+          if ('atom' in item && item.atom.kind === 'launch' && item.atom.target.id === monster.id) {
+            item.atom.target = this.toSkillTargetRef(monster);
+          }
+        }
+        this.monstersById.delete(monster.id);
+      } else this.monsters[kept++] = monster;
     }
     this.monsters.length = kept;
   }
@@ -4945,7 +5120,11 @@ export class DefaultBattleSimulator implements BattleSimulator {
         target = monster;
         nearest = distance;
       }
-      if (target) {
+      if (target && this.skillAtomsRules && zone.skillId === 'summon_flora') {
+        this.atomHost.schedule(zone.nearestTargetDelayMs, { kind: 'zoneHit', targetId: target.id,
+          source: { skillId: zone.skillId, rawDamage: zone.rawDamagePerTick, element: zone.element,
+            isBasic: false, fromX: zone.x, fromY: zone.y, hitFlags: zone.hitFlags ?? {} } });
+      } else if (target) {
         this.scheduled.push({ delayMs: zone.nearestTargetDelayMs, fn: () => {
           if (this.canTargetMonster(target)) this.damageWithZone(zone, target);
         } });
