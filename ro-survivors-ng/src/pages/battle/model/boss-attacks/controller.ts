@@ -172,7 +172,7 @@ const groundChargeMs = 280;
 const noPhases: readonly BossTreePhase[] = [];
 
 /** 按場次規則版本選用已發布的首領樹。 */
-function registeredTree(id: string, rules: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11, endless: boolean, fieldStageId?: string): RegisteredBossTree | undefined {
+function registeredTree(id: string, rules: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12, endless: boolean, fieldStageId?: string): RegisteredBossTree | undefined {
   if (!rules || endless) return undefined;
   const cached = registeredTrees.get(id);
   const definition = cached?.definition ?? bossTreeDefinition(id);
@@ -347,7 +347,7 @@ export class BossAttackController {
   private rng = createMulberry32(0);
   private nextWarning = 1;
   private nextHandle = 1;
-  private treeRules: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 = 0;
+  private treeRules: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 = 0;
   private treeFrame?: TreeFrame;
   private readonly readyTreeAttacks = new Uint8Array(16);
   private readonly treeHost: BossTreeHost;
@@ -379,14 +379,14 @@ export class BossAttackController {
   private inkVision?: { readonly source: RuntimeMonster; readonly until: number };
 
   /** 開始新局；省略版本時用原控制器。 */
-  reset(seed: number, rules: boolean | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 = false): void {
+  reset(seed: number, rules: boolean | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 = false): void {
     this.brains = new WeakMap();
     this.resumedThrones = new WeakMap();
     this.seed = seed;
     this.rng = createMulberry32(seed ^ 0xb055a77a);
     this.nextWarning = 1;
     this.nextHandle = 1;
-    this.treeRules = rules === true ? 11 : rules || 0;
+    this.treeRules = rules === true ? 12 : rules || 0;
     this.treeFrame = undefined;
     this.geffen = new GeffenEncounter(sweepDash);
     this.groupReadyAt.clear();
@@ -1026,8 +1026,10 @@ export class BossAttackController {
       ) => this.emitFestivalProjectile(host, monster, from, to, radius, durationMs, height, style, spin),
       pose: (at: number) => { brain.animStart = at; },
       face: (point: Point) => facePoint(monster, point),
-      summon: (random: () => number = rng, spec = tree.summon) => {
+      summon: (random: () => number = rng, requested: MonsterSummonSpec | string | undefined = tree.summon) => {
         brain.animStart = now;
+        const spec = typeof requested === 'string' ? MONSTER_SUMMON_SPECS.find((entry) =>
+          entry.bossId === monster.defId && entry.minionId === requested) : requested;
         if (spec) summonBossMinions(monster, host, spec, random);
       },
       announce: (key: string) => host.emit({ type: 'announce', key }),
@@ -1189,6 +1191,22 @@ export class BossAttackController {
           });
           break;
         }
+        case 'bubbleWindup': {
+          const target = host.target() ?? task.fallback;
+          const origin = { x: monster.x, y: monster.y };
+          facePoint(monster, target);
+          this.warnTreeAtom(brain, tree, host, {
+            type: 'warn', at, handle: task.handle, skillKey: task.skillKey,
+            area: { kind: 'cone', ...origin, radius: task.radius,
+              halfAngle: task.halfAngle, angle: Math.atan2(target.y - origin.y, target.x - origin.x) },
+            windupMs: task.windupMs, multiplier: task.multiplier, fx: 'bubbleSpray', pose: true, spray: task.spray,
+          });
+          break;
+        }
+        case 'bubble':
+          host.emit({ type: 'boss_bubble', ...task.from, targetX: task.to.x, targetY: task.to.y,
+            radius: task.radius, durationMs: task.durationMs });
+          break;
         case 'jumpWindup': {
           const target = host.target() ?? task.fallback;
           const landing = walkableLanding(host.bounds, monster, target);
@@ -1430,6 +1448,7 @@ export class BossAttackController {
       ? executeKoboldCue(koboldCue, area, this.getKoboldRuntime(monster, brain, tree, host, task)) : true;
     if (task.fieldCue && this.impactFieldCue(monster, brain, tree, host, task)) return;
     if (task.cue) executeFestivalCue(task.cue, area, this.getFestivalRuntime(monster, brain, tree, host, task));
+    if (task.spray && area.kind === 'cone') this.enqueueTreeBubbles(tree, task, area, task.spray);
     if (task.fx === 'sword') {
       const ring = { kind: 'ring', x: area.x, y: area.y, radius: 270, innerRadius: 258 } as const;
       host.emit({ type: 'boss_area_fx', area: ring, style: 'slash', terrainOverlay: true });
@@ -1438,6 +1457,9 @@ export class BossAttackController {
     if (impact.areaFx) host.emit({ type: 'boss_area_fx', area, style: impact.areaFx, terrainOverlay: true });
     emitBossImpact(host, area, area.radius, impact);
     if (task.fireMs !== undefined) this.enqueueTreeFire(brain, tree, task, task.fireMs);
+    if ((task.fx === 'poisonFog' || task.fx === 'poisonFogLead') && area.kind === 'circle') {
+      this.enqueueTreeZone(brain, tree, task, area, 'poison', 6000, undefined, 0.3);
+    }
     if ((task.fx === 'inkCloud' || task.fx === 'inkCloudLead') && area.kind === 'circle') {
       this.enqueueTreeZone(brain, tree, task, area, 'ink', 6000, undefined, 0.3);
     }
@@ -1640,6 +1662,26 @@ export class BossAttackController {
     }
   }
 
+
+  /** 鎖定一輪泡泡的飛行參數。兩輪使用同一施放亂數。 */
+  private enqueueTreeBubbles(
+    tree: TreeBinding, task: Extract<BossAtomTask, { type: 'impact' }>,
+    area: Extract<BattleBossArea, { kind: 'cone' }>, spray: NonNullable<typeof task.spray>,
+  ): void {
+    const { handle, at } = task;
+    const rng = tree.randomByHandle.get(handle)!;
+    for (let index = 0; index < spray.bubbles; index++) {
+      const direction = area.angle + (rng() * 2 - 1) * area.halfAngle * 0.85;
+      const distance = area.radius * (0.45 + rng() * 0.55);
+      const radius = 9 + rng() * 16;
+      const durationMs = 240 + rng() * 300;
+      const from = { x: area.x + Math.cos(direction) * 24, y: area.y + Math.sin(direction) * 24 };
+      const to = { x: area.x + Math.cos(direction) * distance, y: area.y + Math.sin(direction) * distance };
+      enqueueBossAtom(tree.queue, { type: 'bubble', at: at + index / spray.bubbles * spray.durationMs,
+        handle, from, to, radius, durationMs });
+    }
+    if (spray.last) tree.randomByHandle.delete(handle);
+  }
 
   /** 依預警終點推進衝鋒。沿線塵土使用各時刻實際可抵達的位置。 */
   private impactTreeDustCharge(

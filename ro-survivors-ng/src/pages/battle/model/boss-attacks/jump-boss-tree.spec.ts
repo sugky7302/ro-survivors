@@ -22,12 +22,16 @@ const bosses = {
   deviace: { rules: 8, attacks: 3, resume: ['dash', 'repeatCharge'] },
   eddga: { rules: 8, attacks: 6, resume: ['chargeWindup', 'dashFire', 'fire', 'ember'] },
   penomena: { rules: 8, attacks: 4, resume: ['burrow', 'goldDrop'] },
+  skeleton_general: { rules: 12, attacks: 5, resume: ['dash', 'aim'] },
+  toad: { rules: 12, attacks: 4, resume: ['bubbleWindup', 'bubble', 'jump'] },
+  tarou_bite: { rules: 12, attacks: 2, resume: ['repeatDust', 'dash'] },
+  tarou_plague: { rules: 12, attacks: 2, resume: ['poison'] },
 } as const;
 /** 本批接受同種子與續玩驗收的首領。 */
 type BossId = keyof typeof bosses;
 
 /** 每步使用獨立目標。牆面情境測試落地重定位及衝鋒截斷。 */
-function run(id: BossId, seed: number, rules: false | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8, walls = false, tower = false, allowFieldOnlyAttacks = true) {
+function run(id: BossId, seed: number, rules: false | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12, walls = false, tower = false, allowFieldOnlyAttacks = true) {
   const boss = createRuntimeMonster({
     defId: id, id: 94, x: 1600, y: 1600, elapsedSec: 0, difficulty: DEFAULT_DIFFICULTY,
     stageTier: 1, gemExpMult: 1, elite: false,
@@ -104,6 +108,7 @@ function checkTrace(a: ReturnType<typeof run>, b: ReturnType<typeof run>, first:
 }
 
 const activeTasks = {
+  aim: 'aim', bubble: 'bubble', repeatDust: 'dustCharge',
   cone: 'coneWindup', repeatCharge: 'chargeWindup', dashFire: 'dashFire', ember: 'ember', goldDrop: 'goldDrop',
 } as const;
 
@@ -113,6 +118,10 @@ function activeScenario(state: BossTreeSnapshot, at: number, waiting: ReadonlySe
   if (motion && at > motion.start && at < motion.end && waiting.has(motion.kind)) return motion.kind;
   if (waiting.has('burrow') && burrow && at > burrow.start && at < burrow.start + burrow.sinkMs) return 'burrow';
   if (waiting.has('fire') && zones?.length) return 'fire';
+  if (waiting.has('poison') && zones?.some(({ style }) => style === 'poison')) return 'poison';
+  if (waiting.has('bubbleWindup') && queue.some((task) => task.type === 'impact' && task.fx === 'bubbleSpray')) {
+    return 'bubbleWindup';
+  }
   if (waiting.has('chargeWindup') && queue.some((task) => task.type === 'impact' && task.fx === 'groundCharge')) {
     return 'chargeWindup';
   }
@@ -124,7 +133,7 @@ function activeScenario(state: BossTreeSnapshot, at: number, waiting: ReadonlySe
 
 for (const id of Object.keys(bosses) as BossId[]) {
   const { rules, attacks, resume } = bosses[id];
-  const wave = rules === 4 ? 'wave396b' : rules === 6 ? 'wave396c' : 'wave396d';
+  const wave = rules === 4 ? 'wave396b' : rules === 6 ? 'wave396c' : rules === 8 ? 'wave396d' : 'wave396f';
   it(`${id} 八組同種子攻擊事件與移動狀態一致`, () => {
     const casts = new Set<string>();
     const aggregate = createHash('sha256');
@@ -172,10 +181,11 @@ for (const id of Object.keys(bosses) as BossId[]) {
   });
 }
 
-it('已遷移的十二隻首領依場次版本啟用行為樹', () => {
+it('已遷移的十六隻首領依場次版本啟用行為樹', () => {
   for (const id of Object.keys(bosses) as BossId[]) {
     for (const [version, tower] of [
       [false, false], [1, false], [2, false], [3, false], [4, false], [4, true], [5, false], [5, true], [6, false], [6, true], [7, false], [7, true], [8, false], [8, true],
+      [9, false], [10, false], [11, false], [11, true], [12, false], [12, true],
     ] as const) {
       const battle = run(id, 396, version, false, tower);
       battle.step(3000);

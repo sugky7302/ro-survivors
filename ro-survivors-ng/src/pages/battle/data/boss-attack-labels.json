@@ -177,5 +177,8 @@
   "Tajo del caudillo": "battle.bossAttack.tajoDelCaudillo",
   "Carga goblin": "battle.bossAttack.cargaGoblin",
   "Rayos en cadena": "battle.bossAttack.rayosEnCadena",
-  "Guardia real": "battle.bossAttack.guardiaReal"
+  "Guardia real": "battle.bossAttack.guardiaReal",
+  "¡A formar!": "battle.bossAttack.formRanks",
+  "¡Arqueros, a mí!": "battle.bossAttack.archersToMe",
+  "¡Ranas!": "battle.bossAttack.callFrogs"
 }

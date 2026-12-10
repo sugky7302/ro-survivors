@@ -59,6 +59,10 @@ const impacts = {
   groundCharge: {},
   waterRing,
   waterHit: { ...waterRing, fx: 'str_waterhit' },
+  bubbleSpray: { sound: 'water_spray', volume: 0.4, limit: 3 },
+  waterJump: { fx: 'str_waterhit', sound: 'water_spray', volume: 0.4, limit: 3 },
+  poisonFog: { areaFx: 'wave' },
+  poisonFogLead: waterRing,
   goldExcavate: {},
   quiet: {},
   crackerLine: { areaFx: 'blaze_line' },
@@ -168,7 +172,16 @@ export function startBossAtom(atom: BossAtom, context: BossAtomHost): boolean {
       context.pose(now);
       return true;
     case 'Summon':
-      context.summon(context.rng);
+      context.summon(context.rng, atom.minionId);
+      return true;
+    case 'BubbleSpray':
+      context.rememberRandom();
+      for (let index = 0; index < atom.count; index++) {
+        context.enqueue({ type: 'bubbleWindup', at: now + index * atom.gapMs, handle,
+          fallback: context.lockedTarget, radius: atom.radius, halfAngle: atom.halfAngle,
+          windupMs: atom.windupMs, multiplier: atom.multiplier,
+          spray: { durationMs: atom.durationMs, bubbles: atom.bubbles, last: index === atom.count - 1 } });
+      }
       return true;
     case 'FallingCircles':
       context.pose(now);
@@ -177,7 +190,8 @@ export function startBossAtom(atom: BossAtom, context: BossAtomHost): boolean {
         const offset = wave === 0 ? 0 : context.rng() * atom.spread;
         context.enqueue({ type: 'aim', handle, at: now + wave * atom.intervalMs, fallback: target,
           dx: Math.cos(angle) * offset, dy: Math.sin(angle) * offset, radius: atom.radius,
-          windupMs: atom.windupMs, multiplier: atom.multiplier, fx: atom.style });
+          windupMs: atom.windupMs, multiplier: atom.multiplier,
+          fx: atom.style === 'poisonFog' && wave === 0 ? 'poisonFogLead' : atom.style });
       }
       return true;
     case 'Cone': {
@@ -198,12 +212,14 @@ export function startBossAtom(atom: BossAtom, context: BossAtomHost): boolean {
       context.enqueue({ type: 'warn', at: now, handle, windupMs: atom.windupMs, multiplier: atom.multiplier,
         area: { kind: 'circle', x: source.x, y: source.y, radius: atom.radius }, fx: atom.style, pose: true });
       return true;
-    case 'Jump':
+    case 'Jump': {
+      const fx = atom.style === 'blaze' ? 'moonHit' : atom.style === 'water' ? 'waterJump' : atom.style;
       for (let step = 0; step < (atom.count ?? 1); step++) {
         context.enqueue({ type: 'jumpWindup', handle, at: now + step * (atom.gapMs ?? 0), fallback: target,
-          radius: atom.radius, windupMs: atom.windupMs, multiplier: atom.multiplier, fx: atom.style === 'blaze' ? 'moonHit' : atom.style });
+          radius: atom.radius, windupMs: atom.windupMs, multiplier: atom.multiplier, fx });
       }
       return true;
+    }
     case 'DustCharge':
       for (let index = 0; index < (atom.count ?? 1); index++) {
         context.enqueue({ type: 'dustCharge', handle, at: now + index * (atom.gapMs ?? 0),

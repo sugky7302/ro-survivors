@@ -365,7 +365,9 @@
                     "jelly",
                     "darkSmoke",
                     "waterRing",
-                    "waterHit"
+                    "waterHit",
+                    "dust",
+                    "poisonFog"
                   ]
                 }
               },
@@ -437,11 +439,78 @@
                 "type": {
                   "type": "string",
                   "const": "Summon"
+                },
+                "minionId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
                 }
               },
               "required": [
                 "id",
                 "type"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+                },
+                "type": {
+                  "type": "string",
+                  "const": "BubbleSpray"
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 16
+                },
+                "gapMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "durationMs": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "bubbles": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 64
+                },
+                "radius": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "halfAngle": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "windupMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "multiplier": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "count",
+                "gapMs",
+                "durationMs",
+                "bubbles",
+                "radius",
+                "halfAngle",
+                "windupMs",
+                "multiplier"
               ],
               "additionalProperties": false
             },
@@ -702,7 +771,8 @@
                     "dust",
                     "darkSmoke",
                     "blaze",
-                    "wood"
+                    "wood",
+                    "water"
                   ]
                 },
                 "count": {
@@ -1418,7 +1488,9 @@
                     "jelly",
                     "darkSmoke",
                     "waterRing",
-                    "waterHit"
+                    "waterHit",
+                    "dust",
+                    "poisonFog"
                   ]
                 }
               },
@@ -1490,11 +1562,78 @@
                 "type": {
                   "type": "string",
                   "const": "Summon"
+                },
+                "minionId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
                 }
               },
               "required": [
                 "id",
                 "type"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+                },
+                "type": {
+                  "type": "string",
+                  "const": "BubbleSpray"
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 16
+                },
+                "gapMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "durationMs": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "bubbles": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 64
+                },
+                "radius": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "halfAngle": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "windupMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "multiplier": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "count",
+                "gapMs",
+                "durationMs",
+                "bubbles",
+                "radius",
+                "halfAngle",
+                "windupMs",
+                "multiplier"
               ],
               "additionalProperties": false
             },
@@ -1755,7 +1894,8 @@
                     "dust",
                     "darkSmoke",
                     "blaze",
-                    "wood"
+                    "wood",
+                    "water"
                   ]
                 },
                 "count": {
@@ -2648,7 +2788,9 @@
                             "jelly",
                             "darkSmoke",
                             "waterRing",
-                            "waterHit"
+                            "waterHit",
+                            "dust",
+                            "poisonFog"
                           ]
                         }
                       },
@@ -2720,11 +2862,78 @@
                         "type": {
                           "type": "string",
                           "const": "Summon"
+                        },
+                        "minionId": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
                         }
                       },
                       "required": [
                         "id",
                         "type"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+                        },
+                        "type": {
+                          "type": "string",
+                          "const": "BubbleSpray"
+                        },
+                        "count": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 16
+                        },
+                        "gapMs": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "durationMs": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "bubbles": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 64
+                        },
+                        "radius": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "halfAngle": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "windupMs": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "multiplier": {
+                          "type": "number",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "type",
+                        "count",
+                        "gapMs",
+                        "durationMs",
+                        "bubbles",
+                        "radius",
+                        "halfAngle",
+                        "windupMs",
+                        "multiplier"
                       ],
                       "additionalProperties": false
                     },
@@ -2985,7 +3194,8 @@
                             "dust",
                             "darkSmoke",
                             "blaze",
-                            "wood"
+                            "wood",
+                            "water"
                           ]
                         },
                         "count": {

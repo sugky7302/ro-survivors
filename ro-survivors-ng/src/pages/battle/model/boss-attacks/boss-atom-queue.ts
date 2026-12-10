@@ -25,6 +25,7 @@ const fx = z.enum([
   'blazeCone', 'moonHit', 'emberFirst', 'emberNext', 'plainSlash', 'ringWave',
   'holy', 'jelly', 'sound', 'dust', 'silentDust', 'dustCharge', 'darkSmoke',
   'streakCharge', 'flyShadow', 'flyGust', 'eggPoison', 'shamanLead', 'shamanArea', 'shamanLine',
+  'bubbleSpray', 'waterJump', 'poisonFog', 'poisonFogLead',
   'groundCharge', 'waterRing', 'waterHit', 'goldExcavate',
   'tideWater', 'tideSweep', 'tideSurge', 'tideLordWave', 'tideLordSurge', 'tidePillar',
   'crackerLine', 'crackerGridLead', 'peach', 'peachQuiet', 'peachLine', 'peachShade',
@@ -42,8 +43,9 @@ const chargeTrail = z.discriminatedUnion('material', [
   z.strictObject({ material: z.literal('water') }),
   z.strictObject({ material: z.literal('fire'), durationMs: time.positive(), multiplier: time }),
 ]);
+const spray = z.strictObject({ durationMs: time.positive(), bubbles: handle.max(64), last: z.boolean() });
 const warning = { area: bossAtomAreaSchema, multiplier: number.nonnegative(), fx, pose: z.boolean(), fireMs: time.optional(),
-  fieldCue: fieldCueSchema.optional(),
+  fieldCue: fieldCueSchema.optional(), spray: spray.optional(),
   surfaceMs: time.optional(), center: pointSchema.optional(),
   koboldCue: koboldCueSchema.optional(), trueDamage: number.min(0).max(1).optional(),
   chargeTrail: z.strictObject({ trail: chargeTrail, last: z.boolean() }).optional(),
@@ -55,6 +57,10 @@ const blink = { fallback: pointSchema, radius: number.positive(), multiplier: ti
 const queued = z.discriminatedUnion('type', [
   z.strictObject({ ...task, type: z.literal('aim'), fallback: z.strictObject(point), dx: number, dy: number,
     radius: number.positive(), windupMs: time, multiplier: number.nonnegative(), trueDamage: time.max(1).optional(), fx: fx.optional() }),
+  z.strictObject({ ...task, type: z.literal('bubbleWindup'), fallback: pointSchema, radius: time.positive(),
+    halfAngle: time.positive(), windupMs: time, multiplier: time, spray }),
+  z.strictObject({ ...task, type: z.literal('bubble'), from: pointSchema, to: pointSchema,
+    radius: time.positive(), durationMs: time.positive() }),
   z.strictObject({ ...task, type: z.literal('jumpWindup'), fallback: pointSchema, radius: number.positive(),
     windupMs: time, multiplier: time, fx }),
   z.strictObject({ ...task, type: z.literal('dustCharge'), fallback: pointSchema, length: time.positive(),
@@ -122,7 +128,7 @@ export interface BossAtomHost {
   koboldWarn(warning: Omit<Extract<BossAtomTask, { type: 'warn' }>, 'type' | 'at' | 'handle' | 'skillKey'>): number;
   pose(at: number): void;
   face(target: Point): void;
-  summon(rng: () => number, spec?: MonsterSummonSpec): void;
+  summon(rng: () => number, spec?: MonsterSummonSpec | string): void;
   announce(key: string): void;
   effect(point: Point, radius: number, impact: Impact): void;
   nextTrace(): number;

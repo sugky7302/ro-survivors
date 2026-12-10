@@ -4540,6 +4540,425 @@
           }
         ]
       }
+    },
+    {
+      "monsterId": "skeleton_general",
+      "revision": 1,
+      "minRules": 12,
+      "scheduler": "legacy-boss-v1",
+      "attacks": [
+        {
+          "id": "slash",
+          "legacySlot": 0,
+          "announcement": "battle.bossAttack.tajoDelGeneral",
+          "lockMs": 1100,
+          "root": {
+            "id": "slash.effect",
+            "type": "Cone",
+            "radius": 240,
+            "halfAngle": 0.6,
+            "windupMs": 900,
+            "multiplier": 2.2,
+            "style": "slash"
+          }
+        },
+        {
+          "id": "charge",
+          "legacySlot": 1,
+          "announcement": "battle.bossAttack.aLaCarga",
+          "lockMs": 1480,
+          "root": {
+            "id": "charge.effect",
+            "type": "DustCharge",
+            "length": 500,
+            "width": 90,
+            "windupMs": 1000,
+            "multiplier": 2.2
+          }
+        },
+        {
+          "id": "arrow-rain",
+          "legacySlot": 2,
+          "announcement": "battle.bossAttack.arquerosDisparad",
+          "lockMs": 900,
+          "root": {
+            "id": "arrow-rain.effect",
+            "type": "FallingCircles",
+            "count": 7,
+            "radius": 60,
+            "windupMs": 1100,
+            "intervalMs": 200,
+            "spread": 170,
+            "multiplier": 1.5,
+            "style": "dust"
+          }
+        },
+        {
+          "id": "soldiers",
+          "legacySlot": 3,
+          "announcement": "battle.bossAttack.formRanks",
+          "lockMs": 800,
+          "root": {
+            "id": "soldiers.effect",
+            "type": "Summon",
+            "minionId": "skel_soldier"
+          }
+        },
+        {
+          "id": "archers",
+          "legacySlot": 4,
+          "announcement": "battle.bossAttack.archersToMe",
+          "lockMs": 800,
+          "root": {
+            "id": "archers.effect",
+            "type": "Summon",
+            "minionId": "skel_archer"
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-slash",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "slash"
+                  },
+                  {
+                    "id": "cast-charge",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "charge"
+                  },
+                  {
+                    "id": "cast-arrow-rain",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "arrow-rain"
+                  },
+                  {
+                    "id": "cast-soldiers",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "soldiers"
+                  },
+                  {
+                    "id": "cast-archers",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "archers"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "monsterId": "toad",
+      "revision": 1,
+      "minRules": 12,
+      "scheduler": "legacy-boss-v1",
+      "attacks": [
+        {
+          "id": "bubble-spray",
+          "legacySlot": 0,
+          "announcement": "battle.bossAttack.chorroDeBurbujas",
+          "lockMs": 3200,
+          "root": {
+            "id": "bubble-spray.effect",
+            "type": "BubbleSpray",
+            "count": 2,
+            "gapMs": 1350,
+            "durationMs": 750,
+            "bubbles": 26,
+            "radius": 420,
+            "halfAngle": 0.32,
+            "windupMs": 900,
+            "multiplier": 1.6
+          }
+        },
+        {
+          "id": "hop",
+          "legacySlot": 1,
+          "announcement": "battle.bossAttack.saltoDelSapo",
+          "lockMs": 2400,
+          "root": {
+            "id": "hop.effect",
+            "type": "Jump",
+            "radius": 90,
+            "windupMs": 950,
+            "multiplier": 1.9,
+            "style": "water",
+            "count": 2,
+            "gapMs": 1150
+          }
+        },
+        {
+          "id": "croak",
+          "legacySlot": 2,
+          "announcement": "battle.bossAttack.croar",
+          "lockMs": 1600,
+          "root": {
+            "id": "croak.effect",
+            "type": "Circle",
+            "radius": 185,
+            "windupMs": 1400,
+            "multiplier": 2.2,
+            "style": "sound"
+          }
+        },
+        {
+          "id": "frogs",
+          "legacySlot": 3,
+          "announcement": "battle.bossAttack.callFrogs",
+          "lockMs": 800,
+          "root": {
+            "id": "frogs.effect",
+            "type": "Summon"
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-bubble-spray",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "bubble-spray"
+                  },
+                  {
+                    "id": "cast-hop",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "hop"
+                  },
+                  {
+                    "id": "cast-croak",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "croak"
+                  },
+                  {
+                    "id": "cast-frogs",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "frogs"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "monsterId": "tarou_bite",
+      "revision": 1,
+      "minRules": 12,
+      "scheduler": "legacy-boss-v1",
+      "attacks": [
+        {
+          "id": "bite",
+          "legacySlot": 0,
+          "announcement": "battle.bossAttack.mordisco",
+          "lockMs": 900,
+          "root": {
+            "id": "bite.effect",
+            "type": "Cone",
+            "radius": 200,
+            "halfAngle": 0.5,
+            "windupMs": 700,
+            "multiplier": 1.5,
+            "style": "slash"
+          }
+        },
+        {
+          "id": "frenzied-charge",
+          "legacySlot": 1,
+          "announcement": "battle.bossAttack.carreraRabiosa",
+          "lockMs": 3080,
+          "root": {
+            "id": "frenzied-charge.effect",
+            "type": "DustCharge",
+            "length": 420,
+            "width": 80,
+            "windupMs": 800,
+            "multiplier": 1.7,
+            "count": 3,
+            "gapMs": 900
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-bite",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "bite"
+                  },
+                  {
+                    "id": "cast-frenzied-charge",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "frenzied-charge"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "monsterId": "tarou_plague",
+      "revision": 1,
+      "minRules": 12,
+      "scheduler": "legacy-boss-v1",
+      "attacks": [
+        {
+          "id": "bite",
+          "legacySlot": 0,
+          "announcement": "battle.bossAttack.mordisco",
+          "lockMs": 900,
+          "root": {
+            "id": "bite.effect",
+            "type": "Cone",
+            "radius": 200,
+            "halfAngle": 0.5,
+            "windupMs": 700,
+            "multiplier": 1.5,
+            "style": "slash"
+          }
+        },
+        {
+          "id": "sewer-plague",
+          "legacySlot": 1,
+          "announcement": "battle.bossAttack.pesteDeCloaca",
+          "lockMs": 900,
+          "root": {
+            "id": "sewer-plague.effect",
+            "type": "FallingCircles",
+            "count": 4,
+            "radius": 75,
+            "windupMs": 1000,
+            "intervalMs": 350,
+            "spread": 160,
+            "multiplier": 1.4,
+            "style": "poisonFog"
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-bite",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "bite"
+                  },
+                  {
+                    "id": "cast-sewer-plague",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "sewer-plague"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }
