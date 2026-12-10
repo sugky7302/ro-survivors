@@ -679,6 +679,472 @@
           }
         ]
       }
+    },
+    {
+      "monsterId": "eclipse",
+      "revision": 1,
+      "minRules": 4,
+      "scheduler": "legacy-boss-v1",
+      "attacks": [
+        {
+          "id": "lunar-leap",
+          "legacySlot": 0,
+          "announcement": "battle.bossAttack.saltoLunar",
+          "lockMs": 1600,
+          "root": {
+            "id": "lunar-leap.effect",
+            "type": "Jump",
+            "radius": 95,
+            "windupMs": 1300,
+            "multiplier": 2.2,
+            "style": "dust"
+          }
+        },
+        {
+          "id": "charge",
+          "legacySlot": 1,
+          "announcement": "battle.bossAttack.embestida",
+          "lockMs": 1580,
+          "root": {
+            "id": "charge.effect",
+            "type": "DustCharge",
+            "length": 420,
+            "width": 80,
+            "windupMs": 1100,
+            "multiplier": 2
+          }
+        },
+        {
+          "id": "full-moon",
+          "legacySlot": 2,
+          "announcement": "battle.bossAttack.lunaLlena",
+          "lockMs": 900,
+          "root": {
+            "id": "full-moon.effect",
+            "type": "FallingCircles",
+            "count": 5,
+            "radius": 62,
+            "windupMs": 1050,
+            "intervalMs": 350,
+            "spread": 140,
+            "multiplier": 1.6,
+            "style": "holy"
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-lunar-leap",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "lunar-leap"
+                  },
+                  {
+                    "id": "cast-charge",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "charge"
+                  },
+                  {
+                    "id": "cast-full-moon",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "full-moon"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "monsterId": "vocal",
+      "revision": 1,
+      "minRules": 4,
+      "scheduler": "legacy-boss-v1",
+      "attacks": [
+        {
+          "id": "song",
+          "legacySlot": 0,
+          "announcement": "battle.bossAttack.cantoEnsordecedor",
+          "lockMs": 1700,
+          "root": {
+            "id": "song.effect",
+            "type": "Circle",
+            "radius": 175,
+            "windupMs": 1500,
+            "multiplier": 2.2,
+            "style": "sound"
+          }
+        },
+        {
+          "id": "hops",
+          "legacySlot": 1,
+          "announcement": "battle.bossAttack.saltosDeGrillo",
+          "lockMs": 3300,
+          "root": {
+            "id": "hops.effect",
+            "type": "Jump",
+            "radius": 78,
+            "windupMs": 900,
+            "multiplier": 1.6,
+            "style": "dust",
+            "count": 3,
+            "gapMs": 1050
+          }
+        },
+        {
+          "id": "chirp",
+          "legacySlot": 2,
+          "announcement": "battle.bossAttack.chirrido",
+          "lockMs": 1300,
+          "root": {
+            "id": "chirp.effect",
+            "type": "Cone",
+            "radius": 320,
+            "halfAngle": 0.42,
+            "windupMs": 1100,
+            "multiplier": 2,
+            "style": "sound"
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-song",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "song"
+                  },
+                  {
+                    "id": "cast-hops",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "hops"
+                  },
+                  {
+                    "id": "cast-chirp",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "chirp"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "monsterId": "mastering",
+      "revision": 1,
+      "minRules": 4,
+      "scheduler": "legacy-boss-v1",
+      "attacks": [
+        {
+          "id": "bounces",
+          "legacySlot": 0,
+          "announcement": "battle.bossAttack.reboteGelatinoso",
+          "lockMs": 3500,
+          "root": {
+            "id": "bounces.effect",
+            "type": "Jump",
+            "radius": 92,
+            "windupMs": 1000,
+            "multiplier": 1.9,
+            "style": "dust",
+            "count": 3,
+            "gapMs": 1100
+          }
+        },
+        {
+          "id": "poring-rain",
+          "legacySlot": 1,
+          "announcement": "battle.bossAttack.lluviaDePorings",
+          "lockMs": 900,
+          "root": {
+            "id": "poring-rain.effect",
+            "type": "FallingCircles",
+            "count": 8,
+            "radius": 60,
+            "windupMs": 1100,
+            "intervalMs": 200,
+            "spread": 180,
+            "multiplier": 1.6,
+            "style": "jelly"
+          }
+        },
+        {
+          "id": "crush",
+          "legacySlot": 2,
+          "announcement": "battle.bossAttack.aplastamiento",
+          "lockMs": 1600,
+          "root": {
+            "id": "crush.effect",
+            "type": "Circle",
+            "radius": 160,
+            "windupMs": 1400,
+            "multiplier": 2.4,
+            "style": "dust"
+          }
+        },
+        {
+          "id": "great-leap",
+          "legacySlot": 3,
+          "announcement": "battle.bossAttack.granSalto",
+          "lockMs": 1800,
+          "root": {
+            "id": "great-leap.effect",
+            "type": "Jump",
+            "radius": 140,
+            "windupMs": 1500,
+            "multiplier": 2.8,
+            "style": "dust"
+          }
+        },
+        {
+          "id": "jelly-waves",
+          "legacySlot": 4,
+          "announcement": "battle.bossAttack.ondasDeGelatina",
+          "lockMs": 5300,
+          "root": {
+            "id": "jelly-waves.effect",
+            "type": "RingWaves",
+            "radii": [
+              160,
+              320,
+              480
+            ],
+            "windupMs": 2400,
+            "intervalMs": 1300,
+            "multiplier": 2.2
+          }
+        },
+        {
+          "id": "split",
+          "legacySlot": 5,
+          "announcement": "battle.bossAttack.splitIntoPorings",
+          "lockMs": 800,
+          "root": {
+            "id": "split.effect",
+            "type": "Summon"
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-bounces",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "bounces"
+                  },
+                  {
+                    "id": "cast-poring-rain",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "poring-rain"
+                  },
+                  {
+                    "id": "cast-crush",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "crush"
+                  },
+                  {
+                    "id": "cast-great-leap",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "great-leap"
+                  },
+                  {
+                    "id": "cast-jelly-waves",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "jelly-waves"
+                  },
+                  {
+                    "id": "cast-split",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "split"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "monsterId": "angeling",
+      "revision": 1,
+      "minRules": 4,
+      "scheduler": "legacy-boss-v1",
+      "attacks": [
+        {
+          "id": "holy-light",
+          "legacySlot": 0,
+          "announcement": "battle.bossAttack.luzSagrada",
+          "lockMs": 900,
+          "root": {
+            "id": "holy-light.effect",
+            "type": "FallingCircles",
+            "count": 4,
+            "radius": 72,
+            "windupMs": 1000,
+            "intervalMs": 600,
+            "spread": 0,
+            "multiplier": 1.8,
+            "style": "holy"
+          }
+        },
+        {
+          "id": "angel-leap",
+          "legacySlot": 1,
+          "announcement": "battle.bossAttack.saltoAngelical",
+          "lockMs": 1500,
+          "root": {
+            "id": "angel-leap.effect",
+            "type": "Jump",
+            "radius": 95,
+            "windupMs": 1200,
+            "multiplier": 2.2,
+            "style": "holy"
+          }
+        },
+        {
+          "id": "judgment",
+          "legacySlot": 2,
+          "announcement": "battle.bossAttack.juicioDelCielo",
+          "lockMs": 1700,
+          "root": {
+            "id": "judgment.effect",
+            "type": "Circle",
+            "radius": 170,
+            "windupMs": 1500,
+            "multiplier": 2.4,
+            "style": "holy"
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-holy-light",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "holy-light"
+                  },
+                  {
+                    "id": "cast-angel-leap",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "angel-leap"
+                  },
+                  {
+                    "id": "cast-judgment",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "judgment"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

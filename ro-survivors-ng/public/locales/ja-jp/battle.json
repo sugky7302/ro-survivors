@@ -1367,6 +1367,7 @@
     "charge": "魚人の突進"
   },
   "bossAttack": {
+    "splitIntoPorings": "ポリンに分裂",
     "callTheCrew": "船員召集",
     "callTheSisters": "姉妹召集",
     "schoolOfFish": "魚の群れ",

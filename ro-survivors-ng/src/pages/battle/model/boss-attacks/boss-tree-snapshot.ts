@@ -25,7 +25,10 @@ export const bossTreeSnapshotSchema = z.strictObject({
   lockedUntil: time.nonnegative(), phaseAt: time.nonnegative(),
   animStart: time.nullable(), queue: bossAtomQueueSchema,
   motionHandle: count.optional(), flightHandle: count.optional(),
-  motion: z.strictObject({ from: point, to: point, start: time, end: time, kind: z.literal('dash') }).optional(),
+  motion: z.strictObject({
+    from: point, to: point, start: time, end: time, kind: z.enum(['dash', 'jump']), jumpHeight: time.optional(),
+  }).optional(),
+  elevation: time.nonnegative().optional(),
   flight: z.strictObject({ until: time, elevation: time, opacity: time }).optional(),
   fade: z.strictObject({ start: time, durationMs: time, from: time, to: time }).optional(),
   bellLastTick: time.optional(),

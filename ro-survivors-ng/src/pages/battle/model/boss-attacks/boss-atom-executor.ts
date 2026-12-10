@@ -8,6 +8,7 @@ import { startPhaseTwoAtom } from './phase-two-atoms';
 
 const bash = { areaFx: 'slash', sound: 'ef_bash', volume: 0.4, limit: 3 } as const;
 const fire = { sound: 'ef_firehit', volume: 0.45, limit: 4 } as const;
+const coneImpact = { water: 'tail', slash: 'plainSlash', sound: 'sound' } as const;
 
 const impacts = {
   tail: { areaFx: 'wave_cone', sound: 'water_spray', volume: 0.4, limit: 3 },
@@ -24,13 +25,22 @@ const impacts = {
   emberFirst: { ...fire, areaFx: 'blaze' },
   emberNext: { areaFx: 'blaze' },
   plainSlash: { areaFx: 'slash' },
+  holy: { fx: 'str_holyhit', sound: 'magnus', volume: 0.3, limit: 3 },
+  jelly: { fx: 'fx_smoke', sound: 'water_spray', volume: 0.3, limit: 3 },
+  sound: { areaFx: 'sound', sound: 'mc_loud', volume: 0.4, limit: 2 },
+  dust: { fx: 'str_dust', sound: 'hammerfall', volume: 0.4, limit: 3 },
+  silentDust: { fx: 'str_dust' },
+  dustCharge: {},
   ringWave: { areaFx: 'wave', sound: 'waves', volume: 0.45, limit: 2, shake: { durationMs: 250, magnitude: 4 } },
 } as const satisfies Record<BossAtomFx, AreaImpact>;
 
-/** 取得預警與命中共用的效果。狐火與月步的震動依實際半徑計算。 */
+/** 取得預警與命中共用的效果。狐火、月步與塵土依實際半徑計算震動。 */
 export function bossAtomImpact(key: BossAtomFx, radius?: number): AreaImpact {
   if (radius !== undefined && (key === 'moonHit' || key === 'emberFirst')) {
     return { ...impacts[key], shake: { durationMs: 250, magnitude: Math.min(6, 2 + radius / 50) } };
+  }
+  if (radius !== undefined && key === 'dust') {
+    return { ...impacts.dust, shake: { durationMs: 200, magnitude: Math.min(7, 2 + radius / 40) } };
   }
   return impacts[key];
 }
@@ -52,7 +62,7 @@ export function startBossAtom(atom: BossAtom, context: BossAtomHost): boolean {
         const offset = wave === 0 ? 0 : context.rng() * atom.spread;
         context.enqueue({ type: 'aim', handle, at: now + wave * atom.intervalMs, fallback: target,
           dx: Math.cos(angle) * offset, dy: Math.sin(angle) * offset, radius: atom.radius,
-          windupMs: atom.windupMs, multiplier: atom.multiplier });
+          windupMs: atom.windupMs, multiplier: atom.multiplier, fx: atom.style });
       }
       return true;
     case 'Cone': {
@@ -60,9 +70,23 @@ export function startBossAtom(atom: BossAtom, context: BossAtomHost): boolean {
       context.face(target);
       context.enqueue({ type: 'warn', at: now, handle, windupMs: atom.windupMs, multiplier: atom.multiplier,
         area: { kind: 'cone', x: source.x, y: source.y, angle, halfAngle: atom.halfAngle, radius: atom.radius },
-        fx: atom.style === 'slash' ? 'plainSlash' : 'tail', pose: true });
+        fx: coneImpact[atom.style ?? 'water'], pose: true });
       return true;
     }
+    case 'Circle':
+      context.enqueue({ type: 'warn', at: now, handle, windupMs: atom.windupMs, multiplier: atom.multiplier,
+        area: { kind: 'circle', x: source.x, y: source.y, radius: atom.radius }, fx: atom.style, pose: true });
+      return true;
+    case 'Jump':
+      for (let step = 0; step < (atom.count ?? 1); step++) {
+        context.enqueue({ type: 'jumpWindup', handle, at: now + step * (atom.gapMs ?? 0), fallback: target,
+          radius: atom.radius, windupMs: atom.windupMs, multiplier: atom.multiplier, fx: atom.style });
+      }
+      return true;
+    case 'DustCharge':
+      context.enqueue({ type: 'dustCharge', handle, at: now, fallback: target,
+        length: atom.length, width: atom.width, windupMs: atom.windupMs, multiplier: atom.multiplier });
+      return true;
     case 'RingWaves':
       for (let index = 0; index < atom.radii.length; index++) {
         const area = { kind: 'ring', x: source.x, y: source.y, innerRadius: atom.radii[index - 1] ?? 0,

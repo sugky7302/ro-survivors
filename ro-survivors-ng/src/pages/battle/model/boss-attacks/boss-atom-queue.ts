@@ -9,12 +9,13 @@ const pointSchema = z.strictObject(point);
 const area = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('circle'), ...point, radius: number.positive() }),
   z.strictObject({ kind: z.literal('cone'), ...point, angle: number, halfAngle: number.positive(), radius: number.positive() }),
-  z.strictObject({ kind: z.literal('line'), ...point, angle: number, radius: number.positive(), width: number.positive() }),
+  z.strictObject({ kind: z.literal('line'), ...point, angle: number, radius: number.nonnegative(), width: number.positive() }),
   z.strictObject({ kind: z.literal('ring'), ...point, radius: number.positive(), innerRadius: number.nonnegative() }),
 ]);
 const fx = z.enum([
   'tail', 'thunder', 'surf', 'surfSecondary', 'sword', 'ghostLine', 'quietSlash', 'shadowCone', 'safe',
   'blazeCone', 'moonHit', 'emberFirst', 'emberNext', 'plainSlash', 'ringWave',
+  'holy', 'jelly', 'sound', 'dust', 'silentDust', 'dustCharge',
 ]);
 
 /** 預警及命中共用的效果識別。 */
@@ -26,7 +27,12 @@ const warning = { area, multiplier: number.nonnegative(), fx, pose: z.boolean(),
 const blink = { fallback: pointSchema, radius: number.positive(), multiplier: time, windupMs: time, last: z.boolean() };
 const queued = z.discriminatedUnion('type', [
   z.strictObject({ ...task, type: z.literal('aim'), fallback: z.strictObject(point), dx: number, dy: number,
-    radius: number.positive(), windupMs: time, multiplier: number.nonnegative() }),
+    radius: number.positive(), windupMs: time, multiplier: number.nonnegative(), fx: fx.optional() }),
+  z.strictObject({ ...task, type: z.literal('jumpWindup'), fallback: pointSchema, radius: number.positive(),
+    windupMs: time, multiplier: time, fx }),
+  z.strictObject({ ...task, type: z.literal('dustCharge'), fallback: pointSchema, length: time.positive(),
+    width: time.positive(), windupMs: time, multiplier: time }),
+  z.strictObject({ ...task, type: z.literal('dashDust'), radius: time.positive(), first: z.boolean() }),
   z.strictObject({ ...task, type: z.literal('warn'), ...warning, windupMs: time }),
   z.strictObject({ ...task, type: z.literal('impact'), ...warning, warningId: handle, windupMs: time }),
   z.strictObject({ ...task, type: z.literal('finish') }),

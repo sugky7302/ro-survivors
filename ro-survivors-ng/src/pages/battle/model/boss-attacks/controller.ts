@@ -122,7 +122,7 @@ const registeredTrees = new Map<string, RegisteredBossTree>();
 const noPhases: readonly BossTreePhase[] = [];
 
 /** 按場次規則版本選用已發布的首領樹。 */
-function registeredTree(id: string, rules: 0 | 1 | 2 | 3, endless: boolean): RegisteredBossTree | undefined {
+function registeredTree(id: string, rules: 0 | 1 | 2 | 3 | 4, endless: boolean): RegisteredBossTree | undefined {
   if (!rules || endless) return undefined;
   const cached = registeredTrees.get(id);
   if (cached) return rules >= cached.definition.minRules ? cached : undefined;
@@ -281,7 +281,7 @@ export class BossAttackController {
   private rng = createMulberry32(0);
   private nextWarning = 1;
   private nextHandle = 1;
-  private treeRules: 0 | 1 | 2 | 3 = 0;
+  private treeRules: 0 | 1 | 2 | 3 | 4 = 0;
   private treeFrame?: TreeFrame;
   private readonly readyTreeAttacks = new Uint8Array(16);
   private readonly treeHost: BossTreeHost;
@@ -310,14 +310,14 @@ export class BossAttackController {
   private inkVision?: { readonly source: RuntimeMonster; readonly until: number };
 
   /** 開始新局；省略版本時用原控制器。 */
-  reset(seed: number, rules: boolean | 1 | 2 | 3 = false): void {
+  reset(seed: number, rules: boolean | 1 | 2 | 3 | 4 = false): void {
     this.brains = new WeakMap();
     this.resumedThrones = new WeakMap();
     this.seed = seed;
     this.rng = createMulberry32(seed ^ 0xb055a77a);
     this.nextWarning = 1;
     this.nextHandle = 1;
-    this.treeRules = rules === true ? 3 : rules || 0;
+    this.treeRules = rules === true ? 4 : rules || 0;
     this.treeFrame = undefined;
     this.geffen = new GeffenEncounter(sweepDash);
     this.groupReadyAt.clear();
@@ -585,7 +585,9 @@ export class BossAttackController {
       randomByHandle: tree.randomByHandle.size ? [...tree.randomByHandle].map(([id, rng]) => [id, rng.capture!().state]) : undefined,
       zones: zones.length ? zones : undefined,
       flight: brain.flight, flightHandle: tree.flightHandle, motionHandle: tree.motionHandle,
-      motion: motion?.kind === 'dash' ? { from: motion.from, to: motion.to, start: motion.start, end: motion.end, kind: 'dash' } : undefined,
+      motion: motion && { from: motion.from, to: motion.to, start: motion.start, end: motion.end,
+        kind: motion.kind, jumpHeight: motion.jumpHeight },
+      elevation: motion?.kind === 'jump' ? brain.elevation : undefined,
     };
   }
 
@@ -612,7 +614,8 @@ export class BossAttackController {
     monster.bornAtSec = saved.born / 1000;
     Object.assign(brain, {
       readyAt: saved.readyAt, globalReadyAt: saved.globalReadyAt, lockedUntil: saved.lockedUntil,
-      animStart: saved.animStart ?? -Infinity, motion: saved.motion, flight: saved.flight, fade: saved.fade,
+      animStart: saved.animStart ?? -Infinity, motion: saved.motion, elevation: saved.elevation ?? 0,
+      flight: saved.flight, fade: saved.fade,
     });
     for (const [id, state] of saved.randomByHandle ?? []) tree.randomByHandle.set(id, createMulberry32(state));
     if (saved.zones) brain.zones.push(...saved.zones);
@@ -630,6 +633,7 @@ export class BossAttackController {
     const now = host.nowMs;
     if ((tree.queue[0]?.at ?? Infinity) <= now) this.advanceTreeAtoms(monster, brain, tree, host);
     if (monster.dead) return false;
+    if (brain.motion) advanceMotion(monster, brain, host.bounds, now);
     const scriptHolds = selector.script && this.runTreeScript(selector.script, monster, brain, host);
     if (monster.dead) return false;
     if (scriptHolds) return true;
@@ -956,12 +960,42 @@ export class BossAttackController {
           }
           this.warnTreeAtom(brain, tree, host, {
             type: 'warn', at, handle: task.handle, area, windupMs: task.windupMs, multiplier: task.multiplier,
-            fx: task.type === 'aim' ? 'thunder' : task.first ? 'emberFirst' : 'emberNext', pose: false,
+            fx: task.type === 'aim' ? task.fx ?? 'thunder' : task.first ? 'emberFirst' : 'emberNext', pose: false,
             fireMs: task.type === 'emberAim' ? task.fireMs : undefined,
             skillKey: task.skillKey,
           });
           break;
         }
+        case 'jumpWindup': {
+          const target = host.target() ?? task.fallback;
+          const landing = walkableLanding(host.bounds, monster, target);
+          const flightMs = Math.min(420, task.windupMs * 0.45);
+          const start = at + (task.windupMs - flightMs);
+          facePoint(monster, landing);
+          brain.motion = { from: { x: monster.x, y: monster.y }, to: landing, start, end: start + flightMs, kind: 'jump' };
+          tree.motionHandle = task.handle;
+          this.warnTreeAtom(brain, tree, host, {
+            type: 'warn', at, handle: task.handle, area: { kind: 'circle', ...landing, radius: task.radius },
+            windupMs: task.windupMs, multiplier: task.multiplier, fx: task.fx, pose: true, skillKey: task.skillKey,
+          });
+          break;
+        }
+        case 'dustCharge': {
+          const target = host.target() ?? task.fallback;
+          const origin = { x: monster.x, y: monster.y };
+          const angle = Math.atan2(target.y - origin.y, target.x - origin.x);
+          const distance = groundChargeDistance(host.bounds, origin, angle, task.length);
+          facePoint(monster, target);
+          this.warnTreeAtom(brain, tree, host, {
+            type: 'warn', at, handle: task.handle, area: { kind: 'line', ...origin, angle, radius: distance, width: task.width },
+            windupMs: task.windupMs, multiplier: task.multiplier, fx: 'dustCharge', pose: true, skillKey: task.skillKey,
+          });
+          break;
+        }
+        case 'dashDust':
+          emitBossImpact(host, { x: monster.x, y: monster.y }, task.radius,
+            bossAtomImpact(task.first ? 'dust' : 'silentDust', task.radius));
+          break;
         case 'warn':
           this.warnTreeAtom(brain, tree, host, task);
           break;
@@ -1050,6 +1084,10 @@ export class BossAttackController {
     if (!this.removeTreeWarning(brain, task.warningId)) return;
     const { area, at, multiplier } = task;
     if (task.pose) brain.animStart = at;
+    if (task.fx === 'dustCharge' && area.kind === 'line') {
+      this.impactTreeDustCharge(monster, brain, tree, host, area, task);
+      return;
+    }
     if (task.fx === 'sword') {
       const ring = { kind: 'ring', x: area.x, y: area.y, radius: 270, innerRadius: 258 } as const;
       host.emit({ type: 'boss_area_fx', area: ring, style: 'slash', terrainOverlay: true });
@@ -1059,6 +1097,32 @@ export class BossAttackController {
     emitBossImpact(host, area, area.radius, impact);
     if (task.fireMs !== undefined) this.enqueueTreeFire(brain, tree, task, task.fireMs);
     this.hitTreeArea(monster, host, area, multiplier, task.skillKey);
+  }
+
+  /** 依預警終點推進衝鋒。沿線塵土使用各時刻實際可抵達的位置。 */
+  private impactTreeDustCharge(
+    monster: RuntimeMonster, brain: Brain, tree: TreeBinding, host: BossAttackHost,
+    area: Extract<BattleBossArea, { kind: 'line' }>, task: Extract<BossAtomTask, { type: 'impact' }>,
+  ): void {
+    const { at, handle, multiplier } = task;
+    const { x, y, angle, radius: distance, width } = area;
+    const travelMs = 280;
+    brain.motion = {
+      from: { x, y }, to: { x: x + Math.cos(angle) * distance, y: y + Math.sin(angle) * distance },
+      start: at, end: at + travelMs, kind: 'dash',
+    };
+    tree.motionHandle = handle;
+    const count = Math.max(2, Math.round(distance / (width * 1.6)));
+    for (let i = 0; i < count; i++) {
+      enqueueBossAtom(tree.queue, { type: 'dashDust', at: at + (i + 0.5) / count * travelMs,
+        handle, radius: width / 2, first: i === 0 });
+    }
+    const target = host.target();
+    const { isWalkable, walkCells } = host.bounds;
+    if (target && multiplier > 0 && isInsideBossArea(area, target.x, target.y) &&
+        hasWalkableLine(isWalkable, x, y, target.x, target.y, walkCells)) {
+      host.hurt(monster.damage * multiplier, undefined, undefined, task.skillKey);
+    }
   }
 
   /** 產生火區並保存火區消退及每次命中的獨立時刻。 */

@@ -269,7 +269,7 @@ it('正式 RunSnapshotV1 保存封印鐘等待的守衛，版本 1 局仍使用�
   }
   expect(sealed).toBe(true);
   const saved = decodeRunSnapshot(encodeRunSnapshot(sim.toSnapshot(0)))!;
-  expect(saved.bossTreeRules).toBe(3);
+  expect(saved.bossTreeRules).toBe(4);
   expect(saved.bosses[0]?.['moonBell']).toMatchObject({ sealed: true });
   expect(saved.bosses[0]?.['bossTree']).toBeDefined();
   const resumed = createBattleSimulator();

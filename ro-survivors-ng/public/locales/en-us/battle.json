@@ -1367,6 +1367,7 @@
     "charge": "Merman Charge"
   },
   "bossAttack": {
+    "splitIntoPorings": "Split into Porings",
     "callTheCrew": "Call the Crew",
     "callTheSisters": "Call the Sisters",
     "schoolOfFish": "School of Fish",
