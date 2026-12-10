@@ -71,7 +71,7 @@ describe('widgets/blacksmith 精煉純規則', () => {
 });
 
 describe('方案 C 鐵匠結算', () => {
-  it('失敗僅消耗材料與 Zeny。第八次必定成功，重開保留相同候選', () => {
+  it('遺物 +15 的第八次嘗試必定成功，並保留原有詞綴與鑲嵌', () => {
     const gear = {
       uid: 'shield', itemId: 2104, refine: 14, quality: ForgeQuality.Artifact,
       cards: [4001], jewels: ['red:1'],
@@ -98,16 +98,12 @@ describe('方案 C 鐵匠結算', () => {
     expect(promoted).toMatchObject({ success: true, newRefine: 15 });
     const reopened = normalizeAccountStash(JSON.parse(JSON.stringify(promoted.stash)));
     const preview = getBlacksmithRefinePreview(reopened.inventory[0]!, reopened)!;
-    expect(preview.forge?.state).toMatchObject({ failures: 0, pending: { level: 15 } });
-    expect(preview.forge?.state.pending?.choices).toEqual(readForgeState(promoted.stash.inventory[0]!)?.pending?.choices);
-    expect(performLocalRefine(char, reopened, gear.uid).stash).toBe(reopened);
-    expect(settleForgeAffix(reopened, gear.uid, 14, 1)).toBeUndefined();
-    const settled = settleForgeAffix(reopened, gear.uid, 15, 1)!;
-    expect(readForgeState(settled.inventory[0]!)?.pending).toBeUndefined();
-    expect(settled.inventory[0]).toMatchObject({ cards: gear.cards, jewels: gear.jewels, quality: ForgeQuality.Heirloom });
-    expect(settled.kafra).toBe(1000);
-    expect(settled.materials).toEqual({ 7619: 8 });
-    expect(settleForgeAffix(settled, gear.uid, 15, 1)).toBeUndefined();
+    expect(preview.forge?.state).toMatchObject({ failures: 0, rolls: gear.forge.rolls });
+    expect(preview.forge?.state.pending).toBeUndefined();
+    expect(reopened.inventory[0]).toMatchObject({ cards: gear.cards, jewels: gear.jewels, quality: ForgeQuality.Artifact });
+    expect(reopened.kafra).toBe(1000);
+    expect(reopened.materials).toEqual({ 7619: 8 });
+    expect(settleForgeAffix(reopened, gear.uid, 15, 1)).toBeUndefined();
   });
 
   it('以三枚同種一般礦與 50 卡普拉點數 合成濃縮礦', () => {

@@ -2978,8 +2978,7 @@
       "rare": "稀有",
       "epic": "史詩",
       "legendary": "傳說",
-      "artifact": "神兵",
-      "heirloom": "傳家寶"
+      "artifact": "遺物"
     },
     "skillElement": "{element}屬性技能傷害 +{percent}%",
     "skillSummon": "召喚物主動攻擊傷害 +{percent}%",
@@ -3033,7 +3032,7 @@
     "tcc789ee03b9d": "史詩",
     "t15f9148c7de1": "傳說",
     "t9d61bdabc0ab": "傳說",
-    "t00d9420243a8": "聖物",
+    "t00d9420243a8": "遺物",
     "t6c06f562fa21": "力量",
     "taee21f66adc8": "敏捷",
     "tfda2f872edeb": "體質",

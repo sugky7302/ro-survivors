@@ -1,0 +1,87 @@
+/**
+ * 深色模式主題權杖對比檢查（使用者 2026-12-10 回報「按鈕看不出來」）。
+ * 直接讀取 `src/shared/styles/tokens.css`，解析 `light-dark(淺色, 深色)` 的兩個值，
+ * 依 WCAG 2.1 相對亮度公式驗證按鈕底色、邊框與文字，並確認淺色值沒有被改動。
+ */
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const css = readFileSync(path.join(root, 'src/shared/styles/tokens.css'), 'utf8');
+
+/** 取得權杖的淺色與深色值；只支援 `light-dark(#hex, #hex)` 形式。 */
+function token(name) {
+  const match = new RegExp(`${name}:\\s*light-dark\\(([^,]+),\\s*([^)]+)\\)`).exec(css);
+  assert.ok(match, `找不到權杖 ${name} 的 light-dark 值`);
+  return { light: match[1].trim(), dark: match[2].trim() };
+}
+
+/** 依 WCAG 2.1 計算相對亮度。 */
+function luminance(color) {
+  const hex = color.replace('#', '');
+  const parts = hex.length === 3 ? hex.split('').map((c) => c + c) : [hex.slice(0, 2), hex.slice(2, 4), hex.slice(4, 6)];
+  return 0.2126 * channel(parts[0]) + 0.7152 * channel(parts[1]) + 0.0722 * channel(parts[2]);
+}
+
+/** 單一色版的線性化。 */
+function channel(pair) {
+  const value = parseInt(pair, 16) / 255;
+  return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+}
+
+/** 兩個顏色的對比倍率。 */
+function contrast(a, b) {
+  const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (high + 0.05) / (low + 0.05);
+}
+
+const panel = token('--ro-panel').dark;
+const panel2 = token('--ro-panel-2').dark;
+
+test('一般按鈕的邊框對面板達 WCAG 非文字對比 3:1', () => {
+  assert.ok(contrast(token('--ro-btn-border').dark, panel) >= 3, '邊框對面板對比不足');
+  assert.ok(contrast(token('--ro-btn-border').dark, panel2) >= 3, '邊框對次面板對比不足');
+});
+
+test('一般按鈕底色比面板亮一階', () => {
+  const face = token('--ro-btn-face-bottom').dark;
+  assert.ok(luminance(face) > luminance(panel), '按鈕底色沒有比面板亮');
+  assert.ok(contrast(face, panel) >= 1.5, '按鈕底色與面板差異過小');
+});
+
+test('一般按鈕的文字對底色達 4.5:1', () => {
+  const ink = token('--ro-btn-ink').dark;
+  assert.ok(contrast(ink, token('--ro-btn-face-top').dark) >= 4.5);
+  assert.ok(contrast(ink, token('--ro-btn-face-bottom').dark) >= 4.5);
+});
+
+test('hover 與停用狀態在深色模式下都能與一般按鈕區分', () => {
+  const face = token('--ro-btn-face-bottom').dark;
+  assert.ok(luminance(token('--ro-btn-hover-bottom').dark) > luminance(face), 'hover 沒有更亮');
+  assert.ok(luminance(token('--ro-btn-disabled-bottom').dark) < luminance(face), '停用沒有更暗');
+  assert.ok(contrast(token('--ro-btn-disabled-ink').dark, token('--ro-btn-disabled-top').dark) >= 4.5);
+});
+
+test('主要按鈕以強調色填滿，白字對比達 4.5:1', () => {
+  for (const name of ['--ro-btn-primary-top', '--ro-btn-primary-mid', '--ro-btn-primary-bottom']) {
+    assert.ok(contrast('#ffffff', token(name).dark) >= 4.5, `${name} 的白字對比不足`);
+  }
+  assert.ok(contrast(token('--ro-btn-primary-border').dark, panel) >= 3, '主要按鈕與面板的界線不明顯');
+});
+
+test('膠囊與頁籤在深色模式同樣可辨識', () => {
+  assert.ok(contrast(token('--ro-chip-border').dark, panel) >= 3);
+  assert.ok(contrast(token('--ro-chip-ink').dark, token('--ro-chip-face').dark) >= 4.5);
+});
+
+test('淺色模式的按鈕權杖維持原本外觀', () => {
+  assert.equal(token('--ro-btn-face-top').light, '#ffffff');
+  assert.equal(token('--ro-btn-face-bottom').light, '#e2e8f7');
+  assert.equal(token('--ro-btn-ink').light, '#2a3a6a');
+  assert.equal(token('--ro-btn-border').light, '#a3b2db');
+  assert.equal(token('--ro-btn-primary-top').light, '#a6c2f7');
+  assert.equal(token('--ro-btn-primary-bottom').light, '#4d6fbf');
+});

@@ -126,10 +126,10 @@ ro-expedition-window {
     justify-self: start;
     width: fit-content;
     padding: 2px 8px;
-    border: 1px solid var(--ro-line);
+    border: 1px solid var(--ro-chip-border);
     border-radius: 9px;
-    background: light-dark(#f6f9ff, var(--ro-surface));
-    color: var(--ro-blue-3);
+    background: var(--ro-chip-face);
+    color: var(--ro-chip-ink);
     font-size: var(--fs-xs);
     font-weight: 800;
   }

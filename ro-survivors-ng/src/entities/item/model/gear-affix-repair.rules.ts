@@ -8,8 +8,8 @@ import {
   isPrimaryAffixStat,
   isSecondaryAffixStat,
 } from './equipment.rules';
-import { FORGE_FIXED_STATS, FORGE_QUALITIES } from './forge.data';
-import { forgeAffixAt, forgeQualityAt, readForgeState } from './forge.rules';
+import { FORGE_FIXED_STATS } from './forge.data';
+import { forgeAffixAt, forgeRuleAt, readForgeState } from './forge.rules';
 import { BASIC_ATTACK_SKILL_ID, SKILL_AFFIX_DAMAGE_RANGE } from './rarity';
 import { LegacyAffixStat, type GearAffix, type GearInstance, type ItemTier } from './types';
 
@@ -51,8 +51,8 @@ export function repairZeroGearAffixes<G extends SavedGear>(gear: G): G {
 
   const tier = getEffectiveItemTier(gear);
   const forge = readForgeState(gear);
-  const quality = forge && forgeQualityAt(forge.startQuality, gear.refine ?? 0);
-  const fixedCount = quality === undefined ? 0 : FORGE_QUALITIES[quality].fixed;
+  const rule = forge && forgeRuleAt(forge, gear.refine ?? 0);
+  const fixedCount = rule?.fixed ?? 0;
   const rolls = forge?.rolls.slice();
   let repaired = false;
   let rollsChanged = false;
@@ -62,13 +62,13 @@ export function repairZeroGearAffixes<G extends SavedGear>(gear: G): G {
     let minimum: number | undefined;
     const rollIndex = index - fixedCount;
     const roll = rolls?.[rollIndex];
-    if (quality !== undefined && rolls && roll?.stat === affix.stat && roll.skill === affix.skill) {
+    if (rule && rolls && roll?.stat === affix.stat && roll.skill === affix.skill) {
       const lowest = { ...roll, valueRoll: 0 };
-      minimum = forgeAffixAt(quality, lowest).value;
+      minimum = forgeAffixAt(rule, lowest).value;
       rolls[rollIndex] = lowest;
       rollsChanged = true;
-    } else if (quality !== undefined && index < fixedCount && FORGE_FIXED_STATS[index] === affix.stat) {
-      minimum = forgeAffixAt(quality, { stat: affix.stat, tierRoll: 0, valueRoll: 0 }, true).value;
+    } else if (rule && index < fixedCount && FORGE_FIXED_STATS[index] === affix.stat) {
+      minimum = forgeAffixAt(rule, { stat: affix.stat, tierRoll: 0, valueRoll: 0 }, true).value;
     } else {
       minimum = (gear.affixPoolRules !== undefined ? getSlotDropAffixValue(affix.stat, tier) : undefined)
         ?? minimumLegacyAffixValue(affix.stat, tier);

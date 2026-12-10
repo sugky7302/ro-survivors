@@ -409,7 +409,7 @@
       "nameKey": "equipment.rune.words.starTide.name",
       "effectKey": "equipment.rune.words.starTide.effect",
       "id": "starTide",
-      "quality": 6,
+      "quality": 5,
       "slots": [
         "weapon"
       ],

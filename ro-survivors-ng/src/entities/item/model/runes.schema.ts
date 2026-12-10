@@ -41,7 +41,7 @@ const runeWord = z.strictObject({
   id: z.string().regex(/^[a-z][A-Za-z]+$/),
   nameKey: z.string().regex(/^equipment\.rune\.words\.[A-Za-z]+\.name$/),
   effectKey: z.string().regex(/^equipment\.rune\.words\.[A-Za-z]+\.effect$/),
-  quality: z.literal([3, 4, 5, 6]),
+  quality: z.literal([3, 4, 5]),
   slots: z.array(z.enum(GearSlotKind)).min(1).readonly(),
   runes: z.array(runeId).min(2).max(4).readonly(),
   effects: runeEffects,

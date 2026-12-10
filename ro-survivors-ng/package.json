@@ -13,7 +13,7 @@
     "generate:data-schemas": "node scripts/generate-data-schemas.mjs",
     "check:data": "node scripts/generate-data-schemas.mjs --check && node scripts/check-data-baseline.mjs",
     "check:architecture": "node scripts/check-boundaries.mjs",
-    "check": "pnpm run check:architecture && node --test scripts/check-static-data.test.mjs && pnpm run build && pnpm test"
+    "check": "pnpm run check:architecture && node --test scripts/check-static-data.test.mjs scripts/check-theme-contrast.test.mjs && pnpm run build && pnpm test"
   },
   "private": true,
   "packageManager": "pnpm@12.23.0",

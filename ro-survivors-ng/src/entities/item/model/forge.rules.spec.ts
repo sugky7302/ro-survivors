@@ -5,7 +5,7 @@ import {
 import {
   attemptForge, forgeAffixAt, forgeQualityAt, forgeRefineMultiplier, forgeStepAt,
   materializeForge,
-  readForgeState, rollForgePilot, selectForgeAffix,
+  normalizeLegacyRelic, readForgeState, rollForgePilot, selectForgeAffix,
 } from './forge.rules';
 import { repairZeroGearAffixes } from './gear-affix-repair.rules';
 import { buildGearAffixLines } from './gear-affix-lines';
@@ -25,7 +25,7 @@ describe('方案 C 裝備規則', () => {
     };
     const expected: readonly number[] = [1, 1.04, 1.08, 1.12, 1.16, 1.22, 1.28, 1.34, 1.46, 1.58, 1.70, 1.74, 1.79, 1.84, 1.90, 1.96];
     for (let level = 0; level <= 15; level++) {
-      const quality = Math.min(6, start + FORGE_MILESTONES.filter((step) => step <= level).length);
+      const quality = Math.min(ForgeQuality.Artifact, start + FORGE_MILESTONES.filter((step) => step <= level).length);
       expect(forgeQualityAt(start, level)).toBe(quality);
       expect(gear.refine).toBe(level);
       expect(gear.quality).toBe(quality);
@@ -115,8 +115,32 @@ describe('方案 C 裝備規則', () => {
     expect(rollForgePilot(gear, () => 0.1499)?.quality).toBe(ForgeQuality.Poor);
     expect(rollForgePilot(gear, () => 0.15)?.quality).toBe(ForgeQuality.Common);
     expect(rollForgePilot({ ...gear, itemId: 1104 }, () => 0)).toBeUndefined();
-    expect(rollForgePilot({ ...gear, quality: ForgeQuality.Heirloom }, () => 0)).toBeUndefined();
+    expect(rollForgePilot({ ...gear, quality: 6 }, () => 0)).toBeUndefined();
     expect(readForgeState(gear)).toBeUndefined();
+  });
+
+  it('舊最高品質已付費的第五條候選可在轉成遺物後完成', () => {
+    const rolls = FORGE_RANDOM_STATS.slice(0, 4).map((stat) => ({ stat, tierRoll: 0.8, valueRoll: 0.5 }));
+    const gear = {
+      itemId: 2104, uid: 'legacy', tier: 1, refine: 15, quality: 6, cards: [4001],
+      forge: {
+        version: 1, startQuality: ForgeQuality.Common, failures: 0, rolls,
+        pending: { level: 15, choices: [
+          { stat: 'luk', tierRoll: 0.8, valueRoll: 0.5 },
+          { stat: 'skillElement', skill: 'fire', tierRoll: 0.1, valueRoll: 0.5 },
+          { stat: 'skillElement', skill: 'water', tierRoll: 0.1, valueRoll: 0.5 },
+        ] },
+      },
+    };
+    const normalized = normalizeLegacyRelic(gear);
+    expect(normalized.quality).toBe(ForgeQuality.Artifact);
+    expect(normalized.cards).toEqual(gear.cards);
+    expect(readForgeState(normalized)?.pending).toEqual(gear.forge.pending);
+    const settled = selectForgeAffix(normalized, 15, 0)!;
+    expect(settled.quality).toBe(ForgeQuality.Artifact);
+    expect(readForgeState(settled)?.rolls).toHaveLength(5);
+    expect(readForgeState(settled)?.pending).toBeUndefined();
+    expect(computeRefinedBaseStats(settled).def).toBe(7.3);
   });
 
   it('逐級使用規格中的成功率、材料數與 Zeny', () => {

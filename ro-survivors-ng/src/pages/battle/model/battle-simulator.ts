@@ -597,7 +597,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
       runeWordChoice: config.character.runeWordChoice,
     }) : undefined;
     this.forgeLoadout = config.forgeSkillRules !== false && gear.some((entry) => readForgeState(entry))
-      ? structuredClone({ equipped, gear, runeWordChoice: config.character.runeWordChoice }) : undefined;
+      ? structuredClone({ equipped, gear, runeWordChoice: config.character.runeWordChoice,
+        ...(!config.legacyStarTide && { relicRuneRules: 1 as const }) }) : undefined;
     this.config = this.forgeLoadout ? {
       ...config,
       character: { ...config.character, equipped: this.forgeLoadout.equipped, runeWordChoice: this.forgeLoadout.runeWordChoice },
@@ -1336,6 +1337,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       ...(this.zeroDamageSkillRules && { zeroDamageSkillRules: true as const }),
       ...(this.deadTargetMultiHitRules && { deadTargetMultiHitRules: true as const }),
       ...(this.config.meatPickupRules !== false && { meatPickupRules: true as const }),
+      ...(!this.config.legacyStarTide && { relicRuneRules: true as const }),
       ...(this.soulCharge > 0 && {
         soulCharge: this.soulCharge,
         soulChargeAgeMs: Math.max(0, this.elapsedMs - this.soulChargeAppliedAtMs),
@@ -2237,6 +2239,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       ...(compatible && { character: { ...config.character, equipped: locked.equipped, runeWordChoice: locked.runeWordChoice },
         stash: { ...config.stash, inventory: lockedGear } }),
       forgeSkillRules: Boolean(compatible),
+      legacyStarTide: Boolean(compatible && locked.relicRuneRules !== 1),
       stageId: snap.stage,
       towerStartFloor: snap.cheat?.towerFloor ?? config.towerStartFloor,
       overflowRules: snap.overflowRules === 1,
@@ -2730,6 +2733,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       agiDexBuff: this.getBuffSnapshot().agiDex,
       overflowRules: this.overflowRules,
       forgeSkillRules: this.config.forgeSkillRules,
+      legacyStarTide: this.config.legacyStarTide,
       skillLevelAffixRules: this.skillLevelAffixRules,
       easyMode: this.difficulty.easy === 1,
       expandedContent: this.expandedContent,

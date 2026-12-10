@@ -5,7 +5,7 @@ const ITEM_QUALITIES = {
   epic: ForgeQuality.Epic, legendary: ForgeQuality.Legendary, artifact: ForgeQuality.Artifact,
 } as const;
 
-/** 可指定給新裝備的品質。傳家寶由升階取得。 */
+/** 可指定給新裝備的品質。沿用既有指令的英文名稱與索引。 */
 type CheatItemQuality = (typeof ITEM_QUALITIES)[keyof typeof ITEM_QUALITIES];
 
 /** 指令處理器接受的屬性名稱。 */

@@ -100,6 +100,8 @@ export interface RunSnapshotV1 {
     readonly equipped: Readonly<Record<string, string>>;
     readonly gear: readonly JsonRecord[];
     readonly runeWordChoice?: { readonly uid: string | null; readonly skill?: 'arrow_repel' | 'shuriken' };
+    /** 1 表示星瀾以遺物為門檻。舊快照省略此欄。 */
+    readonly relicRuneRules?: 1;
   };
   readonly cheat?: RunCheatState;
   readonly savedAt?: number;
@@ -207,6 +209,7 @@ export function isRunSnapshotV1(value: unknown, isStage: (id: string) => boolean
   }
   const loadout = value['forgeLoadout'];
   if (loadout !== undefined && (!isRecord(loadout) || !isRecord(loadout['equipped']) ||
+      (loadout['relicRuneRules'] !== undefined && loadout['relicRuneRules'] !== 1) ||
       !Object.values(loadout['equipped']).every((uid) => typeof uid === 'string') ||
       !Array.isArray(loadout['gear']) || !loadout['gear'].every(isRecord))) return false;
   const player = value['player'];

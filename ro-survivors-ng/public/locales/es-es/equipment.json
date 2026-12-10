@@ -3311,8 +3311,7 @@
       "rare": "Raro",
       "epic": "Épico",
       "legendary": "Legendario",
-      "artifact": "Artefacto",
-      "heirloom": "Reliquia familiar"
+      "artifact": "Artefacto"
     },
     "skillElement": "Daño de habilidad de {element} +{percent}%",
     "skillSummon": "Daño de ataques de invocación +{percent}%",

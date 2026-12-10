@@ -1,5 +1,4 @@
-import { FORGE_QUALITIES } from './forge.data';
-import { forgeRefineMultiplier, forgeQualityAt, readForgeState } from './forge.rules';
+import { forgeRefineMultiplier, forgeRuleAt, readForgeState } from './forge.rules';
 /**
  * 裝備精煉與基礎數值計算純規則（對應 bundle R5, pb, ic, j_, ed, C_, B_, kn, D_）。
  * 所有函式皆為無副作用純函式；精煉失敗不降級，但超過安全值（+4）失敗會爆裝銷毀。
@@ -139,7 +138,7 @@ export function computeRawBaseStats(
   const tierDef = getTierDefinition(effectiveTier);
   const forge = readForgeState(instance);
   const qualityMult = forge
-    ? FORGE_QUALITIES[forgeQualityAt(forge.startQuality, previewLevel ?? instance.refine ?? 0)].baseMultiplier
+    ? forgeRuleAt(forge, previewLevel ?? instance.refine ?? 0).baseMultiplier
     : undefined;
 
   if (def.slot !== GearSlotKind.Weapon) {

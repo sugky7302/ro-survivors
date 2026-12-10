@@ -47,6 +47,33 @@
   --ro-slot: linear-gradient(light-dark(#f7f8fc, #28374e), light-dark(#e3e7f2, #1c2739));
   --ro-slot-border: light-dark(#8b96b8, #647897);
 
+  /* 按鈕與膠囊：深色模式要與面板底色明顯區隔（使用者 2026-12-10 回報按鈕看不出來）。
+     深色值經 WCAG 檢查：邊框對面板 ≥ 3:1、文字對按鈕底色 ≥ 4.5:1；淺色值維持原樣。 */
+  --ro-btn-face-top: light-dark(#ffffff, #39465c);
+  --ro-btn-face-bottom: light-dark(#e2e8f7, #44536c);
+  --ro-btn-ink: light-dark(#2a3a6a, #e8eefb);
+  --ro-btn-border: light-dark(#a3b2db, #8598bd);
+  --ro-btn-shadow: light-dark(#bcc7e6, #151d29);
+  --ro-btn-inset: light-dark(#fff, #5a6a86);
+  --ro-btn-hover-top: light-dark(#ffffff, #4a5a76);
+  --ro-btn-hover-bottom: light-dark(#e9eefb, #52637f);
+  --ro-btn-hover-border: light-dark(#6f8fd8, #a9bde0);
+  /* 主要按鈕：深色以強調色填滿，白字對比 ≥ 4.5:1。 */
+  --ro-btn-primary-top: light-dark(#a6c2f7, #4c6fc8);
+  --ro-btn-primary-mid: light-dark(#6f92e0, #4c6fc8);
+  --ro-btn-primary-bottom: light-dark(#4d6fbf, #4160b6);
+  --ro-btn-primary-border: light-dark(#2f4a8a, #8fb0f2);
+  --ro-btn-primary-shadow: light-dark(#2f4a8a, #1b2740);
+  /* 停用：壓暗且不發光，看得出停用但不會和一般按鈕混淆。 */
+  --ro-btn-disabled-top: light-dark(#f1f4fa, #2a3446);
+  --ro-btn-disabled-bottom: light-dark(#e3e8f4, #2f3a4e);
+  --ro-btn-disabled-ink: light-dark(#8b93a8, #93a1b8);
+  --ro-btn-disabled-border: light-dark(#c3cbdd, #4a5670);
+  /* 膠囊與標籤（GS、篩選、怪物提示）：深色加深底與亮框。 */
+  --ro-chip-face: light-dark(#f2f6ff, #2b3752);
+  --ro-chip-ink: light-dark(#24418e, #e6edfb);
+  --ro-chip-border: light-dark(#a3b2db, #7f92b8);
+
   /* HUD 與語意色彩。戰鬥場景本身透過獨立的繪圖器上色。 */
   --hud-panel: linear-gradient(180deg,
     light-dark(rgba(250, 251, 255, .94), rgba(27, 38, 55, .97)),

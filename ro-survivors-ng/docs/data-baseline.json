@@ -644,8 +644,8 @@
     "source": "src/entities/item/model/forge.data.ts",
     "field": "FORGE_QUALITIES",
     "mode": "values",
-    "count": 8,
-    "sha256": "0bc5284eaf460bd7e1217c4e073d6a8510ddcea7d4f7608059ed30615a85db6c"
+    "count": 7,
+    "sha256": "2af96427df1d45ff6af8a4de61d4c83b3bfaa47cbd464c4c95d1126179e2696d"
   },
   {
     "id": "d8-forge-FORGE_MILESTONES",

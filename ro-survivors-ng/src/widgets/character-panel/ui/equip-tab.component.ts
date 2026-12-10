@@ -538,9 +538,9 @@ interface CandidateGearVm {
       border-radius: 8px;
       font-size: var(--fs-xs);
       font-weight: 700;
-      color: var(--ro-muted);
-      background: var(--ro-panel-2);
-      border: 1px solid var(--ro-line);
+      color: var(--ro-chip-ink);
+      background: var(--ro-chip-face);
+      border: 1px solid var(--ro-chip-border);
       white-space: nowrap;
     }
 

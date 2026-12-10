@@ -6,7 +6,7 @@ export type { ForgeStep } from './forge-tables.schema';
 
 /** 新制品質沿用色票與存檔的數值位置。 */
 export const ForgeQuality = {
-  Poor: -1, Common: 0, Uncommon: 1, Rare: 2, Epic: 3, Legendary: 4, Artifact: 5, Heirloom: 6,
+  Poor: -1, Common: 0, Uncommon: 1, Rare: 2, Epic: 3, Legendary: 4, Artifact: 5,
 } as const;
 
 /** 由品質常數推導的存檔值。 */
@@ -41,7 +41,7 @@ const element = [...skill, ForgeAffixKind.Element] as const;
 const shape = [...element, ForgeAffixKind.Shape] as const;
 const all = [...shape, ForgeAffixKind.Summon, ForgeAffixKind.Healing] as const;
 
-/** 方案 C 第 2 節的八個品質。 */
+/** 方案 C 第 2 節的七個品質。 */
 export const FORGE_QUALITIES: Readonly<Record<ForgeQuality, ForgeQualityRule>> = {
   [ForgeQuality.Poor]: { key: 'poor', fixed: 1, random: 0, tiers: [1, 1], cardSockets: [0, 0], jewelSockets: 0, runeSockets: 0, kinds: base, specialLimit: 0, baseMultiplier: 0.92, score: 2 },
   [ForgeQuality.Common]: { key: 'common', fixed: 1, random: 1, tiers: [1, 1], cardSockets: [0, 0], jewelSockets: 0, runeSockets: 0, kinds: base, specialLimit: 0, baseMultiplier: 1, score: 3 },
@@ -50,7 +50,6 @@ export const FORGE_QUALITIES: Readonly<Record<ForgeQuality, ForgeQualityRule>> =
   [ForgeQuality.Epic]: { key: 'epic', fixed: 2, random: 3, tiers: [1, 2], cardSockets: [3, 1], jewelSockets: 1, runeSockets: 2, kinds: element, specialLimit: 1, baseMultiplier: 1.12, score: 6 },
   [ForgeQuality.Legendary]: { key: 'legendary', fixed: 2, random: 4, tiers: [2, 3], cardSockets: [4, 2], jewelSockets: 1, runeSockets: 3, kinds: shape, specialLimit: 2, baseMultiplier: 1.16, score: 7 },
   [ForgeQuality.Artifact]: { key: 'artifact', fixed: 3, random: 4, tiers: [2, 3], cardSockets: [4, 2], jewelSockets: 2, runeSockets: 4, kinds: all, specialLimit: 2, baseMultiplier: 1.20, score: 8 },
-  [ForgeQuality.Heirloom]: { key: 'heirloom', fixed: 3, random: 5, tiers: [3, 4], cardSockets: [4, 2], jewelSockets: 2, runeSockets: 4, kinds: all, specialLimit: 2, baseMultiplier: 1.24, score: 9 },
 };
 
 /** 提供獨立於品質孔位的精煉、試行圓盾與詞綴區間資料。 */

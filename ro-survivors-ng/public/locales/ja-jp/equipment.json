@@ -2978,8 +2978,7 @@
       "rare": "レア",
       "epic": "エピック",
       "legendary": "レジェンド",
-      "artifact": "アーティファクト",
-      "heirloom": "家宝"
+      "artifact": "アーティファクト"
     },
     "skillElement": "{element}属性スキルダメージ +{percent}%",
     "skillSummon": "召喚体の攻撃ダメージ +{percent}%",

@@ -170,6 +170,8 @@ export interface ComputeStatsInput {
   readonly secondJobSkillRules?: boolean;
   /** 舊快照續玩時保留原規則。 */
   readonly forgeSkillRules?: boolean;
+  /** 已錄製的舊入場配裝沿用當時的星瀾資格。 */
+  readonly legacyStarTide?: boolean;
   readonly skillLevelAffixRules?: boolean;
   readonly character: Character;
   readonly stash: AccountStash;
@@ -803,7 +805,7 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
   if (useForgeSkillRules) {
     const equippedItems = equipped.map(({ instance }) => instance);
     const choice = character.runeWordChoice;
-    const word = activeRuneWord(character.equipped, equippedItems, choice)?.word;
+    const word = activeRuneWord(character.equipped, equippedItems, choice, { legacyStarTide: input.legacyStarTide })?.word;
     const assigned = choice?.skill;
     const skill = assigned ? ACTIVE_SKILL_SPECS[assigned] : undefined;
     const validSkill = skill && jobLineage.some((job) => getJobSkillPool(job).includes(skill.id)) &&

@@ -10,7 +10,6 @@ export const QUALITY_PALETTE_LIGHT = {
   epic: '#A335EE',
   legendary: '#C25100',
   artifact: '#8C4419',
-  heirloom: '#0E7490',
 } as const;
 
 /**
@@ -25,7 +24,6 @@ export const QUALITY_PALETTE_DARK = {
   epic: '#C66BFF',
   legendary: '#FF8000',
   artifact: '#E6CC80',
-  heirloom: '#00CCFF',
 } as const;
 
 /** 預設色票，對應淺色介面。 */
@@ -33,7 +31,7 @@ export const QUALITY_PALETTE = QUALITY_PALETTE_LIGHT;
 
 /** 一般品質由 0 起算。粗糙低於普通，自 -1 取得。 */
 export const QUALITY_ORDER = [
-  'common', 'uncommon', 'rare', 'epic', 'legendary', 'artifact', 'heirloom',
+  'common', 'uncommon', 'rare', 'epic', 'legendary', 'artifact',
 ] as const;
 
 /**
@@ -45,7 +43,7 @@ export function qualityColors(rank: number): {
   readonly hexDark: string;
   readonly color: number;
 } {
-  const key = rank === -1 ? 'poor' : (QUALITY_ORDER[rank] ?? 'common');
+  const key = rank === -1 ? 'poor' : (QUALITY_ORDER[rank === 6 ? 5 : rank] ?? 'common');
   const hexDark = QUALITY_PALETTE_DARK[key];
   return { hex: QUALITY_PALETTE_LIGHT[key], hexDark, color: Number.parseInt(hexDark.slice(1), 16) };
 }

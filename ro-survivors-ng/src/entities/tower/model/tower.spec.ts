@@ -179,6 +179,7 @@ describe('tower 強化', () => {
     expect(findLocalTowerReplay(storage, 'demo-1')?.earlyExpRules).toBeUndefined();
     expect(findLocalTowerReplay(storage, 'demo-1')?.damagePotionRules).toBeUndefined();
     expect(findLocalTowerReplay(storage, 'demo-1')?.meatPickupRules).toBeUndefined();
+    expect(findLocalTowerReplay(storage, 'demo-1')?.relicRuneRules).toBeUndefined();
     expect(findLocalTowerReplay(storage, 'demo-1')?.stageRampRules).toBeUndefined();
     const affixLoadout = {
       equipped: { weapon: 'new' },
@@ -188,7 +189,7 @@ describe('tower 強化', () => {
     expect(findLocalTowerReplay(storage, 'demo-1')?.skillLevelAffixRules).toBeUndefined();
     const modernRules = {
       overflowRules: 1, skillPoolRules: 1, earlyExpRules: 1,
-      damagePotionRules: 1, deityCombatRules: 1, meatPickupRules: 1, bossLootRules: 1,
+      damagePotionRules: 1, deityCombatRules: 1, meatPickupRules: 1, bossLootRules: 1, relicRuneRules: 1,
       affixPoolRules: 1, skillLevelAffixRules: 1, affixLoadout,
       stageMixPoolRules: 1, monsterScalingRules: 1, stageRampRules: 1,
     } as const;

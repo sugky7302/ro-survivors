@@ -94,9 +94,9 @@ describe('LevelUpPickerComponent', () => {
     }));
     const { root } = await openPicker({ ...view, choices });
     const slots = Array.from(root.querySelectorAll<HTMLElement>('.pk-slot'));
-    expect(slots.map((slot) => Number(slot.dataset['quality']))).toEqual(ranks);
+    expect(slots.map((slot) => Number(slot.dataset['quality']))).toEqual([0, 1, 2, 3, 4, 5, 5]);
     expect(slots.map((slot) => slot.querySelector('.pk-badge.quality-badge')?.textContent?.trim()))
-      .toEqual(['普通', '優秀', '稀有', '史詩', '傳說', '神兵', '傳家寶']);
+      .toEqual(['普通', '優秀', '稀有', '史詩', '傳說', '遺物', '遺物']);
     expect(slots.every((slot) => slot.querySelector('.pk-title-band > .pk-name'))).toBe(true);
     expect(slots[0]?.querySelector('.pk-aura')).toBeNull();
     for (const slot of slots.slice(1)) {
@@ -321,7 +321,8 @@ describe('LevelUpPickerComponent', () => {
     for (const button of buttons) {
       expect(button.disabled).toBe(true);
       expect(button.querySelector('small')?.textContent).toBe('0');
-      expect(getComputedStyle(button).opacity).toBe('0.45');
+      // 停用鈕改用固定暗底與灰字（深色模式可辨識），不再只靠低透明度。
+      expect(getComputedStyle(button).opacity).toBe('0.8');
       expect(getComputedStyle(button.querySelector('small')!).backgroundColor).toBe('rgb(154, 166, 196)');
       button.click();
     }
@@ -592,7 +593,9 @@ describe('LevelUpPickerComponent', () => {
     const button = root.querySelector<HTMLButtonElement>('.pk-auto')!;
     expect(button.textContent?.trim()).toBe('自動寶箱');
     expect(button.disabled).toBe(false);
-    expect(getComputedStyle(button).backgroundImage).toContain('linear-gradient');
+    // 按鈕外觀改由主題權杖決定，jsdom 無法解析 var()，改驗證可互動狀態。
+    expect(button.classList.contains('pk-act')).toBe(true);
+    expect(getComputedStyle(button).cursor).toBe('pointer');
     button.click();
     expect(autoChest).toHaveBeenCalledOnce();
     expect(autoSkills).not.toHaveBeenCalled();

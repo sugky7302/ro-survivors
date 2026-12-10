@@ -814,6 +814,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         zeroDamageSkillRules: replay.zeroDamageSkillRules === 1,
         deadTargetMultiHitRules: replay.deadTargetMultiHitRules === 1,
         meatPickupRules: replay.meatPickupRules === 1,
+        legacyStarTide: replay.relicRuneRules !== 1,
       } : stageId === 'endless' ? {
         ...config,
         expandedContent,
@@ -2491,6 +2492,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
           ...(this.state?.zeroDamageSkillRules && { zeroDamageSkillRules: 1 as const }),
           ...(this.state?.deadTargetMultiHitRules && { deadTargetMultiHitRules: 1 as const }),
           ...(this.state?.meatPickupRules && { meatPickupRules: 1 as const }),
+          ...(this.state?.relicRuneRules && { relicRuneRules: 1 as const }),
           totalTicks: this.recordTick,
           runs: [...this.recordRuns],
           picks: [...this.recordPicks],

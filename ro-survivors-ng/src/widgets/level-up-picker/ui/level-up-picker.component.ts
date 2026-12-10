@@ -217,9 +217,7 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
 
   /** 將既有選卡資料對齊共用品質名稱，並保留原標籤供舊資料判斷。 */
   private cardRarity(rarity?: number) {
-    const { index, name } = rarity === ForgeQuality.Heirloom
-      ? { index: rarity, name: 'equipment.forge.quality.heirloom' }
-      : getRarityByIndex(rarity);
+    const { index, name } = getRarityByIndex(rarity);
     return { index, name, qualityKey: `equipment.forge.quality.${FORGE_QUALITIES[index as ForgeQuality].key}` };
   }
 

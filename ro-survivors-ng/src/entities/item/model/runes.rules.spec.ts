@@ -46,6 +46,21 @@ describe('符文與符文之語', () => {
     expect(matchRuneWord(base)?.id).toBe('dawnGuard');
   });
 
+  it('新局的遺物可啟用星瀾。舊局要求曾達原最高品質', () => {
+    const runes = RUNE_WORDS.find(({ id }) => id === 'starTide')!.runes;
+    const relic = gear('sword', 1104, ForgeQuality.Artifact, runes);
+    const oldRun = { legacyStarTide: true };
+    expect(matchRuneWord(relic)?.id).toBe('starTide');
+    expect(matchRuneWord(relic, oldRun)).toBeUndefined();
+    const legacy = {
+      ...relic, refine: 4, quality: 6, forge: {
+        ...relic.forge,
+        rolls: [...relic.forge.rolls, { stat: 'luk', tierRoll: 0.5, valueRoll: 0.5 }],
+      },
+    };
+    expect(matchRuneWord(legacy, oldRun)?.id).toBe('starTide');
+  });
+
   it('配裝只啟用一件，按欄位順序預設，並對跨裝備的單枚效果去重', () => {
     const sword = gear('sword', 1104, ForgeQuality.Epic, ['flameHeart', 'starCrumb']);
     const shield = gear('shield', 2104, ForgeQuality.Epic, ['poringGel', 'thiefBugShell']);

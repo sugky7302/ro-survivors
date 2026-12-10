@@ -28,32 +28,32 @@ describe('共用品質色票', () => {
   it('使用使用者指定的兩套文字色票', () => {
     expect(QUALITY_PALETTE_LIGHT).toEqual({
       poor: '#64748B', common: '#1E293B', uncommon: '#007A1C', rare: '#1D4ED8',
-      epic: '#A335EE', legendary: '#C25100', artifact: '#8C4419', heirloom: '#0E7490',
+      epic: '#A335EE', legendary: '#C25100', artifact: '#8C4419',
     });
     expect(QUALITY_PALETTE_DARK).toEqual({
       poor: '#9D9D9D', common: '#FFFFFF', uncommon: '#1EFF00', rare: '#4D88FF',
-      epic: '#C66BFF', legendary: '#FF8000', artifact: '#E6CC80', heirloom: '#00CCFF',
+      epic: '#C66BFF', legendary: '#FF8000', artifact: '#E6CC80',
     });
-    expect(QUALITY_ORDER).toEqual(['common', 'uncommon', 'rare', 'epic', 'legendary', 'artifact', 'heirloom']);
+    expect(QUALITY_ORDER).toEqual(['common', 'uncommon', 'rare', 'epic', 'legendary', 'artifact']);
   });
 
   it('一般 DOM 色碼與 Three.js 固定深色值共用相同階級索引', () => {
     expect(qualityColors(-1)).toEqual({ hex: '#64748B', hexDark: '#9D9D9D', color: 0x9d9d9d });
     expect(qualityColors(0)).toEqual({ hex: '#1E293B', hexDark: '#FFFFFF', color: 0xffffff });
     expect(qualityColors(5)).toEqual({ hex: '#8C4419', hexDark: '#E6CC80', color: 0xe6cc80 });
-    expect(qualityColors(6)).toEqual({ hex: '#0E7490', hexDark: '#00CCFF', color: 0x00ccff });
+    expect(qualityColors(6)).toEqual(qualityColors(5));
   });
 
   it('白色卡片、帶色面板、品質徽章與深色卡片都達 4.5:1', () => {
     // 徽章和帶色面板只有達不到門檻的組合使用派生色。
     const lightBadges = [
       ['#627188', '#f1f5f9'], ['#1e293b', '#f8fafc'], ['#007a1c', '#e6f9ec'], ['#1d4ed8', '#eff6ff'],
-      ['#a335ee', '#faf5ff'], ['#bf5000', '#fff7ed'], ['#8c4419', '#fdf8f6'], ['#0e7490', '#ecfeff'],
+      ['#a335ee', '#faf5ff'], ['#bf5000', '#fff7ed'], ['#8c4419', '#fdf8f6'],
     ];
     const panelInks = ['#617087', '#a034ea', '#ba4e00'];
     const darkBadgeTints = [
       ['#9d9d9d', .12], ['#ffffff', .1], ['#1eff00', .12], ['#4d88ff', .14],
-      ['#a335ee', .15], ['#ff8000', .14], ['#e6cc80', .13], ['#00ccff', .13],
+      ['#a335ee', .15], ['#ff8000', .14], ['#e6cc80', .13],
     ] as const;
     for (const text of Object.values(QUALITY_PALETTE_LIGHT)) expect(contrast(text, '#ffffff')).toBeGreaterThanOrEqual(4.5);
     for (const [text, background] of lightBadges) expect(contrast(text!, background!)).toBeGreaterThanOrEqual(4.5);

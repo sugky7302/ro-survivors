@@ -65,7 +65,7 @@ export function gearBaseStatsSummary(gear: GearTooltipGear): string {
 export function gearMetaText(gear: GearTooltipGear, t: Translator, slotId = gearSlotId(gear)): string {
   const forge = readForgeState(gear);
   const forgeQuality = forge ? forgeQualityAt(forge.startQuality, gear.refine ?? 0)
-    : gear.quality === ForgeQuality.Poor || gear.quality === ForgeQuality.Heirloom ? gear.quality : undefined;
+    : gear.quality === ForgeQuality.Poor ? gear.quality : undefined;
   const qualityKey = forgeQuality !== undefined
     ? `equipment.forge.quality.${FORGE_QUALITIES[forgeQuality].key}`
     : getRarityByIndex(gear.quality ?? 0).name;
@@ -84,7 +84,7 @@ export function gearTooltipContent(input: GearTooltipInput, t: Translator): Qual
   const affixes = buildGearAffixLines(gear, t, (id) => id).map(formatGearAffixLine);
   return {
     title: input.title,
-    quality: gear.quality === ForgeQuality.Poor || gear.quality === ForgeQuality.Heirloom
+    quality: gear.quality === ForgeQuality.Poor
       ? gear.quality : getRarityByIndex(gear.quality).index,
     body: {
       gearItemId: gear.itemId,

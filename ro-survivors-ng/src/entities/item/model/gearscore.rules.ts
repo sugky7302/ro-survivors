@@ -1,5 +1,4 @@
-import { FORGE_QUALITIES } from './forge.data';
-import { forgeQualityAt, readForgeState } from './forge.rules';
+import { forgeRuleAt, readForgeState } from './forge.rules';
 /**
  * 裝備分數（GearScore）純計算規則。
  * 來源：ro-survivors-frontend-2026-12-02/build/main-B5fPZH1M.js
@@ -221,8 +220,7 @@ export function scoreItemTierAndQuality(
   if (!def || def.starter) return 0;
   const forge = readForgeState(instance);
   if (forge) {
-    const quality = forgeQualityAt(forge.startQuality, instance.refine ?? 0);
-    return FORGE_QUALITIES[quality].score + 3 * (getEffectiveItemTier(instance, fallbackTier) - 1);
+    return forgeRuleAt(forge, instance.refine ?? 0).score + 3 * (getEffectiveItemTier(instance, fallbackTier) - 1);
   }
   return GS_TIER_BASE * getEffectiveItemTier(instance, fallbackTier) * (1 + GS_QUALITY_FACTOR * (instance.quality ?? 0));
 }

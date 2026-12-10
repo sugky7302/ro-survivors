@@ -1003,6 +1003,7 @@ export interface BattleState {
   readonly deityCombatRules?: true;
   /** 本局以 HP 是否全滿決定能否拾取肉，供重播保存。 */
   readonly meatPickupRules?: true;
+  readonly relicRuneRules?: true;
   /** 聖靈召喚神祇已累積、尚未用掉的靈魂充能層數；0 層時省略。 */
   readonly soulCharge?: number;
   /** 距最近一次獲得靈魂充能的戰鬥時間，供 HUD 排序。 */
@@ -1140,6 +1141,8 @@ export interface BattleInitConfig {
   readonly meatPickupRules?: boolean;
   /** 舊有續玩快照要求保留原技能修飾規則。 */
   readonly forgeSkillRules?: boolean;
+  /** 舊局續玩時保留星瀾的舊品質門檻。 */
+  readonly legacyStarTide?: boolean;
   readonly character: Character;
   readonly stash: AccountStash;
   readonly stageId: string;

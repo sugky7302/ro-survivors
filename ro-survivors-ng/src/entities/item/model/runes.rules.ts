@@ -3,6 +3,7 @@ import { getEquipmentById } from './equipment.rules';
 import { ForgeSocketKind, quoteForgeSocket, type ForgeSocketGear } from './forge-sockets.rules';
 import { ForgeSkillEffectKind, type ForgeSkillEffect } from './forge-skill-effect';
 import { EquipmentSlotId } from './types';
+import { readForgeState } from './forge.rules';
 
 /** 符文之語在配裝中的固定預設優先序。 */
 export const RUNE_WORD_SLOT_ORDER = [EquipmentSlotId.Weapon, EquipmentSlotId.Shield, EquipmentSlotId.Armor,
@@ -20,34 +21,42 @@ export interface RuneWordSelection {
   readonly skill?: WindFeatherSkill;
 }
 
+/** 舊局使用當時的星瀾裝備資格。 */
+interface RuneWordRules {
+  readonly legacyStarTide?: boolean;
+}
+
 /** 可辨識符文資料才允許新增鑲嵌。既有未知 ID 仍可清除。 */
 export function isRuneId(value: unknown): value is RuneId {
   return typeof value === 'string' && Object.hasOwn(RUNES, value);
 }
 
 /** 依裝備現有資格與孔序查找仍可完成的配方。 */
-export function possibleRuneWords(gear: ForgeSocketGear): readonly RuneWord[] {
+export function possibleRuneWords(gear: ForgeSocketGear, rules?: RuneWordRules): readonly RuneWord[] {
   const quote = quoteForgeSocket(gear, ForgeSocketKind.Rune);
   const slots = gear.runes ?? [];
   const name = getEquipmentById(gear.itemId)?.slot;
   if (!quote || !name || !quote.limit || slots.length > quote.limit) return [];
   return RUNE_WORDS.filter((word) => word.slots.includes(name) && word.runes.length <= quote.limit &&
-    (word.quality <= quote.quality) && slots.every((rune, index) => rune === null || rune === word.runes[index]));
+    word.quality <= quote.quality &&
+    (!rules?.legacyStarTide || word.id !== 'starTide' || readForgeState(gear)?.legacyRelic) &&
+    slots.every((rune, index) => rune === null || rune === word.runes[index]));
 }
 
 /** 只有開頭孔序完整且尾端空白時才成立。 */
-export function matchRuneWord(gear: ForgeSocketGear): RuneWord | undefined {
-  return possibleRuneWords(gear).find((word) => word.runes.every((rune, index) => gear.runes?.[index] === rune));
+export function matchRuneWord(gear: ForgeSocketGear, rules?: RuneWordRules): RuneWord | undefined {
+  return possibleRuneWords(gear, rules).find((word) => word.runes.every((rune, index) => gear.runes?.[index] === rune));
 }
 
 /** 可穿戴裝備依欄位排列，避免使用倉庫順序作為預設。 */
 export function equippedRuneWords(
   equipped: Readonly<Record<string, string>>, inventory: readonly (ForgeSocketGear & { readonly uid: string })[],
+  rules?: RuneWordRules,
 ): readonly { readonly uid: string; readonly word: RuneWord }[] {
   return RUNE_WORD_SLOT_ORDER.flatMap((slot) => {
     const gear = inventory.find(({ uid }) => uid === equipped[slot]);
     if (!gear || getEquipmentById(gear.itemId)?.slot !== slot) return [];
-    const word = matchRuneWord(gear);
+    const word = matchRuneWord(gear, rules);
     return word ? [{ uid: gear.uid, word }] : [];
   });
 }
@@ -56,8 +65,9 @@ export function equippedRuneWords(
 export function activeRuneWord(
   equipped: Readonly<Record<string, string>>, inventory: readonly (ForgeSocketGear & { readonly uid: string })[],
   selection?: RuneWordSelection,
+  rules?: RuneWordRules,
 ) {
-  const words = equippedRuneWords(equipped, inventory);
+  const words = equippedRuneWords(equipped, inventory, rules);
   if (selection) return words.find(({ uid }) => uid === selection.uid);
   return words[0];
 }

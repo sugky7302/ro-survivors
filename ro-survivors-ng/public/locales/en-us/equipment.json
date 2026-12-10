@@ -2978,8 +2978,7 @@
       "rare": "Rare",
       "epic": "Epic",
       "legendary": "Legendary",
-      "artifact": "Artifact",
-      "heirloom": "Heirloom"
+      "artifact": "Artifact"
     },
     "skillElement": "{element} skill damage +{percent}%",
     "skillSummon": "Summon attack damage +{percent}%",

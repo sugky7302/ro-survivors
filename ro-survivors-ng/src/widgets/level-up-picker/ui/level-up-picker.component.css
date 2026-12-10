@@ -313,10 +313,10 @@
   position: relative;
   height: 32px;
   padding: 0 10px;
-  border: 1px solid light-dark(#a3b2db, var(--ro-border));
+  border: 1px solid var(--ro-btn-border);
   border-radius: 10px;
-  color: var(--ro-blue-3);
-  background: linear-gradient(#fff, #e2e8f7);
+  color: var(--ro-btn-ink);
+  background: linear-gradient(var(--ro-btn-face-top), var(--ro-btn-face-bottom));
   box-shadow: 0 2px 6px #0006;
   font: inherit;
   font-size: var(--fs-sm);
@@ -325,12 +325,13 @@
   cursor: pointer;
 }
 
-/* 自動選卡按鈕可用瀏覽器已支援的普通漸層，外層主題才替換其端點。 */
-:host-context([data-theme='dark']) .pk-act {
-  background: linear-gradient(var(--ro-surface), var(--ro-panel-2));
+.pk-act:disabled {
+  color: var(--ro-btn-disabled-ink);
+  background: linear-gradient(var(--ro-btn-disabled-top), var(--ro-btn-disabled-bottom));
+  border-color: var(--ro-btn-disabled-border);
+  opacity: .8;
+  cursor: default;
 }
-
-.pk-act:disabled { opacity: .45; cursor: default; }
 .pk-acts .pk-act { height: 26px; padding: 0 8px; border-radius: 8px; font-size: var(--fs-xs); }
 #pk-bar .pk-act { height: 36px; padding: 0 16px; font-size: var(--fs-md); }
 

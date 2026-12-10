@@ -68,13 +68,6 @@
   --quality-artifact-glow: light-dark(transparent, rgba(230,204,128,.25));
   --quality-artifact: var(--quality-artifact-text);
 
-  --quality-heirloom-light: #0e7490;
-  --quality-heirloom-dark: #00ccff;
-  --quality-heirloom-text: light-dark(var(--quality-heirloom-light), var(--quality-heirloom-dark));
-  --quality-heirloom-bg: light-dark(#ecfeff, rgba(0,204,255,.13));
-  --quality-heirloom-border: light-dark(#67e8f9, rgba(0,204,255,.45));
-  --quality-heirloom-glow: light-dark(transparent, rgba(0,204,255,.25));
-  --quality-heirloom: var(--quality-heirloom-text);
 }
 
 /* 既有類別與 data-quality 繼續對應同一套品質。 */
@@ -132,7 +125,8 @@
   --quality-badge-ink: var(--quality-legendary-badge-ink);
   --quality-dark-ink: var(--quality-legendary-dark);
 }
-:where([data-quality='5'], .r5, .q5, .tone-r5) {
+/* 舊續玩與重播可能仍帶有品質 6，使用遺物色票呈現。 */
+:where([data-quality='5'], [data-quality='6'], .r5, .q5, .tone-r5) {
   --quality-text: var(--quality-artifact-text);
   --quality-bg: var(--quality-artifact-bg);
   --quality-border: var(--quality-artifact-border);
@@ -140,15 +134,6 @@
   --quality-panel-ink: var(--quality-artifact-text);
   --quality-badge-ink: var(--quality-artifact-text);
   --quality-dark-ink: var(--quality-artifact-dark);
-}
-:where([data-quality='6']) {
-  --quality-text: var(--quality-heirloom-text);
-  --quality-bg: var(--quality-heirloom-bg);
-  --quality-border: var(--quality-heirloom-border);
-  --quality-glow: var(--quality-heirloom-glow);
-  --quality-panel-ink: var(--quality-heirloom-text);
-  --quality-badge-ink: var(--quality-heirloom-text);
-  --quality-dark-ink: var(--quality-heirloom-dark);
 }
 
 /* 相容舊元件的名稱。低優先權確保品質可從祖先傳到標題與圖示。 */

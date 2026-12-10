@@ -1,4 +1,4 @@
-import { repairZeroGearAffixes } from '@entities/item/@x/account-stash';
+import { normalizeLegacyRelic, repairZeroGearAffixes } from '@entities/item/@x/account-stash';
 import { LEGACY_STARTER_ITEM_IDS } from './inventory-options';
 import { zenyToKafra } from './zeny-to-kafra';
 
@@ -109,11 +109,11 @@ export function convertLegacyAccountZeny(saved: AccountStashV1): AccountStashV1 
   return { ...account, kafra, legacyZenyNotice: { zeny, kafra: kafra - balance } };
 }
 
-/** 補齊帳號庫存的預設值，修復讀入裝備的零值詞條。 */
+/** 補齊庫存預設值，將舊最高品質轉為遺物並修復零值詞條。 */
 export function normalizeAccountStash(saved: AccountStashV1 = {}): AccountStash {
   return {
     ...saved,
-    inventory: (saved.inventory ?? []).map(repairZeroGearAffixes),
+    inventory: (saved.inventory ?? []).map((gear) => repairZeroGearAffixes(normalizeLegacyRelic(gear))),
     cards: { ...saved.cards },
     materials: { ...saved.materials },
     kafra: saved.kafra ?? 0,

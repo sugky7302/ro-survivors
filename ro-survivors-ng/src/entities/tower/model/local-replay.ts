@@ -175,6 +175,7 @@ export function parseLocalTowerReplays(raw: string | null): readonly LocalTowerR
         ...(item['zeroDamageSkillRules'] === 1 ? { zeroDamageSkillRules: 1 } : {}),
         ...(item['deadTargetMultiHitRules'] === 1 ? { deadTargetMultiHitRules: 1 } : {}),
         ...(item['meatPickupRules'] === 1 ? { meatPickupRules: 1 } : {}),
+        ...(item['relicRuneRules'] === 1 ? { relicRuneRules: 1 } : {}),
         totalTicks,
         runs,
         picks,

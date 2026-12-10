@@ -131,6 +131,8 @@ export interface LocalTowerReplay {
   readonly deityCombatRules?: 1;
   /** 滿 HP 時保留地上的肉。缺省時重播舊版拾取規則。 */
   readonly meatPickupRules?: 1;
+  /** 新重播以遺物為星瀾門檻。舊重播省略此欄。 */
+  readonly relicRuneRules?: 1;
   readonly totalTicks: number;
   readonly runs: readonly TowerReplayInputRun[];
   readonly picks: readonly TowerReplayPick[];

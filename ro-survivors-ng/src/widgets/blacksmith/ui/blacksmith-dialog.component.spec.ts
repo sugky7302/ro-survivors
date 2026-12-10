@@ -300,14 +300,14 @@ describe('鐵匠工作頁籤', () => {
     const uid = 'milestone-shield';
     const stash = normalizeAccountStash({
       inventory: [{
-        uid, itemId: 2104, refine: 14, quality: ForgeQuality.Artifact, cards: [],
+        uid, itemId: 2104, refine: 3, quality: ForgeQuality.Rare, cards: [],
         forge: {
-          version: 1, startQuality: ForgeQuality.Common, failures: 7,
-          rolls: ['str', 'agi', 'int', 'dex'].map((stat) => ({ stat, tierRoll: 0.9, valueRoll: 0.4 })),
+          version: 1, startQuality: ForgeQuality.Rare, failures: 0,
+          rolls: ['str', 'agi'].map((stat) => ({ stat, tierRoll: 0.9, valueRoll: 0.4 })),
         },
       }],
-      materials: { 7619: 4 },
-      kafra: 500,
+      materials: { 1010: 2 },
+      kafra: 10,
     });
     fixture.componentRef.setInput('character', { ...character, id: 'milestone-tabs' });
     fixture.componentRef.setInput('stash', stash);

@@ -39,11 +39,12 @@ describe('共用裝備提示', () => {
     }));
   });
 
-  it('傳家寶沿用第八階品質色票，沒有攻防的裝備省略該列', () => {
+  it('舊最高品質以遺物顯示，沒有攻防的裝備省略該列', () => {
     const content = buildGearTooltip({
       ...gear, itemId: 2292, quality: 6, cards: [null, null],
     }, 'mage', null, localeFixtureTranslator('zh-TW'), 'zh-TW');
-    expect(content.quality).toBe(6);
+    expect(content.quality).toBe(5);
+    expect(content.body?.subtitle).toContain('遺物');
     expect(content.body?.lines).not.toContain('—');
     expect(content.body?.lines?.every((line) => /^[◆◇]/.test(line))).toBe(true);
   });

@@ -28,6 +28,7 @@ import {
   forgeCraftState,
   FORGE_QUALITIES,
   forgeAffixAt,
+  forgeRuleAt,
   formatForgeSkillAffix,
   forgeStepAt,
   readForgeState,
@@ -381,6 +382,7 @@ interface GainRow {
                 }
                 @case ('forge') {
                   @if (info.forge; as forge) {
+                    @let rule = forgeRuleAt(forge.state, info.currentLevel);
                     <div class="work-pair forge-pair">
                       <section>
                         <h3 class="work-heading">{{ 'equipment.forge.workshop' | translate }}</h3>
@@ -393,13 +395,13 @@ interface GainRow {
                                 <input type="radio" name="reroll-choice" [checked]="selectedChoice() === -1"
                                   (change)="selectedChoice.set(-1)" />
                                 {{ 'equipment.forge.keepOriginal' | translate:
-                                  { affix: forgeAffixText(forge.quality, forge.state.rolls[reroll.index]!) } }}
+                                  { affix: forgeAffixText(rule, forge.state.rolls[reroll.index]!) } }}
                               </label>
                               @for (choice of reroll.choices; track $index) {
                                 <label class="card">
                                   <input type="radio" name="reroll-choice" [checked]="selectedChoice() === $index"
                                     (change)="selectedChoice.set($index)" />
-                                  {{ forgeAffixText(forge.quality, choice) }}
+                                  {{ forgeAffixText(rule, choice) }}
                                 </label>
                               }
                             </div>
@@ -413,7 +415,7 @@ interface GainRow {
                                 <label class="card">
                                   <input type="radio" name="forge-affix" [checked]="selectedChoice() === $index"
                                     (change)="selectedChoice.set($index)" />
-                                  {{ forgeAffixText(forge.quality, choice) }}
+                                  {{ forgeAffixText(rule, choice) }}
                                 </label>
                               }
                             </div>
@@ -423,7 +425,7 @@ interface GainRow {
                             @for (roll of forge.state.rolls; track $index) {
                               @let locked = forge.state.locks?.includes($index) ?? false;
                               <div class="forge-workshop-row">
-                                <strong>{{ forgeAffixText(forge.quality, roll) }}</strong>
+                                <strong>{{ forgeAffixText(rule, roll) }}</strong>
                                 <span class="forge-action">
                                   <button type="button" roButton size="small" [attr.data-lock-affix]="$index"
                                     [attr.aria-pressed]="locked"
@@ -684,6 +686,7 @@ export class BlacksmithDialogComponent {
   readonly selectedUid = signal<string | null>(null);
   readonly lastMessage = signal<{ readonly ok: boolean; readonly text: string } | null>(null);
 
+  protected readonly forgeRuleAt = forgeRuleAt;
   readonly lockCost = FORGE_LOCK_KAFRA_COST;
   readonly runeCost = zenyToKafra;
   readonly rerollCost = forgeRerollKafraCost;
@@ -980,8 +983,8 @@ export class BlacksmithDialogComponent {
   }
 
   /** 顯示玩家選擇後會取得的效果。 */
-  forgeAffixText(quality: ForgeQuality, choice: ForgeRoll): string {
-    const affix = forgeAffixAt(quality, choice);
+  forgeAffixText(rule: ReturnType<typeof forgeRuleAt>, choice: ForgeRoll): string {
+    const affix = forgeAffixAt(rule, choice);
     const forgeText = formatForgeSkillAffix(affix, (key, args) => this.i18n.t(key, args));
     if (forgeText) return forgeText;
     if (affix.skill) {
