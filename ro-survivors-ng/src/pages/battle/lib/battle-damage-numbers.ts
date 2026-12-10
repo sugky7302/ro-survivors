@@ -134,6 +134,13 @@ const TOTAL_CRITICAL_COLOR = '#ffe066';
 const TOTAL_WEAK_COLOR = '#ff9a4a';
 const TOTAL_RESIST_COLOR = '#a8b0b8';
 const TOTAL_HOLD_MS = 80;
+/**
+ * 一般動態模式下，累計浮字在最後一擊後維持全不透明、停在目標頭頂的時間。
+ * 使用者反映累計浮字「不太明顯、停留時間不夠久」：原本最後一擊後立刻以 1500 毫秒的
+ * 拋物線淡出，數字邊飄邊淡，很難看清總和。改成停留後才播放原本的漂浮與淡出；
+ * 停留 1000 毫秒又被反應「太久」，折衷為 500 毫秒。
+ */
+const TOTAL_HOLD_AFTER_HIT_MS = 500;
 const TOTAL_HEAD_LIFT = 92;
 const NORMAL_HEIGHT = NORMAL_CANVAS_HEIGHT * NORMAL_PIXEL_SCALE;
 const PLAYER_HIT_GAP = 5;
@@ -312,21 +319,23 @@ export class BattleDamageNumbers {
   ): boolean {
     let targets = this.pendingByCast.get(series);
     const existing = targets?.get(targetId);
-    if (existing?.pending) {
-      const pending = existing.pending;
+    const current = targets?.get(targetId);
+    if (current?.pending) {
+      const pending = current.pending;
       pending.lastHit = event.amount;
       pending.color = color;
       pending.elementMult = event.numberElementMult ?? 1;
       pending.critical ||= critical;
       pending.finishAtMs = event.numberFinishedAtMs !== undefined && !series.echoesOnDeadTarget
         ? event.numberFinishedAtMs : Math.max(pending.finishAtMs, elapsedMs);
-      this.advanceTotal(existing, pending, event.amount);
+      this.advanceTotal(current, pending, event.amount);
       return true;
     }
     if ((event.numberFinishedAtMs !== undefined && !series.echoesOnDeadTarget) ||
         this.numbers.length >= NUMBER_LIMIT[this.preferences.fxQuality] - CRITICAL_RESERVED) {
       return false;
     }
+    this.dropReleasedTotals(targetId);
     const surface = this.textures.acquireSurface(TOTAL_CANVAS_WIDTH, CRITICAL_CANVAS_HEIGHT);
     if (!surface) return false;
     const sprite = this.sprites.acquire(surface.texture, 20);
@@ -354,6 +363,21 @@ export class BattleDamageNumbers {
     }
     targets.set(targetId, number);
     return true;
+  }
+
+  /**
+   * 收掉同一目標上已經跳完、只剩淡出的累計浮字。
+   * 少了這一步，新一輪累計（含下一輪施放）會與淡出中的舊數字同時出現在頭頂，
+   * 看起來就像「字跳完之後又冒出一個」。
+   */
+  private dropReleasedTotals(targetId: number): void {
+    for (const targets of this.pendingByCast.values()) {
+      const stale = targets.get(targetId);
+      if (!stale?.pending?.released) continue;
+      const index = this.numbers.indexOf(stale);
+      if (index >= 0) this.numbers.splice(index, 1);
+      this.remove(stale);
+    }
   }
 
   private advanceTotal(number: DamageNumber, pending: PendingDamageTotal, amount: number): void {
@@ -394,13 +418,16 @@ export class BattleDamageNumbers {
     for (const number of this.numbers) {
       const { sprite, tier, pending, width, height, velocityX } = number;
       let animationDeltaMs = deltaMs;
-      if (reducedMotion && pending && !pending.released) {
-        if (this.holdReducedTotal(number, pending, elapsedMs, readTarget)) {
+      if (pending && !pending.released) {
+        const holding = reducedMotion
+          ? this.holdReducedTotal(number, pending, elapsedMs, readTarget)
+          : this.holdNormalTotal(number, pending, elapsedMs, readTarget);
+        if (holding) {
           this.numbers[kept++] = number;
           continue;
         }
         // 頭頂停留時間結束的這一幀，以完整不透明度開始淡出。
-        animationDeltaMs = 0;
+        if (reducedMotion) animationDeltaMs = 0;
       }
       number.ageMs += animationDeltaMs;
       number.travelMs += animationDeltaMs;
@@ -428,6 +455,33 @@ export class BattleDamageNumbers {
     for (const number of this.numbers) {
       if (number.playerHit) this.separatePlayerHit(number, cameraMatrix);
     }
+  }
+
+  /**
+   * 一般動態模式的累計浮字在最後一擊後先停在目標頭頂，維持全不透明，
+   * 之後才播放原本 1500 毫秒的上飄與淡出。單擊浮字不套用，避免一般傷害延後消失。
+   */
+  private holdNormalTotal(
+    number: DamageNumber, pending: PendingDamageTotal, elapsedMs: number, readTarget?: ReadNumberTarget,
+  ): boolean {
+    if (pending.hits < 2 || elapsedMs < pending.finishAtMs) return false;
+    if (elapsedMs >= pending.finishAtMs + TOTAL_HOLD_AFTER_HIT_MS) {
+      pending.released = true;
+      number.ageMs = 0;
+      return false;
+    }
+    const target = readTarget?.(pending.targetId);
+    if (target) {
+      number.startX = target.x;
+      number.groundY = this.heightAt(target.x, target.z);
+      number.startZ = target.z;
+    }
+    // 停留高度與釋放後的第一幀一致，避免開始上飄時位置跳動。
+    const { sprite } = number;
+    sprite.position.set(number.startX, number.groundY + START_LIFT, number.startZ);
+    sprite.scale.set(number.width, number.height, 1);
+    sprite.material.opacity = 1;
+    return true;
   }
 
   /** 減少動態效果時，累計留在目標頭頂，結束後只淡出。 */

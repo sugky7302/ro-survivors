@@ -334,8 +334,80 @@ describe('暴擊浮字', () => {
       expect(drawImage.mock.calls.map(([source]) => source)).toEqual([burst, burst]);
       expect(scene.children).toEqual([sprite]);
       expect(sprite.material.map).toBe(texture);
+      // 最後一擊（700 毫秒）後先停留 500 毫秒，2050 毫秒時已在 1500 毫秒的淡出途中。
       numbers.update(1350, false, camera, 2050);
+      expect(scene.children).toEqual([sprite]);
+      expect(sprite.material.opacity).toBeLessThan(1);
+      numbers.update(1500, false, camera, 3550);
       expect(scene.children).toHaveLength(0);
+    } finally {
+      numbers.dispose();
+      canvas.mockRestore();
+    }
+  });
+
+  it('一般動態的累計浮字在最後一擊後停在頭頂半秒才開始上飄淡出', () => {
+    const canvas = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
+      return {
+        canvas: this, strokeText: vi.fn(), fillText: vi.fn(), clearRect: vi.fn(), drawImage: vi.fn(),
+      } as unknown as CanvasRenderingContext2D;
+    });
+    const scene = new Scene();
+    const numbers = new BattleDamageNumbers(scene, { icons: {}, sprites: {} } as AssetManifest, () => 0);
+    const camera = new Matrix4();
+    const hit = { ...HIT, skillId: 'firebolt', numberSeries: { endsAtMs: 600 }, numberTargetId: 1 };
+    try {
+      numbers.add({ ...hit, amount: 500 }, '#ffffff', 0);
+      numbers.update(16, false, camera, 16);
+      numbers.add({ ...hit, amount: 700 }, '#ffffff', 300, 300);
+      const sprite = scene.children[0] as Sprite;
+      // 累計期間照原作邊命中邊上飄淡出。
+      numbers.update(16, false, camera, 316);
+      expect(sprite.material.opacity).toBeLessThan(1);
+      // 最後一擊後停留：固定在頭頂（地面 0 + START_LIFT 60）、維持全不透明且不再移動。
+      numbers.update(16, false, camera, 600);
+      expect(sprite.material.opacity).toBe(1);
+      expect(sprite.position.y).toBeCloseTo(60);
+      const held = sprite.position.clone();
+      numbers.update(400, false, camera, 732);
+      numbers.update(300, false, camera, 1032);
+      expect(sprite.position.equals(held)).toBe(true);
+      expect(sprite.material.opacity).toBe(1);
+      // 停留結束（600 + 500 毫秒）後才回到原本 1500 毫秒的漂浮與淡出。
+      numbers.update(16, false, camera, 1116);
+      expect(sprite.material.opacity).toBeLessThan(1);
+      expect(sprite.position.equals(held)).toBe(false);
+      numbers.update(1500, false, camera, 3116);
+      expect(scene.children).toHaveLength(0);
+    } finally {
+      numbers.dispose();
+      canvas.mockRestore();
+    }
+  });
+
+  it('舊累計跳完後直接移除，新一輪累計不會與淡出中的舊數字並存', () => {
+    const canvas = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
+      return {
+        canvas: this, strokeText: vi.fn(), fillText: vi.fn(), clearRect: vi.fn(), drawImage: vi.fn(),
+      } as unknown as CanvasRenderingContext2D;
+    });
+    const scene = new Scene();
+    const numbers = new BattleDamageNumbers(scene, { icons: {}, sprites: {} } as AssetManifest, () => 0);
+    const camera = new Matrix4();
+    const first = { ...HIT, skillId: 'firebolt', numberSeries: { endsAtMs: 300 }, numberTargetId: 1 };
+    const second = { ...HIT, skillId: 'firebolt', numberSeries: { endsAtMs: 2000 }, numberTargetId: 1 };
+    try {
+      numbers.add({ ...first, amount: 100 }, '#ffffff', 0);
+      numbers.add({ ...first, amount: 200 }, '#ffffff', 200, 200);
+      const stale = scene.children[0] as Sprite;
+      // 停留 500 毫秒後開始淡出，此時舊累計仍留在畫面上。
+      numbers.update(16, false, camera, 816);
+      expect(stale.material.opacity).toBeLessThan(1);
+      // 新一輪累計在同一目標開始：舊的立刻收掉，場上只留一個數字。
+      numbers.add({ ...second, amount: 300 }, '#ffffff', 1200, 1200);
+      expect(scene.children).toHaveLength(1);
+      // 精靈由池子回收重用，判準放在「只剩一個數字且為全不透明的新累計」。
+      expect((scene.children[0] as Sprite).material.opacity).toBe(1);
     } finally {
       numbers.dispose();
       canvas.mockRestore();
