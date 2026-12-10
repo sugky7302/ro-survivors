@@ -1,6 +1,6 @@
-import type { IncomingDamageSummary } from './incoming-damage-log';
-import type { AttackSpeedRow } from './attack-speed';
-import type { FalconFlightEvent } from './falcon-timing';
+import type { IncomingDamageSummary } from './combat/incoming-damage-log';
+import type { AttackSpeedRow } from './combat/attack-speed';
+import type { FalconFlightEvent } from './player/falcon-timing';
 import type { ForgeSkillEffect } from '@entities/item';
 import type { RunCheatState } from '@entities/run-session';
 import type { CheatCommand } from '@features/cheat-commands';

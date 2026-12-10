@@ -4,11 +4,11 @@ import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities
 import { getEquipmentById } from '@entities/item';
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 import { isRunSnapshotV1 } from '@entities/run-session';
-import { createBattleSimulator } from './battle-simulator';
+import { createBattleSimulator } from './simulation/battle-simulator';
 import { BattlePickupKind, type BattleInitConfig } from './battle-state';
 import { createMulberry32 } from './deterministic-rng';
-import { rollDroppedGearInstance, type RuntimePickup } from './loot-system';
-import { computeBattleStats } from './player-init';
+import { rollDroppedGearInstance, type RuntimePickup } from './loot/loot-system';
+import { computeBattleStats } from './player/player-init';
 
 /** 建立可驗證裝備效果及地面拾取的固定戰鬥。 */
 function makeConfig(gear?: GearInstance): BattleInitConfig {

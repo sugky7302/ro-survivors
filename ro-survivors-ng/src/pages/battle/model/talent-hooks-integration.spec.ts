@@ -5,7 +5,7 @@ import { DEFAULT_CHARACTER_LOOK, createCharacter, initialStats } from '@entities
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 import type { JobId } from '@entities/job';
 
-import { createBattleSimulator } from './battle-simulator';
+import { createBattleSimulator } from './simulation/battle-simulator';
 import type { BattleInitConfig } from './battle-state';
 
 function seededRng(seed: number): () => number {

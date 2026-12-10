@@ -5,8 +5,8 @@ import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 
 import { skillCastVolume, skillHitVolume } from './battle-skill-audio';
-import { DefaultBattleSimulator } from './battle-simulator';
-import { createRuntimeSkillSlot, executeActiveSkill } from './skill-executor';
+import { DefaultBattleSimulator } from './simulation/battle-simulator';
+import { createRuntimeSkillSlot, executeActiveSkill } from './skills/skill-executor';
 import type { BattleEvent } from './battle-state';
 
 /** 使用具相同目標、血量與反擊條件的戰鬥測試資料。 */

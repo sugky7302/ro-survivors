@@ -19,7 +19,7 @@
 
 原作共用 bundle 的 `Js`（匯出 `d`）提供天賦的 `learn`。技能註冊 `g` 包含出手、飛行與命中事件。`talents-C3qgea03.js` 確認一轉保留配點，二轉擇一專精。逐筆交叉比對新版資料，14 職各有三條分支。每條有 25 節點與兩個主動技能。共 42 條分支、1,050 節點、84 個不重複的主動技能 ID，84 個皆有技能目錄、主動規格與註冊紀錄。[職業目錄](../../ro-survivors-ng/src/entities/job/data/jobs.data.json) · [天賦節點](../../ro-survivors-ng/src/entities/talent/data/talents.data.json) · [技能規格](../../ro-survivors-ng/src/entities/skill/data/skill-specs.data.json) · [註冊與原作位置](../../ro-survivors-ng/src/entities/skill/data/skill-registry.data.json)
 
-各分支在下表依索引 0、1、2 排列。每個欄位依序列出分支、兩個可習得的主動技能、代表性被動節點。其餘節點可依 `job` 和 `branch` 在資料表查詢。每職剩餘 69 節點包含被動數值、技能修飾及前置，部分效果經戰鬥鉤子結算。二轉新增技能經天賦進入局內候選。9 組起始職業技能池保存繼承來源。原作查詢整個職系。盤點時，正常轉職後若 `job` 與 `promotion` 同為二轉 ID，選卡只查這兩個欄位，會漏掉未經天賦學到的一轉候選。第 276 批已修正新局的職系查詢。84 條二轉 `learn` 均為主動技能，二轉專屬的下表被動屬於天賦。`peco`、`homunculus` 的輔助規格另計。[專精分支](../../ro-survivors-ng/src/entities/talent/data/talent-branches.data.json) · [起始技能池](../../ro-survivors-ng/src/entities/skill/data/skill-pools.data.json) · [選卡入口](../../ro-survivors-ng/src/pages/battle/model/picker-system.ts) · [天賦計畫](../talents/PLAN.md) · [天賦模擬器](../talent-calculator/PLAN.md)
+各分支在下表依索引 0、1、2 排列。每個欄位依序列出分支、兩個可習得的主動技能、代表性被動節點。其餘節點可依 `job` 和 `branch` 在資料表查詢。每職剩餘 69 節點包含被動數值、技能修飾及前置，部分效果經戰鬥鉤子結算。二轉新增技能經天賦進入局內候選。9 組起始職業技能池保存繼承來源。原作查詢整個職系。盤點時，正常轉職後若 `job` 與 `promotion` 同為二轉 ID，選卡只查這兩個欄位，會漏掉未經天賦學到的一轉候選。第 276 批已修正新局的職系查詢。84 條二轉 `learn` 均為主動技能，二轉專屬的下表被動屬於天賦。`peco`、`homunculus` 的輔助規格另計。[專精分支](../../ro-survivors-ng/src/entities/talent/data/talent-branches.data.json) · [起始技能池](../../ro-survivors-ng/src/entities/skill/data/skill-pools.data.json) · [選卡入口](../../ro-survivors-ng/src/pages/battle/model/progression/picker-system.ts) · [天賦計畫](../talents/PLAN.md) · [天賦模擬器](../talent-calculator/PLAN.md)
 
 | 一轉 → 二轉 | 分支 0 | 分支 1 | 分支 2 |
 | --- | --- | --- | --- |
@@ -40,7 +40,7 @@
 
 ### 3.2 原作對照與補齊清單
 
-原作已有上述 84 個技能的登錄。第 262 批逐招追到原作的出手、飛行、落點與音效。12 招一轉技能修正已在 `8fddefa` 合併。當時的二轉差距集中在事件時序、彈道、增益附著和召喚本體。技能 ID 另以原作 `Ae(...)` 註冊交叉比對，與現有 84 個 `learn` ID 的雙向差集為空。先以最新分支重播下表的例子，逐段驗證。補齊時維持既有技能公式、章節進度與存檔 ID。若發現命中提前，單獨記錄時序變更並測試該技能的續玩及固定種子結果。[技能規格來源](../../ro-survivors-ng/src/entities/skill/data/skill-specs.data.json) · [命中排程](../../ro-survivors-ng/src/pages/battle/model/skill-executor.ts) · [音效計畫](../audio/PLAN.md)
+原作已有上述 84 個技能的登錄。第 262 批逐招追到原作的出手、飛行、落點與音效。12 招一轉技能修正已在 `8fddefa` 合併。當時的二轉差距集中在事件時序、彈道、增益附著和召喚本體。技能 ID 另以原作 `Ae(...)` 註冊交叉比對，與現有 84 個 `learn` ID 的雙向差集為空。先以最新分支重播下表的例子，逐段驗證。補齊時維持既有技能公式、章節進度與存檔 ID。若發現命中提前，單獨記錄時序變更並測試該技能的續玩及固定種子結果。[技能規格來源](../../ro-survivors-ng/src/entities/skill/data/skill-specs.data.json) · [命中排程](../../ro-survivors-ng/src/pages/battle/model/skills/active-skill-casts.ts#L110) · [音效計畫](../audio/PLAN.md)
 
 | 優先級 | 差距與驗證 |
 | --- | --- |

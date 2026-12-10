@@ -1,0 +1,306 @@
+import {
+  getMonster,
+  getMonsterAttributes,
+  getOriginalMonsterAttributes,
+  MonsterElement,
+  MonsterTier,
+} from '@entities/monster';
+import { type IncomingDamageSource } from '@entities/run-session';
+import {
+  HARD_CC_IMMUNITY_SEC,
+  applyDamageToActiveStatuses,
+  isHardCcStatus,
+  type ActiveStatusInstance,
+} from '@entities/status-effect';
+import { petSpeechDeath, petSpeechHurt } from '../player/pet-speech';
+import {
+  BLEED_HEAL_CAP_PER_SEC_PCT,
+  DEATH_TRANSITION_SEC,
+  LUK_FLEE_PER_POINT,
+  REVIVE_KNOCKBACK_FORCE,
+  REVIVE_KNOCKBACK_RADIUS,
+} from '../battle-constants';
+import { type ActiveBuffSnapshot, computeMonsterDamageToPlayer } from '../combat/damage-pipeline';
+import { runHurtHooks, resolveAutoGuardBlock, resolveKaupeCounter } from '../player/talent-hooks';
+import { skillCastVolume } from '../battle-skill-audio';
+import { counterPlayerHit } from '../skills/skill-executor';
+import { type RuntimeMonster } from '../spawning/wave-spawner';
+import { MONSTER_ATTACK_SFX_OPTIONS } from './battle-runtime-state';
+import type { BattleSimulationContext } from './battle-simulation-context';
+
+/** 本模組需要的單局狀態與回呼。 */
+type BattlePlayerDamage = Pick<BattleSimulationContext,
+  | 'applyDeityStatus' | 'applyRawDamageToMonster' | 'bastion' | 'bleedHealLeft' | 'bleedHealResetSec'
+  | 'buffs' | 'buildSkillHost' | 'buildTalentHookHost' | 'burstBastion' | 'cheat' | 'config'
+  | 'dead' | 'deathTimerMs' | 'derived' | 'elapsedMs' | 'emitPetSpeech' | 'events' | 'expandedContent'
+  | 'getBuffSnapshot' | 'getPlayerStatusModifiers' | 'handlePlayerDeath' | 'healPlayer' | 'hitFlashMs'
+  | 'hp' | 'incomingDamage' | 'invulnMs' | 'isInsideYggdrasil' | 'loadout' | 'monsters' | 'petRng'
+  | 'petSpeech' | 'playerStatusImmunityMs' | 'playerStatuses' | 'playerX' | 'playerY' | 'pyramidLootProtected'
+  | 'revivesUsed' | 'rng' | 'shield' | 'skills' | 'spendBuff' | 'stats' | 'toHitHookTarget' | 'toSkillTargetRef'
+  | 'tryInflictMonsterOnHitTakenStatuses' | 'tryInflictPlayerStatus' | 'tryTriggerYggdrasilBrew'
+>;
+
+/** 結算一次受擊。投射物確實造成傷害或消耗護盾時，播放該投射物的專用命中聲。 */
+export function hurtPlayer(
+  this: BattlePlayerDamage,
+  rawDamage: number,
+    attacker: RuntimeMonster | undefined,
+    trueDamage: boolean,
+    attackerDefIdOverride?: string,
+    { melee = false, hitSound, kind, skillKey }: {
+      readonly melee?: boolean;
+      readonly hitSound?: string;
+      readonly kind?: 'ranged' | 'boss' | 'explosion' | 'meteor';
+      readonly skillKey?: string;
+    } = {},
+  ): void {
+  if (this.cheat?.god || this.dead || this.invulnMs > 0 || this.pyramidLootProtected()) return;
+
+  const buffs = this.getBuffSnapshot();
+  const statusMods = this.getPlayerStatusModifiers();
+  const incomingCrit = Boolean(
+    !trueDamage &&
+      statusMods &&
+      statusMods.incomingCritBonus > 0 &&
+      this.rng() < statusMods.incomingCritBonus,
+  );
+  const attackerCurseMult =
+    this.expandedContent && attacker && attacker.statuses.curseMs > 0 ? 0.75 : 1;
+  let elem4Mult = 1;
+  const attackerDefId = attacker?.defId ?? attackerDefIdOverride;
+  if (this.expandedContent && !trueDamage && attackerDefId) {
+    const elem4Red = Math.min(0.6, Math.max(0, this.derived.ext['elem4Reduction'] ?? 0));
+    if (elem4Red > 0) {
+      const attrs =
+        getMonsterAttributes(attackerDefId) ?? getOriginalMonsterAttributes(attackerDefId);
+      if (
+        attrs &&
+        (attrs.element === MonsterElement.Water ||
+          attrs.element === MonsterElement.Fire ||
+          attrs.element === MonsterElement.Wind ||
+          attrs.element === MonsterElement.Earth)
+      ) {
+        elem4Mult = 1 - elem4Red;
+      }
+    }
+  }
+  const effectiveRawDamage =
+    rawDamage *
+    (this.isInsideYggdrasil() ? 0.85 : 1) *
+    attackerCurseMult *
+    elem4Mult *
+    (incomingCrit ? 1.5 : 1);
+  const effectiveStats = statusMods
+    ? {
+        ...this.stats,
+        flee:
+          Math.max(
+            0,
+            this.stats.flee -
+              (statusMods.lukOverride !== null
+                ? LUK_FLEE_PER_POINT * Math.max(0, this.stats.luk - statusMods.lukOverride)
+                : 0),
+          ) * statusMods.fleeMult,
+        def: Math.round(this.stats.def * statusMods.defMult),
+      }
+    : this.stats;
+  const effectiveBuffs =
+    statusMods && statusMods.fleeMult < 1
+      ? { ...buffs, flee: buffs.flee * statusMods.fleeMult }
+      : buffs;
+
+  const res = computeMonsterDamageToPlayer({
+    rawDamage: effectiveRawDamage,
+    trueDamage,
+    attackerWeakFactor: attacker && attacker.statuses.weakMs > 0 ? attacker.statuses.weakFactor : 0,
+    stats: effectiveStats,
+    buffs: effectiveBuffs,
+    shield: this.shield,
+    expandedContent: this.expandedContent,
+    attackerDefId: attacker?.defId ?? attackerDefIdOverride,
+    expandedCardDefenseModifiers: this.loadout.expandedDefenseModifiers,
+    rng: this.rng,
+  });
+
+  if (res.dodged || res.blocked || res.consumedKaupe || res.guarded) {
+    this.events.push({ type: 'player_avoid', blocked: !res.dodged, defId: attackerDefId });
+  }
+  if (res.consumedKaupe) {
+    if (this.spendBuff('kaupe')) {
+      resolveKaupeCounter(this.buildTalentHookHost(buffs), attacker ? this.toHitHookTarget(attacker) : undefined);
+    }
+    return;
+  }
+
+  if (res.guarded) resolveAutoGuardBlock(this.buildTalentHookHost(buffs));
+  if (res.dodged || res.blocked) return;
+
+  if (hitSound && (res.hpDamage > 0 || res.shieldAbsorbed > 0)) {
+    this.events.push({ type: 'sfx', sound: hitSound, ...MONSTER_ATTACK_SFX_OPTIONS });
+  }
+
+  this.shield = Math.max(0, this.shield - res.shieldAbsorbed);
+
+  const hurt = runHurtHooks(
+    this.buildTalentHookHost(trueDamage ? buffs : { ...buffs, autoguard: 0 }),
+    res.hpDamage,
+    attacker ? this.toHitHookTarget(attacker) : undefined,
+  );
+  if (hurt.kaizelSaved) return;
+  let hpDamage = hurt.damage;
+  if (hpDamage > 0 && attacker && !attacker.dead && this.buffs.some((buff) => buff.id === 'armoredCart')) {
+    this.applyDeityStatus(attacker.id, 'enlarge_weight', { knock: 320 }, this.playerX, this.playerY);
+    this.events.push({ type: 'fx', x: attacker.x, y: attacker.y, radius: 34, fx: 'fx_armored_cart_hit', durationMs: 260 });
+  }
+  if (hpDamage > 0 && this.bastion) {
+    const absorbed = Math.min(hpDamage, this.bastion.remaining);
+    this.bastion.remaining -= absorbed;
+    this.bastion.absorbed += absorbed;
+    hpDamage -= absorbed;
+    if (this.bastion.remaining <= 0) this.burstBastion();
+  }
+
+  const lostHp = Math.min(this.hp, hpDamage);
+  const damageSource: IncomingDamageSource = attackerDefId && kind !== 'meteor'
+    ? { kind: melee ? 'melee' : kind ?? 'boss', monsterId: attackerDefId, skillKey }
+    : { kind: kind === 'meteor' ? 'meteor' : 'hazard' };
+  if (hpDamage > 0) {
+    this.incomingDamage.record(damageSource, lostHp);
+    this.hp -= hpDamage;
+    this.hitFlashMs = 150;
+    if (this.expandedContent && this.playerStatuses.length > 0) {
+      const wake = applyDamageToActiveStatuses(this.playerStatuses, hpDamage);
+      if (wake.broken.length > 0) {
+        const remainingSet = new Set<ActiveStatusInstance>(wake.remaining);
+        this.playerStatuses = this.playerStatuses.filter((s) => remainingSet.has(s));
+        for (const brokenId of wake.broken) {
+          if (isHardCcStatus(brokenId)) {
+            this.playerStatusImmunityMs[brokenId] = HARD_CC_IMMUNITY_SEC * 1000;
+          }
+        }
+      }
+    }
+    if (this.config.character.pet) {
+      const speech = petSpeechHurt(this.petSpeech, this.hp + hpDamage, this.hp, this.stats.maxHp, this.elapsedMs, this.petRng);
+      if (speech) this.emitPetSpeech(speech);
+    }
+    this.events.push({
+      type: 'damage',
+      x: this.playerX,
+      y: this.playerY,
+      amount: hpDamage,
+      crit: incomingCrit,
+      isPlayerTarget: true,
+      skillId: attacker ? `mob_${attacker.defId}` : attackerDefIdOverride ? `mob_${attackerDefIdOverride}` : 'hazard',
+    });
+
+    const counter = attacker && this.skills.find((slot) => slot.id === 'counter_kick');
+    if (attacker && counter) {
+      counterPlayerHit(counter, this.toSkillTargetRef(attacker), this.buildSkillHost(buffs));
+    }
+
+    // 堅韌（Endure）反傷
+    if (attacker && !attacker.dead && this.derived.endureReflect > 0 && buffs.reduction > 0) {
+      const reflect = Math.max(1, Math.round(rawDamage * this.derived.endureReflect));
+      this.applyRawDamageToMonster(attacker, reflect, false, 'endure');
+    }
+  }
+
+  // 死亡判定與復活（revives 或 Kaizel 增益）
+  if (this.hp <= 0) {
+    this.handlePlayerDeath(buffs, damageSource, lostHp);
+    return;
+  }
+
+  // 擴充模式：一般怪物接觸或一般投射物命中後判定附帶異常狀態（頭目不施加）
+  if (this.expandedContent && !trueDamage && hpDamage > 0) {
+    const sourceDefId =
+      attacker
+        ? attacker.tier === MonsterTier.Normal
+          ? attacker.defId
+          : undefined
+        : attackerDefIdOverride && getMonster(attackerDefIdOverride)?.tier === MonsterTier.Normal
+          ? attackerDefIdOverride
+          : undefined;
+    if (sourceDefId) {
+      this.tryInflictPlayerStatus(sourceDefId);
+    }
+  }
+
+  // 擴充模式：受怪物近戰物理攻擊命中時觸發卡片反制異常狀態（例如卡崙卡片 50% 反凍）
+  if (this.expandedContent && melee && !trueDamage && (hpDamage > 0 || res.shieldAbsorbed > 0) && attacker && !attacker.dead) {
+    this.tryInflictMonsterOnHitTakenStatuses(attacker, true);
+  }
+
+  if (hpDamage > 0 && this.hp > 0) {
+    this.tryTriggerYggdrasilBrew();
+  }
+}
+
+/** 處理致死傷害。凱澤爾救援在消耗增益時播放一次復活聲。 */
+export function handlePlayerDeath(this: BattlePlayerDamage, buffs: ActiveBuffSnapshot, source: IncomingDamageSource, lostHp: number): void {
+  if (buffs.kaizel || this.revivesUsed < this.stats.revives) {
+    if (buffs.kaizel) {
+      this.events.push({ type: 'sfx', sound: 'ef_angelus', volume: skillCastVolume('ef_angelus', 0.6) });
+      this.buffs = this.buffs.filter((b) => b.id !== 'kaizel');
+    } else {
+      this.revivesUsed += 1;
+    }
+    this.hp = this.stats.maxHp;
+    this.invulnMs = 1500;
+    this.playerStatuses = [];
+    this.playerStatusImmunityMs = {};
+    for (const m of this.monsters) {
+      if (m.dead || m.tier !== MonsterTier.Normal) continue;
+      const dx = m.x - this.playerX;
+      const dy = m.y - this.playerY;
+      const dist = Math.hypot(dx, dy);
+      if (dist < REVIVE_KNOCKBACK_RADIUS && dist > 0.01) {
+        m.kx += (dx / dist) * REVIVE_KNOCKBACK_FORCE;
+        m.ky += (dy / dist) * REVIVE_KNOCKBACK_FORCE;
+      }
+    }
+    this.events.push({
+      type: 'revive',
+      x: this.playerX,
+      y: this.playerY,
+      revivesLeft: Math.max(0, this.stats.revives - this.revivesUsed),
+    });
+    return;
+  }
+
+  this.hp = 0;
+  this.dead = true;
+  this.incomingDamage.markFatal(source, lostHp);
+  this.deathTimerMs = DEATH_TRANSITION_SEC * 1000;
+  // 原作 hurtPlayer 死亡：H.play("player_clothes", .6)
+  this.events.push({ type: 'sfx', sound: 'player_clothes', volume: 0.6 });
+  if (this.config.character.pet) {
+    this.emitPetSpeech(petSpeechDeath(this.petSpeech, this.elapsedMs, this.petRng));
+  }
+}
+
+/** 將回復量套用到角色生命與可用的回復事件。 */
+export function healPlayer(this: BattlePlayerDamage, amount: number, emitEvent = true): void {
+  if (this.dead || amount <= 0) return;
+  const prev = this.hp;
+  this.hp = Math.min(this.stats.maxHp, this.hp + amount * (this.isInsideYggdrasil() ? 2 : 1));
+  const healed = Math.round(this.hp - prev);
+  if (emitEvent && healed > 0) {
+    this.events.push({ type: 'heal', x: this.playerX, y: this.playerY, amount: healed });
+  }
+}
+
+/** 依流血回復上限更新生命與剩餘額度。 */
+export function applyBleedHeal(this: BattlePlayerDamage, amount: number): void {
+  const nowSec = this.elapsedMs / 1000;
+  if (nowSec >= this.bleedHealResetSec) {
+    this.bleedHealResetSec = nowSec + 1;
+    this.bleedHealLeft = this.stats.maxHp * BLEED_HEAL_CAP_PER_SEC_PCT;
+  }
+  const grant = Math.min(this.bleedHealLeft, amount);
+  if (grant > 0) {
+    this.bleedHealLeft -= grant;
+    this.healPlayer(grant, false);
+  }
+}

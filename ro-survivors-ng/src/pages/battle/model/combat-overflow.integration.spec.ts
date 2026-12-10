@@ -4,10 +4,10 @@ import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats, overflowOutcomes
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 import { JobId } from '@entities/job';
 import { decodeRunSnapshot, encodeRunSnapshot } from '@entities/run-session';
-import { DefaultBattleSimulator } from './battle-simulator';
+import { DefaultBattleSimulator } from './simulation/battle-simulator';
 import type { BattleEvent, BattleInitConfig } from './battle-state';
 import { createMulberry32 } from './deterministic-rng';
-import { createRuntimeSkillSlot, tickSkillSlot } from './skill-executor';
+import { createRuntimeSkillSlot, tickSkillSlot } from './skills/skill-executor';
 
 /** 與實際戰鬥相同的固定步長。 */
 const STEP_MS = 1000 / 60;

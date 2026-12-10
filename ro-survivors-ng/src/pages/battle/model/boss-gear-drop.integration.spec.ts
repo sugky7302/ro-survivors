@@ -4,7 +4,7 @@ import { normalizeAccountStash } from '@entities/account-stash';
 import { DEFAULT_CHARACTER_LOOK, createCharacter, initialStats } from '@entities/character';
 import { DEFAULT_DIFFICULTY, type DifficultyConfig } from '@entities/difficulty';
 
-import { createBattleSimulator } from './battle-simulator';
+import { createBattleSimulator } from './simulation/battle-simulator';
 import { BOSS_GEAR_CHANCE_MAX, gearDropRate } from './battle-constants';
 import { createMulberry32 } from './deterministic-rng';
 import { MONSTER_GEAR_DROPS } from './battle-tables';

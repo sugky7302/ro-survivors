@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { EMPTY_BUFF_SNAPSHOT } from './damage-pipeline';
+import { EMPTY_BUFF_SNAPSHOT } from './combat/damage-pipeline';
 import { buildPlayerStatusHud } from './player-status-hud';
 import type { BattlePlayerState } from './battle-state';
 

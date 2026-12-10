@@ -4,7 +4,7 @@
 
 export * from './battle-state';
 export * from './battle-constants';
-export { DefaultBattleSimulator, createBattleSimulator } from './battle-simulator';
+export { DefaultBattleSimulator, createBattleSimulator } from './simulation/battle-simulator';
 export {
   BLOOD_SAVAGE_FLOOR,
   applyTowerUpgradesToStats,
@@ -16,14 +16,14 @@ export {
   toPublicEndlessState,
   type MutableEndlessState,
 } from './endless-tower';
-export { computeBattleStats, addSkillMod, queryTalentExt } from './player-init';
+export { computeBattleStats, addSkillMod, queryTalentExt } from './player/player-init';
 export type {
   BattleDerivedPower,
   BattleLoadoutSummary,
   ComputeStatsInput,
   ComputedBattleStats,
-} from './player-init';
-export * from './talent-hooks';
+} from './player/player-init';
+export * from './player/talent-hooks';
 export {
   ALL_BUNDLE_TALENT_EXT_KEYS,
   FIN_AUTO_HOOKS,
@@ -59,7 +59,7 @@ export {
   isPlayerLowHp,
   tickMonsterStatuses,
   toPublicMonsterStatuses,
-} from './damage-pipeline';
+} from './combat/damage-pipeline';
 export type {
   ActiveBuffSnapshot,
   ComputePlayerHurtParams,
@@ -68,7 +68,7 @@ export type {
   MutableMonsterStatuses,
   PlayerHurtResult,
   SkillDamageResult,
-} from './damage-pipeline';
+} from './combat/damage-pipeline';
 export {
   applySkillUpgrade,
   basicAttackOverflowForStats,
@@ -81,8 +81,8 @@ export {
   rollSkillUpgrade,
   tickSkillSlot,
   toPublicSkillSlot,
-} from './skill-executor';
-export type { RuntimeSkillSlot, SkillExecutionHost, SkillTargetRef } from './skill-executor';
+} from './skills/skill-executor';
+export type { RuntimeSkillSlot, SkillExecutionHost, SkillTargetRef } from './skills/skill-executor';
 export { ACTIVE_SKILL_SPECS, PASSIVE_SKILL_SPECS } from '@entities/skill';
 export type {
   ActiveSkillArchetype,
@@ -112,8 +112,8 @@ export {
   toPublicMonsterState,
   triggerTier3Revenge,
   updateMonstersMovementAndAttacks,
-} from './wave-spawner';
-export type { ResolvedStageScript, RuntimeMonster, WaveSpawnerState } from './wave-spawner';
+} from './spawning/wave-spawner';
+export type { ResolvedStageScript, RuntimeMonster, WaveSpawnerState } from './spawning/wave-spawner';
 export {
   rollDroppedGearInstance,
   rollMonsterDeathDrops,
@@ -121,8 +121,8 @@ export {
   rollT3GearQuality,
   toPublicPickupState,
   updatePickups,
-} from './loot-system';
-export type { RuntimePickup } from './loot-system';
+} from './loot/loot-system';
+export type { RuntimePickup } from './loot/loot-system';
 export {
   canBanishUpgrade,
   canRerollCard,
@@ -134,20 +134,20 @@ export {
   pickerChoiceFlags,
   rollChestChoices,
   rollLevelUpChoices,
-} from './picker-system';
+} from './progression/picker-system';
 export {
   createComboState,
   registerComboKill,
   tickCombo,
   toPublicComboState,
-} from './combo-system';
-export type { MutableComboState } from './combo-system';
+} from './combat/combo-system';
+export type { MutableComboState } from './combat/combo-system';
 export {
   applyBattleKillsToAchievements,
   buildAchievementRunFromBattle,
   recordMonsterKillToLedger,
-} from './monster-settlement';
-export type { KillLedgerSnapshot } from './monster-settlement';
+} from './spawning/monster-settlement';
+export type { KillLedgerSnapshot } from './spawning/monster-settlement';
 export { towerHudScoreText, towerSettleShowsScore, towerContinueQueryParams, newRunSettleId } from './tower-display.rules';
-export { buildChestSlots } from './chest-slots.rules';
+export { buildChestSlots } from './progression/chest-slots.rules';
 export { DPS_UPDATE_INTERVAL_MS, dpsMemoryValue, dpsToggleNext, shouldAutoPause, shouldUpdateDps } from './battle-page.rules';

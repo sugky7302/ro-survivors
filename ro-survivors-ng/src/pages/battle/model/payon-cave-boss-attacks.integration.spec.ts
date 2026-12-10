@@ -3,11 +3,11 @@ import { normalizeAccountStash } from '@entities/account-stash';
 import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities/character';
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 
-import { createBattleSimulator } from './battle-simulator';
-import { BossAttackController } from './boss-attacks/controller';
-import { createRuntimeMonster } from './wave-spawner';
+import { createBattleSimulator } from './simulation/battle-simulator';
+import { BossAttackController } from './bosses/controller';
+import { createRuntimeMonster } from './spawning/wave-spawner';
 import type { BattleEvent, BattleInitConfig, BattleSimulator } from './battle-state';
-import { skillAtomSnapshotSchema } from './skill-atom-snapshot';
+import { skillAtomSnapshotSchema } from './skills/skill-atom-snapshot';
 
 const CENTER = 1500;
 const IDLE = { moveX: 0, moveY: 0 };

@@ -31,7 +31,7 @@
 1. **解鎖：** 擴充關卡排在原作關卡之後。前一個擴充關卡的 MVP 擊倒後，解鎖下一個；第 1 個擴充關卡為普隆德拉迷宮，前置是原生夢羅克金字塔的 MVP 俄塞里斯。
 2. **難度與數值：** 怪物等級、HP、攻擊照原作同區段關卡的曲線外推，不另創公式。寫明每個怪物的數值來源。
 3. **素材：** 地圖與 sprite 從 `my-ro-survivors/public/assets/` 複製到 `ro-survivors-ng/public/expansion/`（`maps/<map>/`、`sprites/<id>.json|png`）。只複製素材檔，不複製任何程式或設定檔，不讀取 `.env`。
-4. **新頭目的招式：** Baphomet、Orc Hero、Osiris 使用原作已有的招式。Stormy Knight、Garm 原作沒有招式，用現有的頭目招式機制（`boss-attacks/cast.ts` 的預警、環形波、持續區域、位移、召喚）設計，並以 RO 的技能主題命名（例如暴風雪、冰凍）。
+4. **新頭目的招式：** Baphomet、Orc Hero、Osiris 使用原作已有的招式。Stormy Knight、Garm 原作沒有招式，用現有的頭目招式機制（`bosses/cast.ts` 的預警、環形波、持續區域、位移、召喚）設計，並以 RO 的技能主題命名（例如暴風雪、冰凍）。
 5. **擴充內容的其他規則照常套用：** 屬性相剋、擴充卡片、異常狀態都以 `entities/monster` 的屬性、種族、體型為準。新增怪物要補齊這三項，資料依 RO。
 6. **語系：** 關卡名稱、說明、怪物名稱四種語系都要有。中文用台版名稱。
 7. **百科：** 擴充內容開啟時，百科的關卡章列出擴充關卡，並標上「擴充」。
@@ -106,7 +106,7 @@
 | 獸人英雄（`orc_hero`，MVP） | 70 | 4,750,000 | 138 | 地 2／人形／大 | 沿用原作 `orc_hero` 精靈、四招與卡片掉落；接在迷宮 `baphomet`（Lv 60，HP 3,850,000，攻 122，EXP 2,600）等比延伸（×1.23 HP、+16 攻、EXP 3,100），僅套用於獸人村 |
 
 - **獸人英雄原作四招核對（`main-B5fPZH1M.js` `@396186`，以 Python `bytes.find` 驗證）**：
-  - `Hachazo`（`aa(260, .6, 1e3, 2.6)`）、`Grito de guerra`（`ba(230, 1600, 2.4, "sound")`）、`Carga orca`（`Qa(520, 110, 1e3, 2.4)`）、`Salto del héroe`（`Na(110, 1300, 2.6)`），與 `src/pages/battle/model/boss-attacks/catalog.ts` 既有的 `orc_hero` 定義完全一致，直接沿用不重複撰寫。
+  - `Hachazo`（`aa(260, .6, 1e3, 2.6)`）、`Grito de guerra`（`ba(230, 1600, 2.4, "sound")`）、`Carga orca`（`Qa(520, 110, 1e3, 2.4)`）、`Salto del héroe`（`Na(110, 1300, 2.6)`），與 `src/pages/battle/model/bosses/catalog.ts` 既有的 `orc_hero` 定義完全一致，直接沿用不重複撰寫。
 - **`gef_fild10` 地圖渲染檢核與修正**：
   - 全數 60 張模型貼圖（`models/t0.png`–`t59.png`）逐像素檢核：59 張具正常明度；唯一全黑貼圖 `models/t31.png`（32×32）經核對 `models.json` 與 `models.bin` 僅用於 4 座水井（`외부소품\우물.rsm`）底部 `y = 0.0` 處之 18 頂點井底黑洞（非柱頂或建築外觀），屬正常設計故保留不動。
   - `map.json` 啟用 `"texturedWalls": true`（749 面非平坦高差牆使用地面圖集與光照圖）與 `"clipWaterToTerrain": true`（水面裁切至 2,646 個低於水位 `level: 25` 的有效河道地格）。
@@ -145,7 +145,7 @@
 | 卡崙（`hatii`，高階 Mini 6:30） | 78 | 1,450,000 | 128 | 水 4／動物／大 | 高階中後段冰雪頭目，承上啟下銜接 10:00 MVP |
 | 冰暴騎士（`stormy_knight`，MVP 10:00） | 80 | 5,800,000 | 154 | 風 4／無形／大 | 接在獸人村 `orc_hero`（Lv 70，HP 4,750,000，攻 138，EXP 3,100）等比延伸（×1.22 HP、+16 攻、EXP 3,700） |
 
-- **新頭目招式設計（`src/pages/battle/model/boss-attacks/toy-factory-attacks.ts`，沿用 `cast.ts` 原語）**：
+- **新頭目招式設計（`src/pages/battle/model/bosses/toy-factory-attacks.ts`，沿用 `cast.ts` 原語）**：
   - **冰暴騎士（`stormy_knight`，4 招）**：
     1. `Ventisca`（暴風雪）：CD 11 s、射程 700、持續 3.6 s 緩速漩渦（半徑 270、緩速 35%、每 0.6 s 0.55×）＋9 道隨機落點冰霜打擊（半徑 82、預警 1.1 s、1.7×、命中 `1/3` 基礎機率施加 E3 冰凍，依據 RO 暴風雪第 3 次命中必凍換算每次命中約 1/3 機率）；對照 `baphomet` `Tormenta oscura`（CD 10 s、12×1.8）。
     2. `Nova gélida`（冰凍新星）：CD 9 s、射程 320、自身內圈 `0→180` 與外環 `180→340` 兩段環形波（間隔 0.45 s、預警 1.05 s、2.3×、命中 `50%` 基礎機率施加 E3 冰凍，依據 RO 冰凍新星 Lv 1=38%–Lv 10=83% 採中段 50%）；對照 `kraken`／`strouf` `ringWaves` 升級至 Tier 3。

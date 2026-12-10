@@ -5,7 +5,7 @@ import { normalizeAccountStash } from '@entities/account-stash';
 import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities/character';
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 import { JobId } from '@entities/job';
-import { createBattleSimulator } from './battle-simulator';
+import { createBattleSimulator } from './simulation/battle-simulator';
 import type { BattleInitConfig, BattleSimulator } from './battle-state';
 
 const STEP = 1000 / 60;

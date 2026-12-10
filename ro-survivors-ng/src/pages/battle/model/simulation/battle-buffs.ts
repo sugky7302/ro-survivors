@@ -1,0 +1,167 @@
+import { type ActiveBuffSnapshot, EMPTY_BUFF_SNAPSHOT } from '../combat/damage-pipeline';
+import type { BattleSimulationContext } from './battle-simulation-context';
+
+/** 本模組需要的單局狀態與回呼。 */
+type BattleBuffs = Pick<BattleSimulationContext,
+  | 'buffs' | 'recomputeStats'
+>;
+
+/** 以當前有效增益計算技能與移動共用的倍率快照。 */
+export function getBuffSnapshot(this: BattleBuffs): ActiveBuffSnapshot {
+  if (this.buffs.length === 0) return EMPTY_BUFF_SNAPSHOT;
+  const snap = { ...EMPTY_BUFF_SNAPSHOT };
+  for (const b of this.buffs) {
+    switch (b.id) {
+      case 'damage':
+        snap.damage += b.value;
+        break;
+      case 'morale':
+        snap.morale += b.value;
+        break;
+      case 'blessing':
+        snap.blessing += b.value;
+        break;
+      case 'dodgeDmg':
+        snap.dodgeDmg += b.value;
+        break;
+      case 'ambush':
+        snap.ambush += b.value;
+        break;
+      case 'crit':
+        snap.crit += b.value;
+        break;
+      case 'trueSight':
+        snap.trueSight += b.value;
+        break;
+      case 'lifesteal':
+        snap.lifesteal += b.value;
+        break;
+      case 'flee':
+        snap.flee = Math.max(snap.flee, b.value);
+        break;
+      case 'armor':
+        snap.armor += b.value;
+        break;
+      case 'reduction':
+        snap.reduction += b.value;
+        break;
+      case 'soulWard':
+        snap.soulWard += b.value;
+        break;
+      case 'brace':
+        snap.brace = Math.max(snap.brace, b.value);
+        break;
+      case 'immune':
+        snap.immune = true;
+        break;
+      case 'haste':
+        snap.haste += b.value;
+        break;
+      case 'adrenaline':
+        snap.adrenaline += b.value;
+        break;
+      case 'speed':
+        snap.speed += b.value;
+        break;
+      case 'slow':
+        snap.slow = Math.max(snap.slow, b.value);
+        break;
+      case 'regen':
+        snap.regen += b.value;
+        break;
+      case 'pickup':
+        snap.pickup += b.value;
+        break;
+      case 'agiDex':
+        snap.agiDex += b.value;
+        break;
+      case 'kaizel':
+        snap.kaizel = true;
+        break;
+      case 'kaupe':
+        snap.kaupeCharges += b.stacks;
+        break;
+      case 'autoguard':
+        snap.autoguard = Math.max(snap.autoguard, b.value);
+        break;
+      case 'fervor':
+        snap.fervorCharges += b.stacks;
+        break;
+      case 'bashGuard':
+        snap.bashGuard = Math.max(snap.bashGuard, b.value);
+        break;
+      case 'wallRage':
+        snap.wallRage = Math.max(snap.wallRage, b.value);
+        break;
+      case 'lastBreath':
+        snap.lastBreath = Math.max(snap.lastBreath, b.value);
+        break;
+      case 'hindsight':
+        snap.hindsight = true;
+        break;
+      case 'enchant_poison':
+        snap.enchantPoison = true;
+        break;
+      case 'safetywall':
+        snap.safetywallCharges += b.stacks;
+        break;
+      case 'kaahi':
+        snap.kaahi = true;
+        break;
+      case 'grace':
+        snap.grace += b.value;
+        break;
+      case 'drum':
+        snap.drumActive = true;
+        break;
+      case 'siegfried':
+        snap.siegActive = true;
+        break;
+      case 'impositio':
+        snap.impoActive = true;
+        break;
+      case 'magnificat':
+        snap.magniActive = true;
+        break;
+      case 'quicken':
+        snap.quickenActive = true;
+        break;
+      case 'wp':
+        snap.wpActive = true;
+        break;
+      case 'cp':
+        snap.cpActive = true;
+        break;
+      default:
+        break;
+    }
+  }
+  return snap;
+}
+
+/** 登記或刷新指定增益的持續時間與層數。 */
+export function addOrRefreshBuff(this: BattleBuffs, id: string, value: number, durationMs: number, stacks = 1): void {
+  const existing = this.buffs.find((b) => b.id === id);
+  if (existing) {
+    existing.value = Math.max(existing.value, value);
+    existing.remainingMs = Math.max(existing.remainingMs, durationMs);
+    existing.durationMs = Math.max(existing.durationMs, durationMs);
+    existing.stacks = Math.max(existing.stacks, stacks);
+  } else {
+    this.buffs.push({ id, value, remainingMs: durationMs, durationMs, stacks });
+  }
+  if (id === 'agiDex') {
+    this.recomputeStats(false);
+  }
+}
+
+/** 按模擬時間扣除增益並移除到期項目。 */
+export function tickBuffs(this: BattleBuffs, dtMs: number): void {
+  for (let i = this.buffs.length - 1; i >= 0; i--) {
+    const b = this.buffs[i]!;
+    b.remainingMs -= dtMs;
+    if (b.remainingMs <= 0 || b.stacks <= 0) {
+      this.buffs.splice(i, 1);
+    }
+  }
+}

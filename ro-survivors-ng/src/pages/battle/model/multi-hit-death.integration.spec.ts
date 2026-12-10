@@ -4,9 +4,9 @@ import { normalizeAccountStash } from '@entities/account-stash';
 import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities/character';
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 
-import { DefaultBattleSimulator } from './battle-simulator';
+import { DefaultBattleSimulator } from './simulation/battle-simulator';
 import type { BattleEvent, BattleInitConfig } from './battle-state';
-import { executeActiveSkill } from './skill-executor';
+import { executeActiveSkill } from './skills/skill-executor';
 
 const ORIGIN = 1200;
 const STEP = 1000 / 60;

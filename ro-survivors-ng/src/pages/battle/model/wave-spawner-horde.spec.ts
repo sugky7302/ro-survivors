@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
-import { createWaveSpawnerState, resolveStageScript, tickWaveSpawner, type RuntimeMonster } from './wave-spawner';
+import { createWaveSpawnerState, resolveStageScript, tickWaveSpawner, type RuntimeMonster } from './spawning/wave-spawner';
 
 function prepareHorde(
   stage: string,

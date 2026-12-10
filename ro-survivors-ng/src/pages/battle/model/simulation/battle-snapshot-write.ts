@@ -1,0 +1,306 @@
+import type { RuntimeProjectile } from './battle-runtime-state';
+import { getSkillProgram } from '@entities/skill';
+import { SECOND_JOB_SKILLS } from '@entities/skill';
+import { bossTreeDefinition, MonsterTier } from '@entities/monster';
+import {
+  captureRunSnapshot,
+  type RunItemSnapshot,
+  type RunPlayerStatusSnapshot,
+  type RunSnapshotV1,
+} from '@entities/run-session';
+import { savePickerHand } from '../progression/run-picker-snapshot';
+import { capturePyramidMonster, capturePyramidPlayer } from '../pyramid-snapshot';
+import { BattlePhase, BattlePickupKind, type DamageNumberSeries } from '../battle-state';
+import { type RuntimePickup, gemIconForValue } from '../loot/loot-system';
+import { isTideElite, isShamanCaster, type RuntimeMonster } from '../spawning/wave-spawner';
+import type { BattleSimulationContext } from './battle-simulation-context';
+
+/** 本模組需要的單局狀態與回呼。 */
+type BattleSnapshotWrite = Pick<BattleSimulationContext,
+  | 'affixLoadout' | 'affixPoolRules' | 'affixTierRules' | 'aimX' | 'aimY' | 'autoSelectChests'
+  | 'autoSelectSkills' | 'banishedIds' | 'bankedChestCosts' | 'bastion' | 'bossAttacks' | 'bossKills'
+  | 'bossLootRules' | 'bossTreeRules' | 'buffs' | 'capturePyramidCombat'
+  | 'capturePyramidModifiers' | 'captureSkillAtoms' | 'charBaseExpGained' | 'charJobExpGained'
+  | 'charTrackBaseLevel' | 'cheat' | 'chestsOpened' | 'combo' | 'config' | 'damageLogMap' | 'deadTargetMultiHitRules'
+  | 'deityCombatRules' | 'difficulty' | 'elapsedMs' | 'endless' | 'exp' | 'expNext' | 'expandedContent'
+  | 'facingX' | 'facingY' | 'focusedIds' | 'forgeLoadout' | 'hp' | 'incomingDamage' | 'invulnMs'
+  | 'kills' | 'killsByMonster' | 'level' | 'lootBalls' | 'lootCards' | 'lootEggs' | 'lootGear'
+  | 'lootJewels' | 'lootUntilMs' | 'monsterScalingRules' | 'monsters' | 'multiTargetRules' | 'mvpsDefeated'
+  | 'nextEntityId' | 'overflowRules' | 'passiveRanks' | 'passives' | 'pendingChestCost' | 'pendingLevelUps'
+  | 'pendingPicker' | 'perksLeft' | 'phase' | 'pickups' | 'playerStatusImmunityMs' | 'playerStatuses'
+  | 'playerX' | 'playerY' | 'projectileTargetsRules' | 'projectiles' | 'revivesUsed' | 'rng'
+  | 'runItemSlots' | 'scheduled' | 'secondJobSkillRules' | 'seed' | 'shield' | 'skillAtomsRules'
+  | 'skillDeityPending' | 'skillLevelAffixRules' | 'skillSlots' | 'skills' | 'soulCharge' | 'stageMixPoolRules'
+  | 'stageRampRules' | 'waveState' | 'yggdrasilBrewUsed' | 'zeny' | 'zeroDamageSkillRules' | 'zones'
+>;
+
+/** 將目前進度、難度及自動選取設定封裝為可續玩的快照。 */
+export function toSnapshot(this: BattleSnapshotWrite, savedAt = Date.now()): RunSnapshotV1 {
+  const runItemMap = new Map<string, RunItemSnapshot>();
+  for (const [slotId, entry] of this.runItemSlots) {
+    runItemMap.set(slotId, { item: entry.item, vals: [...entry.vals], quality: entry.quality });
+  }
+
+  const killsMap = new Map<string, number>(Object.entries(this.killsByMonster));
+  const dmgLog = new Map<string, Map<string, number>>();
+  const dmgSince = new Map<string, number>();
+  const dmgMax = new Map<string, number>();
+  for (const [skillId, entry] of this.damageLogMap) {
+    dmgLog.set(skillId, new Map(Object.entries(entry.byPart)));
+    dmgSince.set(skillId, entry.sinceSec);
+    dmgMax.set(skillId, entry.maxHit);
+  }
+
+  const pyramid = this.waveState.script.stageId === 'pyramid';
+  const activeBosses = this.monsters.filter((m) => !m.dead && (m.tier === MonsterTier.Mini || m.tier === MonsterTier.Mvp));
+  const bosses = activeBosses.map((m) => {
+    const moonBell = this.bossAttacks.snapshotBell(m, (guardian) => activeBosses.indexOf(guardian));
+    const geffenEncounter = this.bossAttacks.snapshotGeffen(m);
+    const goblinThrone = this.bossAttacks.snapshotThrone(m);
+    const bossTree = this.bossAttacks.captureTree(m);
+    return {
+      id: m.defId,
+      x: m.x,
+      y: m.y,
+      hp: Math.round(m.hp),
+      maxHp: Math.round(m.maxHp),
+      ...(m.bossPhase ? { bossPhase: m.bossPhase } : {}),
+      ...(m.enraged ? { enraged: true } : {}),
+      ...(pyramid ? { combat: this.capturePyramidCombat(m) } : {}),
+      ...(moonBell ? { moonBell } : {}),
+      ...(geffenEncounter ? { geffenEncounter } : {}),
+      ...(goblinThrone ? { goblinThrone } : {}),
+      ...(bossTree ? { bossTree } : {}),
+    };
+  });
+
+  const shamanRules = bossTreeDefinition('t3_caster')?.minRules ?? Infinity;
+  const hasActiveTree = bosses.some(({ bossTree }) => bossTree !== undefined) ||
+    this.monsters.some((m) => !m.dead && ((isTideElite(m) && this.bossAttacks.hasTree(m)) ||
+      (isShamanCaster(m) && Number(this.bossTreeRules) >= shamanRules)));
+  const activePickups = this.pickups.filter((p) => !p.dead);
+  const pickups = activePickups.map((p) => ({
+    kind: p.kind === BattlePickupKind.Gem ? p.gemIcon ?? gemIconForValue(p.value)
+      : p.kind === BattlePickupKind.Gear ? 'loot' : p.kind === BattlePickupKind.Jewel ? 'drop' : p.kind,
+    x: p.x,
+    y: p.y,
+    value: p.value,
+    ...(pyramid ? { magnet: p.magnetizing, vacuum: p.vacuum } : {}),
+    ...(p.itemId !== undefined || p.kind === BattlePickupKind.Ball ? { ref: p.itemId ?? 0 } : {}),
+    ...(p.quality !== undefined ? { quality: p.quality } : {}),
+    ...(p.jewelKey !== undefined ? { jewel: p.jewelKey } : {}),
+    ...(p.ballIndex !== undefined ? { ball: p.ballIndex } : {}),
+  }));
+
+  return captureRunSnapshot(
+    {
+      stage: this.waveState.script.stageId,
+      ...(this.overflowRules && { overflowRules: 1 as const }),
+      ...(this.secondJobSkillRules && {
+        secondJobSkillRules: 1 as const,
+        endowQuake: this.buffs.find(({ id }) => id === SECOND_JOB_SKILLS.endowQuake.skill.id),
+      }),
+      ...(this.config.skillPoolRules !== false && { skillPoolRules: 1 as const }),
+      ...(this.config.earlyExpRules !== false && { earlyExpRules: 1 as const }),
+      ...(this.stageMixPoolRules && { stageMixPoolRules: 1 as const }),
+      ...(this.monsterScalingRules && { monsterScalingRules: 1 as const }),
+      ...(this.projectileTargetsRules && { projectileTargetsRules: 1 as const }),
+      ...(this.multiTargetRules && { multiTargetRules: 1 as const }),
+      ...(this.skillAtomsRules && { skillAtomsRules: this.skillAtomsRules }),
+      ...((this.skillAtomsRules || hasActiveTree) && {
+        skillAtomState: this.captureSkillAtoms(activeBosses, activePickups, hasActiveTree),
+      }),
+      ...(this.bossTreeRules && { bossTreeRules: this.bossTreeRules, bossTreeState: this.bossAttacks.captureTreeDirector(this.elapsedMs) }),
+      ...(this.stageRampRules && { stageRampRules: 1 as const }),
+      ...(this.config.damagePotionRules !== false && { damagePotionRules: 1 as const }),
+      ...(this.config.chestRerollRules !== false && { chestRerollRules: 1 as const }),
+      ...(this.deityCombatRules && { deityCombatRules: 1 as const }),
+      ...(this.bossLootRules && { bossLootRules: 1 as const }),
+      ...(this.affixPoolRules && { affixPoolRules: this.affixPoolRules, affixLoadout: this.affixLoadout }),
+      ...(this.affixTierRules && { affixTierRules: 1 as const }),
+      ...(this.skillLevelAffixRules && { skillLevelAffixRules: 1 as const }),
+      ...(this.zeroDamageSkillRules && { zeroDamageSkillRules: 1 as const }),
+      ...(this.deadTargetMultiHitRules && { deadTargetMultiHitRules: 1 as const }),
+      ...(this.config.meatPickupRules !== false && { meatPickupRules: 1 as const }),
+      ...(this.soulCharge > 0 && { soulCharge: this.soulCharge }),
+      ...(this.forgeLoadout && { forgeLoadout: this.forgeLoadout }),
+      ...(this.cheat && { cheat: {
+        ...this.cheat, ...(this.endless && {
+          towerFloor: this.endless.spec.floor, towerScore: this.endless.score,
+          towerHighest: this.endless.highestClearedFloor,
+        }),
+      } }),
+      time: Number((this.elapsedMs / 1000).toFixed(3)),
+      level: this.level,
+      exp: Math.floor(this.exp),
+      expNext: this.expNext,
+      pendingLevelUps: this.pendingLevelUps,
+      ...(this.bankedChestCosts.length > 0 && { banked: this.bankedChestCosts }),
+      ...(this.autoSelectSkills ? { autoPick: 1 as const } : {}),
+      ...(this.autoSelectChests ? { autoChest: 1 as const } : {}),
+      ...(this.skillDeityPending ? { skillDeityPending: 1 as const } : {}),
+      ...(pyramid ? {
+        pyramidPlayer: {
+          ...capturePyramidPlayer(this.buffs, this.skills, this.invulnMs, this.pendingPicker?.source === 'deity'),
+          ...(this.shield > 0 ? { shieldHp: this.shield } : {}),
+          ...(this.bastion && this.bastion.expiresMs > this.elapsedMs ? {
+            bastion: { remaining: this.bastion.remaining, absorbed: this.bastion.absorbed,
+              remainingMs: this.bastion.expiresMs - this.elapsedMs },
+          } : {}),
+        },
+        ...(this.difficulty.totem === 1 || this.difficulty.caster === 1 ? { pyramidModifiers: this.capturePyramidModifiers() } : {}),
+        ...(this.lootUntilMs !== null ? { closeAt: this.lootUntilMs / 1000 } : {}),
+      } : {}),
+      hp: Math.round(this.hp),
+      zeny: this.zeny,
+      kills: this.kills,
+      bossKills: this.bossKills,
+      chestsOpened: this.chestsOpened,
+      revivesUsed: this.revivesUsed,
+      nextBoss: this.waveState.nextBossIndex + (this.waveState.festivalRare?.spawned ? 1 : 0),
+      ...(this.waveState.festivalRare && { festivalRare: { ...this.waveState.festivalRare } }),
+      mvpUntil: this.waveState.mvpEnrageAtSec ?? undefined,
+      ...(this.lootUntilMs !== null ? { lootUntil: Number((this.lootUntilMs / 1000).toFixed(3)) } : {}),
+      ...(this.combo.count > 0 || this.combo.best > 0
+        ? {
+            combo: {
+              count: this.combo.count,
+              tier: this.combo.tier,
+              timerMs: Math.round(this.combo.timerMs),
+              best: this.combo.best,
+            },
+          }
+        : {}),
+      nextEliteAt: this.waveState.nextEliteAtSec,
+      difficulty: { ...this.difficulty },
+      expandedContent: this.expandedContent,
+      ...(this.expandedContent && this.playerStatuses.length > 0
+        ? {
+            playerStatuses: this.playerStatuses.map(
+              (s): RunPlayerStatusSnapshot => ({
+                id: s.id,
+                remainingMs: Math.max(0, Math.round(s.remainingSec * 1000)),
+                durationMs: Math.max(0, Math.round(s.durationSec * 1000)),
+                tickAccMs: Math.max(0, Math.round(s.tickAccSec * 1000)),
+                stacks: s.stacks,
+              }),
+            ),
+          }
+        : {}),
+      ...(this.expandedContent && Object.keys(this.playerStatusImmunityMs).length > 0
+        ? {
+            playerStatusImmunityMs: Object.fromEntries(
+              Object.entries(this.playerStatusImmunityMs).map(([id, ms]) => [
+                id,
+                Math.max(0, Math.round(ms ?? 0)),
+              ]),
+            ),
+          }
+        : {}),
+      ...(this.expandedContent && this.yggdrasilBrewUsed ? { yggdrasilBrewUsed: 1 as const } : {}),
+      perks: {
+        left: { ...this.perksLeft },
+        banished: [...this.banishedIds],
+        focused: [...this.focusedIds],
+      },
+      player: { x: this.playerX, y: this.playerY },
+      charExp: {
+        base: Math.round(this.charBaseExpGained),
+        // 經驗折減關卡保留小數，續玩時才能重建相同的職業進度。
+        job: this.waveState.script.jobCap === undefined ? Math.round(this.charJobExpGained) : this.charJobExpGained,
+        level: this.charTrackBaseLevel,
+        exp: this.config.character.exp,
+      },
+      weapons: this.skills.map((s) => ({
+        id: s.id,
+        history: s.history.map((h) => ({ ...h })),
+        ...(s.id === SECOND_JOB_SKILLS.sightrasher.skill.id && s.castingMs > 0 && s.groundCast && {
+          sightrasherCast: { remainingMs: s.castingMs, totalMs: s.castingTotalMs, ground: s.groundCast },
+        }),
+        ...(this.overflowRules && { overflow: {
+          cooldownMs: Math.max(0, s.cooldownMs), maxCooldownMs: s.maxCooldownMs,
+          casts: s.casts, echoes: s.echoes,
+        } }),
+      })),
+      slots: [...this.skillSlots],
+      passives: Object.entries(this.passives),
+      passiveRank: Object.entries(this.passiveRanks),
+      runItems: runItemMap,
+      runLoot: this.lootGear.map((gear) => ({ ...gear, id: gear.itemId ?? gear['id'] })),
+      runCards: [...this.lootCards],
+      runEggs: [...this.lootEggs],
+      runJewels: [...this.lootJewels],
+      runBalls: [...this.lootBalls],
+      mvpsKilled: [...this.mvpsDefeated],
+      bosses,
+      pickups,
+      killsBy: killsMap,
+      dmgLog,
+      dmgSince,
+      dmgMax,
+      incomingDamage: this.incomingDamage.snapshot(),
+    },
+    savedAt,
+    {
+      hand: savePickerHand(this.pendingPicker),
+      levelUp: this.phase === BattlePhase.Picker,
+      openingChest: this.pendingPicker?.source === 'chest',
+      bankOpen: this.pendingPicker?.source === 'bank',
+      openingCost: this.pendingChestCost,
+    },
+  );
+}
+
+/** 等待中的工作及持續技能保留命中需要的實體。已結束的普攻沿用原續玩範圍。 */
+export function captureSkillAtoms(this: BattleSnapshotWrite, bosses: readonly RuntimeMonster[], pickups: readonly RuntimePickup[], force = false) {
+  if (!force && !this.skills.some((slot) => !slot.isBasic && getSkillProgram(slot.id, this.skillAtomsRules || 0)) &&
+    !this.scheduled.some((item) => 'atom' in item) && !this.projectiles.some((projectile) => projectile.skillAtom) &&
+    !(this.skillAtomsRules === 4 && this.zones.some((zone) => zone.skillId === 'call_spirits'))) {
+    return undefined;
+  }
+  const groups = new Map<DamageNumberSeries, number>();
+  const tasks = this.scheduled.flatMap((item) => {
+    if (!('atom' in item)) return [];
+    const series = 'source' in item.atom ? item.atom.source.series
+      : item.atom.kind === 'hitFeedback' ? item.atom.event.numberSeries : undefined;
+    if (series && !groups.has(series)) groups.set(series, groups.size);
+    return [{ ...item, seriesGroup: series ? groups.get(series) : undefined }];
+  });
+  return {
+    version: 1, seed: this.seed >>> 0, rng: this.rng.capture?.(),
+    elapsedMs: this.elapsedMs, hp: this.hp, exp: this.exp, nextEntityId: this.nextEntityId,
+    facingX: this.facingX, facingY: this.facingY, aimX: this.aimX, aimY: this.aimY,
+    spawnAcc: this.waveState.spawnAcc, mvpClearUntilSec: this.waveState.mvpClearUntilSec,
+    nextHordeAtSec: Number.isFinite(this.waveState.nextHordeAtSec) ? this.waveState.nextHordeAtSec : undefined,
+    tasks, bossIds: bosses.map(({ id }) => id), pickupIds: pickups.map(({ id }) => id),
+    monsters: this.monsters.filter((m) => !m.dead).map((m) => ({
+      id: m.id, defId: m.defId, x: m.x, y: m.y, hp: m.hp, maxHp: m.maxHp, bornAtSec: m.bornAtSec,
+      elite: m.elite, isT3Unit: m.isT3Unit, radius: m.radius, scale: m.scale, exp: m.exp, gemMult: m.gemMult,
+      damage: m.damage, baseDamage: m.baseDamage, speedMult: m.speedMult, hitFlashMs: m.hitFlashMs,
+      vx: m.vx, vy: m.vy, kx: m.kx, ky: m.ky, facingX: m.facingX, facingY: m.facingY,
+      mvpClearAtSec: m.mvpClearAtSec, mvpSummon: m.mvpSummon, summonerId: m.summonerId,
+      combat: { v: 1, ...capturePyramidMonster(m) },
+      ...((isTideElite(m) || isShamanCaster(m)) && { bossTree: this.bossAttacks.captureTree(m) }),
+    })),
+    zones: this.zones.filter((zone) => zone.skillId === 'summon_flora' ||
+      (this.skillAtomsRules === 4 && zone.skillId === 'call_spirits')).map((zone) => ({
+      ...zone, trapTriggers: undefined, healPerTick: undefined, wallSpin: undefined,
+      sightPulse: undefined, nextSightPulseMs: undefined,
+    })),
+    ...(this.skillAtomsRules && this.skillAtomsRules >= 2 && { projectiles: captureAtomProjectiles(this.projectiles) }),
+    player: capturePyramidPlayer(this.buffs, this.skills, this.invulnMs, this.pendingPicker?.source === 'deity'),
+  };
+}
+
+/** 保存原子發出的投射物。拖曳中的目標以怪物 ID 表示。 */
+function captureAtomProjectiles(projectiles: readonly RuntimeProjectile[]) {
+  return projectiles.flatMap((projectile) => {
+    if (!projectile.skillAtom || projectile.owner !== 'player') return [];
+    const { hitIds, carry, owner: _owner, attackerId: _attacker, hitSound: _sound, skillAtom: _atom, ...fields } = projectile;
+    return [{
+      ...fields, hitIds: [...hitIds],
+      carry: carry && { kind: carry.kind, multiplier: carry.multiplier,
+        targets: Array.from(carry.targets, ([monster, offset]) => ({ id: monster.id, ...offset })) },
+    }];
+  });
+}

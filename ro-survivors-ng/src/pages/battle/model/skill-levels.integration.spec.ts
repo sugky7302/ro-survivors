@@ -7,17 +7,17 @@ import { skillLevelValue } from '@entities/skill';
 
 import { castTimeSeconds, hasteFactor } from './battle-constants';
 import { SIGHT_CONTACT_SFX, skillCastVolume, skillHitVolume } from './battle-skill-audio';
-import { createBattleSimulator, DefaultBattleSimulator } from './battle-simulator';
+import { createBattleSimulator, DefaultBattleSimulator } from './simulation/battle-simulator';
 import type { BattleEvent, BattleInitConfig, BattleSimulator, BattleSkillUpgradeEntry, BattleTestMonsterSpec } from './battle-state';
 import {
   EMPTY_BUFF_SNAPSHOT,
   computeSkillDamage,
   computeSkillPower,
   createEmptyMonsterStatuses,
-} from './damage-pipeline';
+} from './combat/damage-pipeline';
 import { ACTIVE_SKILL_SPECS } from '@entities/skill';
-import { computeBattleStats } from './player-init';
-import { createRuntimeSkillSlot, executeActiveSkill, getSkillCountCardsRemaining } from './skill-executor';
+import { computeBattleStats } from './player/player-init';
+import { createRuntimeSkillSlot, executeActiveSkill, getSkillCountCardsRemaining } from './skills/skill-executor';
 
 const SPAWN = 1200;
 const STEP_MS = 25;

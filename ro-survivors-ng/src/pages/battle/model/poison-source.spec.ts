@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { accumulatePoison, createEmptyMonsterStatuses } from './damage-pipeline';
+import { accumulatePoison, createEmptyMonsterStatuses } from './combat/damage-pipeline';
 
 describe('accumulatePoison（毒霧區分中毒來源）', () => {
   it('不同來源各自累加，總 DPS 為各來源相加（原作 addPoison/activePoisons）', () => {

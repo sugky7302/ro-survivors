@@ -14,15 +14,15 @@ import {
   registerComboKill,
   tickCombo,
   toPublicComboState,
-} from './combo-system';
+} from './combat/combo-system';
 import {
   rollDroppedGearInstance,
   rollMonsterDeathDrops,
   updatePickups,
-} from './loot-system';
-import { rollChestChoices, rollLevelUpChoices } from './picker-system';
+} from './loot/loot-system';
+import { rollChestChoices, rollLevelUpChoices } from './progression/picker-system';
 import { RUN_ITEM_SPECS } from './battle-tables';
-import { createRuntimeSkillSlot } from './skill-executor';
+import { createRuntimeSkillSlot } from './skills/skill-executor';
 import {
   type RuntimeMonster,
   createRuntimeMonster,
@@ -31,7 +31,7 @@ import {
   tickWaveSpawner,
   triggerTier3Revenge,
   updateMonstersMovementAndAttacks,
-} from './wave-spawner';
+} from './spawning/wave-spawner';
 
 function createSeededRng(seed = 42): () => number {
   let s = seed >>> 0;

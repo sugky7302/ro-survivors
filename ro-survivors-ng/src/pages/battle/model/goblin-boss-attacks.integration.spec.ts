@@ -3,9 +3,9 @@ import { normalizeAccountStash } from '@entities/account-stash';
 import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities/character';
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 
-import { createBattleSimulator } from './battle-simulator';
+import { createBattleSimulator } from './simulation/battle-simulator';
 import type { BattleEvent, BattleInitConfig, BattleSimulator } from './battle-state';
-import { resolveStageScript } from './wave-spawner';
+import { resolveStageScript } from './spawning/wave-spawner';
 
 const CENTER = 2560;
 const LEADER = 'goblin_leader';

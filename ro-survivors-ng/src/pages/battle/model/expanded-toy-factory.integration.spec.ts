@@ -16,14 +16,14 @@ import { describe, expect, it } from 'vitest';
 import { stageBgmId } from './battle-audio';
 import { CARD_DROP_RATE_BOSS } from './battle-constants';
 import { battleConfig, battleRewards } from './battle-entry';
-import { createBattleSimulator } from './battle-simulator';
+import { createBattleSimulator } from './simulation/battle-simulator';
 import type { BattleEvent, BattleInitConfig, BattleSimulator } from './battle-state';
 import { buildDropRevealItemView, buildSummaryLootItems } from './battle-view-builders';
-import { BossAttackController } from './boss-attacks/controller';
+import { BossAttackController } from './bosses/controller';
 import { createMulberry32 } from './deterministic-rng';
-import { rollMonsterDeathDrops } from './loot-system';
-import { computeBattleStats } from './player-init';
-import { createRuntimeMonster, resolveStageScript } from './wave-spawner';
+import { rollMonsterDeathDrops } from './loot/loot-system';
+import { computeBattleStats } from './player/player-init';
+import { createRuntimeMonster, resolveStageScript } from './spawning/wave-spawner';
 
 /** 新局 mixPool 下可能出現的怪物聯集；沒有 mixPool 時退回所有波次池。 */
 function scriptMixPool(stageId: string): ReadonlySet<string> {

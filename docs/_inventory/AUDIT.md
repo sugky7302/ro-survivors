@@ -161,7 +161,7 @@
 - 「進化保留親代」已補（commit 前）— 測試 `進化保留親代個體，僅新增進化後代`。
 
 ### D5 cosmetics
-- 「儲存後廣場與戰鬥同一造型」已補（wave22）— `src/pages/battle/lib/battle-scene.ts` 新增 `loadBattlePaperdollAppearance` 與 `BattleScene.setPlayerLook(look, parts, petId)`，改為載入身體服裝染料（`look.cloth`）、髮型髮色（`look.hair`/`look.hairColor`）、全套裝備／外觀（`loadPaperdollEquipment`）與隨行寵物，並每幀動態合成圖層（`composePaperdollLayers`）；`src/pages/battle/ui/battle.page.ts` 改用與廣場相同的 `buildPaperdollLook(manifest, config.character, config.stash.inventory, config.wornCosmetics ?? {})`（對齊 `main-B5fPZH1M.js` `YV` `@1652995`、`Qs` `@66204`、`iI` `@66612`）。單元測試見 `src/pages/battle/lib/battle-scene.spec.ts`，並以無頭瀏覽器截圖比對廣場與戰鬥同造型確認。
+- 「儲存後廣場與戰鬥同一造型」已補（wave22）— `src/pages/battle/lib/scene/battle-scene.ts` 新增 `loadBattlePaperdollAppearance` 與 `BattleScene.setPlayerLook(look, parts, petId)`，改為載入身體服裝染料（`look.cloth`）、髮型髮色（`look.hair`/`look.hairColor`）、全套裝備／外觀（`loadPaperdollEquipment`）與隨行寵物，並每幀動態合成圖層（`composePaperdollLayers`）；`src/pages/battle/ui/battle.page.ts` 改用與廣場相同的 `buildPaperdollLook(manifest, config.character, config.stash.inventory, config.wornCosmetics ?? {})`（對齊 `main-B5fPZH1M.js` `YV` `@1652995`、`Qs` `@66204`、`iI` `@66612`）。單元測試見 `src/pages/battle/lib/scene/battle-scene.spec.ts`，並以無頭瀏覽器截圖比對廣場與戰鬥同造型確認。
 
 ### D6 achievements
 - 「六類切換」已補（commit 前）— 測試 `完整收錄 6 類、109 個成就、224 點與 5 項特權`。

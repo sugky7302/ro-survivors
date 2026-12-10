@@ -6,12 +6,12 @@ import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 import { MonsterTier } from '@entities/monster';
 import { decodeRunSnapshot, encodeRunSnapshot } from '@entities/run-session';
 import { evaluateStageUnlockById, getStageById, getStageEncounters } from '@entities/stage';
-import { createBattleSimulator } from './battle-simulator';
+import { createBattleSimulator } from './simulation/battle-simulator';
 import type { BattleInitConfig, BattleSimulator } from './battle-state';
-import { isInsideBossArea } from './boss-attacks/geometry';
-import { bossAttackDefinitions } from './boss-attacks/catalog';
-import type { BossCast } from './boss-attacks/cast';
-import { resolveStageScript } from './wave-spawner';
+import { isInsideBossArea } from './bosses/geometry';
+import { bossAttackDefinitions } from './bosses/catalog';
+import type { BossCast } from './bosses/cast';
+import { resolveStageScript } from './spawning/wave-spawner';
 
 const stageId = 'deep_tide_rift';
 const idle = { moveX: 0, moveY: 0 };

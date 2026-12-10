@@ -5,11 +5,11 @@ import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 import type { RunSnapshotV1 } from '@entities/run-session';
 
-import { createBattleSimulator } from './battle-simulator';
+import { createBattleSimulator } from './simulation/battle-simulator';
 import type { BattleEvent, BattleInitConfig, BattleSimulator } from './battle-state';
-import { rollChestChoices } from './picker-system';
-import { savePickerHand } from './run-picker-snapshot';
-import { resolveStageScript } from './wave-spawner';
+import { rollChestChoices } from './progression/picker-system';
+import { savePickerHand } from './progression/run-picker-snapshot';
+import { resolveStageScript } from './spawning/wave-spawner';
 
 const CENTER = 1200;
 const IDLE = { moveX: 0, moveY: 0 };

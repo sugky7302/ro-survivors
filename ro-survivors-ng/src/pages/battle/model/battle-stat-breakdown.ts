@@ -19,8 +19,8 @@ import { OVERFLOW_CRIT_BASE, overflowCriticalMultiplier, overflowOutcomes, type 
 import type { PetCollection } from '@entities/pet';
 
 import type { BattlePlayerStats, BattleStatBreakdownRow } from './battle-state';
-import { computeBattleStats, type ComputeStatsInput } from './player-init';
-import type { PassiveProgress } from './passive-upgrade';
+import { computeBattleStats, type ComputeStatsInput } from './player/player-init';
+import type { PassiveProgress } from './progression/passive-upgrade';
 
 export type { BattleStatBreakdownRow };
 

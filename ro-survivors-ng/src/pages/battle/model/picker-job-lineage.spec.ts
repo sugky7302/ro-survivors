@@ -5,9 +5,9 @@ import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 import { getFirstJobs, getSecondJobs, getStartSkill, type JobId } from '@entities/job';
 import { decodeRunSnapshot, encodeRunSnapshot } from '@entities/run-session';
 import { ACTIVE_SKILL_SPECS, getJobSkillPool } from '@entities/skill';
-import { createBattleSimulator } from './battle-simulator';
+import { createBattleSimulator } from './simulation/battle-simulator';
 import type { BattleInitConfig } from './battle-state';
-import { rollLevelUpChoices, type LevelPickerRollContext } from './picker-system';
+import { rollLevelUpChoices, type LevelPickerRollContext } from './progression/picker-system';
 
 const promotions = getFirstJobs().flatMap(({ id }) =>
   getSecondJobs(id).map((job) => ({ base: id, promoted: job.id })),

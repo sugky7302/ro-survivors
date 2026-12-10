@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 import { DEFAULT_MAP_BOUNDS } from './battle-constants';
-import { resolveStageScript } from './wave-spawner';
-import { createWaveSpawnerState, tickWaveSpawner, type RuntimeMonster } from './wave-spawner';
+import { resolveStageScript } from './spawning/wave-spawner';
+import { createWaveSpawnerState, tickWaveSpawner, type RuntimeMonster } from './spawning/wave-spawner';
 
 function seededRng(seed: number): () => number {
   let s = seed >>> 0;

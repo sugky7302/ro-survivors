@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_CHARACTER_LOOK, createCharacter, initialStats } from '@entities/character';
 import { normalizeAccountStash } from '@entities/account-stash';
-import { computeBattleStats } from './player-init';
-import { createRuntimeSkillSlot, executeActiveSkill } from './skill-executor';
-import type { SkillExecutionHost, SkillTargetRef } from './skill-execution-host';
-import type { RuntimeSkillSlot } from './skill-execution-host';
+import { computeBattleStats } from './player/player-init';
+import { createRuntimeSkillSlot, executeActiveSkill } from './skills/skill-executor';
+import type { SkillExecutionHost, SkillTargetRef } from './skills/skill-execution-host';
+import type { RuntimeSkillSlot } from './skills/skill-execution-host';
 
 /** 建立一個只記錄投射物參數的測試宿主；`enemies` 決定同時可瞄準的敵人。 */
 function createHost(enemies: readonly SkillTargetRef[], overrides: Partial<SkillExecutionHost> = {}) {

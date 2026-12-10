@@ -27,10 +27,10 @@ import {
 import { RunProgress } from '@features/run-progress';
 import { createBrowserStorage, LOCAL_STORAGE_PORT, type StoragePort } from '@shared/lib/storage';
 
-import { createBattleSimulator } from './battle-simulator';
+import { createBattleSimulator } from './simulation/battle-simulator';
 import type { BattleInitConfig } from './battle-state';
-import { rollMonsterDeathDrops, updatePickups } from './loot-system';
-import { createRuntimeMonster, type RuntimeMonster } from './wave-spawner';
+import { rollMonsterDeathDrops, updatePickups } from './loot/loot-system';
+import { createRuntimeMonster, type RuntimeMonster } from './spawning/wave-spawner';
 
 const CENTER = 1200;
 const IDLE = { moveX: 0, moveY: 0 };

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mobCurveMultiplier, mobDamageRamp, resolveStageScript } from './wave-spawner';
+import { mobCurveMultiplier, mobDamageRamp, resolveStageScript } from './spawning/wave-spawner';
 
 /** 取到小數第三位，方便與 docs/run-exp/PLAN.md 的倍率表對照。 */
 const round3 = (value: number) => Math.round(value * 1000) / 1000;

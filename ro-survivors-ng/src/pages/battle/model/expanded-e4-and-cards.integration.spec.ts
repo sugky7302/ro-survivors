@@ -12,11 +12,11 @@ import { EXPANDED_RUN_ITEM_LIST, EXPANDED_RUN_ITEM_SPECS } from '@entities/run-i
 import { decodeRunSnapshot, encodeRunSnapshot } from '@entities/run-session';
 import type { AssetManifest } from '@shared/lib/assets';
 
-import { createBattleSimulator } from './battle-simulator';
+import { createBattleSimulator } from './simulation/battle-simulator';
 import type { BattleInitConfig, BattleInput } from './battle-state';
 import { buildRunItemHudView } from './battle-view-builders';
 import { createMulberry32 } from './deterministic-rng';
-import { rollChestChoices } from './picker-system';
+import { rollChestChoices } from './progression/picker-system';
 
 const IDLE_INPUT: BattleInput = { moveX: 0, moveY: 0 };
 const RIGHT_INPUT: BattleInput = { moveX: 1, moveY: 0 };

@@ -7,7 +7,7 @@ import {
   getActiveSkillSpec,
   getSkillAspectRemaining,
   getSkillCountUnit,
-} from './skill-executor';
+} from './skills/skill-executor';
 
 // 第 166 批原作百科各職業分頁的目標說明，取自 qa/wiki-audit.mjs --skill-targets。
 const originalTargets = [

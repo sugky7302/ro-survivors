@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
-import { createRuntimeMonster, resolveStageScript } from './wave-spawner';
+import { createRuntimeMonster, resolveStageScript } from './spawning/wave-spawner';
 
 /** 以正常難度生成一隻普通怪，供比對原作量測和舊規則。 */
 function spawn(stageId: string, defId: string, elapsedSec: number, stageRampRules: boolean) {

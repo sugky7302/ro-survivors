@@ -3,7 +3,7 @@ import { localeKeySegment, type TranslateService } from '@shared/lib/i18n';
 import type { ChatLog } from '@entities/chat-log';
 import { getMonster, MonsterTier } from '@entities/monster';
 import { getSkill } from '@entities/skill';
-import { getActiveSkillSpec } from './skill-executor';
+import { getActiveSkillSpec } from './skills/skill-executor';
 import type { BattleEvent } from './battle-state';
 
 /** 技能名稱和怪物名稱採用既有領域翻譯與資料後備。普攻使用規格中的顯示名稱。 */

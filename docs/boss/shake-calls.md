@@ -4,7 +4,7 @@
 
 分類 a 為招式與震動都有對應。分類 b 為招式已有對應，缺少震動。分類 c 為缺少觸發震動的分段，包含已有其他版本的技能及原作未使用的分支。
 
-第 162 批接上精銳戰的兩段震動。共 68 處 a、0 處 b、1 處 c。分類 c 為原作未使用的頭目分支。表內 TypeScript 檔案路徑以 `ro-survivors-ng/src/pages/battle/model/` 為基準。頭目函式位於 `boss-attacks/`。
+第 162 批接上精銳戰的兩段震動。共 68 處 a、0 處 b、1 處 c。分類 c 為原作未使用的頭目分支。表內 TypeScript 檔案路徑以 `ro-survivors-ng/src/pages/battle/model/` 為基準。頭目函式位於 `bosses/`。
 
 ### `main-B5fPZH1M.js`
 

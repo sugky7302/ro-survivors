@@ -1,0 +1,212 @@
+import { grantExperience, jobExperienceToNext } from '@entities/character';
+import { MONSTER_DIE_SOUNDS, shouldCountMonsterKill, MonsterTier } from '@entities/monster';
+import { registerEndlessKill } from '../endless-tower';
+import { petSpeechKill } from '../player/pet-speech';
+import { JOB_CAP_DECAY_BASE, JOB_EXP_RATIO, levelDiffExpPenalty } from '../battle-constants';
+import { BattlePickupKind } from '../battle-state';
+import { registerComboKill } from '../combat/combo-system';
+import { runKillHooks } from '../player/talent-hooks';
+import { rollMonsterDeathDrops } from '../loot/loot-system';
+import { type RuntimeMonster, enrageSiblingGroupBosses, triggerTier3Revenge } from '../spawning/wave-spawner';
+import type { BattleSimulationContext } from './battle-simulation-context';
+
+/** 本模組需要的單局狀態與回呼。 */
+type BattleMonsterDeath = Pick<BattleSimulationContext,
+  | 'advanceCharacterJob' | 'awakenFestivalRare' | 'bossAttacks' | 'bossKills' | 'bossLootRules'
+  | 'buildTalentHookHost' | 'charBaseExpGained' | 'charJobExpGained' | 'charJobLimit' | 'charJobProgress'
+  | 'charJobStageCap' | 'charTrackBaseLevel' | 'cheat' | 'combo' | 'config' | 'dead' | 'deityRankFor'
+  | 'difficulty' | 'elapsedMs' | 'emitPetSpeech' | 'endless' | 'events' | 'expandedContent' | 'getBuffSnapshot'
+  | 'healPlayer' | 'hp' | 'killMonster' | 'kills' | 'killsByMonster' | 'lastMeatAtSec' | 'lootBalls'
+  | 'mapBounds' | 'monsters' | 'mvpsDefeated' | 'nextEntityId' | 'noEgg' | 'petRng' | 'petSpeech'
+  | 'pickups' | 'playerX' | 'playerY' | 'provokedUntil' | 'rng' | 'skills' | 'stats' | 'toHitHookTarget'
+  | 'waveState'
+>;
+
+/** 處理怪物擊殺，依關卡規則記錄本局獎勵與地面掉落。 */
+export function killMonster(this: BattleMonsterDeath, monster: RuntimeMonster, suppressProcs = false): void {
+  if (monster.dead) return;
+  monster.dead = true;
+  monster.hp = 0;
+  this.bossAttacks.cancel(monster);
+
+  if (monster.defId === 'tide_pillar') {
+    this.events.push({
+      type: 'monster_die', monsterId: monster.id, defId: monster.defId, tier: monster.tier, x: monster.x, y: monster.y,
+    });
+    return;
+  }
+  if (monster.defId === 'deep_tide_lord') {
+    for (const pillar of this.monsters.filter(({ defId }) => defId === 'tide_pillar')) this.killMonster(pillar, true);
+  }
+
+  // 原作 killEnemy 的逃走台詞也用於未經低血檢查的一擊擊殺。
+  if (monster.def.flee) {
+    this.events.push({ type: 'announce', key: 'battle.ui.nameLine', args: {
+      name: monster.def.announcementNameKey ?? monster.def.name, line: monster.def.flee.line,
+    } });
+    this.events.push({ type: 'fx', x: monster.x, y: monster.y, radius: 34, fx: 'fx_smoke', durationMs: 500 });
+  }
+
+  // 原作 killEnemy：`const s = e.def.flee ? void 0 : this.dieSounds.get(e.def.id); s && H.play(s, .3, 3)`。
+  const dieSound = monster.def.flee ? undefined : (monster.def.deathSound ?? MONSTER_DIE_SOUNDS[monster.defId]);
+  if (dieSound) {
+    const castleHighOrc = monster.defId === 'high_orc' && this.config.isStory && this.waveState.script.stageId === 'prt_castle';
+    this.events.push({ type: 'sfx', sound: dieSound, volume: castleHighOrc ? 0.8 : 0.3, limit: 3 });
+  }
+
+  const provokedUntil = this.provokedUntil.get(monster.id) ?? 0;
+  this.provokedUntil.delete(monster.id);
+  if (provokedUntil > this.elapsedMs) this.healPlayer(this.stats.maxHp * 0.02);
+  if (!suppressProcs) runKillHooks(this.buildTalentHookHost(this.getBuffSnapshot()), this.toHitHookTarget(monster));
+
+  if (monster.statuses.zenyMarkMs > 0 && this.deityRankFor('zeny_rain') > 0) {
+    const mammonite = this.skills.find((slot) => slot.id === 'mammonite');
+    if (mammonite) mammonite.cooldownMs = Math.max(0, mammonite.cooldownMs - 1000);
+    if (!this.endless) {
+      this.pickups.push({
+        id: this.nextEntityId++, kind: 'zeny', x: monster.x, y: monster.y,
+        value: (2 + Math.ceil(monster.def.exp / 2)) * this.stats.zenyMult,
+        magnetizing: false, vacuum: false, dead: false,
+      });
+      this.events.push({ type: 'fx', x: monster.x, y: monster.y, radius: 35, fx: 'fx_zeny_payout', durationMs: 520 });
+    }
+  }
+
+  this.kills += 1;
+  if (this.config.character.pet) {
+    const speech = petSpeechKill(this.petSpeech, this.elapsedMs, this.petRng);
+    if (speech) this.emitPetSpeech(speech);
+  }
+  if (shouldCountMonsterKill(monster.defId, monster.isT3Unit)) {
+    this.killsByMonster[monster.defId] = (this.killsByMonster[monster.defId] ?? 0) + 1;
+  }
+
+  let hasAliveGroupSibling = false;
+  if (monster.tier !== MonsterTier.Normal) {
+    this.bossKills += 1;
+    if (monster.tier === MonsterTier.Mvp && !this.mvpsDefeated.includes(monster.defId)) {
+      this.mvpsDefeated.push(monster.defId);
+    }
+    if (monster.defId === 'bacsojin' && this.waveState.festivalRare?.position === null) {
+      this.awakenFestivalRare(monster);
+    }
+    // 同組頭目狂暴（對齊 `main-B5fPZH1M.js` `Co.killEnemy` `@636280` 與 `BossBrain.enrage` `@403887`）
+    const enragedSiblings = enrageSiblingGroupBosses(monster, this.monsters);
+    hasAliveGroupSibling = enragedSiblings.length > 0;
+    for (const { monster: sibling, brainEnraged } of enragedSiblings) {
+      if (brainEnraged) {
+        this.events.push({ type: 'announce', key: 'battle.ui.fury' });
+      }
+      this.events.push({ type: 'boss_enrage', monsterId: sibling.id, defId: sibling.defId });
+      this.events.push({
+        type: 'announce',
+        key: 'battle.ui.nameIsEnraged',
+        args: { name: sibling.def.announcementNameKey ?? sibling.def.name },
+      });
+    }
+  }
+
+  // 連擊更新
+  const comboRes = registerComboKill(this.combo);
+  if (comboRes.tieredUp) {
+    this.events.push({ type: 'combo_tier', tier: comboRes.tier, count: comboRes.count });
+  }
+
+  if (this.endless) {
+    registerEndlessKill(this.endless, monster.id);
+    this.events.push({
+      type: 'monster_die',
+      monsterId: monster.id,
+      defId: monster.defId,
+      tier: monster.tier,
+      x: monster.x,
+      y: monster.y,
+    });
+    return;
+  }
+
+  // 角色局外 Base / Job EXP 累計（對齊 Iw.kill）
+  if (!this.dead) {
+    const script = this.waveState.script;
+    const mobExp = monster.exp * (monster.elite ? 5 : 1);
+    const baseGain =
+      mobExp *
+      script.charExpMult *
+      levelDiffExpPenalty(this.charTrackBaseLevel, monster.def.level);
+    this.charBaseExpGained += baseGain;
+
+    const overCap = this.charJobProgress.level - this.charJobStageCap;
+    const jobPenalty = overCap < 0 ? 1 : JOB_CAP_DECAY_BASE ** (overCap + 1);
+    const jobGain = baseGain * JOB_EXP_RATIO * (script.jobExpMult ?? 1) * jobPenalty;
+    this.charJobExpGained += jobGain;
+    if (script.jobCap !== undefined) this.advanceCharacterJob(jobGain);
+    // 除錯事件只在作弊局或明確開啟時輸出，避免正常遊玩多餘的事件成本。
+    if (this.cheat || this.config.debugEvents) {
+      this.events.push({
+        type: 'char_exp',
+        defId: monster.defId,
+        mobLevel: monster.def.level,
+        charLevel: this.charTrackBaseLevel,
+        baseGain,
+        jobGain,
+      });
+    }
+  }
+
+  // Tier 3 復仇觸發
+  triggerTier3Revenge(
+    monster,
+    this.monsters,
+    this.difficulty,
+    this.waveState.script.stageTier,
+    this.rng,
+  );
+
+  // 計算掉落物
+  const elapsedSec = this.elapsedMs / 1000;
+  const dropRes = rollMonsterDeathDrops({
+    monster,
+    stageId: this.waveState.script.stageId,
+    ground: {
+      bounds: this.mapBounds, playerX: this.playerX, playerY: this.playerY, pickups: this.pickups,
+    },
+    difficulty: this.difficulty,
+    stageTier: this.waveState.script.stageTier,
+    isStory: Boolean(this.config.isStory),
+    isSeason: this.waveState.script.isSeason,
+    isArena: this.waveState.script.isArena,
+    hasAliveGroupSibling,
+    noEgg: this.noEgg,
+    elapsedSec,
+    lastMeatAtSec: this.lastMeatAtSec,
+    playerHp: this.hp,
+    playerMaxHp: this.stats.maxHp,
+    discovery: this.stats.discovery,
+    extraGemChance: this.stats.extraGemChance,
+    potionDropMult: this.stats.potionDropMult,
+    zenyMult: this.stats.zenyMult,
+    expandedContent: this.expandedContent,
+    bossLootRules: this.bossLootRules,
+    rng: this.rng,
+    nextPickupId: () => this.nextEntityId++,
+  });
+  if (dropRes.droppedMeat) this.lastMeatAtSec = elapsedSec;
+  // 地上的球是獎勵提示。擊殺時即入本局獎勵，續玩或拾取時不重複發放。
+  for (const pickup of dropRes.pickups) {
+    if (pickup.kind === BattlePickupKind.Ball && pickup.ballIndex !== undefined) this.lootBalls.push(pickup.ballIndex);
+  }
+
+  this.events.push({
+    type: 'monster_die',
+    monsterId: monster.id,
+    defId: monster.defId,
+    tier: monster.tier,
+    x: monster.x,
+    y: monster.y,
+  });
+}
+
+/** 原作 Iw.addJob。這一局實得的職業經驗決定下次擊殺採用的門檻。 */
+export function advanceCharacterJob(this: BattleMonsterDeath, gain: number): void {
+  this.charJobProgress = grantExperience(this.charJobProgress, gain, this.charJobLimit, jobExperienceToNext);
+}

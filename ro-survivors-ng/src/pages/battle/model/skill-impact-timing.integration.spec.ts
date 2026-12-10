@@ -3,9 +3,9 @@ import { normalizeAccountStash } from '@entities/account-stash';
 import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities/character';
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 import { JobId } from '@entities/job';
-import { DefaultBattleSimulator } from './battle-simulator';
+import { DefaultBattleSimulator } from './simulation/battle-simulator';
 import type { BattleEvent } from './battle-state';
-import { createRuntimeSkillSlot, executeActiveSkill } from './skill-executor';
+import { createRuntimeSkillSlot, executeActiveSkill } from './skills/skill-executor';
 
 /** 與戰鬥頁面相同的 60 Hz 固定步長。 */
 const STEP_MS = 1000 / 60;

@@ -5,7 +5,7 @@ import { DEFAULT_CHARACTER_LOOK, createCharacter, initialStats } from '@entities
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 import { createTowerProgress, TOWER_RULES } from '@entities/tower';
 
-import { createBattleSimulator } from './battle-simulator';
+import { createBattleSimulator } from './simulation/battle-simulator';
 import type { BattleSimulator } from './battle-state';
 import type { MutableEndlessState } from './endless-tower';
 

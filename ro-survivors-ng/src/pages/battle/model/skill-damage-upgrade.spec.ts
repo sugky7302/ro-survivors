@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { rollLevelUpChoices } from './picker-system';
+import { rollLevelUpChoices } from './progression/picker-system';
 import esSkill from '../../../../public/locales/es-es/skill.json';
 import { createKeyTranslator } from '@shared/lib/i18n/key-catalog';
-import { formatUpgradeHistory } from './upgrade-text';
+import { formatUpgradeHistory } from './progression/upgrade-text';
 import { DMG_UPGRADE_BY_RARITY, RARITY_UPGRADE_MULTS } from './battle-constants';
 import { ACTIVE_SKILL_SPECS } from '@entities/skill';
-import { applySkillUpgrade, createRuntimeSkillSlot, rollSkillUpgrade } from './skill-executor';
+import { applySkillUpgrade, createRuntimeSkillSlot, rollSkillUpgrade } from './skills/skill-executor';
 
 const es = createKeyTranslator({ skill: esSkill }, {});
 

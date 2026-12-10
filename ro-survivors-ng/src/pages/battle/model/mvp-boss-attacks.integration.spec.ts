@@ -5,7 +5,7 @@ import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 import { decodeRunSnapshot, encodeRunSnapshot } from '@entities/run-session';
 
-import { createBattleSimulator } from './battle-simulator';
+import { createBattleSimulator } from './simulation/battle-simulator';
 import type { BattleEvent, BattleInitConfig, BattleSimulator } from './battle-state';
 
 const CENTER = 2560;

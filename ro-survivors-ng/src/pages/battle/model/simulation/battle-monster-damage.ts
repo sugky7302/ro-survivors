@@ -1,0 +1,475 @@
+import type { SkillAtomTask } from '../skills/skill-atom-types';
+import { SECOND_JOB_SKILLS, SkillTag } from '@entities/skill';
+import { MonsterTier } from '@entities/monster';
+import { bounceThrowStone } from '../skills/skill-deity-effects';
+import type { SkillHitContext } from '../skills/skill-execution-host';
+import { compareTargetPriority } from '../combat/target-priority';
+import {
+  LUK_CRIT_PER_POINT,
+  LUK_DOUBLE_PER_POINT,
+  STILL_THRESHOLD_SEC,
+  comboDamageMultiplier,
+  ZERO_DAMAGE_SKILL_IDS,
+} from '../battle-constants';
+import { type BattleEvent, type DamageNumberSeries } from '../battle-state';
+import { applyHitStatuses, computeSkillDamage, isPlayerLowHp } from '../combat/damage-pipeline';
+import { evaluateDamageMultHooks, getBurnRampMultiplier, runHitHooks } from '../player/talent-hooks';
+import {
+  battleSkillHitSound,
+  COLD_BOLT_ICE_HIT_SFX,
+  cumulativeHitSounds,
+  HINDSIGHT_BOLT_AUDIO,
+  skillCastVolume,
+  skillHitVolume,
+} from '../battle-skill-audio';
+import { ACTIVE_SKILL_SPECS, type SkillHitFlags } from '@entities/skill';
+import { queryTalentExt } from '../player/player-init';
+import { MONSTER_HURT_ANIMATION_MS, type RuntimeMonster } from '../spawning/wave-spawner';
+import type { BattleSimulationContext } from './battle-simulation-context';
+
+/** 本模組需要的單局狀態與回呼。 */
+type BattleMonsterDamage = Pick<BattleSimulationContext,
+  | 'applyDeityStatus' | 'applyEndowSplash' | 'applyMonsterBurn' | 'applyMonsterSignum' | 'applyRawDamageToMonster'
+  | 'applyZeroDamageHit' | 'atomHost' | 'bossAttacks' | 'buffs' | 'buildSkillHost' | 'buildTalentHookHost'
+  | 'canTargetMonster' | 'coldBoltIceHitEmitted' | 'combo' | 'config' | 'damageLogMap' | 'deityCombatRules'
+  | 'deityRankFor' | 'derived' | 'difficulty' | 'dischargeSwordDance' | 'elapsedMs' | 'emitHitFeedback'
+  | 'emitSkillHitSound' | 'events' | 'expandedContent' | 'findEnemiesInRadius' | 'getBuffSnapshot'
+  | 'getPlayerStatusModifiers' | 'healPlayer' | 'hookState' | 'hp' | 'killMonster' | 'loadout'
+  | 'monsters' | 'overflowRules' | 'presentMonsterHit' | 'recordSkillDamage' | 'rng' | 'ruwachHealCount'
+  | 'ruwachHealUntil' | 'scheduled' | 'secondJobSkillRules' | 'soulCharge' | 'soulChargeAppliedAtMs'
+  | 'spendBuff' | 'stats' | 'stillTimeSec' | 'toHitHookTarget' | 'tryInflictMonsterExpandedStatuses'
+  | 'zeroDamageSkillRules'
+>;
+
+/**
+   * 套用 0 傷害技能的命中效果：只播放命中音效並套用凍結、標記等狀態。
+   * 不產生傷害事件、不計入傷害統計，也不消耗暴擊相關亂數（新版規則由 `zeroDamageSkillRules` 控制）。
+   */
+export function applyZeroDamageHit(
+  this: BattleMonsterDamage,
+  monster: RuntimeMonster,
+    params: { readonly skillId: string; readonly element: string; readonly part?: string; readonly feedbackDelayMs?: number;
+      readonly skillAtom?: true; readonly hitFlags?: SkillHitFlags; readonly fromX: number; readonly fromY: number },
+  ): void {
+  const soundOverride = params.hitFlags?.['sound'] ?? ACTIVE_SKILL_SPECS[params.skillId]?.hit?.['sound'];
+  const hitSound = battleSkillHitSound(params.skillId, Math.floor(this.elapsedMs) + monster.id,
+    typeof soundOverride === 'string' ? soundOverride : undefined, params.element, params.part);
+  if (hitSound) {
+    const event = { type: 'sfx' as const, ...hitSound };
+    if (params.skillAtom && params.feedbackDelayMs && params.feedbackDelayMs > 0) {
+      this.atomHost.schedule(params.feedbackDelayMs, { kind: 'playSound', event });
+    } else {
+      this.emitHitFeedback(() => this.events.push(event), params.feedbackDelayMs);
+    }
+  }
+  if (monster.dead) return;
+  const lowHp = isPlayerLowHp(this.hp, this.stats.maxHp, this.derived.berserk);
+  const { knockForce } = applyHitStatuses({
+    statuses: monster.statuses,
+    hitDamage: 0,
+    crit: false,
+    skillId: params.skillId,
+    hitFlags: params.hitFlags,
+    stats: this.stats,
+    derived: this.derived,
+    lowHp,
+    monsterIsBoss: monster.tier !== MonsterTier.Normal,
+    burnRampMult: getBurnRampMultiplier(this.hookState, this.elapsedMs / 1000),
+    rng: this.rng,
+  });
+  if (knockForce > 0 && monster.tier === MonsterTier.Normal) {
+    const dx = monster.x - params.fromX;
+    const dy = monster.y - params.fromY;
+    const len = Math.hypot(dx, dy) || 1;
+    monster.kx += (dx / len) * knockForce;
+    monster.ky += (dy / len) * knockForce;
+  }
+}
+
+/** 結算技能命中，並在擊殺後更新會影響後續施放的觸發狀態。 */
+export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
+    readonly monster: RuntimeMonster;
+    readonly rawDamage: number;
+    readonly skillId: string;
+    readonly part?: string;
+    /** 傷害事件與統計的分項，命中鉤子仍使用 part。 */
+    readonly damagePart?: string;
+    readonly numberSeries?: DamageNumberSeries;
+    readonly feedbackDelayMs?: number;
+    readonly skillAtom?: true;
+    readonly hitContext?: SkillHitContext;
+    readonly autoCast?: boolean;
+    readonly isBasic: boolean;
+    readonly element: string;
+    readonly hitFlags?: SkillHitFlags;
+    readonly fromX: number;
+    readonly fromY: number;
+  }): void {
+  const { monster } = params;
+  if (!this.canTargetMonster(monster)) return;
+  // 原作 dmg 0 的技能（`Ye("frost_diver"…, dmg:F(0))`）只套用命中狀態，不造成傷害。
+  const zeroDamageHit = this.zeroDamageSkillRules &&
+    (params.rawDamage <= 0 || ZERO_DAMAGE_SKILL_IDS.has(params.skillId));
+  if (zeroDamageHit) {
+    this.applyZeroDamageHit(monster, params);
+    return;
+  }
+  const extraEcho = params.hitContext?.extraEcho === true;
+  const suppressProcs = extraEcho || params.hitContext?.suppressEquipmentProcs === true || (this.overflowRules && params.autoCast === true);
+  const guardReduction = this.bossAttacks.guardReduction(monster, this.elapsedMs);
+
+  const buffs = this.getBuffSnapshot();
+  const lowHp = isPlayerLowHp(this.hp, this.stats.maxHp, this.derived.berserk);
+  const talentDamageMult = evaluateDamageMultHooks({
+    skillId: params.skillId,
+    part: params.part,
+    isBasic: params.isBasic,
+    element: params.element,
+    nowSec: this.elapsedMs / 1000,
+    derived: this.derived,
+    buffs,
+    hookState: this.hookState,
+    monsterId: monster.id,
+    monsterHp: monster.hp,
+    monsterMaxHp: monster.maxHp,
+    monsterIsBoss: monster.tier !== MonsterTier.Normal,
+    monsterIsElite: monster.elite,
+    monsterStatuses: monster.statuses,
+    consumeFervor: suppressProcs ? undefined : () => this.spendBuff('fervor'),
+  });
+  const zenyRank = monster.statuses.zenyMarkMs > 0 ? this.deityRankFor('zeny_rain') : 0;
+  const skillZenyBonus = params.hitFlags?.['zenyBonus'];
+  const zenyBonus = zenyRank > 0 && (params.skillId === 'mammonite' || params.hitFlags?.['zenyVuln'])
+    ? 0.65 + 0.01 * (zenyRank - 1) + (typeof skillZenyBonus === 'number' ? skillZenyBonus : 0) : 0;
+  const statusMods = this.getPlayerStatusModifiers();
+  if (statusMods && statusMods.hitMult < 1 && this.rng() >= statusMods.hitMult) {
+    return;
+  }
+  const endow = this.secondJobSkillRules && params.isBasic && !params.part && !suppressProcs
+    ? this.buffs.find(({ id }) => id === SECOND_JOB_SKILLS.endowQuake.skill.id) : undefined;
+  const rawDamage = params.rawDamage * (endow ? 1 + endow.value : 1);
+  const effectiveRawDamage = statusMods ? rawDamage * statusMods.atkMult : rawDamage;
+  const effectiveStats =
+    statusMods && statusMods.lukOverride !== null
+      ? {
+          ...this.stats,
+          luk: statusMods.lukOverride,
+          critChance: Math.max(
+            0,
+            this.stats.critChance - LUK_CRIT_PER_POINT * Math.max(0, this.stats.luk - statusMods.lukOverride),
+          ),
+          doubleChance: Math.max(
+            0,
+            this.stats.doubleChance - LUK_DOUBLE_PER_POINT * Math.max(0, this.stats.luk - statusMods.lukOverride),
+          ),
+        }
+      : this.stats;
+
+  const element = endow ? SkillTag.Earth : params.element;
+  const result = computeSkillDamage({
+    rawDamage: effectiveRawDamage,
+    overflowRules: this.overflowRules,
+    attackMultiplier: params.hitContext?.attackMultiplier,
+    skillId: params.skillId,
+    isBasic: params.isBasic,
+    element,
+    hitFlags: params.hitFlags,
+    stats: effectiveStats,
+    derived: this.derived,
+    buffs,
+    talentDamageMult: talentDamageMult * (1 + zenyBonus) * (1 - guardReduction),
+    playerJobId: this.config.character.job,
+    lowHp,
+    playerStill: this.stillTimeSec > STILL_THRESHOLD_SEC,
+    comboDmgMult: comboDamageMultiplier(this.combo.count),
+    easyMode: this.difficulty.easy === 1,
+    monsterDefId: monster.defId,
+    monsterUndead: monster.def.undead,
+    monsterIsBoss: monster.tier !== MonsterTier.Normal,
+    monsterIsElite: monster.elite,
+    monsterStatuses: monster.statuses,
+    expandedContent: this.expandedContent,
+    expandedCardAttackModifiers: this.loadout.expandedAttackModifiers,
+    deityCombatRules: this.deityCombatRules,
+    rng: this.rng,
+  });
+
+  if (result.amount <= 0) return;
+  const hindsightCast = params.skillId === 'hindsight' ? HINDSIGHT_BOLT_AUDIO[params.element]?.cast : undefined;
+  if (hindsightCast) this.events.push({ type: 'sfx', sound: hindsightCast, volume: skillCastVolume(hindsightCast, 0.3), limit: 3 });
+  const soundOverride = params.hitFlags?.['sound'] ?? ACTIVE_SKILL_SPECS[params.skillId]?.hit?.['sound'];
+  const hitSound = battleSkillHitSound(params.skillId, Math.floor(this.elapsedMs) + monster.id,
+    typeof soundOverride === 'string' ? soundOverride : undefined, params.element, params.part);
+  if (params.skillId === 'soul_strike') {
+    this.events.push({ type: 'fx', x: monster.x, y: monster.y, radius: 30, fx: 'fx_soul_strike_hit' });
+  }
+  const hitSoundEvent = hitSound && { type: 'sfx' as const, ...hitSound };
+  if (hitSoundEvent) {
+    this.emitSkillHitSound(hitSoundEvent, params.skillId, params.feedbackDelayMs, params.skillAtom);
+  }
+  if (guardReduction > 0) this.bossAttacks.markGuardHit(monster, this.elapsedMs);
+
+  // 擴充模式（E3）：睡眠怪物受到直接傷害立即驚醒（本擊已於 computeSkillDamage 套用 +50% 暴擊率）
+  if (this.expandedContent && monster.statuses.sleepMs > 0) {
+    monster.statuses.sleepMs = 0;
+  }
+
+  const zenyMark = params.hitFlags?.['zenyMark'];
+  if (typeof zenyMark === 'number' && zenyMark > 0 && this.deityRankFor('zeny_rain') > 0) {
+    monster.statuses.zenyMarkMs = Math.max(monster.statuses.zenyMarkMs, zenyMark * 1000);
+  }
+  const hpBeforeHit = monster.hp;
+  const baseDamage = result.damageBeforeOverflow ?? result.amount;
+  this.applyRawDamageToMonster(monster, result.amount, result.crit, params.skillId, element,
+    undefined, params.damagePart ?? params.part, params.feedbackDelayMs, result.critTier, suppressProcs,
+    params.numberSeries, result.elementMult, hitSoundEvent, params.skillAtom);
+  // 聖靈召喚神祇「靈魂充能」：每次擊殺累積 1 層，原作在確認目標倒下後立即加層。
+  if (this.deityCombatRules && params.hitFlags?.['soulCharge'] && monster.dead) {
+    this.soulCharge += 1;
+    this.soulChargeAppliedAtMs = this.elapsedMs;
+  }
+  if (!suppressProcs) {
+    runHitHooks(
+      this.buildTalentHookHost(buffs),
+      this.toHitHookTarget(monster),
+      baseDamage,
+      { skillId: params.skillId, isBasic: params.isBasic, crit: result.crit, part: params.part },
+    );
+  }
+  if (result.lifestealHeal > 0) {
+    const rate = result.lifestealHeal / baseDamage;
+    const addedDamage = Math.min(result.amount, hpBeforeHit) - Math.min(baseDamage, hpBeforeHit);
+    const heal = extraEcho ? Math.min(baseDamage, hpBeforeHit) * rate : result.lifestealHeal + addedDamage * rate;
+    const hp = this.hp;
+    this.healPlayer(heal, false);
+    if (this.hp > hp) this.events.push({ type: 'life_drain', amount: this.hp - hp });
+  }
+
+  if (!suppressProcs && params.skillId === 'throw_stone' && !params.part && this.deityRankFor('throw_stone') > 0) {
+    bounceThrowStone(this.buildSkillHost(buffs), monster, baseDamage, new Set([monster.id]));
+  }
+
+  const chargeRank = this.buffs.find((buff) => buff.id === 'swordDanceCharge')?.value ?? 0;
+  if (!suppressProcs && params.isBasic && chargeRank > 0 && !params.part) {
+    this.dischargeSwordDance(monster, baseDamage, chargeRank);
+  }
+
+  if (!monster.dead) {
+    const { knockForce } = applyHitStatuses({
+      statuses: monster.statuses,
+      hitDamage: baseDamage,
+      crit: result.crit,
+      skillId: params.skillId,
+      hitFlags: params.hitFlags,
+      stats: this.stats,
+      derived: this.derived,
+      lowHp,
+      monsterIsBoss: monster.tier !== MonsterTier.Normal,
+      burnRampMult: getBurnRampMultiplier(this.hookState, this.elapsedMs / 1000),
+      rng: this.rng,
+    });
+
+    if (this.expandedContent && !suppressProcs) {
+      this.tryInflictMonsterExpandedStatuses(monster);
+    }
+
+    if (knockForce > 0 && monster.tier === MonsterTier.Normal) {
+      const dx = monster.x - params.fromX;
+      const dy = monster.y - params.fromY;
+      const len = Math.hypot(dx, dy) || 1;
+      monster.kx += (dx / len) * knockForce;
+      monster.ky += (dy / len) * knockForce;
+    }
+    const oratioMark = params.hitFlags?.['oratioMark'];
+    const oratioBurst = params.hitFlags?.['oratioBurst'];
+    if (typeof oratioMark === 'number' && typeof oratioBurst === 'number') {
+      this.applyMonsterSignum(monster.id, oratioMark, 2, baseDamage * oratioBurst);
+    }
+    if (params.skillId === 'ruwach' && this.deityRankFor('ruwach') > 0) {
+      this.applyDeityStatus(monster.id, 'ruwach', { blind: 2 }, params.fromX, params.fromY);
+      if (this.elapsedMs >= this.ruwachHealUntil) {
+        this.ruwachHealUntil = this.elapsedMs + 1000;
+        this.ruwachHealCount = 0;
+      }
+      if (this.ruwachHealCount < 5) {
+        this.ruwachHealCount += 1;
+        this.healPlayer(this.stats.maxHp * 0.002);
+      }
+    }
+    if (!suppressProcs && params.skillId !== 'magnum' && this.buffs.some((buff) => buff.id === 'igniteWeapon')) {
+      const duration = queryTalentExt(this.derived, 'magnumInferno') > 0 ? 5 : 10;
+      this.applyMonsterBurn(monster.id, baseDamage, duration, 'magnum');
+    }
+  }
+
+  if (endow) this.applyEndowSplash(monster, params.rawDamage);
+}
+
+/** 讓地屬性武器命中時震及鄰近敵人。濺射不觸發額外的裝備或附魔效果。 */
+export function applyEndowSplash(this: BattleMonsterDamage, target: RuntimeMonster, baseDamage: number): void {
+  const { spec, splashFactor, splashRadius } = SECOND_JOB_SKILLS.endowQuake;
+  const { x, y } = target;
+  const host = this.buildSkillHost(this.getBuffSnapshot());
+  host.emitFx(x, y, splashRadius, 'fx_endow_quake_hit', 350);
+  host.emitSfx(spec.sound, skillHitVolume(spec.sound), 3);
+  for (const victim of this.findEnemiesInRadius(x, y, splashRadius)) {
+    if (victim.id === target.id) continue;
+    host.dealDirectDamage({
+      targetId: victim.id, rawDamage: baseDamage * splashFactor, skillId: spec.id, isBasic: false,
+      element: spec.element, hitContext: { suppressEquipmentProcs: true }, fromX: x, fromY: y,
+    });
+  }
+}
+
+/** main @626683：普攻連鎖至 4 個額外目標，每次少 20% 初始電擊傷害。 */
+export function dischargeSwordDance(this: BattleMonsterDamage, target: RuntimeMonster, damage: number, rank: number): void {
+  const visited = new Set([target.id]);
+  const initial = damage * (0.6 + 0.05 * (rank - 1));
+  let center = target;
+  this.applyRawDamageToMonster(target, Math.max(1, Math.round(initial)), false, 'sword_dance', 'wind',
+    undefined, 'Rayo (Deity)');
+  for (let jump = 1; jump <= 4; jump++) {
+    const next = this.monsters
+      .filter((monster) => this.canTargetMonster(monster) && !visited.has(monster.id) &&
+        Math.hypot(monster.x - center.x, monster.y - center.y) < 180)
+      .sort((a, b) => compareTargetPriority(a, b)
+        || Math.hypot(a.x - center.x, a.y - center.y) - Math.hypot(b.x - center.x, b.y - center.y))[0];
+    if (!next) break;
+    visited.add(next.id);
+    this.events.push({ type: 'fx', x: next.x, y: next.y, radius: 45, fx: 'fx_sword_dance_chain', durationMs: 300 });
+    this.applyRawDamageToMonster(next, Math.max(1, Math.round(initial * (1 - 0.2 * jump))), false,
+      'sword_dance', 'wind', undefined, 'Rayo (Deity)');
+    center = next;
+  }
+}
+
+/** 碰撞或傷害已成立時，依技能時序送出畫面與聲音。 */
+export function emitHitFeedback(this: BattleMonsterDamage, fn: () => void, delayMs = 0): void {
+  if (delayMs > 0) this.scheduled.push({ delayMs, fn });
+  else fn();
+}
+
+/** 原子延後的命中聲保留可讀檔的事件。冰箭命中仍在播音時去重。 */
+export function emitSkillHitSound(
+  this: BattleMonsterDamage,
+  event: Extract<SkillAtomTask, { kind: 'playSound' }>['event'], skillId: string,
+    delayMs = 0, skillAtom?: true,
+  ): void {
+  if (delayMs > 0 && skillAtom && skillId !== 'coldbolt') {
+    this.atomHost.schedule(delayMs, { kind: 'playSound', event });
+    return;
+  }
+  this.emitHitFeedback(() => {
+    this.events.push(event);
+    if (skillId === 'coldbolt' && !this.coldBoltIceHitEmitted) {
+      this.coldBoltIceHitEmitted = true;
+      this.events.push({ type: 'sfx', ...COLD_BOLT_ICE_HIT_SFX });
+    }
+  }, delayMs);
+}
+
+/** 在命中事件到期時提示傷害。怪物已離場時仍發出這次命中的事件。 */
+export function presentMonsterHit(
+  this: BattleMonsterDamage,
+  monster: RuntimeMonster | undefined, event: Extract<BattleEvent, { type: 'damage' }>, hurtSound?: string,
+  ): void {
+  if (monster) {
+    monster.hitFlashMs = 120;
+    if (!monster.dead && !event.status && monster.tier === MonsterTier.Normal &&
+        !monster.meleeAnimLeftMs && !monster.rangedAnimLeftMs &&
+        monster.statuses.freezeMs <= 0 && monster.statuses.stunMs <= 0 &&
+        this.elapsedMs >= (monster.hurtAnimReadyAtMs ?? 0)) {
+      monster.hurtAnimLeftMs = MONSTER_HURT_ANIMATION_MS;
+      // 原作 N8 限制同一怪物每秒最多播放一次受擊動作。
+      monster.hurtAnimReadyAtMs = this.elapsedMs + 1000;
+    }
+  }
+  this.events.push(event);
+  if (hurtSound) this.events.push({ type: 'sfx', sound: hurtSound, volume: 0.3, limit: 3 });
+}
+
+/** 更新怪物生命與戰鬥統計，並按設定呈現這次傷害。 */
+export function applyRawDamageToMonster(
+  this: BattleMonsterDamage,
+  monster: RuntimeMonster,
+    amount: number,
+    crit: boolean,
+    skillId: string,
+    element?: string,
+    status?: 'poison' | 'burn' | 'bleed',
+    part?: string,
+    feedbackDelayMs?: number,
+    critTier?: number,
+    suppressProcs = false,
+    numberSeries?: DamageNumberSeries,
+    numberElementMult?: number,
+    hitSound?: Extract<BattleEvent, { type: 'sfx' }>,
+    skillAtom?: true,
+  ): void {
+  if (!this.canTargetMonster(monster) || amount <= 0) return;
+  const clampedDamage = Math.min(monster.hp, amount);
+  monster.hp -= amount;
+
+  const killed = monster.hp <= 0;
+  this.recordSkillDamage(skillId, part ?? status ?? 'Golpe', clampedDamage, amount, killed);
+
+  const event: BattleEvent = {
+    type: 'damage',
+    x: monster.x,
+    y: monster.y,
+    amount,
+    crit,
+    ...(critTier !== undefined && { critTier }),
+    isPlayerTarget: false,
+    targetDefId: monster.defId,
+    ...(numberSeries && { numberSeries, numberTargetId: monster.id }),
+    ...(numberSeries && numberElementMult !== undefined && numberElementMult !== 1 && { numberElementMult }),
+    ...(numberSeries && killed && { numberFinishedAtMs: this.elapsedMs + (feedbackDelayMs ?? 0) }),
+    skillId,
+    element,
+    status,
+    ...(part ? { part } : {}),
+  };
+  if (numberSeries && hitSound) cumulativeHitSounds.set(event, hitSound);
+  const hurtSound = !killed && !status ? monster.def.hurtSound : undefined;
+  if (skillAtom && feedbackDelayMs && feedbackDelayMs > 0) {
+    this.atomHost.schedule(feedbackDelayMs, { kind: 'hitFeedback', targetId: monster.id, hurtSound, event });
+  } else {
+    this.emitHitFeedback(() => this.presentMonsterHit(monster, event, hurtSound), feedbackDelayMs);
+  }
+
+  if (killed) {
+    this.killMonster(monster, suppressProcs);
+  } else {
+    this.bossAttacks.reactToDamage(monster, this.elapsedMs);
+  }
+}
+
+/** 以技能識別碼累計本局的傷害來源。 */
+export function recordSkillDamage(
+  this: BattleMonsterDamage,
+  skillId: string,
+    part: string,
+    effectiveDamage: number,
+    hitAmount: number,
+    killed: boolean,
+  ): void {
+  let entry = this.damageLogMap.get(skillId);
+  if (!entry) {
+    entry = {
+      skillId,
+      totalDamage: 0,
+      hits: 0,
+      kills: 0,
+      maxHit: 0,
+      sinceSec: Number((this.elapsedMs / 1000).toFixed(2)),
+      byPart: {},
+    };
+    this.damageLogMap.set(skillId, entry);
+  }
+  entry.totalDamage += effectiveDamage;
+  entry.hits += 1;
+  if (killed) entry.kills += 1;
+  if (hitAmount > entry.maxHit) entry.maxHit = hitAmount;
+  entry.byPart[part] = (entry.byPart[part] ?? 0) + effectiveDamage;
+}

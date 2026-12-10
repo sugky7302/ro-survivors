@@ -5,11 +5,11 @@ import { DEFAULT_CHARACTER_LOOK, createCharacter, initialStats } from '@entities
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 import type { PerkId } from '@entities/achievement';
 
-import { createBattleSimulator } from './battle-simulator';
+import { createBattleSimulator } from './simulation/battle-simulator';
 import {
   autoChestChoice, canBanishUpgrade, canRerollCard, chestChoiceKey, chestRerollOverlap, pickerChoiceFlags,
   rollChestChoices, rollChestSlotChoice,
-} from './picker-system';
+} from './progression/picker-system';
 import { RUN_ITEM_SPECS } from './battle-tables';
 
 function initSim(perks: readonly PerkId[] = ['reroll', 'banish', 'focus', 'reroll_card', 'banish_up']) {

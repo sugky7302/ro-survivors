@@ -4,11 +4,11 @@ import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 import { calculateItemGearScore, buildGearAffixLines, type GearAffix, type GearInstance, type SkillLevelTarget } from '@entities/item';
 import { isRunSnapshotV1 } from '@entities/run-session';
-import { createBattleSimulator } from './battle-simulator';
+import { createBattleSimulator } from './simulation/battle-simulator';
 import { BattlePickerChoiceKind, type BattleInitConfig } from './battle-state';
-import { rollDroppedGearInstance } from './loot-system';
-import { computeBattleStats } from './player-init';
-import { createRuntimeSkillSlot, sharedSkillUpgrades } from './skill-executor';
+import { rollDroppedGearInstance } from './loot/loot-system';
+import { computeBattleStats } from './player/player-init';
+import { createRuntimeSkillSlot, sharedSkillUpgrades } from './skills/skill-executor';
 
 /** 兩組樣本使用相同裝備與種子，只更換有效等級詞條。 */
 function scenario(target?: SkillLevelTarget, learned?: SkillLevelTarget, enabled = true): BattleInitConfig {

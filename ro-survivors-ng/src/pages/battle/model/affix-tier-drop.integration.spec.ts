@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { normalizeAccountStash } from '@entities/account-stash';
 import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities/character';
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
-import { createBattleSimulator } from './battle-simulator';
+import { createBattleSimulator } from './simulation/battle-simulator';
 import type { BattleInitConfig } from './battle-state';
 import { createMulberry32 } from './deterministic-rng';
 import { AFFIX_TIER_DATA, affixTierRange, type GearAffix } from '@entities/item';
-import { rollDroppedGearInstance } from './loot-system';
+import { rollDroppedGearInstance } from './loot/loot-system';
 
 /** 固定序列亂數（LCG），供兩種規則逐步比對。 */
 function seeded(seed: number): () => number {

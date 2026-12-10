@@ -1,5 +1,5 @@
 import { useLocaleFixtures } from '@shared/lib/i18n/testing';
-import { resolveStageScript } from './wave-spawner';
+import { resolveStageScript } from './spawning/wave-spawner';
 import { TestBed } from '@angular/core/testing';
 import { ACCOUNT_STASH_STORAGE_KEY } from '@entities/account-stash';
 import { CHARACTER_STORAGE_KEY, createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities/character';
@@ -15,7 +15,7 @@ import { LOCAL_STORAGE_PORT, type StoragePort } from '@shared/lib/storage';
 import { describe, expect, it } from 'vitest';
 import { stageBgmId } from './battle-audio';
 import { battleConfig, battleRewards } from './battle-entry';
-import { createBattleSimulator } from './battle-simulator';
+import { createBattleSimulator } from './simulation/battle-simulator';
 import type { BattleEvent, BattleInitConfig, BattleSimulator } from './battle-state';
 
 /** 新局 mixPool 下可能出現的怪物聯集；沒有 mixPool 時退回所有波次池。 */

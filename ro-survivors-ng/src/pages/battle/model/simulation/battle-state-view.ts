@@ -1,0 +1,297 @@
+import { MonsterTier } from '@entities/monster';
+import { type ExpandedStatusId } from '@entities/status-effect';
+import { toPublicEndlessState } from '../endless-tower';
+import { FESTIVAL_RARE_BOSS, FESTIVAL_RITUAL_MS } from '../spawning/festival-rare';
+import { battlePetView } from '../player/battle-pet';
+import { PLAYER_COLLISION_RADIUS } from '../battle-constants';
+import {
+  type BattleBuffState,
+  type BattleEvent,
+  type BattleLootLedger,
+  type BattlePlayerState,
+  type BattlePlayerStatusState,
+  type BattleProjectileState,
+  type BattleSkillDamageEntry,
+  type BattleState,
+  type BattleZoneState,
+} from '../battle-state';
+import { toPublicComboState } from '../combat/combo-system';
+import { toPublicPickupState } from '../loot/loot-system';
+import { sharedSkillUpgrades, toPublicSkillSlot } from '../skills/skill-executor';
+import { toPublicMonsterState } from '../spawning/wave-spawner';
+import { VENDING_LANDING_MS } from './battle-runtime-state';
+import type { BattleSimulationContext } from './battle-simulation-context';
+
+/** 本模組需要的單局狀態與回呼。 */
+type BattleStateView = Pick<BattleSimulationContext,
+  | 'affixPoolRules' | 'affixTierRules' | 'attackAnimMs' | 'autoSelectChests' | 'autoSelectSkills'
+  | 'bankedChestCosts' | 'bankedLevels' | 'bastion' | 'battlePet' | 'bossAttacks' | 'bossKills'
+  | 'bossLootRules' | 'buffs' | 'buildDamageLogSnapshot' | 'castAnimMs' | 'castElement' | 'cheat'
+  | 'chestsOpened' | 'combo' | 'config' | 'damageLogMap' | 'dead' | 'deadTargetMultiHitRules'
+  | 'deityCombatRules' | 'derived' | 'difficulty' | 'elapsedMs' | 'endless' | 'events' | 'exp'
+  | 'expNext' | 'expandedContent' | 'facingX' | 'facingY' | 'getSkillDeityEntry' | 'getSkillDeityRank'
+  | 'hitFlashMs' | 'hp' | 'invulnMs' | 'isBankMode' | 'kafra' | 'kills' | 'killsByMonster' | 'level'
+  | 'loadout' | 'lootBalls' | 'lootCards' | 'lootEggs' | 'lootGear' | 'lootJewels' | 'lootUntilMs'
+  | 'mapBounds' | 'monsterScalingRules' | 'monsters' | 'moving' | 'multiTargetRules' | 'mvpsDefeated'
+  | 'needsSkillDeity' | 'overflowRules' | 'passiveRanks' | 'pendingLevelUps' | 'pendingPicker'
+  | 'phase' | 'pickups' | 'playerStatusImmunityMs' | 'playerStatuses' | 'playerVx' | 'playerVy'
+  | 'playerX' | 'playerY' | 'projectileTargetsRules' | 'projectiles' | 'revivesUsed' | 'shield'
+  | 'skillAtomsRules' | 'skillLevelAffixRules' | 'skills' | 'soulCharge' | 'soulChargeAppliedAtMs'
+  | 'stageMixPoolRules' | 'stageRampRules' | 'stats' | 'storyActor' | 'summary' | 'toItemKeyedRunItems'
+  | 'toPublicRunItemSlots' | 'vendingMachines' | 'waveState' | 'yggdrasilBrewUsed' | 'zeny' | 'zeroDamageSkillRules'
+  | 'zones'
+>;
+
+/** 提供頁面目前戰鬥及各局快捷設定的唯讀狀態。 */
+export function getState(this: BattleStateView): BattleState {
+  const activeBossIds = this.monsters
+    .filter((m) => !m.dead && (m.tier === MonsterTier.Mini || m.tier === MonsterTier.Mvp))
+    .map((m) => m.id);
+  const rare = this.waveState.festivalRare;
+  const awaitingRare = rare?.position && !rare.spawned ? rare : undefined;
+  const nextBoss = this.waveState.script.bosses[this.waveState.nextBossIndex]
+    ?? (awaitingRare ? { id: FESTIVAL_RARE_BOSS, t: awaitingRare.at } : undefined);
+
+  const player: BattlePlayerState = {
+    characterId: this.config.character.id,
+    name: this.config.character.name,
+    jobId: this.config.character.job,
+    promotionId: this.config.character.promotion,
+    look: this.config.character.look,
+    wornCosmetics: this.config.wornCosmetics ?? {},
+    petId: this.config.character.pet,
+    weaponItemId: this.loadout.weaponItemId,
+    weaponType: this.loadout.weaponType,
+    shieldItemId: this.loadout.shieldItemId,
+    x: this.playerX,
+    y: this.playerY,
+    vx: this.playerVx,
+    vy: this.playerVy,
+    facingX: this.facingX,
+    facingY: this.facingY,
+    radius: PLAYER_COLLISION_RADIUS,
+    hp: Math.max(0, Math.round(this.hp)),
+    maxHp: this.stats.maxHp,
+    shield: Math.max(0, Math.round(this.shield + (this.bastion?.remaining ?? 0))),
+    level: this.level,
+    exp: Math.floor(this.exp),
+    expNext: this.expNext,
+    pendingLevelUps: this.pendingLevelUps,
+    bankedLevels: this.bankedLevels,
+    ...(this.bankedChestCosts.length > 0 && { bankedChests: this.bankedChestCosts.length }),
+    bankMode: this.isBankMode(),
+    invulnMs: Math.round(this.invulnMs),
+    hitFlashMs: Math.round(this.hitFlashMs),
+    attackAnimMs: Math.round(this.attackAnimMs),
+    castAnimMs: Math.round(this.castAnimMs),
+    castElement: this.castElement,
+    moving: this.moving,
+    dead: this.dead,
+    revivesLeft: Math.max(0, this.stats.revives - this.revivesUsed),
+    revivesUsed: this.revivesUsed,
+    stats: this.stats,
+    skills: this.skills.map((slot) => {
+      const gearLevel = this.derived.skillLevelSources?.[slot.id]
+        ? sharedSkillUpgrades(slot, this.skills, this.derived).gearLevel : undefined;
+      return toPublicSkillSlot(slot, gearLevel);
+    }),
+    passives: { ...this.passiveRanks },
+    runItems: this.toItemKeyedRunItems(),
+    runItemSlots: this.toPublicRunItemSlots(),
+    needsSkillDeity: this.needsSkillDeity(),
+    ...(this.getSkillDeityEntry() ? { skillDeityId: this.getSkillDeityEntry()!.item } : {}),
+    skillDeityRank: this.getSkillDeityRank(),
+    buffs: this.buffs.map(
+      (b): BattleBuffState => ({
+        id: b.id,
+        value: b.id === 'bastion' ? this.bastion?.remaining ?? 0 : b.value,
+        remainingMs: Math.max(0, Math.round(b.remainingMs)),
+        durationMs: Math.round(b.durationMs),
+        stacks: b.stacks,
+      }),
+    ),
+    ...(this.playerStatuses.length > 0
+      ? {
+          statuses: this.playerStatuses.map(
+            (s): BattlePlayerStatusState => ({
+              id: s.id,
+              remainingMs: Math.max(0, Math.round(s.remainingSec * 1000)),
+              durationMs: Math.max(0, Math.round(s.durationSec * 1000)),
+              stacks: s.stacks,
+            }),
+          ),
+        }
+      : {}),
+    ...(Object.keys(this.playerStatusImmunityMs).length > 0
+      ? {
+          statusImmunityMs: Object.fromEntries(
+            Object.entries(this.playerStatusImmunityMs).map(([id, ms]) => [
+              id,
+              Math.max(0, Math.round(ms ?? 0)),
+            ]),
+          ) as Partial<Record<ExpandedStatusId, number>>,
+        }
+      : {}),
+    ...(this.expandedContent && this.yggdrasilBrewUsed ? { yggdrasilBrewUsed: true } : {}),
+  };
+
+  const loot: BattleLootLedger = {
+    zeny: this.zeny,
+    kafra: this.kafra,
+    chestsOpened: this.chestsOpened,
+    gear: [...this.lootGear],
+    cards: [...this.lootCards],
+    eggs: [...this.lootEggs],
+    jewels: [...this.lootJewels],
+    balls: [...this.lootBalls],
+    mvpsDefeated: [...this.mvpsDefeated],
+  };
+
+  const damageLog = this.buildDamageLogSnapshot();
+
+  return {
+    phase: this.phase,
+    ...(this.cheat && { cheat: this.cheat }),
+    ...(this.overflowRules && { overflowRules: true as const }),
+    ...(this.config.skillPoolRules !== false && { skillPoolRules: true as const }),
+    ...(this.config.earlyExpRules !== false && { earlyExpRules: true as const }),
+    ...(this.stageMixPoolRules && { stageMixPoolRules: true as const }),
+    ...(this.monsterScalingRules && { monsterScalingRules: true as const }),
+    ...(this.projectileTargetsRules && { projectileTargetsRules: true as const }),
+    ...(this.multiTargetRules && { multiTargetRules: true as const }),
+    ...(this.skillAtomsRules && { skillAtomsRules: this.skillAtomsRules }),
+    ...(this.stageRampRules && { stageRampRules: true as const }),
+    ...(this.config.damagePotionRules !== false && { damagePotionRules: true as const }),
+    ...(this.config.chestRerollRules !== false && { chestRerollRules: true as const }),
+    ...(this.deityCombatRules && { deityCombatRules: true as const }),
+    ...(this.bossLootRules && { bossLootRules: true as const }),
+    ...(this.affixPoolRules && { affixPoolRules: this.affixPoolRules }),
+    ...(this.affixTierRules && { affixTierRules: true as const }),
+    ...(this.skillLevelAffixRules && { skillLevelAffixRules: true as const }),
+    ...(this.zeroDamageSkillRules && { zeroDamageSkillRules: true as const }),
+    ...(this.deadTargetMultiHitRules && { deadTargetMultiHitRules: true as const }),
+    ...(this.config.meatPickupRules !== false && { meatPickupRules: true as const }),
+    ...(!this.config.legacyStarTide && { relicRuneRules: true as const }),
+    ...(this.soulCharge > 0 && {
+      soulCharge: this.soulCharge,
+      soulChargeAgeMs: Math.max(0, this.elapsedMs - this.soulChargeAppliedAtMs),
+    }),
+    difficulty: this.difficulty,
+    autoPick: this.autoSelectSkills,
+    autoChest: this.autoSelectChests,
+    mapBounds: this.mapBounds,
+    player,
+    ...(this.battlePet && { pet: battlePetView(this.battlePet) }),
+    ...(this.storyActor && { storyActor: this.storyActor }),
+    ...(this.vendingMachines.length > 0 && {
+      vendingMachines: this.vendingMachines.map(({ id, startedMs, skill, expiresMs }) => ({
+        id, x: skill.x, y: skill.y, radius: skill.lureRadius, deity: skill.deity,
+        ageMs: this.elapsedMs - startedMs, remainingMs: Math.max(0, expiresMs - this.elapsedMs),
+        fallProgress: Math.min(1, (this.elapsedMs - startedMs) / VENDING_LANDING_MS),
+      })),
+    }),
+    monsters: this.monsters.map((monster) => {
+      const state = toPublicMonsterState(monster);
+      const attack = this.bossAttacks.view(monster, this.elapsedMs);
+      return attack ? { ...state, ...attack } : state;
+    }),
+    projectiles: this.projectiles.map(
+      (p): BattleProjectileState => ({
+        id: p.id,
+        skillId: p.skillId,
+        owner: p.owner,
+        x: p.x,
+        y: p.y,
+        vx: p.vx,
+        vy: p.vy,
+        radius: p.radius,
+        angle: Math.atan2(p.vy, p.vx),
+        pierceLeft: p.pierceLeft,
+        ttlMs: Math.max(0, Math.round(p.ttlMs)),
+        maxTtlMs: p.maxTtlMs,
+        fx: p.fx,
+        element: p.element,
+        returning: p.returning,
+      }),
+    ),
+    zones: this.zones.map(
+      (z): BattleZoneState => ({
+        id: z.id,
+        skillId: z.skillId,
+        owner: z.owner,
+        kind: z.kind,
+        x: z.x,
+        y: z.y,
+        radius: z.radius,
+        ttlMs: Math.max(0, Math.round(z.ttlMs)),
+        maxTtlMs: z.maxTtlMs,
+        angle: z.orbitAngle,
+        fx: z.fx,
+        element: z.element,
+      }),
+    ),
+    pickups: this.pickups.map(toPublicPickupState),
+    combo: toPublicComboState(this.combo),
+    wave: {
+      stageId: this.waveState.script.stageId,
+      mapId: this.waveState.script.mapId,
+      stageTier: this.waveState.script.stageTier,
+      elapsedMs: Math.round(this.elapsedMs),
+      runLengthMs: this.waveState.script.runLengthSec * 1000,
+      waveIndex: this.endless ? this.endless.spec.floor - 1 : this.waveState.waveIndex,
+      hordeActive: this.waveState.hordeRemainingMs > 0,
+      hordeRemainingMs: Math.round(this.waveState.hordeRemainingMs),
+      nextBossIndex: this.waveState.nextBossIndex,
+      nextBossId: nextBoss?.id ?? null,
+      nextBossAtMs: nextBoss ? nextBoss.t * 1000 : null,
+      activeBossIds,
+      ...(awaitingRare?.position && {
+        festivalRitual: {
+          ...awaitingRare.position,
+          elapsedMs: Math.max(0, Math.round(this.elapsedMs - awaitingRare.at * 1000 + FESTIVAL_RITUAL_MS)),
+        },
+      }),
+      mvpEnrageAtMs:
+        this.waveState.mvpEnrageAtSec !== null
+          ? Math.round(this.waveState.mvpEnrageAtSec * 1000)
+          : null,
+      mvpEnraged: this.waveState.mvpEnraged,
+      lootUntilMs: this.lootUntilMs,
+      kills: this.kills,
+      bossKills: this.bossKills,
+      killsByMonster: { ...this.killsByMonster },
+    },
+    loot,
+    damageLog,
+    pendingPicker: this.pendingPicker,
+    summary: this.summary,
+    ...(this.endless ? { endless: toPublicEndlessState(this.endless) } : {}),
+  };
+}
+
+/** 取出本次尚未交付的戰鬥事件，並清空事件佇列。 */
+export function drainEvents(this: BattleStateView): readonly BattleEvent[] {
+  const out = this.events;
+  this.events = [];
+  return out;
+}
+
+/** 檢查尚未交給畫面的掉落事件，讓加速迴圈停在展示前。 */
+export function hasPendingDropReveal(this: BattleStateView): boolean {
+  return this.events.some((event) => event.type === 'drop_reveal');
+}
+
+/** 整理可供 HUD 讀取的每技能傷害記錄。 */
+export function buildDamageLogSnapshot(this: BattleStateView): readonly BattleSkillDamageEntry[] {
+  return [...this.damageLogMap.values()]
+    .sort((a, b) => b.totalDamage - a.totalDamage)
+    .map((entry) => ({
+      skillId: entry.skillId,
+      totalDamage: Math.round(entry.totalDamage),
+      hits: entry.hits,
+      kills: entry.kills,
+      maxHit: Math.round(entry.maxHit),
+      sinceSec: entry.sinceSec,
+      byPart: { ...entry.byPart },
+    }));
+}

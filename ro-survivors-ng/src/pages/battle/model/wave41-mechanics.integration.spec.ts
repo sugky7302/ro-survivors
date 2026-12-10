@@ -15,15 +15,15 @@ import { createTowerProgress, recordTowerRunProgress } from '@entities/tower';
 import { GameAudio, bgmUrl } from '@shared/lib/audio';
 
 import { resolveBattleBgmTrack, stageBgmId } from './battle-audio';
-import { createBattleSimulator } from './battle-simulator';
+import { createBattleSimulator } from './simulation/battle-simulator';
 import type { BattleInitConfig, BattleSimulator } from './battle-state';
 import { buildRunItemHudView } from './battle-view-builders';
-import { computeSkillDeityMod, SKILL_DEITY_RULE, skillDeityRankForLevel } from './skill-deity';
+import { computeSkillDeityMod, SKILL_DEITY_RULE, skillDeityRankForLevel } from './skills/skill-deity';
 import {
   createRuntimeSkillSlot,
   getSkillCountCardsRemaining,
   rollSkillUpgrade,
-} from './skill-executor';
+} from './skills/skill-executor';
 
 const CENTER = 1200;
 const IDLE = { moveX: 0, moveY: 0 };

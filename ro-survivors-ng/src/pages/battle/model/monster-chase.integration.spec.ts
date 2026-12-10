@@ -4,7 +4,7 @@ import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 import { JobId } from '@entities/job';
 import { cellCenter, isWalkableCell, type Point, type WalkGrid } from '@shared/lib/walk-grid';
-import { DefaultBattleSimulator } from './battle-simulator';
+import { DefaultBattleSimulator } from './simulation/battle-simulator';
 import { createMulberry32 } from './deterministic-rng';
 
 const STEP_MS = 1000 / 60;

@@ -4,9 +4,9 @@ import { normalizeAccountStash } from '@entities/account-stash';
 import { DEFAULT_CHARACTER_LOOK, createCharacter, initialStats, type CharacterJobId } from '@entities/character';
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 
-import { createBattleSimulator } from './battle-simulator';
+import { createBattleSimulator } from './simulation/battle-simulator';
 import type { BattleInitConfig } from './battle-state';
-import { FIREBOLT_BURN_RAMP_MAX, FIREBOLT_BURN_RAMP_PER, FIREBOLT_BURN_RAMP_SECS, getBurnRampMultiplier } from './talent-hooks';
+import { FIREBOLT_BURN_RAMP_MAX, FIREBOLT_BURN_RAMP_PER, FIREBOLT_BURN_RAMP_SECS, getBurnRampMultiplier } from './player/talent-hooks';
 
 function createSeededRng(seed: number): () => number {
   let s = seed >>> 0;

@@ -6,8 +6,8 @@ import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 import { decodeRunSnapshot, encodeRunSnapshot } from '@entities/run-session';
 import { evaluateStageUnlockById, getStageById } from '@entities/stage';
 
-import { createBattleSimulator } from './battle-simulator';
-import { bossAttackDefinitions } from './boss-attacks/catalog';
+import { createBattleSimulator } from './simulation/battle-simulator';
+import { bossAttackDefinitions } from './bosses/catalog';
 import type { BattleEvent, BattleInitConfig, BattleSimulator } from './battle-state';
 import { StoryController } from './story/story-controller';
 

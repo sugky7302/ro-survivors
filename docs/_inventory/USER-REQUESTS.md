@@ -325,4 +325,5 @@
 | 2026-12-10 | 接續反向遷移舞獅、猴桃木、機木人和元宵童子。 | [首領行為樹](../boss-behavior-tree/PLAN.md#16-使用者決定與偏離原作) | 待提交 | 第 396k 批已遷移 4 個登記 ID | 使用者分工指示及第 396 批簡報 |
 | 2026-12-10 | 接續反向遷移吉芬犬妖小隊與領袖。 | [首領行為樹](../boss-behavior-tree/PLAN.md#16-使用者決定與偏離原作) | 待提交 | 第 396j 批已遷移 4 個登記 ID | 使用者分工指示及第 396 批簡報 |
 | 2026-12-10 | 規劃戰鬥頁依 FSD 拆分：`lib/` 與 `model/` 依子系統分組，無業務語意的 Three.js 工具下移到 `shared`，暫不建立戰鬥相關的 entity、widget 或 feature。本次只做規劃。 | [battle-fsd-split](../battle-fsd-split/PLAN.md#11-使用者決定與偏離原作) | 待提交 | 規劃完成，尚未實作 | 使用者對話 |
-| 2026-12-10 | 戰鬥頁拆分時，`battle-simulator.ts` 與拆出的每個檔案以約 500 行為目標；`model/boss-attacks/` 改名為 `model/bosses/`。 | [battle-fsd-split](../battle-fsd-split/PLAN.md#11-使用者決定與偏離原作) | 待提交 | 已寫入計畫，尚未實作 | 使用者對話 |
+| 2026-12-10 | 戰鬥頁拆分時，`battle-simulator.ts` 與拆出的每個檔案以約 500 行為目標；`model/boss-attacks/` 改名為 `model/bosses/`。 | [battle-fsd-split](../battle-fsd-split/PLAN.md#11-使用者決定與偏離原作) | 待提交 | 模擬器與首領路徑已拆分 | 使用者對話 |
+| 2026-12-10 | 實作校正後的戰鬥頁 FSD 拆分計畫。 | [實作紀錄](../battle-fsd-split/PLAN.md#12-實作紀錄) | 待提交 | 完成子系統分組、呈現拆分和首領目錄改名 | 使用者對話 |

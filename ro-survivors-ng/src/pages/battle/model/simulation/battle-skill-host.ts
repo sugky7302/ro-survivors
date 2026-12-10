@@ -1,0 +1,335 @@
+import { inSkillCone } from '../skills/skill-cone-targets';
+import { thunderstormImpactSound } from '../battle-skill-audio';
+import type { AtomDamageSource, SkillAtomImpactHost, SkillProjectileSpawn } from '../skills/skill-atom-types';
+import type { SkillPoint } from '../skills/skill-execution-host';
+import { type ActiveBuffSnapshot } from '../combat/damage-pipeline';
+import { runCastHooks } from '../player/talent-hooks';
+import { BASIC_ATTACK_CAST_SOUNDS, skillCastVolume } from '../battle-skill-audio';
+import { ACTIVE_SKILL_SPECS } from '@entities/skill';
+import { type SkillExecutionHost, type SkillTargetRef, sharedSkillUpgrades } from '../skills/skill-executor';
+import { type RuntimeMonster } from '../spawning/wave-spawner';
+import { type ProjectileCarry, type RuntimeProjectile, SKILL_EFFECT_SHAKES } from './battle-runtime-state';
+import type { BattleSimulationContext } from './battle-simulation-context';
+
+/** 本模組需要的單局狀態與回呼。 */
+type BattleSkillHost = Pick<BattleSimulationContext,
+  | 'addOrRefreshBuff' | 'aimX' | 'aimY' | 'applyDeityStatus' | 'applyMonsterMark' | 'applyMonsterSignum'
+  | 'applyMonsterVendMark' | 'applyRawDamageToMonster' | 'arcanePull' | 'atomAreaDepth' | 'atomAreaTargets'
+  | 'atomHost' | 'attackAnimMs' | 'bastion' | 'buffs' | 'buildTalentHookHost' | 'canTargetMonster'
+  | 'castAnimMs' | 'castElement' | 'castFrostDiverBolt' | 'chainProvoked' | 'damageMonsterWithPipeline'
+  | 'deadTargetMultiHitRules' | 'dealSkillDamage' | 'deityCombatRules' | 'deityDash' | 'deityRankFor'
+  | 'derived' | 'difficulty' | 'elapsedMs' | 'emitShake' | 'emitSkillFx' | 'events' | 'facingX'
+  | 'facingY' | 'findEnemiesInRadius' | 'findNearestEnemies' | 'findNearestEnemy' | 'findRandomEnemies'
+  | 'findSkillEnemyById' | 'freeDeityCast' | 'getBuffSnapshot' | 'healPlayer' | 'hp' | 'incomingBoltDamage'
+  | 'launchFalcon' | 'monsters' | 'monstersById' | 'multiTargetRules' | 'nextEntityId' | 'overflowRules'
+  | 'playerX' | 'playerY' | 'projectileTargetsRules' | 'projectiles' | 'releaseBoltDamage' | 'rng'
+  | 'scheduled' | 'secondJobSkillRules' | 'shield' | 'skillAtomsRules' | 'skills' | 'soulCharge'
+  | 'spawnSkillProjectile' | 'spendBuff' | 'startVending' | 'stats' | 'stepBehind' | 'toSkillTargetRef'
+  | 'vendingMachines' | 'yggdrasil' | 'zeny' | 'zeroDamageSkillRules' | 'zones'
+>;
+
+/** 依場上順序結算脈衝，重用候選緩衝。傷害可能產生新實體，不納入已開始的波次。 */
+export function damageSkillAtomArea(
+  this: BattleSkillHost,
+  source: AtomDamageSource, x: number, y: number, radius: number, options: Parameters<SkillAtomImpactHost['damageArea']>[4],
+  ): void {
+  const depth = this.atomAreaDepth++;
+  const targets = this.atomAreaTargets[depth] ??= [];
+  try {
+    const cone = options?.cone;
+    for (const monster of this.monsters) {
+      const reach = radius + monster.radius;
+      const dx = monster.x - x;
+      const dy = monster.y - y;
+      if (dx * dx + dy * dy <= reach * reach && this.canTargetMonster(monster) &&
+          (!cone || inSkillCone(x, y, monster.x, monster.y, cone.angle, cone.halfAngle))) targets.push(monster);
+    }
+    if (options?.thunderstormWave !== undefined && targets.length > 0) {
+      const impact = thunderstormImpactSound(options.thunderstormWave);
+      this.atomHost.emitSfx(impact.sound, impact.volume, impact.limit);
+    }
+    if (targets.length === 0) return;
+    const hit = { monster: targets[0]!, rawDamage: source.rawDamage, skillId: source.skillId,
+      isBasic: source.isBasic, element: source.element, hitFlags: source.hitFlags,
+      hitContext: source.hitContext, numberSeries: source.series, fromX: x, fromY: y, part: options?.part };
+    for (const monster of targets) {
+      hit.monster = monster;
+      this.damageMonsterWithPipeline(hit);
+    }
+  } finally {
+    targets.length = 0;
+    this.atomAreaDepth--;
+  }
+}
+
+/** 依實體 ID 查詢可被當前技能命中的活怪。 */
+export function findSkillEnemyById(this: BattleSkillHost, id: number): SkillTargetRef | null {
+  const monster = this.monstersById.get(id);
+  return monster && this.canTargetMonster(monster) ? this.toSkillTargetRef(monster) : null;
+}
+
+/** 釋放該發元素箭的估計傷害，其他發仍保留自己的額度。 */
+export function releaseBoltDamage(this: BattleSkillHost, monster: RuntimeMonster, amount: number): void {
+  const remaining = (this.incomingBoltDamage.get(monster) ?? 0) - amount;
+  if (remaining > 0.000001) this.incomingBoltDamage.set(monster, remaining);
+  else this.incomingBoltDamage.delete(monster);
+}
+
+/** 由技能共用傷害流程結算命中。已不可受擊的目標略過。 */
+export function dealSkillDamage(this: BattleSkillHost, params: Parameters<SkillExecutionHost['dealDirectDamage']>[0]): void {
+  const target = this.monstersById.get(params.targetId);
+  if (!target || !this.canTargetMonster(target)) return;
+  if (params.finalDamage) {
+    if (params.hitFlags) this.applyDeityStatus(target.id, params.skillId, params.hitFlags, params.fromX, params.fromY);
+    this.applyRawDamageToMonster(target, Math.max(1, Math.round(params.rawDamage)), false,
+      params.skillId, params.element, undefined, params.part);
+    return;
+  }
+  this.damageMonsterWithPipeline({
+    monster: target,
+    rawDamage: params.rawDamage,
+    skillId: params.skillId,
+    part: params.part,
+    numberSeries: params.numberSeries,
+    feedbackDelayMs: params.feedbackDelayMs,
+    skillAtom: params.skillAtom,
+    hitContext: params.hitContext,
+    isBasic: params.isBasic,
+    element: params.element,
+    hitFlags: params.hitFlags,
+    fromX: params.fromX,
+    fromY: params.fromY,
+  });
+}
+
+/** 登記投射物與對應的發射回饋。技能原子與舊執行器共用命中流程。 */
+export function spawnSkillProjectile(this: BattleSkillHost, p: SkillProjectileSpawn): void {
+  const vortex = Number(p.hitFlags?.['vortex'] ?? 0);
+  const drag = Number(p.hitFlags?.['drag'] ?? 0);
+  // 原作 main Co.vortexGather。渦流最多移動 600 單位。
+  const ttlMs = vortex > 0 ? Math.min(p.ttlMs, 600_000 / Math.hypot(p.vx, p.vy)) : p.ttlMs;
+  const carry: ProjectileCarry | undefined = vortex > 0 || drag > 0
+    ? { kind: vortex > 0 ? 'vortex' : 'drag', multiplier: vortex || drag, targets: new Map() }
+    : undefined;
+  const projectile: RuntimeProjectile = {
+    id: this.nextEntityId++,
+    ...(p.skillAtom && { skillAtom: true }),
+    skillId: p.skillId,
+    isBasic: p.isBasic,
+    owner: 'player',
+    x: p.x,
+    y: p.y,
+    vx: p.vx,
+    vy: p.vy,
+    radius: p.radius,
+    pierceLeft: p.pierce,
+    ttlMs,
+    maxTtlMs: ttlMs,
+    carry,
+    rawDamage: p.rawDamage,
+    element: p.element,
+    fx: p.fx,
+    hitFlags: p.hitFlags,
+    hitContext: p.hitContext,
+    returning: p.returning,
+    shakeOnShieldEnd: p.leadShield,
+    hitIds: new Set<number>(),
+  };
+  this.projectiles.push(projectile);
+  if (p.leadShield) {
+    this.emitShake(180, 6);
+    this.events.push(
+      { type: 'fx', x: p.x, y: p.y, radius: p.radius, fx: 'fx_shield_bash_launch', durationMs: 380 },
+      { type: 'sfx', sound: 'ef_magnumbreak', volume: skillCastVolume('ef_magnumbreak', 0.35), limit: 2 },
+    );
+  }
+}
+
+/** 將新舊技能特效交給相同的視覺事件及震動規則。 */
+export function emitSkillFx(
+  this: BattleSkillHost,
+  x: number, y: number, radius: number, fx: string, durationMs: number | undefined, target?: SkillPoint,
+  ): void {
+  this.events.push({
+    type: 'fx', x, y, radius, fx, durationMs,
+    ...(target && { targetX: target.x, targetY: target.y }),
+  });
+  if (fx === 'fx_bash_slam') this.events.push({
+    type: 'boss_area_fx', area: { kind: 'circle', x, y, radius }, style: 'charge',
+  });
+  const shake = SKILL_EFFECT_SHAKES[fx];
+  if (shake) this.emitShake(...shake);
+}
+
+/** 建立技能執行所需的戰鬥動作，並將音效送入同一場戰鬥的事件佇列。 */
+export function buildSkillHost(this: BattleSkillHost, buffs: ActiveBuffSnapshot): SkillExecutionHost {
+  return {
+    playerX: this.playerX,
+    playerY: this.playerY,
+    playerHp: this.hp,
+    playerMaxHp: this.stats.maxHp,
+    facingX: this.facingX,
+    facingY: this.facingY,
+    aimX: this.aimX,
+    aimY: this.aimY,
+    stats: this.stats,
+    derived: this.derived,
+    buffs,
+    easyMode: this.difficulty.easy === 1,
+    overflowRules: this.overflowRules,
+    deityCombatRules: this.deityCombatRules,
+    zeroDamageSkillRules: this.zeroDamageSkillRules,
+    deadTargetMultiHitRules: this.deadTargetMultiHitRules,
+    projectileTargetsRules: this.projectileTargetsRules,
+    multiTargetRules: this.multiTargetRules,
+    skillAtoms: this.skillAtomsRules ? this.atomHost : undefined,
+    skillAtomsRules: this.skillAtomsRules || undefined,
+    rng: this.rng,
+    secondJobSkillRules: this.secondJobSkillRules,
+    sharedSkillUpgrades: (slot) => sharedSkillUpgrades(slot, this.skills, this.derived),
+    deityRank: (skillId) => this.deityRankFor(skillId),
+    takeSoulCharge: () => {
+      const charges = this.soulCharge;
+      this.soulCharge = 0;
+      return charges;
+    },
+    chainProvoked: (radius, durationMs) => this.chainProvoked(radius, durationMs),
+    castFrostDiverBolt: (targetId) => this.castFrostDiverBolt(targetId),
+    applyDeityStatus: (targetId, skillId, flags, x, y) => this.applyDeityStatus(targetId, skillId, flags, x, y),
+    stepBehind: (target) => this.stepBehind(target),
+    startDeityDash: (effect) => {
+      if (this.deityDash) return false;
+      this.deityDash = { effect, ageMs: 0 };
+      return true;
+    },
+    freeDeityCast: (skillId) => this.freeDeityCast(skillId),
+    raiseBastion: (amount, durationMs) => {
+      this.bastion = { remaining: amount, absorbed: this.bastion?.absorbed ?? 0, expiresMs: this.elapsedMs + durationMs };
+      this.addOrRefreshBuff('bastion', 1, durationMs);
+      this.events.push({ type: 'fx', x: this.playerX, y: this.playerY, radius: 90, fx: 'fx_bastion', durationMs });
+    },
+    plantYggdrasil: (durationMs) => {
+      this.yggdrasil = { x: this.playerX, y: this.playerY, expiresMs: this.elapsedMs + durationMs };
+      this.events.push({ type: 'fx', x: this.playerX, y: this.playerY, radius: 110, fx: 'fx_yggdrasil', durationMs });
+    },
+    applyArcanePull: (target, radius, mark, power) => this.arcanePull(target, radius, mark, power),
+    startVending: (effect) => this.startVending(effect),
+    // 原作 Vending 把機器運作時間寫入 cdExtra。
+    extraSkillCooldownMs: (id) => id === 'vending' ? this.vendingMachines.at(-1)?.skill.durationMs ?? 0 : 0,
+    readPlayerPosition: () => ({ x: this.playerX, y: this.playerY }),
+    elapsedMs: this.elapsedMs,
+    readBuff: (id) => this.buffs.find((buff) => buff.id === id)?.value ?? 0,
+    spendBuff: (id) => this.spendBuff(id),
+    findEnemyById: (id) => this.findSkillEnemyById(id),
+    trackEnemy: (id) => {
+      const monster = this.monstersById.get(id);
+      return monster ? () => this.toSkillTargetRef(monster) : undefined;
+    },
+    reserveBoltDamage: (id, amount) => {
+      const monster = this.monstersById.get(id);
+      if (!monster || monster.dead) return undefined;
+      this.incomingBoltDamage.set(monster, (this.incomingBoltDamage.get(monster) ?? 0) + amount);
+      return () => this.releaseBoltDamage(monster, amount);
+    },
+    echoDamageNumber: (series, targetId) => this.events.push({ type: 'damage_number_echo', series, targetId }),
+    findNearestEnemy: (maxRange) => this.findNearestEnemy(maxRange),
+    findNearestEnemies: (count, maxRange) => this.findNearestEnemies(count, maxRange),
+    findEnemiesInRadius: (x, y, radius, order) => this.findEnemiesInRadius(x, y, radius, order),
+    findRandomEnemies: (count, maxRange) => this.findRandomEnemies(count, maxRange),
+    launchFalcon: (target, timing) => this.launchFalcon(target, timing),
+
+    dealDirectDamage: (params) => this.dealSkillDamage(params),
+
+    spawnProjectile: (projectile) => this.spawnSkillProjectile(projectile),
+
+    spawnZone: (z) => {
+      this.zones.push({
+        id: this.nextEntityId++,
+        skillId: z.skillId,
+        owner: 'player',
+        kind: z.kind,
+        x: z.x,
+        y: z.y,
+        radius: z.radius,
+        ttlMs: z.ttlMs,
+        maxTtlMs: z.ttlMs,
+        tickMs: z.tickMs,
+        tickAccMs: z.tickMs - (z.firstTickMs ?? 0),
+        pulseThroughExpiry: z.firstTickMs !== undefined,
+        nearestTargetDelayMs: z.nearestTargetDelayMs,
+        trapTriggers: z.trapTriggers,
+        rawDamagePerTick: z.rawDamagePerTick,
+        hitContext: z.hitContext,
+        healPerTick: z.healPerTick,
+        element: z.element,
+        fx: z.fx,
+        hitFlags: z.hitFlags,
+        orbitAngle: z.orbitAngle,
+        orbitRadius: z.orbitRadius,
+        orbitSpeed: z.orbitSpeed,
+        wallSpin: z.wallSpin,
+        sightPulse: z.sightPulse,
+        nextSightPulseMs: z.sightPulse ? this.elapsedMs : undefined,
+      });
+    },
+
+    applyBuff: (id, value, durationMs, stacks) => this.addOrRefreshBuff(id, value, durationMs, stacks),
+    healPlayer: (amount) => this.healPlayer(amount),
+    grantShield: (amount) => {
+      this.shield = Math.max(this.shield, amount);
+    },
+    emitSkillCast: (skillId, dirX, dirY, isCast) => {
+      if (skillId === 'enlarge_weight') this.emitShake(200, 6);
+      if (skillId === 'demoralizing_shout' || (skillId === 'crazy_uproar' && this.deityRankFor(skillId) > 0)) {
+        this.emitShake(180, 3);
+      }
+      const castSound = BASIC_ATTACK_CAST_SOUNDS[skillId];
+      if (castSound && !ACTIVE_SKILL_SPECS[skillId]?.sound) {
+        this.events.push({ type: 'sfx', sound: castSound, volume: 0.45 });
+      }
+      if (isCast) {
+        this.castAnimMs = 260;
+        this.castElement = ACTIVE_SKILL_SPECS[skillId]?.element;
+      } else {
+        this.attackAnimMs = 220;
+      }
+      this.events.push({
+        type: 'skill_cast',
+        skillId,
+        x: this.playerX,
+        y: this.playerY,
+        dirX,
+        dirY,
+        castAction: isCast ? 'cast' : 'attack',
+      });
+    },
+    emitMultiCast: (count) => this.events.push({ type: 'multi_cast', count }),
+    emitFx: (x, y, radius, fx, durationMs, target) => this.emitSkillFx(x, y, radius, fx, durationMs, target),
+    emitSfx: (sound, volume, limit) => {
+      this.events.push({ type: 'sfx', sound, volume, ...(limit !== undefined && { limit }) });
+    },
+    emitAreaFx: (area, style) => this.events.push({ type: 'boss_area_fx', area, style }),
+    scheduleAction: (delayMs, fn) => {
+      this.scheduled.push({ delayMs, fn });
+    },
+
+    grantZeny: (amount) => {
+      this.zeny += amount;
+    },
+    consumeSelfHp: (amount) => {
+      this.hp = Math.max(1, this.hp - amount);
+    },
+    applySignum: (targetId, value, durationSec, burst) => {
+      this.applyMonsterSignum(targetId, value, durationSec, burst);
+    },
+    applyDetectMark: (targetId, value, durationSec) => {
+      this.applyMonsterMark(targetId, value, durationSec, true);
+    },
+    applyVendMark: (targetId, durationSec) => {
+      this.applyMonsterVendMark(targetId, durationSec);
+    },
+    onSkillCastComplete: (skillId) => {
+      runCastHooks(this.buildTalentHookHost(this.getBuffSnapshot()), skillId);
+    },
+  };
+}

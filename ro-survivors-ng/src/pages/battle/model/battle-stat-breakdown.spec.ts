@@ -8,7 +8,7 @@ import {
 } from '@entities/character';
 
 import { buildBattleStatBreakdown, formatCriticalYield, formatDoubleCastYield, STAT_BREAKDOWN_KEYS } from './battle-stat-breakdown';
-import { computeBattleStats } from './player-init';
+import { computeBattleStats } from './player/player-init';
 
 function makeCharacter(): { readonly character: Character; readonly stash: AccountStash } {
   const base = createCharacter(

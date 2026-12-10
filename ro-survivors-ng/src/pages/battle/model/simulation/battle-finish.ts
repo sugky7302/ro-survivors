@@ -1,0 +1,95 @@
+import { MonsterTier } from '@entities/monster';
+import { stageJobRank } from '@entities/stage';
+import { toEndlessSummary } from '../endless-tower';
+import { VICTORY_LOOT_GRACE_SEC } from '../battle-constants';
+import { BattlePickupKind } from '../battle-state';
+import type { BattleSimulationContext } from './battle-simulation-context';
+
+/** 本模組需要的單局狀態與回呼。 */
+type BattleFinish = Pick<BattleSimulationContext,
+  | 'bossKills' | 'buildDamageLogSnapshot' | 'canCollectMeat' | 'charBaseExpGained' | 'charJobExpGained'
+  | 'charJobStageCap' | 'cheat' | 'combo' | 'config' | 'elapsedMs' | 'endless' | 'events' | 'finishBattle'
+  | 'incomingDamage' | 'kafra' | 'kills' | 'killsByMonster' | 'level' | 'lootBalls' | 'lootCards'
+  | 'lootEggs' | 'lootGear' | 'lootJewels' | 'lootUntilMs' | 'monsters' | 'mvpsDefeated' | 'pendingPicker'
+  | 'phase' | 'pickups' | 'removeDeadMonsters' | 'summary' | 'victoryGraceMs' | 'waveState' | 'zeny'
+>;
+
+/** 依戰況推進勝利等待與結算狀態。 */
+export function checkVictoryCondition(this: BattleFinish, dtMs: number): void {
+  if (this.config.isStory || this.endless) return;
+  const rare = this.waveState.festivalRare;
+  const allBossesSpawned = this.waveState.nextBossIndex >= this.waveState.script.bosses.length && (!rare || rare.spawned);
+  const anyBossAlive = this.monsters.some((m) => !m.dead && (m.tier === MonsterTier.Mini || m.tier === MonsterTier.Mvp));
+
+  if (this.victoryGraceMs === null && allBossesSpawned && this.waveState.script.bosses.length > 0 && !anyBossAlive) {
+    this.victoryGraceMs = VICTORY_LOOT_GRACE_SEC * 1000;
+    this.lootUntilMs = Math.round(this.elapsedMs + VICTORY_LOOT_GRACE_SEC * 1000);
+    if (this.waveState.script.stageId === 'pyramid') {
+      // 原作 clearMobs 直接清場，不計擊殺或掉落。
+      for (const monster of this.monsters) {
+        if (monster.dead || monster.tier !== MonsterTier.Normal) continue;
+        monster.dead = true;
+        monster.hp = 0;
+        this.events.push({ type: 'fx', x: monster.x, y: monster.y, radius: 22, fx: 'fx_smoke' });
+      }
+      this.removeDeadMonsters();
+    }
+    // 勝利後全圖吸取地上所有經驗與戰利品
+    for (const p of this.pickups) {
+      if (!p.dead && p.kind !== BattlePickupKind.Chest) {
+        p.magnetizing = p.kind !== BattlePickupKind.Meat || this.canCollectMeat();
+        p.vacuum = true;
+      }
+    }
+    return;
+  }
+
+  if (this.victoryGraceMs !== null) {
+    this.victoryGraceMs -= dtMs;
+    if (this.victoryGraceMs <= 0) {
+      this.finishBattle(true, false);
+    }
+  }
+}
+
+/** 產生全局獎勵摘要，並保留職業經驗因關卡衰減或四捨五入歸零的原因。 */
+export function finishBattle(this: BattleFinish, victory: boolean, aborted: boolean): void {
+  this.phase = victory ? 'victory' : 'defeat';
+  this.lootUntilMs = null;
+  this.pendingPicker = null;
+  const jobExpGained = Math.round(this.charJobExpGained);
+  const { jobCap, stageTier } = this.waveState.script;
+  const roundedToZero = jobExpGained === 0 && this.charJobExpGained > 0;
+  // 舊快照可能已將少量職業經驗取整為零，仍可從關卡門檻及基本經驗解釋結果。
+  const zeroJobExpStageCap = jobExpGained === 0 && this.charBaseExpGained > 0
+    && jobCap !== undefined && this.config.character.jobLevel >= this.charJobStageCap
+    ? { level: jobCap, rank: stageJobRank(stageTier) } : undefined;
+  this.summary = {
+    victory,
+    aborted,
+    ...(this.cheat && { cheat: this.cheat }),
+    stageId: this.waveState.script.stageId,
+    elapsedMs: Math.round(this.elapsedMs),
+    levelReached: this.level,
+    kills: this.kills,
+    bossKills: this.bossKills,
+    bestCombo: this.combo.best,
+    baseExpGained: Math.round(this.charBaseExpGained),
+    jobExpGained,
+    ...(roundedToZero && { jobExpRoundedToZero: true as const }),
+    ...(zeroJobExpStageCap !== undefined && { zeroJobExpStageCap }),
+    zenyEarned: this.zeny,
+    kafraEarned: this.kafra,
+    mvpsDefeated: [...this.mvpsDefeated],
+    lootGear: [...this.lootGear],
+    lootCards: [...this.lootCards],
+    lootEggs: [...this.lootEggs],
+    lootJewels: [...this.lootJewels],
+    runBalls: [...this.lootBalls],
+    killsByMonster: { ...this.killsByMonster },
+    damageBySkill: this.buildDamageLogSnapshot(),
+    ...(!victory && !aborted && { incomingDamage: this.incomingDamage.summary() }),
+    ...(this.endless ? { endless: toEndlessSummary(this.endless) } : {}),
+  };
+  this.events.push({ type: 'battle_end', victory });
+}

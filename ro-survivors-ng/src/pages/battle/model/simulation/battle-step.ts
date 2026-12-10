@@ -1,0 +1,393 @@
+import { runSkillAtomTask } from '../skills/skill-atom-executor';
+import { OVERFLOW_CRIT_BASE } from '@entities/character';
+import { canMonsterSprout, evaluateMonsterFlee, MonsterTier } from '@entities/monster';
+import { updateBattlePet } from '../player/battle-pet';
+import {
+  BASE_CRIT_MULT,
+  MAX_STEP_SEC,
+  MVP_TIMED_WINDOW_SEC,
+  PLAYER_COLLISION_RADIUS,
+  T3_BOSS_UP,
+} from '../battle-constants';
+import { BattlePhase, type BattleInput, type BattleState } from '../battle-state';
+import { tickCombo } from '../combat/combo-system';
+import { tickMonsterStatuses } from '../combat/damage-pipeline';
+import { runTickHooks } from '../player/talent-hooks';
+import { updatePickups } from '../loot/loot-system';
+import { tickSkillSlot } from '../skills/skill-executor';
+import { tickWaveSpawner, updateMonstersMovementAndAttacks } from '../spawning/wave-spawner';
+import { MONSTER_ATTACK_SFX_OPTIONS } from './battle-runtime-state';
+import type { BattleSimulationContext } from './battle-simulation-context';
+
+/** 本模組需要的單局狀態與回呼。 */
+type BattleStep = Pick<BattleSimulationContext,
+  | 'addMonster' | 'addOrRefreshBuff' | 'applyBleedHeal' | 'applyPlayerExpandedStatus' | 'applyRawDamageToMonster'
+  | 'atomHost' | 'attackAnimMs' | 'bankedChestCosts' | 'bankedLevels' | 'battlePet' | 'bossAttacks'
+  | 'buffs' | 'buildSkillHost' | 'buildTalentHookHost' | 'canCollectMeat' | 'castAnimMs' | 'castElement'
+  | 'castPetSignature' | 'checkVictoryCondition' | 'coldBoltIceHitEmitted' | 'collectPickup'
+  | 'combo' | 'config' | 'countBossMinions' | 'dead' | 'deathTimerMs' | 'derived' | 'difficulty'
+  | 'dueActions' | 'elapsedMs' | 'emitShake' | 'endless' | 'events' | 'expandedContent' | 'facingX'
+  | 'facingY' | 'findBossMinion' | 'finishBattle' | 'flushScheduledActions' | 'getBuffSnapshot'
+  | 'getChestCost' | 'getPlayerStatusModifiers' | 'getState' | 'hitFlashMs' | 'hurtPlayer' | 'invulnMs'
+  | 'killMonster' | 'mapBounds' | 'monsterNavigation' | 'monsters' | 'nextEntityId' | 'openBankedPicker'
+  | 'overflowRules' | 'phase' | 'pickups' | 'playerX' | 'playerY' | 'projectiles' | 'recomputeStats'
+  | 'removeDeadMonsters' | 'resolveAutomaticPicker' | 'resolvePlayerPosition' | 'rng' | 'scheduled'
+  | 'skills' | 'spawnBossMinion' | 'spawnEncounterMinion' | 'spawnMonsterMinion' | 'stats' | 'stillTimeSec'
+  | 'tickBuffs' | 'tickEndless' | 'tickPlayerStatuses' | 'tryOpenChest' | 'updateDeityObjects'
+  | 'updateMonsterBehaviors' | 'updatePlayerMovement' | 'updatePlayerRegen' | 'updateProjectiles'
+  | 'updateZones' | 'vending' | 'vendingMeleeHit' | 'victoryGraceMs' | 'waveState' | 'zeny'
+>;
+
+/** 推進一個固定模擬步，並在回傳前結算可自動選取的選單。 */
+export function step(this: BattleStep, dtMs: number, input: BattleInput): BattleState {
+  if (this.phase === BattlePhase.Victory || this.phase === BattlePhase.Defeat || this.phase === BattlePhase.Paused || this.phase === BattlePhase.Picker) {
+    return this.getState();
+  }
+
+  // 允許手動打開累積升級（Bank）選單
+  if (input.openBank && (this.bankedLevels > 0 || this.bankedChestCosts.length > 0)) {
+    return this.openBankedPicker();
+  }
+
+  const clampedDtSec = Math.min(MAX_STEP_SEC, Math.max(0, dtMs / 1000));
+  const clampedDtMs = clampedDtSec * 1000;
+  if (clampedDtMs <= 0) return this.getState();
+
+  // 1. 若玩家已死亡，倒數 1.4 秒後結算敗北
+  if (this.dead) {
+    this.deathTimerMs -= clampedDtMs;
+    if (this.deathTimerMs <= 0) {
+      this.finishBattle(false, false);
+    }
+    return this.getState();
+  }
+
+  // 2. 推進場內計時與排程動作
+  this.coldBoltIceHitEmitted = false;
+  this.elapsedMs += clampedDtMs;
+  const elapsedSec = this.elapsedMs / 1000;
+  this.invulnMs = Math.max(0, this.invulnMs - clampedDtMs);
+  this.hitFlashMs = Math.max(0, this.hitFlashMs - clampedDtMs);
+  this.attackAnimMs = Math.max(0, this.attackAnimMs - clampedDtMs);
+  this.castAnimMs = Math.max(0, this.castAnimMs - clampedDtMs);
+  if (this.castAnimMs <= 0) this.castElement = undefined;
+
+  // 排程內的擊殺與本步施放的擊殺都從完整的連擊時限開始。
+  tickCombo(this.combo, clampedDtMs);
+  const firstNewProjectileId = this.nextEntityId;
+  this.flushScheduledActions(clampedDtMs);
+  this.updateDeityObjects();
+
+  // 3. 推進增益 buff（若 agiDex 狀態變更則重算屬性）
+  const hadAgiDex = this.getBuffSnapshot().agiDex;
+  this.tickBuffs(clampedDtMs);
+  const buffSnap = this.getBuffSnapshot();
+  if (buffSnap.agiDex !== hadAgiDex) {
+    this.recomputeStats(false);
+  }
+
+  // 3b. 擴充模式：推進玩家身上的異常狀態與硬控免疫倒數
+  if (this.expandedContent) {
+    this.tickPlayerStatuses(clampedDtMs, clampedDtSec, buffSnap);
+    if (this.dead) return this.getState();
+  }
+  const playerStatusMods = this.getPlayerStatusModifiers();
+
+  // 4. 玩家移動與邊界／可行走夾限
+  this.updatePlayerMovement(clampedDtSec, input, buffSnap, playerStatusMods);
+
+  // 5. 再生（持續再生、靜止／移動再生、每 5 秒 regen5）
+  this.updatePlayerRegen(clampedDtSec, buffSnap, playerStatusMods);
+
+  // 6. 連擊倒數
+
+  // 7. 推進全技能冷卻／詠唱／釋放（硬控中完全無法施放與普攻；沉默僅保留基本攻擊）
+  runTickHooks(this.buildTalentHookHost(buffSnap), clampedDtSec);
+  if (!playerStatusMods?.incapacitated) {
+    const skillHost = this.buildSkillHost(buffSnap);
+    for (const slot of this.skills) {
+      if (playerStatusMods?.cannotCastSkills && !slot.isBasic) continue;
+      tickSkillSlot(slot, clampedDtMs, skillHost);
+    }
+  }
+
+  // 8. 推進波次、頭目、精英、獸潮、MVP 狂暴與 Tier 3（無盡之塔由樓層系統接管）
+  if (this.endless) {
+    this.tickEndless(clampedDtMs, clampedDtSec);
+  } else {
+    tickWaveSpawner(this.waveState, {
+      elapsedSec,
+      dtSec: clampedDtSec,
+      playerX: this.playerX,
+      playerY: this.playerY,
+      bounds: this.mapBounds,
+      difficulty: this.difficulty,
+      isStory: Boolean(this.config.isStory),
+      lootGraceActive: this.victoryGraceMs !== null,
+      holdThroneSpawns: this.waveState.script.stageId === 'goblin_throne'
+        && this.monsters.some((monster) => this.bossAttacks.throneHoldsSpawns(monster)),
+      monsters: this.monsters,
+      rng: this.rng,
+      nextMonsterId: () => this.nextEntityId++,
+      addMonster: (monster) => {
+        if (!canMonsterSprout(monster.defId, this.monsters.filter((m) => m.defId === monster.defId && !m.dead).length)) {
+          return;
+        }
+        this.addMonster(monster);
+        this.events.push({
+          type: 'monster_spawn',
+          monsterId: monster.id,
+          defId: monster.defId,
+          tier: monster.tier,
+          elite: monster.elite,
+          x: monster.x,
+          y: monster.y,
+        });
+      },
+      onBossAnnounce: (defId, tier, x, y) => {
+        this.events.push({ type: 'boss_announce', defId, tier, x, y });
+      },
+      onDismissShaman: (monster) => this.killMonster(monster),
+      emitBattleEvent: (event) => this.events.push(event),
+      onBossEnrage: (monster) => {
+        this.events.push({ type: 'boss_enrage', monsterId: monster.id, defId: monster.defId });
+      },
+      onAnnounce: (key, args) => {
+        this.events.push({ type: 'announce', key, ...(args ? { args } : {}) });
+      },
+      onHordeAnnounce: (durationMs) => {
+        this.events.push({ type: 'horde_announce', durationMs });
+      },
+      onMeteorHurtPlayer: (hpFraction) => {
+        this.hurtPlayer(this.stats.maxHp * hpFraction, undefined, true, undefined, { kind: 'meteor' });
+      },
+      onMeteorImpact: (mx, my, radius, hpFraction) => {
+        this.emitShake(150, 4);
+        if (Math.hypot(this.playerX - mx, this.playerY - my) < radius) {
+          this.hurtPlayer(this.stats.maxHp * hpFraction, undefined, true, undefined, { kind: 'meteor' });
+        }
+        // 原作 `Co.meteorRain`：落地時擊殺半徑內非頭目怪物（`h.def.boss || this.killEnemy(h)`）
+        for (const target of [...this.monsters]) {
+          if (target.dead || target.tier !== MonsterTier.Normal) continue;
+          if (Math.hypot(target.x - mx, target.y - my) <= radius) {
+            this.killMonster(target);
+          }
+        }
+      },
+      emitFx: (x, y, radius, fx, durationMs) => {
+        this.events.push({ type: 'fx', x, y, radius, fx, durationMs });
+      },
+      emitSfx: (sound, volume) => {
+        this.events.push({ type: 'sfx', sound, volume });
+      },
+    });
+  }
+
+  // 9. 推進怪物異常狀態與 DoT 結算
+  const easyMode = this.difficulty.easy === 1;
+  for (const m of this.monsters) {
+    if (m.dead) continue;
+    const dotTicks = tickMonsterStatuses({
+      statuses: m.statuses,
+      dtMs: clampedDtMs,
+      stats: this.stats,
+      derived: this.derived,
+      buffs: buffSnap,
+      monsterIsBoss: m.tier !== MonsterTier.Normal,
+      easyMode,
+      holdDots: this.bossAttacks.isHidden(m, this.elapsedMs),
+      burnCritAdjustment: this.overflowRules ? BASE_CRIT_MULT - OVERFLOW_CRIT_BASE : 0,
+      rng: this.rng,
+    });
+    for (const tick of dotTicks) {
+      if (m.dead) break;
+      this.applyRawDamageToMonster(m, tick.amount, tick.crit, tick.skillId, undefined, tick.status);
+      if (tick.bleedHeal > 0) {
+        this.applyBleedHeal(tick.bleedHeal);
+      }
+    }
+  }
+
+  // 10. 怪物移動、分離、近戰與遠程攻擊
+  // 10a. 低血逃跑（原作 Co.updateEnemies：`p.def.flee && p.hp <= p.maxHp * at` → killEnemy）
+  for (const monster of this.monsters) {
+    if (monster.dead) continue;
+    const flee = evaluateMonsterFlee({ def: monster.def, hp: monster.hp, maxHp: monster.maxHp });
+    if (flee.shouldFlee) this.killMonster(monster);
+  }
+
+  updateMonstersMovementAndAttacks(this.monsters, {
+    dtSec: clampedDtSec,
+    dtMs: clampedDtMs,
+    playerX: this.playerX,
+    playerY: this.playerY,
+    playerDead: this.dead || this.buffs.some(({ id }) => id === 'hidden'),
+    bounds: this.mapBounds,
+    navigation: this.monsterNavigation,
+    nowMs: this.elapsedMs,
+    difficulty: this.difficulty,
+    poisonSlow: this.stats.poisonSlow,
+    rng: this.rng,
+    updateBossAttack: (monster) => this.bossAttacks.update(monster, {
+      nowMs: this.elapsedMs,
+      bounds: this.mapBounds,
+      gcdMultiplier: this.endless && monster.tier === MonsterTier.Mvp ? 0.7 : 1,
+      cadence: !this.endless && this.waveState.script.stageTier >= 3 && this.difficulty.bossUp === 1
+        ? T3_BOSS_UP.cadence : 1,
+      allowSummons: !this.endless || monster.tier !== MonsterTier.Mvp,
+      endless: Boolean(this.endless),
+      allowFieldOnlyAttacks: !this.endless,
+      fieldStageId: this.config.isStory || this.endless ? undefined : this.waveState.script.stageId,
+      playerStillMs: this.stillTimeSec * 1000,
+      countMinions: this.countBossMinions,
+      target: () => this.dead ? undefined : { x: this.playerX, y: this.playerY },
+      pullPlayer: ({ x, y }) => this.resolvePlayerPosition(x, y, false),
+      hurt: (damage, trueDamage = false, source = monster, skillKey) =>
+        this.hurtPlayer(damage, source, trueDamage, undefined, { kind: 'boss', skillKey }),
+      inflictPlayerStatus: (statusId, chance) => this.applyPlayerExpandedStatus(statusId, chance),
+      startThroneClock: this.waveState.script.stageId === 'goblin_throne' ? () => {
+        this.waveState.mvpEnrageAtSec ??= this.elapsedMs / 1000 + MVP_TIMED_WINDOW_SEC;
+      } : undefined,
+      geffen: {
+        tier3: !this.endless && this.waveState.script.stageTier >= 3 && this.difficulty.bossUp === 1,
+        enemies: this.monsters,
+        enemyById: this.findBossMinion,
+        maxPlayerHp: this.stats.maxHp,
+        spawnMinion: (id, point, quiet) => this.spawnEncounterMinion(id, point, quiet),
+        despawnMinion: (minion) => { minion.dead = true; minion.hp = 0; },
+        forcePlayer: (point) => {
+          this.playerX = Math.max(PLAYER_COLLISION_RADIUS, Math.min(this.mapBounds.width - PLAYER_COLLISION_RADIUS, point.x));
+          this.playerY = Math.max(PLAYER_COLLISION_RADIUS, Math.min(this.mapBounds.height - PLAYER_COLLISION_RADIUS, point.y));
+        },
+        slowPlayer: (factor, durationMs = 400) => {
+          if (this.getBuffSnapshot().slow <= factor) this.addOrRefreshBuff('slow', factor, durationMs);
+        },
+      },
+      spawnBellGuardian: (point) => {
+        const guardian = this.spawnMonsterMinion('cat_o_nine_tail', point.x, point.y, 1);
+        if (guardian) {
+          guardian.hp = guardian.maxHp = Math.round(guardian.maxHp * 175_000 / guardian.def.hp);
+          this.events.push({ type: 'boss_announce', defId: guardian.defId, tier: 'mini', ...point });
+        }
+        return guardian;
+      },
+      emit: (event) => this.events.push(event),
+      spawn: (defId, x, y) => this.spawnBossMinion(
+        this.waveState.script.stageId === 'pyramid' && monster.defId === 'osiris' && defId === 'zombie' ? 'mummy' : defId,
+        x, y, monster.tier, monster.id,
+      ),
+    }),
+    isBossObject: (monster) =>
+      monster.defId === 'kobold_runner' || monster.defId === 'kobold_banner' || monster.defId === 'argiope_egg'
+      || monster.defId === 'tide_pillar',
+    getDecoy: (monster) => {
+      const vending = this.vending;
+      return vending?.targets.has(monster.id) ? { x: vending.skill.x, y: vending.skill.y, speed: vending.skill.deity ? 1.4 : 1 } : undefined;
+    },
+    onDecoyHit: () => this.vendingMeleeHit(),
+    onMonsterMeleeHit: (monster) => {
+      if (monster.def.attackSound) {
+        this.events.push({ type: 'sfx', sound: monster.def.attackSound, ...MONSTER_ATTACK_SFX_OPTIONS });
+      }
+      this.hurtPlayer(monster.damage, monster, false, undefined, { melee: true });
+    },
+    onMonsterRangedHit: (monster, x, y, radius, damage) => {
+      if (Math.hypot(this.playerX - x, this.playerY - y) < radius) {
+        this.hurtPlayer(damage, monster, false, undefined, { kind: 'ranged' });
+      }
+    },
+    // 怪物遠程攻擊音效維持原音量（使用者要求只加大技能音效）。
+    emitRangedSound: (sound) => this.events.push({ type: 'sfx', sound, ...MONSTER_ATTACK_SFX_OPTIONS }),
+    onMonsterShootArrow: (monster, tx, ty, speed, range, fx) => {
+      const dx = tx - monster.x;
+      const dy = ty - monster.y;
+      const len = Math.hypot(dx, dy) || 1;
+      this.projectiles.push({
+        id: this.nextEntityId++,
+        skillId: `mob_${monster.defId}`,
+        isBasic: false,
+        owner: 'monster',
+        attackerId: monster.id,
+        hitSound: monster.def.ranged?.substituteAudio?.hitSound,
+        x: monster.x,
+        y: monster.y,
+        vx: (dx / len) * speed,
+        vy: (dy / len) * speed,
+        radius: 14,
+        pierceLeft: 0,
+        ttlMs: Math.round((range / Math.max(80, speed)) * 1000),
+        maxTtlMs: Math.round((range / Math.max(80, speed)) * 1000),
+        rawDamage: monster.damage,
+        element: 'neutral',
+        fx,
+        hitIds: new Set<number>(),
+      });
+    },
+    emitGroundImpact: (x, y, radius, fx) => {
+      this.events.push({ type: 'fx', x, y, radius, fx, groundSprite: { scale: 1.15, playbackRate: 2.2 } });
+    },
+  });
+
+  // 10b. 卵孵化、自爆引信
+  this.updateMonsterBehaviors();
+
+  // 11. 推進投射物與碰撞判定
+  this.updateProjectiles(clampedDtSec, clampedDtMs, firstNewProjectileId);
+
+  // 12. 推進地面陣／環繞物與週期傷害／治療
+  this.updateZones(clampedDtSec, clampedDtMs);
+
+  // 13. 推進拾取物吸附與收集（若開啟寶箱選單會切換 phase 至 picker）
+  if (!this.dead) {
+    const chestCost = this.getChestCost();
+    updatePickups(this.pickups, {
+      dtSec: clampedDtSec,
+      playerX: this.playerX,
+      playerY: this.playerY,
+      pickupRadius: this.stats.pickupRadius + buffSnap.pickup,
+      canAffordChest: this.zeny >= chestCost,
+      canOpenChestNow: this.phase === BattlePhase.Running,
+      ...(this.config.meatPickupRules !== false && { canCollectMeat: () => this.canCollectMeat() }),
+      onCollectPickup: (p) => this.collectPickup(p),
+      onTryOpenChest: () => this.tryOpenChest(),
+    });
+    if (this.battlePet && this.phase === BattlePhase.Running) {
+      updateBattlePet(this.battlePet, {
+        x: this.playerX, y: this.playerY, facingX: this.facingX, facingY: this.facingY,
+        dtSec: clampedDtSec, now: this.elapsedMs, bounds: this.mapBounds, pickups: this.pickups,
+        pickupRadius: this.stats.pickupRadius + buffSnap.pickup,
+        collect: (pickup) => this.collectPickup(pickup),
+        cast: (pet) => this.castPetSignature(pet),
+      });
+    }
+  }
+
+  // 14. 清除已死亡的怪物與已收集的拾取物
+  this.removeDeadMonsters();
+  this.pickups = this.pickups.filter((p) => !p.dead);
+
+  // 15. 檢查勝利條件（排程頭目全數登場且場上無存活頭目 → 進入 15 秒拾取寬限 → victory）
+  this.checkVictoryCondition(clampedDtMs);
+  this.resolveAutomaticPicker();
+
+  return this.getState();
+}
+
+/** 先篩出本步到期項目。工作新增的排程最早在下一步執行。 */
+export function flushScheduledActions(this: BattleStep, dtMs: number): void {
+  const due = this.dueActions;
+  let write = 0;
+  for (let i = 0; i < this.scheduled.length; i++) {
+    const item = this.scheduled[i]!;
+    item.delayMs -= dtMs;
+    // 60 Hz 的分數步長不得把 250 ms 之類的整步延遲推遲一格。
+    if (item.delayMs <= 1e-6) due.push(item);
+    else this.scheduled[write++] = item;
+  }
+  this.scheduled.length = write;
+  for (const item of due) {
+    if ('atom' in item) runSkillAtomTask(item.atom, this.atomHost);
+    else item.fn();
+  }
+  due.length = 0;
+}

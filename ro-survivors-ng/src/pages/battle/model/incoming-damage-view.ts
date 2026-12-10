@@ -1,8 +1,8 @@
 import { getMonster } from '@entities/monster';
 import type { IncomingDamageSource } from '@entities/run-session';
 import type { SummaryIncomingDamageView } from '@widgets/pause-summary';
-import { bossAttackLabelKey } from './boss-attacks/label';
-import { incomingDamageSourceKey, type IncomingDamageSummary } from './incoming-damage-log';
+import { bossAttackLabelKey } from './bosses/label';
+import { incomingDamageSourceKey, type IncomingDamageSummary } from './combat/incoming-damage-log';
 
 const kindKeys = {
   melee: 'battle.incomingDamage.melee',

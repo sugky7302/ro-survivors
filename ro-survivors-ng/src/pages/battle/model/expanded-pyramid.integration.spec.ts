@@ -11,9 +11,9 @@ import { LOCAL_STORAGE_PORT, type StoragePort } from '@shared/lib/storage';
 import { describe, expect, it } from 'vitest';
 import { stageBgmId } from './battle-audio';
 import { battleConfig, battleRewards } from './battle-entry';
-import { createBattleSimulator } from './battle-simulator';
+import { createBattleSimulator } from './simulation/battle-simulator';
 import type { BattleEvent, BattleInitConfig, BattleSimulator } from './battle-state';
-import { createRuntimeMonster, resolveStageScript } from './wave-spawner';
+import { createRuntimeMonster, resolveStageScript } from './spawning/wave-spawner';
 
 /** 新局 mixPool 下可能出現的怪物聯集；沒有 mixPool 時退回所有波次池。 */
 function scriptMixPool(stageId: string): ReadonlySet<string> {

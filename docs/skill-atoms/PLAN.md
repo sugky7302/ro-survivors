@@ -18,7 +18,7 @@ JSON 放在 `entities/skill/data/`。技能域公開入口提供已驗證的技�
 
 ## 2. 現況與遷移清冊
 
-`skill-executor.ts` 有 3,284 行。共有 78 個 `case`。其中 58 個在 `executeDedicatedSkill`，8 個在共用技能類型分支，其餘 12 個處理地面中心、預覽範圍與詠唱時間。專屬函式本體含 1,262 行。 [技能執行器](../../ro-survivors-ng/src/pages/battle/model/skill-executor.ts)
+`skill-executor.ts` 有 3,284 行。共有 78 個 `case`。其中 58 個在 `executeDedicatedSkill`，8 個在共用技能類型分支，其餘 12 個處理地面中心、預覽範圍與詠唱時間。專屬函式本體含 1,262 行。 [技能執行器](../../ro-survivors-ng/src/pages/battle/model/skills/skill-executor.ts)
 
 | 分類 | 數量 | 計數方式 |
 | --- | ---: | --- |
@@ -28,7 +28,7 @@ JSON 放在 `entities/skill/data/`。技能域公開入口提供已驗證的技�
 | 額外二轉主動技能 | 2 | `sightrasher`、`endow_quake` 由 S2 專用 JSON 與 `executeSecondJobSkill` 處理，位於 168 筆之外。 |
 | 被動技能規格 | 31 | 可提供修飾器或獨立鉤子。施放清冊的分母為主動技能 168＋2。 |
 
-以上是靜態分流。以 TypeScript AST 數各函式的 `CaseClause`，再取指定五個執行檔內符合主動技能表的字串常值與 S2 資料的兩個 ID。包含音效或預覽引用，所以 98 筆是需要人工核對的保守數目。命名只出現在資料映射的項目可移入參數。隱含於共用原型或透過資料引用的特殊行為，也要由回歸測試補抓。原始登錄表另有 199 筆，其中 52 筆標記 `isCustomOnFire`，52 筆均已包含在 98 筆內。 [技能規格](../../ro-survivors-ng/src/entities/skill/data/skill-specs.data.json) · [登錄表](../../ro-survivors-ng/src/entities/skill/data/skill-registry.data.json) · [二轉執行器](../../ro-survivors-ng/src/pages/battle/model/second-job-casts.ts)
+以上是靜態分流。以 TypeScript AST 數各函式的 `CaseClause`，再取指定五個執行檔內符合主動技能表的字串常值與 S2 資料的兩個 ID。包含音效或預覽引用，所以 98 筆是需要人工核對的保守數目。命名只出現在資料映射的項目可移入參數。隱含於共用原型或透過資料引用的特殊行為，也要由回歸測試補抓。原始登錄表另有 199 筆，其中 52 筆標記 `isCustomOnFire`，52 筆均已包含在 98 筆內。 [技能規格](../../ro-survivors-ng/src/entities/skill/data/skill-specs.data.json) · [登錄表](../../ro-survivors-ng/src/entities/skill/data/skill-registry.data.json) · [二轉執行器](../../ro-survivors-ng/src/pages/battle/model/skills/second-job-casts.ts)
 
 `skill-specs` 提供原型與基礎數值。 `skill-levels` 有 95 組以技能 ID 查詢的曲線。 `skill-registry` 提供執行分類、出手條件等資訊。 `skill-pools` 有 9 個職業池。 `second-job-skills` 保存兩個已核可的二轉技能設定。新增技能程式引用這些資料。重複數值由編譯器報錯，避免在兩份 JSON 各維護一份倍率。
 
@@ -42,7 +42,7 @@ JSON 放在 `entities/skill/data/`。技能域公開入口提供已驗證的技�
 | 局內強化卡 | `applySkillUpgrade` 累積 `slot.mods` 與 `history`。實戰、提示和選卡共用有效修正。 | 以既有歷史重建 `patch`。卡片標籤、預覽、實算與續玩讀取同一份結果。 |
 | 傳說／遺物 | 第 389 批已實作 T1～T7 掉落詞綴。傳說與遺物效果排在裝備計畫第 4 階段。 | 傳說數值偏向 `patch`。裂空、霜棺等玩法改變可分別用 `wrap` 與 `append`。 |
 
-[天賦](../../ro-survivors-ng/src/pages/battle/model/talent-effects.ts) · [戰前屬性](../../ro-survivors-ng/src/pages/battle/model/player-init.ts) · [神祇效果](../../ro-survivors-ng/src/pages/battle/model/skill-deity-effects.ts) · [裝備效果計畫](../equipment-tiering/PLAN.md#8-裝備效果)
+[天賦](../../ro-survivors-ng/src/pages/battle/model/talent-effects.ts) · [戰前屬性](../../ro-survivors-ng/src/pages/battle/model/player/player-init.ts) · [神祇效果](../../ro-survivors-ng/src/pages/battle/model/skills/skill-deity-effects.ts) · [裝備效果計畫](../equipment-tiering/PLAN.md#8-裝備效果)
 
 ## 3. 原子與組合契約
 

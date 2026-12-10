@@ -6,7 +6,7 @@ import type { CheatCommand } from '@features/cheat-commands';
 import { ChatLogComponent } from '@widgets/chat-log';
 import { battleChatSkill, recordBattleChat } from '../model/battle-chat-log';
 import { BattlePickerChoice, BattlePickerChoiceKind, BattlePickupKind, type BattleEvent } from '../model/battle-state';
-import { SKILL_DEITY_RULE } from '../model/skill-deity';
+import { SKILL_DEITY_RULE } from '../model/skills/skill-deity';
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
@@ -78,16 +78,16 @@ import { formatLocale, TranslatePipe, TranslateService, type TranslationArgs, ty
 import { OverlayService, RoWindowComponent, RoButtonDirective } from '@shared/ui';
 import { OptionsComponent } from '@widgets/options';
 import { CELL_SIZE } from '@shared/lib/world-renderer';
-import { CumulativeHitPitch } from '../lib/cumulative-hit-pitch';
-import { criticalMonsterHitTier } from '../lib/battle-hit-feedback';
-import { hasPlayerImpact } from '../lib/player-hit-feedback';
-import { BattleInterpolation, interpolateCastle } from '../lib/battle-interpolation';
+import { CumulativeHitPitch } from '../lib/hit-feedback/cumulative-hit-pitch';
+import { criticalMonsterHitTier } from '../lib/hit-feedback/battle-hit-feedback';
+import { hasPlayerImpact } from '../lib/hit-feedback/player-hit-feedback';
+import { BattleInterpolation, interpolateCastle } from '../lib/scene/battle-interpolation';
 import type { CastleSceneFrame } from '../model/story/castle-elite-fight';
 import {
   CRITICAL_HIT_SFX, criticalHitSoundUrls, GEM_PICKUP_SFX, MONSTER_FUSE_SOUNDS, resolveBattleBgmTrack, ZENY_PICKUP_SFX,
 } from '../model/battle-audio';
 import { battleConfig, battleRewards, isStoryId } from '../model/battle-entry';
-import { canBattleClickMove, computeBattleClickPath, resolveBattleMoveInput, type BattleClickBounds } from '../model/click-move';
+import { canBattleClickMove, computeBattleClickPath, resolveBattleMoveInput, type BattleClickBounds } from '../model/battle-click-move';
 import {
   buildDropRevealItemView,
   buildHudBosses,
@@ -98,15 +98,16 @@ import {
 } from '../model/battle-view-builders';
 import { buildPlayerStatusHud } from '../model/player-status-hud';
 import { formatCriticalYield, formatDoubleCastYield } from '../model/battle-stat-breakdown';
-import { formatAttackSpeedTotal } from '../model/attack-speed';
+import { formatAttackSpeedTotal } from '../model/combat/attack-speed';
 import { battleChestCost } from '../model/battle-constants';
-import { buildChestSlots } from '../model/chest-slots.rules';
+import { buildChestSlots } from '../model/progression/chest-slots.rules';
 import { StoryController, type StoryCommand, type StoryMap } from '../model/story/story-controller';
 import { STORY_MAPS } from '../model/story/story-data';
-import { RANGED_ATTACK_SOUNDS, resolveStageScript } from '../model/wave-spawner';
-import { buildPickerSkillSlots, pickerProgressLevel, resolvePickerCardIcon } from '../model/picker-view.rules';
+import { RANGED_ATTACK_SOUNDS, resolveStageScript } from '../model/spawning/wave-spawner';
+import { buildPickerSkillSlots, pickerProgressLevel, resolvePickerCardIcon } from '../model/progression/picker-view.rules';
 import { minimapGridCoord, minimapFindArea, minimapAreaCoord, SUNKEN_STORY_AREAS } from '../model/minimap.rules';
-import { BattleScene, loadBattlePaperdollAppearance } from '../lib/battle-scene';
+import { BattleScene } from '../lib/scene/battle-scene';
+import { loadBattlePaperdollAppearance } from '../lib/actors/battle-player-visuals';
 import { nextBattleSpeed, readCompactDrops, runBattleSteps, writeCompactDrops, type BattleShortcutToggle } from '../model/battle-shortcuts';
 import { BattleShortcutsComponent } from './battle-shortcuts.component';
 import { DemoBarComponent } from './demo-bar.component';
@@ -123,8 +124,8 @@ import {
 import { DpsMeterComponent, buildDpsViewFromEntries, type DpsView } from '@widgets/dps-meter';
 import { PauseSummaryComponent, type PauseSummaryView } from '@widgets/pause-summary';
 import { PlayerPreferencesRepository, resolveFpsLimit } from '@entities/player-settings';
-import { formatSkillTooltipUpgrades } from '../model/upgrade-text';
-import { pickerSkillEffects } from '../model/picker-effect-rows';
+import { formatSkillTooltipUpgrades } from '../model/progression/upgrade-text';
+import { pickerSkillEffects } from '../model/progression/picker-effect-rows';
 import {
   BattlePhase,
   PASSIVE_SKILL_SPECS,

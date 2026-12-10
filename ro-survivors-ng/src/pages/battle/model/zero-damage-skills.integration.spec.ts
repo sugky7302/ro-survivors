@@ -7,7 +7,7 @@ import { ACTIVE_SKILL_SPECS } from '@entities/skill';
 
 import { ZERO_DAMAGE_SKILL_IDS } from './battle-constants';
 
-import { createBattleSimulator } from './battle-simulator';
+import { createBattleSimulator } from './simulation/battle-simulator';
 import { createMulberry32 } from './deterministic-rng';
 import type { BattleEvent, BattleInitConfig } from './battle-state';
 

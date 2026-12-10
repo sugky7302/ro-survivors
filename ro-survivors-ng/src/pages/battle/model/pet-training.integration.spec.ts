@@ -4,7 +4,7 @@ import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 import { readPetTraining, type PetTraining } from '@entities/pet';
 import { describe, expect, it } from 'vitest';
 
-import { createBattleSimulator } from './battle-simulator';
+import { createBattleSimulator } from './simulation/battle-simulator';
 import type { BattleInitConfig, BattleSimulator } from './battle-state';
 
 const CENTER = 2400;

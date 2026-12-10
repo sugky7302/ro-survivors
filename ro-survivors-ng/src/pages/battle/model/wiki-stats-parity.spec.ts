@@ -14,7 +14,7 @@ import { computeRefinedBaseStats, defToDamageReduction, getGearStatEffects } fro
 import { evaluateWikiCalculator } from '@widgets/wiki';
 
 import { castTimeSeconds } from './battle-constants';
-import { computeBattleStats } from './player-init';
+import { computeBattleStats } from './player/player-init';
 
 interface ParityScenario {
   readonly label: string;

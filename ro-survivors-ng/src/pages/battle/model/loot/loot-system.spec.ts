@@ -1,0 +1,362 @@
+import { describe, expect, it } from 'vitest';
+
+import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
+import {
+  AFFIX_SLOTS_BY_RARITY, BASIC_ATTACK_SKILL_ID, DEFENSIVE_AFFIX_POOL, getOffensiveAffixPool,
+  ITEM_TIERS, PRIMARY_AFFIXES, RarityIndex, type GearAffix,
+} from '@entities/item';
+import { getMonster, type MonsterTier } from '@entities/monster';
+
+import { CARD_DROP_RATE_BOSS, CARD_DROP_RATE_MOB } from '../battle-constants';
+import { createMulberry32 } from '../deterministic-rng';
+import { MONSTER_CARD_DROPS, MONSTER_GEAR_DROPS } from '../battle-tables';
+import {
+  rollDroppedGearInstance, rollMonsterDeathDrops, rollT3GearQuality, updatePickups,
+  type PickupUpdateHost, type RuntimePickup,
+} from './loot-system';
+import type { RuntimeMonster } from '../spawning/wave-spawner';
+
+function monster(defId: string, tier: MonsterTier): RuntimeMonster {
+  return {
+    id: 1,
+    defId,
+    def: { id: defId, name: defId, level: 1, hp: 100, speed: 1, damage: 1, exp: 100, radius: 12, tier },
+    tier,
+    elite: false,
+    isT3Unit: false,
+    x: 100,
+    y: 100,
+    hp: 100,
+    maxHp: 100,
+    exp: 100,
+    gemMult: 1,
+    radius: 12,
+  } as unknown as RuntimeMonster;
+}
+
+function rolls(overrides: Partial<Parameters<typeof rollMonsterDeathDrops>[0]> = {}) {
+  return rollMonsterDeathDrops({
+    monster: monster('poring', 'mvp'),
+    difficulty: DEFAULT_DIFFICULTY,
+    stageTier: 1,
+    isStory: false,
+    isSeason: false,
+    elapsedSec: 0,
+    lastMeatAtSec: 0,
+    playerHp: 100,
+    playerMaxHp: 100,
+    discovery: 0,
+    extraGemChance: 0,
+    potionDropMult: 1,
+    zenyMult: 1,
+    rng: () => 0.5,
+    nextPickupId: () => 1,
+    ...overrides,
+  });
+}
+
+const cardId = MONSTER_CARD_DROPS['poring']!;
+
+describe('舊制掉落詞條下限', () => {
+  it.each(ITEM_TIERS)('T$tier 的各品質可用詞條都能擲出正值', ({ tier }) => {
+    const itemId = 2357;
+    for (const quality of Object.values(RarityIndex)) {
+      const observed = new Set<string>();
+      const slots = AFFIX_SLOTS_BY_RARITY[quality];
+      for (let draw = 0; draw < 60; draw++) {
+        const gear = rollDroppedGearInstance({ uid: 'minimum', itemId, quality, tier, itemLevel: 1, rng: () => draw / 60 });
+        const affixes = gear.affixes as readonly GearAffix[];
+        expect(affixes).toHaveLength(slots.length + (quality >= RarityIndex.Legendary ? 1 : 0));
+        for (const { stat, value } of affixes) {
+          expect(value).toBeGreaterThan(0);
+          observed.add(stat);
+        }
+      }
+      const expected = [
+        ...(slots.some((slot) => slot <= 2) ? Object.keys(PRIMARY_AFFIXES) : []),
+        ...(slots.includes(3) ? getOffensiveAffixPool(itemId) : []),
+        ...(slots.includes(4) ? DEFENSIVE_AFFIX_POOL : []),
+        ...(quality >= RarityIndex.Legendary ? [BASIC_ATTACK_SKILL_ID] : []),
+      ];
+      expect(observed).toEqual(new Set(expected));
+    }
+  });
+});
+
+describe('rollMonsterDeathDrops 卡片掉落（原作 Co.killEnemy）', () => {
+  it('MVP 以 boss 機率掉落專屬卡片（固定 RNG 小於機率）', () => {
+    const res = rolls({ rng: () => CARD_DROP_RATE_BOSS * 0.5 });
+    expect(res.pickups.filter((p) => p.kind === 'card')).toHaveLength(1);
+    expect(res.pickups.find((p) => p.kind === 'card')).toMatchObject({ itemId: cardId });
+  });
+
+  it('MVP 在 RNG 大於機率時不掉卡', () => {
+    const res = rolls({ rng: () => 0.5 });
+    expect(res.pickups.filter((p) => p.kind === 'card')).toHaveLength(0);
+  });
+
+  it('一般怪物（非 boss）不會以 boss 機率掉 MVP 專屬卡片', () => {
+    const normal = rolls({
+      monster: monster('poring', 'normal'),
+      rng: () => CARD_DROP_RATE_BOSS * 0.5, // 0.005：小於 boss 率但大於 mob 率
+    });
+    expect(normal.pickups.filter((p) => p.kind === 'card')).toHaveLength(0);
+  });
+
+  it('一般怪物以 mob 機率掉自己的卡片', () => {
+    const normal = rolls({
+      monster: monster('poring', 'normal'),
+      rng: () => CARD_DROP_RATE_MOB * 0.5,
+    });
+    expect(normal.pickups.filter((p) => p.kind === 'card')).toHaveLength(1);
+    expect(normal.pickups.find((p) => p.kind === 'card')).toMatchObject({ itemId: cardId });
+  });
+
+  it('easy 難度 boss 不掉卡（原作 boss && easy → 0）', () => {
+    const res = rolls({
+      difficulty: { ...DEFAULT_DIFFICULTY, easy: 1 },
+      rng: () => 0,
+    });
+    expect(res.pickups.filter((p) => p.kind === 'card')).toHaveLength(0);
+  });
+});
+
+it.each([
+  ['mummy', 'zombie'], ['ancient_mummy', 'skel_soldier'], ['isis', 'orc_skeleton'],
+  ['matyr', 'baby_desert_wolf'], ['mimic', 'skel_archer'],
+])('金字塔的 %s 沿用 %s 的裝備與掉落機率', (pyramidId, originalId) => {
+  const loot = (id: string, chance: number) => rolls({
+    monster: monster(id, 'normal'), rng: () => chance, expandedContent: true,
+  }).pickups;
+  for (const chance of [0, 0.01, 0.1, 0.4, 0.75, 0.99]) {
+    const gear = (id: string) => loot(id, chance).filter(({ kind }) => kind === 'gear').map(({ itemId }) => itemId);
+    expect(gear(pyramidId)).toEqual(gear(originalId));
+    expect(loot(pyramidId, chance).some(({ kind }) => kind === 'card')).toBe(false);
+  }
+});
+
+describe('頭目裝備與寶石擲骰輪數', () => {
+  it('王座 Goblin King 有三次裝備判定，每輪最多一件，三輪均掉綠寶石', () => {
+    const def = getMonster('goblin_king_t')!;
+    const boss = { ...monster(def.id, def.tier), def };
+    const { pickups } = rolls({ monster: boss, stageTier: 3, rng: createMulberry32(28) });
+    // 首領整組裝備只擲一次並以 90% 為上限，每輪仍最多一件；實際品項由加權抽選決定。
+    const table = MONSTER_GEAR_DROPS[def.id]!.map((entry) => entry.id);
+    const gear = pickups.filter((pickup) => pickup.kind === 'gear').map((pickup) => pickup.itemId);
+    expect(gear).toHaveLength(3);
+    for (const id of gear) expect(table).toContain(id);
+    expect(pickups.filter((pickup) => pickup.kind === 'jewel')).toHaveLength(3);
+    expect(pickups.filter((pickup) => pickup.kind === 'gem')).toHaveLength(12);
+  });
+
+  it('三輪頭目在 Tier 2 仍擲三輪裝備，競技場則抑制指定掉落', () => {
+    const def = getMonster('goblin_king_t')!;
+    const boss = { ...monster(def.id, def.tier), def };
+    const local = rolls({ monster: boss, stageTier: 2, rng: createMulberry32(28) });
+    expect(local.pickups.filter((pickup) => pickup.kind === 'gear')).toHaveLength(3);
+    expect(local.pickups.filter((pickup) => pickup.kind === 'jewel')).toHaveLength(0);
+
+    const arena = rolls({ monster: boss, isArena: true, stageTier: 3, rng: createMulberry32(28) });
+    expect(arena.pickups.map((pickup) => pickup.kind)).toEqual([...Array(12).fill('gem'), 'meat', 'zeny']);
+  });
+
+  it('未設定 lootRolls 的頭目保留單輪掉落與 RNG 順序', () => {
+    const def = getMonster('goblin_king')!;
+    const boss = { ...monster(def.id, def.tier), def };
+    const { pickups } = rolls({ monster: boss, stageTier: 3, rng: createMulberry32(28) });
+    expect(pickups.filter((pickup) => ['gear', 'jewel'].includes(pickup.kind))
+      .map(({ kind, itemId, jewelKey, quality }) => ({ kind, itemId, jewelKey, quality })))
+      .toEqual([
+        { kind: 'jewel', itemId: undefined, jewelKey: 'g.dex.2', quality: 2 },
+      ]);
+  });
+});
+
+describe('原作經驗結晶與木寶箱', () => {
+  it.each([
+    ['一般怪物', false, 'normal', 0.00249, true],
+    ['機率上限', false, 'normal', 0.0025, false],
+    ['故事一般怪物', true, 'normal', 0, false],
+    ['故事精英', true, 'normal', 0.99, true],
+    ['頭目', false, 'mini', 0, false],
+  ] as const)('%s 的寶箱掉落條件', (name, isStory, tier, chance, expected) => {
+    const target = { ...monster('poring', tier), elite: name === '故事精英' };
+    const { pickups } = rolls({ monster: target, isStory, rng: () => chance });
+    expect(pickups.filter(({ kind }) => kind === 'chest')).toEqual(
+      expected ? [expect.objectContaining({ x: 100, y: 106 })] : [],
+    );
+    if (target.elite) {
+      const gem = pickups.find(({ kind }) => kind === 'gem')!;
+      expect(gem.value).toBe(500);
+      expect(Math.hypot(gem.x - 100, gem.y - 106)).toBeCloseTo(58 + chance * 14);
+    }
+  });
+
+  it.each([
+    [0.014, 1, 'gem_blue'],
+    [0.02, 2, 'gem_blue'],
+    [0.03, 3, 'gem_yellow'],
+    [0.10, 10, 'gem_yellow'],
+    [0.11, 11, 'gem_red'],
+  ] as const)('依經驗倍率 %s 取整並套用結晶貼圖', (gemMult, value, gemIcon) => {
+    const target = { ...monster('poring', 'normal'), gemMult };
+    expect(rolls({ monster: target, extraGemChance: 1 }).pickups).toMatchObject([
+      { kind: 'gem', x: 100, y: 100, value, gemIcon },
+      { kind: 'gem', x: 112, y: 106, value, gemIcon },
+    ]);
+  });
+
+  it('場上超過 350 件時，保留附近結晶原本的顏色並累加經驗', () => {
+    const near: RuntimePickup = {
+      id: 1, kind: 'gem', x: 101, y: 100, value: 1, gemIcon: 'gem_blue',
+      magnetizing: false, vacuum: false, dead: false,
+    };
+    const pickups = [
+      near,
+      ...Array.from({ length: 350 }, (_, index): RuntimePickup => ({
+        ...near, id: index + 2, kind: 'zeny',
+      })),
+    ];
+    const result = rolls({
+      monster: monster('poring', 'normal'),
+      ground: { bounds: { width: 400, height: 400, spawnX: 200, spawnY: 200 }, playerX: 200, playerY: 200, pickups },
+    });
+    expect(result.pickups).toEqual([]);
+    expect(near.value).toBe(101);
+    expect(near.gemIcon).toBe('gem_blue');
+  });
+});
+
+describe('updatePickups 拾取範圍與寶石吸附加成（原作 updateDrop @640376）', () => {
+  const PLAYER = 1200;
+  const RADIUS = 50;
+
+  function pickup(kind: RuntimePickup['kind'], offsetX: number): RuntimePickup {
+    return { id: 1, kind, x: PLAYER + offsetX, y: PLAYER - 20, value: 10, magnetizing: false, vacuum: false, dead: false };
+  }
+
+  function run(p: RuntimePickup): RuntimePickup[] {
+    const collected: RuntimePickup[] = [];
+    const host: PickupUpdateHost = {
+      dtSec: 1 / 30,
+      playerX: PLAYER,
+      playerY: PLAYER,
+      pickupRadius: RADIUS,
+      canAffordChest: true,
+      canOpenChestNow: true,
+      onCollectPickup: (c) => collected.push(c),
+      onTryOpenChest: () => false,
+    };
+    updatePickups([p], host);
+    return collected;
+  }
+
+  it('拾取範圍內的 zeny 開始吸附並在靠近時收集', () => {
+    const p = pickup('zeny', 30);
+    expect(run(p)).toEqual([p]);
+    expect(p.dead).toBe(true);
+  });
+
+  it('拾取範圍外的 zeny 不吸附也不收集', () => {
+    const p = pickup('zeny', 100);
+    expect(run(p)).toEqual([]);
+    expect(p.magnetizing).toBe(false);
+    expect(p.x).toBe(PLAYER + 100);
+  });
+
+  it('滿 HP 暫停勝利寬限的肉吸附，受傷後從原位恢復', () => {
+    const meat = { ...pickup('meat', 100), magnetizing: true, vacuum: true };
+    let injured = false;
+    const collected: RuntimePickup[] = [];
+    const host: PickupUpdateHost = {
+      dtSec: 0.1, playerX: PLAYER, playerY: PLAYER, pickupRadius: RADIUS,
+      canAffordChest: true, canOpenChestNow: true,
+      canCollectMeat: () => injured,
+      onCollectPickup: (drop) => collected.push(drop),
+      onTryOpenChest: () => false,
+    };
+    updatePickups([meat], host);
+    expect(meat).toMatchObject({ x: PLAYER + 100, magnetizing: false, dead: false });
+    expect(collected).toEqual([]);
+
+    injured = true;
+    updatePickups([meat], host);
+    expect(collected).toEqual([meat]);
+    expect(meat.dead).toBe(true);
+  });
+
+  it('寶石的吸附距離是拾取範圍的 3.5 倍', () => {
+    const inside = pickup('jewel', RADIUS * 3.5 - 5);
+    run(inside);
+    expect(inside.magnetizing).toBe(true);
+
+    const outside = pickup('jewel', RADIUS * 3.5 + 5);
+    run(outside);
+    expect(outside.magnetizing).toBe(false);
+  });
+});
+
+describe('Tier 3 裝備品質擲骰（上游 f08d6acb）', () => {
+  /** 以固定種子統計各品質出現次數。 */
+  function distribution(overrides: { minRarity?: number; discovery?: number; easy?: boolean; checks?: number } = {}) {
+    const { minRarity = 0, discovery = 0, easy = false, checks = 0 } = overrides;
+    const counts = new Array(6).fill(0);
+    const rng = createMulberry32(20261209);
+    for (let i = 0; i < 4000; i++) counts[rollT3GearQuality(minRarity, discovery, easy, checks, rng)]!++;
+    return counts;
+  }
+
+  it('沒有詞條時不會出現低於最低可掉落階級的品質，也不產生聖物', () => {
+    // 一般怪物最低為普通，一般難度把該階級權重壓到 0.6 倍但仍會出現。
+    const normal = distribution();
+    expect(normal[0]).toBeGreaterThan(0);
+    expect(normal[5]).toBe(0);
+    // 小頭目最低為優秀、MVP 最低為稀有；更低階級完全不計權重。
+    const mini = distribution({ minRarity: 1 });
+    expect(mini[0]).toBe(0);
+    expect(mini[5]).toBe(0);
+    const boss = distribution({ minRarity: 2 });
+    expect(boss[0] + boss[1]).toBe(0);
+    expect(boss[5]).toBe(0);
+  });
+
+  it('兩個以上 Tier 3 詞條才會出現聖物，且詞條越多聖物越多', () => {
+    expect(distribution({ checks: 1 })[5]).toBe(0);
+    const two = distribution({ checks: 2 })[5]!;
+    const four = distribution({ checks: 4 })[5]!;
+    expect(two).toBeGreaterThan(0);
+    expect(four).toBeGreaterThan(two);
+  });
+
+  it('每個詞條提高傳說比例', () => {
+    const none = distribution()[4]!;
+    const checks = distribution({ checks: 4 })[4]!;
+    expect(checks).toBeGreaterThan(none);
+  });
+
+  it('簡易模式不使用詞條加成，聖物維持零', () => {
+    const easy = distribution({ easy: true, checks: 4 });
+    expect(easy[5]).toBe(0);
+    // 簡易模式壓低史詩與傳說，將權重讓給較低階級。
+    expect(easy[3]).toBeLessThan(distribution({ checks: 4 })[3]!);
+  });
+
+  it('探索度提高高階品質比例', () => {
+    const low = distribution();
+    const high = distribution({ discovery: 3 });
+    expect(high[4]! + high[3]!).toBeGreaterThan(low[4]! + low[3]!);
+  });
+
+  it('Tier 3 關卡的裝備掉落改用新擲骰，Tier 1／2 維持原規則', () => {
+    const def = getMonster('poring')!;
+    const normal = { ...monster('poring', 'normal'), def };
+    const gearQualities = (stageTier: 1 | 2 | 3) => Array.from({ length: 200 }, (_, index) => rolls({
+      monster: normal, stageTier, rng: createMulberry32(index + 1), nextPickupId: () => index,
+    }).pickups.filter(({ kind }) => kind === 'gear').map(({ quality }) => quality ?? 0)).flat();
+    const tier3 = gearQualities(3);
+    expect(tier3.every((quality) => quality >= 0 && quality <= RarityIndex.Relic)).toBe(true);
+    expect(tier3.length).toBeGreaterThan(0);
+    // Tier 1 的一般怪物仍使用舊權重表，不會出現聖物。
+    expect(gearQualities(1).every((quality) => quality <= RarityIndex.Legendary)).toBe(true);
+  });
+});

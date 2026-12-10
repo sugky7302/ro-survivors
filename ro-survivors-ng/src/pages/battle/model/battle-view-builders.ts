@@ -59,7 +59,7 @@ import {
 } from './battle-state';
 import { EXPANDED_RUN_ITEM_SPECS, chestCardCopy, chestItemIcon, runItemTooltip } from '@entities/run-item';
 import { RUN_ITEM_SPECS } from './battle-tables';
-import { getActiveSkillSpec } from './skill-executor';
+import { getActiveSkillSpec } from './skills/skill-executor';
 
 /** 原作局內道具 6 個固定格定義（`soul_linker` `uk` / `main` `Hi`）。 */
 export interface RunItemSlotMeta {

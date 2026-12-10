@@ -5,7 +5,7 @@ import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 import { ForgeQuality, getCardSlotCount, rollSlotDropAffixes, rollTieredSlotAffixes } from '@entities/item';
 import { decodeRunSnapshot, encodeRunSnapshot } from '@entities/run-session';
 import { parseCheatCommand } from '@features/cheat-commands';
-import { createBattleSimulator } from './battle-simulator';
+import { createBattleSimulator } from './simulation/battle-simulator';
 
 /** 建立無永久儲存相依的單機測試局。 */
 function testRun(stageId = 'prontera', rng = () => 0.8) {

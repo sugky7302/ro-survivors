@@ -1,6 +1,6 @@
-import { createEmptyMonsterStatuses, type MutableMonsterStatuses } from './damage-pipeline';
-import type { RuntimeSkillSlot, SkillGroundCast } from './skill-execution-host';
-import type { RuntimeMonster } from './wave-spawner';
+import { createEmptyMonsterStatuses, type MutableMonsterStatuses } from './combat/damage-pipeline';
+import type { RuntimeSkillSlot, SkillGroundCast } from './skills/skill-execution-host';
+import type { RuntimeMonster } from './spawning/wave-spawner';
 
 /** 玩家已算入套用效果的限時增益。 */
 export interface RuntimeBuff {

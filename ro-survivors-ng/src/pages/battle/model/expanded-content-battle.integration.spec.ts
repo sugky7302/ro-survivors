@@ -8,7 +8,7 @@ import { getMonsterAttributes } from '@entities/monster';
 import { decodeRunSnapshot, encodeRunSnapshot } from '@entities/run-session';
 
 import { CARD_DROP_RATE_BOSS, elementalMultiplier } from './battle-constants';
-import { createBattleSimulator } from './battle-simulator';
+import { createBattleSimulator } from './simulation/battle-simulator';
 import type { BattleInitConfig } from './battle-state';
 import { buildDropRevealItemView, buildSummaryLootItems } from './battle-view-builders';
 import {
@@ -16,11 +16,11 @@ import {
   computeMonsterDamageToPlayer,
   computeSkillDamage,
   createEmptyMonsterStatuses,
-} from './damage-pipeline';
+} from './combat/damage-pipeline';
 import { createMulberry32 } from './deterministic-rng';
-import { rollMonsterDeathDrops } from './loot-system';
-import { computeBattleStats } from './player-init';
-import { createRuntimeMonster } from './wave-spawner';
+import { rollMonsterDeathDrops } from './loot/loot-system';
+import { computeBattleStats } from './player/player-init';
+import { createRuntimeMonster } from './spawning/wave-spawner';
 
 function makeHeroAndStash(options: {
   readonly job?: 'swordsman' | 'mage';

@@ -4,11 +4,11 @@ import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats, settleCharacterR
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 import type { RunSnapshotV1 } from '@entities/run-session';
 import { createTowerProgress, readTowerProgress, towerFloorSpec, towerKillScore } from '@entities/tower';
-import { createBattleSimulator } from './battle-simulator';
+import { createBattleSimulator } from './simulation/battle-simulator';
 import type { BattleEvent, BattleInitConfig, BattleSimulator, BattleSkillModDelta } from './battle-state';
-import { savePickerHand } from './run-picker-snapshot';
-import { createRuntimeSkillSlot, rollSkillUpgrade } from './skill-executor';
-import { resolveStageScript } from './wave-spawner';
+import { savePickerHand } from './progression/run-picker-snapshot';
+import { createRuntimeSkillSlot, rollSkillUpgrade } from './skills/skill-executor';
+import { resolveStageScript } from './spawning/wave-spawner';
 
 const center = 1200;
 const idle = { moveX: 0, moveY: 0 };

@@ -1,0 +1,264 @@
+import type * as THREE from 'three';
+import type { CharacterLook } from '@entities/character';
+import {
+  PAPERDOLL_CAST_CYCLE_MS, PAPERDOLL_WALK_CYCLE_MS, PaperdollAnimationClock,
+  composePaperdollLayers, hasPaperdollCombatMotion, paperdollAnimationFrame, paperdollDirection,
+  loadPaperdollEquipment, loadPaperdollBodyAndHead, loadSpriteAsset, selectEquipmentAttackAction,
+  type AssetManifest, type PaperdollEquipmentAssets, type PaperdollEquipmentLook, type SpriteAsset,
+} from '@shared/lib/assets';
+import { SpriteBillboard, paperdollFrameRect, placePaperdollBillboard, placeUprightBillboard } from '@shared/lib/world-renderer';
+import type { BattleEvent, BattlePlayerState, BattleState } from '../../model/battle-state';
+import { battleSpriteFrame } from '../battle-sprite-frame';
+import { hasPlayerImpact, playerImpactPose } from '../hit-feedback/player-hit-feedback';
+import { BattleFalconFlights } from './battle-falcon-flights';
+
+
+/** 由戰鬥玩家速度或面向向量求八方向索引（原作 pU 方向表：0=南、2=西、4=北、6=東）。 */
+export function battlePlayerDirection(
+  player: Pick<BattlePlayerState, 'vx' | 'vy' | 'facingX' | 'facingY' | 'moving'>,
+  yaw = 0,
+): number {
+  const moves = player.moving && (player.vx !== 0 || player.vy !== 0);
+  return paperdollDirection(moves ? player.vx : player.facingX, moves ? player.vy : player.facingY, yaw);
+}
+
+/** 依戰鬥狀態決定角色動作。個人服裝缺少動態影格時，維持走路或備戰。 */
+export function battlePlayerAction(
+  player: Pick<BattlePlayerState, 'dead' | 'attackAnimMs' | 'castAnimMs' | 'moving'>,
+  equipment?: PaperdollEquipmentAssets,
+  pose?: { readonly body: SpriteAsset; readonly direction: number; readonly activeAction?: string },
+): string {
+  if (player.dead) return 'dead';
+  const combatAction = pose?.activeAction ?? (player.attackAnimMs > 0
+    ? selectEquipmentAttackAction(equipment) : player.castAnimMs > 0 ? 'cast' : undefined);
+  if (combatAction && (!pose?.body.personalOutfit ||
+    hasPaperdollCombatMotion(pose.body.data, combatAction, pose.direction))) return combatAction;
+  if (player.moving) return 'walk';
+  return equipment?.weapon || equipment?.shield ? 'ready' : 'idle';
+}
+
+/** 戰鬥用角色外觀。獵鷹圖集可同時提供肩上與飛行影格。 */
+export interface BattlePlayerAppearance {
+  readonly body: SpriteAsset;
+  readonly head?: SpriteAsset;
+  readonly equipment?: PaperdollEquipmentAssets;
+  readonly pet?: SpriteAsset;
+  readonly falcon?: SpriteAsset;
+}
+
+/** 外觀載入的素材入口。測試可提供相同契約的載入器。 */
+export interface BattlePaperdollLoaders {
+  readonly loadSprite: (path: string, palette?: number) => Promise<SpriteAsset>;
+  readonly loadEquipment: (
+    manifest: AssetManifest,
+    look: PaperdollEquipmentLook,
+  ) => Promise<PaperdollEquipmentAssets>;
+}
+
+/**
+ * 依 manifest、角色外貌（含 cloth 染料、髮型與髮色）與紙娃娃裝備外觀載入戰鬥角色圖層素材。
+ * 與廣場 PlazaScene.setPlayerLook 採用完全相同的調色盤與部件解析規則（對齊 bundle YV / Qs / Ta）。
+ */
+export async function loadBattlePaperdollAppearance(
+  manifest: AssetManifest,
+  look: CharacterLook,
+  parts: PaperdollEquipmentLook,
+  petId?: string,
+  loaders: BattlePaperdollLoaders = {
+    loadSprite: (path, palette = 0) => loadSpriteAsset(path, palette),
+    loadEquipment: (m, l) => loadPaperdollEquipment(m, l),
+  },
+  falcon = false,
+): Promise<BattlePlayerAppearance | null> {
+  if (!manifest.characters.bodies[parts.bodyKey]?.[look.gender]) return null;
+  const petPath = petId ? manifest.sprites[petId] : undefined;
+  const optionalSprite = (path?: string) =>
+    path ? loaders.loadSprite(path, 0).catch(() => undefined) : Promise.resolve(undefined);
+  const [appearance, equipment, petAsset, falconAsset] = await Promise.all([
+    loadPaperdollBodyAndHead(manifest, parts.bodyKey, look, loaders.loadSprite),
+    loaders.loadEquipment(manifest, parts).catch(() => undefined),
+    optionalSprite(petPath),
+    optionalSprite(falcon ? manifest.characters.falcon : undefined),
+  ]);
+  return appearance ? { ...appearance, equipment, pet: petAsset, falcon: falconAsset } : null;
+}
+
+/** 管理玩家、寵物與獵鷹的場景呈現和最新外觀載入。 */
+export class BattlePlayerVisuals {
+  private readonly playerAnimation = new PaperdollAnimationClock();
+  private falconFlights?: BattleFalconFlights;
+  private playerPose?: { action: string; until: number };
+  private previousAttackMs = 0;
+  private previousCastMs = 0;
+  // 遮擋順序會隨方向改變。以部位保存貼圖，避免轉向時兩個圖層互相重傳圖集。
+  private readonly playerLayers = new Map<string, SpriteBillboard>();
+  private readonly petBillboard = new SpriteBillboard(document.createElement('canvas'));
+  private appearance: BattlePlayerAppearance | null = null;
+  private lookKey = '';
+  private lookRevision = 0;
+  private storyHurtUntil = 0;
+  private playerCloakUntilMs = 0;
+  private playerImpactAtMs = Number.NEGATIVE_INFINITY;
+  private disposed = false;
+
+  /** 使用場景的鏡頭與素材。角色圖層在首次繪製時建立。 */
+  constructor(
+    private readonly scene: THREE.Scene,
+    private readonly camera: THREE.PerspectiveCamera,
+    private readonly manifest: AssetManifest,
+    private readonly groundHeight: (x: number, y: number) => number | undefined,
+    private readonly cameraYaw: () => number,
+    private readonly reducedMotion: () => boolean,
+  ) {
+    this.petBillboard.object3d.visible = false;
+    this.scene.add(this.petBillboard.object3d);
+  }
+
+  /** 提供技能特效需要的目前手推車素材。 */
+  get cart(): SpriteAsset | undefined { return this.appearance?.equipment?.cart; }
+
+  /** 記錄本幀玩家受擊與劇情受擊，供角色動作使用。 */
+  recordHitFeedback(events: readonly BattleEvent[], now: number): void {
+    if (events.some((event) => event.type === 'fx' && event.fx === 'fx_high_orc_impact')) {
+      this.storyHurtUntil = now + 300;
+    }
+    if (hasPlayerImpact(events)) this.playerImpactAtMs = now;
+  }
+
+  /** 依戰鬥時鐘套用隱匿，並在倒轉時清除上一段影格的演出。 */
+  recordCloak(events: readonly BattleEvent[], elapsedMs: number, rewound: boolean): void {
+    if (rewound) this.playerCloakUntilMs = 0;
+    for (const event of events) {
+      if (event.type === 'fx' && event.fx === 'fx_cloaking') {
+        this.playerCloakUntilMs = elapsedMs + (event.durationMs ?? 0);
+      }
+    }
+    if (rewound) this.falconFlights?.clear();
+  }
+
+
+  /**
+   * 載入玩家紙娃娃外觀（身體含染料、頭髮與髮色、頭飾／武器／盾牌／手推車外觀覆寫與隨行寵物）。
+   * 規則與廣場 PlazaScene.setPlayerLook 及原作 main-B5fPZH1M.js (`YV` / `Qs` / `Ta`) 完全一致。
+   */
+  async setPlayerLook(
+    look: CharacterLook,
+    parts: PaperdollEquipmentLook,
+    petId?: string,
+    falcon = false,
+  ): Promise<void> {
+    const key = JSON.stringify([look, parts, petId, falcon]);
+    if (this.lookKey === key) return;
+    this.lookKey = key;
+    const revision = ++this.lookRevision;
+    try {
+      const loaded = await loadBattlePaperdollAppearance(this.manifest, look, parts, petId, undefined, falcon);
+      if (!this.disposed && revision === this.lookRevision && loaded) {
+        this.appearance = loaded;
+      }
+    } catch {
+      if (revision === this.lookRevision) this.lookKey = '';
+    }
+  }
+
+
+  /** 繪製角色與依模擬位置活動的寵物。 */
+  render(
+    state: BattleState, ground: number, now: number, events: readonly BattleEvent[] = [], cinematic = false,
+  ): void {
+    const appearance = this.appearance;
+    if (!appearance) return;
+    const player = state.player;
+    const { body, head, equipment, pet, falcon } = appearance;
+    const direction = battlePlayerDirection(player, this.cameraYaw());
+    const castStarted = player.castAnimMs > this.previousCastMs;
+    const attackStarted = player.attackAnimMs > this.previousAttackMs;
+    this.previousCastMs = player.castAnimMs;
+    this.previousAttackMs = player.attackAnimMs;
+    if (castStarted || attackStarted) {
+      this.playerPose = {
+        action: castStarted ? 'cast' : selectEquipmentAttackAction(equipment),
+        until: now + PAPERDOLL_CAST_CYCLE_MS,
+      };
+    }
+    const activePose = !player.dead && this.playerPose && now < this.playerPose.until ? this.playerPose : undefined;
+    const action = now < this.storyHurtUntil ? 'hurt' : battlePlayerAction(player, equipment, {
+      body, direction, activeAction: activePose?.action,
+    });
+    const oneShot = activePose?.action === action;
+    const elapsed = this.playerAnimation.elapsed(action, now, oneShot && (castStarted || attackStarted));
+    const duration = oneShot ? PAPERDOLL_CAST_CYCLE_MS : action === 'walk' ? PAPERDOLL_WALK_CYCLE_MS : undefined;
+    const tick = paperdollAnimationFrame(body.data, action, direction, elapsed, duration, !oneShot && !player.dead);
+    const reducedMotion = this.reducedMotion();
+    const perched = !player.dead && !cinematic ? falcon : undefined;
+    let layers = composePaperdollLayers(body, head, equipment, action, direction, tick,
+      perched ? { asset: perched, elapsedMs: reducedMotion ? 0 : now } : undefined);
+    if (perched && !reducedMotion) {
+      this.falconFlights ??= new BattleFalconFlights(this.scene, (x, y) => this.groundHeight(x, y) ?? 0);
+      const shoulder = layers.find((layer) => layer.role === 'falcon');
+      if (this.falconFlights.render(state, perched, events, shoulder, this.camera, this.cameraYaw())) {
+        layers = layers.filter((layer) => layer.role !== 'falcon');
+      }
+    } else {
+      this.falconFlights?.clear();
+    }
+    const pose = playerImpactPose(
+      now - this.playerImpactAtMs,
+      player.dead || (this.reducedMotion()),
+    );
+
+    const opacity = !player.dead && (state.wave?.elapsedMs ?? 0) < this.playerCloakUntilMs ? 0.35 : 1;
+    for (const billboard of this.playerLayers.values()) billboard.object3d.visible = false;
+    for (let i = 0; i < layers.length; i++) {
+      const { role, asset, entry, dx, dy } = layers[i]!;
+      const frameData = asset.data.frames[entry[0]];
+      if (!frameData) continue;
+      let billboard = this.playerLayers.get(role);
+      if (!billboard) {
+        billboard = new SpriteBillboard(document.createElement('canvas'), 1);
+        this.scene.add(billboard.object3d);
+        this.playerLayers.set(role, billboard);
+      }
+      billboard.object3d.renderOrder = 3 + i;
+      billboard.object3d.name = role;
+      billboard.setTexture(asset.image);
+      billboard.setFrame(paperdollFrameRect(frameData, dx, dy));
+      placePaperdollBillboard(billboard.object3d, this.camera, player.x, ground, player.y, i);
+      billboard.object3d.scale.x *= pose.scaleX;
+      billboard.object3d.scale.y *= pose.scaleY;
+      billboard.object3d.rotateZ(pose.roll);
+      billboard.object3d.visible = true;
+      const material = billboard.object3d.material as THREE.MeshBasicMaterial;
+      material.color.setHex(pose.tint);
+      material.opacity = opacity;
+    }
+
+    this.petBillboard.object3d.visible = false;
+    const petPose = state.pet;
+    if (pet && petPose && !player.dead) {
+      const petAction = petPose.moving ? 'walk' : 'idle';
+      const petDirection = paperdollDirection(petPose.facingX, petPose.facingY, this.cameraYaw());
+      const petTick = paperdollAnimationFrame(pet.data, petAction, petDirection, now);
+      const petFrame = battleSpriteFrame(pet, petAction, petDirection, petTick);
+      if (petFrame) {
+        const { x, y } = petPose;
+        this.petBillboard.setTexture(pet.image);
+        this.petBillboard.setFrame(petFrame);
+        // 與怪物相同：先換影格再直立擺位，換影格會重設縮放。
+        placeUprightBillboard(this.petBillboard.object3d, this.camera, x,
+          (this.groundHeight(x, y) ?? ground) + 2, y, 0);
+        this.petBillboard.object3d.visible = true;
+      }
+    }
+  }
+
+  /** 釋放角色圖層。離場後完成的外觀載入會略過更新。 */
+  dispose(): void {
+    if (this.disposed) return;
+    this.disposed = true;
+    for (const billboard of this.playerLayers.values()) billboard.dispose();
+    this.playerLayers.clear();
+    this.petBillboard.dispose();
+    this.falconFlights?.clear();
+  }
+}
