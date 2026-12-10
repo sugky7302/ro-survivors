@@ -379,6 +379,10 @@ const WEAPON_LABEL_KEYS: Readonly<Record<string, string>> = {
       color: var(--ro-green);
     }
 
+    .tier:not(.open) span {
+      color: var(--ro-shortage);
+    }
+
     .talent {
       position: absolute;
       width: 42px;
@@ -545,11 +549,11 @@ const WEAPON_LABEL_KEYS: Readonly<Record<string, string>> = {
     }
 
     .wpn.off {
-      color: light-dark(#a0522d, #f2cb8d);
+      color: var(--ro-shortage);
     }
 
     .req {
-      color: light-dark(#a0522d, #f2cb8d);
+      color: var(--ro-shortage);
       font-size: var(--fs-xs);
       font-weight: 700;
     }

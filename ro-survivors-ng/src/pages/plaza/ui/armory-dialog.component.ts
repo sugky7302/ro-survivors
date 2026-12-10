@@ -37,6 +37,7 @@ export interface ArmoryPurchaseEvent {
     >
       <div class="armory-body">
         @if (weapons().length > 0) {
+          @let shortKafra = stash().kafra < price;
           <p class="armory-intro">
             {{
               'npc.armory.replacementOffer'
@@ -59,14 +60,17 @@ export interface ArmoryPurchaseEvent {
                   roButton
                   type="button"
                   class="armory-buy-btn"
-                  [disabled]="stash().kafra < price"
+                  [disabled]="shortKafra"
                   (click)="buy(weapon.id)"
                 >
-                  {{ price }} {{ 'npc.currency.kafra' | translate }}
+                  <span [class.ro-shortage]="shortKafra">{{ price }} {{ 'npc.currency.kafra' | translate }}</span>
                 </button>
               </div>
             }
           </div>
+          @if (shortKafra) {
+            <p class="ro-shortage" role="status">{{ 'npc.workshop.shortKafra' | translate }}</p>
+          }
         } @else {
           <p class="armory-intro">
             {{ 'npc.armory.noCompatibleWeapon' | translate: { who: character().name } }}

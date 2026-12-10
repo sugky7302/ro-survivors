@@ -82,6 +82,7 @@ nav[expeditionSide] { flex: 1; }
 .tk-tile b, .tk-tile small { display: block; }
 .tk-tile.on { border-color: var(--ro-blue-2); background: light-dark(#e5edff, var(--ro-panel-2)); }
 .tk-tile:disabled { opacity: .65; cursor: default; }
+.tk-tile:disabled:has(.ro-shortage) { opacity: 1; }
 .tk-upgrade { justify-content: space-between; }
 .tk-replay-list { flex-wrap: wrap; }
 @media (max-width: 720px) {

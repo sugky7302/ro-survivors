@@ -228,7 +228,14 @@ interface GainRow {
                 <h3 class="work-heading">{{ recipe.nameKey | translate }}</h3>
                 <p>{{ recipe.effectKey | translate }}</p>
                 <p class="work-muted">{{ (stash().runeCatalog?.includes(id) ? 'equipment.rune.discovered' : 'equipment.rune.undiscovered') | translate }}</p>
-                <p>{{ 'equipment.rune.craftFor' | translate: { fragments: recipe.fragments, zeny: recipe.zeny } }}</p>
+                <p>
+                  {{ 'equipment.sockets.fragments' | translate }}
+                  <b [class.ro-shortage]="(stash().runeFragments ?? 0) < recipe.fragments">{{ recipe.fragments }}</b>
+                  <span aria-hidden="true"> · </span>
+                  <b [class.ro-shortage]="(stash().zeny ?? 0) < recipe.zeny">
+                    {{ 'npc.workshop.zeny' | translate: { count: recipe.zeny } }}
+                  </b>
+                </p>
               </section>
             } @else if (gear && info) {
               @switch (activeTab()) {
@@ -240,20 +247,34 @@ interface GainRow {
                         @if (itemIcon(info.oreId); as url) { <img [src]="url" alt="" /> }
                         <div>
                           <strong>{{ oreName(info.oreId) }}</strong>
-                          <p class="work-muted" [class.work-danger]="info.oreOwned < (info.forge?.oreCount ?? 1)">
-                            {{ 'npc.blacksmith.layout.material' | translate: { need: info.forge?.oreCount ?? 1, owned: info.oreOwned } }}
+                          <p class="work-muted">
+                            {{ 'npc.workshop.needCount' | translate: { count: info.forge?.oreCount ?? 1 } }}
+                            <span aria-hidden="true"> · </span>
+                            <span [class.ro-shortage]="info.oreOwned < (info.forge?.oreCount ?? 1)">
+                              {{ 'npc.workshop.ownedCount' | translate: { count: info.oreOwned } }}
+                            </span>
                           </p>
                         </div>
                       </div>
                       <div class="cost-row">
                         <span class="work-muted">{{ 'npc.workshop.cost' | translate }}</span>
-                        <strong>{{ 'npc.workshop.zeny' | translate: { count: info.forge?.zeny ?? 0 } }}</strong>
+                        <strong [class.ro-shortage]="(stash().zeny ?? 0) < (info.forge?.zeny ?? 0)">
+                          {{ 'npc.workshop.zeny' | translate: { count: info.forge?.zeny ?? 0 } }}
+                        </strong>
                       </div>
                       @if (oreRecipe(); as recipe) {
                         <button type="button" roButton size="small" [disabled]="!canCraft() || saving()" (click)="onCraftClick(info.oreId)">
-                          {{ 'equipment.forge.craftOre' | translate:
-                            { ore: oreName(info.oreId), count: recipe.count, input: oreName(recipe.input), zeny: recipe.cost } }}
+                          {{ 'npc.workshop.craftOre' | translate: { name: oreName(info.oreId) } }}
                         </button>
+                        <p class="work-muted">
+                          <span [class.ro-shortage]="(stash().materials[recipe.input] ?? 0) < recipe.count">
+                            {{ oreName(recipe.input) }} ×{{ recipe.count }}
+                          </span>
+                          <span aria-hidden="true"> · </span>
+                          <span [class.ro-shortage]="(stash().zeny ?? 0) < recipe.cost">
+                            {{ 'npc.workshop.zeny' | translate: { count: recipe.cost } }}
+                          </span>
+                        </p>
                       }
                     </div>
 
@@ -322,19 +343,25 @@ interface GainRow {
                             <td>
                               @if (hasRoom) {
                                 <strong>{{ socketMaterial(offer) }} ×{{ offer.count }}</strong>
-                                <small>{{ 'equipment.sockets.owned' | translate: { count: offer.owned } }}</small>
+                                <small>
+                                  <span [class.ro-shortage]="offer.owned < offer.count">
+                                    {{ 'equipment.sockets.owned' | translate: { count: offer.owned } }}
+                                  </span>
+                                </small>
                               }
                             </td>
                             <td>
                               @if (hasRoom) {
-                                {{ 'npc.workshop.zeny' | translate: { count: offer.zeny } }}
+                                <span [class.ro-shortage]="(stash().zeny ?? 0) < offer.zeny">
+                                  {{ 'npc.workshop.zeny' | translate: { count: offer.zeny } }}
+                                </span>
                               }
                             </td>
                             <td>
                               <div class="socket-action">
                                 @if (hasRoom) {
                                   @if (socketShortage(offer); as shortage) {
-                                    <small class="work-danger">{{ shortage | translate }}</small>
+                                    <small><span class="ro-shortage">{{ shortage | translate }}</span></small>
                                   }
                                   <button type="button" roButton size="small"
                                     [attr.data-open-socket]="offer.kind" [disabled]="!offer.available || saving()"
@@ -404,7 +431,11 @@ interface GainRow {
                                     (click)="onForgeLock($index)">
                                     {{ (locked ? 'npc.blacksmith.layout.unlock' : 'npc.blacksmith.layout.lock') | translate }}
                                   </button>
-                                  <small class="work-muted">{{ 'npc.workshop.zeny' | translate: { count: locked ? 0 : lockCost } }}</small>
+                                  <small class="work-muted">
+                                    <span [class.ro-shortage]="!locked && (stash().zeny ?? 0) < lockCost">
+                                      {{ 'npc.workshop.zeny' | translate: { count: locked ? 0 : lockCost } }}
+                                    </span>
+                                  </small>
                                 </span>
                                 <span class="forge-action">
                                   <button type="button" roButton size="small" [attr.data-reroll-affix]="$index"
@@ -413,7 +444,11 @@ interface GainRow {
                                     (click)="rerollIndex.set($index)">
                                     {{ 'npc.blacksmith.layout.rerollSelect' | translate }}
                                   </button>
-                                  <small class="work-muted">{{ 'npc.workshop.zeny' | translate: { count: rerollCost(forge.quality) } }}</small>
+                                  <small class="work-muted">
+                                    <span [class.ro-shortage]="(stash().zeny ?? 0) < rerollCost(forge.quality)">
+                                      {{ 'npc.workshop.zeny' | translate: { count: rerollCost(forge.quality) } }}
+                                    </span>
+                                  </small>
                                 </span>
                               </div>
                             }
@@ -424,8 +459,11 @@ interface GainRow {
                         <h3 class="work-heading">{{ 'npc.blacksmith.layout.forgePreview' | translate }}</h3>
                         <p>{{ (sectionKey() + '.description') | translate }}</p>
                         @if (!forge.state.pending && !forge.state.reroll) {
-                          <p>{{ 'equipment.forge.craftQuota' | translate:
+                          <p [class.ro-shortage]="rerollsLeft(forge.state.rerollsUsed) === 0">{{ 'equipment.forge.craftQuota' | translate:
                             { rerolls: rerollsLeft(forge.state.rerollsUsed), locks: forge.state.locks?.length ?? 0 } }}</p>
+                          @if (forgeShortage(forge.quality); as shortage) {
+                            <p class="ro-shortage" role="status">{{ shortage | translate }}</p>
+                          }
                         }
                       </section>
                     </div>
@@ -440,9 +478,11 @@ interface GainRow {
       </div>
 
       <div roWindowFooter class="work-foot">
-        <p class="work-foot-note work-muted" role="status">
+        @let error = lastMessage();
+        @let shortage = footerHasShortage();
+        <p class="work-foot-note work-muted" role="status" [class.ro-shortage]="error ? !error.ok : shortage">
           <span aria-hidden="true">ⓘ</span>
-          <span [class.ref-warn]="activeTab() === 'refine' && preview()?.canBreak">
+          <span [class.ref-warn]="!error && !shortage && activeTab() === 'refine' && preview()?.canBreak">
             @if (lastMessage(); as message) {
               {{ message.text }}
             } @else if (activeTab() === 'refine' && preview(); as info) {
@@ -564,7 +604,7 @@ interface GainRow {
     .ref-ladder b { display: block; }
     .ref-ladder .done { background: light-dark(#e2f3e6, var(--ro-positive-panel)); }
     .ref-ladder .next { border-color: var(--ro-blue-2); }
-    .ref-ladder .risk, .work-danger, .ref-warn { color: light-dark(#a33325, var(--danger)); }
+    .ref-ladder .risk, .ref-warn { color: light-dark(#a33325, var(--danger)); }
 
     .socket-scroll { overflow-x: auto; border: 1px solid var(--ro-line); border-radius: 9px; }
     table { width: 100%; min-width: 480px; border-collapse: separate; border-spacing: 0; background: light-dark(#fdfdff, var(--ro-surface)); }
@@ -573,7 +613,6 @@ interface GainRow {
     tbody th { position: sticky; inset-inline-start: 0; background: light-dark(#fdfdff, var(--ro-surface)); }
     tbody :is(th, td) { border-top: 1px solid var(--ro-line); }
     td small { display: block; margin-top: 2px; color: var(--ro-muted); }
-    .socket-action .work-danger { color: light-dark(#a33325, var(--danger)); }
     .socket-action { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     .socket-action .ro-btn { margin: 0; white-space: nowrap; }
     .socket-full { color: light-dark(#21733e, var(--success)); white-space: nowrap; }
@@ -819,6 +858,28 @@ export class BlacksmithDialogComponent {
     if (materials && zeny) return 'npc.workshop.shortBoth';
     if (materials) return 'npc.workshop.shortMaterial';
     if (zeny) return 'npc.workshop.shortZeny';
+    return undefined;
+  }
+
+  /** 只在底部提示描述精煉或合成所缺的資源時標紅。 */
+  protected footerHasShortage(): boolean {
+    const stash = this.stash();
+    if (this.activeTab() === 'runes') {
+      const recipe = this.runeRecipes[this.selectedRune()];
+      return (stash.runeFragments ?? 0) < recipe.fragments || (stash.zeny ?? 0) < recipe.zeny;
+    }
+    const quote = this.activeTab() === 'refine' ? this.preview() : null;
+    return !!quote && (quote.oreOwned < (quote.forge?.oreCount ?? 1) || (stash.zeny ?? 0) < (quote.forge?.zeny ?? 0));
+  }
+
+  /** 預覽重擲所缺的資源。已付費的選詞視窗不呼叫此方法。 */
+  protected forgeShortage(quality: ForgeQuality): string | undefined {
+    const stash = this.stash();
+    const oreMissing = (stash.materials[FORGE_REROLL_ORE] ?? 0) < 1;
+    const zenyMissing = (stash.zeny ?? 0) < forgeRerollCost(quality);
+    if (oreMissing && zenyMissing) return 'npc.workshop.shortBoth';
+    if (oreMissing) return 'npc.workshop.shortMaterial';
+    if (zenyMissing) return 'npc.workshop.shortZeny';
     return undefined;
   }
 

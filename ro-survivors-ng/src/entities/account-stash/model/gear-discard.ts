@@ -12,7 +12,7 @@
  */
 
 import type { AccountStash, EquipmentReference, GearInstance } from './account-stash';
-import { removeGearSafely } from './account-stash';
+import { removeGearSafely, restoreGearCards } from './account-stash';
 
 /** 不能丟棄的原因代碼（介面用語言 key `equipment.discard.reason.<code>` 顯示）。 */
 export const GearDiscardBlock = {
@@ -81,7 +81,7 @@ export function checkGearDiscard(
     (gear.quality ?? 0) >= VALUABLE_QUALITY_INDEX || (gear.refine ?? 0) >= 1 || cards.length > 0 || jewels > 0;
 
   const wearer = gearWearer(uid, owner, others);
-  const reason = gear.safe
+  let reason: GearDiscardBlock | undefined = gear.safe
     ? GearDiscardBlock.Protected
     : wearer === 'self'
       ? GearDiscardBlock.Equipped
@@ -90,6 +90,7 @@ export function checkGearDiscard(
         : gear.owner && gear.owner !== owner.id
           ? GearDiscardBlock.AnotherOwner
           : undefined;
+  if (!reason && !restoreGearCards(stash.cards, gear.cards)) reason = GearDiscardBlock.CardOverflow;
 
   return { canDiscard: !reason, ...(reason ? { reason } : {}), valuable, cards, jewels };
 }

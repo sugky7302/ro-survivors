@@ -256,7 +256,7 @@ describe('鐵匠工作頁籤', () => {
     expect(root.querySelector('.cand.sel')?.getAttribute('data-uid')).toBe('work-shield');
     expect(root.querySelector<HTMLButtonElement>('[data-open-socket]')?.disabled).toBe(true);
     expect(root.querySelectorAll('[data-forge-sockets] th[scope="col"]')).toHaveLength(5);
-    expect(root.querySelector('[data-forge-sockets] .work-danger')?.textContent).toBeTruthy();
+    expect(root.querySelector('[data-forge-sockets] .socket-action .ro-shortage')?.textContent).toBeTruthy();
     expect(root.querySelector('[data-reroll-affix]')).toBeNull();
 
     tabs[3]!.click();

@@ -9,7 +9,7 @@
       <span id="shop-kafra" class="kafra">{{ points(current().stash.kafra) }}</span>
     </div>
     @if (current().error) {
-      <p role="alert">{{ current().error | translate }}</p>
+      <p class="ro-shortage" role="alert">{{ current().error | translate }}</p>
     }
     @if (confirmation(); as sale) {
       <div class="info-panel confirmation">
@@ -171,21 +171,24 @@
               }}</span>
               <div class="ore-buy">
                 @for (quantity of quantities; track quantity) {
+                  @let price = orePrice(ore.id) * quantity;
+                  @let shortKafra = current().stash.kafra < price;
                   <button
                     roButton
                     size="small"
                     type="button"
-                    [disabled]="current().stash.kafra < orePrice(ore.id) * quantity"
+                    [disabled]="shortKafra"
+                    [attr.aria-describedby]="shortKafra ? 'shop-short-kafra' : null"
                     [attr.aria-label]="
                       ('npc.trade.buy' | translate) +
                       ' ×' +
                       quantity +
                       ' · ' +
-                      points(orePrice(ore.id) * quantity)
+                      points(price)
                     "
                     (click)="buy(ore.id, quantity)"
                   >
-                    ×{{ quantity }} · {{ formatNum(orePrice(ore.id) * quantity) }}
+                    ×{{ quantity }} · <span [class.ro-shortage]="shortKafra">{{ formatNum(price) }}</span>
                   </button>
                 }
               </div>
@@ -193,6 +196,9 @@
           }
         </div>
         <div class="info-panel" role="status">
+          @if (hasUnaffordableOre()) {
+            <span id="shop-short-kafra" class="ro-shortage">{{ 'npc.workshop.shortKafra' | translate }}</span>
+          }
           @if (message()) {
             <span>{{ message() }}</span>
           } @else {

@@ -46,7 +46,8 @@
                   [disabled]="points().available < perk.cost[currentRank]"
                   (click)="buy(perk.id)"
                 >
-                  {{ 'achievement.chronicle.upgrade' | translate }} · {{ perk.cost[currentRank] }}
+                  {{ 'achievement.chronicle.upgrade' | translate }} ·
+                  <span [class.ro-shortage]="points().available < perk.cost[currentRank]">{{ perk.cost[currentRank] }}</span>
                 </button>
               } @else {
                 <span class="chr-maxed">{{ 'achievement.chronicle.maximo' | translate }}</span>

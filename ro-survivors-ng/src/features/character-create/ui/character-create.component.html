@@ -241,7 +241,8 @@
                   </button>
                   <small class="cc-stat-cost">
                     @if (stats()[stat] < statMax) {
-                      {{ 'character.create.statCost' | translate }} {{ statCost(stat) }}
+                      {{ 'character.create.statCost' | translate }}
+                      <span [class.ro-shortage]="!canRaise(stat)">{{ statCost(stat) }}</span>
                     } @else {
                       {{ 'character.create.statMax' | translate }}
                     }

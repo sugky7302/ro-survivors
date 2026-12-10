@@ -14,9 +14,11 @@ export interface DialogAction {
   readonly disabled?: boolean;
 }
 
+/** 一般對話框資料。warning 可在正文下說明未符合的操作條件。 */
 export interface DialogRequest {
   readonly title: string;
   readonly message?: string;
+  readonly warning?: string;
   readonly template?: TemplateRef<unknown>;
   readonly templateContext?: Record<string, unknown>;
   readonly actions: readonly DialogAction[];

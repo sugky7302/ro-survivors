@@ -32,9 +32,9 @@
 
         <section class="stg-sec tk-entry">
           @if (!eligible()) {
-            <p>{{ 'tower.keeper.onlyCharactersWithA2ndJobCanEnterTheTower' | translate }}</p>
+            <p class="ro-shortage">{{ 'tower.keeper.onlyCharactersWithA2ndJobCanEnterTheTower' | translate }}</p>
           } @else if (maxFloor() <= 0) {
-            <p>{{ 'tower.keeper.theTowerIsClosedToYouDefeatTheMvpOfStageWithT' | translate: { stage: (firstStage | translate) } }}</p>
+            <p class="ro-shortage">{{ 'tower.keeper.theTowerIsClosedToYouDefeatTheMvpOfStageWithT' | translate: { stage: (firstStage | translate) } }}</p>
           } @else {
             <div class="tk-floor-row">
               <label>
@@ -126,7 +126,9 @@
                   <small>{{ progress().ups[item.id] ?? 0 }}/{{ item.maximum }}</small>
                 </span>
                 @if (upgradeCost(item.id); as cost) {
-                  <small>{{ cost }} {{ 'tower.keeper.towerPoints' | translate }}</small>
+                  <small><span [class.ro-shortage]="cost > availablePoints()">
+                    {{ cost }} {{ 'tower.keeper.towerPoints' | translate }}
+                  </span></small>
                 } @else {
                   <small>{{ 'tower.keeper.maxed' | translate }}</small>
                 }
@@ -138,7 +140,10 @@
             <button type="button" roButton class="tk-reset"
               [disabled]="kafra() < resetCost || progress().spent <= 0" (click)="reset.emit()"
               [title]="'tower.keeper.allUpgradesGoBackToRank0AndYouGetTheSpentPoin' | translate">
-              {{ 'tower.keeper.resetUpgrades' | translate }} <b>{{ resetCost }}</b> {{ 'tower.keeper.kp' | translate }}
+              {{ 'tower.keeper.resetUpgrades' | translate }}
+              <b [class.ro-shortage]="progress().spent > 0 && kafra() < resetCost">
+                {{ resetCost }} {{ 'tower.keeper.kp' | translate }}
+              </b>
             </button>
           </div>
         </section>

@@ -185,3 +185,6 @@ html.touch body {
     scroll-behavior: auto !important;
   }
 }
+.ro-shortage {
+  color: var(--ro-shortage);
+}

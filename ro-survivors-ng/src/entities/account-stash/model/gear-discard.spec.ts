@@ -68,6 +68,16 @@ describe('裝備丟棄（使用者 2026-12-08）', () => {
     expect(discardGear(stash, 'cotton', owner).ok).toBe(true);
   });
 
+  it('退回的兩張同款卡片會超出上限時，預先回報卡片冊已滿', () => {
+    const stash = normalizeAccountStash({
+      inventory: [{ uid: 'g1', itemId: 2357, cards: [4001, 4001] }],
+      cards: { 4001: Number.MAX_SAFE_INTEGER - 1 },
+    });
+    expect(checkGearDiscard(stash, 'g1', owner)).toMatchObject({ canDiscard: false, reason: GearDiscardBlock.CardOverflow });
+    expect(discardGear(stash, 'g1', owner)).toEqual({ ok: false, reason: GearDiscardBlock.CardOverflow });
+    expect(stash.cards[4001]).toBe(Number.MAX_SAFE_INTEGER - 1);
+  });
+
   it('找不到裝備時回報 missing', () => {
     const stash = stashWith({ uid: 'g1', itemId: 2357 });
     expect(checkGearDiscard(stash, 'nope', owner).reason).toBe(GearDiscardBlock.Missing);

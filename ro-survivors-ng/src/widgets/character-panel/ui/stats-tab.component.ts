@@ -102,9 +102,14 @@ interface DerivedRowVm {
                     </button>
                     <!-- 原作：只要還沒到 STAT_MAXIMUM（99）就顯示下一點的花費；
                          「máx.」只在數值到 99 時出現（剩餘點數不足不是上限）。 -->
-                    <span class="prim-cost">{{
-                      row.value < statMax ? (('character.stats.cost' | translate) + ' ' + row.cost) : ('character.stats.max' | translate)
-                    }}</span>
+                    <span class="prim-cost">
+                      @if (row.value < statMax) {
+                        {{ 'character.stats.cost' | translate }}
+                        <span [class.ro-shortage]="row.cost > pointsLeft()">{{ row.cost }}</span>
+                      } @else {
+                        {{ 'character.stats.max' | translate }}
+                      }
+                    </span>
                   </div>
                 }
               </div>

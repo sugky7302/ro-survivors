@@ -27,11 +27,14 @@
           @if (card.label) { <small>{{ card.label | translate }}</small> }
           <p>{{ card.description }}</p>
           @if (card.hint; as hint) {
-            <small class="training-hint" [id]="card.title + '-hint'">{{ hint.text }}</small>
+            <small class="training-hint" [class.ro-shortage]="!card.owned || card.offer.blocked || (card.offer.price ?? 0) > zeny()"
+              [id]="card.title + '-hint'">{{ hint.text }}</small>
           }
         </div>
         <div class="training-actions">
-          <span>{{ card.offer.price === undefined ? ('pet.training.max' | translate) : ('pet.training.zeny' | translate: { n: amount(card.offer.price) }) }}</span>
+          <span [class.ro-shortage]="(card.offer.price ?? 0) > zeny()">
+            {{ card.offer.price === undefined ? ('pet.training.max' | translate) : ('pet.training.zeny' | translate: { n: amount(card.offer.price) }) }}
+          </span>
           <div>
             <button roButton type="button" size="small"
               [attr.aria-label]="'pet.training.minus' | translate: { name: (card.title | translate) }"

@@ -679,6 +679,7 @@ export class CharacterPanelComponent {
     });
   }
 
+  /** 確認專精重置。點數不足時顯示費用、餘額及不足原因。 */
   async onResetSpec(): Promise<void> {
     const before = this.character();
     const job = this.talentJob();
@@ -689,7 +690,8 @@ export class CharacterPanelComponent {
     if (args.kafra < args.price) {
       await this.overlay.openDialog({
         title: this.i18n.translate(title),
-        message: `${this.i18n.translate(message, args)}\n${this.i18n.translate('character.panel.youDoNotHaveEnoughKafra')}`,
+        message: this.i18n.translate(message, args),
+        warning: this.i18n.translate('character.panel.youDoNotHaveEnoughKafra'),
         actions: [{ id: 'close', label: this.i18n.translate('global.close') }],
       });
       return;

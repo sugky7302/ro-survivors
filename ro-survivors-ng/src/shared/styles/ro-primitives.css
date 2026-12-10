@@ -168,6 +168,14 @@
   filter: grayscale(0.6);
 }
 
+.ro-btn:disabled:has(> .ro-shortage) {
+  opacity: 1;
+  background: var(--ro-panel-2);
+  color: var(--ro-muted);
+  box-shadow: none;
+  text-shadow: none;
+}
+
 .btn-row {
   display: flex;
   flex-wrap: wrap;

@@ -168,7 +168,7 @@ interface PresetSlotCardVm {
         @if (warnings().length > 0) {
           <div class="info-panel ps-note" role="status">
             @for (warn of warnings(); track $index) {
-              <div>{{ warn.key | translate: warn.args }}</div>
+              <div class="ro-shortage">{{ warn.key | translate: warn.args }}</div>
             }
           </div>
         }

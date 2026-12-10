@@ -11,7 +11,12 @@
     "missingZeny": "Faltan {count} Zeny",
     "shortBoth": "Faltan materiales y Zeny",
     "shortMaterial": "Faltan materiales",
-    "shortZeny": "Falta Zeny"
+    "shortZeny": "Falta Zeny",
+    "needCount": "Necesitas {count}",
+    "ownedCount": "Tienes {count}",
+    "shortKafra": "Faltan puntos Kafra",
+    "craftOre": "Crear {name}",
+    "shortDust": "Falta polvo de gema"
   },
   "blacksmith": {
     "layout": {
@@ -143,7 +148,7 @@
       "topaz": "Topacio"
     },
     "craft": "Craftear",
-    "gemDust": "Gem dust",
+    "gemDust": "Polvo de gema",
     "highRarityWarning": "Hay gemas épicas o legendarias entre las marcadas.",
     "job": {
       "acolyte": "acolyte",

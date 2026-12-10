@@ -11,7 +11,12 @@
     "missingZeny": "Faltam {count} Zeny",
     "shortBoth": "Faltam materiais e Zeny",
     "shortMaterial": "Faltam materiais",
-    "shortZeny": "Zeny insuficiente"
+    "shortZeny": "Zeny insuficiente",
+    "needCount": "Precisa de {count}",
+    "ownedCount": "Tem {count}",
+    "shortKafra": "Pontos Kafra insuficientes",
+    "craftOre": "Fabricar {name}",
+    "shortDust": "Pó de gema insuficiente"
   },
   "blacksmith": {
     "layout": {

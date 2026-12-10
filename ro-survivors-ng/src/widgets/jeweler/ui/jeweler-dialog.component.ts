@@ -233,7 +233,9 @@ interface PendingSocketRemoval {
                     } @empty {
                       <div class="work-box jw-stock-empty">
                         <img src="assets/icons/gd_kafracontract.png" alt="" />
-                        <p>{{ (forgeHole()?.value === null ? 'equipment.sockets.noCompatible' : 'npc.jeweler.layout.chooseEmpty') | translate }}</p>
+                        <p [class.ro-shortage]="emptyHole?.value === null">
+                          {{ (emptyHole?.value === null ? 'equipment.sockets.noCompatible' : 'npc.jeweler.layout.chooseEmpty') | translate }}
+                        </p>
                       </div>
                     }
                   </div>
@@ -260,7 +262,7 @@ interface PendingSocketRemoval {
                       @for (entry of recipePreviews(); track entry.word.id) {
                         <p>
                           <strong>{{ entry.word.nameKey | translate }}</strong>
-                          <span> · {{ 'equipment.rune.missing' | translate: { runes: entry.missing.join(' → ') } }}</span>
+                          <span class="ro-shortage"> · {{ 'equipment.rune.missing' | translate: { runes: entry.missing.join(' → ') } }}</span>
                         </p>
                       } @empty {
                         <p class="work-muted">{{ 'npc.jeweler.layout.noRuneWord' | translate }}</p>
@@ -323,7 +325,7 @@ interface PendingSocketRemoval {
                     } @empty {
                       <div class="work-box jw-stock-empty">
                         <img src="assets/icons/gd_kafracontract.png" alt="" />
-                        <p>{{ 'equipment.sockets.noCompatible' | translate }}</p>
+                        <p class="ro-shortage">{{ 'equipment.sockets.noCompatible' | translate }}</p>
                       </div>
                     }
                   </div>
@@ -401,9 +403,9 @@ interface PendingSocketRemoval {
             </div>
 
             <div class="cost-box">
-              <span>{{ 'npc.jeweler.gemDust' | translate }}: <b>{{ craftDustCost }}</b></span>
+              <span>{{ 'npc.jeweler.gemDust' | translate }}: <b [class.ro-shortage]="(stash().dust ?? 0) < craftDustCost">{{ craftDustCost }}</b></span>
               <span>·</span>
-              <span>{{ 'npc.currency.kafra' | translate }}: <b>{{ craftKafraCost }}</b></span>
+              <span>{{ 'npc.currency.kafra' | translate }}: <b [class.ro-shortage]="stash().kafra < craftKafraCost">{{ craftKafraCost }}</b></span>
             </div>
 
             @if (lastCraftedKey(); as crafted) {
@@ -462,7 +464,8 @@ interface PendingSocketRemoval {
       <div roWindowFooter class="work-foot">
         @if (activeTab() === 'set') {
           @let gear = selectedGear();
-          <p class="work-foot-note work-muted" role="status">
+          @let shortZeny = (stash().zeny ?? 0) < removalCost();
+          <p class="work-foot-note work-muted" role="status" [class.ro-shortage]="!!gear?.forge && shortZeny">
             <span aria-hidden="true">ⓘ</span>
             @if (gear && gear.forge === undefined && currentHoleKey()) {
               {{ 'npc.jeweler.layout.legacyRemoval' | translate }}
@@ -483,7 +486,7 @@ interface PendingSocketRemoval {
             <button type="button" roButton variant="primary" data-forge-remove
               [disabled]="!gear || markedHoles().length === 0 || (stash().zeny ?? 0) < removalCost()"
               (click)="gear && confirmRemoval(confirmation, gear)">
-              {{ 'equipment.sockets.removeFor' | translate: { zeny: removalCost() } }}
+              <span [class.ro-shortage]="shortZeny">{{ 'equipment.sockets.removeFor' | translate: { zeny: removalCost() } }}</span>
             </button>
           }
           <dialog #confirmation class="socket-confirmation" aria-labelledby="socket-confirm-title"
@@ -499,6 +502,17 @@ interface PendingSocketRemoval {
           <span class="dust-preview">+{{ breakDustPreview() }} {{ 'npc.jeweler.gemDust' | translate }}</span>
         }
         @if (activeTab() === 'craft') {
+          @if ((stash().dust ?? 0) < craftDustCost || stash().kafra < craftKafraCost) {
+            <p class="work-foot-note ro-shortage" role="status">
+              <span aria-hidden="true">ⓘ</span>
+              @if ((stash().dust ?? 0) < craftDustCost) {
+                <span>{{ 'npc.workshop.shortDust' | translate }}</span>
+              }
+              @if (stash().kafra < craftKafraCost) {
+                <span>{{ 'npc.workshop.shortKafra' | translate }}</span>
+              }
+            </p>
+          }
           <button
             type="button"
             roButton

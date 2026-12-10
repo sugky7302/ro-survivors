@@ -84,7 +84,8 @@ import { RoButtonDirective } from '@shared/ui';
             data-testid="reset-specialization"
             (click)="resetSpec.emit()"
           >
-            {{ 'talent.specialization.reset' | translate }} ({{ specResetCost }} Kafra)
+            {{ 'talent.specialization.reset' | translate }}
+            <span [class.ro-shortage]="stash().kafra < specResetCost">({{ specResetCost }} Kafra)</span>
           </button>
         }
         <button

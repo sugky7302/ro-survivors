@@ -86,6 +86,11 @@ export class NpcShopComponent {
   protected readonly categories = categories;
   protected readonly ores = SHOP_ORES;
   protected readonly quantities = [1, 10] as const;
+
+  protected readonly hasUnaffordableOre = computed(() =>
+    this.ores.some((ore) => this.quantities.some((quantity) =>
+      this.current().stash.kafra < this.orePrice(ore.id) * quantity)),
+  );
   protected readonly qualities = RARITIES;
   protected readonly tabs = computed(() => [
     { id: 'sell', label: this.translate.transform('npc.shop.sell') },

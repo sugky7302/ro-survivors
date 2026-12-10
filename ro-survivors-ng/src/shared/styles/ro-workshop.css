@@ -209,6 +209,7 @@
   text-shadow: none;
 }
 .work-foot-note { display: flex; align-items: baseline; gap: 8px; }
+.work-foot-note.ro-shortage { color: var(--ro-shortage); }
 
 .work-box,
 .work-disclosure {

@@ -272,7 +272,7 @@ import { getSkill } from '@entities/skill';
               </button>
             </div>
             @if (discardBlockKey(gear); as reason) {
-              <p class="discard-reason" data-discard-reason>{{ reason | translate }}</p>
+              <p class="discard-reason ro-shortage" data-discard-reason>{{ reason | translate }}</p>
             }
           </ro-detail-footer>
         } @else {

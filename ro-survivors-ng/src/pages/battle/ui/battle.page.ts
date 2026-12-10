@@ -414,7 +414,7 @@ export function bindBattleSceneTranslator(
         max-inline-size: 100%;
         padding-block: 4px;
         padding-inline: clamp(12px, 4vw, 36px);
-        color: light-dark(#283e78, var(--ro-blue-3));
+        color: var(--ro-shortage);
         background: linear-gradient(90deg, transparent, light-dark(#f8f9fd, var(--ro-surface)) 12%, light-dark(#f8f9fd, var(--ro-surface)) 88%, transparent);
         font-size: var(--fs-2xl);
         font-weight: 800;

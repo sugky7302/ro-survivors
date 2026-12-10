@@ -11,7 +11,12 @@
     "missingZeny": "Zeny 不足，還差 {count} Zeny",
     "shortBoth": "材料與 Zeny 不足",
     "shortMaterial": "材料不足",
-    "shortZeny": "Zeny 不足"
+    "shortZeny": "Zeny 不足",
+    "needCount": "需要 {count} 個",
+    "ownedCount": "持有 {count} 個",
+    "shortKafra": "卡普拉點數不足",
+    "craftOre": "合成 {name}",
+    "shortDust": "寶石粉不足"
   },
   "blacksmith": {
     "layout": {

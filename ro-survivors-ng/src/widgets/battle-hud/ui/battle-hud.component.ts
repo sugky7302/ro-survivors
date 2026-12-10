@@ -82,7 +82,11 @@ const MAX_BOSS_ROWS = 6;
                 }
                 <span id="zeny-text">{{ numberText(view().zeny ?? 0) }} z</span>
                 @if (view().chestCost != null) {
-                  <small id="chest-cost">{{ 'hud.display.chestNZ' | translate: { n: view().chestCost! } }}</small>
+                  <small id="chest-cost">
+                    <span [class.ro-shortage]="view().zeny != null && view().zeny! < view().chestCost!">
+                      {{ 'hud.display.chestNZ' | translate: { n: view().chestCost! } }}
+                    </span>
+                  </small>
                 }
               </span>
             </div>

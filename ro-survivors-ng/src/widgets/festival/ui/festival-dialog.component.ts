@@ -197,7 +197,7 @@ interface FestivalRevealSlot {
                       }
                       <div>
                         <b>{{ ballNameKeys[idx] | translate }}</b>
-                        <div class="muted">×{{ balances().balls[idx] }}</div>
+                        <div class="muted"><span [class.ro-shortage]="balances().balls[idx] < 1">×{{ balances().balls[idx] }}</span></div>
                       </div>
                     </div>
                     <div class="ball-actions">
@@ -219,7 +219,7 @@ interface FestivalRevealSlot {
                         [disabled]="balances().balls[idx] < 2"
                         (click)="onRoll(idx, multiRollCount(idx))"
                       >
-                        ×{{ multiRollLabel(idx) }}
+                        <span [class.ro-shortage]="balances().balls[idx] < 2">×{{ multiRollLabel(idx) }}</span>
                       </button>
                     </div>
                   </div>
@@ -292,10 +292,12 @@ interface FestivalRevealSlot {
                         <img [src]="ico" alt="" />
                       }
                       <div>
-                        <b>{{ 'festival.event.nFragments' | translate: { n: incenseCosts[idx] } }}</b>
+                        <b [class.ro-shortage]="maxCraftable(idx) < 1">{{ 'festival.event.nFragments' | translate: { n: incenseCosts[idx] } }}</b>
                         <div class="muted">
                           {{ ballNameKeys[idx] | translate }} ·
-                          {{ 'festival.event.youHaveN' | translate: { n: balances().fragments[idx] } }}
+                          <span [class.ro-shortage]="maxCraftable(idx) < 1">
+                            {{ 'festival.event.youHaveN' | translate: { n: balances().fragments[idx] } }}
+                          </span>
                         </div>
                       </div>
                     </div>
@@ -318,7 +320,7 @@ interface FestivalRevealSlot {
                         [disabled]="maxCraftable(idx) < 2"
                         (click)="onCraftIncense(idx, maxCraftable(idx))"
                       >
-                        ×{{ Math.max(2, maxCraftable(idx)) }}
+                        <span [class.ro-shortage]="maxCraftable(idx) < 2">×{{ Math.max(2, maxCraftable(idx)) }}</span>
                       </button>
                     </div>
                   </div>
@@ -356,7 +358,7 @@ interface FestivalRevealSlot {
           @if (itemIcon(incenseId); as ico) {
             <img [src]="ico" alt="" />
           }
-          <span>{{ 'festival.event.lightIncense' | translate }} <b>{{ balances().incense }}</b></span>
+          <span>{{ 'festival.event.lightIncense' | translate }} <b [class.ro-shortage]="balances().incense <= 0">{{ balances().incense }}</b></span>
         </label>
         <button
           type="button"

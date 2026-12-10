@@ -28,7 +28,7 @@
   font-size: var(--fs-xs);
 }
 .req-chip.ok { background: light-dark(#e4f3e8, var(--ro-positive-panel)); }
-.req-chip.bad { background: light-dark(#faeae7, var(--ro-warm-panel)); color: light-dark(#8e3028, var(--danger)); }
+.req-chip.bad { background: light-dark(#faeae7, var(--ro-warm-panel)); color: var(--ro-shortage); }
 .stg-monster-tooltip {
   position: fixed;
   z-index: 100;

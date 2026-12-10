@@ -19,7 +19,7 @@
                 >{{ item(pet.acc ?? 0) }}
                 <small>· {{ name(pet.id) }}</small></b
               >
-              <small>{{ accessoryHint(pet.id) }}</small>
+              <small><span [class.ro-shortage]="!bought && accessoryLocked(pet.id)">{{ accessoryHint(pet.id) }}</span></small>
             </div>
             @if (bought) {
               <span class="chr-maxed">{{ 'npc.trade.bought' | translate }}</span>
@@ -34,7 +34,7 @@
                 [disabled]="!canBuy(pet.id)"
                 (click)="buy(pet)"
               >
-                {{ 'npc.trade.buy' | translate }} · {{ price }}
+                {{ 'npc.trade.buy' | translate }} · <span [class.ro-shortage]="!canBuy(pet.id)">{{ price }}</span>
               </button>
             }
           </div>
@@ -46,7 +46,7 @@
             <span class="pk-icon"><ro-pet-preview [sprite]="pet.id + '_pet'" [size]="30" /></span>
             <div class="chr-info">
               <b>{{ name(pet.from ?? '') }} → {{ name(pet.id) }}</b>
-              <small>{{ evolutionHint(pet) }}</small>
+              <small><span [class.ro-shortage]="!hasPet && !canEvolve(pet.id)">{{ evolutionHint(pet) }}</span></small>
             </div>
             @if (hasPet) {
               <span class="chr-maxed">{{ 'pet.keeper.obtained' | translate }}</span>

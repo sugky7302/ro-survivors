@@ -145,6 +145,20 @@ export type GearRemovalResult =
   | { readonly ok: true; readonly stash: AccountStash; readonly equipment: readonly EquipmentReference[] }
   | { readonly ok: false; readonly reason: 'missing' | 'protected' | 'another-owner' | 'equipped-by-other' | 'card-overflow' };
 
+/** 計算裝備上的卡片退回卡片冊後的數量。任何一疊超過可儲存上限時回傳 undefined。 */
+export function restoreGearCards(cards: AccountStash['cards'], sockets: GearInstance['cards']): AccountStash['cards'] | undefined {
+  if (!sockets.some(Boolean)) return cards;
+  const restored = { ...cards };
+  for (const id of sockets) {
+    if (!id) continue;
+    const count = (restored[id] ?? 0) + 1;
+    if (!isCount(count)) return undefined;
+    restored[id] = count;
+  }
+  return restored;
+}
+
+/** 移除裝備並退回卡片。若卡片冊無法容納，保留原倉庫與穿戴狀態。 */
 export function removeGearSafely(
   stash: AccountStash,
   uid: string,
@@ -158,13 +172,8 @@ export function removeGearSafely(
   if (equipment.some((item) => item.id !== characterId && Object.values(item.equipped).includes(uid))) {
     return { ok: false, reason: 'equipped-by-other' };
   }
-  const cards = { ...stash.cards };
-  for (const id of gear.cards) {
-    if (!id) continue;
-    const count = (cards[id] ?? 0) + 1;
-    if (!isCount(count)) return { ok: false, reason: 'card-overflow' };
-    cards[id] = count;
-  }
+  const cards = restoreGearCards(stash.cards, gear.cards);
+  if (!cards) return { ok: false, reason: 'card-overflow' };
   return {
     ok: true,
     stash: { ...stash, cards, inventory: stash.inventory.filter((item) => item.uid !== uid) },

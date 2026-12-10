@@ -39,6 +39,11 @@ import { layoutRoPointTooltip, layoutRoTooltip } from './tooltip-placement';
           @if (active.request.message) {
             <p class="dialog-message">{{ active.request.message }}</p>
           }
+          @if (active.request.warning) {
+            <p class="dialog-message ro-shortage" role="status">
+              <span aria-hidden="true">ⓘ</span> {{ active.request.warning }}
+            </p>
+          }
           @if (active.request.template) {
             <ng-container
               [ngTemplateOutlet]="active.request.template"
