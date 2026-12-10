@@ -9,36 +9,43 @@ const THUNDER = { fx: 'str_lightning', sound: 'ef_thunderstorm', volume: 0.3, li
 const HAMMER = { sound: 'hammerfall', volume: 0.3, limit: 3 } as const;
 const BASH = { sound: 'ef_bash', volume: 0.4, limit: 3, shake: { durationMs: 150, magnitude: 3 } } as const;
 
-function direction(from: Point, to: Point): number {
+/** 計算哥布林招式由起點指向目標的方向。 */
+export function goblinDirection(from: Point, to: Point): number {
   return Math.atan2(to.y - from.y, to.x - from.x);
 }
 
-function wrap(angle: number): number {
+/** 將角差限制於正負半圈，供安全缺口判定。 */
+export function wrapGoblinAngle(angle: number): number {
   return Math.atan2(Math.sin(angle), Math.cos(angle));
 }
 
+/** 沿指向角度取得固定距離的落點。 */
 export function offset(point: Point, angle: number, distance: number): Point {
   return { x: point.x + Math.cos(angle) * distance, y: point.y + Math.sin(angle) * distance };
 }
 
-function interpolate(from: Point, to: Point, progress: number): Point {
+/** 依投射物飛行進度取得目前位置。 */
+export function interpolateGoblinPoint(from: Point, to: Point, progress: number): Point {
   return { x: from.x + (to.x - from.x) * progress, y: from.y + (to.y - from.y) * progress };
 }
 
+/** 建立招式共用的圓形區域。 */
 export function circle(point: Point, radius: number): Extract<BattleBossArea, { kind: 'circle' }> {
   return { kind: 'circle', ...point, radius };
 }
 
+/** 建立招式共用的直線區域。 */
 export function line(point: Point, angle: number, length: number, width: number): Extract<BattleBossArea, { kind: 'line' }> {
   return { kind: 'line', ...point, angle, radius: length, width };
 }
 
-function segment(from: Point, to: Point, width: number): ReturnType<typeof line> {
-  return line(from, direction(from, to), Math.hypot(to.x - from.x, to.y - from.y), width);
+/** 以線段兩端的原始距離及方向建立警示。 */
+export function goblinSegment(from: Point, to: Point, width: number): ReturnType<typeof line> {
+  return line(from, goblinDirection(from, to), Math.hypot(to.x - from.x, to.y - from.y), width);
 }
 
 /** 動態槍尖與包圍線段使用原作的端點距離。 */
-function touchesLine(area: ReturnType<typeof line>, point: Point): boolean {
+export function touchesGoblinLine(area: ReturnType<typeof line>, point: Point): boolean {
   const dx = point.x - area.x;
   const dy = point.y - area.y;
   const projected = dx * Math.cos(area.angle) + dy * Math.sin(area.angle);
@@ -46,19 +53,22 @@ function touchesLine(area: ReturnType<typeof line>, point: Point): boolean {
   return Math.hypot(point.x - nearest.x, point.y - nearest.y) < area.width / 2 + 10;
 }
 
-function thunder(cast: BossCast, point: Point, radius: number, audible = true): void {
+/** 播放哥布林的雷擊地面效果及音效。 */
+export function goblinThunder(cast: Pick<BossCast, 'areaEffect' | 'effect'>, point: Point, radius: number, audible = true): void {
   cast.areaEffect(circle(point, radius), 'thunder');
   cast.effect(point, radius, audible ? THUNDER : { fx: THUNDER.fx });
 }
 
-function tridentImpact(cast: BossCast, point: Point, radius: number, durationMs = 220, magnitude = 5): void {
+/** 在落點播放盾兵煙霧、音效及震動。 */
+export function goblinTridentImpact(cast: Pick<BossCast, 'areaEffect' | 'effect'>, point: Point, radius: number, durationMs = 220, magnitude = 5): void {
   cast.areaEffect(circle(point, radius), 'guards');
   cast.effect(point, radius, {
     fx: 'fx_smoke', ...HAMMER, volume: 0.4, shake: { durationMs, magnitude },
   });
 }
 
-function shaman(cast: BossCast, point: Point, radius: number, audible: boolean): void {
+/** 在第三階落點播放巫術效果，前導落點另有聲音。 */
+export function goblinShamanImpact(cast: Pick<BossCast, 'areaEffect' | 'effect'>, point: Point, radius: number, audible: boolean): void {
   cast.areaEffect(circle(point, radius), 'shaman');
   if (audible) cast.effect(point, radius, {
     sound: 'ef_soulstrike', volume: 0.4, limit: 3,
@@ -69,7 +79,7 @@ function shaman(cast: BossCast, point: Point, radius: number, audible: boolean):
 /** IF。蓄力後，槍身繞頭目轉一圈，整圈只命中一次。 */
 export const spinningSpear: Factory = (cast) => {
   const origin = cast.origin();
-  const start = direction(origin, cast.aim());
+  const start = goblinDirection(origin, cast.aim());
   const sign = cast.rng() < 0.5 ? -1 : 1;
   const trace = cast.trace('spear');
   const ring = { kind: 'ring', ...origin, radius: 250, innerRadius: 235 } as const;
@@ -83,7 +93,7 @@ export const spinningSpear: Factory = (cast) => {
       const spear = line(origin, angle, 250, 40);
       const player = cast.liveAim();
       trace(elapsed < 1300 ? [ring, spear] : []);
-      if (hit || !player || !touchesLine(spear, player)) return;
+      if (hit || !player || !touchesGoblinLine(spear, player)) return;
       hit = true;
       cast.hit(circle(player, 1), 2.4);
       cast.effect(player, 34, { fx: 'str_windhit2', ...HAMMER, volume: 0.35, shake: { durationMs: 200, magnitude: 4 } });
@@ -96,7 +106,7 @@ export const spinningSpear: Factory = (cast) => {
 export const goblinHook: Factory = (cast) => {
   const origin = cast.origin();
   const aim = cast.aim();
-  const ray = line(origin, direction(origin, aim), 520, 46);
+  const ray = line(origin, goblinDirection(origin, aim), 520, 46);
   cast.face(aim);
   cast.warn(ray, 750, 0.8, HAMMER, () => cast.attack(), undefined, () => {
     const trace = cast.trace('spear');
@@ -110,13 +120,13 @@ export const goblinHook: Factory = (cast) => {
       if (player) {
         const distance = Math.hypot(boss.x - player.x, boss.y - player.y);
         const travel = Math.min(distance - 60, distance * dt / (450 - elapsed + dt));
-        if (travel > 0) cast.movePlayer(offset(player, direction(player, boss), travel));
+        if (travel > 0) cast.movePlayer(offset(player, goblinDirection(player, boss), travel));
       }
-      trace(player && elapsed < 450 ? [segment(boss, player, 7)] : []);
+      trace(player && elapsed < 450 ? [goblinSegment(boss, player, 7)] : []);
       if (elapsed !== 450 || !player) return;
       cast.warn(circle(boss, 150), 750, 2.6, undefined, () => {
         cast.attack();
-        tridentImpact(cast, boss, 150);
+        goblinTridentImpact(cast, boss, 150);
       });
     });
   });
@@ -135,7 +145,7 @@ export const captureNet: Factory = (cast) => {
   cast.during(950, (elapsed) => {
     const ratio = elapsed / 950;
     cast.blades(elapsed < 950 ? [{
-      ...interpolate(origin, aim, ratio), angle: startingAngle + ratio * spin,
+      ...interpolateGoblinPoint(origin, aim, ratio), angle: startingAngle + ratio * spin,
       elevation: 50 * (1 - ratio) + Math.sin(Math.PI * ratio) * 120, radius: 24 + ratio * 36,
     }] : []);
   });
@@ -144,7 +154,7 @@ export const captureNet: Factory = (cast) => {
     cast.effect(aim, 95, { fx: 'fx_smoke', shake: { durationMs: 100, magnitude: 2 } });
     trace([circle(aim, 95)]);
     cast.at(1300, () => trace([]));
-    jumpTo(cast, aim, 115, 1550, 2.6, undefined, () => tridentImpact(cast, aim, 115));
+    jumpTo(cast, aim, 115, 1550, 2.6, undefined, () => goblinTridentImpact(cast, aim, 115));
   }, undefined, () => cast.slowPlayer(0.85, 1300));
   return 2850;
 };
@@ -155,7 +165,7 @@ export const spearThrow: Factory = (cast) => {
   for (let index = 0; index < 3; index++) cast.at(index * 450, () => {
     const from = cast.origin();
     const aim = cast.aim();
-    const angle = direction(from, aim);
+    const angle = goblinDirection(from, aim);
     cast.face(aim);
     cast.attack();
     cast.effect(from, 75, { ...HAMMER, volume: 0.25 });
@@ -167,7 +177,7 @@ export const spearThrow: Factory = (cast) => {
       const ratio = Math.min(1, elapsed / 750);
       if (elapsed >= 2600) spears.delete(index);
       else spears.set(index, {
-        ...interpolate(from, aim, ratio), angle,
+        ...interpolateGoblinPoint(from, aim, ratio), angle,
         elevation: 60 * (1 - ratio) + Math.sin(Math.PI * ratio) * 110, radius: 21,
       });
       cast.blades([...spears.values()]);
@@ -179,19 +189,19 @@ export const spearThrow: Factory = (cast) => {
 export const lightningTrident: Factory = (cast) => {
   const origin = cast.origin();
   const aim = cast.aim();
-  const angle = direction(origin, aim);
+  const angle = goblinDirection(origin, aim);
   cast.face(aim);
   cast.warn(line(origin, angle, 500, 54), 850, 2.2, undefined, () => {
     cast.attack();
     let from = offset(origin, angle, 500);
-    thunder(cast, from, 40, false);
+    goblinThunder(cast, from, 40, false);
     cast.effect(from, 40, { ...THUNDER, volume: 0.35, limit: 3 });
     for (let index = 0; index < 3; index++) cast.at(index * 450, () => {
       const target = cast.aim();
       const length = Math.min(150, Math.hypot(target.x - from.x, target.y - from.y));
-      from = offset(from, direction(from, target), length);
+      from = offset(from, goblinDirection(from, target), length);
       const point = from;
-      cast.warn(circle(point, 80), 600, 1.8, undefined, () => thunder(cast, point, 80, index === 0));
+      cast.warn(circle(point, 80), 600, 1.8, undefined, () => goblinThunder(cast, point, 80, index === 0));
     });
   });
   return 2650;
@@ -201,7 +211,7 @@ export const lightningTrident: Factory = (cast) => {
 export const spinningTrident: Factory = (cast) => {
   const origin = cast.origin();
   const aim = cast.aim();
-  const landing = offset(aim, direction(origin, aim), -60);
+  const landing = offset(aim, goblinDirection(origin, aim), -60);
   const sign = cast.rng() < 0.5 ? -1 : 1;
   const initial = cast.rng() * TAU;
   const trace = cast.trace('thunder');
@@ -210,11 +220,11 @@ export const spinningTrident: Factory = (cast) => {
   cast.effect(origin, 40, HAMMER);
   cast.during(520, (elapsed) => {
     const ratio = elapsed / 520;
-    cast.blades([{ ...interpolate(origin, landing, ratio), angle: sign * (1 - ratio) * 4.2, radius: 35,
+    cast.blades([{ ...interpolateGoblinPoint(origin, landing, ratio), angle: sign * (1 - ratio) * 4.2, radius: 35,
       elevation: 70 * (1 - ratio) + Math.sin(Math.PI * ratio) * 90 }]);
   });
   cast.at(520, () => {
-    thunder(cast, landing, 50);
+    goblinThunder(cast, landing, 50);
     cast.effect(landing, 80, { ...THUNDER, volume: 0.35, limit: 3, shake: { durationMs: 200, magnitude: 5 } });
     let nextHitAt = 1000;
     cast.during(4680, (elapsed) => {
@@ -227,7 +237,7 @@ export const spinningTrident: Factory = (cast) => {
       if (!player || !arms.some((arm) => isInsideBossArea(arm, player.x, player.y))) return;
       nextHitAt = elapsed + 500;
       cast.hit(circle(player, 1), 1.6);
-      thunder(cast, player, 30, false);
+      goblinThunder(cast, player, 30, false);
     });
   });
   return 5120;
@@ -267,34 +277,34 @@ export const royalSiege: Factory = (cast) => {
     const radius = 65 / (2 * size);
     const border = corners.flatMap((from, side) => {
       const to = corners[(side + 1) % 4];
-      if (side !== gapSide) return [segment(from, to, 44)];
+      if (side !== gapSide) return [goblinSegment(from, to, 44)];
       const first = Math.max(0, gapCenter - radius);
       const second = Math.min(1, gapCenter + radius);
       return [
-        first > 0.001 ? segment(from, interpolate(from, to, first), 44) : undefined,
-        second < 0.999 ? segment(interpolate(from, to, second), to, 44) : undefined,
+        first > 0.001 ? goblinSegment(from, interpolateGoblinPoint(from, to, first), 44) : undefined,
+        second < 0.999 ? goblinSegment(interpolateGoblinPoint(from, to, second), to, 44) : undefined,
       ].filter((part): part is ReturnType<typeof line> => part !== undefined);
     });
     trace(elapsed < 3820 ? border : []);
     const aim = cast.liveAim();
-    if (hit || elapsed < 900 || ratio >= 1 || !aim || !border.some((part) => touchesLine(part, aim))) return;
+    if (hit || elapsed < 900 || ratio >= 1 || !aim || !border.some((part) => touchesGoblinLine(part, aim))) return;
     hit = true;
     cast.hit(circle(aim, 1), 2.4);
     cast.effect(aim, 44, { fx: 'str_dkhit', shake: { durationMs: 150, magnitude: 3 } });
   });
-  cast.at(3400, () => tridentImpact(cast, center, 150, 200, 4));
+  cast.at(3400, () => goblinTridentImpact(cast, center, 150, 200, 4));
   return 3700;
 };
 
 export const kingSweep: Factory = (cast) => {
   const origin = cast.origin();
   const aim = cast.aim();
-  const area = { kind: 'cone', ...origin, angle: direction(origin, aim), radius: 250, halfAngle: 0.6 } as const;
+  const area = { kind: 'cone', ...origin, angle: goblinDirection(origin, aim), radius: 250, halfAngle: 0.6 } as const;
   cast.face(aim);
   cast.warn(area, 750, 1.5, { areaFx: 'slash' }, () => {
     cast.attack();
     cast.effect(origin, 30, { ...THUNDER, volume: 0.2, limit: 3 });
-  }, undefined, () => thunder(cast, cast.aim(), 30, false));
+  }, undefined, () => goblinThunder(cast, cast.aim(), 30, false));
   return 1100;
 };
 
@@ -302,7 +312,7 @@ export const kingLunges: Factory = (cast) => {
   for (let index = 0; index < 3; index++) cast.at(index * 1020, () => {
     const from = cast.origin();
     const aim = cast.aim();
-    const angle = direction(from, aim);
+    const angle = goblinDirection(from, aim);
     const ideal = offset(from, angle, 340);
     const limit = THRONE_RADIUS - 50;
     const x = Math.max(THRONE_CENTER.x - limit, Math.min(THRONE_CENTER.x + limit, ideal.x));
@@ -324,7 +334,7 @@ export const kingLunges: Factory = (cast) => {
 export const steamDrift: Factory = (cast) => {
   const aim = cast.aim();
   const origin = cast.origin();
-  const base = direction(aim, origin);
+  const base = goblinDirection(aim, origin);
   const sign = cast.rng() < 0.5 ? -1 : 1;
   const points = Array.from({ length: 15 }, (_, index) => offset(aim, base + sign * index * TAU / 14, 230));
   cast.move(origin, points[0], 0, 1100, 'dash');
@@ -333,7 +343,7 @@ export const steamDrift: Factory = (cast) => {
     const to = points[index + 1];
     const showAt = index * 1100 / 14;
     const landAt = 1100 + (index + 1) * 110;
-    cast.at(showAt, () => cast.warn(segment(from, to, 80), landAt - showAt, 2, undefined, () => {
+    cast.at(showAt, () => cast.warn(goblinSegment(from, to, 80), landAt - showAt, 2, undefined, () => {
       const fx = 'str_firehit' + (1 + Math.floor(cast.rng() * 3));
       cast.effect(to, 48, index === 0 ? { fx, sound: 'ef_firehit', volume: 0.35, limit: 4 } : { fx });
       firePatch(cast, to, 60, { durationMs: 3500, multiplier: 0.3 });
@@ -388,8 +398,8 @@ export const lightningChain: Factory = (cast) => {
   const points = [aim];
   for (let index = 1; index < 4; index++) points.push(offset(points[index - 1], cast.rng() * TAU, 260));
   points.forEach((point, index) => cast.at(index * 350, () => {
-    cast.warn(circle(point, 95), 1200, TRUE_DAMAGE, { tint: 'tier3' }, () => shaman(cast, point, 95, index === 0));
-    if (index > 0) cast.warn(segment(points[index - 1], point, 54), 1200, TRUE_DAMAGE, { tint: 'tier3', areaFx: 'shaman_line' });
+    cast.warn(circle(point, 95), 1200, TRUE_DAMAGE, { tint: 'tier3' }, () => goblinShamanImpact(cast, point, 95, index === 0));
+    if (index > 0) cast.warn(goblinSegment(points[index - 1], point, 54), 1200, TRUE_DAMAGE, { tint: 'tier3', areaFx: 'shaman_line' });
   }));
   return 2900;
 };
@@ -414,7 +424,7 @@ export const royalGuard: Factory = (cast) => {
 
 export const electricMoat: Factory = (cast) => {
   const center = THRONE_CENTER;
-  jumpTo(cast, center, 140, 1000, 2.4, undefined, () => tridentImpact(cast, center, 140));
+  jumpTo(cast, center, 140, 1000, 2.4, undefined, () => goblinTridentImpact(cast, center, 140));
   for (let wave = 0; wave < 4; wave++) cast.at(1250 + wave * 1400, () => {
     cast.attack();
     const direction = wave % 2 ? 1 : -1;
@@ -424,7 +434,7 @@ export const electricMoat: Factory = (cast) => {
       const point = { x: center.x + x * THRONE_RADIUS / 2, y: origin.y };
       cast.warn(line(origin, 0, THRONE_RADIUS, THRONE_RADIUS), 1100, 2.4, undefined, () => {
         for (let effect = 0; effect < 3; effect++) {
-          thunder(cast, { x: point.x + (cast.rng() - 0.5) * 537.6, y: point.y + (cast.rng() - 0.5) * 537.6 },
+          goblinThunder(cast, { x: point.x + (cast.rng() - 0.5) * 537.6, y: point.y + (cast.rng() - 0.5) * 537.6 },
             THRONE_RADIUS * 0.3, index === 0 && effect === 0);
         }
         if (index === 0) cast.effect(point, 90, { shake: { durationMs: 150, magnitude: 3 } });
@@ -433,7 +443,7 @@ export const electricMoat: Factory = (cast) => {
   });
   cast.at(6700, () => {
     cast.attack();
-    thunder(cast, center, 70);
+    goblinThunder(cast, center, 70);
   });
   return 7050;
 };
@@ -447,7 +457,7 @@ export const royalStorm: Factory = (cast) => {
     const point = { x: target.x + (cast.rng() - 0.5) * 30, y: target.y + (cast.rng() - 0.5) * 30 };
     cast.warn(circle(point, 75), 900, 2, undefined, () => {
       cast.attack();
-      thunder(cast, point, 75, index === 0);
+      goblinThunder(cast, point, 75, index === 0);
     });
   });
   return 4800;
@@ -460,13 +470,13 @@ export const kingFury: Factory = (cast) => {
   const sign = cast.rng() < 0.5 ? -1 : 1;
   const radius = THRONE_RADIUS * 1.45;
   const duration = (radius - 60) / 196 * 1000;
-  jumpTo(cast, center, 140, 1000, 2.6, undefined, () => tridentImpact(cast, center, 140));
+  jumpTo(cast, center, 140, 1000, 2.6, undefined, () => goblinTridentImpact(cast, center, 140));
   for (let wave = 0; wave < 5; wave++) cast.at(1700 + wave * 2800, () => {
     const gap = initial + sign * wave * 0.75;
     const trace = cast.trace('thunder');
     let hit = false;
     cast.attack();
-    thunder(cast, center, 50, wave === 0);
+    goblinThunder(cast, center, 50, wave === 0);
     if (wave === 0) cast.effect(center, 90, { shake: { durationMs: 200, magnitude: 4 } });
     cast.during(duration, (elapsed) => {
       const outer = radius - elapsed * 196 / 1000;
@@ -474,11 +484,11 @@ export const kingFury: Factory = (cast) => {
         kind: 'ring', ...center, radius: outer + 28, innerRadius: outer - 28, gapAngle: gap, gapWidth: 0.9,
       }] : []);
       const player = cast.liveAim();
-      if (hit || !player || Math.abs(wrap(direction(center, player) - gap)) <= 0.45) return;
+      if (hit || !player || Math.abs(wrapGoblinAngle(goblinDirection(center, player) - gap)) <= 0.45) return;
       if (Math.abs(Math.hypot(player.x - center.x, player.y - center.y) - outer) >= 38) return;
       hit = true;
       cast.hit(circle(player, 1), 2.6);
-      thunder(cast, player, 34, false);
+      goblinThunder(cast, player, 34, false);
       cast.effect(player, 34, { shake: { durationMs: 150, magnitude: 3 } });
     });
   });

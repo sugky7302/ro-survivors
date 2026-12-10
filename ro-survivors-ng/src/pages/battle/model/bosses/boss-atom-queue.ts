@@ -5,6 +5,7 @@ import type { Impact, Point } from './cast';
 import { festivalCueSchema, festivalJobSchema } from './festival-encounter-queue';
 import { koboldCueSchema, koboldJobSchema } from './kobold-encounter-queue';
 import { fieldCueSchema, fieldJobSchema } from './field-encounter-queue';
+import { goblinCueSchema, goblinJobSchema } from './goblin-encounter-queue';
 import { inkJobSchema } from './ink-encounter-queue';
 
 const number = z.number();
@@ -28,7 +29,7 @@ const fx = z.enum([
   'bubbleSpray', 'waterJump', 'poisonFog', 'poisonFogLead',
   'groundCharge', 'waterRing', 'waterHit', 'goldExcavate',
   'tideWater', 'tideSweep', 'tideSurge', 'tideLordWave', 'tideLordSurge', 'tidePillar',
-  'crackerLine', 'crackerGridLead', 'peach', 'peachQuiet', 'peachLine', 'peachShade',
+  'throneArrows', 'goblinHammer', 'crackerLine', 'crackerGridLead', 'peach', 'peachQuiet', 'peachLine', 'peachShade',
   'wood', 'woodQuiet', 'woodQuake', 'woodLine', 'fallingWood', 'mochiQuake', 'mochiQuakeLead', 'flour',
   'koboldSlash', 'chargeLine', 'koboldT3', 'koboldT3Line', 'flourQuiet', 'cakeRain', 'inkEyes', 'quiet', 'burrowStart', 'rose', 'roseQuake', 'roseFlood', 'roseQuiet', 'lotusLead', 'jadeLine',
   'tentacleLead', 'tentacle', 'krakenCross', 'krakenOuter', 'krakenInner', 'inkCloudLead', 'inkCloud', 'lakeVortex', 'abyssVortex',
@@ -47,7 +48,7 @@ const spray = z.strictObject({ durationMs: time.positive(), bubbles: handle.max(
 const warning = { area: bossAtomAreaSchema, multiplier: number.nonnegative(), fx, pose: z.boolean(), fireMs: time.optional(),
   fieldCue: fieldCueSchema.optional(), spray: spray.optional(),
   surfaceMs: time.optional(), center: pointSchema.optional(),
-  koboldCue: koboldCueSchema.optional(), trueDamage: number.min(0).max(1).optional(),
+  koboldCue: koboldCueSchema.optional(), goblinCue: goblinCueSchema.optional(), trueDamage: number.min(0).max(1).optional(),
   chargeTrail: z.strictObject({ trail: chargeTrail, last: z.boolean() }).optional(),
   cue: festivalCueSchema.optional(), shelters: z.array(pointSchema).max(4).optional(),
   dash: z.strictObject({ to: pointSchema, durationMs: time.positive() }).optional(),
@@ -82,6 +83,7 @@ const queued = z.discriminatedUnion('type', [
   z.strictObject({ ...task, type: z.literal('field'), job: fieldJobSchema }),
   z.strictObject({ ...task, type: z.literal('festival'), job: festivalJobSchema }),
   z.strictObject({ ...task, type: z.literal('kobold'), job: koboldJobSchema }),
+  z.strictObject({ ...task, type: z.literal('goblin'), job: goblinJobSchema }),
   z.strictObject({ ...task, type: z.literal('vortex'), center: pointSchema, radius: number.positive(),
     speed: number.positive(), style: z.enum(['rose_vortex', 'vortex']) }),
   z.strictObject({ ...task, type: z.literal('hop'), to: pointSchema, durationMs: time.positive(), height: time }),
@@ -121,6 +123,7 @@ export interface BossAtomHost {
   woodBurst(point: Point, radius: number, audible: boolean): void;
   holdPeer(): void;
   projectile(from: Point, to: Point, radius: number, durationMs: number, height: number, style: 'mochi' | 'peach', spin: number): void;
+  goblinJump(to: Point, windupMs: number, radius: number, multiplier: number): void;
   formKobolds(heading: number): void;
   poseKobolds(): void;
   koboldCounter(durationMs: number): void;

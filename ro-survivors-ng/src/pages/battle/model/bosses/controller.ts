@@ -18,6 +18,8 @@ import type { FestivalJob } from './festival-encounter-queue';
 import { koboldCircle, koboldLine } from './kobold-encounter-atoms';
 import type { KoboldJob } from './kobold-encounter-queue';
 import { advanceKoboldJob, executeKoboldCue, type KoboldRuntime } from './kobold-encounter-runtime';
+import { advanceGoblinJob, goblinBeforeHit, goblinAfterHit, type GoblinRuntime } from './goblin-encounter-runtime';
+import type { GoblinJob } from './goblin-encounter-queue';
 import { advanceInkJob, inkEyesHit, type InkRuntime } from './ink-encounter-atoms';
 import type { InkJob } from './ink-encounter-queue';
 import { isInsideBossArea } from './geometry';
@@ -26,7 +28,7 @@ import { bossAtomImpact, startBossProgram } from './boss-atom-executor';
 import { enqueueBossAtom, type BossAtomTask } from './boss-atom-queue';
 import { bossTreeSnapshotSchema, type BossDirectorSnapshot, type BossTreeSnapshot } from './boss-tree-snapshot';
 import {
-  advanceGoblinThrone, createGoblinThrone, goblinThroneView, restoreGoblinThrone, throneElevation, throneLandingArea,
+  advanceGoblinThrone, createGoblinThrone, goblinThroneView, holdThronePerch, restoreGoblinThrone, throneElevation, throneLandingArea, throneVolleyAreas,
   type GoblinThrone,
 } from './goblin-throne';
 import { GeffenEncounter, type GeffenCombatHost } from './geffen-encounter';
@@ -87,6 +89,7 @@ interface TreeBinding {
   readonly randomByHandle: Map<number, BattleRandom>;
   geffenTier3?: true;
   festivalPeers?: Map<number, FestivalPeer>;
+  spearsByHandle?: Map<number, Map<number, BattleBossBlade>>;
   bellLastTick?: number;
   readonly programs: ReadonlyMap<string, BossProgram>;
   readonly attackIndexes: ReadonlyMap<string, number>;
@@ -166,13 +169,23 @@ interface KoboldFrame {
   runtime: KoboldRuntime;
 }
 
+/** 借用當下的首領、射程與技能來源，推進哥布林長時間招式。 */
+interface GoblinFrame {
+  monster: RuntimeMonster;
+  brain: Brain;
+  tree: TreeBinding;
+  host: BossAttackHost;
+  task: BossAtomTask;
+  runtime: GoblinRuntime;
+}
+
 const registeredTrees = new Map<string, RegisteredBossTree>();
 const fireTrailSprites = ['str_firehit1', 'str_firehit2', 'str_firehit3'] as const;
 const groundChargeMs = 280;
 const noPhases: readonly BossTreePhase[] = [];
 
 /** 按場次規則版本選用已發布的首領樹。 */
-function registeredTree(id: string, rules: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12, endless: boolean, fieldStageId?: string): RegisteredBossTree | undefined {
+function registeredTree(id: string, rules: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13, endless: boolean, fieldStageId?: string): RegisteredBossTree | undefined {
   if (!rules || endless) return undefined;
   const cached = registeredTrees.get(id);
   const definition = cached?.definition ?? bossTreeDefinition(id);
@@ -347,7 +360,7 @@ export class BossAttackController {
   private rng = createMulberry32(0);
   private nextWarning = 1;
   private nextHandle = 1;
-  private treeRules: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 = 0;
+  private treeRules: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 = 0;
   private treeFrame?: TreeFrame;
   private readonly readyTreeAttacks = new Uint8Array(16);
   private readonly treeHost: BossTreeHost;
@@ -376,17 +389,18 @@ export class BossAttackController {
   private inkFrame?: InkFrame;
   private festivalFrame?: FestivalFrame;
   private koboldFrame?: KoboldFrame;
+  private goblinFrame?: GoblinFrame;
   private inkVision?: { readonly source: RuntimeMonster; readonly until: number };
 
   /** 開始新局；省略版本時用原控制器。 */
-  reset(seed: number, rules: boolean | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 = false): void {
+  reset(seed: number, rules: boolean | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 = false): void {
     this.brains = new WeakMap();
     this.resumedThrones = new WeakMap();
     this.seed = seed;
     this.rng = createMulberry32(seed ^ 0xb055a77a);
     this.nextWarning = 1;
     this.nextHandle = 1;
-    this.treeRules = rules === true ? 12 : rules || 0;
+    this.treeRules = rules === true ? 13 : rules || 0;
     this.treeFrame = undefined;
     this.geffen = new GeffenEncounter(sweepDash);
     this.groupReadyAt.clear();
@@ -396,6 +410,7 @@ export class BossAttackController {
     this.inkFrame = undefined;
     this.festivalFrame = undefined;
     this.koboldFrame = undefined;
+    this.goblinFrame = undefined;
   }
 
   /** 移除首領，連同擁有的待執行命中和預警一併釋放。 */
@@ -408,6 +423,7 @@ export class BossAttackController {
     if (this.inkFrame?.monster === monster) this.inkFrame = undefined;
     if (this.festivalFrame?.monster === monster) this.festivalFrame = undefined;
     if (this.koboldFrame?.monster === monster) this.koboldFrame = undefined;
+    if (this.goblinFrame?.monster === monster) this.goblinFrame = undefined;
   }
 
   isHidden(monster: RuntimeMonster, now: number): boolean {
@@ -484,10 +500,14 @@ export class BossAttackController {
     return throne && { ...throne };
   }
 
+  /** 還原王座時鐘。已建立行為樹時直接接回同一隻首領。 */
   resumeThrone(monster: RuntimeMonster, saved: unknown): void {
     if (monster.defId !== 'goblin_king_t') return;
     const throne = restoreGoblinThrone(saved);
-    if (throne) this.resumedThrones.set(monster, throne);
+    if (!throne) return;
+    const brain = this.brains.get(monster);
+    if (brain) brain.throne = throne;
+    else this.resumedThrones.set(monster, throne);
   }
 
   snapshotGeffen(monster: RuntimeMonster) {
@@ -618,7 +638,7 @@ export class BossAttackController {
     if (!brain.tree && monster.defId === 'kobold_leader') this.geffen.advance(monster, host);
     if (!brain.tree && brain.bell && !advanceMoonBell(brain.bell, monster, host)) brain.bell = undefined;
     if (monster.dead) return false;
-    if (brain.throne && host.startThroneClock && this.updateThrone(monster, brain, brain.throne, host)) return true;
+    if (!brain.tree && brain.throne && host.startThroneClock && this.updateThrone(monster, brain, brain.throne, host)) return true;
     if (monster.dead) return false;
     const target = host.target();
     const phaseIndex = monster.bossPhase ?? 0;
@@ -684,7 +704,9 @@ export class BossAttackController {
       version: 1, tree: tree.state.capture(), born: monster.bornAtSec * 1000,
       readyAt: [...brain.readyAt], globalReadyAt: brain.globalReadyAt, lockedUntil: brain.lockedUntil,
       animStart: Number.isFinite(brain.animStart) ? brain.animStart : null, phaseAt: tree.phaseAt,
-      queue: [...tree.queue], fade: brain.fade, bellLastTick: brain.bell?.lastTick,
+      // 哥布林的連續工作可重用物件。快照持有擷取當下的進度副本。
+      queue: tree.queue.map((task) => task.type === 'goblin' ? { ...task, job: { ...task.job } } : task),
+      fade: brain.fade, bellLastTick: brain.bell?.lastTick,
       randomByHandle: tree.randomByHandle.size ? [...tree.randomByHandle].map(([id, rng]) => [id, rng.capture!().state]) : undefined,
       zones: zones.length ? zones : undefined,
       venom,
@@ -701,6 +723,8 @@ export class BossAttackController {
       reactiveGuard: brain.reactiveGuard && { ...brain.reactiveGuard },
       trueDamageReadyAt: this.trueDamageReadyAt.get(monster),
       blades: brain.blades?.map((blade) => ({ ...blade })),
+      spears: tree.spearsByHandle?.size ? [...tree.spearsByHandle].map(([handle, blades]) => [handle, [...blades]]) : undefined,
+      throneBusyUntil: brain.throneBusyUntil,
       traces: brain.traces?.size ? [...brain.traces.values()].map((trace) => ({ ...trace, areas: [...trace.areas] })) : undefined,
       inkVisionUntil: this.inkVision?.source === monster ? this.inkVision.until : undefined,
       elevation: motion?.kind === 'jump' ? brain.elevation : undefined,
@@ -734,9 +758,11 @@ export class BossAttackController {
       animStart: saved.animStart ?? -Infinity, motion: saved.motion, elevation: saved.elevation ?? 0,
       flight: saved.flight, fade: saved.fade, burrow: saved.burrow, guard: saved.guard, guardHitAt: saved.guardHitAt,
       pendingFormation: saved.formation, reactiveGuard: saved.reactiveGuard, blades: saved.blades,
+      throneBusyUntil: saved.throneBusyUntil,
     });
     for (const [id, state] of saved.randomByHandle ?? []) tree.randomByHandle.set(id, createMulberry32(state));
     if (saved.festivalPeers) tree.festivalPeers = new Map(saved.festivalPeers);
+    if (saved.spears) tree.spearsByHandle = new Map(saved.spears.map(([handle, group]) => [handle, new Map(group)]));
     if (saved.trueDamageReadyAt !== undefined) this.trueDamageReadyAt.set(monster, saved.trueDamageReadyAt);
     for (const zone of saved.zones ?? []) brain.zones.push({ ...zone, slow: zone.slow });
     if (saved.venom) this.venom = { source: monster, ...saved.venom };
@@ -775,10 +801,11 @@ export class BossAttackController {
     const dy = target.y - monster.y;
     if (Math.abs(dx) > selector.maxRange || Math.abs(dy) > selector.maxRange) return false;
     const distance = Math.hypot(dx, dy);
+    const slots = brain.throne ? goblinThroneView(brain.throne).skillSlots : brain.attacks.length;
     let count = 0;
     for (let slot = 0; slot < selector.order.length; slot++) {
       const { attack, index } = selector.order[slot]!;
-      if (now >= brain.readyAt[index]! && distance <= attack.range &&
+      if ((index < slots || (slots > 0 && attack.tier3)) && now >= brain.readyAt[index]! && distance <= attack.range &&
           (!attack.sharedCooldown || now >= (this.groupReadyAt.get(attack.sharedCooldown.id) ?? 0))) {
         this.readyTreeAttacks[count++] = slot;
       }
@@ -794,7 +821,7 @@ export class BossAttackController {
   ): boolean {
     if (script === 'moonBell' && brain.bell && !advanceMoonBell(brain.bell, monster, host)) brain.bell = undefined;
     if (script === 'goblinThrone' && brain.throne && host.startThroneClock) {
-      return this.updateThrone(monster, brain, brain.throne, host);
+      return holdThronePerch(brain.throne, monster, host.nowMs) || this.updateThrone(monster, brain, brain.throne, host);
     }
     if (script === 'geffen') this.geffen.advance(monster, host);
     return false;
@@ -832,6 +859,7 @@ export class BossAttackController {
   ): boolean {
     this.cooldownTreeCast(monster, brain, host, attack, index, program);
     this.executeTreeAtom(monster, brain, tree, host, target, this.nextHandle++, program, attack.nameKey);
+    if (brain.throne) brain.throneBusyUntil = attack.throneBusyMs === undefined ? brain.lockedUntil : host.nowMs + attack.throneBusyMs;
     return brain.lockedUntil > host.nowMs;
   }
 
@@ -910,7 +938,8 @@ export class BossAttackController {
     if (node.kind === 'Cast') {
       const i = tree.attackIndexes.get(node.attack) ?? -1;
       const attack = brain.attacks[i];
-      return current.canSelect && !!attack && host.nowMs >= brain.readyAt[i]! && distance <= attack.range
+      const slots = brain.throne ? goblinThroneView(brain.throne).skillSlots : brain.attacks.length;
+      return current.canSelect && !!attack && (i < slots || (slots > 0 && attack.tier3 === true)) && host.nowMs >= brain.readyAt[i]! && distance <= attack.range
         && (!attack.sharedCooldown || host.nowMs >= (this.groupReadyAt.get(attack.sharedCooldown.id) ?? 0));
     }
     if (node.kind === 'Move') return !!target && !brain.motion;
@@ -981,7 +1010,11 @@ export class BossAttackController {
       current.canSelect = false;
     }
     this.executeTreeAtom(monster, brain, tree, host, target!, handle, program, skillKey, node);
-    if (program) current.hold = brain.lockedUntil > now;
+    if (program) {
+      const attack = brain.attacks[tree.attackIndexes.get(program.id)!]!;
+      if (brain.throne) brain.throneBusyUntil = attack.throneBusyMs === undefined ? brain.lockedUntil : now + attack.throneBusyMs;
+      current.hold = brain.lockedUntil > now;
+    }
     return handle;
   }
 
@@ -996,6 +1029,8 @@ export class BossAttackController {
     const context = {
       handle, now, source: monster, target: aim, lockedTarget: target, rng, baseRadius: monster.def.radius,
       guard: (durationMs: number, reduction: number) => { brain.guard = { until: now + durationMs, reduction }; },
+      goblinJump: (to: Point, windupMs: number, radius: number, multiplier: number) =>
+        this.queueGoblinJump(monster, brain, tree, host, handle, skillKey, now, to, windupMs, radius, multiplier),
       formKobolds: (heading: number) => this.queueKoboldFormation(monster, brain, tree, host, handle, skillKey, heading),
       poseKobolds: () => this.poseKobolds(host, aim, now),
       koboldCounter: (durationMs: number) => {
@@ -1036,7 +1071,7 @@ export class BossAttackController {
       effect: (point: Point, radius: number, impact: Impact) => emitBossImpact(host, point, radius, impact),
       nextTrace: () => this.nextWarning++,
       trace: (id: number, style: BattleBossTrace['style'], areas: readonly BattleBossTraceArea[]) =>
-        this.setInkTrace(brain, id, style, areas),
+        this.setTreeTrace(brain, id, style, areas),
       walkable: (point: Point) => host.bounds.isWalkable?.(point.x, point.y) ?? true,
       safe: (point: Point) => walkableLanding(host.bounds, monster, point),
       woundStages: () => Math.max(0, Math.min(3, Math.floor((1 - monster.hp / monster.maxHp) * 4))),
@@ -1075,6 +1110,7 @@ export class BossAttackController {
     tree.randomByHandle.delete(handle);
     if (this.venom?.handle === handle) this.venom = undefined;
     tree.festivalPeers?.delete(handle);
+    tree.spearsByHandle?.delete(handle);
     if (tree.motionHandle === handle) {
       tree.motionHandle = undefined;
       brain.motion = undefined;
@@ -1116,6 +1152,9 @@ export class BossAttackController {
       this.advanceZonePull(brain, host, task.at);
       const at = task.at;
       switch (task.type) {
+        case 'goblin':
+          advanceGoblinJob(task.job, this.getGoblinRuntime(monster, brain, tree, host, task));
+          break;
         case 'kobold':
           advanceKoboldJob(task.job, this.getKoboldRuntime(monster, brain, tree, host, task));
           break;
@@ -1447,6 +1486,8 @@ export class BossAttackController {
     const koboldHits = koboldCue
       ? executeKoboldCue(koboldCue, area, this.getKoboldRuntime(monster, brain, tree, host, task)) : true;
     if (task.fieldCue && this.impactFieldCue(monster, brain, tree, host, task)) return;
+    const goblinCue = task.goblinCue;
+    if (goblinCue) goblinBeforeHit(goblinCue, area, this.getGoblinRuntime(monster, brain, tree, host, task));
     if (task.cue) executeFestivalCue(task.cue, area, this.getFestivalRuntime(monster, brain, tree, host, task));
     if (task.spray && area.kind === 'cone') this.enqueueTreeBubbles(tree, task, area, task.spray);
     if (task.fx === 'sword') {
@@ -1480,6 +1521,7 @@ export class BossAttackController {
       enqueueBossAtom(tree.queue, { type: 'field', at: at + 20, handle: task.handle,
         job: { kind: 'push', angle: fieldAngle(area, host.target() ?? task.fieldCue.fallback), elapsed: 20 } });
     }
+    if (goblinCue && hit) goblinAfterHit(goblinCue, this.getGoblinRuntime(monster, brain, tree, host, task));
     if (task.fx === 'inkEyes') inkEyesHit(this.getInkRuntime(monster, brain, tree, host, task), hit);
     if (hit && task.oncePerHandle) {
       for (let index = 0; index < tree.queue.length; index++) {
@@ -1737,6 +1779,90 @@ export class BossAttackController {
     if (last) tree.randomByHandle.delete(handle);
   }
 
+  /** 跳躍使用安全落點，命中後依原招式的位置顯示煙霧。 */
+  private queueGoblinJump(
+    monster: RuntimeMonster, brain: Brain, tree: TreeBinding, host: BossAttackHost, handle: number,
+    skillKey: string | undefined, at: number, target: Point, windupMs: number, radius: number, multiplier: number,
+  ): void {
+    const landing = walkableLanding(host.bounds, monster, target);
+    const flightMs = Math.min(420, windupMs * 0.45);
+    const start = at + (windupMs - flightMs);
+    facePoint(monster, landing);
+    brain.motion = { from: { x: monster.x, y: monster.y }, to: landing, start, end: start + flightMs, kind: 'jump' };
+    tree.motionHandle = handle;
+    this.warnTreeAtom(brain, tree, host, { type: 'warn', at, handle, skillKey, windupMs, multiplier,
+      area: { kind: 'circle', ...landing, radius }, pose: true, fx: 'quiet',
+      goblinCue: { kind: 'trident', point: target, radius } });
+  }
+
+  /** 以相同來源和排程推進哥布林工作，不為每個動畫工作重建場地介面。 */
+  private getGoblinRuntime(
+    monster: RuntimeMonster, brain: Brain, tree: TreeBinding, host: BossAttackHost, task: BossAtomTask,
+  ): GoblinRuntime {
+    const frame = this.goblinFrame ??= this.createGoblinFrame(monster, brain, tree, host, task);
+    frame.monster = monster;
+    frame.brain = brain;
+    frame.tree = tree;
+    frame.host = host;
+    frame.task = task;
+    return frame.runtime;
+  }
+
+  /** 將哥布林的長時間工作接到當前戰鬥介面。排程保留原施放的傷害來源。 */
+  private createGoblinFrame(
+    monster: RuntimeMonster, brain: Brain, tree: TreeBinding, host: BossAttackHost, task: BossAtomTask,
+  ): GoblinFrame {
+    const runtime: GoblinRuntime = {
+      get at() { return frame.task.at; },
+      get source() { return frame.monster; },
+      target: () => frame.host.target(),
+      face: (point) => facePoint(frame.monster, point),
+      pose: () => { frame.brain.animStart = frame.task.at; },
+      dash: (from, to, durationMs) => {
+        const start = frame.task.at;
+        frame.brain.motion = { from, to, start, end: start + durationMs, kind: 'dash' };
+        frame.tree.motionHandle = frame.task.handle;
+      },
+      jump: (to, windupMs, radius, multiplier) => this.queueGoblinJump(frame.monster, frame.brain, frame.tree,
+        frame.host, frame.task.handle, frame.task.skillKey, frame.task.at, to, windupMs, radius, multiplier),
+      pull: (point) => {
+        const target = frame.host.target();
+        if (target) frame.host.pullPlayer?.(sweepDash(frame.host.bounds, target, point));
+      },
+      slow: (factor, duration) => frame.host.geffen?.slowPlayer(factor, duration),
+      warn: (warning) => { this.warnTreeAtom(frame.brain, frame.tree, frame.host,
+        { ...warning, type: 'warn', at: frame.task.at, handle: frame.task.handle, skillKey: frame.task.skillKey }); },
+      enqueue: (at, job: GoblinJob) => enqueueBossAtom(frame.tree.queue,
+        { type: 'goblin', at, handle: frame.task.handle, skillKey: frame.task.skillKey, job }),
+      reschedule: (at) => {
+        frame.task.at = at;
+        enqueueBossAtom(frame.tree.queue, frame.task);
+      },
+      hit: (area, damage) => { this.hitTreeArea(frame.monster, frame.host, area, damage, frame.task.skillKey); },
+      nextTrace: () => this.nextWarning++,
+      trace: (id, style, areas) => this.setTreeTrace(frame.brain, id, style, areas),
+      blades: (blades) => { frame.brain.blades = blades.length ? blades : undefined; },
+      updateSpear: (index, blade) => {
+        const all = frame.tree.spearsByHandle ??= new Map();
+        const handle = frame.task.handle;
+        let spears = all.get(handle);
+        if (!spears) all.set(handle, spears = new Map());
+        if (blade) spears.set(index, blade);
+        else spears.delete(index);
+        frame.brain.blades = spears.size ? [...spears.values()] : undefined;
+        if (spears.size === 0) all.delete(handle);
+      },
+      refreshSpears: () => {
+        const spears = frame.tree.spearsByHandle?.get(frame.task.handle);
+        frame.brain.blades = spears?.size ? [...spears.values()] : undefined;
+      },
+      areaEffect: (area, style) => frame.host.emit({ type: 'boss_area_fx', area, style, terrainOverlay: true }),
+      effect: (point, size, impact) => emitBossImpact(frame.host, point, size, impact),
+    };
+    const frame = { monster, brain, tree, host, task, runtime };
+    return frame;
+  }
+
   /** 還原隊形的來源。若來源已死亡，移除該隊形留下的位移。 */
   private restoreFormation(brain: Brain, host: BossAttackHost): void {
     const saved = brain.pendingFormation!;
@@ -1946,8 +2072,12 @@ export class BossAttackController {
     return frame;
   }
 
-  /** 保存個別墨跡。墨跡更新時維持原本的繪製順序。 */
-  private setInkTrace(brain: Brain, id: number, style: BattleBossTrace['style'], areas: readonly BattleBossTraceArea[]): void {
+  /** 更新個別地面軌跡，並維持原本的繪製順序。 */
+  private setTreeTrace(brain: Brain, id: number, style: BattleBossTrace['style'], areas: readonly BattleBossTraceArea[]): void {
+    if (areas.length === 0) {
+      brain.traces?.delete(id);
+      return;
+    }
     const traces = brain.traces ??= new Map();
     traces.set(id, { id, style, areas });
   }
@@ -2009,7 +2139,7 @@ export class BossAttackController {
       enqueue: (at, job: InkJob) => enqueueBossAtom(frame.tree.queue,
         { type: 'ink', at, handle: frame.task.handle, skillKey: frame.task.skillKey, job }),
       nextTrace: () => this.nextWarning++,
-      trace: (id, style, areas) => this.setInkTrace(frame.brain, id, style, areas),
+      trace: (id, style, areas) => this.setTreeTrace(frame.brain, id, style, areas),
       clear: (id) => { frame.brain.traces?.delete(id); },
     };
     const frame = { monster, brain, tree, host, task, runtime };
@@ -2076,8 +2206,25 @@ export class BossAttackController {
       startMvpClock: () => host.startThroneClock?.(),
       announce: (nameKey) => this.announceCast(monster, host, nameKey),
       safe: (target) => walkableLanding(host.bounds, monster, target),
-      volley: (run) => {
-        this.cast(monster, brain, host, (cast) => { run(cast); return 0; }, host.target() ?? monster);
+      volley: (waves) => {
+        const fallback = host.target();
+        const tree = brain.tree;
+        if (tree) {
+          // 外圈箭雨的落點有獨立亂數，舊控制器仍會在接受施放時消耗一次場次亂數。
+          this.rng();
+          const handle = this.nextHandle++;
+          for (const wave of waves) enqueueBossAtom(tree.queue,
+            { type: 'goblin', at: host.nowMs + wave.delayMs, handle, job: { kind: 'volley', wave, fallback } });
+        } else {
+          this.cast(monster, brain, host, (cast) => {
+            for (const wave of waves) cast.at(wave.delayMs, () => {
+              for (const area of throneVolleyAreas(wave, cast.aim())) {
+                cast.warn(area, wave.kind === 'salvo' ? 1500 : 1700, 1.4, { areaFx: 'arrows' });
+              }
+            });
+            return 0;
+          }, fallback ?? monster);
+        }
         this.advance(monster, brain, host);
       },
       impact: (center, damage) => {

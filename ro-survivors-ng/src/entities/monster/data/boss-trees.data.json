@@ -4959,6 +4959,515 @@
           }
         ]
       }
+    },
+    {
+      "monsterId": "goblin_leader",
+      "revision": 1,
+      "minRules": 13,
+      "scheduler": "legacy-boss-v1",
+      "attacks": [
+        {
+          "id": "spin-spear",
+          "legacySlot": 0,
+          "announcement": "battle.bossAttack.lanzaGiratoria",
+          "lockMs": 2400,
+          "root": {
+            "id": "spin-spear.effect",
+            "type": "GoblinEncounter",
+            "script": "spinSpear"
+          }
+        },
+        {
+          "id": "hook",
+          "legacySlot": 1,
+          "announcement": "battle.bossAttack.garfio",
+          "lockMs": 2250,
+          "root": {
+            "id": "hook.effect",
+            "type": "GoblinEncounter",
+            "script": "hook"
+          }
+        },
+        {
+          "id": "net",
+          "legacySlot": 2,
+          "announcement": "battle.bossAttack.redDeCaptura",
+          "lockMs": 2850,
+          "root": {
+            "id": "net.effect",
+            "type": "GoblinEncounter",
+            "script": "net"
+          }
+        },
+        {
+          "id": "spears",
+          "legacySlot": 3,
+          "announcement": "battle.bossAttack.lanzasArrojadizas",
+          "lockMs": 1950,
+          "root": {
+            "id": "spears.effect",
+            "type": "GoblinEncounter",
+            "script": "spears"
+          }
+        },
+        {
+          "id": "summon",
+          "legacySlot": 4,
+          "announcement": "battle.bossAttack.callGoblins",
+          "lockMs": 800,
+          "root": {
+            "id": "summon.effect",
+            "type": "Summon"
+          }
+        },
+        {
+          "id": "t3-charge",
+          "legacySlot": 5,
+          "announcement": "battle.bossAttack.cargaGoblin",
+          "lockMs": 2200,
+          "root": {
+            "id": "t3-charge.effect",
+            "type": "GoblinEncounter",
+            "script": "t3Charge"
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-spin-spear",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "spin-spear"
+                  },
+                  {
+                    "id": "cast-hook",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "hook"
+                  },
+                  {
+                    "id": "cast-net",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "net"
+                  },
+                  {
+                    "id": "cast-spears",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "spears"
+                  },
+                  {
+                    "id": "cast-summon",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "summon"
+                  },
+                  {
+                    "id": "cast-t3-charge",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "t3-charge"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "monsterId": "goblin_king",
+      "revision": 1,
+      "minRules": 13,
+      "scheduler": "legacy-boss-v1",
+      "attacks": [
+        {
+          "id": "lightning",
+          "legacySlot": 0,
+          "announcement": "battle.bossAttack.tridenteRelampago",
+          "lockMs": 2650,
+          "root": {
+            "id": "lightning.effect",
+            "type": "GoblinEncounter",
+            "script": "lightningTrident"
+          }
+        },
+        {
+          "id": "spin",
+          "legacySlot": 1,
+          "announcement": "battle.bossAttack.tridenteGiratorio",
+          "lockMs": 5120,
+          "root": {
+            "id": "spin.effect",
+            "type": "GoblinEncounter",
+            "script": "spinningTrident"
+          }
+        },
+        {
+          "id": "treasure",
+          "legacySlot": 2,
+          "announcement": "battle.bossAttack.tesoroDelRey",
+          "lockMs": 1400,
+          "root": {
+            "id": "treasure.effect",
+            "type": "GoblinEncounter",
+            "script": "treasure"
+          }
+        },
+        {
+          "id": "siege",
+          "legacySlot": 3,
+          "announcement": "battle.bossAttack.cercoReal",
+          "lockMs": 3700,
+          "root": {
+            "id": "siege.effect",
+            "type": "GoblinEncounter",
+            "script": "siege"
+          }
+        },
+        {
+          "id": "summon",
+          "legacySlot": 4,
+          "announcement": "battle.bossAttack.callGoblinArchers",
+          "lockMs": 800,
+          "root": {
+            "id": "summon.effect",
+            "type": "Summon"
+          }
+        },
+        {
+          "id": "sweep",
+          "legacySlot": 5,
+          "announcement": "battle.bossAttack.barridoDelTridente",
+          "lockMs": 1100,
+          "root": {
+            "id": "sweep.effect",
+            "type": "GoblinEncounter",
+            "script": "sweep"
+          }
+        },
+        {
+          "id": "t3-chain",
+          "legacySlot": 6,
+          "announcement": "battle.bossAttack.rayosEnCadena",
+          "lockMs": 2900,
+          "root": {
+            "id": "t3-chain.effect",
+            "type": "GoblinEncounter",
+            "script": "t3Chain"
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-lightning",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "lightning"
+                  },
+                  {
+                    "id": "cast-spin",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "spin"
+                  },
+                  {
+                    "id": "cast-treasure",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "treasure"
+                  },
+                  {
+                    "id": "cast-siege",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "siege"
+                  },
+                  {
+                    "id": "cast-summon",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "summon"
+                  },
+                  {
+                    "id": "cast-sweep",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "sweep"
+                  },
+                  {
+                    "id": "cast-t3-chain",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "t3-chain"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "monsterId": "goblin_king_t",
+      "revision": 1,
+      "minRules": 13,
+      "scheduler": "legacy-boss-v1",
+      "attacks": [
+        {
+          "id": "sweep",
+          "legacySlot": 0,
+          "announcement": "battle.bossAttack.barridoDelTridente",
+          "lockMs": 1100,
+          "root": {
+            "id": "sweep.effect",
+            "type": "GoblinEncounter",
+            "script": "sweep"
+          }
+        },
+        {
+          "id": "lightning",
+          "legacySlot": 1,
+          "announcement": "battle.bossAttack.tridenteRelampago",
+          "lockMs": 2650,
+          "root": {
+            "id": "lightning.effect",
+            "type": "GoblinEncounter",
+            "script": "lightningTrident"
+          }
+        },
+        {
+          "id": "spin",
+          "legacySlot": 2,
+          "announcement": "battle.bossAttack.tridenteGiratorio",
+          "lockMs": 5120,
+          "root": {
+            "id": "spin.effect",
+            "type": "GoblinEncounter",
+            "script": "spinningTrident"
+          }
+        },
+        {
+          "id": "treasure",
+          "legacySlot": 3,
+          "announcement": "battle.bossAttack.tesoroDelRey",
+          "lockMs": 1400,
+          "root": {
+            "id": "treasure.effect",
+            "type": "GoblinEncounter",
+            "script": "treasure"
+          }
+        },
+        {
+          "id": "siege",
+          "legacySlot": 4,
+          "announcement": "battle.bossAttack.cercoReal",
+          "lockMs": 3700,
+          "root": {
+            "id": "siege.effect",
+            "type": "GoblinEncounter",
+            "script": "siege"
+          }
+        },
+        {
+          "id": "lunges",
+          "legacySlot": 5,
+          "announcement": "battle.bossAttack.estocadasDelRey",
+          "lockMs": 3160,
+          "root": {
+            "id": "lunges.effect",
+            "type": "GoblinEncounter",
+            "script": "lunges"
+          }
+        },
+        {
+          "id": "moat",
+          "legacySlot": 6,
+          "announcement": "battle.bossAttack.fosoElectrificado",
+          "lockMs": 7050,
+          "root": {
+            "id": "moat.effect",
+            "type": "GoblinEncounter",
+            "script": "moat"
+          }
+        },
+        {
+          "id": "storm",
+          "legacySlot": 7,
+          "announcement": "battle.bossAttack.tormentaReal",
+          "lockMs": 4800,
+          "root": {
+            "id": "storm.effect",
+            "type": "GoblinEncounter",
+            "script": "storm"
+          }
+        },
+        {
+          "id": "fury",
+          "legacySlot": 8,
+          "announcement": "battle.bossAttack.furiaDelRey",
+          "lockMs": 18575,
+          "root": {
+            "id": "fury.effect",
+            "type": "GoblinEncounter",
+            "script": "fury"
+          }
+        },
+        {
+          "id": "t3-guard",
+          "legacySlot": 9,
+          "announcement": "battle.bossAttack.guardiaReal",
+          "lockMs": 2600,
+          "root": {
+            "id": "t3-guard.effect",
+            "type": "GoblinEncounter",
+            "script": "t3Guard"
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "throne",
+            "type": "Action",
+            "kind": "Script",
+            "script": "goblinThrone"
+          },
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-sweep",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "sweep"
+                  },
+                  {
+                    "id": "cast-lightning",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "lightning"
+                  },
+                  {
+                    "id": "cast-spin",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "spin"
+                  },
+                  {
+                    "id": "cast-treasure",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "treasure"
+                  },
+                  {
+                    "id": "cast-siege",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "siege"
+                  },
+                  {
+                    "id": "cast-lunges",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "lunges"
+                  },
+                  {
+                    "id": "cast-moat",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "moat"
+                  },
+                  {
+                    "id": "cast-storm",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "storm"
+                  },
+                  {
+                    "id": "cast-fury",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "fury"
+                  },
+                  {
+                    "id": "cast-t3-guard",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "t3-guard"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

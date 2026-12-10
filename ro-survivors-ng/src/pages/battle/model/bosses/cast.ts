@@ -133,7 +133,8 @@ export function firePatch(
   });
 }
 
-export function goldBurst(cast: BossCast, point: Point, radius: number, audible = true): void {
+/** 播放金色地面效果。前導命中另播放金幣音效與震動。 */
+export function goldBurst(cast: Pick<BossCast, 'areaEffect' | 'effect'>, point: Point, radius: number, audible = true): void {
   cast.areaEffect({ kind: 'circle', ...point, radius }, 'gold');
   if (audible) {
     cast.effect(point, radius, {

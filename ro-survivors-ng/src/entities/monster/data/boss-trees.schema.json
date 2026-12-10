@@ -1268,6 +1268,46 @@
                 },
                 "type": {
                   "type": "string",
+                  "const": "GoblinEncounter"
+                },
+                "script": {
+                  "type": "string",
+                  "enum": [
+                    "spinSpear",
+                    "hook",
+                    "net",
+                    "spears",
+                    "lightningTrident",
+                    "spinningTrident",
+                    "treasure",
+                    "siege",
+                    "sweep",
+                    "lunges",
+                    "moat",
+                    "storm",
+                    "fury",
+                    "t3Charge",
+                    "t3Chain",
+                    "t3Guard"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "script"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+                },
+                "type": {
+                  "type": "string",
                   "const": "FireMoon"
                 },
                 "radius": {
@@ -2372,6 +2412,46 @@
                     "duel",
                     "t3Combo",
                     "t3LeaderSlash"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "script"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+                },
+                "type": {
+                  "type": "string",
+                  "const": "GoblinEncounter"
+                },
+                "script": {
+                  "type": "string",
+                  "enum": [
+                    "spinSpear",
+                    "hook",
+                    "net",
+                    "spears",
+                    "lightningTrident",
+                    "spinningTrident",
+                    "treasure",
+                    "siege",
+                    "sweep",
+                    "lunges",
+                    "moat",
+                    "storm",
+                    "fury",
+                    "t3Charge",
+                    "t3Chain",
+                    "t3Guard"
                   ]
                 }
               },
@@ -3672,6 +3752,46 @@
                             "duel",
                             "t3Combo",
                             "t3LeaderSlash"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "type",
+                        "script"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+                        },
+                        "type": {
+                          "type": "string",
+                          "const": "GoblinEncounter"
+                        },
+                        "script": {
+                          "type": "string",
+                          "enum": [
+                            "spinSpear",
+                            "hook",
+                            "net",
+                            "spears",
+                            "lightningTrident",
+                            "spinningTrident",
+                            "treasure",
+                            "siege",
+                            "sweep",
+                            "lunges",
+                            "moat",
+                            "storm",
+                            "fury",
+                            "t3Charge",
+                            "t3Chain",
+                            "t3Guard"
                           ]
                         }
                       },

@@ -190,7 +190,7 @@ it('正式 RunSnapshotV1 往返保留海神預警與命中。舊快照和塔樓�
   }
   const tree = bossTreeSnapshotSchema.parse(saved.bosses.find((boss) => boss['id'] === 'strouf')?.['bossTree']);
   expect(tree.queue.map(({ type }) => type)).toContain('impact');
-  expect(saved.bossTreeRules).toBe(12);
+  expect(saved.bossTreeRules).toBe(13);
 
   const decoded = decodeRunSnapshot(encodeRunSnapshot(saved))!;
   const resumed = createBattleSimulator();

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { normalizeAccountStash } from '@entities/account-stash';
 import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities/character';
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
+import { decodeRunSnapshot, encodeRunSnapshot } from '@entities/run-session';
 
 import { createBattleSimulator } from './simulation/battle-simulator';
 import type { BattleEvent, BattleInitConfig, BattleSimulator } from './battle-state';
@@ -67,6 +68,31 @@ describe('哥布林王座階段', () => {
     expect(spawn).toContainEqual(expect.objectContaining({ type: 'boss_announce', defId: THRONE, x: CENTER, y: 1728 }));
     expect(monster(sim, THRONE)).toMatchObject({ x: CENTER, y: 1728, goblinThrone: { mode: 'perch', skillSlots: 0 } });
     expect(sim.toSnapshot(0).mvpUntil).toBeUndefined();
+  });
+
+  it('正式存檔保留外圈箭雨、待投放波次與單機規則版本', () => {
+    const init = { ...config(2, 'goblin_throne'), isStory: false, skillAtomsRules: false, standaloneBalanceRules: true };
+    const original = createBattleSimulator();
+    original.init(init);
+    // 讓局內升級選卡保持關閉，直到兩輪箭雨結算。
+    original.fromSnapshot({ ...original.toSnapshot(0), expNext: 1_000_000_000 }, init);
+    advance(original, 7450);
+    const before = monster(original, THRONE)!;
+    expect(before.bossTelegraphs?.length).toBeGreaterThan(0);
+    const saved = decodeRunSnapshot(encodeRunSnapshot(original.toSnapshot(0)))!;
+    expect(saved).toMatchObject({ bossTreeRules: 13, standaloneBalanceRules: 1 });
+    expect(saved.bosses[0]?.['bossTree']).toMatchObject({
+      queue: expect.arrayContaining([expect.objectContaining({ type: 'goblin', job: expect.objectContaining({ kind: 'volley' }) })]),
+    });
+
+    const continued = createBattleSimulator();
+    continued.fromSnapshot(saved, { ...init, standaloneBalanceRules: false });
+    expect(continued.toSnapshot(0)).toMatchObject({ bossTreeRules: 13, standaloneBalanceRules: 1 });
+    expect(monster(continued, THRONE)?.goblinThrone).toEqual(before.goblinThrone);
+    expect(monster(continued, THRONE)?.bossTelegraphs).toEqual(before.bossTelegraphs);
+    const first = advance(original, 3700).filter((event) => event.type === 'boss_area_fx' && event.style === 'arrows');
+    expect(first).toHaveLength(14);
+    expect(advance(continued, 3700).filter((event) => event.type === 'boss_area_fx' && event.style === 'arrows')).toEqual(first);
   });
 
   it('頭目在 180 秒以前於王座上待命，時間到才躍下', () => {

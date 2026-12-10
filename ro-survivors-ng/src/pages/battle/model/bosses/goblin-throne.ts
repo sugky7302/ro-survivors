@@ -1,6 +1,6 @@
 import type { BattleBossArea, BattleGoblinThrone } from '../battle-state';
 import { createMulberry32 } from '../deterministic-rng';
-import type { BossCast, Point } from './cast';
+import type { Point } from './cast';
 
 export const THRONE_CENTER: Point = { x: 2560, y: 2560 };
 export const THRONE_RADIUS = 768;
@@ -40,6 +40,12 @@ export interface GoblinThrone {
   transition?: Transition;
 }
 
+/** 外圈箭雨的單波計畫。只在執行波次時讀取玩家座標。 */
+export type ThroneVolley =
+  | { readonly kind: 'parallel'; readonly delayMs: number; readonly facing: number; readonly shift: number }
+  | { readonly kind: 'tracking' | 'fan'; readonly delayMs: number; readonly facing: number }
+  | { readonly kind: 'salvo'; readonly delayMs: number; readonly facing: number; readonly distance: number };
+
 interface ThroneHost {
   readonly nowMs: number;
   readonly busyUntil: number;
@@ -47,7 +53,7 @@ interface ThroneHost {
   aim(): Point | undefined;
   announce(nameKey: string): void;
   startMvpClock(): void;
-  volley(run: (cast: BossCast) => void): void;
+  volley(waves: readonly ThroneVolley[]): void;
   impact(center: Point, damage: number): void;
   safe(point: Point): Point;
 }
@@ -124,6 +130,17 @@ export function throneElevation(state: GoblinThrone, now: number): number {
   return ratio < 1 ? Math.sin(Math.PI * ratio) * 110 : 0;
 }
 
+/** 等待箭雨或下一輪時固定首領位置，並略過尚未到期的王座回呼。 */
+export function holdThronePerch(state: GoblinThrone, monster: ThroneMonster, now: number): boolean {
+  const next = ROUNDS[state.round];
+  if (state.mode !== 'perch' || state.transition || now >= state.nextVolleyAt || (next && now >= next.start)) {
+    return false;
+  }
+  monster.x = THRONE_PERCH.x;
+  monster.y = THRONE_PERCH.y;
+  return true;
+}
+
 /** 原作 YF 與 Tl。王座時鐘獨立於一般選招冷卻。 */
 export function advanceGoblinThrone(state: GoblinThrone, monster: ThroneMonster, host: ThroneHost): boolean {
   const { nowMs } = host;
@@ -162,7 +179,7 @@ export function advanceGoblinThrone(state: GoblinThrone, monster: ThroneMonster,
     state.nextVolleyAt = nowMs + 7000;
     const index = state.volley++;
     const rng = createMulberry32(host.seed ^ 7331 ^ Math.imul(index + 1, 0x9e3779b9));
-    host.volley((cast) => archerVolley(cast, index, rng));
+    host.volley(planArcherVolley(index, rng));
   }
   const next = ROUNDS[state.round];
   const aim = host.aim();
@@ -181,53 +198,70 @@ export function advanceGoblinThrone(state: GoblinThrone, monster: ThroneMonster,
   return true;
 }
 
-function volleyLine(cast: BossCast, origin: Point, angle: number, length: number, width: number): void {
+/** 箭雨超出王座可遊玩範圍時裁切直線警示。 */
+function volleyLine(origin: Point, angle: number, length: number, width: number): BattleBossArea | undefined {
   const clip = rayBox(origin, angle, length, THRONE_RADIUS + ARROW_PADDING);
   if (!clip || clip.to - clip.from < width) return;
-  const start = vector(origin, angle, clip.from);
-  const attack = { kind: 'line', ...start, angle, radius: clip.to - clip.from, width } as const;
-  cast.warn(attack, 1700, 1.4, { areaFx: 'arrows' });
+  return { kind: 'line', ...vector(origin, angle, clip.from), angle, radius: clip.to - clip.from, width };
 }
 
-/** 原作 zF。外圈據點輪替四種箭雨，與頭目現身的攻擊窗分開。 */
-function archerVolley(cast: BossCast, index: number, rng: () => number): void {
+/** 原作 zF。以王座自己的亂數選擇角度，不消耗普通首領的選招亂數。 */
+function planArcherVolley(index: number, rng: () => number): readonly ThroneVolley[] {
   const angle = rng() * Math.PI * 2;
-  const length = THRONE_RADIUS * 3 + 400;
   switch (index % 4) {
-    case 0: {
+    case 0:
+      return [{ kind: 'parallel', delayMs: 0, facing: angle, shift: 0 },
+        { kind: 'parallel', delayMs: 1600, facing: angle, shift: 150 }];
+    case 1:
+      return Array.from({ length: 2 }, (_, round) =>
+        ({ kind: 'tracking', delayMs: round * 1300, facing: angle + round * Math.PI / 2 }));
+    case 2:
+      return Array.from({ length: 2 }, (_, round) =>
+        ({ kind: 'fan', delayMs: round * 1600, facing: angle + round * Math.PI }));
+    default:
+      return Array.from({ length: 6 }, (_, shot) => ({ kind: 'salvo', delayMs: shot * 600,
+        facing: rng() * Math.PI * 2, distance: shot ? 60 + rng() * 220 : 0 }));
+  }
+}
+
+/** 依當下目標重建箭雨預警。空的裁切結果不分配警示識別碼。 */
+export function throneVolleyAreas(wave: ThroneVolley, aim: Point): readonly BattleBossArea[] {
+  const length = THRONE_RADIUS * 3 + 400;
+  const { facing } = wave;
+  const areas: BattleBossArea[] = [];
+  /** 在場地裁切後保留警示的實際登記順序。 */
+  const append = (point: Point, angle: number, reach: number, width: number) => {
+    const area = volleyLine(point, angle, reach, width);
+    if (area) areas.push(area);
+  };
+  switch (wave.kind) {
+    case 'parallel': {
       const reach = THRONE_RADIUS * 1.42 + 80;
-      for (const start of [0, 150]) cast.at(start ? 1600 : 0, () => {
-        const extent = THRONE_RADIUS * (Math.abs(Math.sin(angle)) + Math.abs(Math.cos(angle))) + 65;
-        const from = vector(THRONE_CENTER, angle, -reach);
-        for (let step = -reach + start; step <= reach; step += 300) {
-          if (Math.abs(step) <= extent) volleyLine(cast, vector(from, angle + Math.PI / 2, step), angle, reach * 2, 130);
-        }
-      });
+      const extent = THRONE_RADIUS * (Math.abs(Math.sin(facing)) + Math.abs(Math.cos(facing))) + 65;
+      const from = vector(THRONE_CENTER, facing, -reach);
+      for (let step = -reach + wave.shift; step <= reach; step += 300) {
+        if (Math.abs(step) <= extent) append(vector(from, facing + Math.PI / 2, step), facing, reach * 2, 130);
+      }
       break;
     }
-    case 1:
-      for (let round = 0; round < 2; round++) cast.at(round * 1300, () => {
-        const facing = angle + round * Math.PI / 2;
-        const start = vector(cast.aim(), facing, -THRONE_RADIUS - 200);
-        for (const step of [-260, 0, 260]) volleyLine(cast, vector(start, facing + Math.PI / 2, step), facing, length + 400, 120);
-      });
+    case 'tracking': {
+      const start = vector(aim, facing, -THRONE_RADIUS - 200);
+      for (const step of [-260, 0, 260]) append(vector(start, facing + Math.PI / 2, step), facing, length + 400, 120);
       break;
-    case 2:
-      for (let round = 0; round < 2; round++) cast.at(round * 1600, () => {
-        const facing = angle + round * Math.PI;
-        const reach = (THRONE_RADIUS + 40) / Math.max(Math.abs(Math.sin(facing)), Math.abs(Math.cos(facing)));
-        const from = vector(THRONE_CENTER, facing, reach);
-        for (let fan = -2; fan <= 2; fan++) volleyLine(cast, from, facing + Math.PI + fan * 0.22, length, 110);
-      });
+    }
+    case 'fan': {
+      const reach = (THRONE_RADIUS + 40) / Math.max(Math.abs(Math.sin(facing)), Math.abs(Math.cos(facing)));
+      const from = vector(THRONE_CENTER, facing, reach);
+      for (let fan = -2; fan <= 2; fan++) append(from, facing + Math.PI + fan * 0.22, length, 110);
       break;
-    default:
-      for (let shot = 0; shot < 6; shot++) cast.at(shot * 600, () => {
-        const facing = rng() * Math.PI * 2;
-        const distance = shot ? 60 + rng() * 220 : 0;
-        const center = squareClamp(vector(cast.aim(), facing, distance), 85);
-        cast.warn({ kind: 'circle', ...center, radius: 85 }, 1500, 1.4, { areaFx: 'arrows' });
-      });
+    }
+    case 'salvo': {
+      const center = squareClamp(vector(aim, facing, wave.distance), 85);
+      areas.push({ kind: 'circle', ...center, radius: 85 });
+      break;
+    }
   }
+  return areas;
 }
 
 function record(value: unknown): Record<string, unknown> | undefined {

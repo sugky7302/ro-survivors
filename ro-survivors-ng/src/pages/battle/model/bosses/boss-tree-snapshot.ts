@@ -7,6 +7,11 @@ const time = z.number();
 /** 使用固定上限驗證節點陣列。 */
 const list = (item: z.ZodNumber) => z.array(item).min(1).max(128);
 const point = z.strictObject({ x: time, y: time });
+const blade = z.strictObject({ x: time, y: time, radius: time.positive(), angle: time, elevation: time.optional() });
+const [circle, cone, line, ring] = bossAtomAreaSchema.options;
+const traceArea = z.discriminatedUnion('kind', [
+  circle, cone, line, ring.extend({ gapAngle: time.optional(), gapWidth: time.positive().optional() }),
+]);
 const tree = z.strictObject({
   states: list(count.max(3)), cursors: list(count.max(128)), timers: list(time),
   handles: list(count), once: list(time),
@@ -40,7 +45,9 @@ export const bossTreeSnapshotSchema = z.strictObject({
   reactiveGuard: z.strictObject({ until: time, healTo: time, readyAt: time, handle: count.positive(),
     skillKey: z.string().min(1).optional() }).optional(),
   trueDamageReadyAt: time.optional(),
-  blades: z.array(z.strictObject({ x: time, y: time, radius: time.positive(), angle: time })).max(8).optional(),
+  blades: z.array(blade).max(8).optional(),
+  spears: z.array(z.tuple([count.positive(), z.array(z.tuple([count.max(2), blade])).max(3)])).max(16).optional(),
+  throneBusyUntil: time.optional(),
   guard: z.strictObject({ until: time, reduction: time.min(0).max(1) }).optional(),
   guardHitAt: time.optional(),
   venom: z.strictObject({ until: time, handle: count.positive() }).optional(),
@@ -48,7 +55,7 @@ export const bossTreeSnapshotSchema = z.strictObject({
   traces: z.array(z.strictObject({
     id: count.positive(),
     style: z.enum(['thunder', 'spear', 'guards', 'net', 'ink_sketch', 'ink_stroke', 'ink_seal', 'ink_frame', 'ink_clean', 'ink_water']),
-    areas: z.array(bossAtomAreaSchema).max(96),
+    areas: z.array(traceArea).max(96),
   })).max(128).optional(),
   randomByHandle: z.array(z.tuple([count.positive(), count.max(0xffffffff)])).max(16).optional(),
   zones: z.array(z.strictObject({

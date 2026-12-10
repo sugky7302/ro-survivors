@@ -9,6 +9,7 @@ import { startDeepTideAtom } from './deep-tide-atoms';
 import { tentacleImpact } from './catalog';
 import { startFestivalEncounterAtom } from './festival-encounter-atoms';
 import { festivalWoodImpact } from './festival-encounter-runtime';
+import { startGoblinEncounterAtom } from './goblin-encounter-atoms';
 import { startInkEncounterAtom } from './ink-encounter-atoms';
 import { startKoboldEncounterAtom } from './kobold-encounter-atoms';
 import { startLakeEncounterAtom } from './lake-encounter-atoms';
@@ -81,6 +82,8 @@ const impacts = {
   flour,
   flourQuiet: { areaFx: 'flour' },
   cakeRain: { sound: 'hammerfall', volume: 0.25, limit: 3 },
+  throneArrows: { areaFx: 'arrows' },
+  goblinHammer: { sound: 'hammerfall', volume: 0.3, limit: 3 },
   koboldSlash: { areaFx: 'slash', sound: 'hammerfall', volume: 0.25, limit: 3 },
   chargeLine: { areaFx: 'charge' },
   koboldT3: { tint: 'tier3' },
@@ -132,6 +135,9 @@ export function startBossAtom(atom: BossAtom, context: BossAtomHost): boolean {
       return true;
     case 'DeepTide':
       startDeepTideAtom(atom, context);
+      return true;
+    case 'GoblinEncounter':
+      startGoblinEncounterAtom(atom, context);
       return true;
     case 'KoboldEncounter':
       startKoboldEncounterAtom(atom, context);
