@@ -156,15 +156,17 @@ it('舊場次、其他關卡及塔樓保持各自的招式範圍', () => {
   for (const options of [{}, { stage: 'byalan' }, { stage: 'byalan', endless: true }]) {
     for (const id of ids) {
       const old = tideBattle(id, 396, 4, options);
+      const published = tideBattle(id, 396, 5, options);
       const latest = tideBattle(id, 396, true, options);
       for (let at = 0; at < 8000; at += 50) {
         const row = old.step(at);
-        if ('stage' in options) {
-          expect(latest.step(at)).toEqual(row);
-          expect(latest.control.hasTree(latest.boss)).toBe(false);
-        }
+        const publishedRow = published.step(at);
+        expect(latest.step(at)).toEqual(publishedRow);
+        if ('stage' in options) expect(publishedRow).toEqual(row);
       }
       expect(old.control.hasTree(old.boss)).toBe(false);
+      expect(published.control.hasTree(published.boss)).toBe(!('stage' in options));
+      expect(latest.control.hasTree(latest.boss)).toBe(published.control.hasTree(published.boss));
     }
   }
 });

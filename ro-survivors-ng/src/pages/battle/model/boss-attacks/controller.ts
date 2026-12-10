@@ -122,7 +122,7 @@ const registeredTrees = new Map<string, RegisteredBossTree>();
 const noPhases: readonly BossTreePhase[] = [];
 
 /** 按場次規則版本選用已發布的首領樹。 */
-function registeredTree(id: string, rules: 0 | 1 | 2 | 3 | 4 | 5, endless: boolean, fieldStageId?: string): RegisteredBossTree | undefined {
+function registeredTree(id: string, rules: 0 | 1 | 2 | 3 | 4 | 5 | 6, endless: boolean, fieldStageId?: string): RegisteredBossTree | undefined {
   if (!rules || endless) return undefined;
   const cached = registeredTrees.get(id);
   const definition = cached?.definition ?? bossTreeDefinition(id);
@@ -288,7 +288,7 @@ export class BossAttackController {
   private rng = createMulberry32(0);
   private nextWarning = 1;
   private nextHandle = 1;
-  private treeRules: 0 | 1 | 2 | 3 | 4 | 5 = 0;
+  private treeRules: 0 | 1 | 2 | 3 | 4 | 5 | 6 = 0;
   private treeFrame?: TreeFrame;
   private readonly readyTreeAttacks = new Uint8Array(16);
   private readonly treeHost: BossTreeHost;
@@ -317,14 +317,14 @@ export class BossAttackController {
   private inkVision?: { readonly source: RuntimeMonster; readonly until: number };
 
   /** 開始新局；省略版本時用原控制器。 */
-  reset(seed: number, rules: boolean | 1 | 2 | 3 | 4 | 5 = false): void {
+  reset(seed: number, rules: boolean | 1 | 2 | 3 | 4 | 5 | 6 = false): void {
     this.brains = new WeakMap();
     this.resumedThrones = new WeakMap();
     this.seed = seed;
     this.rng = createMulberry32(seed ^ 0xb055a77a);
     this.nextWarning = 1;
     this.nextHandle = 1;
-    this.treeRules = rules === true ? 5 : rules || 0;
+    this.treeRules = rules === true ? 6 : rules || 0;
     this.treeFrame = undefined;
     this.geffen = new GeffenEncounter(sweepDash);
     this.groupReadyAt.clear();
@@ -1074,7 +1074,8 @@ export class BossAttackController {
             height: task.height, radius: task.radius, durationMs: 520,
           });
           break;
-        case 'blazeWindup': {
+        case 'blazeWindup':
+        case 'coneWindup': {
           const target = host.target() ?? task.fallback;
           const dx = target.x - monster.x;
           const dy = target.y - monster.y;
@@ -1082,7 +1083,8 @@ export class BossAttackController {
           this.warnTreeAtom(brain, tree, host, {
             type: 'warn', at, handle: task.handle, area: { kind: 'cone', x: monster.x, y: monster.y,
               angle: Math.atan2(dy, dx), halfAngle: task.halfAngle, radius: task.radius },
-            windupMs: task.windupMs, multiplier: task.multiplier, fx: 'blazeCone', pose: true, skillKey: task.skillKey,
+            windupMs: task.windupMs, multiplier: task.multiplier,
+            fx: task.type === 'coneWindup' ? task.fx : 'blazeCone', pose: true, skillKey: task.skillKey,
           });
           break;
         }

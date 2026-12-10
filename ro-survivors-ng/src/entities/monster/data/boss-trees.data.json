@@ -1420,6 +1420,524 @@
           }
         ]
       }
+    },
+    {
+      "monsterId": "hyegun",
+      "revision": 1,
+      "minRules": 6,
+      "scheduler": "legacy-boss-v1",
+      "attacks": [
+        {
+          "id": "vampire-jumps",
+          "legacySlot": 0,
+          "announcement": "battle.bossAttack.saltosDelVampiro",
+          "lockMs": 3850,
+          "root": {
+            "id": "vampire-jumps.effect",
+            "type": "Jump",
+            "radius": 80,
+            "windupMs": 850,
+            "multiplier": 1.7,
+            "style": "darkSmoke",
+            "count": 4,
+            "gapMs": 900
+          }
+        },
+        {
+          "id": "talismans",
+          "legacySlot": 1,
+          "announcement": "battle.bossAttack.talismanes",
+          "lockMs": 900,
+          "root": {
+            "id": "talismans.effect",
+            "type": "FallingCircles",
+            "count": 5,
+            "radius": 66,
+            "windupMs": 1000,
+            "intervalMs": 350,
+            "spread": 150,
+            "multiplier": 1.6,
+            "style": "darkSmoke"
+          }
+        },
+        {
+          "id": "death-grasp",
+          "legacySlot": 2,
+          "announcement": "battle.bossAttack.abrazoDeLaMuerte",
+          "lockMs": 1500,
+          "root": {
+            "id": "death-grasp.effect",
+            "type": "Circle",
+            "radius": 190,
+            "windupMs": 1300,
+            "multiplier": 2.4,
+            "style": "darkSmoke"
+          }
+        },
+        {
+          "id": "great-leap",
+          "legacySlot": 3,
+          "announcement": "battle.bossAttack.granSalto",
+          "lockMs": 1500,
+          "root": {
+            "id": "great-leap.effect",
+            "type": "Jump",
+            "radius": 110,
+            "windupMs": 1200,
+            "multiplier": 2.4,
+            "style": "darkSmoke"
+          }
+        },
+        {
+          "id": "awaken",
+          "legacySlot": 4,
+          "announcement": "battle.bossAttack.awakenBonGuns",
+          "lockMs": 800,
+          "root": {
+            "id": "awaken.effect",
+            "type": "Summon"
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-vampire-jumps",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "vampire-jumps"
+                  },
+                  {
+                    "id": "cast-talismans",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "talismans"
+                  },
+                  {
+                    "id": "cast-death-grasp",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "death-grasp"
+                  },
+                  {
+                    "id": "cast-great-leap",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "great-leap"
+                  },
+                  {
+                    "id": "cast-awaken",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "awaken"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "monsterId": "vagabond_wolf",
+      "revision": 1,
+      "minRules": 6,
+      "scheduler": "legacy-boss-v1",
+      "attacks": [
+        {
+          "id": "bites",
+          "legacySlot": 0,
+          "announcement": "battle.bossAttack.dentelladas",
+          "lockMs": 1850,
+          "root": {
+            "id": "bites.effect",
+            "type": "Cone",
+            "radius": 210,
+            "halfAngle": 0.5,
+            "windupMs": 650,
+            "multiplier": 1.3,
+            "style": "slash",
+            "count": 3,
+            "gapMs": 500
+          }
+        },
+        {
+          "id": "wolf-leaps",
+          "legacySlot": 1,
+          "announcement": "battle.bossAttack.saltoDelLobo",
+          "lockMs": 2400,
+          "root": {
+            "id": "wolf-leaps.effect",
+            "type": "Jump",
+            "radius": 90,
+            "windupMs": 1000,
+            "multiplier": 2.2,
+            "style": "dust",
+            "count": 2,
+            "gapMs": 1100
+          }
+        },
+        {
+          "id": "wild-charge",
+          "legacySlot": 2,
+          "announcement": "battle.bossAttack.carreraSalvaje",
+          "lockMs": 1380,
+          "root": {
+            "id": "wild-charge.effect",
+            "type": "DustCharge",
+            "length": 520,
+            "width": 90,
+            "windupMs": 900,
+            "multiplier": 2.2
+          }
+        },
+        {
+          "id": "earth-hit",
+          "legacySlot": 3,
+          "announcement": "battle.bossAttack.golpeDeTierra",
+          "lockMs": 1600,
+          "root": {
+            "id": "earth-hit.effect",
+            "type": "Circle",
+            "radius": 210,
+            "windupMs": 1400,
+            "multiplier": 2.4,
+            "style": "dust"
+          }
+        },
+        {
+          "id": "howl",
+          "legacySlot": 4,
+          "announcement": "battle.bossAttack.packHowl",
+          "lockMs": 800,
+          "root": {
+            "id": "howl.effect",
+            "type": "Summon"
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-bites",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "bites"
+                  },
+                  {
+                    "id": "cast-wolf-leaps",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "wolf-leaps"
+                  },
+                  {
+                    "id": "cast-wild-charge",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "wild-charge"
+                  },
+                  {
+                    "id": "cast-earth-hit",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "earth-hit"
+                  },
+                  {
+                    "id": "cast-howl",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "howl"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "monsterId": "baphomet",
+      "revision": 1,
+      "minRules": 6,
+      "scheduler": "legacy-boss-v1",
+      "attacks": [
+        {
+          "id": "dark-storm",
+          "legacySlot": 0,
+          "announcement": "battle.bossAttack.tormentaOscura",
+          "lockMs": 900,
+          "root": {
+            "id": "dark-storm.effect",
+            "type": "FallingCircles",
+            "count": 12,
+            "radius": 76,
+            "windupMs": 1200,
+            "intervalMs": 150,
+            "spread": 250,
+            "multiplier": 1.8
+          }
+        },
+        {
+          "id": "scythe",
+          "legacySlot": 1,
+          "announcement": "battle.bossAttack.guadana",
+          "lockMs": 1150,
+          "root": {
+            "id": "scythe.effect",
+            "type": "Cone",
+            "radius": 280,
+            "halfAngle": 0.75,
+            "windupMs": 950,
+            "multiplier": 2.8,
+            "style": "slash"
+          }
+        },
+        {
+          "id": "charge",
+          "legacySlot": 2,
+          "announcement": "battle.bossAttack.embestida",
+          "lockMs": 1480,
+          "root": {
+            "id": "charge.effect",
+            "type": "DustCharge",
+            "length": 560,
+            "width": 110,
+            "windupMs": 1000,
+            "multiplier": 2.6
+          }
+        },
+        {
+          "id": "earthquake",
+          "legacySlot": 3,
+          "announcement": "battle.bossAttack.terremoto",
+          "lockMs": 1900,
+          "root": {
+            "id": "earthquake.effect",
+            "type": "Circle",
+            "radius": 260,
+            "windupMs": 1700,
+            "multiplier": 2.8,
+            "style": "dust"
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-dark-storm",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "dark-storm"
+                  },
+                  {
+                    "id": "cast-scythe",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "scythe"
+                  },
+                  {
+                    "id": "cast-charge",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "charge"
+                  },
+                  {
+                    "id": "cast-earthquake",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "earthquake"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "monsterId": "orc_hero",
+      "revision": 1,
+      "minRules": 6,
+      "scheduler": "legacy-boss-v1",
+      "attacks": [
+        {
+          "id": "axe",
+          "legacySlot": 0,
+          "announcement": "battle.bossAttack.hachazo",
+          "lockMs": 1200,
+          "root": {
+            "id": "axe.effect",
+            "type": "Cone",
+            "radius": 260,
+            "halfAngle": 0.6,
+            "windupMs": 1000,
+            "multiplier": 2.6,
+            "style": "slash"
+          }
+        },
+        {
+          "id": "battle-cry",
+          "legacySlot": 1,
+          "announcement": "battle.bossAttack.gritoDeGuerra",
+          "lockMs": 1800,
+          "root": {
+            "id": "battle-cry.effect",
+            "type": "Circle",
+            "radius": 230,
+            "windupMs": 1600,
+            "multiplier": 2.4,
+            "style": "sound"
+          }
+        },
+        {
+          "id": "charge",
+          "legacySlot": 2,
+          "announcement": "battle.bossAttack.cargaOrca",
+          "lockMs": 1480,
+          "root": {
+            "id": "charge.effect",
+            "type": "DustCharge",
+            "length": 520,
+            "width": 110,
+            "windupMs": 1000,
+            "multiplier": 2.4
+          }
+        },
+        {
+          "id": "hero-leap",
+          "legacySlot": 3,
+          "announcement": "battle.bossAttack.saltoDelHeroe",
+          "lockMs": 1600,
+          "root": {
+            "id": "hero-leap.effect",
+            "type": "Jump",
+            "radius": 110,
+            "windupMs": 1300,
+            "multiplier": 2.6,
+            "style": "dust"
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-axe",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "axe"
+                  },
+                  {
+                    "id": "cast-battle-cry",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "battle-cry"
+                  },
+                  {
+                    "id": "cast-charge",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "charge"
+                  },
+                  {
+                    "id": "cast-hero-leap",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "hero-leap"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

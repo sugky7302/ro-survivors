@@ -1368,6 +1368,8 @@
   },
   "bossAttack": {
     "splitIntoPorings": "ポリンに分裂",
+    "packHowl": "群れの遠吠え",
+    "awakenBonGuns": "目を覚ませ！",
     "callTheCrew": "船員召集",
     "callTheSisters": "姉妹召集",
     "schoolOfFish": "魚の群れ",

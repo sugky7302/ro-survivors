@@ -33,6 +33,7 @@ const impacts = {
   sound: { areaFx: 'sound', sound: 'mc_loud', volume: 0.4, limit: 2 },
   dust: { fx: 'str_dust', sound: 'hammerfall', volume: 0.4, limit: 3 },
   silentDust: { fx: 'str_dust' },
+  darkSmoke: { areaFx: 'dark', sound: 'ef_soulstrike', volume: 0.35, limit: 3 },
   dustCharge: {},
   ringWave: { areaFx: 'wave', sound: 'waves', volume: 0.45, limit: 2, shake: { durationMs: 250, magnitude: 4 } },
 } as const satisfies Record<BossAtomFx, AreaImpact>;
@@ -73,10 +74,16 @@ export function startBossAtom(atom: BossAtom, context: BossAtomHost): boolean {
       return true;
     case 'Cone': {
       const angle = Math.atan2(target.y - source.y, target.x - source.x);
+      const fx = coneImpact[atom.style ?? 'water'];
       context.face(target);
       context.enqueue({ type: 'warn', at: now, handle, windupMs: atom.windupMs, multiplier: atom.multiplier,
         area: { kind: 'cone', x: source.x, y: source.y, angle, halfAngle: atom.halfAngle, radius: atom.radius },
-        fx: coneImpact[atom.style ?? 'water'], pose: true });
+        fx, pose: true });
+      for (let index = 1; index < (atom.count ?? 1); index++) {
+        context.enqueue({ type: 'coneWindup', at: now + index * (atom.gapMs ?? 0), handle,
+          fallback: target, radius: atom.radius, halfAngle: atom.halfAngle, windupMs: atom.windupMs,
+          multiplier: atom.multiplier, fx });
+      }
       return true;
     }
     case 'Circle':

@@ -8,12 +8,21 @@ import { createRuntimeMonster, type RuntimeMonster } from '../wave-spawner';
 import { BossAttackController } from './controller';
 import { bossDirectorSnapshotSchema } from './boss-tree-snapshot';
 
-const bosses = { eclipse: 3, vocal: 3, mastering: 6, angeling: 3 } as const;
+const bosses = {
+  eclipse: { rules: 4, attacks: 3, resume: ['jump', 'dash'] },
+  vocal: { rules: 4, attacks: 3, resume: ['jump'] },
+  mastering: { rules: 4, attacks: 6, resume: ['jump'] },
+  angeling: { rules: 4, attacks: 3, resume: ['jump'] },
+  hyegun: { rules: 6, attacks: 5, resume: ['jump'] },
+  vagabond_wolf: { rules: 6, attacks: 5, resume: ['jump', 'dash', 'cone'] },
+  baphomet: { rules: 6, attacks: 4, resume: ['dash'] },
+  orc_hero: { rules: 6, attacks: 4, resume: ['jump', 'dash'] },
+} as const;
 /** 本批接受同種子與續玩驗收的首領。 */
 type BossId = keyof typeof bosses;
 
 /** 每步使用獨立目標。牆面情境測試落地重定位及衝鋒截斷。 */
-function run(id: BossId, seed: number, rules: false | 1 | 2 | 3 | 4, walls = false, tower = false) {
+function run(id: BossId, seed: number, rules: false | 1 | 2 | 3 | 4 | 5 | 6, walls = false, tower = false) {
   const boss = createRuntimeMonster({
     defId: id, id: 94, x: 1600, y: 1600, elapsedSec: 0, difficulty: DEFAULT_DIFFICULTY,
     stageTier: 1, gemExpMult: 1, elite: false,
@@ -90,12 +99,14 @@ function checkTrace(a: ReturnType<typeof run>, b: ReturnType<typeof run>, first:
 }
 
 for (const id of Object.keys(bosses) as BossId[]) {
+  const { rules, attacks, resume } = bosses[id];
+  const wave = rules === 4 ? 'wave396b' : 'wave396c';
   it(`${id} 八組同種子攻擊事件與移動狀態一致`, () => {
     const casts = new Set<string>();
     const aggregate = createHash('sha256');
     for (let seed = 1; seed <= 8; seed++) {
       const old = run(id, seed, false, seed % 2 === 0);
-      const tree = run(id, seed, 4, seed % 2 === 0);
+      const tree = run(id, seed, rules, seed % 2 === 0);
       const originalStep = tree.step;
       tree.step = (at) => {
         const frame = originalStep(at);
@@ -105,26 +116,28 @@ for (const id of Object.keys(bosses) as BossId[]) {
       const dt = seed % 2 ? 25 : 1000 / 60;
       aggregate.update(checkTrace(old, tree, 0, Math.floor(55_000 / dt), dt));
     }
-    expect(casts.size).toBe(bosses[id]);
-    console.info(`wave396b ${id} SHA-256 ${aggregate.digest('hex')}`);
+    expect(casts.size).toBe(attacks);
+    console.info(`${wave} ${id} SHA-256 ${aggregate.digest('hex')}`);
   }, 30_000);
 
-  it(`${id} 續玩接回跳躍與衝鋒，死亡取消預警`, () => {
-    const waiting = new Set(id === 'eclipse' ? ['jump', 'dash'] : ['jump']);
+  it(`${id} 續玩接回位移與待命招式，死亡取消預警`, () => {
+    const waiting = new Set<string>(resume);
     for (let seed = 1; seed <= 8 && waiting.size; seed++) {
-      const source = run(id, seed, 4, true);
+      const source = run(id, seed, rules, true);
       for (let at = 0; at < 20_000; at += 25) {
         source.step(at);
         const state = source.controller.captureTree(source.boss);
         const motion = state?.motion;
-        if (!motion || at <= motion.start || at >= motion.end || !waiting.delete(motion.kind)) continue;
-        const restored = run(id, seed + 80, 4, true);
+        const kind = motion && at > motion.start && at < motion.end ? motion.kind
+          : state?.queue.some((task) => task.type === 'coneWindup') ? 'cone' : undefined;
+        if (!kind || !waiting.delete(kind)) continue;
+        const restored = run(id, seed + 80, rules, true);
         restored.resume(at, source);
         expect(restored.controller.view(restored.boss, at)).toEqual(source.controller.view(source.boss, at));
         expect(restored.controller.captureTree(restored.boss)?.queue.map((task) => task.skillKey))
           .toEqual(state?.queue.map((task) => task.skillKey));
-        console.info(`wave396b ${id} ${motion.kind} resume SHA-256 ${checkTrace(source, restored, at / 25 + 1, at / 25 + 400, 25)}`);
-        const canceled = run(id, seed + 80, 4, true);
+        console.info(`${wave} ${id} ${kind} resume SHA-256 ${checkTrace(source, restored, at / 25 + 1, at / 25 + 400, 25)}`);
+        const canceled = run(id, seed + 80, rules, true);
         canceled.resume(at, source);
         canceled.boss.dead = true;
         canceled.controller.cancel(canceled.boss);
@@ -137,12 +150,15 @@ for (const id of Object.keys(bosses) as BossId[]) {
   });
 }
 
-it('四隻首領在版本 4 的一般戰鬥使用行為樹', () => {
+it('已遷移的八隻首領依場次版本啟用行為樹', () => {
   for (const id of Object.keys(bosses) as BossId[]) {
-    for (const [version, tower] of [[false, false], [1, false], [2, false], [3, false], [4, true], [4, false]] as const) {
+    for (const [version, tower] of [
+      [false, false], [1, false], [2, false], [3, false], [4, false], [4, true], [5, false], [5, true], [6, false], [6, true],
+    ] as const) {
       const battle = run(id, 396, version, false, tower);
       battle.step(3000);
-      expect(Boolean(battle.controller.captureTree(battle.boss))).toBe(version === 4 && !tower);
+      expect(Boolean(battle.controller.captureTree(battle.boss)))
+        .toBe(version !== false && version >= bosses[id].rules && !tower);
     }
   }
 });

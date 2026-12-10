@@ -16,7 +16,7 @@ const area = z.discriminatedUnion('kind', [
 const fx = z.enum([
   'tail', 'thunder', 'surf', 'surfSecondary', 'sword', 'ghostLine', 'quietSlash', 'shadowCone', 'safe',
   'blazeCone', 'moonHit', 'emberFirst', 'emberNext', 'plainSlash', 'ringWave',
-  'holy', 'jelly', 'sound', 'dust', 'silentDust', 'dustCharge',
+  'holy', 'jelly', 'sound', 'dust', 'silentDust', 'dustCharge', 'darkSmoke',
   'tideWater', 'tideSweep', 'tideSurge', 'tideLordWave', 'tideLordSurge', 'tidePillar',
 ]);
 
@@ -54,6 +54,8 @@ const queued = z.discriminatedUnion('type', [
   z.strictObject({ ...task, type: z.literal('ember'), target: pointSchema, offset: pointSchema, height: number, radius: number }),
   z.strictObject({ ...task, type: z.literal('blazeWindup'), fallback: pointSchema, radius: time.positive(),
     halfAngle: time.positive(), windupMs: time, multiplier: time }),
+  z.strictObject({ ...task, type: z.literal('coneWindup'), fallback: pointSchema, radius: time.positive(),
+    halfAngle: time.positive(), windupMs: time, multiplier: time, fx }),
   z.strictObject({ ...task, type: z.literal('zoneHit'), area, multiplier: time }),
   z.strictObject({ ...task, type: z.literal('zoneEnd'), zoneId: handle }),
 ]);
