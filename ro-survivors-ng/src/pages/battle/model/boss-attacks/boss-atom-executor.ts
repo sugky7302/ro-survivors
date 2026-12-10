@@ -14,6 +14,7 @@ import { startPhaseTwoAtom } from './phase-two-atoms';
 
 const bash = { areaFx: 'slash', sound: 'ef_bash', volume: 0.4, limit: 3 } as const;
 const fire = { sound: 'ef_firehit', volume: 0.45, limit: 4 } as const;
+const waterRing = { areaFx: 'wave', sound: 'water_spray', volume: 0.4, limit: 3 } as const;
 const coneImpact = { water: 'tail', slash: 'plainSlash', sound: 'sound' } as const;
 
 const rose = { areaFx: 'rose', sound: 'magnus', volume: 0.25, limit: 3 } as const;
@@ -41,6 +42,10 @@ const impacts = {
   silentDust: { fx: 'str_dust' },
   darkSmoke: { areaFx: 'dark', sound: 'ef_soulstrike', volume: 0.35, limit: 3 },
   dustCharge: {},
+  groundCharge: {},
+  waterRing,
+  waterHit: { ...waterRing, fx: 'str_waterhit' },
+  goldExcavate: {},
   quiet: {},
   inkEyes: { areaFx: 'ink_burst', sound: 'ef_poisonattack', volume: 0.3, limit: 3 },
   rose,
@@ -108,7 +113,7 @@ export function startBossAtom(atom: BossAtom, context: BossAtomHost): boolean {
       for (let index = 0; index < atom.count; index++) {
         context.enqueue({ type: 'excavate', handle, at: now + sinkMs + index * interval,
           fallback: target, radius: atom.radius, windupMs: atom.windupMs, multiplier: atom.multiplier,
-          surfaceMs: index + 1 < atom.count ? resinkMs : 0 });
+          surfaceMs: index + 1 < atom.count ? resinkMs : 0, ...(atom.gold && { gold: atom.gold }) });
       }
       return true;
     }
@@ -149,13 +154,23 @@ export function startBossAtom(atom: BossAtom, context: BossAtomHost): boolean {
     case 'Jump':
       for (let step = 0; step < (atom.count ?? 1); step++) {
         context.enqueue({ type: 'jumpWindup', handle, at: now + step * (atom.gapMs ?? 0), fallback: target,
-          radius: atom.radius, windupMs: atom.windupMs, multiplier: atom.multiplier, fx: atom.style });
+          radius: atom.radius, windupMs: atom.windupMs, multiplier: atom.multiplier, fx: atom.style === 'blaze' ? 'moonHit' : atom.style });
       }
       return true;
     case 'DustCharge':
       context.enqueue({ type: 'dustCharge', handle, at: now, fallback: target,
         length: atom.length, width: atom.width, windupMs: atom.windupMs, multiplier: atom.multiplier });
       return true;
+    case 'GroundCharge': {
+      const count = atom.count ?? 1;
+      if (atom.trail.material === 'fire') context.rememberRandom();
+      for (let index = 0; index < count; index++) {
+        context.enqueue({ type: 'chargeWindup', at: now + index * (atom.gapMs ?? 0), handle,
+          fallback: target, length: atom.length, width: atom.width, windupMs: atom.windupMs,
+          multiplier: atom.multiplier, trail: atom.trail, last: index === count - 1 });
+      }
+      return true;
+    }
     case 'RingWaves':
       for (let index = 0; index < atom.radii.length; index++) {
         const area = { kind: 'ring', x: source.x, y: source.y, innerRadius: atom.radii[index - 1] ?? 0,

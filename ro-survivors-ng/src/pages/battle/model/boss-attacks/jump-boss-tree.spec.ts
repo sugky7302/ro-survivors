@@ -7,6 +7,7 @@ import type { BattleEvent } from '../battle-state';
 import { createRuntimeMonster, type RuntimeMonster } from '../wave-spawner';
 import { BossAttackController } from './controller';
 import { bossDirectorSnapshotSchema } from './boss-tree-snapshot';
+import type { BossTreeSnapshot } from './boss-tree-snapshot';
 
 const bosses = {
   eclipse: { rules: 4, attacks: 3, resume: ['jump', 'dash'] },
@@ -17,12 +18,16 @@ const bosses = {
   vagabond_wolf: { rules: 6, attacks: 5, resume: ['jump', 'dash', 'cone'] },
   baphomet: { rules: 6, attacks: 4, resume: ['dash'] },
   orc_hero: { rules: 6, attacks: 4, resume: ['jump', 'dash'] },
+  king_dramoh: { rules: 8, attacks: 5, resume: ['dash', 'chargeWindup'] },
+  deviace: { rules: 8, attacks: 3, resume: ['dash', 'repeatCharge'] },
+  eddga: { rules: 8, attacks: 6, resume: ['chargeWindup', 'dashFire', 'fire', 'ember'] },
+  penomena: { rules: 8, attacks: 4, resume: ['burrow', 'goldDrop'] },
 } as const;
 /** 本批接受同種子與續玩驗收的首領。 */
 type BossId = keyof typeof bosses;
 
 /** 每步使用獨立目標。牆面情境測試落地重定位及衝鋒截斷。 */
-function run(id: BossId, seed: number, rules: false | 1 | 2 | 3 | 4 | 5 | 6, walls = false, tower = false) {
+function run(id: BossId, seed: number, rules: false | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8, walls = false, tower = false, allowFieldOnlyAttacks = true) {
   const boss = createRuntimeMonster({
     defId: id, id: 94, x: 1600, y: 1600, elapsedSec: 0, difficulty: DEFAULT_DIFFICULTY,
     stageTier: 1, gemExpMult: 1, elite: false,
@@ -38,7 +43,7 @@ function run(id: BossId, seed: number, rules: false | 1 | 2 | 3 | 4 | 5 | 6, wal
       width: 3500, height: 3500, spawnX: 1600, spawnY: 1600,
       isWalkable: walls ? (x: number, y: number) => x < 1760 || x > 1820 || Math.abs(y - 1600) > 90 : undefined,
     },
-    cadence: 1, gcdMultiplier: 1, allowSummons: !tower, endless: tower,
+    cadence: 1, gcdMultiplier: 1, allowSummons: !tower, endless: tower, allowFieldOnlyAttacks,
     target: () => target,
     emit: (event: BattleEvent) => { output.push(event); },
     hurt: (amount: number, _trueDamage?: boolean, _source?: RuntimeMonster, skillKey?: string) => {
@@ -98,9 +103,28 @@ function checkTrace(a: ReturnType<typeof run>, b: ReturnType<typeof run>, first:
   return hash;
 }
 
+const activeTasks = {
+  cone: 'coneWindup', repeatCharge: 'chargeWindup', dashFire: 'dashFire', ember: 'ember', goldDrop: 'goldDrop',
+} as const;
+
+/** 找到尚未驗證且正在進行的動作。 */
+function activeScenario(state: BossTreeSnapshot, at: number, waiting: ReadonlySet<string>): string | undefined {
+  const { motion, queue, burrow, zones } = state;
+  if (motion && at > motion.start && at < motion.end && waiting.has(motion.kind)) return motion.kind;
+  if (waiting.has('burrow') && burrow && at > burrow.start && at < burrow.start + burrow.sinkMs) return 'burrow';
+  if (waiting.has('fire') && zones?.length) return 'fire';
+  if (waiting.has('chargeWindup') && queue.some((task) => task.type === 'impact' && task.fx === 'groundCharge')) {
+    return 'chargeWindup';
+  }
+  for (const [kind, taskType] of Object.entries(activeTasks)) {
+    if (waiting.has(kind) && queue.some((task) => task.type === taskType)) return kind;
+  }
+  return undefined;
+}
+
 for (const id of Object.keys(bosses) as BossId[]) {
   const { rules, attacks, resume } = bosses[id];
-  const wave = rules === 4 ? 'wave396b' : 'wave396c';
+  const wave = rules === 4 ? 'wave396b' : rules === 6 ? 'wave396c' : 'wave396d';
   it(`${id} 八組同種子攻擊事件與移動狀態一致`, () => {
     const casts = new Set<string>();
     const aggregate = createHash('sha256');
@@ -127,9 +151,7 @@ for (const id of Object.keys(bosses) as BossId[]) {
       for (let at = 0; at < 20_000; at += 25) {
         source.step(at);
         const state = source.controller.captureTree(source.boss);
-        const motion = state?.motion;
-        const kind = motion && at > motion.start && at < motion.end ? motion.kind
-          : state?.queue.some((task) => task.type === 'coneWindup') ? 'cone' : undefined;
+        const kind = state && activeScenario(state, at, waiting);
         if (!kind || !waiting.delete(kind)) continue;
         const restored = run(id, seed + 80, rules, true);
         restored.resume(at, source);
@@ -150,10 +172,10 @@ for (const id of Object.keys(bosses) as BossId[]) {
   });
 }
 
-it('已遷移的八隻首領依場次版本啟用行為樹', () => {
+it('已遷移的十二隻首領依場次版本啟用行為樹', () => {
   for (const id of Object.keys(bosses) as BossId[]) {
     for (const [version, tower] of [
-      [false, false], [1, false], [2, false], [3, false], [4, false], [4, true], [5, false], [5, true], [6, false], [6, true],
+      [false, false], [1, false], [2, false], [3, false], [4, false], [4, true], [5, false], [5, true], [6, false], [6, true], [7, false], [7, true], [8, false], [8, true],
     ] as const) {
       const battle = run(id, 396, version, false, tower);
       battle.step(3000);
@@ -162,3 +184,19 @@ it('已遷移的八隻首領依場次版本啟用行為樹', () => {
     }
   }
 });
+
+it('梅納海葵在禁用原野專屬招式時保留三項招式', () => {
+  const casts = new Set<string>();
+  for (let seed = 1; seed <= 4; seed++) {
+    const old = run('penomena', seed, false, false, false, false);
+    const tree = run('penomena', seed, 8, false, false, false);
+    const step = tree.step;
+    tree.step = (at) => {
+      const frame = step(at);
+      for (const event of frame[0]) if (!Array.isArray(event) && event.type === 'boss_cast') casts.add(event.nameKey);
+      return frame;
+    };
+    checkTrace(old, tree, 0, 2000, 25);
+  }
+  expect([...casts].sort()).toEqual(['Brotes de Hydra', 'Marea venenosa', 'Tentáculos']);
+}, 30_000);

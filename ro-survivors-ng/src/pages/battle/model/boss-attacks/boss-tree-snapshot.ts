@@ -29,6 +29,7 @@ export const bossTreeSnapshotSchema = z.strictObject({
     from: point, to: point, start: time, end: time, kind: z.enum(['dash', 'jump']), jumpHeight: time.optional(),
   }).optional(),
   elevation: time.nonnegative().optional(),
+  burrowHandle: count.optional(),
   burrow: z.strictObject({ until: time, start: time, sinkMs: time.positive() }).optional(),
   flight: z.strictObject({ until: time, elevation: time, opacity: time }).optional(),
   fade: z.strictObject({ start: time, durationMs: time, from: time, to: time }).optional(),

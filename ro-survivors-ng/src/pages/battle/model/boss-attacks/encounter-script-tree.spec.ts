@@ -13,7 +13,7 @@ const bosses = { spring_rabbit: 3, bacsojin: 7, dark_snake_lord: 9, kraken: 7 } 
 type BossId = keyof typeof bosses;
 
 /** 每步使用獨立目標。牆面情境測試落地重定位及衝鋒截斷。 */
-function run(id: BossId, seed: number, rules: boolean | 1 | 2 | 3 | 4 | 5 | 6 | 7, walls = false, tower = false) {
+function run(id: BossId, seed: number, rules: boolean | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8, walls = false, tower = false) {
   const boss = createRuntimeMonster({
     defId: id, id: 94, x: 1600, y: 1600, elapsedSec: 0, difficulty: DEFAULT_DIFFICULTY,
     stageTier: 1, gemExpMult: 1, elite: false,
@@ -176,6 +176,15 @@ it('塔樓與舊版場次保留原本的首領控制器', () => {
     }
   }
 });
+
+it('第 396l 批在規則 7 與 8 使用相同的場地招式', () => {
+  for (const id of Object.keys(bosses) as BossId[]) {
+    const published = run(id, 396, 7, true);
+    const current = run(id, 396, 8, true);
+    checkTrace(published, current, 0, 2000, 25);
+    expect(published.controller.captureTree(published.boss)).toBeDefined();
+  }
+}, 30_000);
 
 it('觸手先命中其中一列時，之前擷取的快照仍保留原始傷害狀態', () => {
   const game = run('kraken', 396, true);

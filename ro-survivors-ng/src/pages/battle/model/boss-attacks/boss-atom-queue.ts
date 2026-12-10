@@ -21,6 +21,7 @@ const fx = z.enum([
   'tail', 'thunder', 'surf', 'surfSecondary', 'sword', 'ghostLine', 'quietSlash', 'shadowCone', 'safe',
   'blazeCone', 'moonHit', 'emberFirst', 'emberNext', 'plainSlash', 'ringWave',
   'holy', 'jelly', 'sound', 'dust', 'silentDust', 'dustCharge', 'darkSmoke',
+  'groundCharge', 'waterRing', 'waterHit', 'goldExcavate',
   'tideWater', 'tideSweep', 'tideSurge', 'tideLordWave', 'tideLordSurge', 'tidePillar',
   'inkEyes', 'quiet', 'burrowStart', 'rose', 'roseQuake', 'roseFlood', 'roseQuiet', 'lotusLead', 'jadeLine',
   'tentacleLead', 'tentacle', 'krakenCross', 'krakenOuter', 'krakenInner', 'inkCloudLead', 'inkCloud', 'lakeVortex', 'abyssVortex',
@@ -31,8 +32,13 @@ export type BossAtomFx = z.infer<typeof fx>;
 
 // 將施放者的招式來源保留到延遲命中。舊快照可以省略。
 const task = { at: time, handle, skillKey: z.string().min(1).optional() };
+const chargeTrail = z.discriminatedUnion('material', [
+  z.strictObject({ material: z.literal('water') }),
+  z.strictObject({ material: z.literal('fire'), durationMs: time.positive(), multiplier: time }),
+]);
 const warning = { area: bossAtomAreaSchema, multiplier: number.nonnegative(), fx, pose: z.boolean(), fireMs: time.optional(),
   surfaceMs: time.optional(), center: pointSchema.optional(),
+  chargeTrail: z.strictObject({ trail: chargeTrail, last: z.boolean() }).optional(),
   dash: z.strictObject({ to: pointSchema, durationMs: time.positive() }).optional(),
   pillarId: handle.optional(), oncePerHandle: z.literal(true).optional(), skipDamage: z.literal(true).optional(),
 };
@@ -44,6 +50,12 @@ const queued = z.discriminatedUnion('type', [
     windupMs: time, multiplier: time, fx }),
   z.strictObject({ ...task, type: z.literal('dustCharge'), fallback: pointSchema, length: time.positive(),
     width: time.positive(), windupMs: time, multiplier: time }),
+  z.strictObject({ ...task, type: z.literal('chargeWindup'), fallback: pointSchema, length: time.positive(),
+    width: time.positive(), windupMs: time, multiplier: time, trail: chargeTrail, last: z.boolean() }),
+  z.strictObject({ ...task, type: z.literal('dashWater'), radius: time.positive(), first: z.boolean() }),
+  z.strictObject({ ...task, type: z.literal('dashFire'), radius: time.positive(), first: z.boolean(),
+    fx: z.enum(['str_firehit1', 'str_firehit2', 'str_firehit3']),
+    fireRadius: time.positive(), durationMs: time.positive(), multiplier: time }),
   z.strictObject({ ...task, type: z.literal('dashDust'), radius: time.positive(), first: z.boolean() }),
   z.strictObject({ ...task, type: z.literal('warn'), ...warning, windupMs: time }),
   z.strictObject({ ...task, type: z.literal('impact'), ...warning, warningId: handle, windupMs: time }),
@@ -57,7 +69,8 @@ const queued = z.discriminatedUnion('type', [
   z.strictObject({ ...task, type: z.literal('hop'), to: pointSchema, durationMs: time.positive(), height: time }),
   z.strictObject({ ...task, type: z.literal('burrow'), durationMs: time, sinkMs: time.positive() }),
   z.strictObject({ ...task, type: z.literal('excavate'), fallback: pointSchema, radius: number.positive(),
-    windupMs: time, multiplier: time, surfaceMs: time }),
+    windupMs: time, multiplier: time, surfaceMs: time, gold: z.literal(true).optional() }),
+  z.strictObject({ ...task, type: z.literal('goldDrop'), area: bossAtomAreaSchema }),
   z.strictObject({ ...task, type: z.literal('shadowIntro') }),
   z.strictObject({ ...task, type: z.literal('shadowSurface'), to: pointSchema, aim: pointSchema }),
   z.strictObject({ ...task, type: z.literal('shadowFade') }),

@@ -2513,6 +2513,535 @@
           }
         ]
       }
+    },
+    {
+      "monsterId": "king_dramoh",
+      "revision": 1,
+      "minRules": 8,
+      "scheduler": "legacy-boss-v1",
+      "attacks": [
+        {
+          "id": "pincer",
+          "legacySlot": 0,
+          "announcement": "battle.bossAttack.pinzazo",
+          "lockMs": 1150,
+          "root": {
+            "id": "pincer.effect",
+            "type": "Cone",
+            "radius": 250,
+            "halfAngle": 0.6,
+            "windupMs": 950,
+            "multiplier": 2.2,
+            "style": "water"
+          }
+        },
+        {
+          "id": "royal-charge",
+          "legacySlot": 1,
+          "announcement": "battle.bossAttack.cargaDelRey",
+          "lockMs": 1480,
+          "root": {
+            "id": "royal-charge.effect",
+            "type": "GroundCharge",
+            "length": 500,
+            "width": 100,
+            "windupMs": 1000,
+            "multiplier": 2.2,
+            "trail": {
+              "material": "water"
+            }
+          }
+        },
+        {
+          "id": "bubbles",
+          "legacySlot": 2,
+          "announcement": "battle.bossAttack.burbujas",
+          "lockMs": 900,
+          "root": {
+            "id": "bubbles.effect",
+            "type": "FallingCircles",
+            "count": 6,
+            "radius": 64,
+            "windupMs": 1050,
+            "intervalMs": 300,
+            "spread": 160,
+            "multiplier": 1.7,
+            "style": "waterRing"
+          }
+        },
+        {
+          "id": "iron-claws",
+          "legacySlot": 3,
+          "announcement": "battle.bossAttack.pinzasDeHierro",
+          "lockMs": 1700,
+          "root": {
+            "id": "iron-claws.effect",
+            "type": "Circle",
+            "radius": 215,
+            "windupMs": 1500,
+            "multiplier": 2.4,
+            "style": "waterRing"
+          }
+        },
+        {
+          "id": "summon",
+          "legacySlot": 4,
+          "announcement": "battle.bossAttack.mySubjects",
+          "lockMs": 800,
+          "root": {
+            "id": "summon.effect",
+            "type": "Summon"
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-pincer",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "pincer"
+                  },
+                  {
+                    "id": "cast-royal-charge",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "royal-charge"
+                  },
+                  {
+                    "id": "cast-bubbles",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "bubbles"
+                  },
+                  {
+                    "id": "cast-iron-claws",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "iron-claws"
+                  },
+                  {
+                    "id": "cast-summon",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "summon"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "monsterId": "deviace",
+      "revision": 1,
+      "minRules": 8,
+      "scheduler": "legacy-boss-v1",
+      "attacks": [
+        {
+          "id": "bite",
+          "legacySlot": 0,
+          "announcement": "battle.bossAttack.mordiscoVoraz",
+          "lockMs": 950,
+          "root": {
+            "id": "bite.effect",
+            "type": "Cone",
+            "radius": 210,
+            "halfAngle": 0.5,
+            "windupMs": 750,
+            "multiplier": 1.6,
+            "style": "water"
+          }
+        },
+        {
+          "id": "abyss-charge",
+          "legacySlot": 1,
+          "announcement": "battle.bossAttack.embestidaAbisal",
+          "lockMs": 3080,
+          "root": {
+            "id": "abyss-charge.effect",
+            "type": "GroundCharge",
+            "length": 420,
+            "width": 80,
+            "windupMs": 800,
+            "multiplier": 1.7,
+            "trail": {
+              "material": "water"
+            },
+            "count": 3,
+            "gapMs": 900
+          }
+        },
+        {
+          "id": "whirlpool",
+          "legacySlot": 2,
+          "announcement": "battle.bossAttack.remolino",
+          "lockMs": 1600,
+          "root": {
+            "id": "whirlpool.effect",
+            "type": "Circle",
+            "radius": 190,
+            "windupMs": 1400,
+            "multiplier": 2.2,
+            "style": "waterRing"
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-bite",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "bite"
+                  },
+                  {
+                    "id": "cast-abyss-charge",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "abyss-charge"
+                  },
+                  {
+                    "id": "cast-whirlpool",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "whirlpool"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "monsterId": "eddga",
+      "revision": 1,
+      "minRules": 8,
+      "scheduler": "legacy-boss-v1",
+      "attacks": [
+        {
+          "id": "blazing-claw",
+          "legacySlot": 0,
+          "announcement": "battle.bossAttack.zarpazoIgneo",
+          "lockMs": 1100,
+          "root": {
+            "id": "blazing-claw.effect",
+            "type": "BlazeCone",
+            "radius": 240,
+            "halfAngle": 0.7,
+            "windupMs": 900,
+            "multiplier": 2.4
+          }
+        },
+        {
+          "id": "fire-charge",
+          "legacySlot": 1,
+          "announcement": "battle.bossAttack.embestidaArdiente",
+          "lockMs": 1480,
+          "root": {
+            "id": "fire-charge.effect",
+            "type": "GroundCharge",
+            "length": 560,
+            "width": 100,
+            "windupMs": 1000,
+            "multiplier": 2.4,
+            "trail": {
+              "material": "fire",
+              "durationMs": 3500,
+              "multiplier": 0.35
+            }
+          }
+        },
+        {
+          "id": "tiger-leap",
+          "legacySlot": 2,
+          "announcement": "battle.bossAttack.saltoDelTigre",
+          "lockMs": 1500,
+          "root": {
+            "id": "tiger-leap.effect",
+            "type": "Jump",
+            "radius": 115,
+            "windupMs": 1200,
+            "multiplier": 2.6,
+            "style": "blaze"
+          }
+        },
+        {
+          "id": "hell-roar",
+          "legacySlot": 3,
+          "announcement": "battle.bossAttack.rugidoInfernal",
+          "lockMs": 1800,
+          "root": {
+            "id": "hell-roar.effect",
+            "type": "FireMoon",
+            "radius": 245,
+            "windupMs": 1600,
+            "multiplier": 2.6
+          }
+        },
+        {
+          "id": "ember-rain",
+          "legacySlot": 4,
+          "announcement": "battle.bossAttack.lluviaDeBrasas",
+          "lockMs": 900,
+          "root": {
+            "id": "ember-rain.effect",
+            "type": "EmberRain",
+            "count": 8,
+            "radius": 72,
+            "windupMs": 1300,
+            "intervalMs": 220,
+            "spread": 220,
+            "multiplier": 1.8,
+            "fireMs": 3000,
+            "ballSize": 800
+          }
+        },
+        {
+          "id": "summon",
+          "legacySlot": 5,
+          "announcement": "battle.bossAttack.callBigfoot",
+          "lockMs": 800,
+          "root": {
+            "id": "summon.effect",
+            "type": "Summon"
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-blazing-claw",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "blazing-claw"
+                  },
+                  {
+                    "id": "cast-fire-charge",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "fire-charge"
+                  },
+                  {
+                    "id": "cast-tiger-leap",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "tiger-leap"
+                  },
+                  {
+                    "id": "cast-hell-roar",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "hell-roar"
+                  },
+                  {
+                    "id": "cast-ember-rain",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "ember-rain"
+                  },
+                  {
+                    "id": "cast-summon",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "summon"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "monsterId": "penomena",
+      "revision": 1,
+      "minRules": 8,
+      "scheduler": "legacy-boss-v1",
+      "attacks": [
+        {
+          "id": "tentacles",
+          "legacySlot": 0,
+          "announcement": "battle.bossAttack.tentaculos",
+          "lockMs": 900,
+          "root": {
+            "id": "tentacles.effect",
+            "type": "FallingCircles",
+            "count": 5,
+            "radius": 70,
+            "windupMs": 1000,
+            "intervalMs": 300,
+            "spread": 160,
+            "multiplier": 1.7,
+            "style": "waterHit"
+          }
+        },
+        {
+          "id": "roots",
+          "legacySlot": 1,
+          "announcement": "battle.bossAttack.raicesDelFondo",
+          "lockMs": 4500,
+          "root": {
+            "id": "roots.effect",
+            "type": "Excavate",
+            "count": 3,
+            "radius": 95,
+            "windupMs": 1000,
+            "multiplier": 2,
+            "gold": true
+          }
+        },
+        {
+          "id": "poison-tide",
+          "legacySlot": 2,
+          "announcement": "battle.bossAttack.mareaVenenosa",
+          "lockMs": 5700,
+          "root": {
+            "id": "poison-tide.effect",
+            "type": "RingWaves",
+            "radii": [
+              180,
+              360,
+              540
+            ],
+            "windupMs": 2600,
+            "intervalMs": 1400,
+            "multiplier": 2
+          }
+        },
+        {
+          "id": "summon",
+          "legacySlot": 3,
+          "announcement": "battle.bossAttack.hydraSprouts",
+          "lockMs": 800,
+          "root": {
+            "id": "summon.effect",
+            "type": "Summon"
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-tentacles",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "tentacles"
+                  },
+                  {
+                    "id": "cast-roots",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "roots"
+                  },
+                  {
+                    "id": "cast-poison-tide",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "poison-tide"
+                  },
+                  {
+                    "id": "cast-summon",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "summon"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

@@ -363,7 +363,9 @@
                     "thunder",
                     "holy",
                     "jelly",
-                    "darkSmoke"
+                    "darkSmoke",
+                    "waterRing",
+                    "waterHit"
                   ]
                 }
               },
@@ -654,7 +656,8 @@
                     "holy",
                     "dust",
                     "sound",
-                    "darkSmoke"
+                    "darkSmoke",
+                    "waterRing"
                   ]
                 }
               },
@@ -697,7 +700,8 @@
                   "enum": [
                     "holy",
                     "dust",
-                    "darkSmoke"
+                    "darkSmoke",
+                    "blaze"
                   ]
                 },
                 "count": {
@@ -757,6 +761,97 @@
                 "width",
                 "windupMs",
                 "multiplier"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+                },
+                "type": {
+                  "type": "string",
+                  "const": "GroundCharge"
+                },
+                "length": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "width": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "windupMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "multiplier": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 16
+                },
+                "gapMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "trail": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "material": {
+                          "type": "string",
+                          "const": "water"
+                        }
+                      },
+                      "required": [
+                        "material"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "material": {
+                          "type": "string",
+                          "const": "fire"
+                        },
+                        "durationMs": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "multiplier": {
+                          "type": "number",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "material",
+                        "durationMs",
+                        "multiplier"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "length",
+                "width",
+                "windupMs",
+                "multiplier",
+                "trail"
               ],
               "additionalProperties": false
             },
@@ -951,6 +1046,10 @@
                 "multiplier": {
                   "type": "number",
                   "minimum": 0
+                },
+                "gold": {
+                  "type": "boolean",
+                  "const": true
                 }
               },
               "required": [
@@ -1190,7 +1289,9 @@
                     "thunder",
                     "holy",
                     "jelly",
-                    "darkSmoke"
+                    "darkSmoke",
+                    "waterRing",
+                    "waterHit"
                   ]
                 }
               },
@@ -1481,7 +1582,8 @@
                     "holy",
                     "dust",
                     "sound",
-                    "darkSmoke"
+                    "darkSmoke",
+                    "waterRing"
                   ]
                 }
               },
@@ -1524,7 +1626,8 @@
                   "enum": [
                     "holy",
                     "dust",
-                    "darkSmoke"
+                    "darkSmoke",
+                    "blaze"
                   ]
                 },
                 "count": {
@@ -1584,6 +1687,97 @@
                 "width",
                 "windupMs",
                 "multiplier"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+                },
+                "type": {
+                  "type": "string",
+                  "const": "GroundCharge"
+                },
+                "length": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "width": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "windupMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "multiplier": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 16
+                },
+                "gapMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "trail": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "material": {
+                          "type": "string",
+                          "const": "water"
+                        }
+                      },
+                      "required": [
+                        "material"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "material": {
+                          "type": "string",
+                          "const": "fire"
+                        },
+                        "durationMs": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "multiplier": {
+                          "type": "number",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "material",
+                        "durationMs",
+                        "multiplier"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "length",
+                "width",
+                "windupMs",
+                "multiplier",
+                "trail"
               ],
               "additionalProperties": false
             },
@@ -1778,6 +1972,10 @@
                 "multiplier": {
                   "type": "number",
                   "minimum": 0
+                },
+                "gold": {
+                  "type": "boolean",
+                  "const": true
                 }
               },
               "required": [
@@ -2194,7 +2392,9 @@
                             "thunder",
                             "holy",
                             "jelly",
-                            "darkSmoke"
+                            "darkSmoke",
+                            "waterRing",
+                            "waterHit"
                           ]
                         }
                       },
@@ -2485,7 +2685,8 @@
                             "holy",
                             "dust",
                             "sound",
-                            "darkSmoke"
+                            "darkSmoke",
+                            "waterRing"
                           ]
                         }
                       },
@@ -2528,7 +2729,8 @@
                           "enum": [
                             "holy",
                             "dust",
-                            "darkSmoke"
+                            "darkSmoke",
+                            "blaze"
                           ]
                         },
                         "count": {
@@ -2588,6 +2790,97 @@
                         "width",
                         "windupMs",
                         "multiplier"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+                        },
+                        "type": {
+                          "type": "string",
+                          "const": "GroundCharge"
+                        },
+                        "length": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "width": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "windupMs": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "multiplier": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "count": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 16
+                        },
+                        "gapMs": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "trail": {
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "material": {
+                                  "type": "string",
+                                  "const": "water"
+                                }
+                              },
+                              "required": [
+                                "material"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "material": {
+                                  "type": "string",
+                                  "const": "fire"
+                                },
+                                "durationMs": {
+                                  "type": "integer",
+                                  "exclusiveMinimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "multiplier": {
+                                  "type": "number",
+                                  "minimum": 0
+                                }
+                              },
+                              "required": [
+                                "material",
+                                "durationMs",
+                                "multiplier"
+                              ],
+                              "additionalProperties": false
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "type",
+                        "length",
+                        "width",
+                        "windupMs",
+                        "multiplier",
+                        "trail"
                       ],
                       "additionalProperties": false
                     },
@@ -2782,6 +3075,10 @@
                         "multiplier": {
                           "type": "number",
                           "minimum": 0
+                        },
+                        "gold": {
+                          "type": "boolean",
+                          "const": true
                         }
                       },
                       "required": [
