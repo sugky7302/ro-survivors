@@ -730,6 +730,9 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       const projectileTargetsRules = replay
         ? replay.projectileTargetsRules === 1
         : resume && snapshot ? snapshot.projectileTargetsRules === 1 : true;
+      const multiTargetRules = replay
+        ? replay.multiTargetRules === 1
+        : resume && snapshot ? snapshot.multiTargetRules === 1 : true;
       const skillAtomsRules = replay
         ? replay.skillAtomsRules ?? false
         : resume && snapshot ? snapshot.skillAtomsRules ?? false : true;
@@ -831,14 +834,15 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         seed: this.recordSeed,
       };
       this.baseInitConfig = {
-        ...baseInit, stageMixPoolRules, monsterScalingRules, stageRampRules, projectileTargetsRules, skillAtomsRules,
+        ...baseInit, stageMixPoolRules, monsterScalingRules, stageRampRules, projectileTargetsRules, multiTargetRules, skillAtomsRules,
         ...(this.debugEvents && { debugEvents: true }),
       };
       this.simulator = createBattleSimulator();
       if (resume && snapshot?.runId) this.runSettleId = snapshot.runId;
       // 除錯旗標必須在 init 之前放進設定，模擬器才會輸出 char_exp 事件。
       const initConfig: BattleInitConfig = {
-        ...baseInit, stageRampRules, projectileTargetsRules, skillAtomsRules, ...(this.debugEvents && { debugEvents: true }),
+        ...baseInit, stageRampRules, projectileTargetsRules, multiTargetRules, skillAtomsRules,
+        ...(this.debugEvents && { debugEvents: true }),
       };
       this.state = resume && snapshot ? this.simulator.fromSnapshot(snapshot, initConfig) : this.simulator.init(initConfig);
       this.lastCheckpoint = this.state.wave.elapsedMs;
@@ -2486,6 +2490,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
           ...(this.state?.stageMixPoolRules && { stageMixPoolRules: 1 as const }),
           ...(this.state?.monsterScalingRules && { monsterScalingRules: 1 as const }),
           ...(this.state?.projectileTargetsRules && { projectileTargetsRules: 1 as const }),
+          ...(this.state?.multiTargetRules && { multiTargetRules: 1 as const }),
           ...(this.state?.skillAtomsRules && { skillAtomsRules: this.state.skillAtomsRules }),
           ...(this.state?.stageRampRules && { stageRampRules: 1 as const }),
           ...(this.state?.damagePotionRules && { damagePotionRules: 1 as const }),

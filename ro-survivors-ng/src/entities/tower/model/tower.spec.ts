@@ -182,6 +182,7 @@ describe('tower 強化', () => {
     expect(findLocalTowerReplay(storage, 'demo-1')?.relicRuneRules).toBeUndefined();
     expect(findLocalTowerReplay(storage, 'demo-1')?.stageRampRules).toBeUndefined();
     expect(findLocalTowerReplay(storage, 'demo-1')?.skillAtomsRules).toBeUndefined();
+    expect(findLocalTowerReplay(storage, 'demo-1')?.multiTargetRules).toBeUndefined();
     const affixLoadout = {
       equipped: { weapon: 'new' },
       gear: [{ uid: 'new', itemId: 1107, cards: [null], affixPoolRules: 1, affixes: [{ stat: 'critDmg', value: 0.06 }] }],
@@ -200,9 +201,13 @@ describe('tower 強化', () => {
     });
     saveLocalTowerReplay(storage, { ...replay, id: 'demo-projectiles', ...modernRules, skillAtomsRules: 2 });
     expect(findLocalTowerReplay(storage, 'demo-projectiles')).toMatchObject({ ...modernRules, skillAtomsRules: 2 });
+    expect(findLocalTowerReplay(storage, 'demo-projectiles')?.multiTargetRules).toBeUndefined();
     saveLocalTowerReplay(storage, { ...replay, id: 'demo-area', ...modernRules, skillAtomsRules: 3 });
     expect(findLocalTowerReplay(storage, 'demo-area')).toMatchObject({ ...modernRules, skillAtomsRules: 3 });
-    saveLocalTowerReplay(storage, { ...replay, id: 'demo-strikes', ...modernRules, skillAtomsRules: 4 });
-    expect(findLocalTowerReplay(storage, 'demo-strikes')).toMatchObject({ ...modernRules, skillAtomsRules: 4 });
+    saveLocalTowerReplay(storage, { ...replay, id: 'demo-strikes', ...modernRules, skillAtomsRules: 4, multiTargetRules: 1 });
+    expect(findLocalTowerReplay(storage, 'demo-strikes')).toMatchObject({
+      ...modernRules, skillAtomsRules: 4, multiTargetRules: 1, seed: replay.seed, picks: replay.picks,
+    });
+    expect(findLocalTowerReplay(storage, 'demo-modern')?.multiTargetRules).toBeUndefined();
   });
 });

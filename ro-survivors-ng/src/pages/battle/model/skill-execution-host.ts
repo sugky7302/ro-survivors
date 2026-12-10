@@ -70,6 +70,8 @@ export interface SkillExecutionHost {
   readonly deadTargetMultiHitRules?: boolean;
   /** 新局：投射物的目標數是同時瞄準的不同敵人數（原作 `Gt.fire`）；缺少或為 false 時沿用單一瞄準方向。 */
   readonly projectileTargetsRules?: boolean;
+  /** 啟用標準多目標技能的獨立目標數加成。舊局省略或關閉。 */
+  readonly multiTargetRules?: boolean;
   /** 新局提供可續玩的原子排程介面。 */
   readonly skillAtoms?: SkillAtomImpactHost;
   /** 版本決定本局可執行哪些原子程式。 */

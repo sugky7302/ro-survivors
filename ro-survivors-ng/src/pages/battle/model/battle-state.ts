@@ -999,6 +999,8 @@ export interface BattleState {
   readonly monsterScalingRules?: true;
   /** 本局投射物目標數為同時瞄準的不同敵人數（原作 `Gt.fire`）。舊快照和舊重播省略。 */
   readonly projectileTargetsRules?: true;
+  /** 本局標準多目標技能使用獨立目標數加成。舊局省略。 */
+  readonly multiTargetRules?: true;
   /** 目前場次啟用技能原子程式。 */
   readonly skillAtomsRules?: 1 | 2 | 3 | 4;
   /** 啟用逐關爬升、原作取整及最終 MVP 登場規則。 */
@@ -1128,6 +1130,8 @@ export interface BattleInitConfig {
   readonly monsterScalingRules?: boolean;
   /** 新局：投射物目標數＝同時瞄準的不同敵人數；舊續玩與舊重播為 false。 */
   readonly projectileTargetsRules?: boolean;
+  /** 新局預設啟用獨立目標數。舊續玩與重播明確關閉。 */
+  readonly multiTargetRules?: boolean;
   /** 缺省的新局啟用原子，續玩及重播由各自版本指定。 */
   readonly skillAtomsRules?: boolean | 1 | 2 | 3 | 4;
   /** 新的非塔樓場次預設開啟。舊快照與塔樓重播不用這個版本。 */

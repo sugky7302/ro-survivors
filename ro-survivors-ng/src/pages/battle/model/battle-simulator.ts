@@ -593,6 +593,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private monsterScalingRules = true;
   /** 新局：投射物目標數＝同時瞄準的不同敵人數（原作 `Gt.fire`）。 */
   private projectileTargetsRules = true;
+  private multiTargetRules = true;
   private bossTreeRules: false | 1 | 2 = false;
   private skillAtomsRules: false | 1 | 2 | 3 | 4 = LATEST_SKILL_ATOMS_RULES;
   private stageRampRules = true;
@@ -658,6 +659,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.stageMixPoolRules = config.stageMixPoolRules !== false;
     this.monsterScalingRules = config.monsterScalingRules !== false;
     this.projectileTargetsRules = config.projectileTargetsRules !== false;
+    this.multiTargetRules = config.multiTargetRules !== false;
     this.skillAtomsRules = config.skillAtomsRules === undefined || config.skillAtomsRules === true
       ? LATEST_SKILL_ATOMS_RULES : config.skillAtomsRules;
     this.stageRampRules = config.stageRampRules !== false;
@@ -1222,7 +1224,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
   getSkillTooltipStats(id: string): ReturnType<typeof skillTooltipStats> {
     const slot = this.skills.find((skill) => skill.id === id);
     return slot && skillTooltipStats(
-      slot, this.skills, this.stats, this.derived, this.getBuffSnapshot(), this.difficulty.easy === 1, this.overflowRules,
+      slot, this.skills, this.stats, this.derived, this.getBuffSnapshot(), this.difficulty.easy === 1,
+      { overflowRules: this.overflowRules, multiTargetRules: this.multiTargetRules },
     );
   }
 
@@ -1263,7 +1266,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         ? this.calculateStats(this.passives, new Map(this.runItemSlots).set('skill', this.skillDeitySlot(targetId)))
         : before;
       const modified = skillTooltipStats(projected, skills, after.stats, after.derived, this.getBuffSnapshot(),
-        this.difficulty.easy === 1, this.overflowRules);
+        this.difficulty.easy === 1, { overflowRules: this.overflowRules, multiTargetRules: this.multiTargetRules });
       if (modified) return { skill: { before: this.getSkillTooltipStats(targetId), after: modified } };
     }
     return undefined;
@@ -1385,6 +1388,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       ...(this.stageMixPoolRules && { stageMixPoolRules: true as const }),
       ...(this.monsterScalingRules && { monsterScalingRules: true as const }),
       ...(this.projectileTargetsRules && { projectileTargetsRules: true as const }),
+      ...(this.multiTargetRules && { multiTargetRules: true as const }),
       ...(this.skillAtomsRules && { skillAtomsRules: this.skillAtomsRules }),
       ...(this.stageRampRules && { stageRampRules: true as const }),
       ...(this.config.damagePotionRules !== false && { damagePotionRules: true as const }),
@@ -2161,6 +2165,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         ...(this.stageMixPoolRules && { stageMixPoolRules: 1 as const }),
         ...(this.monsterScalingRules && { monsterScalingRules: 1 as const }),
         ...(this.projectileTargetsRules && { projectileTargetsRules: 1 as const }),
+        ...(this.multiTargetRules && { multiTargetRules: 1 as const }),
         ...(this.skillAtomsRules && { skillAtomsRules: this.skillAtomsRules }),
         ...((this.skillAtomsRules || hasActiveTree) && {
           skillAtomState: this.captureSkillAtoms(activeBosses, activePickups, hasActiveTree),
@@ -2457,6 +2462,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       stageMixPoolRules: snap.stageMixPoolRules === 1,
       monsterScalingRules: snap.monsterScalingRules === 1,
       projectileTargetsRules: snap.projectileTargetsRules === 1,
+      multiTargetRules: snap.multiTargetRules === 1,
       skillAtomsRules: snap.skillAtomsRules ?? false,
       bossTreeRules: bossDirector ? snap.bossTreeRules : false,
       stageRampRules: snap.stageRampRules === 1,
@@ -3508,6 +3514,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       zeroDamageSkillRules: this.zeroDamageSkillRules,
       deadTargetMultiHitRules: this.deadTargetMultiHitRules,
       projectileTargetsRules: this.projectileTargetsRules,
+      multiTargetRules: this.multiTargetRules,
       skillAtoms: this.skillAtomsRules ? this.atomHost : undefined,
       skillAtomsRules: this.skillAtomsRules || undefined,
       rng: this.rng,

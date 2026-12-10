@@ -113,7 +113,9 @@ export interface LocalTowerReplay {
   readonly monsterScalingRules?: 1;
   /** 本局投射物目標數為同時瞄準的不同敵人數（原作 `Gt.fire`）。缺少欄位時沿用單一瞄準。 */
   readonly projectileTargetsRules?: 1;
-  /** 以版本 1 技能程式重播。舊紀錄省略。 */
+  /** 錄製時標準多目標技能使用獨立目標數加成。舊重播省略。 */
+  readonly multiTargetRules?: 1;
+  /** 以錄製時的技能原子版本重播。使用舊執行器時省略。 */
   readonly skillAtomsRules?: 1 | 2 | 3 | 4;
   /** 有值時使用原作關卡爬升、取整及最終 MVP 登場規則。 */
   readonly stageRampRules?: 1;

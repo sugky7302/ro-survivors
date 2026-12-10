@@ -43,10 +43,18 @@ const RULE_CASES = [
 ] as const;
 const SEEDS = [397, 398, 399, 400, 401, 402, 403, 404, 405, 406] as const;
 
+/** 指定箭術升級的來源及可選敵人數。兩種升級在介面上都可能顯示為目標數。 */
+interface BoltTestOptions {
+  readonly aspect: 'count' | 'targets';
+  readonly multiTargetRules?: boolean;
+  readonly enemyCount?: number;
+}
+
 /** 以正式模擬器啟動單一技能場景，並保留目標順序和戰鬥亂數。 */
 function start(
   skill: string, skillAtomsRules: BattleInitConfig['skillAtomsRules'],
-  projectileTargetsRules = true, enhanced = false, seed = 392, near = false,
+  projectileTargetsRules = true, enhanced = false, seed = 392,
+  { near = false, bolt }: { readonly near?: boolean; readonly bolt?: BoltTestOptions } = {},
 ) {
   const character = createCharacter(
     { name: '原子驗收', job: JobId.Mage, slot: 0, look: DEFAULT_CHARACTER_LOOK, stats: initialStats() },
@@ -58,11 +66,25 @@ function start(
     stageId: 'prontera', difficulty: DEFAULT_DIFFICULTY,
     mapBounds: { width: 2400, height: 2400, spawnX: 1200, spawnY: 1200 },
     isStory: true, seed, testInitialSkills: [{ id: skill, level: 5 }],
-    skillAtomsRules, projectileTargetsRules,
+    skillAtomsRules, projectileTargetsRules, multiTargetRules: bolt?.multiTargetRules,
+    // 閃避、暴擊及傷害浮動不影響目標數的測量。
+    ...(bolt && { rng: () => 0.5 }),
   };
   const sim = createBattleSimulator();
   let state = sim.init(config);
-  if (enhanced) {
+  if (bolt) {
+    const snapshot = sim.toSnapshot(0);
+    state = sim.fromSnapshot({
+      ...snapshot,
+      weapons: snapshot.weapons.map((weapon) => ({
+        ...weapon,
+        history: weapon.id === skill ? [
+          ...Array.from({ length: 4 }, () => ({ aspect: bolt.aspect, amount: 1, rarity: 0 as const })),
+          ...Array.from({ length: 2 }, () => ({ aspect: 'cd' as const, amount: 0.08, rarity: 0 as const })),
+        ] : weapon.history,
+      })),
+    }, { ...config, multiTargetRules: true });
+  } else if (enhanced) {
     const snapshot = sim.toSnapshot(0);
     state = sim.fromSnapshot({
       ...snapshot,
@@ -76,13 +98,13 @@ function start(
       soulCharge: skill === 'soul_strike' ? 2 : 0,
     }, config);
   }
-  placeTargets(sim, near);
+  placeTargets(sim, near, bolt?.enemyCount);
   return { sim, state, config };
 }
 
 /** 放入固定的試打目標，普攻續玩後可用同一批新遭遇驗證。 */
-function placeTargets(sim: BattleSimulator, near: boolean): void {
-  for (let i = 0; i < 5; i++) {
+function placeTargets(sim: BattleSimulator, near: boolean, enemyCount = 5): void {
+  for (let i = 0; i < enemyCount; i++) {
     sim.spawnTestMonster({ defId: 'poring', x: (near ? 1230 : 1260) + i * 8, y: 1170 + i * 14,
       hp: 100_000, statuses: { stunMs: 60_000 } });
   }
@@ -108,9 +130,68 @@ function trace(sim: BattleSimulator, frames: number, stepMs = STEP, waitForSkill
   return { sha: digest.digest('hex'), events };
 }
 
+/** 依傷害事件的目標識別，檢查單次施放的命中分布與每發傷害。 */
+function boltHits(sim: BattleSimulator, skill: string) {
+  const { events } = trace(sim, 270);
+  expect(events.filter((event) => event.type === 'skill_cast' && event.skillId === skill)).toHaveLength(1);
+  const counts = new Map<number, number>();
+  const normalDamage = new Set<number>();
+  for (const event of events) {
+    if (event.type !== 'damage' || event.numberTargetId === undefined) continue;
+    counts.set(event.numberTargetId, (counts.get(event.numberTargetId) ?? 0) + 1);
+    if (!event.crit) normalDamage.add(event.amount);
+  }
+  return { perTarget: [...counts.values()], normalDamage };
+}
+
+describe('箭術獨立目標數', () => {
+  it.each([
+    ['firebolt', false, 5], ['firebolt', 4, 5], ['coldbolt', false, 6], ['lightning', false, 5],
+  ] as const)('%s 的目標 +4 命中不同敵人，每個 7 發（原子版本 %s）', (skill, atoms, targets) => {
+    const { sim, state } = start(skill, atoms, true, false, 392, { bolt: { aspect: 'targets', enemyCount: targets } });
+    expect(state.multiTargetRules).toBe(true);
+    expect(sim.getSkillTooltipStats(skill)?.detail).toContainEqual(
+      { labelKey: 'skill.tooltip.targets', value: targets, bonus: 4 },
+    );
+    expect(sim.getSkillTooltipStats(skill)?.detail).toContainEqual(
+      { labelKey: 'skill.tooltip.hitsPerTarget', value: 7, bonus: 6 },
+    );
+    expect(boltHits(sim, skill).perTarget).toEqual(Array<number>(targets).fill(7));
+    expect(sim.getState().damageLog.find((entry) => entry.skillId === skill)?.hits).toBe(targets * 7);
+  });
+
+  it.each([false, 1, 2, 3, 4] as const)('舊快照保留單目標，且新局每發傷害相同（原子版本 %s）', (atoms) => {
+    const legacy = start('firebolt', atoms, true, false, 392, { bolt: { aspect: 'targets', multiTargetRules: false } });
+    expect(legacy.state).toMatchObject({ projectileTargetsRules: true });
+    expect(legacy.state.multiTargetRules).toBeUndefined();
+    expect(legacy.sim.toSnapshot(0).multiTargetRules).toBeUndefined();
+    expect(legacy.sim.getSkillTooltipStats('firebolt')?.detail).toContainEqual(
+      { labelKey: 'skill.tooltip.targets', value: 1, bonus: 0 },
+    );
+    const before = boltHits(legacy.sim, 'firebolt');
+    expect(before.perTarget).toEqual([7]);
+
+    const current = start('firebolt', atoms, true, false, 392, { bolt: { aspect: 'targets', enemyCount: 2 } });
+    expect(current.sim.toSnapshot(0).multiTargetRules).toBe(1);
+    const after = boltHits(current.sim, 'firebolt');
+    expect(after.perTarget).toEqual([7, 7]);
+    expect(after.normalDamage).toEqual(before.normalDamage);
+  });
+
+  it('一般箭術的發數型升級在舊快照仍會增加目標數', () => {
+    const { sim } = start('firebolt', 4, true, false, 392, { bolt: { aspect: 'count', multiTargetRules: false } });
+    expect(sim.getSkillTooltipStats('firebolt')?.detail).toContainEqual(
+      { labelKey: 'skill.tooltip.targets', value: 5, bonus: 4 },
+    );
+    expect(boltHits(sim, 'firebolt').perTarget).toEqual([7, 7, 7, 7, 7]);
+  });
+});
+
 describe('技能原子化', () => {
-  it.each(IDS)('%s 的同種子事件與舊版一致', (skill) => {
-    for (const enhanced of [false, true]) for (const projectileTargetsRules of [false, true]) {
+  const compatibilityCases = IDS.flatMap((skill) => RULE_CASES.map((rules) => ({ skill, ...rules })));
+  it.each(compatibilityCases)(
+    '$skill 的同種子事件與舊版一致（強化 $enhanced、投射物規則 $projectileTargetsRules）',
+    ({ skill, enhanced, projectileTargetsRules }) => {
       const previous = start(skill, false, projectileTargetsRules, enhanced);
       const next = start(skill, true, projectileTargetsRules, enhanced);
       expect(next.state.skillAtomsRules).toBe(4);
@@ -119,8 +200,8 @@ describe('技能原子化', () => {
       const b = trace(next.sim, 660);
       expect(a.events.some((event) => event.type === 'skill_cast' && event.skillId === skill)).toBe(true);
       expect(b.sha, JSON.stringify({ skill, enhanced, projectileTargetsRules })).toBe(a.sha);
-    }
-  });
+    },
+  );
 
   it.each(IDS)('%s 在施放後中斷，從 JSON 快照續玩得到相同事件', (skill) => {
     const { sim, config } = start(skill, true, true, true);
@@ -237,7 +318,7 @@ describe('技能原子化', () => {
   });
 
   it('版本 3 快照維持單體技能的舊路徑', () => {
-    const { sim, config } = start('envenom', 3, true, false, 397, true);
+    const { sim, config } = start('envenom', 3, true, false, 397, { near: true });
     const result = trace(sim, 1, STEP, 'envenom');
     expect(result.events.some((event) => event.type === 'skill_cast' && event.skillId === 'envenom')).toBe(true);
     const snapshot = sim.toSnapshot(397);
@@ -252,8 +333,8 @@ describe('技能原子化', () => {
       const stepMs = index % 2 === 0 ? STEP : 2 * STEP;
       const enhanced = (index & 2) === 0;
       const projectileTargetsRules = (index & 4) === 0;
-      const previous = start(skill, false, projectileTargetsRules, enhanced, seed, true);
-      const next = start(skill, 4, projectileTargetsRules, enhanced, seed, true);
+      const previous = start(skill, false, projectileTargetsRules, enhanced, seed, { near: true });
+      const next = start(skill, 4, projectileTargetsRules, enhanced, seed, { near: true });
       const a = trace(previous.sim, 300, stepMs);
       const b = trace(next.sim, 300, stepMs);
       expect(a.events.some((event) => event.type === 'skill_cast' && event.skillId === skill)).toBe(true);
@@ -263,7 +344,7 @@ describe('技能原子化', () => {
   );
 
   it.each(ACTIVE_STRIKES)('%s 單體、多段及環繞效果從 JSON 快照續玩', (skill) => {
-    const { sim, config } = start(skill, 4, true, true, 397, true);
+    const { sim, config } = start(skill, 4, true, true, 397, { near: true });
     let cast = false;
     for (let i = 0; i < 600 && !cast; i++) {
       sim.step(STEP, IDLE);
@@ -280,7 +361,7 @@ describe('技能原子化', () => {
   it.each(BASIC_STRIKES)('%s 維持普攻續玩規則，讀檔後對下一批怪物的事件一致', (skill) => {
     const hashes = [];
     for (const rules of [false, 4] as const) {
-      const { sim, config } = start(skill, rules, true, true, 397, true);
+      const { sim, config } = start(skill, rules, true, true, 397, { near: true });
       const cast = trace(sim, 1, STEP, skill);
       expect(cast.events.some((event) => event.type === 'skill_cast' && event.skillId === skill)).toBe(true);
       const snapshot = sim.toSnapshot(397);

@@ -61,6 +61,14 @@ describe('局內快照規則', () => {
     expect(captureRunSnapshot({ ...capture, pendingLevelUps: 1 }, 500, level).hand).toEqual(level.hand);
   });
 
+  it('續玩保留獨立目標數版本，缺省與無效版本各自維持舊格式及拒絕行為', () => {
+    const snapshot = captureRunSnapshot(capture, 500);
+    expect(decodeRunSnapshot(encodeRunSnapshot(snapshot))?.multiTargetRules).toBeUndefined();
+    const current = { ...snapshot, skillAtomsRules: 4, multiTargetRules: 1 } as const;
+    expect(decodeRunSnapshot(encodeRunSnapshot(current))).toMatchObject({ skillAtomsRules: 4, multiTargetRules: 1 });
+    expect(decodeRunSnapshot(JSON.stringify({ ...snapshot, multiTargetRules: 2 }))).toBeNull();
+  });
+
   it('拒絕無效的關卡、物品結構或 JSON 資料鍵', () => {
     const snapshot = captureRunSnapshot(capture, 500);
     expect(decodeRunSnapshot(JSON.stringify({ ...snapshot, stage: 'unknown' }))).toBeNull();

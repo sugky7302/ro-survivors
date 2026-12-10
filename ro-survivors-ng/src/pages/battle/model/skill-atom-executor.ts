@@ -25,6 +25,8 @@ export interface SkillAtomCast {
   readonly damageFactor: number;
   readonly deityRank: number;
   readonly countBonus: number;
+  /** 可加到多目標技能選敵數的獨立加成，已依本局版本決定。 */
+  readonly multiTargetBonus: number;
   readonly reach: number;
   readonly burst: number;
   readonly targetOverride?: SkillTargetRef;
@@ -51,7 +53,7 @@ function areaDamageSource(cast: SkillAtomCast): AtomDamageSource {
 function emitStrikes(atom: BoltAtom, cast: SkillAtomCast): boolean {
   const { host, spec, slot, impacts, burst, reach, targetOverride } = cast;
   const extra = spec.id === 'soul_strike' && host.deityCombatRules !== false ? host.takeSoulCharge?.() ?? 0 : 0;
-  const total = skillPrimaryCount(spec, cast.countBonus) + extra;
+  const total = skillPrimaryCount(spec, cast.countBonus + cast.multiTargetBonus) + extra;
   const targets = targetOverride ? [targetOverride] : atom.target === 'random'
     ? host.findRandomEnemies(total, reach) : host.findNearestEnemies(total, reach);
   const first = targets[0];

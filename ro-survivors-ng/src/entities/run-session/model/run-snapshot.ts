@@ -73,7 +73,9 @@ export interface RunSnapshotV1 {
   readonly monsterScalingRules?: 1;
   /** 本局投射物目標數為同時瞄準的不同敵人數（原作 `Gt.fire`）。缺少欄位時沿用單一瞄準。 */
   readonly projectileTargetsRules?: 1;
-  /** 啟用版本 1 技能程式。舊快照省略。 */
+  /** 標準多目標技能納入獨立目標數加成。沒有此版本時沿用原施放行為。 */
+  readonly multiTargetRules?: 1;
+  /** 保存本局啟用的技能原子版本。使用舊執行器時省略。 */
   readonly skillAtomsRules?: 1 | 2 | 3 | 4;
   /** 原子執行器的資料型延遲工作與續玩狀態。 */
   readonly skillAtomState?: unknown;
@@ -208,6 +210,7 @@ export function isRunSnapshotV1(value: unknown, isStage: (id: string) => boolean
   if (endow !== undefined && (!isRecord(endow) ||
     !Number.isFinite(endow['remainingMs']) || !Number.isFinite(endow['value']))) return false;
   if (value['runId'] !== undefined && typeof value['runId'] !== 'string') return false;
+  if (value['multiTargetRules'] !== undefined && value['multiTargetRules'] !== 1) return false;
   if (value['skillAtomsRules'] !== undefined && value['skillAtomsRules'] !== 1 &&
       value['skillAtomsRules'] !== 2 && value['skillAtomsRules'] !== 3 && value['skillAtomsRules'] !== 4) return false;
   if (value['bossTreeRules'] !== undefined && value['bossTreeRules'] !== 1 && value['bossTreeRules'] !== 2) return false;

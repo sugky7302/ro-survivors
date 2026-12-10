@@ -395,8 +395,9 @@ export function skillTooltipStats(
   derived: BattleDerivedPower,
   buffs: ActiveBuffSnapshot,
   easyMode: boolean,
-  overflowRules = false,
+  options: { readonly overflowRules?: boolean; readonly multiTargetRules?: boolean } = {},
 ): BattleSkillTooltipStats | undefined {
+  const { overflowRules = false, multiTargetRules = true } = options;
   const spec = getActiveSkillSpec(slot.id);
   if (!spec) return undefined;
   const { rank, up, gearLevel } = sharedSkillUpgrades(slot, skills, derived);
@@ -433,7 +434,7 @@ export function skillTooltipStats(
       rank,
       count: projectileCounts ? projectileCounts.total - skillPrimaryCount(spec) : mods.countBonus,
       countCapped: projectileCounts?.capped,
-      targets: mods.targetsBonus,
+      targets: spec.type === SkillType.Multi && (!multiTargetRules || spec.id === 'blitz_beat') ? 0 : mods.targetsBonus,
       area: spec.aspects.includes('area') ? mods.areaFactor * stats.areaMult - 1 : 0,
       areaCapped: mods.forge?.areaCapped || slot.mods.area >= UPGRADE_ASPECT_SPECS.area.max - 1e-9,
       splashAreaFactor: mods.areaFactor * stats.areaMult,
@@ -2277,6 +2278,7 @@ export function executeActiveSkill(
 
   const impacts = host.skillAtoms;
   const program = impacts && getSkillProgram(spec.id, host.skillAtomsRules ?? 1);
+  const multiTargetBonus = host.multiTargetRules ? eff.targetsBonus : 0;
   if (program && impacts) {
     const rank = upgrades?.rank ?? slot.level;
     const reach = directSkillReach(spec, host, baseValue('range') ?? spec.range, eff.reachFactor);
@@ -2290,7 +2292,7 @@ export function executeActiveSkill(
         ? planSkillArea(spec, host, eff, deityRank, groundCast?.area) : undefined,
       coneVolleys: volleys === undefined ? 0 : Math.max(1, volleys + eff.countBonus),
       areaFactor: eff.areaFactor, durationFactor: eff.durationFactor, damageFactor: eff.dmgFactor,
-      countBonus: eff.countBonus, burst: skillBurstCount(spec, rank),
+      countBonus: eff.countBonus, multiTargetBonus, burst: skillBurstCount(spec, rank),
       reach,
       direct: spec.type === SkillType.Single ? {
         targets: skillPrimaryCount(spec, eff.targetsBonus + eff.countBonus), reach,
@@ -2801,7 +2803,7 @@ export function executeActiveSkill(
       // 聖靈召喚神祇「靈魂充能」：取目標數時一併帶入充能，並在同一施放清空（原作 bonusTargets(fire)）。
       const soulCharge = spec.id === 'soul_strike' && host.deityCombatRules !== false && host.takeSoulCharge
         ? host.takeSoulCharge() : 0;
-      const totalTargets = skillPrimaryCount(spec, eff.countBonus) + soulCharge;
+      const totalTargets = skillPrimaryCount(spec, eff.countBonus + multiTargetBonus) + soulCharge;
       const burst = skillBurstCount(spec, upgrades?.rank ?? slot.level);
       const pool = targetOverride ? [targetOverride] : spec.target === 'random'
         ? host.findRandomEnemies(totalTargets, reach)
@@ -2831,7 +2833,9 @@ export function executeActiveSkill(
       const chainFraction = lightningBolt && host.deityCombatRules !== false && typeof chainFlag === 'number'
         ? chainFlag : 0;
       const castIndex = slot.casts;
-      const strikeCount = (groupedFlight ? pool.length : targetOverride ? 1 : totalTargets) * burst;
+      // 有獨立目標數加成時，敵人不足不把餘下的目標數轉成追加命中。
+      const eachSelectedTarget = groupedFlight || targetOverride || multiTargetBonus !== 0;
+      const strikeCount = (eachSelectedTarget ? pool.length : totalTargets) * burst;
       const lastTarget = pool[pool.length - 1]!;
       const lastImpactMs = flightMs + (groupedFlight ? (burst - 1) * gapMs : (strikeCount - 1) * gapMs)
         + (isElementBolt ? elementBoltTargetDelay(castIndex, lastTarget.id, pool.length - 1, pool.length) : 0);
