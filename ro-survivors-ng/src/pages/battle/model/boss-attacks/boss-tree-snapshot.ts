@@ -35,6 +35,9 @@ export const bossTreeSnapshotSchema = z.strictObject({
   fade: z.strictObject({ start: time, durationMs: time, from: time, to: time }).optional(),
   bellLastTick: time.optional(),
   inkVisionUntil: time.optional(),
+  guard: z.strictObject({ until: time, reduction: time.min(0).max(1) }).optional(),
+  guardHitAt: time.optional(),
+  festivalPeers: z.array(z.tuple([count.positive(), z.strictObject({ id: count.positive(), point })])).max(16).optional(),
   traces: z.array(z.strictObject({
     id: count.positive(),
     style: z.enum(['thunder', 'spear', 'guards', 'net', 'ink_sketch', 'ink_stroke', 'ink_seal', 'ink_frame', 'ink_clean', 'ink_water']),
@@ -43,7 +46,7 @@ export const bossTreeSnapshotSchema = z.strictObject({
   randomByHandle: z.array(z.tuple([count.positive(), count.max(0xffffffff)])).max(16).optional(),
   zones: z.array(z.strictObject({
     kind: z.literal('circle'), x: time, y: time, radius: time.positive(), id: count.positive(),
-    style: z.enum(['fire', 'ink', 'vortex', 'rose_vortex']), pulledAt: time, totalMs: time, endsAt: time,
+    style: z.enum(['fire', 'ink', 'vortex', 'rose_vortex', 'mochi']), pulledAt: time, totalMs: time, endsAt: time,
     pull: z.strictObject({ speed: time.positive(), innerRadius: time.nonnegative() }).optional(),
   })).max(128).optional(),
 });

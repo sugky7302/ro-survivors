@@ -701,7 +701,8 @@
                     "holy",
                     "dust",
                     "darkSmoke",
-                    "blaze"
+                    "blaze",
+                    "wood"
                   ]
                 },
                 "count": {
@@ -1059,6 +1060,47 @@
                 "radius",
                 "windupMs",
                 "multiplier"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+                },
+                "type": {
+                  "type": "string",
+                  "const": "FestivalEncounter"
+                },
+                "script": {
+                  "type": "string",
+                  "enum": [
+                    "dragonDance",
+                    "firecrackers",
+                    "firecrackerGrid",
+                    "starRoots",
+                    "peachBloom",
+                    "peachSpiral",
+                    "peachShade",
+                    "peachBombardment",
+                    "trackingRoots",
+                    "quadrantQuake",
+                    "rollingLog",
+                    "thornBark",
+                    "fallenForest",
+                    "mochiPounding",
+                    "stickyMochi",
+                    "cakeRain",
+                    "mochiPass"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "script"
               ],
               "additionalProperties": false
             },
@@ -1627,7 +1669,8 @@
                     "holy",
                     "dust",
                     "darkSmoke",
-                    "blaze"
+                    "blaze",
+                    "wood"
                   ]
                 },
                 "count": {
@@ -1985,6 +2028,47 @@
                 "radius",
                 "windupMs",
                 "multiplier"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+                },
+                "type": {
+                  "type": "string",
+                  "const": "FestivalEncounter"
+                },
+                "script": {
+                  "type": "string",
+                  "enum": [
+                    "dragonDance",
+                    "firecrackers",
+                    "firecrackerGrid",
+                    "starRoots",
+                    "peachBloom",
+                    "peachSpiral",
+                    "peachShade",
+                    "peachBombardment",
+                    "trackingRoots",
+                    "quadrantQuake",
+                    "rollingLog",
+                    "thornBark",
+                    "fallenForest",
+                    "mochiPounding",
+                    "stickyMochi",
+                    "cakeRain",
+                    "mochiPass"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "script"
               ],
               "additionalProperties": false
             },
@@ -2730,7 +2814,8 @@
                             "holy",
                             "dust",
                             "darkSmoke",
-                            "blaze"
+                            "blaze",
+                            "wood"
                           ]
                         },
                         "count": {
@@ -3088,6 +3173,47 @@
                         "radius",
                         "windupMs",
                         "multiplier"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+                        },
+                        "type": {
+                          "type": "string",
+                          "const": "FestivalEncounter"
+                        },
+                        "script": {
+                          "type": "string",
+                          "enum": [
+                            "dragonDance",
+                            "firecrackers",
+                            "firecrackerGrid",
+                            "starRoots",
+                            "peachBloom",
+                            "peachSpiral",
+                            "peachShade",
+                            "peachBombardment",
+                            "trackingRoots",
+                            "quadrantQuake",
+                            "rollingLog",
+                            "thornBark",
+                            "fallenForest",
+                            "mochiPounding",
+                            "stickyMochi",
+                            "cakeRain",
+                            "mochiPass"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "type",
+                        "script"
                       ],
                       "additionalProperties": false
                     },

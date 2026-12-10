@@ -12,6 +12,8 @@ import { nonNegativeNumber, snapshotRecord } from '../pyramid-snapshot';
 import { isShamanCaster, isTideElite, type RuntimeMonster } from '../wave-spawner';
 import { BOSS_CAST_SOUNDS, bossAttackDefinitions, bossPhaseDefinitions, type BossAttack, type BossPhaseAttack } from './catalog';
 import type { AreaImpact, BossCast, BossDamage, Factory, Impact, PersistentArea, Point } from './cast';
+import { advanceFestivalJob, executeFestivalCue, festivalWoodBurst, type FestivalRuntime } from './festival-encounter-runtime';
+import type { FestivalJob } from './festival-encounter-queue';
 import { advanceInkJob, inkEyesHit, type InkRuntime } from './ink-encounter-atoms';
 import type { InkJob } from './ink-encounter-queue';
 import { isInsideBossArea } from './geometry';
@@ -79,6 +81,7 @@ interface TreeBinding {
   readonly phases: readonly BossTreePhase[];
   readonly summon?: MonsterSummonSpec;
   readonly randomByHandle: Map<number, BattleRandom>;
+  festivalPeers?: Map<number, FestivalPeer>;
   bellLastTick?: number;
   readonly programs: ReadonlyMap<string, BossProgram>;
   readonly attackIndexes: ReadonlyMap<string, number>;
@@ -131,13 +134,30 @@ interface InkFrame {
   runtime: InkRuntime;
 }
 
+/** 傳球保留已選搭檔及其最後座標，搭檔死亡後也能結算。 */
+interface FestivalPeer {
+  readonly id: number;
+  readonly point: Point;
+  unit?: RuntimeMonster;
+}
+
+/** 借用目前的場地與排程來推進節慶工作。 */
+interface FestivalFrame {
+  monster: RuntimeMonster;
+  brain: Brain;
+  tree: TreeBinding;
+  host: BossAttackHost;
+  task: BossAtomTask;
+  runtime: FestivalRuntime;
+}
+
 const registeredTrees = new Map<string, RegisteredBossTree>();
 const fireTrailSprites = ['str_firehit1', 'str_firehit2', 'str_firehit3'] as const;
 const groundChargeMs = 280;
 const noPhases: readonly BossTreePhase[] = [];
 
 /** 按場次規則版本選用已發布的首領樹。 */
-function registeredTree(id: string, rules: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8, endless: boolean, fieldStageId?: string): RegisteredBossTree | undefined {
+function registeredTree(id: string, rules: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9, endless: boolean, fieldStageId?: string): RegisteredBossTree | undefined {
   if (!rules || endless) return undefined;
   const cached = registeredTrees.get(id);
   const definition = cached?.definition ?? bossTreeDefinition(id);
@@ -271,6 +291,13 @@ function tidePillar(host: GeffenCombatHost | undefined, id: number): RuntimeMons
   return host?.enemies.find((unit) => unit.id === id);
 }
 
+/** 同組且存活的首領可擔任這一次麻糬傳球的搭檔。 */
+function findGroupPeer(monster: RuntimeMonster, host: BossAttackHost): RuntimeMonster | undefined {
+  const group = monster.def.group;
+  return group ? host.geffen?.enemies.find((ally) =>
+    ally !== monster && !ally.dead && ally.tier !== MonsterTier.Normal && ally.def.group === group) : undefined;
+}
+
 /** 將首領面向鎖定座標。座標相同時保留原方向。 */
 function facePoint(monster: RuntimeMonster, point: Point): void {
   if (point.x === monster.x && point.y === monster.y) return;
@@ -303,7 +330,7 @@ export class BossAttackController {
   private rng = createMulberry32(0);
   private nextWarning = 1;
   private nextHandle = 1;
-  private treeRules: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 = 0;
+  private treeRules: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 = 0;
   private treeFrame?: TreeFrame;
   private readonly readyTreeAttacks = new Uint8Array(16);
   private readonly treeHost: BossTreeHost;
@@ -330,17 +357,18 @@ export class BossAttackController {
   private trueDamageReadyAt = new WeakMap<RuntimeMonster, number>();
   private venom?: { readonly source: RuntimeMonster; until: number };
   private inkFrame?: InkFrame;
+  private festivalFrame?: FestivalFrame;
   private inkVision?: { readonly source: RuntimeMonster; readonly until: number };
 
   /** 開始新局；省略版本時用原控制器。 */
-  reset(seed: number, rules: boolean | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 = false): void {
+  reset(seed: number, rules: boolean | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 = false): void {
     this.brains = new WeakMap();
     this.resumedThrones = new WeakMap();
     this.seed = seed;
     this.rng = createMulberry32(seed ^ 0xb055a77a);
     this.nextWarning = 1;
     this.nextHandle = 1;
-    this.treeRules = rules === true ? 8 : rules || 0;
+    this.treeRules = rules === true ? 9 : rules || 0;
     this.treeFrame = undefined;
     this.geffen = new GeffenEncounter(sweepDash);
     this.groupReadyAt.clear();
@@ -348,6 +376,7 @@ export class BossAttackController {
     this.venom = undefined;
     this.inkVision = undefined;
     this.inkFrame = undefined;
+    this.festivalFrame = undefined;
   }
 
   /** 移除首領，連同擁有的待執行命中和預警一併釋放。 */
@@ -358,6 +387,7 @@ export class BossAttackController {
     if (this.venom?.source === monster) this.venom = undefined;
     if (this.inkVision?.source === monster) this.inkVision = undefined;
     if (this.inkFrame?.monster === monster) this.inkFrame = undefined;
+    if (this.festivalFrame?.monster === monster) this.festivalFrame = undefined;
   }
 
   isHidden(monster: RuntimeMonster, now: number): boolean {
@@ -605,7 +635,7 @@ export class BossAttackController {
     if (!brain || !tree) return undefined;
     const motion = brain.motion;
     const zones = brain.zones.flatMap(({ x, y, radius, id, pulledAt, totalMs, endsAt, pull, style }) =>
-      style === 'fire' || style === 'ink' || style === 'vortex' || style === 'rose_vortex'
+      style === 'fire' || style === 'ink' || style === 'vortex' || style === 'rose_vortex' || style === 'mochi'
         ? [{ kind: 'circle' as const, style, x, y, radius, id, pulledAt, totalMs, endsAt, pull }] : []);
     return {
       version: 1, tree: tree.state.capture(), born: monster.bornAtSec * 1000,
@@ -617,7 +647,11 @@ export class BossAttackController {
       flight: brain.flight, flightHandle: tree.flightHandle, motionHandle: tree.motionHandle,
       motion: motion && { from: motion.from, to: motion.to, start: motion.start, end: motion.end,
         kind: motion.kind, jumpHeight: motion.jumpHeight },
-      burrow: brain.burrow, burrowHandle: tree.burrowHandle,
+      burrow: brain.burrow, burrowHandle: tree.burrowHandle, guard: brain.guard, guardHitAt: brain.guardHitAt,
+      festivalPeers: tree.festivalPeers?.size ? [...tree.festivalPeers].map(([handle, peer]) => {
+        const point = peer.unit ?? peer.point;
+        return [handle, { id: peer.id, point: { x: point.x, y: point.y } }];
+      }) : undefined,
       traces: brain.traces?.size ? [...brain.traces.values()].map((trace) => ({ ...trace, areas: [...trace.areas] })) : undefined,
       inkVisionUntil: this.inkVision?.source === monster ? this.inkVision.until : undefined,
       elevation: motion?.kind === 'jump' ? brain.elevation : undefined,
@@ -649,9 +683,10 @@ export class BossAttackController {
     Object.assign(brain, {
       readyAt: saved.readyAt, globalReadyAt: saved.globalReadyAt, lockedUntil: saved.lockedUntil,
       animStart: saved.animStart ?? -Infinity, motion: saved.motion, elevation: saved.elevation ?? 0,
-      flight: saved.flight, fade: saved.fade, burrow: saved.burrow,
+      flight: saved.flight, fade: saved.fade, burrow: saved.burrow, guard: saved.guard, guardHitAt: saved.guardHitAt,
     });
     for (const [id, state] of saved.randomByHandle ?? []) tree.randomByHandle.set(id, createMulberry32(state));
+    if (saved.festivalPeers) tree.festivalPeers = new Map(saved.festivalPeers);
     for (const zone of saved.zones ?? []) brain.zones.push({ ...zone, slow: undefined });
     if (saved.traces) brain.traces = new Map(saved.traces.map((trace) => [trace.id, trace]));
     if (saved.inkVisionUntil !== undefined) this.inkVision = { source: monster, until: saved.inkVisionUntil };
@@ -907,7 +942,22 @@ export class BossAttackController {
     const rng = createMulberry32(Math.floor(this.rng() * 0x80000000));
     const aim = host.target() ?? target!;
     const context = {
-      handle, now, source: monster, target: aim, lockedTarget: target, rng,
+      handle, now, source: monster, target: aim, lockedTarget: target, rng, baseRadius: monster.def.radius,
+      guard: (durationMs: number, reduction: number) => { brain.guard = { until: now + durationMs, reduction }; },
+      woodBurst: (point: Point, radius: number, audible: boolean) => festivalWoodBurst({
+        areaEffect: (area, style) => host.emit({ type: 'boss_area_fx', area, style, terrainOverlay: true }),
+        effect: (target, size, impact) => emitBossImpact(host, target, size, impact),
+      }, point, radius, audible),
+      holdPeer: () => {
+        const unit = findGroupPeer(monster, host);
+        if (unit) {
+          const peers = tree.festivalPeers ??= new Map();
+          peers.set(handle, { id: unit.id, point: { x: unit.x, y: unit.y }, unit });
+        }
+      },
+      projectile: (
+        from: Point, to: Point, radius: number, durationMs: number, height: number, style: 'mochi' | 'peach', spin: number,
+      ) => this.emitFestivalProjectile(host, monster, from, to, radius, durationMs, height, style, spin),
       pose: (at: number) => { brain.animStart = at; },
       face: (point: Point) => facePoint(monster, point),
       summon: (random: () => number = rng, spec = tree.summon) => {
@@ -949,6 +999,7 @@ export class BossAttackController {
       tree.queue.splice(i, 1);
     }
     tree.randomByHandle.delete(handle);
+    tree.festivalPeers?.delete(handle);
     if (tree.motionHandle === handle) {
       tree.motionHandle = undefined;
       brain.motion = undefined;
@@ -990,6 +1041,9 @@ export class BossAttackController {
       this.advanceZonePull(brain, host, task.at);
       const at = task.at;
       switch (task.type) {
+        case 'festival':
+          advanceFestivalJob(task.job, this.getFestivalRuntime(monster, brain, tree, host, task));
+          break;
         case 'ink':
           advanceInkJob(task.job, this.getInkRuntime(monster, brain, tree, host, task));
           break;
@@ -1280,6 +1334,7 @@ export class BossAttackController {
         area: { kind: 'circle', x: area.x, y: area.y, radius: 95 }, windupMs: 900, multiplier: 2.5,
         fx: 'krakenInner', pose: false });
     }
+    if (task.cue) executeFestivalCue(task.cue, area, this.getFestivalRuntime(monster, brain, tree, host, task));
     if (task.fx === 'sword') {
       const ring = { kind: 'ring', x: area.x, y: area.y, radius: 270, innerRadius: 258 } as const;
       host.emit({ type: 'boss_area_fx', area: ring, style: 'slash', terrainOverlay: true });
@@ -1293,6 +1348,10 @@ export class BossAttackController {
     }
     if (task.skipDamage || (task.pillarId !== undefined &&
         tidePillar(host.geffen, task.pillarId)?.dead !== false)) return;
+    if (task.shelters) {
+      const target = host.target();
+      if (target && task.shelters.some(({ x, y }) => Math.hypot(target.x - x, target.y - y) < 75)) return;
+    }
     const hit = this.hitTreeArea(monster, host, area, multiplier, task.skillKey);
     if (task.fx === 'inkEyes') inkEyesHit(this.getInkRuntime(monster, brain, tree, host, task), hit);
     if (hit && task.oncePerHandle) {
@@ -1357,6 +1416,76 @@ export class BossAttackController {
         fireRadius: area.width * 0.55, durationMs: trail.durationMs, multiplier: trail.multiplier });
     }
     if (last) tree.randomByHandle.delete(handle);
+  }
+
+  /** 在投射物到達之前送出節慶素材所需的起訖與飛行資料。 */
+  private emitFestivalProjectile(
+    host: BossAttackHost, monster: RuntimeMonster, from: Point, to: Point, radius: number, durationMs: number,
+    height: number, style: 'mochi' | 'peach', spin: number,
+  ): void {
+    host.emit({ type: 'boss_festival_projectile', monsterId: monster.id, ...from, targetX: to.x, targetY: to.y,
+      radius, durationMs, height, style, spin });
+  }
+
+  /** 重用節慶的場地操作。當前工作保留施放來源和影響時間。 */
+  private getFestivalRuntime(
+    monster: RuntimeMonster, brain: Brain, tree: TreeBinding, host: BossAttackHost, task: BossAtomTask,
+  ): FestivalRuntime {
+    const frame = this.festivalFrame ??= this.createFestivalFrame(monster, brain, tree, host, task);
+    frame.monster = monster;
+    frame.brain = brain;
+    frame.tree = tree;
+    frame.host = host;
+    frame.task = task;
+    return frame.runtime;
+  }
+
+  /** 將節慶工作的地形、搭檔及命中操作接到戰鬥狀態。 */
+  private createFestivalFrame(
+    monster: RuntimeMonster, brain: Brain, tree: TreeBinding, host: BossAttackHost, task: BossAtomTask,
+  ): FestivalFrame {
+    const runtime: FestivalRuntime = {
+      get at() { return frame.task.at; },
+      get source() { return frame.monster; },
+      target: () => frame.host.target(),
+      safe: (point) => walkableLanding(frame.host.bounds, frame.monster, point),
+      random: (last) => {
+        const random = frame.tree.randomByHandle.get(frame.task.handle);
+        if (last) frame.tree.randomByHandle.delete(frame.task.handle);
+        return random;
+      },
+      peer: (last) => {
+        const peer = frame.tree.festivalPeers?.get(frame.task.handle);
+        if (!peer) return;
+        if (!peer.unit) {
+          const geffen = frame.host.geffen;
+          peer.unit = geffen?.enemyById ? geffen.enemyById(peer.id) : geffen?.enemies.find(({ id }) => id === peer.id);
+        }
+        if (last) frame.tree.festivalPeers?.delete(frame.task.handle);
+        const point = peer.unit ?? peer.point;
+        return { x: point.x, y: point.y };
+      },
+      dash: (to, durationMs) => {
+        const at = frame.task.at;
+        const source = frame.monster;
+        frame.brain.animStart = at;
+        facePoint(source, to);
+        frame.brain.motion = { from: { x: source.x, y: source.y }, to, start: at, end: at + durationMs, kind: 'dash' };
+        frame.tree.motionHandle = frame.task.handle;
+      },
+      projectile: (from, to, radius, durationMs, height, style, spin) =>
+        this.emitFestivalProjectile(frame.host, frame.monster, from, to, radius, durationMs, height, style, spin),
+      warn: (warning) => this.warnTreeAtom(frame.brain, frame.tree, frame.host,
+        { ...warning, type: 'warn', at: frame.task.at, handle: frame.task.handle, skillKey: frame.task.skillKey }),
+      enqueue: (at, job: FestivalJob) => enqueueBossAtom(frame.tree.queue,
+        { type: 'festival', at, handle: frame.task.handle, skillKey: frame.task.skillKey, job }),
+      persistMochi: (area) => this.enqueueTreeZone(frame.brain, frame.tree, frame.task, area, 'mochi', 5000),
+      slow: (factor, durationMs) => frame.host.geffen?.slowPlayer(factor, durationMs),
+      areaEffect: (area, style) => frame.host.emit({ type: 'boss_area_fx', area, style, terrainOverlay: true }),
+      effect: (point, radius, impact) => emitBossImpact(frame.host, point, radius, impact),
+    };
+    const frame = { monster, brain, tree, host, task, runtime };
+    return frame;
   }
 
   /** 保存個別墨跡。墨跡更新時維持原本的繪製順序。 */
@@ -1686,10 +1815,7 @@ export class BossAttackController {
       inkVision: (durationMs) => this.setInkVision(monster, at, durationMs),
       baseRadius: () => monster.def.radius,
       groupPeer: () => {
-        const group = monster.def.group;
-        if (!group) return undefined;
-        const peer = host.geffen?.enemies.find((ally) =>
-          ally !== monster && !ally.dead && ally.tier !== MonsterTier.Normal && ally.def.group === group);
+        const peer = findGroupPeer(monster, host);
         return peer && (() => ({ x: peer.x, y: peer.y }));
       },
       face: (point) => {
@@ -1884,10 +2010,8 @@ export class BossAttackController {
       bubble: (from, to, radius, durationMs) => {
         host.emit({ type: 'boss_bubble', ...from, targetX: to.x, targetY: to.y, radius, durationMs });
       },
-      festivalProjectile: (from, to, radius, durationMs, height, style, spin) => host.emit({
-        type: 'boss_festival_projectile', monsterId: monster.id,
-        ...from, targetX: to.x, targetY: to.y, radius, durationMs, height, style, spin,
-      }),
+      festivalProjectile: (from, to, radius, durationMs, height, style, spin) =>
+        this.emitFestivalProjectile(host, monster, from, to, radius, durationMs, height, style, spin),
       ember: (target, offset, height, radius, style) => host.emit({
         type: 'boss_ember', monsterId: monster.id, x: target.x + offset.x, y: target.y + offset.y,
         targetX: target.x, targetY: target.y, height, radius, durationMs: 520,

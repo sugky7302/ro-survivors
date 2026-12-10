@@ -24,7 +24,7 @@ const atom = z.discriminatedUnion('type', [
   z.strictObject({ id, type: z.literal('Circle'), radius: positive, windupMs: ms, multiplier: amount,
     style: z.enum(['holy', 'dust', 'sound', 'darkSmoke', 'waterRing']) }),
   z.strictObject({ id, type: z.literal('Jump'), radius: positive, windupMs: ms, multiplier: amount,
-    style: z.enum(['holy', 'dust', 'darkSmoke', 'blaze']), count: count.optional(), gapMs: ms.optional() }),
+    style: z.enum(['holy', 'dust', 'darkSmoke', 'blaze', 'wood']), count: count.optional(), gapMs: ms.optional() }),
   z.strictObject({ id, type: z.literal('DustCharge'), length: positive, width: positive, windupMs: ms,
     multiplier: amount }),
   z.strictObject({ id, type: z.literal('GroundCharge'), length: positive, width: positive, windupMs: ms,
@@ -47,6 +47,11 @@ const atom = z.discriminatedUnion('type', [
   ]) }),
   z.strictObject({ id, type: z.literal('SpringHops') }),
   z.strictObject({ id, type: z.literal('Excavate'), count, radius: positive, windupMs: ms, multiplier: amount, gold: z.literal(true).optional() }),
+  z.strictObject({ id, type: z.literal('FestivalEncounter'), script: z.enum([
+    'dragonDance', 'firecrackers', 'firecrackerGrid', 'starRoots', 'peachBloom', 'peachSpiral', 'peachShade',
+    'peachBombardment', 'trackingRoots', 'quadrantQuake', 'rollingLog', 'thornBark', 'fallenForest',
+    'mochiPounding', 'stickyMochi', 'cakeRain', 'mochiPass',
+  ]) }),
   z.strictObject({ id, type: z.literal('FireMoon'), radius: positive, windupMs: ms, multiplier: amount }),
 ]);
 const program = z.strictObject({ id, legacySlot: z.number().int().min(0).max(15),

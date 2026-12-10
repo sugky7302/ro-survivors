@@ -3042,6 +3042,518 @@
           }
         ]
       }
+    },
+    {
+      "monsterId": "dancing_dragon",
+      "revision": 1,
+      "minRules": 9,
+      "scheduler": "legacy-boss-v1",
+      "attacks": [
+        {
+          "id": "dance",
+          "legacySlot": 0,
+          "announcement": "battle.bossAttack.danzaDelDragon",
+          "lockMs": 3460,
+          "root": {
+            "id": "dance.effect",
+            "type": "FestivalEncounter",
+            "script": "dragonDance"
+          }
+        },
+        {
+          "id": "crackers",
+          "legacySlot": 1,
+          "announcement": "battle.bossAttack.petardos",
+          "lockMs": 900,
+          "root": {
+            "id": "crackers.effect",
+            "type": "FestivalEncounter",
+            "script": "firecrackers"
+          }
+        },
+        {
+          "id": "breath",
+          "legacySlot": 2,
+          "announcement": "battle.bossAttack.alientoDeFuego",
+          "lockMs": 1100,
+          "root": {
+            "id": "breath.effect",
+            "type": "BlazeCone",
+            "radius": 260,
+            "halfAngle": 0.5,
+            "windupMs": 900,
+            "multiplier": 2
+          }
+        },
+        {
+          "id": "tail",
+          "legacySlot": 3,
+          "announcement": "battle.bossAttack.coletazo",
+          "lockMs": 1400,
+          "root": {
+            "id": "tail.effect",
+            "type": "FireMoon",
+            "radius": 240,
+            "windupMs": 1200,
+            "multiplier": 2
+          }
+        },
+        {
+          "id": "grid",
+          "legacySlot": 4,
+          "announcement": "battle.bossAttack.redDePetardos",
+          "lockMs": 1200,
+          "root": {
+            "id": "grid.effect",
+            "type": "FestivalEncounter",
+            "script": "firecrackerGrid"
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-dance",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "dance"
+                  },
+                  {
+                    "id": "cast-crackers",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "crackers"
+                  },
+                  {
+                    "id": "cast-breath",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "breath"
+                  },
+                  {
+                    "id": "cast-tail",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "tail"
+                  },
+                  {
+                    "id": "cast-grid",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "grid"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "monsterId": "live_peach_tree",
+      "revision": 1,
+      "minRules": 9,
+      "scheduler": "legacy-boss-v1",
+      "attacks": [
+        {
+          "id": "roots",
+          "legacySlot": 0,
+          "announcement": "battle.bossAttack.raicesEnEstrella",
+          "lockMs": 1000,
+          "root": {
+            "id": "roots.effect",
+            "type": "FestivalEncounter",
+            "script": "starRoots"
+          }
+        },
+        {
+          "id": "spiral",
+          "legacySlot": 1,
+          "announcement": "battle.bossAttack.espiralDeMelocotones",
+          "lockMs": 1000,
+          "root": {
+            "id": "spiral.effect",
+            "type": "FestivalEncounter",
+            "script": "peachSpiral"
+          }
+        },
+        {
+          "id": "shade",
+          "legacySlot": 2,
+          "announcement": "battle.bossAttack.sombraDelMelocotonero",
+          "lockMs": 1000,
+          "root": {
+            "id": "shade.effect",
+            "type": "FestivalEncounter",
+            "script": "peachShade"
+          }
+        },
+        {
+          "id": "bombardment",
+          "legacySlot": 3,
+          "announcement": "battle.bossAttack.bombardeoDeMelocotones",
+          "lockMs": 1000,
+          "root": {
+            "id": "bombardment.effect",
+            "type": "FestivalEncounter",
+            "script": "peachBombardment"
+          }
+        },
+        {
+          "id": "summon",
+          "legacySlot": 4,
+          "announcement": "battle.bossAttack.guardia",
+          "lockMs": 800,
+          "root": {
+            "id": "summon.effect",
+            "type": "Summon"
+          }
+        }
+      ],
+      "phases": [
+        {
+          "atHpRatio": 0.5,
+          "haste": 0.6,
+          "effect": {
+            "kind": "program",
+            "lockMs": 1000,
+            "root": {
+              "id": "peachBloom.phase",
+              "type": "FestivalEncounter",
+              "script": "peachBloom"
+            }
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-roots",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "roots"
+                  },
+                  {
+                    "id": "cast-spiral",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "spiral"
+                  },
+                  {
+                    "id": "cast-shade",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "shade"
+                  },
+                  {
+                    "id": "cast-bombardment",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "bombardment"
+                  },
+                  {
+                    "id": "cast-summon",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "summon"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "monsterId": "wooden_golem",
+      "revision": 1,
+      "minRules": 9,
+      "scheduler": "legacy-boss-v1",
+      "attacks": [
+        {
+          "id": "leap",
+          "legacySlot": 0,
+          "announcement": "battle.bossAttack.saltoDelTronco",
+          "lockMs": 1400,
+          "root": {
+            "id": "leap.effect",
+            "type": "Jump",
+            "radius": 130,
+            "windupMs": 1100,
+            "multiplier": 2.4,
+            "style": "wood"
+          }
+        },
+        {
+          "id": "tracking",
+          "legacySlot": 1,
+          "announcement": "battle.bossAttack.raicesQueTeSiguen",
+          "lockMs": 1000,
+          "root": {
+            "id": "tracking.effect",
+            "type": "FestivalEncounter",
+            "script": "trackingRoots"
+          }
+        },
+        {
+          "id": "quake",
+          "legacySlot": 2,
+          "announcement": "battle.bossAttack.terremotoPorCuadrantes",
+          "lockMs": 4500,
+          "root": {
+            "id": "quake.effect",
+            "type": "FestivalEncounter",
+            "script": "quadrantQuake"
+          }
+        },
+        {
+          "id": "rolling",
+          "legacySlot": 3,
+          "announcement": "battle.bossAttack.troncoRodante",
+          "lockMs": 2040,
+          "root": {
+            "id": "rolling.effect",
+            "type": "FestivalEncounter",
+            "script": "rollingLog"
+          }
+        },
+        {
+          "id": "bark",
+          "legacySlot": 4,
+          "announcement": "battle.bossAttack.cortezaEspinosa",
+          "lockMs": 600,
+          "root": {
+            "id": "bark.effect",
+            "type": "FestivalEncounter",
+            "script": "thornBark"
+          }
+        }
+      ],
+      "phases": [
+        {
+          "atHpRatio": 0.5,
+          "haste": 0.6,
+          "effect": {
+            "kind": "program",
+            "lockMs": 1200,
+            "root": {
+              "id": "fallenForest.phase",
+              "type": "FestivalEncounter",
+              "script": "fallenForest"
+            }
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-leap",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "leap"
+                  },
+                  {
+                    "id": "cast-tracking",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "tracking"
+                  },
+                  {
+                    "id": "cast-quake",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "quake"
+                  },
+                  {
+                    "id": "cast-rolling",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "rolling"
+                  },
+                  {
+                    "id": "cast-bark",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "bark"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "monsterId": "rice_cake_boy",
+      "revision": 1,
+      "minRules": 9,
+      "scheduler": "legacy-boss-v1",
+      "attacks": [
+        {
+          "id": "pounding",
+          "legacySlot": 0,
+          "announcement": "battle.bossAttack.mochitsuki",
+          "lockMs": 3350,
+          "root": {
+            "id": "pounding.effect",
+            "type": "FestivalEncounter",
+            "script": "mochiPounding"
+          }
+        },
+        {
+          "id": "sticky",
+          "legacySlot": 1,
+          "announcement": "battle.bossAttack.mochiPegajoso",
+          "lockMs": 1000,
+          "root": {
+            "id": "sticky.effect",
+            "type": "FestivalEncounter",
+            "script": "stickyMochi"
+          }
+        },
+        {
+          "id": "rain",
+          "legacySlot": 2,
+          "announcement": "battle.bossAttack.lluviaDePasteles",
+          "lockMs": 900,
+          "root": {
+            "id": "rain.effect",
+            "type": "FestivalEncounter",
+            "script": "cakeRain"
+          }
+        },
+        {
+          "id": "pass",
+          "legacySlot": 3,
+          "announcement": "battle.bossAttack.paseDeMochi",
+          "lockMs": 1000,
+          "root": {
+            "id": "pass.effect",
+            "type": "FestivalEncounter",
+            "script": "mochiPass"
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-pounding",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "pounding"
+                  },
+                  {
+                    "id": "cast-sticky",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "sticky"
+                  },
+                  {
+                    "id": "cast-rain",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "rain"
+                  },
+                  {
+                    "id": "cast-pass",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "pass"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { normalizeAccountStash } from '@entities/account-stash';
 import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities/character';
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
+import { decodeRunSnapshot, encodeRunSnapshot } from '@entities/run-session';
 
 import { createBattleSimulator } from './battle-simulator';
 import type { BattleEvent, BattleInitConfig, BattleSimulator } from './battle-state';
@@ -336,6 +337,26 @@ describe('Rice Cake Boy', () => {
     expect(sounds(events, 'hammerfall')).toHaveLength(7);
   });
 
+  it('正式存檔以實體 ID 將傳球接回原來的搭檔', () => {
+    const { sim, init, boss } = engage(7, RICE);
+    const peerId = sim.spawnTestMonster({ defId: RABBIT, x: CENTER, y: CENTER + 995 });
+    expect(advance(sim, 2500)).toContainEqual(cast('Pase de mochi'));
+
+    const saved = decodeRunSnapshot(encodeRunSnapshot(sim.toSnapshot(0)))!;
+    const continued = createBattleSimulator();
+    continued.fromSnapshot(saved, init);
+    const monsters = continued.getState().monsters;
+    const continuedBoss = monsters.find(({ id }) => id === boss().id);
+    expect(monsters.find(({ id }) => id === peerId)?.defId).toBe(RABBIT);
+    expect(continuedBoss?.bossTelegraphs).toEqual(boss().bossTelegraphs);
+    continued.drainEvents();
+
+    const original = advance(sim, 1850).filter((event) => event.type === 'boss_festival_projectile' && event.monsterId === boss().id);
+    expect(original).toHaveLength(2);
+    expect(advance(continued, 1850).filter((event) => event.type === 'boss_festival_projectile' && event.monsterId === boss().id))
+      .toEqual(original);
+  });
+
   it('Pase de mochi 在兩個同組頭目之間來回，獨自施放則沿玩家方向延伸', () => {
     const pair = engage(7, RICE);
     pair.sim.spawnTestMonster({ defId: RABBIT, x: CENTER, y: CENTER + 995 });
@@ -428,9 +449,8 @@ describe('位移與階段的取消及恢復', () => {
       const restored = resume(sim, init);
       const after = restored.getState().monsters.find((entry) => entry.defId === id);
       expect(after).toMatchObject({ x: before.x, y: before.y, hp: 1 });
-      const preservesMotion = id === RABBIT;
-      expect(after?.bossTelegraphs ?? []).toEqual(preservesMotion ? before.bossTelegraphs : []);
-      expect(after?.bossElevation ?? 0).toBe(preservesMotion ? before.bossElevation : 0);
+      expect(after?.bossTelegraphs).toEqual(before.bossTelegraphs);
+      expect(after?.bossElevation).toBe(before.bossElevation);
       for (let elapsed = 0; boss() && elapsed < 750; elapsed += 20) {
         sim.moveStoryPlayer(boss().x, boss().y);
         advance(sim, 20);

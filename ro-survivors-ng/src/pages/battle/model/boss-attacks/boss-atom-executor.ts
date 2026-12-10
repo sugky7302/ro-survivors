@@ -7,6 +7,8 @@ import type { BossAtomFx, BossAtomHost } from './boss-atom-queue';
 import { deepTideImpacts } from './deep-tide-attacks';
 import { startDeepTideAtom } from './deep-tide-atoms';
 import { tentacleImpact } from './catalog';
+import { startFestivalEncounterAtom } from './festival-encounter-atoms';
+import { festivalWoodImpact } from './festival-encounter-runtime';
 import { startInkEncounterAtom } from './ink-encounter-atoms';
 import { startLakeEncounterAtom } from './lake-encounter-atoms';
 import { springHopLandings } from './louyang-attacks';
@@ -19,6 +21,9 @@ const coneImpact = { water: 'tail', slash: 'plainSlash', sound: 'sound' } as con
 
 const rose = { areaFx: 'rose', sound: 'magnus', volume: 0.25, limit: 3 } as const;
 const waveShake = { durationMs: 250, magnitude: 4 } as const;
+const flour = { areaFx: 'flour', sound: 'hammerfall', volume: 0.25, limit: 3 } as const;
+const mochiShake = { durationMs: 200, magnitude: 4 } as const;
+const wood = { areaFx: 'wood', sound: 'hammerfall', volume: 0.35, limit: 3 } as const;
 const impacts = {
   ...deepTideImpacts,
   tail: { areaFx: 'wave_cone', sound: 'water_spray', volume: 0.4, limit: 3 },
@@ -47,6 +52,22 @@ const impacts = {
   waterHit: { ...waterRing, fx: 'str_waterhit' },
   goldExcavate: {},
   quiet: {},
+  crackerLine: { areaFx: 'blaze_line' },
+  crackerGridLead: { areaFx: 'blaze_line', sound: 'ef_firehit', volume: 0.5, limit: 3, shake: mochiShake },
+  peach: { areaFx: 'peach', sound: 'water_spray', volume: 0.3, limit: 3 },
+  peachQuiet: { areaFx: 'peach' },
+  peachLine: { areaFx: 'peach_line' },
+  peachShade: { sound: 'hammerfall', volume: 0.5, limit: 2, shake: { durationMs: 300, magnitude: 5 } },
+  wood,
+  woodQuiet: { areaFx: 'wood' },
+  woodQuake: { shake: mochiShake },
+  woodLine: { ...wood, areaFx: 'wood_line' },
+  fallingWood: { areaFx: 'wood_line', shake: { durationMs: 300, magnitude: 6 } },
+  mochiQuake: { shake: mochiShake },
+  mochiQuakeLead: { ...flour, shake: mochiShake },
+  flour,
+  flourQuiet: { areaFx: 'flour' },
+  cakeRain: { sound: 'hammerfall', volume: 0.25, limit: 3 },
   inkEyes: { areaFx: 'ink_burst', sound: 'ef_poisonattack', volume: 0.3, limit: 3 },
   rose,
   roseQuake: { ...rose, shake: { durationMs: 200, magnitude: 4 } },
@@ -78,6 +99,7 @@ export function bossAtomImpact(key: BossAtomFx, radius?: number): AreaImpact {
   if (radius !== undefined && (key === 'tentacle' || key === 'tentacleLead' || key === 'krakenInner')) {
     return { ...tentacleImpact(radius), ...impacts[key] };
   }
+  if (radius !== undefined && key === 'wood') return festivalWoodImpact(radius);
   return impacts[key];
 }
 
@@ -87,6 +109,9 @@ export function startBossAtom(atom: BossAtom, context: BossAtomHost): boolean {
   switch (atom.type) {
     case 'DeepTide':
       startDeepTideAtom(atom, context);
+      return true;
+    case 'FestivalEncounter':
+      startFestivalEncounterAtom(atom, context);
       return true;
     case 'InkEncounter':
       startInkEncounterAtom(atom, context);
