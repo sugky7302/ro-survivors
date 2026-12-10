@@ -72,6 +72,8 @@
     "damageNumbersHint": "El daño que haces y recibes sobre los personajes",
     "straightNumbers": "Números en línea recta",
     "straightNumbersHint": "Suben derechos y se desvanecen, en vez del arco de RO",
+    "comboSummaryOnly": "Los golpes combinados solo muestran el total",
+    "comboSummaryOnlyHint": "Activado: las habilidades de varios golpes no muestran números por golpe, solo el total acumulado sobre el objetivo",
     "numberDisplay": "Formato de números",
     "numberCompact": "Abreviado (K / M / B)",
     "numberRaw": "Números completos",

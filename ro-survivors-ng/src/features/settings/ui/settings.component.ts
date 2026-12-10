@@ -47,6 +47,11 @@ const game = [
     hint: 'settings.game.straightNumbersHint',
   },
   {
+    key: 'comboSummaryOnly',
+    label: 'settings.game.comboSummaryOnly',
+    hint: 'settings.game.comboSummaryOnlyHint',
+  },
+  {
     key: 'screenShake',
     label: 'settings.game.screenShake',
     hint: 'settings.game.screenShakeHint',

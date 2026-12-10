@@ -323,7 +323,7 @@ describe('暴擊浮字', () => {
     const camera = new Matrix4();
     const hit = { ...HIT, skillId: 'firebolt', numberSeries: { endsAtMs: 700 }, numberTargetId: 1 };
     try {
-      numbers.applySettings({ numberDisplay: 'compact' });
+      numbers.applySettings({ numberDisplay: 'compact', comboSummaryOnly: false });
       numbers.add({ ...hit, amount: 100_000 }, '#ffffff', 0);
       // 第一擊只有自己的數字，還沒有頭頂總和。
       expect(scene.children).toHaveLength(1);
@@ -336,7 +336,7 @@ describe('暴擊浮字', () => {
       expect(paints).toContainEqual({ text: '300K', color: '#ffe066' });
       // 累計固定在頭頂、全不透明；各擊自己的數字則持續往上飄。
       numbers.update(16, false, camera, 416);
-      expect(total?.position.y).toBeCloseTo(160);
+      expect(total?.position.y).toBeCloseTo(130);
       expect(total?.material.opacity).toBe(1);
       expect(firstHit.position.y).toBeGreaterThan(60);
       numbers.add({ ...hit, amount: 100_000, numberElementMult: 0.75 }, '#ffffff', 600, 600);
@@ -374,13 +374,15 @@ describe('暴擊浮字', () => {
       // 累計期間就固定在頭頂、維持全不透明。
       numbers.update(16, false, camera, 316);
       expect(total?.material.opacity).toBe(1);
-      expect(total?.position.y).toBeCloseTo(160);
+      expect(total?.position.y).toBeCloseTo(130);
       const held = total!.position.clone();
       numbers.update(200, false, camera, 516);
       expect(total?.position.equals(held)).toBe(true);
       expect(total?.material.opacity).toBe(1);
-      // 本輪施放排定的最後一擊（`series.endsAtMs` = 600）之後才播放拋物線淡出。
+      // 本輪施放排定的最後一擊（`series.endsAtMs` = 600）之後才播放拋物線淡出；
+      // 起飛時不再彈大，維持停留時的 1.35 倍。
       numbers.update(100, false, camera, 616);
+      expect(total?.scale.y).toBeCloseTo(86.4 * 1.35);
       expect(total?.material.opacity).toBeLessThan(1);
       expect(total?.position.equals(held)).toBe(false);
       numbers.update(1600, false, camera, 2216);
@@ -437,6 +439,7 @@ describe('暴擊浮字', () => {
     const series = { endsAtMs: 180, echoesOnDeadTarget: true as const };
     const random = vi.spyOn(globalThis.crypto, 'getRandomValues').mockReturnValue(new Uint32Array([0x99999999]));
     try {
+      numbers.applySettings({ comboSummaryOnly: false });
       numbers.addEcho(series, 1, 100);
       expect(scene.children).toHaveLength(0);
       numbers.add({ ...HIT, amount: 50, skillId: 'double_strafe', numberSeries: series, numberTargetId: 1,
@@ -468,7 +471,7 @@ describe('暴擊浮字', () => {
     const hit = { ...HIT, numberSeries: { endsAtMs: 650 }, numberTargetId: 1 };
     const camera = new Matrix4();
     try {
-      numbers.applySettings({ straightNumbers: true });
+      numbers.applySettings({ straightNumbers: true, comboSummaryOnly: false });
       numbers.add(hit, '#ffffff', 0);
       const first = scene.children[0] as Sprite;
       numbers.update(500, false, camera, 500);
@@ -479,7 +482,7 @@ describe('暴擊浮字', () => {
       // 第二擊把第一擊往上推一行（24 + 4），形成連擊階梯。
       expect(first.position.y).toBeCloseTo(124);
       expect(first.material.opacity).toBeGreaterThan(0);
-      expect(total?.position.y).toBeCloseTo(160);
+      expect(total?.position.y).toBeCloseTo(130);
       expect(total?.material.opacity).toBe(1);
       expect(random).toHaveBeenCalled();
     } finally {
@@ -550,6 +553,64 @@ describe('暴擊浮字', () => {
     }
   });
 
+  it('開啟多段只顯示累計時，多段命中不再逐擊跳出數字', () => {
+    const canvas = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
+      return {
+        canvas: this, strokeText: vi.fn(), fillText: vi.fn(), clearRect: vi.fn(), drawImage: vi.fn(),
+      } as unknown as CanvasRenderingContext2D;
+    });
+    const scene = new Scene();
+    const numbers = new BattleDamageNumbers(scene, { icons: {}, sprites: {} } as AssetManifest, () => 0);
+    const camera = new Matrix4();
+    const hit = { ...HIT, skillId: 'finger_offensive', numberSeries: { endsAtMs: 400 }, numberTargetId: 1 };
+    try {
+      numbers.applySettings({ comboSummaryOnly: true });
+      numbers.add({ ...hit, amount: 30 }, '#ffffff', 0);
+      numbers.add({ ...hit, amount: 30 }, '#ffffff', 100, 100);
+      numbers.add({ ...hit, amount: 30 }, '#ffffff', 200, 200);
+      // 三個白字都不見了，只留頭頂的黃色累計。
+      expect(scene.children).toHaveLength(1);
+      expect(totalSprite(scene)).toBeDefined();
+      // 關掉之後恢復逐擊跳出：三擊各自一個白字加一個總和。
+      numbers.applySettings({ comboSummaryOnly: false });
+      numbers.clearNumbers();
+      numbers.add({ ...hit, amount: 30 }, '#ffffff', 300, 300);
+      numbers.add({ ...hit, amount: 30 }, '#ffffff', 400, 400);
+      numbers.add({ ...hit, amount: 30 }, '#ffffff', 500, 500);
+      expect(scene.children.length).toBeGreaterThanOrEqual(4);
+    } finally {
+      numbers.dispose();
+      canvas.mockRestore();
+    }
+  });
+
+  it('連擊總和起飛時不彈大，一般浮字仍保留拋物線彈出', () => {
+    const canvas = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
+      return {
+        canvas: this, strokeText: vi.fn(), fillText: vi.fn(), clearRect: vi.fn(), drawImage: vi.fn(),
+      } as unknown as CanvasRenderingContext2D;
+    });
+    // 同一個年齡下，總和（pop=false）沒有彈出倍率，一般浮字仍有 2.125 倍。
+    expect(criticalNumberPose(0, 0, false, false, 0, 0, undefined, false).scale).toBe(1);
+    expect(criticalNumberPose(0, 0, false, false).scale).toBeCloseTo(2.125);
+    const scene = new Scene();
+    const numbers = new BattleDamageNumbers(scene, { icons: {}, sprites: {} } as AssetManifest, () => 0);
+    const camera = new Matrix4();
+    const hit = { ...HIT, skillId: 'firebolt', numberSeries: { endsAtMs: 200 }, numberTargetId: 1 };
+    try {
+      numbers.add({ ...hit, amount: 10 }, '#ffffff', 0);
+      numbers.add({ ...hit, amount: 10 }, '#ffffff', 100, 100);
+      const total = totalSprite(scene)!;
+      numbers.update(16, false, camera, 116);
+      const pinned = total.scale.y;
+      numbers.update(100, false, camera, 216);
+      expect(total.scale.y).toBeCloseTo(pinned);
+    } finally {
+      numbers.dispose();
+      canvas.mockRestore();
+    }
+  });
+
   it('目標邊打邊移動時，已飄開的數字仍會被推上一行', () => {
     const canvas = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
       return {
@@ -589,6 +650,7 @@ describe('暴擊浮字', () => {
     const overlay = { save: vi.fn(), restore: vi.fn(), drawImage } as unknown as CanvasRenderingContext2D;
     const hit = { ...HIT, numberSeries: { endsAtMs: 100 }, numberTargetId: 1 };
     try {
+      numbers.applySettings({ comboSummaryOnly: false });
       numbers.add(hit, '#fff', 0);
       numbers.add({ ...hit, numberTargetId: 2 }, '#fff', 0);
       numbers.add({ ...hit, numberTargetId: 2 }, '#fff', 100);

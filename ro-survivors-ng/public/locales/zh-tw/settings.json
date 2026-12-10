@@ -72,6 +72,8 @@
     "damageNumbersHint": "在角色上方顯示造成與受到的傷害",
     "straightNumbers": "直線傷害數字",
     "straightNumbersHint": "直直往上飄並淡出，而非 RO 的拋物線",
+    "comboSummaryOnly": "多段攻擊只顯示累計",
+    "comboSummaryOnlyHint": "開啟後，多段技能的傷害不再逐擊各跳一個數字，只在目標頭頂顯示累加統計",
     "numberDisplay": "數字顯示",
     "numberCompact": "縮寫（K／M／B）",
     "numberRaw": "原始數字",

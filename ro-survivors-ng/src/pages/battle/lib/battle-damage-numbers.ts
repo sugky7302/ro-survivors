@@ -116,7 +116,8 @@ interface SeriesTotalStats {
 type ReadNumberTarget = (id: number) => { readonly x: number; readonly y: number; readonly z: number } | undefined;
 
 /** 浮字開關、動態模式、數字格式與品質限制。 */
-type NumberPreferences = Pick<PlayerPreferences, 'damageNumbers' | 'straightNumbers' | 'fxQuality' | 'numberDisplay'>;
+type NumberPreferences = Pick<PlayerPreferences,
+  'damageNumbers' | 'straightNumbers' | 'fxQuality' | 'numberDisplay' | 'comboSummaryOnly'>;
 
 // 暴擊色階的錨點：最黃 → 橘 → 最紅。字級與記號不隨階級變化，只換顏色。
 const CRITICAL_COLOR_STOPS = ['#ffe066', '#ffc052', '#ff9f3d', '#ff7d49', '#ff5a55'] as const;
@@ -164,7 +165,7 @@ const TOTAL_GLYPH_MAX_SCALE = 3.4;
 /** 每次命中對連擊總和的放大倍率；不衰減，加過一次就維持。 */
 const TOTAL_HIT_BUMP = 1.35;
 const TOTAL_PIXEL_SCALE = CRITICAL_HEIGHT / CRITICAL_CANVAS_HEIGHT * 1.2;
-const TOTAL_HEAD_LIFT = 160;
+const TOTAL_HEAD_LIFT = 130;
 const NORMAL_HEIGHT = NORMAL_CANVAS_HEIGHT * NORMAL_PIXEL_SCALE;
 const PLAYER_HIT_GAP = 5;
 const TOTAL_STACK_GAP = 3;
@@ -209,6 +210,8 @@ export function criticalNumberPose(
   ageMs: number, tier: number, straight: boolean, reducedMotion: boolean,
   velocityX = 0, travelMs = ageMs,
   out: DamageNumberPose = { lift: 0, drift: 0, scale: 1, opacity: 1 },
+  /** 連擊總和起飛時不做進場彈大，避免停留中突然脹大。 */
+  pop = true,
 ): DamageNumberPose {
   const progress = Math.min(1, Math.max(0, ageMs) / (straight ? 900 : 1500));
   const lift = straight
@@ -216,7 +219,7 @@ export function criticalNumberPose(
     : 140 * Math.sin(1.5 * Math.PI * progress) - 290 * progress;
   out.lift = reducedMotion ? 0 : lift;
   out.drift = reducedMotion ? 0 : straight ? velocityX * travelMs / 1000 : 260 * progress;
-  out.scale = straight || reducedMotion ? 1 : CRITICAL_POP_SCALE * (1 - progress);
+  out.scale = straight || reducedMotion || !pop ? 1 : CRITICAL_POP_SCALE * (1 - progress);
   out.opacity = straight ? Math.min(1, (1 - progress) / 0.4) : 1 - progress;
   return out;
 }
@@ -277,6 +280,7 @@ export class BattleDamageNumbers {
     this.preferences = {
       damageNumbers: preferences.damageNumbers ?? this.preferences.damageNumbers,
       straightNumbers: preferences.straightNumbers ?? this.preferences.straightNumbers,
+      comboSummaryOnly: preferences.comboSummaryOnly ?? this.preferences.comboSummaryOnly,
       fxQuality: preferences.fxQuality ?? this.preferences.fxQuality,
       numberDisplay: preferences.numberDisplay ?? previousDisplay,
     };
@@ -289,8 +293,12 @@ export class BattleDamageNumbers {
     const tier = criticalMonsterHitTier(event);
     // 原作每一擊都各自跳出並往上飄，累計總和另外顯示在頭頂，
     // 因此這裡不再把多段命中合併成同一個浮字。
-    if (event.type === 'damage' && event.numberSeries && event.numberTargetId !== undefined) {
-      this.addToTotal(event, event.numberSeries, event.numberTargetId, color, tier > 0, elapsedMs);
+    const seriesEvent = event.type === 'damage' && event.numberSeries !== undefined &&
+      event.numberTargetId !== undefined;
+    if (seriesEvent) {
+      this.addToTotal(event, event.numberSeries!, event.numberTargetId!, color, tier > 0, elapsedMs);
+      // 「多段只顯示累加統計」開啟時，多段命中不再逐擊各跳一個數字，只留頭頂的總和。
+      if (this.preferences.comboSummaryOnly) return;
     }
     const limit = NUMBER_LIMIT[this.preferences.fxQuality] - (tier ? 0 : CRITICAL_RESERVED);
     if (this.numbers.length >= limit || (tier && !this.allowCritical(timestamp))) return;
@@ -519,8 +527,10 @@ export class BattleDamageNumbers {
       number.ageMs += animationDeltaMs;
       number.travelMs += animationDeltaMs;
       // 命中的放大倍率不衰減：連擊總和加一次就固定維持放大後的字級。
+      const isTotal = pending !== undefined && pending.hits > 1;
       const pose = criticalNumberPose(
         number.ageMs, tier, velocityX !== undefined, reducedMotion, velocityX, number.travelMs, this.pose,
+        !isTotal,
       );
       const { startX, groundY, startZ } = number;
       const baseLift = pending && pending.hits > 1 ? TOTAL_HEAD_LIFT : START_LIFT;

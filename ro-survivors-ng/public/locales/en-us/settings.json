@@ -72,6 +72,8 @@
     "damageNumbersHint": "Damage dealt and taken, shown over characters",
     "straightNumbers": "Straight damage numbers",
     "straightNumbersHint": "They rise straight up and fade, instead of the RO arc",
+    "comboSummaryOnly": "Combo hits show total only",
+    "comboSummaryOnlyHint": "When on, multi-hit skills skip the per-hit numbers and only show the accumulated total above the target",
     "numberDisplay": "Number display",
     "numberCompact": "Abbreviated (K / M / B)",
     "numberRaw": "Full numbers",

@@ -72,6 +72,8 @@
     "damageNumbersHint": "与ダメージと被ダメージをキャラクターの上に表示",
     "straightNumbers": "ダメージ表示を直線に",
     "straightNumbersHint": "ROの弧を描く動きではなく、まっすぐ上がって消えます",
+    "comboSummaryOnly": "多段攻撃は合計のみ表示",
+    "comboSummaryOnlyHint": "オンの場合、多段スキルの各ヒット数字を表示せず、対象の頭上に累積合計だけを表示します",
     "numberDisplay": "数値表示",
     "numberCompact": "省略（K／M／B）",
     "numberRaw": "省略なし",

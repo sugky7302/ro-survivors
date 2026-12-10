@@ -17,6 +17,8 @@ export interface PlayerPreferences extends AudioConfig {
   readonly colorTheme: ColorTheme;
   readonly damageNumbers: boolean;
   readonly straightNumbers: boolean;
+  /** 多段技能只顯示頭頂的累加統計，不再逐擊各跳一個數字（減少畫面雜亂）。 */
+  readonly comboSummaryOnly: boolean;
   readonly numberDisplay: NumberDisplay;
   readonly screenShake: boolean;
   readonly cumulativeHitPitch: boolean;
@@ -42,6 +44,7 @@ export const DEFAULT_PREFERENCES: PlayerPreferences = {
   colorTheme: 'system',
   damageNumbers: true,
   straightNumbers: false,
+  comboSummaryOnly: true,
   numberDisplay: 'compact',
   screenShake: true,
   cumulativeHitPitch: true,
@@ -69,7 +72,8 @@ const RESET_FIELDS = {
   sound: ['master', 'music', 'sfx', 'ambient', 'ui', 'muted', 'muteHidden', 'cumulativeHitPitch'],
   graphics: ['colorTheme', 'fxOpacity', 'fxQuality', 'resolution', 'fpsCap', 'fpsLimit', 'weatherFx'],
   game: [
-    'damageNumbers', 'straightNumbers', 'numberDisplay', 'screenShake', 'criticalScreenShake', 'criticalVibration',
+    'damageNumbers', 'straightNumbers', 'comboSummaryOnly', 'numberDisplay', 'screenShake', 'criticalScreenShake',
+    'criticalVibration',
     'autoPause', 'uiScale', 'expandedContent', 'cheatsEnabled',
   ],
   controls: ['gamepad'],
@@ -107,6 +111,7 @@ export function normalizePreferences(
     colorTheme: select('colorTheme', COLOR_THEMES, defaults.colorTheme),
     damageNumbers: bool('damageNumbers'),
     straightNumbers: bool('straightNumbers'),
+    comboSummaryOnly: bool('comboSummaryOnly'),
     numberDisplay: select('numberDisplay', ['compact', 'raw'], defaults.numberDisplay),
     screenShake: bool('screenShake'),
     cumulativeHitPitch: bool('cumulativeHitPitch'),
