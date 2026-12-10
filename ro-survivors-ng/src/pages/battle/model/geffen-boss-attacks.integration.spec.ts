@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { normalizeAccountStash } from '@entities/account-stash';
 import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities/character';
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
+import { decodeRunSnapshot, encodeRunSnapshot } from '@entities/run-session';
 
 import { createBattleSimulator } from './battle-simulator';
 import type { BattleEvent, BattleInitConfig, BattleSimulator } from './battle-state';
@@ -356,8 +357,8 @@ describe('Kobold Leader 的常規招式、物件與位移快照', () => {
     expect(boss().x).toBeLessThan(x - 220);
     const resumed = restore(sim, init);
     expect(mob(resumed, LEADER)!.x).toBeCloseTo(boss().x);
-    expect(mob(resumed, LEADER)!.bossBlades ?? []).toHaveLength(0);
-    expect(mob(resumed, LEADER)!.bossTelegraphs ?? []).toHaveLength(0);
+    expect(mob(resumed, LEADER)!.bossBlades).toEqual(boss().bossBlades);
+    expect(mob(resumed, LEADER)!.bossTelegraphs).toEqual(boss().bossTelegraphs);
     advance(sim, 150);
     expect(boss().x).toBeCloseTo(x - 520);
     expect(warnings()).toHaveLength(8);
@@ -400,6 +401,30 @@ describe('Kobold Leader 的常規招式、物件與位移快照', () => {
     expect(mob(wounded, LEADER)!.hp).toBeGreaterThan(85_000);
   });
 
+  it('正式存檔保存旗幟與已加成的犬妖，續玩時只施加一次倍率', () => {
+    const { sim, init, boss } = engage(4, LEADER, { hp: 1, distance: 540 });
+    expect(advance(sim, 2500)).toContainEqual(cast('Estandarte de la tribu'));
+    const banner = mob(sim, 'kobold_banner')!;
+    const id = sim.spawnTestMonster({ defId: 'kobold', x: banner.x + 180, y: banner.y, hp: 100_000 });
+    const rawDamage = sim.getState().monsters.find((monster) => monster.id === id)!.damage;
+    advance(sim, 500);
+    const buffedDamage = sim.getState().monsters.find((monster) => monster.id === id)!.damage;
+    expect(buffedDamage).toBe(Math.round(rawDamage * 1.3));
+
+    const saved = decodeRunSnapshot(encodeRunSnapshot(sim.toSnapshot(0)))!;
+    const continued = createBattleSimulator();
+    continued.fromSnapshot(saved, init);
+    expect(mob(continued, LEADER)?.bossBanner).toEqual(boss().bossBanner);
+    expect(mob(continued, 'kobold_banner')?.id).toBe(banner.id);
+    advance(continued, 50);
+    expect(continued.getState().monsters.find((monster) => monster.id === id)?.damage).toBe(buffedDamage);
+
+    continued.moveStoryPlayer(banner.x, banner.y);
+    advance(continued, 200);
+    expect(mob(continued, 'kobold_banner')).toBeUndefined();
+    expect(continued.getState().monsters.find((monster) => monster.id === id)?.damage).toBe(rawDamage);
+  });
+
   it('摧毀旗幟後解除附近 Kobold 的傷害加成', () => {
     const { sim, boss } = engage(4, LEADER, { hp: 1, distance: 540 });
     expect(advance(sim, 2500)).toContainEqual(cast('Estandarte de la tribu'));
@@ -433,7 +458,9 @@ describe('Kobold Leader 的階段快照與死亡取消', () => {
     expect(shakes(start)).toEqual([{ type: 'shake', durationMs: 400, magnitude: 5 }]);
     advance(sim, 1200);
     const resumed = restore(sim, init);
-    expect(resumed.getState().monsters.filter((enemy) => enemy.defId === 'kobold_runner')).toHaveLength(12);
+    const runners = resumed.getState().monsters.filter((enemy) => enemy.defId === 'kobold_runner');
+    expect(runners).toHaveLength(12);
+    expect(runners.map(({ id }) => id)).toEqual(sim.getState().monsters.filter((enemy) => enemy.defId === 'kobold_runner').map(({ id }) => id));
     expect(advance(resumed, 4800)).not.toContainEqual(cast('battle.announcement.callToArms'));
     expect(mob(resumed, LEADER)!.bossGuardMs).toBeGreaterThan(0);
     expect(resumed.toSnapshot(0).bosses[0]).toMatchObject({ bossPhase: 1, geffenEncounter: { stacks: 6 } });

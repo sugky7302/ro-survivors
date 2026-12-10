@@ -52,6 +52,10 @@ const atom = z.discriminatedUnion('type', [
     'peachBombardment', 'trackingRoots', 'quadrantQuake', 'rollingLog', 'thornBark', 'fallenForest',
     'mochiPounding', 'stickyMochi', 'cakeRain', 'mochiPass',
   ]) }),
+  z.strictObject({ id, type: z.literal('KoboldEncounter'), script: z.enum([
+    'axeTrail', 'formation', 'hammerWaves', 'maceGuard', 'leaderSlash', 'leaderSpin', 'tripleCut', 'leaderSword',
+    'banner', 'rally', 'duel', 't3Combo', 't3LeaderSlash',
+  ]) }),
   z.strictObject({ id, type: z.literal('FireMoon'), radius: positive, windupMs: ms, multiplier: amount }),
 ]);
 const program = z.strictObject({ id, legacySlot: z.number().int().min(0).max(15),

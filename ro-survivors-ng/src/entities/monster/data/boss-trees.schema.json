@@ -1113,6 +1113,43 @@
                 },
                 "type": {
                   "type": "string",
+                  "const": "KoboldEncounter"
+                },
+                "script": {
+                  "type": "string",
+                  "enum": [
+                    "axeTrail",
+                    "formation",
+                    "hammerWaves",
+                    "maceGuard",
+                    "leaderSlash",
+                    "leaderSpin",
+                    "tripleCut",
+                    "leaderSword",
+                    "banner",
+                    "rally",
+                    "duel",
+                    "t3Combo",
+                    "t3LeaderSlash"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "script"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+                },
+                "type": {
+                  "type": "string",
                   "const": "FireMoon"
                 },
                 "radius": {
@@ -2062,6 +2099,43 @@
                     "stickyMochi",
                     "cakeRain",
                     "mochiPass"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "script"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+                },
+                "type": {
+                  "type": "string",
+                  "const": "KoboldEncounter"
+                },
+                "script": {
+                  "type": "string",
+                  "enum": [
+                    "axeTrail",
+                    "formation",
+                    "hammerWaves",
+                    "maceGuard",
+                    "leaderSlash",
+                    "leaderSpin",
+                    "tripleCut",
+                    "leaderSword",
+                    "banner",
+                    "rally",
+                    "duel",
+                    "t3Combo",
+                    "t3LeaderSlash"
                   ]
                 }
               },
@@ -3207,6 +3281,43 @@
                             "stickyMochi",
                             "cakeRain",
                             "mochiPass"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "type",
+                        "script"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+                        },
+                        "type": {
+                          "type": "string",
+                          "const": "KoboldEncounter"
+                        },
+                        "script": {
+                          "type": "string",
+                          "enum": [
+                            "axeTrail",
+                            "formation",
+                            "hammerWaves",
+                            "maceGuard",
+                            "leaderSlash",
+                            "leaderSpin",
+                            "tripleCut",
+                            "leaderSword",
+                            "banner",
+                            "rally",
+                            "duel",
+                            "t3Combo",
+                            "t3LeaderSlash"
                           ]
                         }
                       },

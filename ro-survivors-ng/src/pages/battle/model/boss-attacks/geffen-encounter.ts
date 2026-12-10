@@ -65,9 +65,15 @@ function finite(raw: unknown): raw is number {
   return typeof raw === 'number' && Number.isFinite(raw);
 }
 
-function unbuff(banner: Banner, enemy: RuntimeMonster): void {
+/** 解除旗幟加成，使用結算時的生命狀態還原傷害。 */
+function removeBannerBuff(enemy: RuntimeMonster): void {
   enemy.speedMult /= BANNER_BUFF;
   if (!enemy.dead) enemy.damage = Math.max(1, Math.round(enemy.damage / BANNER_BUFF));
+}
+
+/** 清除旗幟的單一受益者及其既有倍率。 */
+function unbuff(banner: Banner, enemy: RuntimeMonster): void {
+  removeBannerBuff(enemy);
   banner.buffed.delete(enemy);
 }
 
@@ -167,17 +173,29 @@ export class GeffenEncounter {
     if (state.banner && !this.advanceBanner(leader, state.banner, host)) state.banner = undefined;
   }
 
-  snapshot(leader: RuntimeMonster) {
+  /** 新局以穩定 ID 保存跑者與旗幟。舊局保留原本的跑者格式。 */
+  snapshot(leader: RuntimeMonster, stable = false) {
     const state = this.leaders.get(leader);
     if (!state) return;
     const rally = state.rally && {
       endsAt: state.rally.endsAt,
-      runners: state.rally.runners.filter((runner) => !runner.dead).map(({ x, y, hp, maxHp }) => ({ x, y, hp, maxHp })),
+      runners: state.rally.runners.filter((runner) => !runner.dead).map(({ id, x, y, hp, maxHp }) =>
+        stable ? { id } : { x, y, hp, maxHp }),
+      ...(stable && { lastTick: state.rally.lastTick }),
     };
-    return { stacks: state.stacks, ...(rally && { rally }), ...(state.duel && { duel: { ...state.duel } }) };
+    const banner = stable && state.banner && {
+      objectId: state.banner.object.id, lastTick: state.banner.lastTick,
+      buffed: [...state.banner.buffed].filter((unit) => !unit.dead).map(({ id }) => id),
+    };
+    return { stacks: state.stacks, ...(stable && { stable: true as const }), ...(rally && { rally }),
+      ...(banner && { banner }), ...(state.duel && { duel: { ...state.duel } }) };
   }
 
-  resume(leader: RuntimeMonster, saved: unknown, now: number, spawn: GeffenCombatHost['spawnMinion']): void {
+  /** 只有已保存整個戰場的快照才以 ID 重新繫結跑者與旗幟。 */
+  resume(
+    leader: RuntimeMonster, saved: unknown, now: number, spawn: GeffenCombatHost['spawnMinion'],
+    find?: (id: number) => RuntimeMonster | undefined,
+  ): void {
     if (leader.defId !== 'kobold_leader') return;
     const data = record(saved);
     if (!data) return;
@@ -190,6 +208,12 @@ export class GeffenEncounter {
       const runners: RuntimeMonster[] = [];
       for (const raw of rally['runners'].slice(0, 12)) {
         const values = record(raw);
+        if (data['stable'] === true) {
+          const id = values?.['id'];
+          const runner = finite(id) ? find?.(id) : undefined;
+          if (runner?.defId === RUNNER && !runner.dead) runners.push(runner);
+          continue;
+        }
         const x = values?.['x'];
         const y = values?.['y'];
         const hp = values?.['hp'];
@@ -201,7 +225,25 @@ export class GeffenEncounter {
         runner.maxHp = maxHp;
         runners.push(runner);
       }
-      state.rally = { endsAt, runners, lastTick: now };
+      const lastTick = rally['lastTick'];
+      state.rally = { endsAt, runners, lastTick: finite(lastTick) ? Math.min(lastTick, now) : now };
+    }
+
+    const banner = record(data['banner']);
+    const bannerId = banner?.['objectId'];
+    if (data['stable'] === true && finite(bannerId) && Array.isArray(banner?.['buffed'])) {
+      const object = find?.(bannerId);
+      const buffed = new Set<RuntimeMonster>();
+      for (const id of banner['buffed']) {
+        const unit = finite(id) ? find?.(id) : undefined;
+        if (unit && !unit.dead) buffed.add(unit);
+      }
+      if (object?.defId === BANNER && !object.dead) {
+        const lastTick = banner['lastTick'];
+        state.banner = { object, buffed, lastTick: finite(lastTick) ? Math.min(lastTick, now) : now };
+      } else {
+        for (const unit of buffed) removeBannerBuff(unit);
+      }
     }
 
     const duel = record(data['duel']);

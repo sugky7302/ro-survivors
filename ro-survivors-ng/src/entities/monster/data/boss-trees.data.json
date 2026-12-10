@@ -3554,6 +3554,507 @@
           }
         ]
       }
+    },
+    {
+      "monsterId": "kobold_axe",
+      "revision": 1,
+      "minRules": 10,
+      "scheduler": "legacy-boss-v1",
+      "attacks": [
+        {
+          "id": "slash",
+          "legacySlot": 0,
+          "announcement": "battle.bossAttack.hachazo",
+          "lockMs": 950,
+          "root": {
+            "id": "slash.effect",
+            "type": "Cone",
+            "radius": 230,
+            "halfAngle": 0.55,
+            "windupMs": 750,
+            "multiplier": 1.8,
+            "style": "slash"
+          }
+        },
+        {
+          "id": "trail",
+          "legacySlot": 1,
+          "announcement": "battle.bossAttack.grieta",
+          "lockMs": 2990,
+          "root": {
+            "id": "trail.effect",
+            "type": "KoboldEncounter",
+            "script": "axeTrail"
+          }
+        },
+        {
+          "id": "formation",
+          "legacySlot": 2,
+          "announcement": "battle.bossAttack.cargaEnFormacion",
+          "lockMs": 1570,
+          "root": {
+            "id": "formation.effect",
+            "type": "KoboldEncounter",
+            "script": "formation"
+          }
+        },
+        {
+          "id": "combo",
+          "legacySlot": 3,
+          "announcement": "battle.bossAttack.asaltoCombinado",
+          "lockMs": 2700,
+          "root": {
+            "id": "combo.effect",
+            "type": "KoboldEncounter",
+            "script": "t3Combo"
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-slash",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "slash"
+                  },
+                  {
+                    "id": "cast-trail",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "trail"
+                  },
+                  {
+                    "id": "cast-formation",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "formation"
+                  },
+                  {
+                    "id": "cast-combo",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "combo"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "monsterId": "kobold_hammer",
+      "revision": 1,
+      "minRules": 10,
+      "scheduler": "legacy-boss-v1",
+      "attacks": [
+        {
+          "id": "slam",
+          "legacySlot": 0,
+          "announcement": "battle.bossAttack.martillazo",
+          "lockMs": 1050,
+          "root": {
+            "id": "slam.effect",
+            "type": "Cone",
+            "radius": 220,
+            "halfAngle": 0.5,
+            "windupMs": 850,
+            "multiplier": 2,
+            "style": "slash"
+          }
+        },
+        {
+          "id": "waves",
+          "legacySlot": 1,
+          "announcement": "battle.bossAttack.ondasSismicas",
+          "lockMs": 2400,
+          "root": {
+            "id": "waves.effect",
+            "type": "KoboldEncounter",
+            "script": "hammerWaves"
+          }
+        },
+        {
+          "id": "combo",
+          "legacySlot": 2,
+          "announcement": "battle.bossAttack.asaltoCombinado",
+          "lockMs": 2700,
+          "root": {
+            "id": "combo.effect",
+            "type": "KoboldEncounter",
+            "script": "t3Combo"
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-slam",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "slam"
+                  },
+                  {
+                    "id": "cast-waves",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "waves"
+                  },
+                  {
+                    "id": "cast-combo",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "combo"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "monsterId": "kobold_mace",
+      "revision": 1,
+      "minRules": 10,
+      "scheduler": "legacy-boss-v1",
+      "attacks": [
+        {
+          "id": "mace",
+          "legacySlot": 0,
+          "announcement": "battle.bossAttack.mazazo",
+          "lockMs": 950,
+          "root": {
+            "id": "mace.effect",
+            "type": "Cone",
+            "radius": 230,
+            "halfAngle": 0.55,
+            "windupMs": 750,
+            "multiplier": 1.8,
+            "style": "slash"
+          }
+        },
+        {
+          "id": "guard",
+          "legacySlot": 1,
+          "announcement": "battle.bossAttack.guardia",
+          "lockMs": 3200,
+          "root": {
+            "id": "guard.effect",
+            "type": "KoboldEncounter",
+            "script": "maceGuard"
+          }
+        },
+        {
+          "id": "summon",
+          "legacySlot": 2,
+          "announcement": "battle.bossAttack.callArchers",
+          "lockMs": 800,
+          "root": {
+            "id": "summon.effect",
+            "type": "Summon"
+          }
+        },
+        {
+          "id": "combo",
+          "legacySlot": 3,
+          "announcement": "battle.bossAttack.asaltoCombinado",
+          "lockMs": 2700,
+          "root": {
+            "id": "combo.effect",
+            "type": "KoboldEncounter",
+            "script": "t3Combo"
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-mace",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "mace"
+                  },
+                  {
+                    "id": "cast-guard",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "guard"
+                  },
+                  {
+                    "id": "cast-summon",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "summon"
+                  },
+                  {
+                    "id": "cast-combo",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "combo"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "monsterId": "kobold_leader",
+      "revision": 1,
+      "minRules": 10,
+      "scheduler": "legacy-boss-v1",
+      "attacks": [
+        {
+          "id": "slash",
+          "legacySlot": 0,
+          "announcement": "battle.bossAttack.granTajo",
+          "lockMs": 2150,
+          "root": {
+            "id": "slash.effect",
+            "type": "KoboldEncounter",
+            "script": "leaderSlash"
+          }
+        },
+        {
+          "id": "spin",
+          "legacySlot": 1,
+          "announcement": "battle.bossAttack.torbellinoDeAcero",
+          "lockMs": 3900,
+          "root": {
+            "id": "spin.effect",
+            "type": "KoboldEncounter",
+            "script": "leaderSpin"
+          }
+        },
+        {
+          "id": "triple",
+          "legacySlot": 2,
+          "announcement": "battle.bossAttack.tripleCorte",
+          "lockMs": 1250,
+          "root": {
+            "id": "triple.effect",
+            "type": "KoboldEncounter",
+            "script": "tripleCut"
+          }
+        },
+        {
+          "id": "sword",
+          "legacySlot": 3,
+          "announcement": "battle.bossAttack.espadaGiratoria",
+          "lockMs": 4330,
+          "root": {
+            "id": "sword.effect",
+            "type": "KoboldEncounter",
+            "script": "leaderSword"
+          }
+        },
+        {
+          "id": "banner",
+          "legacySlot": 4,
+          "announcement": "battle.bossAttack.estandarteDeLaTribu",
+          "lockMs": 1000,
+          "root": {
+            "id": "banner.effect",
+            "type": "KoboldEncounter",
+            "script": "banner"
+          }
+        },
+        {
+          "id": "summon",
+          "legacySlot": 5,
+          "announcement": "battle.bossAttack.callKobolds",
+          "lockMs": 800,
+          "root": {
+            "id": "summon.effect",
+            "type": "Summon"
+          }
+        },
+        {
+          "id": "sweep",
+          "legacySlot": 6,
+          "announcement": "battle.bossAttack.tajoDelCaudillo",
+          "lockMs": 1900,
+          "root": {
+            "id": "sweep.effect",
+            "type": "KoboldEncounter",
+            "script": "t3LeaderSlash"
+          }
+        }
+      ],
+      "phases": [
+        {
+          "atHpRatio": 0.6,
+          "effect": {
+            "kind": "program",
+            "lockMs": 1500,
+            "root": {
+              "id": "rally.phase",
+              "type": "KoboldEncounter",
+              "script": "rally"
+            }
+          }
+        },
+        {
+          "atHpRatio": 0.3,
+          "haste": 0.6,
+          "effect": {
+            "kind": "program",
+            "lockMs": 1200,
+            "root": {
+              "id": "duel.phase",
+              "type": "KoboldEncounter",
+              "script": "duel"
+            }
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "geffen",
+            "type": "Action",
+            "kind": "Script",
+            "script": "geffen"
+          },
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-slash",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "slash"
+                  },
+                  {
+                    "id": "cast-spin",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "spin"
+                  },
+                  {
+                    "id": "cast-triple",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "triple"
+                  },
+                  {
+                    "id": "cast-sword",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "sword"
+                  },
+                  {
+                    "id": "cast-banner",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "banner"
+                  },
+                  {
+                    "id": "cast-summon",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "summon"
+                  },
+                  {
+                    "id": "cast-sweep",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "sweep"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

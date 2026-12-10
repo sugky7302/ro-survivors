@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { BattleBossTrace, BattleBossTraceArea } from '../battle-state';
 import type { Impact, Point } from './cast';
 import { festivalCueSchema, festivalJobSchema } from './festival-encounter-queue';
+import { koboldCueSchema, koboldJobSchema } from './kobold-encounter-queue';
 import { inkJobSchema } from './ink-encounter-queue';
 
 const number = z.number();
@@ -26,7 +27,7 @@ const fx = z.enum([
   'tideWater', 'tideSweep', 'tideSurge', 'tideLordWave', 'tideLordSurge', 'tidePillar',
   'crackerLine', 'crackerGridLead', 'peach', 'peachQuiet', 'peachLine', 'peachShade',
   'wood', 'woodQuiet', 'woodQuake', 'woodLine', 'fallingWood', 'mochiQuake', 'mochiQuakeLead', 'flour',
-  'flourQuiet', 'cakeRain', 'inkEyes', 'quiet', 'burrowStart', 'rose', 'roseQuake', 'roseFlood', 'roseQuiet', 'lotusLead', 'jadeLine',
+  'koboldSlash', 'chargeLine', 'koboldT3', 'koboldT3Line', 'flourQuiet', 'cakeRain', 'inkEyes', 'quiet', 'burrowStart', 'rose', 'roseQuake', 'roseFlood', 'roseQuiet', 'lotusLead', 'jadeLine',
   'tentacleLead', 'tentacle', 'krakenCross', 'krakenOuter', 'krakenInner', 'inkCloudLead', 'inkCloud', 'lakeVortex', 'abyssVortex',
 ]);
 
@@ -41,6 +42,7 @@ const chargeTrail = z.discriminatedUnion('material', [
 ]);
 const warning = { area: bossAtomAreaSchema, multiplier: number.nonnegative(), fx, pose: z.boolean(), fireMs: time.optional(),
   surfaceMs: time.optional(), center: pointSchema.optional(),
+  koboldCue: koboldCueSchema.optional(), trueDamage: number.min(0).max(1).optional(),
   chargeTrail: z.strictObject({ trail: chargeTrail, last: z.boolean() }).optional(),
   cue: festivalCueSchema.optional(), shelters: z.array(pointSchema).max(4).optional(),
   dash: z.strictObject({ to: pointSchema, durationMs: time.positive() }).optional(),
@@ -69,6 +71,7 @@ const queued = z.discriminatedUnion('type', [
   z.strictObject({ ...task, type: z.literal('pose') }),
   z.strictObject({ ...task, type: z.literal('ink'), job: inkJobSchema }),
   z.strictObject({ ...task, type: z.literal('festival'), job: festivalJobSchema }),
+  z.strictObject({ ...task, type: z.literal('kobold'), job: koboldJobSchema }),
   z.strictObject({ ...task, type: z.literal('vortex'), center: pointSchema, radius: number.positive(),
     speed: number.positive(), style: z.enum(['rose_vortex', 'vortex']) }),
   z.strictObject({ ...task, type: z.literal('hop'), to: pointSchema, durationMs: time.positive(), height: time }),
@@ -108,6 +111,11 @@ export interface BossAtomHost {
   woodBurst(point: Point, radius: number, audible: boolean): void;
   holdPeer(): void;
   projectile(from: Point, to: Point, radius: number, durationMs: number, height: number, style: 'mochi' | 'peach', spin: number): void;
+  formKobolds(heading: number): void;
+  poseKobolds(): void;
+  koboldCounter(durationMs: number): void;
+  koboldLeader(kind: 'rally' | 'duel' | 'banner'): void;
+  koboldWarn(warning: Omit<Extract<BossAtomTask, { type: 'warn' }>, 'type' | 'at' | 'handle' | 'skillKey'>): number;
   pose(at: number): void;
   face(target: Point): void;
   summon(rng: () => number, spec?: MonsterSummonSpec): void;

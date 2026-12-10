@@ -10,6 +10,7 @@ import { tentacleImpact } from './catalog';
 import { startFestivalEncounterAtom } from './festival-encounter-atoms';
 import { festivalWoodImpact } from './festival-encounter-runtime';
 import { startInkEncounterAtom } from './ink-encounter-atoms';
+import { startKoboldEncounterAtom } from './kobold-encounter-atoms';
 import { startLakeEncounterAtom } from './lake-encounter-atoms';
 import { springHopLandings } from './louyang-attacks';
 import { startPhaseTwoAtom } from './phase-two-atoms';
@@ -68,6 +69,10 @@ const impacts = {
   flour,
   flourQuiet: { areaFx: 'flour' },
   cakeRain: { sound: 'hammerfall', volume: 0.25, limit: 3 },
+  koboldSlash: { areaFx: 'slash', sound: 'hammerfall', volume: 0.25, limit: 3 },
+  chargeLine: { areaFx: 'charge' },
+  koboldT3: { tint: 'tier3' },
+  koboldT3Line: { tint: 'tier3', areaFx: 'shaman_line' },
   inkEyes: { areaFx: 'ink_burst', sound: 'ef_poisonattack', volume: 0.3, limit: 3 },
   rose,
   roseQuake: { ...rose, shake: { durationMs: 200, magnitude: 4 } },
@@ -109,6 +114,9 @@ export function startBossAtom(atom: BossAtom, context: BossAtomHost): boolean {
   switch (atom.type) {
     case 'DeepTide':
       startDeepTideAtom(atom, context);
+      return true;
+    case 'KoboldEncounter':
+      startKoboldEncounterAtom(atom, context);
       return true;
     case 'FestivalEncounter':
       startFestivalEncounterAtom(atom, context);
