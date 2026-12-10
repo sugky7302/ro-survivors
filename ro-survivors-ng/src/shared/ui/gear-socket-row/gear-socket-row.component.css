@@ -13,15 +13,16 @@
 .slot-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   inline-size: 100%;
   box-sizing: border-box;
-  border: 1.5px solid;
-  border-radius: 10px;
-  padding: 8px 14px;
+  border: 1px solid;
+  border-radius: 6px;
+  padding: 2px 5px;
   color: var(--ro-text);
   font: inherit;
-  font-size: var(--fs-xs);
+  font-size: calc(var(--fs-xs) * 0.9);
+  line-height: 1.3;
   text-align: start;
   overflow-wrap: anywhere;
 }
@@ -48,7 +49,7 @@ button[aria-pressed='true'] {
 [data-state='socketed'] {
   border-color: var(--quality-border);
   background: linear-gradient(110deg, var(--quality-bg), light-dark(#fff, #13161d) var(--slot-row-stop));
-  box-shadow: 0 0 8px var(--quality-glow);
+  box-shadow: 0 0 5px var(--quality-glow);
 }
 
 .slot-icon {
@@ -57,8 +58,8 @@ button[aria-pressed='true'] {
   place-items: center;
   flex: none;
   box-sizing: border-box;
-  inline-size: 28px;
-  block-size: 28px;
+  inline-size: 18px;
+  block-size: 18px;
 }
 .slot-icon img {
   object-fit: contain;
@@ -67,45 +68,45 @@ button[aria-pressed='true'] {
 [data-state='empty'] .card::before,
 [data-state='socketed'] .card:not(:has(img))::before {
   content: '';
-  inline-size: 24px;
-  block-size: 16px;
+  inline-size: 16px;
+  block-size: 11px;
   background: var(--card-silhouette, var(--quality-border));
   clip-path: polygon(45% 0%, 100% 42%, 55% 100%, 0% 58%);
 }
 .card img {
-  inline-size: 26px;
-  block-size: 26px;
+  inline-size: 18px;
+  block-size: 18px;
   filter: drop-shadow(var(--slot-card-shadow));
 }
 
 .gem { border-radius: 50%; }
 [data-state='empty'] .gem {
   --socket-ring: light-dark(#94a3b8, #475569);
-  border: 1.5px solid light-dark(#cbd5e1, #334155);
+  border: 1px solid light-dark(#cbd5e1, #334155);
   background: light-dark(#eef2f6, #0d0f14);
-  box-shadow: inset 0 2px 4px rgb(0 0 0 / 22%);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 22%);
 }
 [data-state='empty'] .gem::before {
   content: '';
   position: absolute;
-  inset: 3px;
+  inset: 2px;
   border: 1px dashed var(--socket-ring);
   border-radius: 50%;
 }
 [data-state='empty'] .gem::after {
   content: '';
-  inline-size: 4px;
-  block-size: 4px;
+  inline-size: 3px;
+  block-size: 3px;
   border-radius: 50%;
   background: var(--socket-ring);
 }
 [data-state='socketed'] .gem {
-  border: 2px solid var(--quality-border);
+  border: 1.5px solid var(--quality-border);
   background: radial-gradient(circle,
     light-dark(#fff, var(--quality-bg)), light-dark(var(--quality-bg), #0b0d12));
-  box-shadow: 0 0 6px var(--quality-glow);
+  box-shadow: 0 0 4px var(--quality-glow);
 }
-.gem img { inline-size: 16px; block-size: 16px; }
+.gem img { inline-size: 12px; block-size: 12px; }
 .rune-symbol::before { content: "ᚠ"; }
 .rune-symbol, .slot-bonus {
   color: var(--quality-text);
