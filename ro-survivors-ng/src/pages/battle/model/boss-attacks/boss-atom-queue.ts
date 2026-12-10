@@ -4,6 +4,7 @@ import type { BattleBossTrace, BattleBossTraceArea } from '../battle-state';
 import type { Impact, Point } from './cast';
 import { festivalCueSchema, festivalJobSchema } from './festival-encounter-queue';
 import { koboldCueSchema, koboldJobSchema } from './kobold-encounter-queue';
+import { fieldCueSchema, fieldJobSchema } from './field-encounter-queue';
 import { inkJobSchema } from './ink-encounter-queue';
 
 const number = z.number();
@@ -23,6 +24,7 @@ const fx = z.enum([
   'tail', 'thunder', 'surf', 'surfSecondary', 'sword', 'ghostLine', 'quietSlash', 'shadowCone', 'safe',
   'blazeCone', 'moonHit', 'emberFirst', 'emberNext', 'plainSlash', 'ringWave',
   'holy', 'jelly', 'sound', 'dust', 'silentDust', 'dustCharge', 'darkSmoke',
+  'streakCharge', 'flyShadow', 'flyGust', 'eggPoison', 'shamanLead', 'shamanArea', 'shamanLine',
   'groundCharge', 'waterRing', 'waterHit', 'goldExcavate',
   'tideWater', 'tideSweep', 'tideSurge', 'tideLordWave', 'tideLordSurge', 'tidePillar',
   'crackerLine', 'crackerGridLead', 'peach', 'peachQuiet', 'peachLine', 'peachShade',
@@ -41,6 +43,7 @@ const chargeTrail = z.discriminatedUnion('material', [
   z.strictObject({ material: z.literal('fire'), durationMs: time.positive(), multiplier: time }),
 ]);
 const warning = { area: bossAtomAreaSchema, multiplier: number.nonnegative(), fx, pose: z.boolean(), fireMs: time.optional(),
+  fieldCue: fieldCueSchema.optional(),
   surfaceMs: time.optional(), center: pointSchema.optional(),
   koboldCue: koboldCueSchema.optional(), trueDamage: number.min(0).max(1).optional(),
   chargeTrail: z.strictObject({ trail: chargeTrail, last: z.boolean() }).optional(),
@@ -51,11 +54,11 @@ const warning = { area: bossAtomAreaSchema, multiplier: number.nonnegative(), fx
 const blink = { fallback: pointSchema, radius: number.positive(), multiplier: time, windupMs: time, last: z.boolean() };
 const queued = z.discriminatedUnion('type', [
   z.strictObject({ ...task, type: z.literal('aim'), fallback: z.strictObject(point), dx: number, dy: number,
-    radius: number.positive(), windupMs: time, multiplier: number.nonnegative(), fx: fx.optional() }),
+    radius: number.positive(), windupMs: time, multiplier: number.nonnegative(), trueDamage: time.max(1).optional(), fx: fx.optional() }),
   z.strictObject({ ...task, type: z.literal('jumpWindup'), fallback: pointSchema, radius: number.positive(),
     windupMs: time, multiplier: time, fx }),
   z.strictObject({ ...task, type: z.literal('dustCharge'), fallback: pointSchema, length: time.positive(),
-    width: time.positive(), windupMs: time, multiplier: time }),
+    width: time.positive(), windupMs: time, multiplier: time, streak: z.literal(true).optional() }),
   z.strictObject({ ...task, type: z.literal('chargeWindup'), fallback: pointSchema, length: time.positive(),
     width: time.positive(), windupMs: time, multiplier: time, trail: chargeTrail, last: z.boolean() }),
   z.strictObject({ ...task, type: z.literal('dashWater'), radius: time.positive(), first: z.boolean() }),
@@ -70,6 +73,7 @@ const queued = z.discriminatedUnion('type', [
   z.strictObject({ ...task, type: z.literal('pillarEnd'), pillarId: handle }),
   z.strictObject({ ...task, type: z.literal('pose') }),
   z.strictObject({ ...task, type: z.literal('ink'), job: inkJobSchema }),
+  z.strictObject({ ...task, type: z.literal('field'), job: fieldJobSchema }),
   z.strictObject({ ...task, type: z.literal('festival'), job: festivalJobSchema }),
   z.strictObject({ ...task, type: z.literal('kobold'), job: koboldJobSchema }),
   z.strictObject({ ...task, type: z.literal('vortex'), center: pointSchema, radius: number.positive(),
@@ -87,7 +91,7 @@ const queued = z.discriminatedUnion('type', [
   z.strictObject({ ...task, type: z.literal('emberAim'), fallback: pointSchema, dx: number, dy: number,
     radius: number.positive(), windupMs: time, multiplier: time, fireMs: time, first: z.boolean(),
     offset: pointSchema, height: number, emberRadius: number }),
-  z.strictObject({ ...task, type: z.literal('ember'), target: pointSchema, offset: pointSchema, height: number, radius: number }),
+  z.strictObject({ ...task, type: z.literal('ember'), target: pointSchema, offset: pointSchema, height: number, radius: number, style: z.literal('shaman').optional() }),
   z.strictObject({ ...task, type: z.literal('blazeWindup'), fallback: pointSchema, radius: time.positive(),
     halfAngle: time.positive(), windupMs: time, multiplier: time }),
   z.strictObject({ ...task, type: z.literal('coneWindup'), fallback: pointSchema, radius: time.positive(),
@@ -125,6 +129,8 @@ export interface BossAtomHost {
   trace(id: number, style: BattleBossTrace['style'], areas: readonly BattleBossTraceArea[]): void;
   walkable(point: Point): boolean;
   safe(point: Point): Point;
+  woundStages(): number;
+  spawnEgg(point: Point): (Point & { readonly id: number }) | undefined;
   groundDistance(origin: Point, angle: number, length: number): number;
   lockFor(durationMs: number): void;
   spawnTidePillar(point: Point): number | undefined;

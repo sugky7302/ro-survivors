@@ -186,6 +186,40 @@ describe('吉芬原野基本招式與 Dragon Fly 共用招式', () => {
 });
 
 describe('Argiope 的毒、蛛網與蛋囊', () => {
+  it('正式存檔保留第三階的招式表、蛋囊識別碼與孵化時刻', () => {
+    let encounter: ReturnType<typeof engage> | undefined;
+    for (let seed = 0; seed < 16; seed++) {
+      const candidate = engage(seed, ARGIOPE, { distance: 470, tier3: true });
+      if (advance(candidate.sim, 2500).some((event) => event.type === 'boss_cast' && event.nameKey === 'Saco de huevos')) {
+        encounter = candidate;
+        break;
+      }
+    }
+    if (!encounter) throw new Error('未找到第三階蛋囊施放。');
+    const { sim, init, warnings } = encounter;
+    const eggs = sim.getState().monsters.filter(({ defId }) => defId === 'argiope_egg');
+    expect(eggs).toHaveLength(3);
+    sim.moveStoryPlayer(3600, 350);
+    advance(sim, 7500);
+
+    const saved = decodeRunSnapshot(encodeRunSnapshot(sim.toSnapshot(0)));
+    if (!saved) throw new Error('蛋囊快照無法解碼。');
+    const resumed = createBattleSimulator();
+    resumed.fromSnapshot(saved, init);
+    expect(resumed.getState().monsters.filter(({ defId }) => defId === 'argiope_egg').map(({ id, hp }) => [id, hp]))
+      .toEqual(eggs.map(({ id, hp }) => [id, hp]));
+    expect(mob(resumed, ARGIOPE)?.bossTelegraphs).toEqual(warnings());
+
+    for (const battle of [sim, resumed]) {
+      battle.drainEvents();
+      const events = advance(battle, 500);
+      expect(spawnEvents(events, 'argiope_spawn')).toHaveLength(6);
+      expect(mob(battle, 'argiope_egg')).toBeUndefined();
+    }
+    expect(resumed.getState().monsters.filter(({ defId }) => defId === 'argiope_spawn').map(({ id, x, y }) => [id, x, y]))
+      .toEqual(sim.getState().monsters.filter(({ defId }) => defId === 'argiope_spawn').map(({ id, x, y }) => [id, x, y]));
+  });
+
   it('Mordisco tóxico 交替預警兩個扇形，命中後每 500 ms 結算毒傷', () => {
     const { sim, warnings } = engage(3, ARGIOPE, { distance: 470 });
     expect(advance(sim, 2500)).toContainEqual(cast('Mordisco tóxico'));

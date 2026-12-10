@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { normalizeAccountStash } from '@entities/account-stash';
 import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities/character';
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
+import { decodeRunSnapshot, encodeRunSnapshot } from '@entities/run-session';
 import { evaluateStageUnlockById, getStageById } from '@entities/stage';
 
 import { createBattleSimulator } from './battle-simulator';
@@ -87,6 +88,33 @@ describe('Tier 3 薩滿的施法與退場', () => {
       const fraction = name === 'Racimo chamánico' ? 0.15 : 0.35;
       expect(hits[0]).toMatchObject({ amount: Math.round(sim.getState().player.stats.maxHp * fraction) });
     }
+  });
+
+  it.each(['goblin_camp', 'pyramid'])('%s 的正式存檔以實體 ID 接回薩滿落焰', (stageId) => {
+    const init = config(stageId, { seed: 2, skillAtomsRules: false, difficulty: { ...DEFAULT_DIFFICULTY, caster: 1 } });
+    const sim = createBattleSimulator();
+    sim.init(init);
+    const start = sim.toSnapshot(0);
+    sim.fromSnapshot({
+      ...start, time: 119.95, expNext: 1e12,
+      bossTreeState: { ...(start.bossTreeState as object), elapsedMs: 119_950 },
+    }, init);
+    sim.drainEvents();
+    expect(advance(sim, 2550)).toContainEqual(expect.objectContaining({ type: 'boss_cast', nameKey: 'Tormenta chamánica' }));
+    const shaman = sim.getState().monsters.find(({ defId }) => defId === 't3_caster')!;
+    expect(shaman.bossTelegraphs).toHaveLength(1);
+
+    const snapshot = decodeRunSnapshot(encodeRunSnapshot(sim.toSnapshot(0)));
+    if (!snapshot) throw new Error('薩滿快照無法解碼。');
+    const restored = createBattleSimulator();
+    restored.fromSnapshot(snapshot, init);
+    const shamans = restored.getState().monsters.filter(({ defId }) => defId === 't3_caster');
+    expect(shamans.map(({ id, bossTelegraphs }) => [id, bossTelegraphs])).toEqual([[shaman.id, shaman.bossTelegraphs]]);
+    restored.drainEvents();
+    const source = advance(sim, 3400).filter((event) => event.type === 'boss_ember');
+    const resumed = advance(restored, 3400).filter((event) => event.type === 'boss_ember');
+    expect(source).toHaveLength(9);
+    expect(resumed).toEqual(source);
   });
 
   it('關閉薩滿或關卡低於 Tier 3 時，第 120 秒都不生成', () => {

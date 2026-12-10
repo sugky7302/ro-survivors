@@ -12,7 +12,7 @@ const ids = ['kobold_axe', 'kobold_hammer', 'kobold_mace', 'kobold_leader'] as c
 const bounds = { width: 5200, height: 5200, spawnX: 2600, spawnY: 2600 };
 
 /** 建立完整的犬妖小隊，實際推進彼此的陣形與領袖腳本。 */
-function makeKoboldTrial(seed: number, rules: boolean | 9 | 10, tier3: boolean) {
+function makeKoboldTrial(seed: number, rules: boolean | 9 | 10 | 11, tier3: boolean) {
   const controller = new BossAttackController();
   controller.reset(seed, rules);
   const units = ids.map((defId, index) => createRuntimeMonster({
@@ -160,3 +160,11 @@ it.each(['formation', 'guard', 'blades', 'rally', 'duel', 'banner', 'trueDamage'
     throw new Error(`找不到 ${checkpoint} 續玩時點。`);
   }, 30_000,
 );
+
+it.each([false, true])('犬妖小隊的版本 10 與 11 時序相符，第三階加招 %s', (tier3) => {
+  const published = makeKoboldTrial(396, 10, tier3);
+  const latest = makeKoboldTrial(396, 11, tier3);
+  for (let at = 0; at <= 52_000; at += 25) {
+    expect(serialize(latest.step(at)), `t=${at}`).toBe(serialize(published.step(at)));
+  }
+});

@@ -26,7 +26,7 @@ const atom = z.discriminatedUnion('type', [
   z.strictObject({ id, type: z.literal('Jump'), radius: positive, windupMs: ms, multiplier: amount,
     style: z.enum(['holy', 'dust', 'darkSmoke', 'blaze', 'wood']), count: count.optional(), gapMs: ms.optional() }),
   z.strictObject({ id, type: z.literal('DustCharge'), length: positive, width: positive, windupMs: ms,
-    multiplier: amount }),
+    multiplier: amount, count: count.optional(), gapMs: ms.optional(), streak: z.literal(true).optional() }),
   z.strictObject({ id, type: z.literal('GroundCharge'), length: positive, width: positive, windupMs: ms,
     multiplier: amount, count: count.optional(), gapMs: ms.optional(),
     trail: z.discriminatedUnion('material', [
@@ -36,6 +36,9 @@ const atom = z.discriminatedUnion('type', [
   }),
   z.strictObject({ id, type: z.literal('RingWaves'), radii: z.array(positive).min(1).max(16),
     windupMs: ms, intervalMs: ms, multiplier: amount }),
+  z.strictObject({ id, type: z.literal('FieldEncounter'), script: z.enum([
+    'bite', 'spit', 'web', 'sacs', 'rain', 'dive', 'gust', 'storm', 'cluster', 'grid',
+  ]) }),
   z.strictObject({ id, type: z.literal('DeepTide'), attack: z.enum(['charge', 'lance', 'sweep', 'rings', 'lanes', 'doubleRing', 'pillars']) }),
   z.strictObject({ id, type: z.literal('InkEncounter'), script: z.enum([
     'venomStrokes', 'snakeCalligraphy', 'serpentineBrush', 'livingPainting', 'inkSeals', 'inkInEyes',

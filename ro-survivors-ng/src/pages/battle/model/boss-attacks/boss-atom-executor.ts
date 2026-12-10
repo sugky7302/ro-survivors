@@ -13,6 +13,7 @@ import { startInkEncounterAtom } from './ink-encounter-atoms';
 import { startKoboldEncounterAtom } from './kobold-encounter-atoms';
 import { startLakeEncounterAtom } from './lake-encounter-atoms';
 import { springHopLandings } from './louyang-attacks';
+import { startFieldAtom } from './field-encounter-atoms';
 import { startPhaseTwoAtom } from './phase-two-atoms';
 
 const bash = { areaFx: 'slash', sound: 'ef_bash', volume: 0.4, limit: 3 } as const;
@@ -48,6 +49,13 @@ const impacts = {
   silentDust: { fx: 'str_dust' },
   darkSmoke: { areaFx: 'dark', sound: 'ef_soulstrike', volume: 0.35, limit: 3 },
   dustCharge: {},
+  streakCharge: {},
+  flyShadow: { tint: 'shadow', progressMs: 700 },
+  flyGust: { areaFx: 'sound', sound: 'mc_loud', volume: 0.3, limit: 3 },
+  eggPoison: { tint: 'poison' },
+  shamanLead: { tint: 'tier3', areaFx: 'shaman', sound: 'ef_soulstrike', volume: 0.4, limit: 3 },
+  shamanArea: { tint: 'tier3', areaFx: 'shaman' },
+  shamanLine: { tint: 'tier3', areaFx: 'shaman_line' },
   groundCharge: {},
   waterRing,
   waterHit: { ...waterRing, fx: 'str_waterhit' },
@@ -95,6 +103,9 @@ const impacts = {
 
 /** 取得預警與命中共用的效果。狐火、月步與塵土依實際半徑計算震動。 */
 export function bossAtomImpact(key: BossAtomFx, radius?: number): AreaImpact {
+  if (radius !== undefined && key === 'shamanLead') {
+    return { ...impacts[key], shake: { durationMs: 200, magnitude: Math.min(6, 2 + radius / 50) } };
+  }
   if (radius !== undefined && (key === 'moonHit' || key === 'emberFirst')) {
     return { ...impacts[key], shake: { durationMs: 250, magnitude: Math.min(6, 2 + radius / 50) } };
   }
@@ -112,6 +123,9 @@ export function bossAtomImpact(key: BossAtomFx, radius?: number): AreaImpact {
 export function startBossAtom(atom: BossAtom, context: BossAtomHost): boolean {
   const { handle, now, source, target } = context;
   switch (atom.type) {
+    case 'FieldEncounter':
+      startFieldAtom(atom, context);
+      return true;
     case 'DeepTide':
       startDeepTideAtom(atom, context);
       return true;
@@ -191,8 +205,11 @@ export function startBossAtom(atom: BossAtom, context: BossAtomHost): boolean {
       }
       return true;
     case 'DustCharge':
-      context.enqueue({ type: 'dustCharge', handle, at: now, fallback: target,
-        length: atom.length, width: atom.width, windupMs: atom.windupMs, multiplier: atom.multiplier });
+      for (let index = 0; index < (atom.count ?? 1); index++) {
+        context.enqueue({ type: 'dustCharge', handle, at: now + index * (atom.gapMs ?? 0),
+          fallback: index === 0 ? target : context.lockedTarget, length: atom.length, width: atom.width, windupMs: atom.windupMs,
+          multiplier: atom.multiplier, ...(atom.streak && { streak: atom.streak }) });
+      }
       return true;
     case 'GroundCharge': {
       const count = atom.count ?? 1;

@@ -43,6 +43,7 @@ export const bossTreeSnapshotSchema = z.strictObject({
   blades: z.array(z.strictObject({ x: time, y: time, radius: time.positive(), angle: time })).max(8).optional(),
   guard: z.strictObject({ until: time, reduction: time.min(0).max(1) }).optional(),
   guardHitAt: time.optional(),
+  venom: z.strictObject({ until: time, handle: count.positive() }).optional(),
   festivalPeers: z.array(z.tuple([count.positive(), z.strictObject({ id: count.positive(), point })])).max(16).optional(),
   traces: z.array(z.strictObject({
     id: count.positive(),
@@ -52,7 +53,8 @@ export const bossTreeSnapshotSchema = z.strictObject({
   randomByHandle: z.array(z.tuple([count.positive(), count.max(0xffffffff)])).max(16).optional(),
   zones: z.array(z.strictObject({
     kind: z.literal('circle'), x: time, y: time, radius: time.positive(), id: count.positive(),
-    style: z.enum(['fire', 'ink', 'vortex', 'rose_vortex', 'mochi']), pulledAt: time, totalMs: time, endsAt: time,
+    style: z.enum(['fire', 'ink', 'vortex', 'rose_vortex', 'mochi', 'poison', 'web']), pulledAt: time, totalMs: time, endsAt: time,
+    slow: time.max(1).optional(),
     pull: z.strictObject({ speed: time.positive(), innerRadius: time.nonnegative() }).optional(),
   })).max(128).optional(),
 });
