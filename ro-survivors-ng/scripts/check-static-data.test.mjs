@@ -7,6 +7,7 @@ import { extractModuleSpecifiers, validateGraph } from './check-boundaries.mjs';
 import { fingerprintData } from './check-data-baseline.mjs';
 import { scanSpanishResidue } from './check-spanish-residue.mjs';
 import { validateDataSchemas } from './generate-data-schemas.mjs';
+import { createStaticModuleLoader } from './load-static-module.mjs';
 
 /** 建立小型資料 slice，改用目前安裝的 zod 驗證測試資料。 */
 function setupFixture(context) {
@@ -118,4 +119,75 @@ test('繁中、英文與日文語系沒有已辨識的西文殘留', () => {
   const { matches } = scanSpanishResidue(path.resolve(import.meta.dirname, '..'));
   const errors = matches.filter(({ locale }) => locale !== 'pt-br');
   assert.deepEqual(errors, [], JSON.stringify(errors, null, 2));
+});
+
+
+test('全職業升級選卡使用存在的技能圖示，並修復續玩手牌的過期圖示', async (context) => {
+  // Node 載入選卡規則的公開入口時，Angular 依賴需先載入編譯器。
+  await import('@angular/compiler');
+  const root = path.resolve(import.meta.dirname, '..');
+  const load = createStaticModuleLoader(root);
+  const assetRoot = path.join(root, 'game-assets');
+  const manifest = JSON.parse(fs.readFileSync(path.join(assetRoot, 'manifest.json'), 'utf8'));
+  const { getFirstJobs, getSecondJobs, getStartSkill } = load('src/entities/job/index.ts');
+  const { ACTIVE_SKILL_SPECS, PASSIVE_SKILL_SPECS, getJobSkillPool } = load('src/entities/skill/index.ts');
+  const { rollLevelUpChoices } = load('src/pages/battle/model/picker-system.ts');
+  const { createRuntimeSkillSlot } = load('src/pages/battle/model/skill-executor.ts');
+  const { resolvePickerCardIcon } = load('src/pages/battle/model/picker-view.rules.ts');
+  const jobs = getFirstJobs().flatMap((job) => [job, ...getSecondJobs(job.id)]);
+  const swordsman = 'swordsman';
+  const choices = {
+    jobId: swordsman, maxSkills: 1, learnedTalentSkills: [], hasShield: true, slots: [],
+    activeSkills: [], passiveRanks: {}, discovery: 0, easyMode: false, focusedIds: new Set(), rng: () => 0.01,
+  };
+  const standardPool = new Set(getJobSkillPool(swordsman));
+
+  /** 使用戰鬥頁同一入口解析圖示，並核對續玩更換網址後的本機檔案。 */
+  function checkIcon(choice, player) {
+    const url = resolvePickerCardIcon(choice, manifest, player);
+    assert.match(url, /^assets\//, choice.id);
+    assert.ok(fs.existsSync(path.join(assetRoot, url.slice('assets/'.length))), choice.id + ' → ' + url);
+    assert.equal(resolvePickerCardIcon({ ...choice, icon: choice.icon + '.png' }, manifest, player), url, choice.id);
+  }
+
+  // 全技能規格涵蓋職業技能池及可隨天賦解鎖的二轉技能。武器限制各採一個有效類型。
+  const activeSkills = Object.entries(ACTIVE_SKILL_SPECS).filter(([id]) => !id.startsWith('atk_'));
+  let freshCount = 0;
+  let upgradeCount = 0;
+  for (const [id, spec] of [...activeSkills, ...Object.entries(PASSIVE_SKILL_SPECS)]) {
+    const active = ACTIVE_SKILL_SPECS[id];
+    const base = {
+      ...choices, learnedTalentSkills: [id], weaponType: spec.weapons?.[0],
+      banishedIds: new Set([...standardPool].filter((other) => other !== id)),
+    };
+    const fresh = rollLevelUpChoices(base).find((card) => card.targetId === id);
+    assert.ok(fresh, id + ' 可進入新技能池');
+    checkIcon(fresh, { jobId: swordsman });
+    freshCount++;
+    const upgraded = rollLevelUpChoices({
+      ...base,
+      slots: [id],
+      activeSkills: active ? [createRuntimeSkillSlot(id, false)] : [],
+      passiveRanks: active ? {} : { [id]: 1 },
+    }).find((card) => card.targetId === id);
+    assert.ok(upgraded, id + ' 可進入已學技能強化池');
+    checkIcon(upgraded, { jobId: swordsman });
+    upgradeCount++;
+  }
+
+  for (const { id: jobId } of jobs) {
+    const starter = getStartSkill(jobId);
+    const start = ACTIVE_SKILL_SPECS[starter];
+    const jobChoices = {
+      ...choices, jobId, weaponType: start.weapons?.[0], banishedIds: new Set(),
+    };
+    const fresh = rollLevelUpChoices(jobChoices).find((card) => card.targetId === starter);
+    assert.ok(fresh, jobId + ' 的起始技能');
+    checkIcon(fresh, { jobId });
+    const basic = rollLevelUpChoices({ ...jobChoices, slots: [starter], activeSkills: [createRuntimeSkillSlot('atk_fist', true)] })[0];
+    assert.equal(basic.targetId, 'atk_fist', jobId);
+    checkIcon(basic, { jobId });
+    checkIcon(basic, { jobId, weaponItemId: 1104 });
+  }
+  context.diagnostic(`已檢查 ${jobs.length} 個職業、${freshCount} 種新技能／被動卡及 ${upgradeCount} 種強化卡。`);
 });

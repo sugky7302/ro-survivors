@@ -101,7 +101,7 @@ import { buildChestSlots } from '../model/chest-slots.rules';
 import { StoryController, type StoryCommand, type StoryMap } from '../model/story/story-controller';
 import { STORY_MAPS } from '../model/story/story-data';
 import { RANGED_ATTACK_SOUNDS, resolveStageScript } from '../model/wave-spawner';
-import { buildPickerSkillSlots, pickerProgressLevel } from '../model/picker-view.rules';
+import { buildPickerSkillSlots, pickerProgressLevel, resolvePickerCardIcon } from '../model/picker-view.rules';
 import { minimapGridCoord, minimapFindArea, minimapAreaCoord, SUNKEN_STORY_AREAS } from '../model/minimap.rules';
 import { BattleScene, loadBattlePaperdollAppearance } from '../lib/battle-scene';
 import { nextBattleSpeed, readCompactDrops, runBattleSteps, writeCompactDrops, type BattleShortcutToggle } from '../model/battle-shortcuts';
@@ -2036,9 +2036,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         titleKey: choice.titleKey,
         descriptionKey: choice.descriptionKey,
         descriptionArgs,
-        icon: choice.targetId.startsWith('atk_') && player?.weaponItemId && manifest
-          ? (resolveManifestItemIconUrl(manifest, player.weaponItemId) ?? choice.icon)
-          : this.pickerIcon(choice.icon),
+        icon: resolvePickerCardIcon(choice, manifest, player),
         badgeKey: choice.badgeKey,
         freshKey: choice.freshKey,
         subKey: choice.subKey,
@@ -2112,14 +2110,6 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       ...(chestSlots ? { chestSlots } : {}),
       ...(perkLimits ? { perkLimits } : {}),
     } as PickerView;
-  }
-
-  /** 物品編號用 manifest 的物品圖示（原作 `Li()`），其他用 manifest 的技能圖示。 */
-  private pickerIcon(icon: string): string {
-    const manifest = this.manifest;
-    if (!icon || !manifest) return icon;
-    if (/^\d+$/.test(icon)) return resolveManifestItemIconUrl(manifest, icon) ?? icon;
-    return resolveManifestIconUrl(manifest, icon) ?? icon;
   }
 
   /** 將玩家選擇交給模擬器。塔內的手動選擇另保留供重播。 */
