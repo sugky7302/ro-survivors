@@ -56,7 +56,7 @@ interface BattleSimulationOperations extends BattleSimulator {
   restoreSkillAtoms(saved: import('zod').infer<typeof skillAtomSnapshotSchema>): void;
   restorePassivePickerChoice(choice: BattlePickerChoice): BattlePickerChoice;
   capturePyramidCombat(monster: RuntimeMonster): unknown;
-  restorePyramidCombat(monster: RuntimeMonster, raw: unknown): void;
+  restorePyramidCombat(monster: RuntimeMonster, raw: unknown, tree?: unknown): void;
   capturePyramidModifiers(): RunSnapshotV1['pyramidModifiers'];
   restorePyramidModifiers(snapshot: RunSnapshotV1, reachable: BattleMapBounds['isWalkable'], haveSavedShamans?: boolean): void;
   isBankMode(): boolean;

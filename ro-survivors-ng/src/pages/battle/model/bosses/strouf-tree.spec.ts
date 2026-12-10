@@ -153,9 +153,9 @@ it('JSON 往返後接續落雷，同步還原預警、冷卻、亂數與日後�
   console.info('wave393 續玩 SHA-256', digest(after));
 });
 
-it('JSON 仍登記海神，未登記的首領沿用既有控制器', () => {
+it('JSON 仍登記海神，未登記的怪物沿用既有控制器', () => {
   expect(bossTreeDefinition('strouf')?.attacks.map((a) => a.id)).toEqual(['tail', 'lightning', 'surf', 'school']);
-  expect(bossTreeDefinition('ghostring')).toBeUndefined();
+  expect(bossTreeDefinition('t3_totem')).toBeUndefined();
   const old = fight(1, false);
   old.tick(3000);
   expect(old.controller.captureTree(old.monster)).toBeUndefined();
@@ -190,7 +190,7 @@ it('正式 RunSnapshotV1 往返保留海神預警與命中。舊快照和塔樓�
   }
   const tree = bossTreeSnapshotSchema.parse(saved.bosses.find((boss) => boss['id'] === 'strouf')?.['bossTree']);
   expect(tree.queue.map(({ type }) => type)).toContain('impact');
-  expect(saved.bossTreeRules).toBe(14);
+  expect(saved.bossTreeRules).toBe(15);
 
   const decoded = decodeRunSnapshot(encodeRunSnapshot(saved))!;
   const resumed = createBattleSimulator();

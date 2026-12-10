@@ -14,6 +14,7 @@ import { BOSS_CAST_SOUNDS, bossAttackDefinitions, bossPhaseDefinitions, type Bos
 import type { AreaImpact, BossCast, BossDamage, Factory, Impact, PersistentArea, Point } from './cast';
 import { advanceFestivalJob, executeFestivalCue, festivalWoodBurst, type FestivalRuntime } from './festival-encounter-runtime';
 import { fieldAngle, fieldCircle, fieldOffset, fieldVenomSound } from './field-encounter-atoms';
+import type { PyramidCue } from './pyramid-encounter-queue';
 import type { FestivalJob } from './festival-encounter-queue';
 import { koboldCircle, koboldLine } from './kobold-encounter-atoms';
 import type { KoboldJob } from './kobold-encounter-queue';
@@ -187,7 +188,7 @@ const groundChargeMs = 280;
 const noPhases: readonly BossTreePhase[] = [];
 
 /** 按場次規則版本選用已發布的首領樹。 */
-function registeredTree(id: string, rules: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14, endless: boolean, fieldStageId?: string): RegisteredBossTree | undefined {
+function registeredTree(id: string, rules: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15, endless: boolean, fieldStageId?: string): RegisteredBossTree | undefined {
   if (!rules || endless) return undefined;
   const cached = registeredTrees.get(id);
   const definition = cached?.definition ?? bossTreeDefinition(id);
@@ -362,7 +363,7 @@ export class BossAttackController {
   private rng = createMulberry32(0);
   private nextWarning = 1;
   private nextHandle = 1;
-  private treeRules: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 = 0;
+  private treeRules: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 = 0;
   private treeFrame?: TreeFrame;
   private readonly readyTreeAttacks = new Uint8Array(16);
   private readonly treeHost: BossTreeHost;
@@ -395,14 +396,14 @@ export class BossAttackController {
   private inkVision?: { readonly source: RuntimeMonster; readonly until: number };
 
   /** 開始新局；省略版本時用原控制器。 */
-  reset(seed: number, rules: boolean | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 = false): void {
+  reset(seed: number, rules: boolean | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 = false): void {
     this.brains = new WeakMap();
     this.resumedThrones = new WeakMap();
     this.seed = seed;
     this.rng = createMulberry32(seed ^ 0xb055a77a);
     this.nextWarning = 1;
     this.nextHandle = 1;
-    this.treeRules = rules === true ? 14 : rules || 0;
+    this.treeRules = rules === true ? 15 : rules || 0;
     this.treeFrame = undefined;
     this.geffen = new GeffenEncounter(sweepDash);
     this.groupReadyAt.clear();
@@ -1157,8 +1158,8 @@ export class BossAttackController {
   private advanceTreeAtoms(monster: RuntimeMonster, brain: Brain, tree: TreeBinding, host: BossAttackHost): void {
     while (!monster.dead && tree.queue[0] && tree.queue[0].at <= host.nowMs) {
       const task = tree.queue.shift()!;
-      advanceMotion(monster, brain, host.bounds, task.at);
-      this.advanceZonePull(brain, host, task.at);
+      if (brain.motion) advanceMotion(monster, brain, host.bounds, task.at);
+      if (brain.zones.length) this.advanceZonePull(brain, host, task.at);
       const at = task.at;
       switch (task.type) {
         case 'goblin':
@@ -1302,6 +1303,15 @@ export class BossAttackController {
           if (task.first) emitBossImpact(host, area, task.radius, bossAtomImpact('waterRing'));
           break;
         }
+        case 'dashColored': {
+          const point = { x: monster.x, y: monster.y };
+          if (task.style === 'gold') this.emitTreeGoldBurst(host, point, task.radius, task.first);
+          else {
+            host.emit({ type: 'boss_area_fx', area: fieldCircle(point, task.radius), style: 'dark', terrainOverlay: true });
+            if (task.first) emitBossImpact(host, point, task.radius, bossAtomImpact('darkSmoke'));
+          }
+          break;
+        }
         case 'dashFire': {
           const point = { x: monster.x, y: monster.y };
           emitBossImpact(host, point, task.radius, task.first
@@ -1363,7 +1373,7 @@ export class BossAttackController {
           this.shadowSmoke(host, point, 45);
           this.warnTreeAtom(brain, tree, host, {
             type: 'warn', at, handle: task.handle, area: { kind: 'circle', ...point, radius: task.radius },
-            windupMs: task.windupMs, multiplier: task.multiplier, fx: 'moonHit', pose: true, skillKey: task.skillKey,
+            windupMs: task.windupMs, multiplier: task.multiplier, fx: task.fx ?? 'moonHit', pose: true, skillKey: task.skillKey,
           });
           break;
         }
@@ -1443,11 +1453,7 @@ export class BossAttackController {
       if (!brain.burrow) tree.burrowHandle = undefined;
       const dustRadius = area.radius * 0.8;
       if (task.fx === 'goldExcavate') {
-        host.emit({ type: 'boss_area_fx',
-          area: { kind: 'circle', x: area.x, y: area.y, radius: area.radius }, style: 'gold', terrainOverlay: true });
-        emitBossImpact(host, area, area.radius, {
-          sound: 'ef_coin', volume: 0.4, limit: 4, shake: { durationMs: 200, magnitude: Math.min(6, 2 + area.radius / 50) },
-        });
+        this.emitTreeGoldBurst(host, area, area.radius);
         emitBossImpact(host, area, dustRadius, bossAtomImpact('silentDust'));
       } else {
         emitBossImpact(host, area, dustRadius, bossAtomImpact('dust', dustRadius));
@@ -1465,6 +1471,9 @@ export class BossAttackController {
       enqueueBossAtom(tree.queue, { type: 'finish', at: end, handle: task.handle });
     }
     if (task.chargeTrail && area.kind === 'line') {
+      if (task.chargeTrail.trail.material === 'gold') {
+        host.emit({ type: 'boss_area_fx', area, style: 'gold_dash', terrainOverlay: true });
+      }
       this.enqueueChargeTrail(tree, task, area, task.chargeTrail);
       this.hitGroundCharge(monster, host, area, multiplier, task.skillKey);
       return;
@@ -1506,6 +1515,7 @@ export class BossAttackController {
     const goblinCue = task.goblinCue;
     if (goblinCue) goblinBeforeHit(goblinCue, area, this.getGoblinRuntime(monster, brain, tree, host, task));
     if (task.cue) executeFestivalCue(task.cue, area, this.getFestivalRuntime(monster, brain, tree, host, task));
+    if (task.pyramidCue) this.impactPyramidCue(brain, host, area, task.pyramidCue);
     if (task.spray && area.kind === 'cone') this.enqueueTreeBubbles(tree, task, area, task.spray);
     if (task.fx === 'sword') {
       const ring = { kind: 'ring', x: area.x, y: area.y, radius: 270, innerRadius: 258 } as const;
@@ -1840,6 +1850,41 @@ export class BossAttackController {
   }
 
 
+  /** 使用同一圓形效果處理金殼、鑽地和衝鋒。只有前導爆發播放音效。 */
+  private emitTreeGoldBurst(host: BossAttackHost, point: Point, radius: number, audible = true): void {
+    const area = fieldCircle({ x: point.x, y: point.y }, radius);
+    host.emit({ type: 'boss_area_fx', area, style: 'gold', terrainOverlay: true });
+    if (audible) emitBossImpact(host, point, radius, {
+      sound: 'ef_coin', volume: 0.4, limit: 4, shake: { durationMs: 200, magnitude: Math.min(6, 2 + radius / 50) },
+    });
+  }
+
+  /** 依照警示保留的點位，在傷害之前結算金幣或金字塔素材。 */
+  private impactPyramidCue(
+    brain: Brain, host: BossAttackHost, area: BattleBossArea, cue: PyramidCue,
+  ): void {
+    switch (cue.kind) {
+      case 'shell':
+        brain.guard = undefined;
+        this.emitTreeGoldBurst(host, area, area.radius);
+        emitBossImpact(host, area, area.radius, { shake: { durationMs: 350, magnitude: 7 } });
+        break;
+      case 'goldTile':
+        emitBossImpact(host, cue.point, 95 / 2, {
+          sound: 'ef_coin', volume: 0.5, limit: 3, shake: { durationMs: 150, magnitude: 3 },
+        });
+        break;
+      case 'mandibles':
+        this.emitTreeGoldBurst(host, cue.point, cue.radius);
+        break;
+      case 'native':
+        for (const point of cue.points) {
+          emitBossImpact(host, point, cue.radius, pyramidBossImpact(cue.radius));
+        }
+        break;
+    }
+  }
+
   /** 鎖定一輪泡泡的飛行參數。兩輪使用同一施放亂數。 */
   private enqueueTreeBubbles(
     tree: TreeBinding, task: Extract<BossAtomTask, { type: 'impact' }>,
@@ -1907,9 +1952,19 @@ export class BossAttackController {
     for (let index = 0; index < count; index++) {
       const step = { at: task.at + (index + 0.5) / count * groundChargeMs, handle, skillKey,
         radius: area.width / 2, first: index === 0 };
-      if (trail.material === 'water') enqueueBossAtom(tree.queue, { ...step, type: 'dashWater' });
-      else enqueueBossAtom(tree.queue, { ...step, type: 'dashFire', fx: fireTrailSprites[Math.floor(rng!() * 3)]!,
-        fireRadius: area.width * 0.55, durationMs: trail.durationMs, multiplier: trail.multiplier });
+      switch (trail.material) {
+        case 'water':
+          enqueueBossAtom(tree.queue, { ...step, type: 'dashWater' });
+          break;
+        case 'dark':
+        case 'gold':
+          enqueueBossAtom(tree.queue, { ...step, type: 'dashColored', style: trail.material });
+          break;
+        case 'fire':
+          enqueueBossAtom(tree.queue, { ...step, type: 'dashFire', fx: fireTrailSprites[Math.floor(rng!() * 3)]!,
+            fireRadius: area.width * 0.55, durationMs: trail.durationMs, multiplier: trail.multiplier });
+          break;
+      }
     }
     if (last) tree.randomByHandle.delete(handle);
   }

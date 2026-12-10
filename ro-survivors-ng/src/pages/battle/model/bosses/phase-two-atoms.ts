@@ -88,7 +88,8 @@ export function startPhaseTwoAtom(atom: PhaseTwoAtom, host: BossAtomHost): boole
       host.rememberRandom();
       for (let i = 0; i < atom.count; i++) {
         host.enqueue({ type: 'blinkStart', at: now + i * atom.gapMs, handle, fallback: host.lockedTarget,
-          radius: atom.radius, multiplier: atom.multiplier, windupMs: atom.windupMs, last: i === atom.count - 1 });
+          radius: atom.radius, multiplier: atom.multiplier, windupMs: atom.windupMs, last: i === atom.count - 1,
+          ...(atom.style && { fx: atom.style }) });
       }
       return true;
     case 'EmberRain':

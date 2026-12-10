@@ -5896,6 +5896,493 @@
           }
         ]
       }
+    },
+    {
+      "monsterId": "tarou_burrow",
+      "revision": 1,
+      "minRules": 15,
+      "scheduler": "legacy-boss-v1",
+      "attacks": [
+        {
+          "id": "bite",
+          "legacySlot": 0,
+          "announcement": "battle.bossAttack.mordisco",
+          "lockMs": 900,
+          "root": {
+            "id": "bite.effect",
+            "type": "Cone",
+            "radius": 200,
+            "halfAngle": 0.5,
+            "windupMs": 700,
+            "multiplier": 1.5,
+            "style": "slash"
+          }
+        },
+        {
+          "id": "dig",
+          "legacySlot": 1,
+          "announcement": "battle.bossAttack.madriguera",
+          "lockMs": 3150,
+          "root": {
+            "id": "dig.effect",
+            "type": "Excavate",
+            "count": 2,
+            "radius": 85,
+            "windupMs": 950,
+            "multiplier": 1.8
+          }
+        },
+        {
+          "id": "summon",
+          "legacySlot": 2,
+          "announcement": "battle.bossAttack.callRats",
+          "lockMs": 800,
+          "root": {
+            "id": "summon.effect",
+            "type": "Summon"
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-bite",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "bite"
+                  },
+                  {
+                    "id": "cast-dig",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "dig"
+                  },
+                  {
+                    "id": "cast-summon",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "summon"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "monsterId": "golden_thief_bug",
+      "revision": 1,
+      "minRules": 15,
+      "scheduler": "legacy-boss-v1",
+      "attacks": [
+        {
+          "id": "dig",
+          "legacySlot": 0,
+          "announcement": "battle.bossAttack.excavacionDorada",
+          "lockMs": 4800,
+          "root": {
+            "id": "dig.effect",
+            "type": "Excavate",
+            "count": 3,
+            "radius": 95,
+            "windupMs": 1100,
+            "multiplier": 2.2,
+            "gold": true
+          }
+        },
+        {
+          "id": "shell",
+          "legacySlot": 1,
+          "announcement": "battle.bossAttack.caparazonDeOro",
+          "lockMs": 4800,
+          "root": {
+            "id": "shell.effect",
+            "type": "PyramidEncounter",
+            "script": "goldShell"
+          }
+        },
+        {
+          "id": "greed",
+          "legacySlot": 2,
+          "announcement": "battle.bossAttack.codicia",
+          "lockMs": 1200,
+          "root": {
+            "id": "greed.effect",
+            "type": "PyramidEncounter",
+            "script": "greed"
+          }
+        },
+        {
+          "id": "charge",
+          "legacySlot": 3,
+          "announcement": "battle.bossAttack.embestidaDorada",
+          "lockMs": 3880,
+          "root": {
+            "id": "charge.effect",
+            "type": "GroundCharge",
+            "length": 480,
+            "width": 100,
+            "windupMs": 900,
+            "multiplier": 2,
+            "trail": {
+              "material": "gold"
+            },
+            "count": 3,
+            "gapMs": 1250
+          }
+        },
+        {
+          "id": "mandibles",
+          "legacySlot": 4,
+          "announcement": "battle.bossAttack.mandibulasDeOro",
+          "lockMs": 1100,
+          "root": {
+            "id": "mandibles.effect",
+            "type": "PyramidEncounter",
+            "script": "goldMandibles"
+          }
+        },
+        {
+          "id": "summon",
+          "legacySlot": 5,
+          "announcement": "battle.bossAttack.swarm",
+          "lockMs": 800,
+          "root": {
+            "id": "summon.effect",
+            "type": "Summon"
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-dig",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "dig"
+                  },
+                  {
+                    "id": "cast-shell",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "shell"
+                  },
+                  {
+                    "id": "cast-greed",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "greed"
+                  },
+                  {
+                    "id": "cast-charge",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "charge"
+                  },
+                  {
+                    "id": "cast-mandibles",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "mandibles"
+                  },
+                  {
+                    "id": "cast-summon",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "summon"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "monsterId": "ghostring",
+      "revision": 1,
+      "minRules": 15,
+      "scheduler": "legacy-boss-v1",
+      "attacks": [
+        {
+          "id": "wail",
+          "legacySlot": 0,
+          "announcement": "battle.bossAttack.lamento",
+          "lockMs": 1700,
+          "root": {
+            "id": "wail.effect",
+            "type": "Circle",
+            "radius": 185,
+            "windupMs": 1500,
+            "multiplier": 2.3,
+            "style": "dark"
+          }
+        },
+        {
+          "id": "rain",
+          "legacySlot": 1,
+          "announcement": "battle.bossAttack.toqueFantasma",
+          "lockMs": 900,
+          "root": {
+            "id": "rain.effect",
+            "type": "FallingCircles",
+            "count": 5,
+            "radius": 66,
+            "windupMs": 1000,
+            "intervalMs": 300,
+            "spread": 150,
+            "multiplier": 1.7,
+            "style": "dark"
+          }
+        },
+        {
+          "id": "blink",
+          "legacySlot": 2,
+          "announcement": "battle.bossAttack.desvanecerse",
+          "lockMs": 1620,
+          "root": {
+            "id": "blink.effect",
+            "type": "ShadowBlink",
+            "count": 1,
+            "gapMs": 0,
+            "radius": 150,
+            "windupMs": 1100,
+            "multiplier": 2.2,
+            "style": "dark"
+          }
+        },
+        {
+          "id": "echo",
+          "legacySlot": 3,
+          "announcement": "battle.bossAttack.ecosDelSepulcro",
+          "lockMs": 2950,
+          "root": {
+            "id": "echo.effect",
+            "type": "PyramidEncounter",
+            "script": "echo"
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-wail",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "wail"
+                  },
+                  {
+                    "id": "cast-rain",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "rain"
+                  },
+                  {
+                    "id": "cast-blink",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "blink"
+                  },
+                  {
+                    "id": "cast-echo",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "echo"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "monsterId": "deviling",
+      "revision": 1,
+      "minRules": 15,
+      "scheduler": "legacy-boss-v1",
+      "attacks": [
+        {
+          "id": "rain",
+          "legacySlot": 0,
+          "announcement": "battle.bossAttack.bolaOscura",
+          "lockMs": 900,
+          "root": {
+            "id": "rain.effect",
+            "type": "FallingCircles",
+            "count": 6,
+            "radius": 64,
+            "windupMs": 1050,
+            "intervalMs": 250,
+            "spread": 160,
+            "multiplier": 1.7,
+            "style": "darkSmoke"
+          }
+        },
+        {
+          "id": "jump",
+          "legacySlot": 1,
+          "announcement": "battle.bossAttack.saltoDiabolico",
+          "lockMs": 1450,
+          "root": {
+            "id": "jump.effect",
+            "type": "Jump",
+            "radius": 95,
+            "windupMs": 1150,
+            "multiplier": 2.2,
+            "style": "darkSmoke"
+          }
+        },
+        {
+          "id": "charge",
+          "legacySlot": 2,
+          "announcement": "battle.bossAttack.cargaInfernal",
+          "lockMs": 1480,
+          "root": {
+            "id": "charge.effect",
+            "type": "GroundCharge",
+            "length": 460,
+            "width": 90,
+            "windupMs": 1000,
+            "multiplier": 2.2,
+            "trail": {
+              "material": "dark"
+            }
+          }
+        },
+        {
+          "id": "wings",
+          "legacySlot": 3,
+          "announcement": "battle.bossAttack.alasDeSombra",
+          "lockMs": 1900,
+          "root": {
+            "id": "wings.effect",
+            "type": "PyramidEncounter",
+            "script": "wings"
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-rain",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "rain"
+                  },
+                  {
+                    "id": "cast-jump",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "jump"
+                  },
+                  {
+                    "id": "cast-charge",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "charge"
+                  },
+                  {
+                    "id": "cast-wings",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "wings"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

@@ -70,8 +70,10 @@ describe('哥布林王座階段', () => {
     expect(sim.toSnapshot(0).mvpUntil).toBeUndefined();
   });
 
-  it('正式存檔保留外圈箭雨、待投放波次與單機規則版本', () => {
-    const init = { ...config(2, 'goblin_throne'), isStory: false, skillAtomsRules: false, standaloneBalanceRules: true };
+  it.each([13, 14, 15] as const)('版本 %s 的正式存檔保留外圈箭雨、待投放波次與單機規則版本', (bossTreeRules) => {
+    const init = {
+      ...config(2, 'goblin_throne'), isStory: false, skillAtomsRules: false, standaloneBalanceRules: true, bossTreeRules,
+    };
     const original = createBattleSimulator();
     original.init(init);
     // 讓局內升級選卡保持關閉，直到兩輪箭雨結算。
@@ -80,14 +82,14 @@ describe('哥布林王座階段', () => {
     const before = monster(original, THRONE)!;
     expect(before.bossTelegraphs?.length).toBeGreaterThan(0);
     const saved = decodeRunSnapshot(encodeRunSnapshot(original.toSnapshot(0)))!;
-    expect(saved).toMatchObject({ bossTreeRules: 14, standaloneBalanceRules: 1 });
+    expect(saved).toMatchObject({ bossTreeRules, standaloneBalanceRules: 1 });
     expect(saved.bosses[0]?.['bossTree']).toMatchObject({
       queue: expect.arrayContaining([expect.objectContaining({ type: 'goblin', job: expect.objectContaining({ kind: 'volley' }) })]),
     });
 
     const continued = createBattleSimulator();
     continued.fromSnapshot(saved, { ...init, standaloneBalanceRules: false });
-    expect(continued.toSnapshot(0)).toMatchObject({ bossTreeRules: 14, standaloneBalanceRules: 1 });
+    expect(continued.toSnapshot(0)).toMatchObject({ bossTreeRules, standaloneBalanceRules: 1 });
     expect(monster(continued, THRONE)?.goblinThrone).toEqual(before.goblinThrone);
     expect(monster(continued, THRONE)?.bossTelegraphs).toEqual(before.bossTelegraphs);
     const first = advance(original, 3700).filter((event) => event.type === 'boss_area_fx' && event.style === 'arrows');

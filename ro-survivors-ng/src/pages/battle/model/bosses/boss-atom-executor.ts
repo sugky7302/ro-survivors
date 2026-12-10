@@ -18,6 +18,7 @@ import { startFieldAtom } from './field-encounter-atoms';
 import { startPhaseTwoAtom } from './phase-two-atoms';
 import { COLD_BOLT_IMPACT, FROST_IMPACT, FROST_NOVA_IMPACT, WIND_CUTTER_IMPACT } from './toy-factory-attacks';
 import { startWorkshopAtom } from './workshop-encounter-atoms';
+import { startPyramidAtom } from './pyramid-encounter-atoms';
 
 const bash = { areaFx: 'slash', sound: 'ef_bash', volume: 0.4, limit: 3 } as const;
 const fire = { sound: 'ef_firehit', volume: 0.45, limit: 4 } as const;
@@ -56,6 +57,9 @@ const impacts = {
   windCutter: WIND_CUTTER_IMPACT,
   stormVortex: { areaFx: 'wave' },
   pyramidRings: { tint: 'tier3' },
+  gold: { areaFx: 'gold' },
+  dark: { areaFx: 'dark', sound: 'ef_soulstrike', volume: 0.3, limit: 3 },
+  pyramid: { tint: 'tier3' },
   darkSmoke: { areaFx: 'dark', sound: 'ef_soulstrike', volume: 0.35, limit: 3 },
   dustCharge: {},
   streakCharge: {},
@@ -143,6 +147,9 @@ export function startBossAtom(atom: BossAtom, context: BossAtomHost): boolean {
       return true;
     case 'FieldEncounter':
       startFieldAtom(atom, context);
+      return true;
+    case 'PyramidEncounter':
+      startPyramidAtom(atom, context);
       return true;
     case 'DeepTide':
       startDeepTideAtom(atom, context);

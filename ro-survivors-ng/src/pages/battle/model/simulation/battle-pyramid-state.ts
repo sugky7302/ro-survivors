@@ -26,11 +26,11 @@ export function capturePyramidCombat(this: BattlePyramidState, monster: RuntimeM
   };
 }
 
-/** 先還原已生效的頭目狀態，再建立控制器及剩餘冷卻。 */
-export function restorePyramidCombat(this: BattlePyramidState, monster: RuntimeMonster, raw: unknown): void {
+/** 恢復金字塔頭目數值。若有行為樹快照，由其恢復控制器及剩餘冷卻。 */
+export function restorePyramidCombat(this: BattlePyramidState, monster: RuntimeMonster, raw: unknown, tree?: unknown): void {
   restorePyramidMonster(monster, raw);
   recomputeMonsterT3Damage(monster);
-  this.bossAttacks.resumePyramidBrain(monster, raw, this.elapsedMs, this.difficulty.bossUp === 1);
+  if (tree === undefined) this.bossAttacks.resumePyramidBrain(monster, raw, this.elapsedMs, this.difficulty.bossUp === 1);
 }
 
 /** 記錄兩種詞綴單位、生成時程，以及每座圖騰尚未發出脈衝的時間。 */

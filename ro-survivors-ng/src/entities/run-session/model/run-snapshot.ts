@@ -84,9 +84,10 @@ export interface RunSnapshotV1 {
    * 5 加入深潮裂口的首領及菁英，6 加入妖君、流浪之狼、巴風特與獸人英雄，7 加入春兔、白衣女子、蛇王與深海異形，
    * 8 加入大腳龍蝦、狄奧斯、虎王與梅納海葵，9 加入舞獅、猴桃木、機木人與元宵童子，10 加入犬妖小隊與犬妖首領，
    * 11 加入龍蠅、吉芬龍蠅、巨蜈蚣與第三階薩滿施法者，12 加入邪骸戰士長、蛙王、啃咬白鼠與瘟疫白鼠，
-   * 13 加入哥布林首領、營地與王座，14 加入俄塞里斯、卡崙、冰暴騎士與蒸汽哥布靈。缺少欄位時用舊控制器。
+   * 13 加入哥布林首領、營地與王座，14 加入俄塞里斯、卡崙、冰暴騎士與蒸汽哥布靈，
+   * 15 加入鑽地白鼠、黃金蟲、幽靈波利與惡魔波利。缺少欄位時用舊控制器。
    */
-  readonly bossTreeRules?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14;
+  readonly bossTreeRules?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15;
   /** 行為樹所用的場次亂數、時鐘及排程識別碼。 */
   readonly bossTreeState?: unknown;
   /** 有值時使用原作關卡爬升、取整及最終 MVP 登場規則。 */
@@ -223,7 +224,7 @@ export function isRunSnapshotV1(value: unknown, isStage: (id: string) => boolean
   if (value['multiTargetRules'] !== undefined && value['multiTargetRules'] !== 1) return false;
   if (value['skillAtomsRules'] !== undefined && value['skillAtomsRules'] !== 1 &&
       value['skillAtomsRules'] !== 2 && value['skillAtomsRules'] !== 3 && value['skillAtomsRules'] !== 4) return false;
-  if (value['bossTreeRules'] !== undefined && value['bossTreeRules'] !== 1 && value['bossTreeRules'] !== 2 && value['bossTreeRules'] !== 3 && value['bossTreeRules'] !== 4 && value['bossTreeRules'] !== 5 && value['bossTreeRules'] !== 6 && value['bossTreeRules'] !== 7 && value['bossTreeRules'] !== 8 && value['bossTreeRules'] !== 9 && value['bossTreeRules'] !== 10 && value['bossTreeRules'] !== 11 && value['bossTreeRules'] !== 12 && value['bossTreeRules'] !== 13 && value['bossTreeRules'] !== 14) return false;
+  if (value['bossTreeRules'] !== undefined && value['bossTreeRules'] !== 1 && value['bossTreeRules'] !== 2 && value['bossTreeRules'] !== 3 && value['bossTreeRules'] !== 4 && value['bossTreeRules'] !== 5 && value['bossTreeRules'] !== 6 && value['bossTreeRules'] !== 7 && value['bossTreeRules'] !== 8 && value['bossTreeRules'] !== 9 && value['bossTreeRules'] !== 10 && value['bossTreeRules'] !== 11 && value['bossTreeRules'] !== 12 && value['bossTreeRules'] !== 13 && value['bossTreeRules'] !== 14 && value['bossTreeRules'] !== 15) return false;
   if (value['deityCombatRules'] !== undefined && value['deityCombatRules'] !== 1) return false;
   const affixPoolRules = value['affixPoolRules'];
   if (affixPoolRules !== undefined && affixPoolRules !== 1 && affixPoolRules !== 2) return false;

@@ -14,7 +14,7 @@ const ids = ['osiris', 'hatii', 'stormy_knight', 'goblin_steamrider'] as const;
 type WorkshopId = (typeof ids)[number];
 
 /** 推進指定首領並收集位移、場地效果、冰凍判定和實際傷害。 */
-function workshopTrial(id: WorkshopId, seed: number, rules: 13 | 14, tier3 = false, tower = false) {
+function workshopTrial(id: WorkshopId, seed: number, rules: 13 | 14 | 15, tier3 = false, tower = false) {
   const boss = createRuntimeMonster({ defId: id, id: 83, x: 2510, y: 2530, elapsedSec: 0,
     difficulty: DEFAULT_DIFFICULTY, stageTier: tier3 ? 3 : 1, gemExpMult: 1, elite: false })!;
   const controller = new BossAttackController();
@@ -169,4 +169,12 @@ it('蒸氣騎士死亡時清除漂移警示及尚未結算的火區傷害', () =
     return;
   }
   throw new Error('找不到漂移與火區同時存在的時點。');
+});
+
+it.each(ids)('%s 的版本 14 與 15 保留相同的招式時序', (id) => {
+  const published = workshopTrial(id, 396, 14, true);
+  const latest = workshopTrial(id, 396, 15, true);
+  for (let at = 0; at <= 55_000; at += 50) {
+    expect(serialize(latest.step(at)), `t=${at}`).toBe(serialize(published.step(at)));
+  }
 });

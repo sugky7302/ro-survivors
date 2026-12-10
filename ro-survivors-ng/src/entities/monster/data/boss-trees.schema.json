@@ -367,7 +367,8 @@
                     "waterRing",
                     "waterHit",
                     "dust",
-                    "poisonFog"
+                    "poisonFog",
+                    "dark"
                   ]
                 }
               },
@@ -571,6 +572,10 @@
                 "multiplier": {
                   "type": "number",
                   "minimum": 0
+                },
+                "style": {
+                  "type": "string",
+                  "const": "dark"
                 }
               },
               "required": [
@@ -726,7 +731,8 @@
                     "dust",
                     "sound",
                     "darkSmoke",
-                    "waterRing"
+                    "waterRing",
+                    "dark"
                   ]
                 }
               },
@@ -894,7 +900,11 @@
                       "properties": {
                         "material": {
                           "type": "string",
-                          "const": "water"
+                          "enum": [
+                            "water",
+                            "gold",
+                            "dark"
+                          ]
                         }
                       },
                       "required": [
@@ -1009,6 +1019,35 @@
                     "storm",
                     "cluster",
                     "grid"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "script"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+                },
+                "type": {
+                  "type": "string",
+                  "const": "PyramidEncounter"
+                },
+                "script": {
+                  "type": "string",
+                  "enum": [
+                    "goldShell",
+                    "greed",
+                    "goldMandibles",
+                    "echo",
+                    "wings"
                   ]
                 }
               },
@@ -1564,7 +1603,8 @@
                     "waterRing",
                     "waterHit",
                     "dust",
-                    "poisonFog"
+                    "poisonFog",
+                    "dark"
                   ]
                 }
               },
@@ -1768,6 +1808,10 @@
                 "multiplier": {
                   "type": "number",
                   "minimum": 0
+                },
+                "style": {
+                  "type": "string",
+                  "const": "dark"
                 }
               },
               "required": [
@@ -1923,7 +1967,8 @@
                     "dust",
                     "sound",
                     "darkSmoke",
-                    "waterRing"
+                    "waterRing",
+                    "dark"
                   ]
                 }
               },
@@ -2091,7 +2136,11 @@
                       "properties": {
                         "material": {
                           "type": "string",
-                          "const": "water"
+                          "enum": [
+                            "water",
+                            "gold",
+                            "dark"
+                          ]
                         }
                       },
                       "required": [
@@ -2206,6 +2255,35 @@
                     "storm",
                     "cluster",
                     "grid"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "script"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+                },
+                "type": {
+                  "type": "string",
+                  "const": "PyramidEncounter"
+                },
+                "script": {
+                  "type": "string",
+                  "enum": [
+                    "goldShell",
+                    "greed",
+                    "goldMandibles",
+                    "echo",
+                    "wings"
                   ]
                 }
               },
@@ -2938,7 +3016,8 @@
                             "waterRing",
                             "waterHit",
                             "dust",
-                            "poisonFog"
+                            "poisonFog",
+                            "dark"
                           ]
                         }
                       },
@@ -3142,6 +3221,10 @@
                         "multiplier": {
                           "type": "number",
                           "minimum": 0
+                        },
+                        "style": {
+                          "type": "string",
+                          "const": "dark"
                         }
                       },
                       "required": [
@@ -3297,7 +3380,8 @@
                             "dust",
                             "sound",
                             "darkSmoke",
-                            "waterRing"
+                            "waterRing",
+                            "dark"
                           ]
                         }
                       },
@@ -3465,7 +3549,11 @@
                               "properties": {
                                 "material": {
                                   "type": "string",
-                                  "const": "water"
+                                  "enum": [
+                                    "water",
+                                    "gold",
+                                    "dark"
+                                  ]
                                 }
                               },
                               "required": [
@@ -3580,6 +3668,35 @@
                             "storm",
                             "cluster",
                             "grid"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "type",
+                        "script"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+                        },
+                        "type": {
+                          "type": "string",
+                          "const": "PyramidEncounter"
+                        },
+                        "script": {
+                          "type": "string",
+                          "enum": [
+                            "goldShell",
+                            "greed",
+                            "goldMandibles",
+                            "echo",
+                            "wings"
                           ]
                         }
                       },

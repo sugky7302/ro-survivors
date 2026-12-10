@@ -9,6 +9,8 @@ import { goblinCueSchema, goblinJobSchema } from './goblin-encounter-queue';
 import { inkJobSchema } from './ink-encounter-queue';
 import { workshopCueSchema, workshopJobSchema } from './workshop-encounter-queue';
 
+import { pyramidCueSchema } from './pyramid-encounter-queue';
+
 const number = z.number();
 const handle = z.number().int().positive();
 const time = number.nonnegative();
@@ -27,6 +29,7 @@ const fx = z.enum([
   'blazeCone', 'moonHit', 'emberFirst', 'emberNext', 'plainSlash', 'ringWave',
   'holy', 'jelly', 'sound', 'dust', 'silentDust', 'dustCharge', 'darkSmoke',
   'streakCharge', 'flyShadow', 'flyGust', 'eggPoison', 'shamanLead', 'shamanArea', 'shamanLine',
+  'gold', 'dark', 'pyramid',
   'bubbleSpray', 'waterJump', 'poisonFog', 'poisonFogLead',
   'groundCharge', 'waterRing', 'waterHit', 'goldExcavate',
   'tideWater', 'tideSweep', 'tideSurge', 'tideLordWave', 'tideLordSurge', 'tidePillar',
@@ -43,12 +46,12 @@ export type BossAtomFx = z.infer<typeof fx>;
 // 將施放者的招式來源保留到延遲命中。舊快照可以省略。
 const task = { at: time, handle, skillKey: z.string().min(1).optional() };
 const chargeTrail = z.discriminatedUnion('material', [
-  z.strictObject({ material: z.literal('water') }),
+  z.strictObject({ material: z.enum(['water', 'gold', 'dark']) }),
   z.strictObject({ material: z.literal('fire'), durationMs: time.positive(), multiplier: time }),
 ]);
 const spray = z.strictObject({ durationMs: time.positive(), bubbles: handle.max(64), last: z.boolean() });
 const warning = { area: bossAtomAreaSchema, multiplier: number.nonnegative(), fx, pose: z.boolean(), fireMs: time.optional(),
-  fieldCue: fieldCueSchema.optional(), spray: spray.optional(), workshopCue: workshopCueSchema.optional(),
+  pyramidCue: pyramidCueSchema.optional(), fieldCue: fieldCueSchema.optional(), spray: spray.optional(), workshopCue: workshopCueSchema.optional(),
   surfaceMs: time.optional(), center: pointSchema.optional(),
   koboldCue: koboldCueSchema.optional(), goblinCue: goblinCueSchema.optional(), trueDamage: number.min(0).max(1).optional(),
   chargeTrail: z.strictObject({ trail: chargeTrail, last: z.boolean() }).optional(),
@@ -56,7 +59,7 @@ const warning = { area: bossAtomAreaSchema, multiplier: number.nonnegative(), fx
   dash: z.strictObject({ to: pointSchema, durationMs: time.positive() }).optional(),
   pillarId: handle.optional(), oncePerHandle: z.literal(true).optional(), skipDamage: z.literal(true).optional(),
 };
-const blink = { fallback: pointSchema, radius: number.positive(), multiplier: time, windupMs: time, last: z.boolean() };
+const blink = { fallback: pointSchema, radius: number.positive(), multiplier: time, windupMs: time, last: z.boolean(), fx: z.literal('dark').optional() };
 const queued = z.discriminatedUnion('type', [
   z.strictObject({ ...task, type: z.literal('aim'), fallback: z.strictObject(point), dx: number, dy: number,
     radius: number.positive(), windupMs: time, multiplier: number.nonnegative(), trueDamage: time.max(1).optional(), fx: fx.optional() }),
@@ -71,6 +74,8 @@ const queued = z.discriminatedUnion('type', [
   z.strictObject({ ...task, type: z.literal('chargeWindup'), fallback: pointSchema, length: time.positive(),
     width: time.positive(), windupMs: time, multiplier: time, trail: chargeTrail, last: z.boolean() }),
   z.strictObject({ ...task, type: z.literal('dashWater'), radius: time.positive(), first: z.boolean() }),
+  z.strictObject({ ...task, type: z.literal('dashColored'), radius: time.positive(),
+    style: z.enum(['dark', 'gold']), first: z.boolean() }),
   z.strictObject({ ...task, type: z.literal('dashFire'), radius: time.positive(), first: z.boolean(),
     fx: z.enum(['str_firehit1', 'str_firehit2', 'str_firehit3']),
     fireRadius: time.positive(), durationMs: time.positive(), multiplier: time }),

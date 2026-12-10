@@ -14,7 +14,7 @@ const ids = ['goblin_leader', 'goblin_king', 'goblin_king_t'] as const;
 type GoblinId = (typeof ids)[number];
 
 /** 推進哥布林場地。保持原有時鐘、旋刃、投擲、拉扯及實際命中。 */
-function goblinTrial(id: GoblinId, seed: number, rules: 12 | 13, tier3 = false, tower = false) {
+function goblinTrial(id: GoblinId, seed: number, rules: 12 | 13 | 15, tier3 = false, tower = false) {
   const boss = createRuntimeMonster({ defId: id, id: 83, x: 2510, y: 2530, elapsedSec: 0,
     difficulty: DEFAULT_DIFFICULTY, stageTier: tier3 ? 3 : 1, gemExpMult: 1, elite: false })!;
   const controller = new BossAttackController();
@@ -171,4 +171,13 @@ it('旋轉電臂往後推進時，已擷取的快照保留當時的計時', () =
     return;
   }
   throw new Error('找不到電臂轉動的存檔時點。');
+});
+
+it.each(ids)('%s 的版本 13 與 15 保留相同的哥布林事件', (id) => {
+  const published = goblinTrial(id, 396, 13, true);
+  const latest = goblinTrial(id, 396, 15, true);
+  const end = id === 'goblin_king_t' ? 650_000 : 75_000;
+  for (let at = 0; at <= end; at += 75) {
+    expect(serialize(latest.step(at)), `t=${at}`).toBe(serialize(published.step(at)));
+  }
 });
