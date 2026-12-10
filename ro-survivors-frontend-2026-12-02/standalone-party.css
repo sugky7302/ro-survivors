@@ -63,7 +63,7 @@
 #npc-options .party-row-quiet .party-action[data-party-action="leave"]:hover:not(:disabled) { background: #fbece7; border-color: #e1b8aa; }
 #npc-options .party-action:disabled { color: #7a879d; background: #e6ebf4; border-color: #cbd4e4; text-shadow: none; box-shadow: none; filter: none; opacity: 1; cursor: not-allowed; }
 #npc-options .party-action:focus-visible { outline: 2px solid #385da5; outline-offset: 2px; }
-body.in-standalone-party-battle #lobby-chat { zoom: 1; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 132px + var(--kb, 0px)); }
+body.in-standalone-party-battle #lobby-chat { zoom: 1; bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--kb, 0px)); }
 body.in-standalone-party-battle #chat-log { color: #263b56; }
 body.in-standalone-party-battle #party-chat-status { padding: 4px 8px; background: #eef3fc; color: #445878; font-size: 12px; line-height: 1.4; }
 body.in-standalone-party-battle #party-chat-status[hidden] { display: none; }
@@ -76,7 +76,7 @@ body.in-standalone-party-battle #chat-channel,
 body.in-standalone-party-battle #chat-emote { min-height: 42px; }
 body.in-standalone-party-battle #chat-input::placeholder { color: #52667b; }
 body.in-standalone-party-battle #chat-input:focus-visible { outline: 2px solid #385da5; outline-offset: 2px; }
-body.in-standalone-party-battle #chat-toggle { top: auto; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 82px); }
+body.in-standalone-party-battle #chat-toggle { top: auto; bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--party-chat-height, 70px) + 8px + var(--kb, 0px)); }
 /* Party battles keep running while a player picks cards, skills or a deity.
    The picker becomes a compact row under the top HUD with no backdrop, and only
    its buttons take input: a thumb can keep steering anywhere else while another
