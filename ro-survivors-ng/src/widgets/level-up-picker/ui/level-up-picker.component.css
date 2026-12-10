@@ -169,7 +169,7 @@
   border: 0;
   border-radius: 14px;
   background: linear-gradient(180deg, var(--quality-bg), var(--item-card-surface) 45%), var(--item-card-surface);
-  box-shadow: var(--pk-focus-ring), 0 0 16px var(--quality-glow), 0 16px 32px #0009;
+  box-shadow: var(--pk-focus-ring), 0 0 16px var(--quality-frame-glow), 0 16px 32px #0009;
   color: var(--item-card-text);
   font: inherit;
   text-align: center;
@@ -283,8 +283,8 @@
   margin-bottom: 4px;
   border-radius: 50%;
   background: radial-gradient(circle, var(--item-card-surface), var(--quality-bg)), var(--item-card-surface);
-  border: 1px solid var(--quality-text);
-  box-shadow: 0 0 12px var(--quality-glow), inset 0 0 8px var(--quality-glow);
+  border: 1px solid var(--quality-accent);
+  box-shadow: 0 0 12px var(--quality-frame-glow), inset 0 0 8px var(--quality-frame-glow);
 }
 
 .pk-art img { width: var(--pk-icon-size, 52px); height: var(--pk-icon-size, 52px); image-rendering: pixelated; filter: drop-shadow(0 3px 3px #0005); }
@@ -303,6 +303,15 @@
 .pk-name { text-shadow: 0 0 10px var(--quality-glow); font-size: var(--pk-name-size, var(--fs-xl)); font-weight: 900; line-height: 1.2; }
 .pk-card-kind { color: var(--item-card-muted); font-size: var(--fs-xs); font-weight: 700; }
 .pk-sub { font-size: var(--fs-md); font-weight: 800; }
+
+/* 淺色一般卡組使用達到大字門檻的粗體。緊湊卡組沿用小字對比色。 */
+@media (min-width: 721px) and (min-height: 501px) {
+  :host-context([data-theme='light']) #pk-cards.pk-sized:not(.many) :is(.pk-name, .pk-level) {
+    color: var(--quality-accent);
+    font-size: 19px;
+  }
+}
+
 .pk-lines { display: flex; flex-direction: column; gap: var(--pk-line-gap, 6px); margin-top: var(--pk-line-margin, 4px); padding-top: var(--pk-line-padding, 10px); border-top: 1px solid var(--pk-divider); font-size: var(--pk-line-size, var(--fs-md)); font-weight: 700; line-height: 1.4; }
 
 

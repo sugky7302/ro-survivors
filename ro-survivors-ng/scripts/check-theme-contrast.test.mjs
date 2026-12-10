@@ -1,7 +1,5 @@
 /**
- * 深色模式主題權杖對比檢查（使用者 2026-12-10 回報「按鈕看不出來」）。
- * 直接讀取 `src/shared/styles/tokens.css`，解析 `light-dark(淺色, 深色)` 的兩個值，
- * 依 WCAG 2.1 相對亮度公式驗證按鈕底色、邊框與文字，並確認淺色值沒有被改動。
+ * 依 WCAG 相對亮度公式，檢查按鈕與品質色票在實際底色上的對比。
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -19,7 +17,7 @@ function token(name) {
   return { light: match[1].trim(), dark: match[2].trim() };
 }
 
-/** 依 WCAG 2.1 計算相對亮度。 */
+/** 依 WCAG 2.2 計算相對亮度。 */
 function luminance(color) {
   const hex = color.replace('#', '');
   const parts = hex.length === 3 ? hex.split('').map((c) => c + c) : [hex.slice(0, 2), hex.slice(2, 4), hex.slice(4, 6)];
@@ -29,7 +27,7 @@ function luminance(color) {
 /** 單一色版的線性化。 */
 function channel(pair) {
   const value = parseInt(pair, 16) / 255;
-  return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
 }
 
 /** 兩個顏色的對比倍率。 */
@@ -84,4 +82,25 @@ test('淺色模式的按鈕權杖維持原本外觀', () => {
   assert.equal(token('--ro-btn-border').light, '#a3b2db');
   assert.equal(token('--ro-btn-primary-top').light, '#a6c2f7');
   assert.equal(token('--ro-btn-primary-bottom').light, '#4d6fbf');
+});
+
+test('淺色品質強調色比原文字色亮，且在白底與卡片漸層上達 3:1', () => {
+  const palette = readFileSync(path.join(root, 'src/shared/styles/quality-colors.css'), 'utf8');
+  for (const quality of ['poor', 'common', 'uncommon', 'rare', 'epic', 'legendary', 'artifact']) {
+    const prefix = `--quality-${quality}`;
+    const accent = palette.match(new RegExp(`${prefix}-accent: light-dark\\((#[0-9a-f]{6}), var\\(${prefix}-dark\\)\\)`))?.[1];
+    const tint = palette.match(new RegExp(`${prefix}-bg: light-dark\\((#[0-9a-f]{6}),`))?.[1];
+    const ink = palette.match(new RegExp(`${prefix}-light: (#[0-9a-f]{6});`))?.[1];
+    assert.ok(accent && tint && ink, `${quality} 的色票不完整`);
+    if (quality === 'uncommon') assert.equal(accent, '#00a32a');
+    assert.ok(luminance(accent) > luminance(ink), `${quality} 的強調色沒有比文字色亮`);
+    assert.ok(contrast(accent, '#ffffff') >= 3, `${quality} 的強調色對白底不足 3:1`);
+    assert.ok(contrast(accent, tint) >= 3, `${quality} 的強調色對漸層底不足 3:1`);
+  }
+});
+
+test('淺色升級卡的大字和圖示外圈使用品質強調色', () => {
+  const picker = readFileSync(path.join(root, 'src/widgets/level-up-picker/ui/level-up-picker.component.css'), 'utf8');
+  assert.match(picker, /:host-context\(\[data-theme='light'\]\)[^{]+:is\(\.pk-name, \.pk-level\)\s*\{\s*color: var\(--quality-accent\);\s*font-size: 19px;/);
+  assert.match(picker, /\.pk-art\s*\{[^}]*border: 1px solid var\(--quality-accent\);/);
 });

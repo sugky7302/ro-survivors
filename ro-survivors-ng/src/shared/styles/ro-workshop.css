@@ -186,6 +186,10 @@
 .work-item .work-icon img { width: 72%; height: 72%; object-fit: contain; }
 .work-item h2 { margin: 0 0 3px; font-size: clamp(16px, 2vw, 23px); overflow-wrap: anywhere; }
 
+@media (min-width: 950px) {
+  .work-item.quality-card h2.quality-name { color: var(--quality-accent); }
+}
+
 .work-foot {
   display: flex;
   align-items: center;

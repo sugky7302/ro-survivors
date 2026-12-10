@@ -118,7 +118,7 @@
                   }
                 </span>
                 @if (card.subtitle) {
-                  <small class="pk-sub">{{ card.subtitle }}</small>
+                  <small class="pk-sub" [class.pk-level]="card.subKey === 'skill.picker.level'">{{ card.subtitle }}</small>
                 }
                 @if (card.effectRows.length || card.lines.length) {
                   <span class="pk-details">

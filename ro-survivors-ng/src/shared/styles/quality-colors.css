@@ -1,4 +1,4 @@
-/* 八種品質的指定色票。Three.js 文字與識別色由 shared/lib/quality-colors 使用深色值。 */
+/* 七種品質的指定色票。Three.js 文字與識別色由 shared/lib/quality-colors 使用深色值。 */
 :root {
   --item-card-surface: light-dark(#ffffff, #121418);
   --item-card-text: light-dark(#334155, #cbd5e1);
@@ -10,8 +10,9 @@
   --quality-poor-light: #64748b;
   --quality-poor-dark: #9d9d9d;
   --quality-poor-text: light-dark(var(--quality-poor-light), var(--quality-poor-dark));
+  --quality-poor-accent: light-dark(#77869a, var(--quality-poor-dark));
   --quality-poor-bg: light-dark(#f1f5f9, rgba(157,157,157,.12));
-  --quality-poor-border: light-dark(#cbd5e1, rgba(157,157,157,.35));
+  --quality-poor-border: light-dark(var(--quality-poor-accent), rgba(157,157,157,.35));
   --quality-poor-glow: light-dark(transparent, rgba(157,157,157,.15));
   --quality-poor: var(--quality-poor-text);
   --quality-poor-panel-ink: light-dark(#617087, var(--quality-poor-dark));
@@ -20,32 +21,36 @@
   --quality-common-light: #1e293b;
   --quality-common-dark: #ffffff;
   --quality-common-text: light-dark(var(--quality-common-light), var(--quality-common-dark));
+  --quality-common-accent: light-dark(#526581, var(--quality-common-dark));
   --quality-common-bg: light-dark(#f8fafc, rgba(255,255,255,.1));
-  --quality-common-border: light-dark(#cbd5e1, rgba(255,255,255,.3));
+  --quality-common-border: light-dark(var(--quality-common-accent), rgba(255,255,255,.3));
   --quality-common-glow: light-dark(transparent, rgba(255,255,255,.15));
   --quality-common: var(--quality-common-text);
 
   --quality-uncommon-light: #007a1c;
   --quality-uncommon-dark: #1eff00;
   --quality-uncommon-text: light-dark(var(--quality-uncommon-light), var(--quality-uncommon-dark));
+  --quality-uncommon-accent: light-dark(#00a32a, var(--quality-uncommon-dark));
   --quality-uncommon-bg: light-dark(#e6f9ec, rgba(30,255,0,.12));
-  --quality-uncommon-border: light-dark(#86efac, rgba(30,255,0,.45));
+  --quality-uncommon-border: light-dark(var(--quality-uncommon-accent), rgba(30,255,0,.45));
   --quality-uncommon-glow: light-dark(transparent, rgba(30,255,0,.25));
   --quality-uncommon: var(--quality-uncommon-text);
 
   --quality-rare-light: #1d4ed8;
   --quality-rare-dark: #4d88ff;
   --quality-rare-text: light-dark(var(--quality-rare-light), var(--quality-rare-dark));
+  --quality-rare-accent: light-dark(#356ff2, var(--quality-rare-dark));
   --quality-rare-bg: light-dark(#eff6ff, rgba(77,136,255,.14));
-  --quality-rare-border: light-dark(#93c5fd, rgba(77,136,255,.45));
+  --quality-rare-border: light-dark(var(--quality-rare-accent), rgba(77,136,255,.45));
   --quality-rare-glow: light-dark(transparent, rgba(77,136,255,.25));
   --quality-rare: var(--quality-rare-text);
 
   --quality-epic-light: #a335ee;
   --quality-epic-dark: #c66bff;
   --quality-epic-text: light-dark(var(--quality-epic-light), var(--quality-epic-dark));
+  --quality-epic-accent: light-dark(#ad51ed, var(--quality-epic-dark));
   --quality-epic-bg: light-dark(#faf5ff, rgba(163,53,238,.15));
-  --quality-epic-border: light-dark(#d8b4fe, rgba(198,107,255,.45));
+  --quality-epic-border: light-dark(var(--quality-epic-accent), rgba(198,107,255,.45));
   --quality-epic-glow: light-dark(transparent, rgba(163,53,238,.3));
   --quality-epic: var(--quality-epic-text);
   --quality-epic-panel-ink: light-dark(#a034ea, var(--quality-epic-dark));
@@ -53,8 +58,9 @@
   --quality-legendary-light: #c25100;
   --quality-legendary-dark: #ff8000;
   --quality-legendary-text: light-dark(var(--quality-legendary-light), var(--quality-legendary-dark));
+  --quality-legendary-accent: light-dark(#d0640c, var(--quality-legendary-dark));
   --quality-legendary-bg: light-dark(#fff7ed, rgba(255,128,0,.14));
-  --quality-legendary-border: light-dark(#fdba74, rgba(255,128,0,.45));
+  --quality-legendary-border: light-dark(var(--quality-legendary-accent), rgba(255,128,0,.45));
   --quality-legendary-glow: light-dark(transparent, rgba(255,128,0,.28));
   --quality-legendary: var(--quality-legendary-text);
   --quality-legendary-panel-ink: light-dark(#ba4e00, var(--quality-legendary-dark));
@@ -63,8 +69,9 @@
   --quality-artifact-light: #8c4419;
   --quality-artifact-dark: #e6cc80;
   --quality-artifact-text: light-dark(var(--quality-artifact-light), var(--quality-artifact-dark));
+  --quality-artifact-accent: light-dark(#aa6034, var(--quality-artifact-dark));
   --quality-artifact-bg: light-dark(#fdf8f6, rgba(230,204,128,.13));
-  --quality-artifact-border: light-dark(#d6b6a3, rgba(230,204,128,.45));
+  --quality-artifact-border: light-dark(var(--quality-artifact-accent), rgba(230,204,128,.45));
   --quality-artifact-glow: light-dark(transparent, rgba(230,204,128,.25));
   --quality-artifact: var(--quality-artifact-text);
 
@@ -73,6 +80,7 @@
 /* 既有類別與 data-quality 繼續對應同一套品質。 */
 :where([data-quality='-1']) {
   --quality-text: var(--quality-poor-text);
+  --quality-accent: var(--quality-poor-accent);
   --quality-bg: var(--quality-poor-bg);
   --quality-border: var(--quality-poor-border);
   --quality-glow: var(--quality-poor-glow);
@@ -82,6 +90,7 @@
 }
 :root, :where([data-quality='0'], .r0, .q0, .tone-r0) {
   --quality-text: var(--quality-common-text);
+  --quality-accent: var(--quality-common-accent);
   --quality-bg: var(--quality-common-bg);
   --quality-border: var(--quality-common-border);
   --quality-glow: var(--quality-common-glow);
@@ -91,6 +100,7 @@
 }
 :where([data-quality='1'], .r1, .q1, .tone-r1) {
   --quality-text: var(--quality-uncommon-text);
+  --quality-accent: var(--quality-uncommon-accent);
   --quality-bg: var(--quality-uncommon-bg);
   --quality-border: var(--quality-uncommon-border);
   --quality-glow: var(--quality-uncommon-glow);
@@ -100,6 +110,7 @@
 }
 :where([data-quality='2'], .r2, .q2, .tone-r2) {
   --quality-text: var(--quality-rare-text);
+  --quality-accent: var(--quality-rare-accent);
   --quality-bg: var(--quality-rare-bg);
   --quality-border: var(--quality-rare-border);
   --quality-glow: var(--quality-rare-glow);
@@ -109,6 +120,7 @@
 }
 :where([data-quality='3'], .r3, .q3, .tone-r3) {
   --quality-text: var(--quality-epic-text);
+  --quality-accent: var(--quality-epic-accent);
   --quality-bg: var(--quality-epic-bg);
   --quality-border: var(--quality-epic-border);
   --quality-glow: var(--quality-epic-glow);
@@ -118,6 +130,7 @@
 }
 :where([data-quality='4'], .r4, .q4, .tone-r4) {
   --quality-text: var(--quality-legendary-text);
+  --quality-accent: var(--quality-legendary-accent);
   --quality-bg: var(--quality-legendary-bg);
   --quality-border: var(--quality-legendary-border);
   --quality-glow: var(--quality-legendary-glow);
@@ -128,6 +141,7 @@
 /* 舊續玩與重播可能仍帶有品質 6，使用遺物色票呈現。 */
 :where([data-quality='5'], [data-quality='6'], .r5, .q5, .tone-r5) {
   --quality-text: var(--quality-artifact-text);
+  --quality-accent: var(--quality-artifact-accent);
   --quality-bg: var(--quality-artifact-bg);
   --quality-border: var(--quality-artifact-border);
   --quality-glow: var(--quality-artifact-glow);
@@ -139,7 +153,7 @@
 /* 相容舊元件的名稱。低優先權確保品質可從祖先傳到標題與圖示。 */
 :where(:root, [data-quality], .r0, .r1, .r2, .r3, .r4, .r5,
   .q0, .q1, .q2, .q3, .q4, .q5, .tone-r0, .tone-r1, .tone-r2, .tone-r3, .tone-r4, .tone-r5) {
-  --quality-accent: var(--quality-text);
+  --quality-frame-glow: light-dark(color-mix(in srgb, var(--quality-accent) 24%, transparent), var(--quality-glow));
   --quality-accent-dark: var(--quality-dark-ink);
   --quality-light-ink: var(--quality-panel-ink);
   --quality-tint: var(--quality-bg);
@@ -156,7 +170,7 @@
 }
 
 .quality-card[data-quality]:hover {
-  box-shadow: 0 0 16px var(--quality-glow);
+  box-shadow: 0 0 16px var(--quality-frame-glow);
 }
 
 .quality-card.quality-name,
@@ -175,7 +189,7 @@
 .quality-icon {
   background-color: var(--quality-bg);
   border-color: var(--quality-border);
-  box-shadow: inset 0 0 8px var(--quality-glow);
+  box-shadow: inset 0 0 8px var(--quality-frame-glow);
 }
 
 .quality-swatch { background-color: var(--quality-text); }
