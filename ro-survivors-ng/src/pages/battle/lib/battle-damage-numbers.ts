@@ -144,29 +144,32 @@ const TOTAL_CANVAS_WIDTH = 384;
 const START_LIFT = 60;
 const MAX_NUMBER_PIXEL_SCALE = 2.5;
 const TOTAL_COLOR = '#ffe066';
-const TOTAL_WEAK_COLOR = '#ff9a4a';
-const TOTAL_RESIST_COLOR = '#a8b0b8';
 const TOTAL_HOLD_MS = 80;
 /**
  * 連擊總和的字級：固定比暴擊大一點，且不畫暴擊星爆。
  * 使用者：「連擊累計的字型應該比暴擊大一點，然後不管連擊有沒有含暴擊，
  * 都不要加暴擊的外框，因為這只是連擊統計而已。」
  */
+/** 連擊階梯的判定半徑（世界單位）與可被推的數字年齡上限。 */
+const STACK_PUSH_RADIUS = 96;
+const STACK_PUSH_MAX_AGE_MS = 1000;
+
+/**
+ * 連擊總和的字形倍率上限。總和貼圖是 384×96 的大畫布，原本沿用暴擊的 2.4 倍，
+ * 筆畫只佔畫布 1/4（換算後只比一般浮字大 1.5 倍，看起來幾乎一樣大）。
+ * 使用者：「連擊浮字沒有比一般浮字大，兩者是差不多的。」
+ */
+const TOTAL_GLYPH_MAX_SCALE = 3.4;
+
 /** 每次命中對連擊總和的放大倍率；不衰減，加過一次就維持。 */
 const TOTAL_HIT_BUMP = 1.35;
 const TOTAL_PIXEL_SCALE = CRITICAL_HEIGHT / CRITICAL_CANVAS_HEIGHT * 1.2;
-/**
- * 連擊計時器：只要在時限內再有傷害，就在頭頂的黃色累計上續加並重新計時；
- * 計時結束才讓總和播放拋物線動畫（使用者：「每次傷害只要超過 1 段就會開啟一個連擊
- * 計時器，只要計時器沒到期，它就會累加並重置秒數，計時結束才播放拋物線」）。
- */
-const COMBO_TIMER_MS = 500;
-const TOTAL_HEAD_LIFT = 92;
+const TOTAL_HEAD_LIFT = 160;
 const NORMAL_HEIGHT = NORMAL_CANVAS_HEIGHT * NORMAL_PIXEL_SCALE;
 const PLAYER_HIT_GAP = 5;
 const TOTAL_STACK_GAP = 3;
-const STACK_MAX_INK_WIDTH = 84;
-const STACK_MAX_INK_HEIGHT = 40;
+const STACK_MAX_INK_WIDTH = 120;
+const STACK_MAX_INK_HEIGHT = 52;
 const CRITICAL_GAP = 5;
 const CRITICAL_OFFSETS = [
   [0, -1], [-1, 0], [1, 0], [-1, -1], [1, -1], [0, 1], [-1, 1], [1, 1], [0, -2], [-2, 0], [2, 0],
@@ -336,8 +339,11 @@ export class BattleDamageNumbers {
     const step = NORMAL_HEIGHT + 4;
     for (const other of this.numbers) {
       // 玩家受傷浮字有自己的錯開規則，不參與連擊階梯。
-      if (other.pending || other.playerHit || other.ageMs > 600) continue;
-      if (Math.hypot(other.startX - x, other.startZ - y) > 48) continue;
+      if (other.pending || other.playerHit || other.ageMs > STACK_PUSH_MAX_AGE_MS) continue;
+      // 用畫面上的實際位置比對：目標邊打邊移動時，命中點和舊數字的位置會不同，
+      // 只比命中點會漏掉正在飄的數字，看起來就時好時壞。
+      const position = other.sprite.position;
+      if (Math.hypot(position.x - x, position.z - y) > STACK_PUSH_RADIUS) continue;
       other.stackLift = Math.min((other.stackLift ?? 0) + step, step * 6);
     }
   }
@@ -400,7 +406,8 @@ export class BattleDamageNumbers {
       pending.color = color;
       pending.elementMult = event.numberElementMult ?? 1;
       pending.critical ||= critical;
-      pending.finishAtMs = this.comboDeadline(event, series, elapsedMs);
+      pending.finishAtMs = event.numberFinishedAtMs !== undefined && !series.echoesOnDeadTarget
+        ? event.numberFinishedAtMs : Math.max(pending.finishAtMs, elapsedMs);
       this.advanceTotal(existing, pending, stats.sum - pending.amount);
       return true;
     }
@@ -419,7 +426,7 @@ export class BattleDamageNumbers {
     const pending: PendingDamageTotal = {
       series, targetId, critical, amount: stats.sum, hits: stats.hits, lastHit: event.amount,
       color, elementMult: event.numberElementMult ?? 1,
-      finishAtMs: this.comboDeadline(event, series, elapsedMs),
+      finishAtMs: Math.max(series.endsAtMs, elapsedMs),
       column: Number.NaN, row: Number.NaN, layer: -1, offsetY: 0,
       screenX: 0, screenY: 0, screenScale: 0, drawnY: 0, stacked: false,
     };
@@ -474,13 +481,14 @@ export class BattleDamageNumbers {
   /** 依原作 setValue 更新色調與星爆，保留圖集自帶的描邊。 */
   private paintTotal(number: DamageNumber, pending: PendingDamageTotal): void {
     const { context, texture } = number.surface!;
-    const { color, elementMult } = pending;
+    const { color } = pending;
     // 原作把累計總和畫成亮黃，只有屬性倍率才改用弱點、抗性色票。
-    const tint = elementMult > 1 ? TOTAL_WEAK_COLOR : elementMult < 1 ? TOTAL_RESIST_COLOR : TOTAL_COLOR;
+    // 連擊總和一律亮黃：先前依屬性倍率改成橘/淺灰時，淺灰在畫面上看起來像白色。
+    const tint = TOTAL_COLOR;
     const amount = formatCompactNumber(pending.amount, this.preferences.numberDisplay);
     context.clearRect(0, 0, context.canvas.width, context.canvas.height);
     // 連擊總和只是統計數字：不畫暴擊星爆，也不加驚嘆號。
-    number.ink = this.paintNumber(context, amount, tint, 0, 0);
+    number.ink = this.paintNumber(context, amount, tint, 0, 0, TOTAL_GLYPH_MAX_SCALE);
     texture.needsUpdate = true;
   }
 
@@ -515,7 +523,7 @@ export class BattleDamageNumbers {
         number.ageMs, tier, velocityX !== undefined, reducedMotion, velocityX, number.travelMs, this.pose,
       );
       const { startX, groundY, startZ } = number;
-      const baseLift = reducedMotion && pending && pending.hits > 1 ? TOTAL_HEAD_LIFT : START_LIFT;
+      const baseLift = pending && pending.hits > 1 ? TOTAL_HEAD_LIFT : START_LIFT;
       const liftedY = (baseLift + pose.lift) * (reducedMotion ? 1 : liftScale);
       const groundDepth = (eyeX - startX) * backX + (eyeY - groundY) * backY + (eyeZ - startZ) * backZ;
       const liftedDepth = groundDepth - liftedY * backY;
@@ -540,19 +548,6 @@ export class BattleDamageNumbers {
   }
 
   /**
-   * 連擊計時器的到期時間：每次命中都從當下重新計時；目標死亡時以該事件的
-   * `numberFinishedAtMs` 收尾，避免已死目標的計時器多留在畫面上。
-   */
-  private comboDeadline(
-    event: Extract<NumberEvent, { type: 'damage' }>, series: DamageNumberSeries, elapsedMs: number,
-  ): number {
-    if (event.numberFinishedAtMs !== undefined && !series.echoesOnDeadTarget) {
-      return event.numberFinishedAtMs;
-    }
-    return Math.max(elapsedMs, series.endsAtMs) + COMBO_TIMER_MS;
-  }
-
-  /**
    * 一般動態模式的累計浮字在最後一擊後先停在目標頭頂，維持全不透明，
    * 之後才播放原本 1500 毫秒的上飄與淡出。單擊浮字不套用，避免一般傷害延後消失。
    */
@@ -574,7 +569,7 @@ export class BattleDamageNumbers {
       number.startZ = target.z;
     }
     const { sprite } = number;
-    sprite.position.set(number.startX, number.groundY + START_LIFT, number.startZ);
+    sprite.position.set(number.startX, number.groundY + TOTAL_HEAD_LIFT, number.startZ);
     // 命中時的放大也套用在停留中的總和；倍率不衰減，加過一次就維持。
     sprite.scale.set(number.width * number.bump, number.height * number.bump, 1);
     sprite.material.opacity = 1;
@@ -920,6 +915,7 @@ export class BattleDamageNumbers {
   /** 合成浮字。暴擊另加星爆和階級記號，並以可見尺寸判斷重疊。 */
   private paintNumber(
     context: CanvasRenderingContext2D, amount: string, color: string, markCount: number, tier: number,
+    maxScale = CRITICAL_ATLAS_SCALE,
   ): DamageNumberInk {
     const glyphs = this.tintedGlyphs(color);
     const data = this.atlas?.data;
@@ -938,7 +934,7 @@ export class BattleDamageNumbers {
     const centerY = context.canvas.height / 2;
     const burstWidth = burst ? Math.max(burst.width * 0.55, amountWidth + 14) / (tier > 1 ? 1.12 : 1) : 0;
     const burstHeight = burst ? burstWidth * burst.height / burst.width : 0;
-    const scale = Math.min(CRITICAL_ATLAS_SCALE, (context.canvas.width - 4) / Math.max(1, width));
+    const scale = Math.min(maxScale, (context.canvas.width - 4) / Math.max(1, width));
     const burstScale = burst
       ? Math.min(scale, (context.canvas.width - 4) / burstWidth, (context.canvas.height - 4) / burstHeight)
       : 0;

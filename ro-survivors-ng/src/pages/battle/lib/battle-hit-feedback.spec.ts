@@ -336,17 +336,18 @@ describe('暴擊浮字', () => {
       expect(paints).toContainEqual({ text: '300K', color: '#ffe066' });
       // 累計固定在頭頂、全不透明；各擊自己的數字則持續往上飄。
       numbers.update(16, false, camera, 416);
-      expect(total?.position.y).toBeCloseTo(60);
+      expect(total?.position.y).toBeCloseTo(160);
       expect(total?.material.opacity).toBe(1);
       expect(firstHit.position.y).toBeGreaterThan(60);
       numbers.add({ ...hit, amount: 100_000, numberElementMult: 0.75 }, '#ffffff', 600, 600);
-      expect(paints).toContainEqual({ text: '400K', color: '#a8b0b8' });
+      // 總和一律亮黃：屬性倍率不再改變總和色票。
+      expect(paints).toContainEqual({ text: '400K', color: '#ffe066' });
       numbers.add({ ...hit, amount: 100_000, numberFinishedAtMs: 700 }, '#ffffff', 700, 700);
       expect(paints).toContainEqual({ text: '500K', color: '#ffe066' });
-      // 最後一擊後停留 150 毫秒才起飛淡出，舊的總和不會留在場上。
-      numbers.update(16, false, camera, 866);
+      // 本輪施放排定的最後一擊（700 毫秒）之後才起飛淡出。
+      numbers.update(16, false, camera, 716);
       expect(total?.material.opacity).toBeLessThan(1);
-      numbers.update(1600, false, camera, 2416);
+      numbers.update(1600, false, camera, 2316);
       expect(totalSprite(scene)).toBeUndefined();
     } finally {
       numbers.dispose();
@@ -354,7 +355,7 @@ describe('暴擊浮字', () => {
     }
   });
 
-  it('累計總和固定在頭頂，連擊計時器到期後才起飛淡出', () => {
+  it('累計總和固定在頭頂，本輪施放最後一擊落下後才起飛淡出', () => {
     const canvas = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
       return {
         canvas: this, strokeText: vi.fn(), fillText: vi.fn(), clearRect: vi.fn(), drawImage: vi.fn(),
@@ -373,18 +374,16 @@ describe('暴擊浮字', () => {
       // 累計期間就固定在頭頂、維持全不透明。
       numbers.update(16, false, camera, 316);
       expect(total?.material.opacity).toBe(1);
-      expect(total?.position.y).toBeCloseTo(60);
+      expect(total?.position.y).toBeCloseTo(160);
       const held = total!.position.clone();
       numbers.update(200, false, camera, 516);
-      numbers.update(200, false, camera, 716);
-      numbers.update(200, false, camera, 916);
       expect(total?.position.equals(held)).toBe(true);
       expect(total?.material.opacity).toBe(1);
-      // 連擊計時器（最後一擊 600 + 500 毫秒）到期後才播放拋物線淡出。
-      numbers.update(200, false, camera, 1116);
+      // 本輪施放排定的最後一擊（`series.endsAtMs` = 600）之後才播放拋物線淡出。
+      numbers.update(100, false, camera, 616);
       expect(total?.material.opacity).toBeLessThan(1);
       expect(total?.position.equals(held)).toBe(false);
-      numbers.update(1600, false, camera, 2716);
+      numbers.update(1600, false, camera, 2216);
       expect(totalSprite(scene)).toBeUndefined();
     } finally {
       numbers.dispose();
@@ -407,8 +406,8 @@ describe('暴擊浮字', () => {
       numbers.add({ ...first, amount: 100 }, '#ffffff', 0);
       numbers.add({ ...first, amount: 200 }, '#ffffff', 200, 200);
       expect(totalSprites(scene)).toHaveLength(1);
-      // 連擊計時器（最後一擊 300 + 500 毫秒）到期後總和正在淡出。
-      numbers.update(16, false, camera, 816);
+      // 本輪施放排定的最後一擊（`series.endsAtMs` = 300）之後總和正在淡出。
+      numbers.update(16, false, camera, 316);
       expect(totalSprites(scene)[0]?.material.opacity).toBeLessThan(1);
       // 新一輪累計在同一目標開始：舊的立刻收掉，場上只留一個總和。
       numbers.add({ ...second, amount: 300 }, '#ffffff', 1200, 1200);
@@ -480,7 +479,7 @@ describe('暴擊浮字', () => {
       // 第二擊把第一擊往上推一行（24 + 4），形成連擊階梯。
       expect(first.position.y).toBeCloseTo(124);
       expect(first.material.opacity).toBeGreaterThan(0);
-      expect(total?.position.y).toBeCloseTo(60);
+      expect(total?.position.y).toBeCloseTo(160);
       expect(total?.material.opacity).toBe(1);
       expect(random).toHaveBeenCalled();
     } finally {
@@ -509,6 +508,8 @@ describe('暴擊浮字', () => {
       // 暴擊基準高度是 72 世界單位，總和固定用 1.2 倍（86.4）的字級。
       expect(total.scale.y).toBeGreaterThan(72);
       const height = total.scale.y;
+      // 筆畫倍率（總和 3.4 / 一般 2.4）在沒有圖集的測試環境無法量測，
+      // 由 `paintTotal` 傳入 `TOTAL_GLYPH_MAX_SCALE` 保證。
       numbers.add({ ...hit, amount: 300, crit: true, critTier: 5 }, '#ffffff', 200, 200);
       // 含暴擊的累計不放大（星爆由 paintTotal 傳入 tier 0 關閉）。
       expect(totalSprite(scene)!.scale.y).toBeCloseTo(height);
@@ -543,6 +544,30 @@ describe('暴擊浮字', () => {
       const bumped = total.scale.y;
       numbers.update(300, false, camera, 416, (id) => (id === 1 ? target : undefined));
       expect(total.scale.y).toBeCloseTo(bumped);
+    } finally {
+      numbers.dispose();
+      canvas.mockRestore();
+    }
+  });
+
+  it('目標邊打邊移動時，已飄開的數字仍會被推上一行', () => {
+    const canvas = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
+      return {
+        canvas: this, strokeText: vi.fn(), fillText: vi.fn(), clearRect: vi.fn(), drawImage: vi.fn(),
+      } as unknown as CanvasRenderingContext2D;
+    });
+    const scene = new Scene();
+    const numbers = new BattleDamageNumbers(scene, { icons: {}, sprites: {} } as AssetManifest, () => 0);
+    const camera = new Matrix4();
+    try {
+      numbers.add({ ...HIT, amount: 11 }, '#ffffff', 0);
+      const first = scene.children[0] as Sprite;
+      numbers.update(300, false, camera, 300);
+      const before = first.position.y;
+      // 同一個目標往右移了 70 世界單位後再被打中：舊數字仍在判定半徑內，要被推上一行。
+      numbers.add({ ...HIT, x: HIT.x + 70, amount: 12 }, '#ffffff', 300, 300);
+      numbers.update(16, false, camera, 316);
+      expect(first.position.y).toBeGreaterThan(before + 20);
     } finally {
       numbers.dispose();
       canvas.mockRestore();
