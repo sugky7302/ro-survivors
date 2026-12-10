@@ -342,6 +342,41 @@ describe('暴擊浮字', () => {
     }
   });
 
+  it('二連矢首箭擊殺後，次箭在同一張浮字更新數值與色票', () => {
+    const paints: { text: string; color: string }[] = [];
+    const canvas = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
+      return {
+        canvas: this, strokeText: vi.fn(), clearRect: vi.fn(),
+        fillText(this: CanvasRenderingContext2D, text: string) {
+          paints.push({ text, color: String(this.fillStyle) });
+        },
+      } as unknown as CanvasRenderingContext2D;
+    });
+    const scene = new Scene();
+    const numbers = new BattleDamageNumbers(scene, { icons: {}, sprites: {} } as AssetManifest, () => 0);
+    const series = { endsAtMs: 180, echoesOnDeadTarget: true as const };
+    try {
+      numbers.addEcho(series, 1, 100);
+      expect(scene.children).toHaveLength(0);
+      numbers.add({ ...HIT, amount: 50, skillId: 'double_strafe', numberSeries: series, numberTargetId: 1,
+        numberFinishedAtMs: 130, numberElementMult: 0.75 }, '#ffffff', 130, 130);
+      const sprite = scene.children[0] as Sprite;
+      const texture = sprite.material.map;
+      numbers.update(50, false, new Matrix4(), 180);
+      const position = sprite.position.clone();
+      numbers.addEcho(series, 1, 180);
+      expect(scene.children).toEqual([sprite]);
+      expect(sprite.material.map).toBe(texture);
+      expect(sprite.position).toEqual(position);
+      expect(paints.map(({ color }) => color)).toEqual(['#a8b0b8', '#a8b0b8']);
+      expect(Number(paints[1]?.text)).toBeGreaterThanOrEqual(95);
+      expect(Number(paints[1]?.text)).toBeLessThanOrEqual(105);
+    } finally {
+      numbers.dispose();
+      canvas.mockRestore();
+    }
+  });
+
   it('直線累計重設年齡時保留已行進的位置與亂數速度', () => {
     const canvas = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
       return { canvas: this, strokeText: vi.fn(), clearRect: vi.fn(), fillText: vi.fn() } as unknown as CanvasRenderingContext2D;

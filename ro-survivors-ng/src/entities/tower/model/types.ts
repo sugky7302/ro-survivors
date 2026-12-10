@@ -126,6 +126,7 @@ export interface LocalTowerReplay {
   readonly affixLoadout?: LoadoutRecord;
   /** 錄製時讓原作 0 傷害技能不造成傷害。缺少欄位時沿用舊版退回傷害。 */
   readonly zeroDamageSkillRules?: 1;
+  readonly deadTargetMultiHitRules?: 1;
   /** 錄製時執行神祇的戰鬥效果。缺少欄位時沿用舊戰鬥行為。 */
   readonly deityCombatRules?: 1;
   /** 滿 HP 時保留地上的肉。缺省時重播舊版拾取規則。 */

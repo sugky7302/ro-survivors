@@ -58,6 +58,7 @@ export interface SkillTargetRef {
   readonly radius: number;
   readonly hp: number;
   readonly maxHp: number;
+  readonly incomingBoltDamage?: number;
   readonly isBoss: boolean;
   readonly isElite: boolean;
   readonly dead: boolean;
@@ -87,11 +88,17 @@ export interface SkillExecutionHost {
   readonly deityCombatRules?: boolean;
   /** 缺少或為 false 時，dmgBase 0 的技能沿用舊版 14 點基礎傷害。 */
   readonly zeroDamageSkillRules?: boolean;
+  readonly deadTargetMultiHitRules?: boolean;
   readonly rng: () => number;
 
   /** 先篩選玩家射程，再依優先層級選目標。同層選較近者。 */
   findNearestEnemy(maxRange: number): SkillTargetRef | null;
   findEnemyById?(targetId: number): SkillTargetRef | null;
+  /** 在同一次施放內保留死亡目標的最後位置。 */
+  trackEnemy?(targetId: number): (() => SkillTargetRef) | undefined;
+  /** 預留元素箭的約略傷害，回傳落地時釋放預留的函式。 */
+  reserveBoltDamage?(targetId: number, amount: number): (() => void) | undefined;
+  echoDamageNumber?(series: DamageNumberSeries, targetId: number): void;
   /** 起飛視覺與技能傷害由同一時序驅動。 */
   launchFalcon?(target: Pick<SkillTargetRef, 'id' | 'x' | 'y'>, timing: FalconTiming): void;
   /** 依優先層級與同層距離填滿射程內的目標名額。 */

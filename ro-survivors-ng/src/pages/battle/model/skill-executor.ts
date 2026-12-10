@@ -187,7 +187,7 @@ function elementBoltTargetDelay(castIndex: number, targetId: number, index: numb
 /** 原作 kt 在飛行期間尋找替代目標的範圍。 */
 const ELEMENT_BOLT_FALLBACK_RANGE = 180;
 /** 原作 kt 的雷擊落點可選擇 450 世界單位內的備援目標。 */
-const LIGHTNING_FALLBACK_RANGE = 450;
+const ELEMENT_BOLT_IMPACT_FALLBACK_RANGE = 450;
 
 const ELEMENT_BOLTS = ['firebolt', 'coldbolt', 'lightning'] as const;
 
@@ -2146,6 +2146,23 @@ function findBoltFallback(
   return best;
 }
 
+/** 元素箭以落點為中心選最近的活敵。預留傷害只影響發射時的選擇。 */
+function findNearestBoltReplacement(
+  host: SkillExecutionHost, point: SkillTargetRef, radius: number, needsOpenHp: boolean,
+): SkillTargetRef | undefined {
+  let closest: SkillTargetRef | undefined;
+  let closestDistSq = radius ** 2;
+  for (const enemy of host.findEnemiesInRadius(point.x, point.y, radius)) {
+    if (enemy.dead || enemy.id === point.id || (needsOpenHp && (enemy.incomingBoltDamage ?? 0) >= enemy.hp)) continue;
+    const distanceSq = (point.x - enemy.x) ** 2 + (point.y - enemy.y) ** 2;
+    if (distanceSq < closestDistSq) {
+      closest = enemy;
+      closestDistSq = distanceSq;
+    }
+  }
+  return closest;
+}
+
 /** 將條件傷害與治療效果放在實際事件邊界。延後發動的事件共用當次施放的數值。 */
 function withForgeSkillEvents(
   host: SkillExecutionHost, spec: ActiveSkillSpec, eff: ReturnType<typeof computeEffectiveSkillMod>,
@@ -2194,7 +2211,9 @@ function executeDoubleStrafe(
 
   const counts = effectiveProjectileCounts(spec, host.stats, eff);
   const damage = rawDamage * (counts.native / counts.total);
-  const numberSeries = counts.total > 1 ? createDamageNumberSeries(host, (counts.total - 1) * 50 + flightMs) : undefined;
+  const series = counts.total > 1 ? createDamageNumberSeries(host, (counts.total - 1) * 50 + flightMs) : undefined;
+  const numberSeries = series && host.deadTargetMultiHitRules ? { ...series, echoesOnDeadTarget: true as const } : series;
+  const tracked = numberSeries?.echoesOnDeadTarget ? targets.map((target) => host.trackEnemy?.(target.id)) : [];
   for (let index = 0; index < counts.total; index++) {
     const launch = () => {
       const origin = host.readPlayerPosition?.() ?? { x: host.playerX, y: host.playerY };
@@ -2202,14 +2221,23 @@ function executeDoubleStrafe(
       const aimed = new Set<number>();
       for (const [targetIndex, target] of targets.entries()) {
         const current = host.findEnemyById ? host.findEnemyById(target.id) : target;
-        const aim = current ?? host.findNearestEnemies(targets.length, reach).find((enemy) => !aimed.has(enemy.id));
+        const lastPosition = tracked[targetIndex]?.();
+        const aim = current ?? (numberSeries?.echoesOnDeadTarget
+          ? lastPosition?.dead ? lastPosition : undefined
+          : host.findNearestEnemies(targets.length, reach).find((enemy) => !aimed.has(enemy.id)));
         if (!aim || aimed.has(aim.id)) continue;
         aimed.add(aim.id);
         const fx = (index + targetIndex) % 2 === 0 ? 'fx_double_strafe_left' : 'fx_double_strafe_right';
         host.emitFx(origin.x, origin.y, 0, fx, flightMs, aim);
         host.scheduleAction(flightMs, () => {
           const hit = host.findEnemyById ? host.findEnemyById(aim.id) : aim;
-          if (!hit || Math.hypot(hit.x - aim.x, hit.y - aim.y) > 60) return;
+          if (!hit) {
+            if (numberSeries?.echoesOnDeadTarget && tracked[targetIndex]?.().dead) {
+              host.echoDamageNumber?.(numberSeries, aim.id);
+            }
+            return;
+          }
+          if (Math.hypot(hit.x - aim.x, hit.y - aim.y) > 60) return;
           host.dealDirectDamage({
             targetId: hit.id, rawDamage: damage, skillId: spec.id, isBasic: slot.isBasic,
             ...(numberSeries && { numberSeries }),
@@ -2785,6 +2813,8 @@ export function executeActiveSkill(
       if (pool.length === 0) return false;
 
       const isElementBolt = ELEMENT_BOLT_SKILLS.has(spec.id);
+      const originalBoltRules = isElementBolt && host.deadTargetMultiHitRules;
+      const tracked = originalBoltRules ? pool.map((target) => host.trackEnemy?.(target.id)) : [];
       const holyLight = spec.id === 'holy_light';
       const delayMs = DELAYED_MULTI_SKILLS[spec.id];
       const flightMs = isElementBolt ? ELEMENT_BOLT_FLIGHT_MS
@@ -2825,10 +2855,18 @@ export function executeActiveSkill(
         /** 先播放這一發的飛行或落下動畫，等抵達才結算。 */
         const strike = (): void => {
           const launchTarget = flightMs > 0 && host.findEnemyById ? host.findEnemyById(target.id) : target;
-          const aim = launchTarget ?? (isElementBolt
-            ? findBoltFallback(host, target, ELEMENT_BOLT_FALLBACK_RANGE, reach)
-            : undefined);
+          let aim = launchTarget ?? undefined;
+          if (originalBoltRules) {
+            const point = launchTarget ?? tracked[targetIndex]?.() ?? target;
+            if (!launchTarget || (point.incomingBoltDamage ?? 0) >= point.hp) {
+              aim = findNearestBoltReplacement(host, point, ELEMENT_BOLT_FALLBACK_RANGE, true)
+                ?? (i % burst === 0 ? point : undefined);
+            }
+          } else if (!aim && isElementBolt) {
+            aim = findBoltFallback(host, target, ELEMENT_BOLT_FALLBACK_RANGE, reach);
+          }
           if (!aim) return;
+          const releaseBolt = originalBoltRules ? host.reserveBoltDamage?.(aim.id, rawDamage * 0.9) : undefined;
           if (fireBolt) {
             // 依施放與發射序號輪替，避免消耗戰鬥亂數。
             const variant = (castIndex + i) % FIRE_BOLT_CAST_SOUNDS.length;
@@ -2848,10 +2886,16 @@ export function executeActiveSkill(
             host.emitFx(aim.x, aim.y, holyLight ? (spec.splash ?? 80) : 40, launchFx, flightMs);
           }
 
-          /** 落點使用仍可命中的目標。原作雷擊可在落下時改打附近敵人。 */
+          /** 落點使用仍可命中的目標。元素箭可在抵達時改打落點附近的活敵。 */
           const impact = (): void => {
+            releaseBolt?.();
             const current = flightMs > 0 && host.findEnemyById ? host.findEnemyById(aim.id) : aim;
-            const hit = current ?? (lightningBolt ? findBoltFallback(host, aim, LIGHTNING_FALLBACK_RANGE, reach) : undefined);
+            let hit = current ?? undefined;
+            if (!hit && originalBoltRules) {
+              hit = findNearestBoltReplacement(host, aim, ELEMENT_BOLT_IMPACT_FALLBACK_RANGE, false);
+            } else if (!hit && lightningBolt) {
+              hit = findBoltFallback(host, aim, ELEMENT_BOLT_IMPACT_FALLBACK_RANGE, reach);
+            }
             if (!hit) return;
             if (lightningBolt) host.emitFx(hit.x, hit.y, 40, 'fx_lightning', 300);
             host.dealDirectDamage({

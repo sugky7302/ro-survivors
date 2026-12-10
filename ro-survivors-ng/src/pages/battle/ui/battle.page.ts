@@ -812,6 +812,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         skillLevelAffixRules: replay.skillLevelAffixRules === 1,
         affixLoadout: replay.affixLoadout,
         zeroDamageSkillRules: replay.zeroDamageSkillRules === 1,
+        deadTargetMultiHitRules: replay.deadTargetMultiHitRules === 1,
         meatPickupRules: replay.meatPickupRules === 1,
       } : stageId === 'endless' ? {
         ...config,
@@ -2487,6 +2488,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
             affixLoadout: this.simulator?.toSnapshot().affixLoadout,
           }),
           ...(this.state?.zeroDamageSkillRules && { zeroDamageSkillRules: 1 as const }),
+          ...(this.state?.deadTargetMultiHitRules && { deadTargetMultiHitRules: 1 as const }),
           ...(this.state?.meatPickupRules && { meatPickupRules: 1 as const }),
           totalTicks: this.recordTick,
           runs: [...this.recordRuns],

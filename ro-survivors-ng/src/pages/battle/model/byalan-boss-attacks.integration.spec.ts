@@ -169,6 +169,19 @@ describe('Strouf 的招式', () => {
     expect(shakes(impacts)).toEqual([]);
   });
 
+  it('Thunderstorm 首段後擊殺 Strouf 會取消後續落雷，擊殺只結算一次', () => {
+    const { sim, boss } = setup(8, 'strouf');
+    expect(step(sim, 2500)).toContainEqual(cast('Thunderstorm'));
+    expect(hits(step(sim, 1100), 'strouf')).toHaveLength(1);
+    const id = boss()?.id;
+    expect(id).toBeDefined();
+    expect(sim.applyCheat({ kind: 'kill' })).toBeNull();
+    const later = step(sim, 700);
+    expect(hits(later, 'strouf')).toHaveLength(0);
+    expect(soundCount(later, 'ef_thunderstorm')).toBe(0);
+    expect(later.filter((event) => event.type === 'monster_die' && event.monsterId === id)).toHaveLength(1);
+  });
+
   it('Marejada 每波三道扇形，三波各自震動一次', () => {
     const { sim, boss } = setup(7, 'strouf');
     expect(step(sim, 2500)).toContainEqual(cast('Marejada'));

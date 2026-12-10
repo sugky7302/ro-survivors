@@ -566,6 +566,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
   private affixLoadout?: NonNullable<RunSnapshotV1['affixLoadout']>;
   /** 是否讓原作 0 傷害技能不套用 14 點退回傷害；舊續玩與舊重播為 false。 */
   private zeroDamageSkillRules = true;
+  private deadTargetMultiHitRules = true;
+  private readonly incomingBoltDamage = new WeakMap<RuntimeMonster, number>();
   /** 開局時鎖定新制裝備及其詞條和孔位。 */
   private forgeLoadout?: NonNullable<RunSnapshotV1['forgeLoadout']>;
   private storyActor?: BattleMonsterState;
@@ -611,6 +613,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.soulChargeAppliedAtMs = 0;
     this.bossLootRules = config.bossLootRules !== false;
     this.zeroDamageSkillRules = config.zeroDamageSkillRules !== false;
+    this.deadTargetMultiHitRules = config.deadTargetMultiHitRules !== false;
     this.expandedContent = Boolean(config.expandedContent);
     this.seed = config.seed ?? 0;
     this.rng = config.rng ?? createMulberry32(this.seed);
@@ -1331,6 +1334,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       ...(this.affixPoolRules && { affixPoolRules: this.affixPoolRules }),
       ...(this.skillLevelAffixRules && { skillLevelAffixRules: true as const }),
       ...(this.zeroDamageSkillRules && { zeroDamageSkillRules: true as const }),
+      ...(this.deadTargetMultiHitRules && { deadTargetMultiHitRules: true as const }),
       ...(this.config.meatPickupRules !== false && { meatPickupRules: true as const }),
       ...(this.soulCharge > 0 && {
         soulCharge: this.soulCharge,
@@ -2084,6 +2088,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         ...(this.affixPoolRules && { affixPoolRules: this.affixPoolRules, affixLoadout: this.affixLoadout }),
         ...(this.skillLevelAffixRules && { skillLevelAffixRules: 1 as const }),
         ...(this.zeroDamageSkillRules && { zeroDamageSkillRules: 1 as const }),
+        ...(this.deadTargetMultiHitRules && { deadTargetMultiHitRules: 1 as const }),
         ...(this.config.meatPickupRules !== false && { meatPickupRules: 1 as const }),
         ...(this.soulCharge > 0 && { soulCharge: this.soulCharge }),
         ...(this.forgeLoadout && { forgeLoadout: this.forgeLoadout }),
@@ -2249,6 +2254,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       skillLevelAffixRules: snap.skillLevelAffixRules === 1,
       affixLoadout: snap.affixLoadout,
       zeroDamageSkillRules: snap.zeroDamageSkillRules === 1,
+      deadTargetMultiHitRules: snap.deadTargetMultiHitRules === 1,
       meatPickupRules: snap.meatPickupRules === 1,
       difficulty: restoredDifficulty,
       expandedContent:
@@ -3134,6 +3140,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       overflowRules: this.overflowRules,
       deityCombatRules: this.deityCombatRules,
       zeroDamageSkillRules: this.zeroDamageSkillRules,
+      deadTargetMultiHitRules: this.deadTargetMultiHitRules,
       rng: this.rng,
       secondJobSkillRules: this.secondJobSkillRules,
       sharedSkillUpgrades: (slot) => sharedSkillUpgrades(slot, this.skills, this.derived),
@@ -3174,6 +3181,21 @@ export class DefaultBattleSimulator implements BattleSimulator {
         const monster = this.monstersById.get(id);
         return monster && this.canTargetMonster(monster) ? this.toSkillTargetRef(monster) : null;
       },
+      trackEnemy: (id) => {
+        const monster = this.monstersById.get(id);
+        return monster ? () => this.toSkillTargetRef(monster) : undefined;
+      },
+      reserveBoltDamage: (id, amount) => {
+        const monster = this.monstersById.get(id);
+        if (!monster || monster.dead) return undefined;
+        this.incomingBoltDamage.set(monster, (this.incomingBoltDamage.get(monster) ?? 0) + amount);
+        return () => {
+          const remaining = (this.incomingBoltDamage.get(monster) ?? 0) - amount;
+          if (remaining > 0.000001) this.incomingBoltDamage.set(monster, remaining);
+          else this.incomingBoltDamage.delete(monster);
+        };
+      },
+      echoDamageNumber: (series, targetId) => this.events.push({ type: 'damage_number_echo', series, targetId }),
       findNearestEnemy: (maxRange) => this.findNearestEnemy(maxRange),
       findNearestEnemies: (count, maxRange) => this.findNearestEnemies(count, maxRange),
       findEnemiesInRadius: (x, y, radius, order) => this.findEnemiesInRadius(x, y, radius, order),
@@ -3663,6 +3685,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       radius: m.radius,
       hp: m.hp,
       maxHp: m.maxHp,
+      incomingBoltDamage: this.incomingBoltDamage.get(m),
       isBoss: m.tier !== MonsterTier.Normal,
       isElite: m.elite,
       dead: m.dead,

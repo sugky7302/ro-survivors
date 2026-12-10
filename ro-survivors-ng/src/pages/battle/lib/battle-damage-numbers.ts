@@ -85,6 +85,9 @@ interface PendingDamageTotal extends DamageTotalPlacement {
   readonly series: DamageNumberSeries;
   readonly targetId: number;
   amount: number;
+  lastHit: number;
+  color: string;
+  elementMult: number;
   hits: number;
   finishAtMs: number;
   critical: boolean;
@@ -291,6 +294,17 @@ export class BattleDamageNumbers {
     return (globalThis.crypto.getRandomValues(this.randomWord)[0]! / 2 ** 32 - 0.5) * 40;
   }
 
+  /** 二連矢後段沿用原浮字。視覺變動由顯示層亂數決定。 */
+  addEcho(series: DamageNumberSeries, targetId: number, elapsedMs: number): void {
+    const number = this.pendingByCast.get(series)?.get(targetId);
+    const pending = number?.pending;
+    if (!this.preferences.damageNumbers || !number || !pending || pending.lastHit <= 0) return;
+    const random = globalThis.crypto.getRandomValues(this.randomWord)[0]! / 2 ** 32;
+    const amount = Math.max(1, Math.round(pending.lastHit * (0.9 + random * 0.2)));
+    pending.finishAtMs = Math.max(pending.finishAtMs, elapsedMs);
+    this.advanceTotal(number, pending, amount);
+  }
+
   /** 原作沿用同一個浮字的錨點與水平速度，命中時立即更新數字。 */
   private addToTotal(
     event: Extract<NumberEvent, { type: 'damage' }>, series: DamageNumberSeries, targetId: number,
@@ -300,21 +314,17 @@ export class BattleDamageNumbers {
     const existing = targets?.get(targetId);
     if (existing?.pending) {
       const pending = existing.pending;
-      if (pending.released && pending.hits === 1 && this.criticalOnOverlay) {
-        this.batches?.remove(existing.sprite);
-        existing.sprite.removeFromParent();
-      }
-      pending.amount += event.amount;
-      pending.hits++;
+      pending.lastHit = event.amount;
+      pending.color = color;
+      pending.elementMult = event.numberElementMult ?? 1;
       pending.critical ||= critical;
-      pending.finishAtMs = event.numberFinishedAtMs ?? Math.max(pending.finishAtMs, elapsedMs);
-      pending.released = false;
-      existing.ageMs = Math.min(existing.ageMs, 150);
-      existing.bump = 1.35;
-      this.paintTotal(existing, pending, color, event.numberElementMult);
+      pending.finishAtMs = event.numberFinishedAtMs !== undefined && !series.echoesOnDeadTarget
+        ? event.numberFinishedAtMs : Math.max(pending.finishAtMs, elapsedMs);
+      this.advanceTotal(existing, pending, event.amount);
       return true;
     }
-    if (event.numberFinishedAtMs !== undefined || this.numbers.length >= NUMBER_LIMIT[this.preferences.fxQuality] - CRITICAL_RESERVED) {
+    if ((event.numberFinishedAtMs !== undefined && !series.echoesOnDeadTarget) ||
+        this.numbers.length >= NUMBER_LIMIT[this.preferences.fxQuality] - CRITICAL_RESERVED) {
       return false;
     }
     const surface = this.textures.acquireSurface(TOTAL_CANVAS_WIDTH, CRITICAL_CANVAS_HEIGHT);
@@ -322,7 +332,8 @@ export class BattleDamageNumbers {
     const sprite = this.sprites.acquire(surface.texture, 20);
     const pixelScale = critical ? CRITICAL_HEIGHT / CRITICAL_CANVAS_HEIGHT : NORMAL_PIXEL_SCALE;
     const pending: PendingDamageTotal = {
-      series, targetId, critical, amount: event.amount, hits: 1,
+      series, targetId, critical, amount: event.amount, hits: 1, lastHit: event.amount,
+      color, elementMult: event.numberElementMult ?? 1,
       finishAtMs: Math.max(series.endsAtMs, elapsedMs),
       column: Number.NaN, row: Number.NaN, layer: -1, offsetY: 0,
       screenX: 0, screenY: 0, screenScale: 0, drawnY: 0, stacked: false,
@@ -334,7 +345,7 @@ export class BattleDamageNumbers {
     };
     sprite.position.set(number.startX, number.groundY + START_LIFT, number.startZ);
     sprite.scale.set(number.width, number.height, 1);
-    this.paintTotal(number, pending, color, event.numberElementMult);
+    this.paintTotal(number, pending);
     if (!this.criticalOnOverlay) this.addWorldNumber(sprite);
     this.numbers.push(number);
     if (!targets) {
@@ -345,9 +356,23 @@ export class BattleDamageNumbers {
     return true;
   }
 
+  private advanceTotal(number: DamageNumber, pending: PendingDamageTotal, amount: number): void {
+    if (pending.released && pending.hits === 1 && this.criticalOnOverlay) {
+      this.batches?.remove(number.sprite);
+      number.sprite.removeFromParent();
+    }
+    pending.amount += amount;
+    pending.hits++;
+    pending.released = false;
+    number.ageMs = Math.min(number.ageMs, 150);
+    number.bump = 1.35;
+    this.paintTotal(number, pending);
+  }
+
   /** 依原作 setValue 更新色調與星爆，保留圖集自帶的描邊。 */
-  private paintTotal(number: DamageNumber, pending: PendingDamageTotal, color: string, elementMult = 1): void {
+  private paintTotal(number: DamageNumber, pending: PendingDamageTotal): void {
     const { context, texture } = number.surface!;
+    const { color, elementMult } = pending;
     const tint = pending.critical ? TOTAL_CRITICAL_COLOR
       : elementMult > 1 ? TOTAL_WEAK_COLOR : elementMult < 1 ? TOTAL_RESIST_COLOR : color;
     const amount = formatCompactNumber(pending.amount, this.preferences.numberDisplay);

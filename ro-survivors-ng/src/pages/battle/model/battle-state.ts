@@ -782,6 +782,7 @@ export interface MonsterGroundSprite {
 /** 同一次施放的傷害浮字標記。只供畫面以物件身分識別，時間以模擬時鐘為準。 */
 export interface DamageNumberSeries {
   readonly endsAtMs: number;
+  readonly echoesOnDeadTarget?: true;
 }
 
 /** 戰鬥模擬輸出給畫面與音效的單次事件。 */
@@ -807,6 +808,7 @@ export type BattleEvent =
       readonly status?: 'poison' | 'burn' | 'bleed';
       readonly part?: string;
     }
+  | { readonly type: 'damage_number_echo'; readonly series: DamageNumberSeries; readonly targetId: number }
   | { readonly type: 'player_avoid'; readonly blocked: boolean; readonly defId?: string }
   | { readonly type: 'multi_cast'; readonly count: 3 | 4 }
   | { readonly type: 'life_drain'; readonly amount: number }
@@ -1013,6 +1015,7 @@ export interface BattleState {
   readonly skillLevelAffixRules?: true;
   /** 本局讓原作 0 傷害技能不套用退回傷害。舊快照與舊重播省略。 */
   readonly zeroDamageSkillRules?: true;
+  readonly deadTargetMultiHitRules?: true;
   readonly phase: BattlePhase;
   readonly difficulty: DifficultyConfig;
   readonly autoPick?: boolean;
@@ -1132,6 +1135,7 @@ export interface BattleInitConfig {
   readonly affixLoadout?: import('@shared/lib/storage').LoadoutRecord;
   /** 舊續玩與舊重播指定 false，dmgBase 0 的技能沿用舊版 14 點基礎傷害。 */
   readonly zeroDamageSkillRules?: boolean;
+  readonly deadTargetMultiHitRules?: boolean;
   /** 新局預設在滿 HP 時保留肉。舊續玩與舊重播傳入 false。 */
   readonly meatPickupRules?: boolean;
   /** 舊有續玩快照要求保留原技能修飾規則。 */

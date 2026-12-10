@@ -2195,6 +2195,8 @@ export class BattleScene {
       if (event.type === 'damage' || event.type === 'heal') {
         if (isDirectMonsterHit(event)) this.mageVisuals.addImpact(event);
         this.damageNumbers.add(event, damageNumberColor(event), timestamp, state.wave?.elapsedMs ?? 0);
+      } else if (event.type === 'damage_number_echo') {
+        this.damageNumbers.addEcho(event.series, event.targetId, state.wave?.elapsedMs ?? 0);
       } else if (event.type === 'fx') {
         if (event.fx === 'fx_arrow_rain_circle' && event.durationMs) {
           this.castVisuals.addPersistent(event.x, event.y, event.radius, event.durationMs);

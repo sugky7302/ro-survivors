@@ -173,6 +173,7 @@ export function parseLocalTowerReplays(raw: string | null): readonly LocalTowerR
         ...(isLoadoutRecord(item['affixLoadout']) ? { affixLoadout: item['affixLoadout'] } : {}),
         ...(item['bossLootRules'] === 1 ? { bossLootRules: 1 } : {}),
         ...(item['zeroDamageSkillRules'] === 1 ? { zeroDamageSkillRules: 1 } : {}),
+        ...(item['deadTargetMultiHitRules'] === 1 ? { deadTargetMultiHitRules: 1 } : {}),
         ...(item['meatPickupRules'] === 1 ? { meatPickupRules: 1 } : {}),
         totalTicks,
         runs,

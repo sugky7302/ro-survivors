@@ -11,14 +11,14 @@ import { createMulberry32 } from './deterministic-rng';
 import { createRuntimeSkillSlot, executeActiveSkill, tickSkillSlot } from './skill-executor';
 
 /** 建立固定地形與亂數的戰鬥。停用關卡生成，以控制目標順序。 */
-function setup(skills: readonly BattleTestInitialSkill[] = [], seed = 237) {
+function setup(skills: readonly BattleTestInitialSkill[] = [], seed = 237, deadTargetMultiHitRules = true) {
   const character = createCharacter({
     name: 'Target priority', job: JobId.Mage, slot: 0, look: DEFAULT_CHARACTER_LOOK, stats: initialStats(),
   }, { id: 'target-priority', createdAt: 1, characters: [] });
   const sim = new DefaultBattleSimulator();
   const { player } = sim.init({
     character, stash: normalizeAccountStash({ inventory: [] }), stageId: 'prontera',
-    difficulty: DEFAULT_DIFFICULTY, isStory: true, seed, rng: createMulberry32(seed), testInitialSkills: skills,
+    difficulty: DEFAULT_DIFFICULTY, isStory: true, seed, deadTargetMultiHitRules, rng: createMulberry32(seed), testInitialSkills: skills,
     mapBounds: { width: 2400, height: 2400, spawnX: 1200, spawnY: 1200, isWalkable: () => true },
   });
   /** 以角色為基準放置指定優先層的靜止怪物。 */
@@ -85,8 +85,11 @@ describe('戰鬥自動鎖定', () => {
     expect(new Set(targets).size).toBe(count);
   });
 
-  it('火箭術發射備援遵守原落點範圍和施放射程', () => {
-    const { sim, host, spawn, player } = setup();
+  it.each([
+    { rules: false, dx: 300 },
+    { rules: true, dx: 270 },
+  ])('火箭術依版本保留發射備援，套用新規則 $rules', ({ rules, dx }) => {
+    const { sim, host, spawn, player } = setup([], 237, rules);
     const staleId = spawn(265, 0);
     const stale = host.findEnemyById?.(staleId)!;
     sim['monsters'].find((monster) => monster.id === staleId)!.dead = true;
@@ -95,18 +98,18 @@ describe('戰鬥自動鎖定', () => {
     spawn(386, 0, { tier: MonsterTier.Mvp });
     const emitFx = vi.spyOn(host, 'emitFx');
     expect(executeActiveSkill(createRuntimeSkillSlot('firebolt', false), host, undefined, stale)).toBe(true);
-    expect(emitFx).toHaveBeenCalledWith(player.x + 300, player.y, 40, 'fx_firebolt', expect.any(Number));
+    expect(emitFx).toHaveBeenCalledWith(player.x + dx, player.y, 40, 'fx_firebolt', expect.any(Number));
   });
 
-  it('雷擊術落地改選範圍內首領，保留原已鎖定的有效目標', () => {
-    const { sim, host, spawn } = setup();
+  it.each([true, false])('雷擊術保留有效目標，須改選時採用新規則 %s', (rules) => {
+    const { sim, host, spawn } = setup([], 237, rules);
     const staleId = spawn(170, 0);
     const queued: Array<() => void> = [];
     vi.spyOn(host, 'scheduleAction').mockImplementation((_delay, effect) => queued.push(effect));
     const damage = vi.spyOn(host, 'dealDirectDamage').mockImplementation(() => undefined);
     expect(executeActiveSkill(createRuntimeSkillSlot('lightning', false), host)).toBe(true);
     const boss = spawn(280, 0, { tier: MonsterTier.Mvp });
-    spawn(175, 0, { elite: true });
+    const nearest = spawn(175, 0, { elite: true });
     queued.shift()?.();
     expect(damage).toHaveBeenLastCalledWith(expect.objectContaining({ targetId: staleId }));
 
@@ -114,7 +117,7 @@ describe('戰鬥自動鎖定', () => {
     expect(executeActiveSkill(createRuntimeSkillSlot('lightning', false), host, undefined, stale)).toBe(true);
     sim['monsters'].find((monster) => monster.id === staleId)!.dead = true;
     queued.shift()?.();
-    expect(damage).toHaveBeenLastCalledWith(expect.objectContaining({ targetId: boss }));
+    expect(damage).toHaveBeenLastCalledWith(expect.objectContaining({ targetId: rules ? nearest : boss }));
   });
 
   it('只有射程外首領時不開始詠唱', () => {
