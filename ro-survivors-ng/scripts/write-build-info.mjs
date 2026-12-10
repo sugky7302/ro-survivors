@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * 在 build / start / test 前產生 src/app/build-info.generated.ts，
- * 寫入重寫版 SemVer 與短 SHA。歷史不完整時沿用最近一份已發布公告。
+ * 在 build / start / test 前產生應用程式與本機試玩版的版本資訊。
+ * 歷史不完整時沿用最近一份已發布公告。
  */
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -45,4 +45,5 @@ const content = [
 
 fs.mkdirSync(path.dirname(outPath), { recursive: true });
 fs.writeFileSync(outPath, content, 'utf8');
+fs.writeFileSync(path.join(rootDir, 'public/build-info.json'), JSON.stringify({ commit }) + '\n', 'utf8');
 console.log(`[build-info] 已寫入 ${path.relative(rootDir, outPath)}（v${version} · ${commit}）`);

@@ -10,6 +10,7 @@ from http import HTTPStatus
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import mimetypes
 from pathlib import Path
+import re
 import socket
 import sys
 from urllib.parse import unquote, urlsplit
@@ -18,6 +19,7 @@ from urllib.parse import unquote, urlsplit
 HOST = "127.0.0.1"
 DEFAULT_PORT = 4173
 SPA_ROUTES = frozenset({"town", "battle", "characters", "talents", "credits", "legal"})
+HASHED_BUNDLE = re.compile(r"(?:main|styles|chunk|polyfills)-[A-Za-z0-9_-]{8}\.(?:js|css)")
 
 # 補齊常見前端與遊戲素材的 MIME 型別，避免跨平台環境遺漏。
 EXTRA_MIME_TYPES = {
@@ -67,10 +69,11 @@ class QaRequestHandler(SimpleHTTPRequestHandler):
         self.request.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
         super().setup()
 
-    def end_headers(self) -> None:
+    def end_headers(self, cache_control: str = "no-store") -> None:
+        """套用共用安全標頭，預設要求每次向伺服器取得資源。"""
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
-        self.send_header("Cache-Control", "no-store")
+        self.send_header("Cache-Control", cache_control)
         super().end_headers()
 
     def do_GET(self) -> None:
@@ -80,6 +83,7 @@ class QaRequestHandler(SimpleHTTPRequestHandler):
         self._serve(head_only=True)
 
     def _serve(self, head_only: bool) -> None:
+        """提供檔案內容。只有名稱含內容雜湊的建置程式與樣式使用長快取。"""
         raw_path = urlsplit(self.path).path
         clean_path = unquote(raw_path)
 
@@ -93,7 +97,9 @@ class QaRequestHandler(SimpleHTTPRequestHandler):
         self.send_response(HTTPStatus.OK)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(data)))
-        self.end_headers()
+        is_hashed_bundle = target.parent == self.build_dir and HASHED_BUNDLE.fullmatch(target.name)
+        cache_control = "public, max-age=31536000, immutable" if is_hashed_bundle else "no-store"
+        self.end_headers(cache_control)
         if not head_only:
             self.wfile.write(data)
 

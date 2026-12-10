@@ -14,7 +14,9 @@ const onlineModules = /^(?:@angular\/common\/http|axios|socket\.io-client|ws|ky|
 const localFetches = new Map([
   // 與目前文件同源的 PWA 應用程式殼。
   ['src/shared/lib/i18n/locale-catalog-loader.ts', ['fetch(url)']],
-  ['src/shared/lib/pwa/worker-channel.ts', ['view.fetch(newURL("index.html",base))', 'view.fetch(url)']],
+  ['src/shared/lib/pwa/worker-channel.ts', [
+    'view.fetch(newURL("index.html",base))', 'view.fetch(url)', 'view.fetch(newURL("build-info.json",base))',
+  ]],
   // 素材索引、特效與音效載入器。
   ['src/shared/lib/assets/manifest-loader.ts', ['fetch(input)']],
   ['src/shared/lib/assets/str-animation.ts', ['fetch(input)']],

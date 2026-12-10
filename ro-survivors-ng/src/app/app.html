@@ -1,6 +1,10 @@
 <router-outlet />
 <ro-overlay-host />
 
+@if (pwa.previewUpdatePending()) {
+  <p class="pwa-preview-notice" role="status">{{ 'global.previewUpdatePending' | translate }}</p>
+}
+
 @if (pwa.available()) {
   <ro-window class="pwa-update" role="region" [attr.aria-label]="'global.newVersion' | translate"
     [windowTitle]="'global.newVersion' | translate">

@@ -4,6 +4,7 @@
   "newVersion": "New version",
   "reload": "Reload",
   "updateDescription": "There is a new version of the game. Reload the page to get it: it downloads on the title screen and you jump back in.",
+  "previewUpdatePending": "A new version is ready. The game will update when you leave battle.",
   "backup": {
     "reauthorize": "Re-enable automatic backup"
   },

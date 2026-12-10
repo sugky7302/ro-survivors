@@ -4,6 +4,7 @@
   "newVersion": "Nova versão",
   "reload": "Recarregar",
   "updateDescription": "Há uma versão nova do jogo. Recarregue a página para atualizar: ela é baixada na tela inicial e você entra de novo.",
+  "previewUpdatePending": "Uma nova versão está pronta. O jogo será atualizado ao sair do combate.",
   "backup": {
     "reauthorize": "Reativar a cópia automática"
   },

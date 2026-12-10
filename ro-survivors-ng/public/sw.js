@@ -1,4 +1,5 @@
 const scope = new URL(self.registration.scope);
+const localPreview = ['localhost', '127.0.0.1', '[::1]'].includes(scope.hostname);
 const version = new URL(self.location.href).searchParams.get('v') ?? 'local';
 const namespace = 'ro-' + encodeURIComponent(scope.pathname);
 const shellName = namespace + '-shell-' + version;
@@ -16,6 +17,35 @@ const appRoute = /^(?:characters|town|battle|talents|credits|legal)?\/?$/;
 let warming;
 
 const urlInScope = (url) => url.origin === scope.origin && url.pathname.startsWith(scope.pathname);
+
+/** 判斷分頁是否正在此遊戲範圍的戰鬥路由。 */
+function isBattleClient(url) {
+  return urlInScope(url) && /^battle(?:\/|$)/.test(url.pathname.slice(scope.pathname.length));
+}
+
+/** 等待舊版戰鬥離開，讓舊 worker 持續提供該局所需的建置檔案。 */
+async function skipRetirementWaitingWhenSafe() {
+  const clients = await self.clients.matchAll({ includeUncontrolled: true });
+  if (clients.some((client) => isBattleClient(new URL(client.url)))) return false;
+  await self.skipWaiting();
+  return true;
+}
+
+/** 清除本機舊版快取並讓安全畫面重新載入伺服器上的遊戲。 */
+async function retireLocalWorker() {
+  await self.registration.unregister();
+  await Promise.all((await caches.keys())
+    .filter((name) => name === namespace + '-fonts'
+      || name.startsWith(namespace + '-shell-') || name.startsWith(namespace + '-assets-'))
+    .map((name) => caches.delete(name)));
+  const clients = await self.clients.matchAll();
+  await Promise.allSettled(clients.map((client) => {
+    const url = new URL(client.url);
+    if (urlInScope(url) && appRoute.test(url.pathname.slice(scope.pathname.length)) && !isBattleClient(url)) {
+      return client.navigate(client.url);
+    }
+  }));
+}
 
 async function report(progress) {
   const clients = await self.clients.matchAll({ includeUncontrolled: true });
@@ -82,6 +112,10 @@ async function precache() {
 }
 
 self.addEventListener('install', (event) => {
+  if (localPreview) {
+    event.waitUntil(skipRetirementWaitingWhenSafe());
+    return;
+  }
   event.waitUntil(precache().catch(async (error) => {
     await caches.delete(shellName);
     throw error;
@@ -89,6 +123,10 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('activate', (event) => event.waitUntil((async () => {
+  if (localPreview) {
+    await retireLocalWorker();
+    return;
+  }
   // Carry forward assets already downloaded by the player.
   const assets = await caches.open(assetsName);
   for (const name of await caches.keys()) {
@@ -146,13 +184,18 @@ async function warm(urls, signal) {
 self.addEventListener('message', (event) => {
   if (!event.source?.url || !urlInScope(new URL(event.source.url))) return;
   const data = event.data;
+  if (localPreview) {
+    if (data === 'skip-waiting') {
+      event.waitUntil((async () => {
+        if (!await skipRetirementWaitingWhenSafe()) event.source.postMessage({ t: 'sw-update-blocked' });
+      })());
+    }
+    return;
+  }
   if (data === 'skip-waiting') {
     event.waitUntil((async () => {
       const clients = await self.clients.matchAll({ includeUncontrolled: true });
-      const battleOpen = clients.some((client) => {
-        const url = new URL(client.url);
-        return urlInScope(url) && /^battle(?:\/|$)/.test(url.pathname.slice(scope.pathname.length));
-      });
+      const battleOpen = clients.some((client) => isBattleClient(new URL(client.url)));
       if (battleOpen) event.source.postMessage({ t: 'sw-update-blocked' });
       else await self.skipWaiting();
     })());
@@ -204,6 +247,7 @@ async function showcaseFetch(url, range) {
 }
 
 self.addEventListener('fetch', (event) => {
+  if (localPreview) return;
   const request = event.request;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);

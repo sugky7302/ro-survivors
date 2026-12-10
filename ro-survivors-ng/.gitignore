@@ -44,3 +44,4 @@ __screenshots__/
 Thumbs.db
 /dist-*
 /src/app/build-info.generated.ts
+/public/build-info.json
