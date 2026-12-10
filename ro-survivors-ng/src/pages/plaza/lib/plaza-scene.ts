@@ -97,7 +97,8 @@ export class PlazaScene {
   private readonly world: WorldRenderer;
   private terrain: TerrainRenderer | null = null;
   private readonly playerAnimation = new PaperdollAnimationClock();
-  private readonly playerLayers: SpriteBillboard[] = [];
+  // 遮擋順序會隨方向改變。以部位保存貼圖，避免轉向時兩個圖層互相重傳圖集。
+  private readonly playerLayers = new Map<string, SpriteBillboard>();
   private readonly petBillboard = new SpriteBillboard(document.createElement('canvas'));
   private readonly petAnimation = new PaperdollAnimationClock();
   private readonly petPatrol = new PlazaPetPatrol();
@@ -314,21 +315,21 @@ export class PlazaScene {
       pose.moving ? PAPERDOLL_WALK_CYCLE_MS : undefined);
     const layers = composePaperdollLayers(body, head, equipment, action, pose.direction, tick,
       falcon ? { asset: falcon, elapsedMs: this.reducedMotion?.matches ? 0 : now } : undefined);
+    for (const billboard of this.playerLayers.values()) billboard.object3d.visible = false;
     for (let i = 0; i < layers.length; i++) {
-      const { asset, entry, dx, dy } = layers[i];
+      const { role, asset, entry, dx, dy } = layers[i];
       const frame = paperdollFrameRect(asset.data.frames[entry[0]], dx, dy);
-      let billboard = this.playerLayers[i];
+      let billboard = this.playerLayers.get(role);
       if (!billboard) {
         billboard = new SpriteBillboard(document.createElement('canvas'), 1);
         this.world.sceneRef.add(billboard.object3d);
-        this.playerLayers[i] = billboard;
+        this.playerLayers.set(role, billboard);
       }
       billboard.object3d.renderOrder = 3 + i;
-      billboard.object3d.name = layers[i]!.role;
+      billboard.object3d.name = role;
       this.applyFrame(billboard, asset, frame);
       placePaperdollBillboard(billboard.object3d, this.world.cameraRef, player.x, ground, player.y, i);
     }
-    for (const billboard of this.playerLayers.slice(layers.length)) billboard.object3d.visible = false;
   }
 
   /** 依寵物自己的位置與動作擺放貼圖，並將朝向投影至鏡頭。 */
@@ -359,7 +360,7 @@ export class PlazaScene {
     if (this.disposed) return;
     this.disposed = true;
     for (const billboard of this.npcBillboards.values()) billboard.dispose();
-    for (const billboard of this.playerLayers) billboard.dispose();
+    for (const billboard of this.playerLayers.values()) billboard.dispose();
     this.petBillboard.dispose();
     this.terrain?.dispose();
     this.world.dispose();

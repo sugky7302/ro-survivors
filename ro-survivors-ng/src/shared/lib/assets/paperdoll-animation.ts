@@ -24,24 +24,34 @@ export function paperdollAnimationFrame(
   return loop ? frame % count : Math.min(frame, count - 1);
 }
 
-/** 判斷指定方向的攻擊或施法是否只用同一張身體影格與錨點。 */
-export function isFixedPaperdollCombatPose(data: SpriteData, action: string, direction: number): boolean {
-  if (!['attack', 'attack2', 'attack3', 'cast'].includes(action)) return false;
+/** 判斷紙娃娃動作是否為普攻或施法。 */
+export function isPaperdollCombatAction(action: string): boolean {
+  return action === 'attack' || action === 'attack2' || action === 'attack3' || action === 'cast';
+}
+
+/** 當指定方向至少有兩個可見且不同的身體姿勢時，才可播放戰鬥動作。 */
+export function hasPaperdollCombatMotion(data: SpriteData, action: string, direction: number): boolean {
   const dirs = data.actions[action]?.dirs;
   if (!dirs?.length) return false;
 
-  const directionIndex = ((direction % dirs.length) + dirs.length) % dirs.length;
-  const sequence = dirs[directionIndex];
-  const first = sequence?.[0];
-  if (first === undefined) return false;
-
-  const [frame, anchorX = 0, anchorY = 0] = typeof first === 'number' ? [first] : first;
-  if (frame < 0 || !data.frames[frame]) return false;
-
-  return sequence.every((entry) => {
-    if (typeof entry === 'number') return entry === frame && anchorX === 0 && anchorY === 0;
-    return entry[0] === frame && (entry[1] ?? 0) === anchorX && (entry[2] ?? 0) === anchorY;
-  });
+  const dir = ((direction % dirs.length) + dirs.length) % dirs.length;
+  let firstFrame: number | undefined;
+  let firstX = 0;
+  let firstY = 0;
+  for (const entry of dirs[dir] ?? []) {
+    const frame = typeof entry === 'number' ? entry : entry[0];
+    if (!data.frames[frame]) continue;
+    const x = typeof entry === 'number' ? 0 : entry[1] ?? 0;
+    const y = typeof entry === 'number' ? 0 : entry[2] ?? 0;
+    if (firstFrame === undefined) {
+      firstFrame = frame;
+      firstX = x;
+      firstY = y;
+    } else if (frame !== firstFrame || x !== firstX || y !== firstY) {
+      return true;
+    }
+  }
+  return false;
 }
 
 /** soul_linker yl / eN 將世界向量換回鏡頭座標，再查八方向圖集。 */

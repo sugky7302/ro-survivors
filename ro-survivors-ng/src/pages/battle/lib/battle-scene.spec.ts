@@ -149,7 +149,7 @@ describe('battle-scene 純規則', () => {
     expect(battlePlayerAction({ dead: false, attackAnimMs: 0, castAnimMs: 0, moving: false }, withWeapon)).toBe('ready');
   });
 
-  it('個人服裝在固定的攻擊或施法姿勢期間移動時，維持走路動畫', () => {
+  it('個人服裝缺少攻擊或施法影格時維持走路或備戰，保留可播放的戰鬥動作', () => {
     const body: SpriteAsset = {
       image: {} as HTMLCanvasElement,
       data: {
@@ -169,7 +169,9 @@ describe('battle-scene 純規則', () => {
     expect(battlePlayerAction(moving, undefined, { body: outfit, direction: 0 })).toBe('walk');
     expect(battlePlayerAction({ ...moving, attackAnimMs: 0 }, undefined,
       { body: outfit, direction: 0, activeAction: 'cast' })).toBe('walk');
-    expect(battlePlayerAction(idle, undefined, { body: outfit, direction: 0, activeAction: 'cast' })).toBe('cast');
+    expect(battlePlayerAction(idle, undefined, { body: outfit, direction: 0, activeAction: 'cast' })).toBe('idle');
+    expect(battlePlayerAction(idle, { weapon: body, headgear: [] },
+      { body: outfit, direction: 0, activeAction: 'attack3' })).toBe('ready');
     expect(battlePlayerAction(moving, undefined, { body: outfit, direction: 0, activeAction: 'attack2' })).toBe('attack2');
     expect(battlePlayerAction(moving, undefined, { body, direction: 0 })).toBe('attack');
   });

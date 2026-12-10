@@ -5,7 +5,7 @@
  */
 import { DEFAULT_ASSET_BASE } from './asset-url';
 import type { AssetManifest, CharacterGender, PersonalCosmeticSelection } from './manifest.types';
-import { isFixedPaperdollCombatPose } from './paperdoll-animation';
+import { isPaperdollCombatAction } from './paperdoll-animation';
 import { personalCosmeticPart } from './personal-appearance';
 import {
   loadSpriteAsset,
@@ -229,10 +229,10 @@ export function composePaperdollLayers(
     const sharesRearFrame = adjacentRear !== undefined &&
       getSpriteFrameEntry(body.data, action, adjacentRear, frame)?.[0] === bodyEntry[0];
     const showOverBody = sharesRearFrame || (normalizedDir >= 3 && normalizedDir <= 5);
-    // 固定的服裝姿勢沒有可配對的揮擊影格，背飾沿用該動作的起始位置。
-    const fixedPose = body.personalOutfit && frame !== 0 && isFixedPaperdollCombatPose(body.data, action, direction);
-    const robeFrame = fixedPose ? 0 : frame;
-    appendLayer('robe', equipment.robe, true, showOverBody ? 2.5 : 1.75, action, robeFrame);
+    // 背飾沿用戰鬥動作的起始姿勢，再依目前身體錨點擺放，避免俯身時甩到頭後。
+    const anchored = frame !== 0 && isPaperdollCombatAction(action) &&
+      getSpriteFrameEntry(equipment.robe.data, action, direction, 0);
+    appendLayer('robe', equipment.robe, true, showOverBody ? 2.5 : 1.75, action, anchored ? 0 : frame);
   }
   appendLayer('head', head, true, 3);
   for (const [index, headgearAsset] of (equipment?.headgear ?? []).entries()) {

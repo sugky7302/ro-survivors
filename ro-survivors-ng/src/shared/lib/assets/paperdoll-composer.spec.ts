@@ -159,7 +159,7 @@ describe('assets/paperdoll-composer', () => {
     }
   });
 
-  it.each(['attack', 'attack2', 'attack3', 'cast'])('固定的 %s 身體姿勢不會播放不相符的背飾影格', (action) => {
+  it.each(['attack', 'attack2', 'attack3', 'cast'])('%s 時背飾保持起始姿勢並跟隨原造型或個人服裝的身體錨點', (action) => {
     const fixedBody = makeAsset(0, 0, {
       [action]: { delay: 100, dirs: [[[0, 5, -60], [0, 5, -60]]] },
     });
@@ -177,8 +177,13 @@ describe('assets/paperdoll-composer', () => {
         { role: 'body', entry: [0, 5, -60] },
         { role: 'weapon', entry: [1, 21, -41] },
       ]);
-    expect(composePaperdollLayers({ ...movingBody, personalOutfit: true }, undefined, equipment, action, 0, 1)[0])
-      .toMatchObject({ role: 'robe', entry: [1, 21, -41], dx: 0, dy: 0 });
+    for (const body of [movingBody, { ...movingBody, personalOutfit: true }]) {
+      expect(composePaperdollLayers(body, undefined, equipment, action, 0, 1)).toMatchObject([
+        { role: 'robe', entry: [0, 4, -58], dx: 17, dy: 17 },
+        { role: 'body', entry: [1, 21, -41] },
+        { role: 'weapon', entry: [1, 21, -41] },
+      ]);
+    }
   });
 
   it('合成圖層時正確計算頭部錨點偏移並依方向排序盾牌與手推車', () => {

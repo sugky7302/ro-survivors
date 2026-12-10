@@ -24,7 +24,7 @@ import {
   PAPERDOLL_WALK_CYCLE_MS,
   PaperdollAnimationClock,
   composePaperdollLayers,
-  isFixedPaperdollCombatPose,
+  hasPaperdollCombatMotion,
   paperdollAnimationFrame,
   paperdollDirection,
   getSpriteFrameEntry,
@@ -306,7 +306,7 @@ export function battlePlayerDirection(
   return paperdollDirection(moves ? player.vx : player.facingX, moves ? player.vy : player.facingY, yaw);
 }
 
-/** 依戰鬥狀態決定角色動作。個人服裝只有固定的戰鬥姿勢時，移動期間使用走路影格。 */
+/** 依戰鬥狀態決定角色動作。個人服裝缺少動態影格時，維持走路或備戰。 */
 export function battlePlayerAction(
   player: Pick<BattlePlayerState, 'dead' | 'attackAnimMs' | 'castAnimMs' | 'moving'>,
   equipment?: PaperdollEquipmentAssets,
@@ -315,8 +315,8 @@ export function battlePlayerAction(
   if (player.dead) return 'dead';
   const combatAction = pose?.activeAction ?? (player.attackAnimMs > 0
     ? selectEquipmentAttackAction(equipment) : player.castAnimMs > 0 ? 'cast' : undefined);
-  if (combatAction && !(player.moving && pose?.body.personalOutfit &&
-    isFixedPaperdollCombatPose(pose.body.data, combatAction, pose.direction))) return combatAction;
+  if (combatAction && (!pose?.body.personalOutfit ||
+    hasPaperdollCombatMotion(pose.body.data, combatAction, pose.direction))) return combatAction;
   if (player.moving) return 'walk';
   return equipment?.weapon || equipment?.shield ? 'ready' : 'idle';
 }
@@ -530,7 +530,8 @@ export class BattleScene {
   private playerPose?: { action: string; until: number };
   private previousAttackMs = 0;
   private previousCastMs = 0;
-  private readonly playerLayers: SpriteBillboard[] = [];
+  // 遮擋順序會隨方向改變。以部位保存貼圖，避免轉向時兩個圖層互相重傳圖集。
+  private readonly playerLayers = new Map<string, SpriteBillboard>();
   private readonly petBillboard = new SpriteBillboard(document.createElement('canvas'));
   private appearance: BattlePlayerAppearance | null = null;
   private lookKey = '';
@@ -1160,7 +1161,7 @@ export class BattleScene {
       marker.geometry.dispose();
       marker.material.dispose();
     }
-    for (const billboard of this.playerLayers) billboard.dispose();
+    for (const billboard of this.playerLayers.values()) billboard.dispose();
     this.petBillboard.dispose();
     this.falconFlights?.clear();
     for (const { billboard, aura } of this.monsterBillboards.values()) {
@@ -1260,18 +1261,19 @@ export class BattleScene {
     );
 
     const opacity = !player.dead && (state.wave?.elapsedMs ?? 0) < this.playerCloakUntilMs ? 0.35 : 1;
+    for (const billboard of this.playerLayers.values()) billboard.object3d.visible = false;
     for (let i = 0; i < layers.length; i++) {
-      const { asset, entry, dx, dy } = layers[i]!;
+      const { role, asset, entry, dx, dy } = layers[i]!;
       const frameData = asset.data.frames[entry[0]];
       if (!frameData) continue;
-      let billboard = this.playerLayers[i];
+      let billboard = this.playerLayers.get(role);
       if (!billboard) {
         billboard = new SpriteBillboard(document.createElement('canvas'), 1);
         this.world.sceneRef.add(billboard.object3d);
-        this.playerLayers[i] = billboard;
+        this.playerLayers.set(role, billboard);
       }
       billboard.object3d.renderOrder = 3 + i;
-      billboard.object3d.name = layers[i]!.role;
+      billboard.object3d.name = role;
       billboard.setTexture(asset.image);
       billboard.setFrame(paperdollFrameRect(frameData, dx, dy));
       placePaperdollBillboard(billboard.object3d, this.world.cameraRef, player.x, ground, player.y, i);
@@ -1282,9 +1284,6 @@ export class BattleScene {
       const material = billboard.object3d.material as THREE.MeshBasicMaterial;
       material.color.setHex(pose.tint);
       material.opacity = opacity;
-    }
-    for (const billboard of this.playerLayers.slice(layers.length)) {
-      billboard.object3d.visible = false;
     }
 
     this.petBillboard.object3d.visible = false;

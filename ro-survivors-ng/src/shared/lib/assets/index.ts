@@ -87,7 +87,7 @@ export {
 
 export {
   PAPERDOLL_CAST_CYCLE_MS, PAPERDOLL_WALK_CYCLE_MS, PaperdollAnimationClock,
-  isFixedPaperdollCombatPose, paperdollAnimationFrame, paperdollDirection,
+  hasPaperdollCombatMotion, paperdollAnimationFrame, paperdollDirection,
 } from './paperdoll-animation';
 
 export {
