@@ -92,7 +92,9 @@ import {
 } from '../model/character-panel.rules';
 import type { CharacterPanelChangeEvent, CharacterPanelTab } from '../model/character-panel.types';
 import { gearCardSlots } from '../model/card-panel-details';
+import { canManageGearSockets } from '../model/gear-socket.rules';
 import { CardSocketPanelComponent } from './card-socket-panel.component';
+import { GearSocketPanelComponent } from './gear-socket-panel.component';
 import { CardsTabComponent } from './cards-tab.component';
 import { EquipTabComponent } from './equip-tab.component';
 import { InvTabComponent } from './inv-tab.component';
@@ -114,6 +116,7 @@ import { TalentsTabComponent } from './talents-tab.component';
     InvTabComponent,
     CardsTabComponent,
     CardSocketPanelComponent,
+    GearSocketPanelComponent,
     StatsTabComponent,
     TalentsTabComponent,
     LoadoutPresetsDialogComponent,
@@ -183,10 +186,12 @@ import { TalentsTabComponent } from './talents-tab.component';
               [wornCosmetics]="effectiveWorn()"
               (equipItem)="onEquipToSlot($event.uid, $event.slotId)"
               (unequipSlot)="onUnequipSlot($event)"
+              (selectedSlotChanged)="resetSocketPanel()"
               (stripAll)="onStripAll()"
               (stripEquippedCards)="onStripEquippedCards($event)"
               (readGear)="onReadGear($event)"
               (openSocketCards)="openSocketPanel($event)"
+              (openGearSockets)="openGearSocketPanel($event)"
             />
           }
           @case ('inv') {
@@ -200,6 +205,7 @@ import { TalentsTabComponent } from './talents-tab.component';
               (toggleProtect)="onToggleProtect($event.uid, $event.safe)"
               (stripCards)="onStripCardsFromGear($event)"
               (openSocketCards)="openSocketPanel($event)"
+              (openGearSockets)="openGearSocketPanel($event)"
               (sellItem)="onSellItem($event)"
               (discardItem)="onDiscardItem($event)"
               (converted)="stateChanged.emit($event)"
@@ -249,14 +255,22 @@ import { TalentsTabComponent } from './talents-tab.component';
 
       <ng-template #socketPanel>
         @if (socketGear(); as gear) {
-          <ro-card-socket-panel
-            [gear]="gear"
-            [stock]="stash().cards"
-            [job]="character().job"
-            (inserted)="onSocketCard(gear.uid, $event.slotIndex, $event.cardId)"
-            (removed)="onUnsocketCard(gear.uid, $event)"
-            (closed)="closeSocketPanel()"
-          />
+          @if (usingGearSocketPanel()) {
+            @for (target of [gear]; track target.uid) {
+              <ro-gear-socket-panel [gear]="target" [character]="character()" [stash]="stash()"
+                [otherCharacters]="otherCharacters()" (stateChanged)="stateChanged.emit($event)"
+                (closed)="closeSocketPanel()" />
+            }
+          } @else {
+            <ro-card-socket-panel
+              [gear]="gear"
+              [stock]="stash().cards"
+              [job]="character().job"
+              (inserted)="onSocketCard(gear.uid, $event.slotIndex, $event.cardId)"
+              (removed)="onUnsocketCard(gear.uid, $event)"
+              (closed)="closeSocketPanel()"
+            />
+          }
         }
       </ng-template>
 
@@ -323,6 +337,8 @@ export class CharacterPanelComponent {
   readonly closed = output<void>();
 
   private readonly socketTargetUid = signal<string | null>(null);
+  private readonly openGearSockets = signal(false);
+  protected readonly usingGearSocketPanel = this.openGearSockets.asReadonly();
   protected readonly socketGear = computed(() => {
     const uid = this.socketTargetUid();
     return uid ? this.stash().inventory.find((gear) => gear.uid === uid) : undefined;
@@ -388,11 +404,11 @@ export class CharacterPanelComponent {
     ];
   });
 
-  /** 優先關閉配裝視窗或插卡面板，再由外層對話框處理角色視窗的 Escape。 */
+  /** 優先關閉配裝視窗或插卡面板，再由外層對話框處理角色視窗的 Escape。原生確認視窗自行處理 Escape。 */
   onNestedEscape(event: Event): void {
     if (event.defaultPrevented || this.overlay.activeDialog()) return;
     if (event instanceof KeyboardEvent && event.repeat) return;
-    if (event.target instanceof Element && event.target.closest('.conversion-dialog[open]')) return;
+    if (event.target instanceof Element && event.target.closest('.conversion-dialog[open], .socket-confirmation[open]')) return;
     if (this.presetsOpen()) {
       event.preventDefault();
       this.presetsOpen.set(false);
@@ -406,31 +422,53 @@ export class CharacterPanelComponent {
 
   /** 切換分頁時結束目前分頁的插卡操作。 */
   onTabChange(tabId: string): void {
-    if (tabId !== this.activeTab()) this.socketTargetUid.set(null);
+    if (tabId !== this.activeTab()) this.resetSocketPanel();
     this.activeTab.set(tabId as CharacterPanelTab);
   }
 
   /** 標記裝備已閱。背包選取新裝備時回到一般詳情。 */
   onReadGear(uid: string): void {
-    if (this.activeTab() === 'inv' && uid !== this.socketTargetUid()) this.socketTargetUid.set(null);
+    if (this.activeTab() === 'inv' && uid !== this.socketTargetUid()) this.resetSocketPanel();
     const character = this.character();
     const stash = markEquipmentRead(this.stash(), uid, character.id);
     if (stash !== this.stash()) this.stateChanged.emit({ character, stash });
   }
 
-  /** 從目前分頁在原詳情的位置開啟插卡面板。 */
-  protected openSocketPanel(gearUid: string): void {
-    this.socketTargetUid.set(gearUid);
+  /** 從目前分頁開啟插卡。新制裝備使用完整的鑲嵌面板。 */
+  protected openSocketPanel(uid: string): void {
+    const gear = this.stash().inventory.find((item) => item.uid === uid);
+    if (!gear) return;
+    if (gear.forge !== undefined) {
+      this.openGearSocketPanel(uid);
+      return;
+    }
+    this.openGearSockets.set(false);
+    this.socketTargetUid.set(uid);
   }
 
-  /** 回到一般詳情，並將焦點交還給原裝備的插卡入口。 */
+  /** 只允許編輯目前角色可調整的已開孔裝備。 */
+  protected openGearSocketPanel(uid: string): void {
+    const gear = this.stash().inventory.find((item) => item.uid === uid);
+    if (!gear || !canManageGearSockets(gear, this.character().id, this.otherCharacters())) return;
+    this.openGearSockets.set(true);
+    this.socketTargetUid.set(uid);
+  }
+
+  /** 切換頁籤或裝備欄位時，清除原先開啟的鑲嵌面板。 */
+  protected resetSocketPanel(): void {
+    this.socketTargetUid.set(null);
+    this.openGearSockets.set(false);
+  }
+
+  /** 回到一般詳情，並將焦點交還給該裝備的原操作入口。 */
   protected closeSocketPanel(): void {
     const uid = this.socketTargetUid();
-    this.socketTargetUid.set(null);
+    const attr = this.openGearSockets() && this.activeTab() !== 'cards'
+      ? 'data-open-gear-socket' : 'data-open-card-socket';
+    this.resetSocketPanel();
     afterNextRender(() => {
-      const openers = this.host.nativeElement.querySelectorAll<HTMLButtonElement>('[data-open-card-socket]');
-      const opener = Array.from(openers).find((button) => button.getAttribute('data-open-card-socket') === uid);
-      opener?.focus();
+      const openers = this.host.nativeElement.querySelectorAll<HTMLButtonElement>(`[${attr}]`);
+      Array.from(openers).find((button) => button.getAttribute(attr) === uid)?.focus();
     }, { injector: this.injector });
   }
 

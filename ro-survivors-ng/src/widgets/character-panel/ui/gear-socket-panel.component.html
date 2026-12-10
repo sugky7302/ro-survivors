@@ -1,0 +1,168 @@
+<header class="socket-heading">
+  <ro-gear-icon [itemId]="gear().itemId" [quality]="gear().quality" />
+  <h2 #heading tabindex="-1" class="quality-name" [attr.data-quality]="gear().quality ?? 0">{{ gearName() }}</h2>
+  <button type="button" roButton size="small" (click)="closed.emit()">{{ 'card.panel.done' | translate }}</button>
+</header>
+@if (selectedGear(); as gear) {
+  <h3 class="work-heading">{{ 'npc.jeweler.layout.holes' | translate }}</h3>
+  @if (gear.forge !== undefined) {
+    <div class="jw-hole-grid" data-forge-holes>
+      @for (hole of forgeHoles(gear); track hole.id) {
+        <button type="button" class="jw-hole" [attr.data-forge-hole]="hole.id"
+          [class.current]="forgeHole()?.id === hole.id" [class.marked]="isMarked(hole.id)"
+          [attr.aria-pressed]="hole.value === null ? forgeHole()?.id === hole.id : isMarked(hole.id)"
+          (click)="chooseForgeHole(hole)">
+          <img [src]="holeIcon(hole.kind)" alt="" />
+          <strong>{{ ('equipment.sockets.' + hole.kind) | translate }} {{ hole.index + 1 }}</strong>
+          <span class="work-muted">{{ socketName(hole) }}</span>
+          @if (isMarked(hole.id)) {
+            <small>{{ 'npc.jeweler.layout.marked' | translate }}</small>
+          }
+        </button>
+      }
+    </div>
+
+    <h3 class="work-heading jw-stock-title">{{ 'equipment.sockets.insert' | translate }}</h3>
+    @let emptyHole = forgeHole();
+    <div class="jewel-list">
+      @for (entry of forgeChoices(); track entry.value) {
+        <button type="button" class="jewel-row" [attr.data-socket-item]="entry.value" (click)="emptyHole && insert(gear, emptyHole, entry.value)">
+          <span class="j-name">{{ entry.label }}
+            @if (entry.rune) { <small>{{ entry.rune | translate }}</small> }
+            @if (entry.preview) { <small>{{ entry.preview.nameKey | translate }}</small> }
+          </span>
+          <span class="j-qty">×{{ entry.count }}</span>
+        </button>
+      } @empty {
+        <div class="work-box jw-stock-empty">
+          <p [class.ro-shortage]="emptyHole?.value === null">
+            {{ (emptyHole?.value === null ? 'equipment.sockets.noCompatible' : 'npc.jeweler.layout.chooseEmpty') | translate }}
+          </p>
+        </div>
+      }
+    </div>
+
+    @if (matchedWord(); as word) {
+      <div class="forge-word" data-rune-word>
+        <strong class="quality-name" [attr.data-quality]="word.quality">
+          {{ word.nameKey | translate }}
+        </strong>
+        <small>{{ (activeWord()?.uid === gear.uid ? 'equipment.rune.active' : 'equipment.rune.inactive') | translate }}</small>
+        <div>{{ word.effectKey | translate }}</div>
+        @if (word.assignsSkill && activeWord()?.uid === gear.uid) {
+          @if (character().runeWordChoice?.skill; as skill) {
+            <small>{{ ('equipment.rune.' + (windSkills().includes(skill) ? 'waitSkill' : 'invalidSkill')) | translate:
+              { skill: skillName(skill) } }}</small>
+          } @else {
+            <small>{{ 'equipment.rune.chooseSkill' | translate }}</small>
+          }
+        }
+      </div>
+    }
+    <details class="work-disclosure">
+      <summary>{{ 'equipment.rune.possible' | translate }}</summary>
+      @for (entry of recipePreviews(); track entry.word.id) {
+        <p>
+          <strong>{{ entry.word.nameKey | translate }}</strong>
+          <span class="ro-shortage"> · {{ 'equipment.rune.missing' | translate: { runes: entry.missing.join(' → ') } }}</span>
+        </p>
+      } @empty {
+        <p class="work-muted">{{ 'npc.jeweler.layout.noRuneWord' | translate }}</p>
+      }
+    </details>
+    @if (equippedWords().length || character().runeWordChoice) {
+      <form (submit)="saveActivation($event)">
+        <fieldset>
+          <legend>{{ 'equipment.rune.activation' | translate }}</legend>
+          <label for="forge-word-choice">{{ 'equipment.rune.chooseWord' | translate }}</label>
+          <select id="forge-word-choice" name="rune-word" #wordChoice
+            (change)="selectActivation(wordChoice.value)">
+            <option value="" [selected]="!activationUid()">{{ 'equipment.rune.off' | translate }}</option>
+            @for (entry of equippedWords(); track entry.uid) {
+              <option [value]="entry.uid" [selected]="activationUid() === entry.uid">{{ entry.word.nameKey | translate }}</option>
+            }
+          </select>
+          @if (activationWord()?.word?.assignsSkill) {
+            <label for="forge-word-skill">{{ 'equipment.rune.chooseSkill' | translate }}</label>
+            <select id="forge-word-skill" name="rune-skill" required #skillChoice
+              (change)="assignSkill(skillChoice.value)">
+              <option value="" [selected]="!assignment()">{{ 'equipment.rune.chooseSkill' | translate }}</option>
+              @for (id of windSkills(); track id) {
+                <option [value]="id" [selected]="assignment() === id">{{ skillName(id) }}</option>
+              }
+            </select>
+          }
+          <button type="submit" roButton size="small" data-rune-activate>{{ 'equipment.rune.saveChoice' | translate }}</button>
+        </fieldset>
+      </form>
+    }
+  } @else {
+    <div class="jw-hole-grid">
+      @for (key of holesOf(gear); track $index) {
+        <button type="button" class="jw-hole" [class.current]="selectedHole() === $index"
+          [attr.aria-pressed]="selectedHole() === $index" (click)="selectedHole.set($index)">
+          <img src="assets/icons/jewel_o.png" alt="" />
+          <strong>{{ 'equipment.sockets.jewel' | translate }} {{ $index + 1 }}</strong>
+          @if (key) {
+            <span class="quality-name" [attr.data-quality]="jewelQuality(key)">{{ formatJewelLabel(key) }}</span>
+          } @else {
+            <span class="work-muted">{{ 'equipment.sockets.empty' | translate }}</span>
+          }
+        </button>
+      }
+    </div>
+    <h3 class="work-heading jw-stock-title">{{ 'equipment.sockets.insert' | translate }}</h3>
+    <div class="jewel-list">
+      @for (j of compatibleOwnedJewels(); track j.key) {
+        <button
+          type="button"
+          class="jewel-row"
+          (click)="changeLegacyJewel(gear.uid, j.key)"
+        >
+          <span class="dot" [style.background]="j.colorCss"></span>
+          <span class="j-name" [class]="'r' + j.parsed.quality">{{ j.label }}</span>
+          <span class="j-val">{{ j.valueText }}</span>
+          <span class="j-qty">×{{ j.count }}</span>
+        </button>
+      } @empty {
+        <div class="work-box jw-stock-empty">
+          <p class="ro-shortage">{{ 'equipment.sockets.noCompatible' | translate }}</p>
+        </div>
+      }
+    </div>
+  }
+  <div class="socket-actions">
+    @if (gear.forge === undefined) {
+      @if (currentHoleKey()) {
+        <p class="work-muted" role="status">{{ 'npc.jeweler.layout.legacyRemoval' | translate }}</p>
+        <button type="button" roButton variant="danger" data-legacy-jewel-remove
+          (click)="changeLegacyJewel(gear.uid, null)">
+          {{ 'npc.jeweler.unequip' | translate }}
+        </button>
+      }
+    } @else if (markedHoles().length > 0) {
+      @let shortKafra = stash().kafra < removalCost();
+      <p class="work-muted" role="status">
+        @if (shortKafra) {
+          <span class="ro-shortage">{{ 'npc.workshop.missingKafra' | translate: { count: removalCost() - stash().kafra } }}</span>
+        } @else {
+          {{ 'npc.jeweler.layout.markedCount' | translate: { count: markedHoles().length } }}
+        }
+      </p>
+      <button type="button" roButton variant="primary" data-forge-remove
+        [disabled]="shortKafra"
+        (click)="confirmRemoval(confirmation, gear)">
+        <span [class.ro-shortage]="shortKafra">{{ 'equipment.sockets.removeFor' | translate: { kafra: removalCost() } }}</span>
+      </button>
+    }
+    <dialog #confirmation class="socket-confirmation" aria-labelledby="socket-confirm-title"
+      (cancel)="pendingRemoval.set(null)">
+      <h1 id="socket-confirm-title">{{ 'equipment.sockets.removeTitle' | translate }}</h1>
+      <p>{{ 'equipment.sockets.removeHint' | translate: { kafra: pendingRemoval()?.cost ?? 0 } }}</p>
+      <form method="dialog" (submit)="submitRemoval($event)">
+        <button roButton value="cancel" autofocus>{{ 'global.close' | translate }}</button>
+        <button roButton value="confirm" variant="primary">{{ 'equipment.sockets.removeTitle' | translate }}</button>
+      </form>
+    </dialog>
+  </div>
+}

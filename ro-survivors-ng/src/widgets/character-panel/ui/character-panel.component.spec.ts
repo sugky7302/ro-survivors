@@ -1,9 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import type { ComponentFixture } from '@angular/core/testing';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { isAccountStashV1, normalizeAccountStash, type AccountStashV1 } from '@entities/account-stash';
 import { createCharacter, initialStats, isCharacterV1, type Character } from '@entities/character';
+import { ForgeQuality, rollForgePilot } from '@entities/item';
 import { getJobTalents } from '@entities/talent';
 import { LocalPresetRepository, captureLoadoutPreset } from '@features/loadout-presets';
 import { TranslateService } from '@shared/lib/i18n';
@@ -85,6 +86,81 @@ async function answer(fixture: ComponentFixture<CharacterPanelComponent>, action
 }
 
 describe('CharacterPanelComponent', () => {
+  it('從已穿戴裝備插卡、鑲嵌並確認拆卸，同步更新庫存和裝備欄', async () => {
+    const gear = rollForgePilot({
+      uid: 'shield', itemId: 2104, quality: ForgeQuality.Epic,
+      cards: [null], jewels: [null], runes: [null],
+    }, () => 0.3)!;
+    const { fixture } = await createFixture({ equipped: { shield: gear.uid } }, {
+      inventory: [gear], kafra: 12, cards: { 4066: 1 }, jewels: { 'g.str.2': 1 }, runes: { poringGel: 1 },
+    });
+    bindChanges(fixture);
+    click(fixture, '[data-slot="shield"]');
+    click(fixture, '[data-open-gear-socket="shield"]');
+    const root: HTMLElement = fixture.nativeElement;
+    const component = fixture.componentInstance;
+    expect(root.querySelector('ro-gear-socket-panel')).toBeTruthy();
+
+    click(fixture, '[data-socket-item="4066"]');
+    expect(component.stash().cards[4066]).toBeUndefined();
+    click(fixture, '[data-forge-hole="jewel-0"]');
+    click(fixture, '[data-socket-item="g.str.2"]');
+    expect(component.stash().jewels?.['g.str.2']).toBeUndefined();
+    click(fixture, '[data-forge-hole="rune-0"]');
+    click(fixture, '[data-socket-item="poringGel"]');
+    expect(component.stash().runes?.['poringGel']).toBeUndefined();
+    expect(component.stash().inventory[0]).toMatchObject({
+      cards: [4066], jewels: ['g.str.2'], runes: ['poringGel'],
+    });
+
+    click(fixture, '[data-forge-hole="card-0"]');
+    click(fixture, '[data-forge-hole="card-0"]');
+    expect(root.querySelector('[data-forge-remove]')).toBeNull();
+    click(fixture, '[data-forge-hole="card-0"]');
+    expect(root.querySelector<HTMLButtonElement>('[data-forge-remove]')?.disabled).toBe(true);
+    fixture.componentRef.setInput('stash', { ...component.stash(), kafra: 80 });
+    fixture.detectChanges();
+    const dialog = root.querySelector<HTMLDialogElement>('.socket-confirmation')!;
+    dialog.showModal = vi.fn();
+    click(fixture, '[data-forge-remove]');
+    expect(dialog.showModal).toHaveBeenCalledOnce();
+    dialog.setAttribute('open', '');
+    const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    expect(dialog.dispatchEvent(escape)).toBe(true);
+    expect(root.querySelector('ro-gear-socket-panel')).toBeTruthy();
+    dialog.removeAttribute('open');
+    const confirm = dialog.querySelector<HTMLButtonElement>('button[value="confirm"]');
+    dialog.querySelector('form')!.dispatchEvent(new SubmitEvent('submit', { submitter: confirm }));
+    fixture.detectChanges();
+    expect(component.stash()).toMatchObject({
+      kafra: 67, cards: { 4066: 1 }, inventory: [expect.objectContaining({ cards: [null] })],
+    });
+
+    click(fixture, 'ro-gear-socket-panel header button');
+    await fixture.whenStable();
+    expect(root.querySelector('ro-gear-socket-panel')).toBeNull();
+    expect(document.activeElement).toBe(root.querySelector('[data-open-gear-socket="shield"]'));
+  });
+
+  it('未穿戴裝備可從裝備欄鑲嵌，舊制拆下寶石前先確認銷毀', async () => {
+    const { fixture } = await createFixture(undefined, {
+      inventory: [{ uid: 'sword', itemId: 1104, tier: 3, quality: 3, cards: [], jewels: ['g.str.2'] }],
+      jewels: { 'g.str.0': 1 },
+    });
+    const changes = bindChanges(fixture);
+    click(fixture, '[data-open-gear-socket="sword"]');
+    click(fixture, '[data-legacy-jewel-remove]');
+    await answer(fixture, 'cancel');
+    expect(changes).toHaveLength(0);
+
+    click(fixture, '[data-legacy-jewel-remove]');
+    await answer(fixture, 'ok');
+    expect(changes).toHaveLength(1);
+    expect(changes[0]!.character.equipped).toEqual({});
+    expect(changes[0]!.stash.inventory[0]?.jewels).toEqual([null]);
+    expect(changes[0]!.stash.jewels?.['g.str.2']).toBeUndefined();
+  });
+
   it.each([
     { from: '背包', tab: 1 },
     { from: '卡片頁', tab: 2 },

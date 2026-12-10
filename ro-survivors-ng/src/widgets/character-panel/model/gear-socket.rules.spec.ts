@@ -3,7 +3,7 @@ import { normalizeAccountStash } from '@entities/account-stash';
 import { CARD_CATALOG, canCardFitGearSlot } from '@entities/card';
 import { ForgeQuality, ForgeSocketKind, GearSlotKind, forgeSocketLimit, rollForgePilot } from '@entities/item';
 import { JobId } from '@entities/job';
-import { insertForgeSocket, removeForgeSockets } from './jeweler.rules';
+import { insertForgeSocket, isJewelSocketableGear, removeForgeSockets, socketOrRemoveJewelOnGear } from './gear-socket.rules';
 
 describe('新制鑲嵌', () => {
   /** 用完成選詞的史詩圓盾覆蓋三類孔。 */
@@ -55,4 +55,27 @@ describe('新制鑲嵌', () => {
     expect(removed.inventory[0]).toMatchObject({ cards: [null], jewels: [null], runes: [null, null] });
     expect(installed).toMatchObject({ cards: [card.id], jewels: [ruby], runes: ['poringGel', null] });
   });
+});
+
+it('僅允許 Tier 3+ 已鑑定裝備開孔並支援覆蓋銷毀舊寶石', () => {
+  expect(isJewelSocketableGear({ uid: 't2', itemId: 1104, tier: 2, quality: 4, cards: [] })).toBe(false);
+  expect(isJewelSocketableGear({ uid: 't3', itemId: 1104, tier: 3, quality: 3, cards: [] })).toBe(true);
+
+  const stash = normalizeAccountStash({
+    inventory: [{ uid: 't3', itemId: 1104, tier: 3, quality: 5, cards: [] }],
+    jewels: { 'g.str.2': 1, 'r.bash.3': 1 },
+  });
+
+  // 鑲入第一顆至孔 0
+  const s1 = socketOrRemoveJewelOnGear(stash, 't3', 0, 'g.str.2');
+  expect(s1.ok).toBe(true);
+  expect(s1.stash.jewels?.['g.str.2']).toBeUndefined();
+  expect(s1.stash.inventory[0]?.jewels).toEqual(['g.str.2', null]);
+
+  // 覆蓋孔 0，原 g.str.2 直接銷毀不退回庫存
+  const s2 = socketOrRemoveJewelOnGear(s1.stash, 't3', 0, 'r.bash.3');
+  expect(s2.ok).toBe(true);
+  expect(s2.destroyedOldKey).toBe('g.str.2');
+  expect(s2.stash.jewels?.['g.str.2']).toBeUndefined();
+  expect(s2.stash.inventory[0]?.jewels).toEqual(['r.bash.3', null]);
 });

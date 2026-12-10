@@ -49,6 +49,7 @@ import {
   canJobEquipItem,
   findOtherHolderName,
 } from '../model/character-panel.rules';
+import { canManageGearSockets } from '../model/gear-socket.rules';
 import { getSkill } from '@entities/skill';
 
 /** 原作 z()：左欄與右欄的欄位順序。 */
@@ -191,9 +192,11 @@ interface CandidateGearVm {
       </div>
     </div>
 
-    <div class="eq-work">
+    <div class="eq-work" [class.sockets-open]="!!socketPanel()">
       <div class="inv-box">
-        <div class="box-title">{{ selectedSlotLabelKey() | translate }} · {{ 'equipment.panel.equipped' | translate }}</div>
+        @if (!socketPanel()) {
+          <div class="box-title">{{ selectedSlotLabelKey() | translate }} · {{ 'equipment.panel.equipped' | translate }}</div>
+        }
         @if (socketPanel(); as panel) {
           <ng-container [ngTemplateOutlet]="panel" />
         } @else if (currentEquippedGear(); as eq) {
@@ -224,14 +227,20 @@ interface CandidateGearVm {
               }
               <ro-detail-footer [details]="gearDetail(eq)">
                 <div class="gear-actions">
-                  @if (maxCardSlots(eq) > 0) {
+                  @if (eq.forge === undefined && maxCardSlots(eq) > 0) {
                     <button type="button" roButton size="small" variant="primary" [attr.data-open-card-socket]="eq.uid" (click)="openSocketCards.emit(eq.uid)">
                       {{ 'equipment.panel.addCards' | translate }}
                     </button>
                   }
-                  @if (filledCardCount(eq) > 0) {
+                  @if (eq.forge === undefined && filledCardCount(eq) > 0) {
                     <button type="button" roButton size="small" (click)="stripEquippedCards.emit(filledCardCount(eq))">
                       {{ 'card.socket.remove' | translate }}
+                    </button>
+                  }
+                  @if (canEditSockets(eq)) {
+                    <button type="button" roButton size="small" variant="primary" [attr.data-open-gear-socket]="eq.uid"
+                      (click)="openGearSockets.emit(eq.uid)">
+                      {{ 'npc.jeweler.socket' | translate }}
                     </button>
                   }
                   <button type="button" roButton size="small" (click)="unequipSlot.emit(selectedSlot())">
@@ -246,50 +255,52 @@ interface CandidateGearVm {
         }
       </div>
 
-      <div class="inv-box">
-        <div class="box-title">{{ 'equipment.panel.comparison' | translate }}</div>
-        @if (comparedCandidate(); as cand) {
-          <div class="cmp-head">
-            {{ 'equipment.panel.ifYouSwitchTo' | translate }}
-            <b [class]="cand.rarityCls">{{ cand.name }}</b>
-            <span class="diff-pill" [class.pos]="cand.diff > 0" [class.neg]="cand.diff < 0">
-              {{ cand.diff > 0 ? '+' : '' }}{{ cand.diff }}
-            </span>
-          </div>
-          <div class="base-stats">{{ baseStatsSummary(cand.gear) }}</div>
-          @if (comparisonDelta(); as delta) {
-            @if (delta.gain.length === 0 && delta.lose.length === 0) {
-              <div class="muted">{{ 'equipment.panel.noStatChanges' | translate }}</div>
-            } @else {
-              @if (delta.gain.length > 0) {
-                <div class="cmp-sec up">
-                  <b>{{ 'equipment.panel.youGain' | translate }}</b>
-                  <ul>
-                    @for (line of delta.gain; track $index) {
-                      <li><i>▲</i> {{ line }}</li>
-                    }
-                  </ul>
-                </div>
-              }
-              @if (delta.lose.length > 0) {
-                <div class="cmp-sec down">
-                  <b>{{ 'equipment.panel.youLose' | translate }}</b>
-                  <ul>
-                    @for (line of delta.lose; track $index) {
-                      <li><i>▼</i> {{ line }}</li>
-                    }
-                  </ul>
-                </div>
+      @if (!socketPanel()) {
+        <div class="inv-box">
+          <div class="box-title">{{ 'equipment.panel.comparison' | translate }}</div>
+          @if (comparedCandidate(); as cand) {
+            <div class="cmp-head">
+              {{ 'equipment.panel.ifYouSwitchTo' | translate }}
+              <b [class]="cand.rarityCls">{{ cand.name }}</b>
+              <span class="diff-pill" [class.pos]="cand.diff > 0" [class.neg]="cand.diff < 0">
+                {{ cand.diff > 0 ? '+' : '' }}{{ cand.diff }}
+              </span>
+            </div>
+            <div class="base-stats">{{ baseStatsSummary(cand.gear) }}</div>
+            @if (comparisonDelta(); as delta) {
+              @if (delta.gain.length === 0 && delta.lose.length === 0) {
+                <div class="muted">{{ 'equipment.panel.noStatChanges' | translate }}</div>
+              } @else {
+                @if (delta.gain.length > 0) {
+                  <div class="cmp-sec up">
+                    <b>{{ 'equipment.panel.youGain' | translate }}</b>
+                    <ul>
+                      @for (line of delta.gain; track $index) {
+                        <li><i>▲</i> {{ line }}</li>
+                      }
+                    </ul>
+                  </div>
+                }
+                @if (delta.lose.length > 0) {
+                  <div class="cmp-sec down">
+                    <b>{{ 'equipment.panel.youLose' | translate }}</b>
+                    <ul>
+                      @for (line of delta.lose; track $index) {
+                        <li><i>▼</i> {{ line }}</li>
+                      }
+                    </ul>
+                  </div>
+                }
               }
             }
+            <ro-detail-footer [details]="cand.tooltip.body?.detailFooter" />
+          } @else {
+            <div class="cmp-hint">
+              {{ 'equipment.panel.comparisonHint' | translate }}
+            </div>
           }
-          <ro-detail-footer [details]="cand.tooltip.body?.detailFooter" />
-        } @else {
-          <div class="cmp-hint">
-            {{ 'equipment.panel.comparisonHint' | translate }}
-          </div>
-        }
-      </div>
+        </div>
+      }
 
       <div class="inv-box">
         <div class="box-title">{{ 'equipment.panel.forThisSlot' | translate }} ({{ candidates().length }})</div>
@@ -319,6 +330,12 @@ interface CandidateGearVm {
                     <i [class]="cand.diff > 0 ? 'up' : 'down'">{{ cand.diff > 0 ? '▲' : '▼' }}{{ cand.diff > 0 ? cand.diff : -cand.diff }}</i>
                   }
                 </span>
+                @if (cand.gear.uid !== currentEquippedGear()?.uid && canEditSockets(cand.gear)) {
+                  <button type="button" roButton size="small" [attr.data-open-gear-socket]="cand.gear.uid"
+                    (click)="openGearSockets.emit(cand.gear.uid)">
+                    {{ 'npc.jeweler.socket' | translate }}
+                  </button>
+                }
                 @if (!cand.holder) {
                   <button type="button" roButton size="small" class="cand-eq" (click)="onEquipCandidate(cand)">
                     {{ 'equipment.actions.equip' | translate }}
@@ -461,6 +478,10 @@ interface CandidateGearVm {
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 10px;
       align-items: start;
+    }
+
+    @media (min-width: 701px) {
+      .eq-work.sockets-open > .inv-box:first-child { grid-column: span 2; }
     }
 
     .inv-box {
@@ -691,6 +712,8 @@ export class EquipTabComponent {
   readonly stripEquippedCards = output<number>();
   readonly readGear = output<string>();
   readonly openSocketCards = output<string>();
+  readonly openGearSockets = output<string>();
+  readonly selectedSlotChanged = output<void>();
 
   readonly selectedSlot = signal<EquipmentSlotId>('weapon');
   readonly hoveredCandidateUid = signal<string | null>(null);
@@ -833,7 +856,9 @@ export class EquipTabComponent {
     return { gain, lose };
   });
 
+  /** 清除上一欄位的詳情。重選同欄位時保留目前鑲嵌。 */
   selectSlot(slotId: EquipmentSlotId): void {
+    if (slotId !== this.selectedSlot()) this.selectedSlotChanged.emit();
     this.selectedSlot.set(slotId);
     this.hoveredCandidateUid.set(null);
   }
@@ -880,6 +905,11 @@ export class EquipTabComponent {
 
   filledCardCount(gear: GearInstance): number {
     return gear.cards.filter((c) => c !== null).length;
+  }
+
+  /** 檢查開孔及其他角色的穿戴限制。 */
+  protected canEditSockets(gear: GearInstance): boolean {
+    return canManageGearSockets(gear, this.character().id, this.otherCharacters());
   }
 
   maxCardSlots(gear: GearInstance): number {

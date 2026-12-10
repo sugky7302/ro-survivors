@@ -55,37 +55,33 @@ import { cardPanelEffects, cardPanelImage, gearCardSlots } from '../model/card-p
       }
     </div>
 
-    @if (gear().forge !== undefined) {
-      <p class="muted-small">{{ 'card.socket.forgeAtJeweler' | translate }}</p>
-    } @else {
-      @if (activeCard() !== null) {
-        <div class="sock-remove-bar">
-          <button type="button" roButton size="small" (click)="removed.emit(activeIndex())">
-            {{ 'equipment.actions.unequip' | translate }}
-          </button>
-        </div>
-      }
-      <div class="sock-candidates">
-        @for (entry of candidates(); track entry.card.id) {
-          <button
-            type="button"
-            class="sock-cand"
-            [attr.data-card-id]="entry.card.id"
-            [attr.aria-disabled]="entry.blocked ? 'true' : null"
-            [roQualityTooltip]="tooltip(entry.card.id)"
-            (click)="insert(entry.card.id, entry.blocked)"
-          >
-            <span class="quality-name" [attr.data-quality]="entry.card.tier - 1">{{ cardName(entry.card.id) }}</span>
-            <span class="muted-small">GS +{{ entry.score }} · ×{{ entry.count }}</span>
-            @if (entry.blocked; as reason) {
-              <small class="sock-reason">{{ reason }}</small>
-            }
-          </button>
-        } @empty {
-          <div class="muted-small">{{ 'character.cards.emptySocket' | translate }}</div>
-        }
+    @if (activeCard() !== null) {
+      <div class="sock-remove-bar">
+        <button type="button" roButton size="small" (click)="removed.emit(activeIndex())">
+          {{ 'equipment.actions.unequip' | translate }}
+        </button>
       </div>
     }
+    <div class="sock-candidates">
+      @for (entry of candidates(); track entry.card.id) {
+        <button
+          type="button"
+          class="sock-cand"
+          [attr.data-card-id]="entry.card.id"
+          [attr.aria-disabled]="entry.blocked ? 'true' : null"
+          [roQualityTooltip]="tooltip(entry.card.id)"
+          (click)="insert(entry.card.id, entry.blocked)"
+        >
+          <span class="quality-name" [attr.data-quality]="entry.card.tier - 1">{{ cardName(entry.card.id) }}</span>
+          <span class="muted-small">GS +{{ entry.score }} · ×{{ entry.count }}</span>
+          @if (entry.blocked; as reason) {
+            <small class="sock-reason">{{ reason }}</small>
+          }
+        </button>
+      } @empty {
+        <div class="muted-small">{{ 'character.cards.emptySocket' | translate }}</div>
+      }
+    </div>
   `,
   styles: `
     :host {

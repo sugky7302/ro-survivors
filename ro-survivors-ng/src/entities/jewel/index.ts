@@ -54,3 +54,5 @@ export {
   socketJewel,
   unsocketJewel,
 } from './model/jewel.rules';
+
+export { formatJewelLabel, formatJewelValue, JEWEL_COLOR_NAME_KEYS } from './model/jewel-display';

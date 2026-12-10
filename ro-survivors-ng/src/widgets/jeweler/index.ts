@@ -7,6 +7,4 @@ export {
 export {
   breakJewelsInStash,
   craftTargetedJewelInStash,
-  isJewelSocketableGear,
-  socketOrRemoveJewelOnGear,
 } from './model/jeweler.rules';

@@ -56,6 +56,7 @@ import {
   computeGearSellPrice,
   findOtherHolderName,
 } from '../model/character-panel.rules';
+import { canManageGearSockets } from '../model/gear-socket.rules';
 import { buildKeyedGearAffixLines, formatGearAffixLine } from '@entities/item';
 import { buildGearDetailFooter, buildGearTooltip, computeGearInstanceScore } from '@features/inspect-gear';
 import type { QualityTooltipContent } from '@shared/ui';
@@ -227,7 +228,7 @@ import { getSkill } from '@entities/skill';
               >
                 {{ 'character.inventory.protect' | translate }}
               </button>
-              @if (filledCards(gear) > 0) {
+              @if (gear.forge === undefined && filledCards(gear) > 0) {
                 <button
                   type="button"
                   roButton
@@ -237,7 +238,7 @@ import { getSkill } from '@entities/skill';
                   {{ 'card.socket.remove' | translate }}
                 </button>
               }
-              @if (maxCards(gear) > 0) {
+              @if (gear.forge === undefined && maxCards(gear) > 0) {
                 <button
                   type="button"
                   roButton
@@ -246,6 +247,12 @@ import { getSkill } from '@entities/skill';
                   (click)="openSocketCards.emit(gear.uid)"
                 >
                   {{ 'card.socket.title' | translate }}
+                </button>
+              }
+              @if (canEditSockets(gear)) {
+                <button type="button" roButton size="small" [attr.data-open-gear-socket]="gear.uid"
+                  (click)="openGearSockets.emit(gear.uid)">
+                  {{ 'npc.jeweler.socket' | translate }}
                 </button>
               }
               <button
@@ -605,6 +612,12 @@ export class InvTabComponent {
   readonly toggleProtect = output<{ readonly uid: string; readonly safe: boolean }>();
   readonly stripCards = output<string>();
   readonly openSocketCards = output<string>();
+  readonly openGearSockets = output<string>();
+
+  /** 允許未穿戴且未被其他角色使用的有孔裝備直接鑲嵌。 */
+  protected canEditSockets(gear: GearInstance): boolean {
+    return canManageGearSockets(gear, this.character().id, this.otherCharacters());
+  }
   readonly sellItem = output<string>();
   /** 丟棄選取裝備（使用者 2026-12-08）。 */
   readonly discardItem = output<string>();
