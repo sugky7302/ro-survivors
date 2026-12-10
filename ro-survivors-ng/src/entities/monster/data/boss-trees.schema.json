@@ -26,6 +26,11 @@
             "type": "number",
             "const": 1
           },
+          "minRules": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
           "scheduler": {
             "type": "string",
             "const": "legacy-boss-v1"
@@ -149,6 +154,7 @@
         "required": [
           "monsterId",
           "revision",
+          "minRules",
           "scheduler",
           "attacks",
           "root"
@@ -280,6 +286,13 @@
                 "multiplier": {
                   "type": "number",
                   "minimum": 0
+                },
+                "style": {
+                  "type": "string",
+                  "enum": [
+                    "water",
+                    "slash"
+                  ]
                 }
               },
               "required": [
@@ -566,6 +579,16 @@
                 "multiplier": {
                   "type": "number",
                   "minimum": 0
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 16
+                },
+                "gapMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
                 }
               },
               "required": [
@@ -574,6 +597,51 @@
                 "radius",
                 "halfAngle",
                 "windupMs",
+                "multiplier"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+                },
+                "type": {
+                  "type": "string",
+                  "const": "RingWaves"
+                },
+                "radii": {
+                  "minItems": 1,
+                  "maxItems": 16,
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                },
+                "windupMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "intervalMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "multiplier": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "radii",
+                "windupMs",
+                "intervalMs",
                 "multiplier"
               ],
               "additionalProperties": false
@@ -731,6 +799,13 @@
                 "multiplier": {
                   "type": "number",
                   "minimum": 0
+                },
+                "style": {
+                  "type": "string",
+                  "enum": [
+                    "water",
+                    "slash"
+                  ]
                 }
               },
               "required": [
@@ -1017,6 +1092,16 @@
                 "multiplier": {
                   "type": "number",
                   "minimum": 0
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 16
+                },
+                "gapMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
                 }
               },
               "required": [
@@ -1025,6 +1110,51 @@
                 "radius",
                 "halfAngle",
                 "windupMs",
+                "multiplier"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+                },
+                "type": {
+                  "type": "string",
+                  "const": "RingWaves"
+                },
+                "radii": {
+                  "minItems": 1,
+                  "maxItems": 16,
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                },
+                "windupMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "intervalMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "multiplier": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "radii",
+                "windupMs",
+                "intervalMs",
                 "multiplier"
               ],
               "additionalProperties": false
@@ -1359,6 +1489,13 @@
                         "multiplier": {
                           "type": "number",
                           "minimum": 0
+                        },
+                        "style": {
+                          "type": "string",
+                          "enum": [
+                            "water",
+                            "slash"
+                          ]
                         }
                       },
                       "required": [
@@ -1645,6 +1782,16 @@
                         "multiplier": {
                           "type": "number",
                           "minimum": 0
+                        },
+                        "count": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 16
+                        },
+                        "gapMs": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
                         }
                       },
                       "required": [
@@ -1653,6 +1800,51 @@
                         "radius",
                         "halfAngle",
                         "windupMs",
+                        "multiplier"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+                        },
+                        "type": {
+                          "type": "string",
+                          "const": "RingWaves"
+                        },
+                        "radii": {
+                          "minItems": 1,
+                          "maxItems": 16,
+                          "type": "array",
+                          "items": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          }
+                        },
+                        "windupMs": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "intervalMs": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "multiplier": {
+                          "type": "number",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "type",
+                        "radii",
+                        "windupMs",
+                        "intervalMs",
                         "multiplier"
                       ],
                       "additionalProperties": false

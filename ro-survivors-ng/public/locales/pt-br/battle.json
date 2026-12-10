@@ -1367,6 +1367,8 @@
     "charge": "Investida do tritão"
   },
   "bossAttack": {
+    "callTheCrew": "Tripulação, comigo!",
+    "callTheSisters": "Irmãs!",
     "schoolOfFish": "Cardume",
     "picado": "Mergulho",
     "zumbido": "Zumbido",

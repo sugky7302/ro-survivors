@@ -9,7 +9,7 @@ const positive = z.number().positive();
 
 const atom = z.discriminatedUnion('type', [
   z.strictObject({ id, type: z.literal('Pose') }),
-  z.strictObject({ id, type: z.literal('Cone'), radius: positive, halfAngle: positive, windupMs: ms, multiplier: amount }),
+  z.strictObject({ id, type: z.literal('Cone'), radius: positive, halfAngle: positive, windupMs: ms, multiplier: amount, style: z.enum(['water', 'slash']).optional() }),
   z.strictObject({ id, type: z.literal('FallingCircles'), count, radius: positive, windupMs: ms, intervalMs: ms,
     spread: amount, multiplier: amount }),
   z.strictObject({ id, type: z.literal('ConeWaves'), count, waves: count, radius: positive, windupMs: ms,
@@ -19,7 +19,9 @@ const atom = z.discriminatedUnion('type', [
   z.strictObject({ id, type: z.literal('ShadowBlink'), count, gapMs: ms, radius: positive, windupMs: ms, multiplier: amount }),
   z.strictObject({ id, type: z.literal('EmberRain'), count, radius: positive, windupMs: ms.min(520), intervalMs: ms,
     spread: amount, multiplier: amount, fireMs: ms, ballSize: positive }),
-  z.strictObject({ id, type: z.literal('BlazeCone'), radius: positive, halfAngle: positive, windupMs: ms, multiplier: amount }),
+  z.strictObject({ id, type: z.literal('BlazeCone'), radius: positive, halfAngle: positive, windupMs: ms, multiplier: amount, count: count.optional(), gapMs: ms.optional() }),
+  z.strictObject({ id, type: z.literal('RingWaves'), radii: z.array(positive).min(1).max(16),
+    windupMs: ms, intervalMs: ms, multiplier: amount }),
   z.strictObject({ id, type: z.literal('FireMoon'), radius: positive, windupMs: ms, multiplier: amount }),
 ]);
 const program = z.strictObject({ id, legacySlot: z.number().int().min(0).max(15),
@@ -100,7 +102,7 @@ const bossTreesSchema = z.strictObject({
   $schema: z.string(), $source: z.string(),
   schemaVersion: z.literal(1),
   trees: z.array(z.strictObject({
-    monsterId: id, revision: z.literal(1), scheduler: z.literal('legacy-boss-v1'),
+    monsterId: id, revision: z.literal(1), minRules: z.number().int().positive(), scheduler: z.literal('legacy-boss-v1'),
     attacks: z.array(program).max(16), phases: z.array(phase).max(16).optional(), root: node,
   })).max(128),
 }).superRefine(({ trees }, context) => {

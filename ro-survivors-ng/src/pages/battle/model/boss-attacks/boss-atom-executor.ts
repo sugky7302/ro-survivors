@@ -23,6 +23,8 @@ const impacts = {
   moonHit: { ...fire, areaFx: 'blaze' },
   emberFirst: { ...fire, areaFx: 'blaze' },
   emberNext: { areaFx: 'blaze' },
+  plainSlash: { areaFx: 'slash' },
+  ringWave: { areaFx: 'wave', sound: 'waves', volume: 0.45, limit: 2, shake: { durationMs: 250, magnitude: 4 } },
 } as const satisfies Record<BossAtomFx, AreaImpact>;
 
 /** 取得預警與命中共用的效果。狐火與月步的震動依實際半徑計算。 */
@@ -58,9 +60,17 @@ export function startBossAtom(atom: BossAtom, context: BossAtomHost): boolean {
       context.face(target);
       context.enqueue({ type: 'warn', at: now, handle, windupMs: atom.windupMs, multiplier: atom.multiplier,
         area: { kind: 'cone', x: source.x, y: source.y, angle, halfAngle: atom.halfAngle, radius: atom.radius },
-        fx: 'tail', pose: true });
+        fx: atom.style === 'slash' ? 'plainSlash' : 'tail', pose: true });
       return true;
     }
+    case 'RingWaves':
+      for (let index = 0; index < atom.radii.length; index++) {
+        const area = { kind: 'ring', x: source.x, y: source.y, innerRadius: atom.radii[index - 1] ?? 0,
+          radius: atom.radii[index]! } satisfies BattleBossArea;
+        context.enqueue({ type: 'warn', at: now + index * atom.intervalMs, handle, area,
+          windupMs: atom.windupMs, multiplier: atom.multiplier, fx: 'ringWave', pose: true });
+      }
+      return true;
     case 'ConeWaves': {
       const aim = Math.atan2(target.y - source.y, target.x - source.x);
       const spacing = 2 * Math.PI / atom.count;

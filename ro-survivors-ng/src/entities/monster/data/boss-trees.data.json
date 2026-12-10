@@ -117,7 +117,8 @@
             ]
           }
         ]
-      }
+      },
+      "minRules": 1
     },
     {
       "monsterId": "wanderer",
@@ -232,7 +233,8 @@
             ]
           }
         ]
-      }
+      },
+      "minRules": 2
     },
     {
       "monsterId": "moonlight",
@@ -408,6 +410,268 @@
                     "type": "Action",
                     "kind": "Cast",
                     "attack": "nine-tails"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "minRules": 2
+    },
+    {
+      "monsterId": "drake",
+      "revision": 1,
+      "minRules": 3,
+      "scheduler": "legacy-boss-v1",
+      "attacks": [
+        {
+          "id": "saber",
+          "legacySlot": 0,
+          "announcement": "battle.bossAttack.sablazo",
+          "lockMs": 950,
+          "root": {
+            "id": "saber.effect",
+            "type": "Cone",
+            "radius": 480,
+            "halfAngle": 0.5,
+            "windupMs": 750,
+            "multiplier": 2.4,
+            "style": "slash"
+          }
+        },
+        {
+          "id": "whirlpool",
+          "legacySlot": 1,
+          "announcement": "battle.bossAttack.remolino",
+          "lockMs": 8400,
+          "root": {
+            "id": "whirlpool.effect",
+            "type": "RingWaves",
+            "radii": [
+              170,
+              340,
+              510,
+              680
+            ],
+            "intervalMs": 1600,
+            "windupMs": 3300,
+            "multiplier": 2.6
+          }
+        },
+        {
+          "id": "surf",
+          "legacySlot": 2,
+          "announcement": "battle.bossAttack.oleaje",
+          "lockMs": 4800,
+          "root": {
+            "id": "surf.effect",
+            "type": "ConeWaves",
+            "count": 4,
+            "waves": 3,
+            "radius": 700,
+            "windupMs": 1500,
+            "multiplier": 2.2
+          }
+        },
+        {
+          "id": "crew",
+          "legacySlot": 3,
+          "announcement": "battle.bossAttack.callTheCrew",
+          "lockMs": 800,
+          "root": {
+            "id": "crew.effect",
+            "type": "Summon"
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-saber",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "saber"
+                  },
+                  {
+                    "id": "cast-whirlpool",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "whirlpool"
+                  },
+                  {
+                    "id": "cast-surf",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "surf"
+                  },
+                  {
+                    "id": "cast-crew",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "crew"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "monsterId": "cat_o_nine_tail",
+      "revision": 1,
+      "minRules": 3,
+      "scheduler": "legacy-boss-v1",
+      "attacks": [
+        {
+          "id": "claws",
+          "legacySlot": 0,
+          "announcement": "battle.bossAttack.zarpazos",
+          "lockMs": 1450,
+          "root": {
+            "id": "claws.effect",
+            "type": "BlazeCone",
+            "radius": 220,
+            "halfAngle": 0.55,
+            "windupMs": 700,
+            "multiplier": 1.5,
+            "count": 2,
+            "gapMs": 550
+          }
+        },
+        {
+          "id": "fox-fire",
+          "legacySlot": 1,
+          "announcement": "battle.bossAttack.fuegoDeZorro",
+          "lockMs": 900,
+          "root": {
+            "id": "fox-fire.effect",
+            "type": "EmberRain",
+            "count": 6,
+            "radius": 60,
+            "windupMs": 1050,
+            "intervalMs": 250,
+            "spread": 170,
+            "multiplier": 1.5,
+            "fireMs": 2000,
+            "ballSize": 520
+          }
+        },
+        {
+          "id": "fox-step",
+          "legacySlot": 2,
+          "announcement": "battle.bossAttack.pasoDeZorro",
+          "lockMs": 1520,
+          "root": {
+            "id": "fox-step.effect",
+            "type": "ShadowBlink",
+            "count": 1,
+            "gapMs": 0,
+            "radius": 150,
+            "windupMs": 1000,
+            "multiplier": 2.2
+          }
+        },
+        {
+          "id": "fire-tail",
+          "legacySlot": 3,
+          "announcement": "battle.bossAttack.nueveColas",
+          "lockMs": 1600,
+          "root": {
+            "id": "fire-tail.effect",
+            "type": "FireMoon",
+            "radius": 220,
+            "windupMs": 1400,
+            "multiplier": 2.4
+          }
+        },
+        {
+          "id": "sisters",
+          "legacySlot": 4,
+          "announcement": "battle.bossAttack.callTheSisters",
+          "lockMs": 800,
+          "root": {
+            "id": "sisters.effect",
+            "type": "Summon"
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-claws",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "claws"
+                  },
+                  {
+                    "id": "cast-fox-fire",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "fox-fire"
+                  },
+                  {
+                    "id": "cast-fox-step",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "fox-step"
+                  },
+                  {
+                    "id": "cast-fire-tail",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "fire-tail"
+                  },
+                  {
+                    "id": "cast-sisters",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "sisters"
                   }
                 ]
               }

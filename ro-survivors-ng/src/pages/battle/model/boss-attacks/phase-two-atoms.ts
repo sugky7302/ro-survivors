@@ -111,6 +111,11 @@ export function startPhaseTwoAtom(atom: PhaseTwoAtom, host: BossAtomHost): boole
       host.face(target);
       warn(now, { kind: 'cone', ...from, angle, halfAngle: atom.halfAngle, radius: atom.radius },
         atom.windupMs, atom.multiplier, 'blazeCone', true);
+      for (let index = 1; index < (atom.count ?? 1); index++) {
+        host.enqueue({ type: 'blazeWindup', at: now + index * (atom.gapMs ?? 0), handle,
+          fallback: host.lockedTarget, radius: atom.radius, halfAngle: atom.halfAngle,
+          windupMs: atom.windupMs, multiplier: atom.multiplier });
+      }
       return true;
     }
     case 'FireMoon':

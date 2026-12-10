@@ -594,7 +594,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
   /** 新局：投射物目標數＝同時瞄準的不同敵人數（原作 `Gt.fire`）。 */
   private projectileTargetsRules = true;
   private multiTargetRules = true;
-  private bossTreeRules: false | 1 | 2 = false;
+  private bossTreeRules: false | 1 | 2 | 3 = false;
   private skillAtomsRules: false | 1 | 2 | 3 | 4 = LATEST_SKILL_ATOMS_RULES;
   private stageRampRules = true;
   /** 是否執行神祇的戰鬥效果（極寒、連鎖閃電、靈魂充能）；舊續玩與舊重播為 false。 */
@@ -672,7 +672,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.expandedContent = Boolean(config.expandedContent);
     this.seed = config.seed ?? 0;
     this.rng = config.rng ?? createMulberry32(this.seed);
-    this.bossTreeRules = config.stageId !== 'endless' && config.bossTreeRules !== false && (config.bossTreeRules === 1 ? 1 : 2);
+    this.bossTreeRules = config.stageId !== 'endless' && config.bossTreeRules !== false && (config.bossTreeRules === 1 || config.bossTreeRules === 2 ? config.bossTreeRules : 3);
     this.bossAttacks.reset(this.seed, this.bossTreeRules);
     // 寵物發言用獨立 RNG（原作 JH.say 用 oa()，不消耗戰鬥 RNG）。
     this.petRng = createMulberry32((this.seed ^ 0x6d2b79f5) >>> 0);
@@ -2430,7 +2430,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     const restored = restoreRunSnapshot(snapshot);
     const snap = restored.snapshot;
     const pyramid = snap.stage === 'pyramid';
-    const directorState = (snap.bossTreeRules === 1 || snap.bossTreeRules === 2) && snap.stage !== 'endless'
+    const directorState = (snap.bossTreeRules === 1 || snap.bossTreeRules === 2 || snap.bossTreeRules === 3) && snap.stage !== 'endless'
       ? bossDirectorSnapshotSchema.parse(snap.bossTreeState) : undefined;
     const bossDirector = directorState && Math.abs(directorState.elapsedMs - snap.time * 1000) < 0.501
       ? directorState : undefined;

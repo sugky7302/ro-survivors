@@ -1367,6 +1367,8 @@
     "charge": "魚人衝鋒"
   },
   "bossAttack": {
+    "callTheCrew": "船員集合",
+    "callTheSisters": "姐妹集合",
     "schoolOfFish": "魚群",
     "picado": "俯衝",
     "zumbido": "嗡嗡",

@@ -14,13 +14,14 @@ const area = z.discriminatedUnion('kind', [
 ]);
 const fx = z.enum([
   'tail', 'thunder', 'surf', 'surfSecondary', 'sword', 'ghostLine', 'quietSlash', 'shadowCone', 'safe',
-  'blazeCone', 'moonHit', 'emberFirst', 'emberNext',
+  'blazeCone', 'moonHit', 'emberFirst', 'emberNext', 'plainSlash', 'ringWave',
 ]);
 
 /** 預警及命中共用的效果識別。 */
 export type BossAtomFx = z.infer<typeof fx>;
 
-const task = { at: time, handle };
+// 將施放者的招式來源保留到延遲命中。舊快照可以省略。
+const task = { at: time, handle, skillKey: z.string().min(1).optional() };
 const warning = { area, multiplier: number.nonnegative(), fx, pose: z.boolean(), fireMs: time.optional() };
 const blink = { fallback: pointSchema, radius: number.positive(), multiplier: time, windupMs: time, last: z.boolean() };
 const queued = z.discriminatedUnion('type', [
@@ -38,6 +39,8 @@ const queued = z.discriminatedUnion('type', [
     radius: number.positive(), windupMs: time, multiplier: time, fireMs: time, first: z.boolean(),
     offset: pointSchema, height: number, emberRadius: number }),
   z.strictObject({ ...task, type: z.literal('ember'), target: pointSchema, offset: pointSchema, height: number, radius: number }),
+  z.strictObject({ ...task, type: z.literal('blazeWindup'), fallback: pointSchema, radius: time.positive(),
+    halfAngle: time.positive(), windupMs: time, multiplier: time }),
   z.strictObject({ ...task, type: z.literal('zoneHit'), area, multiplier: time }),
   z.strictObject({ ...task, type: z.literal('zoneEnd'), zoneId: handle }),
 ]);

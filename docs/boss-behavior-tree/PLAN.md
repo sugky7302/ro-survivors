@@ -338,3 +338,29 @@ RNG 快照保存可恢復的 32 位元內部狀態。可保存種子與抽樣次
 新版一般戰鬥保存 `bossTreeRules: 2`。版本 1 的局只使用海神的行為樹。缺少旗標的局及塔樓重播沿用原控制器。塔樓仍使用原有的血量門檻、招式過濾與 RNG。JSON 繼續由開發者維護。
 
 兩隻首領的預警、待命中動作、瞬移亂數與火區可經快照續玩。月夜貓沿用封印鐘快照保存守衛參照，再接回已還原的樹與鐘聲計時。控制器比較 24 組種子的事件、預警、傷害、姿勢與位置。另核對在封印守衛生成前後、解封後及鐘響時中斷的事件。
+
+## 15. 第 396 批遷移清冊與順序
+
+依 `bossAttackDefinitions`、第三階加招表、階段表、召喚表與控制器的專屬腳本盤點。共有 52 個不同的攻擊登記 ID。包含使用名稱相同但依模式分流的首領、第三階施法者及深潮菁英。召喚表的 ID 均已有普通攻擊登記。海神、邪骸浪人與月夜貓已完成，剩餘 49 個項目如下。
+
+| 批次 | 首領與施法者 ID | 共用工作與本批範圍 |
+| --- | --- | --- |
+| 396a | `drake`、`cat_o_nine_tail` | 環形波、延遲扇形、既有狐火、瞬移及召喚。 |
+| 396b | `eclipse`、`vocal`、`mastering`、`angeling` | 共用跳躍、塵土命中、落點雨及圓形。 |
+| 396c | `hyegun`、`vagabond_wolf`、`baphomet`、`orc_hero` | 共用連續跳躍、蓄力衝鋒及直線碰撞。 |
+| 396d | `king_dramoh`、`deviace`、`eddga`、`penomena` | 水屬招式、火區及現有毒區與鑽地排程。 |
+| 396e | `dragon_fly`、`gef_dragon_fly`、`gef_argiope`、`t3_caster` | 吉芬模式過濾、飛行、毒網、孵化與第三階施法。 |
+| 396f | `skeleton_general`、`toad`、`tarou_bite`、`tarou_plague` | 多種召喚、追蹤泡泡、毒霧及重複衝鋒。 |
+| 396g | `tarou_burrow`、`golden_thief_bug`、`ghostring`、`deviling` | 鑽地、外殼及金字塔加招。以腳本維持金字塔既有進場與加招條件。 |
+| 396h | `osiris`、`hatii`、`stormy_knight`、`goblin_steamrider` | 金字塔召喚、冰凍及蒸氣騎士的場地效果。 |
+| 396i | `goblin_leader`、`goblin_king`、`goblin_king_t` | 區分營地與王座。以 `Script` 推進王座與既有施放鎖。 |
+| 396j | `kobold_axe`、`kobold_hammer`、`kobold_mace`、`kobold_leader` | 共用群組冷卻及隊形。以 `Script` 保留吉芬決鬥與領袖腳本。 |
+| 396k | `dancing_dragon`、`live_peach_tree`、`wooden_golem`、`rice_cake_boy` | 龍之城與節慶的位移、階段、護衛、安全區及多段投放。 |
+| 396l | `spring_rabbit`、`bacsojin`、`dark_snake_lord`、`kraken` | 以 `Script` 保留白衣女子、蛇王、墨跡與觸手等專屬效果。 |
+| 396m | `tide_merman`、`tide_sentry`、`tide_spirit`、`deep_tide_lord` | 深潮菁英、護衛、牽引及波形。 |
+
+每個小批以自己的相容旗標啟用新登記。舊局保持建立時的選招範圍。塔樓回放保持舊控制器。首領的相容驗收包括同種子事件 SHA-256、續玩事件、死亡取消及效能。若同一首領在多個模式出現，先保存各模式的招式過濾和腳本狀態，再啟用該首領。
+
+### 15.1 第 396a 批
+
+海盜之王和九尾狐使用 `minRules: 3`。海盜之王的環形波保存初始中心及每一環的內外半徑。九尾狐的第二次爪擊在原定時間重新取得目標座標，未發出的爪擊可存檔。較舊的局繼續使用各自版本的首領樹。九尾狐作為月夜貓的封印守衛時，同樣依場次版本選用招式。
