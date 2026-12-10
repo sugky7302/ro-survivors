@@ -206,3 +206,12 @@ test('裝備提示統一由 inspect-gear 組裝，共用提示負責渲染', () 
   assert.deepEqual(constructors, ['features/inspect-gear/model/gear-tooltip.ts']);
   assert.deepEqual(renderers, ['shared/ui/overlay/tooltip-content.component.ts']);
 });
+
+test('暫停與結算的提示沿用視窗的介面比例', () => {
+  const summary = fs.readFileSync(new URL('../src/widgets/pause-summary/ui/pause-summary.component.ts', import.meta.url), 'utf8');
+  const base = fs.readFileSync(new URL('../src/shared/styles/base.css', import.meta.url), 'utf8');
+  assert.equal(/--ui\s*:/u.test(summary), false, '暫停與結算須從根元素繼承介面比例');
+  assert.match(summary, /\.overlay\s*>\s*ro-window\s*\{\s*--ro-tooltip-zoom:\s*1\s*;/u);
+  assert.match(base, /\.overlay\s*>\s*\*\s*\{\s*zoom:\s*var\(--ui\)\s*;/u);
+  assert.match(base, /\.tooltip\s*\{\s*zoom:\s*var\(--ro-tooltip-zoom,\s*var\(--ui\)\)\s*;/u);
+});

@@ -202,11 +202,8 @@ export interface PauseSummaryView {
   styles: [
     `
       .overlay { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(0, 0, 0, 0.5); z-index: 50; }
-      @media (min-width: 1280px) and (min-height: 760px) { .overlay { --ui: 1.15; } }
-      @media (min-width: 1600px) and (min-height: 880px) { .overlay { --ui: 1.35; } }
-      @media (min-width: 2200px) and (min-height: 1200px) { .overlay { --ui: 1.55; } }
-      @media (min-width: 2800px) and (min-height: 1500px) { .overlay { --ui: 1.85; } }
-      .overlay > * { zoom: var(--ui, 1); }
+      /* 兩個戰鬥視窗已由共用覆蓋層套用根元素的介面比例。提示沿用該縮放。 */
+      .overlay > ro-window { --ro-tooltip-zoom: 1; }
       .small-window { width: 290px; }
       .pause-btns { display: flex; flex-direction: column; gap: 4px; padding: 14px 18px; }
       .summary-window { width: min(520px, calc((100vw - 32px) / var(--ui, 1))); max-height: calc((100dvh - 24px) / var(--ui, 1)); }
