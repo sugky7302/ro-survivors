@@ -161,7 +161,7 @@ describe('RunProgress', () => {
     const { storage, run, chars } = setup();
     const result = {
       gear: [], cards: [], eggs: [], win: true, level: 12, time: 95, kills: 1,
-      baseExp: 13, jobExp: 19, affixPoolRules: 1 as const, stage: 'prt_castle', completedStory: 'prt_castle',
+      baseExp: 13, jobExp: 19, affixPoolRules: 2 as const, stage: 'prt_castle', completedStory: 'prt_castle',
       storyChoice: { promotion: 'knight' as const, trialReward },
     };
     run.settle(character.id, result, false);
@@ -169,7 +169,7 @@ describe('RunProgress', () => {
     const awarded = readAccountStash(storage, chars.read());
     expect(awarded.materials).toEqual(trialReward === 'material' ? { 1010: 1 } : {});
     expect(awarded.inventory.map(({ itemId }) => itemId)).toEqual(trialReward === 'gear' ? [22847, 1104] : [22847]);
-    expect(awarded.inventory.every((gear) => gear.affixPoolRules === 1 && !gear.affixes?.length)).toBe(true);
+    expect(awarded.inventory.every((gear) => gear.affixPoolRules === 2 && !gear.affixes?.length)).toBe(true);
     if (trialReward === 'gear') expect(awarded.inventory[1]).toMatchObject({ tier: 2, quality: 0 });
     const resumed = TestBed.runInInjectionContext(() => new RunProgress());
     resumed.settle(character.id, { ...result, storyChoice: { promotion: 'knight', trialReward: 'material' } }, false);
@@ -261,7 +261,7 @@ describe('RunProgress', () => {
       level: character.level, jobLevel: character.jobLevel, exp: 0, jobExp: 0, record: { runs: 0 } });
     const stash = readAccountStash(storage, chars.read());
     expect(stash.unlocks).toContain('gunslinger');
-    expect(stash.inventory).toMatchObject([{ itemId: 1110, quality: 2, affixPoolRules: 1 }]);
+    expect(stash.inventory).toMatchObject([{ itemId: 1110, quality: 2, affixPoolRules: 2 }]);
   });
 
   it('不同角色的未完成快照各自隔離，且重複 settleId 不重複增加寵物親密度與成就計數', () => {

@@ -1,5 +1,7 @@
+import type { QualityTooltipContent } from '@shared/ui';
 import type { TranslationArgs } from '@shared/lib/i18n';
 
+/** 掉落揭曉所需的名稱、圖示及裝備詳情。 */
 export interface DropRevealItemView {
   /** 每次掉落使用不同的識別碼，即使是同一種物品。 */
   readonly id: string | number;
@@ -10,6 +12,7 @@ export interface DropRevealItemView {
   readonly quality: number;
   readonly artUrl?: string;
   readonly iconUrl?: string;
+  readonly gearTooltip?: QualityTooltipContent;
   readonly details?: readonly { readonly key: string; readonly args?: TranslationArgs }[];
 }
 

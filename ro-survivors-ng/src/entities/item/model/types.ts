@@ -66,8 +66,8 @@ export interface GearInstance {
   readonly quality?: number;
   readonly tier?: number;
   readonly ilvl?: number;
-  /** 1 表示這件一般裝備使用部位詞綴。 */
-  readonly affixPoolRules?: 1;
+  /** 識別一般裝備的部位詞綴版本。 */
+  readonly affixPoolRules?: 1 | 2;
   /** 試驗精煉狀態。使用前由裝備規則驗證。 */
   readonly forge?: unknown;
   readonly refine?: number;

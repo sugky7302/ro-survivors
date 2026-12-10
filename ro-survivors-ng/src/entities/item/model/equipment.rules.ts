@@ -5,7 +5,7 @@
 
 import { isSkillLevelTarget } from './skill-level-affix.rules';
 import { AFFIX_SLOT_DATA, SLOT_AFFIX_EFFECTS } from './affix-slots.data';
-import { LegacyAffixStat as LegacyStat, SlotAffixStat, SKILL_LEVEL_AFFIX } from './item-identifiers';
+import { isHeadGearSlot, LegacyAffixStat as LegacyStat, SlotAffixStat, SKILL_LEVEL_AFFIX } from './item-identifiers';
 import { EQUIPMENT_CATALOG, RARE_IMPLICIT_DEFINITIONS, RARE_IMPLICIT_MAP } from './equipment';
 import {
   AFFIX_SLOTS_BY_RARITY,
@@ -121,7 +121,7 @@ export function getEffectiveItemTier(instance: Pick<GearInstance, 'tier'>, fallb
 }
 
 /** 取得稀有裝備隨階級成長的隱性數值加成清單（對應 bundle YX / ng） */
-export function getRareImplicitEffects(itemId: number, tier: number = 1, affixPoolRules?: 1): ItemStatEffect[] {
+export function getRareImplicitEffects(itemId: number, tier: number = 1, affixPoolRules?: 1 | 2): ItemStatEffect[] {
   const keys = RARE_IMPLICIT_MAP[itemId];
   if (!keys || keys.length === 0) return [];
   const mult = getTierDefinition(tier).mult;
@@ -130,34 +130,39 @@ export function getRareImplicitEffects(itemId: number, tier: number = 1, affixPo
     const def = RARE_IMPLICIT_DEFINITIONS[key];
     if (def) {
       const effect = { stat: def.stat, value: def.baseValue * mult };
-      effects.push(affixPoolRules === 1 ? replaceInnateEffect(itemId, effect) : effect);
+      effects.push(affixPoolRules ? replaceInnateEffect(itemId, effect, affixPoolRules) : effect);
     }
   }
   return effects;
 }
 
 /** 查詢新底材的合法固定效果。若無替換，保留原效果參照。 */
-function replaceInnateEffect(itemId: number, effect: ItemStatEffect): ItemStatEffect {
+function replaceInnateEffect(itemId: number, effect: ItemStatEffect, version: 1 | 2): ItemStatEffect {
   const definition = EQUIPMENT_CATALOG[itemId];
   if (!definition) return effect;
   const overrides = AFFIX_SLOT_DATA.replacementOverrides[itemId];
   const replacements = AFFIX_SLOT_DATA.replacements[definition.slot];
   const stat = effect.stat as keyof NonNullable<typeof replacements>;
   const replacement = overrides?.[stat] ?? replacements?.[stat];
-  return replacement
+  const next = replacement
     ? { stat: replacement.stat, value: Number((effect.value * replacement.scale).toFixed(4)) }
     : effect;
+  if (version === 2 && isHeadGearSlot(definition.slot) && next.stat === 'flee') {
+    // 頭部既有的直接迴避改為同部位的範圍，沿用原值的百分比單位。
+    return { stat: 'area', value: next.value };
+  }
+  return next;
 }
 
 /** 取得底材固定詞綴。替換後以數值與語系鍵組成描述。 */
 export function getGearBaseBonuses(
   itemId: number,
-  affixPoolRules?: 1,
+  affixPoolRules?: 1 | 2,
 ): readonly (Omit<ItemBonusDefinition, 'text'> & { readonly text?: string })[] {
   const bonuses = EQUIPMENT_CATALOG[itemId]?.bonuses ?? [];
-  if (affixPoolRules !== 1) return bonuses;
+  if (!affixPoolRules) return bonuses;
   return bonuses.map((bonus) => {
-    const effects = bonus.effects.map((effect) => replaceInnateEffect(itemId, effect));
+    const effects = bonus.effects.map((effect) => replaceInnateEffect(itemId, effect, affixPoolRules));
     return effects.some((effect, index) => effect !== bonus.effects[index]) ? { effects } : bonus;
   });
 }
@@ -380,7 +385,7 @@ export function isValidGearInstance(value: unknown): value is GearInstance {
   ) {
     return false;
   }
-  if (obj['affixPoolRules'] !== undefined && obj['affixPoolRules'] !== 1) return false;
+  if (obj['affixPoolRules'] !== undefined && obj['affixPoolRules'] !== 1 && obj['affixPoolRules'] !== 2) return false;
   if (!Array.isArray(obj['cards']) || obj['cards'].length > 4) {
     return false;
   }

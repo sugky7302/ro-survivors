@@ -100,14 +100,15 @@ describe('指定技能有效等級詞條', () => {
     sim.init(config);
     const saved = sim.toSnapshot(1);
     expect(saved).toMatchObject({
-      affixPoolRules: 1, skillLevelAffixRules: 1, bossLootRules: 1, meatPickupRules: 1,
+      affixPoolRules: 2, skillLevelAffixRules: 1, bossLootRules: 1, meatPickupRules: 1,
       deityCombatRules: 1, damagePotionRules: 1, earlyExpRules: 1, zeroDamageSkillRules: 1,
     });
     expect(isRunSnapshotV1(saved)).toBe(true);
     expect(isRunSnapshotV1({ ...saved, skillLevelAffixRules: 2 })).toBe(false);
     sim.fromSnapshot(saved, scenario(undefined, 'firebolt'));
     expect(sim.getSkillTooltipStats('firebolt')?.gearLevel?.effective).toBe(2);
-    const { skillLevelAffixRules: _rules, ...old } = saved;
+    const { skillLevelAffixRules: _rules, ...prior } = saved;
+    const old = { ...prior, affixPoolRules: 1 as const };
     sim.fromSnapshot(old, config);
     expect(sim.getSkillTooltipStats('firebolt')?.gearLevel).toBeUndefined();
     expect(sim.toSnapshot(2)).toMatchObject({

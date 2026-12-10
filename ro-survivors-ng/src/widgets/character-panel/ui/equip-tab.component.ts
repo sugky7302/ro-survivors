@@ -209,7 +209,9 @@ interface CandidateGearVm {
                 <b [class]="rarityClsOf(eq)">{{ displayName(eq) }}</b>
               </div>
               <span class="muted">{{ metaText(eq) }}</span>
-              <div class="base-stats">{{ baseStatsSummary(eq) }}</div>
+              @if (baseStatsSummary(eq); as stats) {
+                <div class="base-stats">{{ stats }}</div>
+              }
               @if (runeWordFor(eq); as word) {
                 <div data-equipped-rune-word>
                   <b class="quality-name" [attr.data-quality]="word.quality">{{ word.nameKey | translate }}</b>

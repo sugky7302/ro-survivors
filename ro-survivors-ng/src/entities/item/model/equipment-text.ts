@@ -12,7 +12,7 @@ type TranslateKey = (key: string, args?: TranslationArgs) => string;
 interface GearTextInput {
   readonly itemId: number;
   readonly tier?: number;
-  readonly affixPoolRules?: 1;
+  readonly affixPoolRules?: 1 | 2;
   readonly refine?: number;
   readonly affixes?: readonly unknown[];
   readonly cards?: readonly (number | null)[];

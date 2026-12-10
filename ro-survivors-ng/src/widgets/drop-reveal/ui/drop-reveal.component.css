@@ -167,3 +167,9 @@
   .drop-reveal[open], .dr-inner *, .dr-card::after { animation: none; }
   .dr-card::after, .dr-p { display: none; }
 }
+
+.dr-gear-tooltip {
+  position: relative;
+  zoom: 1;
+  text-align: start;
+}

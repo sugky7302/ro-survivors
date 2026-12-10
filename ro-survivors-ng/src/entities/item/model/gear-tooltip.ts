@@ -18,7 +18,7 @@ import { forgeQualityAt, readForgeState } from './forge.rules';
 /** 提示只需要讀取裝備的顯示欄位，存檔格式與裝備模組的實例都可直接傳入。 */
 export type GearTooltipGear = Pick<
   GearInstance, 'itemId' | 'quality' | 'tier' | 'refine' | 'forge' | 'cards'
-> & { readonly affixes?: readonly unknown[]; readonly affixPoolRules?: 1 };
+> & { readonly affixes?: readonly unknown[]; readonly affixPoolRules?: 1 | 2 };
 
 /** 各欄位顯示名稱的語言 key；裝備提示與面板共用同一組。 */
 export const GEAR_SLOT_LABEL_KEYS: Readonly<Record<EquipmentSlotId, string>> = {
@@ -65,14 +65,14 @@ const LABEL_KEYS = {
   empty: 'equipment.tooltip.empty',
 } as const;
 
-/** 基礎攻防的單行摘要，例如「+25 ATK · DEF 2」；沒有數值時回傳破折號。 */
+/** 基礎攻防的單行摘要，例如「+25 ATK · DEF 2」；沒有數值時回傳空字串。 */
 export function gearBaseStatsSummary(gear: GearTooltipGear): string {
   const stats = computeRefinedBaseStats(gear);
   const parts: string[] = [];
   if (stats.atk > 0) parts.push(`+${stats.atk} ATK`);
   if (stats.matk > 0) parts.push(`+${stats.matk} MATK`);
   if (stats.def > 0) parts.push(`DEF ${Math.round(stats.def)}`);
-  return parts.join(' · ') || '—';
+  return parts.join(' · ');
 }
 
 /** 顯示品質、Tier 與部位。鑄造裝備使用目前精煉階級的品質。 */
@@ -112,7 +112,7 @@ export function gearTooltipContent(input: GearTooltipInput, t: Translator): Qual
       subtitle: gearMetaText(gear, t, input.slotId),
       // 裝備提示不使用項目符號，行首直接是 ◆／◇。
       plainLines: true,
-      lines: [gearBaseStatsSummary(gear), ...affixes],
+      lines: [gearBaseStatsSummary(gear), ...affixes].filter(Boolean),
       ...(rows.length ? { rows } : {}),
       ...(input.detailFooter ? { detailFooter: input.detailFooter } : {}),
     },

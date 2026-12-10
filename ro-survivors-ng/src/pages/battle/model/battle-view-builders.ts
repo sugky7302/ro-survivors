@@ -7,6 +7,7 @@
  * - 稀有掉落揭曉：`main-B5fPZH1M.js` `nextReveal()`
  */
 
+import type { JobId } from '@entities/job';
 import { MonsterTier } from '@entities/monster';
 import type { GearInstance } from '@entities/account-stash';
 import {
@@ -18,16 +19,11 @@ import {
   isExpandedCard,
 } from '@entities/card';
 import {
-  buildGearAffixLines,
-  formatGearAffixLine,
-  formatGearAffixValue,
-  computeRefinedBaseStats,
-  gearMetaText,
-  formatItemDisplayName,
+  formatKeyedGearName,
+  gearTooltipContent,
   translateItemAssetName,
   getEquipmentById,
   getRarityByIndex,
-  getRefineMultiplier,
   type GearAffix,
 } from '@entities/item';
 import { deityEffectTexts } from '@entities/skill';
@@ -50,6 +46,7 @@ import {
 } from '@shared/lib/assets';
 import { formatLocale, type Locale, type TranslationArgs, type Translator } from '@shared/lib/i18n';
 import type { BossHudView, RunItemHudView } from '@widgets/battle-hud';
+import { buildGearDetailFooter, computeGearInstanceScore } from '@widgets/character-panel';
 import type { DropRevealItemView } from '@widgets/drop-reveal';
 import type { SummaryDpsView, SummaryLootItemView } from '@widgets/pause-summary';
 import { QUALITY_EPIC } from './battle-constants';
@@ -367,36 +364,14 @@ function isGearAffix(value: unknown): value is GearAffix {
   );
 }
 
-/** 使用共用精度格式化掉落揭曉的詞綴數值。 */
-function formatAffixDetail(
-  affix: GearAffix,
-  translate: TranslateFn = (k) => k,
-): { readonly key: string; readonly args?: TranslationArgs } {
-  if (affix.stat === 'skill' && affix.skill) {
-    const skillName = getActiveSkillSpec(affix.skill)?.name ?? affix.skill;
-    const pct = Number(formatGearAffixValue(affix.value * 100));
-    return { key: 'battle.ui.vStat', args: { v: pct, stat: translate(skillName) } };
-  }
-  const statKey = AFFIX_LABEL_KEYS[affix.stat] ?? affix.stat;
-  if (AFFIX_PERCENT_STATS.has(affix.stat)) {
-    const pct = Number(formatGearAffixValue(affix.value * 100));
-    return { key: 'battle.ui.vStat', args: { v: pct, stat: translate(statKey) } };
-  }
-  const val = Number(formatGearAffixValue(affix.value));
-  return { key: 'battle.ui.vStatX9973b0', args: { v: val, stat: translate(statKey) } };
-}
-
-/** 戰鬥頁使用已載入的主屬性名稱。其他詞綴使用裝備語系。 */
-function translateBattleGear(translate: TranslateFn): TranslateFn {
-  return (key, args) => translate(key.replace(/^attribute\.stat\./, 'battle.stats.'), args);
-}
-
 /** 由模擬器 `drop_reveal` 事件組裝 `DropRevealItemView`（供 `<app-drop-reveal>` 顯示）。 */
 export function buildDropRevealItemView(
   event: DropRevealEvent,
   manifest: AssetManifest | null,
   translate: TranslateFn = (k) => k,
-  locale: 'es' | 'en' | 'zh-TW' | 'pt-BR' | 'ja' = 'es',
+  locale: Locale = 'es',
+  gear?: GearInstance,
+  job: JobId = 'swordsman',
 ): DropRevealItemView {
   if (event.kind === 'card') {
     const baseCard = getCardById(event.itemId);
@@ -449,75 +424,30 @@ export function buildDropRevealItemView(
     };
   }
 
-  const equip = getEquipmentById(event.itemId);
-  const nameKey = equip?.name ?? manifest?.items[String(event.itemId)]?.name ?? `#${event.itemId}`;
-  const name = formatItemDisplayName(
-    { itemId: event.itemId, affixes: event.affixes as readonly GearAffix[] | undefined },
-    translate,
-    locale,
-  );
-  const iconUrl = manifest
-    ? (resolveManifestItemIconUrl(manifest, event.itemId) ?? undefined)
-    : undefined;
-  const details: { readonly key: string; readonly args?: TranslationArgs }[] = [];
-  if (event.affixPoolRules === 1) {
-    const lines = buildGearAffixLines(event, translateBattleGear(translate), (id) => getActiveSkillSpec(id)?.name ?? id);
-    details.push(...lines.map((line) => ({ key: 'battle.loot.gearAffixLine', args: { text: formatGearAffixLine(line) } })));
-  } else {
-    for (const bonus of equip?.bonuses ?? []) details.push({ key: bonus.text });
-    for (const affix of event.affixes ?? []) {
-      if (isGearAffix(affix)) details.push(formatAffixDetail(affix, translate));
-    }
-  }
-
+  const item = gear ?? { ...event, uid: event.id, cards: [] };
+  const tooltip = buildBattleGearTooltip(item, manifest, translate, locale, job);
   return {
     id: event.id,
-    nameKey,
-    name,
+    nameKey: getEquipmentById(event.itemId)?.name ?? tooltip.title,
+    name: tooltip.title,
     kind: 'gear',
     quality: event.quality,
-    ...(iconUrl ? { iconUrl } : {}),
-    ...(details.length ? { details } : {}),
+    iconUrl: tooltip.body?.icon,
+    gearTooltip: tooltip,
   };
 }
 
-/** 顯示原作裝備提示的品質、部位、精煉、能力及插卡。 */
-function buildGearLootDetails(
-  gear: GearInstance,
-  translate: TranslateFn,
-  locale: Locale,
-): Pick<SummaryLootItemView, 'subtitle' | 'details'> {
-  const def = getEquipmentById(gear.itemId);
-  const subtitle = [
-    gearMetaText(gear, translate),
-    def?.starter ? translate('battle.ui.starterGear') : '',
-    def?.rare ? translate('battle.ui.rare') : '',
-  ].filter(Boolean).join(' · ');
-  const base = computeRefinedBaseStats(gear);
-  const number = new Intl.NumberFormat(formatLocale(locale, 'interface'), { maximumFractionDigits: 0 });
-  const percent = new Intl.NumberFormat(formatLocale(locale, 'interface'), { style: 'percent', maximumFractionDigits: 0 });
-  const stats = [
-    base.atk ? `+${number.format(base.atk)} ATK` : '',
-    base.matk ? `+${number.format(base.matk)} MATK` : '',
-    base.def ? `DEF ${number.format(base.def)}` : '',
-  ].filter(Boolean).join(' · ');
-  const refine = gear.refine ?? 0;
-  const sockets = gear.cards ?? [];
-  const cards = sockets.flatMap((id) => {
-    if (id === null) return [];
-    const card = getCardById(id) ?? getExpandedCardById(id);
-    return [card ? translate(card.englishName ?? card.name) : `#${id}`];
-  });
-  const empty = sockets.length - cards.length;
-  const details = [
-    stats,
-    refine > 0 ? translate('battle.loot.refineMultiplier', { n: refine, m: percent.format(getRefineMultiplier(refine)) }) : '',
-    ...buildGearAffixLines(gear, translateBattleGear(translate), (id) => getActiveSkillSpec(id)?.name ?? id)
-      .map(formatGearAffixLine),
-    cards.length ? `${translate('battle.ui.cards')} · ${cards.join(', ')}` : '',
-    empty > 0 ? translate('battle.ui.nFreeCardSockets', { n: empty }) : '',
-  ].filter(Boolean);
-  return { subtitle, details };
+/** 戰鬥與角色視窗共用同一份裝備詳情、逐孔內容和職業分數。 */
+function buildBattleGearTooltip(
+  gear: GearInstance, manifest: AssetManifest | null, translate: TranslateFn, locale: Locale, job: JobId,
+): QualityTooltipContent {
+  const icon = manifest && resolveManifestItemIconUrl(manifest, gear.itemId);
+  return gearTooltipContent({
+    gear,
+    title: formatKeyedGearName(gear, translate, locale),
+    icon: icon || undefined,
+    detailFooter: buildGearDetailFooter(gear, computeGearInstanceScore(gear, job), manifest, translate),
+  }, translate);
 }
 
 /** 由本局戰利品組裝暫停與結算畫面的圖示和提示。 */
@@ -526,18 +456,19 @@ export function buildSummaryLootItems(
   manifest: AssetManifest | null,
   translate: TranslateFn,
   locale: Locale = 'es',
+  job: JobId = 'swordsman',
 ): { readonly items: readonly SummaryLootItemView[]; readonly cards: readonly SummaryLootItemView[] } {
   const items: SummaryLootItemView[] = [];
   const cards: SummaryLootItemView[] = [];
 
   for (const gear of summary.lootGear) {
     const visibleGear = { ...gear, affixes: gear.affixes?.filter(isGearAffix) };
-    const title = formatItemDisplayName(visibleGear, translate, locale);
+    const tooltip = buildBattleGearTooltip(visibleGear, manifest, translate, locale, job);
     items.push({
-      icon: manifest ? (resolveManifestItemIconUrl(manifest, gear.itemId) ?? '') : '',
-      title,
+      icon: tooltip.body?.icon ?? '',
+      title: tooltip.title,
       quality: getRarityByIndex(gear.quality).index,
-      ...buildGearLootDetails(visibleGear, translate, locale),
+      gearTooltip: tooltip,
     });
   }
 

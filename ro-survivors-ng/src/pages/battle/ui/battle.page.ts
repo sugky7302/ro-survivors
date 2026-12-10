@@ -488,7 +488,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     if (!loot) return null;
     return buildSummaryLootItems({
       lootGear: loot.gear, lootCards: loot.cards, lootEggs: loot.eggs, lootJewels: loot.jewels, runBalls: loot.balls,
-    }, this.manifest, (key, args) => this.label(key, args), this.translate.locale());
+    }, this.manifest, (key, args) => this.label(key, args), this.translate.locale(), this.character?.job);
   });
   protected readonly error = signal<string | undefined>(undefined);
   protected readonly sceneVisible = signal(false);
@@ -651,9 +651,9 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     this.compactDrops.set(readCompactDrops(this.storage));
     const replayId = query.get('replayId');
     const replay = replayId ? findLocalTowerReplay(this.storage, replayId) : undefined;
-    if ((replay?.affixPoolRules !== undefined && replay.affixPoolRules !== 1) ||
+    if ((replay?.affixPoolRules !== undefined && replay.affixPoolRules !== 1 && replay.affixPoolRules !== 2) ||
         (replay?.skillLevelAffixRules !== undefined &&
-          (replay.skillLevelAffixRules !== 1 || replay.affixPoolRules !== 1))) {
+          (replay.skillLevelAffixRules !== 1 || replay.affixPoolRules === undefined))) {
       this.error.set('battle.loot.replayNeedsNewerVersion');
       return;
     }
@@ -806,7 +806,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         chestRerollRules: replay.chestRerollRules === 1,
         deityCombatRules: replay.deityCombatRules === 1,
         bossLootRules: replay.bossLootRules === 1,
-        affixPoolRules: replay.affixPoolRules === 1,
+        affixPoolRules: replay.affixPoolRules === 1 || replay.affixPoolRules === 2 ? replay.affixPoolRules : false,
         skillLevelAffixRules: replay.skillLevelAffixRules === 1,
         affixLoadout: replay.affixLoadout,
         zeroDamageSkillRules: replay.zeroDamageSkillRules === 1,
@@ -847,7 +847,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       await Promise.all([
         scene.setPlayerLook(config.character.look, parts, pet, hasHunterFalcon(config.character)),
         scene.prepareMonsters(state),
-        this.translate.preloadDomains(['job', 'stage', 'festival', 'chat']),
+        this.translate.preloadDomains(['job', 'stage', 'festival', 'chat', 'attribute', 'npc', 'wiki']),
         theme ? scene.setTerrainTheme(theme).catch(() => undefined) : undefined,
       ]);
       if (this.destroyed || this.scene !== scene) return;
@@ -1496,7 +1496,10 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         }
       }
       if (event.type === 'drop_reveal' && !this.activeReplay()) {
-        const item = buildDropRevealItemView(event, this.manifest, (key) => this.label(key), this.translate.locale());
+        const gear = event.kind === 'gear' ? state.loot.gear.find(({ uid }) => uid === event.id) : undefined;
+        const item = buildDropRevealItemView(
+          event, this.manifest, (key, args) => this.label(key, args), this.translate.locale(), gear, this.character?.job,
+        );
         if (!story && !state.endless && this.compactDrops()) this.showCompactDrop(item);
         else pendingReveals.push(item);
       }
@@ -2298,7 +2301,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private toSummaryView(s: BattleSummary | null): PauseSummaryView | null {
     if (!s) return null;
     const { items: lootItems, cards: lootCards } = buildSummaryLootItems(
-      s, this.manifest, (key, args) => this.label(key, args), this.translate.locale(),
+      s, this.manifest, (key, args) => this.label(key, args), this.translate.locale(), this.character?.job,
     );
     const { dps, totalDamage } = buildSummaryDps(s.damageBySkill, s.elapsedMs);
 
@@ -2433,7 +2436,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       this.runs.settle(this.characterId, {
         ...battleRewards(summary, this.story?.finished ? summary.stageId : undefined),
         settleId: this.runSettleId,
-        ...(this.state?.affixPoolRules && { affixPoolRules: 1 as const }),
+        ...(this.state?.affixPoolRules && { affixPoolRules: this.state.affixPoolRules }),
         storyChoice: this.rewardChoice,
         cheated: !!summary.cheat,
       }, !this.story);
@@ -2475,7 +2478,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
           ...(this.state?.bossLootRules && { bossLootRules: 1 as const }),
           ...(this.state?.skillLevelAffixRules && { skillLevelAffixRules: 1 as const }),
           ...(this.state?.affixPoolRules && {
-            affixPoolRules: 1 as const,
+            affixPoolRules: this.state.affixPoolRules,
             affixLoadout: this.simulator?.toSnapshot().affixLoadout,
           }),
           ...(this.state?.zeroDamageSkillRules && { zeroDamageSkillRules: 1 as const }),

@@ -98,7 +98,7 @@ export function buyArmoryStarterWeapon(
     itemId,
     cards: Array.from({ length: def.cardSlots }, () => null),
     owner: character.id,
-    affixPoolRules: 1,
+    affixPoolRules: 2,
     isNew: true,
   };
   return {

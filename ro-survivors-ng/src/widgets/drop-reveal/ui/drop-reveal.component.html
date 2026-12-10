@@ -21,16 +21,22 @@
             </div>
           }
         </div>
-        <h2 class="dr-name quality-dark-name">{{ item.name ?? (item.nameKey | translate) }}</h2>
-        @if (rarity(item.quality); as quality) {
-          <div class="dr-q quality-dark-name">{{ quality.name | translate }}</div>
-        }
-        @if (item.details?.length) {
-          <ul class="dr-stats">
-            @for (detail of item.details; track $index) {
-              <li>{{ detail.key | translate: detail.args }}</li>
-            }
-          </ul>
+        @if (item.gearTooltip; as gearTooltip) {
+          <div class="tooltip quality-tooltip dr-gear-tooltip">
+            <ro-tooltip-content [content]="gearTooltip" />
+          </div>
+        } @else {
+          <h2 class="dr-name quality-dark-name">{{ item.name ?? (item.nameKey | translate) }}</h2>
+          @if (rarity(item.quality); as quality) {
+            <div class="dr-q quality-dark-name">{{ quality.name | translate }}</div>
+          }
+          @if (item.details?.length) {
+            <ul class="dr-stats">
+              @for (detail of item.details; track $index) {
+                <li>{{ detail.key | translate: detail.args }}</li>
+              }
+            </ul>
+          }
         }
         <button #confirm roButton variant="primary" class="dr-get" type="button"
           [attr.aria-disabled]="readyId() !== item.id">{{ 'battle.loot.get' | translate }}</button>

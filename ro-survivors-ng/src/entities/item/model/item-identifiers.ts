@@ -26,6 +26,11 @@ export const GearSlotKind = {
   Shoes: 'shoes',
   Acc: 'acc',
 } as const;
+/** 頭部上、中、下三種底材使用相同的版本限制。 */
+export function isHeadGearSlot(slot: GearSlotKind): boolean {
+  return slot === GearSlotKind.HeadTop || slot === GearSlotKind.HeadMid || slot === GearSlotKind.HeadLow;
+}
+
 /** 由 GearSlotKind 常數取得可用值。 */
 export type GearSlotKind = (typeof GearSlotKind)[keyof typeof GearSlotKind];
 

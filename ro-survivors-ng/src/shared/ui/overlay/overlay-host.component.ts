@@ -13,16 +13,15 @@ import {
   viewChildren,
 } from '@angular/core';
 import { RoButtonDirective } from '../ro-button';
-import { DetailFooterComponent } from '../detail-footer.component';
 import { RoWindowComponent } from '../ro-window';
-import { StatDeltaRowsComponent } from '../stat-delta-rows.component';
+import { RoTooltipContentComponent } from './tooltip-content.component';
 import { OverlayService } from './overlay-state';
 import { layoutRoPointTooltip, layoutRoTooltip } from './tooltip-placement';
 
 /** 在根層呈現共用疊層，並統一處理提示框的定位與內容。 */
 @Component({
   selector: 'ro-overlay-host',
-  imports: [NgTemplateOutlet, RoWindowComponent, RoButtonDirective, StatDeltaRowsComponent, DetailFooterComponent],
+  imports: [NgTemplateOutlet, RoWindowComponent, RoButtonDirective, RoTooltipContentComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (overlay.activeDialog(); as active) {
@@ -83,44 +82,12 @@ import { layoutRoPointTooltip, layoutRoTooltip } from './tooltip-placement';
         [attr.id]="tip.id"
         role="tooltip"
       >
-        @if (tip.title) {
-          <div class="tooltip-heading">
-            @if (tip.body?.icon; as icon) { <img [src]="icon" alt="" /> }
-            <div>
-              <div class="tooltip-title" [class.quality-name]="tip.quality != null" [attr.data-quality]="tip.quality">{{ tip.title }}</div>
-              @if (tip.body?.subtitle; as subtitle) { <small>{{ subtitle }}</small> }
-            </div>
-          </div>
-        }
-        @if (tip.body?.lines?.length) {
-          <ul class="tooltip-lines" [class.plain]="tip.body?.plainLines">
-            @for (line of tip.body?.lines; track $index) { <li>{{ line }}</li> }
-          </ul>
-        }
-        @if (tip.body?.effectRows; as rows) {
-          @if (rows.length) {
-            <ro-stat-delta-rows class="tooltip-effects" [rows]="rows" />
+        <ro-tooltip-content [content]="tip">
+          @if (tip.text) { <div>{{ tip.text }}</div> }
+          @if (tip.template) {
+            <ng-container [ngTemplateOutlet]="tip.template" [ngTemplateOutletContext]="tip.templateContext ?? null" />
           }
-        }
-        @if (tip.body?.rows?.length) {
-          <dl class="tooltip-rows">
-            @for (row of tip.body?.rows; track $index) {
-              <dt>{{ row.label }}</dt><dd>{{ row.value }}</dd>
-            }
-          </dl>
-        }
-        @if (tip.text) {
-          <div>{{ tip.text }}</div>
-        }
-        @if (tip.template) {
-          <ng-container
-            [ngTemplateOutlet]="tip.template"
-            [ngTemplateOutletContext]="tip.templateContext ?? null"
-          />
-        }
-        @if (tip.body?.detailFooter; as footer) {
-          <ro-detail-footer class="tooltip-footer" [details]="footer" />
-        }
+        </ro-tooltip-content>
       </div>
     }
 
@@ -161,13 +128,6 @@ import { layoutRoPointTooltip, layoutRoTooltip } from './tooltip-placement';
       white-space: pre-line;
     }
 
-    .tooltip-title {
-      font-weight: 900;
-      color: var(--ro-blue-3);
-      margin-bottom: 3px;
-    }
-
-    .tooltip-title.quality-name { color: var(--quality-light-ink); }
     .tooltip {
       overflow: hidden;
       overflow-wrap: anywhere;
@@ -178,16 +138,7 @@ import { layoutRoPointTooltip, layoutRoTooltip } from './tooltip-placement';
       box-sizing: border-box;
       inline-size: max-content;
     }
-    .detail-tooltip .tooltip-heading { display: flex; align-items: center; gap: 8px; }
-    .tooltip-heading img { inline-size: 26px; block-size: 26px; object-fit: contain; image-rendering: pixelated; }
-    .tooltip-heading small { color: var(--ro-muted); }
-    .tooltip-lines { padding-inline-start: 18px; margin: 8px 0 0; }
-    /* 裝備提示的行首自帶 ◆／◇，不再加項目符號。 */
-    .tooltip-lines.plain { padding-inline-start: 0; list-style: none; }
-    .tooltip-effects { margin-block-start: 8px; }
-    .tooltip-rows { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; margin: 7px 0 0; }
-    .tooltip-rows dd { margin: 0; text-align: end; font-weight: 700; }
-    .tooltip-footer { margin-block-start: 8px; }
+
 
     .loading-progress {
       width: min(240px, 70vw);

@@ -12,9 +12,7 @@
     "quadruple": "四重詠唱"
   },
   "loot": {
-    "gearAffixLine": "{text}",
     "replayNeedsNewerVersion": "このリプレイの装備効果ルールに対応したゲームのバージョンで再生してください。",
-    "refineMultiplier": "精錬 +{n}：{m}",
     "get": "取る",
     "obtained": "獲得した戦利品",
     "cardsObtained": "獲得したカード"
@@ -78,7 +76,6 @@
     "starterGear": "初期装備",
     "rare": "レア",
     "cards": "カード",
-    "nFreeCardSockets": "空きカードスロット{n}",
     "slotsInto": "挿せる部位",
     "card": "カード",
     "festival": "祭り",

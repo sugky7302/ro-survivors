@@ -205,7 +205,9 @@ import { getSkill } from '@entities/skill';
             <b [class]="rarityCls(gear)">{{ displayName(gear) }}</b>
           </div>
           <div class="detail-meta gear-meta">{{ gearMeta(gear) }}</div>
-          <div class="detail-meta base-stats">{{ baseStatsText(gear) }}</div>
+          @if (baseStatsText(gear); as stats) {
+                <div class="detail-meta base-stats">{{ stats }}</div>
+              }
           @if (affixLines(gear); as lines) {
             @if (lines.length) {
               <ul class="bonus-list" role="list">

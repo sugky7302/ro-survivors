@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { normalizeAccountStash, type GearInstance } from '@entities/account-stash';
 import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities/character';
+import { getEquipmentById } from '@entities/item';
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 import { isRunSnapshotV1 } from '@entities/run-session';
 import { createBattleSimulator } from './battle-simulator';
@@ -53,19 +54,19 @@ describe('新版一般掉落與戰鬥版本', () => {
       affixes: [{ stat: 'critDmg', value: 0.06 }] } as const;
     const sim = createBattleSimulator();
     const player = sim.init(makeConfig(affixGear)).player;
-    expect(pickGear(sim, 2357)).toMatchObject({ affixPoolRules: 1, itemId: 2357 });
+    expect(pickGear(sim, 2357)).toMatchObject({ affixPoolRules: 2, itemId: 2357 });
     const saved = sim.toSnapshot(1);
     expect(isRunSnapshotV1(saved)).toBe(true);
-    expect(isRunSnapshotV1({ ...saved, affixPoolRules: 2 })).toBe(false);
+    expect(isRunSnapshotV1({ ...saved, affixPoolRules: 3 })).toBe(false);
     expect(saved).toMatchObject({
-      affixPoolRules: 1, earlyExpRules: 1, damagePotionRules: 1, deityCombatRules: 1, bossLootRules: 1, meatPickupRules: 1,
+      affixPoolRules: 2, earlyExpRules: 1, damagePotionRules: 1, deityCombatRules: 1, bossLootRules: 1, meatPickupRules: 1,
       affixLoadout: { equipped: { weapon: 'original' }, gear: [affixGear] },
     });
     const resumed = createBattleSimulator();
     const empty = makeConfig();
     expect(resumed.fromSnapshot(saved, empty).player.stats.critMult).toBe(player.stats.critMult);
     expect(resumed.toSnapshot(2).runLoot).toEqual(saved.runLoot);
-    expect(pickGear(resumed, 2619)).toMatchObject({ affixPoolRules: 1, itemId: 2619 });
+    expect(pickGear(resumed, 2619)).toMatchObject({ affixPoolRules: 2, itemId: 2619 });
     const replay = createBattleSimulator();
     expect(replay.init({ ...empty, affixPoolRules: true, affixLoadout: saved.affixLoadout }).player.stats.critMult)
       .toBe(player.stats.critMult);
@@ -98,6 +99,49 @@ describe('新版一般掉落與戰鬥版本', () => {
     expect(continuationRng()).toBe(expectedRng());
     expect(replayRng.mock.results.at(-1)?.value).not.toBeUndefined();
     expect(replayRng()).toBe(continuationRng.mock.results.at(-1)?.value);
+  });
+
+  it('固定種子重現鋼鐵面具的舊版閃避與普攻，並驗證新版同一產生入口', () => {
+    const simulators = [1, 2].map((affixPoolRules) => {
+      const sim = createBattleSimulator();
+      sim.init({ ...makeConfig(), affixPoolRules: affixPoolRules as 1 | 2 });
+      return sim;
+    });
+    const [old, current] = simulators;
+    const itemId = 2292;
+    expect(getEquipmentById(itemId)?.slot).toBe('head_low');
+    const recorded = old!.toSnapshot(1);
+    const resume = createBattleSimulator();
+    resume.fromSnapshot(recorded, makeConfig());
+    const oldDrop = pickGear(old!, itemId, 4);
+    const resumedDrop = pickGear(resume, itemId, 4);
+    const currentDrop = pickGear(current!, itemId, 4);
+    expect(oldDrop).toMatchObject({ affixPoolRules: 1, affixes: expect.arrayContaining([
+      { stat: 'flee', value: 0.01 }, { stat: 'basic', value: 0.05 },
+    ]) });
+    expect(resumedDrop?.affixes).toEqual(oldDrop?.affixes);
+    expect(currentDrop).toMatchObject({ affixPoolRules: 2 });
+    const stats = currentDrop?.affixes?.map((affix) => (affix as { stat: string }).stat);
+    expect(stats).toHaveLength(5);
+    expect(new Set(stats).size).toBe(5);
+    expect(stats).not.toContain('flee');
+    expect(stats).not.toContain('basic');
+    expect(isRunSnapshotV1(current!.toSnapshot(2))).toBe(true);
+  });
+
+  it.each(['prontera', 'endless'] as const)('%s 撿取入口給九部位版本 2，續玩沿用版本', (stageId) => {
+    const live = createBattleSimulator();
+    const tower = stageId === 'endless' ? { towerStartFloor: 1, towerMaxFloor: 60, towerFloorsMode: true } : {};
+    live.init({ ...makeConfig(), stageId, ...tower });
+    const copy = createBattleSimulator();
+    copy.fromSnapshot(live.toSnapshot(1), { ...makeConfig(), stageId, ...tower });
+    for (const id of [1107, 2102, 2357, 2207, 2201, 2292, 2502, 2402, 2603]) {
+      const first = pickGear(live, id, 4);
+      const second = pickGear(copy, id, 4);
+      expect(first).toMatchObject({ itemId: id, affixPoolRules: 2 });
+      expect(second).toMatchObject({ itemId: id, affixPoolRules: 2 });
+      expect(second?.affixes).toEqual(first?.affixes);
+    }
   });
 
   it('圓盾試行的結果與擲骰維持相同', () => {

@@ -3,7 +3,7 @@ import {
   input, signal, viewChild,
 } from '@angular/core';
 import { TranslatePipe } from '@shared/lib/i18n';
-import { layoutRoTooltip, RoQualityTooltipDirective } from '@shared/ui';
+import { layoutRoTooltip, RoQualityTooltipDirective, RoTooltipContentComponent, type QualityTooltipContent } from '@shared/ui';
 
 /** 戰利品圖示及已依目前語系整理的道具明細。 */
 export interface SummaryLootItemView {
@@ -13,6 +13,7 @@ export interface SummaryLootItemView {
   readonly quality: number;
   readonly subtitle?: string;
   readonly details?: readonly string[];
+  readonly gearTooltip?: QualityTooltipContent;
 }
 
 /** 暫停畫面使用的已取得裝備與卡片清單。 */
@@ -33,7 +34,7 @@ let nextTooltipId = 0;
 /** 暫停與結算共用的戰利品圖示和詳細提示。 */
 @Component({
   selector: 'ro-summary-loot',
-  imports: [TranslatePipe, RoQualityTooltipDirective],
+  imports: [TranslatePipe, RoQualityTooltipDirective, RoTooltipContentComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="go-loot" data-testid="summary-loot">
@@ -56,19 +57,23 @@ let nextTooltipId = 0;
       }
     </div>
     @if (active(); as tip) {
-      <div #panel [id]="tooltipId" class="loot-tip" popover="manual" role="tooltip" [attr.data-quality]="tip.item.quality"
+      <div #panel [id]="tooltipId" class="loot-tip" [class.tooltip]="tip.item.gearTooltip" [class.quality-tooltip]="tip.item.gearTooltip" popover="manual" role="tooltip" [attr.data-quality]="tip.item.quality"
         (pointerenter)="enterTip()" (pointerleave)="leave()">
-        <header class="loot-tip-heading">
-          @if (tip.item.icon) { <img [src]="tip.item.icon" alt="" /> }
-          <div>
-            <strong class="quality-dark-name">{{ tip.item.title }}</strong>
-            @if (tip.item.subtitle) { <small>{{ tip.item.subtitle }}</small> }
-          </div>
-        </header>
-        @if (tip.item.details?.length) {
-          <ul>
-            @for (detail of tip.item.details; track $index) { <li>{{ detail }}</li> }
-          </ul>
+        @if (tip.item.gearTooltip; as gearTooltip) {
+          <ro-tooltip-content [content]="gearTooltip" />
+        } @else {
+          <header class="loot-tip-heading">
+            @if (tip.item.icon) { <img [src]="tip.item.icon" alt="" /> }
+            <div>
+              <strong class="quality-dark-name">{{ tip.item.title }}</strong>
+              @if (tip.item.subtitle) { <small>{{ tip.item.subtitle }}</small> }
+            </div>
+          </header>
+          @if (tip.item.details?.length) {
+            <ul>
+              @for (detail of tip.item.details; track $index) { <li>{{ detail }}</li> }
+            </ul>
+          }
         }
       </div>
     }
@@ -93,7 +98,10 @@ let nextTooltipId = 0;
     .go-cards img { height: 64px; width: auto; aspect-ratio: 3 / 4; border-radius: 6px; border: 1px solid; }
     .loot-trigger img[data-quality] { border-color: var(--quality-border);
       box-shadow: inset 0 0 0 1px var(--quality-border); background: var(--quality-tint); }
-    .loot-tip { position: fixed; z-index: 100; inset: auto; margin: 0; width: 290px; padding: 0;
+    .loot-tip { inset: auto; margin: 0; box-sizing: border-box; overflow: auto;
+      overscroll-behavior: contain; pointer-events: auto; text-align: start; }
+    .loot-tip.tooltip { inline-size: max-content; }
+    .loot-tip:not(.tooltip) { position: fixed; z-index: 100; inset: auto; margin: 0; width: 290px; padding: 0;
       overflow: auto; overscroll-behavior: contain; box-sizing: border-box;
       color: var(--ro-text); background: var(--ro-panel); border: 1px solid var(--ro-border);
       border-radius: 10px; box-shadow: 0 6px 22px #12265644; text-align: start; font: inherit; font-size: var(--fs-md); }

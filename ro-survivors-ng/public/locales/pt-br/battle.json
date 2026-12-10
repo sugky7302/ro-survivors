@@ -12,9 +12,7 @@
     "quadruple": "Conjuração quádrupla"
   },
   "loot": {
-    "gearAffixLine": "{text}",
     "replayNeedsNewerVersion": "Abra este replay em uma versão do jogo compatível com as regras de afixos da gravação.",
-    "refineMultiplier": "Refino +{n}: {m}",
     "get": "Pegar",
     "obtained": "Saque obtido",
     "cardsObtained": "Cartas obtidas"
@@ -78,7 +76,6 @@
     "starterGear": "equipamento inicial",
     "rare": "raro",
     "cards": "Cartas",
-    "nFreeCardSockets": "{n} espaços livres para cartas",
     "slotsInto": "Compatível com",
     "card": "Carta",
     "festival": "Festival",

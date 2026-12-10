@@ -7,7 +7,7 @@ import { getAffixStatEffects, getGearBaseBonuses, getRareImplicitEffects } from 
 import { buildGearAffixLines } from './gear-affix-lines';
 import { getGearStatEffects } from './gear-effects.rules';
 import { scoreItemIntrinsic } from './gearscore.rules';
-import { AFFIX_SLOTS_BY_RARITY, PIERCE_ELIGIBLE_WEAPON_TYPES } from './rarity';
+import { AFFIX_SLOTS_BY_RARITY, BASIC_ATTACK_SKILL_ID, PIERCE_ELIGIBLE_WEAPON_TYPES, PRIMARY_AFFIXES } from './rarity';
 import { RarityIndex, type ItemTier } from './types';
 
 /** 直接列出裁決表的九部位基準，防止資料與擲值一起改錯仍通過。 */
@@ -31,6 +31,56 @@ function draws(...values: number[]): () => number {
     return value;
   };
 }
+
+/** 既有版本的權重另有快照。新版以固定種子走過所有品質與代表底材。 */
+const representativeItems = [1107, 2102, 2357, 2207, 2201, 2292, 2502, 2402, 2603];
+
+/** 固定測試亂數，逐欄前進以覆蓋不同候選組合。 */
+function slotRng(seed: number): () => number {
+  return () => ((seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 2 ** 32);
+}
+
+describe('新版部位詞綴與傳說額外詞綴', () => {
+  it.each(representativeItems)('底材 %i 的各階級與品質只抽取部位允許的詞綴', (id) => {
+    const item = EQUIPMENT_CATALOG[id]!;
+    const { third, fourth } = AFFIX_SLOT_DATA.slots[item.slot];
+    const allowed = new Set<string>([...Object.keys(PRIMARY_AFFIXES), ...[...third, ...fourth].map(({ stat }) => stat)]);
+    const head = item.slot === 'head_low' || item.slot === 'head_mid' || item.slot === 'head_top';
+    const basic = item.slot === 'weapon' || item.slot === 'acc';
+    if (head) allowed.delete('flee');
+    if (basic) allowed.add(BASIC_ATTACK_SKILL_ID);
+    if (item.slot === 'weapon' && !PIERCE_ELIGIBLE_WEAPON_TYPES.has(item.wtype ?? '')) allowed.delete('pierce');
+    const rng = slotRng(id);
+    const violations: string[] = [];
+    for (const tier of [1, 2, 3] as const) {
+      for (const quality of [0, 1, 2, 3, 4, 5] as const) {
+        for (let index = 0; index < 128; index++) {
+          const stats = rollSlotDropAffixes(id, quality, tier, rng, undefined, 2).map(({ stat }) => stat);
+          if (stats.length !== (AFFIX_SLOTS_BY_RARITY[quality]?.length ?? 0) + Number(quality >= RarityIndex.Legendary)
+              || stats.length !== new Set(stats).size || stats.some((stat) => !allowed.has(stat))
+              || stats.includes(BASIC_ATTACK_SKILL_ID) !== (basic && quality >= RarityIndex.Legendary)) {
+            violations.push(`${tier}／${quality}／${stats.join(',')}`);
+          }
+        }
+      }
+    }
+    expect(violations).toEqual([]);
+  });
+
+  it('完整底材清單在傳說與聖物都能填滿詞綴，頭部固定效果也無迴避', () => {
+    for (const item of Object.values(EQUIPMENT_CATALOG)) {
+      const { id, slot } = item;
+      const rng = slotRng(id);
+      for (const quality of [RarityIndex.Legendary, RarityIndex.Relic]) {
+        expect(rollSlotDropAffixes(id, quality, 1, rng, undefined, 2), String(id)).toHaveLength(5);
+      }
+      if (slot === 'head_low' || slot === 'head_mid' || slot === 'head_top') {
+        const fixed = [...getGearBaseBonuses(id, 2).flatMap(({ effects }) => effects), ...getRareImplicitEffects(id, 1, 2)];
+        expect(fixed.map(({ stat }) => stat), String(id)).not.toContain('flee');
+      }
+    }
+  });
+});
 
 describe('一般裝備依部位產生詞綴', () => {
   it.each(weightFixtures)('%s 欄位依裁決使用指定的權重', (kind, preferred, third, fourth) => {

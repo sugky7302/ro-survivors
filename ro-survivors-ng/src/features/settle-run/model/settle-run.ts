@@ -21,7 +21,7 @@ export function settleRunLoot(
       cards: Array.from({ length: slots }, () => null),
       ...(gear.quality !== undefined ? { quality: gear.quality } : {}),
       ...(gear.affixes ? { affixes: gear.affixes } : {}),
-      ...(gear.affixPoolRules === 1 && { affixPoolRules: 1 as const }),
+      ...(gear.affixPoolRules && { affixPoolRules: gear.affixPoolRules }),
       ...(gear.ilvl !== undefined ? { ilvl: gear.ilvl } : {}),
       ...(gear.tier !== undefined ? { tier: gear.tier } : {}),
       ...(gear.src ? { src: gear.src } : {}),

@@ -70,7 +70,7 @@ export function repairZeroGearAffixes<G extends SavedGear>(gear: G): G {
     } else if (quality !== undefined && index < fixedCount && FORGE_FIXED_STATS[index] === affix.stat) {
       minimum = forgeAffixAt(quality, { stat: affix.stat, tierRoll: 0, valueRoll: 0 }, true).value;
     } else {
-      minimum = (gear.affixPoolRules === 1 ? getSlotDropAffixValue(affix.stat, tier) : undefined)
+      minimum = (gear.affixPoolRules !== undefined ? getSlotDropAffixValue(affix.stat, tier) : undefined)
         ?? minimumLegacyAffixValue(affix.stat, tier);
     }
 

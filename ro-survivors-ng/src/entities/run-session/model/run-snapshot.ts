@@ -85,7 +85,7 @@ export interface RunSnapshotV1 {
   /** 1 = 首領裝備機率上限 90%。舊快照省略時沿用原作的高難度飽和規則。 */
   readonly bossLootRules?: 1;
   /** 一般裝備使用依部位加權的詞綴池。 */
-  readonly affixPoolRules?: 1;
+  readonly affixPoolRules?: 1 | 2;
   /** 1 表示支援有效等級詞綴的掉落和結算。 */
   readonly skillLevelAffixRules?: 1;
   /** 入場實例與孔位資料，供新規則續玩。 */
@@ -190,9 +190,10 @@ export function isRunSnapshotV1(value: unknown, isStage: (id: string) => boolean
     !Number.isFinite(endow['remainingMs']) || !Number.isFinite(endow['value']))) return false;
   if (value['runId'] !== undefined && typeof value['runId'] !== 'string') return false;
   if (value['deityCombatRules'] !== undefined && value['deityCombatRules'] !== 1) return false;
-  if (value['affixPoolRules'] !== undefined && value['affixPoolRules'] !== 1) return false;
+  const affixPoolRules = value['affixPoolRules'];
+  if (affixPoolRules !== undefined && affixPoolRules !== 1 && affixPoolRules !== 2) return false;
   if (value['skillLevelAffixRules'] !== undefined &&
-      (value['skillLevelAffixRules'] !== 1 || value['affixPoolRules'] !== 1)) return false;
+      (value['skillLevelAffixRules'] !== 1 || affixPoolRules === undefined)) return false;
   if (value['chestRerollRules'] !== undefined && value['chestRerollRules'] !== 1) return false;
   if (value['affixLoadout'] !== undefined && !isLoadoutRecord(value['affixLoadout'])) return false;
   if (value['bossLootRules'] !== undefined && value['bossLootRules'] !== 1) return false;

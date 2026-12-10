@@ -559,7 +559,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
   /** 是否套用「首領不是必掉裝備」的機率上限；舊續玩與舊重播為 false。 */
   private bossLootRules = true;
   /** 依新局、快照或重播版本決定一般裝備池。 */
-  private affixPoolRules = true;
+  private affixPoolRules: 1 | 2 | undefined = 2;
   /** 新局使用有效等級詞綴，舊局依存檔版本決定。 */
   private skillLevelAffixRules = true;
   /** 新局的入場裝備供續玩及重播重用。 */
@@ -573,8 +573,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
 
   /** 初始化一局獨立戰鬥，重設前一局的選取設定。 */
   init(config: BattleInitConfig): BattleState {
-    this.affixPoolRules = config.affixPoolRules !== false;
-    this.skillLevelAffixRules = this.affixPoolRules && config.skillLevelAffixRules !== false;
+    const version = config.affixPoolRules;
+    this.affixPoolRules = version === false ? undefined : version === 1 || version === true ? 1 : 2;
+    this.skillLevelAffixRules = this.affixPoolRules !== undefined && config.skillLevelAffixRules !== false;
     const locked = this.affixPoolRules ? config.affixLoadout : undefined;
     const lockedGear = locked?.gear.filter(isGearInstance);
     if (locked && lockedGear && lockedGear.length === locked.gear.length) {
@@ -1327,7 +1328,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       ...(this.config.chestRerollRules !== false && { chestRerollRules: true as const }),
       ...(this.deityCombatRules && { deityCombatRules: true as const }),
       ...(this.bossLootRules && { bossLootRules: true as const }),
-      ...(this.affixPoolRules && { affixPoolRules: true as const }),
+      ...(this.affixPoolRules && { affixPoolRules: this.affixPoolRules }),
       ...(this.skillLevelAffixRules && { skillLevelAffixRules: true as const }),
       ...(this.zeroDamageSkillRules && { zeroDamageSkillRules: true as const }),
       ...(this.config.meatPickupRules !== false && { meatPickupRules: true as const }),
@@ -2068,7 +2069,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         ...(this.config.chestRerollRules !== false && { chestRerollRules: 1 as const }),
         ...(this.deityCombatRules && { deityCombatRules: 1 as const }),
         ...(this.bossLootRules && { bossLootRules: 1 as const }),
-        ...(this.affixPoolRules && { affixPoolRules: 1 as const, affixLoadout: this.affixLoadout }),
+        ...(this.affixPoolRules && { affixPoolRules: this.affixPoolRules, affixLoadout: this.affixLoadout }),
         ...(this.skillLevelAffixRules && { skillLevelAffixRules: 1 as const }),
         ...(this.zeroDamageSkillRules && { zeroDamageSkillRules: 1 as const }),
         ...(this.config.meatPickupRules !== false && { meatPickupRules: 1 as const }),
@@ -2232,7 +2233,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
       chestRerollRules: snap.chestRerollRules === 1,
       deityCombatRules: snap.deityCombatRules === 1,
       bossLootRules: snap.bossLootRules === 1,
-      affixPoolRules: snap.affixPoolRules === 1,
+      affixPoolRules: snap.affixPoolRules ?? false,
       skillLevelAffixRules: snap.skillLevelAffixRules === 1,
       affixLoadout: snap.affixLoadout,
       zeroDamageSkillRules: snap.zeroDamageSkillRules === 1,
@@ -5552,7 +5553,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
             quality: Math.max(0, p.quality ?? 0),
             tier: this.waveState.script.stageTier,
             itemLevel: Math.max(1, this.level),
-            affixPoolRules: this.affixPoolRules ? 1 : undefined,
+            affixPoolRules: this.affixPoolRules,
             skillLevelAffixRules: this.skillLevelAffixRules ? 1 : undefined,
             rng: this.rng,
           });
@@ -5566,7 +5567,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
               quality: gear.quality ?? 0,
               tier: gear.tier,
               affixes: gear.affixes,
-              ...(gear.affixPoolRules === 1 && { affixPoolRules: 1 as const }),
+              ...(gear.affixPoolRules && { affixPoolRules: gear.affixPoolRules }),
             });
           }
         }

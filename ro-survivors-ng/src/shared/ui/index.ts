@@ -42,3 +42,5 @@ export { RoQualityTooltipDirective } from './overlay/quality-tooltip.directive';
 export type { QualityTooltipContent, TooltipDetails } from './overlay';
 
 export { StatDeltaRowsComponent, type StatDeltaRow } from './stat-delta-rows.component';
+
+export { RoTooltipContentComponent } from './overlay/tooltip-content.component';

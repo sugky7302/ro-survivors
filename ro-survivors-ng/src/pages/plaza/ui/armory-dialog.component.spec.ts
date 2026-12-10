@@ -98,7 +98,7 @@ describe('armory.rules（原作 VU / k_ / Ml = 60）', () => {
     expect(bought.item).toEqual({
       uid: 'new-sword-uid',
       itemId: 1101,
-      affixPoolRules: 1,
+      affixPoolRules: 2,
       cards: [],
       owner: 'hero-a',
       isNew: true,

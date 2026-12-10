@@ -166,8 +166,8 @@ describe('battle-view-builders 與 DemoBarComponent 翻譯檢視', () => {
       quality: 4,
       iconUrl: 'assets/items/1104.png',
     });
-    expect(gearView.details?.some((d) => d.args?.['v'] === 3 && d.args?.['stat'] === 'STR')).toBe(true);
-    expect(gearView.details).toContainEqual({ key: 'battle.ui.vStat', args: { v: 0.1, stat: 'Crítico' } });
+    expect(gearView.gearTooltip?.body?.lines).toContain('◇ +3 STR');
+    expect(gearView.gearTooltip?.body?.detailFooter?.rows.filter(({ shape }) => shape === 'card').length).toBeGreaterThan(0);
 
     const cardView = buildDropRevealItemView(
       { type: 'drop_reveal', id: 'card_1', kind: 'card', itemId: 4001, quality: 2 },
@@ -209,8 +209,25 @@ describe('battle-view-builders 與 DemoBarComponent 翻譯檢視', () => {
       localeFixtureTranslator('zh-TW'),
       'zh-TW',
     );
-    expect(items[0]?.details).toContain('◆ +1% 範圍');
-    expect(items[0]?.details).toContain('◇ +5% 暴擊');
+    expect(items[0]?.gearTooltip?.body?.lines).toContain('◆ +1% 範圍');
+    expect(items[0]?.gearTooltip?.body?.lines).toContain('◇ +5% 暴擊');
+  });
+
+  it('鋼鐵面具在揭曉與結算共用提示，保留兩孔且省略空白攻防列', () => {
+    const gear = { uid: 'mask', itemId: 2292, tier: 1, quality: 4, cards: [null, null] as const };
+    const t = localeFixtureTranslator('zh-TW');
+    const reveal = buildDropRevealItemView(
+      { type: 'drop_reveal', kind: 'gear', id: gear.uid, itemId: gear.itemId, quality: 4 },
+      MOCK_MANIFEST, t, 'zh-TW', gear, 'mage',
+    );
+    const summary = buildSummaryLootItems({
+      lootGear: [gear], lootCards: [], lootJewels: [], runBalls: [], lootEggs: [],
+    }, MOCK_MANIFEST, t, 'zh-TW', 'mage');
+    expect(reveal.gearTooltip).toEqual(summary.items[0]?.gearTooltip);
+    expect(reveal.gearTooltip?.body?.lines).not.toContain('—');
+    expect(reveal.gearTooltip?.body?.detailFooter?.rows).toMatchObject([
+      { shape: 'card', filled: false }, { shape: 'card', filled: false },
+    ]);
   });
 
   it('buildSummaryLootItems 與 buildSummaryDps 正確組裝 5 類戰利品與各技能 DPS', () => {
@@ -230,11 +247,14 @@ describe('battle-view-builders 與 DemoBarComponent 翻譯檢視', () => {
     );
     expect(items.map((l) => l.quality)).toEqual([2, 2, 0, 3]);
     expect(items[0]).toMatchObject({ icon: 'assets/items/1104.png', title: '+3 Falchion', quality: 2 });
-    expect(items[0]?.subtitle).toMatch(/^Raro · Tier 1 · Arma(?:$| · )/u);
-    expect(items[0]?.details).toEqual(expect.arrayContaining([
-      expect.stringContaining('ATK'), expect.stringContaining('battle.loot.refineMultiplier'),
-      '[battle.ui.cards] · Poring Card', '[battle.ui.nFreeCardSockets]',
-    ]));
+    const tooltip = items[0]?.gearTooltip?.body;
+    expect(tooltip?.subtitle).toMatch(/^Raro · Tier 1 · Arma$/u);
+    expect(tooltip?.lines?.[0]).toContain('ATK');
+    expect(tooltip?.detailFooter?.rows.slice(0, 2)).toMatchObject([
+      { label: 'Poring Card', shape: 'card', filled: true },
+      { label: 'Ranura de carta vacía', shape: 'card', filled: false },
+    ]);
+    expect(tooltip?.detailFooter?.badge).toBeTruthy();
     expect(items[1]?.icon).toBe('assets/icons/jewel_g.png');
     expect(items[1]?.details?.[0]).toMatch(/\+\d.*STR/);
     expect(items[2]).toMatchObject({ icon: 'assets/items/25761.png', title: '[festival.ball.standard]', quality: 0 });

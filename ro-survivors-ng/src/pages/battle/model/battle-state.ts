@@ -947,7 +947,7 @@ export type BattleEvent =
       readonly quality: number;
       readonly tier?: number;
       readonly affixes?: GearInstance['affixes'];
-      readonly affixPoolRules?: 1;
+      readonly affixPoolRules?: 1 | 2;
     }
   | { readonly type: 'combo_tier'; readonly tier: number; readonly count: number }
   | { readonly type: 'revive'; readonly x: number; readonly y: number; readonly revivesLeft: number }
@@ -1008,7 +1008,7 @@ export interface BattleState {
   /** 本局套用「首領不是必掉裝備」的機率上限。舊快照與舊重播省略。 */
   readonly bossLootRules?: true;
   /** 本局使用部位詞綴。未設定時沿用舊池。 */
-  readonly affixPoolRules?: true;
+  readonly affixPoolRules?: 1 | 2;
   /** 本局使用有效等級詞綴。 */
   readonly skillLevelAffixRules?: true;
   /** 本局讓原作 0 傷害技能不套用退回傷害。舊快照與舊重播省略。 */
@@ -1125,7 +1125,7 @@ export interface BattleInitConfig {
   /** 舊續玩與舊重播指定 false，沿用原作首領必掉的高難度飽和規則。 */
   readonly bossLootRules?: boolean;
   /** 新局預設啟用部位詞綴，續玩及重播傳入錄製版本。 */
-  readonly affixPoolRules?: boolean;
+  readonly affixPoolRules?: 1 | 2 | boolean;
   /** 續玩或重播可關閉未錄製的有效等級詞綴規則。 */
   readonly skillLevelAffixRules?: boolean;
   /** 續玩或重播使用錄製的入場裝備。 */

@@ -269,7 +269,7 @@ export function rollDroppedGearInstance(params: {
   readonly quality: number;
   readonly tier: StageTier;
   readonly itemLevel: number;
-  readonly affixPoolRules?: 1;
+  readonly affixPoolRules?: 1 | 2;
   readonly skillLevelAffixRules?: 1;
   readonly rng: () => number;
 }): GearInstance {
@@ -280,12 +280,12 @@ export function rollDroppedGearInstance(params: {
   }, params.rng);
   if (pilot) return pilot;
   const itemTier: ItemTier = params.tier;
-  const affixes = params.affixPoolRules === 1
-    ? rollSlotDropAffixes(params.itemId, clampedQuality, itemTier, params.rng, params.skillLevelAffixRules)
+  const affixes = params.affixPoolRules
+    ? rollSlotDropAffixes(params.itemId, clampedQuality, itemTier, params.rng, params.skillLevelAffixRules, params.affixPoolRules)
     : rollLegacyDropAffixes(params.itemId, clampedQuality, itemTier, params.rng);
 
-  // 傳說（quality >= 4）額外附帶基礎普攻／技能詞綴
-  if (clampedQuality >= QUALITY_LEGENDARY) {
+  // 舊版全裝備的傳說額外詞綴沿用普攻。新版由部位池選擇。
+  if (params.affixPoolRules !== 2 && clampedQuality >= QUALITY_LEGENDARY) {
     affixes.push({
       stat: BASIC_ATTACK_SKILL_ID,
       value: getBasicAttackAffixValue(itemTier),
@@ -303,7 +303,7 @@ export function rollDroppedGearInstance(params: {
     refine: 0,
     ilvl: params.itemLevel,
     tier: itemTier,
-    ...(params.affixPoolRules === 1 && { affixPoolRules: 1 as const }),
+    ...(params.affixPoolRules && { affixPoolRules: params.affixPoolRules }),
   };
 }
 

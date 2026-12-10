@@ -34,7 +34,7 @@ export interface RunRewards extends CharacterRunResult {
   /** 選用：本局結算唯一識別碼，避免重試或重複呼叫 `settle()` 時重複發獎。 */
   readonly settleId?: string;
   /** 新版固定獎勵使用依部位替換的底材效果。 */
-  readonly affixPoolRules?: 1;
+  readonly affixPoolRules?: 1 | 2;
   readonly cheated?: boolean;
   readonly gear: readonly unknown[];
   readonly cards: readonly number[];
@@ -168,7 +168,7 @@ export class RunProgress {
     if (!character || cleared(character) || !roster.some((entry) => entry.id !== characterId && entry.id !== 'dev' && cleared(entry))) return;
     const finalBoss = (getStageById(stage) ?? getSpecialStageById(stage))?.mvp?.id;
     this.settle(characterId, {
-      completedStory: stage, storyChoice: choice, stage, skipped: true, win: true, affixPoolRules: 1,
+      completedStory: stage, storyChoice: choice, stage, skipped: true, win: true, affixPoolRules: 2,
       level: 1, time: 0, kills: 0, baseExp: 0, jobExp: 0,
       mvps: finalBoss ? [finalBoss] : [], gear: [], cards: [], eggs: [],
     }, false);
@@ -226,7 +226,7 @@ export class RunProgress {
       ? grantMs008Prize(rewarded, savedCharacter).stash : rewarded;
     const trialGear = trial === 'gear' && payout?.promotion ? [promotionTrialGear(payout.promotion).item] : [];
     const fixedGear = [...(payout?.gear ?? []), ...trialGear].map((item) =>
-      rewards.affixPoolRules === 1 ? { ...item, affixPoolRules: 1 as const } : item);
+      rewards.affixPoolRules ? { ...item, affixPoolRules: rewards.affixPoolRules } : item);
     const gear = [...rewards.gear, ...fixedGear].flatMap((entry) => {
       const item = gearFromRun(entry);
       return item ? [{ ...item, uid: globalThis.crypto.randomUUID(), isNew: true }] : [];
@@ -311,7 +311,7 @@ function gearFromRun(value: unknown): GearInstance | undefined {
   return {
     uid: '', itemId: value.id, quality, cards: Array.from({ length: getCardSlotCount(value.id, quality) }, () => null),
     affixes: Array.isArray(raw['affixes']) ? raw['affixes'] : undefined,
-    ...(raw['affixPoolRules'] === 1 && { affixPoolRules: 1 as const }),
+    ...((raw['affixPoolRules'] === 1 || raw['affixPoolRules'] === 2) && { affixPoolRules: raw['affixPoolRules'] }),
     ilvl: typeof raw['ilvl'] === 'number' ? raw['ilvl'] : undefined,
     tier: typeof raw['tier'] === 'number' ? raw['tier'] : undefined,
     unid: raw['unid'] === true,

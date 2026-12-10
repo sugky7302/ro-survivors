@@ -25,7 +25,7 @@ export function getGearStatEffects(
   instance: {
     readonly itemId: number;
     readonly tier?: number;
-    readonly affixPoolRules?: 1;
+    readonly affixPoolRules?: 1 | 2;
     readonly refine?: number;
     readonly affixes?: readonly unknown[];
     readonly forge?: unknown;

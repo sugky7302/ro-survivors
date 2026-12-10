@@ -12,9 +12,7 @@
     "quadruple": "Cuádruple lanzamiento"
   },
   "loot": {
-    "gearAffixLine": "{text}",
     "replayNeedsNewerVersion": "Abre esta repetición en una versión del juego que admita sus reglas de afijos.",
-    "refineMultiplier": "Refinado +{n}: {m}",
     "get": "Coger",
     "obtained": "Botín obtenido",
     "cardsObtained": "Cartas obtenidas"
@@ -78,7 +76,6 @@
     "starterGear": "equipo inicial",
     "rare": "raro",
     "cards": "Cartas",
-    "nFreeCardSockets": "{n} huecos para cartas libres",
     "slotsInto": "Se encaja en",
     "card": "Carta",
     "festival": "Festival",

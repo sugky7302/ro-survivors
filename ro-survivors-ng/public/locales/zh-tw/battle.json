@@ -12,9 +12,7 @@
     "quadruple": "四重"
   },
   "loot": {
-    "gearAffixLine": "{text}",
     "replayNeedsNewerVersion": "請使用支援這個詞綴版本的遊戲來播放重播。",
-    "refineMultiplier": "精煉 +{n}：{m}",
     "get": "取得",
     "obtained": "獲得的戰利品",
     "cardsObtained": "獲得的卡片"
@@ -78,7 +76,6 @@
     "starterGear": "初始裝備",
     "rare": "稀有",
     "cards": "卡片",
-    "nFreeCardSockets": "{n} 個空卡片插槽",
     "slotsInto": "插入",
     "card": "卡片",
     "festival": "燈籠節",

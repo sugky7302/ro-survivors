@@ -148,7 +148,7 @@ export function buildGearAffixLines(
   gear: {
     readonly itemId: number;
     readonly tier?: number;
-    readonly affixPoolRules?: 1;
+    readonly affixPoolRules?: 1 | 2;
     readonly refine?: number;
     readonly affixes?: readonly unknown[];
     readonly forge?: unknown;
@@ -195,7 +195,7 @@ export function buildGearAffixLines(
 
   // 隨機詞綴（主要素質乘倍率後取整）
   for (const affix of (gear.affixes ?? []) as readonly GearAffix[]) {
-    const text = gear.affixPoolRules === 1 && affix.stat === 'pickup'
+    const text = gear.affixPoolRules !== undefined && affix.stat === 'pickup'
       ? `+${fmtPercent(affix.value * refineMult)}% ${translate('equipment.affix.pickupPercent')}`
       : formatAffix(affix, refineMult, translate, skillName);
     lines.push({ text, source: 'random' });
