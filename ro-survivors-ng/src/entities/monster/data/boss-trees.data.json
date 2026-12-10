@@ -1145,6 +1145,281 @@
           }
         ]
       }
+    },
+    {
+      "monsterId": "tide_merman",
+      "fieldStageId": "deep_tide_rift",
+      "revision": 1,
+      "minRules": 5,
+      "scheduler": "legacy-boss-v1",
+      "attacks": [
+        {
+          "id": "charge",
+          "legacySlot": 0,
+          "announcement": "battle.deepTide.charge",
+          "lockMs": 1300,
+          "root": {
+            "id": "charge.effect",
+            "type": "DeepTide",
+            "attack": "charge"
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-charge",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "charge"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "monsterId": "tide_sentry",
+      "fieldStageId": "deep_tide_rift",
+      "revision": 1,
+      "minRules": 5,
+      "scheduler": "legacy-boss-v1",
+      "attacks": [
+        {
+          "id": "lance",
+          "legacySlot": 0,
+          "announcement": "battle.deepTide.lance",
+          "lockMs": 1300,
+          "root": {
+            "id": "lance.effect",
+            "type": "DeepTide",
+            "attack": "lance"
+          }
+        },
+        {
+          "id": "sweep",
+          "legacySlot": 1,
+          "announcement": "battle.deepTide.sweep",
+          "lockMs": 1330,
+          "root": {
+            "id": "sweep.effect",
+            "type": "DeepTide",
+            "attack": "sweep"
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-lance",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "lance"
+                  },
+                  {
+                    "id": "cast-sweep",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "sweep"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "monsterId": "tide_spirit",
+      "fieldStageId": "deep_tide_rift",
+      "revision": 1,
+      "minRules": 5,
+      "scheduler": "legacy-boss-v1",
+      "attacks": [
+        {
+          "id": "rings",
+          "legacySlot": 0,
+          "announcement": "battle.deepTide.rings",
+          "lockMs": 1950,
+          "root": {
+            "id": "rings.effect",
+            "type": "DeepTide",
+            "attack": "rings"
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-rings",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "rings"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "monsterId": "deep_tide_lord",
+      "fieldStageId": "deep_tide_rift",
+      "revision": 1,
+      "minRules": 5,
+      "scheduler": "legacy-boss-v1",
+      "attacks": [
+        {
+          "id": "lanes",
+          "legacySlot": 0,
+          "announcement": "battle.deepTide.lanes",
+          "lockMs": 1450,
+          "root": {
+            "id": "lanes.effect",
+            "type": "DeepTide",
+            "attack": "lanes"
+          }
+        },
+        {
+          "id": "doubleRing",
+          "legacySlot": 1,
+          "announcement": "battle.deepTide.doubleRing",
+          "lockMs": 1900,
+          "root": {
+            "id": "doubleRing.effect",
+            "type": "DeepTide",
+            "attack": "doubleRing"
+          }
+        },
+        {
+          "id": "pillars",
+          "legacySlot": 2,
+          "announcement": "battle.deepTide.pillars",
+          "lockMs": 3800,
+          "root": {
+            "id": "pillars.effect",
+            "type": "DeepTide",
+            "attack": "pillars"
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-lanes",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "lanes"
+                  },
+                  {
+                    "id": "cast-doubleRing",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "doubleRing"
+                  },
+                  {
+                    "id": "cast-pillars",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "pillars"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

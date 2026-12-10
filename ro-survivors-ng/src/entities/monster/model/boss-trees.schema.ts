@@ -28,10 +28,11 @@ const atom = z.discriminatedUnion('type', [
     multiplier: amount }),
   z.strictObject({ id, type: z.literal('RingWaves'), radii: z.array(positive).min(1).max(16),
     windupMs: ms, intervalMs: ms, multiplier: amount }),
+  z.strictObject({ id, type: z.literal('DeepTide'), attack: z.enum(['charge', 'lance', 'sweep', 'rings', 'lanes', 'doubleRing', 'pillars']) }),
   z.strictObject({ id, type: z.literal('FireMoon'), radius: positive, windupMs: ms, multiplier: amount }),
 ]);
 const program = z.strictObject({ id, legacySlot: z.number().int().min(0).max(15),
-  announcement: z.string().startsWith('battle.bossAttack.'), lockMs: ms, root: actionNodeSchema(atom) });
+  announcement: z.string().regex(/^battle\.(?:bossAttack|deepTide)\./), lockMs: ms, root: actionNodeSchema(atom) });
 const phase = z.strictObject({
   atHpRatio: amount.max(1), haste: positive.optional(),
   effect: z.discriminatedUnion('kind', [
@@ -108,7 +109,7 @@ const bossTreesSchema = z.strictObject({
   $schema: z.string(), $source: z.string(),
   schemaVersion: z.literal(1),
   trees: z.array(z.strictObject({
-    monsterId: id, revision: z.literal(1), minRules: z.number().int().positive(), scheduler: z.literal('legacy-boss-v1'),
+    monsterId: id, fieldStageId: id.optional(), revision: z.literal(1), minRules: z.number().int().positive(), scheduler: z.literal('legacy-boss-v1'),
     attacks: z.array(program).max(16), phases: z.array(phase).max(16).optional(), root: node,
   })).max(128),
 }).superRefine(({ trees }, context) => {

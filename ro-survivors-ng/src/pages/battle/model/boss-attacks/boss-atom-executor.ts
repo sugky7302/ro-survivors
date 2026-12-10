@@ -4,6 +4,8 @@ import { runActionNode } from '@shared/lib/combat-action';
 import type { BattleBossArea } from '../battle-state';
 import type { AreaImpact } from './cast';
 import type { BossAtomFx, BossAtomHost } from './boss-atom-queue';
+import { deepTideImpacts } from './deep-tide-attacks';
+import { startDeepTideAtom } from './deep-tide-atoms';
 import { startPhaseTwoAtom } from './phase-two-atoms';
 
 const bash = { areaFx: 'slash', sound: 'ef_bash', volume: 0.4, limit: 3 } as const;
@@ -11,6 +13,7 @@ const fire = { sound: 'ef_firehit', volume: 0.45, limit: 4 } as const;
 const coneImpact = { water: 'tail', slash: 'plainSlash', sound: 'sound' } as const;
 
 const impacts = {
+  ...deepTideImpacts,
   tail: { areaFx: 'wave_cone', sound: 'water_spray', volume: 0.4, limit: 3 },
   thunder: { fx: 'str_lightning', sound: 'ef_thunderstorm', volume: 0.3, limit: 4 },
   surf: { areaFx: 'wave_cone', sound: 'waves', volume: 0.45, limit: 2, shake: { durationMs: 200, magnitude: 3 } },
@@ -49,6 +52,9 @@ export function bossAtomImpact(key: BossAtomFx, radius?: number): AreaImpact {
 export function startBossAtom(atom: BossAtom, context: BossAtomHost): boolean {
   const { handle, now, source, target } = context;
   switch (atom.type) {
+    case 'DeepTide':
+      startDeepTideAtom(atom, context);
+      return true;
     case 'Pose':
       context.pose(now);
       return true;

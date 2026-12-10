@@ -11,6 +11,12 @@ const LORD_WAVE = { areaFx: 'deep_tide_wave', tint: 'deepTide' } satisfies AreaI
 const LORD_SURGE = { ...SURGE, ...LORD_WAVE } satisfies AreaImpact;
 const PILLAR_WAVE = { ...LORD_WAVE, sound: WATER.sound, volume: WATER.volume, limit: WATER.limit } satisfies AreaImpact;
 
+/** 新舊排程共用深潮的地面特效、音效與預警著色。 */
+export const deepTideImpacts = {
+  tideWater: WATER, tideSweep: { ...WATER, areaFx: 'wave_cone' }, tideSurge: SURGE,
+  tideLordWave: LORD_WAVE, tideLordSurge: LORD_SURGE, tidePillar: PILLAR_WAVE,
+} as const satisfies Record<string, AreaImpact>;
+
 /** 取得施放當下的位置及朝向，供預警與命中共用。 */
 function aim(cast: BossCast): { origin: Point; angle: number } {
   const origin = cast.origin();
@@ -20,7 +26,7 @@ function aim(cast: BossCast): { origin: Point; angle: number } {
 }
 
 /** 以正向距離和橫向距離計算潮波及潮柱的位置。 */
-function offset(origin: Point, angle: number, forward: number, across = 0): Point {
+export function offsetTidePoint(origin: Point, angle: number, forward: number, across = 0): Point {
   return {
     x: origin.x + Math.cos(angle) * forward - Math.sin(angle) * across,
     y: origin.y + Math.sin(angle) * forward + Math.cos(angle) * across,
@@ -35,7 +41,7 @@ function lance(cast: BossCast, spec: TideSpec, charge = false): number {
   cast.warn({ kind: 'line', ...origin, angle, width: charge ? 76 : 56, radius: reach },
     spec.windupMs, spec.damage, WATER, () => {
       cast.attack();
-      if (charge) cast.move(origin, offset(origin, angle, reach), 0, 260, 'dash');
+      if (charge) cast.move(origin, offsetTidePoint(origin, angle, reach), 0, 260, 'dash');
     });
   return spec.windupMs + 300;
 }
@@ -44,7 +50,7 @@ function lance(cast: BossCast, spec: TideSpec, charge = false): number {
 function sweep(cast: BossCast, spec: TideSpec): number {
   const { origin, angle } = aim(cast);
   cast.warn({ kind: 'cone', ...origin, angle, radius: spec.range, halfAngle: 0.66 },
-    spec.windupMs, spec.damage, { ...WATER, areaFx: 'wave_cone' }, () => cast.attack());
+    spec.windupMs, spec.damage, deepTideImpacts.tideSweep, () => cast.attack());
   return spec.windupMs + 280;
 }
 
@@ -71,7 +77,7 @@ function lanes(cast: BossCast, spec: TideSpec): number {
   let hit = false;
   for (let lane = 0; lane < 4; lane++) {
     if (lane === safeLane) continue;
-    const point = offset(origin, angle, -140, (lane - 1.5) * 112);
+    const point = offsetTidePoint(origin, angle, -140, (lane - 1.5) * 112);
     cast.warn({ kind: 'line', ...point, angle, width: 90, radius: 770 }, spec.windupMs, spec.damage,
       lane === (safeLane === 0 ? 1 : 0) ? LORD_SURGE : LORD_WAVE,
       () => cast.attack(), () => !hit, () => { hit = true; });
@@ -84,10 +90,10 @@ function pillars(cast: BossCast, spec: TideSpec): number {
   const { origin, angle } = aim(cast);
   const center = cast.aim();
   for (const side of [-1, 1]) {
-    const point = cast.jumpLanding(offset(center, angle, 80, side * 138));
+    const point = cast.jumpLanding(offsetTidePoint(center, angle, 80, side * 138));
     const pillar = cast.spawnMinion('tide_pillar', point);
     if (!pillar) continue;
-    const across = offset(origin, angle, 45, side * 127);
+    const across = offsetTidePoint(origin, angle, 45, side * 127);
     const area: BattleBossArea = { kind: 'line', ...across, angle, width: 206, radius: 760 };
     const warning = cast.warn(area, spec.windupMs, spec.damage, PILLAR_WAVE,
       () => cast.attack(), () => !pillar.dead);

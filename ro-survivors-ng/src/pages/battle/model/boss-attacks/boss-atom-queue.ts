@@ -10,12 +10,14 @@ const area = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('circle'), ...point, radius: number.positive() }),
   z.strictObject({ kind: z.literal('cone'), ...point, angle: number, halfAngle: number.positive(), radius: number.positive() }),
   z.strictObject({ kind: z.literal('line'), ...point, angle: number, radius: number.nonnegative(), width: number.positive() }),
-  z.strictObject({ kind: z.literal('ring'), ...point, radius: number.positive(), innerRadius: number.nonnegative() }),
+  z.strictObject({ kind: z.literal('ring'), ...point, radius: number.positive(), innerRadius: number.nonnegative(),
+    gap: z.strictObject({ angle: number, width: number.positive() }).optional() }),
 ]);
 const fx = z.enum([
   'tail', 'thunder', 'surf', 'surfSecondary', 'sword', 'ghostLine', 'quietSlash', 'shadowCone', 'safe',
   'blazeCone', 'moonHit', 'emberFirst', 'emberNext', 'plainSlash', 'ringWave',
   'holy', 'jelly', 'sound', 'dust', 'silentDust', 'dustCharge',
+  'tideWater', 'tideSweep', 'tideSurge', 'tideLordWave', 'tideLordSurge', 'tidePillar',
 ]);
 
 /** 預警及命中共用的效果識別。 */
@@ -23,7 +25,10 @@ export type BossAtomFx = z.infer<typeof fx>;
 
 // 將施放者的招式來源保留到延遲命中。舊快照可以省略。
 const task = { at: time, handle, skillKey: z.string().min(1).optional() };
-const warning = { area, multiplier: number.nonnegative(), fx, pose: z.boolean(), fireMs: time.optional() };
+const warning = { area, multiplier: number.nonnegative(), fx, pose: z.boolean(), fireMs: time.optional(),
+  dash: z.strictObject({ to: pointSchema, durationMs: time.positive() }).optional(),
+  pillarId: handle.optional(), oncePerHandle: z.literal(true).optional(), skipDamage: z.literal(true).optional(),
+};
 const blink = { fallback: pointSchema, radius: number.positive(), multiplier: time, windupMs: time, last: z.boolean() };
 const queued = z.discriminatedUnion('type', [
   z.strictObject({ ...task, type: z.literal('aim'), fallback: z.strictObject(point), dx: number, dy: number,
@@ -36,6 +41,8 @@ const queued = z.discriminatedUnion('type', [
   z.strictObject({ ...task, type: z.literal('warn'), ...warning, windupMs: time }),
   z.strictObject({ ...task, type: z.literal('impact'), ...warning, warningId: handle, windupMs: time }),
   z.strictObject({ ...task, type: z.literal('finish') }),
+  z.strictObject({ ...task, type: z.literal('pillarWatch'), pillarId: handle, warningId: handle, endsAt: time }),
+  z.strictObject({ ...task, type: z.literal('pillarEnd'), pillarId: handle }),
   z.strictObject({ ...task, type: z.literal('shadowIntro') }),
   z.strictObject({ ...task, type: z.literal('shadowSurface'), to: pointSchema, aim: pointSchema }),
   z.strictObject({ ...task, type: z.literal('shadowFade') }),
@@ -65,6 +72,9 @@ export interface BossAtomHost {
   face(target: Point): void;
   summon(rng: () => number): void;
   safe(point: Point): Point;
+  groundDistance(origin: Point, angle: number, length: number): number;
+  lockFor(durationMs: number): void;
+  spawnTidePillar(point: Point): number | undefined;
   rememberRandom(): void;
   enqueue(task: BossAtomTask): void;
 }

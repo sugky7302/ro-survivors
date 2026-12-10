@@ -22,6 +22,10 @@
             "type": "string",
             "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
           },
+          "fieldStageId": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+          },
           "revision": {
             "type": "number",
             "const": 1
@@ -52,8 +56,7 @@
                 },
                 "announcement": {
                   "type": "string",
-                  "format": "starts_with",
-                  "pattern": "^battle\\.bossAttack\\..*"
+                  "pattern": "^battle\\.(?:bossAttack|deepTide)\\."
                 },
                 "lockMs": {
                   "type": "integer",
@@ -798,6 +801,37 @@
                 },
                 "type": {
                   "type": "string",
+                  "const": "DeepTide"
+                },
+                "attack": {
+                  "type": "string",
+                  "enum": [
+                    "charge",
+                    "lance",
+                    "sweep",
+                    "rings",
+                    "lanes",
+                    "doubleRing",
+                    "pillars"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "attack"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+                },
+                "type": {
+                  "type": "string",
                   "const": "FireMoon"
                 },
                 "radius": {
@@ -1442,6 +1476,37 @@
                 "windupMs",
                 "intervalMs",
                 "multiplier"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+                },
+                "type": {
+                  "type": "string",
+                  "const": "DeepTide"
+                },
+                "attack": {
+                  "type": "string",
+                  "enum": [
+                    "charge",
+                    "lance",
+                    "sweep",
+                    "rings",
+                    "lanes",
+                    "doubleRing",
+                    "pillars"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "attack"
               ],
               "additionalProperties": false
             },
@@ -2275,6 +2340,37 @@
                         "windupMs",
                         "intervalMs",
                         "multiplier"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+                        },
+                        "type": {
+                          "type": "string",
+                          "const": "DeepTide"
+                        },
+                        "attack": {
+                          "type": "string",
+                          "enum": [
+                            "charge",
+                            "lance",
+                            "sweep",
+                            "rings",
+                            "lanes",
+                            "doubleRing",
+                            "pillars"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "type",
+                        "attack"
                       ],
                       "additionalProperties": false
                     },

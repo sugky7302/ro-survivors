@@ -122,12 +122,13 @@ const registeredTrees = new Map<string, RegisteredBossTree>();
 const noPhases: readonly BossTreePhase[] = [];
 
 /** 按場次規則版本選用已發布的首領樹。 */
-function registeredTree(id: string, rules: 0 | 1 | 2 | 3 | 4, endless: boolean): RegisteredBossTree | undefined {
+function registeredTree(id: string, rules: 0 | 1 | 2 | 3 | 4 | 5, endless: boolean, fieldStageId?: string): RegisteredBossTree | undefined {
   if (!rules || endless) return undefined;
   const cached = registeredTrees.get(id);
-  if (cached) return rules >= cached.definition.minRules ? cached : undefined;
-  const definition = bossTreeDefinition(id);
-  if (!definition || rules < definition.minRules) return undefined;
+  const definition = cached?.definition ?? bossTreeDefinition(id);
+  if (!definition || rules < definition.minRules ||
+      (definition.fieldStageId !== undefined && definition.fieldStageId !== fieldStageId)) return undefined;
+  if (cached) return cached;
   const tree = {
     definition, tree: new BossTree(definition.root), selector: compileLegacySelector(definition.root),
     programs: new Map(definition.attacks.map((program) => [program.id, program])),
@@ -249,6 +250,12 @@ function summonBossMinions(monster: RuntimeMonster, host: BossAttackHost, spec: 
   }
 }
 
+/** 依快照中保存的 ID 查詢潮柱。測試場地可僅提供實體陣列。 */
+function tidePillar(host: GeffenCombatHost | undefined, id: number): RuntimeMonster | undefined {
+  if (host?.enemyById) return host.enemyById(id);
+  return host?.enemies.find((unit) => unit.id === id);
+}
+
 /** 將首領面向鎖定座標。座標相同時保留原方向。 */
 function facePoint(monster: RuntimeMonster, point: Point): void {
   if (point.x === monster.x && point.y === monster.y) return;
@@ -281,7 +288,7 @@ export class BossAttackController {
   private rng = createMulberry32(0);
   private nextWarning = 1;
   private nextHandle = 1;
-  private treeRules: 0 | 1 | 2 | 3 | 4 = 0;
+  private treeRules: 0 | 1 | 2 | 3 | 4 | 5 = 0;
   private treeFrame?: TreeFrame;
   private readonly readyTreeAttacks = new Uint8Array(16);
   private readonly treeHost: BossTreeHost;
@@ -310,14 +317,14 @@ export class BossAttackController {
   private inkVision?: { readonly source: RuntimeMonster; readonly until: number };
 
   /** 開始新局；省略版本時用原控制器。 */
-  reset(seed: number, rules: boolean | 1 | 2 | 3 | 4 = false): void {
+  reset(seed: number, rules: boolean | 1 | 2 | 3 | 4 | 5 = false): void {
     this.brains = new WeakMap();
     this.resumedThrones = new WeakMap();
     this.seed = seed;
     this.rng = createMulberry32(seed ^ 0xb055a77a);
     this.nextWarning = 1;
     this.nextHandle = 1;
-    this.treeRules = rules === true ? 4 : rules || 0;
+    this.treeRules = rules === true ? 5 : rules || 0;
     this.treeFrame = undefined;
     this.geffen = new GeffenEncounter(sweepDash);
     this.groupReadyAt.clear();
@@ -568,6 +575,11 @@ export class BossAttackController {
     for (const [id, deadline] of saved.groupReadyAt) this.groupReadyAt.set(id, deadline);
   }
 
+  /** 判斷該怪物是否已有需要隨場上實體保存的樹。 */
+  hasTree(monster: RuntimeMonster): boolean {
+    return this.brains.get(monster)?.tree !== undefined;
+  }
+
   /** 保存已啟用行為樹的首領。所有排程資料可經 JSON 往返。 */
   captureTree(monster: RuntimeMonster): BossTreeSnapshot | undefined {
     const brain = this.brains.get(monster);
@@ -592,8 +604,8 @@ export class BossAttackController {
   }
 
   /** 還原該局規則版本的樹，並用已登記的命中重建預警。 */
-  restoreTree(monster: RuntimeMonster, raw: unknown, elapsedMs: number): void {
-    const registered = registeredTree(monster.defId, this.treeRules, false);
+  restoreTree(monster: RuntimeMonster, raw: unknown, elapsedMs: number, fieldStageId?: string): void {
+    const registered = registeredTree(monster.defId, this.treeRules, false, fieldStageId);
     if (!registered || raw === undefined) return;
     const saved = bossTreeSnapshotSchema.parse(raw);
     const rng = this.rng;
@@ -601,7 +613,7 @@ export class BossAttackController {
     this.rng = createMulberry32(0);
     let brain: Brain;
     try {
-      brain = this.createBrain(monster, elapsedMs, true, false, true);
+      brain = this.createBrain(monster, elapsedMs, true, false, true, false, fieldStageId);
     } finally {
       this.rng = rng;
     }
@@ -708,7 +720,7 @@ export class BossAttackController {
   ): boolean {
     this.cooldownTreeCast(monster, brain, host, attack, index, program);
     this.executeTreeAtom(monster, brain, tree, host, target, this.nextHandle++, program, attack.nameKey);
-    return program.lockMs > 0;
+    return brain.lockedUntil > host.nowMs;
   }
 
   /** 登記已接受招式的時間與呈現事件。 */
@@ -854,10 +866,10 @@ export class BossAttackController {
       const attack = brain.attacks[index]!;
       skillKey = attack.nameKey;
       this.cooldownTreeCast(monster, brain, host, attack, index, program);
-      current.hold = program.lockMs > 0;
       current.canSelect = false;
     }
     this.executeTreeAtom(monster, brain, tree, host, target!, handle, program, skillKey, node);
+    if (program) current.hold = brain.lockedUntil > now;
     return handle;
   }
 
@@ -878,6 +890,9 @@ export class BossAttackController {
         if (tree.summon) summonBossMinions(monster, host, tree.summon, rng);
       },
       safe: (point: Point) => walkableLanding(host.bounds, monster, point),
+      groundDistance: (origin: Point, angle: number, length: number) => groundChargeDistance(host.bounds, origin, angle, length),
+      lockFor: (durationMs: number) => { brain.lockedUntil = now + durationMs; },
+      spawnTidePillar: (point: Point) => host.geffen?.spawnMinion('tide_pillar', walkableLanding(host.bounds, monster, point))?.id,
       rememberRandom: () => tree.randomByHandle.set(handle, rng),
       enqueue: (task: BossAtomTask) => enqueueBossAtom(tree.queue, skillKey === undefined ? task : { ...task, skillKey }),
     };
@@ -996,6 +1011,22 @@ export class BossAttackController {
           emitBossImpact(host, { x: monster.x, y: monster.y }, task.radius,
             bossAtomImpact(task.first ? 'dust' : 'silentDust', task.radius));
           break;
+        case 'pillarWatch': {
+          const pillar = tidePillar(host.geffen, task.pillarId);
+          if (!pillar || pillar.dead) {
+            this.removeTreeWarning(brain, task.warningId);
+            const index = tree.queue.findIndex((work) => work.type === 'impact' && work.warningId === task.warningId);
+            if (index >= 0) tree.queue.splice(index, 1);
+          } else if (at < task.endsAt) {
+            enqueueBossAtom(tree.queue, { ...task, at: Math.min(at + 20, task.endsAt) });
+          }
+          break;
+        }
+        case 'pillarEnd': {
+          const pillar = tidePillar(host.geffen, task.pillarId);
+          if (pillar) host.geffen?.despawnMinion(pillar);
+          break;
+        }
         case 'warn':
           this.warnTreeAtom(brain, tree, host, task);
           break;
@@ -1074,6 +1105,11 @@ export class BossAttackController {
     const endsAt = task.at + task.windupMs;
     this.registerTreeWarning(brain, task, id, endsAt);
     enqueueBossAtom(tree.queue, { ...task, type: 'impact', at: endsAt, warningId: id });
+    if (task.pillarId !== undefined) {
+      const job = { handle: task.handle, pillarId: task.pillarId };
+      enqueueBossAtom(tree.queue, { ...job, type: 'pillarWatch', at: Math.min(task.at + 20, endsAt), warningId: id, endsAt });
+      enqueueBossAtom(tree.queue, { ...job, type: 'pillarEnd', at: endsAt + 20 });
+    }
   }
 
   /** 結算預警。原招式附加的效果和火區先於實際傷害。 */
@@ -1088,6 +1124,13 @@ export class BossAttackController {
       this.impactTreeDustCharge(monster, brain, tree, host, area, task);
       return;
     }
+    if (task.dash) {
+      const { to, durationMs } = task.dash;
+      const end = at + durationMs;
+      brain.motion = { from: { x: area.x, y: area.y }, to, start: at, end, kind: 'dash' };
+      tree.motionHandle = task.handle;
+      enqueueBossAtom(tree.queue, { type: 'finish', at: end, handle: task.handle });
+    }
     if (task.fx === 'sword') {
       const ring = { kind: 'ring', x: area.x, y: area.y, radius: 270, innerRadius: 258 } as const;
       host.emit({ type: 'boss_area_fx', area: ring, style: 'slash', terrainOverlay: true });
@@ -1096,7 +1139,13 @@ export class BossAttackController {
     if (impact.areaFx) host.emit({ type: 'boss_area_fx', area, style: impact.areaFx, terrainOverlay: true });
     emitBossImpact(host, area, area.radius, impact);
     if (task.fireMs !== undefined) this.enqueueTreeFire(brain, tree, task, task.fireMs);
-    this.hitTreeArea(monster, host, area, multiplier, task.skillKey);
+    if (task.skipDamage || (task.pillarId !== undefined &&
+        tidePillar(host.geffen, task.pillarId)?.dead !== false)) return;
+    if (this.hitTreeArea(monster, host, area, multiplier, task.skillKey) && task.oncePerHandle) {
+      for (const pending of tree.queue) {
+        if (pending.type === 'impact' && pending.handle === task.handle) pending.skipDamage = true;
+      }
+    }
   }
 
   /** 依預警終點推進衝鋒。沿線塵土使用各時刻實際可抵達的位置。 */
@@ -1151,11 +1200,13 @@ export class BossAttackController {
   /** 以目前的存活及座標結算地面招式，並保留原施放的傷害來源。 */
   private hitTreeArea(
     monster: RuntimeMonster, host: BossAttackHost, area: BattleBossArea, multiplier: number, skillKey?: string,
-  ): void {
+  ): boolean {
     const target = host.target();
     if (!monster.dead && target && multiplier > 0 && isInsideBossArea(area, target.x, target.y)) {
       host.hurt(monster.damage * multiplier, undefined, undefined, skillKey);
+      return true;
     }
+    return false;
   }
 
   /** 在隱身或瞬移位置播放地面煙霧。 */
@@ -1203,7 +1254,7 @@ export class BossAttackController {
       (allowSummons || !attack.summon) && (allowFieldOnlyAttacks || !attack.fieldOnly)
       && (!attack.fieldStageId || attack.fieldStageId === fieldStageId));
     const born = Math.min(now, monster.bornAtSec * 1000);
-    const registered = registeredTree(monster.defId, this.treeRules, endless);
+    const registered = registeredTree(monster.defId, this.treeRules, endless, fieldStageId);
     const tree = registered && this.createTreeBinding(registered, catalog, attacks, born);
     return {
       attacks,

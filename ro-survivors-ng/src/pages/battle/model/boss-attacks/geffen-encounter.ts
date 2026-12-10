@@ -10,10 +10,12 @@ const DUEL_RADIUS = 340;
 const BANNER_BUFF = 1.3;
 const KOBOLD_MINIONS = new Set(['kobold', 'kobold_2', 'kobold_3', 'kobold_archer', RUNNER]);
 
+/** 提供專屬遭遇共享的召喚、存活查詢與玩家位移。 */
 export interface GeffenCombatHost {
   readonly enemies: readonly RuntimeMonster[];
   readonly maxPlayerHp: number;
   readonly tier3: boolean;
+  enemyById?(id: number): RuntimeMonster | undefined;
   spawnMinion(defId: string, point: Point, quiet?: boolean): RuntimeMonster | undefined;
   despawnMinion(monster: BossMinion): void;
   forcePlayer(point: Point): void;

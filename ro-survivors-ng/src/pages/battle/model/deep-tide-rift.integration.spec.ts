@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { normalizeAccountStash } from '@entities/account-stash';
 import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities/character';
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
+import { MonsterTier } from '@entities/monster';
 import { decodeRunSnapshot, encodeRunSnapshot } from '@entities/run-session';
 import { evaluateStageUnlockById, getStageById, getStageEncounters } from '@entities/stage';
 import { createBattleSimulator } from './battle-simulator';
@@ -85,6 +86,56 @@ describe('深潮裂口', () => {
       expect.objectContaining({ kind: 'line', totalMs: 1000 }),
     );
     expect(advance(sim, 24)).toContainEqual(expect.objectContaining({ type: 'boss_area_fx', style: 'wave' }));
+  });
+
+  it('正式快照會保存並還原菁英魚人與它的衝鋒預警', () => {
+    const config = { ...configuration(), skillAtomsRules: false };
+    const original = createBattleSimulator();
+    const { player } = original.init(config);
+    const id = original.spawnTestMonster({ defId: 'tide_merman', x: player.x + 220, y: player.y, elite: true });
+    advance(original, 61);
+    const before = original.getState().monsters.find((monster) => monster.id === id)!;
+    expect(before.bossTelegraphs).toHaveLength(1);
+
+    const saved = decodeRunSnapshot(encodeRunSnapshot(original.toSnapshot(0)))!;
+    expect(saved.bosses).toEqual([]);
+    expect(saved.skillAtomState).toBeDefined();
+    const continued = createBattleSimulator();
+    continued.fromSnapshot(saved, config);
+    const restored = continued.getState().monsters.find((monster) => monster.id === id)!;
+    expect(restored.bossTelegraphs).toEqual(before.bossTelegraphs);
+
+    const charge = expect.objectContaining({ type: 'boss_area_fx', style: 'wave' });
+    expect(advance(original, 25)).toContainEqual(charge);
+    expect(advance(continued, 25)).toContainEqual(charge);
+    expect(continued.getState().monsters.find((monster) => monster.id === id)).toMatchObject(
+      { x: original.getState().monsters.find((monster) => monster.id === id)?.x, bossTelegraphs: [] },
+    );
+  });
+
+  it('正式快照會以實體 ID 將潮柱接回未結算的預警', () => {
+    const config = { ...configuration(), seed: 3, skillAtomsRules: false };
+    const original = createBattleSimulator();
+    const { player } = original.init(config);
+    const bossId = original.spawnTestMonster({ defId: 'deep_tide_lord', x: player.x + 180, y: player.y, tier: MonsterTier.Mvp });
+    let pillars = original.getState().monsters.filter(({ defId }) => defId === 'tide_pillar');
+    for (let frame = 0; frame < 600 && pillars.length === 0; frame++) {
+      advance(original, 1);
+      pillars = original.getState().monsters.filter(({ defId }) => defId === 'tide_pillar');
+    }
+    expect(pillars).toHaveLength(2);
+
+    const saved = decodeRunSnapshot(encodeRunSnapshot(original.toSnapshot(0)))!;
+    const continued = createBattleSimulator();
+    continued.fromSnapshot(saved, config);
+    const restored = continued.getState().monsters;
+    expect(restored.filter(({ defId }) => defId === 'tide_pillar').map(({ id }) => id)).toEqual(pillars.map(({ id }) => id));
+    expect(restored.find(({ id }) => id === bossId)?.bossTelegraphs).toHaveLength(2);
+
+    const originalHits = advance(original, 72).filter((event) => event.type === 'boss_area_fx' && event.style === 'deep_tide_wave');
+    expect(originalHits).toHaveLength(2);
+    expect(advance(continued, 72).filter((event) => event.type === 'boss_area_fx' && event.style === 'deep_tide_wave')).toEqual(originalHits);
+    expect(continued.getState().monsters.filter(({ defId }) => defId === 'tide_pillar')).toHaveLength(0);
   });
 
   it('深潮領主的內外圈共用安全缺口與低遮蔽特效', () => {

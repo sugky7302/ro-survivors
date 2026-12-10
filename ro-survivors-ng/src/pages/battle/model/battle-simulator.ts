@@ -260,6 +260,7 @@ import {
 } from './skill-executor';
 import { buildAttackSpeedRow, attacksPerSecondFromIntervalMs, type AttackSpeedRow } from './attack-speed';
 import {
+  isTideElite,
   MONSTER_HURT_ANIMATION_MS,
   type RuntimeMonster,
   type WaveSpawnerState,
@@ -594,7 +595,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
   /** 新局：投射物目標數＝同時瞄準的不同敵人數（原作 `Gt.fire`）。 */
   private projectileTargetsRules = true;
   private multiTargetRules = true;
-  private bossTreeRules: false | 1 | 2 | 3 | 4 = false;
+  private bossTreeRules: false | 1 | 2 | 3 | 4 | 5 = false;
   private skillAtomsRules: false | 1 | 2 | 3 | 4 = LATEST_SKILL_ATOMS_RULES;
   private stageRampRules = true;
   /** 是否執行神祇的戰鬥效果（極寒、連鎖閃電、靈魂充能）；舊續玩與舊重播為 false。 */
@@ -672,7 +673,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.expandedContent = Boolean(config.expandedContent);
     this.seed = config.seed ?? 0;
     this.rng = config.rng ?? createMulberry32(this.seed);
-    this.bossTreeRules = config.stageId !== 'endless' && config.bossTreeRules !== false && (config.bossTreeRules === 1 || config.bossTreeRules === 2 || config.bossTreeRules === 3 ? config.bossTreeRules : 4);
+    this.bossTreeRules = config.stageId !== 'endless' && config.bossTreeRules !== false && (config.bossTreeRules === 1 || config.bossTreeRules === 2 || config.bossTreeRules === 3 || config.bossTreeRules === 4 ? config.bossTreeRules : 5);
     this.bossAttacks.reset(this.seed, this.bossTreeRules);
     // 寵物發言用獨立 RNG（原作 JH.say 用 oa()，不消耗戰鬥 RNG）。
     this.petRng = createMulberry32((this.seed ^ 0x6d2b79f5) >>> 0);
@@ -1099,6 +1100,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         geffen: {
           tier3: !this.endless && this.waveState.script.stageTier >= 3 && this.difficulty.bossUp === 1,
           enemies: this.monsters,
+          enemyById: this.findBossMinion,
           maxPlayerHp: this.stats.maxHp,
           spawnMinion: (id, point, quiet) => this.spawnEncounterMinion(id, point, quiet),
           despawnMinion: (minion) => { minion.dead = true; minion.hp = 0; },
@@ -2137,7 +2139,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
       };
     });
 
-    const hasActiveTree = bosses.some(({ bossTree }) => bossTree !== undefined);
+    const hasActiveTree = bosses.some(({ bossTree }) => bossTree !== undefined) ||
+      (this.waveState.script.stageId === 'deep_tide_rift' && this.monsters.some((m) => !m.dead && isTideElite(m) && this.bossAttacks.hasTree(m)));
     const activePickups = this.pickups.filter((p) => !p.dead);
     const pickups = activePickups.map((p) => ({
       kind: p.kind === BattlePickupKind.Gem ? p.gemIcon ?? gemIconForValue(p.value)
@@ -2340,6 +2343,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
         vx: m.vx, vy: m.vy, kx: m.kx, ky: m.ky, facingX: m.facingX, facingY: m.facingY,
         mvpClearAtSec: m.mvpClearAtSec, mvpSummon: m.mvpSummon, summonerId: m.summonerId,
         combat: { v: 1, ...capturePyramidMonster(m) },
+        ...(isTideElite(m) && { bossTree: this.bossAttacks.captureTree(m) }),
       })),
       zones: this.zones.filter((zone) => zone.skillId === 'summon_flora' ||
         (this.skillAtomsRules === 4 && zone.skillId === 'call_spirits')).map((zone) => ({
@@ -2373,7 +2377,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     this.waveState.spawnAcc = saved.spawnAcc;
     this.waveState.mvpClearUntilSec = saved.mvpClearUntilSec;
     if (saved.nextHordeAtSec !== undefined) this.waveState.nextHordeAtSec = saved.nextHordeAtSec;
-    for (const { combat, ...unit } of saved.monsters) {
+    for (const { combat, bossTree, ...unit } of saved.monsters) {
       const existing = this.monstersById.get(unit.id);
       if (existing && existing.defId !== unit.defId) continue;
       const monster = existing ?? createRuntimeMonster({
@@ -2384,6 +2388,10 @@ export class DefaultBattleSimulator implements BattleSimulator {
       Object.assign(monster, unit);
       restorePyramidMonster(monster, combat);
       if (!existing) this.addMonster(monster);
+      if (bossTree && isTideElite(monster)) {
+        this.bossAttacks.restoreTree(monster, bossTree, this.elapsedMs,
+          this.config.isStory || this.endless ? undefined : this.waveState.script.stageId);
+      }
     }
     this.monsters.sort((a, b) => a.id - b.id);
     this.zones.push(...saved.zones);
@@ -2430,7 +2438,7 @@ export class DefaultBattleSimulator implements BattleSimulator {
     const restored = restoreRunSnapshot(snapshot);
     const snap = restored.snapshot;
     const pyramid = snap.stage === 'pyramid';
-    const directorState = (snap.bossTreeRules === 1 || snap.bossTreeRules === 2 || snap.bossTreeRules === 3 || snap.bossTreeRules === 4) && snap.stage !== 'endless'
+    const directorState = (snap.bossTreeRules === 1 || snap.bossTreeRules === 2 || snap.bossTreeRules === 3 || snap.bossTreeRules === 4 || snap.bossTreeRules === 5) && snap.stage !== 'endless'
       ? bossDirectorSnapshotSchema.parse(snap.bossTreeState) : undefined;
     const bossDirector = directorState && Math.abs(directorState.elapsedMs - snap.time * 1000) < 0.501
       ? directorState : undefined;
@@ -2724,7 +2732,8 @@ export class DefaultBattleSimulator implements BattleSimulator {
     }
     restoredBosses.forEach((boss, index) => {
       if (!boss) return;
-      this.bossAttacks.restoreTree(boss, snap.bosses[index]?.['bossTree'], this.elapsedMs);
+      this.bossAttacks.restoreTree(boss, snap.bosses[index]?.['bossTree'], this.elapsedMs,
+        this.config.isStory || this.endless ? undefined : this.waveState.script.stageId);
       this.bossAttacks.resumeBell(boss, snap.bosses[index]?.['moonBell'], this.elapsedMs, restoredBosses,
         Boolean(this.endless));
       if (snap.stage === 'goblin_throne') this.bossAttacks.resumeThrone(boss, snap.bosses[index]?.['goblinThrone']);
@@ -4314,6 +4323,9 @@ export class DefaultBattleSimulator implements BattleSimulator {
     });
     return monster;
   }
+
+  /** 查詢仍登記在場的召喚物。已銷毀的 ID 不會重用。 */
+  private readonly findBossMinion = (id: number): RuntimeMonster | undefined => this.monstersById.get(id);
 
   /** 計數場上活著的一般怪物，或指定首領召喚的活怪。 */
   private readonly countBossMinions = (owner?: RuntimeMonster): number => {
