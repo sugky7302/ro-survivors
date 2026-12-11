@@ -503,7 +503,9 @@ weight(k) = 0.6 ^ (k − 有效下限)        k = 有效下限 … 上限
 | 版本旗標 | `gearEffectRules` 貫穿 `BattleInitConfig`／`BattleState`、模擬器執行期狀態、快照寫入與還原、`run-snapshot.ts`、塔樓重播型別與 `local-replay.ts`、`battle.page.ts` 的重播與快照入口。 |
 | 資料與文案 | 五語系 `equipment.json#equipEffect` 共 14 個名稱與說明。 |
 
-**尚未完成（第 4 階段剩下的部分）**：效果在戰鬥中的觸發引擎（`onPlayerDamaged`／`onCrit`／`onMonsterKilled`／`onPickup`／`onHeal`／`onDodge`／`onIdle`／投射物命中分裂／每 7 次普攻），
+**第 410b 批補上效果規則引擎**：`pages/battle/model/gear-effects/` 的 `gear-effect-state.ts`（冷卻／計時／計數／累計狀態，含 `restoreGearEffectState` 供快照還原）與 `gear-effect-runtime.ts`（14 個效果的觸發規則：守夜、決意、疾風殘影、聖痕、星火、血債、金幣磁石、囤積、獵人的直覺、霜棺、裂空、匠擊、殘影步、靜默守望，全部為純函式並有 16 個單元測試）。
+
+**尚未完成（第 4 階段剩下的部分）**：把上述規則接到戰鬥事件（`hurtPlayer`、`healPlayer`、`killMonster`、`collectPickup`、投射物碰撞、每 7 次普攻、步進計時）（`onPlayerDamaged`／`onCrit`／`onMonsterKilled`／`onPickup`／`onHeal`／`onDodge`／`onIdle`／投射物命中分裂／每 7 次普攻），
 以及觸發冷卻與層數的續玩保存、HUD 觸發計數、單一遺物效果 10%～18% 的等效增幅量測。這些需要改動
 `battle-step`、`battle-player-damage`、`battle-monster-damage`、`battle-monster-death`、`battle-pickup-collection`
 （皆屬第 407 批預定搬移的戰場核心檔案），因此留待第 407 批介面就緒後再接。
