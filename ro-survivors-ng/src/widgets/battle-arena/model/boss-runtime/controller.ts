@@ -9,7 +9,12 @@ import type { BattleBossArea, BattleBossAttackTelegraph, BattleBossBlade, Battle
 import { createMulberry32, type BattleRandom } from '../deterministic-rng';
 import { connectedWalkablePoints, groundChargeDistance, hasWalkableLine, nearestWalkablePoint, sweepGroundMotion } from '../nearest-walkable';
 import { nonNegativeNumber, snapshotRecord } from '../pyramid-snapshot';
-import { isShamanCaster, isTideElite, type RuntimeMonster } from '../spawning/wave-spawner';
+import { isTideElite } from '../../stages/deep_tide_rift/encounter';
+import { advanceTidePillarTask, scheduleTidePillarWarning, tidePillarBlocksImpact } from '../../stages/deep_tide_rift/pillar-runtime';
+import {
+  advanceToyFactoryJob, hitToyFactoryCue, impactToyFactoryCue, type ToyFactoryRuntime,
+} from '../../stages/toy_factory/runtime';
+import { isShamanCaster, type RuntimeMonster } from '../spawning/wave-spawner';
 import { BOSS_CAST_SOUNDS } from './catalog';
 import type { AreaImpact, Impact, PersistentArea, Point } from './cast';
 import { advanceFestivalJob, executeFestivalCue, festivalWoodBurst, type FestivalRuntime } from './festival-encounter-runtime';
@@ -24,7 +29,7 @@ import type { GoblinJob } from './goblin-encounter-queue';
 import { advanceInkJob, inkEyesHit, type InkRuntime } from './ink-encounter-atoms';
 import type { InkJob } from './ink-encounter-queue';
 import { isInsideBossArea } from './geometry';
-import { circle, goblinSegment, line, offset } from './goblin-attacks';
+import { circle, goblinSegment, line } from './goblin-attacks';
 import { pyramidBossImpact } from './pyramid-attacks';
 import { BossTree, BossTreeState, compileDirectSelector, TreeStatus, type BossTreeHost, type DirectTreeSelector } from './behavior-tree';
 import { bossAtomImpact, startBossProgram } from './boss-atom-executor';
@@ -1033,7 +1038,9 @@ export class BossAttackController {
       },
       groundDistance: (origin: Point, angle: number, length: number) => groundChargeDistance(host.bounds, origin, angle, length),
       lockFor: (durationMs: number) => { brain.lockedUntil = now + durationMs; },
-      spawnTidePillar: (point: Point) => host.geffen?.spawnMinion('tide_pillar', walkableLanding(host.bounds, monster, point))?.id,
+      fieldStageId: host.fieldStageId,
+      spawnEncounterObject: (defId: string, point: Point) =>
+        host.geffen?.spawnMinion(defId, walkableLanding(host.bounds, monster, point))?.id,
       rememberRandom: () => tree.randomByHandle.set(handle, rng),
       enqueue: (task: BossAtomTask) => enqueueBossAtom(tree.queue, skillKey === undefined ? task : { ...task, skillKey }),
     };
@@ -1262,22 +1269,11 @@ export class BossAttackController {
             { style: 'fire', damage: { intervalMs: 500, multiplier: task.multiplier, delayMs: 150 } });
           break;
         }
-        case 'pillarWatch': {
-          const pillar = findEncounterUnit(host.geffen, task.pillarId);
-          if (!pillar || pillar.dead) {
-            this.removeTreeWarning(brain, task.warningId);
-            const index = tree.queue.findIndex((work) => work.type === 'impact' && work.warningId === task.warningId);
-            if (index >= 0) tree.queue.splice(index, 1);
-          } else if (at < task.endsAt) {
-            enqueueBossAtom(tree.queue, { ...task, at: Math.min(at + 20, task.endsAt) });
-          }
+        case 'pillarWatch':
+        case 'pillarEnd':
+          advanceTidePillarTask(tree.queue, task, (id) => findEncounterUnit(host.geffen, id),
+            (id) => this.removeTreeWarning(brain, id), (pillar) => host.geffen?.despawnMinion(pillar));
           break;
-        }
-        case 'pillarEnd': {
-          const pillar = findEncounterUnit(host.geffen, task.pillarId);
-          if (pillar) host.geffen?.despawnMinion(pillar);
-          break;
-        }
         case 'warn':
           this.warnTreeAtom(brain, tree, host, task);
           break;
@@ -1370,11 +1366,7 @@ export class BossAttackController {
       enqueueBossAtom(tree.queue, { type: 'field', at: task.at + 20, handle: task.handle,
         job: { kind: 'sacWatch', warningId: id, eggId: task.fieldCue.eggId, endsAt } });
     }
-    if (task.pillarId !== undefined) {
-      const job = { handle: task.handle, pillarId: task.pillarId };
-      enqueueBossAtom(tree.queue, { ...job, type: 'pillarWatch', at: Math.min(task.at + 20, endsAt), warningId: id, endsAt });
-      enqueueBossAtom(tree.queue, { ...job, type: 'pillarEnd', at: endsAt + 20 });
-    }
+    if (task.pillarId !== undefined) scheduleTidePillarWarning(tree.queue, task, id, endsAt);
     return id;
   }
 
@@ -1452,7 +1444,8 @@ export class BossAttackController {
     if (task.fx === 'pyramidRings') {
       emitBossImpact(host, { x: area.x, y: area.y }, area.radius, pyramidBossImpact(area.radius));
     }
-    if (task.workshopCue) this.impactWorkshopCue(brain, tree, host, task);
+    const workshopRuntime = task.workshopCue ? this.getToyFactoryRuntime(monster, brain, tree, host, task) : undefined;
+    if (workshopRuntime) this.impactWorkshopCue(brain, tree, host, task, workshopRuntime);
     const goblinCue = task.goblinCue;
     if (goblinCue) goblinBeforeHit(goblinCue, area, this.getGoblinRuntime(monster, brain, tree, host, task));
     if (task.cue) executeFestivalCue(task.cue, area, this.getFestivalRuntime(monster, brain, tree, host, task));
@@ -1473,7 +1466,7 @@ export class BossAttackController {
       this.enqueueTreeZone(brain, tree, task, area, 6000, { style: 'ink', damage: { intervalMs: 500, multiplier: 0.3 } });
     }
     if (task.skipDamage || (task.pillarId !== undefined &&
-        findEncounterUnit(host.geffen, task.pillarId)?.dead !== false)) return;
+        tidePillarBlocksImpact(findEncounterUnit(host.geffen, task.pillarId)))) return;
     if (task.shelters) {
       const target = host.target();
       if (target && task.shelters.some(({ x, y }) => Math.hypot(target.x - x, target.y - y) < 75)) return;
@@ -1489,7 +1482,7 @@ export class BossAttackController {
       enqueueBossAtom(tree.queue, { type: 'field', at: at + 20, handle: task.handle,
         job: { kind: 'push', angle: fieldAngle(area, host.target() ?? task.fieldCue.fallback), elapsed: 20 } });
     }
-    if (hit && task.workshopCue) this.hitWorkshopCue(tree, host, task);
+    if (hit && workshopRuntime) hitToyFactoryCue(task, workshopRuntime);
     if (goblinCue && hit) goblinAfterHit(goblinCue, this.getGoblinRuntime(monster, brain, tree, host, task));
     if (task.fx === 'inkEyes') inkEyesHit(this.getInkRuntime(monster, brain, tree, host, task), hit);
     if (hit && task.oncePerHandle) {
@@ -1510,37 +1503,6 @@ export class BossAttackController {
   ): void {
     const { at, handle, job, skillKey } = task;
     switch (job.kind) {
-      case 'coldBolt':
-      case 'stormGust': {
-        const aim = host.target() ?? job.fallback;
-        const point = { x: aim.x + job.dx, y: aim.y + job.dy };
-        const coldBolt = job.kind === 'coldBolt';
-        this.warnTreeAtom(brain, tree, host, { type: 'warn', at, handle, skillKey, pose: false,
-          area: circle(point, coldBolt ? 68 : 82), windupMs: coldBolt ? 950 : 1100, multiplier: coldBolt ? 1.6 : 1.7,
-          fx: coldBolt ? 'coldBolt' : 'frostGust',
-          workshopCue: coldBolt ? { kind: 'slow', factor: 0.35, durationMs: 1800 } : { kind: 'freeze', chance: 1 / 3 } });
-        break;
-      }
-      case 'frostNova':
-        this.warnTreeAtom(brain, tree, host, { type: 'warn', at, handle, skillKey,
-          area: { kind: 'ring', ...job.origin, innerRadius: job.innerRadius, radius: job.radius },
-          windupMs: 1050, multiplier: 2.3, fx: 'frostNova', pose: true, workshopCue: { kind: 'freeze', chance: 0.5 } });
-        break;
-      case 'windPush': {
-        const player = host.target();
-        const total = 140 * (1 - (1 - job.elapsed / 200) ** 2);
-        const previous = 140 * (1 - (1 - (job.elapsed - 20) / 200) ** 2);
-        if (player) host.pullPlayer?.(sweepDash(host.bounds, player, offset(player, job.angle, total - previous)));
-        if (job.elapsed < 200) enqueueBossAtom(tree.queue, { ...task, at: at + 20, job: { ...job, elapsed: job.elapsed + 20 } });
-        break;
-      }
-      case 'galeBurst': {
-        const point = { x: monster.x, y: monster.y };
-        host.emit({ type: 'boss_area_fx', area: circle(point, 55), style: 'wave', terrainOverlay: true });
-        emitBossImpact(host, point, 55, job.first
-          ? { fx: 'str_freeze', sound: 'ef_icearrow', volume: 0.4, limit: 3 } : { fx: 'str_freeze' });
-        break;
-      }
       case 'driftDash':
         facePoint(monster, job.to);
         brain.animStart = at;
@@ -1562,28 +1524,18 @@ export class BossAttackController {
             workshopCue: { kind: 'boardWave', point, audible: row + column === 0 } });
         }
         break;
+      default:
+        advanceToyFactoryJob(task, this.getToyFactoryRuntime(monster, brain, tree, host, task));
     }
   }
 
   /** 先建立命中特效及後續場地影響，再交由共用命中判定處理傷害。 */
   private impactWorkshopCue(
     brain: Brain, tree: TreeBinding, host: BossAttackHost, task: Extract<BossAtomTask, { type: 'impact' }>,
+    workshopRuntime: ToyFactoryRuntime,
   ): void {
-    const { area, at, handle, skillKey, workshopCue: cue } = task;
+    const cue = task.workshopCue;
     switch (cue?.kind) {
-      case 'frostVortex':
-        this.enqueueTreeZone(brain, tree, task, circle({ x: area.x, y: area.y }, 220), 3200,
-          { style: 'vortex', slow: 0.35, damage: { intervalMs: 600, multiplier: 0.45, delayMs: 300 } });
-        break;
-      case 'galeDash':
-        brain.motion = { from: { x: area.x, y: area.y }, to: cue.to, start: at, end: at + 280, kind: 'dash' };
-        tree.motionHandle = handle;
-        host.emit({ type: 'boss_area_fx', area, style: 'charge', terrainOverlay: true });
-        for (let index = 0; index < 3; index++) {
-          enqueueBossAtom(tree.queue, { type: 'workshop', at: at + ((index + 0.5) / 3) * 280, handle, skillKey,
-            job: { kind: 'galeBurst', first: index === 0 } });
-        }
-        break;
       case 'driftFire':
         emitBossImpact(host, cue.point, 48, cue.first
           ? { fx: cue.fx, sound: 'ef_firehit', volume: 0.35, limit: 4 } : { fx: cue.fx });
@@ -1594,30 +1546,32 @@ export class BossAttackController {
         host.emit({ type: 'boss_area_fx', area: circle(cue.point, 58.5), style: 'wave', terrainOverlay: true });
         if (cue.audible) emitBossImpact(host, cue.point, 58.5, { sound: 'water_spray', volume: 0.4, limit: 2 });
         break;
+      default:
+        impactToyFactoryCue(task, workshopRuntime);
     }
   }
 
-  /** 冰凍、減速與擊退只在傷害命中後生效。 */
-  private hitWorkshopCue(tree: TreeBinding, host: BossAttackHost, task: Extract<BossAtomTask, { type: 'impact' }>): void {
-    const { handle, at, workshopCue: cue } = task;
-    switch (cue?.kind) {
-      case 'freeze':
-        host.inflictPlayerStatus?.('freeze', cue.chance);
-        break;
-      case 'slow':
-        host.geffen?.slowPlayer(cue.factor, cue.durationMs);
-        break;
-      case 'frostVortex':
-        host.geffen?.slowPlayer(0.5, 2400);
-        break;
-      case 'galeDash':
-        host.geffen?.slowPlayer(0.4, 2000);
-        break;
-      case 'windPush':
-        enqueueBossAtom(tree.queue, { type: 'workshop', at: at + 20, handle,
-          job: { kind: 'windPush', angle: cue.angle, elapsed: 20 } });
-        break;
-    }
+  /** 讓寒冰招式沿用共用預警、持續區域與帶碰撞的位移。 */
+  private getToyFactoryRuntime(
+    monster: RuntimeMonster, brain: Brain, tree: TreeBinding, host: BossAttackHost,
+    task: Extract<BossAtomTask, { type: 'impact' | 'workshop' }>,
+  ): ToyFactoryRuntime {
+    return {
+      source: monster,
+      target: () => host.target(),
+      push: (from, to) => host.pullPlayer?.(sweepDash(host.bounds, from, to)),
+      warn: (warning) => this.warnTreeAtom(brain, tree, host, warning),
+      enqueue: (work) => enqueueBossAtom(tree.queue, work),
+      emit: (event) => host.emit(event),
+      effect: (point, radius, impact) => emitBossImpact(host, point, radius, impact),
+      persist: (area, durationMs, spec) => this.enqueueTreeZone(brain, tree, task, area, durationMs, spec),
+      dash: (from, to, durationMs) => {
+        brain.motion = { from, to, start: task.at, end: task.at + durationMs, kind: 'dash' };
+        tree.motionHandle = task.handle;
+      },
+      freeze: (chance) => host.inflictPlayerStatus?.('freeze', chance),
+      slow: (factor, durationMs) => host.geffen?.slowPlayer(factor, durationMs),
+    };
   }
 
   /** 依各施放者的三秒保護結算真實傷害。 */

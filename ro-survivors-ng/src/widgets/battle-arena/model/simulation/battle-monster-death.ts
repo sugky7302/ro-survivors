@@ -1,5 +1,6 @@
 import { grantExperience, jobExperienceToNext } from '@entities/character';
 import { MONSTER_DIE_SOUNDS, shouldCountMonsterKill, MonsterTier } from '@entities/monster';
+import { handleTideDeath } from '../../stages/deep_tide_rift/encounter';
 import { stageRegistry } from '../../stages/registry';
 import { registerEndlessKill } from '../endless-tower';
 import { petSpeechKill } from '../player/pet-speech';
@@ -76,19 +77,11 @@ export function killMonster(this: BattleMonsterDeath, monster: RuntimeMonster, s
   monster.hp = 0;
   this.bossAttacks.cancel(monster);
 
-  if (monster.defId === 'tide_pillar') {
-    // 潮柱不結算掉落，但可被冰凍和擊殺。
+  if (handleTideDeath(monster, this.monsters, this.events, (pillar) => this.killMonster(pillar, true), () => {
     if (this.gearEffectRules === 2 && monster.statuses.freezeMs > 0) {
       triggerFrostCoffin.call(this, monster, 2);
     }
-    this.events.push({
-      type: 'monster_die', monsterId: monster.id, defId: monster.defId, tier: monster.tier, x: monster.x, y: monster.y,
-    });
-    return;
-  }
-  if (monster.defId === 'deep_tide_lord') {
-    for (const pillar of this.monsters.filter(({ defId }) => defId === 'tide_pillar')) this.killMonster(pillar, true);
-  }
+  })) return;
 
   // 原作 killEnemy 的逃走台詞也用於未經低血檢查的一擊擊殺。
   if (monster.def.flee) {

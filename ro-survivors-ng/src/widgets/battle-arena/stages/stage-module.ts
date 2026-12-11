@@ -1,9 +1,11 @@
+import type { BossAtom } from '@entities/monster';
 import type { Camera, Scene } from 'three';
 import type { CharacterLook } from '@entities/character';
 import type { RunSnapshotV1 } from '@entities/run-session';
 import type { BgmId } from '@shared/lib/audio';
 import type { AssetManifest, PaperdollEquipmentLook } from '@shared/lib/assets';
 import type { BattlePlayerAppearance } from '../lib/actors/battle-player-visuals';
+import type { BossAtomHost } from '../model/boss-runtime/boss-atom-queue';
 import type { BattleEvent, BattleMapBounds, BattleMonsterState, BattleState } from '../model/battle-state';
 import type { StoryFrame } from '../model/story/story-frame';
 import type { StoryController, StoryMap } from '../model/story/story-runtime';
@@ -45,6 +47,8 @@ export interface StageCueHost {
 
 /** 依局型接管特定劇情首領。其他首領繼續由共用模擬器處理。 */
 export interface StageEncounterHooks {
+  /** 前置機制可接管原子。回傳 true 表示已登記工作。 */
+  startBossAtom?(atom: BossAtom, host: BossAtomHost): boolean;
   /** 共用模擬器已建立首領，加入實戰前呼叫。回傳 true 表示只播放演出。 */
   useStoryBossCue?(host: StageEncounterHost, boss: BattleMonsterState): boolean;
   /** 播放指定時間點的預備或命中演出。 */
@@ -81,6 +85,8 @@ export interface StageBossSpawnHost {
 
 /** 依目前生成時機提供關卡專屬的首領位置。回傳 undefined 時使用共用生成點。 */
 export interface StageSpawningHooks {
+  /** 普通怪物只從與玩家出生點連通的區域生成。 */
+  readonly connectedToStart?: boolean;
   /** 使用同一步的 RNG 與已登場實體，避免改變後續生成順序。 */
   chooseBossSpawnPoint?(
     bossId: string,

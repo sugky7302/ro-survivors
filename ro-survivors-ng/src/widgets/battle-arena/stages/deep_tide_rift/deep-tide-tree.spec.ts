@@ -3,10 +3,10 @@ import { createHash } from 'node:crypto';
 import { expect, it } from 'vitest';
 
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
-import type { BattleEvent, BattleMapBounds } from '../battle-state';
-import { createRuntimeMonster, type RuntimeMonster } from '../spawning/wave-spawner';
-import { BossAttackController } from './controller';
-import { bossDirectorSnapshotSchema } from './boss-tree-snapshot';
+import type { BattleEvent, BattleMapBounds } from '../../model/battle-state';
+import { createRuntimeMonster, type RuntimeMonster } from '../../model/spawning/wave-spawner';
+import { BossAttackController } from '../../model/boss-runtime/controller';
+import { bossDirectorSnapshotSchema } from '../../model/boss-runtime/boss-tree-snapshot';
 
 const stageId = 'deep_tide_rift';
 const ids = ['tide_merman', 'tide_sentry', 'tide_spirit', 'deep_tide_lord'] as const;

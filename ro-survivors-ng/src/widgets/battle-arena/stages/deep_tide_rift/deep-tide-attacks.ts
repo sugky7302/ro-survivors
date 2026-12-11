@@ -1,4 +1,4 @@
-import type { AreaImpact, Point } from './cast';
+import type { AreaImpact, Point } from '../../model/boss-runtime/cast';
 
 const WATER = { areaFx: 'wave', fx: 'str_waterhit', sound: 'water_spray', volume: 0.35, limit: 3 } satisfies AreaImpact;
 const SURGE = { areaFx: 'wave_inner', sound: 'waves', volume: 0.4, limit: 2 } satisfies AreaImpact;
@@ -19,3 +19,8 @@ export function offsetTidePoint(origin: Point, angle: number, forward: number, a
     y: origin.y + Math.sin(angle) * forward + Math.cos(angle) * across,
   };
 }
+
+/** 由共用場景繪製的深潮專屬波浪色彩、長度與透明度。 */
+export const deepTideAreaVisuals = {
+  deep_tide_wave: { color: 0x5abbdf, durationMs: 340, opacity: 0.16 },
+} as const;

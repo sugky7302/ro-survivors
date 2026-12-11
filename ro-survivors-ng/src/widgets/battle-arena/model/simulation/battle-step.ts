@@ -1,3 +1,4 @@
+import { isTidePillar } from '../../stages/deep_tide_rift/encounter';
 import { runSkillAtomTask } from '../skills/skill-atom-executor';
 import { OVERFLOW_CRIT_BASE } from '@entities/character';
 import { canMonsterSprout, evaluateMonsterFlee, MonsterTier } from '@entities/monster';
@@ -293,7 +294,7 @@ export function step(this: BattleStep, dtMs: number, input: BattleInput): Battle
     }),
     isBossObject: (monster) =>
       monster.defId === 'kobold_runner' || monster.defId === 'kobold_banner' || monster.defId === 'argiope_egg'
-      || monster.defId === 'tide_pillar',
+      || isTidePillar(monster),
     getDecoy: (monster) => {
       const vending = this.vending;
       return vending?.targets.has(monster.id) ? { x: vending.skill.x, y: vending.skill.y, speed: vending.skill.deity ? 1.4 : 1 } : undefined;

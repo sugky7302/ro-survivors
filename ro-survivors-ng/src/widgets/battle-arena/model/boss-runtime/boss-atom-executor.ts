@@ -4,8 +4,8 @@ import { runActionNode } from '@shared/lib/combat-action';
 import type { BattleBossArea } from '../battle-state';
 import type { AreaImpact } from './cast';
 import type { BossAtomFx, BossAtomHost } from './boss-atom-queue';
-import { deepTideImpacts } from './deep-tide-attacks';
-import { startDeepTideAtom } from './deep-tide-atoms';
+import { deepTideImpacts } from '../../stages/deep_tide_rift/deep-tide-attacks';
+import { stageRegistry } from '../../stages/registry';
 import { tentacleImpact } from './catalog';
 import { startFestivalEncounterAtom } from './festival-encounter-atoms';
 import { festivalWoodImpact } from './festival-encounter-runtime';
@@ -16,7 +16,7 @@ import { startLakeEncounterAtom } from './lake-encounter-atoms';
 import { springHopLandings } from './louyang-attacks';
 import { startFieldAtom } from './field-encounter-atoms';
 import { startPhaseTwoAtom } from './phase-two-atoms';
-import { COLD_BOLT_IMPACT, FROST_IMPACT, FROST_NOVA_IMPACT, WIND_CUTTER_IMPACT } from './toy-factory-attacks';
+import { toyFactoryImpacts } from '../../stages/toy_factory/attacks';
 import { startWorkshopAtom } from './workshop-encounter-atoms';
 import { startPyramidAtom } from './pyramid-encounter-atoms';
 
@@ -51,11 +51,7 @@ const impacts = {
   sound: { areaFx: 'sound', sound: 'mc_loud', volume: 0.4, limit: 2 },
   dust: { fx: 'str_dust', sound: 'hammerfall', volume: 0.4, limit: 3 },
   silentDust: { fx: 'str_dust' },
-  coldBolt: COLD_BOLT_IMPACT,
-  frostNova: FROST_NOVA_IMPACT,
-  frostGust: FROST_IMPACT,
-  windCutter: WIND_CUTTER_IMPACT,
-  stormVortex: { areaFx: 'wave' },
+  ...toyFactoryImpacts,
   pyramidRings: { tint: 'tier3' },
   gold: { areaFx: 'gold' },
   dark: { areaFx: 'dark', sound: 'ef_soulstrike', volume: 0.3, limit: 3 },
@@ -140,7 +136,7 @@ export function bossAtomImpact(key: BossAtomFx, radius?: number): AreaImpact {
 
 /** 直接執行原子。排程在接收時定序，落雷則等到投放時才讀取目標座標。 */
 export function startBossAtom(atom: BossAtom, context: BossAtomHost): boolean {
-  const { handle, now, source, target } = context;
+  const { handle, now, source, target, fieldStageId } = context;
   switch (atom.type) {
     case 'WorkshopEncounter':
       startWorkshopAtom(atom, context);
@@ -152,8 +148,7 @@ export function startBossAtom(atom: BossAtom, context: BossAtomHost): boolean {
       startPyramidAtom(atom, context);
       return true;
     case 'DeepTide':
-      startDeepTideAtom(atom, context);
-      return true;
+      return fieldStageId ? stageRegistry.resolve(fieldStageId)?.encounter?.startBossAtom?.(atom, context) ?? false : false;
     case 'ShamanChain':
       startShamanChain(context, atom.count);
       return true;

@@ -105,6 +105,8 @@ A3 建立同步註冊表。A7 將 `prt_castle` 接為第一個關卡模組。A8 
 
 擴充功能開關仍由 `getStageById(id, expandedContent)` 決定。A8 的模組同層存放，例如 `stages/maze`、`stages/orc_village`、`stages/toy_factory`、`stages/deep_tide_rift`。生成、場地與其他快照掛鉤依下列呼叫點順序接入。需要新能力時，以實際呼叫資料擴充 `StageModule`。
 
+深潮裂口以 `spawning.connectedToStart` 選取連通地形。深潮招式透過 `encounter.startBossAtom` 接入，潮柱沿用共用工作佇列、實體識別碼及復原順序。玩具工廠的寒冰招式也由關卡模組提供。共用排程器依招式歸屬呼叫模組，因此塔樓、競技場與其他地圖的同名首領維持既有行為。
+
 ### 2.1 呼叫點對照
 
 | 位置與現況 | 所需能力 |
@@ -116,7 +118,7 @@ A3 建立同步註冊表。A7 將 `prt_castle` 接為第一個關卡模組。A8 
 | `model/spawning/wave-spawner.ts:816`、`:818` 依金字塔、深潮限制出生點可達。 `:958` 用王座牆邊生成。 | `choosePoint`。維持空候選時的 fallback、重試上限與 RNG 呼叫順序。 |
 | `model/spawning/wave-spawner.ts:844`、`:845`、`:913`、`:1075` 控制王座與下水道排程、同胞及 MVP 時限。 `:1055`–`:1068` 為節慶稀有首領。 | `planBossSpawn`／`rules` 控制入場計時、群組、截止及通知。活動稀有依舊在同一生成階段。 |
 | `model/simulation/battle-step.ts:125`、`:127`、`:240`、`:248`、`:251`、`:276` 依劇情或塔設定模式，並處理王座生成時鐘、吉芬遭遇 host，和俄塞里斯把召喚殭屍換成木乃伊。 | `beforeSpawning`、`buildBossContext`、`mapSummonId` 各掛在原位置。 |
-| `model/bosses/catalog.ts:573`–`:881`、`:898`–`:934` 依首領 ID 登記。 `:873`–`:875` 為金字塔專屬，`:934` 為月夜貓塔／野外分支。 `model/bosses/controller.ts:188`–`:196`、`:458`、`:826`、`:949`、`:2248`–`:2255`、`:2549` 處理版本、地點與腳本。 `model/bosses/deep-tide-attacks.ts:111` 用 field ID。 | `register` 放在關卡或共用首領規則。執行器依版本、局型、fieldStageId 和腳本能力派發。共用 catalog 保存原首領及招式順序。 |
+| `model/bosses/catalog.ts:573`–`:881`、`:898`–`:934` 依首領 ID 登記。 `:873`–`:875` 為金字塔專屬，`:934` 為月夜貓塔／野外分支。 `model/bosses/controller.ts:188`–`:196`、`:458`、`:826`、`:949`、`:2248`–`:2255`、`:2549` 處理版本、地點與腳本。 深潮行為樹以 field ID 篩選。 | `register` 放在關卡或共用首領規則。執行器依版本、局型、fieldStageId 和腳本能力派發。共用 catalog 保存原首領及招式順序。 |
 | `model/simulation/battle-monster-death.ts:32`–`:54`、`:90` 處理深潮潮柱、城堡音量及節慶稀有。 `model/loot/loot-system.ts:498` 節慶蛇王寵物掉落。 | `onDeath` 與掉落策略。原順序執行清除附屬物、音效、稀有喚醒及掉落。訓練在掉落入口略過。 |
 | `model/simulation/battle-finish.ts:27`、`model/simulation/battle-picker-actions.ts:344` 為金字塔勝利窗口和待選卡。 `model/battle-constants.ts:459`、`model/battle-audio.ts:37`–`:49`、`:74` 是競技場寶箱、BGM。 | `onFinish`／`rules`。共用選卡保留固定步。寶箱基數、BGM 可用模式資料。 |
 | `model/simulation/battle-pyramid-state.ts:108`、`model/simulation/battle-snapshot-write.ts:54`、`:57`–`:72`、`:88`、`:144`–`:163` 保存金字塔、月鈴、吉芬、王座與節慶。 | `snapshot` 擷取局內資料及首領狀態。把金字塔與技能原子都使用的 `capturePyramidPlayer` 分成共用序列化與金字塔啟用策略。 |
@@ -136,7 +138,7 @@ A3 建立同步註冊表。A7 將 `prt_castle` 接為第一個關卡模組。A8 
 
 依關卡資料、行為樹的場地過濾及控制器呼叫分類。同一首領 ID 出現在其他關卡、競技場、塔內時，以實際掛接的規則判斷。移動專屬腳本時，保留最新版在各關卡的適用條件與 `/spawn` 的可用範圍。怪物及行為樹靜態 JSON 留在實體層。
 
-- `deep-tide-*` 只在 `deep_tide_rift`。舊招式和新樹都有場地限制，見 `model/bosses/deep-tide-attacks.ts:111`、`src/entities/monster/data/boss-trees.data.json:1151`、`:1336`。保留潮柱的 owner ID。
+- `deep-tide-*` 只在 `deep_tide_rift`。舊招式和新樹都有場地限制，見 `stages/deep_tide_rift/deep-tide-atoms.ts`、`src/entities/monster/data/boss-trees.data.json:1151`、`:1336`。保留潮柱的 owner ID。
 - `goblin-throne` 是王座腳本，有 `startThroneClock` 才啟動。`goblin-encounter-*` 與舊 `goblin-attacks` 跨營地／王座。競技場也有哥布林首領、營地之王。保留普通共用招式。見 `model/bosses/controller.ts:624`、`:823`、`:948`、`model/bosses/catalog.ts:712`–`:735`。
 - `moon-bell` 含野外兩階段與塔樓 50% 單階段。核心和視覺共用。這與規劃中把月鈴視覺視為單關的例示不同。見 `model/bosses/catalog.ts:925`–`:934`、`model/bosses/controller.ts:638`–`:639`、`:822`。
 - `geffen-encounter` 包含場地的犬妖決鬥、旗幟及可供重播、續玩的狀態。第一批保留 `boss-runtime`。若要把吉芬限定的場地和視覺移到 `stages/geffen/`，先用 `controller.ts:622`、`:638`、`:826`、`:2046` 驗證競技場及舊局。`kobold-encounter-*` 的共用合擊與旗幟按既有條件註冊。

@@ -12,7 +12,8 @@ import { savePickerHand } from '../progression/run-picker-snapshot';
 import { capturePyramidMonster, capturePyramidPlayer } from '../pyramid-snapshot';
 import { BattlePhase, BattlePickupKind, type DamageNumberSeries } from '../battle-state';
 import { type RuntimePickup, gemIconForValue } from '../loot/loot-system';
-import { isTideElite, isShamanCaster, type RuntimeMonster } from '../spawning/wave-spawner';
+import { isTideElite } from '../../stages/deep_tide_rift/encounter';
+import { isShamanCaster, type RuntimeMonster } from '../spawning/wave-spawner';
 import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */

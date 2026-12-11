@@ -18,6 +18,7 @@ import {
   type StageWaveDefinition,
 } from '@entities/stage';
 
+import { isTideElite } from '../../stages/deep_tide_rift/encounter';
 import { resolveStageStory, stageRegistry } from '../../stages/registry';
 import { THRONE_CENTER, THRONE_PERCH, THRONE_RADIUS } from '../boss-runtime/goblin-throne';
 import { FESTIVAL_RARE_BOSS, festivalRitualEvents, type FestivalRare } from './festival-rare';
@@ -155,11 +156,6 @@ export interface RuntimeMonster {
 /** 判斷是否使用 T3 薩滿的頭目排程。 */
 export function isShamanCaster(monster: RuntimeMonster): boolean {
   return monster.isT3Unit && monster.defId === 't3_caster';
-}
-
-/** 普通怪物只有在菁英波次生成時才使用魚人衝鋒。 */
-export function isTideElite(monster: RuntimeMonster): boolean {
-  return monster.elite && monster.defId === 'tide_merman';
 }
 
 export const T3_CASTER_INTERVAL_SEC = 120;
@@ -806,7 +802,8 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
   const { elapsedSec, dtSec, difficulty, rng } = host;
   const pyramid = script.stageId === 'pyramid';
   const { width, height, spawnX, spawnY, isWalkable } = host.bounds;
-  if ((pyramid || script.stageId === 'deep_tide_rift') && isWalkable) {
+  const stageSpawning = stageRegistry.resolve(script.stageId)?.spawning;
+  if (isWalkable && (pyramid || stageSpawning?.connectedToStart)) {
     state.connectedSpawnable ??= connectedWalkablePoints(isWalkable, width, height, spawnX, spawnY);
   }
   const spawnBounds = state.connectedSpawnable
@@ -833,7 +830,7 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
   const nextBoss = host.isStory ? undefined : script.bosses[state.nextBossIndex];
   if (nextBoss && elapsedSec >= nextBoss.t) {
     const throneKing = script.stageId === 'goblin_throne' && nextBoss.id === 'goblin_king_t';
-    const stagePoint = stageRegistry.resolve(script.stageId)?.spawning?.chooseBossSpawnPoint?.(
+    const stagePoint = stageSpawning?.chooseBossSpawnPoint?.(
       nextBoss.id, script, host, spawnBounds,
     );
     let pt = throneKing ? THRONE_PERCH

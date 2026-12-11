@@ -1,7 +1,8 @@
 import { skillAtomSnapshotSchema } from '../skills/skill-atom-snapshot';
 import { restorePyramidMonster } from '../pyramid-snapshot';
 import { type DamageNumberSeries } from '../battle-state';
-import { isTideElite, isShamanCaster, createRuntimeMonster } from '../spawning/wave-spawner';
+import { isTideElite } from '../../stages/deep_tide_rift/encounter';
+import { isShamanCaster, createRuntimeMonster } from '../spawning/wave-spawner';
 import { type ProjectileCarry } from './battle-runtime-state';
 import type { BattleSimulationContext } from './battle-simulation-context';
 

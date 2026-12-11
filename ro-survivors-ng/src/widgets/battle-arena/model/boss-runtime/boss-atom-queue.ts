@@ -120,6 +120,7 @@ const queued = z.discriminatedUnion('type', [
 export type BossAtomTask = z.infer<typeof queued>;
 /** 接受時使用的場地與施放上下文。 */
 export interface BossAtomHost {
+  readonly fieldStageId?: string;
   readonly now: number;
   readonly source: Point;
   readonly target: Point;
@@ -155,7 +156,8 @@ export interface BossAtomHost {
   spawnEgg(point: Point): (Point & { readonly id: number }) | undefined;
   groundDistance(origin: Point, angle: number, length: number): number;
   lockFor(durationMs: number): void;
-  spawnTidePillar(point: Point): number | undefined;
+  /** 以當前首領為基準建立可被獨立處理的場地物件。 */
+  spawnEncounterObject(defId: string, point: Point): number | undefined;
   rememberRandom(): void;
   enqueue(task: BossAtomTask): void;
 }

@@ -1,6 +1,8 @@
+import { deepTideRiftStage } from './deep_tide_rift';
 import { prtCastleStage } from './prt_castle';
 import { sewerStage } from './sewer';
 import { sunkenStage } from './sunken';
+import { toyFactoryStage } from './toy_factory';
 import type { StageModule } from './stage-module';
 
 /** 註冊表只需要識別關卡。各掛鉤可有專屬的 host 型別。 */
@@ -25,7 +27,13 @@ export function createStageRegistry<Module extends StageIdentity>(modules: reado
 }
 
 /** 已遷移關卡依照正式 ID 登錄。其他關卡沿用共用流程。 */
-export const stageRegistry = createStageRegistry([prtCastleStage, sunkenStage, sewerStage]);
+export const stageRegistry = createStageRegistry<StageModule>([
+  prtCastleStage,
+  sunkenStage,
+  sewerStage,
+  deepTideRiftStage,
+  toyFactoryStage,
+]);
 
 /** 查詢指定入口的劇情能力。同一模組的一般出征仍採原本的生成流程。 */
 export function resolveStageStory(stageId: string): StageModule['story'] {

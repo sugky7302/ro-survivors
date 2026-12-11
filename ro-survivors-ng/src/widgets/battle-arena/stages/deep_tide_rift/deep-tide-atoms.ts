@@ -1,8 +1,9 @@
 import type { BossAtom } from '@entities/monster';
 
-import specs from '../../data/deep-tide-attacks.data.json';
-import type { BossAtomHost, BossAtomTask } from './boss-atom-queue';
+import { deepTideAttackData as specs } from '../../model/deep-tide-attack-data';
+import type { BossAtomHost, BossAtomTask } from '../../model/boss-runtime/boss-atom-queue';
 import { offsetTidePoint } from './deep-tide-attacks';
+import { TIDE_PILLAR_ID } from './encounter';
 
 /** 依深潮招式的既有數值排程。預警保留施放當下的位置及朝向。 */
 export function startDeepTideAtom(atom: Extract<BossAtom, { type: 'DeepTide' }>, context: BossAtomHost): void {
@@ -54,7 +55,7 @@ export function startDeepTideAtom(atom: Extract<BossAtom, { type: 'DeepTide' }>,
     case 'pillars': {
       for (const side of [-1, 1]) {
         const point = context.safe(offsetTidePoint(target, angle, 80, side * 138));
-        const pillarId = context.spawnTidePillar(point);
+        const pillarId = context.spawnEncounterObject(TIDE_PILLAR_ID, point);
         if (pillarId === undefined) continue;
         const across = offsetTidePoint(origin, angle, 45, side * 127);
         const task: BossAtomTask = { ...warning, pillarId, fx: 'tidePillar',

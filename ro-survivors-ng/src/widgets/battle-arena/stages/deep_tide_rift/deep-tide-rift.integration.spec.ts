@@ -1,4 +1,4 @@
-import { withBossHp } from './testing/snapshot-fixture';
+import { withBossHp } from '../../model/testing/snapshot-fixture';
 import { describe, expect, it } from 'vitest';
 
 import { normalizeAccountStash } from '@entities/account-stash';
@@ -7,10 +7,10 @@ import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 import { MonsterTier } from '@entities/monster';
 import { decodeRunSnapshot, encodeRunSnapshot } from '@entities/run-session';
 import { evaluateStageUnlockById, getStageById, getStageEncounters } from '@entities/stage';
-import { createBattleSimulator } from './simulation/battle-simulator';
-import type { BattleInitConfig, BattleSimulator } from './battle-state';
-import { isInsideBossArea } from './boss-runtime/geometry';
-import { resolveStageScript } from './spawning/wave-spawner';
+import { createBattleSimulator } from '../../model/simulation/battle-simulator';
+import type { BattleInitConfig, BattleSimulator } from '../../model/battle-state';
+import { isInsideBossArea } from '../../model/boss-runtime/geometry';
+import { resolveStageScript } from '../../model/spawning/wave-spawner';
 
 const stageId = 'deep_tide_rift';
 const idle = { moveX: 0, moveY: 0 };

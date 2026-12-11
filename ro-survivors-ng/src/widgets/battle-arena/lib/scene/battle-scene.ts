@@ -42,6 +42,7 @@ import { BattleBossVisuals, bossAreaGeometry, placeBossArea, showAboveTerrain, t
 import { createRodProjectileTexture } from '../skill-visuals/rod-projectile';
 import { BattlePickupVisuals } from '../pickups/battle-pickup-visuals';
 import { battleSpriteFrame } from '../battle-sprite-frame';
+import { deepTideAreaVisuals } from '../../stages/deep_tide_rift/deep-tide-attacks';
 import type { StageModule, StageView } from '../../stages/stage-module';
 import { MageSkillVisuals } from '../skill-visuals/mage-skill-visuals';
 import { MapTorchVisuals } from './map-torch-visuals';
@@ -54,7 +55,7 @@ const BOSS_AREA_FX = {
   wave_cone: { color: 0x91deff, durationMs: 700 },
   wave_cross: { color: 0x79d4ff, durationMs: 700 },
   wave_inner: { color: 0xa4e9ff, durationMs: 600 },
-  deep_tide_wave: { color: 0x5abbdf, durationMs: 340, opacity: 0.16 },
+  ...deepTideAreaVisuals,
   sound: { color: 0xfff1c8, durationMs: 420 },
   slash: { color: 0xffe6d0, durationMs: 320 },
   gold: { color: 0xffcc68, durationMs: 700 },
@@ -744,8 +745,9 @@ export class BattleScene {
         const boss = state.monsters.find((monster) => monster.id === event.monsterId);
         if (boss) this.effectLayer.spawnSpeechBubble(boss.x, boss.y, bossAttackLabelKey(event.nameKey), 1400, 300, boss);
       } else if (event.type === 'boss_area_fx') {
-        const { color, durationMs } = BOSS_AREA_FX[event.style];
-        const opacity = event.style === 'deep_tide_wave' ? BOSS_AREA_FX.deep_tide_wave.opacity : 0.35;
+        const visual = BOSS_AREA_FX[event.style];
+        const { color, durationMs } = visual;
+        const opacity = 'opacity' in visual ? visual.opacity : 0.35;
         const mesh = new THREE.Mesh(bossAreaGeometry(event.area), new THREE.MeshBasicMaterial({
           color, opacity, transparent: true, side: THREE.DoubleSide, depthWrite: false,
         }));
