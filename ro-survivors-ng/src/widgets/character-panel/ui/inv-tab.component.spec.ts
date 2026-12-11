@@ -52,7 +52,7 @@ it('C5 四種排序正常運作，並保留階級、本職與僅新裝備篩選'
   const otherJobWeapon = Object.values(EQUIPMENT_CATALOG).find((def) =>
     def.slot === 'weapon' && def.jobs?.length === 1 && def.jobs[0] === 'mage')!;
   const { fixture, root, click } = await setup({ inventory: [
-    { ...gear, uid: 'score', tier: 1, quality: 1, affixes: [{ stat: 'str', value: 500 }] },
+    { ...gear, uid: 'score', tier: 1, quality: 4, refine: 15, affixes: [{ stat: 'str', value: 500 }] },
     { ...gear, uid: 'quality', tier: 1, quality: 5 },
     { ...gear, uid: 'tier', tier: 3, quality: 2, isNew: true },
     { ...gear, uid: 'newest', tier: 1, quality: 0 },

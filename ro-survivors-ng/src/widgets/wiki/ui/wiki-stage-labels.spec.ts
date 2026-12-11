@@ -38,6 +38,6 @@ it('百科關卡顯示原作解鎖標籤，擴充關卡顯示本地化的前置�
 
   expanded.setEnabled(true);
   fixture.detectChanges();
-  expect(labels('orc_village')).toEqual(['擊敗 巴風特', 'GS 1600']);
-  expect(labels('toy_factory')).toEqual(['擊敗 獸人英雄', 'GS 1800']);
+  expect(labels('orc_village')).toEqual(['擊敗 巴風特', 'GS 770']);
+  expect(labels('toy_factory')).toEqual(['擊敗 獸人英雄', 'GS 905']);
 });

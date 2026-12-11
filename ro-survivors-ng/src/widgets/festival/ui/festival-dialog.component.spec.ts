@@ -31,7 +31,7 @@ function createDialog(
   });
   const fixture = TestBed.createComponent(FestivalDialogComponent);
   fixture.componentRef.setInput('stash', normalizeAccountStash({ materials }));
-  fixture.componentRef.setInput('gearScore', 500);
+  fixture.componentRef.setInput('gearScore', 470);
   fixture.componentRef.setInput('cosmetics', { owned: [...owned], worn: {} } satisfies CosmeticCollection);
   fixture.detectChanges();
   return { fixture, component: fixture.componentInstance, storage };
@@ -44,11 +44,11 @@ describe('FestivalDialogComponent', () => {
     const { fixture, component } = createDialog({ [FESTIVAL_INCENSE_ID]: 1 });
     const play = vi.fn();
     component.playFestival.subscribe(play);
-    fixture.componentRef.setInput('gearScore', 499);
+    fixture.componentRef.setInput('gearScore', 469);
     fixture.detectChanges();
     component.onPlayFestival();
     expect(play).not.toHaveBeenCalled();
-    fixture.componentRef.setInput('gearScore', 500);
+    fixture.componentRef.setInput('gearScore', 470);
     fixture.detectChanges();
     component.onPlayFestival();
     expect(play).toHaveBeenCalledWith({ stageId: 'louyang', useIncense: false });

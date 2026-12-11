@@ -64,6 +64,8 @@ export function isCharacterV1(value: unknown): value is CharacterV1 {
     ['level', 'jobLevel'].every((key) => value[key] === undefined || (isCount(value[key]) && value[key] > 0)) &&
     (value['equipped'] === undefined || isRecord(value['equipped'])) &&
     (value['promotionTrialClaimed'] === undefined || value['promotionTrialClaimed'] === true) &&
+    (value['legacyStageGearAccess'] === undefined || (Array.isArray(value['legacyStageGearAccess']) &&
+      value['legacyStageGearAccess'].every((id) => typeof id === 'string'))) &&
     (value['stagesCleared'] === undefined || Array.isArray(value['stagesCleared'])) &&
     (value['inventory'] === undefined || (Array.isArray(value['inventory']) && value['inventory'].every(validLegacyGear))) &&
     ['cards', 'materials', 'jewels'].every((key) => {
@@ -123,7 +125,7 @@ export function createCharacter(draft: CharacterDraft, context: CharacterCreatio
     id, createdAt, name: draft.name.trim(), job: draft.job, slot: draft.slot,
     look: { ...draft.look }, stats: { ...draft.stats }, record: emptyRecord(),
     level: 1, exp: 0, jobLevel: 1, jobExp: 0, levelRules: CURRENT_LEVEL_RULES,
-    equipped: {}, talents: {}, starterGiven: false,
+    equipped: {}, talents: {}, starterGiven: false, legacyStageGearAccess: [],
   };
 }
 

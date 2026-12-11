@@ -256,7 +256,8 @@
       "id": "sunken",
       "levels": "13–15",
       "tier": 1,
-      "gsMin": 40,
+      "gsMin": 55,
+      "legacyGsMin": 40,
       "story": "sunken_story",
       "monsters": [
         "kukre",
@@ -481,7 +482,8 @@
       "id": "payon",
       "levels": "21–25",
       "tier": 2,
-      "gsMin": 135,
+      "gsMin": 160,
+      "legacyGsMin": 135,
       "monsters": [
         "spore",
         "willow",
@@ -630,7 +632,8 @@
       "id": "payon_cave",
       "levels": "26–30",
       "tier": 2,
-      "gsMin": 165,
+      "gsMin": 195,
+      "legacyGsMin": 165,
       "monsters": [
         "zombie",
         "skeleton",
@@ -763,7 +766,8 @@
       "id": "prt_castle",
       "levels": "31–35",
       "tier": 2,
-      "gsMin": 185,
+      "gsMin": 230,
+      "legacyGsMin": 185,
       "jobLvMin": 50,
       "monsters": [
         "orc_warrior",
@@ -823,7 +827,8 @@
       "id": "geffen",
       "levels": "31–34",
       "tier": 3,
-      "gsMin": 280,
+      "gsMin": 305,
+      "legacyGsMin": 280,
       "monsters": [
         "coco",
         "petite",
@@ -952,7 +957,8 @@
       "id": "goblin_camp",
       "levels": "34–37",
       "tier": 3,
-      "gsMin": 310,
+      "gsMin": 400,
+      "legacyGsMin": 310,
       "monsters": [
         "goblin_1",
         "goblin_2",
@@ -1077,7 +1083,8 @@
       "id": "goblin_throne",
       "levels": "37–40",
       "tier": 3,
-      "gsMin": 340,
+      "gsMin": 470,
+      "legacyGsMin": 340,
       "monsters": [
         "coco",
         "petite",
@@ -1191,7 +1198,8 @@
       "id": "pyramid",
       "levels": "41–44",
       "tier": 3,
-      "gsMin": 370,
+      "gsMin": 530,
+      "legacyGsMin": 370,
       "prerequisiteStageId": "goblin_throne",
       "map": "pyramid",
       "spawnCell": [
@@ -1345,7 +1353,8 @@
       "id": "louyang",
       "levels": "26–30",
       "tier": 2,
-      "gsMin": 500,
+      "gsMin": 470,
+      "legacyGsMin": 500,
       "monsters": [
         "leaf_cat",
         "the_paper",

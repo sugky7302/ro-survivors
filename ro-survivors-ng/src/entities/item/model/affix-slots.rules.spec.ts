@@ -6,7 +6,8 @@ import { EQUIPMENT_CATALOG } from './equipment';
 import { getAffixStatEffects, getGearBaseBonuses, getRareImplicitEffects } from './equipment.rules';
 import { buildGearAffixLines } from './gear-affix-lines';
 import { getGearStatEffects } from './gear-effects.rules';
-import { scoreItemIntrinsic } from './gearscore.rules';
+import { listGearEffects } from './gear-effects';
+import { scoreItemIntrinsic, scoreLegacyItemIntrinsic } from './gearscore.rules';
 import { AFFIX_SLOTS_BY_RARITY, BASIC_ATTACK_SKILL_ID, PIERCE_ELIGIBLE_WEAPON_TYPES, PRIMARY_AFFIXES } from './rarity';
 import { RarityIndex, type ItemTier } from './types';
 
@@ -143,14 +144,15 @@ describe('一般裝備依部位產生詞綴', () => {
     }
   });
 
-  it('T1／T2／T3 武器依序提供 +3／6／9 百分點。T2 增加 3 GS', () => {
+  it('T1／T2／T3 武器依序提供 +3／6／9 百分點。T2 增加舊制本體 3 GS', () => {
     for (const tier of [1, 2, 3] as const satisfies readonly ItemTier[]) {
       const affixes = rollSlotDropAffixes(1107, RarityIndex.Rare, tier, draws(0, 0));
       expect(affixes[1]).toEqual({ stat: 'critDmg', value: tier * 0.03 });
     }
     const base = { itemId: 1107, tier: 2, quality: RarityIndex.Rare, affixPoolRules: 1 as const };
     const upgraded = { ...base, affixes: [{ stat: 'critDmg' as const, value: 0.06 }] };
-    expect(scoreItemIntrinsic(upgraded, 'swordsman') - scoreItemIntrinsic(base, 'swordsman')).toBe(3);
+    expect(scoreLegacyItemIntrinsic(upgraded, 'swordsman') - scoreLegacyItemIntrinsic(base, 'swordsman')).toBe(3);
+    expect(scoreItemIntrinsic(upgraded, 'swordsman')).toBeGreaterThanOrEqual(scoreItemIntrinsic(base, 'swordsman'));
   });
 
   it('稀有飾品可出暴擊率，史詩飾品第四欄可出尋寶率', () => {
@@ -178,4 +180,17 @@ describe('一般裝備依部位產生詞綴', () => {
       }).success).toBe(false);
     }
   });
+});
+
+
+it('正式 GS 只計入實例上已知且互異的效果', () => {
+  const base = { itemId: 1107, tier: 3, quality: RarityIndex.Relic };
+  const minor = listGearEffects('minor')[0]!.id;
+  const gameplay = listGearEffects('gameplay')[0]!.id;
+  const score = (gearEffects: readonly string[]) => scoreItemIntrinsic({ ...base, gearEffects }, 'swordsman');
+  expect(score(['removed'])).toBe(score([]));
+  expect(score([minor, gameplay, minor, 'removed'])).toBe(score([minor, gameplay]));
+  expect(score([minor])).toBeGreaterThan(score([]));
+  expect(score([gameplay])).toBeGreaterThan(score([minor]));
+  expect(score([minor, gameplay])).toBeGreaterThan(score([gameplay]));
 });

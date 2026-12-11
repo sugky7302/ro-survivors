@@ -183,8 +183,8 @@ describe('E6-4 玩具工廠、冰暴騎士與卡崙遠征', () => {
     // 未擊敗獸人英雄不可進入（即使已擊敗巴風特）
     expect(configure(stageId, { ...character, mvpsDefeated: ['goblin_king_t', 'osiris', 'baphomet'] })).toBeNull();
     expect(configure(stageId, { ...character, equipped: {} })).toBeNull();
-    expect(evaluateStageUnlockById({ ...character, gearScore: 1799 }, stageId, true)?.unlocked).toBe(false);
-    expect(evaluateStageUnlockById({ ...character, gearScore: 1800 }, stageId, true)?.unlocked).toBe(true);
+    expect(evaluateStageUnlockById({ ...character, gearScore: 904 }, stageId, true)?.unlocked).toBe(false);
+    expect(evaluateStageUnlockById({ ...character, gearScore: 905 }, stageId, true)?.unlocked).toBe(true);
 
     const stage = getStageById(stageId, true)!;
     expect(stage.levels).toBe('71–80');

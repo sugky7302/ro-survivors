@@ -1,4 +1,6 @@
 import { forgeRuleAt, readForgeState } from './forge.rules';
+import { resolveGearEffects } from './gear-effects';
+import { calibrateGearScore } from './gearscore-curve';
 /**
  * 裝備分數（GearScore）純計算規則。
  * 來源：ro-survivors-frontend-2026-12-02/build/main-B5fPZH1M.js
@@ -225,9 +227,13 @@ export function scoreItemTierAndQuality(
   return GS_TIER_BASE * getEffectiveItemTier(instance, fallbackTier) * (1 + GS_QUALITY_FACTOR * (instance.quality ?? 0));
 }
 
-/** 計算裝備本體分數（含基礎攻防、靜態詞條、隱性詞條、隨機詞綴、精煉、品質階級分，不含卡片與寶石，對應 bundle tI） */
-export function scoreItemIntrinsic(
-  instance: Pick<GearInstance, 'itemId' | 'quality' | 'tier' | 'refine' | 'affixes' | 'forge' | 'affixPoolRules'>,
+/** 本體權重輸入。舊存檔補記資格時由呼叫端提供當時使用的欄位。 */
+type GearScoreBaseItem = Pick<GearInstance,
+  'itemId' | 'quality' | 'tier' | 'refine' | 'affixes' | 'forge' | 'affixPoolRules' | 'refinement' | 'qualityUpgrade'>;
+
+/** 計算校準前的本體權重，包含基礎攻防、詞綴、精煉、品質與階級分。對應 bundle tI。 */
+export function scoreLegacyItemIntrinsic(
+  instance: GearScoreBaseItem,
   jobOrScaling: string,
   options?: { readonly fallbackTier?: ItemTier; readonly damagingSkills?: readonly string[] },
 ): number {
@@ -249,28 +255,45 @@ export function scoreItemIntrinsic(
   return Math.max(0, Math.round(total));
 }
 
-/**
- * 計算裝備總分數（對應 bundle Xo）。
- * 卡片總分會納入雙手武器 1.6x 補償；寶石總分於補償後直接加總。
- */
-export function calculateItemGearScore(
-  instance: Pick<GearInstance, 'itemId' | 'quality' | 'tier' | 'refine' | 'affixes' | 'forge' | 'affixPoolRules'>,
-  jobOrScaling: string,
-  options?: {
-    readonly cardScoresSum?: number;
-    readonly jewelScoresSum?: number;
-    readonly fallbackTier?: ItemTier;
-    readonly damagingSkills?: readonly string[];
-  },
+/** 計算本體 GS 使用的欄位。實際效果與已鑲嵌分數分開處理。 */
+type GearScoreItem = GearScoreBaseItem & Pick<GearInstance, 'gearEffects'>;
+
+/** 由呼叫端提供職業可用技能及已鑲嵌分數，避免裝備實體依賴卡片與寶石。 */
+interface GearScoreOptions {
+  readonly cardScoresSum?: number;
+  readonly jewelScoresSum?: number;
+  readonly fallbackTier?: ItemTier;
+  readonly damagingSkills?: readonly string[];
+}
+
+/** 校準非初始裝備的本體分數。每個已知效果最多計入一次。 */
+export function scoreItemIntrinsic(
+  instance: GearScoreItem, jobOrScaling: string, options?: GearScoreOptions,
 ): number {
-  const def = EQUIPMENT_CATALOG[instance.itemId];
-  if (!def) return 0;
-  const intrinsic = scoreItemIntrinsic(instance, jobOrScaling, options);
-  const cardsSum = options?.cardScoresSum ?? 0;
-  const jewelsSum = options?.jewelScoresSum ?? 0;
-  const basePlusCards = intrinsic + cardsSum;
-  const scaled = isTwoHandedWeapon(def)
-    ? Math.round(basePlusCards * GS_TWO_HANDED_MULTIPLIER)
-    : basePlusCards;
-  return scaled + jewelsSum;
+  const raw = scoreLegacyItemIntrinsic(instance, jobOrScaling, options);
+  const definition = EQUIPMENT_CATALOG[instance.itemId];
+  if (!definition || definition.starter) return raw;
+  const effectPoints = resolveGearEffects(instance.gearEffects?.length ? [...new Set(instance.gearEffects)] : undefined).reduce(
+    (sum, effect) => sum + (effect.kind === 'minor' ? 0.25 : 1.25), 0,
+  );
+  return calibrateGearScore(raw, instance.quality ?? 0, getEffectiveItemTier(instance, options?.fallbackTier), effectPoints);
+}
+
+/** 卡片隨雙手武器補償，寶石在補償後加入。 */
+function addSocketScores(intrinsic: number, itemId: number, options?: GearScoreOptions): number {
+  const definition = EQUIPMENT_CATALOG[itemId];
+  if (!definition) return 0;
+  const withCards = intrinsic + (options?.cardScoresSum ?? 0);
+  const scaled = isTwoHandedWeapon(definition) ? Math.round(withCards * GS_TWO_HANDED_MULTIPLIER) : withCards;
+  return scaled + (options?.jewelScoresSum ?? 0);
+}
+
+/** 回報正式裝備總分，包含實際裝備效果、卡片、寶石及雙手武器補償。 */
+export function calculateItemGearScore(instance: GearScoreItem, jobOrScaling: string, options?: GearScoreOptions): number {
+  return addSocketScores(scoreItemIntrinsic(instance, jobOrScaling, options), instance.itemId, options);
+}
+
+/** 保留上版總分供舊角色一次性入場資格遷移。 */
+export function calculateLegacyItemGearScore(instance: GearScoreItem, jobOrScaling: string, options?: GearScoreOptions): number {
+  return addSocketScores(scoreLegacyItemIntrinsic(instance, jobOrScaling, options), instance.itemId, options);
 }

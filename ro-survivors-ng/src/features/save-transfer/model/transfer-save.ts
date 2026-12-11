@@ -27,12 +27,12 @@ export const gameSaveValidators: SaveValidators = {
   run: isRunSnapshotV1,
 };
 
-/** 在相容 v1 封套內更新二轉角色與染色，並省略新版試煉標記。 */
+/** 在相容 v1 封套內更新二轉角色與染色，並省略新版試煉與入場資格標記。 */
 function migrateTransferProgress(save: SaveV1): SaveV1 {
   const roster = save.data[SAVE_CHARACTERS_KEY];
   if (!isCharacterRosterV1(roster)) return save;
   const data = { ...save.data, [SAVE_CHARACTERS_KEY]: roster.map(
-    ({ promotionTrialClaimed: _trial, ...character }) => migrateStandalonePromotion(character),
+    ({ promotionTrialClaimed: _trial, legacyStageGearAccess: _access, ...character }) => migrateStandalonePromotion(character),
   ) };
   const stored = data[ACHIEVEMENT_STORAGE_KEY];
   const achievements = isSaveRecord(stored) ? stored : {};
@@ -78,21 +78,28 @@ export function transferBackup(
 ): void {
   const source = createSaveV1(readProgressEntries(storage), now);
   downloadBackup(needsStandaloneBackup(source) ? createStandaloneSave(source) : migrateTransferProgress(source));
-  const data = retainPromotionTrialClaims(save.version === 2 ? save.data : migrateTransferProgress(save).data, source.data);
+  const data = retainLocalCharacterProgress(save.version === 2 ? save.data : migrateTransferProgress(save).data, source.data);
   replaceProgressEntries(saveV1Entries({ format: 'ro-survivors-save', version: 1, exportedAt: save.exportedAt, data }), storage);
 }
 
-/** 匯入同一角色的較舊存檔時保留本機已領取標記。角色 ID 用來區別不同角色。 */
-function retainPromotionTrialClaims(incoming: SaveV1['data'], current: SaveV1['data']): SaveV1['data'] {
+/** 同一角色匯入舊檔時保留本機已領試煉獎勵及已保存的舊關卡資格。 */
+function retainLocalCharacterProgress(incoming: SaveV1['data'], current: SaveV1['data']): SaveV1['data'] {
   const roster = incoming[SAVE_CHARACTERS_KEY];
   const local = current[SAVE_CHARACTERS_KEY];
   if (!isCharacterRosterV1(roster) || !isCharacterRosterV1(local)) return incoming;
-  const claimed = new Set(local.filter(({ promotionTrialClaimed }) => promotionTrialClaimed).map(({ id }) => id));
-  if (!claimed.size) return incoming;
+  const previous = new Map(local.map((character) => [character.id, character]));
   return {
     ...incoming,
-    [SAVE_CHARACTERS_KEY]: roster.map((character) =>
-      claimed.has(character.id) ? { ...character, promotionTrialClaimed: true as const } : character),
+    [SAVE_CHARACTERS_KEY]: roster.map((character) => {
+      const saved = previous.get(character.id);
+      if (!saved) return character;
+      const access = saved.legacyStageGearAccess;
+      return {
+        ...character,
+        ...(saved.promotionTrialClaimed && { promotionTrialClaimed: true as const }),
+        ...(access !== undefined && { legacyStageGearAccess: [...new Set([...access, ...(character.legacyStageGearAccess ?? [])])] }),
+      };
+    }),
   };
 }
 
@@ -106,7 +113,7 @@ function needsStandaloneBackup(source: SaveV1): boolean {
   )) return true;
   const characters = source.data[SAVE_CHARACTERS_KEY];
   if (isCharacterRosterV1(characters) && characters.some((character) =>
-    character.forgeStageEligibility?.length || character.runeWordChoice !== undefined || character.promotionTrialClaimed ||
+    character.forgeStageEligibility?.length || character.legacyStageGearAccess?.length || character.runeWordChoice !== undefined || character.promotionTrialClaimed ||
     character.inventory?.some((gear) => gear['forge'] !== undefined || gear['affixPoolRules'] !== undefined || gear['refinement'] !== undefined || gear['qualityUpgrade'] !== undefined))) return true;
   return Object.entries(source.data).some(([key, run]) =>
     key.startsWith('ro-survivors.run.v1.') && (!isRunSnapshotV1(run) || run.runId !== undefined ||

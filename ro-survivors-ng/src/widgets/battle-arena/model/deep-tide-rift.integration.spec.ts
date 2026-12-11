@@ -36,14 +36,14 @@ function advance(sim: BattleSimulator, steps: number) {
 
 describe('深潮裂口', () => {
   it('只在開啟擴充、完成二轉、正式通關玩具工廠及實際 GS 達標時解鎖', () => {
-    const progress = { gearScore: 2000, jobLevel: 30, job: 'knight',
+    const progress = { gearScore: 935, jobLevel: 30, job: 'knight',
       mvpsDefeated: ['stormy_knight'], stagesCleared: ['toy_factory'] };
     expect(getStageById(stageId)).toBeUndefined();
     expect(evaluateStageUnlockById(progress, stageId, true)?.unlocked).toBe(true);
     expect(evaluateStageUnlockById({ ...progress, job: 'swordsman' }, stageId, true)?.unlocked).toBe(false);
     expect(evaluateStageUnlockById({ ...progress, stagesCleared: [] }, stageId, true)?.unlocked).toBe(false);
     expect(evaluateStageUnlockById({ ...progress, mvpsDefeated: [] }, stageId, true)?.unlocked).toBe(false);
-    expect(evaluateStageUnlockById({ ...progress, gearScore: 1999, forgeStageEligibility: [stageId] },
+    expect(evaluateStageUnlockById({ ...progress, gearScore: 934, forgeStageEligibility: [stageId] },
       stageId, true)?.unlocked).toBe(false);
   });
 

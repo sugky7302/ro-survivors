@@ -45,6 +45,7 @@ import {
   MS008_PRIZE_UNLOCK, RunProgress, StoryRewardComponent, resumeBlock, resumeFailureMessageKey,
   ResumeBlockReason, type ResumeBlock, type StoryRewardChoice,
 } from '@features/run-progress';
+import { computeCharacterGearScore, preserveStageGearAccess } from '@features/inspect-gear';
 import { buildPaperdollLook } from '@features/manage-cosmetics';
 import { MenuAudio } from '@features/settings';
 import { injectLegacyZenyNotice } from '@features/save-transfer';
@@ -80,7 +81,7 @@ import {
 import { WIKI_TRANSLATION_DOMAINS, WikiDialogComponent } from '@widgets/wiki';
 import { StageSelectDialogComponent, type StageLaunchEvent } from '@widgets/stage-select';
 import { TowerkeeperComponent } from '@widgets/towerkeeper';
-import { CharacterPanelComponent, computeCharacterGearScore, type CharacterPanelChangeEvent } from '@widgets/character-panel';
+import { CharacterPanelComponent, type CharacterPanelChangeEvent } from '@widgets/character-panel';
 import { LoadoutPresetsDialogComponent, type ApplyPresetContext, type ApplyPresetResult } from '@features/loadout-presets';
 import { OptionsComponent } from '@widgets/options';
 
@@ -166,7 +167,8 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
               (stashChanged)="saveChange($event)" (closed)="closeWindow()" />
           }
           @case ('festival') {
-            <ro-festival-dialog [stash]="stash()" [cosmetics]="cosmetics()" [gearScore]="gearScore()" (stateChanged)="saveChange($event)"
+            <ro-festival-dialog [stash]="stash()" [cosmetics]="cosmetics()" [gearScore]="gearScore()"
+              [preservedGearAccess]="character.legacyStageGearAccess?.includes('louyang') ?? false" (stateChanged)="saveChange($event)"
               (playFestival)="launch($event.stageId, false, $event.useIncense)" (closed)="closeWindow()" />
           }
           @case ('wiki') { <ro-wiki-dialog (closed)="closeWindow()" /> }
@@ -325,17 +327,18 @@ export class TownComponent implements AfterViewInit, OnDestroy {
   private readonly preferences = inject(PlayerPreferencesRepository);
   private readonly fpsLimit = computed(() => resolveFpsLimit(this.preferences.preferences()));
   private readonly characterId = this.route.snapshot.queryParamMap.get('characterId') ?? this.characters.activeId();
-  private readonly roster = computed(() => {
+  private readonly storedRoster = computed(() => {
     progressRevision();
     return this.characters.read();
   });
+  protected readonly stash = computed(() => readAccountStash(this.storage, this.storedRoster()));
+  private readonly roster = computed(() => preserveStageGearAccess(this.storage, this.storedRoster(), this.stash()));
   protected readonly activeCharacter = computed(() => {
     const character = this.roster().find(({ id }) => id === this.characterId);
     return character ? normalizeCharacter(character) : undefined;
   });
   protected readonly otherCharacters = computed(() => this.roster()
     .filter(({ id }) => id !== this.characterId).map(normalizeCharacter));
-  protected readonly stash = computed(() => readAccountStash(this.storage, this.roster()));
   protected readonly cosmetics = computed(() => {
     progressRevision();
     return parseCosmeticCollection(readProgressValue(this.storage, COSMETICS_STORAGE_KEY));

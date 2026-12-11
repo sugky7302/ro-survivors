@@ -75,7 +75,7 @@ function advance(sim: BattleSimulator, ms: number): BattleEvent[] {
 }
 
 describe('原生夢羅克金字塔', () => {
-  it('擴充開關不影響原生入口，王座 MVP 和 GS 370 均達標才可出發', () => {
+  it('擴充開關不影響原生入口，王座 MVP 和 GS 530 均達標才可出發', () => {
     const { character, configure, storage } = setup();
     storage.write(SETTINGS_KEY, JSON.stringify({ expandedContent: false }));
     const stage = getStageById(stageId)!;
@@ -85,8 +85,8 @@ describe('原生夢羅克金字塔', () => {
     expect(configure(stageId)).toMatchObject({ stageId, expandedContent: false });
     expect(configure(stageId, { ...character, mvpsDefeated: ['goblin_king'] })).toBeNull();
     expect(configure(stageId, { ...character, equipped: {} })).toBeNull();
-    expect(evaluateStageUnlockById({ ...character, gearScore: 369 }, stageId)?.unlocked).toBe(false);
-    expect(evaluateStageUnlockById({ ...character, gearScore: 370 }, stageId)?.unlocked).toBe(true);
+    expect(evaluateStageUnlockById({ ...character, gearScore: 529 }, stageId)?.unlocked).toBe(false);
+    expect(evaluateStageUnlockById({ ...character, gearScore: 530 }, stageId)?.unlocked).toBe(true);
     expect(stageBgmId(stageId)).toBe('glast');
   });
 

@@ -256,6 +256,10 @@
             "type": "number",
             "minimum": 0
           },
+          "legacyGsMin": {
+            "type": "number",
+            "minimum": 0
+          },
           "jobLvMin": {
             "type": "integer",
             "minimum": 0,

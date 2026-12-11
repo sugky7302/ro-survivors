@@ -10,7 +10,7 @@ import { readProgressValue } from '@entities/save-game';
 import { evaluateStageUnlockById, getSpecialStageById, getStageById, STAGES } from '@entities/stage';
 import { createTowerProgress, readTowerProgress, towerMaximumFloor } from '@entities/tower';
 import { readExpandedContentSetting } from '@features/settings';
-import { computeCharacterGearScore } from '@widgets/character-panel';
+import { computeCharacterGearScore, preserveStageGearAccess } from '@features/inspect-gear';
 import type { StoragePort } from '@shared/lib/storage';
 import {
   type BattleInitConfig,
@@ -26,8 +26,9 @@ export function battleConfig(
   stageId: string, difficulty: DifficultyConfig, useIncense: boolean, resuming: boolean,
   towerStartFloor?: number,
 ): BattleInitConfig | null {
-  const character = normalizeCharacter(saved);
   const stash = readAccountStash(storage, roster);
+  const protectedRoster = preserveStageGearAccess(storage, roster, stash);
+  const character = normalizeCharacter(protectedRoster.find(({ id }) => id === saved.id) ?? saved);
   if (hasEquippedForgeChoice(stash.inventory, character.equipped)) return null;
   const story = isStoryId(stageId);
   const endless = stageId === 'endless';

@@ -80,7 +80,8 @@ describe('widgets/character-panel 純規則', () => {
     expect(derived.maxHp).toBe(133);
     expect(derived.atk).toBe(51);
     expect(derived.powerMelee).toBeCloseTo(1.49, 2);
-    expect(computeCharacterGearScore(char, stash)).toBe(63);
+    expect(computeCharacterGearScore(char, stash, true)).toBe(63);
+    expect(computeCharacterGearScore(char, stash)).toBe(25);
   });
   it('計算裝備分數與衍生實戰屬性', () => {
     const char = { ...makeChar(), equipped: { weapon: 'w1', armor: 'a1' } };
@@ -212,19 +213,20 @@ it('舊裝備轉換取消或預覽過期時保留庫存，確認才更新分數�
 it('轉換降低實際裝備分數時，保留原先達成的分數門檻與頭目前置', () => {
   const gear = {
     uid: 'legacy-buckler', itemId: 2104, tier: 3, quality: 0, refine: 0, cards: [],
-    affixes: [{ stat: 'str', value: 3 }, { stat: 'dex', value: 3 }],
+    affixes: [{ stat: 'str', value: 12 }, { stat: 'dex', value: 12 }],
   };
+  const weapon = { uid: 'weapon', itemId: 1104, tier: 2, quality: 1, cards: [] };
   const character = {
-    ...makeChar(), equipped: { shield: gear.uid }, mvpsDefeated: [getStageById('sewer')!.mvp.id],
+    ...makeChar(), equipped: { shield: gear.uid, weapon: weapon.uid }, mvpsDefeated: [getStageById('sewer')!.mvp.id],
   };
-  const stash = normalizeAccountStash({ inventory: [gear] });
+  const stash = normalizeAccountStash({ inventory: [gear, weapon] });
   const before = computeCharacterGearScore(character, stash);
-  expect(before).toBe(44);
+  expect(before).toBe(55);
   expect(evaluateStageUnlockById({ ...character, gearScore: before }, 'sunken')?.unlocked).toBe(true);
 
   const converted = convertCharacterGear(character, stash, gear, new Set([0]), () => 0.5)!;
   const after = computeCharacterGearScore(converted.character, converted.stash);
-  expect(after).toBe(33);
+  expect(after).toBe(53);
   const progress = { ...converted.character, gearScore: after };
   expect(evaluateStageUnlockById(progress, 'sunken')).toMatchObject({ gsOk: true, unlocked: true });
   expect(evaluateStageUnlockById({ ...progress, mvpsDefeated: [] }, 'sunken')).toMatchObject({

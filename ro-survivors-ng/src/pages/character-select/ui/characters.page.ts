@@ -30,6 +30,7 @@ import {
 } from '@entities/cosmetics';
 import { getJob, jobTranslationKey, JobId } from '@entities/job';
 import { CharacterCreateComponent } from '@features/character-create';
+import { preserveStageGearAccess } from '@features/inspect-gear';
 import { LocalPresetRepository } from '@features/loadout-presets';
 import { injectLegacyZenyNotice, SaveTransferComponent } from '@features/save-transfer';
 import { InstallPrompt } from '@features/settings';
@@ -134,9 +135,10 @@ export class CharactersComponent {
   /** 重新讀取角色與帳號資料，並保留指定的選取。 */
   protected refresh(preferredId: string | null = null): void {
     try {
-      const characters = this.repository.read();
+      const stored = this.repository.read();
       this.showLegacyZenyNotice();
-      const stash = readStash(this.storage, characters);
+      const stash = readStash(this.storage, stored);
+      const characters = preserveStageGearAccess(this.storage, stored, stash);
       this.characters.set(characters);
       this.stash.set(stash);
       this.cosmetics.set(readCosmetics(this.storage));

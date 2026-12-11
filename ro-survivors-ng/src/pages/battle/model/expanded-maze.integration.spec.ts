@@ -91,7 +91,7 @@ describe('E6-2 普隆德拉迷宮與巴風特遠征', () => {
     expect(configure('prontera')?.expandedContent).toBe(false);
   });
 
-  it('排在金字塔之後，要求擊敗俄塞里斯與 GS 1400，且擴充怪物、素材與四語系齊全', async () => {
+  it('排在金字塔之後，要求擊敗俄塞里斯與 GS 685，且擴充怪物、素材與四語系齊全', async () => {
     const { character, configure, storage } = setup();
     storage.write(SETTINGS_KEY, JSON.stringify({ expandedContent: true }));
 
@@ -104,8 +104,8 @@ describe('E6-2 普隆德拉迷宮與巴風特遠征', () => {
     // 未擊敗俄塞里斯不可進入（即使已擊敗王座哥布林王）
     expect(configure(stageId, { ...character, mvpsDefeated: ['goblin_king_t'] })).toBeNull();
     expect(configure(stageId, { ...character, equipped: {} })).toBeNull();
-    expect(evaluateStageUnlockById({ ...character, gearScore: 1399 }, stageId, true)?.unlocked).toBe(false);
-    expect(evaluateStageUnlockById({ ...character, gearScore: 1400 }, stageId, true)?.unlocked).toBe(true);
+    expect(evaluateStageUnlockById({ ...character, gearScore: 684 }, stageId, true)?.unlocked).toBe(false);
+    expect(evaluateStageUnlockById({ ...character, gearScore: 685 }, stageId, true)?.unlocked).toBe(true);
 
     const stage = getStageById(stageId, true)!;
     expect(stage.levels).toBe('51–60');

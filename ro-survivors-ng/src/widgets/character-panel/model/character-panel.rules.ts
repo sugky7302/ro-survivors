@@ -48,7 +48,8 @@ import {
 import { getJob, type JobId } from '@entities/job';
 import { listStages } from '@entities/stage';
 import { getJobLineage, getTalentById } from '@entities/talent';
-import { computeGearInstanceScore } from '@features/inspect-gear';
+import { computeCharacterGearScore } from '@features/inspect-gear';
+export { computeCharacterGearScore } from '@features/inspect-gear';
 import type { DerivedCombatStats } from './character-panel.types';
 
 /** 檢查指定職業（含一轉血統）是否可穿戴該裝備 */
@@ -82,20 +83,6 @@ function powerCurve(atk: number, rank = 1): number {
     return Math.max(value, 1.25 * powerCurve(atk, rank - 1));
   }
   return value;
-}
-
-/** 計算角色全身已穿戴裝備之總裝備分數（對應 bundle hl） */
-export function computeCharacterGearScore(character: Character, stash: AccountStash): number {
-  let total = 0;
-  for (const slot of EQUIPMENT_SLOTS) {
-    const uid = character.equipped[slot.id];
-    if (!uid) continue;
-    const gear = stash.inventory.find((item) => item.uid === uid);
-    if (gear) {
-      total += computeGearInstanceScore(gear, character.job);
-    }
-  }
-  return total;
 }
 
 /**

@@ -117,6 +117,7 @@ export function evaluateStageUnlock(
   progress: StageUnlockProgressInput,
   stageIndex: number,
   expandedContent = false,
+  legacyGearScore = false,
 ): StageUnlockStatus | null {
   const stages = listStages(expandedContent);
   const stage = stages[stageIndex];
@@ -135,7 +136,9 @@ export function evaluateStageUnlock(
   const needMvpStage = stage.season ? null : previous ?? null;
   const mvpOk = !needMvpStage || (hasDefeatedMvp(defeated, needMvpStage.mvp.id)
     && (!stage.requirePrerequisiteClear || clearedStages.includes(needMvpStage.id)));
-  const gsOk = progress.gearScore >= stage.gsMin ||
+  const minimum = legacyGearScore ? stage.legacyGsMin ?? stage.gsMin : stage.gsMin;
+  const gsOk = progress.gearScore >= minimum ||
+    (!legacyGearScore && progress.legacyStageGearAccess?.includes(stage.id)) ||
     (stage.id !== 'louyang' && !stage.requiresPromotion && Array.isArray(progress.forgeStageEligibility)
       && progress.forgeStageEligibility.includes(stage.id));
   const job = progress.promotion ?? progress.job;

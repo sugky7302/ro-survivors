@@ -91,7 +91,7 @@ describe('E6-3 獸人村與獸人英雄遠征', () => {
     expect(configure('prontera')?.expandedContent).toBe(false);
   });
 
-  it('排在迷宮之後，要求擊敗巴風特與 GS 1600，擴充怪物屬性／遠程機制、素材與四語系齊全', async () => {
+  it('排在迷宮之後，要求擊敗巴風特與 GS 770，擴充怪物屬性／遠程機制、素材與四語系齊全', async () => {
     const { character, configure, storage } = setup();
     storage.write(SETTINGS_KEY, JSON.stringify({ expandedContent: true }));
 
@@ -103,8 +103,8 @@ describe('E6-3 獸人村與獸人英雄遠征', () => {
     // 未擊敗巴風特不可進入（即使已擊敗俄塞里斯）
     expect(configure(stageId, { ...character, mvpsDefeated: ['goblin_king_t', 'osiris'] })).toBeNull();
     expect(configure(stageId, { ...character, equipped: {} })).toBeNull();
-    expect(evaluateStageUnlockById({ ...character, gearScore: 1599 }, stageId, true)?.unlocked).toBe(false);
-    expect(evaluateStageUnlockById({ ...character, gearScore: 1600 }, stageId, true)?.unlocked).toBe(true);
+    expect(evaluateStageUnlockById({ ...character, gearScore: 769 }, stageId, true)?.unlocked).toBe(false);
+    expect(evaluateStageUnlockById({ ...character, gearScore: 770 }, stageId, true)?.unlocked).toBe(true);
 
     const stage = getStageById(stageId, true)!;
     expect(stage.levels).toBe('61–70');

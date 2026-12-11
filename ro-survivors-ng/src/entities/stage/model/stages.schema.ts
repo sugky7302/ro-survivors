@@ -74,6 +74,7 @@ export const stageDefinitionSchema = common.extend({
   levels: z.string().min(1),
   tier: stageTier,
   gsMin: z.number().nonnegative(),
+  legacyGsMin: z.number().nonnegative().optional(),
   jobLvMin: z.number().int().nonnegative().optional(),
   story: z.string().min(1).optional(),
   secret: secret.optional(),

@@ -844,9 +844,10 @@ export class FestivalDialogComponent implements OnDestroy {
   readonly stash = input.required<AccountStash>();
   readonly cosmetics = input.required<CosmeticCollection>();
   readonly gearScore = input.required<number>();
+  readonly preservedGearAccess = input(false);
   readonly minimumGearScore = getStageById('louyang')!.gsMin;
   readonly recommendedLevel = FESTIVAL_RECOMMENDED_LEVEL;
-  protected readonly canPlay = computed(() => this.gearScore() >= this.minimumGearScore);
+  protected readonly canPlay = computed(() => this.preservedGearAccess() || this.gearScore() >= this.minimumGearScore);
 
   readonly stateChanged = output<FestivalChangeEvent>();
   readonly playFestival = output<FestivalPlayEvent>();

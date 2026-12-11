@@ -40,13 +40,21 @@ test('正式擲骰可重跑，涵蓋 21 格效果與全部常駐、擴充及季�
     assert.equal(row.minor, row.quality >= 4 ? opts.samples : 0);
     assert.equal(row.gameplay, row.quality === 5 ? opts.samples : 0);
     assert.ok(Math.abs(row.projected.median - row.target) <= row.target * 0.1);
+    assert.ok(Math.abs(row.production.median - row.target) <= row.target * 0.1);
     if (row.quality >= 2) assert.ok(row.tieredAffixes > 0);
+    if (row.quality >= 0) {
+      assert.notEqual(row.upgradeFitSeed, row.upgradeSeed);
+      assert.ok(Math.abs(row.upgradedProduction.median - row.target) <= row.target * 0.1);
+    } else {
+      assert.equal(row.upgradedProduction, undefined);
+    }
   }
   assert.equal(result.stages.length, 16);
   assert.equal(result.stages[0].proposedMin, 0);
   const reef = result.stages.find((stage) => stage.stage === 'deep_tide_rift');
   assert.equal(reef.currentMin, 2000);
+  assert.equal(reef.liveMin, 935);
   assert.equal(reef.proposedMin % 5, 0);
   assert.ok(reef.proposedMin > result.stages.find((stage) => stage.stage === 'toy_factory').proposedMin);
-  assert.match(measurementMarkdown(result), /現行本體 P10／P50／P90/);
+  assert.match(measurementMarkdown(result), /舊制本體 P10／P50／P90/);
 });

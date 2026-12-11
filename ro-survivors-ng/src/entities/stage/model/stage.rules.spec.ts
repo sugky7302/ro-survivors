@@ -54,37 +54,37 @@ describe('entities/stage 替代 MVP 與解鎖條件規則', () => {
 
     // 失事輪帶有 story: 'sunken_story'
     const sunkenNoStory = evaluateStageUnlockById(
-      { jobLevel: 20, gearScore: 50, mvpsDefeated: ['golden_thief_bug'] },
+      { jobLevel: 20, gearScore: 55, mvpsDefeated: ['golden_thief_bug'] },
       'sunken',
     )!;
     expect(sunkenNoStory.unlocked).toBe(true);
     expect(sunkenNoStory.storyOk).toBe(false);
 
     const sunkenWithStory = evaluateStageUnlockById(
-      { jobLevel: 20, gearScore: 50, mvpsDefeated: ['golden_thief_bug'], stagesCleared: ['sunken_story'] },
+      { jobLevel: 20, gearScore: 55, mvpsDefeated: ['golden_thief_bug'], stagesCleared: ['sunken_story'] },
       'sunken',
     )!;
     expect(sunkenWithStory.storyOk).toBe(true);
 
-    // 普隆德拉城要求 jobLvMin = 50、GS >= 185、前關 MVP (moonlight)
+    // 普隆德拉城要求 jobLvMin = 50、GS >= 230、前關 MVP (moonlight)
     const castleLowJob = evaluateStageUnlockById(
-      { jobLevel: 49, gearScore: 200, mvpsDefeated: ['moonlight'] },
+      { jobLevel: 49, gearScore: 230, mvpsDefeated: ['moonlight'] },
       'prt_castle',
     )!;
     expect(castleLowJob.jobOk).toBe(false);
     expect(castleLowJob.unlocked).toBe(false);
 
     const castleOk = evaluateStageUnlockById(
-      { jobLevel: 50, gearScore: 185, mvpsDefeated: ['moonlight'] },
+      { jobLevel: 50, gearScore: 230, mvpsDefeated: ['moonlight'] },
       'prt_castle',
     )!;
     expect(castleOk.unlocked).toBe(true);
   });
 
-  it('洛陽燈籠節免前置 MVP，需要即時裝備分數達 500', () => {
-    expect(evaluateStageUnlockById({ jobLevel: 1, gearScore: 499, forgeStageEligibility: ['louyang'] }, 'louyang'))
+  it('洛陽燈籠節免前置 MVP，需要即時裝備分數達 470', () => {
+    expect(evaluateStageUnlockById({ jobLevel: 1, gearScore: 469, forgeStageEligibility: ['louyang'] }, 'louyang'))
       .toMatchObject({ unlocked: false });
-    const louyang = evaluateStageUnlockById({ jobLevel: 1, gearScore: 500 }, 'louyang')!;
+    const louyang = evaluateStageUnlockById({ jobLevel: 1, gearScore: 470 }, 'louyang')!;
     expect(louyang.needMvpStage).toBeNull();
     expect(louyang.unlocked).toBe(true);
   });

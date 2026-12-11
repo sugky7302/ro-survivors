@@ -76,11 +76,14 @@ function intrinsicBudget(target) {
 }
 
 /** 用校準批的 P5 與 P95 定出疏密。保留 0.05 分，避免整數捨入超出允許帶。 */
-export function fitCurve(values, target) {
+export function fitCurve(values, target, upgradedValues = []) {
   const ordered = [...values].sort((a, b) => a - b);
   const center = percentile(ordered, 0.5);
-  const lowRatio = (percentile(ordered, 0.05) + 1) / (center + 1);
-  const highRatio = (percentile(ordered, 0.95) + 1) / (center + 1);
+  const upgraded = [...upgradedValues].sort((a, b) => a - b);
+  const low = percentile(ordered, 0.05);
+  const high = percentile(ordered, 0.95);
+  const lowRatio = ((upgraded.length ? Math.min(low, percentile(upgraded, 0.05)) : low) + 1) / (center + 1);
+  const highRatio = ((upgraded.length ? Math.max(high, percentile(upgraded, 0.95)) : high) + 1) / (center + 1);
   const budget = intrinsicBudget(target);
   const lowMargin = target.target - Math.ceil(target.target * 0.9) + 0.45;
   const highMargin = Math.floor(target.target * 1.1) - target.target + 0.45;
@@ -141,21 +144,32 @@ function pick(entries, random) {
 }
 
 /** 透過正式掉落入口建立樣本。粗糙使用固定品質路徑，其他品質使用一般路徑。 */
-function measureDrop(rules, itemId, quality, tier, job, random) {
-  const instance = rules.gear.rollDroppedGearInstance({
-    uid: 'gs-measurement', itemId, quality, tier, itemLevel: [10, 30, 60][tier - 1],
-    fixedQuality: quality === -1, affixPoolRules: 2, affixTierRules: 1, gearEffectRules: 1,
+function measureDrop(rules, itemId, quality, tier, job, random, seed, index, upgrade = false) {
+  const dropQuality = upgrade ? quality - 1 : quality;
+  const uid = upgrade ? `gs-measurement-${seed}-${index}` : 'gs-measurement';
+  let instance = rules.gear.rollDroppedGearInstance({
+    uid, itemId, quality: dropQuality, tier, itemLevel: [10, 30, 60][tier - 1],
+    fixedQuality: dropQuality === -1, affixPoolRules: 2, affixTierRules: 1, gearEffectRules: 1,
     skillLevelAffixRules: 1, rng: random,
   });
+  if (upgrade) {
+    const draft = rules.item.quoteGearUpgrade(instance);
+    const choices = draft && Object.fromEntries([...draft.affixes, ...draft.effects].map(({ id, options }) =>
+      [id, Math.floor(random() * options.length)]));
+    const promoted = draft && rules.item.materializeGearUpgrade(draft, choices);
+    if (!promoted) throw new Error(`無法升階底材 ${itemId} 至品質 ${quality}。`);
+    instance = promoted;
+  }
   if (instance.quality !== quality || instance.tier !== tier || instance.forge || instance.affixPoolRules !== 2) {
     throw new Error(`掉落 ${itemId} 未使用指定的品質、等級或九部位池。`);
   }
   const effects = rules.item.resolveGearEffects(instance.gearEffects);
-  const intrinsic = rules.item.scoreItemIntrinsic(instance, job);
-  const displayed = rules.item.calculateItemGearScore(instance, job);
+  const intrinsic = (rules.item.scoreLegacyItemIntrinsic ?? rules.item.scoreItemIntrinsic)(instance, job);
+  const displayed = (rules.item.calculateLegacyItemGearScore ?? rules.item.calculateItemGearScore)(instance, job);
+  const production = rules.item.scoreItemIntrinsic(instance, job);
   const twoHanded = rules.item.isTwoHandedWeapon(rules.item.EQUIPMENT_CATALOG[itemId]);
   return {
-    intrinsic, displayed, twoHanded,
+    intrinsic, displayed, production, twoHanded,
     effects: effects.map(({ kind }) => kind),
     rolledAffixes: instance.affixes?.length ?? 0,
     tieredAffixes: instance.affixes?.filter(({ tier }) => tier !== undefined).length ?? 0,
@@ -163,14 +177,14 @@ function measureDrop(rules, itemId, quality, tier, job, random) {
 }
 
 /** 依業種與九種底材部位分層。兩個飾品欄在單件樣本合併。 */
-function drawCell(rules, pools, target, count, seed) {
+function drawCell(rules, pools, target, count, seed, upgrade = false) {
   const random = rules.random.createMulberry32(seed);
   const sampleSlots = slots.filter((slot) => slot !== 'acc2');
   return Array.from({ length: count }, (_, index) => {
     const job = jobs[index % jobs.length];
     const slot = sampleSlots[Math.floor(index / jobs.length) % sampleSlots.length];
     const pool = pools.all.get(`${job}:${slot}`);
-    return measureDrop(rules, pick(pool.ids, random), target.quality, target.tier, job, random);
+    return measureDrop(rules, pick(pool.ids, random), target.quality, target.tier, job, random, seed, index, upgrade);
   });
 }
 
@@ -191,12 +205,21 @@ function measureCell(rules, pools, curve, count, seed) {
   const validationSeed = (centerSeed ^ 0x632be59b) >>> 0;
   const fit = drawCell(rules, pools, curve, count, centerSeed);
   const samples = drawCell(rules, pools, curve, count, validationSeed);
-  const calibration = fitCurve(fit.map(({ intrinsic }) => intrinsic), curve);
+  const upgradeFitSeed = (centerSeed ^ 0x165667b1) >>> 0;
+  const upgradeFit = curve.quality > -1 ? drawCell(rules, pools, curve, count, upgradeFitSeed, true) : [];
+  const calibration = fitCurve(fit.map(({ intrinsic }) => intrinsic), curve, upgradeFit.map(({ intrinsic }) => intrinsic));
   const actual = samples.map(({ intrinsic }) => intrinsic);
   const projected = samples.map((sample) => proposedScore(sample, curve, calibration));
+  const upgradeSeed = (centerSeed ^ 0xc2b2ae35) >>> 0;
+  const upgrades = curve.quality > -1 ? drawCell(rules, pools, curve, count, upgradeSeed, true) : [];
+  const upgrade = upgrades.map((sample) => proposedScore(sample, curve, calibration));
   return {
-    ...curve, ...calibration, centerSeed, validationSeed,
+    ...curve, ...calibration, centerSeed, validationSeed, upgradeFitSeed, upgradeSeed,
+    ...(upgrade.length && { upgraded: distribution(upgrade), upgradedInBand: inBand(upgrade, curve.target),
+      upgradedRaw: distribution(upgrades.map(({ intrinsic }) => intrinsic)),
+      upgradedProduction: distribution(upgrades.map(({ production }) => production)) }),
     intrinsic: distribution(actual),
+    production: distribution(samples.map(({ production }) => production)),
     display: distribution(samples.map(({ displayed }) => displayed)),
     projected: distribution(projected),
     actualInBand: inBand(actual, curve.target),
@@ -248,7 +271,7 @@ function measureStage(rules, pools, cells, stage, count, seed) {
   const current = distribution(rows.map(({ score }) => score));
   const projected = distribution(rows.map((row) => row.projected));
   return {
-    stage: stage.id, currentMin: stage.gsMin, proposedMin: Math.round(projected.median / 5) * 5,
+    stage: stage.id, currentMin: stage.legacyGsMin ?? stage.gsMin, liveMin: stage.gsMin, proposedMin: Math.round(projected.median / 5) * 5,
     slots: profile[0], tiers: profile[1], qualities: profile[2], current, projected,
     fallback: rows.reduce((sum, row) => sum + row.fallback, 0),
   };
@@ -280,16 +303,19 @@ export function measurementMarkdown(result) {
   const trio = ({ p10, median, p90 }) => [p10, median, p90].map((value) => +value.toFixed(1)).join('／');
   const percent = (ratio) => `${(ratio * 100).toFixed(1)}%`;
   const cells = result.rows.map((row) => `| ${names[row.quality + 1]} | ${row.tier} | ${row.target} | ${trio(row.intrinsic)} | ${trio(row.display)} | ${trio(row.projected)} | ${percent(row.actualInBand)} → ${percent(row.projectedInBand)} | ${row.center} | ${row.exponent.toFixed(4)} |`);
-  const stages = result.stages.map((row) => `| ${row.stage} | ${row.currentMin} | ${row.proposedMin} | ${row.slots} | ${row.tiers.join('／')} | ${row.qualities.map((q) => names[q + 1]).join('／')} | ${trio(row.current)} | ${trio(row.projected)} | ${row.fallback} |`);
+  const stages = result.stages.map((row) => `| ${row.stage} | ${row.currentMin} | ${row.liveMin} | ${row.proposedMin} | ${row.slots} | ${row.tiers.join('／')} | ${row.qualities.map((q) => names[q + 1]).join('／')} | ${trio(row.current)} | ${trio(row.projected)} | ${row.fallback} |`);
   return [
     `種子 \`${result.seed}\`。每格各 ${result.samples} 件校準和驗證樣本。每關 ${result.stageSamples} 組配裝。`,
     `一般掉落使用 ${result.baseItemCount} 個底材。等級 I／II／III 的底材數分別為 ${result.baseItemCountsByTier.join('／')}。`,
     '',
-    '| 品質 | 裝備等級 | 規格目標 | 現行本體 P10／P50／P90 | 現行顯示 P10／P50／P90 | 候選本體 P10／P50／P90 | 帶內比例 | 校準中心 | 指數 |',
+    '| 品質 | 裝備等級 | 規格目標 | 舊制本體 P10／P50／P90 | 舊制顯示 P10／P50／P90 | 候選本體 P10／P50／P90 | 帶內比例 | 校準中心 | 指數 |',
     '| --- | ---: | ---: | --- | --- | --- | --- | ---: |',
     ...cells, '',
-    '| 關卡 | 現行門檻 | 建議門檻 | 參考欄數 | 等級權重 | 品質權重 | 現行配裝 P10／P50／P90 | 候選配裝 P10／P50／P90 | 無同等級底材次數 |',
-    '| --- | ---: | ---: | ---: | --- | --- | --- | --- | ---: |',
+    '| 品質 | 裝備等級 | 正式掉落 GS | 依 409b 升一階的正式 GS | 升階帶內比例 |',
+    '| --- | ---: | --- | --- | ---: |',
+    ...result.rows.map((row) => `| ${names[row.quality + 1]} | ${row.tier} | ${trio(row.production)} | ${row.upgradedProduction ? trio(row.upgradedProduction) : '—'} | ${row.upgraded ? percent(row.upgradedInBand) : '—'} |`), '',
+    '| 關卡 | 舊門檻 | 正式門檻 | 樣本估計門檻 | 參考欄數 | 等級權重 | 品質權重 | 現行配裝 P10／P50／P90 | 候選配裝 P10／P50／P90 | 無同等級底材次數 |',
+    '| --- | ---: | ---: | ---: | ---: | --- | --- | --- | --- | ---: |',
     ...stages, '',
   ].join('\n');
 }

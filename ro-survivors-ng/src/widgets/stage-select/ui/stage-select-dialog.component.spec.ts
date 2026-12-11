@@ -103,7 +103,7 @@ it('原生金字塔保留解鎖門檻，後續四關使用擴充標籤', async (
   await TestBed.inject(TranslateService).setLocale('zh-TW');
   const expanded = TestBed.inject(ExpandedContentSetting);
   expanded.setEnabled(true);
-  fixture.componentRef.setInput('gearScore', 369);
+  fixture.componentRef.setInput('gearScore', 529);
   fixture.detectChanges();
 
   const pyramid = root.querySelector('[data-stage="pyramid"]')!;
@@ -119,7 +119,7 @@ it('原生金字塔保留解鎖門檻，後續四關使用擴充標籤', async (
   const depart = root.querySelector<HTMLButtonElement>('[data-action="depart"]')!;
   expect(depart.disabled).toBe(true);
 
-  fixture.componentRef.setInput('gearScore', 370);
+  fixture.componentRef.setInput('gearScore', 530);
   fixture.detectChanges();
   expect(depart.disabled).toBe(false);
   const launched: unknown[] = [];
@@ -409,7 +409,7 @@ it('普隆德拉城堡故事失敗後仍鎖定吉芬，通關並結算後可出�
   const { fixture, root, click, storage } = setup({
     jobLevel: 50, levelRules: CURRENT_LEVEL_RULES, mvpsDefeated: ['moonlight'],
   });
-  fixture.componentRef.setInput('gearScore', 280);
+  fixture.componentRef.setInput('gearScore', 305);
   const character = fixture.componentInstance.character();
   storage.set(CHARACTER_STORAGE_KEY, JSON.stringify([character]));
   const launch = vi.fn();
