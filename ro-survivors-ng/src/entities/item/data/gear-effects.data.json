@@ -101,7 +101,6 @@
       "params": {
         "radius": 100,
         "maxHpFactor": 0.08,
-        "cooldownMs": 3000,
         "bossAttackFactor": 3
       }
     },
@@ -131,7 +130,7 @@
       "name": "equipEffect.afterimageStep.name",
       "desc": "equipEffect.afterimageStep.desc",
       "params": {
-        "cooldownCut": 0.2,
+        "cooldownCut": 0.4,
         "cooldownMs": 3000
       }
     },

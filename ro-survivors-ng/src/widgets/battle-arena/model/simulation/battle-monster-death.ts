@@ -11,6 +11,7 @@ import { rollMonsterDeathDrops } from '../loot/loot-system';
 import { type RuntimeMonster, enrageSiblingGroupBosses, triggerTier3Revenge } from '../spawning/wave-spawner';
 import { applyHunterInstinct, frostCoffinDamage, frostCoffinRadius, hunterInstinctLootBonus } from '../gear-effects/gear-effect-runtime';
 import type { BattleSimulationContext } from './battle-simulation-context';
+import type { FrostCoffinBurst } from './battle-runtime-state';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattleMonsterDeath = Pick<BattleSimulationContext,
@@ -19,11 +20,54 @@ type BattleMonsterDeath = Pick<BattleSimulationContext,
   | 'charJobStageCap' | 'charTrackBaseLevel' | 'cheat' | 'combo' | 'config' | 'dead' | 'deityRankFor'
   | 'difficulty' | 'elapsedMs' | 'emitPetSpeech' | 'endless' | 'events' | 'expandedContent' | 'getBuffSnapshot'
   | 'healPlayer' | 'hp' | 'killMonster' | 'kills' | 'killsByMonster' | 'lastMeatAtSec' | 'lootBalls'
-  | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'stats' | 'monsters' | 'damageMonsterWithPipeline'
+  | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'frostCoffinBursts' | 'damageMonsterWithPipeline'
   | 'mapBounds' | 'monsters' | 'mvpsDefeated' | 'nextEntityId' | 'noEgg' | 'petRng' | 'petSpeech'
   | 'pickups' | 'playerX' | 'playerY' | 'provokedUntil' | 'rng' | 'skills' | 'stats' | 'toHitHookTarget'
   | 'waveState'
 >;
+
+/** 結算霜棺。版 2 在同一次擊殺中依序處理後續爆裂，避免巢狀展開。 */
+function triggerFrostCoffin(this: BattleMonsterDeath, monster: RuntimeMonster, rules: 1 | 2): void {
+  const damage = frostCoffinDamage(
+    this.gearEffectState, this.gearEffectIds, monster.maxHp, this.stats.atk + this.stats.matk, monster.tier !== MonsterTier.Normal, rules,
+  );
+  if (damage <= 0) return;
+  const burst = { x: monster.x, y: monster.y, damage };
+  if (rules === 1) {
+    applyFrostCoffinBurst.call(this, burst, frostCoffinRadius(rules), rules);
+    return;
+  }
+
+  const pending = this.frostCoffinBursts;
+  pending.push(burst);
+  if (pending.length > 1) return;
+
+  // 怪物在進入此佇列前已標記死亡。後續爆裂只會讓仍存活的怪物排入佇列。
+  const radius = frostCoffinRadius(rules);
+  try {
+    for (const next of pending) applyFrostCoffinBurst.call(this, next, radius, rules);
+  } finally {
+    pending.length = 0;
+  }
+}
+
+/** 依命中順序對爆裂範圍內仍存活的怪物套用既有傷害管線。 */
+function applyFrostCoffinBurst(
+  this: BattleMonsterDeath, { x, y, damage }: FrostCoffinBurst, radius: number, rules: 1 | 2,
+): void {
+  this.events.push({ type: 'fx', x, y, radius, fx: 'fx_frost_nova', durationMs: 320 });
+  for (const victim of this.monsters) {
+    if (victim.dead) continue;
+    const dx = victim.x - x;
+    const dy = victim.y - y;
+    const reach = radius + victim.radius;
+    if (rules === 1 ? Math.hypot(dx, dy) > reach : dx * dx + dy * dy > reach * reach) continue;
+    this.damageMonsterWithPipeline({
+      monster: victim, rawDamage: damage, skillId: 'gear_frost_coffin', isBasic: false,
+      element: 'water', hitFlags: { freeze: 0.2 }, fromX: x, fromY: y,
+    });
+  }
+}
 
 /** 處理怪物擊殺，依關卡規則記錄本局獎勵與地面掉落。 */
 export function killMonster(this: BattleMonsterDeath, monster: RuntimeMonster, suppressProcs = false): void {
@@ -33,6 +77,10 @@ export function killMonster(this: BattleMonsterDeath, monster: RuntimeMonster, s
   this.bossAttacks.cancel(monster);
 
   if (monster.defId === 'tide_pillar') {
+    // 潮柱不結算掉落，但可被冰凍和擊殺。
+    if (this.gearEffectRules === 2 && monster.statuses.freezeMs > 0) {
+      triggerFrostCoffin.call(this, monster, 2);
+    }
     this.events.push({
       type: 'monster_die', monsterId: monster.id, defId: monster.defId, tier: monster.tier, x: monster.x, y: monster.y,
     });
@@ -66,23 +114,8 @@ export function killMonster(this: BattleMonsterDeath, monster: RuntimeMonster, s
 
   // 裝備效果：獵人的直覺（菁英擊殺）與霜棺（冰凍目標死亡爆裂）。
   applyHunterInstinct(this.gearEffectState, this.gearEffectIds, monster.elite === true);
-  if (monster.statuses.freezeMs > 0 && !suppressProcs) {
-    const rules = this.gearEffectRules || 1;
-    const burst = frostCoffinDamage(
-      this.gearEffectState, this.gearEffectIds, monster.maxHp, this.stats.atk + this.stats.matk, monster.tier !== MonsterTier.Normal, rules,
-    );
-    if (burst > 0) {
-      const radius = frostCoffinRadius(rules);
-      this.events.push({ type: 'fx', x: monster.x, y: monster.y, radius, fx: 'fx_frost_nova', durationMs: 320 });
-      for (const victim of this.monsters) {
-        if (victim.dead || victim.id === monster.id) continue;
-        if (Math.hypot(victim.x - monster.x, victim.y - monster.y) > radius + victim.radius) continue;
-        this.damageMonsterWithPipeline({
-          monster: victim, rawDamage: burst, skillId: 'gear_frost_coffin', isBasic: false,
-          element: 'water', hitFlags: { freeze: 0.2 }, fromX: monster.x, fromY: monster.y,
-        });
-      }
-    }
+  if (monster.statuses.freezeMs > 0 && (this.gearEffectRules === 2 || !suppressProcs)) {
+    triggerFrostCoffin.call(this, monster, this.gearEffectRules || 1);
   }
 
   if (monster.statuses.zenyMarkMs > 0 && this.deityRankFor('zeny_rain') > 0) {

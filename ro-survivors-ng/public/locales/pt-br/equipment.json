@@ -3605,7 +3605,7 @@
     },
     "frostCoffin": {
       "name": "Caixão de gelo",
-      "desc": "Monstros congelados explodem ao morrer, causando 8% do HP máximo como dano de água em um raio de 100. A explosão de um chefe tem limite de 3× seu ataque. Recarga: 3 segundos."
+      "desc": "Monstros congelados explodem ao morrer, causando 8% do HP máximo como dano de água em um raio de 100. A explosão de um chefe tem limite de 3× seu ataque. Monstros congelados mortos pela explosão também explodem."
     },
     "artisanStrike": {
       "name": "Golpe artesão",
@@ -3617,7 +3617,7 @@
     },
     "afterimageStep": {
       "name": "Passo de imagem",
-      "desc": "Uma esquiva bem-sucedida reduz o recarga atual em 20% (3 s de recarga)."
+      "desc": "Uma esquiva bem-sucedida reduz o recarga atual em 40% (3 s de recarga)."
     },
     "silentWatch": {
       "name": "Vigia silencioso",

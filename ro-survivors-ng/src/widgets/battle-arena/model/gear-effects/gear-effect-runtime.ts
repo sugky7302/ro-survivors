@@ -172,13 +172,13 @@ export function frostCoffinDamage(
   state: GearEffectState, activeIds: readonly string[], monsterMaxHp: number, playerAttack: number, isBoss: boolean,
   rules: 1 | 2 = 1,
 ): number {
-  if (!activeIds.includes('frost_coffin') || !gearCooldownReady(state, 'frost_coffin')) return 0;
+  if (!activeIds.includes('frost_coffin') || (rules === 1 && !gearCooldownReady(state, 'frost_coffin'))) return 0;
   const effect = getGearEffect('frost_coffin');
   if (!effect) return 0;
   // 版 1 快照及重播保留當時實際使用的係數。
   const raw = monsterMaxHp * (rules === 1 ? 0.2 : gearEffectParam(effect, 'maxHpFactor', 0.08));
   const cap = isBoss ? playerAttack * gearEffectParam(effect, 'bossAttackFactor', 3) : raw;
-  setGearCooldown(state, 'frost_coffin', gearEffectParam(effect, 'cooldownMs', 3000));
+  if (rules === 1) setGearCooldown(state, 'frost_coffin', 3000);
   countGearTrigger(state, 'frost_coffin');
   return Math.max(0, Math.min(raw, cap));
 }
@@ -236,7 +236,7 @@ export function afterimageStepCooldownCut(
   if (!effect) return 0;
   setGearCooldown(state, 'afterimage_step', rules === 1 ? 4000 : gearEffectParam(effect, 'cooldownMs', 3000));
   countGearTrigger(state, 'afterimage_step');
-  return gearEffectParam(effect, 'cooldownCut', 0.2);
+  return rules === 1 ? 0.2 : gearEffectParam(effect, 'cooldownCut', 0.4);
 }
 
 /** 靜默守望：靜止足夠時間後給予護盾；同一次靜止只給一次。 */

@@ -147,9 +147,9 @@ describe('裝備效果版 2', () => {
     const hp = simulator.hp;
     simulator.hurtPlayer(20, undefined, false);
     expect(simulator.hp).toBe(hp);
-    expect(skill.cooldownMs).toBe(rules === 2 ? 800 : 1000);
+    expect(skill.cooldownMs).toBe(rules === 2 ? 600 : 1000);
     simulator.hurtPlayer(20, undefined, false);
-    expect(skill.cooldownMs).toBe(rules === 2 ? 800 : 1000);
+    expect(skill.cooldownMs).toBe(rules === 2 ? 600 : 1000);
     expect(simulator.gearEffectState.cooldowns['afterimage_step']).toBe(rules === 2 ? 3000 : undefined);
   });
 
@@ -239,7 +239,7 @@ describe('裝備效果版 2', () => {
     expect(resumed.monstersById.get(first)!.hp).toBe(originalHp);
   });
 
-  it('霜棺讀取資料半徑並保留觸發冷卻', () => {
+  it('版 2 霜棺讀取資料半徑，並且不設冷卻', () => {
     const { simulator } = startRules(['frost_coffin']);
     const center = simulator.spawnTestMonster({
       defId: 'poring', x: 1300, y: 1200, hp: 1000, statuses: { freezeMs: 1000 },
@@ -252,8 +252,43 @@ describe('裝備效果版 2', () => {
     simulator.killMonster(simulator.monstersById.get(center)!);
     expect(simulator.monstersById.get(near)!.hp).toBeLessThan(5000);
     expect(simulator.monstersById.get(far)!.hp).toBe(5000);
-    expect(simulator.gearEffectState.cooldowns['frost_coffin']).toBe(3000);
+    expect(simulator.gearEffectState.cooldowns['frost_coffin']).toBeUndefined();
     expect(simulator.drainEvents()).toContainEqual(expect.objectContaining({ type: 'fx', fx: 'fx_frost_nova', radius: 100 }));
+  });
+
+  it.each([1, 2] as const)('霜棺版 %i 依當局規則處理同一步的冰凍擊殺', (rules) => {
+    const { simulator } = startRules(['frost_coffin'], rules);
+    /** 建立可被一次爆裂擊殺的怪物，保留最大生命供下一次爆裂計算。 */
+    function spawn(x: number, frozen: boolean, defId = 'poring') {
+      const id = simulator.spawnTestMonster({
+        defId, x, y: 1200, hp: 1000,
+        statuses: { freezeMs: frozen ? 1000 : 0 },
+      })!;
+      const monster = simulator.monstersById.get(id)!;
+      monster.hp = 1;
+      return monster;
+    }
+
+    const first = spawn(1300, true);
+    const second = spawn(1375, true);
+    const third = spawn(1450, true);
+    const thawed = spawn(1525, false);
+    const separate = spawn(1900, true, 'tide_pillar');
+    simulator.scheduled.push({ delayMs: 0, fn: () => {
+      simulator.killMonster(first);
+      simulator.killMonster(first);
+      simulator.killMonster(separate, true);
+    } });
+    simulator.step(1000 / 60, { moveX: 0, moveY: 0 });
+    const events = simulator.drainEvents();
+    const bursts = events.flatMap((event) => event.type === 'fx' && event.fx === 'fx_frost_nova' ? [event.x] : []);
+    expect(bursts).toEqual(rules === 2 ? [1300, 1375, 1450, 1900] : [1300]);
+    expect(second.dead).toBe(true);
+    expect(third.dead).toBe(rules === 2);
+    expect(thawed.dead).toBe(rules === 2);
+    const deaths = events.flatMap((event) => event.type === 'monster_die' ? [event.monsterId] : []);
+    expect(deaths).toHaveLength(rules === 2 ? 5 : 3);
+    expect(new Set(deaths).size).toBe(deaths.length);
   });
 
   it('匠擊只計九次自然普攻，密集怪群的濺射不增加暴擊觸發次數', () => {

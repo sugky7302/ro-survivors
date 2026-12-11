@@ -3605,7 +3605,7 @@
     },
     "frostCoffin": {
       "name": "Frost Coffin",
-      "desc": "Frozen monsters explode on death, dealing 8% of their max HP as water damage within radius 100. Boss explosions are capped at 3× your attack. Cooldown: 3 seconds."
+      "desc": "Frozen monsters explode on death, dealing 8% of their max HP as water damage within radius 100. Boss explosions are capped at 3× your attack. Frozen monsters killed by the blast also explode."
     },
     "artisanStrike": {
       "name": "Artisan Strike",
@@ -3617,7 +3617,7 @@
     },
     "afterimageStep": {
       "name": "Afterimage Step",
-      "desc": "A successful dodge cuts the current skill cooldown by 20% (3s cooldown)."
+      "desc": "A successful dodge cuts the current skill cooldown by 40% (3s cooldown)."
     },
     "silentWatch": {
       "name": "Silent Watch",

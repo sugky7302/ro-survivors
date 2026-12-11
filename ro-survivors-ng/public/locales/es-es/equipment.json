@@ -3605,7 +3605,7 @@
     },
     "frostCoffin": {
       "name": "Ataúd de escarcha",
-      "desc": "Los monstruos congelados explotan al morir e infligen un 8% de su HP máximo como daño de agua en un radio de 100. La explosión de un jefe se limita a 3× tu ataque. Tiempo de reutilización: 3 segundos."
+      "desc": "Los monstruos congelados explotan al morir e infligen un 8% de su HP máximo como daño de agua en un radio de 100. La explosión de un jefe se limita a 3× tu ataque. Los monstruos congelados que mueren por la explosión también explotan."
     },
     "artisanStrike": {
       "name": "Golpe artesano",
@@ -3617,7 +3617,7 @@
     },
     "afterimageStep": {
       "name": "Paso de imagen",
-      "desc": "Una evasión exitosa reduce el enfriamiento actual un 20% (3 s de enfriamiento)."
+      "desc": "Una evasión exitosa reduce el enfriamiento actual un 40% (3 s de enfriamiento)."
     },
     "silentWatch": {
       "name": "Guardia silenciosa",

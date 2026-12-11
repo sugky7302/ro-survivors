@@ -46,6 +46,13 @@ export interface ProjectileCarry {
   readonly targets: Map<RuntimeMonster, { x: number; y: number }>;
 }
 
+/** 霜棺爆裂待結算的來源座標與傷害，在同一次擊殺連鎖內消耗。 */
+export interface FrostCoffinBurst {
+  readonly x: number;
+  readonly y: number;
+  readonly damage: number;
+}
+
 /** 模擬中的投射物。發射時保存來源與音效，讓遠程攻擊可在來源死亡後結算。 */
 export interface RuntimeProjectile {
   readonly skillAtom?: true;
@@ -277,6 +284,7 @@ export class BattleRuntimeState {
   nextEntityId = 1;
   readonly monsters: RuntimeMonster[] = [];
   readonly monstersById = new Map<number, RuntimeMonster>();
+  readonly frostCoffinBursts: FrostCoffinBurst[] = [];
   projectiles: RuntimeProjectile[] = [];
   zones: RuntimeZone[] = [];
   pickups: RuntimePickup[] = [];

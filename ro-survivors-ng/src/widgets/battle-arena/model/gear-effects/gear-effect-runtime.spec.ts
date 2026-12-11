@@ -98,16 +98,17 @@ describe('遺物改變玩法效果', () => {
     expect(skyrendSplit(state, ALL, false, 2)?.damageFactor).toBeCloseTo(0.3);
   });
 
-  it('霜棺：對首領以玩家攻擊力 3 倍為上限，並進入 3 秒冷卻', () => {
+  it('霜棺版 1 保留傷害倍率與三秒冷卻，版 2 保留首領上限並忽略舊冷卻', () => {
     const state = createGearEffectState();
     expect(frostCoffinDamage(state, ALL, 1_000_000, 100, true)).toBe(300);
     expect(frostCoffinDamage(state, ALL, 1000, 100, false)).toBe(0);
     tickGearEffectState(state, 3000, 0);
     expect(frostCoffinDamage(state, ALL, 1000, 100, false)).toBe(200);
-    tickGearEffectState(state, 3000, 0);
     expect(frostCoffinDamage(state, ALL, 1000, 100, false, 2)).toBe(80);
-    tickGearEffectState(state, 3000, 0);
     expect(frostCoffinDamage(state, ALL, 1_000_000, 100, true, 2)).toBe(300);
+    const fresh = createGearEffectState();
+    expect(frostCoffinDamage(fresh, ALL, 1000, 100, false, 2)).toBe(80);
+    expect(fresh.cooldowns['frost_coffin']).toBeUndefined();
   });
 
   it('霜棺碰撞半徑依當局版號決定', () => {
@@ -129,15 +130,18 @@ describe('遺物改變玩法效果', () => {
     expect(hoardGemMultiplier(state, ALL)).toBe(1);
   });
 
-  it.each([{ rules: 1, cooldown: 4000 }, { rules: 2, cooldown: 3000 }] as const)(
-    '版 $rules 殘影步縮短冷卻 20%，並等待 $cooldown 毫秒',
-    ({ rules, cooldown }) => {
+  it.each([
+    { rules: 1, cooldown: 4000, cut: 0.2 },
+    { rules: 2, cooldown: 3000, cut: 0.4 },
+  ] as const)(
+    '版 $rules 殘影步按比例 $cut 縮短冷卻，並等待 $cooldown 毫秒',
+    ({ rules, cooldown, cut }) => {
       const state = createGearEffectState();
-      expect(afterimageStepCooldownCut(state, ALL, rules)).toBeCloseTo(0.2);
+      expect(afterimageStepCooldownCut(state, ALL, rules)).toBeCloseTo(cut);
       tickGearEffectState(state, cooldown - 1, 0);
       expect(afterimageStepCooldownCut(state, ALL, rules)).toBe(0);
       tickGearEffectState(state, 1, 0);
-      expect(afterimageStepCooldownCut(state, ALL, rules)).toBeCloseTo(0.2);
+      expect(afterimageStepCooldownCut(state, ALL, rules)).toBeCloseTo(cut);
     },
   );
 
