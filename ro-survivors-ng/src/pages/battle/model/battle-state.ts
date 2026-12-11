@@ -1030,6 +1030,8 @@ export interface BattleState {
   readonly affixPoolRules?: 1 | 2;
   /** 本局一般掉落使用 T1～T7 詞綴階級；舊續玩與舊重播為 false。 */
   readonly affixTierRules?: true;
+  /** 本局掉落帶裝備效果。舊快照省略時不產生效果。 */
+  readonly gearEffectRules?: true;
   /** 本局使用有效等級詞綴。 */
   readonly skillLevelAffixRules?: true;
   /** 本局讓原作 0 傷害技能不套用退回傷害。舊快照與舊重播省略。 */
@@ -1163,6 +1165,8 @@ export interface BattleInitConfig {
   readonly standaloneBalanceRules?: boolean;
   /** 新局使用擴充遭遇的新裝備掉落表。續玩與重播依紀錄版本決定。 */
   readonly expansionGearRules?: boolean;
+  /** 新局掉落帶裝備效果；舊續玩與舊重播為 false。 */
+  readonly gearEffectRules?: boolean;
   /** 新局預設啟用部位詞綴，續玩及重播傳入錄製版本。 */
   readonly affixPoolRules?: 1 | 2 | boolean;
   readonly affixTierRules?: boolean;

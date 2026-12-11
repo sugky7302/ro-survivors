@@ -19,7 +19,7 @@ type BattlePickupCollection = Pick<BattleSimulationContext,
   | 'lootEggs' | 'lootGear' | 'lootJewels' | 'nextChestMessageAtMs' | 'nextEntityId' | 'openChestPicker'
   | 'openLevelPicker' | 'pendingChestCost' | 'pendingLevelUps' | 'pendingPicker' | 'perksLeft'
   | 'phase' | 'pickups' | 'playerX' | 'playerY' | 'recomputeStats' | 'rng' | 'rollCurrentChestChoices'
-  | 'rollGear' | 'shield' | 'skillLevelAffixRules' | 'stats' | 'waveState' | 'zeny'
+  | 'rollGear' | 'shield' | 'skillLevelAffixRules' | 'gearEffectRules' | 'stats' | 'waveState' | 'zeny'
 >;
 
 /** 使用本局階級與詞綴版本產生裝備。測試指令可指定固定品質。 */
@@ -31,6 +31,7 @@ export function rollGear(this: BattlePickupCollection, uid: string, itemId: numb
     affixPoolRules: this.affixPoolRules,
     skillLevelAffixRules: this.skillLevelAffixRules ? 1 : undefined,
     ...(this.affixTierRules && { affixTierRules: 1 as const }),
+    ...(this.gearEffectRules && { gearEffectRules: 1 as const }),
     rng: this.rng,
   });
 }

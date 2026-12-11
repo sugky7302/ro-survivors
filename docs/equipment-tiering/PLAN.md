@@ -492,6 +492,22 @@ weight(k) = 0.6 ^ (k − 有效下限)        k = 有效下限 … 上限
 旗標語意：新局預設開啟；`false` 代表舊續玩或舊重播。只有「九部位池（版本 2）＋ 新旗標」才走 T1～T7，
 版本 1 與舊旗標維持原數值，確保舊紀錄的亂數序列完全不變。
 
+### 14.2 第 4 階段落地內容（第 410 批，**部分**）
+
+| 檔案 | 內容 |
+| --- | --- |
+| `entities/item/data/gear-effects.data.json` | 14 個效果定義：傳說小幅 8 個（守夜、疾風殘影、獵人的直覺、金幣磁石、血債、聖痕、決意、星火）、遺物改變玩法 6 個（裂空、霜棺、匠擊、囤積、殘影步、靜默守望），每個效果帶 `params` 數值。 |
+| `entities/item/model/gear-effects.schema.ts` | zod 驗證：ID 格式與唯一性、`name`／`desc` 文案鍵成對、`params` 只允許有限數值。 |
+| `entities/item/model/gear-effects.ts` | `getGearEffect()`、`listGearEffects(kind?)`、`resolveGearEffects()`、`rollGearEffects(quality, rng, excluded?)`、`gearEffectParam()`。**`rollGearEffects` 與 `listGearEffects` 就是第 409b 批升階三選一需要的公開函式。** |
+| `pages/battle/model/loot/loot-system.ts` | `rollDroppedGearInstance()` 新增 `gearEffectRules`，傳說帶 1 個小幅、遺物帶 1 小幅＋1 改變玩法；沒有旗標時完全不加、也不消耗亂數。 |
+| 版本旗標 | `gearEffectRules` 貫穿 `BattleInitConfig`／`BattleState`、模擬器執行期狀態、快照寫入與還原、`run-snapshot.ts`、塔樓重播型別與 `local-replay.ts`、`battle.page.ts` 的重播與快照入口。 |
+| 資料與文案 | 五語系 `equipment.json#equipEffect` 共 14 個名稱與說明。 |
+
+**尚未完成（第 4 階段剩下的部分）**：效果在戰鬥中的觸發引擎（`onPlayerDamaged`／`onCrit`／`onMonsterKilled`／`onPickup`／`onHeal`／`onDodge`／`onIdle`／投射物命中分裂／每 7 次普攻），
+以及觸發冷卻與層數的續玩保存、HUD 觸發計數、單一遺物效果 10%～18% 的等效增幅量測。這些需要改動
+`battle-step`、`battle-player-damage`、`battle-monster-damage`、`battle-monster-death`、`battle-pickup-collection`
+（皆屬第 407 批預定搬移的戰場核心檔案），因此留待第 407 批介面就緒後再接。
+
 ## 13. 使用者裁決（原文）
 
 ### 第五輪（2026-12-10）

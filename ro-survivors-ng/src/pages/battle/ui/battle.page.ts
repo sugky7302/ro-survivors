@@ -827,6 +827,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         expansionGearRules: replay.expansionGearRules === 1,
         affixPoolRules: replay.affixPoolRules === 1 || replay.affixPoolRules === 2 ? replay.affixPoolRules : false,
         affixTierRules: replay.affixTierRules === 1,
+        gearEffectRules: replay.gearEffectRules === 1,
         skillLevelAffixRules: replay.skillLevelAffixRules === 1,
         affixLoadout: replay.affixLoadout,
         zeroDamageSkillRules: replay.zeroDamageSkillRules === 1,
@@ -2487,6 +2488,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         settleId: this.runSettleId,
         ...(this.state?.affixPoolRules && { affixPoolRules: this.state.affixPoolRules }),
         ...(this.state?.affixTierRules && { affixTierRules: 1 as const }),
+        ...(this.state?.gearEffectRules && { gearEffectRules: 1 as const }),
         storyChoice: this.rewardChoice,
         cheated: !!summary.cheat,
       }, !this.story);

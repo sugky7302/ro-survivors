@@ -3563,5 +3563,63 @@
     "score": "Pontuação de equipamento",
     "socketed": "Engastado",
     "sockets": "Encaixes"
+  },
+  "equipEffect": {
+    "vigil": {
+      "name": "Vigília",
+      "desc": "Armadura +6% por 5 s após levar dano."
+    },
+    "galeAfterimage": {
+      "name": "Imagem do vendaval",
+      "desc": "Esquiva +4% com bônus de velocidade de ao menos 8%."
+    },
+    "hunterInstinct": {
+      "name": "Instinto do caçador",
+      "desc": "Saque +12% por 10 s após matar um elite."
+    },
+    "coinMagnet": {
+      "name": "Ímã de moedas",
+      "desc": "20% de chance de +1 Zeny extra ao pegar Zeny."
+    },
+    "bloodDebt": {
+      "name": "Dívida de sangue",
+      "desc": "Dano de habilidade +10% abaixo de 35% de HP."
+    },
+    "stigmata": {
+      "name": "Estigma",
+      "desc": "A cura restaura 4% extra do HP máximo."
+    },
+    "resolve": {
+      "name": "Determinação",
+      "desc": "Após 5 s sem levar dano, o próximo golpe recebido é reduzido em 15%."
+    },
+    "spark": {
+      "name": "Faísca",
+      "desc": "Velocidade de ataque +4% por 4 s após um crítico."
+    },
+    "skyrend": {
+      "name": "Céu rasgado",
+      "desc": "Projéteis se dividem em 2 ao acertar (±25°), sem nova divisão, 50% de dano."
+    },
+    "frostCoffin": {
+      "name": "Caixão de gelo",
+      "desc": "Monstros congelados explodem ao morrer: 20% do HP máximo como dano de água em raio 80, limitado a 3× seu ataque contra chefes."
+    },
+    "artisanStrike": {
+      "name": "Golpe artesão",
+      "desc": "Cada 7.º ataque básico vira golpe em área (+25% de raio)."
+    },
+    "hoard": {
+      "name": "Acúmulo",
+      "desc": "A cada 5 gemas: a próxima gema vale ×3."
+    },
+    "afterimageStep": {
+      "name": "Passo de imagem",
+      "desc": "Uma esquiva bem-sucedida reduz o recarga atual em 20% (4 s de recarga)."
+    },
+    "silentWatch": {
+      "name": "Vigia silencioso",
+      "desc": "Ficar parado por 2 s concede um escudo de 10% do HP máximo."
+    }
   }
 }

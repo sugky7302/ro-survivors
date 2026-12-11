@@ -23,6 +23,7 @@ import {
   ForgeQuality,
   getOffensiveAffixPool,
   getLegacyDropAffixValue,
+  rollGearEffects,
   isRelicItem,
   RarityIndex,
   type GearAffix,
@@ -326,6 +327,8 @@ export function rollDroppedGearInstance(params: {
   readonly skillLevelAffixRules?: 1;
   /** 新局使用 T1～T7 詞綴階級；舊續玩與舊重播不帶此旗標。 */
   readonly affixTierRules?: 1;
+  /** 新掉落才帶裝備效果；舊續玩與舊重播沒有旗標。 */
+  readonly gearEffectRules?: 1;
   readonly rng: () => number;
 }): GearInstance {
   const minQuality = params.fixedQuality ? ForgeQuality.Poor : RarityIndex.Common;
@@ -359,11 +362,14 @@ export function rollDroppedGearInstance(params: {
   }
 
   const cardSlotCount = getCardSlotCount(params.itemId, quality);
+  // 只有新局掉落帶裝備效果；舊紀錄與舊重播不消耗亂數，序列完全不變。
+  const gearEffects = params.gearEffectRules === 1 ? rollGearEffects(quality, params.rng) : [];
 
   return {
     uid: params.uid,
     itemId: params.itemId,
     quality,
+    ...(gearEffects.length > 0 ? { gearEffects } : {}),
     affixes,
     cards: Array.from({ length: cardSlotCount }, () => null),
     refine: 0,

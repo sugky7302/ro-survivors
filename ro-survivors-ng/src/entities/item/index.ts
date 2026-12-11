@@ -27,6 +27,17 @@ export {
 } from './model/types';
 
 export {
+  GEAR_EFFECTS,
+  GearEffectKind,
+  gearEffectParam,
+  getGearEffect,
+  listGearEffects,
+  resolveGearEffects,
+  rollGearEffects,
+} from './model/gear-effects';
+export type { GearEffectDefinition, GearEffectsData } from './model/gear-effects.schema';
+
+export {
   EQUIPMENT_CATALOG,
   RARE_IMPLICIT_DEFINITIONS,
   RARE_IMPLICIT_MAP,

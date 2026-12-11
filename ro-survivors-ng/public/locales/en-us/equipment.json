@@ -3563,5 +3563,63 @@
     "score": "Gear score",
     "socketed": "Socketed",
     "sockets": "Sockets"
+  },
+  "equipEffect": {
+    "vigil": {
+      "name": "Vigil",
+      "desc": "Armor +6% for 5s after taking damage."
+    },
+    "galeAfterimage": {
+      "name": "Gale Afterimage",
+      "desc": "Dodge +4% while movement speed bonus is at least 8%."
+    },
+    "hunterInstinct": {
+      "name": "Hunter's Instinct",
+      "desc": "Loot +12% for 10s after killing an elite."
+    },
+    "coinMagnet": {
+      "name": "Coin Magnet",
+      "desc": "20% chance to gain +1 extra Zeny when picking up Zeny."
+    },
+    "bloodDebt": {
+      "name": "Blood Debt",
+      "desc": "Skill damage +10% below 35% HP."
+    },
+    "stigmata": {
+      "name": "Stigmata",
+      "desc": "Healing restores an extra 4% of max HP."
+    },
+    "resolve": {
+      "name": "Resolve",
+      "desc": "After 5s without taking damage, the next hit taken is reduced by 15%."
+    },
+    "spark": {
+      "name": "Spark",
+      "desc": "Attack speed +4% for 4s after a critical hit."
+    },
+    "skyrend": {
+      "name": "Skyrend",
+      "desc": "Projectiles split into 2 on first hit (±25°), no re-split, 50% damage."
+    },
+    "frostCoffin": {
+      "name": "Frost Coffin",
+      "desc": "Frozen monsters explode on death: 20% of their max HP as water damage within radius 80, capped at 3x your attack against bosses."
+    },
+    "artisanStrike": {
+      "name": "Artisan Strike",
+      "desc": "Every 7th basic attack becomes an area strike (+25% radius)."
+    },
+    "hoard": {
+      "name": "Hoard",
+      "desc": "Every 5 gems: the next gem is worth ×3."
+    },
+    "afterimageStep": {
+      "name": "Afterimage Step",
+      "desc": "A successful dodge cuts the current skill cooldown by 20% (4s cooldown)."
+    },
+    "silentWatch": {
+      "name": "Silent Watch",
+      "desc": "Standing still for 2s grants a shield of 10% max HP."
+    }
   }
 }

@@ -75,6 +75,8 @@ export interface GearInstance {
   readonly refine?: number;
   readonly cards: readonly (number | null)[];
   readonly affixes?: readonly GearAffix[];
+  /** 裝備效果 ID（傳說的小幅效果、遺物的改變玩法效果）；舊裝備沒有此欄位。 */
+  readonly gearEffects?: readonly string[];
   readonly jewels?: readonly (string | null)[];
 }
 

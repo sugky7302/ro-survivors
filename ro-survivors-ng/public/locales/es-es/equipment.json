@@ -3563,5 +3563,63 @@
     "score": "Puntuación de equipo",
     "socketed": "Engastado",
     "sockets": "Ranuras"
+  },
+  "equipEffect": {
+    "vigil": {
+      "name": "Vigilia",
+      "desc": "Armadura +6% durante 5 s tras recibir daño."
+    },
+    "galeAfterimage": {
+      "name": "Imagen del vendaval",
+      "desc": "Evasión +4% con bonificación de velocidad de al menos 8%."
+    },
+    "hunterInstinct": {
+      "name": "Instinto del cazador",
+      "desc": "Botín +12% durante 10 s tras matar a un élite."
+    },
+    "coinMagnet": {
+      "name": "Imán de monedas",
+      "desc": "20% de probabilidad de +1 Zeny extra al recoger Zeny."
+    },
+    "bloodDebt": {
+      "name": "Deuda de sangre",
+      "desc": "Daño de habilidad +10% por debajo del 35% de HP."
+    },
+    "stigmata": {
+      "name": "Estigma",
+      "desc": "La curación restaura un 4% adicional del HP máximo."
+    },
+    "resolve": {
+      "name": "Determinación",
+      "desc": "Tras 5 s sin recibir daño, el siguiente golpe recibido se reduce 15%."
+    },
+    "spark": {
+      "name": "Chispa",
+      "desc": "Velocidad de ataque +4% durante 4 s tras un crítico."
+    },
+    "skyrend": {
+      "name": "Cielo rasgado",
+      "desc": "Los proyectiles se dividen en 2 al impactar (±25°), sin volver a dividirse, con 50% de daño."
+    },
+    "frostCoffin": {
+      "name": "Ataúd de escarcha",
+      "desc": "Los monstruos congelados explotan al morir: 20% de su HP máximo como daño de agua en radio 80, limitado a 3× tu ataque contra jefes."
+    },
+    "artisanStrike": {
+      "name": "Golpe artesano",
+      "desc": "Cada 7.º ataque básico se convierte en golpe de área (+25% de radio)."
+    },
+    "hoard": {
+      "name": "Acumulación",
+      "desc": "Cada 5 gemas: la siguiente gema vale ×3."
+    },
+    "afterimageStep": {
+      "name": "Paso de imagen",
+      "desc": "Una evasión exitosa reduce el enfriamiento actual un 20% (4 s de enfriamiento)."
+    },
+    "silentWatch": {
+      "name": "Guardia silenciosa",
+      "desc": "Estar quieto 2 s otorga un escudo del 10% del HP máximo."
+    }
   }
 }

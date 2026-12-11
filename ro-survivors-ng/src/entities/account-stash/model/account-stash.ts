@@ -21,6 +21,8 @@ export interface GearInstance {
   readonly ilvl?: number;
   /** 保存部位詞綴版本。缺少欄位時沿用舊裝備效果。 */
   readonly affixPoolRules?: 1 | 2;
+  /** 裝備效果 ID（傳說的小幅效果、遺物的改變玩法效果）；舊裝備沒有此欄位。 */
+  readonly gearEffects?: readonly string[];
   /** 保留已扣費的升階候選與保底。由裝備入口解讀和驗證。 */
   readonly forge?: unknown;
   readonly isNew?: boolean;
@@ -79,6 +81,8 @@ export function isGearInstance(value: unknown): value is GearInstance {
     (value['affixPoolRules'] === undefined || value['affixPoolRules'] === 1 || value['affixPoolRules'] === 2) &&
     (value['affixes'] === undefined || Array.isArray(value['affixes'])) &&
     (value['jewels'] === undefined || Array.isArray(value['jewels'])) &&
+    (value['gearEffects'] === undefined || (Array.isArray(value['gearEffects']) &&
+      value['gearEffects'].every((id) => typeof id === 'string'))) &&
     (value['runes'] === undefined || (Array.isArray(value['runes']) &&
       value['runes'].every((rune) => rune === null || typeof rune === 'string')));
 }

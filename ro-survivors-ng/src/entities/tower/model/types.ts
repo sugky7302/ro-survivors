@@ -132,6 +132,8 @@ export interface LocalTowerReplay {
   /** 錄製時使用部位詞綴池。缺少欄位時沿用舊池。 */
   readonly affixPoolRules?: number;
   readonly affixTierRules?: 1;
+  /** 錄製時掉落帶裝備效果。缺少欄位時重播不產生效果。 */
+  readonly gearEffectRules?: 1;
   /** 錄製所用的有效等級詞綴版本。 */
   readonly skillLevelAffixRules?: number;
   readonly chestRerollRules?: 1;

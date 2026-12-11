@@ -103,6 +103,7 @@ export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV
     expansionGearRules: snap.expansionGearRules === 1,
     affixPoolRules: snap.affixPoolRules ?? false,
     affixTierRules: snap.affixTierRules === 1,
+    gearEffectRules: snap.gearEffectRules === 1,
     skillLevelAffixRules: snap.skillLevelAffixRules === 1,
     affixLoadout: snap.affixLoadout,
     zeroDamageSkillRules: snap.zeroDamageSkillRules === 1,

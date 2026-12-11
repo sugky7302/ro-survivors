@@ -1,0 +1,149 @@
+{
+  "$schema": "./gear-effects.schema.json",
+  "$source": "第 410 批裝備效果：傳說小幅 8 個、遺物改變玩法首批 6 個。數字取自 docs/equipment-tiering/PLAN.md 第 8 節與第 403 批簡報。",
+  "weightBase": 1,
+  "effects": [
+    {
+      "kind": "minor",
+      "id": "vigil",
+      "name": "equipEffect.vigil.name",
+      "desc": "equipEffect.vigil.desc",
+      "params": {
+        "defMult": 1.06,
+        "durationMs": 5000
+      }
+    },
+    {
+      "kind": "minor",
+      "id": "gale_afterimage",
+      "name": "equipEffect.galeAfterimage.name",
+      "desc": "equipEffect.galeAfterimage.desc",
+      "params": {
+        "fleeBonus": 0.04,
+        "moveSpeedThreshold": 0.08
+      }
+    },
+    {
+      "kind": "minor",
+      "id": "hunter_instinct",
+      "name": "equipEffect.hunterInstinct.name",
+      "desc": "equipEffect.hunterInstinct.desc",
+      "params": {
+        "lootBonus": 0.12,
+        "durationMs": 10000
+      }
+    },
+    {
+      "kind": "minor",
+      "id": "coin_magnet",
+      "name": "equipEffect.coinMagnet.name",
+      "desc": "equipEffect.coinMagnet.desc",
+      "params": {
+        "chance": 0.2,
+        "extraZeny": 1
+      }
+    },
+    {
+      "kind": "minor",
+      "id": "blood_debt",
+      "name": "equipEffect.bloodDebt.name",
+      "desc": "equipEffect.bloodDebt.desc",
+      "params": {
+        "hpThreshold": 0.35,
+        "skillDamage": 0.1
+      }
+    },
+    {
+      "kind": "minor",
+      "id": "stigmata",
+      "name": "equipEffect.stigmata.name",
+      "desc": "equipEffect.stigmata.desc",
+      "params": {
+        "healMaxHp": 0.04
+      }
+    },
+    {
+      "kind": "minor",
+      "id": "resolve",
+      "name": "equipEffect.resolve.name",
+      "desc": "equipEffect.resolve.desc",
+      "params": {
+        "idleMs": 5000,
+        "damageReduction": 0.15
+      }
+    },
+    {
+      "kind": "minor",
+      "id": "spark",
+      "name": "equipEffect.spark.name",
+      "desc": "equipEffect.spark.desc",
+      "params": {
+        "aspdBonus": 0.04,
+        "durationMs": 4000
+      }
+    },
+    {
+      "kind": "gameplay",
+      "id": "skyrend",
+      "name": "equipEffect.skyrend.name",
+      "desc": "equipEffect.skyrend.desc",
+      "params": {
+        "splitCount": 2,
+        "splitAngleDeg": 25,
+        "damageFactor": 0.5
+      }
+    },
+    {
+      "kind": "gameplay",
+      "id": "frost_coffin",
+      "name": "equipEffect.frostCoffin.name",
+      "desc": "equipEffect.frostCoffin.desc",
+      "params": {
+        "radius": 80,
+        "maxHpFactor": 0.2,
+        "cooldownMs": 3000,
+        "bossAttackFactor": 3
+      }
+    },
+    {
+      "kind": "gameplay",
+      "id": "artisan_strike",
+      "name": "equipEffect.artisanStrike.name",
+      "desc": "equipEffect.artisanStrike.desc",
+      "params": {
+        "everyHits": 7,
+        "radiusFactor": 1.25
+      }
+    },
+    {
+      "kind": "gameplay",
+      "id": "hoard",
+      "name": "equipEffect.hoard.name",
+      "desc": "equipEffect.hoard.desc",
+      "params": {
+        "everyGems": 5,
+        "valueFactor": 3
+      }
+    },
+    {
+      "kind": "gameplay",
+      "id": "afterimage_step",
+      "name": "equipEffect.afterimageStep.name",
+      "desc": "equipEffect.afterimageStep.desc",
+      "params": {
+        "cooldownCut": 0.2,
+        "cooldownMs": 4000
+      }
+    },
+    {
+      "kind": "gameplay",
+      "id": "silent_watch",
+      "name": "equipEffect.silentWatch.name",
+      "desc": "equipEffect.silentWatch.desc",
+      "params": {
+        "idleMs": 2000,
+        "shieldMaxHp": 0.1
+      }
+    }
+  ]
+}

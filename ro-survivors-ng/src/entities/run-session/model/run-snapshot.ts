@@ -112,6 +112,8 @@ export interface RunSnapshotV1 {
   readonly bossLootRules?: 1;
   /** 本局一般掉落使用 T1～T7 詞綴階級。舊快照省略時沿用舊數值規則。 */
   readonly affixTierRules?: 1;
+  /** 本局掉落帶裝備效果。舊快照省略時不產生效果。 */
+  readonly gearEffectRules?: 1;
   /** 一般裝備使用依部位加權的詞綴池。 */
   readonly affixPoolRules?: 1 | 2;
   /** 1 表示支援有效等級詞綴的掉落和結算。 */
