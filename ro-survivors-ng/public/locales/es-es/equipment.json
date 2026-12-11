@@ -3556,6 +3556,7 @@
     }
   },
   "tooltip": {
+    "levelLimited": "Limitado por el nivel del equipo",
     "gsBadge": "GS {score}",
     "emptyCardSlot": "Ranura de carta vacía",
     "emptyInlay": "Engarce vacío",

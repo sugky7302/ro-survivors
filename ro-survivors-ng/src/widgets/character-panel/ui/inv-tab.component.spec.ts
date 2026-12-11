@@ -160,11 +160,11 @@ it('裝備丟棄：穿戴中的裝備按鈕停用並顯示原因', async () => {
 });
 
 it.each([
-  ['zh-TW', '史詩 · Tier 1 · 頭部（上）'],
-  ['en', 'Epic · Tier 1 · Head (top)'],
-  ['es', 'Épico · Tier 1 · Cabeza (arriba)'],
-  ['pt-BR', 'Épico · Tier 1 · Cabeça (topo)'],
-  ['ja', 'エピック · Tier 1 · 頭（上段）'],
+  ['zh-TW', '史詩 · 頭部（上）'],
+  ['en', 'Epic · Head (top)'],
+  ['es', 'Épico · Cabeza (arriba)'],
+  ['pt-BR', 'Épico · Cabeça (topo)'],
+  ['ja', 'エピック · 頭（上段）'],
 ])('背包詳情副標與格子提示在 %s 相同，基礎防禦另列', async (locale, subtitle) => {
   const { fixture, root, click } = await setup({
     inventory: [{ uid: 'ribbon', itemId: 2250, tier: 1, quality: 3, cards: [] }],

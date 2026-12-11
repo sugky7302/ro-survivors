@@ -853,9 +853,9 @@ export class InvTabComponent {
     return computeGearInstanceScore(gear, this.character().job);
   }
 
-  /** 顯示和物品格提示相同的品質、Tier 與部位。 */
+  /** 顯示和物品格提示相同的品質與部位。 */
   protected gearMeta(gear: GearInstance): string {
-    return gearMetaText(gear, (key) => this.i18n.translate(key));
+    return gearMetaText(gear, (key) => this.i18n.translate(key), undefined, { hideTier: true });
   }
 
   /** 顯示基礎攻防，與副標分行。 */
@@ -869,7 +869,7 @@ export class InvTabComponent {
   /** 整理裝備本身的屬性與已鑲嵌的符文效果。 */
   /**
    * 背包格子的完整裝備提示：與角色視窗裝備欄共用同一份建構器，
-   * 內容包含名稱、品質、Tier、部位、GS、基礎數值、全部屬性與插槽。
+   * 內容包含品質、部位、GS、屬性、裝備效果與插槽。
    */
   gearTooltip(gear: GearInstance): QualityTooltipContent {
     return buildGearTooltip(gear, this.character().job, this.manifestService.manifest(),

@@ -214,7 +214,9 @@ describe('battle-view-builders 與 DemoBarComponent 翻譯檢視', () => {
   });
 
   it('鋼鐵面具在揭曉與結算共用提示，保留兩孔且省略空白攻防列', () => {
-    const gear = { uid: 'mask', itemId: 2292, tier: 1, quality: 4, cards: [null, null] as const };
+    const gear = {
+      uid: 'mask', itemId: 2292, tier: 1, quality: 4, cards: [null, null] as const, gearEffects: ['vigil'],
+    };
     const t = localeFixtureTranslator('zh-TW');
     const reveal = buildDropRevealItemView(
       { type: 'drop_reveal', kind: 'gear', id: gear.uid, itemId: gear.itemId, quality: 4 },
@@ -225,6 +227,9 @@ describe('battle-view-builders 與 DemoBarComponent 翻譯檢視', () => {
     }, MOCK_MANIFEST, t, 'zh-TW', 'mage');
     expect(reveal.gearTooltip).toEqual(summary.items[0]?.gearTooltip);
     expect(reveal.gearTooltip?.body?.lines).not.toContain('—');
+    expect(reveal.gearTooltip?.body?.descriptions).toEqual([{
+      label: '守夜', description: '受傷後 5 秒內護甲 +6%。', emphasized: false,
+    }]);
     expect(reveal.gearTooltip?.body?.detailFooter?.rows).toMatchObject([
       { shape: 'card', filled: false }, { shape: 'card', filled: false },
     ]);
@@ -249,7 +254,7 @@ describe('battle-view-builders 與 DemoBarComponent 翻譯檢視', () => {
     expect(items[0]).toMatchObject({ title: '+3 Falchion', quality: 2 });
     const tooltip = items[0]?.gearTooltip?.body;
     expect(tooltip?.gearItemId).toBe(1104);
-    expect(tooltip?.subtitle).toMatch(/^Raro · Tier 1 · Arma$/u);
+    expect(tooltip?.subtitle).toMatch(/^Raro · Arma$/u);
     expect(tooltip?.lines?.[0]).toContain('ATK');
     expect(tooltip?.detailFooter?.rows.slice(0, 2)).toMatchObject([
       { label: 'Poring Card', shape: 'card', filled: true },

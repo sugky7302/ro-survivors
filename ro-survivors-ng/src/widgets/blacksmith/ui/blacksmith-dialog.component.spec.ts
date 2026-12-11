@@ -117,7 +117,7 @@ describe('ro-blacksmith-dialog 原作版面', () => {
     const gear = fixture.componentInstance.selectedGear()!;
     const subtitle = root.querySelector('.smith-detail .gear-meta')?.textContent?.trim();
     expect(subtitle).toBe('Raro · Arma · Tier 1');
-    expect(fixture.componentInstance.gearTooltip(gear).body?.subtitle).toBe('Raro · Tier 1 · Arma');
+    expect(fixture.componentInstance.gearTooltip(gear).body?.subtitle).toBe('Raro · Arma');
     expect(root.querySelector('.smith-detail .ref-gain')?.textContent).toContain('ATK');
     expect(root.querySelector('.smith-detail ro-detail-footer')?.textContent).toContain('GS');
   });

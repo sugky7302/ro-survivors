@@ -12,22 +12,44 @@ const gear: GearInstance = {
 };
 
 describe('共用裝備提示', () => {
-  it.each(['zh-TW', 'en', 'es', 'pt-BR', 'ja'] as const)('使用 %s 顯示一份完整裝備詳情', (locale) => {
+  it.each([
+    ['zh-TW', '受裝備等級限制'],
+    ['en', 'Limited by equipment level'],
+    ['es', 'Limitado por el nivel del equipo'],
+    ['pt-BR', 'Limitado pelo nível do equipamento'],
+    ['ja', '装備レベルによる制限'],
+  ] as const)('使用 %s 顯示一份完整裝備詳情', (locale, limitLabel) => {
     const i18n = localeFixtureTranslator(locale);
-    const content = buildGearTooltip(gear, 'mage', null, i18n, locale);
+    const relic = {
+      ...gear, quality: 5, affixes: [{ stat: 'vit', value: 11, tier: 3 }], gearEffects: ['vigil', 'frost_coffin'],
+    };
+    const content = buildGearTooltip(relic, 'mage', null, i18n, locale);
     const fixture = TestBed.createComponent(RoTooltipContentComponent);
     fixture.componentRef.setInput('content', content);
     fixture.detectChanges();
     const root: HTMLElement = fixture.nativeElement;
-    expect(root.querySelector('.tooltip-heading ro-gear-icon')?.getAttribute('data-quality')).toBe('2');
+    expect(root.querySelector('.tooltip-heading ro-gear-icon')?.getAttribute('data-quality')).toBe('5');
     const name = i18n(equipmentNameKey(1104));
     expect(name).not.toBe(equipmentNameKey(1104));
     expect(root.querySelector('.tooltip-title.quality-name')?.textContent).toContain(name);
-    const rarityKey = getRarityByIndex(2).name;
+    const rarityKey = getRarityByIndex(5).name;
     const partKey = 'equipment.slot.weapon';
     const part = i18n(partKey);
     expect(part).not.toBe(partKey);
-    expect(root.querySelector('.tooltip-heading small')?.textContent).toBe(`${i18n(rarityKey)} · Tier 1 · ${part}`);
+    expect(root.querySelector('.tooltip-heading small')?.textContent).toBe(`${i18n(rarityKey)} · ${part}`);
+    expect(root.querySelector('.tooltip-note')?.textContent).toBe(limitLabel);
+    const effects = [...root.querySelectorAll('.tooltip-descriptions > div')];
+    expect(effects).toHaveLength(2);
+    expect(effects[0].classList.contains('emphasized')).toBe(false);
+    expect(effects[1].classList.contains('emphasized')).toBe(true);
+    for (const [index, id] of ['vigil', 'frostCoffin'].entries()) {
+      const labelKey = `equipment.equipEffect.${id}.name`;
+      const descKey = `equipment.equipEffect.${id}.desc`;
+      expect(i18n(labelKey)).not.toBe(labelKey);
+      expect(i18n(descKey)).not.toBe(descKey);
+      expect(effects[index].querySelector('dt')?.textContent).toBe(i18n(labelKey));
+      expect(effects[index].querySelector('dd')?.textContent).toBe(i18n(descKey));
+    }
     expect(root.querySelector('.tooltip-lines.plain li')?.textContent).toContain('ATK');
     expect(root.querySelector('.tooltip-lines li:last-child')?.textContent).toMatch(/^◇\s/);
     expect(root.querySelector('[data-shape="card"][data-filled="true"]')?.textContent).toContain(i18n('card.4001.name'));
@@ -35,7 +57,7 @@ describe('共用裝備提示', () => {
     expect(i18n(emptyKey)).not.toBe(emptyKey);
     expect(root.querySelector('[data-shape="card"][data-filled="false"]')?.textContent).toContain(i18n(emptyKey));
     expect(root.querySelector('.detail-badge')?.textContent).toBe(i18n('equipment.tooltip.gsBadge', {
-      score: computeGearInstanceScore(gear, 'mage'),
+      score: computeGearInstanceScore(relic, 'mage'),
     }));
   });
 

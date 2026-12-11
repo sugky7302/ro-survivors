@@ -60,6 +60,14 @@ export interface TooltipDetails {
   /** 條列不顯示項目符號（裝備提示的行首自帶 ◆／◇）。 */
   readonly plainLines?: boolean;
   readonly effectRows?: readonly StatDeltaRow[];
+  /** 顯示於數值下方的適用條件。 */
+  readonly note?: string;
+  /** 含名稱及完整說明的條列。emphasized 強調會改變操作方式的效果。 */
+  readonly descriptions?: readonly {
+    readonly label: string;
+    readonly description: string;
+    readonly emphasized?: boolean;
+  }[];
   readonly rows?: readonly { readonly label: string; readonly value: string }[];
   readonly detailFooter?: DetailFooter;
 }

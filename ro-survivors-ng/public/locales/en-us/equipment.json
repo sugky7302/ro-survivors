@@ -3556,6 +3556,7 @@
     "assetName": "Blood Savage Scarf"
   },
   "tooltip": {
+    "levelLimited": "Limited by equipment level",
     "gsBadge": "GS {score}",
     "emptyCardSlot": "Empty card slot",
     "emptyInlay": "Empty inlay slot",

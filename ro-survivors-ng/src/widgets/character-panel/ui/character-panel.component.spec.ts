@@ -280,11 +280,11 @@ describe('CharacterPanelComponent', () => {
       title: '智力之天使之守護',
       quality: 1,
       body: {
-        subtitle: '優良 · Tier 2 · 護甲',
+        subtitle: '優良 · 護甲',
         lines: expect.arrayContaining(['DEF 8', '◆ +2% 傷害減免', '◇ +4 INT']),
       },
     });
-    expect(root.querySelector('.eq-info > .muted')?.textContent).toContain('稀有 · Tier 1 · 武器');
+    expect(root.querySelector('.eq-info > .muted')?.textContent).toContain('稀有 · 武器');
     expect(armor.getAttribute('aria-describedby')).toBe(overlay.tooltip()?.id);
     armor.focus();
     armor.click();
@@ -302,7 +302,7 @@ describe('CharacterPanelComponent', () => {
       title: expect.stringContaining('巴基力的鎧甲'),
       quality: 3,
       body: {
-        subtitle: expect.stringContaining('史詩 · Tier 3 · 護甲'),
+        subtitle: expect.stringContaining('史詩 · 護甲'),
         lines: expect.arrayContaining([expect.stringMatching(/^DEF \d+$/u), '◇ +6 STR']),
       },
     });

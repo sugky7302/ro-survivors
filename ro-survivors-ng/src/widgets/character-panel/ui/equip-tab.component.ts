@@ -916,10 +916,10 @@ export class EquipTabComponent {
     return getCardSlotCount(gear.itemId, gear.quality ?? 0, gear);
   }
 
-  /** 格式化裝備品質、階級及欄位。比較區預設使用目前選取的欄位。 */
+  /** 格式化裝備品質及欄位。比較區預設使用目前選取的欄位。 */
   metaText(gear: GearInstance, slotId = this.selectedSlot()): string {
     const def = getEquipmentById(gear.itemId);
-    const meta = gearMetaText(gear, (key) => this.i18n.translate(key), slotId);
+    const meta = gearMetaText(gear, (key) => this.i18n.translate(key), slotId, { hideTier: true });
     const rare = def?.rare ? ` · ${this.i18n.translate('equipment.panel.rare')}` : '';
     const starter = def?.starter ? ` · ${this.i18n.translate('equipment.panel.starterGear')}` : '';
     return `${meta}${rare}${starter}`;

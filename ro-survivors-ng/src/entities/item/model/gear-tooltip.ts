@@ -8,7 +8,9 @@ import type { DetailFooter, QualityTooltipContent } from '@shared/ui';
 import type { Translator } from '@shared/lib/i18n';
 
 import { getEffectiveItemTier, getEquipmentById, getRarityByIndex } from './equipment.rules';
-import type { GearInstance } from './types';
+import { affixTierRange } from './affix-tiers';
+import { GearEffectKind, resolveGearEffects } from './gear-effects';
+import type { GearAffix, GearInstance } from './types';
 import { computeRefinedBaseStats } from './refine.rules';
 import { EQUIPMENT_SLOTS } from './rarity';
 import { EquipmentSlotId } from './item-identifiers';
@@ -17,7 +19,7 @@ import { FORGE_QUALITIES, ForgeQuality } from './forge.data';
 import { forgeQualityForState, readForgeState } from './forge.rules';
 /** 提示只需要讀取裝備的顯示欄位，存檔格式與裝備模組的實例都可直接傳入。 */
 export type GearTooltipGear = Pick<
-  GearInstance, 'itemId' | 'quality' | 'tier' | 'refine' | 'forge' | 'cards'
+  GearInstance, 'itemId' | 'quality' | 'tier' | 'refine' | 'forge' | 'refinement' | 'cards' | 'gearEffects'
 > & { readonly affixes?: readonly unknown[]; readonly affixPoolRules?: 1 | 2 };
 
 /** 各欄位顯示名稱的語言 key；裝備提示與面板共用同一組。 */
@@ -61,8 +63,13 @@ export function gearBaseStatsSummary(gear: GearTooltipGear): string {
   return parts.join(' · ');
 }
 
-/** 顯示品質、Tier 與部位。鑄造裝備使用目前精煉階級的品質。 */
-export function gearMetaText(gear: GearTooltipGear, t: Translator, slotId = gearSlotId(gear)): string {
+/** 顯示品質與部位。舊式精煉明細沿用 Tier，提示與清單可隱藏。 */
+export function gearMetaText(
+  gear: GearTooltipGear,
+  t: Translator,
+  slotId = gearSlotId(gear),
+  options: { readonly hideTier?: boolean } = {},
+): string {
   const forge = readForgeState(gear);
   const forgeQuality = forge ? forgeQualityForState(forge, gear.refine ?? 0)
     : gear.quality === ForgeQuality.Poor ? gear.quality : undefined;
@@ -71,27 +78,38 @@ export function gearMetaText(gear: GearTooltipGear, t: Translator, slotId = gear
     : getRarityByIndex(gear.quality ?? 0).name;
   const quality = t(qualityKey);
   const slotLabel = t(GEAR_SLOT_LABEL_KEYS[slotId]);
-  const tier = `Tier ${getEffectiveItemTier(gear)}`;
+  const tier = options.hideTier ? undefined : `Tier ${getEffectiveItemTier(gear)}`;
   return [quality, tier, slotLabel].filter(Boolean).join(' · ');
 }
 
 /**
- * 建立完整裝備提示：名稱、品質、Tier、部位、GS、基礎數值、全部屬性與插槽。
+ * 建立裝備提示，含品質、部位、屬性、裝備效果及逐孔資訊。
  * 屬性行沿用 `◆`（固定）與 `◇`（隨機）標記，但不含項目符號與圖例。
  */
 export function gearTooltipContent(input: GearTooltipInput, t: Translator): QualityTooltipContent {
   const { gear } = input;
   const affixes = buildGearAffixLines(gear, t, (id) => id).map(formatGearAffixLine);
+  // 有階級的詞綴才套用新制限制。舊存檔可能有同品質的舊制詞綴。
+  const hasTieredAffix = (gear.affixes as readonly GearAffix[] | undefined)
+    ?.some((affix) => affix?.tier !== undefined);
+  const levelLimited = hasTieredAffix && affixTierRange(gear.quality ?? 0, getEffectiveItemTier(gear)).clamped;
+  const descriptions = resolveGearEffects(gear.gearEffects).map((effect) => ({
+    label: t(`equipment.${effect.name}`),
+    description: t(`equipment.${effect.desc}`),
+    emphasized: effect.kind === GearEffectKind.Gameplay,
+  }));
   return {
     title: input.title,
     quality: gear.quality === ForgeQuality.Poor
       ? gear.quality : getRarityByIndex(gear.quality).index,
     body: {
       gearItemId: gear.itemId,
-      subtitle: gearMetaText(gear, t, input.slotId),
+      subtitle: gearMetaText(gear, t, input.slotId, { hideTier: true }),
       // 裝備提示不使用項目符號，行首直接是 ◆／◇。
       plainLines: true,
       lines: [gearBaseStatsSummary(gear), ...affixes].filter(Boolean),
+      ...(levelLimited ? { note: t('equipment.tooltip.levelLimited') } : {}),
+      ...(descriptions.length ? { descriptions } : {}),
       detailFooter: input.detailFooter,
     },
   };

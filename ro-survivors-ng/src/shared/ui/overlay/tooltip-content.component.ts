@@ -28,6 +28,19 @@ import type { QualityTooltipContent } from './overlay.types';
         @for (line of tip.body?.lines; track $index) { <li>{{ line }}</li> }
       </ul>
     }
+    @if (tip.body?.note; as note) {
+      <p class="tooltip-note">{{ note }}</p>
+    }
+    @if (tip.body?.descriptions?.length) {
+      <dl class="tooltip-descriptions">
+        @for (row of tip.body?.descriptions; track $index) {
+          <div [class.emphasized]="row.emphasized">
+            <dt>{{ row.label }}</dt>
+            <dd>{{ row.description }}</dd>
+          </div>
+        }
+      </dl>
+    }
     @if (tip.body?.effectRows; as rows) {
       @if (rows.length) {
         <ro-stat-delta-rows class="tooltip-effects" [rows]="rows" />
@@ -60,6 +73,27 @@ import type { QualityTooltipContent } from './overlay.types';
     .tooltip-heading small { color: var(--item-card-muted); }
     .tooltip-lines { padding-inline-start: 18px; margin: 8px 0 0; }
     .tooltip-lines.plain { padding-inline-start: 0; list-style: none; }
+    .tooltip-note { margin: 6px 0 0; color: var(--item-card-muted); font-size: 0.9em; }
+    .tooltip-descriptions {
+      display: grid;
+      max-inline-size: 40ch;
+      gap: 4px;
+      margin: 8px 0 0;
+      line-height: 1.4;
+    }
+    .tooltip-descriptions > div {
+      min-inline-size: 0;
+      padding: 4px 8px;
+      border-inline-start: 1px solid var(--ro-line);
+    }
+    .tooltip-descriptions .emphasized {
+      border-inline-start: 3px solid var(--quality-border, var(--ro-blue-2));
+      padding-inline-start: 6px;
+      background: var(--ro-panel-2);
+    }
+    .tooltip-descriptions dt { font-weight: 700; }
+    .tooltip-descriptions .emphasized dt { color: var(--quality-text, var(--ro-blue-3)); }
+    .tooltip-descriptions dd { margin: 0; }
     .tooltip-effects { margin-block-start: 8px; }
     .tooltip-rows { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; margin: 7px 0 0; }
     .tooltip-rows dd { margin: 0; text-align: end; font-weight: 700; }
