@@ -2950,6 +2950,7 @@
     "reroll": "Sortear afixo",
     "rerollFor": "Sortear (1 metal de nível 2 e {kafra} pontos Kafra)",
     "rerollPaid": "O sorteio já foi pago. Manter o afixo original também consome materiais e pontos Kafra.",
+    "currentRange": "Faixa de valores {range}",
     "keepOriginal": "Manter {affix}",
     "lock": "Bloquear ({kafra} pontos Kafra)",
     "unlock": "Desbloquear grátis",

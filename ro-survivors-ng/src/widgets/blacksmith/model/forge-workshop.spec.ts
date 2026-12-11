@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { normalizeAccountStash } from '@entities/account-stash';
-import { ForgeQuality, ForgeSocketKind, readForgeState, rollForgePilot } from '@entities/item';
+import { isAccountStashV1, normalizeAccountStash } from '@entities/account-stash';
+import { affixTierBands, quoteTieredForgeCraft, ForgeQuality, ForgeSocketKind, readForgeState, rollForgePilot } from '@entities/item';
 import { craftRune, openBlacksmithSocket, payForgeLock, payForgeReroll, settleForgeReroll } from './blacksmith.rules';
 
 /** 建立已解鎖兩條隨機詞條的稀有盾牌。 */
@@ -80,5 +80,62 @@ describe('合成符文', () => {
     expect(twice).toMatchObject({ runeFragments: 0, kafra: 0, runes: { poringGel: 2 }, runeCatalog: ['poringGel'] });
     expect(craftRune(twice, 'poringGel')).toBeUndefined();
     expect(stash.runeFragments).toBe(8);
+  });
+});
+
+describe('已升階裝備的單條重擲', () => {
+  it.each([false, true])('固定重擲當前詞綴的階級，保留其他欄位及鑲嵌（方案 C %s）', (forged) => {
+    const [min, max] = affixTierBands('agi')![2]!;
+    const gear = {
+      uid: 'tiered', itemId: 2104, quality: ForgeQuality.Epic, refine: 7, cards: [4001], jewels: ['jewel'],
+      runes: ['poringGel'], gearEffects: ['stigmata'],
+      qualityUpgrade: { version: 1 as const, fixedCount: 1, randomCount: 2, socketQuality: 2 },
+      affixes: [
+        { stat: 'str', tier: 2, value: 5 },
+        { stat: 'agi', tier: 3, value: max },
+        { stat: 'skillLevel', value: 1, skill: 'bash' },
+        { stat: 'vit', tier: 3, value: 7 },
+      ],
+      ...(forged && { forge: { version: 1, startQuality: 2, refineQuality: 3, tieredAffixes: true, rolls: [], failures: 0,
+        rerollsUsed: 2 } }),
+    };
+    const start = normalizeAccountStash({ inventory: [gear], kafra: 125, materials: { 1011: 1 } });
+    const item = start.inventory[0]!;
+    const before = quoteTieredForgeCraft(item)!;
+    expect(before.state.used).toBe(forged ? 2 : 0);
+    expect(before.slots.map(({ index }) => index)).toEqual([0]);
+    expect(before.slots[0]).toMatchObject({ tier: 3, min, max });
+    expect(payForgeReroll(start, item, 1, () => 0)).toBeUndefined();
+    expect(payForgeReroll({ ...start, kafra: 74 }, item, 0, () => 0)).toBeUndefined();
+
+    const paid = payForgeReroll(start, item, 0, () => 0)!;
+    expect(paid).toMatchObject({ kafra: 50, materials: {} });
+    expect(paid.inventory[0]?.affixes).toEqual(item.affixes);
+    const raw: unknown = JSON.parse(JSON.stringify(paid));
+    expect(isAccountStashV1(raw)).toBe(true);
+    if (!isAccountStashV1(raw)) throw new Error('新版鑄造存檔無法驗證。');
+    const resumed = normalizeAccountStash(raw);
+    const pending = quoteTieredForgeCraft(resumed.inventory[0]!)?.pending;
+    expect(pending).toMatchObject({ index: 0, before: { stat: 'agi', tier: 3, value: max }, after: { stat: 'agi', tier: 3, value: min } });
+    expect(payForgeReroll(resumed, resumed.inventory[0]!, 0)).toBeUndefined();
+    expect(settleForgeReroll(resumed, item.uid, 0, 1)).toBeUndefined();
+    expect(settleForgeReroll(resumed, item.uid, 0, null)?.inventory[0]?.affixes).toEqual(item.affixes);
+    const done = settleForgeReroll(resumed, item.uid, 0, 0)!;
+    expect(done).toMatchObject({ kafra: 50, materials: {} });
+    expect(done.inventory[0]).toMatchObject({ refine: 7, quality: ForgeQuality.Epic, cards: gear.cards, jewels: gear.jewels,
+      runes: gear.runes, gearEffects: gear.gearEffects, affixes: gear.affixes.map((affix, index) =>
+        index === 1 ? { ...affix, value: min } : affix) });
+    expect(quoteTieredForgeCraft(done.inventory[0]!)?.state.used).toBe(forged ? 3 : 1);
+    expect(settleForgeReroll(done, item.uid, 0, 0)).toBeUndefined();
+  });
+
+  it('舊方案 C 保持三個分位候選與原扣費', () => {
+    const stash = makeWorkshopStock();
+    const gear = stash.inventory[0]!;
+    const paid = payForgeReroll(stash, gear, 0, () => 0.35)!;
+    expect(paid.kafra).toBe(562);
+    expect(paid.materials[1011]).toBe(9);
+    expect(readForgeState(paid.inventory[0]!)?.reroll?.choices).toHaveLength(3);
+    expect(quoteTieredForgeCraft(paid.inventory[0]!)).toBeUndefined();
   });
 });

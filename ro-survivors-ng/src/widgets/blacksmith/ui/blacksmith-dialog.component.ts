@@ -26,7 +26,9 @@ import {
   forgeCraftState,
   forgeAffixAt,
   forgeRuleAt,
+  formatAffix,
   formatForgeSkillAffix,
+  formatSlotGearAffix,
   forgeStepAt,
   readForgeState,
   ForgeQuality,
@@ -41,6 +43,7 @@ import {
   GearSlotKind,
   type ForgeSocketQuote,
   quoteForgeSocket,
+  quoteTieredForgeCraft,
   RUNES,
   type RuneId,
   ForgeSocketKind,
@@ -255,6 +258,70 @@ interface GainRow {
                 <p>{{ 'npc.blacksmith.upgrade.dismantleReward' | translate: { count: dismantleDust(gear) } }}</p>
                 @if (!canDismantle()) {
                   <p class="ro-shortage">{{ 'npc.blacksmith.upgrade.dismantleBlocked' | translate }}</p>
+                }
+              </section>
+            } @else if (tieredForge(); as craft) {
+              <section class="work-box upgrade-panel" data-tiered-forge>
+                <h3 class="work-heading">{{ 'equipment.forge.workshop' | translate }}</h3>
+                @if (craft.pending; as pending) {
+                  <fieldset class="forge-options forge-choices tiered-forge-choices" data-reroll-choices>
+                    <legend>{{ 'equipment.forge.reroll' | translate }}</legend>
+                    <p>{{ 'equipment.forge.rerollPaid' | translate }}</p>
+                    <label>
+                      <input type="radio" name="tiered-reroll-choice" [checked]="selectedChoice() === -1"
+                        (change)="selectedChoice.set(-1)" />
+                      {{ 'equipment.forge.keepOriginal' | translate: { affix: tieredForgeAffixText(pending.before) } }}
+                    </label>
+                    <label>
+                      <input type="radio" name="tiered-reroll-choice" [checked]="selectedChoice() === 0"
+                        (change)="selectedChoice.set(0)" />
+                      {{ tieredForgeAffixText(pending.after) }}
+                    </label>
+                  </fieldset>
+                } @else {
+                  <p [class.ro-shortage]="rerollsLeft(craft.state.used) === 0">
+                    {{ 'equipment.forge.craftQuota' | translate:
+                      { rerolls: rerollsLeft(craft.state.used), locks: craft.state.locks.length } }}
+                  </p>
+                  <p>
+                    {{ 'npc.workshop.needCount' | translate: { count: 1 } }} {{ tieredForgeOreName() }}
+                    <span aria-hidden="true"> · </span>
+                    {{ 'npc.workshop.kafra' | translate: { count: rerollCost(craft.quality) } }}
+                  </p>
+                  <div class="forge-workshop">
+                    @for (slot of craft.slots; track slot.index) {
+                      @let locked = craft.state.locks.includes(slot.index);
+                      <div class="forge-workshop-row">
+                        <div>
+                          <strong>{{ tieredForgeAffixText(slot.affix) }}</strong>
+                          <div class="work-muted" [attr.data-reroll-range]="slot.index">
+                            {{ 'equipment.forge.currentRange' | translate:
+                              { range: tieredForgeRange(slot.affix, slot.min, slot.max) } }}
+                          </div>
+                        </div>
+                        <span class="forge-action">
+                          <button type="button" roButton size="small" [attr.data-lock-affix]="slot.index"
+                            [attr.aria-pressed]="locked"
+                            [disabled]="saving() || (!locked && (craft.state.locks.length >= 2 || stash().kafra < lockCost))"
+                            (click)="onForgeLock(slot.index)">
+                            {{ (locked ? 'npc.blacksmith.layout.unlock' : 'npc.blacksmith.layout.lock') | translate }}
+                          </button>
+                          <small [class.ro-shortage]="!locked && stash().kafra < lockCost">
+                            {{ 'npc.workshop.kafra' | translate: { count: locked ? 0 : lockCost } }}
+                          </small>
+                        </span>
+                        <button type="button" roButton size="small" [attr.data-reroll-affix]="slot.index"
+                          [attr.aria-pressed]="rerollIndex() === slot.index"
+                          [disabled]="saving() || locked || !canPayReroll(craft.quality, craft.state.used)"
+                          (click)="rerollIndex.set(slot.index)">
+                          {{ 'npc.blacksmith.layout.rerollSelect' | translate }}
+                        </button>
+                      </div>
+                    }
+                  </div>
+                  @if (forgeShortage(craft.quality); as shortage) {
+                    <p class="ro-shortage" role="status">{{ shortage | translate }}</p>
+                  }
                 }
               </section>
             } @else if (gear && info) {
@@ -522,7 +589,22 @@ interface GainRow {
             </button>
           }
           @case ('forge') {
-            @if (preview()?.forge; as forge) {
+            @if (tieredForge(); as craft) {
+              @if (craft.pending; as pending) {
+                <button type="button" roButton variant="primary" data-confirm-reroll
+                  [disabled]="selectedChoice() === null || saving()" (click)="onRerollChoice(pending.index)">
+                  {{ 'equipment.forge.chooseConfirm' | translate }}
+                </button>
+              } @else {
+                @let index = rerollIndex();
+                <button type="button" roButton variant="primary" data-pay-reroll
+                  [disabled]="index === null || saving() || craft.state.locks.includes(index) ||
+                    !canPayReroll(craft.quality, craft.state.used)"
+                  (click)="index !== null && onForgeReroll(index)">
+                  {{ 'equipment.forge.rerollFor' | translate: { kafra: rerollCost(craft.quality) } }}
+                </button>
+              }
+            } @else if (preview()?.forge; as forge) {
               @if (forge.state.reroll; as reroll) {
                 <button type="button" roButton variant="primary" data-confirm-reroll
                   [disabled]="selectedChoice() === null || saving()" (click)="onRerollChoice(reroll.index)">
@@ -636,6 +718,8 @@ interface GainRow {
     .forge-options { min-inline-size: 0; margin: 0; padding: 8px; border: 1px solid var(--ro-line); border-radius: 8px; }
     .forge-options p { margin: 0 0 6px; }
     .forge-choices { display: grid; gap: 6px; }
+    .tiered-forge-choices label { display: flex; align-items: start; gap: .5rem; cursor: pointer; }
+    .tiered-forge-choices input { accent-color: var(--ro-blue-3); }
     .forge-choices .card { display: flex; align-items: center; gap: 6px; padding: 6px; cursor: pointer; }
     .forge-choices .card:has(> :checked) { background: light-dark(#eaf0fb, var(--ro-panel-2)); }
     .rune-list { max-block-size: min(412px, 55dvh); overflow-y: auto; padding: 2px; }
@@ -706,7 +790,7 @@ export class BlacksmithDialogComponent {
       if (this.selectedUid() !== null) return;
       const pending = this.candidateItems().find((gear) => {
         const state = readForgeState(gear);
-        return state?.pending || state?.reroll;
+        return state?.pending || state?.reroll || gear.qualityUpgrade?.craft?.pending;
       });
       const saved = pending?.uid ?? BlacksmithDialogComponent.lastSelection.get(charId);
       if (saved && this.candidateItems().some((g) => g.uid === saved)) {
@@ -743,6 +827,10 @@ export class BlacksmithDialogComponent {
       .filter((gear) => {
         if (tab === 'upgrade') return !!blacksmithUpgradeDraft(gear, char.id, this.otherCharacters());
         if (tab === 'dismantle') return blacksmithDismantleDust(gear) > 0 && (!gear.owner || gear.owner === char.id);
+        if (tab === 'forge' && gear.qualityUpgrade) {
+          return !gear.unid && (!gear.owner || gear.owner === char.id) && !otherEquipped.has(gear.uid) &&
+            !!quoteTieredForgeCraft(gear);
+        }
         if (!isRefinableGear(gear, char.id) || otherEquipped.has(gear.uid)) return false;
         if (tab === 'sockets') {
           return Object.values(ForgeSocketKind).some((kind) => {
@@ -758,7 +846,7 @@ export class BlacksmithDialogComponent {
 
         const preview = getBlacksmithRefinePreview(gear, stash);
         return !!preview && preview.currentLevel < preview.maxLevel &&
-          !preview.forge?.state.pending && !preview.forge?.state.reroll;
+          !preview.forge?.state.pending && !preview.forge?.state.reroll && !gear.qualityUpgrade?.craft?.pending;
       })
       .sort((a, b) => {
         const eqDiff = Number(equippedSet.has(b.uid)) - Number(equippedSet.has(a.uid));
@@ -797,6 +885,12 @@ export class BlacksmithDialogComponent {
   readonly preview = computed(() => {
     const gear = this.selectedGear();
     return gear ? getBlacksmithRefinePreview(gear, this.stash()) : null;
+  });
+
+  /** 在鑄造頁預覽已升階裝備的逐條重擲與已付費候選。 */
+  readonly tieredForge = computed(() => {
+    const gear = this.selectedGear();
+    return this.activeTab() === 'forge' && gear ? quoteTieredForgeCraft(gear) : undefined;
   });
 
   /** 只為選取的可升階裝備預覽候選。 */
@@ -1034,7 +1128,7 @@ export class BlacksmithDialogComponent {
   /** 顯示目前裝備的品質與實際部位。品質沿用裝備目前的數值。 */
   protected gearMeta(gear: GearInstance): string {
     const translate = (key: string) => this.i18n.translate(key);
-    if (this.activeTab() === 'upgrade' || this.activeTab() === 'dismantle') {
+    if (this.activeTab() === 'upgrade' || this.activeTab() === 'dismantle' || this.tieredForge()) {
       return gearMetaText(gear, translate, undefined, { hideTier: true });
     }
     const [quality, tier, slot] = gearMetaText(gear, translate).split(' · ');
@@ -1108,6 +1202,27 @@ export class BlacksmithDialogComponent {
     if (!stash) return;
     this.selectedChoice.set(null);
     this.emitStash(stash);
+  }
+
+  /** 沿用選取裝備的詞綴格式。升階後的鑄造值已包含應用的倍率。 */
+  protected tieredForgeAffixText(affix: GearAffix): string {
+    const gear = this.selectedGear();
+    const format = gear?.affixPoolRules !== undefined && !readForgeState(gear)
+      ? formatSlotGearAffix : formatAffix;
+    return format(affix, 1, (key, args) => this.i18n.t(key, args),
+      (id) => `skill.${localeKeySegment(id)}.name`);
+  }
+
+  /** 依語系顯示同階範圍。上下限的顯示值相同時只列一次。 */
+  protected tieredForgeRange(affix: GearAffix, min: number, max: number): string {
+    const low = this.tieredForgeAffixText({ ...affix, value: min });
+    const high = this.tieredForgeAffixText({ ...affix, value: max });
+    return low === high ? low : this.i18n.t('npc.blacksmith.upgrade.range', { min: low, max: high });
+  }
+
+  /** 取得同一套鑄造費用所用的礦石名稱。 */
+  protected tieredForgeOreName(): string {
+    return this.oreName(FORGE_REROLL_ORE);
   }
 
   /** 顯示剩餘的實際換詞次數。 */

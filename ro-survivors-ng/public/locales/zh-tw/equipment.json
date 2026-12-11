@@ -2950,6 +2950,7 @@
     "reroll": "重擲詞條",
     "rerollFor": "重擲（1 個級數二金屬與 {kafra} 卡普拉點數）",
     "rerollPaid": "已支付本輪重擲。保留原詞條仍消耗本輪費用。",
+    "currentRange": "可擲範圍 {range}",
     "keepOriginal": "保留 {affix}",
     "lock": "鎖定（{kafra} 卡普拉點數）",
     "unlock": "免費解鎖",

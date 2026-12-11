@@ -68,6 +68,20 @@ export interface RefinementState {
   readonly failures: number;
 }
 
+/** 保存新版逐條鑄造的已付費候選與剩餘操作所需的資料。 */
+export interface TieredForgeCraft {
+  readonly version: 1;
+  readonly used: number;
+  readonly locks: readonly number[];
+  readonly pending?: {
+    readonly index: number;
+    readonly stat: string;
+    readonly tier: number;
+    readonly before: number;
+    readonly value: number;
+  };
+}
+
 /** 保存已物化的詞綴結構與升階前的原生孔位品質。 */
 export interface GearQualityUpgrade {
   readonly version: 1;
@@ -76,6 +90,8 @@ export interface GearQualityUpgrade {
   readonly socketQuality: number;
   /** 已改為可重擲固定詞綴的底材效果識別碼。 */
   readonly replacedInnate?: readonly string[];
+  /** 缺省時尚未用新版鑄造。 */
+  readonly craft?: TieredForgeCraft;
 }
 
 /** 裝備實例（存檔格式與 save-transfer.js 相容） */

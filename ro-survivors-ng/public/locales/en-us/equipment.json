@@ -2950,6 +2950,7 @@
     "reroll": "Reroll affix",
     "rerollFor": "Reroll (1 Lv. 2 metal + {kafra} Kafra Points)",
     "rerollPaid": "This reroll is paid. Keeping the original still uses the materials and Kafra Points.",
+    "currentRange": "Roll range {range}",
     "keepOriginal": "Keep {affix}",
     "lock": "Lock ({kafra} Kafra Points)",
     "unlock": "Unlock for free",

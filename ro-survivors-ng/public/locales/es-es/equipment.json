@@ -3283,6 +3283,7 @@
     "reroll": "Cambiar afijo",
     "rerollFor": "Cambiar (1 metal de nivel 2 y {kafra} puntos Kafra)",
     "rerollPaid": "El coste ya se ha pagado. Conservar el afijo original también consume los materiales y los puntos Kafra.",
+    "currentRange": "Rango de valores {range}",
     "keepOriginal": "Conservar {affix}",
     "lock": "Bloquear ({kafra} puntos Kafra)",
     "unlock": "Desbloquear gratis",

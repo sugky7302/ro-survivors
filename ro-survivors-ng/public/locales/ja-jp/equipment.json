@@ -2950,6 +2950,7 @@
     "reroll": "効果を再抽選",
     "rerollFor": "再抽選（レベル2の金属 1 個と {kafra} カプラポイント）",
     "rerollPaid": "費用は支払い済みです。元の効果を維持しても素材と カプラポイント は消費されます。",
+    "currentRange": "抽選範囲 {range}",
     "keepOriginal": "{affix}を維持",
     "lock": "固定（{kafra} カプラポイント）",
     "unlock": "無料で解除",

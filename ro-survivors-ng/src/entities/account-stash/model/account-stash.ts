@@ -1,5 +1,5 @@
 import {
-  lockForgeRefineQuality, normalizeLegacyRelic, repairZeroGearAffixes, type GearQualityUpgrade, type RefinementState,
+  isTieredForgeCraft, lockForgeRefineQuality, normalizeLegacyRelic, repairZeroGearAffixes, type GearQualityUpgrade, type RefinementState,
 } from '@entities/item/@x/account-stash';
 import { LEGACY_STARTER_ITEM_IDS } from './inventory-options';
 import { zenyToKafra } from './zeny-to-kafra';
@@ -94,6 +94,7 @@ export function isGearInstance(value: unknown): value is GearInstance {
       isCount(value['refinement']['failures']) && value['refinement']['failures'] <= 7)) &&
     (value['qualityUpgrade'] === undefined || (isRecord(value['qualityUpgrade']) &&
       value['qualityUpgrade']['version'] === 1 && isCount(value['qualityUpgrade']['fixedCount']) &&
+      (value['qualityUpgrade']['craft'] === undefined || isTieredForgeCraft(value['qualityUpgrade']['craft'])) &&
       isCount(value['qualityUpgrade']['randomCount']) && Number.isInteger(value['qualityUpgrade']['socketQuality']) &&
       (value['qualityUpgrade']['replacedInnate'] === undefined || (Array.isArray(value['qualityUpgrade']['replacedInnate']) &&
         value['qualityUpgrade']['replacedInnate'].every((stat) => typeof stat === 'string'))))) &&

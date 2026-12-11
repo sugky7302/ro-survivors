@@ -207,6 +207,55 @@ describe('ro-blacksmith-dialog 原作版面', () => {
   });
 
 describe('鐵匠工作頁籤', () => {
+  it('顯示已升階隨機詞綴的同階數值範圍與已付費候選', async () => {
+    const { fixture, character } = await setup();
+    const storage = TestBed.inject(LOCAL_STORAGE_PORT);
+    await TestBed.inject(TranslateService).preloadDomains(['attribute', 'card']);
+    const gear = {
+      uid: 'tiered-ui', itemId: 1104, quality: ForgeQuality.Epic, cards: [], affixPoolRules: 1 as const,
+      qualityUpgrade: { version: 1 as const, fixedCount: 1, randomCount: 2, socketQuality: 2 },
+      affixes: [
+        { stat: 'str', tier: 2, value: 4 }, { stat: 'agi', tier: 3, value: 6 },
+        { stat: 'pickup', tier: 3, value: 0.08 },
+      ],
+    };
+    try {
+      fixture.componentRef.setInput('character', { ...character, id: 'tiered-forge-test' });
+      fixture.componentRef.setInput('stash', normalizeAccountStash({ inventory: [gear], kafra: 100, materials: { 1011: 1 } }));
+      fixture.detectChanges();
+      const dialog = fixture.componentInstance;
+      dialog.stashChanged.subscribe(({ stash }) => fixture.componentRef.setInput('stash', stash));
+      dialog.selectTab('forge');
+      dialog.selectGear(gear.uid);
+      fixture.detectChanges();
+      const root: HTMLElement = fixture.nativeElement;
+      expect(root.querySelectorAll('[data-reroll-affix]')).toHaveLength(2);
+      const range = root.querySelector('[data-reroll-range="0"]')?.textContent;
+      expect(range).toContain('+5 AGI');
+      expect(range).toContain('+6 AGI');
+      expect(range).not.toContain('T3');
+      const pickup = root.querySelector('[data-reroll-range="1"]')?.textContent;
+      expect(pickup).toContain('+8% Radio de recogida');
+      expect(pickup).toContain('+10% Radio de recogida');
+      root.querySelector<HTMLButtonElement>('[data-reroll-affix="0"]')!.click();
+      fixture.detectChanges();
+      root.querySelector<HTMLButtonElement>('[data-pay-reroll]')!.click();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(root.querySelectorAll('input[name="tiered-reroll-choice"]')).toHaveLength(2);
+      expect(root.querySelector<HTMLButtonElement>('[data-confirm-reroll]')?.disabled).toBe(true);
+      root.querySelector<HTMLInputElement>('input[name="tiered-reroll-choice"]')!.click();
+      fixture.detectChanges();
+      root.querySelector<HTMLButtonElement>('[data-confirm-reroll]')!.click();
+      fixture.detectChanges();
+      expect(dialog.stash().kafra).toBe(25);
+      expect(dialog.stash().inventory[0]?.affixes).toEqual(gear.affixes);
+    } finally {
+      fixture.destroy();
+      storage.remove('ro-survivors:blacksmith-tab');
+    }
+  });
+
   it('從裝備語系載入升階候選的效果名稱及說明', async () => {
     const { fixture, character } = await setup();
     const storage = TestBed.inject(LOCAL_STORAGE_PORT);

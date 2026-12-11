@@ -1,7 +1,7 @@
 import { getEquipmentById } from './equipment.rules';
 import { FORGE_QUALITIES, type ForgeQuality } from './forge.data';
 import { forgeQualityForState, readForgeState } from './forge.rules';
-import { GearSlotKind, type RefineOreId } from './types';
+import { GearSlotKind, type GearQualityUpgrade, type RefineOreId } from './types';
 
 /** 新制裝備各自保存的三類孔位。 */
 export const ForgeSocketKind = {
@@ -18,6 +18,7 @@ export interface ForgeSocketGear {
   readonly itemId: number;
   readonly refine?: number;
   readonly forge?: unknown;
+  readonly qualityUpgrade?: GearQualityUpgrade;
   readonly unid?: boolean;
   readonly cards: readonly (number | null)[];
   readonly jewels?: readonly unknown[];
@@ -62,7 +63,7 @@ export function forgeSocketLimit(quality: ForgeQuality, slot: GearSlotKind, kind
 /** 待選詞及未鑑定裝備不能開孔或變更鑲嵌物。 */
 export function forgeSocketQuality(gear: ForgeSocketGear): ForgeQuality | undefined {
   const state = readForgeState(gear);
-  if (gear.unid || !state || state.pending || state.reroll) return undefined;
+  if (gear.unid || !state || state.pending || state.reroll || gear.qualityUpgrade?.craft?.pending) return undefined;
   return forgeQualityForState(state, gear.refine ?? 0);
 }
 

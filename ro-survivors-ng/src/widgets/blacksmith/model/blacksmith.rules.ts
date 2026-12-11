@@ -10,6 +10,10 @@ import {
   ForgeSocketKind,
   quoteForgeSocket,
   beginForgeReroll,
+  beginTieredForgeReroll,
+  finishTieredForgeReroll,
+  quoteTieredForgeCraft,
+  toggleTieredForgeLock,
   finishForgeReroll,
   forgeRerollCost,
   toggleForgeLock,
@@ -82,7 +86,8 @@ export function getBlacksmithRefinePreview(
   return {
     currentLevel, nextLevel, maxLevel: FORGE_MAX_REFINE, failures, kafra,
     successRate: currentLevel < FORGE_MAX_REFINE ? forgeChance(step, failures) : 0,
-    canRefine: !state?.pending && !state?.reroll && currentLevel < FORGE_MAX_REFINE && stash.kafra >= kafra,
+    canRefine: !state?.pending && !state?.reroll && !gear.qualityUpgrade?.craft?.pending &&
+      currentLevel < FORGE_MAX_REFINE && stash.kafra >= kafra,
     ...(state && { forge: { state, quality: forgeQualityForState(state, currentLevel) } }),
   };
 }
@@ -165,12 +170,15 @@ export const FORGE_LOCK_KAFRA_COST = zenyToKafra(FORGE_LOCK_COST);
 export function payForgeReroll(
   stash: AccountStash, gear: GearInstance, index: number, rng: () => number = Math.random,
 ): AccountStash | undefined {
-  const state = readForgeState(gear);
-  if (!state || stash.inventory.find((entry) => entry.uid === gear.uid) !== gear) return undefined;
-  const cost = forgeRerollKafraCost(forgeQualityForState(state, gear.refine ?? 0));
+  if (stash.inventory.find((entry) => entry.uid === gear.uid) !== gear) return undefined;
+  const tiered = gear.qualityUpgrade ? quoteTieredForgeCraft(gear) : undefined;
+  const state = gear.qualityUpgrade ? undefined : readForgeState(gear);
+  const quality = tiered?.quality ?? (state && forgeQualityForState(state, gear.refine ?? 0));
+  if (quality === undefined) return undefined;
+  const cost = forgeRerollKafraCost(quality);
   const owned = stash.materials[FORGE_REROLL_ORE] ?? 0;
   if (owned < 1 || stash.kafra < cost) return undefined;
-  const result = beginForgeReroll(gear, index, rng);
+  const result = tiered ? beginTieredForgeReroll(gear, index, rng) : beginForgeReroll(gear, index, rng);
   if (!result) return undefined;
   const materials = { ...stash.materials };
   if (owned > 1) materials[FORGE_REROLL_ORE] = owned - 1;
@@ -181,18 +189,20 @@ export function payForgeReroll(
 /** 確認已扣費的候選或保留原值。 */
 export function settleForgeReroll(stash: AccountStash, uid: string, index: number, candidate: number | null): AccountStash | undefined {
   const gear = stash.inventory.find((entry) => entry.uid === uid);
-  const result = gear && finishForgeReroll(gear, index, candidate);
+  const result = gear && (gear.qualityUpgrade
+    ? finishTieredForgeReroll(gear, index, candidate) : finishForgeReroll(gear, index, candidate));
   return result && replaceForgeGear(stash, result);
 }
 
 /** 首次鎖定扣費，解除鎖定不扣費。 */
 export function payForgeLock(stash: AccountStash, gear: GearInstance, index: number): AccountStash | undefined {
   if (stash.inventory.find((entry) => entry.uid === gear.uid) !== gear) return undefined;
-  const state = readForgeState(gear);
+  const tiered = gear.qualityUpgrade ? quoteTieredForgeCraft(gear) : undefined;
+  const state = tiered?.state ?? (!gear.qualityUpgrade ? readForgeState(gear) : undefined);
   if (!state) return undefined;
   const cost = state.locks?.includes(index) ? 0 : FORGE_LOCK_KAFRA_COST;
   if (stash.kafra < cost) return undefined;
-  const result = toggleForgeLock(gear, index);
+  const result = tiered ? toggleTieredForgeLock(gear, index) : toggleForgeLock(gear, index);
   if (!result) return undefined;
   return { ...replaceForgeGear(stash, result), kafra: stash.kafra - cost };
 }

@@ -59,7 +59,7 @@ export function projectForgeArchive(
       return { ...legacy, refine, affixes };
     }
     const state = readForgeState(gear);
-    if (!allowPending && (state?.pending || state?.reroll)) throw new PendingForgeExportError();
+    if (!allowPending && (state?.pending || state?.reroll || gear.qualityUpgrade?.craft?.pending)) throw new PendingForgeExportError();
     const quality = forgeV1Quality(gear.itemId, gear.quality ?? 0);
     const result = projectForgeGearV1(gear, getJewelSocketCount(gear.tier, quality));
     if (!result) return gear;

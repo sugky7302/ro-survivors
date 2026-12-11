@@ -40,7 +40,7 @@ export function canDismantleGear(
 ): boolean {
   const forge = readForgeState(gear);
   return blacksmithDismantleDust(gear) > 0 && !gear.jewels?.some(Boolean) && !gear.runes?.some(Boolean) &&
-    !forge?.pending && !forge?.reroll && (gear.forge === undefined || !!forge) &&
+    !forge?.pending && !forge?.reroll && !gear.qualityUpgrade?.craft?.pending && (gear.forge === undefined || !!forge) &&
     checkGearDiscard(stash, gear.uid, character, others).canDiscard;
 }
 

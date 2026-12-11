@@ -210,3 +210,7 @@ export { SKILL_LEVEL_AFFIX } from './model/item-identifiers';
 
 export { materializeGearUpgrade, quoteGearUpgrade } from './model/gear-quality-upgrade.rules';
 export type { GearUpgradeDraft } from './model/gear-quality-upgrade.rules';
+
+export {
+  beginTieredForgeReroll, finishTieredForgeReroll, quoteTieredForgeCraft, toggleTieredForgeLock,
+} from './model/tiered-forge-craft.rules';

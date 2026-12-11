@@ -153,7 +153,7 @@ export function quoteGearUpgrade<G extends Omit<GearInstance, 'affixes' | 'jewel
   const forge = readForgeState(gear);
   if (!definition || definition.starter || !Number.isInteger(originalQuality) || !STRUCTURE[originalQuality as ForgeQuality] ||
       originalQuality >= ForgeQuality.Artifact || (gear.forge !== undefined && !forge) ||
-      forge?.pending || forge?.reroll) return undefined;
+      forge?.pending || forge?.reroll || gear.qualityUpgrade?.craft?.pending) return undefined;
   const quality = (originalQuality + 1) as ForgeQuality;
   const [fixedLimit, randomLimit] = STRUCTURE[quality];
   const itemTier = getEffectiveItemTier(gear);
@@ -241,6 +241,10 @@ export function materializeGearUpgrade<G extends Omit<GearInstance, 'affixes' | 
       randomCount: ordinaryRandom.length,
       socketQuality: original.qualityUpgrade?.socketQuality ?? original.quality ?? ForgeQuality.Common,
       ...(draft.replacedInnate.length > 0 && { replacedInnate: draft.replacedInnate }),
+      ...(original.qualityUpgrade?.craft && {
+        craft: { ...original.qualityUpgrade.craft, locks: original.qualityUpgrade.craft.locks
+          .filter((index) => index < ordinaryRandom.length) },
+      }),
     },
     ...(forge && {
       forge: { ...forge, tieredAffixes: true, refineQuality: draft.quality, rolls: [], locks: undefined },
