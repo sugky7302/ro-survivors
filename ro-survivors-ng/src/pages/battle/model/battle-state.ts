@@ -1145,8 +1145,6 @@ export interface BattleInitConfig {
   readonly multiTargetRules?: boolean;
   /** 缺省的新局啟用原子，續玩及重播由各自版本指定。 */
   readonly skillAtomsRules?: boolean | 1 | 2 | 3 | 4;
-  /** 新的非塔樓場次預設開啟。舊快照與塔樓重播不用這個版本。 */
-  readonly bossTreeRules?: boolean | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16;
   /** 啟用逐關爬升、原作取整及最終 MVP 登場規則。 */
   readonly stageRampRules?: boolean;
   /** 特殊副本新局加入兩位挑戰首領。舊續玩明確關閉。 */

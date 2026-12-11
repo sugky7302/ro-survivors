@@ -88,6 +88,8 @@ export interface TowerReplayBuildSnapshot {
 
 /** 本機無盡之塔重播紀錄（AD-8：只儲存與播放本機紀錄，不送後端）。 */
 export interface LocalTowerReplay {
+  /** 錄製時使用的首領版本。缺省代表舊重播。 */
+  readonly bossTreeRules?: number;
   readonly id: string;
   readonly characterId: string;
   readonly characterName: string;

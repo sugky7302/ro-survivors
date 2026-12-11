@@ -30,7 +30,7 @@ export function capturePyramidCombat(this: BattlePyramidState, monster: RuntimeM
 export function restorePyramidCombat(this: BattlePyramidState, monster: RuntimeMonster, raw: unknown, tree?: unknown): void {
   restorePyramidMonster(monster, raw);
   recomputeMonsterT3Damage(monster);
-  if (tree === undefined) this.bossAttacks.resumePyramidBrain(monster, raw, this.elapsedMs, this.difficulty.bossUp === 1);
+  if (tree === undefined) this.bossAttacks.restorePyramidHitGrace(monster, raw, this.elapsedMs);
 }
 
 /** 記錄兩種詞綴單位、生成時程，以及每座圖騰尚未發出脈衝的時間。 */
@@ -55,8 +55,8 @@ export function capturePyramidModifiers(this: BattlePyramidState) {
   };
 }
 
-/** 從尚未發生的詞綴輪次續玩。舊快照無法推定的場上單位維持空白。 */
-export function restorePyramidModifiers(this: BattlePyramidState, snapshot: RunSnapshotV1, reachable: BattleMapBounds['isWalkable'], haveSavedShamans = false): void {
+/** 接回詞綴輪次及圖騰脈衝。已有完整戰況時沿用已還原的場上實體。 */
+export function restorePyramidModifiers(this: BattlePyramidState, snapshot: RunSnapshotV1, reachable: BattleMapBounds['isWalkable']): void {
   const { width, height } = this.mapBounds;
   const saved = snapshotRecord(snapshot.pyramidModifiers);
   const valid = saved?.['v'] === 1;
@@ -70,12 +70,13 @@ export function restorePyramidModifiers(this: BattlePyramidState, snapshot: RunS
     return;
   }
   if (!valid) return;
+  const restored = this.monsters.filter((monster) => monster.isT3Unit && !monster.dead);
   for (const [enabled, key, id] of [
     [this.difficulty.totem, 'totems', 't3_totem'],
     [this.difficulty.caster, 'casters', 't3_caster'],
   ] as const) {
     const units = saved[key];
-    if (enabled !== 1 || !Array.isArray(units) || (key === 'casters' && haveSavedShamans)) continue;
+    if (enabled !== 1 || !Array.isArray(units)) continue;
     for (const raw of units.slice(0, Math.ceil(this.waveState.script.runLengthSec / T3_CASTER_INTERVAL_SEC))) {
       const unit = snapshotRecord(raw);
       if (unit?.['id'] !== id) continue;
@@ -84,6 +85,18 @@ export function restorePyramidModifiers(this: BattlePyramidState, snapshot: RunS
       const hp = nonNegativeNumber(unit['hp']);
       const maxHp = nonNegativeNumber(unit['maxHp']);
       if (x < 0 || x >= width || y < 0 || y >= height || !hp || !maxHp) continue;
+      // 完整戰況已還原精確數值及實體 ID。詞綴快照補回專用的到期時間。
+      const index = restored.findIndex((monster) => monster.defId === id && monster.x === x && monster.y === y);
+      const pulseAt = seconds + Math.min(10, nonNegativeNumber(unit['pulseIn']));
+      if (index >= 0) {
+        const existing = restored[index]!;
+        restored.splice(index, 1);
+        if (id === 't3_totem') existing.pyramidTotemPulseAtSec = pulseAt;
+        if (!this.bossAttacks.hasTree(existing)) {
+          this.bossAttacks.restorePyramidHitGrace(existing, unit['combat'], this.elapsedMs);
+        }
+        continue;
+      }
       const position = reachable ? nearestWalkablePoint(reachable, width, height, x, y) : { x, y };
       if (reachable && !reachable(position.x, position.y)) continue;
       const monster = createRuntimeMonster({
@@ -95,7 +108,7 @@ export function restorePyramidModifiers(this: BattlePyramidState, snapshot: RunS
       monster.hp = Math.min(hp, maxHp);
       monster.baseDamage = nonNegativeNumber(unit['damage'], monster.baseDamage);
       monster.speedMult = Math.min(10, nonNegativeNumber(unit['speedMult'], monster.speedMult));
-      if (id === 't3_totem') monster.pyramidTotemPulseAtSec = seconds + Math.min(10, nonNegativeNumber(unit['pulseIn']));
+      if (id === 't3_totem') monster.pyramidTotemPulseAtSec = pulseAt;
       this.restorePyramidCombat(monster, unit['combat']);
       this.addMonster(monster);
     }

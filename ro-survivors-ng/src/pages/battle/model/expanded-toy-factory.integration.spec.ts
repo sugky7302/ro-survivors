@@ -1,3 +1,4 @@
+import { withBossHp } from './testing/snapshot-fixture';
 import { useLocaleFixtures } from '@shared/lib/i18n/testing';
 import { localeFixtureTranslator } from '@shared/lib/i18n/testing';
 import { TestBed } from '@angular/core/testing';
@@ -326,9 +327,8 @@ describe('E6-4 玩具工廠、冰暴騎士與卡崙遠征', () => {
     // 快照序列化 → 續玩還原冰暴騎士殘血並擊殺結算
     const snapshot = sim.toSnapshot(0);
     const saved = decodeRunSnapshot(encodeRunSnapshot({
-      ...snapshot,
+      ...withBossHp(snapshot, 1),
       player: { x: boss.x - 32, y: boss.y },
-      bosses: snapshot.bosses.map((entry) => ({ ...entry, hp: 1 })),
     }))!;
     const resumed = createBattleSimulator();
     expect(resumed.fromSnapshot(saved, config).monsters).toContainEqual(expect.objectContaining({

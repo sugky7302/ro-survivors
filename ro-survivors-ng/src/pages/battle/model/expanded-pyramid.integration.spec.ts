@@ -1,3 +1,4 @@
+import { withBossHp } from './testing/snapshot-fixture';
 import { TestBed } from '@angular/core/testing';
 import { ACCOUNT_STASH_STORAGE_KEY } from '@entities/account-stash';
 import { CHARACTER_STORAGE_KEY, createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities/character';
@@ -162,9 +163,8 @@ describe('原生夢羅克金字塔', () => {
     const survivingBoss = sim.getState().monsters.find(({ defId }) => defId === 'osiris')!;
     const snapshot = sim.toSnapshot(0);
     const saved = decodeRunSnapshot(encodeRunSnapshot({
-      ...snapshot,
+      ...withBossHp(snapshot, 1),
       player: { x: survivingBoss.x - 32, y: survivingBoss.y },
-      bosses: snapshot.bosses.map((entry) => ({ ...entry, hp: 1 })),
     }))!;
     const resumed = createBattleSimulator();
     expect(resumed.fromSnapshot(saved, config).monsters).toContainEqual(expect.objectContaining({

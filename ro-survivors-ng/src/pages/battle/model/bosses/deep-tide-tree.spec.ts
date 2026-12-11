@@ -18,7 +18,7 @@ const bounds = { width: 3500, height: 3500, spawnX: 1600, spawnY: 1600 };
 
 /** 用真實控制器推進首領，保留潮柱的身分、擊破與退場事件。 */
 function tideBattle(
-  id: TideId, seed: number, rules: boolean | 1 | 2 | 3 | 4 | 5, options: {
+  id: TideId, seed: number, options: {
     readonly bounds?: BattleMapBounds;
     readonly stage?: string;
     readonly endless?: boolean;
@@ -30,7 +30,7 @@ function tideBattle(
     stageTier: 3, gemExpMult: 1, elite: id === 'tide_merman',
   })!;
   const control = new BossAttackController();
-  control.reset(seed, rules);
+  control.reset(seed);
   const minions: RuntimeMonster[] = [];
   let nextId = 100;
   let now = 0;
@@ -117,72 +117,6 @@ function sha256(trace: readonly unknown[]): string {
 }
 
 
-const wall = { ...bounds, isWalkable: (x: number) => x < 1625 };
-
-const seeds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as const;
-
-/** 比較一個種子的完整事件、預警及位置，並記錄該局施放過的招式。 */
-function checkTideSeed(id: TideId, seed: number, casts: Set<string>): string {
-  const options = { bounds: seed === 2 ? wall : bounds, breakPillars: seed % 3 !== 0 };
-  const legacy = tideBattle(id, seed, 4, options);
-  const tree = tideBattle(id, seed, true, options);
-  const oldRows = [];
-  const newRows: ReturnType<ReturnType<typeof tideBattle>['step']>[] = [];
-  const dt = seed % 2 === 0 ? 25 : 37;
-  for (let at = 0; at <= 48_000; at += dt) {
-    const distance = seed % 3 === 0 ? 160 : 76 + (at % 6500) / 16;
-    const oldRow = legacy.step(at, distance);
-    const newRow = tree.step(at, distance);
-    oldRows.push(oldRow);
-    newRows.push(newRow);
-    for (const event of oldRow[1]) {
-      if ('type' in event && event.type === 'boss_cast') casts.add(event.nameKey);
-    }
-  }
-  const oldHash = sha256(oldRows);
-  const newHash = sha256(newRows);
-  if (oldHash !== newHash) {
-    const index = oldRows.findIndex((row, i) => JSON.stringify(row, canonical) !== JSON.stringify(newRows[i], canonical));
-    expect(newRows[index], `種子 ${seed}、記錄 ${index}`).toEqual(oldRows[index]);
-  }
-  expect(newHash).toBe(oldHash);
-  return oldHash;
-}
-
-it.each(['tide_merman', 'tide_sentry', 'tide_spirit'] as const)('%s 的新舊施放、命中、預警及位置逐步一致', (id) => {
-  const casts = new Set<string>();
-  const hashes = seeds.map((seed) => checkTideSeed(id, seed, casts));
-  expect(casts.size).toBe(id === 'tide_sentry' ? 2 : 1);
-  console.info(id, sha256(hashes));
-});
-
-// 每個種子都涵蓋深潮之主的三招。分開執行可保留完整軌跡比對及原有時限。
-it.each(seeds)('deep_tide_lord 種子 %i 的新舊施放、命中、預警及位置逐步一致', (seed) => {
-  const casts = new Set<string>();
-  const hash = checkTideSeed('deep_tide_lord', seed, casts);
-  expect(casts.size).toBe(3);
-  console.info(`deep_tide_lord-${seed}`, hash);
-});
-
-it('舊場次、其他關卡及塔樓保持各自的招式範圍', () => {
-  for (const options of [{}, { stage: 'byalan' }, { stage: 'byalan', endless: true }]) {
-    for (const id of ids) {
-      const old = tideBattle(id, 396, 4, options);
-      const published = tideBattle(id, 396, 5, options);
-      const latest = tideBattle(id, 396, true, options);
-      for (let at = 0; at < 8000; at += 50) {
-        const row = old.step(at);
-        const publishedRow = published.step(at);
-        expect(latest.step(at)).toEqual(publishedRow);
-        if ('stage' in options) expect(publishedRow).toEqual(row);
-      }
-      expect(old.control.hasTree(old.boss)).toBe(false);
-      expect(published.control.hasTree(published.boss)).toBe(!('stage' in options));
-      expect(latest.control.hasTree(latest.boss)).toBe(published.control.hasTree(published.boss));
-    }
-  }
-});
-
 it.each([
   ['tide_merman', 'charge-impact'],
   ['tide_merman', 'dash'],
@@ -191,8 +125,8 @@ it.each([
   ['deep_tide_lord', 'pillar-after-break'],
 ] as const)('%s 於 %s 中斷後保留同一事件序列', (id, checkpoint) => {
   const options = { breakPillars: true };
-  const game = tideBattle(id, 396, true, options);
-  const resumed = tideBattle(id, 396, true, options);
+  const game = tideBattle(id, 396, options);
+  const resumed = tideBattle(id, 396, options);
   let savedAt = 0;
   for (let at = 0; at <= 40_000; at += 25) {
     game.step(at, 130);
@@ -221,7 +155,7 @@ it.each([
 });
 
 it('首領死亡會移除未到期的潮柱預警', () => {
-  const game = tideBattle('deep_tide_lord', 396, true);
+  const game = tideBattle('deep_tide_lord', 396);
   let at = 0;
   for (; at < 45_000 && game.minions.length === 0; at += 25) game.step(at);
   expect(game.minions.length).toBe(2);

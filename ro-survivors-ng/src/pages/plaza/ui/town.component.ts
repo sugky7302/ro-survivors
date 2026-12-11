@@ -9,6 +9,7 @@ import {
   NgZone,
   OnDestroy,
   ViewChild,
+  afterNextRender,
   inject,
   input,
   computed,
@@ -28,12 +29,13 @@ import { patchProgressValues, progressRevision, readProgressValue, type Progress
 import { PET_STORAGE_KEY, parsePetCollection, petSpriteId } from '@entities/pet';
 import { getStageById, getSpecialStageById, getStageDisplayName, STAGES } from '@entities/stage';
 import { getJob } from '@entities/job';
-import { RunReturnHub, resolveRunReturnHub } from '@entities/run-session';
+import { BOSS_TREE_RULES, RunReturnHub, bossSnapshotCompatibility, resolveRunReturnHub } from '@entities/run-session';
 import { PlayerPreferencesRepository, resolveFpsLimit } from '@entities/player-settings';
 import {
   bestTowerRecordForCharacter,
   createTowerProgress,
   readLocalTowerReplays,
+  removeOutdatedTowerReplays,
   readTowerProgress,
   resetTowerUpgrades,
   towerMaximumFloor,
@@ -41,7 +43,7 @@ import {
 } from '@entities/tower';
 import {
   MS008_PRIZE_UNLOCK, RunProgress, StoryRewardComponent, resumeBlock, resumeFailureMessageKey,
-  type ResumeBlock, type StoryRewardChoice,
+  ResumeBlockReason, type ResumeBlock, type StoryRewardChoice,
 } from '@features/run-progress';
 import { buildPaperdollLook } from '@features/manage-cosmetics';
 import { MenuAudio } from '@features/settings';
@@ -232,11 +234,19 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
                 } @else {
                   @if (resumeBlocked(); as blocked) {
                     <p class="resume-block" role="alert">{{ blocked.messageKey | translate }}</p>
+                    @if (oldBossSnapshot()) {
+                      <p>{{ (snapshot.cheat ? 'plaza.town.abandonOldCheat'
+                        : 'plaza.town.resolveOldBossRun') | translate }}</p>
+                    }
                   }
                   <div class="resume-actions">
                     <button roButton type="button" [disabled]="!!resumeBlocked()"
                       (click)="resumeRun()">{{ 'plaza.town.resume' | translate }}</button>
-                    <button roButton type="button" (click)="discardRun()">{{ 'plaza.town.discard' | translate }}</button>
+                    @if (!oldBossSnapshot() || !snapshot.cheat) {
+                      <button roButton type="button" (click)="discardRun()">
+                        {{ (oldBossSnapshot() ? 'plaza.town.settleOldBossRun' : 'plaza.town.discard') | translate }}
+                      </button>
+                    }
                     <button roButton type="button" (click)="askAbandon()">{{ 'plaza.town.abandon' | translate }}</button>
                   </div>
                 }
@@ -383,16 +393,18 @@ export class TownComponent implements AfterViewInit, OnDestroy {
   private readonly suspendedUnreadable = signal(false);
   /** 續玩提示是否已進入「放棄續玩」二次確認。 */
   protected readonly abandonConfirm = signal(false);
-  /**
-   * 續玩受阻的原因；可以續玩時為 null。
-   * 按鈕停用時一定要說明原因，否則玩家只會覺得「按了沒反應」。
-   */
-  protected readonly resumeBlocked = computed<ResumeBlock | null>(() => resumeBlock({
-    hasSnapshot: Boolean(this.suspended()),
-    unreadable: this.suspendedUnreadable(),
-    stage: this.suspended()?.stage,
-    expandedContent: this.preferences.preferences().expandedContent,
-  }));
+  protected readonly oldBossSnapshot = computed(() => this.resumeBlocked()?.reason === ResumeBlockReason.BossVersionExpired);
+  /** 回傳停用續玩的原因，供提示及按鈕共用。 */
+  protected readonly resumeBlocked = computed<ResumeBlock | null>(() => {
+    const snapshot = this.suspended();
+    return resumeBlock({
+      hasSnapshot: Boolean(snapshot),
+      unreadable: this.suspendedUnreadable(),
+      stage: snapshot?.stage,
+      bossCompatibility: snapshot ? bossSnapshotCompatibility(snapshot) : undefined,
+      expandedContent: this.preferences.preferences().expandedContent,
+    });
+  });
   protected readonly notice = signal<{ title: string; exp?: number; job?: number } | null>(null);
   /** 查找續玩提示中的關卡名稱。未知的舊存檔保留既有顯示名稱。 */
   protected stageName(id: string): string {
@@ -410,12 +422,26 @@ export class TownComponent implements AfterViewInit, OnDestroy {
   private pendingLaunch?: { stageId: string; extra: Record<string, number> };
   private lastConfirm = false;
 
+  /** 清理本機舊重播，並處理戰鬥頁退回的續玩請求。 */
   constructor() {
     const showLegacyZenyNotice = injectLegacyZenyNotice();
     showLegacyZenyNotice();
-    // 續玩失敗時戰鬥頁會帶 `resumeFailed` 回來，這裡把原因顯示給玩家（而不是静静回廣場）。
-    const failureKey = resumeFailureMessageKey(this.route.snapshot.queryParamMap.get('resumeFailed'));
+    removeOutdatedTowerReplays(this.storage, BOSS_TREE_RULES);
+    const resumeFailure = this.route.snapshot.queryParamMap.get('resumeFailed');
+    const failureKey = resumeFailureMessageKey(resumeFailure);
     if (failureKey) this.notice.set({ title: failureKey });
+    if (resumeFailure === ResumeBlockReason.BossVersionExpired) {
+      // 等待原生對話框進入 DOM，讓玩家回到據點時可直接處理舊局。
+      afterNextRender(() => {
+        if (this.activeWindow() || !this.characterId) return;
+        const snapshot = this.runs.read(this.characterId);
+        if (snapshot && bossSnapshotCompatibility(snapshot) === 'expired') {
+          this.notice.set(null);
+          this.suspended.set(snapshot);
+          this.openWindow('suspended');
+        }
+      });
+    }
     effect(() => {
       const fpsLimit = this.fpsLimit();
       this.loop?.setFpsLimit(fpsLimit);
@@ -498,7 +524,7 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     }
 
     this.input = new InputRouter(canvas, { gamepadEnabled: true });
-    this.input.attach();
+    if (!this.isDialogOpen()) this.input.attach();
     this.bindResize(canvas);
     this.bindMouseClick(canvas);
 
@@ -827,6 +853,7 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     }
   }
 
+  /** 結算已保存的進度後，回到選關或繼續先前選擇的出征。 */
   protected discardRun(): void {
     if (!this.characterId) return;
     try {

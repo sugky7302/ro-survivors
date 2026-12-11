@@ -1,7 +1,7 @@
 export { RunReturnHub, resolveRunReturnHub } from './model/run-return-hub';
 export type { RunCheatState } from './model/run-snapshot';
 export {
-  RUN_SNAPSHOT_PREFIX, canCaptureRun, captureRunSnapshot, decodeRunSnapshot, discardedRunResult, encodeRunSnapshot,
+  BOSS_TREE_RULES, RUN_SNAPSHOT_PREFIX, bossSnapshotCompatibility, canCaptureRun, captureRunSnapshot, decodeRunSnapshot, discardedRunResult, encodeRunSnapshot,
   festivalBallForDefeat, festivalBallsFromSnapshot, inspectRunSnapshot, isRunSnapshotV1, isRunStage, restoreRunSnapshot,
   runSnapshotKey,
 } from './model/run-snapshot';

@@ -259,14 +259,14 @@ export class BossTreeState {
   }
 }
 
-/** 相容調度採資料順序。專屬腳本先於血量切階與選招。 */
-export interface LegacyTreeSelector {
+/** 候選表採用資料順序。專屬腳本先於血量切階與選招。 */
+export interface DirectTreeSelector {
   readonly candidates: readonly Extract<BossTreeAction, { kind: 'Cast' }>[];
   readonly script?: Extract<BossTreeAction, { kind: 'Script' }>['script'];
 }
 
-/** 可直接編譯成候選表的舊調度樹。其他樹形使用一般執行器。 */
-export function compileLegacySelector(root: BossTreeNode): LegacyTreeSelector | undefined {
+/** 把固定形狀的選招樹編譯成候選表。其他樹形使用一般執行器。 */
+export function compileDirectSelector(root: BossTreeNode): DirectTreeSelector | undefined {
   if (root.type !== 'Selector' || root.policy !== 'priority' ||
       (root.children.length !== 2 && root.children.length !== 3)) return undefined;
   const scriptNode = root.children.length === 3 ? root.children[0] : undefined;

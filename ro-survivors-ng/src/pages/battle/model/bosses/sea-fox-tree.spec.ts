@@ -13,13 +13,13 @@ type BossId = 'drake' | 'cat_o_nine_tail';
 const bounds = { width: 3500, height: 3500, spawnX: 1600, spawnY: 1600 };
 
 /** 用可控時鐘執行同一首領。每個模擬步提供獨立的玩家座標。 */
-function battle(id: BossId, seed: number, rules: false | 1 | 2 | 3, tower = false) {
+function battle(id: BossId, seed: number, tower = false) {
   const boss = createRuntimeMonster({
     defId: id, id: 83, x: 1600, y: 1600, elapsedSec: 0, difficulty: DEFAULT_DIFFICULTY,
     stageTier: 1, gemExpMult: 1, elite: false,
   })!;
   const control = new BossAttackController();
-  control.reset(seed, rules);
+  control.reset(seed);
   let nowMs = 0;
   let target: { x: number; y: number } | undefined;
   let hp = 100_000;
@@ -88,35 +88,11 @@ function matchTrace(before: readonly unknown[], after: readonly unknown[], conte
 }
 
 for (const id of ['drake', 'cat_o_nine_tail'] as const) {
-  it(`${id} 12 組同種子招式、召喚、預警及命中事件 SHA-256 與舊控制器一致`, () => {
-    const cases = [];
-    const casts = new Set<string>();
-    for (let seed = 1; seed <= 12; seed++) {
-      const reference = battle(id, seed, false);
-      const tree = battle(id, seed, 3);
-      const before = [];
-      const after = [];
-      const dt = seed % 2 ? 25 : 1000 / 60;
-      for (let frame = 0; frame <= Math.floor(55_000 / dt); frame++) {
-        const at = frame * dt;
-        const position = at % 9000;
-        const distance = position < 4600 ? 80 : position < 8000 ? 490 : 760;
-        before.push(reference.step(at, distance));
-        const row = tree.step(at, distance);
-        after.push(row);
-        for (const e of row[1]) if (!Array.isArray(e) && e.type === 'boss_cast') casts.add(e.nameKey);
-      }
-      cases.push([seed, matchTrace(before, after, id + '/seed=' + seed)]);
-      expect(tree.damageSources).toEqual(reference.damageSources);
-    }
-    expect(casts.size).toBe(id === 'drake' ? 4 : 5);
-    console.info(`wave396a ${id} SHA-256 ${digest(cases)}`);
-  }, 30_000);
 
   it(`${id} 存讀排程後保留同一段事件，死亡時取消尚未結算的工作`, () => {
     const accepted = new Set<string>();
     for (let seed = 1; seed <= 12 && accepted.size < (id === 'drake' ? 1 : 2); seed++) {
-      const original = battle(id, seed, 3);
+      const original = battle(id, seed);
       for (let at = 0; at <= 19_000; at += 25) {
         original.step(at, 110);
         const saved = original.control.captureTree(original.boss);
@@ -126,7 +102,7 @@ for (const id of ['drake', 'cat_o_nine_tail'] as const) {
           : saved?.queue.some(({ type }) => type === 'blazeWindup') ? 'claws'
             : saved?.zones?.length && saved.queue.some(({ type }) => type === 'zoneHit') ? 'fire' : null;
         if (!type || accepted.has(type)) continue;
-        const restored = battle(id, seed + 100, 3);
+        const restored = battle(id, seed + 100);
         restored.resume(at, original);
         expect(restored.control.captureTree(restored.boss)?.queue.map((task) => task.skillKey))
           .toEqual(saved?.queue.map((task) => task.skillKey));
@@ -151,13 +127,3 @@ for (const id of ['drake', 'cat_o_nine_tail'] as const) {
     expect(accepted).toEqual(id === 'drake' ? new Set(['ring-wave']) : new Set(['claws', 'fire']));
   });
 }
-
-it('海盜之王與九尾狐只在版本 3 新局使用行為樹，塔樓使用舊控制器', () => {
-  for (const id of ['drake', 'cat_o_nine_tail'] as const) {
-    for (const [version, tower] of [[false, false], [1, false], [2, false], [3, false], [3, true]] as const) {
-      const run = battle(id, 396, version, tower);
-      run.step(3000);
-      expect(Boolean(run.control.captureTree(run.boss))).toBe(version === 3 && !tower);
-    }
-  }
-});

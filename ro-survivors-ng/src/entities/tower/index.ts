@@ -50,6 +50,7 @@ export {
   parseLocalTowerReplays,
   quantizeReplayAxis,
   readLocalTowerReplays,
+  removeOutdatedTowerReplays,
   sampleReplayInputAtTick,
   saveLocalTowerReplay,
   totalReplayTicks,

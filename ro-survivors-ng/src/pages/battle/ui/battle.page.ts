@@ -44,7 +44,7 @@ import { getRarityByIndex } from '@entities/item';
 import { getMonster, MONSTER_SUBSTITUTE_SOUND_IDS, MonsterTier } from '@entities/monster';
 import { getJob, getStartSkill } from '@entities/job';
 import { petSpriteId } from '@entities/pet';
-import { canCaptureRun, resolveRunReturnHub } from '@entities/run-session';
+import { BOSS_TREE_RULES, bossSnapshotCompatibility, canCaptureRun, resolveRunReturnHub } from '@entities/run-session';
 import {
   formatSkillTooltipStats,
   getSkill,
@@ -57,6 +57,7 @@ import {
 import {
   appendReplayInput,
   findLocalTowerReplay,
+  removeOutdatedTowerReplays,
   nextTowerSpeed,
   readTowerSpeed,
   sampleReplayInputAtTick,
@@ -650,7 +651,13 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     this.returnHub = resolveRunReturnHub(stageId, query.get('returnHub'));
     this.compactDrops.set(readCompactDrops(this.storage));
     const replayId = query.get('replayId');
+    if (replayId || stageId === 'endless') removeOutdatedTowerReplays(this.storage, BOSS_TREE_RULES);
     const replay = replayId ? findLocalTowerReplay(this.storage, replayId) : undefined;
+    if (replay && replay.bossTreeRules !== BOSS_TREE_RULES) {
+      if ((replay.bossTreeRules ?? 0) > BOSS_TREE_RULES) this.error.set('battle.loot.replayNeedsNewerVersion');
+      else this.backToTown();
+      return;
+    }
     if ((replay?.affixPoolRules !== undefined && replay.affixPoolRules !== 1 && replay.affixPoolRules !== 2) ||
         (replay?.skillLevelAffixRules !== undefined &&
           (replay.skillLevelAffixRules !== 1 || replay.affixPoolRules === undefined))) {
@@ -671,7 +678,14 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     }
     const requestedFloor = replay ? replay.startFloor : Number(query.get('floor')) || snapshot?.cheat?.towerFloor;
     const resume = !replay && wantsResume && snapshot?.stage === stageId;
-    if (resume) this.returnHub = resolveRunReturnHub(stageId, snapshot.returnHub);
+    if (resume) {
+      this.returnHub = resolveRunReturnHub(stageId, snapshot.returnHub);
+      const compatibility = bossSnapshotCompatibility(snapshot);
+      if (compatibility !== 'current') {
+        this.backToTownWithResumeFailure(compatibility === 'expired' ? 'boss-expired' : 'boss-newer');
+        return;
+      }
+    }
     this.towerFloorMode = stageId === 'endless' && requestedFloor !== undefined && requestedFloor > 1;
     this.towerSaveUsedFlag = stageId === 'endless' && resume;
     if (snapshot && !resume) {
@@ -2454,7 +2468,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
    * 續玩失敗時回到廣場，並帶上失敗原因讓廣場顯示說明。
    * 沒有原因時等同一般返回，避免覆蓋其他流程既有的提示。
    */
-  private backToTownWithResumeFailure(reason: 'unreadable' | 'missing' | 'blocked' | null): void {
+  private backToTownWithResumeFailure(reason: 'unreadable' | 'missing' | 'blocked' | 'boss-expired' | 'boss-newer' | null): void {
     void this.router.navigate(['/town'], {
       queryParams: {
         characterId: this.characterId,
@@ -2518,6 +2532,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
           score: summary.endless.score,
           seed: this.recordSeed,
           tickRate: SIMULATION_HZ,
+          bossTreeRules: BOSS_TREE_RULES,
           ...(this.state?.overflowRules && { overflowRules: 1 as const }),
           ...(this.state?.skillPoolRules && { skillPoolRules: 1 as const }),
           ...(this.state?.earlyExpRules && { earlyExpRules: 1 as const }),
@@ -2534,6 +2549,8 @@ export class BattlePage implements AfterViewInit, OnDestroy {
           ...(this.state?.bossLootRules && { bossLootRules: 1 as const }),
           ...(this.state?.standaloneBalanceRules && { standaloneBalanceRules: 1 as const }),
           ...(this.state?.expansionGearRules && { expansionGearRules: 1 as const }),
+          ...(this.state?.affixTierRules && { affixTierRules: 1 as const }),
+          ...(this.state?.gearEffectRules && { gearEffectRules: 1 as const }),
           ...(this.state?.skillLevelAffixRules && { skillLevelAffixRules: 1 as const }),
           ...(this.state?.affixPoolRules && {
             affixPoolRules: this.state.affixPoolRules,

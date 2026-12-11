@@ -30,15 +30,6 @@
             "type": "number",
             "const": 1
           },
-          "minRules": {
-            "type": "integer",
-            "exclusiveMinimum": 0,
-            "maximum": 9007199254740991
-          },
-          "scheduler": {
-            "type": "string",
-            "const": "legacy-boss-v1"
-          },
           "attacks": {
             "maxItems": 16,
             "type": "array",
@@ -49,19 +40,55 @@
                   "type": "string",
                   "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
                 },
-                "legacySlot": {
+                "nameKey": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "cooldownMs": {
                   "type": "integer",
                   "minimum": 0,
-                  "maximum": 15
-                },
-                "minRules": {
-                  "type": "integer",
-                  "exclusiveMinimum": 0,
                   "maximum": 9007199254740991
                 },
-                "announcement": {
+                "range": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "summon": {
+                  "type": "boolean"
+                },
+                "fieldOnly": {
+                  "type": "boolean"
+                },
+                "fieldStageId": {
                   "type": "string",
-                  "pattern": "^battle\\.(?:bossAttack|deepTide)\\."
+                  "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+                },
+                "tier3": {
+                  "type": "boolean"
+                },
+                "throneBusyMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "sharedCooldown": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+                    },
+                    "durationMs": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "durationMs"
+                  ],
+                  "additionalProperties": false
                 },
                 "lockMs": {
                   "type": "integer",
@@ -74,8 +101,9 @@
               },
               "required": [
                 "id",
-                "legacySlot",
-                "announcement",
+                "nameKey",
+                "cooldownMs",
+                "range",
                 "lockMs",
                 "root"
               ],
@@ -88,6 +116,10 @@
             "items": {
               "type": "object",
               "properties": {
+                "nameKey": {
+                  "type": "string",
+                  "minLength": 1
+                },
                 "atHpRatio": {
                   "type": "number",
                   "minimum": 0,
@@ -149,6 +181,85 @@
                 }
               },
               "required": [
+                "nameKey",
+                "atHpRatio",
+                "effect"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "towerPhases": {
+            "maxItems": 16,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "nameKey": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "atHpRatio": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "haste": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "effect": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "program"
+                        },
+                        "lockMs": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "root": {
+                          "$ref": "#/$defs/__schema1"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "lockMs",
+                        "root"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "moonBell"
+                        },
+                        "durationMs": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "sealed": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "durationMs",
+                        "sealed"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "nameKey",
                 "atHpRatio",
                 "effect"
               ],
@@ -162,8 +273,6 @@
         "required": [
           "monsterId",
           "revision",
-          "minRules",
-          "scheduler",
           "attacks",
           "root"
         ],

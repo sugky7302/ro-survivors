@@ -76,10 +76,15 @@ const atom = z.discriminatedUnion('type', [
   ]) }),
   z.strictObject({ id, type: z.literal('FireMoon'), radius: positive, windupMs: ms, multiplier: amount }),
 ]);
-const program = z.strictObject({ id, legacySlot: z.number().int().min(0).max(15),
-  minRules: z.number().int().positive().optional(), announcement: z.string().regex(/^battle\.(?:bossAttack|deepTide)\./), lockMs: ms, root: actionNodeSchema(atom) });
+const program = z.strictObject({
+  id, nameKey: z.string().min(1), cooldownMs: ms, range: amount,
+  summon: z.boolean().optional(), fieldOnly: z.boolean().optional(), fieldStageId: id.optional(),
+  tier3: z.boolean().optional(), throneBusyMs: ms.optional(),
+  sharedCooldown: z.strictObject({ id, durationMs: ms }).optional(),
+  lockMs: ms, root: actionNodeSchema(atom),
+});
 const phase = z.strictObject({
-  atHpRatio: amount.max(1), haste: positive.optional(),
+  nameKey: z.string().min(1), atHpRatio: amount.max(1), haste: positive.optional(),
   effect: z.discriminatedUnion('kind', [
     z.strictObject({ kind: z.literal('program'), lockMs: ms, root: actionNodeSchema(atom) }),
     z.strictObject({ kind: z.literal('moonBell'), durationMs: ms, sealed: z.boolean() }),
@@ -154,49 +159,44 @@ const bossTreesSchema = z.strictObject({
   $schema: z.string(), $source: z.string(),
   schemaVersion: z.literal(1),
   trees: z.array(z.strictObject({
-    monsterId: id, fieldStageId: id.optional(), revision: z.literal(1), minRules: z.number().int().positive(), scheduler: z.literal('legacy-boss-v1'),
-    attacks: z.array(program).max(16), phases: z.array(phase).max(16).optional(), root: node,
+    monsterId: id, fieldStageId: id.optional(), revision: z.literal(1),
+    attacks: z.array(program).max(16), phases: z.array(phase).max(16).optional(), towerPhases: z.array(phase).max(16).optional(), root: node,
   })).max(128),
 }).superRefine(({ trees }, context) => {
   const monsters = new Set<string>();
   for (const [index, tree] of trees.entries()) {
     const attacks = new Set(tree.attacks.map((entry) => entry.id));
-    const slots = new Set(tree.attacks.map((entry) => entry.legacySlot));
     const nodes = new Set<string>();
-    const additions = new Map(tree.attacks.flatMap(({ id, minRules }) => minRules === undefined ? [] : [[id, minRules]] as const));
 
-    /** 限制巢狀深度與候選型別。新版葉只可加入有舊版候選的選招表。 */
-    function validate(current: BossTreeNode, depth: number, versionedChoice = false): boolean {
+    /** 限制巢狀深度與候選型別及招式 ID。 */
+    function validate(current: BossTreeNode, depth: number): boolean {
       if (depth > 16 || nodes.size >= 128 || nodes.has(current.id)) return false;
       nodes.add(current.id);
       if (current.type === 'Action' && current.kind === 'Cast') {
-        return attacks.has(current.attack) && (!additions.has(current.attack) || versionedChoice);
+        return attacks.has(current.attack);
       }
       if ('child' in current) return validate(current.child, depth + 1);
       if (!('children' in current)) return true;
       if (current.type === 'Selector' && current.policy === 'uniformReady') {
         if (current.children.some((child) => child.type !== 'Action' || child.kind !== 'Cast')) return false;
-        const hasBaseCandidate = current.children.some((child) =>
-          child.type === 'Action' && child.kind === 'Cast' && !additions.has(child.attack));
-        return current.children.every((child) => validate(child, depth + 1, hasBaseCandidate));
       }
       return current.children.every((child) => validate(child, depth + 1));
     }
 
     try {
       for (const attack of tree.attacks) validateActionTree(attack.root);
-      for (const [slot, entry] of tree.phases?.entries() ?? []) {
-        if (slot > 0 && entry.atHpRatio >= tree.phases![slot - 1]!.atHpRatio) throw new Error(invalidTreeMessage);
-        if (entry.effect.kind === 'program') validateActionTree(entry.effect.root);
+      for (const phases of [tree.phases ?? [], tree.towerPhases ?? []]) {
+        for (const [slot, entry] of phases.entries()) {
+          if (slot > 0 && entry.atHpRatio >= phases[slot - 1]!.atHpRatio) throw new Error(invalidTreeMessage);
+          if (entry.effect.kind === 'program') validateActionTree(entry.effect.root);
+        }
       }
     } catch (error) {
       const message = error instanceof Error ? error.message : invalidTreeMessage;
       context.addIssue({ code: 'custom', path: ['trees', index, 'attacks'], message });
     }
 
-    if ([...additions.values()].some((minRules) => minRules <= tree.minRules) ||
-        monsters.has(tree.monsterId) || attacks.size !== tree.attacks.length ||
-        slots.size !== tree.attacks.length || !validate(tree.root, 1)) {
+    if (monsters.has(tree.monsterId) || attacks.size !== tree.attacks.length || !validate(tree.root, 1)) {
       context.addIssue({ code: 'custom', path: ['trees', index], message: invalidTreeMessage });
     }
     monsters.add(tree.monsterId);

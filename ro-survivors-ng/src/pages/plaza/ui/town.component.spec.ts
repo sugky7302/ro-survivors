@@ -10,7 +10,7 @@ import {
 } from '@entities/character';
 import { COSMETICS_STORAGE_KEY, festivalCosmeticIds } from '@entities/cosmetics';
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
-import type { RunSnapshotInspection, RunSnapshotV1 } from '@entities/run-session';
+import { BOSS_TREE_RULES, type RunSnapshotInspection, type RunSnapshotV1 } from '@entities/run-session';
 import { RunProgress } from '@features/run-progress';
 import { MenuAudio } from '@features/settings';
 import {
@@ -33,6 +33,7 @@ const hero: CharacterV1 = {
 function setup(
   snapshot: RunSnapshotV1 | null = null,
   materials: Record<number, number> = {},
+  resumeFailed?: string,
 ) {
   const storage = createBrowserStorage(() => sessionStorage);
   storage.write(CHARACTER_STORAGE_KEY, JSON.stringify([hero]));
@@ -49,7 +50,7 @@ function setup(
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]), { provide: LOCAL_STORAGE_PORT, useValue: storage },
-      { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap({ characterId: hero.id }) } } },
+      { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap({ characterId: hero.id, ...(resumeFailed && { resumeFailed }) }) } } },
       { provide: MenuAudio, useValue: { playUi: vi.fn() } },
       { provide: RunProgress, useValue: run },
     ],
@@ -139,7 +140,7 @@ describe('TownComponent', () => {
 
   it('在續玩和捨棄時套用各自的關卡', () => {
     const snapshot: RunSnapshotV1 = {
-      v: 1, stage: 'sewer', time: 65, charExp: { base: 25 }, player: { x: 100, y: 100 },
+      v: 1, bossTreeRules: BOSS_TREE_RULES, stage: 'sewer', time: 65, charExp: { base: 25 }, player: { x: 100, y: 100 },
       slots: [], passives: [], passiveRank: [], runItems: [], runLoot: [], runCards: [], weapons: [], bosses: [], pickups: [],
     };
     const { town, navigate, run } = setup(snapshot);
@@ -159,7 +160,7 @@ describe('TownComponent', () => {
 
   it('擴充關卡關閉擴充內容時，繼續會說明原因而不是沒有反應', () => {
     const snapshot: RunSnapshotV1 = {
-      v: 1, stage: 'orc_village', time: 65, charExp: { base: 25 }, player: { x: 100, y: 100 },
+      v: 1, bossTreeRules: BOSS_TREE_RULES, stage: 'orc_village', time: 65, charExp: { base: 25 }, player: { x: 100, y: 100 },
       slots: [], passives: [], passiveRank: [], runItems: [], runLoot: [], runCards: [], weapons: [], bosses: [], pickups: [],
     };
     const { town, navigate } = setup(snapshot);
@@ -181,7 +182,7 @@ describe('TownComponent', () => {
   it('續玩受阻時畫面顯示原因並停用「繼續」', () => {
     vi.spyOn(TownComponent.prototype, 'ngAfterViewInit').mockResolvedValue();
     const snapshot: RunSnapshotV1 = {
-      v: 1, stage: 'toy_factory', time: 65, charExp: { base: 25 }, player: { x: 100, y: 100 },
+      v: 1, bossTreeRules: BOSS_TREE_RULES, stage: 'toy_factory', time: 65, charExp: { base: 25 }, player: { x: 100, y: 100 },
       slots: [], passives: [], passiveRank: [], runItems: [], runLoot: [], runCards: [], weapons: [], bosses: [], pickups: [],
     };
     const { fixture, town } = setup(snapshot);
@@ -208,6 +209,75 @@ describe('TownComponent', () => {
       .find((b) => b.textContent?.includes('plaza.town.resume')) as HTMLButtonElement | undefined)?.disabled).toBe(false);
   });
 
+  it.each(['discard', 'abandon'] as const)('顯示舊局選項，只有玩家選擇 %s 才處理快照', (action) => {
+    vi.spyOn(TownComponent.prototype, 'ngAfterViewInit').mockResolvedValue();
+    const snapshot: RunSnapshotV1 = {
+      v: 1, stage: 'sewer', time: 65, charExp: { base: 25 }, player: { x: 100, y: 100 },
+      slots: [], passives: [], passiveRank: [], runItems: [], runLoot: [], runCards: [], weapons: [], bosses: [], pickups: [],
+    };
+    const { fixture, town, navigate, run } = setup(snapshot);
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    const dialog = element.querySelector('dialog.town-dialog') as HTMLDialogElement;
+    dialog.showModal = () => { dialog.open = true; };
+    dialog.close = () => { dialog.open = false; };
+    const launch = { stageId: 'prontera', isStory: false, difficulty: DEFAULT_DIFFICULTY };
+    town['launchStage'](launch);
+    fixture.detectChanges();
+    expect(element.querySelector('.resume-block')?.textContent?.trim()).toBe('plaza.town.resumeBossVersionExpired');
+    expect(element.querySelector('.resume-actions button:disabled')).toBeTruthy();
+    expect(element.querySelector('.resume-actions')?.textContent).toContain('plaza.town.settleOldBossRun');
+    expect(element.textContent).toContain('plaza.town.resolveOldBossRun');
+
+    town['resumeRun']();
+    town['closeWindow']();
+    expect(navigate).not.toHaveBeenCalled();
+    expect(run.discard).not.toHaveBeenCalled();
+    expect(run.abandon).not.toHaveBeenCalled();
+    town['launchStage'](launch);
+    if (action === 'abandon') {
+      town['askAbandon']();
+      expect(run.abandon).not.toHaveBeenCalled();
+      town['abandonRun']();
+    } else {
+      town['discardRun']();
+    }
+    expect(run[action]).toHaveBeenCalledExactlyOnceWith(hero.id);
+  });
+
+  it('直接續玩過期快照退回廣場時，開啟舊局提示供玩家處理', () => {
+    vi.spyOn(TownComponent.prototype, 'ngAfterViewInit').mockResolvedValue();
+    const dialogPrototype = HTMLDialogElement.prototype;
+    const originalShowModal = Object.getOwnPropertyDescriptor(dialogPrototype, 'showModal');
+    const originalClose = Object.getOwnPropertyDescriptor(dialogPrototype, 'close');
+    const showModal = vi.fn(function (this: HTMLDialogElement) { this.open = true; });
+    Object.defineProperty(dialogPrototype, 'showModal', { configurable: true, value: showModal });
+    Object.defineProperty(dialogPrototype, 'close', {
+      configurable: true, value: function (this: HTMLDialogElement) { this.open = false; },
+    });
+    try {
+      const snapshot: RunSnapshotV1 = {
+        v: 1, bossTreeRules: BOSS_TREE_RULES - 1, stage: 'sewer', time: 65, charExp: {},
+        player: { x: 100, y: 100 }, slots: [], passives: [], passiveRank: [], runItems: [],
+        runLoot: [], runCards: [], weapons: [], bosses: [], pickups: [],
+      };
+      const { fixture, town, navigate, run } = setup(snapshot, {}, 'boss-expired');
+      fixture.detectChanges();
+      expect(town['activeWindow']()).toBe('suspended');
+      expect(town['suspended']()).toBe(snapshot);
+      expect(showModal).toHaveBeenCalled();
+      expect(navigate).not.toHaveBeenCalled();
+      expect(run.discard).not.toHaveBeenCalled();
+      expect(run.abandon).not.toHaveBeenCalled();
+      fixture.destroy();
+    } finally {
+      if (originalShowModal) Object.defineProperty(dialogPrototype, 'showModal', originalShowModal);
+      else Reflect.deleteProperty(dialogPrototype, 'showModal');
+      if (originalClose) Object.defineProperty(dialogPrototype, 'close', originalClose);
+      else Reflect.deleteProperty(dialogPrototype, 'close');
+    }
+  });
+
   it('續玩資料讀不回來時清除並提示玩家，不會静静開新的一局', () => {
     const { town, navigate, run } = setup(null);
     run.inspect.mockReturnValue({ state: 'invalid', snapshot: null });
@@ -220,7 +290,7 @@ describe('TownComponent', () => {
 
   it('續玩提示的放棄續玩需二次確認，確認後刪除快照並直接出發', () => {
     const snapshot: RunSnapshotV1 = {
-      v: 1, stage: 'sewer', time: 65, charExp: { base: 25 }, player: { x: 100, y: 100 },
+      v: 1, bossTreeRules: BOSS_TREE_RULES, stage: 'sewer', time: 65, charExp: { base: 25 }, player: { x: 100, y: 100 },
       slots: [], passives: [], passiveRank: [], runItems: [], runLoot: [], runCards: [], weapons: [], bosses: [], pickups: [],
     };
     const { town, navigate, run } = setup(snapshot);
@@ -280,7 +350,7 @@ describe('TownComponent', () => {
 
   it('D7 有中斷進度時，續玩不扣香火，確認捨棄進入洛陽才扣除香火', () => {
     const snapshot: RunSnapshotV1 = {
-      v: 1, stage: 'sewer', time: 65, charExp: { base: 25 }, player: { x: 100, y: 100 },
+      v: 1, bossTreeRules: BOSS_TREE_RULES, stage: 'sewer', time: 65, charExp: { base: 25 }, player: { x: 100, y: 100 },
       slots: [], passives: [], passiveRank: [], runItems: [], runLoot: [], runCards: [], weapons: [], bosses: [], pickups: [],
     };
     const { town, navigate } = setup(snapshot, { [FESTIVAL_INCENSE_ID]: 1 });

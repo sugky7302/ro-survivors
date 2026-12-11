@@ -1,8 +1,6 @@
-import type { MonsterSummonSpec } from '@entities/monster';
-import type { ExpandedStatusId } from '@entities/status-effect';
+import type { BattleBossArea, BattleBossAreaFx, BattleBossTraceArea, BattleBossZone, BossWarningTint, MonsterGroundSprite } from '../battle-state';
 
-import type { BattleBossArea, BattleBossAreaFx, BattleBossBlade, BattleBossTrace, BattleBossTraceArea, BattleBossZone, BossWarningTint, MonsterGroundSprite } from '../battle-state';
-
+/** 代表招式落點或地圖位置，使用場景像素。 */
 export interface Point {
   readonly x: number;
   readonly y: number;
@@ -19,14 +17,17 @@ export interface Impact {
   readonly shake?: { readonly durationMs: number; readonly magnitude: number };
 }
 
+/** 組合命中演出及地面預警樣式。 */
 export interface AreaImpact extends Impact {
   readonly areaFx?: BattleBossAreaFx;
   readonly tint?: BossWarningTint;
   readonly progressMs?: number;
 }
 
+/** 固定傷害，或按玩家最大生命值計算的傷害。 */
 export type BossDamage = number | { readonly maxHpFraction: number };
 
+/** 持續區域每次命中的效果與位移限制。 */
 export interface PersistentArea {
   readonly style: BattleBossZone['style'];
   readonly slow?: number;
@@ -34,107 +35,24 @@ export interface PersistentArea {
   readonly pull?: { readonly speed: number; readonly innerRadius: number };
 }
 
+/** 供首領腳本追蹤生命值與位置的召喚物。 */
 export interface BossMinion extends Point {
   hp: number;
   maxHp: number;
   dead: boolean;
 }
 
-/** 把頭目招式與戰鬥場地相接，提供施放期間的座標、碰撞與效果操作。 */
-export interface BossCast {
-  readonly rng: () => number;
-  origin(): Point;
-  aim(): Point;
-  liveAim(): Point | undefined;
-  healthRatio(): number;
-  maxHp(): number;
-  healFraction(fraction: number): void;
-  harmPlayer(multiplier: number): void;
-  inkVision(durationMs: number): boolean;
-  baseRadius(): number;
-  groupPeer(): (() => Point) | undefined;
-  face(point: Point): void;
-  attack(): void;
-  poseGroup(ids: ReadonlySet<string>): void;
-  at(delayMs: number, action: () => void): void;
-  warn(
-    area: BattleBossArea, windupMs: number, damage: BossDamage,
-    impact?: AreaImpact, onImpact?: () => void, shouldHit?: () => boolean, onHit?: () => void,
-  ): { move(point: Point): void; cancel(): void };
-  isWalkable(point: Point): boolean;
-  /** 地面衝鋒在牆前可走的距離，供預警和位移共用。 */
-  groundChargeDistance?(origin: Point, angle: number, length: number): number;
-  /** 檢查衝鋒與目標間的牆面阻擋。 */
-  clearLine?(origin: Point, target: Point): boolean;
-  hit(area: BattleBossArea, damage: BossDamage): void;
-  during(durationMs: number, action: (elapsedMs: number, dtMs: number) => void): void;
-  travel(target: Point): void;
-  flight(remainingMs: number, elevation: number, opacity: number): void;
-  blades(slots: readonly BattleBossBlade[]): void;
-  trace(style: BattleBossTrace['style']): (areas: readonly BattleBossTraceArea[]) => void;
-  movePlayer(point: Point): void;
-  slowPlayer(factor: number, durationMs: number): void;
-  inflictPlayerStatus(statusId: ExpandedStatusId, chance: number): void;
-  pushPlayer(angle: number, distance: number, durationMs: number): void;
-  venom(multiplier: number, durationMs: number): void;
-  spawnMinion(defId: string, point: Point): BossMinion | undefined;
-  despawnMinion(monster: BossMinion): void;
-  announce(key: string): void;
-  reactiveGuard(durationMs: number, counter: () => void): void;
-  formation(angle: number, length: number, width: number, gap: number, windupMs: number, damage: number): void;
-  rally(): void;
-  duel(): void;
-  banner(): number;
-  jumpLanding(target: Point): Point;
-  move(from: Point, to: Point, delayMs: number, durationMs: number, kind: 'jump' | 'dash', jumpHeight?: number): void;
-  fade(from: number, to: number, durationMs: number): void;
-  blinkNearTarget(minRadius: number, maxRadius: number, attempts: number): Point;
-  burrow(durationMs: number, sinkMs: number): void;
-  surface(point: Point, sinkMs?: number): void;
-  guard(durationMs: number, reduction: number): void;
-  effect(point: Point, radius: number, impact: Impact): void;
-  areaEffect(area: BattleBossArea, style: BattleBossAreaFx): void;
-  persist(area: CircleArea, durationMs: number, spec: PersistentArea): void;
-  bubble(from: Point, to: Point, radius: number, durationMs: number): void;
-  festivalProjectile(
-    from: Point, to: Point, radius: number, durationMs: number, height: number, style: 'peach' | 'mochi', spin: number,
-  ): void;
-  ember(target: Point, offset: Point, height: number, radius: number, style?: 'shaman'): void;
-  summon(spec: MonsterSummonSpec): void;
-  summonAt(defId: string, point: Point): void;
-  moonBell(durationMs: number, sealed: boolean): number;
-}
-
-export type Factory = (cast: BossCast) => number;
-
-/** 登錄一招頭目攻擊的距離、冷卻及可用場地。 */
-export interface BossAttack {
-  readonly nameKey: string;
-  readonly cooldownMs: number;
-  readonly range: number;
-  readonly run: Factory;
-  readonly summon?: boolean;
-  readonly sharedCooldown?: { readonly id: string; readonly durationMs: number };
-  readonly fieldOnly?: boolean;
-  readonly fieldStageId?: string;
-  readonly tier3?: boolean;
-  /** 王座退場依原作 busyUntil 判定，部分招式另有較長的 castLockUntil。 */
-  readonly throneBusyMs?: number;
-}
-
+/** 圓形預警與圓形碰撞共用的範圍。 */
 export type CircleArea = Extract<BattleBossArea, { kind: 'circle' }>;
 
-/** 原作 g1。火區每 500 ms 結算，第一跳在 650 ms。 */
-export function firePatch(
-  cast: BossCast, point: Point, radius: number, spec: { readonly durationMs: number; readonly multiplier: number },
-): void {
-  cast.persist({ kind: 'circle', ...point, radius }, spec.durationMs, {
-    style: 'fire', damage: { intervalMs: 500, delayMs: 150, multiplier: spec.multiplier },
-  });
+/** 讓招式發出地面效果及命中演出。 */
+export interface BossImpactHost {
+  areaEffect(area: BattleBossArea, style: BattleBossAreaFx): void;
+  effect(point: Point, radius: number, impact: Impact): void;
 }
 
 /** 播放金色地面效果。前導命中另播放金幣音效與震動。 */
-export function goldBurst(cast: Pick<BossCast, 'areaEffect' | 'effect'>, point: Point, radius: number, audible = true): void {
+export function goldBurst(cast: BossImpactHost, point: Point, radius: number, audible = true): void {
   cast.areaEffect({ kind: 'circle', ...point, radius }, 'gold');
   if (audible) {
     cast.effect(point, radius, {
@@ -143,37 +61,7 @@ export function goldBurst(cast: Pick<BossCast, 'areaEffect' | 'effect'>, point: 
   }
 }
 
-export function jumpTo(
-  cast: BossCast, target: Point, radius: number, windupMs: number, damage: number,
-  impact?: AreaImpact, onImpact?: () => void,
-): void {
-  const landing = cast.jumpLanding(target);
-  const flightMs = Math.min(420, windupMs * 0.45);
-  cast.face(landing);
-  cast.move(cast.origin(), landing, windupMs - flightMs, flightMs, 'jump');
-  cast.warn({ kind: 'circle', ...landing, radius }, windupMs, damage, impact, () => {
-    cast.attack();
-    onImpact?.();
-  });
-}
-
-
-/** 原作 WT。蓄力期間拉動玩家，結束時才在中心結算傷害。 */
-export function vortex(
-  pullRadius: number, speed: number, impactRadius: number, damage: number, impact: AreaImpact,
-  style: 'vortex' | 'rose_vortex' = 'vortex',
-): Factory {
-  return (cast) => {
-    const center = cast.origin();
-    cast.attack();
-    cast.persist({ kind: 'circle', ...center, radius: pullRadius }, 3200, {
-      style, pull: { speed, innerRadius: 20 },
-    });
-    cast.warn({ kind: 'circle', ...center, radius: impactRadius }, 3200, damage, impact);
-    return 3500;
-  };
-}
-
+/** 提供沿路徑的距離查詢及碰撞區段。 */
 export interface BossPath {
   readonly length: number;
   distanceTo(point: Point, from?: number, to?: number): number;
@@ -194,6 +82,7 @@ export function bossPath(points: readonly Point[]): BossPath {
     return [{ start, begin, size, dx: dx / size, dy: dy / size, angle: Math.atan2(dy, dx) }];
   });
 
+  /** 把指定距離區間對應到有交集的折線區段。 */
   function slice(from: number, to: number) {
     return links.flatMap((link) => {
       const start = Math.max(from - link.begin, 0);

@@ -11,7 +11,6 @@ const root = path.resolve(import.meta.dirname, '..');
 const stepMs = 1000 / 60;
 const savedAt = 1_800_000_000_000;
 const stationary = { moveX: 0, moveY: 0 };
-const oldBoss = 'retire-at-A0';
 
 /** 載入正式模擬器及既有編解碼。A4 可移動核心並沿用同一份樣本。 */
 async function loadRuntime() {
@@ -137,12 +136,11 @@ function runMode(api, { stageId, seed, ticks }) {
   }, story);
 }
 
-/** 產生可由正式快照解碼器載入的舊首領樣本。保存點在王座招式開始前。 */
-function recordLegacyResume(api) {
+/** 在王座首領施放招式前保存目前版本的戰鬥。 */
+function recordResume(api) {
   const seed = 40705;
   const config = {
     ...configFor(api, 'goblin_throne', seed),
-    bossTreeRules: 1,
     standaloneBalanceRules: false,
     gearEffectRules: false,
   };
@@ -156,16 +154,15 @@ function recordLegacyResume(api) {
   return {
     seed,
     ticks: 480,
-    legacyBoss: oldBoss,
     snapshot: JSON.parse(api.encodeRunSnapshot(sim.toSnapshot(savedAt))),
   };
 }
 
-/** 經正式解碼流程恢復快照，保留解碼所得版本以驗證舊招式。 */
-function runLegacyResume(api, specimen) {
+/** 經正式解碼流程恢復目前版本，並驗證續玩後的事件。 */
+function runResume(api, specimen) {
   const snapshot = api.decodeRunSnapshot(JSON.stringify(specimen.snapshot));
-  assert.ok(snapshot, '舊續玩樣本無法解碼');
-  assert.equal(snapshot.bossTreeRules, 1);
+  assert.ok(snapshot, '續玩樣本無法解碼');
+  assert.equal(api.bossSnapshotCompatibility(snapshot), 'current');
   const sim = api.createBattleSimulator();
   sim.fromSnapshot(snapshot, configFor(api, snapshot.stage, specimen.seed));
   return fingerprint(sim, specimen.ticks, () => {
@@ -224,7 +221,7 @@ function recordTower(api, tickRate) {
     id: `arena-baseline-${tickRate}`, characterId: character.id, characterName: character.name,
     job: character.job, promotion: 'knight', startedAt: savedAt,
     startFloor: tickRate === 60 ? 10 : 5, maxFloor: 60, floorReached: 0,
-    score: 0, seed, totalTicks: tickRate * 18, runs: [], picks: [],
+    score: 0, seed, totalTicks: tickRate * 18, runs: [], picks: [], bossTreeRules: api.BOSS_TREE_RULES,
     build: {
       level: 60, jobLevel: 50, stats: { ...character.stats, str: 99 },
       talents: {}, skills: [], towerUps: {}, equippedItemIds: { weapon: 1104 },
@@ -247,13 +244,14 @@ function recordTower(api, tickRate) {
   replay.floorReached = sim.getState().endless.floor;
   replay.score = sim.getState().endless.score;
   assert.deepEqual(runTowerReplay(api, replay), recorded, '塔重播須重現錄製時的事件與快照');
-  return { legacyBoss: oldBoss, replay };
+  return { replay };
 }
 
 /** 從持久化資料解碼並逐 tick 重播，舊格式使用 30 Hz。 */
 function runTowerReplay(api, specimen) {
   const [replay] = api.parseLocalTowerReplays(JSON.stringify([specimen]));
   assert.ok(replay, '塔重播樣本無法解碼');
+  assert.equal(replay.bossTreeRules, api.BOSS_TREE_RULES);
   assert.equal(api.totalReplayTicks(replay.runs), replay.totalTicks);
   const sim = api.createBattleSimulator();
   sim.init(towerConfig(api, replay));
@@ -275,14 +273,19 @@ function runTowerReplay(api, specimen) {
 /** 計算所有樣本的指紋，檢查每個樣本都經過預定的遊戲路徑。 */
 function runCases(api, fixtures) {
   const results = Object.fromEntries(fixtures.modes.map((mode) => [mode.stageId, runMode(api, mode)]));
-  results.legacyResume = runLegacyResume(api, fixtures.legacyResume);
+  if (fixtures.legacyResume) {
+    const retired = api.decodeRunSnapshot(JSON.stringify(fixtures.legacyResume.snapshot));
+    assert.ok(retired, '過期快照必須保留結算所需資料');
+    assert.equal(api.bossSnapshotCompatibility(retired), 'expired');
+  }
+  results.resume = runResume(api, fixtures.resume);
   for (const { replay } of fixtures.towerReplays) results[replay.id] = runTowerReplay(api, replay);
   assert.ok(results.prontera.eventTypes.monster_die > 0);
   assert.equal(results.mvp_arena.eventTypes.boss_announce, 42);
   assert.ok(results.mvp_arena.eventTypes.boss_cast > 0);
   assert.ok(results.prt_castle.eventTypes.shake > 0);
   assert.ok(results.endless.eventTypes.boss_cast > 0);
-  assert.ok(results.legacyResume.eventTypes.boss_area_fx > 0);
+  assert.ok(results.resume.eventTypes.boss_area_fx > 0);
   return results;
 }
 
@@ -321,19 +324,21 @@ export async function verifyBattleArenaBaseline() {
   return results;
 }
 
-/** 重算同一批輸入的指紋。已有的舊續玩與塔重播樣本保留原始資料。 */
+/** 重算指紋。首領版本更新時重錄續玩與塔樓，保留舊快照的相容性樣本。 */
 async function writeBaseline() {
   const api = await loadRuntime();
   const fixtures = fs.existsSync(fixturePath) ? JSON.parse(fs.readFileSync(fixturePath, 'utf8')) : {
     modes: [
       { stageId: 'prontera', seed: 40701, ticks: 2400 },
       { stageId: 'mvp_arena', seed: 40702, ticks: 4200 },
-      { stageId: 'endless', seed: 40707, ticks: 1080, legacyBoss: 'rebaseline-at-A0' },
+      { stageId: 'endless', seed: 40707, ticks: 1080 },
       { stageId: 'prt_castle', seed: 40704, ticks: 1200 },
     ],
-    legacyResume: recordLegacyResume(api),
-    towerReplays: [recordTower(api, 60), recordTower(api, 30)],
   };
+  if (fixtures.resume?.snapshot.bossTreeRules !== api.BOSS_TREE_RULES) fixtures.resume = recordResume(api);
+  if (!fixtures.towerReplays?.every(({ replay }) => replay.bossTreeRules === api.BOSS_TREE_RULES)) {
+    fixtures.towerReplays = [recordTower(api, 60), recordTower(api, 30)];
+  }
   fixtures.expected = runCases(api, fixtures);
   fs.writeFileSync(fixturePath, JSON.stringify(fixtures, null, 2) + '\n');
   return fixtures.expected;

@@ -12,9 +12,9 @@ const ids = ['kobold_axe', 'kobold_hammer', 'kobold_mace', 'kobold_leader'] as c
 const bounds = { width: 5200, height: 5200, spawnX: 2600, spawnY: 2600 };
 
 /** 建立完整的犬妖小隊，實際推進彼此的陣形與領袖腳本。 */
-function makeKoboldTrial(seed: number, rules: boolean | 9 | 10 | 11, tier3: boolean) {
+function makeKoboldTrial(seed: number, tier3: boolean) {
   const controller = new BossAttackController();
-  controller.reset(seed, rules);
+  controller.reset(seed);
   const units = ids.map((defId, index) => createRuntimeMonster({
     defId, id: index + 1, x: 2600 - 50 * index, y: 2600 + 150 * index, elapsedSec: 0,
     difficulty: DEFAULT_DIFFICULTY, stageTier: tier3 ? 3 : 1, gemExpMult: 1, elite: false,
@@ -104,29 +104,11 @@ function serialize(value: unknown): string {
   });
 }
 
-it.each([false, true])('犬妖小隊維持共用選招、隊形與領袖時序，第三階加招 %s', (tier3) => {
-  const aggregate = createHash('sha256');
-  for (let seed = 1; seed <= 8; seed++) {
-    const old = makeKoboldTrial(seed, 9, tier3);
-    const candidate = makeKoboldTrial(seed, true, tier3);
-    const dt = seed % 2 === 0 ? 25 : 37;
-    for (let at = 0; at <= 55_000; at += dt) {
-      const expected = old.step(at);
-      const actual = candidate.step(at);
-      const row = serialize(actual);
-      if (row !== serialize(expected)) expect(actual, `seed=${seed}, at=${at}`).toEqual(expected);
-      aggregate.update(row).update('\n');
-    }
-    expect(candidate.units.map((unit) => candidate.controller.hasTree(unit))).toEqual([true, true, true, true]);
-  }
-  console.info(tier3, aggregate.digest('hex'));
-}, 30_000);
-
 it.each(['formation', 'guard', 'blades', 'rally', 'duel', 'banner', 'trueDamage'] as const)(
   '犬妖於 %s 中斷後保存待結算的戰鬥狀態', (checkpoint) => {
     for (let seed = 1; seed <= 12; seed++) {
       const tier3 = checkpoint === 'trueDamage';
-      const game = makeKoboldTrial(seed, true, tier3);
+      const game = makeKoboldTrial(seed, tier3);
       for (let at = 0; at <= 54_000; at += 25) {
         game.step(at);
         const [axe, , mace, chief] = game.units;
@@ -143,7 +125,7 @@ it.each(['formation', 'guard', 'blades', 'rally', 'duel', 'banner', 'trueDamage'
             return !!saved?.trueDamageReadyAt && saved.trueDamageReadyAt > at;
           });
         if (!condition) continue;
-        const continued = makeKoboldTrial(seed + 190, true, tier3);
+        const continued = makeKoboldTrial(seed + 190, tier3);
         continued.resume(game.snapshot());
         const digest = createHash('sha256');
         for (let ms = at + 25; ms <= at + 6750; ms += 25) {
@@ -160,11 +142,3 @@ it.each(['formation', 'guard', 'blades', 'rally', 'duel', 'banner', 'trueDamage'
     throw new Error(`找不到 ${checkpoint} 續玩時點。`);
   }, 30_000,
 );
-
-it.each([false, true])('犬妖小隊的版本 10 與 11 時序相符，第三階加招 %s', (tier3) => {
-  const published = makeKoboldTrial(396, 10, tier3);
-  const latest = makeKoboldTrial(396, 11, tier3);
-  for (let at = 0; at <= 52_000; at += 25) {
-    expect(serialize(latest.step(at)), `t=${at}`).toBe(serialize(published.step(at)));
-  }
-});

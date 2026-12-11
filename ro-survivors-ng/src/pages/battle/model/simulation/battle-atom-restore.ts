@@ -34,7 +34,7 @@ export function restoreSkillAtoms(this: BattleAtomRestore, saved: import('zod').
     if (!existing) this.addMonster(monster);
     if (bossTree && (isTideElite(monster) || isShamanCaster(monster))) {
       this.bossAttacks.restoreTree(monster, bossTree, this.elapsedMs,
-        this.config.isStory || this.endless ? undefined : this.waveState.script.stageId);
+        this.config.isStory || this.endless ? undefined : this.waveState.script.stageId, Boolean(this.endless));
     }
   }
   this.monsters.sort((a, b) => a.id - b.id);

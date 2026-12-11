@@ -27,7 +27,7 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 type BattleInitialization = Pick<BattleSimulationContext,
   | 'affixLoadout' | 'affixPoolRules' | 'affixTierRules' | 'gearEffectRules' | 'aimX' | 'aimY' | 'attackAnimMs' | 'autoSelectChests'
   | 'autoSelectDeity' | 'autoSelectSkills' | 'banishedIds' | 'bankedChestCosts' | 'bankedLevels' | 'bastion' | 'battlePet'
-  | 'bleedHealLeft' | 'bleedHealResetSec' | 'bossAttacks' | 'bossKills' | 'bossLootRules' | 'bossTreeRules'
+  | 'bleedHealLeft' | 'bleedHealResetSec' | 'bossAttacks' | 'bossKills' | 'bossLootRules'
   | 'buffs' | 'castAnimMs' | 'castElement' | 'charBaseExpGained' | 'charJobExpGained' | 'charJobLimit'
   | 'charJobProgress' | 'charJobStageCap' | 'charTrackBaseLevel' | 'cheat' | 'chestsOpened' | 'combo'
   | 'config' | 'damageLogMap' | 'dead' | 'deadTargetMultiHitRules' | 'deathTimerMs' | 'deityCombatRules'
@@ -102,8 +102,7 @@ export function init(this: BattleInitialization, config: BattleInitConfig): Batt
   this.expandedContent = Boolean(config.expandedContent);
   this.seed = config.seed ?? 0;
   this.rng = config.rng ?? createMulberry32(this.seed);
-  this.bossTreeRules = config.stageId !== 'endless' && config.bossTreeRules !== false && (config.bossTreeRules === 1 || config.bossTreeRules === 2 || config.bossTreeRules === 3 || config.bossTreeRules === 4 || config.bossTreeRules === 5 || config.bossTreeRules === 6 || config.bossTreeRules === 7 || config.bossTreeRules === 8 || config.bossTreeRules === 9 || config.bossTreeRules === 10 || config.bossTreeRules === 11 || config.bossTreeRules === 12 || config.bossTreeRules === 13 || config.bossTreeRules === 14 || config.bossTreeRules === 15 ? config.bossTreeRules : 16);
-  this.bossAttacks.reset(this.seed, this.bossTreeRules);
+  this.bossAttacks.reset(this.seed);
   // 寵物發言用獨立 RNG（原作 JH.say 用 oa()，不消耗戰鬥 RNG）。
   this.petRng = createMulberry32((this.seed ^ 0x6d2b79f5) >>> 0);
   this.petSpeech = createPetSpeechState();

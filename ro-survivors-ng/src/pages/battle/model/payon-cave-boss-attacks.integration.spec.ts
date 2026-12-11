@@ -71,9 +71,8 @@ describe('Moonlight Flower 月之鐘', () => {
 /** 建立指定版本的斐揚頭目場景，預設使用新局規則。 */
 function encounter(
   seed: number, defId: string, distance = 410, hp = 100_000,
-  options: Pick<BattleInitConfig, 'bossTreeRules'> = {},
 ) {
-  const init = { ...config(seed), ...options };
+  const init = config(seed);
   const sim = createBattleSimulator();
   sim.init(init);
   const id = sim.spawnTestMonster({ defId, x: CENTER + distance, y: CENTER, hp });
@@ -194,12 +193,8 @@ describe('斐揚洞穴的位移招式', () => {
     }
   });
 
-  it.each([
-    { version: 4, restoredWarnings: 0 },
-    { version: 5, restoredWarnings: 0 },
-    { version: 6, restoredWarnings: 1 },
-  ] as const)('Gran salto 依場次版本 $version 還原途中快照', ({ version, restoredWarnings }) => {
-    const { sim, init, boss, warnings } = encounter(9, 'hyegun', undefined, undefined, { bossTreeRules: version });
+  it('Gran salto 還原途中的快照及預警', () => {
+    const { sim, init, boss, warnings } = encounter(9, 'hyegun');
     expect(step(sim, 2500)).toContainEqual(cast('Gran salto'));
     expect(warnings()[0]).toMatchObject({ kind: 'circle', x: CENTER, radius: 110, totalMs: 1200 });
     step(sim, 1000);
@@ -208,11 +203,11 @@ describe('斐揚洞穴的位移招式', () => {
     const restoredBoss = resumed.getState().monsters.find((monster) => monster.defId === 'hyegun')!;
     expect(restoredBoss.x).toBeCloseTo(boss()!.x);
     expect(restoredBoss.y).toBeCloseTo(boss()!.y);
-    expect(restoredBoss.bossElevation ?? 0).toBeCloseTo(restoredWarnings ? boss()!.bossElevation! : 0);
-    expect(restoredBoss.bossTelegraphs ?? []).toHaveLength(restoredWarnings);
+    expect(restoredBoss.bossElevation ?? 0).toBeCloseTo(boss()!.bossElevation!);
+    expect(restoredBoss.bossTelegraphs ?? []).toHaveLength(1);
     const afterResume = step(resumed, 200);
-    expect(sounds(afterResume, 'ef_soulstrike')).toHaveLength(restoredWarnings);
-    expect(hits(afterResume, 'hyegun')).toHaveLength(restoredWarnings);
+    expect(sounds(afterResume, 'ef_soulstrike')).toHaveLength(1);
+    expect(hits(afterResume, 'hyegun')).toHaveLength(1);
     expect(hits(step(sim, 200), 'hyegun')).toHaveLength(1);
     expect(boss()!.x).toBeCloseTo(CENTER);
   });

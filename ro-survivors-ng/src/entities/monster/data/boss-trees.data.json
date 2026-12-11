@@ -6,11 +6,12 @@
     {
       "monsterId": "strouf",
       "revision": 1,
-      "scheduler": "legacy-boss-v1",
       "attacks": [
         {
           "id": "tail",
-          "announcement": "battle.bossAttack.coletazo",
+          "nameKey": "Coletazo",
+          "cooldownMs": 6000,
+          "range": 260,
           "lockMs": 1100,
           "root": {
             "id": "tail.area",
@@ -19,12 +20,13 @@
             "halfAngle": 0.65,
             "windupMs": 900,
             "multiplier": 2
-          },
-          "legacySlot": 0
+          }
         },
         {
           "id": "lightning",
-          "announcement": "battle.bossAttack.thunderstorm",
+          "nameKey": "Thunderstorm",
+          "cooldownMs": 9000,
+          "range": 650,
           "lockMs": 900,
           "root": {
             "id": "lightning.pulse",
@@ -35,12 +37,13 @@
             "intervalMs": 350,
             "spread": 230,
             "multiplier": 2
-          },
-          "legacySlot": 1
+          }
         },
         {
           "id": "surf",
-          "announcement": "battle.bossAttack.marejada",
+          "nameKey": "Marejada",
+          "cooldownMs": 13000,
+          "range": 650,
           "lockMs": 4800,
           "root": {
             "id": "surf.pulse",
@@ -50,18 +53,19 @@
             "radius": 620,
             "windupMs": 1500,
             "multiplier": 2
-          },
-          "legacySlot": 2
+          }
         },
         {
           "id": "school",
-          "announcement": "battle.bossAttack.schoolOfFish",
+          "nameKey": "¡Banco de peces!",
+          "cooldownMs": 18000,
+          "range": 700,
+          "summon": true,
           "lockMs": 800,
           "root": {
             "id": "school.summon",
             "type": "Summon"
-          },
-          "legacySlot": 3
+          }
         }
       ],
       "root": {
@@ -117,18 +121,17 @@
             ]
           }
         ]
-      },
-      "minRules": 1
+      }
     },
     {
       "monsterId": "wanderer",
       "revision": 1,
-      "scheduler": "legacy-boss-v1",
       "attacks": [
         {
           "id": "thousand-cuts",
-          "legacySlot": 0,
-          "announcement": "battle.bossAttack.milCortes",
+          "nameKey": "Mil cortes",
+          "cooldownMs": 9000,
+          "range": 650,
           "lockMs": 2300,
           "root": {
             "id": "thousand-cuts.effect",
@@ -137,8 +140,10 @@
         },
         {
           "id": "wandering-shadows",
-          "legacySlot": 1,
-          "announcement": "battle.bossAttack.sombrasErrantes",
+          "nameKey": "Sombras errantes",
+          "cooldownMs": 11000,
+          "range": 650,
+          "fieldOnly": true,
           "lockMs": 2400,
           "root": {
             "id": "wandering-shadows.effect",
@@ -147,8 +152,9 @@
         },
         {
           "id": "draw-sword",
-          "legacySlot": 2,
-          "announcement": "battle.bossAttack.desenvaine",
+          "nameKey": "Desenvaine",
+          "cooldownMs": 13000,
+          "range": 300,
           "lockMs": 1800,
           "root": {
             "id": "draw-sword.effect",
@@ -157,8 +163,9 @@
         },
         {
           "id": "spinning-cross",
-          "legacySlot": 3,
-          "announcement": "battle.bossAttack.cruzGiratoria",
+          "nameKey": "Cruz giratoria",
+          "cooldownMs": 8000,
+          "range": 650,
           "lockMs": 1950,
           "root": {
             "id": "spinning-cross.effect",
@@ -168,6 +175,7 @@
       ],
       "phases": [
         {
+          "nameKey": "battle.announcement.wanderingSpirit",
           "atHpRatio": 0.5,
           "haste": 0.6,
           "effect": {
@@ -233,18 +241,17 @@
             ]
           }
         ]
-      },
-      "minRules": 2
+      }
     },
     {
       "monsterId": "moonlight",
       "revision": 1,
-      "scheduler": "legacy-boss-v1",
       "attacks": [
         {
           "id": "ember-rain",
-          "legacySlot": 0,
-          "announcement": "battle.bossAttack.fuegoFatuo",
+          "nameKey": "Fuego fatuo",
+          "cooldownMs": 10000,
+          "range": 650,
           "lockMs": 900,
           "root": {
             "id": "ember-rain.effect",
@@ -261,8 +268,9 @@
         },
         {
           "id": "moon-step",
-          "legacySlot": 1,
-          "announcement": "battle.bossAttack.pasoDeLaLuna",
+          "nameKey": "Paso de la luna",
+          "cooldownMs": 9000,
+          "range": 650,
           "lockMs": 1570,
           "root": {
             "id": "moon-step.effect",
@@ -276,8 +284,9 @@
         },
         {
           "id": "moon-dance",
-          "legacySlot": 2,
-          "announcement": "battle.bossAttack.danzaLunar",
+          "nameKey": "Danza lunar",
+          "cooldownMs": 13000,
+          "range": 650,
           "lockMs": 3620,
           "root": {
             "id": "moon-dance.effect",
@@ -291,8 +300,9 @@
         },
         {
           "id": "flame-fan",
-          "legacySlot": 3,
-          "announcement": "battle.bossAttack.abanicoDeLlamas",
+          "nameKey": "Abanico de llamas",
+          "cooldownMs": 7000,
+          "range": 280,
           "lockMs": 1200,
           "root": {
             "id": "flame-fan.effect",
@@ -305,8 +315,9 @@
         },
         {
           "id": "fire-moon",
-          "legacySlot": 4,
-          "announcement": "battle.bossAttack.lunaDeFuego",
+          "nameKey": "Luna de fuego",
+          "cooldownMs": 12000,
+          "range": 260,
           "lockMs": 1800,
           "root": {
             "id": "fire-moon.effect",
@@ -318,8 +329,10 @@
         },
         {
           "id": "nine-tails",
-          "legacySlot": 5,
-          "announcement": "battle.bossAttack.lasNueveColas",
+          "nameKey": "Las nueve colas",
+          "cooldownMs": 20000,
+          "range": 700,
+          "summon": true,
           "lockMs": 800,
           "root": {
             "id": "nine-tails.effect",
@@ -329,6 +342,7 @@
       ],
       "phases": [
         {
+          "nameKey": "battle.announcement.moonBell",
           "atHpRatio": 0.66,
           "effect": {
             "kind": "moonBell",
@@ -337,6 +351,7 @@
           }
         },
         {
+          "nameKey": "battle.announcement.sealedBell",
           "atHpRatio": 0.33,
           "effect": {
             "kind": "moonBell",
@@ -417,18 +432,27 @@
           }
         ]
       },
-      "minRules": 2
+      "towerPhases": [
+        {
+          "nameKey": "battle.announcement.moonBell",
+          "atHpRatio": 0.5,
+          "effect": {
+            "kind": "moonBell",
+            "durationMs": 10000,
+            "sealed": false
+          }
+        }
+      ]
     },
     {
       "monsterId": "drake",
       "revision": 1,
-      "minRules": 3,
-      "scheduler": "legacy-boss-v1",
       "attacks": [
         {
           "id": "saber",
-          "legacySlot": 0,
-          "announcement": "battle.bossAttack.sablazo",
+          "nameKey": "Sablazo",
+          "cooldownMs": 6000,
+          "range": 500,
           "lockMs": 950,
           "root": {
             "id": "saber.effect",
@@ -442,8 +466,9 @@
         },
         {
           "id": "whirlpool",
-          "legacySlot": 1,
-          "announcement": "battle.bossAttack.remolino",
+          "nameKey": "Remolino",
+          "cooldownMs": 16000,
+          "range": 680,
           "lockMs": 8400,
           "root": {
             "id": "whirlpool.effect",
@@ -461,8 +486,9 @@
         },
         {
           "id": "surf",
-          "legacySlot": 2,
-          "announcement": "battle.bossAttack.oleaje",
+          "nameKey": "Oleaje",
+          "cooldownMs": 13000,
+          "range": 720,
           "lockMs": 4800,
           "root": {
             "id": "surf.effect",
@@ -476,8 +502,10 @@
         },
         {
           "id": "crew",
-          "legacySlot": 3,
-          "announcement": "battle.bossAttack.callTheCrew",
+          "nameKey": "¡A mí la tripulación!",
+          "cooldownMs": 18000,
+          "range": 700,
+          "summon": true,
           "lockMs": 800,
           "root": {
             "id": "crew.effect",
@@ -543,13 +571,12 @@
     {
       "monsterId": "cat_o_nine_tail",
       "revision": 1,
-      "minRules": 3,
-      "scheduler": "legacy-boss-v1",
       "attacks": [
         {
           "id": "claws",
-          "legacySlot": 0,
-          "announcement": "battle.bossAttack.zarpazos",
+          "nameKey": "Zarpazos",
+          "cooldownMs": 6000,
+          "range": 240,
           "lockMs": 1450,
           "root": {
             "id": "claws.effect",
@@ -564,8 +591,9 @@
         },
         {
           "id": "fox-fire",
-          "legacySlot": 1,
-          "announcement": "battle.bossAttack.fuegoDeZorro",
+          "nameKey": "Fuego de zorro",
+          "cooldownMs": 10000,
+          "range": 650,
           "lockMs": 900,
           "root": {
             "id": "fox-fire.effect",
@@ -582,8 +610,9 @@
         },
         {
           "id": "fox-step",
-          "legacySlot": 2,
-          "announcement": "battle.bossAttack.pasoDeZorro",
+          "nameKey": "Paso de zorro",
+          "cooldownMs": 9000,
+          "range": 650,
           "lockMs": 1520,
           "root": {
             "id": "fox-step.effect",
@@ -597,8 +626,9 @@
         },
         {
           "id": "fire-tail",
-          "legacySlot": 3,
-          "announcement": "battle.bossAttack.nueveColas",
+          "nameKey": "Nueve colas",
+          "cooldownMs": 12000,
+          "range": 240,
           "lockMs": 1600,
           "root": {
             "id": "fire-tail.effect",
@@ -610,8 +640,10 @@
         },
         {
           "id": "sisters",
-          "legacySlot": 4,
-          "announcement": "battle.bossAttack.callTheSisters",
+          "nameKey": "¡Hermanas!",
+          "cooldownMs": 20000,
+          "range": 700,
+          "summon": true,
           "lockMs": 800,
           "root": {
             "id": "sisters.effect",
@@ -683,13 +715,12 @@
     {
       "monsterId": "eclipse",
       "revision": 1,
-      "minRules": 4,
-      "scheduler": "legacy-boss-v1",
       "attacks": [
         {
           "id": "lunar-leap",
-          "legacySlot": 0,
-          "announcement": "battle.bossAttack.saltoLunar",
+          "nameKey": "Salto lunar",
+          "cooldownMs": 7000,
+          "range": 460,
           "lockMs": 1600,
           "root": {
             "id": "lunar-leap.effect",
@@ -702,8 +733,9 @@
         },
         {
           "id": "charge",
-          "legacySlot": 1,
-          "announcement": "battle.bossAttack.embestida",
+          "nameKey": "Embestida",
+          "cooldownMs": 8000,
+          "range": 420,
           "lockMs": 1580,
           "root": {
             "id": "charge.effect",
@@ -716,8 +748,9 @@
         },
         {
           "id": "full-moon",
-          "legacySlot": 2,
-          "announcement": "battle.bossAttack.lunaLlena",
+          "nameKey": "Luna llena",
+          "cooldownMs": 11000,
+          "range": 650,
           "lockMs": 900,
           "root": {
             "id": "full-moon.effect",
@@ -784,13 +817,12 @@
     {
       "monsterId": "vocal",
       "revision": 1,
-      "minRules": 4,
-      "scheduler": "legacy-boss-v1",
       "attacks": [
         {
           "id": "song",
-          "legacySlot": 0,
-          "announcement": "battle.bossAttack.cantoEnsordecedor",
+          "nameKey": "Canto ensordecedor",
+          "cooldownMs": 9000,
+          "range": 210,
           "lockMs": 1700,
           "root": {
             "id": "song.effect",
@@ -803,8 +835,9 @@
         },
         {
           "id": "hops",
-          "legacySlot": 1,
-          "announcement": "battle.bossAttack.saltosDeGrillo",
+          "nameKey": "Saltos de grillo",
+          "cooldownMs": 10000,
+          "range": 460,
           "lockMs": 3300,
           "root": {
             "id": "hops.effect",
@@ -819,8 +852,9 @@
         },
         {
           "id": "chirp",
-          "legacySlot": 2,
-          "announcement": "battle.bossAttack.chirrido",
+          "nameKey": "Chirrido",
+          "cooldownMs": 7000,
+          "range": 330,
           "lockMs": 1300,
           "root": {
             "id": "chirp.effect",
@@ -885,13 +919,12 @@
     {
       "monsterId": "mastering",
       "revision": 1,
-      "minRules": 4,
-      "scheduler": "legacy-boss-v1",
       "attacks": [
         {
           "id": "bounces",
-          "legacySlot": 0,
-          "announcement": "battle.bossAttack.reboteGelatinoso",
+          "nameKey": "Rebote gelatinoso",
+          "cooldownMs": 8000,
+          "range": 480,
           "lockMs": 3500,
           "root": {
             "id": "bounces.effect",
@@ -906,8 +939,9 @@
         },
         {
           "id": "poring-rain",
-          "legacySlot": 1,
-          "announcement": "battle.bossAttack.lluviaDePorings",
+          "nameKey": "Lluvia de Porings",
+          "cooldownMs": 10000,
+          "range": 650,
           "lockMs": 900,
           "root": {
             "id": "poring-rain.effect",
@@ -923,8 +957,9 @@
         },
         {
           "id": "crush",
-          "legacySlot": 2,
-          "announcement": "battle.bossAttack.aplastamiento",
+          "nameKey": "Aplastamiento",
+          "cooldownMs": 7000,
+          "range": 200,
           "lockMs": 1600,
           "root": {
             "id": "crush.effect",
@@ -937,8 +972,9 @@
         },
         {
           "id": "great-leap",
-          "legacySlot": 3,
-          "announcement": "battle.bossAttack.granSalto",
+          "nameKey": "Gran salto",
+          "cooldownMs": 11000,
+          "range": 650,
           "lockMs": 1800,
           "root": {
             "id": "great-leap.effect",
@@ -951,8 +987,9 @@
         },
         {
           "id": "jelly-waves",
-          "legacySlot": 4,
-          "announcement": "battle.bossAttack.ondasDeGelatina",
+          "nameKey": "Ondas de gelatina",
+          "cooldownMs": 14000,
+          "range": 600,
           "lockMs": 5300,
           "root": {
             "id": "jelly-waves.effect",
@@ -969,8 +1006,10 @@
         },
         {
           "id": "split",
-          "legacySlot": 5,
-          "announcement": "battle.bossAttack.splitIntoPorings",
+          "nameKey": "¡Me parto en Porings!",
+          "cooldownMs": 20000,
+          "range": 700,
+          "summon": true,
           "lockMs": 800,
           "root": {
             "id": "split.effect",
@@ -1048,13 +1087,12 @@
     {
       "monsterId": "angeling",
       "revision": 1,
-      "minRules": 4,
-      "scheduler": "legacy-boss-v1",
       "attacks": [
         {
           "id": "holy-light",
-          "legacySlot": 0,
-          "announcement": "battle.bossAttack.luzSagrada",
+          "nameKey": "Luz sagrada",
+          "cooldownMs": 8000,
+          "range": 650,
           "lockMs": 900,
           "root": {
             "id": "holy-light.effect",
@@ -1070,8 +1108,9 @@
         },
         {
           "id": "angel-leap",
-          "legacySlot": 1,
-          "announcement": "battle.bossAttack.saltoAngelical",
+          "nameKey": "Salto angelical",
+          "cooldownMs": 8000,
+          "range": 460,
           "lockMs": 1500,
           "root": {
             "id": "angel-leap.effect",
@@ -1084,8 +1123,9 @@
         },
         {
           "id": "judgment",
-          "legacySlot": 2,
-          "announcement": "battle.bossAttack.juicioDelCielo",
+          "nameKey": "Juicio del cielo",
+          "cooldownMs": 11000,
+          "range": 210,
           "lockMs": 1700,
           "root": {
             "id": "judgment.effect",
@@ -1150,13 +1190,13 @@
       "monsterId": "tide_merman",
       "fieldStageId": "deep_tide_rift",
       "revision": 1,
-      "minRules": 5,
-      "scheduler": "legacy-boss-v1",
       "attacks": [
         {
           "id": "charge",
-          "legacySlot": 0,
-          "announcement": "battle.deepTide.charge",
+          "nameKey": "battle.deepTide.charge",
+          "range": 480,
+          "cooldownMs": 5000,
+          "fieldStageId": "deep_tide_rift",
           "lockMs": 1300,
           "root": {
             "id": "charge.effect",
@@ -1206,13 +1246,13 @@
       "monsterId": "tide_sentry",
       "fieldStageId": "deep_tide_rift",
       "revision": 1,
-      "minRules": 5,
-      "scheduler": "legacy-boss-v1",
       "attacks": [
         {
           "id": "lance",
-          "legacySlot": 0,
-          "announcement": "battle.deepTide.lance",
+          "nameKey": "battle.deepTide.lance",
+          "range": 430,
+          "cooldownMs": 5000,
+          "fieldStageId": "deep_tide_rift",
           "lockMs": 1300,
           "root": {
             "id": "lance.effect",
@@ -1222,8 +1262,10 @@
         },
         {
           "id": "sweep",
-          "legacySlot": 1,
-          "announcement": "battle.deepTide.sweep",
+          "nameKey": "battle.deepTide.sweep",
+          "range": 240,
+          "cooldownMs": 7000,
+          "fieldStageId": "deep_tide_rift",
           "lockMs": 1330,
           "root": {
             "id": "sweep.effect",
@@ -1279,13 +1321,13 @@
       "monsterId": "tide_spirit",
       "fieldStageId": "deep_tide_rift",
       "revision": 1,
-      "minRules": 5,
-      "scheduler": "legacy-boss-v1",
       "attacks": [
         {
           "id": "rings",
-          "legacySlot": 0,
-          "announcement": "battle.deepTide.rings",
+          "nameKey": "battle.deepTide.rings",
+          "range": 570,
+          "cooldownMs": 8000,
+          "fieldStageId": "deep_tide_rift",
           "lockMs": 1950,
           "root": {
             "id": "rings.effect",
@@ -1335,13 +1377,13 @@
       "monsterId": "deep_tide_lord",
       "fieldStageId": "deep_tide_rift",
       "revision": 1,
-      "minRules": 5,
-      "scheduler": "legacy-boss-v1",
       "attacks": [
         {
           "id": "lanes",
-          "legacySlot": 0,
-          "announcement": "battle.deepTide.lanes",
+          "nameKey": "battle.deepTide.lanes",
+          "range": 680,
+          "cooldownMs": 7000,
+          "fieldStageId": "deep_tide_rift",
           "lockMs": 1450,
           "root": {
             "id": "lanes.effect",
@@ -1351,8 +1393,10 @@
         },
         {
           "id": "doubleRing",
-          "legacySlot": 1,
-          "announcement": "battle.deepTide.doubleRing",
+          "nameKey": "battle.deepTide.doubleRing",
+          "range": 565,
+          "cooldownMs": 8000,
+          "fieldStageId": "deep_tide_rift",
           "lockMs": 1900,
           "root": {
             "id": "doubleRing.effect",
@@ -1362,8 +1406,10 @@
         },
         {
           "id": "pillars",
-          "legacySlot": 2,
-          "announcement": "battle.deepTide.pillars",
+          "nameKey": "battle.deepTide.pillars",
+          "range": 650,
+          "cooldownMs": 16000,
+          "fieldStageId": "deep_tide_rift",
           "lockMs": 3800,
           "root": {
             "id": "pillars.effect",
@@ -1424,13 +1470,12 @@
     {
       "monsterId": "hyegun",
       "revision": 1,
-      "minRules": 6,
-      "scheduler": "legacy-boss-v1",
       "attacks": [
         {
           "id": "vampire-jumps",
-          "legacySlot": 0,
-          "announcement": "battle.bossAttack.saltosDelVampiro",
+          "nameKey": "Saltos del vampiro",
+          "cooldownMs": 9000,
+          "range": 520,
           "lockMs": 3850,
           "root": {
             "id": "vampire-jumps.effect",
@@ -1445,8 +1490,9 @@
         },
         {
           "id": "talismans",
-          "legacySlot": 1,
-          "announcement": "battle.bossAttack.talismanes",
+          "nameKey": "Talismanes",
+          "cooldownMs": 10000,
+          "range": 650,
           "lockMs": 900,
           "root": {
             "id": "talismans.effect",
@@ -1462,8 +1508,9 @@
         },
         {
           "id": "death-grasp",
-          "legacySlot": 2,
-          "announcement": "battle.bossAttack.abrazoDeLaMuerte",
+          "nameKey": "Abrazo de la muerte",
+          "cooldownMs": 10000,
+          "range": 220,
           "lockMs": 1500,
           "root": {
             "id": "death-grasp.effect",
@@ -1476,8 +1523,9 @@
         },
         {
           "id": "great-leap",
-          "legacySlot": 3,
-          "announcement": "battle.bossAttack.granSalto",
+          "nameKey": "Gran salto",
+          "cooldownMs": 8000,
+          "range": 480,
           "lockMs": 1500,
           "root": {
             "id": "great-leap.effect",
@@ -1490,8 +1538,10 @@
         },
         {
           "id": "awaken",
-          "legacySlot": 4,
-          "announcement": "battle.bossAttack.awakenBonGuns",
+          "nameKey": "¡Despertad!",
+          "cooldownMs": 18000,
+          "range": 700,
+          "summon": true,
           "lockMs": 800,
           "root": {
             "id": "awaken.effect",
@@ -1563,13 +1613,12 @@
     {
       "monsterId": "vagabond_wolf",
       "revision": 1,
-      "minRules": 6,
-      "scheduler": "legacy-boss-v1",
       "attacks": [
         {
           "id": "bites",
-          "legacySlot": 0,
-          "announcement": "battle.bossAttack.dentelladas",
+          "nameKey": "Dentelladas",
+          "cooldownMs": 6000,
+          "range": 230,
           "lockMs": 1850,
           "root": {
             "id": "bites.effect",
@@ -1585,8 +1634,9 @@
         },
         {
           "id": "wolf-leaps",
-          "legacySlot": 1,
-          "announcement": "battle.bossAttack.saltoDelLobo",
+          "nameKey": "Salto del lobo",
+          "cooldownMs": 9000,
+          "range": 480,
           "lockMs": 2400,
           "root": {
             "id": "wolf-leaps.effect",
@@ -1601,8 +1651,9 @@
         },
         {
           "id": "wild-charge",
-          "legacySlot": 2,
-          "announcement": "battle.bossAttack.carreraSalvaje",
+          "nameKey": "Carrera salvaje",
+          "cooldownMs": 9000,
+          "range": 520,
           "lockMs": 1380,
           "root": {
             "id": "wild-charge.effect",
@@ -1615,8 +1666,9 @@
         },
         {
           "id": "earth-hit",
-          "legacySlot": 3,
-          "announcement": "battle.bossAttack.golpeDeTierra",
+          "nameKey": "Golpe de tierra",
+          "cooldownMs": 11000,
+          "range": 230,
           "lockMs": 1600,
           "root": {
             "id": "earth-hit.effect",
@@ -1629,8 +1681,10 @@
         },
         {
           "id": "howl",
-          "legacySlot": 4,
-          "announcement": "battle.bossAttack.packHowl",
+          "nameKey": "Aullido de la manada",
+          "cooldownMs": 18000,
+          "range": 700,
+          "summon": true,
           "lockMs": 800,
           "root": {
             "id": "howl.effect",
@@ -1702,13 +1756,12 @@
     {
       "monsterId": "baphomet",
       "revision": 1,
-      "minRules": 6,
-      "scheduler": "legacy-boss-v1",
       "attacks": [
         {
           "id": "dark-storm",
-          "legacySlot": 0,
-          "announcement": "battle.bossAttack.tormentaOscura",
+          "nameKey": "Tormenta oscura",
+          "cooldownMs": 10000,
+          "range": 700,
           "lockMs": 900,
           "root": {
             "id": "dark-storm.effect",
@@ -1723,8 +1776,9 @@
         },
         {
           "id": "scythe",
-          "legacySlot": 1,
-          "announcement": "battle.bossAttack.guadana",
+          "nameKey": "Guadaña",
+          "cooldownMs": 6000,
+          "range": 290,
           "lockMs": 1150,
           "root": {
             "id": "scythe.effect",
@@ -1738,8 +1792,9 @@
         },
         {
           "id": "charge",
-          "legacySlot": 2,
-          "announcement": "battle.bossAttack.embestida",
+          "nameKey": "Embestida",
+          "cooldownMs": 8000,
+          "range": 560,
           "lockMs": 1480,
           "root": {
             "id": "charge.effect",
@@ -1752,8 +1807,9 @@
         },
         {
           "id": "earthquake",
-          "legacySlot": 3,
-          "announcement": "battle.bossAttack.terremoto",
+          "nameKey": "Terremoto",
+          "cooldownMs": 12000,
+          "range": 290,
           "lockMs": 1900,
           "root": {
             "id": "earthquake.effect",
@@ -1766,9 +1822,9 @@
         },
         {
           "id": "teleport",
-          "legacySlot": 4,
-          "minRules": 16,
-          "announcement": "battle.bossAttack.teletransporte",
+          "nameKey": "battle.bossAttack.teletransporte",
+          "cooldownMs": 9000,
+          "range": 520,
           "lockMs": 1620,
           "root": {
             "id": "teleport.effect",
@@ -1783,9 +1839,10 @@
         },
         {
           "id": "summon-baphomet-juniors",
-          "legacySlot": 5,
-          "minRules": 16,
-          "announcement": "battle.bossAttack.summonBaphometJuniors",
+          "nameKey": "battle.bossAttack.summonBaphometJuniors",
+          "cooldownMs": 18000,
+          "range": 700,
+          "summon": true,
           "lockMs": 800,
           "root": {
             "id": "summon-baphomet-juniors.effect",
@@ -1795,9 +1852,10 @@
         },
         {
           "id": "abyss-lightning",
-          "legacySlot": 6,
-          "minRules": 16,
-          "announcement": "battle.bossAttack.abyssLightning",
+          "nameKey": "battle.bossAttack.abyssLightning",
+          "cooldownMs": 13000,
+          "range": 700,
+          "tier3": true,
           "lockMs": 3250,
           "root": {
             "id": "abyss-lightning.effect",
@@ -1882,13 +1940,12 @@
     {
       "monsterId": "orc_hero",
       "revision": 1,
-      "minRules": 6,
-      "scheduler": "legacy-boss-v1",
       "attacks": [
         {
           "id": "axe",
-          "legacySlot": 0,
-          "announcement": "battle.bossAttack.hachazo",
+          "nameKey": "Hachazo",
+          "cooldownMs": 6000,
+          "range": 270,
           "lockMs": 1200,
           "root": {
             "id": "axe.effect",
@@ -1902,8 +1959,9 @@
         },
         {
           "id": "battle-cry",
-          "legacySlot": 1,
-          "announcement": "battle.bossAttack.gritoDeGuerra",
+          "nameKey": "Grito de guerra",
+          "cooldownMs": 11000,
+          "range": 260,
           "lockMs": 1800,
           "root": {
             "id": "battle-cry.effect",
@@ -1916,8 +1974,9 @@
         },
         {
           "id": "charge",
-          "legacySlot": 2,
-          "announcement": "battle.bossAttack.cargaOrca",
+          "nameKey": "Carga orca",
+          "cooldownMs": 8000,
+          "range": 520,
           "lockMs": 1480,
           "root": {
             "id": "charge.effect",
@@ -1930,8 +1989,9 @@
         },
         {
           "id": "hero-leap",
-          "legacySlot": 3,
-          "announcement": "battle.bossAttack.saltoDelHeroe",
+          "nameKey": "Salto del héroe",
+          "cooldownMs": 9000,
+          "range": 480,
           "lockMs": 1600,
           "root": {
             "id": "hero-leap.effect",
@@ -1944,9 +2004,9 @@
         },
         {
           "id": "seismic-slash",
-          "legacySlot": 4,
-          "minRules": 16,
-          "announcement": "battle.bossAttack.seismicSlash",
+          "nameKey": "battle.bossAttack.seismicSlash",
+          "cooldownMs": 12000,
+          "range": 650,
           "lockMs": 900,
           "root": {
             "id": "seismic-slash.effect",
@@ -1962,9 +2022,10 @@
         },
         {
           "id": "summon-orc-warriors",
-          "legacySlot": 5,
-          "minRules": 16,
-          "announcement": "battle.bossAttack.summonOrcWarriors",
+          "nameKey": "battle.bossAttack.summonOrcWarriors",
+          "cooldownMs": 18000,
+          "range": 700,
+          "summon": true,
           "lockMs": 800,
           "root": {
             "id": "summon-orc-warriors.effect",
@@ -1974,9 +2035,10 @@
         },
         {
           "id": "orc-fury",
-          "legacySlot": 6,
-          "minRules": 16,
-          "announcement": "battle.bossAttack.orcFury",
+          "nameKey": "battle.bossAttack.orcFury",
+          "cooldownMs": 14000,
+          "range": 700,
+          "tier3": true,
           "lockMs": 1900,
           "root": {
             "id": "orc-fury.effect",
@@ -2061,13 +2123,12 @@
     {
       "monsterId": "spring_rabbit",
       "revision": 1,
-      "minRules": 7,
-      "scheduler": "legacy-boss-v1",
       "attacks": [
         {
           "id": "spring-hops",
-          "legacySlot": 0,
-          "announcement": "battle.bossAttack.saltosDePrimavera",
+          "nameKey": "Saltos de primavera",
+          "cooldownMs": 9000,
+          "range": 650,
           "lockMs": 2480,
           "root": {
             "id": "spring-hops.effect",
@@ -2076,8 +2137,10 @@
         },
         {
           "id": "burrow",
-          "legacySlot": 1,
-          "announcement": "battle.bossAttack.madriguera",
+          "nameKey": "Madriguera",
+          "cooldownMs": 12000,
+          "range": 700,
+          "fieldOnly": true,
           "lockMs": 4200,
           "root": {
             "id": "burrow.effect",
@@ -2090,8 +2153,9 @@
         },
         {
           "id": "spin-kick",
-          "legacySlot": 2,
-          "announcement": "battle.bossAttack.patadaGiratoria",
+          "nameKey": "Patada giratoria",
+          "cooldownMs": 7000,
+          "range": 260,
           "lockMs": 1100,
           "root": {
             "id": "spin-kick.effect",
@@ -2155,13 +2219,12 @@
     {
       "monsterId": "bacsojin",
       "revision": 1,
-      "minRules": 7,
-      "scheduler": "legacy-boss-v1",
       "attacks": [
         {
           "id": "jade-fan",
-          "legacySlot": 0,
-          "announcement": "battle.bossAttack.abanicoDeJade",
+          "nameKey": "Abanico de jade",
+          "cooldownMs": 7000,
+          "range": 420,
           "lockMs": 1800,
           "root": {
             "id": "jade-fan.effect",
@@ -2171,8 +2234,9 @@
         },
         {
           "id": "paper-cranes",
-          "legacySlot": 1,
-          "announcement": "battle.bossAttack.grullasDePapel",
+          "nameKey": "Grullas de papel",
+          "cooldownMs": 12000,
+          "range": 800,
           "lockMs": 1200,
           "root": {
             "id": "paper-cranes.effect",
@@ -2182,8 +2246,9 @@
         },
         {
           "id": "reflection",
-          "legacySlot": 2,
-          "announcement": "battle.bossAttack.reflejoDelLago",
+          "nameKey": "Reflejo del lago",
+          "cooldownMs": 10000,
+          "range": 420,
           "lockMs": 1750,
           "root": {
             "id": "reflection.effect",
@@ -2193,8 +2258,9 @@
         },
         {
           "id": "lotus",
-          "legacySlot": 3,
-          "announcement": "battle.bossAttack.florDeLoto",
+          "nameKey": "Flor de loto",
+          "cooldownMs": 13000,
+          "range": 650,
           "lockMs": 2100,
           "root": {
             "id": "lotus.effect",
@@ -2204,8 +2270,10 @@
         },
         {
           "id": "guards",
-          "legacySlot": 4,
-          "announcement": "battle.bossAttack.guardia",
+          "nameKey": "¡Guardias!",
+          "cooldownMs": 20000,
+          "range": 700,
+          "summon": true,
           "lockMs": 800,
           "root": {
             "id": "guards.effect",
@@ -2215,6 +2283,7 @@
       ],
       "phases": [
         {
+          "nameKey": "battle.announcement.lakeWhirlpool",
           "atHpRatio": 0.66,
           "effect": {
             "kind": "program",
@@ -2227,6 +2296,7 @@
           }
         },
         {
+          "nameKey": "battle.announcement.lakeFlood",
           "atHpRatio": 0.33,
           "haste": 0.6,
           "effect": {
@@ -2304,13 +2374,12 @@
     {
       "monsterId": "kraken",
       "revision": 1,
-      "minRules": 7,
-      "scheduler": "legacy-boss-v1",
       "attacks": [
         {
           "id": "tentacle-rows",
-          "legacySlot": 0,
-          "announcement": "battle.bossAttack.hilerasDeTentaculos",
+          "nameKey": "Hileras de tentáculos",
+          "cooldownMs": 8000,
+          "range": 700,
           "lockMs": 2100,
           "root": {
             "id": "tentacle-rows.effect",
@@ -2320,8 +2389,9 @@
         },
         {
           "id": "cross-waves",
-          "legacySlot": 1,
-          "announcement": "battle.bossAttack.latigazoCruzado",
+          "nameKey": "Latigazo cruzado",
+          "cooldownMs": 7000,
+          "range": 650,
           "lockMs": 2100,
           "root": {
             "id": "cross-waves.effect",
@@ -2331,8 +2401,9 @@
         },
         {
           "id": "ink-cloud",
-          "legacySlot": 2,
-          "announcement": "battle.bossAttack.nubeDeTinta",
+          "nameKey": "Nube de tinta",
+          "cooldownMs": 12000,
+          "range": 650,
           "lockMs": 900,
           "root": {
             "id": "ink-cloud.effect",
@@ -2342,8 +2413,9 @@
         },
         {
           "id": "inner-wave",
-          "legacySlot": 3,
-          "announcement": "battle.bossAttack.abrazoDelKraken",
+          "nameKey": "Abrazo del Kraken",
+          "cooldownMs": 13000,
+          "range": 650,
           "lockMs": 2500,
           "root": {
             "id": "inner-wave.effect",
@@ -2353,8 +2425,9 @@
         },
         {
           "id": "vortex",
-          "legacySlot": 4,
-          "announcement": "battle.bossAttack.vorticeDelAbismo",
+          "nameKey": "Vórtice del abismo",
+          "cooldownMs": 17000,
+          "range": 600,
           "lockMs": 3500,
           "root": {
             "id": "vortex.effect",
@@ -2364,8 +2437,10 @@
         },
         {
           "id": "summon",
-          "legacySlot": 5,
-          "announcement": "battle.bossAttack.tentaculos",
+          "nameKey": "¡Tentáculos del Kraken!",
+          "cooldownMs": 22000,
+          "range": 700,
+          "summon": true,
           "lockMs": 800,
           "root": {
             "id": "summon.effect",
@@ -2375,6 +2450,7 @@
       ],
       "phases": [
         {
+          "nameKey": "battle.announcement.furyOfTheDeep",
           "atHpRatio": 0.5,
           "effect": {
             "kind": "program",
@@ -2457,13 +2533,12 @@
     {
       "monsterId": "dark_snake_lord",
       "revision": 1,
-      "minRules": 7,
-      "scheduler": "legacy-boss-v1",
       "attacks": [
         {
           "id": "venom-strokes",
-          "legacySlot": 0,
-          "announcement": "battle.bossAttack.trazosVenenosos",
+          "nameKey": "Trazos venenosos",
+          "cooldownMs": 10000,
+          "range": 800,
           "lockMs": 1000,
           "root": {
             "id": "venom-strokes.effect",
@@ -2473,8 +2548,9 @@
         },
         {
           "id": "calligraphy",
-          "legacySlot": 1,
-          "announcement": "battle.bossAttack.caligrafiaDeLaSerpiente",
+          "nameKey": "Caligrafía de la serpiente",
+          "cooldownMs": 14000,
+          "range": 800,
           "lockMs": 4330,
           "root": {
             "id": "calligraphy.effect",
@@ -2484,8 +2560,9 @@
         },
         {
           "id": "brush",
-          "legacySlot": 2,
-          "announcement": "battle.bossAttack.pinceladasSerpenteantes",
+          "nameKey": "Pinceladas serpenteantes",
+          "cooldownMs": 10000,
+          "range": 800,
           "lockMs": 1000,
           "root": {
             "id": "brush.effect",
@@ -2495,8 +2572,11 @@
         },
         {
           "id": "living-painting",
-          "legacySlot": 3,
-          "announcement": "battle.bossAttack.pinturaViviente",
+          "nameKey": "Pintura viviente",
+          "cooldownMs": 16000,
+          "range": 800,
+          "summon": true,
+          "fieldOnly": true,
           "lockMs": 1200,
           "root": {
             "id": "living-painting.effect",
@@ -2506,8 +2586,9 @@
         },
         {
           "id": "ink-seals",
-          "legacySlot": 4,
-          "announcement": "battle.bossAttack.sellosDeTinta",
+          "nameKey": "Sellos de tinta",
+          "cooldownMs": 22000,
+          "range": 800,
           "lockMs": 800,
           "root": {
             "id": "ink-seals.effect",
@@ -2517,8 +2598,9 @@
         },
         {
           "id": "ink-eyes",
-          "legacySlot": 5,
-          "announcement": "battle.bossAttack.tintaEnLosOjos",
+          "nameKey": "Tinta en los ojos",
+          "cooldownMs": 15000,
+          "range": 700,
           "lockMs": 1100,
           "root": {
             "id": "ink-eyes.effect",
@@ -2529,6 +2611,7 @@
       ],
       "phases": [
         {
+          "nameKey": "battle.announcement.inkFrame",
           "atHpRatio": 0.66,
           "effect": {
             "kind": "program",
@@ -2541,6 +2624,7 @@
           }
         },
         {
+          "nameKey": "battle.announcement.masterpiece",
           "atHpRatio": 0.33,
           "haste": 0.6,
           "effect": {
@@ -2554,6 +2638,7 @@
           }
         },
         {
+          "nameKey": "battle.announcement.finalStroke",
           "atHpRatio": 0.1,
           "effect": {
             "kind": "program",
@@ -2636,13 +2721,12 @@
     {
       "monsterId": "king_dramoh",
       "revision": 1,
-      "minRules": 8,
-      "scheduler": "legacy-boss-v1",
       "attacks": [
         {
           "id": "pincer",
-          "legacySlot": 0,
-          "announcement": "battle.bossAttack.pinzazo",
+          "nameKey": "Pinzazo",
+          "cooldownMs": 6000,
+          "range": 260,
           "lockMs": 1150,
           "root": {
             "id": "pincer.effect",
@@ -2656,8 +2740,9 @@
         },
         {
           "id": "royal-charge",
-          "legacySlot": 1,
-          "announcement": "battle.bossAttack.cargaDelRey",
+          "nameKey": "Carga del rey",
+          "cooldownMs": 9000,
+          "range": 520,
           "lockMs": 1480,
           "root": {
             "id": "royal-charge.effect",
@@ -2673,8 +2758,9 @@
         },
         {
           "id": "bubbles",
-          "legacySlot": 2,
-          "announcement": "battle.bossAttack.burbujas",
+          "nameKey": "Burbujas",
+          "cooldownMs": 10000,
+          "range": 650,
           "lockMs": 900,
           "root": {
             "id": "bubbles.effect",
@@ -2690,8 +2776,9 @@
         },
         {
           "id": "iron-claws",
-          "legacySlot": 3,
-          "announcement": "battle.bossAttack.pinzasDeHierro",
+          "nameKey": "Pinzas de hierro",
+          "cooldownMs": 12000,
+          "range": 240,
           "lockMs": 1700,
           "root": {
             "id": "iron-claws.effect",
@@ -2704,8 +2791,10 @@
         },
         {
           "id": "summon",
-          "legacySlot": 4,
-          "announcement": "battle.bossAttack.mySubjects",
+          "nameKey": "¡Mis súbditos!",
+          "cooldownMs": 18000,
+          "range": 700,
+          "summon": true,
           "lockMs": 800,
           "root": {
             "id": "summon.effect",
@@ -2777,13 +2866,12 @@
     {
       "monsterId": "deviace",
       "revision": 1,
-      "minRules": 8,
-      "scheduler": "legacy-boss-v1",
       "attacks": [
         {
           "id": "bite",
-          "legacySlot": 0,
-          "announcement": "battle.bossAttack.mordiscoVoraz",
+          "nameKey": "Mordisco voraz",
+          "cooldownMs": 5000,
+          "range": 230,
           "lockMs": 950,
           "root": {
             "id": "bite.effect",
@@ -2797,8 +2885,9 @@
         },
         {
           "id": "abyss-charge",
-          "legacySlot": 1,
-          "announcement": "battle.bossAttack.embestidaAbisal",
+          "nameKey": "Embestida abisal",
+          "cooldownMs": 9000,
+          "range": 480,
           "lockMs": 3080,
           "root": {
             "id": "abyss-charge.effect",
@@ -2816,8 +2905,9 @@
         },
         {
           "id": "whirlpool",
-          "legacySlot": 2,
-          "announcement": "battle.bossAttack.remolino",
+          "nameKey": "Remolino",
+          "cooldownMs": 11000,
+          "range": 220,
           "lockMs": 1600,
           "root": {
             "id": "whirlpool.effect",
@@ -2881,13 +2971,12 @@
     {
       "monsterId": "eddga",
       "revision": 1,
-      "minRules": 8,
-      "scheduler": "legacy-boss-v1",
       "attacks": [
         {
           "id": "blazing-claw",
-          "legacySlot": 0,
-          "announcement": "battle.bossAttack.zarpazoIgneo",
+          "nameKey": "Zarpazo ígneo",
+          "cooldownMs": 6000,
+          "range": 260,
           "lockMs": 1100,
           "root": {
             "id": "blazing-claw.effect",
@@ -2900,8 +2989,9 @@
         },
         {
           "id": "fire-charge",
-          "legacySlot": 1,
-          "announcement": "battle.bossAttack.embestidaArdiente",
+          "nameKey": "Embestida ardiente",
+          "cooldownMs": 9000,
+          "range": 560,
           "lockMs": 1480,
           "root": {
             "id": "fire-charge.effect",
@@ -2919,8 +3009,9 @@
         },
         {
           "id": "tiger-leap",
-          "legacySlot": 2,
-          "announcement": "battle.bossAttack.saltoDelTigre",
+          "nameKey": "Salto del tigre",
+          "cooldownMs": 9000,
+          "range": 480,
           "lockMs": 1500,
           "root": {
             "id": "tiger-leap.effect",
@@ -2933,8 +3024,9 @@
         },
         {
           "id": "hell-roar",
-          "legacySlot": 3,
-          "announcement": "battle.bossAttack.rugidoInfernal",
+          "nameKey": "Rugido infernal",
+          "cooldownMs": 12000,
+          "range": 250,
           "lockMs": 1800,
           "root": {
             "id": "hell-roar.effect",
@@ -2946,8 +3038,9 @@
         },
         {
           "id": "ember-rain",
-          "legacySlot": 4,
-          "announcement": "battle.bossAttack.lluviaDeBrasas",
+          "nameKey": "Lluvia de brasas",
+          "cooldownMs": 13000,
+          "range": 700,
           "lockMs": 900,
           "root": {
             "id": "ember-rain.effect",
@@ -2964,8 +3057,10 @@
         },
         {
           "id": "summon",
-          "legacySlot": 5,
-          "announcement": "battle.bossAttack.callBigfoot",
+          "nameKey": "¡A mí, Bigfoot!",
+          "cooldownMs": 20000,
+          "range": 700,
+          "summon": true,
           "lockMs": 800,
           "root": {
             "id": "summon.effect",
@@ -3043,13 +3138,12 @@
     {
       "monsterId": "penomena",
       "revision": 1,
-      "minRules": 8,
-      "scheduler": "legacy-boss-v1",
       "attacks": [
         {
           "id": "tentacles",
-          "legacySlot": 0,
-          "announcement": "battle.bossAttack.tentaculos",
+          "nameKey": "Tentáculos",
+          "cooldownMs": 7000,
+          "range": 650,
           "lockMs": 900,
           "root": {
             "id": "tentacles.effect",
@@ -3065,8 +3159,10 @@
         },
         {
           "id": "roots",
-          "legacySlot": 1,
-          "announcement": "battle.bossAttack.raicesDelFondo",
+          "nameKey": "Raíces del fondo",
+          "cooldownMs": 11000,
+          "range": 650,
+          "fieldOnly": true,
           "lockMs": 4500,
           "root": {
             "id": "roots.effect",
@@ -3080,8 +3176,9 @@
         },
         {
           "id": "poison-tide",
-          "legacySlot": 2,
-          "announcement": "battle.bossAttack.mareaVenenosa",
+          "nameKey": "Marea venenosa",
+          "cooldownMs": 10000,
+          "range": 600,
           "lockMs": 5700,
           "root": {
             "id": "poison-tide.effect",
@@ -3098,8 +3195,10 @@
         },
         {
           "id": "summon",
-          "legacySlot": 3,
-          "announcement": "battle.bossAttack.hydraSprouts",
+          "nameKey": "Brotes de Hydra",
+          "cooldownMs": 18000,
+          "range": 700,
+          "summon": true,
           "lockMs": 800,
           "root": {
             "id": "summon.effect",
@@ -3165,13 +3264,12 @@
     {
       "monsterId": "dancing_dragon",
       "revision": 1,
-      "minRules": 9,
-      "scheduler": "legacy-boss-v1",
       "attacks": [
         {
           "id": "dance",
-          "legacySlot": 0,
-          "announcement": "battle.bossAttack.danzaDelDragon",
+          "nameKey": "Danza del dragón",
+          "cooldownMs": 9000,
+          "range": 520,
           "lockMs": 3460,
           "root": {
             "id": "dance.effect",
@@ -3181,8 +3279,9 @@
         },
         {
           "id": "crackers",
-          "legacySlot": 1,
-          "announcement": "battle.bossAttack.petardos",
+          "nameKey": "Petardos",
+          "cooldownMs": 10000,
+          "range": 650,
           "lockMs": 900,
           "root": {
             "id": "crackers.effect",
@@ -3192,8 +3291,9 @@
         },
         {
           "id": "breath",
-          "legacySlot": 2,
-          "announcement": "battle.bossAttack.alientoDeFuego",
+          "nameKey": "Aliento de fuego",
+          "cooldownMs": 6000,
+          "range": 270,
           "lockMs": 1100,
           "root": {
             "id": "breath.effect",
@@ -3206,8 +3306,9 @@
         },
         {
           "id": "tail",
-          "legacySlot": 3,
-          "announcement": "battle.bossAttack.coletazo",
+          "nameKey": "Coletazo",
+          "cooldownMs": 11000,
+          "range": 260,
           "lockMs": 1400,
           "root": {
             "id": "tail.effect",
@@ -3219,8 +3320,9 @@
         },
         {
           "id": "grid",
-          "legacySlot": 4,
-          "announcement": "battle.bossAttack.redDePetardos",
+          "nameKey": "Red de petardos",
+          "cooldownMs": 15000,
+          "range": 750,
           "lockMs": 1200,
           "root": {
             "id": "grid.effect",
@@ -3293,13 +3395,12 @@
     {
       "monsterId": "live_peach_tree",
       "revision": 1,
-      "minRules": 9,
-      "scheduler": "legacy-boss-v1",
       "attacks": [
         {
           "id": "roots",
-          "legacySlot": 0,
-          "announcement": "battle.bossAttack.raicesEnEstrella",
+          "nameKey": "Raíces en estrella",
+          "cooldownMs": 9000,
+          "range": 650,
           "lockMs": 1000,
           "root": {
             "id": "roots.effect",
@@ -3309,8 +3410,9 @@
         },
         {
           "id": "spiral",
-          "legacySlot": 1,
-          "announcement": "battle.bossAttack.espiralDeMelocotones",
+          "nameKey": "Espiral de melocotones",
+          "cooldownMs": 11000,
+          "range": 650,
           "lockMs": 1000,
           "root": {
             "id": "spiral.effect",
@@ -3320,8 +3422,9 @@
         },
         {
           "id": "shade",
-          "legacySlot": 2,
-          "announcement": "battle.bossAttack.sombraDelMelocotonero",
+          "nameKey": "Sombra del melocotonero",
+          "cooldownMs": 16000,
+          "range": 600,
           "lockMs": 1000,
           "root": {
             "id": "shade.effect",
@@ -3331,8 +3434,9 @@
         },
         {
           "id": "bombardment",
-          "legacySlot": 3,
-          "announcement": "battle.bossAttack.bombardeoDeMelocotones",
+          "nameKey": "Bombardeo de melocotones",
+          "cooldownMs": 12000,
+          "range": 700,
           "lockMs": 1000,
           "root": {
             "id": "bombardment.effect",
@@ -3342,8 +3446,10 @@
         },
         {
           "id": "summon",
-          "legacySlot": 4,
-          "announcement": "battle.bossAttack.guardia",
+          "nameKey": "¡Brotad!",
+          "cooldownMs": 18000,
+          "range": 700,
+          "summon": true,
           "lockMs": 800,
           "root": {
             "id": "summon.effect",
@@ -3353,6 +3459,7 @@
       ],
       "phases": [
         {
+          "nameKey": "battle.announcement.fullBloom",
           "atHpRatio": 0.5,
           "haste": 0.6,
           "effect": {
@@ -3430,13 +3537,12 @@
     {
       "monsterId": "wooden_golem",
       "revision": 1,
-      "minRules": 9,
-      "scheduler": "legacy-boss-v1",
       "attacks": [
         {
           "id": "leap",
-          "legacySlot": 0,
-          "announcement": "battle.bossAttack.saltoDelTronco",
+          "nameKey": "Salto del tronco",
+          "cooldownMs": 8000,
+          "range": 900,
           "lockMs": 1400,
           "root": {
             "id": "leap.effect",
@@ -3449,8 +3555,9 @@
         },
         {
           "id": "tracking",
-          "legacySlot": 1,
-          "announcement": "battle.bossAttack.raicesQueTeSiguen",
+          "nameKey": "Raíces que te siguen",
+          "cooldownMs": 10000,
+          "range": 900,
           "lockMs": 1000,
           "root": {
             "id": "tracking.effect",
@@ -3460,8 +3567,9 @@
         },
         {
           "id": "quake",
-          "legacySlot": 2,
-          "announcement": "battle.bossAttack.terremotoPorCuadrantes",
+          "nameKey": "Terremoto por cuadrantes",
+          "cooldownMs": 13000,
+          "range": 500,
           "lockMs": 4500,
           "root": {
             "id": "quake.effect",
@@ -3471,8 +3579,9 @@
         },
         {
           "id": "rolling",
-          "legacySlot": 3,
-          "announcement": "battle.bossAttack.troncoRodante",
+          "nameKey": "Tronco rodante",
+          "cooldownMs": 9000,
+          "range": 850,
           "lockMs": 2040,
           "root": {
             "id": "rolling.effect",
@@ -3482,8 +3591,10 @@
         },
         {
           "id": "bark",
-          "legacySlot": 4,
-          "announcement": "battle.bossAttack.cortezaEspinosa",
+          "nameKey": "Corteza espinosa",
+          "cooldownMs": 18000,
+          "range": 600,
+          "fieldOnly": true,
           "lockMs": 600,
           "root": {
             "id": "bark.effect",
@@ -3494,6 +3605,7 @@
       ],
       "phases": [
         {
+          "nameKey": "battle.announcement.fallingForest",
           "atHpRatio": 0.5,
           "haste": 0.6,
           "effect": {
@@ -3571,13 +3683,12 @@
     {
       "monsterId": "rice_cake_boy",
       "revision": 1,
-      "minRules": 9,
-      "scheduler": "legacy-boss-v1",
       "attacks": [
         {
           "id": "pounding",
-          "legacySlot": 0,
-          "announcement": "battle.bossAttack.mochitsuki",
+          "nameKey": "Mochitsuki",
+          "cooldownMs": 10000,
+          "range": 320,
           "lockMs": 3350,
           "root": {
             "id": "pounding.effect",
@@ -3587,8 +3698,9 @@
         },
         {
           "id": "sticky",
-          "legacySlot": 1,
-          "announcement": "battle.bossAttack.mochiPegajoso",
+          "nameKey": "Mochi pegajoso",
+          "cooldownMs": 11000,
+          "range": 700,
           "lockMs": 1000,
           "root": {
             "id": "sticky.effect",
@@ -3598,8 +3710,9 @@
         },
         {
           "id": "rain",
-          "legacySlot": 2,
-          "announcement": "battle.bossAttack.lluviaDePasteles",
+          "nameKey": "Lluvia de pasteles",
+          "cooldownMs": 9000,
+          "range": 650,
           "lockMs": 900,
           "root": {
             "id": "rain.effect",
@@ -3609,8 +3722,9 @@
         },
         {
           "id": "pass",
-          "legacySlot": 3,
-          "announcement": "battle.bossAttack.paseDeMochi",
+          "nameKey": "Pase de mochi",
+          "cooldownMs": 12000,
+          "range": 900,
           "lockMs": 1000,
           "root": {
             "id": "pass.effect",
@@ -3677,13 +3791,12 @@
     {
       "monsterId": "kobold_axe",
       "revision": 1,
-      "minRules": 10,
-      "scheduler": "legacy-boss-v1",
       "attacks": [
         {
           "id": "slash",
-          "legacySlot": 0,
-          "announcement": "battle.bossAttack.hachazo",
+          "nameKey": "Hachazo",
+          "cooldownMs": 5000,
+          "range": 240,
           "lockMs": 950,
           "root": {
             "id": "slash.effect",
@@ -3697,8 +3810,9 @@
         },
         {
           "id": "trail",
-          "legacySlot": 1,
-          "announcement": "battle.bossAttack.grieta",
+          "nameKey": "Grieta",
+          "cooldownMs": 9000,
+          "range": 600,
           "lockMs": 2990,
           "root": {
             "id": "trail.effect",
@@ -3708,8 +3822,9 @@
         },
         {
           "id": "formation",
-          "legacySlot": 2,
-          "announcement": "battle.bossAttack.cargaEnFormacion",
+          "nameKey": "Carga en formación",
+          "cooldownMs": 14000,
+          "range": 600,
           "lockMs": 1570,
           "root": {
             "id": "formation.effect",
@@ -3719,8 +3834,14 @@
         },
         {
           "id": "combo",
-          "legacySlot": 3,
-          "announcement": "battle.bossAttack.asaltoCombinado",
+          "nameKey": "Asalto combinado",
+          "cooldownMs": 16000,
+          "range": 650,
+          "sharedCooldown": {
+            "id": "kobold-combo",
+            "durationMs": 16000
+          },
+          "tier3": true,
           "lockMs": 2700,
           "root": {
             "id": "combo.effect",
@@ -3787,13 +3908,12 @@
     {
       "monsterId": "kobold_hammer",
       "revision": 1,
-      "minRules": 10,
-      "scheduler": "legacy-boss-v1",
       "attacks": [
         {
           "id": "slam",
-          "legacySlot": 0,
-          "announcement": "battle.bossAttack.martillazo",
+          "nameKey": "Martillazo",
+          "cooldownMs": 6000,
+          "range": 230,
           "lockMs": 1050,
           "root": {
             "id": "slam.effect",
@@ -3807,8 +3927,9 @@
         },
         {
           "id": "waves",
-          "legacySlot": 1,
-          "announcement": "battle.bossAttack.ondasSismicas",
+          "nameKey": "Ondas sísmicas",
+          "cooldownMs": 10000,
+          "range": 400,
           "lockMs": 2400,
           "root": {
             "id": "waves.effect",
@@ -3818,8 +3939,14 @@
         },
         {
           "id": "combo",
-          "legacySlot": 2,
-          "announcement": "battle.bossAttack.asaltoCombinado",
+          "nameKey": "Asalto combinado",
+          "cooldownMs": 16000,
+          "range": 650,
+          "sharedCooldown": {
+            "id": "kobold-combo",
+            "durationMs": 16000
+          },
+          "tier3": true,
           "lockMs": 2700,
           "root": {
             "id": "combo.effect",
@@ -3880,13 +4007,12 @@
     {
       "monsterId": "kobold_mace",
       "revision": 1,
-      "minRules": 10,
-      "scheduler": "legacy-boss-v1",
       "attacks": [
         {
           "id": "mace",
-          "legacySlot": 0,
-          "announcement": "battle.bossAttack.mazazo",
+          "nameKey": "Mazazo",
+          "cooldownMs": 5000,
+          "range": 240,
           "lockMs": 950,
           "root": {
             "id": "mace.effect",
@@ -3900,8 +4026,9 @@
         },
         {
           "id": "guard",
-          "legacySlot": 1,
-          "announcement": "battle.bossAttack.guardia",
+          "nameKey": "Guardia",
+          "cooldownMs": 11000,
+          "range": 300,
           "lockMs": 3200,
           "root": {
             "id": "guard.effect",
@@ -3911,8 +4038,10 @@
         },
         {
           "id": "summon",
-          "legacySlot": 2,
-          "announcement": "battle.bossAttack.callArchers",
+          "nameKey": "¡Arqueros!",
+          "cooldownMs": 16000,
+          "range": 700,
+          "summon": true,
           "lockMs": 800,
           "root": {
             "id": "summon.effect",
@@ -3921,8 +4050,14 @@
         },
         {
           "id": "combo",
-          "legacySlot": 3,
-          "announcement": "battle.bossAttack.asaltoCombinado",
+          "nameKey": "Asalto combinado",
+          "cooldownMs": 16000,
+          "range": 650,
+          "sharedCooldown": {
+            "id": "kobold-combo",
+            "durationMs": 16000
+          },
+          "tier3": true,
           "lockMs": 2700,
           "root": {
             "id": "combo.effect",
@@ -3989,13 +4124,12 @@
     {
       "monsterId": "kobold_leader",
       "revision": 1,
-      "minRules": 10,
-      "scheduler": "legacy-boss-v1",
       "attacks": [
         {
           "id": "slash",
-          "legacySlot": 0,
-          "announcement": "battle.bossAttack.granTajo",
+          "nameKey": "Gran tajo",
+          "cooldownMs": 7000,
+          "range": 480,
           "lockMs": 2150,
           "root": {
             "id": "slash.effect",
@@ -4005,8 +4139,9 @@
         },
         {
           "id": "spin",
-          "legacySlot": 1,
-          "announcement": "battle.bossAttack.torbellinoDeAcero",
+          "nameKey": "Torbellino de acero",
+          "cooldownMs": 12000,
+          "range": 420,
           "lockMs": 3900,
           "root": {
             "id": "spin.effect",
@@ -4016,8 +4151,9 @@
         },
         {
           "id": "triple",
-          "legacySlot": 2,
-          "announcement": "battle.bossAttack.tripleCorte",
+          "nameKey": "Triple corte",
+          "cooldownMs": 9000,
+          "range": 520,
           "lockMs": 1250,
           "root": {
             "id": "triple.effect",
@@ -4027,8 +4163,9 @@
         },
         {
           "id": "sword",
-          "legacySlot": 3,
-          "announcement": "battle.bossAttack.espadaGiratoria",
+          "nameKey": "Espada giratoria",
+          "cooldownMs": 11000,
+          "range": 620,
           "lockMs": 4330,
           "root": {
             "id": "sword.effect",
@@ -4038,8 +4175,10 @@
         },
         {
           "id": "banner",
-          "legacySlot": 4,
-          "announcement": "battle.bossAttack.estandarteDeLaTribu",
+          "nameKey": "Estandarte de la tribu",
+          "cooldownMs": 25000,
+          "range": 900,
+          "fieldOnly": true,
           "lockMs": 1000,
           "root": {
             "id": "banner.effect",
@@ -4049,8 +4188,10 @@
         },
         {
           "id": "summon",
-          "legacySlot": 5,
-          "announcement": "battle.bossAttack.callKobolds",
+          "nameKey": "¡A mí, kobolds!",
+          "cooldownMs": 20000,
+          "range": 700,
+          "summon": true,
           "lockMs": 800,
           "root": {
             "id": "summon.effect",
@@ -4059,8 +4200,10 @@
         },
         {
           "id": "sweep",
-          "legacySlot": 6,
-          "announcement": "battle.bossAttack.tajoDelCaudillo",
+          "nameKey": "Tajo del caudillo",
+          "cooldownMs": 14000,
+          "range": 700,
+          "tier3": true,
           "lockMs": 1900,
           "root": {
             "id": "sweep.effect",
@@ -4071,6 +4214,7 @@
       ],
       "phases": [
         {
+          "nameKey": "battle.announcement.callToArms",
           "atHpRatio": 0.6,
           "effect": {
             "kind": "program",
@@ -4083,6 +4227,7 @@
           }
         },
         {
+          "nameKey": "battle.announcement.leaderSDuel",
           "atHpRatio": 0.3,
           "haste": 0.6,
           "effect": {
@@ -4178,13 +4323,12 @@
     {
       "monsterId": "dragon_fly",
       "revision": 1,
-      "minRules": 11,
-      "scheduler": "legacy-boss-v1",
       "attacks": [
         {
           "id": "charge",
-          "legacySlot": 0,
-          "announcement": "battle.bossAttack.picado",
+          "nameKey": "Picado",
+          "cooldownMs": 9000,
+          "range": 480,
           "lockMs": 2930,
           "root": {
             "id": "charge.effect",
@@ -4199,8 +4343,9 @@
         },
         {
           "id": "buzz",
-          "legacySlot": 1,
-          "announcement": "battle.bossAttack.zumbido",
+          "nameKey": "Zumbido",
+          "cooldownMs": 10000,
+          "range": 200,
           "lockMs": 1500,
           "root": {
             "id": "buzz.effect",
@@ -4213,8 +4358,9 @@
         },
         {
           "id": "sting",
-          "legacySlot": 2,
-          "announcement": "battle.bossAttack.aguijonazo",
+          "nameKey": "Aguijonazo",
+          "cooldownMs": 7000,
+          "range": 280,
           "lockMs": 1050,
           "root": {
             "id": "sting.effect",
@@ -4228,8 +4374,10 @@
         },
         {
           "id": "summon",
-          "legacySlot": 3,
-          "announcement": "battle.bossAttack.swarm",
+          "nameKey": "Enjambre",
+          "cooldownMs": 16000,
+          "range": 700,
+          "summon": true,
           "lockMs": 800,
           "root": {
             "id": "summon.effect",
@@ -4295,13 +4443,12 @@
     {
       "monsterId": "gef_dragon_fly",
       "revision": 1,
-      "minRules": 11,
-      "scheduler": "legacy-boss-v1",
       "attacks": [
         {
           "id": "charge",
-          "legacySlot": 0,
-          "announcement": "battle.bossAttack.picado",
+          "nameKey": "Picado",
+          "cooldownMs": 8000,
+          "range": 480,
           "lockMs": 2780,
           "root": {
             "id": "charge.effect",
@@ -4316,8 +4463,9 @@
         },
         {
           "id": "buzz",
-          "legacySlot": 1,
-          "announcement": "battle.bossAttack.zumbido",
+          "nameKey": "Zumbido",
+          "cooldownMs": 9000,
+          "range": 210,
           "lockMs": 1450,
           "root": {
             "id": "buzz.effect",
@@ -4330,8 +4478,9 @@
         },
         {
           "id": "sting",
-          "legacySlot": 2,
-          "announcement": "battle.bossAttack.aguijonazo",
+          "nameKey": "Aguijonazo",
+          "cooldownMs": 6000,
+          "range": 280,
           "lockMs": 1000,
           "root": {
             "id": "sting.effect",
@@ -4345,8 +4494,9 @@
         },
         {
           "id": "low-pass",
-          "legacySlot": 3,
-          "announcement": "battle.bossAttack.vueloRasante",
+          "nameKey": "Vuelo rasante",
+          "cooldownMs": 12000,
+          "range": 620,
           "lockMs": 1430,
           "root": {
             "id": "low-pass.effect",
@@ -4360,8 +4510,9 @@
         },
         {
           "id": "dive",
-          "legacySlot": 4,
-          "announcement": "battle.bossAttack.sombraEnPicado",
+          "nameKey": "Sombra en picado",
+          "cooldownMs": 11000,
+          "range": 650,
           "lockMs": 2900,
           "root": {
             "id": "dive.effect",
@@ -4371,8 +4522,9 @@
         },
         {
           "id": "gust",
-          "legacySlot": 5,
-          "announcement": "battle.bossAttack.aleteo",
+          "nameKey": "Aleteo",
+          "cooldownMs": 9000,
+          "range": 320,
           "lockMs": 1050,
           "root": {
             "id": "gust.effect",
@@ -4451,13 +4603,12 @@
     {
       "monsterId": "gef_argiope",
       "revision": 1,
-      "minRules": 11,
-      "scheduler": "legacy-boss-v1",
       "attacks": [
         {
           "id": "bite",
-          "legacySlot": 0,
-          "announcement": "battle.bossAttack.mordiscoToxico",
+          "nameKey": "Mordisco tóxico",
+          "cooldownMs": 6000,
+          "range": 280,
           "lockMs": 1450,
           "root": {
             "id": "bite.effect",
@@ -4467,8 +4618,9 @@
         },
         {
           "id": "spit",
-          "legacySlot": 1,
-          "announcement": "battle.bossAttack.escupitajoVenenoso",
+          "nameKey": "Escupitajo venenoso",
+          "cooldownMs": 9000,
+          "range": 600,
           "lockMs": 1500,
           "root": {
             "id": "spit.effect",
@@ -4478,8 +4630,9 @@
         },
         {
           "id": "web",
-          "legacySlot": 2,
-          "announcement": "battle.bossAttack.telarana",
+          "nameKey": "Telaraña",
+          "cooldownMs": 11000,
+          "range": 600,
           "lockMs": 1600,
           "root": {
             "id": "web.effect",
@@ -4489,8 +4642,10 @@
         },
         {
           "id": "sacs",
-          "legacySlot": 3,
-          "announcement": "battle.bossAttack.sacoDeHuevos",
+          "nameKey": "Saco de huevos",
+          "cooldownMs": 18000,
+          "range": 700,
+          "fieldOnly": true,
           "lockMs": 1000,
           "root": {
             "id": "sacs.effect",
@@ -4500,8 +4655,10 @@
         },
         {
           "id": "rain",
-          "legacySlot": 4,
-          "announcement": "battle.bossAttack.lluviaDeAranitas",
+          "nameKey": "Lluvia de arañitas",
+          "cooldownMs": 15000,
+          "range": 650,
+          "tier3": true,
           "lockMs": 2600,
           "root": {
             "id": "rain.effect",
@@ -4574,13 +4731,12 @@
     {
       "monsterId": "t3_caster",
       "revision": 1,
-      "minRules": 11,
-      "scheduler": "legacy-boss-v1",
       "attacks": [
         {
           "id": "storm",
-          "legacySlot": 0,
-          "announcement": "battle.bossAttack.tormentaChamanica",
+          "nameKey": "Tormenta chamánica",
+          "cooldownMs": 9000,
+          "range": 4000,
           "lockMs": 900,
           "root": {
             "id": "storm.effect",
@@ -4590,8 +4746,9 @@
         },
         {
           "id": "cluster",
-          "legacySlot": 1,
-          "announcement": "battle.bossAttack.racimoChamanico",
+          "nameKey": "Racimo chamánico",
+          "cooldownMs": 7000,
+          "range": 4000,
           "lockMs": 900,
           "root": {
             "id": "cluster.effect",
@@ -4601,8 +4758,9 @@
         },
         {
           "id": "grid",
-          "legacySlot": 2,
-          "announcement": "battle.bossAttack.rejillaChamanica",
+          "nameKey": "Rejilla chamánica",
+          "cooldownMs": 8000,
+          "range": 4000,
           "lockMs": 1200,
           "root": {
             "id": "grid.effect",
@@ -4663,13 +4821,12 @@
     {
       "monsterId": "skeleton_general",
       "revision": 1,
-      "minRules": 12,
-      "scheduler": "legacy-boss-v1",
       "attacks": [
         {
           "id": "slash",
-          "legacySlot": 0,
-          "announcement": "battle.bossAttack.tajoDelGeneral",
+          "nameKey": "Tajo del general",
+          "cooldownMs": 6000,
+          "range": 250,
           "lockMs": 1100,
           "root": {
             "id": "slash.effect",
@@ -4683,8 +4840,9 @@
         },
         {
           "id": "charge",
-          "legacySlot": 1,
-          "announcement": "battle.bossAttack.aLaCarga",
+          "nameKey": "¡A la carga!",
+          "cooldownMs": 9000,
+          "range": 500,
           "lockMs": 1480,
           "root": {
             "id": "charge.effect",
@@ -4697,8 +4855,9 @@
         },
         {
           "id": "arrow-rain",
-          "legacySlot": 2,
-          "announcement": "battle.bossAttack.arquerosDisparad",
+          "nameKey": "¡Arqueros, disparad!",
+          "cooldownMs": 11000,
+          "range": 650,
           "lockMs": 900,
           "root": {
             "id": "arrow-rain.effect",
@@ -4714,8 +4873,10 @@
         },
         {
           "id": "soldiers",
-          "legacySlot": 3,
-          "announcement": "battle.bossAttack.formRanks",
+          "nameKey": "¡A formar!",
+          "cooldownMs": 18000,
+          "range": 700,
+          "summon": true,
           "lockMs": 800,
           "root": {
             "id": "soldiers.effect",
@@ -4725,8 +4886,10 @@
         },
         {
           "id": "archers",
-          "legacySlot": 4,
-          "announcement": "battle.bossAttack.archersToMe",
+          "nameKey": "¡Arqueros, a mí!",
+          "cooldownMs": 22000,
+          "range": 700,
+          "summon": true,
           "lockMs": 800,
           "root": {
             "id": "archers.effect",
@@ -4799,13 +4962,12 @@
     {
       "monsterId": "toad",
       "revision": 1,
-      "minRules": 12,
-      "scheduler": "legacy-boss-v1",
       "attacks": [
         {
           "id": "bubble-spray",
-          "legacySlot": 0,
-          "announcement": "battle.bossAttack.chorroDeBurbujas",
+          "nameKey": "Chorro de burbujas",
+          "cooldownMs": 8000,
+          "range": 420,
           "lockMs": 3200,
           "root": {
             "id": "bubble-spray.effect",
@@ -4822,8 +4984,9 @@
         },
         {
           "id": "hop",
-          "legacySlot": 1,
-          "announcement": "battle.bossAttack.saltoDelSapo",
+          "nameKey": "Salto del sapo",
+          "cooldownMs": 10000,
+          "range": 480,
           "lockMs": 2400,
           "root": {
             "id": "hop.effect",
@@ -4838,8 +5001,9 @@
         },
         {
           "id": "croak",
-          "legacySlot": 2,
-          "announcement": "battle.bossAttack.croar",
+          "nameKey": "Croar",
+          "cooldownMs": 11000,
+          "range": 210,
           "lockMs": 1600,
           "root": {
             "id": "croak.effect",
@@ -4852,8 +5016,10 @@
         },
         {
           "id": "frogs",
-          "legacySlot": 3,
-          "announcement": "battle.bossAttack.callFrogs",
+          "nameKey": "¡Ranas!",
+          "cooldownMs": 18000,
+          "range": 700,
+          "summon": true,
           "lockMs": 800,
           "root": {
             "id": "frogs.effect",
@@ -4919,13 +5085,12 @@
     {
       "monsterId": "tarou_bite",
       "revision": 1,
-      "minRules": 12,
-      "scheduler": "legacy-boss-v1",
       "attacks": [
         {
           "id": "bite",
-          "legacySlot": 0,
-          "announcement": "battle.bossAttack.mordisco",
+          "nameKey": "Mordisco",
+          "cooldownMs": 5000,
+          "range": 220,
           "lockMs": 900,
           "root": {
             "id": "bite.effect",
@@ -4939,8 +5104,9 @@
         },
         {
           "id": "frenzied-charge",
-          "legacySlot": 1,
-          "announcement": "battle.bossAttack.carreraRabiosa",
+          "nameKey": "Carrera rabiosa",
+          "cooldownMs": 9000,
+          "range": 480,
           "lockMs": 3080,
           "root": {
             "id": "frenzied-charge.effect",
@@ -5000,13 +5166,12 @@
     {
       "monsterId": "tarou_plague",
       "revision": 1,
-      "minRules": 12,
-      "scheduler": "legacy-boss-v1",
       "attacks": [
         {
           "id": "bite",
-          "legacySlot": 0,
-          "announcement": "battle.bossAttack.mordisco",
+          "nameKey": "Mordisco",
+          "cooldownMs": 5000,
+          "range": 220,
           "lockMs": 900,
           "root": {
             "id": "bite.effect",
@@ -5020,8 +5185,9 @@
         },
         {
           "id": "sewer-plague",
-          "legacySlot": 1,
-          "announcement": "battle.bossAttack.pesteDeCloaca",
+          "nameKey": "Peste de cloaca",
+          "cooldownMs": 9000,
+          "range": 650,
           "lockMs": 900,
           "root": {
             "id": "sewer-plague.effect",
@@ -5082,13 +5248,12 @@
     {
       "monsterId": "goblin_leader",
       "revision": 1,
-      "minRules": 13,
-      "scheduler": "legacy-boss-v1",
       "attacks": [
         {
           "id": "spin-spear",
-          "legacySlot": 0,
-          "announcement": "battle.bossAttack.lanzaGiratoria",
+          "nameKey": "Lanza giratoria",
+          "cooldownMs": 8000,
+          "range": 260,
           "lockMs": 2400,
           "root": {
             "id": "spin-spear.effect",
@@ -5098,8 +5263,9 @@
         },
         {
           "id": "hook",
-          "legacySlot": 1,
-          "announcement": "battle.bossAttack.garfio",
+          "nameKey": "Garfio",
+          "cooldownMs": 9000,
+          "range": 520,
           "lockMs": 2250,
           "root": {
             "id": "hook.effect",
@@ -5109,8 +5275,9 @@
         },
         {
           "id": "net",
-          "legacySlot": 2,
-          "announcement": "battle.bossAttack.redDeCaptura",
+          "nameKey": "Red de captura",
+          "cooldownMs": 12000,
+          "range": 600,
           "lockMs": 2850,
           "root": {
             "id": "net.effect",
@@ -5120,8 +5287,9 @@
         },
         {
           "id": "spears",
-          "legacySlot": 3,
-          "announcement": "battle.bossAttack.lanzasArrojadizas",
+          "nameKey": "Lanzas arrojadizas",
+          "cooldownMs": 10000,
+          "range": 650,
           "lockMs": 1950,
           "root": {
             "id": "spears.effect",
@@ -5131,8 +5299,10 @@
         },
         {
           "id": "summon",
-          "legacySlot": 4,
-          "announcement": "battle.bossAttack.callGoblins",
+          "nameKey": "¡A mí, goblins!",
+          "cooldownMs": 18000,
+          "range": 700,
+          "summon": true,
           "lockMs": 800,
           "root": {
             "id": "summon.effect",
@@ -5141,8 +5311,10 @@
         },
         {
           "id": "t3-charge",
-          "legacySlot": 5,
-          "announcement": "battle.bossAttack.cargaGoblin",
+          "nameKey": "Carga goblin",
+          "cooldownMs": 15000,
+          "range": 700,
+          "tier3": true,
           "lockMs": 2200,
           "root": {
             "id": "t3-charge.effect",
@@ -5221,13 +5393,13 @@
     {
       "monsterId": "goblin_king",
       "revision": 1,
-      "minRules": 13,
-      "scheduler": "legacy-boss-v1",
       "attacks": [
         {
           "id": "lightning",
-          "legacySlot": 0,
-          "announcement": "battle.bossAttack.tridenteRelampago",
+          "nameKey": "Tridente relámpago",
+          "cooldownMs": 8000,
+          "range": 560,
+          "throneBusyMs": 1150,
           "lockMs": 2650,
           "root": {
             "id": "lightning.effect",
@@ -5237,8 +5409,10 @@
         },
         {
           "id": "spin",
-          "legacySlot": 1,
-          "announcement": "battle.bossAttack.tridenteGiratorio",
+          "nameKey": "Tridente giratorio",
+          "cooldownMs": 13000,
+          "range": 650,
+          "throneBusyMs": 820,
           "lockMs": 5120,
           "root": {
             "id": "spin.effect",
@@ -5248,8 +5422,9 @@
         },
         {
           "id": "treasure",
-          "legacySlot": 2,
-          "announcement": "battle.bossAttack.tesoroDelRey",
+          "nameKey": "Tesoro del rey",
+          "cooldownMs": 12000,
+          "range": 700,
           "lockMs": 1400,
           "root": {
             "id": "treasure.effect",
@@ -5259,8 +5434,10 @@
         },
         {
           "id": "siege",
-          "legacySlot": 3,
-          "announcement": "battle.bossAttack.cercoReal",
+          "nameKey": "Cerco real",
+          "cooldownMs": 14000,
+          "range": 700,
+          "throneBusyMs": 800,
           "lockMs": 3700,
           "root": {
             "id": "siege.effect",
@@ -5270,8 +5447,10 @@
         },
         {
           "id": "summon",
-          "legacySlot": 4,
-          "announcement": "battle.bossAttack.callGoblinArchers",
+          "nameKey": "¡A mí, arqueros!",
+          "cooldownMs": 20000,
+          "range": 700,
+          "summon": true,
           "lockMs": 800,
           "root": {
             "id": "summon.effect",
@@ -5280,8 +5459,9 @@
         },
         {
           "id": "sweep",
-          "legacySlot": 5,
-          "announcement": "battle.bossAttack.barridoDelTridente",
+          "nameKey": "Barrido del tridente",
+          "cooldownMs": 3500,
+          "range": 270,
           "lockMs": 1100,
           "root": {
             "id": "sweep.effect",
@@ -5291,8 +5471,10 @@
         },
         {
           "id": "t3-chain",
-          "legacySlot": 6,
-          "announcement": "battle.bossAttack.rayosEnCadena",
+          "nameKey": "Rayos en cadena",
+          "cooldownMs": 13000,
+          "range": 700,
+          "tier3": true,
           "lockMs": 2900,
           "root": {
             "id": "t3-chain.effect",
@@ -5377,13 +5559,12 @@
     {
       "monsterId": "goblin_king_t",
       "revision": 1,
-      "minRules": 13,
-      "scheduler": "legacy-boss-v1",
       "attacks": [
         {
           "id": "sweep",
-          "legacySlot": 0,
-          "announcement": "battle.bossAttack.barridoDelTridente",
+          "nameKey": "Barrido del tridente",
+          "cooldownMs": 3500,
+          "range": 270,
           "lockMs": 1100,
           "root": {
             "id": "sweep.effect",
@@ -5393,8 +5574,10 @@
         },
         {
           "id": "lightning",
-          "legacySlot": 1,
-          "announcement": "battle.bossAttack.tridenteRelampago",
+          "nameKey": "Tridente relámpago",
+          "cooldownMs": 8000,
+          "range": 560,
+          "throneBusyMs": 1150,
           "lockMs": 2650,
           "root": {
             "id": "lightning.effect",
@@ -5404,8 +5587,10 @@
         },
         {
           "id": "spin",
-          "legacySlot": 2,
-          "announcement": "battle.bossAttack.tridenteGiratorio",
+          "nameKey": "Tridente giratorio",
+          "cooldownMs": 13000,
+          "range": 650,
+          "throneBusyMs": 820,
           "lockMs": 5120,
           "root": {
             "id": "spin.effect",
@@ -5415,8 +5600,9 @@
         },
         {
           "id": "treasure",
-          "legacySlot": 3,
-          "announcement": "battle.bossAttack.tesoroDelRey",
+          "nameKey": "Tesoro del rey",
+          "cooldownMs": 12000,
+          "range": 700,
           "lockMs": 1400,
           "root": {
             "id": "treasure.effect",
@@ -5426,8 +5612,10 @@
         },
         {
           "id": "siege",
-          "legacySlot": 4,
-          "announcement": "battle.bossAttack.cercoReal",
+          "nameKey": "Cerco real",
+          "cooldownMs": 14000,
+          "range": 700,
+          "throneBusyMs": 800,
           "lockMs": 3700,
           "root": {
             "id": "siege.effect",
@@ -5437,8 +5625,9 @@
         },
         {
           "id": "lunges",
-          "legacySlot": 5,
-          "announcement": "battle.bossAttack.estocadasDelRey",
+          "nameKey": "Estocadas del rey",
+          "cooldownMs": 9000,
+          "range": 520,
           "lockMs": 3160,
           "root": {
             "id": "lunges.effect",
@@ -5448,8 +5637,10 @@
         },
         {
           "id": "moat",
-          "legacySlot": 6,
-          "announcement": "battle.bossAttack.fosoElectrificado",
+          "nameKey": "Foso electrificado",
+          "cooldownMs": 16000,
+          "range": 2000,
+          "throneBusyMs": 2350,
           "lockMs": 7050,
           "root": {
             "id": "moat.effect",
@@ -5459,8 +5650,9 @@
         },
         {
           "id": "storm",
-          "legacySlot": 7,
-          "announcement": "battle.bossAttack.tormentaReal",
+          "nameKey": "Tormenta real",
+          "cooldownMs": 15000,
+          "range": 2000,
           "lockMs": 4800,
           "root": {
             "id": "storm.effect",
@@ -5470,8 +5662,9 @@
         },
         {
           "id": "fury",
-          "legacySlot": 8,
-          "announcement": "battle.bossAttack.furiaDelRey",
+          "nameKey": "Furia del rey",
+          "cooldownMs": 18000,
+          "range": 2000,
           "lockMs": 18575,
           "root": {
             "id": "fury.effect",
@@ -5481,8 +5674,10 @@
         },
         {
           "id": "t3-guard",
-          "legacySlot": 9,
-          "announcement": "battle.bossAttack.guardiaReal",
+          "nameKey": "Guardia real",
+          "cooldownMs": 16000,
+          "range": 2000,
+          "tier3": true,
           "lockMs": 2600,
           "root": {
             "id": "t3-guard.effect",
@@ -5591,13 +5786,12 @@
     {
       "monsterId": "osiris",
       "revision": 1,
-      "minRules": 14,
-      "scheduler": "legacy-boss-v1",
       "attacks": [
         {
           "id": "mummy-curse",
-          "legacySlot": 0,
-          "announcement": "battle.bossAttack.maldicionDeLaMomia",
+          "nameKey": "Maldición de la momia",
+          "cooldownMs": 9000,
+          "range": 650,
           "lockMs": 900,
           "root": {
             "id": "mummy-curse.effect",
@@ -5613,8 +5807,9 @@
         },
         {
           "id": "desert-sands",
-          "legacySlot": 1,
-          "announcement": "battle.bossAttack.arenasDelDesierto",
+          "nameKey": "Arenas del desierto",
+          "cooldownMs": 11000,
+          "range": 260,
           "lockMs": 1800,
           "root": {
             "id": "desert-sands.effect",
@@ -5627,8 +5822,9 @@
         },
         {
           "id": "teleport",
-          "legacySlot": 2,
-          "announcement": "battle.bossAttack.teletransporte",
+          "nameKey": "Teletransporte",
+          "cooldownMs": 8000,
+          "range": 480,
           "lockMs": 1400,
           "root": {
             "id": "teleport.effect",
@@ -5641,8 +5837,11 @@
         },
         {
           "id": "summon",
-          "legacySlot": 3,
-          "announcement": "battle.bossAttack.callMummies",
+          "nameKey": "¡Levantaos, momias!",
+          "cooldownMs": 18000,
+          "range": 700,
+          "summon": true,
+          "fieldStageId": "pyramid",
           "lockMs": 800,
           "root": {
             "id": "summon.effect",
@@ -5651,8 +5850,11 @@
         },
         {
           "id": "tomb-rings",
-          "legacySlot": 4,
-          "announcement": "battle.bossAttack.anillosDeLaTumba",
+          "nameKey": "Anillos de la tumba",
+          "cooldownMs": 16000,
+          "range": 460,
+          "fieldStageId": "pyramid",
+          "tier3": true,
           "lockMs": 4200,
           "root": {
             "id": "tomb-rings.effect",
@@ -5725,13 +5927,12 @@
     {
       "monsterId": "hatii",
       "revision": 1,
-      "minRules": 14,
-      "scheduler": "legacy-boss-v1",
       "attacks": [
         {
           "id": "ice-bolt",
-          "legacySlot": 0,
-          "announcement": "battle.bossAttack.lanzaDeHielo",
+          "nameKey": "Lanza de hielo",
+          "cooldownMs": 7000,
+          "range": 620,
           "lockMs": 900,
           "root": {
             "id": "ice-bolt.effect",
@@ -5741,8 +5942,9 @@
         },
         {
           "id": "frost-diver",
-          "legacySlot": 1,
-          "announcement": "battle.bossAttack.estallidoGlacial",
+          "nameKey": "Estallido glacial",
+          "cooldownMs": 10000,
+          "range": 280,
           "lockMs": 1500,
           "root": {
             "id": "frost-diver.effect",
@@ -5752,8 +5954,9 @@
         },
         {
           "id": "glacial-leap",
-          "legacySlot": 2,
-          "announcement": "battle.bossAttack.saltoGlacial",
+          "nameKey": "Salto glacial",
+          "cooldownMs": 9000,
+          "range": 500,
           "lockMs": 1500,
           "root": {
             "id": "glacial-leap.effect",
@@ -5814,13 +6017,12 @@
     {
       "monsterId": "stormy_knight",
       "revision": 1,
-      "minRules": 14,
-      "scheduler": "legacy-boss-v1",
       "attacks": [
         {
           "id": "storm-gust",
-          "legacySlot": 0,
-          "announcement": "battle.bossAttack.ventisca",
+          "nameKey": "Ventisca",
+          "cooldownMs": 11000,
+          "range": 700,
           "lockMs": 1200,
           "root": {
             "id": "storm-gust.effect",
@@ -5830,8 +6032,9 @@
         },
         {
           "id": "frost-nova",
-          "legacySlot": 1,
-          "announcement": "battle.bossAttack.novaGelida",
+          "nameKey": "Nova gélida",
+          "cooldownMs": 9000,
+          "range": 320,
           "lockMs": 1800,
           "root": {
             "id": "frost-nova.effect",
@@ -5841,8 +6044,9 @@
         },
         {
           "id": "wind-cutter",
-          "legacySlot": 2,
-          "announcement": "battle.bossAttack.corteVendaval",
+          "nameKey": "Corte vendaval",
+          "cooldownMs": 7000,
+          "range": 300,
           "lockMs": 1100,
           "root": {
             "id": "wind-cutter.effect",
@@ -5852,8 +6056,9 @@
         },
         {
           "id": "gale-charge",
-          "legacySlot": 3,
-          "announcement": "battle.bossAttack.cargaDeVentisca",
+          "nameKey": "Carga de ventisca",
+          "cooldownMs": 9000,
+          "range": 560,
           "lockMs": 1430,
           "root": {
             "id": "gale-charge.effect",
@@ -5920,13 +6125,12 @@
     {
       "monsterId": "goblin_steamrider",
       "revision": 1,
-      "minRules": 14,
-      "scheduler": "legacy-boss-v1",
       "attacks": [
         {
           "id": "steam-charge",
-          "legacySlot": 0,
-          "announcement": "battle.bossAttack.embestidaDeVapor",
+          "nameKey": "Embestida de vapor",
+          "cooldownMs": 7000,
+          "range": 560,
           "lockMs": 2380,
           "root": {
             "id": "steam-charge.effect",
@@ -5946,8 +6150,9 @@
         },
         {
           "id": "steam-drift",
-          "legacySlot": 1,
-          "announcement": "battle.bossAttack.derrape",
+          "nameKey": "Derrape",
+          "cooldownMs": 12000,
+          "range": 650,
           "lockMs": 2940,
           "root": {
             "id": "steam-drift.effect",
@@ -5957,8 +6162,9 @@
         },
         {
           "id": "steam-board",
-          "legacySlot": 2,
-          "announcement": "battle.bossAttack.tableroDeVapor",
+          "nameKey": "Tablero de vapor",
+          "cooldownMs": 11000,
+          "range": 650,
           "lockMs": 3750,
           "root": {
             "id": "steam-board.effect",
@@ -6019,13 +6225,12 @@
     {
       "monsterId": "tarou_burrow",
       "revision": 1,
-      "minRules": 15,
-      "scheduler": "legacy-boss-v1",
       "attacks": [
         {
           "id": "bite",
-          "legacySlot": 0,
-          "announcement": "battle.bossAttack.mordisco",
+          "nameKey": "Mordisco",
+          "cooldownMs": 5000,
+          "range": 220,
           "lockMs": 900,
           "root": {
             "id": "bite.effect",
@@ -6039,8 +6244,10 @@
         },
         {
           "id": "dig",
-          "legacySlot": 1,
-          "announcement": "battle.bossAttack.madriguera",
+          "nameKey": "Madriguera",
+          "cooldownMs": 11000,
+          "range": 650,
+          "fieldOnly": true,
           "lockMs": 3150,
           "root": {
             "id": "dig.effect",
@@ -6053,8 +6260,10 @@
         },
         {
           "id": "summon",
-          "legacySlot": 2,
-          "announcement": "battle.bossAttack.callRats",
+          "nameKey": "¡Ratas!",
+          "cooldownMs": 16000,
+          "range": 700,
+          "summon": true,
           "lockMs": 800,
           "root": {
             "id": "summon.effect",
@@ -6114,13 +6323,13 @@
     {
       "monsterId": "golden_thief_bug",
       "revision": 1,
-      "minRules": 15,
-      "scheduler": "legacy-boss-v1",
       "attacks": [
         {
           "id": "dig",
-          "legacySlot": 0,
-          "announcement": "battle.bossAttack.excavacionDorada",
+          "nameKey": "Excavación dorada",
+          "cooldownMs": 14000,
+          "range": 650,
+          "fieldOnly": true,
           "lockMs": 4800,
           "root": {
             "id": "dig.effect",
@@ -6134,8 +6343,10 @@
         },
         {
           "id": "shell",
-          "legacySlot": 1,
-          "announcement": "battle.bossAttack.caparazonDeOro",
+          "nameKey": "Caparazón de oro",
+          "cooldownMs": 18000,
+          "range": 700,
+          "fieldOnly": true,
           "lockMs": 4800,
           "root": {
             "id": "shell.effect",
@@ -6145,8 +6356,9 @@
         },
         {
           "id": "greed",
-          "legacySlot": 2,
-          "announcement": "battle.bossAttack.codicia",
+          "nameKey": "Codicia",
+          "cooldownMs": 13000,
+          "range": 650,
           "lockMs": 1200,
           "root": {
             "id": "greed.effect",
@@ -6156,8 +6368,9 @@
         },
         {
           "id": "charge",
-          "legacySlot": 3,
-          "announcement": "battle.bossAttack.embestidaDorada",
+          "nameKey": "Embestida dorada",
+          "cooldownMs": 10000,
+          "range": 520,
           "lockMs": 3880,
           "root": {
             "id": "charge.effect",
@@ -6175,8 +6388,9 @@
         },
         {
           "id": "mandibles",
-          "legacySlot": 4,
-          "announcement": "battle.bossAttack.mandibulasDeOro",
+          "nameKey": "Mandíbulas de oro",
+          "cooldownMs": 6000,
+          "range": 250,
           "lockMs": 1100,
           "root": {
             "id": "mandibles.effect",
@@ -6186,8 +6400,10 @@
         },
         {
           "id": "summon",
-          "legacySlot": 5,
-          "announcement": "battle.bossAttack.swarm",
+          "nameKey": "Enjambre",
+          "cooldownMs": 22000,
+          "range": 700,
+          "summon": true,
           "lockMs": 800,
           "root": {
             "id": "summon.effect",
@@ -6265,13 +6481,12 @@
     {
       "monsterId": "ghostring",
       "revision": 1,
-      "minRules": 15,
-      "scheduler": "legacy-boss-v1",
       "attacks": [
         {
           "id": "wail",
-          "legacySlot": 0,
-          "announcement": "battle.bossAttack.lamento",
+          "nameKey": "Lamento",
+          "cooldownMs": 9000,
+          "range": 220,
           "lockMs": 1700,
           "root": {
             "id": "wail.effect",
@@ -6284,8 +6499,9 @@
         },
         {
           "id": "rain",
-          "legacySlot": 1,
-          "announcement": "battle.bossAttack.toqueFantasma",
+          "nameKey": "Toque fantasma",
+          "cooldownMs": 9000,
+          "range": 650,
           "lockMs": 900,
           "root": {
             "id": "rain.effect",
@@ -6301,8 +6517,9 @@
         },
         {
           "id": "blink",
-          "legacySlot": 2,
-          "announcement": "battle.bossAttack.desvanecerse",
+          "nameKey": "Desvanecerse",
+          "cooldownMs": 8000,
+          "range": 650,
           "lockMs": 1620,
           "root": {
             "id": "blink.effect",
@@ -6317,8 +6534,11 @@
         },
         {
           "id": "echo",
-          "legacySlot": 3,
-          "announcement": "battle.bossAttack.ecosDelSepulcro",
+          "nameKey": "Ecos del sepulcro",
+          "cooldownMs": 15000,
+          "range": 650,
+          "fieldStageId": "pyramid",
+          "tier3": true,
           "lockMs": 2950,
           "root": {
             "id": "echo.effect",
@@ -6385,13 +6605,12 @@
     {
       "monsterId": "deviling",
       "revision": 1,
-      "minRules": 15,
-      "scheduler": "legacy-boss-v1",
       "attacks": [
         {
           "id": "rain",
-          "legacySlot": 0,
-          "announcement": "battle.bossAttack.bolaOscura",
+          "nameKey": "Bola oscura",
+          "cooldownMs": 8000,
+          "range": 650,
           "lockMs": 900,
           "root": {
             "id": "rain.effect",
@@ -6407,8 +6626,9 @@
         },
         {
           "id": "jump",
-          "legacySlot": 1,
-          "announcement": "battle.bossAttack.saltoDiabolico",
+          "nameKey": "Salto diabólico",
+          "cooldownMs": 8000,
+          "range": 460,
           "lockMs": 1450,
           "root": {
             "id": "jump.effect",
@@ -6421,8 +6641,9 @@
         },
         {
           "id": "charge",
-          "legacySlot": 2,
-          "announcement": "battle.bossAttack.cargaInfernal",
+          "nameKey": "Carga infernal",
+          "cooldownMs": 9000,
+          "range": 460,
           "lockMs": 1480,
           "root": {
             "id": "charge.effect",
@@ -6438,8 +6659,11 @@
         },
         {
           "id": "wings",
-          "legacySlot": 3,
-          "announcement": "battle.bossAttack.alasDeSombra",
+          "nameKey": "Alas de sombra",
+          "cooldownMs": 15000,
+          "range": 650,
+          "fieldStageId": "pyramid",
+          "tier3": true,
           "lockMs": 1900,
           "root": {
             "id": "wings.effect",

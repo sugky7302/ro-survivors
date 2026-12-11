@@ -9,7 +9,6 @@ import { bossDirectorSnapshotSchema, type BossTreeSnapshot } from './boss-tree-s
 import type { Point } from './cast';
 import { BossAttackController } from './controller';
 
-const rules = 11;
 const entries = {
   dragon_fly: { attacks: 4, saves: ['dash'] },
   gef_dragon_fly: { attacks: 6, saves: ['dash', 'diveTrack', 'diveLock', 'push'] },
@@ -23,13 +22,13 @@ type BossId = keyof typeof entries;
 type Rule = false | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;
 
 /** 建立有牆或無牆的戰場。測試保留可攻擊的蛋囊、推移及減速輸出。 */
-function run(id: BossId, seed: number, version: Rule, walls = false, tower = false, tier3 = true, fieldOnly = true) {
+function run(id: BossId, seed: number, walls = false, tower = false, tier3 = true, fieldOnly = true) {
   const boss = createRuntimeMonster({
     id: 1, defId: id, x: 1600, y: 1600, elapsedSec: 0, difficulty: DEFAULT_DIFFICULTY,
     stageTier: 3, gemExpMult: 1, elite: id === 't3_caster', isT3Unit: id === 't3_caster',
   })!;
   const controller = new BossAttackController();
-  controller.reset(seed, version);
+  controller.reset(seed);
   let nowMs = 0;
   let target: Point | undefined;
   let output: (BattleEvent | unknown[])[] = [];
@@ -148,29 +147,11 @@ function checkpoint(state: BossTreeSnapshot, point: string, at: number): boolean
 }
 
 for (const id of Object.keys(entries) as BossId[]) {
-  it(`${id} 八組同種子事件、位移、預警與傷害一致`, () => {
-    const casts = new Set<string>();
-    const aggregate = createHash('sha256');
-    for (let seed = 1; seed <= 8; seed++) {
-      const legacy = run(id, seed, false, seed % 2 === 0);
-      const current = run(id, seed, rules, seed % 2 === 0);
-      const step = current.step;
-      current.step = (at) => {
-        const frame = step(at);
-        for (const event of frame[0]) if (!Array.isArray(event) && event.type === 'boss_cast') casts.add(event.nameKey);
-        return frame;
-      };
-      const dt = seed % 2 ? 25 : 1000 / 60;
-      aggregate.update(compare(legacy, current, 0, Math.floor(62_000 / dt), dt));
-    }
-    expect(casts.size).toBe(entries[id].attacks);
-    console.info(`wave396e ${id} SHA-256 ${aggregate.digest('hex')}`);
-  }, 30_000);
 
   it(`${id} 讀檔接回進行中的招式，死亡後取消未完成的傷害`, () => {
     const pending = new Set<string>(entries[id].saves);
     for (let seed = 1; seed <= 15 && pending.size; seed++) {
-      const source = run(id, seed, rules, seed % 2 === 0);
+      const source = run(id, seed, seed % 2 === 0);
       for (let i = 0; i <= 2300 && pending.size; i++) {
         const at = i * 25;
         source.step(at);
@@ -179,10 +160,10 @@ for (const id of Object.keys(entries) as BossId[]) {
         const point = [...pending].find((entry) => checkpoint(state, entry, at));
         if (!point) continue;
         pending.delete(point);
-        const copy = run(id, seed, rules, seed % 2 === 0);
+        const copy = run(id, seed, seed % 2 === 0);
         copy.resume(at, source);
         expect(copy.controller.view(copy.boss, at)).toEqual(source.controller.view(source.boss, at));
-        const canceled = run(id, seed, rules, seed % 2 === 0);
+        const canceled = run(id, seed, seed % 2 === 0);
         canceled.resume(at, source);
         canceled.boss.dead = true;
         expect(canceled.step(at + 25)[0]).toEqual([]);
@@ -195,25 +176,6 @@ for (const id of Object.keys(entries) as BossId[]) {
   }, 30_000);
 }
 
-it('版本 11 啟用四個登記。一般吉芬與塔樓各自保留招式過濾', () => {
-  for (const id of Object.keys(entries) as BossId[]) {
-    for (const version of [false, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, rules] as const) {
-      const battle = run(id, 396, version);
-      battle.step(3000);
-      expect(Boolean(battle.controller.captureTree(battle.boss))).toBe(version === rules);
-    }
-    const tower = run(id, 396, rules, false, true);
-    tower.step(3000);
-    expect(tower.controller.captureTree(tower.boss)).toBeUndefined();
-  }
-  const standard = run('gef_argiope', 396, rules, false, false, false);
-  standard.step(3000);
-  expect(standard.controller.captureTree(standard.boss)?.readyAt).toHaveLength(4);
-  const fieldOnly = run('gef_argiope', 396, rules, false, false, true, false);
-  fieldOnly.step(3000);
-  expect(fieldOnly.controller.captureTree(fieldOnly.boss)?.readyAt).toHaveLength(4);
-});
-
 it.each([
   { tier3: false, fieldOnly: true, tower: false, excluded: ['Lluvia de arañitas'] },
   { tier3: true, fieldOnly: false, tower: false, excluded: ['Saco de huevos'] },
@@ -221,15 +183,14 @@ it.each([
 ])('巨蜈蚣按模式過濾招式。第三階 $tier3，原野 $fieldOnly，塔樓 $tower', ({ tier3, fieldOnly, tower, excluded }) => {
   const casts = new Set<string>();
   for (let seed = 1; seed <= 3; seed++) {
-    const old = run('gef_argiope', seed, false, false, tower, tier3, fieldOnly);
-    const current = run('gef_argiope', seed, rules, false, tower, tier3, fieldOnly);
+    const current = run('gef_argiope', seed, false, tower, tier3, fieldOnly);
     const step = current.step;
     current.step = (at) => {
       const frame = step(at);
       for (const event of frame[0]) if (!Array.isArray(event) && event.type === 'boss_cast') casts.add(event.nameKey);
       return frame;
     };
-    compare(old, current, 0, 2000, 25);
+    for (let i = 0; i <= 2000; i++) current.step(i * 25);
   }
   expect(casts.size).toBe(entries.gef_argiope.attacks - excluded.length);
   for (const name of excluded) expect(casts.has(name)).toBe(false);

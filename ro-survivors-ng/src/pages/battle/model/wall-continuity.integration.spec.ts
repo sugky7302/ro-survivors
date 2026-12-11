@@ -3,6 +3,7 @@ import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 import { decodeRunSnapshot, encodeRunSnapshot, type RunSnapshotV1 } from '@entities/run-session';
 import { describe, expect, it } from 'vitest';
+import { bossTreeSnapshotSchema } from './bosses/boss-tree-snapshot';
 import { createBattleSimulator } from './simulation/battle-simulator';
 import type { BattleInitConfig, BattleSimulator } from './battle-state';
 
@@ -73,21 +74,25 @@ describe('行走格牆面規則', () => {
     const attack = first.monsters.find(({ defId }) => defId === 'deviling');
     // 選到 Carga infernal 的種子依控制器配置而定。以正式快照鎖定其他招式。
     const saved = sim.toSnapshot(0);
-    const existing = saved.bosses[0]['combat'] as { cooldowns: { skill: string; remaining: number }[] };
+    const tree = bossTreeSnapshotSchema.parse(saved.bosses[0]['bossTree']);
+    const combat = saved.bosses[0]['combat'] as { cooldowns: { skill: string }[] };
     expect(attack).toBeDefined();
-    expect(existing.cooldowns.some(({ skill }) => skill === 'Carga infernal')).toBe(true);
+    expect(combat.cooldowns.some(({ skill }) => skill === 'Carga infernal')).toBe(true);
     sim.fromSnapshot({
       ...saved,
       bosses: [{
-        ...saved.bosses[0], x: 350, y: 400, combat: {
-          v: 1, gcd: 0, busy: 0,
-          cooldowns: existing.cooldowns.map(({ skill }) => ({ skill, remaining: skill === 'Carga infernal' ? 0 : 300 })),
+        ...saved.bosses[0],
+        bossTree: {
+          ...tree, globalReadyAt: 0,
+          readyAt: combat.cooldowns.map(({ skill }) => skill === 'Carga infernal' ? 0 : tree.born + 300_000),
         },
       }],
     }, setup);
     sim.drainEvents();
     const warning = sim.step(STEP_MS, IDLE).monsters.find(({ defId }) => defId === 'deviling')?.bossTelegraphs?.[0];
-    expect(warning).toMatchObject({ kind: 'line', radius: 128 });
+    if (warning?.kind !== 'line') throw new Error('缺少衝鋒預警');
+    expect(warning.x + warning.radius).toBeGreaterThanOrEqual(470);
+    expect(warning.x + warning.radius).toBeLessThan(480);
     for (let step = 0; step < 85; step++) sim.step(STEP_MS, IDLE);
     const boss = sim.getState().monsters.find(({ defId }) => defId === 'deviling')!;
     expect(boss.x).toBeGreaterThanOrEqual(470);
@@ -182,12 +187,12 @@ describe('金字塔續玩快照', () => {
     }));
   });
 
-  it('頭目及詞綴單位還原狀態、技能鎖和圖騰脈衝，舊快照從下一輪開始', () => {
+  it('頭目及詞綴單位還原狀態和圖騰脈衝，缺少排程時從下一輪開始', () => {
     const sim = createBattleSimulator();
     const setup = config({ difficulty: { ...DEFAULT_DIFFICULTY, caster: 1, totem: 1 } });
     sim.init(setup);
     const combat = {
-      v: 1, gcd: 2, busy: 1, hitGrace: 0.75, cooldowns: [{ skill: 'Carga infernal', remaining: 5 }],
+      v: 1, hitGrace: 0.75,
       effects: {
         v: 1, clocks: { stunUntil: 0.7, freezeUntil: 0.4 }, petrified: true,
         burn: { remaining: 2.8, dps: 11, tick: 0.15, src: 'bash' },
@@ -198,8 +203,8 @@ describe('金字塔續玩快照', () => {
       ...sim.toSnapshot(0), time: 241, nextBoss: 2,
       bosses: [{ id: 'deviling', x: 260, y: 120, hp: 33_000, maxHp: 35_000, combat }],
       pyramidModifiers: { v: 1, minute: 4, nextTotemAt: 300, nextCasterAt: 360,
-        totems: [{ ...modifier, id: 't3_totem', pulseIn: 6 }],
-        casters: [{ ...modifier, id: 't3_caster', combat: { ...combat, busy: 4 } }],
+        totems: [{ ...modifier, id: 't3_totem', pulseIn: 6 }, { ...modifier, id: 't3_totem', pulseIn: 2 }],
+        casters: [{ ...modifier, id: 't3_caster', combat }],
       },
     };
     sim.fromSnapshot(seed, setup);
@@ -208,13 +213,16 @@ describe('金字塔續玩快照', () => {
     const restored = next.toSnapshot(0);
     expect(restored.bosses).toEqual(before.bosses);
     expect(restored.bosses[0]['combat']).toMatchObject({
-      gcd: 2, busy: 1, hitGrace: 0.75, cooldowns: expect.arrayContaining([{ skill: 'Carga infernal', remaining: 5 }]),
+      hitGrace: 0.75,
       angularStatuses: { stunMs: 700, petrifyMs: 400, burnMs: 2800, burnDps: 11, burnTickMs: 150, burnSrc: 'bash' },
     });
     expect(restored.pyramidModifiers).toEqual(before.pyramidModifiers);
     expect(restored.pyramidModifiers).toMatchObject({
-      totems: [{ id: 't3_totem', hp: 1000, maxHp: 3000, pulseIn: 6 }],
-      casters: [{ id: 't3_caster', hp: 1000, maxHp: 3000, combat: { busy: 4 } }],
+      totems: [
+        { id: 't3_totem', hp: 1000, maxHp: 3000, pulseIn: 6 },
+        { id: 't3_totem', hp: 1000, maxHp: 3000, pulseIn: 2 },
+      ],
+      casters: [{ id: 't3_caster', hp: 1000, maxHp: 3000 }],
     });
     sim.fromSnapshot({ ...seed, pyramidModifiers: undefined }, setup);
     expect(sim.toSnapshot(0).pyramidModifiers).toMatchObject({ nextTotemAt: 300, nextCasterAt: 360, casters: [], totems: [] });

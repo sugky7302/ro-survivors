@@ -41,8 +41,8 @@ function advance(sim: BattleSimulator, ms: number): BattleEvent[] {
 }
 
 /** 建立指定首領的戰鬥。版本缺省時走目前新局的規則。 */
-function engage(seed: number, id: string, distance = 170, hp = 100_000, bossTreeRules?: boolean) {
-  const init = { ...config(seed), bossTreeRules };
+function engage(seed: number, id: string, distance = 170, hp = 100_000) {
+  const init = config(seed);
   const sim = createBattleSimulator();
   sim.init(init);
   sim.spawnTestMonster({ defId: id, x: CENTER + distance, y: CENTER, hp });
@@ -462,12 +462,10 @@ describe('位移與階段的取消及恢復', () => {
     });
 
   it.each([
-    [WANDERER, 4, 170, 'Sombras errantes', 700, false],
-    [RABBIT, 0, 300, 'Madriguera', 600, false],
-    [RABBIT, 0, 300, 'Madriguera', 600, true],
-    [WANDERER, 4, 170, 'Sombras errantes', 700, true],
-  ] as const)('%s 的隱身與未結算預警依場次版本恢復', (id, seed, distance, name, duration, tree) => {
-    const { sim, init, boss } = engage(seed, id, distance, 100_000, tree);
+    [RABBIT, 0, 300, 'Madriguera', 600],
+    [WANDERER, 4, 170, 'Sombras errantes', 700],
+  ] as const)('%s 續玩恢復隱身與未結算預警', (id, seed, distance, name, duration) => {
+    const { sim, init, boss } = engage(seed, id, distance);
     expect(advance(sim, 2500)).toContainEqual(cast(name));
     advance(sim, duration);
     const before = boss();
@@ -476,8 +474,8 @@ describe('位移與階段的取消及恢復', () => {
     const restored = resume(sim, init);
     const after = restored.getState().monsters.find((entry) => entry.defId === id);
     expect(after).toMatchObject({ x: before.x, y: before.y, hp: before.hp });
-    expect(after?.bossTelegraphs ?? []).toEqual(tree ? before.bossTelegraphs : []);
-    expect(after?.bossOpacity ?? 1).toBe(tree ? 0 : 1);
+    expect(after?.bossTelegraphs ?? []).toEqual(before.bossTelegraphs);
+    expect(after?.bossOpacity ?? 1).toBe(0);
   });
 
   it.each([

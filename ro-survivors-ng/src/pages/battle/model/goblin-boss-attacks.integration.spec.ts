@@ -1,3 +1,4 @@
+import { withBossHp } from './testing/snapshot-fixture';
 import { describe, expect, it } from 'vitest';
 import { normalizeAccountStash } from '@entities/account-stash';
 import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities/character';
@@ -70,9 +71,9 @@ describe('哥布林王座階段', () => {
     expect(sim.toSnapshot(0).mvpUntil).toBeUndefined();
   });
 
-  it.each([13, 14, 15] as const)('版本 %s 的正式存檔保留外圈箭雨、待投放波次與單機規則版本', (bossTreeRules) => {
+  it('正式存檔保留外圈箭雨、待投放波次與單機規則版本', () => {
     const init = {
-      ...config(2, 'goblin_throne'), isStory: false, skillAtomsRules: false, standaloneBalanceRules: true, bossTreeRules,
+      ...config(2, 'goblin_throne'), isStory: false, skillAtomsRules: false, standaloneBalanceRules: true,
     };
     const original = createBattleSimulator();
     original.init(init);
@@ -82,14 +83,14 @@ describe('哥布林王座階段', () => {
     const before = monster(original, THRONE)!;
     expect(before.bossTelegraphs?.length).toBeGreaterThan(0);
     const saved = decodeRunSnapshot(encodeRunSnapshot(original.toSnapshot(0)))!;
-    expect(saved).toMatchObject({ bossTreeRules, standaloneBalanceRules: 1 });
+    expect(saved).toMatchObject({ bossTreeRules: 16, standaloneBalanceRules: 1 });
     expect(saved.bosses[0]?.['bossTree']).toMatchObject({
       queue: expect.arrayContaining([expect.objectContaining({ type: 'goblin', job: expect.objectContaining({ kind: 'volley' }) })]),
     });
 
     const continued = createBattleSimulator();
     continued.fromSnapshot(saved, { ...init, standaloneBalanceRules: false });
-    expect(continued.toSnapshot(0)).toMatchObject({ bossTreeRules, standaloneBalanceRules: 1 });
+    expect(continued.toSnapshot(0)).toMatchObject({ bossTreeRules: 16, standaloneBalanceRules: 1 });
     expect(monster(continued, THRONE)?.goblinThrone).toEqual(before.goblinThrone);
     expect(monster(continued, THRONE)?.bossTelegraphs).toEqual(before.bossTelegraphs);
     const first = advance(original, 3700).filter((event) => event.type === 'boss_area_fx' && event.style === 'arrows');
@@ -116,13 +117,11 @@ function engage(seed: number, id: string, options: { hp?: number; distance?: num
   return { sim, init, boss: () => monster(sim, id)!, warnings: () => monster(sim, id)?.bossTelegraphs ?? [] };
 }
 
+/** 從目前版快照恢復王座。需要驗證血量門檻時可指定測試血量。 */
 function resume(sim: BattleSimulator, init: BattleInitConfig, hp?: number) {
   const saved = sim.toSnapshot(0);
   const restored = createBattleSimulator();
-  restored.fromSnapshot({
-    ...saved,
-    bosses: hp === undefined ? saved.bosses : saved.bosses.map((boss) => ({ ...boss, hp })),
-  }, init);
+  restored.fromSnapshot(hp === undefined ? saved : withBossHp(saved, hp), init);
   restored.drainEvents();
   return restored;
 }

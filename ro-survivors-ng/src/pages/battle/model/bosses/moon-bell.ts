@@ -3,7 +3,7 @@ import type { RunSnapshotV1 } from '@entities/run-session';
 import type { BattleEvent, BattleMapBounds, BattleMoonBell } from '../battle-state';
 import { connectedWalkablePoints, nearestWalkablePoint } from '../nearest-walkable';
 import type { RuntimeMonster } from '../spawning/wave-spawner';
-import type { Point } from './catalog';
+import type { Point } from './cast';
 
 const RADIUS = 150;
 const GUARDIAN_DELAY = 600;

@@ -3,6 +3,7 @@ import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 import { describe, expect, it } from 'vitest';
 
+import { bossTreeSnapshotSchema } from './bosses/boss-tree-snapshot';
 import { createBattleSimulator } from './simulation/battle-simulator';
 
 const PLAYER = { x: 1100, y: 1100 };
@@ -35,15 +36,19 @@ function engage(defId: string, nameKey: string, distance: number, bossUp: 0 | 1 
     }],
   };
   sim.fromSnapshot(snapshot, config);
+  sim.step(25, { moveX: 0, moveY: 0 });
   const saved = sim.toSnapshot(0);
-  const combat = saved.bosses[0]!['combat'] as { cooldowns: { skill: string; remaining: number }[] };
+  const boss = saved.bosses[0]!;
+  const tree = bossTreeSnapshotSchema.parse(boss['bossTree']);
+  const combat = boss['combat'] as { cooldowns: { skill: string }[] };
   const skills = combat.cooldowns.map(({ skill }) => skill);
   sim.fromSnapshot({
-    ...snapshot,
+    ...saved,
     bosses: [{
-      ...snapshot.bosses[0]!,
-      combat: {
-        v: 1, gcd: 0, cooldowns: skills.map((skill) => ({ skill, remaining: skill === nameKey ? 0 : 300 })),
+      ...boss,
+      bossTree: {
+        ...tree, globalReadyAt: 0,
+        readyAt: skills.map((skill) => skill === nameKey ? 0 : tree.born + 300_000),
       },
     }],
   }, config);
@@ -105,8 +110,9 @@ describe('金字塔的強化頭目招式', () => {
     const { sim, advance, current } = engage('osiris', RINGS, 105);
     const hp = sim.getState().player.hp;
     const maxHp = sim.getState().player.maxHp;
+    const { x, y } = current();
+    const origin = { x, y };
     expect(advance(25)).toContainEqual(expect.objectContaining({ type: 'boss_cast', nameKey: RINGS }));
-    const origin = { x: PLAYER.x - 105, y: PLAYER.y };
     expect(current().bossTelegraphs).toEqual([
       expect.objectContaining({ kind: 'ring', ...origin, innerRadius: 0, radius: 140, totalMs: 1500, tint: 'tier3' }),
     ]);

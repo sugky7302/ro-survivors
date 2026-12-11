@@ -85,7 +85,7 @@ describe('E17 無盡之塔戰鬥模擬與結算整合', () => {
 
   it('未指定樓層時為一般無盡（波次）模式，floorsNext 為 null', () => {
     const knight = createKnight();
-    const storage = createBrowserStorage();
+    const storage = createBrowserStorage(() => sessionStorage);
     storage.write(CHARACTER_STORAGE_KEY, JSON.stringify([knight]));
     storage.write(ACCOUNT_STASH_STORAGE_KEY, JSON.stringify({ kafra: 0 }));
     const cfg = battleConfig(storage, [knight], knight, 'endless', DEFAULT_DIFFICULTY, false, false, undefined);

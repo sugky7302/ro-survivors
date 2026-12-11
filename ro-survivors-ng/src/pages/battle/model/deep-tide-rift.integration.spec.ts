@@ -1,4 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
+import { withBossHp } from './testing/snapshot-fixture';
+import { describe, expect, it } from 'vitest';
 
 import { normalizeAccountStash } from '@entities/account-stash';
 import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities/character';
@@ -9,8 +10,6 @@ import { evaluateStageUnlockById, getStageById, getStageEncounters } from '@enti
 import { createBattleSimulator } from './simulation/battle-simulator';
 import type { BattleInitConfig, BattleSimulator } from './battle-state';
 import { isInsideBossArea } from './bosses/geometry';
-import { bossAttackDefinitions } from './bosses/catalog';
-import type { BossCast } from './bosses/cast';
 import { resolveStageScript } from './spawning/wave-spawner';
 
 const stageId = 'deep_tide_rift';
@@ -63,8 +62,7 @@ describe('深潮裂口', () => {
     expect(boss.maxHp).toBe(3_420_000);
     expect(sim.getState().wave.mvpEnrageAtMs).toBe(720_000);
     const saved = decodeRunSnapshot(encodeRunSnapshot({
-      ...sim.toSnapshot(0), player: { x: boss.x - 31, y: boss.y },
-      bosses: sim.toSnapshot(0).bosses.map((entry) => ({ ...entry, hp: 1 })),
+      ...withBossHp(sim.toSnapshot(0), 1, boss.defId), player: { x: boss.x - 31, y: boss.y },
     }))!;
     const state = sim.fromSnapshot(saved, config);
     expect(state.wave.mvpEnrageAtMs).toBe(720_000);
@@ -138,56 +136,11 @@ describe('深潮裂口', () => {
     expect(continued.getState().monsters.filter(({ defId }) => defId === 'tide_pillar')).toHaveLength(0);
   });
 
-  it('深潮領主的內外圈共用安全缺口與低遮蔽特效', () => {
-    const warn = vi.fn<BossCast['warn']>();
-    const at = vi.fn<BossCast['at']>();
-    const cast = {
-      origin: () => ({ x: 1000, y: 1000 }),
-      aim: () => ({ x: 1300, y: 1000 }),
-      face: () => undefined,
-      warn,
-      at,
-    } as unknown as BossCast;
-    bossAttackDefinitions('deep_tide_lord').find(({ nameKey }) => nameKey === 'battle.deepTide.doubleRing')!.run(cast);
-    const [delay, outer] = at.mock.calls[0]!;
-    expect(delay).toBe(550);
-    outer();
-    const expectedImpact = expect.objectContaining({ tint: 'deepTide', areaFx: 'deep_tide_wave' });
-    for (const [area, , , impact] of warn.mock.calls) {
-      expect(impact).toEqual(expectedImpact);
-      expect(area).toMatchObject({ kind: 'ring', gap: { angle: 0.75, width: 0.9 } });
-      if (area.kind !== 'ring') throw new Error('深潮領主應施放環形預警。');
-      const radius = (area.innerRadius + area.radius) / 2;
-      expect(isInsideBossArea(area, area.x + Math.cos(0.75) * radius, area.y + Math.sin(0.75) * radius)).toBe(false);
-      expect(isInsideBossArea(area, area.x - radius, area.y)).toBe(true);
-    }
-    expect(warn).toHaveBeenCalledTimes(2);
-  });
-
-  it('環形缺口可通過，破壞一根潮柱只解除該側的預警', () => {
+  it('環形的安全缺口可通過', () => {
     const area = { kind: 'ring', x: 0, y: 0, radius: 200, innerRadius: 90,
       gap: { angle: 0, width: 0.8 } } as const;
     expect(isInsideBossArea(area, 150, 0)).toBe(false);
     expect(isInsideBossArea(area, -150, 0)).toBe(true);
     expect(isInsideBossArea(area, 0, 0)).toBe(false);
-    const pillars = [{ dead: false }, { dead: false }];
-    const canceled: number[] = [];
-    const ticks: Array<() => void> = [];
-    let spawned = 0;
-    let warnings = 0;
-    const fake = {
-      origin: () => ({ x: 1000, y: 1000 }), aim: () => ({ x: 1300, y: 1000 }), face: () => undefined,
-      jumpLanding: (point: unknown) => point, spawnMinion: () => pillars[spawned++],
-      warn: () => {
-        const id = warnings++;
-        return { cancel: () => canceled.push(id) };
-      },
-      during: (_duration: number, tick: () => void) => ticks.push(tick), at: () => undefined,
-    } as unknown as BossCast;
-    bossAttackDefinitions('deep_tide_lord').find(({ nameKey }) => nameKey === 'battle.deepTide.pillars')!.run(fake);
-    expect(warnings).toBe(2);
-    pillars[0]!.dead = true;
-    for (const tick of ticks) tick();
-    expect(canceled).toEqual([0]);
   });
 });

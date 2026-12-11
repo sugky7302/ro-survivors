@@ -13,13 +13,13 @@ const bosses = { spring_rabbit: 3, bacsojin: 7, dark_snake_lord: 9, kraken: 7 } 
 type BossId = keyof typeof bosses;
 
 /** 每步使用獨立目標。牆面情境測試落地重定位及衝鋒截斷。 */
-function run(id: BossId, seed: number, rules: boolean | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8, walls = false, tower = false) {
+function run(id: BossId, seed: number, walls = false, tower = false) {
   const boss = createRuntimeMonster({
     defId: id, id: 94, x: 1600, y: 1600, elapsedSec: 0, difficulty: DEFAULT_DIFFICULTY,
     stageTier: 1, gemExpMult: 1, elite: false,
   })!;
   const controller = new BossAttackController();
-  controller.reset(seed, rules);
+  controller.reset(seed);
   let nowMs = 0;
   let target: { x: number; y: number } | undefined;
   let output: (BattleEvent | unknown[])[] = [];
@@ -98,8 +98,8 @@ function checkTrace(a: ReturnType<typeof run>, b: ReturnType<typeof run>, first:
 
 
 it('春兔使用行為樹，並能在連跳中恢復位移', () => {
-  const game = run('spring_rabbit', 396, true, true);
-  const continued = run('spring_rabbit', 396, true, true);
+  const game = run('spring_rabbit', 396, true);
+  const continued = run('spring_rabbit', 396, true);
   for (let i = 0; i < 900; i++) {
     const at = i * 25;
     game.step(at);
@@ -111,38 +111,6 @@ it('春兔使用行為樹，並能在連跳中恢復位移', () => {
   }
   throw new Error('春兔未保存連跳位移。');
 });
-
-/** 比較同一個種子的完整戰鬥軌跡，並記錄新版實際施放的招式。 */
-function checkEncounterSeed(id: BossId, seed: number, casts: Set<string>): string {
-  const walls = seed % 2 === 0;
-  const legacy = run(id, seed, 6, walls);
-  const tree = run(id, seed, true, walls);
-  const originalStep = tree.step;
-  tree.step = (at) => {
-    const frame = originalStep(at);
-    for (const event of frame[0]) if (!Array.isArray(event) && event.type === 'boss_cast') casts.add(event.nameKey);
-    return frame;
-  };
-  const hash = checkTrace(legacy, tree, 0, 2050, walls ? 25 : 37);
-  expect(tree.controller.captureTree(tree.boss)).toBeDefined();
-  return hash;
-}
-
-it.each(['spring_rabbit', 'bacsojin', 'kraken'] as const)('%s 的階段、召喚及場地效果維持完全一致', (id) => {
-  const casts = new Set<string>();
-  const digest = createHash('sha256');
-  for (let seed = 1; seed <= 8; seed++) digest.update(checkEncounterSeed(id, seed, casts));
-  expect(casts.size).toBe(bosses[id]);
-  console.info(id, digest.digest('hex'));
-}, 30_000);
-
-// 蛇王每個種子都能覆蓋九招。各自完成比對，可避免八組模擬共用一個測試時限。
-it.each([1, 2, 3, 4, 5, 6, 7, 8])('dark_snake_lord 種子 %i 的階段、召喚及場地效果維持完全一致', (seed) => {
-  const casts = new Set<string>();
-  const hash = checkEncounterSeed('dark_snake_lord', seed, casts);
-  expect(casts.size).toBe(bosses.dark_snake_lord);
-  console.info(`dark_snake_lord-${seed}`, hash);
-}, 30_000);
 
 it.each([
   ['spring_rabbit', 'burrow'],
@@ -156,7 +124,7 @@ it.each([
   ['dark_snake_lord', 'ink_clean'],
 ] as const)('%s 於 %s 中斷後保留招式狀態', (id, checkpoint) => {
   for (let seed = 1; seed <= 12; seed++) {
-    const game = run(id, seed, true, seed % 2 === 0);
+    const game = run(id, seed, seed % 2 === 0);
     for (let i = 0; i < 2050; i++) {
       const at = i * 25;
       const frame = game.step(at);
@@ -165,7 +133,7 @@ it.each([
         view?.bossZones?.some(({ style }) => style === checkpoint) ||
         view?.bossTraces?.some(({ style }) => style === checkpoint);
       if (!occurs) continue;
-      const continued = run(id, seed, true, seed % 2 === 0);
+      const continued = run(id, seed, seed % 2 === 0);
       continued.resume(at, game);
       expect(continued.controller.view(continued.boss, at)).toEqual(view);
       const hash = checkTrace(game, continued, i + 1, i + 350, 25);
@@ -176,31 +144,8 @@ it.each([
   throw new Error(`無法找到 ${id} 的 ${checkpoint} 續玩時點。`);
 }, 30_000);
 
-it('塔樓與舊版場次保留原本的首領控制器', () => {
-  for (const id of Object.keys(bosses) as BossId[]) {
-    const old = run(id, 396, false, false, true);
-    const tree = run(id, 396, true, false, true);
-    checkTrace(old, tree, 0, 240, 25);
-    expect(tree.controller.captureTree(tree.boss)).toBeUndefined();
-    for (const version of [1, 2, 3, 4, 5, 6] as const) {
-      const oldField = run(id, 396, version);
-      oldField.step(3000);
-      expect(oldField.controller.captureTree(oldField.boss)).toBeUndefined();
-    }
-  }
-});
-
-it('第 396l 批在規則 7 與 8 使用相同的場地招式', () => {
-  for (const id of Object.keys(bosses) as BossId[]) {
-    const published = run(id, 396, 7, true);
-    const current = run(id, 396, 8, true);
-    checkTrace(published, current, 0, 2000, 25);
-    expect(published.controller.captureTree(published.boss)).toBeDefined();
-  }
-}, 30_000);
-
 it('觸手先命中其中一列時，之前擷取的快照仍保留原始傷害狀態', () => {
-  const game = run('kraken', 396, true);
+  const game = run('kraken', 396);
   for (let at = 0; at < 40_000; at += 25) {
     game.step(at);
     const saved = game.controller.captureTree(game.boss);

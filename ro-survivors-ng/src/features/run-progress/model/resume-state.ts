@@ -14,6 +14,10 @@ export const ResumeBlockReason = {
   Unreadable: 'unreadable',
   /** 續玩所在關卡屬於擴充內容，但目前關閉擴充內容。 */
   ExpandedDisabled: 'expanded-disabled',
+  /** 舊首領腳本已停止支援。 */
+  BossVersionExpired: 'boss-expired',
+  /** 快照需要較新的首領腳本。 */
+  BossVersionNewer: 'boss-newer',
 } as const;
 /** 由常數物件取得續玩受阻原因。 */
 export type ResumeBlockReason = (typeof ResumeBlockReason)[keyof typeof ResumeBlockReason];
@@ -32,6 +36,7 @@ export interface ResumeAvailabilityInput {
   readonly unreadable?: boolean;
   /** 續玩所在關卡；缺資料時不判斷擴充內容。 */
   readonly stage?: string;
+  readonly bossCompatibility?: 'current' | 'expired' | 'newer';
   /** 玩家目前的擴充內容設定。 */
   readonly expandedContent: boolean;
 }
@@ -48,6 +53,12 @@ export function isExpandedStage(stage: string | undefined): boolean {
 export function resumeBlock(input: ResumeAvailabilityInput): ResumeBlock | null {
   if (input.unreadable) return { reason: ResumeBlockReason.Unreadable, messageKey: 'plaza.town.resumeUnreadable' };
   if (!input.hasSnapshot) return { reason: ResumeBlockReason.Missing, messageKey: 'plaza.town.resumeMissing' };
+  if (input.bossCompatibility === 'expired') {
+    return { reason: ResumeBlockReason.BossVersionExpired, messageKey: 'plaza.town.resumeBossVersionExpired' };
+  }
+  if (input.bossCompatibility === 'newer') {
+    return { reason: ResumeBlockReason.BossVersionNewer, messageKey: 'plaza.town.resumeBossVersionNewer' };
+  }
   if (!input.expandedContent && isExpandedStage(input.stage)) {
     return { reason: ResumeBlockReason.ExpandedDisabled, messageKey: 'plaza.town.resumeExpandedDisabled' };
   }
@@ -59,6 +70,8 @@ export function resumeFailureMessageKey(reason: string | null | undefined): stri
   switch (reason) {
     case 'unreadable': return 'plaza.town.resumeUnreadable';
     case 'missing': return 'plaza.town.resumeMissing';
+    case 'boss-expired': return 'plaza.town.resumeBossVersionExpired';
+    case 'boss-newer': return 'plaza.town.resumeBossVersionNewer';
     case 'blocked': return 'plaza.town.resumeFailed';
     default: return undefined;
   }

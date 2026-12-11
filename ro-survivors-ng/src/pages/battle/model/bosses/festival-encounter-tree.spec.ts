@@ -13,7 +13,7 @@ const bosses = { dancing_dragon: 5, live_peach_tree: 6, wooden_golem: 6, rice_ca
 type BossId = keyof typeof bosses;
 
 /** 每步使用獨立目標。牆面情境測試落地重定位及衝鋒截斷。 */
-function run(id: BossId, seed: number, rules: boolean | 8 | 9, walls = false, tower = false) {
+function run(id: BossId, seed: number, walls = false, tower = false) {
   const boss = createRuntimeMonster({
     defId: id, id: 94, x: 1600, y: 1600, elapsedSec: 0, difficulty: DEFAULT_DIFFICULTY,
     stageTier: 1, gemExpMult: 1, elite: false,
@@ -23,7 +23,7 @@ function run(id: BossId, seed: number, rules: boolean | 8 | 9, walls = false, to
     stageTier: 1, gemExpMult: 1, elite: false,
   })!;
   const controller = new BossAttackController();
-  controller.reset(seed, rules);
+  controller.reset(seed);
   let nowMs = 0;
   let target: { x: number; y: number } | undefined;
   let output: (BattleEvent | unknown[])[] = [];
@@ -108,27 +108,6 @@ function checkTrace(a: ReturnType<typeof run>, b: ReturnType<typeof run>, first:
   return hash;
 }
 
-
-
-it.each(Object.keys(bosses) as BossId[])('%s 保留階段、位移、召喚與命中順序', (id) => {
-  const casts = new Set<string>();
-  const digest = createHash('sha256');
-  for (let seed = 1; seed <= 8; seed++) {
-    const legacy = run(id, seed, 8, seed % 2 === 0);
-    const tree = run(id, seed, true, seed % 2 === 0);
-    const originalStep = tree.step;
-    tree.step = (at) => {
-      const frame = originalStep(at);
-      for (const event of frame[0]) if (!Array.isArray(event) && event.type === 'boss_cast') casts.add(event.nameKey);
-      return frame;
-    };
-    digest.update(checkTrace(legacy, tree, 0, 2200, seed % 2 === 0 ? 25 : 37));
-    expect(tree.controller.captureTree(tree.boss)).toBeDefined();
-  }
-  expect(casts.size).toBe(bosses[id]);
-  console.info(id, digest.digest('hex'));
-}, 30_000);
-
 it.each([
   ['dancing_dragon', 'dash'],
   ['dancing_dragon', 'crackerGrid'],
@@ -140,7 +119,7 @@ it.each([
   ['rice_cake_boy', 'peer'],
 ] as const)('%s 在 %s 中斷後保留招式進度', (id, checkpoint) => {
   for (let seed = 1; seed <= 12; seed++) {
-    const game = run(id, seed, true, seed % 2 === 0);
+    const game = run(id, seed, seed % 2 === 0);
     for (let i = 0; i < 2200; i++) {
       const at = i * 25;
       const frame = game.step(at);
@@ -156,7 +135,7 @@ it.each([
           : checkpoint === 'fruit' ? task.area.kind === 'circle' && task.area.radius === 100 && task.fx === 'peach'
           : task.fx === 'crackerGridLead'));
       if (!pending) continue;
-      const continued = run(id, seed, true, seed % 2 === 0);
+      const continued = run(id, seed, seed % 2 === 0);
       continued.resume(at, game);
       expect(continued.controller.view(continued.boss, at)).toEqual(view);
       const hash = checkTrace(game, continued, i + 1, i + 350, 25);
@@ -166,12 +145,3 @@ it.each([
   }
   throw new Error(`找不到 ${id} 的 ${checkpoint} 續玩時點。`);
 }, 30_000);
-
-it('節慶首領的塔樓與舊局使用原有招式範圍', () => {
-  for (const id of Object.keys(bosses) as BossId[]) {
-    const legacy = run(id, 396, 8, false, true);
-    const latest = run(id, 396, true, false, true);
-    checkTrace(legacy, latest, 0, 240, 25);
-    expect(latest.controller.captureTree(latest.boss)).toBeUndefined();
-  }
-});

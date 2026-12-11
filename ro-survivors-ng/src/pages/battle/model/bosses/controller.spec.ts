@@ -118,7 +118,7 @@ describe('頭目招式排程', () => {
   });
 
   it('Baphomet 的 Embestida 只有第一個塵土落點震動', () => {
-    const fight = setup('baphomet', 4);
+    const fight = setup('baphomet', 7);
     fight.setDistance(500);
 
     const cast = fight.tick(3000);
@@ -134,7 +134,7 @@ describe('頭目招式排程', () => {
   });
 
   it('Baphomet 的 Terremoto 在 1700 ms 預警結束時震動', () => {
-    const fight = setup('baphomet', 0);
+    const fight = setup('baphomet', 4);
     fight.setDistance(120);
 
     const cast = fight.tick(3000);

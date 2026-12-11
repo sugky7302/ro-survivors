@@ -5,7 +5,7 @@
  */
 
 import { countTier3Modifiers, scaleByTier3Modifiers, type DifficultyConfig } from '@entities/difficulty';
-import { ELITE_MULTIPLIERS, getMonster, MonsterTier, type MonsterDef } from '@entities/monster';
+import { bossTreeDefinition, ELITE_MULTIPLIERS, getMonster, MonsterTier, type MonsterDef } from '@entities/monster';
 import {
   getSpecialStageById,
   getStageById,
@@ -18,7 +18,6 @@ import {
   type StageWaveDefinition,
 } from '@entities/stage';
 
-import { bossAttackDefinitions, bossPhaseDefinitions } from '../bosses/catalog';
 import { STORY_MAPS } from '../story/story-data';
 import { THRONE_CENTER, THRONE_PERCH, THRONE_RADIUS } from '../bosses/goblin-throne';
 import { FESTIVAL_RARE_BOSS, festivalRitualEvents, type FestivalRare } from './festival-rare';
@@ -1353,7 +1352,7 @@ export function updateMonstersMovementAndAttacks(
 
     const shamanCaster = isShamanCaster(m);
     const hasBossAttacks = (m.tier !== MonsterTier.Normal || shamanCaster || isTideElite(m)) &&
-      (bossAttackDefinitions(m.defId).length > 0 || bossPhaseDefinitions(m.defId).length > 0);
+      Boolean(bossTreeDefinition(m.defId));
     if (hasBossAttacks && host.updateBossAttack?.(m)) {
       m.vx = 0;
       m.vy = 0;

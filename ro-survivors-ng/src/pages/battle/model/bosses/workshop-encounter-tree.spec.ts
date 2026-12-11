@@ -14,11 +14,11 @@ const ids = ['osiris', 'hatii', 'stormy_knight', 'goblin_steamrider'] as const;
 type WorkshopId = (typeof ids)[number];
 
 /** 推進指定首領並收集位移、場地效果、冰凍判定和實際傷害。 */
-function workshopTrial(id: WorkshopId, seed: number, rules: 13 | 14 | 15, tier3 = false, tower = false) {
+function workshopTrial(id: WorkshopId, seed: number, tier3 = false, tower = false) {
   const boss = createRuntimeMonster({ defId: id, id: 83, x: 2510, y: 2530, elapsedSec: 0,
     difficulty: DEFAULT_DIFFICULTY, stageTier: tier3 ? 3 : 1, gemExpMult: 1, elite: false })!;
   const controller = new BossAttackController();
-  controller.reset(seed, rules);
+  controller.reset(seed);
   let now = 0;
   let target: { x: number; y: number } | undefined;
   let events: (BattleEvent | unknown[])[] = [];
@@ -85,29 +85,6 @@ function serialize(value: unknown): string {
   });
 }
 
-it.each(ids)('%s 使用同種子保留招式時序、位置和事件順序', (id) => {
-  for (const tier3 of id === 'osiris' ? [false, true] : [false]) {
-    const digest = createHash('sha256');
-    const casts = new Set<string>();
-    for (let seed = 1; seed <= 8; seed++) {
-      const before = workshopTrial(id, seed, 13, tier3);
-      const candidate = workshopTrial(id, seed, 14, tier3);
-      const step = seed % 2 === 0 ? 50 : 37;
-      for (let at = 0; at <= 93_000; at += step) {
-        const original = before.step(at);
-        const next = candidate.step(at);
-        const serialized = serialize(next);
-        if (serialized !== serialize(original)) expect(next, `seed=${seed} tier3=${tier3} at=${at}`).toEqual(original);
-        for (const event of next[2]) if (!Array.isArray(event) && event.type === 'boss_cast') casts.add(event.nameKey);
-        digest.update(serialized).update('\n');
-      }
-      expect(candidate.controller.hasTree(candidate.boss)).toBe(true);
-    }
-    expect(casts.size).toBe(id === 'osiris' ? 4 + Number(tier3) : id === 'stormy_knight' ? 4 : 3);
-    console.info(id + '-' + tier3, digest.digest('hex'));
-  }
-}, 35_000);
-
 it.each([
   ['osiris', 'tombRings'],
   ['hatii', 'coldBolt'],
@@ -120,7 +97,7 @@ it.each([
   ['goblin_steamrider', 'steamBoard'],
 ] as const)('%s 在 %s 續玩後的事件維持一致', (id, checkpoint) => {
   for (let seed = 1; seed <= 8; seed++) {
-    const game = workshopTrial(id, seed, 14, true);
+    const game = workshopTrial(id, seed, true);
     for (let at = 0; at <= 70_000; at += 50) {
       const row = game.step(at);
       const saved = game.save();
@@ -129,7 +106,7 @@ it.each([
         : checkpoint === 'frostVortex' || checkpoint === 'stormVortex' ? saved.tree?.zones?.some((zone) => zone.style === 'vortex')
           : saved.tree?.queue.some((task) => task.type === 'workshop' && task.job.kind === checkpoint);
       if (!occurs) continue;
-      const continued = workshopTrial(id, seed, 14, true);
+      const continued = workshopTrial(id, seed, true);
       continued.resume(saved);
       expect(serialize(continued.controller.view(continued.boss, at))).toBe(serialize(row[7]));
       const digest = createHash('sha256');
@@ -147,17 +124,8 @@ it.each([
   throw new Error(`找不到 ${id} 的 ${checkpoint} 存檔時點。`);
 }, 30_000);
 
-it('塔樓保留四隻首領的原有路徑', () => {
-  for (const id of ids) {
-    const old = workshopTrial(id, 5, 13, true, true);
-    const candidate = workshopTrial(id, 5, 14, true, true);
-    for (let at = 0; at < 22_000; at += 75) expect(candidate.step(at)).toEqual(old.step(at));
-    expect(candidate.controller.hasTree(candidate.boss)).toBe(false);
-  }
-});
-
 it('蒸氣騎士死亡時清除漂移警示及尚未結算的火區傷害', () => {
-  const game = workshopTrial('goblin_steamrider', 2, 14);
+  const game = workshopTrial('goblin_steamrider', 2);
   for (let at = 0; at < 70_000; at += 50) {
     game.step(at);
     const saved = game.save();
@@ -169,12 +137,4 @@ it('蒸氣騎士死亡時清除漂移警示及尚未結算的火區傷害', () =
     return;
   }
   throw new Error('找不到漂移與火區同時存在的時點。');
-});
-
-it.each(ids)('%s 的版本 14 與 15 保留相同的招式時序', (id) => {
-  const published = workshopTrial(id, 396, 14, true);
-  const latest = workshopTrial(id, 396, 15, true);
-  for (let at = 0; at <= 55_000; at += 50) {
-    expect(serialize(latest.step(at)), `t=${at}`).toBe(serialize(published.step(at)));
-  }
 });

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createBrowserStorage } from '@shared/lib/storage';
 import {
   TOWER_BLOCKS,
@@ -28,6 +28,7 @@ import {
   findLocalTowerReplay,
   formatReplayClock,
   readLocalTowerReplays,
+  removeOutdatedTowerReplays,
   sampleReplayInputAtTick,
   saveLocalTowerReplay,
   totalReplayTicks,
@@ -210,5 +211,33 @@ describe('tower 強化', () => {
       ...modernRules, skillAtomsRules: 4, multiTargetRules: 1, seed: replay.seed, picks: replay.picks,
     });
     expect(findLocalTowerReplay(storage, 'demo-modern')?.multiTargetRules).toBeUndefined();
+  });
+
+  it('舊塔樓重播與其衍生最佳紀錄只清除一次，保留目前和較新版本', () => {
+    const storage = createBrowserStorage(() => sessionStorage);
+    const currentBossRules = 16;
+    const build = { level: 1, jobLevel: 1, stats: {}, talents: {}, skills: [], towerUps: {}, equippedItemIds: [] };
+    const base = {
+      id: 'untagged', characterId: 'hero-1', characterName: '勇者', job: 'swordsman',
+      startedAt: 1, startFloor: 1, maxFloor: 60, floorReached: 12, score: 48500, seed: 1,
+      totalTicks: 1, runs: [{ moveX: 0, moveY: 0, ticks: 1 }], picks: [], build,
+    } satisfies LocalTowerReplay;
+    const old = { ...base, id: 'old', bossTreeRules: currentBossRules - 1 };
+    const current = {
+      ...base, id: 'current', floorReached: 8, score: 200, bossTreeRules: currentBossRules, gearEffectRules: 1,
+    };
+    const future = { ...current, id: 'future', characterId: 'hero-2', bossTreeRules: currentBossRules + 1, extra: 1 };
+    for (const replay of [base, old, current, future]) saveLocalTowerReplay(storage, replay);
+    expect(bestTowerRecordForCharacter(readLocalTowerReplays(storage), 'hero-1')?.floor).toBe(12);
+
+    const write = vi.spyOn(storage, 'write');
+    removeOutdatedTowerReplays(storage, currentBossRules);
+    const remaining = readLocalTowerReplays(storage);
+    expect(remaining.map(({ id }) => id).sort()).toEqual(['current', 'future']);
+    expect(findLocalTowerReplay(storage, 'current')?.gearEffectRules).toBe(1);
+    expect(storage.read(TOWER_REPLAY_STORAGE_KEY)).toContain('"extra":1');
+    expect(bestTowerRecordForCharacter(remaining, 'hero-1')?.floor).toBe(8);
+    removeOutdatedTowerReplays(storage, currentBossRules);
+    expect(write).toHaveBeenCalledTimes(1);
   });
 });

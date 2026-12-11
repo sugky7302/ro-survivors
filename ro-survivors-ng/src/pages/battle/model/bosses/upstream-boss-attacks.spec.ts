@@ -36,11 +36,11 @@ function armOnly(controller: BossAttackController, boss: RuntimeMonster, slot: n
 }
 
 /** 以指定時間及目標推進控制器，便於觀察一次招式的完整工作。 */
-function arena(id: BossId, options: { tier3?: boolean; rules?: 15 | 16; allowSummons?: boolean } = {}) {
+function arena(id: BossId, options: { tier3?: boolean; allowSummons?: boolean } = {}) {
   const boss = createRuntimeMonster({ defId: id, id: 1, x: 1600, y: 1600, elapsedSec: 0,
     difficulty: DEFAULT_DIFFICULTY, stageTier: 3, gemExpMult: 1, elite: false })!;
   const controller = new BossAttackController();
-  controller.reset(416, options.rules ?? 16);
+  controller.reset(416);
   const spawns: { id: string; x: number; y: number }[] = [];
   const hits: { at: number; amount: number; trueDamage: boolean; key?: string }[] = [];
   const events: BattleEvent[] = [];
@@ -163,13 +163,9 @@ it('深淵落雷由五圈四線組成，所有命中共用同一首領的三秒�
   expect(trial.hits).toEqual([{ at: 4200, amount: 3000, trueDamage: true, key: prefix + 'abyssLightning' }]);
 });
 
-it.each(bosses)('$id 依場次版本及詞條配置冷卻，舊版節點長度維持不變', ({ id }) => {
+it.each(bosses)('$id 依詞條配置冷卻', ({ id }) => {
   const latest = arena(id, { tier3: true });
-  const previous = arena(id, { rules: 15, tier3: true });
   const normal = arena(id);
-  const snapshot = previous.controller.captureTree(previous.boss)!;
-  expect(snapshot.readyAt).toHaveLength(4);
-  expect(snapshot.tree.states).toHaveLength(9);
   expect(latest.controller.captureTree(latest.boss)?.readyAt).toHaveLength(7);
   expect(normal.controller.captureTree(normal.boss)?.readyAt).toHaveLength(6);
 });

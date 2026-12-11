@@ -116,6 +116,21 @@ function parseNumericRecord(raw: unknown): Record<string, number> {
   return out;
 }
 
+/** 清除早於目前首領規則的重播。若資料已乾淨則不寫入。 */
+export function removeOutdatedTowerReplays(storage: StoragePort, currentBossRules: number): void {
+  try {
+    const original: unknown = JSON.parse(storage.read(TOWER_REPLAY_STORAGE_KEY) ?? 'null');
+    if (!Array.isArray(original)) return;
+    const retained = original.filter((entry: unknown) => !plainRecord(entry) ||
+      (nonNegativeInteger(entry['bossTreeRules']) && entry['bossTreeRules'] >= currentBossRules));
+    if (retained.length === original.length) return;
+    if (retained.length > 0) storage.write(TOWER_REPLAY_STORAGE_KEY, JSON.stringify(retained));
+    else storage.remove(TOWER_REPLAY_STORAGE_KEY);
+  } catch {
+    // 讀寫失敗時保留原資料。下次開啟廣場或重播時再試。
+  }
+}
+
 /** 驗證並正規化本機重播清單。 */
 export function parseLocalTowerReplays(raw: string | null): readonly LocalTowerReplay[] {
   if (!raw) return [];
@@ -158,6 +173,7 @@ export function parseLocalTowerReplays(raw: string | null): readonly LocalTowerR
         floorReached: item['floorReached'],
         score: item['score'],
         seed: item['seed'] >>> 0,
+        ...(nonNegativeInteger(item['bossTreeRules']) ? { bossTreeRules: item['bossTreeRules'] } : {}),
         ...(item['tickRate'] === 30 || item['tickRate'] === 60 ? { tickRate: item['tickRate'] } : {}),
         ...(item['overflowRules'] === 1 ? { overflowRules: 1 } : {}),
         ...(item['skillPoolRules'] === 1 ? { skillPoolRules: 1 } : {}),

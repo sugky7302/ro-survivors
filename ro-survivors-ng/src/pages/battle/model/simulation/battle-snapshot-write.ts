@@ -1,9 +1,9 @@
 import type { RuntimeProjectile } from './battle-runtime-state';
 import { getSkillProgram } from '@entities/skill';
 import { SECOND_JOB_SKILLS } from '@entities/skill';
-import { bossTreeDefinition, MonsterTier } from '@entities/monster';
+import { MonsterTier } from '@entities/monster';
 import {
-  captureRunSnapshot,
+  BOSS_TREE_RULES, captureRunSnapshot,
   type RunItemSnapshot,
   type RunPlayerStatusSnapshot,
   type RunSnapshotV1,
@@ -19,7 +19,7 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 type BattleSnapshotWrite = Pick<BattleSimulationContext,
   | 'affixLoadout' | 'affixPoolRules' | 'affixTierRules' | 'gearEffectRules' | 'aimX' | 'aimY' | 'autoSelectChests'
   | 'autoSelectDeity' | 'autoSelectSkills' | 'banishedIds' | 'bankedChestCosts' | 'bastion' | 'bossAttacks' | 'bossKills'
-  | 'bossLootRules' | 'bossTreeRules' | 'buffs' | 'capturePyramidCombat'
+  | 'bossLootRules' | 'buffs' | 'capturePyramidCombat'
   | 'capturePyramidModifiers' | 'captureSkillAtoms' | 'charBaseExpGained' | 'charJobExpGained'
   | 'charTrackBaseLevel' | 'cheat' | 'chestsOpened' | 'combo' | 'config' | 'damageLogMap' | 'deadTargetMultiHitRules'
   | 'deityCombatRules' | 'difficulty' | 'elapsedMs' | 'endless' | 'exp' | 'expNext' | 'expandedContent'
@@ -74,10 +74,9 @@ export function toSnapshot(this: BattleSnapshotWrite, savedAt = Date.now()): Run
     };
   });
 
-  const shamanRules = bossTreeDefinition('t3_caster')?.minRules ?? Infinity;
   const hasActiveTree = bosses.some(({ bossTree }) => bossTree !== undefined) ||
     this.monsters.some((m) => !m.dead && ((isTideElite(m) && this.bossAttacks.hasTree(m)) ||
-      (isShamanCaster(m) && Number(this.bossTreeRules) >= shamanRules)));
+      isShamanCaster(m)));
   const activePickups = this.pickups.filter((p) => !p.dead);
   const pickups = activePickups.map((p) => ({
     kind: p.kind === BattlePickupKind.Gem ? p.gemIcon ?? gemIconForValue(p.value)
@@ -111,7 +110,7 @@ export function toSnapshot(this: BattleSnapshotWrite, savedAt = Date.now()): Run
       ...((this.skillAtomsRules || hasActiveTree) && {
         skillAtomState: this.captureSkillAtoms(activeBosses, activePickups, hasActiveTree),
       }),
-      ...(this.bossTreeRules && { bossTreeRules: this.bossTreeRules, bossTreeState: this.bossAttacks.captureTreeDirector(this.elapsedMs) }),
+      bossTreeRules: BOSS_TREE_RULES, bossTreeState: this.bossAttacks.captureTreeDirector(this.elapsedMs),
       ...(this.stageRampRules && { stageRampRules: 1 as const }),
       ...(this.waveState.script.arenaChallengeRules && { arenaChallengeRules: 1 as const }),
       ...(this.config.damagePotionRules !== false && { damagePotionRules: 1 as const }),

@@ -1,3 +1,4 @@
+import { withBossHp } from './testing/snapshot-fixture';
 import { describe, expect, it } from 'vitest';
 
 import { normalizeAccountStash } from '@entities/account-stash';
@@ -7,7 +8,6 @@ import { decodeRunSnapshot, encodeRunSnapshot } from '@entities/run-session';
 import { evaluateStageUnlockById, getStageById } from '@entities/stage';
 
 import { createBattleSimulator } from './simulation/battle-simulator';
-import { bossAttackDefinitions } from './bosses/catalog';
 import type { BattleEvent, BattleInitConfig, BattleSimulator } from './battle-state';
 import { StoryController } from './story/story-controller';
 
@@ -163,8 +163,7 @@ function defeatWhiteLady(init: BattleInitConfig) {
   const boss = sim.getState().monsters.find((monster) => monster.defId === 'bacsojin')!;
   // 用正式出生的頭目建立殘血檢查點，再從一般戰鬥入口完成擊殺。
   sim.fromSnapshot({
-    ...snapshot, player: { x: boss.x - 32, y: boss.y },
-    bosses: snapshot.bosses.map((entry) => entry['id'] === 'bacsojin' ? { ...entry, hp: 1 } : entry),
+    ...withBossHp(snapshot, 1, 'bacsojin'), player: { x: boss.x - 32, y: boss.y },
   }, init);
   sim.drainEvents();
   const events: BattleEvent[] = [];
@@ -255,9 +254,6 @@ describe('城堡婚禮', () => {
     expect(sim.drainEvents()).toContainEqual({ type: 'shake', durationMs: 300, magnitude: 5 });
     while (story.dialogue) next();
     expect(sim.getState().storyActor).toBeUndefined();
-    expect(bossAttackDefinitions('orc_hero').map((attack) => attack.nameKey)).toEqual([
-      'Hachazo', 'Grito de guerra', 'Carga orca', 'Salto del héroe',
-    ]);
     sim.fromSnapshot({ ...sim.toSnapshot(0), time: 90, hp: 1000 }, init);
     sim.drainEvents();
     const player = sim.getState().player;

@@ -13,8 +13,7 @@
     {
       "stageId": "endless",
       "seed": 40707,
-      "ticks": 1080,
-      "legacyBoss": "rebaseline-at-A0"
+      "ticks": 1080
     },
     {
       "stageId": "prt_castle",
@@ -176,7 +175,6 @@
   },
   "towerReplays": [
     {
-      "legacyBoss": "retire-at-A0",
       "replay": {
         "id": "arena-baseline-60",
         "characterId": "arena-baseline",
@@ -203,6 +201,7 @@
           }
         ],
         "picks": [],
+        "bossTreeRules": 16,
         "build": {
           "level": 60,
           "jobLevel": 50,
@@ -228,7 +227,6 @@
       }
     },
     {
-      "legacyBoss": "retire-at-A0",
       "replay": {
         "id": "arena-baseline-30",
         "characterId": "arena-baseline",
@@ -255,6 +253,7 @@
           }
         ],
         "picks": [],
+        "bossTreeRules": 16,
         "build": {
           "level": 60,
           "jobLevel": 50,
@@ -323,7 +322,7 @@
     },
     "endless": {
       "eventSha256": "406c9c8363692f6ab00d6f14ef36c0d12896782440b733bdf6648f0e0f6c2ae3",
-      "snapshotSha256": "06a1058cdfc12e2dfa2d1d08165dfd16b2bd0d817e87d998b0c738f6a0d12077",
+      "snapshotSha256": "b933cd71dccaa78196eaca30bd4bb762f0f5d0f8aee9bd887e1f3eff3dbc8058",
       "eventTypes": {
         "tower_theme": 1,
         "boss_announce": 1,
@@ -355,26 +354,28 @@
       "phase": "running",
       "elapsedMs": 20000
     },
-    "legacyResume": {
-      "eventSha256": "260307e55195db8a792520fd9f9c86ed77730d44b5894d66de108fd555e8fd9d",
-      "snapshotSha256": "94856c852f8b4b9c24a800b1f7c9b96909838aa822e19fd1c680cad7d68707f9",
+    "resume": {
+      "eventSha256": "af6f4ceed5a6a6e8ecdee937ad101237f34f75cfa43fe311d92727d025972df2",
+      "snapshotSha256": "1ae3da4abe1606e502cf39bf6afcf23f38729c010dd591faafa7ab02e50e6091",
       "eventTypes": {
-        "monster_spawn": 4,
+        "monster_spawn": 5,
+        "skill_cast": 5,
+        "sfx": 13,
+        "damage": 8,
+        "fx": 7,
+        "monster_die": 2,
+        "pickup": 3,
+        "level_up": 2,
         "boss_area_fx": 12,
-        "skill_cast": 3,
-        "sfx": 6,
-        "damage": 5,
-        "fx": 3,
-        "monster_die": 1,
-        "pickup": 1,
-        "level_up": 1
+        "heal": 1,
+        "shake": 1
       },
       "phase": "running",
       "elapsedMs": 12500
     },
     "arena-baseline-60": {
       "eventSha256": "7774507b373301ba6fcad9e2b91386e063ed132afa64485137d2afaa1f2b66a7",
-      "snapshotSha256": "3b00f0fe0b2d3eada07ac9ad0a9ac668408a0f813f134fbd030951295347eab6",
+      "snapshotSha256": "fe260085839a4b703851b4ff381b85ca41f36b1d0cefea6f054637854afe6779",
       "eventTypes": {
         "tower_theme": 1,
         "boss_announce": 1,
@@ -392,7 +393,7 @@
     },
     "arena-baseline-30": {
       "eventSha256": "1e782562350cda288eccb4cc67ef36d0919fb33377d944111903a1c347cc34bd",
-      "snapshotSha256": "cc06369ce81584f80c7b8704e3df888092cb32a871d8c56d7e4f997fced3fe20",
+      "snapshotSha256": "798583c40b59ce18ab3fcbb1dac08993609b70540d9d1ad0acbd76f47673abbf",
       "eventTypes": {
         "tower_theme": 1,
         "monster_spawn": 194,
@@ -408,6 +409,460 @@
       },
       "phase": "running",
       "elapsedMs": 18000
+    }
+  },
+  "resume": {
+    "seed": 40705,
+    "ticks": 480,
+    "snapshot": {
+      "stage": "goblin_throne",
+      "overflowRules": 1,
+      "skillPoolRules": 1,
+      "earlyExpRules": 1,
+      "stageMixPoolRules": 1,
+      "nativeEncounterRules": 1,
+      "monsterScalingRules": 1,
+      "projectileTargetsRules": 1,
+      "multiTargetRules": 1,
+      "skillAtomsRules": 4,
+      "skillAtomState": {
+        "version": 1,
+        "seed": 40705,
+        "rng": {
+          "mode": "mulberry32",
+          "state": 1199770848
+        },
+        "elapsedMs": 4499.999999999993,
+        "hp": 6630,
+        "exp": 0,
+        "nextEntityId": 3,
+        "facingX": 1,
+        "facingY": 0,
+        "aimX": 1,
+        "aimY": 0,
+        "spawnAcc": 0.6393999999999996,
+        "nextHordeAtSec": 120,
+        "tasks": [],
+        "bossIds": [
+          1
+        ],
+        "pickupIds": [],
+        "monsters": [
+          {
+            "id": 1,
+            "defId": "goblin_king_t",
+            "x": 2560,
+            "y": 1728,
+            "hp": 9500000,
+            "maxHp": 9500000,
+            "bornAtSec": 1.0166666666666657,
+            "elite": false,
+            "isT3Unit": false,
+            "radius": 44,
+            "scale": 1.5,
+            "exp": 2000,
+            "gemMult": 1,
+            "damage": 100,
+            "baseDamage": 100,
+            "speedMult": 1,
+            "hitFlashMs": 0,
+            "vx": 0,
+            "vy": 0,
+            "kx": 0,
+            "ky": 0,
+            "facingX": 0,
+            "facingY": 1,
+            "combat": {
+              "v": 1,
+              "angularStatuses": {
+                "poisonMs": 0,
+                "poisonStacks": 0,
+                "poisonDps": 0,
+                "poisonTickMs": 0,
+                "poisonSrc": "envenom",
+                "poisonBySource": {},
+                "burnMs": 0,
+                "burnDps": 0,
+                "burnTickMs": 0,
+                "burnSrc": "magnum",
+                "bleedMs": 0,
+                "bleedDps": 0,
+                "bleedTickMs": 0,
+                "bleedSrc": "bleed",
+                "slowMs": 0,
+                "slowFactor": 0,
+                "blindMs": 0,
+                "blindAngle": 0,
+                "stunMs": 0,
+                "freezeMs": 0,
+                "petrifyMs": 0,
+                "sleepMs": 0,
+                "curseMs": 0,
+                "silenceMs": 0,
+                "vulnMs": 0,
+                "vulnMult": 0,
+                "markedMs": 0,
+                "totemArmorMs": 0,
+                "revengeMs": 0,
+                "weakMs": 0,
+                "weakFactor": 0,
+                "signumMs": 0,
+                "signumValue": 0,
+                "signumBurst": 0,
+                "preyMs": 0,
+                "meltForMammoMs": 0,
+                "meltForBasicMs": 0,
+                "detectMarkMs": 0,
+                "detectMarkValue": 0,
+                "vendMarkMs": 0,
+                "zenyMarkMs": 0
+              },
+              "melee": 0
+            }
+          },
+          {
+            "id": 2,
+            "defId": "petite_sky",
+            "x": 1475.5018848957627,
+            "y": 1197.2067899214185,
+            "hp": 105,
+            "maxHp": 105,
+            "bornAtSec": 2.9833333333333285,
+            "elite": false,
+            "isT3Unit": false,
+            "radius": 18,
+            "scale": 1,
+            "exp": 21,
+            "gemMult": 0.25092504409171074,
+            "damage": 9,
+            "baseDamage": 9,
+            "speedMult": 1,
+            "hitFlashMs": 0,
+            "vx": -149.49231691268136,
+            "vy": 1.515646422633401,
+            "kx": 0,
+            "ky": 0,
+            "facingX": -0.999948608111581,
+            "facingY": 0.010138103161427431,
+            "combat": {
+              "v": 1,
+              "angularStatuses": {
+                "poisonMs": 0,
+                "poisonStacks": 0,
+                "poisonDps": 0,
+                "poisonTickMs": 0,
+                "poisonSrc": "envenom",
+                "poisonBySource": {},
+                "burnMs": 0,
+                "burnDps": 0,
+                "burnTickMs": 0,
+                "burnSrc": "magnum",
+                "bleedMs": 0,
+                "bleedDps": 0,
+                "bleedTickMs": 0,
+                "bleedSrc": "bleed",
+                "slowMs": 0,
+                "slowFactor": 0,
+                "blindMs": 0,
+                "blindAngle": 0,
+                "stunMs": 0,
+                "freezeMs": 0,
+                "petrifyMs": 0,
+                "sleepMs": 0,
+                "curseMs": 0,
+                "silenceMs": 0,
+                "vulnMs": 0,
+                "vulnMult": 0,
+                "markedMs": 0,
+                "totemArmorMs": 0,
+                "revengeMs": 0,
+                "weakMs": 0,
+                "weakFactor": 0,
+                "signumMs": 0,
+                "signumValue": 0,
+                "signumBurst": 0,
+                "preyMs": 0,
+                "meltForMammoMs": 0,
+                "meltForBasicMs": 0,
+                "detectMarkMs": 0,
+                "detectMarkValue": 0,
+                "vendMarkMs": 0,
+                "zenyMarkMs": 0
+              },
+              "melee": 0
+            }
+          }
+        ],
+        "zones": [],
+        "projectiles": [],
+        "player": {
+          "v": 1,
+          "buffs": [],
+          "weapons": [
+            {
+              "id": "atk_sword",
+              "ordinal": 0,
+              "timer": 0.15,
+              "cdTotal": 0.98,
+              "casts": 0,
+              "castingMs": 0,
+              "castingTotalMs": 0,
+              "echoDelayMs": 0,
+              "echoAimX": 1,
+              "echoAimY": 0
+            }
+          ],
+          "shield": 0,
+          "deityOpen": false
+        }
+      },
+      "bossTreeRules": 16,
+      "bossTreeState": {
+        "version": 1,
+        "elapsedMs": 4499.999999999993,
+        "rng": 2262598168,
+        "nextWarning": 1,
+        "nextHandle": 1,
+        "groupReadyAt": []
+      },
+      "stageRampRules": 1,
+      "damagePotionRules": 1,
+      "chestRerollRules": 1,
+      "deityCombatRules": 1,
+      "bossLootRules": 1,
+      "affixPoolRules": 2,
+      "affixLoadout": {
+        "equipped": {
+          "weapon": "baseline-sword"
+        },
+        "gear": [
+          {
+            "uid": "baseline-sword",
+            "itemId": 1104,
+            "quality": 2,
+            "refine": 4,
+            "tier": 1,
+            "ilvl": 15,
+            "affixes": [
+              {
+                "stat": "str",
+                "value": 12
+              }
+            ],
+            "cards": [
+              null
+            ]
+          }
+        ]
+      },
+      "affixTierRules": 1,
+      "skillLevelAffixRules": 1,
+      "zeroDamageSkillRules": 1,
+      "deadTargetMultiHitRules": 1,
+      "meatPickupRules": 1,
+      "time": 4.5,
+      "level": 1,
+      "exp": 0,
+      "expNext": 3,
+      "pendingLevelUps": 0,
+      "hp": 6630,
+      "zeny": 0,
+      "kills": 0,
+      "bossKills": 0,
+      "chestsOpened": 0,
+      "revivesUsed": 0,
+      "nextBoss": 1,
+      "nextEliteAt": 45,
+      "difficulty": {
+        "count": 1,
+        "damage": 1,
+        "hp": 1,
+        "speed": 1,
+        "events": 1
+      },
+      "expandedContent": false,
+      "perks": {
+        "left": {
+          "reroll": 0,
+          "reroll_card": 0,
+          "banish": 0,
+          "banish_up": 0,
+          "focus": 0
+        },
+        "banished": [],
+        "focused": []
+      },
+      "player": {
+        "x": 1200,
+        "y": 1200
+      },
+      "charExp": {
+        "base": 0,
+        "job": 0,
+        "level": 1,
+        "exp": 0
+      },
+      "weapons": [
+        {
+          "id": "atk_sword",
+          "history": [],
+          "overflow": {
+            "cooldownMs": 150,
+            "maxCooldownMs": 980,
+            "casts": 0
+          }
+        }
+      ],
+      "slots": [],
+      "passives": [],
+      "passiveRank": [],
+      "runLoot": [],
+      "runCards": [],
+      "runEggs": [],
+      "runJewels": [],
+      "runBalls": [],
+      "mvpsKilled": [],
+      "bosses": [
+        {
+          "id": "goblin_king_t",
+          "x": 2560,
+          "y": 1728,
+          "hp": 9500000,
+          "maxHp": 9500000,
+          "goblinThrone": {
+            "mode": "perch",
+            "round": 0,
+            "volley": 0,
+            "nextVolleyAt": 7016.666666666666,
+            "fightUntil": 0,
+            "lateBy": 0
+          },
+          "bossTree": {
+            "version": 1,
+            "tree": {
+              "states": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "cursors": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "timers": [
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1
+              ],
+              "handles": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "once": [
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1
+              ]
+            },
+            "born": 1016.6666666666657,
+            "readyAt": [
+              2635.437291643271,
+              2161.048433339843,
+              1582.1694010558217,
+              3182.5503428156167,
+              1759.7669899153202,
+              2963.06541172477,
+              3588.2359999852865,
+              3514.145478668311,
+              3672.149000518644
+            ],
+            "globalReadyAt": 3516.6666666666656,
+            "lockedUntil": 0,
+            "animStart": null,
+            "phaseAt": 1016.6666666666657,
+            "queue": []
+          }
+        }
+      ],
+      "pickups": [],
+      "incomingDamage": {
+        "rows": [],
+        "partial": false
+      },
+      "v": 1,
+      "savedAt": 1800000000000,
+      "runItems": [],
+      "killsBy": [],
+      "dmgLog": [],
+      "dmgSince": [],
+      "dmgMax": []
     }
   }
 }

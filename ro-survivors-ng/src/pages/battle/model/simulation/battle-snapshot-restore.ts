@@ -3,7 +3,6 @@ import { isGearInstance, type GearInstance } from '@entities/account-stash';
 import { SECOND_JOB_SKILLS } from '@entities/skill';
 import type { PerkId } from '@entities/achievement';
 import { normalizeDifficulty, type DifficultyConfig } from '@entities/difficulty';
-import { bossTreeDefinition } from '@entities/monster';
 import { PET_CATALOG } from '@entities/pet';
 import { festivalBallsFromSnapshot, restoreRunSnapshot, type RunSnapshotV1 } from '@entities/run-session';
 import { EXPANDED_STATUS_IDS, getExpandedStatus, type ExpandedStatusId } from '@entities/status-effect';
@@ -37,7 +36,7 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 type BattleSnapshotRestore = Pick<BattleSimulationContext,
   | 'addMonster' | 'addOrRefreshBuff' | 'advanceCharacterJob' | 'askSkillDeity' | 'autoSelectChests'
   | 'autoSelectDeity' | 'autoSelectSkills' | 'banishedIds' | 'bankedChestCosts' | 'bankedLevels' | 'bastion' | 'battlePet'
-  | 'bossAttacks' | 'bossKills' | 'bossTreeRules' | 'buffs' | 'charBaseExpGained' | 'charJobExpGained'
+  | 'bossAttacks' | 'bossKills' | 'buffs' | 'charBaseExpGained' | 'charJobExpGained'
   | 'charTrackBaseLevel' | 'cheat' | 'chestsOpened' | 'combo' | 'config' | 'damageLogMap' | 'deityCombatRules'
   | 'difficulty' | 'elapsedMs' | 'endless' | 'exp' | 'expNext' | 'expandedContent' | 'findBossMinion'
   | 'focusedIds' | 'getState' | 'hp' | 'incomingDamage' | 'init' | 'invulnMs' | 'isBankMode'
@@ -52,15 +51,14 @@ type BattleSnapshotRestore = Pick<BattleSimulationContext,
   | 'stats' | 'victoryGraceMs' | 'waveState' | 'yggdrasilBrewUsed' | 'zeny'
 >;
 
-/** 還原本局已儲存的選項及規則版本。缺少版本時以舊規則續玩。 */
+/** 還原已通過版本檢查的場次。裝備及技能沿用此局儲存的規則。 */
 export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV1, config: BattleInitConfig): BattleState {
   const restored = restoreRunSnapshot(snapshot);
   const snap = restored.snapshot;
   const pyramid = snap.stage === 'pyramid';
-  const directorState = (snap.bossTreeRules === 1 || snap.bossTreeRules === 2 || snap.bossTreeRules === 3 || snap.bossTreeRules === 4 || snap.bossTreeRules === 5 || snap.bossTreeRules === 6 || snap.bossTreeRules === 7 || snap.bossTreeRules === 8 || snap.bossTreeRules === 9 || snap.bossTreeRules === 10 || snap.bossTreeRules === 11 || snap.bossTreeRules === 12 || snap.bossTreeRules === 13 || snap.bossTreeRules === 14 || snap.bossTreeRules === 15 || snap.bossTreeRules === 16) && snap.stage !== 'endless'
-    ? bossDirectorSnapshotSchema.parse(snap.bossTreeState) : undefined;
-  const bossDirector = directorState && Math.abs(directorState.elapsedMs - snap.time * 1000) < 0.501
-    ? directorState : undefined;
+  const directorState = bossDirectorSnapshotSchema.safeParse(snap.bossTreeState);
+  const bossDirector = directorState.success && Math.abs(directorState.data.elapsedMs - snap.time * 1000) < 0.501
+    ? directorState.data : undefined;
   const parsedAtoms = (snap.skillAtomsRules !== undefined || !!bossDirector) && skillAtomSnapshotSchema.safeParse(snap.skillAtomState);
   const savedAtoms = parsedAtoms && parsedAtoms.success && Math.abs(parsedAtoms.data.elapsedMs - snap.time * 1000) < 0.501
     ? parsedAtoms.data : undefined;
@@ -92,7 +90,6 @@ export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV
     projectileTargetsRules: snap.projectileTargetsRules === 1,
     multiTargetRules: snap.multiTargetRules === 1,
     skillAtomsRules: snap.skillAtomsRules ?? false,
-    bossTreeRules: bossDirector ? snap.bossTreeRules : false,
     stageRampRules: snap.stageRampRules === 1,
     arenaChallengeRules: snap.arenaChallengeRules === 1,
     damagePotionRules: snap.damagePotionRules === 1,
@@ -350,7 +347,7 @@ export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV
         boss.bossPhase = bossPhase;
       }
       if (b['enraged'] === true) boss.enraged = true;
-      if (pyramid) this.restorePyramidCombat(boss, b['combat'], this.bossTreeRules ? b['bossTree'] : undefined);
+      if (pyramid) this.restorePyramidCombat(boss, b['combat'], b['bossTree']);
       restoredBosses[index] = boss;
       this.addMonster(boss);
     }
@@ -358,7 +355,7 @@ export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV
   restoredBosses.forEach((boss, index) => {
     if (!boss) return;
     this.bossAttacks.restoreTree(boss, snap.bosses[index]?.['bossTree'], this.elapsedMs,
-      this.config.isStory || this.endless ? undefined : this.waveState.script.stageId);
+      this.config.isStory || this.endless ? undefined : this.waveState.script.stageId, Boolean(this.endless));
     this.bossAttacks.resumeBell(boss, snap.bosses[index]?.['moonBell'], this.elapsedMs, restoredBosses,
       Boolean(this.endless));
     if (snap.stage === 'goblin_throne') this.bossAttacks.resumeThrone(boss, snap.bosses[index]?.['goblinThrone']);
@@ -369,10 +366,6 @@ export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV
   });
 
   if (pyramid) {
-    const shamanRules = bossTreeDefinition('t3_caster')?.minRules ?? Infinity;
-    const haveSavedShamans = Number(this.bossTreeRules) >= shamanRules &&
-      savedAtoms?.monsters.some(({ defId, isT3Unit }) => defId === 't3_caster' && isT3Unit === true);
-    this.restorePyramidModifiers(snap, reachable, haveSavedShamans);
     if (this.lootUntilMs === null && typeof snap.closeAt === 'number' && Number.isFinite(snap.closeAt) && snap.closeAt >= 0
       && snap.bosses.length === 0 && this.waveState.nextBossIndex >= this.waveState.script.bosses.length) {
       this.lootUntilMs = Math.max(this.elapsedMs, snap.closeAt * 1000);
@@ -416,6 +409,7 @@ export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV
   this.recomputeStats(false);
   this.hp = Math.max(1, Math.min(this.stats.maxHp, savedAtoms && Math.round(savedAtoms.hp) === snap.hp ? savedAtoms.hp : snap.hp ?? this.stats.maxHp));
   if (savedAtoms) this.restoreSkillAtoms(savedAtoms);
+  if (pyramid) this.restorePyramidModifiers(snap, reachable);
   restoredBosses.forEach((boss, index) => {
     if (!boss || !this.bossAttacks.hasTree(boss) || boss.defId !== 'kobold_leader') return;
     this.bossAttacks.resumeGeffen(boss, snap.bosses[index]?.['geffenEncounter'], this.elapsedMs,

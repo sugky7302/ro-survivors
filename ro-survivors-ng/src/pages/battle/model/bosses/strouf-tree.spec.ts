@@ -16,11 +16,11 @@ import { bossDirectorSnapshotSchema, bossTreeSnapshotSchema } from './boss-tree-
 const bounds = { width: 3000, height: 3000, spawnX: 1500, spawnY: 1500 };
 
 /** 建立同一首領的控制器 A/B 場景，保留模擬步中的事件及預警。 */
-function fight(seed: number, tree: boolean, allowSummons = true, cadence = 1) {
+function fight(seed: number, allowSummons = true, cadence = 1) {
   const monster = createRuntimeMonster({ defId: 'strouf', id: 11, x: 1500, y: 1500, elapsedSec: 0,
     difficulty: DEFAULT_DIFFICULTY, stageTier: 1, gemExpMult: 1, elite: false })!;
   const controller = new BossAttackController();
-  controller.reset(seed, tree);
+  controller.reset(seed);
   let player = { x: 1520, y: 1500 };
   let valid = true;
   let nowMs = 0;
@@ -64,55 +64,19 @@ function digest(rows: readonly unknown[]): string {
   return createHash('sha256').update(rows.map((row) => JSON.stringify(row)).join('\n') + '\n').digest('hex');
 }
 
-it('海神 12 組同種子事件 SHA-256 與舊控制器一致', () => {
-  const suite = [];
-  for (let seed = 1; seed <= 12; seed++) {
-    const old = fight(seed, false, seed % 2 === 0, seed % 3 === 0 ? 1.2 : 1);
-    const migrated = fight(seed, true, seed % 2 === 0, seed % 3 === 0 ? 1.2 : 1);
-    const before: ReturnType<ReturnType<typeof fight>['tick']>[] = [];
-    const after: ReturnType<ReturnType<typeof fight>['tick']>[] = [];
-    const seen = new Set<string>();
-    for (let now = 0; now <= 48_000; now += 25) {
-      const distance = now % 7000 < 3800 ? 80 : now % 7000 < 6100 ? 540 : 710;
-      if (now === 10_000) old.monster.statuses.stunMs = migrated.monster.statuses.stunMs = 50;
-      if (now === 10_050) old.monster.statuses.stunMs = migrated.monster.statuses.stunMs = 0;
-      before.push(old.tick(now, distance, now % 3300 < 2900));
-      const frame = migrated.tick(now, distance, now % 3300 < 2900);
-      after.push(frame);
-      for (const event of frame[4] as BattleEvent[]) if (event.type === 'boss_cast') seen.add(event.nameKey);
-    }
-    const expected = digest(before);
-    const actual = digest(after);
-    if (expected !== actual) {
-      const i = before.findIndex((frame, index) => JSON.stringify(frame) !== JSON.stringify(after[index]));
-      expect(after[i], `seed=${seed} tick=${i}`).toEqual(before[i]);
-    }
-    expect(actual, `seed=${seed}`).toBe(expected);
-    expect(seen.size).toBeGreaterThan(1);
-    suite.push([seed, actual]);
-  }
-  console.info('wave393 海神 SHA-256', digest(suite));
-});
-
 it('切斷落雷施放，已顯示預警和未投放落雷同時停止', () => {
   let checked = false;
   for (let seed = 1; seed <= 16 && !checked; seed++) {
-    const old = fight(seed, false, false);
-    const migrated = fight(seed, true, false);
+    const migrated = fight(seed, false);
     for (let now = 0; now <= 12_000; now += 25) {
-      const before = old.tick(now, 500);
-      const after = migrated.tick(now, 500);
-      expect(after).toEqual(before);
+      migrated.tick(now, 500);
       const state = migrated.controller.captureTree(migrated.monster);
       if (!state?.queue.some((task) => task.type === 'aim') || !state.queue.some((task) => task.type === 'impact')) continue;
       const hp = migrated.hp();
-      for (const run of [old, migrated]) {
-        run.monster.dead = true;
-        run.controller.cancel(run.monster);
-      }
+      migrated.monster.dead = true;
+      migrated.controller.cancel(migrated.monster);
       for (let later = now + 25; later < now + 3000; later += 25) {
         const frame = migrated.tick(later, 500);
-        expect(frame).toEqual(old.tick(later, 500));
         expect(frame[4]).toEqual([]);
         expect(frame[5]).toEqual([]);
       }
@@ -125,7 +89,7 @@ it('切斷落雷施放，已顯示預警和未投放落雷同時停止', () => {
 });
 
 it('JSON 往返後接續落雷，同步還原預警、冷卻、亂數與日後的事件', () => {
-  const original = fight(1, true);
+  const original = fight(1);
   let at = 0;
   for (; at < 18_000; at += 25) {
     original.tick(at, 500);
@@ -136,7 +100,7 @@ it('JSON 往返後接續落雷，同步還原預警、冷卻、亂數與日後�
   const saved = JSON.parse(JSON.stringify({
     director: original.controller.captureTreeDirector(at), strouf: original.controller.captureTree(original.monster),
   }));
-  const resumed = fight(999, true);
+  const resumed = fight(999);
   resumed.copyLife(original);
   resumed.controller.restoreTreeDirector(bossDirectorSnapshotSchema.parse(saved.director));
   resumed.controller.restoreTree(resumed.monster, saved.strouf, at);
@@ -153,12 +117,9 @@ it('JSON 往返後接續落雷，同步還原預警、冷卻、亂數與日後�
   console.info('wave393 續玩 SHA-256', digest(after));
 });
 
-it('JSON 仍登記海神，未登記的怪物沿用既有控制器', () => {
+it('海神有行為樹，未登記的怪物維持一般行為', () => {
   expect(bossTreeDefinition('strouf')?.attacks.map((a) => a.id)).toEqual(['tail', 'lightning', 'surf', 'school']);
   expect(bossTreeDefinition('t3_totem')).toBeUndefined();
-  const old = fight(1, false);
-  old.tick(3000);
-  expect(old.controller.captureTree(old.monster)).toBeUndefined();
 });
 
 /** 設定無自然出怪的測試場景，讓正式續玩入口能在落雷期間截取狀態。 */
@@ -176,7 +137,7 @@ function seaGodRun(): { sim: BattleSimulator; config: BattleInitConfig } {
   return { sim, config };
 }
 
-it('正式 RunSnapshotV1 往返保留海神預警與命中。舊快照和塔樓使用舊控制器', () => {
+it('正式 RunSnapshotV1 往返保留海神預警與命中', () => {
   const { sim, config } = seaGodRun();
   const step = 1000 / 60;
   const idle = { moveX: 0, moveY: 0 };
@@ -206,11 +167,4 @@ it('正式 RunSnapshotV1 往返保留海神預警與命中。舊快照和塔樓�
   }
   expect(resumedEvents).toEqual(originalEvents);
   expect(digest(resumedEvents)).toBe(digest(originalEvents));
-
-  const legacy = createBattleSimulator();
-  legacy.fromSnapshot({ ...decoded, bossTreeRules: undefined, bossTreeState: undefined }, config);
-  expect(legacy.toSnapshot(0).bossTreeRules).toBeUndefined();
-  expect(legacy.toSnapshot(0).bosses.some((boss) => boss['bossTree'] !== undefined)).toBe(false);
-  legacy.init({ ...config, stageId: 'endless' });
-  expect(legacy.toSnapshot(0).bossTreeRules).toBeUndefined();
 });
