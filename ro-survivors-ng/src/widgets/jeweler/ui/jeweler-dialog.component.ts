@@ -496,7 +496,7 @@ export class JewelerDialogComponent {
   readonly hasTier3Content = computed(
     () =>
       this.stash().inventory.some((gear) => gear.forge === undefined
-        ? getJewelSocketCount(gear.tier ?? 1, gear.quality ?? 0) > 0
+        ? getJewelSocketCount(gear.tier ?? 1, gear.qualityUpgrade?.socketQuality ?? gear.quality ?? 0) > 0
         : (gear.jewels?.length ?? 0) > 0) ||
       this.allOwnedJewels().length > 0 ||
       (this.stash().dust ?? 0) > 0,

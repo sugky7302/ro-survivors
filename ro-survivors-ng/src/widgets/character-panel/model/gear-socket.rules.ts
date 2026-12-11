@@ -15,7 +15,7 @@ import {
 
 /** 取得已開放的寶石孔。新制品質只定義開孔上限。 */
 export function jewelSocketCount(gear: GearInstance): number {
-  return gear.forge === undefined ? getJewelSocketCount(gear.tier ?? 1, gear.quality ?? 0) : gear.jewels?.length ?? 0;
+  return gear.forge === undefined ? getJewelSocketCount(gear.tier ?? 1, gear.qualityUpgrade?.socketQuality ?? gear.quality ?? 0) : gear.jewels?.length ?? 0;
 }
 
 /** 檢查裝備是否擁有至少一個寶石孔且允許鑲嵌。 */

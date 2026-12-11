@@ -23,6 +23,19 @@
     "shortDust": "Not enough gem dust"
   },
   "blacksmith": {
+    "upgrade": {
+      "title": "Upgrade",
+      "dismantle": "Dismantle",
+      "target": "Guaranteed upgrade to {quality}",
+      "owned": "Forge Dust owned: {count}",
+      "preview": "Affix preview",
+      "chooseAffix": "Choose a new affix",
+      "chooseEffect": "Choose a gear effect",
+      "missingDust": "You need {count} more Forge Dust.",
+      "dismantleReward": "Receive {count} Forge Dust.",
+      "dismantleBlocked": "Unequip and unprotect the gear first. Remove jewels and runes and finish any pending choices.",
+      "dismantleConfirm": "Dismantle {name} for {count} Forge Dust? Slotted cards return to the album."
+    },
     "layout": {
       "refineTarget": "Refine to +{level}",
       "material": "Need {need} · Have {owned}",
@@ -47,6 +60,14 @@
     },
     "chooseEquipment": "Choose a piece of equipment.",
     "work": {
+      "upgrade": {
+        "description": "Confirm to pay and upgrade in one transaction.",
+        "empty": "No gear can be upgraded."
+      },
+      "dismantle": {
+        "description": "Dismantle Epic, Legendary, or Relic gear for Forge Dust.",
+        "empty": "No high-quality gear can be dismantled."
+      },
       "refine": {
         "description": "Spend Kafra Points to refine gear and increase its base attack and defense.",
         "empty": "No equipment can be refined further."

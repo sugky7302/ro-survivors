@@ -48,6 +48,18 @@ const originalSnapshot: RunSnapshotV1 = {
 afterEach(() => sessionStorage.clear());
 
 describe('RunProgress', () => {
+  it('跨角色共用每週 T3 首通粉塵，敗北與較低階級不提前領取', () => {
+    const other = { ...character, id: 'another-hero', slot: 1 };
+    const { run, storage } = setup([character, other]);
+    const reward = { time: 120, kills: 10, level: 5, baseExp: 0, jobExp: 0, gear: [], cards: [], eggs: [], zeny: 0 };
+    run.settle(character.id, { ...reward, stage: 'prontera', win: true });
+    run.settle(character.id, { ...reward, stage: 'geffen', win: false });
+    expect(readAccountStash(storage).forgeDust).toBeUndefined();
+    run.settle(character.id, { ...reward, stage: 'geffen', win: true });
+    run.settle(other.id, { ...reward, stage: 'geffen', win: true });
+    expect(readAccountStash(storage).forgeDust).toBe(2);
+  });
+
   it('即時發放蛇王染色，並以原作名稱保存且避免重複發放', () => {
     const developer = { ...character, id: 'test-dev', slot: 1, dev: true };
     const { run, storage } = setup([character, developer]);

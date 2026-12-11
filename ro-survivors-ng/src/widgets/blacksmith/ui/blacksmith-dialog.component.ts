@@ -20,6 +20,9 @@ import { zenyToKafra, type AccountStash, type EquipmentReference, type GearInsta
 import type { Character } from '@entities/character';
 import {
   FORGE_MAX_REFINE,
+  FORGE_QUALITIES,
+  formatAffix,
+  getGearEffect,
   FORGE_REROLL_LIMIT,
   FORGE_REROLL_ORE,
   forgeCraftState,
@@ -51,7 +54,7 @@ import { localeKeySegment, TranslatePipe, TranslateService } from '@shared/lib/i
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import {
   RoGearIconComponent,
-  DetailFooterComponent, RoButtonDirective, RoQualityTooltipDirective, RoTabsComponent, RoWindowComponent,
+  DetailFooterComponent, OverlayService, RoButtonDirective, RoQualityTooltipDirective, RoTabsComponent, RoWindowComponent,
   type QualityTooltipContent,
 } from '@shared/ui';
 import {
@@ -69,6 +72,9 @@ import {
   FORGE_LOCK_KAFRA_COST,
   forgeRerollKafraCost,
 } from '../model/blacksmith.rules';
+import {
+  blacksmithDismantleDust, blacksmithUpgradeDraft, canDismantleGear, dismantleBlacksmithGear, performBlacksmithUpgrade,
+} from '../model/blacksmith-upgrade.rules';
 
 /** 保存一次精煉所更新的角色與庫存。 */
 export interface BlacksmithChangeEvent {
@@ -82,7 +88,7 @@ type SmithFilter = 'all' | 'weapon' | 'armor';
 const DEFAULT_FILTER: SmithFilter = 'all';
 
 /** 鐵匠工作頁籤及其顯示順序。 */
-const WORK_TABS = ['refine', 'sockets', 'forge', 'runes'] as const;
+const WORK_TABS = ['refine', 'sockets', 'forge', 'runes', 'upgrade', 'dismantle'] as const;
 type WorkTab = typeof WORK_TABS[number];
 
 const TAB_SETTING = 'ro-survivors:blacksmith-tab';
@@ -92,6 +98,8 @@ const TAB_LABELS: Readonly<Record<WorkTab, string>> = {
   forge: 'equipment.forge.workshop',
   sockets: 'equipment.sockets.openTitle',
   runes: 'equipment.rune.craft',
+  upgrade: 'npc.blacksmith.upgrade.title',
+  dismantle: 'npc.blacksmith.upgrade.dismantle',
 };
 
 /** 原作 D7 / a$：裝備欄位的翻譯 key。 */
@@ -227,6 +235,64 @@ interface GainRow {
                     {{ 'npc.workshop.kafra' | translate: { count: runeCost(recipe.zeny) } }}
                   </b>
                 </p>
+              </section>
+            } @else if (activeTab() === 'upgrade' && upgrade(); as draft) {
+              <section class="work-box upgrade-panel" data-upgrade-panel>
+                <h3 class="work-heading">{{ 'npc.blacksmith.upgrade.target' | translate: { quality: qualityName(draft.quality) } }}</h3>
+                <div class="cost-row">
+                  <span class="work-muted">{{ 'npc.workshop.cost' | translate }}</span>
+                  <span [class.ro-shortage]="(stash().forgeDust ?? 0) < draft.dust">
+                    {{ 'npc.blacksmith.layout.forgeDust' | translate: { count: draft.dust } }}
+                  </span>
+                  <strong [class.ro-shortage]="stash().kafra < draft.kafra">
+                    {{ 'npc.workshop.kafra' | translate: { count: draft.kafra } }}
+                  </strong>
+                </div>
+                <p class="work-muted">
+                  {{ 'npc.blacksmith.upgrade.owned' | translate: { count: stash().forgeDust ?? 0 } }}
+                </p>
+                @if (draft.rows.length) {
+                  <h4 class="work-heading">{{ 'npc.blacksmith.upgrade.preview' | translate }}</h4>
+                  <ul class="upgrade-rows">
+                    @for (row of draft.rows; track $index) {
+                      <li>{{ upgradeAffixText(row.before) }} → {{ upgradeAffixRange(row.low, row.high) }}</li>
+                    }
+                  </ul>
+                }
+                @for (group of draft.affixes; track group.id) {
+                  <fieldset class="upgrade-choices">
+                    <legend>{{ 'npc.blacksmith.upgrade.chooseAffix' | translate }}</legend>
+                    @for (item of group.options; track $index) {
+                      <label>
+                        <input type="radio" [name]="group.id" [checked]="upgradeChoices()[group.id] === $index"
+                          (change)="chooseUpgrade(group.id, $index)" />
+                        {{ upgradeAffixText(item) }}
+                      </label>
+                    }
+                  </fieldset>
+                }
+                @for (group of draft.effects; track group.id) {
+                  <fieldset class="upgrade-choices">
+                    <legend>{{ 'npc.blacksmith.upgrade.chooseEffect' | translate }}</legend>
+                    @for (id of group.options; track id) {
+                      @if (effectDefinition(id); as item) {
+                        <label>
+                          <input type="radio" [name]="group.id" [checked]="upgradeChoices()[group.id] === $index"
+                            (change)="chooseUpgrade(group.id, $index)" />
+                          <span><strong>{{ ('equipment.' + item.name) | translate }}</strong><small>{{ ('equipment.' + item.desc) | translate }}</small></span>
+                        </label>
+                      }
+                    }
+                  </fieldset>
+                }
+              </section>
+            } @else if (activeTab() === 'dismantle' && gear) {
+              <section class="work-box upgrade-panel">
+                <h3 class="work-heading">{{ 'npc.blacksmith.upgrade.dismantle' | translate }}</h3>
+                <p>{{ 'npc.blacksmith.upgrade.dismantleReward' | translate: { count: dismantleDust(gear) } }}</p>
+                @if (!canDismantle()) {
+                  <p class="ro-shortage">{{ 'npc.blacksmith.upgrade.dismantleBlocked' | translate }}</p>
+                }
               </section>
             } @else if (gear && info) {
               @switch (activeTab()) {
@@ -441,6 +507,18 @@ interface GainRow {
           <span>
             @if (lastMessage(); as message) {
               {{ message.text }}
+            } @else if (activeTab() === 'upgrade' && upgrade(); as draft) {
+              @let dustMissing = draft.dust - (stash().forgeDust ?? 0);
+              @let kafraMissing = draft.kafra - stash().kafra;
+              @if (dustMissing > 0) {
+                {{ 'npc.blacksmith.upgrade.missingDust' | translate: { count: dustMissing } }}
+              }
+              @if (kafraMissing > 0) {
+                {{ 'npc.workshop.missingKafra' | translate: { count: kafraMissing } }}
+              }
+              @if (dustMissing <= 0 && kafraMissing <= 0) {
+                {{ (sectionKey() + '.description') | translate }}
+              }
             } @else if (activeTab() === 'refine' && preview(); as info) {
               @let missingKafra = info.kafra - stash().kafra;
               @if (missingKafra > 0) {
@@ -468,6 +546,18 @@ interface GainRow {
           </span>
         </p>
         @switch (activeTab()) {
+          @case ('upgrade') {
+            <button type="button" roButton variant="primary" data-upgrade
+              [disabled]="!canUpgrade() || saving()" (click)="onUpgrade()">
+              {{ 'npc.blacksmith.upgrade.title' | translate }}
+            </button>
+          }
+          @case ('dismantle') {
+            <button type="button" roButton variant="primary" data-dismantle
+              [disabled]="!canDismantle() || saving()" (click)="onDismantle()">
+              {{ 'npc.blacksmith.upgrade.dismantle' | translate }}
+            </button>
+          }
           @case ('forge') {
             @if (preview()?.forge; as forge) {
               @if (forge.state.reroll; as reroll) {
@@ -550,6 +640,12 @@ interface GainRow {
     .ref-ladder b { display: block; }
     .ref-ladder .done { background: light-dark(#e2f3e6, var(--ro-positive-panel)); }
     .ref-ladder .next { border-color: var(--ro-blue-2); }
+    .upgrade-panel { display: grid; gap: .75rem; }
+    .upgrade-rows { margin-block: 0; }
+    .upgrade-choices { display: grid; gap: .4rem; border: 1px solid var(--border); border-radius: .5rem; }
+    .upgrade-choices label { display: flex; align-items: start; gap: .5rem; cursor: pointer; }
+    .upgrade-choices input { accent-color: var(--ro-blue-3); }
+    .upgrade-choices small { display: block; }
     .ref-ladder .risk { color: light-dark(#a33325, var(--danger)); }
 
     .socket-scroll { overflow-x: auto; border: 1px solid var(--ro-line); border-radius: 9px; }
@@ -627,11 +723,15 @@ export class BlacksmithDialogComponent {
   readonly selectedUid = signal<string | null>(null);
   readonly lastMessage = signal<{ readonly ok: boolean; readonly text: string } | null>(null);
 
+  private readonly upgradeOverlay = inject(OverlayService);
+  protected readonly effectDefinition = getGearEffect;
+  protected readonly dismantleDust = blacksmithDismantleDust;
   protected readonly forgeRuleAt = forgeRuleAt;
   readonly lockCost = FORGE_LOCK_KAFRA_COST;
   readonly runeCost = zenyToKafra;
   readonly rerollCost = forgeRerollKafraCost;
   readonly selectedChoice = signal<number | null>(null);
+  readonly upgradeChoices = signal<Readonly<Record<string, number>>>({});
   readonly rerollIndex = signal<number | null>(null);
   readonly saving = signal(false);
 
@@ -681,8 +781,10 @@ export class BlacksmithDialogComponent {
       .flatMap(({ equipped }) => Object.values(equipped)));
 
     return stash.inventory
-      .filter((gear) => isRefinableGear(gear, char.id) && !otherEquipped.has(gear.uid))
       .filter((gear) => {
+        if (tab === 'upgrade') return !!blacksmithUpgradeDraft(gear, char.id, this.otherCharacters());
+        if (tab === 'dismantle') return blacksmithDismantleDust(gear) > 0 && (!gear.owner || gear.owner === char.id);
+        if (!isRefinableGear(gear, char.id) || otherEquipped.has(gear.uid)) return false;
         if (tab === 'sockets') {
           return Object.values(ForgeSocketKind).some((kind) => {
             const quote = quoteForgeSocket(gear, kind);
@@ -737,6 +839,81 @@ export class BlacksmithDialogComponent {
     const gear = this.selectedGear();
     return gear ? getBlacksmithRefinePreview(gear, this.stash()) : null;
   });
+
+  /** 只為選取的可升階裝備預覽候選。 */
+  readonly upgrade = computed(() => {
+    const gear = this.selectedGear();
+    return this.activeTab() === 'upgrade' && gear
+      ? blacksmithUpgradeDraft(gear, this.character().id, this.otherCharacters()) : undefined;
+  });
+
+  /** 資源足夠且每組選齊才可結算。 */
+  readonly canUpgrade = computed(() => {
+    const draft = this.upgrade();
+    if (!draft || this.footerHasShortage()) return false;
+    const choices = this.upgradeChoices();
+    return [...draft.affixes, ...draft.effects].every((group) => group.options[choices[group.id] ?? -1] !== undefined);
+  });
+
+  /** 受保護或仍有貴重鑲嵌物的裝備需先處理。 */
+  readonly canDismantle = computed(() => {
+    const gear = this.selectedGear();
+    return this.activeTab() === 'dismantle' && !!gear &&
+      canDismantleGear(this.stash(), gear, this.character(), this.otherCharacters());
+  });
+
+  /** 顯示升階後的品質名稱。 */
+  protected qualityName(quality: ForgeQuality): string {
+    return this.i18n.t('equipment.forge.quality.' + FORGE_QUALITIES[quality].key);
+  }
+
+  /** 以共用裝備詞綴格式顯示升階預覽。 */
+  protected upgradeAffixText(affix: GearAffix): string {
+    return formatAffix(affix, 1, (key, args) => this.i18n.translate(key, args),
+      (id) => 'skill.' + localeKeySegment(id) + '.name');
+  }
+
+  /** 上下限相同時只顯示一個實際值。 */
+  protected upgradeAffixRange(low: GearAffix, high: GearAffix): string {
+    const min = this.upgradeAffixText(low);
+    return low.value === high.value ? min : min + '～' + this.upgradeAffixText(high);
+  }
+
+  /** 記錄同一候選群組的單選結果。 */
+  protected chooseUpgrade(id: string, index: number): void {
+    this.upgradeChoices.update((choices) => ({ ...choices, [id]: index }));
+  }
+
+  /** 提交已選齊的升階，交由廣場同筆保存。 */
+  protected onUpgrade(): void {
+    const draft = this.upgrade();
+    if (!draft || !this.canUpgrade() || this.saving()) return;
+    const stash = performBlacksmithUpgrade(this.stash(), this.character(), this.otherCharacters(),
+      draft.gear.uid, draft.quality, this.upgradeChoices());
+    if (stash) {
+      this.upgradeChoices.set({});
+      this.emitStash(stash);
+    }
+  }
+
+  /** 確認後重新檢查分解資格，避免舊確認視窗重送。 */
+  protected async onDismantle(): Promise<void> {
+    const gear = this.selectedGear();
+    if (!gear || !this.canDismantle() || this.saving()) return;
+    const choice = await this.upgradeOverlay.openDialog({
+      title: this.i18n.t('npc.blacksmith.upgrade.dismantle'),
+      message: this.i18n.t('npc.blacksmith.upgrade.dismantleConfirm', {
+        name: this.displayName(gear), count: this.dismantleDust(gear),
+      }),
+      actions: [
+        { id: 'dismantle', label: this.i18n.t('npc.blacksmith.upgrade.dismantle'), danger: true },
+        { id: 'cancel', label: this.i18n.t('global.close') },
+      ],
+    });
+    if (choice !== 'dismantle' || this.saving()) return;
+    const stash = dismantleBlacksmithGear(this.stash(), this.character(), this.otherCharacters(), gear.uid);
+    if (stash) this.emitStash(stash);
+  }
 
   /** 合成選單列出全套配方。 */
   readonly runeIds = Object.keys(RUNES) as readonly RuneId[];
@@ -813,6 +990,8 @@ export class BlacksmithDialogComponent {
       const recipe = this.runeRecipes[this.selectedRune()];
       return (stash.runeFragments ?? 0) < recipe.fragments || stash.kafra < this.runeCost(recipe.zeny);
     }
+    const upgrade = this.upgrade();
+    if (upgrade) return stash.kafra < upgrade.kafra || (stash.forgeDust ?? 0) < upgrade.dust;
     const quote = this.activeTab() === 'refine' ? this.preview() : null;
     return !!quote && stash.kafra < quote.kafra;
   }
@@ -857,6 +1036,7 @@ export class BlacksmithDialogComponent {
     }
     this.selectedChoice.set(null);
     this.rerollIndex.set(null);
+    this.upgradeChoices.set({});
     this.lastMessage.set(null);
   }
 
@@ -869,6 +1049,7 @@ export class BlacksmithDialogComponent {
   selectGear(uid: string): void {
     this.selectedChoice.set(null);
     this.rerollIndex.set(null);
+    this.upgradeChoices.set({});
     this.selectedUid.set(uid);
     BlacksmithDialogComponent.lastSelection.set(this.character().id, uid);
     this.lastMessage.set(null);
@@ -910,7 +1091,11 @@ export class BlacksmithDialogComponent {
 
   /** 顯示目前裝備的品質與實際部位。品質沿用裝備目前的數值。 */
   protected gearMeta(gear: GearInstance): string {
-    const [quality, tier, slot] = gearMetaText(gear, (key) => this.i18n.translate(key)).split(' · ');
+    const translate = (key: string) => this.i18n.translate(key);
+    if (this.activeTab() === 'upgrade' || this.activeTab() === 'dismantle') {
+      return gearMetaText(gear, translate, undefined, { hideTier: true });
+    }
+    const [quality, tier, slot] = gearMetaText(gear, translate).split(' · ');
     return [quality, slot, tier].filter(Boolean).join(' · ');
   }
 

@@ -23,6 +23,19 @@
     "shortDust": "Pó de gema insuficiente"
   },
   "blacksmith": {
+    "upgrade": {
+      "title": "Elevar qualidade",
+      "dismantle": "Desmontar",
+      "target": "Elevação garantida para {quality}",
+      "owned": "Pó de forja disponível: {count}",
+      "preview": "Prévia dos afixos",
+      "chooseAffix": "Escolha um novo afixo",
+      "chooseEffect": "Escolha um efeito de equipamento",
+      "missingDust": "Faltam {count} de pó de forja.",
+      "dismantleReward": "Receba {count} de pó de forja.",
+      "dismantleBlocked": "Desequipe e desproteja o item. Remova joias e runas e conclua as escolhas pendentes.",
+      "dismantleConfirm": "Desmontar {name} para receber {count} de pó de forja? As cartas encaixadas voltarão ao álbum."
+    },
     "layout": {
       "refineTarget": "Refinar para +{level}",
       "material": "Precisa de {need} · Tem {owned}",
@@ -47,6 +60,14 @@
     },
     "chooseEquipment": "Escolha uma peça de equipamento.",
     "work": {
+      "upgrade": {
+        "description": "Confirme para pagar e elevar a qualidade na mesma operação.",
+        "empty": "Nenhum equipamento pode ter a qualidade elevada."
+      },
+      "dismantle": {
+        "description": "Desmonte equipamentos épicos, lendários ou relíquias para obter pó de forja.",
+        "empty": "Nenhum equipamento de alta qualidade pode ser desmontado."
+      },
       "refine": {
         "description": "Use pontos Kafra para refinar equipamentos e aumentar o ataque e a defesa base.",
         "empty": "Não há equipamento que possa ser refinado mais."

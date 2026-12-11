@@ -102,14 +102,14 @@ export function normalizeItemTier(tier: unknown): ItemTier | undefined {
 export function getCardSlotCount(
   itemId: number,
   quality: number = 0,
-  instance?: Pick<GearInstance, 'cards' | 'forge'>,
+  instance?: Pick<GearInstance, 'cards' | 'forge' | 'qualityUpgrade'>,
 ): number {
   if (instance?.forge !== undefined) return instance.cards.length;
   const def = EQUIPMENT_CATALOG[itemId];
   if (!def) return 0;
   if (def.starter) return def.cardSlots;
   const table = def.slot === GearSlotKind.Weapon ? WEAPON_CARD_SLOTS_BY_RARITY : ARMOR_CARD_SLOTS_BY_RARITY;
-  return table[quality] ?? 0;
+  return table[instance?.qualityUpgrade?.socketQuality ?? quality] ?? 0;
 }
 
 /**

@@ -23,6 +23,19 @@
     "shortDust": "宝石の粉が不足"
   },
   "blacksmith": {
+    "upgrade": {
+      "title": "昇格",
+      "dismantle": "分解",
+      "target": "{quality}への昇格が確定",
+      "owned": "鍛造の粉の所持数 {count}",
+      "preview": "追加効果のプレビュー",
+      "chooseAffix": "新しい追加効果を選択",
+      "chooseEffect": "装備効果を選択",
+      "missingDust": "鍛造の粉があと {count} 個必要です。",
+      "dismantleReward": "鍛造の粉を {count} 個獲得します。",
+      "dismantleBlocked": "装備と保護を解除してください。宝石とルーンを外し、未選択の候補を確定してください。",
+      "dismantleConfirm": "{name}を分解して鍛造の粉を {count} 個獲得しますか？カードはアルバムに戻ります。"
+    },
     "layout": {
       "refineTarget": "今回の精錬 +{level}",
       "material": "必要 {need}個 · 所持 {owned}個",
@@ -47,6 +60,14 @@
     },
     "chooseEquipment": "装備を選んでください。",
     "work": {
+      "upgrade": {
+        "description": "確定すると、費用の支払いと昇格が同時に行われます。",
+        "empty": "昇格できる装備がありません。"
+      },
+      "dismantle": {
+        "description": "エピック、レジェンダリー、遺物の装備を分解して鍛造の粉を入手できます。",
+        "empty": "分解できる高品質の装備がありません。"
+      },
       "refine": {
         "description": "カプラポイントを使って装備を精錬し、基礎攻撃力と防御力を上げます。",
         "empty": "これ以上精錬できる装備はありません。"

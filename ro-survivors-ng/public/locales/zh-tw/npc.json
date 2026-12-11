@@ -23,6 +23,19 @@
     "shortDust": "寶石粉不足"
   },
   "blacksmith": {
+    "upgrade": {
+      "title": "升階",
+      "dismantle": "分解",
+      "target": "必成升階至{quality}",
+      "owned": "持有鑄造粉塵 {count}",
+      "preview": "逐條詞綴預覽",
+      "chooseAffix": "選一項新詞綴",
+      "chooseEffect": "選一項裝備效果",
+      "missingDust": "還缺 {count} 個鑄造粉塵。",
+      "dismantleReward": "可取得 {count} 個鑄造粉塵。",
+      "dismantleBlocked": "先卸下裝備並解除保護。寶石、符文或待選詞綴也須先處理。",
+      "dismantleConfirm": "分解{name}可取得 {count} 個鑄造粉塵。已插入的卡片將退回卡冊。"
+    },
     "layout": {
       "refineTarget": "本次精煉至 +{level}",
       "material": "需要 {need} 個 · 持有 {owned} 個",
@@ -47,6 +60,14 @@
     },
     "chooseEquipment": "選擇一件裝備。",
     "work": {
+      "upgrade": {
+        "description": "確認後同時扣除費用並升階。",
+        "empty": "沒有可升階的裝備。"
+      },
+      "dismantle": {
+        "description": "分解史詩、傳說或遺物以取得鑄造粉塵。",
+        "empty": "沒有可分解的高品質裝備。"
+      },
       "refine": {
         "description": "使用卡普拉點數精煉裝備，提升基礎攻防。",
         "empty": "沒有可以繼續精煉的裝備。"

@@ -48,7 +48,7 @@ function canMapLegacyAffix(value: unknown): value is GearAffix {
 export function previewForgeConversion(gear: LegacyForgeGear, legacyJewelSlots: number): ForgeConversionPreview | undefined {
   const start = gear.quality ?? ForgeQuality.Common;
   const level = gear.refine ?? 0;
-  if (!isForgeBase(gear.itemId) || gear.forge !== undefined || gear.unid || gear.owner ||
+  if (!isForgeBase(gear.itemId) || gear.forge !== undefined || gear.qualityUpgrade || gear.unid || gear.owner ||
       !Number.isInteger(start) || start < ForgeQuality.Poor || start > ForgeQuality.Artifact ||
       !Number.isInteger(level) || level < 0 || level > FORGE_MAX_REFINE) return undefined;
   const quality = start as ForgeQuality;

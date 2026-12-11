@@ -33,7 +33,7 @@ export function projectForgeArchive(
     : account === undefined && isCharacterRosterV1(characters) ? migrateLegacyStash(characters) : {};
   const {
     runeFragments: _fragments, runes: _runes, runeCatalog: _catalog, runeRewardedRuns: _rewarded,
-    legacyZenyNotice: _notice, forgeDust: _dust, ...legacyStock
+    legacyZenyNotice: _notice, forgeDust: _dust, forgeDustWeek: _dustWeek, ...legacyStock
   } = stock;
   const cards = { ...stock.cards };
   const jewels = { ...stock.jewels };
@@ -41,7 +41,7 @@ export function projectForgeArchive(
   const changed = new Set<string>();
   /** 將單機版精煉與詞綴欄位投影至原作可表示的存檔。 */
   const project = (gear: GearInstance) => {
-    if (gear.forge === undefined) {
+    if (gear.forge === undefined && !gear.qualityUpgrade) {
       const affixes = gear.affixes?.filter((affix) => !isSaveRecord(affix) || affix['stat'] !== SKILL_LEVEL_AFFIX);
       const { refinement, ...legacy } = gear;
       const omittedSkillLevel = affixes?.length !== gear.affixes?.length;
@@ -89,14 +89,14 @@ export function projectForgeArchive(
     const loadout = run['affixLoadout'];
     data[key] = { ...legacyRun,
       ...(isLoadoutRecord(loadout) && (_levelRules === 1 ||
-        loadout.gear.some((entry) => isGearInstance(entry) && entry.refinement !== undefined)) && {
+        loadout.gear.some((entry) => isGearInstance(entry) && (entry.refinement !== undefined || entry.qualityUpgrade !== undefined))) && {
         affixLoadout: { ...loadout, gear: loadout.gear.map((entry) => isGearInstance(entry) ? project(entry) : entry) },
       }),
       ...(Array.isArray(run['runLoot']) && {
       runLoot: run['runLoot'].map((entry) => isGearInstance(entry) ? project(entry) : entry),
     }) };
   }
-  if (differences.length || _fragments !== undefined || _runes !== undefined || _catalog !== undefined || _rewarded !== undefined || _notice !== undefined || _dust !== undefined) {
+  if (differences.length || _fragments !== undefined || _runes !== undefined || _catalog !== undefined || _rewarded !== undefined || _notice !== undefined || _dust !== undefined || _dustWeek !== undefined) {
     data[ACCOUNT_STASH_STORAGE_KEY] = { ...legacyStock, ...(inventory ? { inventory } : {}), cards, jewels };
   }
   return { save: { ...save, data }, differences };

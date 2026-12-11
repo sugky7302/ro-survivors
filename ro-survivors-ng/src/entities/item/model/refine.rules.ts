@@ -183,13 +183,20 @@ export function computeRefinedBaseStats(
   };
 }
 
-/** 取得詞綴倍率。採新版精煉的一般裝備保留首次精煉前的舊倍率。 */
-export function getGearAffixRefineMultiplier(
-  instance: Pick<GearInstance, 'itemId' | 'refine' | 'forge' | 'refinement'>,
+/** 取得原生底材固定效果的精煉倍率。升階只重擲實例詞綴。 */
+export function getGearInnateRefineMultiplier(
+  instance: Pick<GearInstance, 'itemId' | 'refine' | 'forge' | 'refinement' | 'qualityUpgrade'>,
 ): number {
   if (readForgeState(instance)) return 1;
   const level = instance.refinement?.version === 1 ? instance.refinement.legacyAffixLevel : instance.refine;
   return getRefineMultiplier(level);
+}
+
+/** 取得實例詞綴倍率。已升階的詞綴直接保存生效值。 */
+export function getGearAffixRefineMultiplier(
+  instance: Pick<GearInstance, 'itemId' | 'refine' | 'forge' | 'refinement' | 'qualityUpgrade'>,
+): number {
+  return instance.qualityUpgrade?.version === 1 ? 1 : getGearInnateRefineMultiplier(instance);
 }
 
 /** 取得一般裝備的新版精煉狀態。尚未操作過時保存既有詞綴倍率。 */

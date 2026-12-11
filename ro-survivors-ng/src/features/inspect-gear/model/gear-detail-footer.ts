@@ -88,7 +88,7 @@ export function buildGearDetailFooter(
   gear: GearInstance, score: number, manifest: AssetManifest | null, t: Translator, locale: Locale,
 ): DetailFooter {
   const jewelCount = gear.forge === undefined
-    ? Math.max(gear.jewels?.length ?? 0, getJewelSocketCount(gear.tier ?? 1, gear.quality ?? 0))
+    ? Math.max(gear.jewels?.length ?? 0, getJewelSocketCount(gear.tier ?? 1, gear.qualityUpgrade?.socketQuality ?? gear.quality ?? 0))
     : gear.jewels?.length ?? 0;
   const jewelMultiplier = isTwoHandedWeapon(getEquipmentById(gear.itemId)) ? JEWEL_TWO_HANDED_MULTIPLIER : 1;
   return {

@@ -206,6 +206,31 @@ describe('ro-blacksmith-dialog 原作版面', () => {
   });
 
 describe('鐵匠工作頁籤', () => {
+  it('從裝備語系載入升階候選的效果名稱及說明', async () => {
+    const { fixture, character } = await setup();
+    const storage = TestBed.inject(LOCAL_STORAGE_PORT);
+    const stock = normalizeAccountStash({
+      inventory: [{ uid: 'translate-effect', itemId: 1104, quality: ForgeQuality.Epic, cards: [] }],
+      forgeDust: 5, kafra: 200,
+    });
+    try {
+      fixture.componentRef.setInput('character', { ...character, id: 'upgrade-translation-test' });
+      fixture.componentRef.setInput('stash', stock);
+      fixture.detectChanges();
+      fixture.componentInstance.selectTab('upgrade');
+      fixture.componentInstance.selectGear('translate-effect');
+      fixture.detectChanges();
+      const root: HTMLElement = fixture.nativeElement;
+      const names = [...root.querySelectorAll('.upgrade-choices strong')];
+      expect(names).toHaveLength(3);
+      expect(names.every((name) => !!name.textContent?.trim() && !name.textContent.includes('equipEffect.'))).toBe(true);
+      expect(root.querySelector('[data-upgrade-panel]')?.textContent).not.toContain('equipEffect.');
+    } finally {
+      fixture.destroy();
+      storage.remove('ro-survivors:blacksmith-tab');
+    }
+  });
+
   it('精煉費用差一點時，把點數報價與差額都標成不足', async () => {
     const { fixture } = await setup();
     const gear = rollForgePilot({ uid: 'kafra-short', itemId: 2104, quality: ForgeQuality.Rare, cards: [] }, () => 0.3)!;

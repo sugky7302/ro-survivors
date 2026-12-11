@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { normalizeAccountStash } from '@entities/account-stash';
+import { normalizeAccountStash, type GearInstance } from '@entities/account-stash';
 import { createCharacter, initialStats } from '@entities/character';
-import { computeRefinedBaseStats, ForgeQuality, getGearStatEffects, readForgeState } from '@entities/item';
+import { computeRefinedBaseStats, ForgeQuality, getCardSlotCount, getGearStatEffects, listGearEffects, readForgeState, rollForgePilot } from '@entities/item';
+import { blacksmithUpgradeDraft, dismantleBlacksmithGear, performBlacksmithUpgrade } from './blacksmith-upgrade.rules';
 import { craftForgeOre, settleForgeAffix } from './blacksmith.rules';
 import {
   getBlacksmithRefinePreview,
@@ -106,4 +107,64 @@ describe('方案 C 鐵匠結算', () => {
     expect(result.kafra).toBe(0);
     expect(craftForgeOre(result, 7620)).toBeUndefined();
   });
+});
+
+describe('鐵匠升階和分解', () => {
+  it('史詩升傳說時選齊詞綴和效果才扣費，並使用當前倉庫驗證重送', () => {
+    const character = makeChar();
+    const item = { uid: 'epic', itemId: 1104, quality: ForgeQuality.Epic, tier: 1 as const, refine: 7,
+      cards: [4001], jewels: ['red'], runes: ['poringGel'], affixes: [{ stat: 'str', value: 3, tier: 1 }] };
+    const stash = normalizeAccountStash({ inventory: [item], forgeDust: 5, kafra: 200 });
+    const plan = blacksmithUpgradeDraft(item, character.id, [])!;
+    expect(plan).toMatchObject({ quality: ForgeQuality.Legendary, dust: 5, kafra: 200 });
+    expect(blacksmithUpgradeDraft(item, character.id, [])?.effects).toEqual(plan.effects);
+    expect(plan.effects[0]?.options).toHaveLength(3);
+    expect(new Set(plan.effects[0]?.options).size).toBe(3);
+    expect(performBlacksmithUpgrade(stash, character, [], item.uid, plan.quality, {})).toBeUndefined();
+    const choices = Object.fromEntries([...plan.affixes, ...plan.effects].map(({ id }) => [id, 0]));
+    const result = performBlacksmithUpgrade(stash, character, [], item.uid, plan.quality, choices)!;
+    expect(result).toMatchObject({ forgeDust: 0, kafra: 0 });
+    const gear = result.inventory[0]!;
+    expect(gear).toMatchObject({ quality: ForgeQuality.Legendary, refine: 7, cards: item.cards, jewels: item.jewels,
+      runes: item.runes, gearEffects: [plan.effects[0]?.options[0]], qualityUpgrade: { version: 1, fixedCount: 3, randomCount: 3 } });
+    expect(getCardSlotCount(gear.itemId, gear.quality, gear)).toBe(getCardSlotCount(item.itemId, item.quality));
+    const str = gear.affixes?.find((affix) => (affix as { stat: string }).stat === 'str');
+    expect(str).toMatchObject({ tier: 2 });
+    expect(stash).toMatchObject({ forgeDust: 5, kafra: 200, inventory: [item] });
+    expect(performBlacksmithUpgrade(result, character, [], item.uid, plan.quality, choices)).toBeUndefined();
+    expect(performBlacksmithUpgrade({ ...stash, kafra: 199 }, character, [], item.uid, plan.quality, choices)).toBeUndefined();
+  });
+
+  it('遺物保留已有效果與所有舊詞綴，並保留超出上限的原值', () => {
+    const character = makeChar();
+    const gear = rollForgePilot({ uid: 'forge', itemId: 2104, quality: ForgeQuality.Legendary, cards: [] }, () => 0.2, true)!;
+    const boosted = { ...gear, affixes: [...gear.affixes, { stat: 'hp' as const, value: 1000, tier: 5 }],
+      gearEffects: [listGearEffects('minor')[0]!.id] };
+    const stash = normalizeAccountStash({ inventory: [boosted], forgeDust: 6, kafra: 240 });
+    const draft = blacksmithUpgradeDraft(boosted, character.id, [])!;
+    expect(draft.effects.map(({ id, options }) => [id, options.length])).toEqual([['gameplay', 3]]);
+    const saved = performBlacksmithUpgrade(stash, character, [], boosted.uid, draft.quality, { gameplay: 1 })!;
+    const next = saved.inventory[0]!;
+    expect(next.affixes).toContainEqual({ stat: 'hp', value: 1000, tier: 5 });
+    expect(next.gearEffects).toEqual([boosted.gearEffects[0], draft.effects[0]?.options[1]]);
+    expect(readForgeState(next)).toMatchObject({ tieredAffixes: true, refineQuality: ForgeQuality.Artifact });
+    expect(next.affixes?.length).toBeGreaterThanOrEqual(boosted.affixes.length);
+    expect(blacksmithUpgradeDraft(next, character.id, [])).toBeUndefined();
+  });
+
+  it.each([[ForgeQuality.Epic, 1], [ForgeQuality.Legendary, 2], [ForgeQuality.Artifact, 3]])(
+    '分解品質 %i 發放 %i 粉塵並退回卡片，保護或仍有寶石的裝備不分解', (quality, amount) => {
+      const character = makeChar();
+      const gear = { uid: 'recycle', itemId: 1104, quality, cards: [4001] };
+      const make = (stock: GearInstance) => normalizeAccountStash({ inventory: [stock], forgeDust: 8, kafra: 7 });
+      const stash = make(gear);
+      expect(dismantleBlacksmithGear(stash, { ...character, equipped: { weapon: gear.uid } }, [], gear.uid)).toBeUndefined();
+      const protectedGear = { ...gear, safe: true, jewels: ['red'] };
+      expect(dismantleBlacksmithGear(make(protectedGear), character, [], gear.uid)).toBeUndefined();
+      expect(dismantleBlacksmithGear(make({ ...protectedGear, safe: false }), character, [], gear.uid)).toBeUndefined();
+      const recycled = dismantleBlacksmithGear(stash, character, [], gear.uid)!;
+      expect(recycled).toMatchObject({ inventory: [], cards: { 4001: 1 }, kafra: 7, forgeDust: 8 + amount });
+      expect(dismantleBlacksmithGear(recycled, character, [], gear.uid)).toBeUndefined();
+    },
+  );
 });

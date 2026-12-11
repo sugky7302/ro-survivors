@@ -25,6 +25,7 @@ import { getSpecialStageById, getStageById } from '@entities/stage';
 import { bestClearedTowerFloor, createTowerProgress, readTowerProgress, recordTowerRunProgress } from '@entities/tower';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { PROMOTION_TRIAL_MATERIAL, promotionTrialGear } from './promotion-trial';
+import { grantWeeklyForgeDust } from './forge-dust-rewards';
 import { grantRuneVictory } from './rune-rewards';
 import { grantMs008Prize } from './ms008-prize';
 import { storyPayout, type StoryRewardChoice } from './story-rewards';
@@ -221,9 +222,11 @@ export class RunProgress {
     const rewarded = regularStage && rewards.settleId && rewards.win && !rewards.skipped
       ? grantRuneVictory(stash, rewards.settleId, regularStage.id, regularStage.tier,
           stageFinalBoss !== undefined && Boolean(rewards.mvps?.includes(stageFinalBoss))) : stash;
+    const weeklyRewarded = regularStage?.tier === 3 && rewards.win && !rewards.skipped && !story &&
+      !rewards.endless && characterId !== 'dev' && !savedCharacter['dev'] ? grantWeeklyForgeDust(rewarded, Date.now()) : rewarded;
     // 單機通關 Ms008 特殊副本後直接發放 Baphomet Card，每個存檔限領一次。
     const ms008Stash = rewards.win && stage === 'mvp_arena' && !rewards.skipped && !rewards.cheated
-      ? grantMs008Prize(rewarded, savedCharacter).stash : rewarded;
+      ? grantMs008Prize(weeklyRewarded, savedCharacter).stash : weeklyRewarded;
     const trialGear = trial === 'gear' && payout?.promotion ? [promotionTrialGear(payout.promotion).item] : [];
     const fixedGear = [...(payout?.gear ?? []), ...trialGear].map((item) =>
       rewards.affixPoolRules ? { ...item, affixPoolRules: rewards.affixPoolRules } : item);
@@ -258,7 +261,7 @@ export class RunProgress {
     const entries = new Map(readProgressEntries(this.storage));
     entries.set(CHARACTER_STORAGE_KEY, JSON.stringify(roster.map((entry) => entry.id === characterId ? updatedCharacter : entry)));
     entries.set(ACCOUNT_STASH_STORAGE_KEY, JSON.stringify({
-      ...rewarded, inventory: [...stash.inventory, ...gear], cards, jewels, materials, kafra,
+      ...weeklyRewarded, inventory: [...stash.inventory, ...gear], cards, jewels, materials, kafra,
       unlocks: [...new Set(story === 'sunken_story' ? [...ms008Stash.unlocks, 'gunslinger'] : ms008Stash.unlocks)],
     }));
     if (rewards.eggs.length || updatedCharacter.pet) {

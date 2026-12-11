@@ -101,15 +101,15 @@ function needsStandaloneBackup(source: SaveV1): boolean {
   const account = source.data[ACCOUNT_STASH_STORAGE_KEY];
   if (isAccountStashV1(account) && (
     account.runeFragments !== undefined || account.runes !== undefined || account.runeCatalog !== undefined ||
-    account.runeRewardedRuns !== undefined || account.forgeDust !== undefined || account.inventory?.some((gear) =>
-      gear.forge !== undefined || gear.affixPoolRules !== undefined || gear.refinement !== undefined)
+    account.runeRewardedRuns !== undefined || account.forgeDust !== undefined || account.forgeDustWeek !== undefined || account.inventory?.some((gear) =>
+      gear.forge !== undefined || gear.affixPoolRules !== undefined || gear.refinement !== undefined || gear.qualityUpgrade !== undefined)
   )) return true;
   const characters = source.data[SAVE_CHARACTERS_KEY];
   if (isCharacterRosterV1(characters) && characters.some((character) =>
     character.forgeStageEligibility?.length || character.runeWordChoice !== undefined || character.promotionTrialClaimed ||
-    character.inventory?.some((gear) => gear['forge'] !== undefined || gear['affixPoolRules'] !== undefined || gear['refinement'] !== undefined))) return true;
+    character.inventory?.some((gear) => gear['forge'] !== undefined || gear['affixPoolRules'] !== undefined || gear['refinement'] !== undefined || gear['qualityUpgrade'] !== undefined))) return true;
   return Object.entries(source.data).some(([key, run]) =>
     key.startsWith('ro-survivors.run.v1.') && (!isRunSnapshotV1(run) || run.runId !== undefined ||
       run.forgeLoadout !== undefined || run.affixPoolRules !== undefined ||
-      run.runLoot.some((gear) => gear['forge'] !== undefined || gear['affixPoolRules'] !== undefined || gear['refinement'] !== undefined)));
+      run.runLoot.some((gear) => gear['forge'] !== undefined || gear['affixPoolRules'] !== undefined || gear['refinement'] !== undefined || gear['qualityUpgrade'] !== undefined)));
 }

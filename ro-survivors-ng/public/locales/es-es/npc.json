@@ -23,6 +23,19 @@
     "shortDust": "Falta polvo de gema"
   },
   "blacksmith": {
+    "upgrade": {
+      "title": "Mejorar calidad",
+      "dismantle": "Desmontar",
+      "target": "Mejora garantizada a {quality}",
+      "owned": "Polvo de forja disponible: {count}",
+      "preview": "Vista previa de los afijos",
+      "chooseAffix": "Elige un afijo nuevo",
+      "chooseEffect": "Elige un efecto de equipo",
+      "missingDust": "Faltan {count} de polvo de forja.",
+      "dismantleReward": "Recibes {count} de polvo de forja.",
+      "dismantleBlocked": "Quítate el equipo y desprotégelo. Retira las gemas y runas y completa las elecciones pendientes.",
+      "dismantleConfirm": "¿Desmontar {name} para recibir {count} de polvo de forja? Las cartas engarzadas volverán al álbum."
+    },
     "layout": {
       "refineTarget": "Refinar a +{level}",
       "material": "Necesitas {need} · Tienes {owned}",
@@ -47,6 +60,14 @@
     },
     "chooseEquipment": "Elige una pieza de equipo.",
     "work": {
+      "upgrade": {
+        "description": "Confirma para pagar y mejorar en una sola operación.",
+        "empty": "No hay equipo que se pueda mejorar."
+      },
+      "dismantle": {
+        "description": "Desmonta equipo épico, legendario o reliquia para obtener polvo de forja.",
+        "empty": "No hay equipo de alta calidad que se pueda desmontar."
+      },
       "refine": {
         "description": "Usa puntos Kafra para refinar equipo y aumentar su ataque y defensa base.",
         "empty": "No hay equipo que se pueda seguir refinando."

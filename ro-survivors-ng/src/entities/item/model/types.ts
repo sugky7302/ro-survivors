@@ -68,6 +68,16 @@ export interface RefinementState {
   readonly failures: number;
 }
 
+/** 保存已物化的詞綴結構與升階前的原生孔位品質。 */
+export interface GearQualityUpgrade {
+  readonly version: 1;
+  readonly fixedCount: number;
+  readonly randomCount: number;
+  readonly socketQuality: number;
+  /** 已改為可重擲固定詞綴的底材效果識別碼。 */
+  readonly replacedInnate?: readonly string[];
+}
+
 /** 裝備實例（存檔格式與 save-transfer.js 相容） */
 export interface GearInstance {
   readonly uid: string;
@@ -81,6 +91,8 @@ export interface GearInstance {
   readonly forge?: unknown;
   /** 缺省時以舊精煉等級計算詞綴，供舊續玩與重播使用。 */
   readonly refinement?: RefinementState;
+  /** 升階後的詞綴版型與原生孔位資訊。 */
+  readonly qualityUpgrade?: GearQualityUpgrade;
   readonly refine?: number;
   readonly cards: readonly (number | null)[];
   readonly affixes?: readonly GearAffix[];

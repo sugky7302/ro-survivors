@@ -13,7 +13,7 @@ import {
 import { ForgeSkillEffectKind } from './forge-skill-effect';
 import { FORGE_QUALITIES } from './forge.data';
 import { forgeQualityForState, readForgeState } from './forge.rules';
-import { getGearAffixRefineMultiplier } from './refine.rules';
+import { getGearAffixRefineMultiplier, getGearInnateRefineMultiplier } from './refine.rules';
 import { SKILL_LEVEL_AFFIX } from './item-identifiers';
 import { isSkillLevelTarget, SKILL_LEVEL_NAMES } from './skill-level-affix.rules';
 import type { GearAffix, GearInstance } from './types';
@@ -153,6 +153,7 @@ export function buildGearAffixLines(
     readonly affixes?: readonly unknown[];
     readonly forge?: unknown;
     readonly refinement?: GearInstance['refinement'];
+    readonly qualityUpgrade?: GearInstance['qualityUpgrade'];
   },
   translate: Translator,
   skillName?: (skillId: string) => string,
@@ -160,7 +161,7 @@ export function buildGearAffixLines(
   const forge = readForgeState(gear);
   if (forge) {
     const quality = forgeQualityForState(forge, gear.refine ?? 0);
-    const fixedSlots = FORGE_QUALITIES[quality].fixed;
+    const fixedSlots = gear.qualityUpgrade?.fixedCount ?? FORGE_QUALITIES[quality].fixed;
     return ((gear.affixes ?? []) as readonly GearAffix[]).map((affix, index) => ({
       text: formatAffix(affix, 1, translate, skillName),
       // materializeForge 依序保存固定欄位與已取得的隨機欄位。
@@ -169,17 +170,19 @@ export function buildGearAffixLines(
   }
   const lines: GearAffixLine[] = [];
   const refineMult = getGearAffixRefineMultiplier(gear);
+  const innateMult = getGearInnateRefineMultiplier(gear);
   const tier = getEffectiveItemTier(gear);
 
   // 未替換的固定詞綴沿用原語系文字。替換值與戰鬥效果共用。
   for (const bonus of getGearBaseBonuses(gear.itemId, gear.affixPoolRules)) {
-    if (bonus.text) {
+    const effects = bonus.effects.filter(({ stat }) => !gear.qualityUpgrade?.replacedInnate?.includes(stat));
+    if (bonus.text && effects.length === bonus.effects.length) {
       lines.push({ text: translate(bonus.text), source: 'fixed' });
       continue;
     }
-    for (const { stat, value } of bonus.effects) {
+    for (const { stat, value } of effects) {
       lines.push({
-        text: formatGearStatEffect(stat, value * refineMult, translate),
+        text: formatGearStatEffect(stat, value * innateMult, translate),
         source: 'fixed',
       });
     }
@@ -187,7 +190,8 @@ export function buildGearAffixLines(
 
   // 稀有內建詞條也屬於固定屬性，並套用精煉倍率。
   for (const effect of getRareImplicitEffects(gear.itemId, tier, gear.affixPoolRules)) {
-    const refined = effect.value * refineMult;
+    if (gear.qualityUpgrade?.replacedInnate?.includes(effect.stat)) continue;
+    const refined = effect.value * innateMult;
     lines.push({
       text: formatGearStatEffect(effect.stat, refined, translate),
       source: 'fixed',
@@ -195,11 +199,12 @@ export function buildGearAffixLines(
   }
 
   // 隨機詞綴（主要素質乘倍率後取整）
-  for (const affix of (gear.affixes ?? []) as readonly GearAffix[]) {
+  const affixes = (gear.affixes ?? []) as readonly GearAffix[];
+  for (const [index, affix] of affixes.entries()) {
     const text = gear.affixPoolRules !== undefined && affix.stat === 'pickup'
       ? `+${fmtPercent(affix.value * refineMult)}% ${translate('equipment.affix.pickupPercent')}`
       : formatAffix(affix, refineMult, translate, skillName);
-    lines.push({ text, source: 'random' });
+    lines.push({ text, source: index < (gear.qualityUpgrade?.fixedCount ?? 0) ? 'fixed' : 'random' });
   }
 
   return lines;
@@ -222,7 +227,7 @@ function formatLabeled(
 }
 
 /** 依詞綴類型取得語系 key 並套用精煉倍率。 */
-function formatAffix(
+export function formatAffix(
   affix: GearAffix,
   refineMult: number,
   translate: Translator,

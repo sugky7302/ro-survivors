@@ -113,7 +113,8 @@ export {
 
 export { getGearStatEffects } from './model/gear-effects.rules';
 export {
-  buildGearAffixLines, formatForgeSkillAffix, formatGearAffixLine, formatGearAffixValue,
+  buildGearAffixLines,
+  formatAffix, formatForgeSkillAffix, formatGearAffixLine, formatGearAffixValue,
   formatGearStatEffect, type GearAffixLine,
 } from './model/gear-affix-lines';
 
@@ -204,3 +205,6 @@ export {
   readGearSkillLevelAffix, type SkillLevelTarget,
 } from './model/skill-level-affix.rules';
 export { SKILL_LEVEL_AFFIX } from './model/item-identifiers';
+
+export { materializeGearUpgrade, quoteGearUpgrade } from './model/gear-quality-upgrade.rules';
+export type { GearUpgradeDraft } from './model/gear-quality-upgrade.rules';

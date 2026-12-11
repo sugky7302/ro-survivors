@@ -12,7 +12,7 @@ import {
   getGearBaseBonuses,
   getRareImplicitEffects,
 } from './equipment.rules';
-import { getGearAffixRefineMultiplier } from './refine.rules';
+import { getGearAffixRefineMultiplier, getGearInnateRefineMultiplier } from './refine.rules';
 import type { GearInstance, GearAffix, ItemStatEffect, ItemTier } from './types';
 
 /** 六項主要素質（原作 ic() 在乘精煉倍率後取整）。 */
@@ -30,6 +30,7 @@ export function getGearStatEffects(
     readonly affixes?: readonly unknown[];
     readonly forge?: unknown;
     readonly refinement?: GearInstance['refinement'];
+    readonly qualityUpgrade?: GearInstance['qualityUpgrade'];
   },
   fallbackTier: ItemTier = 1,
   roundPrimary = true,
@@ -38,22 +39,26 @@ export function getGearStatEffects(
   if (!def) return [];
   if (readForgeState(instance)) return getAffixStatEffects(instance.affixes as readonly GearAffix[] | undefined);
   const refineMult = getGearAffixRefineMultiplier(instance);
+  const innateMult = getGearInnateRefineMultiplier(instance);
   const tier = getEffectiveItemTier(instance, fallbackTier);
   const effects: ItemStatEffect[] = [];
 
-  const push = (effect: ItemStatEffect): void => {
-    const refined = effect.value * refineMult;
+  const push = (effect: ItemStatEffect, multiplier: number): void => {
+    const refined = effect.value * multiplier;
     effects.push({
       stat: effect.stat,
       value: roundPrimary && PRIMARY_STAT_KEYS.has(effect.stat) ? Math.round(refined) : refined,
     });
   };
 
-  for (const bonus of getGearBaseBonuses(instance.itemId, instance.affixPoolRules)) {
-    for (const effect of bonus.effects) push(effect);
+  const innate = [
+    ...getGearBaseBonuses(instance.itemId, instance.affixPoolRules).flatMap(({ effects }) => effects),
+    ...getRareImplicitEffects(instance.itemId, tier, instance.affixPoolRules),
+  ];
+  for (const effect of innate) {
+    if (!instance.qualityUpgrade?.replacedInnate?.includes(effect.stat)) push(effect, innateMult);
   }
-  for (const effect of getRareImplicitEffects(instance.itemId, tier, instance.affixPoolRules)) push(effect);
-  for (const effect of getAffixStatEffects(instance.affixes as readonly GearAffix[] | undefined)) push(effect);
+  for (const effect of getAffixStatEffects(instance.affixes as readonly GearAffix[] | undefined)) push(effect, refineMult);
 
   return effects;
 }

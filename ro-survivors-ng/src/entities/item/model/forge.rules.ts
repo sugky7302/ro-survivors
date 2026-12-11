@@ -21,6 +21,8 @@ export interface ForgeState {
   readonly startQuality: ForgeQuality;
   /** 已拆開精煉與升階的品質。缺省時以舊門檻計算，供舊局與舊存檔讀取。 */
   readonly refineQuality?: ForgeQuality;
+  /** 已用獨立升階寫入 T 階詞綴。舊鑄造分位不再用於這件裝備。 */
+  readonly tieredAffixes?: true;
   /** 舊最高品質的已取得或待選詞綴繼續使用原來的數值與欄位。 */
   readonly legacyRelic?: true;
   readonly failures: number;
@@ -114,10 +116,16 @@ export function readForgeState(gear: Pick<GearInstance, 'itemId' | 'forge' | 're
   if (!isForgeBase(gear.itemId) || !isRecord(data) || data['version'] !== 1 ||
       (data['startQuality'] !== LEGACY_RELIC_QUALITY && !Object.values(ForgeQuality).includes(data['startQuality'] as ForgeQuality)) ||
       (data['refineQuality'] !== undefined && !Object.values(ForgeQuality).includes(data['refineQuality'] as ForgeQuality)) ||
+      (data['tieredAffixes'] !== undefined && data['tieredAffixes'] !== true) ||
       (data['legacyRelic'] !== undefined && data['legacyRelic'] !== true) ||
       !Number.isInteger(level) || level < 0 || level > FORGE_MAX_REFINE ||
       !Number.isInteger(data['failures']) || Number(data['failures']) < 0 || Number(data['failures']) > 7 ||
       !Array.isArray(data['rolls']) || !data['rolls'].every(isForgeRoll)) return undefined;
+  if (data['tieredAffixes'] === true) {
+    const upgraded = data as unknown as ForgeState;
+    return upgraded.refineQuality !== undefined && !upgraded.pending && !upgraded.reroll &&
+      upgraded.rolls.length === 0 && !upgraded.locks?.length ? upgraded : undefined;
+  }
   const start = data['startQuality'] as number;
   const reachedLegacy = reachedForgeQuality(start, level) >= LEGACY_RELIC_QUALITY;
   const saved = data as unknown as ForgeState;
@@ -325,7 +333,7 @@ export const FORGE_REROLL_ORE = 1011;
 /** 取得稀有以上的隨機詞條操作資格。 */
 export function forgeCraftState(gear: Pick<GearInstance, 'itemId' | 'refine' | 'forge'>): ForgeState | undefined {
   const state = readForgeState(gear);
-  return state && !state.pending && forgeQualityForState(state, gear.refine ?? 0) >= ForgeQuality.Rare
+  return state && !state.tieredAffixes && !state.pending && forgeQualityForState(state, gear.refine ?? 0) >= ForgeQuality.Rare
     ? state : undefined;
 }
 
