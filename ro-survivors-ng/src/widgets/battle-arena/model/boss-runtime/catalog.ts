@@ -1,5 +1,3 @@
-import { MONSTER_SUMMON_CAST_LOCK_SEC, MONSTER_SUMMON_RING_RADIUS, type MonsterSummonSpec } from '@entities/monster';
-import type { Impact } from './cast';
 
 export const BOSS_CAST_SOUNDS: ReadonlyMap<string, string> = new Map([
   ['eclipse', 'lunatic_attack'],
@@ -42,17 +40,3 @@ export const BOSS_CAST_SOUNDS: ReadonlyMap<string, string> = new Map([
   ['tide_spirit', 'strouf_attack'],
   ['deep_tide_lord', 'kraken_attack'],
 ]);
-
-/** 原作 _f。水花與地刺在同一落點，分別依落點半徑縮放。 */
-export function tentacleImpact(radius: number): Impact {
-  return { groundSprite: {
-    id: 'fx_hydra_atk', scale: Math.max(0.8, radius / 40), playbackRate: 2.2,
-    str: { id: 'str_waterhit', scale: Math.max(0.5, radius / 70) },
-  } };
-}
-
-/** 深海異形進入後半階段時共用的觸手召喚規格。 */
-export const krakenPhaseSummon: MonsterSummonSpec = {
-  bossId: 'kraken', skillNameKey: 'battle.announcement.furyOfTheDeep', minionId: 'kraken_leg', count: 5,
-  cooldownSec: 0, range: 0, ringRadius: MONSTER_SUMMON_RING_RADIUS, castLockSec: MONSTER_SUMMON_CAST_LOCK_SEC,
-};

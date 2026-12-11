@@ -6,7 +6,7 @@ import type { AreaImpact } from './cast';
 import type { BossAtomFx, BossAtomHost } from './boss-atom-queue';
 import { deepTideImpacts } from '../../stages/deep_tide_rift/deep-tide-attacks';
 import { stageRegistry } from '../../stages/registry';
-import { tentacleImpact } from './catalog';
+import { tentacleImpact } from '../../stages/byalan/kraken-encounter';
 import { startFestivalEncounterAtom } from './festival-encounter-atoms';
 import { festivalWoodImpact } from './festival-encounter-runtime';
 import { startGoblinEncounterAtom, startShamanChain } from './goblin-encounter-atoms';
@@ -165,6 +165,7 @@ export function startBossAtom(atom: BossAtom, context: BossAtomHost): boolean {
       startInkEncounterAtom(atom, context);
       return true;
     case 'LakeEncounter':
+      if (stageRegistry.resolve('byalan')?.encounter?.startBossAtom?.(atom, context)) return true;
       startLakeEncounterAtom(atom, context);
       return true;
     case 'SpringHops': {

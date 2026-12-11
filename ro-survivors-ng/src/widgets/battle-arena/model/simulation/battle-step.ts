@@ -1,3 +1,4 @@
+import { spawnMoonBellGuardian } from '../../stages/payon_cave/moon-bell-guardian';
 import { isTidePillar } from '../../stages/deep_tide_rift/encounter';
 import { runSkillAtomTask } from '../skills/skill-atom-executor';
 import { OVERFLOW_CRIT_BASE } from '@entities/character';
@@ -278,14 +279,7 @@ export function step(this: BattleStep, dtMs: number, input: BattleInput): Battle
           if (this.getBuffSnapshot().slow <= factor) this.addOrRefreshBuff('slow', factor, durationMs);
         },
       },
-      spawnBellGuardian: (point) => {
-        const guardian = this.spawnMonsterMinion('cat_o_nine_tail', point.x, point.y, 1);
-        if (guardian) {
-          guardian.hp = guardian.maxHp = Math.round(guardian.maxHp * 175_000 / guardian.def.hp);
-          this.events.push({ type: 'boss_announce', defId: guardian.defId, tier: 'mini', ...point });
-        }
-        return guardian;
-      },
+      spawnBellGuardian: (point) => spawnMoonBellGuardian(this, point),
       emit: (event) => this.events.push(event),
       spawn: (defId, x, y) => this.spawnBossMinion(
         this.waveState.script.stageId === 'pyramid' && monster.defId === 'osiris' && defId === 'zombie' ? 'mummy' : defId,

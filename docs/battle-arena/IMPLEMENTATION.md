@@ -103,6 +103,14 @@ A3 建立同步註冊表。A7 將 `prt_castle` 接為第一個關卡模組。A8 
 
 下水道只有啟用 `stageRampRules` 時採用同組首領的鄰近生成。塔羅的狂暴、金盜蟲招式和 v1 首領快照沿用共用執行器。同一組首領在塔樓與競技場可照原本規則出現。
 
+海底洞窟的 Kraken 腳本放進 `stages/byalan/`。白衣女子與通用警示的派發留在共用核心。塔樓與競技場沿用相同 Kraken 腳本。
+
+斐揚原野由 `stages/payon/` 提供背景音樂。虎王火系原子同時由月夜貓、九尾狐和舞龍使用。共用隊列與數值仍在戰場核心。
+
+斐揚洞穴的月鈴守衛生成放進 `stages/payon_cave/`。共用月鈴時鐘、效果、守衛快照和野外／塔樓階段仍由原執行器處理。
+
+吉芬在 `stages/geffen/` 持有犬妖來援、決鬥、旗幟及續玩實作。共用控制器持續以首領 ID 派發，保留競技場與塔樓相容。旗幟保留原 `fieldOnly` 限制，月鈴和犬妖共用選招佇列沿用原本的位置。
+
 擴充功能開關仍由 `getStageById(id, expandedContent)` 決定。A8 的模組同層存放，例如 `stages/maze`、`stages/orc_village`、`stages/toy_factory`、`stages/deep_tide_rift`。生成、場地與其他快照掛鉤依下列呼叫點順序接入。需要新能力時，以實際呼叫資料擴充 `StageModule`。
 
 深潮裂口以 `spawning.connectedToStart` 選取連通地形。深潮招式透過 `encounter.startBossAtom` 接入，潮柱沿用共用工作佇列、實體識別碼及復原順序。玩具工廠的寒冰招式也由關卡模組提供。共用排程器依招式歸屬呼叫模組，因此塔樓、競技場與其他地圖的同名首領維持既有行為。
@@ -141,7 +149,7 @@ A3 建立同步註冊表。A7 將 `prt_castle` 接為第一個關卡模組。A8 
 - `deep-tide-*` 只在 `deep_tide_rift`。舊招式和新樹都有場地限制，見 `stages/deep_tide_rift/deep-tide-atoms.ts`、`src/entities/monster/data/boss-trees.data.json:1151`、`:1336`。保留潮柱的 owner ID。
 - `goblin-throne` 是王座腳本，有 `startThroneClock` 才啟動。`goblin-encounter-*` 與舊 `goblin-attacks` 跨營地／王座。競技場也有哥布林首領、營地之王。保留普通共用招式。見 `model/bosses/controller.ts:624`、`:823`、`:948`、`model/bosses/catalog.ts:712`–`:735`。
 - `moon-bell` 含野外兩階段與塔樓 50% 單階段。核心和視覺共用。這與規劃中把月鈴視覺視為單關的例示不同。見 `model/bosses/catalog.ts:925`–`:934`、`model/bosses/controller.ts:638`–`:639`、`:822`。
-- `geffen-encounter` 包含場地的犬妖決鬥、旗幟及可供重播、續玩的狀態。第一批保留 `boss-runtime`。若要把吉芬限定的場地和視覺移到 `stages/geffen/`，先用 `controller.ts:622`、`:638`、`:826`、`:2046` 驗證競技場及舊局。`kobold-encounter-*` 的共用合擊與旗幟按既有條件註冊。
+- `stages/geffen/geffen-encounter.ts` 持有犬妖在各模式共用的集結、決鬥與旗幟狀態。 `model/boss-runtime/kobold-encounter-*` 保存共有的選招、工作佇列及合擊。
 - `festival-encounter-*`、墨跡與白衣女子活動放 `stages/festival/`。保留燈籠節與特殊副本可執行的部分。湖面原子同時包含白衣女子和 Byalan 深海異形，依 `lake-encounter-atoms.ts:21`、`:65`、`:122` 分支。可用同一 runner 分別接活動和海底遭遇的處理器。
 - `phase-two-atoms` 共用斐揚虎王火區與節慶浪人階段。`field-encounter-*` 共用吉芬原野、龍蠅場與第三階施法者。`pyramid-attacks` 只供金字塔專屬加招。其他關卡的幽靈波利、惡魔波利沿用共用 catalog。
 - [第 396 批清冊](../boss-behavior-tree/PLAN.md#15-第-396-批遷移清冊與順序) 的首領已完成登記。第 406 批把獸人英雄與巴風特的招式升到版本 16。附錄 A 列出共用執行器、快照及專屬場地的影響。

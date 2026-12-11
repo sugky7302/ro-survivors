@@ -35,11 +35,7 @@ export function criticalHitSoundUrls(manifest: AssetManifest | null | undefined)
 /** 原作各關卡對應 BGM ID（對應 `assets/bgm/<id>.mp3`）。 */
 export const STAGE_BGM_MAP: Readonly<Record<string, BgmId>> = {
   prontera: 'field',
-  byalan: 'byalan',
-  payon: 'payon',
-  payon_cave: 'payon_cave',
   louyang: 'louyang',
-  geffen: 'geffen',
   goblin_camp: 'geffen',
   goblin_throne: 'geffen',
   prt_castle: 'prontera',

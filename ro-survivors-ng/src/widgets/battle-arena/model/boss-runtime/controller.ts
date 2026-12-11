@@ -39,7 +39,7 @@ import {
   advanceGoblinThrone, createGoblinThrone, goblinThroneView, holdThronePerch, restoreGoblinThrone, throneElevation, throneLandingArea,
   type GoblinThrone,
 } from './goblin-throne';
-import { GeffenEncounter, type GeffenCombatHost } from './geffen-encounter';
+import { GeffenEncounter, type GeffenCombatHost } from '../../stages/geffen/geffen-encounter';
 import {
   advanceMoonBell, captureMoonBell, MOON_BELL_RECOVERY_MS, moonBellView, restoreMoonBell, startMoonBell, type MoonBell,
 } from './moon-bell';

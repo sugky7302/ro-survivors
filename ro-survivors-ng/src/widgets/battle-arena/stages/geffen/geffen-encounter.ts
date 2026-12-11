@@ -1,7 +1,7 @@
 import { MonsterTier } from '@entities/monster';
-import type { BattleEvent, BattleMapBounds } from '../battle-state';
-import type { RuntimeMonster } from '../spawning/wave-spawner';
-import type { BossMinion, Point } from './cast';
+import type { BattleEvent, BattleMapBounds } from '../../model/battle-state';
+import type { RuntimeMonster } from '../../model/spawning/wave-spawner';
+import type { BossMinion, Point } from '../../model/boss-runtime/cast';
 
 const RUNNER = 'kobold_runner';
 const BANNER = 'kobold_banner';
@@ -22,6 +22,7 @@ export interface GeffenCombatHost {
   slowPlayer(factor: number, durationMs?: number): void;
 }
 
+/** 以目前時間、地形和玩家狀態驅動這一步犬妖演出。 */
 interface EncounterHost {
   readonly nowMs: number;
   readonly bounds: BattleMapBounds;
@@ -31,12 +32,14 @@ interface EncounterHost {
   hurt(damage: number): void;
 }
 
+/** 追蹤可抵達首領的跑者與集結時限。 */
 interface Rally {
   readonly endsAt: number;
   readonly runners: RuntimeMonster[];
   lastTick: number;
 }
 
+/** 記錄決鬥邊界、玩家選定的一側及碰撞冷卻。 */
 interface Duel extends Point {
   readonly startsAt: number;
   readonly endsAt: number;
@@ -44,12 +47,14 @@ interface Duel extends Point {
   nextHitAt: number;
 }
 
+/** 追蹤旗幟及等待還原倍率的怪物。 */
 interface Banner {
   readonly object: RuntimeMonster;
   readonly buffed: Set<RuntimeMonster>;
   lastTick: number;
 }
 
+/** 獨立保存每隻犬妖首領的持續機制。 */
 interface LeaderState {
   stacks: number;
   rally?: Rally;
@@ -57,10 +62,12 @@ interface LeaderState {
   banner?: Banner;
 }
 
+/** 從舊快照讀取可索引的資料物件。 */
 function record(raw: unknown): Record<string, unknown> | undefined {
   return raw !== null && typeof raw === 'object' && !Array.isArray(raw) ? raw as Record<string, unknown> : undefined;
 }
 
+/** 拒絕快照中的無效時間與座標。 */
 function finite(raw: unknown): raw is number {
   return typeof raw === 'number' && Number.isFinite(raw);
 }
@@ -77,15 +84,19 @@ function unbuff(banner: Banner, enemy: RuntimeMonster): void {
   banner.buffed.delete(enemy);
 }
 
+/** 以地面世界座標計算演出目標位置。 */
 function toward(center: Point, angle: number, distance: number): Point {
   return { x: center.x + Math.cos(angle) * distance, y: center.y + Math.sin(angle) * distance };
 }
 
+/** 驅動犬妖首領的旗幟、來援與決鬥。每場類別實例隔離其首領狀態。 */
 export class GeffenEncounter {
   private readonly leaders = new WeakMap<RuntimeMonster, LeaderState>();
 
+  /** 接收共用移動掃掠，用於讓跑者避開碰撞。 */
   constructor(private readonly travel: (bounds: BattleMapBounds, from: Point, to: Point) => Point) {}
 
+  /** 結束首領機制，解除仍生效的位移與旗幟倍率。 */
   cancel(leader: RuntimeMonster): void {
     const state = this.leaders.get(leader);
     if (state?.rally) {
@@ -97,10 +108,12 @@ export class GeffenEncounter {
     this.leaders.delete(leader);
   }
 
+  /** 取得跑者已抵達而累積的減傷。 */
   guard(leader: RuntimeMonster): number {
     return (this.leaders.get(leader)?.stacks ?? 0) * 0.05;
   }
 
+  /** 依場次時鐘輸出可供繪製的決鬥範圍。 */
   duelView(leader: RuntimeMonster, now: number) {
     const duel = this.leaders.get(leader)?.duel;
     if (!duel) return;
@@ -109,6 +122,7 @@ export class GeffenEncounter {
     return { x: duel.x, y: duel.y, radius: DUEL_RADIUS, grow, opacity: Math.max(0, fade) };
   }
 
+  /** 旗幟仍存在時輸出其加成範圍。 */
   bannerView(leader: RuntimeMonster) {
     const banner = this.leaders.get(leader)?.banner;
     if (!banner || banner.object.dead) return;
@@ -165,6 +179,7 @@ export class GeffenEncounter {
     return 1000;
   }
 
+  /** 以同一模擬步依序處理來援、決鬥與旗幟。 */
   advance(leader: RuntimeMonster, host: EncounterHost): void {
     const state = this.leaders.get(leader);
     if (!state || !host.geffen) return;
@@ -259,6 +274,7 @@ export class GeffenEncounter {
     }
   }
 
+  /** 需要開始或還原遭遇時才建立首領狀態。 */
   private stateFor(leader: RuntimeMonster): LeaderState {
     let state = this.leaders.get(leader);
     if (!state) {
@@ -268,6 +284,7 @@ export class GeffenEncounter {
     return state;
   }
 
+  /** 推進跑者並以抵達次數累積首領減傷。 */
   private advanceRally(leader: RuntimeMonster, state: LeaderState, rally: Rally, host: EncounterHost): boolean {
     const elapsed = Math.max(0, Math.min(host.nowMs, rally.endsAt) - rally.lastTick);
     rally.lastTick = host.nowMs;
@@ -294,6 +311,7 @@ export class GeffenEncounter {
     return active;
   }
 
+  /** 限制首領與玩家的位置，並以既有冷卻處理撞擊傷害。 */
   private advanceDuel(leader: RuntimeMonster, duel: Duel, host: EncounterHost): boolean {
     if (host.nowMs >= duel.endsAt) return host.nowMs < duel.endsAt + 500;
     if (host.nowMs < duel.startsAt + 420) return true;
@@ -315,6 +333,7 @@ export class GeffenEncounter {
     return true;
   }
 
+  /** 依場次時計結算旗幟治療與範圍加成。 */
   private advanceBanner(leader: RuntimeMonster, banner: Banner, host: EncounterHost): boolean {
     if (banner.object.dead) {
       for (const enemy of banner.buffed) unbuff(banner, enemy);

@@ -14,12 +14,14 @@ export class KoboldDuelVisual {
   );
   private readonly transform = new THREE.Object3D();
 
+  /** 建立可由共用首領場景掛載的柵欄與木樁。 */
   constructor() {
     this.rim.rotation.x = -Math.PI / 2;
     this.rim.position.y = 3;
     this.root.add(this.wood, this.rim);
   }
 
+  /** 依這一步的有效範圍及地面高度更新木樁。 */
   update(duel: BattleBossDuel, floor: (x: number, y: number) => number): void {
     const ground = floor(duel.x, duel.y);
     this.root.position.set(duel.x, ground, duel.y);
@@ -40,6 +42,7 @@ export class KoboldDuelVisual {
     this.wood.computeBoundingSphere();
   }
 
+  /** 從場景卸下決鬥視覺並釋放其資源。 */
   dispose(): void {
     this.root.removeFromParent();
     this.wood.dispose();
@@ -49,3 +52,10 @@ export class KoboldDuelVisual {
     this.rim.material.dispose();
   }
 }
+
+/** 旗幟影響範圍的材質與幾何。實例由共用首領視覺依首領 ID 重用。 */
+export const koboldBannerRing = {
+  color: 0xf7be49,
+  opacity: 0.55,
+  geometry: (radius: number) => new THREE.RingGeometry(radius * 0.96, radius, 64),
+};

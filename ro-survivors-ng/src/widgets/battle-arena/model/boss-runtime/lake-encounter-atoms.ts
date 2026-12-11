@@ -2,7 +2,6 @@ import type { BossAtom } from '@entities/monster';
 
 import type { BattleBossArea } from '../battle-state';
 import type { BossAtomHost, BossAtomTask } from './boss-atom-queue';
-import { krakenPhaseSummon } from './catalog';
 
 const turn = Math.PI * 2;
 
@@ -14,8 +13,8 @@ export function startLakeEncounterAtom(atom: Extract<BossAtom, { type: 'LakeEnco
   /** 警示的中心與角度依各腳本計算，形狀在命中前保持固定。 */
   const warn = (
     area: BattleBossArea, delay: number, windupMs: number, multiplier: number,
-    fx: Extract<BossAtomTask, { type: 'warn' }>['fx'], pose: boolean, oncePerHandle?: true,
-  ) => context.enqueue({ type: 'warn', at: now + delay, handle, area, windupMs, multiplier, fx, pose, oncePerHandle });
+    fx: Extract<BossAtomTask, { type: 'warn' }>['fx'], pose: boolean,
+  ) => context.enqueue({ type: 'warn', at: now + delay, handle, area, windupMs, multiplier, fx, pose, oncePerHandle: undefined });
 
   switch (atom.script) {
     case 'jadeFan': {
@@ -63,15 +62,10 @@ export function startLakeEncounterAtom(atom: Extract<BossAtom, { type: 'LakeEnco
       break;
     }
     case 'lakeVortex':
-    case 'abyssVortex': {
-      const lake = atom.script === 'lakeVortex';
       context.pose(now);
-      context.enqueue({ type: 'vortex', at: now, handle, center: origin, radius: lake ? 620 : 650,
-        speed: lake ? 100 : 110, style: lake ? 'rose_vortex' : 'vortex' });
-      warn({ kind: 'circle', ...origin, radius: lake ? 220 : 230 }, 0, 3200, lake ? 2.6 : 3,
-        lake ? 'lakeVortex' : 'abyssVortex', false);
+      context.enqueue({ type: 'vortex', at: now, handle, center: origin, radius: 620, speed: 100, style: 'rose_vortex' });
+      warn({ kind: 'circle', ...origin, radius: 220 }, 0, 3200, 2.6, 'lakeVortex', false);
       break;
-    }
     case 'floodingLake': {
       context.announce('battle.announcement.theLakeOverflows');
       context.effect(origin, 760, { sound: 'waves', volume: 0.4, limit: 2 });
@@ -82,45 +76,5 @@ export function startLakeEncounterAtom(atom: Extract<BossAtom, { type: 'LakeEnco
       }
       break;
     }
-    case 'tentacleRows':
-      context.face(target);
-      context.pose(now);
-      for (let column = 0; column < 3; column++) {
-        const angle = heading + (column - 1) * 0.4;
-        for (let row = 0; row < 6; row++) {
-          const distance = (row + 1) * 95;
-          warn({ kind: 'circle', radius: 52,
-            x: origin.x + Math.cos(angle) * distance, y: origin.y + Math.sin(angle) * distance },
-            row * 180, 900, 1.8, column === 0 ? 'tentacleLead' : 'tentacle', false, true);
-        }
-      }
-      break;
-    case 'crossWaves': {
-      const angle = rng() * Math.PI;
-      context.face(target);
-      for (let wave = 0; wave < 2; wave++) {
-        const direction = angle + wave * Math.PI / 2;
-        warn({ kind: 'line', angle: direction, radius: 760, width: 90,
-          x: target.x - Math.cos(direction) * 380, y: target.y - Math.sin(direction) * 380 },
-          wave * 700, 1100, 2.2, 'krakenCross', true);
-      }
-      break;
-    }
-    case 'inkCloud':
-      context.pose(now);
-      for (let i = 0; i < 4; i++) {
-        const angle = rng() * turn;
-        const offset = i === 0 ? 0 : rng() * 170;
-        context.enqueue({ type: 'aim', handle, at: now + i * 350, fallback: target, dx: Math.cos(angle) * offset,
-          dy: Math.sin(angle) * offset, radius: 80, windupMs: 1000, multiplier: 1.4, fx: i === 0 ? 'inkCloudLead' : 'inkCloud' });
-      }
-      break;
-    case 'innerWave':
-      context.face(target);
-      warn({ kind: 'ring', ...target, radius: 230, innerRadius: 95 }, 0, 1300, 2, 'krakenOuter', true);
-      break;
-    case 'krakenSummon':
-      context.summon(rng, krakenPhaseSummon);
-      break;
   }
 }

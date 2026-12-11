@@ -3,6 +3,10 @@ import { prtCastleStage } from './prt_castle';
 import { sewerStage } from './sewer';
 import { sunkenStage } from './sunken';
 import { toyFactoryStage } from './toy_factory';
+import { byalanStage } from './byalan';
+import { payonStage } from './payon';
+import { payonCaveStage } from './payon_cave';
+import { geffenStage } from './geffen';
 import type { StageModule } from './stage-module';
 
 /** 註冊表只需要識別關卡。各掛鉤可有專屬的 host 型別。 */
@@ -33,6 +37,10 @@ export const stageRegistry = createStageRegistry<StageModule>([
   sewerStage,
   deepTideRiftStage,
   toyFactoryStage,
+  byalanStage,
+  payonStage,
+  payonCaveStage,
+  geffenStage,
 ]);
 
 /** 查詢指定入口的劇情能力。同一模組的一般出征仍採原本的生成流程。 */

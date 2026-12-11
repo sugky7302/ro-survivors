@@ -11,7 +11,7 @@ import type {
 } from '../../model/battle-state';
 import { festivalRitualAreas } from '../../model/spawning/festival-rare';
 import { BossWarningMaterial } from './boss-warning-material';
-import { KoboldDuelVisual } from './kobold-duel-visual';
+import { koboldBannerRing, KoboldDuelVisual } from '../../stages/geffen/kobold-duel-visual';
 import { MoonBellVisual } from './moon-bell-visual';
 
 /** 以共用的基礎材質描畫地面預警與場景特效。 */
@@ -124,9 +124,9 @@ export class BattleBossVisuals {
         const key = 'boss-banner:' + monster.id;
         seen.add(key);
         const banner = monster.bossBanner;
-        const mesh = this.persistentBossMesh(key, () => new THREE.RingGeometry(banner.radius * 0.96, banner.radius, 64), 0xf7be49);
+        const mesh = this.persistentBossMesh(key, () => koboldBannerRing.geometry(banner.radius), koboldBannerRing.color);
         placeBossArea(mesh, { kind: 'circle', ...banner }, 2, this.groundHeight);
-        mesh.material.opacity = 0.55;
+        mesh.material.opacity = koboldBannerRing.opacity;
       }
       for (const trace of monster.bossTraces ?? []) {
         for (const [index, area] of trace.areas.entries()) {
