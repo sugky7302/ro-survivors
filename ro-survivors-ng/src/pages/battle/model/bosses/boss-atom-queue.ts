@@ -59,7 +59,7 @@ const warning = { area: bossAtomAreaSchema, multiplier: number.nonnegative(), fx
   dash: z.strictObject({ to: pointSchema, durationMs: time.positive() }).optional(),
   pillarId: handle.optional(), oncePerHandle: z.literal(true).optional(), skipDamage: z.literal(true).optional(),
 };
-const blink = { fallback: pointSchema, radius: number.positive(), multiplier: time, windupMs: time, last: z.boolean(), fx: z.literal('dark').optional() };
+const blink = { fallback: pointSchema, radius: number.positive(), multiplier: time, windupMs: time, last: z.boolean(), fx: z.enum(['dark', 'darkSmoke']).optional() };
 const queued = z.discriminatedUnion('type', [
   z.strictObject({ ...task, type: z.literal('aim'), fallback: z.strictObject(point), dx: number, dy: number,
     radius: number.positive(), windupMs: time, multiplier: number.nonnegative(), trueDamage: time.max(1).optional(), fx: fx.optional() }),

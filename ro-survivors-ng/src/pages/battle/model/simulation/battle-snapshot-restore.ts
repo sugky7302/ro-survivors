@@ -57,7 +57,7 @@ export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV
   const restored = restoreRunSnapshot(snapshot);
   const snap = restored.snapshot;
   const pyramid = snap.stage === 'pyramid';
-  const directorState = (snap.bossTreeRules === 1 || snap.bossTreeRules === 2 || snap.bossTreeRules === 3 || snap.bossTreeRules === 4 || snap.bossTreeRules === 5 || snap.bossTreeRules === 6 || snap.bossTreeRules === 7 || snap.bossTreeRules === 8 || snap.bossTreeRules === 9 || snap.bossTreeRules === 10 || snap.bossTreeRules === 11 || snap.bossTreeRules === 12 || snap.bossTreeRules === 13 || snap.bossTreeRules === 14 || snap.bossTreeRules === 15) && snap.stage !== 'endless'
+  const directorState = (snap.bossTreeRules === 1 || snap.bossTreeRules === 2 || snap.bossTreeRules === 3 || snap.bossTreeRules === 4 || snap.bossTreeRules === 5 || snap.bossTreeRules === 6 || snap.bossTreeRules === 7 || snap.bossTreeRules === 8 || snap.bossTreeRules === 9 || snap.bossTreeRules === 10 || snap.bossTreeRules === 11 || snap.bossTreeRules === 12 || snap.bossTreeRules === 13 || snap.bossTreeRules === 14 || snap.bossTreeRules === 15 || snap.bossTreeRules === 16) && snap.stage !== 'endless'
     ? bossDirectorSnapshotSchema.parse(snap.bossTreeState) : undefined;
   const bossDirector = directorState && Math.abs(directorState.elapsedMs - snap.time * 1000) < 0.501
     ? directorState : undefined;

@@ -1763,6 +1763,47 @@
             "multiplier": 2.8,
             "style": "dust"
           }
+        },
+        {
+          "id": "teleport",
+          "legacySlot": 4,
+          "minRules": 16,
+          "announcement": "battle.bossAttack.teletransporte",
+          "lockMs": 1620,
+          "root": {
+            "id": "teleport.effect",
+            "type": "ShadowBlink",
+            "count": 1,
+            "gapMs": 0,
+            "radius": 150,
+            "windupMs": 1100,
+            "multiplier": 2.4,
+            "style": "darkSmoke"
+          }
+        },
+        {
+          "id": "summon-baphomet-juniors",
+          "legacySlot": 5,
+          "minRules": 16,
+          "announcement": "battle.bossAttack.summonBaphometJuniors",
+          "lockMs": 800,
+          "root": {
+            "id": "summon-baphomet-juniors.effect",
+            "type": "Summon",
+            "minionId": "baphomet_jr"
+          }
+        },
+        {
+          "id": "abyss-lightning",
+          "legacySlot": 6,
+          "minRules": 16,
+          "announcement": "battle.bossAttack.abyssLightning",
+          "lockMs": 3250,
+          "root": {
+            "id": "abyss-lightning.effect",
+            "type": "ShamanChain",
+            "count": 5
+          }
         }
       ],
       "root": {
@@ -1812,6 +1853,24 @@
                     "type": "Action",
                     "kind": "Cast",
                     "attack": "earthquake"
+                  },
+                  {
+                    "id": "cast-teleport",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "teleport"
+                  },
+                  {
+                    "id": "cast-summon-baphomet-juniors",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "summon-baphomet-juniors"
+                  },
+                  {
+                    "id": "cast-abyss-lightning",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "abyss-lightning"
                   }
                 ]
               }
@@ -1882,6 +1941,48 @@
             "multiplier": 2.6,
             "style": "dust"
           }
+        },
+        {
+          "id": "seismic-slash",
+          "legacySlot": 4,
+          "minRules": 16,
+          "announcement": "battle.bossAttack.seismicSlash",
+          "lockMs": 900,
+          "root": {
+            "id": "seismic-slash.effect",
+            "type": "FallingCircles",
+            "count": 8,
+            "radius": 72,
+            "windupMs": 1100,
+            "intervalMs": 180,
+            "spread": 220,
+            "multiplier": 2,
+            "style": "dust"
+          }
+        },
+        {
+          "id": "summon-orc-warriors",
+          "legacySlot": 5,
+          "minRules": 16,
+          "announcement": "battle.bossAttack.summonOrcWarriors",
+          "lockMs": 800,
+          "root": {
+            "id": "summon-orc-warriors.effect",
+            "type": "Summon",
+            "minionId": "orc_warrior"
+          }
+        },
+        {
+          "id": "orc-fury",
+          "legacySlot": 6,
+          "minRules": 16,
+          "announcement": "battle.bossAttack.orcFury",
+          "lockMs": 1900,
+          "root": {
+            "id": "orc-fury.effect",
+            "type": "KoboldEncounter",
+            "script": "t3LeaderSlash"
+          }
         }
       ],
       "root": {
@@ -1931,6 +2032,24 @@
                     "type": "Action",
                     "kind": "Cast",
                     "attack": "hero-leap"
+                  },
+                  {
+                    "id": "cast-seismic-slash",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "seismic-slash"
+                  },
+                  {
+                    "id": "cast-summon-orc-warriors",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "summon-orc-warriors"
+                  },
+                  {
+                    "id": "cast-orc-fury",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "orc-fury"
                   }
                 ]
               }

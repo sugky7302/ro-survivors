@@ -16,7 +16,7 @@ import {
 import { deepTideBosses } from './deep-tide-attacks';
 import {
   captureNet, electricMoat, goblinCharge, goblinHook, kingFury, kingLunges, kingSweep, kingTreasure,
-  lightningChain, lightningTrident, royalGuard, royalSiege, royalStorm, spearThrow, spinningSpear,
+  lightningChain, chainLightning, lightningTrident, royalGuard, royalSiege, royalStorm, spearThrow, spinningSpear,
   spinningTrident, steamBoard, steamDrift,
 } from './goblin-attacks';
 
@@ -846,8 +846,15 @@ const catalog = new Map<string, BossAttack[]>([
   ]],
 ]);
 
+const upstreamAttacks = new Map<string, BossAttack[]>([
+  ['orc_hero', [attack('battle.bossAttack.seismicSlash', 12, 650,
+    fallingCircles(8, 72, 1100, 180, 220, 2, dustImpact(72)))]],
+  ['baphomet', [attack('battle.bossAttack.teletransporte', 9, 520, shadowBlink(150, 1100, 2.4, DARK_SMOKE))]],
+]);
+
 for (const spec of MONSTER_SUMMON_SPECS) {
-  const attacks = catalog.get(spec.bossId) ?? [];
+  const definitions = spec.minRules === 16 ? upstreamAttacks : catalog;
+  const attacks = definitions.get(spec.bossId) ?? [];
   attacks.push({
     ...attack(spec.skillNameKey, spec.cooldownSec, spec.range, (cast) => {
       cast.attack();
@@ -862,7 +869,7 @@ for (const spec of MONSTER_SUMMON_SPECS) {
     const summon = attacks.pop()!;
     attacks.splice(4, 0, summon);
   }
-  catalog.set(spec.bossId, attacks);
+  definitions.set(spec.bossId, attacks);
 }
 
 const koboldCombo = {
@@ -881,9 +888,17 @@ const tier3Attacks = new Map<string, BossAttack>([
   ['goblin_king_t', attack('Guardia real', 16, 2000, royalGuard)],
 ]);
 
-export function bossAttackDefinitions(id: string, tier3 = false): readonly BossAttack[] {
-  const attacks = catalog.get(id) ?? [];
-  const extra = tier3 && tier3Attacks.get(id);
+const upstreamTier3Attacks = new Map<string, BossAttack>([
+  ['orc_hero', attack('battle.bossAttack.orcFury', 14, 700, t3LeaderSlash)],
+  ['baphomet', attack('battle.bossAttack.abyssLightning', 13, 700, chainLightning(5))],
+]);
+
+/** 依場次版本及強化首領詞條列出招式，保留舊版的冷卻索引。 */
+export function bossAttackDefinitions(id: string, tier3 = false, rules = 0): readonly BossAttack[] {
+  const base = catalog.get(id) ?? [];
+  const additions = rules >= 16 ? upstreamAttacks.get(id) : undefined;
+  const attacks = additions ? [...base, ...additions] : base;
+  const extra = tier3 && (additions ? upstreamTier3Attacks : tier3Attacks).get(id);
   return extra ? [...attacks, { ...extra, tier3: true }] : attacks;
 }
 

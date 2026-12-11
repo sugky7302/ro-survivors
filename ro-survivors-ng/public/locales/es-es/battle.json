@@ -1369,6 +1369,11 @@
     "charge": "Carga del tritón"
   },
   "bossAttack": {
+    "seismicSlash": "Corte sísmico",
+    "summonOrcWarriors": "Invocar guerreros orcos",
+    "orcFury": "Ira orca",
+    "summonBaphometJuniors": "Invocar crías de Baphomet",
+    "abyssLightning": "Relámpagos abisales",
     "splitIntoPorings": "¡Me parto en Porings!",
     "packHowl": "Aullido de la manada",
     "awakenBonGuns": "¡Despertad!",

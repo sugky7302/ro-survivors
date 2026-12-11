@@ -21,7 +21,7 @@ const atom = z.discriminatedUnion('type', [
     windupMs: ms, multiplier: amount }),
   z.strictObject({ id, type: z.enum(['ThousandCuts', 'WanderingShadows', 'DrawSword', 'SpinningCross', 'WanderingSpirit']) }),
   z.strictObject({ id, type: z.literal('ShadowBlink'), count, gapMs: ms, radius: positive, windupMs: ms, multiplier: amount,
-    style: z.literal('dark').optional() }),
+    style: z.enum(['dark', 'darkSmoke']).optional() }),
   z.strictObject({ id, type: z.literal('EmberRain'), count, radius: positive, windupMs: ms.min(520), intervalMs: ms,
     spread: amount, multiplier: amount, fireMs: ms, ballSize: positive }),
   z.strictObject({ id, type: z.literal('BlazeCone'), radius: positive, halfAngle: positive, windupMs: ms, multiplier: amount, count: count.optional(), gapMs: ms.optional() }),
@@ -65,6 +65,7 @@ const atom = z.discriminatedUnion('type', [
     'axeTrail', 'formation', 'hammerWaves', 'maceGuard', 'leaderSlash', 'leaderSpin', 'tripleCut', 'leaderSword',
     'banner', 'rally', 'duel', 't3Combo', 't3LeaderSlash',
   ]) }),
+  z.strictObject({ id, type: z.literal('ShamanChain'), count }),
   z.strictObject({ id, type: z.literal('GoblinEncounter'), script: z.enum([
     'spinSpear', 'hook', 'net', 'spears', 'lightningTrident', 'spinningTrident', 'treasure', 'siege', 'sweep',
     'lunges', 'moat', 'storm', 'fury', 't3Charge', 't3Chain', 't3Guard',
@@ -76,7 +77,7 @@ const atom = z.discriminatedUnion('type', [
   z.strictObject({ id, type: z.literal('FireMoon'), radius: positive, windupMs: ms, multiplier: amount }),
 ]);
 const program = z.strictObject({ id, legacySlot: z.number().int().min(0).max(15),
-  announcement: z.string().regex(/^battle\.(?:bossAttack|deepTide)\./), lockMs: ms, root: actionNodeSchema(atom) });
+  minRules: z.number().int().positive().optional(), announcement: z.string().regex(/^battle\.(?:bossAttack|deepTide)\./), lockMs: ms, root: actionNodeSchema(atom) });
 const phase = z.strictObject({
   atHpRatio: amount.max(1), haste: positive.optional(),
   effect: z.discriminatedUnion('kind', [
@@ -162,16 +163,23 @@ const bossTreesSchema = z.strictObject({
     const attacks = new Set(tree.attacks.map((entry) => entry.id));
     const slots = new Set(tree.attacks.map((entry) => entry.legacySlot));
     const nodes = new Set<string>();
+    const additions = new Map(tree.attacks.flatMap(({ id, minRules }) => minRules === undefined ? [] : [[id, minRules]] as const));
 
-    /** 限制巢狀深度、記憶體和均勻抽選的候選型別。 */
-    function validate(current: BossTreeNode, depth: number): boolean {
+    /** 限制巢狀深度與候選型別。新版葉只可加入有舊版候選的選招表。 */
+    function validate(current: BossTreeNode, depth: number, versionedChoice = false): boolean {
       if (depth > 16 || nodes.size >= 128 || nodes.has(current.id)) return false;
       nodes.add(current.id);
-      if (current.type === 'Action' && current.kind === 'Cast') return attacks.has(current.attack);
+      if (current.type === 'Action' && current.kind === 'Cast') {
+        return attacks.has(current.attack) && (!additions.has(current.attack) || versionedChoice);
+      }
       if ('child' in current) return validate(current.child, depth + 1);
       if (!('children' in current)) return true;
-      if (current.type === 'Selector' && current.policy === 'uniformReady' &&
-          current.children.some((child) => child.type !== 'Action' || child.kind !== 'Cast')) return false;
+      if (current.type === 'Selector' && current.policy === 'uniformReady') {
+        if (current.children.some((child) => child.type !== 'Action' || child.kind !== 'Cast')) return false;
+        const hasBaseCandidate = current.children.some((child) =>
+          child.type === 'Action' && child.kind === 'Cast' && !additions.has(child.attack));
+        return current.children.every((child) => validate(child, depth + 1, hasBaseCandidate));
+      }
       return current.children.every((child) => validate(child, depth + 1));
     }
 
@@ -186,7 +194,8 @@ const bossTreesSchema = z.strictObject({
       context.addIssue({ code: 'custom', path: ['trees', index, 'attacks'], message });
     }
 
-    if (monsters.has(tree.monsterId) || attacks.size !== tree.attacks.length ||
+    if ([...additions.values()].some((minRules) => minRules <= tree.minRules) ||
+        monsters.has(tree.monsterId) || attacks.size !== tree.attacks.length ||
         slots.size !== tree.attacks.length || !validate(tree.root, 1)) {
       context.addIssue({ code: 'custom', path: ['trees', index], message: invalidTreeMessage });
     }

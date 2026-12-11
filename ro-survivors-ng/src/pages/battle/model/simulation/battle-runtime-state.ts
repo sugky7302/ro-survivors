@@ -326,7 +326,7 @@ export class BattleRuntimeState {
   /** 新局：投射物目標數＝同時瞄準的不同敵人數（原作 `Gt.fire`）。 */
   projectileTargetsRules = true;
   multiTargetRules = true;
-  bossTreeRules: false | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 = false;
+  bossTreeRules: false | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 = false;
   skillAtomsRules: false | 1 | 2 | 3 | 4 = LATEST_SKILL_ATOMS_RULES;
   stageRampRules = true;
   /** 是否執行神祇的戰鬥效果（極寒、連鎖閃電、靈魂充能）；舊續玩與舊重播為 false。 */

@@ -1,7 +1,7 @@
 import {
   bossTreeDefinition, planMonsterSplit, MONSTER_SUMMON_SPECS, MonsterTier,
   type BossProgram, type BossProgramNode, type BossTreeAction, type BossTreeCondition, type BossTreeDefinition,
-  type BossTreePhase, type MonsterSummonSpec,
+  type BossTreeNode, type BossTreePhase, type MonsterSummonSpec,
 } from '@entities/monster';
 import type { RunSnapshotV1 } from '@entities/run-session';
 import type { ExpandedStatusId } from '@entities/status-effect';
@@ -187,20 +187,34 @@ const fireTrailSprites = ['str_firehit1', 'str_firehit2', 'str_firehit3'] as con
 const groundChargeMs = 280;
 const noPhases: readonly BossTreePhase[] = [];
 
+/** 從舊版選招表移除新增葉，保留舊快照的節點索引與長度。 */
+function previousTreeRoot(node: BossTreeNode, unavailable: ReadonlySet<string>): BossTreeNode {
+  if (node.type === 'Selector' && node.policy === 'uniformReady') {
+    return { ...node, children: node.children.filter((child) =>
+      child.type !== 'Action' || child.kind !== 'Cast' || !unavailable.has(child.attack)) };
+  }
+  if ('children' in node) return { ...node, children: node.children.map((child) => previousTreeRoot(child, unavailable)) };
+  if ('child' in node) return { ...node, child: previousTreeRoot(node.child, unavailable) };
+  return node;
+}
+
 /** 按場次規則版本選用已發布的首領樹。 */
-function registeredTree(id: string, rules: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15, endless: boolean, fieldStageId?: string): RegisteredBossTree | undefined {
+function registeredTree(id: string, rules: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16, endless: boolean, fieldStageId?: string): RegisteredBossTree | undefined {
   if (!rules || endless) return undefined;
-  const cached = registeredTrees.get(id);
-  const definition = cached?.definition ?? bossTreeDefinition(id);
+  const definition = bossTreeDefinition(id);
   if (!definition || rules < definition.minRules ||
       (definition.fieldStageId !== undefined && definition.fieldStageId !== fieldStageId)) return undefined;
+  const unavailable = definition.attacks.filter(({ minRules }) => minRules !== undefined && rules < minRules);
+  const key = unavailable.length ? `${id}:${unavailable.length}` : id;
+  const cached = registeredTrees.get(key);
   if (cached) return cached;
+  const root = unavailable.length ? previousTreeRoot(definition.root, new Set(unavailable.map(({ id }) => id))) : definition.root;
   const tree = {
-    definition, tree: new BossTree(definition.root), selector: compileLegacySelector(definition.root),
+    definition, tree: new BossTree(root), selector: compileLegacySelector(root),
     programs: new Map(definition.attacks.map((program) => [program.id, program])),
     summon: MONSTER_SUMMON_SPECS.find(({ bossId }) => bossId === id),
   };
-  registeredTrees.set(id, tree);
+  registeredTrees.set(key, tree);
   return tree;
 }
 
@@ -363,7 +377,7 @@ export class BossAttackController {
   private rng = createMulberry32(0);
   private nextWarning = 1;
   private nextHandle = 1;
-  private treeRules: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 = 0;
+  private treeRules: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 = 0;
   private treeFrame?: TreeFrame;
   private readonly readyTreeAttacks = new Uint8Array(16);
   private readonly treeHost: BossTreeHost;
@@ -396,14 +410,14 @@ export class BossAttackController {
   private inkVision?: { readonly source: RuntimeMonster; readonly until: number };
 
   /** 開始新局；省略版本時用原控制器。 */
-  reset(seed: number, rules: boolean | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 = false): void {
+  reset(seed: number, rules: boolean | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 = false): void {
     this.brains = new WeakMap();
     this.resumedThrones = new WeakMap();
     this.seed = seed;
     this.rng = createMulberry32(seed ^ 0xb055a77a);
     this.nextWarning = 1;
     this.nextHandle = 1;
-    this.treeRules = rules === true ? 15 : rules || 0;
+    this.treeRules = rules === true ? 16 : rules || 0;
     this.treeFrame = undefined;
     this.geffen = new GeffenEncounter(sweepDash);
     this.groupReadyAt.clear();
@@ -2440,12 +2454,12 @@ export class BossAttackController {
     monster: RuntimeMonster, now: number, allowSummons: boolean, endless: boolean, allowFieldOnlyAttacks: boolean, tier3 = false,
     fieldStageId?: string,
   ): Brain {
-    const catalog = bossAttackDefinitions(monster.defId, tier3);
+    const registered = registeredTree(monster.defId, this.treeRules, endless, fieldStageId);
+    const catalog = bossAttackDefinitions(monster.defId, tier3, registered ? this.treeRules : 0);
     const attacks = catalog.filter((attack) =>
       (allowSummons || !attack.summon) && (allowFieldOnlyAttacks || !attack.fieldOnly)
       && (!attack.fieldStageId || attack.fieldStageId === fieldStageId));
     const born = Math.min(now, monster.bornAtSec * 1000);
-    const registered = registeredTree(monster.defId, this.treeRules, endless, fieldStageId);
     const tree = registered && this.createTreeBinding(registered, catalog, attacks, born);
     if (tree && attacks.some((attack) => attack.tier3)) tree.geffenTier3 = true;
     return {

@@ -151,17 +151,9 @@ export function startGoblinEncounterAtom(
       }
       break;
     }
-    case 't3Chain': {
-      context.face(target);
-      context.pose(now);
-      const points = [target];
-      for (let i = 1; i < 4; i++) points.push(offset(points[i - 1]!, rng() * turn, 260));
-      for (const [i, point] of points.entries()) {
-        warn(circle(point, 95), i * 350, 1200, 0, 'koboldT3', false, { kind: 'shaman', point, radius: 95, first: i === 0 }, 0.3);
-        if (i > 0) warn(goblinSegment(points[i - 1]!, point, 54), i * 350, 1200, 0, 'koboldT3Line', false, undefined, 0.3);
-      }
+    case 't3Chain':
+      startShamanChain(context, 4);
       break;
-    }
     case 't3Guard': {
       const base = Math.PI / 4 + (rng() - 0.5) * 0.5;
       context.face(target);
@@ -175,6 +167,25 @@ export function startGoblinEncounterAtom(
           { kind: 'guards', center: { x: area.x, y: area.y }, radius: 110, first: i % 2 === 0 }, 0.3);
       }
       break;
+    }
+  }
+}
+
+/** 依施放時的目標登記落雷圓區及相連直線。落雷不會重新瞄準。 */
+export function startShamanChain(context: BossAtomHost, count: number): void {
+  const { now, handle, target, rng } = context;
+  context.face(target);
+  context.pose(now);
+  const points = [target];
+  for (let i = 1; i < count; i++) points.push(offset(points[i - 1]!, rng() * turn, 260));
+  for (const [i, point] of points.entries()) {
+    const at = now + i * 350;
+    context.enqueue({ type: 'warn', at, handle, area: circle(point, 95), windupMs: 1200,
+      multiplier: 0, fx: 'koboldT3', pose: false,
+      goblinCue: { kind: 'shaman', point, radius: 95, first: i === 0 }, trueDamage: 0.3 });
+    if (i > 0) {
+      context.enqueue({ type: 'warn', at, handle, area: goblinSegment(points[i - 1]!, point, 54), windupMs: 1200,
+        multiplier: 0, fx: 'koboldT3Line', pose: false, trueDamage: 0.3 });
     }
   }
 }

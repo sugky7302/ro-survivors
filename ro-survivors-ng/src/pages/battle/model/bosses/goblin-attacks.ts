@@ -391,18 +391,23 @@ export const goblinCharge: Factory = (cast) => {
   return 2200;
 };
 
-export const lightningChain: Factory = (cast) => {
-  const aim = cast.aim();
-  cast.face(aim);
-  cast.attack();
-  const points = [aim];
-  for (let index = 1; index < 4; index++) points.push(offset(points[index - 1], cast.rng() * TAU, 260));
-  points.forEach((point, index) => cast.at(index * 350, () => {
-    cast.warn(circle(point, 95), 1200, TRUE_DAMAGE, { tint: 'tier3' }, () => goblinShamanImpact(cast, point, 95, index === 0));
-    if (index > 0) cast.warn(goblinSegment(points[index - 1], point, 54), 1200, TRUE_DAMAGE, { tint: 'tier3', areaFx: 'shaman_line' });
-  }));
-  return 2900;
-};
+/** 依鎖定位置排程連鎖落雷。各段共用首領的真實傷害冷卻。 */
+export function chainLightning(count: number): Factory {
+  return (cast) => {
+    const aim = cast.aim();
+    cast.face(aim);
+    cast.attack();
+    const points = [aim];
+    for (let index = 1; index < count; index++) points.push(offset(points[index - 1], cast.rng() * TAU, 260));
+    points.forEach((point, index) => cast.at(index * 350, () => {
+      cast.warn(circle(point, 95), 1200, TRUE_DAMAGE, { tint: 'tier3' }, () => goblinShamanImpact(cast, point, 95, index === 0));
+      if (index > 0) cast.warn(goblinSegment(points[index - 1], point, 54), 1200, TRUE_DAMAGE, { tint: 'tier3', areaFx: 'shaman_line' });
+    }));
+    return 1200 + count * 350 + 300;
+  };
+}
+
+export const lightningChain = chainLightning(4);
 
 export const royalGuard: Factory = (cast) => {
   const aim = cast.aim();

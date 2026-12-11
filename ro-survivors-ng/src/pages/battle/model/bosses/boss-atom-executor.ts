@@ -9,7 +9,7 @@ import { startDeepTideAtom } from './deep-tide-atoms';
 import { tentacleImpact } from './catalog';
 import { startFestivalEncounterAtom } from './festival-encounter-atoms';
 import { festivalWoodImpact } from './festival-encounter-runtime';
-import { startGoblinEncounterAtom } from './goblin-encounter-atoms';
+import { startGoblinEncounterAtom, startShamanChain } from './goblin-encounter-atoms';
 import { startInkEncounterAtom } from './ink-encounter-atoms';
 import { startKoboldEncounterAtom } from './kobold-encounter-atoms';
 import { startLakeEncounterAtom } from './lake-encounter-atoms';
@@ -153,6 +153,9 @@ export function startBossAtom(atom: BossAtom, context: BossAtomHost): boolean {
       return true;
     case 'DeepTide':
       startDeepTideAtom(atom, context);
+      return true;
+    case 'ShamanChain':
+      startShamanChain(context, atom.count);
       return true;
     case 'GoblinEncounter':
       startGoblinEncounterAtom(atom, context);

@@ -12,8 +12,10 @@ import type { MonsterDef } from './monsters.schema';
 /** 頭目召喚／分裂技能定義（對應 main `K(name, cd, range, Vt(minionId, count))`） */
 export interface MonsterSummonSpec {
   readonly bossId: string;
+  /** 省略時屬於既有首領調度。 */
+  readonly minRules?: number;
   readonly fieldStageId?: string;
-  /** 原作西班牙文技能名 key */
+  /** 舊招式名稱或語系鍵。 */
   readonly skillNameKey: string;
   readonly minionId: string;
   readonly count: number;
@@ -88,6 +90,10 @@ export const MONSTER_SUMMON_SPECS: readonly MonsterSummonSpec[] = [
   { bossId: 'goblin_king', skillNameKey: '¡A mí, arqueros!', minionId: 'goblin_archer', count: 4, cooldownSec: 20, range: 700, ringRadius: MONSTER_SUMMON_RING_RADIUS, castLockSec: MONSTER_SUMMON_CAST_LOCK_SEC },
   // 原作 main @402105。金字塔的替換規則在召喚時依關卡套用。
   { bossId: 'osiris', fieldStageId: 'pyramid', skillNameKey: '¡Levantaos, momias!', minionId: 'zombie', count: 4, cooldownSec: 18, range: 700, ringRadius: MONSTER_SUMMON_RING_RADIUS, castLockSec: MONSTER_SUMMON_CAST_LOCK_SEC },
+  { bossId: 'orc_hero', minRules: 16, skillNameKey: 'battle.bossAttack.summonOrcWarriors', minionId: 'orc_warrior', count: 4,
+    cooldownSec: 18, range: 700, ringRadius: MONSTER_SUMMON_RING_RADIUS, castLockSec: MONSTER_SUMMON_CAST_LOCK_SEC },
+  { bossId: 'baphomet', minRules: 16, skillNameKey: 'battle.bossAttack.summonBaphometJuniors', minionId: 'baphomet_jr', count: 3,
+    cooldownSec: 18, range: 700, ringRadius: MONSTER_SUMMON_RING_RADIUS, castLockSec: MONSTER_SUMMON_CAST_LOCK_SEC },
 ];
 
 /** 卵類怪物孵化表（soul_linker @2386721） */
