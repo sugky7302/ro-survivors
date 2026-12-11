@@ -19,7 +19,7 @@ import {
 } from '@entities/stage';
 
 import { STORY_MAPS } from '../story/story-data';
-import { THRONE_CENTER, THRONE_PERCH, THRONE_RADIUS } from '../bosses/goblin-throne';
+import { THRONE_CENTER, THRONE_PERCH, THRONE_RADIUS } from '../boss-runtime/goblin-throne';
 import { FESTIVAL_RARE_BOSS, festivalRitualEvents, type FestivalRare } from './festival-rare';
 import { connectedWalkablePoints, hasWalkableLine, nearestWalkablePoint, sweepGroundMotion } from '../nearest-walkable';
 import type { MonsterChaseNavigation } from './monster-chase-navigation';

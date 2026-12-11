@@ -17,7 +17,7 @@ import {
   buildSummaryLootItems,
   resolveBattleAreaName,
 } from './battle-view-builders';
-import { RUN_ITEM_SPECS } from './battle-tables';
+import { RUN_ITEM_SPECS } from '@widgets/battle-arena';
 import { DemoBarComponent } from '../ui/demo-bar.component';
 
 const MOCK_MANIFEST: AssetManifest = {

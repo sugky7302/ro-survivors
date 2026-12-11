@@ -131,8 +131,8 @@ test('全職業升級選卡使用存在的技能圖示，並修復續玩手牌�
   const manifest = JSON.parse(fs.readFileSync(path.join(assetRoot, 'manifest.json'), 'utf8'));
   const { getFirstJobs, getSecondJobs, getStartSkill } = load('src/entities/job/index.ts');
   const { ACTIVE_SKILL_SPECS, PASSIVE_SKILL_SPECS, getJobSkillPool } = load('src/entities/skill/index.ts');
-  const { rollLevelUpChoices } = load('src/pages/battle/model/progression/picker-system.ts');
-  const { createRuntimeSkillSlot } = load('src/pages/battle/model/skills/skill-executor.ts');
+  const { rollLevelUpChoices } = load('src/widgets/battle-arena/model/progression/picker-system.ts');
+  const { createRuntimeSkillSlot } = load('src/widgets/battle-arena/model/skills/skill-executor.ts');
   const { resolvePickerCardIcon } = load('src/pages/battle/model/progression/picker-view.rules.ts');
   const jobs = getFirstJobs().flatMap((job) => [job, ...getSecondJobs(job.id)]);
   const swordsman = 'swordsman';

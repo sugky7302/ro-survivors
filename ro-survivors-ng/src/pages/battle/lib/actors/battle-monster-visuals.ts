@@ -2,9 +2,15 @@ import * as THREE from 'three';
 import { getMonster, MonsterTier } from '@entities/monster';
 import { PaperdollAnimationClock, loadSpriteAsset, paperdollDirection, resolveManifestSpritePath, type AssetManifest, type SpriteAsset } from '@shared/lib/assets';
 import { BILLBOARD_SCALE, SpriteBillboard, createSpriteAtlasTexture, spriteFrameRect, type SpriteFrameRect } from '@shared/lib/world-renderer';
-import { BattlePhase, type BattleEvent, type BattleMonsterState, type BattleState } from '../../model/battle-state';
-import { PYRAMID_BOSS_IMPACT_SPRITE } from '../../model/bosses/pyramid-attacks';
-import { MONSTER_ATTACK_ANIMATION_MS, MONSTER_HURT_ANIMATION_MS } from '../../model/spawning/wave-spawner';
+import {
+  type BattleEvent,
+  type BattleMonsterState,
+  BattlePhase,
+  type BattleState,
+  MONSTER_ATTACK_ANIMATION_MS,
+  MONSTER_HURT_ANIMATION_MS,
+  PYRAMID_BOSS_IMPACT_SPRITE,
+} from '@widgets/battle-arena';
 import type { BattleSpriteBatches } from '../battle-sprite-batches';
 import type { BattleHitFeedback, MonsterImpactPose } from '../hit-feedback/battle-hit-feedback';
 import { monsterFlashUniform } from '../hit-feedback/battle-hit-sparks';

@@ -12,13 +12,6 @@ export function nextBattleSpeed(speed: DifficultyPace): DifficultyPace {
   return DIFFICULTY_PACE_OPTIONS[index] ?? 1;
 }
 
-/** 倍速只增加固定步的次數。步進回傳 false 時立即等待下一輪。 */
-export function runBattleSteps(steps: number, step: () => boolean): void {
-  for (let i = 0; i < steps; i++) {
-    if (!step()) return;
-  }
-}
-
 /** 讀取原作的跨局掉落展示設定。儲存空間不可用時預設關閉。 */
 export function readCompactDrops(storage: StoragePort): boolean {
   try {

@@ -9,7 +9,7 @@ import { decodeRunSnapshot, encodeRunSnapshot } from '@entities/run-session';
 import { evaluateStageUnlockById, getStageById, getStageEncounters } from '@entities/stage';
 import { createBattleSimulator } from './simulation/battle-simulator';
 import type { BattleInitConfig, BattleSimulator } from './battle-state';
-import { isInsideBossArea } from './bosses/geometry';
+import { isInsideBossArea } from './boss-runtime/geometry';
 import { resolveStageScript } from './spawning/wave-spawner';
 
 const stageId = 'deep_tide_rift';

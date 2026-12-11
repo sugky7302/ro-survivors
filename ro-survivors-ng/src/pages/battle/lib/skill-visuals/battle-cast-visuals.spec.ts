@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 
 import type { AssetManifest } from '@shared/lib/assets';
-import { createRuntimeSkillSlot, toPublicSkillSlot } from '../../model/skills/skill-executor';
+import { createRuntimeSkillSlot, toPublicSkillSlot } from '@widgets/battle-arena';
 import { BattleCastVisuals } from './battle-cast-visuals';
 
 const manifest = {

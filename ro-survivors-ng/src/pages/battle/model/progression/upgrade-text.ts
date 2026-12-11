@@ -1,6 +1,6 @@
 import type { SkillCountUnit } from '@entities/skill';
 import type { TranslationArgs, Translator } from '@shared/lib/i18n';
-import type { BattleSkillModDelta, BattleSkillUpgradeEntry } from '../battle-state';
+import type { BattleSkillModDelta, BattleSkillUpgradeEntry } from '@widgets/battle-arena';
 
 const percentEffects = new Set([
   'dmg', 'area', 'reach', 'pierce', 'projSpeed', 'orbitSpeed', 'moveSpeed', 'duration', 'splash', 'cone',

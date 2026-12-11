@@ -137,7 +137,7 @@
   },
   {
     "id": "battle.monsterGear",
-    "source": "src/pages/battle/data/battle-tables.data.json",
+    "source": "src/widgets/battle-arena/data/battle-tables.data.json",
     "field": "gearDrops",
     "mode": "numbers",
     "count": 554,
@@ -145,7 +145,7 @@
   },
   {
     "id": "battle.runItemSpecs",
-    "source": "src/pages/battle/data/battle-tables.data.json",
+    "source": "src/widgets/battle-arena/data/battle-tables.data.json",
     "field": "runItems",
     "mode": "numbers",
     "count": 219,
@@ -153,7 +153,7 @@
   },
   {
     "id": "battle.talentEffects",
-    "source": "src/pages/battle/data/talent-effects.data.json",
+    "source": "src/widgets/battle-arena/data/talent-effects.data.json",
     "field": "details",
     "mode": "numbers",
     "count": 1202,
@@ -473,7 +473,7 @@
   },
   {
     "id": "battle.monsterCards",
-    "source": "src/pages/battle/data/battle-tables.data.json",
+    "source": "src/widgets/battle-arena/data/battle-tables.data.json",
     "field": "cardDrops",
     "mode": "values",
     "count": 129,
@@ -481,7 +481,7 @@
   },
   {
     "id": "battle.fin.auto.hooks",
-    "source": "src/pages/battle/data/talent-effects.data.json",
+    "source": "src/widgets/battle-arena/data/talent-effects.data.json",
     "field": "finAutoHooks",
     "mode": "values",
     "count": 18,
@@ -489,7 +489,7 @@
   },
   {
     "id": "battle.fin.field.hooks",
-    "source": "src/pages/battle/data/talent-effects.data.json",
+    "source": "src/widgets/battle-arena/data/talent-effects.data.json",
     "field": "finFieldHooks",
     "mode": "values",
     "count": 9,
@@ -497,7 +497,7 @@
   },
   {
     "id": "battle.fin.chain.skills",
-    "source": "src/pages/battle/data/talent-effects.data.json",
+    "source": "src/widgets/battle-arena/data/talent-effects.data.json",
     "field": "finChainSkills",
     "mode": "values",
     "count": 11,
@@ -505,7 +505,7 @@
   },
   {
     "id": "battle.fin.execute.hooks",
-    "source": "src/pages/battle/data/talent-effects.data.json",
+    "source": "src/widgets/battle-arena/data/talent-effects.data.json",
     "field": "finExecuteHooks",
     "mode": "values",
     "count": 5,
@@ -513,7 +513,7 @@
   },
   {
     "id": "battle.fin.refresh.skills",
-    "source": "src/pages/battle/data/talent-effects.data.json",
+    "source": "src/widgets/battle-arena/data/talent-effects.data.json",
     "field": "finRefreshSkills",
     "mode": "values",
     "count": 4,
@@ -521,7 +521,7 @@
   },
   {
     "id": "battle.fin.leech.hooks",
-    "source": "src/pages/battle/data/talent-effects.data.json",
+    "source": "src/widgets/battle-arena/data/talent-effects.data.json",
     "field": "finLeechHooks",
     "mode": "values",
     "count": 5,
@@ -529,7 +529,7 @@
   },
   {
     "id": "battle.fin.empower.hooks",
-    "source": "src/pages/battle/data/talent-effects.data.json",
+    "source": "src/widgets/battle-arena/data/talent-effects.data.json",
     "field": "finEmpowerHooks",
     "mode": "values",
     "count": 6,
@@ -537,7 +537,7 @@
   },
   {
     "id": "battle.step.cast.buff.hooks",
-    "source": "src/pages/battle/data/talent-effects.data.json",
+    "source": "src/widgets/battle-arena/data/talent-effects.data.json",
     "field": "stepCastBuffHooks",
     "mode": "values",
     "count": 50,
@@ -545,7 +545,7 @@
   },
   {
     "id": "battle.all.bundle.talent.ext.keys",
-    "source": "src/pages/battle/data/talent-effects.data.json",
+    "source": "src/widgets/battle-arena/data/talent-effects.data.json",
     "field": "allBundleTalentExtKeys",
     "mode": "values",
     "count": 221,

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { buildGearEffectBadges } from './gear-effect-hud';
-import { createGearEffectState } from './gear-effect-state';
+import { createGearEffectState } from '@widgets/battle-arena';
 
 describe('裝備效果 HUD 徽章', () => {
   it('沒有狀態或沒有裝備效果時不顯示', () => {

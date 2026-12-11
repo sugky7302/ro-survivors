@@ -1,8 +1,10 @@
 import * as THREE from 'three';
 import { DEFAULT_PREFERENCES, type PlayerPreferences } from '@entities/player-settings';
 import { applyOrbitWheelZoom, applyOrbitZoomFactor, orbitYawDrag, stepOrbitCamera, ORBIT_CAMERA } from '@shared/lib/orbit-camera';
-import type { BattleEvent } from '../../model/battle-state';
-import type { CastleCamera } from '../../model/story/castle-elite-fight';
+import {
+  type BattleEvent,
+  type CastleCamera,
+} from '@widgets/battle-arena';
 import type { ProjectedDamageNumber } from '../damage-numbers/battle-damage-numbers';
 import { criticalMonsterHitTier } from '../hit-feedback/battle-hit-feedback';
 

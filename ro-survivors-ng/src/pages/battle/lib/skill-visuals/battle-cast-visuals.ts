@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 import { resolveManifestFxTextureUrl, type AssetManifest } from '@shared/lib/assets';
-import type { BattleCastVisual, BattleSkillSlotState } from '../../model/battle-state';
+import type { BattleCastVisual, BattleSkillSlotState } from '@widgets/battle-arena';
 import { castingProgress } from './battle-cast-bars';
 
 const GROW_MS = 200;

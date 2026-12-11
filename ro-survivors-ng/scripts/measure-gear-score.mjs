@@ -102,9 +102,9 @@ async function loadRules() {
   return {
     item: load('src/entities/item/index.ts'),
     stage: load('src/entities/stage/index.ts'),
-    gear: load('src/pages/battle/model/loot/loot-system.ts'),
+    gear: load('src/widgets/battle-arena/model/loot/loot-system.ts'),
     forge: load('src/entities/item/model/forge.data.ts'),
-    random: load('src/pages/battle/model/deterministic-rng.ts'),
+    random: load('src/widgets/battle-arena/model/deterministic-rng.ts'),
     equipment: load('src/widgets/character-panel/model/character-panel.rules.ts'),
   };
 }

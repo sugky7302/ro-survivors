@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-import type { BattleBossAttackTelegraph } from '../../model/battle-state';
+import type { BattleBossAttackTelegraph } from '@widgets/battle-arena';
 
 const SHAPE = { circle: 0, cone: 1, line: 2, ring: 3 } as const;
 const TINT = { poison: 0x73d24d, safe: 0x77ef86, shadow: 0x703b8c, tier3: 0xad61ff, deepTide: 0xe8422b } as const;

@@ -26,7 +26,7 @@
 
 ### 3.1 一般掉落
 
-維持舊制品質欄數。普通 0 條，優秀 1 條主屬性，稀有 1 條主屬性及 1 條功能詞綴，史詩以上 2 條主屬性及 2 條功能詞綴。傳說與聖物另附既有普攻效果。表中第 3、4 欄沿用原來的抽取位置，兩欄均依部位決定候選。 [欄數與詞綴表](../../ro-survivors-ng/src/entities/item/data/rarity.data.json) · [一般掉落](../../ro-survivors-ng/src/pages/battle/model/loot/loot-system.ts)
+維持舊制品質欄數。普通 0 條，優秀 1 條主屬性，稀有 1 條主屬性及 1 條功能詞綴，史詩以上 2 條主屬性及 2 條功能詞綴。傳說與聖物另附既有普攻效果。表中第 3、4 欄沿用原來的抽取位置，兩欄均依部位決定候選。 [欄數與詞綴表](../../ro-survivors-ng/src/entities/item/data/rarity.data.json) · [一般掉落](../../ro-survivors-ng/src/widgets/battle-arena/model/loot/loot-system.ts)
 
 STR、AGI、VIT、INT、DEX、LUK 在每個部位都是主屬性候選。表內偏重項各為權重 2，其餘各為 1。武器依現有武器類型分偏重項。法杖與書沿用 `MAGIC_WEAPON_TYPES`，偏 INT、DEX。弓、手槍、步槍、霰彈槍、手裏劍、樂器及鞭偏 DEX、AGI。其他武器和缺少類型的底材偏 STR、AGI。類型取自底材，篩選不讀目前角色或撿取者。可在帳號內把裝備交給其他角色。
 
@@ -89,7 +89,7 @@ STR、AGI、VIT、INT、DEX、LUK 在每個部位都是主屬性候選。表內�
 
 ## 4. 數值與裝備分數（GS）
 
-程式已有 `critMult` 戰鬥欄位、稀有隱性 `critDmg` 與顯示 key `equipment.affix.critMult`。一般裝備副屬性表目前只有 `crit → critChance`。新增明確的隨機詞綴 stat `critDmg → critMult`，可與同名隱性效果識別共用名稱，並維持來源區別。`+6` 百分點保存為 `0.06`，對既有暴擊倍率做加法。例如 1.60 變 1.66，暴擊率不變。既有暴擊溢出公式使用累加後倍率。 [目前副屬性表](../../ro-survivors-ng/src/entities/item/data/rarity.data.json) · [戰鬥屬性](../../ro-survivors-ng/src/pages/battle/model/player/player-init.ts) · [顯示](../../ro-survivors-ng/src/entities/item/model/gear-affix-lines.ts)
+程式已有 `critMult` 戰鬥欄位、稀有隱性 `critDmg` 與顯示 key `equipment.affix.critMult`。一般裝備副屬性表目前只有 `crit → critChance`。新增明確的隨機詞綴 stat `critDmg → critMult`，可與同名隱性效果識別共用名稱，並維持來源區別。`+6` 百分點保存為 `0.06`，對既有暴擊倍率做加法。例如 1.60 變 1.66，暴擊率不變。既有暴擊溢出公式使用累加後倍率。 [目前副屬性表](../../ro-survivors-ng/src/entities/item/data/rarity.data.json) · [戰鬥屬性](../../ro-survivors-ng/src/widgets/battle-arena/model/player/player-init.ts) · [顯示](../../ro-survivors-ng/src/entities/item/model/gear-affix-lines.ts)
 
 | 效果 | 一般裝備 T1／T2／T3 的 +0 基準 | 方案 C 數值層級 I／II／III／IV |
 | --- | --- | --- |
@@ -112,7 +112,7 @@ GS 使用已存在的 `critMult` 權重 50。+6 百分點對單件未四捨五�
 
 | 路徑 | `69bc0dc7` 的行為 | 分部位實作落點 |
 | --- | --- | --- |
-| 怪物、Mini、MVP、關卡與塔掉落 | 先決定底材及品質。`collectPickup` 撿取裝備時才呼叫 `rollDroppedGearInstance`。一般掉落取 `rarity.data.json` 的主屬性及兩個共用池。`getOffensiveAffixPool` 對護甲或合格武器加入貫穿。T3 品質擲骰屬上游步驟。 | `rollDroppedGearInstance` 依開局規則選舊池或部位池。保留掉率、品質及卡片孔規則。 [掉落產生](../../ro-survivors-ng/src/pages/battle/model/loot/loot-system.ts) · [撿取與保存](../../ro-survivors-ng/src/pages/battle/model/simulation/battle-pickup-collection.ts#L183) |
+| 怪物、Mini、MVP、關卡與塔掉落 | 先決定底材及品質。`collectPickup` 撿取裝備時才呼叫 `rollDroppedGearInstance`。一般掉落取 `rarity.data.json` 的主屬性及兩個共用池。`getOffensiveAffixPool` 對護甲或合格武器加入貫穿。T3 品質擲骰屬上游步驟。 | `rollDroppedGearInstance` 依開局規則選舊池或部位池。保留掉率、品質及卡片孔規則。 [掉落產生](../../ro-survivors-ng/src/widgets/battle-arena/model/loot/loot-system.ts) · [撿取與保存](../../ro-survivors-ng/src/widgets/battle-arena/model/simulation/battle-pickup-collection.ts#L183) |
 | 方案 C 圓盾試行掉落 | `rollDroppedGearInstance` 先呼叫 `rollForgePilot`。試行資料指定 `2104`。`rollChoices` 目前讀共同基礎池與盾牌特殊池，`materializeForge` 另外生成固定詞綴。 | 把底材 ID 與規則版本傳至固定與隨機詞綴處理。通過試行開關與資格才走方案 C。 [試行資料](../../ro-survivors-ng/src/entities/item/data/forge-tables.data.json) · [試行產生器](../../ro-survivors-ng/src/entities/item/model/forge.rules.ts) |
 | 舊制精煉 | `performLocalRefine` 的鐵匠流程結算成功、失敗與既有詞綴乘數。舊制跨等級無新增詞綴。 | 沿用原精煉行為。既有隨機詞綴照所屬版本解讀。 [精煉規則](../../ro-survivors-ng/src/entities/item/model/refine.rules.ts) · [鐵匠入口](../../ro-survivors-ng/src/widgets/blacksmith/model/blacksmith.rules.ts) |
 | 方案 C 精煉跨門檻 | `attemptForge` 跨品質時以 `forgeChoices` 保存三候選。`selectForgeAffix` 選已存候選。轉換時若尚有空欄，會再產生下一欄候選。 | 依該件規則及部位產生。品質提升只改原有效果的數值層級。已保存的候選沿用原始規則。 [精煉與選詞](../../ro-survivors-ng/src/entities/item/model/forge.rules.ts) |
@@ -122,7 +122,7 @@ GS 使用已存在的 `critMult` 權重 50。+6 百分點對單件未四捨五�
 | 道具商、鐵匠材料、珠寶匠、活動 | 道具商購買礦石並出售庫存。珠寶匠鑲嵌、拆卸或處理既有鑲嵌物。節慶及特殊副本有材料、外觀與卡片來源。這些入口沒有裝備隨機詞綴產生器。 | 這些入口維持既有獎品與交易。將來若販售或贈送帶隨機詞綴的裝備，送到版本化產生器。 [道具商](../../ro-survivors-ng/src/features/npc-shop/model/shop.ts) · [珠寶匠](../../ro-survivors-ng/src/widgets/jeweler/ui/jeweler-dialog.component.ts) · [節慶](../../ro-survivors-ng/src/widgets/festival/model/festival.rules.ts) · [特殊副本](../../ro-survivors-ng/src/widgets/special-dungeons/model/special-dungeons.rules.ts) |
 | 劇情與試煉獎勵 | `storyPayout` 建立指定武器或城堡徽章。`promotionTrialGear` 給指定第 2 階普通練習底材。`RunProgress` 把它們轉成倉庫格式。來源只給底材、階級、品質或已保存的詞綴。 | 保持固定獎勵內容與一次性旗標。另以第 3.2 節檢查底材固定效果。使用新規則的來源隨獎勵保存版本。 [故事獎勵](../../ro-survivors-ng/src/features/run-progress/model/story-rewards.ts) · [試煉](../../ro-survivors-ng/src/features/run-progress/model/promotion-trial.ts) · [結算](../../ro-survivors-ng/src/features/run-progress/model/run-progress.ts) |
 | 戰利品結算、讀檔修補與匯出 | `RunProgress` 將已有詞綴寫入帳號。另有 `settleRunLoot` 純轉換。倉庫載入會把已存零值修補為規格下限。`forge-projection.rules.ts` 的共用池只用於原作 v1 形狀轉換。 | 結算只傳遞已決定的詞綴及版本。零值修補按來源版本，合規篩選不可拿來刪舊裝備效果。原作 v1 保留獨立投影表。 [舊轉換入口](../../ro-survivors-ng/src/features/settle-run/model/settle-run.ts) · [零值修補](../../ro-survivors-ng/src/entities/item/model/gear-affix-repair.rules.ts) · [相容投影](../../ro-survivors-ng/src/entities/item/model/forge-projection.rules.ts) |
-| 開發者測試道具 | 戰鬥作弊 `item` 指令直接建立普通底材，沒有隨機詞綴。作弊進度另分流。 | 測試詞綴則明確指定產品產生器及版本，結算依原規則排除作弊。 [戰鬥測試指令](../../ro-survivors-ng/src/pages/battle/model/simulation/battle-test-actions.ts#L64) |
+| 開發者測試道具 | 戰鬥作弊 `item` 指令直接建立普通底材，沒有隨機詞綴。作弊進度另分流。 | 測試詞綴則明確指定產品產生器及版本，結算依原規則排除作弊。 [戰鬥測試指令](../../ro-survivors-ng/src/widgets/battle-arena/model/simulation/battle-test-actions.ts#L64) |
 
 品質各管欄數，部位各管候選，來源各管是否生成詞綴。建議資料使用 `entities/item` 的 JSON、Zod 與單一公開查詢入口。戰鬥、鐵匠與轉換只傳現有底材 ID、有效品質、來源版本和 RNG。預覽與正式寫入共用規則。存取和扣款保留在原入口。
 
@@ -144,7 +144,7 @@ GS 使用已存在的 `critMult` 權重 50。+6 百分點對單件未四捨五�
 
 在新局把 `affixPoolRules: 2` 鎖入戰鬥設定，並保存進 `RunSnapshotV1` 與無盡之塔本機重播。處理比照 `earlyExpRules`、`meatPickupRules`。值 1 或缺欄的續玩和重播各自使用當時的掉落演算法，保留原候選順序與 RNG 呼叫次數。已拾取的 `runLoot` 以原資料讀回。未拾取的地面裝備在原局版本下產生詞綴。新版重播按錄製版本和種子執行。新版續玩及重播以 `affixLoadout` 保存入場實例、穿戴參照、孔位和選用的符文之語。`build.equippedItemIds` 繼續提供底材摘要。舊重播保留現有配裝讀取方式，無法從過去未保存的裝備 ID 還原詞綴。 [續玩格式](../../ro-survivors-ng/src/entities/run-session/model/run-snapshot.ts) · [重播讀取](../../ro-survivors-ng/src/entities/tower/model/local-replay.ts) · [戰鬥版本接線](../../ro-survivors-ng/src/pages/battle/ui/battle.page.ts)
 
-新規則把候選順序、過濾、擲值次數與 RNG 來源固定在版本內。未知新版旗標不可默默當成舊規則播放，應提示需要相容版本。即使裝備詞綴對當前局傷害無影響，撿取時多擲一次仍可能改變同局後續的掉落或技能事件。版本測試要比較拾取物、後續 RNG 事件與結算序列。未來改候選順序或權重時，保存原版本供既有局使用。 [發放掉落與隨機數](../../ro-survivors-ng/src/pages/battle/model/simulation/battle-pickup-collection.ts#L26)
+新規則把候選順序、過濾、擲值次數與 RNG 來源固定在版本內。未知新版旗標不可默默當成舊規則播放，應提示需要相容版本。即使裝備詞綴對當前局傷害無影響，撿取時多擲一次仍可能改變同局後續的掉落或技能事件。版本測試要比較拾取物、後續 RNG 事件與結算序列。未來改候選順序或權重時，保存原版本供既有局使用。 [發放掉落與隨機數](../../ro-survivors-ng/src/widgets/battle-arena/model/simulation/battle-pickup-collection.ts#L26)
 
 ### 7.3 備份相容
 

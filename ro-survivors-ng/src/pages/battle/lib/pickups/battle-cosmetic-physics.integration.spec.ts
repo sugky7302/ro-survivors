@@ -6,7 +6,7 @@ import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 import type { AssetManifest } from '@shared/lib/assets';
 
-import { createBattleSimulator } from '../../model/simulation/battle-simulator';
+import { createBattleSimulator } from '@widgets/battle-arena';
 import { BattleCosmeticPhysics } from './battle-cosmetic-physics';
 import { BattleScene } from '../scene/battle-scene';
 

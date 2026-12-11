@@ -2,9 +2,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Raycaster, Vector3 } from 'three';
 import type { Mesh, MeshBasicMaterial, WebGLRenderer } from 'three';
 import { castingProgress } from '../skill-visuals/battle-cast-bars';
-import { createRuntimeSkillSlot, toPublicSkillSlot } from '../../model/skills/skill-executor';
+import {
+  type BattleEvent,
+  type BattleMonsterState,
+  type BattleState,
+  createRuntimeSkillSlot,
+  toPublicSkillSlot,
+} from '@widgets/battle-arena';
 import type { AssetManifest, SpriteAsset } from '@shared/lib/assets';
-import type { BattleEvent, BattleMonsterState, BattleState } from '../../model/battle-state';
 import { BattleScene } from './battle-scene';
 import { shakeOffset } from './battle-camera';
 

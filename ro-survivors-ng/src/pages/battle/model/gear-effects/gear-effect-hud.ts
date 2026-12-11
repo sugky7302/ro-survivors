@@ -1,6 +1,6 @@
 import { getGearEffect } from '@entities/item';
 
-import type { GearEffectState } from './gear-effect-state';
+import type { GearEffectState } from '@widgets/battle-arena';
 
 /** HUD 顯示用的裝備效果計數。 */
 export interface GearEffectBadge {

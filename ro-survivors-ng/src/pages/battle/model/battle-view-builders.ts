@@ -47,8 +47,6 @@ import type { QualityTooltipContent } from '@shared/ui';
 import { buildGearTooltip } from '@features/inspect-gear';
 import type { DropRevealItemView } from '@widgets/drop-reveal';
 import type { SummaryDpsView, SummaryLootItemView } from '@widgets/pause-summary';
-import { QUALITY_EPIC } from './battle-constants';
-
 import {
   type BattleEvent,
   type BattleMonsterState,
@@ -56,10 +54,12 @@ import {
   BattleRunItemSlotId,
   type BattleSkillDamageEntry,
   type BattleSummary,
-} from './battle-state';
+  getActiveSkillSpec,
+  QUALITY_EPIC,
+  RUN_ITEM_SPECS,
+} from '@widgets/battle-arena';
+
 import { EXPANDED_RUN_ITEM_SPECS, chestCardCopy, chestItemIcon, runItemTooltip } from '@entities/run-item';
-import { RUN_ITEM_SPECS } from './battle-tables';
-import { getActiveSkillSpec } from './skills/skill-executor';
 
 /** 原作局內道具 6 個固定格定義（`soul_linker` `uk` / `main` `Hi`）。 */
 export interface RunItemSlotMeta {

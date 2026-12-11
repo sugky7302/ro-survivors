@@ -12,9 +12,13 @@ import { createTowerProgress, readTowerProgress, towerMaximumFloor } from '@enti
 import { readExpandedContentSetting } from '@features/settings';
 import { computeCharacterGearScore } from '@widgets/character-panel';
 import type { StoragePort } from '@shared/lib/storage';
-import type { BattleInitConfig, BattleSummary } from './battle-state';
+import {
+  type BattleInitConfig,
+  type BattleSummary,
+  STORY_MAPS,
+  type StoryId,
+} from '@widgets/battle-arena';
 import type { RunRewards } from '@features/run-progress';
-import { STORY_MAPS, type StoryId } from './story/story-data';
 
 /** 取得戰鬥設定。穿戴的裝備等待升階選詞時拒絕入場。 */
 export function battleConfig(

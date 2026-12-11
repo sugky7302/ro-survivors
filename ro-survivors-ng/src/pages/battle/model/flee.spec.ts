@@ -10,7 +10,7 @@ import { useLocaleFixtures } from '@shared/lib/i18n/testing';
 import { LOCAL_STORAGE_PORT, type StoragePort } from '@shared/lib/storage';
 
 import { recordBattleChat } from './battle-chat-log';
-import { createBattleSimulator } from './simulation/battle-simulator';
+import { createBattleSimulator } from '@widgets/battle-arena';
 
 useLocaleFixtures();
 

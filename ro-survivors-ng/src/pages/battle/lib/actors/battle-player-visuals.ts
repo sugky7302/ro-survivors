@@ -7,7 +7,7 @@ import {
   type AssetManifest, type PaperdollEquipmentAssets, type PaperdollEquipmentLook, type SpriteAsset,
 } from '@shared/lib/assets';
 import { SpriteBillboard, paperdollFrameRect, placePaperdollBillboard, placeUprightBillboard } from '@shared/lib/world-renderer';
-import type { BattleEvent, BattlePlayerState, BattleState } from '../../model/battle-state';
+import type { BattleEvent, BattlePlayerState, BattleState } from '@widgets/battle-arena';
 import { battleSpriteFrame } from '../battle-sprite-frame';
 import { hasPlayerImpact, playerImpactPose } from '../hit-feedback/player-hit-feedback';
 import { BattleFalconFlights } from './battle-falcon-flights';

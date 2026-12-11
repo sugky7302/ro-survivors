@@ -1,4 +1,18 @@
-import { withBossHp } from './testing/snapshot-fixture';
+import {
+  type BattleEvent,
+  type BattleInitConfig,
+  type BattleSimulator,
+  BossAttackController,
+  CARD_DROP_RATE_BOSS,
+  computeBattleStats,
+  createBattleSimulator,
+  createMulberry32,
+  createRuntimeMonster,
+  resolveStageScript,
+  rollMonsterDeathDrops,
+  stageBgmId,
+  withBossHp,
+} from '@widgets/battle-arena';
 import { useLocaleFixtures } from '@shared/lib/i18n/testing';
 import { localeFixtureTranslator } from '@shared/lib/i18n/testing';
 import { TestBed } from '@angular/core/testing';
@@ -14,17 +28,8 @@ import { resolveManifestMapUrl, resolveManifestSpritePath, resolveStageBannerUrl
 import { TranslateService } from '@shared/lib/i18n';
 import { LOCAL_STORAGE_PORT, type StoragePort } from '@shared/lib/storage';
 import { describe, expect, it } from 'vitest';
-import { stageBgmId } from './battle-audio';
-import { CARD_DROP_RATE_BOSS } from './battle-constants';
 import { battleConfig, battleRewards } from './battle-entry';
-import { createBattleSimulator } from './simulation/battle-simulator';
-import type { BattleEvent, BattleInitConfig, BattleSimulator } from './battle-state';
 import { buildDropRevealItemView, buildSummaryLootItems } from './battle-view-builders';
-import { BossAttackController } from './bosses/controller';
-import { createMulberry32 } from './deterministic-rng';
-import { rollMonsterDeathDrops } from './loot/loot-system';
-import { computeBattleStats } from './player/player-init';
-import { createRuntimeMonster, resolveStageScript } from './spawning/wave-spawner';
 
 /** 新局 mixPool 下可能出現的怪物聯集；沒有 mixPool 時退回所有波次池。 */
 function scriptMixPool(stageId: string): ReadonlySet<string> {

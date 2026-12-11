@@ -1,5 +1,5 @@
 import { MonsterTier } from '@entities/monster';
-import type { BattleEvent, BattleMonsterState, BattleState } from '../../model/battle-state';
+import type { BattleEvent, BattleMonsterState, BattleState } from '@widgets/battle-arena';
 
 export type MonsterHit = Extract<BattleEvent, { type: 'damage' }>;
 

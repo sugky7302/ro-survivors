@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { BattleEvent } from '../../model/battle-state';
+import type { BattleEvent } from '@widgets/battle-arena';
 import { hasPlayerImpact, playerImpactPose } from './player-hit-feedback';
 
 const IMPACT: Extract<BattleEvent, { type: 'damage' }> = {

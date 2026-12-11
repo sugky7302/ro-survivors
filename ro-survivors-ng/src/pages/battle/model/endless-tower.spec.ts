@@ -20,8 +20,10 @@ import { RunProgress } from '@features/run-progress';
 import { createBrowserStorage, LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 
 import { battleConfig, battleRewards } from './battle-entry';
-import { createBattleSimulator } from './simulation/battle-simulator';
-import type { BattleInitConfig } from './battle-state';
+import {
+  type BattleInitConfig,
+  createBattleSimulator,
+} from '@widgets/battle-arena';
 
 function createSeededRng(seed: number): () => number {
   let s = seed >>> 0;

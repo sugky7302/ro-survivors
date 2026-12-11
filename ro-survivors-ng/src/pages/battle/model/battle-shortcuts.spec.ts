@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { StoragePort } from '@shared/lib/storage';
-import { nextBattleSpeed, readCompactDrops, runBattleSteps, writeCompactDrops } from './battle-shortcuts';
+import { nextBattleSpeed, readCompactDrops, writeCompactDrops } from './battle-shortcuts';
+import { runBattleSteps } from '@widgets/battle-arena';
 
 describe('一般單機戰鬥快捷設定', () => {
   it('依序循環 1／2／3 倍速', () => {

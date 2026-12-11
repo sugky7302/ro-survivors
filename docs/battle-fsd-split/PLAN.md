@@ -103,7 +103,7 @@
 | `progression/` | `picker-system`、`picker-view.rules`、`chest-slots.rules`。選卡同時包含升級與寶箱獎勵。 |
 | `player/` | `player-init`、`talent-hooks`、`battle-pet`。 |
 
-拆分 `battle-simulator.ts` 時，先盤點各方法讀寫的狀態、RNG、事件和快照。`DefaultBattleSimulator` 保留對外介面與編排。依使用者決定，主檔與抽出的實作檔以約 500 行為目標。用模擬步順序與測試結果驗收拆分。拆分 `skill-executor.ts` 時，先處理已有明確輸入輸出的冷卻、技能修飾與升級計算，再處理具狀態的技能執行。 [模擬器](../../ro-survivors-ng/src/pages/battle/model/simulation/battle-simulator.ts) · [技能執行](../../ro-survivors-ng/src/pages/battle/model/skills/skill-executor.ts)
+拆分 `battle-simulator.ts` 時，先盤點各方法讀寫的狀態、RNG、事件和快照。`DefaultBattleSimulator` 保留對外介面與編排。依使用者決定，主檔與抽出的實作檔以約 500 行為目標。用模擬步順序與測試結果驗收拆分。拆分 `skill-executor.ts` 時，先處理已有明確輸入輸出的冷卻、技能修飾與升級計算，再處理具狀態的技能執行。 [模擬器](../../ro-survivors-ng/src/widgets/battle-arena/model/simulation/battle-simulator.ts) · [技能執行](../../ro-survivors-ng/src/widgets/battle-arena/model/skills/skill-executor.ts)
 
 ## 6. 相依與協調
 

@@ -1,6 +1,6 @@
 /**
  * 戰鬥中角色資訊視窗的顯示資料（使用者 2026-12-08）。
- * 由戰鬥頁以 `pages/battle/model/battle-stat-breakdown` 算出四欄後轉成這份 view，
+ * 由戰鬥頁以 `widgets/battle-arena/model/battle-stat-breakdown` 算出四欄後轉成這份 view，
  * widget 只負責排版與翻譯，不重算任何數值。
  */
 

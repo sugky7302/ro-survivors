@@ -14,7 +14,7 @@
 
 原作海神的 `Za` 安排逐道落雷。未發出的落雷在首領死亡時跳過。已建立的預警由 `ke` 停止傷害判定並淡出。原作邪骸浪人在 50% 切階，之後的共用冷卻係數為 0.6。月夜貓在原野用 66% 和 33% 門檻，在塔樓用 50% 門檻。對照位置為同一 bundle 中的 `strouf:[K(`、`wanderer:[{at:.5`、`moonlight:[{at:.66` 與 `aA`。 [原作 bundle](../../ro-survivors-frontend-2026-12-02/build/main-B5fPZH1M.js)
 
-現行程式會在每隻怪物的既有順序中更新首領。控制器回傳是否暫停通用移動及攻擊。首版維持這個呼叫位置與輸出。舊版的 T3 薩滿與深潮菁英特例列入相容測試。只有已登記行為樹的首領或菁英才進入樹的執行器。普通怪物維持目前的移動及攻擊流程。 [控制器](../../ro-survivors-ng/src/pages/battle/model/bosses/controller.ts) · [怪物更新](../../ro-survivors-ng/src/pages/battle/model/spawning/wave-spawner.ts)
+現行程式會在每隻怪物的既有順序中更新首領。控制器回傳是否暫停通用移動及攻擊。首版維持這個呼叫位置與輸出。舊版的 T3 薩滿與深潮菁英特例列入相容測試。只有已登記行為樹的首領或菁英才進入樹的執行器。普通怪物維持目前的移動及攻擊流程。 [控制器](../../ro-survivors-ng/src/widgets/battle-arena/model/boss-runtime/controller.ts) · [怪物更新](../../ro-survivors-ng/src/widgets/battle-arena/model/spawning/wave-spawner.ts)
 
 ## 2. 每個模擬步的順序
 
@@ -122,7 +122,7 @@ JSON 的 `effect` 使用已登記的 `legacy`、`summon`、`encounter` 或 `prog
 }
 ```
 
-登記表繫結現有的水屬扇形 `cone(240, 0.65, 900, 2, WATER_CONE)`、`fallingCircles(3, 105, 1100, 350, 230, 2, THUNDER)` 及 `coneWaves(3, 3, 620, 1500, 2)`。召喚依 `MONSTER_SUMMON_SPECS` 的原順序排在最後。回歸場景在三道落雷的第一道之後擊殺海神，再核對後兩道的預警取消與玩家生命值。 [招式表](../../ro-survivors-ng/src/pages/battle/model/bosses/catalog.ts) · [召喚表](../../ro-survivors-ng/src/entities/monster/model/monster-behaviors.ts)
+登記表繫結現有的水屬扇形 `cone(240, 0.65, 900, 2, WATER_CONE)`、`fallingCircles(3, 105, 1100, 350, 230, 2, THUNDER)` 及 `coneWaves(3, 3, 620, 1500, 2)`。召喚依 `MONSTER_SUMMON_SPECS` 的原順序排在最後。回歸場景在三道落雷的第一道之後擊殺海神，再核對後兩道的預警取消與玩家生命值。 [招式表](../../ro-survivors-ng/src/widgets/battle-arena/model/boss-runtime/catalog.ts) · [召喚表](../../ro-survivors-ng/src/entities/monster/model/monster-behaviors.ts)
 
 ### 5.2 邪骸浪人 `wanderer`｜血量切階
 
@@ -160,7 +160,7 @@ JSON 的 `effect` 使用已登記的 `legacy`、`summon`、`encounter` 或 `prog
 }
 ```
 
-五個效果依序繫結 `thousandCuts`、`wanderingShadows`、`drawSword`、`spinningCross` 及 `wanderingSpirit`。當 HP 恰為一半時立即觸發階段招式，即使一般招式仍在鎖定。第二階段的普通選招才使用 0.6 的共用冷卻係數。塔樓排除 `shadows`，並維持剩餘招式的登記順序及初始 RNG 呼叫數。 [龍之城招式](../../ro-survivors-ng/src/pages/battle/model/bosses/louyang-attacks.ts)
+五個效果依序繫結 `thousandCuts`、`wanderingShadows`、`drawSword`、`spinningCross` 及 `wanderingSpirit`。當 HP 恰為一半時立即觸發階段招式，即使一般招式仍在鎖定。第二階段的普通選招才使用 0.6 的共用冷卻係數。塔樓排除 `shadows`，並維持剩餘招式的登記順序及初始 RNG 呼叫數。 [龍之城招式](../../ro-survivors-ng/src/widgets/battle-arena/model/boss-runtime/louyang-attacks.ts)
 
 ### 5.3 月夜貓 `moonlight`｜專屬腳本與模式切階
 
@@ -212,7 +212,7 @@ JSON 的 `effect` 使用已登記的 `legacy`、`summon`、`encounter` 或 `prog
 }
 ```
 
-一般招依序繫結 `emberRain`、`shadowBlink`、三次 `shadowBlink`、`blazeCone` 及 `circle` 的現有招式。封印鐘 600 ms 後召出 `cat_o_nine_tail`，解封期從當時起算 20 秒。腳本保留可到達的安全區、封印解除、鐘聲、擊中及首領出現的順序。鐘響後施放鎖另有 1,600 ms 恢復期。更新前後均核對首領存活。快照以可解析的實體識別碼記錄守衛關聯；需要恢復時先建立實體，再繫結守衛及首領。 [月夜貓鐘](../../ro-survivors-ng/src/pages/battle/model/bosses/moon-bell.ts)
+一般招依序繫結 `emberRain`、`shadowBlink`、三次 `shadowBlink`、`blazeCone` 及 `circle` 的現有招式。封印鐘 600 ms 後召出 `cat_o_nine_tail`，解封期從當時起算 20 秒。腳本保留可到達的安全區、封印解除、鐘聲、擊中及首領出現的順序。鐘響後施放鎖另有 1,600 ms 恢復期。更新前後均核對首領存活。快照以可解析的實體識別碼記錄守衛關聯；需要恢復時先建立實體，再繫結守衛及首領。 [月夜貓鐘](../../ro-survivors-ng/src/widgets/battle-arena/model/boss-runtime/moon-bell.ts)
 
 ## 6. 第 391 批技能原子介面
 
@@ -240,7 +240,7 @@ JSON 的 `effect` 使用已登記的 `legacy`、`summon`、`encounter` 或 `prog
 
 ### 7.1 亂數及順序
 
-沿用 `createMulberry32`。相容調度器使用現有共享首領 RNG，其種子為場次種子與 `0xb055a77a` 做 XOR。每次施放依同一呼叫位置，從共享 RNG 取一次值，使用 `floor(value × 0x80000000)` 建立該招的子 RNG。既有王座等專屬派生種子維持原公式。就緒查詢、取消和繪製不另取亂數。沒有可用招式時，選招流程不抽樣。已排定的技能仍依原時序使用各自的子 RNG。遷移測試記錄抽樣次數與各子 RNG 的建立次序。 [亂數實作](../../ro-survivors-ng/src/pages/battle/model/deterministic-rng.ts)
+沿用 `createMulberry32`。相容調度器使用現有共享首領 RNG，其種子為場次種子與 `0xb055a77a` 做 XOR。每次施放依同一呼叫位置，從共享 RNG 取一次值，使用 `floor(value × 0x80000000)` 建立該招的子 RNG。既有王座等專屬派生種子維持原公式。就緒查詢、取消和繪製不另取亂數。沒有可用招式時，選招流程不抽樣。已排定的技能仍依原時序使用各自的子 RNG。遷移測試記錄抽樣次數與各子 RNG 的建立次序。 [亂數實作](../../ro-survivors-ng/src/widgets/battle-arena/model/deterministic-rng.ts)
 
 RNG 快照保存可恢復的 32 位元內部狀態。可保存種子與抽樣次數，再依 Mulberry32 的固定步進量算出狀態。還原從下一次應抽的值開始，不在載入時額外抽樣。排序鍵採精確到期時間及遞增的登記序。遇到同時間的動作，依原登記順序結算。計時及方向等數值沿用現行運算順序。跨角色候選的順序沿用模擬器的怪物登記順序。
 

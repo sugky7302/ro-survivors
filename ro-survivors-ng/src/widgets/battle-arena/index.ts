@@ -16,3 +16,136 @@ export type {
 } from './model/arena.types';
 export { createStageRegistry, stageRegistry, type StageRegistry } from './stages/registry';
 export type { StageContext, StageModule, StagePolicies, StagePorts, StageSnapshotHooks } from './stages/stage-module';
+
+// 正式頁及場景使用的戰場核心入口。
+export {
+  CRITICAL_HIT_SFX,
+  criticalHitSoundUrls,
+  GEM_PICKUP_SFX,
+  MONSTER_FUSE_SOUNDS,
+  resolveBattleBgmTrack,
+  stageBgmId,
+  ZENY_PICKUP_SFX,
+} from './model/battle-audio';
+export {
+  type BattleClickBounds,
+  canBattleClickMove,
+  computeBattleClickPath,
+  resolveBattleMoveInput,
+} from './model/battle-click-move';
+export {
+  battleChestCost,
+  CARD_DROP_RATE_BOSS,
+  castTimeSeconds,
+  DMG_UPGRADE_BY_RARITY,
+  elementalMultiplier,
+  QUALITY_EPIC,
+  RARITY_UPGRADE_MULTS,
+} from './model/battle-constants';
+export {
+  cumulativeHitSounds,
+  ELEMENT_BOLT_FLIGHT_MS,
+  LIGHTNING_STR_START_MS,
+  SOUL_STRIKE_FLIGHT_MS,
+} from './model/battle-skill-audio';
+export { formatCriticalYield, formatDoubleCastYield } from './model/battle-stat-breakdown';
+export {
+  type BattleAttackTelegraph,
+  type BattleBossArea,
+  type BattleBossAttackTelegraph,
+  type BattleBossDuel,
+  type BattleBossTrace,
+  type BattleBossTraceArea,
+  type BattleBossZone,
+  type BattleBuffState,
+  type BattleCastVisual,
+  type BattleEndlessState,
+  type BattleEvent,
+  type BattleInitConfig,
+  type BattleInput,
+  type BattleMonsterState,
+  type BattleMoonBell,
+  BattlePhase,
+  type BattlePickerChoice,
+  BattlePickerChoiceKind,
+  type BattlePickerState,
+  type BattlePickerUpgradeLine,
+  BattlePickupKind,
+  type BattlePickupState,
+  type BattlePlayerState,
+  type BattlePlayerStatusState,
+  type BattleProjectileState,
+  type BattleRunItemSlotEntry,
+  BattleRunItemSlotId,
+  type BattleSimulator,
+  type BattleSkillDamageEntry,
+  type BattleSkillModDelta,
+  type BattleSkillSlotState,
+  type BattleSkillTooltipStats,
+  type BattleSkillUpgradeEntry,
+  type BattleState,
+  type BattleSummary,
+  type BattleTestMonsterSpec,
+  type BattleZoneState,
+  type DamageNumberSeries,
+  type MonsterGroundSprite,
+  type PickerEffectPreview,
+} from './model/battle-state';
+export { RUN_ITEM_SPECS } from './model/battle-tables';
+export { BossAttackController } from './model/boss-runtime/controller';
+export { bossAttackLabelKey } from './model/boss-runtime/label';
+export { PYRAMID_BOSS_IMPACT_SPRITE } from './model/boss-runtime/pyramid-attacks';
+export { formatAttackSpeedTotal } from './model/combat/attack-speed';
+export {
+  computeMonsterDamageToPlayer,
+  computeSkillDamage,
+  createEmptyMonsterStatuses,
+  EMPTY_BUFF_SNAPSHOT,
+} from './model/combat/damage-pipeline';
+export { IncomingDamageLog, incomingDamageSourceKey, type IncomingDamageSummary } from './model/combat/incoming-damage-log';
+export { createBattleReplayRng, createMulberry32 } from './model/deterministic-rng';
+export { createGearEffectState, type GearEffectState } from './model/gear-effects/gear-effect-state';
+export { gemIconForValue, rollMonsterDeathDrops } from './model/loot/loot-system';
+export { blitzFlight, FALCON_RETURN_MS, type FalconFlightEvent } from './model/player/falcon-timing';
+export { computeBattleStats } from './model/player/player-init';
+export {
+  hasAutoChestChoice,
+  passiveUpgradeLines,
+  pickerChoiceFlags,
+  rollChestChoices,
+  rollLevelUpChoices,
+} from './model/progression/picker-system';
+export { runBattleSteps } from './model/simulation/battle-fixed-step';
+export { createBattleSimulator } from './model/simulation/battle-simulator';
+export { computeSkillDeityMod, SKILL_DEITY_RULE, skillDeityRankForLevel } from './model/skills/skill-deity';
+export {
+  applySkillUpgrade,
+  createRuntimeSkillSlot,
+  getActiveSkillSpec,
+  getSkillCountCardsRemaining,
+  rollSkillUpgrade,
+  toPublicSkillSlot,
+} from './model/skills/skill-executor';
+export { festivalRitualAreas } from './model/spawning/festival-rare';
+export {
+  createRuntimeMonster,
+  MONSTER_ATTACK_ANIMATION_MS,
+  MONSTER_HURT_ANIMATION_MS,
+  RANGED_ATTACK_SOUNDS,
+  resolveStageScript,
+} from './model/spawning/wave-spawner';
+export {
+  type CastleActor,
+  type CastleCamera,
+  type CastleSceneFrame,
+  type EliteRole,
+} from './model/story/castle-elite-fight';
+export { type StoryCommand, StoryController, type StoryMap } from './model/story/story-controller';
+export {
+  LOCK_CELLS,
+  STORY_MAPS,
+  type StoryId,
+  storyPoint,
+  SUNKEN_CELLS,
+} from './model/story/story-data';
+export { withBossHp } from './model/testing/snapshot-fixture';

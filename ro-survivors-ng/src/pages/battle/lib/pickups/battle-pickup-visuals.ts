@@ -11,8 +11,12 @@ import {
   type SpriteAsset,
 } from '@shared/lib/assets';
 import { createSpriteAtlasTexture, SpriteBillboard, type SpriteFrameRect } from '@shared/lib/world-renderer';
-import { BattlePickupKind, type BattleEvent, type BattlePickupState } from '../../model/battle-state';
-import { gemIconForValue } from '../../model/loot/loot-system';
+import {
+  type BattleEvent,
+  BattlePickupKind,
+  type BattlePickupState,
+  gemIconForValue,
+} from '@widgets/battle-arena';
 import { battleSpriteFrame } from '../battle-sprite-frame';
 import { BattleCosmeticPhysics, nearbyDropSource } from './battle-cosmetic-physics';
 import { BattlePickupBeam } from './battle-pickup-beam';

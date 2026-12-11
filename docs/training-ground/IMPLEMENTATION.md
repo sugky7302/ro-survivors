@@ -7,7 +7,7 @@
 1. 在 `src/pages/plaza/model/npc-registry.ts:31` 的 `PLAZA_NPCS` 增加 `training_ground`。使用 manifest 的 `poring` 精靈，現有 `sprites/poring.json` 有八方向 idle。 `src/pages/plaza/lib/plaza-scene.ts:145`、`:157` 可直接載入。按規劃放廣場中央，先用 walk grid 驗證相鄰可走格、玩家出生點及最近 NPC 的互動距離。現有 `PLAZA_START` 在 `:28`。精確座標待一次遊戲畫面驗收。
 2. NPC 互動沿用 `src/pages/plaza/ui/town.component.ts:590` 的入口。在窗口查表前辨識訓練場，將目前使用的角色 ID 交路由。入口不要求正式局已結算，也不使用既有正式出征守門流程。選擇既有角色、未完成的續玩及資料仍由正常頁面管理。
 3. 在 `src/app/app.routes.ts:18` 旁增 `training-ground` lazy route。以 `@pages/training-ground` 公開入口載入 `TrainingGroundPage`。resolver 預載 training、battle、hud、skill、monster、chat、attribute、talent，以及實際使用的道具名稱領域。無有效角色時導回角色選擇。重新載入或直接打開訓練路由時，從可用的角色建立新複本。
-4. 進入時用現有角色庫的查詢 API 找角色。參考正式入口 `src/pages/battle/ui/battle.page.ts:637`–`:665` 的讀取模式。深複製角色、天賦、屬性、裝備參照、鑲嵌、符文、局內效果使用的屬性及目前寵物／外觀。倉庫只複製所需的裝備實體到 `AccountStash` 相容的記憶體資料。成就與已啟用加成若納入戰鬥計算，只讀複本。佈建時可 `structuredClone` 整組入參再產生 arena 設定。預設使用當前角色的戰鬥配置。正式局已有的配裝鎖定見 `src/pages/battle/model/simulation/battle-initialization.ts:64`–`:83`。
+4. 進入時用現有角色庫的查詢 API 找角色。參考正式入口 `src/pages/battle/ui/battle.page.ts:637`–`:665` 的讀取模式。深複製角色、天賦、屬性、裝備參照、鑲嵌、符文、局內效果使用的屬性及目前寵物／外觀。倉庫只複製所需的裝備實體到 `AccountStash` 相容的記憶體資料。成就與已啟用加成若納入戰鬥計算，只讀複本。佈建時可 `structuredClone` 整組入參再產生 arena 設定。預設使用當前角色的戰鬥配置。正式局已有的配裝鎖定見 `src/widgets/battle-arena/model/simulation/battle-initialization.ts:64`–`:83`。
 5. 訓練頁只持有 `PracticeConfig` 和訓練 handle。禁用自動波次、MVP 計時、普通掉落、進度 / 寵物訓練、結算、成就與塔樓。 `BattleEvent` 仍供畫面、傷害、連擊與 DPS。用核心模式在生成、擊殺獎勵、計時器和完成判定入口阻擋正式副作用。便捷命令可建立短期選卡或局內道具效果。訓練內的狀態也在離開時捨棄。
 6. 任何離場路徑先停止 tick 和輸入，取消尚未完成的資源載入，釋放 WebGL、音效和監聽。正常按鈕導回 `/town?characterId=…`。返回鍵、換路由、重新載入和瀏覽器關閉都走同一冪等清理。較晚完成的非同步資源回呼不得寫入已銷毀狀態。清理以 `src/pages/battle/ui/battle.page.ts:896`、`:913` 為現行參考。
 
@@ -64,11 +64,11 @@ type TrainingToolResult = { readonly ok: true } |
 
 ### 3.1 執行期資料及命中
 
-新增 arena 私有、只在訓練模式建立的 `TrainingDummy` 執行期資料。使用一個既有精靈外觀，例如波利，及穩定的訓練識別碼。從正常 runtime monster 建立流程重用碰撞、命中、狀態、HP 條、目標索引與浮字。`src/pages/battle/model/simulation/battle-test-actions.ts:23` 已示範建立 runtime monster、註冊 ID 和發出 `monster_spawn`，其參數目前沒有防禦、屬性或 isDummy。`src/pages/battle/model/spawning/wave-spawner.ts:535`、`:548` 會按 catalog 查怪，缺定義回退成波利。建議由訓練 factory 提供獨立的唯讀 monster 參數及 runtime metadata，與現有資料查找分開。
+新增 arena 私有、只在訓練模式建立的 `TrainingDummy` 執行期資料。使用一個既有精靈外觀，例如波利，及穩定的訓練識別碼。從正常 runtime monster 建立流程重用碰撞、命中、狀態、HP 條、目標索引與浮字。`src/widgets/battle-arena/model/simulation/battle-test-actions.ts:23` 已示範建立 runtime monster、註冊 ID 和發出 `monster_spawn`，其參數目前沒有防禦、屬性或 isDummy。`src/widgets/battle-arena/model/spawning/wave-spawner.ts:535`、`:548` 會按 catalog 查怪，缺定義回退成波利。建議由訓練 factory 提供獨立的唯讀 monster 參數及 runtime metadata，與現有資料查找分開。
 
 - 假人保持一般可命中目標，進入 skill targeting、區域、飛彈、DOT、連擊與傷害統計。把假人放入戰場索引，並在訓練模式送 AI 前濾掉。普通怪及作弊 `/spawn` 產生的測試怪走原有效移動與攻擊。
-- 對假人停用移動、反擊、召喚與位移。普通怪移動入口參考 `src/pages/battle/model/spawning/wave-spawner.ts:1348`–`:1356`。另驗證吸引、擊退、互相擠壓和首領登記，避免以速度 0 的方式漏掉技能位移或首領 AI。訓練目標不注入正式怪物、塔、成就、卡片或掉落資料。
-- 現行傷害管道用 `monsterDefId` 從靜態定義讀屬性，見 `src/pages/battle/model/simulation/battle-monster-damage.ts:186`、`src/pages/battle/model/combat/damage-pipeline.ts:414`–`:444`。若只更新假人表單或精靈，數值不會變。命中參數須帶 `targetAttributes`，讓屬性相剋、種族／體型及不死判定共用同一個核准來源。基礎版保留原屬性規則。擴充版依現有 RO 屬性表與卡片乘區，假人屬性階級預設 1。來源無 override 時依現行資料與 fallback。
+- 對假人停用移動、反擊、召喚與位移。普通怪移動入口參考 `src/widgets/battle-arena/model/spawning/wave-spawner.ts:1348`–`:1356`。另驗證吸引、擊退、互相擠壓和首領登記，避免以速度 0 的方式漏掉技能位移或首領 AI。訓練目標不注入正式怪物、塔、成就、卡片或掉落資料。
+- 現行傷害管道用 `monsterDefId` 從靜態定義讀屬性，見 `src/widgets/battle-arena/model/simulation/battle-monster-damage.ts:186`、`src/widgets/battle-arena/model/combat/damage-pipeline.ts:414`–`:444`。若只更新假人表單或精靈，數值不會變。命中參數須帶 `targetAttributes`，讓屬性相剋、種族／體型及不死判定共用同一個核准來源。基礎版保留原屬性規則。擴充版依現有 RO 屬性表與卡片乘區，假人屬性階級預設 1。來源無 override 時依現行資料與 fallback。
 - 現行對敵傷害沒有通用怪物 DEF。 `damage-pipeline.ts:399` 是圖騰護甲，`:590` 是玩家防禦。建議訓練假人的 DEF 重用 `battle-constants.ts:406` 的 `defToDr`，只對假人增加一個在取整前的乘區。DEF 0 時為 1。固定傷害是否吃 DEF 見下文決策。保留正常技能的狀態、暴擊及浮字事件順序。
 - 假人被擊倒後建議在下一固定步重置相同格點，更新實體 ID 並清掉對舊 ID 的目標、命中狀態與排程。避免留下會被追蹤的已死對象。手動清除或替換假人不累加擊殺、獎勵及掉落。調整血量時更新 maxHp 並補滿，調整其他欄位即時供下一命中讀取。
 
@@ -83,10 +83,10 @@ type TrainingToolResult = { readonly ok: true } |
 
 | 工具 | 實作契約 |
 | --- | --- |
-| 等級、素質、天賦 | 由記憶體角色或 run 狀態承接，不寫經驗進度。明確顯示「戰鬥等級」。能改到超過自然升等的已驗證範圍，例如現有 /lv 的 1–999。素質沿用現行 /stat 的非負整數驗證。天賦使用目前職系樹，允許測試未點亮節點及等級，迴圈重算。保留既有 HP／最大值比例規則，測試立即刷新 HUD。現行 `calculateStats`、`recomputeStats` 見 `src/pages/battle/model/simulation/battle-stat-projection.ts:88`、`:129`。 |
-| 技能 | 從 `job`／`promotion` 取得目前職系實際可見的主動、被動與二轉技能。以 `entities/skill` 的 `getJobSkillPool` 與正式職系 picker 的集合規則為基礎，略過正式局等級和槽位等解鎖門檻。 `isRunSkillAllowed` 在 `src/pages/battle/model/simulation/battle-run-items.ts:22` 只擋二轉技能版本。需額外驗證職系。採現有 slot 建立及戰況投影。降級或移除時取消未觸發續段、場地、神祇和持續效果，其他招式不動。各職至少驗一主動和一被動或職業資源技能。 |
-| 局內道具 | 讀 `entities/run-item` 與現有品質資料。給予時加入記憶體候選品，使用時經既有局內槽規則，即同物疊加、異物替換。 `src/pages/battle/model/simulation/battle-run-items.ts:27`、`:43` 可重用。沿用擴充開關、效果取值、品質、替換提示與重算。道具使用不扣帳號物品、貨幣或材料。 |
-| 裝備 | 表單不提供裝備調整。支援的裝備作弊只影響本次訓練。現行 `/item` 和 `/card` 將裝備／卡放入戰利品暫存，見 `src/pages/battle/model/simulation/battle-test-actions.ts:100`–`:110`。若要可實測裝備，需決定訓練層如何從命令結果套用到複本。建議同一命令語法新增訓練限定的裝備套用步驟，驗證部位、職業、雙手與卡槽。現有正式局命令保留原行為。 |
+| 等級、素質、天賦 | 由記憶體角色或 run 狀態承接，不寫經驗進度。明確顯示「戰鬥等級」。能改到超過自然升等的已驗證範圍，例如現有 /lv 的 1–999。素質沿用現行 /stat 的非負整數驗證。天賦使用目前職系樹，允許測試未點亮節點及等級，迴圈重算。保留既有 HP／最大值比例規則，測試立即刷新 HUD。現行 `calculateStats`、`recomputeStats` 見 `src/widgets/battle-arena/model/simulation/battle-stat-projection.ts:88`、`:129`。 |
+| 技能 | 從 `job`／`promotion` 取得目前職系實際可見的主動、被動與二轉技能。以 `entities/skill` 的 `getJobSkillPool` 與正式職系 picker 的集合規則為基礎，略過正式局等級和槽位等解鎖門檻。 `isRunSkillAllowed` 在 `src/widgets/battle-arena/model/simulation/battle-run-items.ts:22` 只擋二轉技能版本。需額外驗證職系。採現有 slot 建立及戰況投影。降級或移除時取消未觸發續段、場地、神祇和持續效果，其他招式不動。各職至少驗一主動和一被動或職業資源技能。 |
+| 局內道具 | 讀 `entities/run-item` 與現有品質資料。給予時加入記憶體候選品，使用時經既有局內槽規則，即同物疊加、異物替換。 `src/widgets/battle-arena/model/simulation/battle-run-items.ts:27`、`:43` 可重用。沿用擴充開關、效果取值、品質、替換提示與重算。道具使用不扣帳號物品、貨幣或材料。 |
+| 裝備 | 表單不提供裝備調整。支援的裝備作弊只影響本次訓練。現行 `/item` 和 `/card` 將裝備／卡放入戰利品暫存，見 `src/widgets/battle-arena/model/simulation/battle-test-actions.ts:100`–`:110`。若要可實測裝備，需決定訓練層如何從命令結果套用到複本。建議同一命令語法新增訓練限定的裝備套用步驟，驗證部位、職業、雙手與卡槽。現有正式局命令保留原行為。 |
 
 - 使用 `features/cheat-commands` 的 `parseCheatCommand`、`CHEAT_USAGE` 和錯誤 key。`src/widgets/chat-log/ui/chat-log.component.ts:194` 目前讀全域開關。可由頁面提供只在此聊天實例生效的啟用輸入。維持玩家原偏好。使用頁面 scoped `ChatLog`，離開清掉訓練的訊息與歷史。
 - 使用 `battle-test-actions.ts:64` 的既有 handler。把所有影響進度與時鐘的指令由訓練模式收束。 `/time` 只調整訓練時間，無正式倒數與結算。`/boss` 要有明確測試目標；建議在意圖層用指定首領或回覆「請用 /spawn」。`/levelup`、`/exp`、`/chest` 若產生選卡，只更新當局資料。 `/spawn` 可測一般怪、精英或首領，同樣無戰利品／成就。 `/kill` 清測試怪。假人依重置規則處理。

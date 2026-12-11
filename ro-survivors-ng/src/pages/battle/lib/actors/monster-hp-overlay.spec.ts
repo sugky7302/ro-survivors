@@ -1,6 +1,6 @@
 import { MonsterTier } from '@entities/monster';
 import { describe, expect, it, vi } from 'vitest';
-import type { BattleMonsterState } from '../../model/battle-state';
+import type { BattleMonsterState } from '@widgets/battle-arena';
 import { MonsterHpOverlay, monsterHpStyle } from './monster-hp-overlay';
 
 describe('怪物血條', () => {

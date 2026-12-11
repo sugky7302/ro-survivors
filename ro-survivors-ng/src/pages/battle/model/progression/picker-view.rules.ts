@@ -3,8 +3,12 @@
 import { getStartSkill } from '@entities/job';
 import { PASSIVE_SKILL_SPECS, type SkillTooltipData } from '@entities/skill';
 import { resolveManifestIconUrl, resolveManifestItemIconUrl, type AssetManifest } from '@shared/lib/assets';
-import { BattlePickerChoiceKind, type BattlePickerChoice, type BattlePlayerState } from '../battle-state';
-import { getActiveSkillSpec } from '../skills/skill-executor';
+import {
+  type BattlePickerChoice,
+  BattlePickerChoiceKind,
+  type BattlePlayerState,
+  getActiveSkillSpec,
+} from '@widgets/battle-arena';
 
 export interface PickerSkillSlotSource {
   readonly id: string;

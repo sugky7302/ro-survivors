@@ -1,8 +1,12 @@
 import type { Camera, Scene } from 'three';
 import { getSpriteFrameEntry, paperdollDirection, type PaperdollLayer, type SpriteAsset } from '@shared/lib/assets';
 import { paperdollFrameRect, placePaperdollBillboard, SpriteBillboard } from '@shared/lib/world-renderer';
-import type { BattleEvent, BattleState } from '../../model/battle-state';
-import { FALCON_RETURN_MS, type FalconFlightEvent } from '../../model/player/falcon-timing';
+import {
+  type BattleEvent,
+  type BattleState,
+  FALCON_RETURN_MS,
+  type FalconFlightEvent,
+} from '@widgets/battle-arena';
 
 const SHOULDER_LIFT = 82;
 

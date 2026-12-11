@@ -14,8 +14,8 @@ import { FESTIVAL_RARE_BOSS, restoreFestivalRare } from '../spawning/festival-ra
 import { connectedWalkablePoints, nearestWalkablePoint } from '../nearest-walkable';
 import { createBattlePet } from '../player/battle-pet';
 import { createBattleReplayRng, createMulberry32 } from '../deterministic-rng';
-import { bossDirectorSnapshotSchema } from '../bosses/boss-tree-snapshot';
-import { THRONE_FINAL_AT_MS } from '../bosses/goblin-throne';
+import { bossDirectorSnapshotSchema } from '../boss-runtime/boss-tree-snapshot';
+import { THRONE_FINAL_AT_MS } from '../boss-runtime/goblin-throne';
 import { expRequiredForLevel } from '../battle-constants';
 import {
   BattlePickerChoiceKind,

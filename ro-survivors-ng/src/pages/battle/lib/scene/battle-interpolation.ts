@@ -1,8 +1,12 @@
 import { CELL_SIZE } from '@shared/lib/world-renderer';
-import type {
-  BattleMonsterState, BattlePickupState, BattleProjectileState, BattleState, BattleZoneState,
-} from '../../model/battle-state';
-import type { CastleSceneFrame } from '../../model/story/castle-elite-fight';
+import {
+  type BattleMonsterState,
+  type BattlePickupState,
+  type BattleProjectileState,
+  type BattleState,
+  type BattleZoneState,
+  type CastleSceneFrame,
+} from '@widgets/battle-arena';
 
 type Point = { readonly x: number; readonly y: number };
 type Positioned = Point & { readonly id: number };

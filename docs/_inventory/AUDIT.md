@@ -189,7 +189,7 @@
 - 已補（wave19）「E2 出發保存 bank 與 easy，並清除低階關卡隱藏的 Tier 3 詞綴」。戰鬥端沿用既有 Bank 測試和 Easy 模式戰鬥規則。
 
 ### E3 story（未實作）
-- 已補 — `d7af41f`：沉船與王座廳劇情、對話、任務 HUD 與頭目，位於 `src/pages/battle/model/story/`。
+- 已補 — `d7af41f`：沉船與王座廳劇情、對話、任務 HUD 與頭目，位於 `src/widgets/battle-arena/model/story/`。
 
 ### E4 maps
 - 「小地圖座標」已補 — `250bdf0`，小地圖顯示座標與區域名稱。
@@ -199,7 +199,7 @@
 - 「中斷快照恢復且不重複領獎」未驗證。
 
 ### E6 monsters
-- 「Porings 分裂」已補純規則、模擬器整合與測試（wave20 + wave30）— `src/entities/monster/model/monster-behaviors.ts` 移植 Mastering「¡Me parto en Porings!」（`main-B5fPZH1M.js` `Ec.mastering` `@386234` → `Vt("poring", 8)` + `Co.summon` `@581552`，半徑 110 環形分裂 8 隻 Poring）與孵化（`thief_bug_egg` 15s）、自爆（`marine_sphere` 10s）、破土（`mandragora` 上限 6），模擬器實跑整合測試見 `src/pages/battle/model/battle-hooks-behaviors.integration.spec.ts`。
+- 「Porings 分裂」已補純規則、模擬器整合與測試（wave20 + wave30）— `src/entities/monster/model/monster-behaviors.ts` 移植 Mastering「¡Me parto en Porings!」（`main-B5fPZH1M.js` `Ec.mastering` `@386234` → `Vt("poring", 8)` + `Co.summon` `@581552`，半徑 110 環形分裂 8 隻 Poring）與孵化（`thief_bug_egg` 15s）、自爆（`marine_sphere` 10s）、破土（`mandragora` 上限 6），模擬器實跑整合測試見 `src/widgets/battle-arena/model/battle-hooks-behaviors.integration.spec.ts`。
 - 「擊殺計入成就」已補純規則、模擬器整合與測試（wave20 + wave30）— `shouldCountMonsterKill`（排除 `isT3Unit: true` 臨時單位，`main` `Co.killEnemy` `@632945`）已於模擬器 `killsByMonster` 整合測試驗證。
 
 ### E7 waves
@@ -250,7 +250,7 @@
 
 ### E17 endless-tower
 - 全部 5 條驗收條件已補（wave26）—
-  - 進塔資格與樓層推進：`TowerkeeperComponent` 與 `TownComponent` 接線二轉資格檢查、最高解鎖樓層 `towerMaximumFloor`（最高 60 層）、20 項永久強化購買與 500 Kafra 重置，並以路由 `/battle?stageId=endless&characterId=<id>&floor=<n>` 進塔；`DefaultBattleSimulator` 與 `src/pages/battle/model/endless-tower.ts` 實作樓層節奏（一般層 60s 配額、第 10 層 MVP 120s、過層回血 25%、點數獎勵、塔內永久強化套用、跨區切換 6 主題事件），並強制停用累積升級（`isBankMode() === false`，對齊原作 `banking` 排除 `endless`）。
+  - 進塔資格與樓層推進：`TowerkeeperComponent` 與 `TownComponent` 接線二轉資格檢查、最高解鎖樓層 `towerMaximumFloor`（最高 60 層）、20 項永久強化購買與 500 Kafra 重置，並以路由 `/battle?stageId=endless&characterId=<id>&floor=<n>` 進塔；`DefaultBattleSimulator` 與 `src/widgets/battle-arena/model/endless-tower.ts` 實作樓層節奏（一般層 60s 配額、第 10 層 MVP 120s、過層回血 25%、點數獎勵、塔內永久強化套用、跨區切換 6 主題事件），並強制停用累積升級（`isBankMode() === false`，對齊原作 `banking` 排除 `endless`）。
   - 獎勵與最佳樓層寫回：`RunProgress.settle` 寫回 `character.endless`（`best`、`reached`、`earned`）並於通過第 50 層解鎖 **Blood Savage** 染料（`dyeId: 32`，對齊 bundle `Dg` / `_1` / `MI`）及塔外觀獎勵。
   - 塔內倍速：`#endless-hud` 提供 `1×`/`2×`/`4×` 即時倍速切換並持久化於 `ro-survivors:tower-speed`（對齊 bundle `Bm=[1,2,4]`、`_3`）。
   - 本機重播 `#demo-bar`（AD-8 零後端）：`src/entities/tower/model/local-replay.ts` 儲存決定性 RLE 輸入與選卡紀錄於 `ro-survivors.tower-replays.v1`，`DemoBarComponent`（`src/pages/battle/ui/demo-bar.component.ts`）支援播放／暫停、進度條拖曳定位、`×0.5..×16` 倍速與展開進塔 Build。

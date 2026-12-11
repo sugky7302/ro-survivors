@@ -9,7 +9,7 @@ import { useLocaleFixtures } from '@shared/lib/i18n/testing';
 import { BattleHudComponent, type BattleHudView } from '@widgets/battle-hud';
 import { DpsMeterComponent, type DpsView } from '@widgets/dps-meter';
 import type { PauseSummaryView } from '@widgets/pause-summary';
-import type { BattleSkillDamageEntry, BattleState, BattleSummary } from '../model/battle-state';
+import type { BattleSkillDamageEntry, BattleState, BattleSummary } from '@widgets/battle-arena';
 import { BattlePage } from './battle.page';
 
 useLocaleFixtures();

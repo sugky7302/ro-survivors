@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-import type { BattleBossDuel } from '../../model/battle-state';
+import type { BattleBossDuel } from '@widgets/battle-arena';
 
 /** 原作 pF 的決鬥邊界與木樁。 */
 export class KoboldDuelVisual {

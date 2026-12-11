@@ -2,10 +2,16 @@ import { ACTIVE_SKILL_SPECS, deityEffectTexts, getSkillCountUnit, skillCountLabe
 import { chestCardCopy } from '@entities/run-item';
 import { formatSignedStatValue, formatStatValue, type Locale, type Translator } from '@shared/lib/i18n';
 import type { StatDeltaRow } from '@shared/ui';
-import { BattlePickerChoiceKind, type BattlePickerChoice, type BattlePickerUpgradeLine, type BattleSkillTooltipStats,
-  type PickerEffectPreview, type BattleSkillModDelta } from '../battle-state';
-import { passiveUpgradeLines } from './picker-system';
-import { computeSkillDeityMod } from '../skills/skill-deity';
+import {
+  type BattlePickerChoice,
+  BattlePickerChoiceKind,
+  type BattlePickerUpgradeLine,
+  type BattleSkillModDelta,
+  type BattleSkillTooltipStats,
+  computeSkillDeityMod,
+  passiveUpgradeLines,
+  type PickerEffectPreview,
+} from '@widgets/battle-arena';
 
 /** 卡片上的數值標籤、倍率和單位。倍率將模型值換成顯示點數。 */
 type ValueSpec = readonly [labelKey: string, scale: number, unit?: 'percent'];

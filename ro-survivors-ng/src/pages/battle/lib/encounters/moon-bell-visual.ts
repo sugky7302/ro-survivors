@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-import type { BattleMoonBell } from '../../model/battle-state';
+import type { BattleMoonBell } from '@widgets/battle-arena';
 
 /** 頭目鐘罩屬於戰鬥預警，直接加入場景並獨立於玩家的特效透明度。 */
 export class MoonBellVisual {

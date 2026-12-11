@@ -3,10 +3,17 @@ import { describe, expect, it } from 'vitest';
 import { normalizeAccountStash } from '@entities/account-stash';
 import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities/character';
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
-import { createBattleSimulator } from '../model/simulation/battle-simulator';
-import type { BattleEvent, BattleState } from '../model/battle-state';
-import { StoryController, type StoryCommand, type StoryMap } from '../model/story/story-controller';
-import { LOCK_CELLS, storyPoint, SUNKEN_CELLS } from '../model/story/story-data';
+import {
+  type BattleEvent,
+  type BattleState,
+  createBattleSimulator,
+  LOCK_CELLS,
+  type StoryCommand,
+  StoryController,
+  type StoryMap,
+  storyPoint,
+  SUNKEN_CELLS,
+} from '@widgets/battle-arena';
 import { BattlePage } from './battle.page';
 
 const map: StoryMap = {

@@ -1,5 +1,5 @@
-import { bossPath, type Point } from '../bosses/cast';
-import { CALLIGRAPHY } from '../bosses/ink-script';
+import { bossPath, type Point } from '../boss-runtime/cast';
+import { CALLIGRAPHY } from '../boss-runtime/ink-script';
 import type { BattleBossTraceArea, BattleEvent } from '../battle-state';
 import { createMulberry32 } from '../deterministic-rng';
 

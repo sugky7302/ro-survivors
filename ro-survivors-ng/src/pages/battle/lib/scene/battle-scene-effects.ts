@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { DEFAULT_PREFERENCES } from '@entities/player-settings';
 import type { Translator } from '@shared/lib/i18n';
-import type { BattleMonsterState, BattleState } from '../../model/battle-state';
+import type { BattleMonsterState, BattleState } from '@widgets/battle-arena';
 import { showAboveTerrain, type EffectMesh } from '../encounters/battle-boss-visuals';
 
 

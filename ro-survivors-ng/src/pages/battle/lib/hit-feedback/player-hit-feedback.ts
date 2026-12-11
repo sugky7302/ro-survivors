@@ -1,4 +1,4 @@
-import type { BattleEvent } from '../../model/battle-state';
+import type { BattleEvent } from '@widgets/battle-arena';
 
 const IMPACT_DURATION_MS = 150;
 const REST_POSE = { scaleX: 1, scaleY: 1, roll: 0, tint: 0xffffff };

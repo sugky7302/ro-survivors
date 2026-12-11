@@ -8,7 +8,7 @@ import { ForgeQuality, rollForgePilot } from '@entities/item';
 import { decodeRunSnapshot, encodeRunSnapshot, isRunSnapshotV1 } from '@entities/run-session';
 
 import { createBattleSimulator } from './battle-simulator';
-import { runBattleSteps } from '../battle-shortcuts';
+import { runBattleSteps } from './battle-fixed-step';
 import type { BattleEvent, BattleInitConfig, BattlePickerChoice, BattleSimulator, BattleState } from '../battle-state';
 import { resolveStageScript } from '../spawning/wave-spawner';
 

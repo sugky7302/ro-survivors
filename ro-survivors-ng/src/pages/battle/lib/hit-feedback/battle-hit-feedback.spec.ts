@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { BattleEvent, BattleMonsterState, BattleState } from '../../model/battle-state';
+import type { BattleEvent, BattleMonsterState, BattleState } from '@widgets/battle-arena';
 import {
   BattleHitFeedback, hitSparkGroups, isDirectMonsterHit,
   monsterHitStopMs, monsterRecoilPixels, type MonsterHit,

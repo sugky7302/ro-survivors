@@ -1,5 +1,8 @@
-import { cumulativeHitSounds } from '../../model/battle-skill-audio';
-import type { BattleEvent, DamageNumberSeries } from '../../model/battle-state';
+import {
+  type BattleEvent,
+  cumulativeHitSounds,
+  type DamageNumberSeries,
+} from '@widgets/battle-arena';
 
 /** 依同一累計浮字的段數設定音高，第一段維持原音。 */
 export function cumulativeHitPlaybackRate(hits: number): number {

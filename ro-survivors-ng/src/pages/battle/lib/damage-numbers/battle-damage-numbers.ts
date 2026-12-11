@@ -9,7 +9,7 @@ import {
   type SpriteAsset,
 } from '@shared/lib/assets';
 import { formatCompactNumber } from '@shared/lib/number-format';
-import type { BattleEvent, DamageNumberSeries } from '../../model/battle-state';
+import type { BattleEvent, DamageNumberSeries } from '@widgets/battle-arena';
 import { criticalMonsterHitTier } from '../hit-feedback/battle-hit-feedback';
 import { criticalNumberSymbol, paintCriticalNumberSymbol } from './critical-number-glyphs';
 import { DamageNumberTextures, type DamageNumberInk, type DamageNumberSurface } from './damage-number-textures';

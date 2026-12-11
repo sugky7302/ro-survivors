@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { BattleState } from '../../model/battle-state';
-import type { CastleSceneFrame } from '../../model/story/castle-elite-fight';
+import {
+  type BattleState,
+  type CastleSceneFrame,
+} from '@widgets/battle-arena';
 import { BattleInterpolation, interpolateCastle } from './battle-interpolation';
 
 function sample(x: number): BattleState {

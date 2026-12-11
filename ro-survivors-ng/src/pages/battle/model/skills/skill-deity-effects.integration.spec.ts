@@ -4,9 +4,14 @@ import { normalizeAccountStash } from '@entities/account-stash';
 import { DEFAULT_CHARACTER_LOOK, createCharacter, initialStats, type Character } from '@entities/character';
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 
-import { createBattleSimulator } from '../simulation/battle-simulator';
+import {
+  type BattleEvent,
+  type BattleInitConfig,
+  type BattleSimulator,
+  type BattleTestMonsterSpec,
+  createBattleSimulator,
+} from '@widgets/battle-arena';
 import { buildPlayerStatusHud } from '../player-status-hud';
-import type { BattleEvent, BattleInitConfig, BattleSimulator, BattleTestMonsterSpec } from '../battle-state';
 
 const CENTER = 1200;
 const STEP_MS = 20;

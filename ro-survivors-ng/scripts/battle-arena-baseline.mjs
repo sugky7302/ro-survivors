@@ -12,13 +12,11 @@ const stepMs = 1000 / 60;
 const savedAt = 1_800_000_000_000;
 const stationary = { moveX: 0, moveY: 0 };
 
-/** 載入正式模擬器及既有編解碼。A4 可移動核心並沿用同一份樣本。 */
+/** 載入戰場模擬器及既有快照和重播編解碼。 */
 async function loadRuntime() {
   await import('@angular/compiler');
   const load = createStaticModuleLoader(root);
-  const widget = 'src/widgets/battle-arena/model';
-  const battle = fs.existsSync(path.join(root, widget, 'simulation/battle-simulator.ts'))
-    ? widget : 'src/pages/battle/model';
+  const battle = 'src/widgets/battle-arena/model';
   return {
     ...load(path.join(root, battle, 'simulation/battle-simulator.ts')),
     ...load(path.join(root, battle, 'deterministic-rng.ts')),

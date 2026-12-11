@@ -1,6 +1,6 @@
 import { getMonster } from '@entities/monster';
 import * as THREE from 'three';
-import type { BattleMonsterState } from '../../model/battle-state';
+import type { BattleMonsterState } from '@widgets/battle-arena';
 
 const ELITE_AURA_COLOR = 0xffc83c;
 const GROUND_SQUASH = Math.sin(40 * Math.PI / 180);

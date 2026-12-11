@@ -1,4 +1,4 @@
-import type { BattleEvent } from '../../model/battle-state';
+import type { BattleEvent } from '@widgets/battle-arena';
 /** 影像合成時使用的顏色與基礎大小。 */
 interface CriticalNumberStyle {
   readonly color: string;

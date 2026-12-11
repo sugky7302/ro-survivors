@@ -15,7 +15,7 @@ import { type RuntimeBuff } from '../pyramid-snapshot';
 import { MonsterChaseNavigation } from '../spawning/monster-chase-navigation';
 import { type RuntimeBattlePet } from '../player/battle-pet';
 import { createMulberry32, type BattleRandom } from '../deterministic-rng';
-import { BossAttackController } from '../bosses/controller';
+import { BossAttackController } from '../boss-runtime/controller';
 import { createPetSpeechState, type PetSpeechState } from '../player/pet-speech';
 import { DEFAULT_MAP_BOUNDS, REGEN5_INTERVAL_SEC, expRequiredForLevel } from '../battle-constants';
 import {

@@ -3,7 +3,7 @@ import { MeshBasicMaterial, NearestFilter, PerspectiveCamera, Scene, Vector3 } f
 import { createSpriteAtlasTexture } from '@shared/lib/world-renderer';
 import type { AssetManifest } from '@shared/lib/assets';
 import { BattlePickupVisuals, pickupIconKey } from './battle-pickup-visuals';
-import type { BattlePickupState } from '../../model/battle-state';
+import type { BattlePickupState } from '@widgets/battle-arena';
 import { BattleCosmeticPhysics, nearbyDropSource } from './battle-cosmetic-physics';
 
 const death = { x: 50, y: 30 };

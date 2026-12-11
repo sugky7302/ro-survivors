@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { EMPTY_BUFF_SNAPSHOT } from './combat/damage-pipeline';
+import {
+  type BattlePlayerState,
+  EMPTY_BUFF_SNAPSHOT,
+} from '@widgets/battle-arena';
 import { buildPlayerStatusHud } from './player-status-hud';
-import type { BattlePlayerState } from './battle-state';
 
 /** 只回傳 key 的翻譯替身，args 以 JSON 附在後面方便檢查層數。 */
 const translate = (key: string, args?: Record<string, string | number>) =>

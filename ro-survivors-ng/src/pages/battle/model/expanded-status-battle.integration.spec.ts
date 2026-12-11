@@ -16,9 +16,12 @@ import {
   MONSTER_STATUS_ATTACK_LIST,
 } from '@entities/status-effect';
 
-import { createBattleSimulator } from './simulation/battle-simulator';
-import type { BattleInitConfig, BattleInput } from './battle-state';
-import { createMulberry32 } from './deterministic-rng';
+import {
+  type BattleInitConfig,
+  type BattleInput,
+  createBattleSimulator,
+  createMulberry32,
+} from '@widgets/battle-arena';
 import { monsterStatusVisual } from '../lib/actors/battle-monster-visuals';
 
 const IDLE_INPUT: BattleInput = { moveX: 0, moveY: 0 };

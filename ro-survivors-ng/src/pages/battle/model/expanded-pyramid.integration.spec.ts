@@ -1,4 +1,13 @@
-import { withBossHp } from './testing/snapshot-fixture';
+import {
+  type BattleEvent,
+  type BattleInitConfig,
+  type BattleSimulator,
+  createBattleSimulator,
+  createRuntimeMonster,
+  resolveStageScript,
+  stageBgmId,
+  withBossHp,
+} from '@widgets/battle-arena';
 import { TestBed } from '@angular/core/testing';
 import { ACCOUNT_STASH_STORAGE_KEY } from '@entities/account-stash';
 import { CHARACTER_STORAGE_KEY, createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities/character';
@@ -10,11 +19,7 @@ import { evaluateStageUnlockById, getStageById, listStages, STAGES } from '@enti
 import { RunProgress } from '@features/run-progress';
 import { LOCAL_STORAGE_PORT, type StoragePort } from '@shared/lib/storage';
 import { describe, expect, it } from 'vitest';
-import { stageBgmId } from './battle-audio';
 import { battleConfig, battleRewards } from './battle-entry';
-import { createBattleSimulator } from './simulation/battle-simulator';
-import type { BattleEvent, BattleInitConfig, BattleSimulator } from './battle-state';
-import { createRuntimeMonster, resolveStageScript } from './spawning/wave-spawner';
 
 /** 新局 mixPool 下可能出現的怪物聯集；沒有 mixPool 時退回所有波次池。 */
 function scriptMixPool(stageId: string): ReadonlySet<string> {

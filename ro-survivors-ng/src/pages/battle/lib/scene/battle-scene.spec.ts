@@ -14,7 +14,7 @@ import { damageNumberColor } from '../damage-numbers/critical-number-style';
 import { bossZoneOpacity, telegraphOpacity } from '../encounters/battle-boss-visuals';
 import { shakeOffset } from './battle-camera';
 import { pickupBeamColor } from '../pickups/battle-pickup-visuals';
-import type { BattleMonsterState } from '../../model/battle-state';
+import type { BattleMonsterState } from '@widgets/battle-arena';
 
 /** 建立可覆寫動作、朝向與縮放的場上怪物。 */
 function monster(overrides: Partial<BattleMonsterState>): BattleMonsterState {

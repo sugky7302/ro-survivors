@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { blitzFlight, type FalconFlightEvent } from '../../model/player/falcon-timing';
+import { blitzFlight, type FalconFlightEvent } from '@widgets/battle-arena';
 import { falconFlightPose } from './battle-falcon-flights';
 
 it('沿上游曲線起飛，三次到達俯衝點，並返回角色的目前位置', () => {

@@ -5,7 +5,7 @@ import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 import { DEFAULT_PREFERENCES } from '@entities/player-settings';
 
-import { createBattleSimulator } from '../model/simulation/battle-simulator';
+import { createBattleSimulator } from '@widgets/battle-arena';
 import type { TickState } from '@shared/lib/game-loop';
 import { BattleInterpolation } from '../lib/scene/battle-interpolation';
 import { CumulativeHitPitch } from '../lib/hit-feedback/cumulative-hit-pitch';

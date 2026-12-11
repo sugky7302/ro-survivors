@@ -1,5 +1,5 @@
 import { MonsterTier } from '@entities/monster';
-import type { BattleMonsterState } from '../../model/battle-state';
+import type { BattleMonsterState } from '@widgets/battle-arena';
 
 /** 血條的原作配色與尺寸，尺寸以原始 HUD 像素表示。 */
 export interface MonsterHpStyle {

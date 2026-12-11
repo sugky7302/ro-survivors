@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { Body, World } from 'cannon-es';
-import type { BattlePickupState } from '../../model/battle-state';
+import type { BattlePickupState } from '@widgets/battle-arena';
 
 /** 動態載入的物理模組型別。 */
 type Cannon = typeof import('cannon-es');

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { BattleSkillSlotState } from '../../model/battle-state';
+import type { BattleSkillSlotState } from '@widgets/battle-arena';
 
 const WIDTH = 46;
 const FADE_MS = 180;

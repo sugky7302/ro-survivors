@@ -4,7 +4,7 @@ import type { PickerChestSlotsView } from '@widgets/level-up-picker';
 import type {
   BattleRunItemSlotEntry,
   BattleRunItemSlotId,
-} from '../battle-state';
+} from '@widgets/battle-arena';
 import { buildRunItemHudView, type RunItemHudInput } from '../battle-view-builders';
 
 /** 原作一般關卡顯示 6 格，無盡之塔顯示 5 格。 */

@@ -3,8 +3,10 @@ import { localeKeySegment, type TranslateService } from '@shared/lib/i18n';
 import type { ChatLog } from '@entities/chat-log';
 import { getMonster, MonsterTier } from '@entities/monster';
 import { getSkill } from '@entities/skill';
-import { getActiveSkillSpec } from './skills/skill-executor';
-import type { BattleEvent } from './battle-state';
+import {
+  type BattleEvent,
+  getActiveSkillSpec,
+} from '@widgets/battle-arena';
 
 /** 技能名稱和怪物名稱採用既有領域翻譯與資料後備。普攻使用規格中的顯示名稱。 */
 export function battleChatSkill(translate: TranslateService, id: string): string {

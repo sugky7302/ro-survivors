@@ -7,8 +7,11 @@ import {
   type AssetManifest, type PaperdollEquipmentAssets, type PaperdollEquipmentLook, type SpriteAsset, type StrAnimationAsset,
 } from '@shared/lib/assets';
 import { SpriteBillboard, spriteFrameRect } from '@shared/lib/world-renderer';
-import type { BattleEvent } from '../../model/battle-state';
-import type { CastleActor, EliteRole } from '../../model/story/castle-elite-fight';
+import {
+  type BattleEvent,
+  type CastleActor,
+  type EliteRole,
+} from '@widgets/battle-arena';
 
 const LOOKS: Record<EliteRole, CharacterLook & Pick<PaperdollEquipmentLook, 'weapon' | 'shield'>> = {
   paladin: { gender: 'm', hair: 1, hairColor: 6, cloth: 0, weapon: 1101, shield: 2101 },

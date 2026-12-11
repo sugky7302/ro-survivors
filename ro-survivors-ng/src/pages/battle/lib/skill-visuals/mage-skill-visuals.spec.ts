@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { sharedSpriteLoader, sharedStrLoader, type AssetManifest, type StrAnimationAsset } from '@shared/lib/assets';
-import type { BattleMonsterState, BattleZoneState } from '../../model/battle-state';
+import type { BattleMonsterState, BattleZoneState } from '@widgets/battle-arena';
 import { MageSkillVisuals, mageBoltPose, mageSoulPose } from './mage-skill-visuals';
 
 afterEach(() => vi.restoreAllMocks());

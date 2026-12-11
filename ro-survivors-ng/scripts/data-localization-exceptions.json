@@ -60,13 +60,5 @@
       "角色": 1,
       "請選擇相容的 RO Survivors JSON 存檔。": 1
     }
-  },
-  "src/pages/battle/model/data/talent-effects.data.ts": {
-    "reason": "原作的韓文武器類型識別名稱",
-    "values": {
-      "단검": 1,
-      "양손검": 1,
-      "카타르": 1
-    }
   }
 }

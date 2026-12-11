@@ -20,7 +20,18 @@ import {
   type PaperdollEquipmentLook,
   type SpriteAsset,
 } from '@shared/lib/assets';
-import type { CastleCamera, CastleSceneFrame } from '../../model/story/castle-elite-fight';
+import {
+  type BattleEvent,
+  type BattleMonsterState,
+  BattlePhase,
+  type BattlePlayerState,
+  type BattleProjectileState,
+  type BattleState,
+  type BattleZoneState,
+  bossAttackLabelKey,
+  type CastleCamera,
+  type CastleSceneFrame,
+} from '@widgets/battle-arena';
 import { BattleDamageNumbers, type ProjectedDamageNumber } from '../damage-numbers/battle-damage-numbers';
 import { damageNumberColor } from '../damage-numbers/critical-number-style';
 import { BattleHitFeedback, isDirectMonsterHit, type MonsterImpactPose } from '../hit-feedback/battle-hit-feedback';
@@ -28,7 +39,6 @@ import { BattleHitSparks } from '../hit-feedback/battle-hit-sparks';
 import { BattleSpriteBatches } from '../battle-sprite-batches';
 import { BattleMonsterVisuals } from '../actors/battle-monster-visuals';
 import { BattleCastBars } from '../skill-visuals/battle-cast-bars';
-import { bossAttackLabelKey } from '../../model/bosses/label';
 import { BattleCastVisuals } from '../skill-visuals/battle-cast-visuals';
 import { BattleBossVisuals, bossAreaGeometry, placeBossArea, showAboveTerrain, type EffectMesh } from '../encounters/battle-boss-visuals';
 import { createRodProjectileTexture } from '../skill-visuals/rod-projectile';
@@ -40,15 +50,6 @@ import { MapTorchVisuals } from './map-torch-visuals';
 import { MonsterHpOverlay, monsterHpStyle, type MonsterHpSample } from '../actors/monster-hp-overlay';
 import type { CharacterLook } from '@entities/character';
 import { formatTranslation, type Translator } from '@shared/lib/i18n';
-import {
-  BattlePhase,
-  type BattleEvent,
-  type BattleMonsterState,
-  type BattlePlayerState,
-  type BattleProjectileState,
-  type BattleState,
-  type BattleZoneState,
-} from '../../model/battle-state';
 
 const BOSS_AREA_FX = {
   wave: { color: 0x91deff, durationMs: 800 },

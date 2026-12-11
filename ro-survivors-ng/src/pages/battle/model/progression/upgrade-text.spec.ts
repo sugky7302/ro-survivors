@@ -5,7 +5,7 @@ import ptSkill from '../../../../../public/locales/pt-br/skill.json';
 import zhSkill from '../../../../../public/locales/zh-tw/skill.json';
 import esSkill from '../../../../../public/locales/es-es/skill.json';
 import { createKeyTranslator } from '@shared/lib/i18n/key-catalog';
-import type { BattleSkillUpgradeEntry } from '../battle-state';
+import type { BattleSkillUpgradeEntry } from '@widgets/battle-arena';
 import { formatSkillTooltipUpgrades, formatUpgradeHistory, mergeUpgradeHistory } from './upgrade-text';
 
 describe('強化歷程格式', () => {

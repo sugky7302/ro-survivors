@@ -1,7 +1,7 @@
 import { resolveAssetUrl } from '@shared/lib/assets';
 import type { Translator } from '@shared/lib/i18n';
 import type { PlayerStatusHudView } from '@widgets/battle-hud';
-import type { BattleBuffState, BattlePlayerState, BattlePlayerStatusState } from './battle-state';
+import type { BattleBuffState, BattlePlayerState, BattlePlayerStatusState } from '@widgets/battle-arena';
 
 /** 玩家增益的效果欄位對應戰鬥執行器中的數值單位。 */
 const BUFF_EFFECTS: Readonly<Record<string, readonly [label: string, format: 'percent' | 'number' | 'flag' | 'charges', icon: string]>> = {

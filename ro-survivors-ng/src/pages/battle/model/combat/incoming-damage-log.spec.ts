@@ -3,9 +3,11 @@ import { normalizeAccountStash } from '@entities/account-stash';
 import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities/character';
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 import { localeFixtureTranslator } from '@shared/lib/i18n/testing';
-import { createBattleSimulator } from '../simulation/battle-simulator';
-import type { BattleInitConfig } from '../battle-state';
-import { IncomingDamageLog } from './incoming-damage-log';
+import {
+  type BattleInitConfig,
+  createBattleSimulator,
+  IncomingDamageLog,
+} from '@widgets/battle-arena';
 import { buildIncomingDamageView } from '../incoming-damage-view';
 
 const melee = { kind: 'melee', monsterId: 'thief_bug' } as const;

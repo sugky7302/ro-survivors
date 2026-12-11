@@ -26,7 +26,7 @@
 
 指定技能、元素、形態、召喚與治療都是特殊詞條。每件稀有或史詩最多一條特殊隨機詞條。傳說與遺物最多兩條，且效果項目須不同。品質 5 稱為遺物，沿用原品質 5 色票和掉落條件。裝備階級 T1–T3 仍決定既有基礎攻防的階級係數。它不再乘新詞條值，也不額外限制開孔。 [共用品質色票](../../ro-survivors-ng/src/shared/lib/quality-colors/index.ts) · [現行品質與階級](../../ro-survivors-ng/src/entities/item/model/data/rarity.data.ts)
 
-粗糙進入新制一般掉落。若一般掉落原先擲中普通，且該來源允許普通品質，其中 15% 改為粗糙。保持裝備總掉率。既有有最低品質的特殊掉落規則保留。起始裝、商店贈送品與其他現行不可精煉品保留原規則。首版試玩目錄只納入可精煉基底。 [現行掉落](../../ro-survivors-ng/src/pages/battle/model/loot/loot-system.ts) · [精煉資格](../../ro-survivors-ng/src/entities/item/model/refine.rules.ts)
+粗糙進入新制一般掉落。若一般掉落原先擲中普通，且該來源允許普通品質，其中 15% 改為粗糙。保持裝備總掉率。既有有最低品質的特殊掉落規則保留。起始裝、商店贈送品與其他現行不可精煉品保留原規則。首版試玩目錄只納入可精煉基底。 [現行掉落](../../ro-survivors-ng/src/widgets/battle-arena/model/loot/loot-system.ts) · [精煉資格](../../ro-survivors-ng/src/entities/item/model/refine.rules.ts)
 
 ### 2.2 詞條池與數值
 
@@ -225,9 +225,9 @@
 
 #### 6.3.2 本專案現況
 
-- 新主動技能起始為 Lv 1。每張升級卡增加一種修飾、記錄歷史，並把該槽的局內等級加 1。程式沒有所有主動技能共用的等級上限。候選取決於技能可用維度及各維度剩餘量。傷害、冷卻與效果的候選規格為無限，實際數值仍可受公式、技能效果上限及最短冷卻限制。例行計數卡上限各有單位及例外。投射物卡通常最多 3 張，脈衝與齊射通常最多 4 張，還要看技能自身剩餘量。 [起始等級](../../ro-survivors-ng/src/pages/battle/model/skills/skill-slots.ts#L9) · [升級與計數](../../ro-survivors-ng/src/pages/battle/model/skills/skill-upgrades.ts#L52) · [各維度規格](../../ro-survivors-ng/src/pages/battle/model/battle-constants.ts#L258) · [選卡套用](../../ro-survivors-ng/src/pages/battle/model/skills/skill-upgrades.ts#L131)
-- 局內等級、升級卡修飾與神祇階數是各自的資料。一般傷害、冷卻、半徑、持續及效果強度來自技能基礎規格和對應修飾。一般規格的等級表多取第 1 級。查表可夾到最後一級，但這只限制該欄位，沒有把局內等級封頂。單純提高等級值時，只有正式讀取等級的公式會變。 [一般技能結算](../../ro-survivors-ng/src/pages/battle/model/skills/active-skill-casts.ts#L110) · [修飾與效果階數](../../ro-survivors-ng/src/pages/battle/model/skills/skill-modifiers.ts#L94) · [等級表](../../ro-survivors-ng/src/entities/skill/model/skill-rules.ts#L69)
-- 火箭術、冰箭術、雷擊術有天賦共享邏輯。成立時，該次施放用自己的局內等級加上已取得同組技能的 `等級 − 1`，並合併其局內修飾。戰鬥提示也使用這一組結果。 [共享升級](../../ro-survivors-ng/src/pages/battle/model/skills/skill-modifiers.ts#L42) · [戰鬥提示](../../ro-survivors-ng/src/pages/battle/model/skills/skill-modifiers.ts#L227)
+- 新主動技能起始為 Lv 1。每張升級卡增加一種修飾、記錄歷史，並把該槽的局內等級加 1。程式沒有所有主動技能共用的等級上限。候選取決於技能可用維度及各維度剩餘量。傷害、冷卻與效果的候選規格為無限，實際數值仍可受公式、技能效果上限及最短冷卻限制。例行計數卡上限各有單位及例外。投射物卡通常最多 3 張，脈衝與齊射通常最多 4 張，還要看技能自身剩餘量。 [起始等級](../../ro-survivors-ng/src/widgets/battle-arena/model/skills/skill-slots.ts#L9) · [升級與計數](../../ro-survivors-ng/src/widgets/battle-arena/model/skills/skill-upgrades.ts#L52) · [各維度規格](../../ro-survivors-ng/src/widgets/battle-arena/model/battle-constants.ts#L258) · [選卡套用](../../ro-survivors-ng/src/widgets/battle-arena/model/skills/skill-upgrades.ts#L131)
+- 局內等級、升級卡修飾與神祇階數是各自的資料。一般傷害、冷卻、半徑、持續及效果強度來自技能基礎規格和對應修飾。一般規格的等級表多取第 1 級。查表可夾到最後一級，但這只限制該欄位，沒有把局內等級封頂。單純提高等級值時，只有正式讀取等級的公式會變。 [一般技能結算](../../ro-survivors-ng/src/widgets/battle-arena/model/skills/active-skill-casts.ts#L110) · [修飾與效果階數](../../ro-survivors-ng/src/widgets/battle-arena/model/skills/skill-modifiers.ts#L94) · [等級表](../../ro-survivors-ng/src/entities/skill/model/skill-rules.ts#L69)
+- 火箭術、冰箭術、雷擊術有天賦共享邏輯。成立時，該次施放用自己的局內等級加上已取得同組技能的 `等級 − 1`，並合併其局內修飾。戰鬥提示也使用這一組結果。 [共享升級](../../ro-survivors-ng/src/widgets/battle-arena/model/skills/skill-modifiers.ts#L42) · [戰鬥提示](../../ro-survivors-ng/src/widgets/battle-arena/model/skills/skill-modifiers.ts#L227)
 
 | 技能 | 直接把施放所用等級加 1 的差異 | 試行建議 |
 | --- | --- | --- |
@@ -237,14 +237,14 @@
 | 露天商店 `vending` | 每升一級，爆炸基礎半徑增加 8% 的 Lv 1 半徑，爆炸基礎傷害增加 20% 的 Lv 1 傷害。引誘半徑也取自該半徑。目標數與持續時間由另外的效果階數決定。 | 延後開放。傷害與覆蓋範圍同時增加，須先納入雙預算，並讓提示顯示實際爆炸數值。 |
 | 狂擊 `bash`、神聖之光 `holy_light`、治癒術 `heal`、天使之賜福 `blessing` | 現行施放沒有因加這一級而額外增加傷害、半徑或治療。治癒術的基礎治療與天使之賜福的效果主要讀取效果修飾。狂擊與神聖之光依個別升級維度變動。 | 先排除。日後若新增明確的每級數值才建立資格。普攻、被動、神祇技與衍生觸發首批也排除。 |
 
-表內百分比是固定目標、命中及其他修飾下的公式比較，尚無實機平衡數據。 [連擊公式](../../ro-survivors-ng/src/entities/skill/model/skill-tooltip-stats.ts#L19) · [落地與連鎖](../../ro-survivors-ng/src/pages/battle/model/skills/active-skill-casts.ts#L594) · [露天商店](../../ro-survivors-ng/src/pages/battle/model/skills/merchant-skill-casts.ts#L51) · [治癒術](../../ro-survivors-ng/src/pages/battle/model/skills/support-skill-casts.ts#L36)
+表內百分比是固定目標、命中及其他修飾下的公式比較，尚無實機平衡數據。 [連擊公式](../../ro-survivors-ng/src/entities/skill/model/skill-tooltip-stats.ts#L19) · [落地與連鎖](../../ro-survivors-ng/src/widgets/battle-arena/model/skills/active-skill-casts.ts#L594) · [露天商店](../../ro-survivors-ng/src/widgets/battle-arena/model/skills/merchant-skill-casts.ts#L51) · [治癒術](../../ro-survivors-ng/src/widgets/battle-arena/model/skills/support-skill-casts.ts#L36)
 
 #### 6.3.3 建議方案
 
 1. **資格與來源。** 首批限定第 321 批版本化部位池內的相容施法武器。有效品質為史詩以上。詞條佔一個隨機特殊名額，同件最多一條。目標用技能 ID，由底材與職系決定。生成時不讀當下局內技能。詞條固定為 +1，精煉、T1–T3 和品質升階不放大數值。先把聖靈召喚加入允許表。盾牌待盾系技能有明確等級用途後另審。護甲、披肩、鞋與飾品維持第 321 批各自的用途。 [第 321 批部位規格](../equipment-affix-slots/PLAN.md#33-方案-c-的固定與隨機詞綴)
 2. **有效等級與上限。** 當指定技能已建立本局主動技能槽，而且入場裝備帶有合法詞條時，先算現有局內與共享等級，再加裝備 1。每個技能跨全身最多 +1，重複來源顯示「已達裝備上限」。裝備可使有效等級高於本局局內等級。各技能已定的效果上限、資料欄最後一級與第 6.2 節預算繼續生效。若全數吃滿上限，提示顯示裝備加成未生效。未取得時顯示「取得後生效」。裝備加值不增加局內升級歷史、局內修飾、效果階數或神祇階數。 [逐技能預算](#62-逐技能上限)
 3. **命中段數與傷害。** 比較同一施放的原始有效段數與加級段數。首批允許每個原有目標多 1 段。同一次施放、同一目標的總原始傷害，相比同配裝且停用本詞條時最多增加 15%，並共用裝備 +35% 與合計 2.50 倍的預算。取最緊的上限後，將該次總傷害分攤到各段。原本 3 段共 300 的例子，4 段合計最多 345，每段 86.25，若已達預算則合計維持 300。裝備新增段不多觸發裝備、神祇、控制或連鎖。原有發數與目標數按原規則結算，額外主投射物仍走第 6.2 節的資格及預算。驗收時另測短命敵人可能因單段降低而較晚擊殺。
-4. **顯示。** 裝備明細顯示「聖靈召喚有效等級 +1」。技能提示顯示「局內 Lv 3 · 裝備 +1 · 有效 Lv 4」。觸發共享時再列「共享 +N」。能力列顯示實際命中段數、每段傷害與上限狀態。升級卡以局內等級作為標題，例如「局內 Lv 3 → 4」。另外預覽「有效 Lv 4 → 5」及實際改變的數值。卡片候選與顯示以同一次前後結算為準。 [選卡目前使用局內等級](../../ro-survivors-ng/src/pages/battle/model/progression/picker-system.ts#L168)
+4. **顯示。** 裝備明細顯示「聖靈召喚有效等級 +1」。技能提示顯示「局內 Lv 3 · 裝備 +1 · 有效 Lv 4」。觸發共享時再列「共享 +N」。能力列顯示實際命中段數、每段傷害與上限狀態。升級卡以局內等級作為標題，例如「局內 Lv 3 → 4」。另外預覽「有效 Lv 4 → 5」及實際改變的數值。卡片候選與顯示以同一次前後結算為準。 [選卡目前使用局內等級](../../ro-survivors-ng/src/widgets/battle-arena/model/progression/picker-system.ts#L168)
 5. **GS 與相容。** 首批詞條給 0 GS，沿用條件技能詞條的既有規劃。同品質換詞仍由普通詞條、基礎攻防及品質計算原有 GS。進關後學到技能、吃到上限或失去詞條，也不改入場分數。開局鎖定規則版本及參與結算的裝備實例。局內保存局內等級與歷史，由規則及裝備重算有效等級。續玩和本機重播保留同一套規則與裝備資料。缺新旗標的既有局沿用原行為與亂數序列。完整備份保留詞條，原作 v1 省略此詞條並顯示差異。 [GS 規劃](#23-裝備分數) · [現行 GS 公式](../../ro-survivors-ng/src/entities/item/model/gearscore.rules.ts#L230) · [第 321 批的戰鬥版本](../equipment-affix-slots/PLAN.md#72-戰鬥快照與塔樓重播)
 
 驗收需涵蓋未取得、Lv 1 取得後生效、卸下後的新一局、後續選卡、滿預算、重複來源、不同目標數和靈魂充能。另用固定種子對照新局、續玩、重播以及舊局的傷害事件和亂數序列。測試新規則時，技能卡、戰鬥提示與實際結算必須讀到同一組數值。

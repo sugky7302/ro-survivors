@@ -13,8 +13,10 @@ import type { CharacterStats } from '@entities/character';
 import { computeRefinedBaseStats, defToDamageReduction, getGearStatEffects } from '@entities/item';
 import { evaluateWikiCalculator } from '@widgets/wiki';
 
-import { castTimeSeconds } from './battle-constants';
-import { computeBattleStats } from './player/player-init';
+import {
+  castTimeSeconds,
+  computeBattleStats,
+} from '@widgets/battle-arena';
 
 interface ParityScenario {
   readonly label: string;

@@ -3,7 +3,7 @@ import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 import { decodeRunSnapshot, encodeRunSnapshot, type RunSnapshotV1 } from '@entities/run-session';
 import { describe, expect, it } from 'vitest';
-import { bossTreeSnapshotSchema } from './bosses/boss-tree-snapshot';
+import { bossTreeSnapshotSchema } from './boss-runtime/boss-tree-snapshot';
 import { createBattleSimulator } from './simulation/battle-simulator';
 import type { BattleInitConfig, BattleSimulator } from './battle-state';
 

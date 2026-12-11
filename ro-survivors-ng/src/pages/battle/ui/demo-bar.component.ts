@@ -23,7 +23,7 @@ import {
   type TowerDemoSpeed,
 } from '@entities/tower';
 import { TranslateService, TranslatePipe } from '@shared/lib/i18n';
-import { getActiveSkillSpec } from '../model/index';
+import { getActiveSkillSpec } from '@widgets/battle-arena';
 
 @Component({
   selector: 'battle-demo-bar',

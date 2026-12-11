@@ -5,8 +5,16 @@ import {
   strAnimationDuration, type AssetManifest, type SpriteAsset, type StrAnimationAsset,
 } from '@shared/lib/assets';
 import { createSpriteAtlasTexture, SpriteBillboard, spriteFrameRect } from '@shared/lib/world-renderer';
-import { ELEMENT_BOLT_FLIGHT_MS, LIGHTNING_STR_START_MS, SOUL_STRIKE_FLIGHT_MS } from '../../model/battle-skill-audio';
-import type { BattleEvent, BattleMonsterState, BattleProjectileState, BattleZoneState, MonsterGroundSprite } from '../../model/battle-state';
+import {
+  type BattleEvent,
+  type BattleMonsterState,
+  type BattleProjectileState,
+  type BattleZoneState,
+  ELEMENT_BOLT_FLIGHT_MS,
+  LIGHTNING_STR_START_MS,
+  type MonsterGroundSprite,
+  SOUL_STRIKE_FLIGHT_MS,
+} from '@widgets/battle-arena';
 import { COMBAT_ATLAS, COMBAT_CAST_SPARKS, COMBAT_PARTICLES, COMBAT_STR, COMBAT_WAVES } from './combat-skill-art';
 
 /** 戰鬥平面上的位置，與地形高度分開處理。 */

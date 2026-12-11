@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { BattleProjectileState, BattleZoneState } from '../../model/battle-state';
+import type { BattleProjectileState, BattleZoneState } from '@widgets/battle-arena';
 
 /** 視覺物件以模擬 ID 保存，並於同一 ID 結束時釋放。 */
 type CombatFieldVisual<T> = { readonly frame: (state: T, opacity: number) => void; readonly dispose: () => void };

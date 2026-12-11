@@ -6,8 +6,11 @@ import { EquipmentSlotId } from '@entities/item';
 import { JobId } from '@entities/job';
 import type { RunSnapshotV1 } from '@entities/run-session';
 import { localeFixtureTranslator } from '@shared/lib/i18n/testing';
-import { createBattleSimulator } from '../simulation/battle-simulator';
-import type { BattleInitConfig, BattlePickerChoice } from '../battle-state';
+import {
+  type BattleInitConfig,
+  type BattlePickerChoice,
+  createBattleSimulator,
+} from '@widgets/battle-arena';
 import { pickerSkillEffects } from './picker-effect-rows';
 
 /** 建立只含效果描述與目前加成的火箭術升級卡。 */

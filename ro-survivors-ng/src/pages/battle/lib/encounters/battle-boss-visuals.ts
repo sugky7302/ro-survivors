@@ -1,9 +1,15 @@
 import * as THREE from 'three';
-import { festivalRitualAreas } from '../../model/spawning/festival-rare';
-import type {
-  BattleAttackTelegraph, BattleBossArea, BattleBossAttackTelegraph, BattleBossTrace,
-  BattleBossTraceArea, BattleBossZone, BattleMonsterState, BattleState,
-} from '../../model/battle-state';
+import {
+  type BattleAttackTelegraph,
+  type BattleBossArea,
+  type BattleBossAttackTelegraph,
+  type BattleBossTrace,
+  type BattleBossTraceArea,
+  type BattleBossZone,
+  type BattleMonsterState,
+  type BattleState,
+  festivalRitualAreas,
+} from '@widgets/battle-arena';
 import { BossWarningMaterial } from './boss-warning-material';
 import { KoboldDuelVisual } from './kobold-duel-visual';
 import { MoonBellVisual } from './moon-bell-visual';

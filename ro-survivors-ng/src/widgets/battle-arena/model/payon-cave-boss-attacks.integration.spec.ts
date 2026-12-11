@@ -4,7 +4,7 @@ import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 
 import { createBattleSimulator } from './simulation/battle-simulator';
-import { BossAttackController } from './bosses/controller';
+import { BossAttackController } from './boss-runtime/controller';
 import { createRuntimeMonster } from './spawning/wave-spawner';
 import type { BattleEvent, BattleInitConfig, BattleSimulator } from './battle-state';
 import { skillAtomSnapshotSchema } from './skills/skill-atom-snapshot';
