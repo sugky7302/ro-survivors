@@ -3,18 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { normalizeAccountStash } from '@entities/account-stash';
 import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities/character';
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
-import {
-  type BattleEvent,
-  type BattleState,
-  createBattleSimulator,
-  LOCK_CELLS,
-  type StoryCommand,
-  StoryController,
-  type StoryMap,
-  storyPoint,
-  SUNKEN_CELLS,
-} from '@widgets/battle-arena';
-import { BattlePage } from './battle.page';
+import type { BattleEvent, BattleState } from '../model/battle-state';
+import { createBattleSimulator } from '../model/simulation/battle-simulator';
+import { StoryController, type StoryCommand, type StoryMap } from '../model/story/story-controller';
+import { LOCK_CELLS, storyPoint, SUNKEN_CELLS } from '../model/story/story-data';
+import { BattleArenaSession } from './battle-arena-session';
 
 const map: StoryMap = {
   width: 270, height: 100, start: [69, 173],
@@ -42,8 +35,8 @@ describe('沉船故事的頭目出場與對話', () => {
     const events: BattleEvent[] = [];
     let confirm = false;
 
-    // 使用頁面實際的每幀流程、確認鍵及故事指令。省略 DOM 和鏡頭。
-    const page = BattlePage.prototype as unknown as {
+    // 使用畫布宿主實際的每幀流程、確認鍵及故事指令。省略 DOM 和鏡頭。
+    const page = BattleArenaSession.prototype as unknown as {
       step(): void;
       advanceStory(): void;
       applyStoryCommand(command: StoryCommand | undefined): void;
@@ -54,16 +47,16 @@ describe('沉船故事的頭目出場與對話', () => {
       scene: null,
       zone: { run: (fn: () => void) => fn() },
       activeReplay: () => null,
-      reward: () => null,
-      hasActiveDropReveal: () => false,
-      dialogue: () => story.dialogue,
-      checkpoint: () => undefined,
       refreshStory: () => undefined,
-      syncState: () => {
-        for (const event of simulator.drainEvents()) {
-          events.push(event);
-          if (event.type === 'monster_die') story.defeated(event.defId);
-        }
+      hooks: {
+        readOverlays: () => ({ reward: false, dropReveal: false, compactDrops: false }),
+        onCheckpoint: () => undefined,
+        onState: () => {
+          for (const event of simulator.drainEvents()) {
+            events.push(event);
+            if (event.type === 'monster_die') story.defeated(event.defId);
+          }
+        },
       },
       step: page.step,
       advanceStory: page.advanceStory,

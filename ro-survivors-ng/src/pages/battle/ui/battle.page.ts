@@ -1,12 +1,11 @@
+import { BattleArenaCanvasComponent, type BattleArenaSession } from '@widgets/battle-arena';
 import { pageDamageNumberOptions } from '../lib/damage-numbers/page-damage-number-options';
 import { buildIncomingDamageView } from '../model/incoming-damage-view';
 import {
   battleChestCost,
-  type BattleClickBounds,
   type BattleEndlessState,
   type BattleEvent,
   type BattleInitConfig,
-  type BattleInput,
   BattlePhase,
   type BattlePickerChoice,
   BattlePickerChoiceKind,
@@ -17,32 +16,14 @@ import {
   type BattleSkillTooltipStats,
   type BattleState,
   type BattleSummary,
-  canBattleClickMove,
-  type CastleSceneFrame,
-  computeBattleClickPath,
-  createBattleReplayRng,
-  createBattleSimulator,
-  CRITICAL_HIT_SFX,
-  criticalHitSoundUrls,
   formatAttackSpeedTotal,
   formatCriticalYield,
   formatDoubleCastYield,
-  GEM_PICKUP_SFX,
   getActiveSkillSpec,
   hasAutoChestChoice,
-  MONSTER_FUSE_SOUNDS,
   pickerChoiceFlags,
-  RANGED_ATTACK_SOUNDS,
-  resolveBattleBgmTrack,
-  resolveBattleMoveInput,
-  resolveStageScript,
-  runBattleSteps,
   SKILL_DEITY_RULE,
-  STORY_MAPS,
-  type StoryCommand,
-  StoryController,
-  type StoryMap,
-  ZENY_PICKUP_SFX,
+  type StoryController,
 } from '@widgets/battle-arena';
 import { readProgressValue } from '@entities/save-game';
 import { ChatLog } from '@entities/chat-log';
@@ -54,36 +35,25 @@ import {
   ChangeDetectionStrategy,
   Component,
   HostListener,
-  ElementRef,
-  NgZone,
   OnDestroy,
   ViewChild,
   computed,
-  effect,
   inject,
   signal,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { GameLoop, type TickState } from '@shared/lib/game-loop';
-import { InputRouter } from '@shared/lib/input';
-import { ORBIT_CAMERA } from '@shared/lib/orbit-camera';
-import { MOUSE_FOLLOW_INTERVAL, stepMouseFollow } from '@shared/lib/click-move';
-import type { WalkGrid } from '@shared/lib/walk-grid';
 import {
   composePaperdollLayers,
-  fetchAssetManifest,
-  resolveManifestMapUrl,
   resolveManifestItemIconUrl,
   resolveManifestIconUrl,
-  resolveManifestSoundUrl,
   type AssetManifest,
   type PaperdollEquipmentLook,
 } from '@shared/lib/assets';
-import { CharacterRepository, type Character, type CharacterLook, BASE_LEVEL_CAP, JOB_LEVEL_CAP, baseExperienceToNext, characterJob, hasHunterFalcon, jobExperienceToNext, normalizeCharacter, overflowCriticalMultiplier, overflowOutcomes, statBudget } from '@entities/character';
+import { CharacterRepository, type Character, type CharacterLook, BASE_LEVEL_CAP, JOB_LEVEL_CAP, baseExperienceToNext, characterJob, jobExperienceToNext, normalizeCharacter, overflowCriticalMultiplier, overflowOutcomes, statBudget } from '@entities/character';
 import { ACHIEVEMENT_STORAGE_KEY, activeAchievementPerks, completedAchievements, normalizeAchievements, type AchievementProgress } from '@entities/achievement';
 import type { DifficultyPace } from '@entities/difficulty';
 import { getRarityByIndex } from '@entities/item';
-import { getMonster, MONSTER_SUBSTITUTE_SOUND_IDS, MonsterTier } from '@entities/monster';
+import { getMonster, MonsterTier } from '@entities/monster';
 import { getJob, getStartSkill } from '@entities/job';
 import { petSpriteId } from '@entities/pet';
 import { BOSS_TREE_RULES, bossSnapshotCompatibility, canCaptureRun, resolveRunReturnHub } from '@entities/run-session';
@@ -97,35 +67,24 @@ import {
   type SkillTooltipRow,
 } from '@entities/skill';
 import {
-  appendReplayInput,
   findLocalTowerReplay,
   removeOutdatedTowerReplays,
   nextTowerSpeed,
   readTowerSpeed,
-  sampleReplayInputAtTick,
   saveLocalTowerReplay,
   writeTowerSpeed,
   type LocalTowerReplay,
   type TowerDemoSpeed,
-  type TowerReplayInputRun,
-  type TowerReplayPick,
   type TowerSpeed,
 } from '@entities/tower';
 import { DifficultyRepository } from '@features/difficulty';
-import { buildPaperdollLook } from '@features/manage-cosmetics';
 import { RunProgress, StoryRewardComponent, storyPromotions, storyWeaponIds, type StoryRewardChoice } from '@features/run-progress';
-import { MenuAudio } from '@features/settings';
-import { GameAudio, type BgmId } from '@shared/lib/audio';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { formatLocale, TranslatePipe, TranslateService, type TranslationArgs, type Translator } from '@shared/lib/i18n';
 import { OverlayService, RoWindowComponent, RoButtonDirective } from '@shared/ui';
 import { OptionsComponent } from '@widgets/options';
 import { CELL_SIZE } from '@shared/lib/world-renderer';
-import { CumulativeHitPitch } from '@widgets/battle-arena';
-import { criticalMonsterHitTier } from '@widgets/battle-arena';
-import { hasPlayerImpact } from '@widgets/battle-arena';
-import { BattleInterpolation, interpolateCastle } from '@widgets/battle-arena';
-import { battleConfig, battleRewards, isStoryId } from '../model/battle-entry';
+import { battleConfig, battleRewards } from '../model/battle-entry';
 import {
   buildDropRevealItemView,
   buildHudBosses,
@@ -139,7 +98,7 @@ import { buildPlayerStatusHud } from '../model/player-status-hud';
 import { buildChestSlots } from '../model/progression/chest-slots.rules';
 import { buildPickerSkillSlots, pickerProgressLevel, resolvePickerCardIcon } from '../model/progression/picker-view.rules';
 import { minimapGridCoord, minimapFindArea, minimapAreaCoord, SUNKEN_STORY_AREAS } from '../model/minimap.rules';
-import { BattleScene } from '@widgets/battle-arena';
+import type { BattleScene } from '@widgets/battle-arena';
 import { loadBattlePaperdollAppearance } from '@widgets/battle-arena';
 import { nextBattleSpeed, readCompactDrops, writeCompactDrops, type BattleShortcutToggle } from '../model/battle-shortcuts';
 import { BattleShortcutsComponent } from './battle-shortcuts.component';
@@ -156,7 +115,7 @@ import {
 } from '@widgets/drop-reveal';
 import { DpsMeterComponent, buildDpsViewFromEntries, type DpsView } from '@widgets/dps-meter';
 import { PauseSummaryComponent, type PauseSummaryView } from '@widgets/pause-summary';
-import { PlayerPreferencesRepository, resolveFpsLimit } from '@entities/player-settings';
+import { PlayerPreferencesRepository } from '@entities/player-settings';
 import { formatSkillTooltipUpgrades } from '../model/progression/upgrade-text';
 import { pickerSkillEffects } from '../model/progression/picker-effect-rows';
 import {
@@ -169,9 +128,6 @@ import {
   towerHudScoreText,
 } from '../model/index';
 import { PASSIVE_SKILL_SPECS } from '@entities/skill';
-
-const SIMULATION_HZ = 60;
-const STEP_MS = 1000 / SIMULATION_HZ;
 
 /** 面板在一般關卡顯示本局速度及自動選取狀態。 */
 interface BattleShortcutView {
@@ -188,25 +144,14 @@ const STAT_VIEW_INTERVAL_MS = 500;
 /** DPS 面板開關的本機鍵，原作 `px="ro-survivors.dps-open"`。 */
 const DPS_OPEN_KEY = 'ro-survivors.dps-open';
 
-/** 將目前語系的翻譯函式接給戰鬥場景（供寵物發言泡泡及多重施放提示）。 */
-export function bindBattleSceneTranslator(
-  target: { translator: Translator },
-  translate: Pick<TranslateService, 'translate'>,
-): void {
-  target.translator = (key, args) => translate.translate(key, args);
-}
-
 /** 戰鬥頁面（路由 'battle'，由 t24 登記）。 */
 @Component({
   selector: 'app-battle',
-  imports: [ChatLogComponent, LevelUpPickerComponent, BattleHudComponent, DropRevealComponent, DpsMeterComponent, PauseSummaryComponent, OptionsComponent, RoWindowComponent, RoButtonDirective, StoryRewardComponent, DemoBarComponent, BattleShortcutsComponent, TranslatePipe, BattleStatWindowComponent],
+  imports: [BattleArenaCanvasComponent, ChatLogComponent, LevelUpPickerComponent, BattleHudComponent, DropRevealComponent, DpsMeterComponent, PauseSummaryComponent, OptionsComponent, RoWindowComponent, RoButtonDirective, StoryRewardComponent, DemoBarComponent, BattleShortcutsComponent, TranslatePipe, BattleStatWindowComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="battle-root">
-      <canvas #battleCanvas class="battle-canvas" [style.visibility]="sceneVisible() ? null : 'hidden'"></canvas>
-      <canvas #monsterHpCanvas class="monster-hp-overlay" aria-hidden="true"
-        [style.visibility]="sceneVisible() ? null : 'hidden'"></canvas>
-      <span #multiCastNotice class="battle-multi-cast" aria-hidden="true" hidden></span>
+      <battle-arena-canvas />
       @if (!sceneVisible() && !error()) {
         <div class="battle-loading" role="status">{{ 'battle.loading' | translate }}</div>
       }
@@ -380,14 +325,6 @@ export function bindBattleSceneTranslator(
       :host { display: block; width: 100%; height: 100%; }
       .battle-root { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--ro-menu-backdrop); }
       .battle-loading { position: absolute; inset: 0; z-index: 54; display: grid; place-items: center; color: #fff; font-size: var(--fs-lg, 18px); }
-      .battle-canvas { width: 100%; height: 100%; display: block; }
-      .monster-hp-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-      .battle-multi-cast {
-        position: absolute; top: 0; left: 0; pointer-events: none; white-space: nowrap;
-        color: var(--quality-rare); font-size: var(--fs-lg, 18px); font-weight: 900; line-height: 1.25;
-        text-shadow: 0 0 2px var(--quality-surface), 0 1px 3px var(--quality-surface);
-      }
-      .battle-multi-cast[data-count='4'] { color: var(--quality-epic); }
       .tc-btn { pointer-events: auto; touch-action: none; -webkit-user-select: none; user-select: none; width: 46px; height: 46px; border-radius: 50%; padding: 0; display: flex; align-items: center; justify-content: center; color: var(--ro-blue-3, #9dc2ff); line-height: 0; background: var(--hud-panel, rgba(18, 22, 42, 0.86)); border: 1px solid var(--ro-border, rgba(154, 185, 255, 0.45)); box-shadow: var(--hud-shadow, 0 2px 8px rgba(0, 0, 0, 0.35)); opacity: 0.88; transition: transform 0.08s; cursor: pointer; }
       .tc-btn.down { transform: scale(0.92); color: #fff; background: linear-gradient(#8fb0ee, #4d6fbf); }
       .tc-btn svg { display: block; flex: none; }
@@ -479,9 +416,36 @@ export function bindBattleSceneTranslator(
   ],
 })
 export class BattlePage implements AfterViewInit, OnDestroy {
-  @ViewChild('battleCanvas', { static: true }) canvasRef!: ElementRef<HTMLCanvasElement>;
-  @ViewChild('multiCastNotice', { static: true }) private multiCastNoticeRef!: ElementRef<HTMLElement>;
-  @ViewChild('monsterHpCanvas', { static: true }) private monsterHpCanvasRef!: ElementRef<HTMLCanvasElement>;
+
+  @ViewChild(BattleArenaCanvasComponent, { static: true }) private canvasHost!: BattleArenaCanvasComponent;
+  private arena: BattleArenaSession | null = null;
+
+  /** 正式頁透過掛載讀取目前戰況供各視窗使用。 */
+  private get state(): BattleState | null { return this.arena?.state ?? null; }
+
+  /** 操作模擬器後發佈新的戰況。 */
+  private set state(value: BattleState | null) { if (this.arena) this.arena.state = value; }
+
+  /** 取得已掛載的模擬器，供選卡和正式局結算操作使用。 */
+  private get simulator(): BattleSimulator | null { return this.arena?.simulator ?? null; }
+
+  /** 取得劇情目標和選擇獎勵所需的控制器。 */
+  private get story(): StoryController | undefined { return this.arena?.story; }
+
+  /** HUD 與掉落介面共用場景已載入的素材索引。 */
+  private get manifest(): AssetManifest | null { return this.arena?.manifest ?? null; }
+
+  /** 與耗用物品及塔的結算共用入場設定。 */
+  private get baseInitConfig(): BattleInitConfig | null { return this.arena?.baseInitConfig ?? null; }
+
+  /** 取得目前畫布的螢幕座標投影。 */
+  private get scene(): BattleScene | null { return this.arena?.scene ?? null; }
+
+  /** 取得素材索引用於場景和小地圖的 ID。 */
+  private get mapId(): string { return this.arena?.mapId ?? ''; }
+
+  /** 決定是否繪製頁面的載入覆層。 */
+  protected sceneVisible(): boolean { return this.arena?.visible() ?? false; }
 
   protected readonly hudView = signal<BattleHudView>({ hp: 0, maxHp: 1, exp: 0, expNext: 1, level: 1, elapsedMs: 0, kills: 0, combo: 0, playerName: '', jobLabel: '', skills: [], banking: false, bankCount: 0, minimap: null });
   protected readonly dpsView = signal<DpsView>({ entries: [], totalDamage: 0 });
@@ -506,7 +470,6 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     }, this.manifest, (key, args) => this.label(key, args), this.translate.locale(), this.character?.job);
   });
   protected readonly error = signal<string | undefined>(undefined);
-  protected readonly sceneVisible = signal(false);
   protected readonly dialogue = signal<StoryController['dialogue']>(undefined);
   protected readonly quest = signal<(ReturnType<StoryController['objective']> & { arrow?: string }) | undefined>(undefined);
   protected readonly failedSettlement = signal(false);
@@ -520,7 +483,8 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   protected readonly endlessView = signal<BattleEndlessState | null>(null);
   protected readonly hordeAnnouncement = signal(false);
   protected readonly chestCostNotice = signal<{ readonly have: number; readonly cost: number } | null>(null);
-  protected readonly towerSpeed = signal<TowerSpeed>(1);
+  /** 讀取目前塔樓倍速。 */
+  protected towerSpeed(): TowerSpeed { return this.arena?.towerSpeed() ?? 1; }
   protected readonly shortcutView = signal<BattleShortcutView | null>(null, {
     equal: (a, b) => a?.speed === b?.speed && a?.autoPick === b?.autoPick
       && a?.autoChest === b?.autoChest && a?.autoDeity === b?.autoDeity && a?.dead === b?.dead,
@@ -532,12 +496,19 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     autoChest: this.shortcutView()?.autoChest ?? false,
     autoDeity: this.shortcutView()?.autoDeity ?? false,
   }));
-  protected readonly activeReplay = signal<LocalTowerReplay | null>(null);
-  protected readonly replayTick = signal(0);
-  protected readonly replayPlaying = signal(true);
-  protected readonly replaySpeed = signal<TowerDemoSpeed>(1);
 
-  private readonly zone = inject(NgZone);
+  /** 取得展示列可播放的塔樓錄製資料。 */
+  protected activeReplay(): LocalTowerReplay | null { return this.arena?.activeReplay() ?? null; }
+
+  /** 回報已消費的塔樓錄製 tick。 */
+  protected replayTick(): number { return this.arena?.replayTick() ?? 0; }
+
+  /** 回報播放或暫停狀態。 */
+  protected replayPlaying(): boolean { return this.arena?.replayPlaying() ?? true; }
+
+  /** 回報展示列使用的回放倍速。 */
+  protected replaySpeed(): TowerDemoSpeed { return this.arena?.replaySpeed() ?? 1; }
+
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly storage = inject(LOCAL_STORAGE_PORT);
@@ -554,42 +525,20 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     return this.translate.translate(source, args);
   }
 
-  private readonly audio = inject(MenuAudio);
   private readonly overlay = inject(OverlayService);
   private readonly lootToastIds: number[] = [];
   @ViewChild('hud') private hudRef?: BattleHudComponent;
-  private readonly battleSfx = new GameAudio();
-  private readonly cumulativeHitPitch = new CumulativeHitPitch();
 
-  private currentBgm: BgmId | null = null;
 
-  private simulator: BattleSimulator | null = null;
-  private state: BattleState | null = null;
-  private scene: BattleScene | null = null;
-  private manifest: AssetManifest | null = null;
   private stageId = '';
   private returnHub: ReturnType<typeof resolveRunReturnHub>;
-  private mapId = '';
-  private minimapUrl = '';
   private portraitUrl = '';
-  private zenyIconUrl = '';
   private towerFloorMode = false;
   private towerSaveUsedFlag = false;
-  private input: InputRouter | null = null;
-  private loop: GameLoop | null = null;
-  private walkGrid: WalkGrid | null = null;
-  private clickBounds: BattleClickBounds | null = null;
-  private clickPath: Array<{ x: number; y: number }> | null = null;
-  private mouseX = 0;
-  private mouseY = 0;
-  private mouseHold = false;
-  private mouseFollowAccum = 0;
-  private readonly mouseCleanups: Array<() => void> = [];
   private lastHudAt = 0;
   private lastStatViewAt = 0;
   private hordeAnnouncementTimer?: ReturnType<typeof setTimeout>;
   private chestCostNoticeTimer?: ReturnType<typeof setTimeout>;
-  private story?: StoryController;
   private character?: Character;
   private rewardChoice?: StoryRewardChoice;
   private characterId?: string;
@@ -601,39 +550,10 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private debugEvents: boolean = false;
   private loadedOnce = false;
   private querySub: { unsubscribe(): void } | null = null;
-  private cheatStepCarry = 0;
-  private lastCheckpoint = 0;
   private lastDpsAt = 0;
-  private baseInitConfig: BattleInitConfig | null = null;
-  private replayAcc = 0;
-  private replayPickCursor = 0;
-  private recordSeed = 0;
-  private recordStartedAt = 0;
-  private recordTick = 0;
-  private readonly interpolation = new BattleInterpolation();
-  private previousBattleState?: BattleState;
-  private previousCastleFrame?: CastleSceneFrame;
-  private renderAlpha = 1;
-  private presentationPaused = false;
-  private recordRuns: TowerReplayInputRun[] = [];
-  private recordPicks: TowerReplayPick[] = [];
-  private replaySaved = false;
 
-  constructor() {
-    effect(() => {
-      this.translate.locale();
-      const prefs = this.preferences.preferences();
-      this.battleSfx.setConfig(prefs);
-      if (this.loop) this.loop.setFpsLimit(resolveFpsLimit(prefs));
-      if (this.scene) {
-        bindBattleSceneTranslator(this.scene, this.translate);
-        this.scene.applyDisplaySettings(prefs);
-      }
-    });
-  }
-
+  /** 讀取初始網址並在查詢條件改變時重建場次。 */
   async ngAfterViewInit(): Promise<void> {
-    this.bindMouseClick(this.canvasRef.nativeElement);
     void this.startBattle();
     this.querySub = this.route.queryParamMap.subscribe((params) => {
       if (!this.loadedOnce) {
@@ -718,277 +638,93 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       this.backToTownWithResumeFailure(wantsResume ? 'blocked' : null);
       return;
     }
-    if (stageId === 'endless') {
-      this.towerSpeed.set(readTowerSpeed(this.storage));
-    }
-    if (replay) {
-      this.activeReplay.set(replay);
-      this.replayTick.set(0);
-      this.replayPlaying.set(true);
-      this.replaySpeed.set(1);
-      this.replayAcc = 0;
-      this.replayPickCursor = 0;
-    } else {
-      this.recordSeed = (Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0;
-      if (stageId === 'endless') {
-        this.recordStartedAt = Date.now();
-        this.recordTick = 0;
-        this.recordRuns = [];
-        this.recordPicks = [];
-        this.replaySaved = false;
-      }
-    }
 
     this.character = config.character;
-    try {
-      const manifest = await fetchAssetManifest();
-      if (this.destroyed) return;
-      this.manifest = manifest;
-      for (const url of criticalHitSoundUrls(manifest)) this.battleSfx.preloadSfx(url);
-      const monsterSounds = new Set([
-        ...Object.values(RANGED_ATTACK_SOUNDS), ...Object.values(MONSTER_FUSE_SOUNDS), ...MONSTER_SUBSTITUTE_SOUND_IDS,
-      ]);
-      for (const sound of monsterSounds) {
-        const url = resolveManifestSoundUrl(manifest, sound);
-        if (url) this.battleSfx.preloadSfx(url);
-      }
-      const expandedContent = config.expandedContent;
-      // 舊續玩與舊重播沒有旗標，沿用原本的逐波怪物池。
-      // 新局預設使用原作 mixPool（整關怪物聯集）；舊續玩與舊重播沒有旗標時沿用逐波怪物池。
-      const stageMixPoolRules = replay
-        ? replay.stageMixPoolRules === 1
-        : resume && snapshot ? snapshot.stageMixPoolRules === 1 : true;
-      // 1.4 原作遭遇（獸人村、迷宮）；舊續玩與舊重播沒有旗標時沿用既有波次。
-      const nativeEncounterRules = replay
-        ? replay.nativeEncounterRules === 1
-        : resume && snapshot ? snapshot.nativeEncounterRules === 1 : true;
-      // 新局套用原作怪物縮放；舊續玩與舊重播缺少旗標時沿用滿值傷害。
-      const monsterScalingRules = replay
-        ? replay.monsterScalingRules === 1
-        : resume && snapshot ? snapshot.monsterScalingRules === 1 : true;
-      const stageRampRules = replay
-        ? replay.stageRampRules === 1
-        : resume && snapshot ? snapshot.stageRampRules === 1 : true;
-      // 新局：投射物目標數＝同時瞄準的不同敵人數；舊續玩與舊重播維持單一瞄準方向。
-      const projectileTargetsRules = replay
-        ? replay.projectileTargetsRules === 1
-        : resume && snapshot ? snapshot.projectileTargetsRules === 1 : true;
-      const multiTargetRules = replay
-        ? replay.multiTargetRules === 1
-        : resume && snapshot ? snapshot.multiTargetRules === 1 : true;
-      const skillAtomsRules = replay
-        ? replay.skillAtomsRules ?? false
-        : resume && snapshot ? snapshot.skillAtomsRules ?? false : true;
-      // 追加挑戰名單只影響特殊副本的生成內容，這裡只需要地圖與波次骨架。
-      const script = resolveStageScript(stageId, expandedContent, stageMixPoolRules, monsterScalingRules, stageRampRules,
-        false, nativeEncounterRules);
-      const mapId = isStoryId(stageId) ? STORY_MAPS[stageId] : script.mapId;
-      this.mapId = mapId;
-      const mapUrl = resolveManifestMapUrl(manifest, mapId);
-      this.minimapUrl = mapUrl ? mapUrl.replace(/map\.json$/, 'minimap.png') : '';
-      this.zenyIconUrl = resolveManifestIconUrl(manifest, 'zeny') ?? '';
-      let map: StoryMap | undefined;
-      if (mapUrl) {
-        const response = await fetch(mapUrl);
-        if (response.ok) {
-          map = (await response.json()) as StoryMap;
-          if (this.destroyed) return;
-        } else if (isStoryId(stageId)) {
-          throw new Error('Missing story map');
-        }
-      } else if (isStoryId(stageId)) {
-        throw new Error('Missing story terrain');
-      }
-      if (!map && script.spawnCell) throw new Error('無法載入遠征地形');
-      const canvas = this.canvasRef.nativeElement;
-      const size = map ? { width: map.width * CELL_SIZE, height: map.height * CELL_SIZE } : undefined;
-      const scene = new BattleScene(
-        canvas, manifest, mapId, pageDamageNumberOptions, size, undefined,
-        this.monsterHpCanvasRef.nativeElement, this.multiCastNoticeRef.nativeElement,
-      );
-      scene.playNativeMonsterSound = (sound) => {
-        const url = resolveManifestSoundUrl(manifest, sound);
-        if (url) void this.battleSfx.playSfx(url, { volume: 0.3, limit: 3 }).catch(() => undefined);
-      };
-      if (stageId === 'prt_castle') scene.prepareCastleEliteFight();
-      bindBattleSceneTranslator(scene, this.translate);
-      this.scene = scene;
-      scene.applyDisplaySettings(this.preferences.preferences());
-      scene.resize(canvas.clientWidth || 1280, canvas.clientHeight || 800);
-      if (map) await scene.ready;
-      if (this.destroyed) return;
-      // 可行走格直接取 terrain 已載入的 collision（含 origin 偏移），不重複下載。
-      this.walkGrid = scene.walkGrid();
-      if (size) this.clickBounds = { x0: 0, y0: 0, x1: size.width, y1: size.height };
-      if (map && isStoryId(stageId)) this.story = new StoryController(stageId, map, (x, y) => scene.isWalkable(x, y));
-      const story = this.story;
-      const walkCells = this.walkGrid ? {
-        cellSize: this.walkGrid.cellSize, originX: this.walkGrid.originX, originY: this.walkGrid.originY,
-      } : undefined;
-      const fieldBounds = !story && size && stageId !== 'endless' ? {
-        width: size.width,
-        height: size.height,
-        spawnX: script.spawnCell ? (script.spawnCell[0] + 0.5) * CELL_SIZE / 2 : size.width / 2,
-        spawnY: script.spawnCell ? (script.spawnCell[1] + 0.5) * CELL_SIZE / 2 : size.height / 2,
-        isWalkable: (x: number, y: number) => scene.isWalkable(x, y),
-        walkCells,
-        walkGrid: this.walkGrid ?? undefined,
-      } : undefined;
-      const baseInit: BattleInitConfig = story ? {
-        ...config, expandedContent, seed: this.recordSeed, mapBounds: {
-          width: story.width, height: story.height, spawnX: story.spawn.x, spawnY: story.spawn.y,
-          isWalkable: (x: number, y: number) => scene.isWalkable(x, y),
-          walkCells,
-          walkGrid: this.walkGrid ?? undefined,
-        },
-      } : replay ? {
-        ...config,
-        expandedContent,
-        towerStartFloor: replay.startFloor,
-        towerMaxFloor: replay.maxFloor,
-        seed: replay.seed,
-        rng: createBattleReplayRng(replay.seed),
-        overflowRules: replay.overflowRules === 1,
-        skillPoolRules: replay.skillPoolRules === 1,
-        earlyExpRules: replay.earlyExpRules === 1,
-        damagePotionRules: replay.damagePotionRules === 1,
-        chestRerollRules: replay.chestRerollRules === 1,
-        deityCombatRules: replay.deityCombatRules === 1,
-        bossLootRules: replay.bossLootRules === 1,
-        standaloneBalanceRules: replay.standaloneBalanceRules === 1,
-        expansionGearRules: replay.expansionGearRules === 1,
-        affixPoolRules: replay.affixPoolRules === 1 || replay.affixPoolRules === 2 ? replay.affixPoolRules : false,
-        affixTierRules: replay.affixTierRules === 1,
-        gearEffectRules: replay.gearEffectRules === 1,
-        skillLevelAffixRules: replay.skillLevelAffixRules === 1,
-        affixLoadout: replay.affixLoadout,
-        zeroDamageSkillRules: replay.zeroDamageSkillRules === 1,
-        deadTargetMultiHitRules: replay.deadTargetMultiHitRules === 1,
-        meatPickupRules: replay.meatPickupRules === 1,
-        legacyStarTide: replay.relicRuneRules !== 1,
-      } : stageId === 'endless' ? {
-        ...config,
-        expandedContent,
-        seed: this.recordSeed,
-        rng: createBattleReplayRng(this.recordSeed),
-      } : fieldBounds ? {
-        ...config,
-        expandedContent,
-        seed: this.recordSeed,
-        mapBounds: fieldBounds,
-      } : {
-        ...config,
-        expandedContent,
-        seed: this.recordSeed,
-      };
-      this.baseInitConfig = {
-        ...baseInit, stageMixPoolRules, nativeEncounterRules, monsterScalingRules, stageRampRules, projectileTargetsRules, multiTargetRules, skillAtomsRules,
-        ...(this.debugEvents && { debugEvents: true }),
-      };
-      this.simulator = createBattleSimulator();
-      if (resume && snapshot?.runId) this.runSettleId = snapshot.runId;
-      // 除錯旗標必須在 init 之前放進設定，模擬器才會輸出 char_exp 事件。
-      const initConfig: BattleInitConfig = {
-        ...baseInit, stageRampRules, projectileTargetsRules, multiTargetRules, skillAtomsRules,
-        ...(this.debugEvents && { debugEvents: true }),
-      };
-      this.state = resume && snapshot ? this.simulator.fromSnapshot(snapshot, initConfig) : this.simulator.init(initConfig);
-      this.lastCheckpoint = this.state.wave.elapsedMs;
-      this.syncState();
-      this.refreshStory();
-      const parts = buildPaperdollLook(manifest, config.character, config.stash.inventory, config.wornCosmetics ?? {});
-      const pet = config.character.pet && config.pets ? petSpriteId(config.pets, config.character.pet) : undefined;
-      const state = this.state;
-      const theme = state.endless?.themeId;
-      await Promise.all([
-        scene.setPlayerLook(config.character.look, parts, pet, hasHunterFalcon(config.character)),
-        scene.prepareMonsters(state),
-        this.translate.preloadDomains(['job', 'stage', 'festival', 'chat', 'attribute', 'npc', 'wiki']),
-        theme ? scene.setTerrainTheme(theme).catch(() => undefined) : undefined,
-      ]);
-      if (this.destroyed || this.scene !== scene) return;
-      scene.render(state, [], this.story?.frame, { deltaMs: 0, speed: 1 });
-      this.sceneVisible.set(true);
-      void this.renderHudPortrait(manifest, config.character.look, parts);
-    } catch {
-      if (!this.destroyed) this.error.set('battle.ui.theGameCouldNotLoadPressToTryAgain');
-      return;
-    }
-    this.input = new InputRouter(this.canvasRef.nativeElement, { gamepadEnabled: true });
-    this.input.attach();
-
-    this.zone.runOutsideAngular(() => {
-      this.loop = new GameLoop({
-        fixedStepMs: STEP_MS,
-        onUpdate: () => this.step(),
-        onRender: (tick) => this.render(tick),
-      });
-      this.loop.setFpsLimit(resolveFpsLimit(this.preferences.preferences()));
-      this.loop.start();
+    if (resume && snapshot?.runId) this.runSettleId = snapshot.runId;
+    const arena = this.canvasHost.createSession({
+      config,
+      ...(resume && snapshot && { snapshot }),
+      ...(replay && { replay }),
+      debugEvents: this.debugEvents,
+      damageNumbers: pageDamageNumberOptions,
+    }, {
+      readOverlays: () => ({
+        reward: this.reward() !== null,
+        dropReveal: this.hasActiveDropReveal(),
+        compactDrops: this.compactDrops(),
+        options: this.showOptions(),
+        picker: this.picker() !== null,
+      }),
+      requestPause: () => {
+        if (this.state?.phase !== BattlePhase.Paused && this.statsOpen()) this.closeStatsWindow();
+        else this.togglePause();
+      },
+      onState: () => this.syncState(),
+      onStory: () => this.refreshStory(),
+      waitForStoryReward: () => this.waitForStoryReward(),
+      onBattleEvents: (events) => {
+        recordBattleChat(this.chat, events, this.translate, this.manifest ?? undefined);
+        this.chat.flush(performance.now());
+      },
+      onPresentationEvents: (state, events) => this.presentBattleEvents(state, events),
+      onPaint: (state) => {
+        // 冷卻弧每幀更新，其餘 HUD 維持原有節流。
+        this.hudRef?.paintCooldowns(state.player.skills);
+        this.throttleHud(state);
+      },
+      onCheckpoint: () => { this.checkpoint(); },
+      onHide: () => this.saveOnHide(),
+      onAppearance: (manifest, character, parts) => { void this.renderHudPortrait(manifest, character.look, parts); },
+      prepareTranslations: () => this.translate.preloadDomains(['job', 'stage', 'festival', 'chat', 'attribute', 'npc', 'wiki']),
     });
-    this.schedulePickerWarmup();
+    this.arena = arena;
+    if (stageId === 'endless') arena.towerSpeed.set(readTowerSpeed(this.storage));
+    try {
+      await arena.mount();
+      if (this.arena === arena && arena.visible()) this.schedulePickerWarmup();
+    } catch {
+      if (this.destroyed || this.arena !== arena) return;
+      this.canvasHost.unmount();
+      this.arena = null;
+      this.error.set('battle.ui.theGameCouldNotLoadPressToTryAgain');
+    }
   }
 
+  /** 保存可續玩的局，並撤除路由與畫布宿主。 */
   ngOnDestroy(): void {
     this.destroyed = true;
     this.querySub?.unsubscribe();
-    for (const cleanup of this.mouseCleanups) cleanup();
-    this.mouseCleanups.length = 0;
     this.checkpoint();
-    this.teardownBattle();
-    // 音效播放器跨樓層共用；只在離開頁面時釋放（dispose 後無法再播放）。
-    this.battleSfx.dispose();
+    this.teardownBattle({ releaseContext: true });
   }
 
   /** 停止目前戰鬥並清除只屬於這一局的畫面與公告。 */
-  private teardownBattle(): void {
+  private teardownBattle(options?: { readonly releaseContext?: boolean }): void {
     clearTimeout(this.hordeAnnouncementTimer);
     this.hordeAnnouncementTimer = undefined;
     this.hordeAnnouncement.set(false);
     clearTimeout(this.chestCostNoticeTimer);
     this.chestCostNoticeTimer = undefined;
     this.chestCostNotice.set(null);
-    this.loop?.stop();
+    this.canvasHost.unmount(options);
+    this.arena = null;
     this.chat.flush(performance.now(), true);
-    this.loop = null;
-    this.input?.detach();
-    this.input = null;
-    this.scene?.dispose();
-    this.scene = null;
     this.shortcutView.set(null);
     for (const id of this.lootToastIds.splice(0)) this.overlay.dismissToast(id);
-    this.simulator = null;
-    this.state = null;
-    this.baseInitConfig = null;
-    this.story = undefined;
-    this.currentBgm = null;
-    this.audio.stop();
 
     // 每局狀態重置（第二層以後才不會因 settled=true 跳過結算）
     this.settled = false;
     this.settlementAttempted = false;
-    this.lastCheckpoint = 0;
-    this.cheatStepCarry = 0;
     this.lastDpsAt = 0;
     this.lastHudAt = 0;
     this.towerFloorMode = false;
     this.towerSaveUsedFlag = false;
-    this.replayAcc = 0;
-    this.replayPickCursor = 0;
-    this.resetInterpolation();
-    this.recordSeed = 0;
-    this.recordStartedAt = 0;
-    this.recordTick = 0;
-    this.recordRuns = [];
-    this.recordPicks = [];
-    this.replaySaved = false;
     this.character = undefined;
 
     this.picker.set(null);
     this.summary.set(null);
     this.dropRevealView.set({});
     this.phase.set(BattlePage.INITIAL_PHASE);
-    this.sceneVisible.set(false);
     this.error.set(undefined);
     this.dialogue.set(undefined);
     this.quest.set(undefined);
@@ -997,11 +733,6 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     this.reward.set(null);
     this.showOptions.set(false);
     this.endlessView.set(null);
-    this.towerSpeed.set(1);
-    this.activeReplay.set(null);
-    this.replayTick.set(0);
-    this.replayPlaying.set(true);
-    this.replaySpeed.set(1);
     this.hudView.set({ hp: 0, maxHp: 1, exp: 0, expNext: 1, level: 1, elapsedMs: 0, kills: 0, combo: 0, playerName: '', jobLabel: '', skills: [], banking: false, bankCount: 0, minimap: null });
     this.dpsView.set({ entries: [], totalDamage: 0 });
   }
@@ -1011,13 +742,8 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     void this.startBattle();
   }
 
-  @HostListener('window:pagehide')
-  protected saveOnExit(): void {
-    this.checkpoint();
-  }
-
-  @HostListener('document:visibilitychange')
-  protected saveOnHide(): void {
+  /** 依頁面偏好處理遮蔽頁籤。宿主負責註冊與釋放監聽。 */
+  private saveOnHide(): void {
     if (document.hidden) {
       this.checkpoint();
       // autoPause：切換分頁時自動暫停（依玩家偏好）。
@@ -1052,9 +778,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
 
   /** 交還鍵盤給聊天面板。先清除移動按鍵與滑鼠路徑。 */
   protected focusBattleChat(): void {
-    this.input?.clearKeyboard();
-    this.clickPath = [];
-    this.mouseHold = false;
+    this.arena?.clearMovement();
   }
 
   /** 執行局內命令並歸還戰鬥輸入。第一次作弊就覆寫舊的正常續玩快照。 */
@@ -1084,209 +808,10 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     this.throttleHud(this.state);
   }
 
-  /** 原作戰鬥 `qT`：滑鼠左鍵點擊移動，按住時每 0.12s 重新取點，放開停止。 */
-  private bindMouseClick(canvas: HTMLCanvasElement): void {
-    const rect = () => canvas.getBoundingClientRect();
-    const onPointerDown = (event: PointerEvent): void => {
-      if (event.pointerType !== 'mouse' || event.button !== 0) return;
-      const r = rect();
-      this.mouseX = event.clientX - r.left;
-      this.mouseY = event.clientY - r.top;
-      this.mouseHold = true;
-      this.mouseFollowAccum = 0;
-      this.pickToMove();
-    };
-    const onPointerMove = (event: PointerEvent): void => {
-      if (event.pointerType !== 'mouse') return;
-      const r = rect();
-      this.mouseX = event.clientX - r.left;
-      this.mouseY = event.clientY - r.top;
-    };
-    const onPointerUp = (event: PointerEvent): void => {
-      if (event.button === 0) this.mouseHold = false;
-    };
-    canvas.addEventListener('pointerdown', onPointerDown);
-    canvas.addEventListener('pointermove', onPointerMove);
-    window.addEventListener('pointerup', onPointerUp);
-    this.mouseCleanups.push(() => {
-      canvas.removeEventListener('pointerdown', onPointerDown);
-      canvas.removeEventListener('pointermove', onPointerMove);
-      window.removeEventListener('pointerup', onPointerUp);
-    });
-  }
-
-  /** 依目前滑鼠位置拾取地面點並 moveTo。 */
-  private pickToMove(): void {
-    const ground = this.scene?.pickGround(this.mouseX, this.mouseY);
-    if (ground) this.moveTo(ground.x, ground.y);
-  }
-
-  /** 原作戰鬥 `moveTo`：state 不是 playing 或死亡時忽略；夾邊界 → nearestWalkable → pathTo。 */
-  private moveTo(x: number, y: number): void {
-    if (!this.state) return;
-    if (!canBattleClickMove(
-      this.state.phase,
-      this.state.player.dead,
-      this.reward() !== null,
-      this.hasActiveDropReveal(),
-      this.story?.dialogue !== undefined,
-    )) return;
-    const bounds = this.clickBounds;
-    if (!bounds) return;
-    this.clickPath = computeBattleClickPath(this.walkGrid, bounds, this.state.player, { x, y });
-  }
-
-  private resetInterpolation(): void {
-    this.previousBattleState = undefined;
-    this.previousCastleFrame = undefined;
-    this.renderAlpha = 1;
-    this.presentationPaused = false;
-  }
-
-  /** 讀取一次實體輸入，並依本局速度推進相應數量的固定步。 */
-  private step(): void {
-    const simulator = this.simulator;
-    const input = this.input;
-    if (!simulator || !input || !this.state) return;
-
-    const demo = this.activeReplay();
-    if (demo) {
-      this.stepReplay(demo, simulator);
-      return;
-    }
-
-    const intent = input.readIntent();
-    const regularBattle = this.stageId !== 'endless' && !this.story;
-    const fullDropDisplay = regularBattle && !this.compactDrops();
-    if (this.reward() || this.hasActiveDropReveal() || (fullDropDisplay && simulator.hasPendingDropReveal())) return;
-    if (this.story?.dialogue) {
-      if (intent.confirm) this.zone.run(() => this.advanceStory());
-      return;
-    }
-    if (this.story?.playingCutscene) {
-      this.previousBattleState = undefined;
-      this.previousCastleFrame = this.story.frame;
-      this.applyStoryCommand(this.story.tick(this.state.player, this.state.wave.elapsedMs, STEP_MS));
-      if (this.story.dialogue || !this.story.playingCutscene) {
-        this.refreshStory();
-        this.syncState();
-      }
-      return;
-    }
-    this.previousCastleFrame = undefined;
-    if (intent.pause && !this.showOptions() && !this.picker() && !this.state.summary) {
-      if (this.state.phase !== BattlePhase.Paused && this.statsOpen()) this.closeStatsWindow();
-      else this.togglePause();
-    }
-    if (this.state.summary) return;
-
-    // 觸控輕點 → 點擊移動（原作 KE.tap → moveTo）。
-    if (intent.tap) {
-      const rect = this.canvasRef.nativeElement.getBoundingClientRect();
-      const ground = this.scene?.pickGround(intent.tap.x - rect.left, intent.tap.y - rect.top);
-      if (ground) this.moveTo(ground.x, ground.y);
-    }
-    // 按住滑鼠左鍵每 0.12s 重新取點（原作 qT.update 的 followIn/mN）。
-    if (this.mouseHold) {
-      const follow = stepMouseFollow(this.mouseFollowAccum, STEP_MS / 1000, MOUSE_FOLLOW_INTERVAL);
-      this.mouseFollowAccum = follow.accum;
-      if (follow.refire) this.pickToMove();
-    }
-
-    // 鏡頭縮放與旋轉（原作 zoomBy／targetYaw）。
-    if (this.scene) {
-      const zoomLog = intent.camera.zoomLog + intent.camera.zoomAxis * (STEP_MS / 1000) * ORBIT_CAMERA.zoomKeySpeed;
-      if (zoomLog !== 0) this.scene.zoomBy(zoomLog);
-      if (intent.camera.rotateDelta !== 0) this.scene.rotateBy(intent.camera.rotateDelta);
-      if (intent.camera.rotateAxis !== 0) this.scene.rotateAxis(intent.camera.rotateAxis, STEP_MS / 1000);
-    }
-
-    let steps: number = this.stageId === 'endless' ? this.towerSpeed()
-      : regularBattle ? this.state.difficulty.pace ?? 1 : 1;
-    const cheatSpeed = this.state.cheat?.speed;
-    if (cheatSpeed !== undefined) {
-      const total = cheatSpeed + this.cheatStepCarry;
-      steps = Math.floor(total + 1e-9);
-      this.cheatStepCarry = Math.max(0, total - steps);
-    }
-    runBattleSteps(steps, () => {
-      const before = this.state!;
-      if (before.phase !== BattlePhase.Running) return false;
-
-      // 每個固定步使用該步的玩家座標，以相同規則判定點擊路徑。
-      const resolved = resolveBattleMoveInput({
-        inputX: intent.move.x,
-        inputY: intent.move.y,
-        yaw: this.scene?.yaw ?? 0,
-        player: before.player,
-        clickPath: this.clickPath,
-      });
-      this.clickPath = resolved.clickPath;
-      // 塔的重播存檔只記方向輸入，點地路徑上限交由一般地圖使用。
-      const waypoint = this.stageId !== 'endless' && this.walkGrid && resolved.clickPath?.[0];
-      const battleInput: BattleInput = {
-        moveX: resolved.moveX,
-        moveY: resolved.moveY,
-        ...(waypoint && { waypointDistance: Math.hypot(waypoint.x - before.player.x, waypoint.y - before.player.y) }),
-      };
-      if (this.stageId === 'endless') {
-        appendReplayInput(this.recordRuns, battleInput.moveX, battleInput.moveY);
-        this.recordTick += 1;
-      }
-      this.state = simulator.step(STEP_MS, battleInput);
-      if (this.state.wave.elapsedMs !== before.wave.elapsedMs) this.previousBattleState = before;
-      return !fullDropDisplay || !simulator.hasPendingDropReveal();
-    });
-    if (this.story && this.state.phase === BattlePhase.Running) {
-      this.applyStoryCommand(this.story.tick(this.state.player, this.state.wave.elapsedMs, STEP_MS));
-    }
-    this.syncState();
-    if (this.state.wave.elapsedMs - this.lastCheckpoint >= 10_000) {
-      this.lastCheckpoint = this.state.wave.elapsedMs;
-      this.checkpoint();
-    }
-  }
-
-  private stepReplay(demo: LocalTowerReplay, simulator: BattleSimulator): void {
-    if (!this.replayPlaying() || !this.state) return;
-    const before = this.state;
-    const firstTick = this.replayTick();
-    this.replayAcc = Math.min(this.replayAcc + this.replayTicksPerStep(demo), 48);
-    while (this.replayAcc >= 1 && this.replayTick() < demo.totalTicks && !this.state.summary) {
-      this.replayAcc -= 1;
-      this.advanceOneReplayTick(demo, simulator);
-    }
-    if (this.replayTick() !== firstTick) this.previousBattleState = before;
-    if (this.replayTick() >= demo.totalTicks || this.state.summary) {
-      this.replayPlaying.set(false);
-    }
-    this.syncState();
-  }
-
-  private replayTicksPerStep(demo: LocalTowerReplay): number {
-    return this.replaySpeed() * (demo.tickRate ?? 30) / SIMULATION_HZ;
-  }
-
-  private advanceOneReplayTick(demo: LocalTowerReplay, simulator: BattleSimulator): void {
-    const tick = this.replayTick();
-    while (this.state?.phase === BattlePhase.Picker && this.replayPickCursor < demo.picks.length) {
-      const nextPick = demo.picks[this.replayPickCursor]!;
-      if (nextPick.tick > tick) break;
-      this.replayPickCursor += 1;
-      this.state = simulator.choosePickerOption(nextPick.choiceIndex);
-    }
-    if (this.state?.phase === BattlePhase.Picker) {
-      this.state = simulator.choosePickerOption(0);
-    }
-    const sample = sampleReplayInputAtTick(demo.runs, tick);
-    // 舊重播的輸入、選卡與隨機序列都依原本的步長執行。
-    this.state = simulator.step(1000 / (demo.tickRate ?? 30), { moveX: sample.moveX, moveY: sample.moveY });
-    this.replayTick.set(tick + 1);
-  }
-
+  /** 循環塔樓倍速並保存玩家偏好。 */
   protected cycleTowerSpeed(): void {
     const next = nextTowerSpeed(this.towerSpeed());
-    this.towerSpeed.set(next);
+    this.arena?.towerSpeed.set(next);
     try {
       writeTowerSpeed(this.storage, next);
     } catch {
@@ -1310,72 +835,29 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     return Math.min(100, Math.max(0, (tower.floorScore / tower.quota) * 100));
   }
 
-  protected toggleReplayPlay(): void {
-    const demo = this.activeReplay();
-    if (!demo) return;
-    if (this.replayTick() >= demo.totalTicks) {
-      this.seekReplay(0);
-      this.replayPlaying.set(true);
-      return;
-    }
-    this.replayPlaying.set(!this.replayPlaying());
+
+  /** 切換塔樓錄製播放。 */
+  protected toggleReplayPlay(): void { this.arena?.toggleReplayPlay(); }
+
+  /** 更新展示列的回放倍速。 */
+  protected setReplaySpeed(speed: TowerDemoSpeed): void { this.arena?.setReplaySpeed(speed); }
+
+  /** 將展示列拖曳轉為重播跳轉。 */
+  protected seekReplay(targetTick: number): void { this.arena?.seekReplay(targetTick); }
+
+  /** 將劇情視窗的確認交給戰場。 */
+  protected advanceStory(): void { this.arena?.advanceStory(); }
+
+  /** 正式局若有可領獎勵，先顯示選擇視窗。 */
+  private waitForStoryReward(): boolean {
+    const stage = this.state?.wave.stageId;
+    const character = this.character;
+    if (!stage || !character || !(storyPromotions(character, stage).length || storyWeaponIds(character, stage).length)) return false;
+    this.reward.set({ stage, character });
+    return true;
   }
 
-  protected setReplaySpeed(speed: TowerDemoSpeed): void {
-    this.replaySpeed.set(speed);
-  }
-
-  protected seekReplay(targetTick: number): void {
-    const demo = this.activeReplay();
-    const simulator = this.simulator;
-    const base = this.baseInitConfig;
-    if (!demo || !simulator || !base) return;
-    const clamped = Math.max(0, Math.min(demo.totalTicks, Math.trunc(targetTick)));
-    const wasPlaying = this.replayPlaying();
-    this.replayPlaying.set(false);
-    if (clamped < this.replayTick()) {
-      this.state = simulator.init({ ...base, seed: demo.seed, rng: createBattleReplayRng(demo.seed) });
-      this.replayTick.set(0);
-      this.replayPickCursor = 0;
-    }
-    while (this.replayTick() < clamped && this.state && !this.state.summary) {
-      this.advanceOneReplayTick(demo, simulator);
-    }
-    this.replayAcc = 0;
-    this.resetInterpolation();
-    this.replayPlaying.set(wasPlaying && this.replayTick() < demo.totalTicks);
-    this.syncState();
-  }
-
-  protected advanceStory(): void {
-    if (!this.story || !this.state || !this.dialogue()) return;
-    this.applyStoryCommand(this.story.advance(this.state.player));
-    this.refreshStory();
-    this.syncState();
-  }
-
-  private applyStoryCommand(command: StoryCommand | undefined): void {
-    const simulator = this.simulator;
-    if (!command || !simulator) return;
-    if (command.type === 'warp') {
-      this.previousBattleState = undefined;
-      this.state = simulator.moveStoryPlayer(command.point.x, command.point.y);
-    }
-    if (command.type === 'boss') this.state = simulator.spawnStoryBoss(command.id, command.point.x, command.point.y);
-    if (command.type === 'high-orc-cue') {
-      this.state = simulator.playStoryHighOrcCue(command.phase, command.point.x, command.point.y);
-    }
-    if (command.type === 'complete') {
-      const stage = this.state?.wave.stageId;
-      const character = this.character;
-      if (stage && character && (storyPromotions(character, stage).length || storyWeaponIds(character, stage).length)) {
-        this.reward.set({ stage, character });
-      } else {
-        this.state = simulator.completeStory();
-      }
-    }
-  }
-
+  /** 選好職業或武器後，完成目前劇情。 */
   protected chooseStoryReward(choice: StoryRewardChoice): void {
     if (!this.simulator || !this.reward()) return;
     this.rewardChoice = choice;
@@ -1396,13 +878,10 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     return { ...args, name: this.translateMonsterName(getMonster(id)?.name ?? id) };
   }
 
+  /** 把劇情對話與目標轉成正式頁的顯示資料。 */
   private refreshStory(): void {
     if (!this.story || !this.state) return;
     this.dialogue.set(this.story.dialogue);
-    this.scene?.showStoryTargets([
-      ...this.story.targets(),
-      ...this.story.warpTargets().map((point) => ({ ...point, warp: true })),
-    ]);
     const objective = this.story.objective(this.state.player);
     const target = objective.target;
     const player = this.state.player;
@@ -1428,26 +907,10 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       this.commitResults();
     }
     this.canSuspend.set(!this.activeReplay() && this.captureAllowed());
-    this.syncBattleBgm(state);
+    this.arena?.syncBattleBgm(state);
   }
 
-  /** 依目前戰況切換戰鬥 BGM（關卡原音樂 ↔ MVP/Arena 頭目戰 boss.mp3，尊重設定音量與靜音）。 */
-  private syncBattleBgm(state: BattleState): void {
-    const hasAliveMvp = state.monsters.some((m) => m.tier === MonsterTier.Mvp && m.hp > 0);
-    const hasAnyAliveBoss = state.monsters.some((m) => (m.tier === MonsterTier.Mini || m.tier === MonsterTier.Mvp) && m.hp > 0);
-    const track = resolveBattleBgmTrack({
-      stageId: this.stageId || state.wave.stageId,
-      hasAliveMvp,
-      hasAnyAliveBoss,
-      inLootGrace: state.wave.lootUntilMs !== null,
-    });
-    if (track !== this.currentBgm) {
-      this.currentBgm = track;
-      this.audio.useTrack(track);
-    }
-  }
-
-  /** 累積升級：進行中可領取已累積的升級或已付費的寶箱。 */
+  /** 開啟已累積的升級選卡。 */
   protected pressBank(): void {
     const state = this.state;
     if (!this.simulator || !state || !state.player.bankMode || state.phase !== BattlePhase.Running || (state.player.bankedLevels + (state.player.bankedChests ?? 0)) === 0) return;
@@ -1484,52 +947,11 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     }
   }
 
-  /**
-   * 把 `char_exp` 除錯事件累積到 `window.__charExpLog`。
-   *
-   * 只在 `?debug=events` 時呼叫，正常遊玩不會建立這個全域陣列。
-   */
-  private recordExpDebug(events: readonly BattleEvent[]): void {
-    const logs = events.filter((event) => event.type === 'char_exp');
-    if (logs.length === 0) return;
-    const target = this.canvasRef.nativeElement.ownerDocument.defaultView as
-      (Window & { __charExpLog?: unknown[] }) | null;
-    if (!target) return;
-    (target.__charExpLog ??= []).push(...logs);
-  }
-
-  /** 消費戰鬥事件，並以最新模擬狀態繪製畫面。 */
-  private render(tick: TickState): void {
-    const scene = this.scene;
-    const simulator = this.simulator;
-    const state = this.state;
-    if (!scene || !simulator || !state) return;
-    const story = this.story;
-    const battleEvents = simulator.drainEvents();
-    if (this.debugEvents) this.recordExpDebug(battleEvents);
-    if (!this.activeReplay()) {
-      recordBattleChat(this.chat, battleEvents, this.translate, this.manifest ?? undefined);
-      this.chat.flush(performance.now());
-    }
-    const cinematicEvents = story?.drainCinematicEvents();
-    const events = cinematicEvents?.length ? [...battleEvents, ...cinematicEvents] : battleEvents;
-    if (!state.player.dead && hasPlayerImpact(battleEvents)) {
-      void this.battleSfx.playSfx('battle/player-impact.wav', { volume: 0.45, limit: 1 }).catch(() => undefined);
-    }
-    if (events.some(criticalMonsterHitTier)) {
-      const urls = criticalHitSoundUrls(this.manifest);
-      // 音效變體使用呈現層的亂數，避免改變戰鬥與重播結果。
-      const url = urls[Math.floor(Math.random() * urls.length)];
-      void this.battleSfx.playSfx(url, CRITICAL_HIT_SFX.options).catch(() => undefined);
-    }
-    const hitRates = this.cumulativeHitPitch.collect(events, this.preferences.preferences().cumulativeHitPitch);
+  /** 根據同一影格的事件顯示提示與戰利品。 */
+  private presentBattleEvents(state: BattleState, events: readonly BattleEvent[]): void {
     const pendingReveals: DropRevealItemView[] = [];
-    let gemSounds = 0;
-    let zenySounds = 0;
+    const story = this.story;
     for (const event of events) {
-      if (event.type === 'monster_die') {
-        story?.defeated(event.defId, event);
-      }
       if (event.type === 'loot_message' && !this.activeReplay()) {
         this.showLootToast(this.label(event.key, event.args));
       }
@@ -1537,27 +959,6 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         this.showChestCostNotice(event.have, event.cost);
       }
       if (event.type === 'horde_announce') this.showHordeAnnouncement(event.durationMs);
-      if (event.type === 'tower_theme') void scene.setTerrainTheme(event.themeId).catch(() => undefined);
-      if (event.type === 'sfx' && this.manifest) {
-        const isGemPickup = event.sound === GEM_PICKUP_SFX.sound && event.minIntervalMs === GEM_PICKUP_SFX.minIntervalMs;
-        const isZenyPickup = event.sound === ZENY_PICKUP_SFX.sound && event.minIntervalMs === ZENY_PICKUP_SFX.minIntervalMs;
-        if (isGemPickup && gemSounds >= GEM_PICKUP_SFX.limit) continue;
-        if (isZenyPickup && zenySounds >= ZENY_PICKUP_SFX.limit) continue;
-        const url = resolveManifestSoundUrl(this.manifest, event.sound);
-        if (url) {
-          if (isGemPickup) gemSounds++;
-          if (isZenyPickup) zenySounds++;
-          const voiceKey = isGemPickup ? 'gem-pickup' : isZenyPickup ? 'zeny-pickup' : event.voiceKey;
-          const playbackRate = hitRates?.get(event);
-          void this.battleSfx.playSfx(url, {
-            volume: event.volume ?? 1,
-            ...(playbackRate !== undefined ? { playbackRate } : {}),
-            ...(voiceKey !== undefined ? { voiceKey } : {}),
-            ...(event.limit !== undefined ? { limit: event.limit } : {}),
-            ...(event.minIntervalMs !== undefined ? { minIntervalMs: event.minIntervalMs } : {}),
-          }).catch(() => undefined);
-        }
-      }
       if (event.type === 'drop_reveal' && !this.activeReplay()) {
         const gear = event.kind === 'gear' ? state.loot.gear.find(({ uid }) => uid === event.id) : undefined;
         const item = buildDropRevealItemView(
@@ -1570,25 +971,6 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     if (pendingReveals.length > 0) {
       this.enqueueDropReveals(pendingReveals);
     }
-    const demo = this.activeReplay();
-    const replayFinished = demo && this.replayTick() >= demo.totalTicks;
-    const paused = state.phase !== BattlePhase.Running || this.reward() !== null || this.hasActiveDropReveal()
-      || Boolean(story?.dialogue) || (demo !== null && !this.replayPlaying());
-    const replayRate = demo ? this.replayTicksPerStep(demo) : 1;
-    if (state.summary || state.player.dead || replayFinished) this.renderAlpha = 1;
-    else if (!paused) {
-      this.renderAlpha = replayRate < 1 ? Math.min(1, this.replayAcc + tick.alpha * replayRate) : tick.alpha;
-    }
-    const speed = demo ? this.replaySpeed() : state.cheat?.speed ?? (this.stageId === 'endless' ? this.towerSpeed()
-      : story ? 1 : state.difficulty.pace ?? 1);
-    const visualDelta = paused || this.presentationPaused ? 0 : tick.renderDeltaMs;
-    this.presentationPaused = paused;
-    const visualState = this.interpolation.sample(this.previousBattleState, state, this.renderAlpha);
-    const castle = interpolateCastle(this.previousCastleFrame, story?.frame, this.renderAlpha);
-    scene.render(visualState, events, castle, { deltaMs: visualDelta, speed, visibleFrameMs: tick.renderDeltaMs });
-    // Cooldown sweeps repaint every frame for smooth 60 fps rotation; the rest of the HUD stays at HUD_INTERVAL_MS.
-    this.hudRef?.paintCooldowns(state.player.skills);
-    this.throttleHud(state);
   }
 
   /** 每次發佈 HUD 時以同一個戰鬥狀態更新 DPS。事件可立即發佈。 */
@@ -1658,7 +1040,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       kills: state.wave.kills,
       zeny: state.loot.zeny,
       chestCost: battleChestCost(state.wave.stageId, state.loot.chestsOpened, player.stats.chestDiscount),
-      zenyIcon: this.zenyIconUrl,
+      zenyIcon: this.arena?.zenyIconUrl ?? '',
       portraitUrl: this.portraitUrl,
       weatherLabel: this.resolveWeatherLabel(state.wave.elapsedMs),
       maxSkills: 4,
@@ -1912,7 +1294,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       playerY: state.player.y,
       facingX: state.player.facingX,
       facingY: state.player.facingY,
-      imageUrl: this.minimapUrl,
+      imageUrl: this.arena?.minimapUrl ?? '',
       areaName: area
         ? this.label(area.name)
         : resolveBattleAreaName(this.stageId, this.mapId, (key) => this.label(key)),
@@ -2182,9 +1564,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   /** 將玩家選擇交給模擬器。塔內的手動選擇另保留供重播。 */
   protected choosePicker(index: number): void {
     if (!this.simulator) return;
-    if (this.stageId === 'endless' && !this.activeReplay()) {
-      this.recordPicks.push({ tick: this.recordTick, choiceIndex: index });
-    }
+    this.arena?.recordChoice(index);
     const before = this.state?.player.skills;
     this.state = this.simulator.choosePickerOption(index);
     if (before && !this.activeReplay()) {
@@ -2215,15 +1595,17 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     this.togglePause();
   }
 
+  /** 開啟設定並暫停畫布的輸入收集。 */
   protected openOptions(): void {
-    this.input?.detach();
+    this.arena?.setInputEnabled(false);
     this.showOptions.set(true);
   }
 
+  /** 關閉設定。若戰利品視窗仍在使用，等其關閉後恢復輸入。 */
   protected closeOptions(): void {
     this.showOptions.set(false);
     if (!this.hasActiveDropReveal()) {
-      this.input?.attach();
+      this.arena?.setInputEnabled(true);
     }
   }
 
@@ -2243,22 +1625,24 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     if (this.lootToastIds.length > 4) this.overlay.dismissToast(this.lootToastIds.shift()!);
   }
 
+  /** 在待看的戰利品後加入同一影格的展示，並暫停輸入。 */
   private enqueueDropReveals(items: readonly DropRevealItemView[]): void {
     if (items.length === 0) return;
     const wasEmpty = !this.hasActiveDropReveal();
     this.dropRevealView.update(({ queue = [] }) => ({ queue: [...queue, ...items] }));
     if (wasEmpty) {
-      this.input?.detach();
+      this.arena?.setInputEnabled(false);
     }
   }
 
+  /** 移除已確認的戰利品，依目前面板或結算狀態恢復場次。 */
   protected onDropRevealDismissed(id: DropRevealItemView['id']): void {
     this.dropRevealView.update(({ queue = [] }) => ({
       queue: queue.filter((item) => item.id !== id),
     }));
     if (this.hasActiveDropReveal()) return;
     if (!this.showOptions() && !this.state?.summary) {
-      this.input?.attach();
+      this.arena?.setInputEnabled(true);
     }
     if (this.state?.summary) {
       this.syncState();
@@ -2533,65 +1917,8 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         }
         if (this.story?.finished) this.chat.system('chat.system.quest');
       }
-      if (!summary.cheat && summary.endless && !this.replaySaved && this.character) {
-        this.replaySaved = true;
-        const equippedItemIds = Object.values(this.character.equipped)
-          .map((uid) => this.baseInitConfig?.stash.inventory.find((g) => g.uid === uid)?.itemId)
-          .filter((id): id is number => typeof id === 'number');
-        const replay: LocalTowerReplay = {
-          id: `${this.recordStartedAt.toString(36)}-${this.recordSeed.toString(36)}`,
-          characterId: this.character.id,
-          characterName: this.character.name,
-          job: this.character.job,
-          ...(this.character.promotion ? { promotion: this.character.promotion } : {}),
-          startedAt: this.recordStartedAt,
-          startFloor: summary.endless.startFloor,
-          maxFloor: this.baseInitConfig?.towerMaxFloor ?? summary.endless.startFloor,
-          floorReached: Math.max(summary.endless.highestClearedFloor, summary.endless.startFloor),
-          score: summary.endless.score,
-          seed: this.recordSeed,
-          tickRate: SIMULATION_HZ,
-          bossTreeRules: BOSS_TREE_RULES,
-          ...(this.state?.overflowRules && { overflowRules: 1 as const }),
-          ...(this.state?.skillPoolRules && { skillPoolRules: 1 as const }),
-          ...(this.state?.earlyExpRules && { earlyExpRules: 1 as const }),
-          ...(this.state?.stageMixPoolRules && { stageMixPoolRules: 1 as const }),
-          ...(this.state?.nativeEncounterRules && { nativeEncounterRules: 1 as const }),
-          ...(this.state?.monsterScalingRules && { monsterScalingRules: 1 as const }),
-          ...(this.state?.projectileTargetsRules && { projectileTargetsRules: 1 as const }),
-          ...(this.state?.multiTargetRules && { multiTargetRules: 1 as const }),
-          ...(this.state?.skillAtomsRules && { skillAtomsRules: this.state.skillAtomsRules }),
-          ...(this.state?.stageRampRules && { stageRampRules: 1 as const }),
-          ...(this.state?.damagePotionRules && { damagePotionRules: 1 as const }),
-          ...(this.state?.chestRerollRules && { chestRerollRules: 1 as const }),
-          ...(this.state?.deityCombatRules && { deityCombatRules: 1 as const }),
-          ...(this.state?.bossLootRules && { bossLootRules: 1 as const }),
-          ...(this.state?.standaloneBalanceRules && { standaloneBalanceRules: 1 as const }),
-          ...(this.state?.expansionGearRules && { expansionGearRules: 1 as const }),
-          ...(this.state?.affixTierRules && { affixTierRules: 1 as const }),
-          ...(this.state?.gearEffectRules && { gearEffectRules: 1 as const }),
-          ...(this.state?.skillLevelAffixRules && { skillLevelAffixRules: 1 as const }),
-          ...(this.state?.affixPoolRules && {
-            affixPoolRules: this.state.affixPoolRules,
-            affixLoadout: this.simulator?.toSnapshot().affixLoadout,
-          }),
-          ...(this.state?.zeroDamageSkillRules && { zeroDamageSkillRules: 1 as const }),
-          ...(this.state?.deadTargetMultiHitRules && { deadTargetMultiHitRules: 1 as const }),
-          ...(this.state?.meatPickupRules && { meatPickupRules: 1 as const }),
-          ...(this.state?.relicRuneRules && { relicRuneRules: 1 as const }),
-          totalTicks: this.recordTick,
-          runs: [...this.recordRuns],
-          picks: [...this.recordPicks],
-          build: {
-            level: this.character.level,
-            jobLevel: this.character.jobLevel,
-            stats: { ...this.character.stats },
-            talents: { ...this.character.talents },
-            skills: this.state?.player.skills.filter((s) => !s.isBasic).map((s) => s.id) ?? [],
-            towerUps: { ...(this.baseInitConfig?.towerProgress?.ups ?? {}) },
-            equippedItemIds,
-          },
-        };
+      const replay = this.arena?.finishedReplay();
+      if (replay) {
         try {
           saveLocalTowerReplay(this.storage, replay);
         } catch {
@@ -2602,7 +1929,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       this.failedSettlement.set(false);
       this.error.set(undefined);
       // 結算視窗出現前關閉所有技能與品質提示，避免提示蓋在結算上。
-      this.canvasRef.nativeElement.ownerDocument.defaultView?.dispatchEvent(new Event('ro-close-tooltips'));
+      window.dispatchEvent(new Event('ro-close-tooltips'));
       this.summary.set(this.toSummaryView(summary, convertedKafra));
       return true;
     } catch {

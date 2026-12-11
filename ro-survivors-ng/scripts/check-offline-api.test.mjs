@@ -34,11 +34,11 @@ test('C3 阻擋線上 API、非素材 fetch、未知的動態目的地與 fetch 
 });
 
 test('C3 已核對的動態素材請求限於原檔案、呼叫形態與次數', () => {
-  const from = 'src/pages/battle/ui/battle.page.ts';
-  const asset = 'const mapUrl = resolveManifestMapUrl(manifest, mapId); fetch(mapUrl);';
+  const from = 'src/widgets/battle-arena/ui/battle-arena-session.ts';
+  const asset = 'const mapUrl = resolveManifestMapUrl(manifest, mapId); fetch(mapUrl, { signal: this.lifetime.signal });';
   assert.deepEqual(inspectOfflineSource(asset, from), []);
-  assert.equal(inspectOfflineSource(asset + 'fetch(mapUrl);', from).length, 1);
+  assert.equal(inspectOfflineSource(asset + 'fetch(mapUrl, { signal: this.lifetime.signal });', from).length, 1);
   assert.equal(inspectOfflineSource('fetch(otherUrl);', from).length, 1);
   assert.equal(inspectOfflineSource(asset, 'src/other.ts').length, 1);
-  assert.equal(inspectOfflineSource("const mapUrl = 'https://example.invalid/api'; fetch(mapUrl);", from).length, 1);
+  assert.equal(inspectOfflineSource("const mapUrl = 'https://example.invalid/api'; fetch(mapUrl, { signal: this.lifetime.signal });", from).length, 1);
 });

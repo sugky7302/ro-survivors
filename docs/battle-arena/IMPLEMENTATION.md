@@ -188,7 +188,7 @@ interface StageModule {
 | `scripts/check-boundaries.mjs:22`–`:30`、`:60`–`:94` | 辨認層、slice、segment、公開入口及 data 限制。沒有 segment 白名單，所以接受 `stages/`、`model/boss-runtime/`、`model/story-runtime/`。資料檔仍只可由同 slice 的 `model/` 匯入。加合成案例驗證同 slice stages、禁止 stages 跨 widget、合法 page→index、拒絕 page→stage 內檔。留意 registry→stage→runner→registry 迴圈。 |
 | `scripts/check-static-data.test.mjs:134`–`:136` | 寫死 `picker-system`、`skill-executor`、`picker-view.rules`。搬移時更新對應引用。若 picker 畫面轉接保留在頁面，該路徑留原址。 |
 | `scripts/generate-data-schemas.mjs:9`–`:11`、`:42`–`:45`；`scripts/check-data-baseline.mjs:46` | 產生器強制 `slice/data/<name>.data.json` 配對 `slice/model/<name>.schema.ts`。battle-tables、talent-effects、deep-tide-attacks 資料與 schema 成對移。用同 slice 的 model 讀 deep-tide JSON，再讓 stage 取已型別化的資料。核對資料指紋和路徑。 |
-| `scripts/check-offline-api.mjs:26`、`:38`；`scripts/check-offline-api.test.mjs:37` | 地圖 `fetch(mapUrl)` 允許位置與證據綁在 `battle.page.ts`。搬畫布時更新檢查與測試。保留 manifest 本機 URL 條件。 |
+| `scripts/check-offline-api.mjs:26`、`:38`；`scripts/check-offline-api.test.mjs:37` | 地圖載入移入 `widgets/battle-arena/ui/battle-arena-session.ts`。離線檢查仍以 manifest 的本機 URL 為條件。 |
 | `scripts/check-i18n-keys.test.mjs:88`；`scripts/data-localization-exceptions.json:64` | 前者是合成頁面範例，保留測試語意。後者要核對舊 `talent-effects.data.ts` 例外是否仍有檔案。 |
 | `package.json:14`–`:16` | 每次合併前在隔離副本依序跑 `pnpm run check`，另跑指定種子、續玩與場景截圖。一個時間只跑一組瀏覽器或量測，用完立即關閉。 |
 
@@ -240,9 +240,15 @@ A0 在 A4 前獨立處理舊首領版本及失效資料。以下是規劃步驟�
 戰鬥場景與渲染配套移至 `widgets/battle-arena/lib/`。正式頁由公開入口掛載場景並供應浮字工廠。
 傷害浮字的三個編輯中檔案留在戰鬥頁。場景保有相同的初始化、更新、疊層與釋放順序。
 頁面以小型匯入轉接使用已搬移的浮字資源。三檔搬移後可以移除轉接。
-地圖取得、音效播放與路由仍由正式頁協調。A6 另行處理畫布宿主。
+A5 透過正式頁面的浮字轉接維持原有渲染結果。
 
-### 6.3 執行 A1 基準
+### 6.3 第 417 批的 A6 邊界
+
+正式頁建立 `BattleArenaCanvasComponent`，把已驗證的開場設定、續玩或塔樓重播傳給宿主。宿主內的一局 `BattleArenaSession` 持有畫布、場景、固定步、輸入、插值與音效。地圖請求只接受素材索引解析的本機 URL。卸載會取消地圖請求、移除輸入及頁籤監聽、停止固定步和釋放場景。退出頁面時主動釋放 WebGL context。原畫布內重開的塔樓沿用同一個 context。
+
+正式頁維護路由與帳號資料，接收戰況組裝 HUD、選卡及提示，並決定是否保存續玩、套用劇情獎勵及結算。本機塔錄製的資料由場次產生，交由正式頁寫入。暫留在頁面的三個浮字檔案由 A5 的工廠介面接入。
+
+### 6.4 執行 A1 基準
 
 在 `ro-survivors-ng/` 執行 `node scripts/battle-arena-baseline.mjs`。完整 `pnpm run check` 也會執行同一驗證。
 腳本載入正式模擬器、快照編解碼及塔樓重播解碼。逐步記錄完整事件，保留同一步的原始事件次序。結束時比較整份快照指紋。

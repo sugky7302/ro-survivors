@@ -34,14 +34,14 @@ function makeTimingPage() {
     throttleHud(state: BattleState, immediate?: boolean): void;
     toggleDps(): void;
     togglePause(): void;
-    simulator: { setPaused(): BattleState };
+    arena: { state?: BattleState; simulator?: { setPaused(): BattleState } };
   }, {
     hudView, dpsView, showDps, statsOpen: () => false, phase: signal('running'),
     refreshStory: vi.fn(), storage: { write: vi.fn() },
     buildHudView: (state: BattleState) => ({ ...initial, ...state.wave }),
     lastHudAt: 0, lastDpsAt: 0,
   });
-  page.simulator = { setPaused: () => ({ ...page.state, phase: 'paused' }) };
+  page.arena = { simulator: { setPaused: () => ({ ...page.state, phase: 'paused' }) } };
   return { page, hudView, dpsView, showDps };
 }
 
@@ -116,7 +116,7 @@ function makePage() {
     story: { dialogue: boolean } | undefined;
     phase: ReturnType<typeof signal<string>>;
     showOptions: ReturnType<typeof signal<boolean>>;
-    input: { detach: () => void; attach: () => void };
+    arena: { simulator: typeof simulator; state: { phase: string; summary: boolean }; story?: { dialogue: boolean }; setInputEnabled: (enabled: boolean) => void };
     hasActiveDropReveal: () => boolean;
     throttleHud: () => void;
     togglePause(): void;
@@ -131,16 +131,13 @@ function makePage() {
       return { phase: paused ? 'paused' : 'running' };
     },
   };
-  const input = {
-    detach: () => calls.push('detach'),
-    attach: () => calls.push('attach'),
+  page.arena = {
+    simulator,
+    state: { phase: 'running', summary: false },
+    setInputEnabled: (enabled) => { calls.push(enabled ? 'attach' : 'detach'); },
   };
-  page.simulator = simulator;
-  page.state = { phase: 'running', summary: false };
-  page.story = undefined;
   page.phase = phase;
   page.showOptions = showOptions;
-  page.input = input;
   page.hasActiveDropReveal = () => false;
   page.throttleHud = vi.fn();
   return { page, phase, showOptions, calls };
@@ -199,12 +196,14 @@ describe('戰鬥頁暫停選單', () => {
       const page = Object.assign(Object.create(BattlePage.prototype) as {
         applyChatCommand(command: CheatCommand): void;
       }, {
-        simulator: {
-          applyCheat: applied,
-          getState: () => ({ phase, cheat: { commands: ['time'] } }),
-          setPaused: vi.fn(() => ({ phase: 'running', cheat: { commands: ['time'] } })),
+        arena: {
+          simulator: {
+            applyCheat: applied,
+            getState: () => ({ phase, cheat: { commands: ['time'] } }),
+            setPaused: vi.fn(() => ({ phase: 'running', cheat: { commands: ['time'] } })),
+          },
+          state: { phase, cheat: { commands: ['god'] } },
         },
-        state: { phase, cheat: { commands: ['god'] } },
         activeReplay: () => null,
         preferences: { preferences: () => ({ cheatsEnabled: true }) },
         showOptions: () => optionsOpen,
@@ -217,17 +216,17 @@ describe('戰鬥頁暫停選單', () => {
       page.applyChatCommand({ kind: 'time', amount: 900 });
       expect(applied).toHaveBeenCalledWith({ kind: 'time', amount: 900 });
       expect(endTyping).toHaveBeenCalledOnce();
-      expect(page.state.phase).toBe(expected);
+      expect(page.arena.state.phase).toBe(expected);
     },
   );
 
   it('故事對話或結算時 togglePause 不作用', () => {
     const { page } = makePage();
-    page.story = { dialogue: true };
+    page.arena.story = { dialogue: true };
     page.togglePause();
     expect(page.state!.phase).toBe('running');
 
-    page.story = undefined;
+    page.arena.story = undefined;
     page.state = { phase: 'running', summary: true };
     page.togglePause();
     expect(page.state!.phase).toBe('running');
@@ -264,7 +263,7 @@ describe('戰鬥頁結算職業經驗', () => {
       translate: {
         translate: (key: string) => key === getJob('knight')?.nameKey ? 'Knight' : key,
         locale: () => 'es',
-      }, manifest: null, state: null,
+      }, arena: null,
     });
     expect(page.toSummaryView(result)).toMatchObject({
       jobName: after.job === 'knight' ? 'Knight' : getJob('swordsman')?.nameKey,

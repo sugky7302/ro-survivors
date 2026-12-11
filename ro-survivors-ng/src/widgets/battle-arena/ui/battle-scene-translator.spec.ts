@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { formatTranslation, TranslateService, type Translator } from '@shared/lib/i18n';
-import { bindBattleSceneTranslator } from './battle.page';
+import { bindBattleSceneTranslator } from './battle-arena-session';
 import { useLocaleFixtures } from '@shared/lib/i18n/testing';
 
 useLocaleFixtures();

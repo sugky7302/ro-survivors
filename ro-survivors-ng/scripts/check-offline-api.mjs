@@ -23,7 +23,7 @@ const localFetches = new Map([
   ['src/shared/lib/assets/palette-swapper.ts', ['fetch(jsonUrl)']],
   ['src/shared/lib/audio/game-audio.ts', ['fetch(url)']],
   // 素材索引解析出的地圖與地圖所列的相對檔案。
-  ['src/pages/battle/ui/battle.page.ts', ['fetch(mapUrl)']],
+  ['src/widgets/battle-arena/ui/battle-arena-session.ts', ['fetch(mapUrl)']],
   ['src/shared/lib/world-renderer/terrain.ts', [
     'fetch(`${this.mapRoot}map.json`)', 'fetch(`${this.mapRoot}${metadata.cells}`)',
     'fetch(`${this.mapRoot}${metadata.heights}`)', 'fetch(`${this.mapRoot}${metadata.walls}`)',
@@ -35,7 +35,7 @@ const localFetches = new Map([
 
 const localInitializers = new Map([
   ['src/shared/lib/i18n/locale-catalog-loader.ts', ['url', '`locales/${localeFolders[locale]}/${file}`']],
-  ['src/pages/battle/ui/battle.page.ts', ['mapUrl', 'resolveManifestMapUrl(manifest, mapId)']],
+  ['src/widgets/battle-arena/ui/battle-arena-session.ts', ['mapUrl', 'resolveManifestMapUrl(manifest, mapId)']],
   ['src/shared/lib/assets/palette-swapper.ts', ['jsonUrl', 'resolveAssetUrl(normalizedPath, base)']],
   ['src/shared/lib/pwa/worker-channel.ts', ['url', 'newURL("sw.js",base)']],
 ]);

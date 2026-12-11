@@ -459,8 +459,8 @@ export class BattleScene {
     this.camera.rotateAxis(axis, dtSec);
   }
 
-  /** 回收場景網格與貼圖，允許呼叫端重複清理。 */
-  dispose(): void {
+  /** 回收場景網格與貼圖。畫布不再使用時也可釋放 WebGL context。 */
+  dispose(options?: { readonly releaseContext?: boolean }): void {
     if (this.disposed) return;
     this.disposed = true;
     this.castleView?.dispose();
@@ -490,6 +490,7 @@ export class BattleScene {
     for (const id of this.vendingViews.keys()) this.removeVending(id);
     this.terrain?.dispose();
     this.world.dispose();
+    if (options?.releaseContext) this.world.rendererRef.forceContextLoss?.();
   }
 
   /** 預載戰場現有及登記的怪物素材。 */

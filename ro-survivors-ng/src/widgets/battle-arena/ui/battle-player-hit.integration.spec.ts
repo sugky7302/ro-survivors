@@ -5,11 +5,11 @@ import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 import { DEFAULT_PREFERENCES } from '@entities/player-settings';
 
-import { createBattleSimulator } from '@widgets/battle-arena';
+import { createBattleSimulator } from '../model/simulation/battle-simulator';
 import type { TickState } from '@shared/lib/game-loop';
-import { BattleInterpolation } from '@widgets/battle-arena';
-import { CumulativeHitPitch } from '@widgets/battle-arena';
-import { BattlePage } from './battle.page';
+import { BattleInterpolation } from '../lib/scene/battle-interpolation';
+import { CumulativeHitPitch } from '../lib/hit-feedback/cumulative-hit-pitch';
+import { BattleArenaSession } from './battle-arena-session';
 
 const frame: TickState = { alpha: 0.5, elapsedMs: 10, deltaMs: 10, renderDeltaMs: 10, fixedSteps: 0, running: true };
 
@@ -31,7 +31,7 @@ function setUp(expandedContent = false) {
   });
   const renderScene = vi.fn();
   const playSfx = vi.fn(async () => {});
-  const page = Object.assign(Object.create(BattlePage.prototype) as {
+  const page = Object.assign(Object.create(BattleArenaSession.prototype) as {
     render(tick: TickState): void;
     state: ReturnType<typeof simulator.getState>;
   }, {
@@ -40,13 +40,15 @@ function setUp(expandedContent = false) {
     scene: { render: renderScene },
     battleSfx: { playSfx },
     cumulativeHitPitch: new CumulativeHitPitch(),
-    preferences: { preferences: () => DEFAULT_PREFERENCES },
-    chat: { combat: vi.fn(), flush: vi.fn(), system: vi.fn() },
-    translate: { translate: (key: string) => key, locale: () => 'es' },
-    throttleHud: vi.fn(),
+    preferences: () => DEFAULT_PREFERENCES,
+    options: { debugEvents: false, config: { stageId: 'prontera' } },
+    hooks: {
+      readOverlays: () => ({ reward: false, dropReveal: false }),
+      onBattleEvents: vi.fn(),
+      onPresentationEvents: vi.fn(),
+      onPaint: vi.fn(),
+    },
     activeReplay: () => null,
-    reward: () => null,
-    hasActiveDropReveal: () => false,
     interpolation: new BattleInterpolation(),
   });
   return { simulator, page, renderScene, playSfx };

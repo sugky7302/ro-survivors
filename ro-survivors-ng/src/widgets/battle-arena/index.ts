@@ -164,3 +164,6 @@ export { hasPlayerImpact } from './lib/hit-feedback/player-hit-feedback';
 export { BattleInterpolation, interpolateCastle } from './lib/scene/battle-interpolation';
 export { type BattleSceneDamageNumberOptions } from './lib/scene/battle-scene-damage-numbers';
 export { BattleScene } from './lib/scene/battle-scene';
+
+export { BattleArenaCanvasComponent } from './ui/battle-arena-canvas.component';
+export { type BattleArenaSession, bindBattleSceneTranslator } from './ui/battle-arena-session';

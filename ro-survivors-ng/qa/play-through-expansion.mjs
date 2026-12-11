@@ -177,6 +177,7 @@ async function waitForMap(cdp, stage) {
     if (!page?.scene || page.state?.wave?.stageId !== id || page.state.wave.mapId !== map) return null;
     const { scene, state } = page;
     const terrain = scene.terrain;
+    const walkGrid = scene.walkGrid();
     const camera = scene.world.cameraRef;
     const canvas = root.querySelector('canvas.battle-canvas');
     const hud = root.querySelector('battle-hud');
@@ -189,10 +190,10 @@ async function waitForMap(cdp, stage) {
       return Math.abs(p.x) < 0.93 && Math.abs(p.y) < 0.93 && p.z > -1 && p.z < 1 ? [monster.defId] : [];
     });
     return terrain?.metadata?.name === map && terrain.minimap && terrain.owned.length > 0
-      && scene.isWalkable(state.player.x, state.player.y) && page.walkGrid?.width > 0
+      && scene.isWalkable(state.player.x, state.player.y) && walkGrid?.width > 0
       && canvas?.width > 0 && hud?.querySelector('[data-testid="hud-hp"]')
       && hud.querySelector('[data-testid="hud-timer"]') && minimap && visibleMobs.length
-      ? { map, visibleMobs, minimap, grid: [page.walkGrid.width, page.walkGrid.height] } : null;
+      ? { map, visibleMobs, minimap, grid: [walkGrid.width, walkGrid.height] } : null;
   }, stage), { timeoutMs: 50_000, label: stage.id + ' 地形、小地圖、HUD 與畫面內怪物' });
 }
 
