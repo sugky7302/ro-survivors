@@ -56,7 +56,7 @@ export function buildArenaTowerReplay(
     ...(state.standaloneBalanceRules && { standaloneBalanceRules: 1 as const }),
     ...(state.expansionGearRules && { expansionGearRules: 1 as const }),
     ...(state.affixTierRules && { affixTierRules: 1 as const }),
-    ...(state.gearEffectRules && { gearEffectRules: 1 as const }),
+    ...(state.gearEffectRules && { gearEffectRules: state.gearEffectRules }),
     ...(state.skillLevelAffixRules && { skillLevelAffixRules: 1 as const }),
     ...(state.affixPoolRules && {
       affixPoolRules: state.affixPoolRules,

@@ -1,15 +1,17 @@
 import { type ActiveBuffSnapshot, EMPTY_BUFF_SNAPSHOT } from '../combat/damage-pipeline';
+import { sparkAttackRate } from '../gear-effects/gear-effect-runtime';
 import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattleBuffs = Pick<BattleSimulationContext,
-  | 'buffs' | 'recomputeStats'
+  | 'buffs' | 'gearEffectRules' | 'gearEffectState' | 'recomputeStats'
 >;
 
 /** 以當前有效增益計算技能與移動共用的倍率快照。 */
 export function getBuffSnapshot(this: BattleBuffs): ActiveBuffSnapshot {
-  if (this.buffs.length === 0) return EMPTY_BUFF_SNAPSHOT;
-  const snap = { ...EMPTY_BUFF_SNAPSHOT };
+  const attackRate = this.gearEffectRules === 2 ? sparkAttackRate(this.gearEffectState) : 1;
+  if (this.buffs.length === 0 && attackRate === 1) return EMPTY_BUFF_SNAPSHOT;
+  const snap = { ...EMPTY_BUFF_SNAPSHOT, ...(attackRate > 1 && { basicAttackRate: attackRate }) };
   for (const b of this.buffs) {
     switch (b.id) {
       case 'damage':

@@ -10,7 +10,7 @@ type BattleProjectiles = Pick<BattleSimulationContext,
   | 'buildSkillHost' | 'canTargetMonster' | 'damageMonsterWithPipeline' | 'dead' | 'elapsedMs'
   | 'emitShake' | 'emitShieldEnd' | 'events' | 'getBuffSnapshot' | 'hurtPlayer' | 'monsters'
   | 'playerX' | 'playerY' | 'projectiles' | 'stats' | 'updateProjectileCarry'
-  | 'gearEffectIds' | 'gearEffectState' | 'nextEntityId'
+  | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'nextEntityId'
 >;
 
 /** 玩家投射物在發射後下一個模擬步才開始移動及碰撞。 */
@@ -66,6 +66,10 @@ export function updateProjectiles(this: BattleProjectiles, dtSec: number, dtMs: 
       if (p.hitIds.has(m.id) || !this.canTargetMonster(m)) continue;
 
       p.hitIds.add(m.id);
+      const hitContext = p.hitContext;
+      // 只有首擊可用匠擊記號。分裂子彈已含原目標，因而也不會再觸發。
+      const attackContext = p.hitIds.size > 1 && hitContext?.artisanStrikeRadiusFactor !== undefined
+        ? { ...hitContext, artisanStrikeRadiusFactor: undefined } : hitContext;
       const carry = m.tier === MonsterTier.Normal && !m.isT3Unit ? p.carry : undefined;
       if (carry && !carry.targets.has(m)) carry.targets.set(m, { x: m.x - p.x, y: m.y - p.y });
       this.damageMonsterWithPipeline({
@@ -73,15 +77,16 @@ export function updateProjectiles(this: BattleProjectiles, dtSec: number, dtMs: 
         rawDamage: p.rawDamage,
         skillId: p.skillId,
         isBasic: p.isBasic,
-        hitContext: p.hitContext,
+        hitContext: attackContext,
         element: p.element,
         hitFlags: carry ? { ...p.hitFlags, knock: 0 } : p.hitFlags,
         fromX: p.x,
         fromY: p.y,
       });
-      // 裂空：主投射物第一次命中後分裂成 2 枚（傷害減半、不再分裂）。
-      if (!p.skyrendSplit) {
-        const split = skyrendSplit(this.gearEffectState, this.gearEffectIds, false);
+      // 新版以已命中的 ID 辨認首擊。子彈繼承分裂來源，續玩後仍排除原目標。
+      const rules = this.gearEffectRules || 1;
+      if (!p.skyrendSplit && (rules === 1 || p.hitIds.size === 1)) {
+        const split = skyrendSplit(this.gearEffectState, this.gearEffectIds, false, rules);
         if (split) {
           const baseAngle = Math.atan2(p.vy, p.vx);
           for (let i = 0; i < split.count; i++) {
@@ -96,9 +101,9 @@ export function updateProjectiles(this: BattleProjectiles, dtSec: number, dtMs: 
               vy: Math.sin(angle) * speed,
               rawDamage: p.rawDamage * split.damageFactor,
               pierceLeft: 0,
-              hitIds: new Set<number>(),
+              hitIds: new Set<number>(rules === 2 ? [m.id] : []),
               carry: undefined,
-              skyrendSplit: true,
+              ...(rules === 1 && { skyrendSplit: true }),
             });
           }
         }

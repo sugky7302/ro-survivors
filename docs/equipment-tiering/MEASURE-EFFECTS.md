@@ -3,11 +3,13 @@
 從 `ro-survivors-ng/` 執行。
 
 ```sh
-node scripts/measure-gear-effects.mjs > /tmp/gear-effect-results.json
+node scripts/measure-gear-effects.mjs --rules 1 > /tmp/gear-effect-results-v1.json
+node scripts/measure-gear-effects.mjs --rules 2 > /tmp/gear-effect-results-v2.json
 node --test scripts/measure-gear-effects.test.mjs
 ```
 
 預設種子為 41501～41510。預設觀測窗為 120 秒。可用 `--seeds` 指定種子數，或用 `--seconds` 指定觀測窗長度。每組至少需要五個種子。
+預設使用版本 2。版本 1 重現舊快照及重播採用的裝備效果。
 
 ## 配對條件
 
@@ -26,7 +28,7 @@ node --test scripts/measure-gear-effects.test.mjs
 | 實際承傷與盾 | 每次受傷前後量測扣除 HP 與盾吸收。實際回復排除溢補。傳入傷害取自符合受傷入口的攻擊。 |
 | 存活時間 | 死亡時的場內秒數，活到觀測窗終點者以窗口秒數計。 |
 | 經驗與掉落 | 保存局內取得經驗、角色基礎經驗、拾取金幣與稀有物數量。稀有物計算裝備、卡片、寵物蛋與寶石。 |
-| 觸發 | 讀取正式效果累計值。血債沒有累計值，改記生命低於門檻時進入技能傷害流程的次數。 |
+| 觸發 | 讀取正式效果累計值。疾風殘影的版本 1 記錄判定機會。版本 2 記錄成功閃避。血債沒有累計值，改記生命低於門檻時進入技能傷害流程的次數。 |
 
 以效果用途選擇主要指標。戰鬥輸出採 DPS，生存採有效生命，囤積採局內經驗，金幣磁石採金幣，獵人的直覺採稀有物。等效增幅等於有／無配對樣本的平均值比值減一。各指標保留可比較的完整配對數。缺少有效基準時以 `null` 表示。
 

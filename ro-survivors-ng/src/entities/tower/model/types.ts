@@ -135,7 +135,7 @@ export interface LocalTowerReplay {
   readonly affixPoolRules?: number;
   readonly affixTierRules?: 1;
   /** 錄製時掉落帶裝備效果。缺少欄位時重播不產生效果。 */
-  readonly gearEffectRules?: 1;
+  readonly gearEffectRules?: 1 | 2;
   /** 錄製所用的有效等級詞綴版本。 */
   readonly skillLevelAffixRules?: number;
   readonly chestRerollRules?: 1;

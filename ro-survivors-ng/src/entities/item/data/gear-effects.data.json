@@ -90,7 +90,7 @@
       "params": {
         "splitCount": 2,
         "splitAngleDeg": 25,
-        "damageFactor": 0.5
+        "damageFactor": 0.3
       }
     },
     {
@@ -100,7 +100,7 @@
       "desc": "equipEffect.frostCoffin.desc",
       "params": {
         "radius": 80,
-        "maxHpFactor": 0.2,
+        "maxHpFactor": 0.08,
         "cooldownMs": 3000,
         "bossAttackFactor": 3
       }

@@ -57,7 +57,7 @@ export function init(this: BattleInitialization, config: BattleInitConfig): Batt
   this.skillLevelAffixRules = this.affixPoolRules !== undefined && config.skillLevelAffixRules !== false;
   // 只有帶旗標的新局使用詞綴階級；舊續玩與舊重播不帶此旗標。
   this.affixTierRules = this.affixPoolRules !== undefined && config.affixTierRules !== false;
-  this.gearEffectRules = config.gearEffectRules !== false;
+  this.gearEffectRules = config.gearEffectRules === false ? false : config.gearEffectRules === 1 ? 1 : 2;
   const locked = this.affixPoolRules ? config.affixLoadout : undefined;
   const lockedGear = locked?.gear.filter(isGearInstance);
   if (locked && lockedGear && lockedGear.length === locked.gear.length) {

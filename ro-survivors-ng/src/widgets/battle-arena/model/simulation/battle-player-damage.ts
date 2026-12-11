@@ -12,6 +12,7 @@ import {
   isHardCcStatus,
   type ActiveStatusInstance,
 } from '@entities/status-effect';
+import { countGearTrigger } from '../gear-effects/gear-effect-state';
 import {
   afterimageStepCooldownCut, galeDodgeChance, mitigateIncomingDamage, refreshVigil, stigmataBonus,
 } from '../gear-effects/gear-effect-runtime';
@@ -37,7 +38,7 @@ type BattlePlayerDamage = Pick<BattleSimulationContext,
   | 'buffs' | 'buildSkillHost' | 'buildTalentHookHost' | 'burstBastion' | 'cheat' | 'config'
   | 'dead' | 'deathTimerMs' | 'derived' | 'elapsedMs' | 'emitPetSpeech' | 'events' | 'expandedContent'
   | 'getBuffSnapshot' | 'getPlayerStatusModifiers' | 'handlePlayerDeath' | 'healPlayer' | 'hitFlashMs'
-  | 'gearEffectIds' | 'gearEffectState' | 'skills'
+  | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'skills'
   | 'hp' | 'incomingDamage' | 'invulnMs' | 'isInsideYggdrasil' | 'loadout' | 'monsters' | 'petRng'
   | 'petSpeech' | 'playerStatusImmunityMs' | 'playerStatuses' | 'playerX' | 'playerY' | 'pyramidLootProtected'
   | 'revivesUsed' | 'rng' | 'shield' | 'skills' | 'spendBuff' | 'stats' | 'toHitHookTarget' | 'toSkillTargetRef'
@@ -127,17 +128,20 @@ export function hurtPlayer(
   });
 
   // 疾風殘影：移速加成足夠時追加一次閃避判定（裝備效果）。
+  const rules = this.gearEffectRules || 1;
   const galeDodge = !res.dodged && !res.blocked && !res.guarded
-    ? galeDodgeChance(this.gearEffectState, this.gearEffectIds, this.getBuffSnapshot().speed) : 0;
+    ? galeDodgeChance(this.gearEffectState, this.gearEffectIds, buffs.speed, rules) : 0;
   const gearDodged = galeDodge > 0 && this.rng() < galeDodge;
-  if (gearDodged && this.gearEffectIds.includes('afterimage_step')) {
+  const dodged = res.dodged || (rules === 2 && gearDodged);
+  if (rules === 2 && gearDodged) countGearTrigger(this.gearEffectState, 'gale_afterimage');
+  if (gearDodged || (rules === 2 && res.dodged && !res.consumedKaupe)) {
     const cut = afterimageStepCooldownCut(this.gearEffectState, this.gearEffectIds);
     if (cut > 0) {
       for (const slot of this.skills) slot.cooldownMs = Math.max(0, slot.cooldownMs * (1 - cut));
     }
   }
   if (res.dodged || gearDodged || res.blocked || res.consumedKaupe || res.guarded) {
-    this.events.push({ type: 'player_avoid', blocked: !res.dodged, defId: attackerDefId });
+    this.events.push({ type: 'player_avoid', blocked: !dodged, defId: attackerDefId });
   }
   if (res.consumedKaupe) {
     if (this.spendBuff('kaupe')) {
@@ -147,7 +151,7 @@ export function hurtPlayer(
   }
 
   if (res.guarded) resolveAutoGuardBlock(this.buildTalentHookHost(buffs));
-  if (res.dodged || res.blocked) return;
+  if (dodged || res.blocked) return;
 
   if (hitSound && (res.hpDamage > 0 || res.shieldAbsorbed > 0)) {
     this.events.push({ type: 'sfx', sound: hitSound, ...MONSTER_ATTACK_SFX_OPTIONS });
@@ -175,7 +179,7 @@ export function hurtPlayer(
   }
 
   // 裝備效果：守夜與決意的減傷入口。
-  const mitigated = mitigateIncomingDamage(this.gearEffectState, this.gearEffectIds, hpDamage);
+  const mitigated = mitigateIncomingDamage(this.gearEffectState, this.gearEffectIds, hpDamage, rules);
   hpDamage = mitigated.damage;
   const lostHp = Math.min(this.hp, hpDamage);
   const damageSource: IncomingDamageSource = attackerDefId && kind !== 'meteor'
@@ -299,10 +303,13 @@ export function handlePlayerDeath(this: BattlePlayerDamage, buffs: ActiveBuffSna
 }
 
 /** 將回復量套用到角色生命與可用的回復事件。 */
-export function healPlayer(this: BattlePlayerDamage, amount: number, emitEvent = true): void {
+export function healPlayer(
+  this: BattlePlayerDamage, amount: number, emitEvent = true, source: 'event' | 'natural' = 'event',
+): void {
   if (this.dead || amount <= 0) return;
   // 聖痕：治療時額外恢復最大生命的比例。
-  const stigmata = stigmataBonus(this.gearEffectState, this.gearEffectIds, this.stats.maxHp);
+  const stigmata = this.gearEffectRules === 2 && source === 'natural'
+    ? 0 : stigmataBonus(this.gearEffectState, this.gearEffectIds, this.stats.maxHp);
   const prev = this.hp;
   this.hp = Math.min(this.stats.maxHp, this.hp + (amount + stigmata) * (this.isInsideYggdrasil() ? 2 : 1));
   const healed = Math.round(this.hp - prev);

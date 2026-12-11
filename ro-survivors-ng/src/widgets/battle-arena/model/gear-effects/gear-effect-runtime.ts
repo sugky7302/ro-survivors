@@ -40,33 +40,52 @@ export function refreshVigil(state: GearEffectState, activeIds: readonly string[
 }
 
 /** 決意：一段時間未受傷後，下一次受傷減傷一次。 */
-export function consumeResolve(state: GearEffectState, activeIds: readonly string[], damage: number): GearIncomingDamage {
+export function consumeResolve(
+  state: GearEffectState, activeIds: readonly string[], damage: number, rules: 1 | 2 = 1,
+): GearIncomingDamage {
   if (!activeIds.includes('resolve')) return { damage, triggered: [] };
   const effect = getGearEffect('resolve');
   if (!effect) return { damage, triggered: [] };
-  if ((state.timers['resolve'] ?? 0) <= 0) return { damage, triggered: [] };
-  state.timers['resolve'] = 0;
+  if (rules === 2) {
+    if (damage <= 0) return { damage, triggered: [] };
+    const ready = (state.counters['resolve'] ?? 0) >= gearEffectParam(effect, 'idleMs', 5000);
+    state.counters['resolve'] = 0;
+    if (!ready) return { damage, triggered: [] };
+  } else {
+    if ((state.timers['resolve'] ?? 0) <= 0) return { damage, triggered: [] };
+    state.timers['resolve'] = 0;
+  }
   countGearTrigger(state, 'resolve');
   const reduction = gearEffectParam(effect, 'damageReduction', 0.15);
   return { damage: damage * (1 - reduction), triggered: ['resolve'] };
 }
 
+/** 累計未扣除生命的時間。續玩以同一個計數接回就緒狀態。 */
+export function advanceResolve(state: GearEffectState, dtMs: number): void {
+  const effect = getGearEffect('resolve');
+  if (!effect) return;
+  const idleMs = gearEffectParam(effect, 'idleMs', 5000);
+  state.counters['resolve'] = Math.min(idleMs, (state.counters['resolve'] ?? 0) + dtMs);
+}
+
 /** 裝甲類減傷：把守夜與決意合併成單一入口，回傳最終傷害。 */
 export function mitigateIncomingDamage(
-  state: GearEffectState, activeIds: readonly string[], damage: number,
+  state: GearEffectState, activeIds: readonly string[], damage: number, rules: 1 | 2 = 1,
 ): GearIncomingDamage {
-  const resolve = consumeResolve(state, activeIds, damage);
+  const resolve = consumeResolve(state, activeIds, damage, rules);
   const vigil = applyVigilReduction(state, activeIds, resolve.damage);
   return { damage: vigil.damage, triggered: [...resolve.triggered, ...vigil.triggered] };
 }
 
 /** 疾風殘影：移動速度加成達門檻時追加閃避機率。 */
-export function galeDodgeChance(state: GearEffectState, activeIds: readonly string[], moveBonus: number): number {
+export function galeDodgeChance(
+  state: GearEffectState, activeIds: readonly string[], moveBonus: number, rules: 1 | 2 = 1,
+): number {
   if (!activeIds.includes('gale_afterimage')) return 0;
   const effect = getGearEffect('gale_afterimage');
   if (!effect) return 0;
   if (moveBonus < gearEffectParam(effect, 'moveSpeedThreshold', 0.08)) return 0;
-  countGearTrigger(state, 'gale_afterimage');
+  if (rules === 1) countGearTrigger(state, 'gale_afterimage');
   return gearEffectParam(effect, 'fleeBonus', 0.04);
 }
 
@@ -89,6 +108,13 @@ export function applySpark(state: GearEffectState, activeIds: readonly string[])
   return gearEffectParam(effect, 'aspdBonus', 0.04);
 }
 
+/** 星火有效時只提高自然普攻的頻率。 */
+export function sparkAttackRate(state: GearEffectState): number {
+  if (!gearTimerActive(state, 'spark')) return 1;
+  const effect = getGearEffect('spark');
+  return effect ? 1 + gearEffectParam(effect, 'aspdBonus', 0.04) : 1;
+}
+
 /** 血債：低生命時的技能傷害加成。 */
 export function bloodDebtMultiplier(state: GearEffectState, activeIds: readonly string[], hp: number, maxHp: number): number {
   if (!activeIds.includes('blood_debt')) return 1;
@@ -109,13 +135,13 @@ export function coinMagnetExtraZeny(state: GearEffectState, activeIds: readonly 
 }
 
 /** 囤積：每若干個結晶讓下一個結晶價值加倍。 */
-export function hoardGemMultiplier(state: GearEffectState, activeIds: readonly string[]): number {
+export function hoardGemMultiplier(state: GearEffectState, activeIds: readonly string[], rules: 1 | 2 = 1): number {
   if (!activeIds.includes('hoard')) return 1;
   const effect = getGearEffect('hoard');
   if (!effect) return 1;
   const every = Math.max(1, Math.round(gearEffectParam(effect, 'everyGems', 5)));
   const count = (state.counters['hoard'] ?? 0) + 1;
-  if (count >= every) {
+  if (count >= (rules === 2 ? every + 1 : every)) {
     state.counters['hoard'] = 0;
     countGearTrigger(state, 'hoard');
     return gearEffectParam(effect, 'valueFactor', 3);
@@ -144,20 +170,28 @@ export function hunterInstinctLootBonus(state: GearEffectState): number {
 /** 霜棺：冰凍目標死亡時的爆裂傷害；首領上限為玩家攻擊力的倍數。 */
 export function frostCoffinDamage(
   state: GearEffectState, activeIds: readonly string[], monsterMaxHp: number, playerAttack: number, isBoss: boolean,
+  rules: 1 | 2 = 1,
 ): number {
   if (!activeIds.includes('frost_coffin') || !gearCooldownReady(state, 'frost_coffin')) return 0;
   const effect = getGearEffect('frost_coffin');
   if (!effect) return 0;
-  const raw = monsterMaxHp * gearEffectParam(effect, 'maxHpFactor', 0.2);
+  // 版 1 快照及重播保留當時實際使用的係數。
+  const raw = monsterMaxHp * (rules === 1 ? 0.2 : gearEffectParam(effect, 'maxHpFactor', 0.08));
   const cap = isBoss ? playerAttack * gearEffectParam(effect, 'bossAttackFactor', 3) : raw;
   setGearCooldown(state, 'frost_coffin', gearEffectParam(effect, 'cooldownMs', 3000));
   countGearTrigger(state, 'frost_coffin');
   return Math.max(0, Math.min(raw, cap));
 }
 
+/** 取得霜棺爆裂的碰撞與演出半徑。 */
+export function frostCoffinRadius(rules: 1 | 2): number {
+  const effect = getGearEffect('frost_coffin');
+  return rules === 2 && effect ? gearEffectParam(effect, 'radius', 80) : 80;
+}
+
 /** 裂空：主投射物第一次命中後的分裂設定；回傳 undefined 代表不分裂。 */
 export function skyrendSplit(
-  state: GearEffectState, activeIds: readonly string[], splitAlready: boolean,
+  state: GearEffectState, activeIds: readonly string[], splitAlready: boolean, rules: 1 | 2 = 1,
 ): { count: number; angleRad: number; damageFactor: number } | undefined {
   if (!activeIds.includes('skyrend') || splitAlready) return undefined;
   const effect = getGearEffect('skyrend');
@@ -166,13 +200,13 @@ export function skyrendSplit(
   return {
     count: Math.max(2, Math.round(gearEffectParam(effect, 'splitCount', 2))),
     angleRad: gearEffectParam(effect, 'splitAngleDeg', 25) * Math.PI / 180,
-    damageFactor: gearEffectParam(effect, 'damageFactor', 0.5),
+    damageFactor: rules === 1 ? 0.5 : gearEffectParam(effect, 'damageFactor', 0.3),
   };
 }
 
-/** 匠擊：每第 N 次普攻改成範圍打擊。 */
+/** 匠擊每第 N 次普攻就緒。新版在結算範圍傷害時才累計觸發。 */
 export function artisanStrike(
-  state: GearEffectState, activeIds: readonly string[],
+  state: GearEffectState, activeIds: readonly string[], rules: 1 | 2 = 1,
 ): { radiusFactor: number } | undefined {
   if (!activeIds.includes('artisan_strike')) return undefined;
   const effect = getGearEffect('artisan_strike');
@@ -184,7 +218,7 @@ export function artisanStrike(
     return undefined;
   }
   state.counters['artisan_strike'] = 0;
-  countGearTrigger(state, 'artisan_strike');
+  if (rules === 1) countGearTrigger(state, 'artisan_strike');
   return { radiusFactor: gearEffectParam(effect, 'radiusFactor', 1.25) };
 }
 

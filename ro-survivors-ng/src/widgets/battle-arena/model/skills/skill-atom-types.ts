@@ -22,6 +22,8 @@ export interface SkillHitContext {
   readonly extraEcho?: true;
   /** 增發命中可傷害怪物，但不增加裝備觸發次數。 */
   readonly suppressEquipmentProcs?: true;
+  /** 一次自然普攻的首個命中或主投射物可觸發匠擊。 */
+  readonly artisanStrikeRadiusFactor?: number;
 }
 
 /** 實體投射物的發射資料，可保存後在指定步進還原。 */

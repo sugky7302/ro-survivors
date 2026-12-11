@@ -1905,7 +1905,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         settleId: this.runSettleId,
         ...(this.state?.affixPoolRules && { affixPoolRules: this.state.affixPoolRules }),
         ...(this.state?.affixTierRules && { affixTierRules: 1 as const }),
-        ...(this.state?.gearEffectRules && { gearEffectRules: 1 as const }),
+        ...(this.state?.gearEffectRules && { gearEffectRules: this.state.gearEffectRules }),
         storyChoice: this.rewardChoice,
         cheated: !!summary.cheat,
       }, !this.story);

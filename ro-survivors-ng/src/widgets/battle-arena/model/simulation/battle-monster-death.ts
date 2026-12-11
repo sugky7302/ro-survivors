@@ -8,7 +8,7 @@ import { registerComboKill } from '../combat/combo-system';
 import { runKillHooks } from '../player/talent-hooks';
 import { rollMonsterDeathDrops } from '../loot/loot-system';
 import { type RuntimeMonster, enrageSiblingGroupBosses, triggerTier3Revenge } from '../spawning/wave-spawner';
-import { applyHunterInstinct, frostCoffinDamage, hunterInstinctLootBonus } from '../gear-effects/gear-effect-runtime';
+import { applyHunterInstinct, frostCoffinDamage, frostCoffinRadius, hunterInstinctLootBonus } from '../gear-effects/gear-effect-runtime';
 import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
@@ -18,7 +18,7 @@ type BattleMonsterDeath = Pick<BattleSimulationContext,
   | 'charJobStageCap' | 'charTrackBaseLevel' | 'cheat' | 'combo' | 'config' | 'dead' | 'deityRankFor'
   | 'difficulty' | 'elapsedMs' | 'emitPetSpeech' | 'endless' | 'events' | 'expandedContent' | 'getBuffSnapshot'
   | 'healPlayer' | 'hp' | 'killMonster' | 'kills' | 'killsByMonster' | 'lastMeatAtSec' | 'lootBalls'
-  | 'gearEffectIds' | 'gearEffectState' | 'stats' | 'monsters' | 'damageMonsterWithPipeline'
+  | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'stats' | 'monsters' | 'damageMonsterWithPipeline'
   | 'mapBounds' | 'monsters' | 'mvpsDefeated' | 'nextEntityId' | 'noEgg' | 'petRng' | 'petSpeech'
   | 'pickups' | 'playerX' | 'playerY' | 'provokedUntil' | 'rng' | 'skills' | 'stats' | 'toHitHookTarget'
   | 'waveState'
@@ -64,11 +64,12 @@ export function killMonster(this: BattleMonsterDeath, monster: RuntimeMonster, s
   // 裝備效果：獵人的直覺（菁英擊殺）與霜棺（冰凍目標死亡爆裂）。
   applyHunterInstinct(this.gearEffectState, this.gearEffectIds, monster.elite === true);
   if (monster.statuses.freezeMs > 0 && !suppressProcs) {
+    const rules = this.gearEffectRules || 1;
     const burst = frostCoffinDamage(
-      this.gearEffectState, this.gearEffectIds, monster.maxHp, this.stats.atk + this.stats.matk, monster.tier !== MonsterTier.Normal,
+      this.gearEffectState, this.gearEffectIds, monster.maxHp, this.stats.atk + this.stats.matk, monster.tier !== MonsterTier.Normal, rules,
     );
     if (burst > 0) {
-      const radius = 80;
+      const radius = frostCoffinRadius(rules);
       this.events.push({ type: 'fx', x: monster.x, y: monster.y, radius, fx: 'fx_frost_nova', durationMs: 320 });
       for (const victim of this.monsters) {
         if (victim.dead || victim.id === monster.id) continue;

@@ -52,6 +52,8 @@ export interface ActiveBuffSnapshot {
   readonly brace: number;
   readonly immune: boolean;
   readonly haste: number;
+  /** 只套用自然普攻的臨時頻率倍率。 */
+  readonly basicAttackRate?: number;
   readonly adrenaline: number;
   readonly speed: number;
   readonly slow: number;

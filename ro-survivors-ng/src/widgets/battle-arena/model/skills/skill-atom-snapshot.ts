@@ -13,6 +13,7 @@ const target = z.strictObject({
 const series = z.strictObject({ endsAtMs: n, echoesOnDeadTarget: z.literal(true).optional() });
 const hitContext = z.strictObject({
   attackMultiplier: n.optional(), extraEcho: z.literal(true).optional(), suppressEquipmentProcs: z.literal(true).optional(),
+  artisanStrikeRadiusFactor: n.optional(),
 });
 const damage = z.strictObject({
   skillId: key,

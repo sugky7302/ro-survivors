@@ -345,7 +345,7 @@ export class BattleRuntimeState {
   /** 新局一般掉落使用 T1～T7 詞綴階級；舊續玩與舊重播為 false。 */
   affixTierRules = true;
   /** 新局掉落帶裝備效果；舊續玩與舊重播為 false。 */
-  gearEffectRules = false;
+  gearEffectRules: false | 1 | 2 = false;
   /** 已穿戴裝備提供的效果 ID（去重）。 */
   gearEffectIds: readonly string[] = [];
   /** 效果的冷卻、計時、計數與累計觸發次數。 */

@@ -3601,11 +3601,11 @@
     },
     "skyrend": {
       "name": "Skyrend",
-      "desc": "Projectiles split into 2 on first hit (±25°), no re-split, 50% damage."
+      "desc": "On its first hit, the main projectile splits into two at ±25°, each dealing 30% damage. The split shots skip the original target and cannot split again."
     },
     "frostCoffin": {
       "name": "Frost Coffin",
-      "desc": "Frozen monsters explode on death: 20% of their max HP as water damage within radius 80, capped at 3x your attack against bosses."
+      "desc": "Frozen monsters explode on death, dealing 8% of their max HP as water damage within radius 80. Boss explosions are capped at 3× your attack. Cooldown: 3 seconds."
     },
     "artisanStrike": {
       "name": "Artisan Strike",

@@ -3601,11 +3601,11 @@
     },
     "skyrend": {
       "name": "Céu rasgado",
-      "desc": "Projéteis se dividem em 2 ao acertar (±25°), sem nova divisão, 50% de dano."
+      "desc": "No primeiro acerto, o projétil principal se divide em dois (±25°). Cada fragmento causa 30% de dano, ignora o alvo original e não se divide novamente."
     },
     "frostCoffin": {
       "name": "Caixão de gelo",
-      "desc": "Monstros congelados explodem ao morrer: 20% do HP máximo como dano de água em raio 80, limitado a 3× seu ataque contra chefes."
+      "desc": "Monstros congelados explodem ao morrer, causando 8% do HP máximo como dano de água em um raio de 80. A explosão de um chefe tem limite de 3× seu ataque. Recarga: 3 segundos."
     },
     "artisanStrike": {
       "name": "Golpe artesão",

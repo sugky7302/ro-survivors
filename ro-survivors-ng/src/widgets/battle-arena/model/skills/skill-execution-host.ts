@@ -79,6 +79,8 @@ export interface SkillExecutionHost {
   /** 延遲命中須保存目前武器或回音的來源旗標。 */
   readonly skillHitContext?: SkillHitContext;
   readonly rng: () => number;
+  /** 登記自然普攻，並在匠擊就緒時回傳本擊的半徑倍率。 */
+  registerArtisanAttack?(): number | undefined;
 
   /** 先篩選玩家射程，再依優先層級選目標。同層選較近者。 */
   findNearestEnemy(maxRange: number): SkillTargetRef | null;

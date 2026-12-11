@@ -9,6 +9,7 @@ import { ACTIVE_SKILL_SPECS } from '@entities/skill';
 import { type SkillExecutionHost, type SkillTargetRef, sharedSkillUpgrades } from '../skills/skill-executor';
 import { type RuntimeMonster } from '../spawning/wave-spawner';
 import { type ProjectileCarry, type RuntimeProjectile, SKILL_EFFECT_SHAKES } from './battle-runtime-state';
+import { artisanStrike } from '../gear-effects/gear-effect-runtime';
 import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
@@ -25,7 +26,7 @@ type BattleSkillHost = Pick<BattleSimulationContext,
   | 'playerX' | 'playerY' | 'projectileTargetsRules' | 'projectiles' | 'releaseBoltDamage' | 'rng'
   | 'scheduled' | 'secondJobSkillRules' | 'shield' | 'skillAtomsRules' | 'skills' | 'soulCharge'
   | 'spawnSkillProjectile' | 'spendBuff' | 'startVending' | 'stats' | 'stepBehind' | 'toSkillTargetRef'
-  | 'vendingMachines' | 'yggdrasil' | 'zeny' | 'zeroDamageSkillRules' | 'zones'
+  | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'vendingMachines' | 'yggdrasil' | 'zeny' | 'zeroDamageSkillRules' | 'zones'
 >;
 
 /** 依場上順序結算脈衝，重用候選緩衝。傷害可能產生新實體，不納入已開始的波次。 */
@@ -185,6 +186,9 @@ export function buildSkillHost(this: BattleSkillHost, buffs: ActiveBuffSnapshot)
     skillAtoms: this.skillAtomsRules ? this.atomHost : undefined,
     skillAtomsRules: this.skillAtomsRules || undefined,
     rng: this.rng,
+    ...(this.gearEffectRules === 2 && this.gearEffectIds.includes('artisan_strike') && {
+      registerArtisanAttack: () => artisanStrike(this.gearEffectState, this.gearEffectIds, 2)?.radiusFactor,
+    }),
     secondJobSkillRules: this.secondJobSkillRules,
     sharedSkillUpgrades: (slot) => sharedSkillUpgrades(slot, this.skills, this.derived),
     deityRank: (skillId) => this.deityRankFor(skillId),

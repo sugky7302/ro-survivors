@@ -278,7 +278,7 @@
   "expected": {
     "prontera": {
       "eventSha256": "61e9365d456494fbc88719394b54e38167b0be4214a452a157942ef3c0ef8cf7",
-      "snapshotSha256": "f4caf8fd36f0f6c72fc89bb3d877b391197862f6f80518536c69e8d7c9a9efe1",
+      "snapshotSha256": "748bc49a39711e1b988eba868c3f63aec03f4260b3874908ed2b6289522b8df4",
       "eventTypes": {
         "monster_spawn": 33,
         "skill_cast": 23,
@@ -295,7 +295,7 @@
     },
     "mvp_arena": {
       "eventSha256": "e8c68d8281d2420c36a8f713aa8043d2f1a0c32aa918fb300f46c75af5c4daa2",
-      "snapshotSha256": "baefc8acf2cac61b905673f8a64487d65348b23398a1b234c6c89d406e535401",
+      "snapshotSha256": "6aba3b4ae5efbf968b51e642f4a4cb38850c9c0c0875ed437c1dbc3d169d02a5",
       "eventTypes": {
         "monster_spawn": 354,
         "skill_cast": 73,
@@ -322,7 +322,7 @@
     },
     "endless": {
       "eventSha256": "406c9c8363692f6ab00d6f14ef36c0d12896782440b733bdf6648f0e0f6c2ae3",
-      "snapshotSha256": "b933cd71dccaa78196eaca30bd4bb762f0f5d0f8aee9bd887e1f3eff3dbc8058",
+      "snapshotSha256": "6ce7fefd8b475b5b6a8c13a7e08844c739b209eb034cfaab6dbe8cc1a429d5a7",
       "eventTypes": {
         "tower_theme": 1,
         "boss_announce": 1,
@@ -340,7 +340,7 @@
     },
     "prt_castle": {
       "eventSha256": "1c86d89df2e0e0b5d0e7d67997db8fda8d542c9e3e6ef0bd79c2622b7d17bc45",
-      "snapshotSha256": "0c932fccbfc2faae6526e789a962807f708e91cdfb4449bdf9765cb91341055e",
+      "snapshotSha256": "bce5e1325203a1fa7146e204a28c077ef71ea5805d8a30f4b16b5df816a071b0",
       "eventTypes": {
         "fx": 17,
         "sfx": 75,

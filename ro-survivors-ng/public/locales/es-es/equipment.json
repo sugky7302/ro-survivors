@@ -3601,11 +3601,11 @@
     },
     "skyrend": {
       "name": "Cielo rasgado",
-      "desc": "Los proyectiles se dividen en 2 al impactar (±25°), sin volver a dividirse, con 50% de daño."
+      "desc": "Al primer impacto, el proyectil principal se divide en dos (±25°). Cada fragmento inflige un 30% de daño, omite el objetivo original y no vuelve a dividirse."
     },
     "frostCoffin": {
       "name": "Ataúd de escarcha",
-      "desc": "Los monstruos congelados explotan al morir: 20% de su HP máximo como daño de agua en radio 80, limitado a 3× tu ataque contra jefes."
+      "desc": "Los monstruos congelados explotan al morir e infligen un 8% de su HP máximo como daño de agua en un radio de 80. La explosión de un jefe se limita a 3× tu ataque. Tiempo de reutilización: 3 segundos."
     },
     "artisanStrike": {
       "name": "Golpe artesano",

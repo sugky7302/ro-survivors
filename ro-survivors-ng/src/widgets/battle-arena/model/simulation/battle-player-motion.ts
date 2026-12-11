@@ -110,14 +110,14 @@ export function updatePlayerRegen(
     buffs.regen +
     (this.stillTimeSec > STILL_THRESHOLD_SEC ? this.stats.regenStill : this.stats.regenMoving);
   if (perSec > 0 && this.hp < this.stats.maxHp) {
-    this.healPlayer(perSec * dtSec, false);
+    this.healPlayer(perSec * dtSec, false, 'natural');
   }
 
   this.regen5TimerSec -= dtSec;
   if (this.regen5TimerSec <= 0) {
     this.regen5TimerSec = REGEN5_INTERVAL_SEC;
     if (this.stats.regen5 > 0) {
-      this.healPlayer(this.stats.regen5);
+      this.healPlayer(this.stats.regen5, true, 'natural');
     }
   }
 }

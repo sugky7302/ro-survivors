@@ -150,7 +150,8 @@ interface BattleSimulationOperations extends BattleSimulator {
   tryTriggerYggdrasilBrew(): boolean;
   hurtPlayer(rawDamage: number, attacker: RuntimeMonster | undefined, trueDamage: boolean, attackerDefIdOverride?: string, options?: { readonly melee?: boolean; readonly hitSound?: string; readonly kind?: 'ranged' | 'boss' | 'explosion' | 'meteor'; readonly skillKey?: string; }): void;
   handlePlayerDeath(buffs: ActiveBuffSnapshot, source: IncomingDamageSource, lostHp: number): void;
-  healPlayer(amount: number, emitEvent?: boolean): void;
+  /** 回復生命。精確區分自然再生與可觸發治療效果的事件。 */
+  healPlayer(amount: number, emitEvent?: boolean, source?: 'event' | 'natural'): void;
   applyBleedHeal(amount: number): void;
   gainRunExp(rawExp: number): void;
   getChestCost(): number;

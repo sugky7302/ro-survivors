@@ -32,7 +32,7 @@ export function rollGear(this: BattlePickupCollection, uid: string, itemId: numb
     affixPoolRules: this.affixPoolRules,
     skillLevelAffixRules: this.skillLevelAffixRules ? 1 : undefined,
     ...(this.affixTierRules && { affixTierRules: 1 as const }),
-    ...(this.gearEffectRules && { gearEffectRules: 1 as const }),
+    ...(this.gearEffectRules && { gearEffectRules: this.gearEffectRules }),
     rng: this.rng,
   });
 }
@@ -196,7 +196,7 @@ export function collectPickup(this: BattlePickupCollection, p: RuntimePickup, si
   switch (p.kind) {
     case BattlePickupKind.Gem: {
       // 囤積：每 5 個結晶讓下一個價值 ×3。
-      const gemMult = hoardGemMultiplier(this.gearEffectState, this.gearEffectIds);
+      const gemMult = hoardGemMultiplier(this.gearEffectState, this.gearEffectIds, this.gearEffectRules || 1);
       this.gainRunExp(p.value * gemMult);
       if (!silent) this.events.push({ type: 'sfx', ...GEM_PICKUP_SFX });
       break;

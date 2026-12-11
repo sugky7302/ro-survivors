@@ -211,6 +211,8 @@ describe('tower 強化', () => {
       ...modernRules, skillAtomsRules: 4, multiTargetRules: 1, seed: replay.seed, picks: replay.picks,
     });
     expect(findLocalTowerReplay(storage, 'demo-modern')?.multiTargetRules).toBeUndefined();
+    saveLocalTowerReplay(storage, { ...replay, id: 'demo-effect-2', ...modernRules, gearEffectRules: 2 }, 10);
+    expect(findLocalTowerReplay(storage, 'demo-effect-2')).toMatchObject({ ...modernRules, gearEffectRules: 2 });
   });
 
   it('舊塔樓重播與其衍生最佳紀錄只清除一次，保留目前和較新版本', () => {

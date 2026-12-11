@@ -114,7 +114,7 @@ export interface RunSnapshotV1 {
   /** 本局一般掉落使用 T1～T7 詞綴階級。舊快照省略時沿用舊數值規則。 */
   readonly affixTierRules?: 1;
   /** 本局掉落帶裝備效果。舊快照省略時不產生效果。 */
-  readonly gearEffectRules?: 1;
+  readonly gearEffectRules?: 1 | 2;
   /** 本局的裝備效果 ID；舊快照省略時視為沒有作用中的效果。 */
   readonly gearEffectIds?: readonly string[];
   /** 效果的冷卻、計時、計數與累計觸發次數。 */
@@ -257,6 +257,7 @@ export function isRunSnapshotV1(value: unknown, isStage: (id: string) => boolean
   if (value['expansionGearRules'] !== undefined && value['expansionGearRules'] !== 1) return false;
   if (value['autoDeity'] !== undefined && value['autoDeity'] !== 1) return false;
   if (value['affixTierRules'] !== undefined && value['affixTierRules'] !== 1) return false;
+  if (value['gearEffectRules'] !== undefined && value['gearEffectRules'] !== 1 && value['gearEffectRules'] !== 2) return false;
   if (value['zeroDamageSkillRules'] !== undefined && value['zeroDamageSkillRules'] !== 1) return false;
   if (value['deadTargetMultiHitRules'] !== undefined && value['deadTargetMultiHitRules'] !== 1) return false;
   if (value['meatPickupRules'] !== undefined && value['meatPickupRules'] !== 1) return false;

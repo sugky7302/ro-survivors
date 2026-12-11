@@ -2,10 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 import { DEFAULT_CHARACTER_LOOK, createCharacter, initialStats } from '@entities/character';
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
+import { decodeRunSnapshot, encodeRunSnapshot } from '@entities/run-session';
 import type { GearInstance } from '@entities/account-stash';
 import { normalizeAccountStash } from '@entities/account-stash';
+import { arenaVersionRules, expeditionConfigs } from '../arena-expedition-config';
+import { buildArenaTowerReplay } from '../arena-tower-recording';
 import type { BattleInitConfig, BattleState } from '../battle-state';
-import { createBattleSimulator } from '../simulation/battle-simulator';
+import { createBattleSimulator, DefaultBattleSimulator } from '../simulation/battle-simulator';
 
 /** 建立帶指定裝備效果的最小戰鬥設定。 */
 function config(effectIds: readonly string[], overrides: Partial<BattleInitConfig> = {}): BattleInitConfig {
@@ -47,10 +50,10 @@ describe('裝備效果接到戰鬥事件', () => {
     expect(state.gearEffectState?.totals['silent_watch']).toBe(1);
   });
 
-  it('囤積：每 5 個結晶讓下一個價值 ×3', () => {
+  it('舊版囤積仍放大第五顆結晶', () => {
     type PickupHost = { collectPickup: (p: unknown) => void; getState: () => BattleState; init: (c: BattleInitConfig) => void };
     const sim = createBattleSimulator() as unknown as PickupHost;
-    sim.init(config(['hoard']));
+    sim.init(config(['hoard'], { gearEffectRules: 1 }));
     const before = sim.getState().player.exp;
     const gem = (id: number) => ({
       id, kind: 'gem' as const, x: 1200, y: 1200, value: 10, magnetizing: false, vacuum: false, dead: false,
@@ -73,5 +76,244 @@ describe('裝備效果接到戰鬥事件', () => {
     const resumed = createBattleSimulator();
     resumed.fromSnapshot(snapshot, config(['silent_watch']));
     expect(resumed.getState().gearEffectState?.totals['silent_watch']).toBe(1);
+  });
+});
+
+/** 啟動完整模擬器，讓整合測試可控制擲骰、敵人及固定步。 */
+function startRules(effectIds: readonly string[], rules: false | 1 | 2 = 2, overrides: Partial<BattleInitConfig> = {}) {
+  const settings = config(effectIds, { gearEffectRules: rules, rng: () => 0, isStory: true, ...overrides });
+  const simulator = new DefaultBattleSimulator();
+  simulator.init(settings);
+  return { simulator, settings };
+}
+
+/** 推進指定毫秒，保留正式最多 50 ms 的步進限制。 */
+function wait(simulator: DefaultBattleSimulator, milliseconds: number): void {
+  for (let ms = 0; ms < milliseconds; ms += 50) {
+    simulator.step(Math.min(50, milliseconds - ms), { moveX: 0, moveY: 0 });
+  }
+}
+
+describe('戰場 session 的裝備效果版號', () => {
+  it.each([undefined, 1, 2] as const)('塔樓錄製、開播及回跳皆沿用版本 %s', (version) => {
+    const settings = config(['hoard'], { stageId: 'endless', gearEffectRules: version ?? false });
+    const state = createBattleSimulator().init(settings);
+    const replay = buildArenaTowerReplay(settings, state, {
+      startFloor: 1, highestClearedFloor: 1, floorsNext: null, clearedFloors: 1,
+      score: 10, pointsEarned: 0, bestCombo: 0, bloodSavageUnlocked: false,
+    }, {
+      seed: 123, startedAt: 1, tickRate: 60, totalTicks: 0, runs: [], picks: [],
+    }, () => undefined);
+    expect(replay.gearEffectRules).toBe(version);
+
+    const { base, initial } = expeditionConfigs(config(['hoard'], { stageId: 'endless' }), {
+      seed: replay.seed, rules: arenaVersionRules(replay), debugEvents: false,
+      replay, walkGrid: null, isWalkable: () => true,
+    });
+    expect(initial.gearEffectRules).toBe(version ?? false);
+    expect(base.gearEffectRules).toBe(version ?? false);
+  });
+});
+
+describe('裝備效果版 2', () => {
+  it('沒有版本的早期快照續玩時仍停用裝備效果', () => {
+    const { simulator, settings } = startRules(['silent_watch'], false);
+    const saved = decodeRunSnapshot(encodeRunSnapshot(simulator.toSnapshot(0)))!;
+    expect(saved.gearEffectRules).toBeUndefined();
+    const resumed = new DefaultBattleSimulator();
+    resumed.fromSnapshot(saved, { ...settings, gearEffectRules: 2 });
+    wait(resumed, 2200);
+    expect(resumed.getState().player.shield).toBe(0);
+    expect(resumed.getState().gearEffectIds).toBeUndefined();
+  });
+
+  it.each([1, 2] as const)('疾風殘影版 %i 沿用該局的額外閃避結算', (rules) => {
+    const { simulator } = startRules(['gale_afterimage'], rules);
+    simulator.addOrRefreshBuff('speed', 0.08, 6000);
+    const hp = simulator.hp;
+    simulator.hurtPlayer(20, undefined, true);
+    expect(hp - simulator.hp).toBe(rules === 2 ? 0 : 20);
+    expect(simulator.drainEvents()).toContainEqual(expect.objectContaining({
+      type: 'player_avoid', blocked: rules === 1,
+    }));
+    expect(simulator.gearEffectState.totals['gale_afterimage']).toBe(1);
+  });
+
+  it.each([1, 2] as const)('殘影步版 %i 對一般閃避套用該局的觸發規則與冷卻', (rules) => {
+    const { simulator } = startRules(['afterimage_step'], rules);
+    simulator.addOrRefreshBuff('flee', 0.5, 6000);
+    const skill = simulator.skills[0]!;
+    skill.cooldownMs = 1000;
+    const hp = simulator.hp;
+    simulator.hurtPlayer(20, undefined, false);
+    expect(simulator.hp).toBe(hp);
+    expect(skill.cooldownMs).toBe(rules === 2 ? 800 : 1000);
+    simulator.hurtPlayer(20, undefined, false);
+    expect(skill.cooldownMs).toBe(rules === 2 ? 800 : 1000);
+    expect(simulator.gearEffectState.cooldowns['afterimage_step']).toBe(rules === 2 ? 4000 : undefined);
+  });
+
+  it('決意續玩後累計滿五秒，僅減少下一次實際扣血', () => {
+    const { simulator, settings } = startRules(['resolve']);
+    simulator.hurtPlayer(20, undefined, true);
+    wait(simulator, 3000);
+    const saved = decodeRunSnapshot(encodeRunSnapshot(simulator.toSnapshot(0)))!;
+    expect(saved.gearEffectRules).toBe(2);
+    const resumed = new DefaultBattleSimulator();
+    resumed.fromSnapshot(saved, { ...settings, gearEffectRules: 1 });
+    expect(resumed.getState().gearEffectRules).toBe(2);
+    wait(resumed, 2000);
+    const hp = resumed.hp;
+    resumed.shield = 20;
+    resumed.hurtPlayer(20, undefined, true);
+    expect(resumed.hp).toBe(hp);
+    resumed.hurtPlayer(20, undefined, true);
+    expect(hp - resumed.hp).toBe(17);
+    resumed.hurtPlayer(20, undefined, true);
+    expect(hp - resumed.hp).toBe(37);
+    expect(resumed.gearEffectState.totals['resolve']).toBe(1);
+  });
+
+  it('新版聖痕忽略自然再生，但靜音的吸血仍屬治療事件', () => {
+    const { simulator } = startRules(['stigmata']);
+    simulator.hurtPlayer(50, undefined, true);
+    const before = simulator.hp;
+    simulator.healPlayer(1, false, 'natural');
+    expect(simulator.hp - before).toBe(1);
+    simulator.healPlayer(1, false);
+    expect(simulator.hp - before).toBeCloseTo(2 + simulator.stats.maxHp * 0.04);
+    expect(simulator.gearEffectState.totals['stigmata']).toBe(1);
+  });
+
+  it('星火刷新四秒，只加速普攻的步進，並受 140 ms 上限約束', () => {
+    const { simulator } = startRules(['spark'], 2, { testInitialSkills: ['bash'] });
+    const id = simulator.spawnTestMonster({ defId: 'poring', x: 1550, y: 1200, hp: 5000 })!;
+    const target = simulator.monstersById.get(id)!;
+    const [basic, skill] = simulator.skills as [typeof simulator.skills[number], typeof simulator.skills[number]];
+    basic.cooldownMs = basic.maxCooldownMs = 1000;
+    skill.cooldownMs = 1000;
+    simulator.addOrRefreshBuff('crit', 1, 10000);
+    const hit = { monster: target, rawDamage: 25, skillId: basic.id, isBasic: true,
+      fromX: 1200, fromY: 1200, element: 'neutral' };
+    simulator.damageMonsterWithPipeline(hit);
+    expect([basic.cooldownMs, skill.cooldownMs]).toEqual([1000, 1000]);
+    expect(simulator.getBuffSnapshot().basicAttackRate).toBe(1.04);
+    wait(simulator, 50);
+    expect(basic.cooldownMs).toBeCloseTo(948);
+    expect(skill.cooldownMs).toBe(950);
+    basic.maxCooldownMs = 142;
+    simulator.damageMonsterWithPipeline(hit);
+    expect(simulator.gearEffectState.timers['spark']).toBe(4000);
+    expect(simulator.getBuffSnapshot().basicAttackRate).toBe(1.04);
+    wait(simulator, 50);
+    expect(basic.cooldownMs).toBeCloseTo(948 - 50 * (142 / 140));
+    basic.cooldownMs = skill.cooldownMs = 10000;
+    wait(simulator, 3950);
+    expect(simulator.getBuffSnapshot().basicAttackRate).toBeUndefined();
+  });
+
+  it('裂空子彈排除原目標，貫穿主彈續玩也只分裂一次', () => {
+    const { simulator, settings } = startRules(['skyrend']);
+    const first = simulator.spawnTestMonster({ defId: 'poring', x: 1300, y: 1200, hp: 5000 })!;
+    simulator.spawnTestMonster({ defId: 'poring', x: 1500, y: 1200, hp: 5000 });
+    simulator.spawnSkillProjectile({
+      skillAtom: true, skillId: 'atk_bow', isBasic: true, x: 1300, y: 1200, vx: 100, vy: 0,
+      radius: 10, ttlMs: 1000, pierce: 3, rawDamage: 100, element: 'neutral', fx: 'fx_atk_bow',
+    });
+    const primaryId = simulator.projectiles[0]!.id;
+    simulator.updateProjectiles(0, 0, Infinity);
+    const children = simulator.projectiles.filter(({ id }) => id !== primaryId);
+    expect(children).toHaveLength(2);
+    for (const child of children) {
+      expect(child.rawDamage).toBe(30);
+      expect([...child.hitIds]).toEqual([first]);
+    }
+    const resumed = new DefaultBattleSimulator();
+    resumed.fromSnapshot(decodeRunSnapshot(encodeRunSnapshot(simulator.toSnapshot(0)))!, settings);
+    const primary = resumed.projectiles.find(({ id }) => id === primaryId)!;
+    expect([...primary.hitIds]).toEqual([first]);
+    const originalHp = resumed.monstersById.get(first)!.hp;
+    primary.x = 1500;
+    resumed.updateProjectiles(0, 0, Infinity);
+    expect(resumed.gearEffectState.totals['skyrend']).toBe(1);
+    expect(resumed.monstersById.get(first)!.hp).toBe(originalHp);
+  });
+
+  it('霜棺讀取資料半徑並保留觸發冷卻', () => {
+    const { simulator } = startRules(['frost_coffin']);
+    const center = simulator.spawnTestMonster({
+      defId: 'poring', x: 1300, y: 1200, hp: 1000, statuses: { freezeMs: 1000 },
+    })!;
+    const near = simulator.spawnTestMonster({ defId: 'poring', x: 1370, y: 1200, hp: 5000 })!;
+    const far = simulator.spawnTestMonster({ defId: 'poring', x: 1500, y: 1200, hp: 5000 })!;
+    simulator.killMonster(simulator.monstersById.get(center)!);
+    expect(simulator.monstersById.get(near)!.hp).toBeLessThan(5000);
+    expect(simulator.monstersById.get(far)!.hp).toBe(5000);
+    expect(simulator.gearEffectState.cooldowns['frost_coffin']).toBe(3000);
+    expect(simulator.drainEvents()).toContainEqual(expect.objectContaining({ type: 'fx', fx: 'fx_frost_nova', radius: 80 }));
+  });
+
+  it('匠擊只計七次自然普攻，密集怪群的濺射不增加暴擊觸發次數', () => {
+    const { simulator } = startRules(['artisan_strike', 'spark']);
+    simulator.addOrRefreshBuff('crit', 1, 10000);
+    for (let index = 0; index < 10; index++) {
+      simulator.spawnTestMonster({
+        defId: 'poring', x: 1260, y: 1180 + index * 5, hp: 10000, statuses: { stunMs: 10000 },
+      });
+    }
+    for (let count = 1; count <= 7; count++) {
+      simulator.skills[0]!.cooldownMs = 0;
+      wait(simulator, 16);
+      expect(simulator.gearEffectState.counters['artisan_strike']).toBe(count % 7);
+      expect(simulator.gearEffectState.totals['spark']).toBe(count);
+    }
+    expect(simulator.gearEffectState.totals['artisan_strike']).toBe(1);
+    expect(simulator.drainEvents().filter((event) => event.type === 'fx' && event.fx === 'fx_bash_hit')).toHaveLength(1);
+  });
+
+  it('匠擊在弓箭原子的發射與續玩間保留一次性記號', () => {
+    const { simulator, settings } = startRules(['artisan_strike']);
+    const [weapon] = settings.stash.inventory;
+    const archer = { ...settings.character, job: 'archer' as const };
+    const rangedConfig = { ...settings, character: archer, stash: normalizeAccountStash({
+      inventory: [{ ...weapon!, itemId: 1702 }],
+    }) };
+    simulator.init(rangedConfig);
+    simulator.gearEffectState.counters['artisan_strike'] = 6;
+    const target = simulator.spawnTestMonster({ defId: 'poring', x: 1440, y: 1200, hp: 5000 })!;
+    simulator.spawnTestMonster({ defId: 'poring', x: 1460, y: 1240, hp: 5000 });
+    simulator.skills[0]!.cooldownMs = 0;
+    wait(simulator, 50);
+    expect(simulator.gearEffectState.counters['artisan_strike']).toBe(0);
+    expect(simulator.gearEffectState.totals['artisan_strike']).toBeUndefined();
+    expect(simulator.projectiles[0]?.hitContext?.artisanStrikeRadiusFactor).toBe(1.25);
+
+    const resumed = new DefaultBattleSimulator();
+    resumed.fromSnapshot(decodeRunSnapshot(encodeRunSnapshot(simulator.toSnapshot(0)))!, rangedConfig);
+    const projectile = resumed.projectiles[0]!;
+    expect(projectile.hitContext?.artisanStrikeRadiusFactor).toBe(1.25);
+    projectile.x = resumed.monstersById.get(target)!.x;
+    projectile.y = resumed.monstersById.get(target)!.y;
+    resumed.updateProjectiles(0, 0, Infinity);
+    expect(resumed.gearEffectState.totals['artisan_strike']).toBe(1);
+  });
+
+  it('新版囤積第六顆生效，五顆就緒進度可續玩', () => {
+    const { simulator, settings } = startRules(['hoard']);
+    simulator.expNext = Number.MAX_SAFE_INTEGER;
+    /** 將指定價值的結晶送進正式拾取流程。 */
+    function gem(id: number) {
+      return { id, kind: 'gem' as const, x: 1200, y: 1200, value: 10, magnetizing: false, vacuum: false, dead: false };
+    }
+    for (let id = 1; id <= 5; id++) simulator.collectPickup(gem(id));
+    expect(simulator.exp).toBe(50);
+    expect(simulator.gearEffectState.counters['hoard']).toBe(5);
+    const saved = decodeRunSnapshot(encodeRunSnapshot(simulator.toSnapshot(0)))!;
+    const resumed = new DefaultBattleSimulator();
+    resumed.fromSnapshot(saved, { ...settings, gearEffectRules: 1 });
+    resumed.collectPickup(gem(6));
+    expect(resumed.exp).toBe(80);
+    expect(resumed.gearEffectState.counters['hoard']).toBe(0);
+    expect(resumed.gearEffectState.totals['hoard']).toBe(1);
   });
 });

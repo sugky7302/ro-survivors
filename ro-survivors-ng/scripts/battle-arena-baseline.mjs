@@ -201,7 +201,7 @@ function towerConfig(api, replay) {
     expansionGearRules: replay.expansionGearRules === 1,
     affixPoolRules: replay.affixPoolRules === 1 || replay.affixPoolRules === 2 ? replay.affixPoolRules : false,
     affixTierRules: replay.affixTierRules === 1,
-    gearEffectRules: replay.gearEffectRules === 1,
+    gearEffectRules: replay.gearEffectRules ?? false,
     skillLevelAffixRules: replay.skillLevelAffixRules === 1,
     affixLoadout: replay.affixLoadout,
     zeroDamageSkillRules: replay.zeroDamageSkillRules === 1,

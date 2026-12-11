@@ -41,7 +41,7 @@ export async function loadBattleRules() {
 }
 
 /** 建立同一角色與武器。效果由實際穿戴的裝備載入。 */
-function battleConfig(api, { job, stage, seed, effectIds }) {
+function battleConfig(api, { job, stage, seed, effectIds, rules = 2 }) {
   const preset = jobs[job];
   const character = api.createCharacter({
     name: '裝備效果量測', job, slot: 0, look: api.DEFAULT_CHARACTER_LOOK, stats: api.initialStats(),
@@ -55,7 +55,7 @@ function battleConfig(api, { job, stage, seed, effectIds }) {
     character: { ...character, level: 25, stats: preset.stats, equipped: { weapon: weapon.uid } },
     stash: api.normalizeAccountStash({ inventory: [weapon] }),
     stageId: stage, seed, difficulty: api.DEFAULT_DIFFICULTY, activePerks: [],
-    standaloneBalanceRules: true, gearEffectRules: true,
+    standaloneBalanceRules: true, gearEffectRules: rules,
     mapBounds: { width: 2400, height: 2400, spawnX: 1200, spawnY: 1200 },
     testInitialSkills: preset.skills.map((id) => ({ id, level: 3 })),
   };
@@ -157,11 +157,11 @@ function summarizePairs(api, id, primary, pairs, seed) {
 }
 
 /** 讓真實傷害或指定亂數經過正式受傷入口，核對閃避及冷卻。 */
-export function probeGearTriggers(api) {
+export function probeGearTriggers(api, rules = 2) {
   /** 建立固定小場景。每個探針僅更動它所測的事件條件。 */
   function prepare(effectIds) {
     const sim = api.createBattleSimulator();
-    sim.init(battleConfig(api, { job: 'swordsman', stage: 'prontera', seed: 41501, effectIds }));
+    sim.init(battleConfig(api, { job: 'swordsman', stage: 'prontera', seed: 41501, effectIds, rules }));
     return sim;
   }
 
@@ -191,8 +191,11 @@ export function probeGearTriggers(api) {
     const sim = prepare(effectIds);
     sim.hurtPlayer(40, undefined, true);
     const before = sim.hp;
+    sim.healPlayer(0.1, false, 'natural');
+    const natural = sim.hp - before;
+    const beforeEvent = sim.hp;
     sim.healPlayer(0.1, false);
-    return { maxHp: sim.stats.maxHp, realized: sim.hp - before };
+    return { maxHp: sim.stats.maxHp, realized: sim.hp - beforeEvent, natural };
   });
 
   const spark = [[], ['spark']].map((effectIds) => {
@@ -206,7 +209,7 @@ export function probeGearTriggers(api) {
     });
     return {
       cooldownMs: sim.skills[0].cooldownMs, timerMs: sim.gearEffectState.timers.spark ?? 0,
-      haste: sim.getBuffSnapshot().haste, triggered: sim.gearEffectState.totals.spark ?? 0,
+      attackRate: sim.getBuffSnapshot().basicAttackRate ?? 1, triggered: sim.gearEffectState.totals.spark ?? 0,
     };
   });
 
@@ -285,10 +288,10 @@ export function summarizeMetric(pairs, key, random, draws = 4000) {
 }
 
 /** 以完整同種子矩陣量測全部資料登記的效果。 */
-export function measureEffects(api, seedCount, seconds) {
+export function measureEffects(api, seedCount, seconds, rules = 2) {
   const seeds = Array.from({ length: seedCount }, (_, i) => 41501 + i);
   const scenarios = Object.keys(jobs).flatMap((job) => stages.flatMap((stage) => seeds.map((seed) => ({
-    job, stage, seed, seconds,
+    job, stage, seed, seconds, rules,
   }))));
   const controls = scenarios.map((scenario) => playBattle(api, { ...scenario, effectIds: [] }));
   const effects = api.listGearEffects();
@@ -324,21 +327,23 @@ export function measureEffects(api, seedCount, seconds) {
     summarizePairs(api, 'frost_coffin_with_frozen_packs', 'dps', frozenPairs, 942503),
   ];
   return {
-    jobs, stages, seeds, seconds, stepMs,
+    jobs, stages, seeds, seconds, stepMs, rules,
     runs: scenarios.length * (1 + results.length) + speedPairs.length * 3 + frozenPairs.length * 2,
-    results, diagnostic, probes: probeGearTriggers(api),
+    results, diagnostic, probes: probeGearTriggers(api, rules),
   };
 }
 
 /** 讀取命令列的整數樣本量與固定窗口。 */
 async function main() {
-  const { values } = parseArgs({ options: { seeds: { type: 'string' }, seconds: { type: 'string' } } });
+  const { values } = parseArgs({ options: { seeds: { type: 'string' }, seconds: { type: 'string' }, rules: { type: 'string' } } });
   const seedCount = Number(values.seeds ?? defaultSeeds);
   const seconds = Number(values.seconds ?? defaultSeconds);
   if (!Number.isInteger(seedCount) || seedCount < 5 || !Number.isInteger(seconds) || seconds <= 0) {
     throw new Error('使用 --seeds 指定至少 5 個種子，並用 --seconds 指定正整數秒數。');
   }
-  const result = measureEffects(await loadBattleRules(), seedCount, seconds);
+  const rules = Number(values.rules ?? 2);
+  if (rules !== 1 && rules !== 2) throw new Error('使用 --rules 指定裝備效果版本 1 或 2。');
+  const result = measureEffects(await loadBattleRules(), seedCount, seconds, rules);
   process.stdout.write(JSON.stringify(result, null, 2) + '\n');
 }
 

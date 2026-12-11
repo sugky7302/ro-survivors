@@ -227,15 +227,18 @@ export function basicAttackOverflowForStats(
   buffs: ActiveBuffSnapshot,
   cdBonus: number,
 ): ReturnType<typeof basicAttackOverflow> {
-  return basicAttackOverflow(rawSkillCooldownMs(spec, stats, buffs, cdBonus));
+  return basicAttackOverflow(rawSkillCooldownMs(spec, stats, buffs, cdBonus) / (buffs.basicAttackRate ?? 1));
 }
 
 /** 依武器、裝備與臨時加速計算此發自然普攻。 */
-export function readAttackSpeed(slot: RuntimeSkillSlot, spec: ActiveSkillSpec, host: SkillExecutionHost) {
+export function readAttackSpeed(
+  slot: RuntimeSkillSlot, spec: ActiveSkillSpec, host: SkillExecutionHost, includeTemporaryRate = true,
+) {
   if (!host.overflowRules || !slot.isBasic) return undefined;
   const up = host.sharedSkillUpgrades?.(slot).up;
   const { cdBonus } = computeEffectiveSkillMod(slot, spec, host.stats, host.derived, host.easyMode, up);
-  return basicAttackOverflow(rawSkillCooldownMs(spec, host.stats, host.buffs, cdBonus));
+  const rate = includeTemporaryRate ? host.buffs.basicAttackRate ?? 1 : 1;
+  return basicAttackOverflow(rawSkillCooldownMs(spec, host.stats, host.buffs, cdBonus) / rate);
 }
 
 /** 檢查該技能能否排回音。 */
@@ -259,7 +262,7 @@ export function skillTooltipStats(
   const { rank, up, gearLevel } = sharedSkillUpgrades(slot, skills, derived);
   const mods = computeEffectiveSkillMod(slot, spec, stats, derived, easyMode, up);
   const attack = overflowRules && slot.isBasic
-    ? basicAttackOverflow(rawSkillCooldownMs(spec, stats, buffs, mods.cdBonus)) : undefined;
+    ? basicAttackOverflowForStats(spec, stats, buffs, mods.cdBonus) : undefined;
   const effectiveCardDamage = easyMode ? slot.mods.dmg
     : diminishCurve(up.dmg, DIMINISH_SKILL_MODS.dmg) - diminishCurve(up.dmg - slot.mods.dmg, DIMINISH_SKILL_MODS.dmg);
   const totalDamageFactor = stats.damageMult * mods.dmgFactor;

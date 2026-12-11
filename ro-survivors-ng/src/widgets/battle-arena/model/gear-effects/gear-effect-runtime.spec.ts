@@ -87,13 +87,14 @@ describe('傳說小幅效果', () => {
 });
 
 describe('遺物改變玩法效果', () => {
-  it('裂空：第一次命中才分裂，設定為 2 枚、±25°、50% 傷害', () => {
+  it('裂空兩版皆為 2 枚、±25°，分別維持 50% 與 30% 傷害', () => {
     const state = createGearEffectState();
     const split = skyrendSplit(state, ALL, false);
     expect(split?.count).toBe(2);
     expect(split?.angleRad).toBeCloseTo((25 * Math.PI) / 180);
     expect(split?.damageFactor).toBeCloseTo(0.5);
     expect(skyrendSplit(state, ALL, true)).toBeUndefined();
+    expect(skyrendSplit(state, ALL, false, 2)?.damageFactor).toBeCloseTo(0.3);
   });
 
   it('霜棺：對首領以玩家攻擊力 3 倍為上限，並進入 3 秒冷卻', () => {
@@ -102,6 +103,10 @@ describe('遺物改變玩法效果', () => {
     expect(frostCoffinDamage(state, ALL, 1000, 100, false)).toBe(0);
     tickGearEffectState(state, 3000, 0);
     expect(frostCoffinDamage(state, ALL, 1000, 100, false)).toBe(200);
+    tickGearEffectState(state, 3000, 0);
+    expect(frostCoffinDamage(state, ALL, 1000, 100, false, 2)).toBe(80);
+    tickGearEffectState(state, 3000, 0);
+    expect(frostCoffinDamage(state, ALL, 1_000_000, 100, true, 2)).toBe(300);
   });
 
   it('匠擊：每第 7 次普攻改為範圍打擊', () => {
@@ -111,7 +116,7 @@ describe('遺物改變玩法效果', () => {
     expect(artisanStrike(state, ALL)).toBeUndefined();
   });
 
-  it('囤積：每 5 個結晶讓下一個價值 ×3', () => {
+  it('舊版囤積放大每組第五顆結晶', () => {
     const state = createGearEffectState();
     for (let i = 1; i <= 4; i++) expect(hoardGemMultiplier(state, ALL)).toBe(1);
     expect(hoardGemMultiplier(state, ALL)).toBe(3);

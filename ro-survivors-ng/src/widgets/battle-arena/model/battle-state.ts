@@ -1031,7 +1031,7 @@ export interface BattleState {
   /** 本局一般掉落使用 T1～T7 詞綴階級；舊續玩與舊重播為 false。 */
   readonly affixTierRules?: true;
   /** 本局掉落帶裝備效果。舊快照省略時不產生效果。 */
-  readonly gearEffectRules?: true;
+  readonly gearEffectRules?: 1 | 2;
   /** 已穿戴裝備的效果 ID，供 HUD 顯示。 */
   readonly gearEffectIds?: readonly string[];
   /** 效果的冷卻、計時、計數與累計觸發次數。 */
@@ -1167,8 +1167,8 @@ export interface BattleInitConfig {
   readonly standaloneBalanceRules?: boolean;
   /** 新局使用擴充遭遇的新裝備掉落表。續玩與重播依紀錄版本決定。 */
   readonly expansionGearRules?: boolean;
-  /** 新局掉落帶裝備效果；舊續玩與舊重播為 false。 */
-  readonly gearEffectRules?: boolean;
+  /** 缺省使用版 2；續玩及重播依保存版本指定，未錄製效果時用 false。 */
+  readonly gearEffectRules?: boolean | 1 | 2;
   /** 續玩時還原的裝備效果 ID。 */
   readonly gearEffectIds?: readonly string[];
   /** 續玩時還原的效果狀態。 */

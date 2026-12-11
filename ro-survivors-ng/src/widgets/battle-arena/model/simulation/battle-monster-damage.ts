@@ -23,6 +23,7 @@ import {
   skillHitVolume,
 } from '../battle-skill-audio';
 import { ACTIVE_SKILL_SPECS, type SkillHitFlags } from '@entities/skill';
+import { countGearTrigger } from '../gear-effects/gear-effect-state';
 import { applySpark, artisanStrike, bloodDebtMultiplier } from '../gear-effects/gear-effect-runtime';
 import { queryTalentExt } from '../player/player-init';
 import { MONSTER_HURT_ANIMATION_MS, type RuntimeMonster } from '../spawning/wave-spawner';
@@ -38,7 +39,7 @@ type BattleMonsterDamage = Pick<BattleSimulationContext,
   | 'getPlayerStatusModifiers' | 'healPlayer' | 'hookState' | 'hp' | 'killMonster' | 'loadout'
   | 'monsters' | 'overflowRules' | 'presentMonsterHit' | 'recordSkillDamage' | 'rng' | 'ruwachHealCount'
   | 'ruwachHealUntil' | 'scheduled' | 'secondJobSkillRules' | 'soulCharge' | 'soulChargeAppliedAtMs'
-  | 'spendBuff' | 'stats' | 'stillTimeSec' | 'gearEffectIds' | 'gearEffectState' | 'skills'
+  | 'spendBuff' | 'stats' | 'stillTimeSec' | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'skills'
   | 'damageMonsterWithPipeline' | 'toHitHookTarget' | 'tryInflictMonsterExpandedStatuses'
   | 'zeroDamageSkillRules'
 >;
@@ -200,15 +201,15 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
   });
 
   if (result.amount <= 0) return;
-  // 星火：暴擊後提高攻速（以縮短冷卻表現）。
+  // 版 1 仍即時縮短冷卻。版 2 只刷新計時，步進時讀取當下普攻頻率。
   if (result.crit) {
     const spark = applySpark(this.gearEffectState, this.gearEffectIds);
-    if (spark > 0) {
+    if (spark > 0 && this.gearEffectRules === 1) {
       for (const slot of this.skills) slot.cooldownMs = Math.max(0, slot.cooldownMs * (1 - spark));
     }
   }
   // 匠擊：每第 7 次普攻改為範圍打擊。
-  if (params.isBasic) {
+  if (params.isBasic && this.gearEffectRules === 1) {
     const artisan = artisanStrike(this.gearEffectState, this.gearEffectIds);
     if (artisan) {
       const radius = 120 * artisan.radiusFactor;
@@ -251,6 +252,19 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
   this.applyRawDamageToMonster(monster, result.amount, result.crit, params.skillId, element,
     undefined, params.damagePart ?? params.part, params.feedbackDelayMs, result.critTier, suppressProcs,
     params.numberSeries, result.elementMult, hitSoundEvent, params.skillAtom);
+  const artisanRadiusFactor = params.hitContext?.artisanStrikeRadiusFactor;
+  if (this.gearEffectRules === 2 && artisanRadiusFactor !== undefined && !suppressProcs) {
+    countGearTrigger(this.gearEffectState, 'artisan_strike');
+    const radius = 120 * artisanRadiusFactor;
+    for (const nearby of [...this.monsters]) {
+      if (nearby === monster || !this.canTargetMonster(nearby)) continue;
+      if (Math.hypot(nearby.x - monster.x, nearby.y - monster.y) > radius) continue;
+      // 延伸同一次命中的傷害。範圍命中不再判定暴擊、吸血或其他普攻效果。
+      this.applyRawDamageToMonster(nearby, result.amount, false, params.skillId, element,
+        undefined, undefined, undefined, undefined, true);
+    }
+    this.events.push({ type: 'fx', x: monster.x, y: monster.y, radius, fx: 'fx_bash_hit', durationMs: 240 });
+  }
   // 聖靈召喚神祇「靈魂充能」：每次擊殺累積 1 層，原作在確認目標倒下後立即加層。
   if (this.deityCombatRules && params.hitFlags?.['soulCharge'] && monster.dead) {
     this.soulCharge += 1;

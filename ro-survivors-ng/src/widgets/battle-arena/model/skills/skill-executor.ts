@@ -112,8 +112,12 @@ export function tickSkillSlot(
     return;
   }
 
-  slot.cooldownMs -= dtMs;
-  const atAttackCap = host.overflowRules && slot.isBasic && slot.maxCooldownMs === BASIC_ATTACK_CAP_MS;
+  // 冷卻以原始普攻間隔記帳。星火只在有效的步進增加進度，頻率仍受普攻上限限制。
+  const rate = slot.isBasic && host.buffs.basicAttackRate
+    ? Math.max(1, Math.min(host.buffs.basicAttackRate, slot.maxCooldownMs / BASIC_ATTACK_CAP_MS)) : 1;
+  slot.cooldownMs -= dtMs * rate;
+  const atAttackCap = host.overflowRules && slot.isBasic && (rate > 1
+    ? slot.maxCooldownMs <= BASIC_ATTACK_CAP_MS * rate : slot.maxCooldownMs === BASIC_ATTACK_CAP_MS);
   if (slot.cooldownMs > (atAttackCap ? 1e-6 : 0)) return;
 
   const castSec = castTimeSeconds(skillBaseCastTime(spec), spec.castKind, host.stats.dex, host.stats.castHaste);
@@ -168,7 +172,9 @@ function releaseSkill(
 ): void {
   const attack = readAttackSpeed(slot, spec, host);
   const damageMultiplier = attack?.damageMultiplier ?? 1;
-  const castHost = damageMultiplier > 1 ? withSkillHitContext(host, { attackMultiplier: damageMultiplier }) : host;
+  const attackHost = slot.isBasic && host.registerArtisanAttack
+    ? withArtisanAttack(host, host.registerArtisanAttack) : host;
+  const castHost = damageMultiplier > 1 ? withSkillHitContext(attackHost, { attackMultiplier: damageMultiplier }) : attackHost;
   const fired = executeActiveSkill(slot, castHost, undefined, undefined, groundCast);
   if (!fired) {
     slot.cooldownMs = 150;
@@ -242,11 +248,32 @@ function withSkillHitContext(host: SkillExecutionHost, hitContext: SkillHitConte
   };
 }
 
-/** 受攻速上限約束時保留固定步跨過到期點的零頭。 */
+/** 每次自然普攻只登記一次，範圍、貫穿及回音不會再登記。 */
+function withArtisanAttack(host: SkillExecutionHost, register: () => number | undefined): SkillExecutionHost {
+  let registered = false;
+  /** 在第一次實際發射或命中時登記，沒有發動的攻擊不計數。 */
+  function markFirstHit<T extends { readonly isBasic: boolean; readonly hitContext?: SkillHitContext }>(hit: T): T {
+    if (registered || !hit.isBasic || hit.hitContext?.suppressEquipmentProcs) return hit;
+    registered = true;
+    const radiusFactor = register();
+    return radiusFactor === undefined ? hit : {
+      ...hit, hitContext: { ...hit.hitContext, artisanStrikeRadiusFactor: radiusFactor },
+    };
+  }
+
+  return {
+    ...host,
+    dealDirectDamage: (hit) => host.dealDirectDamage(markFirstHit(hit)),
+    spawnProjectile: (projectile) => host.spawnProjectile(markFirstHit(projectile)),
+  };
+}
+
+/** 以無臨時攻速的間隔存冷卻。觸及實際攻速上限時保留固定步零頭。 */
 function startSkillCooldown(
   slot: RuntimeSkillSlot, spec: ActiveSkillSpec, host: SkillExecutionHost, attack?: ReturnType<typeof readAttackSpeed>,
 ): void {
-  const cdMs = (attack?.cooldownMs ?? computeSkillCooldownMs(
+  const baseAttack = attack && host.buffs.basicAttackRate ? readAttackSpeed(slot, spec, host, false) : attack;
+  const cdMs = (baseAttack?.cooldownMs ?? computeSkillCooldownMs(
     slot,
     spec,
     host.stats,
