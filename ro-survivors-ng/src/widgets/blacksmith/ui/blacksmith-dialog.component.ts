@@ -21,8 +21,6 @@ import type { Character } from '@entities/character';
 import {
   FORGE_MAX_REFINE,
   FORGE_QUALITIES,
-  formatAffix,
-  getGearEffect,
   FORGE_REROLL_LIMIT,
   FORGE_REROLL_ORE,
   forgeCraftState,
@@ -31,7 +29,7 @@ import {
   formatForgeSkillAffix,
   forgeStepAt,
   readForgeState,
-  type ForgeQuality,
+  ForgeQuality,
   type ForgeRoll,
   REFINE_ORES,
   computeRefinedBaseStats,
@@ -75,6 +73,7 @@ import {
 import {
   blacksmithDismantleDust, blacksmithUpgradeDraft, canDismantleGear, dismantleBlacksmithGear, performBlacksmithUpgrade,
 } from '../model/blacksmith-upgrade.rules';
+import { BlacksmithUpgradePanelComponent } from './blacksmith-upgrade-panel.component';
 
 /** 保存一次精煉所更新的角色與庫存。 */
 export interface BlacksmithChangeEvent {
@@ -133,7 +132,7 @@ interface GainRow {
 @Component({
   selector: 'ro-blacksmith-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RoGearIconComponent, RoWindowComponent, RoButtonDirective, RoQualityTooltipDirective, RoTabsComponent, DetailFooterComponent, TranslatePipe],
+  imports: [RoGearIconComponent, RoWindowComponent, RoButtonDirective, RoQualityTooltipDirective, RoTabsComponent, DetailFooterComponent, TranslatePipe, BlacksmithUpgradePanelComponent],
   styleUrl: '../../../shared/styles/ro-workshop.css',
   template: `
     <ro-window
@@ -185,7 +184,17 @@ interface GainRow {
                   <ro-gear-icon [itemId]="gear.itemId" [quality]="gear.quality" />
                   <span class="work-card-copy">
                     <b class="work-card-name">{{ displayName(gear) }}</b>
-                    <small class="work-card-meta">{{ statusKey(gear) | translate }}</small>
+                    @if (activeTab() === 'upgrade') {
+                      @let quality = gear.quality ?? ForgeQuality.Common;
+                      <small class="work-card-meta upgrade-candidate-meta" data-upgrade-candidate>
+                        {{ 'npc.blacksmith.upgrade.qualityStep' | translate: {
+                          before: qualityName(quality), after: qualityName(quality + 1)
+                        } }}
+                        <span> · +{{ gear.refine ?? 0 }}</span>
+                      </small>
+                    } @else {
+                      <small class="work-card-meta">{{ statusKey(gear) | translate }}</small>
+                    }
                     <span class="gs work-card-score">GS {{ gearScore(gear) }}</span>
                   </span>
                 </button>
@@ -237,55 +246,9 @@ interface GainRow {
                 </p>
               </section>
             } @else if (activeTab() === 'upgrade' && upgrade(); as draft) {
-              <section class="work-box upgrade-panel" data-upgrade-panel>
-                <h3 class="work-heading">{{ 'npc.blacksmith.upgrade.target' | translate: { quality: qualityName(draft.quality) } }}</h3>
-                <div class="cost-row">
-                  <span class="work-muted">{{ 'npc.workshop.cost' | translate }}</span>
-                  <span [class.ro-shortage]="(stash().forgeDust ?? 0) < draft.dust">
-                    {{ 'npc.blacksmith.layout.forgeDust' | translate: { count: draft.dust } }}
-                  </span>
-                  <strong [class.ro-shortage]="stash().kafra < draft.kafra">
-                    {{ 'npc.workshop.kafra' | translate: { count: draft.kafra } }}
-                  </strong>
-                </div>
-                <p class="work-muted">
-                  {{ 'npc.blacksmith.upgrade.owned' | translate: { count: stash().forgeDust ?? 0 } }}
-                </p>
-                @if (draft.rows.length) {
-                  <h4 class="work-heading">{{ 'npc.blacksmith.upgrade.preview' | translate }}</h4>
-                  <ul class="upgrade-rows">
-                    @for (row of draft.rows; track $index) {
-                      <li>{{ upgradeAffixText(row.before) }} → {{ upgradeAffixRange(row.low, row.high) }}</li>
-                    }
-                  </ul>
-                }
-                @for (group of draft.affixes; track group.id) {
-                  <fieldset class="upgrade-choices">
-                    <legend>{{ 'npc.blacksmith.upgrade.chooseAffix' | translate }}</legend>
-                    @for (item of group.options; track $index) {
-                      <label>
-                        <input type="radio" [name]="group.id" [checked]="upgradeChoices()[group.id] === $index"
-                          (change)="chooseUpgrade(group.id, $index)" />
-                        {{ upgradeAffixText(item) }}
-                      </label>
-                    }
-                  </fieldset>
-                }
-                @for (group of draft.effects; track group.id) {
-                  <fieldset class="upgrade-choices">
-                    <legend>{{ 'npc.blacksmith.upgrade.chooseEffect' | translate }}</legend>
-                    @for (id of group.options; track id) {
-                      @if (effectDefinition(id); as item) {
-                        <label>
-                          <input type="radio" [name]="group.id" [checked]="upgradeChoices()[group.id] === $index"
-                            (change)="chooseUpgrade(group.id, $index)" />
-                          <span><strong>{{ ('equipment.' + item.name) | translate }}</strong><small>{{ ('equipment.' + item.desc) | translate }}</small></span>
-                        </label>
-                      }
-                    }
-                  </fieldset>
-                }
-              </section>
+              <ro-blacksmith-upgrade-panel class="work-box" data-upgrade-panel
+                [draft]="draft" [forgeDust]="stash().forgeDust ?? 0" [kafra]="stash().kafra"
+                [job]="character().job" [(choices)]="upgradeChoices" />
             } @else if (activeTab() === 'dismantle' && gear) {
               <section class="work-box upgrade-panel">
                 <h3 class="work-heading">{{ 'npc.blacksmith.upgrade.dismantle' | translate }}</h3>
@@ -641,11 +604,7 @@ interface GainRow {
     .ref-ladder .done { background: light-dark(#e2f3e6, var(--ro-positive-panel)); }
     .ref-ladder .next { border-color: var(--ro-blue-2); }
     .upgrade-panel { display: grid; gap: .75rem; }
-    .upgrade-rows { margin-block: 0; }
-    .upgrade-choices { display: grid; gap: .4rem; border: 1px solid var(--border); border-radius: .5rem; }
-    .upgrade-choices label { display: flex; align-items: start; gap: .5rem; cursor: pointer; }
-    .upgrade-choices input { accent-color: var(--ro-blue-3); }
-    .upgrade-choices small { display: block; }
+    .upgrade-candidate-meta { white-space: normal; overflow-wrap: anywhere; }
     .ref-ladder .risk { color: light-dark(#a33325, var(--danger)); }
 
     .socket-scroll { overflow-x: auto; border: 1px solid var(--ro-line); border-radius: 9px; }
@@ -724,7 +683,7 @@ export class BlacksmithDialogComponent {
   readonly lastMessage = signal<{ readonly ok: boolean; readonly text: string } | null>(null);
 
   private readonly upgradeOverlay = inject(OverlayService);
-  protected readonly effectDefinition = getGearEffect;
+  protected readonly ForgeQuality = ForgeQuality;
   protected readonly dismantleDust = blacksmithDismantleDust;
   protected readonly forgeRuleAt = forgeRuleAt;
   readonly lockCost = FORGE_LOCK_KAFRA_COST;
@@ -862,26 +821,9 @@ export class BlacksmithDialogComponent {
       canDismantleGear(this.stash(), gear, this.character(), this.otherCharacters());
   });
 
-  /** 顯示升階後的品質名稱。 */
-  protected qualityName(quality: ForgeQuality): string {
-    return this.i18n.t('equipment.forge.quality.' + FORGE_QUALITIES[quality].key);
-  }
-
-  /** 以共用裝備詞綴格式顯示升階預覽。 */
-  protected upgradeAffixText(affix: GearAffix): string {
-    return formatAffix(affix, 1, (key, args) => this.i18n.translate(key, args),
-      (id) => 'skill.' + localeKeySegment(id) + '.name');
-  }
-
-  /** 上下限相同時只顯示一個實際值。 */
-  protected upgradeAffixRange(low: GearAffix, high: GearAffix): string {
-    const min = this.upgradeAffixText(low);
-    return low.value === high.value ? min : min + '～' + this.upgradeAffixText(high);
-  }
-
-  /** 記錄同一候選群組的單選結果。 */
-  protected chooseUpgrade(id: string, index: number): void {
-    this.upgradeChoices.update((choices) => ({ ...choices, [id]: index }));
+  /** 顯示升階清單中目前與下一階的品質名稱。 */
+  protected qualityName(quality: number): string {
+    return this.i18n.t('equipment.forge.quality.' + FORGE_QUALITIES[quality as ForgeQuality].key);
   }
 
   /** 提交已選齊的升階，交由廣場同筆保存。 */

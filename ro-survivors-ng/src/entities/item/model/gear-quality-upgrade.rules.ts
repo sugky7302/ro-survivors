@@ -20,6 +20,8 @@ export interface GearAffixUpgradeRow {
   readonly before: GearAffix;
   readonly low: GearAffix;
   readonly high: GearAffix;
+  /** 已達上限可同階重擲。超出上限的既有詞綴直接保留。 */
+  readonly limit?: 'at-cap' | 'above-cap';
 }
 
 /** 同一品質的正式升階材料、數值及選詞都由此資料產生。 */
@@ -32,6 +34,10 @@ export interface GearUpgradeDraft<G> {
   readonly affixes: readonly GearUpgradeChoices<GearAffix>[];
   readonly effects: readonly GearUpgradeChoices<string>[];
   readonly fixed: readonly GearAffix[];
+  /** 此次新增的固定詞綴，不包含由既有欄位移入固定欄的詞綴。 */
+  readonly addedFixed: readonly GearAffix[];
+  /** 新品質的詞綴階級下限是否被裝備等級壓低。 */
+  readonly levelLimited: boolean;
   readonly inherited: readonly GearAffix[];
   readonly random: readonly GearAffix[];
   readonly replacedInnate: readonly string[];
@@ -93,13 +99,20 @@ function upgradeAffix(affix: GearAffix, cap: AffixTier, rng: () => number): {
   const bands = affixTierBands(affix.stat);
   if (!bands) return { row: { before: affix, low: affix, high: affix }, result: affix };
   const current = storedTier(affix, bands);
-  if (current > cap) return { row: { before: affix, low: affix, high: affix }, result: { ...affix, tier: current } };
+  if (current > cap) return {
+    row: { before: affix, low: affix, high: affix, limit: 'above-cap' },
+    result: { ...affix, tier: current },
+  };
   const tier = Math.min(cap, current + 1) as AffixTier;
   const [min, max] = bands[tier - 1]!;
   const value = rollAffixTierValue(affix.stat, tier, rng) ?? affix.value;
   return {
-    row: { before: affix, low: { ...affix, value: Math.max(affix.value, min) },
-      high: { ...affix, value: Math.max(affix.value, max) } },
+    row: {
+      before: affix,
+      low: { ...affix, value: Math.max(affix.value, min) },
+      high: { ...affix, value: Math.max(affix.value, max) },
+      ...(current === cap && { limit: 'at-cap' }),
+    },
     result: { ...affix, tier, value: Math.max(affix.value, value) },
   };
 }
@@ -144,7 +157,7 @@ export function quoteGearUpgrade<G extends Omit<GearInstance, 'affixes' | 'jewel
   const quality = (originalQuality + 1) as ForgeQuality;
   const [fixedLimit, randomLimit] = STRUCTURE[quality];
   const itemTier = getEffectiveItemTier(gear);
-  const { floor, cap } = affixTierRange(quality, itemTier);
+  const { floor, cap, clamped } = affixTierRange(quality, itemTier);
   const rng = upgradeRng(gear.uid, quality);
   const innate = !forge && !gear.qualityUpgrade ? promoteInnate(gear.itemId, itemTier, gear.affixPoolRules) : undefined;
   const original = [...(innate?.affixes ?? []), ...(gear.affixes ?? []) as readonly GearAffix[]];
@@ -176,10 +189,14 @@ export function quoteGearUpgrade<G extends Omit<GearInstance, 'affixes' | 'jewel
   const pool = [...new Set([...primary, ...extras])].filter((stat) =>
     !used.has(stat) && affixTierBands(stat) && (stat !== 'flee' || !isHeadGearSlot(definition.slot)) &&
     (stat !== 'pierce' || canPierce));
+  const addedFixed: GearAffix[] = [];
   while (fixed.length < fixedLimit) {
     const stat = pool.shift();
-    if (stat) fixed.push(newAffix(stat, floor, cap, rng));
-    else {
+    if (stat) {
+      const affix = newAffix(stat, floor, cap, rng);
+      fixed.push(affix);
+      addedFixed.push(affix);
+    } else {
       const existing = inherited.shift() ?? random.pop();
       if (!existing) break;
       fixed.push(existing);
@@ -198,7 +215,7 @@ export function quoteGearUpgrade<G extends Omit<GearInstance, 'affixes' | 'jewel
   }
   const dust = quality + 1;
   return {
-    gear, quality, dust, kafra: dust * 40, fixed, inherited, random, affixes,
+    gear, quality, dust, kafra: dust * 40, fixed, addedFixed, levelLimited: clamped, inherited, random, affixes,
     rows: replacements.map(({ row }) => row),
     effects: effectGroups(quality, gear.gearEffects ?? [], rng),
     replacedInnate: gear.qualityUpgrade?.replacedInnate ?? innate?.replaced ?? [],

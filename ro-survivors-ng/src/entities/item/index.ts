@@ -114,7 +114,7 @@ export {
 export { getGearStatEffects } from './model/gear-effects.rules';
 export {
   buildGearAffixLines,
-  formatAffix, formatForgeSkillAffix, formatGearAffixLine, formatGearAffixValue,
+  formatAffix, formatForgeSkillAffix, formatGearAffixLine, formatGearAffixValue, formatSlotGearAffix,
   formatGearStatEffect, type GearAffixLine,
 } from './model/gear-affix-lines';
 

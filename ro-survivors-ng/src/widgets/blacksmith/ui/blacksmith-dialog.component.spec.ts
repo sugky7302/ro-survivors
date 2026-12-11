@@ -1,7 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { normalizeAccountStash } from '@entities/account-stash';
+import { normalizeAccountStash, type AccountStash, type GearInstance } from '@entities/account-stash';
 import { createCharacter, initialStats } from '@entities/character';
 import { ForgeQuality, readForgeState, REFINE_ORE_IDS, rollForgePilot } from '@entities/item';
+import { computeGearInstanceScore } from '@features/inspect-gear';
 import { TranslateService } from '@shared/lib/i18n';
 import { AssetManifestService } from '@shared/lib/assets';
 import { describe, expect, it } from 'vitest';
@@ -225,6 +226,88 @@ describe('鐵匠工作頁籤', () => {
       expect(names).toHaveLength(3);
       expect(names.every((name) => !!name.textContent?.trim() && !name.textContent.includes('equipEffect.'))).toBe(true);
       expect(root.querySelector('[data-upgrade-panel]')?.textContent).not.toContain('equipEffect.');
+    } finally {
+      fixture.destroy();
+      storage.remove('ro-survivors:blacksmith-tab');
+    }
+  });
+
+  it('升階預覽與選齊效果後的實際結果一致，兩種貨幣各自標示不足', async () => {
+    const { fixture, character } = await setup();
+    const storage = TestBed.inject(LOCAL_STORAGE_PORT);
+    const i18n = TestBed.inject(TranslateService);
+    await i18n.setLocale('zh-TW');
+    await i18n.preloadDomains(['attribute', 'equipment', 'npc']);
+    const gear: GearInstance = {
+      uid: 'upgrade-preview-test', itemId: 1104, quality: ForgeQuality.Legendary, tier: 1,
+      refine: 3, cards: [4001], affixPoolRules: 2,
+      affixes: [
+        { stat: 'str', value: 3, tier: 1 }, { stat: 'agi', value: 11, tier: 3 },
+        { stat: 'hp', value: 1000, tier: 5 }, { stat: 'pickup', value: 0.04, tier: 1 },
+      ],
+    };
+    const funded = normalizeAccountStash({ inventory: [gear], forgeDust: 6, kafra: 240 });
+    const component = fixture.componentInstance;
+    const root: HTMLElement = fixture.nativeElement;
+    const submitted: AccountStash[] = [];
+    component.stashChanged.subscribe(({ stash }) => submitted.push(stash));
+    try {
+      fixture.componentRef.setInput('character', { ...character, id: 'upgrade-preview-char' });
+      fixture.componentRef.setInput('stash', { ...funded, forgeDust: 5, kafra: 239 });
+      component.selectTab('upgrade');
+      component.selectGear(gear.uid);
+      fixture.detectChanges();
+      const panel = root.querySelector('[data-upgrade-panel]')!;
+      const submit = root.querySelector<HTMLButtonElement>('[data-upgrade]')!;
+      const dust = panel.querySelector('[data-upgrade-currency="dust"] dd')!;
+      const kafra = panel.querySelector('[data-upgrade-currency="kafra"] dd')!;
+      const quote = component.upgrade()!;
+      expect(panel.querySelectorAll('.upgrade-rows tbody tr')).toHaveLength(quote.rows.length);
+      expect(panel.querySelector('.upgrade-rows')?.textContent).toContain('已達此裝備等級上限');
+      expect(panel.querySelector('.upgrade-rows')?.textContent).toContain('已超出此等級上限，保留原值');
+      expect(panel.querySelector('.upgrade-rows')?.textContent).toContain('+4.5%');
+      expect(panel.querySelector('.upgrade-preview p')?.textContent).toContain('保證不低於原值');
+      expect(panel.querySelector('.upgrade-structure')?.textContent).toContain('受裝備等級限制');
+      expect(panel.querySelector('.upgrade-structure')?.textContent).toContain('繼承詞綴');
+      expect(root.querySelector('[data-upgrade-candidate]')?.textContent).toMatch(/傳說\s*→\s*遺物.*\+3/su);
+      expect(dust.classList.contains('ro-shortage')).toBe(true);
+      expect(kafra.classList.contains('ro-shortage')).toBe(true);
+
+      fixture.componentRef.setInput('stash', { ...funded, kafra: 239 });
+      fixture.detectChanges();
+      expect(dust.classList.contains('ro-shortage')).toBe(false);
+      expect(kafra.classList.contains('ro-shortage')).toBe(true);
+      fixture.componentRef.setInput('stash', funded);
+      fixture.detectChanges();
+      expect(kafra.classList.contains('ro-shortage')).toBe(false);
+      expect(submit.disabled).toBe(true);
+      expect(panel.querySelector('[data-upgrade-score]')).toBeNull();
+
+      const minor = panel.querySelectorAll<HTMLInputElement>('[data-choice-group="minor"] input');
+      const gameplay = panel.querySelectorAll<HTMLInputElement>('[data-choice-group="gameplay"] input');
+      expect([minor.length, gameplay.length]).toEqual([3, 3]);
+      minor[1]!.click();
+      fixture.detectChanges();
+      expect(submit.disabled).toBe(true);
+      gameplay[2]!.click();
+      fixture.detectChanges();
+      expect(submit.disabled).toBe(false);
+      const previewScore = panel.querySelector('[data-upgrade-score]')?.textContent?.trim();
+      submit.click();
+      expect(submitted).toHaveLength(1);
+      const promoted = submitted[0]!.inventory[0]!;
+      expect(submitted[0]).toMatchObject({ forgeDust: 0, kafra: 0 });
+      expect(promoted).toMatchObject({
+        quality: ForgeQuality.Artifact, refine: 3, cards: [4001],
+        gearEffects: [minor[1]!.value, gameplay[2]!.value],
+      });
+      expect(previewScore).toBe(`GS ${computeGearInstanceScore(gear, character.job)} → ${computeGearInstanceScore(promoted, character.job)}`);
+      for (const { before, low, high } of quote.rows) {
+        const rolled = (promoted.affixes as readonly { stat: string; value: number }[]).find((affix) => affix.stat === before.stat)!;
+        expect(rolled.value).toBeGreaterThanOrEqual(low.value);
+        expect(rolled.value).toBeLessThanOrEqual(high.value);
+        expect(rolled.value).toBeGreaterThanOrEqual(before.value);
+      }
     } finally {
       fixture.destroy();
       storage.remove('ro-survivors:blacksmith-tab');

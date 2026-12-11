@@ -200,10 +200,9 @@ export function buildGearAffixLines(
 
   // 隨機詞綴（主要素質乘倍率後取整）
   const affixes = (gear.affixes ?? []) as readonly GearAffix[];
+  const format = gear.affixPoolRules === undefined ? formatAffix : formatSlotGearAffix;
   for (const [index, affix] of affixes.entries()) {
-    const text = gear.affixPoolRules !== undefined && affix.stat === 'pickup'
-      ? `+${fmtPercent(affix.value * refineMult)}% ${translate('equipment.affix.pickupPercent')}`
-      : formatAffix(affix, refineMult, translate, skillName);
+    const text = format(affix, refineMult, translate, skillName);
     lines.push({ text, source: index < (gear.qualityUpgrade?.fixedCount ?? 0) ? 'fixed' : 'random' });
   }
 
@@ -250,4 +249,16 @@ export function formatAffix(
   if (!effect) return '';
   const value = effect.stat === 'haste' || effect.stat === 'castHaste' ? effect.value * 100 : effect.value;
   return formatLabeled(affix.stat, value * refineMult, AFFIX_LABEL_KEYS, AFFIX_PERCENT_STATS, translate);
+}
+
+/** 格式化部位詞綴。此規則的拾取半徑是比例，需顯示為百分比。 */
+export function formatSlotGearAffix(
+  affix: GearAffix,
+  refineMult: number,
+  translate: Translator,
+  skillName?: (skillId: string) => string,
+): string {
+  return affix.stat === 'pickup'
+    ? `+${fmtPercent(affix.value * refineMult)}% ${translate('equipment.affix.pickupPercent')}`
+    : formatAffix(affix, refineMult, translate, skillName);
 }

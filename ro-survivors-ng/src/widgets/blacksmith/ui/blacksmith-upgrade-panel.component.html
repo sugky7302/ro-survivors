@@ -1,0 +1,114 @@
+@let quote = draft();
+@let nextScore = upgradedScore();
+@let dustShort = forgeDust() < quote.dust;
+@let kafraShort = kafra() < quote.kafra;
+<header class="upgrade-header">
+  <h3 class="quality-name" [attr.data-quality]="quote.quality">
+    {{ 'npc.blacksmith.upgrade.target' | translate: { quality: qualityName(quote.quality) } }}
+  </h3>
+  @if (nextScore !== undefined) {
+    <strong data-upgrade-score>{{ 'npc.blacksmith.upgrade.scoreChange' | translate: {
+      before: currentScore(), after: nextScore
+    } }}</strong>
+  } @else {
+    <small>{{ 'npc.blacksmith.upgrade.scorePending' | translate }}</small>
+  }
+</header>
+
+<dl class="upgrade-costs">
+  <div data-upgrade-currency="dust">
+    <dt>{{ 'npc.blacksmith.upgrade.forgeDust' | translate }}</dt>
+    <dd [class.ro-shortage]="dustShort">
+      {{ 'npc.blacksmith.upgrade.balance' | translate: { cost: quote.dust, owned: forgeDust() } }}
+    </dd>
+  </div>
+  <div data-upgrade-currency="kafra">
+    <dt>{{ 'npc.currency.kafra' | translate }}</dt>
+    <dd [class.ro-shortage]="kafraShort">
+      {{ 'npc.blacksmith.upgrade.balance' | translate: { cost: quote.kafra, owned: kafra() } }}
+    </dd>
+  </div>
+</dl>
+
+@if (quote.rows.length) {
+  <div class="upgrade-preview">
+    <table class="upgrade-rows">
+      <caption>{{ 'npc.blacksmith.upgrade.preview' | translate }}</caption>
+      <thead>
+        <tr>
+          <th scope="col">{{ 'npc.blacksmith.upgrade.before' | translate }}</th>
+          <th scope="col">{{ 'npc.blacksmith.upgrade.after' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of quote.rows; track $index) {
+          <tr>
+            <th scope="row">{{ affixText(row.before) }}</th>
+            <td>
+              <b>{{ affixRange(row.low, row.high) }}</b>
+              @if (row.limit === 'at-cap') {
+                <small>{{ 'npc.blacksmith.upgrade.atCap' | translate }}</small>
+              } @else if (row.limit === 'above-cap') {
+                <small>{{ 'npc.blacksmith.upgrade.aboveCap' | translate }}</small>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    <p>{{ 'npc.blacksmith.upgrade.guarantee' | translate }}</p>
+  </div>
+}
+
+<p class="upgrade-structure">
+  {{ 'npc.blacksmith.upgrade.structure' | translate: {
+    fixed: quote.fixed.length, random: quote.random.length + quote.affixes.length
+  } }}
+  @if (quote.inherited.length) {
+    <small>{{ 'npc.blacksmith.upgrade.inherited' | translate: { count: quote.inherited.length } }}</small>
+  }
+  @if (quote.levelLimited) {
+    <small>{{ 'equipment.tooltip.levelLimited' | translate }}</small>
+  }
+</p>
+
+@if (quote.addedFixed.length) {
+  <section class="upgrade-added">
+    <h4>{{ 'npc.blacksmith.upgrade.newFixed' | translate }}</h4>
+    <ul>
+      @for (affix of quote.addedFixed; track $index) {
+        <li>{{ affixText(affix) }}</li>
+      }
+    </ul>
+  </section>
+}
+
+@for (group of quote.affixes; track group.id) {
+  <fieldset class="upgrade-choices" [attr.data-choice-group]="group.id">
+    <legend>{{ 'npc.blacksmith.upgrade.chooseAffix' | translate }}</legend>
+    @for (affix of group.options; track $index) {
+      <label>
+        <input type="radio" [name]="quote.gear.uid + ':' + group.id"
+          [checked]="choices()[group.id] === $index" (change)="choose(group.id, $index)" />
+        <span>{{ affixText(affix) }}</span>
+      </label>
+    }
+  </fieldset>
+}
+@for (group of quote.effects; track group.id) {
+  <fieldset class="upgrade-choices" [class.gameplay]="group.id === gameplay" [attr.data-choice-group]="group.id">
+    <legend>{{ (group.id === gameplay ? 'npc.blacksmith.upgrade.chooseGameplay' : 'npc.blacksmith.upgrade.chooseMinor') | translate }}</legend>
+    @for (id of group.options; track id) {
+      @if (effectDefinition(id); as item) {
+        <label>
+          <input type="radio" [name]="quote.gear.uid + ':' + group.id" [value]="id"
+            [checked]="choices()[group.id] === $index" (change)="choose(group.id, $index)" />
+          <span>
+            <strong>{{ ('equipment.' + item.name) | translate }}</strong>
+            <small>{{ ('equipment.' + item.desc) | translate }}</small>
+          </span>
+        </label>
+      }
+    }
+  </fieldset>
+}
