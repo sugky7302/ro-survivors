@@ -30,7 +30,7 @@ import { advanceInkJob, inkEyesHit, type InkRuntime } from './ink-encounter-atom
 import type { InkJob } from './ink-encounter-queue';
 import { isInsideBossArea } from './geometry';
 import { circle, goblinSegment, line } from './goblin-attacks';
-import { pyramidBossImpact } from './pyramid-attacks';
+import { pyramidBossImpact } from '../../stages/pyramid/attacks';
 import { BossTree, BossTreeState, compileDirectSelector, TreeStatus, type BossTreeHost, type DirectTreeSelector } from './behavior-tree';
 import { bossAtomImpact, startBossProgram } from './boss-atom-executor';
 import { enqueueBossAtom, type BossAtomTask } from './boss-atom-queue';
@@ -38,7 +38,7 @@ import { bossTreeSnapshotSchema, type BossDirectorSnapshot, type BossTreeSnapsho
 import {
   advanceGoblinThrone, createGoblinThrone, goblinThroneView, holdThronePerch, restoreGoblinThrone, throneElevation, throneLandingArea,
   type GoblinThrone,
-} from './goblin-throne';
+} from '../../stages/goblin_throne/encounter';
 import { GeffenEncounter, type GeffenCombatHost } from '../../stages/geffen/geffen-encounter';
 import {
   advanceMoonBell, captureMoonBell, MOON_BELL_RECOVERY_MS, moonBellView, restoreMoonBell, startMoonBell, type MoonBell,

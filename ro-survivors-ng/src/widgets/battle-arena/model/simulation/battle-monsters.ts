@@ -1,3 +1,4 @@
+import { stageRegistry } from '../../stages/registry';
 import { evaluateMonsterFuse, evaluateMonsterHatch, MonsterTier } from '@entities/monster';
 import { startFestivalRitual } from '../spawning/festival-rare';
 import { nearestWalkablePoint } from '../nearest-walkable';
@@ -52,7 +53,7 @@ export function spawnMonsterMinion(this: BattleMonsters, defId: string, x: numbe
     elapsedSec: this.elapsedMs / 1000,
     difficulty: this.difficulty,
     stageTier: script.stageTier,
-    gemExpMult: script.stageId === 'pyramid' ? script.gemExpMult : 1,
+    gemExpMult: stageRegistry.resolve(script.stageId)?.expedition?.scaleSummonGems ? script.gemExpMult : 1,
     script,
     elite: false,
   });

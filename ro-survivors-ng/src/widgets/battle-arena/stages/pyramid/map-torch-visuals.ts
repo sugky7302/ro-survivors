@@ -9,6 +9,7 @@ const LAYERS = [
   { frameOffset: 6, width: 0.4, height: 0.45 },
 ] as const;
 
+/** 單個火點的動畫相位及面向鏡頭的兩層火焰。 */
 interface TorchView {
   readonly phaseMs: number;
   readonly layers: readonly THREE.Sprite[];
@@ -21,6 +22,7 @@ export class MapTorchVisuals {
   private readonly viewPoint = new THREE.Vector3();
   private elapsedMs = 0;
 
+  /** 載入素材索引中存在的火焰畫格。 */
   constructor(
     private readonly group: THREE.Group,
     manifest: AssetManifest,
@@ -37,6 +39,7 @@ export class MapTorchVisuals {
     });
   }
 
+  /** 依距離與透視投影更新可見火點。 */
   render(
     points: readonly TerrainFirePoint[],
     player: Pick<TerrainFirePoint, 'x' | 'y'>,
@@ -77,11 +80,13 @@ export class MapTorchVisuals {
     }
   }
 
+  /** 清除全部火點與紋理。 */
   dispose(): void {
     for (const index of this.torches.keys()) this.remove(index);
     for (const texture of this.textures) texture.dispose();
   }
 
+  /** 為新進入視野的火點建立兩層精靈。 */
   private add(index: number): TorchView {
     const layers = LAYERS.map(() => {
       const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
@@ -99,6 +104,7 @@ export class MapTorchVisuals {
     return view;
   }
 
+  /** 回收已離開視野的火焰材質。 */
   private remove(index: number): void {
     const view = this.torches.get(index);
     if (!view) return;
@@ -109,6 +115,7 @@ export class MapTorchVisuals {
     this.torches.delete(index);
   }
 
+  /** 以相機座標量測指定高度的投影深度。 */
   private depth(point: TerrainFirePoint, height: number, camera: THREE.Camera): number {
     return -this.viewPoint.set(point.x, height, point.y).applyMatrix4(camera.matrixWorldInverse).z;
   }

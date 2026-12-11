@@ -1,6 +1,6 @@
-import type { BattleBossArea, BattleGoblinThrone } from '../battle-state';
-import { createMulberry32 } from '../deterministic-rng';
-import type { Point } from './cast';
+import type { BattleBossArea, BattleGoblinThrone } from '../../model/battle-state';
+import { createMulberry32 } from '../../model/deterministic-rng';
+import type { Point } from '../../model/boss-runtime/cast';
 
 export const THRONE_CENTER: Point = { x: 2560, y: 2560 };
 export const THRONE_RADIUS = 768;
@@ -16,6 +16,7 @@ const ROUNDS = [
   { start: THRONE_FINAL_AT_MS, duration: 0, hp: 0, slots: 9 },
 ] as const;
 
+/** 王座過場可調整位置並讀取生命門檻的首領。 */
 interface ThroneMonster {
   x: number;
   y: number;
@@ -23,6 +24,7 @@ interface ThroneMonster {
   readonly maxHp: number;
 }
 
+/** 兩個王座階段之間的跳躍及其落地傷害。 */
 interface Transition {
   readonly start: number;
   readonly from: Point;
@@ -30,6 +32,7 @@ interface Transition {
   readonly damage: number;
 }
 
+/** 可隨首領保存的王座階段與箭雨時鐘。 */
 export interface GoblinThrone {
   mode: BattleGoblinThrone['mode'];
   round: number;
@@ -46,6 +49,7 @@ export type ThroneVolley =
   | { readonly kind: 'tracking' | 'fan'; readonly delayMs: number; readonly facing: number }
   | { readonly kind: 'salvo'; readonly delayMs: number; readonly facing: number; readonly distance: number };
 
+/** 王座腳本使用同一局的時間、目標、事件與安全落點。 */
 interface ThroneHost {
   readonly nowMs: number;
   readonly busyUntil: number;
@@ -58,14 +62,17 @@ interface ThroneHost {
   safe(point: Point): Point;
 }
 
+/** 以世界平面座標組合落點。 */
 function point(x: number, y: number): Point {
   return { x, y };
 }
 
+/** 從落點沿指定方向推進一段距離。 */
 function vector(from: Point, angle: number, distance: number): Point {
   return point(from.x + Math.cos(angle) * distance, from.y + Math.sin(angle) * distance);
 }
 
+/** 將警示落點約束在王座邊界內。 */
 function squareClamp(position: Point, margin: number): Point {
   const r = THRONE_RADIUS - margin;
   return point(
@@ -74,6 +81,7 @@ function squareClamp(position: Point, margin: number): Point {
   );
 }
 
+/** 計算射線穿越方形王座邊界的有效區間。 */
 function rayBox(origin: Point, angle: number, maxLength: number, half: number): { from: number; to: number } | undefined {
   const ux = Math.cos(angle);
   const uy = Math.sin(angle);
@@ -99,6 +107,7 @@ export function throneEdgeDistance(origin: Point, angle: number): number {
   return rayBox(origin, angle, Infinity, THRONE_RADIUS)?.to ?? 0;
 }
 
+/** 依現在時間與首領生命門檻接上王座初始階段。 */
 export function createGoblinThrone(monster: ThroneMonster, now: number): GoblinThrone {
   let round = 0;
   while (round < ROUNDS.length - 1) {
@@ -109,6 +118,7 @@ export function createGoblinThrone(monster: ThroneMonster, now: number): GoblinT
   return { mode: 'perch', round, volley: 0, nextVolleyAt: now + 6000, fightUntil: 0, lateBy: 0 };
 }
 
+/** 將可變階段投影成畫面只讀資料。 */
 export function goblinThroneView(state: GoblinThrone): BattleGoblinThrone {
   return {
     mode: state.mode,
@@ -117,12 +127,14 @@ export function goblinThroneView(state: GoblinThrone): BattleGoblinThrone {
   };
 }
 
+/** 回傳尚未落地的跳躍警示及剩餘時間。 */
 export function throneLandingArea(state: GoblinThrone, now: number): { area: BattleBossArea; remainingMs: number } | undefined {
   const transition = state.transition;
   if (!transition || now >= transition.start + JUMP_WINDUP) return;
   return { area: { kind: 'circle', ...transition.to, radius: 140 }, remainingMs: transition.start + JUMP_WINDUP - now };
 }
 
+/** 以跳躍進度計算首領的畫面離地高度。 */
 export function throneElevation(state: GoblinThrone, now: number): number {
   if (!state.transition) return 0;
   const elapsed = now - state.transition.start;
@@ -264,20 +276,24 @@ export function throneVolleyAreas(wave: ThroneVolley, aim: Point): readonly Batt
   return areas;
 }
 
+/** 讀取續玩資料中的物件欄位。 */
 function record(value: unknown): Record<string, unknown> | undefined {
   return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : undefined;
 }
 
+/** 拒絕無法作為計時或座標的續玩數值。 */
 function finite(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value);
 }
 
+/** 還原完整且有限的跳躍落點。 */
 function restorePoint(raw: unknown): Point | undefined {
   const value = record(raw);
   if (finite(value?.['x']) && finite(value?.['y'])) return point(value['x'], value['y']);
   return undefined;
 }
 
+/** 讀取既有王座快照並忽略無效的階段。 */
 export function restoreGoblinThrone(raw: unknown): GoblinThrone | undefined {
   const value = record(raw);
   if (!value) return;

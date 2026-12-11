@@ -1,4 +1,5 @@
 import { spawnMoonBellGuardian } from '../../stages/payon_cave/moon-bell-guardian';
+import { stageRegistry } from '../../stages/registry';
 import { isTidePillar } from '../../stages/deep_tide_rift/encounter';
 import { runSkillAtomTask } from '../skills/skill-atom-executor';
 import { OVERFLOW_CRIT_BASE } from '@entities/character';
@@ -128,6 +129,7 @@ export function step(this: BattleStep, dtMs: number, input: BattleInput): Battle
   }
 
   // 8. 推進波次、頭目、精英、獸潮、MVP 狂暴與 Tier 3（無盡之塔由樓層系統接管）
+  const encounter = stageRegistry.resolve(this.waveState.script.stageId)?.encounter;
   if (this.endless) {
     this.tickEndless(clampedDtMs, clampedDtSec);
   } else {
@@ -140,7 +142,7 @@ export function step(this: BattleStep, dtMs: number, input: BattleInput): Battle
       difficulty: this.difficulty,
       isStory: Boolean(this.config.isStory),
       lootGraceActive: this.victoryGraceMs !== null,
-      holdThroneSpawns: this.waveState.script.stageId === 'goblin_throne'
+      holdThroneSpawns: Boolean(encounter?.deferredMvpClock)
         && this.monsters.some((monster) => this.bossAttacks.throneHoldsSpawns(monster)),
       monsters: this.monsters,
       rng: this.rng,
@@ -261,7 +263,7 @@ export function step(this: BattleStep, dtMs: number, input: BattleInput): Battle
       hurt: (damage, trueDamage = false, source = monster, skillKey) =>
         this.hurtPlayer(damage, source, trueDamage, undefined, { kind: 'boss', skillKey }),
       inflictPlayerStatus: (statusId, chance) => this.applyPlayerExpandedStatus(statusId, chance),
-      startThroneClock: this.waveState.script.stageId === 'goblin_throne' ? () => {
+      startThroneClock: encounter?.deferredMvpClock ? () => {
         this.waveState.mvpEnrageAtSec ??= this.elapsedMs / 1000 + MVP_TIMED_WINDOW_SEC;
       } : undefined,
       geffen: {
@@ -282,7 +284,7 @@ export function step(this: BattleStep, dtMs: number, input: BattleInput): Battle
       spawnBellGuardian: (point) => spawnMoonBellGuardian(this, point),
       emit: (event) => this.events.push(event),
       spawn: (defId, x, y) => this.spawnBossMinion(
-        this.waveState.script.stageId === 'pyramid' && monster.defId === 'osiris' && defId === 'zombie' ? 'mummy' : defId,
+        encounter?.mapSummonId?.(monster.defId, defId) ?? defId,
         x, y, monster.tier, monster.id,
       ),
     }),

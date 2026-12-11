@@ -1,15 +1,15 @@
 import { getMonster, MonsterTier } from '@entities/monster';
 import { type RunSnapshotV1 } from '@entities/run-session';
-import { capturePyramidMonster, nonNegativeNumber, restorePyramidMonster, snapshotRecord } from '../pyramid-snapshot';
-import { nearestWalkablePoint } from '../nearest-walkable';
-import { type BattleMapBounds } from '../battle-state';
+import { capturePyramidMonster, nonNegativeNumber, restorePyramidMonster, snapshotRecord } from '../../model/pyramid-snapshot';
+import { nearestWalkablePoint } from '../../model/nearest-walkable';
+import { type BattleMapBounds } from '../../model/battle-state';
 import {
   type RuntimeMonster,
   createRuntimeMonster,
   T3_CASTER_INTERVAL_SEC,
   recomputeMonsterT3Damage,
-} from '../spawning/wave-spawner';
-import type { BattleSimulationContext } from './battle-simulation-context';
+} from '../../model/spawning/wave-spawner';
+import type { BattleSimulationContext } from '../../model/simulation/battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattlePyramidState = Pick<BattleSimulationContext,

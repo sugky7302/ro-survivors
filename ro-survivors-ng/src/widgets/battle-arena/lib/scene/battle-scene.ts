@@ -45,7 +45,8 @@ import { battleSpriteFrame } from '../battle-sprite-frame';
 import { deepTideAreaVisuals } from '../../stages/deep_tide_rift/deep-tide-attacks';
 import type { StageModule, StageView } from '../../stages/stage-module';
 import { MageSkillVisuals } from '../skill-visuals/mage-skill-visuals';
-import { MapTorchVisuals } from './map-torch-visuals';
+import { MapTorchVisuals } from '../../stages/pyramid/map-torch-visuals';
+import { stageRegistry } from '../../stages/registry';
 import { MonsterHpOverlay, monsterHpStyle, type MonsterHpSample } from '../actors/monster-hp-overlay';
 import type { CharacterLook } from '@entities/character';
 import { formatTranslation, type Translator } from '@shared/lib/i18n';
@@ -199,7 +200,7 @@ export class BattleScene {
     const mapUrl = resolveManifestMapUrl(manifest, mapId) ?? `maps/${mapId}/map.json`;
     const mapRoot = mapUrl.slice(0, mapUrl.lastIndexOf('/') + 1);
     this.terrain = new TerrainRenderer(this.world.sceneRef, { mapRoot, worldWidth: size.width, worldHeight: size.height });
-    if (mapId === 'pyramid') {
+    if (stageRegistry.resolve(mapId)?.mapFirePoints) {
       this.mapTorches = new MapTorchVisuals(this.fxLayer, manifest, (x, y) => this.terrain?.heightAt(x, y) ?? 0);
     }
     this.playerVisuals = new BattlePlayerVisuals(

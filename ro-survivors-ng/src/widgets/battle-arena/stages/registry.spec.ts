@@ -38,6 +38,36 @@ describe('戰場公開入口', () => {
     expect(sunken.id).toBe('sunken');
   });
 
+  it('以迷宮的正式 ID 啟用原生波次', () => {
+    expect(stageRegistry.resolve('maze')?.spawning?.nativeEncounterWaves).toBe(true);
+    expect(stageRegistry.resolve('prt_maze02')).toBeUndefined();
+  });
+
+  it('以獸人村的正式 ID 啟用原生波次', () => {
+    expect(stageRegistry.resolve('orc_village')?.spawning?.nativeEncounterWaves).toBe(true);
+    expect(stageRegistry.resolve('gef_fild10')).toBeUndefined();
+  });
+
+  it('營地的關卡模組提供既有 BGM', () => {
+    expect(stageRegistry.resolve('goblin_camp')?.bgm).toBe('geffen');
+    expect(stageRegistry.resolve('gef_fild09_sur')).toBeUndefined();
+  });
+
+  it('王座延後首領倒數，也提供牆邊獸潮位置', () => {
+    const throne = stageRegistry.resolve('goblin_throne');
+    expect(throne?.encounter?.deferredMvpClock?.bossId).toBe('goblin_king_t');
+    expect(throne?.spawning?.prepareHordePoint).toBeTypeOf('function');
+    expect(stageRegistry.resolve('goblin_camp')?.encounter?.deferredMvpClock).toBeUndefined();
+  });
+
+  it('金字塔的生成與快照行為由模組提供', () => {
+    const pyramid = stageRegistry.resolve('pyramid');
+    expect(pyramid?.spawning?.connectedToStart).toBe(true);
+    expect(pyramid?.expedition?.nativeCombatSnapshot).toBe(true);
+    expect(pyramid?.encounter?.mapSummonId?.('osiris', 'zombie')).toBe('mummy');
+    expect(stageRegistry.resolve('prontera')?.expedition).toBeUndefined();
+  });
+
   it('拒絕主 ID、別名彼此重複', () => {
     expect(() => createStageRegistry([{ id: 'sunken' }, { id: 'sunken' }])).toThrow('sunken');
     expect(() => createStageRegistry([{ id: 'sunken', aliases: ['sunken_story'] }, { id: 'sunken_story' }]))

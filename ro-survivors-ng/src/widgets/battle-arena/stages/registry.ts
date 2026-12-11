@@ -7,6 +7,11 @@ import { byalanStage } from './byalan';
 import { payonStage } from './payon';
 import { payonCaveStage } from './payon_cave';
 import { geffenStage } from './geffen';
+import { mazeStage } from './maze';
+import { orcVillageStage } from './orc_village';
+import { goblinCampStage } from './goblin_camp';
+import { goblinThroneStage } from './goblin_throne';
+import { pyramidStage } from './pyramid';
 import type { StageModule } from './stage-module';
 
 /** 註冊表只需要識別關卡。各掛鉤可有專屬的 host 型別。 */
@@ -41,6 +46,11 @@ export const stageRegistry = createStageRegistry<StageModule>([
   payonStage,
   payonCaveStage,
   geffenStage,
+  mazeStage,
+  orcVillageStage,
+  goblinCampStage,
+  goblinThroneStage,
+  pyramidStage,
 ]);
 
 /** 查詢指定入口的劇情能力。同一模組的一般出征仍採原本的生成流程。 */

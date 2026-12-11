@@ -4,7 +4,7 @@ import type { BattleBossArea } from '../battle-state';
 import type { BossAtomHost, BossAtomTask } from './boss-atom-queue';
 import { circle, goblinDirection, line, offset, goblinSegment } from './goblin-attacks';
 import type { GoblinCue, GoblinJob } from './goblin-encounter-queue';
-import { THRONE_CENTER, THRONE_RADIUS, throneEdgeDistance } from './goblin-throne';
+import { THRONE_CENTER, THRONE_RADIUS, throneEdgeDistance } from '../../stages/goblin_throne/encounter';
 
 const turn = Math.PI * 2;
 const hammer = { sound: 'hammerfall', volume: 0.3, limit: 3 } as const;

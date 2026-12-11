@@ -9,7 +9,7 @@ import {
   type BattleState,
 } from '../../model/battle-state';
 import { MONSTER_ATTACK_ANIMATION_MS, MONSTER_HURT_ANIMATION_MS } from '../../model/spawning/wave-spawner';
-import { PYRAMID_BOSS_IMPACT_SPRITE } from '../../model/boss-runtime/pyramid-attacks';
+import { stageRegistry } from '../../stages/registry';
 import type { BattleSpriteBatches } from '../battle-sprite-batches';
 import type { BattleHitFeedback, MonsterImpactPose } from '../hit-feedback/battle-hit-feedback';
 import { monsterFlashUniform } from '../hit-feedback/battle-hit-sparks';
@@ -279,7 +279,7 @@ export class BattleMonsterVisuals {
   async prepareMonsters(state: BattleState): Promise<void> {
     const monsters = state.storyActor ? [...state.monsters, state.storyActor] : state.monsters;
     const sprites = new Set(monsters.map((monster) => monster.sprite));
-    if (state.wave.stageId === 'pyramid') sprites.add(PYRAMID_BOSS_IMPACT_SPRITE);
+    for (const sprite of stageRegistry.resolve(state.wave.stageId)?.bossEffectSprites ?? []) sprites.add(sprite);
     await Promise.allSettled([...sprites].map((sprite) => this.ensureMonsterAsset(sprite)));
   }
 

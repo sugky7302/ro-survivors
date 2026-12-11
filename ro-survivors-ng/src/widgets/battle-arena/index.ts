@@ -94,7 +94,7 @@ export {
 export { RUN_ITEM_SPECS } from './model/battle-tables';
 export { BossAttackController } from './model/boss-runtime/controller';
 export { bossAttackLabelKey } from './model/boss-runtime/label';
-export { PYRAMID_BOSS_IMPACT_SPRITE } from './model/boss-runtime/pyramid-attacks';
+export { PYRAMID_BOSS_IMPACT_SPRITE } from './stages/pyramid/attacks';
 export { formatAttackSpeedTotal } from './model/combat/attack-speed';
 export {
   computeMonsterDamageToPlayer,

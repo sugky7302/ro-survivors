@@ -1,3 +1,4 @@
+import { stageRegistry } from '../../stages/registry';
 import { MonsterTier } from '@entities/monster';
 import { stageJobRank } from '@entities/stage';
 import { toEndlessSummary } from '../endless-tower';
@@ -24,7 +25,7 @@ export function checkVictoryCondition(this: BattleFinish, dtMs: number): void {
   if (this.victoryGraceMs === null && allBossesSpawned && this.waveState.script.bosses.length > 0 && !anyBossAlive) {
     this.victoryGraceMs = VICTORY_LOOT_GRACE_SEC * 1000;
     this.lootUntilMs = Math.round(this.elapsedMs + VICTORY_LOOT_GRACE_SEC * 1000);
-    if (this.waveState.script.stageId === 'pyramid') {
+    if (stageRegistry.resolve(this.waveState.script.stageId)?.expedition?.clearMobsOnVictory) {
       // 原作 clearMobs 直接清場，不計擊殺或掉落。
       for (const monster of this.monsters) {
         if (monster.dead || monster.tier !== MonsterTier.Normal) continue;

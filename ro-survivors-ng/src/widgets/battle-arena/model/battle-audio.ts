@@ -36,8 +36,6 @@ export function criticalHitSoundUrls(manifest: AssetManifest | null | undefined)
 export const STAGE_BGM_MAP: Readonly<Record<string, BgmId>> = {
   prontera: 'field',
   louyang: 'louyang',
-  goblin_camp: 'geffen',
-  goblin_throne: 'geffen',
   prt_castle: 'prontera',
   endless: 'endless',
   mvp_arena: 'endless',

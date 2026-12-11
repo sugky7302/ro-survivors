@@ -1,4 +1,4 @@
-import type { Impact } from './cast';
+import type { Impact } from '../../model/boss-runtime/cast';
 
 export const PYRAMID_BOSS_IMPACT_SPRITE = 'fx_pyramid_blackbubble';
 

@@ -1,3 +1,4 @@
+import { stageRegistry } from '../../stages/registry';
 import { resumeEndlessAfterPick } from '../endless-tower';
 import { PICKER_SHIELD_SEC } from '../battle-constants';
 import { BattlePhase, BattlePickerChoiceKind, type BattlePickerChoice, type BattleState } from '../battle-state';
@@ -341,7 +342,8 @@ export function chooseSkillDeity(this: BattlePickerActions, skillId: string): Ba
 
 /** 金字塔選完神祇後先處理尚未選完的一般升級。 */
 export function finishSkillDeityPicker(this: BattlePickerActions): void {
-  if (this.waveState.script.stageId === 'pyramid' && !this.isBankMode() && this.pendingLevelUps > 0) {
+  const expedition = stageRegistry.resolve(this.waveState.script.stageId)?.expedition;
+  if (expedition?.continueLevelPickerAfterDeity && !this.isBankMode() && this.pendingLevelUps > 0) {
     this.openLevelPicker('level');
     this.resolveAutomaticPicker();
   } else {

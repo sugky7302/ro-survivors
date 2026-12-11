@@ -65,7 +65,7 @@ import {
   capturePyramidModifiers,
   restorePyramidModifiers,
   pyramidLootProtected,
-} from './battle-pyramid-state';
+} from '../../stages/pyramid/combat-snapshot';
 import { getBuffSnapshot, addOrRefreshBuff, tickBuffs } from './battle-buffs';
 import {
   updatePlayerMovement,

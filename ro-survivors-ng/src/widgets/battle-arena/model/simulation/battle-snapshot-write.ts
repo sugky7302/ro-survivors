@@ -1,3 +1,4 @@
+import { stageRegistry } from '../../stages/registry';
 import type { RuntimeProjectile } from './battle-runtime-state';
 import { getSkillProgram } from '@entities/skill';
 import { SECOND_JOB_SKILLS } from '@entities/skill';
@@ -52,7 +53,7 @@ export function toSnapshot(this: BattleSnapshotWrite, savedAt = Date.now()): Run
     dmgMax.set(skillId, entry.maxHit);
   }
 
-  const pyramid = this.waveState.script.stageId === 'pyramid';
+  const pyramid = stageRegistry.resolve(this.waveState.script.stageId)?.expedition?.nativeCombatSnapshot === true;
   const activeBosses = this.monsters.filter((m) => !m.dead && (m.tier === MonsterTier.Mini || m.tier === MonsterTier.Mvp));
   const bosses = activeBosses.map((m) => {
     const moonBell = this.bossAttacks.snapshotBell(m, (guardian) => activeBosses.indexOf(guardian));

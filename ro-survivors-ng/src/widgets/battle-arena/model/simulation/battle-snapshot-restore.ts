@@ -15,7 +15,7 @@ import { connectedWalkablePoints, nearestWalkablePoint } from '../nearest-walkab
 import { createBattlePet } from '../player/battle-pet';
 import { createBattleReplayRng, createMulberry32 } from '../deterministic-rng';
 import { bossDirectorSnapshotSchema } from '../boss-runtime/boss-tree-snapshot';
-import { THRONE_FINAL_AT_MS } from '../boss-runtime/goblin-throne';
+import { stageRegistry } from '../../stages/registry';
 import { expRequiredForLevel } from '../battle-constants';
 import {
   BattlePickerChoiceKind,
@@ -57,7 +57,8 @@ type BattleSnapshotRestore = Pick<BattleSimulationContext,
 export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV1, config: BattleInitConfig): BattleState {
   const restored = restoreRunSnapshot(snapshot);
   const snap = restored.snapshot;
-  const pyramid = snap.stage === 'pyramid';
+  const stage = stageRegistry.resolve(snap.stage);
+  const pyramid = stage?.expedition?.nativeCombatSnapshot === true;
   const directorState = bossDirectorSnapshotSchema.safeParse(snap.bossTreeState);
   const bossDirector = directorState.success && Math.abs(directorState.data.elapsedMs - snap.time * 1000) < 0.501
     ? directorState.data : undefined;
@@ -166,7 +167,8 @@ export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV
   }
   this.waveState.waveIndex = findCurrentWave(this.waveState.script, snap.time).index;
   const savedMvpUntil = snap.mvpUntil ?? null;
-  this.waveState.mvpEnrageAtSec = snap.stage === 'goblin_throne' && (savedMvpUntil ?? 0) < THRONE_FINAL_AT_MS / 1000
+  const deferredMvpClock = stage?.encounter?.deferredMvpClock;
+  this.waveState.mvpEnrageAtSec = deferredMvpClock && (savedMvpUntil ?? 0) < deferredMvpClock.earliestDeadlineSec
     ? null : savedMvpUntil;
   if (this.waveState.festivalRare?.position) this.waveState.mvpEnrageAtSec = null;
   if (typeof snap.lootUntil === 'number' && Number.isFinite(snap.lootUntil)) {
@@ -364,7 +366,7 @@ export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV
       this.config.isStory || this.endless ? undefined : this.waveState.script.stageId, Boolean(this.endless));
     this.bossAttacks.resumeBell(boss, snap.bosses[index]?.['moonBell'], this.elapsedMs, restoredBosses,
       Boolean(this.endless));
-    if (snap.stage === 'goblin_throne') this.bossAttacks.resumeThrone(boss, snap.bosses[index]?.['goblinThrone']);
+    if (deferredMvpClock) this.bossAttacks.resumeThrone(boss, snap.bosses[index]?.['goblinThrone']);
     if (!this.bossAttacks.hasTree(boss)) {
       this.bossAttacks.resumeGeffen(boss, snap.bosses[index]?.['geffenEncounter'], this.elapsedMs,
         (id, point, quiet) => this.spawnEncounterMinion(id, point, quiet));

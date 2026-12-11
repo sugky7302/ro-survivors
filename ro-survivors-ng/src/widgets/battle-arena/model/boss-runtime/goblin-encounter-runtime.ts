@@ -8,7 +8,7 @@ import {
 } from './goblin-attacks';
 import { furyDurationMs, furyRadius } from './goblin-encounter-atoms';
 import type { GoblinCue, GoblinJob } from './goblin-encounter-queue';
-import { THRONE_CENTER, THRONE_RADIUS, throneVolleyAreas } from './goblin-throne';
+import { THRONE_CENTER, THRONE_RADIUS, throneVolleyAreas } from '../../stages/goblin_throne/encounter';
 
 const turn = Math.PI * 2;
 const hammer = { sound: 'hammerfall', volume: 0.3, limit: 3 } as const;
