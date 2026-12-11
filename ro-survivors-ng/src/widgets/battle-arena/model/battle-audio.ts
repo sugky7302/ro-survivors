@@ -6,6 +6,7 @@
  */
 
 import { getStageById } from '@entities/stage';
+import { stageRegistry } from '../stages/registry';
 import type { BgmId } from '@shared/lib/audio';
 import { resolveManifestSoundUrl, type AssetManifest } from '@shared/lib/assets';
 
@@ -34,9 +35,6 @@ export function criticalHitSoundUrls(manifest: AssetManifest | null | undefined)
 /** 原作各關卡對應 BGM ID（對應 `assets/bgm/<id>.mp3`）。 */
 export const STAGE_BGM_MAP: Readonly<Record<string, BgmId>> = {
   prontera: 'field',
-  sewer: 'sewer',
-  sunken: 'sunken',
-  sunken_story: 'sunken',
   byalan: 'byalan',
   payon: 'payon',
   payon_cave: 'payon_cave',
@@ -52,6 +50,7 @@ export const STAGE_BGM_MAP: Readonly<Record<string, BgmId>> = {
 /** 取得關卡預設戰鬥背景音樂。 */
 export function stageBgmId(stageId: string): BgmId {
   return getStageById(stageId, true)?.bgm
+    ?? stageRegistry.resolve(stageId)?.bgm
     ?? (Object.hasOwn(STAGE_BGM_MAP, stageId) ? STAGE_BGM_MAP[stageId] : 'field');
 }
 

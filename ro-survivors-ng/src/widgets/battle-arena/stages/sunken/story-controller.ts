@@ -1,9 +1,7 @@
-import { buildStoryObjective } from './story-quest.rules';
-import { StoryController, type StoryCommand, type StoryMap } from './story-runtime';
-import {
-  distance, LOCK_CELLS, LOCK_CHARGE_MS, LOCK_RADIUS, SCENES, storyPoint, SUNKEN_CELLS,
-  type StoryPoint,
-} from './story-data';
+import { buildStoryObjective } from '../../model/story/story-quest.rules';
+import { StoryController, type StoryCommand, type StoryMap } from '../../model/story/story-runtime';
+import { distance, storyPoint, type StoryPoint } from '../../model/story/story-data';
+import { LOCK_CELLS, LOCK_CHARGE_MS, LOCK_RADIUS, SCENES, SUNKEN_CELLS, SUNKEN_QUEST_KEYS } from './story-data';
 
 /** 沉船腳本定義的對話段落。 */
 type Scene = keyof typeof SCENES;
@@ -42,7 +40,7 @@ export class SunkenStoryController extends StoryController {
     const targets = this.targets();
     const nearest = [...targets].sort((a, b) => distance(player, a) - distance(player, b))[0];
     return {
-      ...buildStoryObjective(this.phase, this.activated.size, 90_000, this.chargeMs, LOCK_CHARGE_MS),
+      ...buildStoryObjective(SUNKEN_QUEST_KEYS[this.phase], this.activated.size, 90_000, this.chargeMs, LOCK_CHARGE_MS),
       target: nearest,
     };
   }

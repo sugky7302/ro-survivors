@@ -1,9 +1,10 @@
 import type { Camera, Scene } from 'three';
 import type { CharacterLook } from '@entities/character';
 import type { RunSnapshotV1 } from '@entities/run-session';
+import type { BgmId } from '@shared/lib/audio';
 import type { AssetManifest, PaperdollEquipmentLook } from '@shared/lib/assets';
 import type { BattlePlayerAppearance } from '../lib/actors/battle-player-visuals';
-import type { BattleEvent, BattleMonsterState, BattleState } from '../model/battle-state';
+import type { BattleEvent, BattleMapBounds, BattleMonsterState, BattleState } from '../model/battle-state';
 import type { StoryFrame } from '../model/story/story-frame';
 import type { StoryController, StoryMap } from '../model/story/story-runtime';
 
@@ -58,13 +59,50 @@ export interface StageSnapshotHooks {
   restoreStory(story: StoryController, snapshot: RunSnapshotV1, state: BattleState): void;
 }
 
+/** 以地圖格座標定義劇情的小地圖區域。 */
+export interface StageMinimapArea {
+  readonly name: string;
+  readonly x0: number;
+  readonly y0: number;
+  readonly x1: number;
+  readonly y1: number;
+}
+
+/** 同一步已登場的怪物位置及共用亂數。位置規則只需讀取這些資料。 */
+export interface StageBossSpawnHost {
+  readonly monsters: readonly {
+    readonly dead: boolean;
+    readonly x: number;
+    readonly y: number;
+    readonly def: { readonly group?: string };
+  }[];
+  readonly rng: () => number;
+}
+
+/** 依目前生成時機提供關卡專屬的首領位置。回傳 undefined 時使用共用生成點。 */
+export interface StageSpawningHooks {
+  /** 使用同一步的 RNG 與已登場實體，避免改變後續生成順序。 */
+  chooseBossSpawnPoint?(
+    bossId: string,
+    script: { readonly stageRampRules?: boolean },
+    host: StageBossSpawnHost,
+    bounds: Pick<BattleMapBounds, 'width' | 'height' | 'isWalkable'>,
+  ): { readonly x: number; readonly y: number } | undefined;
+}
+
 /** 關卡可以提供劇情、遭遇、專屬視覺及舊快照復原。缺少能力時採共用流程。 */
 export interface StageModule {
   readonly id: string;
   readonly aliases?: readonly string[];
+  readonly bgm?: BgmId;
+  readonly spawning?: StageSpawningHooks;
   readonly story?: {
+    /** 同一模組也支援一般戰鬥時，指定唯一的劇情入口 ID。 */
+    readonly entryId?: string;
     readonly mapId: string;
     readonly completionBossId?: string;
+    readonly bossHp?: Readonly<Partial<Record<string, number>>>;
+    readonly minimapAreas?: readonly StageMinimapArea[];
     /** 地圖與碰撞載入完成後建立新局控制器。 */
     create(map: StoryMap, walkable: (x: number, y: number) => boolean): StoryController;
   };

@@ -23,3 +23,10 @@ export const CASTLE_SCENES = {
     ['battle.story.haruX96753e', 'battle.story.weReComingTooThisTimeIWonTRushAheadMuch'],
   ],
 } as const;
+
+/** 城堡任務沿用現有的翻譯鍵。 */
+export const CASTLE_QUEST_KEYS = {
+  defend: 'Aguanta el asalto orco junto al rey: {time}',
+  orc: 'Vence a {mvp}',
+  finished: 'Historia superada',
+} as const;

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { SunkenStoryController } from './story-controller';
-import type { StoryController, StoryCommand, StoryMap } from './story-runtime';
-import { LOCK_CELLS, storyPoint, SUNKEN_CELLS } from './story-data';
+import type { StoryController, StoryCommand, StoryMap } from '../../model/story/story-runtime';
+import { storyPoint } from '../../model/story/story-data';
+import { LOCK_CELLS, SUNKEN_CELLS } from './story-data';
 
 const map: StoryMap = {
   width: 270, height: 100, start: [69, 173],

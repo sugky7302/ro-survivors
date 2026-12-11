@@ -15,7 +15,7 @@ export type {
   PracticeConfig,
 } from './model/arena.types';
 export { createStageRegistry, resolveStageStory, stageRegistry, type StageRegistry } from './stages/registry';
-export type { StageModule, StageSnapshotHooks } from './stages/stage-module';
+export type { StageMinimapArea, StageModule, StageSnapshotHooks } from './stages/stage-module';
 
 // 正式頁及場景使用的戰場核心入口。
 export {
@@ -138,9 +138,7 @@ export {
 export type { StoryActorPose, StoryCamera, StoryFrame } from './model/story/story-frame';
 export type { StoryCommand, StoryController, StoryMap } from './model/story/story-runtime';
 export {
-  LOCK_CELLS,
   storyPoint,
-  SUNKEN_CELLS,
 } from './model/story/story-data';
 export { withBossHp } from './model/testing/snapshot-fixture';
 

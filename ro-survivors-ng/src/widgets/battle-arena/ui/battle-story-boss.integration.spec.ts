@@ -6,8 +6,9 @@ import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 import type { BattleEvent, BattleState } from '../model/battle-state';
 import { createBattleSimulator } from '../model/simulation/battle-simulator';
 import type { StoryCommand, StoryMap } from '../model/story/story-runtime';
-import { SunkenStoryController } from '../model/story/story-controller';
-import { LOCK_CELLS, storyPoint, SUNKEN_CELLS } from '../model/story/story-data';
+import { resolveStageStory } from '../stages/registry';
+import { storyPoint } from '../model/story/story-data';
+import { LOCK_CELLS, SUNKEN_CELLS } from '../stages/sunken/story-data';
 import { BattleArenaSession } from './battle-arena-session';
 
 const map: StoryMap = {
@@ -20,7 +21,7 @@ const map: StoryMap = {
 
 describe('沉船故事的頭目出場與對話', () => {
   it('Ghostring 與 Drake 在最後一行對話後生成，等戰鬥時間到才出招', () => {
-    const story = new SunkenStoryController(map, () => true);
+    const story = resolveStageStory('sunken_story')!.create(map, () => true);
     const simulator = createBattleSimulator();
     const character = createCharacter(
       { name: 'Story test', job: 'swordsman', slot: 0, look: DEFAULT_CHARACTER_LOOK, stats: initialStats() },

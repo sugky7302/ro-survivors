@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { createStageRegistry, stageRegistry, type StageModule } from '../index';
+import { createStageRegistry, resolveStageStory, stageRegistry, type StageModule } from '../index';
 
 describe('戰場公開入口', () => {
   it('以正式 ID 載入城堡。素材地圖與未遷移關卡交給共用規則', () => {
@@ -8,6 +8,14 @@ describe('戰場公開入口', () => {
     expect(stageRegistry.resolve('prt_throne')).toBeUndefined();
     expect(stageRegistry.resolve('prontera')).toBeUndefined();
     expect(stageRegistry.resolve('unknown')).toBeUndefined();
+  });
+
+  it('沉船共用模組，但只有劇情入口掛上任務和固定首領血量', () => {
+    expect(stageRegistry.resolve('sunken_story')).toBe(stageRegistry.resolve('sunken'));
+    expect(resolveStageStory('sunken')).toBeUndefined();
+    expect(resolveStageStory('sunken_story')).toMatchObject({
+      mapId: 'sunken', bossHp: { ghostring: 1700, drake: 8000 },
+    });
   });
 
   it('從正式 ID 或別名找到同一模組。地圖 ID 不會自動成為別名', () => {

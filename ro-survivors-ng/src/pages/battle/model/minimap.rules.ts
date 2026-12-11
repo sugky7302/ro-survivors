@@ -1,20 +1,4 @@
-/** 小地圖換算與區域（原作 main-B5fPZH1M.js `lR` 與 soul_linker 的 `areas`）。 */
-
-export interface MinimapArea {
-  readonly name: string;
-  readonly x0: number;
-  readonly y0: number;
-  readonly x1: number;
-  readonly y1: number;
-}
-
-/** 原作 sunken_story 的區域（soul_linker-JI7_ZzFw.js @2692267 的 `areas`）。
- *  座標為格單位（`l=x/dt*2`、`c=y/dt*2`，dt=世界格）。 */
-export const SUNKEN_STORY_AREAS: readonly MinimapArea[] = [
-  { name: 'Barco hundido 1F', x0: 0, y0: 0, x1: 200, y1: 200 },
-  { name: 'Barco hundido 2F', x0: 200, y0: 0, x1: 400, y1: 200 },
-  { name: 'Isla del barco hundido', x0: 400, y0: 0, x1: 540, y1: 140 },
-];
+import type { StageMinimapArea } from '@widgets/battle-arena';
 
 /** 世界座標 → 小地圖格座標（未取整數，原作 `l=n.x/dt*2, c=n.y/dt*2`）。 */
 export function minimapGridCoord(
@@ -26,7 +10,7 @@ export function minimapGridCoord(
 }
 
 /** 找出所在區域（原作 `mapAreas.find(F=>l>=F.x0&&l<F.x1&&c>=F.y0&&c<F.y1)`）。 */
-export function minimapFindArea(l: number, c: number, areas: readonly MinimapArea[]): MinimapArea | undefined {
+export function minimapFindArea(l: number, c: number, areas: readonly StageMinimapArea[]): StageMinimapArea | undefined {
   return areas.find((area) => l >= area.x0 && l < area.x1 && c >= area.y0 && c < area.y1);
 }
 

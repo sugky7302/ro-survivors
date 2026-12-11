@@ -23,6 +23,7 @@ import {
   hasAutoChestChoice,
   pickerChoiceFlags,
   SKILL_DEITY_RULE,
+  resolveStageStory,
   type StoryController,
 } from '@widgets/battle-arena';
 import { readProgressValue } from '@entities/save-game';
@@ -97,7 +98,7 @@ import { buildGearEffectBadges } from '../model/gear-effects/gear-effect-hud';
 import { buildPlayerStatusHud } from '../model/player-status-hud';
 import { buildChestSlots } from '../model/progression/chest-slots.rules';
 import { buildPickerSkillSlots, pickerProgressLevel, resolvePickerCardIcon } from '../model/progression/picker-view.rules';
-import { minimapGridCoord, minimapFindArea, minimapAreaCoord, SUNKEN_STORY_AREAS } from '../model/minimap.rules';
+import { minimapGridCoord, minimapFindArea, minimapAreaCoord } from '../model/minimap.rules';
 import type { BattleScene } from '@widgets/battle-arena';
 import { loadBattlePaperdollAppearance } from '@widgets/battle-arena';
 import { nextBattleSpeed, readCompactDrops, writeCompactDrops, type BattleShortcutToggle } from '../model/battle-shortcuts';
@@ -1287,8 +1288,8 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       .filter((pickup) => pickup.kind === BattlePickupKind.Chest)
       .map((pickup) => ({ x: pickup.x, y: pickup.y }));
     const { l, c } = minimapGridCoord(state.player.x, state.player.y, CELL_SIZE);
-    // 原作 mapAreas：sunken_story 依所在區域給相對座標與區域名稱；其餘用整張地圖。
-    const area = this.stageId === 'sunken_story' ? minimapFindArea(l, c, SUNKEN_STORY_AREAS) : undefined;
+    const areas = resolveStageStory(this.stageId)?.minimapAreas;
+    const area = areas && minimapFindArea(l, c, areas);
     const coord = minimapAreaCoord(l, c, area ?? { x0: 0, y1: (bounds.height * 2) / CELL_SIZE });
     return {
       width: bounds.width,

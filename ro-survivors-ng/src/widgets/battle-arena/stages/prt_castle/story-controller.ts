@@ -6,7 +6,7 @@ import type { StoryFrame } from '../../model/story/story-frame';
 import { buildStoryObjective } from '../../model/story/story-quest.rules';
 import { StoryController, type StoryCommand, type StoryMap } from '../../model/story/story-runtime';
 import { CastleEliteFight } from './castle-elite-fight';
-import { CASTLE_OUTSIDE, CASTLE_SCENES } from './story-data';
+import { CASTLE_OUTSIDE, CASTLE_QUEST_KEYS, CASTLE_SCENES } from './story-data';
 
 /** 依序表示婚禮、防守首領前及結尾的對話段落。 */
 type Scene = keyof typeof CASTLE_SCENES;
@@ -71,7 +71,7 @@ export class CastleStoryController extends StoryController {
 
   /** 投影城堡防守倒數或首領目標。 */
   override objective() {
-    return { ...buildStoryObjective(this.phase, 0, this.remainingMs, 0, 0), target: undefined };
+    return { ...buildStoryObjective(CASTLE_QUEST_KEYS[this.phase], 0, this.remainingMs, 0, 0), target: undefined };
   }
 
   /** 王城靠對話和定時指令推進，沒有區域機關。 */

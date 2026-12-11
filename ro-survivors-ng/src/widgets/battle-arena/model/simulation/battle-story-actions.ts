@@ -1,6 +1,5 @@
 import { MonsterTier } from '@entities/monster';
-import { stageRegistry } from '../../stages/registry';
-import { STORY_BOSS_HP } from '../story/story-data';
+import { resolveStageStory, stageRegistry } from '../../stages/registry';
 import { BattlePickupKind, type BattleState } from '../battle-state';
 import { type RuntimeMonster, createRuntimeMonster, toPublicMonsterState } from '../spawning/wave-spawner';
 import type { BattleSimulationContext } from './battle-simulation-context';
@@ -35,7 +34,7 @@ export function spawnStoryBoss(this: BattleStoryActions, id: string, x: number, 
   const useStoryCue = stageRegistry.resolve(script.stageId)?.encounter?.useStoryBossCue;
   if (boss && useStoryCue?.(this, toPublicMonsterState(boss))) return this.getState();
   if (boss && (boss.tier === MonsterTier.Mini || boss.tier === MonsterTier.Mvp)) {
-    const health = STORY_BOSS_HP[id];
+    const health = resolveStageStory(script.stageId)?.bossHp?.[id];
     if (health) boss.maxHp = boss.hp = health;
     this.addMonster(boss);
     this.events.push({ type: 'boss_announce', defId: id, tier: boss.tier, x, y });

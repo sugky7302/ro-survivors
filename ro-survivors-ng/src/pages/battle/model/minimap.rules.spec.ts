@@ -1,10 +1,12 @@
+import { resolveStageStory } from '@widgets/battle-arena';
 import { describe, expect, it } from 'vitest';
 import {
-  SUNKEN_STORY_AREAS,
   minimapAreaCoord,
   minimapFindArea,
   minimapGridCoord,
 } from './minimap.rules';
+
+const areas = resolveStageStory('sunken_story')!.minimapAreas!;
 
 describe('minimap 換算與區域', () => {
   it('世界座標換算成未取整數的格座標（中心與邊角）', () => {
@@ -21,11 +23,11 @@ describe('minimap 換算與區域', () => {
   });
 
   it('找出所在區域（區域內、區域邊界、區域外）', () => {
-    expect(minimapFindArea(100, 100, SUNKEN_STORY_AREAS)?.name).toBe('Barco hundido 1F');
-    expect(minimapFindArea(300, 100, SUNKEN_STORY_AREAS)?.name).toBe('Barco hundido 2F');
+    expect(minimapFindArea(100, 100, areas)?.name).toBe('Barco hundido 1F');
+    expect(minimapFindArea(300, 100, areas)?.name).toBe('Barco hundido 2F');
     // 邊界 x1 為開區間，l=200 屬於第二區
-    expect(minimapFindArea(200, 100, SUNKEN_STORY_AREAS)?.name).toBe('Barco hundido 2F');
+    expect(minimapFindArea(200, 100, areas)?.name).toBe('Barco hundido 2F');
     // 區域外（y1=140 以上）
-    expect(minimapFindArea(450, 160, SUNKEN_STORY_AREAS)).toBeUndefined();
+    expect(minimapFindArea(450, 160, areas)).toBeUndefined();
   });
 });

@@ -18,7 +18,7 @@ import {
   type StageWaveDefinition,
 } from '@entities/stage';
 
-import { resolveStageStory } from '../../stages/registry';
+import { resolveStageStory, stageRegistry } from '../../stages/registry';
 import { THRONE_CENTER, THRONE_PERCH, THRONE_RADIUS } from '../boss-runtime/goblin-throne';
 import { FESTIVAL_RARE_BOSS, festivalRitualEvents, type FestivalRare } from './festival-rare';
 import { connectedWalkablePoints, hasWalkableLine, nearestWalkablePoint, sweepGroundMotion } from '../nearest-walkable';
@@ -800,21 +800,6 @@ function scheduleMvpClear(state: WaveSpawnerState, host: SpawnTickHost): void {
   }
 }
 
-/** 同組頭目到場後，嘗試在第一隻塔羅附近的可走點生成。 */
-function sewerSiblingSpawn(
-  defId: string, host: SpawnTickHost, bounds: BattleMapBounds,
-): { x: number; y: number } | undefined {
-  if (getMonster(defId)?.group !== 'tarou') return undefined;
-  const sibling = host.monsters.find((monster) => !monster.dead && monster.def.group === 'tarou');
-  if (!sibling) return undefined;
-  const angle = host.rng() * Math.PI * 2;
-  const x = Math.max(0, Math.min(bounds.width, sibling.x + Math.cos(angle) * 90));
-  const y = Math.max(0, Math.min(bounds.height, sibling.y + Math.sin(angle) * 90));
-  if (!bounds.isWalkable) return { x, y };
-  const point = nearestWalkablePoint(bounds.isWalkable, bounds.width, bounds.height, x, y);
-  return bounds.isWalkable(point.x, point.y) ? point : undefined;
-}
-
 /** 推進單步波次生成、頭目排程、精英、獸潮、MVP 狂暴與 Tier 3 修飾詞（對齊 `Co.spawn`） */
 export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): void {
   const { script } = state;
@@ -848,10 +833,11 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
   const nextBoss = host.isStory ? undefined : script.bosses[state.nextBossIndex];
   if (nextBoss && elapsedSec >= nextBoss.t) {
     const throneKing = script.stageId === 'goblin_throne' && nextBoss.id === 'goblin_king_t';
-    const sibling = script.stageRampRules && script.stageId === 'sewer'
-      ? sewerSiblingSpawn(nextBoss.id, host, spawnBounds) : undefined;
+    const stagePoint = stageRegistry.resolve(script.stageId)?.spawning?.chooseBossSpawnPoint?.(
+      nextBoss.id, script, host, spawnBounds,
+    );
     let pt = throneKing ? THRONE_PERCH
-      : sibling ?? pickSpawnPoint(host.playerX, host.playerY, spawnBounds, 380, 520, rng);
+      : stagePoint ?? pickSpawnPoint(host.playerX, host.playerY, spawnBounds, 380, 520, rng);
     if (state.connectedSpawnable && !state.connectedSpawnable(pt.x, pt.y)) {
       pt = nearestWalkablePoint(state.connectedSpawnable, width, height, pt.x, pt.y) ?? { x: host.playerX, y: host.playerY };
     }
