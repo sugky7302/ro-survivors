@@ -125,7 +125,7 @@ async function castle(cdp, shot) {
   const pose = (magnitude) => cdp.evaluate((magnitude) => {
     const page = window.ng?.getComponent(document.querySelector('app-battle'));
     const frame = page?.story?.frame;
-    const view = page?.scene?.castleView;
+    const view = page?.scene?.stageView;
     if (!frame?.camera || !view || page.scene.shakeMagnitude !== magnitude) return null;
     const cam = page.scene.world.cameraRef;
     const actorIds = frame.actors.filter((actor) => {

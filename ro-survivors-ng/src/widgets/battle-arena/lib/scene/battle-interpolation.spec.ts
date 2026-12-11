@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { BattleState } from '../../model/battle-state';
-import type { CastleSceneFrame } from '../../model/story/castle-elite-fight';
-import { BattleInterpolation, interpolateCastle } from './battle-interpolation';
+import type { StoryFrame } from '../../model/story/story-frame';
+import { BattleInterpolation, interpolateStoryFrame } from './battle-interpolation';
 
 function sample(x: number): BattleState {
   return {
@@ -74,15 +74,15 @@ describe('戰鬥呈現的步間插值', () => {
   });
 
   it('平滑移動劇情鏡頭目標，遇到剪接時直接切換', () => {
-    const frame = (x: number): CastleSceneFrame => ({
+    const frame = (x: number): StoryFrame => ({
       actors: [{ id: 'hero', kind: 'paladin', x, y: 3, facingX: 1, facingY: 0, action: 'attack', actionMs: x }],
       camera: { target: { x, y: 10 }, eye: { x, y: 80 }, height: 48, fov: 38 },
       player: { x, y: 0 },
     });
-    const middle = interpolateCastle(frame(20), frame(40), 0.5);
+    const middle = interpolateStoryFrame(frame(20), frame(40), 0.5);
     expect(middle?.camera?.target.x).toBe(30);
     expect(middle?.player?.x).toBe(30);
     expect(middle?.actors[0]?.actionMs).toBe(30);
-    expect(interpolateCastle(frame(20), frame(400), 0.5)?.camera?.target.x).toBe(400);
+    expect(interpolateStoryFrame(frame(20), frame(400), 0.5)?.camera?.target.x).toBe(400);
   });
 });

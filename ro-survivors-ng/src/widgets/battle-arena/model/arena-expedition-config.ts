@@ -4,7 +4,7 @@ import type { WalkGrid } from '@shared/lib/walk-grid';
 
 import type { BattleInitConfig, BattleMapBounds } from './battle-state';
 import { createBattleReplayRng } from './deterministic-rng';
-import type { StoryController } from './story/story-controller';
+import type { StoryController } from './story/story-runtime';
 
 /** 依新局、續玩或重播選用規則。缺省的舊旗標保持舊行為。 */
 export function arenaVersionRules(replay?: LocalTowerReplay, snapshot?: RunSnapshotV1) {

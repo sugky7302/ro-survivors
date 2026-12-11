@@ -1,8 +1,8 @@
 // 原作對話及任務鍵取自 build/soul_linker-JI7_ZzFw.js。
 // 船艙位置參考 my-ro-survivors 的 story-data.ts，傳送點直接使用原作 map.json。
-export const STORY_MAPS = { sunken_story: 'sunken', prt_castle: 'prt_throne' } as const;
-export type StoryId = keyof typeof STORY_MAPS;
+/** 戰場世界座標。 */
 export type StoryPoint = { readonly x: number; readonly y: number };
+/** 地圖格座標，可使用半格。 */
 export type Cell = readonly [number, number];
 
 export const SUNKEN_CELLS = {
@@ -14,11 +14,11 @@ export const SUNKEN_CELLS = {
   drake: [302, 45],
 } as const;
 export const LOCK_CELLS = [[249, 58], [354, 58], [243, 154]] as const;
-export const CASTLE_OUTSIDE = [248, 92] as const;
 export const STORY_BOSS_HP: Readonly<Record<string, number>> = { ghostring: 1700, drake: 8000 };
 export const LOCK_RADIUS = 1.8 * 32;
 export const LOCK_CHARGE_MS = 1500;
 
+/** 保存對話的講者與文字翻譯鍵。 */
 type Line = readonly [speaker: string, text: string];
 
 export const SCENES = {
@@ -63,22 +63,6 @@ export const SCENES = {
     ['battle.story.lain', 'battle.story.haruAreYouOkay'],
     ['battle.story.haruX96753e', 'battle.story.iAmNowIVeBeenLockedDownHereForDaysIThoughtNoOneWouldCom'],
     ['battle.story.lain', 'battle.story.thankYouReallyWeOweYouBigTime'],
-  ],
-  castleIntro: [
-    ['battle.story.haruX96753e', 'battle.story.seeThatLainInvitedByTheKingHimselfAfterTheShipBusinessW'],
-    ['battle.story.lain', 'battle.story.famousForWalkingIntoAPirateSCabinOnYourOwnBehaveTodayIt'],
-    ['battle.story.guard', 'battle.story.iKnewItThatPrinceSmelledOfOrcFromTheDoor'],
-    ['battle.story.orcHero', 'battle.story.thePrincessIsComingWithMeIfTheKingWantsHerBackLetHimCom'],
-    ['battle.story.haruX96753e', 'battle.story.thoseOrcsWillPayForThisLainCoverTheLeftDonTLetThemReach'],
-  ],
-  castleBoss: [
-    ['battle.story.highOrc', 'battle.story.threeWhelpsAndNoGrownUpToProtectThemFinishThem'],
-    ['battle.story.lain', 'battle.story.itSThePronteraEliteAndSeleneIsWithThem'],
-  ],
-  castleEnd: [
-    ['battle.story.selene', 'battle.story.theKingIsSafeWithTheChurchHealersButThePrincessIsStillI'],
-    ['battle.story.selene', 'battle.story.theOrcsDidnTComeOutOfNowhereTheirTribesHideInTheFieldsO'],
-    ['battle.story.haruX96753e', 'battle.story.weReComingTooThisTimeIWonTRushAheadMuch'],
   ],
 } satisfies Record<string, readonly Line[]>;
 

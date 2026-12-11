@@ -30,7 +30,7 @@ import {
   type BattleZoneState,
 } from '../../model/battle-state';
 import { bossAttackLabelKey } from '../../model/boss-runtime/label';
-import type { CastleCamera, CastleSceneFrame } from '../../model/story/castle-elite-fight';
+import type { StoryCamera, StoryFrame } from '../../model/story/story-frame';
 import type { BattleSceneDamageNumbers, BattleSceneDamageNumberOptions, ProjectedDamageNumber } from './battle-scene-damage-numbers';
 import { BattleHitFeedback, isDirectMonsterHit, type MonsterImpactPose } from '../hit-feedback/battle-hit-feedback';
 import { BattleHitSparks } from '../hit-feedback/battle-hit-sparks';
@@ -42,7 +42,7 @@ import { BattleBossVisuals, bossAreaGeometry, placeBossArea, showAboveTerrain, t
 import { createRodProjectileTexture } from '../skill-visuals/rod-projectile';
 import { BattlePickupVisuals } from '../pickups/battle-pickup-visuals';
 import { battleSpriteFrame } from '../battle-sprite-frame';
-import { CastleEliteFightView } from '../encounters/castle-elite-fight-view';
+import type { StageModule, StageView } from '../../stages/stage-module';
 import { MageSkillVisuals } from '../skill-visuals/mage-skill-visuals';
 import { MapTorchVisuals } from './map-torch-visuals';
 import { MonsterHpOverlay, monsterHpStyle, type MonsterHpSample } from '../actors/monster-hp-overlay';
@@ -146,7 +146,7 @@ export class BattleScene {
   private lastTime: number | null = null;
   private visualTimeMs?: number;
   private readonly reducedMotion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
-  private castleView?: CastleEliteFightView;
+  private stageView?: StageView;
   private activeThemeId: string | null = null;
   private disposed = false;
   private readonly monsterHpOverlay?: MonsterHpOverlay;
@@ -267,21 +267,22 @@ export class BattleScene {
     return this.playerVisuals.setPlayerLook(look, parts, petId, falcon);
   }
 
-  /** 按需建立劇情場景，載入完成後沿用目前外觀設定。 */
-  prepareCastleEliteFight(): void {
-    this.castleView ??= new CastleEliteFightView(
-      this.world.sceneRef,
-      this.manifest,
-      (look, parts) => loadBattlePaperdollAppearance(this.manifest, look, parts),
-      (x, y) => this.terrain?.heightAt(x, y) ?? 0,
-    );
+  /** 在首幀前建立本關卡的素材與效果層。 */
+  mountStageView(create: StageModule['view']): void {
+    if (!create || this.stageView) return;
+    this.stageView = create({
+      scene: this.world.sceneRef,
+      manifest: this.manifest,
+      loadPaperdoll: (look, parts) => loadBattlePaperdollAppearance(this.manifest, look, parts),
+      heightAt: (x, y) => this.terrain?.heightAt(x, y) ?? 0,
+    });
   }
 
   /** 依狀態與事件渲染場景。選卡時降低背景繪製頻率，仍立即呈現事件並累計化光時間。 */
   render(
     state: BattleState,
     events: readonly BattleEvent[],
-    castle?: CastleSceneFrame,
+    storyFrame?: StoryFrame,
     timing?: { readonly deltaMs: number; readonly speed: number; readonly visibleFrameMs?: number },
   ): void {
     if (this.disposed) return;
@@ -310,7 +311,7 @@ export class BattleScene {
     this.effectLayer.expire(now);
 
     this.bossVisuals.renderInkVignette(state.monsters.some((monster) => monster.bossInkVision));
-    const cinematicPlayer = castle?.player;
+    const cinematicPlayer = storyFrame?.player;
     const player = cinematicPlayer ? {
       ...state.player, ...cinematicPlayer, vx: 0, vy: 0, moving: false, attackAnimMs: 0, castAnimMs: 0,
     } : state.player;
@@ -319,7 +320,7 @@ export class BattleScene {
     // 鏡頭：依原作 world3d.setView（Vt.zoom = 0.2、PE/QH/TE/ZH 與直向螢幕補償 CG = 0.75）跟隨玩家並套用震動。
     const reducedMotion = this.reducedMotion?.matches ?? false;
     const shake = this.camera.sampleShake(events, timestamp, now, deltaMs, reducedMotion, hidden);
-    if (castle?.camera) this.camera.applyCastleCamera(castle.camera, shake);
+    if (storyFrame?.camera) this.camera.applyStoryCamera(storyFrame.camera, shake);
     else this.camera.applyBattleCamera(player.x, player.y, ground, shake.x, shake.y, frameMs / 1000);
 
     const themeId = state.endless?.themeId;
@@ -374,9 +375,8 @@ export class BattleScene {
     this.renderVending(visibleState);
     this.pickups.render(visibleState.pickups, deaths, now, reducedMotion);
     this.bossVisuals.render(visibleState, this.fxOpacity);
-    if (castle) this.prepareCastleEliteFight();
     this.renderEvents(events, visibleState, timestamp);
-    this.castleView?.render(castle?.actors ?? [], this.world.cameraRef, this.fxOpacity, dtSec * 1000);
+    this.stageView?.render(storyFrame, this.world.cameraRef, this.fxOpacity, dtSec * 1000);
     this.updateBossFlights(deltaMs, state);
     this.updateRangedSprites(dtSec * 1000);
     this.mageVisuals.update(skillVisualDt, this.fxOpacity);
@@ -463,7 +463,7 @@ export class BattleScene {
   dispose(options?: { readonly releaseContext?: boolean }): void {
     if (this.disposed) return;
     this.disposed = true;
-    this.castleView?.dispose();
+    this.stageView?.dispose();
     this.mageVisuals.dispose();
     this.mapTorches?.dispose();
     this.castBars.dispose();
@@ -734,12 +734,10 @@ export class BattleScene {
         } else if (event.strKey) {
           this.effectLayer.spawnStrEffect(event.x, event.y, event.strKey, event.radius, this.visualTimeMs ?? 0, event.terrainOverlay);
         }
+      } else if (this.stageView?.handleEvent(event)) {
+        continue;
       } else if (event.type === 'castle_str') {
-        if (!this.castleView?.addStr(event)) {
-          this.effectLayer.spawnStrEffect(event.x, event.y, event.strKey, event.radius, this.visualTimeMs ?? 0);
-        }
-      } else if (event.type === 'castle_arrow') {
-        this.castleView?.addArrow(event);
+        this.effectLayer.spawnStrEffect(event.x, event.y, event.strKey, event.radius, this.visualTimeMs ?? 0);
       } else if (event.type === 'speech') {
         this.effectLayer.spawnSpeechBubble(event.x, event.y, event.textKey, event.durationMs ?? 1600, event.fadeMs ?? 300);
       } else if (event.type === 'boss_cast') {

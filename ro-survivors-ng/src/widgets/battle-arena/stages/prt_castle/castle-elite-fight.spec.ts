@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { BattleEvent } from '../battle-state';
+import type { BattleEvent } from '../../model/battle-state';
 import { CastleEliteFight } from './castle-elite-fight';
 
 describe('城堡精銳戰演出', () => {

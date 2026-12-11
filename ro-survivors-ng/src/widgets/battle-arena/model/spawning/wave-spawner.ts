@@ -18,7 +18,7 @@ import {
   type StageWaveDefinition,
 } from '@entities/stage';
 
-import { STORY_MAPS } from '../story/story-data';
+import { resolveStageStory } from '../../stages/registry';
 import { THRONE_CENTER, THRONE_PERCH, THRONE_RADIUS } from '../boss-runtime/goblin-throne';
 import { FESTIVAL_RARE_BOSS, festivalRitualEvents, type FestivalRare } from './festival-rare';
 import { connectedWalkablePoints, hasWalkableLine, nearestWalkablePoint, sweepGroundMotion } from '../nearest-walkable';
@@ -260,7 +260,7 @@ export function resolveStageScript(
 
   // 原作 `Co`：非故事、非無盡且有多個波次時，整關怪物池取聯集，
   // 一般生成與獸潮都從聯集抽；波次池提供血量、傷害與結晶經驗基準。
-  const isStoryStage = Boolean(stage?.story) || stageId in STORY_MAPS;
+  const isStoryStage = Boolean(stage?.story) || Boolean(resolveStageStory(stageId));
   const mixPoolActive = mixPoolRules && !isStoryStage && stageId !== 'endless' && waves.length > 1;
   const mixPool = mixPoolActive
     ? [...new Set(waves.flatMap((wave) => wave.pool))]

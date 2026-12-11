@@ -49,7 +49,6 @@ interface BattleSimulationOperations extends BattleSimulator {
   openNextBankedReward(): void;
   resolveAutomaticPicker(): void;
   finishSkillDeityPicker(): void;
-  playWeddingOrcCue(orc: RuntimeMonster): void;
   rollGear(uid: string, itemId: number, quality: number, fixedQuality?: boolean): GearInstance;
   spawnCheatMonster(id: string, count: number, variant?: 'elite' | 'boss'): void;
   captureSkillAtoms(bosses: readonly RuntimeMonster[], pickups: readonly RuntimePickup[], force?: boolean): RunSnapshotV1['skillAtomState'];

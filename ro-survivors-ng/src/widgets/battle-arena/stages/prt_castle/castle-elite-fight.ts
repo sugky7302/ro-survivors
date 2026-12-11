@@ -1,7 +1,8 @@
 import { CELL_SIZE } from '@shared/lib/world-renderer';
-import type { BattleBossAreaFx, BattleEvent } from '../battle-state';
-import { createMulberry32 } from '../deterministic-rng';
-import type { StoryPoint } from './story-data';
+import type { BattleBossAreaFx, BattleEvent } from '../../model/battle-state';
+import { createMulberry32 } from '../../model/deterministic-rng';
+import type { StoryActorAction, StoryCamera, StoryFrame } from '../../model/story/story-frame';
+import type { StoryPoint } from '../../model/story/story-data';
 
 /** 城堡劇情中協助玩家的精銳角色。 */
 export const EliteRole = {
@@ -12,42 +13,24 @@ export const EliteRole = {
 } as const;
 /** 由 EliteRole 常數取得劇情角色識別碼。 */
 export type EliteRole = (typeof EliteRole)[keyof typeof EliteRole];
+/** 城堡過場所用的三種獸人素材角色。 */
 type OrcKind = 'high_orc' | 'orc_warrior' | 'orc_lady';
+/** 限定演員使用本段已預熱的素材。 */
 type ActorKind = EliteRole | OrcKind;
-type ActorAction = 'idle' | 'attack' | 'cast' | 'hurt' | 'die';
+/** 保存精銳演員目前等待確認的台詞。 */
 type Line = readonly [string, string];
 
-export interface CastleActor extends StoryPoint {
-  readonly id: string;
-  readonly kind: ActorKind;
-  readonly facingX: number;
-  readonly facingY: number;
-  readonly action: ActorAction;
-  readonly actionMs: number;
-}
-
-export interface CastleCamera {
-  readonly eye: StoryPoint;
-  readonly target: StoryPoint;
-  readonly height: number;
-  readonly fov: number;
-}
-
-export interface CastleSceneFrame {
-  readonly actors: readonly CastleActor[];
-  readonly camera?: CastleCamera;
-  readonly player?: StoryPoint;
-}
-
+/** 保存單一演員的站位、視線及動作起點。 */
 interface ActorState {
   readonly id: string;
   readonly kind: ActorKind;
   readonly point: StoryPoint;
   lookAt: StoryPoint;
-  action: ActorAction;
+  action: StoryActorAction;
   since: number;
 }
 
+/** 將一組同時發生的演出動作排入過場時鐘。 */
 interface Beat {
   readonly at: number;
   readonly run: () => void;
@@ -73,15 +56,17 @@ const SHOTS = {
   finale: [16, 26, 10, -1, 6, 40],
 } as const;
 
+/** 依過場時鐘排程精銳合擊，對話等待期間保留最後一個鏡位。 */
 export class CastleEliteFight {
   private elapsedMs = 0;
   private nextBeat = 0;
   private line: Line | undefined = ELITE_DIALOGUE.sniper;
-  private camera: CastleCamera;
+  private camera: StoryCamera;
   private readonly actors: readonly ActorState[];
   private readonly beats: readonly Beat[];
   private readonly rng = createMulberry32(0x525902);
 
+  /** 建立本場演員與演出排程，依提供的可走點查詢定位。 */
   constructor(
     private readonly player: StoryPoint,
     place: (point: StoryPoint) => StoryPoint,
@@ -105,9 +90,11 @@ export class CastleEliteFight {
     this.beats = this.createBeats(highOrc, paladin, professor, priest, sniper, guards);
   }
 
+  /** 回傳阻擋過場時鐘的對話。 */
   get dialogue(): Line | undefined { return this.line; }
 
-  get frame(): CastleSceneFrame {
+  /** 以目前的過場時間產生演員姿態和鏡頭。 */
+  get frame(): StoryFrame {
     return {
       actors: this.actors.map((actor) => {
         const elapsed = this.elapsedMs - actor.since;
@@ -123,12 +110,14 @@ export class CastleEliteFight {
     };
   }
 
+  /** 確認演員台詞，讓下一步繼續計時。 */
   advanceDialogue(): void {
     if (!this.line) return;
     this.line = undefined;
     this.tick(0);
   }
 
+  /** 消費這一步到期的演出動作，結尾完成時交回戰鬥。 */
   tick(dtMs: number): boolean {
     if (this.line) return false;
     const end = Math.min(HANDOFF_MS, this.elapsedMs + dtMs);
@@ -144,6 +133,7 @@ export class CastleEliteFight {
     return end === HANDOFF_MS;
   }
 
+  /** 按同一時間排序並保留同時 cue 的原始先後。 */
   private createBeats(
     boss: ActorState, paladin: ActorState, professor: ActorState, priest: ActorState, sniper: ActorState,
     guards: readonly ActorState[],
@@ -290,48 +280,58 @@ export class CastleEliteFight {
     return beats;
   }
 
+  /** 在過場座標建立尚未開始動作的演員。 */
   private createActor(id: string, kind: ActorKind, point: StoryPoint): ActorState {
     return { id, kind, point, action: 'idle', lookAt: this.player, since: 0 };
   }
 
-  private act(actor: ActorState, action: ActorAction, target = actor.lookAt): void {
+  /** 從目前過場時間重設演員動作及方向。 */
+  private act(actor: ActorState, action: StoryActorAction, target = actor.lookAt): void {
     actor.action = action;
     actor.since = this.elapsedMs;
     actor.lookAt = target;
   }
 
+  /** 呈現命中與斬擊特效，供下一影格消費。 */
   private hit(target: ActorState): void {
     this.act(target, 'hurt');
     this.effect(target.point, 'slash', 26);
   }
 
+  /** 以世界座標送出箭矢軌跡。 */
   private arrow(from: StoryPoint, toward: StoryPoint, durationMs: number): void {
     this.emit({ type: 'castle_arrow', ...from, targetX: toward.x, targetY: toward.y, durationMs });
   }
 
+  /** 以世界座標送出 STR 特效。 */
   private str(point: StoryPoint, strKey: string, radius: number): void {
     this.emit({ type: 'castle_str', ...point, strKey, radius });
   }
 
+  /** 交付以世界座標對齊的地面效果。 */
   private effect(point: StoryPoint, style: BattleBossAreaFx, radius: number): void {
     this.emit({ type: 'boss_area_fx', area: { kind: 'circle', ...point, radius }, style });
   }
 
+  /** 將過場音效排入與畫面相同的事件序列。 */
   private sound(sound: string, volume: number, limit?: number): void {
     this.emit({ type: 'sfx', sound, volume, limit });
   }
 
+  /** 從精銳戰中心換算場景格座標。 */
   private offset(x: number, y: number): StoryPoint {
     return { x: this.player.x + x * STORY_TILE, y: this.player.y + y * STORY_TILE };
   }
 
+  /** 切到以玩家演出位置為基準的固定鏡位。 */
   private cut(shot: keyof typeof SHOTS): void {
     const [eyeX, eyeY, height, targetX, targetY, fov] = SHOTS[shot];
     this.camera = { eye: this.offset(eyeX, eyeY), target: this.offset(targetX, targetY), height: height * CELL_SIZE, fov: fov * 1.45 };
   }
 
   // main over @529185。沿對話演員肩後看向對象。
-  private over(actor: StoryPoint, toward: StoryPoint): CastleCamera {
+  /** 由演員站位與視線算出過肩鏡位。 */
+  private over(actor: StoryPoint, toward: StoryPoint): StoryCamera {
     const dx = actor.x - toward.x;
     const dy = actor.y - toward.y;
     const length = Math.hypot(dx, dy) || 1;
@@ -346,6 +346,7 @@ export class CastleEliteFight {
     };
   }
 
+  /** 取得一組護衛的中心，供演出瞄準。 */
   private centerOf(actors: readonly ActorState[]): StoryPoint {
     if (actors.length === 0) return this.player;
     return {

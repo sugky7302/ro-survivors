@@ -8,7 +8,9 @@ import {
 } from '@shared/lib/assets';
 import { SpriteBillboard, spriteFrameRect } from '@shared/lib/world-renderer';
 import type { BattleEvent } from '../../model/battle-state';
-import type { CastleActor, EliteRole } from '../../model/story/castle-elite-fight';
+import type { StoryActorPose, StoryFrame } from '../../model/story/story-frame';
+import type { StageView } from '../stage-module';
+import type { EliteRole } from './castle-elite-fight';
 
 const LOOKS: Record<EliteRole, CharacterLook & Pick<PaperdollEquipmentLook, 'weapon' | 'shield'>> = {
   paladin: { gender: 'm', hair: 1, hairColor: 6, cloth: 0, weapon: 1101, shield: 2101 },
@@ -22,26 +24,31 @@ const STR_KEYS = [
 ];
 const HIGH_ORC_SCALE = (getMonster('high_orc')?.scale ?? 1) * 1.5;
 
+/** 演出佇列的 STR 事件。 */
 type CastleStr = Extract<BattleEvent, { type: 'castle_str' }>;
+/** 演出佇列的箭矢軌跡事件。 */
 type CastleArrow = Extract<BattleEvent, { type: 'castle_arrow' }>;
+/** 由本場景持有並釋放的箭矢網格。 */
 type ArrowMesh = THREE.Mesh<THREE.ConeGeometry, THREE.MeshBasicMaterial>;
 
+/** 演員已載入的身體、紙娃娃及裝備圖層。 */
 interface ActorAppearance {
   readonly body: SpriteAsset;
   readonly head?: SpriteAsset;
   readonly equipment?: PaperdollEquipmentAssets;
 }
 
-function actorAction(actor: CastleActor, paperdoll: boolean, equipment?: PaperdollEquipmentAssets): string {
+/** 從紙娃娃裝備取出攻擊姿勢，供精銳演員播放。 */
+function actorAction(actor: StoryActorPose, paperdoll: boolean, equipment?: PaperdollEquipmentAssets): string {
   if (!paperdoll) return actor.action;
   if (actor.action === 'attack') return selectEquipmentAttackAction(equipment);
   return actor.action === 'idle' && (equipment?.weapon || equipment?.shield) ? 'ready' : actor.action;
 }
 
 /** 城堡的演出用演員與特效。所有物件都留在渲染場景。 */
-export class CastleEliteFightView {
+export class CastleEliteFightView implements StageView {
   private readonly group = new THREE.Group();
-  private readonly appearances = new Map<CastleActor['kind'], ActorAppearance>();
+  private readonly appearances = new Map<StoryActorPose['kind'], ActorAppearance>();
   private readonly billboards = new Map<string, SpriteBillboard[]>();
   private readonly strAssets = new Map<string, StrAnimationAsset>();
   private readonly textures = new Map<HTMLImageElement, THREE.Texture>();
@@ -52,6 +59,7 @@ export class CastleEliteFightView {
   private readonly arrows: { readonly event: CastleArrow; readonly mesh: ArrowMesh; ageMs: number }[] = [];
   private disposed = false;
 
+  /** 掛載本場過場群組並開始預熱演員與 STR 素材。 */
   constructor(
     scene: THREE.Scene,
     manifest: AssetManifest,
@@ -74,7 +82,17 @@ export class CastleEliteFightView {
     }
   }
 
-  render(actors: readonly CastleActor[], camera: THREE.Camera, fxOpacity: number, dtMs: number): void {
+  /** 依場景的事件順序加入箭矢與 STR。素材未就緒時讓共用效果層接手。 */
+  handleEvent(event: BattleEvent): boolean {
+    if (event.type === 'castle_str') return this.addStr(event);
+    if (event.type !== 'castle_arrow') return false;
+    this.addArrow(event);
+    return true;
+  }
+
+  /** 更新演員及仍在播放的城堡效果。 */
+  render(frame: StoryFrame | undefined, camera: THREE.Camera, fxOpacity: number, dtMs: number): void {
+    const actors = frame?.actors ?? [];
     const ids = new Set(actors.map(({ id }) => id));
     for (const [id, layers] of this.billboards) {
       if (!ids.has(id)) this.removeActor(id, layers);
@@ -107,6 +125,7 @@ export class CastleEliteFightView {
     }
   }
 
+  /** 使用已載入的 STR 建立效果，讓呼叫端可判斷是否需回退。 */
   addStr(event: CastleStr): boolean {
     const asset = this.strAssets.get(event.strKey);
     if (!asset) return false;
@@ -119,6 +138,7 @@ export class CastleEliteFightView {
     return true;
   }
 
+  /** 建立能沿世界座標前進並自動過期的箭矢。 */
   addArrow(event: CastleArrow): void {
     const mesh = new THREE.Mesh(
       new THREE.ConeGeometry(3, 36, 6),
@@ -130,6 +150,7 @@ export class CastleEliteFightView {
     this.arrows.push({ event, mesh, ageMs: 0 });
   }
 
+  /** 釋放場景物件，並拒絕尚未完成的素材載入結果。 */
   dispose(): void {
     this.disposed = true;
     for (const [id, layers] of this.billboards) this.removeActor(id, layers);
@@ -139,13 +160,15 @@ export class CastleEliteFightView {
     this.group.removeFromParent();
   }
 
-  private loadAppearance(kind: CastleActor['kind'], pending: Promise<ActorAppearance | null>): void {
+  /** 素材就緒時登記外觀，卸載後略過結果。 */
+  private loadAppearance(kind: StoryActorPose['kind'], pending: Promise<ActorAppearance | null>): void {
     void pending.then((appearance) => {
       if (!this.disposed && appearance) this.appearances.set(kind, appearance);
     }).catch(() => undefined);
   }
 
-  private renderActor(actor: CastleActor, camera: THREE.Camera): void {
+  /** 依演員姿勢與鏡頭更新紙娃娃各圖層。 */
+  private renderActor(actor: StoryActorPose, camera: THREE.Camera): void {
     const appearance = this.appearances.get(actor.kind);
     if (!appearance) return;
     const { body, head, equipment } = appearance;
@@ -184,6 +207,7 @@ export class CastleEliteFightView {
     for (const billboard of billboards.slice(layers.length)) billboard.object3d.visible = false;
   }
 
+  /** 依過場時間取樣 STR 圖層，並套用目前特效透明度。 */
   private renderStr(event: CastleStr, asset: StrAnimationAsset, sprites: THREE.Sprite[], seconds: number, opacity: number): void {
     const scale = event.radius / 80;
     const ground = this.heightAt(event.x, event.y);
@@ -214,6 +238,7 @@ export class CastleEliteFightView {
     }
   }
 
+  /** 卸下離場演員並釋放這個演員的圖層。 */
   private removeActor(id: string, layers: SpriteBillboard[]): void {
     for (const layer of layers) {
       layer.object3d.removeFromParent();
@@ -222,6 +247,7 @@ export class CastleEliteFightView {
     this.billboards.delete(id);
   }
 
+  /** 釋放已結束 STR 的物件，讓共用貼圖可供後續效果使用。 */
   private removeEffect(sprites: THREE.Sprite[]): void {
     for (const sprite of sprites) {
       sprite.removeFromParent();
@@ -229,6 +255,7 @@ export class CastleEliteFightView {
     }
   }
 
+  /** 從過場群組移除箭矢並釋放其幾何與材質。 */
   private removeArrow(mesh: ArrowMesh): void {
     mesh.removeFromParent();
     mesh.geometry.dispose();

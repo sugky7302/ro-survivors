@@ -42,7 +42,6 @@ import {
   moveStoryPlayer,
   spawnStoryBoss,
   playStoryHighOrcCue,
-  playWeddingOrcCue,
   completeStory,
 } from './battle-story-actions';
 import { spawnTestMonster, applyCheat, spawnCheatMonster } from './battle-test-actions';
@@ -252,7 +251,6 @@ export class DefaultBattleSimulator extends BattleRuntimeState implements Battle
   moveStoryPlayer = moveStoryPlayer;
   spawnStoryBoss = spawnStoryBoss;
   playStoryHighOrcCue = playStoryHighOrcCue;
-  playWeddingOrcCue = playWeddingOrcCue;
   completeStory = completeStory;
   spawnTestMonster = spawnTestMonster;
   applyCheat = applyCheat;

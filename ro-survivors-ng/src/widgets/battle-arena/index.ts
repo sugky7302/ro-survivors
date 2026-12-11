@@ -14,8 +14,8 @@ export type {
   ExpeditionConfig,
   PracticeConfig,
 } from './model/arena.types';
-export { createStageRegistry, stageRegistry, type StageRegistry } from './stages/registry';
-export type { StageContext, StageModule, StagePolicies, StagePorts, StageSnapshotHooks } from './stages/stage-module';
+export { createStageRegistry, resolveStageStory, stageRegistry, type StageRegistry } from './stages/registry';
+export type { StageModule, StageSnapshotHooks } from './stages/stage-module';
 
 // 正式頁及場景使用的戰場核心入口。
 export {
@@ -135,17 +135,10 @@ export {
   RANGED_ATTACK_SOUNDS,
   resolveStageScript,
 } from './model/spawning/wave-spawner';
-export {
-  type CastleActor,
-  type CastleCamera,
-  type CastleSceneFrame,
-  type EliteRole,
-} from './model/story/castle-elite-fight';
-export { type StoryCommand, StoryController, type StoryMap } from './model/story/story-controller';
+export type { StoryActorPose, StoryCamera, StoryFrame } from './model/story/story-frame';
+export type { StoryCommand, StoryController, StoryMap } from './model/story/story-runtime';
 export {
   LOCK_CELLS,
-  STORY_MAPS,
-  type StoryId,
   storyPoint,
   SUNKEN_CELLS,
 } from './model/story/story-data';
@@ -162,7 +155,7 @@ export { DamageTotalGrid, type DamageTotalPlacement } from './lib/damage-numbers
 export { criticalMonsterHitTier, type MonsterHit } from './lib/hit-feedback/battle-hit-feedback';
 export { CumulativeHitPitch } from './lib/hit-feedback/cumulative-hit-pitch';
 export { hasPlayerImpact } from './lib/hit-feedback/player-hit-feedback';
-export { BattleInterpolation, interpolateCastle } from './lib/scene/battle-interpolation';
+export { BattleInterpolation, interpolateStoryFrame } from './lib/scene/battle-interpolation';
 export { type BattleSceneDamageNumberOptions } from './lib/scene/battle-scene-damage-numbers';
 export { BattleScene } from './lib/scene/battle-scene';
 

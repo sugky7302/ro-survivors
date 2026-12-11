@@ -20,7 +20,7 @@ async function loadRuntime() {
   return {
     ...load(path.join(root, battle, 'simulation/battle-simulator.ts')),
     ...load(path.join(root, battle, 'deterministic-rng.ts')),
-    ...load(path.join(root, battle, 'story/story-controller.ts')),
+    ...load(path.join(root, 'src/widgets/battle-arena/stages/registry.ts')),
     ...load(path.join(root, 'src/entities/account-stash/index.ts')),
     ...load(path.join(root, 'src/entities/character/index.ts')),
     ...load(path.join(root, 'src/entities/difficulty/index.ts')),
@@ -116,7 +116,7 @@ function runMode(api, { stageId, seed, ticks }) {
     config.towerMaxFloor = 60;
   }
   const story = stageId === 'prt_castle'
-    ? new api.StoryController(stageId, { width: 300, height: 150, start: [245, 91] }, () => true)
+    ? api.resolveStageStory(stageId).create({ width: 300, height: 150, start: [245, 91] }, () => true)
     : undefined;
   if (story) {
     config.isStory = true;

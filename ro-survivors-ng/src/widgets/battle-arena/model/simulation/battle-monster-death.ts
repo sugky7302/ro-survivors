@@ -1,5 +1,6 @@
 import { grantExperience, jobExperienceToNext } from '@entities/character';
 import { MONSTER_DIE_SOUNDS, shouldCountMonsterKill, MonsterTier } from '@entities/monster';
+import { stageRegistry } from '../../stages/registry';
 import { registerEndlessKill } from '../endless-tower';
 import { petSpeechKill } from '../player/pet-speech';
 import { JOB_CAP_DECAY_BASE, JOB_EXP_RATIO, levelDiffExpPenalty } from '../battle-constants';
@@ -52,8 +53,10 @@ export function killMonster(this: BattleMonsterDeath, monster: RuntimeMonster, s
   // 原作 killEnemy：`const s = e.def.flee ? void 0 : this.dieSounds.get(e.def.id); s && H.play(s, .3, 3)`。
   const dieSound = monster.def.flee ? undefined : (monster.def.deathSound ?? MONSTER_DIE_SOUNDS[monster.defId]);
   if (dieSound) {
-    const castleHighOrc = monster.defId === 'high_orc' && this.config.isStory && this.waveState.script.stageId === 'prt_castle';
-    this.events.push({ type: 'sfx', sound: dieSound, volume: castleHighOrc ? 0.8 : 0.3, limit: 3 });
+    const volume = this.config.isStory
+      ? stageRegistry.resolve(this.waveState.script.stageId)?.encounter?.storyDeathVolume?.(monster.defId)
+      : undefined;
+    this.events.push({ type: 'sfx', sound: dieSound, volume: volume ?? 0.3, limit: 3 });
   }
 
   const provokedUntil = this.provokedUntil.get(monster.id) ?? 0;

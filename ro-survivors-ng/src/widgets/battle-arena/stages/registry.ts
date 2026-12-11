@@ -1,3 +1,5 @@
+import { SunkenStoryController } from '../model/story/story-controller';
+import { prtCastleStage } from './prt_castle';
 import type { StageModule } from './stage-module';
 
 /** 註冊表只需要識別關卡。各掛鉤可有專屬的 host 型別。 */
@@ -21,5 +23,15 @@ export function createStageRegistry<Module extends StageIdentity>(modules: reado
   return { resolve: (stageId) => byId.get(stageId) };
 }
 
-/** 預設關卡註冊表。關卡遷移前仍由原有入口驅動。 */
-export const stageRegistry = createStageRegistry<StageModule>([]);
+/** 已遷移關卡依照正式 ID 登錄。其他關卡沿用共用流程。 */
+export const stageRegistry = createStageRegistry([prtCastleStage]);
+
+const sunkenStory: NonNullable<StageModule['story']> = {
+  mapId: 'sunken',
+  create: (map, walkable) => new SunkenStoryController(map, walkable),
+};
+
+/** 查詢關卡的劇情地圖與建構方式，保留沉船原有入口供 A8 遷移。 */
+export function resolveStageStory(stageId: string): StageModule['story'] {
+  return stageRegistry.resolve(stageId)?.story ?? (stageId === 'sunken_story' ? sunkenStory : undefined);
+}

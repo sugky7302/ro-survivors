@@ -28,7 +28,7 @@ import { CELL_SIZE } from '@shared/lib/world-renderer';
 import { CumulativeHitPitch } from '../lib/hit-feedback/cumulative-hit-pitch';
 import { criticalMonsterHitTier } from '../lib/hit-feedback/battle-hit-feedback';
 import { hasPlayerImpact } from '../lib/hit-feedback/player-hit-feedback';
-import { BattleInterpolation, interpolateCastle } from '../lib/scene/battle-interpolation';
+import { BattleInterpolation, interpolateStoryFrame } from '../lib/scene/battle-interpolation';
 import { BattleScene } from '../lib/scene/battle-scene';
 import type { BattleSceneDamageNumberOptions } from '../lib/scene/battle-scene-damage-numbers';
 import { buildArenaTowerReplay } from '../model/arena-tower-recording';
@@ -43,9 +43,9 @@ import { createBattleReplayRng } from '../model/deterministic-rng';
 import { runBattleSteps } from '../model/simulation/battle-fixed-step';
 import { createBattleSimulator } from '../model/simulation/battle-simulator';
 import { RANGED_ATTACK_SOUNDS, resolveStageScript } from '../model/spawning/wave-spawner';
-import type { CastleSceneFrame } from '../model/story/castle-elite-fight';
-import { StoryController, type StoryCommand, type StoryMap } from '../model/story/story-controller';
-import { STORY_MAPS, type StoryId } from '../model/story/story-data';
+import type { StoryFrame } from '../model/story/story-frame';
+import type { StoryController, StoryCommand, StoryMap } from '../model/story/story-runtime';
+import { resolveStageStory, stageRegistry } from '../stages/registry';
 
 const SIMULATION_HZ = 60;
 const STEP_MS = 1000 / SIMULATION_HZ;
@@ -100,11 +100,6 @@ export interface BattleArenaCanvasElements {
   readonly multiCastNotice: HTMLElement;
 }
 
-/** 確認 ID 屬於目前場景的劇情清冊。 */
-function isStoryStage(stageId: string): stageId is StoryId {
-  return Object.hasOwn(STORY_MAPS, stageId);
-}
-
 /** 將目前語系的翻譯函式接給戰鬥場景。 */
 export function bindBattleSceneTranslator(
   target: { translator: Translator },
@@ -157,7 +152,7 @@ export class BattleArenaSession {
   private readonly recordPicks: TowerReplayPick[] = [];
   private replaySaved = false;
   private previousBattleState?: BattleState;
-  private previousCastleFrame?: CastleSceneFrame;
+  private previousStoryFrame?: StoryFrame;
   private renderAlpha = 1;
   private presentationPaused = false;
 
@@ -245,7 +240,9 @@ export class BattleArenaSession {
     // 追加挑戰名單只影響特殊副本的生成內容，這裡只需要地圖與波次骨架。
     const script = resolveStageScript(stageId, expandedContent, stageMixPoolRules, monsterScalingRules, stageRampRules,
       false, nativeEncounterRules);
-    const mapId = isStoryStage(stageId) ? STORY_MAPS[stageId] : script.mapId;
+    const stageModule = stageRegistry.resolve(stageId);
+    const stageStory = resolveStageStory(stageId);
+    const mapId = stageStory?.mapId ?? script.mapId;
     this.mapId = mapId;
     const mapUrl = resolveManifestMapUrl(manifest, mapId);
     this.minimapUrl = mapUrl ? mapUrl.replace(/map\.json$/, 'minimap.png') : '';
@@ -256,10 +253,10 @@ export class BattleArenaSession {
       if (response.ok) {
         map = (await response.json()) as StoryMap;
         if (this.lifetime.signal.aborted) return;
-      } else if (isStoryStage(stageId)) {
+      } else if (stageStory) {
         throw new Error('Missing story map');
       }
-    } else if (isStoryStage(stageId)) {
+    } else if (stageStory) {
       throw new Error('Missing story terrain');
     }
     if (!map && script.spawnCell) throw new Error('無法載入遠征地形');
@@ -273,7 +270,7 @@ export class BattleArenaSession {
       const url = resolveManifestSoundUrl(manifest, sound);
       if (url) void this.battleSfx.playSfx(url, { volume: 0.3, limit: 3 }).catch(() => undefined);
     };
-    if (stageId === 'prt_castle') scene.prepareCastleEliteFight();
+    scene.mountStageView(stageModule?.view);
     bindBattleSceneTranslator(scene, this.translate);
     this.scene = scene;
     scene.applyDisplaySettings(this.preferences());
@@ -283,7 +280,7 @@ export class BattleArenaSession {
     // 可行走格直接取 terrain 已載入的 collision（含 origin 偏移），不重複下載。
     this.walkGrid = scene.walkGrid();
     if (size) this.clickBounds = { x0: 0, y0: 0, x1: size.width, y1: size.height };
-    if (map && isStoryStage(stageId)) this.story = new StoryController(stageId, map, (x, y) => scene.isWalkable(x, y));
+    if (map) this.story = stageStory?.create(map, (x, y) => scene.isWalkable(x, y));
     const story = this.story;
     const walkCells = this.walkGrid ? {
       cellSize: this.walkGrid.cellSize, originX: this.walkGrid.originX, originY: this.walkGrid.originY,
@@ -304,6 +301,7 @@ export class BattleArenaSession {
     this.baseInitConfig = base;
     this.simulator = createBattleSimulator();
     this.state = resume && snapshot ? this.simulator.fromSnapshot(snapshot, initial) : this.simulator.init(initial);
+    if (resume && snapshot && story) stageModule?.snapshot?.restoreStory(story, snapshot, this.state);
     this.lastCheckpoint = this.state.wave.elapsedMs;
     this.hooks.onState();
     this.refreshStory();
@@ -391,7 +389,7 @@ export class BattleArenaSession {
   /** 重播跳轉或場景重建後重置插值。 */
   private resetInterpolation(): void {
     this.previousBattleState = undefined;
-    this.previousCastleFrame = undefined;
+    this.previousStoryFrame = undefined;
     this.renderAlpha = 1;
     this.presentationPaused = false;
   }
@@ -418,7 +416,7 @@ export class BattleArenaSession {
     }
     if (this.story?.playingCutscene) {
       this.previousBattleState = undefined;
-      this.previousCastleFrame = this.story.frame;
+      this.previousStoryFrame = this.story.frame;
       this.applyStoryCommand(this.story.tick(this.state.player, this.state.wave.elapsedMs, STEP_MS));
       if (this.story.dialogue || !this.story.playingCutscene) {
         this.refreshStory();
@@ -426,7 +424,7 @@ export class BattleArenaSession {
       }
       return;
     }
-    this.previousCastleFrame = undefined;
+    this.previousStoryFrame = undefined;
     if (intent.pause && !this.hooks.readOverlays().options && !this.hooks.readOverlays().picker && !this.state.summary) {
       this.hooks.requestPause();
     }
@@ -710,8 +708,8 @@ export class BattleArenaSession {
     const visualDelta = paused || this.presentationPaused ? 0 : tick.renderDeltaMs;
     this.presentationPaused = paused;
     const visualState = this.interpolation.sample(this.previousBattleState, state, this.renderAlpha);
-    const castle = interpolateCastle(this.previousCastleFrame, story?.frame, this.renderAlpha);
-    scene.render(visualState, events, castle, { deltaMs: visualDelta, speed, visibleFrameMs: tick.renderDeltaMs });
+    const storyFrame = interpolateStoryFrame(this.previousStoryFrame, story?.frame, this.renderAlpha);
+    scene.render(visualState, events, storyFrame, { deltaMs: visualDelta, speed, visibleFrameMs: tick.renderDeltaMs });
     this.hooks.onPaint(state);
   }
 

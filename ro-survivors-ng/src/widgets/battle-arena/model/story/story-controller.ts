@@ -1,103 +1,54 @@
-import { CELL_SIZE } from '@shared/lib/world-renderer';
-import type { BattleEvent } from '../battle-state';
-import { CastleEliteFight, type CastleSceneFrame } from './castle-elite-fight';
 import { buildStoryObjective } from './story-quest.rules';
+import { StoryController, type StoryCommand, type StoryMap } from './story-runtime';
 import {
-  CASTLE_OUTSIDE, distance, LOCK_CELLS, LOCK_CHARGE_MS, LOCK_RADIUS, SCENES, storyPoint, SUNKEN_CELLS,
-  type Cell, type StoryId, type StoryPoint,
+  distance, LOCK_CELLS, LOCK_CHARGE_MS, LOCK_RADIUS, SCENES, storyPoint, SUNKEN_CELLS,
+  type StoryPoint,
 } from './story-data';
 
+/** 沉船腳本定義的對話段落。 */
 type Scene = keyof typeof SCENES;
-type Phase = 'explore' | 'prison' | 'ghost' | 'stairs' | 'barrier' | 'locks' | 'cabin' | 'drake' | 'defend' | 'orc' | 'finished';
-export type StoryCommand =
-  | { readonly type: 'warp'; readonly point: StoryPoint }
-  | { readonly type: 'boss'; readonly id: string; readonly point: StoryPoint }
-  | { readonly type: 'high-orc-cue'; readonly phase: 'windup' | 'impact'; readonly point: StoryPoint }
-  | { readonly type: 'complete' };
-export interface StoryMap {
-  readonly width: number;
-  readonly height: number;
-  readonly start: Cell;
-  readonly warps?: readonly { readonly from: Cell; readonly to: Cell }[];
-}
+/** 依任務進度控制機關、傳送與首領。 */
+type Phase = 'explore' | 'prison' | 'ghost' | 'stairs' | 'barrier' | 'locks' | 'cabin' | 'drake' | 'finished';
 
-const CASTLE_DEFEND_MS = 90_000;
-const HIGH_ORC_WINDUP_MS = 300;
-const HIGH_ORC_RECOVERY_MS = 500;
-const HIGH_ORC_FALL_MS = 1300;
-const ELITE_ARENA = { x: 70.5 * CELL_SIZE / 2, y: 40.5 * CELL_SIZE / 2 };
-
-/** 推進對話、地圖機關與頭目目標。戰鬥頁執行指令。 */
-export class StoryController {
-  private phase: Phase;
-  private scene: Scene | null;
+/** 執行沉船的救援、屏障及首領遭遇。 */
+export class SunkenStoryController extends StoryController {
+  private phase: Phase = 'explore';
+  private scene: Scene | null = 'shipIntro';
   private line = 0;
-  private highOrcCueMs?: number;
-  private eliteFight?: CastleEliteFight;
-  private highOrcFall?: { readonly point: StoryPoint; elapsedMs: number };
-  private readonly cinematicEvents: BattleEvent[] = [];
   private lastWarp = Number.NEGATIVE_INFINITY;
   private readonly lockPoints: readonly StoryPoint[];
   private readonly activated = new Set<number>();
   private charging = -1;
   private chargeMs = 0;
-  private remainingMs = CASTLE_DEFEND_MS;
 
-  readonly width: number;
-  readonly height: number;
-  readonly spawn: StoryPoint;
-
-  constructor(
-    id: StoryId,
-    private readonly map: StoryMap,
-    private readonly walkable: (x: number, y: number) => boolean,
-  ) {
-    this.phase = id === 'sunken_story' ? 'explore' : 'defend';
-    this.scene = id === 'sunken_story' ? 'shipIntro' : 'castleIntro';
-    this.width = map.width * CELL_SIZE;
-    this.height = map.height * CELL_SIZE;
-    this.spawn = this.safePoint(storyPoint(id === 'sunken_story' ? SUNKEN_CELLS.island : CASTLE_OUTSIDE));
-    this.lockPoints = id === 'sunken_story' ? LOCK_CELLS.map((cell) => this.safePoint(storyPoint(cell))) : [];
+  /** 以沉船入口和碰撞資料定位劇情機關。 */
+  constructor(map: StoryMap, walkable: (x: number, y: number) => boolean) {
+    super(map, walkable, SUNKEN_CELLS.island);
+    this.lockPoints = LOCK_CELLS.map((cell) => this.safePoint(storyPoint(cell)));
   }
 
-  get dialogue(): readonly [string, string] | undefined {
-    if (this.eliteFight) return this.eliteFight.dialogue;
-    return this.scene && !this.playingCutscene ? SCENES[this.scene][this.line] : undefined;
+  /** 取得目前的沉船對話。 */
+  override get dialogue(): readonly [string, string] | undefined {
+    return this.scene ? SCENES[this.scene][this.line] : undefined;
   }
 
-  get playingCutscene(): boolean {
-    return this.highOrcCueMs !== undefined || this.eliteFight !== undefined || this.highOrcFall !== undefined;
-  }
-
-  get frame(): CastleSceneFrame | undefined {
-    if (this.eliteFight) return this.eliteFight.frame;
-    if (this.highOrcFall) {
-      const { point, elapsedMs } = this.highOrcFall;
-      return { actors: [{
-        ...point, id: 'fallen-high-orc', kind: 'high_orc', action: 'die', actionMs: elapsedMs, facingX: 1, facingY: 0,
-      }] };
-    }
-    return undefined;
-  }
-
-  drainCinematicEvents(): readonly BattleEvent[] {
-    return this.cinematicEvents.splice(0);
-  }
-
-  get finished(): boolean {
+  /** 確認沉船結尾已關閉。 */
+  override get finished(): boolean {
     return this.phase === 'finished' && !this.scene;
   }
 
-  objective(player: StoryPoint) {
+  /** 投影沉船任務及最接近的目標。 */
+  override objective(player: StoryPoint) {
     const targets = this.targets();
     const nearest = [...targets].sort((a, b) => distance(player, a) - distance(player, b))[0];
     return {
-      ...buildStoryObjective(this.phase, this.activated.size, this.remainingMs, this.chargeMs, LOCK_CHARGE_MS),
+      ...buildStoryObjective(this.phase, this.activated.size, 90_000, this.chargeMs, LOCK_CHARGE_MS),
       target: nearest,
     };
   }
 
-  targets(): readonly StoryPoint[] {
+  /** 取得目前可用的機關目標。 */
+  override targets(): readonly StoryPoint[] {
     switch (this.phase) {
       case 'explore':
       case 'stairs': return [storyPoint(SUNKEN_CELLS.stairs)];
@@ -109,68 +60,26 @@ export class StoryController {
     }
   }
 
-  warpTargets(): readonly StoryPoint[] {
-    if (this.scene || this.playingCutscene) return [];
+  /** 顯示目前已解鎖的傳送點。 */
+  override warpTargets(): readonly StoryPoint[] {
+    if (this.scene) return [];
     return this.map.warps?.flatMap(({ from }, i) => this.warpOpen(i) ? [storyPoint(from)] : []) ?? [];
   }
 
-  advance(player: StoryPoint): StoryCommand | undefined {
-    if (this.eliteFight) {
-      this.eliteFight.advanceDialogue();
-      return;
-    }
-    if (!this.scene || this.playingCutscene) return;
-    if (++this.line < SCENES[this.scene].length) {
-      if (this.scene === 'castleBoss' && this.line === 1) {
-        this.highOrcCueMs = 0;
-        return {
-          type: 'high-orc-cue', phase: 'windup',
-          point: this.safePoint({ x: player.x - 1.2 * CELL_SIZE, y: player.y + 3.8 * CELL_SIZE }),
-        };
-      }
-      // 婚禮揭露身分與打向國王都沿用既有的頭目演出指令。
-      if (this.scene === 'castleIntro' && (this.line === 2 || this.line === 3)) return this.boss('orc_hero', player);
-      return;
-    }
+  /** 確認對話並送出必要的傳送或首領指令。 */
+  override advance(player: StoryPoint): StoryCommand | undefined {
+    if (!this.scene || ++this.line < SCENES[this.scene].length) return;
     const scene = this.scene;
     this.scene = null;
     if (scene === 'shipIntro') return { type: 'warp', point: this.safePoint(storyPoint(SUNKEN_CELLS.entrance)) };
-    if (scene === 'castleIntro') return { type: 'warp', point: this.safePoint(storyPoint(this.map.start)) };
     if (scene === 'ghost') return this.boss('ghostring', player);
     if (scene === 'drake') return this.boss('drake', player);
-    if (scene === 'castleBoss') {
-      this.eliteFight = new CastleEliteFight(
-        this.safePoint(ELITE_ARENA), (point) => this.safePoint(point), (event) => this.cinematicEvents.push(event),
-      );
-      return;
-    }
     if (this.finished) return { type: 'complete' };
     return undefined;
   }
 
-  tick(player: StoryPoint, elapsedMs: number, dtMs: number): StoryCommand | undefined {
-    if (this.eliteFight) {
-      if (!this.eliteFight.tick(dtMs)) return;
-      this.eliteFight = undefined;
-      return this.boss('high_orc', player);
-    }
-    if (this.highOrcFall) {
-      this.highOrcFall.elapsedMs += dtMs;
-      if (this.highOrcFall.elapsedMs >= HIGH_ORC_FALL_MS) {
-        this.highOrcFall = undefined;
-        this.open('castleEnd', 'finished');
-      }
-      return;
-    }
-    if (this.highOrcCueMs !== undefined) {
-      const previous = this.highOrcCueMs;
-      const now = previous + dtMs;
-      this.highOrcCueMs = now >= HIGH_ORC_WINDUP_MS + HIGH_ORC_RECOVERY_MS ? undefined : now;
-      if (previous < HIGH_ORC_WINDUP_MS && now >= HIGH_ORC_WINDUP_MS) {
-        return { type: 'high-orc-cue', phase: 'impact', point: { x: player.x, y: player.y - 30 } };
-      }
-      return;
-    }
+  /** 推進沉船機關與傳送冷卻。 */
+  override tick(player: StoryPoint, elapsedMs: number, dtMs: number): StoryCommand | undefined {
     if (this.scene) return;
     switch (this.phase) {
       case 'explore':
@@ -186,10 +95,6 @@ export class StoryController {
       case 'cabin':
         if (distance(player, storyPoint(SUNKEN_CELLS.drake)) <= 5 * 32) this.open('drake', 'drake');
         break;
-      case 'defend':
-        this.remainingMs = Math.max(0, CASTLE_DEFEND_MS - elapsedMs);
-        if (this.remainingMs === 0) this.open('castleBoss', 'orc');
-        break;
     }
     if (this.scene || elapsedMs - this.lastWarp < 650) return;
     const warp = this.map.warps?.find(({ from }, index) =>
@@ -200,14 +105,13 @@ export class StoryController {
     return { type: 'warp', point: this.safePoint(storyPoint(warp.to)) };
   }
 
-  defeated(id: string, point?: StoryPoint): void {
+  /** 依故事階段處理指定首領的擊殺。 */
+  override defeated(id: string): void {
     if (id === 'ghostring' && this.phase === 'ghost') this.open('rescue', 'stairs');
     if (id === 'drake' && this.phase === 'drake') this.open('shipEnd', 'finished');
-    if (id === 'high_orc' && point && this.phase === 'orc' && !this.playingCutscene) {
-      this.highOrcFall = { point, elapsedMs: 0 };
-    }
   }
 
+  /** 依探索進度判斷傳送點是否已解鎖。 */
   private warpOpen(index: number): boolean {
     if (this.phase === 'finished') return false;
     const belowDeck = this.phase === 'barrier' || this.phase === 'locks' ||
@@ -219,6 +123,7 @@ export class StoryController {
     return this.phase === 'locks' || this.phase === 'cabin' || this.phase === 'drake';
   }
 
+  /** 累加站在未啟動機關上的時間。 */
   private charge(player: StoryPoint, dtMs: number): void {
     const index = this.lockPoints.findIndex((point, i) => !this.activated.has(i) && distance(player, point) <= LOCK_RADIUS);
     if (index !== this.charging) this.chargeMs = 0;
@@ -231,26 +136,10 @@ export class StoryController {
     if (this.activated.size === this.lockPoints.length) this.open('open', 'cabin');
   }
 
+  /** 切換故事階段並從第一句開始顯示新對話。 */
   private open(scene: Scene, phase: Phase): void {
     this.scene = scene;
     this.line = 0;
     this.phase = phase;
-  }
-
-  private boss(id: string, player: StoryPoint): StoryCommand {
-    return { type: 'boss', id, point: this.safePoint({ x: player.x + 96, y: player.y - 48 }) };
-  }
-
-  private safePoint(point: StoryPoint): StoryPoint {
-    if (this.walkable(point.x, point.y)) return point;
-    for (let radius = 16; radius <= 256; radius += 16) {
-      for (let direction = 0; direction < 8; direction++) {
-        const angle = direction * Math.PI / 4;
-        const x = point.x + radius * Math.cos(angle);
-        const y = point.y + radius * Math.sin(angle);
-        if (this.walkable(x, y)) return { x, y };
-      }
-    }
-    return point;
   }
 }

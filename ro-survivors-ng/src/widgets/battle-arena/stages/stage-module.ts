@@ -1,77 +1,74 @@
+import type { Camera, Scene } from 'three';
+import type { CharacterLook } from '@entities/character';
 import type { RunSnapshotV1 } from '@entities/run-session';
+import type { AssetManifest, PaperdollEquipmentLook } from '@shared/lib/assets';
+import type { BattlePlayerAppearance } from '../lib/actors/battle-player-visuals';
+import type { BattleEvent, BattleMonsterState, BattleState } from '../model/battle-state';
+import type { StoryFrame } from '../model/story/story-frame';
+import type { StoryController, StoryMap } from '../model/story/story-runtime';
 
-/** 區分保存進度用的關卡與載入素材用的地圖。別名保留在 stageId。 */
-export interface StageContext {
-  readonly stageId: string;
-  readonly mapId: string;
-  readonly isStory: boolean;
-  readonly expandedContent: boolean;
+/** 以既有世界場景建立一局專用的視覺資源。 */
+export interface StageViewHost {
+  readonly scene: Scene;
+  readonly manifest: AssetManifest;
+  readonly loadPaperdoll: (look: CharacterLook, parts: PaperdollEquipmentLook) => Promise<BattlePlayerAppearance | null>;
+  readonly heightAt: (x: number, y: number) => number;
 }
 
-/** 關卡可宣告的固定策略。省略時採戰場的共用規則。 */
-export interface StagePolicies {
-  readonly chestBaseCost?: number;
-  readonly requireReachableSpawn?: boolean;
-  readonly mvpLimitMs?: number;
-  readonly pickAfterClear?: boolean;
-  readonly bgm?: string;
+/** 依場景順序消費事件，並持有本關卡可獨立釋放的視覺資源。 */
+export interface StageView {
+  /** 回傳 true 表示本模組已呈現事件。 */
+  handleEvent(event: BattleEvent): boolean;
+  /** 推進特效與演員，即使當前影格無演員也會播放尚未結束的效果。 */
+  render(frame: StoryFrame | undefined, camera: Camera, opacity: number, deltaMs: number): void;
+  /** 場景卸載時釋放本關卡建立的物件。 */
+  dispose(): void;
 }
 
-/**
- * 指定各掛鉤的資料契約。第一個關卡遷移時由戰場核心綁定具體 host。
- * 每個欄位只供對應的掛鉤使用，呼叫端可獨立提供測試替身。
- */
-export interface StagePorts {
-  readonly script: unknown;
-  readonly scriptInput: StageContext;
-  readonly spawnScaleInput: StageContext;
-  readonly spawnScale: unknown;
-  readonly spawnPointInput: StageContext;
-  readonly spawnPoint: { readonly x: number; readonly y: number };
-  readonly bossSpawnInput: StageContext;
-  readonly bossSpawnPlan: unknown;
-  readonly bossRegistration: unknown;
-  readonly initHost: StageContext;
-  readonly stepHost: StageContext;
-  readonly spawnControls: unknown;
-  readonly bossHost: StageContext;
-  readonly bossContext: object;
-  readonly deathHost: StageContext;
-  readonly finishHost: StageContext;
-  readonly story: unknown;
-  readonly snapshotHost: StageContext;
-  readonly view: unknown;
+/** 供劇情專屬首領演出共用目前的演員、事件及震動。 */
+export interface StageEncounterHost {
+  readonly elapsedMs: number;
+  storyActor?: BattleMonsterState;
+  readonly events: BattleEvent[];
+  /** 使用同一模擬時鐘與事件佇列。 */
+  emitShake(durationMs: number, magnitude: number): void;
 }
 
-/** 從正式快照保存或恢復關卡資料。恢復時實體和索引已建立。 */
-export interface StageSnapshotHooks<Ports extends StagePorts> {
-  /** 將關卡欄位寫入當前快照。 */
-  capture(host: Ports['snapshotHost'], snapshot: RunSnapshotV1): RunSnapshotV1;
-  /** 重新連接關卡快照內的實體。 */
-  restore(host: Ports['snapshotHost'], snapshot: RunSnapshotV1): void;
+/** 首領演出建立顯示物時，仍由模擬器分配唯一實體 ID。 */
+export interface StageCueHost {
+  readonly simulation: StageEncounterHost;
+  readonly playerX: number;
+  /** 使用當前關卡倍率建立獨立演員。 */
+  createActor(id: string, x: number, y: number): BattleMonsterState | undefined;
 }
 
-/** 將專屬規則掛在固定模擬階段。缺少掛鉤時執行共用規則。 */
-export interface StageModule<Ports extends StagePorts = StagePorts> {
+/** 依局型接管特定劇情首領。其他首領繼續由共用模擬器處理。 */
+export interface StageEncounterHooks {
+  /** 共用模擬器已建立首領，加入實戰前呼叫。回傳 true 表示只播放演出。 */
+  useStoryBossCue?(host: StageEncounterHost, boss: BattleMonsterState): boolean;
+  /** 播放指定時間點的預備或命中演出。 */
+  playStoryBossCue?(host: StageCueHost, phase: 'windup' | 'impact', x: number, y: number): void;
+  /** 確認實戰擊殺後，在既有音效位置覆寫劇情音量。 */
+  storyDeathVolume?(monsterId: string): number | undefined;
+}
+
+/** 接在 v1 共用快照恢復之後，重新接上關卡劇情與已建立的實體。 */
+export interface StageSnapshotHooks {
+  /** 依已解碼的舊欄位及復原後的狀態調整本局劇情。 */
+  restoreStory(story: StoryController, snapshot: RunSnapshotV1, state: BattleState): void;
+}
+
+/** 關卡可以提供劇情、遭遇、專屬視覺及舊快照復原。缺少能力時採共用流程。 */
+export interface StageModule {
   readonly id: string;
   readonly aliases?: readonly string[];
-  readonly rules?: Readonly<StagePolicies>;
-  readonly spawning?: {
-    readonly resolveScript?: (script: Ports['script'], input: Ports['scriptInput']) => Ports['script'];
-    readonly scaleMonster?: (input: Ports['spawnScaleInput'], base: Ports['spawnScale']) => Ports['spawnScale'];
-    readonly choosePoint?: (input: Ports['spawnPointInput']) => Ports['spawnPoint'] | undefined;
-    readonly planBossSpawn?: (input: Ports['bossSpawnInput']) => Ports['bossSpawnPlan'];
+  readonly story?: {
+    readonly mapId: string;
+    readonly completionBossId?: string;
+    /** 地圖與碰撞載入完成後建立新局控制器。 */
+    create(map: StoryMap, walkable: (x: number, y: number) => boolean): StoryController;
   };
-  readonly encounter?: {
-    readonly register?: (registry: Ports['bossRegistration']) => void;
-    readonly initialize?: (host: Ports['initHost']) => void;
-    readonly beforeSpawning?: (host: Ports['stepHost']) => Ports['spawnControls'];
-    readonly buildBossContext?: (host: Ports['bossHost']) => Partial<Ports['bossContext']>;
-    readonly mapSummonId?: (bossId: string, summonId: string) => string;
-    readonly onDeath?: (host: Ports['deathHost']) => void;
-    readonly onFinish?: (host: Ports['finishHost']) => void;
-  };
-  readonly story?: (context: StageContext) => Ports['story'];
-  readonly snapshot?: StageSnapshotHooks<Ports>;
-  readonly view?: (context: StageContext) => Ports['view'];
+  readonly encounter?: StageEncounterHooks;
+  readonly snapshot?: StageSnapshotHooks;
+  readonly view?: (host: StageViewHost) => StageView;
 }

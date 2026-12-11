@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { DEFAULT_PREFERENCES, type PlayerPreferences } from '@entities/player-settings';
 import { applyOrbitWheelZoom, applyOrbitZoomFactor, orbitYawDrag, stepOrbitCamera, ORBIT_CAMERA } from '@shared/lib/orbit-camera';
 import type { BattleEvent } from '../../model/battle-state';
-import type { CastleCamera } from '../../model/story/castle-elite-fight';
+import type { StoryCamera } from '../../model/story/story-frame';
 import type { ProjectedDamageNumber } from './battle-scene-damage-numbers';
 import { criticalMonsterHitTier } from '../hit-feedback/battle-hit-feedback';
 
@@ -267,7 +267,7 @@ export class BattleCamera {
   }
 
   /** 套用劇情鏡頭並計算該畫面的浮字高度比例。 */
-  applyCastleCamera(camera: CastleCamera, shake: { x: number; y: number }): void {
+  applyStoryCamera(camera: StoryCamera, shake: { x: number; y: number }): void {
     const cam = this.camera;
     const ground = this.groundHeight(camera.target.x, camera.target.y);
     cam.aspect = this.viewportWidth / this.viewportHeight;

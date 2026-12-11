@@ -15,8 +15,7 @@ import type { StoragePort } from '@shared/lib/storage';
 import {
   type BattleInitConfig,
   type BattleSummary,
-  STORY_MAPS,
-  type StoryId,
+  resolveStageStory,
 } from '@widgets/battle-arena';
 import type { RunRewards } from '@features/run-progress';
 
@@ -30,7 +29,7 @@ export function battleConfig(
   const protectedRoster = preserveStageGearAccess(storage, roster, stash);
   const character = normalizeCharacter(protectedRoster.find(({ id }) => id === saved.id) ?? saved);
   if (hasEquippedForgeChoice(stash.inventory, character.equipped)) return null;
-  const story = isStoryId(stageId);
+  const story = Boolean(resolveStageStory(stageId));
   const endless = stageId === 'endless';
   const storyParent = STAGES.find((stage) => stage.story === stageId || (stage.storyOnly && stage.id === stageId));
   const expandedContent = readExpandedContentSetting(storage);
@@ -74,14 +73,11 @@ export function battleConfig(
   };
 }
 
-export function isStoryId(id: string): id is StoryId {
-  return Object.hasOwn(STORY_MAPS, id);
-}
-
 /** 將完成的戰鬥轉為一次交付的帳號獎勵。 */
 export function battleRewards(summary: BattleSummary, completedStory?: string): RunRewards {
-  const mvps = completedStory === 'prt_castle'
-    ? [...new Set([...summary.mvpsDefeated, 'high_orc'])]
+  const completionBoss = completedStory && resolveStageStory(completedStory)?.completionBossId;
+  const mvps = completionBoss
+    ? [...new Set([...summary.mvpsDefeated, completionBoss])]
     : summary.mvpsDefeated;
   return {
     win: summary.victory, time: summary.elapsedMs / 1000, level: summary.levelReached, kills: summary.kills,

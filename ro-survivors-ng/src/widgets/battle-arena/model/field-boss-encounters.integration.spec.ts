@@ -9,7 +9,8 @@ import { evaluateStageUnlockById, getStageById } from '@entities/stage';
 
 import { createBattleSimulator } from './simulation/battle-simulator';
 import type { BattleEvent, BattleInitConfig, BattleSimulator } from './battle-state';
-import { StoryController } from './story/story-controller';
+import { stageRegistry } from '../stages/registry';
+import type { StoryCommand } from './story/story-runtime';
 
 const CENTER = 4096;
 const IDLE = { moveX: 0, moveY: 0 };
@@ -230,13 +231,15 @@ describe('洛陽稀有頭目', () => {
 
 describe('城堡婚禮', () => {
   it('Orc Hero 從正式對話入口揭露身分，High Orc 仍是 90 秒防守後的實戰對手', () => {
-    const story = new StoryController('prt_castle', { width: 300, height: 150, start: [245, 91] }, () => true);
+    const castle = stageRegistry.resolve('prt_castle')!;
+    const createStory = () => castle.story!.create({ width: 300, height: 150, start: [245, 91] }, () => true);
+    const story = createStory();
     const sim = createBattleSimulator();
     const init = config('prt_castle', {
       isStory: true, mapBounds: { width: story.width, height: story.height, spawnX: story.spawn.x, spawnY: story.spawn.y },
     });
     sim.init(init);
-    const apply = (cue: ReturnType<StoryController['advance']>) => {
+    const apply = (cue: StoryCommand | undefined) => {
       if (cue?.type === 'warp') sim.moveStoryPlayer(cue.point.x, cue.point.y);
       if (cue?.type === 'boss') sim.spawnStoryBoss(cue.id, cue.point.x, cue.point.y);
       if (cue?.type === 'high-orc-cue') sim.playStoryHighOrcCue(cue.phase, cue.point.x, cue.point.y);
@@ -289,20 +292,31 @@ describe('城堡婚禮', () => {
     expect(boss).toMatchObject({ defId: 'high_orc', x: player.x + 96, y: player.y - 48 });
     expect(boss.hp).toBe(boss.maxHp);
     const snapshot = sim.toSnapshot(0);
-    sim.fromSnapshot({
+    const checkpoint = {
       ...snapshot, time: 90, expNext: 1e12, player: { x: boss.x - 24, y: boss.y },
       bosses: snapshot.bosses.map((entry) => entry['id'] === 'high_orc' ? { ...entry, hp: 1 } : entry),
-    }, init);
+    };
+    const resumed = sim.fromSnapshot(checkpoint, init);
+    const resumedStory = createStory();
+    castle.snapshot!.restoreStory(resumedStory, checkpoint, resumed);
+    expect(resumedStory.dialogue).toBeUndefined();
+    expect(resumedStory.frame).toBeUndefined();
+    expect(resumed.monsters).toEqual([expect.objectContaining({ defId: 'high_orc', hp: 1 })]);
     sim.drainEvents();
     const events = advance(sim, 1000);
     const death = events.find((event) => event.type === 'monster_die' && event.defId === 'high_orc');
     if (death?.type !== 'monster_die') throw new Error('High Orc 應由玩家的普攻擊倒');
     expect(events.filter((event) => event.type === 'sfx' && event.sound === 'ork_warrior_die1'))
       .toEqual([{ type: 'sfx', sound: 'ork_warrior_die1', volume: 0.8, limit: 3 }]);
-    story.defeated(death.defId, death);
-    expect(story.frame?.actors).toEqual([expect.objectContaining({ action: 'die', x: death.x, y: death.y })]);
+    resumedStory.defeated(death.defId, death);
+    expect(resumedStory.frame?.actors).toEqual([expect.objectContaining({ action: 'die', x: death.x, y: death.y })]);
     expect(sim.getState().wave).toMatchObject({ kills: 1, bossKills: 1, killsByMonster: { high_orc: 1 } });
     expect(sim.getState().summary).toBeNull();
+
+    const afterDeath = createStory();
+    castle.snapshot!.restoreStory(afterDeath, sim.toSnapshot(0), sim.getState());
+    expect(afterDeath.dialogue?.[0]).toBe('battle.story.selene');
+    expect(afterDeath.finished).toBe(false);
   });
 });
 

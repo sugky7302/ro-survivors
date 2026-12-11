@@ -6,7 +6,7 @@ import type {
   BattleState,
   BattleZoneState,
 } from '../../model/battle-state';
-import type { CastleSceneFrame } from '../../model/story/castle-elite-fight';
+import type { StoryFrame } from '../../model/story/story-frame';
 
 type Point = { readonly x: number; readonly y: number };
 type Positioned = Point & { readonly id: number };
@@ -184,9 +184,9 @@ export class BattleInterpolation {
 }
 
 /** 劇情的鏡頭剪接直接落在新鏡位。 */
-export function interpolateCastle(
-  previous: CastleSceneFrame | undefined, current: CastleSceneFrame | undefined, alpha: number,
-): CastleSceneFrame | undefined {
+export function interpolateStoryFrame(
+  previous: StoryFrame | undefined, current: StoryFrame | undefined, alpha: number,
+): StoryFrame | undefined {
   if (!previous || !current || alpha >= 1) return current;
   const pastCamera = previous.camera;
   const camera = current.camera;

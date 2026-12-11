@@ -3,8 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { createStageRegistry, stageRegistry, type StageModule } from '../index';
 
 describe('戰場公開入口', () => {
-  it('空註冊表可直接載入。現有關卡與未知關卡都交給共用規則', () => {
-    expect(stageRegistry.resolve('prt_castle')).toBeUndefined();
+  it('以正式 ID 載入城堡。素材地圖與未遷移關卡交給共用規則', () => {
+    expect(stageRegistry.resolve('prt_castle')?.story?.mapId).toBe('prt_throne');
+    expect(stageRegistry.resolve('prt_throne')).toBeUndefined();
+    expect(stageRegistry.resolve('prontera')).toBeUndefined();
     expect(stageRegistry.resolve('unknown')).toBeUndefined();
   });
 

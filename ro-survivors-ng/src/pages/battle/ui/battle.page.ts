@@ -56,7 +56,7 @@ import { getRarityByIndex } from '@entities/item';
 import { getMonster, MonsterTier } from '@entities/monster';
 import { getJob, getStartSkill } from '@entities/job';
 import { petSpriteId } from '@entities/pet';
-import { BOSS_TREE_RULES, bossSnapshotCompatibility, canCaptureRun, resolveRunReturnHub } from '@entities/run-session';
+import { BOSS_TREE_RULES, bossSnapshotCompatibility, canCaptureRun, resolveRunReturnHub, type RunSnapshotV1 } from '@entities/run-session';
 import {
   formatSkillTooltipStats,
   getSkill,
@@ -545,6 +545,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private settled = false;
   private settlementAttempted = false;
   private runSettleId = newRunSettleId();
+  private resumedStoryCheckpoint?: RunSnapshotV1;
   private destroyed = false;
   /** `?debug=events` 時把 `char_exp` 事件寫進 `window.__charExpLog`（只在除錯模式生效）。 */
   private debugEvents: boolean = false;
@@ -568,6 +569,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private async startBattle(): Promise<void> {
     // 每局重新產生結算 ID（原作每局 settleId 唯一，避免第二層被當成重複結算）。
     this.runSettleId = newRunSettleId();
+    this.resumedStoryCheckpoint = undefined;
     try {
       this.showDps.set(this.storage.read(DPS_OPEN_KEY) === '1');
     } catch {
@@ -640,6 +642,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     }
 
     this.character = config.character;
+    if (resume && config.isStory) this.resumedStoryCheckpoint = snapshot;
     if (resume && snapshot?.runId) this.runSettleId = snapshot.runId;
     const arena = this.canvasHost.createSession({
       config,
@@ -1889,6 +1892,17 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     this.commitResults();
   }
 
+  /** 結算續玩的故事時，只消費本局讀取的快照。 */
+  private shouldConsumeSnapshot(characterId: string): boolean {
+    if (!this.story) return true;
+    const checkpoint = this.resumedStoryCheckpoint;
+    if (!checkpoint) return false;
+    const current = this.runs.read(characterId);
+    return current?.stage === checkpoint.stage && (checkpoint.runId
+      ? current.runId === checkpoint.runId
+      : current.runId === undefined && current.savedAt === checkpoint.savedAt && current.time === checkpoint.time);
+  }
+
   /** 結算已完成的戰鬥，並在符合資格時保存本機塔樓重播。 */
   private commitResults(): boolean {
     const summary = this.state?.summary;
@@ -1908,7 +1922,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         ...(this.state?.gearEffectRules && { gearEffectRules: this.state.gearEffectRules }),
         storyChoice: this.rewardChoice,
         cheated: !!summary.cheat,
-      }, !this.story);
+      }, this.shouldConsumeSnapshot(this.characterId));
       if (!summary.cheat) {
         for (const achievement of completedAchievements(savedAchievements())) {
           if (!achievementsBefore.some(row => row.id === achievement.id)) {

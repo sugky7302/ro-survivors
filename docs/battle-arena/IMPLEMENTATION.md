@@ -87,38 +87,18 @@ interface ArenaUpdate {
 
 ## 2. StageModule 的掛鉤及註冊
 
-A3 建立同步註冊表與空載入測試。首個具體的關卡模組在 A7 使用 `prt_castle` 驗證。現行頁面入口仍負責戰鬥。遷移完成後，核心依局型和能力呼叫掛鉤。採用同一層的 `stages/maze`、`stages/orc_village`、`stages/toy_factory`、`stages/deep_tide_rift`。擴充開關仍由 `getStageById(id, expandedContent)` 決定。資料夾與關卡 ID 維持一對一，也可避免從目錄位置推算開放條件。
+A3 建立同步註冊表。A7 將 `prt_castle` 接為第一個關卡模組。註冊表以關卡 ID 及明確宣告的別名查詢。續玩與事件使用原始關卡 ID。素材透過獨立的地圖 ID 載入。未遷移的關卡沿用共用規則及原有入口。
 
-```ts
-/** 以現有關卡 ID 掛上專屬規則。各掛鉤有固定的呼叫階段。 */
-interface StageModule {
-  readonly id: string;
-  readonly aliases?: readonly string[];
-  readonly rules?: Readonly<StagePolicies>;
-  readonly spawning?: {
-    readonly resolveScript?: (script: ResolvedStageScript, input: StageScriptInput) => ResolvedStageScript;
-    readonly scaleMonster?: (input: SpawnScaleInput, base: SpawnScale) => SpawnScale;
-    readonly choosePoint?: (input: SpawnPointInput) => SpawnPoint | undefined;
-    readonly planBossSpawn?: (input: BossSpawnInput) => BossSpawnPlan;
-  };
-  readonly encounter?: {
-    readonly register?: (registry: BossRegistration) => void;
-    readonly initialize?: (host: StageInitHost) => void;
-    readonly beforeSpawning?: (host: StageStepHost) => StageSpawnControls;
-    readonly buildBossContext?: (host: StageBossHost) => Partial<StageBossContext>;
-    readonly mapSummonId?: (bossId: string, summonId: string) => string;
-    readonly onDeath?: (host: StageDeathHost) => void;
-    readonly onFinish?: (host: StageFinishHost) => void;
-  };
-  readonly story?: StageStoryFactory;
-  readonly snapshot?: StageSnapshotHooks;
-  readonly view?: StageViewFactory;
-}
-```
+| 掛鉤 | 呼叫時機與資料契約 |
+| --- | --- |
+| `story` | 正式入口取得劇情地圖。畫布宿主在素材地圖與碰撞就緒後建立控制器。控制器接收戰鬥時間、過場時間與首領死亡，並輸出對話、目標、演出影格與指令。 |
+| `encounter` | 模擬器建立劇情首領後，先讓關卡判斷是演員或實戰實體。預備與命中演出使用相同時鐘、實體 ID、事件佇列和震動。擊殺音量在原本的音效位置決定。 |
+| `view` | 宿主在首幀前建立專屬視覺。場景依原順序交付事件與演出影格。卸載時由場景統一釋放視覺。 |
+| `snapshot.restoreStory` | 共用模擬器先解碼快照並重建玩家、首領及掉落。宿主接回劇情控制器後，才發佈 HUD 狀態及開始固定步。A7 的城堡使用現有 v1 時間、首領與擊殺欄位。 |
 
-`StagePolicies` 收每關需要的資料，例如倍率適用範圍、寶箱基數、可達生成、MVP 期限、清場後選卡及 BGM。`StageSnapshotHooks` 使用既有 `RunSnapshotV1` 和首領欄位，依下表各個保存與恢復階段掛接。`StageViewFactory` 提供素材預熱、載入及卸載、事件處理和小地圖描述。每個 host 只暴露該掛鉤需要的狀態與原有 RNG。
+城堡的 `prt_castle` 是存檔關卡，`prt_throne` 是素材地圖。有效的既有城堡快照可從守城倒數、High Orc 實戰或結尾續玩。既有快照只記錄戰鬥時間。若存檔在精銳過場，從該段對話重新播放。平常的故事局維持既有自動存檔條件。
 
-`stages/registry.ts` 使用一個有序陣列列出模組，建立唯讀 `Map<StageId, StageModule>`。測試檢查 ID 和 alias 唯一。查表時區分 `stageId`、`mapId`、`isStory`、`endless`、競技場和版本規則。合法但無專屬行為的關卡採共用預設。`sunken_story` 可查到 `sunken` 的模組，保存與事件繼續用 `sunken_story`。引用 `entities/stage`、`entities/monster` 的共用靜態資料，保留 wiki、選關、塔及掉落目前的資料來源。
+擴充功能開關仍由 `getStageById(id, expandedContent)` 決定。A8 的模組同層存放，例如 `stages/maze`、`stages/orc_village`、`stages/toy_factory`、`stages/deep_tide_rift`。生成、場地與其他快照掛鉤依下列呼叫點順序接入。需要新能力時，以實際呼叫資料擴充 `StageModule`。
 
 ### 2.1 呼叫點對照
 
