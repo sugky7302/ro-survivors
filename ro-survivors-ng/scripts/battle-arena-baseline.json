@@ -1,0 +1,413 @@
+{
+  "modes": [
+    {
+      "stageId": "prontera",
+      "seed": 40701,
+      "ticks": 2400
+    },
+    {
+      "stageId": "mvp_arena",
+      "seed": 40702,
+      "ticks": 4200
+    },
+    {
+      "stageId": "endless",
+      "seed": 40707,
+      "ticks": 1080,
+      "legacyBoss": "rebaseline-at-A0"
+    },
+    {
+      "stageId": "prt_castle",
+      "seed": 40704,
+      "ticks": 1200
+    }
+  ],
+  "legacyResume": {
+    "seed": 40705,
+    "ticks": 480,
+    "legacyBoss": "retire-at-A0",
+    "snapshot": {
+      "stage": "goblin_throne",
+      "overflowRules": 1,
+      "skillPoolRules": 1,
+      "earlyExpRules": 1,
+      "stageMixPoolRules": 1,
+      "nativeEncounterRules": 1,
+      "monsterScalingRules": 1,
+      "projectileTargetsRules": 1,
+      "multiTargetRules": 1,
+      "skillAtomsRules": 4,
+      "bossTreeRules": 1,
+      "bossTreeState": {
+        "version": 1,
+        "elapsedMs": 4499.999999999993,
+        "rng": 2262598168,
+        "nextWarning": 1,
+        "nextHandle": 1,
+        "groupReadyAt": []
+      },
+      "stageRampRules": 1,
+      "damagePotionRules": 1,
+      "chestRerollRules": 1,
+      "deityCombatRules": 1,
+      "bossLootRules": 1,
+      "affixPoolRules": 2,
+      "affixLoadout": {
+        "equipped": {
+          "weapon": "baseline-sword"
+        },
+        "gear": [
+          {
+            "uid": "baseline-sword",
+            "itemId": 1104,
+            "quality": 2,
+            "refine": 4,
+            "tier": 1,
+            "ilvl": 15,
+            "affixes": [
+              {
+                "stat": "str",
+                "value": 12
+              }
+            ],
+            "cards": [
+              null
+            ]
+          }
+        ]
+      },
+      "affixTierRules": 1,
+      "skillLevelAffixRules": 1,
+      "zeroDamageSkillRules": 1,
+      "deadTargetMultiHitRules": 1,
+      "meatPickupRules": 1,
+      "time": 4.5,
+      "level": 1,
+      "exp": 0,
+      "expNext": 3,
+      "pendingLevelUps": 0,
+      "hp": 6630,
+      "zeny": 0,
+      "kills": 0,
+      "bossKills": 0,
+      "chestsOpened": 0,
+      "revivesUsed": 0,
+      "nextBoss": 1,
+      "nextEliteAt": 45,
+      "difficulty": {
+        "count": 1,
+        "damage": 1,
+        "hp": 1,
+        "speed": 1,
+        "events": 1
+      },
+      "expandedContent": false,
+      "perks": {
+        "left": {
+          "reroll": 0,
+          "reroll_card": 0,
+          "banish": 0,
+          "banish_up": 0,
+          "focus": 0
+        },
+        "banished": [],
+        "focused": []
+      },
+      "player": {
+        "x": 1200,
+        "y": 1200
+      },
+      "charExp": {
+        "base": 0,
+        "job": 0,
+        "level": 1,
+        "exp": 0
+      },
+      "weapons": [
+        {
+          "id": "atk_sword",
+          "history": [],
+          "overflow": {
+            "cooldownMs": 150,
+            "maxCooldownMs": 980,
+            "casts": 0
+          }
+        }
+      ],
+      "slots": [],
+      "passives": [],
+      "passiveRank": [],
+      "runLoot": [],
+      "runCards": [],
+      "runEggs": [],
+      "runJewels": [],
+      "runBalls": [],
+      "mvpsKilled": [],
+      "bosses": [
+        {
+          "id": "goblin_king_t",
+          "x": 2560,
+          "y": 1728,
+          "hp": 9500000,
+          "maxHp": 9500000,
+          "goblinThrone": {
+            "mode": "perch",
+            "round": 0,
+            "volley": 0,
+            "nextVolleyAt": 7016.666666666666,
+            "fightUntil": 0,
+            "lateBy": 0
+          }
+        }
+      ],
+      "pickups": [],
+      "incomingDamage": {
+        "rows": [],
+        "partial": false
+      },
+      "v": 1,
+      "savedAt": 1800000000000,
+      "runItems": [],
+      "killsBy": [],
+      "dmgLog": [],
+      "dmgSince": [],
+      "dmgMax": []
+    }
+  },
+  "towerReplays": [
+    {
+      "legacyBoss": "retire-at-A0",
+      "replay": {
+        "id": "arena-baseline-60",
+        "characterId": "arena-baseline",
+        "characterName": "Arena baseline",
+        "job": "swordsman",
+        "promotion": "knight",
+        "startedAt": 1800000000000,
+        "startFloor": 10,
+        "maxFloor": 60,
+        "floorReached": 10,
+        "score": 0,
+        "seed": 40703,
+        "totalTicks": 1080,
+        "runs": [
+          {
+            "moveX": 0,
+            "moveY": 0,
+            "ticks": 900
+          },
+          {
+            "moveX": 1,
+            "moveY": 0,
+            "ticks": 180
+          }
+        ],
+        "picks": [],
+        "build": {
+          "level": 60,
+          "jobLevel": 50,
+          "stats": {
+            "str": 99,
+            "agi": 25,
+            "vit": 2500,
+            "int": 5,
+            "dex": 25,
+            "luk": 10
+          },
+          "talents": {},
+          "skills": [],
+          "towerUps": {},
+          "equippedItemIds": {
+            "weapon": 1104
+          }
+        },
+        "tickRate": 60,
+        "overflowRules": 1,
+        "skillPoolRules": 1,
+        "earlyExpRules": 1
+      }
+    },
+    {
+      "legacyBoss": "retire-at-A0",
+      "replay": {
+        "id": "arena-baseline-30",
+        "characterId": "arena-baseline",
+        "characterName": "Arena baseline",
+        "job": "swordsman",
+        "promotion": "knight",
+        "startedAt": 1800000000000,
+        "startFloor": 5,
+        "maxFloor": 60,
+        "floorReached": 5,
+        "score": 0,
+        "seed": 40706,
+        "totalTicks": 540,
+        "runs": [
+          {
+            "moveX": 0,
+            "moveY": 0,
+            "ticks": 450
+          },
+          {
+            "moveX": 1,
+            "moveY": 0,
+            "ticks": 90
+          }
+        ],
+        "picks": [],
+        "build": {
+          "level": 60,
+          "jobLevel": 50,
+          "stats": {
+            "str": 99,
+            "agi": 25,
+            "vit": 2500,
+            "int": 5,
+            "dex": 25,
+            "luk": 10
+          },
+          "talents": {},
+          "skills": [],
+          "towerUps": {},
+          "equippedItemIds": {
+            "weapon": 1104
+          }
+        }
+      }
+    }
+  ],
+  "expected": {
+    "prontera": {
+      "eventSha256": "61e9365d456494fbc88719394b54e38167b0be4214a452a157942ef3c0ef8cf7",
+      "snapshotSha256": "f4caf8fd36f0f6c72fc89bb3d877b391197862f6f80518536c69e8d7c9a9efe1",
+      "eventTypes": {
+        "monster_spawn": 33,
+        "skill_cast": 23,
+        "sfx": 82,
+        "damage": 33,
+        "monster_die": 23,
+        "fx": 35,
+        "pickup": 27,
+        "level_up": 3,
+        "shake": 2
+      },
+      "phase": "running",
+      "elapsedMs": 40000
+    },
+    "mvp_arena": {
+      "eventSha256": "e8c68d8281d2420c36a8f713aa8043d2f1a0c32aa918fb300f46c75af5c4daa2",
+      "snapshotSha256": "baefc8acf2cac61b905673f8a64487d65348b23398a1b234c6c89d406e535401",
+      "eventTypes": {
+        "monster_spawn": 354,
+        "skill_cast": 73,
+        "sfx": 1116,
+        "damage": 751,
+        "monster_die": 313,
+        "fx": 253,
+        "pickup": 350,
+        "level_up": 21,
+        "shake": 83,
+        "combo_tier": 14,
+        "heal": 7,
+        "player_avoid": 14,
+        "boss_announce": 42,
+        "boss_cast": 115,
+        "boss_festival_projectile": 14,
+        "announce": 6,
+        "boss_area_fx": 262,
+        "boss_ember": 6,
+        "boss_enrage": 3
+      },
+      "phase": "running",
+      "elapsedMs": 69967
+    },
+    "endless": {
+      "eventSha256": "406c9c8363692f6ab00d6f14ef36c0d12896782440b733bdf6648f0e0f6c2ae3",
+      "snapshotSha256": "06a1058cdfc12e2dfa2d1d08165dfd16b2bd0d817e87d998b0c738f6a0d12077",
+      "eventTypes": {
+        "tower_theme": 1,
+        "boss_announce": 1,
+        "monster_spawn": 1,
+        "skill_cast": 5,
+        "sfx": 22,
+        "damage": 7,
+        "fx": 15,
+        "boss_cast": 4,
+        "shake": 5,
+        "boss_area_fx": 3
+      },
+      "phase": "running",
+      "elapsedMs": 18000
+    },
+    "prt_castle": {
+      "eventSha256": "1c86d89df2e0e0b5d0e7d67997db8fda8d542c9e3e6ef0bd79c2622b7d17bc45",
+      "snapshotSha256": "0c932fccbfc2faae6526e789a962807f708e91cdfb4449bdf9765cb91341055e",
+      "eventTypes": {
+        "fx": 17,
+        "sfx": 75,
+        "boss_area_fx": 1,
+        "shake": 1,
+        "monster_spawn": 41,
+        "skill_cast": 16,
+        "damage": 56,
+        "player_avoid": 1
+      },
+      "phase": "running",
+      "elapsedMs": 20000
+    },
+    "legacyResume": {
+      "eventSha256": "260307e55195db8a792520fd9f9c86ed77730d44b5894d66de108fd555e8fd9d",
+      "snapshotSha256": "94856c852f8b4b9c24a800b1f7c9b96909838aa822e19fd1c680cad7d68707f9",
+      "eventTypes": {
+        "monster_spawn": 4,
+        "boss_area_fx": 12,
+        "skill_cast": 3,
+        "sfx": 6,
+        "damage": 5,
+        "fx": 3,
+        "monster_die": 1,
+        "pickup": 1,
+        "level_up": 1
+      },
+      "phase": "running",
+      "elapsedMs": 12500
+    },
+    "arena-baseline-60": {
+      "eventSha256": "7774507b373301ba6fcad9e2b91386e063ed132afa64485137d2afaa1f2b66a7",
+      "snapshotSha256": "3b00f0fe0b2d3eada07ac9ad0a9ac668408a0f813f134fbd030951295347eab6",
+      "eventTypes": {
+        "tower_theme": 1,
+        "boss_announce": 1,
+        "monster_spawn": 1,
+        "skill_cast": 11,
+        "sfx": 21,
+        "damage": 14,
+        "fx": 14,
+        "boss_cast": 4,
+        "shake": 6,
+        "boss_area_fx": 3
+      },
+      "phase": "running",
+      "elapsedMs": 18000
+    },
+    "arena-baseline-30": {
+      "eventSha256": "1e782562350cda288eccb4cc67ef36d0919fb33377d944111903a1c347cc34bd",
+      "snapshotSha256": "cc06369ce81584f80c7b8704e3df888092cb32a871d8c56d7e4f997fced3fe20",
+      "eventTypes": {
+        "tower_theme": 1,
+        "monster_spawn": 194,
+        "boss_announce": 2,
+        "skill_cast": 14,
+        "sfx": 29,
+        "damage": 303,
+        "fx": 29,
+        "boss_cast": 7,
+        "shake": 2,
+        "player_avoid": 20,
+        "boss_bubble": 52
+      },
+      "phase": "running",
+      "elapsedMs": 18000
+    }
+  }
+}

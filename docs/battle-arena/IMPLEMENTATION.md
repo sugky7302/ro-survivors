@@ -1,6 +1,6 @@
 # 戰場核心下移實作設計
 
-本設計補充 [戰場核心下移規劃](PLAN.md) 與 [訓練場實作設計](../training-ground/IMPLEMENTATION.md)。盤點以 `a273023f` 為準。該提交只更新文件，程式碼與 `efd6bf81` 相同。等第 396 批全部合併後，先重掃首領清冊，再開始搬移。
+本設計補充 [戰場核心下移規劃](PLAN.md) 與 [訓練場實作設計](../training-ground/IMPLEMENTATION.md)。第 407 批已依最新提交重掃檔案。附錄 A 記錄基準版本與檔案責任。
 
 下文的 `model/`、`lib/`、`ui/` 路徑相對於基準的 `ro-survivors-ng/src/pages/battle/`。其他 `src/`、`scripts/` 路徑相對於 `ro-survivors-ng/`。冒號後是基準行號。附錄列出每支檔案的實際匯入或引用，含 type-only 匯入與轉匯出。
 
@@ -14,7 +14,7 @@
 
 ### 1.1 ArenaConfig 草案
 
-第一批保留正式局整份 `BattleInitConfig`，見 `model/battle-state.ts:1121`。沿用既有型別可以保留設定中的 `false`、缺省與版本數。正式局的 `init`／`fromSnapshot` 建立順序依 `ui/battle.page.ts:743`、`:846`、`:852`。重播設定與輸入串流由頁面準備，場內仍使用相同固定步。
+正式頁透過 `ArenaConfig<BattleInitConfig>` 傳遞完整入場設定。A3 的公開介面宣告共用欄位，正式頁的型別測試核對所有旗標及可省欄位。正式局的 `init`／`fromSnapshot` 建立順序依 `ui/battle.page.ts:743`、`:846`、`:852`。重播設定與輸入串流由頁面準備，場內仍使用相同固定步。
 
 ```ts
 /** 提供場景資源和碰撞座標。掛載後由戰場統一釋放。 */
@@ -25,11 +25,11 @@ interface ArenaSurface {
   readonly spawn: readonly [x: number, y: number];
 }
 
-/** 保留正式局設定與舊快照的版本語意。 */
-type ExpeditionConfig = {
+/** 正式局接收完整設定與可用的快照。 */
+type ExpeditionConfig<Init extends ArenaExpeditionInit> = {
   readonly mode: 'expedition';
   readonly surface: ArenaSurface;
-  readonly init: BattleInitConfig;
+  readonly init: Init;
   readonly start: { readonly kind: 'fresh' } |
     { readonly kind: 'resume'; readonly snapshot: RunSnapshotV1 };
 };
@@ -49,12 +49,14 @@ type PracticeConfig = {
 };
 
 /** 依局型固定可用的進度、命令及副作用。 */
-type ArenaConfig = ExpeditionConfig | PracticeConfig;
+type ArenaConfig<Init extends ArenaExpeditionInit> = ExpeditionConfig<Init> | PracticeConfig;
 ```
 
 `ArenaSurface` 在掛載後由畫布宿主擁有。抽離畫布的第一批沿用現有 manifest、素材和地圖讀取順序。讓頁面供應資料，畫布管理載入取消、碰撞、輸入、WebGL 和音效資源。重播可用原有已錄製輸入驅動相同固定步。訓練模式的 handle 只開放訓練命令，見訓練場文件。
 
 ### 1.2 畫面資料、事件與操作
+
+A3 在 `widgets/battle-arena/index.ts` 匯出公開型別。正式頁目前用 `ArenaFrame<BattleState>` 和 `ArenaEvent<BattleEvent>` 核對投影與事件。兩種局型以 `ArenaHandle.mode` 區分快照和訓練操作。等核心下移後，由戰場提供具體型別。
 
 ```ts
 /** 提供頁面組裝元件的唯讀投影。高頻場景與頁面可各自節流。 */
@@ -85,7 +87,7 @@ interface ArenaUpdate {
 
 ## 2. StageModule 的掛鉤及註冊
 
-採用同步註冊。先用 `prt_castle` 驗證，未遷移的關卡可暫用原入口。遷移完成後，核心依局型和能力呼叫掛鉤。採用同一層的 `stages/maze`、`stages/orc_village`、`stages/toy_factory`、`stages/deep_tide_rift`。擴充開關仍由 `getStageById(id, expandedContent)` 決定。資料夾與關卡 ID 維持一對一，也可避免從目錄位置推算開放條件。
+A3 建立同步註冊表與空載入測試。首個具體的關卡模組在 A7 使用 `prt_castle` 驗證。現行頁面入口仍負責戰鬥。遷移完成後，核心依局型和能力呼叫掛鉤。採用同一層的 `stages/maze`、`stages/orc_village`、`stages/toy_factory`、`stages/deep_tide_rift`。擴充開關仍由 `getStageById(id, expandedContent)` 決定。資料夾與關卡 ID 維持一對一，也可避免從目錄位置推算開放條件。
 
 ```ts
 /** 以現有關卡 ID 掛上專屬規則。各掛鉤有固定的呼叫階段。 */
@@ -141,13 +143,13 @@ interface StageModule {
 ### 2.2 種子與存檔契約
 
 1. 把掛鉤插在舊分支的原位置。保留提前返回、同一步的生成、移動、戰鬥、投射、拾取、完成相對順序。每一步比較事件序、RNG 呼叫計數與實體 ID。
-2. 初始化時以現有規則解析關卡。續玩依保存的 flags 重建相同版本。塔與劇情仍有原本的模式過濾。舊首領選招仍由原本的舊實作提供。
-3. 維持 `bossTreeRules` 數值（基準 1–13）、`skillAtomsRules`、其他相容 flags、可省欄位及巢狀資料。重建所有實體後，再恢復引用、隊列及其計時器。快照缺少旗標時走既有舊路徑。塔的輸入壓縮、初始配裝和首領選擇照原規則。
+2. 初始化時以目前規則解析關卡。A0 移除舊首領版本並處理受影響的舊快照和舊塔樓重播。處理方式見 [使用者決定](PLAN.md#10-使用者決定與偏離原作)。
+3. 後續搬移維持 `skillAtomsRules`、其他相容旗標、可省欄位及巢狀資料。重建所有實體後，再恢復引用、佇列及其計時器。保留有效塔重播的輸入壓縮和初始配裝。
 4. 以同種子及同輸入跑基準和候選。逐步比對 `BattleEvent[]` 的 JSON／SHA-256、生成次序、傷害、掉落、隊列、`RunSnapshotV1` 和統計。正規化真正的壁鐘資料與物件鍵。維持事件陣列順序。從舊快照中段續玩後，比對剩餘事件和結算。可平行的小批合併時，依最新合併基準再驗。
 
 ## 3. 首領相依與版本
 
-依關卡資料、行為樹的場地過濾及控制器呼叫分類。同一首領 ID 出現在其他關卡、競技場、塔內時，以實際掛接的規則判斷。移動專屬腳本前，保留舊版及 `/spawn` 的可用範圍。怪物及行為樹靜態 JSON 留在實體層。
+依關卡資料、行為樹的場地過濾及控制器呼叫分類。同一首領 ID 出現在其他關卡、競技場、塔內時，以實際掛接的規則判斷。移動專屬腳本時，保留最新版在各關卡的適用條件與 `/spawn` 的可用範圍。怪物及行為樹靜態 JSON 留在實體層。
 
 - `deep-tide-*` 只在 `deep_tide_rift`。舊招式和新樹都有場地限制，見 `model/bosses/deep-tide-attacks.ts:111`、`src/entities/monster/data/boss-trees.data.json:1151`、`:1336`。保留潮柱的 owner ID。
 - `goblin-throne` 是王座腳本，有 `startThroneClock` 才啟動。`goblin-encounter-*` 與舊 `goblin-attacks` 跨營地／王座。競技場也有哥布林首領、營地之王。保留普通共用招式。見 `model/bosses/controller.ts:624`、`:823`、`:948`、`model/bosses/catalog.ts:712`–`:735`。
@@ -155,7 +157,7 @@ interface StageModule {
 - `geffen-encounter` 包含場地的犬妖決鬥、旗幟及可供重播、續玩的狀態。第一批保留 `boss-runtime`。若要把吉芬限定的場地和視覺移到 `stages/geffen/`，先用 `controller.ts:622`、`:638`、`:826`、`:2046` 驗證競技場及舊局。`kobold-encounter-*` 的共用合擊與旗幟按既有條件註冊。
 - `festival-encounter-*`、墨跡與白衣女子活動放 `stages/festival/`。保留燈籠節與特殊副本可執行的部分。湖面原子同時包含白衣女子和 Byalan 深海異形，依 `lake-encounter-atoms.ts:21`、`:65`、`:122` 分支。可用同一 runner 分別接活動和海底遭遇的處理器。
 - `phase-two-atoms` 共用斐揚虎王火區與節慶浪人階段。`field-encounter-*` 共用吉芬原野、龍蠅場與第三階施法者。`pyramid-attacks` 只供金字塔專屬加招。其他關卡的幽靈波利、惡魔波利沿用共用 catalog。
-- 依 [第 396 批清冊](../boss-behavior-tree/PLAN.md#15-第-396-批遷移清冊與順序)，基準已有 396a–f、396i–m 的實作。合併完成後用 `boss-trees.data.json` 核對每個 `minRules`。`396g`（下水道、金字塔）與 `396h`（俄塞里斯、玩具工廠、蒸氣騎士）在基準待完成。晚到的小批可能新增檔案，也會改動共用執行器、快照及塔路徑。附錄標出要重查的檔案。
+- [第 396 批清冊](../boss-behavior-tree/PLAN.md#15-第-396-批遷移清冊與順序) 的首領已完成登記。第 406 批把獸人英雄與巴風特的招式升到版本 16。附錄 A 列出共用執行器、快照及專屬場地的影響。
 
 ## 4. 技能相依收斂
 
@@ -204,19 +206,19 @@ interface StageModule {
 
 ## 6. 提交順序與驗收
 
-以下是規劃步驟對應的提交。檔數估算以基準計，每個移動檔計一次，含測試、索引及調整的引用。第 396 批結束前先完成設計和準備測試。此後同一時間只合併一個會修改共用入口的提交。
+A0 在 A4 前獨立處理舊首領版本及失效資料。以下是規劃步驟對應的提交。檔數估算以基準計，每個移動檔計一次，含測試、索引及調整的引用。第 396 批已完成。修改同一個共用入口的提交依序合併。
 
 | 批次／原步驟 | 檔數 | 依賴、可平行性及風險 | 此批回歸 |
 | --- | ---: | --- | --- |
-| A1／1 基準 | 3–10 | 396 全部合併後先執行。固定相同依賴和資料。確認各版本旗標、可用 Chrome 及已知測試狀態。 | `pnpm run check`。保存同種子事件 SHA、舊續玩樣本、塔重播及一般／劇情／塔的截圖。 |
+| A1／1 基準 | 3–10 | 396 全部合併後先執行。固定相同依賴和資料。固定種子、步長與輸入。 | `pnpm run check`。保存同種子事件 SHA、快照指紋、舊續玩樣本及塔重播。 |
 | A2／2 分類 | 2–5 | A1 後，以附錄清冊重掃。與 A3 可並行準備，但先確認歸屬再搬。 | 比較新增、搬移及刪除清單。確認每項依賴可由下層提供。 |
 | A3／3 戰場介面 | 4–10 | A1 後。先落實公開型別與空載入測試，保留現有呼叫入口。 | `pnpm run check`。用合成邊界圖驗證兩頁只匯入 arena 公開入口。 |
-| A4a／4 模擬與規則搬移 | 220–270 | A2、A3 後序列。模擬器、戰況與大量 tests 互依。先用整組搬移保持相依方向與測試路徑，再重排子目錄。 | 完整 check、普通／競技場／塔／劇情的種子 SHA、續玩、舊版 flags。 |
+| A4a／4 模擬與規則搬移 | 220–270 | A2、A3 後序列。模擬器、戰況與大量 tests 互依。先用整組搬移保持相依方向與測試路徑，再重排子目錄。 | 完整 check、一般／競技場／塔／劇情的種子 SHA、有效續玩與各模式旗標。 |
 | A4b／4 資料與工具路徑 | 10–22 | 與 A4a 同提交，或先準備雙路徑工具再順序移除舊路徑。不得暫時關閉資料檢查。 | Schema 重新驗證，確認資料指紋、i18n 及報表使用新路徑。 |
 | A5／5 場景渲染 | 55–73 | A4 後合併。可由第二位 agent 在 A4 定下的型別及路徑上準備，等 A4 合併再重建。 | 完整 check，Chrome 依序比對傷害浮字、投射物、BGM、場景資源、窄／寬視窗。 |
 | A6／6 畫布宿主 | 12–25 | A5 後序列。畫布、固定步、輸入、重播和生命週期有共同呼叫點。先接回正式戰鬥。 | 完整 check、同種子 SHA、暫停、倍速、滑鼠／鍵盤／搖桿、退出／重入、遮蔽頁籤、續玩。Chrome 確認 WebGL 和監聽釋放。 |
-| A7／7 城堡試點 | 14–26 | A6 後序列。固定 StageModule 的故事、渲染、首領與序列化插入點。 | 城堡過場事件 SHA、舊續玩、過場箭矢／STR／鏡頭截圖、劇情獎勵一次。 |
-| A8／8 每關一個提交 | 一般關 4–12；有腳本 10–25 | A7 後兩位 agent 可平行，例如 A 處理 `sunken`／`sewer`，B 處理 `deep_tide_rift`／`toy_factory`。由單一整合者依序改 registry。共用 snapshot、模擬步、月鈴或共用 catalog 的批次依序合併。 | 每關完整 check、該關 SHA 與舊續玩；另跑相同首領在塔／競技場／其他關卡的回歸。深潮、吉芬、節慶與金字塔各留一張機制截圖。 |
+| A7／7 城堡試點 | 14–26 | A6 後序列。固定 StageModule 的故事、渲染、首領與序列化插入點。 | 城堡過場事件 SHA、有效續玩、過場箭矢／STR／鏡頭截圖、劇情獎勵一次。 |
+| A8／8 每關一個提交 | 一般關 4–12；有腳本 10–25 | A7 後兩位 agent 可平行，例如 A 處理 `sunken`／`sewer`，B 處理 `deep_tide_rift`／`toy_factory`。由單一整合者依序改 registry。共用 snapshot、模擬步、月鈴或共用 catalog 的批次依序合併。 | 每關完整 check、該關 SHA 與有效續玩；另跑相同首領在塔／競技場／其他關卡的回歸。深潮、吉芬、節慶與金字塔各留一張機制截圖。 |
 | A9a／9 純計算 | 8–18 | A4 後可與 A8 的獨立視覺準備平行。凡共用 export 或改模擬核心者等 A8 合併。 | 數值表與 i18n 檢查、升級／神祇／職業技能測試、固定種子 SHA。 |
 | A9b／9 Host 和施放分組 | 15–28＋各職 3–12 | Host 先於各職分組，該提交序列。兩職業如只改各自施放檔，可平行準備，依序接派發表及合併。 | 同一 host 的測試替身與正式局一致。覆蓋所有已實作職業、技能原子、buff、投射物、擊殺續發。 |
 | A10a／10 訓練模式 | 10–22 | A6、A9b 的公開介面都合併後開始。與訓練頁工具準備可平行。 | 完整 check、假人命中、屬性／種族／體型／防禦、生命週期、正式局 SHA 及快照相容對照。 |
@@ -224,97 +226,198 @@ interface StageModule {
 
 每批保留基準的事件回歸與快照，不在檔案搬移時更新期望值來掩蓋差異。若某一步有解析順序或畫面改動，先補覆蓋原行為的重現案例。修正確認後再進下一批。負責合併的人統一跑會佔用機器的建置、Chrome 和量測。
 
-## 7. 需要確認的設計決定
+### 6.1 執行 A1 基準
 
-1. 擴充關卡是否採同層目錄？建議採 `stages/<stage-id>/`，以原擴充資料控制開放。
-2. 月鈴及犬妖決鬥的視覺如何分？月鈴建議留共用渲染，因塔會使用。犬妖視覺建議先留共用，舊重播確定沒有跨關觸發後再下移吉芬。
-3. 版本授權的舊首領路徑是否要在本次刪除？建議保留，由後續版本明確規劃淘汰。此輪維持快照與重播格式。
-4. 訓練場的地圖、假人歸零方式、防禦、技能範圍及作弊命令細節，見 [訓練場實作設計](../training-ground/IMPLEMENTATION.md)。
+在 `ro-survivors-ng/` 執行 `node scripts/battle-arena-baseline.mjs`。完整 `pnpm run check` 也會執行同一驗證。
+腳本載入正式模擬器、快照編解碼及塔樓重播解碼。逐步記錄完整事件，保留同一步的原始事件次序。結束時比較整份快照指紋。
+
+- 一般關卡覆蓋怪物生成、擊殺與拾取。競技場從開局推進 70 秒，涵蓋 42 位首領登場與出招。
+- 城堡使用固定的可走場地，覆蓋開場對話指令、演出與守城。塔樓從第 10 層開局，另讀入 60 Hz、舊版 30 Hz 的錄製樣本並重播首領招式。
+- `battle-arena-baseline.json` 將舊王座續玩和兩個塔重播標記為 `retire-at-A0`。A0 完成時，用正式失效處理案例取代這三組 SHA 驗證。
+- 新開的塔基準仍使用舊首領控制器，標記為 `rebaseline-at-A0`。A0 確認新版後更新這組 SHA。A0 也需檢查新版快照移除首領版本欄位所造成的其他快照指紋變化。
+- 事件指紋不符時，檢查事件內容、順序與發生的 tick。只有快照指紋不符時，錯誤會列出各樣本的預期值、實際值及重產指令。
+- 確認快照欄位變更後，執行 `node scripts/battle-arena-baseline.mjs --write`。指令保留舊續玩、塔重播及種子等輸入，只重算指紋。A4 搬移時使用既有的預期值。
+
+## 7. 設計決定
+
+1. 擴充與基本關卡都放在 `stages/<stage-id>/`，沿用現有擴充設定控制開放。
+2. 月鈴留在共用渲染，因為野外與塔都會使用。犬妖決鬥待決，暫留共用。
+3. A0 保留最新首領行為樹並清除舊版本。舊資料的處理方式見 [使用者決定](PLAN.md#10-使用者決定與偏離原作)。
+4. 訓練場的假人、技能及局內指令依 [訓練場實作設計](../training-ground/IMPLEMENTATION.md)。
 
 ## 附錄 A．每檔歸屬與匯入依據
 
-基準的 model 共 269 檔，lib 共 57 檔。測試跟隨受測責任。每列提供代表性實際匯入者及相依項。因 TS 型別也會形成分層相依，文件同樣列入。
+第 407 批以 `529f97bc` 重掃設計基準 `a273023f` 之後的檔案。現有 model 共 277 檔，lib 共 57 檔。
+清冊包含測試及型別匯入。行號指匯入敘述在目前來源檔的位置。表中的目錄是後續的搬移目標。
 
-### model 目錄
+### A.1 新增和變動
+
+戰鬥頁自設計基準起新增 8 檔、變動 40 檔。這段期間沒有搬移或刪除戰鬥頁檔案。第 407 批沿用目前路徑。
+新增的 `model/battle-arena-contract.spec.ts` 驗證正式頁與公開介面相容，歸正式頁整合測試。
+
+| 範圍 | 狀態 | 檔案 |
+| --- | --- | --- |
+| 首領核心 | 新增 6 檔 | `model/bosses/pyramid-encounter-atoms.ts`、`model/bosses/pyramid-encounter-queue.ts`、`model/bosses/upstream-boss-attacks.spec.ts`、`model/bosses/workshop-encounter-atoms.ts`、`model/bosses/workshop-encounter-queue.ts`、`model/bosses/workshop-encounter-tree.spec.ts` |
+| 關卡回歸 | 新增 1 檔 | `model/loot/gear-effects-drop.spec.ts`、`model/native-encounter.spec.ts` |
+| `model/bosses/` | 變動 16 檔 | `model/bosses/boss-atom-executor.ts`、`model/bosses/boss-atom-queue.ts`、`model/bosses/catalog.ts`、`model/bosses/controller.ts`、`model/bosses/deep-tide-tree.spec.ts`、`model/bosses/encounter-script-tree.spec.ts`、`model/bosses/goblin-attacks.ts`、`model/bosses/goblin-encounter-atoms.ts`、`model/bosses/goblin-encounter-tree.spec.ts`、`model/bosses/jump-boss-tree.spec.ts`、`model/bosses/kobold-encounter-atoms.ts`、`model/bosses/phase-two-atoms.ts`、`model/bosses/phase-two-tree.spec.ts`、`model/bosses/pyramid-attacks.ts`、`model/bosses/strouf-tree.spec.ts`、`model/bosses/toy-factory-attacks.ts` |
+| `model/simulation/` | 變動 10 檔 | `model/simulation/battle-initialization.ts`、`model/simulation/battle-monster-death.ts`、`model/simulation/battle-pickup-collection.ts`、`model/simulation/battle-pyramid-state.ts`、`model/simulation/battle-runtime-state.ts`、`model/simulation/battle-simulation-context.ts`、`model/simulation/battle-simulator.spec.ts`、`model/simulation/battle-snapshot-restore.ts`、`model/simulation/battle-snapshot-write.ts`、`model/simulation/battle-state-view.ts` |
+| `model/` | 變動 12 檔 | `model/battle-entry.ts`、`model/battle-hooks-behaviors.integration.spec.ts`、`model/battle-state.ts`、`model/battle-tables.ts`、`model/expanded-encounters-parity.spec.ts`、`model/expanded-maze.integration.spec.ts`、`model/expanded-orc-village.integration.spec.ts`、`model/goblin-boss-attacks.integration.spec.ts`、`model/loot/loot-system.spec.ts`、`model/loot/loot-system.ts`、`model/mvp-boss-attacks.integration.spec.ts`、`model/spawning/wave-spawner.ts` |
+| `data/` | 變動 1 檔 | `data/boss-attack-labels.json` |
+| `ui/` | 變動 1 檔 | `ui/battle.page.ts` |
+
+| 新基準的提交 | 分類決定 |
+| --- | --- |
+| 396h（`c0323950`）與 396g（`714719f6`） | 跨關的 workshop、pyramid 原子、排程和首領快照歸 `model/boss-runtime/`。金字塔、玩具工廠的場地規則歸各自關卡。深潮的種子拆分（`6e390ec2`）跟隨 `stages/deep_tide_rift/`。A0 清理舊首領路徑。 |
+| 1.4.0 單機整合（`53f8443c`）與新增掉落（`30538c51`） | `standaloneBalanceRules` 的模擬與掉落規則歸戰場核心。角色掉落表、關卡、怪物、成就與塔重播資料仍由各實體層提供。 |
+| 特殊副本（`2e38eb71`） | 獸人英雄與巴風特的競技場專屬入場、名單和倍率歸 `stages/mvp_arena/`。跨關共用招式歸首領核心，獎勵仍由正式頁面結算。 |
+| 406（`9b13f7af`） | 獸人英雄與巴風特的招式由跨關執行器、catalog 與佇列共用。`upstream-boss-attacks.spec.ts` 跟隨首領核心。版本 16 的樹資料與 Schema 留在怪物實體層。 |
+| 裝備效果（`529f97bc`） | 裝備效果的掉落和拾取規則歸戰場核心。快照與塔重播的旗標由各實體保存。正式頁依重播資料轉交旗標。 |
+| 南門（`baf2ed58`） | 廣場的 `south-gate.ts`、路由、場景及 NPC 都留在 `pages/plaza/`。`entities/run-session` 保存 `returnHub`。`ui/battle.page.ts` 負責返回南門。 |
+| 獸人村與迷宮（`c422b652`） | 通用原生波次解析及 `nativeEncounterRules` 歸核心。兩關的特殊生成策略及測試各歸 `stages/orc_village/`、`stages/maze/`。關卡與怪物 JSON 留在實體層。素材 URL 與 BGM API 留在 `shared`。 |
+
+A4 拆開 `model/index.ts` 內的戰場核心與頁面轉接匯出。正式頁保留 `battle-entry`、`battle-view-builders` 及 `chest-slots.rules`。
+跨核心及頁面轉接的測試留頁面整合層。將純模擬案例拆到戰場核心後，再隨對應關卡搬移。
+兩頁都從戰場公開入口取得契約。
+
+### A.2 model 目錄
 
 | 檔案 | 歸屬與搬移位置 | 基準依據 |
 | --- | --- | --- |
 | `model/affix-slot-drop.integration.spec.ts` | **戰場核心**。model | 測試匯入 `model/simulation/battle-simulator.ts:7`、`model/battle-state.ts:8` |
 | `model/affix-tier-drop.integration.spec.ts` | **戰場核心**。model | 測試匯入 `model/simulation/battle-simulator.ts:5`、`model/battle-state.ts:6` |
-| `model/battle-audio.spec.ts` | **戰場核心**。model | 測試匯入 `model/battle-audio.ts:3` |
+| `model/battle-audio.spec.ts` | **戰場核心**。model | 測試匯入 `model/battle-audio.ts:3`、`src/shared/lib/audio/index.ts:2` |
 | `model/battle-audio.ts` | **戰場核心**。model | 由 `model/simulation/battle-monsters.ts:4` 引用；匯入 `src/entities/stage/index.ts:8`、`src/shared/lib/audio/index.ts:9` |
-| `model/battle-chat-log.spec.ts` | **頁面流程**。頁面轉接聊天、翻譯及素材 | 測試匯入 `model/battle-chat-log.ts:4` |
+| `model/battle-chat-log.spec.ts` | **頁面流程**。頁面轉接聊天、翻譯及素材 | 測試匯入 `model/battle-chat-log.ts:4`、`src/shared/lib/i18n/testing/index.ts:1` |
 | `model/battle-chat-log.ts` | **頁面流程**。頁面轉接聊天、翻譯及素材 | 由 `ui/battle.page.ts:7` 引用；匯入 `model/skills/skill-executor.ts:6`、`model/battle-state.ts:7` |
-| `model/battle-click-move.spec.ts` | **戰場核心**。model | 測試匯入 `model/battle-click-move.ts:2` |
+| `model/battle-click-move.spec.ts` | **戰場核心**。model | 測試匯入 `model/battle-click-move.ts:2`、`src/shared/lib/walk-grid/index.ts:9` |
 | `model/battle-click-move.ts` | **戰場核心**。model | 由 `ui/battle.page.ts:90` 引用；匯入 `src/shared/lib/walk-grid/index.ts:7`、`src/shared/lib/orbit-camera.ts:8` |
-| `model/battle-constants.ts` | **戰場核心**。model | 由 `model/battle-view-builders.ts:50` 引用；匯入 `model/battle-state.ts:14` |
+| `model/battle-constants.ts` | **戰場核心**。model | 由 `model/battle-view-builders.ts:50` 引用；匯入 `model/battle-state.ts:14`、`src/entities/monster/index.ts:7` |
 | `model/battle-entry.ts` | **頁面流程**。正式讀檔及結算獎勵入口 | 由 `ui/battle.page.ts:89` 引用；匯入 `model/battle-state.ts:15`、`model/story/story-data.ts:17` |
 | `model/battle-hooks-behaviors.integration.spec.ts` | **戰場核心**。model | 測試匯入 `model/simulation/battle-simulator.ts:7`、`model/battle-state.ts:8` |
 | `model/battle-page.rules.spec.ts` | **頁面流程**。正式局暫停和離場決策 | 測試匯入 `model/battle-page.rules.ts:2` |
-| `model/battle-page.rules.ts` | **頁面流程**。正式局暫停和離場決策 | 由 `model/index.ts:153` 引用；無外部匯入 |
-| `model/battle-shortcuts.spec.ts` | **頁面流程**。正式頁面快捷鈕視圖狀態 | 測試匯入 `model/battle-shortcuts.ts:3` |
+| `model/battle-page.rules.ts` | **頁面流程**。正式局暫停和離場決策 | 由 `model/index.ts:153` 引用；無專案內匯入 |
+| `model/battle-shortcuts.spec.ts` | **頁面流程**。正式頁面快捷鈕視圖狀態 | 測試匯入 `model/battle-shortcuts.ts:3`、`src/shared/lib/storage/index.ts:2` |
 | `model/battle-shortcuts.ts` | **頁面流程**。正式頁面快捷鈕視圖狀態 | 由 `ui/battle-shortcuts.component.ts:4` 引用；匯入 `src/entities/difficulty/index.ts:1`、`src/shared/lib/storage/index.ts:2` |
-| `model/battle-skill-audio.spec.ts` | **戰場核心**。model | 測試匯入 `model/battle-skill-audio.ts:3` |
+| `model/battle-skill-audio.spec.ts` | **戰場核心**。model | 測試匯入 `model/battle-skill-audio.ts:3`、`src/entities/skill/index.ts:2` |
 | `model/battle-skill-audio.ts` | **戰場核心**。model | 由 `lib/hit-feedback/cumulative-hit-pitch.ts:1` 引用；匯入 `model/battle-state.ts:1` |
 | `model/battle-stat-breakdown.spec.ts` | **戰場核心**。model | 測試匯入 `model/battle-stat-breakdown.ts:10`、`model/player/player-init.ts:11` |
 | `model/battle-stat-breakdown.ts` | **戰場核心**。model | 由 `model/simulation/battle-stat-projection.ts:13` 引用；匯入 `model/battle-state.ts:21`、`model/player/player-init.ts:22` |
 | `model/battle-state.ts` | **戰場核心**。model | 由 `lib/actors/battle-falcon-flights.ts:4` 引用；匯入 `model/combat/incoming-damage-log.ts:1`、`model/combat/attack-speed.ts:2` |
-| `model/battle-tables.schema.ts` | **戰場核心**。arena model 根目錄，與 data/battle-tables 配對 | 由 `model/battle-tables.ts:2` 引用；匯入 `zod:1` |
-| `model/battle-tables.ts` | **戰場核心**。model | 由 `model/battle-view-builders.ts:61` 引用；匯入 `data/battle-tables.data.json:1`、`model/battle-tables.schema.ts:2` |
+| `model/battle-tables.schema.ts` | **戰場核心**。arena model 根目錄，與 data/battle-tables 配對 | 由 `model/battle-tables.ts:6` 引用；匯入 `zod:1` |
+| `model/battle-tables.ts` | **戰場核心**。model | 由 `model/battle-view-builders.ts:61` 引用；匯入 `data/battle-tables.data.json:5`、`model/battle-tables.schema.ts:8` |
 | `model/battle-view-builders.spec.ts` | **頁面流程**。依賴 HUD、掉落展示及暫停 widget | 測試匯入 `model/battle-view-builders.ts:10`、`model/battle-tables.ts:20` |
 | `model/battle-view-builders.ts` | **頁面流程**。依賴 HUD、掉落展示及暫停 widget | 由 `model/progression/chest-slots.rules.ts:8` 引用；匯入 `model/battle-constants.ts:50`、`model/battle-state.ts:52` |
 | `model/boss-attacks.integration.spec.ts` | **戰場核心**。model | 測試匯入 `model/simulation/battle-simulator.ts:6`、`model/battle-state.ts:7` |
 | `model/boss-gear-drop.integration.spec.ts` | **戰場核心**。model | 測試匯入 `model/simulation/battle-simulator.ts:7`、`model/battle-constants.ts:8` |
+| `model/bosses/behavior-tree.spec.ts` | **戰場核心**。共用。model/boss-runtime | 測試匯入 `src/entities/monster/index.ts:3`、`model/bosses/behavior-tree.ts:4` |
+| `model/bosses/behavior-tree.ts` | **戰場核心**。共用。model/boss-runtime | 由 `model/bosses/controller.ts:29` 引用；匯入 `src/entities/monster/index.ts:1` |
+| `model/bosses/boss-atom-executor.ts` | **戰場核心**。共用。model/boss-runtime | 由 `model/bosses/controller.ts:30` 引用；匯入 `src/entities/monster/index.ts:1`、`src/shared/lib/combat-action/index.ts:2` |
+| `model/bosses/boss-atom-queue.ts` | **戰場核心**。共用。model/boss-runtime | 由 `model/bosses/boss-atom-executor.ts:6` 引用；匯入 `src/entities/monster/index.ts:1`、`model/battle-state.ts:3` |
+| `model/bosses/boss-tree-snapshot.ts` | **戰場核心**。共用。model/boss-runtime | 由 `model/bosses/controller.ts:32` 引用；匯入 `model/bosses/boss-atom-queue.ts:3` |
+| `model/bosses/cast.ts` | **戰場核心**。共用。model/boss-runtime | 由 `model/bosses/boss-atom-executor.ts:5` 引用；匯入 `src/entities/monster/index.ts:1`、`src/entities/status-effect/index.ts:2` |
+| `model/bosses/catalog.ts` | **戰場核心**。共用。model/boss-runtime；欄位專屬規則逐關轉註冊 | 由 `model/bosses/boss-atom-executor.ts:9` 引用；匯入 `src/entities/monster/index.ts:1`、`model/battle-state.ts:4` |
+| `model/bosses/controller.spec.ts` | **戰場核心**。共用。model/boss-runtime；專屬邏輯用 handler | 測試匯入 `src/entities/difficulty/index.ts:3`、`src/entities/monster/index.ts:4` |
+| `model/bosses/controller.ts` | **戰場核心**。共用。model/boss-runtime；專屬邏輯用 handler | 由 `model/simulation/battle-runtime-state.ts:17` 引用；匯入 `src/entities/monster/index.ts:1`、`src/entities/run-session/index.ts:6` |
+| `model/bosses/deep-tide-atoms.ts` | **戰場核心**。單關。stages/deep_tide_rift | 由 `model/bosses/boss-atom-executor.ts:8` 引用；匯入 `src/entities/monster/index.ts:1`、`data/deep-tide-attacks.data.json:3` |
+| `model/bosses/deep-tide-attacks.ts` | **戰場核心**。單關。stages/deep_tide_rift | 由 `model/bosses/boss-atom-executor.ts:7` 引用；匯入 `data/deep-tide-attacks.data.json:1`、`model/battle-state.ts:2` |
+| `model/bosses/deep-tide-tree.spec.ts` | **戰場核心**。單關。stages/deep_tide_rift | 測試匯入 `src/entities/difficulty/index.ts:5`、`model/battle-state.ts:6` |
+| `model/bosses/encounter-script-tree.spec.ts` | **戰場核心**。共用。model/boss-runtime | 測試匯入 `src/entities/difficulty/index.ts:5`、`model/battle-state.ts:6` |
+| `model/bosses/festival-encounter-atoms.ts` | **戰場核心**。節慶。stages/festival | 由 `model/bosses/boss-atom-executor.ts:10` 引用；匯入 `src/entities/monster/index.ts:1`、`model/battle-state.ts:3` |
+| `model/bosses/festival-encounter-queue.ts` | **戰場核心**。節慶。stages/festival | 由 `model/bosses/boss-atom-queue.ts:5` 引用；無專案內匯入 |
+| `model/bosses/festival-encounter-runtime.ts` | **戰場核心**。節慶。stages/festival | 由 `model/bosses/boss-atom-executor.ts:11` 引用；匯入 `model/battle-state.ts:1`、`model/bosses/boss-atom-queue.ts:2` |
+| `model/bosses/festival-encounter-tree.spec.ts` | **戰場核心**。節慶。stages/festival | 測試匯入 `src/entities/difficulty/index.ts:5`、`model/battle-state.ts:6` |
+| `model/bosses/field-encounter-atoms.ts` | **戰場核心**。共用。model/boss-runtime | 由 `model/bosses/boss-atom-executor.ts:17` 引用；匯入 `src/entities/monster/index.ts:1`、`model/battle-state.ts:3` |
+| `model/bosses/field-encounter-queue.ts` | **戰場核心**。共用。model/boss-runtime | 由 `model/bosses/boss-atom-queue.ts:7` 引用；無專案內匯入 |
+| `model/bosses/field-encounter-tree.spec.ts` | **戰場核心**。共用。model/boss-runtime | 測試匯入 `src/entities/difficulty/index.ts:5`、`model/battle-state.ts:6` |
+| `model/bosses/geffen-attacks.ts` | **戰場核心**。共用。model/boss-runtime；旗幟過濾可拆到 stages/geffen | 由 `model/bosses/catalog.ts:6` 引用；匯入 `model/battle-state.ts:1`、`model/bosses/cast.ts:2` |
+| `model/bosses/geffen-encounter.ts` | **戰場核心**。共用待細分。model/boss-runtime；證明限定後移吉芬場地掛鉤 | 由 `model/bosses/controller.ts:37` 引用；匯入 `src/entities/monster/index.ts:1`、`model/battle-state.ts:2` |
+| `model/bosses/geometry.spec.ts` | **戰場核心**。共用。model/boss-runtime | 測試匯入 `model/battle-state.ts:3`、`model/bosses/geometry.ts:4` |
+| `model/bosses/geometry.ts` | **戰場核心**。共用。model/boss-runtime | 由 `model/bosses/controller.ts:26` 引用；匯入 `model/battle-state.ts:1` |
+| `model/bosses/goblin-attacks.ts` | **戰場核心**。共用。model/boss-runtime | 由 `model/bosses/catalog.ts:17` 引用；匯入 `model/battle-state.ts:1`、`model/bosses/cast.ts:2` |
+| `model/bosses/goblin-encounter-atoms.ts` | **戰場核心**。共用。model/boss-runtime | 由 `model/bosses/boss-atom-executor.ts:12` 引用；匯入 `src/entities/monster/index.ts:1`、`model/battle-state.ts:3` |
+| `model/bosses/goblin-encounter-queue.ts` | **戰場核心**。共用。model/boss-runtime | 由 `model/bosses/boss-atom-queue.ts:8` 引用；無專案內匯入 |
+| `model/bosses/goblin-encounter-runtime.ts` | **戰場核心**。共用。model/boss-runtime | 由 `model/bosses/controller.ts:22` 引用；匯入 `model/battle-state.ts:1`、`model/bosses/boss-atom-queue.ts:2` |
+| `model/bosses/goblin-encounter-tree.spec.ts` | **戰場核心**。共用。model/boss-runtime | 測試匯入 `src/entities/difficulty/index.ts:5`、`model/battle-state.ts:6` |
+| `model/bosses/goblin-throne.ts` | **戰場核心**。單關。stages/goblin_throne | 由 `model/bosses/controller.ts:33` 引用；匯入 `model/battle-state.ts:1`、`model/deterministic-rng.ts:2` |
+| `model/bosses/ink-encounter-atoms.ts` | **戰場核心**。節慶。stages/festival | 由 `model/bosses/boss-atom-executor.ts:13` 引用；匯入 `src/entities/monster/index.ts:1`、`model/battle-state.ts:3` |
+| `model/bosses/ink-encounter-queue.ts` | **戰場核心**。節慶。stages/festival | 由 `model/bosses/boss-atom-queue.ts:9` 引用；無專案內匯入 |
+| `model/bosses/ink-script.ts` | **戰場核心**。節慶。stages/festival | 由 `model/bosses/ink-encounter-atoms.ts:7` 引用；無專案內匯入 |
+| `model/bosses/jump-boss-tree.spec.ts` | **戰場核心**。共用。model/boss-runtime | 測試匯入 `src/entities/difficulty/index.ts:5`、`model/battle-state.ts:6` |
+| `model/bosses/kobold-encounter-atoms.ts` | **戰場核心**。共用。model/boss-runtime | 由 `model/bosses/boss-atom-executor.ts:14` 引用；匯入 `src/entities/monster/index.ts:1`、`model/battle-state.ts:3` |
+| `model/bosses/kobold-encounter-queue.ts` | **戰場核心**。共用。model/boss-runtime | 由 `model/bosses/boss-atom-queue.ts:6` 引用；無專案內匯入 |
+| `model/bosses/kobold-encounter-runtime.ts` | **戰場核心**。共用。model/boss-runtime | 由 `model/bosses/controller.ts:21` 引用；匯入 `model/battle-state.ts:1`、`model/bosses/boss-atom-queue.ts:2` |
+| `model/bosses/kobold-encounter-tree.spec.ts` | **戰場核心**。共用。model/boss-runtime | 測試匯入 `src/entities/difficulty/index.ts:5`、`model/battle-state.ts:6` |
+| `model/bosses/label.ts` | **戰場核心**。共用。model/boss-runtime | 由 `lib/scene/battle-scene.ts:31` 引用；匯入 `data/boss-attack-labels.json:1` |
+| `model/bosses/lake-encounter-atoms.ts` | **戰場核心**。共用。model/boss-runtime；活動與海底分開提供資料 | 由 `model/bosses/boss-atom-executor.ts:15` 引用；匯入 `src/entities/monster/index.ts:1`、`model/battle-state.ts:3` |
+| `model/bosses/louyang-attacks.ts` | **戰場核心**。節慶。stages/festival | 由 `model/bosses/boss-atom-executor.ts:16` 引用；匯入 `model/battle-state.ts:1`、`model/bosses/cast.ts:3` |
+| `model/bosses/moon-bell.ts` | **戰場核心**。共用。model/boss-runtime | 由 `model/bosses/controller.ts:38` 引用；匯入 `src/entities/run-session/index.ts:1`、`model/battle-state.ts:3` |
+| `model/bosses/phase-two-atoms.ts` | **戰場核心**。共用。model/boss-runtime | 由 `model/bosses/boss-atom-executor.ts:18` 引用；匯入 `src/entities/monster/index.ts:1`、`model/battle-state.ts:2` |
+| `model/bosses/phase-two-tree.spec.ts` | **戰場核心**。共用。model/boss-runtime | 測試匯入 `src/entities/account-stash/index.ts:5`、`src/entities/character/index.ts:6` |
+| `model/bosses/pyramid-attacks.ts` | **戰場核心**。單關。stages/pyramid | 由 `lib/actors/battle-monster-visuals.ts:6` 引用；匯入 `model/battle-state.ts:1`、`model/bosses/cast.ts:2` |
+| `model/bosses/pyramid-encounter-atoms.ts` | **戰場核心**。共用。model/boss-runtime；金字塔專屬場地規則由 stages/pyramid 提供 | 由 `model/bosses/boss-atom-executor.ts:21` 引用；匯入 `src/entities/monster/index.ts:1`、`model/bosses/boss-atom-queue.ts:3` |
+| `model/bosses/pyramid-encounter-queue.ts` | **戰場核心**。共用。model/boss-runtime | 由 `model/bosses/boss-atom-queue.ts:12` 引用；無專案內匯入 |
+| `model/bosses/sea-fox-tree.spec.ts` | **戰場核心**。共用。model/boss-runtime | 測試匯入 `src/entities/difficulty/index.ts:5`、`model/battle-state.ts:6` |
+| `model/bosses/shaman-attacks.ts` | **戰場核心**。共用。model/boss-runtime | 由 `model/bosses/catalog.ts:35` 引用；匯入 `model/bosses/cast.ts:1` |
+| `model/bosses/snake-lord.ts` | **戰場核心**。節慶。stages/festival | 由 `model/bosses/catalog.ts:29` 引用；匯入 `model/bosses/cast.ts:1`、`model/bosses/ink-script.ts:2` |
+| `model/bosses/strouf-tree.spec.ts` | **戰場核心**。共用。model/boss-runtime | 測試匯入 `src/entities/account-stash/index.ts:5`、`src/entities/character/index.ts:6` |
+| `model/bosses/toy-factory-attacks.ts` | **戰場核心**。單關。stages/toy_factory；共用招式 handler 保留原登記 | 由 `model/bosses/boss-atom-executor.ts:19` 引用；匯入 `model/bosses/cast.ts:6` |
+| `model/bosses/upstream-boss-attacks.spec.ts` | **戰場核心**。共用。model/boss-runtime | 測試匯入 `model/simulation/battle-simulator.ts:11`、`model/bosses/controller.ts:14` |
+| `model/bosses/white-lady.ts` | **戰場核心**。節慶。stages/festival | 由 `model/bosses/catalog.ts:32` 引用；匯入 `model/bosses/cast.ts:1` |
+| `model/bosses/workshop-encounter-atoms.ts` | **戰場核心**。共用。model/boss-runtime；關卡掛鉤只宣告專屬條件 | 由 `model/bosses/boss-atom-executor.ts:20` 引用；匯入 `src/entities/monster/index.ts:1`、`model/bosses/boss-atom-queue.ts:3` |
+| `model/bosses/workshop-encounter-queue.ts` | **戰場核心**。共用。model/boss-runtime | 由 `model/bosses/boss-atom-queue.ts:10` 引用；無專案內匯入 |
+| `model/bosses/workshop-encounter-tree.spec.ts` | **戰場核心**。共用。model/boss-runtime | 測試匯入 `model/bosses/boss-tree-snapshot.ts:8`、`model/bosses/controller.ts:9` |
 | `model/bundle-acceptance.integration.spec.ts` | **戰場核心**。model | 測試匯入 `model/simulation/battle-simulator.ts:7`、`model/battle-state.ts:8` |
 | `model/byalan-boss-attacks.integration.spec.ts` | **戰場核心**。model | 測試匯入 `model/simulation/battle-simulator.ts:6`、`model/battle-state.ts:7` |
-| `model/cheat-commands.integration.spec.ts` | **戰場核心**。model | 測試匯入 `model/simulation/battle-simulator.ts:8` |
-| `model/combat/attack-speed.spec.ts` | **戰場核心**。model/combat | 測試匯入 `model/combat/attack-speed.ts:3` |
-| `model/combat/attack-speed.ts` | **戰場核心**。model/combat | 由 `model/battle-state.ts:2` 引用；無外部匯入 |
+| `model/cheat-commands.integration.spec.ts` | **戰場核心**。model | 測試匯入 `model/simulation/battle-simulator.ts:8`、`src/entities/account-stash/index.ts:2` |
+| `model/combat-overflow.integration.spec.ts` | **戰場核心**。model | 測試匯入 `model/simulation/battle-simulator.ts:7`、`model/battle-state.ts:8` |
+| `model/combat/attack-speed.spec.ts` | **戰場核心**。model/combat | 測試匯入 `model/combat/attack-speed.ts:3`、`src/entities/character/index.ts:1` |
+| `model/combat/attack-speed.ts` | **戰場核心**。model/combat | 由 `model/battle-state.ts:2` 引用；無專案內匯入 |
 | `model/combat/cluster-targeting.spec.ts` | **戰場核心**。model/combat | 測試匯入 `model/combat/cluster-targeting.ts:2`、`model/skills/skill-execution-host.ts:3` |
 | `model/combat/cluster-targeting.ts` | **戰場核心**。model/combat | 由 `model/skills/active-skill-casts.ts:33` 引用；匯入 `model/skills/skill-execution-host.ts:12`、`model/combat/target-priority.ts:13` |
 | `model/combat/combo-system.ts` | **戰場核心**。model/combat | 由 `model/simulation/battle-initialization.ts:19` 引用；匯入 `model/battle-constants.ts:9`、`model/battle-state.ts:15` |
 | `model/combat/damage-pipeline.spec.ts` | **戰場核心**。model/combat | 測試匯入 `model/combat/damage-pipeline.ts:6`、`model/player/player-init.ts:16` |
 | `model/combat/damage-pipeline.ts` | **戰場核心**。model/combat | 由 `model/player/talent-hooks.ts:17` 引用；匯入 `model/battle-constants.ts:18`、`model/battle-state.ts:34` |
-| `model/combat/incoming-damage-log.spec.ts` | **戰場核心**。model/combat | 測試匯入 `model/combat/incoming-damage-log.ts:8`、`model/simulation/battle-simulator.ts:6` |
+| `model/combat/incoming-damage-log.spec.ts` | **頁面流程**。記錄與暫停畫面的整合測試 | 測試匯入 `model/combat/incoming-damage-log.ts:8`、`model/simulation/battle-simulator.ts:6` |
 | `model/combat/incoming-damage-log.ts` | **戰場核心**。model/combat | 由 `model/battle-state.ts:1` 引用；匯入 `src/entities/run-session/index.ts:1` |
 | `model/combat/target-priority.integration.spec.ts` | **戰場核心**。model/combat | 測試匯入 `model/simulation/battle-simulator.ts:8`、`model/battle-state.ts:9` |
 | `model/combat/target-priority.ts` | **戰場核心**。model/combat | 由 `model/combat/cluster-targeting.ts:13` 引用；匯入 `src/entities/monster/index.ts:1` |
-| `model/combat-overflow.integration.spec.ts` | **戰場核心**。model | 測試匯入 `model/simulation/battle-simulator.ts:7`、`model/battle-state.ts:8` |
-| `model/coverage.md` | **戰場核心**。模型測試與移植對照文件；移到 arena model 並更新現行索引 | `model/coverage.md:1` 的實作覆蓋清單 |
+| `model/coverage.md` | **戰場核心**。模型測試與移植對照文件；移到 arena model 並更新現行索引 | 無專案內匯入 |
 | `model/deep-tide-attacks.schema.ts` | **戰場核心**。arena model 根目錄，與 data/deep-tide-attacks 配對；供 stages/deep_tide_rift 使用 | 匯入 `zod:1`；無 TS 呼叫者 |
 | `model/deep-tide-rift.integration.spec.ts` | **戰場核心**。model | 測試匯入 `model/simulation/battle-simulator.ts:9`、`model/battle-state.ts:10` |
 | `model/deterministic-rng.spec.ts` | **戰場核心**。model | 測試匯入 `model/deterministic-rng.ts:2` |
-| `model/deterministic-rng.ts` | **戰場核心**。model | 由 `model/bosses/controller.ts:9` 引用；無外部匯入 |
-| `model/endless-tower.spec.ts` | **戰場核心**。model | 測試匯入 `model/battle-entry.ts:22`、`model/simulation/battle-simulator.ts:23` |
-| `model/endless-tower.ts` | **戰場核心**。model | 由 `model/simulation/battle-endless.ts:2` 引用；匯入 `model/battle-state.ts:17` |
-| `model/expanded-content-battle.integration.spec.ts` | **戰場核心**。model | 測試匯入 `model/battle-constants.ts:10`、`model/simulation/battle-simulator.ts:11` |
-| `model/expanded-e4-and-cards.integration.spec.ts` | **戰場核心**。model | 測試匯入 `model/simulation/battle-simulator.ts:15`、`model/battle-state.ts:16` |
-| `model/expanded-encounters-parity.spec.ts` | **戰場核心**。model | 測試匯入 `model/battle-tables.ts:11` |
-| `model/expanded-maze.integration.spec.ts` | **戰場核心**。model | 測試匯入 `model/spawning/wave-spawner.ts:2`、`model/battle-audio.ts:16` |
-| `model/expanded-orc-village.integration.spec.ts` | **戰場核心**。model | 測試匯入 `model/spawning/wave-spawner.ts:2`、`model/battle-audio.ts:16` |
-| `model/expanded-pyramid.integration.spec.ts` | **戰場核心**。model | 測試匯入 `model/battle-audio.ts:12`、`model/battle-entry.ts:13` |
+| `model/deterministic-rng.ts` | **戰場核心**。model | 由 `model/bosses/controller.ts:9` 引用；無專案內匯入 |
+| `model/endless-tower.spec.ts` | **頁面流程**。塔樓讀檔、模擬、重播及結算的整合測試 | 測試匯入 `model/battle-entry.ts:22`、`model/simulation/battle-simulator.ts:23` |
+| `model/endless-tower.ts` | **戰場核心**。model | 由 `model/simulation/battle-endless.ts:2` 引用；匯入 `model/battle-state.ts:17`、`src/entities/tower/index.ts:6` |
+| `model/expanded-content-battle.integration.spec.ts` | **頁面流程**。擴充場次的戰鬥與頁面投影 | 測試匯入 `model/battle-constants.ts:10`、`model/simulation/battle-simulator.ts:11` |
+| `model/expanded-e4-and-cards.integration.spec.ts` | **頁面流程**。擴充卡片與頁面投影 | 測試匯入 `model/simulation/battle-simulator.ts:15`、`model/battle-state.ts:16` |
+| `model/expanded-encounters-parity.spec.ts` | **戰場核心**。model | 測試匯入 `model/battle-tables.ts:11`、`src/entities/card/index.ts:2` |
+| `model/expanded-maze.integration.spec.ts` | **頁面流程**。包含 battle-entry 的迷宮整合測試 | 測試匯入 `model/spawning/wave-spawner.ts:2`、`model/battle-audio.ts:16` |
+| `model/expanded-orc-village.integration.spec.ts` | **頁面流程**。包含 battle-entry 的獸人村整合測試 | 測試匯入 `model/spawning/wave-spawner.ts:2`、`model/battle-audio.ts:16` |
+| `model/expanded-pyramid.integration.spec.ts` | **頁面流程**。包含 battle-entry 的金字塔整合測試 | 測試匯入 `model/battle-audio.ts:12`、`model/battle-entry.ts:13` |
 | `model/expanded-status-battle.integration.spec.ts` | **戰場核心**。model | 測試匯入 `model/simulation/battle-simulator.ts:19`、`model/battle-state.ts:20` |
-| `model/expanded-toy-factory.integration.spec.ts` | **戰場核心**。model | 測試匯入 `model/battle-audio.ts:16`、`model/battle-constants.ts:17` |
+| `model/expanded-toy-factory.integration.spec.ts` | **頁面流程**。包含 battle-entry 及畫面投影的玩具工廠整合測試 | 測試匯入 `model/battle-audio.ts:16`、`model/battle-constants.ts:17` |
 | `model/field-boss-encounters.integration.spec.ts` | **戰場核心**。model | 測試匯入 `model/simulation/battle-simulator.ts:9`、`model/bosses/catalog.ts:10` |
-| `model/flee.spec.ts` | **戰場核心**。model | 測試匯入 `model/battle-chat-log.ts:12`、`model/simulation/battle-simulator.ts:13` |
-| `model/forge-skill-budget.spec.ts` | **戰場核心**。model | 測試匯入 `model/forge-skill-budget.ts:4` |
+| `model/flee.spec.ts` | **頁面流程**。離場聊天與戰鬥的整合測試 | 測試匯入 `model/battle-chat-log.ts:12`、`model/simulation/battle-simulator.ts:13` |
+| `model/forge-skill-budget.spec.ts` | **戰場核心**。model | 測試匯入 `model/forge-skill-budget.ts:4`、`src/entities/item/index.ts:2` |
 | `model/forge-skill-budget.ts` | **戰場核心**。model | 由 `model/skills/skill-modifiers.ts:25` 引用；匯入 `src/entities/item/index.ts:1`、`src/entities/skill/index.ts:2` |
 | `model/geffen-boss-attacks.integration.spec.ts` | **戰場核心**。model | 測試匯入 `model/simulation/battle-simulator.ts:7`、`model/battle-state.ts:8` |
 | `model/goblin-boss-attacks.integration.spec.ts` | **戰場核心**。model | 測試匯入 `model/simulation/battle-simulator.ts:7`、`model/battle-state.ts:8` |
 | `model/incoming-damage-view.ts` | **頁面流程**。匯入 pause-summary | 由 `ui/battle.page.ts:1` 引用；匯入 `model/bosses/label.ts:4`、`model/combat/incoming-damage-log.ts:5` |
-| `model/index.ts` | **戰場核心**。核心匯出遷 arena index；正式頁面轉接保持 page-private | 由 `ui/battle.page.ts:129` 引用；匯入 `model/battle-state.ts:5`、`model/battle-constants.ts:6` |
+| `model/index.ts` | **頁面流程**。拆分入口。核心匯出移到 widget。頁面流程留原入口 | 由 `ui/battle.page.ts:129` 引用；匯入 `model/battle-state.ts:5`、`model/battle-constants.ts:6` |
+| `model/loot/gear-effects-drop.spec.ts` | **戰場核心**。model/loot。驗證裝備效果的掉落旗標及續玩 | 測試匯入 `src/entities/item/index.ts:3`、`model/loot/loot-system.ts:4` |
 | `model/loot/loot-system.spec.ts` | **戰場核心**。model/loot | 測試匯入 `model/loot/loot-system.ts:13`、`model/battle-constants.ts:10` |
-| `model/loot/loot-system.ts` | **戰場核心**。model/loot | 由 `lib/pickups/battle-pickup-visuals.ts:15` 引用；匯入 `model/battle-constants.ts:43`、`model/battle-state.ts:65` |
+| `model/loot/loot-system.ts` | **戰場核心**。model/loot | 由 `lib/pickups/battle-pickup-visuals.ts:15` 引用；匯入 `model/battle-constants.ts:44`、`model/battle-state.ts:66` |
 | `model/louyang-boss-attacks.integration.spec.ts` | **戰場核心**。model | 測試匯入 `model/simulation/battle-simulator.ts:8`、`model/battle-state.ts:9` |
 | `model/minimap.rules.spec.ts` | **頁面流程**。正式頁的區域及標記呈現。目前只有該頁使用。座標能力隨戰場 | 測試匯入 `model/minimap.rules.ts:2` |
-| `model/minimap.rules.ts` | **頁面流程**。正式頁的區域及標記呈現。目前只有該頁使用。座標能力隨戰場 | 由 `ui/battle.page.ts:108` 引用；無外部匯入 |
+| `model/minimap.rules.ts` | **頁面流程**。正式頁的區域及標記呈現。目前只有該頁使用。座標能力隨戰場 | 由 `ui/battle.page.ts:108` 引用；無專案內匯入 |
 | `model/mob-scaling.spec.ts` | **戰場核心**。model | 測試匯入 `model/spawning/wave-spawner.ts:2` |
-| `model/monster-attributes-parity.spec.ts` | **戰場核心**。model | 測試匯入 `model/battle-constants.ts:10` |
+| `model/monster-attributes-parity.spec.ts` | **戰場核心**。model | 測試匯入 `model/battle-constants.ts:10`、`src/entities/monster/index.ts:2` |
 | `model/monster-chase.integration.spec.ts` | **戰場核心**。model | 測試匯入 `model/simulation/battle-simulator.ts:7`、`model/deterministic-rng.ts:8` |
 | `model/multi-hit-death.integration.spec.ts` | **戰場核心**。model | 測試匯入 `model/simulation/battle-simulator.ts:7`、`model/battle-state.ts:8` |
 | `model/mvp-boss-attacks.integration.spec.ts` | **戰場核心**。model | 測試匯入 `model/simulation/battle-simulator.ts:8`、`model/battle-state.ts:9` |
+| `model/native-encounter.spec.ts` | **戰場核心**。model/spawning。驗證獸人村、迷宮的原生波次及保存規則 | 測試匯入 `model/spawning/wave-spawner.ts:5`、`src/entities/stage/index.ts:4` |
 | `model/nearest-walkable.spec.ts` | **戰場核心**。model | 測試匯入 `model/nearest-walkable.ts:2` |
-| `model/nearest-walkable.ts` | **戰場核心**。model | 由 `model/bosses/controller.ts:10` 引用；匯入 `model/battle-state.ts:13` |
+| `model/nearest-walkable.ts` | **戰場核心**。model | 由 `model/bosses/controller.ts:10` 引用；匯入 `model/battle-state.ts:13`、`src/shared/lib/walk-grid/index.ts:12` |
 | `model/payon-boss-attacks.integration.spec.ts` | **戰場核心**。model | 測試匯入 `model/simulation/battle-simulator.ts:6`、`model/battle-state.ts:7` |
 | `model/payon-cave-boss-attacks.integration.spec.ts` | **戰場核心**。model | 測試匯入 `model/simulation/battle-simulator.ts:6`、`model/bosses/controller.ts:7` |
 | `model/pet-training.integration.spec.ts` | **戰場核心**。model | 測試匯入 `model/simulation/battle-simulator.ts:7`、`model/battle-state.ts:8` |
@@ -322,34 +425,34 @@ interface StageModule {
 | `model/picker-job-lineage.spec.ts` | **戰場核心**。model | 測試匯入 `model/simulation/battle-simulator.ts:8`、`model/battle-state.ts:9` |
 | `model/picker-passive-lines.spec.ts` | **戰場核心**。model | 測試匯入 `model/skills/skill-executor.ts:2`、`model/progression/picker-system.ts:3` |
 | `model/pickup-loot.integration.spec.ts` | **戰場核心**。model | 測試匯入 `model/simulation/battle-simulator.ts:7`、`model/battle-state.ts:8` |
+| `model/player-status-hud.spec.ts` | **頁面流程**。匯入 battle-hud | 測試匯入 `model/player-status-hud.ts:4`、`model/combat/damage-pipeline.ts:3` |
+| `model/player-status-hud.ts` | **頁面流程**。匯入 battle-hud | 由 `ui/battle.page.ts:99` 引用；匯入 `model/battle-state.ts:4`、`src/shared/lib/assets/index.ts:1` |
 | `model/player/battle-pet.ts` | **戰場核心**。model/player | 由 `model/simulation/battle-initialization.ts:14` 引用；匯入 `model/battle-state.ts:6`、`model/loot/loot-system.ts:7` |
-| `model/player/falcon-timing.ts` | **戰場核心**。model/player | 由 `lib/actors/battle-falcon-flights.ts:5` 引用；無外部匯入 |
+| `model/player/falcon-timing.ts` | **戰場核心**。model/player | 由 `lib/actors/battle-falcon-flights.ts:5` 引用；無專案內匯入 |
 | `model/player/pet-speech.spec.ts` | **戰場核心**。model/player | 測試匯入 `model/player/pet-speech.ts:8`、`model/simulation/battle-simulator.ts:7` |
-| `model/player/pet-speech.ts` | **戰場核心**。model/player | 由 `model/simulation/battle-initialization.ts:16` 引用；無外部匯入 |
+| `model/player/pet-speech.ts` | **戰場核心**。model/player | 由 `model/simulation/battle-initialization.ts:16` 引用；無專案內匯入 |
 | `model/player/player-init.spec.ts` | **戰場核心**。model/player | 測試匯入 `model/player/player-init.ts:21`、`model/battle-constants.ts:9` |
 | `model/player/player-init.ts` | **戰場核心**。model/player | 由 `model/battle-stat-breakdown.ts:22` 引用；匯入 `model/battle-constants.ts:60`、`model/battle-state.ts:92` |
 | `model/player/talent-hooks.spec.ts` | **戰場核心**。model/player | 測試匯入 `model/player/talent-hooks.ts:28`、`model/combat/damage-pipeline.ts:8` |
 | `model/player/talent-hooks.ts` | **戰場核心**。model/player | 由 `model/simulation/battle-initialization.ts:20` 引用；匯入 `model/player/falcon-timing.ts:1`、`model/combat/target-priority.ts:2` |
-| `model/player-status-hud.spec.ts` | **頁面流程**。匯入 battle-hud | 測試匯入 `model/player-status-hud.ts:4`、`model/combat/damage-pipeline.ts:3` |
-| `model/player-status-hud.ts` | **頁面流程**。匯入 battle-hud | 由 `ui/battle.page.ts:99` 引用；匯入 `model/battle-state.ts:4` |
 | `model/poison-source.spec.ts` | **戰場核心**。model | 測試匯入 `model/combat/damage-pipeline.ts:2` |
 | `model/progression/chest-slots.rules.spec.ts` | **頁面流程**。匯入 level-up-picker | 測試匯入 `model/progression/chest-slots.rules.ts:2` |
 | `model/progression/chest-slots.rules.ts` | **頁面流程**。匯入 level-up-picker | 由 `ui/battle.page.ts:103` 引用；匯入 `model/battle-state.ts:4`、`model/battle-view-builders.ts:8` |
-| `model/progression/passive-upgrade.ts` | **戰場核心**。model/progression | 由 `model/battle-stat-breakdown.ts:23` 引用；無外部匯入 |
-| `model/progression/picker-effect-rows.spec.ts` | **戰場核心**。model/progression | 測試匯入 `model/progression/picker-effect-rows.ts:11`、`model/simulation/battle-simulator.ts:9` |
+| `model/progression/passive-upgrade.ts` | **戰場核心**。model/progression | 由 `model/battle-stat-breakdown.ts:23` 引用；無專案內匯入 |
+| `model/progression/picker-effect-rows.spec.ts` | **頁面流程**。測試頁面轉接的卡片差值 | 測試匯入 `model/progression/picker-effect-rows.ts:11`、`model/simulation/battle-simulator.ts:9` |
 | `model/progression/picker-effect-rows.ts` | **頁面流程**。卡片說明及數值差異轉接 | 由 `ui/battle.page.ts:128` 引用；匯入 `model/battle-state.ts:5`、`model/progression/picker-system.ts:7` |
 | `model/progression/picker-system.ts` | **戰場核心**。model/progression | 由 `model/progression/picker-effect-rows.ts:7` 引用；匯入 `model/battle-constants.ts:13`、`model/progression/passive-upgrade.ts:14` |
-| `model/progression/picker-view.rules.spec.ts` | **戰場核心**。model/progression | 測試匯入 `model/progression/picker-view.rules.ts:2` |
+| `model/progression/picker-view.rules.spec.ts` | **頁面流程**。測試頁面轉接的卡片 icon 與提示 | 測試匯入 `model/progression/picker-view.rules.ts:2` |
 | `model/progression/picker-view.rules.ts` | **頁面流程**。卡片 icon 及提示轉接 | 由 `ui/battle.page.ts:107` 引用；匯入 `model/battle-state.ts:6`、`model/skills/skill-executor.ts:7` |
 | `model/progression/run-picker-snapshot.spec.ts` | **戰場核心**。model/progression | 測試匯入 `model/progression/run-picker-snapshot.ts:2` |
 | `model/progression/run-picker-snapshot.ts` | **戰場核心**。model/progression | 由 `model/simulation/battle-snapshot-restore.ts:11` 引用；匯入 `data/legacy-run-labels.json:3`、`model/battle-state.ts:4` |
-| `model/progression/upgrade-text.spec.ts` | **戰場核心**。model/progression | 測試匯入 `model/progression/upgrade-text.ts:9`、`model/battle-state.ts:8` |
-| `model/progression/upgrade-text.ts` | **頁面流程**。升級歷史文字及提示 | 由 `ui/battle.page.ts:127` 引用；匯入 `model/battle-state.ts:3` |
+| `model/progression/upgrade-text.spec.ts` | **頁面流程**。測試頁面轉接的升級歷史文字 | 測試匯入 `model/progression/upgrade-text.ts:9`、`model/battle-state.ts:8` |
+| `model/progression/upgrade-text.ts` | **頁面流程**。升級歷史文字及提示 | 由 `ui/battle.page.ts:127` 引用；匯入 `model/battle-state.ts:3`、`src/entities/skill/index.ts:1` |
 | `model/projectile-targets.spec.ts` | **戰場核心**。model | 測試匯入 `model/player/player-init.ts:4`、`model/skills/skill-executor.ts:5` |
-| `model/pyramid-boss-attacks.integration.spec.ts` | **戰場核心**。model | 測試匯入 `model/simulation/battle-simulator.ts:6` |
+| `model/pyramid-boss-attacks.integration.spec.ts` | **戰場核心**。model | 測試匯入 `model/simulation/battle-simulator.ts:6`、`src/entities/account-stash/index.ts:1` |
 | `model/pyramid-snapshot.ts` | **戰場核心**。model/simulation；原子技能也使用玩家序列化 | 由 `model/bosses/controller.ts:11` 引用；匯入 `model/combat/damage-pipeline.ts:1`、`model/skills/skill-execution-host.ts:2` |
 | `model/sewer-boss-attacks.integration.spec.ts` | **戰場核心**。model | 測試匯入 `model/simulation/battle-simulator.ts:6`、`model/battle-state.ts:7` |
-| `model/sfx.spec.ts` | **戰場核心**。model | 測試匯入 `model/simulation/battle-simulator.ts:7` |
+| `model/sfx.spec.ts` | **戰場核心**。model | 測試匯入 `model/simulation/battle-simulator.ts:7`、`src/entities/account-stash/index.ts:3` |
 | `model/simulation/battle-atom-restore.ts` | **戰場核心**。model/simulation | 由 `model/simulation/battle-simulator.ts:61` 引用；匯入 `model/skills/skill-atom-snapshot.ts:1`、`model/pyramid-snapshot.ts:2` |
 | `model/simulation/battle-buffs.ts` | **戰場核心**。model/simulation | 由 `model/simulation/battle-simulator.ts:70` 引用；匯入 `model/combat/damage-pipeline.ts:1`、`model/simulation/battle-simulation-context.ts:2` |
 | `model/simulation/battle-deity-effects.ts` | **戰場核心**。model/simulation | 由 `model/simulation/battle-simulator.ts:86` 引用；匯入 `model/skills/skill-deity-effects.ts:2`、`model/skills/skill-execution-host.ts:3` |
@@ -370,10 +473,10 @@ interface StageModule {
 | `model/simulation/battle-run-controls.ts` | **戰場核心**。model/simulation | 由 `model/simulation/battle-simulator.ts:16` 引用；匯入 `model/battle-state.ts:2`、`model/simulation/battle-simulation-context.ts:3` |
 | `model/simulation/battle-run-items.ts` | **戰場核心**。model/simulation | 由 `model/simulation/battle-simulator.ts:151` 引用；匯入 `model/skills/skill-deity.ts:3`、`model/battle-constants.ts:4` |
 | `model/simulation/battle-runtime-state.ts` | **戰場核心**。model/simulation | 由 `model/simulation/battle-atom-restore.ts:5` 引用；匯入 `model/combat/incoming-damage-log.ts:1`、`model/skills/skill-atom-types.ts:3` |
-| `model/simulation/battle-simulation-context.ts` | **戰場核心**。model/simulation | 由 `model/simulation/battle-atom-restore.ts:6` 引用；匯入 `model/battle-state.ts:1`、`model/skills/skill-atom-snapshot.ts:2` |
-| `model/simulation/battle-simulator.spec.ts` | **戰場核心**。model/simulation | 測試匯入 `model/simulation/battle-simulator.ts:10`、`model/battle-shortcuts.ts:11` |
+| `model/simulation/battle-simulation-context.ts` | **戰場核心**。model/simulation | 由 `model/simulation/battle-atom-restore.ts:6` 引用；匯入 `model/battle-state.ts:16`、`model/skills/skill-atom-snapshot.ts:2` |
+| `model/simulation/battle-simulator.spec.ts` | **頁面流程**。拆分模擬與頁面步進測試。快捷步進案例留頁面 | 測試匯入 `model/simulation/battle-simulator.ts:10`、`model/battle-shortcuts.ts:11` |
 | `model/simulation/battle-simulator.ts` | **戰場核心**。model/simulation | 由 `model/index.ts:7` 引用；匯入 `model/skills/skill-atom-types.ts:1`、`model/battle-state.ts:2` |
-| `model/simulation/battle-skill-host.ts` | **戰場核心**。model/simulation | 由 `model/simulation/battle-simulator.ts:77` 引用；匯入 `model/skills/skill-cone-targets.ts:1`、`model/battle-skill-audio.ts:2` |
+| `model/simulation/battle-skill-host.ts` | **戰場核心**。model/simulation | 由 `model/simulation/battle-simulator.ts:77` 引用；匯入 `model/skills/skill-cone-targets.ts:1`、`model/battle-skill-audio.ts:7` |
 | `model/simulation/battle-snapshot-restore.ts` | **戰場核心**。model/simulation | 由 `model/simulation/battle-simulator.ts:62` 引用；匯入 `model/skills/skill-atom-snapshot.ts:1`、`model/skills/skill-execution-host.ts:10` |
 | `model/simulation/battle-snapshot-write.ts` | **戰場核心**。model/simulation | 由 `model/simulation/battle-simulator.ts:60` 引用；匯入 `model/simulation/battle-runtime-state.ts:1`、`model/progression/run-picker-snapshot.ts:11` |
 | `model/simulation/battle-stat-projection.ts` | **戰場核心**。model/simulation | 由 `model/simulation/battle-simulator.ts:7` 引用；匯入 `model/endless-tower.ts:2`、`model/battle-state.ts:3` |
@@ -387,12 +490,12 @@ interface StageModule {
 | `model/simulation/battle-zones.ts` | **戰場核心**。model/simulation | 由 `model/simulation/battle-simulator.ts:172` 引用；匯入 `model/skills/skill-deity-effects.ts:2`、`model/combat/target-priority.ts:3` |
 | `model/skill-atoms.integration.spec.ts` | **戰場核心**。model | 測試匯入 `model/simulation/battle-simulator.ts:8`、`model/battle-state.ts:9` |
 | `model/skill-closure-audio.integration.spec.ts` | **戰場核心**。model | 測試匯入 `model/battle-skill-audio.ts:7`、`model/simulation/battle-simulator.ts:8` |
-| `model/skill-cooldown-range.spec.ts` | **戰場核心**。model | 測試匯入 `model/simulation/battle-simulator.ts:5` |
-| `model/skill-damage-upgrade.spec.ts` | **戰場核心**。model | 測試匯入 `model/progression/picker-system.ts:3`、`model/progression/upgrade-text.ts:6` |
+| `model/skill-cooldown-range.spec.ts` | **戰場核心**。model | 測試匯入 `model/simulation/battle-simulator.ts:5`、`src/entities/account-stash/index.ts:2` |
+| `model/skill-damage-upgrade.spec.ts` | **頁面流程**。包含頁面升級提示的傷害整合測試 | 測試匯入 `model/progression/picker-system.ts:3`、`model/progression/upgrade-text.ts:6` |
 | `model/skill-impact-timing.integration.spec.ts` | **戰場核心**。model | 測試匯入 `model/simulation/battle-simulator.ts:6`、`model/battle-state.ts:7` |
 | `model/skill-level-affix.integration.spec.ts` | **戰場核心**。model | 測試匯入 `model/simulation/battle-simulator.ts:7`、`model/battle-state.ts:8` |
 | `model/skill-levels.integration.spec.ts` | **戰場核心**。model | 測試匯入 `model/battle-constants.ts:8`、`model/battle-skill-audio.ts:9` |
-| `model/skill-wiki-targets.spec.ts` | **戰場核心**。model | 測試匯入 `model/skills/skill-executor.ts:5` |
+| `model/skill-wiki-targets.spec.ts` | **戰場核心**。model | 測試匯入 `model/skills/skill-executor.ts:5`、`src/entities/skill/index.ts:3` |
 | `model/skills/active-skill-casts.ts` | **戰場核心**。model/skills | 由 `model/skills/skill-executor.ts:26` 引用；匯入 `model/skills/skill-atom-executor.ts:2`、`model/skills/skill-bolt-targets.ts:3` |
 | `model/skills/dedicated-skill-cast.ts` | **戰場核心**。model/skills | 由 `model/skills/dedicated-skill-casts.ts:5` 引用；匯入 `model/skills/skill-modifiers.ts:2`、`model/skills/skill-execution-host.ts:3` |
 | `model/skills/dedicated-skill-casts.ts` | **戰場核心**。model/skills | 由 `model/skills/active-skill-casts.ts:44` 引用；匯入 `model/player/player-init.ts:2`、`model/skills/skill-execution-host.ts:3` |
@@ -406,14 +509,14 @@ interface StageModule {
 | `model/skills/skill-area-plans.ts` | **戰場核心**。model/skills | 由 `model/skills/active-skill-casts.ts:43` 引用；匯入 `model/battle-state.ts:9`、`model/player/player-init.ts:10` |
 | `model/skills/skill-atom-executor.ts` | **戰場核心**。model/skills | 由 `model/simulation/battle-step.ts:1` 引用；匯入 `model/skills/skill-atom-types.ts:1`、`model/battle-skill-audio.ts:4` |
 | `model/skills/skill-atom-snapshot.ts` | **戰場核心**。model/skills | 由 `model/simulation/battle-atom-restore.ts:1` 引用；匯入 `zod:1` |
-| `model/skills/skill-atom-types.ts` | **戰場核心**。model/skills | 由 `model/simulation/battle-monster-damage.ts:1` 引用；匯入 `model/battle-state.ts:2` |
+| `model/skills/skill-atom-types.ts` | **戰場核心**。model/skills | 由 `model/simulation/battle-monster-damage.ts:1` 引用；匯入 `model/battle-state.ts:2`、`src/entities/skill/index.ts:1` |
 | `model/skills/skill-bolt-targets.ts` | **戰場核心**。model/skills | 由 `model/skills/active-skill-casts.ts:3` 引用；匯入 `model/combat/target-priority.ts:1`、`model/skills/skill-execution-host.ts:2` |
 | `model/skills/skill-cone-targets.ts` | **戰場核心**。model/skills | 由 `model/simulation/battle-skill-host.ts:1` 引用；匯入 `model/skills/skill-atom-types.ts:1` |
-| `model/skills/skill-deity-effects.integration.spec.ts` | **戰場核心**。model/skills | 測試匯入 `model/simulation/battle-simulator.ts:7`、`model/player-status-hud.ts:8` |
+| `model/skills/skill-deity-effects.integration.spec.ts` | **頁面流程**。包含頁面 HUD 的神祇整合測試 | 測試匯入 `model/simulation/battle-simulator.ts:7`、`model/player-status-hud.ts:8` |
 | `model/skills/skill-deity-effects.spec.ts` | **戰場核心**。model/skills | 測試匯入 `model/skills/skill-deity-effects.ts:2` |
 | `model/skills/skill-deity-effects.ts` | **戰場核心**。model/skills | 由 `model/simulation/battle-deity-effects.ts:2` 引用；匯入 `model/battle-skill-audio.ts:3`、`model/battle-state.ts:4` |
-| `model/skills/skill-deity.ts` | **戰場核心**。model/skills | 由 `model/progression/picker-effect-rows.ts:8` 引用；匯入 `model/battle-state.ts:6` |
-| `model/skills/skill-execution-host.ts` | **戰場核心**。model/skills | 由 `model/combat/cluster-targeting.ts:12` 引用；匯入 `model/skills/skill-atom-types.ts:1`、`model/skills/skill-atom-types.ts:2` |
+| `model/skills/skill-deity.ts` | **戰場核心**。model/skills | 由 `model/progression/picker-effect-rows.ts:8` 引用；匯入 `model/battle-state.ts:6`、`src/entities/skill/index.ts:7` |
+| `model/skills/skill-execution-host.ts` | **戰場核心**。model/skills | 由 `model/combat/cluster-targeting.ts:12` 引用；匯入 `model/skills/skill-atom-types.ts:2`、`model/player/falcon-timing.ts:3` |
 | `model/skills/skill-executor.spec.ts` | **戰場核心**。model/skills | 測試匯入 `model/skills/skill-executor.ts:14`、`model/battle-constants.ts:7` |
 | `model/skills/skill-executor.ts` | **戰場核心**。model/skills | 由 `model/battle-chat-log.ts:6` 引用；匯入 `model/battle-constants.ts:10`、`model/battle-skill-audio.ts:11` |
 | `model/skills/skill-modifiers.ts` | **戰場核心**。model/skills | 由 `model/skills/active-skill-casts.ts:42` 引用；匯入 `model/battle-constants.ts:11`、`model/battle-state.ts:22` |
@@ -423,42 +526,42 @@ interface StageModule {
 | `model/skills/skill-strike-atoms.ts` | **戰場核心**。model/skills | 由 `model/skills/skill-atom-executor.ts:6` 引用；匯入 `model/battle-skill-audio.ts:2`、`model/skills/skill-atom-types.ts:3` |
 | `model/skills/skill-upgrades.ts` | **戰場核心**。model/skills | 由 `model/skills/skill-executor.ts:38` 引用；匯入 `model/battle-constants.ts:15`、`model/battle-state.ts:16` |
 | `model/skills/standalone-balance.spec.ts` | **戰場核心**。model/skills | 測試匯入 `model/skills/standalone-balance.ts:3`、`model/spawning/wave-spawner.ts:4` |
-| `model/skills/standalone-balance.ts` | **戰場核心**。model/skills | 由 `model/skills/skill-modifiers.ts:36` 引用；無外部匯入 |
+| `model/skills/standalone-balance.ts` | **戰場核心**。model/skills | 由 `model/skills/skill-modifiers.ts:36` 引用；無專案內匯入 |
 | `model/skills/support-skill-casts.ts` | **戰場核心**。model/skills | 由 `model/skills/dedicated-skill-casts.ts:6` 引用；匯入 `model/battle-skill-audio.ts:1`、`model/skills/skill-deity-effects.ts:2` |
 | `model/spawning/festival-rare.ts` | **戰場核心**。stages/festival | 由 `lib/encounters/battle-boss-visuals.ts:2` 引用；匯入 `model/bosses/cast.ts:1`、`model/bosses/ink-script.ts:2` |
 | `model/spawning/monster-chase-navigation.ts` | **戰場核心**。model/spawning | 由 `model/simulation/battle-initialization.ts:13` 引用；匯入 `model/battle-state.ts:2`、`model/nearest-walkable.ts:3` |
-| `model/spawning/monster-settlement.spec.ts` | **戰場核心**。model/spawning | 測試匯入 `model/spawning/monster-settlement.ts:11` |
-| `model/spawning/monster-settlement.ts` | **戰場核心**。model/spawning | 由 `model/index.ts:145` 引用；匯入 `model/battle-state.ts:13` |
-| `model/spawning/wave-spawner.ts` | **戰場核心**。model/spawning | 由 `lib/actors/battle-monster-visuals.ts:7` 引用；匯入 `model/bosses/catalog.ts:20`、`model/story/story-data.ts:21` |
-| `model/stage-ramp.spec.ts` | **戰場核心**。model | 測試匯入 `model/spawning/wave-spawner.ts:4` |
+| `model/spawning/monster-settlement.spec.ts` | **戰場核心**。model/spawning | 測試匯入 `model/spawning/monster-settlement.ts:11`、`src/entities/achievement/index.ts:3` |
+| `model/spawning/monster-settlement.ts` | **戰場核心**。model/spawning | 由 `model/index.ts:145` 引用；匯入 `model/battle-state.ts:13`、`src/entities/job/index.ts:9` |
+| `model/spawning/wave-spawner.ts` | **戰場核心**。model/spawning | 由 `lib/actors/battle-monster-visuals.ts:7` 引用；匯入 `model/bosses/catalog.ts:21`、`model/story/story-data.ts:22` |
+| `model/stage-ramp.spec.ts` | **戰場核心**。model | 測試匯入 `model/spawning/wave-spawner.ts:4`、`src/entities/difficulty/index.ts:3` |
 | `model/start-skills.spec.ts` | **戰場核心**。model | 測試匯入 `src/entities/job/index.ts:2`、`src/entities/skill/index.ts:4` |
 | `model/story/castle-elite-fight.spec.ts` | **戰場核心**。stages/prt_castle | 測試匯入 `model/story/castle-elite-fight.ts:3`、`model/battle-state.ts:2` |
 | `model/story/castle-elite-fight.ts` | **戰場核心**。stages/prt_castle | 由 `lib/encounters/castle-elite-fight-view.ts:11` 引用；匯入 `model/battle-state.ts:2`、`model/deterministic-rng.ts:3` |
 | `model/story/story-controller.spec.ts` | **戰場核心**。model/story | 測試匯入 `model/story/story-controller.ts:2`、`model/story/story-data.ts:3` |
 | `model/story/story-controller.ts` | **戰場核心**。model/story-runtime 共用流程，劇情分支移入各關 | 由 `ui/battle.page.ts:104` 引用；匯入 `model/battle-state.ts:2`、`model/story/castle-elite-fight.ts:3` |
-| `model/story/story-data.ts` | **戰場核心**。model/story-runtime 共用型別，劇情資料分 stages/sunken 和 stages/prt_castle | 由 `model/battle-entry.ts:17` 引用；無外部匯入 |
+| `model/story/story-data.ts` | **戰場核心**。model/story-runtime 共用型別，劇情資料分 stages/sunken 和 stages/prt_castle | 由 `model/battle-entry.ts:17` 引用；無專案內匯入 |
 | `model/story/story-quest.rules.spec.ts` | **戰場核心**。model/story | 測試匯入 `model/story/story-quest.rules.ts:2` |
-| `model/story/story-quest.rules.ts` | **戰場核心**。model/story-runtime，與頁面分離 | 由 `model/story/story-controller.ts:4` 引用；無外部匯入 |
+| `model/story/story-quest.rules.ts` | **戰場核心**。model/story-runtime，與頁面分離 | 由 `model/story/story-controller.ts:4` 引用；無專案內匯入 |
 | `model/sunken-boss-attacks.integration.spec.ts` | **戰場核心**。model | 測試匯入 `model/simulation/battle-simulator.ts:6`、`model/battle-state.ts:7` |
 | `model/talent-effects.schema.ts` | **戰場核心**。arena model 根目錄，與 data/talent-effects 配對 | 由 `model/talent-effects.ts:3` 引用；匯入 `src/entities/skill/index.ts:2` |
-| `model/talent-effects.ts` | **戰場核心**。model | 由 `model/player/player-init.ts:97` 引用；匯入 `data/talent-effects.data.json:1`、`model/talent-effects.schema.ts:3` |
+| `model/talent-effects.ts` | **戰場核心**。model | 由 `model/player/player-init.ts:97` 引用；匯入 `data/talent-effects.data.json:1`、`model/talent-effects.schema.ts:5` |
 | `model/talent-hooks-integration.spec.ts` | **戰場核心**。model | 測試匯入 `model/simulation/battle-simulator.ts:8`、`model/battle-state.ts:9` |
 | `model/tower-display.rules.spec.ts` | **頁面流程**。正式塔樓日期及路由顯示 | 測試匯入 `model/tower-display.rules.ts:2` |
-| `model/tower-display.rules.ts` | **頁面流程**。正式塔樓日期及路由顯示 | 由 `model/index.ts:151` 引用；無外部匯入 |
+| `model/tower-display.rules.ts` | **頁面流程**。正式塔樓日期及路由顯示 | 由 `model/index.ts:151` 引用；無專案內匯入 |
 | `model/tower-floors-card.spec.ts` | **戰場核心**。model | 測試匯入 `model/simulation/battle-simulator.ts:8`、`model/battle-state.ts:9` |
 | `model/tower-floors-mode.spec.ts` | **戰場核心**。model | 測試匯入 `model/endless-tower.ts:2` |
 | `model/upgrade-history-merge.spec.ts` | **頁面流程**。同受測的頁面轉接 | 測試匯入 `model/progression/upgrade-text.ts:2` |
 | `model/wall-continuity.integration.spec.ts` | **戰場核心**。model | 測試匯入 `model/simulation/battle-simulator.ts:6`、`model/battle-state.ts:7` |
 | `model/wave-loot-picker-combo.spec.ts` | **戰場核心**。model | 測試匯入 `model/battle-constants.ts:7`、`model/combat/combo-system.ts:12` |
-| `model/wave-spawner-boss.spec.ts` | **戰場核心**。model | 測試匯入 `model/battle-constants.ts:3`、`model/spawning/wave-spawner.ts:4` |
-| `model/wave-spawner-horde.spec.ts` | **戰場核心**。model | 測試匯入 `model/spawning/wave-spawner.ts:3` |
+| `model/wave-spawner-boss.spec.ts` | **戰場核心**。model | 測試匯入 `model/battle-constants.ts:3`、`model/spawning/wave-spawner.ts:5` |
+| `model/wave-spawner-horde.spec.ts` | **戰場核心**。model | 測試匯入 `model/spawning/wave-spawner.ts:3`、`src/entities/difficulty/index.ts:2` |
 | `model/wave37-mechanics.integration.spec.ts` | **戰場核心**。model | 測試匯入 `model/simulation/battle-simulator.ts:8`、`model/battle-state.ts:9` |
-| `model/wave41-mechanics.integration.spec.ts` | **戰場核心**。model | 測試匯入 `model/battle-audio.ts:17`、`model/simulation/battle-simulator.ts:18` |
+| `model/wave41-mechanics.integration.spec.ts` | **頁面流程**。包含頁面掉落和角色投影的整合測試 | 測試匯入 `model/battle-audio.ts:17`、`model/simulation/battle-simulator.ts:18` |
 | `model/wave46-mechanics.integration.spec.ts` | **戰場核心**。model | 測試匯入 `model/simulation/battle-simulator.ts:30`、`model/battle-state.ts:31` |
 | `model/wiki-stats-parity.spec.ts` | **頁面流程**。依賴 wiki widget，保留跨 widget 的頁面整合測試 | 測試匯入 `model/battle-constants.ts:16`、`model/player/player-init.ts:17` |
 | `model/zero-damage-skills.integration.spec.ts` | **戰場核心**。model | 測試匯入 `model/battle-constants.ts:8`、`model/simulation/battle-simulator.ts:10` |
 
-### lib 目錄
+### A.3 lib 目錄
 
 | 檔案 | 歸屬與搬移位置 | 基準依據 |
 | --- | --- | --- |
@@ -467,22 +570,22 @@ interface StageModule {
 | `lib/actors/battle-monster-visuals.ts` | **戰場核心**。lib/actors | 由 `lib/scene/battle-scene.ts:29` 引用；匯入 `model/battle-state.ts:5`、`model/bosses/pyramid-attacks.ts:6` |
 | `lib/actors/battle-player-visuals.ts` | **戰場核心**。lib/actors | 由 `lib/scene/battle-scene.ts:2` 引用；匯入 `model/battle-state.ts:10`、`lib/battle-sprite-frame.ts:11` |
 | `lib/actors/monster-ground-aura.spec.ts` | **戰場核心**。lib/actors | 測試匯入 `lib/actors/monster-ground-aura.ts:3` |
-| `lib/actors/monster-ground-aura.ts` | **戰場核心**。lib/actors | 由 `lib/actors/battle-monster-visuals.ts:11` 引用；匯入 `model/battle-state.ts:3` |
+| `lib/actors/monster-ground-aura.ts` | **戰場核心**。lib/actors | 由 `lib/actors/battle-monster-visuals.ts:11` 引用；匯入 `model/battle-state.ts:3`、`src/entities/monster/index.ts:1` |
 | `lib/actors/monster-hp-overlay.spec.ts` | **戰場核心**。lib/actors | 測試匯入 `lib/actors/monster-hp-overlay.ts:4`、`model/battle-state.ts:3` |
-| `lib/actors/monster-hp-overlay.ts` | **戰場核心**。lib/actors | 由 `lib/scene/battle-scene.ts:40` 引用；匯入 `model/battle-state.ts:2` |
-| `lib/battle-sprite-batches.spec.ts` | **戰場核心**。lib | 測試匯入 `lib/battle-sprite-batches.ts:4` |
+| `lib/actors/monster-hp-overlay.ts` | **戰場核心**。lib/actors | 由 `lib/scene/battle-scene.ts:40` 引用；匯入 `model/battle-state.ts:2`、`src/entities/monster/index.ts:1` |
+| `lib/battle-sprite-batches.spec.ts` | **戰場核心**。lib | 測試匯入 `lib/battle-sprite-batches.ts:4`、`src/shared/lib/world-renderer/index.ts:3` |
 | `lib/battle-sprite-batches.ts` | **戰場核心**。lib | 由 `lib/actors/battle-monster-visuals.ts:8` 引用；匯入 `three:1` |
 | `lib/battle-sprite-frame.ts` | **戰場核心**。lib | 由 `lib/actors/battle-player-visuals.ts:11` 引用；匯入 `src/shared/lib/assets/index.ts:1`、`src/shared/lib/world-renderer/index.ts:2` |
 | `lib/damage-numbers/battle-damage-numbers.spec.ts` | **戰場核心**。lib/damage-numbers | 測試匯入 `lib/damage-numbers/battle-damage-numbers.ts:6`、`lib/battle-sprite-batches.ts:4` |
 | `lib/damage-numbers/battle-damage-numbers.ts` | **戰場核心**。lib/damage-numbers | 由 `lib/scene/battle-camera.ts:6` 引用；匯入 `model/battle-state.ts:12`、`lib/hit-feedback/battle-hit-feedback.ts:13` |
-| `lib/damage-numbers/critical-number-glyphs.ts` | **戰場核心**。lib/damage-numbers | 由 `lib/damage-numbers/battle-damage-numbers.ts:14` 引用；無外部匯入 |
+| `lib/damage-numbers/critical-number-glyphs.ts` | **戰場核心**。lib/damage-numbers | 由 `lib/damage-numbers/battle-damage-numbers.ts:14` 引用；無專案內匯入 |
 | `lib/damage-numbers/critical-number-style.ts` | **戰場核心**。lib/damage-numbers | 由 `lib/damage-numbers/battle-damage-numbers.ts:19` 引用；匯入 `model/battle-state.ts:1` |
 | `lib/damage-numbers/damage-number-sprite-pool.spec.ts` | **戰場核心**。lib/damage-numbers | 測試匯入 `lib/damage-numbers/damage-number-sprite-pool.ts:3` |
 | `lib/damage-numbers/damage-number-sprite-pool.ts` | **戰場核心**。lib/damage-numbers | 由 `lib/damage-numbers/battle-damage-numbers.ts:16` 引用；匯入 `three:1` |
 | `lib/damage-numbers/damage-number-textures.spec.ts` | **戰場核心**。lib/damage-numbers | 測試匯入 `lib/damage-numbers/damage-number-textures.ts:2`、`lib/damage-numbers/critical-number-glyphs.ts:3` |
 | `lib/damage-numbers/damage-number-textures.ts` | **戰場核心**。lib/damage-numbers | 由 `lib/damage-numbers/battle-damage-numbers.ts:15` 引用；匯入 `lib/damage-numbers/damage-number-sprite-pool.ts:2` |
 | `lib/damage-numbers/damage-total-grid.spec.ts` | **戰場核心**。lib/damage-numbers | 測試匯入 `lib/damage-numbers/damage-total-grid.ts:2` |
-| `lib/damage-numbers/damage-total-grid.ts` | **戰場核心**。lib/damage-numbers | 由 `lib/damage-numbers/battle-damage-numbers.ts:17` 引用；無外部匯入 |
+| `lib/damage-numbers/damage-total-grid.ts` | **戰場核心**。lib/damage-numbers | 由 `lib/damage-numbers/battle-damage-numbers.ts:17` 引用；無專案內匯入 |
 | `lib/encounters/battle-boss-visuals.ts` | **戰場核心**。lib/encounters | 由 `lib/scene/battle-scene-effects.ts:5` 引用；匯入 `model/spawning/festival-rare.ts:2`、`model/battle-state.ts:3` |
 | `lib/encounters/boss-warning-material.ts` | **戰場核心**。lib/encounters | 由 `lib/encounters/battle-boss-visuals.ts:7` 引用；匯入 `model/battle-state.ts:3` |
 | `lib/encounters/castle-elite-fight-view.ts` | **戰場核心**。stages/prt_castle | 由 `lib/scene/battle-scene.ts:37` 引用；匯入 `model/battle-state.ts:10`、`model/story/castle-elite-fight.ts:11` |
@@ -490,7 +593,7 @@ interface StageModule {
 | `lib/encounters/moon-bell-visual.ts` | **戰場核心**。lib/encounters；payon_cave 與塔樓共用月鈴 | 由 `lib/encounters/battle-boss-visuals.ts:9` 引用；匯入 `model/battle-state.ts:3` |
 | `lib/hit-feedback/battle-hit-feedback.integration.spec.ts` | **戰場核心**。lib/hit-feedback | 測試匯入 `model/simulation/battle-simulator.ts:8`、`lib/hit-feedback/battle-hit-feedback.ts:9` |
 | `lib/hit-feedback/battle-hit-feedback.spec.ts` | **戰場核心**。lib/hit-feedback | 測試匯入 `lib/hit-feedback/battle-hit-feedback.ts:4`、`model/battle-state.ts:3` |
-| `lib/hit-feedback/battle-hit-feedback.ts` | **戰場核心**。lib/hit-feedback | 由 `lib/actors/battle-monster-visuals.ts:9` 引用；匯入 `model/battle-state.ts:2` |
+| `lib/hit-feedback/battle-hit-feedback.ts` | **戰場核心**。lib/hit-feedback | 由 `lib/actors/battle-monster-visuals.ts:9` 引用；匯入 `model/battle-state.ts:2`、`src/entities/monster/index.ts:1` |
 | `lib/hit-feedback/battle-hit-sparks.ts` | **戰場核心**。lib/hit-feedback | 由 `lib/actors/battle-monster-visuals.ts:10` 引用；匯入 `lib/hit-feedback/battle-hit-feedback.ts:3` |
 | `lib/hit-feedback/cumulative-hit-pitch.spec.ts` | **戰場核心**。lib/hit-feedback | 測試匯入 `lib/hit-feedback/cumulative-hit-pitch.ts:11`、`model/battle-skill-audio.ts:7` |
 | `lib/hit-feedback/cumulative-hit-pitch.ts` | **戰場核心**。lib/hit-feedback | 由 `ui/battle.page.ts:81` 引用；匯入 `model/battle-skill-audio.ts:1`、`model/battle-state.ts:2` |
@@ -509,36 +612,36 @@ interface StageModule {
 | `lib/scene/battle-scene-effects.ts` | **戰場核心**。lib/scene | 由 `lib/scene/battle-scene.ts:1` 引用；匯入 `model/battle-state.ts:4`、`lib/encounters/battle-boss-visuals.ts:5` |
 | `lib/scene/battle-scene.spec.ts` | **戰場核心**。lib/scene | 測試匯入 `lib/scene/battle-scene.ts:11`、`lib/actors/battle-player-visuals.ts:1` |
 | `lib/scene/battle-scene.ts` | **戰場核心**。lib/scene | 由 `ui/battle.page.ts:109` 引用；匯入 `lib/scene/battle-scene-effects.ts:1`、`lib/actors/battle-player-visuals.ts:2` |
-| `lib/scene/map-torch-visuals.spec.ts` | **戰場核心**。lib/scene | 測試匯入 `lib/scene/map-torch-visuals.ts:4` |
+| `lib/scene/map-torch-visuals.spec.ts` | **戰場核心**。lib/scene | 測試匯入 `lib/scene/map-torch-visuals.ts:4`、`src/shared/lib/assets/index.ts:3` |
 | `lib/scene/map-torch-visuals.ts` | **戰場核心**。lib/scene | 由 `lib/scene/battle-scene.ts:39` 引用；匯入 `src/shared/lib/assets/index.ts:2`、`src/shared/lib/world-renderer/index.ts:3` |
 | `lib/skill-visuals/battle-cast-bars.ts` | **戰場核心**。lib/skill-visuals | 由 `lib/scene/battle-scene.ts:30` 引用；匯入 `model/battle-state.ts:2` |
 | `lib/skill-visuals/battle-cast-visuals.spec.ts` | **戰場核心**。lib/skill-visuals | 測試匯入 `lib/skill-visuals/battle-cast-visuals.ts:6`、`model/skills/skill-executor.ts:5` |
 | `lib/skill-visuals/battle-cast-visuals.ts` | **戰場核心**。lib/skill-visuals | 由 `lib/scene/battle-scene.ts:32` 引用；匯入 `model/battle-state.ts:4`、`lib/skill-visuals/battle-cast-bars.ts:5` |
-| `lib/skill-visuals/combat-skill-art.ts` | **戰場核心**。lib/skill-visuals | 由 `lib/skill-visuals/mage-skill-visuals.ts:10` 引用；無外部匯入 |
+| `lib/skill-visuals/combat-skill-art.ts` | **戰場核心**。lib/skill-visuals | 由 `lib/skill-visuals/mage-skill-visuals.ts:10` 引用；無專案內匯入 |
 | `lib/skill-visuals/mage-skill-visuals.spec.ts` | **戰場核心**。lib/skill-visuals | 測試匯入 `lib/skill-visuals/mage-skill-visuals.ts:5`、`model/battle-state.ts:4` |
 | `lib/skill-visuals/mage-skill-visuals.ts` | **戰場核心**。lib/skill-visuals | 由 `lib/scene/battle-scene.ts:38` 引用；匯入 `lib/skill-visuals/skill-field-visuals.ts:1`、`model/battle-skill-audio.ts:8` |
 | `lib/skill-visuals/rod-projectile.ts` | **戰場核心**。lib/skill-visuals | 由 `lib/scene/battle-scene.ts:34` 引用；匯入 `three:1` |
 | `lib/skill-visuals/skill-field-visuals.ts` | **戰場核心**。lib/skill-visuals | 由 `lib/skill-visuals/mage-skill-visuals.ts:1` 引用；匯入 `model/battle-state.ts:2` |
 
-### model/bosses 逐檔歸屬
+### A.4 model/bosses 逐檔歸屬
 
-下列均為戰場核心。列出首領相關的 51 檔。跨關仍適用舊的版本、故事及塔過濾。
+本節補充 57 檔的關卡責任。A0 完成後，以仍有呼叫者的最新樹、原子、場地規則和共用招式為搬移對象。
 
-| 檔案 | 遭遇或關卡 | 分類與目標位置 | 匯入依據 | 第 396 批重查點 |
+| 檔案 | 遭遇或關卡 | 分類與目標位置 | 匯入依據 | 遷移重查點 |
 | --- | --- | --- | --- | --- |
-| `behavior-tree.spec.ts` | 所有使用行為樹的首領 | 共用。model/boss-runtime | 測試匯入 `model/bosses/behavior-tree.ts:4` | 396g/h 會新增節點或登記 |
-| `behavior-tree.ts` | 所有使用行為樹的首領 | 共用。model/boss-runtime | 由 `model/bosses/controller.ts:26` 引用；匯入 `src/entities/monster/index.ts:1` | 396g/h 會新增節點或登記 |
-| `boss-atom-executor.ts` | 所有原子首領 | 共用。model/boss-runtime | 由 `model/bosses/controller.ts:27` 引用；匯入 `model/battle-state.ts:4`、`model/bosses/cast.ts:5` | 396g/h 會改派發 |
-| `boss-atom-queue.ts` | 所有有待執行招式的首領 | 共用。model/boss-runtime | 由 `model/bosses/boss-atom-executor.ts:6` 引用；匯入 `model/battle-state.ts:3`、`model/bosses/cast.ts:4` | 396g/h 會改佇列 |
-| `boss-tree-snapshot.ts` | 所有有行為樹快照的首領 | 共用。model/boss-runtime | 由 `model/bosses/controller.ts:29` 引用；匯入 `model/bosses/boss-atom-queue.ts:3` | 396g/h 要重驗快照 |
-| `cast.ts` | 所有首領 | 共用。model/boss-runtime | 由 `model/bosses/boss-atom-executor.ts:5` 引用；匯入 `model/battle-state.ts:4` | 核對新增 Cast 能力 |
-| `catalog.ts` | 所有原始招式、第三階、塔及特殊副本 | 共用。model/boss-runtime；欄位專屬規則逐關轉註冊 | 由 `model/bosses/boss-atom-executor.ts:9` 引用；匯入 `model/battle-state.ts:4`、`model/bosses/geffen-attacks.ts:6` | 396g/h 舊招式及過濾 |
-| `controller.spec.ts` | 所有首領，含正式、劇情、塔、特殊副本 | 共用。model/boss-runtime；專屬邏輯用 handler | 測試匯入 `model/bosses/controller.ts:7`、`model/battle-state.ts:5` | 396g/h 登記、快照及派發 |
-| `controller.ts` | 所有首領，含正式、劇情、塔、特殊副本 | 共用。model/boss-runtime；專屬邏輯用 handler | 由 `model/simulation/battle-runtime-state.ts:17` 引用；匯入 `model/battle-state.ts:8`、`model/deterministic-rng.ts:9` | 396g/h 登記、快照及派發 |
+| `behavior-tree.spec.ts` | 所有使用行為樹的首領 | 共用。model/boss-runtime | 測試匯入 `model/bosses/behavior-tree.ts:4`、`src/entities/monster/index.ts:3` | 396g/h 已合併。共用行為樹繼續支援所有 52 個登記 ID |
+| `behavior-tree.ts` | 所有使用行為樹的首領 | 共用。model/boss-runtime | 由 `model/bosses/controller.ts:29` 引用；匯入 `src/entities/monster/index.ts:1` | 396g/h 已合併。共用行為樹執行契約 |
+| `boss-atom-executor.ts` | 所有原子首領 | 共用。model/boss-runtime | 由 `model/bosses/controller.ts:30` 引用；匯入 `model/battle-state.ts:4`、`model/bosses/cast.ts:5` | 396g/h 已合併。執行器派發 pyramid 與 workshop 原子 |
+| `boss-atom-queue.ts` | 所有有待執行招式的首領 | 共用。model/boss-runtime | 由 `model/bosses/boss-atom-executor.ts:6` 引用；匯入 `model/battle-state.ts:3`、`model/bosses/cast.ts:4` | 396g/h 已合併。佇列納入 pyramid 與 workshop 資料 |
+| `boss-tree-snapshot.ts` | 所有有行為樹快照的首領 | 共用。model/boss-runtime | 由 `model/bosses/controller.ts:32` 引用；匯入 `model/bosses/boss-atom-queue.ts:3` | 396g/h 已合併。驗證最新行為樹快照與待執行招式 |
+| `cast.ts` | 所有首領 | 共用。model/boss-runtime | 由 `model/bosses/boss-atom-executor.ts:5` 引用；匯入 `model/battle-state.ts:4`、`src/entities/monster/index.ts:1` | 核對新增 Cast 能力 |
+| `catalog.ts` | 所有原始招式、第三階、塔及特殊副本 | 共用。model/boss-runtime；欄位專屬規則逐關轉註冊 | 由 `model/bosses/boss-atom-executor.ts:9` 引用；匯入 `model/battle-state.ts:4`、`model/bosses/geffen-attacks.ts:6` | 396g/h 已合併。A0 依實際呼叫者移除舊選招，保留可共用招式 |
+| `controller.spec.ts` | 所有首領，含正式、劇情、塔、特殊副本 | 共用。model/boss-runtime；專屬邏輯用 handler | 測試匯入 `model/bosses/controller.ts:7`、`model/battle-state.ts:5` | 396g/h 已合併。A0 更新舊選招版本案例 |
+| `controller.ts` | 所有首領，含正式、劇情、塔、特殊副本 | 共用。model/boss-runtime；專屬邏輯用 handler | 由 `model/simulation/battle-runtime-state.ts:17` 引用；匯入 `model/battle-state.ts:8`、`model/deterministic-rng.ts:9` | 396g/h 已合併。共用行為樹派發、佇列與最新快照留下，舊分支由 A0 移除 |
 | `deep-tide-atoms.ts` | deep_tide_rift | 單關。stages/deep_tide_rift | 由 `model/bosses/boss-atom-executor.ts:8` 引用；匯入 `data/deep-tide-attacks.data.json:3`、`model/bosses/boss-atom-queue.ts:4` | 396m 基準已合併 |
 | `deep-tide-attacks.ts` | deep_tide_rift | 單關。stages/deep_tide_rift | 由 `model/bosses/boss-atom-executor.ts:7` 引用；匯入 `data/deep-tide-attacks.data.json:1`、`model/battle-state.ts:2` | 396m 舊路徑待重放 |
-| `deep-tide-tree.spec.ts` | deep_tide_rift | 單關。stages/deep_tide_rift | 測試匯入 `model/battle-state.ts:6`、`model/spawning/wave-spawner.ts:7` | 396m 已合併 |
-| `encounter-script-tree.spec.ts` | payon_cave、geffen、goblin_throne 的腳本類型 | 共用。model/boss-runtime | 測試匯入 `model/battle-state.ts:6`、`model/spawning/wave-spawner.ts:7` | 重跑三種腳本 |
+| `deep-tide-tree.spec.ts` | deep_tide_rift | 單關。stages/deep_tide_rift | 測試匯入 `model/battle-state.ts:6`、`model/spawning/wave-spawner.ts:7` | 396m 已合併。6e390ec2 依種子拆分 48 秒一致性案例 |
+| `encounter-script-tree.spec.ts` | payon_cave、geffen、goblin_throne 的腳本類型 | 共用。model/boss-runtime | 測試匯入 `model/battle-state.ts:6`、`model/spawning/wave-spawner.ts:7` | 396h 依種子拆分蛇王。涵蓋王座、吉芬、節慶與月鈴的狀態 |
 | `festival-encounter-atoms.ts` | louyang、mvp_arena 中同類節慶首領 | 節慶。stages/festival | 由 `model/bosses/boss-atom-executor.ts:10` 引用；匯入 `model/battle-state.ts:3`、`model/bosses/boss-atom-queue.ts:4` | 396k 已合併 |
 | `festival-encounter-queue.ts` | louyang、mvp_arena 中同類節慶首領 | 節慶。stages/festival | 由 `model/bosses/boss-atom-queue.ts:5` 引用；匯入 `zod:1` | 396k 已合併 |
 | `festival-encounter-runtime.ts` | louyang、mvp_arena 中同類節慶首領 | 節慶。stages/festival | 由 `model/bosses/boss-atom-executor.ts:11` 引用；匯入 `model/battle-state.ts:1`、`model/bosses/boss-atom-queue.ts:2` | 396k 已合併 |
@@ -547,46 +650,39 @@ interface StageModule {
 | `field-encounter-queue.ts` | geffen、龍蠅與其他第三階場地 | 共用。model/boss-runtime | 由 `model/bosses/boss-atom-queue.ts:7` 引用；匯入 `zod:1` | 396e 已合併 |
 | `field-encounter-tree.spec.ts` | geffen、prontera 龍蠅、第三階施法者 | 共用。model/boss-runtime | 測試匯入 `model/battle-state.ts:6`、`model/spawning/wave-spawner.ts:7` | 396e 已合併 |
 | `geffen-attacks.ts` | 吉芬犬妖及巨蜈蚣的共用攻擊、競技場；吉芬專屬旗幟 | 共用。model/boss-runtime；旗幟過濾可拆到 stages/geffen | 由 `model/bosses/catalog.ts:6` 引用；匯入 `model/battle-state.ts:1`、`model/bosses/cast.ts:2` | 396e/j 已合併 |
-| `geffen-encounter.ts` | geffen 決鬥／旗幟，另核對 mvp_arena 與塔模式過濾 | 共用待細分。model/boss-runtime；證明限定後移吉芬場地掛鉤 | 由 `model/bosses/controller.ts:34` 引用；匯入 `model/battle-state.ts:2`、`model/spawning/wave-spawner.ts:3` | 396j 已合併，核對舊局 |
+| `geffen-encounter.ts` | geffen 決鬥／旗幟，另核對 mvp_arena 與塔模式過濾 | 共用待細分。model/boss-runtime；證明限定後移吉芬場地掛鉤 | 由 `model/bosses/controller.ts:37` 引用；匯入 `model/battle-state.ts:2`、`model/spawning/wave-spawner.ts:3` | 396j 已合併。犬妖決鬥待決，保留共用位置 |
 | `geometry.spec.ts` | 所有共用形狀、連續位移及命中 | 共用。model/boss-runtime | 測試匯入 `model/bosses/geometry.ts:4`、`model/battle-state.ts:3` | 重驗新首領的幾何 |
-| `geometry.ts` | 所有共用形狀、連續位移及命中 | 共用。model/boss-runtime | 由 `model/bosses/controller.ts:25` 引用；匯入 `model/battle-state.ts:1` | 重驗新首領的幾何 |
-| `goblin-attacks.ts` | goblin_camp、goblin_throne、mvp_arena 所需的共用招式 | 共用。model/boss-runtime | 由 `model/bosses/catalog.ts:17` 引用；匯入 `model/battle-state.ts:1`、`model/bosses/cast.ts:2` | 396i 已合併；396h 蒸氣騎士仍要重查 |
+| `geometry.ts` | 所有共用形狀、連續位移及命中 | 共用。model/boss-runtime | 由 `model/bosses/controller.ts:26` 引用；匯入 `model/battle-state.ts:1` | 重驗新首領的幾何 |
+| `goblin-attacks.ts` | goblin_camp、goblin_throne、mvp_arena 所需的共用招式 | 共用。model/boss-runtime | 由 `model/bosses/catalog.ts:17` 引用；匯入 `model/battle-state.ts:1`、`model/bosses/cast.ts:2` | 396h 已整合蒸汽哥布靈。A0 確認跨王座、營地及競技場的最新招式 |
 | `goblin-encounter-atoms.ts` | goblin_camp、goblin_throne 及非場地限定招式 | 共用。model/boss-runtime | 由 `model/bosses/boss-atom-executor.ts:12` 引用；匯入 `model/battle-state.ts:3`、`model/bosses/boss-atom-queue.ts:4` | 396i 已合併 |
 | `goblin-encounter-queue.ts` | goblin_camp、goblin_throne 及非場地限定招式 | 共用。model/boss-runtime | 由 `model/bosses/boss-atom-queue.ts:8` 引用；匯入 `zod:1` | 396i 已合併 |
-| `goblin-encounter-runtime.ts` | goblin_camp、goblin_throne 及非場地限定招式 | 共用。model/boss-runtime | 由 `model/bosses/controller.ts:21` 引用；匯入 `model/battle-state.ts:1`、`model/bosses/boss-atom-queue.ts:2` | 396i 已合併 |
+| `goblin-encounter-runtime.ts` | goblin_camp、goblin_throne 及非場地限定招式 | 共用。model/boss-runtime | 由 `model/bosses/controller.ts:22` 引用；匯入 `model/battle-state.ts:1`、`model/bosses/boss-atom-queue.ts:2` | 396i 已合併 |
 | `goblin-encounter-tree.spec.ts` | 營地／王座的原子及王座腳本 | 共用。model/boss-runtime | 測試匯入 `model/battle-state.ts:6`、`model/spawning/wave-spawner.ts:7` | 396i 已合併 |
-| `goblin-throne.ts` | goblin_throne 專屬王座腳本 | 單關。stages/goblin_throne | 由 `model/bosses/controller.ts:30` 引用；匯入 `model/battle-state.ts:1`、`model/deterministic-rng.ts:2` | 396i 已合併，待 396h 確認整套 |
+| `goblin-throne.ts` | goblin_throne 專屬王座腳本 | 單關。stages/goblin_throne | 由 `model/bosses/controller.ts:33` 引用；匯入 `model/battle-state.ts:1`、`model/deterministic-rng.ts:2` | 396i 已合併，396h/g 的共用派發完成後仍是王座專屬 |
 | `ink-encounter-atoms.ts` | louyang 蛇王；保留 mvp_arena 非場地限定規則 | 節慶。stages/festival | 由 `model/bosses/boss-atom-executor.ts:13` 引用；匯入 `model/battle-state.ts:3`、`model/bosses/boss-atom-queue.ts:4` | 396l 已合併 |
 | `ink-encounter-queue.ts` | louyang 蛇王；保留 mvp_arena 非場地限定規則 | 節慶。stages/festival | 由 `model/bosses/boss-atom-queue.ts:9` 引用；匯入 `zod:1` | 396l 已合併 |
-| `ink-script.ts` | louyang 墨跡腳本；保留原有場地過濾 | 節慶。stages/festival | 由 `model/bosses/ink-encounter-atoms.ts:7` 引用；無外部匯入 | 396l 已合併 |
+| `ink-script.ts` | louyang 墨跡腳本；保留原有場地過濾 | 節慶。stages/festival | 由 `model/bosses/ink-encounter-atoms.ts:7` 引用；無專案內匯入 | 396l 已合併 |
 | `jump-boss-tree.spec.ts` | prontera、payon、payon_cave、maze、orc_village 等跳躍與衝鋒 | 共用。model/boss-runtime | 測試匯入 `model/battle-state.ts:6`、`model/spawning/wave-spawner.ts:7` | 396b/c 已合併；核對新跳躍 |
 | `kobold-encounter-atoms.ts` | geffen、mvp_arena 犬妖共用招式 | 共用。model/boss-runtime | 由 `model/bosses/boss-atom-executor.ts:14` 引用；匯入 `model/battle-state.ts:3`、`model/bosses/boss-atom-queue.ts:4` | 396j 已合併 |
 | `kobold-encounter-queue.ts` | geffen、mvp_arena 犬妖共用招式 | 共用。model/boss-runtime | 由 `model/bosses/boss-atom-queue.ts:6` 引用；匯入 `zod:1` | 396j 已合併 |
-| `kobold-encounter-runtime.ts` | geffen、mvp_arena 犬妖共用招式 | 共用。model/boss-runtime | 由 `model/bosses/controller.ts:20` 引用；匯入 `model/battle-state.ts:1`、`model/bosses/boss-atom-queue.ts:2` | 396j 已合併 |
+| `kobold-encounter-runtime.ts` | geffen、mvp_arena 犬妖共用招式 | 共用。model/boss-runtime | 由 `model/bosses/controller.ts:21` 引用；匯入 `model/battle-state.ts:1`、`model/bosses/boss-atom-queue.ts:2` | 396j 已合併 |
 | `kobold-encounter-tree.spec.ts` | 吉芬犬妖合擊及專屬腳本 | 共用。model/boss-runtime | 測試匯入 `model/battle-state.ts:6`、`model/spawning/wave-spawner.ts:7` | 396j 已合併 |
 | `label.ts` | 各首領的共用招式名稱轉換 | 共用。model/boss-runtime | 由 `lib/scene/battle-scene.ts:31` 引用；匯入 `data/boss-attack-labels.json:1` | 新增中文 key 時再驗 |
 | `lake-encounter-atoms.ts` | louyang 白衣女子、byalan 深海異形及兩者適用的特殊副本 | 共用。model/boss-runtime；活動與海底分開提供資料 | 由 `model/bosses/boss-atom-executor.ts:15` 引用；匯入 `model/battle-state.ts:3`、`model/bosses/boss-atom-queue.ts:4` | 396l 已合併 |
 | `louyang-attacks.ts` | louyang、mvp_arena 中的節慶首領舊招式 | 節慶。stages/festival | 由 `model/bosses/boss-atom-executor.ts:16` 引用；匯入 `model/battle-state.ts:1`、`model/bosses/cast.ts:3` | 396k/l 已合併；保留舊快照 |
-| `moon-bell.ts` | payon_cave、endless；共用與特殊副本的適用分支 | 共用。model/boss-runtime | 由 `model/bosses/controller.ts:35` 引用；匯入 `model/battle-state.ts:3`、`model/nearest-walkable.ts:4` | 月鈴舊局與塔要驗 |
-| `phase-two-atoms.ts` | payon 虎王、louyang 浪人及適用的特殊副本 | 共用。model/boss-runtime | 由 `model/bosses/boss-atom-executor.ts:18` 引用；匯入 `model/battle-state.ts:2`、`model/bosses/boss-atom-queue.ts:3` | 重放各階段事件 |
-| `phase-two-tree.spec.ts` | 斐揚、節慶、海底的階段與腳本回歸 | 共用。model/boss-runtime | 測試匯入 `model/simulation/battle-simulator.ts:9`、`model/battle-state.ts:10` | 涵蓋階段順序 |
-| `pyramid-attacks.ts` | pyramid 專屬加招；其他場地的同名首領仍走共用 catalog | 單關。stages/pyramid | 由 `lib/actors/battle-monster-visuals.ts:6` 引用；匯入 `model/battle-state.ts:1`、`model/bosses/cast.ts:2` | 396g/h 待重查 |
+| `moon-bell.ts` | payon_cave、endless；共用與特殊副本的適用分支 | 共用。model/boss-runtime | 由 `model/bosses/controller.ts:38` 引用；匯入 `model/battle-state.ts:3`、`model/nearest-walkable.ts:4` | 野外與塔共用。保留月鈴視覺及最新首領資料 |
+| `phase-two-atoms.ts` | payon 虎王、louyang 浪人及適用的特殊副本 | 共用。model/boss-runtime | 由 `model/bosses/boss-atom-executor.ts:18` 引用；匯入 `model/battle-state.ts:2`、`model/bosses/boss-atom-queue.ts:3` | 396g 新增黃金蟲、鑽地白鼠與兩隻首領波利的共用原子 |
+| `phase-two-tree.spec.ts` | 斐揚、節慶、海底的階段與腳本回歸 | 共用。model/boss-runtime | 測試匯入 `model/simulation/battle-simulator.ts:9`、`model/battle-state.ts:10` | 396g 鎖定鑽地、衝鋒與首領波利的同種子回歸 |
+| `pyramid-attacks.ts` | pyramid 專屬加招；其他場地的同名首領仍走共用 catalog | 單關。stages/pyramid | 由 `lib/actors/battle-monster-visuals.ts:6` 引用；匯入 `model/battle-state.ts:1`、`model/bosses/cast.ts:2` | 396g/h 已合併。保留金字塔專屬流程，跨關原子由共用執行器派發 |
+| `pyramid-encounter-atoms.ts` | 金字塔與跨關首領的彩色範圍、位移提示和位移攻擊 | 共用。model/boss-runtime；金字塔專屬場地規則由 stages/pyramid 提供 | 由 `model/bosses/boss-atom-executor.ts:21` 引用；匯入 `src/entities/monster/index.ts:1`、`model/bosses/boss-atom-queue.ts:3` | 396g 新增。彩色衝鋒佇列也供共用控制器消費 |
+| `pyramid-encounter-queue.ts` | 金字塔與跨關首領的原子排程和序列化 | 共用。model/boss-runtime | 由 `model/bosses/boss-atom-queue.ts:12` 引用；無專案內匯入 | 396g 新增。保留最新行為樹的排程和恢復 |
 | `sea-fox-tree.spec.ts` | sunken 海盜之王、payon_cave 九尾狐及月鈴召喚 | 共用。model/boss-runtime | 測試匯入 `model/battle-state.ts:6`、`model/spawning/wave-spawner.ts:7` | 396a 已合併 |
 | `shaman-attacks.ts` | 多個 T3 關卡的 t3_caster | 共用。model/boss-runtime | 由 `model/bosses/catalog.ts:35` 引用；匯入 `model/bosses/cast.ts:1` | 396e 已合併 |
 | `snake-lord.ts` | louyang 蛇王與特殊副本適用招式 | 節慶。stages/festival | 由 `model/bosses/catalog.ts:29` 引用；匯入 `model/bosses/cast.ts:1`、`model/bosses/ink-script.ts:2` | 396l 已合併；保留舊路徑 |
 | `strouf-tree.spec.ts` | byalan 海神及 mvp_arena 的樹選招相容 | 共用。model/boss-runtime | 測試匯入 `model/simulation/battle-simulator.ts:10`、`model/battle-state.ts:11` | 第一階段已合併 |
-| `toy-factory-attacks.ts` | toy_factory 的冰雹、冰風暴、風切等擴充招式 | 單關。stages/toy_factory；共用招式 handler 保留原登記 | 由 `model/bosses/catalog.ts:36` 引用；匯入 `model/bosses/cast.ts:6` | 396h 待重查 |
+| `toy-factory-attacks.ts` | toy_factory 的冰雹、冰風暴、風切等擴充招式 | 單關。stages/toy_factory；共用招式 handler 保留原登記 | 由 `model/bosses/catalog.ts:36` 引用；匯入 `model/bosses/cast.ts:6` | 396h 已合併。場地規則仍歸玩具工廠，跨首領原子執行歸共用 |
+| `upstream-boss-attacks.spec.ts` | 獸人村、迷宮、競技場與塔樓的獸人英雄及巴風特 | 共用。model/boss-runtime | 測試匯入 `model/simulation/battle-simulator.ts:11`、`model/bosses/controller.ts:14` | 406 新增。驗證共用選招、階段、召喚及續玩 |
 | `white-lady.ts` | louyang 和 mvp_arena 白衣女子舊招式 | 節慶。stages/festival | 由 `model/bosses/catalog.ts:32` 引用；匯入 `model/bosses/cast.ts:1` | 396l 已合併；保留舊路徑 |
-
-
-### 交件基準之後的 396h 更新
-
-補丁檢查基準含 `c0323950`（396h），新增 `bossTreeRules: 14`。以上 326 檔的行號仍指設計基準 `a273023f`。下表補 3 支新增檔。交件版本共納入 329 支檔案的歸屬，以下行號使用 `c0323950`。
-
-| 新增檔案 | 遭遇或關卡 | 歸屬與目標 | 實際匯入或呼叫 |
-| --- | --- | --- | --- |
-| `model/bosses/workshop-encounter-atoms.ts` | 金字塔俄塞里斯、玩具工廠卡崙／冰暴騎士、蒸汽哥布靈的新版招式共用派發 | **戰場核心**。共用 `model/boss-runtime/` | `model/bosses/boss-atom-executor.ts:20`、`:141` |
-| `model/bosses/workshop-encounter-queue.ts` | 同上。定義待結算的滑行、冰凍等資料 | **戰場核心**。共用 `model/boss-runtime/` | `model/bosses/boss-atom-queue.ts:10`、`:51`、`:89` |
-| `model/bosses/workshop-encounter-tree.spec.ts` | 新版四名首領的種子及舊場次 | **戰場核心**。共用 `model/boss-runtime/` | 測試匯入 `model/bosses/workshop-encounter-tree.spec.ts:7`–`:9`，在 `:17` 選版本與塔模式。 |
-
-396h 已合併。重查 `goblin-attacks`、`pyramid-attacks`、`toy-factory-attacks` 與下水道 396g 的關聯。新 `workshop` 資料透過 queue 保存，搬移時保留既有 job／cue 欄位、局型過濾及略過舊場的條件。 `controller.ts:1170`、`:1505`、`:1541` 按既有三處處理。以此次提交中的同種子測試及續玩測試再建立新基準。
+| `workshop-encounter-atoms.ts` | 俄塞里斯、卡崙、冰暴騎士與蒸汽哥布靈的招式 | 共用。model/boss-runtime；關卡掛鉤只宣告專屬條件 | 由 `model/bosses/boss-atom-executor.ts:20` 引用；匯入 `src/entities/monster/index.ts:1`、`model/bosses/boss-atom-queue.ts:3` | 396h 新增。四個登記 ID 橫跨金字塔、玩具工廠與哥布靈關卡 |
+| `workshop-encounter-queue.ts` | 四個首領的滑行、冰凍、範圍招式等排程和序列化 | 共用。model/boss-runtime | 由 `model/bosses/boss-atom-queue.ts:10` 引用；無專案內匯入 | 396h 新增。保留最新行為樹使用的 job 與 cue |
+| `workshop-encounter-tree.spec.ts` | 四個首領的同種子一致性與局型過濾 | 共用。model/boss-runtime | 測試匯入 `model/bosses/boss-tree-snapshot.ts:8`、`model/bosses/controller.ts:9` | 396h 新增。A0 更新舊版本及舊塔的測試 |

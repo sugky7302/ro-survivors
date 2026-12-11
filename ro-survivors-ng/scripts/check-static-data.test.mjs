@@ -215,3 +215,56 @@ test('暫停與結算的提示沿用視窗的介面比例', () => {
   assert.match(base, /\.overlay\s*>\s*\*\s*\{\s*zoom:\s*var\(--ui\)\s*;/u);
   assert.match(base, /\.tooltip\s*\{\s*zoom:\s*var\(--ro-tooltip-zoom,\s*var\(--ui\)\)\s*;/u);
 });
+
+test('正式戰鬥的固定種子事件、續玩及塔重播符合戰場基準', async () => {
+  const { verifyBattleArenaBaseline } = await import('./battle-arena-baseline.mjs');
+  await verifyBattleArenaBaseline();
+});
+
+test('正式頁及訓練頁只透過公開入口引用戰場', () => {
+  const pages = ['src/pages/battle/ui/battle.page.ts', 'src/pages/training-ground/ui/training.page.ts'];
+  const api = 'src/widgets/battle-arena/index.ts';
+  const types = 'src/widgets/battle-arena/model/arena.types.ts';
+  const registry = 'src/widgets/battle-arena/stages/registry.ts';
+  const stage = 'src/widgets/battle-arena/stages/prt_castle/index.ts';
+  const hud = 'src/widgets/battle-hud/index.ts';
+  const otherPage = 'src/pages/training-ground/index.ts';
+  const files = [...pages, api, types, registry, stage, hud, otherPage];
+  assert.deepEqual(validateGraph({ files, edges: [
+    ...pages.map((from) => ({ from, to: api, kind: 'type-import' })),
+    { from: api, to: registry, kind: 'export' },
+    { from: registry, to: stage, kind: 'import' },
+    { from: stage, to: types, kind: 'type-import' },
+  ] }), []);
+  const diagnostics = validateGraph({ files, edges: [
+    ...pages.map((from) => ({ from, to: types, kind: 'type-import' })),
+    ...pages.map((from) => ({ from, to: stage, kind: 'import' })),
+    { from: registry, to: hud, kind: 'import' },
+    { from: types, to: otherPage, kind: 'type-import' },
+  ] });
+  for (const from of pages) {
+    assert.deepEqual(diagnostics.filter((item) => item.from === from).map(({ code, to }) => [code, to]), [
+      ['PRIVATE_IMPORT', types],
+      ['PRIVATE_IMPORT', stage],
+    ]);
+  }
+  assert.ok(diagnostics.some(({ from, to, code }) => from === registry && to === hud && code === 'CROSS_SLICE_IMPORT'));
+  assert.ok(diagnostics.some(({ from, to, code }) => from === types && to === otherPage && code === 'UPWARD_IMPORT'));
+});
+
+test('戰場基準分辨快照欄位變動與事件回歸', async () => {
+  const { assertBattleArenaBaseline } = await import('./battle-arena-baseline.mjs');
+  const expected = { prontera: { eventSha256: 'event-before', snapshotSha256: 'snapshot-before' } };
+  const newSnapshot = { prontera: { ...expected.prontera, snapshotSha256: 'snapshot-after' } };
+  assert.throws(() => assertBattleArenaBaseline(newSnapshot, expected), {
+    message: /\[prontera\] 快照 SHA-256 不符。預期 snapshot-before，實際 snapshot-after。\n所有樣本的事件 SHA-256 相符。[^\n]*\n[^\n]*node scripts\/battle-arena-baseline\.mjs --write/,
+  });
+
+  const newEvent = { prontera: { ...newSnapshot.prontera, eventSha256: 'event-after' } };
+  assert.throws(() => assertBattleArenaBaseline(newEvent, expected), (error) => {
+    assert.match(error.message, /\[prontera\] 事件 SHA-256 不符。預期 event-before，實際 event-after。/);
+    assert.match(error.message, /請先檢查事件內容、次序與發生的 tick。/);
+    assert.doesNotMatch(error.message, /--write/);
+    return true;
+  });
+});
