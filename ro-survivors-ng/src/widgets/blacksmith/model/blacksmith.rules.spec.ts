@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { normalizeAccountStash } from '@entities/account-stash';
 import { createCharacter, initialStats } from '@entities/character';
-import { ForgeQuality, readForgeState, REFINE_ORE_IDS } from '@entities/item';
+import { computeRefinedBaseStats, ForgeQuality, getGearStatEffects, readForgeState } from '@entities/item';
 import { craftForgeOre, settleForgeAffix } from './blacksmith.rules';
 import {
   getBlacksmithRefinePreview,
@@ -25,48 +25,41 @@ function makeChar() {
 }
 
 describe('widgets/blacksmith 精煉純規則', () => {
-  it('排除新手裝、飾品、頭中與頭下，並正確預覽礦石與安全區', () => {
-    const stash = normalizeAccountStash({
-      materials: { [REFINE_ORE_IDS.phracon]: 5, [REFINE_ORE_IDS.emveretarcon]: 2 },
+  it('排除不可精煉的部位，報價只判斷卡普拉點數', () => {
+    const gear = { uid: 'w', itemId: 1104, refine: 4, cards: [] };
+    expect(isRefinableGear({ uid: 's', itemId: 1101, cards: [] }, 'c1')).toBe(false);
+    expect(isRefinableGear({ uid: 'a', itemId: 2629, cards: [] }, 'c1')).toBe(false);
+    expect(isRefinableGear(gear, 'c1')).toBe(true);
+    const stash = normalizeAccountStash({ kafra: 13 });
+    expect(getBlacksmithRefinePreview(gear, stash)).toMatchObject({
+      maxLevel: 15, nextLevel: 5, successRate: 90, kafra: 14, canRefine: false,
     });
-    expect(isRefinableGear({ uid: 's', itemId: 1101, cards: [] }, 'c1')).toBe(false); // starter
-    expect(isRefinableGear({ uid: 'a', itemId: 2629, cards: [] }, 'c1')).toBe(false); // acc
-    expect(isRefinableGear({ uid: 'w', itemId: 1104, cards: [] }, 'c1')).toBe(true);
-
-    const safePrev = getBlacksmithRefinePreview({ uid: 'w', itemId: 1104, refine: 3, cards: [] }, stash)!;
-    expect(safePrev.canBreak).toBe(false);
-    expect(safePrev.successRate).toBe(100);
-    expect(safePrev.oreId).toBe(REFINE_ORE_IDS.phracon);
-
-    const riskPrev = getBlacksmithRefinePreview({ uid: 'w', itemId: 1104, refine: 4, cards: [] }, stash)!;
-    expect(riskPrev.canBreak).toBe(true);
-    expect(riskPrev.successRate).toBe(90);
-    expect(riskPrev.oreId).toBe(REFINE_ORE_IDS.emveretarcon);
+    expect(getBlacksmithRefinePreview(gear, { ...stash, kafra: 14 })?.canRefine).toBe(true);
   });
 
-  it('精煉成功消耗礦石並升級；超過安全值失敗時爆裝並一併銷毀已插卡片', () => {
+  it('一般裝備沿用方案 C。失敗保留穿戴與插卡，成功只提升基礎攻擊', () => {
     const char = { ...makeChar(), equipped: { weapon: 'w1' } };
-    const stash = normalizeAccountStash({
-      inventory: [{ uid: 'w1', itemId: 1104, refine: 4, cards: [4001] }],
-      materials: { [REFINE_ORE_IDS.emveretarcon]: 2 },
-      cards: {},
-    });
+    const gear = { uid: 'w1', itemId: 1104, refine: 4, quality: 2, cards: [4001], affixes: [{ stat: 'str', value: 10 }] };
+    let stash = normalizeAccountStash({ inventory: [gear], materials: { 1011: 2 }, kafra: 5000 });
+    const effects = getGearStatEffects(gear);
+    const failed = performLocalRefine(char, stash, gear.uid, [], () => 0.99);
+    expect(failed).toMatchObject({ attempted: true, success: false, destroyed: false, character: char });
+    expect(failed.stash.inventory[0]).toMatchObject({ ...gear, refinement: { version: 1, legacyAffixLevel: 4, failures: 1 } });
+    expect(getGearStatEffects(failed.stash.inventory[0]!)).toEqual(effects);
+    expect(getBlacksmithRefinePreview(failed.stash.inventory[0]!, failed.stash)?.successRate).toBe(100);
+    stash = failed.stash;
 
-    const ok = performLocalRefine(char, stash, 'w1', [], () => 0.1);
-    expect(ok.attempted).toBe(true);
-    expect(ok.success).toBe(true);
-    expect(ok.newRefine).toBe(5);
-    expect(ok.stash.materials[REFINE_ORE_IDS.emveretarcon]).toBe(1);
-
-    // 失敗爆裝（rng = 0.99 >= 80%）：裝備與已插卡片一併銷毀，不退回卡冊
-    const fail = performLocalRefine(ok.character, ok.stash, 'w1', [], () => 0.99);
-    expect(fail.attempted).toBe(true);
-    expect(fail.success).toBe(false);
-    expect(fail.destroyed).toBe(true);
-    expect(fail.destroyedCards).toEqual([4001]);
-    expect(fail.stash.cards[4001]).toBeUndefined();
-    expect(fail.stash.inventory).toHaveLength(0);
-    expect(fail.character.equipped['weapon']).toBeUndefined();
+    for (let level = 5; level <= 15; level++) {
+      const result = performLocalRefine(char, stash, gear.uid, [], () => 0);
+      const upgraded = result.stash.inventory[0]!;
+      expect(result).toMatchObject({ attempted: true, success: true, newRefine: level });
+      expect(upgraded).toMatchObject({ ...gear, refine: level });
+      expect(getGearStatEffects(upgraded)).toEqual(effects);
+      expect(computeRefinedBaseStats(upgraded).atk).toBeGreaterThanOrEqual(computeRefinedBaseStats(stash.inventory[0]!).atk);
+      expect(result.stash.materials).toEqual({ 1011: 2 });
+      stash = result.stash;
+    }
+    expect(performLocalRefine(char, stash, gear.uid, [], () => 0).stash).toBe(stash);
   });
 });
 
@@ -90,7 +83,7 @@ describe('方案 C 鐵匠結算', () => {
       expect(result).toMatchObject({ attempted: true, success: false, destroyed: false, character: char });
       expect(result.stash.inventory[0]).toMatchObject({ refine: 14, cards: gear.cards, jewels: gear.jewels });
       expect(readForgeState(result.stash.inventory[0]!)?.failures).toBe(attempt + 1);
-      expect(result.stash.materials[7619]).toBe(40 - (attempt + 1) * 4);
+      expect(result.stash.materials[7619]).toBe(40);
       expect(result.stash.kafra).toBe(5000 - (attempt + 1) * 500);
       stash = result.stash;
     }
@@ -102,7 +95,7 @@ describe('方案 C 鐵匠結算', () => {
     expect(preview.forge?.state.pending).toBeUndefined();
     expect(reopened.inventory[0]).toMatchObject({ cards: gear.cards, jewels: gear.jewels, quality: ForgeQuality.Artifact });
     expect(reopened.kafra).toBe(1000);
-    expect(reopened.materials).toEqual({ 7619: 8 });
+    expect(reopened.materials).toEqual({ 7619: 40 });
     expect(settleForgeAffix(reopened, gear.uid, 15, 1)).toBeUndefined();
   });
 

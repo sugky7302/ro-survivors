@@ -152,7 +152,7 @@ describe('ro-blacksmith-dialog 原作版面', () => {
     second.destroy();
   });
 
-  it('gainRows：+3 圓月刀的 +3 → +4 比較含詞條文字（原作 z()/wn(Ri)）', async () => {
+  it('精煉預覽的 +3 → +4 只顯示基礎攻擊', async () => {
     TestBed.configureTestingModule({
       providers: [{ provide: AssetManifestService, useValue: { resolveUrl: (path: string) => `assets/${path}`, manifest: () => null, load: async () => null } }],
     });
@@ -169,20 +169,13 @@ describe('ro-blacksmith-dialog 原作版面', () => {
       cards: [null, null] as readonly (number | null)[],
       affixes: [{ stat: 'str', value: 3 }],
     } as Parameters<BlacksmithDialogComponent['gainRows']>[0];
-    const stash = normalizeAccountStash({ materials: { [REFINE_ORE_IDS.phracon]: 5 } });
     const preview = {
-      currentLevel: 3, nextLevel: 4, maxLevel: 10, safeLevel: 4,
-      canRefine: true, canBreak: false, successRate: 100, oreId: REFINE_ORE_IDS.phracon, oreOwned: 5,
+      currentLevel: 3, nextLevel: 4, maxLevel: 15, failures: 0, canRefine: true, successRate: 100, kafra: 10,
     };
-    const rows = fixture.componentInstance.gainRows(gear, preview as Parameters<BlacksmithDialogComponent['gainRows']>[1]);
-    expect(rows).toEqual([
-      { k: 'ATK', x: '39', y: '41', same: false },
-      { k: '', x: '◆ +1.1% 範圍', y: '◆ +1.2% 範圍', same: false },
-      { k: '', x: '◇ +3 STR', y: '◇ +3 STR', same: true },
-    ]);
+    expect(fixture.componentInstance.gainRows(gear, preview)).toEqual([{ k: 'ATK', x: '39', y: '41' }]);
   });
 
-  it('超過 +4 顯示爆裝風險警告與 90% 成功率，+10 裝備不列入精煉', async () => {
+  it('超過 +4 顯示 90% 成功率，+15 裝備不列入精煉', async () => {
     TestBed.configureTestingModule({
       providers: [{ provide: AssetManifestService, useValue: { resolveUrl: (path: string) => `assets/${path}`, manifest: () => null, load: async () => null } }],
     });
@@ -192,23 +185,19 @@ describe('ro-blacksmith-dialog 原作版面', () => {
     const stash = normalizeAccountStash({
       inventory: [
         { uid: 'w-risk', itemId: 1104, refine: 4, cards: [4001], quality: 2 },
-        { uid: 'w-max', itemId: 1105, refine: 10, cards: [], quality: 2 },
+        { uid: 'w-max', itemId: 1105, refine: 15, cards: [], quality: 2 },
       ],
-      materials: {
-        [REFINE_ORE_IDS.emveretarcon]: 3,
-        [REFINE_ORE_IDS.oridecon]: 3,
-      },
+      kafra: 14,
     });
     fixture.componentRef.setInput('character', character);
     fixture.componentRef.setInput('stash', stash);
     fixture.detectChanges();
 
     const root: HTMLElement = fixture.nativeElement;
-    // 選取 +4 裝備：顯示 90% 成功率與爆裝警告 .ref-warn，精煉按鈕啟用
     fixture.componentInstance.selectGear('w-risk');
     fixture.detectChanges();
     expect(root.querySelector('.success-rate')?.textContent).toContain('90%');
-    expect(root.querySelector('.ref-warn')?.textContent).toBeTruthy();
+    expect(root.querySelector('.success-rate.risky')).toBeTruthy();
     expect(root.querySelector<HTMLButtonElement>('[roWindowFooter] button.primary')?.disabled).toBe(false);
 
     expect(root.querySelector('.cand[data-uid="w-max"]')).toBeNull();
@@ -294,7 +283,7 @@ describe('鐵匠工作頁籤', () => {
     storage.remove('ro-survivors:blacksmith-tab');
   });
 
-  it('精煉觸發升階選詞後切到鑄造，回到精煉時排除未選詞裝備', async () => {
+  it('精煉跨過舊門檻時留在精煉分頁並保留品質', async () => {
     const { fixture, character } = await setup();
     const storage = TestBed.inject(LOCAL_STORAGE_PORT);
     const uid = 'milestone-shield';
@@ -322,24 +311,12 @@ describe('鐵匠工作頁籤', () => {
     await fixture.whenStable();
     fixture.detectChanges();
 
-    expect(component.activeTab()).toBe('forge');
-    expect(component.selectedGear()?.uid).toBe(uid);
-    expect(root.querySelector('[data-forge-options]')).toBeTruthy();
-    expect(root.querySelector('[data-refine]')).toBeNull();
-
-    const tabs = root.querySelectorAll<HTMLButtonElement>('[role="tab"]');
-    tabs[0]!.click();
-    fixture.detectChanges();
-    expect(root.querySelector('.cand')).toBeNull();
-    tabs[2]!.click();
-    fixture.detectChanges();
-    expect(root.querySelector('[data-forge-options]')).toBeTruthy();
-    root.querySelector<HTMLInputElement>('input[name="forge-affix"]')!.click();
-    fixture.detectChanges();
-    root.querySelector<HTMLButtonElement>('[data-forge-confirm]')!.click();
-    fixture.detectChanges();
+    expect(component.activeTab()).toBe('refine');
+    expect(component.selectedGear()).toMatchObject({ uid, refine: 4, quality: ForgeQuality.Rare });
+    expect(root.querySelector('[data-forge-options]')).toBeNull();
     expect(readForgeState(component.stash().inventory[0]!)?.pending).toBeUndefined();
     expect(component.stash().kafra).toBe(0);
+    expect(component.stash().materials).toEqual({ 1010: 2 });
     fixture.destroy();
     storage.remove('ro-survivors:blacksmith-tab');
   });

@@ -29,6 +29,7 @@
       "refinePreview": "Prévia do refino",
       "successRate": "Chance de sucesso",
       "failures": "{count} tentativas malsucedidas",
+      "forgeDust": "Pó de forja {count}",
       "rates": "Chances de refino",
       "missingMaterial": "Faltam {count} × {name}",
       "socketTitle": "Encaixes atuais",
@@ -47,7 +48,7 @@
     "chooseEquipment": "Escolha uma peça de equipamento.",
     "work": {
       "refine": {
-        "description": "Use minérios para refinar o equipamento e melhorar seus atributos.",
+        "description": "Use pontos Kafra para refinar equipamentos e aumentar o ataque e a defesa base.",
         "empty": "Não há equipamento que possa ser refinado mais."
       },
       "forge": {

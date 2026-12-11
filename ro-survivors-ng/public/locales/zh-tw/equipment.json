@@ -2966,7 +2966,7 @@
     "chooseTitle": "選擇升階詞條",
     "chooseHint": "精煉費用已支付。請從三個詞條選擇一個。",
     "chooseConfirm": "確認詞條",
-    "refinePreserved": "精煉失敗。已消耗材料與 卡普拉點數，裝備和鑲嵌物均已保留。",
+    "refinePreserved": "精煉失敗。已消耗卡普拉點數，裝備及鑲嵌物均已保留。",
     "craftOre": "合成{ore}（{input} ×{count} 與 {kafra} 卡普拉點數）",
     "battleBlocked": "請先到鐵匠選擇已穿戴裝備的升階詞條。",
     "skillDamage": "{skill}傷害 +{percent}%",

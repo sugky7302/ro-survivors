@@ -12,11 +12,11 @@ import {
 } from './equipment.rules';
 import { ForgeSkillEffectKind } from './forge-skill-effect';
 import { FORGE_QUALITIES } from './forge.data';
-import { forgeQualityAt, readForgeState } from './forge.rules';
-import { getRefineMultiplier } from './refine.rules';
+import { forgeQualityForState, readForgeState } from './forge.rules';
+import { getGearAffixRefineMultiplier } from './refine.rules';
 import { SKILL_LEVEL_AFFIX } from './item-identifiers';
 import { isSkillLevelTarget, SKILL_LEVEL_NAMES } from './skill-level-affix.rules';
-import type { GearAffix } from './types';
+import type { GearAffix, GearInstance } from './types';
 import type { Translator } from '@shared/lib/i18n/catalog';
 
 const AFFIX_NUMBER_FORMAT = new Intl.NumberFormat('en', { useGrouping: false, maximumFractionDigits: 1 });
@@ -152,13 +152,14 @@ export function buildGearAffixLines(
     readonly refine?: number;
     readonly affixes?: readonly unknown[];
     readonly forge?: unknown;
+    readonly refinement?: GearInstance['refinement'];
   },
   translate: Translator,
   skillName?: (skillId: string) => string,
 ): GearAffixLine[] {
   const forge = readForgeState(gear);
   if (forge) {
-    const quality = forgeQualityAt(forge.startQuality, gear.refine ?? 0);
+    const quality = forgeQualityForState(forge, gear.refine ?? 0);
     const fixedSlots = FORGE_QUALITIES[quality].fixed;
     return ((gear.affixes ?? []) as readonly GearAffix[]).map((affix, index) => ({
       text: formatAffix(affix, 1, translate, skillName),
@@ -167,7 +168,7 @@ export function buildGearAffixLines(
     }));
   }
   const lines: GearAffixLine[] = [];
-  const refineMult = getRefineMultiplier(gear.refine ?? 0);
+  const refineMult = getGearAffixRefineMultiplier(gear);
   const tier = getEffectiveItemTier(gear);
 
   // 未替換的固定詞綴沿用原語系文字。替換值與戰鬥效果共用。

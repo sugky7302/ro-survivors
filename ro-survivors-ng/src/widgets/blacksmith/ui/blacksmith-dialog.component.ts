@@ -1,22 +1,19 @@
 /**
  * 鐵匠忽克連視窗（#smith / Herrero Hollgrehenn）。
  * 對齊原作 main-B5fPZH1M.js 的 `WU()`：分頁含數量、未選取狀態、物品列（卡槽 ◆◇／狀態／GS）、
- * 選取後的裝備卡、礦石列、+1~+10 精煉階梯、安全／警告、增幅預覽與結果回饋。
+ * 選取後的裝備卡、點數費用、+1～+15 精煉階梯、攻防預覽與結果回饋。
  */
 
 import {
-  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
   effect,
   ElementRef,
   inject,
-  Injector,
   input,
   output,
   signal,
-  viewChild,
   viewChildren,
 } from '@angular/core';
 import { zenyToKafra, type AccountStash, type EquipmentReference, type GearInstance } from '@entities/account-stash';
@@ -26,7 +23,6 @@ import {
   FORGE_REROLL_LIMIT,
   FORGE_REROLL_ORE,
   forgeCraftState,
-  FORGE_QUALITIES,
   forgeAffixAt,
   forgeRuleAt,
   formatForgeSkillAffix,
@@ -35,13 +31,11 @@ import {
   type ForgeQuality,
   type ForgeRoll,
   REFINE_ORES,
-  buildGearAffixLines,
-  formatGearAffixLine,
   computeRefinedBaseStats,
   formatItemDisplayName,
   getEquipmentById,
+  getBaseRefinement,
   getRefineKind,
-  getRefineSuccessRate,
   type GearAffix,
   GearSlotKind,
   type ForgeSocketQuote,
@@ -51,20 +45,17 @@ import {
   ForgeSocketKind,
   gearMetaText,
 } from '@entities/item';
-import { getSkill } from '@entities/skill';
 import { buildGearTooltip, computeGearInstanceScore } from '@features/inspect-gear';
 import { AssetManifestService, resolveManifestItemIconUrl } from '@shared/lib/assets';
 import { localeKeySegment, TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import {
   RoGearIconComponent,
-  DetailFooterComponent, OverlayService, RoButtonDirective, RoQualityTooltipDirective, RoTabsComponent, RoWindowComponent,
+  DetailFooterComponent, RoButtonDirective, RoQualityTooltipDirective, RoTabsComponent, RoWindowComponent,
   type QualityTooltipContent,
 } from '@shared/ui';
 import {
-  craftForgeOre,
   craftRune,
-  forgeOreRecipe,
   getBlacksmithRefinePreview,
   getBlacksmithSocketOffer,
   openBlacksmithSocket,
@@ -129,7 +120,6 @@ interface GainRow {
   readonly k: string;
   readonly x: string;
   readonly y: string;
-  readonly same: boolean;
 }
 
 @Component({
@@ -244,56 +234,25 @@ interface GainRow {
                   <div class="work-pair">
                     <div>
                       <h3 class="work-heading">{{ 'npc.blacksmith.layout.refineTarget' | translate: { level: info.nextLevel } }}</h3>
-                      <div class="work-box ore-card">
-                        @if (itemIcon(info.oreId); as url) { <img [src]="url" alt="" /> }
-                        <div>
-                          <strong>{{ oreName(info.oreId) }}</strong>
-                          <p class="work-muted">
-                            {{ 'npc.workshop.needCount' | translate: { count: info.forge?.oreCount ?? 1 } }}
-                            <span aria-hidden="true"> · </span>
-                            <span [class.ro-shortage]="info.oreOwned < (info.forge?.oreCount ?? 1)">
-                              {{ 'npc.workshop.ownedCount' | translate: { count: info.oreOwned } }}
-                            </span>
-                          </p>
-                        </div>
-                      </div>
                       <div class="cost-row">
                         <span class="work-muted">{{ 'npc.workshop.cost' | translate }}</span>
-                        <strong [class.ro-shortage]="stash().kafra < (info.forge?.kafra ?? 0)">
-                          {{ 'npc.workshop.kafra' | translate: { count: info.forge?.kafra ?? 0 } }}
+                        <strong [class.ro-shortage]="stash().kafra < info.kafra">
+                          {{ 'npc.workshop.kafra' | translate: { count: info.kafra } }}
                         </strong>
                       </div>
-                      @if (oreRecipe(); as recipe) {
-                        <button type="button" roButton size="small" [disabled]="!canCraft() || saving()" (click)="onCraftClick(info.oreId)">
-                          {{ 'npc.workshop.craftOre' | translate: { name: oreName(info.oreId) } }}
-                        </button>
-                        <p class="work-muted">
-                          <span [class.ro-shortage]="(stash().materials[recipe.input] ?? 0) < recipe.count">
-                            {{ oreName(recipe.input) }} ×{{ recipe.count }}
-                          </span>
-                          <span aria-hidden="true"> · </span>
-                          <span [class.ro-shortage]="stash().kafra < recipe.cost">
-                            {{ 'npc.workshop.kafra' | translate: { count: recipe.cost } }}
-                          </span>
-                        </p>
-                      }
                     </div>
 
                     <section class="work-box">
                       <h3 class="work-heading">{{ 'npc.blacksmith.layout.refinePreview' | translate }}</h3>
-                      <div class="success-rate" [class.risky]="info.canBreak">
+                      <div class="success-rate" [class.risky]="info.successRate < 100">
                         <span>{{ 'npc.blacksmith.layout.successRate' | translate }}</span><b>{{ info.successRate }}%</b>
                       </div>
                       <div class="ref-gain">
                         @for (row of gainRows(gear, info); track $index) {
-                          @if (row.k) {
-                            <strong>{{ row.k }}</strong>
-                            <span>{{ row.x }}</span>
-                            <span aria-hidden="true">→</span>
-                            <b>{{ row.y }}</b>
-                          } @else {
-                            <span class="affix-preview">{{ row.x }} → <b>{{ row.y }}</b></span>
-                          }
+                          <strong>{{ row.k }}</strong>
+                          <span>{{ row.x }}</span>
+                          <span aria-hidden="true">→</span>
+                          <b>{{ row.y }}</b>
                         } @empty {
                           <span class="affix-preview work-muted">{{ baseStatsText(gear, info.currentLevel) }}</span>
                         }
@@ -301,17 +260,12 @@ interface GainRow {
                     </section>
                   </div>
 
-                  @if (info.forge; as forge) {
-                    <div class="work-muted refine-meta">
-                      @if (forge.milestone && forge.milestoneQuality !== undefined && forge.milestoneQuality > forge.quality) {
-                        <span data-forge-milestone>{{ 'equipment.forge.nextMilestone' | translate:
-                          { level: forge.milestone, quality: forgeQualityText(forge.milestoneQuality) } }}</span>
-                      } @else {
-                        <span>{{ 'equipment.forge.maximumQuality' | translate }}</span>
-                      }
-                      <span>{{ 'npc.blacksmith.layout.failures' | translate: { count: forge.state.failures } }}</span>
-                    </div>
-                  }
+                  <div class="work-muted refine-meta">
+                    <span>{{ 'npc.blacksmith.layout.failures' | translate: { count: info.failures } }}</span>
+                    @if (stash().forgeDust; as dust) {
+                      <span>{{ 'npc.blacksmith.layout.forgeDust' | translate: { count: dust } }}</span>
+                    }
+                  </div>
                   <details class="work-disclosure">
                     <summary>{{ 'npc.blacksmith.layout.rates' | translate }}</summary>
                     <div class="ref-ladder">
@@ -484,23 +438,13 @@ interface GainRow {
         @let shortage = footerHasShortage();
         <p class="work-foot-note work-muted" role="status" [class.ro-shortage]="error ? !error.ok : shortage">
           <span aria-hidden="true">ⓘ</span>
-          <span [class.ref-warn]="!error && !shortage && activeTab() === 'refine' && preview()?.canBreak">
+          <span>
             @if (lastMessage(); as message) {
               {{ message.text }}
             } @else if (activeTab() === 'refine' && preview(); as info) {
-              @let oreMissing = (info.forge?.oreCount ?? 1) - info.oreOwned;
-              @let missingKafra = (info.forge?.kafra ?? 0) - stash().kafra;
-              @if (oreMissing > 0) {
-                {{ 'npc.blacksmith.layout.missingMaterial' | translate: { count: oreMissing, name: oreName(info.oreId) } }}
-              } @else if (missingKafra > 0) {
+              @let missingKafra = info.kafra - stash().kafra;
+              @if (missingKafra > 0) {
                 {{ 'npc.workshop.missingKafra' | translate: { count: missingKafra } }}
-              } @else if (info.canBreak) {
-                {{ 'npc.blacksmith.riskHint' | translate: { p: info.successRate } }}
-                @if (selectedGear(); as gear) {
-                  @if (hasJewels(gear)) { {{ 'npc.blacksmith.riskGemLoss' | translate }} }
-                }
-              } @else if (!info.forge) {
-                {{ 'npc.blacksmith.safeHint' | translate: { n: info.safeLevel } }}
               } @else {
                 {{ (sectionKey() + '.description') | translate }}
               }
@@ -606,7 +550,7 @@ interface GainRow {
     .ref-ladder b { display: block; }
     .ref-ladder .done { background: light-dark(#e2f3e6, var(--ro-positive-panel)); }
     .ref-ladder .next { border-color: var(--ro-blue-2); }
-    .ref-ladder .risk, .ref-warn { color: light-dark(#a33325, var(--danger)); }
+    .ref-ladder .risk { color: light-dark(#a33325, var(--danger)); }
 
     .socket-scroll { overflow-x: auto; border: 1px solid var(--ro-line); border-radius: 9px; }
     table { width: 100%; min-width: 480px; border-collapse: separate; border-spacing: 0; background: light-dark(#fdfdff, var(--ro-surface)); }
@@ -663,12 +607,9 @@ export class BlacksmithDialogComponent {
   private static readonly lastSelection = new Map<string, string>();
 
   private readonly manifestService = inject(AssetManifestService);
-  private readonly overlay = inject(OverlayService);
   private readonly i18n = inject(TranslateService);
   private readonly storage = inject(LOCAL_STORAGE_PORT);
-  private readonly injector = inject(Injector);
   private readonly runeCards = viewChildren<ElementRef<HTMLButtonElement>>('runeCard');
-  private readonly smithTabs = viewChild<RoTabsComponent, ElementRef<HTMLElement>>(RoTabsComponent, { read: ElementRef });
 
   readonly character = input.required<Character>();
   readonly stash = input.required<AccountStash>();
@@ -873,7 +814,7 @@ export class BlacksmithDialogComponent {
       return (stash.runeFragments ?? 0) < recipe.fragments || stash.kafra < this.runeCost(recipe.zeny);
     }
     const quote = this.activeTab() === 'refine' ? this.preview() : null;
-    return !!quote && (quote.oreOwned < (quote.forge?.oreCount ?? 1) || stash.kafra < (quote.forge?.kafra ?? 0));
+    return !!quote && stash.kafra < quote.kafra;
   }
 
   /** 預覽重擲所缺的資源。已付費的選詞視窗不呼叫此方法。 */
@@ -962,24 +903,15 @@ export class BlacksmithDialogComponent {
     return slot ? GEAR_SLOT_KEYS[slot] : '';
   }
 
-  hasJewels(gear: GearInstance): boolean {
-    return (gear.jewels ?? []).some(Boolean);
-  }
-
   /** 計入新制品質、既有卡片與寶石。 */
   gearScore(gear: GearInstance): number {
     return computeGearInstanceScore(gear, this.character().job);
   }
 
-  /** 顯示目前裝備的品質與實際部位。精煉預覽另顯示下一階品質。 */
+  /** 顯示目前裝備的品質與實際部位。品質沿用裝備目前的數值。 */
   protected gearMeta(gear: GearInstance): string {
     const [quality, tier, slot] = gearMetaText(gear, (key) => this.i18n.translate(key)).split(' · ');
     return [quality, slot, tier].filter(Boolean).join(' · ');
-  }
-
-  /** 取得新制品質的名稱，包含原作沒有的品質。 */
-  forgeQualityText(quality: ForgeQuality): string {
-    return this.i18n.t(`equipment.forge.quality.${FORGE_QUALITIES[quality].key}`);
   }
 
   /** 顯示玩家選擇後會取得的效果。 */
@@ -1001,7 +933,6 @@ export class BlacksmithDialogComponent {
 
   /** 顯示階梯機率。下一級的機率包含已累計的保底。 */
   rateOf(step: number, info: NonNullable<ReturnType<typeof getBlacksmithRefinePreview>>): number {
-    if (!info.forge) return getRefineSuccessRate(step);
     if (step === info.nextLevel && info.currentLevel < info.maxLevel) return info.successRate;
     return forgeStepAt(step)?.chance ?? 0;
   }
@@ -1015,41 +946,23 @@ export class BlacksmithDialogComponent {
     return parts.join(' · ') || '—';
   }
 
-  /** 預覽確定會變動的數值。尚未取得的候選另列於選詞介面。 */
+  /** 預覽本次精煉的基礎攻防。裝備進入新版精煉後沿用當前品質。 */
   gainRows(gear: GearInstance, info: ReturnType<typeof getBlacksmithRefinePreview>): GainRow[] {
     if (!info || info.currentLevel >= info.maxLevel) return [];
-    const translate = (key: string, args?: Record<string, string | number>): string => this.i18n.translate(key, args);
-    const skillName = (id: string): string => getSkill(id)?.name ?? id;
-
-    const cur = computeRefinedBaseStats(gear, info.currentLevel);
-    const next = computeRefinedBaseStats(gear, info.nextLevel);
-    const max = computeRefinedBaseStats(gear, info.maxLevel);
-
-    const rows: GainRow[] = [];
-    const push = (k: string, x: string, y: string, mx: string): void => {
-      if (x !== mx) rows.push({ k, x, y, same: x === y });
-    };
-    push('ATK', String(cur.atk), String(next.atk), String(max.atk));
-    push('MATK', String(cur.matk), String(next.matk), String(max.matk));
-    push('DEF', this.fmtDef(cur.def), this.fmtDef(next.def), this.fmtDef(max.def));
-    if (info.forge) return rows;
-
-    /** 顯示各精煉等級的屬性標記與實際數值。 */
-    const affixTextAt = (refine: number): string[] =>
-      buildGearAffixLines({ ...gear, refine }, translate, skillName).map(formatGearAffixLine);
-    const curLines = affixTextAt(info.currentLevel);
-    const nextLines = affixTextAt(info.nextLevel);
-    const maxLines = affixTextAt(info.maxLevel);
-    const len = Math.max(curLines.length, nextLines.length, maxLines.length);
-    for (let i = 0; i < len; i++) {
-      push('', curLines[i] ?? '', nextLines[i] ?? '', maxLines[i] ?? '');
-    }
-    return rows;
+    const projectedGear = info.forge
+      ? { ...gear, forge: { ...info.forge.state, refineQuality: info.forge.quality } }
+      : { ...gear, refinement: getBaseRefinement(gear) };
+    const current = computeRefinedBaseStats(gear, info.currentLevel);
+    const next = computeRefinedBaseStats(projectedGear, info.nextLevel);
+    return ([
+      ['ATK', current.atk, next.atk], ['MATK', current.matk, next.matk], ['DEF', current.def, next.def],
+    ] as const).filter(([, before, after]) => before > 0 || after > 0)
+      .map(([k, before, after]) => ({ k, x: String(before), y: String(after) }));
   }
 
-  /** 將護甲顯示到一位小數。 */
+  /** 顯示精煉規則已四捨五入到一位小數的護甲。 */
   private fmtDef(value: number): string {
-    return String(Math.round(value));
+    return String(value);
   }
 
   /** 查找精煉礦石名稱。未知的礦石仍以 ID 顯示。 */
@@ -1057,17 +970,6 @@ export class BlacksmithDialogComponent {
     const ore = REFINE_ORES.find((entry) => entry.id === oreId);
     return ore ? this.i18n.t(`equipment.${ore.id}.name`) : `#${oreId}`;
   }
-
-  readonly oreRecipe = computed(() => {
-    const preview = this.preview();
-    return preview?.forge ? forgeOreRecipe(preview.oreId) : undefined;
-  });
-
-  readonly canCraft = computed(() => {
-    const recipe = this.oreRecipe();
-    const stash = this.stash();
-    return !!recipe && (stash.materials[recipe.input] ?? 0) >= recipe.count && stash.kafra >= recipe.cost;
-  });
 
   /** 提交一次已支付的升階選擇。 */
   onForgeChoice(level: number): void {
@@ -1120,13 +1022,6 @@ export class BlacksmithDialogComponent {
     if (stash) this.emitStash(stash);
   }
 
-  /** 提交濃縮礦的扣料與產物。 */
-  onCraftClick(oreId: number): void {
-    if (this.saving()) return;
-    const stash = craftForgeOre(this.stash(), oreId);
-    if (stash) this.emitStash(stash);
-  }
-
   /** 暫停同一輪畫面的提交，直到父元件接收更新。 */
   private lockSubmission(): void {
     this.saving.set(true);
@@ -1139,72 +1034,19 @@ export class BlacksmithDialogComponent {
     this.stashChanged.emit({ stash });
   }
 
-  /** 驗證目前庫存後執行精煉。舊制有爆裝風險時先確認。 */
+  /** 以目前庫存結算精煉，將點數和裝備狀態一起交給廣場保存。 */
   onRefineClick(): void {
     const gear = this.selectedGear();
-    const info = this.preview();
-    if (!gear || !info || !info.canRefine || this.saving()) return;
-
-    const execute = () => {
-      if (this.saving()) return;
-      const outcome = performLocalRefine(
-        this.character(),
-        this.stash(),
-        gear.uid,
-        this.otherCharacters(),
-      );
-      if (!outcome.attempted) return;
-      this.lockSubmission();
-      const updatedGear = outcome.stash.inventory.find((entry) => entry.uid === gear.uid);
-      if (updatedGear && readForgeState(updatedGear)?.pending) {
-        this.selectTab('forge');
-        this.selectedUid.set(gear.uid);
-        afterNextRender(() => {
-          const tabs = this.smithTabs()?.nativeElement;
-          tabs?.querySelector<HTMLButtonElement>('[role="tab"][aria-selected="true"]')?.focus();
-        }, { injector: this.injector });
-      }
-      if (outcome.success) {
-        this.lastMessage.set({
-          ok: true,
-          text: this.i18n.translate('npc.blacksmith.refineSuccess', { n: outcome.newRefine }),
-        });
-      } else {
-        this.lastMessage.set({
-          ok: false,
-          text: this.i18n.translate(info.forge ? 'equipment.forge.refinePreserved' : 'npc.blacksmith.refineFailure', {
-            what: this.displayName(gear),
-          }),
-        });
-      }
-      this.refined.emit({
-        character: outcome.character,
-        stash: outcome.stash,
-        outcome,
-      });
-    };
-
-    if (info.canBreak) {
-      void this.overlay
-        .openDialog({
-          title: this.i18n.translate('npc.blacksmith.refine'),
-          message: this.i18n.translate(
-            'npc.blacksmith.confirmRisk',
-            {
-              p: info.successRate,
-              what: this.displayName(gear),
-            },
-          ),
-          actions: [
-            { id: 'go', label: this.i18n.translate('npc.blacksmith.refine'), danger: true },
-            { id: 'cancel', label: this.i18n.translate('global.close') },
-          ],
-        })
-        .then((id) => {
-          if (id === 'go') execute();
-        });
-    } else {
-      execute();
-    }
+    if (!gear || !this.preview()?.canRefine || this.saving()) return;
+    const outcome = performLocalRefine(this.character(), this.stash(), gear.uid, this.otherCharacters());
+    if (!outcome.attempted) return;
+    this.lockSubmission();
+    this.lastMessage.set({
+      ok: outcome.success,
+      text: outcome.success
+        ? this.i18n.translate('npc.blacksmith.refineSuccess', { n: outcome.newRefine })
+        : this.i18n.translate('equipment.forge.refinePreserved'),
+    });
+    this.refined.emit({ character: outcome.character, stash: outcome.stash, outcome });
   }
 }

@@ -29,6 +29,7 @@
       "refinePreview": "Vista previa del refinado",
       "successRate": "Probabilidad de éxito",
       "failures": "{count} intentos fallidos",
+      "forgeDust": "Polvo de forja {count}",
       "rates": "Probabilidades de refinado",
       "missingMaterial": "Faltan {count} × {name}",
       "socketTitle": "Ranuras actuales",
@@ -47,7 +48,7 @@
     "chooseEquipment": "Elige una pieza de equipo.",
     "work": {
       "refine": {
-        "description": "Usa minerales para refinar el equipo y mejorar sus atributos.",
+        "description": "Usa puntos Kafra para refinar equipo y aumentar su ataque y defensa base.",
         "empty": "No hay equipo que se pueda seguir refinando."
       },
       "forge": {

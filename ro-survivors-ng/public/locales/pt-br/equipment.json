@@ -2966,7 +2966,7 @@
     "chooseTitle": "Escolha um afixo da promoção",
     "chooseHint": "O refinamento já foi pago. Escolha um dos três afixos.",
     "chooseConfirm": "Confirmar afixo",
-    "refinePreserved": "O refinamento falhou. Materiais e pontos Kafra foram gastos. O equipamento e seus encaixes foram preservados.",
+    "refinePreserved": "O refinamento falhou. Os pontos Kafra foram gastos. O equipamento e os itens encaixados foram preservados.",
     "craftOre": "Criar {ore} ({input} ×{count} e {kafra} pontos Kafra)",
     "battleBlocked": "Antes de entrar em combate, escolha no ferreiro o afixo pendente do item equipado.",
     "skillDamage": "Dano de {skill} +{percent}%",

@@ -2966,7 +2966,7 @@
     "chooseTitle": "Choose a promotion affix",
     "chooseHint": "Refinement is paid. Choose one of the three affixes.",
     "chooseConfirm": "Confirm affix",
-    "refinePreserved": "Refinement failed. Materials and Kafra Points were spent. Your gear and sockets are intact.",
+    "refinePreserved": "Refinement failed. Kafra Points were spent. Your gear and sockets were preserved.",
     "craftOre": "Craft {ore} ({input} ×{count} and {kafra} Kafra Points)",
     "battleBlocked": "Choose a promotion affix for your equipped gear at the blacksmith before entering battle.",
     "skillDamage": "{skill} damage +{percent}%",

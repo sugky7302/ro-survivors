@@ -14,7 +14,7 @@ import { EQUIPMENT_SLOTS } from './rarity';
 import { EquipmentSlotId } from './item-identifiers';
 import { buildGearAffixLines, formatGearAffixLine } from './gear-affix-lines';
 import { FORGE_QUALITIES, ForgeQuality } from './forge.data';
-import { forgeQualityAt, readForgeState } from './forge.rules';
+import { forgeQualityForState, readForgeState } from './forge.rules';
 /** 提示只需要讀取裝備的顯示欄位，存檔格式與裝備模組的實例都可直接傳入。 */
 export type GearTooltipGear = Pick<
   GearInstance, 'itemId' | 'quality' | 'tier' | 'refine' | 'forge' | 'cards'
@@ -64,7 +64,7 @@ export function gearBaseStatsSummary(gear: GearTooltipGear): string {
 /** 顯示品質、Tier 與部位。鑄造裝備使用目前精煉階級的品質。 */
 export function gearMetaText(gear: GearTooltipGear, t: Translator, slotId = gearSlotId(gear)): string {
   const forge = readForgeState(gear);
-  const forgeQuality = forge ? forgeQualityAt(forge.startQuality, gear.refine ?? 0)
+  const forgeQuality = forge ? forgeQualityForState(forge, gear.refine ?? 0)
     : gear.quality === ForgeQuality.Poor ? gear.quality : undefined;
   const qualityKey = forgeQuality !== undefined
     ? `equipment.forge.quality.${FORGE_QUALITIES[forgeQuality].key}`

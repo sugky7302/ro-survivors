@@ -19,6 +19,8 @@ export interface ForgeRoll {
 export interface ForgeState {
   readonly version: 1;
   readonly startQuality: ForgeQuality;
+  /** 已拆開精煉與升階的品質。缺省時以舊門檻計算，供舊局與舊存檔讀取。 */
+  readonly refineQuality?: ForgeQuality;
   /** 舊最高品質的已取得或待選詞綴繼續使用原來的數值與欄位。 */
   readonly legacyRelic?: true;
   readonly failures: number;
@@ -94,9 +96,14 @@ export function forgeQualityAt(start: ForgeQuality, refine: number): ForgeQualit
   return Math.min(ForgeQuality.Artifact, reachedForgeQuality(start, refine)) as ForgeQuality;
 }
 
+/** 取得指定精煉預覽等級的實際品質。已遷移實例固定使用儲存的品質。 */
+export function forgeQualityForState(state: ForgeState, level: number): ForgeQuality {
+  return state.refineQuality ?? forgeQualityAt(state.startQuality, level);
+}
+
 /** 取得攻防或詞綴用的品質規則。舊最高品質保留原有強度，顯示品質仍是遺物。 */
 export function forgeRuleAt(state: ForgeState, level: number): ForgeQualityRule {
-  const quality = forgeQualityAt(state.startQuality, level);
+  const quality = forgeQualityForState(state, level);
   return quality === ForgeQuality.Artifact && state.legacyRelic ? legacyRelicRule : FORGE_QUALITIES[quality];
 }
 
@@ -106,6 +113,7 @@ export function readForgeState(gear: Pick<GearInstance, 'itemId' | 'forge' | 're
   const level = gear.refine ?? 0;
   if (!isForgeBase(gear.itemId) || !isRecord(data) || data['version'] !== 1 ||
       (data['startQuality'] !== LEGACY_RELIC_QUALITY && !Object.values(ForgeQuality).includes(data['startQuality'] as ForgeQuality)) ||
+      (data['refineQuality'] !== undefined && !Object.values(ForgeQuality).includes(data['refineQuality'] as ForgeQuality)) ||
       (data['legacyRelic'] !== undefined && data['legacyRelic'] !== true) ||
       !Number.isInteger(level) || level < 0 || level > FORGE_MAX_REFINE ||
       !Number.isInteger(data['failures']) || Number(data['failures']) < 0 || Number(data['failures']) > 7 ||
@@ -113,7 +121,7 @@ export function readForgeState(gear: Pick<GearInstance, 'itemId' | 'forge' | 're
   const start = data['startQuality'] as number;
   const reachedLegacy = reachedForgeQuality(start, level) >= LEGACY_RELIC_QUALITY;
   const saved = data as unknown as ForgeState;
-  const legacyRelic = saved.legacyRelic || (reachedLegacy && (
+  const legacyRelic = saved.legacyRelic || (saved.refineQuality === undefined && reachedLegacy && (
     gear.quality === LEGACY_RELIC_QUALITY || start === LEGACY_RELIC_QUALITY ||
     saved.rolls.length === legacyRelicRule.random || (!!saved.pending && saved.rolls.length === legacyRelicRule.random - 1)
   ));
@@ -148,6 +156,20 @@ export function readForgeState(gear: Pick<GearInstance, 'itemId' | 'forge' | 're
     ? !!state.legacy && state.rolls.length < rule.random
     : grew && state.rolls.length === rule.random - 1;
   return withinSlots && validChoices(pending.choices, state.rolls, rule) ? state : undefined;
+}
+
+/** 固定舊制已達品質並回傳可補發的粉塵。已遷移或無效的資料不再計算。 */
+export function lockForgeRefineQuality<G extends Pick<GearInstance, 'itemId' | 'forge' | 'refine' | 'quality'>>(
+  gear: G,
+): { readonly gear: G; readonly dust: number } | undefined {
+  const state = readForgeState(gear);
+  if (!state || state.refineQuality !== undefined) return undefined;
+  const level = gear.refine ?? 0;
+  const quality = forgeQualityAt(state.startQuality, level);
+  // 舊第八階已歸入遺物，仍補發當時從較低品質兌現的最後一階。
+  const completed = state.legacyRelic && state.startQuality < ForgeQuality.Artifact ? LEGACY_RELIC_QUALITY : quality;
+  const dust = completed - state.startQuality;
+  return { gear: { ...gear, quality, forge: { ...state, refineQuality: quality } }, dust };
 }
 
 /** 讀入舊品質數值時改用遺物編號，保留原裝備及已付費的選詞資料。 */
@@ -214,7 +236,7 @@ export function materializeForge<G>(
   level: number,
   state: ForgeState,
 ): G & { readonly quality: ForgeQuality; readonly refine: number; readonly affixes: readonly GearAffix[]; readonly forge: ForgeState } {
-  const quality = forgeQualityAt(state.startQuality, level);
+  const quality = forgeQualityForState(state, level);
   const rule = forgeRuleAt(state, level);
   const fixed = FORGE_FIXED_STATS.slice(0, rule.fixed)
     .map((stat) => forgeAffixAt(rule, { stat, tierRoll: 0, valueRoll: 0.5 }, true));
@@ -264,8 +286,11 @@ export function attemptForge<G extends Pick<GearInstance, 'itemId' | 'refine' | 
   if (chance < 100 && rng() * 100 >= chance) {
     return { gear: { ...gear, forge: { ...state, failures: state.failures + 1 } }, success: false, step };
   }
-  const quality = forgeQualityAt(state.startQuality, next);
   const saved: ForgeState = { ...state, failures: 0 };
+  if (state.refineQuality !== undefined) {
+    return { gear: { ...gear, refine: next, forge: saved }, success: true, step };
+  }
+  const quality = forgeQualityAt(state.startQuality, next);
   if (forgeRuleAt(state, next).random > state.rolls.length) {
     const choices = forgeChoices(quality, state.rolls, rng);
     return {
@@ -286,7 +311,7 @@ export function selectForgeAffix<G extends Pick<GearInstance, 'itemId' | 'refine
       (slot !== undefined && slot !== state.rolls.length)) return undefined;
   const { pending, ...saved } = state;
   const rolls = [...state.rolls, pending.choices[index]!];
-  const quality = forgeQualityAt(state.startQuality, level);
+  const quality = forgeQualityForState(state, level);
   const next = pending.conversion && rolls.length < forgeRuleAt(state, level).random
     ? { level, conversion: true as const, choices: forgeChoices(quality, rolls, rng) }
     : undefined;
@@ -300,7 +325,7 @@ export const FORGE_REROLL_ORE = 1011;
 /** 取得稀有以上的隨機詞條操作資格。 */
 export function forgeCraftState(gear: Pick<GearInstance, 'itemId' | 'refine' | 'forge'>): ForgeState | undefined {
   const state = readForgeState(gear);
-  return state && !state.pending && forgeQualityAt(state.startQuality, gear.refine ?? 0) >= ForgeQuality.Rare
+  return state && !state.pending && forgeQualityForState(state, gear.refine ?? 0) >= ForgeQuality.Rare
     ? state : undefined;
 }
 
@@ -316,7 +341,7 @@ export function beginForgeReroll<G extends Pick<GearInstance, 'itemId' | 'refine
   const state = forgeCraftState(gear);
   if (!state || state.reroll || !state.rolls[index] || state.locks?.includes(index) ||
       (state.rerollsUsed ?? 0) >= FORGE_REROLL_LIMIT) return undefined;
-  const quality = forgeQualityAt(state.startQuality, gear.refine ?? 0);
+  const quality = forgeQualityForState(state, gear.refine ?? 0);
   const choices = forgeChoices(quality, state.rolls.filter((_, slot) => slot !== index), rng);
   return { ...gear, forge: { ...state, reroll: { index, choices } } };
 }

@@ -199,11 +199,11 @@ it('舊裝備轉換取消或預覽過期時保留庫存，確認才更新分數�
   const character = { ...makeChar(), equipped: { shield: gear.uid } };
   const stash = normalizeAccountStash({ inventory: [gear] });
   const before = computeCharacterGearScore(character, stash);
-  expect(characterForgePreview(gear)?.quality).toBe(5);
+  expect(characterForgePreview(gear)?.quality).toBe(2);
   expect(computeCharacterGearScore(character, stash)).toBe(before);
   expect(convertCharacterGear(character, stash, { ...gear, refine: 9 }, new Set([0, 1]))).toBeUndefined();
   const converted = convertCharacterGear(character, stash, gear, new Set([0, 1]), () => 0.5)!;
-  expect(converted.stash.inventory[0]).toMatchObject({ uid: gear.uid, refine: 10, quality: 5 });
+  expect(converted.stash.inventory[0]).toMatchObject({ uid: gear.uid, refine: 10, quality: 2 });
   expect(computeCharacterGearScore(converted.character, converted.stash)).not.toBe(before);
   expect(converted.character.forgeStageEligibility?.length).toBeGreaterThan(0);
   expect(stash.inventory).toEqual([gear]);

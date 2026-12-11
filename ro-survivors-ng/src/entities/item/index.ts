@@ -130,6 +130,7 @@ export {
   defToDamageReduction,
   getRefineKind,
   getRefineMultiplier,
+  getBaseRefinement,
   getGearAffixRefineMultiplier,
   getRefineOreId,
   getRefineOrePrice,
@@ -165,7 +166,7 @@ export { COLLECTION_EQUIPMENT_IDS } from './model/collection-equipment';
 export { buildKeyedGearAffixLines, equipmentGroupId, equipmentNameKey, formatKeyedGearName, translateItemAssetName } from './model/equipment-text';
 export { ForgeQuality, ForgeAffixKind, FORGE_QUALITIES, FORGE_MILESTONES, FORGE_MAX_REFINE } from './model/forge.data';
 export {
-  attemptForge, hasEquippedForgeChoice, forgeAffixAt, forgeChance, forgeOre, forgeQualityAt, forgeRuleAt, forgeStepAt, isForgeBase,
+  attemptForge, hasEquippedForgeChoice, forgeAffixAt, forgeChance, forgeOre, forgeQualityAt, forgeQualityForState, forgeRuleAt, forgeStepAt, isForgeBase,
   readForgeState, rollForgePilot, selectForgeAffix,
 } from './model/forge.rules';
 export type { ForgeState, ForgeRoll } from './model/forge.rules';

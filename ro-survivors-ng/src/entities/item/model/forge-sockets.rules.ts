@@ -1,6 +1,6 @@
 import { getEquipmentById } from './equipment.rules';
 import { FORGE_QUALITIES, type ForgeQuality } from './forge.data';
-import { forgeQualityAt, readForgeState } from './forge.rules';
+import { forgeQualityForState, readForgeState } from './forge.rules';
 import { GearSlotKind, type RefineOreId } from './types';
 
 /** 新制裝備各自保存的三類孔位。 */
@@ -63,7 +63,7 @@ export function forgeSocketLimit(quality: ForgeQuality, slot: GearSlotKind, kind
 export function forgeSocketQuality(gear: ForgeSocketGear): ForgeQuality | undefined {
   const state = readForgeState(gear);
   if (gear.unid || !state || state.pending || state.reroll) return undefined;
-  return forgeQualityAt(state.startQuality, gear.refine ?? 0);
+  return forgeQualityForState(state, gear.refine ?? 0);
 }
 
 /** 回傳下一孔的材料及金額，滿孔仍保留數量供介面顯示。 */

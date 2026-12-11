@@ -1,11 +1,10 @@
 /**
- * 鐵匠在本機檢查材料並結算精煉。新制保存候選與保底，舊制沿用爆裝規則。
+ * 鐵匠以同一筆庫存變更結算費用、精煉等級與保底。
  */
 
-import { zenyToKafra, type AccountStash, type EquipmentReference, type GearInstance } from '@entities/account-stash';
+import { migrateForgeRefinements, zenyToKafra, type AccountStash, type EquipmentReference, type GearInstance } from '@entities/account-stash';
 import type { Character } from '@entities/character';
 import {
-  MAX_REFINE_LEVEL,
   RUNES,
   type RuneId,
   ForgeSocketKind,
@@ -16,49 +15,32 @@ import {
   toggleForgeLock,
   FORGE_REROLL_ORE,
   FORGE_LOCK_COST,
-  attemptRefine,
   formatItemDisplayName,
   getEquipmentById,
   getRefineKind,
-  getRefineOreId,
-  getRefineSuccessRate,
-  getSafeRefineLevel,
   type GearAffix,
-  type RefineKind,
-  type RefineOreId,
   type ForgeState,
   ForgeQuality,
   FORGE_MAX_REFINE,
-  FORGE_MILESTONES,
   attemptForge,
   readForgeState,
   forgeChance,
-  forgeOre,
-  forgeQualityAt,
+  forgeQualityForState,
+  getBaseRefinement,
   forgeStepAt,
   selectForgeAffix,
 } from '@entities/item';
 
-/** 顯示下一級成本、風險與已保存的升階選詞。 */
+/** 顯示精煉成本與保底。舊精煉候選只供鑄造頁完成既有交易。 */
 export interface BlacksmithRefinePreview {
-  readonly kind: RefineKind;
   readonly currentLevel: number;
   readonly nextLevel: number;
   readonly maxLevel: number;
-  readonly safeLevel: number;
   readonly successRate: number;
-  readonly oreId: RefineOreId;
-  readonly oreOwned: number;
-  readonly canBreak: boolean;
+  readonly failures: number;
+  readonly kafra: number;
   readonly canRefine: boolean;
-  readonly forge?: {
-    readonly state: ForgeState;
-    readonly quality: ForgeQuality;
-    readonly milestone?: number;
-    readonly milestoneQuality?: ForgeQuality;
-    readonly oreCount: number;
-    readonly kafra: number;
-  };
+  readonly forge?: { readonly state: ForgeState; readonly quality: ForgeQuality };
 }
 
 /** 鐵匠操作結果。呼叫端應一次保存指定的角色與庫存。 */
@@ -82,64 +64,30 @@ export function isRefinableGear(gear: GearInstance, characterId: string): boolea
   return getRefineKind(def) !== null;
 }
 
-/** 產生單件裝備的精煉預覽資訊 */
+/** 查詢方案 C 的點數費用與保底。未結算的舊鑄造交易會阻擋精煉。 */
 export function getBlacksmithRefinePreview(
   gear: GearInstance,
   stash: AccountStash,
 ): BlacksmithRefinePreview | null {
-  const def = getEquipmentById(gear.itemId);
-  const kind = getRefineKind(def);
-  if (!kind) return null;
+  if (!getRefineKind(getEquipmentById(gear.itemId))) return null;
   const currentLevel = gear.refine ?? 0;
-  const nextLevel = Math.min(MAX_REFINE_LEVEL, currentLevel + 1);
-  const safeLevel = getSafeRefineLevel();
+  if (!Number.isInteger(currentLevel) || currentLevel < 0) return null;
+  const nextLevel = Math.min(FORGE_MAX_REFINE, currentLevel + 1);
+  const step = forgeStepAt(nextLevel)!;
   const state = readForgeState(gear);
-  if (state) {
-    const target = Math.min(FORGE_MAX_REFINE, currentLevel + 1);
-    const step = forgeStepAt(target)!;
-    const oreId = forgeOre(step, kind);
-    const kafra = zenyToKafra(step.zeny);
-    const oreOwned = stash.materials[oreId] ?? 0;
-    const quality = forgeQualityAt(state.startQuality, currentLevel);
-    const milestone = FORGE_MILESTONES.find((level) => level > currentLevel);
-    return {
-      kind, currentLevel, nextLevel: target, maxLevel: FORGE_MAX_REFINE, safeLevel,
-      successRate: currentLevel === FORGE_MAX_REFINE ? 0 : forgeChance(step, state.failures),
-      oreId, oreOwned, canBreak: false,
-      canRefine: !state.pending && !state.reroll && currentLevel < FORGE_MAX_REFINE && oreOwned >= step.count && stash.kafra >= kafra,
-      forge: {
-        state, quality,
-        milestone,
-        milestoneQuality: milestone === undefined ? undefined : forgeQualityAt(state.startQuality, milestone),
-        oreCount: step.count, kafra,
-      },
-    };
-  }
-  // 版本未知或資料不完整時保留原實例，避免掉回舊制的爆裝流程。
-  if (gear.forge !== undefined) return null;
-  const successRate = currentLevel >= MAX_REFINE_LEVEL ? 0 : getRefineSuccessRate(nextLevel);
-  const oreId = getRefineOreId(kind, nextLevel);
-  const oreOwned = stash.materials[oreId] ?? 0;
+  // 版本未知或資料不完整時保留原實例。
+  if (gear.forge !== undefined && !state) return null;
+  const kafra = zenyToKafra(step.zeny);
+  const failures = state?.failures ?? gear.refinement?.failures ?? 0;
   return {
-    kind,
-    currentLevel,
-    nextLevel,
-    maxLevel: MAX_REFINE_LEVEL,
-    safeLevel,
-    successRate,
-    oreId,
-    oreOwned,
-    canBreak: currentLevel < MAX_REFINE_LEVEL && nextLevel > safeLevel,
-    canRefine: currentLevel < MAX_REFINE_LEVEL && oreOwned > 0,
+    currentLevel, nextLevel, maxLevel: FORGE_MAX_REFINE, failures, kafra,
+    successRate: currentLevel < FORGE_MAX_REFINE ? forgeChance(step, failures) : 0,
+    canRefine: !state?.pending && !state?.reroll && currentLevel < FORGE_MAX_REFINE && stash.kafra >= kafra,
+    ...(state && { forge: { state, quality: forgeQualityForState(state, currentLevel) } }),
   };
 }
 
-/**
- * 執行一次本機精煉（純函式不可變）：
- * - 消耗 1 顆對應礦石；
- * - 成功時 `refine + 1`；
- * - 失敗時摧毀裝備與其上已鑲嵌的卡片（不退回 `stash.cards`，對齊原作 `E.cards=E.cards.map(()=>null),J5(t,E.uid)`），並清除穿戴欄位引用。
- */
+/** 結算一次精煉。失敗保留裝備並累積保底，無法嘗試時保留原庫存。 */
 export function performLocalRefine(
   character: Character,
   stash: AccountStash,
@@ -147,119 +95,38 @@ export function performLocalRefine(
   otherCharacters: readonly EquipmentReference[] = [],
   rng: () => number = Math.random,
 ): BlacksmithRefineOutcome {
-  const gear = stash.inventory.find((g) => g.uid === uid);
   const noop: BlacksmithRefineOutcome = {
-    attempted: false,
-    success: false,
-    destroyed: false,
-    itemName: '',
-    previousRefine: 0,
-    newRefine: 0,
-    destroyedCards: [],
-    character,
-    stash,
+    attempted: false, success: false, destroyed: false, itemName: '', previousRefine: 0,
+    newRefine: 0, destroyedCards: [], character, stash,
   };
-  if (!gear || !isRefinableGear(gear, character.id)) return noop;
-  if (otherCharacters.some((c) => c.id !== character.id && Object.values(c.equipped).includes(uid))) {
-    return noop;
-  }
+  const original = stash.inventory.find((gear) => gear.uid === uid);
+  if (!original || !isRefinableGear(original, character.id) ||
+      otherCharacters.some((c) => c.id !== character.id && Object.values(c.equipped).includes(uid))) return noop;
+  const preview = getBlacksmithRefinePreview(original, stash);
+  if (!preview?.canRefine) return noop;
 
-  const preview = getBlacksmithRefinePreview(gear, stash);
-  if (!preview || !preview.canRefine) return noop;
-
-  const itemName = formatItemDisplayName({
-    itemId: gear.itemId,
-    refine: gear.refine,
-    affixes: gear.affixes as readonly GearAffix[] | undefined,
-  });
-
-  const nextMaterials: Record<number, number> = { ...stash.materials };
-  const remainingOre = (nextMaterials[preview.oreId] ?? 0) - (preview.forge?.oreCount ?? 1);
-  if (remainingOre > 0) nextMaterials[preview.oreId] = remainingOre;
-  else delete nextMaterials[preview.oreId];
-
-  if (preview.forge) {
-    const attempt = attemptForge(gear, rng);
-    if (!attempt) return noop;
-    return {
-      attempted: true,
-      success: attempt.success,
-      destroyed: false,
-      itemName,
-      previousRefine: preview.currentLevel,
-      newRefine: attempt.gear.refine ?? 0,
-      destroyedCards: [],
-      character,
-      stash: {
-        ...stash, materials: nextMaterials, kafra: stash.kafra - preview.forge.kafra,
-        inventory: stash.inventory.map((entry) => entry.uid === uid ? attempt.gear : entry),
-      },
-    };
-  }
-
-  const attempt = attemptRefine(
-    {
-      uid: gear.uid,
-      itemId: gear.itemId,
-      quality: gear.quality,
-      tier: gear.tier,
-      ilvl: gear.ilvl,
-      refine: gear.refine,
-      cards: gear.cards,
-      affixes: gear.affixes as readonly GearAffix[] | undefined,
-      jewels: gear.jewels as readonly (string | null)[] | undefined,
-    },
-    rng,
-  );
-
-  if (attempt.success) {
-    const nextStash: AccountStash = {
-      ...stash,
-      materials: nextMaterials,
-      inventory: stash.inventory.map((g) =>
-        g.uid === uid ? { ...g, refine: attempt.toLevel } : g,
-      ),
-    };
-    return {
-      attempted: true,
-      success: true,
-      destroyed: false,
-      itemName,
-      previousRefine: preview.currentLevel,
-      newRefine: attempt.toLevel,
-      destroyedCards: [],
-      character,
-      stash: nextStash,
-    };
-  }
-
-  // 失敗爆裝：移除裝備、清除穿戴引用，已鑲嵌卡片隨裝備一併銷毀（不退回 stash.cards）
-  const destroyedCards: number[] = gear.cards.filter(
-    (cardId): cardId is number => cardId !== null && cardId > 0,
-  );
-
-  const nextEquipped: Record<string, string> = {};
-  for (const [slot, equippedUid] of Object.entries(character.equipped)) {
-    if (equippedUid !== uid) nextEquipped[slot] = equippedUid;
-  }
-
+  const stock = migrateForgeRefinements(stash);
+  const gear = stock.inventory.find((entry) => entry.uid === uid)!;
+  const forged = preview.forge ? attemptForge(gear, rng) : undefined;
+  if (preview.forge && !forged) return noop;
+  const success = forged?.success ?? (preview.successRate === 100 || rng() * 100 < preview.successRate);
+  const newRefine = success ? preview.nextLevel : preview.currentLevel;
+  const updated = forged?.gear ?? {
+    ...gear, refine: newRefine,
+    refinement: { ...getBaseRefinement(gear), failures: success ? 0 : preview.failures + 1 },
+  };
   return {
-    attempted: true,
-    success: false,
-    destroyed: true,
-    itemName,
-    previousRefine: preview.currentLevel,
-    newRefine: 0,
-    destroyedCards,
-    character: { ...character, equipped: nextEquipped },
+    attempted: true, success, destroyed: false,
+    itemName: formatItemDisplayName({
+      itemId: gear.itemId, refine: gear.refine, affixes: gear.affixes as readonly GearAffix[] | undefined,
+    }),
+    previousRefine: preview.currentLevel, newRefine, destroyedCards: [], character,
     stash: {
-      ...stash,
-      materials: nextMaterials,
-      inventory: stash.inventory.filter((g) => g.uid !== uid),
+      ...stock, kafra: stock.kafra - preview.kafra,
+      inventory: stock.inventory.map((entry) => entry.uid === uid ? updated : entry),
     },
   };
 }
-
 
 /** 採用一次已支付的候選。過期或重複請求不產生新庫存。 */
 export function settleForgeAffix(stash: AccountStash, uid: string, level: number, index: number, slot?: number): AccountStash | undefined {
@@ -300,7 +167,7 @@ export function payForgeReroll(
 ): AccountStash | undefined {
   const state = readForgeState(gear);
   if (!state || stash.inventory.find((entry) => entry.uid === gear.uid) !== gear) return undefined;
-  const cost = forgeRerollKafraCost(forgeQualityAt(state.startQuality, gear.refine ?? 0));
+  const cost = forgeRerollKafraCost(forgeQualityForState(state, gear.refine ?? 0));
   const owned = stash.materials[FORGE_REROLL_ORE] ?? 0;
   if (owned < 1 || stash.kafra < cost) return undefined;
   const result = beginForgeReroll(gear, index, rng);

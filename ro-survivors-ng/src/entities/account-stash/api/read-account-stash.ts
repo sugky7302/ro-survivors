@@ -3,6 +3,7 @@ import {
   ACCOUNT_STASH_STORAGE_KEY,
   convertLegacyAccountZeny,
   isAccountStashV1,
+  migrateForgeRefinements,
   migrateLegacyStash,
   normalizeAccountStash,
 } from '../model/account-stash';
@@ -17,14 +18,19 @@ function readSavedAccountStash(storage: StoragePort): AccountStashV1 | undefined
   return value;
 }
 
-/** 讀取共用倉庫。舊 Zeny 和轉入的點數須在同一筆儲存中更新。 */
+/** 讀取共用倉庫。舊貨幣轉換與精煉補償須和原資料在同一筆儲存中更新。 */
 export function readAccountStash(
   storage: StoragePort,
   legacy: readonly LegacyStashOwner[] = [],
 ): AccountStash {
   const saved = readSavedAccountStash(storage);
-  if (!saved) return migrateLegacyStash(legacy);
-  const migrated = convertLegacyAccountZeny(saved);
+  if (!saved) {
+    const stock = migrateLegacyStash(legacy);
+    const migrated = migrateForgeRefinements(stock);
+    if (migrated !== stock) storage.write(ACCOUNT_STASH_STORAGE_KEY, JSON.stringify(migrated));
+    return migrated;
+  }
+  const migrated = migrateForgeRefinements(convertLegacyAccountZeny(saved));
   if (migrated !== saved) storage.write(ACCOUNT_STASH_STORAGE_KEY, JSON.stringify(migrated));
   return normalizeAccountStash(migrated);
 }

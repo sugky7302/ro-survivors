@@ -29,6 +29,7 @@
       "refinePreview": "Refinement preview",
       "successRate": "Success chance",
       "failures": "{count} failed attempts",
+      "forgeDust": "Forge Dust {count}",
       "rates": "Refinement rates",
       "missingMaterial": "Missing {count} × {name}",
       "socketTitle": "Current sockets",
@@ -47,7 +48,7 @@
     "chooseEquipment": "Choose a piece of equipment.",
     "work": {
       "refine": {
-        "description": "Use ore to refine equipment and improve its stats.",
+        "description": "Spend Kafra Points to refine gear and increase its base attack and defense.",
         "empty": "No equipment can be refined further."
       },
       "forge": {

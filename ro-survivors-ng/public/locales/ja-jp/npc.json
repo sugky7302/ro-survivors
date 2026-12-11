@@ -29,6 +29,7 @@
       "refinePreview": "精錬プレビュー",
       "successRate": "成功率",
       "failures": "累計失敗 {count}回",
+      "forgeDust": "鍛造の粉 {count}",
       "rates": "精錬成功率一覧",
       "missingMaterial": "{name}があと{count}個必要です",
       "socketTitle": "現在のスロット",
@@ -47,7 +48,7 @@
     "chooseEquipment": "装備を選んでください。",
     "work": {
       "refine": {
-        "description": "鉱石を使って装備を精錬し、性能を上げます。",
+        "description": "カプラポイントを使って装備を精錬し、基礎攻撃力と防御力を上げます。",
         "empty": "これ以上精錬できる装備はありません。"
       },
       "forge": {

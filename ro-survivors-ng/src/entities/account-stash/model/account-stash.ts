@@ -1,4 +1,6 @@
-import { normalizeLegacyRelic, repairZeroGearAffixes } from '@entities/item/@x/account-stash';
+import {
+  lockForgeRefineQuality, normalizeLegacyRelic, repairZeroGearAffixes, type RefinementState,
+} from '@entities/item/@x/account-stash';
 import { LEGACY_STARTER_ITEM_IDS } from './inventory-options';
 import { zenyToKafra } from './zeny-to-kafra';
 
@@ -25,6 +27,8 @@ export interface GearInstance {
   readonly gearEffects?: readonly string[];
   /** 保留已扣費的升階候選與保底。由裝備入口解讀和驗證。 */
   readonly forge?: unknown;
+  /** 拆分後一般裝備的精煉保底與舊詞綴倍率。 */
+  readonly refinement?: RefinementState;
   readonly isNew?: boolean;
   readonly unid?: boolean;
   readonly [key: string]: unknown;
@@ -47,6 +51,8 @@ export interface AccountStashV1 {
   /** 尚未在遊戲入口顯示的餘額轉換結果。 */
   readonly legacyZenyNotice?: LegacyZenyNotice;
   readonly dust?: number;
+  /** 用於裝備升階的鑄造粉塵。完整單機存檔保存此欄位。 */
+  readonly forgeDust?: number;
   readonly unlocks?: readonly string[];
   readonly prizeEnd?: number;
   /** 單機擴充貨幣。v1 投影時省略。 */
@@ -79,6 +85,9 @@ export function isGearInstance(value: unknown): value is GearInstance {
   return isRecord(value) && typeof value['uid'] === 'string' && isCount(value['itemId']) &&
     Array.isArray(value['cards']) && value['cards'].every((card) => card === null || isCount(card)) &&
     (value['affixPoolRules'] === undefined || value['affixPoolRules'] === 1 || value['affixPoolRules'] === 2) &&
+    (value['refinement'] === undefined || (isRecord(value['refinement']) &&
+      value['refinement']['version'] === 1 && isCount(value['refinement']['legacyAffixLevel']) &&
+      isCount(value['refinement']['failures']) && value['refinement']['failures'] <= 7)) &&
     (value['affixes'] === undefined || Array.isArray(value['affixes'])) &&
     (value['jewels'] === undefined || Array.isArray(value['jewels'])) &&
     (value['gearEffects'] === undefined || (Array.isArray(value['gearEffects']) &&
@@ -92,7 +101,7 @@ export function isAccountStashV1(value: unknown): value is AccountStashV1 {
   return isRecord(value) && ['cards', 'materials', 'jewels', 'runes'].every((key) => {
     const map = value[key];
     return map === undefined || (isRecord(map) && Object.values(map).every(isCount));
-  }) && ['kafra', 'dust', 'zeny', 'runeFragments'].every((key) => value[key] === undefined || isCount(value[key])) &&
+  }) && ['kafra', 'dust', 'forgeDust', 'zeny', 'runeFragments'].every((key) => value[key] === undefined || isCount(value[key])) &&
     (value['inventory'] === undefined || (Array.isArray(value['inventory']) && value['inventory'].every(isGearInstance))) &&
     (value['unlocks'] === undefined || Array.isArray(value['unlocks'])) &&
     (value['legacyZenyNotice'] === undefined || (isRecord(value['legacyZenyNotice']) &&
@@ -111,6 +120,25 @@ export function convertLegacyAccountZeny(saved: AccountStashV1): AccountStashV1 
   const balance = account.kafra ?? 0;
   const kafra = Math.min(Number.MAX_SAFE_INTEGER, balance + zenyToKafra(zeny));
   return { ...account, kafra, legacyZenyNotice: { zeny, kafra: kafra - balance } };
+}
+
+/** 固定倉庫內的舊精煉品質。重讀時依裝備版本跳過已補發的粉塵。 */
+export function migrateForgeRefinements<T extends AccountStashV1>(saved: T): T {
+  let changed = false;
+  let dust = 0;
+  const inventory = saved.inventory?.map((gear) => {
+    const migrated = lockForgeRefineQuality(gear);
+    if (!migrated) return gear;
+    changed = true;
+    dust += migrated.dust;
+    return migrated.gear;
+  });
+  if (!changed) return saved;
+  return {
+    ...saved,
+    inventory,
+    ...(dust > 0 && { forgeDust: Math.min(Number.MAX_SAFE_INTEGER, (saved.forgeDust ?? 0) + dust) }),
+  };
 }
 
 /** 補齊庫存預設值，將舊最高品質轉為遺物並修復零值詞條。 */

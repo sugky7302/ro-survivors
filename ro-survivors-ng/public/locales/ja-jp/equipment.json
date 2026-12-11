@@ -2966,7 +2966,7 @@
     "chooseTitle": "昇格オプションを選択",
     "chooseHint": "精錬費用は支払い済みです。3 つのオプションから 1 つ選んでください。",
     "chooseConfirm": "オプションを確定",
-    "refinePreserved": "精錬に失敗しました。素材と カプラポイント を消費し、装備と装着物は保持されました。",
+    "refinePreserved": "精錬に失敗しました。カプラポイントを消費しました。装備と装着物は保持されます。",
     "craftOre": "{ore}を合成（{input} ×{count} と {kafra} カプラポイント）",
     "battleBlocked": "戦闘に入る前に、鍛冶屋で装備中の昇格オプションを選んでください。",
     "skillDamage": "{skill}のダメージ +{percent}%",

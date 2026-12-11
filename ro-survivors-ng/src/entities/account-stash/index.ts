@@ -1,5 +1,5 @@
 export {
-  ACCOUNT_STASH_STORAGE_KEY, isAccountStashV1, isGearInstance, migrateLegacyStash, normalizeAccountStash,
+  ACCOUNT_STASH_STORAGE_KEY, isAccountStashV1, isGearInstance, migrateForgeRefinements, migrateLegacyStash, normalizeAccountStash,
   removeCharacterGear, removeGearSafely, setItemProtection,
 } from './model/account-stash';
 export type {

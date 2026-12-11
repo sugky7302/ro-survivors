@@ -6,7 +6,8 @@ import { readForgeState, selectForgeAffix } from './forge.rules';
 const buckler = { uid: 'old', itemId: 2104, quality: ForgeQuality.Common, cards: [] };
 
 describe('裝備轉換', () => {
-  it.each([[0, 0], [4, 1], [7, 2], [10, 3]])('保留舊精煉 +%i 並補登品質 %i', (level, quality) => {
+  it.each([0, 4, 7, 10, 15])('保留舊精煉 +%i 與現有品質', (level) => {
+    const quality = ForgeQuality.Common;
     const old = { ...buckler, refine: level, affixes: [{ stat: 'str', value: 1 }] };
     const preview = previewForgeConversion(old, 0)!;
     expect(preview.quality).toBe(quality);

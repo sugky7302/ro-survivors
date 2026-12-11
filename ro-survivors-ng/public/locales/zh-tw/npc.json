@@ -29,6 +29,7 @@
       "refinePreview": "精煉預覽",
       "successRate": "本次成功率",
       "failures": "累計失敗 {count} 次",
+      "forgeDust": "鑄造粉塵 {count}",
       "rates": "精煉機率一覽",
       "missingMaterial": "材料不足，還差 {count} 個{name}",
       "socketTitle": "目前孔位",
@@ -47,7 +48,7 @@
     "chooseEquipment": "選擇一件裝備。",
     "work": {
       "refine": {
-        "description": "使用礦石精煉裝備，提升裝備屬性。",
+        "description": "使用卡普拉點數精煉裝備，提升基礎攻防。",
         "empty": "沒有可以繼續精煉的裝備。"
       },
       "forge": {

@@ -34,6 +34,7 @@ import {
   type ItemTier,
   type RefineAttemptResult,
   type RefineKind,
+  type RefinementState,
   type RefineOreId,
 } from './types';
 
@@ -167,14 +168,14 @@ export function computeRawBaseStats(
  * 計算套用精煉倍率後的裝備基礎 ATK / MATK / DEF（對應 bundle kn）。
  */
 export function computeRefinedBaseStats(
-  instance: Pick<GearInstance, 'itemId' | 'quality' | 'tier' | 'refine' | 'forge'>,
+  instance: Pick<GearInstance, 'itemId' | 'quality' | 'tier' | 'refine' | 'forge' | 'refinement'>,
   overrideRefine?: number,
   fallbackTier: ItemTier = 1,
 ): ComputedItemBaseStats {
   const level = overrideRefine ?? instance.refine ?? 0;
   const forge = readForgeState(instance);
   const raw = computeRawBaseStats(instance, fallbackTier, level);
-  const mult = forge ? forgeRefineMultiplier(level) : getRefineMultiplier(level);
+  const mult = forge || instance.refinement?.version === 1 ? forgeRefineMultiplier(level) : getRefineMultiplier(level);
   return {
     atk: Math.round(raw.atk * mult),
     matk: Math.round(raw.matk * mult),
@@ -182,9 +183,18 @@ export function computeRefinedBaseStats(
   };
 }
 
-/** 舊詞條沿用精煉倍率；新制詞條已依品質完成數值映射。 */
-export function getGearAffixRefineMultiplier(instance: Pick<GearInstance, 'itemId' | 'refine' | 'forge'>): number {
-  return readForgeState(instance) ? 1 : getRefineMultiplier(instance.refine);
+/** 取得詞綴倍率。採新版精煉的一般裝備保留首次精煉前的舊倍率。 */
+export function getGearAffixRefineMultiplier(
+  instance: Pick<GearInstance, 'itemId' | 'refine' | 'forge' | 'refinement'>,
+): number {
+  if (readForgeState(instance)) return 1;
+  const level = instance.refinement?.version === 1 ? instance.refinement.legacyAffixLevel : instance.refine;
+  return getRefineMultiplier(level);
+}
+
+/** 取得一般裝備的新版精煉狀態。尚未操作過時保存既有詞綴倍率。 */
+export function getBaseRefinement(instance: Pick<GearInstance, 'refine' | 'refinement'>): RefinementState {
+  return instance.refinement ?? { version: 1, legacyAffixLevel: instance.refine ?? 0, failures: 0 };
 }
 
 /**

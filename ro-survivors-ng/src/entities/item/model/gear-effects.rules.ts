@@ -13,7 +13,7 @@ import {
   getRareImplicitEffects,
 } from './equipment.rules';
 import { getGearAffixRefineMultiplier } from './refine.rules';
-import type { GearAffix, ItemStatEffect, ItemTier } from './types';
+import type { GearInstance, GearAffix, ItemStatEffect, ItemTier } from './types';
 
 /** 六項主要素質（原作 ic() 在乘精煉倍率後取整）。 */
 const PRIMARY_STAT_KEYS = new Set(['str', 'agi', 'vit', 'int', 'dex', 'luk']);
@@ -29,6 +29,7 @@ export function getGearStatEffects(
     readonly refine?: number;
     readonly affixes?: readonly unknown[];
     readonly forge?: unknown;
+    readonly refinement?: GearInstance['refinement'];
   },
   fallbackTier: ItemTier = 1,
   roundPrimary = true,

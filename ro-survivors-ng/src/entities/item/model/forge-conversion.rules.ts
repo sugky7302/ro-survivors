@@ -1,5 +1,5 @@
-import { FORGE_QUALITIES, FORGE_RANDOM_STATS, FORGE_SHIELD_SKILLS, ForgeQuality } from './forge.data';
-import { forgeAffixAt, forgeChoices, forgeQualityAt, isForgeBase, materializeForge, rollKey, type ForgeRoll } from './forge.rules';
+import { FORGE_QUALITIES, FORGE_RANDOM_STATS, FORGE_MAX_REFINE, FORGE_SHIELD_SKILLS, ForgeQuality } from './forge.data';
+import { forgeAffixAt, forgeChoices, isForgeBase, materializeForge, rollKey, type ForgeRoll } from './forge.rules';
 import { getEquipmentById, getCardSlotCount, getTierDefinition } from './equipment.rules';
 import { GearSlotKind, type GearAffix, type GearInstance } from './types';
 
@@ -49,9 +49,9 @@ export function previewForgeConversion(gear: LegacyForgeGear, legacyJewelSlots: 
   const start = gear.quality ?? ForgeQuality.Common;
   const level = gear.refine ?? 0;
   if (!isForgeBase(gear.itemId) || gear.forge !== undefined || gear.unid || gear.owner ||
-      !Number.isInteger(start) || start < ForgeQuality.Common || start > ForgeQuality.Artifact ||
-      !Number.isInteger(level) || level < 0 || level > 10) return undefined;
-  const quality = forgeQualityAt(start as ForgeQuality, level);
+      !Number.isInteger(start) || start < ForgeQuality.Poor || start > ForgeQuality.Artifact ||
+      !Number.isInteger(level) || level < 0 || level > FORGE_MAX_REFINE) return undefined;
+  const quality = start as ForgeQuality;
   const rule = FORGE_QUALITIES[quality];
   const cardLimit = rule.cardSockets[getEquipmentById(gear.itemId)?.slot === GearSlotKind.Weapon ? 0 : 1];
   const cards = Array.from({ length: Math.max(gear.cards.length, getCardSlotCount(gear.itemId, start)) },
@@ -95,7 +95,7 @@ export function confirmForgeConversion<G extends LegacyForgeGear>(
     ? { level: preview.level, conversion: true as const, choices: forgeChoices(preview.quality, rolls, rng) }
     : undefined;
   return materializeForge({ ...gear, cards: preview.cards, jewels: preview.jewels }, preview.level, {
-    version: 1, startQuality: preview.start, failures: 0, rolls,
+    version: 1, startQuality: preview.start, refineQuality: preview.quality, failures: 0, rolls,
     legacy: { quality: gear.quality, refine: gear.refine, cards: gear.cards, jewels: gear.jewels, affixes: gear.affixes },
     ...(pending ? { pending } : {}),
   });

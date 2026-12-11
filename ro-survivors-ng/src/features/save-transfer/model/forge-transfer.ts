@@ -1,6 +1,6 @@
 import { ACCOUNT_STASH_STORAGE_KEY, isAccountStashV1, isGearInstance, migrateLegacyStash, type GearInstance } from '@entities/account-stash';
 import { isCharacterRosterV1 } from '@entities/character';
-import { forgeV1Quality, projectForgeGearV1, readForgeState, SKILL_LEVEL_AFFIX } from '@entities/item';
+import { forgeV1Quality, MAX_REFINE_LEVEL, projectForgeGearV1, readForgeState, SKILL_LEVEL_AFFIX } from '@entities/item';
 import { isLoadoutRecord } from '@shared/lib/storage';
 import { getJewelSocketCount } from '@entities/jewel';
 import { isSaveRecord, SAVE_CHARACTERS_KEY, type SaveV1 } from '@entities/save-game';
@@ -33,27 +33,30 @@ export function projectForgeArchive(
     : account === undefined && isCharacterRosterV1(characters) ? migrateLegacyStash(characters) : {};
   const {
     runeFragments: _fragments, runes: _runes, runeCatalog: _catalog, runeRewardedRuns: _rewarded,
-    legacyZenyNotice: _notice, ...legacyStock
+    legacyZenyNotice: _notice, forgeDust: _dust, ...legacyStock
   } = stock;
   const cards = { ...stock.cards };
   const jewels = { ...stock.jewels };
   const differences: ForgeV1Difference[] = [];
   const changed = new Set<string>();
-  /** 舊版無法表示技能等級詞綴，僅移除匯出副本中的該項。 */
+  /** 將單機版精煉與詞綴欄位投影至原作可表示的存檔。 */
   const project = (gear: GearInstance) => {
     if (gear.forge === undefined) {
       const affixes = gear.affixes?.filter((affix) => !isSaveRecord(affix) || affix['stat'] !== SKILL_LEVEL_AFFIX);
-      if (!affixes || affixes.length === gear.affixes?.length) return gear;
+      const { refinement, ...legacy } = gear;
+      const omittedSkillLevel = affixes?.length !== gear.affixes?.length;
+      if (!refinement && !omittedSkillLevel) return gear;
+      const refine = refinement ? Math.min(gear.refine ?? 0, MAX_REFINE_LEVEL) : gear.refine;
       if (!changed.has(gear.uid)) {
         changed.add(gear.uid);
         differences.push({
           uid: gear.uid, itemId: gear.itemId,
           fromQuality: gear.quality ?? 0, toQuality: gear.quality ?? 0,
-          fromRefine: gear.refine ?? 0, toRefine: gear.refine ?? 0,
-          cards: 0, jewels: 0, affixes: affixes.length, omittedSkillLevel: true,
+          fromRefine: gear.refine ?? 0, toRefine: refine ?? 0,
+          cards: 0, jewels: 0, affixes: affixes?.length ?? 0, ...(omittedSkillLevel && { omittedSkillLevel: true as const }),
         });
       }
-      return { ...gear, affixes };
+      return { ...legacy, refine, affixes };
     }
     const state = readForgeState(gear);
     if (!allowPending && (state?.pending || state?.reroll)) throw new PendingForgeExportError();
@@ -85,14 +88,15 @@ export function projectForgeArchive(
     const { forgeLoadout: _loadout, runId: _runId, skillLevelAffixRules: _levelRules, ...legacyRun } = run;
     const loadout = run['affixLoadout'];
     data[key] = { ...legacyRun,
-      ...(isLoadoutRecord(loadout) && _levelRules === 1 && {
+      ...(isLoadoutRecord(loadout) && (_levelRules === 1 ||
+        loadout.gear.some((entry) => isGearInstance(entry) && entry.refinement !== undefined)) && {
         affixLoadout: { ...loadout, gear: loadout.gear.map((entry) => isGearInstance(entry) ? project(entry) : entry) },
       }),
       ...(Array.isArray(run['runLoot']) && {
       runLoot: run['runLoot'].map((entry) => isGearInstance(entry) ? project(entry) : entry),
     }) };
   }
-  if (differences.length || _fragments !== undefined || _runes !== undefined || _catalog !== undefined || _rewarded !== undefined || _notice !== undefined) {
+  if (differences.length || _fragments !== undefined || _runes !== undefined || _catalog !== undefined || _rewarded !== undefined || _notice !== undefined || _dust !== undefined) {
     data[ACCOUNT_STASH_STORAGE_KEY] = { ...legacyStock, ...(inventory ? { inventory } : {}), cards, jewels };
   }
   return { save: { ...save, data }, differences };

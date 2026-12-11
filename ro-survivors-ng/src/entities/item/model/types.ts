@@ -61,6 +61,13 @@ export interface GearAffix {
   readonly tags?: readonly string[];
 }
 
+/** 普通裝備首次使用拆分後的精煉時，固定舊詞綴倍率並保存保底。 */
+export interface RefinementState {
+  readonly version: 1;
+  readonly legacyAffixLevel: number;
+  readonly failures: number;
+}
+
 /** 裝備實例（存檔格式與 save-transfer.js 相容） */
 export interface GearInstance {
   readonly uid: string;
@@ -72,6 +79,8 @@ export interface GearInstance {
   readonly affixPoolRules?: 1 | 2;
   /** 試驗精煉狀態。使用前由裝備規則驗證。 */
   readonly forge?: unknown;
+  /** 缺省時以舊精煉等級計算詞綴，供舊續玩與重播使用。 */
+  readonly refinement?: RefinementState;
   readonly refine?: number;
   readonly cards: readonly (number | null)[];
   readonly affixes?: readonly GearAffix[];

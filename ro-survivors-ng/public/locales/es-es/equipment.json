@@ -3299,7 +3299,7 @@
     "chooseTitle": "Elige un afijo de ascenso",
     "chooseHint": "El refinamiento ya está pagado. Elige uno de los tres afijos.",
     "chooseConfirm": "Confirmar afijo",
-    "refinePreserved": "El refinamiento falló. Se gastaron materiales y puntos Kafra. Conservas el equipo y sus engarces.",
+    "refinePreserved": "El refinamiento falló. Se gastaron puntos Kafra. El equipo y sus engarces se conservaron.",
     "craftOre": "Crear {ore} ({input} ×{count} y {kafra} puntos Kafra)",
     "battleBlocked": "Elige el afijo pendiente del equipo equipado en la herrería antes de entrar en combate.",
     "skillDamage": "Daño de {skill} +{percent}%",
