@@ -1,0 +1,72 @@
+{
+  "title": "訓練場",
+  "exit": "広場に戻る",
+  "characters": "キャラクター選択に戻る",
+  "tools": {
+    "title": "訓練ツール",
+    "maximum": "上限 {max}",
+    "apply": "適用"
+  },
+  "status": {
+    "pendingArena": "戦闘エリアは接続待ち",
+    "pendingIntent": "操作を受け付けました。戦闘エリアの接続後に実行できます。",
+    "ephemeral": "退出すると訓練データが破棄されます。"
+  },
+  "dummy": {
+    "title": "訓練用ダミー",
+    "count": "数",
+    "hp": "HP",
+    "defense": "物理防御（DEF）",
+    "magicDefense": "魔法防御（MDEF）",
+    "element": "属性",
+    "race": "種族",
+    "size": "サイズ",
+    "spawn": "ダミーを召喚",
+    "update": "設定を適用",
+    "clear": "ダミーを消去"
+  },
+  "skills": {
+    "title": "スキル",
+    "level": "スキルレベル",
+    "add": "スキルを設定",
+    "remove": "スキルを削除"
+  },
+  "talents": {
+    "title": "才能",
+    "rank": "才能ランク"
+  },
+  "stats": {
+    "title": "ステータス",
+    "value": "ステータス値"
+  },
+  "player": {
+    "level": "戦闘レベル",
+    "baseLevel": "基本レベル {level}",
+    "gearCount": "装備中のアイテム {count} 点"
+  },
+  "items": {
+    "title": "ランアイテム",
+    "quality": "品質",
+    "grant": "付与",
+    "use": "使用",
+    "inventory": "訓練アイテム",
+    "empty": "アイテムがありません"
+  },
+  "command": {
+    "title": "テストコマンド",
+    "send": "送信"
+  },
+  "errors": {
+    "loadFailed": "訓練キャラクターを読み込めませんでした。",
+    "invalidValue": "範囲内の整数を入力してください。",
+    "dummyCount": "ダミー数は1から20までです。",
+    "skillNotInJob": "現在の職系統ではこのスキルを使用できません。",
+    "skillLevelUnsupported": "対応するスキルレベルを入力してください。",
+    "talentUnavailable": "現在の職系統ではこの才能を使用できません。",
+    "talentRankUnsupported": "範囲内の才能ランクを入力してください。",
+    "itemUnavailable": "このアイテムは現在使用できません。",
+    "bossNeedsId": "{command} でボスを指定してください。",
+    "commandUsage": "使い方 {command}",
+    "invalidCommand": "有効なスラッシュコマンドを入力してください。"
+  }
+}

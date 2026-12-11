@@ -66,6 +66,11 @@ export function effectValue(effect: SkillEffect, rank: number): number {
   return value;
 }
 
+/** 取得目錄明訂上限，或成長表有資料的最高等級。 */
+export function getSkillDataMaxRank(id: string): number | undefined {
+  return getSkill(id)?.maxRank ?? (Math.max(0, ...Object.values(SKILL_LEVEL_TABLE[id] ?? {}).map((column) => column.length)) || undefined);
+}
+
 /**
  * 技能在指定等級的數值（原作 cfg 的等級函式）。
  * 這個欄位不隨等級改變時回傳 undefined，呼叫端改用技能的基本規格。

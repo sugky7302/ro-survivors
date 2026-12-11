@@ -26,6 +26,9 @@ export const PLAZA_MAP_ID = 'prontera_plaza';
 /** 玩家起始 RO 座標。來源：main-B5fPZH1M.js 的 `this.spot(0, 330)`。 */
 export const PLAZA_START = { roX: 0, roZ: 330 } as const;
 
+/** 訓練場入口的廣場 NPC 識別碼。 */
+export const TRAINING_GROUND_NPC_ID = 'training_ground';
+
 /** 依地圖佈局排列的 NPC 與互動翻譯 key。 */
 export const PLAZA_NPCS: readonly PlazaNpc[] = [
   { id: 'captain', spriteId: 'npc_knight', nameKey: 'npc.names.captain', actionKey: 'npc.interact.captain', roX: 141, roZ: 378, direction: 0 },
@@ -43,6 +46,7 @@ export const PLAZA_NPCS: readonly PlazaNpc[] = [
   // 原作 `addAvatarNpc("event", ..., -6, 470, 0, ...)`：特殊副本（原 Ms008）入口。
   // 原作使用線上下載的活動頭像，單機改用既有的顧問精靈，避免與遠征隊長共圖。
   { id: 'special', spriteId: 'npc_counselor', nameKey: 'npc.names.special', actionKey: 'npc.interact.special', roX: -6, roZ: 470, direction: 0 },
+  { id: TRAINING_GROUND_NPC_ID, spriteId: 'poring', nameKey: 'npc.names.trainingGround', actionKey: 'npc.interact.trainingGround', roX: -48, roZ: 164, direction: 0 },
 ];
 
 /** 依 id 查詢 NPC。 */

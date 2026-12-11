@@ -1,0 +1,155 @@
+<section aria-labelledby="training-tools-heading">
+  <h2 id="training-tools-heading">{{ 'training.tools.title' | translate }}</h2>
+  <div class="tools">
+    <form aria-labelledby="dummy-legend" novalidate (submit)="submit($event, 'dummy', 'replaceDummies')">
+      <fieldset>
+        <legend id="dummy-legend">{{ 'training.dummy.title' | translate }}</legend>
+        <div class="fields">
+          <label>{{ 'training.dummy.count' | translate }} <input name="count" type="number" min="1" [max]="maxDummies" value="1" /></label>
+          <label>{{ 'training.dummy.hp' | translate }} <input name="hp" type="number" min="1" [value]="defaultDummy.hp" /></label>
+          <label>{{ 'training.dummy.defense' | translate }} <input name="defense" type="number" min="0" [value]="defaultDummy.defense" /></label>
+          <label>{{ 'training.dummy.magicDefense' | translate }} <input name="magicDefense" type="number" min="0" [value]="defaultDummy.magicDefense" /></label>
+          <label>{{ 'training.dummy.element' | translate }}
+            <select name="element">
+              @for (element of elements; track element) {
+                <option [value]="element" [selected]="element === defaultDummy.element">{{ elementLabels[element] | translate }}</option>
+              }
+            </select>
+          </label>
+          <label>{{ 'training.dummy.race' | translate }}
+            <select name="race">
+              @for (race of races; track race) {
+                <option [value]="race" [selected]="race === defaultDummy.race">{{ raceLabels[race] | translate }}</option>
+              }
+            </select>
+          </label>
+          <label>{{ 'training.dummy.size' | translate }}
+            <select name="size">
+              @for (size of sizes; track size) {
+                <option [value]="size" [selected]="size === defaultDummy.size">{{ sizeLabels[size] | translate }}</option>
+              }
+            </select>
+          </label>
+        </div>
+        <div class="actions">
+          <button type="submit" value="replaceDummies">{{ 'training.dummy.spawn' | translate }}</button>
+          <button type="submit" value="updateDummies">{{ 'training.dummy.update' | translate }}</button>
+          <button type="submit" value="clearDummies">{{ 'training.dummy.clear' | translate }}</button>
+        </div>
+        @if (errors()['dummy']; as error) { <p role="alert">{{ error | translate }}</p> }
+      </fieldset>
+    </form>
+
+    <form aria-labelledby="skills-legend" novalidate (submit)="submit($event, 'skills', 'setSkill')">
+      <fieldset [disabled]="!view().skillOptions.length">
+        <legend id="skills-legend">{{ 'training.skills.title' | translate }}</legend>
+        <div class="fields">
+          <label>{{ 'training.skills.title' | translate }}
+            <select name="skillId" #skill (change)="skillId.set(skill.value)">
+              @for (option of view().skillOptions; track option.id) {
+                <option [value]="option.id">{{ option.nameKey | translate }}</option>
+              }
+            </select>
+          </label>
+          <label>{{ 'training.skills.level' | translate }}
+            <input name="level" type="number" min="1" [max]="skillMax()" value="1" />
+            <small>{{ 'training.tools.maximum' | translate: { max: skillMax() } }}</small>
+          </label>
+        </div>
+        <div class="actions">
+          <button type="submit" value="setSkill">{{ 'training.skills.add' | translate }}</button>
+          <button type="submit" value="removeSkill">{{ 'training.skills.remove' | translate }}</button>
+        </div>
+        @if (errors()['skills']; as error) { <p role="alert">{{ error | translate }}</p> }
+      </fieldset>
+    </form>
+
+    <form aria-labelledby="talents-legend" novalidate (submit)="submit($event, 'talents', 'setTalent')">
+      <fieldset [disabled]="!view().talentOptions.length">
+        <legend id="talents-legend">{{ 'training.talents.title' | translate }}</legend>
+        <div class="fields">
+          <label>{{ 'training.talents.title' | translate }}
+            <select name="talentId" #talent (change)="talentId.set(talent.value)">
+              @for (option of view().talentOptions; track option.id) {
+                <option [value]="option.id">{{ option.nameKey | translate }}</option>
+              }
+            </select>
+          </label>
+          <label>{{ 'training.talents.rank' | translate }}
+            <input name="rank" type="number" min="0" [max]="talentMax()" value="0" />
+            <small>{{ 'training.tools.maximum' | translate: { max: talentMax() } }}</small>
+          </label>
+        </div>
+        <div class="actions"><button type="submit" value="setTalent">{{ 'training.tools.apply' | translate }}</button></div>
+        @if (errors()['talents']; as error) { <p role="alert">{{ error | translate }}</p> }
+      </fieldset>
+    </form>
+
+    <form aria-labelledby="stats-legend" novalidate (submit)="submit($event, 'stats', 'setStat')">
+      <fieldset>
+        <legend id="stats-legend">{{ 'training.stats.title' | translate }}</legend>
+        <div class="fields">
+          <label>{{ 'training.stats.title' | translate }}
+            <select name="stat">
+              @for (stat of stats; track stat) {
+                <option [value]="stat">{{ ('attribute.stat.' + stat) | translate }}</option>
+              }
+            </select>
+          </label>
+          <label>{{ 'training.stats.value' | translate }} <input name="value" type="number" min="0" [max]="maxValue" value="0" /></label>
+        </div>
+        <div class="actions"><button type="submit" value="setStat">{{ 'training.tools.apply' | translate }}</button></div>
+        @if (errors()['stats']; as error) { <p role="alert">{{ error | translate }}</p> }
+      </fieldset>
+    </form>
+
+    <form aria-labelledby="level-legend" novalidate (submit)="submit($event, 'level', 'setLevel')">
+      <fieldset>
+        <legend id="level-legend">{{ 'training.player.level' | translate }}</legend>
+        <label>{{ 'training.player.level' | translate }}
+          <input name="level" type="number" min="1" [max]="maxValue" [value]="view().level" />
+        </label>
+        <div class="actions"><button type="submit" value="setLevel">{{ 'training.tools.apply' | translate }}</button></div>
+        @if (errors()['level']; as error) { <p role="alert">{{ error | translate }}</p> }
+      </fieldset>
+    </form>
+
+    <form aria-labelledby="items-legend" novalidate (submit)="submit($event, 'items', 'grantRunItem')">
+      <fieldset>
+        <legend id="items-legend">{{ 'training.items.title' | translate }}</legend>
+        <div class="fields">
+          <label>{{ 'training.items.title' | translate }}
+            <select name="itemId" [disabled]="!view().runItemOptions.length">
+              @for (option of view().runItemOptions; track option.id) {
+                <option [value]="option.id">{{ option.nameKey | translate }}</option>
+              }
+            </select>
+          </label>
+          <label>{{ 'training.items.quality' | translate }}
+            <select name="quality">
+              @for (quality of qualities; track quality.id) {
+                <option [value]="quality.id">{{ quality.name | translate }}</option>
+              }
+            </select>
+          </label>
+          <label>{{ 'training.items.inventory' | translate }}
+            <select name="instanceId" [disabled]="!view().availableRunItems.length">
+              @if (!view().availableRunItems.length) {
+                <option>{{ 'training.items.empty' | translate }}</option>
+              } @else {
+                @for (option of view().availableRunItems; track option.id) {
+                  <option [value]="option.id">{{ option.nameKey | translate }}</option>
+                }
+              }
+            </select>
+          </label>
+        </div>
+        <div class="actions">
+          <button type="submit" value="grantRunItem" [disabled]="!view().runItemOptions.length">{{ 'training.items.grant' | translate }}</button>
+          <button type="submit" value="useRunItem" [disabled]="!view().availableRunItems.length">{{ 'training.items.use' | translate }}</button>
+        </div>
+        @if (errors()['items']; as error) { <p role="alert">{{ error | translate }}</p> }
+      </fieldset>
+    </form>
+  </div>
+</section>

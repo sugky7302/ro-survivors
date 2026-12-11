@@ -1,0 +1,72 @@
+{
+  "title": "Campo de treinamento",
+  "exit": "Voltar à praça",
+  "characters": "Voltar à seleção de personagem",
+  "tools": {
+    "title": "Ferramentas de treinamento",
+    "maximum": "Máximo {max}",
+    "apply": "Aplicar"
+  },
+  "status": {
+    "pendingArena": "Arena pendente de integração",
+    "pendingIntent": "Solicitação recebida. As ações estarão disponíveis quando a arena for conectada.",
+    "ephemeral": "Os dados de treinamento são descartados ao sair."
+  },
+  "dummy": {
+    "title": "Bonecos de treino",
+    "count": "Quantidade",
+    "hp": "PV",
+    "defense": "Defesa física (DEF)",
+    "magicDefense": "Defesa mágica (MDEF)",
+    "element": "Elemento",
+    "race": "Raça",
+    "size": "Tamanho",
+    "spawn": "Invocar bonecos",
+    "update": "Aplicar ajustes",
+    "clear": "Remover bonecos"
+  },
+  "skills": {
+    "title": "Habilidades",
+    "level": "Nível da habilidade",
+    "add": "Configurar habilidade",
+    "remove": "Remover habilidade"
+  },
+  "talents": {
+    "title": "Talentos",
+    "rank": "Grau do talento"
+  },
+  "stats": {
+    "title": "Atributos",
+    "value": "Valor"
+  },
+  "player": {
+    "level": "Nível de combate",
+    "baseLevel": "Nível base {level}",
+    "gearCount": "Itens equipados: {count}"
+  },
+  "items": {
+    "title": "Itens da partida",
+    "quality": "Qualidade",
+    "grant": "Conceder",
+    "use": "Usar",
+    "inventory": "Inventário de treino",
+    "empty": "Nenhum item disponível"
+  },
+  "command": {
+    "title": "Comando de teste",
+    "send": "Enviar"
+  },
+  "errors": {
+    "loadFailed": "Não foi possível carregar o personagem de treino.",
+    "invalidValue": "Digite um número inteiro dentro da faixa permitida.",
+    "dummyCount": "A quantidade de bonecos deve estar entre 1 e 20.",
+    "skillNotInJob": "Esta habilidade não está disponível para a classe atual.",
+    "skillLevelUnsupported": "Digite um nível de habilidade válido.",
+    "talentUnavailable": "Este talento não está disponível para a classe atual.",
+    "talentRankUnsupported": "Digite um grau de talento válido.",
+    "itemUnavailable": "Este item não está disponível no momento.",
+    "bossNeedsId": "Use {command} para indicar um chefe.",
+    "commandUsage": "Uso: {command}",
+    "invalidCommand": "Digite um comando de barra válido."
+  }
+}

@@ -93,6 +93,7 @@
     "kafraAmount": "{n} Puntos Kafra"
   },
   "interact": {
+    "trainingGround": "Entrar al campo de entrenamiento",
     "armory": "Hablar con el armero",
     "captain": "Hablar con el capitán",
     "chronicle": "Hablar con el cronista",
@@ -192,6 +193,7 @@
     }
   },
   "names": {
+    "trainingGround": "Poring de entrenamiento",
     "armory": "Armero",
     "captain": "Capitán de expediciones",
     "chronicle": "Cronista de hazañas",

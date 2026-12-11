@@ -93,6 +93,7 @@
     "kafraAmount": "{n} 卡普拉點數"
   },
   "interact": {
+    "trainingGround": "進入訓練場",
     "armory": "與武器商人交談",
     "captain": "與隊長交談",
     "chronicle": "與記錄者交談",
@@ -192,6 +193,7 @@
     }
   },
   "names": {
+    "trainingGround": "訓練場波利",
     "armory": "武器商人",
     "captain": "遠征隊長",
     "chronicle": "事蹟記錄者",

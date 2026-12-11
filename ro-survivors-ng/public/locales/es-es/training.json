@@ -1,0 +1,72 @@
+{
+  "title": "Campo de entrenamiento",
+  "exit": "Volver a la plaza",
+  "characters": "Volver a la selección de personaje",
+  "tools": {
+    "title": "Herramientas de entrenamiento",
+    "maximum": "Máximo {max}",
+    "apply": "Aplicar"
+  },
+  "status": {
+    "pendingArena": "Arena pendiente de integración",
+    "pendingIntent": "Solicitud recibida. Las acciones estarán disponibles cuando se conecte la arena.",
+    "ephemeral": "Los datos de entrenamiento se descartan al salir."
+  },
+  "dummy": {
+    "title": "Muñecos de entrenamiento",
+    "count": "Cantidad",
+    "hp": "PV",
+    "defense": "Defensa física (DEF)",
+    "magicDefense": "Defensa mágica (MDEF)",
+    "element": "Elemento",
+    "race": "Raza",
+    "size": "Tamaño",
+    "spawn": "Invocar muñecos",
+    "update": "Aplicar ajustes",
+    "clear": "Retirar muñecos"
+  },
+  "skills": {
+    "title": "Habilidades",
+    "level": "Nivel de habilidad",
+    "add": "Configurar habilidad",
+    "remove": "Quitar habilidad"
+  },
+  "talents": {
+    "title": "Talentos",
+    "rank": "Rango de talento"
+  },
+  "stats": {
+    "title": "Estadísticas",
+    "value": "Valor"
+  },
+  "player": {
+    "level": "Nivel de combate",
+    "baseLevel": "Nivel base {level}",
+    "gearCount": "Objetos equipados: {count}"
+  },
+  "items": {
+    "title": "Objetos de partida",
+    "quality": "Calidad",
+    "grant": "Otorgar",
+    "use": "Usar",
+    "inventory": "Inventario de entrenamiento",
+    "empty": "No hay objetos disponibles"
+  },
+  "command": {
+    "title": "Comando de prueba",
+    "send": "Enviar"
+  },
+  "errors": {
+    "loadFailed": "No se pudo cargar el personaje de entrenamiento.",
+    "invalidValue": "Introduce un número entero dentro del intervalo permitido.",
+    "dummyCount": "La cantidad de muñecos debe estar entre 1 y 20.",
+    "skillNotInJob": "Esta habilidad no está disponible para la profesión actual.",
+    "skillLevelUnsupported": "Introduce un nivel de habilidad válido.",
+    "talentUnavailable": "Este talento no está disponible para la profesión actual.",
+    "talentRankUnsupported": "Introduce un rango de talento válido.",
+    "itemUnavailable": "Este objeto no está disponible actualmente.",
+    "bossNeedsId": "Usa {command} para indicar un jefe.",
+    "commandUsage": "Uso: {command}",
+    "invalidCommand": "Introduce un comando de barra válido."
+  }
+}

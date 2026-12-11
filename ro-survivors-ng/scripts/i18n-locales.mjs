@@ -5,7 +5,7 @@ export const localeFolders = { es: 'es-es', en: 'en-us', 'zh-TW': 'zh-tw', 'pt-B
 export const domains = [
   'global', 'title', 'settings', 'plaza', 'npc', 'character', 'attribute', 'equipment',
   'card', 'skill', 'talent', 'job', 'pet', 'monster', 'battle', 'hud', 'stage', 'map', 'wiki',
-  'achievement', 'festival', 'tower', 'chat', 'changelog',
+  'achievement', 'festival', 'tower', 'chat', 'changelog', 'training',
 ];
 
 /** 將語系 JSON 展平，保留字串葉節點。 */

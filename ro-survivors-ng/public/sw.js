@@ -13,7 +13,7 @@ const localeRoot = new URL('locales/', scope).href;
 const localeIndex = new URL('index.json', localeRoot).href;
 const localeFolders = ['zh-tw', 'en-us', 'es-es', 'pt-br', 'ja-jp'];
 const shellFiles = new Set([shellEntry]);
-const appRoute = /^(?:characters|town|battle|talents|credits|legal)?\/?$/;
+const appRoute = /^(?:characters|town|battle|training-ground|talents|credits|legal)?\/?$/;
 let warming;
 
 const urlInScope = (url) => url.origin === scope.origin && url.pathname.startsWith(scope.pathname);

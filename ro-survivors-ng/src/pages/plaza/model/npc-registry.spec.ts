@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { NPC_INTERACTION_DISTANCE, PLAZA_NPCS, plazaNpc } from './npc-registry';
+import { NPC_INTERACTION_DISTANCE, PLAZA_NPCS, PLAZA_START, TRAINING_GROUND_NPC_ID, plazaNpc } from './npc-registry';
 import { plazaRoToWorld, TownEngine } from './town-engine';
 
 describe('npc-registry', () => {
-  it('註冊 13 個 NPC（含武器商 Armero、卡普拉與特殊副本）', () => {
-    expect(PLAZA_NPCS).toHaveLength(13);
+  it('註冊 14 個 NPC（含訓練場波利）', () => {
+    expect(PLAZA_NPCS).toHaveLength(14);
     // 原作 `addAvatarNpc("event", ..., -6, 470, 0, ...)`：特殊副本入口。
     expect(plazaNpc('special')).toMatchObject({
       spriteId: 'npc_counselor',
@@ -43,6 +43,14 @@ describe('npc-registry', () => {
     });
     const town = new TownEngine(4096, 4096, PLAZA_NPCS, () => true);
     expect(town.nearNpc(plazaRoToWorld(-211, 910))?.id).toBe('librarian');
+  });
+
+  it('從出生點前往廣場中央的訓練場波利才會取得互動', () => {
+    const npc = plazaNpc(TRAINING_GROUND_NPC_ID)!;
+    const town = new TownEngine(4096, 4096, PLAZA_NPCS, () => true);
+    expect(npc.spriteId).toBe('poring');
+    expect(town.nearNpc(plazaRoToWorld(PLAZA_START.roX, PLAZA_START.roZ))?.id).not.toBe(npc.id);
+    expect(town.nearNpc(plazaRoToWorld(npc.roX, npc.roZ + 64))?.id).toBe(npc.id);
   });
 
   it('plazaNpc 依 id 查詢', () => {

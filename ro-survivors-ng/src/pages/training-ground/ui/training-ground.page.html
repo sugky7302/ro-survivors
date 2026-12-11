@@ -1,0 +1,35 @@
+<main aria-labelledby="training-heading">
+  <header>
+    <h1 id="training-heading">{{ 'training.title' | translate }}</h1>
+    @if (config; as practice) {
+      <a routerLink="/town" [queryParams]="{ characterId: practice.character.id }">{{ 'training.exit' | translate }}</a>
+    } @else {
+      <a routerLink="/characters">{{ 'training.characters' | translate }}</a>
+    }
+  </header>
+
+  @if (config; as practice) {
+    <section class="summary" aria-labelledby="training-character">
+      <h2 id="training-character">{{ practice.character.name }}</h2>
+      <p>{{ jobName(practice) | translate }} · {{ 'training.player.baseLevel' | translate: { level: practice.character.level } }}</p>
+      <p>{{ 'training.player.gearCount' | translate: { count: practice.stash.inventory.length } }}</p>
+    </section>
+    <section class="arena" aria-labelledby="training-preview">
+      <h2 id="training-preview">{{ 'training.status.pendingArena' | translate }}</h2>
+      <p>{{ 'training.status.ephemeral' | translate }}</p>
+    </section>
+    @if (toolsView; as view) {
+      <ro-training-tools [view]="view" (intent)="onIntent($event)" />
+    }
+    <form class="command" aria-labelledby="training-command" (submit)="onCommand($event, command.value)">
+      <label id="training-command" for="command">{{ 'training.command.title' | translate }}</label>
+      <input id="command" #command name="command" type="text" autocomplete="off" spellcheck="false" />
+      <button type="submit">{{ 'training.command.send' | translate }}</button>
+    </form>
+    <p role="status" aria-atomic="true">
+      @if (status(); as message) { {{ message.key | translate: message.args }} }
+    </p>
+  } @else if (loadError(); as error) {
+    <p role="alert">{{ error | translate }}</p>
+  }
+</main>

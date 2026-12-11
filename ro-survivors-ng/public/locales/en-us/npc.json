@@ -93,6 +93,7 @@
     "kafraAmount": "{n} Kafra Points"
   },
   "interact": {
+    "trainingGround": "Enter the training ground",
     "armory": "Talk to the weapon dealer",
     "captain": "Talk to the captain",
     "chronicle": "Talk to the chronicler",
@@ -192,6 +193,7 @@
     }
   },
   "names": {
+    "trainingGround": "Training Poring",
     "armory": "Weapon Dealer",
     "captain": "Expedition Captain",
     "chronicle": "Chronicler of Deeds",

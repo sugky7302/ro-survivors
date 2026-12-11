@@ -93,6 +93,7 @@
     "kafraAmount": "カプラポイント {n}"
   },
   "interact": {
+    "trainingGround": "訓練場に入る",
     "armory": "武器商人と話す",
     "captain": "隊長と話す",
     "chronicle": "記録者と話す",
@@ -192,6 +193,7 @@
     }
   },
   "names": {
+    "trainingGround": "訓練場のポリン",
     "armory": "武器商人",
     "captain": "遠征隊長",
     "chronicle": "偉業の記録者",

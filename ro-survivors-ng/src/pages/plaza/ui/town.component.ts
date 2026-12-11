@@ -49,7 +49,7 @@ import { injectLegacyZenyNotice } from '@features/save-transfer';
 import { CHARACTER_STORAGE_KEY, CharacterRepository, hasHunterFalcon, normalizeCharacter, type Character } from '@entities/character';
 import { ACCOUNT_STASH_STORAGE_KEY, readAccountStash, type AccountStash } from '@entities/account-stash';
 import { COSMETICS_STORAGE_KEY, parseCosmeticCollection, wornCosmetics, type CosmeticCollection } from '@entities/cosmetics';
-import { PLAZA_NPCS, PLAZA_START } from '../model/npc-registry';
+import { PLAZA_NPCS, TRAINING_GROUND_NPC_ID, PLAZA_START } from '../model/npc-registry';
 import { SOUTH_GATE, SOUTH_GATE_NPCS, southGateWalkGrid } from '../model/south-gate';
 import {
   PLAZA_CAMERA,
@@ -599,8 +599,12 @@ export class TownComponent implements AfterViewInit, OnDestroy {
 
   /** 只開啟目前據點提供的 NPC 服務。 */
   protected interactNpc(npcId: string): void {
-    if (this.activeWindow() || !Object.hasOwn(NPC_WINDOWS, npcId)) return;
-    if (!this.plazaNpcs().some((npc) => npc.id === npcId)) return;
+    if (this.activeWindow() || !this.plazaNpcs().some((npc) => npc.id === npcId)) return;
+    if (npcId === TRAINING_GROUND_NPC_ID) {
+      void this.router.navigate(['/training-ground'], { queryParams: { characterId: this.characterId } });
+      return;
+    }
+    if (!Object.hasOwn(NPC_WINDOWS, npcId)) return;
     this.openWindow(NPC_WINDOWS[npcId as keyof typeof NPC_WINDOWS]);
   }
 

@@ -1,0 +1,27 @@
+:host {
+  display: block;
+  block-size: 100dvh;
+  overflow: auto;
+  background: var(--ro-surface, #eef2fa);
+  color: var(--ro-text, #253252);
+}
+
+main { max-inline-size: 70rem; margin-inline: auto; padding: clamp(0.85rem, 3vw, 2rem); }
+header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; }
+h1, h2, p { margin-block: 0; }
+p + p { margin-block-start: 0.25rem; }
+
+.summary, .arena, .command {
+  margin-block: 0.8rem;
+  padding: 0.75rem 1rem;
+  background: var(--ro-panel, #fff);
+  border: 1px solid var(--ro-border, #9aaac8);
+  border-radius: 0.6rem;
+}
+
+.summary h2, .arena h2 { margin-block-end: 0.25rem; }
+a { color: inherit; }
+.command { display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem; }
+input, button { font: inherit; color: inherit; }
+.command input { flex: 1 1 10rem; min-inline-size: min(10rem, 100%); }
+[role='status'] { min-block-size: 1.5rem; }

@@ -1,0 +1,46 @@
+:host { display: block; }
+
+.tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr));
+  gap: 0.85rem;
+}
+
+fieldset {
+  box-sizing: border-box;
+  block-size: 100%;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0.8rem;
+  border: 1px solid var(--ro-border, #9aaac8);
+  border-radius: 0.6rem;
+}
+
+legend { font-weight: 700; }
+
+.fields, .actions { display: flex; flex-wrap: wrap; gap: 0.65rem; }
+.fields > label { flex: 1 1 7.5rem; }
+
+label {
+  display: grid;
+  align-content: start;
+  gap: 0.25rem;
+  min-inline-size: 0;
+}
+
+input, select, button {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  padding: 0.35rem 0.45rem;
+  font: inherit;
+  color: inherit;
+  background: var(--ro-panel, #fff);
+  border: 1px solid var(--ro-border, #9aaac8);
+  border-radius: 0.35rem;
+}
+
+.actions { margin-block-start: 0.75rem; }
+button:not(:disabled) { cursor: pointer; }
+button:disabled, select:disabled { opacity: 0.55; }
+p { margin-block: 0.6rem 0; font-weight: 700; }

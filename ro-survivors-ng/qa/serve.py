@@ -19,7 +19,7 @@ from urllib.parse import unquote, urlsplit
 
 HOST = "127.0.0.1"
 DEFAULT_PORT = 4173
-SPA_ROUTES = frozenset({"town", "battle", "characters", "talents", "credits", "legal"})
+SPA_ROUTES = frozenset({"town", "training-ground", "battle", "characters", "talents", "credits", "legal"})
 HASHED_BUNDLE = re.compile(r"(?:main|styles|chunk|polyfills)-[A-Za-z0-9_-]{8}\.(?:js|css)")
 
 # 補齊常見前端與遊戲素材的 MIME 型別，避免跨平台環境遺漏。

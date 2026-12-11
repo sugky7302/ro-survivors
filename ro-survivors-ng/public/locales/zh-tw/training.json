@@ -1,0 +1,72 @@
+{
+  "title": "訓練場",
+  "exit": "返回廣場",
+  "characters": "返回角色選擇",
+  "tools": {
+    "title": "訓練工具",
+    "maximum": "上限 {max}",
+    "apply": "套用"
+  },
+  "status": {
+    "pendingArena": "戰場尚未接上",
+    "pendingIntent": "已收到操作。接上戰場後才能執行。",
+    "ephemeral": "離開即捨棄訓練資料。"
+  },
+  "dummy": {
+    "title": "假人",
+    "count": "數量",
+    "hp": "血量",
+    "defense": "物理防禦（DEF）",
+    "magicDefense": "魔法防禦（MDEF）",
+    "element": "屬性",
+    "race": "種族",
+    "size": "體型",
+    "spawn": "召喚假人",
+    "update": "套用設定",
+    "clear": "清除假人"
+  },
+  "skills": {
+    "title": "技能",
+    "level": "技能等級",
+    "add": "設定技能",
+    "remove": "移除技能"
+  },
+  "talents": {
+    "title": "天賦",
+    "rank": "天賦等級"
+  },
+  "stats": {
+    "title": "素質",
+    "value": "素質值"
+  },
+  "player": {
+    "level": "戰鬥等級",
+    "baseLevel": "基礎等級 {level}",
+    "gearCount": "穿戴裝備 {count} 件"
+  },
+  "items": {
+    "title": "局內道具",
+    "quality": "品質",
+    "grant": "給予",
+    "use": "使用",
+    "inventory": "本次訓練的道具",
+    "empty": "目前沒有道具"
+  },
+  "command": {
+    "title": "測試指令",
+    "send": "送出"
+  },
+  "errors": {
+    "loadFailed": "無法載入訓練角色。",
+    "invalidValue": "請輸入範圍內的整數。",
+    "dummyCount": "假人數量須為 1 到 20。",
+    "skillNotInJob": "目前職系無法使用這個技能。",
+    "skillLevelUnsupported": "請輸入技能資料支援的等級。",
+    "talentUnavailable": "目前職系無法使用這項天賦。",
+    "talentRankUnsupported": "請輸入範圍內的天賦等級。",
+    "itemUnavailable": "這個道具目前無法使用。",
+    "bossNeedsId": "請用 {command} 指定首領。",
+    "commandUsage": "用法 {command}",
+    "invalidCommand": "請輸入有效的斜線指令。"
+  }
+}

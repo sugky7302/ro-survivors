@@ -22,6 +22,7 @@
 interface DummySetup {
   readonly hp: number;
   readonly defense: number;
+  readonly magicDefense: number;
   readonly element: MonsterElement;
   readonly race: MonsterRace;
   readonly size: MonsterSize;
@@ -56,7 +57,7 @@ type TrainingToolResult = { readonly ok: true } |
 ```
 
 - Feature 提供 `validateTrainingIntent(raw, view)`、`planDummySlots(count, origin, facing, spacing)` 和工具面板。幾何值與驗證是純函式。候選格點可由頁面傳給 arena 命令。Arena 重驗 walk grid、ID、技能池與待執行時序後一次生效。把雙方都要使用且無上層相依的資料契約放在單一合法位置，例如由 arena 匯出命令契約，頁面將 feature 的意圖轉成該命令。避免 arena 和 feature 分別組合各自的戰鬥規則。
-- 規劃中允許 training-tools 直接用 cheat-commands。現行 FSD 檢查對所有不同 feature slice 的同層匯入回報 `CROSS_SLICE_IMPORT`，見 `scripts/check-boundaries.mjs:80`。由訓練頁同時組合 training-tools、chat-log 和現有作弊 API。Arena 已可匯入較低層的 `CheatCommand`。不增可繞過邊界的 barrel。
+- 現行 FSD 檢查對所有不同 feature slice 的同層匯入回報 `CROSS_SLICE_IMPORT`，見 `scripts/check-boundaries.mjs:80`。由訓練頁同時組合 training-tools、chat-log 和現有作弊 API。Arena 已可匯入較低層的 `CheatCommand`。不增可繞過邊界的 barrel。
 - Arena 匯出訓練局的唯讀畫面資料、`applyTraining`、`applyCheat`、暫停／繼續和 dispose。正式局 handle 保留正式快照匯出，訓練 handle 不提供匯出或寫入。畫布 mount API 可用泛型或模式辨識聯集。訓練頁依需要組裝 `battle-hud`、`dps-meter`、`level-up-picker`、聊天及暫停。掉落展示和正式獎勵跳過。
 
 ## 3. 假人

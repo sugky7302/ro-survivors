@@ -1,0 +1,72 @@
+{
+  "title": "Training Ground",
+  "exit": "Return to plaza",
+  "characters": "Return to character selection",
+  "tools": {
+    "title": "Training tools",
+    "maximum": "Maximum {max}",
+    "apply": "Apply"
+  },
+  "status": {
+    "pendingArena": "Arena integration pending",
+    "pendingIntent": "Request received. Actions will be available when the arena is connected.",
+    "ephemeral": "Training data is discarded when you leave."
+  },
+  "dummy": {
+    "title": "Training dummies",
+    "count": "Count",
+    "hp": "HP",
+    "defense": "Physical defense (DEF)",
+    "magicDefense": "Magic defense (MDEF)",
+    "element": "Element",
+    "race": "Race",
+    "size": "Size",
+    "spawn": "Spawn dummies",
+    "update": "Apply setup",
+    "clear": "Clear dummies"
+  },
+  "skills": {
+    "title": "Skills",
+    "level": "Skill level",
+    "add": "Set skill",
+    "remove": "Remove skill"
+  },
+  "talents": {
+    "title": "Talents",
+    "rank": "Talent rank"
+  },
+  "stats": {
+    "title": "Stats",
+    "value": "Stat value"
+  },
+  "player": {
+    "level": "Battle level",
+    "baseLevel": "Base Lv {level}",
+    "gearCount": "Equipped items: {count}"
+  },
+  "items": {
+    "title": "Run items",
+    "quality": "Quality",
+    "grant": "Grant",
+    "use": "Use",
+    "inventory": "Training inventory",
+    "empty": "No items available"
+  },
+  "command": {
+    "title": "Test command",
+    "send": "Submit"
+  },
+  "errors": {
+    "loadFailed": "Could not load the training character.",
+    "invalidValue": "Enter a whole number within the allowed range.",
+    "dummyCount": "Dummy count must be between 1 and 20.",
+    "skillNotInJob": "This skill is unavailable to the current job lineage.",
+    "skillLevelUnsupported": "Enter a supported skill level.",
+    "talentUnavailable": "This talent is unavailable to the current job lineage.",
+    "talentRankUnsupported": "Enter a talent rank within the allowed range.",
+    "itemUnavailable": "This item is currently unavailable.",
+    "bossNeedsId": "Use {command} to specify a boss.",
+    "commandUsage": "Usage: {command}",
+    "invalidCommand": "Enter a valid slash command."
+  }
+}

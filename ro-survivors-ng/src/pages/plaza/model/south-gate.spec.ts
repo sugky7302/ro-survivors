@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { isWalkableCell } from '@shared/lib/walk-grid';
-import { NPC_INTERACTION_DISTANCE, PLAZA_NPCS } from './npc-registry';
+import { NPC_INTERACTION_DISTANCE, PLAZA_NPCS, TRAINING_GROUND_NPC_ID } from './npc-registry';
 import { SOUTH_GATE, SOUTH_GATE_NPCS, southGateWalkGrid } from './south-gate';
 import { TownEngine } from './town-engine';
 
 describe('南門據點', () => {
-  it('從原本的 NPC 取得九個共用服務及三個出發窗口，並保留中心廣場的塔樓入口', () => {
+  it('從原本的 NPC 取得九個共用服務及三個出發窗口，並把塔樓與訓練場入口留在中心廣場', () => {
     expect(SOUTH_GATE_NPCS.map(({ id }) => id).sort()).toEqual(
-      PLAZA_NPCS.filter(({ id }) => id !== 'tower').map(({ id }) => id).sort(),
+      PLAZA_NPCS.filter(({ id }) => id !== 'tower' && id !== TRAINING_GROUND_NPC_ID).map(({ id }) => id).sort(),
     );
     const engine = new TownEngine(SOUTH_GATE.worldWidth, SOUTH_GATE.worldHeight, SOUTH_GATE_NPCS,
       () => true, SOUTH_GATE.movement);
