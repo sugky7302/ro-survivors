@@ -8,6 +8,7 @@ import { registerComboKill } from '../combat/combo-system';
 import { runKillHooks } from '../player/talent-hooks';
 import { rollMonsterDeathDrops } from '../loot/loot-system';
 import { type RuntimeMonster, enrageSiblingGroupBosses, triggerTier3Revenge } from '../spawning/wave-spawner';
+import { applyHunterInstinct, frostCoffinDamage, hunterInstinctLootBonus } from '../gear-effects/gear-effect-runtime';
 import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
@@ -17,6 +18,7 @@ type BattleMonsterDeath = Pick<BattleSimulationContext,
   | 'charJobStageCap' | 'charTrackBaseLevel' | 'cheat' | 'combo' | 'config' | 'dead' | 'deityRankFor'
   | 'difficulty' | 'elapsedMs' | 'emitPetSpeech' | 'endless' | 'events' | 'expandedContent' | 'getBuffSnapshot'
   | 'healPlayer' | 'hp' | 'killMonster' | 'kills' | 'killsByMonster' | 'lastMeatAtSec' | 'lootBalls'
+  | 'gearEffectIds' | 'gearEffectState' | 'stats' | 'monsters' | 'damageMonsterWithPipeline'
   | 'mapBounds' | 'monsters' | 'mvpsDefeated' | 'nextEntityId' | 'noEgg' | 'petRng' | 'petSpeech'
   | 'pickups' | 'playerX' | 'playerY' | 'provokedUntil' | 'rng' | 'skills' | 'stats' | 'toHitHookTarget'
   | 'waveState'
@@ -58,6 +60,26 @@ export function killMonster(this: BattleMonsterDeath, monster: RuntimeMonster, s
   this.provokedUntil.delete(monster.id);
   if (provokedUntil > this.elapsedMs) this.healPlayer(this.stats.maxHp * 0.02);
   if (!suppressProcs) runKillHooks(this.buildTalentHookHost(this.getBuffSnapshot()), this.toHitHookTarget(monster));
+
+  // 裝備效果：獵人的直覺（菁英擊殺）與霜棺（冰凍目標死亡爆裂）。
+  applyHunterInstinct(this.gearEffectState, this.gearEffectIds, monster.elite === true);
+  if (monster.statuses.freezeMs > 0 && !suppressProcs) {
+    const burst = frostCoffinDamage(
+      this.gearEffectState, this.gearEffectIds, monster.maxHp, this.stats.atk + this.stats.matk, monster.tier !== MonsterTier.Normal,
+    );
+    if (burst > 0) {
+      const radius = 80;
+      this.events.push({ type: 'fx', x: monster.x, y: monster.y, radius, fx: 'fx_frost_nova', durationMs: 320 });
+      for (const victim of this.monsters) {
+        if (victim.dead || victim.id === monster.id) continue;
+        if (Math.hypot(victim.x - monster.x, victim.y - monster.y) > radius + victim.radius) continue;
+        this.damageMonsterWithPipeline({
+          monster: victim, rawDamage: burst, skillId: 'gear_frost_coffin', isBasic: false,
+          element: 'water', hitFlags: { freeze: 0.2 }, fromX: monster.x, fromY: monster.y,
+        });
+      }
+    }
+  }
 
   if (monster.statuses.zenyMarkMs > 0 && this.deityRankFor('zeny_rain') > 0) {
     const mammonite = this.skills.find((slot) => slot.id === 'mammonite');
@@ -165,6 +187,7 @@ export function killMonster(this: BattleMonsterDeath, monster: RuntimeMonster, s
   // 計算掉落物
   const elapsedSec = this.elapsedMs / 1000;
   const dropRes = rollMonsterDeathDrops({
+    lootBonus: hunterInstinctLootBonus(this.gearEffectState),
     monster,
     stageId: this.waveState.script.stageId,
     ground: {

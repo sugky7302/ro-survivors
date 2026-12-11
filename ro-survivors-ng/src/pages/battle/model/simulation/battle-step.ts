@@ -17,6 +17,7 @@ import { updatePickups } from '../loot/loot-system';
 import { tickSkillSlot } from '../skills/skill-executor';
 import { tickWaveSpawner, updateMonstersMovementAndAttacks } from '../spawning/wave-spawner';
 import { MONSTER_ATTACK_SFX_OPTIONS } from './battle-runtime-state';
+import { silentWatchShield, tickGearEffectState } from '../gear-effects/gear-effect-runtime';
 import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
@@ -33,6 +34,7 @@ type BattleStep = Pick<BattleSimulationContext,
   | 'overflowRules' | 'phase' | 'pickups' | 'playerX' | 'playerY' | 'projectiles' | 'recomputeStats'
   | 'removeDeadMonsters' | 'resolveAutomaticPicker' | 'resolvePlayerPosition' | 'rng' | 'scheduled'
   | 'skills' | 'spawnBossMinion' | 'spawnEncounterMinion' | 'spawnMonsterMinion' | 'stats' | 'stillTimeSec'
+  | 'gearEffectIds' | 'gearEffectState' | 'shield' | 'playerX' | 'playerY'
   | 'tickBuffs' | 'tickEndless' | 'tickPlayerStatuses' | 'tryOpenChest' | 'updateDeityObjects'
   | 'updateMonsterBehaviors' | 'updatePlayerMovement' | 'updatePlayerRegen' | 'updateProjectiles'
   | 'updateZones' | 'vending' | 'vendingMeleeHit' | 'victoryGraceMs' | 'waveState' | 'zeny'
@@ -81,6 +83,13 @@ export function step(this: BattleStep, dtMs: number, input: BattleInput): Battle
   // 3. 推進增益 buff（若 agiDex 狀態變更則重算屬性）
   const hadAgiDex = this.getBuffSnapshot().agiDex;
   this.tickBuffs(clampedDtMs);
+  // 裝備效果：推進冷卻與計時，並在靜止足夠時給護盾（靜默守望）。
+  tickGearEffectState(this.gearEffectState, clampedDtMs, this.stillTimeSec * 1000);
+  const watchShield = silentWatchShield(this.gearEffectState, this.gearEffectIds, this.stillTimeSec * 1000, this.stats.maxHp);
+  if (watchShield > 0) {
+    this.shield = Math.max(this.shield, watchShield);
+    this.events.push({ type: 'fx', x: this.playerX, y: this.playerY, radius: 40, fx: 'fx_blessing', durationMs: 320 });
+  }
   const buffSnap = this.getBuffSnapshot();
   if (buffSnap.agiDex !== hadAgiDex) {
     this.recomputeStats(false);

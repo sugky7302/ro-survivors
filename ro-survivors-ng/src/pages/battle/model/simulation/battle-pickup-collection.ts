@@ -8,6 +8,7 @@ import { battleChestCost, expRequiredForLevel } from '../battle-constants';
 import { BattlePhase, BattlePickupKind, type BattlePickerChoice } from '../battle-state';
 import { type RuntimePickup, rollDroppedGearInstance } from '../loot/loot-system';
 import { createPickerState } from '../progression/picker-system';
+import { coinMagnetExtraZeny, hoardGemMultiplier } from '../gear-effects/gear-effect-runtime';
 import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
@@ -19,7 +20,7 @@ type BattlePickupCollection = Pick<BattleSimulationContext,
   | 'lootEggs' | 'lootGear' | 'lootJewels' | 'nextChestMessageAtMs' | 'nextEntityId' | 'openChestPicker'
   | 'openLevelPicker' | 'pendingChestCost' | 'pendingLevelUps' | 'pendingPicker' | 'perksLeft'
   | 'phase' | 'pickups' | 'playerX' | 'playerY' | 'recomputeStats' | 'rng' | 'rollCurrentChestChoices'
-  | 'rollGear' | 'shield' | 'skillLevelAffixRules' | 'gearEffectRules' | 'stats' | 'waveState' | 'zeny'
+  | 'rollGear' | 'shield' | 'skillLevelAffixRules' | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'stats' | 'waveState' | 'zeny'
 >;
 
 /** 使用本局階級與詞綴版本產生裝備。測試指令可指定固定品質。 */
@@ -193,10 +194,13 @@ export function collectPickup(this: BattlePickupCollection, p: RuntimePickup, si
   });
 
   switch (p.kind) {
-    case BattlePickupKind.Gem:
-      this.gainRunExp(p.value);
+    case BattlePickupKind.Gem: {
+      // 囤積：每 5 個結晶讓下一個價值 ×3。
+      const gemMult = hoardGemMultiplier(this.gearEffectState, this.gearEffectIds);
+      this.gainRunExp(p.value * gemMult);
       if (!silent) this.events.push({ type: 'sfx', ...GEM_PICKUP_SFX });
       break;
+    }
     case BattlePickupKind.Magnet:
       for (const pickup of this.pickups) {
         if (pickup.dead || pickup.kind === BattlePickupKind.Magnet || pickup.kind === BattlePickupKind.Meat) continue;
@@ -209,10 +213,14 @@ export function collectPickup(this: BattlePickupCollection, p: RuntimePickup, si
       // 原作 collect meat：H.play("heal", .4)
       this.events.push({ type: 'sfx', sound: 'heal', volume: 0.4 });
       break;
-    case BattlePickupKind.Zeny:
-      this.zeny += p.value;
+    case BattlePickupKind.Zeny: {
+      // 金幣磁石：20% 機率額外 +1。沒有這個效果時不消耗亂數，維持舊紀錄序列。
+      const extra = this.gearEffectIds.includes('coin_magnet')
+        ? coinMagnetExtraZeny(this.gearEffectState, this.gearEffectIds, this.rng()) : 0;
+      this.zeny += p.value + extra;
       this.events.push({ type: 'sfx', ...ZENY_PICKUP_SFX });
       break;
+    }
     case BattlePickupKind.Gear:
       this.events.push({ type: 'sfx', sound: 'ef_angelus', volume: 0.35, limit: 2 });
       if (p.itemId !== undefined) {

@@ -1,3 +1,4 @@
+import { createGearEffectState, type GearEffectState } from '../gear-effects/gear-effect-state';
 import { IncomingDamageLog } from '../combat/incoming-damage-log';
 import { LATEST_SKILL_ATOMS_RULES } from '@entities/skill';
 import type { SkillAtomTask } from '../skills/skill-atom-types';
@@ -71,6 +72,8 @@ export interface RuntimeProjectile {
   readonly returning?: boolean;
   readonly hitIds: Set<number>;
   readonly carry?: ProjectileCarry;
+  /** 裂空產生的分裂投射物不再分裂。 */
+  readonly skyrendSplit?: boolean;
   shakeOnShieldEnd?: boolean;
 }
 
@@ -343,6 +346,10 @@ export class BattleRuntimeState {
   affixTierRules = true;
   /** 新局掉落帶裝備效果；舊續玩與舊重播為 false。 */
   gearEffectRules = false;
+  /** 已穿戴裝備提供的效果 ID（去重）。 */
+  gearEffectIds: readonly string[] = [];
+  /** 效果的冷卻、計時、計數與累計觸發次數。 */
+  gearEffectState: GearEffectState = createGearEffectState();
   /** 新局的入場裝備供續玩及重播重用。 */
   affixLoadout?: NonNullable<RunSnapshotV1['affixLoadout']>;
   /** 是否讓原作 0 傷害技能不套用 14 點退回傷害；舊續玩與舊重播為 false。 */

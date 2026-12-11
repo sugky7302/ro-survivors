@@ -114,6 +114,14 @@ export interface MinimapView {
   readonly chests: readonly MinimapChestView[];
 }
 
+/** HUD 上的裝備效果徽章：本局觸發次數與可觸發進度。 */
+export interface GearEffectHudBadge {
+  readonly id: string;
+  readonly nameKey: string;
+  readonly triggered: number;
+  readonly progress?: { readonly current: number; readonly target: number };
+}
+
 export interface BattleHudView {
   readonly hp: number;
   readonly maxHp: number;
@@ -166,6 +174,8 @@ export interface BattleHudView {
   readonly runItemSlots?: number;
   /** 槽位上限（原作 `Hi.length`）。 */
   readonly runItemMaxSlots?: number;
+  /** 裝備效果的觸發計數（無資料時不顯示）。 */
+  readonly gearEffects?: readonly GearEffectHudBadge[];
   /** 角色資訊視窗是否開啟（左上角小按鈕的 `aria-expanded`）。 */
   readonly statsOpen?: boolean;
 }

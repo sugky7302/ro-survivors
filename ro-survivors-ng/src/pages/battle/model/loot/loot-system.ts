@@ -393,6 +393,8 @@ export interface MonsterDropInput {
   readonly stageTier: StageTier;
   readonly isStory: boolean;
   readonly isSeason: boolean;
+  /** 裝備效果提供的額外尋寶倍率（例如獵人的直覺）。 */
+  readonly lootBonus?: number;
   /** 是否為競技場模式（對齊 `!!this.script.arena`） */
   readonly isArena?: boolean;
   /** 該頭目所屬 group 是否仍有其他存活頭目（對齊 `r.length > 0`） */
@@ -433,7 +435,7 @@ export function rollMonsterDeathDrops(input: MonsterDropInput): MonsterDropResul
   const isBoss = monster.tier === MonsterTier.Mini || monster.tier === MonsterTier.Mvp;
   const isMvp = monster.tier === MonsterTier.Mvp;
   const easyMode = difficulty.easy === 1;
-  const dropMult = calculateFinalDropMult(difficulty);
+  const dropMult = calculateFinalDropMult(difficulty) * (1 + Math.max(0, input.lootBonus ?? 0));
   const ground = input.ground;
   const isWalkable = ground?.bounds.isWalkable;
   let reachable: ((x: number, y: number) => boolean) | undefined;

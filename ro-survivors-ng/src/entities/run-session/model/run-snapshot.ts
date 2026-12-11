@@ -115,6 +115,10 @@ export interface RunSnapshotV1 {
   readonly affixTierRules?: 1;
   /** 本局掉落帶裝備效果。舊快照省略時不產生效果。 */
   readonly gearEffectRules?: 1;
+  /** 本局的裝備效果 ID；舊快照省略時視為沒有作用中的效果。 */
+  readonly gearEffectIds?: readonly string[];
+  /** 效果的冷卻、計時、計數與累計觸發次數。 */
+  readonly gearEffectState?: unknown;
   /** 一般裝備使用依部位加權的詞綴池。 */
   readonly affixPoolRules?: 1 | 2;
   /** 1 表示支援有效等級詞綴的掉落和結算。 */

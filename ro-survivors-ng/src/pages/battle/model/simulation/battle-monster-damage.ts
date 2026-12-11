@@ -23,6 +23,7 @@ import {
   skillHitVolume,
 } from '../battle-skill-audio';
 import { ACTIVE_SKILL_SPECS, type SkillHitFlags } from '@entities/skill';
+import { applySpark, artisanStrike, bloodDebtMultiplier } from '../gear-effects/gear-effect-runtime';
 import { queryTalentExt } from '../player/player-init';
 import { MONSTER_HURT_ANIMATION_MS, type RuntimeMonster } from '../spawning/wave-spawner';
 import type { BattleSimulationContext } from './battle-simulation-context';
@@ -37,7 +38,8 @@ type BattleMonsterDamage = Pick<BattleSimulationContext,
   | 'getPlayerStatusModifiers' | 'healPlayer' | 'hookState' | 'hp' | 'killMonster' | 'loadout'
   | 'monsters' | 'overflowRules' | 'presentMonsterHit' | 'recordSkillDamage' | 'rng' | 'ruwachHealCount'
   | 'ruwachHealUntil' | 'scheduled' | 'secondJobSkillRules' | 'soulCharge' | 'soulChargeAppliedAtMs'
-  | 'spendBuff' | 'stats' | 'stillTimeSec' | 'toHitHookTarget' | 'tryInflictMonsterExpandedStatuses'
+  | 'spendBuff' | 'stats' | 'stillTimeSec' | 'gearEffectIds' | 'gearEffectState' | 'skills'
+  | 'damageMonsterWithPipeline' | 'toHitHookTarget' | 'tryInflictMonsterExpandedStatuses'
   | 'zeroDamageSkillRules'
 >;
 
@@ -147,7 +149,10 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
   }
   const endow = this.secondJobSkillRules && params.isBasic && !params.part && !suppressProcs
     ? this.buffs.find(({ id }) => id === SECOND_JOB_SKILLS.endowQuake.skill.id) : undefined;
-  const rawDamage = params.rawDamage * (endow ? 1 + endow.value : 1);
+  // 血債：低生命時技能傷害提高（普攻不吃）。
+  const gearDamageMult = params.isBasic
+    ? 1 : bloodDebtMultiplier(this.gearEffectState, this.gearEffectIds, this.hp, this.stats.maxHp);
+  const rawDamage = params.rawDamage * (endow ? 1 + endow.value : 1) * gearDamageMult;
   const effectiveRawDamage = statusMods ? rawDamage * statusMods.atkMult : rawDamage;
   const effectiveStats =
     statusMods && statusMods.lukOverride !== null
@@ -195,6 +200,29 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
   });
 
   if (result.amount <= 0) return;
+  // 星火：暴擊後提高攻速（以縮短冷卻表現）。
+  if (result.crit) {
+    const spark = applySpark(this.gearEffectState, this.gearEffectIds);
+    if (spark > 0) {
+      for (const slot of this.skills) slot.cooldownMs = Math.max(0, slot.cooldownMs * (1 - spark));
+    }
+  }
+  // 匠擊：每第 7 次普攻改為範圍打擊。
+  if (params.isBasic) {
+    const artisan = artisanStrike(this.gearEffectState, this.gearEffectIds);
+    if (artisan) {
+      const radius = 120 * artisan.radiusFactor;
+      for (const nearby of this.monsters) {
+        if (nearby.dead || nearby.id === monster.id) continue;
+        if (Math.hypot(nearby.x - monster.x, nearby.y - monster.y) > radius) continue;
+        this.damageMonsterWithPipeline({
+          monster: nearby, rawDamage: result.amount, skillId: params.skillId, isBasic: true,
+          element, hitFlags: { ...params.hitFlags, knock: 0 }, fromX: monster.x, fromY: monster.y,
+        });
+      }
+      this.events.push({ type: 'fx', x: monster.x, y: monster.y, radius, fx: 'fx_bash_hit', durationMs: 240 });
+    }
+  }
   const hindsightCast = params.skillId === 'hindsight' ? HINDSIGHT_BOLT_AUDIO[params.element]?.cast : undefined;
   if (hindsightCast) this.events.push({ type: 'sfx', sound: hindsightCast, volume: skillCastVolume(hindsightCast, 0.3), limit: 3 });
   const soundOverride = params.hitFlags?.['sound'] ?? ACTIVE_SKILL_SPECS[params.skillId]?.hit?.['sound'];

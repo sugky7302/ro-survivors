@@ -2,6 +2,7 @@ import { MonsterTier } from '@entities/monster';
 import { PLAYER_COLLISION_RADIUS } from '../battle-constants';
 import { skillCastVolume, skillHitVolume } from '../battle-skill-audio';
 import { type ProjectileCarry, type RuntimeProjectile } from './battle-runtime-state';
+import { skyrendSplit } from '../gear-effects/gear-effect-runtime';
 import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
@@ -9,6 +10,7 @@ type BattleProjectiles = Pick<BattleSimulationContext,
   | 'buildSkillHost' | 'canTargetMonster' | 'damageMonsterWithPipeline' | 'dead' | 'elapsedMs'
   | 'emitShake' | 'emitShieldEnd' | 'events' | 'getBuffSnapshot' | 'hurtPlayer' | 'monsters'
   | 'playerX' | 'playerY' | 'projectiles' | 'stats' | 'updateProjectileCarry'
+  | 'gearEffectIds' | 'gearEffectState' | 'nextEntityId'
 >;
 
 /** 玩家投射物在發射後下一個模擬步才開始移動及碰撞。 */
@@ -77,6 +79,30 @@ export function updateProjectiles(this: BattleProjectiles, dtSec: number, dtMs: 
         fromX: p.x,
         fromY: p.y,
       });
+      // 裂空：主投射物第一次命中後分裂成 2 枚（傷害減半、不再分裂）。
+      if (!p.skyrendSplit) {
+        const split = skyrendSplit(this.gearEffectState, this.gearEffectIds, false);
+        if (split) {
+          const baseAngle = Math.atan2(p.vy, p.vx);
+          for (let i = 0; i < split.count; i++) {
+            const offset = (i - (split.count - 1) / 2) * 2 * split.angleRad;
+            const angle = baseAngle + offset;
+            const speed = Math.hypot(p.vx, p.vy);
+            this.projectiles.push({
+              ...p,
+              id: this.nextEntityId++,
+              x: p.x, y: p.y,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed,
+              rawDamage: p.rawDamage * split.damageFactor,
+              pierceLeft: 0,
+              hitIds: new Set<number>(),
+              carry: undefined,
+              skyrendSplit: true,
+            });
+          }
+        }
+      }
       if (p.skillId === 'arrow_repel') {
         this.events.push({
           type: 'fx', x: m.x, y: m.y, radius: 40, fx: 'fx_arrow_repel_hit', durationMs: 220,

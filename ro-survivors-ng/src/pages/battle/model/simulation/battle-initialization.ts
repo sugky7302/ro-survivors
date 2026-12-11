@@ -19,13 +19,14 @@ import { type BattleInitConfig, type BattleState } from '../battle-state';
 import { createComboState } from '../combat/combo-system';
 import { runStartHooks } from '../player/talent-hooks';
 import { ACTIVE_SKILL_SPECS } from '@entities/skill';
+import { createGearEffectState } from '../gear-effects/gear-effect-state';
 import { createRuntimeSkillSlot } from '../skills/skill-executor';
 import { createWaveSpawnerState, resolveStageScript } from '../spawning/wave-spawner';
 import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattleInitialization = Pick<BattleSimulationContext,
-  | 'affixLoadout' | 'affixPoolRules' | 'affixTierRules' | 'gearEffectRules' | 'aimX' | 'aimY' | 'attackAnimMs' | 'autoSelectChests'
+  | 'affixLoadout' | 'affixPoolRules' | 'affixTierRules' | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'aimX' | 'aimY' | 'attackAnimMs' | 'autoSelectChests'
   | 'autoSelectDeity' | 'autoSelectSkills' | 'banishedIds' | 'bankedChestCosts' | 'bankedLevels' | 'bastion' | 'battlePet'
   | 'bleedHealLeft' | 'bleedHealResetSec' | 'bossAttacks' | 'bossKills' | 'bossLootRules'
   | 'buffs' | 'castAnimMs' | 'castElement' | 'charBaseExpGained' | 'charJobExpGained' | 'charJobLimit'
@@ -69,6 +70,11 @@ export function init(this: BattleInitialization, config: BattleInitConfig): Batt
   const equipped = config.character.equipped;
   const equipmentIds = new Set(Object.values(equipped));
   const gear = config.stash.inventory.filter(({ uid }) => equipmentIds.has(uid));
+  // 只有帶旗標的局才啟用效果；效果 ID 由已穿戴裝備推算，續玩時由快照還原。
+  this.gearEffectIds = !this.gearEffectRules ? []
+    : config.gearEffectIds ?? [...new Set(gear.flatMap((entry) => entry.gearEffects ?? []))];
+  this.gearEffectState = config.gearEffectState
+    ? structuredClone(config.gearEffectState) : createGearEffectState();
   const found = new Set(gear.map(({ uid }) => uid));
   this.affixLoadout = this.affixPoolRules ? structuredClone({
     equipped: Object.fromEntries(Object.entries(equipped).filter(([, uid]) => found.has(uid))),

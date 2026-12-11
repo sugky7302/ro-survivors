@@ -97,6 +97,7 @@ import {
   buildSummaryLootItems,
   resolveBattleAreaName,
 } from '../model/battle-view-builders';
+import { buildGearEffectBadges } from '../model/gear-effects/gear-effect-hud';
 import { buildPlayerStatusHud } from '../model/player-status-hud';
 import { formatCriticalYield, formatDoubleCastYield } from '../model/battle-stat-breakdown';
 import { formatAttackSpeedTotal } from '../model/combat/attack-speed';
@@ -1633,6 +1634,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       mvpEnrageAtMs: state.wave.mvpEnrageAtMs,
       lootUntilMs: state.wave.lootUntilMs,
       bosses: buildHudBosses(state.wave.activeBossIds, state.monsters),
+      gearEffects: buildGearEffectBadges(state.gearEffectIds ?? [], state.gearEffectState),
       playerStatuses: buildPlayerStatusHud(
         player, (key, args) => this.label(key, args), state.soulCharge, state.soulChargeAgeMs,
       ),

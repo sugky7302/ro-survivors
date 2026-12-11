@@ -105,6 +105,20 @@ const MAX_BOSS_ROWS = 6;
             }
           </div>
 
+          @if (view().gearEffects?.length) {
+            <div class="hud-gear-effects" data-testid="hud-gear-effects" role="status" aria-live="polite">
+              @for (badge of view().gearEffects; track badge.id) {
+                <span class="gear-effect-badge" [attr.data-effect]="badge.id" [title]="badge.nameKey | translate">
+                  <span class="gear-effect-name">{{ badge.nameKey | translate }}</span>
+                  @if (badge.progress; as progress) {
+                    <span class="gear-effect-progress">{{ progress.current }}/{{ progress.target }}</span>
+                  } @else {
+                    <span class="gear-effect-count">×{{ badge.triggered }}</span>
+                  }
+                </span>
+              }
+            </div>
+          }
           <div class="hud-map-panels">
             @if (view().playerStatuses?.length) {
               <div class="hud-statuses" data-testid="hud-player-statuses" role="status" aria-live="polite">

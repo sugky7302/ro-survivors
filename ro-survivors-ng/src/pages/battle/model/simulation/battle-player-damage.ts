@@ -12,6 +12,9 @@ import {
   isHardCcStatus,
   type ActiveStatusInstance,
 } from '@entities/status-effect';
+import {
+  afterimageStepCooldownCut, galeDodgeChance, mitigateIncomingDamage, refreshVigil, stigmataBonus,
+} from '../gear-effects/gear-effect-runtime';
 import { petSpeechDeath, petSpeechHurt } from '../player/pet-speech';
 import {
   BLEED_HEAL_CAP_PER_SEC_PCT,
@@ -34,6 +37,7 @@ type BattlePlayerDamage = Pick<BattleSimulationContext,
   | 'buffs' | 'buildSkillHost' | 'buildTalentHookHost' | 'burstBastion' | 'cheat' | 'config'
   | 'dead' | 'deathTimerMs' | 'derived' | 'elapsedMs' | 'emitPetSpeech' | 'events' | 'expandedContent'
   | 'getBuffSnapshot' | 'getPlayerStatusModifiers' | 'handlePlayerDeath' | 'healPlayer' | 'hitFlashMs'
+  | 'gearEffectIds' | 'gearEffectState' | 'skills'
   | 'hp' | 'incomingDamage' | 'invulnMs' | 'isInsideYggdrasil' | 'loadout' | 'monsters' | 'petRng'
   | 'petSpeech' | 'playerStatusImmunityMs' | 'playerStatuses' | 'playerX' | 'playerY' | 'pyramidLootProtected'
   | 'revivesUsed' | 'rng' | 'shield' | 'skills' | 'spendBuff' | 'stats' | 'toHitHookTarget' | 'toSkillTargetRef'
@@ -122,7 +126,17 @@ export function hurtPlayer(
     rng: this.rng,
   });
 
-  if (res.dodged || res.blocked || res.consumedKaupe || res.guarded) {
+  // 疾風殘影：移速加成足夠時追加一次閃避判定（裝備效果）。
+  const galeDodge = !res.dodged && !res.blocked && !res.guarded
+    ? galeDodgeChance(this.gearEffectState, this.gearEffectIds, this.getBuffSnapshot().speed) : 0;
+  const gearDodged = galeDodge > 0 && this.rng() < galeDodge;
+  if (gearDodged && this.gearEffectIds.includes('afterimage_step')) {
+    const cut = afterimageStepCooldownCut(this.gearEffectState, this.gearEffectIds);
+    if (cut > 0) {
+      for (const slot of this.skills) slot.cooldownMs = Math.max(0, slot.cooldownMs * (1 - cut));
+    }
+  }
+  if (res.dodged || gearDodged || res.blocked || res.consumedKaupe || res.guarded) {
     this.events.push({ type: 'player_avoid', blocked: !res.dodged, defId: attackerDefId });
   }
   if (res.consumedKaupe) {
@@ -160,11 +174,15 @@ export function hurtPlayer(
     if (this.bastion.remaining <= 0) this.burstBastion();
   }
 
+  // 裝備效果：守夜與決意的減傷入口。
+  const mitigated = mitigateIncomingDamage(this.gearEffectState, this.gearEffectIds, hpDamage);
+  hpDamage = mitigated.damage;
   const lostHp = Math.min(this.hp, hpDamage);
   const damageSource: IncomingDamageSource = attackerDefId && kind !== 'meteor'
     ? { kind: melee ? 'melee' : kind ?? 'boss', monsterId: attackerDefId, skillKey }
     : { kind: kind === 'meteor' ? 'meteor' : 'hazard' };
   if (hpDamage > 0) {
+    refreshVigil(this.gearEffectState, this.gearEffectIds);
     this.incomingDamage.record(damageSource, lostHp);
     this.hp -= hpDamage;
     this.hitFlashMs = 150;
@@ -283,8 +301,10 @@ export function handlePlayerDeath(this: BattlePlayerDamage, buffs: ActiveBuffSna
 /** 將回復量套用到角色生命與可用的回復事件。 */
 export function healPlayer(this: BattlePlayerDamage, amount: number, emitEvent = true): void {
   if (this.dead || amount <= 0) return;
+  // 聖痕：治療時額外恢復最大生命的比例。
+  const stigmata = stigmataBonus(this.gearEffectState, this.gearEffectIds, this.stats.maxHp);
   const prev = this.hp;
-  this.hp = Math.min(this.stats.maxHp, this.hp + amount * (this.isInsideYggdrasil() ? 2 : 1));
+  this.hp = Math.min(this.stats.maxHp, this.hp + (amount + stigmata) * (this.isInsideYggdrasil() ? 2 : 1));
   const healed = Math.round(this.hp - prev);
   if (emitEvent && healed > 0) {
     this.events.push({ type: 'heal', x: this.playerX, y: this.playerY, amount: healed });

@@ -1,3 +1,4 @@
+import { createGearEffectState, restoreGearEffectState } from '../gear-effects/gear-effect-state';
 import { skillAtomSnapshotSchema } from '../skills/skill-atom-snapshot';
 import { isGearInstance, type GearInstance } from '@entities/account-stash';
 import { SECOND_JOB_SKILLS } from '@entities/skill';
@@ -36,6 +37,7 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 type BattleSnapshotRestore = Pick<BattleSimulationContext,
   | 'addMonster' | 'addOrRefreshBuff' | 'advanceCharacterJob' | 'askSkillDeity' | 'autoSelectChests'
   | 'autoSelectDeity' | 'autoSelectSkills' | 'banishedIds' | 'bankedChestCosts' | 'bankedLevels' | 'bastion' | 'battlePet'
+  | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState'
   | 'bossAttacks' | 'bossKills' | 'buffs' | 'charBaseExpGained' | 'charJobExpGained'
   | 'charTrackBaseLevel' | 'cheat' | 'chestsOpened' | 'combo' | 'config' | 'damageLogMap' | 'deityCombatRules'
   | 'difficulty' | 'elapsedMs' | 'endless' | 'exp' | 'expNext' | 'expandedContent' | 'findBossMinion'
@@ -101,6 +103,10 @@ export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV
     affixPoolRules: snap.affixPoolRules ?? false,
     affixTierRules: snap.affixTierRules === 1,
     gearEffectRules: snap.gearEffectRules === 1,
+    gearEffectIds: Array.isArray(snap.gearEffectIds)
+      ? snap.gearEffectIds.filter((id): id is string => typeof id === 'string')
+      : [],
+    gearEffectState: restoreGearEffectState(snap.gearEffectState) ?? createGearEffectState(),
     skillLevelAffixRules: snap.skillLevelAffixRules === 1,
     affixLoadout: snap.affixLoadout,
     zeroDamageSkillRules: snap.zeroDamageSkillRules === 1,

@@ -1032,6 +1032,10 @@ export interface BattleState {
   readonly affixTierRules?: true;
   /** 本局掉落帶裝備效果。舊快照省略時不產生效果。 */
   readonly gearEffectRules?: true;
+  /** 已穿戴裝備的效果 ID，供 HUD 顯示。 */
+  readonly gearEffectIds?: readonly string[];
+  /** 效果的冷卻、計時、計數與累計觸發次數。 */
+  readonly gearEffectState?: import('./gear-effects/gear-effect-state').GearEffectState;
   /** 本局使用有效等級詞綴。 */
   readonly skillLevelAffixRules?: true;
   /** 本局讓原作 0 傷害技能不套用退回傷害。舊快照與舊重播省略。 */
@@ -1165,6 +1169,10 @@ export interface BattleInitConfig {
   readonly expansionGearRules?: boolean;
   /** 新局掉落帶裝備效果；舊續玩與舊重播為 false。 */
   readonly gearEffectRules?: boolean;
+  /** 續玩時還原的裝備效果 ID。 */
+  readonly gearEffectIds?: readonly string[];
+  /** 續玩時還原的效果狀態。 */
+  readonly gearEffectState?: import('./gear-effects/gear-effect-state').GearEffectState;
   /** 新局預設啟用部位詞綴，續玩及重播傳入錄製版本。 */
   readonly affixPoolRules?: 1 | 2 | boolean;
   readonly affixTierRules?: boolean;
