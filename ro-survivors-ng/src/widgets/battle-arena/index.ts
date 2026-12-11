@@ -149,3 +149,18 @@ export {
   SUNKEN_CELLS,
 } from './model/story/story-data';
 export { withBossHp } from './model/testing/snapshot-fixture';
+
+// 正式頁及尚待搬移的傷害浮字使用的場景入口。
+export { monsterStatusVisual } from './lib/actors/battle-monster-visuals';
+export { loadBattlePaperdollAppearance } from './lib/actors/battle-player-visuals';
+export { BattleSpriteBatches } from './lib/battle-sprite-batches';
+export { criticalNumberSymbol, paintCriticalNumberSymbol } from './lib/damage-numbers/critical-number-glyphs';
+export { DamageNumberSpritePool } from './lib/damage-numbers/damage-number-sprite-pool';
+export { type DamageNumberInk, type DamageNumberSurface, DamageNumberTextures } from './lib/damage-numbers/damage-number-textures';
+export { DamageTotalGrid, type DamageTotalPlacement } from './lib/damage-numbers/damage-total-grid';
+export { criticalMonsterHitTier, type MonsterHit } from './lib/hit-feedback/battle-hit-feedback';
+export { CumulativeHitPitch } from './lib/hit-feedback/cumulative-hit-pitch';
+export { hasPlayerImpact } from './lib/hit-feedback/player-hit-feedback';
+export { BattleInterpolation, interpolateCastle } from './lib/scene/battle-interpolation';
+export { type BattleSceneDamageNumberOptions } from './lib/scene/battle-scene-damage-numbers';
+export { BattleScene } from './lib/scene/battle-scene';

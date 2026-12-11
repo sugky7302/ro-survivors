@@ -1,3 +1,4 @@
+import { pageDamageNumberOptions } from '../lib/damage-numbers/page-damage-number-options';
 import { buildIncomingDamageView } from '../model/incoming-damage-view';
 import {
   battleChestCost,
@@ -120,10 +121,10 @@ import { formatLocale, TranslatePipe, TranslateService, type TranslationArgs, ty
 import { OverlayService, RoWindowComponent, RoButtonDirective } from '@shared/ui';
 import { OptionsComponent } from '@widgets/options';
 import { CELL_SIZE } from '@shared/lib/world-renderer';
-import { CumulativeHitPitch } from '../lib/hit-feedback/cumulative-hit-pitch';
-import { criticalMonsterHitTier } from '../lib/hit-feedback/battle-hit-feedback';
-import { hasPlayerImpact } from '../lib/hit-feedback/player-hit-feedback';
-import { BattleInterpolation, interpolateCastle } from '../lib/scene/battle-interpolation';
+import { CumulativeHitPitch } from '@widgets/battle-arena';
+import { criticalMonsterHitTier } from '@widgets/battle-arena';
+import { hasPlayerImpact } from '@widgets/battle-arena';
+import { BattleInterpolation, interpolateCastle } from '@widgets/battle-arena';
 import { battleConfig, battleRewards, isStoryId } from '../model/battle-entry';
 import {
   buildDropRevealItemView,
@@ -138,8 +139,8 @@ import { buildPlayerStatusHud } from '../model/player-status-hud';
 import { buildChestSlots } from '../model/progression/chest-slots.rules';
 import { buildPickerSkillSlots, pickerProgressLevel, resolvePickerCardIcon } from '../model/progression/picker-view.rules';
 import { minimapGridCoord, minimapFindArea, minimapAreaCoord, SUNKEN_STORY_AREAS } from '../model/minimap.rules';
-import { BattleScene } from '../lib/scene/battle-scene';
-import { loadBattlePaperdollAppearance } from '../lib/actors/battle-player-visuals';
+import { BattleScene } from '@widgets/battle-arena';
+import { loadBattlePaperdollAppearance } from '@widgets/battle-arena';
 import { nextBattleSpeed, readCompactDrops, writeCompactDrops, type BattleShortcutToggle } from '../model/battle-shortcuts';
 import { BattleShortcutsComponent } from './battle-shortcuts.component';
 import { DemoBarComponent } from './demo-bar.component';
@@ -802,7 +803,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       const canvas = this.canvasRef.nativeElement;
       const size = map ? { width: map.width * CELL_SIZE, height: map.height * CELL_SIZE } : undefined;
       const scene = new BattleScene(
-        canvas, manifest, mapId, size, undefined,
+        canvas, manifest, mapId, pageDamageNumberOptions, size, undefined,
         this.monsterHpCanvasRef.nativeElement, this.multiCastNoticeRef.nativeElement,
       );
       scene.playNativeMonsterSound = (sound) => {

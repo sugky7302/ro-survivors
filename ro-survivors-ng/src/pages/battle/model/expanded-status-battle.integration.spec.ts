@@ -22,7 +22,7 @@ import {
   createBattleSimulator,
   createMulberry32,
 } from '@widgets/battle-arena';
-import { monsterStatusVisual } from '../lib/actors/battle-monster-visuals';
+import { monsterStatusVisual } from '@widgets/battle-arena';
 
 const IDLE_INPUT: BattleInput = { moveX: 0, moveY: 0 };
 const RIGHT_INPUT: BattleInput = { moveX: 1, moveY: 0 };
