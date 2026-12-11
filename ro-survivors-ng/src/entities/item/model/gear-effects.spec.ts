@@ -31,9 +31,9 @@ describe('裝備效果目錄', () => {
     }
   });
 
-  it('裂空與霜棺的新版資料使用 G1 與 G6 規格數值', () => {
+  it('裂空與霜棺的新版資料符合裁決後的數值', () => {
     expect(getGearEffect('skyrend')?.params).toMatchObject({ splitCount: 2, splitAngleDeg: 25, damageFactor: 0.3 });
-    expect(getGearEffect('frost_coffin')?.params).toMatchObject({ radius: 80, maxHpFactor: 0.08, bossAttackFactor: 3 });
+    expect(getGearEffect('frost_coffin')?.params).toMatchObject({ radius: 100, maxHpFactor: 0.08, bossAttackFactor: 3 });
   });
 });
 

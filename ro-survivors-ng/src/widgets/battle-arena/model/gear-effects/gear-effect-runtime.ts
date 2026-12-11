@@ -1,4 +1,4 @@
-import { gearEffectParam, getGearEffect } from '@entities/item';
+import { gearEffectParam, getGearEffect, type GearEffectDefinition } from '@entities/item';
 
 import type { GearEffectState } from './gear-effect-state';
 import { countGearTrigger, gearCooldownReady, gearTimerActive, setGearCooldown } from './gear-effect-state';
@@ -134,7 +134,7 @@ export function coinMagnetExtraZeny(state: GearEffectState, activeIds: readonly 
   return gearEffectParam(effect, 'extraZeny', 1);
 }
 
-/** 囤積：每若干個結晶讓下一個結晶價值加倍。 */
+/** 囤積：依規則版本提高當前或下一顆結晶的價值。 */
 export function hoardGemMultiplier(state: GearEffectState, activeIds: readonly string[], rules: 1 | 2 = 1): number {
   if (!activeIds.includes('hoard')) return 1;
   const effect = getGearEffect('hoard');
@@ -144,7 +144,7 @@ export function hoardGemMultiplier(state: GearEffectState, activeIds: readonly s
   if (count >= (rules === 2 ? every + 1 : every)) {
     state.counters['hoard'] = 0;
     countGearTrigger(state, 'hoard');
-    return gearEffectParam(effect, 'valueFactor', 3);
+    return rules === 1 ? 3 : gearEffectParam(effect, 'valueFactor', 1.9);
   }
   state.counters['hoard'] = count;
   return 1;
@@ -186,7 +186,7 @@ export function frostCoffinDamage(
 /** 取得霜棺爆裂的碰撞與演出半徑。 */
 export function frostCoffinRadius(rules: 1 | 2): number {
   const effect = getGearEffect('frost_coffin');
-  return rules === 2 && effect ? gearEffectParam(effect, 'radius', 80) : 80;
+  return rules === 2 && effect ? gearEffectParam(effect, 'radius', 100) : 80;
 }
 
 /** 裂空：主投射物第一次命中後的分裂設定；回傳 undefined 代表不分裂。 */
@@ -204,6 +204,11 @@ export function skyrendSplit(
   };
 }
 
+/** 取得本局匠擊的普攻門檻，供觸發判定與 HUD 共用。 */
+export function artisanStrikeHitCount(effect: GearEffectDefinition, rules: 1 | 2): number {
+  return rules === 1 ? 7 : Math.max(1, Math.round(gearEffectParam(effect, 'everyHits', 9)));
+}
+
 /** 匠擊每第 N 次普攻就緒。新版在結算範圍傷害時才累計觸發。 */
 export function artisanStrike(
   state: GearEffectState, activeIds: readonly string[], rules: 1 | 2 = 1,
@@ -211,7 +216,7 @@ export function artisanStrike(
   if (!activeIds.includes('artisan_strike')) return undefined;
   const effect = getGearEffect('artisan_strike');
   if (!effect) return undefined;
-  const every = Math.max(1, Math.round(gearEffectParam(effect, 'everyHits', 7)));
+  const every = artisanStrikeHitCount(effect, rules);
   const count = (state.counters['artisan_strike'] ?? 0) + 1;
   if (count < every) {
     state.counters['artisan_strike'] = count;
@@ -223,18 +228,20 @@ export function artisanStrike(
 }
 
 /** 殘影步：閃避成功後縮短技能冷卻；受冷卻限制。 */
-export function afterimageStepCooldownCut(state: GearEffectState, activeIds: readonly string[]): number {
+export function afterimageStepCooldownCut(
+  state: GearEffectState, activeIds: readonly string[], rules: 1 | 2 = 1,
+): number {
   if (!activeIds.includes('afterimage_step') || !gearCooldownReady(state, 'afterimage_step')) return 0;
   const effect = getGearEffect('afterimage_step');
   if (!effect) return 0;
-  setGearCooldown(state, 'afterimage_step', gearEffectParam(effect, 'cooldownMs', 4000));
+  setGearCooldown(state, 'afterimage_step', rules === 1 ? 4000 : gearEffectParam(effect, 'cooldownMs', 3000));
   countGearTrigger(state, 'afterimage_step');
   return gearEffectParam(effect, 'cooldownCut', 0.2);
 }
 
 /** 靜默守望：靜止足夠時間後給予護盾；同一次靜止只給一次。 */
 export function silentWatchShield(
-  state: GearEffectState, activeIds: readonly string[], stillMs: number, maxHp: number,
+  state: GearEffectState, activeIds: readonly string[], stillMs: number, maxHp: number, rules: 1 | 2 = 1,
 ): number {
   if (!activeIds.includes('silent_watch')) return 0;
   const effect = getGearEffect('silent_watch');
@@ -243,7 +250,7 @@ export function silentWatchShield(
   if ((state.counters['silent_watch'] ?? 0) > 0) return 0;
   state.counters['silent_watch'] = 1;
   countGearTrigger(state, 'silent_watch');
-  return maxHp * gearEffectParam(effect, 'shieldMaxHp', 0.1);
+  return maxHp * (rules === 1 ? 0.1 : gearEffectParam(effect, 'shieldMaxHp', 0.025));
 }
 
 /** 推進冷卻與計時器；由戰鬥步進每格呼叫。 */

@@ -99,7 +99,7 @@
       "name": "equipEffect.frostCoffin.name",
       "desc": "equipEffect.frostCoffin.desc",
       "params": {
-        "radius": 80,
+        "radius": 100,
         "maxHpFactor": 0.08,
         "cooldownMs": 3000,
         "bossAttackFactor": 3
@@ -111,7 +111,7 @@
       "name": "equipEffect.artisanStrike.name",
       "desc": "equipEffect.artisanStrike.desc",
       "params": {
-        "everyHits": 7,
+        "everyHits": 9,
         "radiusFactor": 1.25
       }
     },
@@ -122,7 +122,7 @@
       "desc": "equipEffect.hoard.desc",
       "params": {
         "everyGems": 5,
-        "valueFactor": 3
+        "valueFactor": 1.9
       }
     },
     {
@@ -132,7 +132,7 @@
       "desc": "equipEffect.afterimageStep.desc",
       "params": {
         "cooldownCut": 0.2,
-        "cooldownMs": 4000
+        "cooldownMs": 3000
       }
     },
     {
@@ -142,7 +142,7 @@
       "desc": "equipEffect.silentWatch.desc",
       "params": {
         "idleMs": 2000,
-        "shieldMaxHp": 0.1
+        "shieldMaxHp": 0.025
       }
     }
   ]

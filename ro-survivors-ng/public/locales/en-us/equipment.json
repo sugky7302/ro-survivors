@@ -3605,23 +3605,23 @@
     },
     "frostCoffin": {
       "name": "Frost Coffin",
-      "desc": "Frozen monsters explode on death, dealing 8% of their max HP as water damage within radius 80. Boss explosions are capped at 3× your attack. Cooldown: 3 seconds."
+      "desc": "Frozen monsters explode on death, dealing 8% of their max HP as water damage within radius 100. Boss explosions are capped at 3× your attack. Cooldown: 3 seconds."
     },
     "artisanStrike": {
       "name": "Artisan Strike",
-      "desc": "Every 7th basic attack becomes an area strike (+25% radius)."
+      "desc": "Every 9th basic attack becomes an area strike (+25% radius)."
     },
     "hoard": {
       "name": "Hoard",
-      "desc": "Every 5 gems: the next gem is worth ×3."
+      "desc": "Every 5 gems: the next gem is worth ×1.9."
     },
     "afterimageStep": {
       "name": "Afterimage Step",
-      "desc": "A successful dodge cuts the current skill cooldown by 20% (4s cooldown)."
+      "desc": "A successful dodge cuts the current skill cooldown by 20% (3s cooldown)."
     },
     "silentWatch": {
       "name": "Silent Watch",
-      "desc": "Standing still for 2s grants a shield of 10% max HP."
+      "desc": "Standing still for 2s grants a shield of 2.5% max HP."
     }
   }
 }

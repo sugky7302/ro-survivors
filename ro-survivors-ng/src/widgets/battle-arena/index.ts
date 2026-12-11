@@ -105,6 +105,7 @@ export {
 export { IncomingDamageLog, incomingDamageSourceKey, type IncomingDamageSummary } from './model/combat/incoming-damage-log';
 export { createBattleReplayRng, createMulberry32 } from './model/deterministic-rng';
 export { createGearEffectState, type GearEffectState } from './model/gear-effects/gear-effect-state';
+export { artisanStrikeHitCount } from './model/gear-effects/gear-effect-runtime';
 export { gemIconForValue, rollMonsterDeathDrops } from './model/loot/loot-system';
 export { blitzFlight, FALCON_RETURN_MS, type FalconFlightEvent } from './model/player/falcon-timing';
 export { computeBattleStats } from './model/player/player-init';

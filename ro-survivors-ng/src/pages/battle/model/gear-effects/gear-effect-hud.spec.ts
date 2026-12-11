@@ -18,15 +18,18 @@ describe('裝備效果 HUD 徽章', () => {
     ]);
   });
 
-  it('囤積與匠擊顯示累積進度而不是次數', () => {
-    const state = createGearEffectState();
-    state.counters['hoard'] = 3;
-    state.counters['artisan_strike'] = 4;
-    expect(buildGearEffectBadges(['hoard', 'artisan_strike'], state)).toEqual([
-      { id: 'hoard', nameKey: 'equipEffect.hoard.name', triggered: 0, progress: { current: 3, target: 5 } },
-      { id: 'artisan_strike', nameKey: 'equipEffect.artisanStrike.name', triggered: 0, progress: { current: 4, target: 7 } },
-    ]);
-  });
+  it.each([{ rules: 1, target: 7 }, { rules: 2, target: 9 }] as const)(
+    '版 $rules 顯示本局的囤積與匠擊累積進度',
+    ({ rules, target }) => {
+      const state = createGearEffectState();
+      state.counters['hoard'] = 3;
+      state.counters['artisan_strike'] = 4;
+      expect(buildGearEffectBadges(['hoard', 'artisan_strike'], state, rules)).toEqual([
+        { id: 'hoard', nameKey: 'equipEffect.hoard.name', triggered: 0, progress: { current: 3, target: 5 } },
+        { id: 'artisan_strike', nameKey: 'equipEffect.artisanStrike.name', triggered: 0, progress: { current: 4, target } },
+      ]);
+    },
+  );
 
   it('未知效果 ID 會被忽略', () => {
     const state = createGearEffectState();

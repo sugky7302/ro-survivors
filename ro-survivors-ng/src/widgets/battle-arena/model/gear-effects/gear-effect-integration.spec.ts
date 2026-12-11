@@ -150,7 +150,7 @@ describe('裝備效果版 2', () => {
     expect(skill.cooldownMs).toBe(rules === 2 ? 800 : 1000);
     simulator.hurtPlayer(20, undefined, false);
     expect(skill.cooldownMs).toBe(rules === 2 ? 800 : 1000);
-    expect(simulator.gearEffectState.cooldowns['afterimage_step']).toBe(rules === 2 ? 4000 : undefined);
+    expect(simulator.gearEffectState.cooldowns['afterimage_step']).toBe(rules === 2 ? 3000 : undefined);
   });
 
   it('決意續玩後累計滿五秒，僅減少下一次實際扣血', () => {
@@ -244,16 +244,19 @@ describe('裝備效果版 2', () => {
     const center = simulator.spawnTestMonster({
       defId: 'poring', x: 1300, y: 1200, hp: 1000, statuses: { freezeMs: 1000 },
     })!;
-    const near = simulator.spawnTestMonster({ defId: 'poring', x: 1370, y: 1200, hp: 5000 })!;
+    const near = simulator.spawnTestMonster({ defId: 'poring', x: 1390, y: 1200, hp: 5000 })!;
+    // 將命中邊緣放在舊半徑與新半徑之間。
+    const neighbor = simulator.monstersById.get(near)!;
+    neighbor.x = 1390 + neighbor.radius;
     const far = simulator.spawnTestMonster({ defId: 'poring', x: 1500, y: 1200, hp: 5000 })!;
     simulator.killMonster(simulator.monstersById.get(center)!);
     expect(simulator.monstersById.get(near)!.hp).toBeLessThan(5000);
     expect(simulator.monstersById.get(far)!.hp).toBe(5000);
     expect(simulator.gearEffectState.cooldowns['frost_coffin']).toBe(3000);
-    expect(simulator.drainEvents()).toContainEqual(expect.objectContaining({ type: 'fx', fx: 'fx_frost_nova', radius: 80 }));
+    expect(simulator.drainEvents()).toContainEqual(expect.objectContaining({ type: 'fx', fx: 'fx_frost_nova', radius: 100 }));
   });
 
-  it('匠擊只計七次自然普攻，密集怪群的濺射不增加暴擊觸發次數', () => {
+  it('匠擊只計九次自然普攻，密集怪群的濺射不增加暴擊觸發次數', () => {
     const { simulator } = startRules(['artisan_strike', 'spark']);
     simulator.addOrRefreshBuff('crit', 1, 10000);
     for (let index = 0; index < 10; index++) {
@@ -261,10 +264,10 @@ describe('裝備效果版 2', () => {
         defId: 'poring', x: 1260, y: 1180 + index * 5, hp: 10000, statuses: { stunMs: 10000 },
       });
     }
-    for (let count = 1; count <= 7; count++) {
+    for (let count = 1; count <= 9; count++) {
       simulator.skills[0]!.cooldownMs = 0;
       wait(simulator, 16);
-      expect(simulator.gearEffectState.counters['artisan_strike']).toBe(count % 7);
+      expect(simulator.gearEffectState.counters['artisan_strike']).toBe(count % 9);
       expect(simulator.gearEffectState.totals['spark']).toBe(count);
     }
     expect(simulator.gearEffectState.totals['artisan_strike']).toBe(1);
@@ -279,7 +282,7 @@ describe('裝備效果版 2', () => {
       inventory: [{ ...weapon!, itemId: 1702 }],
     }) };
     simulator.init(rangedConfig);
-    simulator.gearEffectState.counters['artisan_strike'] = 6;
+    simulator.gearEffectState.counters['artisan_strike'] = 8;
     const target = simulator.spawnTestMonster({ defId: 'poring', x: 1440, y: 1200, hp: 5000 })!;
     simulator.spawnTestMonster({ defId: 'poring', x: 1460, y: 1240, hp: 5000 });
     simulator.skills[0]!.cooldownMs = 0;
@@ -312,7 +315,7 @@ describe('裝備效果版 2', () => {
     const resumed = new DefaultBattleSimulator();
     resumed.fromSnapshot(saved, { ...settings, gearEffectRules: 1 });
     resumed.collectPickup(gem(6));
-    expect(resumed.exp).toBe(80);
+    expect(resumed.exp).toBe(69);
     expect(resumed.gearEffectState.counters['hoard']).toBe(0);
     expect(resumed.gearEffectState.totals['hoard']).toBe(1);
   });

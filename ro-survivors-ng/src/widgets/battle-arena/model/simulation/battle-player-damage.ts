@@ -135,7 +135,7 @@ export function hurtPlayer(
   const dodged = res.dodged || (rules === 2 && gearDodged);
   if (rules === 2 && gearDodged) countGearTrigger(this.gearEffectState, 'gale_afterimage');
   if (gearDodged || (rules === 2 && res.dodged && !res.consumedKaupe)) {
-    const cut = afterimageStepCooldownCut(this.gearEffectState, this.gearEffectIds);
+    const cut = afterimageStepCooldownCut(this.gearEffectState, this.gearEffectIds, rules);
     if (cut > 0) {
       for (const slot of this.skills) slot.cooldownMs = Math.max(0, slot.cooldownMs * (1 - cut));
     }

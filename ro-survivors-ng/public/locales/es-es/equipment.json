@@ -3605,23 +3605,23 @@
     },
     "frostCoffin": {
       "name": "Ataúd de escarcha",
-      "desc": "Los monstruos congelados explotan al morir e infligen un 8% de su HP máximo como daño de agua en un radio de 80. La explosión de un jefe se limita a 3× tu ataque. Tiempo de reutilización: 3 segundos."
+      "desc": "Los monstruos congelados explotan al morir e infligen un 8% de su HP máximo como daño de agua en un radio de 100. La explosión de un jefe se limita a 3× tu ataque. Tiempo de reutilización: 3 segundos."
     },
     "artisanStrike": {
       "name": "Golpe artesano",
-      "desc": "Cada 7.º ataque básico se convierte en golpe de área (+25% de radio)."
+      "desc": "Cada 9.º ataque básico se convierte en golpe de área (+25% de radio)."
     },
     "hoard": {
       "name": "Acumulación",
-      "desc": "Cada 5 gemas: la siguiente gema vale ×3."
+      "desc": "Cada 5 gemas: la siguiente gema vale ×1,9."
     },
     "afterimageStep": {
       "name": "Paso de imagen",
-      "desc": "Una evasión exitosa reduce el enfriamiento actual un 20% (4 s de enfriamiento)."
+      "desc": "Una evasión exitosa reduce el enfriamiento actual un 20% (3 s de enfriamiento)."
     },
     "silentWatch": {
       "name": "Guardia silenciosa",
-      "desc": "Estar quieto 2 s otorga un escudo del 10% del HP máximo."
+      "desc": "Estar quieto 2 s otorga un escudo del 2,5% del HP máximo."
     }
   }
 }

@@ -8,6 +8,7 @@ import {
   bloodDebtMultiplier,
   coinMagnetExtraZeny,
   frostCoffinDamage,
+  frostCoffinRadius,
   galeDodgeChance,
   hoardGemMultiplier,
   hunterInstinctLootBonus,
@@ -109,7 +110,12 @@ describe('遺物改變玩法效果', () => {
     expect(frostCoffinDamage(state, ALL, 1_000_000, 100, true, 2)).toBe(300);
   });
 
-  it('匠擊：每第 7 次普攻改為範圍打擊', () => {
+  it('霜棺碰撞半徑依當局版號決定', () => {
+    expect(frostCoffinRadius(1)).toBe(80);
+    expect(frostCoffinRadius(2)).toBe(100);
+  });
+
+  it('版 1 匠擊每第 7 次普攻改為範圍打擊', () => {
     const state = createGearEffectState();
     for (let i = 1; i <= 6; i++) expect(artisanStrike(state, ALL)).toBeUndefined();
     expect(artisanStrike(state, ALL)?.radiusFactor).toBeCloseTo(1.25);
@@ -123,22 +129,29 @@ describe('遺物改變玩法效果', () => {
     expect(hoardGemMultiplier(state, ALL)).toBe(1);
   });
 
-  it('殘影步：閃避成功縮短冷卻 20%，4 秒內不再觸發', () => {
-    const state = createGearEffectState();
-    expect(afterimageStepCooldownCut(state, ALL)).toBeCloseTo(0.2);
-    expect(afterimageStepCooldownCut(state, ALL)).toBe(0);
-    tickGearEffectState(state, 4000, 0);
-    expect(afterimageStepCooldownCut(state, ALL)).toBeCloseTo(0.2);
-  });
+  it.each([{ rules: 1, cooldown: 4000 }, { rules: 2, cooldown: 3000 }] as const)(
+    '版 $rules 殘影步縮短冷卻 20%，並等待 $cooldown 毫秒',
+    ({ rules, cooldown }) => {
+      const state = createGearEffectState();
+      expect(afterimageStepCooldownCut(state, ALL, rules)).toBeCloseTo(0.2);
+      tickGearEffectState(state, cooldown - 1, 0);
+      expect(afterimageStepCooldownCut(state, ALL, rules)).toBe(0);
+      tickGearEffectState(state, 1, 0);
+      expect(afterimageStepCooldownCut(state, ALL, rules)).toBeCloseTo(0.2);
+    },
+  );
 
-  it('靜默守望：靜止 2 秒給 10% 最大生命護盾，離開靜止後可再次觸發', () => {
-    const state = createGearEffectState();
-    expect(silentWatchShield(state, ALL, 1500, 1000)).toBe(0);
-    expect(silentWatchShield(state, ALL, 2000, 1000)).toBeCloseTo(100);
-    expect(silentWatchShield(state, ALL, 3000, 1000)).toBe(0);
-    tickGearEffectState(state, 16, 0);
-    expect(silentWatchShield(state, ALL, 2100, 1000)).toBeCloseTo(100);
-  });
+  it.each([{ rules: 1, shield: 100 }, { rules: 2, shield: 25 }] as const)(
+    '版 $rules 靜默守望靜止 2 秒給予 $shield 護盾，離開靜止後可再次觸發',
+    ({ rules, shield }) => {
+      const state = createGearEffectState();
+      expect(silentWatchShield(state, ALL, 1500, 1000, rules)).toBe(0);
+      expect(silentWatchShield(state, ALL, 2000, 1000, rules)).toBeCloseTo(shield);
+      expect(silentWatchShield(state, ALL, 3000, 1000, rules)).toBe(0);
+      tickGearEffectState(state, 16, 0);
+      expect(silentWatchShield(state, ALL, 2100, 1000, rules)).toBeCloseTo(shield);
+    },
+  );
 });
 
 describe('沒有裝備效果時', () => {

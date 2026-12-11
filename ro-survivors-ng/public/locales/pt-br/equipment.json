@@ -3605,23 +3605,23 @@
     },
     "frostCoffin": {
       "name": "Caixão de gelo",
-      "desc": "Monstros congelados explodem ao morrer, causando 8% do HP máximo como dano de água em um raio de 80. A explosão de um chefe tem limite de 3× seu ataque. Recarga: 3 segundos."
+      "desc": "Monstros congelados explodem ao morrer, causando 8% do HP máximo como dano de água em um raio de 100. A explosão de um chefe tem limite de 3× seu ataque. Recarga: 3 segundos."
     },
     "artisanStrike": {
       "name": "Golpe artesão",
-      "desc": "Cada 7.º ataque básico vira golpe em área (+25% de raio)."
+      "desc": "Cada 9.º ataque básico vira golpe em área (+25% de raio)."
     },
     "hoard": {
       "name": "Acúmulo",
-      "desc": "A cada 5 gemas: a próxima gema vale ×3."
+      "desc": "A cada 5 gemas: a próxima gema vale ×1,9."
     },
     "afterimageStep": {
       "name": "Passo de imagem",
-      "desc": "Uma esquiva bem-sucedida reduz o recarga atual em 20% (4 s de recarga)."
+      "desc": "Uma esquiva bem-sucedida reduz o recarga atual em 20% (3 s de recarga)."
     },
     "silentWatch": {
       "name": "Vigia silencioso",
-      "desc": "Ficar parado por 2 s concede um escudo de 10% do HP máximo."
+      "desc": "Ficar parado por 2 s concede um escudo de 2,5% do HP máximo."
     }
   }
 }

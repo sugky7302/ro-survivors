@@ -88,7 +88,9 @@ export function step(this: BattleStep, dtMs: number, input: BattleInput): Battle
   if (this.gearEffectRules === 2 && this.gearEffectIds.includes('resolve')) {
     advanceResolve(this.gearEffectState, clampedDtMs);
   }
-  const watchShield = silentWatchShield(this.gearEffectState, this.gearEffectIds, this.stillTimeSec * 1000, this.stats.maxHp);
+  const watchShield = silentWatchShield(
+    this.gearEffectState, this.gearEffectIds, this.stillTimeSec * 1000, this.stats.maxHp, this.gearEffectRules || 1,
+  );
   if (watchShield > 0) {
     this.shield = Math.max(this.shield, watchShield);
     this.events.push({ type: 'fx', x: this.playerX, y: this.playerY, radius: 40, fx: 'fx_blessing', durationMs: 320 });

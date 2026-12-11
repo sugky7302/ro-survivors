@@ -1033,7 +1033,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       mvpEnrageAtMs: state.wave.mvpEnrageAtMs,
       lootUntilMs: state.wave.lootUntilMs,
       bosses: buildHudBosses(state.wave.activeBossIds, state.monsters),
-      gearEffects: buildGearEffectBadges(state.gearEffectIds ?? [], state.gearEffectState),
+      gearEffects: buildGearEffectBadges(state.gearEffectIds ?? [], state.gearEffectState, state.gearEffectRules),
       playerStatuses: buildPlayerStatusHud(
         player, (key, args) => this.label(key, args), state.soulCharge, state.soulChargeAgeMs,
       ),
