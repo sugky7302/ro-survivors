@@ -1,3 +1,4 @@
+import { lookupSecondJobCast } from './casts/registry';
 import { SECOND_JOB_SKILLS, type ActiveSkillSpec, type SkillHitFlags } from '@entities/skill';
 import type { RuntimeSkillSlot, SkillExecutionHost, SkillGroundCast } from './skill-execution-host';
 import { skillCastVolume, skillHitVolume } from '../battle-skill-audio';
@@ -8,7 +9,7 @@ export function executeSecondJobSkill(
   rawDamage: number, hitFlags: SkillHitFlags, radius: number, durationFactor: number,
   groundCast?: SkillGroundCast,
 ): boolean {
-  if (slot.id === SECOND_JOB_SKILLS.endowQuake.skill.id) {
+  if (lookupSecondJobCast(slot.id) === 'endowQuake') {
     const data = SECOND_JOB_SKILLS.endowQuake;
     host.applyBuff(data.skill.id, data.weaponBonus, (spec.duration ?? 0) * durationFactor * 1000);
     host.emitSkillCast(slot.id, host.facingX, host.facingY, true);

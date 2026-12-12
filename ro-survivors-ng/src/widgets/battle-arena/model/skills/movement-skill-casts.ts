@@ -1,7 +1,6 @@
 import { skillCastVolume } from '../battle-skill-audio';
 import { applyDeityStatusInRadius, fireDeityLine, startStampede } from './skill-deity-effects';
-import { compareTargetPriority } from '../combat/target-priority';
-import { type SkillExecutionHost, type SkillTargetRef } from './skill-execution-host';
+import { findStrongestTarget } from './casts/shared/strongest-target';
 import { getEffectVal, mergeSkillHitFlags } from './skill-modifiers';
 import type { DedicatedSkillCast } from './dedicated-skill-cast';
 
@@ -121,15 +120,6 @@ export const movementSkillCasts = {
     if (!started) return false;
     host.applyBuff('immune', 1, 1500);
     host.emitSfx('ef_hiding', skillCastVolume('ef_hiding', 0.45));
-    return true;
-  },
-
-  sprint: ({ spec, eff, host, durMs }) => {
-    if (!host.findNearestEnemy(450)) return false;
-    const spd = getEffectVal(spec, 'speed', eff.effectRank, 0.35);
-    host.applyBuff('speed', spd, durMs(5));
-    host.emitFx(host.playerX, host.playerY, 55, 'str_dust', 500);
-    host.emitSfx('ef_incagility', skillCastVolume('ef_incagility', 0.45));
     return true;
   },
 
@@ -253,29 +243,4 @@ export const movementSkillCasts = {
     host.emitSfx('ef_steal', skillCastVolume('ef_steal'));
     return true;
   },
-
-  new_moon_kick: ({ spec, eff, rawDamage, hitFlags, host }) => {
-    const target = findStrongestTarget(host, 320);
-    if (!target) return false;
-    host.emitSfx('hit_fist4', skillCastVolume('hit_fist4', 0.6));
-    host.dealDirectDamage({
-      targetId: target.id,
-      rawDamage: 34 * eff.dmgFactor,
-      skillId: spec.id,
-      isBasic: false,
-      element: 'neutral',
-      hitFlags: mergeSkillHitFlags(hitFlags, { stun: 1, knock: 120 }),
-      fromX: host.playerX,
-      fromY: host.playerY,
-    });
-    host.emitFx(target.x, target.y, 65, 'fx_new_moon_kick', 350);
-    return true;
-  },
 } satisfies Readonly<Record<string, DedicatedSkillCast>>;
-
-/** 在有效攻擊範圍內依優先層級鎖定。同層先選目前生命值較高者。 */
-function findStrongestTarget(host: SkillExecutionHost, reach: number): SkillTargetRef | undefined {
-  return host.findEnemiesInRadius(host.playerX, host.playerY, reach)
-    .filter((enemy) => !enemy.dead && Math.hypot(enemy.x - host.playerX, enemy.y - host.playerY) <= reach)
-    .sort((a, b) => compareTargetPriority(a, b) || b.hp - a.hp)[0];
-}

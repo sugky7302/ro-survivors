@@ -216,29 +216,4 @@ export const supportSkillCasts = {
     host.emitSfx('ef_angelus', skillCastVolume('ef_angelus', 0.4));
     return true;
   },
-
-  kaizel: ({ host, durMs }) => {
-    if (!host.findNearestEnemy(400)) return false;
-    host.applyBuff('kaizel', 1, durMs(30));
-    host.emitFx(host.playerX, host.playerY, 64, 'fx_kaizel', 700);
-    host.emitSfx('ef_angelus', skillCastVolume('ef_angelus', 0.4));
-    return true;
-  },
-
-  kaahi: ({ host, durMs }) => {
-    if (host.findEnemiesInRadius(host.playerX, host.playerY, 300).length === 0) return false;
-    host.applyBuff('kaahi', 1, durMs(15));
-    host.emitFx(host.playerX, host.playerY, 64, 'fx_kaahi', 600);
-    host.emitSfx('heal', skillCastVolume('heal', 0.4));
-    return true;
-  },
-
-  kaupe: ({ host, ie, durMs }) => {
-    if (host.findEnemiesInRadius(host.playerX, host.playerY, 220).length === 0) return false;
-    const charges = 3 + Math.round(ie('kaupeCharges'));
-    host.applyBuff('kaupe', 1, durMs(20), charges);
-    host.emitFx(host.playerX, host.playerY, 64, 'fx_kaupe', 700);
-    host.emitSfx('ef_hiding', skillCastVolume('ef_hiding', 0.4));
-    return true;
-  },
 } satisfies Readonly<Record<string, DedicatedSkillCast>>;

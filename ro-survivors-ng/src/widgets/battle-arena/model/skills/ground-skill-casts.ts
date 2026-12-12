@@ -341,42 +341,6 @@ export const groundSkillCasts = {
     return true;
   },
 
-  warmth_sun: ({ spec, eff, hitFlags, host, durMs }) => {
-    if (!host.findNearestEnemy(300)) return false;
-    const radius = 95 * host.stats.areaMult * eff.areaFactor;
-    host.spawnZone({
-      skillId: spec.id,
-      kind: 'orbit',
-      x: host.playerX,
-      y: host.playerY,
-      radius,
-      ttlMs: durMs(8),
-      tickMs: 500,
-      firstTickMs: 500,
-      rawDamagePerTick: 14 * eff.dmgFactor,
-      element: 'fire',
-      fx: 'fx_warmth_sun',
-      hitFlags: mergeSkillHitFlags(hitFlags, { knock: 90 }),
-      orbitAngle: 0,
-      orbitRadius: 0,
-      orbitSpeed: 0,
-    });
-    host.emitSfx('ef_firewall', skillCastVolume('ef_firewall', 0.4));
-    return true;
-  },
-
-  union: ({ host, ie, durMs }) => {
-    if (!host.findNearestEnemy(400)) return false;
-    const dur = durMs(15);
-    if (host.consumeSelfHp) host.consumeSelfHp(Math.round(host.playerHp * 0.1));
-    host.applyBuff('damage', 0.2 + ie('unionPower'), dur);
-    host.applyBuff('haste', 20, dur);
-    host.applyBuff('speed', 0.15, dur);
-    host.emitFx(host.playerX, host.playerY, 64, 'fx_union', 700);
-    host.emitSfx('ef_angelus', skillCastVolume('ef_angelus'));
-    return true;
-  },
-
   signum_crucis: ({ spec, eff, rawDamage, hitFlags, host, ie, durMs, groundDurFactor, deityRank, areaX, areaY }) => {
     const radius = scaledSkillArea(spec.radius ?? 140, host, eff.areaFactor);
     const dur = Math.round(durMs(spec.duration ?? 6) * groundDurFactor);

@@ -1,3 +1,4 @@
+import { lookupCast } from './casts/registry';
 import { type ActiveSkillSpec, type SkillHitFlags } from '@entities/skill';
 import { queryTalentExt } from '../player/player-init';
 import { type SkillExecutionHost, type SkillGroundCast } from './skill-execution-host';
@@ -38,6 +39,7 @@ export function executeDedicatedSkill(
   const deityRank = host.deityRank?.(spec.id) ?? 0;
   const areaX = groundCast?.area.x ?? host.playerX;
   const areaY = groundCast?.area.y ?? host.playerY;
-  const cast = Object.hasOwn(dedicatedCasts, spec.id) ? dedicatedCasts[spec.id] : undefined;
+  const cast = lookupCast(spec.id)?.cast ??
+    (Object.hasOwn(dedicatedCasts, spec.id) ? dedicatedCasts[spec.id] : undefined);
   return cast?.({ spec, eff, rawDamage, hitFlags, host, rank, groundCast, ie, durMs, groundDurFactor, deityRank, areaX, areaY }) ?? null;
 }

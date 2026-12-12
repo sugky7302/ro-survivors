@@ -1,3 +1,4 @@
+import { lookupCast, lookupSecondJobCast } from './casts/registry';
 import { getSkillProgram } from '@entities/skill';
 import { executeSkillAtoms } from './skill-atom-executor';
 import { elementBoltTargetDelay, findBoltFallback, findNearestBoltReplacement } from './skill-bolt-targets';
@@ -6,7 +7,6 @@ import {
   SKILL_REGISTRY,
   deityScale,
   MAGE_DEITY,
-  isSecondJobSkill,
   skillBurstCount,
   skillLevelValue,
   skillPrimaryCount,
@@ -102,8 +102,6 @@ function withForgeSkillEvents(
 const DELAYED_MULTI_SKILLS: Readonly<Partial<Record<string, number>>> = {
   holy_light: HOLY_LIGHT_IMPACT_MS,
   earth_spike: 200,
-  falling_star: 400,
-  esma: 250,
 };
 
 /** 按本局程式版本釋放技能。未遷移的技能沿用既有執行路徑。 */
@@ -115,7 +113,9 @@ export function executeActiveSkill(
   groundCast?: SkillGroundCast,
 ): boolean {
   const spec = ACTIVE_SKILL_SPECS[slot.id];
-  if (!spec || spec.id === 'counter_kick') return false;
+  if (!spec) return false;
+  const handler = lookupCast(spec.id);
+  if (handler?.onPlayerHit) return false;
 
   const reg = SKILL_REGISTRY[slot.id];
   if (reg?.lowHpThreshold && host.playerHp > host.playerMaxHp * reg.lowHpThreshold) {
@@ -141,7 +141,7 @@ export function executeActiveSkill(
   const rawDamage = baseDmg * eff.dmgFactor;
   const hitFlags = mergeSkillHitFlags(spec.hit, host.derived.skillHitMods[spec.id]);
 
-  if (isSecondJobSkill(spec.id)) {
+  if (lookupSecondJobCast(spec.id)) {
     if (!host.secondJobSkillRules) return false;
     const radius = scaledSkillArea(spec.radius ?? 0, host, eff.areaFactor);
     return executeSecondJobSkill(spec, host, slot, rawDamage, hitFlags, radius, eff.durationFactor, groundCast);
@@ -299,8 +299,8 @@ export function executeActiveSkill(
         for (const target of targets) {
           host.emitFx(host.playerX, host.playerY, 0, 'fx_frost_diver_trail', FROST_DIVER_FLIGHT_MS, target);
         }
-      } else if (spec.id === 'tracking') {
-        host.emitFx(host.playerX, host.playerY, 0, 'fx_tracking_cast', 450);
+      } else {
+        handler?.onLaunch?.(host);
       }
 
       /** 依近戰或投射物的規則執行同一組直接命中。 */
@@ -412,8 +412,8 @@ export function executeActiveSkill(
       } else if (spec.id === 'poison_bomb' || spec.id === 'fire_arrow') {
         firstHitMs = Math.round((spec.burstGap ?? 0) * 1000);
       }
-      if (['poison_bomb', 'ground_drift', 'cart_revolution', 'fire_arrow'].includes(spec.id)) {
-        const visualMs = spec.id === 'ground_drift' ? Math.max(200, firstHitMs) : firstHitMs;
+      if (handler?.areaVisualMs || ['poison_bomb', 'cart_revolution', 'fire_arrow'].includes(spec.id)) {
+        const visualMs = handler?.areaVisualMs?.(firstHitMs) ?? firstHitMs;
         host.emitFx(host.playerX, host.playerY, waveBaseRadius, `fx_${spec.id}_cast`, visualMs, { x: centerX, y: centerY });
       }
       if (zenyRain) {
@@ -685,7 +685,7 @@ export function executeActiveSkill(
       const originalBoltRules = isElementBolt && host.deadTargetMultiHitRules;
       const tracked = originalBoltRules ? pool.map((target) => host.trackEnemy?.(target.id)) : [];
       const holyLight = spec.id === 'holy_light';
-      const delayMs = DELAYED_MULTI_SKILLS[spec.id];
+      const delayMs = handler?.flightMs ?? DELAYED_MULTI_SKILLS[spec.id];
       const flightMs = isElementBolt ? ELEMENT_BOLT_FLIGHT_MS
         : spec.id === 'soul_strike' ? SOUL_STRIKE_FLIGHT_MS : delayMs ?? 0;
       // 原作 kt 以每個已選目標的段序號安排出手。神聖之光保留既有目標排程。
@@ -753,7 +753,7 @@ export function executeActiveSkill(
           }
           if (flightMs > 0) {
             const launchFx = lightningBolt ? 'fx_lightning_cloud'
-              : holyLight || spec.id === 'falling_star' || spec.id === 'esma' ? `fx_${spec.id}_cast` : `fx_${spec.id}`;
+              : holyLight || handler?.flightMs ? `fx_${spec.id}_cast` : `fx_${spec.id}`;
             host.emitFx(aim.x, aim.y, holyLight ? (spec.splash ?? 80) : 40, launchFx, flightMs);
           }
 
@@ -792,7 +792,7 @@ export function executeActiveSkill(
                 visited: new Set([hit.id]),
               });
             }
-            if (flightMs === 0 || holyLight || spec.id === 'falling_star') host.emitFx(hit.x, hit.y, 40, `fx_${spec.id}`, 300);
+            if (flightMs === 0 || holyLight || handler?.impactFx) host.emitFx(hit.x, hit.y, 40, `fx_${spec.id}`, 300);
             if (spec.id === 'holy_light' && deityRank > 0) {
               scheduleJudex(host, {
                 x: hit.x, y: hit.y, radius: (spec.splash ?? 80) * host.stats.areaMult * eff.areaFactor,

@@ -1,3 +1,4 @@
+import { lookupCast } from './casts/registry';
 import { BASIC_ATTACK_CAP_MS, rollOverflow } from '@entities/character';
 import {
   ACTIVE_SKILL_SPECS,
@@ -5,7 +6,6 @@ import {
   SkillTag,
   SkillType,
   type ActiveSkillSpec,
-  type SkillHitFlags,
 } from '@entities/skill';
 import { DOUBLE_CAST_ECHO_DELAY_SEC, castTimeSeconds } from '../battle-constants';
 import { skillCastVolume } from '../battle-skill-audio';
@@ -40,32 +40,10 @@ export { executeActiveSkill } from './active-skill-casts';
 
 /** 原作 nk.onPlayerHit：回擊攻擊者，再打擊玩家周圍的其他敵人。 */
 export function counterPlayerHit(slot: RuntimeSkillSlot, attacker: SkillTargetRef, host: SkillExecutionHost): void {
-  if (slot.id !== 'counter_kick' || slot.cooldownMs > 0) return;
+  const counter = lookupCast(slot.id)?.onPlayerHit;
+  if (!counter || slot.cooldownMs > 0) return;
   const spec = ACTIVE_SKILL_SPECS[slot.id]!;
-  const eff = computeEffectiveSkillMod(slot, spec, host.stats, host.derived, host.easyMode);
-  const radius = (spec.radius ?? 90) * host.stats.areaMult * eff.areaFactor;
-  const rawDamage = spec.dmgBase * eff.dmgFactor;
-  startSkillCooldown(slot, spec, host);
-  host.emitSkillCast(spec.id, host.facingX, host.facingY, true);
-  host.emitFx(host.playerX, host.playerY, radius, 'fx_counter_kick', 450);
-  if (spec.sound) host.emitSfx(spec.sound, skillCastVolume(spec.sound));
-
-  const hit = (target: SkillTargetRef, damage: number, hitFlags: SkillHitFlags): void => {
-    host.dealDirectDamage({
-      targetId: target.id,
-      rawDamage: damage,
-      skillId: spec.id,
-      isBasic: false,
-      element: spec.element,
-      hitFlags,
-      fromX: host.playerX,
-      fromY: host.playerY,
-    });
-  };
-  hit(attacker, rawDamage * 1.5, { knock: 260, ...spec.hit });
-  for (const enemy of host.findEnemiesInRadius(host.playerX, host.playerY, radius)) {
-    if (enemy.id !== attacker.id) hit(enemy, rawDamage, { knock: 180 });
-  }
+  counter(slot, spec, attacker, host, () => startSkillCooldown(slot, spec, host));
 }
 
 /**
@@ -79,7 +57,7 @@ export function tickSkillSlot(
 ): void {
   const spec = ACTIVE_SKILL_SPECS[slot.id];
   if (!spec) return;
-  if (spec.id === 'counter_kick') {
+  if (lookupCast(spec.id)?.onPlayerHit) {
     slot.cooldownMs = Math.max(0, slot.cooldownMs - dtMs);
     return;
   }
