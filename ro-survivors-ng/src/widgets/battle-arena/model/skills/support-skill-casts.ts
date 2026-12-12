@@ -181,15 +181,4 @@ export const supportSkillCasts = {
     host.emitSfx('ef_rageburst', skillCastVolume('ef_rageburst'));
     return true;
   },
-
-  chemical_protection: ({ host, ie, durMs }) => {
-    if (host.findEnemiesInRadius(host.playerX, host.playerY, 300).length === 0) return false;
-    const dur = durMs(15);
-    host.applyBuff('reduction', 0.12 + ie('cpPower'), dur);
-    host.applyBuff('armor', 1, dur);
-    host.applyBuff('cp', 1, dur);
-    host.emitFx(host.playerX, host.playerY, 64, 'fx_chemical_protection', 600);
-    host.emitSfx('ef_angelus', skillCastVolume('ef_angelus', 0.4));
-    return true;
-  },
 } satisfies Readonly<Record<string, DedicatedSkillCast>>;

@@ -1,71 +1,9 @@
 import { skillCastVolume } from '../battle-skill-audio';
-import { applyDeityStatusInRadius } from './skill-deity-effects';
-import { getEffectVal, mergeSkillHitFlags } from './skill-modifiers';
+import { mergeSkillHitFlags } from './skill-modifiers';
 import type { DedicatedSkillCast } from './dedicated-skill-cast';
 
 /** 依技能識別碼執行專用施放。呼叫端已完成施放條件檢查。 */
 export const merchantSkillCasts = {
-  crazy_uproar: ({ eff, host, durMs, deityRank }) => {
-    if (!host.findNearestEnemy(450)) return false;
-    if (deityRank > 0) {
-      // @3012218：三次基礎充能與一次神祇充能，命中增傷隨階級成長。
-      host.applyBuff('marketCry', 0.15 + 0.03 * (deityRank - 1), Number.MAX_SAFE_INTEGER, 4 + eff.countBonus);
-    } else {
-      host.applyBuff('damage', 0.18 + eff.effectRank * 0.03, durMs(12));
-    }
-    host.emitFx(host.playerX, host.playerY, 75, 'str_loud', 600);
-    host.emitSfx('mc_loud', skillCastVolume('mc_loud'));
-    return true;
-  },
-
-  enlarge_weight: ({ spec, eff, rawDamage, hitFlags, host, rank, durMs, deityRank }) => {
-    host.emitSfx('ef_magnumbreak', skillCastVolume('ef_magnumbreak'), 2);
-    host.emitSfx('ef_beginspell', skillCastVolume('ef_beginspell', 0.4));
-    host.emitFx(host.playerX, host.playerY, 190, 'fx_armored_cart', 650);
-    if (deityRank > 0) {
-      // @3013490：架勢持續 4 秒，基礎治療 20%，神祇額外治療 bk(rank)。
-      const duration = durMs(4);
-      host.applyBuff('brace', 0.8, duration);
-      host.applyBuff('slow', 0.25, duration);
-      host.applyBuff('armoredCart', 1, duration);
-      host.healPlayer(host.playerMaxHp * (0.35 + 0.02 * (deityRank - 1)));
-      applyDeityStatusInRadius(host, host.playerX, host.playerY, 190, spec.id, { knock: 420 });
-      return true;
-    }
-    host.applyBuff('brace', 0.4, durMs(8));
-    for (const e of host.findEnemiesInRadius(host.playerX, host.playerY, 160)) {
-      host.dealDirectDamage({
-        targetId: e.id,
-        rawDamage: 8 * eff.dmgFactor,
-        skillId: spec.id,
-        isBasic: false,
-        element: 'neutral',
-        hitFlags: mergeSkillHitFlags(hitFlags, { knock: 260 }),
-        fromX: host.playerX,
-        fromY: host.playerY,
-      });
-    }
-    return true;
-  },
-
-  vending: ({ spec, eff, hitFlags, host, rank, ie, durMs, deityRank }) => {
-    if (!host.startVending) return false;
-    const blastRadius = 241.5 * (1 + 0.08 * (rank - 1)) * host.stats.areaMult * eff.areaFactor;
-    const deity = deityRank > 0;
-    const lureRadius = blastRadius * (deity ? 1.5 : 1);
-    if (host.findEnemiesInRadius(host.playerX, host.playerY, lureRadius).length === 0) return false;
-    const duration = durMs(getEffectVal(spec, 'secs', eff.effectRank, 3.5));
-    host.startVending({
-      x: host.playerX, y: host.playerY, deity, blastRadius, lureRadius, durationMs: duration,
-      targetCount: Math.round(getEffectVal(spec, 'lure', eff.effectRank, 40)),
-      damage: 115 * (1 + 0.2 * (rank - 1)) * eff.dmgFactor * (1 + 0.04 * duration / 1000),
-      hitFlags, marked: ie('greatMerchant') > 0,
-      doubleChance: ie('vendDouble') > 0 ? host.stats.doubleChance : 0,
-    });
-    host.emitSfx('ef_coin2', skillCastVolume('ef_coin2'), 2);
-    return true;
-  },
-
   steal_coin: ({ spec, eff, rawDamage, hitFlags, host, ie }) => {
     const target = host.findNearestEnemy(95 * host.stats.reachMult * eff.reachFactor);
     if (!target) return false;
@@ -82,28 +20,6 @@ export const merchantSkillCasts = {
     const zenyGain = Math.max(1, Math.round(4 * (1 + ie('coinZeny')) * host.stats.zenyMult));
     host.grantZeny?.(zenyGain);
     host.emitSfx('ef_steal', skillCastVolume('ef_steal', 0.45));
-    return true;
-  },
-
-  greed: ({ spec, eff, rawDamage, hitFlags, host, ie }) => {
-    const radius = (spec.radius ?? 150) * host.stats.areaMult * eff.areaFactor;
-    const targets = host.findEnemiesInRadius(host.playerX, host.playerY, radius);
-    host.applyBuff('pickup', 600, 600);
-    for (const t of targets) {
-      host.dealDirectDamage({
-        targetId: t.id,
-        rawDamage,
-        skillId: spec.id,
-        isBasic: false,
-        element: 'neutral',
-        hitFlags: mergeSkillHitFlags(hitFlags, { knock: 60 }),
-        fromX: host.playerX,
-        fromY: host.playerY,
-      });
-      host.grantZeny?.(Math.max(1, Math.round((1 + ie('greedZeny')) * host.stats.zenyMult)));
-    }
-    host.emitFx(host.playerX, host.playerY, radius, 'fx_greed', 450);
-    host.emitSfx('ef_coin', skillCastVolume('ef_coin', 0.45));
     return true;
   },
 
@@ -125,124 +41,6 @@ export const merchantSkillCasts = {
       hitFlags: mergeSkillHitFlags(hitFlags, { slow: 0.6, mark: 0.1, markTime: 1 }),
     });
     host.emitSfx('water_spray', skillCastVolume('water_spray', 0.4));
-    return true;
-  },
-
-  weapon_perfection: ({ host, ie, durMs }) => {
-    if (!host.findNearestEnemy(450)) return false;
-    const dur = durMs(14);
-    host.applyBuff('damage', 0.12, dur);
-    host.applyBuff('wp', 1, dur);
-    const wpHaste = ie('wpHaste');
-    if (wpHaste > 0) host.applyBuff('haste', wpHaste, dur);
-    host.emitFx(host.playerX, host.playerY, 64, 'fx_weapon_perfection', 600);
-    host.emitSfx('bs_refinesuccess', skillCastVolume('bs_refinesuccess'));
-    return true;
-  },
-
-  demonstration: ({ spec, eff, hitFlags, host, durMs }) => {
-    const target = host.findNearestEnemy(340);
-    if (!target) return false;
-    const radius = 95 * host.stats.areaMult * eff.areaFactor;
-    host.emitSfx('nj_throw', skillCastVolume('nj_throw', 0.4));
-    host.scheduleAction(450, () => {
-      host.emitSfx('ef_firewall', skillCastVolume('ef_firewall'));
-      host.spawnZone({
-        skillId: spec.id,
-        kind: 'ground',
-        x: target.x,
-        y: target.y,
-        radius,
-        ttlMs: durMs(6),
-        tickMs: 500,
-        firstTickMs: 500,
-        rawDamagePerTick: 10 * eff.dmgFactor,
-        element: 'fire',
-        fx: 'fx_demonstration',
-        hitFlags,
-      });
-    });
-    return true;
-  },
-
-  call_homunculus: ({ spec, eff, hitFlags, host, ie, durMs }) => {
-    if (!host.findNearestEnemy(400)) return false;
-    const count = 1 + Math.max(0, eff.countBonus);
-    const tickMs = Math.max(200, Math.round(1000 / (1 + ie('homunHaste'))));
-    for (let i = 0; i < count; i++) {
-      host.spawnZone({
-        skillId: spec.id,
-        kind: 'orbit',
-        x: host.playerX - 40 - i * 30,
-        y: host.playerY + 18,
-        radius: 230,
-        ttlMs: durMs(18),
-        tickMs,
-        firstTickMs: 400,
-        nearestTargetDelayMs: 120,
-        rawDamagePerTick: 18 * eff.dmgFactor,
-        element: 'neutral',
-        fx: 'fx_homunculus',
-        hitFlags,
-        orbitAngle: (i / count) * Math.PI * 2,
-        orbitRadius: 75,
-        orbitSpeed: 2.4,
-      });
-    }
-    host.emitSfx('ef_beginspell', skillCastVolume('ef_beginspell', 0.4));
-    return true;
-  },
-
-  summon_flora: ({ spec, eff, hitFlags, host, durMs }) => {
-    if (!host.findNearestEnemy(350)) return false;
-    const count = 1 + Math.max(0, eff.countBonus);
-    const radius = 170 * host.stats.areaMult * eff.areaFactor;
-    for (let i = 0; i < count; i++) {
-      const angle = host.rng() * Math.PI * 2;
-      host.spawnZone({
-        skillId: spec.id,
-        kind: 'ground',
-        x: host.playerX + Math.cos(angle) * 60,
-        y: host.playerY + Math.sin(angle) * 45,
-        radius,
-        ttlMs: durMs(14),
-        tickMs: 900,
-        firstTickMs: 400,
-        nearestTargetDelayMs: 200,
-        rawDamagePerTick: 16 * eff.dmgFactor,
-        element: 'neutral',
-        fx: 'fx_summon_flora',
-        hitFlags,
-      });
-    }
-    host.emitSfx('ef_beginspell', skillCastVolume('ef_beginspell', 0.4));
-    return true;
-  },
-
-  potion_pitcher: ({ spec, eff, rawDamage, hitFlags, host, ie }) => {
-    if (host.playerHp > host.playerMaxHp * 0.8) return false;
-    const healPct = 0.25 + ie('pitcherHeal');
-    host.healPlayer(Math.round(host.playerMaxHp * healPct * host.stats.potionMult));
-    const pRegen = ie('pitcherRegen');
-    if (pRegen > 0) host.applyBuff('regen', host.playerMaxHp * pRegen, 5000);
-    const pBurst = ie('pitcherBurst');
-    if (pBurst > 0) {
-      const r = 120 * host.stats.areaMult;
-      for (const e of host.findEnemiesInRadius(host.playerX, host.playerY, r)) {
-        host.dealDirectDamage({
-          targetId: e.id,
-          rawDamage: pBurst * eff.dmgFactor,
-          skillId: spec.id,
-          isBasic: false,
-          element: 'neutral',
-          hitFlags: { knock: 100 },
-          fromX: host.playerX,
-          fromY: host.playerY,
-        });
-      }
-    }
-    host.emitFx(host.playerX, host.playerY, 65, 'fx_heal', 500);
-    host.emitSfx('heal', skillCastVolume('heal'));
     return true;
   },
 } satisfies Readonly<Record<string, DedicatedSkillCast>>;

@@ -1,5 +1,5 @@
 import { skillCastVolume } from '../battle-skill-audio';
-import { applyDeityStatusInRadius, startStampede } from './skill-deity-effects';
+import { applyDeityStatusInRadius } from './skill-deity-effects';
 import { findStrongestTarget } from './casts/shared/strongest-target';
 import { getEffectVal, mergeSkillHitFlags } from './skill-modifiers';
 import type { DedicatedSkillCast } from './dedicated-skill-cast';
@@ -47,53 +47,6 @@ export const movementSkillCasts = {
     }
     host.emitFx(near.x, near.y, 55, 'fx_shadowstep', 450);
     host.emitSfx('ef_hiding', skillCastVolume('ef_hiding'));
-    return true;
-  },
-
-  cart_rush: ({ spec, eff, rawDamage, hitFlags, host, ie, deityRank }) => {
-    const range = 260 * host.stats.reachMult * eff.reachFactor;
-    if (!host.findNearestEnemy(range)) return false;
-    if (deityRank > 0 && host.startDeityDash) {
-      return startStampede(host, eff.reachFactor, eff.dmgFactor, hitFlags, () => {
-        const rushCart = ie('rushCart');
-        if (rushCart > 0 && host.freeDeityCast && host.rng() < rushCart) host.freeDeityCast('cart_revolution');
-      });
-    }
-    const targets = host.findEnemiesInRadius(host.playerX + host.facingX * 90, host.playerY + host.facingY * 90, 110 * host.stats.areaMult * eff.areaFactor);
-    host.emitSfx('ef_magnumbreak', skillCastVolume('ef_magnumbreak', 0.35), 2);
-    host.applyBuff('immune', 1, 500);
-    for (const t of targets) {
-      host.dealDirectDamage({
-        targetId: t.id,
-        rawDamage: 24 * eff.dmgFactor,
-        skillId: spec.id,
-        isBasic: false,
-        element: 'neutral',
-        hitFlags: mergeSkillHitFlags(hitFlags, { stun: 1.5, knock: 160 }),
-        fromX: host.playerX,
-        fromY: host.playerY,
-      });
-    }
-    if (targets.length > 0) host.scheduleAction(0, () => host.emitSfx('ef_hit2', skillCastVolume('ef_hit2', 0.4), 3));
-    const rushCart = ie('rushCart');
-    if (rushCart > 0 && host.rng() < rushCart) {
-      for (const t of host.findEnemiesInRadius(host.playerX, host.playerY, 140 * host.stats.areaMult)) {
-        host.dealDirectDamage({
-          targetId: t.id,
-          rawDamage: 22 * eff.dmgFactor,
-          skillId: 'cart_revolution',
-          isBasic: false,
-          element: 'neutral',
-          hitFlags: { knock: 180 },
-          fromX: host.playerX,
-          fromY: host.playerY,
-        });
-      }
-    }
-    const cartEnd = { x: host.playerX + host.facingX * 280, y: host.playerY + host.facingY * 280 };
-    host.emitFx(host.playerX, host.playerY, 110, 'fx_cart_rush', 500);
-    host.emitFx(host.playerX, host.playerY, 75, 'fx_cart_rush_travel', 260, cartEnd);
-    host.scheduleAction(260, () => host.emitFx(cartEnd.x, cartEnd.y, 80, 'fx_cart_rush_end', 400));
     return true;
   },
 
