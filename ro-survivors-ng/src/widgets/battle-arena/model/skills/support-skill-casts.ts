@@ -115,15 +115,6 @@ export const supportSkillCasts = {
     return true;
   },
 
-  hindsight: ({ spec, eff, host, durMs }) => {
-    if (!host.findNearestEnemy(400)) return false;
-    const secs = getEffectVal(spec, 'time', eff.effectRank, 10);
-    host.applyBuff('hindsight', 1, durMs(secs));
-    host.emitFx(host.playerX, host.playerY, 64, 'fx_hindsight', 600);
-    host.emitSfx('ef_beginspell', skillCastVolume('ef_beginspell'));
-    return true;
-  },
-
   sanctuary: ({ spec, eff, hitFlags, host, ie, durMs, groundDurFactor }) => {
     if (host.findEnemiesInRadius(host.playerX, host.playerY, 300).length === 0 && host.playerHp >= host.playerMaxHp) {
       return false;

@@ -1,6 +1,7 @@
 import { SECOND_JOB_SKILLS } from '@entities/skill';
 import { archerCastHandlers } from './archer';
 import { gunslingerCastHandlers } from './gunslinger';
+import { mageCastHandlers } from './mage';
 import { ninjaCastHandlers } from './ninja';
 import type { CastHandler } from './shared/handler';
 import { taekwonCastHandlers } from './taekwon';
@@ -11,6 +12,7 @@ const castHandlers: Readonly<Partial<Record<string, CastHandler>>> = {
   ...ninjaCastHandlers,
   ...gunslingerCastHandlers,
   ...archerCastHandlers,
+  ...mageCastHandlers,
 };
 
 /** 依技能 ID 取出施放處理器，排除物件原型上的同名屬性。 */
