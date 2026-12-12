@@ -2,7 +2,7 @@
 import { deityScale, type SkillHitFlags } from '@entities/skill';
 import { skillCastVolume, thunderstormImpactSound } from '../battle-skill-audio';
 import type { SkillArea, SkillHitGroup } from './skill-host-values';
-import { createDamageNumberSeries, type SkillExecutionHost, type SkillPoint, type SkillTargetRef } from './skill-execution-host';
+import { type SkillExecutionHost, type SkillPoint } from './skill-execution-host';
 import { compareTargetPriority } from '../combat/target-priority';
 
 /** 原作 U9 逐幀套用緩速（30 fps）。原作以 FX 每幀回呼，非固定 150 ms 脈衝。 */
@@ -175,36 +175,6 @@ export function fireDeityLine(
       if (part === 'Retreat') host.emitSfx('hit_arrow', skillCastVolume('hit_arrow', 0.4));
     });
   }
-}
-
-/** @2980726：雙重射擊第二發改由致命射擊取代。 */
-export function fireSharpStrafe(
-  host: SkillExecutionHost,
-  targets: readonly SkillTargetRef[],
-  damage: number,
-  hitFlags: SkillHitFlags,
-  flightMs: number,
-): void {
-  const origin = { x: host.playerX, y: host.playerY };
-  const reach = targets.reduce((max, target) => Math.max(max, Math.hypot(target.x - origin.x, target.y - origin.y)), 0);
-  const numberSeries = createDamageNumberSeries(host, Math.max(flightMs, 50 + (reach + 360) / 2.6));
-  for (const [index, target] of targets.entries()) {
-    host.emitFx(origin.x, origin.y, 0, index % 2 ? 'fx_double_strafe_right' : 'fx_double_strafe_left', flightMs, target);
-    host.scheduleAction(flightMs, () => host.dealDirectDamage({
-      targetId: target.id, skillId: 'double_strafe', rawDamage: damage,
-      numberSeries,
-      isBasic: false, element: 'neutral', hitFlags, fromX: origin.x, fromY: origin.y,
-    }));
-  }
-  host.scheduleAction(50, () => {
-    const start = host.readPlayerPosition?.() ?? origin;
-    for (const target of targets) {
-      const angle = Math.atan2(target.y - start.y, target.x - start.x);
-      fireDeityLine(host, { ...start, skillId: 'double_strafe', element: 'neutral',
-        rawDamage: damage * 0.6, hitFlags, numberSeries }, { x: Math.cos(angle), y: Math.sin(angle) },
-      Math.hypot(target.x - start.x, target.y - start.y) + 360, 'Sharp Shooting');
-    }
-  });
 }
 
 /** @3011124：第一次落點後，向最遠的未命中敵人反彈兩次。 */

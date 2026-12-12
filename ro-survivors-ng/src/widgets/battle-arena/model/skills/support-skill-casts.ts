@@ -106,21 +106,6 @@ export const supportSkillCasts = {
     return true;
   },
 
-  concentration: ({ spec, eff, host, durMs, deityRank }) => {
-    if (!host.findNearestEnemy(500)) return false;
-    const val = getEffectVal(spec, 'agiDex', eff.effectRank, 0.12);
-    const duration = durMs(10);
-    host.applyBuff('agiDex', val, duration);
-    if (deityRank > 0) {
-      host.applyBuff('trueSight', 0.5 + 0.05 * (deityRank - 1), duration);
-      host.applyBuff('trueSightPierce', 0.1, duration);
-      host.applyBuff('crit', 0.05, duration);
-    }
-    host.emitFx(host.playerX, host.playerY, 70, 'str_concentration', 600);
-    host.emitSfx('ac_concentration', skillCastVolume('ac_concentration'));
-    return true;
-  },
-
   auto_guard: ({ spec, eff, host, ie, durMs }) => {
     if (host.findEnemiesInRadius(host.playerX, host.playerY, 260).length === 0) return false;
     const block = getEffectVal(spec, 'block', eff.effectRank, 0.25) + ie('guardCap');

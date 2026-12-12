@@ -1,5 +1,5 @@
 import { skillCastVolume } from '../battle-skill-audio';
-import { applyDeityStatusInRadius, fireDeityLine, startStampede } from './skill-deity-effects';
+import { applyDeityStatusInRadius, startStampede } from './skill-deity-effects';
 import { findStrongestTarget } from './casts/shared/strongest-target';
 import { getEffectVal, mergeSkillHitFlags } from './skill-modifiers';
 import type { DedicatedSkillCast } from './dedicated-skill-cast';
@@ -94,32 +94,6 @@ export const movementSkillCasts = {
     host.emitFx(host.playerX, host.playerY, 110, 'fx_cart_rush', 500);
     host.emitFx(host.playerX, host.playerY, 75, 'fx_cart_rush_travel', 260, cartEnd);
     host.scheduleAction(260, () => host.emitFx(cartEnd.x, cartEnd.y, 80, 'fx_cart_rush_end', 400));
-    return true;
-  },
-
-  retreat: ({ spec, rawDamage, hitFlags, host, deityRank }) => {
-    if (!host.startDeityDash) return null;
-    const target = host.findNearestEnemy(260);
-    if (!target) return false;
-    const angle = Math.atan2(target.y - host.playerY, target.x - host.playerX);
-    const started = host.startDeityDash({
-      dirX: -Math.cos(angle), dirY: -Math.sin(angle), distance: 156, durationMs: 200,
-      onLand: (point) => {
-        // @2982978：落地獲得五次保證雙重施法與四秒移速。
-        if (deityRank > 0) {
-          host.applyBuff('windWalk', 1, Number.MAX_SAFE_INTEGER, 5);
-          host.applyBuff('speed', 0.3 + 0.03 * (deityRank - 1), 4000);
-          host.emitFx(point.x, point.y, 42, 'fx_wind_walk', 4000);
-        }
-        const aim = host.findEnemyById ? host.findEnemyById(target.id) : target;
-        const direction = Math.atan2((aim?.y ?? host.playerY) - point.y, (aim?.x ?? host.playerX) - point.x);
-        fireDeityLine(host, { ...point, skillId: spec.id, rawDamage, element: spec.element, hitFlags },
-          { x: Math.cos(direction), y: Math.sin(direction) }, 540, 'Retreat');
-      },
-    });
-    if (!started) return false;
-    host.applyBuff('immune', 1, 1500);
-    host.emitSfx('ef_hiding', skillCastVolume('ef_hiding', 0.45));
     return true;
   },
 
