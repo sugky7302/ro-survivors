@@ -1,169 +1,233 @@
-# 戰鬥頁 FSD 拆分（`battle-fsd-split`）
+# RO Survivors 遊戲架構遷移（`battle-fsd-split`）
 
-已完成實作。拆分前的現況以 `d7fd956e` 的 `ro-survivors-ng/src/` 與同版檢查腳本為準。
+**架構已定案，遷移尚未開始。** 2026-12-12 更新。執行順序、負責人、檔案範圍與交付條件見 [TASK.md](TASK.md)。[第 10 至 12 節](#10-跨頁需求出現時的分層條件)保留舊計畫的決策與實作紀錄。
 
-## 1. 目標
+## 架構決定
 
-依職責整理 `pages/battle`。先分組既有檔案，再拆分同時負責多項工作的模組。讓戰鬥頁保留清楚的場景組裝與模擬入口。
+以 `ro-survivors-ng/` 為唯一開發、測試、建置與發布根目錄。把現有 `src/` 分成四個邏輯模組。**一份 `package.json`、一份 `pnpm-lock.yaml`、一次 Angular 建置、一份靜態網站。** 不建立子套件，不合併 manifest，不發布 npm 套件。
 
-## 2. 範圍
+- 保留 [package.json](../../ro-survivors-ng/package.json) 的私有專案設定與根目錄指令。保留 [pnpm-workspace.yaml](../../ro-survivors-ng/pnpm-workspace.yaml) 的 `packages: ['.']`、`allowBuilds`、`storeDir`、`verifyDepsBeforeRun`。不新增工作區成員。
+- Angular 只負責網頁介面與瀏覽器整合。遊戲可在 Node 中執行。移除畫面與音效後，同樣的輸入仍須產生相同戰鬥結果。
+- 以功能名稱查找檔案。現行 [AD-2](../../ro-survivors-ng/docs/architecture.md#ad-2-feature-sliced-design) 在遷移期間繼續約束舊目錄。新模組採第 3 節的規則。完成遷移時以新規則取代原本全專案的六層 FSD。
+- 外層 `ro-survivors/` 的其他專案、歷史資料及 Git 結構不變。現有 `game-assets`、`game-splash` 是外層素材的符號連結，`../.pnpm-store` 是共用快取。專案獨立建置前須提供素材來源。
 
-- 整理 `lib/` 與 `model/` 的子目錄。分批拆分大型模組。
-- 確認 Three.js 程式碼具有通用介面後，才下移到 `shared`。
-- 實作時確認候選目錄仍為空，再清理閒置目錄。
-- 重構須維持戰鬥規則、數值、畫面、操作、存檔格式與重播行為。
-- 戰鬥實體、Widget 或 Feature 的新增條件見第 10 節。本期以戰鬥頁內的模組為主。
+以下程式路徑相對於 `ro-survivors-ng/`。本文件與 [TASK.md](TASK.md) 保留在外層既有的 `docs/battle-fsd-split/`。
 
-## 3. 現況
 
-### 3.1 `pages/battle/lib`
+## 1. 從哪裡開始找
 
-`lib/` 目前平放 27 個實作檔和 20 個測試檔。TypeScript 模組圖顯示，`battle` slice 以外的匯入為 0。正式程式中，`ui/battle.page.ts` 直接匯入 `battle-scene`、`battle-interpolation`、`battle-hit-feedback`、`player-hit-feedback` 和 `cumulative-hit-pitch`。
+下表是**目前的查找入口**。路徑以 `ro-survivors-ng/src/` 為基準。方法名稱可直接搜尋。每批搬移時，同步更新本表的連結。
 
-| 檔案 | 行數 | 現有職責 |
-| --- | ---: | --- |
-| [`battle-scene.ts`](../../ro-survivors-ng/src/widgets/battle-arena/lib/scene/battle-scene.ts) | 2,447 | 場景初始化、鏡頭、玩家和怪物呈現、掉落物、首領預警、事件和特效。 |
-| [`mage-skill-visuals.ts`](../../ro-survivors-ng/src/widgets/battle-arena/lib/skill-visuals/mage-skill-visuals.ts) | 1,616 | 消費技能事件、同步投射物與區域、管理 STR 播放和貼圖。 |
-| [`battle-damage-numbers.ts`](../../ro-survivors-ng/src/pages/battle/lib/damage-numbers/battle-damage-numbers.ts) | 1,035 | 管理傷害、治療、暴擊與多段累計的浮字呈現。 |
-| 其餘 24 個實作檔 | 最長 443 | 已有明確職責的模組優先隨測試搬移。 |
+| 要修改的內容 | 先找這裡 | 相關責任 |
+| --- | --- | --- |
+| 進場條件與角色設定 | [battle-entry.ts](../../ro-survivors-ng/src/pages/battle/model/battle-entry.ts) 的 `battleConfig` | [BattlePage](../../ro-survivors-ng/src/pages/battle/ui/battle.page.ts) 負責讀取路由與啟動戰場。 |
+| 戰鬥步進、技能、生成 | [戰場模擬](../../ro-survivors-ng/src/widgets/battle-arena/model/) | 關卡專屬機制先查 [stages](../../ro-survivors-ng/src/widgets/battle-arena/stages/)。 |
+| 浮字顏色、動畫與貼圖 | [頁面浮字](../../ro-survivors-ng/src/pages/battle/lib/damage-numbers/) | [戰場浮字](../../ro-survivors-ng/src/widgets/battle-arena/lib/damage-numbers/) 已持有貼圖、字形與物件池。 |
+| 小地圖的標記、座標與排版 | `BattlePage.buildMinimapView`、[座標規則](../../ro-survivors-ng/src/pages/battle/model/minimap.rules.ts) | 區域資料在關卡模組。畫面在 [battle-hud](../../ro-survivors-ng/src/widgets/battle-hud/)。 |
+| 倍速與自動選擇 | [快捷操作元件](../../ro-survivors-ng/src/pages/battle/ui/battle-shortcuts.component.ts)、[快捷操作規則](../../ro-survivors-ng/src/pages/battle/model/battle-shortcuts.ts) | `cycleBattleSpeed` 和 `toggleBattleShortcut` 將操作送進本局。 |
+| 選卡圖示、等級與寶箱欄位 | [選卡資料](../../ro-survivors-ng/src/pages/battle/model/progression/)、`BattlePage.pickerView` | [level-up-picker](../../ro-survivors-ng/src/widgets/level-up-picker/) 負責畫面。 |
+| 掉落通知、暫停摘要與結算清單 | [battle-view-builders.ts](../../ro-survivors-ng/src/pages/battle/model/battle-view-builders.ts) | [drop-reveal](../../ro-survivors-ng/src/widgets/drop-reveal/) 與 [pause-summary](../../ro-survivors-ng/src/widgets/pause-summary/) 分別顯示。 |
+| 存檔、續玩、重試與發獎 | `BattlePage.checkpoint`、`shouldConsumeSnapshot`、`commitResults` | [run-session](../../ro-survivors-ng/src/entities/run-session/) 定義快照。[RunProgress](../../ro-survivors-ng/src/features/run-progress/model/run-progress.ts) 執行結算。 |
+| 塔樓重播與劇情對話 | [DemoBarComponent](../../ro-survivors-ng/src/pages/battle/ui/demo-bar.component.ts)、[StoryDialogueComponent](../../ro-survivors-ng/src/pages/battle/ui/story-dialogue.component.ts) | 頁面控制播放、換句與獎勵時機。 |
 
-### 3.2 `pages/battle/model`
+## 2. 遷移基準與風險
 
-`model/` 遞迴包含 102 個實作檔和 114 個測試檔。實作共 33,226 行。其中 57 個實作檔直接匯入 `battle-state.ts`。
+2026-12-12 以 `0d9ae0ae` 加當時工作樹盤點。`node scripts/check-boundaries.mjs` 掃描 1,170 個來源檔、4,786 條本機依賴。`node scripts/battle-arena-baseline.mjs` 的 7 組事件與快照指紋通過。這兩項是規劃基準，正式開工前要重跑完整檢查。
 
-| 檔案 | 行數 |
-| --- | ---: |
-| `battle-simulator.ts` | 6,714 |
-| `skill-executor.ts` | 3,262 |
-| `boss-attacks/controller.ts` | 2,446 |
-| `wave-spawner.ts` | 1,464 |
-| `battle-state.ts` | 1,267 |
-| `player-init.ts` | 1,200 |
-| `talent-hooks.ts` | 1,042 |
-
-### 3.3 跨層依賴
-
-- `pages/battle` 的公開介面輸出 `BattlePage`。其他 slice 目前直接匯入其 `model/` 的數量為 0。 [頁面公開介面](../../ro-survivors-ng/src/pages/battle/index.ts)
-- 戰鬥頁把畫面資料傳給 `battle-hud`、`dps-meter` 和 `battle-stat-window`。這些 Widget 依賴自己的畫面資料型別。 [頁面組裝](../../ro-survivors-ng/src/pages/battle/ui/battle.page.ts)
-- 稽核時，`features/battle-damage-numbers/`、`features/battle-hit-feedback/` 和 `entities/battle-event/` 只含空子目錄。實作時依第 7 節重新確認。
-- 以專案的 TypeScript 依賴解析器掃描 969 個來源檔、3,822 條本機依賴。邊界診斷為 0。 [邊界檢查器](../../ro-survivors-ng/scripts/check-boundaries.mjs)
-
-## 4. 各層的判斷
-
-依專案的頁面優先原則，戰鬥場景的私有呈現與單局模擬先留在 `pages/battle`。Widget 維持目前的畫面資料介面。當其他頁面實際需要戰鬥能力時，再決定最小的共用介面。 [專案架構規範](../../ro-survivors-ng/docs/architecture.md#ad-2-feature-sliced-design)
-
-### 4.1 共用渲染候選
-
-下移前，先寫出模組的輸入、排序和資源所有權。當這些約定適用於現有共用渲染器的介面，才在獨立批次下移，並透過目標模組的 `index.ts` 匯出。
-
-| 候選 | 現有耦合與處置 |
+| 已確認的問題 | 遷移要求 |
 | --- | --- |
-| [`BattleSpriteBatches`](../../ro-survivors-ng/src/widgets/battle-arena/lib/battle-sprite-batches.ts) | 怪物與浮字採用不同深度規則。場景也用它保留其他透明物件的排序。整個模組留在 `battle/lib/`。若能把通用批次繪製與戰鬥排序分開，再評估下移前者。 |
-| [`DamageNumberSpritePool`](../../ro-survivors-ng/src/widgets/battle-arena/lib/damage-numbers/damage-number-sprite-pool.ts) | 浮字材質與容量上限由浮字系統持有。貼圖快取也引用同一上限。先隨浮字分組。 |
-| [`BattlePickupBeam`](../../ro-survivors-ng/src/widgets/battle-arena/lib/pickups/battle-pickup-beam.ts) | 光柱遵守掉落物圖層順序和地形遮蔽。先隨掉落物呈現分組。 |
-| [`MageSkillVisuals.loadStr` 與 `makeStr`](../../ro-survivors-ng/src/widgets/battle-arena/lib/skill-visuals/mage-skill-visuals.ts) | 共用 STR 載入器已存在，`loadStr` 使用它並保存場景自己的載入狀態。`makeStr` 使用場景鏡頭、地形高度和怪物落點深度規則。先保留兩者的場景生命週期。 [共用 STR 載入與取樣](../../ro-survivors-ng/src/shared/lib/assets/str-animation.ts) |
+| [battle-arena](../../ro-survivors-ng/src/widgets/battle-arena/) 內，排除測試後，`model → stages` 有 46 條依賴，`stages → model` 有 80 條。 | 先分開關卡註冊、共用契約與具體實作。不可直接整包搬到 `game`。 |
+| [關卡介面](../../ro-survivors-ng/src/widgets/battle-arena/stages/stage-module.ts) 同時引用戰鬥狀態、Three.js、角色外觀。[城堡入口](../../ro-survivors-ng/src/widgets/battle-arena/stages/prt_castle/index.ts) 同時註冊劇情與畫面。 | 先分開純規則與特效。以城堡和沉船驗證劇情、別名、快照、演出。 |
+| [回歸工具](../../ro-survivors-ng/scripts/battle-arena-baseline.mjs) 會載入 `@angular/compiler`，執行時也載入 Three.js。 | 先保留原工具作比對。最終使用正式遊戲入口，在沒有 DOM、Angular 編譯器或 Three.js 的環境驗證。 |
+| [邊界檢查器](../../ro-survivors-ng/scripts/check-boundaries.mjs) 以舊 FSD 路徑分類，依賴圖只收錄 `src/` 內的目標。 | 在過濾外部套件前判斷禁用匯入。保留舊路徑檢查，新增四模組檢查與反例測試。 |
+| `BattlePage` 同時處理模板、生命週期、HUD、選卡、快照、結算與重播。訓練場目前仍有待接入的操作。 | 共用遊戲介面與 Web 畫面轉換。兩個頁面各自組裝。訓練場新玩法由[訓練場計畫](../training-ground/PLAN.md)追蹤。 |
 
-### 4.2 事件判定
+**範圍**涵蓋整個 `src/`，優先用戰鬥驗證。保留玩法、數值、素材網址、語系鍵、路由、存檔鍵、快照版本與重播相容性。禁止為通過搬移測試改寫期望值。重構與新增玩法分批進行。
 
-受擊回饋、暴擊震動與傷害浮字共用直接命中和暴擊階級判定。第一批保留既有判定與依賴方向。若後續需讓模擬規則與呈現共用事件語意，再由 `model/` 提供共用判定。顏色、彈跳和停幀時間由各呈現模組持有。 [受擊回饋](../../ro-survivors-ng/src/widgets/battle-arena/lib/hit-feedback/battle-hit-feedback.ts) · [浮字消費端](../../ro-survivors-ng/src/pages/battle/lib/damage-numbers/battle-damage-numbers.ts)
+## 3. 目標結構與相依規則
 
-## 5. FSD 結構
+```text
+ro-survivors-ng/
+├── src/
+│   ├── engine/                 # 通用運算
+│   │   ├── runtime/            # 固定步進與排程
+│   │   ├── random/             # 可擷取狀態的亂數
+│   │   ├── navigation/         # 格網、尋路、碰撞查詢
+│   │   ├── ai/                 # 通用行為樹執行機制
+│   │   └── index.ts
+│   ├── game/                   # 遊戲規則與內容
+│   │   ├── runtime/            # 建立單局、組合系統與步進順序
+│   │   ├── modes/              # expedition、training、endless-tower、replay
+│   │   ├── combat/             # 命中、傷害、投射物與狀態
+│   │   ├── characters/         # 角色、屬性與成長
+│   │   ├── skills/
+│   │   ├── monsters/
+│   │   ├── bosses/
+│   │   ├── stages/             # 每個關卡一個目錄
+│   │   ├── story/              # 共用劇情執行規則
+│   │   ├── loot/
+│   │   ├── progression/
+│   │   ├── saves/
+│   │   ├── replay/
+│   │   └── index.ts
+│   ├── renderer/               # Three.js 與視覺資源
+│   │   ├── scene/
+│   │   ├── camera/
+│   │   ├── sprites/
+│   │   ├── effects/
+│   │   ├── damage-numbers/
+│   │   ├── stages/             # 依同一關卡 ID 查找演出
+│   │   └── index.ts
+│   └── web/                    # Angular 應用
+│       ├── app/                # 啟動設定、路由、全域 provider
+│       ├── pages/              # 各路由的流程與私有 UI
+│       ├── ui/                 # HUD、DPS、選卡、對話、角色面板
+│       ├── adapters/           # 單局連接、輸入、音效、儲存、資源載入
+│       ├── shared/             # 通用控制項、語系與樣式
+│       ├── index.html
+│       ├── main.ts
+│       └── styles.css
+├── public/                     # 靜態資源、語系、Service Worker
+├── game-assets                 # 素材連結
+├── game-splash                 # 啟動畫面連結
+├── scripts/                    # 建置、驗證與發布
+├── qa/
+├── docs/
+├── angular.json
+├── tsconfig*.json
+├── package.json
+├── pnpm-lock.yaml
+└── pnpm-workspace.yaml
+```
 
-### 5.1 `pages/battle/lib`
+只建立有實作的目錄。第 4 節補充其他遊戲領域。單元測試跟隨實作。外部透過明確入口使用模組，模組內以相對路徑引用。入口不要一次匯出全部內容，避免 Web 首頁載入所有關卡或 Three.js。
 
-第一批按下表搬移既有檔案。子目錄是同一 slice 的私有分組，使用相對路徑直接匯入。`battle-sprite-batches.ts` 放在 `lib/` 根目錄，供場景和浮字共用。
+| 匯入方 | 允許的本機目標 | 禁止事項 |
+| --- | --- | --- |
+| `engine` | 自身 | 遊戲 ID、遊戲資料、上層、Angular、Three.js、DOM、瀏覽器儲存 |
+| `game` | 自身、`@engine` | Web、Renderer、Angular、Three.js、DOM、瀏覽器 I/O、直接讀取真實時鐘推進模擬 |
+| `renderer` | 自身、`@engine`、`@game` 的唯讀畫面契約 | Angular、Web、遊戲命令、修改模擬狀態 |
+| `web` | 自身、`@game`、`@renderer`，需要通用運算時才引用 `@engine` | 直接操作 Three.js 場景、跨頁面匯入、複製戰鬥公式 |
 
-| 位置 | 實作檔（省略 `.ts`） |
+在 `tsconfig.json` 加入 `@engine`、`@game`、`@renderer` 對應各自的 `index.ts`，`@web/*` 對應 `src/web/*`。若讀取型別會連帶引入整個遊戲，可建立只含型別的 `@game/presentation` 明確入口。同一模組內避免透過自己的根入口回引。禁止任意深層別名。
+
+Web 內由 `app` 組裝路由，`pages` 組合 UI 與轉接器。共用 UI 使用輸入與事件，不引用頁面。轉接器不引用 UI。`web/shared` 不依賴具體頁面。延遲路由、型別、轉匯、測試與 DI 都要符合方向。跨模組整合測試放在合法的上層使用端或 `qa/`。
+
+## 4. 現有程式如何移動
+
+下表的新舊路徑都相對於 `src/`。按責任拆檔。每次移動一組正式程式、測試、公開介面與使用端。
+
+| 現有入口 | 目標與分界 |
 | --- | --- |
-| `scene/` | `battle-scene`、`battle-interpolation`、`map-torch-visuals` |
-| `actors/` | `battle-falcon-flights`、`monster-hp-overlay`、`monster-ground-aura` |
-| `pickups/` | `battle-cosmetic-physics`、`battle-pickup-beam` |
-| `hit-feedback/` | `battle-hit-feedback`、`battle-hit-sparks`、`player-hit-feedback`、`cumulative-hit-pitch` |
-| `damage-numbers/` | `battle-damage-numbers`、`critical-number-glyphs`、`damage-number-textures`、`damage-number-sprite-pool`、`damage-total-grid` |
-| `skill-visuals/` | `mage-skill-visuals`、`combat-skill-art`、`battle-cast-visuals`、`battle-cast-bars`、`rod-projectile` |
-| `encounters/` | `castle-elite-fight-view`、`kobold-duel-visual`、`moon-bell-visual`、`boss-warning-material` |
-| `lib/` 根目錄 | `battle-sprite-batches` |
+| `shared/lib/game-loop`、`walk-grid`、`combat-action`、`battle-arena/model/deterministic-rng.ts` | 純步進、格網、行為節點及亂數演算法進 `engine`。塔樓種子組合留在 `game/modes`。瀏覽器排程進 `web/adapters`。 |
+| `entities/character、job、difficulty、talent、pet、cosmetics、achievement` | 分別進 `game/characters、jobs、difficulty、talents、pets、cosmetics、achievements`。名稱、規則與資料同組。注入服務、翻譯與素材載入分出。 |
+| `entities/item、card、jewel、run-item、account-stash` | 物品資料、裝備公式、卡片、寶石、局內道具、倉庫進 `game/items、equipment、cards、jewels、run-items、inventory`。 |
+| `entities/skill、monster、map、stage、status-effect、tower` | 進 `game/skills、monsters、maps、stages、combat/status-effects、modes/endless-tower`。通用首領行為進 `game/bosses`。 |
+| `entities/run-session、save-game、player-settings、chat-log` | 純編解碼、快照與資料修補進 `game/saves`。聊天事件及設定規則歸遊戲或對應 Web 畫面。儲存與通知由 `web/adapters` 執行。 |
+| `features/run-progress、settle-run、save-transfer、auto-backup` | 續玩資格、發獎、重複結算防護與資料格式進 `game/progression、saves`。批次寫入、失敗處理與檔案下載進 Web。保留同一筆交易的寫入順序。 |
+| 其餘 `features/*` 與非戰場 `widgets/*` | 角色建立、商店、裝備、寵物、天賦、配裝等純規則進對應遊戲領域。表單、設定、圖鑑、公告、法律資訊與面板進 `web/ui` 或所屬頁面。訓練工具和指令解析輸出遊戲命令。 |
+| `widgets/battle-arena/model、data` | `runtime` 只組合與排程。將傷害、技能、怪物、生成、掉落、成長、劇情、快照分給 `game` 對應目錄。靜態資料與 schema 跟隨擁有者。 |
+| `widgets/battle-arena/stages` | 劇情、機制、生成、首領特例、快照進 `game/stages/<id>`。演出與資源進 `renderer/stages/<id>`。 |
+| `widgets/battle-arena/lib`、`pages/battle/lib`、`shared/lib/world-renderer` | Three.js 場景、地形、角色、技能特效、浮字與物件池進 `renderer`。保留原有排序與清理。使用端切換後移除浮字的暫時轉匯。 |
+| `widgets/battle-arena/ui`、`shared/lib/input、audio、assets、storage` | Canvas 宿主進 `web/ui/game-canvas`。單局連接、裝置、音訊、網路與儲存進 `web/adapters`。貼圖與材質快取歸 Renderer。 |
+| `pages/battle/model`、`ui/battle.page.ts` | `battleConfig` 分為路由輸入與遊戲開局規則。`battleRewards` 歸遊戲。拆開 `battle-view-builders.ts`，HUD、統計、選卡、道具與結算畫面依使用端分組。頁面只保留組裝和導向。 |
+| `app、pages、shared/ui、shared/styles` 與其他瀏覽器工具 | 分別進 `web/app、web/pages、web/shared` 和對應轉接器。保留 8 個既有路由頁面、延遲載入、PWA、語系與焦點管理。 |
 
-單一模組的 `*.spec.ts` 隨實作搬移。`battle-scene.spec.ts` 與 `battle-display-settings.spec.ts` 放在 `scene/`。`battle-hit-feedback.spec.ts` 同時涵蓋受擊回饋與浮字，先保留原測試案例，再按職責分到對應模組。
+例如修改沉船劇情先找 `game/stages/sunken/index.ts`。若要改演出，找 `renderer/stages/sunken/`。修改浮字顏色找 `renderer/damage-numbers/`。修改 HUD 佈局找 `web/ui/battle-hud/`。修改傷害公式找 `game/combat/`。
 
-完成檔案分組後，`BattleScene` 繼續掌管初始化、每幀呼叫順序和場景清理。第一個抽出的模組放在 `pickups/`，統一持有掉落物網格、光柱、貼圖與視覺物理。場景只傳入掉落物資料、鏡頭或地形高度查詢等實際依賴。鏡頭、怪物、玩家、首領預警和事件特效依各自的資料與資源所有權分批拆分。 [初始化與更新](../../ro-survivors-ng/src/widgets/battle-arena/lib/scene/battle-scene.ts#L281) · [場景清理](../../ro-survivors-ng/src/widgets/battle-arena/lib/scene/battle-scene.ts#L463)
+## 5. 遊戲、畫面與關卡的契約
 
-### 5.2 `pages/battle/model`
+### 5.1 單局資料流
 
-先逐組搬移內聚的實作與測試。共用的 `battle-state.ts`、`battle-constants.ts`、`deterministic-rng.ts` 先保留在 `model/` 根目錄，減少各組同時改動的路徑。保留 `story/`、`data/` 的既有責任。
+1. Web 讀取路由、角色、偏好與快照。將種子、地圖邊界、可走資料、局別和玩家輸入轉為普通資料。遊戲不透過場景物件查詢碰撞。
+2. 以現有 [ArenaConfig、ArenaInput、ArenaUpdate](../../ro-survivors-ng/src/widgets/battle-arena/model/arena.types.ts) 為起點。遊戲建立單局，持有狀態、模擬時鐘、亂數與事件順序。保留現行 `expedition` 和 `training` 的外部相容性。塔樓與重播可共用內部模式，無須改寫既有快照判別欄位。
+3. Web 將裝置輸入轉成命令。單局每個固定步只推進一次。遊戲交付同一步的唯讀畫面與有序事件。由單一使用端取出事件後分送畫面、音效與聊天，避免多次消耗。每幀插值不得推進模擬。
+4. Web 依局別執行持久化。正式局保留暫停、續玩、獎勵及回城。訓練局使用角色複本與記憶體狀態，不修改正式存檔。重播只讀取已錄製輸入，不結算。
+5. 離場時先停止輸入和排程。依局別完成必要存檔。取消訂閱與未完成工作，釋放畫面與單局。延遲完成的素材不可寫回舊場景或新局。
 
-| 預定分組 | 代表檔案或職責 |
+### 5.2 關卡與共用引擎
+
+- 將 `StageModule` 分成遊戲規則和獨立的場景註冊。共用契約只含必要欄位、回呼和事件。`game/runtime` 建立單局時從註冊表取得關卡。關卡依賴契約，共用模擬不反查個別關卡。
+- 先以 `prt_castle` 驗證劇情、首領演出、存檔還原，再以 `sunken` 和 `sunken_story` 驗證共用地圖與獨立入口。保留找不到模組時的共用行為及重複 ID 檢查。
+- 逐一解除 `wave-spawner.ts`、`boss-runtime/controller.ts`、掉落與節慶對特定關卡的直接匯入。共用招式跟隨首領，特殊出場條件跟隨關卡。使用既有機制新增關卡時，只修改關卡、註冊、資料與必要演出。
+- 分離舊 `battle-state.ts` 的必要讀取與操作。子系統只取得所需欄位與能力。禁止以全域服務或單一大型 `index.ts` 重新公開所有內部狀態。
+
+## 6. 遷移順序與回復方式
+
+| 批次 | 工作 | 進入下一批的條件 |
+| --- | --- | --- |
+| M0 | 盤點基準與所有來源路徑。凍結回歸樣本。 | 任務清單、舊入口、受影響工具、現有失敗與進行中修改已記錄。 |
+| M1 | 先建立新舊路徑並存的檢查器、型別設定與測試入口。 | 反例可攔下越界。舊程式仍可運行。 |
+| M2 | 抽取通用純函式、遊戲契約與資料。分開 Angular 服務和純規則。 | 新程式不回引舊目錄。舊使用端可透過受控轉接呼叫新入口。 |
+| M3 | 分開關卡與演出，抽出單局和模式。遷移其餘系統、資料及關卡。 | 無畫面模擬、續玩與重播通過。關卡不再依賴 Three.js。 |
+| M4 | 接入 Renderer 與 Web。讓正式戰鬥和訓練場共用單局介面、畫布及 HUD。完成其餘頁面。 | 有畫面與無畫面輸出相同。使用端不依賴舊私有實作。 |
+| M5 | 切換 Angular 入口、移除舊目錄與轉接，完成發布驗證。 | 第 8、9 節通過。四個模組以一份建置交付。 |
+
+**並存規則**。舊 Web 使用端可透過列管的舊入口轉匯新實作。每個轉接都記錄使用端、負責人與移除任務。新模組禁止反向依賴舊 FSD 目錄。若一組檔案互相引用，先抽出純契約，或按最小不可拆群組同批搬移。資料與遊戲邏輯各保留一份。
+
+**回復方式**。先保留原入口，逐個切換使用端。驗證失敗時停止相依任務，由整合負責人將該批使用端與對應實作一起回復至最近通過的版本。保留他人的工作樹修改。禁止為了通過檢查直接重錄樣本、忽略依賴或修改存檔格式。
+
+## 7. 根目錄指令與單一發布流程
+
+- 保留 `pnpm install`、`pnpm start`、`pnpm run build`、`pnpm run check`。規劃新增 `pnpm run test:core` 與 `pnpm run release`。新增指令在實作前不可視為已有功能。
+- `test:core` 使用既有測試工具在 Node 執行 `engine` 與 `game` 測試。另以純 TypeScript 設定檢查不含 DOM 的編譯環境。Angular 測試涵蓋 Web 與需要瀏覽器的呈現。`check` 納入兩者、架構、資料、工具測試、回歸樣本與正式建置。核對測試清單，避免漏跑或重複執行。
+- 保持 `angular.json` 的 `sourceRoot` 涵蓋四模組。將 `browser`、`index`、`styles` 指到 `src/web/main.ts`、`src/web/index.html`、`src/web/styles.css`。同步校正 tsconfig、產生檔、路徑別名、忽略清單、語系掃描、schema、資料指紋來源及 QA 工具。
+- `release` 先檢查素材來源，沿用正式 Angular 建置。把產物與 `game-assets → assets/`、`game-splash → splash/` 的實際內容整合到乾淨的發布暫存目錄。只在完整驗證後產出單一靜態網站。避免輸出指向本機的符號連結、相依套件目錄或原始碼。缺少素材時明確失敗，不覆蓋上一次成功的發布目錄。
+- 本機用靜態伺服器驗證入口、深層路由回退、素材、語系、PWA 更新與快取。交付靜態目錄即可。此計畫不執行對外部署。
+
+
+## 8. 測試與行為驗收
+
+遊戲套件須能在無瀏覽器環境執行固定步進、快照還原與重播測試。訓練場離場後，比對角色、倉庫、成就與塔樓紀錄，確認內容未變。
+
+每批由整合負責人在 `ro-survivors-ng/` 執行 `pnpm run check`。核對架構邊界、靜態資料、正式建置與單元測試。新增或修改的具名宣告依 [AGENTS.md](../../AGENTS.md) 補齊中文文件註解。
+
+| 情境 | 必須保留的結果 |
 | --- | --- |
-| `simulation/` | 模擬器編排、固定步進與狀態輸入輸出。 |
-| `combat/` | `damage-pipeline`、`attack-speed`。 |
-| `skills/` | `skill-executor`、`skill-deity*`。 |
-| `bosses/` | 由 `boss-attacks/` 改名。改名與行為樹邏輯修改分批進行。 |
-| `spawning/` | `wave-spawner`、`festival-rare`。 |
-| `loot/` | `loot-system` 與地面掉落、拾取規則。 |
-| `progression/` | `picker-system`、`picker-view.rules`、`chest-slots.rules`。選卡同時包含升級與寶箱獎勵。 |
-| `player/` | `player-init`、`talent-hooks`、`battle-pet`。 |
+| 新局、續玩與塔樓下一層 | 新局與下一層取得新識別碼。有 `runId` 的續玩沿用原值。重試使用同一結算識別碼，不重複發獎。 |
+| 劇情快照 | 新開劇情不清除其他快照。續玩先比對 `stage`。有 `runId` 時比對識別碼。舊版雙方均無識別碼時比對 `savedAt` 與 `time`。快照已被替換時保留新快照。 |
+| 結算失敗與重播 | 保留非劇情局既有清除條件。寫入失敗時可重試。播放重播時不結算。重播保存失敗不撤銷已完成的結算。 |
+| HUD、選卡與暫停 | DPS 一般更新間隔為 500 ms，保留立即更新例外。一般寶箱 6 格，塔樓 5 格。核對連升、對話焦點、手動暫停、背景自動暫停與快捷鍵。 |
+| 浮字與場景 | 核對暴擊、累計、遮蔽、透明排序、減少動態效果、倒轉與離場清理。相同種子與輸入在相同模擬步的事件、快照及掉落一致。 |
+| 重載與離場 | 舊局的非同步回呼不更新新局。重複進出不增加計時器、事件監聽或場景資源。 |
+| 訓練場 | 正式戰鬥和訓練場共用相同唯讀輸出與呈現。訓練局不得發獎或寫入正式進度。 |
+| 遊戲模擬 | 比對 7 組樣本的事件與快照 SHA-256。固定步數相同時，1× 與 4× 結果相同。舊版快照與塔樓重播可讀取。 |
 
-拆分 `battle-simulator.ts` 時，先盤點各方法讀寫的狀態、RNG、事件和快照。`DefaultBattleSimulator` 保留對外介面與編排。依使用者決定，主檔與抽出的實作檔以約 500 行為目標。用模擬步順序與測試結果驗收拆分。拆分 `skill-executor.ts` 時，先處理已有明確輸入輸出的冷卻、技能修飾與升級計算，再處理具狀態的技能執行。 [模擬器](../../ro-survivors-ng/src/widgets/battle-arena/model/simulation/battle-simulator.ts) · [技能執行](../../ro-survivors-ng/src/widgets/battle-arena/model/skills/skill-executor.ts)
+## 9. 完成與查找驗收
 
-## 6. 相依與協調
+- `src/` 僅保留 `engine/`、`game/`、`renderer/`、`web/` 四個來源目錄。舊別名、臨時轉接與舊 FSD 規則的例外清單均已清除。四個模組沒有自己的 `package.json` 或鎖檔。
+- 根目錄的架構檢查、純核心測試、全量檢查及靜態發布均通過。從乾淨安裝驗證，確認工具實際收錄搬移後的測試、資料表與語系來源。
 
-- 首領行為樹還在分批遷移。接近 `boss-attacks/` 改名批次時，先核對當前工作樹與重疊檔案。重疊時，等該批次完成或協調合併，再搬移該組。其他 `lib/` 分組可以先做。 [首領行為樹計畫](../boss-behavior-tree/PLAN.md)
-- 移動 `picker-system.ts`、`skill-executor.ts` 或 `picker-view.rules.ts` 時，同批更新 `scripts/check-static-data.test.mjs` 內的固定路徑。移動其他檔案前，一併搜尋原始碼、測試、腳本及文件中的完整與相對路徑。 [靜態資料測試](../../ro-survivors-ng/scripts/check-static-data.test.mjs#L134)
-- `boss-attacks/` 改名同批更新首領行為樹計畫及其他文件的現行路徑。現有引用包括內容擴充、首領震動與官方章節計畫。 [內容擴充](../content-expansion/PLAN.md) · [首領震動](../boss/shake-calls.md) · [官方章節](../official-episodes/PLAN.md)
-- 移檔並修正匯入後，由 `t24` 依專案規則處理 Git 暫存與提交。 [開發規則](../../ro-survivors-ng/AGENTS.md)
 
-## 7. 遷移步驟
-
-1. **建立基準。** 在 `ro-survivors-ng/` 執行 `pnpm run check`。記錄當前結果。若三個閒置目錄各自仍為空，且目前工作沒有使用它們，只移除空目錄。
-2. **分組 `lib/`。** 依第 5.1 節搬移既有實作與測試。同批修正匯入。以原測試驗證這次路徑變更。
-3. **整理掉落物呈現。** 將掉落物建立、更新、貼圖載入和清理放進 `pickups/` 的同一模組。`BattleScene` 保留視覺物理的更新時機與繪製時機。保留暫停、減少動態效果、重播倒轉和載入期間離場的處理。 [掉落物呈現](../../ro-survivors-ng/src/widgets/battle-arena/lib/pickups/battle-pickup-visuals.ts#L73)
-4. **分批拆分其餘場景職責。** 先依歸屬搬移獨立函數和測試。例如將 `damageNumberColor` 移到 `damage-numbers/`。再依序處理鏡頭、首領預警、怪物、玩家和事件特效。抽出有狀態的模組時，把它持有的資源與清理一起搬移。
-5. **整理技能特效與浮字。** 技能特效先分開命中、投射物和區域的更新責任。等各模組的所有權清楚後，再決定是否拆成類別。浮字先拆樣式與姿勢的純計算。浮字池和貼圖快取保留既有的資源生命週期。
-6. **分組 `model/`。** 按第 5.2 節逐批修正匯入與固定路徑。將戰鬥頁的 `click-move.ts` 改為 `battle-click-move.ts`，以區別滑鼠跟隨的共用模組。遇到首領檔案重疊時，依第 6 節另行處理 `bosses/` 改名。
-7. **分批拆分模擬器與技能執行。** 每批只移動一個有明確狀態所有權的職責。先核對同一輸入下的模擬輸出、RNG、事件與快照，再進下一批。
-8. **複核共用渲染候選。** 有具體通用介面時，依第 4.1 節另開下移批次，並驗證共用公開介面和現有呈現行為。
-
-## 8. 驗收條件
-
-- 每批執行 `pnpm run check`。核對架構檢查、靜態資料、正式建置與單元測試。
-- `pages/battle/index.ts` 維持 `BattlePage` 的公開介面。模組分組後，層級方向、slice 隔離和私有資料的匯入規則均通過架構檢查。
-- 同一種子與輸入產生一致的戰鬥狀態、事件順序、傷害與掉落結果。相同模擬步在 1× 與 4× 的輸出一致。舊的續玩快照與重播維持相容。 [首領模擬基準](../boss-behavior-tree/PLAN.md#2-每個模擬步的順序)
-- 選卡期間的繪製節流、手動暫停、死亡化光、透明精靈排序與預警的地形深度行為維持一致。 [畫面設定測試](../../ro-survivors-ng/src/widgets/battle-arena/lib/scene/battle-display-settings.spec.ts) · [透明精靈批次測試](../../ro-survivors-ng/src/widgets/battle-arena/lib/battle-sprite-batches.spec.ts)
-- 減少動態效果與視覺物理設定維持既有呈現。開關視覺物理時，模擬狀態與拾取位置一致。離開場景後，延遲載入的素材不再更新已釋放的物件。 [掉落物物理隔離測試](../../ro-survivors-ng/src/widgets/battle-arena/lib/pickups/battle-cosmetic-physics.integration.spec.ts)
-- 完成 `bosses/` 批次後，程式匯入、腳本和文件的現行路徑均指向新目錄。歷史紀錄保留當時路徑與提交資訊。
-- 新增或修改的具名宣告依 `AGENTS.md` 補齊中文文件註解。測試跟隨責任搬移並保留既有案例。 [註解規範](../../AGENTS.md)
-
-## 9. 待驗證事項
-
-- 依第 4.1 節確認哪些渲染程式碼可共用。記錄可重用的介面與資源所有權後，再決定下移範圍。
-- 依每批的實際匯入與狀態讀寫確認 `model/` 的檔案歸屬。特別核對模擬器、快照與技能排程之間的順序。
-- 開始 `bosses/` 批次時，核對首領行為樹遷移使用的路徑與重疊檔案。
+- 單元測試緊鄰實作。拆開 `battle-shortcuts.spec.ts` 的倍速、固定步進與偏好案例。將 `battle-view-builders.spec.ts` 內的控制列測試移至控制列旁。
+- 僅驗證開局與獎勵的規則測試移入遊戲。涉及路由、倉庫寫入或圖鑑畫面的整合測試留在 Web。單獨驗證戰場核心的案例隨核心放置。保留消費端的公開介面測試。
+- 搬移 `picker-view.rules.ts` 時，同批更新 [check-static-data.test.mjs](../../ro-survivors-ng/scripts/check-static-data.test.mjs) 載入 `resolvePickerCardIcon` 的固定路徑。搜尋測試、QA 腳本、語系檔相對路徑與文件連結。
+- 從第 1 節分別查找「小地圖座標」「倍速循環」「寶箱容量」「浮字顏色」「續玩快照比對」。每項都要能直接定位主要實作及對應測試，無須沿轉匯檔追查。
+- `battle.page.ts` 以 300～500 行作為本期估算。若仍超出，記錄剩餘職責與保留原因。避免為達行數拆出沒有獨立責任的檔案。
 
 ## 10. 跨頁需求出現時的分層條件
 
-2026-12-10 使用者決定把訓練場做成獨立頁面，第二列的條件因此成立。後續工作見 [戰場核心下移與關卡分組](../battle-arena/PLAN.md)。
-
-| 情況 | 處理方式 |
-| --- | --- |
-| Widget 需要更多戰鬥資訊 | 先由頁面擴充傳入的畫面資料或事件欄位。檢查 Widget 的介面能否維持獨立。 |
-| 第二個頁面需要執行同一套戰鬥模擬 | 盤點重用的規則、狀態和事件。通用領域概念形成清楚的介面後，評估建立 `entities/battle` 或更小的實體 slice。逐步搬移實際需要的部分。 |
-| 第二個頁面需要同一個戰場畫面 | 若戰場已有獨立的狀態輸入、畫面事件與資源生命週期，評估建立 `widgets/battle-viewport`。 |
-| 多個頁面需要相同的玩家操作 | 能描述該操作的輸入、結果與依賴時，評估抽成 Feature。 |
+第一階段先保留戰鬥頁私有的模擬與場景。當第二個頁面需要同一套模擬與畫面時，再評估共用介面。2026-12-10 決定將訓練場做成獨立頁面，後續由[戰場核心下移與關卡分組](../battle-arena/PLAN.md)承接。該計畫的實作紀錄可用來追查場景和關卡的搬移。
 
 ## 11. 使用者決定與偏離原作
 
 | 日期 | 決定 | 狀態 |
 | --- | --- | --- |
-| 2026-12-10 | 戰鬥頁依 FSD 拆分。此階段先建立規劃。 | 規劃完成 |
-| 2026-12-10 | `battle-simulator.ts` 與拆出的每個實作檔以約 500 行為目標。 | 已實作 |
-| 2026-12-10 | `model/boss-attacks/` 改名為 `model/bosses/`，同步更新文件連結。 | 已實作 |
+| 2026-12-10 | 戰鬥頁依 FSD 拆分。先分組頁面私有模組。 | 第一階段已完成 |
+| 2026-12-10 | `battle-simulator.ts` 與拆出的每個實作檔以約 500 行為目標。 | 第一階段已完成 |
+| 2026-12-10 | 將 `model/boss-attacks/` 改名為 `model/bosses/`，同步更新文件連結。 | 第一階段已完成 |
+| 2026-12-12 | 重寫本計畫。重新評估頁面模型與 UI 的分層，改善檔案查找。 | 第二階段規劃。 |
+| 2026-12-12 | 使用 `ro-survivors-ng/` 作為工作區根目錄。外層既有專案與資料維持原位。 | 根目錄已確定，尚未搬移。 |
+| 2026-12-12 | 共用一份 `package.json`，採用 `src/engine`、`src/game`、`src/renderer`、`src/web`。保留根目錄 pnpm 設定。 | 已定案，取代先前的多套件提案。 |
+
+本期只調整內部結構，不新增玩法或變更原作行為。
 
 ## 12. 實作紀錄
 
-- 完成 `lib/` 與 `model/` 分組。場景分別委派給掉落物、鏡頭、怪物、玩家、首領預警和一次性特效模組。技能投射物和區域共用原有的素材資源。浮字樣式與姿勢各自接受原有測試驗證。
-- 模擬器主檔從 6,714 行降為 409 行。拆出固定步進、狀態檢視、存檔、技能調度、命中、掉落及其他子系統。模擬器抽出的實作以約 500 行為規模，其中讀檔模組約 510 行。
-- 完成 `boss-attacks/` 到 `bosses/` 的改名和現行連結更新。同步保留 `63b2f045` 的第 12 版首領行為樹快照。
-- 精靈批次、浮字池和光柱仍持有戰鬥呈現規則。本批留在戰鬥頁，符合第 4.1 節的共用介面判準。
-- `pnpm run check` 通過。架構檢查掃描 1,025 個來源檔和 4,271 條本機依賴。正式建置、17 項工具測試及 5,181 項 Angular 測試均通過。
+第一階段以 `d7fd956e` 為拆分前基準。以下是當時的結果，不代表第二階段已通過驗收。
 
-DONE
+- 完成 `lib/` 與 `model/` 分組。拆分場景、掉落物、鏡頭、角色、首領預警、技能特效與浮字呈現。精靈批次、浮字池與光柱仍含戰鬥規則，未移入 `shared`。
+- 模擬器主檔從 6,714 行降到 409 行。讀檔模組約 510 行。完成首領目錄改名，保留 `63b2f045` 的第 12 版首領行為樹快照。
+- 當時 `pnpm run check` 通過。架構檢查掃描 1,025 個來源檔及 4,271 條本機依賴。正式建置、17 項工具測試與 5,181 項 Angular 測試通過。
+
+第二階段尚未實作。每批完成後在此記錄變更、驗證結果與未解決事項。
