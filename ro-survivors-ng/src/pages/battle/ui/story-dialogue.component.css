@@ -1,0 +1,126 @@
+dialog {
+  --gutter: clamp(20px, 4vw, 36px);
+  /* 以畫面下半部的中央為基準，讓直式長螢幕的對話靠近角色。 */
+  inset-block: 46dvh env(safe-area-inset-bottom);
+  margin: auto;
+  inline-size: min(760px, 92vw);
+  max-inline-size: calc(100vw - 28px - env(safe-area-inset-left) - env(safe-area-inset-right));
+  max-block-size: none;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  background: transparent;
+}
+
+dialog::backdrop {
+  background: linear-gradient(#030c20a6, #07132514 36%, #0713250a 54%, #020b20b8);
+}
+
+button.ro-window {
+  position: relative;
+  inline-size: 100%;
+  max-width: none;
+  overflow: visible;
+  padding: 30px var(--gutter) 12px;
+  text-align: start;
+  color: var(--ro-text);
+  touch-action: manipulation;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--ro-blue-1);
+  outline-offset: 4px;
+}
+
+#story-speaker {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: var(--gutter);
+  transform: translateY(-50%);
+  min-inline-size: 7em;
+  max-inline-size: calc(100% - 2 * var(--gutter));
+  justify-content: center;
+  padding: 5px 20px;
+  border: 1px solid #2f4a8a;
+  border-radius: var(--radius-window);
+  box-shadow:
+    inset 0 1px #ffffff8c,
+    0 0 0 2px var(--ro-highlight),
+    0 2px 5px #0004;
+  font-size: clamp(16px, 2vw, 19px);
+  font-weight: 900;
+}
+
+#story-text {
+  display: block;
+  font-size: clamp(16px, 2vw, 19px);
+  line-height: 1.65;
+  letter-spacing: 0.035em;
+  min-block-size: 2lh;
+  max-block-size: max(2lh, 44dvh - 96px);
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+  scrollbar-color: var(--ro-border) transparent;
+  scrollbar-width: thin;
+}
+
+#story-continue {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 8px;
+  color: var(--ro-blue-3);
+  font-weight: 800;
+  font-size: var(--fs-lg);
+  letter-spacing: 0.08em;
+}
+
+#story-continue::before {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--ro-line) 40%, var(--ro-btn-border));
+}
+
+#story-continue svg {
+  width: 16px;
+}
+
+button:is(:hover, :active) #story-continue {
+  color: var(--ro-blue-2);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #story-continue svg {
+    animation: beckon 850ms ease-in-out infinite alternate;
+  }
+
+  @keyframes beckon {
+    to {
+      transform: translateY(4px);
+    }
+  }
+}
+
+@media (max-height: 520px) {
+  dialog {
+    inset-block-start: 50dvh;
+  }
+  button.ro-window {
+    padding-block: 22px 10px;
+  }
+  #story-speaker {
+    font-size: var(--fs-lg);
+    padding-block: 3px;
+  }
+  #story-text {
+    font-size: 15px;
+    line-height: 1.45;
+    max-block-size: max(2lh, 44dvh - 80px);
+  }
+  #story-continue {
+    margin-top: 2px;
+    font-size: var(--fs-md);
+  }
+}

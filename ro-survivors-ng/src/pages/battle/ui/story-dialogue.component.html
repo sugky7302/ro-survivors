@@ -1,0 +1,26 @@
+<dialog
+  #dialog
+  aria-labelledby="story-speaker"
+  closedby="none"
+  (keydown.escape)="$event.preventDefault()"
+  (cancel)="$event.preventDefault()"
+>
+  <button
+    class="ro-window"
+    type="button"
+    aria-labelledby="story-continue"
+    aria-describedby="story-text"
+    (click)="advance.emit()"
+  >
+    <span aria-live="polite" aria-atomic="true">
+      <span id="story-speaker" class="ro-title">{{ line()[0] | translate }}</span>
+      <span id="story-text">{{ line()[1] | translate }}</span>
+    </span>
+    <span id="story-continue">
+      {{ 'battle.pause.resume' | translate }}
+      <svg viewBox="0 0 20 14" aria-hidden="true">
+        <path fill="currentColor" d="M0 1 10 5 20 1 10 13Z" />
+      </svg>
+    </span>
+  </button>
+</dialog>

@@ -82,7 +82,7 @@ import { DifficultyRepository } from '@features/difficulty';
 import { RunProgress, StoryRewardComponent, storyPromotions, storyWeaponIds, type StoryRewardChoice } from '@features/run-progress';
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { formatLocale, TranslatePipe, TranslateService, type TranslationArgs, type Translator } from '@shared/lib/i18n';
-import { OverlayService, RoWindowComponent, RoButtonDirective } from '@shared/ui';
+import { OverlayService, RoButtonDirective } from '@shared/ui';
 import { OptionsComponent } from '@widgets/options';
 import { CELL_SIZE } from '@shared/lib/world-renderer';
 import { battleConfig, battleRewards } from '../model/battle-entry';
@@ -103,6 +103,7 @@ import type { BattleScene } from '@widgets/battle-arena';
 import { loadBattlePaperdollAppearance } from '@widgets/battle-arena';
 import { nextBattleSpeed, readCompactDrops, writeCompactDrops, type BattleShortcutToggle } from '../model/battle-shortcuts';
 import { BattleShortcutsComponent } from './battle-shortcuts.component';
+import { StoryDialogueComponent } from './story-dialogue.component';
 import { DemoBarComponent } from './demo-bar.component';
 import { LevelUpPickerComponent, type PickerChoiceView, type PickerView } from '@widgets/level-up-picker';
 import {
@@ -148,10 +149,10 @@ const DPS_OPEN_KEY = 'ro-survivors.dps-open';
 /** 戰鬥頁面（路由 'battle'，由 t24 登記）。 */
 @Component({
   selector: 'app-battle',
-  imports: [BattleArenaCanvasComponent, ChatLogComponent, LevelUpPickerComponent, BattleHudComponent, DropRevealComponent, DpsMeterComponent, PauseSummaryComponent, OptionsComponent, RoWindowComponent, RoButtonDirective, StoryRewardComponent, DemoBarComponent, BattleShortcutsComponent, TranslatePipe, BattleStatWindowComponent],
+  imports: [BattleArenaCanvasComponent, ChatLogComponent, LevelUpPickerComponent, BattleHudComponent, DropRevealComponent, DpsMeterComponent, PauseSummaryComponent, OptionsComponent, StoryDialogueComponent, RoButtonDirective, StoryRewardComponent, DemoBarComponent, BattleShortcutsComponent, TranslatePipe, BattleStatWindowComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="battle-root">
+    <div class="battle-root" [class.in-dialogue]="dialogue()">
       <battle-arena-canvas />
       @if (!sceneVisible() && !error()) {
         <div class="battle-loading" role="status">{{ 'battle.loading' | translate }}</div>
@@ -253,13 +254,8 @@ const DPS_OPEN_KEY = 'ro-survivors.dps-open';
           @if (objective.charge > 0) { <progress [value]="objective.charge" max="1"></progress> }
         </aside>
       }
-      @if (dialogue(); as line) {
-        <div class="story-overlay">
-          <ro-window [windowTitle]="line[0] | translate">
-            <p>{{ line[1] | translate }}</p>
-            <button roButton type="button" (click)="advanceStory()">{{ 'battle.pause.resume' | translate }}</button>
-          </ro-window>
-        </div>
+      @if (sceneVisible() && dialogue(); as line) {
+        <battle-story-dialogue [line]="line" (advance)="advanceStory()" />
       }
       @if (reward(); as current) {
         <div class="story-overlay">
@@ -390,7 +386,9 @@ const DPS_OPEN_KEY = 'ro-survivors.dps-open';
       .story-quest span { margin-inline-start: 8px; }
       .story-quest progress { display: block; margin-top: 6px; }
       .story-overlay { position: absolute; z-index: 55; inset: 0; display: grid; align-items: end; justify-items: center; padding: 20px; background: rgb(0 0 0 / 25%); }
-      .story-overlay ro-window { width: min(520px, 100%); }
+      .in-dialogue > :is(.battle-hud, .tc-pause, .in-battle, .battle-announcements, .story-quest) {
+        visibility: hidden;
+      }
       .picker-overlay { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0, 0, 0, 0.45); }
       /* 暖身副本以全透明方式完成版面、繪製與素材解碼，不顯示也不接收互動。 */
       .picker-overlay.pk-warmup { opacity: 0; pointer-events: none; }

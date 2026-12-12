@@ -9,7 +9,7 @@ const SETTINGS = 'ro-survivors:settings';
 const STAGE_DIALOG = 'ro-stage-select-dialog';
 const DEPART = STAGE_DIALOG + ' [data-action="depart"]';
 const ROSTER_SLOT = '#charselect #slots button.slot:not(.empty)';
-const STORY_CONTINUE = 'app-battle .story-overlay ro-window button';
+const STORY_CONTINUE = 'app-battle battle-story-dialogue dialog[open] button';
 const PICKER = 'level-up-picker .pk-card';
 const SAVE_CONFIRM = 'app-save-transfer dialog[open] [roWindowFooter] button.primary';
 const SAVE_FILE = '#save-transfer-actions input[type="file"]';
@@ -105,6 +105,15 @@ async function castle(cdp, shot) {
   await cdp.wait(storyButton, { ...load, label: '城堡故事入口已解鎖' });
   await cdp.click(storyButton);
   await cdp.wait(STORY_CONTINUE, { ...load, label: '城堡婚禮對話' });
+  // 對話期間戰鬥暫停。若 Esc 單獨關閉視窗，玩家會失去推進劇情的入口。
+  await cdp.pressKey('Escape');
+  assert.ok(await cdp.visible(STORY_CONTINUE), 'Esc 應保留劇情對話');
+  const dialogue = await cdp.evaluate((selector) => {
+    const { top, bottom } = document.querySelector(selector).getBoundingClientRect();
+    return { center: (top + bottom) / 2 / innerHeight, gap: innerHeight - bottom };
+  }, STORY_CONTINUE);
+  assert.ok(dialogue.center > 0.5 && dialogue.center < 0.8 && dialogue.gap > 0,
+    '對話框應位於畫面中下方，並保留底部空間');
   assert.equal(await cdp.evaluate(() => new URL(location.href).searchParams.get('stageId')), 'prt_castle');
   const defense = await cdp.evaluate(() => {
     const page = window.ng.getComponent(document.querySelector('app-battle'));
