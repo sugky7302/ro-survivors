@@ -64,6 +64,9 @@
     "place": "艾爾貝塔海岸"
   },
   "sunkenStory": {
+    "floor1": "失事輪 1F",
+    "floor2": "失事輪 2F",
+    "island": "失事輪島",
     "name": "失事輪（劇情）"
   },
   "toyFactory": {

@@ -64,6 +64,9 @@
     "place": "Alberta Coast"
   },
   "sunkenStory": {
+    "floor1": "Sunken Ship 1F",
+    "floor2": "Sunken Ship 2F",
+    "island": "Sunken Ship Island",
     "name": "Sunken Ship (story)"
   },
   "toyFactory": {

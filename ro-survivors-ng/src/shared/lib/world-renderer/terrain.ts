@@ -477,6 +477,7 @@ export class TerrainRenderer {
     this.owned.push(mesh);
   }
 
+  /** 使用地圖的牆面 UV 建立側面，並沿用地面的光影圖集。 */
   private buildWalls(wallsBytes: ArrayBuffer): void {
     const walls = new Float32Array(wallsBytes);
     const decoded = decodeWallGeometry(walls, CELL_SIZE, this.heightScale, this.mapOffsetX, this.mapOffsetY);
@@ -484,7 +485,8 @@ export class TerrainRenderer {
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(decoded.positions, 3));
     geometry.setIndex(decoded.indices);
-    const textured = this.metadata?.texturedWalls || this.metadata?.name === 'pyramid';
+    const map = this.metadata;
+    const textured = map?.texturedWalls || map?.name === 'pyramid' || map?.name === 'sunken';
     const floorMaterial = textured ? this.floorMaterial : null;
     if (floorMaterial) {
       geometry.setAttribute('uv', new THREE.Float32BufferAttribute(decoded.uvs, 2));

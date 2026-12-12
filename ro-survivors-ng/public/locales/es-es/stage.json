@@ -64,6 +64,9 @@
     "place": "Costa de Alberta"
   },
   "sunkenStory": {
+    "floor1": "Barco hundido 1F",
+    "floor2": "Barco hundido 2F",
+    "island": "Isla del barco hundido",
     "name": "Barco hundido (historia)"
   },
   "toyFactory": {

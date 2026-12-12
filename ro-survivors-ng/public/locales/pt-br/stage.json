@@ -64,6 +64,9 @@
     "place": "Costa de Alberta"
   },
   "sunkenStory": {
+    "floor1": "Navio Naufragado 1F",
+    "floor2": "Navio Naufragado 2F",
+    "island": "Ilha do Navio Naufragado",
     "name": "Navio Naufragado (história)"
   },
   "toyFactory": {

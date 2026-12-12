@@ -1300,7 +1300,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       facingY: state.player.facingY,
       imageUrl: this.arena?.minimapUrl ?? '',
       areaName: area
-        ? this.label(area.name)
+        ? this.label(area.nameKey)
         : resolveBattleAreaName(this.stageId, this.mapId, (key) => this.label(key)),
       coordX: coord.x,
       coordY: coord.y,

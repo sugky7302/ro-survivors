@@ -70,7 +70,8 @@ export interface StageSnapshotHooks {
 
 /** 以地圖格座標定義劇情的小地圖區域。 */
 export interface StageMinimapArea {
-  readonly name: string;
+  /** 由戰鬥頁依目前語系翻譯的區域名稱鍵。 */
+  readonly nameKey: string;
   readonly x0: number;
   readonly y0: number;
   readonly x1: number;

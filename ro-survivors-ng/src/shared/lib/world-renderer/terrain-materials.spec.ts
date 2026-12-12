@@ -7,11 +7,17 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it('使用地面圖集畫牆，水面只覆蓋有效且低於水位的地格', async () => {
+it.each([
+  ['sunken', undefined, true],
+  ['pyramid', undefined, true],
+  ['prt_sewer', undefined, false],
+  ['prt_throne', undefined, false],
+  ['custom', true, true],
+] as const)('%s 使用對應的牆面材質，裁切水面只覆蓋低於水位的有效地格', async (name, texturedWalls, usesAtlas) => {
   const map = {
-    width: 3, height: 1, zoom: 10, cells: 'cells.bin', heights: 'heights.bin',
+    name, width: 3, height: 1, zoom: 10, cells: 'cells.bin', heights: 'heights.bin',
     walls: 'walls.bin', atlas: 'atlas.png', shadow: 'shadow.png', light: 'light.png',
-    minimap: 'minimap.png', models: 'models.json', texturedWalls: true, clipWaterToTerrain: true,
+    minimap: 'minimap.png', models: 'models.json', texturedWalls, clipWaterToTerrain: true,
   };
   const uv = [0, 0, 1, 0, 0, 1, 1, 1];
   const wallUvs = [0, 0.5, 1, 0.5, 0, 1, 1, 1];
@@ -40,8 +46,13 @@ it('使用地面圖集畫牆，水面只覆蓋有效且低於水位的地格', a
   try {
     await terrain.ready;
     const [floor, wall, water] = scene.children as THREE.Mesh[];
-    expect(wall.material).toBe(floor.material);
-    expect(Array.from(wall.geometry.getAttribute('uv').array)).toEqual(wallUvs);
+    if (usesAtlas) {
+      expect(wall.material).toBe(floor.material);
+      expect(Array.from(wall.geometry.getAttribute('uv').array)).toEqual(wallUvs);
+    } else {
+      expect(wall.material).toBeInstanceOf(THREE.MeshLambertMaterial);
+      expect(wall.geometry.getAttribute('uv')).toBeUndefined();
+    }
     expect(water.geometry.getAttribute('position').count).toBe(4);
     water.geometry.computeBoundingBox();
     expect(water.geometry.boundingBox?.min.x).toBe(128);

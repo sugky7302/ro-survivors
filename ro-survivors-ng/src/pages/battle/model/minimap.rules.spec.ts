@@ -1,3 +1,4 @@
+import { localeFixtureTranslator } from '@shared/lib/i18n/testing';
 import { resolveStageStory } from '@widgets/battle-arena';
 import { describe, expect, it } from 'vitest';
 import {
@@ -22,12 +23,22 @@ describe('minimap 換算與區域', () => {
     expect(minimapAreaCoord(0, 199.9, { x0: 0, y1: 200 })).toEqual({ x: 0, y: 0 });
   });
 
-  it('找出所在區域（區域內、區域邊界、區域外）', () => {
-    expect(minimapFindArea(100, 100, areas)?.name).toBe('Barco hundido 1F');
-    expect(minimapFindArea(300, 100, areas)?.name).toBe('Barco hundido 2F');
-    // 邊界 x1 為開區間，l=200 屬於第二區
-    expect(minimapFindArea(200, 100, areas)?.name).toBe('Barco hundido 2F');
-    // 區域外（y1=140 以上）
+  it('找出所在區域並保留開區間邊界', () => {
+    expect(minimapFindArea(100, 100, areas)).toBe(areas[0]);
+    expect(minimapFindArea(300, 100, areas)).toBe(areas[1]);
+    expect(minimapFindArea(200, 100, areas)).toBe(areas[1]);
+    expect(minimapFindArea(450, 100, areas)).toBe(areas[2]);
     expect(minimapFindArea(450, 160, areas)).toBeUndefined();
+  });
+
+  it.each([
+    ['zh-TW', '失事輪 1F', '失事輪 2F', '失事輪島'],
+    ['en', 'Sunken Ship 1F', 'Sunken Ship 2F', 'Sunken Ship Island'],
+    ['es', 'Barco hundido 1F', 'Barco hundido 2F', 'Isla del barco hundido'],
+    ['pt-BR', 'Navio Naufragado 1F', 'Navio Naufragado 2F', 'Ilha do Navio Naufragado'],
+    ['ja', '沈没船 1F', '沈没船 2F', '沈没船の島'],
+  ] as const)('以 %s 顯示沉船兩層與島嶼的小地圖標題', (locale, floor1, floor2, island) => {
+    const translate = localeFixtureTranslator(locale);
+    expect(areas.map(({ nameKey }) => translate(nameKey))).toEqual([floor1, floor2, island]);
   });
 });

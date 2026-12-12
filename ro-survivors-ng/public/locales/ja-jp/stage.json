@@ -64,6 +64,9 @@
     "place": "アルベルタの海岸"
   },
   "sunkenStory": {
+    "floor1": "沈没船 1F",
+    "floor2": "沈没船 2F",
+    "island": "沈没船の島",
     "name": "沈没船（ストーリー）"
   },
   "toyFactory": {
