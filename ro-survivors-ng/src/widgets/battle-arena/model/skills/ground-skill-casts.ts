@@ -88,33 +88,4 @@ export const groundSkillCasts = {
     host.emitSfx('ef_signum', skillCastVolume('ef_signum'));
     return true;
   },
-
-  enchant_poison: ({ host, durMs }) => {
-    if (!host.findNearestEnemy(400)) return false;
-    host.applyBuff('enchant_poison', 1, durMs(12));
-    host.emitFx(host.playerX, host.playerY, 64, 'fx_enchant_poison', 800);
-    host.emitSfx('ef_poisonattack', skillCastVolume('ef_poisonattack'));
-    return true;
-  },
-
-  venom_dust: ({ spec, eff, hitFlags, host, durMs }) => {
-    const target = host.findNearestEnemy(340);
-    if (!target) return false;
-    const radius = 100 * host.stats.areaMult * eff.areaFactor;
-    host.spawnZone({
-      skillId: spec.id,
-      kind: 'ground',
-      x: target.x,
-      y: target.y,
-      radius,
-      ttlMs: durMs(6),
-      tickMs: 500,
-      rawDamagePerTick: 7.7 * eff.dmgFactor,
-      element: 'poison',
-      fx: 'fx_venom_dust',
-      hitFlags: mergeSkillHitFlags(hitFlags, { poison: 0.35 }),
-    });
-    host.emitSfx('ef_venomsplasher', skillCastVolume('ef_venomsplasher'));
-    return true;
-  },
 } satisfies Readonly<Record<string, DedicatedSkillCast>>;

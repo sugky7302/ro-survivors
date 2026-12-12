@@ -7,6 +7,7 @@ import { merchantCastHandlers } from './merchant';
 import { ninjaCastHandlers } from './ninja';
 import type { CastHandler } from './shared/handler';
 import { taekwonCastHandlers } from './taekwon';
+import { thiefCastHandlers } from './thief';
 
 /** 只登記已完成分組的職業。未登記的技能仍由原本的機制表處理。 */
 const castHandlers: Readonly<Partial<Record<string, CastHandler>>> = {
@@ -17,6 +18,7 @@ const castHandlers: Readonly<Partial<Record<string, CastHandler>>> = {
   ...archerCastHandlers,
   ...mageCastHandlers,
   ...merchantCastHandlers,
+  ...thiefCastHandlers,
 };
 
 /** 依技能 ID 取出施放處理器，排除物件原型上的同名屬性。 */
