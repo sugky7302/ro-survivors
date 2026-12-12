@@ -9,7 +9,7 @@ import {
   normalizeAssetBase,
   resolveAssetUrl,
 } from './asset-url';
-import type { AssetManifest } from './manifest.types';
+import type { AssetManifest, PersonalCosmeticCatalog } from './manifest.types';
 
 export type FetchLike = (input: string) => Promise<{
   ok: boolean;
@@ -46,7 +46,32 @@ export function isAssetManifest(value: unknown): value is AssetManifest {
   );
 }
 
-/** 抓取並驗證 assets/manifest.json。 */
+/** 驗證個人造型索引包含服裝、髮型、頭飾與背飾四個陣列欄位。 */
+export function isPersonalCosmeticCatalog(value: unknown): value is PersonalCosmeticCatalog {
+  if (!value || typeof value !== 'object') return false;
+  const record = value as Record<string, unknown>;
+  return ['outfit', 'hair', 'headwear', 'robe'].every((key) => Array.isArray(record[key]));
+}
+
+/** 以同一個素材基底路徑載入選用的個人造型索引；找不到或格式不符時回傳 null。 */
+export async function fetchPersonalCosmeticCatalog(
+  options: LoadManifestOptions = {},
+): Promise<PersonalCosmeticCatalog | null> {
+  const base = normalizeAssetBase(options.base ?? DEFAULT_ASSET_BASE);
+  const url = `${base}personal-cosmetics/catalog.json`;
+  const fetcher: FetchLike = options.fetchFn ?? ((input) => fetch(input));
+  try {
+    const response = await fetcher(url);
+    if (!response.ok) return null;
+    const data = await response.json();
+    return isPersonalCosmeticCatalog(data) ? data : null;
+  } catch {
+    // 個人造型是選用功能，任何載入或解析失敗都靜默略過。
+    return null;
+  }
+}
+
+/** 抓取並驗證 assets/manifest.json；存在個人造型索引時一併掛載到 characters.personalCosmetics。 */
 export async function fetchAssetManifest(options: LoadManifestOptions = {}): Promise<AssetManifest> {
   const base = normalizeAssetBase(options.base ?? DEFAULT_ASSET_BASE);
   const query = options.version ? `?v=${encodeURIComponent(options.version)}` : '';
@@ -59,6 +84,13 @@ export async function fetchAssetManifest(options: LoadManifestOptions = {}): Pro
   const data = await response.json();
   if (!isAssetManifest(data)) {
     throw new Error('素材清單格式無效，缺少必要區段。');
+  }
+  // manifest.json 已帶個人造型欄位時以它為準，不再覆蓋。
+  if (!data.characters.personalCosmetics) {
+    const catalog = await fetchPersonalCosmeticCatalog({ ...options, base });
+    if (catalog) {
+      return { ...data, characters: { ...data.characters, personalCosmetics: catalog } };
+    }
   }
   return data;
 }

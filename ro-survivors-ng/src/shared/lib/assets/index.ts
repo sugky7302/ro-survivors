@@ -11,6 +11,7 @@ export type {
   ManifestEquipmentSection,
   ManifestItemMeta,
   PalettePartRef,
+  PersonalCosmeticCatalog,
 } from './manifest.types';
 
 export {
@@ -38,7 +39,9 @@ export {
 export {
   AssetManifestService,
   fetchAssetManifest,
+  fetchPersonalCosmeticCatalog,
   isAssetManifest,
+  isPersonalCosmeticCatalog,
   resolveStartupConcurrency,
   runStartupPreload,
   type FetchLike,

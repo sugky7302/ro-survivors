@@ -2,11 +2,14 @@ import { TestBed } from '@angular/core/testing';
 import {
   AssetManifestService,
   fetchAssetManifest,
+  fetchPersonalCosmeticCatalog,
   isAssetManifest,
+  isPersonalCosmeticCatalog,
   resolveStartupConcurrency,
   runStartupPreload,
   type AssetManifest,
   type FetchLike,
+  type PersonalCosmeticCatalog,
 } from './index';
 
 const VALID_MANIFEST: AssetManifest = {
@@ -24,6 +27,19 @@ const VALID_MANIFEST: AssetManifest = {
   fxTextures: {},
 };
 
+const PERSONAL_CATALOG: PersonalCosmeticCatalog = {
+  outfit: [
+    {
+      id: 'beach',
+      name: 'Beach',
+      parts: { m: { json: 'personal-cosmetics/outfit/outfit_beach.json', palettes: 1 } },
+    },
+  ],
+  hair: [],
+  headwear: [],
+  robe: [],
+};
+
 describe('assets/manifest-loader', () => {
   it('驗證 manifest.json 必要結構', () => {
     expect(isAssetManifest(VALID_MANIFEST)).toBe(true);
@@ -35,15 +51,84 @@ describe('assets/manifest-loader', () => {
     const requested: string[] = [];
     const okFetch: FetchLike = async (url) => {
       requested.push(url);
+      if (url.includes('personal-cosmetics/catalog.json')) {
+        return { ok: false, status: 404, json: async () => ({}) };
+      }
       return { ok: true, status: 200, json: async () => VALID_MANIFEST };
     };
 
     const result = await fetchAssetManifest({ base: 'assets/', version: 'abc123', fetchFn: okFetch });
     expect(result).toEqual(VALID_MANIFEST);
-    expect(requested).toEqual(['assets/manifest.json?v=abc123']);
+    expect(requested).toEqual(['assets/manifest.json?v=abc123', 'assets/personal-cosmetics/catalog.json']);
 
     const failFetch: FetchLike = async () => ({ ok: false, status: 404, json: async () => ({}) });
     await expect(fetchAssetManifest({ fetchFn: failFetch })).rejects.toThrow('HTTP 404');
+  });
+
+  it('驗證個人造型索引四類欄位皆為陣列', () => {
+    expect(isPersonalCosmeticCatalog(PERSONAL_CATALOG)).toBe(true);
+    expect(isPersonalCosmeticCatalog({ outfit: [], hair: [], headwear: [], robe: 'x' })).toBe(false);
+    expect(isPersonalCosmeticCatalog(null)).toBe(false);
+  });
+
+  it('載入個人造型索引並掛載到 characters.personalCosmetics', async () => {
+    const fetchFn: FetchLike = async (url) => {
+      if (url.includes('personal-cosmetics/catalog.json')) {
+        return { ok: true, status: 200, json: async () => PERSONAL_CATALOG };
+      }
+      return { ok: true, status: 200, json: async () => VALID_MANIFEST };
+    };
+
+    const result = await fetchAssetManifest({ base: 'assets/', fetchFn });
+    expect(result.characters.personalCosmetics).toEqual(PERSONAL_CATALOG);
+  });
+
+  it('個人造型索引 404 時靜默略過', async () => {
+    const fetchFn: FetchLike = async (url) => {
+      if (url.includes('personal-cosmetics/catalog.json')) {
+        return { ok: false, status: 404, json: async () => ({}) };
+      }
+      return { ok: true, status: 200, json: async () => VALID_MANIFEST };
+    };
+
+    const result = await fetchAssetManifest({ base: 'assets/', fetchFn });
+    expect(result.characters.personalCosmetics).toBeUndefined();
+    expect(result).toEqual(VALID_MANIFEST);
+  });
+
+  it('個人造型索引格式錯誤時靜默略過', async () => {
+    const fetchFn: FetchLike = async (url) => {
+      if (url.includes('personal-cosmetics/catalog.json')) {
+        return { ok: true, status: 200, json: async () => ({ outfit: 'not-array', hair: [], headwear: [], robe: [] }) };
+      }
+      return { ok: true, status: 200, json: async () => VALID_MANIFEST };
+    };
+
+    const result = await fetchAssetManifest({ base: 'assets/', fetchFn });
+    expect(result.characters.personalCosmetics).toBeUndefined();
+  });
+
+  it('個人造型索引網路錯誤時回傳 null', async () => {
+    const fetchFn: FetchLike = async () => {
+      throw new Error('network down');
+    };
+    await expect(fetchPersonalCosmeticCatalog({ base: 'assets/', fetchFn })).resolves.toBeNull();
+  });
+
+  it('manifest.json 已帶個人造型欄位時以 manifest 為準', async () => {
+    const requested: string[] = [];
+    const withCatalog: AssetManifest = {
+      ...VALID_MANIFEST,
+      characters: { ...VALID_MANIFEST.characters, personalCosmetics: PERSONAL_CATALOG },
+    };
+    const fetchFn: FetchLike = async (url) => {
+      requested.push(url);
+      return { ok: true, status: 200, json: async () => withCatalog };
+    };
+
+    const result = await fetchAssetManifest({ base: 'assets/', fetchFn });
+    expect(result.characters.personalCosmetics).toEqual(PERSONAL_CATALOG);
+    expect(requested).toEqual(['assets/manifest.json']);
   });
 
   it('127.0.0.1 啟用 8 併發上限，其他主機不設上限', () => {
@@ -87,7 +172,7 @@ describe('assets/manifest-loader', () => {
       service.load({ fetchFn: flakyFetch }),
     ]);
     expect(first).toBe(second);
-    expect(callCount).toBe(2);
+    expect(callCount).toBe(3);
     expect(service.ready()).toBe(true);
     expect(service.progress()).toBe(1);
     expect(service.resolveUrl('icons/job_knight.png')).toBe('assets/icons/job_knight.png');

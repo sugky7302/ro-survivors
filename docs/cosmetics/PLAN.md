@@ -85,7 +85,9 @@ interface CosmeticDefinition { id: number; slot: CosmeticSlot; covers?: Cosmetic
 
 ## 本機造型庫
 
-執行 `scripts/import-personal-cosmetics.py` 時，依序指定已授權的服裝 ZIP、髮型與配件 ZIP，以及新的本機輸出目錄。這個目錄可放在專案之外。執行 `qa/serve.py` 時，用 `--personal-cosmetics-dir` 指定相同目錄。伺服器將造型索引加到本機素材清單。
+執行 `scripts/import-personal-cosmetics.py` 時，依序指定已授權的服裝 ZIP、髮型與配件 ZIP，以及新的本機輸出目錄（內含 `catalog.json` 與 `outfit`／`hair`／`headwear`／`robe` 子目錄）。匯入完成後，在本機的 `ro-survivors-frontend-2026-12-02/assets/` 建立指向該目錄的 `personal-cosmetics` symlink（此 symlink 已加入 .gitignore，不進入版本控制）。
+
+遊戲啟動時先讀取 `assets/manifest.json`，再以相同基底路徑選讀 `personal-cosmetics/catalog.json`，並把造型索引掛到 `characters.personalCosmetics`。找不到、網路錯誤或格式不符時靜默略過，不影響啟動。因此 `ng serve` 與 `qa/serve.py` 都能使用個人造型；`qa/serve.py` 的 `--personal-cosmetics-dir` 仍可選用，僅負責把 `/assets/personal-cosmetics/*` 對應到指定目錄並驗證索引。
 
 進入普隆德拉並與造型師交談。服裝、髮型、頭飾與背飾可分別預覽及套用。造型選擇依體型、職業和坐騎狀態限制。沒有相容圖集時顯示原造型。個人素材從本機伺服器讀取，存檔只記錄選項。
 
@@ -98,3 +100,4 @@ interface CosmeticDefinition { id: number; slot: CosmeticSlot; covers?: Cosmetic
 | 2026-12-10 | 修正個人翅膀在角色背後的位置與遮擋。 | 共用同一背身影格的方向使用相同順序。翅膀與背飾跟隨目前服裝的錨點。 | 待提交 | 已實作 |
 | 2026-12-10 | 修正戰鬥中翅膀離開肩背。 | 背飾使用普攻或施法的起始影格，並跟隨當前身體錨點。原造型的身體、頭部及武器照常播放戰鬥動作。 | 待提交 | 已實作 |
 | 2026-12-10 | 修正個人服裝缺少攻擊與施法影格時手杖不同步。 | 移動時播放完整走路姿勢。原地時維持備戰或站立。攻擊與施法效果照常觸發。 | 待提交 | 已實作 |
+| 2026-12-12 | 個人造型改為獨立索引，讓 ng serve 也能顯示。 | 遊戲另行讀取 assets/personal-cosmetics/catalog.json 並掛到 characters.personalCosmetics；manifest.json 已有該欄位時以 manifest 為準。 | 待提交 | 已實作 |

@@ -13,3 +13,5 @@ save/
 # 本機獨立 repo 與個人造型原始素材，不納入版本控制。
 /ro-survivors-main/
 /Midgard Survivors *.zip
+# 個人授權造型素材的 symlink 只存在本機，不進入版本控制。
+/ro-survivors-frontend-2026-12-02/assets/personal-cosmetics

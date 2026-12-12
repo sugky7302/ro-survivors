@@ -4,7 +4,7 @@
 
 ## 檔案說明
 
-- `serve.py`：僅綁定 `127.0.0.1` 的靜態 HTTP 伺服器，將 `/assets/*` 對應到 `../ro-survivors-frontend-2026-12-02/assets/`、將 `/splash/*` 對應到 `../ro-survivors-frontend-2026-12-02/splash/`，並把 SPA 路由（`town`、`battle`、`characters`、`talents`、`credits`、`legal`）回退至 `index.html`。
+- `serve.py`：僅綁定 `127.0.0.1` 的靜態 HTTP 伺服器，將 `/assets/*` 對應到 `../ro-survivors-frontend-2026-12-02/assets/`、將 `/splash/*` 對應到 `../ro-survivors-frontend-2026-12-02/splash/`，並把 SPA 路由（`town`、`battle`、`characters`、`talents`、`credits`、`legal`）回退至 `index.html`。可用 `--personal-cosmetics-dir` 指定本機造型目錄，伺服器只把 `/assets/personal-cosmetics/*` 對應到該目錄並驗證 `catalog.json`；遊戲自行讀取該索引，伺服器不再合併到 manifest.json。
 - `serve-original.py`：僅綁定 `127.0.0.1` 的原作靜態伺服器，提供整個 `../ro-survivors-frontend-2026-12-02/` 目錄供並排畫面比對使用。
 - `cdp.mjs`：以 Node 內建 `WebSocket` 與 Chrome DevTools Protocol 啟動並控制 headless Chrome（使用暫時設定檔），封鎖並記錄所有 `127.0.0.1` 以外的請求，收集 `console` / 未捕捉例外錯誤，並提供 `goto`、`click`、`fill`、`visible`、`check`、`wait`、`evaluate`、`setFileInputFiles`、`screenshot`、`download` 與鍵盤操作。
 - `play-through.mjs`：完整遊玩驗收腳本，涵蓋標題、建角、廣場、選關、戰鬥、結算、NPC、匯出與匯入。第 20 至 36 點由 `play-through-expansion.mjs` 驗證擴充開關、城堡精銳戰、四個擴充關卡、續玩後的 MVP 預警、料理與冰凍圖示。每個檢查點都截圖，並檢查 console 錯誤及對外請求。

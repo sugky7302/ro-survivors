@@ -18,7 +18,7 @@ const localFetches = new Map([
     'view.fetch(newURL("index.html",base))', 'view.fetch(url)', 'view.fetch(newURL("build-info.json",base))',
   ]],
   // 素材索引、特效與音效載入器。
-  ['src/shared/lib/assets/manifest-loader.ts', ['fetch(input)']],
+  ['src/shared/lib/assets/manifest-loader.ts', ['fetch(input)', 'fetch(input)']],
   ['src/shared/lib/assets/str-animation.ts', ['fetch(input)']],
   ['src/shared/lib/assets/palette-swapper.ts', ['fetch(jsonUrl)']],
   ['src/shared/lib/audio/game-audio.ts', ['fetch(url)']],

@@ -62,12 +62,11 @@ class QaRequestHandler(SimpleHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
     def __init__(self, *args, build_dir: Path, assets_dir: Path,
-                 personal_dir: Path | None = None, personal_manifest: bytes | None = None, **kwargs):
+                 personal_dir: Path | None = None, **kwargs):
         """建立只供應此伺服器所掛載素材的請求處理器。"""
         self.build_dir = build_dir
         self.assets_dir = assets_dir
         self.personal_dir = personal_dir
-        self.personal_manifest = personal_manifest
         super().__init__(*args, directory=str(build_dir), **kwargs)
 
     def setup(self) -> None:
@@ -97,11 +96,7 @@ class QaRequestHandler(SimpleHTTPRequestHandler):
             self.send_error(HTTPStatus.NOT_FOUND, "File not found")
             return
 
-        data = (
-            self.personal_manifest
-            if self.personal_manifest is not None and clean_path == "/assets/manifest.json"
-            else target.read_bytes()
-        )
+        data = target.read_bytes()
         content_type = self._guess_mime(target)
         self.send_response(HTTPStatus.OK)
         self.send_header("Content-Type", content_type)
@@ -228,7 +223,6 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     personal_dir = args.personal_cosmetics_dir.resolve() if args.personal_cosmetics_dir else None
-    personal_manifest = None
     if personal_dir is not None:
         try:
             catalog = json.loads((personal_dir / "catalog.json").read_text(encoding="utf-8"))
@@ -236,15 +230,12 @@ def main(argv: list[str] | None = None) -> int:
                 not isinstance(catalog.get(key), list) for key in ("outfit", "hair", "headwear", "robe")
             ):
                 raise ValueError("造型索引缺少必要的類別。")
-            manifest = json.loads((assets_dir / "manifest.json").read_text(encoding="utf-8"))
-            manifest["characters"]["personalCosmetics"] = catalog
-            personal_manifest = json.dumps(manifest, ensure_ascii=False, separators=(",", ":")).encode()
         except (OSError, KeyError, ValueError) as error:
             print(f"錯誤：無法掛載本機造型：{error}", file=sys.stderr)
             return 1
 
     handler = partial(QaRequestHandler, build_dir=build_dir, assets_dir=assets_dir,
-                      personal_dir=personal_dir, personal_manifest=personal_manifest)
+                      personal_dir=personal_dir)
     try:
         server = QaHttpServer((HOST, args.port), handler)
     except OSError as error:
