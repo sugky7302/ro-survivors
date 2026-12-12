@@ -1,6 +1,6 @@
-import { ACTIVE_SKILL_SPECS, PASSIVE_SKILL_SPECS, type ActiveSkillSpec } from '@entities/skill';
+import { ACTIVE_SKILL_SPECS, PASSIVE_SKILL_SPECS, type ActiveSkillSpec, type SkillLevelBreakdown } from '@entities/skill';
 import { createEmptySkillMod } from '../battle-constants';
-import type { BattleSkillLevelBreakdown, BattleSkillSlotState } from '../battle-state';
+import type { BattleSkillSlotState } from '../battle-state';
 import { type RuntimeSkillSlot } from './skill-execution-host';
 
 /** 查詢主動技能規格 */
@@ -35,7 +35,7 @@ export function createRuntimeSkillSlot(skillId: string, isBasic: boolean): Runti
 }
 
 /** 轉換為公開唯讀 BattleSkillSlotState */
-export function toPublicSkillSlot(slot: RuntimeSkillSlot, gearLevel?: BattleSkillLevelBreakdown): BattleSkillSlotState {
+export function toPublicSkillSlot(slot: RuntimeSkillSlot, gearLevel?: SkillLevelBreakdown): BattleSkillSlotState {
   const spec = ACTIVE_SKILL_SPECS[slot.id];
   return {
     id: slot.id,

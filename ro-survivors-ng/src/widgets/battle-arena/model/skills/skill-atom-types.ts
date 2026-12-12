@@ -1,12 +1,11 @@
 import type { SkillAtom, SkillHitFlags } from '@entities/skill';
-import type { BattleEvent, DamageNumberSeries } from '../battle-state';
+import type { CombatDamageFeedback, CombatSoundFeedback } from '../combat/combat-feedback';
+import type { SkillHitGroup, SkillPoint } from './skill-host-values';
 
 /** 供技能執行器讀取的精簡怪物目標描述 */
-export interface SkillTargetRef {
+export interface SkillTargetRef extends SkillPoint {
   readonly id: number;
   readonly defId: string;
-  readonly x: number;
-  readonly y: number;
   readonly radius: number;
   readonly hp: number;
   readonly maxHp: number;
@@ -27,13 +26,11 @@ export interface SkillHitContext {
 }
 
 /** 實體投射物的發射資料，可保存後在指定步進還原。 */
-export interface SkillProjectileSpawn {
+export interface SkillProjectileSpawn extends SkillPoint {
   readonly skillAtom?: true;
   readonly hitContext?: SkillHitContext;
   readonly skillId: string;
   readonly isBasic: boolean;
-  readonly x: number;
-  readonly y: number;
   readonly vx: number;
   readonly vy: number;
   readonly radius: number;
@@ -57,7 +54,7 @@ export interface AtomDamageSource {
   readonly fromY: number;
   readonly isBasic: boolean;
   readonly hitFlags: SkillHitFlags;
-  readonly series?: DamageNumberSeries;
+  readonly series?: SkillHitGroup;
   readonly hitContext?: SkillHitContext;
 }
 
@@ -82,9 +79,9 @@ export type SkillAtomTask =
       readonly angle: number; readonly halfAngle: number; readonly fx: string }
   | { readonly kind: 'showFx'; readonly x: number; readonly y: number; readonly radius: number;
       readonly fx: string; readonly durationMs: number }
-  | { readonly kind: 'playSound'; readonly event: Extract<BattleEvent, { type: 'sfx' }> & { readonly volume: number } }
+  | { readonly kind: 'playSound'; readonly event: CombatSoundFeedback & { readonly volume: number } }
   | { readonly kind: 'hitFeedback'; readonly targetId: number; readonly hurtSound?: string;
-      readonly event: Extract<BattleEvent, { type: 'damage' }> }
+      readonly event: CombatDamageFeedback }
   | { readonly kind: 'projectile'; readonly projectile: SkillProjectileSpawn }
   | { readonly kind: 'zoneHit'; readonly source: AtomDamageSource; readonly targetId: number };
 
@@ -97,9 +94,9 @@ export interface SkillAtomImpactHost {
   dealDirectDamage(params: {
     readonly targetId: number; readonly rawDamage: number; readonly skillId: string; readonly element: string;
     readonly hitFlags: SkillHitFlags; readonly fromX: number; readonly fromY: number; readonly isBasic: boolean;
-    readonly numberSeries?: DamageNumberSeries;
+    readonly numberSeries?: SkillHitGroup;
   }): void;
-  emitFx(x: number, y: number, radius: number, fx: string, durationMs: number, target?: { x: number; y: number }): void;
+  emitFx(x: number, y: number, radius: number, fx: string, durationMs: number, target?: SkillPoint): void;
   emitSfx(sound: string, volume: number, limit?: number): void;
   findEnemyById(id: number): SkillTargetRef | null;
   trackedEnemy(id: number): SkillTargetRef | undefined;

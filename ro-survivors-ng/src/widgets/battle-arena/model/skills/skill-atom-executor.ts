@@ -2,7 +2,7 @@ import type { AtomDamageSource, BoltAtom, SkillAtomImpactHost, SkillAtomTask } f
 import { deityScale, skillPrimaryCount, type ActiveSkillSpec, type SkillAtom, type SkillHitFlags, type SkillProgram } from '@entities/skill';
 import { runActionNode } from '@shared/lib/combat-action';
 import { skillCastVolume } from '../battle-skill-audio';
-import type { DamageNumberSeries } from '../battle-state';
+import type { SkillHitGroup } from './skill-host-values';
 import { spawnSkillOrbits, strikeTargets, type DirectStrikePlan, type SkillOrbitPlan } from './skill-strike-atoms';
 import { emitProjectileVolley, type ProjectileVolleyCast } from './skill-projectile-atom';
 import { elementBoltTargetDelay, findBoltFallback, findNearestBoltReplacement } from './skill-bolt-targets';
@@ -38,7 +38,7 @@ export interface SkillAtomCast {
 }
 
 /** 回傳能交給既有傷害流程的來源，浮字序列在同一次施放內共用。 */
-function damageSource(cast: SkillAtomCast, series?: DamageNumberSeries): AtomDamageSource {
+function damageSource(cast: SkillAtomCast, series?: SkillHitGroup): AtomDamageSource {
   return { skillId: cast.slot.id, element: cast.spec.element, rawDamage: cast.rawDamage, isBasic: cast.slot.isBasic,
     hitFlags: cast.hitFlags, fromX: cast.host.playerX, fromY: cast.host.playerY, series };
 }

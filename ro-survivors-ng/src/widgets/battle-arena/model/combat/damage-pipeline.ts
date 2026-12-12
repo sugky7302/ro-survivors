@@ -34,6 +34,7 @@ import {
 import type { BattleMonsterStatuses, BattlePlayerStats } from '../battle-state';
 import { SkillTag, type ActiveSkillSpec, type SkillHitFlags, COLD_BOLT_DEEP_FREEZE_BONUS } from '@entities/skill';
 import type { BattleDerivedPower } from '../player/player-init';
+import type { SkillDerivedPower } from '../skills/skill-host-values';
 
 /** 玩家場上臨時增益查詢（由模擬器彙總同 ID buff 的數值） */
 export interface ActiveBuffSnapshot {
@@ -272,7 +273,7 @@ export function toPublicMonsterStatuses(s: MutableMonsterStatuses): BattleMonste
 /** 計算技能威力倍率（完全對齊 soul_linker `Weapon.power(e)`） */
 export function computeSkillPower(
   spec: Pick<ActiveSkillSpec, 'id' | 'tags' | 'basicExp'>,
-  derived: BattleDerivedPower,
+  derived: SkillDerivedPower,
 ): number {
   const has = (tag: (typeof spec.tags)[number]): boolean => spec.tags.includes(tag);
   const raw = has('hybrid')

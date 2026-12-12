@@ -1,7 +1,7 @@
 /** 技能神祇的施放效果。來源：soul_linker-JI7_ZzFw.js。 */
 import { deityScale, type SkillHitFlags } from '@entities/skill';
 import { skillCastVolume, thunderstormImpactSound } from '../battle-skill-audio';
-import type { DamageNumberSeries } from '../battle-state';
+import type { SkillArea, SkillHitGroup } from './skill-host-values';
 import { createDamageNumberSeries, type SkillExecutionHost, type SkillPoint, type SkillTargetRef } from './skill-execution-host';
 import { compareTargetPriority } from '../combat/target-priority';
 
@@ -9,15 +9,12 @@ import { compareTargetPriority } from '../combat/target-priority';
 export const CART_DUST_SLOW_FRAME_MS = 33;
 
 /** 保存衍生技能的範圍、傷害與共用的施放浮字標記。 */
-interface DeityArea {
-  readonly x: number;
-  readonly y: number;
-  readonly radius: number;
+interface DeityArea extends SkillArea {
   readonly skillId: string;
   readonly rawDamage: number;
   readonly element: string;
   readonly hitFlags?: SkillHitFlags;
-  readonly numberSeries?: DamageNumberSeries;
+  readonly numberSeries?: SkillHitGroup;
 }
 
 export function hitDeityArea(host: SkillExecutionHost, area: DeityArea, part: string): void {

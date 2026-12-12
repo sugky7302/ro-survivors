@@ -18,9 +18,9 @@ import {
   diminishCurve,
   hasteFactor,
 } from '../battle-constants';
-import type { BattlePlayerStats, BattleSkillTooltipStats } from '../battle-state';
-import { type ActiveBuffSnapshot, computeSkillPower } from '../combat/damage-pipeline';
-import { type BattleDerivedPower, addSkillMod, queryTalentExt } from '../player/player-init';
+import type { BattleSkillTooltipStats } from '../battle-state';
+import { computeSkillPower } from '../combat/damage-pipeline';
+import { addSkillMod, queryTalentExt } from '../player/player-init';
 import {
   FORGE_SKILL_CAPS,
   canForgeAddProjectile,
@@ -31,6 +31,7 @@ import {
   forgeSkillEffects,
 } from '../forge-skill-budget';
 import { type RuntimeSkillSlot, type SkillExecutionHost, type SkillUpgrades } from './skill-execution-host';
+import type { SkillBuffs, SkillDerivedPower, SkillStats } from './skill-host-values';
 import { getActiveSkillSpec } from './skill-slots';
 import { standaloneSkillDamageScale } from './standalone-balance';
 import { getEffectVal, skillBaseCastTime } from './rules/skill-values';
@@ -43,7 +44,7 @@ const ELEMENT_BOLTS = ['firebolt', 'coldbolt', 'lightning'] as const;
 export function sharedSkillUpgrades(
   slot: RuntimeSkillSlot,
   skills: readonly RuntimeSkillSlot[],
-  derived: BattleDerivedPower,
+  derived: Pick<SkillDerivedPower, 'ext' | 'skillLevelSources'>,
 ): SkillUpgrades {
   const shared = sharedRunSkillUpgrades(slot, skills, derived);
   const sources = derived.skillLevelSources?.[slot.id] ?? 0;
@@ -65,7 +66,7 @@ export function sharedSkillUpgrades(
 function sharedRunSkillUpgrades(
   slot: RuntimeSkillSlot,
   skills: readonly RuntimeSkillSlot[],
-  derived: BattleDerivedPower,
+  derived: Pick<SkillDerivedPower, 'ext'>,
 ): SkillUpgrades {
   const isBolt = ELEMENT_BOLTS.some((id) => id === slot.id);
   if (!isBolt) return { rank: slot.level, up: slot.mods };
@@ -90,8 +91,8 @@ function sharedRunSkillUpgrades(
 export function computeEffectiveSkillMod(
   slot: RuntimeSkillSlot,
   spec: ActiveSkillSpec,
-  stats: BattlePlayerStats,
-  derived: BattleDerivedPower,
+  stats: Pick<SkillStats, 'skillMods' | 'equipmentSkillMods' | 'forgeSkillAffixes' | 'areaRun' | 'areaBase' | 'areaMult'>,
+  derived: SkillDerivedPower,
   easyMode: boolean,
   up = slot.mods,
   element = spec.element,
@@ -170,7 +171,11 @@ export function computeEffectiveSkillMod(
 }
 
 /** 合併已學技能原生發數、局內卡片及裝備。 */
-export function effectiveProjectileCounts(spec: ActiveSkillSpec, stats: BattlePlayerStats, mods: ReturnType<typeof computeEffectiveSkillMod>) {
+export function effectiveProjectileCounts(
+  spec: ActiveSkillSpec,
+  stats: Pick<SkillStats, 'extraProjectiles' | 'gearProjectiles' | 'equipmentSkillMods' | 'skillMods'>,
+  mods: ReturnType<typeof computeEffectiveSkillMod>,
+) {
   const ordinary = skillPrimaryCount(spec, mods.countBonus + stats.extraProjectiles);
   if (!mods.forge) return { native: ordinary, total: ordinary, capped: false };
   const gearProjectiles = stats.gearProjectiles ?? 0;
@@ -190,9 +195,9 @@ export function effectiveProjectileCounts(spec: ActiveSkillSpec, stats: BattlePl
 export function computeSkillCooldownMs(
   slot: RuntimeSkillSlot,
   spec: ActiveSkillSpec,
-  stats: BattlePlayerStats,
-  derived: BattleDerivedPower,
-  buffs: ActiveBuffSnapshot,
+  stats: SkillStats,
+  derived: SkillDerivedPower,
+  buffs: Pick<SkillBuffs, 'haste' | 'adrenaline'>,
   easyMode: boolean,
   up = slot.mods,
 ): number {
@@ -212,7 +217,12 @@ export function computeSkillCooldownMs(
 }
 
 /** 取保留小數及未受下限影響的冷卻，供自然普攻判定溢出。 */
-function rawSkillCooldownMs(spec: ActiveSkillSpec, stats: BattlePlayerStats, buffs: ActiveBuffSnapshot, cdBonus: number): number {
+function rawSkillCooldownMs(
+  spec: ActiveSkillSpec,
+  stats: Pick<SkillStats, 'haste'>,
+  buffs: Pick<SkillBuffs, 'haste' | 'adrenaline'>,
+  cdBonus: number,
+): number {
   const totalHaste = stats.haste + cdBonus + buffs.haste / 100 + buffs.adrenaline / 100;
   return 1000 * (spec.cdBase * hasteFactor(totalHaste));
 }
@@ -225,8 +235,8 @@ function rawSkillCooldownMs(spec: ActiveSkillSpec, stats: BattlePlayerStats, buf
  */
 export function basicAttackOverflowForStats(
   spec: ActiveSkillSpec,
-  stats: BattlePlayerStats,
-  buffs: ActiveBuffSnapshot,
+  stats: Pick<SkillStats, 'haste'>,
+  buffs: Pick<SkillBuffs, 'haste' | 'adrenaline' | 'basicAttackRate'>,
   cdBonus: number,
 ): ReturnType<typeof basicAttackOverflow> {
   return basicAttackOverflow(rawSkillCooldownMs(spec, stats, buffs, cdBonus) / (buffs.basicAttackRate ?? 1));
@@ -252,9 +262,9 @@ export function canEcho(spec: ActiveSkillSpec): boolean {
 export function skillTooltipStats(
   slot: RuntimeSkillSlot,
   skills: readonly RuntimeSkillSlot[],
-  stats: BattlePlayerStats,
-  derived: BattleDerivedPower,
-  buffs: ActiveBuffSnapshot,
+  stats: SkillStats,
+  derived: SkillDerivedPower,
+  buffs: SkillBuffs,
   easyMode: boolean,
   options: { readonly overflowRules?: boolean; readonly multiTargetRules?: boolean } = {},
 ): BattleSkillTooltipStats | undefined {

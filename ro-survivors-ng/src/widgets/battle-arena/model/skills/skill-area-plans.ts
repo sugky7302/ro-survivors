@@ -6,9 +6,9 @@ import {
   SkillType,
   type ActiveSkillSpec,
 } from '@entities/skill';
-import type { BattleCastVisual } from '../battle-state';
 import { queryTalentExt } from '../player/player-init';
 import { type RuntimeSkillSlot, type SkillExecutionHost, type SkillGroundCast } from './skill-execution-host';
+import type { SkillArea } from './skill-host-values';
 import { computeEffectiveSkillMod } from './skill-modifiers';
 import { resolveSkillZoneCenter } from './rules/skill-area';
 
@@ -86,7 +86,7 @@ export function planSkillArea(
 /** 取得本次詠唱的地面範圍。無有效落點時回傳 null，無地面範圍的技能回傳 undefined。 */
 export function readCastingArea(
   slot: RuntimeSkillSlot, spec: ActiveSkillSpec, host: SkillExecutionHost,
-): BattleCastVisual['area'] | null {
+): SkillArea | null | undefined {
   if (spec.type !== SkillType.Aoe && spec.type !== SkillType.Zone && spec.type !== SkillType.Control) return undefined;
   const effective = computeEffectiveSkillMod(slot, spec, host.stats, host.derived, host.easyMode, host.sharedSkillUpgrades?.(slot)?.up);
   const eff = usesMarketCry(slot, spec) && (host.readBuff?.('marketCry') ?? 0) > 0

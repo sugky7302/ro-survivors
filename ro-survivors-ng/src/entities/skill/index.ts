@@ -39,3 +39,4 @@ export { skillCountLabelKey } from './model/skill-tooltip-stats';
 export { isSecondJobSkill, SECOND_JOB_SKILLS } from './model/second-job-skills';
 export { getSkillProgram, LATEST_SKILL_ATOMS_RULES } from './model/skill-programs';
 export type { SkillAtom, SkillProgram } from './model/skill-programs.schema';
+export type { SkillLevelBreakdown, SkillModDelta, SkillUpgradeEntry } from './model/skill-upgrade-values';

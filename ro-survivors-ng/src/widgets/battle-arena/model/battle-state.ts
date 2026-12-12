@@ -1,6 +1,9 @@
 import type { IncomingDamageSummary } from './combat/incoming-damage-log';
 import type { AttackSpeedRow } from './combat/attack-speed';
+import type { CombatArea } from './combat/combat-area';
+import type { CombatDamageFeedback, CombatSoundFeedback } from './combat/combat-feedback';
 import type { FalconFlightEvent } from './player/falcon-timing';
+import type { SkillArea, SkillHitGroup } from './skills/skill-host-values';
 import type { ForgeSkillEffect } from '@entities/item';
 import type { RunCheatState } from '@entities/run-session';
 import type { CheatCommand } from '@features/cheat-commands';
@@ -20,7 +23,7 @@ import type { DifficultyConfig, DifficultyPace } from '@entities/difficulty';
 import type { MonsterTier } from '@entities/monster';
 import type { PetCollection } from '@entities/pet';
 import type { RunSnapshotV1 } from '@entities/run-session';
-import type { SkillTooltipStat } from '@entities/skill';
+import type { SkillLevelBreakdown, SkillModDelta, SkillTooltipStat, SkillUpgradeEntry } from '@entities/skill';
 import type { ExpandedStatusId } from '@entities/status-effect';
 import type { TowerProgress } from '@entities/tower';
 import type { WalkCellGeometry, WalkGrid } from '@shared/lib/walk-grid';
@@ -134,28 +137,11 @@ export interface BattlePlayerStats {
   readonly gearProjectiles?: number;
 }
 
-/** 單一技能之詞綴／天賦／寶石／升級增量 */
-export interface BattleSkillModDelta {
-  readonly dmg: number;
-  readonly cd: number;
-  readonly area: number;
-  readonly reach: number;
-  readonly count: number;
-  readonly targets: number;
-  readonly pierce: number;
-  readonly speed: number;
-  readonly duration: number;
-  readonly effect: number;
-}
+/** 沿用戰場公開名稱，供戰況及快照讀取技能增量。 */
+export type BattleSkillModDelta = SkillModDelta;
 
-/** 升級歷程單筆記錄（相容 RunWeaponSnapshot.history） */
-export interface BattleSkillUpgradeEntry {
-  readonly aspect: keyof BattleSkillModDelta;
-  readonly rarity: number;
-  readonly amount: number;
-  readonly effect?: string;
-  readonly effectArgs?: Readonly<Record<string, string | number>>;
-}
+/** 沿用戰場公開名稱，供戰況及快照讀取升級歷程。 */
+export type BattleSkillUpgradeEntry = SkillUpgradeEntry;
 
 /** 同一次選卡計算所需的角色屬性與擴充效果。 */
 export interface PickerPlayerValues {
@@ -174,14 +160,8 @@ export interface PickerEffectPreview {
   };
 }
 
-/** 分別保留局內、共享及裝備等級。 */
-export interface BattleSkillLevelBreakdown {
-  readonly run: number;
-  readonly shared: number;
-  readonly gear: 1;
-  readonly effective: number;
-  readonly capped: boolean;
-}
+/** 沿用戰場公開名稱，供戰況及提示讀取技能等級明細。 */
+export type BattleSkillLevelBreakdown = SkillLevelBreakdown;
 
 /** 原作 o4 讀取的目前戰鬥數值。 */
 export interface BattleSkillTooltipStats {
@@ -210,7 +190,7 @@ export interface BattleSkillTooltipStats {
 export interface BattleCastVisual {
   readonly element: string;
   /** 半徑涵蓋技能的全部地面判定區域，包括隨機散布或多格落點。 */
-  readonly area?: { readonly x: number; readonly y: number; readonly radius: number };
+  readonly area?: SkillArea;
 }
 
 /** 玩家已習得主動／普攻技能執行狀態 */
@@ -364,18 +344,8 @@ export interface BattleAttackTelegraph {
   readonly fx: string;
 }
 
-/** 頭目預警區使用地面座標。直線的 radius 是長度。 */
-export type BattleBossArea = Pick<BattleAttackTelegraph, 'x' | 'y' | 'radius'> & (
-  | { readonly kind: 'circle' }
-  | {
-      readonly kind: 'ring';
-      readonly innerRadius: number;
-      /** 以世界座標角度表示可通過的缺口，省略時為完整環形。 */
-      readonly gap?: { readonly angle: number; readonly width: number };
-    }
-  | { readonly kind: 'line'; readonly angle: number; readonly width: number }
-  | { readonly kind: 'cone'; readonly angle: number; readonly halfAngle: number }
-);
+/** 將共用地面範圍用於首領預警。直線的 radius 代表長度。 */
+export type BattleBossArea = CombatArea;
 
 /** 選擇頭目預警的主色及對應的地面呈現。 */
 export type BossWarningTint = 'poison' | 'safe' | 'shadow' | 'tier3' | 'deepTide';
@@ -781,35 +751,13 @@ export interface MonsterGroundSprite {
   readonly str?: { readonly id: string; readonly scale: number };
 }
 
-/** 同一次施放的傷害浮字標記。只供畫面以物件身分識別，時間以模擬時鐘為準。 */
-export interface DamageNumberSeries {
-  readonly endsAtMs: number;
-  readonly echoesOnDeadTarget?: true;
-}
+/** 以技能命中群組的原始身分累計浮字。不得複製以免切斷群組。 */
+export type DamageNumberSeries = SkillHitGroup;
 
 /** 戰鬥模擬輸出給畫面與音效的單次事件。 */
 export type BattleEvent =
   | FalconFlightEvent
-  | {
-      readonly type: 'damage';
-      readonly x: number;
-      readonly y: number;
-      readonly amount: number;
-      readonly crit: boolean;
-      /** 同一次命中的暴擊階級。 */
-      readonly critTier?: number;
-      readonly isPlayerTarget: boolean;
-      readonly targetDefId?: string;
-      readonly numberSeries?: DamageNumberSeries;
-      readonly numberTargetId?: number;
-      /** 累計浮字沿用這次命中已算出的屬性倍率判斷色票。 */
-      readonly numberElementMult?: number;
-      readonly numberFinishedAtMs?: number;
-      readonly skillId: string;
-      readonly element?: string;
-      readonly status?: 'poison' | 'burn' | 'bleed';
-      readonly part?: string;
-    }
+  | CombatDamageFeedback
   | { readonly type: 'damage_number_echo'; readonly series: DamageNumberSeries; readonly targetId: number }
   | { readonly type: 'player_avoid'; readonly blocked: boolean; readonly defId?: string }
   | { readonly type: 'multi_cast'; readonly count: 3 | 4 }
@@ -860,14 +808,7 @@ export type BattleEvent =
       readonly targetY: number;
       readonly durationMs: number;
     }
-  | {
-      readonly type: 'sfx';
-      readonly sound: string;
-      readonly volume?: number;
-      readonly limit?: number;
-      readonly minIntervalMs?: number;
-      readonly voiceKey?: string;
-    }
+  | CombatSoundFeedback
   | {
       readonly type: 'speech';
       readonly x: number;

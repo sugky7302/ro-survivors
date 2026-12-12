@@ -12,9 +12,9 @@ import {
   SkillCountUnit,
   type ActiveSkillSpec,
   type SkillUpgradeAspect,
+  type SkillUpgradeEntry,
 } from '@entities/skill';
 import { DMG_UPGRADE_BY_RARITY, RARITY_UPGRADE_MULTS, UPGRADE_ASPECT_SPECS, integerAspectGain } from '../../battle-constants';
-import type { BattleSkillUpgradeEntry } from '../../battle-state';
 
 /** 升級規則只讀技能識別碼及已累積的升級數值。 */
 interface SkillUpgradeInput {
@@ -115,7 +115,7 @@ export function rollSkillUpgrade(
   slot: SkillUpgradeInput,
   rarity: number,
   rng: () => number,
-): BattleSkillUpgradeEntry | null {
+): SkillUpgradeEntry | null {
   const spec = ACTIVE_SKILL_SPECS[slot.id];
   if (!spec) return null;
 

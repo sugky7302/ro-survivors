@@ -1,15 +1,17 @@
+import type { SkillHitFlags, SkillLevelBreakdown, SkillModDelta, SkillUpgradeEntry } from '@entities/skill';
 import type { SkillAtomImpactHost, SkillHitContext, SkillProjectileSpawn, SkillTargetRef } from './skill-atom-types';
+import type {
+  SkillArea, SkillAreaFxKey, SkillAreaFxShape, SkillBuffs, SkillDerivedPower, SkillFalconTiming,
+  SkillHitGroup, SkillPoint, SkillStats,
+} from './skill-host-values';
+
 export type { SkillHitContext, SkillTargetRef } from './skill-atom-types';
-import type { FalconTiming } from '../player/falcon-timing';
-import type { BattleBossArea, BattleBossAreaFx, BattleCastVisual, BattlePlayerStats, BattleSkillModDelta, BattleSkillUpgradeEntry, DamageNumberSeries } from '../battle-state';
-import type { ActiveBuffSnapshot } from '../combat/damage-pipeline';
-import type { SkillHitFlags } from '@entities/skill';
-import type { BattleDerivedPower } from '../player/player-init';
+export type { SkillPoint } from './skill-host-values';
 
 /** 保存地面技能的詠唱起點及命中中心，釋放與回音共用。 */
 export interface SkillGroundCast {
-  readonly origin: { readonly x: number; readonly y: number };
-  readonly area: NonNullable<BattleCastVisual['area']>;
+  readonly origin: SkillPoint;
+  readonly area: SkillArea;
 }
 
 /** 儲存一次回音，以便不同施放交錯執行。 */
@@ -21,7 +23,7 @@ export interface PendingSkillEcho {
   readonly copyIndex: 1 | 2 | 3;
 }
 
-/** 內部可變主動技能槽位執行期資料 */
+/** 持有單局技能的冷卻、進行中詠唱與待觸發回音，可依既有快照形狀保存。 */
 export interface RuntimeSkillSlot {
   readonly id: string;
   readonly isBasic: boolean;
@@ -38,12 +40,12 @@ export interface RuntimeSkillSlot {
   echoes?: PendingSkillEcho[];
   echoAimX: number;
   echoAimY: number;
-  mods: BattleSkillModDelta;
-  history: BattleSkillUpgradeEntry[];
+  mods: SkillModDelta;
+  history: SkillUpgradeEntry[];
   casts: number;
 }
 
-/** 技能施放時回調給主模擬器的純動作介面（新增鉤子均為選用，維持向後相容） */
+/** 提供施放時的唯讀數值，以及依序執行的戰鬥命令。選用命令由局內規則決定。 */
 export interface SkillExecutionHost {
   readonly playerX: number;
   readonly playerY: number;
@@ -53,9 +55,9 @@ export interface SkillExecutionHost {
   readonly facingY: number;
   readonly aimX: number;
   readonly aimY: number;
-  readonly stats: BattlePlayerStats;
-  readonly derived: BattleDerivedPower;
-  readonly buffs: ActiveBuffSnapshot;
+  readonly stats: SkillStats;
+  readonly derived: SkillDerivedPower;
+  readonly buffs: SkillBuffs;
   readonly easyMode: boolean;
   /** 開始執行技能時的模擬時間，供浮字判斷多段施放何時結束。 */
   readonly elapsedMs?: number;
@@ -89,9 +91,10 @@ export interface SkillExecutionHost {
   trackEnemy?(targetId: number): (() => SkillTargetRef) | undefined;
   /** 預留元素箭的約略傷害，回傳落地時釋放預留的函式。 */
   reserveBoltDamage?(targetId: number, amount: number): (() => void) | undefined;
-  echoDamageNumber?(series: DamageNumberSeries, targetId: number): void;
+  /** 以既有群組收尾傳遞至死亡目標的浮字。此命令不造成傷害。 */
+  echoDamageNumber?(series: SkillHitGroup, targetId: number): void;
   /** 起飛視覺與技能傷害由同一時序驅動。 */
-  launchFalcon?(target: Pick<SkillTargetRef, 'id' | 'x' | 'y'>, timing: FalconTiming): void;
+  launchFalcon?(target: Pick<SkillTargetRef, 'id' | 'x' | 'y'>, timing: SkillFalconTiming): void;
   /** 依優先層級與同層距離填滿射程內的目標名額。 */
   findNearestEnemies(count: number, maxRange: number): SkillTargetRef[];
   /** 純範圍命中沿用場上順序。有目標名額的技能可依優先層級排序。 */
@@ -99,6 +102,7 @@ export interface SkillExecutionHost {
   /** 按優先層級，以固定種子的戰鬥亂數抽取不同的射程內目標。 */
   findRandomEnemies(count: number, maxRange: number): SkillTargetRef[];
 
+  /** 立刻依戰鬥規則結算命中，可延後呈現並沿用同一命中群組。 */
   dealDirectDamage(params: {
     readonly skillAtom?: true;
     readonly hitContext?: SkillHitContext;
@@ -106,7 +110,7 @@ export interface SkillExecutionHost {
     readonly rawDamage: number;
     readonly skillId: string;
     readonly part?: string;
-    readonly numberSeries?: DamageNumberSeries;
+    readonly numberSeries?: SkillHitGroup;
     readonly finalDamage?: boolean;
     /** 保留即時傷害，將命中音效與視覺回饋延後。 */
     readonly feedbackDelayMs?: number;
@@ -120,13 +124,11 @@ export interface SkillExecutionHost {
   /** 加入實體投射物，從發射後的模擬步開始移動及碰撞。 */
   spawnProjectile(params: SkillProjectileSpawn): void;
 
-  spawnZone(params: {
+  /** 建立場上區域，由戰場排定首次命中與後續脈衝。 */
+  spawnZone(params: SkillArea & {
     readonly hitContext?: SkillHitContext;
     readonly skillId: string;
     readonly kind: 'aoe' | 'ground' | 'aura' | 'orbit' | 'totem' | 'wall';
-    readonly x: number;
-    readonly y: number;
-    readonly radius: number;
     readonly ttlMs: number;
     readonly tickMs: number;
     /** 從區域建立到首次判定的時間。省略時在首幀判定。 */
@@ -155,7 +157,8 @@ export interface SkillExecutionHost {
   emitMultiCast?(count: 3 | 4): void;
   emitFx(x: number, y: number, radius: number, fx: string, durationMs?: number, target?: SkillPoint): void;
   emitSfx(sound: string, volume?: number, limit?: number): void;
-  emitAreaFx?(area: BattleBossArea, style: BattleBossAreaFx): void;
+  /** 發出地面特效，不影響區域判定或傷害。 */
+  emitAreaFx?(area: SkillAreaFxShape, style: SkillAreaFxKey): void;
   scheduleAction(delayMs: number, fn: () => void): void;
 
   // 選用進階回調（供 Steal Coin / Greed / Grand Cross / Signum Crucis / Detecting / Vending / ha.cast 接線）
@@ -186,22 +189,18 @@ export interface SkillExecutionHost {
 }
 
 /** 建立只供浮字辨識的一次施放標記，不新增模擬排程。 */
-export function createDamageNumberSeries(host: SkillExecutionHost, lastHitMs: number): DamageNumberSeries {
+export function createDamageNumberSeries(host: SkillExecutionHost, lastHitMs: number): SkillHitGroup {
   return { endsAtMs: (host.elapsedMs ?? 0) + lastHitMs };
 }
 
+/** 回傳共享升級後的有效等級與增量，並提供裝備等級明細。 */
 export interface SkillUpgrades {
-  readonly gearLevel?: import('../battle-state').BattleSkillLevelBreakdown;
+  readonly gearLevel?: SkillLevelBreakdown;
   readonly rank: number;
-  readonly up: BattleSkillModDelta;
+  readonly up: SkillModDelta;
 }
 
-
-export interface SkillPoint {
-  readonly x: number;
-  readonly y: number;
-}
-
+/** 指定突進路線與回呼。戰場接受突進後才通知技能位移或抵達。 */
 export interface DeityDash {
   readonly dirX: number;
   readonly dirY: number;
@@ -211,6 +210,7 @@ export interface DeityDash {
   onLand(position: SkillPoint): void;
 }
 
+/** 保存叫賣機啟用時的強度、觸發範圍及命中效果。 */
 export interface Vending extends SkillPoint {
   readonly deity: boolean;
   readonly blastRadius: number;

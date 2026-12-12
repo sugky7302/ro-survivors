@@ -1,9 +1,7 @@
+import type { SkillFalconTiming } from '../skills/skill-host-values';
+
 /** 一次獵鷹飛行各階段的時間。每次俯衝在各段停留時間的起點命中。 */
-export interface FalconTiming {
-  readonly outMs: number;
-  readonly stayMs: number;
-  readonly dives: number;
-}
+export type FalconTiming = SkillFalconTiming;
 
 /** 代表獵鷹從角色位置起飛，追蹤指定怪物並回到玩家肩上。 */
 export interface FalconFlightEvent extends FalconTiming {

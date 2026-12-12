@@ -13,6 +13,7 @@ import {
   SkillTag,
   SkillType,
   type ActiveSkillSpec,
+  type SkillModDelta,
 } from '@entities/skill';
 import { ZERO_DAMAGE_SKILL_IDS } from '../battle-constants';
 import {
@@ -26,7 +27,6 @@ import {
   SOUL_STRIKE_FLIGHT_MS,
   thunderstormImpactSound,
 } from '../battle-skill-audio';
-import type { BattleSkillModDelta } from '../battle-state';
 import { computeSkillPower } from '../combat/damage-pipeline';
 import { queryTalentExt } from '../player/player-init';
 import { applyDeityStatusInRadius, bounceCartRevolution, endDeityScatter, scheduleJudex } from './skill-deity-effects';
@@ -72,7 +72,7 @@ const ELEMENT_BOLT_IMPACT_FALLBACK_RANGE = 450;
 /** 將條件傷害與治療效果放在實際事件邊界。延後發動的事件共用當次施放的數值。 */
 function withForgeSkillEvents(
   host: SkillExecutionHost, spec: ActiveSkillSpec, eff: ReturnType<typeof computeEffectiveSkillMod>,
-  slot: RuntimeSkillSlot, up?: BattleSkillModDelta,
+  slot: RuntimeSkillSlot, up?: SkillModDelta,
 ): SkillExecutionHost {
   if (!eff.forge) return host;
   const healing = eff.forge.healing;

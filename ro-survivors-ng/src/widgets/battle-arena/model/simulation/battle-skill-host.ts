@@ -1,12 +1,12 @@
 import { inSkillCone } from '../skills/skill-cone-targets';
-import { thunderstormImpactSound } from '../battle-skill-audio';
+import { BASIC_ATTACK_CAST_SOUNDS, skillCastVolume, thunderstormImpactSound } from '../battle-skill-audio';
 import type { AtomDamageSource, SkillAtomImpactHost, SkillProjectileSpawn } from '../skills/skill-atom-types';
-import type { SkillPoint } from '../skills/skill-execution-host';
-import { type ActiveBuffSnapshot } from '../combat/damage-pipeline';
+import type { SkillExecutionHost, SkillPoint, SkillTargetRef } from '../skills/skill-execution-host';
+import type { ActiveBuffSnapshot } from '../combat/damage-pipeline';
+import type { SkillBuffs, SkillDerivedPower, SkillStats } from '../skills/skill-host-values';
 import { runCastHooks } from '../player/talent-hooks';
-import { BASIC_ATTACK_CAST_SOUNDS, skillCastVolume } from '../battle-skill-audio';
 import { ACTIVE_SKILL_SPECS } from '@entities/skill';
-import { type SkillExecutionHost, type SkillTargetRef, sharedSkillUpgrades } from '../skills/skill-executor';
+import { sharedSkillUpgrades } from '../skills/skill-modifiers';
 import { type RuntimeMonster } from '../spawning/wave-spawner';
 import { type ProjectileCarry, type RuntimeProjectile, SKILL_EFFECT_SHAKES } from './battle-runtime-state';
 import { artisanStrike } from '../gear-effects/gear-effect-runtime';
@@ -162,8 +162,43 @@ export function emitSkillFx(
   if (shake) this.emitShake(...shake);
 }
 
-/** 建立技能執行所需的戰鬥動作，並將音效送入同一場戰鬥的事件佇列。 */
+/** 擷取施放及冷卻所需的角色數值，保留舊局資料的選用欄位。 */
+function projectSkillStats(stats: BattleSkillHost['stats']): SkillStats {
+  const {
+    int, dex, matk, damageMult, critChance, critMult, doubleChance, pierceChance, haste, castHaste,
+    areaMult, areaBase, areaRun, reachMult, projSpeedMult, extraProjectiles, zenyMult, potionMult,
+    skillMods, equipmentSkillMods, forgeSkillAffixes, gearProjectiles,
+  } = stats;
+  return {
+    int, dex, matk, damageMult, critChance, critMult, doubleChance, pierceChance, haste, castHaste,
+    areaMult, areaBase, areaRun, reachMult, projSpeedMult, extraProjectiles, zenyMult, potionMult,
+    skillMods, equipmentSkillMods, forgeSkillAffixes, gearProjectiles,
+  };
+}
+
+/** 擷取技能威力與天賦擴充，沿用本次戰鬥數值整備產生的查詢表。 */
+function projectSkillDerivedPower(derived: BattleSkillHost['derived']): SkillDerivedPower {
+  const {
+    standaloneBalanceRules, powerMelee, powerRanged, powerMagic, powerHybrid,
+    jumpMelee, jumpRanged, jumpMagic, jumpHybrid, skillMelee, skillRanged, skillMagic, skillHybrid,
+    basicExpBonus, hybridDmg, ext, skillHitMods, skillLevelSources,
+  } = derived;
+  return {
+    standaloneBalanceRules, powerMelee, powerRanged, powerMagic, powerHybrid,
+    jumpMelee, jumpRanged, jumpMagic, jumpHybrid, skillMelee, skillRanged, skillMagic, skillHybrid,
+    basicExpBonus, hybridDmg, ext, skillHitMods, skillLevelSources,
+  };
+}
+
+/** 擷取本步的增益數值。延遲工作仍經由 Host 查詢或消耗即時狀態。 */
+function projectSkillBuffs(buffs: ActiveBuffSnapshot): SkillBuffs {
+  const { blessing, crit, trueSight, haste, basicAttackRate, adrenaline } = buffs;
+  return { blessing, crit, trueSight, haste, basicAttackRate, adrenaline };
+}
+
+/** 建立技能的數值快照與即時命令，保留同局亂數、事件佇列及實體順序。 */
 export function buildSkillHost(this: BattleSkillHost, buffs: ActiveBuffSnapshot): SkillExecutionHost {
+  const derived = projectSkillDerivedPower(this.derived);
   return {
     playerX: this.playerX,
     playerY: this.playerY,
@@ -173,9 +208,9 @@ export function buildSkillHost(this: BattleSkillHost, buffs: ActiveBuffSnapshot)
     facingY: this.facingY,
     aimX: this.aimX,
     aimY: this.aimY,
-    stats: this.stats,
-    derived: this.derived,
-    buffs,
+    stats: projectSkillStats(this.stats),
+    derived,
+    buffs: projectSkillBuffs(buffs),
     easyMode: this.difficulty.easy === 1,
     overflowRules: this.overflowRules,
     deityCombatRules: this.deityCombatRules,
