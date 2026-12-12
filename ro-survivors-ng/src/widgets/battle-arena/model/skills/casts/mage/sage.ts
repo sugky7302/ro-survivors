@@ -1,7 +1,7 @@
 import type { SkillHitFlags } from '@entities/skill';
 import { skillCastVolume } from '../../../battle-skill-audio';
 import type { DedicatedSkillCast } from '../../dedicated-skill-cast';
-import { scaledSkillArea } from '../../skill-area-plans';
+import { scaledSkillArea } from '../shared/area';
 import { getEffectVal, mergeSkillHitFlags } from '../../skill-modifiers';
 
 /** 在鎖定位置建立火屬性區域，並於同一次施放授予傷害增益。 */

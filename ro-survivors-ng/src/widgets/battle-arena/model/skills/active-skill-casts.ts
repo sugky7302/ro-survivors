@@ -205,6 +205,7 @@ export function executeActiveSkill(
   const range = referenceRange ?? spec.range;
   const radius = baseValue('radius') ?? spec.radius;
   const duration = baseValue('duration') ?? spec.duration;
+  const rules = handler?.standardRules;
 
   // 2. 標準 8 種原型管線（支援 cone、slam、stagger、zoneSlow、danceReach、fervorCharges 等完整細節）
   switch (spec.type) {
@@ -268,8 +269,9 @@ export function executeActiveSkill(
         : hitFlags.freeze;
       const singleFlags = mergeSkillHitFlags({ ...hitFlags, freeze }, undefined, { knock: hitFlags.knock ?? 40 });
 
-      const bashSlam = spec.id === 'bash' ? Number(hitFlags['slam'] ?? 0) : 0;
-      const splash = bashSlam > 0 ? reg?.slamRadius ?? 0
+      const slamFx = rules?.single?.slamFx;
+      const slamFactor = slamFx ? Number(hitFlags['slam'] ?? 0) : 0;
+      const splash = slamFactor > 0 ? reg?.slamRadius ?? 0
         : baseValue('splash') ?? reg?.slamRadius ?? spec.splash ?? 0;
       const splashRadius = splash * host.stats.areaMult * eff.areaFactor;
       const hitSet = new Set<number>(targets.map((t) => t.id));
@@ -291,9 +293,7 @@ export function executeActiveSkill(
 
       host.emitSkillCast(spec.id, dx / len, dy / len, !slot.isBasic);
       if (spec.sound) host.emitSfx(spec.sound, skillCastVolume(spec.sound, 0.45));
-      if (spec.id === 'bash') {
-        host.emitFx(host.playerX, host.playerY, 65, 'fx_bash_cast', 600);
-      } else if (spec.id === 'arcane_shot') {
+      if (spec.id === 'arcane_shot') {
         host.emitFx(host.playerX, host.playerY, 0, 'fx_arcane_shot_cast', ARCANE_SHOT_FLIGHT_MS, hitCenter);
       } else if (frostDiver) {
         for (const target of targets) {
@@ -347,11 +347,11 @@ export function executeActiveSkill(
             }
           }
           if (splashRadius > 0) {
-            const splashPct = bashSlam > 0 ? bashSlam : spec.splashPct ?? 0.6;
-            if (bashSlam > 0) emitImpact(hitCenter.x, hitCenter.y, splashRadius, 'fx_bash_slam', 280);
+            const splashPct = slamFactor > 0 ? slamFactor : spec.splashPct ?? 0.6;
+            if (slamFactor > 0 && slamFx) emitImpact(hitCenter.x, hitCenter.y, splashRadius, slamFx.key, slamFx.durationMs);
             for (const extra of host.findEnemiesInRadius(hitCenter.x, hitCenter.y, splashRadius)) {
               if (hitSet.has(extra.id)) continue;
-              if (bashSlam > 0) hitSet.add(extra.id);
+              if (slamFactor > 0) hitSet.add(extra.id);
               host.dealDirectDamage({
                 targetId: extra.id,
                 rawDamage: rawDamage * splashPct,
@@ -424,23 +424,7 @@ export function executeActiveSkill(
       const numberSeries = hits > 1 || bouncingCart
         ? createDamageNumberSeries(host, firstHitMs + Math.max((hits - 1) * hitDelayMs, bouncingCart ? 600 : 0))
         : undefined;
-      if (spec.id === 'magnum') {
-        host.emitFx(centerX, centerY, waveBaseRadius, 'fx_magnum_cast', 750,
-          { x: centerX + host.facingX, y: centerY + host.facingY });
-      } else if (spec.id === 'sword_dance') {
-        host.emitFx(centerX, centerY, waveBaseRadius, 'fx_sword_dance_cast', (hits - 1) * hitDelayMs + 700);
-      }
-      if (deityRank > 0) {
-        if (spec.id === 'magnum') {
-          // @2969407：ru.buff=5。後續攻擊點燃目標。
-          host.applyBuff('igniteWeapon', 1, 5000);
-          host.emitFx(centerX, centerY, waveBaseRadius * 1.15, 'fx_ignite_weapon', 520);
-        }
-        if (spec.id === 'sword_dance') {
-          // @2970129：最後一波開始時儲存雷電充能，持續 5 秒。
-          host.scheduleAction((hits - 1) * hitDelayMs, () => host.applyBuff('swordDanceCharge', deityRank, 5000));
-        }
-      }
+      rules?.area?.emitStart?.(host, { x: centerX, y: centerY, radius: waveBaseRadius }, (hits - 1) * hitDelayMs, deityRank);
 
       /** 在落點結算。落點音效按波播放，與落點範圍內的目標數量無關。 */
       const applyWave = (waveIdx: number): void => {
@@ -463,7 +447,7 @@ export function executeActiveSkill(
           : spec.id === 'poison_bomb' ? 'ef_venomsplasher'
           : spec.id === 'cart_revolution' ? 'ef_magnumbreak' : undefined;
         if (impactSound) host.emitSfx(impactSound, skillHitVolume(impactSound), 3);
-        if (!thunderstorm && spec.id !== 'sword_dance') {
+        if (!thunderstorm && !rules?.area?.hideWaveFx) {
           host.emitFx(waveX, waveY, waveRadius, zenyAdvance ? 'fx_zeny_advance_pulse' : `fx_${spec.id}`, 450);
         }
         const waveDmg = rawDamage * (waveIdx === 0 ? 1 : spec.repeatHit ?? 1) * (greaterFan ? 1.3 : 1);
@@ -538,14 +522,11 @@ export function executeActiveSkill(
         ? 0.15 + 0.02 * (deityRank - 1)
         : 0;
       const slowTime = getEffectVal(spec, 'slow', eff.effectRank, hitFlags.slowTime ?? 3);
+      /** 固定本次控場的效果等級，供逐擊及收尾使用。 */
+      const effectValue = (key: string, fallback: number): number => getEffectVal(spec, key, eff.effectRank, fallback);
       const controlFlags = mergeSkillHitFlags(
         hitFlags,
-        spec.id === 'provoke'
-          ? {
-              mark: getEffectVal(spec, 'mark', eff.effectRank, 0.2),
-              markTime: getEffectVal(spec, 'markTime', eff.effectRank, 5),
-            }
-          : undefined,
+        rules?.control?.hitFlags?.(effectValue),
         silentium > 0 ? { weak: silentium, weakTime: slowTime, mark: silentium, markTime: slowTime } : undefined,
       );
 
@@ -560,18 +541,10 @@ export function executeActiveSkill(
           fromX: x,
           fromY: y,
         });
-        if (spec.id === 'provoke') host.emitFx(e.x, e.y, 40, 'fx_provoke_hit', 480);
+        rules?.control?.emitHit?.(host, e);
       }
 
-      if (spec.id === 'provoke' && deityRank > 0) {
-        // @2970623：拉近時間與挑釁標記時間相同。
-        host.chainProvoked?.(controlRadius, getEffectVal(spec, 'markTime', eff.effectRank, 5) * 1000);
-      }
-      if (spec.id === 'demoralizing_shout' && deityRank > 0) {
-        // @2971159、main @619969：每個敵人給 2%，0.38 秒後生效並持續 6 秒。
-        const morale = Math.min(0.2 + 0.02 * (deityRank - 1), 0.02 * targets.length);
-        host.scheduleAction(380, () => host.applyBuff('morale', morale, 6000));
-      }
+      rules?.control?.finish?.(host, controlRadius, targets.length, deityRank, effectValue);
       host.emitFx(x, y, controlRadius, `fx_${spec.id}`, 500);
       host.emitSkillCast(spec.id, host.facingX, host.facingY, true);
       if (spec.sound) host.emitSfx(spec.sound, skillCastVolume(spec.sound, 0.45));
@@ -583,8 +556,10 @@ export function executeActiveSkill(
       if (spec.id === 'double_strafe') {
         return executeDoubleStrafe(host, slot, spec, eff, reach, rawDamage, hitFlags, deityRank, targetOverride);
       }
+      const formation = rules?.projectileFormation;
+      const shieldRing = formation?.ringWithDeity === true && deityRank > 0;
       const target = host.findNearestEnemy(reach);
-      if (!target && !aimOverride && !(spec.id === 'shield_bash' && deityRank > 0)) return false;
+      if (!target && !aimOverride && !shieldRing) return false;
 
       // 原作 `Gt.fire`：目標數＝同時瞄準的不同敵人數（`Hr`／`nearestEnemies`），
       // 每個目標各發 `count` 枚投射物；敵人不足時只瞄準現有的數量。
@@ -595,7 +570,7 @@ export function executeActiveSkill(
         : multiTarget > 1
           ? (host.findNearestEnemies(multiTarget, reach) as SkillTargetRef[])
           : [target ?? undefined];
-      if (aimTargets.length === 0 && !(spec.id === 'shield_bash' && deityRank > 0)) return false;
+      if (aimTargets.length === 0 && !shieldRing) return false;
       const dirX = aimOverride ? aimOverride.x : target ? target.x - host.playerX : host.aimX;
       const dirY = aimOverride ? aimOverride.y : target ? target.y - host.playerY : host.aimY;
       const baseAngle = Math.atan2(dirY, dirX);
@@ -610,11 +585,9 @@ export function executeActiveSkill(
       const projectileRadius = (radius ?? 18) * host.stats.areaMult * eff.areaFactor;
       const basePierce = baseValue('pierce') ?? spec.pierce ?? 0;
       const extraPierce = host.rng() < host.stats.pierceChance + eff.pierceBonus + (host.readBuff?.('trueSightPierce') ?? 0) ? 1 : 0;
-      const shieldRing = spec.id === 'shield_bash' && deityRank > 0;
       const projectileCount = shieldRing ? totalCount * Math.max(1, 1 + eff.targetsBonus) : totalCount;
       const staggerMs = reg?.stagger ? Math.round(reg.stagger * 1000) : 0;
-      const shieldWindupMs = spec.id === 'shield_bash' ? 500 : 0;
-      if (shieldWindupMs > 0) host.emitSkillCast(spec.id, Math.cos(baseAngle), Math.sin(baseAngle), !slot.isBasic);
+      if (formation) host.emitSkillCast(spec.id, Math.cos(baseAngle), Math.sin(baseAngle), !slot.isBasic);
 
       // 原作對每個選中的敵人各發 `count` 枚；敵人不足時只有現有目標。
       const volleyAngles = shieldRing
@@ -627,19 +600,19 @@ export function executeActiveSkill(
         for (let i = 0; i < projectileCount; i++, fired++) {
           const offset = totalCount === 1 ? 0 : (i - (totalCount - 1) / 2) * spread;
           const angle = volleyAngle === null ? fired / projectileCount * Math.PI * 2 : volleyAngle + offset;
-          if (shieldWindupMs > 0) {
-            host.emitFx(host.playerX, host.playerY, projectileRadius, 'fx_shield_bash_form', shieldWindupMs,
-              { x: host.playerX + Math.cos(angle) * 60, y: host.playerY + Math.sin(angle) * 60 });
+          if (formation) {
+            host.emitFx(host.playerX, host.playerY, projectileRadius, formation.fx, formation.windupMs,
+              { x: host.playerX + Math.cos(angle) * formation.previewOffset, y: host.playerY + Math.sin(angle) * formation.previewOffset });
           }
           const launch = (): void => {
             const start = { x: host.playerX, y: host.playerY };
-            const origin = shieldWindupMs > 0 ? host.readPlayerPosition?.() ?? start : start;
+            const origin = formation ? host.readPlayerPosition?.() ?? start : start;
             host.spawnProjectile({
               skillId: spec.id,
               isBasic: slot.isBasic,
-              x: origin.x + (shieldWindupMs > 0 ? 48 * Math.cos(angle) : 0),
-              y: origin.y + (shieldWindupMs > 0 ? 48 * Math.sin(angle) : 0),
-              ...(shieldWindupMs > 0 && { leadShield: i === 0 }),
+              x: origin.x + (formation ? formation.launchOffset * Math.cos(angle) : 0),
+              y: origin.y + (formation ? formation.launchOffset * Math.sin(angle) : 0),
+              ...(formation && { leadShield: i === 0 }),
               vx: Math.cos(angle) * speed,
               vy: Math.sin(angle) * speed,
               radius: projectileRadius,
@@ -654,15 +627,17 @@ export function executeActiveSkill(
               fx: `fx_${spec.id}`,
               hitFlags,
             });
-            if (shieldWindupMs > 0 && spec.sound) host.emitSfx(spec.sound, skillCastVolume(spec.sound, 0.35), 3);
+            if (formation && spec.sound) {
+              host.emitSfx(spec.sound, skillCastVolume(spec.sound, formation.soundRelativeVolume), formation.soundLimit);
+            }
           };
-          const delay = shieldWindupMs + (shieldRing ? 0 : i * staggerMs);
+          const delay = (formation?.windupMs ?? 0) + (shieldRing ? 0 : i * staggerMs);
           if (delay <= 0) launch();
           else host.scheduleAction(delay, launch);
         }
       }
 
-      if (shieldWindupMs === 0) {
+      if (!formation) {
         host.emitSkillCast(spec.id, Math.cos(baseAngle), Math.sin(baseAngle), !slot.isBasic);
         if (spec.sound) host.emitSfx(spec.sound, skillCastVolume(spec.sound, 0.4));
       }

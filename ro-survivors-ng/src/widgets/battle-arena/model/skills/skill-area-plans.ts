@@ -6,11 +6,14 @@ import {
   SkillType,
   type ActiveSkillSpec,
 } from '@entities/skill';
-import { queryTalentExt } from '../player/player-init';
+import { lookupCast } from './casts/registry';
+import { scaledSkillArea } from './casts/shared/area';
 import { type RuntimeSkillSlot, type SkillExecutionHost, type SkillGroundCast } from './skill-execution-host';
 import type { SkillArea } from './skill-host-values';
 import { computeEffectiveSkillMod } from './skill-modifiers';
 import { resolveSkillZoneCenter } from './rules/skill-area';
+
+export { scaledSkillArea } from './casts/shared/area';
 
 /** 依技能、角色的範圍倍率與施放方向計算區域中心。 */
 export function skillZoneCenter(
@@ -24,11 +27,6 @@ export function skillZoneCenter(
 ): SkillGroundCast['origin'] {
   const areaMultiplier = skillId === 'fire_wall' ? host.stats.areaMult : 1;
   return resolveSkillZoneCenter(skillId, areaMultiplier, target, radius, count, index, origin);
-}
-
-/** 放大技能基礎範圍，供區域判定與詠唱提示共同使用。 */
-export function scaledSkillArea(baseRadius: number, host: SkillExecutionHost, areaFactor: number): number {
-  return baseRadius * host.stats.areaMult * areaFactor;
 }
 
 /** 取得持續區域的中心與各格範圍。目標選取沿用技能釋放規則。 */
@@ -55,10 +53,9 @@ export function planSkillArea(
   const radius = skillLevelValue(spec.id, 'radius', 1) ?? spec.radius;
   const splash = skillLevelValue(spec.id, 'splash', 1);
   const area = skillLevelValue(spec.id, 'area', 1);
-  let baseRadius = splash ?? referenceRange ?? radius ?? 145;
-  if (spec.id === 'sword_dance' && queryTalentExt(host.derived, 'danceReach') > 0) {
-    baseRadius = Math.max(baseRadius, 145 * host.stats.reachMult);
-  }
+  const defaultRadius = splash ?? referenceRange ?? radius ?? 145;
+  const handler = lookupCast(spec.id);
+  const baseRadius = handler?.standardRules?.area?.baseRadius?.(host, defaultRadius) ?? defaultRadius;
   const areaFactor = host.stats.areaMult * eff.areaFactor;
   const greaterFan = spec.id === 'fan_of_knives' && deityRank > 0;
   const waveBaseRadius = referenceRange === undefined
@@ -92,8 +89,11 @@ export function readCastingArea(
   const eff = usesMarketCry(slot, spec) && (host.readBuff?.('marketCry') ?? 0) > 0
     ? { ...effective, countBonus: effective.countBonus + 1 } : effective;
   const self = { x: host.playerX, y: host.playerY };
+  const selfCastingRadius = lookupCast(spec.id)?.standardRules?.selfCastingRadius;
+  if (selfCastingRadius !== undefined) {
+    return { ...self, radius: scaledSkillArea(spec.radius ?? selfCastingRadius, host, eff.areaFactor) };
+  }
   switch (spec.id) {
-    case 'grand_cross': return { ...self, radius: scaledSkillArea(spec.radius ?? 160, host, eff.areaFactor) };
     case 'volcano':
     case 'deluge': return host.findNearestEnemy(300) ? { ...self, radius: scaledSkillArea(140, host, eff.areaFactor) } : null;
     case 'signum_crucis': return { ...self, radius: scaledSkillArea(spec.radius ?? 140, host, eff.areaFactor) };

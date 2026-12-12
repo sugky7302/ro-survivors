@@ -5,7 +5,7 @@
 import { skillCastVolume } from '../../../battle-skill-audio';
 import { scheduleColuceo, scheduleEpiclesis } from '../../skill-deity-effects';
 import { getEffectVal, mergeSkillHitFlags } from '../../skill-modifiers';
-import { scaledSkillArea } from '../../skill-area-plans';
+import { scaledSkillArea } from '../shared/area';
 import type { CastHandler } from '../shared/handler';
 
 /** acolyte、priest 與 monk 的技能 ID 對應到專用施放處理器。 */

@@ -1,4 +1,4 @@
-import { scaledSkillArea } from '../../skill-area-plans';
+import { scaledSkillArea } from '../shared/area';
 import { type CastHandler, standardCast } from '../shared/handler';
 import { castAbracadabra, castDeluge, castHindsight, castVolcano } from './sage';
 import { castEndowQuake, castSightrasher } from './second-job';

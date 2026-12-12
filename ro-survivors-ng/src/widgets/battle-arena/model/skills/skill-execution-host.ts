@@ -8,6 +8,62 @@ import type {
 export type { SkillHitContext, SkillTargetRef } from './skill-atom-types';
 export type { SkillPoint } from './skill-host-values';
 
+/** 讀取當次施放已確定的效果等級，找不到效果時採用呼叫端的缺省值。 */
+export type ReadCastEffect = (key: string, fallback: number) => number;
+
+/** 將專屬技能要讀取的數值與共用查詢交給系譜處理器。 */
+export interface LineageDedicatedCastInput {
+  readonly host: SkillExecutionHost;
+  readonly spec: { readonly id: string; readonly radius?: number };
+  readonly eff: {
+    readonly dmgFactor: number;
+    readonly reachFactor: number;
+    readonly areaFactor: number;
+  };
+  readonly rawDamage: number;
+  readonly hitFlags: SkillHitFlags;
+  readonly ie: (key: string) => number;
+  readonly durMs: (baseSec: number) => number;
+  readonly deityRank: number;
+  readonly areaX: number;
+  readonly areaY: number;
+  readonly effectValue: ReadCastEffect;
+  readonly castVolume: (sound: string, relative?: number) => number;
+  readonly mergeHitFlags: (base: SkillHitFlags, extra: SkillHitFlags) => SkillHitFlags;
+  readonly strongestTarget: (range: number) => SkillTargetRef | undefined;
+}
+
+/** 在通用施放的固定時點套用專屬設定。未設定的階段沿用通用行為。 */
+export interface SkillStandardCastRules {
+  readonly selfCastingRadius?: number;
+  readonly single?: {
+    readonly slamFx: { readonly key: string; readonly durationMs: number };
+  };
+  readonly area?: {
+    readonly baseRadius?: (host: SkillExecutionHost, radius: number) => number;
+    readonly emitStart?: (
+      host: SkillExecutionHost, area: SkillArea, lastWaveMs: number, deityRank: number,
+    ) => void;
+    readonly hideWaveFx?: true;
+  };
+  readonly control?: {
+    readonly hitFlags?: (effectValue: ReadCastEffect) => SkillHitFlags;
+    readonly emitHit?: (host: SkillExecutionHost, target: SkillPoint) => void;
+    readonly finish?: (
+      host: SkillExecutionHost, radius: number, targetCount: number, deityRank: number, effectValue: ReadCastEffect,
+    ) => void;
+  };
+  readonly projectileFormation?: {
+    readonly windupMs: number;
+    readonly fx: string;
+    readonly previewOffset: number;
+    readonly launchOffset: number;
+    readonly soundRelativeVolume: number;
+    readonly soundLimit: number;
+    readonly ringWithDeity: boolean;
+  };
+}
+
 /** 保存地面技能的詠唱起點及命中中心，釋放與回音共用。 */
 export interface SkillGroundCast {
   readonly origin: SkillPoint;

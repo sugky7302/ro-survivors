@@ -6,6 +6,7 @@ import { mageCastHandlers } from './mage';
 import { merchantCastHandlers } from './merchant';
 import { ninjaCastHandlers } from './ninja';
 import type { CastHandler } from './shared/handler';
+import { swordsmanCastHandlers } from './swordsman';
 import { taekwonCastHandlers } from './taekwon';
 import { thiefCastHandlers } from './thief';
 
@@ -19,6 +20,7 @@ const castHandlers: Readonly<Partial<Record<string, CastHandler>>> = {
   ...mageCastHandlers,
   ...merchantCastHandlers,
   ...thiefCastHandlers,
+  ...swordsmanCastHandlers,
 };
 
 /** 依技能 ID 取出施放處理器，排除物件原型上的同名屬性。 */
