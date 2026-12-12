@@ -1,3 +1,4 @@
+import { festivalActivity, festivalRareHooks, type FestivalActivity } from './festival';
 import { deepTideRiftStage } from './deep_tide_rift';
 import { prtCastleStage } from './prt_castle';
 import { sewerStage } from './sewer';
@@ -60,4 +61,16 @@ export function resolveStageStory(stageId: string): StageModule['story'] {
   const module = stageRegistry.resolve(stageId);
   if (!module?.story || (module.story.entryId ?? module.id) !== stageId) return undefined;
   return module.story;
+}
+
+/** 場地可以掛接同一節慶首領執行器，並獨立開啟稀有首領儀式。 */
+const festivalStages = createStageRegistry<StageIdentity & { readonly activity: FestivalActivity }>([
+  { id: 'louyang', activity: { ...festivalActivity, rare: festivalRareHooks } },
+  { id: 'mvp_arena', activity: festivalActivity },
+  { id: 'endless', activity: festivalActivity },
+]);
+
+/** 查詢場地的節慶掛接。查無場地時，首領仍可透過招式本身執行節慶原子。 */
+export function resolveFestivalActivity(stageId: string | undefined): FestivalActivity | undefined {
+  return stageId === undefined ? undefined : festivalStages.resolve(stageId)?.activity;
 }

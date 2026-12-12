@@ -1,8 +1,8 @@
 import type { BossAtom } from '@entities/monster';
 
-import type { BattleBossArea } from '../battle-state';
-import type { BossAtomHost, BossAtomTask } from './boss-atom-queue';
-import type { Point } from './cast';
+import type { BattleBossArea } from '../../model/battle-state';
+import type { BossAtomHost, BossAtomTask } from '../../model/boss-runtime/boss-atom-queue';
+import type { Point } from '../../model/boss-runtime/cast';
 import type { FestivalCue, FestivalJob } from './festival-encounter-queue';
 
 const turn = Math.PI * 2;

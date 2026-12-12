@@ -1,8 +1,8 @@
 import type { BossAtom } from '@entities/monster';
 
-import type { BattleBossArea, BattleBossAreaFx, BattleBossTrace, BattleBossTraceArea } from '../battle-state';
-import type { BossAtomHost } from './boss-atom-queue';
-import { bossPath, type BossPath, type Impact, type Point } from './cast';
+import type { BattleBossArea, BattleBossAreaFx, BattleBossTrace, BattleBossTraceArea } from '../../model/battle-state';
+import type { BossAtomHost } from '../../model/boss-runtime/boss-atom-queue';
+import { bossPath, type BossPath, type Impact, type Point } from '../../model/boss-runtime/cast';
 import type { InkJob } from './ink-encounter-queue';
 import { CALLIGRAPHY } from './ink-script';
 import { inkBezier, inkOffset } from './snake-lord';
@@ -15,21 +15,37 @@ const paths = new WeakMap<readonly Point[], BossPath>();
 export interface InkRuntime {
   readonly at: number;
   readonly source: Point;
+  /** 讀取工作結算時仍有效的目標。 */
   target(): Point | undefined;
+  /** 將墨跡生成點限制在場地可走區。 */
   safe(point: Point): Point;
+  /** 延用施放的 RNG，最後一筆工作結算後釋放。 */
   random(last: boolean): (() => number) | undefined;
+  /** 在工作到期時重播首領姿勢。 */
   pose(): void;
+  /** 使用當前戰鬥的通知佇列。 */
   announce(key: string): void;
+  /** 發出與命中範圍對應的效果。 */
   effect(point: Point, radius: number, impact: Impact): void;
+  /** 登記貼於地形的墨跡效果。 */
   areaEffect(area: BattleBossArea, style: BattleBossAreaFx): void;
+  /** 對目前目標結算已確認的命中。 */
   hurt(factor: number): void;
+  /** 以結算時的位置判定區域命中。 */
   hit(area: BattleBossArea, factor: number): void;
+  /** 依首領最大生命回復。 */
   heal(fraction: number): void;
+  /** 只在沒有其他有效的墨染時建立視野限制。 */
   vision(durationMs: number): boolean;
+  /** 以原施放者建立附屬怪物。 */
   spawn(defId: string, point: Point): void;
+  /** 在原施放柄的佇列登記下一筆工作。 */
   enqueue(at: number, job: InkJob): void;
+  /** 分配可隨首領快照復原的墨跡識別碼。 */
   nextTrace(): number;
+  /** 以原識別碼更新筆畫，保持畫面的繪製順序。 */
   trace(id: number, style: BattleBossTrace['style'], areas: readonly BattleBossTraceArea[]): void;
+  /** 筆畫壽命結束時清除對應的視覺。 */
   clear(id: number): void;
 }
 

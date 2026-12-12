@@ -17,17 +17,17 @@ import {
 import { isShamanCaster, type RuntimeMonster } from '../spawning/wave-spawner';
 import { BOSS_CAST_SOUNDS } from './catalog';
 import type { AreaImpact, Impact, PersistentArea, Point } from './cast';
-import { advanceFestivalJob, executeFestivalCue, festivalWoodBurst, type FestivalRuntime } from './festival-encounter-runtime';
+import { advanceFestivalJob, advanceInkJob, captureFestivalPeers, executeFestivalCue, festivalProjectileEvent,
+  festivalWoodBurst, findFestivalPeer, inkEyesHit, resolveFestivalPeerPoint, type FestivalPeer, type FestivalRuntime,
+  type InkRuntime } from '../../stages/festival';
 import { fieldAngle, fieldCircle, fieldOffset, fieldVenomSound } from './field-encounter-atoms';
 import type { PyramidCue } from './pyramid-encounter-queue';
-import type { FestivalJob } from './festival-encounter-queue';
+import type { FestivalJob, InkJob } from '../../stages/festival';
 import { koboldCircle, koboldLine } from './kobold-encounter-atoms';
 import type { KoboldJob } from './kobold-encounter-queue';
 import { advanceKoboldJob, executeKoboldCue, type KoboldRuntime } from './kobold-encounter-runtime';
 import { advanceGoblinJob, goblinBeforeHit, goblinAfterHit, type GoblinRuntime } from './goblin-encounter-runtime';
 import type { GoblinJob } from './goblin-encounter-queue';
-import { advanceInkJob, inkEyesHit, type InkRuntime } from './ink-encounter-atoms';
-import type { InkJob } from './ink-encounter-queue';
 import { isInsideBossArea } from './geometry';
 import { circle, goblinSegment, line } from './goblin-attacks';
 import { pyramidBossImpact } from '../../stages/pyramid/attacks';
@@ -146,13 +146,6 @@ interface InkFrame {
   host: BossAttackHost;
   task: BossAtomTask;
   runtime: InkRuntime;
-}
-
-/** 傳球保留已選搭檔及其最後座標，搭檔死亡後也能結算。 */
-interface FestivalPeer {
-  readonly id: number;
-  readonly point: Point;
-  unit?: RuntimeMonster;
 }
 
 /** 借用目前的場地與排程來推進節慶工作。 */
@@ -320,13 +313,6 @@ function summonBossMinions(monster: RuntimeMonster, host: BossAttackHost, spec: 
 function findEncounterUnit(host: GeffenCombatHost | undefined, id: number): RuntimeMonster | undefined {
   if (host?.enemyById) return host.enemyById(id);
   return host?.enemies.find((unit) => unit.id === id);
-}
-
-/** 同組且存活的首領可擔任這一次麻糬傳球的搭檔。 */
-function findGroupPeer(monster: RuntimeMonster, host: BossAttackHost): RuntimeMonster | undefined {
-  const group = monster.def.group;
-  return group ? host.geffen?.enemies.find((ally) =>
-    ally !== monster && !ally.dead && ally.tier !== MonsterTier.Normal && ally.def.group === group) : undefined;
 }
 
 /** 將首領面向鎖定座標。座標相同時保留原方向。 */
@@ -670,10 +656,7 @@ export class BossAttackController {
       motion: motion && { from: motion.from, to: motion.to, start: motion.start, end: motion.end,
         kind: motion.kind, jumpHeight: motion.jumpHeight },
       burrow: brain.burrow, burrowHandle: tree.burrowHandle, guard: brain.guard, guardHitAt: brain.guardHitAt,
-      festivalPeers: tree.festivalPeers?.size ? [...tree.festivalPeers].map(([handle, peer]) => {
-        const point = peer.unit ?? peer.point;
-        return [handle, { id: peer.id, point: { x: point.x, y: point.y } }];
-      }) : undefined,
+      festivalPeers: captureFestivalPeers(tree.festivalPeers),
       geffenTier3: tree.geffenTier3,
       formation: brain.formation ? { sourceId: brain.formation.source.id, until: brain.formation.until } : brain.pendingFormation,
       reactiveGuard: brain.reactiveGuard && { ...brain.reactiveGuard },
@@ -1006,15 +989,15 @@ export class BossAttackController {
         effect: (target, size, impact) => emitBossImpact(host, target, size, impact),
       }, point, radius, audible),
       holdPeer: () => {
-        const unit = findGroupPeer(monster, host);
-        if (unit) {
+        const peer = findFestivalPeer(monster, host.geffen?.enemies);
+        if (peer) {
           const peers = tree.festivalPeers ??= new Map();
-          peers.set(handle, { id: unit.id, point: { x: unit.x, y: unit.y }, unit });
+          peers.set(handle, peer);
         }
       },
       projectile: (
         from: Point, to: Point, radius: number, durationMs: number, height: number, style: 'mochi' | 'peach', spin: number,
-      ) => this.emitFestivalProjectile(host, monster, from, to, radius, durationMs, height, style, spin),
+      ) => host.emit(festivalProjectileEvent(monster.id, from, to, radius, durationMs, height, style, spin)),
       pose: (at: number) => { brain.animStart = at; },
       face: (point: Point) => facePoint(monster, point),
       summon: (random: () => number = rng, requested: MonsterSummonSpec | string | undefined = tree.summon) => {
@@ -1039,6 +1022,7 @@ export class BossAttackController {
       groundDistance: (origin: Point, angle: number, length: number) => groundChargeDistance(host.bounds, origin, angle, length),
       lockFor: (durationMs: number) => { brain.lockedUntil = now + durationMs; },
       fieldStageId: host.fieldStageId,
+      endless: host.endless,
       spawnEncounterObject: (defId: string, point: Point) =>
         host.geffen?.spawnMinion(defId, walkableLanding(host.bounds, monster, point))?.id,
       rememberRandom: () => tree.randomByHandle.set(handle, rng),
@@ -2087,15 +2071,6 @@ export class BossAttackController {
     }
   }
 
-  /** 在投射物到達之前送出節慶素材所需的起訖與飛行資料。 */
-  private emitFestivalProjectile(
-    host: BossAttackHost, monster: RuntimeMonster, from: Point, to: Point, radius: number, durationMs: number,
-    height: number, style: 'mochi' | 'peach', spin: number,
-  ): void {
-    host.emit({ type: 'boss_festival_projectile', monsterId: monster.id, ...from, targetX: to.x, targetY: to.y,
-      radius, durationMs, height, style, spin });
-  }
-
   /** 重用節慶的場地操作。當前工作保留施放來源和影響時間。 */
   private getFestivalRuntime(
     monster: RuntimeMonster, brain: Brain, tree: TreeBinding, host: BossAttackHost, task: BossAtomTask,
@@ -2123,17 +2098,8 @@ export class BossAttackController {
         if (last) frame.tree.randomByHandle.delete(frame.task.handle);
         return random;
       },
-      peer: (last) => {
-        const peer = frame.tree.festivalPeers?.get(frame.task.handle);
-        if (!peer) return;
-        if (!peer.unit) {
-          const geffen = frame.host.geffen;
-          peer.unit = geffen?.enemyById ? geffen.enemyById(peer.id) : geffen?.enemies.find(({ id }) => id === peer.id);
-        }
-        if (last) frame.tree.festivalPeers?.delete(frame.task.handle);
-        const point = peer.unit ?? peer.point;
-        return { x: point.x, y: point.y };
-      },
+      peer: (last) => resolveFestivalPeerPoint(frame.tree.festivalPeers, frame.task.handle, last,
+        (id) => findEncounterUnit(frame.host.geffen, id)),
       dash: (to, durationMs) => {
         const at = frame.task.at;
         const source = frame.monster;
@@ -2143,12 +2109,13 @@ export class BossAttackController {
         frame.tree.motionHandle = frame.task.handle;
       },
       projectile: (from, to, radius, durationMs, height, style, spin) =>
-        this.emitFestivalProjectile(frame.host, frame.monster, from, to, radius, durationMs, height, style, spin),
+        frame.host.emit(festivalProjectileEvent(frame.monster.id, from, to, radius, durationMs, height, style, spin)),
       warn: (warning) => this.warnTreeAtom(frame.brain, frame.tree, frame.host,
         { ...warning, type: 'warn', at: frame.task.at, handle: frame.task.handle, skillKey: frame.task.skillKey }),
       enqueue: (at, job: FestivalJob) => enqueueBossAtom(frame.tree.queue,
         { type: 'festival', at, handle: frame.task.handle, skillKey: frame.task.skillKey, job }),
-      persistMochi: (area) => this.enqueueTreeZone(frame.brain, frame.tree, frame.task, area, 5000, { style: 'mochi' }),
+      persistMochi: (area, durationMs) =>
+        this.enqueueTreeZone(frame.brain, frame.tree, frame.task, area, durationMs, { style: 'mochi' }),
       slow: (factor, durationMs) => frame.host.geffen?.slowPlayer(factor, durationMs),
       areaEffect: (area, style) => frame.host.emit({ type: 'boss_area_fx', area, style, terrainOverlay: true }),
       effect: (point, radius, impact) => emitBossImpact(frame.host, point, radius, impact),

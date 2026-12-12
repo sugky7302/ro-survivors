@@ -1,7 +1,7 @@
 import { MonsterTier } from '@entities/monster';
 import { type ExpandedStatusId } from '@entities/status-effect';
 import { toPublicEndlessState } from '../endless-tower';
-import { FESTIVAL_RARE_BOSS, FESTIVAL_RITUAL_MS } from '../spawning/festival-rare';
+import { viewFestivalRare } from '../../stages/festival';
 import { battlePetView } from '../player/battle-pet';
 import { PLAYER_COLLISION_RADIUS } from '../battle-constants';
 import {
@@ -48,10 +48,8 @@ export function getState(this: BattleStateView): BattleState {
   const activeBossIds = this.monsters
     .filter((m) => !m.dead && (m.tier === MonsterTier.Mini || m.tier === MonsterTier.Mvp))
     .map((m) => m.id);
-  const rare = this.waveState.festivalRare;
-  const awaitingRare = rare?.position && !rare.spawned ? rare : undefined;
-  const nextBoss = this.waveState.script.bosses[this.waveState.nextBossIndex]
-    ?? (awaitingRare ? { id: FESTIVAL_RARE_BOSS, t: awaitingRare.at } : undefined);
+  const festival = viewFestivalRare(this.waveState.festivalRare, this.elapsedMs);
+  const nextBoss = this.waveState.script.bosses[this.waveState.nextBossIndex] ?? festival?.nextBoss;
 
   const player: BattlePlayerState = {
     characterId: this.config.character.id,
@@ -253,12 +251,7 @@ export function getState(this: BattleStateView): BattleState {
       nextBossId: nextBoss?.id ?? null,
       nextBossAtMs: nextBoss ? nextBoss.t * 1000 : null,
       activeBossIds,
-      ...(awaitingRare?.position && {
-        festivalRitual: {
-          ...awaitingRare.position,
-          elapsedMs: Math.max(0, Math.round(this.elapsedMs - awaitingRare.at * 1000 + FESTIVAL_RITUAL_MS)),
-        },
-      }),
+      ...(festival && { festivalRitual: festival.festivalRitual }),
       mvpEnrageAtMs:
         this.waveState.mvpEnrageAtSec !== null
           ? Math.round(this.waveState.mvpEnrageAtSec * 1000)

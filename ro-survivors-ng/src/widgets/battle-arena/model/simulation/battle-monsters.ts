@@ -1,7 +1,5 @@
 import { stageRegistry } from '../../stages/registry';
 import { evaluateMonsterFuse, evaluateMonsterHatch, MonsterTier } from '@entities/monster';
-import { startFestivalRitual } from '../spawning/festival-rare';
-import { nearestWalkablePoint } from '../nearest-walkable';
 import { MONSTER_FUSE_SOUNDS } from '../battle-audio';
 import { type RuntimeMonster, createRuntimeMonster } from '../spawning/wave-spawner';
 import type { BattleSimulationContext } from './battle-simulation-context';
@@ -141,16 +139,4 @@ export function updateMonsterBehaviors(this: BattleMonsters): void {
       continue;
     }
   }
-}
-
-/** 在儀式落點登記節慶稀有怪物的進場。 */
-export function awakenFestivalRare(this: BattleMonsters, position: { readonly x: number; readonly y: number }): void {
-  const { isWalkable, width, height } = this.mapBounds;
-  const point = isWalkable ? nearestWalkablePoint(isWalkable, width, height, position.x, position.y) : position;
-  this.waveState.festivalRare = startFestivalRitual({ x: point.x, y: point.y }, this.elapsedMs / 1000);
-  this.waveState.mvpEnrageAtSec = null;
-  this.events.push(
-    { type: 'sfx', sound: 'ef_poisonattack', volume: 0.5, limit: 2 },
-    { type: 'announce', key: 'battle.ui.somethingStirsBeneathTheLake' },
-  );
 }

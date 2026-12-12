@@ -1,29 +1,133 @@
-import type { BattleBossArea, BattleBossAreaFx } from '../battle-state';
-import type { BossAtomTask } from './boss-atom-queue';
-import type { AreaImpact, Impact, Point } from './cast';
+import { MonsterTier } from '@entities/monster';
+import type { BattleBossArea, BattleBossAreaFx, BattleEvent } from '../../model/battle-state';
+import type { BossAtomTask } from '../../model/boss-runtime/boss-atom-queue';
+import type { AreaImpact, Impact, Point } from '../../model/boss-runtime/cast';
 import { festivalCircle, festivalLine, festivalOffset } from './festival-encounter-atoms';
 import type { FestivalCue, FestivalJob } from './festival-encounter-queue';
-import { isInsideBossArea } from './geometry';
+import { isInsideBossArea } from '../../model/boss-runtime/geometry';
+
+const FESTIVAL_BRAIN_HASTE = 0.55;
+
+/** 保存傳球搭檔的最後座標。續玩仍可結算找不到實體的搭檔。 */
+export interface FestivalPeer {
+  readonly id: number;
+  readonly point: Point;
+  unit?: Point;
+}
+
+/** 搭檔只需可追蹤位置、群組與存活狀態。 */
+interface FestivalPeerCandidate extends Point {
+  readonly id: number;
+  readonly tier: MonsterTier;
+  readonly dead: boolean;
+  readonly def: { readonly group?: string };
+}
+
+/** 從同一步的戰場順序選取首位同組且存活的搭檔。 */
+export function findFestivalPeer(
+  monster: FestivalPeerCandidate, enemies: readonly FestivalPeerCandidate[] | undefined,
+): FestivalPeer | undefined {
+  const group = monster.def.group;
+  if (!group) return undefined;
+  const unit = enemies?.find((ally) =>
+    ally !== monster && !ally.dead && ally.tier !== MonsterTier.Normal && ally.def.group === group);
+  return unit && { id: unit.id, point: { x: unit.x, y: unit.y }, unit };
+}
+
+/** 復原後先嘗試重新連接搭檔。最後一段傳球結算後釋放其參照。 */
+export function resolveFestivalPeerPoint(
+  peers: Map<number, FestivalPeer> | undefined, handle: number, last: boolean,
+  findUnit: (id: number) => Point | undefined,
+): Point | undefined {
+  const peer = peers?.get(handle);
+  if (!peer) return undefined;
+  peer.unit ??= findUnit(peer.id);
+  if (last) peers?.delete(handle);
+  const point = peer.unit ?? peer.point;
+  return { x: point.x, y: point.y };
+}
+
+/** 保存活躍搭檔的目前座標。v1 欄位不保存實體參照。 */
+export function captureFestivalPeers(peers: ReadonlyMap<number, FestivalPeer> | undefined):
+  [number, Pick<FestivalPeer, 'id' | 'point'>][] | undefined {
+  if (!peers?.size) return undefined;
+  return [...peers].map(([handle, peer]) => {
+    const point = peer.unit ?? peer.point;
+    return [handle, { id: peer.id, point: { x: point.x, y: point.y } }];
+  });
+}
+
+/** 將節慶飛行的起點、終點及時序交給共用渲染器。 */
+export function festivalProjectileEvent(
+  monsterId: number, from: Point, to: Point, radius: number, durationMs: number, height: number,
+  style: 'mochi' | 'peach', spin: number,
+): BattleEvent {
+  return { type: 'boss_festival_projectile', monsterId, ...from, targetX: to.x, targetY: to.y,
+    radius, durationMs, height, style, spin };
+}
+
+/** 在一般同組狂暴旗標更新前調整節慶首領的施法速度。只回報首次加速。 */
+export function enrageFestivalBossBrain(sibling: { readonly enraged: boolean; bossBrainHaste: number }, group: string): boolean {
+  if (group !== 'festival' || (sibling.enraged && sibling.bossBrainHaste <= FESTIVAL_BRAIN_HASTE)) return false;
+  sibling.bossBrainHaste = Math.min(sibling.bossBrainHaste, FESTIVAL_BRAIN_HASTE);
+  return true;
+}
+
+const flour = { areaFx: 'flour', sound: 'hammerfall', volume: 0.25, limit: 3 } as const;
+const mochiShake = { durationMs: 200, magnitude: 4 } as const;
+const wood = { areaFx: 'wood', sound: 'hammerfall', volume: 0.35, limit: 3 } as const;
+
+/** 節慶首領預警與命中沿用同一套聲光參數。 */
+export const festivalImpacts = {
+  inkEyes: { areaFx: 'ink_burst', sound: 'ef_poisonattack', volume: 0.3, limit: 3 },
+  crackerLine: { areaFx: 'blaze_line' },
+  crackerGridLead: { areaFx: 'blaze_line', sound: 'ef_firehit', volume: 0.5, limit: 3, shake: mochiShake },
+  peach: { areaFx: 'peach', sound: 'water_spray', volume: 0.3, limit: 3 },
+  peachQuiet: { areaFx: 'peach' },
+  peachLine: { areaFx: 'peach_line' },
+  peachShade: { sound: 'hammerfall', volume: 0.5, limit: 2, shake: { durationMs: 300, magnitude: 5 } },
+  wood,
+  woodQuiet: { areaFx: 'wood' },
+  woodQuake: { shake: mochiShake },
+  woodLine: { ...wood, areaFx: 'wood_line' },
+  fallingWood: { areaFx: 'wood_line', shake: { durationMs: 300, magnitude: 6 } },
+  mochiQuake: { shake: mochiShake },
+  mochiQuakeLead: { ...flour, shake: mochiShake },
+  flour,
+  flourQuiet: { areaFx: 'flour' },
+  cakeRain: { sound: 'hammerfall', volume: 0.25, limit: 3 },
+} as const;
 
 const fire = { sound: 'ef_firehit', volume: 0.35, limit: 4 } as const;
-const flour = { areaFx: 'flour', sound: 'hammerfall', volume: 0.25, limit: 3 } as const;
 const turn = 2 * Math.PI;
 
 /** 節慶排程結算時可查詢的場地、搭檔與首領動作。 */
 export interface FestivalRuntime {
   readonly at: number;
   readonly source: Point;
+  /** 讀取工作結算時仍有效的目標。 */
   target(): Point | undefined;
+  /** 將落點限制在場地可走區。 */
   safe(point: Point): Point;
+  /** 以施放時保存的 RNG 繼續擲骰。最後一筆工作結算後釋放。 */
   random(last: boolean): (() => number) | undefined;
+  /** 回傳當前搭檔或最近可用的座標。最後一段結算後釋放參照。 */
   peer(last: boolean): Point | undefined;
+  /** 以工作時鐘登記可續玩的首領移動。 */
   dash(point: Point, durationMs: number): void;
+  /** 登記渲染用的飛行軌跡與壽命。 */
   projectile(from: Point, to: Point, radius: number, durationMs: number, height: number, style: 'mochi' | 'peach', spin: number): void;
+  /** 把區域預警與後續命中接回原施放柄。 */
   warn(warning: Omit<Extract<BossAtomTask, { type: 'warn' }>, 'type' | 'at' | 'handle' | 'skillKey'>): void;
+  /** 排入後續的節慶工作，並保留同一時刻的定序。 */
   enqueue(at: number, job: FestivalJob): void;
-  persistMochi(area: Extract<BattleBossArea, { kind: 'circle' }>): void;
+  /** 保留已命中的黏麻糬範圍，讓續玩接回剩餘時間。 */
+  persistMochi(area: Extract<BattleBossArea, { kind: 'circle' }>, durationMs: number): void;
+  /** 在原命中時機施加短暫減速。 */
   slow(factor: number, durationMs: number): void;
+  /** 在同一場地繪製節慶區域。 */
   areaEffect(area: BattleBossArea, style: BattleBossAreaFx): void;
+  /** 以實際落點播放命中音效或特效。 */
   effect(point: Point, radius: number, impact: Impact): void;
 }
 
@@ -126,7 +230,7 @@ export function executeFestivalCue(cue: FestivalCue, area: BattleBossArea, host:
       break;
     case 'stickyMochi':
       if (area.kind !== 'circle') return;
-      host.persistMochi(area);
+      host.persistMochi(area, 5000);
       for (let delayMs = 0; delayMs < 5000; delayMs += 250) {
         host.enqueue(host.at + delayMs, { kind: 'stickyTick', point: { x: area.x, y: area.y }, radius: area.radius });
       }

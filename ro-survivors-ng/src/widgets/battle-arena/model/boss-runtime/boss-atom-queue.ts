@@ -2,11 +2,11 @@ import type { MonsterSummonSpec } from '@entities/monster';
 import { z } from 'zod';
 import type { BattleBossTrace, BattleBossTraceArea } from '../battle-state';
 import type { CircleArea, Impact, PersistentArea, Point } from './cast';
-import { festivalCueSchema, festivalJobSchema } from './festival-encounter-queue';
+import { festivalCueSchema, festivalJobSchema } from '../../stages/festival/festival-encounter-queue';
 import { koboldCueSchema, koboldJobSchema } from './kobold-encounter-queue';
 import { fieldCueSchema, fieldJobSchema } from './field-encounter-queue';
 import { goblinCueSchema, goblinJobSchema } from './goblin-encounter-queue';
-import { inkJobSchema } from './ink-encounter-queue';
+import { inkJobSchema } from '../../stages/festival/ink-encounter-queue';
 import { workshopCueSchema, workshopJobSchema } from './workshop-encounter-queue';
 
 import { pyramidCueSchema } from './pyramid-encounter-queue';
@@ -121,6 +121,8 @@ export type BossAtomTask = z.infer<typeof queued>;
 /** 接受時使用的場地與施放上下文。 */
 export interface BossAtomHost {
   readonly fieldStageId?: string;
+  /** 塔樓沒有野外場地 ID，但仍可掛接跨關卡活動。 */
+  readonly endless?: boolean;
   readonly now: number;
   readonly source: Point;
   readonly target: Point;

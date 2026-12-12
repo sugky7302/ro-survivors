@@ -9,7 +9,7 @@ import type {
   BattleMonsterState,
   BattleState,
 } from '../../model/battle-state';
-import { festivalRitualAreas } from '../../model/spawning/festival-rare';
+import { renderFestivalRitual } from '../../stages/festival/festival-visuals';
 import { BossWarningMaterial } from './boss-warning-material';
 import { koboldBannerRing, KoboldDuelVisual } from '../../stages/geffen/kobold-duel-visual';
 import { MoonBellVisual } from './moon-bell-visual';
@@ -102,11 +102,10 @@ export class BattleBossVisuals {
     const activeDuels = new Set<number>();
     const ritual = state.wave?.festivalRitual;
     if (ritual) {
-      for (const [index, area] of festivalRitualAreas(ritual.elapsedMs).entries()) {
-        const key = 'festival-ritual:' + index;
+      renderFestivalRitual(ritual, (key, style, area) => {
         seen.add(key);
-        this.renderBossTrace(key, 'ink_stroke', { ...area, x: ritual.x + area.x, y: ritual.y + area.y });
-      }
+        this.renderBossTrace(key, style, area);
+      });
     }
     for (const monster of state.monsters) {
       const duel = monster.bossDuel;

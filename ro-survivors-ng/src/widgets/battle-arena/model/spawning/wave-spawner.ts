@@ -21,7 +21,7 @@ import {
 import { isTideElite } from '../../stages/deep_tide_rift/encounter';
 import { tickPyramidTotems } from '../../stages/pyramid/modifiers';
 import { resolveStageStory, stageRegistry } from '../../stages/registry';
-import { FESTIVAL_RARE_BOSS, festivalRitualEvents, type FestivalRare } from './festival-rare';
+import { enrageFestivalBossBrain, festivalReplacesMvpClock, tickFestivalRare, type FestivalRare } from '../../stages/festival';
 import { connectedWalkablePoints, hasWalkableLine, nearestWalkablePoint, sweepGroundMotion } from '../nearest-walkable';
 import type { MonsterChaseNavigation } from './monster-chase-navigation';
 import {
@@ -193,8 +193,6 @@ export const METEOR_RADIUS = 112;
 /** 原作同組頭目狂暴常數（`main-B5fPZH1M.js` `Co.killEnemy` `@636280`、`BossBrain.enrage` `@403887`、`JF` `@396258`）。 */
 export const GROUP_BOSS_ENRAGE_SPEED_MULT = 1.2;
 export const GROUP_BOSS_ENRAGE_DAMAGE_MULT = 1.25;
-export const BOSS_BRAIN_ENRAGE_HASTE = 0.55;
-export const BOSS_BRAIN_ENRAGE_GROUPS: ReadonlySet<string> = new Set(['festival']);
 
 /** 波次生成器執行期狀態 */
 export interface WaveSpawnerState {
@@ -799,7 +797,9 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
   }
 
   if (!host.isStory) {
-    tickFestivalRare(state, host);
+    if (tickFestivalRare(state, host, createRuntimeMonster) && script.stageRampRules) {
+      scheduleMvpClear(state, host);
+    }
     const modifierHost = stageSpawning?.separateTotemPulses ? { ...host, bounds: spawnBounds } : host;
     if (script.stageTier >= 3 && difficulty.caster === 1) tickShamanCaster(state, modifierHost);
     if (stageSpawning?.separateTotemPulses && difficulty.totem === 1) {
@@ -835,7 +835,7 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
   const finalBoss = script.bosses.at(-1);
   const awaitingMvp = state.nextBossIndex < script.bosses.length
     && finalBoss !== undefined && finalBoss.t <= elapsedSec && getMonster(finalBoss.id)?.tier === MonsterTier.Mvp;
-  const noDeadline = Boolean(stage?.encounter?.deferredMvpClock || state.festivalRare?.position);
+  const noDeadline = Boolean(stage?.encounter?.deferredMvpClock) || festivalReplacesMvpClock(state.festivalRare);
   const timeUpSec = state.mvpEnrageAtSec ?? (noDeadline || awaitingMvp ? Infinity : script.runLengthSec);
   if (!host.isStory && !host.lootGraceActive && elapsedSec >= timeUpSec) {
     if (!state.meteorsOn) {
@@ -864,7 +864,7 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
   }
 
   // 若最終 MVP 已經出現，不再持續刷普通小怪
-  if (state.mvpEnrageAtSec !== null || state.festivalRare?.position) return;
+  if (state.mvpEnrageAtSec !== null || festivalReplacesMvpClock(state.festivalRare)) return;
 
   // 4. 更新目前波次
   const { index, wave } = findCurrentWave(script, elapsedSec);
@@ -972,25 +972,6 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
   }
 }
 
-function tickFestivalRare(state: WaveSpawnerState, host: SpawnTickHost): void {
-  const rare = state.festivalRare;
-  if (!rare?.position || rare.spawned || host.lootGraceActive) return;
-  for (const event of festivalRitualEvents(rare, host.elapsedSec - host.dtSec, host.elapsedSec)) host.emitBattleEvent?.(event);
-  if (host.elapsedSec < rare.at - 1e-8) return;
-  const boss = createRuntimeMonster({
-    id: host.nextMonsterId(), defId: FESTIVAL_RARE_BOSS, ...rare.position, elapsedSec: host.elapsedSec,
-    difficulty: host.difficulty, stageTier: state.script.stageTier, gemExpMult: state.script.gemExpMult, elite: false,
-  });
-  if (!boss) return;
-  // 原作洛陽關卡覆寫 bossHp 與 mobDmg（soul @2693881）。
-  boss.hp = boss.maxHp = Math.max(1, Math.round(boss.maxHp * 3_125_000 / boss.def.hp));
-  boss.damage = boss.baseDamage = Math.max(1, Math.round(boss.baseDamage * 0.75));
-  state.festivalRare = { ...rare, spawned: true };
-  host.addMonster(boss);
-  host.onBossAnnounce(boss.defId, 'mvp', boss.x, boss.y);
-  if (state.script.stageRampRules && state.nextBossIndex >= state.script.bosses.length) scheduleMvpClear(state, host);
-}
-
 /** 原作 Sz.turns（main @406819）。逢偶數分鐘生成，普通關卡 MVP 出現後終止。 */
 function tickShamanCaster(state: WaveSpawnerState, host: SpawnTickHost): void {
   const { script } = state;
@@ -1051,12 +1032,8 @@ export function enrageSiblingGroupBosses(
     sibling.speedMult *= GROUP_BOSS_ENRAGE_SPEED_MULT;
     sibling.baseDamage = Math.max(1, Math.round(sibling.baseDamage * GROUP_BOSS_ENRAGE_DAMAGE_MULT));
     recomputeMonsterT3Damage(sibling);
-    const wasBrainEnraged = sibling.enraged && sibling.bossBrainHaste <= BOSS_BRAIN_ENRAGE_HASTE;
+    const brainEnraged = enrageFestivalBossBrain(sibling, group);
     sibling.enraged = true;
-    const brainEnraged = !wasBrainEnraged && BOSS_BRAIN_ENRAGE_GROUPS.has(group);
-    if (brainEnraged) {
-      sibling.bossBrainHaste = Math.min(sibling.bossBrainHaste, BOSS_BRAIN_ENRAGE_HASTE);
-    }
     results.push({ monster: sibling, brainEnraged });
   }
   return results;

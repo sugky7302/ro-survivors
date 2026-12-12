@@ -1,4 +1,4 @@
-import type { Point } from './cast';
+import type { Point } from '../../model/boss-runtime/cast';
 
 /** 從墨跡的起點沿指定方向取樣。 */
 export function inkOffset(origin: Point, angle: number, distance: number): Point {

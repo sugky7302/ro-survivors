@@ -1,4 +1,5 @@
 import { stageRegistry } from '../../stages/registry';
+import { isFestivalRarePending } from '../../stages/festival';
 import { MonsterTier } from '@entities/monster';
 import { stageJobRank } from '@entities/stage';
 import { toEndlessSummary } from '../endless-tower';
@@ -18,8 +19,8 @@ type BattleFinish = Pick<BattleSimulationContext,
 /** 依戰況推進勝利等待與結算狀態。 */
 export function checkVictoryCondition(this: BattleFinish, dtMs: number): void {
   if (this.config.isStory || this.endless) return;
-  const rare = this.waveState.festivalRare;
-  const allBossesSpawned = this.waveState.nextBossIndex >= this.waveState.script.bosses.length && (!rare || rare.spawned);
+  const allBossesSpawned = this.waveState.nextBossIndex >= this.waveState.script.bosses.length
+    && !isFestivalRarePending(this.waveState.festivalRare);
   const anyBossAlive = this.monsters.some((m) => !m.dead && (m.tier === MonsterTier.Mini || m.tier === MonsterTier.Mvp));
 
   if (this.victoryGraceMs === null && allBossesSpawned && this.waveState.script.bosses.length > 0 && !anyBossAlive) {

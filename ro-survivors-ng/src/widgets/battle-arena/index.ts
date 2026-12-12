@@ -127,7 +127,7 @@ export {
   rollSkillUpgrade,
   toPublicSkillSlot,
 } from './model/skills/skill-executor';
-export { festivalRitualAreas } from './model/spawning/festival-rare';
+export { festivalRitualAreas } from './stages/festival/festival-visuals';
 export {
   createRuntimeMonster,
   MONSTER_ATTACK_ANIMATION_MS,

@@ -43,6 +43,7 @@ import { createRodProjectileTexture } from '../skill-visuals/rod-projectile';
 import { BattlePickupVisuals } from '../pickups/battle-pickup-visuals';
 import { battleSpriteFrame } from '../battle-sprite-frame';
 import { deepTideAreaVisuals } from '../../stages/deep_tide_rift/deep-tide-attacks';
+import { festivalAreaVisuals, festivalProjectileColor, rotateFestivalProjectile } from '../../stages/festival/festival-visuals';
 import type { StageModule, StageView } from '../../stages/stage-module';
 import { MageSkillVisuals } from '../skill-visuals/mage-skill-visuals';
 import { MapTorchVisuals } from '../../stages/pyramid/map-torch-visuals';
@@ -67,11 +68,7 @@ const BOSS_AREA_FX = {
   blaze: { color: 0xff7045, durationMs: 1380 },
   blaze_cone: { color: 0xff7026, durationMs: 1220 },
   blaze_line: { color: 0xff6f2f, durationMs: 870 },
-  wood: { color: 0xa97a4f, durationMs: 420 },
-  wood_line: { color: 0xa97a4f, durationMs: 960 },
-  peach: { color: 0xf6ac92, durationMs: 420 },
-  peach_line: { color: 0xf6ac92, durationMs: 800 },
-  flour: { color: 0xf6edd3, durationMs: 420 },
+  ...festivalAreaVisuals,
   charge: { color: 0xece4bc, durationMs: 980 },
   venom: { color: 0x84ce44, durationMs: 420 },
   shaman: { color: 0xc47aff, durationMs: 520 },
@@ -80,7 +77,6 @@ const BOSS_AREA_FX = {
   thunder: { color: 0x91d9ff, durationMs: 520 },
   rose: { color: 0xe8a052, durationMs: 520 },
   jade_line: { color: 0xbff5de, durationMs: 1020 },
-  ink_burst: { color: 0x6a359e, durationMs: 460 },
   wash: { color: 0xc1efff, durationMs: 380 },
   arrows: { color: 0xd7b5a7, durationMs: 360 },
   guards: { color: 0xe2c290, durationMs: 420 },
@@ -757,9 +753,8 @@ export class BattleScene {
         this.effectLayer.addEffect(mesh, this.visualTimeMs ?? 0, durationMs, event.style === 'blaze' || event.style === 'blaze_cone');
       } else if (event.type === 'boss_bubble' || event.type === 'boss_ember' || event.type === 'boss_festival_projectile') {
         const ember = event.type === 'boss_ember';
-        const color = event.type === 'boss_festival_projectile'
-          ? (event.style === 'peach' ? 0xf6ac92 : 0xfaf5e6)
-          : ember ? (event.style === 'shaman' ? 0xb675ee : 0xff8a32) : 0x91deff;
+        const color = festivalProjectileColor(event)
+          ?? (ember ? (event.style === 'shaman' ? 0xb675ee : 0xff8a32) : 0x91deff);
         const geometry = new THREE.SphereGeometry(event.radius, 8, 6);
         const material = new THREE.MeshBasicMaterial({
           color, opacity: 'monsterId' in event ? 0.85 : 0.45, transparent: true, depthWrite: false,
@@ -827,7 +822,7 @@ export class BattleScene {
           ? event.height * (1 - progress)
           : event.radius + 14 + Math.sin(Math.PI * progress) * ('height' in event ? event.height : event.radius);
         mesh.position.set(x, (this.terrain?.heightAt(x, y) ?? 0) + lift, y);
-        if (event.type === 'boss_festival_projectile') mesh.rotation.z = flight.ageMs * event.spin;
+        rotateFestivalProjectile(event, flight.ageMs, mesh.rotation);
       }
     }
   }

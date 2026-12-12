@@ -134,7 +134,6 @@ import {
   spawnMonsterMinion,
   spawnBossMinion,
   updateMonsterBehaviors,
-  awakenFestivalRare,
 } from './battle-monsters';
 import {
   applyZeroDamageHit,
@@ -395,7 +394,6 @@ export class DefaultBattleSimulator extends BattleRuntimeState implements Battle
   playerRunCardBonuses = playerRunCardBonuses;
   toItemKeyedRunItems = toItemKeyedRunItems;
   toPublicRunItemSlots = toPublicRunItemSlots;
-  awakenFestivalRare = awakenFestivalRare;
   finishBattle = finishBattle;
   tickEndless = tickEndless;
   startEndlessFloor = startEndlessFloor;

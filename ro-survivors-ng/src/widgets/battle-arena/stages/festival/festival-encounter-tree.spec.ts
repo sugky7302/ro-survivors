@@ -3,10 +3,10 @@ import { createHash } from 'node:crypto';
 import { expect, it } from 'vitest';
 
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
-import type { BattleEvent } from '../battle-state';
-import { createRuntimeMonster, type RuntimeMonster } from '../spawning/wave-spawner';
-import { BossAttackController } from './controller';
-import { bossDirectorSnapshotSchema } from './boss-tree-snapshot';
+import type { BattleEvent } from '../../model/battle-state';
+import { createRuntimeMonster, type RuntimeMonster } from '../../model/spawning/wave-spawner';
+import { BossAttackController } from '../../model/boss-runtime/controller';
+import { bossDirectorSnapshotSchema } from '../../model/boss-runtime/boss-tree-snapshot';
 
 const bosses = { dancing_dragon: 5, live_peach_tree: 6, wooden_golem: 6, rice_cake_boy: 4 } as const;
 /** 本批接受同種子與續玩驗收的首領。 */

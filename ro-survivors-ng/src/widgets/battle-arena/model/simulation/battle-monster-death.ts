@@ -2,6 +2,7 @@ import { grantExperience, jobExperienceToNext } from '@entities/character';
 import { MONSTER_DIE_SOUNDS, shouldCountMonsterKill, MonsterTier } from '@entities/monster';
 import { handleTideDeath } from '../../stages/deep_tide_rift/encounter';
 import { stageRegistry } from '../../stages/registry';
+import { awakenFestivalRare } from '../../stages/festival';
 import { registerEndlessKill } from '../endless-tower';
 import { petSpeechKill } from '../player/pet-speech';
 import { JOB_CAP_DECAY_BASE, JOB_EXP_RATIO, levelDiffExpPenalty } from '../battle-constants';
@@ -16,7 +17,7 @@ import type { FrostCoffinBurst } from './battle-runtime-state';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattleMonsterDeath = Pick<BattleSimulationContext,
-  | 'advanceCharacterJob' | 'awakenFestivalRare' | 'bossAttacks' | 'bossKills' | 'bossLootRules'
+  | 'advanceCharacterJob' | 'bossAttacks' | 'bossKills' | 'bossLootRules'
   | 'buildTalentHookHost' | 'charBaseExpGained' | 'charJobExpGained' | 'charJobLimit' | 'charJobProgress'
   | 'charJobStageCap' | 'charTrackBaseLevel' | 'cheat' | 'combo' | 'config' | 'dead' | 'deityRankFor'
   | 'difficulty' | 'elapsedMs' | 'emitPetSpeech' | 'endless' | 'events' | 'expandedContent' | 'getBuffSnapshot'
@@ -139,9 +140,7 @@ export function killMonster(this: BattleMonsterDeath, monster: RuntimeMonster, s
     if (monster.tier === MonsterTier.Mvp && !this.mvpsDefeated.includes(monster.defId)) {
       this.mvpsDefeated.push(monster.defId);
     }
-    if (monster.defId === 'bacsojin' && this.waveState.festivalRare?.position === null) {
-      this.awakenFestivalRare(monster);
-    }
+    awakenFestivalRare(this, monster);
     // 同組頭目狂暴（對齊 `main-B5fPZH1M.js` `Co.killEnemy` `@636280` 與 `BossBrain.enrage` `@403887`）
     const enragedSiblings = enrageSiblingGroupBosses(monster, this.monsters);
     hasAliveGroupSibling = enragedSiblings.length > 0;

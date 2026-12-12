@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { festivalPeersSchema } from '../../stages/festival/festival-encounter-queue';
 import { bossAtomAreaSchema, bossAtomQueueSchema } from './boss-atom-queue';
 
 const count = z.number().int().nonnegative();
@@ -51,7 +52,7 @@ export const bossTreeSnapshotSchema = z.strictObject({
   guard: z.strictObject({ until: time, reduction: time.min(0).max(1) }).optional(),
   guardHitAt: time.optional(),
   venom: z.strictObject({ until: time, handle: count.positive() }).optional(),
-  festivalPeers: z.array(z.tuple([count.positive(), z.strictObject({ id: count.positive(), point })])).max(16).optional(),
+  festivalPeers: festivalPeersSchema.optional(),
   traces: z.array(z.strictObject({
     id: count.positive(),
     style: z.enum(['thunder', 'spear', 'guards', 'net', 'ink_sketch', 'ink_stroke', 'ink_seal', 'ink_frame', 'ink_clean', 'ink_water']),

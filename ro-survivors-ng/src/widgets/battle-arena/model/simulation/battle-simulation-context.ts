@@ -185,7 +185,6 @@ interface BattleSimulationOperations extends BattleSimulator {
   playerRunCardBonuses(): Readonly<Record<string, number>>;
   toItemKeyedRunItems(slots?: RuntimeRunItemSlots): Readonly< Record<string, { readonly stacks: number; readonly vals: readonly number[]; readonly quality: number }> >;
   toPublicRunItemSlots(): Readonly<Partial<Record<BattleRunItemSlotId, BattleRunItemSlotEntry>>>;
-  awakenFestivalRare(position: { readonly x: number; readonly y: number }): void;
   finishBattle(victory: boolean, aborted: boolean): void;
   tickEndless(dtMs: number, dtSec: number): void;
   startEndlessFloor(endless: MutableEndlessState): void;

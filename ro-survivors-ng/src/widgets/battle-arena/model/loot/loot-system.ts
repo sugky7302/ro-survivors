@@ -37,8 +37,9 @@ import {
   formatJewelKey,
   type JewelQuality,
 } from '@entities/jewel';
-import { FESTIVAL_SNAKE_PET_ID, PET_CATALOG, PET_EGG_DROP_CHANCE } from '@entities/pet';
-import { festivalBallForDefeat } from '@entities/run-session';
+import { PET_CATALOG, PET_EGG_DROP_CHANCE } from '@entities/pet';
+import { festivalLoot } from '../../stages/festival';
+import { resolveFestivalActivity } from '../../stages/registry';
 import type { StageTier } from '@entities/stage';
 
 import {
@@ -481,12 +482,13 @@ export function rollMonsterDeathDrops(input: MonsterDropInput): MonsterDropResul
   // 原作 `l`（`main-B5fPZH1M.js` `@634510`）：故事模式、同組仍有存活頭目或競技場模式時不掉卡／蛋／裝／寶石
   const suppressSpecialLoot =
     input.isStory || Boolean(input.hasAliveGroupSibling) || Boolean(input.isArena);
+  const seasonalLoot = input.isSeason ? festivalLoot : undefined;
 
   // 1. 卡片掉落（JX：`soul_linker-JI7_ZzFw.js` `@2742427` `JX={boss:.01,mob:.001}`；`main-B5fPZH1M.js` `@635568` `kl.boss`）
   const cardId =
     MONSTER_CARD_DROPS[monster.defId] ??
     (input.expandedContent ? getExpandedMonsterCardDrop(monster.defId) : undefined);
-  if (cardId && !suppressSpecialLoot && !(input.isSeason && isBoss)) {
+  if (cardId && !suppressSpecialLoot && !(seasonalLoot?.suppressBossCards && isBoss)) {
     const cardRate = (isBoss ? CARD_DROP_RATE_BOSS : CARD_DROP_RATE_MOB) * dropMult
       * (input.standaloneBalanceRules && easyMode ? 0.5 : 1);
     if (!(isBoss && easyMode) && rng() < cardRate) {
@@ -505,13 +507,14 @@ export function rollMonsterDeathDrops(input: MonsterDropInput): MonsterDropResul
 
   // 單機元宵節依原作保留蛇王蛋的掉落例外。
   const petDef = PET_CATALOG.find((p) => p.id === monster.defId);
-  const festivalSnake = input.stageId === 'louyang' && input.isSeason && petDef?.id === FESTIVAL_SNAKE_PET_ID;
+  const allowsPetEgg = petDef && (seasonalLoot
+    ? seasonalLoot.allowsEgg(petDef.id, Boolean(resolveFestivalActivity(input.stageId)?.rare))
+    : !petDef.secret);
   if (
     petDef &&
     !petDef.from &&
-    (!petDef.secret || festivalSnake) &&
+    allowsPetEgg &&
     !suppressSpecialLoot &&
-    (!input.isSeason || festivalSnake) &&
     !input.noEgg?.has(petDef.id)
   ) {
     const eggRate = (isBoss ? PET_EGG_DROP_CHANCE.boss : PET_EGG_DROP_CHANCE.mob) * dropMult;
@@ -597,8 +600,8 @@ export function rollMonsterDeathDrops(input: MonsterDropInput): MonsterDropResul
   }
 
   // 原作 seasonBall 在元宵節擊敗指定頭目時發放對應球色。
-  if (input.isSeason && !suppressSpecialLoot) {
-    const ballIndex = festivalBallForDefeat(monster.defId);
+  if (seasonalLoot && !suppressSpecialLoot) {
+    const ballIndex = seasonalLoot.ballForDefeat(monster.defId);
     if (ballIndex !== undefined) pushPickup('ball', 0, 10, ballIndex, { ballIndex });
   }
 

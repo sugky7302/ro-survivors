@@ -5,15 +5,12 @@ import type { BattleBossArea } from '../battle-state';
 import type { AreaImpact } from './cast';
 import type { BossAtomFx, BossAtomHost } from './boss-atom-queue';
 import { deepTideImpacts } from '../../stages/deep_tide_rift/deep-tide-attacks';
-import { stageRegistry } from '../../stages/registry';
+import { resolveFestivalActivity, stageRegistry } from '../../stages/registry';
 import { tentacleImpact } from '../../stages/byalan/kraken-encounter';
-import { startFestivalEncounterAtom } from './festival-encounter-atoms';
-import { festivalWoodImpact } from './festival-encounter-runtime';
+import { festivalActivity, festivalImpacts, festivalWoodImpact } from '../../stages/festival';
 import { startGoblinEncounterAtom, startShamanChain } from './goblin-encounter-atoms';
-import { startInkEncounterAtom } from './ink-encounter-atoms';
 import { startKoboldEncounterAtom } from './kobold-encounter-atoms';
 import { startLakeEncounterAtom } from './lake-encounter-atoms';
-import { springHopLandings } from './louyang-attacks';
 import { startFieldAtom } from './field-encounter-atoms';
 import { startPhaseTwoAtom } from './phase-two-atoms';
 import { toyFactoryImpacts } from '../../stages/toy_factory/attacks';
@@ -27,9 +24,6 @@ const coneImpact = { water: 'tail', slash: 'plainSlash', sound: 'sound' } as con
 
 const rose = { areaFx: 'rose', sound: 'magnus', volume: 0.25, limit: 3 } as const;
 const waveShake = { durationMs: 250, magnitude: 4 } as const;
-const flour = { areaFx: 'flour', sound: 'hammerfall', volume: 0.25, limit: 3 } as const;
-const mochiShake = { durationMs: 200, magnitude: 4 } as const;
-const wood = { areaFx: 'wood', sound: 'hammerfall', volume: 0.35, limit: 3 } as const;
 const impacts = {
   ...deepTideImpacts,
   tail: { areaFx: 'wave_cone', sound: 'water_spray', volume: 0.4, limit: 3 },
@@ -74,29 +68,13 @@ const impacts = {
   poisonFogLead: waterRing,
   goldExcavate: {},
   quiet: {},
-  crackerLine: { areaFx: 'blaze_line' },
-  crackerGridLead: { areaFx: 'blaze_line', sound: 'ef_firehit', volume: 0.5, limit: 3, shake: mochiShake },
-  peach: { areaFx: 'peach', sound: 'water_spray', volume: 0.3, limit: 3 },
-  peachQuiet: { areaFx: 'peach' },
-  peachLine: { areaFx: 'peach_line' },
-  peachShade: { sound: 'hammerfall', volume: 0.5, limit: 2, shake: { durationMs: 300, magnitude: 5 } },
-  wood,
-  woodQuiet: { areaFx: 'wood' },
-  woodQuake: { shake: mochiShake },
-  woodLine: { ...wood, areaFx: 'wood_line' },
-  fallingWood: { areaFx: 'wood_line', shake: { durationMs: 300, magnitude: 6 } },
-  mochiQuake: { shake: mochiShake },
-  mochiQuakeLead: { ...flour, shake: mochiShake },
-  flour,
-  flourQuiet: { areaFx: 'flour' },
-  cakeRain: { sound: 'hammerfall', volume: 0.25, limit: 3 },
+  ...festivalImpacts,
   throneArrows: { areaFx: 'arrows' },
   goblinHammer: { sound: 'hammerfall', volume: 0.3, limit: 3 },
   koboldSlash: { areaFx: 'slash', sound: 'hammerfall', volume: 0.25, limit: 3 },
   chargeLine: { areaFx: 'charge' },
   koboldT3: { tint: 'tier3' },
   koboldT3Line: { tint: 'tier3', areaFx: 'shaman_line' },
-  inkEyes: { areaFx: 'ink_burst', sound: 'ef_poisonattack', volume: 0.3, limit: 3 },
   rose,
   roseQuake: { ...rose, shake: { durationMs: 200, magnitude: 4 } },
   roseFlood: { ...rose, shake: waveShake },
@@ -159,26 +137,14 @@ export function startBossAtom(atom: BossAtom, context: BossAtomHost): boolean {
       startKoboldEncounterAtom(atom, context);
       return true;
     case 'FestivalEncounter':
-      startFestivalEncounterAtom(atom, context);
-      return true;
     case 'InkEncounter':
-      startInkEncounterAtom(atom, context);
+    case 'SpringHops':
+      (resolveFestivalActivity(context.endless ? 'endless' : fieldStageId) ?? festivalActivity).startBossAtom(atom, context);
       return true;
     case 'LakeEncounter':
       if (stageRegistry.resolve('byalan')?.encounter?.startBossAtom?.(atom, context)) return true;
       startLakeEncounterAtom(atom, context);
       return true;
-    case 'SpringHops': {
-      const points = springHopLandings(source, target, context.rng, context.safe);
-      for (const [index, point] of points.entries()) {
-        context.enqueue({ type: 'warn', handle, at: now + index * 120,
-          area: { kind: 'circle', ...point, radius: 95 }, windupMs: 900 + index * 200,
-          multiplier: 1.8, fx: index === 0 ? 'dust' : 'silentDust', pose: false });
-        context.enqueue({ type: 'hop', handle, at: now + 580 + index * 320, to: point, durationMs: 320, height: 70 });
-      }
-      context.enqueue({ type: 'pose', handle, at: now + 2180 });
-      return true;
-    }
     case 'Excavate': {
       const sinkMs = 450;
       const resinkMs = 250;

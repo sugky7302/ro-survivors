@@ -1,4 +1,5 @@
 import { stageRegistry } from '../../stages/registry';
+import { captureFestivalRare } from '../../stages/festival';
 import type { RuntimeProjectile } from './battle-runtime-state';
 import { getSkillProgram } from '@entities/skill';
 import { SECOND_JOB_SKILLS } from '@entities/skill';
@@ -166,8 +167,7 @@ export function toSnapshot(this: BattleSnapshotWrite, savedAt = Date.now()): Run
       bossKills: this.bossKills,
       chestsOpened: this.chestsOpened,
       revivesUsed: this.revivesUsed,
-      nextBoss: this.waveState.nextBossIndex + (this.waveState.festivalRare?.spawned ? 1 : 0),
-      ...(this.waveState.festivalRare && { festivalRare: { ...this.waveState.festivalRare } }),
+      ...captureFestivalRare(this.waveState),
       mvpUntil: this.waveState.mvpEnrageAtSec ?? undefined,
       ...(this.lootUntilMs !== null ? { lootUntil: Number((this.lootUntilMs / 1000).toFixed(3)) } : {}),
       ...(this.combo.count > 0 || this.combo.best > 0

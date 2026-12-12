@@ -4,6 +4,10 @@ const number = z.number();
 const positive = number.positive();
 const point = z.strictObject({ x: number, y: number });
 const index = number.int().nonnegative();
+const peerId = number.int().positive();
+
+/** 維持 v1 傳球搭檔的施放柄、實體 ID 和備援座標。 */
+export const festivalPeersSchema = z.array(z.tuple([peerId, z.strictObject({ id: peerId, point })])).max(16);
 
 /** 節慶招式在預警開始時讀取玩家、首領或搭檔的位置。 */
 export const festivalJobSchema = z.discriminatedUnion('kind', [

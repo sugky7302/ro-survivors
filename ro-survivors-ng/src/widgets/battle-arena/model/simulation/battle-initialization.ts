@@ -9,7 +9,7 @@ import { PET_CATALOG } from '@entities/pet';
 import { stageJobRank } from '@entities/stage';
 import { readTowerProgress } from '@entities/tower';
 import { createEndlessRuntime } from '../endless-tower';
-import { festivalRareAtStart } from '../spawning/festival-rare';
+import { resolveFestivalActivity } from '../../stages/registry';
 import { MonsterChaseNavigation } from '../spawning/monster-chase-navigation';
 import { createBattlePet } from '../player/battle-pet';
 import { createMulberry32 } from '../deterministic-rng';
@@ -123,8 +123,9 @@ export function init(this: BattleInitialization, config: BattleInitConfig): Batt
     ? this.difficulty.easy === 1 ? 0.5 : 0.7
     : 1;
   this.waveState = createWaveSpawnerState({ ...script, baseMobScale }, this.difficulty);
-  if (script.stageId === 'louyang' && !config.isStory) {
-    this.waveState.festivalRare = festivalRareAtStart(this.seed, config.useIncense === true);
+  const festivalRare = resolveFestivalActivity(script.stageId)?.rare;
+  if (festivalRare && !config.isStory) {
+    this.waveState.festivalRare = festivalRare.initialize(this.seed, config.useIncense === true);
   }
   this.mapBounds = config.mapBounds ?? DEFAULT_MAP_BOUNDS;
   this.monsterNavigation = this.mapBounds.isWalkable ? new MonsterChaseNavigation(this.mapBounds) : undefined;

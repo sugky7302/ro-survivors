@@ -10,12 +10,12 @@ import { EXPANDED_STATUS_IDS, getExpandedStatus, type ExpandedStatusId } from '@
 import type { SkillGroundCast } from '../skills/skill-execution-host';
 import { loadPickerHand, migrateUpgradeEntry, readPerkCount } from '../progression/run-picker-snapshot';
 import { nonNegativeNumber, restorePyramidPlayer, restoreOverflowWeapon, snapshotRecord } from '../pyramid-snapshot';
-import { FESTIVAL_RARE_BOSS, restoreFestivalRare } from '../spawning/festival-rare';
+import { festivalReplacesMvpClock } from '../../stages/festival';
 import { connectedWalkablePoints, nearestWalkablePoint } from '../nearest-walkable';
 import { createBattlePet } from '../player/battle-pet';
 import { createBattleReplayRng, createMulberry32 } from '../deterministic-rng';
 import { bossDirectorSnapshotSchema } from '../boss-runtime/boss-tree-snapshot';
-import { stageRegistry } from '../../stages/registry';
+import { resolveFestivalActivity, stageRegistry } from '../../stages/registry';
 import { expRequiredForLevel } from '../battle-constants';
 import {
   BattlePickerChoiceKind,
@@ -157,20 +157,13 @@ export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV
   this.revivesUsed = Math.max(0, snap.revivesUsed ?? 0);
   this.waveState.nextBossIndex = Math.max(0, snap.nextBoss ?? 0);
   this.waveState.t3CasterTimerSec = (Math.floor(snap.time / T3_CASTER_INTERVAL_SEC) + 1) * T3_CASTER_INTERVAL_SEC;
-  if (snap.stage === 'louyang') {
-    const scriptedBossCount = this.waveState.script.bosses.length;
-    const rareWasSpawned = this.waveState.nextBossIndex > scriptedBossCount
-      || snap.bosses.some((boss) => boss['id'] === FESTIVAL_RARE_BOSS)
-      || Boolean(snap.mvpsKilled?.includes(FESTIVAL_RARE_BOSS));
-    this.waveState.festivalRare = restoreFestivalRare(snap.festivalRare, rareWasSpawned);
-    this.waveState.nextBossIndex = Math.min(scriptedBossCount, this.waveState.nextBossIndex);
-  }
+  resolveFestivalActivity(snap.stage)?.rare?.restore(this.waveState, snap);
   this.waveState.waveIndex = findCurrentWave(this.waveState.script, snap.time).index;
   const savedMvpUntil = snap.mvpUntil ?? null;
   const deferredMvpClock = stage?.encounter?.deferredMvpClock;
   this.waveState.mvpEnrageAtSec = deferredMvpClock && (savedMvpUntil ?? 0) < deferredMvpClock.earliestDeadlineSec
     ? null : savedMvpUntil;
-  if (this.waveState.festivalRare?.position) this.waveState.mvpEnrageAtSec = null;
+  if (festivalReplacesMvpClock(this.waveState.festivalRare)) this.waveState.mvpEnrageAtSec = null;
   if (typeof snap.lootUntil === 'number' && Number.isFinite(snap.lootUntil)) {
     this.lootUntilMs = Math.round(snap.lootUntil * 1000);
     this.victoryGraceMs = Math.max(0, this.lootUntilMs - this.elapsedMs);
