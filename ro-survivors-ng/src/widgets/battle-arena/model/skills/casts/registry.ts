@@ -1,4 +1,5 @@
 import { SECOND_JOB_SKILLS } from '@entities/skill';
+import { acolyteCastHandlers } from './acolyte';
 import { archerCastHandlers } from './archer';
 import { gunslingerCastHandlers } from './gunslinger';
 import { mageCastHandlers } from './mage';
@@ -9,6 +10,7 @@ import { taekwonCastHandlers } from './taekwon';
 
 /** 只登記已完成分組的職業。未登記的技能仍由原本的機制表處理。 */
 const castHandlers: Readonly<Partial<Record<string, CastHandler>>> = {
+  ...acolyteCastHandlers,
   ...taekwonCastHandlers,
   ...ninjaCastHandlers,
   ...gunslingerCastHandlers,

@@ -1,5 +1,4 @@
 import { skillCastVolume } from '../battle-skill-audio';
-import { scheduleEpiclesis } from './skill-deity-effects';
 import { createDamageNumberSeries } from './skill-execution-host';
 import { getEffectVal, mergeSkillHitFlags } from './skill-modifiers';
 import { scaledSkillArea } from './skill-area-plans';
@@ -116,69 +115,6 @@ export const groundSkillCasts = {
       hitFlags: mergeSkillHitFlags(hitFlags, { poison: 0.35 }),
     });
     host.emitSfx('ef_venomsplasher', skillCastVolume('ef_venomsplasher'));
-    return true;
-  },
-
-  signum_crucis: ({ spec, eff, rawDamage, hitFlags, host, ie, durMs, groundDurFactor, deityRank, areaX, areaY }) => {
-    const radius = scaledSkillArea(spec.radius ?? 140, host, eff.areaFactor);
-    const dur = Math.round(durMs(spec.duration ?? 6) * groundDurFactor);
-    const fervorCharges = ie('fervorCharges');
-    if (fervorCharges > 0) host.applyBuff('fervor', 1, 10000, Math.round(fervorCharges));
-    host.spawnZone({
-      skillId: spec.id,
-      kind: 'ground',
-      x: areaX,
-      y: areaY,
-      radius,
-      ttlMs: dur,
-      tickMs: 1000,
-      rawDamagePerTick: rawDamage,
-      element: 'holy',
-      fx: 'fx_signum_crucis',
-      hitFlags: deityRank > 0 ? {
-        ...hitFlags,
-        oratioMark: getEffectVal(spec, 'holy', eff.effectRank, 0.2) + 0.1,
-        oratioBurst: 1.5 + 0.15 * (deityRank - 1),
-      } : hitFlags,
-    });
-    if (deityRank === 0 && host.applySignum) {
-      for (const e of host.findEnemiesInRadius(areaX, areaY, radius)) {
-        host.applySignum(e.id, 0.25, dur / 1000, rawDamage * 1.5);
-      }
-    }
-    host.emitSfx('ef_signum', skillCastVolume('ef_signum'));
-    return true;
-  },
-
-  aqua_benedicta: ({ spec, eff, rawDamage, hitFlags, host, groundCast, ie, durMs, groundDurFactor, deityRank }) => {
-    const target = groundCast?.area ?? host.findNearestEnemy(360);
-    if (!target) return false;
-    const radius = scaledSkillArea(spec.radius ?? 110, host, eff.areaFactor);
-    const dur = Math.round(durMs(spec.duration ?? 6) * groundDurFactor);
-    const aquaHeal = Math.max(4, Math.round(host.playerMaxHp * 0.02 * (1 + ie('aquaHeal'))));
-    const judgeMult = ie('divineJudgement') > 0 ? 1.5 : 1;
-    host.spawnZone({
-      skillId: spec.id,
-      kind: 'ground',
-      x: target.x,
-      y: target.y,
-      radius,
-      ttlMs: dur,
-      tickMs: 1000,
-      rawDamagePerTick: rawDamage * judgeMult,
-      healPerTick: aquaHeal,
-      element: 'holy',
-      fx: 'fx_aqua_benedicta',
-      hitFlags,
-    });
-    if (deityRank > 0) {
-      const treeHeal = getEffectVal(spec, 'heal', eff.effectRank, 6) * 0.5 * (1 + host.stats.matk / 150);
-      scheduleEpiclesis(host, {
-        x: target.x, y: target.y, radius, rawDamage: rawDamage * judgeMult,
-        skillId: spec.id, element: 'holy', hitFlags,
-      }, dur, eff.durationFactor, treeHeal, 3 + Math.max(0, eff.targetsBonus), deityRank);
-    }
-    host.emitSfx('water_spray', skillCastVolume('water_spray', 0.45));
     return true;
   },
 } satisfies Readonly<Record<string, DedicatedSkillCast>>;
