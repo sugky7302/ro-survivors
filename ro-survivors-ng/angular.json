@@ -65,7 +65,8 @@
                 {
                   "glob": "**/*",
                   "input": "game-assets",
-                  "output": "assets"
+                  "output": "assets",
+                  "followSymlinks": true
                 },
                 {
                   "glob": "**/*",

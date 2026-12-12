@@ -87,7 +87,7 @@ interface CosmeticDefinition { id: number; slot: CosmeticSlot; covers?: Cosmetic
 
 執行 `scripts/import-personal-cosmetics.py` 時，依序指定已授權的服裝 ZIP、髮型與配件 ZIP，以及新的本機輸出目錄（內含 `catalog.json` 與 `outfit`／`hair`／`headwear`／`robe` 子目錄）。匯入完成後，在本機的 `ro-survivors-frontend-2026-12-02/assets/` 建立指向該目錄的 `personal-cosmetics` symlink（此 symlink 已加入 .gitignore，不進入版本控制）。
 
-遊戲啟動時先讀取 `assets/manifest.json`，再以相同基底路徑選讀 `personal-cosmetics/catalog.json`，並把造型索引掛到 `characters.personalCosmetics`。找不到、網路錯誤或格式不符時靜默略過，不影響啟動。因此 `ng serve` 與 `qa/serve.py` 都能使用個人造型；`qa/serve.py` 的 `--personal-cosmetics-dir` 仍可選用，僅負責把 `/assets/personal-cosmetics/*` 對應到指定目錄並驗證索引。
+遊戲啟動時先讀取 `assets/manifest.json`，再以相同基底路徑選讀 `personal-cosmetics/catalog.json`，並把造型索引掛到 `characters.personalCosmetics`。找不到、網路錯誤或格式不符時靜默略過，不影響啟動。`angular.json` 的 development 設定對 `game-assets` 開啟 `followSymlinks`，否則 Angular 會略過這個巢狀 symlink。因此 `ng serve` 與 `qa/serve.py` 都能使用個人造型；`qa/serve.py` 的 `--personal-cosmetics-dir` 仍可選用，僅負責把 `/assets/personal-cosmetics/*` 對應到指定目錄並驗證索引。
 
 進入普隆德拉並與造型師交談。服裝、髮型、頭飾與背飾可分別預覽及套用。造型選擇依體型、職業和坐騎狀態限制。沒有相容圖集時顯示原造型。個人素材從本機伺服器讀取，存檔只記錄選項。
 
