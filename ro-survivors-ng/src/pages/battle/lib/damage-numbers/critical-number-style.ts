@@ -57,12 +57,14 @@ export function criticalNumberPose(
   out: DamageNumberPose = { lift: 0, drift: 0, scale: 1, opacity: 1 },
   /** 連擊總和起飛時不做進場彈大，避免停留中突然脹大。 */
   pop = true,
+  /** 連擊總和的拋物線高度倍率；1 為原作的一般浮字軌跡。 */
+  flightScale = 1,
 ): DamageNumberPose {
   const progress = Math.min(1, Math.max(0, ageMs) / (straight ? 900 : 1500));
   const lift = straight
     ? 0.06 * travelMs
     : 140 * Math.sin(1.5 * Math.PI * progress) - 290 * progress;
-  out.lift = reducedMotion ? 0 : lift;
+  out.lift = reducedMotion ? 0 : lift * flightScale;
   out.drift = reducedMotion ? 0 : straight ? velocityX * travelMs / 1000 : 260 * progress;
   out.scale = straight || reducedMotion || !pop ? 1 : CRITICAL_POP_SCALE * (1 - progress);
   out.opacity = straight ? Math.min(1, (1 - progress) / 0.4) : 1 - progress;

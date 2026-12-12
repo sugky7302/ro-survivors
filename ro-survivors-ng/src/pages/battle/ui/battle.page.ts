@@ -1,5 +1,5 @@
 import { BattleArenaCanvasComponent, type BattleArenaSession } from '@widgets/battle-arena';
-import { pageDamageNumberOptions } from '../lib/damage-numbers/page-damage-number-options';
+import { pageDamageNumberOptions } from '../lib/damage-numbers';
 import { buildIncomingDamageView } from '../model/incoming-damage-view';
 import {
   battleChestCost,

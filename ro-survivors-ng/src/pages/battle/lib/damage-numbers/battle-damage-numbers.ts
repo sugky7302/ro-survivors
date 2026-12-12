@@ -167,12 +167,18 @@ const STACK_PUSH_MAX_AGE_MS = 1000;
  */
 const TOTAL_GLYPH_MAX_SCALE = 3.4;
 
+/**
+ * 連擊總和的拋物線高度倍率。原作軌跡的頂點約 57 世界單位、初始仰角約 55 度，
+ * 使用者反映「拋物線有點高」，把總和壓成 0.65 倍（頂點約 37、仰角約 43 度）。
+ */
+const TOTAL_FLIGHT_SCALE = 0.65;
+
 /** 每次命中對連擊總和的放大倍率；不衰減，加過一次就維持。 */
 const TOTAL_HIT_BUMP = 1.35;
 
 const TOTAL_PIXEL_SCALE = CRITICAL_HEIGHT / CRITICAL_CANVAS_HEIGHT * 1.2;
 
-const TOTAL_HEAD_LIFT = 130;
+const TOTAL_HEAD_LIFT = 110;
 
 const NORMAL_HEIGHT = NORMAL_CANVAS_HEIGHT * NORMAL_PIXEL_SCALE;
 
@@ -496,7 +502,7 @@ export class BattleDamageNumbers {
       const isTotal = pending !== undefined && pending.hits > 1;
       const pose = criticalNumberPose(
         number.ageMs, tier, velocityX !== undefined, reducedMotion, velocityX, number.travelMs, this.pose,
-        !isTotal,
+        !isTotal, isTotal ? TOTAL_FLIGHT_SCALE : 1,
       );
       const { startX, groundY, startZ } = number;
       const baseLift = pending && pending.hits > 1 ? TOTAL_HEAD_LIFT : START_LIFT;

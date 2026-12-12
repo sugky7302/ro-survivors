@@ -261,7 +261,7 @@ describe('暴擊浮字', () => {
       expect(paints).toContainEqual({ text: '300K', color: '#ffe066' });
       // 累計固定在頭頂、全不透明；各擊自己的數字則持續往上飄。
       numbers.update(16, false, camera, 416);
-      expect(total?.position.y).toBeCloseTo(130);
+      expect(total?.position.y).toBeCloseTo(110);
       expect(total?.material.opacity).toBe(1);
       expect(firstHit.position.y).toBeGreaterThan(60);
       numbers.add({ ...hit, amount: 100_000, numberElementMult: 0.75 }, '#ffffff', 600, 600);
@@ -299,7 +299,7 @@ describe('暴擊浮字', () => {
       // 累計期間就固定在頭頂、維持全不透明。
       numbers.update(16, false, camera, 316);
       expect(total?.material.opacity).toBe(1);
-      expect(total?.position.y).toBeCloseTo(130);
+      expect(total?.position.y).toBeCloseTo(110);
       const held = total!.position.clone();
       numbers.update(200, false, camera, 516);
       expect(total?.position.equals(held)).toBe(true);
@@ -407,7 +407,7 @@ describe('暴擊浮字', () => {
       // 第二擊把第一擊往上推一行（24 + 4），形成連擊階梯。
       expect(first.position.y).toBeCloseTo(124);
       expect(first.material.opacity).toBeGreaterThan(0);
-      expect(total?.position.y).toBeCloseTo(130);
+      expect(total?.position.y).toBeCloseTo(110);
       expect(total?.material.opacity).toBe(1);
       expect(random).toHaveBeenCalled();
     } finally {
@@ -518,6 +518,10 @@ describe('暴擊浮字', () => {
     // 同一個年齡下，總和（pop=false）沒有彈出倍率，一般浮字仍有 2.125 倍。
     expect(criticalNumberPose(0, 0, false, false, 0, 0, undefined, false).scale).toBe(1);
     expect(criticalNumberPose(0, 0, false, false).scale).toBeCloseTo(2.125);
+    // 總和的拋物線只有原作的 0.65 倍高（頂點 57 → 約 37），一般浮字不受影響。
+    const plainApex = criticalNumberPose(355, 0, false, false).lift;
+    const totalApex = criticalNumberPose(355, 0, false, false, 0, 355, undefined, false, 0.65).lift;
+    expect(totalApex).toBeCloseTo(plainApex * 0.65);
     const scene = new Scene();
     const numbers = new BattleDamageNumbers(scene, { icons: {}, sprites: {} } as AssetManifest, () => 0);
     const camera = new Matrix4();
