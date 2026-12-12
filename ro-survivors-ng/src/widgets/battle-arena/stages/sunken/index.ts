@@ -2,6 +2,7 @@ import type { StageModule } from '../stage-module';
 import { SUNKEN_STORY_AREAS } from './minimap';
 import { SunkenStoryController } from './story-controller';
 import { STORY_BOSS_HP } from './story-data';
+import { SunkenStoryView } from './story-view';
 
 const STORY_ID = 'sunken_story';
 
@@ -10,6 +11,7 @@ export const sunkenStage: StageModule = {
   id: 'sunken',
   aliases: [STORY_ID],
   bgm: 'sunken',
+  view: (host) => new SunkenStoryView(host),
   story: {
     entryId: STORY_ID,
     mapId: 'sunken',

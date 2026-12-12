@@ -3,11 +3,13 @@ import {
   canBattleClickMove,
   clampToBounds,
   computeBattleClickPath,
+  findClickWarp,
   resolveBattleMoveInput,
   type BattleClickBounds,
 } from './battle-click-move';
 import type { WalkGrid } from '@shared/lib/walk-grid';
 
+/** 建立只開放指定座標的測試行走格。 */
 function grid(width: number, height: number, walkable: Array<[number, number]>): WalkGrid {
   const mask = new Uint8Array(width * height);
   for (const [x, y] of walkable) mask[y * width + x] = 1;
@@ -41,6 +43,18 @@ describe('戰鬥點擊移動', () => {
     const path = computeBattleClickPath(g, bounds, { x: 16, y: 48 }, { x: 80, y: 48 })!;
     expect(path).not.toBeNull();
     expect(path.length).toBeGreaterThan(1);
+  });
+
+  it('以開放的傳送方向跨越分離的區域，並拒絕被鎖住的路線', () => {
+    const g = grid(7, 1, [[0, 0], [1, 0], [3, 0], [5, 0], [6, 0]]);
+    const first = { from: { x: 48, y: 16 }, to: { x: 112, y: 16 } };
+    const second = { from: { x: 112, y: 16 }, to: { x: 176, y: 16 } };
+    const target = { x: 208, y: 16 };
+    expect(computeBattleClickPath(g, bounds, player, target)).toBeNull();
+    expect(findClickWarp(g, player, target, [first])).toBeUndefined();
+    expect(findClickWarp(g, player, target, [second, first])).toBe(first);
+    expect(findClickWarp(g, first.to, target, [first, second])).toBe(second);
+    expect(findClickWarp(g, target, player, [first, second])).toBeUndefined();
   });
 
   it('暫停／死亡／選單時不允許點擊移動', () => {

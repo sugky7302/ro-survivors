@@ -1,5 +1,6 @@
 import { buildStoryObjective } from '../../model/story/story-quest.rules';
-import { StoryController, type StoryCommand, type StoryMap } from '../../model/story/story-runtime';
+import { StoryController, type StoryCommand, type StoryMap, type StoryWarp } from '../../model/story/story-runtime';
+import type { StoryFrame } from '../../model/story/story-frame';
 import { distance, storyPoint, type StoryPoint } from '../../model/story/story-data';
 import { LOCK_CELLS, LOCK_CHARGE_MS, LOCK_RADIUS, SCENES, SUNKEN_CELLS, SUNKEN_QUEST_KEYS } from './story-data';
 
@@ -18,10 +19,17 @@ export class SunkenStoryController extends StoryController {
   private readonly activated = new Set<number>();
   private charging = -1;
   private chargeMs = 0;
+  private guide: StoryPoint;
+  private readonly portals: readonly StoryWarp[];
 
   /** 以沉船入口和碰撞資料定位劇情機關。 */
   constructor(map: StoryMap, walkable: (x: number, y: number) => boolean) {
     super(map, walkable, SUNKEN_CELLS.island);
+    this.guide = this.safePoint(storyPoint([471.5, 46.5]));
+    this.portals = map.warps?.map(({ from, to }) => ({
+      from: this.safePoint(storyPoint(from)),
+      to: this.safePoint(storyPoint(to)),
+    })) ?? [];
     this.lockPoints = LOCK_CELLS.map((cell) => this.safePoint(storyPoint(cell)));
   }
 
@@ -61,7 +69,22 @@ export class SunkenStoryController extends StoryController {
   /** 顯示目前已解鎖的傳送點。 */
   override warpTargets(): readonly StoryPoint[] {
     if (this.scene) return [];
-    return this.map.warps?.flatMap(({ from }, i) => this.warpOpen(i) ? [storyPoint(from)] : []) ?? [];
+    return this.portals.flatMap(({ from }, i) => this.warpOpen(i) ? [from] : []);
+  }
+
+  /** 只將當前解鎖的傳送方向交給點擊尋路。 */
+  override get navigationWarps(): readonly StoryWarp[] {
+    return this.scene ? [] : this.portals.filter((_, index) => this.warpOpen(index));
+  }
+
+  /** 將 Lain 與可見傳送點交給沉船場景渲染。 */
+  override get frame(): StoryFrame {
+    return {
+      portals: this.warpTargets(),
+      actors: this.finished ? [] : [{
+        ...this.guide, id: 'lain', kind: 'lain', facingX: 0, facingY: 1, action: 'idle', actionMs: 0,
+      }],
+    };
   }
 
   /** 確認對話並送出必要的傳送或首領指令。 */
@@ -69,7 +92,10 @@ export class SunkenStoryController extends StoryController {
     if (!this.scene || ++this.line < SCENES[this.scene].length) return;
     const scene = this.scene;
     this.scene = null;
-    if (scene === 'shipIntro') return { type: 'warp', point: this.safePoint(storyPoint(SUNKEN_CELLS.entrance)) };
+    if (scene === 'shipIntro') {
+      this.guide = this.safePoint(storyPoint([71.5, 166]));
+      return { type: 'warp', point: this.safePoint(storyPoint(SUNKEN_CELLS.entrance)) };
+    }
     if (scene === 'ghost') return this.boss('ghostring', player);
     if (scene === 'drake') return this.boss('drake', player);
     if (this.finished) return { type: 'complete' };
@@ -79,6 +105,7 @@ export class SunkenStoryController extends StoryController {
   /** 推進沉船機關與傳送冷卻。 */
   override tick(player: StoryPoint, elapsedMs: number, dtMs: number): StoryCommand | undefined {
     if (this.scene) return;
+    this.updateGuide(player);
     switch (this.phase) {
       case 'explore':
         if (distance(player, storyPoint(SUNKEN_CELLS.stairs)) <= 12 * 32) this.open('kidnap', 'prison');
@@ -95,12 +122,24 @@ export class SunkenStoryController extends StoryController {
         break;
     }
     if (this.scene || elapsedMs - this.lastWarp < 650) return;
-    const warp = this.map.warps?.find(({ from }, index) =>
-      this.warpOpen(index) && distance(player, storyPoint(from)) < 1.55 * 32);
+    const index = this.portals.findIndex(({ from }, i) =>
+      this.warpOpen(i) && distance(player, from) < 1.55 * 32);
+    const warp = this.portals[index];
     if (!warp) return;
     this.lastWarp = elapsedMs;
-    if (this.phase === 'stairs' && warp === this.map.warps?.[14]) this.phase = 'barrier';
-    return { type: 'warp', point: this.safePoint(storyPoint(warp.to)) };
+    if (this.phase === 'stairs' && index === 14) this.phase = 'barrier';
+    const point = warp.to;
+    this.updateGuide(point);
+    return { type: 'warp', point };
+  }
+
+  /** 在救援時定位 Lain，其他階段讓她留在玩家附近的可走區。 */
+  private updateGuide(player: StoryPoint): void {
+    if (this.phase === 'prison' || this.phase === 'ghost') {
+      this.guide = this.safePoint(storyPoint(SUNKEN_CELLS.prison));
+    } else if (distance(player, this.guide) > 112) {
+      this.guide = this.safePoint({ x: player.x + 56, y: player.y - 32 });
+    }
   }
 
   /** 依故事階段處理指定首領的擊殺。 */

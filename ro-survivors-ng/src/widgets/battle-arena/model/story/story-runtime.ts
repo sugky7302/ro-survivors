@@ -10,6 +10,12 @@ export type StoryCommand =
   | { readonly type: 'boss'; readonly id: string; readonly point: StoryPoint }
   | { readonly type: 'high-orc-cue'; readonly phase: 'windup' | 'impact'; readonly point: StoryPoint }
   | { readonly type: 'complete' };
+/** 地圖中有方向的劇情傳送點。 */
+export interface StoryWarp {
+  readonly from: StoryPoint;
+  readonly to: StoryPoint;
+}
+
 /** 劇情從地圖素材取得尺寸、起點與傳送資料。 */
 export interface StoryMap {
   readonly width: number;
@@ -45,6 +51,8 @@ export abstract class StoryController {
   abstract targets(): readonly StoryPoint[];
   /** 回傳目前可使用的劇情傳送點。 */
   abstract warpTargets(): readonly StoryPoint[];
+  /** 取得點擊尋路能使用的傳送連線。 */
+  get navigationWarps(): readonly StoryWarp[] { return []; }
   /** 確認目前的對話，必要時送出模擬指令。 */
   abstract advance(player: StoryPoint): StoryCommand | undefined;
   /** 依場次提供的時鐘推進劇情。 */

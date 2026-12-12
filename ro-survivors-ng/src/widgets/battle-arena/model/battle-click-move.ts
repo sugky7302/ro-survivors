@@ -4,8 +4,9 @@
  * `vo(e,x0,x1)` 夾到場地邊界 → `nearestWalkable` → `pathTo`。
  * 鍵盤／搖桿取消、暫停／選單／對話時不移動的解析也在這裡。
  */
-import { advanceClickPath, nearestWalkableCell, pathTo, type WalkGrid } from '@shared/lib/walk-grid';
+import { advanceClickPath, cellIndexOf, nearestWalkableCell, pathTo, WalkFlowField, type WalkGrid } from '@shared/lib/walk-grid';
 import { orbitMoveByYaw } from '@shared/lib/orbit-camera';
+import type { StoryWarp } from './story/story-runtime';
 
 export interface BattleClickBounds {
   readonly x0: number;
@@ -39,6 +40,31 @@ export function computeBattleClickPath(
   const snapped = nearestWalkableCell(grid, target.x, target.y);
   const path = pathTo(grid, player.x, player.y, snapped.x, snapped.y);
   return path ? [...path] : null;
+}
+
+/** 找出跨區點擊路線的第一個傳送入口。每次傳送後由呼叫端從實際落點重算。 */
+export function findClickWarp(
+  grid: WalkGrid, player: Point2, target: Point2, warps: readonly StoryWarp[],
+): StoryWarp | undefined {
+  const destination = nearestWalkableCell(grid, target.x, target.y);
+  const towardDestination = new WalkFlowField(grid);
+  const towardPlayer = new WalkFlowField(grid);
+  const playerCell = cellIndexOf(grid, player.x, player.y);
+  const exits = [destination];
+  const visited = new Set<StoryWarp>();
+  for (const exit of exits) {
+    const exitCell = cellIndexOf(grid, exit.x, exit.y);
+    for (const warp of warps) {
+      if (visited.has(warp)) continue;
+      const landingCell = cellIndexOf(grid, warp.to.x, warp.to.y);
+      if (landingCell !== exitCell && !towardDestination.nextPoint(warp.to, exit)) continue;
+      const entranceCell = cellIndexOf(grid, warp.from.x, warp.from.y);
+      if (entranceCell === playerCell || towardPlayer.nextPoint(warp.from, player)) return warp;
+      visited.add(warp);
+      exits.push(warp.from);
+    }
+  }
+  return undefined;
 }
 
 /** 是否允許點擊移動（原作 `state!=="playing"||player.dead` 以及選單／對話時忽略）。 */

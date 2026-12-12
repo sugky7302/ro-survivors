@@ -63,13 +63,13 @@ export const SCENES = {
 
 /** 沉船任務沿用現有的翻譯鍵。 */
 export const SUNKEN_QUEST_KEYS = {
-  explore: 'Explora el barco con Lain',
-  prison: 'Rescata a Lain: Ghostring se la ha llevado a la sala del este',
-  ghost: 'Derrota a Ghostring',
-  stairs: 'Baja a la bodega por la escalera',
-  barrier: 'Busca a Haru en la bodega',
-  locks: 'Activa los mecanismos de la barrera ({n}/3)',
-  cabin: 'Entra en la sala de Drake',
-  drake: 'Derrota a Drake',
-  finished: 'Historia superada',
+  explore: 'battle.dataLabel.exploreTheShipWithLainX7e09868a',
+  prison: 'battle.dataLabel.rescueLainGhostringTookHerToTheEastRoomX284d040e',
+  ghost: 'battle.dataLabel.defeatGhostringXae5e0dec',
+  stairs: 'battle.dataLabel.goDownTheStairsToTheHoldXc0036f0e',
+  barrier: 'battle.dataLabel.findHaruInTheHoldX53cffad4',
+  locks: 'battle.dataLabel.activateTheBarrierMechanismsN3X58ad839f',
+  cabin: 'battle.dataLabel.enterDrakeSRoomX1edbd784',
+  drake: 'battle.dataLabel.defeatDrakeXcd0bd178',
+  finished: 'global.storyReward.completed',
 } as const;

@@ -33,7 +33,7 @@ import { BattleScene } from '../lib/scene/battle-scene';
 import type { BattleSceneDamageNumberOptions } from '../lib/scene/battle-scene-damage-numbers';
 import { buildArenaTowerReplay } from '../model/arena-tower-recording';
 import { arenaVersionRules, expeditionConfigs } from '../model/arena-expedition-config';
-import { canBattleClickMove, computeBattleClickPath, resolveBattleMoveInput, type BattleClickBounds } from '../model/battle-click-move';
+import { canBattleClickMove, computeBattleClickPath, findClickWarp, resolveBattleMoveInput, type BattleClickBounds, type Point2 } from '../model/battle-click-move';
 import {
   CRITICAL_HIT_SFX, criticalHitSoundUrls, GEM_PICKUP_SFX, MONSTER_FUSE_SOUNDS,
   resolveBattleBgmTrack, ZENY_PICKUP_SFX,
@@ -135,7 +135,8 @@ export class BattleArenaSession {
   private loop: GameLoop | null = null;
   private walkGrid: WalkGrid | null = null;
   private clickBounds: BattleClickBounds | null = null;
-  private clickPath: Array<{ x: number; y: number }> | null = null;
+  private clickPath: Point2[] | null = null;
+  private clickAfterWarp?: Point2;
   private mouseX = 0;
   private mouseY = 0;
   private mouseHold = false;
@@ -195,6 +196,7 @@ export class BattleArenaSession {
   clearMovement(): void {
     this.input?.clearKeyboard();
     this.clickPath = [];
+    this.clickAfterWarp = undefined;
     this.mouseHold = false;
   }
 
@@ -383,7 +385,17 @@ export class BattleArenaSession {
     )) return;
     const bounds = this.clickBounds;
     if (!bounds) return;
-    this.clickPath = computeBattleClickPath(this.walkGrid, bounds, this.state.player, { x, y });
+    const target = { x, y };
+    const player = this.state.player;
+    this.clickAfterWarp = undefined;
+    this.clickPath = computeBattleClickPath(this.walkGrid, bounds, player, target);
+    if (this.clickPath || !this.walkGrid) return;
+    const warps = this.story?.navigationWarps;
+    if (!warps?.length) return;
+    const portal = findClickWarp(this.walkGrid, player, target, warps);
+    if (!portal) return;
+    this.clickPath = computeBattleClickPath(this.walkGrid, bounds, player, portal.from);
+    if (this.clickPath) this.clickAfterWarp = target;
   }
 
   /** 重播跳轉或場景重建後重置插值。 */
@@ -472,6 +484,7 @@ export class BattleArenaSession {
         clickPath: this.clickPath,
       });
       this.clickPath = resolved.clickPath;
+      if (intent.move.x !== 0 || intent.move.y !== 0) this.clickAfterWarp = undefined;
       // 塔的重播存檔只記方向輸入，點地路徑上限交由一般地圖使用。
       const waypoint = this.stageId !== 'endless' && this.walkGrid && resolved.clickPath?.[0];
       const battleInput: BattleInput = {
@@ -592,6 +605,10 @@ export class BattleArenaSession {
     if (command.type === 'warp') {
       this.previousBattleState = undefined;
       this.state = simulator.moveStoryPlayer(command.point.x, command.point.y);
+      const target = this.clickAfterWarp;
+      this.clickAfterWarp = undefined;
+      if (target) this.moveTo(target.x, target.y);
+      else if (this.story?.navigationWarps.length) this.clickPath = null;
     }
     if (command.type === 'boss') this.state = simulator.spawnStoryBoss(command.id, command.point.x, command.point.y);
     if (command.type === 'high-orc-cue') {
@@ -607,7 +624,7 @@ export class BattleArenaSession {
     if (!this.story || !this.state) return;
     this.scene?.showStoryTargets([
       ...this.story.targets(),
-      ...this.story.warpTargets().map((point) => ({ ...point, warp: true })),
+      ...(this.story.frame?.portals ? [] : this.story.warpTargets().map((point) => ({ ...point, warp: true }))),
     ]);
     this.hooks.onStory();
   }

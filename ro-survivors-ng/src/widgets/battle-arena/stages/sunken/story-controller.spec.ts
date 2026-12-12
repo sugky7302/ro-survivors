@@ -28,6 +28,8 @@ describe('StoryController', () => {
     const barrier = storyPoint([301.5, 96]);
     const drake = storyPoint(SUNKEN_CELLS.drake);
 
+    expect(story.frame.actors[0]?.id).toBe('lain');
+    expect(story.navigationWarps.some(({ from }) => from.x === stairs.x && from.y === stairs.y)).toBe(false);
     expect(finishDialogue(story)).toMatchObject({ type: 'warp', point: storyPoint(SUNKEN_CELLS.entrance) });
     expect(story.tick(stairs, 2000, 33)).toBeUndefined();
     expect(finishDialogue(story, stairs)).toBeUndefined();
@@ -39,6 +41,7 @@ describe('StoryController', () => {
 
     story.defeated('ghostring');
     finishDialogue(story, stairs);
+    expect(story.navigationWarps).toContainEqual({ from: stairs, to: storyPoint([302, 172]) });
     expect(story.tick(stairs, 5000, 33)).toMatchObject({ type: 'warp', point: storyPoint([302, 172]) });
     story.tick(barrier, 6000, 33);
     finishDialogue(story, barrier);
