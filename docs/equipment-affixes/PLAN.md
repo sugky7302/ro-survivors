@@ -345,3 +345,123 @@
 | 2026-12-09 | 規劃裝備詞條，讓已取得的指定技能有效等級 +1。 | 第 6.3 節提案先試聖靈召喚。列出部位、品質、疊加、傷害預算、顯示與 GS 的選項。 | 待實作 | 第 328 批提案，待使用者裁決。 |
 | 2026-12-10 | 在裝備欄集中處理鑲嵌、拆卸及符文之語。 | 角色視窗提供三種孔位與符文之語設定，鐵匠仍處理開孔。沿用原有品質、孔位順序及庫存驗證。 | 待提交 | 已實作（第 383 批） |
 | 2026-12-10 | 精煉與升階拆開：精煉只提高基礎攻防；升階獨立且每次重擲詞條（取 max，不得低於原值）；T1 遺物＝T2 傳說＝T3 史詩；傳說 3 固定＋3 隨機＋1 效果、遺物 3 固定＋2 隨機＋2 效果。 | 本節第 3 節的「精煉跨門檻升品質」由[裝備精煉、升階與品質強度](../equipment-tiering/PLAN.md)取代；既有已升品質的裝備保留成果，並以版本旗標保護舊續玩與重播。 | 待實作 | 第 388 批第四輪修訂（只寫文件）：詞綴改為 T1～T7 不重疊階級（裝備等級定上限、品質定下限）、升階每條 +1 階、裝備不顯示 Tier；取消係數對等模型 |
+
+## 9. 戰鬥掉落詞綴的職業資格
+
+第 436 批。現況以 `cfdd6e2d` 為基準。2026-12-12 使用者選 A。新掉落的隨機詞綴必須符合職業，不合格候選的出現率為零。職業判斷依據、各職業的資格表與既有裝備處理仍待確認。本節先定義規格，實作尚未開始。
+
+### 9.1 現況
+
+| 路徑 | 候選、權重與 RNG | 職業資料 |
+| --- | --- | --- |
+| 擊殺與落地 | `rollMonsterDeathDrops` 先從怪物掉落表判定底材。新版首領先擲整組掉落機率，再用各底材的掉落率加權選一件。一般怪物和舊首領流程逐項擲骰。命中後擲品質及落地偏移，地面拾取物先保存 `itemId` 和 `quality`。未在這一步抽詞綴。 [擊殺呼叫點](../../ro-survivors-ng/src/widgets/battle-arena/model/simulation/battle-monster-death.ts#L219) · [落地流程](../../ro-survivors-ng/src/widgets/battle-arena/model/loot/loot-system.ts#L530) | 掉落判定未依角色職業或 `jobs` 過濾底材。 |
+| 拾取 | `collectPickup` 呼叫 `rollGear`，將完整裝備加入 `lootGear`。`rollGear` 傳入關卡階級、拾取時等級、規則旗標與 `this.rng`。劇情自動拾取使用同一入口。固定品質測試指令也呼叫 `rollGear`。 [拾取](../../ro-survivors-ng/src/widgets/battle-arena/model/simulation/battle-pickup-collection.ts#L224) · [抽選參數](../../ro-survivors-ng/src/widgets/battle-arena/model/simulation/battle-pickup-collection.ts#L26) · [劇情自動拾取](../../ro-survivors-ng/src/widgets/battle-arena/model/simulation/battle-story-actions.ts#L67) · [測試指令](../../ro-survivors-ng/src/widgets/battle-arena/model/simulation/battle-test-actions.ts#L107) | 呼叫端目前沒有傳職業。 |
+| 舊池 | 缺少 `affixPoolRules` 時，主屬性六項等權、不放回。第三欄等權抽 `crit/cd/area`，護甲及合格武器另有 `pierce`。第四欄等權抽 `hp/armor/spd/flee/discovery`。每個欄位消耗一次 RNG，數值依裝備階級查表。 [舊池抽選](../../ro-survivors-ng/src/widgets/battle-arena/model/loot/loot-system.ts#L294) · [候選](../../ro-survivors-ng/src/entities/item/data/rarity.data.json#L288) · [底材條件與數值](../../ro-survivors-ng/src/entities/item/model/equipment.rules.ts#L176) | 依底材部位和武器類型加候選。未讀 `jobs`。 |
+| 部位池 1／2 | 一般品質欄數為普通 0、優秀 1、稀有 2、史詩以上 4。兩個主屬性欄使用部位偏重 2:1。法杖與書偏 INT、DEX，遠程武器偏 DEX、AGI，其餘武器偏 STR、AGI。第三、四欄使用下表。先排除基礎與隱性效果、已用效果及不合底材者。第三欄會讓出第四欄唯一候選。每個加權欄位消耗一次 RNG。版本 2 移除頭飾迴避，功能池空時用合法主屬性補位。傳說與遺物的武器及飾品另給固定普攻傷害。其餘部位加抽一次，合併第三、四欄，同效果取較高權重。 [品質欄數](../../ro-survivors-ng/src/entities/item/data/rarity.data.json#L300) · [部位池抽選](../../ro-survivors-ng/src/entities/item/model/affix-slots.rules.ts#L21) · [版本 2](../../ro-survivors-ng/src/entities/item/model/affix-slots.rules.ts#L85) | 主屬性和功能候選未讀 `jobs`。 |
+| 指定技能有效等級 | 如果啟用 `skillLevelAffixRules=1`，史詩以上合格法武在第四欄加入技能加級族。相對原候選的總權重為 2，四個技能平分。抽中後給固定 +1，不另擲階級或數值。 [權重與欄序](../../ro-survivors-ng/src/entities/item/model/affix-slots.rules.ts#L46) · [目標資格](../../ro-survivors-ng/src/entities/item/model/skill-level-affix.rules.ts#L7) | `jobs` 未限制，或包含法師／巫師／賢者時才有候選。未檢查出戰職業。 |
+| 詞綴階級 | 同時有 `affixPoolRules=2` 和 `affixTierRules=1` 時才使用 T1～T7。選完欄位後，從品質下限與裝備等級上限之間，以 `0.6^(階級−下限)` 加權擲一次階級。再在該階級的數值格點等權擲一次。沒有範圍或只有一個格點時，數值步驟不消耗 RNG。固定普攻和技能 +1 略過這兩步。 [規則分流](../../ro-survivors-ng/src/widgets/battle-arena/model/loot/loot-system.ts#L344) · [數值流程](../../ro-survivors-ng/src/entities/item/model/affix-slots.rules.ts#L156) · [階級與數值擲骰](../../ro-survivors-ng/src/entities/item/model/affix-tiers.ts#L41) | 數值查表不讀職業。 |
+| 試行圓盾 2104 | `rollDroppedGearInstance` 先嘗試 `rollForgePilot`，命中即回傳。未指定固定品質時，普通品質先擲 15% 轉粗糙。固定詞綴依品質取 VIT、護甲、最大 HP。隨機候選有 STR、AGI、INT、DEX、LUK，以及品質允許的指定技能（`shield_bash`、`shield_charge`、`holy_cross`、`grand_cross`、`shield_boomerang`）、火水風地聖元素傷害、召喚傷害與治療量。排除同效果及目標後等權抽選。每條隨機詞綴各擲一次候選、階級分位和數值分位。 [試行分流](../../ro-survivors-ng/src/widgets/battle-arena/model/loot/loot-system.ts#L334) · [試行規則](../../ro-survivors-ng/src/entities/item/model/forge.rules.ts#L199) · [資料](../../ro-survivors-ng/src/entities/item/data/forge-tables.data.json#L166) · [品質與種類](../../ro-survivors-ng/src/entities/item/model/forge.data.ts#L44) | 未讀角色或 `jobs`。圓盾底材本身未限制職業。 [底材](../../ro-survivors-ng/src/entities/item/data/equipment.data.json#L3080) |
+| 裝備效果 | 一般池之後，如果啟用 `gearEffectRules`，傳說抽一個小幅效果，遺物另抽一個玩法效果。每次從同類未抽中的候選等權擲一次。這組 ID 和 `affixes` 分開保存。 [呼叫點](../../ro-survivors-ng/src/widgets/battle-arena/model/loot/loot-system.ts#L364) · [效果池](../../ro-survivors-ng/src/entities/item/model/gear-effects.ts#L35) | 效果選取不讀職業。 |
+| 正式結算 | `battleRewards` 傳遞已抽好的 `summary.lootGear`。頁面呼叫 `RunProgressService.settle`，裝備透過 `gearFromRun` 正規化，另配倉庫 UID。固定劇情及轉職試煉獎勵在此合併。UUID 使用 `crypto.randomUUID()`，結算不重新抽詞綴，也不消耗戰鬥 RNG。獨立的 `settleRunLoot` 同樣複製 `affixes`，只呼叫注入的 `makeUid()`。 [頁面入口](../../ro-survivors-ng/src/pages/battle/ui/battle.page.ts#L1907) · [獎勵轉換](../../ro-survivors-ng/src/pages/battle/model/battle-entry.ts#L76) · [倉庫結算](../../ro-survivors-ng/src/features/run-progress/model/run-progress.ts#L230) · [舊格式正規化](../../ro-survivors-ng/src/features/run-progress/model/run-progress.ts#L307) · [獨立結算函式](../../ro-survivors-ng/src/features/settle-run/model/settle-run.ts#L9) | 劇情武器已有按職系提供的選項。結算沒有職業詞綴過濾。 [劇情獎勵](../../ro-survivors-ng/src/features/run-progress/model/story-rewards.ts#L24) |
+
+以下是一般掉落的部位原始權重。版本 2 執行時另套用頭飾、武器、保留第四欄及去重規則。每項機率為該項權重除以當欄合格權重總和。 [部位資料](../../ro-survivors-ng/src/entities/item/data/affix-slots.data.json#L4) · [部位規格](../equipment-affix-slots/PLAN.md#31-一般掉落)
+
+| 部位 | 第三欄 | 第四欄 |
+| --- | --- | --- |
+| 武器 | `critDmg` 4、`cd` 3、`pierce` 2、`area` 1 | `critDmg` 3、`cd` 2、`area` 2、`pierce` 1、`cast` 1 |
+| 盾牌 | `armor` 4、`hp` 3、`flee` 1 | `hp` 4、`armor` 3、`flee` 2、`damageReduction` 1 |
+| 護甲 | `armor` 5、`hp` 3、`flee` 1 | `hp` 5、`armor` 3、`flee` 1、`damageReduction` 1 |
+| 頭飾上段 | `cd` 4、`area` 3、`hp` 1 | `hp` 4、`flee` 2、`area` 1 |
+| 頭飾中段 | `area` 4、`cd` 3、`flee` 1 | `hp` 3、`area` 2、`flee` 1 |
+| 頭飾下段 | `hp` 3、`flee` 2、`area` 1 | `hp` 4、`flee` 2 |
+| 披肩 | `flee` 4、`armor` 2、`hp` 2 | `flee` 4、`armor` 3、`spd` 2 |
+| 鞋 | `spd` 4、`flee` 3、`hp` 1 | `spd` 5、`flee` 3、`hp` 2、`pickup` 1 |
+| 飾品 | `crit` 5、`area` 2、`cd` 2、`discovery` 1 | `discovery` 4、`hp` 3、`crit` 2、`area` 1 |
+
+第 5 節的十八種範圍表把六項主屬性合為一種。實際資料有 23 個數值鍵。`skill`、`elementDamage`、`shape` 和 `healing` 有數值表，目前一般掉落的第三、四欄和額外欄沒有這四類候選。圓盾有自己的條件詞綴及分位規則。一般池的技能 +1 和普攻加成另有固定規則。`elementDamage`、`shape`、`healing` 是數值表鍵。若要加入一般池，需明確映射到生效的效果鍵並驗證戰鬥載入。現有條件技能效果只從具有效 `forge` 狀態的裝備載入。 [十八種範圍表](../equipment-tiering/PLAN.md#52-十八張範圍表) · [數值表鍵](../../ro-survivors-ng/src/entities/item/data/affix-tiers.data.json#L647) · [技能載入](../../ro-survivors-ng/src/widgets/battle-arena/model/player/player-init.ts#L712)
+
+### 9.0 使用者裁決（2026-12-12）
+
+- 做法 A：完全排除不符合職業的詞綴。
+- 判斷依據：出戰角色的有效職業（入場時鎖定 `promotion ?? job`，二轉含一轉技能）。底材照原機率掉落，只限別系穿戴的底材仍入庫。
+- 既有裝備照原值保留，帳號倉庫照常跨角色共用，轉職或移交不重抽；固定效果、劇情獎勵、鐵匠操作沿用各自規則。
+- 9.3 的職業與詞綴對應表：使用者要先看完整表格再決定。
+
+### 9.2 做法 A 與職業判斷
+
+每次抽選先組出部位、底材、品質與欄位候選，再依職業、效果目標及去重規則篩選。只對合格候選使用原相對權重。主屬性補位、傳說額外欄、指定技能加級族及圓盾的隨機詞綴均套用同一職業資格。重新計算加級族的平分權重，保留仍有合格目標時的族總權重。基礎攻防、底材固定與隱性效果、固定普攻、獨立裝備效果、固定劇情獎勵、鐵匠操作建議沿用各自規則。做法 A 提高單職業刷裝的命中率，也會縮小可供其他職業使用的詞綴組合。
+
+| 判斷依據 | 結果與取捨 |
+| --- | --- |
+| 出戰角色的職業系譜（建議，待確認） | 在入場時解析有效職業 `promotion ?? job`。二轉取得一轉技能和自身分支技能。採用有效職業那一列主屬性。掉落在拾取時按此入場職業抽選。兩個職業撿到同一底材可有不同詞綴，通用底材也會對應角色。現有底材掉落表及 `jobs` 穿戴限制照常運作。若掉到底材只限別系，仍可入庫，詞綴可能偏向出戰角色。 |
+| 底材可穿戴職業 `jobs`（待比較） | 可用既有穿戴判定展開到可穿戴的二轉。多職業底材取聯集時，結果可能只符合其中一個職業。取交集時，專精候選會明顯減少。未限制職業的底材需另定通用池。不同出戰角色取得同一底材時仍共用候選。 |
+
+建議由戰鬥層解析並鎖定有效職業及規則版本，再把已解析的資格傳到裝備實體的純抽選函式。掉落抽選、穿戴檢查使用各自的資料。`jobs` 缺省或空陣列代表不限穿戴職業。加級族等既有底材資格繼續作為交集條件。入場後的技能選卡、換裝及正式結算中的轉職均不改這一局的資格。 [現有有效職業](../../ro-survivors-ng/src/widgets/battle-arena/model/player/player-init.ts#L672) · [系譜](../../ro-survivors-ng/src/entities/talent/model/talent.rules.ts#L23) · [穿戴檢查](../../ro-survivors-ng/src/widgets/character-panel/model/character-panel.rules.ts#L55) · [結算轉職](../../ro-survivors-ng/src/features/run-progress/model/run-progress.ts#L192)
+
+| 已否決的替代方案 | 優點 | 缺點 |
+| --- | --- | --- |
+| B．符合的提高權重，不符合的降低 | 候選充足，跨職業裝備仍常見。 | 仍可能抽到不適用詞綴。 |
+| C．只限定主屬性，其餘通用 | 主屬性容易辨識，功能池較易填滿。 | 詠唱、召喚及指定技能等詞綴仍可能不適用。 |
+
+### 9.3 職業與詞綴對應草案
+
+主屬性欄列出允許項。表內粗體供使用者辨識主要定位。正式權重沿用合格項的部位權重。共用功能候選為最大 HP、護甲、暴擊率、暴擊傷害、冷卻縮減、範圍、移動速度、拾取半徑、迴避、尋寶率、傷害減免。這些候選仍受部位、底材和品質限制。詠唱速度須有實際正詠唱時間的技能。貫穿須同時有合格武器類型與能從貫穿受益的攻擊。
+
+指定技能欄列出可驗證的例子，完整候選由一轉技能池及有效職業可習得的天賦技能取得。只收錄能使用該數值的技能。指定技能傷害須有傷害事件。指定形態半徑須有實際可調的 `area` 參數，並符合該形態。元素傷害須對應實際命中的有效元素。召喚及治療須驗證技能標籤和傷害或治療事件。限武器類型或需盾的技能須有合法配裝。資格以可取得技能為準，無須已選到該技能。指定技能 +1 保留目前四個核准目標。首版元素沿現有火、水、風、地、聖五種資格，念等其他元素須另行確認。 [職業資料](../../ro-survivors-ng/src/entities/job/data/jobs.data.json#L4) · [一轉技能池](../../ro-survivors-ng/src/entities/skill/data/skill-pools.data.json#L4) · [二轉天賦](../../ro-survivors-ng/src/entities/talent/data/talents.data.json) · [專精天賦](../../ro-survivors-ng/src/entities/talent/data/second-job-talents.data.json) · [技能規格](../../ro-survivors-ng/src/entities/skill/data/skill-specs.data.json#L4) · [數值用途](../../ro-survivors-ng/src/entities/character/model/combat-preview.ts#L56) · [技能效果資格](../../ro-survivors-ng/src/widgets/battle-arena/model/forge-skill-budget.ts#L17)
+
+| 系譜 | 有效職業與合格主屬性 | 指定技能傷害例 | 詠唱、元素、召喚、治療或形態例 |
+| --- | --- | --- | --- |
+| 劍士 | `swordsman` **STR、VIT**、AGI | `bash`、`magnum`、`shield_bash` | 火（`magnum`）、自身範圍（`magnum`）。有護甲和減傷的部位優先保有生存候選。 |
+| 劍士 | `knight` **STR、VIT**、AGI、DEX | `brandish_spear`、`pierce` | 承襲火；近戰範圍（`brandish_spear`）。`pierce` 是指定技能 ID，貫穿數值仍依實際攻擊與底材資格。 |
+| 劍士 | `crusader` **STR、VIT**、AGI、DEX | `holy_cross`、`grand_cross` | 可詠唱及聖傷（`grand_cross`）；`grand_cross` 有受天賦影響的治療，建議先不列入治療量掉落。 |
+| 法師 | `mage` **INT、DEX**、VIT、AGI | `firebolt`、`coldbolt`、`lightning`、`soul_strike` | 可詠唱，火、水、風；地面半徑（`thunderstorm`）。`soul_strike` 可作指定技能傷害。其念屬性不在首版元素池。 |
+| 法師 | `wizard` **INT、DEX**、VIT、AGI | `meteor_storm`、`storm_gust`、`jupitel_thunder` | 可詠唱，火、水、風；地面半徑（`meteor_storm`）。`sightrasher` 依專精開放規則。 |
+| 法師 | `sage` **INT、DEX**、VIT、AGI | `earth_spike`、`heavens_drive` | 可詠唱，承襲火、水、風並加地；地面半徑（`heavens_drive`）。`deluge` 治療與地屬性附加須先驗證事件。 |
+| 弓箭手 | `archer` **DEX、AGI**、STR、VIT | `double_strafe`、`arrow_rain` | 火（`fire_arrow`）、地面半徑（`arrow_rain`）。 |
+| 弓箭手 | `hunter` **DEX、AGI**、STR、LUK、VIT | `blitz_beat`、`beast_strafing` | 召喚傷害（`blitz_beat`）；承襲火與地面範圍。 |
+| 弓箭手 | `bard` **DEX、AGI**、STR、VIT | `arrow_vulcan`、`dissonance` | 承襲火與地面範圍。`siegfried` 的條件治療另議。 |
+| 服事 | `acolyte` **INT、VIT**、DEX、STR | `holy_light`、`holy_smite` | 可詠唱、聖傷（`holy_light`）；治療量及自身半徑（`heal`）。 |
+| 服事 | `priest` **INT、VIT、DEX**、STR | `magnus_exorcismus`、`holy_light` | 可詠唱、聖傷；治療量與地面半徑（`sanctuary`）。 |
+| 服事 | `monk` **STR、VIT**、DEX、AGI、INT | `asura_strike`、`finger_offensive` | 可詠唱（`asura_strike`）；保留一轉聖傷和 `heal` 治療量。`call_spirits` 不憑名稱開放召喚傷害。 |
+| 商人 | `merchant` **STR、VIT**、AGI、DEX | `mammonite`、`cart_revolution`、`vending` | 自身範圍（`cart_revolution`）。`vending` 以販賣機爆炸造成傷害。 |
+| 商人 | `blacksmith` **STR、VIT、AGI**、DEX | `axe_tornado`、`axe_boomerang` | 自身範圍（`axe_tornado`）。 |
+| 商人 | `alchemist` **STR、VIT**、DEX、AGI | `acid_terror`、`demonstration` | 火與地面半徑（`demonstration`）；召喚傷害與地面半徑（`summon_flora`）；治療量（`potion_pitcher`）。`call_homunculus` 目前為環繞且無 `summon` 標籤，須另驗。 |
+| 盜賊 | `thief` **STR、AGI**、DEX、VIT | `envenom`、`poison_bomb`、`fan_of_knives` | 自身範圍（`fan_of_knives`）。`poison_bomb` 的技能規格為無屬性，先列指定技能傷害。 |
+| 盜賊 | `assassin` **STR、AGI、LUK**、DEX、VIT | `sonic_blow`、`grimtooth` | 承襲自身範圍。毒相關目標須驗證命中事件及元素資格。 |
+| 盜賊 | `rogue` **STR、AGI、DEX**、VIT | `raid`、`back_stab` | 承襲自身範圍。`back_stab` 的直接傷害由施放執行器提供。 |
+| 跆拳 | `taekwon` **STR、AGI**、VIT、DEX | `tornado_kick`、`roundhouse` | 自身範圍（`tornado_kick`）。 |
+| 跆拳 | `star_gladiator` **STR、AGI、VIT**、DEX | `solar_burst`、`full_moon_kick` | 火與自身範圍（`solar_burst`）；自身範圍（`full_moon_kick`）。 |
+| 跆拳 | `soul_linker` **INT、DEX**、VIT、STR、AGI | `esma`、`estin`、`tornado_kick` | 可詠唱（`esma`）；風與範圍（`estin`）。應確認 `esma` 的念屬性是否擴入元素池。`kaahi` 由受擊觸發，`kaizel` 是復活，兩者暫不給治療量。 |
+| 忍者 | `ninja` **DEX、AGI、INT**、STR、VIT | `shuriken`、`huuma`、`flaming_petals` | 可詠唱（`huuma`）；火、風（`flaming_petals`、`lightning_strike`）；地面半徑（`flaming_petals`）。 |
+| 神槍手 | `gunslinger` **DEX、AGI**、STR、LUK、VIT | `triple_action`、`rapid_shower`、`tracking` | 物理技能亦可詠唱（`ground_drift`、`tracking`）；地面半徑（`ground_drift`）。 |
+
+治療首版建議採可直接驗證的 `heal`、`sanctuary`、`potion_pitcher`。條件治療如 `endure`、`grand_cross`、`deluge` 及 `siegfried` 等待確認。召喚首版建議採 `blitz_beat` 與 `summon_flora`。寵物、關卡召喚物和純增益不提供召喚資格。 [直接治療](../../ro-survivors-ng/src/widgets/battle-arena/model/skills/support-skill-casts.ts#L36) · [條件治療](../../ro-survivors-ng/src/widgets/battle-arena/model/skills/ground-skill-casts.ts#L67) · [召喚及投藥](../../ro-survivors-ng/src/widgets/battle-arena/model/skills/merchant-skill-casts.ts#L196) · [特殊傷害示例](../../ro-survivors-ng/src/widgets/battle-arena/model/skills/merchant-skill-casts.ts#L51) · [背刺直接傷害](../../ro-survivors-ng/src/widgets/battle-arena/model/skills/movement-skill-casts.ts#L217) · [生效事件](../../ro-survivors-ng/src/widgets/battle-arena/model/skills/active-skill-casts.ts#L72)
+
+### 9.4 候選不足、既有裝備與帳號倉庫
+
+先維持現有部位、品質與去重規則。功能欄候選不足時，只從同職業尚未使用且可補位的主屬性抽選。發布前逐一驗證可掉落底材、有效職業、品質與可達前序選取結果，含兩個主屬性欄、版本 2 的額外欄和圓盾的四個隨機欄。圓盾原始主屬性池沒有 VIT，職業過濾後可能缺項。若驗證發現空池，先補足符合該職業且通過部位與品質資格的候選，再開啟新版本。若執行期仍遇到資料錯誤，建議記錄錯誤並略過該欄，不在空池消耗 RNG，也不重新加入不合格候選。
+
+既有穿戴、庫存與匯入裝備建議直接保留實例。保存既有詞綴的種類、目標、數值、階級與孔位。讀檔維持既有格式遷移和零值修補。新裝備入庫後保存已抽出的 `GearInstance.affixes`，不需要新增職業綁定欄位。帳號倉庫繼續共用。另一個角色可以依底材 `jobs` 與既有擁有者限制穿戴同一件裝備。移交與轉職不重抽。技能專用詞綴在其他職業可能沒有對應技能，通用詞綴仍能按現有規則生效。完整備份保留實例，原作 v1 匯出沿用相容投影。此處理待使用者確認。 [倉庫正規化](../../ro-survivors-ng/src/entities/account-stash/model/account-stash.ts#L152) · [穿戴限制](../../ro-survivors-ng/src/widgets/character-panel/model/character-panel.rules.ts#L295) · [現有備份規格](#7-舊裝備與存檔)
+
+### 9.5 種子、續玩與塔樓重播
+
+新增獨立版本 `lootRules?: 1`，並保存入場解析後的 `lootJobId`。由新局入場明確啟用。快照與塔樓錄製需同時寫入兩個欄位。續玩與塔樓播放、跳轉均以保存值重建職業資格。驗證規則版本與職業 ID 的組合。缺少版本時走原本的掉落路徑，原有 `affixPoolRules`、`affixTierRules`、`skillLevelAffixRules` 和 `gearEffectRules` 依原值解讀。未知版本或有版本卻缺少有效職業時，依相容性流程處理。版本 1 的資格表、排序及 RNG 呼叫契約須固定。後續變更這些行為時增加版本。
+
+過濾會改變加權區間。切換到不同種類的詞綴或缺少候選時，消耗的 RNG 次數也可能不同，並影響同一序列後續事件。缺少 `lootRules` 的舊快照與舊重播保留原候選、排序與擲骰順序。已拾取裝備由快照直接回復。地面裝備拾取時按該局版本產生詞綴。續玩還原已保存的 RNG 狀態。塔樓播放與跳轉沿錄製種子、版本與輸入序列。 [快照旗標及驗證](../../ro-survivors-ng/src/entities/run-session/model/run-snapshot.ts#L112) · [快照的已拾取裝備](../../ro-survivors-ng/src/widgets/battle-arena/model/simulation/battle-snapshot-write.ts#L238) · [RNG 狀態保存](../../ro-survivors-ng/src/widgets/battle-arena/model/simulation/battle-snapshot-write.ts#L279) · [續玩規則還原](../../ro-survivors-ng/src/widgets/battle-arena/model/simulation/battle-snapshot-restore.ts#L101) · [塔樓錄製](../../ro-survivors-ng/src/widgets/battle-arena/model/arena-tower-recording.ts#L24) · [重播旗標讀取](../../ro-survivors-ng/src/entities/tower/model/local-replay.ts#L190) · [重播設定](../../ro-survivors-ng/src/widgets/battle-arena/model/arena-expedition-config.ts#L66)
+
+### 9.6 驗收與 SHA-256 比對
+
+1. 在 `cfdd6e2d` 或實作分支的共同基準建立合成測試資料。固定角色、底材、品質、關卡階級、種子、輸入與模擬步。舊資料涵蓋無部位旗標、部位池 1、部位池 2、有與沒有詞綴階級、技能加級、裝備效果、試行圓盾和塔樓重播。
+2. 保存排序一致的 JSON Lines 軌跡與 SHA-256。每筆記錄模擬步、當步 RNG 呼叫次數與狀態、地面裝備、拾取後的 `itemId`、品質、詞綴鍵、效果目標、數值、階級與裝備效果。排除牆鐘時間及結算 UUID。結算比較入庫資料內容、追加數量與防重結果。
+3. 在實作後對相同舊資料比較 SHA-256。每筆舊場次須一致。若有差異，列出第一個不同的模擬步、RNG 呼叫和詞綴候選。
+4. 為新版本建立獨立基準。以代表性的近戰、施法、混合職業及二轉對同一底材重跑。驗證不合格候選出現次數為零、合格權重不變、欄數和階級範圍正確。用可控制的 RNG 驗證邊界值、去重、主屬性補位、圓盾的特殊詞綴與技能加級族。遍歷職業、部位及品質組合。
+5. 比較同一新局的不中斷、拾取前後續玩、塔樓重播及向後跳轉。以相同步區間比對 SHA-256。普通出征和塔樓分別測試。`lootRules` 缺少、未知及資料不完整的行為各有測試。
+6. 結算、重試、跨角色穿戴及備份往返後，逐欄比對既有裝備和新裝備的詞綴。測試同系、異系、受限底材、舊裝備與結算時二轉。確認測試指令的裝備能走相同抽選，作弊局不入正式倉庫。執行專案既有檢查。
+
+SHA-256 可沿用戰鬥續玩測試的穩定序列化方法。本批只交規格，遊戲軌跡基準留待實作批次取得。 [續玩比對範例](../../ro-survivors-ng/src/widgets/battle-arena/model/boss-runtime/phase-two-tree.spec.ts#L92)
+
+### 9.7 仍需使用者確認
+
+1. 採出戰職業系譜或底材 `jobs` 當作資格。若採出戰職業，確認只限別系穿戴的底材仍依原機率掉落並入庫。
+2. 確認各職業及二轉的主屬性和技能資格。優先確認忍者混合配點、武僧繼承治療、十字軍等分支的條件治療、召喚技能及念屬性。確認一般池尚未啟用的技能類詞綴何時納入，以及圓盾候選不足時要用哪些合格候選補足。
+3. 確認既有裝備照原值保留，帳號倉庫可跨角色共用，移交及轉職不重抽。確認規則範圍適用於新掉落的隨機詞綴，固定效果和鐵匠操作沿用現有規則。
