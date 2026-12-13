@@ -11,8 +11,8 @@ export const ANT_NEST_STAGE = "ant_nest";
 // (ill_maya). Naming it in Maya's definition also makes the stage preload it.
 export const MAYA_ENRAGED_SPRITE = "maya_enraged";
 
-// The local pet egg is a pickup, separate from the destructible ant_egg mobs.
-// World hunts use the same map and monster, even after the shared HP hits zero.
+// Only practice rolls the ordinary pet chance. A world hunt has a separate
+// participation reward after both the shared pool and the local queen fall.
 export const MAYA_PET = Object.freeze({
   // Maya's 165 px frames at 60% match the 99 px Evil Snake Lord companion.
   scale: .60,
@@ -21,7 +21,7 @@ export const MAYA_PET = Object.freeze({
     return game.localStageLoot && game.stageId === ANT_NEST_STAGE && !game.coop
       && !queen.wbInit && game.difficulty?.world !== 1 && queen.def.boss === "mvp";
   },
-  hint(text) {
+  practiceHint(text) {
     return text(
       "Derrota a Maya en la Práctica del nido para obtener su huevo (1 % de probabilidad base).",
       "Defeat Maya in Ant Nest Practice for a 1% base chance to find her pet egg.",
@@ -29,6 +29,18 @@ export const MAYA_PET = Object.freeze({
       "Derrote Maya no Treino do Ninho para ter 1% de chance base de obter o ovo dela.",
       "「巣の練習」でマヤーを倒すと、基本確率1%でマヤーの卵をドロップします。"
     );
+  },
+  worldHint(text) {
+    return text(
+      "Caza mundial: tras la victoria global, derrota a tu Maya para recibir su huevo. Si ya tienes a Maya, recibirás una pieza de equipo de nivel 4.",
+      "World hunt: once the shared HP reaches zero, defeat your Maya for her pet egg. If you already own Maya, you get one piece of tier 4 gear.",
+      "世界王參與獎：全服血量歸零後，打倒場上的蟻后可獲得蟻后寵物蛋。已持有蟻后者改得一件第 4 階裝備。",
+      "Caçada mundial: após a vitória global, derrote a sua Maya para receber o ovo dela. Se já tiver Maya, receberá um equipamento de nível 4.",
+      "ワールドボス参加報酬：全体HPがゼロになった後、自分のマヤーを倒すとペットの卵を獲得。すでに所持している場合は代わりにティア4の装備を1個獲得。"
+    );
+  },
+  hint(text) {
+    return MAYA_PET.practiceHint(text) + " " + MAYA_PET.worldHint(text);
   },
   lines(text) {
     return {
@@ -111,13 +123,13 @@ export const ANT_NEST_WORLD_LAYOUT = Object.freeze({
   waves: ANT_NEST_WORLD_WAVES, mobHp: .35, fullStart: true, keepWaves: true, eliteEvery: 15, worldRun: true,
 });
 
-// World boss loot, when the queen burrows (practice and her other kills keep no
-// gear table). Every burrow drops a chest for the run, and one item from this
+// Every burrow drops a chest for the run, and one item from this
 // table, by weight, with WORLD_BOSS_BURROW_LOOT_CHANCE. There is no sure drop.
 // Tiara and Safety Ring are the queen's original drops (no monster dropped either
 // before); Crown comes from other royal MVPs. Tiara keeps its fixed bonuses; Crown
 // (★ INT and Haste) and Safety Ring (★ Armor and damage taken) grow with the tier.
-// There is no Maya Card yet (no art or effect).
+// This table is also used for the personal kill prize. The card is last-hit only.
+export const MAYA_PRIZE_SOURCE = "maya_participation";
 export const MAYA_WORLD_LOOT = Object.freeze([
   Object.freeze({ id: 2234, weight: 4 }), // Tiara
   Object.freeze({ id: 2235, weight: 3 }), // Crown
@@ -133,6 +145,10 @@ export const MAYA_WORLD_LOOT_LEVEL = 60;
 // The item one burrow drops, or null.
 export function mayaBurrowItem(chance = WORLD_BOSS_BURROW_LOOT_CHANCE, random = Math.random) {
   if (!(random() < chance)) return null;
+  return mayaWorldGear(random);
+}
+
+export function mayaWorldGear(random = Math.random) {
   const total = MAYA_WORLD_LOOT.reduce((sum, item) => sum + item.weight, 0);
   let roll = random() * total;
   for (const item of MAYA_WORLD_LOOT) if ((roll -= item.weight) < 0) return item.id;

@@ -13743,6 +13743,17 @@
         "Weight: 1"
       ]
     },
+    "4146": {
+      "name": "Maya Card",
+      "image": "cards/4146.png",
+      "description": [
+        "10% chance to negate a hit and fire a magic counter (10x the higher of ATK or MATK).",
+        "_______________________",
+        "Type: Card",
+        "Compound on: Shield",
+        "Weight: 1"
+      ]
+    },
     "4147": {
       "name": "Baphomet Card",
       "image": "cards/4147.png",

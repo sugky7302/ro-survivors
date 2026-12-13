@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { createWorldBoss } from "../server/world-boss.mjs";
 import { createPartyServer } from "../server/party-server.mjs";
 import {
-  WORLD_BOSS_MAX_POINTS_PER_SEC, WORLD_BOSS_MIN_POOL, WORLD_BOSS_POOL_SCALE, WORLD_BOSS_RESERVE, WORLD_BOSS_RUN_SECS, WORLD_BOSS_FEED_KEEP, WORLD_BOSS_FEED_SHOWN, WORLD_BOSS_PLAYER_SHARE, WORLD_BOSS_OVERFLOW_RATE, worldBossWindow,
+  WORLD_BOSS_MAX_POINTS_PER_SEC, WORLD_BOSS_MIN_POOL, WORLD_BOSS_POOL_SCALE, WORLD_BOSS_RESERVE, WORLD_BOSS_RUN_SECS, WORLD_BOSS_FEED_KEEP, WORLD_BOSS_FEED_SHOWN, WORLD_BOSS_PLAYER_SHARE, WORLD_BOSS_OVERFLOW_RATE, worldBossWindow, worldBossLastHitItem,
   worldBossPhase, worldBossPoints, worldBossPoolTake, nextWorldBossPool, validWorldBossRequest,
 } from "../ro-survivors-frontend-2026-12-02/standalone-world-boss-protocol.js";
 import {
@@ -103,7 +103,7 @@ test("beyond a tenth of the pool a player's points rank in full but take a quart
 test("emptying the pool defeats the queen for everyone and records the last hit", () => {
   let at = NOON + 6e4;
   const logs = [];
-  const boss = createWorldBoss({ now: () => at, firstPool: 1000, log: line => logs.push(line) });
+  const boss = createWorldBoss({ now: () => at, firstPool: 1000, random: () => .09, log: line => logs.push(line) });
   boss.report(report(PID, "run-0001", 1, 100));
   for (let i = 0; i < 20 && !boss.view().event.result; i++) {
     at += 10000;
@@ -112,7 +112,7 @@ test("emptying the pool defeats the queen for everyone and records the last hit"
   const view = boss.view();
   assert.equal(view.active, false);
   assert.equal(view.event.result, "defeated");
-  assert.deepEqual(view.event.lastHit, { name: "最後", job: "knight" });
+  assert.deepEqual(view.event.lastHit, { name: "最後", job: "knight", reward: 4146 });
   assert.equal(boss.report(report(PID, "run-0001", 2, 10)).reason, "closed");
   // Beaten quickly: the next queen is tougher, and never below the floor.
   assert.equal(boss.pool, WORLD_BOSS_MIN_POOL);
@@ -355,7 +355,9 @@ test("the battle shows only feed entries that are new and not the player's own",
   assert.equal(worldBossFeedText(fresh[1], text), "全服蟻后進入狂怒！");
   assert.equal(worldBossFeedText({ type: "phase", phase: 2 }, text), "全服蟻后進入產卵期！");
   assert.equal(worldBossFeedText({ type: "low" }, text), "全服蟻后只剩 10%！");
-  assert.equal(worldBossFeedText({ type: "defeated", name: "丙" }, text), "丙 給了最後一擊，蟻后倒下了！");
+  const own = { id: 5, type: "defeated", mine: true, name: "丙", reward: 4146 };
+  assert.deepEqual(read(state([own])), [own]);
+  assert.equal(worldBossFeedText(own, text), "全服已擊敗蟻后！ 最後一擊: 丙，獲得[蟻后卡片]");
   assert.equal(worldBossFeedText({ type: "someday" }, text), null);
 });
 
@@ -504,6 +506,10 @@ test("the battle service streams the world boss state and its notices to the sou
     assert.ok(await until(/"type":"low"/), text);
     assert.match(text, /event: notice\ndata: \{"type":"phase"[^\n]*"phase":2/);
     assert.doesNotMatch(text, /"type":"join"/);
+    boss.report(report(PID, "stream-final", 1, 1000));
+    assert.ok(await until(/"type":"defeated"[^\n]*"reward":/), text);
+    assert.ok(text.includes('"reward":' + boss.view().event.lastHit.reward));
+    assert.doesNotMatch(text, /winningReport|stream-final|anon:/);
     await reader.cancel();
     assert.equal((await fetch(`${base}/world-boss/stream`, { method: "POST" })).status, 404);
     assert.equal((await fetch(`${base}/world-boss/stream`, { headers: { origin: "https://evil.example" } })).status, 403);
@@ -528,5 +534,62 @@ test("the south gate ticker and chat lines read the stream", async () => {
   assert.match(worldBossNoticeText({ type: "soon", startsAt: NOON }, zh), /^世界王蟻后將於 .+ 出現，到特殊副本參加討伐！$/);
   assert.equal(worldBossNoticeText({ type: "open" }, zh), "世界王蟻后出現了！到特殊副本參加討伐！");
   assert.equal(worldBossNoticeText({ type: "phase", phase: 3 }, zh), "全服蟻后進入狂怒！");
-  assert.equal(worldBossNoticeText({ type: "defeated", name: "甲" }, zh), "甲 給了最後一擊，蟻后倒下了！");
+  for (const [reward, item] of [[4146,"蟻后卡片"], [2234,"后冠"], [2235,"王冠"], [2615,"防禦戒指"]]) {
+    const lastHit = { name: "小明", reward }, expected = `全服已擊敗蟻后！ 最後一擊: 小明，獲得[${item}]`;
+    assert.equal(worldBossNoticeText({ type: "defeated", ...lastHit }, zh), expected);
+    assert.equal(worldBossTickerText({ event: { result: "defeated", endedAt: at, lastHit } }, at, zh), expected);
+  }
+  assert.equal(worldBossNoticeText({ type: "defeated", name: "甲" }, zh), "全服已擊敗蟻后！ 最後一擊: 甲");
+});
+
+test("the last hit has one card slot and three equal gear slots in ten", () => {
+  const samples = Array.from({ length: 100 }, (_, i) => worldBossLastHitItem(() => i / 100));
+  assert.deepEqual([4146,2234,2235,2615].map(id => samples.filter(v => v === id).length), [10,30,30,30]);
+});
+
+test("only the winning batch can recover the same reward after a lost response and restart", async () => {
+  const folder = mkdtempSync(join(tmpdir(), "world-boss-last-")), file = join(folder, "state.json");
+  try {
+    let draws = 0, lost = true;
+    const opts = { now: () => NOON + 60000, firstPool: 100, file, random: () => { draws++; return .6; } };
+    let boss = createWorldBoss(opts);
+    const view = boss.view(KEY), eventId = view.event.id;
+    const prizes = [], notices = [];
+    boss.subscribe((type, data) => { if (data.type === "defeated") notices.push(data); });
+    const fetchImpl = async (_, {body}) => {
+      const request = validWorldBossRequest(JSON.parse(body));
+      const result = request.run ? boss.report({ ...request, key: KEY }) : null;
+      if (lost) {
+        lost = false;
+        boss = createWorldBoss(opts);
+        throw Error("lost the winning reply");
+      }
+      return { ok:true, json:async () => ({...boss.view(KEY),report:result}) };
+    };
+    const run = createWorldBossRun({endpoint:"local",pid:PID,name:"小明",job:"knight",view,fetchImpl});
+    run.onLastHit = (event, reward) => prizes.push([event, reward]);
+    run.add(500);
+    await run.flush();
+    assert.equal(run.failures, 1);
+    assert.equal(boss.view().event.lastHit.reward, 2235);
+    assert.equal(notices.length, 1);
+    assert.equal(notices[0].reward, 2235);
+    assert.doesNotMatch(JSON.stringify([notices,boss.view()]), /winningReport|player-aaaaaaaaaaaa|anon:|lastHitReward/);
+    for (const [pid, runId, seq] of [[OTHER,run.id,1],[PID,"other-run",1],[PID,run.id,2]]) {
+      const other = boss.report(report(pid,runId,seq,500,"小明"));
+      assert.equal(other.lastHitReward, undefined);
+    }
+    await run.flush();
+    await run.flush();
+    assert.equal(draws, 1);
+    assert.deepEqual(prizes, [[eventId,2235]]);
+    assert.match(worldBossResultHtml(run, (es,en,zh)=>zh), /最後一擊獎勵 \[王冠\]/);
+  } finally { rmSync(folder, { recursive:true, force:true }); }
+});
+
+test("stale hunt points cannot win a later event", () => {
+  const boss = createWorldBoss({times:"always",firstPool:100,random:()=>assert.fail("unexpected draw")});
+  const eventId = boss.view(null,NOON).event.id;
+  assert.equal(boss.report({...report(PID,"run-stale",1,500),eventId},NOON+36e5).reason,"closed");
+  assert.equal(boss.view(null,NOON+36e5).event.players,0);
 });

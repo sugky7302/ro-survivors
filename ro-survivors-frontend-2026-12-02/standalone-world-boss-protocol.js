@@ -38,6 +38,15 @@ export const WORLD_BOSS_NOTICE_MINUTES = 15;
 // After an event ends the south gate shows how it ended for this long.
 export const WORLD_BOSS_RESULT_MINUTES = 15;
 export const WORLD_BOSS_NOTICES = Object.freeze(["phase", "low", "defeated", "escaped"]);
+// One server-side draw for the winning report. The separate local kill roll
+// has different weights and can never award the card.
+export const MAYA_CARD = 4146;
+export const MAYA_LAST_HIT_GEAR = Object.freeze([2234, 2235, 2615]);
+export function worldBossLastHitItem(random = Math.random) {
+  const roll = random();
+  if (roll < .10) return MAYA_CARD;
+  return MAYA_LAST_HIT_GEAR[roll < .40 ? 0 : roll < .70 ? 1 : 2];
+}
 // The stream's state is sent at most this often, and only when it changed.
 export const WORLD_BOSS_STREAM_SECS = 5;
 // The shared pool is announced once when it drops to this share.
@@ -92,6 +101,10 @@ export function validWorldBossRequest(value) {
   if (!RUN.test(value.run) || !Number.isSafeInteger(value.seq) || value.seq < 1 || value.seq > 1e6) return null;
   if (typeof value.points !== "number" || !Number.isFinite(value.points) || value.points < 0 || value.points > 1e6) return null;
   if (!request.name) return null;
+  if (value.eventId !== undefined) {
+    if (typeof value.eventId !== "string" || !/^T?\d{12}$/.test(value.eventId)) return null;
+    request.eventId = value.eventId;
+  }
   const burrows = value.burrows ?? 0;
   if (!Number.isSafeInteger(burrows) || burrows < 0 || burrows > WORLD_BOSS_MAX_BURROWS) return null;
   return { ...request, run: value.run, seq: value.seq, points: value.points, burrows };
