@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 import {
   ANT_NEST_STAGE, ANT_NEST_SCRIPT, ANT_HELL_MONSTERS, ANT_HELL_WAVES, ANT_HELL_TRAITS, ANT_HELL_TEXT,
-  MAYA_PHASES, MAYA_EGGS, mayaPhase, mayaEggSpots, antNestBlock, antHellText,
+  MAYA_PHASES, MAYA_EGGS, mayaPhase, mayaEggSpots, antNestBlock, antHellText, MAYA_WORLD_LOOT, WORLD_BOSS_BURROW_LOOT_CHANCE, mayaBurrowItem,
 } from "../ro-survivors-frontend-2026-12-02/standalone-ant-hell.js";
 
 const assets = new URL("../ro-survivors-frontend-2026-12-02/assets/", import.meta.url);
@@ -125,4 +125,19 @@ test("Ant Hell text exists in every game language", () => {
   assert.ok(keys.includes("Maya"));
   assert.equal(antHellText("es", "Maya"), undefined);
   assert.match(data, /o=antHellText\(sa\.lang,t\)\?\?\(sa\.lang==="zh-TW"&&Object\.hasOwn\(PYRAMID_NAMES_ZH,t\)/);
+});
+
+test("a burrow drops her world loot: sure the first time, by chance later", () => {
+  const seq = values => { let i = 0; return () => values[i++ % values.length]; };
+  // Sure: the first roll always passes; the second picks by weight (Tiara 5, Crown 3).
+  assert.equal(mayaBurrowItem(1, seq([.99, 0])), 2234);
+  assert.equal(mayaBurrowItem(1, seq([.99, .7])), 2235);
+  // Later burrows: a 10% chance.
+  assert.equal(WORLD_BOSS_BURROW_LOOT_CHANCE, .1);
+  assert.equal(mayaBurrowItem(WORLD_BOSS_BURROW_LOOT_CHANCE, seq([.1, 0])), null);
+  assert.equal(mayaBurrowItem(WORLD_BOSS_BURROW_LOOT_CHANCE, seq([.09, 0])), 2234);
+  assert.deepEqual(MAYA_WORLD_LOOT.map(item => item.id), [2234, 2235]);
+  let drops = 0;
+  for (let i = 0; i < 2000; i++) drops += mayaBurrowItem(WORLD_BOSS_BURROW_LOOT_CHANCE) !== null;
+  assert.ok(drops > 120 && drops < 290, String(drops));
 });

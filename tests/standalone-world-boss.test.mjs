@@ -10,7 +10,7 @@ import {
   worldBossPhase, worldBossPoints, worldBossPoolTake, nextWorldBossPool, validWorldBossRequest,
 } from "../ro-survivors-frontend-2026-12-02/standalone-world-boss-protocol.js";
 import {
-  createWorldBossRun, worldBossPlayerId, worldBossPanelHtml, armWorldBossRun, disarmWorldBossRun, claimWorldBossRun,
+  createWorldBossRun, worldBossPlayerId, worldBossFirstLoot, worldBossPanelHtml, armWorldBossRun, disarmWorldBossRun, claimWorldBossRun,
   worldBossFeedReader, worldBossFeedText, worldBossResultHtml,
 } from "../ro-survivors-frontend-2026-12-02/standalone-world-boss.js";
 
@@ -529,4 +529,14 @@ test("the south gate ticker and chat lines read the stream", async () => {
   assert.equal(worldBossNoticeText({ type: "open" }, zh), "世界王蟻后出現了！到特殊副本參加討伐！");
   assert.equal(worldBossNoticeText({ type: "phase", phase: 3 }, zh), "全服蟻后進入狂怒！");
   assert.equal(worldBossNoticeText({ type: "defeated", name: "甲" }, zh), "甲 給了最後一擊，蟻后倒下了！");
+});
+
+test("the first burrow of each event is remembered in this browser", () => {
+  const data = new Map(), storage = { getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value) };
+  assert.equal(worldBossFirstLoot("T202612131300", storage), true);
+  assert.equal(worldBossFirstLoot("T202612131300", storage), false);
+  assert.equal(worldBossFirstLoot("T202612131330", storage), true);
+  assert.equal(worldBossFirstLoot("", storage), false);
+  // Without storage it still drops (nothing to remember it by).
+  assert.equal(worldBossFirstLoot("T202612131400", { getItem() { throw Error("blocked"); }, setItem() {} }), true);
 });

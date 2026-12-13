@@ -82,6 +82,27 @@ export const ANT_NEST_WORLD_LAYOUT = Object.freeze({
   waves: ANT_NEST_WORLD_WAVES, mobHp: .35, fullStart: true, keepWaves: true, eliteEvery: 15, worldRun: true,
 });
 
+// World boss loot, when the queen burrows (practice and her other kills keep no
+// gear table). Every burrow drops a chest for the run. The first burrow of an
+// event (per player, see worldBossFirstLoot) always drops one item from this
+// table, by weight; every later burrow drops one with WORLD_BOSS_BURROW_LOOT_CHANCE.
+// Tiara is the queen's original drop; Crown comes from other royal MVPs. There is
+// no Maya Card yet (no art or effect).
+export const MAYA_WORLD_LOOT = Object.freeze([
+  Object.freeze({ id: 2234, weight: 5 }), // Tiara
+  Object.freeze({ id: 2235, weight: 3 }), // Crown
+]);
+export const WORLD_BOSS_BURROW_LOOT_CHANCE = .1;
+
+// The item one burrow drops, or null: chance is 1 for the first burrow of an event.
+export function mayaBurrowItem(chance, random = Math.random) {
+  if (!(random() < chance)) return null;
+  const total = MAYA_WORLD_LOOT.reduce((sum, item) => sum + item.weight, 0);
+  let roll = random() * total;
+  for (const item of MAYA_WORLD_LOOT) if ((roll -= item.weight) < 0) return item.id;
+  return MAYA_WORLD_LOOT.at(-1).id;
+}
+
 // The queen's phases, by the share of HP she has left. In the world boss they
 // will follow the server-wide pool; in practice they follow her own HP.
 export const MAYA_PHASES = Object.freeze({ eggs: .66, enraged: .33 });

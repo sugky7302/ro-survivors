@@ -114,6 +114,7 @@ try {
     document.querySelector('[data-nest="world"]').click();
     const note = document.querySelector('#sd-detail [data-out="nest"]').textContent;
     const card = document.querySelector('#sd-detail .stg-boss[data-mob="maya"] small').textContent;
+    const rules = document.querySelector('#sd-detail [data-nest-rules]').textContent;
     document.querySelector("#sd-go").click();
     let w = null;
     for (let i = 0; i < 400 && !(w = t.getWorld())?.stageId?.startsWith("ant_nest"); i++) await new Promise(r => setTimeout(r, 50));
@@ -126,7 +127,7 @@ try {
     const speedButton = !!document.querySelector('[data-battle-control="speed"]');
     t.setSpeed(3);
     const locked = { speed: t.speed(), pace: w.difficulty.pace, button: speedButton };
-    const state = { note, card, locked, dialog, stage: w?.stageId, armed: t.armed(),
+    const state = { note, card, rules, locked, dialog, stage: w?.stageId, armed: t.armed(),
       difficulty: { count: o.count, hp: o.hp, damage: o.damage, speed: o.speed, events: o.events, easy: o.easy ?? 0, pace: o.pace ?? 1, bank: o.bank } };
     // The world layout: start in the middle chamber, a dense 30 s warm-up, the queen there at 0:30.
     const cell = t.cell(), at = ([x, y]) => ({ x: (x + .5) * cell, y: (y + .5) * cell });
@@ -152,7 +153,7 @@ try {
   const d = entry.difficulty;
   if (entry.dialog || entry.stage !== "ant_nest" || !entry.armed || !entry.note.includes("固定標準難度")
     || [d.count, d.hp, d.damage, d.speed, d.events].some(v => v !== 1) || d.pace !== 2 || d.easy !== 0 || d.bank !== 1
-    || !entry.note.includes("2 倍速") || !entry.card.includes("0:30") || entry.locked.speed !== 2 || entry.locked.pace !== 2 || entry.locked.button)
+    || !entry.note.includes("2 倍速") || !entry.card.includes("0:30") || !entry.rules.includes("Tiara") || entry.rules.includes("不掉裝備") || entry.locked.speed !== 2 || entry.locked.pace !== 2 || entry.locked.button)
     throw Error("World boss entry did not start at the standard difficulty: " + JSON.stringify(entry));
   console.log("Panel:", JSON.stringify(panel));
   const L = entry.layout, Q = entry.queen;
@@ -178,6 +179,11 @@ try {
     maya.hp = maya.maxHp * .5; t.run(w, 2);
     maya.hp = 0; t.run(w, 2);
     const burrowed = { dead: maya.dead, full: maya.hp === maya.maxHp, hidden: maya.hiddenUntil > w.time };
+    // The burrow drops a chest for the run and, the first time in this event, sure loot from her table.
+    const drops = () => ({ chests: w.pickups.filter(p => p.kind === "chest").length + w.chestsOpened,
+      loot: [...w.pickups.filter(p => p.kind === "loot").map(p => p.ref), ...w.runLoot.map(l => l.id)] });
+    burrowed.drops = drops();
+    burrowed.firstMarked = localStorage.getItem("ro-survivors.world-boss-loot.v1") === t.wbRun().state?.event?.id;
     t.run(w, 60);
     // Wait for the answer with the shared pool, then for her brain to start phase two.
     const eggs = () => w.enemies.some(e => !e.dead && e.def.id === "ant_egg");
@@ -189,6 +195,9 @@ try {
   // trimmed by the per-player reserve since the run is only seconds old. Beyond a
   // tenth of the pool they take only a quarter off it.
   if (fight.burrowed.dead || !fight.burrowed.full || !fight.burrowed.hidden) throw Error("Maya did not burrow: " + JSON.stringify(fight));
+  const { drops } = fight.burrowed;
+  if (drops.chests < 1 || drops.loot.filter(id => id === 2234 || id === 2235).length !== 1 || !fight.burrowed.firstMarked)
+    throw Error("The first burrow of the event did not drop a chest and her loot: " + JSON.stringify(fight.burrowed));
   const points = after.event.top[0]?.points ?? 0, taken = 900 - after.event.left, expected = 90 + (points - 90) * .25;
   if (points < 1000 || points > 1400 || after.event.top[0]?.name !== "世界王測試" || Math.abs(taken - expected) > 1) throw Error("Service pool: " + JSON.stringify(after.event));
   // Under 66% of the shared pool: phase two, so she lays eggs although her own bar is full.

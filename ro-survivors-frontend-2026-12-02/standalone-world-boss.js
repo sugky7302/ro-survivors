@@ -17,6 +17,19 @@ export function worldBossPlayerId(storage = globalThis.localStorage, random = gl
   return pid;
 }
 
+// True the first time it is asked for an event (and remembers it): the first
+// burrow of each event drops a sure item. Kept in this browser, like the player id;
+// clearing it gives another sure item, which is accepted until accounts.
+const LOOT_KEY = "ro-survivors.world-boss-loot.v1";
+export function worldBossFirstLoot(eventId, storage = globalThis.localStorage) {
+  if (typeof eventId !== "string" || !eventId) return false;
+  try {
+    if (storage.getItem(LOOT_KEY) === eventId) return false;
+    storage.setItem(LOOT_KEY, eventId);
+  } catch {}
+  return true;
+}
+
 export async function worldBossServer(configLoader = () => fetch(new URL("./standalone-party-config.json", import.meta.url)).then(r => r.json())) {
   try {
     const config = await configLoader();
