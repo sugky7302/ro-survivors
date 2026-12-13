@@ -20,7 +20,7 @@ import { loadStandaloneReleaseNotes, standaloneReleaseNotes, standaloneLatestRel
 import { capturePyramidPlayer, restorePyramidPlayer, restorePyramidDeityChoice, finishPyramidDeityChoice } from "../standalone-pyramid-player.js";
 import { MAYA_CARD, WORLD_BOSS_BURROW_BONUS, WORLD_BOSS_REPORT_SECS, WORLD_BOSS_RUN_SECS, WORLD_BOSS_SOLO_PACE, worldBossPoints } from "../standalone-world-boss-protocol.js";
 import { worldBossPlayerId, worldBossServer, askWorldBoss, createWorldBossRun, armWorldBossRun, disarmWorldBossRun, claimWorldBossRun, closeWorldBossRun, currentWorldBossRun, worldBossRunArmed, mountWorldBossHud, mountWorldBossResult, worldBossPanelHtml } from "../standalone-world-boss.js";
-import { ANT_NEST_STAGE, ANT_NEST_WORLD_LAYOUT, ANT_HELL_TRAITS, MAYA_ENRAGED_SPRITE, MAYA_PHASES, MAYA_ENRAGE, MAYA_EGGS, MAYA_PET, mayaWorldGear, mayaPhase, mayaEggSpots, antNestBlock, mayaBurrowItem, WORLD_BOSS_BURROW_LOOT_CHANCE, MAYA_WORLD_LOOT_TIER, MAYA_WORLD_LOOT_LEVEL } from "../standalone-ant-hell.js";
+import { ANT_NEST_STAGE, ANT_NEST_WORLD_LAYOUT, ANT_HELL_TRAITS, MAYA_ENRAGED_SPRITE, MAYA_PHASES, MAYA_ENRAGE, MAYA_EGGS, MAYA_PET, mayaWorldGear, mayaPhase, mayaEggSpots, antNestBlock, mayaBurrowItem, WORLD_BOSS_BURROW_LOOT_CHANCE, MAYA_WORLD_LOOT_TIER, MAYA_WORLD_LOOT_LEVEL, MAYA_LAST_HIT_QUALITY } from "../standalone-ant-hell.js";
 import { canPyramidMeleeHit, canPyramidStep, pyramidClearance, keepPyramidPlayerOnSide, pyramidSummonId, pyramidChargeDistance, pyramidLootProtected, capturePyramidResource, restorePyramidResource, pyramidMoveDistance, updatePyramidPartyFlow, pyramidPartyChaseTarget } from "../standalone-pyramid.js";
 import { capturePyramidCombat, restorePyramidCombat, capturePyramidModifiers, restorePyramidModifiers } from "../standalone-stage-state.js";
 import { ActiveWeapon, talentRowRequirement, playMonkFury } from "./soul_linker-JI7_ZzFw.js";
@@ -1270,14 +1270,14 @@ function worldBossStandard(game){const o=game.difficulty??{};return Fi.every(f=>
 function collectMayaRewards(game,run){
   if(!game.localStageLoot||run.collected)return;
   run.collected=true;
-  const gear=id=>game.collect({kind:"loot",ref:id,quality:game.rollT3GearQuality(Fr),src:"maya"},undefined,true);
+  const gear=(id,quality)=>game.collect({kind:"loot",ref:id,quality,src:"maya"},undefined,true);
   if(run.lastHitReward===MAYA_CARD){
     game.collect({kind:"card",ref:MAYA_CARD,quality:Gn},undefined,true);
-  }else if(run.lastHitReward)gear(run.lastHitReward);
+  }else if(run.lastHitReward)gear(run.lastHitReward,MAYA_LAST_HIT_QUALITY);
   if(run.ended!=="defeated"||!run.joined||run.replaced)return;
   if(mg("maya")){
     run.participation=mayaWorldGear(ge);
-    gear(run.participation);
+    gear(run.participation,game.rollT3GearQuality(Fr));
   }else{
     run.participation=$n.maya.egg;
     game.noEgg.add("maya");
@@ -1291,7 +1291,7 @@ function mayaVictoryEffect(game,boss,run){
   run.victoryShown=true;
   const card=run.lastHitReward===MAYA_CARD;
   const beams=[game.world3d.addBeam(boss.x-18,boss.y+12,0x89e1ff)];
-  if(run.lastHitReward)beams.push(game.world3d.addBeam(boss.x+18,boss.y+12,0xffcf40));
+  if(run.lastHitReward)beams.push(game.world3d.addBeam(boss.x+18,boss.y+12,card?0xffcf40:Ue[MAYA_LAST_HIT_QUALITY].color));
   if(card)game.addFx(hd(ze("fx_angelwing",boss.x,boss.y,{ms:1200,scale:1.4,tint:0xffd963}),54));
   H.play(card?"ef_angelus":"bs_refinesuccess",.55);
   game.schedule(3,()=>{for(const beam of beams)game.world3d.removeBeam(beam)});
@@ -7227,11 +7227,11 @@ function standalonePartyTripSummary(characterId, trip) {
 // A party's world boss trip, in the party window and its summaries.
 function mayaLastHitHint() {
   return S(
-    "Solo quien da el último golpe mundial recibe un premio extra. Carta de Maya 10%, Tiara, Corona o Anillo de defensa 30% cada uno.",
-    "Only the player who empties the shared bar earns a bonus. Maya Card 10%, Tiara, Crown or Safety Ring 30% each.",
-    "全服最後一擊另得一份獎勵，蟻后卡片 10%，后冠、王冠、防禦戒指各 30%。蟻后卡片只限最後一擊。",
-    "Somente o último golpe global rende um prêmio extra. Carta Maya 10%, Diadema, Coroa ou Anel de Defesa 30% cada.",
-    "全体HPをゼロにした人だけに追加報酬。マヤーカード10%、ティアラ・王冠・セイフティリング各30%。"
+    "Solo quien da el último golpe mundial recibe un premio extra. Carta de Maya 10%, Tiara, Corona o Anillo de defensa 30% cada uno. El equipo siempre es de calidad Relic.",
+    "Only the player who empties the shared bar earns a bonus. Maya Card 10%, Tiara, Crown or Safety Ring 30% each. All last-hit gear is Relic quality.",
+    "全服最後一擊專屬獎勵為蟻后卡片 10%，后冠、王冠、防禦戒指各 30%。抽到裝備必為聖物品質。",
+    "Somente o último golpe global rende um prêmio extra. Carta Maya 10%, Diadema, Coroa ou Anel de Defesa 30% cada. O equipamento é sempre de qualidade Relíquia.",
+    "全体HPをゼロにした人だけに追加報酬。マヤーカード10%、ティアラ・王冠・セイフティリング各30%。装備は必ずレリック品質。"
   );
 }
 function worldBossTripName() { return S("Caza de Maya (jefe mundial)","Maya hunt (world boss)","世界王討伐：蟻后","Caçada à Maya (chefe mundial)","ワールドボス討伐：マヤー"); }

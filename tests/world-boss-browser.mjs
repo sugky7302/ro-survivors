@@ -361,7 +361,7 @@ try {
   // receives both items once, through the normal battle save.
   const beforePrize = await page.evaluate(() => window.__wbTest.Pt().cards[4146] ?? 0);
   assert.equal(beforePrize, 0, "other players' victory notices must not grant a card");
-  for (const [roll, id, title] of [[.05, 4146, "蟻后卡片"], [.5, 2235, "王冠"]]) {
+  for (const [roll, id, title] of [[.05, 4146, "蟻后卡片"], [.2, 2234, "后冠"], [.5, 2235, "王冠"]]) {
     rewardRoll = roll;
     shift = boss.view().event.endsAt - Date.now() + 1000;
     const current = boss.view().event;
@@ -375,6 +375,9 @@ try {
       await r.flush();
       const count = () => item === 4146 ? t.Pt().cards[item] ?? 0 : t.Pt().inventory.filter(i => i.itemId === item).length;
       const before = count();
+      // Force normal MVP rolls to Epic so an accidental shared quality roll cannot pass.
+      w.rollT3GearQuality = () => 3;
+      const prior = new Set(t.Pt().inventory.map(i => i.uid));
       r.add(100);
       if(item===4146){
         // Final points make the kill at the exact five-minute boundary.
@@ -400,7 +403,9 @@ try {
       await r.finishing;
       const result = document.querySelector("#wb-result");
       const prizes = [...result.querySelectorAll(".wb-reward")].map(n=>[n.dataset.reward,n.querySelector("strong").textContent]);
-      return {feed,prizes,delta:count()-before,bonus:r.participation,card:!!result.querySelector(".wb-card-prize")};
+      const saved=t.Pt().inventory.filter(i=>!prior.has(i.uid)&&i.src==="maya").map(i=>[i.itemId,i.quality,i.tier,i.ilvl]);
+      const relic=result.querySelector('[data-reward="last-hit"] small').textContent.includes("聖物");
+      return {feed,prizes,delta:count()-before,bonus:r.participation,card:!!result.querySelector(".wb-card-prize"),saved,relic};
     }, id);
     assert.equal(prize.delta, id===prize.bonus?2:1);
     assert.ok(prize.feed.includes(`全服已擊敗蟻后！ 最後一擊: 世界王測試，獲得[${title}]`));
@@ -408,6 +413,8 @@ try {
     assert.equal(prize.prizes[1][0],"participation");
     assert.equal(prize.prizes.length,2);
     assert.equal(prize.card,id===4146);
+    assert.equal(prize.relic,id!==4146);
+    assert.deepEqual(prize.saved, [...(id===4146?[]:[[id,5,4,60]]),[prize.bonus,3,4,60]]);
     if(prize.card)await page.locator("#wb-result").screenshot({path:fileURLToPath(new URL("maya-rewards.png",results)),animations:"disabled",timeout:6000});
     await page.evaluate(()=>window.__wbTest.close());
     console.log("Last hit:", prize.feed);
@@ -429,6 +436,7 @@ try {
     await r.flush();
     const count = () => t.Pt().inventory.filter(i => i.src === "maya").length;
     const before = count();
+    w.rollT3GearQuality = () => 3;
     r.add(100);
     const sending = r.flush();
     w.events.onGameOver(false);
@@ -436,11 +444,11 @@ try {
     if (before !== count() || r.finished) throw Error("Settled while the winning batch was in flight");
     await sending;
     await r.finishing;
-    const result = {item:r.lastHitReward, count:count()-before, rows:document.querySelectorAll("#wb-result .wb-reward").length};
+    const result = {item:r.lastHitReward, qualities:w.runLoot.map(i=>i.quality), count:count()-before, rows:document.querySelectorAll("#wb-result .wb-reward").length};
     t.close();
     return result;
   });
-  assert.deepEqual(late, {item:2615,count:2,rows:2});
+  assert.deepEqual(late, {item:2615,qualities:[5,3],count:2,rows:2});
 
   const card = await page.evaluate(async () => {
     const t=window.__wbTest, c=t.st("wb-test"), img=new Image();

@@ -128,7 +128,7 @@ export const ANT_NEST_WORLD_LAYOUT = Object.freeze({
 // Tiara and Safety Ring are the queen's original drops (no monster dropped either
 // before); Crown comes from other royal MVPs. Tiara keeps its fixed bonuses; Crown
 // (★ INT and Haste) and Safety Ring (★ Armor and damage taken) grow with the tier.
-// This table is also used for the personal kill prize. The card is last-hit only.
+// This table is also used for the participation prize. The card is last-hit only.
 export const MAYA_WORLD_LOOT = Object.freeze([
   Object.freeze({ id: 2234, weight: 4 }), // Tiara
   Object.freeze({ id: 2235, weight: 3 }), // Crown
@@ -137,9 +137,11 @@ export const MAYA_WORLD_LOOT = Object.freeze([
 export const WORLD_BOSS_BURROW_LOOT_CHANCE = .1;
 // Her world loot is top-tier gear whatever stage tier the nest has (it is not on
 // the stage list, so it would count as tier 1, item level 10): tier 4 at the level
-// of the T4 stage (Geffen Dungeon, Lv 56–60), with the tier 3+ MVP quality roll.
+// of the T4 stage (Geffen Dungeon, Lv 56–60). Only burrow and participation
+// gear use the usual tier 3+ MVP quality roll.
 export const MAYA_WORLD_LOOT_TIER = 4;
 export const MAYA_WORLD_LOOT_LEVEL = 60;
+export const MAYA_LAST_HIT_QUALITY = 5; // Relic
 
 // The item one burrow drops, or null.
 export function mayaBurrowItem(chance = WORLD_BOSS_BURROW_LOOT_CHANCE, random = Math.random) {

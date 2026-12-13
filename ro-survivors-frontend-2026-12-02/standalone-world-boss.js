@@ -293,6 +293,8 @@ export function worldBossResultHtml(run, text) {
     const item = worldBossRewardName(id, text);
     if (!item) return "";
     const card = id === MAYA_CARD;
+    if (key === "last-hit" && MAYA_LAST_HIT_GEAR.includes(id))
+      label += " · " + text("Relic", "Relic", "聖物", "Relíquia", "レリック");
     const icon = card ? "cards/4146" : "items/" + (id === 9149 ? 9009 : id);
     return `<div class="wb-reward${card ? " wb-card-prize" : ""}" data-reward="${key}">`
       + `<img alt="" src="assets/${icon}.png"><div><small>${label}</small><strong>${item}</strong></div></div>`;
