@@ -176,7 +176,7 @@ try{
   }
   await mate.page.screenshot({path:fileURLToPath(new URL("member-result.png",results))});
 
-  // A second hunt with mixed ownership. One receipt must settle differently
+  // A second hunt with mixed ownership. The same victory settles differently
   // for each player, regardless of which player hosts the fight.
   const previousGear = new Map();
   for(const p of [leader,member]){
@@ -188,20 +188,27 @@ try{
     await p.page.locator("#loading").waitFor({state:"hidden",timeout:60000});
   }
   await run(leader,()=>window.__wbParty.ownMaya());
-  const [secondHost]=await startHunt();
+  const [finalHost,finalMate]=await startHunt();
   for(let i=0;i<25&&boss.view().event.left>100;i++)
     boss.report({key:`anon:finish-${String(i).padStart(16,"0")}`,name:"外部",job:"wizard",run:`run-finish-${i}`,seq:1,points:Math.min(1000,boss.view().event.left-100)});
-  // The last-hit prize is personal even when the party's kill reward is shared.
-  await run(member,async()=>{const r=window.__wbParty.run();await r.flush();r.add(500);await r.flush();});
-  assert.equal(boss.view().event.lastHit?.name,member.name);
-  const victory="全服已擊敗蟻后！ 最後一擊: "+member.name+"，獲得[蟻后卡片]";
+  // Both see the victory. Only the winning member gets the card at settlement.
+  // Leave the member's winning points unsent until the host reaches 5:00.
+  await run(finalMate,async()=>{const r=window.__wbParty.run();await r.flush();r.add(500);});
+  await run(finalHost,()=>{const w=window.__wbParty.world();w.time+=window.__wbParty.run().left();});
+  const victory="全服已擊敗蟻后！ 最後一擊: "+finalMate.name+"，獲得[蟻后卡片]";
   for(const p of [leader,member]){
     await p.page.locator("#wb-hud .wb-feed").filter({hasText:victory}).waitFor({timeout:12000});
-    assert.equal(await run(p,()=>window.__wbParty.cards()),p===member?1:0);
+    assert.equal(await run(p,()=>window.__wbParty.cards()),0);
+    await p.page.waitForFunction(()=>{
+      const w=window.__wbParty.world();
+      return w.lootUntil>=0&&window.__wbParty.run()?.ended==="defeated"&&w.wbSafe;
+    },null,{timeout:10000});
   }
-  for(const p of [leader,member])await p.page.waitForFunction(()=>window.__wbParty.maya()?.hpFloor===0);
-  await run(secondHost,()=>{const m=window.__wbParty.maya();m.hp=0;window.__wbParty.world().killEnemy(m);});
-  for(const p of [leader,member])await p.page.waitForFunction(()=>window.__wbParty.world()?.state==="over"&&document.querySelector("#wb-result"),null,{timeout:35000});
+  for(const p of [leader,member]){
+    assert.equal(boss.view().event.lastHit?.name,finalMate.name);
+    await p.page.locator('#wb-result [data-reward="participation"]').waitFor({timeout:35000});
+    assert.equal(await p.page.locator('#wb-result [data-reward="last-hit"]').count(),p===finalMate?1:0);
+  }
   report.rewards=await Promise.all([leader,member].map(p=>run(p,()=>window.__wbParty.rewards())));
   for (const [i,p] of [leader,member].entries())
     report.rewards[i].gear=report.rewards[i].gear.filter(item=>!previousGear.get(p).has(item.uid));
@@ -212,7 +219,7 @@ try{
   assert.equal(owner.gear[0].tier,4);
   assert.equal(first.pet?.intimacy,250);
   assert.deepEqual(first.gear,[]);
-  for(const p of [leader,member])assert.equal(await run(p,()=>window.__wbParty.cards()),p===member?1:0);
+  for(const p of [leader,member])assert.equal(await run(p,()=>window.__wbParty.cards()),p===finalMate?1:0);
   // A reconnect to the south gate must reconstruct the same notice from state.
   await member.page.locator("#btn-restart").click();
   await member.page.locator("#town-wb-ticker").filter({hasText:victory}).waitFor({timeout:30000});

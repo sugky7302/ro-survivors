@@ -32,11 +32,11 @@ export const MAYA_PET = Object.freeze({
   },
   worldHint(text) {
     return text(
-      "Caza mundial: tras la victoria global, derrota a tu Maya para recibir su huevo. Si ya tienes a Maya, recibirás una pieza de equipo de nivel 4.",
-      "World hunt: once the shared HP reaches zero, defeat your Maya for her pet egg. If you already own Maya, you get one piece of tier 4 gear.",
-      "世界王參與獎：全服血量歸零後，打倒場上的蟻后可獲得蟻后寵物蛋。已持有蟻后者改得一件第 4 階裝備。",
-      "Caçada mundial: após a vitória global, derrote a sua Maya para receber o ovo dela. Se já tiver Maya, receberá um equipamento de nível 4.",
-      "ワールドボス参加報酬：全体HPがゼロになった後、自分のマヤーを倒すとペットの卵を獲得。すでに所持している場合は代わりにティア4の装備を1個獲得。"
+      "La victoria global otorga el huevo de Maya al final de la partida. Si ya tienes a Maya, recibirás una pieza de equipo de nivel 4.",
+      "World hunt: when the shared HP reaches zero, Maya falls and you earn her pet egg at settlement. If you already own Maya, you get one piece of tier 4 gear.",
+      "世界王參與獎：全服血量歸零時，蟻后會自動倒下，結算時獲得蟻后寵物蛋。已持有蟻后者改得一件第 4 階裝備。",
+      "A vitória global concede o ovo de Maya ao final da partida. Se já tiver Maya, receberá um equipamento de nível 4.",
+      "ワールドボス参加報酬：全体HPがゼロになるとマヤーが倒れ、リザルトでペットの卵を獲得。すでに所持している場合は代わりにティア4の装備を1個獲得。"
     );
   },
   hint(text) {
@@ -129,7 +129,6 @@ export const ANT_NEST_WORLD_LAYOUT = Object.freeze({
 // before); Crown comes from other royal MVPs. Tiara keeps its fixed bonuses; Crown
 // (★ INT and Haste) and Safety Ring (★ Armor and damage taken) grow with the tier.
 // This table is also used for the personal kill prize. The card is last-hit only.
-export const MAYA_PRIZE_SOURCE = "maya_participation";
 export const MAYA_WORLD_LOOT = Object.freeze([
   Object.freeze({ id: 2234, weight: 4 }), // Tiara
   Object.freeze({ id: 2235, weight: 3 }), // Crown

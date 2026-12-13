@@ -38,7 +38,7 @@ export const WORLD_BOSS_NOTICE_MINUTES = 15;
 // After an event ends the south gate shows how it ended for this long.
 export const WORLD_BOSS_RESULT_MINUTES = 15;
 export const WORLD_BOSS_NOTICES = Object.freeze(["phase", "low", "defeated", "escaped"]);
-// One server-side draw for the winning report. The separate local kill roll
+// One server-side draw for the winning report. The separate participation roll
 // has different weights and can never award the card.
 export const MAYA_CARD = 4146;
 export const MAYA_LAST_HIT_GEAR = Object.freeze([2234, 2235, 2615]);

@@ -554,7 +554,7 @@ test("only the winning batch can recover the same reward after a lost response a
     const opts = { now: () => NOON + 60000, firstPool: 100, file, random: () => { draws++; return .6; } };
     let boss = createWorldBoss(opts);
     const view = boss.view(KEY), eventId = view.event.id;
-    const prizes = [], notices = [];
+    const notices = [];
     boss.subscribe((type, data) => { if (data.type === "defeated") notices.push(data); });
     const fetchImpl = async (_, {body}) => {
       const request = validWorldBossRequest(JSON.parse(body));
@@ -567,7 +567,6 @@ test("only the winning batch can recover the same reward after a lost response a
       return { ok:true, json:async () => ({...boss.view(KEY),report:result}) };
     };
     const run = createWorldBossRun({endpoint:"local",pid:PID,name:"小明",job:"knight",view,fetchImpl});
-    run.onLastHit = (event, reward) => prizes.push([event, reward]);
     run.add(500);
     await run.flush();
     assert.equal(run.failures, 1);
@@ -579,11 +578,14 @@ test("only the winning batch can recover the same reward after a lost response a
       const other = boss.report(report(pid,runId,seq,500,"小明"));
       assert.equal(other.lastHitReward, undefined);
     }
-    await run.flush();
+    const settled = run.settle();
+    assert.equal(run.settle(), settled);
+    await settled;
     await run.flush();
     assert.equal(draws, 1);
-    assert.deepEqual(prizes, [[eventId,2235]]);
-    assert.match(worldBossResultHtml(run, (es,en,zh)=>zh), /最後一擊獎勵 \[王冠\]/);
+    assert.equal(run.eventId,eventId);
+    assert.equal(run.lastHitReward,2235);
+    assert.match(worldBossResultHtml(run, (es,en,zh)=>zh), /最後一擊獎勵.*王冠/);
   } finally { rmSync(folder, { recursive:true, force:true }); }
 });
 
@@ -592,4 +594,27 @@ test("stale hunt points cannot win a later event", () => {
   const eventId = boss.view(null,NOON).event.id;
   assert.equal(boss.report({...report(PID,"run-stale",1,500),eventId},NOON+36e5).reason,"closed");
   assert.equal(boss.view(null,NOON+36e5).event.players,0);
+});
+
+test("settlement drains a failed in-flight batch before sending any remaining damage", async () => {
+  const boss = createWorldBoss({now:()=>NOON+60000,firstPool:100,random:()=>0});
+  const sent = [];
+  const run = createWorldBossRun({ endpoint:"local",pid:PID,name:"甲",job:"knight",view:boss.view(KEY),
+    fetchImpl:async (_, {body})=>{
+      const request=validWorldBossRequest(JSON.parse(body));
+      sent.push(request.seq);
+      if(sent.length===1)throw Error("offline");
+      const result=boss.report({...request,key:KEY});
+      return {ok:true,json:async()=>({...boss.view(KEY),report:result})};
+    }});
+  run.add(10);
+  run.flush();
+  run.add(500);
+  await run.settle();
+  assert.deepEqual(sent,[1,1,2]);
+  assert.equal(run.lastHitReward,4146);
+  assert.equal(run.over(),"defeated");
+  assert.equal(run.finished,true);
+  await run.settle();
+  assert.deepEqual(sent,[1,1,2]);
 });

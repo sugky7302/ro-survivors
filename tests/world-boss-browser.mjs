@@ -2,8 +2,8 @@
 // world boss is always open: the special dungeon shows the shared pool, a world
 // run reports hunt points, the queen burrows instead of dying, her phases follow
 // the shared pool. A run ends five minutes after she arrives, with her burrowing
-// away and a result screen; she also leaves when the event runs out; she becomes
-// mortal once everyone has beaten her; and the others' happenings show in battle.
+// away and a result screen; she also leaves when the event runs out; she dies
+// as soon as everyone has beaten her; and the others' happenings show in battle.
 // node tests/world-boss-browser.mjs
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
@@ -49,6 +49,7 @@ window.__wbTest={st,io,OI,II,_e,An,Xe,Bc,Pt,Ca,jt,Zt,dg,Lh,ig,vb,yg,
   view=await askWorldBoss(endpoint,{kind:'anon',id:pid,name:c.name,job});armWorldBossRun(createWorldBossRun({endpoint,pid,name:c.name,job,view}));},
  async battle(c){await Zi(c,undefined,{...An,bank:1},'ant_nest');const w=W;await w.world3d.whenReady();w.god=true;
   const [x,y]=w.walk.nearestWalkable(w.player.x+120,w.player.y+120);const maya=w.spawnBoss('maya',x,y);
+  w.nextBoss=w.script.bosses.length;
   for(let i=0;i<2;i++){w.state='playing';w.tick(.05);}return {w,maya};},
  async waitOver(w){for(let i=0;i<200&&w.state!=='over';i++){for(let j=0;j<5&&w.state!=='over';j++)w.tick(.05);await new Promise(r=>setTimeout(r,20));}
   for(let i=0;i<100&&!document.querySelector('#wb-result')?.textContent.includes('#');i++)await new Promise(r=>setTimeout(r,50));}
@@ -227,6 +228,8 @@ try {
     const clock = { left: run.left(), total: run.left() + w.time - maya.bornAt, mvp: w.mvpUntil - w.time };
     w.time += run.left() - .2;
     t.play(w, 10);
+    await run.finishing;
+    t.play(w, 3);
     const leaving = { hidden: maya.hiddenUntil > w.time, gone: maya.view.alpha < 1 };
     await t.waitOver(w);
     Object.assign(leaving, { removed: maya.removed, dead: maya.dead, meteors: !!w.meteorsOn });
@@ -289,31 +292,32 @@ try {
   async function finishMaya() {
     return page.evaluate(async () => {
       const t = window.__wbTest, { w, maya } = window.__wbDefeat;
-      for (let i = 0; i < 100 && maya.hpFloor; i++) { await new Promise(r => setTimeout(r, 50)); t.run(w, 41); }
-      const floor = maya.hpFloor, hud = document.querySelector("#wb-hud").textContent;
+      const run = t.wbRun();
+      await run.flush();
+      t.play(w, 2);
+      const hud = document.querySelector("#wb-hud").textContent;
       const feed = [...document.querySelectorAll("#wb-hud .wb-feed li")].map(li => li.textContent);
-      if (w.runEggs.length || w.runLoot.length || w.pickups.some(p => ["egg","loot"].includes(p.kind)))
-        throw Error("The shared defeat alone gave a reward");
-      // The fixture spawns Maya before her scheduled arrival.
-      w.nextBoss = w.script.bosses.length;
-      maya.hp = 0;
-      w.killEnemy(maya);
-      w.killEnemy(maya);
-      const drops = w.pickups.filter(p => ["egg","loot"].includes(p.kind)).map(p => [p.kind,p.ref]);
-      t.run(w, 40);
-      const eggs = w.runEggs.slice(), gear = w.runLoot.slice();
+      if (!maya.dead || !run.victoryShown || run.ended !== "defeated" || Math.abs(w.closeAt-w.time-15)>.15)
+        throw Error("No automatic victory: "+JSON.stringify({dead:maya.dead,ended:run.ended,left:w.closeAt-w.time}));
+      const drops = w.pickups.filter(p => ["egg","loot","card"].includes(p.kind)).map(p => p.kind);
+      if (w.runEggs.length || w.runLoot.length || w.runCards.length) throw Error("Premature reward");
       const previous = new Set(t.Pt().inventory.map(item => item.uid));
-      w.events.onGameOver(true);
+      w.time = w.closeAt-.01;
+      t.play(w, 2);
+      await run.finishing;
+      const eggs = w.runEggs.slice(), gear = w.runLoot.slice();
+      if (!document.querySelector('#wb-result [data-reward="participation"]') || document.querySelector('#wb-result [data-reward="last-hit"]'))
+        throw Error("Wrong participation breakdown");
       const pet = t.Bc().pets.maya, saved = t.st("wb-test").inventory.filter(item => item.src === "maya" && !previous.has(item.uid));
       t.close();
-      return { floor, hud, feed, removed: !document.querySelector("#wb-hud"), drops, eggs, gear, pet, saved };
+      return { floor:maya.hpFloor, hud, feed, removed: !document.querySelector("#wb-hud"), drops, eggs, gear, pet, saved };
     });
   }
   const end = await finishMaya();
   if (end.floor !== 0 || !end.hud.includes("全服已擊敗蟻后") || !end.removed || !end.feed.some(line => line.includes("最後一擊")))
     throw Error("Defeat did not reach the battle: " + JSON.stringify(end));
   console.log("End:", JSON.stringify(end));
-  assert.deepEqual(end.drops, [["egg", 9149]]);
+  assert.deepEqual(end.drops, []);
   assert.deepEqual(end.eggs, [9149]);
   assert.equal(end.pet.intimacy, 250);
   assert.deepEqual(end.gear, []);
@@ -332,7 +336,7 @@ try {
   assert.deepEqual(owned.pet, end.pet);
   assert.equal(owned.gear.length, 1);
   const [reward] = owned.gear;
-  assert.deepEqual(owned.drops, [["loot", reward.id]]);
+  assert.deepEqual(owned.drops, []);
   assert.ok([2234, 2235, 2615].includes(reward.id));
   assert.equal(owned.saved.length, 1);
   assert.equal(owned.saved[0].itemId, reward.id);
@@ -353,8 +357,8 @@ try {
   });
   assert.equal(replayed, false);
 
-  // Winning the shared pool grants the last-hit item immediately, even if
-  // the local Maya lives. A player with the same name elsewhere gets nothing.
+  // No personal prize from another player's announcement. The real winner
+  // receives both items once, through the normal battle save.
   const beforePrize = await page.evaluate(() => window.__wbTest.Pt().cards[4146] ?? 0);
   assert.equal(beforePrize, 0, "other players' victory notices must not grant a card");
   for (const [roll, id, title] of [[.05, 4146, "蟻后卡片"], [.5, 2235, "王冠"]]) {
@@ -371,25 +375,72 @@ try {
       await r.flush();
       const count = () => item === 4146 ? t.Pt().cards[item] ?? 0 : t.Pt().inventory.filter(i => i.itemId === item).length;
       const before = count();
-      r.add(100); await r.flush();
+      r.add(100);
+      if(item===4146){
+        // Final points make the kill at the exact five-minute boundary.
+        w.time+=r.left();
+        t.play(w,1);
+        await r.finishing;
+      }else{
+        // A queen already underground must die without a second burrow.
+        maya.hiddenUntil=w.time+2;maya.view.alpha=0;
+        await r.flush();
+      }
+      t.play(w,2);
       const feed = document.querySelector("#wb-hud .wb-feed").textContent;
-      if (r.lastHitReward !== item || !r.lastHitSaved || maya.dead || count() !== before + 1) throw Error("Wrong winner: " + JSON.stringify({feed, item, actual:r.lastHitReward,saved:r.lastHitSaved,before,now:count()}));
-      r.onLastHit(r.eventId, item);
-      await r.flush();
-      if (w.runCards.includes(4146) || t.dg.maya || w.pickups.some(p => p.kind === "card")) throw Error("Card on ordinary loot path");
-      w.events.onGameOver(false);
-      const result = document.querySelector("#wb-result").textContent;
-      t.close();
-      return {feed, result, delta:count()-before};
+      if (r.lastHitReward !== item || !maya.dead || !r.victoryShown || count() !== before || !w.wbSafe)
+        throw Error("Wrong victory: " + JSON.stringify({feed,item,actual:r.lastHitReward,dead:maya.dead,ended:r.ended}));
+      if(w.closeAt-w.time<14.8||w.closeAt-w.time>15)throw Error("Lost victory time");
+      if (w.runCards.includes(4146) || t.dg.maya || w.pickups.some(p => ["card","loot","egg"].includes(p.kind))) throw Error("Manual prize");
+      w.god=false;const hp=w.hp;w.hurtPlayer(1000,undefined,true);
+      if(w.hp!==hp)throw Error("Damaged in victory countdown");
+      w.time=w.closeAt-.01;
+      t.play(w,2);
+      w.events.onGameOver(true);
+      await r.finishing;
+      const result = document.querySelector("#wb-result");
+      const prizes = [...result.querySelectorAll(".wb-reward")].map(n=>[n.dataset.reward,n.querySelector("strong").textContent]);
+      return {feed,prizes,delta:count()-before,bonus:r.participation,card:!!result.querySelector(".wb-card-prize")};
     }, id);
-    assert.equal(prize.delta, 1);
+    assert.equal(prize.delta, id===prize.bonus?2:1);
     assert.ok(prize.feed.includes(`全服已擊敗蟻后！ 最後一擊: 世界王測試，獲得[${title}]`));
-    assert.ok(prize.result.includes(`最後一擊獎勵 [${title}]`));
+    assert.deepEqual(prize.prizes[0],["last-hit",title]);
+    assert.equal(prize.prizes[1][0],"participation");
+    assert.equal(prize.prizes.length,2);
+    assert.equal(prize.card,id===4146);
+    if(prize.card)await page.locator("#wb-result").screenshot({path:fileURLToPath(new URL("maya-rewards.png",results)),animations:"disabled",timeout:6000});
+    await page.evaluate(()=>window.__wbTest.close());
     console.log("Last hit:", prize.feed);
   }
   function reportForPool(i,points) {
     return {key:"anon:test-finish-"+String(i).padStart(8,"0"),name:"世界王測試",job:"knight",run:"fill-run-"+i,seq:1,points};
   }
+
+  // A player can fall between sending the final hit and receiving its
+  // receipt. Save once after that reply, even with a repeated game-over.
+  rewardRoll = .98;
+  shift = boss.view().event.endsAt - Date.now() + 1000;
+  for (let i = 0; boss.view().event.left > 5 && i < 250; i++)
+    boss.report(reportForPool(i, Math.min(1000, boss.view().event.left - 5)));
+  const late = await page.evaluate(async () => {
+    const t = window.__wbTest, c = t.st("wb-test");
+    await t.armWorld(c);
+    const { w } = await t.battle(c), r = t.wbRun();
+    await r.flush();
+    const count = () => t.Pt().inventory.filter(i => i.src === "maya").length;
+    const before = count();
+    r.add(100);
+    const sending = r.flush();
+    w.events.onGameOver(false);
+    w.events.onGameOver(false);
+    if (before !== count() || r.finished) throw Error("Settled while the winning batch was in flight");
+    await sending;
+    await r.finishing;
+    const result = {item:r.lastHitReward, count:count()-before, rows:document.querySelectorAll("#wb-result .wb-reward").length};
+    t.close();
+    return result;
+  });
+  assert.deepEqual(late, {item:2615,count:2,rows:2});
 
   const card = await page.evaluate(async () => {
     const t=window.__wbTest, c=t.st("wb-test"), img=new Image();
