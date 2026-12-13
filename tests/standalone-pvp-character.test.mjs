@@ -40,7 +40,7 @@ test('character snapshots retain equipment, talents, pets and perks without muta
 
 for(const teamSize of [1,2])test(`character ${teamSize}v${teamSize} rooms validate capabilities and preserve their rule through the match`,async t=>{
  const f=await fixture(t,{teamSize});assert.equal(f.owner.room.pvpRules,'character');assert.equal(f.room.pvpRules,'character');
- const health=await(await fetch(f.base+'/health')).json();assert.deepEqual(health.pvpRules,['fair','character']);
+ const health=await(await fetch(f.base+'/health')).json();assert.deepEqual(health.pvpRules,['fair','character','duel']);
  const old=caps.filter(c=>c!=='pvp-character-v1');
  assert.equal((await f.request('/rooms',{mode:'pvp',pvpRules:'character',teamSize,capabilities:old,profile:profile('舊版建立')})).error,'upgrade_required');
  assert.equal((await f.request(`/rooms/${f.owner.code}/join`,{capabilities:old,profile:profile('舊版加入')})).error,'upgrade_required');

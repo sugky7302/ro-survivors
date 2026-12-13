@@ -1,3 +1,4 @@
+import {DUEL_CAPABILITY} from "./standalone-duel-protocol.js";
 import {PVP_RULES_VERSION,PVP_CAPABILITY,PVP_TRIP,currentPvpRoom} from "./standalone-pvp-protocol.js";
 import {PARTY_VERSION, PARTY_DEFAULT_TRIP, partyText, validRoomCode, validatePartyProfile} from "./standalone-party-protocol.js";
 
@@ -100,11 +101,11 @@ export async function openParty({serverUrl,profile,code=null,trip=PARTY_DEFAULT_
       const health=await fetchImpl(new URL("health",base),{credentials:"omit",signal:requestSignal??AbortSignal.timeout(10000)});
       const available=health.ok?await health.json():{};
       if(quick&&available.quickPvp!==true)throw Error("quick_unsupported");
-      if(pvpRules==="character"&&!available.pvpRules?.includes("character"))throw Error("pvp_unsupported");
+      if(["character","duel"].includes(pvpRules)&&!available.pvpRules?.includes(pvpRules))throw Error("pvp_unsupported");
       if(available.pvpRulesVersion!==PVP_RULES_VERSION||available.pvpStage!==PVP_TRIP.stage)throw Error("pvp_upgrade_required");
     }
     const response=await fetchImpl(new URL(normalized?`rooms/${normalized}/join`:quick?"pvp/quick":"rooms",base),{
-      method:"POST",credentials:"omit",headers:{"content-type":"application/json"},body:JSON.stringify({v:PARTY_VERSION,capabilities:[PVP_CAPABILITY,"pvp","pvp-build-v1","pvp-preparation-v1","pvp-1v1-v1","pvp-character-v1","pvp-quick-v1"],profile:own,...normalized?{}:{trip,mode,...mode==="pvp"?{teamSize,pvpRules,...quick?{requestId}:{}}:{}}}),signal:requestSignal??AbortSignal.timeout(15000),
+      method:"POST",credentials:"omit",headers:{"content-type":"application/json"},body:JSON.stringify({v:PARTY_VERSION,capabilities:[DUEL_CAPABILITY,PVP_CAPABILITY,"pvp","pvp-build-v1","pvp-preparation-v1","pvp-1v1-v1","pvp-character-v1","pvp-quick-v1"],profile:own,...normalized?{}:{trip,mode,...mode==="pvp"?{teamSize,pvpRules,...quick?{requestId}:{}}:{}}}),signal:requestSignal??AbortSignal.timeout(15000),
     });
     credentials=await response.json();
     if(!response.ok)throw Error(credentials.error ?? "bad_request");
@@ -196,7 +197,7 @@ export async function openParty({serverUrl,profile,code=null,trip=PARTY_DEFAULT_
         break;
       case "pvp": pvpState=message.d;pvpHandler?.(message);break;
       case "pvpPrepareAck": preparations.get(message.id)?.settle(message.ok);break;
-      case "pvpWave": case "pvpKillsAck": if(pvpHandler)pvpHandler(message);else pvpQueue.push(message);break;
+      case "duelHealAck": case "duelCast": case "duelFrame": case "duelImpact": case "pvpWave": case "pvpKillsAck": if(pvpHandler)pvpHandler(message);else pvpQueue.push(message);break;
       case "loot": if(runJoined)callbacks?.loot?.(message.d);break;
       case "chat": if(callbacks)callbacks.chat(message);else onChat(message);break;
       case "error": if(message.error==="upgrade_required")fatal(message.error);else onError(message.error);break;
@@ -208,7 +209,7 @@ export async function openParty({serverUrl,profile,code=null,trip=PARTY_DEFAULT_
     clearTimeout(timer);welcomed=false;runJoined=false;pingSentAt=0;status("connecting");
     const ws=new WebSocketImpl(socketURL.href);socket=ws;
     timeout=setTimeout(()=>{if(!welcomed&&socket===ws)ws.close();},10000);
-    ws.addEventListener("open",()=>{if(socket===ws)raw({t:"hello",v:PARTY_VERSION,code:credentials.code,mid:credentials.mid,token:credentials.token,capabilities:[PVP_CAPABILITY,"pvp-character-v1","pvp-quick-v1"]});});
+    ws.addEventListener("open",()=>{if(socket===ws)raw({t:"hello",v:PARTY_VERSION,code:credentials.code,mid:credentials.mid,token:credentials.token,capabilities:[DUEL_CAPABILITY,PVP_CAPABILITY,"pvp-character-v1","pvp-quick-v1"]});});
     ws.addEventListener("message",event=>{if(socket!==ws)return;let value;try{value=JSON.parse(event.data);}catch{return;}receive(value);});
     ws.addEventListener("error",()=>{});
     ws.addEventListener("close",event=>{
