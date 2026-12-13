@@ -112,9 +112,8 @@ export const ANT_NEST_WORLD_LAYOUT = Object.freeze({
 });
 
 // World boss loot, when the queen burrows (practice and her other kills keep no
-// gear table). Every burrow drops a chest for the run. The first burrow of an
-// event (per player, see worldBossFirstLoot) always drops one item from this
-// table, by weight; every later burrow drops one with WORLD_BOSS_BURROW_LOOT_CHANCE.
+// gear table). Every burrow drops a chest for the run, and one item from this
+// table, by weight, with WORLD_BOSS_BURROW_LOOT_CHANCE. There is no sure drop.
 // Tiara and Safety Ring are the queen's original drops (no monster dropped either
 // before); Crown comes from other royal MVPs. Tiara keeps its fixed bonuses; Crown
 // (★ INT and Haste) and Safety Ring (★ Armor and damage taken) grow with the tier.
@@ -131,8 +130,8 @@ export const WORLD_BOSS_BURROW_LOOT_CHANCE = .1;
 export const MAYA_WORLD_LOOT_TIER = 4;
 export const MAYA_WORLD_LOOT_LEVEL = 60;
 
-// The item one burrow drops, or null: chance is 1 for the first burrow of an event.
-export function mayaBurrowItem(chance, random = Math.random) {
+// The item one burrow drops, or null.
+export function mayaBurrowItem(chance = WORLD_BOSS_BURROW_LOOT_CHANCE, random = Math.random) {
   if (!(random() < chance)) return null;
   const total = MAYA_WORLD_LOOT.reduce((sum, item) => sum + item.weight, 0);
   let roll = random() * total;
