@@ -22,13 +22,15 @@ function ownSkillIds(job: JobDef): readonly string[] {
   return [...new Set(getJobTalents(job.id).flatMap(({ learn }) => learn ? [learn] : []))];
 }
 
+const WikiJobKey = { ...JobId, Dancer: 'dancer' } as const;
+
 /** 百科用女性詩人別名區分頁籤，沿用原職業 ID。 */
-type WikiJobKey = JobId | 'dancer';
+type WikiJobKey = (typeof WikiJobKey)[keyof typeof WikiJobKey];
 
 /** 整理職業圖示、名稱和說明，供百科頁籤共用。 */
 function jobCard(job: JobDef, gender: 'm' | 'f' = 'm') {
   const name = jobTranslationKey(job, gender === 'f' && job.femaleNameKey ? 'femaleName' : 'name');
-  const key: WikiJobKey = gender === 'f' ? 'dancer' : job.id;
+  const key: WikiJobKey = gender === 'f' ? WikiJobKey.Dancer : job.id;
   const icon = job.rank === 2 ? 'job_' + key : getSkill(job.start)?.icon;
   const desc = gender === 'f'
     ? 'wiki.guide.forFemaleCharactersWhipDancesThatEmpowerYouAn'

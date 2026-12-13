@@ -4,7 +4,6 @@ export {
   applyCosmeticAppearance, cosmeticDefinition, festivalCosmeticIds, grantCosmetics, nextTowerCosmetic,
   unlockKillCosmetics, unlockLootCosmetics,
   wearCosmetic, wornCosmetics,
-} from './model/cosmetics';
-export type { TowerDyeReward, CosmeticAppearance, CosmeticCollection, CosmeticDefinition, CosmeticSlot, WornCosmetics } from './model/cosmetics';
-export {
-  parseCosmeticCollection } from './model/read-collection';
+} from '@game/inventory';
+export type { TowerDyeReward, CosmeticAppearance, CosmeticCollection, CosmeticDefinition, CosmeticSlot, WornCosmetics } from '@game/inventory';
+export { parseCosmeticCollection } from '@game/inventory';

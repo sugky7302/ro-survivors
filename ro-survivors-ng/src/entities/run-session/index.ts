@@ -1,14 +1,14 @@
-export { RunReturnHub, resolveRunReturnHub } from './model/run-return-hub';
-export type { RunCheatState } from './model/run-snapshot';
+export { RunReturnHub, resolveRunReturnHub } from '@game';
+export type { RunSnapshotV1, RunItemSnapshot, RunWeaponSnapshot, RunPlayerStatusSnapshot, RunCheatState } from '@game';
 export {
   BOSS_TREE_RULES, RUN_SNAPSHOT_PREFIX, bossSnapshotCompatibility, canCaptureRun, captureRunSnapshot, decodeRunSnapshot, discardedRunResult, encodeRunSnapshot,
   festivalBallForDefeat, festivalBallsFromSnapshot, inspectRunSnapshot, isRunSnapshotV1, isRunStage, restoreRunSnapshot,
   runSnapshotKey,
-} from './model/run-snapshot';
+} from '@game';
+export { RunSnapshotReadState } from '@game';
 export type {
-  RestoredRunSnapshot, RunSnapshotInspection, RunSnapshotReadState, RunCaptureConditions, RunCaptureHand, RunItemSnapshot, RunPlayerStatusSnapshot, RunSnapshotCapture, RunSnapshotV1,
-  RunWeaponSnapshot,
-} from './model/run-snapshot';
-export { RUN_SNAPSHOT_STAGES } from './model/run-snapshot';
-export type { RunStageId } from './model/snapshot-stages.schema';
-export { incomingDamageSnapshotSchema, type IncomingDamageSnapshot, type IncomingDamageSource } from './model/incoming-damage';
+  RestoredRunSnapshot, RunSnapshotInspection, RunCaptureConditions, RunCaptureHand, RunSnapshotCapture,
+} from '@game';
+export { RUN_SNAPSHOT_STAGES } from '@game';
+export type { RunStageId } from '@game';
+export { incomingDamageSnapshotSchema, type IncomingDamageSnapshot, type IncomingDamageSource } from '@game';

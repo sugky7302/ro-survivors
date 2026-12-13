@@ -1,1 +1,1 @@
-export { BattlePage } from './ui/battle.page';
+export { BattlePage } from '@web/pages/battle';

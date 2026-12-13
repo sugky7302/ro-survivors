@@ -1,0 +1,164 @@
+{
+  "$schema": "./forge-qualities.schema.json",
+  "$source": "方案 C 第 2 節。沿用 ea693a5b 的 FORGE_QUALITIES 數值與存檔位置。",
+  "FORGE_QUALITIES": {
+    "0": {
+      "key": "common",
+      "fixed": 1,
+      "random": 1,
+      "tiers": [
+        1,
+        1
+      ],
+      "cardSockets": [
+        0,
+        0
+      ],
+      "jewelSockets": 0,
+      "runeSockets": 0,
+      "kinds": [
+        "base"
+      ],
+      "specialLimit": 0,
+      "baseMultiplier": 1,
+      "score": 3
+    },
+    "1": {
+      "key": "uncommon",
+      "fixed": 1,
+      "random": 2,
+      "tiers": [
+        1,
+        1
+      ],
+      "cardSockets": [
+        1,
+        1
+      ],
+      "jewelSockets": 0,
+      "runeSockets": 0,
+      "kinds": [
+        "base"
+      ],
+      "specialLimit": 0,
+      "baseMultiplier": 1.04,
+      "score": 4
+    },
+    "2": {
+      "key": "rare",
+      "fixed": 2,
+      "random": 2,
+      "tiers": [
+        1,
+        2
+      ],
+      "cardSockets": [
+        2,
+        1
+      ],
+      "jewelSockets": 1,
+      "runeSockets": 0,
+      "kinds": [
+        "base",
+        "skill"
+      ],
+      "specialLimit": 1,
+      "baseMultiplier": 1.08,
+      "score": 5
+    },
+    "3": {
+      "key": "epic",
+      "fixed": 2,
+      "random": 3,
+      "tiers": [
+        1,
+        2
+      ],
+      "cardSockets": [
+        3,
+        1
+      ],
+      "jewelSockets": 1,
+      "runeSockets": 2,
+      "kinds": [
+        "base",
+        "skill",
+        "element"
+      ],
+      "specialLimit": 1,
+      "baseMultiplier": 1.12,
+      "score": 6
+    },
+    "4": {
+      "key": "legendary",
+      "fixed": 2,
+      "random": 4,
+      "tiers": [
+        2,
+        3
+      ],
+      "cardSockets": [
+        4,
+        2
+      ],
+      "jewelSockets": 1,
+      "runeSockets": 3,
+      "kinds": [
+        "base",
+        "skill",
+        "element",
+        "shape"
+      ],
+      "specialLimit": 2,
+      "baseMultiplier": 1.16,
+      "score": 7
+    },
+    "5": {
+      "key": "artifact",
+      "fixed": 3,
+      "random": 4,
+      "tiers": [
+        2,
+        3
+      ],
+      "cardSockets": [
+        4,
+        2
+      ],
+      "jewelSockets": 2,
+      "runeSockets": 4,
+      "kinds": [
+        "base",
+        "skill",
+        "element",
+        "shape",
+        "summon",
+        "healing"
+      ],
+      "specialLimit": 2,
+      "baseMultiplier": 1.2,
+      "score": 8
+    },
+    "-1": {
+      "key": "poor",
+      "fixed": 1,
+      "random": 0,
+      "tiers": [
+        1,
+        1
+      ],
+      "cardSockets": [
+        0,
+        0
+      ],
+      "jewelSockets": 0,
+      "runeSockets": 0,
+      "kinds": [
+        "base"
+      ],
+      "specialLimit": 0,
+      "baseMultiplier": 0.92,
+      "score": 2
+    }
+  }
+}

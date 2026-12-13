@@ -1,0 +1,24 @@
+{
+  "$schema": "./pet-training-settings.schema.json",
+  "$source": "帳號寵物訓練的既有費用、拾取參數與專屬技能冷卻。",
+  "settings": {
+    "costs": {
+      "gather": [300],
+      "leash": [180, 320, 500],
+      "paws": [200, 350, 550],
+      "crystal": [450],
+      "gold": [450],
+      "instinct": [350]
+    },
+    "signatureCosts": [250, 500],
+    "cooldownReductionSec": 2,
+    "pickup": {
+      "searchRadius": 250,
+      "speed": 260,
+      "radiusGrowth": 0.2,
+      "speedGrowth": 0.2,
+      "restMs": 2000,
+      "restReductionMs": 200
+    }
+  }
+}

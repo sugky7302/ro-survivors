@@ -1,4 +1,4 @@
-export { planDummySlots, type TrainingPoint } from './model/dummy-slots';
+export { planDummySlots, type TrainingPoint } from './model/training-tools';
 export {
   DEFAULT_DUMMY_SETUP, MAX_TRAINING_DUMMIES, MAX_TRAINING_VALUE, validateTrainingIntent,
   type DummySetup, type TrainingDummyView, type TrainingErrorKey, type TrainingIntent, type TrainingIntentValidation,

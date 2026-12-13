@@ -1,4 +1,4 @@
 export {
   TalentTreeBoardComponent,
-  type TalentBoardMode,
+  TalentBoardMode,
 } from './ui/talent-tree-board.component';

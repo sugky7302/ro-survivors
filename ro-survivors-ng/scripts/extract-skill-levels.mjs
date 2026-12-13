@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 由原作 bundle 產生 src/entities/skill/data/skill-levels.data.json。
+// 由原作 bundle 產生 src/game/skills/data/skill-levels.data.json。
 // 用法：node scripts/extract-skill-levels.mjs <soul_linker-*.js> <輸出檔>
 // 在 node 中載入原作模組（瀏覽器 API 以最小的 stub 取代、網路一律拒絕），
 // 對每個技能呼叫 create()，設定 level = 1..maxLevel，讀取 cfg 的數值與 cooldown()/pulseRoom()。

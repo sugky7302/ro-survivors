@@ -1,0 +1,655 @@
+{
+  "node": "v26.13.0",
+  "cpu": "Apple M1 Pro",
+  "scenarios": [
+    {
+      "name": "baseline",
+      "mode": {
+        "stageId": "mvp_arena",
+        "seed": 40702,
+        "ticks": 4200
+      },
+      "runs": [
+        {
+          "trial": 1,
+          "eventSha256": "e8c68d8281d2420c36a8f713aa8043d2f1a0c32aa918fb300f46c75af5c4daa2",
+          "snapshotSha256": "6aba3b4ae5efbf968b51e642f4a4cb38850c9c0c0875ed437c1dbc3d169d02a5",
+          "eventTypes": {
+            "monster_spawn": 354,
+            "skill_cast": 73,
+            "sfx": 1116,
+            "damage": 751,
+            "monster_die": 313,
+            "fx": 253,
+            "pickup": 350,
+            "level_up": 21,
+            "shake": 83,
+            "combo_tier": 14,
+            "heal": 7,
+            "player_avoid": 14,
+            "boss_announce": 42,
+            "boss_cast": 115,
+            "boss_festival_projectile": 14,
+            "announce": 6,
+            "boss_area_fx": 262,
+            "boss_ember": 6,
+            "boss_enrage": 3
+          },
+          "phase": "running",
+          "elapsedMs": 69967,
+          "peaks": {
+            "monsters": 75,
+            "projectiles": 3,
+            "pickups": 185
+          },
+          "criticalHits": 30,
+          "concurrentTicks": 1,
+          "stepMs": {
+            "p50": 0.09441699999979392,
+            "p95": 0.32500000000027285,
+            "p99": 0.5557499999999891
+          },
+          "wallMs": 836.8135000000002,
+          "allocatedBytes": 845251512,
+          "bytesPerWallSecond": 1010083503.6719649,
+          "bytesPerGameSecond": 12080716.795060528,
+          "gcMs": 10.162581998854876,
+          "gc": [
+            {
+              "kind": 1,
+              "durationMs": 0.5394170004874468
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.3417909983545542
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.4067499991506338
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.28029200062155724
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.23633299954235554
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.25699999928474426
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.2367909997701645
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.39791700057685375
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.25304200127720833
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.2532500009983778
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.2952500004321337
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.23799999989569187
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.25816600024700165
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.24570799991488457
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.3370420001447201
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.36820799857378006
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.3582920003682375
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.34479100070893764
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.28637499921023846
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.36187499947845936
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.34649999998509884
+            },
+            {
+              "kind": 1,
+              "durationMs": 2.6368749998509884
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.2632079999893904
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.6197089999914169
+            }
+          ]
+        },
+        {
+          "trial": 2,
+          "eventSha256": "e8c68d8281d2420c36a8f713aa8043d2f1a0c32aa918fb300f46c75af5c4daa2",
+          "snapshotSha256": "6aba3b4ae5efbf968b51e642f4a4cb38850c9c0c0875ed437c1dbc3d169d02a5",
+          "eventTypes": {
+            "monster_spawn": 354,
+            "skill_cast": 73,
+            "sfx": 1116,
+            "damage": 751,
+            "monster_die": 313,
+            "fx": 253,
+            "pickup": 350,
+            "level_up": 21,
+            "shake": 83,
+            "combo_tier": 14,
+            "heal": 7,
+            "player_avoid": 14,
+            "boss_announce": 42,
+            "boss_cast": 115,
+            "boss_festival_projectile": 14,
+            "announce": 6,
+            "boss_area_fx": 262,
+            "boss_ember": 6,
+            "boss_enrage": 3
+          },
+          "phase": "running",
+          "elapsedMs": 69967,
+          "peaks": {
+            "monsters": 75,
+            "projectiles": 3,
+            "pickups": 185
+          },
+          "criticalHits": 30,
+          "concurrentTicks": 1,
+          "stepMs": {
+            "p50": 0.09254200000032142,
+            "p95": 0.31316700000024866,
+            "p99": 0.46133300000019517
+          },
+          "wallMs": 777.6942500000005,
+          "allocatedBytes": 777968384,
+          "bytesPerWallSecond": 1000352495.8555365,
+          "bytesPerGameSecond": 11119075.907213401,
+          "gcMs": 6.588790999725461,
+          "gc": [
+            {
+              "kind": 1,
+              "durationMs": 0.3175419997423887
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.3013749998062849
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.2624580003321171
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.26762500032782555
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.24679100140929222
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.28733300045132637
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.24391699954867363
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.27212500013411045
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.25704099982976913
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.25037499889731407
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.25137499906122684
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.2264580000191927
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.28587500005960464
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.3795840013772249
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.32904200069606304
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.3859169986099005
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.3859580010175705
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.34945799969136715
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.30816700123250484
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.2962919995188713
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.32999999821186066
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.3540829997509718
+            }
+          ]
+        },
+        {
+          "trial": 3,
+          "eventSha256": "e8c68d8281d2420c36a8f713aa8043d2f1a0c32aa918fb300f46c75af5c4daa2",
+          "snapshotSha256": "6aba3b4ae5efbf968b51e642f4a4cb38850c9c0c0875ed437c1dbc3d169d02a5",
+          "eventTypes": {
+            "monster_spawn": 354,
+            "skill_cast": 73,
+            "sfx": 1116,
+            "damage": 751,
+            "monster_die": 313,
+            "fx": 253,
+            "pickup": 350,
+            "level_up": 21,
+            "shake": 83,
+            "combo_tier": 14,
+            "heal": 7,
+            "player_avoid": 14,
+            "boss_announce": 42,
+            "boss_cast": 115,
+            "boss_festival_projectile": 14,
+            "announce": 6,
+            "boss_area_fx": 262,
+            "boss_ember": 6,
+            "boss_enrage": 3
+          },
+          "phase": "running",
+          "elapsedMs": 69967,
+          "peaks": {
+            "monsters": 75,
+            "projectiles": 3,
+            "pickups": 185
+          },
+          "criticalHits": 30,
+          "concurrentTicks": 1,
+          "stepMs": {
+            "p50": 0.08566700000028504,
+            "p95": 0.30362500000046566,
+            "p99": 0.42283299999962765
+          },
+          "wallMs": 740.6662909999995,
+          "allocatedBytes": 755696976,
+          "bytesPerWallSecond": 1020293464.3882699,
+          "bytesPerGameSecond": 10800762.87392628,
+          "gcMs": 7.124376002699137,
+          "gc": [
+            {
+              "kind": 1,
+              "durationMs": 0.5761669985949993
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.34558300115168095
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.2730000000447035
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.29420899972319603
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.25012500025331974
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.37745900079607964
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.25266600027680397
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.25591699965298176
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.47412499971687794
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.6622919999063015
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.241542000323534
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.2783749997615814
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.29037499986588955
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.3538750000298023
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.26879100129008293
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.2938330005854368
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.2962919995188713
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.2264580000191927
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.323208000510931
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.2868750002235174
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.2666250001639128
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.23658400028944016
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "archers",
+      "mode": {
+        "stageId": "mvp_arena",
+        "seed": 40702,
+        "ticks": 1200
+      },
+      "runs": [
+        {
+          "trial": 1,
+          "eventSha256": "e17bb2a0cc4116f1f21ad93010595e9cbfed6ce10ec59f82f9638b628bd239a3",
+          "snapshotSha256": "54b37ccd11e0f39e80609c6275956512be0e647930c61e488338827b133e6f85",
+          "eventTypes": {
+            "monster_spawn": 116,
+            "skill_cast": 10,
+            "sfx": 645,
+            "damage": 270,
+            "monster_die": 51,
+            "fx": 12,
+            "pickup": 53,
+            "level_up": 12,
+            "combo_tier": 2,
+            "chest_open": 1,
+            "player_avoid": 74,
+            "shake": 1
+          },
+          "phase": "running",
+          "elapsedMs": 19917,
+          "peaks": {
+            "monsters": 80,
+            "projectiles": 40,
+            "pickups": 35
+          },
+          "criticalHits": 114,
+          "concurrentTicks": 4,
+          "stepMs": {
+            "p50": 0.11066699999992125,
+            "p95": 0.21483299999999872,
+            "p99": 0.46558399999958056
+          },
+          "wallMs": 208.12104099999942,
+          "allocatedBytes": 293054608,
+          "bytesPerWallSecond": 1408096973.722137,
+          "bytesPerGameSecond": 14713792.639453733,
+          "gcMs": 2.1333340015262365,
+          "gc": [
+            {
+              "kind": 1,
+              "durationMs": 0.31916600093245506
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.3153750002384186
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.2317920010536909
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.2367090005427599
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.23275000043213367
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.28374999947845936
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.24266699887812138
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.2711249999701977
+            }
+          ]
+        },
+        {
+          "trial": 2,
+          "eventSha256": "e17bb2a0cc4116f1f21ad93010595e9cbfed6ce10ec59f82f9638b628bd239a3",
+          "snapshotSha256": "54b37ccd11e0f39e80609c6275956512be0e647930c61e488338827b133e6f85",
+          "eventTypes": {
+            "monster_spawn": 116,
+            "skill_cast": 10,
+            "sfx": 645,
+            "damage": 270,
+            "monster_die": 51,
+            "fx": 12,
+            "pickup": 53,
+            "level_up": 12,
+            "combo_tier": 2,
+            "chest_open": 1,
+            "player_avoid": 74,
+            "shake": 1
+          },
+          "phase": "running",
+          "elapsedMs": 19917,
+          "peaks": {
+            "monsters": 80,
+            "projectiles": 40,
+            "pickups": 35
+          },
+          "criticalHits": 114,
+          "concurrentTicks": 4,
+          "stepMs": {
+            "p50": 0.09904199999982666,
+            "p95": 0.1967079999994894,
+            "p99": 0.26229200000034325
+          },
+          "wallMs": 170.22458300000017,
+          "allocatedBytes": 287152072,
+          "bytesPerWallSecond": 1686901309.665712,
+          "bytesPerGameSecond": 14417435.959230809,
+          "gcMs": 2.2362479977309704,
+          "gc": [
+            {
+              "kind": 1,
+              "durationMs": 0.3315420001745224
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.31129200011491776
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.2922909986227751
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.23537500016391277
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.3175409995019436
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.30395800061523914
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.20991599932312965
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.23433299921453
+            }
+          ]
+        },
+        {
+          "trial": 3,
+          "eventSha256": "e17bb2a0cc4116f1f21ad93010595e9cbfed6ce10ec59f82f9638b628bd239a3",
+          "snapshotSha256": "54b37ccd11e0f39e80609c6275956512be0e647930c61e488338827b133e6f85",
+          "eventTypes": {
+            "monster_spawn": 116,
+            "skill_cast": 10,
+            "sfx": 645,
+            "damage": 270,
+            "monster_die": 51,
+            "fx": 12,
+            "pickup": 53,
+            "level_up": 12,
+            "combo_tier": 2,
+            "chest_open": 1,
+            "player_avoid": 74,
+            "shake": 1
+          },
+          "phase": "running",
+          "elapsedMs": 19917,
+          "peaks": {
+            "monsters": 80,
+            "projectiles": 40,
+            "pickups": 35
+          },
+          "criticalHits": 114,
+          "concurrentTicks": 4,
+          "stepMs": {
+            "p50": 0.09587499999997817,
+            "p95": 0.1968749999996362,
+            "p99": 0.24991700000009587
+          },
+          "wallMs": 167.68362499999967,
+          "allocatedBytes": 284747704,
+          "bytesPerWallSecond": 1698124691.6626508,
+          "bytesPerGameSecond": 14296716.573781192,
+          "gcMs": 1.9952089991420507,
+          "gc": [
+            {
+              "kind": 1,
+              "durationMs": 0.2778329998254776
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.2825419995933771
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.23549999855458736
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.24029199965298176
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.24733300134539604
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.22341700084507465
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.24608299881219864
+            },
+            {
+              "kind": 1,
+              "durationMs": 0.24220900051295757
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

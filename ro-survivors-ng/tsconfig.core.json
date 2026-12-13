@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "experimentalDecorators": false,
+    "lib": ["ES2022"],
+    "types": [],
+    "strict": true
+  },
+  "include": ["src/engine/**/*.ts", "src/game/**/*.ts"],
+  "exclude": ["**/*.spec.ts", "**/*.test.ts"]
+}

@@ -5,13 +5,13 @@ import { toJSONSchema } from 'zod';
 import { flattenCatalog, readLocaleTree } from './i18n-locales.mjs';
 import { translationKeyPattern } from './i18n-key-usage.mjs';
 import { createStaticModuleLoader } from './load-static-module.mjs';
+import projectTables from './required-data-tables.json' with { type: 'json' };
 
-const dataPath = /^(src\/(?:entities|features|widgets|pages)\/[^/]+)\/data\/([^/]+)\.data\.json$/;
-const schemaPath = /^(src\/(?:entities|features|widgets|pages)\/[^/]+)\/model\/([^/]+)\.schema\.ts$/;
-const generatedPath = /^(src\/(?:entities|features|widgets|pages)\/[^/]+)\/data\/([^/]+)\.schema\.json$/;
+const legacyDataPath = /^(src\/(?:entities|features|widgets|pages)\/[^/]+)\/data\/([^/]+)\.data\.json$/;
+const moduleDataPath = /^(src\/(?:game(?:\/[^/]+)+|web\/ui\/(?:wiki|skill-tooltip|read-changelog)))\/data\/([^/]+)\.data\.json$/;
 
-/** 比對資料和 schema，並回報需要修正的路徑及欄位。 */
-export function validateDataSchemas(root, { write = false } = {}) {
+/** 檢查資料與兩種 schema。正式專案須保留所有必要資料表，任一診斷都會阻止寫入。 */
+export function validateDataSchemas(root, { write = false, requiredTables = [] } = {}) {
   const load = createStaticModuleLoader(root);
   const sources = fs.readdirSync(path.join(root, 'src'), { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile())
@@ -22,25 +22,28 @@ export function validateDataSchemas(root, { write = false } = {}) {
   const translations = flattenCatalog(readLocaleTree(root, 'zh-tw', localeIndex));
   const diagnostics = [];
   const outputs = [];
+  const tables = new Map();
+  const expectedSchemas = new Set();
   let inspected = 0;
 
   for (const file of sources) {
-    const data = dataPath.exec(file);
-    const schema = schemaPath.exec(file);
-    const generated = generatedPath.exec(file);
-    if (schema || generated) {
-      const [, slice, name] = schema ?? generated;
-      if (!files.has(`${slice}/data/${name}.data.json`)) diagnostics.push(`${file}：缺少對應的資料檔。`);
-    }
     if (!file.endsWith('.data.json')) continue;
     inspected++;
+    const legacy = legacyDataPath.exec(file);
+    const data = legacy ?? moduleDataPath.exec(file);
     if (!data) {
-      diagnostics.push(`${file}：資料檔須放在具名 slice 的 data/。`);
+      diagnostics.push(`${file}：資料檔須放在舊 slice、遊戲領域或核定 Web 元件的 data/。`);
       continue;
     }
     const [, slice, name] = data;
-    const schemaFile = `${slice}/model/${name}.schema.ts`;
+    if (tables.has(name)) {
+      diagnostics.push(`重複登錄資料表 ${name}：${tables.get(name)}、${file}。`);
+    }
+    tables.set(name, file);
+    const schemaFile = `${slice}/${legacy ? 'model/' : ''}${name}.schema.ts`;
     const outputFile = `${slice}/data/${name}.schema.json`;
+    expectedSchemas.add(schemaFile);
+    expectedSchemas.add(outputFile);
     if (!files.has(schemaFile)) {
       diagnostics.push(`${file}：缺少 ${schemaFile}。`);
       continue;
@@ -69,6 +72,14 @@ export function validateDataSchemas(root, { write = false } = {}) {
       diagnostics.push(`${file}：${error.message}`);
     }
   }
+  for (const file of sources) {
+    if (/\.schema\.(ts|json)$/.test(file) && !expectedSchemas.has(file)) {
+      diagnostics.push(`${file}：缺少對應的資料檔或 schema 位置有誤。`);
+    }
+  }
+  for (const name of requiredTables) {
+    if (!tables.has(name)) diagnostics.push(`缺少必要資料表 ${name}。`);
+  }
   if (!diagnostics.length) {
     for (const [output, content] of outputs) fs.writeFileSync(output, content);
   }
@@ -92,7 +103,9 @@ const script = fileURLToPath(import.meta.url);
 if (process.argv[1] && path.resolve(process.argv[1]) === script) {
   const [option] = process.argv.slice(2);
   if (option && option !== '--check') throw new Error('用法：generate-data-schemas.mjs [--check]');
-  const { inspected, diagnostics } = validateDataSchemas(path.resolve(path.dirname(script), '..'), { write: !option });
+  const { inspected, diagnostics } = validateDataSchemas(path.resolve(path.dirname(script), '..'), {
+    write: !option, requiredTables: projectTables,
+  });
   for (const diagnostic of diagnostics) console.error(diagnostic);
   if (diagnostics.length) process.exitCode = 1;
   else console.log(`已驗證 ${inspected} 份資料及 JSON Schema。`);

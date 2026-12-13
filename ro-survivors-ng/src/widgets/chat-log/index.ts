@@ -1,1 +1,1 @@
-export { ChatLogComponent } from './ui/chat-log.component';
+export { ChatLogComponent } from '@web/ui/chat-log';

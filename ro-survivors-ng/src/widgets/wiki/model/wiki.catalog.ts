@@ -11,28 +11,32 @@ import { getFirstJobs, getSecondJobs } from '@entities/job';
 import { PET_CATALOG } from '@entities/pet';
 import { STAGES } from '@entities/stage';
 
-export type WikiSectionId =
-  | 'start'
-  | 'stats'
-  | 'damage'
-  | 'curves'
-  | 'survival'
-  | 'skills'
-  | 'quality'
-  | 'run'
-  | 'deity'
-  | 'jobs'
-  | 'progress'
-  | 'gear'
-  | 'equip'
-  | 'collection'
-  | 'cards'
-  | 'jewels'
-  | 'stages'
-  | 'plaza'
-  | 'pets'
-  | 'more'
-  | 'tower';
+export const WikiSectionId = {
+  Start: 'start',
+  Stats: 'stats',
+  Damage: 'damage',
+  Curves: 'curves',
+  Survival: 'survival',
+  Skills: 'skills',
+  Quality: 'quality',
+  Run: 'run',
+  Deity: 'deity',
+  Jobs: 'jobs',
+  Progress: 'progress',
+  Gear: 'gear',
+  Equip: 'equip',
+  Collection: 'collection',
+  Cards: 'cards',
+  Jewels: 'jewels',
+  Stages: 'stages',
+  Plaza: 'plaza',
+  Pets: 'pets',
+  More: 'more',
+  Tower: 'tower',
+} as const;
+
+/** 百科導覽與內文共用的章節識別碼。 */
+export type WikiSectionId = (typeof WikiSectionId)[keyof typeof WikiSectionId];
 
 export interface WikiSectionMeta {
   readonly id: WikiSectionId;

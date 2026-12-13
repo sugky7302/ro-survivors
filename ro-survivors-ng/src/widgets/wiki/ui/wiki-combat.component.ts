@@ -20,8 +20,16 @@ import { WikiChartComponent, type WikiChart } from './wiki-chart.component';
 import { damageChain, damageSources, statCards, survivalStates } from '../model/wiki-combat';
 import { WikiSliderComponent, type WikiSlider } from './wiki-slider.component';
 
+const Curve = {
+  Haste: 'haste',
+  Soft: 'soft',
+  Def: 'def',
+  Disc: 'disc',
+  Exp: 'exp',
+} as const;
+
 /** 百科可切換檢視的數值曲線。 */
-type Curve = 'haste' | 'soft' | 'def' | 'disc' | 'exp';
+type Curve = (typeof Curve)[keyof typeof Curve];
 
 const COLORS = { blue: '#3a5bb4', orange: '#df8426', green: '#33965f', violet: '#875ac5', sky: '#6aacdf' };
 const AREA_BONUS = (n: number) => diminishCombatBonus(n / 100, AREA_CURVE) * 100;

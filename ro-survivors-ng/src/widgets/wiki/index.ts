@@ -8,7 +8,7 @@ export {
   normalizeWikiQuery,
   type WikiCalcInput,
   type WikiCalcOutput,
-  type WikiSectionId,
+  WikiSectionId,
   type WikiSectionMeta,
 } from './model/wiki.catalog';
 export { WIKI_TRANSLATION_DOMAINS } from './model/wiki-translations';

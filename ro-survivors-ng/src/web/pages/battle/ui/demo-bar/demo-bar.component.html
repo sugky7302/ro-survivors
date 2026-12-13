@@ -1,0 +1,102 @@
+<div id="demo-bar" class="demo-bar">
+  <div class="demo-info">
+    <b>{{ 'battle.replay.demo' | translate }} #{{ replay().id }}</b>
+    <span>
+      {{ replay().characterName }} · {{ jobNameKey() | translate }}
+    </span>
+    <span class="muted">
+      {{ replay().startedAt | date: 'short' }} ·
+      {{ 'battle.replay.floor' | translate }} {{ replay().floorReached }} ·
+      {{ 'battle.ui.score' | translate }} {{ replay().score }}
+    </span>
+  </div>
+
+  <div class="demo-ctrl">
+    <button
+      type="button"
+      class="demo-play"
+      [title]="'battle.replay.playOrPauseSpace' | translate"
+      (click)="togglePlay.emit()"
+    >
+      {{ playing() ? '⏸' : '▶' }}
+    </button>
+    <span class="demo-time">{{ currentClock() }} / {{ totalClock() }}</span>
+    <div
+      class="demo-track"
+      [title]="'battle.replay.goToThisMoment' | translate"
+      data-ui-click
+      (click)="onTrackClick($event)"
+    >
+      <i [style.width.%]="progressPct()"></i>
+    </div>
+    <span class="demo-speeds">
+      @for (spd of speeds; track spd) {
+        <button
+          type="button"
+          [class.on]="speed() === spd"
+          [attr.data-speed]="spd"
+          (click)="speedChange.emit(spd)"
+        >
+          ×{{ spd }}
+        </button>
+      }
+    </span>
+    <button
+      type="button"
+      class="demo-build-btn"
+      [class.on]="showBuild()"
+      [title]="'battle.replay.gearStatsTalentsAndSkillsItEnteredWith' | translate"
+      (click)="showBuild.set(!showBuild())"
+    >
+      {{ 'battle.replay.build' | translate }}
+    </button>
+    <button type="button" class="demo-exit" (click)="exit.emit()">
+      {{ 'battle.returnToTown' | translate }}
+    </button>
+  </div>
+
+  @if (showBuild()) {
+    <div class="demo-build">
+      <div class="db-sec db-head">
+        <b>{{ replay().characterName }}</b>
+        <span>
+          {{ jobNameKey() | translate }} ·
+          {{ 'skill.picker.level' | translate: { n: replay().build.level } }} ·
+          {{ 'battle.replay.jobN' | translate: { n: replay().build.jobLevel } }}
+        </span>
+      </div>
+      <div class="db-sec">
+        <h4>{{ 'battle.replay.stats' | translate }}</h4>
+        @for (stat of replay().build.stats | keyvalue; track stat.key) {
+          <span class="db-chip">{{ stat.key.toUpperCase() }} {{ stat.value }}</span>
+        }
+      </div>
+      @if (talentEntries().length > 0) {
+        <div class="db-sec">
+          <h4>{{ 'battle.replay.talents' | translate }}</h4>
+          @for (tal of talentEntries(); track tal.id) {
+            <span class="db-chip">
+              {{ tal.nameKey | translate }} <b>{{ tal.rank }}/{{ tal.maxRank }}</b>
+            </span>
+          }
+        </div>
+      }
+      @if (skillEntries().length > 0) {
+        <div class="db-sec">
+          <h4>{{ 'battle.replay.towerSkills' | translate }}</h4>
+          @for (sk of skillEntries(); track sk.id) {
+            <span class="db-chip">{{ sk.nameKey | translate }}</span>
+          }
+        </div>
+      }
+      @if (towerUpgradeEntries().length > 0) {
+        <div class="db-sec">
+          <h4>{{ 'battle.replay.towerUpgrades' | translate }}</h4>
+          @for (up of towerUpgradeEntries(); track up.id) {
+            <span class="db-chip">{{ up.nameKey | translate }} <b>{{ up.rank }}</b></span>
+          }
+        </div>
+      }
+    </div>
+  }
+</div>

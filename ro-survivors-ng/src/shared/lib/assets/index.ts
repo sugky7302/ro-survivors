@@ -2,9 +2,9 @@
  * shared/lib/assets 公開 API。
  * 提供 manifest 載入、路徑解析、256 色調色盤精靈、紙娃娃合成與 STR 特效動畫。
  */
+export { CharacterGender } from './manifest.types';
 export type {
   AssetManifest,
-  CharacterGender,
   DyeDefinition,
   ManifestCardMeta,
   ManifestCharactersSection,
@@ -58,7 +58,7 @@ export {
   type SpriteAsset,
   type SpriteData,
   type SpriteFrameEntry,
-} from './palette-swapper';
+} from '@web/adapters/assets';
 
 export {
   composePaperdollLayers,
@@ -72,7 +72,7 @@ export {
   type PaperdollEquipmentLook,
   type PaperdollEquipmentPaths,
   type PaperdollLayer,
-} from './paperdoll-composer';
+} from '@web/adapters/assets';
 
 export {
   StrAssetLoader,
@@ -86,14 +86,14 @@ export {
   type StrKey,
   type StrLayer,
   type StrLayerPose,
-} from './str-animation';
+} from '@web/adapters/assets';
 
 export {
   PAPERDOLL_CAST_CYCLE_MS, PAPERDOLL_WALK_CYCLE_MS, PaperdollAnimationClock,
   hasPaperdollCombatMotion, paperdollAnimationFrame, paperdollDirection,
-} from './paperdoll-animation';
+} from '@web/adapters/assets';
 
 export {
   loadPaperdollBodyAndHead, personalCosmeticOptions, personalCosmeticPart,
-} from './personal-appearance';
+} from '@web/adapters/assets';
 export type { PersonalCosmeticKind, PersonalCosmeticSelection } from './manifest.types';

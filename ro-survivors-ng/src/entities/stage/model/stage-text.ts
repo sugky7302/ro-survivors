@@ -1,5 +1,5 @@
 import { localeKeySegment } from '@shared/lib/i18n';
-import { getSpecialStageById, getStageById } from './stage.rules';
+import { getSpecialStageById, getStageById } from './stages';
 
 /** 取得選關、百科與塔樓共用的關卡顯示文字 key。 */
 export function stageTranslationKey(id: string, field: 'name' | 'place' | 'description' = 'name'): string {

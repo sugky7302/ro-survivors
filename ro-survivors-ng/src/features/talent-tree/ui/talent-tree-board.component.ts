@@ -42,7 +42,13 @@ import { AssetManifestService, resolveManifestIconUrl } from '@shared/lib/assets
 import { localeKeySegment, TranslatePipe, TranslateService } from '@shared/lib/i18n';
 import { placeTalentTooltip } from '../model/tooltip-placement';
 
-export type TalentBoardMode = 'add' | 'remove';
+export const TalentBoardMode = {
+  Add: 'add',
+  Remove: 'remove',
+} as const;
+
+/** 決定天賦節點操作要投入點數或退回點數。 */
+export type TalentBoardMode = (typeof TalentBoardMode)[keyof typeof TalentBoardMode];
 
 interface TreeEdgeVm {
   readonly id: string;
@@ -776,7 +782,7 @@ export class TalentTreeBoardComponent {
   }
 
   onNodeClick(event: MouseEvent, node: TalentNodeDefinition): void {
-    const isRemove = this.mode() === 'remove' || event.shiftKey;
+    const isRemove = this.mode() === TalentBoardMode.Remove || event.shiftKey;
     if (isRemove) {
       this.nodeDeallocate.emit(node.id);
     } else {

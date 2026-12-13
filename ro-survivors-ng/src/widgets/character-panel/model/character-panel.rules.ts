@@ -12,42 +12,28 @@ import {
 import { canCardFitGearSlot, getCardById, stripAllCards } from '@entities/card';
 import {
   PRIMARY_STATS,
-  AGI_HASTE_PER_POINT,
-  DEX_DOUBLE_CAST_PER_POINT, LUK_DOUBLE_CAST_PER_POINT, OVERFLOW_CRIT_BASE,
   type Character,
   type PrimaryStat,
 } from '@entities/character';
 import {
-  EQUIPMENT_SLOTS,
   previewForgeConversion,
   confirmForgeConversion,
   type ForgeConversionPreview,
   readForgeState,
   canEquipInSlot,
-  computeRefinedBaseStats,
-  defToDamageReduction,
   getEffectiveItemTier,
   getEquipmentById,
-  getGearStatEffects,
   getRefineKind,
   getRefineSellRefund,
   isTwoHandedWeapon,
   EquipmentSlotId,
   GearSlotKind,
-  type ItemTier,
 } from '@entities/item';
-import {
-  JEWEL_FIXED_STAT_TO_PLAYER_STAT,
-  JEWEL_TWO_HANDED_MULTIPLIER,
-  getJewelValue,
-  getJewelSocketCount,
-  parseJewelKey,
-  JewelColor,
-  type FixedJewelStatKey,
-} from '@entities/jewel';
-import { getJob, type JobId } from '@entities/job';
+import { getJewelSocketCount } from '@entities/jewel';
+import { characterStatSummary } from './combat-stats';
+import { type JobId } from '@entities/job';
 import { listStages } from '@entities/stage';
-import { getJobLineage, getTalentById } from '@entities/talent';
+import { getJobLineage } from '@entities/talent';
 import { computeCharacterGearScore } from '@features/inspect-gear';
 export { computeCharacterGearScore } from '@features/inspect-gear';
 import type { DerivedCombatStats } from './character-panel.types';
@@ -61,205 +47,14 @@ export function canJobEquipItem(jobId: JobId, itemId: number): boolean {
   return lineage.some((j) => def.jobs!.includes(j));
 }
 
-/** 將舊存檔的寶石欄位交給寶石規則解讀。 */
-function asJewelKeys(raw: readonly unknown[] | undefined): readonly (string | null)[] | undefined {
-  if (!raw) return undefined;
-  return raw as readonly (string | null)[];
-}
-
-/** 原作 soul_linker `P0` 素質軟上限（超過 50 點後平方根曲線）。 */
-function effectivePrimaryStat(stat: number): number {
-  const excess = stat - 50;
-  if (excess <= 0) return stat;
-  return 50 + 20 * (Math.sqrt(1 + excess / 10) - 1);
-}
-
-/** 原作 soul_linker `xr(atk, rank, k)` 威力曲線（×倍率）。 */
-function powerCurve(atk: number, rank = 1): number {
-  const ratio = Math.max(0, atk) / 15.46;
-  const coeff = 0.045;
-  const value = 1 + ratio ** 2 * coeff;
-  if (rank > 1) {
-    return Math.max(value, 1.25 * powerCurve(atk, rank - 1));
-  }
-  return value;
-}
-
-/**
- * 計算角色衍生實戰屬性（對齊 bundle K5 / MJ）。
- * 彙總職業基底 + 角色六維 + 穿戴裝備（含基礎攻防、靜態詞條、隱性詞條、隨機詞綴、精煉）+ 卡片 + 寶石 + 天賦。
- */
-export function computeDerivedCombatStats(
-  character: Character,
-  stash: AccountStash,
-): DerivedCombatStats {
+/** 供裝備比較與狀態分頁讀取相同的開局數值。 */
+export function computeDerivedCombatStats(character: Character, stash: AccountStash): DerivedCombatStats {
   return computeCharacterStats(character, stash).derived;
 }
 
+/** 只預覽角色與倉庫中的配裝，排除局內卡片、寵物與塔樓加成。 */
 export function computeCharacterStats(character: Character, stash: AccountStash) {
-  const jobDef = getJob(character.job as JobId);
-  const baseHp = jobDef?.hp ?? 100;
-  const baseArmor = jobDef?.armor ?? 0;
-
-  const stats: Record<string, number> = {
-    str: character.stats.str,
-    agi: character.stats.agi,
-    vit: character.stats.vit,
-    int: character.stats.int,
-    dex: character.stats.dex,
-    luk: character.stats.luk,
-    atk: 0,
-    matk: 0,
-    def: 0,
-    armor: baseArmor,
-    maxHp: baseHp,
-    maxHpPct: 0,
-    damageMult: 1,
-    damageReduction: 0,
-    critChance: 0.03,
-    critMult: OVERFLOW_CRIT_BASE,
-    flee: 0,
-    speedMult: 1,
-    areaMult: 1,
-    haste: 0,
-    castHaste: 0,
-    regen: 0,
-    discovery: 0,
-    expMult: 1,
-    zenyMult: 1,
-    pierceChance: 0,
-    doubleChance: 0,
-    bossEliteMult: 1,
-    bossUndeadMult: 1,
-    reachMult: 1,
-    lowHpDamage: 0,
-    stunChance: 0,
-    lifesteal: 0,
-  };
-
-  const addEffect = (stat: string, delta: number) => {
-    stats[stat] = (stats[stat] ?? 0) + delta;
-  };
-
-  // 1. 穿戴裝備（基礎攻防 + 靜態詞條 + 隱性詞條 + 隨機詞綴 + 精煉倍率 + 卡片 + 固定屬性寶石）
-  for (const slot of EQUIPMENT_SLOTS) {
-    const uid = character.equipped[slot.id];
-    if (!uid) continue;
-    const gear = stash.inventory.find((item) => item.uid === uid);
-    if (!gear) continue;
-    const def = getEquipmentById(gear.itemId);
-    if (!def) continue;
-
-    const baseStats = computeRefinedBaseStats(gear);
-    addEffect('atk', baseStats.atk);
-    addEffect('matk', baseStats.matk);
-    addEffect('def', baseStats.def);
-
-    for (const eff of getGearStatEffects(gear)) {
-      addEffect(eff.stat, eff.value);
-    }
-
-    for (const cardId of gear.cards) {
-      if (!cardId) continue;
-      const card = getCardById(cardId);
-      if (!card) continue;
-      for (const bonus of card.bonuses) {
-        for (const eff of bonus.effects) {
-          addEffect(eff.stat, eff.value);
-        }
-      }
-    }
-
-    const jewelMult = isTwoHandedWeapon(def) ? JEWEL_TWO_HANDED_MULTIPLIER : 1;
-    for (const jewelKey of asJewelKeys(gear.jewels) ?? []) {
-      if (!jewelKey) continue;
-      const parsed = parseJewelKey(jewelKey);
-      if (!parsed || parsed.color === JewelColor.Ruby || parsed.color === JewelColor.Citrine) continue;
-      const playerStat = JEWEL_FIXED_STAT_TO_PLAYER_STAT[parsed.what as FixedJewelStatKey];
-      if (playerStat) {
-        addEffect(playerStat, getJewelValue(parsed, jewelMult));
-      }
-    }
-  }
-
-  // 2. 天賦屬性加成
-  for (const [talentId, rank] of Object.entries(character.talents)) {
-    if (rank <= 0) continue;
-    const node = getTalentById(talentId);
-    if (!node) continue;
-    if (node.statPerRank) {
-      for (const [stat, val] of Object.entries(node.statPerRank)) {
-        addEffect(stat, val * rank);
-      }
-    } else if (node.statByRank) {
-      const rankDeltas = node.statByRank[Math.min(rank, node.statByRank.length) - 1];
-      if (rankDeltas) {
-        for (const [stat, val] of Object.entries(rankDeltas)) {
-          addEffect(stat, val);
-        }
-      }
-    }
-  }
-
-  // 3. 六維轉衍生屬性（對應 bundle MJ / Q0 / Z0）
-  const str = Math.max(0, stats['str'] ?? 1);
-  const agi = Math.max(0, stats['agi'] ?? 1);
-  const vit = Math.max(0, stats['vit'] ?? 1);
-  const intel = Math.max(0, stats['int'] ?? 1);
-  const dex = Math.max(0, stats['dex'] ?? 1);
-  const luk = Math.max(0, stats['luk'] ?? 1);
-
-  const effStr = effectivePrimaryStat(str);
-  const effDex = effectivePrimaryStat(dex);
-  const effInt = effectivePrimaryStat(intel);
-  const jobRank = jobDef?.rank ?? 1;
-  const atkMelee = (stats['atk'] ?? 0) + 3 * effStr;
-  const atkRanged = (stats['atk'] ?? 0) + effStr + 3 * effDex;
-  const matkFinal = (stats['matk'] ?? 0) + 3 * effInt;
-  const maxHpRaw = (stats['maxHp'] ?? baseHp) * (1 + 0.02 * vit + (stats['maxHpPct'] ?? 0));
-  const defFinal = (stats['def'] ?? 0) + (stats['armor'] ?? 0) + vit * 0.5;
-  const totalDr = Math.min(0.6, (stats['damageReduction'] ?? 0) + defToDamageReduction(defFinal));
-  const totalFlee = Math.min(0.5, (stats['flee'] ?? 0) + agi * 0.005);
-  const totalCrit = (stats['critChance'] ?? 0.03) + luk * 0.003;
-  const totalHaste = (stats['haste'] ?? 0) + agi * AGI_HASTE_PER_POINT;
-  const totalCastHaste = (stats['castHaste'] ?? 0);
-  const totalSpeed = (stats['speedMult'] ?? 1) + agi * 0.002;
-  const totalRegen = (stats['regen'] ?? 0) + vit * 0.1;
-
-  const derived: DerivedCombatStats = {
-    maxHp: Math.max(30, Math.round(maxHpRaw)),
-    atk: Math.round(atkMelee),
-    atkRanged: Math.round(atkRanged),
-    matk: Math.round(matkFinal),
-    powerMelee: Math.round(powerCurve(atkMelee, jobRank) * 100) / 100,
-    powerRanged: Math.round(powerCurve(atkRanged, jobRank) * 100) / 100,
-    powerMagic: Math.round(powerCurve(matkFinal, jobRank) * 100) / 100,
-    def: Math.round(defFinal * 10) / 10,
-    damageReductionPct: Math.round(totalDr * 1000) / 10,
-    critChancePct: Math.round(totalCrit * 1000) / 10,
-    critMultPct: Math.round((stats['critMult'] ?? OVERFLOW_CRIT_BASE) * 100),
-    fleePct: Math.round(totalFlee * 1000) / 10,
-    speedMultPct: Math.round(totalSpeed * 100),
-    areaMultPct: Math.round((stats['areaMult'] ?? 1) * 100),
-    haste: totalHaste,
-    castHaste: totalCastHaste,
-    regen: Math.round(totalRegen * 10) / 10,
-    discoveryPct: Math.round((stats['discovery'] ?? 0) * 100),
-    damageMultPct: Math.round((stats['damageMult'] ?? 1) * 100),
-    armor: Math.round((stats['armor'] ?? 0) * 10) / 10,
-    expMultPct: Math.round((stats['expMult'] ?? 1) * 100),
-    zenyMultPct: Math.round((stats['zenyMult'] ?? 1) * 100),
-    piercePct: Math.round((stats['pierceChance'] ?? 0) * 1000) / 10,
-    doubleChancePct: Math.round(((stats['doubleChance'] ?? 0) + dex * DEX_DOUBLE_CAST_PER_POINT
-      + luk * LUK_DOUBLE_CAST_PER_POINT) * 1000) / 10,
-    bossEliteMultPct: Math.round((stats['bossEliteMult'] ?? 1) * 100),
-    bossUndeadMultPct: Math.round((stats['bossUndeadMult'] ?? 1) * 100),
-    reachMultPct: Math.round((stats['reachMult'] ?? 1) * 100),
-    lowHpDamagePct: Math.round((stats['lowHpDamage'] ?? 0) * 100),
-    stunChancePct: Math.round((stats['stunChance'] ?? 0) * 1000) / 10,
-    lifestealPct: Math.round((stats['lifesteal'] ?? 0) * 1000) / 10,
-  };
-  return { primary: { str, agi, vit, int: intel, dex, luk }, derived };
+  return characterStatSummary({ character, stash });
 }
 
 /** 找出裝備若已被同帳號其他角色穿戴時的角色名稱 */

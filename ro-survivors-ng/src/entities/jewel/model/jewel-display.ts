@@ -1,10 +1,8 @@
 import { localeKeySegment } from '@shared/lib/i18n';
 import {
-  JEWEL_BASIC_SKILL_PREFIX, JEWEL_FIXED_STAT_LABELS, JEWEL_UTILITY_LABELS,
-} from './jewel-data';
-import { getJewelValue, parseJewelKey } from './jewel.rules';
-import type { FixedJewelStatKey } from './types';
-import { JewelColor } from './jewel-identifiers';
+  JEWEL_BASIC_SKILL_PREFIX, JEWEL_FIXED_STAT_LABELS, JEWEL_UTILITY_LABELS, JewelColor,
+  getJewelValue, parseJewelKey, type FixedJewelStatKey,
+} from './game';
 
 /** 各寶石顏色的顯示翻譯 key。 */
 export const JEWEL_COLOR_NAME_KEYS: Readonly<Record<JewelColor, string>> = {

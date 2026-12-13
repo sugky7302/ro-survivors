@@ -9,6 +9,7 @@ import {
 import {
   ACHIEVEMENT_STORAGE_KEY,
   completedAchievements,
+  petAchievementInputs,
   normalizeAchievements,
   type AchievementProgress,
 } from '@entities/achievement';
@@ -24,7 +25,7 @@ import { COSMETICS_STORAGE_KEY, parseCosmeticCollection, type CosmeticCollection
 import { calculateItemGearScore, getCardSlotCount, getEquipmentById, isTwoHandedWeapon, type GearAffix } from '@entities/item';
 import { scoreCard } from '@entities/card';
 import { JEWEL_TWO_HANDED_MULTIPLIER, scoreJewelSlots } from '@entities/jewel';
-import { PET_CATALOG, PET_STORAGE_KEY, type PetCollection } from '@entities/pet';
+import { PET_STORAGE_KEY, type PetCollection } from '@entities/pet';
 import { runSnapshotKey } from '@entities/run-session';
 import { isProgressKey, readProgressEntries, replaceProgressEntries, type ProgressKey } from '@entities/save-game';
 import type { StoragePort } from '@shared/lib/storage';
@@ -48,18 +49,13 @@ export function readCosmetics(storage: StoragePort): CosmeticCollection {
   }
 }
 
+/** 依角色與帳號紀錄計算成就和染色。讀取或解析失敗時交由頁面處理。 */
 export function profileProgress(storage: StoragePort, characters: readonly CharacterV1[]) {
   const saved = readParsed(storage, ACHIEVEMENT_STORAGE_KEY) as
     Partial<AchievementProgress> | undefined;
   const collection = readParsed(storage, PET_STORAGE_KEY) as PetCollection | undefined;
-  const unlocked = PET_CATALOG.filter((pet) => !pet.secret && collection?.pets?.[pet.id]);
   const progress = normalizeAchievements(saved, characters.map(normalizeCharacter));
-  const count = completedAchievements(progress, {
-    pets: unlocked.map(({ id }) => id),
-    loyalPets: unlocked
-      .filter(({ id }) => (collection?.pets[id]?.intimacy ?? 0) >= 910)
-      .map(({ id }) => id),
-  }).length;
+  const count = completedAchievements(progress, petAchievementInputs(collection)).length;
   return { count, dyes: progress.dyes };
 }
 

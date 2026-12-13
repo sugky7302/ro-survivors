@@ -31,12 +31,13 @@ export async function loadBattleRules() {
   await import('@angular/compiler');
   const load = createStaticModuleLoader(root);
   return {
-    ...load('src/entities/account-stash/index.ts'),
-    ...load('src/entities/character/index.ts'),
-    ...load('src/entities/difficulty/index.ts'),
-    ...load('src/entities/item/index.ts'),
-    ...load('src/widgets/battle-arena/model/deterministic-rng.ts'),
-    ...load('src/widgets/battle-arena/model/simulation/battle-simulator.ts'),
+    ...load('src/game/inventory/index.ts'),
+    ...load('src/game/characters/index.ts'),
+    ...load('src/game/difficulty/index.ts'),
+    ...load('src/game/items/index.ts'),
+    ...load('src/game/equipment/index.ts'),
+    createMulberry32: load('src/engine/index.ts').createMulberry32,
+    ...load('src/game/runtime/battle-simulator.ts'),
   };
 }
 

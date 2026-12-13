@@ -1,0 +1,24 @@
+import type { SkillFalconTiming } from '../combat/hit';
+
+/** 代表獵鷹從角色位置起飛，追蹤指定怪物並回到玩家肩上。 */
+export interface FalconFlightEvent extends SkillFalconTiming {
+  readonly type: 'falcon_flight';
+  readonly elapsedMs: number;
+  readonly targetId: number;
+  readonly from: { readonly x: number; readonly y: number };
+  readonly target: { readonly x: number; readonly y: number };
+}
+
+/** 一次施放及其召喚物的飛行資料。 */
+export type SkillEvent =
+  | FalconFlightEvent
+  | { readonly type: 'multi_cast'; readonly count: 3 | 4 }
+  | {
+      readonly type: 'skill_cast';
+      readonly skillId: string;
+      readonly x: number;
+      readonly y: number;
+      readonly dirX: number;
+      readonly dirY: number;
+      readonly castAction: 'cast' | 'attack';
+    };

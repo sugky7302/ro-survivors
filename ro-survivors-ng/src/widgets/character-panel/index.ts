@@ -1,8 +1,8 @@
 export { CharacterPanelComponent } from './ui/character-panel.component';
 
+export { CharacterPanelTab } from './model/character-panel.types';
 export type {
   CharacterPanelChangeEvent,
-  CharacterPanelTab,
   DerivedCombatStats,
   GearViewMeta,
 } from './model/character-panel.types';

@@ -1,0 +1,164 @@
+<div class="battle-root" [class.in-dialogue]="dialogue()">
+  <battle-arena-canvas [visible]="sceneVisible()" />
+  @if (!sceneVisible() && !error()) {
+    <div class="battle-loading" role="status">{{ 'battle.loading' | translate }}</div>
+  }
+  @if (touchDevice()) {
+    <button
+      type="button"
+      class="tc-btn tc-pause"
+      data-nosound="touch-ui"
+      [attr.aria-label]="'battle.pause.title' | translate"
+      (click)="touchPause()"
+    >
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="6.5" y="5" width="3.6" height="14" rx="1.2" fill="currentColor" stroke="none"/>
+        <rect x="13.9" y="5" width="3.6" height="14" rx="1.2" fill="currentColor" stroke="none"/>
+      </svg>
+    </button>
+  }
+  <battle-hud #hud class="battle-hud" [class.dps-open]="showDps()" [view]="hudView()" (bank)="pressBank()" (pickDeity)="pickDeity()" (toggleDps)="toggleDps()" (toggleStats)="toggleStatsWindow()">
+    @if (sceneVisible() && shortcutView(); as shortcuts) {
+      <battle-shortcuts battleHudControls [speed]="shortcuts.speed" [toggles]="shortcutToggles()"
+        [disabled]="shortcuts.dead" (speedChanged)="cycleBattleSpeed()" (toggled)="toggleBattleShortcut($event)" />
+    }
+    @if (showDps()) {
+      <dps-meter battleHudDps class="dps-meter" [view]="dpsView()" />
+    }
+    <!-- 使用者 2026-12-08：角色資訊視窗（左上角血量面板下方的小按鈕或快捷鍵 C 開關）。 -->
+    @if (statView(); as stats) {
+      <battle-stat-window battleHudStats class="battle-stats-panel" [view]="stats" (close)="closeStatsWindow()" />
+    }
+  </battle-hud>
+  @if (sceneVisible() && !activeReplay()) {
+    <ro-chat-log class="in-battle" (command)="applyChatCommand($event)"
+      (composerFocus)="focusBattleChat()" />
+  }
+  <div class="battle-announcements">
+    <div id="announce" role="status" [class.show]="hordeAnnouncement()"
+      [attr.aria-hidden]="hordeAnnouncement() ? null : 'true'">
+      {{ 'battle.ui.hordeSurrounded' | translate }}
+    </div>
+    <div id="chest-cost-notice" role="status" [class.show]="chestCostNotice()">
+      @if (chestCostNotice(); as amounts) {
+        {{ 'battle.chest.insufficientZeny' | translate: amounts }}
+      }
+    </div>
+  </div>
+  @if (endlessView(); as tower) {
+    <aside id="endless-hud" class="endless-hud">
+      <div class="eh-row">
+        <strong>{{ 'battle.ui.floorN' | translate: { n: tower.floor } }}</strong>
+        <span class="eh-time">{{ formatClock(tower.timeLeftMs) }}</span>
+        <span class="eh-score">{{ towerScoreText(tower) }}</span>
+        @if (!activeReplay()) {
+          <button
+            type="button"
+            id="speed-btn"
+            class="eh-speed"
+            [class.on]="towerSpeed() > 1"
+            (click)="cycleTowerSpeed()"
+          >
+            ×{{ towerSpeed() }}
+          </button>
+        }
+      </div>
+      @if (!tower.isMvpFloor && tower.quota > 0) {
+        <div class="eh-quota">
+          <div class="eh-bar"><i [style.width.%]="quotaPct(tower)"></i></div>
+          <span>{{ tower.floorScore }} / {{ tower.quota }}</span>
+        </div>
+      }
+      @if (tower.announcementKey) {
+        <div class="eh-announce">{{ tower.announcementKey | translate: towerAnnouncementArgs(tower.announcementArgs) }}</div>
+      }
+    </aside>
+    @if (tower.combo >= 2) {
+      <aside id="endless-combo" class="endless-combo">
+        <b>{{ tower.combo }}</b>
+        <span>×{{ tower.comboMult.toFixed(1) }}</span>
+      </aside>
+    }
+  }
+  @if (activeReplay(); as demo) {
+    <battle-demo-bar
+      [replay]="demo"
+      [tick]="replayTick()"
+      [totalTicks]="demo.totalTicks"
+      [playing]="replayPlaying()"
+      [speed]="replaySpeed()"
+      (togglePlay)="toggleReplayPlay()"
+      (seek)="seekReplay($event)"
+      (speedChange)="setReplaySpeed($event)"
+      (exit)="backToTown()"
+    />
+  }
+  @if (quest(); as objective) {
+    <aside class="story-quest">
+      <strong>{{ objective.key | translate: { n: objective.n, time: objective.time, mvp: translateMonsterName(objective.mvp) } }}</strong>
+      @if (objective.arrow) { <span aria-hidden="true">{{ objective.arrow }}</span> }
+      @if (objective.charge > 0) { <progress [value]="objective.charge" max="1"></progress> }
+    </aside>
+  }
+  @if (sceneVisible() && dialogue(); as line) {
+    <battle-story-dialogue [line]="line" (advance)="advanceStory()" />
+  }
+  @if (reward(); as current) {
+    <div class="story-overlay">
+      <ro-story-reward [character]="current.character" [stageId]="current.stage" (chosen)="chooseStoryReward($event)" />
+    </div>
+  }
+  @if (pickerWarmupView(); as p) {
+    <div class="picker-overlay pk-warmup" aria-hidden="true">
+      <level-up-picker [picker]="p" />
+    </div>
+  }
+  @if (pickerView(); as p) {
+    <div class="picker-overlay">
+      <level-up-picker
+        [picker]="p"
+        (choose)="choosePicker($event)"
+        (reroll)="rerollPicker()"
+        (rerollCard)="rerollCardPicker($event)"
+        (banish)="banishPicker($event)"
+        (banishUpgrade)="banishUpgradePicker($event)"
+        (focus)="focusPicker($event)"
+        (autoSelectSkills)="autoSelectSkills()"
+        (autoSelectChests)="autoSelectChests()"
+        (autoSelectDeity)="autoSelectDeity(true)"
+        (deitySlot)="pickDeity()"
+      />
+    </div>
+  }
+  <app-drop-reveal
+    [view]="dropRevealView()"
+    (dismissed)="onDropRevealDismissed($event)"
+  />
+  <pause-summary
+    [phase]="phase()"
+    [summary]="summary()"
+    [pausedLoot]="pausedLoot()"
+    [canSuspend]="canSuspend()"
+    [endless]="stageId === 'endless'"
+    [floorMode]="floorMode()"
+    [saveUsed]="towerSaveUsed()"
+    (suspend)="suspendRun()"
+    (resume)="resume()"
+    (openOptions)="openOptions()"
+    (abort)="abortRun()"
+    (confirm)="confirmSummary()"
+    (continueFloor)="continueTowerFloor($event)"
+  />
+  @if (showOptions()) { <app-options (closed)="closeOptions()" /> }
+  @if (error(); as message) {
+    <div class="battle-error">
+      <p role="alert">{{ message | translate }}</p>
+      @if (failedSettlement()) {
+        <button roButton type="button" (click)="retrySettlement()">{{ 'battle.retry' | translate }}</button>
+      } @else {
+        <button roButton type="button" (click)="retryLoad()">{{ 'battle.retry' | translate }}</button>
+      }
+      <button roButton type="button" (click)="backToTown()">{{ 'battle.returnToTown' | translate }}</button>
+    </div>
+  }
+</div>

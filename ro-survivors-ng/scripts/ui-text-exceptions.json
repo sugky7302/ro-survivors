@@ -38,7 +38,7 @@
       "text:Q: %": 1
     }
   },
-  "src/widgets/pause-summary/ui/pause-summary.component.ts": {
+  "src/web/ui/pause-summary/ui/pause-summary.component.ts": {
     "reason": "RO 慣用縮寫（原作以字面呈現，不翻譯）：Base Lv / Job Lv / DPS",
     "values": {
       "text:· Base Lv": 1,

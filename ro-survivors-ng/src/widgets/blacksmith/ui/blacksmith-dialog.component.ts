@@ -85,8 +85,14 @@ export interface BlacksmithChangeEvent {
   readonly outcome: BlacksmithRefineOutcome;
 }
 
+const SmithFilter = {
+  All: 'all',
+  Weapon: 'weapon',
+  Armor: 'armor',
+} as const;
+
 /** 鐵匠裝備清單的篩選條件。 */
-type SmithFilter = 'all' | 'weapon' | 'armor';
+type SmithFilter = (typeof SmithFilter)[keyof typeof SmithFilter];
 const DEFAULT_FILTER: SmithFilter = 'all';
 
 /** 鐵匠工作頁籤及其顯示順序。 */
@@ -856,7 +862,7 @@ export class BlacksmithDialogComponent {
 
   readonly candidateItems = computed<readonly GearInstance[]>(() => {
     const flt = this.filter();
-    if (flt === 'all') return this.candidates();
+    if (flt === SmithFilter.All) return this.candidates();
     return this.candidates().filter((gear) => getRefineKind(getEquipmentById(gear.itemId)) === flt);
   });
 

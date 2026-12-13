@@ -10,5 +10,5 @@ export {
   pathTo,
   WalkFlowField,
   WAYPOINT_ARRIVE_RADIUS,
-} from './walk-grid';
-export type { Point, WalkCellGeometry, WalkGrid } from './walk-grid';
+} from '@engine';
+export type { Point, WalkCellGeometry, WalkGrid } from '@engine';

@@ -1,1 +1,1 @@
-export { OptionsComponent } from './ui/options.component';
+export { OptionsComponent } from '@web/ui/options';

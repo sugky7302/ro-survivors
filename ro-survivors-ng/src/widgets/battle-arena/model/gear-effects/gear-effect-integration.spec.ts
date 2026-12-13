@@ -3,12 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_CHARACTER_LOOK, createCharacter, initialStats } from '@entities/character';
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 import { decodeRunSnapshot, encodeRunSnapshot } from '@entities/run-session';
-import type { GearInstance } from '@entities/account-stash';
-import { normalizeAccountStash } from '@entities/account-stash';
-import { arenaVersionRules, expeditionConfigs } from '../arena-expedition-config';
-import { buildArenaTowerReplay } from '../arena-tower-recording';
-import type { BattleInitConfig, BattleState } from '../battle-state';
-import { createBattleSimulator, DefaultBattleSimulator } from '../simulation/battle-simulator';
+import { type GearInstance, normalizeAccountStash } from '@entities/account-stash';
+import { arenaVersionRules, expeditionConfigs } from '../game';
+import { buildArenaTowerReplay } from '../game';
+import { type BattleInitConfig, type BattleState, createBattleSimulator, DefaultBattleSimulator } from '../game';
 
 /** 建立帶指定裝備效果的最小戰鬥設定。 */
 function config(effectIds: readonly string[], overrides: Partial<BattleInitConfig> = {}): BattleInitConfig {

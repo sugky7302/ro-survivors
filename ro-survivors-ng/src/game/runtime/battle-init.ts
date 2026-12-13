@@ -1,0 +1,152 @@
+import type { PerkId } from '../achievements/achievement-catalog.schema';
+import type { AchievementProgress } from '../achievements/achievement.types';
+import type { CardStatusInflictModifier } from '../cards/card-modifiers.rules';
+import type { Character } from '../characters/character.types';
+import type { WornCosmetics } from '../cosmetics/cosmetics.types';
+import type { DifficultyConfig } from '../difficulty/difficulty.types';
+import type { AccountStash } from '../inventory/account-stash';
+import type { TowerProgress } from '../modes/endless-tower/tower.types';
+import type { MonsterTier } from '../monsters/monster.constants';
+import type { PetCollection } from '../pets/pet.types';
+import type { BattleMapBounds } from './battle-input';
+import type { StoryController } from '../story/story-runtime';
+
+/** 僅供整合測試使用的初始技能覆寫設定（不影響正式遊戲流程）。 */
+export type BattleTestInitialSkill =
+  | string
+  | { readonly id: string; readonly level?: number };
+
+/** 僅供整合測試使用的怪物生成規格（不影響正式遊戲流程）。 */
+export interface BattleTestMonsterSpec {
+  readonly defId: string;
+  readonly x: number;
+  readonly y: number;
+  readonly hp?: number;
+  readonly elite?: boolean;
+  readonly tier?: MonsterTier;
+  readonly isT3Unit?: boolean;
+  readonly bornAtSec?: number;
+  readonly statuses?: Partial<{
+    readonly poisonMs: number;
+    readonly poisonStacks: number;
+    readonly poisonDps: number;
+    readonly burnMs: number;
+    readonly burnDps: number;
+    readonly bleedMs: number;
+    readonly bleedDps: number;
+    readonly slowMs: number;
+    readonly slowFactor: number;
+    readonly stunMs: number;
+    readonly freezeMs: number;
+    readonly petrifyMs: number;
+    readonly sleepMs: number;
+    readonly curseMs: number;
+    readonly silenceMs: number;
+    readonly vulnMs: number;
+    readonly vulnMult: number;
+    readonly markedMs: number;
+    readonly preyMs: number;
+    readonly detectMarkMs: number;
+    readonly detectMarkValue: number;
+    readonly signumMs: number;
+    readonly signumValue: number;
+    readonly signumBurst: number;
+  }>;
+}
+
+/** 設定單局的角色與規則。劇情局在開局或還原時須提供該局專用的控制器。 */
+export interface BattleInitConfig {
+  /** 舊重播和舊快照直接指定 false。 */
+  readonly overflowRules?: boolean;
+  /** 供續玩指定 S2 技能池。缺少時由新局的關卡與擴充設定決定。 */
+  readonly secondJobSkillRules?: boolean;
+  /** 舊快照及舊重播指定 false，保留開局時的選卡規則。 */
+  readonly skillPoolRules?: boolean;
+  /** 舊續玩與舊重播指定 false，使用原作經驗曲線。 */
+  readonly earlyExpRules?: boolean;
+  /** 舊續玩與舊重播指定 false，沿用逐波怪物池。 */
+  readonly stageMixPoolRules?: boolean;
+  /** 新局使用 1.4 原作遭遇；舊續玩與重播為 false。 */
+  readonly nativeEncounterRules?: boolean;
+  /** 新局套用原作的怪物縮放（`g.damage` 爬升、`mobHp`、`mobAtk`）；舊續玩與舊重播為 false。 */
+  readonly monsterScalingRules?: boolean;
+  /** 新局：投射物目標數＝同時瞄準的不同敵人數；舊續玩與舊重播為 false。 */
+  readonly projectileTargetsRules?: boolean;
+  /** 新局預設啟用獨立目標數。舊續玩與重播明確關閉。 */
+  readonly multiTargetRules?: boolean;
+  /** 缺省的新局啟用原子，續玩及重播由各自版本指定。 */
+  readonly skillAtomsRules?: boolean | 1 | 2 | 3 | 4;
+  /** 啟用逐關爬升、原作取整及最終 MVP 登場規則。 */
+  readonly stageRampRules?: boolean;
+  /** 特殊副本新局加入兩位挑戰首領。舊續玩明確關閉。 */
+  readonly arenaChallengeRules?: boolean;
+  /** 輸出 `char_exp` 除錯事件（作弊局一律輸出）。 */
+  readonly debugEvents?: boolean;
+  /** 舊續玩與重播傳入 false。新場次預設使用新版倍率。 */
+  readonly damagePotionRules?: boolean;
+  /** 寶箱重抽是否使用新規則；舊續玩與舊重播為 false。 */
+  readonly chestRerollRules?: boolean;
+  /** 舊續玩與舊重播指定 false，不執行神祇的戰鬥效果。 */
+  readonly deityCombatRules?: boolean;
+  /** 舊續玩與舊重播指定 false，沿用原作首領必掉的高難度飽和規則。 */
+  readonly bossLootRules?: boolean;
+  /** 由新局啟用，續玩與重播依各自保存的旗標。 */
+  readonly standaloneBalanceRules?: boolean;
+  /** 新局使用擴充遭遇的新裝備掉落表。續玩與重播依紀錄版本決定。 */
+  readonly expansionGearRules?: boolean;
+  /** 缺省使用版 2；續玩及重播依保存版本指定，未錄製效果時用 false。 */
+  readonly gearEffectRules?: boolean | 1 | 2;
+  /** 續玩時還原的裝備效果 ID。 */
+  readonly gearEffectIds?: readonly string[];
+  /** 續玩時還原的效果狀態。 */
+  readonly gearEffectState?: import('../equipment/gear-effects/gear-effect-state').GearEffectState;
+  /** 新局預設啟用部位詞綴，續玩及重播傳入錄製版本。 */
+  readonly affixPoolRules?: 1 | 2 | boolean;
+  readonly affixTierRules?: boolean;
+  /** 續玩或重播可關閉未錄製的有效等級詞綴規則。 */
+  readonly skillLevelAffixRules?: boolean;
+  /** 續玩或重播使用錄製的入場裝備。 */
+  readonly affixLoadout?: import('../saves/loadout-record').LoadoutRecord;
+  /** 舊續玩與舊重播指定 false，dmgBase 0 的技能沿用舊版 14 點基礎傷害。 */
+  readonly zeroDamageSkillRules?: boolean;
+  readonly deadTargetMultiHitRules?: boolean;
+  /** 新局預設在滿 HP 時保留肉。舊續玩與舊重播傳入 false。 */
+  readonly meatPickupRules?: boolean;
+  /** 舊有續玩快照要求保留原技能修飾規則。 */
+  readonly forgeSkillRules?: boolean;
+  /** 舊局續玩時保留星瀾的舊品質門檻。 */
+  readonly legacyStarTide?: boolean;
+  readonly character: Character;
+  readonly stash: AccountStash;
+  readonly stageId: string;
+  readonly difficulty: DifficultyConfig;
+  readonly isStory?: boolean;
+  /** 劇情局在模擬步內交付擊殺。控制器只屬於本局，不寫入快照。 */
+  readonly storyController?: StoryController;
+  readonly useIncense?: boolean;
+  readonly pets?: PetCollection;
+  readonly wornCosmetics?: WornCosmetics;
+  readonly achievementProgress?: AchievementProgress;
+  readonly activePerks?: readonly PerkId[];
+  readonly mapBounds?: BattleMapBounds;
+  /** 無盡之塔起始樓層（僅 stageId === 'endless' 時生效）。 */
+  readonly towerStartFloor?: number;
+  /** 無盡之塔本角色已解鎖最高樓層上限（僅 stageId === 'endless' 時生效）。 */
+  readonly towerMaxFloor?: number;
+  /** 樓層模式（原作 `endless.preset !== null` / `mode:"floors"`）：true=「Por pisos」按樓層開始，false/未設=無盡波次模式。 */
+  readonly towerFloorsMode?: boolean;
+  /** 無盡之塔永久強化與預設技能快照（僅 stageId === 'endless' 時生效）。 */
+  readonly towerProgress?: TowerProgress;
+  /** 選用：塔連擊時間縮短秒數（預設 0，即原作 2026-12-02 bundle 的 `tS = 3` 秒；供連擊詛咒縮短測試與擴充）。 */
+  readonly towerComboDecayReductionSec?: number;
+  /** 選用：本局基礎種子（樓層模式抽卡固定種子 = seed ^ Math.imul(floor, 2654435761)）。未設定時以 0 為基礎。 */
+  readonly seed?: number;
+  /** 啟用擴充內容（預設 false，確保既有測試與原作黃金值不變；戰鬥頁開局時由 ExpandedContentSetting 傳入）。 */
+  readonly expandedContent?: boolean;
+  /** 僅供整合測試指定角色開場主動技能（未設定時不影響正式遊戲）。 */
+  readonly testInitialSkills?: readonly BattleTestInitialSkill[];
+  /** 僅供整合測試注入擴充狀態施加詞綴（未設定時僅依裝備擴充卡片彙整）。 */
+  readonly testStatusInflictors?: readonly CardStatusInflictModifier[];
+  /** 可注入決定性亂數 [0, 1)，測試可重現。 */
+  readonly rng?: () => number;
+}

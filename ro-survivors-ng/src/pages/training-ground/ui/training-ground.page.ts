@@ -5,7 +5,7 @@ import { CHEAT_USAGE, parseCheatCommand } from '@features/cheat-commands';
 import { TrainingToolsComponent, type TrainingIntent } from '@features/training-tools';
 import { TranslatePipe } from '@shared/lib/i18n';
 import { readPracticeConfig } from '../api/read-practice-config';
-import type { PracticeConfig } from '../model/practice-config';
+import { practiceStats, type PracticeConfig } from '../model/practice-config';
 import { trainingPageOptions } from '../model/training-page-options';
 
 /** 顯示訓練角色複本並承接工具意圖的路由外殼。 */
@@ -21,6 +21,7 @@ export class TrainingGroundPage {
   private readonly route = inject(ActivatedRoute);
   protected readonly loadError = signal('');
   protected readonly config = this.load();
+  protected readonly preview = this.config && practiceStats(this.config);
   protected readonly toolsView = this.config && trainingPageOptions(this.config);
   protected readonly status = signal<{ readonly key: string; readonly args?: Record<string, string> } | null>(null);
 

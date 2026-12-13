@@ -1,0 +1,57 @@
+import { GEM_PICKUP_SFX, ZENY_PICKUP_SFX, type BattleEvent } from '@game';
+import { resolveManifestSoundUrl, type AssetManifest } from '../../assets';
+import type { GameAudio } from '../game-audio';
+import { CRITICAL_HIT_SFX, criticalHitSoundUrls } from './battle-audio';
+import type { CumulativeHitPitch } from './cumulative-hit-pitch';
+
+/** 一次呈現所需的播放能力。輸入事件保留物件身分，供連擊依施放群組配對。 */
+interface BattleAudioFrame {
+  readonly player: Pick<GameAudio, 'playSfx' | 'muted'>;
+  readonly manifest?: Pick<AssetManifest, 'sounds'> | null;
+  readonly pitch: CumulativeHitPitch;
+  readonly pitchEnabled: boolean;
+  readonly playerImpact: boolean;
+  readonly critical: boolean;
+  readonly random?: () => number;
+}
+
+/** 從瀏覽器取得音效專用亂數，不消耗模擬或重播的亂數序列。 */
+function audioRandom(): number {
+  return globalThis.crypto.getRandomValues(new Uint32Array(1))[0]! / 0x100000000;
+}
+
+/** 每幀只發出一次玩家受擊和一次暴擊。按原順序播放其他事件，拾取上限按批次重設。 */
+export function playBattleAudio(events: readonly BattleEvent[], frame: BattleAudioFrame): void {
+  const { player, manifest, pitch, pitchEnabled, playerImpact, critical, random = audioRandom } = frame;
+  // 靜音時仍累計連擊段數，恢復播放後沿用當局音高。
+  const hitRates = pitch.collect(events, pitchEnabled);
+  if (player.muted) return;
+  if (playerImpact) {
+    void player.playSfx('battle/player-impact.wav', { volume: 0.45, limit: 1 }).catch(() => undefined);
+  }
+  if (critical) {
+    const urls = criticalHitSoundUrls(manifest);
+    void player.playSfx(urls[Math.floor(random() * urls.length)], CRITICAL_HIT_SFX.options).catch(() => undefined);
+  }
+  let gems = 0;
+  let coins = 0;
+  for (const event of events) {
+    if (event.type !== 'sfx' || !manifest) continue;
+    const gem = event.sound === GEM_PICKUP_SFX.sound && event.minIntervalMs === GEM_PICKUP_SFX.minIntervalMs;
+    const coin = event.sound === ZENY_PICKUP_SFX.sound && event.minIntervalMs === ZENY_PICKUP_SFX.minIntervalMs;
+    if ((gem && gems >= GEM_PICKUP_SFX.limit) || (coin && coins >= ZENY_PICKUP_SFX.limit)) continue;
+    const url = resolveManifestSoundUrl(manifest, event.sound);
+    if (!url) continue;
+    if (gem) gems++;
+    if (coin) coins++;
+    const voiceKey = gem ? 'gem-pickup' : coin ? 'zeny-pickup' : event.voiceKey;
+    const playbackRate = hitRates?.get(event);
+    void player.playSfx(url, {
+      volume: event.volume ?? 1,
+      ...(playbackRate !== undefined ? { playbackRate } : {}),
+      ...(voiceKey !== undefined ? { voiceKey } : {}),
+      ...(event.limit !== undefined ? { limit: event.limit } : {}),
+      ...(event.minIntervalMs !== undefined ? { minIntervalMs: event.minIntervalMs } : {}),
+    }).catch(() => undefined);
+  }
+}

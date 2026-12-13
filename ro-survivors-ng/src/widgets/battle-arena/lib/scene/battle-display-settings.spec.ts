@@ -1,12 +1,12 @@
 import { testDamageNumberOptions } from './battle-scene-test-numbers';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Raycaster, Vector3 } from 'three';
-import type { Mesh, MeshBasicMaterial, WebGLRenderer } from 'three';
-import { castingProgress } from '../skill-visuals/battle-cast-bars';
-import type { BattleEvent, BattleMonsterState, BattleState } from '../../model/battle-state';
-import { createRuntimeSkillSlot, toPublicSkillSlot } from '../../model/skills/skill-executor';
+import { Raycaster, Vector3, type Mesh, type MeshBasicMaterial, type WebGLRenderer } from 'three';
+import { castingProgress } from '../renderer';
+import {
+  type BattleEvent, type BattleMonsterState, type BattleState, createRuntimeSkillSlot, toPublicSkillSlot,
+} from '../../model/game';
 import type { AssetManifest, SpriteAsset } from '@shared/lib/assets';
-import { BattleScene } from './battle-scene';
+import { BattleScene } from '../battle-visuals';
 import { shakeOffset } from './battle-camera';
 
 const manifest = { maps: {}, sprites: {}, icons: {}, items: {}, fxTextures: {} } as AssetManifest;

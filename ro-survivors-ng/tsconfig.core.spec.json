@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.core.json",
+  "include": [
+    "src/engine/**/*.spec.ts",
+    "src/engine/**/*.test.ts",
+    "src/game/**/*.spec.ts",
+    "src/game/**/*.test.ts"
+  ],
+  "exclude": []
+}

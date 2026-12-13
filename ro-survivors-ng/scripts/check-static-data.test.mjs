@@ -1,9 +1,14 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { extractModuleSpecifiers, validateGraph } from './check-boundaries.mjs';
+import ts from 'typescript';
+import { readBundleSection } from './boss-audit/bundle-section.cjs';
+import {
+  checkProject, collectSourceGraph, extractModuleSpecifiers, validateGraph, validateLegacyBridges,
+} from './check-boundaries.mjs';
 import { fingerprintData } from './check-data-baseline.mjs';
 import { scanSpanishResidue } from './check-spanish-residue.mjs';
 import { validateDataSchemas } from './generate-data-schemas.mjs';
@@ -35,8 +40,49 @@ function setupFixture(context) {
       amount: z.number().min(0), nameKey: z.string(),
     });`);
   write(source, data);
-  return { root, write, source, generated, data };
+  return { root, write, source, schema, generated, data };
 }
+
+/** 以既有範例複製一組符合新目錄配置的 JSON 與 Zod 宣告。 */
+function addModuleTable({ root, write, schema, data }, owner, name) {
+  const filename = `./${name}.schema.json`;
+  const declaration = fs.readFileSync(path.join(root, schema), 'utf8');
+  write(`${owner}/${name}.schema.ts`, declaration.replace(data.$schema, filename));
+  write(`${owner}/data/${name}.data.json`, { ...data, $schema: filename });
+}
+
+test('舊資料、遊戲領域、巢狀關卡與 Web 圖鑑各自驗證一次', (context) => {
+  const fixture = setupFixture(context);
+  const { root } = fixture;
+  addModuleTable(fixture, 'src/game/skills', 'skills');
+  addModuleTable(fixture, 'src/game/stages/deep_tide_rift', 'deep-tide-attacks');
+  addModuleTable(fixture, 'src/web/ui/wiki', 'wiki-loot');
+  assert.deepEqual(validateDataSchemas(root, { write: true }), { inspected: 4, diagnostics: [] });
+  assert.deepEqual(validateDataSchemas(root), { inspected: 4, diagnostics: [] });
+});
+
+test('重複來源、缺整組資料或無效位置均阻止產生檔寫入', (context) => {
+  const fixture = setupFixture(context);
+  const { root, write, generated } = fixture;
+  addModuleTable(fixture, 'src/game/skills', 'sample');
+  addModuleTable(fixture, 'src/engine/private', 'misplaced');
+  write('src/game/stages/deep_tide_rift/extra.schema.ts', 'export default {};');
+  write('src/web/ui/wiki/data/wiki-loot.schema.json', {});
+  const { diagnostics } = validateDataSchemas(root, {
+    write: true, requiredTables: ['sample', 'removed'],
+  });
+  for (const pattern of [/重複.*sample/, /缺少.*removed/, /misplaced\.data\.json/, /extra\.schema\.ts/, /wiki-loot\.schema\.json/]) {
+    assert.ok(diagnostics.some(line => pattern.test(line)), diagnostics.join('\n'));
+  }
+  assert.equal(fs.existsSync(path.join(root, generated)), false);
+});
+
+test('靜態載入器遇到無效引擎別名時回報本機解析錯誤', (context) => {
+  const { root, write } = setupFixture(context);
+  write('tsconfig.json', { compilerOptions: { paths: { '@engine': ['./src/engine/missing.ts'] } } });
+  write('src/game/broken.ts', "export { step } from '@engine';");
+  assert.throws(() => createStaticModuleLoader(root)('src/game/broken.ts'), /無法解析本機模組/);
+});
 
 test('驗證 JSON、語言 key 與產生檔。檢查模式保留過期檔供使用者比對', (context) => {
   const { root, write, source, generated, data } = setupFixture(context);
@@ -129,11 +175,11 @@ test('全職業升級選卡使用存在的技能圖示，並修復續玩手牌�
   const load = createStaticModuleLoader(root);
   const assetRoot = path.join(root, 'game-assets');
   const manifest = JSON.parse(fs.readFileSync(path.join(assetRoot, 'manifest.json'), 'utf8'));
-  const { getFirstJobs, getSecondJobs, getStartSkill } = load('src/entities/job/index.ts');
-  const { ACTIVE_SKILL_SPECS, PASSIVE_SKILL_SPECS, getJobSkillPool } = load('src/entities/skill/index.ts');
-  const { rollLevelUpChoices } = load('src/widgets/battle-arena/model/progression/picker-system.ts');
-  const { createRuntimeSkillSlot } = load('src/widgets/battle-arena/model/skills/skill-executor.ts');
-  const { resolvePickerCardIcon } = load('src/pages/battle/model/progression/picker-view.rules.ts');
+  const { getFirstJobs, getSecondJobs, getStartSkill } = load('src/game/jobs/index.ts');
+  const { ACTIVE_SKILL_SPECS, PASSIVE_SKILL_SPECS, getJobSkillPool } = load('src/game/skills/index.ts');
+  const { rollLevelUpChoices } = load('src/game/progression/picker-system.ts');
+  const { createRuntimeSkillSlot } = load('src/game/skills/skill-executor.ts');
+  const { resolvePickerCardIcon } = load('src/web/pages/battle/model/progression/picker-view.rules.ts');
   const jobs = getFirstJobs().flatMap((job) => [job, ...getSecondJobs(job.id)]);
   const swordsman = 'swordsman';
   const choices = {
@@ -203,12 +249,12 @@ test('裝備提示統一由 inspect-gear 組裝，共用提示負責渲染', () 
     if (/class="tooltip-heading"/.test(source) && /<ro-gear-icon\b/.test(source)) renderers.push(relative);
     assert.doesNotMatch(source, /sockets:\s*gear\.cards\.map\(/u, relative);
   }
-  assert.deepEqual(constructors, ['features/inspect-gear/model/gear-tooltip.ts']);
-  assert.deepEqual(renderers, ['shared/ui/overlay/tooltip-content.component.ts']);
+  assert.deepEqual(constructors, ['web/ui/inspect-gear/model/gear-tooltip.ts']);
+  assert.deepEqual(renderers, ['web/ui/controls/overlay/tooltip-content.component.ts']);
 });
 
 test('暫停與結算的提示沿用視窗的介面比例', () => {
-  const summary = fs.readFileSync(new URL('../src/widgets/pause-summary/ui/pause-summary.component.ts', import.meta.url), 'utf8');
+  const summary = fs.readFileSync(new URL('../src/web/ui/pause-summary/ui/pause-summary.component.ts', import.meta.url), 'utf8');
   const base = fs.readFileSync(new URL('../src/shared/styles/base.css', import.meta.url), 'utf8');
   assert.equal(/--ui\s*:/u.test(summary), false, '暫停與結算須從根元素繼承介面比例');
   assert.match(summary, /\.overlay\s*>\s*ro-window\s*\{\s*--ro-tooltip-zoom:\s*1\s*;/u);
@@ -216,9 +262,9 @@ test('暫停與結算的提示沿用視窗的介面比例', () => {
   assert.match(base, /\.tooltip\s*\{\s*zoom:\s*var\(--ro-tooltip-zoom,\s*var\(--ui\)\)\s*;/u);
 });
 
-test('正式戰鬥的固定種子事件、續玩及塔重播符合戰場基準', async () => {
-  const { verifyBattleArenaBaseline } = await import('./battle-arena-baseline.mjs');
-  await verifyBattleArenaBaseline();
+test('無畫面戰鬥、續玩及塔重播符合戰場基準，且未載入 Angular 或 Three.js', () => {
+  // 獨立行程避免其他測試已載入的 Angular 編譯器或模組快取影響判斷。
+  execFileSync(process.execPath, [path.join(import.meta.dirname, 'check-headless-battle.mjs')]);
 });
 
 test('正式頁及訓練頁只透過公開入口引用戰場', () => {
@@ -226,7 +272,7 @@ test('正式頁及訓練頁只透過公開入口引用戰場', () => {
   const api = 'src/widgets/battle-arena/index.ts';
   const types = 'src/widgets/battle-arena/model/arena.types.ts';
   const registry = 'src/widgets/battle-arena/stages/registry.ts';
-  const stage = 'src/widgets/battle-arena/stages/prt_castle/index.ts';
+  const stage = 'src/widgets/battle-arena/stages/stage-module.ts';
   const hud = 'src/widgets/battle-hud/index.ts';
   const otherPage = 'src/pages/training-ground/index.ts';
   const files = [...pages, api, types, registry, stage, hud, otherPage];
@@ -267,4 +313,496 @@ test('戰場基準分辨快照欄位變動與事件回歸', async () => {
     assert.doesNotMatch(error.message, /--write/);
     return true;
   });
+});
+
+/** 以真實 TypeScript 解析驗證模組入口、頁面與未遷移路由可共存。 */
+function setupModuleFixture(context) {
+  const { root, write } = setupFixture(context);
+  write('tsconfig.json', { compilerOptions: { module: 'preserve', paths: {
+    '@engine': ['./src/engine/index.ts'],
+    '@game': ['./src/game/index.ts'],
+    '@game/jobs': ['./src/game/jobs/index.ts'],
+    '@game/skills': ['./src/game/skills/index.ts'],
+    '@game/monsters': ['./src/game/monsters/index.ts'],
+    '@game/stages': ['./src/game/stages/index.ts'],
+    '@game/characters': ['./src/game/characters/index.ts'],
+    '@game/items': ['./src/game/items/index.ts'],
+    '@game/equipment': ['./src/game/equipment/index.ts'],
+    '@game/inventory': ['./src/game/inventory/index.ts'],
+    '@game/presentation': ['./src/game/presentation/index.ts'],
+    '@renderer': ['./src/renderer/index.ts'],
+    '@web/*': ['./src/web/*'],
+    '@pages/*': ['./src/pages/*'],
+  } } });
+  write('src/engine/index.ts', 'export const step = 1;');
+  write('src/game/index.ts', "import { step } from '@engine';");
+  write('src/game/presentation/index.ts', 'export type Frame = number;');
+  write('src/renderer/index.ts', "import type { Frame } from '@game/presentation'; import 'three';");
+  write('src/web/main.ts', "import './app/routes';");
+  write('src/web/app/routes.ts', "const page = () => import('@web/pages/battle');");
+  write('src/web/pages/battle/index.ts', "import '@game'; import '@renderer'; import './view';");
+  write('src/web/pages/battle/view.ts', "import '@angular/core';");
+  write('src/app/routes.ts', "const page = () => import('@pages/town');");
+  write('src/pages/town/index.ts', 'export {};');
+  return { root, write };
+}
+
+test('舊路由與新延遲路由均可引用頁面入口，畫面可讀取遊戲型別', (context) => {
+  const { root } = setupModuleFixture(context);
+  assert.deepEqual(checkProject(root).diagnostics, []);
+});
+
+test('HUD 只可使用已登記的介面服務，禁止跨入單局或私有實作', context => {
+  const { root, write } = setupModuleFixture(context);
+  for (const name of ['locale', 'locale/testing', 'battle', 'storage']) {
+    write('src/web/adapters/' + name + '/index.ts', 'export const value = 1;');
+  }
+  write('src/web/adapters/locale/private.ts', 'export const value = 1;');
+  const hud = 'src/web/ui/battle-hud/view.ts';
+  write(hud, "import { value } from '@web/adapters/locale';");
+  assert.deepEqual(checkProject(root).diagnostics, []);
+  for (const source of [
+    "import '@web/adapters/battle';",
+    "import '@web/adapters/storage';",
+    "import '@web/adapters/locale/private';",
+    "import '@web/adapters/locale/testing';",
+    "import '../../adapters/locale';",
+    "export * from '@web/adapters/locale';",
+  ]) {
+    write(hud, source);
+    assert.ok(checkProject(root).diagnostics.some(d => d.from === hud && d.code === 'MODULE_IMPORT'), source);
+  }
+});
+
+test('新舊模組不可透過相對路徑、轉匯、型別或動態載入繞過公開入口與方向', (context) => {
+  const { root, write } = setupModuleFixture(context);
+  const cases = [
+    ['engine/bad.ts', "export * from '@game';"],
+    ['game/bad.ts', "type T = import('@renderer').T;"],
+    ['game/bad.spec.ts', "import('../web/pages/battle');"],
+    ['renderer/bad.ts', "export type { T } from '@web/pages/battle';"],
+    ['renderer/cmd.ts', "import '@game';"],
+    ['renderer/view.ts', "import '@game/presentation';"],
+    ['web/pages/other/index.ts', "import '../battle';"],
+    ['web/app/direct.ts', "import('../pages/battle/view');"],
+    ['web/adapters/bad.ts', "export * from '../ui/panel';"],
+    ['web/ui/panel.ts', "import '@web/pages/battle';"],
+    ['web/shared/bad.ts', "import '../../game/index';"],
+    ['app/bad.ts', "export * from '@engine';"],
+    ['web/ui/old.ts', "import '../../pages/town';"],
+    ['game/deep.ts', "import '../engine/private';"],
+    ['game/pkg.ts', "import type { T } from '@angular/core';", 'FORBIDDEN_REFERENCE'],
+    ['game/sub.ts', "import('three/addons/loaders/GLTFLoader.js');", 'FORBIDDEN_REFERENCE'],
+    ['engine/pkg.ts', "export type { T } from 'three';", 'FORBIDDEN_REFERENCE'],
+    ['engine/io.ts', "import 'node:fs';", 'FORBIDDEN_REFERENCE'],
+    ['renderer/pkg.ts', "import '@angular/common';", 'FORBIDDEN_REFERENCE'],
+    ['web/ui/pkg.ts', "import 'three';", 'FORBIDDEN_REFERENCE'],
+    ['web/ui/stale.ts', "import '@pages/town';", 'FORBIDDEN_REFERENCE'],
+    ['web/ui/removed.ts', "import '@widgets/missing';", 'FORBIDDEN_REFERENCE'],
+    ['web/ui/deep.ts', "import '@engine/private';", 'FORBIDDEN_REFERENCE'],
+  ];
+  write('src/engine/private.ts', 'export {};');
+  for (const [file, source] of cases) write('src/' + file, source);
+  const { diagnostics } = checkProject(root);
+  for (const [file, , code = 'MODULE_IMPORT'] of cases) {
+    assert.ok(diagnostics.some(d => d.from === 'src/' + file && d.code === code), file);
+  }
+});
+
+test('拒絕新舊目錄的 .data.ts，保留目錄入口與 JSON 資料', () => {
+  const files = ['src/entities/item/model/bad.data.ts', 'src/game/items/bad.data.ts',
+    'src/game/items/valid.catalog.ts', 'src/game/items/data/valid.data.json'];
+  const errors = validateGraph({ files, edges: [] });
+  assert.deepEqual(errors.filter(d => d.code === 'LEGACY_DATA_FILE').map(d => d.from), files.slice(0, 2));
+});
+
+test('遊戲資料留在 game，正式程式透過同領域的 catalog 讀取', () => {
+  const src = path.resolve(import.meta.dirname, '../src');
+  // TODO: docs/battle-fsd-split/TASK.md T44 - 三份顯示資料移至 web/ui 後移除舊路徑清單。
+  const legacyViews = new Set([
+    'features/read-changelog/data/changelog-index.data.json',
+    'widgets/wiki/data/wiki-combat.data.json',
+    'widgets/wiki/data/wiki-loot.data.json',
+  ]);
+  for (const entry of fs.readdirSync(src, { recursive: true, withFileTypes: true })) {
+    if (!entry.isFile()) continue;
+    const file = path.join(entry.parentPath, entry.name);
+    const relative = path.relative(src, file).replaceAll('\\', '/');
+    if (relative.endsWith('.data.json')) {
+      assert.ok(/^(game|web\/ui)\//.test(relative) || legacyViews.has(relative), relative);
+    }
+    if (!relative.startsWith('game/') || !relative.endsWith('.ts') || /\.(spec|test)\.ts$/.test(relative)) continue;
+    const source = fs.readFileSync(file, 'utf8');
+    if (!source.includes('.data.json')) continue;
+    for (const { specifier } of extractModuleSpecifiers(source, file)) {
+      if (!specifier.endsWith('.data.json')) continue;
+      assert.match(relative, /\.catalog\.ts$/, relative);
+      assert.match(specifier, /^\.\/data\/[^/]+\.data\.json$/, relative);
+    }
+  }
+});
+
+test('已登記的舊入口只允許以正式別名轉匯，不能透過相對路徑或動態匯入繞過', () => {
+  const from = 'src/shared/lib/game-loop/fixed-timestep.ts';
+  const to = 'src/engine/index.ts';
+  /** 把一則待驗證的宣告放入同一條已登記的依賴。 */
+  const check = source => validateGraph({
+    files: [from, to], edges: [{ from, to, ...extractModuleSpecifiers(source)[0] }],
+  });
+  assert.deepEqual(check("export { accumulateFixedSteps } from '@engine';"), []);
+  assert.ok(check("export * from '../../../engine';").some(d => d.code === 'MODULE_IMPORT'));
+  assert.ok(check("import('@engine');").some(d => d.code === 'MODULE_IMPORT'));
+});
+
+test('舊資料入口只能轉匯本領域的目錄入口，不能預載遊戲根入口或讀取私有檔案', (context) => {
+  const { root, write } = setupModuleFixture(context);
+  const from = 'src/entities/job/index.ts';
+  write('src/game/jobs/index.ts', 'export const job = 1;');
+  write('src/game/jobs/catalog.ts', 'export const job = 1;');
+  write('src/game/skills/index.ts', 'export {};');
+  write(from, "export { job } from '@game/jobs';");
+  assert.deepEqual(checkProject(root).diagnostics, []);
+  for (const source of [
+    "export * from '@game';",
+    "export * from '../../game/jobs';",
+    "export * from '../../game/jobs/index';",
+    "export * from '../../game/jobs/catalog';",
+    "export * from '../../game/skills';",
+    "export * from '@game/skills';",
+    "import '@game/jobs';",
+    "import('@game/jobs');",
+    "import('../../game/jobs');",
+  ]) {
+    write(from, source);
+    assert.ok(checkProject(root).diagnostics.some(d => d.from === from && d.code === 'MODULE_IMPORT'), source);
+  }
+  const other = 'src/entities/job/model/other.ts';
+  const renderer = 'src/renderer/jobs.ts';
+  write(other, "export * from '@game/jobs';");
+  write(renderer, "import type { job } from '@game/jobs';");
+  const invalid = checkProject(root).diagnostics.filter(d => d.code === 'MODULE_IMPORT');
+  assert.ok(invalid.some(d => d.from === other));
+  assert.ok(invalid.some(d => d.from === renderer));
+});
+
+test('專案只設定遊戲根入口、畫面型別和八個領域的精確別名', () => {
+  const file = path.resolve(import.meta.dirname, '../tsconfig.json');
+  const { config, error } = ts.readConfigFile(file, ts.sys.readFile);
+  assert.equal(error, undefined);
+  const paths = Object.entries(config.compilerOptions.paths).filter(([name]) => name.startsWith('@game'));
+  assert.deepEqual(Object.fromEntries(paths), {
+    '@game': ['./src/game/index.ts'],
+    '@game/presentation': ['./src/game/presentation/index.ts'],
+    '@game/jobs': ['./src/game/jobs/index.ts'],
+    '@game/skills': ['./src/game/skills/index.ts'],
+    '@game/monsters': ['./src/game/monsters/index.ts'],
+    '@game/stages': ['./src/game/stages/index.ts'],
+    '@game/characters': ['./src/game/characters/index.ts'],
+    '@game/items': ['./src/game/items/index.ts'],
+    '@game/equipment': ['./src/game/equipment/index.ts'],
+    '@game/inventory': ['./src/game/inventory/index.ts'],
+  });
+});
+
+test('Web 可分開載入八個領域，深層匯入和錯誤的別名目標均須失敗', (context) => {
+  const { root, write } = setupModuleFixture(context);
+  const from = 'src/web/adapters/catalog.ts';
+  const domains = ['jobs', 'skills', 'monsters', 'stages', 'characters', 'items', 'equipment', 'inventory'];
+  for (const domain of [...domains, 'run-items']) write(`src/game/${domain}/index.ts`, 'export {};');
+  write(from, domains.map(domain => `import '@game/${domain}';`).join('\n'));
+  assert.deepEqual(checkProject(root).diagnostics, []);
+
+  for (const [file, source, code] of [
+    [from, "import '@game/jobs/index';", 'FORBIDDEN_REFERENCE'],
+    [from, "import('@game/skills/data/skills.data.json');", 'FORBIDDEN_REFERENCE'],
+    [from, "export * from '@game/private';", 'FORBIDDEN_REFERENCE'],
+    ['src/entities/card/index.ts', "export * from '@game/items/cards';", 'FORBIDDEN_REFERENCE'],
+    ['src/entities/jewel/model/game.ts', "export * from '@game/equipment';", 'MODULE_IMPORT'],
+    ['src/entities/run-item/model/game.ts', "export * from '../../../game/run-items';", 'MODULE_IMPORT'],
+    [from, "export * from '@game/items/index';", 'FORBIDDEN_REFERENCE'],
+    [from, "import type { GearInstance } from '@game/equipment/equipment.types';", 'FORBIDDEN_REFERENCE'],
+    [from, "import('@game/inventory/data/inventory-options.data.json');", 'FORBIDDEN_REFERENCE'],
+    ['src/entities/item/index.ts', "export * from '@game/inventory';", 'MODULE_IMPORT'],
+    ['src/entities/account-stash/model/account-stash.ts', "export * from '@game';", 'MODULE_IMPORT'],
+    ['src/renderer/gear.ts', "import type { GearInstance } from '@game/equipment';", 'MODULE_IMPORT'],
+    [from, "import '../../game/monsters';", 'MODULE_IMPORT'],
+    ['src/entities/job/index.ts', "export * from '@game/jobs/jobs.rules';", 'FORBIDDEN_REFERENCE'],
+    ['src/engine/tick.ts', "import '@game/stages';", 'MODULE_IMPORT'],
+    ['src/game/other.ts', "import '@game/characters';", 'MODULE_IMPORT'],
+  ]) {
+    write(file, source);
+    assert.ok(checkProject(root).diagnostics.some(d => d.from === file && d.code === code), source);
+    write(file, 'export {};');
+  }
+
+  write('tsconfig.json', { compilerOptions: { module: 'preserve', paths: {
+    '@game/jobs': ['./src/game/skills/index.ts'],
+  } } });
+  write(from, "import '@game/jobs';");
+  assert.ok(checkProject(root).diagnostics.some(d => d.from === from && d.code === 'MODULE_IMPORT'));
+});
+
+test('舊領域入口只允許透過指定的公開別名轉匯', (context) => {
+  const { root, write } = setupModuleFixture(context);
+  for (const [entity, domain, folder] of [
+    ['map', 'stages', 'maps'],
+    ['tower', 'stages', 'modes/endless-tower'],
+    ['pet', 'inventory', 'pets'],
+    ['cosmetics', 'inventory', 'cosmetics'],
+    ['achievement', 'inventory', 'achievements'],
+    ['talent', 'skills', 'talents'],
+    ['difficulty', 'stages', 'difficulty'],
+    ['status-effect', 'monsters', 'combat/status-effects'],
+  ]) {
+    const from = 'src/entities/' + entity + '/index.ts';
+    const alias = '@game/' + domain;
+    write('src/game/' + domain + '/index.ts', 'export {};');
+    write('src/game/' + folder + '/index.ts', 'export {};');
+    write(from, "export * from '" + alias + "';");
+    assert.deepEqual(checkProject(root).diagnostics, []);
+    for (const [source, code] of [
+      ["export * from '@game';", 'MODULE_IMPORT'],
+      ["export * from '../../game/" + folder + "';", 'MODULE_IMPORT'],
+      ["export * from '" + alias + "/index';", 'FORBIDDEN_REFERENCE'],
+    ]) {
+      write(from, source);
+      assert.ok(checkProject(root).diagnostics.some(d => d.from === from && d.code === code), source);
+    }
+    write(from, 'export {};');
+  }
+});
+
+test('轉職試煉只允許舊入口透過關卡公開別名轉匯', (context) => {
+  const { root, write } = setupModuleFixture(context);
+  const from = 'src/features/run-progress/model/promotion-trial.ts';
+  write('src/game/stages/index.ts', 'export {};');
+  write('src/game/progression/index.ts', 'export {};');
+  write('src/game/characters/index.ts', 'export {};');
+  write(from, "export * from '@game/stages';");
+  assert.deepEqual(checkProject(root).diagnostics, []);
+  for (const [source, code] of [
+    ["export * from '@game';", 'MODULE_IMPORT'],
+    ["export * from '@game/characters';", 'MODULE_IMPORT'],
+    ["export * from '../../../game/progression';", 'MODULE_IMPORT'],
+    ["export * from '@game/stages/index';", 'FORBIDDEN_REFERENCE'],
+    ["import '@game/stages';", 'MODULE_IMPORT'],
+  ]) {
+    write(from, source);
+    assert.ok(checkProject(root).diagnostics.some(d => d.from === from && d.code === code), source);
+  }
+});
+
+test('戰場的資料轉接只能轉匯各自登記的遊戲入口', (context) => {
+  const { root, write } = setupModuleFixture(context);
+  for (const domain of ['items', 'skills', 'stages']) write('src/game/' + domain + '/index.ts', 'export {};');
+  for (const [file, allowed] of [
+    ['model/battle-tables', ['items', 'stages']],
+    ['model/game', ['stages']],
+  ]) {
+    const from = 'src/widgets/battle-arena/' + file + '.ts';
+    for (const domain of ['items', 'skills', 'stages']) {
+      const alias = '@game/' + domain;
+      write(from, "export * from '" + alias + "';");
+      const diagnostics = checkProject(root).diagnostics;
+      if (allowed.includes(domain)) assert.deepEqual(diagnostics, []);
+      else assert.ok(diagnostics.some(d => d.from === from && d.code === 'MODULE_IMPORT'));
+    }
+    const alias = '@game/' + allowed[0];
+    for (const [source, code] of [
+      ["import '" + alias + "';", 'MODULE_IMPORT'],
+      ["export * from '" + alias + "/index';", 'FORBIDDEN_REFERENCE'],
+    ]) {
+      write(from, source);
+      assert.ok(checkProject(root).diagnostics.some(d => d.from === from && d.code === code), source);
+    }
+    write(from, 'export {};');
+  }
+});
+
+test('單局存檔及塔內儲存只允許已登記的公開轉接', (context) => {
+  const { root, write } = setupModuleFixture(context);
+  write('src/web/adapters/storage/index.ts', 'export {};');
+  write('src/web/adapters/storage/tower/index.ts', 'export {};');
+  write('src/game/saves/run-session/index.ts', 'export {};');
+  for (const [from, allowed, denied] of [
+    ['src/entities/run-session/index.ts', '@game', '../../game/saves/run-session'],
+    ['src/shared/lib/storage/index.ts', '@game', '@web/adapters/storage'],
+    ['src/entities/tower/index.ts', '@web/adapters/storage/tower', '@web/adapters/storage'],
+    ['src/shared/lib/storage/browser-storage.ts', '@web/adapters/storage', '@game'],
+  ]) {
+    write(from, "export type { StoragePort } from '" + allowed + "';");
+    assert.deepEqual(checkProject(root).diagnostics, []);
+    for (const statement of ["export * from '" + denied + "';", "import '" + allowed + "';"]) {
+      write(from, statement);
+      assert.ok(checkProject(root).diagnostics.some(d => d.from === from && d.code === 'MODULE_IMPORT'), statement);
+    }
+    write(from, 'export {};');
+  }
+});
+
+test('成就、天賦、物品、寶石與倉庫移入遊戲後，不再允許跨實體使用舊的職業與修補入口', () => {
+  for (const [from, to] of [
+    ['src/entities/achievement/model/achievement.ts', 'src/entities/job/@x/achievement.ts'],
+    ['src/entities/talent/model/talent.rules.ts', 'src/entities/job/@x/talent.ts'],
+    ['src/entities/jewel/model/jewel-identifiers.ts', 'src/entities/job/@x/jewel.ts'],
+    ['src/entities/item/model/equipment.schema.ts', 'src/entities/job/@x/item.ts'],
+    ['src/entities/account-stash/model/account-stash.ts', 'src/entities/item/@x/account-stash.ts'],
+  ]) {
+    const diagnostics = validateGraph({ files: [from, to], edges: [{ from, to, kind: 'import' }] });
+    assert.ok(diagnostics.some(d => d.code === 'CROSS_SLICE_IMPORT'), to);
+  }
+});
+
+test('偵測整份轉接檔或單一目標失效，其他檔案的轉匯不能替代原登記', () => {
+  const from = 'src/entities/item/index.ts';
+  const items = 'src/game/items/index.ts';
+  const equipment = 'src/game/equipment/index.ts';
+  const bridges = new Map([[from, [items, equipment]]]);
+  const edges = [{ from, to: items }, { from, to: equipment }];
+  assert.deepEqual(validateLegacyBridges({ edges }, bridges), []);
+  const errors = validateLegacyBridges({ edges: [
+    edges[0], edges[0], { from: 'src/entities/item/model/game.ts', to: equipment },
+  ] }, bridges);
+  assert.equal(errors.length, 1);
+  assert.equal(errors[0].code, 'STALE_BRIDGE');
+  assert.equal(errors[0].from, from);
+  assert.equal(errors[0].to, equipment);
+  assert.deepEqual(validateLegacyBridges({ edges: [] }, bridges).map(d => d.to), [items, equipment]);
+});
+
+test('戰鬥公式只允許指定的舊入口轉匯，拒絕深層路徑與未登記的使用端', (context) => {
+  const { root, write } = setupModuleFixture(context);
+  write('src/game/stages/index.ts', 'export {};');
+  write('src/game/combat/formulas.ts', 'export {};');
+  const entries = [
+    'src/widgets/battle-arena/model/battle-constants.ts',
+    'src/widgets/battle-arena/model/combat/damage-pipeline.ts',
+    'src/widgets/battle-arena/model/combat/attack-speed.ts',
+    'src/widgets/battle-arena/model/player/player-init.ts',
+    'src/widgets/battle-arena/model/progression/passive-upgrade.ts',
+    'src/widgets/battle-arena/model/battle-stat-breakdown.ts',
+    'src/widgets/character-panel/model/combat-stats.ts',
+    'src/pages/training-ground/model/practice-config.ts',
+  ];
+  for (const file of entries) write(file, "export * from '@game/stages';");
+  assert.deepEqual(checkProject(root).diagnostics, []);
+  for (const file of entries) write(file, "export * from '@game/combat/formulas';");
+  const outsider = 'src/widgets/character-panel/model/other.ts';
+  write(outsider, "export * from '@game/stages';");
+  const errors = checkProject(root).diagnostics;
+  for (const file of entries) assert.ok(errors.some(d => d.from === file && d.code === 'FORBIDDEN_REFERENCE'));
+  assert.ok(errors.some(d => d.from === outsider && d.code === 'MODULE_IMPORT'));
+});
+
+test('首領清冊隨原作宣告移動，保留 UTF-8 位元組位置，拒絕缺段或截斷', context => {
+  const { root, write } = setupFixture(context);
+  const file = path.join(root, 'sample.js');
+  const prefix = '略過前段。const We = ["城堡"];';
+  write('sample.js', prefix + 'const key = 1;for(const a of We){}');
+  const { tree, offset } = readBundleSection(file, 3, 200, 'const We', 'for(const a of We)');
+  assert.equal(tree.statements.length, 2);
+  assert.equal(offset(tree.statements[1]), Buffer.byteLength(prefix));
+  assert.throws(() => readBundleSection(file, 3, 200, 'const X', 'for('), /找不到起點 const X/);
+  assert.throws(() => readBundleSection(file, 3, Buffer.byteLength(prefix), 'const We', 'for('), /找不到終點 for/);
+  assert.throws(() => readBundleSection(file, 3, 200, 'const We', ']'), /語法不完整/);
+});
+
+test('模擬器及劇情規則不會透過音效或其他轉接載入關卡畫面', () => {
+  const root = path.resolve(import.meta.dirname, '..');
+  const { files, edges } = collectSourceGraph(root);
+  const entries = [
+    'src/game/index.ts', 'src/game/stages/index.ts', 'src/game/inventory/index.ts', 'src/game/characters/index.ts',
+    'src/game/runtime/battle-simulator.ts', 'src/game/stages/gameplay-registry.ts',
+  ];
+  const imports = new Map();
+  for (const { from, to, kind } of edges) {
+    if (kind === 'type-import' || kind === 'type-export') continue;
+    if (!imports.has(from)) imports.set(from, []);
+    imports.get(from).push(to);
+  }
+  // 逐層追蹤執行期轉匯。單看模擬器的直接匯入會漏掉共用常數帶入的畫面。
+  const reachable = new Set(entries);
+  for (const entry of entries) assert.ok(files.includes(entry), entry);
+  for (const file of reachable) {
+    for (const target of imports.get(file) ?? []) reachable.add(target);
+  }
+  for (const file of reachable) {
+    assert.match(file, /^src\/(?:game|engine)\//, file);
+  }
+  for (const file of [
+    'src/widgets/battle-arena/stages/registry.ts', 'src/renderer/stages/registry.ts',
+    'src/renderer/stages/prt_castle/castle-elite-fight-view.ts', 'src/renderer/stages/sunken/story-view.ts',
+  ]) {
+    assert.ok(files.includes(file), file);
+    assert.ok(!reachable.has(file), file);
+  }
+});
+
+test('共用戰鬥流程只透過註冊表啟用具體關卡，首領可讀取深潮招式資料及落點', () => {
+  const { edges } = collectSourceGraph(path.resolve(import.meta.dirname, '..'));
+  const violations = edges.filter(({ from, to }) =>
+    /^src\/game\/(?:runtime|spawning|bosses|modes\/festival|loot)\//.test(from)
+    && !from.endsWith('.spec.ts') && /^src\/game\/stages\/[^/]+\//.test(to)
+    && !(from === 'src/game/bosses/deep_tide_rift/deep-tide-atoms.ts'
+      && /^src\/game\/stages\/deep_tide_rift\/deep-tide-attacks\.(?:catalog|rules)\.ts$/.test(to)));
+  assert.deepEqual(violations, []);
+});
+
+test('舊瀏覽器入口只能轉匯已登記的轉接器，禁止跨領域及深層匯入', context => {
+  const { root, write } = setupModuleFixture(context);
+  const from = 'src/shared/lib/input/index.ts';
+  write('src/web/adapters/input/index.ts', 'export {};');
+  write('src/web/adapters/input/input-router.ts', 'export {};');
+  write('src/web/adapters/audio/index.ts', 'export {};');
+  write(from, "export * from '@web/adapters/input';");
+  assert.deepEqual(checkProject(root).diagnostics, []);
+  for (const source of [
+    "export * from '@web/adapters/input/index';",
+    "export * from '../../../web/adapters/input';",
+    "export * from '@web/adapters/input/input-router';",
+    "export * from '@web/adapters/audio';",
+    "import('@web/adapters/input');",
+  ]) {
+    write(from, source);
+    assert.ok(checkProject(root).diagnostics.some(d => d.from === from && d.code === 'MODULE_IMPORT'), source);
+  }
+});
+
+test('具名的純字串列舉須從常數推導型別，欄位選取與物件聯集保持原有型別', () => {
+  const root = path.resolve(import.meta.dirname, '../src');
+  const aliases = [];
+  for (const file of fs.readdirSync(root, { recursive: true })) {
+    if (!file.endsWith('.ts') || file.endsWith('.d.ts') || file.endsWith('.generated.ts')) continue;
+    const text = fs.readFileSync(path.join(root, file), 'utf8');
+    if (!text.includes('|')) continue;
+    const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest);
+    /** 只檢查具名別名本身，不改變 Pick、Omit 或事件物件內的辨識欄位。 */
+    function visit(node) {
+      if (ts.isTypeAliasDeclaration(node) && ts.isUnionTypeNode(node.type)
+        && node.type.types.every(member => ts.isLiteralTypeNode(member) && ts.isStringLiteral(member.literal))) {
+        aliases.push(file + ' ' + node.name.text);
+      }
+      ts.forEachChild(node, visit);
+    }
+    visit(source);
+  }
+  assert.deepEqual(aliases, []);
+});
+
+test('首頁語系與偏好設定不會透過儲存入口預載塔樓及戰鬥資料', () => {
+  const root = path.resolve(import.meta.dirname, '..');
+  const { files, edges } = collectSourceGraph(root);
+  const entries = ['src/web/adapters/locale/index.ts', 'src/web/adapters/storage/index.ts'];
+  for (const entry of entries) assert.ok(files.includes(entry), entry);
+  const reachable = new Set(entries);
+  for (const file of reachable) {
+    for (const edge of edges) {
+      if (edge.from !== file || edge.kind === 'dynamic-import' || edge.kind === 'type-import' || edge.typeOnly) continue;
+      reachable.add(edge.to);
+    }
+  }
+  for (const file of ['src/web/adapters/storage/tower/index.ts', 'src/game/stages/index.ts',
+    'src/game/skills/index.ts', 'src/game/equipment/index.ts']) {
+    assert.ok(!reachable.has(file), file);
+  }
 });

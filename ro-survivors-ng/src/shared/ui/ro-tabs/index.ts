@@ -1,1 +1,1 @@
-export { RoTabsComponent, type RoTabItem } from './ro-tabs.component';
+export { RoTabsComponent, type RoTabItem } from '@web/ui/controls';

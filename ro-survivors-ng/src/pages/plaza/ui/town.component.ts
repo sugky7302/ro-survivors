@@ -92,13 +92,35 @@ import { AchievementsComponent } from '@widgets/achievements';
 import { SpecialDungeonsDialogComponent, type SpecialDungeonLaunch } from '@widgets/special-dungeons';
 import { warmAssets, stopWarmup } from '@shared/lib/pwa';
 
-const NPC_WINDOWS = {
-  smith: 'smith', jeweler: 'jeweler', festival: 'festival', librarian: 'wiki',
-  captain: 'stages', tower: 'tower', vendor: 'shop', petkeeper: 'petkeeper',
-  stylist: 'cosmetics', chronicle: 'achievements', armory: 'armory', kafra: 'presets',
-  special: 'special',
+const TownWindow = {
+  Smith: 'smith',
+  Jeweler: 'jeweler',
+  Festival: 'festival',
+  Wiki: 'wiki',
+  Stages: 'stages',
+  Tower: 'tower',
+  Shop: 'shop',
+  Petkeeper: 'petkeeper',
+  Cosmetics: 'cosmetics',
+  Achievements: 'achievements',
+  Armory: 'armory',
+  Presets: 'presets',
+  Special: 'special',
+  Character: 'character',
+  Options: 'options',
+  Suspended: 'suspended',
+  SkipStory: 'skip-story',
 } as const;
-type TownWindow = (typeof NPC_WINDOWS)[keyof typeof NPC_WINDOWS] | 'character' | 'options' | 'suspended' | 'skip-story';
+
+/** 廣場可開啟的 NPC 視窗及角色與遊戲設定視窗。 */
+type TownWindow = (typeof TownWindow)[keyof typeof TownWindow];
+
+const NPC_WINDOWS = {
+  smith: TownWindow.Smith, jeweler: TownWindow.Jeweler, festival: TownWindow.Festival, librarian: TownWindow.Wiki,
+  captain: TownWindow.Stages, tower: TownWindow.Tower, vendor: TownWindow.Shop, petkeeper: TownWindow.Petkeeper,
+  stylist: TownWindow.Cosmetics, chronicle: TownWindow.Achievements, armory: TownWindow.Armory, kafra: TownWindow.Presets,
+  special: TownWindow.Special,
+} as const;
 
 const PLAYER_SPEED = 320;
 

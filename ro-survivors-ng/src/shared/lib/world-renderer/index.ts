@@ -1,5 +1,5 @@
-export { WorldRenderer } from './world-renderer';
-export type { WorldRendererOptions } from './world-renderer';
+export { BattleViewport, WorldRenderer } from '@renderer';
+export type { WorldRendererOptions } from '@renderer';
 export {
   CAMERA_LIMITS,
   clampPitch,
@@ -7,8 +7,8 @@ export {
   rotateBy,
   wrapAngle,
   zoomBy,
-} from './camera';
-export type { CameraState } from './camera';
+} from '@renderer';
+export type { CameraState } from '@renderer';
 export { clampToBounds, isWalkable } from './collision';
 export type { Point, WalkMask } from './collision';
 export {
@@ -19,11 +19,11 @@ export {
   interpolateTerrainHeight,
   resolveTerrainTheme,
   roToWorld,
-} from './terrain';
-export type { TerrainCollision, TerrainFirePoint, TerrainMetadata, TerrainOptions, TerrainThemeEntry } from './terrain';
-export { decodeWallGeometry } from './wall-geometry';
-export type { DecodedWallGeometry } from './wall-geometry';
-export { BILLBOARD_SCALE, SpriteBillboard, createSpriteAtlasTexture, spriteFrameRect, spriteWorldSize } from './sprite-billboard';
-export type { SpriteFrameRect } from './sprite-billboard';
-export { paperdollFrameRect, placePaperdollBillboard } from './paperdoll-billboard';
-export { SPRITE_NEAR_BIAS, placeUprightBillboard } from './sprite-billboard';
+} from '@renderer';
+export type { TerrainCollision, TerrainFirePoint, TerrainMetadata, TerrainOptions, TerrainThemeEntry } from '@renderer';
+export { decodeWallGeometry } from '@renderer';
+export type { DecodedWallGeometry } from '@renderer';
+export { BILLBOARD_SCALE, SpriteBillboard, createSpriteAtlasTexture, spriteFrameRect, spriteWorldSize } from '@renderer';
+export type { SpriteFrameRect } from '@renderer';
+export { paperdollFrameRect, placePaperdollBillboard } from '@renderer';
+export { SPRITE_NEAR_BIAS, placeUprightBillboard } from '@renderer';

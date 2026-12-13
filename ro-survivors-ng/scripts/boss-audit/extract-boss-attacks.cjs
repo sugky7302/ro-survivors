@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Run from ro-survivors-ng. Read bounded byte ranges from local bundles.
+// 從 ro-survivors-ng 執行。只讀取本機原作檔案的指定區段。
 const fs = require('node:fs');
 const path = require('node:path');
 const ts = require(path.resolve('node_modules/typescript'));
@@ -7,18 +7,7 @@ const base = path.resolve('../ro-survivors-frontend-2026-12-02/build');
 const mName = 'main-B5fPZH1M.js';
 const sName = 'soul_linker-JI7_ZzFw.js';
 
-function slice(name, start, end) {
-  const fd = fs.openSync(path.join(base, name), 'r');
-  const buffer = Buffer.alloc(end - start);
-  try {
-    if (fs.readSync(fd, buffer, 0, buffer.length, start) !== buffer.length) throw new Error('Short read');
-  } finally { fs.closeSync(fd); }
-  const source = buffer.toString('utf8');
-  return {
-    tree: ts.createSourceFile(name, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS),
-    offset: (node) => start + Buffer.byteLength(source.slice(0, node.getStart())),
-  };
-}
+const { readBundleSection } = require('./bundle-section.cjs');
 
 function visit(node, fn) {
   fn(node);
@@ -47,11 +36,12 @@ function variables(tree) {
   return values;
 }
 
-const m = slice(mName, 304410, 673000);
-const s = slice(sName, 2668132, 2697800);
+// 檔名相同時，其他區段仍可能因改版而移動。用完整宣告的起點切開語法樹。
+const m = readBundleSection(path.join(base, mName), 290000, 730000, 'function GT(', 'function MM(');
+const s = readBundleSection(path.join(base, sName), 2650000, 2730000, 'const tm=[{id:"swordsman"', 'function CO(');
 const main = variables(m.tree);
 const soul = variables(s.tree);
-const select = slice(mName, 72290, 73950);
+const select = readBundleSection(path.join(base, mName), 65000, 90000, 'const We=[{id:"prontera"', 'for(const a of We)');
 const stageOrder = [];
 visit(select.tree, (node) => {
   if (!isObj(node) || !prop(node, 'id') || !prop(node, 'gsMin')) return;
@@ -373,7 +363,7 @@ for (const registry of ['Ec','QF','ZF','S1']) {
 const decorations = main.get('Uy').properties.map((entry) => ({
   boss: symbol(entry.name), offset: m.offset(entry), expression:splice(entry.initializer), ...trace(entry.initializer),
 }));
-const currentMonsterPath = 'src/entities/monster/data/monsters.data.json';
+const currentMonsterPath = 'src/game/monsters/data/monsters.data.json';
 const currentMonsterSource = fs.readFileSync(currentMonsterPath, 'utf8');
 const idLines = new Map(currentMonsterSource.split('\n').flatMap((line, index) => {
   const match = line.match(/^\s*"id": "([^"]+)",/u);
@@ -386,7 +376,7 @@ const current = Object.fromEntries(JSON.parse(currentMonsterSource).monsters.map
   },
 ]));
 const currentSummons = [];
-for (const [i,line] of fs.readFileSync('src/entities/monster/model/monster-behaviors.ts','utf8').split('\n').entries()) {
+for (const [i,line] of fs.readFileSync('src/game/monsters/monster-behaviors.rules.ts','utf8').split('\n').entries()) {
   const match = line.match(/\bbossId: '([^']+)', skillNameKey: '([^']+)', minionId: '([^']+)', count: (\d+), cooldownSec: (\d+), range: (\d+)/u);
   if (match) currentSummons.push({boss:match[1], key:match[2], minion:match[3], count:+match[4], cd:+match[5], range:+match[6], line:i+1});
 }
@@ -398,8 +388,8 @@ const extra = Object.fromEntries(['YF','zF','tF','summonRare','endlessBoss','pA'
   if (!definition) throw new Error('Missing supplemental routine ' + name);
   return [name,{offset:m.offset(definition),...trace(definition)}];
 }));
-const towerReach = JSON.parse(fs.readFileSync('src/entities/tower/data/tower-catalog.data.json', 'utf8')).catalog;
-const currentStageData = JSON.parse(fs.readFileSync('src/entities/stage/data/stages.data.json', 'utf8'));
+const towerReach = JSON.parse(fs.readFileSync('src/game/modes/endless-tower/data/tower-catalog.data.json', 'utf8')).catalog;
+const currentStageData = JSON.parse(fs.readFileSync('src/game/stages/data/stages.data.json', 'utf8'));
 const currentStages = Object.fromEntries([
   ...currentStageData.stages, ...Object.values(currentStageData.specials),
 ].map((stage) => [

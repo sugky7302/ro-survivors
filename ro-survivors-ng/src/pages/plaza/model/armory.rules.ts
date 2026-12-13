@@ -20,7 +20,14 @@ export const ARMORY_WEAPON_PRICE = 60;
 
 const STARTER_WEAPON_ID_SET: ReadonlySet<number> = new Set(ARMORY_STARTER_WEAPON_IDS);
 
-export type ArmoryPurchaseError = 'invalid_item' | 'cannot_equip' | 'insufficient_kafra';
+export const ArmoryPurchaseError = {
+  InvalidItem: 'invalid_item',
+  CannotEquip: 'cannot_equip',
+  InsufficientKafra: 'insufficient_kafra',
+} as const;
+
+/** 標示軍械庫拒絕購買的原因，供介面選擇提示文字。 */
+export type ArmoryPurchaseError = (typeof ArmoryPurchaseError)[keyof typeof ArmoryPurchaseError];
 
 export type ArmoryPurchaseResult =
   | { readonly ok: true; readonly stash: AccountStash; readonly item: GearInstance }

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import type { AssetManifest } from '@shared/lib/assets';
-import { MapTorchVisuals } from './map-torch-visuals';
+import { MapTorchVisuals } from '../../lib/battle-visuals';
 
 afterEach(() => vi.restoreAllMocks());
 

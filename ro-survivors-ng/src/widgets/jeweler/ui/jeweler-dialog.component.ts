@@ -44,8 +44,13 @@ import {
 } from '@shared/ui';
 import { breakJewelsInStash, craftTargetedJewelInStash } from '../model/jeweler.rules';
 
+export const JewelerTab = {
+  Craft: 'craft',
+  Break: 'break',
+} as const;
+
 /** 珠寶商只提供製作與粉碎。 */
-export type JewelerTab = 'craft' | 'break';
+export type JewelerTab = (typeof JewelerTab)[keyof typeof JewelerTab];
 
 /** 將寶石庫存與貨幣結算交給城鎮保存。 */
 export interface JewelerChangeEvent {

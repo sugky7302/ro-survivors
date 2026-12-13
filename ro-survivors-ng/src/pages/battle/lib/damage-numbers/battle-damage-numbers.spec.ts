@@ -3,8 +3,8 @@ import { Matrix4, PerspectiveCamera, Scene, Sprite, Vector3 } from 'three';
 import type { AssetManifest } from '@shared/lib/assets';
 import { BattleSpriteBatches } from '../battle-sprite-batches';
 import { criticalMonsterHitTier, type MonsterHit } from '../hit-feedback/battle-hit-feedback';
-import { BattleDamageNumbers } from './battle-damage-numbers';
-import { criticalNumberPose, criticalNumberStyle } from './critical-number-style';
+import { BattleDamageNumbers } from '@widgets/battle-arena';
+import { criticalNumberPose, criticalNumberStyle } from '@widgets/battle-arena';
 
 /** 找出場上的累計總和精靈；總和貼圖固定 384 像素寬，單擊浮字只有 80 像素。 */
 function totalSprite(scene: Scene): Sprite | undefined {

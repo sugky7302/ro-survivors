@@ -1,0 +1,1248 @@
+[
+  {
+    "stageId": "prt_castle",
+    "extraSteps": 0,
+    "trace": [
+      {
+        "step": 1,
+        "ms": 0,
+        "action": "confirm",
+        "detail": "battle.story.seeThatLainInvitedByTheKingHimselfAfterTheShipBusinessW"
+      },
+      {
+        "step": 2,
+        "ms": 0,
+        "action": "confirm",
+        "detail": "battle.story.famousForWalkingIntoAPirateSCabinOnYourOwnBehaveTodayIt"
+      },
+      {
+        "step": 2,
+        "ms": 0,
+        "action": "boss",
+        "detail": "orc_hero"
+      },
+      {
+        "step": 3,
+        "ms": 0,
+        "action": "confirm",
+        "detail": "battle.story.iKnewItThatPrinceSmelledOfOrcFromTheDoor"
+      },
+      {
+        "step": 3,
+        "ms": 0,
+        "action": "boss",
+        "detail": "orc_hero"
+      },
+      {
+        "step": 4,
+        "ms": 0,
+        "action": "confirm",
+        "detail": "battle.story.thePrincessIsComingWithMeIfTheKingWantsHerBackLetHimCom"
+      },
+      {
+        "step": 5,
+        "ms": 0,
+        "action": "confirm",
+        "detail": "battle.story.thoseOrcsWillPayForThisLainCoverTheLeftDonTLetThemReach"
+      },
+      {
+        "step": 5,
+        "ms": 0,
+        "action": "warp"
+      },
+      {
+        "step": 605,
+        "ms": 10000,
+        "action": "checkpoint",
+        "detail": false
+      },
+      {
+        "step": 1206,
+        "ms": 20000,
+        "action": "checkpoint",
+        "detail": false
+      },
+      {
+        "step": 1806,
+        "ms": 30000,
+        "action": "checkpoint",
+        "detail": false
+      },
+      {
+        "step": 2406,
+        "ms": 40000,
+        "action": "checkpoint",
+        "detail": false
+      },
+      {
+        "step": 3006,
+        "ms": 50000,
+        "action": "checkpoint",
+        "detail": false
+      },
+      {
+        "step": 3607,
+        "ms": 60000,
+        "action": "checkpoint",
+        "detail": false
+      },
+      {
+        "step": 4207,
+        "ms": 70000,
+        "action": "checkpoint",
+        "detail": false
+      },
+      {
+        "step": 4807,
+        "ms": 80000,
+        "action": "checkpoint",
+        "detail": false
+      },
+      {
+        "step": 5407,
+        "ms": 90000,
+        "action": "checkpoint",
+        "detail": false
+      },
+      {
+        "step": 5408,
+        "ms": 90000,
+        "action": "confirm",
+        "detail": "battle.story.threeWhelpsAndNoGrownUpToProtectThemFinishThem"
+      },
+      {
+        "step": 5408,
+        "ms": 90000,
+        "action": "high-orc-cue",
+        "detail": "windup"
+      },
+      {
+        "step": 5426,
+        "ms": 90000,
+        "action": "high-orc-cue",
+        "detail": "impact"
+      },
+      {
+        "step": 5458,
+        "ms": 90000,
+        "action": "confirm",
+        "detail": "battle.story.itSThePronteraEliteAndSeleneIsWithThem"
+      },
+      {
+        "step": 5459,
+        "ms": 90000,
+        "action": "confirm",
+        "detail": "Seis orcos y uno grande. Me quedo con los de la izquierda."
+      },
+      {
+        "step": 5765,
+        "ms": 90000,
+        "action": "confirm",
+        "detail": "Aguanta. Odín todavía no ha terminado contigo."
+      },
+      {
+        "step": 5904,
+        "ms": 90000,
+        "action": "confirm",
+        "detail": "¡Ahora, todos a la vez!"
+      },
+      {
+        "step": 6061,
+        "ms": 90000,
+        "action": "boss",
+        "detail": "high_orc"
+      },
+      {
+        "step": 6661,
+        "ms": 100000,
+        "action": "checkpoint",
+        "detail": false
+      },
+      {
+        "step": 6690,
+        "ms": 100483,
+        "action": "kill",
+        "detail": "high_orc",
+        "captureAllowed": false
+      },
+      {
+        "step": 6690,
+        "ms": 100483,
+        "action": "battle",
+        "detail": [
+          "skill_cast",
+          "sfx",
+          "fx",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "combo_tier",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "pickup",
+          "sfx",
+          "pickup",
+          "sfx",
+          "pickup",
+          "sfx",
+          "pickup",
+          "sfx",
+          "pickup",
+          "sfx"
+        ]
+      },
+      {
+        "step": 6690,
+        "ms": 100483,
+        "action": "defeated",
+        "detail": "high_orc"
+      },
+      {
+        "step": 6690,
+        "ms": 100483,
+        "action": "presentation",
+        "detail": [
+          "skill_cast",
+          "sfx",
+          "fx",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "combo_tier",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "pickup",
+          "sfx",
+          "pickup",
+          "sfx",
+          "pickup",
+          "sfx",
+          "pickup",
+          "sfx",
+          "pickup",
+          "sfx"
+        ]
+      },
+      {
+        "step": 6769,
+        "ms": 100483,
+        "action": "confirm",
+        "detail": "battle.story.theKingIsSafeWithTheChurchHealersButThePrincessIsStillI"
+      },
+      {
+        "step": 6770,
+        "ms": 100483,
+        "action": "confirm",
+        "detail": "battle.story.theOrcsDidnTComeOutOfNowhereTheirTribesHideInTheFieldsO"
+      },
+      {
+        "step": 6771,
+        "ms": 100483,
+        "action": "confirm",
+        "detail": "battle.story.weReComingTooThisTimeIWonTRushAheadMuch"
+      },
+      {
+        "step": 6771,
+        "ms": 100483,
+        "action": "complete"
+      }
+    ]
+  },
+  {
+    "stageId": "prt_castle",
+    "extraSteps": 2,
+    "trace": [
+      {
+        "step": 1,
+        "ms": 0,
+        "action": "confirm",
+        "detail": "battle.story.seeThatLainInvitedByTheKingHimselfAfterTheShipBusinessW"
+      },
+      {
+        "step": 2,
+        "ms": 0,
+        "action": "confirm",
+        "detail": "battle.story.famousForWalkingIntoAPirateSCabinOnYourOwnBehaveTodayIt"
+      },
+      {
+        "step": 2,
+        "ms": 0,
+        "action": "boss",
+        "detail": "orc_hero"
+      },
+      {
+        "step": 3,
+        "ms": 0,
+        "action": "confirm",
+        "detail": "battle.story.iKnewItThatPrinceSmelledOfOrcFromTheDoor"
+      },
+      {
+        "step": 3,
+        "ms": 0,
+        "action": "boss",
+        "detail": "orc_hero"
+      },
+      {
+        "step": 4,
+        "ms": 0,
+        "action": "confirm",
+        "detail": "battle.story.thePrincessIsComingWithMeIfTheKingWantsHerBackLetHimCom"
+      },
+      {
+        "step": 5,
+        "ms": 0,
+        "action": "confirm",
+        "detail": "battle.story.thoseOrcsWillPayForThisLainCoverTheLeftDonTLetThemReach"
+      },
+      {
+        "step": 5,
+        "ms": 0,
+        "action": "warp"
+      },
+      {
+        "step": 605,
+        "ms": 10000,
+        "action": "checkpoint",
+        "detail": false
+      },
+      {
+        "step": 1206,
+        "ms": 20000,
+        "action": "checkpoint",
+        "detail": false
+      },
+      {
+        "step": 1806,
+        "ms": 30000,
+        "action": "checkpoint",
+        "detail": false
+      },
+      {
+        "step": 2406,
+        "ms": 40000,
+        "action": "checkpoint",
+        "detail": false
+      },
+      {
+        "step": 3006,
+        "ms": 50000,
+        "action": "checkpoint",
+        "detail": false
+      },
+      {
+        "step": 3607,
+        "ms": 60000,
+        "action": "checkpoint",
+        "detail": false
+      },
+      {
+        "step": 4207,
+        "ms": 70000,
+        "action": "checkpoint",
+        "detail": false
+      },
+      {
+        "step": 4807,
+        "ms": 80000,
+        "action": "checkpoint",
+        "detail": false
+      },
+      {
+        "step": 5407,
+        "ms": 90000,
+        "action": "checkpoint",
+        "detail": false
+      },
+      {
+        "step": 5408,
+        "ms": 90000,
+        "action": "confirm",
+        "detail": "battle.story.threeWhelpsAndNoGrownUpToProtectThemFinishThem"
+      },
+      {
+        "step": 5408,
+        "ms": 90000,
+        "action": "high-orc-cue",
+        "detail": "windup"
+      },
+      {
+        "step": 5426,
+        "ms": 90000,
+        "action": "high-orc-cue",
+        "detail": "impact"
+      },
+      {
+        "step": 5458,
+        "ms": 90000,
+        "action": "confirm",
+        "detail": "battle.story.itSThePronteraEliteAndSeleneIsWithThem"
+      },
+      {
+        "step": 5459,
+        "ms": 90000,
+        "action": "confirm",
+        "detail": "Seis orcos y uno grande. Me quedo con los de la izquierda."
+      },
+      {
+        "step": 5765,
+        "ms": 90000,
+        "action": "confirm",
+        "detail": "Aguanta. Odín todavía no ha terminado contigo."
+      },
+      {
+        "step": 5904,
+        "ms": 90000,
+        "action": "confirm",
+        "detail": "¡Ahora, todos a la vez!"
+      },
+      {
+        "step": 6061,
+        "ms": 90000,
+        "action": "boss",
+        "detail": "high_orc"
+      },
+      {
+        "step": 6661,
+        "ms": 100000,
+        "action": "checkpoint",
+        "detail": false
+      },
+      {
+        "step": 6690,
+        "ms": 100483,
+        "action": "kill",
+        "detail": "high_orc",
+        "captureAllowed": false
+      },
+      {
+        "step": 6692,
+        "ms": 100517,
+        "action": "battle",
+        "detail": [
+          "skill_cast",
+          "sfx",
+          "fx",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "combo_tier",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "pickup",
+          "sfx",
+          "pickup",
+          "sfx",
+          "pickup",
+          "sfx",
+          "pickup",
+          "sfx",
+          "pickup",
+          "sfx",
+          "monster_spawn",
+          "pickup",
+          "sfx",
+          "pickup",
+          "sfx",
+          "pickup",
+          "sfx",
+          "pickup",
+          "sfx"
+        ]
+      },
+      {
+        "step": 6692,
+        "ms": 100517,
+        "action": "defeated",
+        "detail": "high_orc"
+      },
+      {
+        "step": 6692,
+        "ms": 100517,
+        "action": "presentation",
+        "detail": [
+          "skill_cast",
+          "sfx",
+          "fx",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "combo_tier",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "sfx",
+          "monster_die",
+          "pickup",
+          "sfx",
+          "pickup",
+          "sfx",
+          "pickup",
+          "sfx",
+          "pickup",
+          "sfx",
+          "pickup",
+          "sfx",
+          "monster_spawn",
+          "pickup",
+          "sfx",
+          "pickup",
+          "sfx",
+          "pickup",
+          "sfx",
+          "pickup",
+          "sfx"
+        ]
+      },
+      {
+        "step": 6771,
+        "ms": 100517,
+        "action": "confirm",
+        "detail": "battle.story.theKingIsSafeWithTheChurchHealersButThePrincessIsStillI"
+      },
+      {
+        "step": 6772,
+        "ms": 100517,
+        "action": "confirm",
+        "detail": "battle.story.theOrcsDidnTComeOutOfNowhereTheirTribesHideInTheFieldsO"
+      },
+      {
+        "step": 6773,
+        "ms": 100517,
+        "action": "confirm",
+        "detail": "battle.story.weReComingTooThisTimeIWonTRushAheadMuch"
+      },
+      {
+        "step": 6773,
+        "ms": 100517,
+        "action": "complete"
+      }
+    ]
+  },
+  {
+    "stageId": "sunken_story",
+    "extraSteps": 0,
+    "trace": [
+      {
+        "step": 1,
+        "ms": 0,
+        "action": "confirm",
+        "detail": "battle.story.welcomeToYourFirstOfficialMissionIAmSeleneOfTheProntera"
+      },
+      {
+        "step": 2,
+        "ms": 0,
+        "action": "confirm",
+        "detail": "battle.story.heyYouDidYouComeToTheShipTooIMLain"
+      },
+      {
+        "step": 3,
+        "ms": 0,
+        "action": "confirm",
+        "detail": "battle.story.myBrotherHaruCameToLookIntoTheRumorsAboutThisShipThreeD"
+      },
+      {
+        "step": 4,
+        "ms": 0,
+        "action": "confirm",
+        "detail": "battle.story.theySayAtNightYouCanHearTheCrewOfDrakeThePirateCaptainH"
+      },
+      {
+        "step": 4,
+        "ms": 0,
+        "action": "warp"
+      },
+      {
+        "step": 6,
+        "ms": 17,
+        "action": "confirm",
+        "detail": "battle.story.theseAreTheStairsToTheHoldHaruMustHaveGoneDownHere"
+      },
+      {
+        "step": 7,
+        "ms": 17,
+        "action": "confirm",
+        "detail": "battle.story.anotherLivingSoulOnMyShipSoWarmYouReComingWithMe"
+      },
+      {
+        "step": 8,
+        "ms": 17,
+        "action": "confirm",
+        "detail": "battle.story.helpMeItSTakingMeToTheEastOfTheShip"
+      },
+      {
+        "step": 10,
+        "ms": 33,
+        "action": "confirm",
+        "detail": "battle.story.youReHereCarefulItSVeryFast"
+      },
+      {
+        "step": 11,
+        "ms": 33,
+        "action": "confirm",
+        "detail": "battle.story.haveYouComeForHerHerSoulIsAlreadyMineAndYoursWillBeToo"
+      },
+      {
+        "step": 11,
+        "ms": 33,
+        "action": "boss",
+        "detail": "ghostring"
+      },
+      {
+        "step": 33,
+        "ms": 400,
+        "action": "kill",
+        "detail": "ghostring",
+        "captureAllowed": false
+      },
+      {
+        "step": 33,
+        "ms": 400,
+        "action": "battle",
+        "detail": [
+          "skill_cast",
+          "sfx",
+          "fx",
+          "monster_die",
+          "pickup",
+          "sfx"
+        ]
+      },
+      {
+        "step": 33,
+        "ms": 400,
+        "action": "defeated",
+        "detail": "ghostring"
+      },
+      {
+        "step": 33,
+        "ms": 400,
+        "action": "presentation",
+        "detail": [
+          "skill_cast",
+          "sfx",
+          "fx",
+          "monster_die",
+          "pickup",
+          "sfx"
+        ]
+      },
+      {
+        "step": 34,
+        "ms": 400,
+        "action": "confirm",
+        "detail": "battle.story.thankYouIThoughtIWasStuckHereForever"
+      },
+      {
+        "step": 35,
+        "ms": 400,
+        "action": "confirm",
+        "detail": "battle.story.withThatGhostGoneTheStairsToTheHoldHaveOpenedHaruMustBe"
+      },
+      {
+        "step": 79,
+        "ms": 1017,
+        "action": "warp"
+      },
+      {
+        "step": 81,
+        "ms": 1033,
+        "action": "confirm",
+        "detail": "battle.story.aMagicBarrierICanHearVoicesOnTheOtherSideThatSHaruSVoic"
+      },
+      {
+        "step": 82,
+        "ms": 1033,
+        "action": "confirm",
+        "detail": "battle.story.itLooksLikeALockMechanismItHasThreeTriggersTheyMustBeIn"
+      },
+      {
+        "step": 83,
+        "ms": 1033,
+        "action": "confirm",
+        "detail": "battle.story.ifWeActivateAllThreeTheBarrierShouldFall"
+      },
+      {
+        "step": 84,
+        "ms": 1033,
+        "action": "confirm",
+        "detail": "battle.story.standOnTheCircleForAMomentAndLetSSeeIfItActivates"
+      },
+      {
+        "step": 361,
+        "ms": 5633,
+        "action": "confirm",
+        "detail": "battle.story.theBarrierHasDissolved"
+      },
+      {
+        "step": 362,
+        "ms": 5633,
+        "action": "confirm",
+        "detail": "battle.story.thisShouldBeTheLastOneLetSHeadBackToTheBarrier"
+      },
+      {
+        "step": 365,
+        "ms": 5667,
+        "action": "confirm",
+        "detail": "battle.story.haru"
+      },
+      {
+        "step": 366,
+        "ms": 5667,
+        "action": "confirm",
+        "detail": "battle.story.lainNoItSATrapGetOutOfHere"
+      },
+      {
+        "step": 367,
+        "ms": 5667,
+        "action": "confirm",
+        "detail": "battle.story.yoHoHoMoreSoulsForMyCrewThisGunslingerIsAlreadyMineAndY"
+      },
+      {
+        "step": 368,
+        "ms": 5667,
+        "action": "confirm",
+        "detail": "battle.story.letMyBrotherGoPirate"
+      },
+      {
+        "step": 368,
+        "ms": 5667,
+        "action": "boss",
+        "detail": "drake"
+      },
+      {
+        "step": 369,
+        "ms": 5683,
+        "action": "kill",
+        "detail": "drake",
+        "captureAllowed": false
+      },
+      {
+        "step": 369,
+        "ms": 5683,
+        "action": "battle",
+        "detail": [
+          "skill_cast",
+          "sfx",
+          "fx",
+          "monster_die",
+          "pickup",
+          "sfx"
+        ]
+      },
+      {
+        "step": 369,
+        "ms": 5683,
+        "action": "defeated",
+        "detail": "drake"
+      },
+      {
+        "step": 369,
+        "ms": 5683,
+        "action": "presentation",
+        "detail": [
+          "skill_cast",
+          "sfx",
+          "fx",
+          "monster_die",
+          "pickup",
+          "sfx"
+        ]
+      },
+      {
+        "step": 370,
+        "ms": 5683,
+        "action": "confirm",
+        "detail": "battle.story.arghYouVeWonThisTimeLandlubbers"
+      },
+      {
+        "step": 371,
+        "ms": 5683,
+        "action": "confirm",
+        "detail": "battle.story.butTheSeaAlwaysCollectsItsDebtsWeLlMeetAgain"
+      },
+      {
+        "step": 372,
+        "ms": 5683,
+        "action": "confirm",
+        "detail": "battle.story.haruAreYouOkay"
+      },
+      {
+        "step": 373,
+        "ms": 5683,
+        "action": "confirm",
+        "detail": "battle.story.iAmNowIVeBeenLockedDownHereForDaysIThoughtNoOneWouldCom"
+      },
+      {
+        "step": 374,
+        "ms": 5683,
+        "action": "confirm",
+        "detail": "battle.story.thankYouReallyWeOweYouBigTime"
+      },
+      {
+        "step": 374,
+        "ms": 5683,
+        "action": "complete"
+      }
+    ]
+  },
+  {
+    "stageId": "sunken_story",
+    "extraSteps": 2,
+    "trace": [
+      {
+        "step": 1,
+        "ms": 0,
+        "action": "confirm",
+        "detail": "battle.story.welcomeToYourFirstOfficialMissionIAmSeleneOfTheProntera"
+      },
+      {
+        "step": 2,
+        "ms": 0,
+        "action": "confirm",
+        "detail": "battle.story.heyYouDidYouComeToTheShipTooIMLain"
+      },
+      {
+        "step": 3,
+        "ms": 0,
+        "action": "confirm",
+        "detail": "battle.story.myBrotherHaruCameToLookIntoTheRumorsAboutThisShipThreeD"
+      },
+      {
+        "step": 4,
+        "ms": 0,
+        "action": "confirm",
+        "detail": "battle.story.theySayAtNightYouCanHearTheCrewOfDrakeThePirateCaptainH"
+      },
+      {
+        "step": 4,
+        "ms": 0,
+        "action": "warp"
+      },
+      {
+        "step": 6,
+        "ms": 17,
+        "action": "confirm",
+        "detail": "battle.story.theseAreTheStairsToTheHoldHaruMustHaveGoneDownHere"
+      },
+      {
+        "step": 7,
+        "ms": 17,
+        "action": "confirm",
+        "detail": "battle.story.anotherLivingSoulOnMyShipSoWarmYouReComingWithMe"
+      },
+      {
+        "step": 8,
+        "ms": 17,
+        "action": "confirm",
+        "detail": "battle.story.helpMeItSTakingMeToTheEastOfTheShip"
+      },
+      {
+        "step": 10,
+        "ms": 33,
+        "action": "confirm",
+        "detail": "battle.story.youReHereCarefulItSVeryFast"
+      },
+      {
+        "step": 11,
+        "ms": 33,
+        "action": "confirm",
+        "detail": "battle.story.haveYouComeForHerHerSoulIsAlreadyMineAndYoursWillBeToo"
+      },
+      {
+        "step": 11,
+        "ms": 33,
+        "action": "boss",
+        "detail": "ghostring"
+      },
+      {
+        "step": 33,
+        "ms": 400,
+        "action": "kill",
+        "detail": "ghostring",
+        "captureAllowed": false
+      },
+      {
+        "step": 35,
+        "ms": 433,
+        "action": "battle",
+        "detail": [
+          "skill_cast",
+          "sfx",
+          "fx",
+          "monster_die",
+          "pickup",
+          "sfx"
+        ]
+      },
+      {
+        "step": 35,
+        "ms": 433,
+        "action": "defeated",
+        "detail": "ghostring"
+      },
+      {
+        "step": 35,
+        "ms": 433,
+        "action": "presentation",
+        "detail": [
+          "skill_cast",
+          "sfx",
+          "fx",
+          "monster_die",
+          "pickup",
+          "sfx"
+        ]
+      },
+      {
+        "step": 36,
+        "ms": 433,
+        "action": "confirm",
+        "detail": "battle.story.thankYouIThoughtIWasStuckHereForever"
+      },
+      {
+        "step": 37,
+        "ms": 433,
+        "action": "confirm",
+        "detail": "battle.story.withThatGhostGoneTheStairsToTheHoldHaveOpenedHaruMustBe"
+      },
+      {
+        "step": 79,
+        "ms": 1017,
+        "action": "warp"
+      },
+      {
+        "step": 81,
+        "ms": 1033,
+        "action": "confirm",
+        "detail": "battle.story.aMagicBarrierICanHearVoicesOnTheOtherSideThatSHaruSVoic"
+      },
+      {
+        "step": 82,
+        "ms": 1033,
+        "action": "confirm",
+        "detail": "battle.story.itLooksLikeALockMechanismItHasThreeTriggersTheyMustBeIn"
+      },
+      {
+        "step": 83,
+        "ms": 1033,
+        "action": "confirm",
+        "detail": "battle.story.ifWeActivateAllThreeTheBarrierShouldFall"
+      },
+      {
+        "step": 84,
+        "ms": 1033,
+        "action": "confirm",
+        "detail": "battle.story.standOnTheCircleForAMomentAndLetSSeeIfItActivates"
+      },
+      {
+        "step": 361,
+        "ms": 5633,
+        "action": "confirm",
+        "detail": "battle.story.theBarrierHasDissolved"
+      },
+      {
+        "step": 362,
+        "ms": 5633,
+        "action": "confirm",
+        "detail": "battle.story.thisShouldBeTheLastOneLetSHeadBackToTheBarrier"
+      },
+      {
+        "step": 365,
+        "ms": 5667,
+        "action": "confirm",
+        "detail": "battle.story.haru"
+      },
+      {
+        "step": 366,
+        "ms": 5667,
+        "action": "confirm",
+        "detail": "battle.story.lainNoItSATrapGetOutOfHere"
+      },
+      {
+        "step": 367,
+        "ms": 5667,
+        "action": "confirm",
+        "detail": "battle.story.yoHoHoMoreSoulsForMyCrewThisGunslingerIsAlreadyMineAndY"
+      },
+      {
+        "step": 368,
+        "ms": 5667,
+        "action": "confirm",
+        "detail": "battle.story.letMyBrotherGoPirate"
+      },
+      {
+        "step": 368,
+        "ms": 5667,
+        "action": "boss",
+        "detail": "drake"
+      },
+      {
+        "step": 369,
+        "ms": 5683,
+        "action": "kill",
+        "detail": "drake",
+        "captureAllowed": false
+      },
+      {
+        "step": 371,
+        "ms": 5717,
+        "action": "battle",
+        "detail": [
+          "skill_cast",
+          "sfx",
+          "fx",
+          "monster_die",
+          "pickup",
+          "sfx"
+        ]
+      },
+      {
+        "step": 371,
+        "ms": 5717,
+        "action": "defeated",
+        "detail": "drake"
+      },
+      {
+        "step": 371,
+        "ms": 5717,
+        "action": "presentation",
+        "detail": [
+          "skill_cast",
+          "sfx",
+          "fx",
+          "monster_die",
+          "pickup",
+          "sfx"
+        ]
+      },
+      {
+        "step": 372,
+        "ms": 5717,
+        "action": "confirm",
+        "detail": "battle.story.arghYouVeWonThisTimeLandlubbers"
+      },
+      {
+        "step": 373,
+        "ms": 5717,
+        "action": "confirm",
+        "detail": "battle.story.butTheSeaAlwaysCollectsItsDebtsWeLlMeetAgain"
+      },
+      {
+        "step": 374,
+        "ms": 5717,
+        "action": "confirm",
+        "detail": "battle.story.haruAreYouOkay"
+      },
+      {
+        "step": 375,
+        "ms": 5717,
+        "action": "confirm",
+        "detail": "battle.story.iAmNowIVeBeenLockedDownHereForDaysIThoughtNoOneWouldCom"
+      },
+      {
+        "step": 376,
+        "ms": 5717,
+        "action": "confirm",
+        "detail": "battle.story.thankYouReallyWeOweYouBigTime"
+      },
+      {
+        "step": 376,
+        "ms": 5717,
+        "action": "complete"
+      }
+    ]
+  }
+]

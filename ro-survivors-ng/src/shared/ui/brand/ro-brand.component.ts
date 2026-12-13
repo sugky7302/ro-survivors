@@ -1,7 +1,13 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { TranslatePipe } from '@shared/lib/i18n';
 
-export type RoBrandVariant = 'splash' | 'compact';
+export const RoBrandVariant = {
+  Splash: 'splash',
+  Compact: 'compact',
+} as const;
+
+/** 依啟動畫面或窄版區域決定品牌標誌的排版。 */
+export type RoBrandVariant = (typeof RoBrandVariant)[keyof typeof RoBrandVariant];
 
 /**
  * RO Survivors 共用標誌元件（標題頁 splash 與角色列表 compact 共用）。

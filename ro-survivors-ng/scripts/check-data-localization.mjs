@@ -4,44 +4,62 @@ import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 
 const cjk = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
-const dataFile = /(?:^|\/)model\/data\/[^/]+\.ts$/;
+const dataFile = /(?:\.data\.(?:json|ts)|\/model\/data\/[^/]+\.ts)$/;
 const languageData = /^src\/(?:shared\/lib\/i18n\/|features\/read-changelog\/)/;
 const exceptionsPath = fileURLToPath(new URL('./data-localization-exceptions.json', import.meta.url));
 
+/** 收集需要語系鍵的字串與行號。JSON 另保留欄位名稱供核對識別碼。 */
 export function readCjkValues(sourceText, filename) {
-  const source = ts.createSourceFile(filename, sourceText, ts.ScriptTarget.Latest, true);
+  const json = filename.endsWith('.json');
+  const source = ts.createSourceFile(filename, sourceText, ts.ScriptTarget.Latest, true,
+    json ? ts.ScriptKind.JSON : ts.ScriptKind.TS);
   const values = [];
-  function visit(node) {
+  /** 陣列元素沿用所屬欄位。只有資料表根物件的來源資訊可略過。 */
+  function visit(node, field) {
+    if (json && ts.isPropertyAssignment(node)) {
+      field = node.name.text;
+      if (ts.isExpressionStatement(node.parent.parent) && (field === '$source' || field === '$schema')) return;
+    }
     const text = ts.isStringLiteralLike(node) || ts.isTemplateHead(node) ||
       ts.isTemplateMiddle(node) || ts.isTemplateTail(node) ? node.text : undefined;
     if (text !== undefined && cjk.test(text) && node.parent?.name !== node) {
       const { line } = source.getLineAndCharacterOfPosition(node.getStart());
-      values.push({ line: line + 1, text });
+      values.push({ line: line + 1, text, ...(json && { field }) });
     }
-    ts.forEachChild(node, visit);
+    ts.forEachChild(node, child => visit(child, field));
   }
   visit(source);
   return values;
 }
 
-export function checkDataLocalization(projectRoot, files = fs.readdirSync(path.join(projectRoot, 'src'), { recursive: true })
-  .map((file) => 'src/' + file.replaceAll('\\', '/'))) {
+/** 獨立探索資料檔，避免 TypeScript 依賴圖遺漏 JSON 或未匯入的資料。 */
+export function checkDataLocalization(projectRoot, selection) {
+  const files = selection ?? fs.readdirSync(path.join(projectRoot, 'src'), { recursive: true })
+    .map((file) => 'src/' + file.replaceAll('\\', '/'));
   const allowed = JSON.parse(fs.readFileSync(exceptionsPath, 'utf8'));
-  const inspected = files.filter((file) => dataFile.test(file) && !languageData.test(file));
+  const inspected = files.filter((file) => dataFile.test(file) && (file.endsWith('.json') || !languageData.test(file)));
   const diagnostics = [];
   for (const file of inspected) {
     const source = fs.readFileSync(path.join(projectRoot, file), 'utf8');
-    const allowance = new Map(Object.entries(allowed[file]?.values ?? {}));
-    for (const { line, text } of readCjkValues(source, file)) {
-      const quota = allowance.get(text) ?? 0;
-      if (quota > 0) {
-        allowance.set(text, quota - 1);
+    const allowance = allowed[file]?.fields ?? {};
+    for (const { line, text, field } of readCjkValues(source, file)) {
+      const quotas = Object.hasOwn(allowance, field) && allowance[field];
+      if (quotas && Object.hasOwn(quotas, text) && quotas[text] > 0) {
+        quotas[text]--;
       } else {
         diagnostics.push({ from: file, line, message: `資料字串須使用原作語系鍵：${JSON.stringify(text)}` });
       }
     }
-    for (const [text, quota] of allowance) {
-      if (quota !== 0) diagnostics.push({ from: file, message: `移除過期的語系例外：${JSON.stringify(text)}。` });
+    for (const [field, quotas] of Object.entries(allowance)) {
+      for (const [text, quota] of Object.entries(quotas)) {
+        if (quota) diagnostics.push({ from: file, message: `移除過期的語系例外：${field} / ${text}。` });
+      }
+    }
+  }
+  if (!inspected.length) diagnostics.push({ from: 'src', message: '未掃描到任何遊戲資料。' });
+  if (!selection) {
+    for (const file of Object.keys(allowed)) {
+      if (!inspected.includes(file)) diagnostics.push({ from: file, message: '語系例外未對應到資料檔。' });
     }
   }
   return { inspected: inspected.length, diagnostics };

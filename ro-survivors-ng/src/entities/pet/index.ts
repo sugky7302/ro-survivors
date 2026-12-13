@@ -3,13 +3,13 @@ export {
   PET_INTIMACY_SECONDS, PET_INTIMACY_TIERS, PET_MAX_INTIMACY, PET_STORAGE_KEY, FESTIVAL_SNAKE_PET_ID,
   buyPetAccessory, canEquipPet, evolvePet, grantPet, petBonuses, petDefinition, petIntimacyTier,
   petSpriteId, settlePetRun, visiblePetDefinitions,
-} from './model/pet';
+} from '@game/inventory';
 export type {
   PetBonus, PetCollection, PetDefinition, PetEntry, PetEvolutionResult, PetId, PetPurchaseResult, PetRunResult,
-} from './model/pet';
-export { parsePetCollection } from './model/read-pet-collection';
+} from '@game/inventory';
+export { parsePetCollection } from '@game/inventory';
 export {
   changePetTraining, EMPTY_PET_TRAINING, petFetchStats, petFollowPosition, petSignature,
   petTrainingOffer, petTrainingRefund, readPetTraining, type PetTrainingOffer,
-} from './model/pet-training';
-export { PetSignatureKind, type PetTraining, type PetTrainingChoice, type PetTrainingId } from './model/pet-training-config';
+} from '@game/inventory';
+export { PetSignatureKind, type PetTraining, type PetTrainingChoice, type PetTrainingId } from '@game/inventory';

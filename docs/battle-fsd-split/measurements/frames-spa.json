@@ -1,0 +1,187 @@
+{
+  "browser": "Chrome/159.0.8154.58",
+  "viewport": [
+    1280,
+    800
+  ],
+  "runs": [
+    {
+      "cycle": 1,
+      "warmup": true,
+      "frame": {
+        "frames": 101,
+        "elapsed": 3016.6000000000004,
+        "draws": 3570,
+        "p50": 16.799999999999272,
+        "p95": 49.899999999999636,
+        "p99": 216.60000000000036
+      },
+      "after": {
+        "battleCanvas": 0,
+        "townCanvas": 1
+      },
+      "heap": {
+        "usedSize": 29936536,
+        "totalSize": 76546048,
+        "embedderHeapUsedSize": 2579536,
+        "backingStorageSize": 6859989
+      }
+    },
+    {
+      "cycle": 2,
+      "warmup": false,
+      "frame": {
+        "frames": 116,
+        "elapsed": 3016.5,
+        "draws": 4135,
+        "p50": 16.700000000000728,
+        "p95": 33.400000000001455,
+        "p99": 83.29999999999927
+      },
+      "after": {
+        "battleCanvas": 0,
+        "townCanvas": 1
+      },
+      "heap": {
+        "usedSize": 30709132,
+        "totalSize": 93585408,
+        "embedderHeapUsedSize": 3106264,
+        "backingStorageSize": 6729670
+      }
+    },
+    {
+      "cycle": 3,
+      "warmup": false,
+      "frame": {
+        "frames": 115,
+        "elapsed": 3016.600000000002,
+        "draws": 4108,
+        "p50": 16.700000000000728,
+        "p95": 33.400000000001455,
+        "p99": 66.70000000000073
+      },
+      "after": {
+        "battleCanvas": 0,
+        "townCanvas": 1
+      },
+      "heap": {
+        "usedSize": 37404828,
+        "totalSize": 93798400,
+        "embedderHeapUsedSize": 4570192,
+        "backingStorageSize": 23032783
+      }
+    },
+    {
+      "cycle": 4,
+      "warmup": false,
+      "frame": {
+        "frames": 115,
+        "elapsed": 3016.5,
+        "draws": 4102,
+        "p50": 16.700000000000728,
+        "p95": 33.400000000001455,
+        "p99": 66.59999999999854
+      },
+      "after": {
+        "battleCanvas": 0,
+        "townCanvas": 1
+      },
+      "heap": {
+        "usedSize": 49039972,
+        "totalSize": 102465536,
+        "embedderHeapUsedSize": 4512344,
+        "backingStorageSize": 22065570
+      }
+    },
+    {
+      "cycle": 5,
+      "warmup": false,
+      "frame": null,
+      "after": {
+        "battleCanvas": 0,
+        "townCanvas": 1
+      },
+      "heap": {
+        "usedSize": 42867644,
+        "totalSize": 94650368,
+        "embedderHeapUsedSize": 3117728,
+        "backingStorageSize": 7411439
+      }
+    },
+    {
+      "cycle": 6,
+      "warmup": false,
+      "frame": null,
+      "after": {
+        "battleCanvas": 0,
+        "townCanvas": 1
+      },
+      "heap": {
+        "usedSize": 40631780,
+        "totalSize": 93601792,
+        "embedderHeapUsedSize": 3171736,
+        "backingStorageSize": 7411439
+      }
+    },
+    {
+      "cycle": 7,
+      "warmup": false,
+      "frame": null,
+      "after": {
+        "battleCanvas": 0,
+        "townCanvas": 1
+      },
+      "heap": {
+        "usedSize": 28563572,
+        "totalSize": 93536256,
+        "embedderHeapUsedSize": 6683448,
+        "backingStorageSize": 23501977
+      }
+    },
+    {
+      "cycle": 8,
+      "warmup": false,
+      "frame": null,
+      "after": {
+        "battleCanvas": 0,
+        "townCanvas": 1
+      },
+      "heap": {
+        "usedSize": 34755916,
+        "totalSize": 93798400,
+        "embedderHeapUsedSize": 5712728,
+        "backingStorageSize": 25782996
+      }
+    },
+    {
+      "cycle": 9,
+      "warmup": false,
+      "frame": null,
+      "after": {
+        "battleCanvas": 0,
+        "townCanvas": 1
+      },
+      "heap": {
+        "usedSize": 28134760,
+        "totalSize": 92487680,
+        "embedderHeapUsedSize": 5836144,
+        "backingStorageSize": 25782994
+      }
+    },
+    {
+      "cycle": 10,
+      "warmup": false,
+      "frame": null,
+      "after": {
+        "battleCanvas": 0,
+        "townCanvas": 1
+      },
+      "heap": {
+        "usedSize": 34612648,
+        "totalSize": 92487680,
+        "embedderHeapUsedSize": 5738280,
+        "backingStorageSize": 25792786
+      }
+    }
+  ]
+}

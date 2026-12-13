@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { BattleState } from '../../model/battle-state';
+import type { BattleState } from '../../model/game';
 import type { StoryFrame } from '../../model/story/story-frame';
 import { BattleInterpolation, interpolateStoryFrame } from './battle-interpolation';
 

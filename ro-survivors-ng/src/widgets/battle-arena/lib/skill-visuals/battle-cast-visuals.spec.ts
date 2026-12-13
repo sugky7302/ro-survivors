@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 
 import type { AssetManifest } from '@shared/lib/assets';
-import { createRuntimeSkillSlot, toPublicSkillSlot } from '../../model/skills/skill-executor';
-import { BattleCastVisuals } from './battle-cast-visuals';
+import { createRuntimeSkillSlot, toPublicSkillSlot } from '../../model/game';
+import { BattleCastVisuals } from '../battle-visuals';
 
 const manifest = {
   fxTextures: { tex_magic_target: 'fxtex/tex_magic_target.png', tex_magic_red: 'fxtex/tex_magic_red.png' },

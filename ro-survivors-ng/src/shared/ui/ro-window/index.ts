@@ -1,1 +1,1 @@
-export { RoWindowComponent } from './ro-window.component';
+export { RoWindowComponent } from '@web/ui/controls';

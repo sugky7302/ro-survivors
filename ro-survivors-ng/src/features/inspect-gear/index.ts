@@ -1,3 +1,3 @@
-export { buildGearTooltip, computeGearInstanceScore } from './model/gear-tooltip';
-export { buildGearDetailFooter } from './model/gear-detail-footer';
-export { computeCharacterGearScore, preserveStageGearAccess } from './model/stage-gear-access';
+export { buildGearTooltip, computeGearInstanceScore } from '@web/ui/inspect-gear';
+export { buildGearDetailFooter } from '@web/ui/inspect-gear';
+export { computeCharacterGearScore, preserveStageGearAccess } from '@web/ui/inspect-gear';

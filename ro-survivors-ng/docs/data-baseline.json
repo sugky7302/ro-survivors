@@ -1,7 +1,7 @@
 [
   {
     "id": "monster.catalog",
-    "source": "src/entities/monster/data/monsters.data.json",
+    "source": "src/game/monsters/data/monsters.data.json",
     "field": "monsters",
     "mode": "numbers",
     "count": 967,
@@ -9,7 +9,7 @@
   },
   {
     "id": "monster.attributes",
-    "source": "src/entities/monster/data/monster-attributes.data.json",
+    "source": "src/game/monsters/data/monster-attributes.data.json",
     "field": "attributes",
     "mode": "numbers",
     "count": 141,
@@ -17,7 +17,7 @@
   },
   {
     "id": "monster.cards",
-    "source": "src/entities/monster/data/monster-cards.data.json",
+    "source": "src/game/monsters/data/monster-cards.data.json",
     "field": "cards",
     "mode": "values",
     "count": 117,
@@ -25,7 +25,7 @@
   },
   {
     "id": "skill.catalog",
-    "source": "src/entities/skill/data/skills.data.json",
+    "source": "src/game/skills/data/skills.data.json",
     "field": "skills",
     "mode": "numbers",
     "count": 200,
@@ -33,7 +33,7 @@
   },
   {
     "id": "skill.levels",
-    "source": "src/entities/skill/data/skill-levels.data.json",
+    "source": "src/game/skills/data/skill-levels.data.json",
     "field": "levels",
     "mode": "numbers",
     "count": 1330,
@@ -41,7 +41,7 @@
   },
   {
     "id": "skill.activeSpecs",
-    "source": "src/entities/skill/data/skill-specs.data.json",
+    "source": "src/game/skills/data/skill-specs.data.json",
     "field": "active",
     "mode": "numbers",
     "count": 1547,
@@ -49,7 +49,7 @@
   },
   {
     "id": "skill.passiveSpecs",
-    "source": "src/entities/skill/data/skill-specs.data.json",
+    "source": "src/game/skills/data/skill-specs.data.json",
     "field": "passive",
     "mode": "numbers",
     "count": 40,
@@ -57,7 +57,7 @@
   },
   {
     "id": "skill.pools",
-    "source": "src/entities/skill/data/skill-pools.data.json",
+    "source": "src/game/skills/data/skill-pools.data.json",
     "field": "pools",
     "mode": "values",
     "count": 9,
@@ -65,7 +65,7 @@
   },
   {
     "id": "job.catalog",
-    "source": "src/entities/job/data/jobs.data.json",
+    "source": "src/game/jobs/data/jobs.data.json",
     "field": "jobs",
     "mode": "numbers",
     "count": 92,
@@ -73,7 +73,7 @@
   },
   {
     "id": "talent.catalog",
-    "source": "src/entities/talent/data/talents.data.json",
+    "source": "src/game/talents/data/talents.data.json",
     "field": "nodes",
     "mode": "numbers",
     "count": 7135,
@@ -81,7 +81,7 @@
   },
   {
     "id": "stage.catalog",
-    "source": "src/entities/stage/data/stages.data.json",
+    "source": "src/game/stages/data/stages.data.json",
     "field": "stages",
     "mode": "numbers",
     "count": 491,
@@ -89,7 +89,7 @@
   },
   {
     "id": "stage.expanded",
-    "source": "src/entities/stage/data/expanded-stages.data.json",
+    "source": "src/game/stages/data/expanded-stages.data.json",
     "field": "stages",
     "mode": "numbers",
     "count": 177,
@@ -97,7 +97,7 @@
   },
   {
     "id": "tower.catalog",
-    "source": "src/entities/tower/data/tower-catalog.data.json",
+    "source": "src/game/modes/endless-tower/data/tower-catalog.data.json",
     "field": "catalog",
     "mode": "numbers",
     "count": 246,
@@ -105,7 +105,7 @@
   },
   {
     "id": "item.catalog",
-    "source": "src/entities/item/data/equipment.data.json",
+    "source": "src/game/equipment/data/equipment.data.json",
     "field": "catalog.EQUIPMENT_CATALOG",
     "mode": "numbers",
     "count": 1496,
@@ -113,7 +113,7 @@
   },
   {
     "id": "card.catalog",
-    "source": "src/entities/card/data/cards.data.json",
+    "source": "src/game/cards/data/cards.data.json",
     "field": "catalog.CARD_CATALOG",
     "mode": "numbers",
     "count": 408,
@@ -121,7 +121,7 @@
   },
   {
     "id": "pet.catalog",
-    "source": "src/entities/pet/data/pet-catalog.data.json",
+    "source": "src/game/pets/data/pet-catalog.data.json",
     "field": "catalog.PET_DEFINITIONS",
     "mode": "numbers",
     "count": 100,
@@ -129,7 +129,7 @@
   },
   {
     "id": "achievement.catalog",
-    "source": "src/entities/achievement/data/achievement-catalog.data.json",
+    "source": "src/game/achievements/data/achievement-catalog.data.json",
     "field": "catalog.ACHIEVEMENT_DEFINITIONS",
     "mode": "numbers",
     "count": 334,
@@ -137,7 +137,7 @@
   },
   {
     "id": "battle.monsterGear",
-    "source": "src/widgets/battle-arena/data/battle-tables.data.json",
+    "source": "src/game/loot/data/monster-drops.data.json",
     "field": "gearDrops",
     "mode": "numbers",
     "count": 554,
@@ -145,7 +145,7 @@
   },
   {
     "id": "battle.runItemSpecs",
-    "source": "src/widgets/battle-arena/data/battle-tables.data.json",
+    "source": "src/game/run-items/data/run-item-specs.data.json",
     "field": "runItems",
     "mode": "numbers",
     "count": 219,
@@ -153,7 +153,7 @@
   },
   {
     "id": "battle.talentEffects",
-    "source": "src/widgets/battle-arena/data/talent-effects.data.json",
+    "source": "src/game/talents/data/talent-effects.data.json",
     "field": "details",
     "mode": "numbers",
     "count": 1202,
@@ -161,7 +161,7 @@
   },
   {
     "id": "monster.deathSounds",
-    "source": "src/entities/monster/data/monsters.data.json",
+    "source": "src/game/monsters/data/monsters.data.json",
     "field": "deathSounds",
     "mode": "values",
     "count": 101,
@@ -169,7 +169,7 @@
   },
   {
     "id": "monster.pyramid",
-    "source": "src/entities/monster/data/pyramid-monsters.data.json",
+    "source": "src/game/monsters/data/pyramid-monsters.data.json",
     "field": "monsters",
     "mode": "numbers",
     "count": 30,
@@ -177,7 +177,7 @@
   },
   {
     "id": "monster.expanded",
-    "source": "src/entities/monster/data/expanded-monsters.data.json",
+    "source": "src/game/monsters/data/expanded-monsters.data.json",
     "field": "monsters",
     "mode": "numbers",
     "count": 226,
@@ -185,7 +185,7 @@
   },
   {
     "id": "monster.expandedAttributes",
-    "source": "src/entities/monster/data/expanded-monsters.data.json",
+    "source": "src/game/monsters/data/expanded-monsters.data.json",
     "field": "attributes",
     "mode": "values",
     "count": 34,
@@ -193,7 +193,7 @@
   },
   {
     "id": "monster.attributesFull",
-    "source": "src/entities/monster/data/monster-attributes.data.json",
+    "source": "src/game/monsters/data/monster-attributes.data.json",
     "field": "attributes",
     "mode": "values",
     "count": 141,
@@ -201,7 +201,7 @@
   },
   {
     "id": "character.jobReferences",
-    "source": "src/entities/character/data/character-jobs.data.json",
+    "source": "src/game/characters/data/character-jobs.data.json",
     "field": "jobs",
     "mode": "values",
     "count": 23,
@@ -209,7 +209,7 @@
   },
   {
     "id": "talent.jobMeta",
-    "source": "src/entities/talent/data/talent-branches.data.json",
+    "source": "src/game/talents/data/talent-branches.data.json",
     "field": "jobMeta",
     "mode": "values",
     "count": 23,
@@ -217,7 +217,7 @@
   },
   {
     "id": "talent.branches",
-    "source": "src/entities/talent/data/talent-branches.data.json",
+    "source": "src/game/talents/data/talent-branches.data.json",
     "field": "branches",
     "mode": "numbers",
     "count": 69,
@@ -225,7 +225,7 @@
   },
   {
     "id": "talent.rankPointCaps",
-    "source": "src/entities/talent/data/talent-branches.data.json",
+    "source": "src/game/talents/data/talent-branches.data.json",
     "field": "rankPointCaps",
     "mode": "values",
     "count": 3,
@@ -233,7 +233,7 @@
   },
   {
     "id": "skill.levelsFull",
-    "source": "src/entities/skill/data/skill-levels.data.json",
+    "source": "src/game/skills/data/skill-levels.data.json",
     "field": "levels",
     "mode": "values",
     "count": 95,
@@ -241,7 +241,7 @@
   },
   {
     "id": "skill.wikiTags",
-    "source": "src/entities/skill/data/skill-wiki-meta.data.json",
+    "source": "src/game/skills/data/skill-wiki-meta.data.json",
     "field": "tagLabelKeys",
     "mode": "values",
     "count": 25,
@@ -249,7 +249,7 @@
   },
   {
     "id": "skill.wikiTargets",
-    "source": "src/entities/skill/data/skill-wiki-meta.data.json",
+    "source": "src/game/skills/data/skill-wiki-meta.data.json",
     "field": "targets",
     "mode": "values",
     "count": 117,
@@ -257,7 +257,7 @@
   },
   {
     "id": "skill.registry",
-    "source": "src/entities/skill/data/skill-registry.data.json",
+    "source": "src/game/skills/data/skill-registry.data.json",
     "field": "entries",
     "mode": "values",
     "count": 199,
@@ -265,7 +265,7 @@
   },
   {
     "id": "stage.special",
-    "source": "src/entities/stage/data/stages.data.json",
+    "source": "src/game/stages/data/stages.data.json",
     "field": "specials",
     "mode": "numbers",
     "count": 99,
@@ -273,7 +273,7 @@
   },
   {
     "id": "stage.mvpSubstitutes",
-    "source": "src/entities/stage/data/stages.data.json",
+    "source": "src/game/stages/data/stages.data.json",
     "field": "mvpSubstitutes",
     "mode": "values",
     "count": 2,
@@ -281,7 +281,7 @@
   },
   {
     "id": "stage.pyramidGear",
-    "source": "src/entities/stage/data/stages.data.json",
+    "source": "src/game/stages/data/stages.data.json",
     "field": "pyramidGearSources",
     "mode": "values",
     "count": 5,
@@ -289,7 +289,7 @@
   },
   {
     "id": "stage.encounters",
-    "source": "src/entities/stage/data/stage-encounters.data.json",
+    "source": "src/game/stages/data/stage-encounters.data.json",
     "field": "encounters",
     "mode": "numbers",
     "count": 403,
@@ -297,7 +297,7 @@
   },
   {
     "id": "stage.festivalCards",
-    "source": "src/entities/stage/data/stage-encounters.data.json",
+    "source": "src/game/stages/data/stage-encounters.data.json",
     "field": "festivalCards",
     "mode": "numbers",
     "count": 12,
@@ -305,7 +305,7 @@
   },
   {
     "id": "stage.expandedEncounters",
-    "source": "src/entities/stage/data/expanded-encounters.data.json",
+    "source": "src/game/stages/data/expanded-encounters.data.json",
     "field": "encounters",
     "mode": "values",
     "count": 7,
@@ -313,7 +313,7 @@
   },
   {
     "id": "map.catalog",
-    "source": "src/entities/map/data/maps.data.json",
+    "source": "src/game/maps/data/maps.data.json",
     "field": "maps",
     "mode": "numbers",
     "count": 133,
@@ -321,7 +321,7 @@
   },
   {
     "id": "difficulty.sliders",
-    "source": "src/entities/difficulty/data/difficulty.data.json",
+    "source": "src/game/difficulty/data/difficulty.data.json",
     "field": "sliders",
     "mode": "numbers",
     "count": 15,
@@ -329,7 +329,7 @@
   },
   {
     "id": "difficulty.modifiers",
-    "source": "src/entities/difficulty/data/difficulty.data.json",
+    "source": "src/game/difficulty/data/difficulty.data.json",
     "field": "modifiers",
     "mode": "numbers",
     "count": 4,
@@ -337,7 +337,7 @@
   },
   {
     "id": "difficulty.values",
-    "source": "src/entities/difficulty/data/difficulty.data.json",
+    "source": "src/game/difficulty/data/difficulty.data.json",
     "field": "settings",
     "mode": "values",
     "count": 9,
@@ -345,7 +345,7 @@
   },
   {
     "id": "tower.activeSkills",
-    "source": "src/entities/tower/data/tower-active-skills.data.json",
+    "source": "src/game/modes/endless-tower/data/tower-active-skills.data.json",
     "field": "skillIds",
     "mode": "values",
     "count": 168,
@@ -353,7 +353,7 @@
   },
   {
     "id": "tower.upgrades",
-    "source": "src/entities/tower/data/tower-upgrades.data.json",
+    "source": "src/game/modes/endless-tower/data/tower-upgrades.data.json",
     "field": "upgrades",
     "mode": "numbers",
     "count": 60,
@@ -361,7 +361,7 @@
   },
   {
     "id": "runSession.stageIds",
-    "source": "src/entities/run-session/data/snapshot-stages.data.json",
+    "source": "src/game/saves/run-session/data/snapshot-stages.data.json",
     "field": "stages",
     "mode": "values",
     "count": 18,
@@ -369,7 +369,7 @@
   },
   {
     "id": "d6.equipment",
-    "source": "src/entities/item/data/equipment.data.json",
+    "source": "src/game/equipment/data/equipment.data.json",
     "field": "catalog",
     "mode": "numbers",
     "count": 1523,
@@ -377,7 +377,7 @@
   },
   {
     "id": "d6.rarity",
-    "source": "src/entities/item/data/rarity.data.json",
+    "source": "src/game/items/data/rarity.data.json",
     "field": "catalog",
     "mode": "numbers",
     "count": 88,
@@ -385,7 +385,7 @@
   },
   {
     "id": "d6.refine",
-    "source": "src/entities/item/data/refine.data.json",
+    "source": "src/game/equipment/data/refine.data.json",
     "field": "catalog",
     "mode": "numbers",
     "count": 68,
@@ -393,7 +393,7 @@
   },
   {
     "id": "d6.cards",
-    "source": "src/entities/card/data/cards.data.json",
+    "source": "src/game/cards/data/cards.data.json",
     "field": "catalog",
     "mode": "numbers",
     "count": 417,
@@ -401,7 +401,7 @@
   },
   {
     "id": "d6.expanded-cards",
-    "source": "src/entities/card/data/expanded-cards.data.json",
+    "source": "src/game/cards/data/expanded-cards.data.json",
     "field": "catalog",
     "mode": "numbers",
     "count": 33,
@@ -409,7 +409,7 @@
   },
   {
     "id": "d6.jewels",
-    "source": "src/entities/jewel/data/jewels.data.json",
+    "source": "src/game/jewels/data/jewels.data.json",
     "field": "catalog",
     "mode": "numbers",
     "count": 106,
@@ -417,7 +417,7 @@
   },
   {
     "id": "d6.run-items",
-    "source": "src/entities/run-item/data/run-items.data.json",
+    "source": "src/game/run-items/data/run-items.data.json",
     "field": "catalog",
     "mode": "numbers",
     "count": 32,
@@ -425,7 +425,7 @@
   },
   {
     "id": "d6.expanded-run-items",
-    "source": "src/entities/run-item/data/expanded-run-items.data.json",
+    "source": "src/game/run-items/data/expanded-run-items.data.json",
     "field": "catalog",
     "mode": "numbers",
     "count": 40,
@@ -433,7 +433,7 @@
   },
   {
     "id": "d6.pet-catalog",
-    "source": "src/entities/pet/data/pet-catalog.data.json",
+    "source": "src/game/pets/data/pet-catalog.data.json",
     "field": "catalog",
     "mode": "values",
     "count": 1,
@@ -441,7 +441,7 @@
   },
   {
     "id": "d6.pet-training",
-    "source": "src/entities/pet/data/pet-training.data.json",
+    "source": "src/game/pets/data/pet-training.data.json",
     "field": "catalog",
     "mode": "numbers",
     "count": 91,
@@ -449,7 +449,7 @@
   },
   {
     "id": "d6.cosmetic-catalog",
-    "source": "src/entities/cosmetics/data/cosmetic-catalog.data.json",
+    "source": "src/game/cosmetics/data/cosmetic-catalog.data.json",
     "field": "catalog",
     "mode": "numbers",
     "count": 274,
@@ -457,7 +457,7 @@
   },
   {
     "id": "d6.achievement-catalog",
-    "source": "src/entities/achievement/data/achievement-catalog.data.json",
+    "source": "src/game/achievements/data/achievement-catalog.data.json",
     "field": "catalog",
     "mode": "values",
     "count": 3,
@@ -465,7 +465,7 @@
   },
   {
     "id": "d6.inventory-options",
-    "source": "src/entities/account-stash/data/inventory-options.data.json",
+    "source": "src/game/inventory/data/inventory-options.data.json",
     "field": "catalog",
     "mode": "numbers",
     "count": 18,
@@ -473,7 +473,7 @@
   },
   {
     "id": "battle.monsterCards",
-    "source": "src/widgets/battle-arena/data/battle-tables.data.json",
+    "source": "src/game/loot/data/monster-drops.data.json",
     "field": "cardDrops",
     "mode": "values",
     "count": 129,
@@ -481,7 +481,7 @@
   },
   {
     "id": "battle.fin.auto.hooks",
-    "source": "src/widgets/battle-arena/data/talent-effects.data.json",
+    "source": "src/game/talents/data/talent-effects.data.json",
     "field": "finAutoHooks",
     "mode": "values",
     "count": 18,
@@ -489,7 +489,7 @@
   },
   {
     "id": "battle.fin.field.hooks",
-    "source": "src/widgets/battle-arena/data/talent-effects.data.json",
+    "source": "src/game/talents/data/talent-effects.data.json",
     "field": "finFieldHooks",
     "mode": "values",
     "count": 9,
@@ -497,7 +497,7 @@
   },
   {
     "id": "battle.fin.chain.skills",
-    "source": "src/widgets/battle-arena/data/talent-effects.data.json",
+    "source": "src/game/talents/data/talent-effects.data.json",
     "field": "finChainSkills",
     "mode": "values",
     "count": 11,
@@ -505,7 +505,7 @@
   },
   {
     "id": "battle.fin.execute.hooks",
-    "source": "src/widgets/battle-arena/data/talent-effects.data.json",
+    "source": "src/game/talents/data/talent-effects.data.json",
     "field": "finExecuteHooks",
     "mode": "values",
     "count": 5,
@@ -513,7 +513,7 @@
   },
   {
     "id": "battle.fin.refresh.skills",
-    "source": "src/widgets/battle-arena/data/talent-effects.data.json",
+    "source": "src/game/talents/data/talent-effects.data.json",
     "field": "finRefreshSkills",
     "mode": "values",
     "count": 4,
@@ -521,7 +521,7 @@
   },
   {
     "id": "battle.fin.leech.hooks",
-    "source": "src/widgets/battle-arena/data/talent-effects.data.json",
+    "source": "src/game/talents/data/talent-effects.data.json",
     "field": "finLeechHooks",
     "mode": "values",
     "count": 5,
@@ -529,7 +529,7 @@
   },
   {
     "id": "battle.fin.empower.hooks",
-    "source": "src/widgets/battle-arena/data/talent-effects.data.json",
+    "source": "src/game/talents/data/talent-effects.data.json",
     "field": "finEmpowerHooks",
     "mode": "values",
     "count": 6,
@@ -537,7 +537,7 @@
   },
   {
     "id": "battle.step.cast.buff.hooks",
-    "source": "src/widgets/battle-arena/data/talent-effects.data.json",
+    "source": "src/game/talents/data/talent-effects.data.json",
     "field": "stepCastBuffHooks",
     "mode": "values",
     "count": 50,
@@ -545,7 +545,7 @@
   },
   {
     "id": "battle.all.bundle.talent.ext.keys",
-    "source": "src/widgets/battle-arena/data/talent-effects.data.json",
+    "source": "src/game/talents/data/talent-effects.data.json",
     "field": "allBundleTalentExtKeys",
     "mode": "values",
     "count": 221,
@@ -553,7 +553,7 @@
   },
   {
     "id": "status.catalog",
-    "source": "src/entities/status-effect/data/expanded-statuses.data.json",
+    "source": "src/game/combat/status-effects/data/expanded-statuses.data.json",
     "field": "statuses",
     "mode": "numbers",
     "count": 81,
@@ -561,7 +561,7 @@
   },
   {
     "id": "status.monsterAttacks",
-    "source": "src/entities/status-effect/data/monster-status-attacks.data.json",
+    "source": "src/game/combat/status-effects/data/monster-status-attacks.data.json",
     "field": "attacks",
     "mode": "values",
     "count": 36,
@@ -569,7 +569,7 @@
   },
   {
     "id": "d8-name-filter-BLOCKED_NAME_PATTERNS",
-    "source": "src/entities/character/data/name-filter.data.json",
+    "source": "src/game/characters/data/name-filter.data.json",
     "field": "BLOCKED_NAME_PATTERNS",
     "mode": "values",
     "count": 158,
@@ -577,7 +577,7 @@
   },
   {
     "id": "d8-name-filter-NAME_CHARACTER_SUBSTITUTIONS",
-    "source": "src/entities/character/data/name-filter.data.json",
+    "source": "src/game/characters/data/name-filter.data.json",
     "field": "NAME_CHARACTER_SUBSTITUTIONS",
     "mode": "values",
     "count": 11,
@@ -585,7 +585,7 @@
   },
   {
     "id": "d8-festival-snapshot-FESTIVAL_BOSS_BALLS",
-    "source": "src/entities/run-session/data/festival-snapshot.data.json",
+    "source": "src/game/saves/run-session/data/festival-snapshot.data.json",
     "field": "FESTIVAL_BOSS_BALLS",
     "mode": "values",
     "count": 8,
@@ -641,7 +641,7 @@
   },
   {
     "id": "d8-forge-FORGE_QUALITIES",
-    "source": "src/entities/item/model/forge.data.ts",
+    "source": "src/game/equipment/data/forge-qualities.data.json",
     "field": "FORGE_QUALITIES",
     "mode": "values",
     "count": 7,
@@ -649,7 +649,7 @@
   },
   {
     "id": "d8-forge-FORGE_MILESTONES",
-    "source": "src/entities/item/data/forge-tables.data.json",
+    "source": "src/game/equipment/data/forge-tables.data.json",
     "field": "FORGE_MILESTONES",
     "mode": "values",
     "count": 6,
@@ -657,7 +657,7 @@
   },
   {
     "id": "d8-forge-FORGE_STEPS",
-    "source": "src/entities/item/data/forge-tables.data.json",
+    "source": "src/game/equipment/data/forge-tables.data.json",
     "field": "FORGE_STEPS",
     "mode": "values",
     "count": 15,
@@ -665,7 +665,7 @@
   },
   {
     "id": "d8-forge-FORGE_PILOT",
-    "source": "src/entities/item/data/forge-tables.data.json",
+    "source": "src/game/equipment/data/forge-tables.data.json",
     "field": "FORGE_PILOT",
     "mode": "values",
     "count": 2,
@@ -673,7 +673,7 @@
   },
   {
     "id": "d8-forge-FORGE_FIXED_STATS",
-    "source": "src/entities/item/data/forge-tables.data.json",
+    "source": "src/game/equipment/data/forge-tables.data.json",
     "field": "FORGE_FIXED_STATS",
     "mode": "values",
     "count": 3,
@@ -681,7 +681,7 @@
   },
   {
     "id": "d8-forge-FORGE_RANDOM_STATS",
-    "source": "src/entities/item/data/forge-tables.data.json",
+    "source": "src/game/equipment/data/forge-tables.data.json",
     "field": "FORGE_RANDOM_STATS",
     "mode": "values",
     "count": 5,
@@ -689,7 +689,7 @@
   },
   {
     "id": "d8-forge-FORGE_SHIELD_SKILLS",
-    "source": "src/entities/item/data/forge-tables.data.json",
+    "source": "src/game/equipment/data/forge-tables.data.json",
     "field": "FORGE_SHIELD_SKILLS",
     "mode": "values",
     "count": 5,
@@ -697,7 +697,7 @@
   },
   {
     "id": "d8-forge-FORGE_SKILL_ELEMENTS",
-    "source": "src/entities/item/data/forge-tables.data.json",
+    "source": "src/game/equipment/data/forge-tables.data.json",
     "field": "FORGE_SKILL_ELEMENTS",
     "mode": "values",
     "count": 5,
@@ -705,7 +705,7 @@
   },
   {
     "id": "d8-forge-FORGE_SHIELD_EFFECTS",
-    "source": "src/entities/item/model/forge.data.ts",
+    "source": "src/game/equipment/forge-shield.rules.ts",
     "field": "FORGE_SHIELD_EFFECTS",
     "mode": "values",
     "count": 12,
@@ -713,10 +713,66 @@
   },
   {
     "id": "d8-forge-FORGE_AFFIX_BANDS",
-    "source": "src/entities/item/data/forge-tables.data.json",
+    "source": "src/game/equipment/data/forge-tables.data.json",
     "field": "FORGE_AFFIX_BANDS",
     "mode": "values",
     "count": 6,
     "sha256": "495085afc218c95860df9ac847364cc1d763169fc9eee74ddc428cc608c62282"
+  },
+  {
+    "id": "run-items.chest",
+    "source": "src/game/run-items/data/chest-items.data.json",
+    "field": "items",
+    "mode": "values",
+    "count": 51,
+    "sha256": "04ab3b2924a59ba050bdefcaa7e6db276f4bcd9ccfdf80db12ecb617c376dd85"
+  },
+  {
+    "id": "pet.trainingSettings",
+    "source": "src/game/pets/data/pet-training-settings.data.json",
+    "field": "settings",
+    "mode": "values",
+    "count": 4,
+    "sha256": "f0dd782ad559df3186ceeb186a45c0150127e2b9f2dde79ca160246d978bd7e7"
+  },
+  {
+    "id": "cosmetics.towerDyes",
+    "source": "src/game/cosmetics/data/tower-dyes.data.json",
+    "field": "rewards",
+    "mode": "values",
+    "count": 3,
+    "sha256": "f2b881f2912a9f09083e4ca02b38bcf35f036e3a1d611d69aee7ebd22f1dc13f"
+  },
+  {
+    "id": "battle.dropAliases",
+    "field": "dropAliases",
+    "mode": "values",
+    "source": "src/game/loot/data/monster-drops.data.json",
+    "count": 3,
+    "sha256": "d9d61d02d78fca88fdc4299859c5ffa336471a09bc9403a6a13f14c6a2023377"
+  },
+  {
+    "id": "battle.standaloneWeaponDrops",
+    "field": "standaloneWeaponDrops",
+    "mode": "values",
+    "source": "src/game/loot/data/monster-drops.data.json",
+    "count": 10,
+    "sha256": "56c23f03e215626a354dc4d6ec530dbba8c0bffc3510194ec4f4fa2b4ce9196f"
+  },
+  {
+    "id": "battle.deepTideAttacks",
+    "field": "deepTideAttackData",
+    "mode": "numbers",
+    "source": "src/game/stages/deep_tide_rift/deep-tide-attacks.catalog.ts",
+    "count": 28,
+    "sha256": "00fc467c52a1b1b8533484074677a3abad27e61da4841e49a06ecef3c3a26c9e"
+  },
+  {
+    "id": "progression.promotionTrial",
+    "source": "src/game/progression/promotion-trial.catalog.ts",
+    "field": "PROMOTION_TRIAL_REWARDS",
+    "mode": "numbers",
+    "count": 2,
+    "sha256": "ae4a0328fb409ae15b1deb938409ad0dba76673eed10c642222c517730e42d28"
   }
 ]

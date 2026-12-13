@@ -6,5 +6,5 @@ export {
   mapManifestUrl,
   mapMinimapUrl,
   mapThemeCellsUrl,
-} from './model/map-rules';
-export type { MapAltitude, MapCollision, MapDef, MapTheme } from './model/maps.schema';
+} from '@game/stages';
+export type { MapAltitude, MapCollision, MapDef, MapTheme } from '@game/stages';

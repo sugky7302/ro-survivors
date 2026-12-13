@@ -1,0 +1,127 @@
+{
+  "browser": "Chrome/159.0.8154.58",
+  "viewport": [
+    1280,
+    800
+  ],
+  "runs": [
+    {
+      "cycle": 1,
+      "warmup": true,
+      "frame": {
+        "frames": 93,
+        "elapsed": 3149.800000000001,
+        "draws": 3292,
+        "p50": 33.29999999999927,
+        "p95": 66.80000000000109,
+        "p99": 283.3000000000011
+      },
+      "after": {
+        "battleCanvas": 0,
+        "townCanvas": 1
+      }
+    },
+    {
+      "cycle": 2,
+      "warmup": false,
+      "frame": {
+        "frames": 105,
+        "elapsed": 3016.6,
+        "draws": 3721,
+        "p50": 33.30000000000018,
+        "p95": 33.40000000000009,
+        "p99": 83.30000000000018
+      },
+      "after": {
+        "battleCanvas": 0,
+        "townCanvas": 1
+      }
+    },
+    {
+      "cycle": 3,
+      "warmup": false,
+      "frame": {
+        "frames": 106,
+        "elapsed": 3033.2,
+        "draws": 3759,
+        "p50": 33.29999999999973,
+        "p95": 33.40000000000009,
+        "p99": 83.30000000000018
+      },
+      "after": {
+        "battleCanvas": 0,
+        "townCanvas": 1
+      }
+    },
+    {
+      "cycle": 4,
+      "warmup": false,
+      "frame": {
+        "frames": 105,
+        "elapsed": 3016.5,
+        "draws": 3718,
+        "p50": 33.29999999999973,
+        "p95": 33.40000000000009,
+        "p99": 83.39999999999964
+      },
+      "after": {
+        "battleCanvas": 0,
+        "townCanvas": 1
+      }
+    },
+    {
+      "cycle": 5,
+      "warmup": false,
+      "frame": null,
+      "after": {
+        "battleCanvas": 0,
+        "townCanvas": 1
+      }
+    },
+    {
+      "cycle": 6,
+      "warmup": false,
+      "frame": null,
+      "after": {
+        "battleCanvas": 0,
+        "townCanvas": 1
+      }
+    },
+    {
+      "cycle": 7,
+      "warmup": false,
+      "frame": null,
+      "after": {
+        "battleCanvas": 0,
+        "townCanvas": 1
+      }
+    },
+    {
+      "cycle": 8,
+      "warmup": false,
+      "frame": null,
+      "after": {
+        "battleCanvas": 0,
+        "townCanvas": 1
+      }
+    },
+    {
+      "cycle": 9,
+      "warmup": false,
+      "frame": null,
+      "after": {
+        "battleCanvas": 0,
+        "townCanvas": 1
+      }
+    },
+    {
+      "cycle": 10,
+      "warmup": false,
+      "frame": null,
+      "after": {
+        "battleCanvas": 0,
+        "townCanvas": 1
+      }
+    }
+  ]
+}

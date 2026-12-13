@@ -40,11 +40,24 @@ export function fingerprintData(root, tables) {
   });
 }
 
+/** 以遷移前的識別碼核對清單，避免移除或重複資料表時仍通過快照檢查。 */
+export function checkBaselineIds(tables) {
+  const expected = JSON.parse(fs.readFileSync(new URL('./required-baseline-ids.json', import.meta.url), 'utf8'));
+  const ids = new Set();
+  for (const { id } of tables) {
+    if (typeof id !== 'string' || !id || ids.has(id)) throw new Error(`無效或重複的資料指紋：${id}。`);
+    ids.add(id);
+  }
+  const missing = expected.filter(id => !ids.has(id));
+  if (missing.length) throw new Error(`缺少資料指紋：${missing.join('、')}。`);
+}
+
 const script = fileURLToPath(import.meta.url);
 if (process.argv[1] && path.resolve(process.argv[1]) === script) {
   const root = path.resolve(path.dirname(script), '..');
   const baselineFile = path.join(root, 'docs/data-baseline.json');
   const baseline = JSON.parse(fs.readFileSync(baselineFile, 'utf8'));
+  checkBaselineIds(baseline);
   const actual = fingerprintData(root, baseline);
   if (process.argv[2] === '--write') {
     fs.writeFileSync(baselineFile, JSON.stringify(actual, null, 2) + '\n');

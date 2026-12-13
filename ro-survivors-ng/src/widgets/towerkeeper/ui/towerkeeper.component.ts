@@ -19,7 +19,15 @@ import { localeKeySegment, TranslatePipe, type TranslationArgs } from '@shared/l
 import { LOCAL_STORAGE_PORT } from '@shared/lib/storage';
 import { RoButtonDirective, RoExpeditionWindowComponent, RoSpritePreviewComponent } from '@shared/ui';
 
-type TowerTab = 'tower' | 'skills' | 'upgrades' | 'records';
+const TowerTab = {
+  Tower: 'tower',
+  Skills: 'skills',
+  Upgrades: 'upgrades',
+  Records: 'records',
+} as const;
+
+/** 塔樓視窗可切換的內容分頁。 */
+type TowerTab = (typeof TowerTab)[keyof typeof TowerTab];
 
 interface TowerTabCard {
   readonly id: TowerTab;

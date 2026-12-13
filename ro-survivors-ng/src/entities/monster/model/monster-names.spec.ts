@@ -2,13 +2,11 @@ import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { TranslateService } from '@shared/lib/i18n';
 import { useLocaleFixtures } from '@shared/lib/i18n/testing';
-import expanded from '../data/expanded-monsters.data.json';
-import original from '../data/monsters.data.json';
-import pyramid from '../data/pyramid-monsters.data.json';
+import { listMonsterNameKeys } from './monster-names';
 
 useLocaleFixtures();
 
-const allNames = [...original.monsters, ...pyramid.monsters, ...expanded.monsters].map(({ name }) => name);
+const allNames = listMonsterNameKeys();
 const languages = ['es', 'en', 'zh-TW', 'pt-BR', 'ja'] as const;
 
 describe('怪物名稱翻譯（五個語系）', () => {

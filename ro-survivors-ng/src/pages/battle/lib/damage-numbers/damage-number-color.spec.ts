@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 
-import { damageNumberColor } from './critical-number-style';
+import { damageNumberColor } from '@widgets/battle-arena';
 
 it('damageNumberColor：爆擊金、毒紫、玩家受擊紅、一般白', () => {
   expect(damageNumberColor({ type: 'heal', x: 0, y: 0, amount: 1 })).toBe('#00ff00');

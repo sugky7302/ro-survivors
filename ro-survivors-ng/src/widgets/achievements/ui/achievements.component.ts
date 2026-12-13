@@ -21,18 +21,14 @@ import {
   markAchievementsSeen,
   measureAchievement,
   normalizeAchievements,
+  petAchievementInputs,
   unseenAchievements,
 } from '@entities/achievement';
 import type { AchievementDefinition, AchievementProgress, PerkId } from '@entities/achievement';
 import { CharacterRepository, normalizeCharacter } from '@entities/character';
 import { equipmentNameKey, getEquipmentById } from '@entities/item';
 import { getMonster } from '@entities/monster';
-import {
-  parsePetCollection,
-  PET_CATALOG,
-  PET_INTIMACY_TIERS,
-  PET_STORAGE_KEY,
-} from '@entities/pet';
+import { parsePetCollection, PET_STORAGE_KEY } from '@entities/pet';
 import { patchProgressValues, progressRevision, readProgressValue } from '@entities/save-game';
 import { AssetManifestService, resolveManifestItemIconUrl } from '@shared/lib/assets';
 import { TranslatePipe } from '@shared/lib/i18n';
@@ -186,18 +182,13 @@ export class AchievementsComponent {
     return this.translate.transform(getMonster(id)?.name ?? id);
   }
 
+  /** 讀取同一次面板更新所需的角色、成就與寵物紀錄。儲存錯誤交由呼叫端處理。 */
   private load() {
     const characters = this.characters.read().map(normalizeCharacter);
     const stored = readProgressValue(this.storage, ACHIEVEMENT_STORAGE_KEY) as
       Partial<AchievementProgress> | undefined;
-    const pets = parsePetCollection(readProgressValue(this.storage, PET_STORAGE_KEY)).pets;
-    const relevant = PET_CATALOG.filter(({ id, secret }) => !secret && pets[id]);
-    const inputs = {
-      pets: relevant.map(({ id }) => id),
-      loyalPets: relevant
-        .filter(({ id }) => pets[id].intimacy >= PET_INTIMACY_TIERS[2].min)
-        .map(({ id }) => id),
-    };
+    const pets = parsePetCollection(readProgressValue(this.storage, PET_STORAGE_KEY));
+    const inputs = petAchievementInputs(pets);
     return { progress: normalizeAchievements(stored, characters), inputs };
   }
 }

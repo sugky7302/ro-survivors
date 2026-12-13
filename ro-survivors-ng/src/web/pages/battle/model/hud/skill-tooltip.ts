@@ -1,0 +1,80 @@
+import { getActiveSkillSpec } from '@game/stages';
+import type { BattleState } from '@game';
+import { resolveManifestItemIconUrl, resolveManifestIconUrl } from '@web/adapters/assets';
+import { getStartSkill } from '@game/jobs';
+import { formatSkillTooltipStats, type SkillTooltipData, type SkillTooltipRow } from '@web/ui/skill';
+import { getSkill, getSkillCountUnit, SkillType } from '@game/skills';
+import { formatLocale } from '@web/adapters/locale';
+import { formatSkillTooltipUpgrades } from '../progression/upgrade-text';
+import { buildOverflowRows, attackSpeedTotalText } from '../stats/attack-speed';
+import type { BattleViewContext } from '../battle-view-context';
+
+/** 讓戰鬥技能欄與升級選單顯示相同的本局數值及強化。 */
+export function buildSkillTooltipDetails(context: BattleViewContext,
+  slot: BattleState['player']['skills'][number], type?: SkillType,
+): Pick<SkillTooltipData, 'rows' | 'upgrades'> {
+  return {
+    rows: buildSkillTooltipRows(context, slot.id),
+    upgrades: formatSkillTooltipUpgrades(
+      slot.history, slot.mods.dmg, type === SkillType.Orbit ? 'orbitSpeed' : 'projSpeed',
+      getSkillCountUnit(slot.id), (key, args) => context.label(key, args),
+    ),
+  };
+}
+
+/** 依目前語系格式化戰鬥模擬器提供的技能數值。 */
+function buildSkillTooltipRows(context: BattleViewContext, id: string): SkillTooltipRow[] {
+  const info = context.simulator?.getSkillTooltipStats(id);
+  if (!info) return [];
+  const locale = formatLocale(context.translate.locale(), 'interface');
+  const format = (n: number, digits = 0) => n.toLocaleString(locale, { maximumFractionDigits: digits });
+  const percent = (value: number) => format(value * 100) + '%';
+  const signedPct = (value: number) => (value >= 0 ? '+' : '−') + percent(Math.abs(value));
+  const seconds = (value: number) => format(value, 2) + ' s';
+  const rows: SkillTooltipRow[] = [];
+  if (info.gearLevel) {
+    const { run, shared, gear, effective, capped } = info.gearLevel;
+    rows.push({
+      label: 'battle.skillLevel.label',
+      value: context.label(shared ? 'battle.skillLevel.sharedSummary' : 'battle.skillLevel.summary', { run, shared, gear, effective }),
+    });
+    if (capped) rows.push({ label: 'battle.skillLevel.label', value: context.label('battle.skillLevel.capped') });
+  }
+  if (info.damagePerHit > 0) rows.push({ label: 'battle.ui.damagePerHit', value: '~' + format(info.damagePerHit, 0) });
+  rows.push({ label: 'battle.damage.totalDamage', value: signedPct(info.damageBonus) });
+  const cdReduction = info.baseCooldownMs > 0 ? info.cooldownMs / info.baseCooldownMs - 1 : 0;
+  rows.push({
+    label: 'battle.ui.cooldown',
+    value: seconds(info.cooldownMs / 1000) + (cdReduction < -0.005 ? ' (' + signedPct(cdReduction) + ')' : ''),
+  });
+  if (info.castSeconds > 0) rows.push({ label: 'battle.ui.cast', value: seconds(info.castSeconds) });
+  rows.push(...formatSkillTooltipStats(info.detail, context.translate.locale(),
+    (key, args) => context.label(key, args)));
+  const metadata = getSkill(id);
+  for (const effect of metadata?.effects ?? []) {
+    const current = info.effects.find(({ key }) => key === effect.key)?.value ?? effect.base;
+    const value = effect.fmt === 's' ? seconds(current) : effect.fmt === 'pct' ? percent(current) : format(current);
+    rows.push({ label: effect.label, value });
+  }
+  if (info.overflow) {
+    // 普攻提示沿用角色資訊的 ASPD 格式（有溢出才補普攻倍率）。
+    const basic = id.startsWith('atk_');
+    rows.push(...buildOverflowRows(context,
+      info.overflow, locale, basic ? 'battle.overflow.basicCritical' : 'battle.overflow.criticalYield',
+      basic ? attackSpeedTotalText(context) : undefined,
+    ));
+  }
+  return rows;
+}
+
+/** 原作 `nl()`：基本攻擊使用武器物品圖示，空手使用職業起始技能圖示。 */
+export function basicAttackIcon(context: BattleViewContext, player: BattleState['player']): string {
+  const manifest = context.manifest;
+  if (!manifest) return '';
+  if (player.weaponItemId) {
+    return resolveManifestItemIconUrl(manifest, player.weaponItemId) ?? '';
+  }
+  const startSkillId = getStartSkill(player.jobId);
+  const startSpec = startSkillId ? getActiveSkillSpec(startSkillId) : undefined;
+  return startSpec ? (resolveManifestIconUrl(manifest, startSpec.icon) ?? '') : '';
+}

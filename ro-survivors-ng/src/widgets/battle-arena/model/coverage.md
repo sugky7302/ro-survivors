@@ -1,6 +1,6 @@
 # 戰鬥模擬核心對照覆蓋清單（coverage.md）
 
-本文件逐列對照原作 `build/soul_linker-JI7_ZzFw.js`（Build `7e733d390`）與本專案 `src/widgets/battle-arena/model/` 的實作與測試覆蓋。
+本文件逐列對照原作 `build/soul_linker-JI7_ZzFw.js`（Build `7e733d390`）與本專案 `src/game/` 的實作與測試覆蓋。表內檔名保留盤點時的名稱。現行位置見 [T33 逐檔對照](../../../../../docs/battle-fsd-split/T33-FILES.md)。
 
 ## 1. 技能對照表（Ae / Ye / Ct / YT 共 179 招＋武器普攻 20 招＝199 招）
 

@@ -1,0 +1,21 @@
+{
+  "$schema": "./tower-dyes.schema.json",
+  "$source": "main-B5fPZH1M.js 的 e3。染色名稱是存檔識別碼。",
+  "rewards": [
+    {
+      "dyeId": 33,
+      "name": "Bronze Sentry",
+      "floor": 30
+    },
+    {
+      "dyeId": 32,
+      "name": "Blood Savage",
+      "floor": 50
+    },
+    {
+      "dyeId": 23,
+      "name": "Black Guard",
+      "floor": 60
+    }
+  ]
+}

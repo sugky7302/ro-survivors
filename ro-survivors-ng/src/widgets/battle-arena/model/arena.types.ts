@@ -5,19 +5,12 @@ import type { WornCosmetics } from '@entities/cosmetics';
 import type { DifficultyConfig } from '@entities/difficulty';
 import type { PetCollection } from '@entities/pet';
 import type { RunSnapshotV1 } from '@entities/run-session';
-import type { CheatCommand } from '@features/cheat-commands';
-import type { WalkCellGeometry, WalkGrid } from '@shared/lib/walk-grid';
+import type {
+  BattleDebugCommand, BattleInput as ArenaInput, BattleMapBounds as ArenaBounds,
+  ArenaFrameSource as FrameSource, ArenaUpdate as Update,
+} from '@game';
 
-/** 用像素座標描述場地。省略碰撞資料時，由宿主提供可走查詢。 */
-export interface ArenaBounds {
-  readonly width: number;
-  readonly height: number;
-  readonly spawnX: number;
-  readonly spawnY: number;
-  readonly isWalkable?: (x: number, y: number) => boolean;
-  readonly walkCells?: WalkCellGeometry;
-  readonly walkGrid?: WalkGrid;
-}
+export type { BattleInput as ArenaInput, BattleMapBounds as ArenaBounds, ArenaEvent } from '@game';
 
 /** 供畫布宿主掛載場景。地圖 ID 可以和進度使用的關卡 ID 不同。 */
 export interface ArenaSurface {
@@ -69,54 +62,17 @@ export interface PracticeConfig {
 export type ArenaConfig<Init extends ArenaExpeditionInit = ArenaExpeditionInit> =
   ExpeditionConfig<Init> | PracticeConfig;
 
-/** 模擬狀態要提供的畫面欄位。呼叫端可代入具體型別保留欄位細節。 */
-export interface ArenaFrameSource {
-  readonly phase: 'running' | 'paused' | 'picker' | 'victory' | 'defeat';
-  readonly difficulty: DifficultyConfig;
-  readonly player: unknown;
-  readonly wave: { readonly elapsedMs: number };
-  readonly combo: unknown;
-  readonly loot: unknown;
-  readonly damageLog: readonly unknown[];
-  readonly pendingPicker: unknown;
-  readonly summary: unknown;
-  readonly endless?: unknown;
-  readonly autoPick?: boolean;
-  readonly autoChest?: boolean;
-  readonly autoDeity?: boolean;
-  readonly cheat?: unknown;
-}
+/** 舊頁面在難度資料遷移前仍使用完整難度設定。 */
+export type ArenaFrameSource = FrameSource<DifficultyConfig>;
 
-/** 對外提供巢狀唯讀資料。保留聯集、陣列及 tuple 的結構。 */
-type ArenaReadonly<Value> = Value extends object
-  ? { readonly [Key in keyof Value]: ArenaReadonly<Value[Key]> }
-  : Value;
+/** 保留舊頁面未指定泛型時的難度欄位。 */
+export type ArenaFrame<State extends ArenaFrameSource = ArenaFrameSource> = Update<State>['frame'];
 
-/** 供頁面組裝 HUD 與選卡。場景可保有完整模擬狀態。 */
-export type ArenaFrame<State extends ArenaFrameSource = ArenaFrameSource> =
-  ArenaReadonly<Pick<State, keyof ArenaFrameSource>>;
-
-/** 保留事件辨識值和原始欄位。訂閱者可依 type 縮小事件型別。 */
-export type ArenaEvent<Event extends { readonly type: string } = { readonly type: string }> = ArenaReadonly<Event>;
-
-/** 交付同一步的畫面投影及事件。事件依模擬原始順序排列。 */
-export interface ArenaUpdate<
+/** 舊版操作仍以當前難度設定交付畫面與有序事件。 */
+export type ArenaUpdate<
   State extends ArenaFrameSource = ArenaFrameSource,
   Event extends { readonly type: string } = { readonly type: string },
-> {
-  readonly frame: ArenaFrame<State>;
-  readonly events: readonly ArenaEvent<Event>[];
-}
-
-/** 固定步輸入。移動軸介於 -1 和 1，點擊目的地距離以像素表示。 */
-export interface ArenaInput {
-  readonly moveX: number;
-  readonly moveY: number;
-  readonly waypointDistance?: number;
-  readonly aimX?: number;
-  readonly aimY?: number;
-  readonly openBank?: boolean;
-}
+> = Update<State, Event>;
 
 /** 兩種局型都可使用的固定步、選卡和生命週期操作。 */
 export interface ArenaOperations<State extends ArenaFrameSource, Event extends { readonly type: string }> {
@@ -149,7 +105,7 @@ export interface ArenaOperations<State extends ArenaFrameSource, Event extends {
   /** 指定本局的神祇技能。 */
   chooseSkillDeity(skillId: string): void;
   /** 執行已解析的局內指令。失敗時回傳訊息 key。 */
-  applyCheat(command: CheatCommand): string | null;
+  applyCheat(command: BattleDebugCommand): string | null;
   /** 釋放宿主持有的場景與輸入資源。離場時呼叫。 */
   dispose(): void;
 }

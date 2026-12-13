@@ -131,6 +131,9 @@ describe('訓練場角色複本與唯讀路由', () => {
     const received: TrainingIntent[] = [];
     component.intent.subscribe((intent) => received.push(intent));
     expect(page.querySelector('.summary h2')?.textContent).toContain('訓練法師');
+    expect(page.querySelector('.summary')?.textContent).toMatch(
+      /attribute\.derived\.maxHp\s+\d+\s+·\s+attribute\.derived\.meleeAtk\s+\d+\s+·\s+attribute\.derived\.matk\s+\d+/,
+    );
     for (const action of ['replaceDummies', 'updateDummies', 'clearDummies', 'setSkill', 'removeSkill',
       'setTalent', 'setStat', 'setLevel', 'grantRunItem']) {
       submit(page, `button[value="${action}"]`);

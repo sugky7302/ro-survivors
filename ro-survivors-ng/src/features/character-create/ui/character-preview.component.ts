@@ -16,7 +16,17 @@ import type { CharacterLook } from '@entities/character';
 import { AssetManifestService, composePaperdollLayers, loadSpriteAsset } from '@shared/lib/assets';
 import type { SpriteAsset } from '@shared/lib/assets';
 
-export type PreviewAction = 'idle' | 'walk' | 'ready' | 'attack' | 'cast' | 'sit';
+export const PreviewAction = {
+  Idle: 'idle',
+  Walk: 'walk',
+  Ready: 'ready',
+  Attack: 'attack',
+  Cast: 'cast',
+  Sit: 'sit',
+} as const;
+
+/** 限制角色預覽可播放的動作，避免引用未載入的動畫。 */
+export type PreviewAction = (typeof PreviewAction)[keyof typeof PreviewAction];
 
 @Component({
   selector: 'app-character-preview',

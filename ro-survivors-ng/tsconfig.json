@@ -15,6 +15,19 @@
     "module": "preserve",
     "resolveJsonModule": true,
     "paths": {
+      "@engine": ["./src/engine/index.ts"],
+      "@game": ["./src/game/index.ts"],
+      "@game/jobs": ["./src/game/jobs/index.ts"],
+      "@game/skills": ["./src/game/skills/index.ts"],
+      "@game/monsters": ["./src/game/monsters/index.ts"],
+      "@game/stages": ["./src/game/stages/index.ts"],
+      "@game/characters": ["./src/game/characters/index.ts"],
+      "@game/items": ["./src/game/items/index.ts"],
+      "@game/equipment": ["./src/game/equipment/index.ts"],
+      "@game/inventory": ["./src/game/inventory/index.ts"],
+      "@game/presentation": ["./src/game/presentation/index.ts"],
+      "@renderer": ["./src/renderer/index.ts"],
+      "@web/*": ["./src/web/*"],
       "@app/build-info": [
         "./src/app/build-info.generated.ts",
         "./src/app/build-info.fallback.ts"
@@ -34,6 +47,12 @@
   },
   "files": [],
   "references": [
+    {
+      "path": "./tsconfig.core.json"
+    },
+    {
+      "path": "./tsconfig.core.spec.json"
+    },
     {
       "path": "./tsconfig.app.json"
     },

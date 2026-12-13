@@ -13,6 +13,11 @@
       <h2 id="training-character">{{ practice.character.name }}</h2>
       <p>{{ jobName(practice) | translate }} · {{ 'training.player.baseLevel' | translate: { level: practice.character.level } }}</p>
       <p>{{ 'training.player.gearCount' | translate: { count: practice.stash.inventory.length } }}</p>
+      @if (preview; as stats) {
+        <p>{{ 'attribute.derived.maxHp' | translate }} {{ stats.maxHp }} ·
+          {{ 'attribute.derived.meleeAtk' | translate }} {{ stats.atk.toFixed(0) }} ·
+          {{ 'attribute.derived.matk' | translate }} {{ stats.matk.toFixed(0) }}</p>
+      }
     </section>
     <section class="arena" aria-labelledby="training-preview">
       <h2 id="training-preview">{{ 'training.status.pendingArena' | translate }}</h2>

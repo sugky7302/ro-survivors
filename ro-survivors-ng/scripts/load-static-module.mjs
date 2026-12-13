@@ -34,6 +34,10 @@ export function createStaticModuleLoader(root) {
       if (target && !target.isExternalLibraryImport && target.resolvedFileName.startsWith(root + path.sep)) {
         return load(target.resolvedFileName);
       }
+      // 本機別名不得回退到同名套件，否則過期路徑可能載入其他實作。
+      if (/^@(engine|game|renderer|web|app|pages|widgets|features|entities|shared)(\/|$)/.test(specifier)) {
+        throw new Error(`無法解析本機模組：${specifier}（${relative}）。`);
+      }
       return requirePackage(specifier);
     }, module, module.exports);
     return module.exports;

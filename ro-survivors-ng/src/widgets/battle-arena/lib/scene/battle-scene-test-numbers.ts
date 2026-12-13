@@ -1,4 +1,4 @@
-import type { BattleSceneDamageNumberOptions } from './battle-scene-damage-numbers';
+import type { BattleSceneDamageNumberOptions } from '../renderer';
 
 /** 提供場景測試可獨立建立與釋放的浮字替身。 */
 export const testDamageNumberOptions: BattleSceneDamageNumberOptions = {

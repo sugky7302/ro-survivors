@@ -1,0 +1,944 @@
+{
+  "$schema": "./run-item-specs.schema.json",
+  "$source": "ro-survivors-frontend-2026-12-02/build/soul_linker-JI7_ZzFw.js（Build 7e733d390） 的 mod.c7（qi）、mod.f$（dg）與 mod.dj（xs）。",
+  "runItems": {
+    "p_regen": {
+      "id": "p_regen",
+      "slot": "potion",
+      "icon": 501,
+      "range": [
+        1,
+        5
+      ],
+      "unit": true,
+      "effects": [
+        {
+          "key": "regen5",
+          "ratio": 1
+        }
+      ],
+      "name": "battle.dataLabel.regenerationPotionX1b532d36"
+    },
+    "p_cd": {
+      "id": "p_cd",
+      "slot": "potion",
+      "icon": 656,
+      "range": [
+        0.06,
+        0.15
+      ],
+      "unit": false,
+      "curve": "haste",
+      "effects": [
+        {
+          "key": "haste",
+          "ratio": 1
+        }
+      ],
+      "name": "battle.dataLabel.cooldownPotionX579321bd"
+    },
+    "p_hp": {
+      "id": "p_hp",
+      "slot": "potion",
+      "icon": 504,
+      "range": [
+        0.1,
+        0.2
+      ],
+      "unit": false,
+      "curve": "maxHp",
+      "late": true,
+      "effects": [
+        {
+          "key": "maxHpPct",
+          "ratio": 1
+        }
+      ],
+      "name": "battle.dataLabel.lifePotionX5e95a80a"
+    },
+    "p_armor": {
+      "id": "p_armor",
+      "slot": "potion",
+      "icon": 502,
+      "range": [
+        1,
+        5
+      ],
+      "unit": true,
+      "effects": [
+        {
+          "key": "armor",
+          "ratio": 1
+        }
+      ],
+      "name": "battle.dataLabel.armorPotionX6041ede7"
+    },
+    "p_area": {
+      "id": "p_area",
+      "slot": "potion",
+      "icon": 505,
+      "range": [
+        0.18,
+        0.4
+      ],
+      "unit": false,
+      "effects": [
+        {
+          "key": "areaMult",
+          "ratio": 1
+        }
+      ],
+      "name": "battle.dataLabel.areaPotionX0365f6af"
+    },
+    "p_pickup": {
+      "id": "p_pickup",
+      "slot": "potion",
+      "icon": 545,
+      "range": [
+        1,
+        5
+      ],
+      "unit": true,
+      "effects": [
+        {
+          "key": "pickupRadius",
+          "ratio": 32
+        }
+      ],
+      "name": "battle.dataLabel.gatheringPotionXedacd7b3"
+    },
+    "p_greed": {
+      "id": "p_greed",
+      "slot": "potion",
+      "icon": 546,
+      "range": [
+        0.1,
+        0.2
+      ],
+      "unit": false,
+      "effects": [
+        {
+          "key": "zenyMult",
+          "ratio": 1
+        }
+      ],
+      "name": "battle.dataLabel.potionOfGreedX49d2673e"
+    },
+    "p_discovery": {
+      "id": "p_discovery",
+      "slot": "potion",
+      "icon": 501,
+      "range": [
+        0.1,
+        0.2
+      ],
+      "unit": false,
+      "effects": [
+        {
+          "key": "discovery",
+          "ratio": 1
+        }
+      ],
+      "name": "battle.dataLabel.potionOfDiscoveryX205cb63a"
+    },
+    "p_speed": {
+      "id": "p_speed",
+      "slot": "potion",
+      "icon": 12016,
+      "range": [
+        0.1,
+        0.2
+      ],
+      "unit": false,
+      "effects": [
+        {
+          "key": "speedMult",
+          "ratio": 1
+        }
+      ],
+      "name": "battle.dataLabel.speedPotionXe8fca6ac"
+    },
+    "p_cast": {
+      "id": "p_cast",
+      "slot": "potion",
+      "icon": 547,
+      "range": [
+        0.06,
+        0.15
+      ],
+      "unit": false,
+      "effects": [
+        {
+          "key": "castHaste",
+          "ratio": 1
+        }
+      ],
+      "name": "battle.dataLabel.castingPotionXf2de67f0"
+    },
+    "p_reach": {
+      "id": "p_reach",
+      "slot": "potion",
+      "icon": 503,
+      "range": [
+        0.1,
+        0.2
+      ],
+      "unit": false,
+      "effects": [
+        {
+          "key": "reachMult",
+          "ratio": 1
+        }
+      ],
+      "name": "battle.dataLabel.reachPotionX01e0a425"
+    },
+    "p_dmg": {
+      "id": "p_dmg",
+      "slot": "potion",
+      "icon": 657,
+      "range": [
+        0.18,
+        0.4
+      ],
+      "unit": false,
+      "curve": "damageMult",
+      "effects": [
+        {
+          "key": "damageMult",
+          "ratio": 1
+        }
+      ],
+      "name": "battle.dataLabel.damagePotionXf5a6e102"
+    },
+    "e_crit": {
+      "id": "e_crit",
+      "slot": "elixir",
+      "icon": 645,
+      "range": [
+        0.01,
+        0.05
+      ],
+      "unit": false,
+      "effects": [
+        {
+          "key": "critChance",
+          "ratio": 1
+        }
+      ],
+      "name": "battle.dataLabel.criticalElixirX677c06d9"
+    },
+    "e_dmg": {
+      "id": "e_dmg",
+      "slot": "elixir",
+      "icon": 7308,
+      "range": [
+        0.1,
+        0.2
+      ],
+      "unit": false,
+      "curve": "damageMult",
+      "effects": [
+        {
+          "key": "damageMult",
+          "ratio": 1
+        }
+      ],
+      "name": "battle.dataLabel.damageElixirX448c474f"
+    },
+    "e_hp": {
+      "id": "e_hp",
+      "slot": "elixir",
+      "icon": 607,
+      "range": [
+        15,
+        30
+      ],
+      "unit": true,
+      "effects": [
+        {
+          "key": "maxHpPct",
+          "ratio": 0.01
+        }
+      ],
+      "name": "battle.dataLabel.lifeElixirX53115ee5"
+    },
+    "e_critdmg": {
+      "id": "e_critdmg",
+      "slot": "elixir",
+      "icon": 522,
+      "range": [
+        0.18,
+        0.4
+      ],
+      "unit": false,
+      "curve": "critMult",
+      "effects": [
+        {
+          "key": "critMult",
+          "ratio": 1
+        }
+      ],
+      "name": "battle.dataLabel.criticalDamageElixirXc48745ff"
+    },
+    "e_surprise": {
+      "id": "e_surprise",
+      "slot": "elixir",
+      "icon": 12259,
+      "range": [
+        0.1,
+        0.2
+      ],
+      "unit": false,
+      "effects": [
+        {
+          "key": "discovery",
+          "ratio": 1
+        }
+      ],
+      "name": "battle.dataLabel.elixirOfSurpriseX9c5b3ab1"
+    },
+    "e_dot": {
+      "id": "e_dot",
+      "slot": "elixir",
+      "icon": 506,
+      "range": [
+        0.1,
+        0.2
+      ],
+      "unit": false,
+      "effects": [
+        {
+          "key": "dotDmg",
+          "ratio": 1
+        }
+      ],
+      "name": "battle.dataLabel.damageOverTimeElixirX572a60b4"
+    },
+    "e_dodge": {
+      "id": "e_dodge",
+      "slot": "elixir",
+      "icon": 525,
+      "range": [
+        0.01,
+        0.05
+      ],
+      "unit": false,
+      "effects": [
+        {
+          "key": "flee",
+          "ratio": 1
+        }
+      ],
+      "name": "battle.dataLabel.fleeElixirXc2e7f9c1"
+    },
+    "e_cast": {
+      "id": "e_cast",
+      "slot": "elixir",
+      "icon": 12299,
+      "range": [
+        0.06,
+        0.15
+      ],
+      "unit": false,
+      "effects": [
+        {
+          "key": "castHaste",
+          "ratio": 1
+        }
+      ],
+      "name": "battle.dataLabel.castingElixirX612dd88a"
+    },
+    "e_area": {
+      "id": "e_area",
+      "slot": "elixir",
+      "icon": 12114,
+      "range": [
+        0.1,
+        0.2
+      ],
+      "unit": false,
+      "effects": [
+        {
+          "key": "areaMult",
+          "ratio": 1
+        }
+      ],
+      "name": "battle.dataLabel.areaElixirX2cece6e2"
+    },
+    "e_armor": {
+      "id": "e_armor",
+      "slot": "elixir",
+      "icon": 526,
+      "range": [
+        0.01,
+        0.05
+      ],
+      "unit": false,
+      "effects": [
+        {
+          "key": "damageReduction",
+          "ratio": 1
+        }
+      ],
+      "name": "battle.dataLabel.armorElixirXc207010d"
+    },
+    "b_dmg": {
+      "id": "b_dmg",
+      "slot": "blessing",
+      "icon": 12215,
+      "range": [
+        0.18,
+        0.4
+      ],
+      "unit": false,
+      "curve": "damageMult",
+      "effects": [
+        {
+          "key": "damageMult",
+          "ratio": 1
+        }
+      ],
+      "name": "battle.dataLabel.blessingOfDamageX1b3f170d"
+    },
+    "b_regen": {
+      "id": "b_regen",
+      "slot": "blessing",
+      "icon": 12303,
+      "range": [
+        0.01,
+        0.05
+      ],
+      "unit": false,
+      "effects": [
+        {
+          "key": "regenPct5",
+          "ratio": 1
+        }
+      ],
+      "name": "battle.dataLabel.blessingOfRegenerationX96531765"
+    },
+    "b_cd": {
+      "id": "b_cd",
+      "slot": "blessing",
+      "icon": 12220,
+      "range": [
+        0.04,
+        0.1
+      ],
+      "unit": false,
+      "curve": "haste",
+      "effects": [
+        {
+          "key": "haste",
+          "ratio": 1
+        }
+      ],
+      "name": "battle.dataLabel.blessingOfCooldownX8ff1b999"
+    },
+    "b_lifesteal": {
+      "id": "b_lifesteal",
+      "slot": "blessing",
+      "icon": 12279,
+      "range": [
+        0.001,
+        0.005
+      ],
+      "unit": false,
+      "effects": [
+        {
+          "key": "lifesteal",
+          "ratio": 1
+        }
+      ],
+      "name": "battle.dataLabel.vampiricBlessingX765b89b7"
+    },
+    "b_double": {
+      "id": "b_double",
+      "slot": "blessing",
+      "icon": 12219,
+      "range": [
+        0.01,
+        0.05
+      ],
+      "unit": false,
+      "effects": [
+        {
+          "key": "doubleChance",
+          "ratio": 1
+        }
+      ],
+      "name": "battle.dataLabel.blessingOfDoubleCastX861eadba"
+    },
+    "b_plenty": {
+      "id": "b_plenty",
+      "slot": "blessing",
+      "icon": 12315,
+      "range": [
+        0.1,
+        0.2
+      ],
+      "unit": false,
+      "effects": [
+        {
+          "key": "zenyMult",
+          "ratio": 1
+        },
+        {
+          "key": "discovery",
+          "ratio": 1
+        }
+      ],
+      "name": "battle.dataLabel.blessingOfPlentyX55e83307"
+    },
+    "b_cast": {
+      "id": "b_cast",
+      "slot": "blessing",
+      "icon": 717,
+      "range": [
+        0.04,
+        0.1
+      ],
+      "unit": false,
+      "effects": [
+        {
+          "key": "castHaste",
+          "ratio": 1
+        }
+      ],
+      "name": "battle.dataLabel.blessingOfCastingX639268fc"
+    },
+    "b_area": {
+      "id": "b_area",
+      "slot": "blessing",
+      "icon": 715,
+      "range": [
+        0.1,
+        0.2
+      ],
+      "unit": false,
+      "effects": [
+        {
+          "key": "areaMult",
+          "ratio": 1
+        }
+      ],
+      "name": "battle.dataLabel.blessingOfAreaX0c62f944"
+    },
+    "b_reach": {
+      "id": "b_reach",
+      "slot": "blessing",
+      "icon": 686,
+      "range": [
+        0.1,
+        0.2
+      ],
+      "unit": false,
+      "effects": [
+        {
+          "key": "reachMult",
+          "ratio": 1
+        }
+      ],
+      "name": "battle.dataLabel.blessingOfReachX021001f9"
+    },
+    "b_wisdom": {
+      "id": "b_wisdom",
+      "slot": "blessing",
+      "icon": 7433,
+      "range": [
+        0.1,
+        0.2
+      ],
+      "unit": false,
+      "curve": "expMult",
+      "effects": [
+        {
+          "key": "expMult",
+          "ratio": 1
+        }
+      ],
+      "name": "battle.dataLabel.blessingOfWisdomX28657034"
+    },
+    "d_str": {
+      "id": "d_str",
+      "slot": "dish",
+      "icon": 12202,
+      "range": [
+        1,
+        5
+      ],
+      "unit": true,
+      "effects": [
+        {
+          "key": "str",
+          "ratio": 1
+        }
+      ],
+      "name": "battle.dataLabel.strDishXce02af0b"
+    },
+    "d_agi": {
+      "id": "d_agi",
+      "slot": "dish",
+      "icon": 12203,
+      "range": [
+        1,
+        5
+      ],
+      "unit": true,
+      "effects": [
+        {
+          "key": "agi",
+          "ratio": 1
+        }
+      ],
+      "name": "battle.dataLabel.agiDishX08907638"
+    },
+    "d_vit": {
+      "id": "d_vit",
+      "slot": "dish",
+      "icon": 12207,
+      "range": [
+        1,
+        5
+      ],
+      "unit": true,
+      "effects": [
+        {
+          "key": "vit",
+          "ratio": 1
+        }
+      ],
+      "name": "battle.dataLabel.vitDishX026a8379"
+    },
+    "d_int": {
+      "id": "d_int",
+      "slot": "dish",
+      "icon": 12204,
+      "range": [
+        1,
+        5
+      ],
+      "unit": true,
+      "effects": [
+        {
+          "key": "int",
+          "ratio": 1
+        }
+      ],
+      "name": "battle.dataLabel.intDishX7ed08e60"
+    },
+    "d_dex": {
+      "id": "d_dex",
+      "slot": "dish",
+      "icon": 12205,
+      "range": [
+        1,
+        5
+      ],
+      "unit": true,
+      "effects": [
+        {
+          "key": "dex",
+          "ratio": 1
+        }
+      ],
+      "name": "battle.dataLabel.dexDishXf3bd4fab"
+    },
+    "d_luk": {
+      "id": "d_luk",
+      "slot": "dish",
+      "icon": 12206,
+      "range": [
+        1,
+        5
+      ],
+      "unit": true,
+      "effects": [
+        {
+          "key": "luk",
+          "ratio": 1
+        }
+      ],
+      "name": "battle.dataLabel.lukDishX0354cf2c"
+    },
+    "g_avarice": {
+      "id": "g_avarice",
+      "slot": "deity",
+      "icon": 2630,
+      "range": [
+        10,
+        20
+      ],
+      "unit": true,
+      "effects": [
+        {
+          "key": "zenyMult",
+          "ratio": 0.01
+        },
+        {
+          "key": "discovery",
+          "ratio": 0.004
+        }
+      ],
+      "name": "battle.dataLabel.artifactOfAvariceX78631388"
+    },
+    "g_war": {
+      "id": "g_war",
+      "slot": "deity",
+      "icon": 1530,
+      "range": [
+        10,
+        20
+      ],
+      "unit": true,
+      "effects": [
+        {
+          "key": "damageMult",
+          "ratio": 0.01
+        },
+        {
+          "key": "critChance",
+          "ratio": 0.001
+        }
+      ],
+      "name": "battle.dataLabel.artifactOfWarX638265ed"
+    },
+    "g_executioner": {
+      "id": "g_executioner",
+      "slot": "deity",
+      "icon": 1413,
+      "range": [
+        10,
+        20
+      ],
+      "unit": true,
+      "effects": [
+        {
+          "key": "critChance",
+          "ratio": 0.001
+        },
+        {
+          "key": "critMult",
+          "ratio": 0.01
+        }
+      ],
+      "name": "battle.dataLabel.artifactOfTheExecutionerX4d8ac712"
+    },
+    "g_might": {
+      "id": "g_might",
+      "slot": "deity",
+      "icon": 2629,
+      "range": [
+        10,
+        20
+      ],
+      "unit": true,
+      "effects": [
+        {
+          "key": "str",
+          "ratio": 0.1
+        },
+        {
+          "key": "doubleChance",
+          "ratio": 0.002
+        }
+      ],
+      "name": "battle.dataLabel.artifactOfMightX5f0ac29d"
+    },
+    "g_thought": {
+      "id": "g_thought",
+      "slot": "deity",
+      "icon": 6599,
+      "range": [
+        10,
+        20
+      ],
+      "unit": true,
+      "effects": [
+        {
+          "key": "int",
+          "ratio": 0.1
+        },
+        {
+          "key": "castHaste",
+          "ratio": 0.002
+        }
+      ],
+      "name": "battle.dataLabel.artifactOfThoughtXcea69e86"
+    },
+    "g_memory": {
+      "id": "g_memory",
+      "slot": "deity",
+      "icon": 6600,
+      "range": [
+        10,
+        20
+      ],
+      "unit": true,
+      "effects": [
+        {
+          "key": "dex",
+          "ratio": 0.1
+        },
+        {
+          "key": "pierceChance",
+          "ratio": 0.001
+        },
+        {
+          "key": "ext.pierceNext",
+          "ratio": 0.0025
+        }
+      ],
+      "name": "battle.dataLabel.artifactOfMemoryXead3d535"
+    },
+    "g_bulwark": {
+      "id": "g_bulwark",
+      "slot": "deity",
+      "icon": 2357,
+      "range": [
+        10,
+        20
+      ],
+      "unit": true,
+      "late": true,
+      "effects": [
+        {
+          "key": "armor",
+          "ratio": 0.06
+        },
+        {
+          "key": "maxHpPct",
+          "ratio": 0.005
+        }
+      ],
+      "name": "battle.dataLabel.artifactOfTheBulwarkX86c5df39"
+    },
+    "g_wind": {
+      "id": "g_wind",
+      "slot": "deity",
+      "icon": 2410,
+      "range": [
+        10,
+        20
+      ],
+      "unit": true,
+      "effects": [
+        {
+          "key": "speedMult",
+          "ratio": 0.005
+        },
+        {
+          "key": "flee",
+          "ratio": 0.003
+        }
+      ],
+      "name": "battle.dataLabel.artifactOfTheWindX13c7f1c1"
+    },
+    "g_life": {
+      "id": "g_life",
+      "slot": "deity",
+      "icon": 2353,
+      "range": [
+        10,
+        20
+      ],
+      "unit": true,
+      "late": true,
+      "effects": [
+        {
+          "key": "regen5",
+          "ratio": 0.2
+        },
+        {
+          "key": "maxHpPct",
+          "ratio": 0.005
+        }
+      ],
+      "name": "battle.dataLabel.artifactOfLifeX18e2f0ea"
+    },
+    "g_wisdom": {
+      "id": "g_wisdom",
+      "slot": "deity",
+      "icon": 7019,
+      "range": [
+        10,
+        20
+      ],
+      "unit": true,
+      "effects": [
+        {
+          "key": "expMult",
+          "ratio": 0.005
+        },
+        {
+          "key": "discovery",
+          "ratio": 0.004
+        }
+      ],
+      "name": "battle.dataLabel.artifactOfWisdomX27c0ae6e"
+    },
+    "g_binding": {
+      "id": "g_binding",
+      "slot": "deity",
+      "icon": 7058,
+      "range": [
+        10,
+        20
+      ],
+      "unit": true,
+      "effects": [
+        {
+          "key": "areaMult",
+          "ratio": 0.01
+        },
+        {
+          "key": "damageMult",
+          "ratio": 0.01
+        }
+      ],
+      "name": "battle.dataLabel.artifactOfBindingXa0dff88e"
+    },
+    "g_trickery": {
+      "id": "g_trickery",
+      "slot": "deity",
+      "icon": 1262,
+      "range": [
+        10,
+        20
+      ],
+      "unit": true,
+      "effects": [
+        {
+          "key": "flee",
+          "ratio": 0.003
+        },
+        {
+          "key": "ext.dodgeDmg",
+          "ratio": 0.015
+        }
+      ],
+      "name": "battle.dataLabel.artifactOfTrickeryX60ae57ed"
+    },
+    "g_torment": {
+      "id": "g_torment",
+      "slot": "deity",
+      "icon": 2678,
+      "range": [
+        10,
+        20
+      ],
+      "unit": true,
+      "effects": [
+        {
+          "key": "dotDmg",
+          "ratio": 0.01
+        },
+        {
+          "key": "damageMult",
+          "ratio": 0.01
+        }
+      ],
+      "name": "battle.dataLabel.artifactOfTormentX662102d9"
+    }
+  }
+}

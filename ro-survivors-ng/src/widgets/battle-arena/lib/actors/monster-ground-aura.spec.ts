@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
-import { compositeMonsterTint, MonsterGroundAura } from './monster-ground-aura';
+import { compositeMonsterTint, MonsterGroundAura } from '../battle-visuals';
 
 describe('原作怪物著色', () => {
   it('RGB 依原作的兩次乘色，不改變白色', () => {

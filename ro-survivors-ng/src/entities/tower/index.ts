@@ -10,9 +10,9 @@ export {
   type TowerReplayInputRun,
   type TowerReplayPick,
   type TowerSpeed,
-} from './model/types';
-export type { TowerUpgrade } from './model/tower-upgrades.schema';
-export { canPreselectTowerSkill, isTowerActiveSkill } from './model/tower-skill.rules';
+} from '@game/stages';
+export type { TowerUpgrade } from '@game/stages';
+export { canPreselectTowerSkill, isTowerActiveSkill } from '@game/stages';
 export {
   TOWER_BLOCKS,
   TOWER_RULES,
@@ -21,7 +21,7 @@ export {
   towerKillScore,
   towerMaximumFloor,
   towerPointReward,
-} from './model/floors';
+} from '@game/stages';
 export {
   TOWER_SPEEDS,
   TOWER_SPEED_STORAGE_KEY,
@@ -30,29 +30,31 @@ export {
   createTowerProgress,
   nextTowerSpeed,
   readTowerProgress,
-  readTowerSpeed,
   recordTowerRunProgress,
   resetTowerUpgrades,
   towerAvailablePoints,
   towerUpgradeCost,
   towerUpgradeDefinition,
   upgradeTower,
-  writeTowerSpeed,
-} from './model/progress';
+} from '@game/stages';
 export {
   TOWER_DEMO_SPEEDS,
   TOWER_REPLAY_MAX_PER_CHARACTER,
   TOWER_REPLAY_STORAGE_KEY,
   appendReplayInput,
   bestTowerRecordForCharacter,
-  findLocalTowerReplay,
   formatReplayClock,
   parseLocalTowerReplays,
   quantizeReplayAxis,
-  readLocalTowerReplays,
-  removeOutdatedTowerReplays,
   sampleReplayInputAtTick,
-  saveLocalTowerReplay,
   totalReplayTicks,
   type TowerDemoSpeed,
-} from './model/local-replay';
+} from '@game/stages';
+export {
+  findLocalTowerReplay,
+  readLocalTowerReplays,
+  readTowerSpeed,
+  removeOutdatedTowerReplays,
+  saveLocalTowerReplay,
+  writeTowerSpeed,
+} from '@web/adapters/storage/tower';

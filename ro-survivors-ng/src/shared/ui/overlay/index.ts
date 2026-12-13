@@ -1,10 +1,10 @@
+export { ToastTone } from './overlay.types';
 export type {
   DialogAction,
   DialogRequest,
   LoadingState,
   ToastItem,
   ToastRequest,
-  ToastTone,
   TooltipRequest,
 } from './overlay.types';
 
@@ -17,7 +17,7 @@ export {
   applyUiScale,
   clampTooltipPosition,
   type ActiveDialogEntry,
-} from './overlay-state';
+} from '@web/ui/controls';
 
-export { OverlayHostComponent } from './overlay-host.component';
+export { OverlayHostComponent } from '@web/ui/controls';
 export type { QualityTooltipContent, TooltipDetails } from './overlay.types';

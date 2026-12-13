@@ -5,9 +5,9 @@ import { normalizeAccountStash } from '@entities/account-stash';
 import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@entities/character';
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
 
-import { createBattleSimulator } from '../../model/simulation/battle-simulator';
+import { createBattleSimulator } from '../../model/game';
 import { BattleHitFeedback, isDirectMonsterHit } from './battle-hit-feedback';
-import { BattleHitSparks } from './battle-hit-sparks';
+import { BattleHitSparks } from '../renderer';
 
 function runBattle(impactEnabled: boolean) {
   const simulator = createBattleSimulator();

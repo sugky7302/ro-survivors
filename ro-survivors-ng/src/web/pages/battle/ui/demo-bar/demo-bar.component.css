@@ -1,0 +1,106 @@
+.demo-bar {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  z-index: 60;
+  width: min(860px, calc(100vw - 24px));
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(18, 22, 42, 0.92);
+  border: 1px solid rgba(130, 160, 220, 0.55);
+  color: #eef3ff;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: var(--fs-xs, 12px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.demo-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.muted {
+  color: #aebce0;
+}
+
+.demo-ctrl {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.demo-ctrl button {
+  background: light-dark(rgba(255, 255, 255, 0.12), color-mix(in srgb, var(--ro-surface) 12%, transparent));
+  color: #fff;
+  border: 1px solid light-dark(rgba(180, 200, 240, 0.35), color-mix(in srgb, var(--ro-border) 35%, transparent));
+  border-radius: 6px;
+  padding: 4px 8px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.demo-ctrl button.on {
+  background: #4e78e6;
+  border-color: light-dark(#9ab9ff, var(--ro-border));
+}
+
+.demo-time {
+  font-variant-numeric: tabular-nums;
+  min-width: 82px;
+}
+
+.demo-track {
+  flex: 1;
+  min-width: 120px;
+  height: 10px;
+  border-radius: 999px;
+  background: light-dark(rgba(255, 255, 255, 0.18), color-mix(in srgb, var(--ro-surface) 18%, transparent));
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.demo-track i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #6ea6ff, light-dark(#ffd06b, var(--ro-selected)));
+}
+
+.demo-speeds {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.demo-build {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px solid light-dark(rgba(255, 255, 255, 0.15), color-mix(in srgb, var(--ro-line) 15%, transparent));
+}
+
+.db-sec {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.db-sec h4 {
+  margin: 0 4px 0 0;
+  font-size: 11px;
+  color: #9fb4e8;
+  font-weight: 800;
+}
+
+.db-chip {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: light-dark(rgba(255, 255, 255, 0.12), color-mix(in srgb, var(--ro-surface) 12%, transparent));
+  border: 1px solid light-dark(rgba(255, 255, 255, 0.22), color-mix(in srgb, var(--ro-line) 22%, transparent));
+}

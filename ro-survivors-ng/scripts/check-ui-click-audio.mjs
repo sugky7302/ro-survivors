@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
-const rulesPath = new URL('../src/features/settings/model/click-tick-rules.ts', import.meta.url);
+const rulesPath = new URL('../src/web/adapters/settings/click-tick-rules.ts', import.meta.url);
 const rulesSource = readFileSync(rulesPath, 'utf8');
 const rulesJs = ts.transpileModule(rulesSource, { compilerOptions: { module: ts.ModuleKind.ESNext } }).outputText;
 const {

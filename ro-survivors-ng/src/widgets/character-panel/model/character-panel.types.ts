@@ -7,15 +7,18 @@ import type { Character } from '@entities/character';
 import type { WornCosmetics } from '@entities/cosmetics';
 import type { EquipmentSlotId } from '@entities/item';
 
-/** 角色面板 7 個分頁 ID（與原作 index.html data-tab 對齊） */
-export type CharacterPanelTab =
-  | 'equip'
-  | 'inv'
-  | 'cards'
-  | 'pets'
-  | 'cos'
-  | 'stats'
-  | 'talents';
+export const CharacterPanelTab = {
+  Equip: 'equip',
+  Inv: 'inv',
+  Cards: 'cards',
+  Pets: 'pets',
+  Cos: 'cos',
+  Stats: 'stats',
+  Talents: 'talents',
+} as const;
+
+/** 角色面板與導覽按鈕共用的分頁識別碼。 */
+export type CharacterPanelTab = (typeof CharacterPanelTab)[keyof typeof CharacterPanelTab];
 
 /** 衍生實戰數值摘要（供「狀態」分頁「本局中」區塊顯示） */
 export interface DerivedCombatStats {

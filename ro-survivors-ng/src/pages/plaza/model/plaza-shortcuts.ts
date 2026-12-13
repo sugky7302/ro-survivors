@@ -1,9 +1,12 @@
-/**
- * 普隆德拉廣場快捷鍵判斷純函式。
- * 來源：ro-survivors-frontend-2026-12-02/build/main-B5fPZH1M.js（C 角色、X 切換角色、Esc 選項、Space/Enter 與 NPC 互動）。
- */
+export const PlazaShortcutAction = {
+  Character: 'character',
+  Switch: 'switch',
+  Options: 'options',
+  Interact: 'interact',
+} as const;
 
-export type PlazaShortcutAction = 'character' | 'switch' | 'options' | 'interact';
+/** 廣場快捷按鈕可觸發的頁面操作。 */
+export type PlazaShortcutAction = (typeof PlazaShortcutAction)[keyof typeof PlazaShortcutAction];
 
 export interface PlazaShortcutContext {
   readonly key: string;

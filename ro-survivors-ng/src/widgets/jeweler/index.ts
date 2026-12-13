@@ -1,7 +1,7 @@
 export {
   JewelerDialogComponent,
   type JewelerChangeEvent,
-  type JewelerTab,
+  JewelerTab,
 } from './ui/jeweler-dialog.component';
 
 export {

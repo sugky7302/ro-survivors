@@ -12,21 +12,27 @@ const stepMs = 1000 / 60;
 const savedAt = 1_800_000_000_000;
 const stationary = { moveX: 0, moveY: 0 };
 
-/** 載入戰場模擬器及既有快照和重播編解碼。 */
-async function loadRuntime() {
-  await import('@angular/compiler');
+/** 只載入公開遊戲入口，讓無畫面驗證與正式場次使用相同的模式和編解碼器。 */
+export function loadRuntime() {
   const load = createStaticModuleLoader(root);
-  const battle = 'src/widgets/battle-arena/model';
   return {
-    ...load(path.join(root, battle, 'simulation/battle-simulator.ts')),
-    ...load(path.join(root, battle, 'deterministic-rng.ts')),
-    ...load(path.join(root, 'src/widgets/battle-arena/stages/registry.ts')),
-    ...load(path.join(root, 'src/entities/account-stash/index.ts')),
-    ...load(path.join(root, 'src/entities/character/index.ts')),
-    ...load(path.join(root, 'src/entities/difficulty/index.ts')),
-    ...load(path.join(root, 'src/entities/run-session/index.ts')),
-    ...load(path.join(root, 'src/entities/tower/index.ts')),
+    ...load('src/game/index.ts'),
+    ...load('src/game/stages/index.ts'),
+    ...load('src/game/inventory/index.ts'),
+    ...load('src/game/characters/index.ts'),
   };
+}
+
+/** 固定樣本已提供配裝與場地。依正式入場規則檢查版本，再建立新局、續玩或重播。 */
+function startSample(api, config, { story, snapshot, replay } = {}) {
+  const entry = api.resolveExpeditionStart({
+    stageId: config.stageId, replayRequested: !!replay, replay, wantsResume: !!snapshot,
+    read: snapshot ? { state: 'ok', snapshot } : { state: 'empty', snapshot: null },
+  });
+  assert.ok(entry.ok, entry.reason ?? '無法進入戰場樣本');
+  return api.startExpedition(config, {
+    seed: config.seed, debugEvents: false, walkGrid: null, isWalkable: () => true, story, replay,
+  }, entry.snapshot);
 }
 
 /** 固定物件鍵順序。陣列保留原順序，讓事件重排造成驗證失敗。 */
@@ -56,7 +62,6 @@ function configFor(api, stageId, seed) {
     stash: api.normalizeAccountStash({ inventory: [sword] }),
     stageId,
     seed,
-    ...(stageId === 'endless' && { rng: api.createBattleReplayRng(seed) }),
     standaloneBalanceRules: true,
     difficulty: api.DEFAULT_DIFFICULTY,
     expandedContent: false,
@@ -80,6 +85,11 @@ function applyStoryCommand(sim, command) {
   }
 }
 
+/** 固定存檔時間，讓不同幀率和播放速度的結束快照可直接比對。 */
+function snapshotHash(sim) {
+  return createHash('sha256').update(canonicalJson(sim.toSnapshot(savedAt))).digest('hex');
+}
+
 /** 為完整事件批次與結束快照各算 SHA-256。事件指紋包含發生的 tick。 */
 function fingerprint(sim, ticks, advance, story) {
   const hash = createHash('sha256');
@@ -94,7 +104,7 @@ function fingerprint(sim, ticks, advance, story) {
   const state = sim.getState();
   return {
     eventSha256: hash.digest('hex'),
-    snapshotSha256: createHash('sha256').update(canonicalJson(sim.toSnapshot(savedAt))).digest('hex'),
+    snapshotSha256: snapshotHash(sim),
     eventTypes: { ...eventTypes },
     phase: state.phase,
     elapsedMs: Math.round(state.wave.elapsedMs),
@@ -107,8 +117,7 @@ function pickFirst(sim) {
 }
 
 /** 依頁面步進順序推進固定種子，保留各局型的開局規則。 */
-function runMode(api, { stageId, seed, ticks }) {
-  const sim = api.createBattleSimulator();
+export function runMode(api, { stageId, seed, ticks }) {
   const config = configFor(api, stageId, seed);
   if (stageId === 'endless') {
     config.towerFloorsMode = true;
@@ -118,14 +127,8 @@ function runMode(api, { stageId, seed, ticks }) {
   const story = stageId === 'prt_castle'
     ? api.resolveStageStory(stageId).create({ width: 300, height: 150, start: [245, 91] }, () => true)
     : undefined;
-  if (story) {
-    config.isStory = true;
-    config.mapBounds = {
-      width: story.width, height: story.height,
-      spawnX: story.spawn.x, spawnY: story.spawn.y,
-    };
-  }
-  sim.init(config);
+  if (story) config.isStory = true;
+  const { simulator: sim } = startSample(api, config, { story });
   while (story?.dialogue) applyStoryCommand(sim, story.advance(sim.getState().player));
   return fingerprint(sim, ticks, (tick) => {
     pickFirst(sim);
@@ -142,8 +145,7 @@ function recordResume(api) {
     standaloneBalanceRules: false,
     gearEffectRules: false,
   };
-  const sim = api.createBattleSimulator();
-  sim.init(config);
+  const { simulator: sim } = startSample(api, config);
   for (let tick = 0; tick < 270; tick++) {
     pickFirst(sim);
     sim.step(stepMs, stationary);
@@ -161,15 +163,14 @@ function runResume(api, specimen) {
   const snapshot = api.decodeRunSnapshot(JSON.stringify(specimen.snapshot));
   assert.ok(snapshot, '續玩樣本無法解碼');
   assert.equal(api.bossSnapshotCompatibility(snapshot), 'current');
-  const sim = api.createBattleSimulator();
-  sim.fromSnapshot(snapshot, configFor(api, snapshot.stage, specimen.seed));
+  const { simulator: sim } = startSample(api, configFor(api, snapshot.stage, specimen.seed), { snapshot });
   return fingerprint(sim, specimen.ticks, () => {
     pickFirst(sim);
     sim.step(stepMs, stationary);
   });
 }
 
-/** 套用頁面的塔重播設定。缺省的歷史旗標依相同規則解析。 */
+/** 還原樣本的角色與配裝。塔樓規則和亂數由正式模式依錄製版本決定。 */
 function towerConfig(api, replay) {
   const config = configFor(api, 'endless', replay.seed);
   const { build } = replay;
@@ -181,33 +182,6 @@ function towerConfig(api, replay) {
       skills: build.skills, towerUps: build.towerUps, promotion: replay.promotion,
     },
     towerFloorsMode: replay.startFloor > 1,
-    towerStartFloor: replay.startFloor,
-    towerMaxFloor: replay.maxFloor,
-    stageMixPoolRules: replay.stageMixPoolRules === 1,
-    nativeEncounterRules: replay.nativeEncounterRules === 1,
-    monsterScalingRules: replay.monsterScalingRules === 1,
-    stageRampRules: replay.stageRampRules === 1,
-    projectileTargetsRules: replay.projectileTargetsRules === 1,
-    multiTargetRules: replay.multiTargetRules === 1,
-    skillAtomsRules: replay.skillAtomsRules ?? false,
-    overflowRules: replay.overflowRules === 1,
-    skillPoolRules: replay.skillPoolRules === 1,
-    earlyExpRules: replay.earlyExpRules === 1,
-    damagePotionRules: replay.damagePotionRules === 1,
-    chestRerollRules: replay.chestRerollRules === 1,
-    deityCombatRules: replay.deityCombatRules === 1,
-    bossLootRules: replay.bossLootRules === 1,
-    standaloneBalanceRules: replay.standaloneBalanceRules === 1,
-    expansionGearRules: replay.expansionGearRules === 1,
-    affixPoolRules: replay.affixPoolRules === 1 || replay.affixPoolRules === 2 ? replay.affixPoolRules : false,
-    affixTierRules: replay.affixTierRules === 1,
-    gearEffectRules: replay.gearEffectRules ?? false,
-    skillLevelAffixRules: replay.skillLevelAffixRules === 1,
-    affixLoadout: replay.affixLoadout,
-    zeroDamageSkillRules: replay.zeroDamageSkillRules === 1,
-    deadTargetMultiHitRules: replay.deadTargetMultiHitRules === 1,
-    meatPickupRules: replay.meatPickupRules === 1,
-    legacyStarTide: replay.relicRuneRules !== 1,
   };
 }
 
@@ -226,8 +200,7 @@ function recordTower(api, tickRate) {
     },
     ...(tickRate === 60 && { tickRate, overflowRules: 1, skillPoolRules: 1, earlyExpRules: 1 }),
   };
-  const sim = api.createBattleSimulator();
-  sim.init(towerConfig(api, replay));
+  const { simulator: sim } = startSample(api, towerConfig(api, replay), { replay });
   const recorded = fingerprint(sim, replay.totalTicks, (tick) => {
     const picker = sim.getState().pendingPicker;
     if (picker && sim.getState().phase === 'picker') {
@@ -251,20 +224,33 @@ function runTowerReplay(api, specimen) {
   assert.ok(replay, '塔重播樣本無法解碼');
   assert.equal(replay.bossTreeRules, api.BOSS_TREE_RULES);
   assert.equal(api.totalReplayTicks(replay.runs), replay.totalTicks);
-  const sim = api.createBattleSimulator();
-  sim.init(towerConfig(api, replay));
-  let cursor = 0;
-  const result = fingerprint(sim, replay.totalTicks, (tick) => {
-    while (sim.getState().phase === 'picker' && replay.picks[cursor]?.tick <= tick) {
-      sim.choosePickerOption(replay.picks[cursor++].choiceIndex);
-    }
-    pickFirst(sim);
-    sim.step(1000 / (replay.tickRate ?? 30), api.sampleReplayInputAtTick(replay.runs, tick));
-  });
-  assert.equal(cursor, replay.picks.length, '塔重播必須讀取每筆已錄製的選卡');
+  const { simulator: sim, base, state } = startSample(api, towerConfig(api, replay), { replay });
+  const playback = new api.TowerPlayback(replay, sim, base, state);
+  const result = fingerprint(sim, replay.totalTicks, () => playback.advance(1, replay.tickRate ?? 30));
+  assert.equal(playback.tick, replay.totalTicks, '塔重播必須播放完全部錄製步');
+  assert.equal(playback.consumedPicks, replay.picks.length, '塔重播必須讀取每筆已錄製的選卡');
   assert.equal(sim.getState().endless.floor, replay.floorReached);
   assert.equal(sim.getState().endless.score, replay.score);
   assert.ok(result.eventTypes.boss_cast > 0, '塔重播必須涵蓋首領招式');
+
+  // 以正式宿主的 60 Hz 驗證每個倍率。依錄製長度限定更新次數，避免停滯時無限等待。
+  let referenceEvents;
+  for (const speed of api.TOWER_DEMO_SPEEDS) {
+    playback.seek(0);
+    const events = [...sim.drainEvents()];
+    const updates = Math.ceil(replay.totalTicks * 60 / ((replay.tickRate ?? 30) * speed));
+    for (let i = 0; i < updates; i++) {
+      assert.ok(playback.tick < replay.totalTicks, '重播提前結束');
+      playback.advance(speed, 60);
+      events.push(...sim.drainEvents());
+    }
+    // 倍速可以合併宿主更新，但不得改變事件內容和先後順序。
+    referenceEvents ??= events;
+    assert.deepEqual(events, referenceEvents, replay.id + ' 在 ' + speed + ' 倍速重播後事件不符');
+    assert.equal(playback.tick, replay.totalTicks);
+    assert.equal(playback.consumedPicks, replay.picks.length);
+    assert.equal(snapshotHash(sim), result.snapshotSha256, replay.id + ' 在 ' + speed + ' 倍速倒轉重播後快照不符');
+  }
   return result;
 }
 
@@ -275,6 +261,9 @@ function runCases(api, fixtures) {
     const retired = api.decodeRunSnapshot(JSON.stringify(fixtures.legacyResume.snapshot));
     assert.ok(retired, '過期快照必須保留結算所需資料');
     assert.equal(api.bossSnapshotCompatibility(retired), 'expired');
+    assert.deepEqual(api.resolveExpeditionStart({
+      stageId: retired.stage, replayRequested: false, wantsResume: true, read: { state: 'ok', snapshot: retired },
+    }), { ok: false, reason: 'boss-expired' });
   }
   results.resume = runResume(api, fixtures.resume);
   for (const { replay } of fixtures.towerReplays) results[replay.id] = runTowerReplay(api, replay);
@@ -317,14 +306,14 @@ export function assertBattleArenaBaseline(results, expected) {
 /** 對照已保存的事件與快照指紋。搬移批次透過此入口執行回歸。 */
 export async function verifyBattleArenaBaseline() {
   const fixtures = JSON.parse(fs.readFileSync(fixturePath, 'utf8'));
-  const results = runCases(await loadRuntime(), fixtures);
+  const results = runCases(loadRuntime(), fixtures);
   assertBattleArenaBaseline(results, fixtures.expected);
   return results;
 }
 
 /** 重算指紋。首領版本更新時重錄續玩與塔樓，保留舊快照的相容性樣本。 */
 async function writeBaseline() {
-  const api = await loadRuntime();
+  const api = loadRuntime();
   const fixtures = fs.existsSync(fixturePath) ? JSON.parse(fs.readFileSync(fixturePath, 'utf8')) : {
     modes: [
       { stageId: 'prontera', seed: 40701, ticks: 2400 },

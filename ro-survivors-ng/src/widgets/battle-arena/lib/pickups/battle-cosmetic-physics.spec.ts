@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { MeshBasicMaterial, NearestFilter, PerspectiveCamera, Scene, Vector3 } from 'three';
 import { createSpriteAtlasTexture } from '@shared/lib/world-renderer';
 import type { AssetManifest } from '@shared/lib/assets';
-import { BattlePickupVisuals, pickupIconKey } from './battle-pickup-visuals';
-import type { BattlePickupState } from '../../model/battle-state';
-import { BattleCosmeticPhysics, nearbyDropSource } from './battle-cosmetic-physics';
+import { BattlePickupVisuals, pickupIconKey } from '../battle-visuals';
+import type { BattlePickupState } from '../../model/game';
+import { BattleCosmeticPhysics, nearbyDropSource } from '../renderer';
 
 const death = { x: 50, y: 30 };
 const pickup: BattlePickupState = { id: 10, kind: 'gem', x: 74, y: 40, value: 30, magnetizing: false };

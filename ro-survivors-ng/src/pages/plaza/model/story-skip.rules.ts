@@ -15,7 +15,13 @@ import {
 import type { JobId } from '@entities/job';
 import { getSpecialStageById, getStageById } from '@entities/stage';
 
-export type SkippableStoryId = 'sunken_story' | 'prt_castle';
+export const SkippableStoryId = {
+  SunkenStory: 'sunken_story',
+  PrtCastle: 'prt_castle',
+} as const;
+
+/** 可依已完成紀錄略過劇情的關卡識別碼。 */
+export type SkippableStoryId = (typeof SkippableStoryId)[keyof typeof SkippableStoryId];
 
 export const SKIPPABLE_STORY_IDS: readonly SkippableStoryId[] = ['sunken_story', 'prt_castle'] as const;
 
@@ -32,7 +38,7 @@ export interface StorySkipSettlement {
 }
 
 export function isSkippableStoryId(stageId: string): stageId is SkippableStoryId {
-  return stageId === 'sunken_story' || stageId === 'prt_castle';
+  return stageId === SkippableStoryId.SunkenStory || stageId === SkippableStoryId.PrtCastle;
 }
 
 export type StorySkipRosterEntry = Pick<CharacterV1, 'id' | 'stagesCleared' | 'promotion'> & {
@@ -49,7 +55,7 @@ export function hasClearedStory(
   character: Pick<StorySkipRosterEntry, 'stagesCleared' | 'promotion'>,
   storyId: SkippableStoryId,
 ): boolean {
-  return (character.stagesCleared ?? []).includes(storyId) || (storyId === 'prt_castle' && Boolean(character.promotion));
+  return (character.stagesCleared ?? []).includes(storyId) || (storyId === SkippableStoryId.PrtCastle && Boolean(character.promotion));
 }
 
 /**
@@ -87,7 +93,7 @@ export function settleStorySkip(
   const normalized = normalizeCharacter(character);
   const stageDef = getStageById(storyId) ?? getSpecialStageById(storyId);
   const finalBoss = stageDef?.mvp?.id;
-  const recordsFinalMvp = storyId === 'prt_castle';
+  const recordsFinalMvp = storyId === SkippableStoryId.PrtCastle;
 
   const settled = settleCharacterRun(normalized, {
     skipped: true,
@@ -105,7 +111,7 @@ export function settleStorySkip(
   const updated = migrateStandalonePromotion({
     ...settled,
     stagesCleared: [...new Set([...(settled.stagesCleared ?? []), storyId])],
-    ...(storyId === 'prt_castle' && promotion && !normalized.promotion ? { promotion } : {}),
+    ...(storyId === SkippableStoryId.PrtCastle && promotion && !normalized.promotion ? { promotion } : {}),
   });
 
   return {
@@ -113,6 +119,6 @@ export function settleStorySkip(
     baseExpGained: 0,
     jobExpGained: 0,
     recordsFinalMvp,
-    unlockedStageId: storyId === 'sunken_story' ? 'sunken' : 'geffen',
+    unlockedStageId: storyId === SkippableStoryId.SunkenStory ? 'sunken' : 'geffen',
   };
 }

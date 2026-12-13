@@ -1,4 +1,4 @@
-export { PlayerPreferencesRepository } from './api/player-preferences.repository';
+export { PlayerPreferencesRepository } from '@web/adapters/player-settings';
 export {
   COLOR_THEMES,
   DEFAULT_PREFERENCES,

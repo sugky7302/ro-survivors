@@ -103,18 +103,17 @@ async function loadRules() {
   await import('@angular/compiler');
   const load = createStaticModuleLoader(root);
   return {
-    item: load('src/entities/item/index.ts'),
-    stage: load('src/entities/stage/index.ts'),
-    gear: load('src/widgets/battle-arena/model/loot/loot-system.ts'),
-    forge: load('src/entities/item/model/forge.data.ts'),
-    random: load('src/widgets/battle-arena/model/deterministic-rng.ts'),
+    item: { ...load('src/game/items/index.ts'), ...load('src/game/equipment/index.ts') },
+    stage: load('src/game/stages/index.ts'),
+    gear: load('src/game/loot/loot-system.ts'),
+    random: load('src/engine/index.ts'),
     equipment: load('src/widgets/character-panel/model/character-panel.rules.ts'),
   };
 }
 
 /** 按關卡等級建立掉落預覽的底材聯集。只收錄有裝備定義的 ID。 */
 function makePools(rules) {
-  const { item, stage, forge, equipment } = rules;
+  const { item, stage, equipment } = rules;
   const encounters = stage.getStageEncounters(true);
   const source = [new Set(), new Set(), new Set()];
   for (const map of stage.listStages(true)) {
@@ -124,7 +123,7 @@ function makePools(rules) {
     }
   }
   const eligible = (id) => item.EQUIPMENT_CATALOG[id] && !item.EQUIPMENT_CATALOG[id].starter &&
-    !(forge.FORGE_PILOT.enabled && id === forge.FORGE_PILOT.itemId);
+    !(item.FORGE_PILOT.enabled && id === item.FORGE_PILOT.itemId);
   const baseIds = [...new Set(source.flatMap((set) => [...set]))].filter(eligible).sort((a, b) => a - b);
   const byTier = source.map((set) => new Set([...set].filter(eligible)));
   const all = new Map();
@@ -292,7 +291,7 @@ export async function measure({ seed = defaultSeed, samples = defaultSamples } =
   ));
   return {
     seed, samples, stageSamples, maxSpreadExponent, baseItemCount: pools.baseIds.length,
-    excludedPilot: rules.forge.FORGE_PILOT.enabled ? rules.forge.FORGE_PILOT.itemId : null,
+    excludedPilot: rules.item.FORGE_PILOT.enabled ? rules.item.FORGE_PILOT.itemId : null,
     baseItemCountsByTier: pools.byTier.map((set) => set.size),
     rows, stages,
   };

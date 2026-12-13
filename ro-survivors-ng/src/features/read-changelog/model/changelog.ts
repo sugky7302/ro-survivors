@@ -11,8 +11,14 @@ export interface ReleaseNote {
   readonly series: 'ng' | 'original';
 }
 
+const PublicationLocale = {
+  Es: 'es',
+  En: 'en',
+  ZhTW: 'zh-TW',
+} as const;
+
 /** 有獨立發布原稿的公告語系。 */
-type PublicationLocale = 'es' | 'en' | 'zh-TW';
+type PublicationLocale = (typeof PublicationLocale)[keyof typeof PublicationLocale];
 
 /** 結構化公告包含排序後的變更，並保留各變更的顯示標籤。 */
 interface StructuredRelease {
@@ -109,7 +115,7 @@ function releaseNotes(catalog: LocaleCatalog, series: ReleaseNote['series']): re
 
 /** 取得公告原稿的語系。日文及巴葡依公告發布規則顯示英文。 */
 export function publicationLocale(locale: Locale): PublicationLocale {
-  return locale === 'es' || locale === 'zh-TW' ? locale : 'en';
+  return locale === PublicationLocale.Es || locale === PublicationLocale.ZhTW ? locale : PublicationLocale.En;
 }
 
 /** 依公告發布語系延遲載入完整紀錄。版本順序由同一份索引決定。 */

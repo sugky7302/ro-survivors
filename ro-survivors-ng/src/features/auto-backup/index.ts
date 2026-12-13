@@ -1,8 +1,8 @@
-export { AutoBackupController, BACKUP_DEBOUNCE_MS, BACKUP_POLL_MS } from './model/auto-backup-controller';
-export { AutoBackupService, requestPersistentStorage } from './model/auto-backup.service';
-export { IdbBackupHandleStore } from './model/idb-handle-store';
-export { browserDirectoryPicker, wrapDirectoryHandle } from './model/directory-picker';
-export { AutoBackupSettingsComponent } from './ui/auto-backup-settings.component';
+export { AutoBackupController, BACKUP_DEBOUNCE_MS, BACKUP_POLL_MS } from '@web/adapters/auto-backup';
+export { AutoBackupService, requestPersistentStorage } from '@web/adapters/auto-backup';
+export { IdbBackupHandleStore } from '@web/adapters/auto-backup';
+export { browserDirectoryPicker, wrapDirectoryHandle } from '@web/adapters/auto-backup';
+export { AutoBackupSettingsComponent } from '@web/ui/auto-backup';
 export {
   BACKUP_DAILY_PREFIX,
   BACKUP_KEEP_DAYS,
@@ -12,7 +12,7 @@ export {
   dailyBackupFileName,
   expiredDailyBackups,
   shouldWriteBackup,
-} from './model/backup.rules';
+} from '@web/adapters/auto-backup';
 export {
   type AutoBackupState,
   AutoBackupStatus,
@@ -20,4 +20,4 @@ export {
   type BackupFileHandlePort,
   type BackupHandleStorePort,
   type DirectoryPickerPort,
-} from './model/backup.types';
+} from '@web/adapters/auto-backup';

@@ -18,7 +18,7 @@ import {
   STAT_MINIMUM,
   STAT_MAXIMUM,
   canRaiseStat,
-  castTimeSeconds,
+  castTimeSeconds, hasteFactor, CAST_EXAMPLE_SECONDS,
   initialStats,
   remainingStatPoints,
   statUpgradeCost,
@@ -420,11 +420,11 @@ export class StatsTabComponent {
     const display = this.preferences.preferences().numberDisplay;
     const rawHaste = d.haste;
     const hasteText = Math.round(rawHaste * 100);
-    const coolPct = rawHaste > 0 ? Math.round((1 - 1 / (1 + rawHaste)) * 100) : 0;
+    const coolPct = Math.round((1 - hasteFactor(rawHaste)) * 100);
     const dex = this.totals().primary.dex;
     const castHaste = d.castHaste;
-    const singleCast = castTimeSeconds(2, 'single', dex, castHaste);
-    const areaCast = castTimeSeconds(5, 'area', dex, castHaste);
+    const singleCast = castTimeSeconds(CAST_EXAMPLE_SECONDS.single, 'single', dex, castHaste);
+    const areaCast = castTimeSeconds(CAST_EXAMPLE_SECONDS.area, 'area', dex, castHaste);
     const fmtSec = (v: number): string => (v > 0 ? `${Math.round(v * 100) / 100} s` : this.i18n.translate('character.stats.instant'));
     return [
       { labelKey: 'attribute.derived.maxHp', text: formatCompactNumber(d.maxHp, display) },
@@ -456,9 +456,9 @@ export class StatsTabComponent {
     const display = this.preferences.preferences().numberDisplay;
     const pct = (v: number): string => `${Math.round(v)}%`;
     const rawHaste = d.haste;
-    const coolInt = Math.round((1 - 1 / (1 + Math.max(0, rawHaste))) * 100);
+    const coolInt = Math.round((1 - hasteFactor(rawHaste)) * 100);
     const rawCast = d.castHaste;
-    const castCool = Math.round((1 - 1 / (1 + Math.max(0, rawCast))) * 100);
+    const castCool = Math.round((1 - hasteFactor(rawCast)) * 100);
     const rows: DerivedRowVm[] = [
       { labelKey: 'attribute.derived.hp', text: formatCompactNumber(d.maxHp, display) },
       { labelKey: 'attribute.derived.damage', text: `+${pct(d.damageMultPct - 100)}` },

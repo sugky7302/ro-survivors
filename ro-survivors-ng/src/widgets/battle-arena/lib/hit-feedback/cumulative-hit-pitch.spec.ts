@@ -4,10 +4,10 @@ import { describe, expect, it } from 'vitest';
 import { normalizeAccountStash } from '@entities/account-stash';
 import { DEFAULT_CHARACTER_LOOK, createCharacter, initialStats } from '@entities/character';
 import { DEFAULT_DIFFICULTY } from '@entities/difficulty';
-import type { BattleEvent, BattleInitConfig, DamageNumberSeries } from '../../model/battle-state';
-import { createBattleSimulator } from '../../model/simulation/battle-simulator';
+import {
+  type BattleEvent, type BattleInitConfig, type DamageNumberSeries, createBattleSimulator, cumulativeHitSounds,
+} from '../../model/game';
 import { createMulberry32 } from '../../model/deterministic-rng';
-import { cumulativeHitSounds } from '../../model/battle-skill-audio';
 import { cumulativeHitPlaybackRate, CumulativeHitPitch } from './cumulative-hit-pitch';
 
 /** 建立累計傷害及對應音效。音效像正式事件一樣排在傷害前面。 */
