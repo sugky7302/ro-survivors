@@ -186,6 +186,10 @@ try {
     const drops = () => ({ chests: w.pickups.filter(p => p.kind === "chest").length + w.chestsOpened,
       loot: [...w.pickups.filter(p => p.kind === "loot").map(p => p.ref), ...w.runLoot.map(l => l.id)] });
     burrowed.drops = drops();
+    // Her world loot is tier 4 at item level 60, whatever the nest's own tier.
+    for (const pickup of w.pickups.filter(p => p.kind === "loot" && !p.dead)) { w.collect(pickup); pickup.dead = true; }
+    burrowed.gear = w.runLoot.filter(l => l.src === "maya").map(l => ({ id: l.id, tier: l.tier, ilvl: l.ilvl, quality: l.quality }));
+    w.state = "playing";
     burrowed.firstMarked = localStorage.getItem("ro-survivors.world-boss-loot.v1") === t.wbRun().state?.event?.id;
     t.run(w, 60);
     // Wait for the answer with the shared pool, then for her brain to start phase two.
@@ -199,7 +203,8 @@ try {
   // tenth of the pool they take only a quarter off it.
   if (fight.burrowed.dead || !fight.burrowed.full || !fight.burrowed.hidden) throw Error("Maya did not burrow: " + JSON.stringify(fight));
   const { drops } = fight.burrowed;
-  if (drops.chests < 1 || drops.loot.filter(id => id === 2234 || id === 2235).length !== 1 || !fight.burrowed.firstMarked)
+  if (drops.chests < 1 || drops.loot.filter(id => [2234, 2235, 2615].includes(id)).length !== 1 || !fight.burrowed.firstMarked
+    || fight.burrowed.gear.length !== 1 || fight.burrowed.gear[0].tier !== 4 || fight.burrowed.gear[0].ilvl !== 60 || fight.burrowed.gear[0].quality < 3)
     throw Error("The first burrow of the event did not drop a chest and her loot: " + JSON.stringify(fight.burrowed));
   const points = after.event.top[0]?.points ?? 0, taken = 900 - after.event.left, expected = 90 + (points - 90) * .25;
   if (points < 1000 || points > 1400 || after.event.top[0]?.name !== "世界王測試" || Math.abs(taken - expected) > 1) throw Error("Service pool: " + JSON.stringify(after.event));

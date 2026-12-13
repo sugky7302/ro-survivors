@@ -139,14 +139,15 @@ test("Ant Hell text exists in every game language", () => {
 
 test("a burrow drops her world loot: sure the first time, by chance later", () => {
   const seq = values => { let i = 0; return () => values[i++ % values.length]; };
-  // Sure: the first roll always passes; the second picks by weight (Tiara 5, Crown 3).
+  // Sure: the first roll always passes; the second picks by weight (Tiara 4, Crown 3, Safety Ring 3).
   assert.equal(mayaBurrowItem(1, seq([.99, 0])), 2234);
-  assert.equal(mayaBurrowItem(1, seq([.99, .7])), 2235);
+  assert.equal(mayaBurrowItem(1, seq([.99, .5])), 2235);
+  assert.equal(mayaBurrowItem(1, seq([.99, .9])), 2615);
   // Later burrows: a 10% chance.
   assert.equal(WORLD_BOSS_BURROW_LOOT_CHANCE, .1);
   assert.equal(mayaBurrowItem(WORLD_BOSS_BURROW_LOOT_CHANCE, seq([.1, 0])), null);
   assert.equal(mayaBurrowItem(WORLD_BOSS_BURROW_LOOT_CHANCE, seq([.09, 0])), 2234);
-  assert.deepEqual(MAYA_WORLD_LOOT.map(item => item.id), [2234, 2235]);
+  assert.deepEqual(MAYA_WORLD_LOOT.map(item => item.id), [2234, 2235, 2615]);
   let drops = 0;
   for (let i = 0; i < 2000; i++) drops += mayaBurrowItem(WORLD_BOSS_BURROW_LOOT_CHANCE) !== null;
   assert.ok(drops > 120 && drops < 290, String(drops));
