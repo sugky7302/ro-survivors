@@ -99,6 +99,8 @@ try {
     const world = document.querySelector('[data-nest="world"]');
     const state = { head: document.querySelector("#sd-detail .wb-head")?.textContent, enabled: !world.disabled, active: world.classList.contains("active") };
     document.querySelector('[data-nest="practice"]').click();
+    if (!document.querySelector('#sd-detail [data-nest-rules]').textContent.includes("蟻后寵物蛋"))
+      throw Error("Switching to practice did not show Maya's pet egg");
     document.querySelector("#sd-go").click();
     await new Promise(r => setTimeout(r, 50));
     state.practiceDialog = !!document.querySelector("#npc-text .diff");
@@ -115,6 +117,7 @@ try {
     const note = document.querySelector('#sd-detail [data-out="nest"]').textContent;
     const card = document.querySelector('#sd-detail .stg-boss[data-mob="maya"] small').textContent;
     const rules = document.querySelector('#sd-detail [data-nest-rules]').textContent;
+    if (rules.includes("蟻后寵物蛋")) throw Error("A world hunt advertised the practice-only pet egg");
     document.querySelector("#sd-go").click();
     let w = null;
     for (let i = 0; i < 400 && !(w = t.getWorld())?.stageId?.startsWith("ant_nest"); i++) await new Promise(r => setTimeout(r, 50));
