@@ -8,8 +8,13 @@
     "apply": "套用"
   },
   "status": {
-    "pendingArena": "戰場尚未接上",
-    "pendingIntent": "已收到操作。接上戰場後才能執行。",
+    "pendingArena": "正在載入訓練場…",
+    "applied": "已套用至本次訓練。",
+    "queued": "將在下一個模擬步更新目標。",
+    "unavailable": "訓練場尚未支援此操作。",
+    "targets": "固定目標沿用波利的戰鬥規則。目前可調整數量和血量，其他欄位請保留預設值。",
+    "pause": "暫停",
+    "resume": "繼續",
     "ephemeral": "離開即捨棄訓練資料。"
   },
   "dummy": {

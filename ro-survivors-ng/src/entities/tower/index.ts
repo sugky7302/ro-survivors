@@ -58,3 +58,4 @@ export {
   saveLocalTowerReplay,
   writeTowerSpeed,
 } from '@web/adapters/storage/tower';
+export { towerSkillSelection, toggleTowerSkill } from '@game/stages';

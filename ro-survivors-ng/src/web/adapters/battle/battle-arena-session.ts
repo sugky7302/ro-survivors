@@ -201,7 +201,9 @@ export class BattleArenaSession {
     const { config, snapshot, replay } = this.options;
     const stageId = config.stageId;
     const document = this.elements.canvas.ownerDocument;
-    if (!this.driver.mount(document, () => this.hooks.onCheckpoint(), () => this.hooks.onHide())) return;
+    if (!this.driver.mount(document, () => {
+      if (!config.training) this.hooks.onCheckpoint();
+    }, () => this.hooks.onHide())) return;
     const manifest = await fetchAssetManifest();
     if (this.driver.signal.aborted) return;
     this.manifest = manifest;
@@ -447,7 +449,7 @@ export class BattleArenaSession {
       this.applyStoryCommand(this.story.tick(this.state.player, this.state.wave.elapsedMs, STEP_MS));
     }
     this.hooks.onState();
-    if (checkpointDue(this.state.wave.elapsedMs, this.lastCheckpoint)) {
+    if (!simulator.training && checkpointDue(this.state.wave.elapsedMs, this.lastCheckpoint)) {
       this.lastCheckpoint = this.state.wave.elapsedMs;
       this.hooks.onCheckpoint();
     }

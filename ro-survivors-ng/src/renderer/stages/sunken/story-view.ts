@@ -1,3 +1,4 @@
+import { composePaperdollLayers } from '../../sprites/paperdoll-layers';
 import * as THREE from 'three';
 import type { StageView, StageViewHost } from '../stage-view';
 import type { StoryFrame } from '@game/presentation';
@@ -8,7 +9,7 @@ import type { BattleRenderServices } from '../../scene/battle-render-services';
 
 /** 綁定沉船演出的畫面依賴。各場景分別建立及釋放實例。 */
 export function bindStoryView(services: BattleRenderServices) {
-  const { composePaperdollLayers, resolveManifestFxTextureUrl } = services;
+  const { resolveManifestFxTextureUrl } = services;
 
   const LAIN_LOOK = { gender: 'f', hair: 17, hairColor: 1, cloth: 2 } as const;
   const PORTAL_CYCLE_MS = 1400;

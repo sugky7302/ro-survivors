@@ -95,7 +95,7 @@
 | [關卡介面](../../ro-survivors-ng/src/web/adapters/battle/stages/stage-module.ts) 在 T21 前同時引用戰鬥狀態、Three.js、角色外觀。[城堡入口](../../ro-survivors-ng/src/renderer/stages/prt_castle/index.ts) 曾同時註冊劇情與畫面。 | [T30](T30.md) 已拆開兩關的規則與畫面。 |
 | [回歸工具](../../ro-survivors-ng/scripts/battle-arena-baseline.mjs) 會載入 `@angular/compiler`，執行時也載入 Three.js。 | 先保留原工具作比對。最終使用正式遊戲入口，在沒有 DOM、Angular 編譯器或 Three.js 的環境驗證。 |
 | [邊界檢查器](../../ro-survivors-ng/scripts/check-boundaries.mjs) 以舊 FSD 路徑分類，依賴圖只收錄 `src/` 內的目標。 | 在過濾外部套件前判斷禁用匯入。保留舊路徑檢查，新增四模組檢查與反例測試。 |
-| `BattlePage` 同時處理模板、生命週期、HUD、選卡、快照、結算與重播。訓練場目前仍有待接入的操作。 | 共用遊戲介面與 Web 畫面轉換。兩個頁面各自組裝。訓練場新玩法由[訓練場計畫](../training-ground/PLAN.md)追蹤。 |
+| `BattlePage` 同時處理模板、生命週期、HUD、選卡、快照、結算與重播。訓練場另有複本與工具操作。 | 共用遊戲介面與 Web 畫面轉換。兩個頁面各自組裝。訓練場新玩法由[訓練場計畫](../training-ground/PLAN.md)追蹤。 |
 
 **範圍**涵蓋整個 `src/`，優先用戰鬥驗證。保留玩法、數值、素材網址、語系鍵、路由、存檔鍵、快照版本與重播相容性。禁止為通過搬移測試改寫期望值。重構與新增玩法分批進行。
 
@@ -192,11 +192,11 @@ ro-survivors-ng/
 | `engine` | 自身 | 遊戲 ID、遊戲資料、上層、Angular、Three.js、DOM、瀏覽器儲存 |
 | `game` | 自身、`@engine` | Web、Renderer、Angular、Three.js、DOM、瀏覽器 I/O、直接讀取真實時鐘推進模擬 |
 | `renderer` | 自身、`@engine`、`@game` 的唯讀畫面契約 | Angular、Web、遊戲命令、修改模擬狀態 |
-| `web` | 自身、`@game`、八個遊戲領域別名、`@renderer`，需要通用運算時才引用 `@engine` | 直接操作 Three.js 場景、跨頁面匯入、複製戰鬥公式 |
+| `web` | 自身、`@game`、八個遊戲領域別名、`@renderer`、`@renderer/preview`，需要通用運算時才引用 `@engine` | 直接操作 Three.js 場景、跨頁面匯入、複製戰鬥公式 |
 
 正式程式與單元測試都檢查模組邊界。核心測試使用 Node 的測試環境，不在正式程式中引入 Node 專屬 API。
 
-`tsconfig.json` 已設定 `@engine`、`@game`，分別指向模組的 `index.ts`。T21 啟用 `@game/presentation` 唯讀型別入口。T23 加入 `@game/jobs`、`@game/skills`、`@game/monsters`、`@game/stages`、`@game/characters`、`@game/items`、`@game/equipment`、`@game/inventory`。這八個別名只指向各領域的 `index.ts`。禁止設定 `@game/*`。T31 啟用 [`@renderer`](../../ro-survivors-ng/src/renderer/index.ts) 的正式場景入口。Web 已使用 `@web/adapters/storage`。同一模組內避免透過自己的根入口回引。禁止任意深層別名。
+`tsconfig.json` 已設定 `@engine`、`@game`，分別指向模組的 `index.ts`。T21 啟用 `@game/presentation` 唯讀型別入口。T23 加入 `@game/jobs`、`@game/skills`、`@game/monsters`、`@game/stages`、`@game/characters`、`@game/items`、`@game/equipment`、`@game/inventory`。這八個別名只指向各領域的 `index.ts`。禁止設定 `@game/*`。T31 啟用 [`@renderer`](../../ro-survivors-ng/src/renderer/index.ts) 的正式場景入口。T42 加入 [`@renderer/preview`](../../ro-survivors-ng/src/renderer/preview/index.ts)，讓 2D 預覽單獨載入。禁止設定 `@renderer/*`。Web 已使用 `@web/adapters/storage`。同一模組內避免透過自己的根入口回引。禁止任意深層別名。
 
 Web 內由 `app` 組裝路由，`pages` 組合 UI 與轉接器。共用 UI 使用輸入與事件，不引用頁面。轉接器不引用 UI。T40 將既有介面服務按使用目錄與公開入口逐項登記。詳見 [Web 依賴規則](../../ro-survivors-ng/docs/architecture.md) 和 [T40 驗證](T40.md)。`web/shared` 不依賴具體頁面。延遲路由、型別、轉匯、測試與 DI 都要符合方向。跨模組整合測試放在合法的上層使用端或 `qa/`。
 
@@ -247,9 +247,11 @@ T23 已完成八批搬移，涵蓋 22 個遊戲領域。`src/` 已無 `*.data.ts
 
 ### 4.2 T41 韓文識別碼英文化
 
+2026-12-13 已完成[識別碼轉換與驗收](T41-WEAPON-TYPES.md)。七份 JSON 的 329 處識別碼已改用英文。舊版雙持素材鍵只在 Web 載入時轉換。舊存檔與塔樓重播沿用物品 ID。
+
 遊戲內部的類別識別碼統一使用英文。每個領域以一份 `as const` 物件定義值，再推導同名型別。成員使用 PascalCase，資料值使用小寫 snake_case。JSON 存英文值。TypeScript 規則使用具名常數。顯示文字沿用語系鍵。
 
-由 `game/items` 定義 `WeaponType`，透過既有 `@game/items` 公開入口提供給 Web。以下只示範兩個成員。完整對照須涵蓋下表。
+由 [`game/items`](../../ro-survivors-ng/src/game/items/item-identifiers.ts) 定義 `WeaponType`，透過 `@game/items` 公開。首頁紙娃娃從 `@game/characters` 取得同一份常數，避免預載物品目錄。以下示範兩個成員。完整對照見下表。
 
 ```typescript
 /** 供裝備、技能與天賦共用的武器類型識別碼。 */
@@ -275,12 +277,20 @@ export type WeaponType = (typeof WeaponType)[keyof typeof WeaponType];
 | 권총 | `pistol` | 라이플 | `rifle` |
 | 샷건 | `shotgun` | 수리검 | `shuriken` |
 
-[裝備表](../../ro-survivors-ng/src/game/equipment/data/equipment.data.json)使用其中 19 種。[體型修正表](../../ro-survivors-ng/src/game/monsters/combat-tables.ts)另接受 `양손지팡이`。保留空手的 `unarmed` 回退行為。只有體型修正將 `pistol`、`rifle`、`shotgun` 對應到 `gun`。保留三者各自的武器類型。
+[裝備表](../../ro-survivors-ng/src/game/equipment/data/equipment.data.json)使用其中 19 種。[體型修正表](../../ro-survivors-ng/src/game/monsters/combat-tables.ts)另接受 `two_hand_staff`。保留空手的 `unarmed` 回退行為。只有體型修正將 `pistol`、`rifle`、`shotgun` 對應到 `gun`。保留三者各自的武器類型。
 
-1. 依[資料語系例外清單](../../ro-survivors-ng/scripts/data-localization-exceptions.json)核對裝備、外觀、稀有度、精煉、技能、天賦與天賦效果七份 JSON。掃描原始碼、測試與工具中的韓文鍵和值。若發現其他類別，按領域建立各自的英文常數與型別。
+1. 依[轉換紀錄](T41-WEAPON-TYPES.md)核對裝備、外觀、稀有度、精煉、技能、天賦與天賦效果七份 JSON。掃描原始碼、測試與工具中的韓文鍵和值。若發現其他類別，按領域建立各自的英文常數與型別。
 2. 同步轉換 `wtype`、`weapons`、`gearStatWeapons` 與類型清單。以 `z.enum(WeaponType)` 驗證類型欄位，重新產生 JSON Schema。[詞綴規則](../../ro-survivors-ng/src/game/equipment/affix-slots.rules.ts)等集合使用 `ReadonlySet<WeaponType>` 與 `WeaponType.Bow` 等成員。
 3. 檢查存檔、匯入、續玩、塔樓重播及素材索引。若外部資料含舊值，只在讀取邊界轉換。新寫入的類別識別碼使用英文。沿用物品 ID、素材路徑與語系鍵。Renderer 維持既有依賴方向。
 4. 以對照表反向核對轉換後的資料。確認差異僅限識別碼後，才更新受影響的資料指紋。移除已失效的韓文例外。保留舊格式相容測試，防止韓文識別碼重新進入正式資料與規則。
+
+### 4.3 T41 非戰鬥規則
+
+2026-12-13 已完成[非戰鬥規則與 Web 接點](T41.md)，並核對 [T00 的 81 筆舊路徑](T41-FILES.md)。沿用現有精確別名。Web 透過公開入口查詢資格及執行命令。核心只接收一般資料、時間或亂數來源。
+
+- 裝備分數、職業限制、配裝、鐵匠與鑲嵌由 `@game/equipment` 提供。創角使用 `@game/characters`。帳號收藏、商店及存檔轉換使用 `@game/inventory`。
+- 廣場移動、寵物巡遊、故事資格、特殊副本、塔樓配技和節慶獎勵由 `@game/stages` 提供。選關與角色轉換共用裝備分數。
+- `@game` 提供基礎存檔編解碼與備份保留規則。Web 保留瀏覽器儲存、失敗還原、下載、素材查詢與顯示。Renderer 維持唯讀畫面契約。
 
 ## 5. 遊戲、畫面與關卡的契約
 
@@ -292,7 +302,7 @@ export type WeaponType = (typeof WeaponType)[keyof typeof WeaponType];
 4. Web 依局別執行持久化。正式局保留暫停、續玩、獎勵及回城。訓練局使用角色複本與記憶體狀態，不修改正式存檔。重播只讀取已錄製輸入，不結算。
 5. 離場時先停止輸入和排程。依局別完成必要存檔。取消訂閱與未完成工作，釋放畫面與單局。延遲完成的素材不可寫回舊場景或新局。
 
-[T35 模式入口](T35.md)沿用 `@game/stages` 公開入口。正式入場依序使用 `resolveExpeditionStart`、`prepareExpedition`、`startExpedition`。`TowerPlayback` 管理播放游標和倒轉。`clonePracticeConfig` 建立訓練複本。訓練與重播不建立正式獎勵。T43 再接入訓練場畫布。
+[T35 模式入口](T35.md)沿用 `@game/stages` 公開入口。正式入場依序使用 `resolveExpeditionStart`、`prepareExpedition`、`startExpedition`。`TowerPlayback` 管理播放游標和倒轉。`clonePracticeConfig` 建立訓練複本。訓練與重播不建立正式獎勵。[T43](T43.md) 讓兩頁共用 `BattleSessionHost`、`BattleArenaCanvasComponent` 與 `@web/ui/arena-panels`。每次入場都建立獨立場次。訓練局停用波次、通關與存檔通知。
 
 [T36 無畫面驗證](T36.md)使用固定的角色、裝備與地形，透過 `resolveExpeditionStart` 和 `startExpedition` 重跑七組樣本。帳號解鎖與實際存檔另由場次測試和瀏覽器驗證。塔樓首次播放與倒轉必須使用同一份錄製規則。`pnpm run check` 透過獨立 Node 行程檢查傳遞依賴與指紋。保留原始基準。
 
@@ -340,11 +350,15 @@ export type WeaponType = (typeof WeaponType)[keyof typeof WeaponType];
 
 角色面板、圖鑑、裝備預覽、正式戰鬥與訓練場共用適用的純計算。相同輸入和模式必須得到相同結果。若預覽未套用某項局內加成，測試要明列該差異。保持既有玩法，不引入其他遊戲版本的公式。
 
-[T26 驗收](T26.md)已將裝備、天賦、屬性來源和局內加成交給 [角色計算](../../ro-survivors-ng/src/game/characters/stats/index.ts)。圖鑑由 [六項素質換算](../../ro-survivors-ng/src/game/characters/stats/primary-stats.ts)取得基礎數值。[戰鬥公式](../../ro-survivors-ng/src/game/combat/index.ts)維護威力、受擊、攻速、詠唱與溢出。完整計算沿用 `@game/stages` 延遲載入。T43 接入單局後，沿用[固定樣本](../../ro-survivors-ng/scripts/combat-stats.test.mjs)比對戰鬥和訓練場的畫面。
+[T26 驗收](T26.md)已將裝備、天賦、屬性來源和局內加成交給 [角色計算](../../ro-survivors-ng/src/game/characters/stats/index.ts)。圖鑑由 [六項素質換算](../../ro-survivors-ng/src/game/characters/stats/primary-stats.ts)取得基礎數值。[戰鬥公式](../../ro-survivors-ng/src/game/combat/index.ts)維護威力、受擊、攻速、詠唱與溢出。完整計算沿用 `@game/stages` 延遲載入。[T43](T43.md) 已用[固定樣本](../../ro-survivors-ng/scripts/combat-stats.test.mjs)比對兩個單局的屬性、攻速、HUD、傷害明細和 DPS。
 
 ### 5.6 渲染資源、物件池與快取
 
-[T31](T31.md) 已讓正式戰鬥使用 `BattleViewport`。鏡頭修改在 `renderer/camera`，插值與繪製順序在 `renderer/scene`，精靈批次在 `renderer/sprites`。地形由 `TerrainRenderer` 載入，由 `TerrainResources` 統一釋放。詳見[資源清單](RENDERING.md#t31-資源生命週期)。[T34](T34.md) 已將角色和怪物移入 `renderer/sprites`。關卡演出、技能和浮字分別由 `renderer/stages`、`renderer/effects/skills` 和 `renderer/damage-numbers` 管理。T42 接手非戰鬥場景。
+[T31](T31.md) 已讓正式戰鬥使用 `BattleViewport`。鏡頭修改在 `renderer/camera`，插值與繪製順序在 `renderer/scene`，精靈批次在 `renderer/sprites`。地形由 `TerrainRenderer` 載入，由 `TerrainResources` 統一釋放。詳見[資源清單](RENDERING.md#t31-資源生命週期)。[T34](T34.md) 已將角色和怪物移入 `renderer/sprites`。關卡演出、技能和浮字分別由 `renderer/stages`、`renderer/effects/skills` 和 `renderer/damage-numbers` 管理。[T42](T42.md) 已將廣場與南門接到 `PlazaViewport`。
+
+據點相機從 `@engine` 取得軌道參數、縮放與平滑運算。Renderer 只接收 NPC 座標、素材來源及寵物姿勢介面。Web 依據點建立巡邏實例。遊戲保留巡邏和尋路規則。切換據點時，Web 先停用外觀請求，再釋放舊場景和畫布。
+
+創角、選角、裝備與寵物預覽從 `@renderer/preview` 取得 2D 繪製能力。戰鬥和據點也使用相同的動作、影格及紙娃娃圖層。新增預覽時，保持這個入口的相依鏈不載入 Three.js。
 
 - 依場景或共用快取指定唯一釋放者。使用端借用貼圖，歸還物件時解除引用。最後一個使用端離開後，由擁有者依快取政策釋放。部分載入失敗、快速換場、重複銷毀不得造成資源殘留或重複釋放。
 - 保留[浮字精靈池](../../ro-survivors-ng/src/renderer/damage-numbers/damage-number-sprite-pool.ts)現有的 120 個閒置精靈上限。重用前重設位置、可見性、透明度、貼圖與動畫狀態。超過保留上限或場景已銷毀時釋放物件自有材質。其他池各自量測容量。
@@ -474,7 +488,7 @@ T05 已通過。[實測](STRESS.md)的 20 倍密度步進 p95 中位數為 4.64 
 | 2026-12-12 | 共用一份 `package.json`，採用 `src/engine`、`src/game`、`src/renderer`、`src/web`。保留根目錄 pnpm 設定。 | 已定案，取代先前的多套件提案。 |
 | 2026-12-12 | 補入時間、事件、狀態、資源、數值、效能、物件池與輸入音效的遷移規範。 | 保留單機架構，驗收尚未執行。 |
 | 2026-12-13 | 首領系統採用資料驅動的行為樹與動作樹。 | [T38](T38.md) 已抽出通用執行器。T39 以 Kraken 驗證並逐批移除首領特例。 |
-| 2026-12-13 | 將韓文類別識別碼統一改為英文 `const` 物件與同名推導型別。 | 已納入 [T41](TASK.md#t41-韓文識別碼轉換與驗收)，待實作。 |
+| 2026-12-13 | 將韓文類別識別碼統一改為英文 `const` 物件與同名推導型別。 | 已完成 [T41 識別碼驗收](T41-WEAPON-TYPES.md)。[其餘非戰鬥規則](T41.md)已通過。 |
 
 本期只調整內部結構，不新增玩法或變更原作行為。
 

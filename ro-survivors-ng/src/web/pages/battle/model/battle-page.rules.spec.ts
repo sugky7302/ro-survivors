@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { DPS_UPDATE_INTERVAL_MS, shouldUpdateDps } from '@web/ui/arena-panels';
 import {
-  DPS_UPDATE_INTERVAL_MS, dpsMemoryValue, dpsToggleNext, shouldAutoPause, shouldUpdateDps,
+  dpsMemoryValue, dpsToggleNext, shouldAutoPause,
 } from './battle-page.rules';
 
 describe('battle-page 純規則', () => {

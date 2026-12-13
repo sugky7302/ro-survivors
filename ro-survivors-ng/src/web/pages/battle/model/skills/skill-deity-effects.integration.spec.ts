@@ -7,7 +7,7 @@ import {
   createBattleSimulator,
 } from '@game/stages';
 import { type BattleEvent } from '@game';
-import { buildPlayerStatusHud } from '../player-status-hud';
+import { buildPlayerStatusHud } from '@web/ui/arena-panels';
 
 const CENTER = 1200;
 const STEP_MS = 20;

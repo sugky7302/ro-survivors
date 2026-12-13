@@ -18,7 +18,7 @@
 | `engine` | 無。只提供通用演算法。 |
 | `game` | `@engine` |
 | `renderer` | `@engine` 及 `import type` 引用的 `@game/presentation` |
-| `web` | `@engine`、`@game`、八個遊戲領域別名、`@renderer` 及唯讀畫面型別 |
+| `web` | `@engine`、`@game`、八個遊戲領域別名、`@renderer`、`@renderer/preview` 及唯讀畫面型別 |
 
 前三個模組的根入口為 `src/<模組>/index.ts`。模組內使用相對路徑。畫面型別入口為 `src/game/presentation/index.ts`。只有 renderer 可引用 Three.js。只有 web 可引用 Angular。新模組的正式程式不得匯入 Node 內建模組。
 
@@ -42,6 +42,10 @@ Web 可透過 `@game/jobs`、`@game/skills`、`@game/monsters`、`@game/stages`�
 [`@renderer`](../src/renderer/index.ts) 提供 `BattleViewport`。宿主傳入畫布與地圖設定，等待 `ready`，依 CSS 尺寸呼叫 `resize`，再逐幀呼叫 `render`。`BattleInterpolation` 只取樣位置與動畫。`BattleViewport` 接收已插值的畫面與當幀事件，更新相機後同步呼叫圖層，最後排序精靈並提交畫面。它不啟動遊戲迴圈。
 
 [戰鬥場景](../src/renderer/scene/battle-scene.ts)使用 [bindBattleRenderer](../src/renderer/scene/battle-renderer.ts) 組合演員、關卡與特效。宿主在 [battle-visuals.ts](../src/web/adapters/battle/lib/battle-visuals.ts) 提供素材載入、遊戲查詢、偏好與翻譯。Renderer 僅透過 `import type` 取得 `@game/presentation` 的戰況型別。先清理圖層，再呼叫 `viewport.dispose()`。只有畫布退役時才傳入 `{ releaseContext: true }`。詳見[資源所有權](../../docs/battle-fsd-split/RENDERING.md#t31-資源生命週期)。
+
+[廣場和南門](../src/renderer/scene/plaza/plaza-viewport.ts)使用 `@renderer` 的 `PlazaViewport`。Web 提供素材、據點設定和寵物巡邏。Renderer 從 `@engine` 取得軌道鏡頭運算與網格型別。換場時，宿主先停止舊場景的更新，再釋放畫布。詳見[據點資源](../../docs/battle-fsd-split/RENDERING.md#t42-據點與角色預覽)。
+
+若只需 2D 預覽、角色圖層或動作影格，從 [`@renderer/preview`](../src/renderer/preview/index.ts) 匯入。這個入口不得載入 Three.js。禁止新增 `@renderer/*` 萬用別名，也不得經由相對路徑跨模組取用實作。
 
 ### 時間、事件與關卡
 
@@ -92,7 +96,7 @@ Web 可透過 `@game/jobs`、`@game/skills`、`@game/monsters`、`@game/stages`�
 - 職業識別碼由 `game/jobs` 持有。未搬移的同層實體僅透過已登記的 `entities/job/@x/<slice>` 引用職業識別碼。其他職業資料由上層使用公開介面組合。
 - [卡片、寶石與局內道具](../../docs/battle-fsd-split/T23-CARDS.md)各自維護規則和測試。Web 與已登記的轉接檔從 `@game/items` 引用這三個領域。寶石顯示格式與道具提示文字留在 Angular。
 - [天賦、難度與狀態效果](../../docs/battle-fsd-split/T23-TALENTS.md)各有獨立入口。舊版轉接檔依序由 `@game/skills`、`@game/stages`、`@game/monsters` 轉匯。`features/difficulty/api` 負責讀寫難度偏好。
-- [T26 共用屬性與戰鬥公式](../../docs/battle-fsd-split/T26.md)由 `game/characters/stats` 和 `game/combat` 維護。圖鑑使用輕量的素質換算。角色面板、正式戰鬥與訓練場複本經 `@game/stages` 取得完整計算。訓練場只讀取複本，並在摘要顯示開局數值。
+- [T26 共用屬性與戰鬥公式](../../docs/battle-fsd-split/T26.md)由 `game/characters/stats` 和 `game/combat` 維護。圖鑑使用輕量的素質換算。角色面板、正式戰鬥與訓練場複本經 `@game/stages` 取得完整計算。[T43](../../docs/battle-fsd-split/T43.md) 讓兩頁透過 `BattleSessionHost` 建立各自的單局。兩頁共用 `@web/ui/game-canvas` 與 `@web/ui/arena-panels`。訓練摘要保留開局數值。HUD、DPS 與能力值視窗使用當局狀態。
 - [轉職試煉與 T23 盤點](../../docs/battle-fsd-split/T23-CLOSEOUT.md)列出 60 份遊戲資料與三份待 T44 搬移的顯示資料。`game/progression` 維護城堡試煉，從 `@game/stages` 轉匯以免首頁提前載入技能與裝備。[T35](../../docs/battle-fsd-split/T35.md) 將入場、訓練與播放放入 `game/modes`。`game/progression` 計算結算資料，`game/saves/run-session` 判斷快照資格與身分。`features/run-progress` 負責視窗、批次寫入與重試。
 - [T36 無畫面驗證](../../docs/battle-fsd-split/T36.md)從公開遊戲入口建立模擬。`pnpm run check` 會在獨立行程驗證七組事件和快照指紋，禁止載入 Angular 或 Three.js。塔樓首次播放與倒轉共用錄製版本設定。
 - [戰鬥資料](../../docs/battle-fsd-split/T23-BATTLE-DATA.md)依用途拆分。`game/loot` 依單局規則組合掉落表。`game/run-items` 分開維護基礎目錄與實戰規格。`game/stages/deep_tide_rift` 提供招式設定與落點。`game/talents` 保存逐階效果和觸發順序。

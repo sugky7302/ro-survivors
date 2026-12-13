@@ -1,15 +1,18 @@
 import { AFFIX_SLOT_DATA } from '../items/affix-slots.catalog';
 import { EQUIPMENT_CATALOG } from './equipment.catalog';
-import { getBasicAttackAffixValue, getAffixStatEffects, getGearBaseBonuses, getRareImplicitEffects, getSlotDropAffixValue } from './equipment.rules';
+import { getBasicAttackAffixValue, getAffixStatEffects, getGearBaseBonuses, getRareImplicitEffects, getSlotDropAffixValue, isPierceEligibleWeapon } from './equipment.rules';
 import { affixTierRange, rollAffixTier, rollAffixTierValue } from '../items/affix-tiers.rules';
-import { GearSlotKind, isHeadGearSlot, PrimaryAffixStat, RarityIndex, SKILL_LEVEL_AFFIX } from '../items/item-identifiers';
-import { AFFIX_SLOTS_BY_RARITY, BASIC_ATTACK_SKILL_ID, PIERCE_ELIGIBLE_WEAPON_TYPES } from '../items/rarity.catalog';
+import { GearSlotKind, isHeadGearSlot, PrimaryAffixStat, RarityIndex, SKILL_LEVEL_AFFIX, WeaponType } from '../items/item-identifiers';
+import { AFFIX_SLOTS_BY_RARITY, BASIC_ATTACK_SKILL_ID } from '../items/rarity.catalog';
 import { MAGIC_WEAPON_TYPES } from './refine.catalog';
 import { gearSkillLevelTargets, type SkillLevelTarget } from './skill-level-affix.rules';
 import type { AffixStatKey, EquipmentDefinition, GearAffix, ItemTier } from './equipment.types';
 
 /** 遠程武器沿底材類型偏重 DEX 與 AGI。 */
-const DEX_WEAPON_TYPES = new Set(['활', '권총', '라이플', '샷건', '수리검', '악기', '채찍']);
+const DEX_WEAPON_TYPES: ReadonlySet<WeaponType> = new Set([
+  WeaponType.Bow, WeaponType.Pistol, WeaponType.Rifle, WeaponType.Shotgun,
+  WeaponType.Shuriken, WeaponType.Instrument, WeaponType.Whip,
+]);
 
 /** 權重為同一欄剩餘候選的相對出現率。 */
 interface WeightedAffix {
@@ -21,8 +24,8 @@ interface WeightedAffix {
 /** 取得底材所屬的主屬性偏重。 */
 function preferredPrimary(item: EquipmentDefinition): readonly PrimaryAffixStat[] {
   if (item.slot !== GearSlotKind.Weapon) return AFFIX_SLOT_DATA.slots[item.slot].preferred;
-  if (MAGIC_WEAPON_TYPES.has(item.wtype ?? '')) return ['int', 'dex'];
-  if (DEX_WEAPON_TYPES.has(item.wtype ?? '')) return ['dex', 'agi'];
+  if (item.wtype !== undefined && MAGIC_WEAPON_TYPES.has(item.wtype)) return ['int', 'dex'];
+  if (item.wtype !== undefined && DEX_WEAPON_TYPES.has(item.wtype)) return ['dex', 'agi'];
   return ['str', 'agi'];
 }
 
@@ -81,7 +84,7 @@ export function pickSlotAffixes(
   ].map(({ stat }) => stat));
   const preferred = preferredPrimary(item);
   const primary = Object.values(PrimaryAffixStat).map((stat) => ({ stat, weight: preferred.includes(stat) ? 2 : 1 }));
-  const canPierce = item.slot === GearSlotKind.Weapon && PIERCE_ELIGIBLE_WEAPON_TYPES.has(item.wtype ?? '');
+  const canPierce = isPierceEligibleWeapon(item);
   const allowFlee = version === 1 || !isHeadGearSlot(item.slot);
   /** 排除已套用的效果，並依武器種類、部位與版本限制候選詞綴。 */
   const eligible = (pool: readonly WeightedAffix[]) => pool.filter((entry) =>

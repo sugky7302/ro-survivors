@@ -2,6 +2,9 @@ import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 
 import { BattleViewport, type ViewportFrame } from './battle-viewport';
+import { PlazaViewport } from './plaza/plaza-viewport';
+import { createPlazaCamera } from '../camera/plaza-camera';
+import type { SpriteAsset } from '../resources/sprite.types';
 import { SpriteBillboard } from '../sprites/sprite-billboard';
 
 const frame: ViewportFrame = {
@@ -66,7 +69,7 @@ function fixture() {
     });
     return { viewport, backend };
   }
-  return { mount, request, assets };
+  return { mount, request, assets, canvas };
 }
 
 it('同畫布換場只回收本場資源，包含共用模型、著色器與未顯示的水面影格', async () => {
@@ -153,4 +156,61 @@ it('更換精靈圖集時只釋放自有貼圖，晚到的貼圖不能重新掛�
   expect(released).toHaveBeenCalledTimes(1);
   expect(released.mock.contexts).not.toContain(atlas);
   expect((sprite.object3d.material as THREE.MeshBasicMaterial).map).toBeNull();
+});
+
+it('據點換裝、離場及晚到的 NPC 素材只回收各自的資源', async () => {
+  const { canvas } = fixture();
+  const backend = {
+    setPixelRatio: vi.fn(), setClearColor: vi.fn(), setSize: vi.fn(),
+    render: vi.fn(), dispose: vi.fn(), forceContextLoss: vi.fn(),
+  };
+  const sprite: SpriteAsset = {
+    image: document.createElement('canvas'),
+    data: { frames: [[0, 0, 16, 32, 8, 30]], actions: { idle: { delay: 100, dirs: [[0]] } } },
+  };
+  const patrol = { reset: vi.fn(), advance: vi.fn(() => ({
+    position: { x: 16, y: 16 }, facing: { x: 0, y: 1 }, moving: false,
+  })) };
+  /** 模擬同一畫布在兩個據點各自等待 NPC 圖集。 */
+  function mount(loadSprite: () => Promise<SpriteAsset>) {
+    return new PlazaViewport(canvas, { mapRoot: 'map/', worldWidth: 64, worldHeight: 64 },
+      [{ id: 'captain', roX: 0, roZ: 0, direction: 0, loadSprite }], patrol,
+      { createRenderer: () => backend as unknown as THREE.WebGLRenderer });
+  }
+  let finish!: (sprite: SpriteAsset) => void;
+  const late = mount(() => new Promise(resolve => { finish = resolve; }));
+  late.dispose();
+  const install = vi.spyOn(SpriteBillboard.prototype, 'setTexture');
+  finish(sprite);
+  await late.ready;
+  expect(install).not.toHaveBeenCalled();
+  expect(backend.forceContextLoss).not.toHaveBeenCalled();
+
+  const viewport = mount(async () => sprite);
+  await viewport.ready;
+  viewport.resize(640, 360);
+  const player = { x: 32, y: 32 };
+  viewport.syncNpcPositions([{ id: 'captain', ...player }]);
+  viewport.setAppearance({ body: sprite, head: sprite, pet: sprite });
+  viewport.render(player, createPlazaCamera(), { moving: false, direction: 0 }, viewport.walkGrid());
+  expect(patrol.advance).toHaveBeenCalledOnce();
+  expect(viewport.projectLabels(player).npcs[0].id).toBe('captain');
+  const rendered: THREE.Scene = backend.render.mock.calls[0][0];
+  const sprites = rendered.children.filter((obj): obj is THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial> =>
+    obj instanceof THREE.Mesh && obj.material instanceof THREE.MeshBasicMaterial &&
+    obj.material.map?.image === sprite.image);
+  expect(sprites).toHaveLength(4);
+  const resources = sprites.flatMap(mesh => [
+    vi.spyOn(mesh.geometry, 'dispose'), vi.spyOn(mesh.material, 'dispose'), vi.spyOn(mesh.material.map!, 'dispose'),
+  ]);
+  viewport.setAppearance({ body: sprite });
+  expect(sprites.filter(mesh => mesh.parent === rendered)).toHaveLength(1);
+  viewport.dispose({ releaseContext: true });
+  viewport.dispose({ releaseContext: true });
+  viewport.render(player, createPlazaCamera(), { moving: false, direction: 0 }, null);
+  for (const release of resources) expect(release).toHaveBeenCalledOnce();
+  expect(rendered.children).toHaveLength(0);
+  expect(backend.render).toHaveBeenCalledOnce();
+  expect(backend.dispose).toHaveBeenCalledTimes(2);
+  expect(backend.forceContextLoss).toHaveBeenCalledOnce();
 });

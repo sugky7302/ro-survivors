@@ -1,3 +1,4 @@
+import type { PracticeTargets } from '../modes/training/practice-targets';
 import type { BattleStatBreakdownRow } from '../characters/stats/stats.types';
 import type { AttackSpeedRow } from '../combat/attack-speed';
 import type { DifficultyPace } from '../difficulty/difficulty.constants';
@@ -13,6 +14,8 @@ import type { BattleSkillTooltipStats } from '../skills/skill-state';
 
 /** 戰鬥模擬器公開介面（純 TypeScript 類別實作）。 */
 export interface BattleSimulator {
+  /** 只有訓練局接受靶位操作。 */
+  readonly training?: Pick<PracticeTargets, 'replace' | 'requestedCount'>;
   /** 執行驗證過的局內指令。失敗時回傳系統訊息 key。 */
   applyCheat(command: BattleDebugCommand): string | null;
   /** 初始化新的一場戰鬥。 */

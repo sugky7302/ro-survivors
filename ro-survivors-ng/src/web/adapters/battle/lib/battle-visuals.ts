@@ -1,3 +1,4 @@
+import { drawBattlePortrait } from '@renderer/preview';
 import { bindBattleRenderer } from '@renderer';
 import { BattlePhase, BattlePickupKind } from '@game';
 import {
@@ -10,9 +11,8 @@ import { JEWEL_COLOR_META } from '@game/items';
 import { MonsterTier, getMonster } from '@game/monsters';
 import { DEFAULT_PREFERENCES } from '@web/adapters/player-settings';
 import {
-  PAPERDOLL_CAST_CYCLE_MS, PAPERDOLL_WALK_CYCLE_MS, PaperdollAnimationClock, composePaperdollLayers,
-  getSpriteFrameEntry, hasPaperdollCombatMotion, loadPaperdollBodyAndHead, loadPaperdollEquipment,
-  loadSpriteAsset, paperdollAnimationFrame, paperdollDirection, resolveManifestFxTextureUrl,
+  loadPaperdollBodyAndHead, loadPaperdollEquipment,
+  loadSpriteAsset, resolveManifestFxTextureUrl,
   resolveManifestIconUrl, resolveManifestItemIconUrl, resolveManifestMapUrl, resolveManifestSpritePath,
   sampleStrAnimation, selectEquipmentAttackAction, sharedStrLoader, strAnimationDuration,
 } from '@web/adapters/assets';
@@ -46,17 +46,9 @@ export const {
   MonsterTier,
   getMonster,
   DEFAULT_PREFERENCES,
-  PAPERDOLL_CAST_CYCLE_MS,
-  PAPERDOLL_WALK_CYCLE_MS,
-  PaperdollAnimationClock,
-  composePaperdollLayers,
-  getSpriteFrameEntry,
-  hasPaperdollCombatMotion,
   loadPaperdollBodyAndHead,
   loadPaperdollEquipment,
   loadSpriteAsset,
-  paperdollAnimationFrame,
-  paperdollDirection,
   resolveManifestFxTextureUrl,
   resolveManifestIconUrl,
   resolveManifestItemIconUrl,
@@ -93,3 +85,15 @@ export type MonsterGroundAura = NonNullable<ReturnType<typeof MonsterGroundAura.
 
 /** 由戰場宿主綁定素材後建立的怪物血條。 */
 export type MonsterHpOverlay = InstanceType<typeof MonsterHpOverlay>;
+
+/** 產生當局紙娃娃頭像。資源失敗時交由 HUD 顯示姓名首字，呼叫端須核對場次仍然有效。 */
+export async function battlePortraitUrl(...args: Parameters<typeof loadBattlePaperdollAppearance>): Promise<string> {
+  try {
+    const appearance = await loadBattlePaperdollAppearance(...args);
+    if (!appearance) return '';
+    const canvas = document.createElement('canvas');
+    return drawBattlePortrait(canvas, appearance) ? canvas.toDataURL() : '';
+  } catch {
+    return '';
+  }
+}

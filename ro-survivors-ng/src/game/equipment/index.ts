@@ -82,3 +82,35 @@ export {
 export { repairZeroGearAffixes } from './gear-affix-repair.rules';
 export { equipmentNameKey } from './equipment-text-keys';
 export { gearSummary } from './stats/gear-summary';
+export { computeGearInstanceScore, computeCharacterGearScore } from './stats/gear-score';
+export { canJobEquipItem } from './loadouts/job-equipment';
+export {
+  MAX_PRESET_SLOTS, PRESET_MAX_BYTES, PRESETS_STORAGE_KEY, type LoadoutPresetData,
+  type LoadoutPresetSlot, type PresetsByCharacter, type ApplyPresetContext, type PresetWarning,
+  type ApplyPresetResult,
+} from './loadouts/preset.types';
+export {
+  captureLoadoutPreset, isPresetWithinByteLimit, applyLoadoutPreset,
+} from './loadouts/preset.rules';
+export {
+  type BlacksmithRefinePreview, type BlacksmithRefineOutcome, isRefinableGear,
+  getBlacksmithRefinePreview, performLocalRefine, settleForgeAffix, forgeOreRecipe, craftForgeOre,
+  forgeRerollKafraCost, FORGE_LOCK_KAFRA_COST, payForgeReroll, settleForgeReroll, payForgeLock,
+  getBlacksmithSocketOffer, openBlacksmithSocket, craftRune,
+} from './forge/blacksmith.rules';
+export {
+  blacksmithUpgradeDraft, performBlacksmithUpgrade, blacksmithDismantleDust, canDismantleGear,
+  dismantleBlacksmithGear,
+} from './forge/blacksmith-upgrade.rules';
+export {
+  jewelSocketCount, isJewelSocketableGear, socketOrRemoveJewelOnGear, canManageGearSockets,
+  type ForgeSocketAddress, type ForgeSocketRemoval, canManageForgeSockets, canInsertForgeSocket,
+  insertForgeSocket, forgeSocketRemovalCost, removeForgeSockets,
+} from './sockets/gear-socket.rules';
+export {
+  computeDerivedCombatStats, computeCharacterStats, findOtherHolderName, equipGearItem,
+  unequipGearSlot, stripAllEquippedGear, stripEquippedCards, moveEquippedCards, markEquipmentRead,
+  computeGearSellPrice, sellGearItem, hasNewEquipmentForCharacter, clearNewEquipmentFlags,
+  characterForgePreview, convertCharacterGear,
+} from './loadouts/character-gear.rules';
+export { breakJewelsInStash, craftTargetedJewelInStash } from './sockets/jeweler.rules';

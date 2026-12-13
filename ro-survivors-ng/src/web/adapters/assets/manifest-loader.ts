@@ -2,6 +2,7 @@
  * assets/manifest.json 載入服務與啟動預載進度管理。
  * 來源：build/soul_linker-JI7_ZzFw.js（manifest.json 載入與 127.0.0.1 併發限制 8）。
  */
+import { WeaponType } from '@game/characters';
 import { Injectable, computed, signal } from '@angular/core';
 import {
   DEFAULT_ASSET_BASE,
@@ -73,7 +74,35 @@ export async function fetchPersonalCosmeticCatalog(
   }
 }
 
-/** 抓取並驗證 assets/manifest.json；存在個人造型索引時一併掛載到 characters.personalCosmetics。 */
+// 原始刺客素材只發行這三種組合。外部索引和實際路徑由資源包維護。
+const LEGACY_DUAL_KEYS = [
+  ['단검_단검', `${WeaponType.Dagger}_${WeaponType.Dagger}`],
+  ['단검_검', `${WeaponType.Dagger}_${WeaponType.Sword}`],
+  ['검_검', `${WeaponType.Sword}_${WeaponType.Sword}`],
+] as const;
+
+/** 在載入邊界轉換雙持索引。新舊鍵並存時保留英文鍵的路徑，不改動原始清單。 */
+function normalizeDualPaths(paths: Readonly<Record<string, string>>): Readonly<Record<string, string>> {
+  const normalized = { ...paths };
+  for (const [legacy, key] of LEGACY_DUAL_KEYS) {
+    if (!Object.hasOwn(paths, legacy)) continue;
+    normalized[key] ??= paths[legacy];
+    delete normalized[legacy];
+  }
+  return normalized;
+}
+
+/** 保留其他裝備和造型資料，將各職業與性別的雙持素材轉成遊戲使用的鍵。 */
+function normalizeEquipmentManifest(data: AssetManifest): AssetManifest {
+  const equipment = data.equipment;
+  if (!equipment.dual) return data;
+  const dual = Object.fromEntries(Object.entries(equipment.dual).map(([bodyKey, group]) => [
+    bodyKey, { m: normalizeDualPaths(group?.m ?? {}), f: normalizeDualPaths(group?.f ?? {}) },
+  ]));
+  return { ...data, equipment: { ...equipment, dual } };
+}
+
+/** 驗證素材索引並轉換雙持鍵。索引缺少個人造型時另載入造型目錄。 */
 export async function fetchAssetManifest(options: LoadManifestOptions = {}): Promise<AssetManifest> {
   const base = normalizeAssetBase(options.base ?? DEFAULT_ASSET_BASE);
   const query = options.version ? `?v=${encodeURIComponent(options.version)}` : '';
@@ -87,14 +116,15 @@ export async function fetchAssetManifest(options: LoadManifestOptions = {}): Pro
   if (!isAssetManifest(data)) {
     throw new Error('素材清單格式無效，缺少必要區段。');
   }
+  const manifest = normalizeEquipmentManifest(data);
   // manifest.json 已帶個人造型欄位時以它為準，不再覆蓋。
-  if (!data.characters.personalCosmetics) {
+  if (!manifest.characters.personalCosmetics) {
     const catalog = await fetchPersonalCosmeticCatalog({ ...options, base });
     if (catalog) {
-      return { ...data, characters: { ...data.characters, personalCosmetics: catalog } };
+      return { ...manifest, characters: { ...manifest.characters, personalCosmetics: catalog } };
     }
   }
-  return data;
+  return manifest;
 }
 
 /** 判斷目前執行環境是否應啟用本機啟動預載併發上限（8）。 */

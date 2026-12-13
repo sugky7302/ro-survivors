@@ -14,7 +14,7 @@ import {
 } from '@angular/core';
 import type { AccountStash } from '@entities/account-stash';
 import type { Character } from '@entities/character';
-import { getEquipmentById } from '@entities/item';
+import { getEquipmentById, type WeaponType } from '@entities/item';
 import { getJob, JobId } from '@entities/job';
 import {
   SPEC_RESET_KAFRA_COST,
@@ -196,7 +196,8 @@ export class TalentsTabComponent {
     getTotalSpentPoints(this.character().talents, this.activeJobId()),
   );
 
-  readonly equippedWeaponType = computed<string | null>(() => {
+  /** 未穿戴武器時保留空值，供天賦棋盤略過類型判定。 */
+  readonly equippedWeaponType = computed<WeaponType | null>(() => {
     const uid = this.character().equipped['weapon'];
     if (!uid) return null;
     const gear = this.stash().inventory.find((g) => g.uid === uid);

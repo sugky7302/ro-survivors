@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { localeFixtureTranslator, useLocaleFixtures } from '@web/adapters/locale/testing';
 import { buildDropRevealItemView } from './drop-reveal';
-import { MOCK_MANIFEST } from '../testing/battle-manifest';
+import { MOCK_MANIFEST } from '@web/ui/arena-panels/testing';
 
 useLocaleFixtures();
 

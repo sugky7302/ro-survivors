@@ -1,6 +1,7 @@
+import { ArenaPanelClock, buildHudView, buildStatView, type BattleViewContext } from '@web/ui/arena-panels';
 import { BattleArenaCanvasComponent } from '@web/ui/game-canvas';
 import {
-  BattleSessionHost, pageDamageNumberOptions, loadBattlePaperdollAppearance, type BattleScene,
+  BattleSessionHost, pageDamageNumberOptions, battlePortraitUrl, type BattleScene,
 } from '@web/adapters/battle';
 import {
   type BattleEndlessState, type BattleInitConfig, type BattlePickerState, type BattleSimulator,
@@ -17,7 +18,7 @@ import { readProgressValue } from '@web/adapters/save-game';
 import { ChatLog } from '@web/adapters/chat-log';
 import { ChatLogComponent } from '@web/ui/chat-log';
 import { battleChatSkill, recordBattleChat } from '../model/battle-chat-log';
-import { composePaperdollLayers, type AssetManifest } from '@web/adapters/assets';
+import type { AssetManifest } from '@web/adapters/assets';
 import type { PaperdollEquipmentLook } from '@renderer';
 import { CharacterRepository } from '@web/adapters/character';
 import { type Character, type CharacterLook, normalizeCharacter } from '@game/characters';
@@ -51,19 +52,15 @@ import { DropRevealComponent, type DropRevealItemView, type DropRevealView } fro
 import { DpsMeterComponent, type DpsView } from '@web/ui/dps-meter';
 import { PauseSummaryComponent, type PauseSummaryView } from '@web/ui/pause-summary';
 import { PlayerPreferencesRepository } from '@web/adapters/player-settings';
-import { dpsMemoryValue, dpsToggleNext, shouldAutoPause, shouldUpdateDps } from '../model/battle-page.rules';
+import { dpsMemoryValue, dpsToggleNext, shouldAutoPause } from '../model/battle-page.rules';
 import { newRunSettleId, towerContinueQueryParams, towerHudScoreText } from '../model/tower-display.rules';
 import {
   AfterViewInit, ChangeDetectionStrategy, Component, HostListener, OnDestroy, ViewChild, computed, inject,
   signal,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { buildHudView } from '../model/hud/battle-hud';
 import { buildWarmupPickerView, pickerView } from '../model/progression/picker-view';
-import { buildDpsView } from '../model/hud/live-dps';
 import { toSummaryView } from '../model/summary/summary-view';
-import type { BattleViewContext } from '../model/battle-view-context';
-import { buildStatView } from '../model/stats/stat-window';
 
 /** 面板在一般關卡顯示本局速度及自動選取狀態。 */
 interface BattleShortcutView {
@@ -73,10 +70,6 @@ interface BattleShortcutView {
   readonly autoDeity: boolean;
   readonly dead: boolean;
 }
-/** HUD 更新間隔（ms）。原作每幀比對後更新 DOM；這裡以 10 Hz 節流 signals。 */
-const HUD_INTERVAL_MS = 100;
-/** 角色資訊視窗開啟時重算分項的間隔（毫秒）。 */
-const STAT_VIEW_INTERVAL_MS = 500;
 /** DPS 面板開關的本機鍵，原作 `px="ro-survivors.dps-open"`。 */
 const DPS_OPEN_KEY = 'ro-survivors.dps-open';
 
@@ -213,8 +206,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private portraitUrl = '';
   private towerFloorMode = false;
   private towerSaveUsedFlag = false;
-  private lastHudAt = 0;
-  private lastStatViewAt = 0;
+  private panelClock = new ArenaPanelClock();
   private hordeAnnouncementTimer?: ReturnType<typeof setTimeout>;
   private chestCostNoticeTimer?: ReturnType<typeof setTimeout>;
   private character?: Character;
@@ -229,7 +221,6 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private debugEvents: boolean = false;
   private loadedOnce = false;
   private querySub: { unsubscribe: () => void } | null = null;
-  private lastDpsAt = 0;
 
   /** 讀取初始網址並在查詢條件改變時重建場次。 */
   async ngAfterViewInit(): Promise<void> {
@@ -370,9 +361,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     // 每局狀態重置（第二層以後才不會因 settled=true 跳過結算）
     this.settled = false;
     this.settlementAttempted = false;
-    this.lastDpsAt = 0;
-    this.lastHudAt = 0;
-    this.lastStatViewAt = 0;
+    this.panelClock = new ArenaPanelClock();
     this.closeStatsWindow();
     this.portraitUrl = '';
     this.rewardChoice = undefined;
@@ -648,25 +637,13 @@ export class BattlePage implements AfterViewInit, OnDestroy {
 
   /** 每次發佈 HUD 時以同一個戰鬥狀態更新 DPS。事件可立即發佈。 */
   private throttleHud(state: BattleState, immediate = false): void {
-    const now = performance.now();
-    if (!immediate && now - this.lastHudAt < HUD_INTERVAL_MS) return;
-    this.lastHudAt = now;
+    const sample = this.panelClock.sample(state, immediate, this.statsOpen(), this.showDps(), this.dpsView().elapsedSec);
+    if (!sample) return;
     this.refreshStory();
     this.hudView.set(this.buildHudView(state));
     this.endlessView.set(state.endless ?? null);
-    // 角色資訊視窗開啟時每 500 ms 重算一次分項（戰鬥中數值會變）。
-    if (this.statsOpen() && now - this.lastStatViewAt >= STAT_VIEW_INTERVAL_MS) {
-      this.lastStatViewAt = now;
-      this.statView.set(this.buildStatView());
-    }
-    // 計時換秒時也更新 DPS，避免在兩次定期更新之間使用不同秒數。
-    const elapsedSec = state.wave.elapsedMs / 1000;
-    if (!this.showDps()) return;
-    const clockChanged = Math.floor(elapsedSec) !== Math.floor(this.dpsView().elapsedSec ?? -1);
-    if (immediate || clockChanged || shouldUpdateDps(true, now, this.lastDpsAt)) {
-      this.lastDpsAt = now;
-      this.dpsView.set(buildDpsView(state.damageLog, elapsedSec));
-    }
+    if (sample.stats) this.statView.set(this.buildStatView());
+    if (sample.dps) this.dpsView.set(sample.dps);
   }
 
   /** 顯示目前金額與開箱價格。再次觸發時沿用同一列並重啟顯示時間。 */
@@ -712,55 +689,10 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     parts: PaperdollEquipmentLook,
   ): Promise<void> {
     const arena = this.arena();
-    try {
-      const appearance = await loadBattlePaperdollAppearance(manifest, look, parts);
-      if (this.destroyed || arena !== this.arena() || !appearance) return;
-      const layers = composePaperdollLayers(appearance.body, appearance.head, appearance.equipment, 'idle', 0, 0);
-      if (layers.length === 0) return;
-      const canvas = document.createElement('canvas');
-      canvas.width = 96;
-      canvas.height = 96;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
-      ctx.clearRect(0, 0, 96, 96);
-      ctx.imageSmoothingEnabled = false;
-      const scale = 2.2;
-      const headLayer = layers.find((layer) => layer.role === 'head');
-      const headFrame = headLayer ? headLayer.asset.data.frames[headLayer.entry[0]] : undefined;
-      const headCenterX = headLayer && headFrame
-        ? headLayer.dx - (headFrame[4] ?? 0) + (headFrame[2] ?? 0) / 2
-        : 0;
-      const headCenterY = headLayer && headFrame
-        ? headLayer.dy - (headFrame[5] ?? 0) + (headFrame[3] ?? 0) / 2
-        : -70;
-      const anchorX = 96 / 2 - headCenterX * scale;
-      const anchorY = 96 * 0.44 - headCenterY * scale;
-      for (const layer of layers) {
-        const frame = layer.asset.data.frames[layer.entry[0]];
-        if (!frame) continue;
-        const [sx = 0, sy = 0, w = 0, h = 0, ox = 0, oy = 0] = frame;
-        if (w <= 0 || h <= 0) continue;
-        ctx.drawImage(
-          layer.asset.image,
-          sx,
-          sy,
-          w,
-          h,
-          Math.round(anchorX + (layer.dx - ox) * scale),
-          Math.round(anchorY + (layer.dy - oy) * scale),
-          Math.round(w * scale),
-          Math.round(h * scale),
-        );
-      }
-      const url = canvas.toDataURL();
-      if (this.destroyed || !url) return;
-      this.portraitUrl = url;
-      if (this.state) {
-        this.hudView.set(this.buildHudView(this.state));
-      }
-    } catch {
-      // 頭像載入失敗時維持退回字母圓。
-    }
+    const url = await battlePortraitUrl(manifest, look, parts);
+    if (this.destroyed || arena !== this.arena() || !url) return;
+    this.portraitUrl = url;
+    if (this.state) this.hudView.set(this.buildHudView(this.state));
   }
 
   protected readonly statsOpen = signal(false);
@@ -770,7 +702,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   protected toggleStatsWindow(): void {
     const next = !this.statsOpen();
     this.statsOpen.set(next);
-    if (next) this.lastStatViewAt = performance.now();
+    if (next) this.panelClock.markStatsRead();
     this.statView.set(next ? this.buildStatView() : null);
   }
 

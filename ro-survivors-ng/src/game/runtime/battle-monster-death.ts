@@ -80,6 +80,8 @@ export function killMonster(this: BattleMonsterDeath, monster: RuntimeMonster, s
   monster.dead = true;
   monster.hp = 0;
   this.bossAttacks.cancel(monster);
+  // 訓練靶保留傷害紀錄，但不觸發擊殺、經驗、掉落或關卡進度。
+  if (this.config.training) return;
 
   if (handleTideDeath(monster, this.monsters, this.events, (pillar) => this.killMonster(pillar, true), () => {
     if (this.gearEffectRules === 2 && monster.statuses.freezeMs > 0) {

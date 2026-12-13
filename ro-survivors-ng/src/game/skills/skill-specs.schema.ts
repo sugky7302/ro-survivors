@@ -1,3 +1,4 @@
+import { WeaponType } from '../items/item-identifiers';
 import { z } from 'zod';
 import { SkillCastMode, SkillTag, SkillType } from './skill.constants';
 
@@ -52,7 +53,7 @@ export const activeSkillSpec = z.strictObject({
   basicExp: number,
   noRepeat: z.boolean(),
   needsShield: z.boolean().optional(),
-  weapons: z.array(id).readonly().optional(),
+  weapons: z.array(z.enum(WeaponType)).readonly().optional(),
   aspects: z.array(id).readonly(),
   range: optionalNumber,
   radius: optionalNumber,

@@ -1,4 +1,3 @@
-import { isJobId } from '@entities/job';
 import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, input, output, signal, viewChild,
@@ -6,12 +5,10 @@ import {
 import { ActivatedRoute } from '@angular/router';
 import { readAccountStash } from '@entities/account-stash';
 import { CHARACTER_STORAGE_KEY, CharacterRepository } from '@entities/character';
-import { getEquipmentById, isTwoHandedWeapon } from '@entities/item';
 import { patchProgressValues, progressRevision } from '@entities/save-game';
-import { getJobSkillPool, getSkill, SkillTooltipDirective, type SkillDef } from '@entities/skill';
-import { getJobLineage, getTalentById } from '@entities/talent';
+import { getSkill, SkillTooltipDirective } from '@entities/skill';
 import {
-  TOWER_BLOCKS, TOWER_RULES, TOWER_UPGRADES, canPreselectTowerSkill, isTowerActiveSkill, readTowerProgress,
+  TOWER_BLOCKS, TOWER_RULES, TOWER_UPGRADES, towerSkillSelection, toggleTowerSkill, readTowerProgress,
   towerAvailablePoints, towerUpgradeCost, type TowerBestRecord, type TowerProgress,
 } from '@entities/tower';
 import { AssetManifestService, resolveAssetUrl, resolveStageBannerUrl } from '@shared/lib/assets';
@@ -93,57 +90,15 @@ export class TowerkeeperComponent {
   private readonly activeCharacter = computed(() => this.roster().find(({ id }) => id === this.characterId()));
   private readonly skillProgress = computed(() => readTowerProgress(this.activeCharacter()?.['endless']) ?? this.progress());
 
-  private readonly gear = computed(() => {
+  private readonly selection = computed(() => {
     const character = this.activeCharacter();
-    if (!character) return { weapon: undefined, shield: false };
-    const stash = readAccountStash(this.storage, this.roster());
-    const equipped = character.equipped ?? {};
-    const weaponId = stash.inventory.find(({ uid }) => uid === equipped['weapon'])?.itemId;
-    const weapon = weaponId === undefined ? undefined : getEquipmentById(weaponId);
-    return { weapon: weapon?.wtype, shield: !!equipped['shield'] && !isTwoHandedWeapon(weapon) };
+    const inventory = character ? readAccountStash(this.storage, this.roster()).inventory : [];
+    return towerSkillSelection(character, inventory, this.skillProgress());
   });
 
-  private readonly lineage = computed(() => {
-    const character = this.activeCharacter();
-    const job = character?.promotion ?? character?.job;
-    return job && isJobId(job) ? getJobLineage(job) : [];
-  });
-
-  private readonly talents = computed(() => {
-    const jobs = this.lineage();
-    return Object.entries(this.activeCharacter()?.talents ?? {}).flatMap(([id, rank]) => {
-      const talent = getTalentById(id);
-      return rank > 0 && talent && jobs.includes(talent.job) ? [talent] : [];
-    });
-  });
-
-  protected readonly fixedSkills = computed(() => {
-    const { weapon, shield } = this.gear();
-    const ids = this.talents().flatMap((talent) => {
-      if (!talent.start || !isTowerActiveSkill(talent.start.skill)) return [];
-      if (talent.needsShield && !shield) return [];
-      if (talent.weapons?.length && !talent.weapons.includes(weapon ?? '')) return [];
-      return [talent.start.skill];
-    });
-    return [...new Set(ids)].slice(0, this.skillLimit);
-  });
-
-  protected readonly skillPool = computed(() => {
-    const fixed = this.fixedSkills();
-    const { weapon, shield } = this.gear();
-    const learned = this.talents().flatMap(({ learn }) => learn ? [learn] : []);
-    const ids = new Set([...fixed, ...this.lineage().flatMap(getJobSkillPool), ...learned]);
-    return [...ids].flatMap((id): SkillDef[] => {
-      const skill = getSkill(id);
-      return skill && (fixed.includes(id) || canPreselectTowerSkill(id, weapon, shield)) ? [skill] : [];
-    });
-  });
-
-  protected readonly chosenSkills = computed(() => {
-    const fixed = this.fixedSkills();
-    const available = new Set(this.skillPool().map(({ id }) => id));
-    return this.skillProgress().skills.filter((id) => available.has(id) && !fixed.includes(id));
-  });
+  protected readonly fixedSkills = computed(() => this.selection().fixed);
+  protected readonly skillPool = computed(() => this.selection().pool);
+  protected readonly chosenSkills = computed(() => this.selection().chosen);
   protected readonly slotCount = computed(() => this.fixedSkills().length + this.chosenSkills().length);
   protected readonly skillSlots = computed(() => {
     const selected = [...this.fixedSkills(), ...this.chosenSkills()];
@@ -174,8 +129,8 @@ export class TowerkeeperComponent {
     if (scroll) scroll.scrollTop = 0;
   }
 
+  /** 儲存最新配裝允許的變更，寫入失敗時顯示錯誤。 */
   protected toggleSkill(id: string): void {
-    if (this.fixedSkills().includes(id) || !this.skillPool().some((skill) => skill.id === id)) return;
     const characterId = this.characterId();
     if (!characterId) return;
     try {
@@ -183,13 +138,10 @@ export class TowerkeeperComponent {
       const current = roster.find((character) => character.id === characterId);
       if (!current) return;
       const progress = readTowerProgress(current['endless']) ?? this.progress();
-      const currentSkills = this.chosenSkills();
-      const chosen = currentSkills.includes(id)
-        ? currentSkills.filter((skill) => skill !== id)
-        : [...currentSkills, id];
-      if (chosen.length > currentSkills.length && this.slotCount() >= this.skillLimit) return;
+      const next = toggleTowerSkill(current, readAccountStash(this.storage, roster).inventory, progress, id);
+      if (!next) return;
       const updated = roster.map((character) => character.id === characterId
-        ? { ...character, endless: { ...progress, skills: chosen } }
+        ? { ...character, endless: next }
         : character);
       patchProgressValues(this.storage, new Map([[CHARACTER_STORAGE_KEY, updated]]));
       this.saveError.set(false);

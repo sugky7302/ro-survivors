@@ -3,7 +3,9 @@ import { GameLoop } from '@web/adapters/game-session';
 import { decodeRunSnapshot, encodeRunSnapshot } from '@game';
 import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@game/characters';
 import { normalizeAccountStash } from '@game/inventory';
-import { DEFAULT_DIFFICULTY, DIFFICULTY_PACE_OPTIONS, prepareExpedition, startExpedition } from '@game/stages';
+import {
+  DEFAULT_DIFFICULTY, DIFFICULTY_PACE_OPTIONS, clonePracticeConfig, practiceBattleConfig, prepareExpedition, startExpedition,
+} from '@game/stages';
 import { BattleArenaSession } from './battle-arena-session';
 
 const character = createCharacter({
@@ -12,7 +14,25 @@ const character = createCharacter({
 const stageId = 'prontera';
 const options = { seed: 40701, debugEvents: false, walkGrid: null, isWalkable: () => true };
 
-describe('正式戰鬥的續玩與存檔時鐘', () => {
+describe('戰鬥場次的續玩與存檔時鐘', () => {
+  it('訓練局跨過十秒後繼續推進，不通知頁面寫入快照', () => {
+    const config = clonePracticeConfig(character, normalizeAccountStash(), { pets: {} }, {}, false);
+    const { simulator, state } = startExpedition(practiceBattleConfig(config), options);
+    const session = BattleArenaSession.prototype as unknown as { step: () => void };
+    const frame = {
+      simulator, state, stageId, lastCheckpoint: 0, step: session.step, activeReplay: () => null,
+      input: { applyPointer: () => {}, readIntent: () => ({ move: { x: 0, y: 0 } }) },
+      hooks: {
+        readOverlays: () => ({ compactDrops: true }),
+        onState: () => simulator.drainEvents(),
+        onCheckpoint: () => { throw new Error('訓練場不可要求寫入快照。'); },
+      },
+    };
+    for (let i = 0; i < 660; i++) frame.step();
+    expect(frame.state.wave.elapsedMs).toBe(11_000);
+    expect(frame.lastCheckpoint).toBe(0);
+  });
+
   for (const hz of [30, 60, 120]) {
     it.each(DIFFICULTY_PACE_OPTIONS)(hz + ' Hz 下以 %s 倍速續玩，暫停不補算，滿十秒才存檔', pace => {
       const config = prepareExpedition({

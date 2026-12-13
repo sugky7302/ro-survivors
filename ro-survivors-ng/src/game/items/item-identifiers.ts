@@ -1,3 +1,30 @@
+/** 裝備、外觀與技能共用的武器識別碼。顯示名稱由語系表提供。 */
+export const WeaponType = {
+  Sword: 'sword',
+  TwoHandSword: 'two_hand_sword',
+  Dagger: 'dagger',
+  Katar: 'katar',
+  Axe: 'axe',
+  TwoHandAxe: 'two_hand_axe',
+  Spear: 'spear',
+  TwoHandSpear: 'two_hand_spear',
+  Mace: 'mace',
+  Book: 'book',
+  Staff: 'staff',
+  TwoHandStaff: 'two_hand_staff',
+  Bow: 'bow',
+  Knuckle: 'knuckle',
+  Instrument: 'instrument',
+  Whip: 'whip',
+  Pistol: 'pistol',
+  Rifle: 'rifle',
+  Shotgun: 'shotgun',
+  Shuriken: 'shuriken',
+} as const;
+
+/** 只接受已登記的武器類型。未持有武器時，呼叫端應省略此欄位。 */
+export type WeaponType = (typeof WeaponType)[keyof typeof WeaponType];
+
 /** 角色身上的 10 個裝備欄位 ID（含雙飾品欄 acc1 / acc2） */
 export const EquipmentSlotId = {
   HeadTop: 'head_top',

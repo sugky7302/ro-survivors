@@ -1,3 +1,4 @@
+import { getSpriteFrameEntry } from '../sprites/paperdoll-layers';
 import * as THREE from 'three';
 import { type DamageNumberPose, criticalNumberStyle, criticalNumberPose } from './critical-number-style';
 import type { BattleSpriteBatches } from '../sprites/battle-sprite-batches';
@@ -23,8 +24,8 @@ export interface ProjectedDamageNumber {
 /** 綁定浮字的畫面依賴。各場景分別建立及釋放實例。 */
 export function bindBattleDamageNumbers(services: BattleRenderServices) {
   const {
-    DEFAULT_PREFERENCES, getSpriteFrameEntry, loadSpriteAsset, resolveManifestIconUrl,
-    resolveManifestSpritePath, formatCompactNumber,
+    DEFAULT_PREFERENCES, loadSpriteAsset, resolveManifestIconUrl, resolveManifestSpritePath,
+    formatCompactNumber,
   } = services;
 
   /** 進入傷害浮字層的傷害或治療事件。 */

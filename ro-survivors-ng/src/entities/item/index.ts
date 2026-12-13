@@ -1,5 +1,5 @@
 export {
-  type EquipmentSlotDefinition, EquipmentSlotId, GearSlotKind, type ItemTier,
+  type EquipmentSlotDefinition, EquipmentSlotId, GearSlotKind, type ItemTier, WeaponType,
   type ItemTierDefinition, LegacyAffixStat, PrimaryAffixStat, RarityIndex, SecondaryAffixStat,
   AFFIX_SLOTS_BY_RARITY, ARMOR_CARD_SLOTS_BY_RARITY, BASIC_AFFIX_BASE_VALUE, BASIC_ATTACK_SKILL_ID,
   DEFENSIVE_AFFIX_POOL, EQUIPMENT_SLOTS, ITEM_TIERS, LEGACY_AFFIX_STAT_MAP, OFFENSIVE_AFFIX_POOL,

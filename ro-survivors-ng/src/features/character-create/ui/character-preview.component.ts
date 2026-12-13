@@ -13,7 +13,7 @@ import {
   viewChild,
 } from '@angular/core';
 import type { CharacterLook } from '@entities/character';
-import { AssetManifestService, composePaperdollLayers, loadSpriteAsset } from '@shared/lib/assets';
+import { AssetManifestService, drawCreationPreview, loadSpriteAsset } from '@shared/lib/assets';
 import type { SpriteAsset } from '@shared/lib/assets';
 
 export const PreviewAction = {
@@ -28,6 +28,7 @@ export const PreviewAction = {
 /** 限制角色預覽可播放的動作，避免引用未載入的動畫。 */
 export type PreviewAction = (typeof PreviewAction)[keyof typeof PreviewAction];
 
+/** 在創角表單載入當前職業與外觀，離開時停止預覽動畫。 */
 @Component({
   selector: 'app-character-preview',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -52,6 +53,7 @@ export class CharacterPreviewComponent {
   private readonly canvas = viewChild<ElementRef<HTMLCanvasElement>>('canvas');
   private readonly sprite = signal<{ body: SpriteAsset; head?: SpriteAsset } | null>(null);
 
+  /** 取消過期載入，並在畫布就緒後依設定啟動預覽。 */
   constructor() {
     effect((cleanup) => {
       const look = this.look();
@@ -85,7 +87,7 @@ export class CharacterPreviewComponent {
       const canvas = this.canvas()?.nativeElement;
       const action = this.action();
       const direction = this.direction();
-      if (canvas) this.draw(canvas, sprite, action, direction, 0);
+      if (canvas) drawCreationPreview(canvas, sprite, action, direction, 0);
     });
 
     afterNextRender(() => {
@@ -96,41 +98,12 @@ export class CharacterPreviewComponent {
         let frame = 0;
         const animate = (now: number) => {
           const canvas = this.canvas()?.nativeElement;
-          if (canvas) this.draw(canvas, this.sprite(), this.action(), this.direction(), now);
+          if (canvas) drawCreationPreview(canvas, this.sprite(), this.action(), this.direction(), now);
           frame = view.requestAnimationFrame(animate);
         };
         frame = view.requestAnimationFrame(animate);
         this.destroy.onDestroy(() => view.cancelAnimationFrame(frame));
       });
     });
-  }
-
-  private draw(
-    canvas: HTMLCanvasElement,
-    sprite: { body: SpriteAsset; head?: SpriteAsset } | null,
-    action: PreviewAction,
-    direction: number,
-    time: number,
-  ): void {
-    const context = canvas.getContext('2d');
-    if (!context) return;
-    context.clearRect(0, 0, canvas.width, canvas.height);
-    if (!sprite) return;
-    context.imageSmoothingEnabled = false;
-    const scale = canvas.height >= 200 ? 2.35 : 1;
-    const delay = Math.max(25, sprite.body.data.actions[action]?.delay ?? 100);
-    for (const { asset, entry, dx, dy } of composePaperdollLayers(
-      sprite.body,
-      sprite.head,
-      undefined,
-      action,
-      direction,
-      Math.floor(time / delay),
-    )) {
-      const [sx, sy, width, height, ox = 0, oy = 0] = asset.data.frames[entry[0]];
-      const x = Math.round(canvas.width / 2 + (dx - ox) * scale);
-      const y = Math.round(canvas.height * 0.82 + (dy - oy) * scale);
-      context.drawImage(asset.image, sx, sy, width, height, x, y, width * scale, height * scale);
-    }
   }
 }

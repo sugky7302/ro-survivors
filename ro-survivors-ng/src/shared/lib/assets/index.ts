@@ -97,3 +97,7 @@ export {
   loadPaperdollBodyAndHead, personalCosmeticOptions, personalCosmeticPart,
 } from '@web/adapters/assets';
 export type { PersonalCosmeticKind, PersonalCosmeticSelection } from './manifest.types';
+export {
+  drawCreationPreview, drawPetPreview, drawEquipmentPreview, drawSlotPreview, measurePreview,
+  type MeasuredPreview, type PreviewSprite,
+} from '@web/adapters/assets';

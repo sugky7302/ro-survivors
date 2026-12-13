@@ -1,3 +1,4 @@
+import type { WeaponType } from '../items/item-identifiers';
 import type { COSMETIC_SLOTS } from './cosmetics.constants';
 
 /** 可獨立設定外觀的裝備部位。 */
@@ -16,7 +17,7 @@ export interface CosmeticAppearance {
   readonly headMid?: number;
   readonly headLow?: number;
   readonly weapon?: number;
-  readonly weaponType?: string;
+  readonly weaponType?: WeaponType;
   readonly shield?: number;
   readonly offhand?: number;
 }

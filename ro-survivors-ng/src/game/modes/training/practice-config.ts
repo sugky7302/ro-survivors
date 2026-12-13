@@ -1,3 +1,5 @@
+import { DEFAULT_DIFFICULTY } from '../../difficulty/difficulty.catalog';
+import type { BattleInitConfig } from '../../runtime/battle-init';
 import { computeLoadoutStats } from '../../characters/stats/battle-stat-projection';
 import { RunMode } from '../../saves/run-session/checkpoint';
 import { cloneRunData } from '../../saves/clone-run-data';
@@ -40,4 +42,14 @@ export function clonePracticeConfig(
 /** 只讀取複本上的裝備、寵物與內容設定。訓練開局不沿用正式單局的臨時加成。 */
 export function practiceStats({ character, stash, pets, expandedContent }: PracticeConfig) {
   return computeLoadoutStats({ character, stash, pets, expandedContent }).stats;
+}
+
+/** 從訓練複本開新局，沿用正式戰鬥的配裝規則與預設難度。 */
+export function practiceBattleConfig(practice: PracticeConfig): BattleInitConfig {
+  const { character, stash, pets, cosmetics, expandedContent, stageId } = practice;
+  return {
+    character, stash, pets, wornCosmetics: cosmetics, expandedContent, stageId,
+    difficulty: DEFAULT_DIFFICULTY, standaloneBalanceRules: true, expansionGearRules: true,
+    training: true,
+  };
 }

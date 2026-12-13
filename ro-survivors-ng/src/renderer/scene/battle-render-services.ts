@@ -2,8 +2,8 @@ import type {
   BattleBossTraceArea, BattlePhase, BattlePickupKind, CharacterLook, MonsterTier,
 } from '@game/presentation';
 import type { AssetManifest } from '../resources/manifest.types';
-import type { SpriteData, SpriteAsset } from '../resources/sprite.types';
-import type { PaperdollEquipmentLook, PaperdollEquipmentAssets, PaperdollLayer } from '../resources/paperdoll.types';
+import type { SpriteAsset } from '../resources/sprite.types';
+import type { PaperdollEquipmentLook, PaperdollEquipmentAssets } from '../resources/paperdoll.types';
 import type { StrAnimationAsset, StrAnimationData, StrLayerPose } from '../resources/str.types';
 
 /** 只接收場景和浮字會讀取的偏好。 */
@@ -59,29 +59,9 @@ interface BattleAssets {
   readonly sampleStrAnimation: (data: StrAnimationData, seconds: number) => Array<StrLayerPose | null>;
 }
 
-/** 紙娃娃共用的取樣規則。每個演員各自持有動畫時鐘。 */
-interface ActorAnimation {
-  readonly PaperdollAnimationClock: new () => {
-    /** 切換動作或重新播放時歸零。 */
-    elapsed(action: string, now: number, restart?: boolean): number;
-  };
-  readonly PAPERDOLL_CAST_CYCLE_MS: number;
-  readonly PAPERDOLL_WALK_CYCLE_MS: number;
-  readonly getSpriteFrameEntry: (data: SpriteData, action: string, dir: number, frame: number) => number[] | undefined;
-  readonly paperdollDirection: (x: number, y: number, yaw?: number) => number;
-  readonly hasPaperdollCombatMotion: (data: SpriteData, action: string, dir: number) => boolean;
-  readonly paperdollAnimationFrame: (
-    data: SpriteData, action: string, dir: number, ms: number, duration?: number, loop?: boolean,
-  ) => number;
-  readonly selectEquipmentAttackAction: (equipment?: PaperdollEquipmentAssets) => string;
-  readonly composePaperdollLayers: (
-    body: SpriteAsset, head: SpriteAsset | undefined, equipment: PaperdollEquipmentAssets | undefined,
-    action: string, dir: number, frame: number, falcon?: { readonly asset: SpriteAsset; readonly elapsedMs: number },
-  ) => PaperdollLayer[];
-}
-
 /** 固定單次組裝所需的查詢、時間與畫面常數。不得傳入模擬器或可寫入的單局。 */
-export interface BattleRenderServices extends BattleAssets, ActorAnimation {
+export interface BattleRenderServices extends BattleAssets {
+  readonly selectEquipmentAttackAction: (equipment?: PaperdollEquipmentAssets) => string;
   readonly DEFAULT_PREFERENCES: BattleDisplaySettings;
   readonly formatTranslation: BattleTranslator;
   readonly formatCompactNumber: (value: number, display: BattleDisplaySettings['numberDisplay']) => string;

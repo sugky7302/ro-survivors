@@ -8,7 +8,7 @@ import { getJob } from '@game/jobs';
 import { buildSummaryDps } from './summary-dps';
 import { buildSummaryLootItems } from '../loot/summary-loot';
 import type { PauseSummaryView } from '@web/ui/pause-summary';
-import type { BattleViewContext } from '../battle-view-context';
+import type { BattleViewContext } from '@web/ui/arena-panels';
 
 /** 以結算前後的角色快照計算等級差，重播時可省略結算後的角色。 */
 export interface SummaryContext extends Pick<BattleViewContext, 'manifest' | 'translate' | 'label' | 'baseInitConfig'> {

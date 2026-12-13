@@ -26,7 +26,7 @@ export function isSkillLevelTarget(value: unknown): value is SkillLevelTarget {
 export function gearSkillLevelTargets(itemId: number, quality: number): readonly SkillLevelTarget[] {
   const item = EQUIPMENT_CATALOG[itemId];
   if (!(quality >= RarityIndex.Epic) || item?.slot !== GearSlotKind.Weapon ||
-      !MAGIC_WEAPON_TYPES.has(item.wtype ?? '') ||
+      (item.wtype === undefined || !MAGIC_WEAPON_TYPES.has(item.wtype)) ||
       (item.jobs?.length && !item.jobs.some((job) => MAGE_LINEAGE.has(job)))) return [];
   return Object.keys(SKILL_LEVEL_NAMES) as SkillLevelTarget[];
 }

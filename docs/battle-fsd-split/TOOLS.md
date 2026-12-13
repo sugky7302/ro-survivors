@@ -2,6 +2,10 @@
 
 盤點基準為 `ea693a5b`。任務依外層 `docs/battle-fsd-split/TASK.md` 第 2、3、5 節及 `PLAN.md` 第 2、3、6、7、9 節。下文的程式路徑以 `ro-survivors-ng/` 為根目錄。開工時工作樹已有外層 `docs/battle-fsd-split/PLAN.md` 修改及未追蹤的 `TASK.md`。本報告採用這兩份工作樹文件。交件前唯讀狀態檢查另列出未追蹤的 `docs/battle-fsd-split/BASELINE.md`。該檔未納入本輪資料來源。
 
+## T41 非戰鬥規則
+
+`scripts/measure-gear-score.mjs` 從 `src/game/equipment/index.ts` 取得 `canJobEquipItem`。裝備分數及效果量測均已移除 Angular 編譯器預載。跨層測試 `scripts/combat-stats.test.mjs` 保留原使用端，核對面板、圖鑑、戰鬥和訓練的數值。執行方式及結果見 [T41](T41.md)。
+
 ## T36 無畫面整合
 
 1. 在 `ro-survivors-ng/` 執行 `node scripts/check-headless-battle.mjs`。工具在載入基準前檢查 ESM 與 CommonJS 的套件名稱和解析路徑。載入 Angular 或 Three.js 時，工具回報來源並失敗。`pnpm run check` 會在獨立行程執行同一檢查。
@@ -83,7 +87,7 @@
 
 | 批次 | 路徑及驗證 |
 | --- | --- |
-| T12 | `check-data-localization.mjs` 獨立探索 58 份 JSON 及 2 份 TypeScript 資料。根層來源與編輯器欄位不顯示。韓文類別識別碼例外按檔案、欄位、值、筆數核對。移動對應資料時同步調整 `data-localization-exceptions.json` 的路徑。 |
+| T12 | `check-data-localization.mjs` 獨立探索 58 份 JSON 及 2 份 TypeScript 資料。根層來源與編輯器欄位不顯示。[T41](T41-WEAPON-TYPES.md) 已清空 `data-localization-exceptions.json`。現行檢查涵蓋 63 份資料，並拒絕 JSON 的韓文鍵與遊戲規則內的韓文識別碼。 |
 | T20、T35 | `load-static-module.mjs` 依 TypeScript 設定解析，無效本機別名直接失敗。T25 已將戰鬥基準及兩支裝備量測工具改接引擎亂數公開入口。[T36](T36.md) 已改接正式單局入口。 |
 | T23、T33、T41、T44 | 同批搬移 `data/*.data.json`、`data/*.schema.json` 和 `*.schema.ts`。新領域的 TypeScript Schema 放在 data 目錄的上一層。依 `required-data-tables.json` 檢查 58 個表名。拆表必須同步更新必要表名及對應測試。 |
 | 每批資料切換 | `docs/data-baseline.json` 只改來源路徑。以 `required-baseline-ids.json` 核對 90 個必要識別碼，禁止重複或缺漏。執行 `pnpm run check:data`，保留既有數值指紋。 |
@@ -132,7 +136,7 @@
 
 | 位置 | 用途 |
 | --- | --- |
-| `tsconfig.json` | `@engine`、`@game` 指向公開入口。T21 啟用 `@game/presentation`。T23 啟用[前五個領域](T23.md)和[物品、裝備與倉庫](T23-INVENTORY.md)的精確別名。T31 啟用 `@renderer`。T32 透過既有 `@web/*` 接入[瀏覽器轉接器](T32.md)。檢查禁止從舊入口深層匯入或透過語系預載塔樓。保留舊別名及 `@app/build-info` 的 generated → fallback 順序。根設定參照兩份核心設定，讓 Vitest 能從核心測試解析別名。 |
+| `tsconfig.json` | `@engine`、`@game` 指向公開入口。T21 啟用 `@game/presentation`。T23 啟用[前五個領域](T23.md)和[物品、裝備與倉庫](T23-INVENTORY.md)的精確別名。T31 啟用 `@renderer`。T42 加入 `@renderer/preview`。兩者均為精確別名。測試遞迴檢查預覽的執行期依賴，避免帶入 Three.js。T32 透過既有 `@web/*` 接入[瀏覽器轉接器](T32.md)。檢查禁止從舊入口深層匯入或透過語系預載塔樓。保留舊別名及 `@app/build-info` 的 generated → fallback 順序。根設定參照兩份核心設定，讓 Vitest 能從核心測試解析別名。 |
 | `tsconfig.core.json`、`tsconfig.core.spec.json` | 先檢查正式程式，再檢查測試。兩者使用 ES2022、strict、空的全域型別清單，不載入 DOM，不輸出檔案。 |
 | `vitest.core.config.mjs` | Vitest 在 Node 收錄 `src/engine` 與 `src/game` 的 `*.spec.ts` 和 `*.test.ts`。沿用 TypeScript 路徑。找不到測試檔時回傳失敗。 |
 | `angular.json`、`tsconfig.spec.json`、`tsconfig.app.json` | Angular 測試排除核心目錄。Angular builder 以 `src/` 為基準，TypeScript 以專案根目錄為基準。正式建置排除兩種測試副檔名。 |

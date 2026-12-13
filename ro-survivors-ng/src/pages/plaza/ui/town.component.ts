@@ -521,14 +521,14 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     const start = southGate?.start ?? plazaRoToWorld(PLAZA_START.roX, PLAZA_START.roZ);
     this.player = { x: start.x, y: start.y };
 
-    const scene = this.createScene(canvas, manifest);
-    this.scene = scene;
-    warmAssets(manifest, [southGate?.mapId ?? 'prontera_plaza', 'sunken', ...STAGES.flatMap(({ map }) => map ? [map] : [])]);
-    this.scene.resize(canvas.clientWidth || 1280, canvas.clientHeight || 800);
-    this.engine = new TownEngine(worldWidth, worldHeight, this.plazaNpcs(), (x, y) =>
-      southGate && this.walkGrid ? isWalkableCell(this.walkGrid, x, y) : this.scene?.terrainWalkable(x, y) ?? true,
-    southGate?.movement);
     try {
+      const scene = this.createScene(canvas, manifest);
+      this.scene = scene;
+      warmAssets(manifest, [southGate?.mapId ?? 'prontera_plaza', 'sunken', ...STAGES.flatMap(({ map }) => map ? [map] : [])]);
+      this.scene.resize(canvas.clientWidth || 1280, canvas.clientHeight || 800);
+      this.engine = new TownEngine(worldWidth, worldHeight, this.plazaNpcs(), (x, y) =>
+        southGate && this.walkGrid ? isWalkableCell(this.walkGrid, x, y) : this.scene?.terrainWalkable(x, y) ?? true,
+      southGate?.movement);
       await Promise.all([
         scene.ready,
         this.loadLook(scene, manifest, character),
@@ -544,6 +544,9 @@ export class TownComponent implements AfterViewInit, OnDestroy {
       this.sceneVisible.set(true);
       if (southGate) this.audio.useTrack('field');
     } catch {
+      this.scene?.dispose();
+      this.scene = null;
+      this.engine = null;
       if (!this.destroyed) this.error.set(LOAD_FAILED_KEY);
       return;
     }

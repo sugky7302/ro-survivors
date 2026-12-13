@@ -11,7 +11,7 @@
       "icon": "sm_sword",
       "maxRank": 5,
       "weapons": [
-        "검"
+        "sword"
       ],
       "statPerRank": {
         "damageMult": 0.03
@@ -138,8 +138,8 @@
       "icon": "sm_twohand",
       "maxRank": 5,
       "weapons": [
-        "양손검",
-        "양손창"
+        "two_hand_sword",
+        "two_hand_spear"
       ],
       "statPerRank": {
         "areaMult": 0.04
@@ -471,7 +471,7 @@
       "icon": "sm_autoberserk",
       "maxRank": 3,
       "gearStatWeapons": [
-        "양손검"
+        "two_hand_sword"
       ],
       "statPerRank": {
         "lowHpDamage": 0.08
@@ -492,8 +492,8 @@
       "icon": "kn_twohandquicken",
       "maxRank": 3,
       "weapons": [
-        "양손검",
-        "양손창"
+        "two_hand_sword",
+        "two_hand_spear"
       ],
       "mod": {
         "skill": "basic",
@@ -927,8 +927,8 @@
       "icon": "cr_trust",
       "maxRank": 5,
       "weapons": [
-        "검",
-        "창"
+        "sword",
+        "spear"
       ],
       "statPerRank": {
         "damageMult": 0.05
@@ -3902,9 +3902,9 @@
       "icon": "cd_mace_book_m",
       "maxRank": 5,
       "weapons": [
-        "클럽",
-        "너클",
-        "책"
+        "mace",
+        "knuckle",
+        "book"
       ],
       "mod": {
         "skill": "basic",
@@ -3930,9 +3930,9 @@
       "icon": "iq_exposion_blaster",
       "maxRank": 5,
       "weapons": [
-        "클럽",
-        "너클",
-        "책"
+        "mace",
+        "knuckle",
+        "book"
       ],
       "mod": {
         "skill": "holy_smite",
@@ -4003,9 +4003,9 @@
       "maxRank": 2,
       "req": "acolyte.2.smite_dmg",
       "weapons": [
-        "클럽",
-        "너클",
-        "책"
+        "mace",
+        "knuckle",
+        "book"
       ],
       "extKeys": [
         "fervorCharges"
@@ -4045,9 +4045,9 @@
       "icon": "mo_ironhand",
       "maxRank": 5,
       "weapons": [
-        "클럽",
-        "너클",
-        "책"
+        "mace",
+        "knuckle",
+        "book"
       ],
       "statPerRank": {
         "critChance": 0.01
@@ -4071,9 +4071,9 @@
       "maxRank": 3,
       "req": "acolyte.2.holy_sweep",
       "weapons": [
-        "클럽",
-        "너클",
-        "책"
+        "mace",
+        "knuckle",
+        "book"
       ],
       "mod": {
         "skill": "basic",
@@ -4098,9 +4098,9 @@
       "icon": "mo_tripleattack",
       "maxRank": 5,
       "weapons": [
-        "클럽",
-        "너클",
-        "책"
+        "mace",
+        "knuckle",
+        "book"
       ],
       "statPerRank": {
         "doubleChance": 0.01
@@ -4147,9 +4147,9 @@
       "icon": "mo_balkyoung",
       "maxRank": 1,
       "weapons": [
-        "클럽",
-        "너클",
-        "책"
+        "mace",
+        "knuckle",
+        "book"
       ],
       "mod": {
         "skill": "holy_smite",
@@ -4190,9 +4190,9 @@
       "maxRank": 3,
       "req": "acolyte.2.smite_cd",
       "weapons": [
-        "클럽",
-        "너클",
-        "책"
+        "mace",
+        "knuckle",
+        "book"
       ],
       "mod": {
         "skill": "basic",
@@ -4222,9 +4222,9 @@
       "req": "acolyte.2.bless_proc",
       "req2": "acolyte.2.fervor",
       "weapons": [
-        "클럽",
-        "너클",
-        "책"
+        "mace",
+        "knuckle",
+        "book"
       ],
       "mod": {
         "skill": "basic",
@@ -4246,9 +4246,9 @@
       "icon": "iq_first_faith_power",
       "maxRank": 2,
       "weapons": [
-        "클럽",
-        "너클",
-        "책"
+        "mace",
+        "knuckle",
+        "book"
       ],
       "statPerRank": {
         "powerMelee": 0.06
@@ -4269,9 +4269,9 @@
       "maxRank": 3,
       "req": "acolyte.2.mace_mastery",
       "weapons": [
-        "클럽",
-        "너클",
-        "책"
+        "mace",
+        "knuckle",
+        "book"
       ],
       "extKeys": [
         "blessProc",
@@ -4641,8 +4641,8 @@
         }
       },
       "gearStatWeapons": [
-        "단검",
-        "카타르"
+        "dagger",
+        "katar"
       ],
       "nameKey": "talent.thief1Dagger.name",
       "descriptionKeys": [
@@ -4889,8 +4889,8 @@
       "maxRank": 1,
       "req": "thief.1.strip",
       "weapons": [
-        "단검",
-        "카타르"
+        "dagger",
+        "katar"
       ],
       "mod": {
         "skill": "basic",
@@ -6011,7 +6011,7 @@
       "icon": "am_axemastery",
       "maxRank": 2,
       "weapons": [
-        "양손도끼"
+        "two_hand_axe"
       ],
       "statPerRank": {
         "damageMult": 0.05
@@ -9713,8 +9713,8 @@
       "icon": "kn_spearmastery",
       "maxRank": 5,
       "weapons": [
-        "창",
-        "양손창"
+        "spear",
+        "two_hand_spear"
       ],
       "statPerRank": {
         "damageMult": 0.03
@@ -9817,8 +9817,8 @@
       "icon": "dk_madness_crusher",
       "maxRank": 5,
       "weapons": [
-        "창",
-        "양손창"
+        "spear",
+        "two_hand_spear"
       ],
       "mod": {
         "skill": "basic",
@@ -10229,7 +10229,7 @@
       "icon": "dk_twohanddef",
       "maxRank": 5,
       "weapons": [
-        "양손검"
+        "two_hand_sword"
       ],
       "statPerRank": {
         "damageMult": 0.03
@@ -10812,8 +10812,8 @@
       "icon": "ig_radiant_spear",
       "maxRank": 5,
       "weapons": [
-        "창",
-        "양손창"
+        "spear",
+        "two_hand_spear"
       ],
       "statPerRank": {
         "damageMult": 0.03
@@ -13776,7 +13776,7 @@
       "icon": "sa_advancedbook",
       "maxRank": 5,
       "weapons": [
-        "책"
+        "book"
       ],
       "statPerRank": {
         "damageMult": 0.03
@@ -16441,7 +16441,7 @@
       "icon": "rs_b_bow",
       "maxRank": 5,
       "weapons": [
-        "활"
+        "bow"
       ],
       "mod": {
         "skill": "basic",
@@ -16753,8 +16753,8 @@
       "icon": "ba_musicallesson",
       "maxRank": 5,
       "weapons": [
-        "악기",
-        "채찍"
+        "instrument",
+        "whip"
       ],
       "statPerRank": {
         "damageMult": 0.03
@@ -18774,7 +18774,7 @@
       "icon": "lmn_soa_wand",
       "maxRank": 5,
       "weapons": [
-        "클럽"
+        "mace"
       ],
       "mod": {
         "skill": "basic",
@@ -19736,7 +19736,7 @@
       "icon": "sr_rideinlightning",
       "maxRank": 5,
       "weapons": [
-        "너클"
+        "knuckle"
       ],
       "statPerRank": {
         "damageMult": 0.03
@@ -21253,7 +21253,7 @@
       "icon": "asc_katar",
       "maxRank": 5,
       "weapons": [
-        "카타르"
+        "katar"
       ],
       "statPerRank": {
         "damageMult": 0.03
@@ -22758,8 +22758,8 @@
       "icon": "abc_abyss_dagger",
       "maxRank": 5,
       "weapons": [
-        "단검",
-        "검"
+        "dagger",
+        "sword"
       ],
       "statPerRank": {
         "damageMult": 0.03
@@ -24269,8 +24269,8 @@
       "icon": "nc_trainingaxe",
       "maxRank": 5,
       "weapons": [
-        "도끼",
-        "양손도끼"
+        "axe",
+        "two_hand_axe"
       ],
       "statPerRank": {
         "damageMult": 0.03

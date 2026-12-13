@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 
 const cjk = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
+const hangul = /\p{Script=Hangul}/u;
 const dataFile = /(?:\.data\.(?:json|ts)|\/model\/data\/[^/]+\.ts)$/;
 const languageData = /^src\/(?:shared\/lib\/i18n\/|features\/read-changelog\/)/;
 const exceptionsPath = fileURLToPath(new URL('./data-localization-exceptions.json', import.meta.url));
@@ -22,7 +23,8 @@ export function readCjkValues(sourceText, filename) {
     }
     const text = ts.isStringLiteralLike(node) || ts.isTemplateHead(node) ||
       ts.isTemplateMiddle(node) || ts.isTemplateTail(node) ? node.text : undefined;
-    if (text !== undefined && cjk.test(text) && node.parent?.name !== node) {
+    // 類型可能是精煉權重表的鍵。若只檢查值，改回舊鍵仍會通過語系檢查。
+    if (text !== undefined && cjk.test(text) && (node.parent?.name !== node || (json && hangul.test(text)))) {
       const { line } = source.getLineAndCharacterOfPosition(node.getStart());
       values.push({ line: line + 1, text, ...(json && { field }) });
     }
@@ -55,6 +57,23 @@ export function checkDataLocalization(projectRoot, selection) {
         if (quota) diagnostics.push({ from: file, message: `移除過期的語系例外：${field} / ${text}。` });
       }
     }
+  }
+  // 正式規則不得重新使用舊識別碼。保留讀取舊檔的測試樣本及顯示文字。
+  for (const file of files) {
+    if (!file.startsWith('src/game/') || !file.endsWith('.ts') || file.endsWith('.spec.ts')) continue;
+    const source = fs.readFileSync(path.join(projectRoot, file), 'utf8');
+    if (!hangul.test(source) && !source.includes('\\u')) continue;
+    const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
+    /** 解析跳脫字元並略過註解，避免說明文字被當作規則。 */
+    function inspect(node) {
+      if ((ts.isIdentifier(node) || ts.isStringLiteralLike(node) || ts.isTemplateLiteralToken(node)) &&
+          hangul.test(node.text)) {
+        const line = tree.getLineAndCharacterOfPosition(node.getStart()).line + 1;
+        diagnostics.push({ from: file, line, message: '遊戲規則請使用英文識別碼。' });
+      }
+      ts.forEachChild(node, inspect);
+    }
+    inspect(tree);
   }
   if (!inspected.length) diagnostics.push({ from: 'src', message: '未掃描到任何遊戲資料。' });
   if (!selection) {

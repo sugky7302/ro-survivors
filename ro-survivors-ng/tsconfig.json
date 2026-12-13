@@ -27,6 +27,7 @@
       "@game/inventory": ["./src/game/inventory/index.ts"],
       "@game/presentation": ["./src/game/presentation/index.ts"],
       "@renderer": ["./src/renderer/index.ts"],
+      "@renderer/preview": ["./src/renderer/preview/index.ts"],
       "@web/*": ["./src/web/*"],
       "@app/build-info": [
         "./src/app/build-info.generated.ts",

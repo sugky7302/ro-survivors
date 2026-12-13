@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { GearSlotKind } from '../items/item-identifiers';
+import { GearSlotKind, WeaponType } from '../items/item-identifiers';
 
 const label = z.string().regex(/^[a-z][a-zA-Z0-9]*(?:\.[a-zA-Z0-9]+)+$/);
 const numbers = z.array(z.number()).readonly();
@@ -28,8 +28,8 @@ export default z.strictObject({
     }).readonly(),
     REFINE_ORE_PRICES: numericRecord,
     REFINE_ORES: z.array(ore).readonly(),
-    WEAPON_TYPE_POWER_WEIGHTS: numericRecord,
-    MAGIC_WEAPON_TYPES: z.array(z.string().min(1)).readonly(),
+    WEAPON_TYPE_POWER_WEIGHTS: z.partialRecord(z.enum(WeaponType), z.number()).readonly(),
+    MAGIC_WEAPON_TYPES: z.array(z.enum(WeaponType)).readonly(),
     MAGIC_WEAPON_ATK_RATIO: z.number(),
     SLOT_BASE_DEF: z.partialRecord(z.enum(GearSlotKind), z.number()).readonly(),
     DEF_FORMULA_CONSTANT: z.number().positive(),

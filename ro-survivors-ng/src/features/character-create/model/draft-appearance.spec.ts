@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import type { AssetManifest } from '@shared/lib/assets';
 import {
   clothChoices,
-  generateDraftName,
   hairChoices,
   normalizeDraftLook,
 } from './draft-appearance';
@@ -57,12 +56,5 @@ describe('角色建立外觀', () => {
   it('顯示基本色、新角色染色與已解鎖染色', () => {
     expect(clothChoices(sample, 'swordsman', 'm', [])).toEqual([0, 1, 17]);
     expect(clothChoices(sample, 'swordsman', 'm', [12, 13])).toEqual([0, 1, 17, 18]);
-  });
-});
-
-describe('角色名稱隨機組合', () => {
-  it('依原作順序組合首尾音節與選用的中間音節', () => {
-    expect(generateDraftName([0, 0, 0, 0])).toBe('Karan');
-    expect(generateDraftName([0.999, 0.5, 0, 0.999])).toBe('Elus');
   });
 });

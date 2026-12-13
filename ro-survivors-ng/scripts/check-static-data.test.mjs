@@ -9,6 +9,7 @@ import { readBundleSection } from './boss-audit/bundle-section.cjs';
 import {
   checkProject, collectSourceGraph, extractModuleSpecifiers, validateGraph, validateLegacyBridges,
 } from './check-boundaries.mjs';
+import { checkDataLocalization } from './check-data-localization.mjs';
 import { fingerprintData } from './check-data-baseline.mjs';
 import { scanSpanishResidue } from './check-spanish-residue.mjs';
 import { validateDataSchemas } from './generate-data-schemas.mjs';
@@ -331,6 +332,7 @@ function setupModuleFixture(context) {
     '@game/inventory': ['./src/game/inventory/index.ts'],
     '@game/presentation': ['./src/game/presentation/index.ts'],
     '@renderer': ['./src/renderer/index.ts'],
+    '@renderer/preview': ['./src/renderer/preview/index.ts'],
     '@web/*': ['./src/web/*'],
     '@pages/*': ['./src/pages/*'],
   } } });
@@ -338,7 +340,8 @@ function setupModuleFixture(context) {
   write('src/game/index.ts', "import { step } from '@engine';");
   write('src/game/presentation/index.ts', 'export type Frame = number;');
   write('src/renderer/index.ts', "import type { Frame } from '@game/presentation'; import 'three';");
-  write('src/web/main.ts', "import './app/routes';");
+  write('src/renderer/preview/index.ts', 'export {};');
+  write('src/web/main.ts', "import './app/routes'; import '@renderer/preview';");
   write('src/web/app/routes.ts', "const page = () => import('@web/pages/battle');");
   write('src/web/pages/battle/index.ts', "import '@game'; import '@renderer'; import './view';");
   write('src/web/pages/battle/view.ts', "import '@angular/core';");
@@ -396,9 +399,13 @@ test('新舊模組不可透過相對路徑、轉匯、型別或動態載入繞�
     ['engine/pkg.ts', "export type { T } from 'three';", 'FORBIDDEN_REFERENCE'],
     ['engine/io.ts', "import 'node:fs';", 'FORBIDDEN_REFERENCE'],
     ['renderer/pkg.ts', "import '@angular/common';", 'FORBIDDEN_REFERENCE'],
+    ['pages/plaza/lib/scene.ts', "import 'three';", 'FORBIDDEN_REFERENCE'],
     ['web/ui/pkg.ts', "import 'three';", 'FORBIDDEN_REFERENCE'],
     ['web/ui/stale.ts', "import '@pages/town';", 'FORBIDDEN_REFERENCE'],
     ['web/ui/removed.ts', "import '@widgets/missing';", 'FORBIDDEN_REFERENCE'],
+    ['web/ui/preview.ts', "import '@renderer/preview/index';", 'FORBIDDEN_REFERENCE'],
+    ['web/ui/sprite.ts', "import '@renderer/sprites/paperdoll-layers';", 'FORBIDDEN_REFERENCE'],
+    ['web/ui/private.ts', "import '../../renderer/preview/index';"],
     ['web/ui/deep.ts', "import '@engine/private';", 'FORBIDDEN_REFERENCE'],
   ];
   write('src/engine/private.ts', 'export {};');
@@ -483,6 +490,28 @@ test('舊資料入口只能轉匯本領域的目錄入口，不能預載遊戲�
   const invalid = checkProject(root).diagnostics.filter(d => d.code === 'MODULE_IMPORT');
   assert.ok(invalid.some(d => d.from === other));
   assert.ok(invalid.some(d => d.from === renderer));
+});
+
+test('Renderer 只公開正式場景與輕量預覽。預覽的相依鏈不可載入 Three.js', () => {
+  const root = path.resolve(import.meta.dirname, '..');
+  const { config } = ts.readConfigFile(path.join(root, 'tsconfig.json'), ts.sys.readFile);
+  const aliases = Object.entries(config.compilerOptions.paths).filter(([key]) => key.startsWith('@renderer'));
+  assert.deepEqual(Object.fromEntries(aliases), {
+    '@renderer': ['./src/renderer/index.ts'],
+    '@renderer/preview': ['./src/renderer/preview/index.ts'],
+  });
+  const { options } = ts.parseJsonConfigFileContent(config, ts.sys, root);
+  const files = new Set([path.join(root, 'src/renderer/preview/index.ts')]);
+  // Set 迭代時也會走訪新加入的檔案，避免透過共用函式間接引入三維場景。
+  for (const file of files) {
+    for (const { kind, specifier } of extractModuleSpecifiers(fs.readFileSync(file, 'utf8'), file)) {
+      if (kind === 'type-import' || kind === 'type-export') continue;
+      assert.doesNotMatch(specifier, /^three(?:\/|$)/, file);
+      const target = ts.resolveModuleName(specifier, file, options, ts.sys).resolvedModule;
+      assert.ok(target, file + ' ' + specifier);
+      if (!target.isExternalLibraryImport) files.add(target.resolvedFileName);
+    }
+  }
 });
 
 test('專案只設定遊戲根入口、畫面型別和八個領域的精確別名', () => {
@@ -682,7 +711,6 @@ test('戰鬥公式只允許指定的舊入口轉匯，拒絕深層路徑與未�
     'src/widgets/battle-arena/model/progression/passive-upgrade.ts',
     'src/widgets/battle-arena/model/battle-stat-breakdown.ts',
     'src/widgets/character-panel/model/combat-stats.ts',
-    'src/pages/training-ground/model/practice-config.ts',
   ];
   for (const file of entries) write(file, "export * from '@game/stages';");
   assert.deepEqual(checkProject(root).diagnostics, []);
@@ -789,10 +817,13 @@ test('具名的純字串列舉須從常數推導型別，欄位選取與物件�
   assert.deepEqual(aliases, []);
 });
 
-test('首頁語系與偏好設定不會透過儲存入口預載塔樓及戰鬥資料', () => {
+test('首頁語系、偏好設定與紙娃娃不預載塔樓、戰鬥及物品目錄', () => {
   const root = path.resolve(import.meta.dirname, '..');
   const { files, edges } = collectSourceGraph(root);
-  const entries = ['src/web/adapters/locale/index.ts', 'src/web/adapters/storage/index.ts'];
+  const entries = [
+    'src/web/adapters/locale/index.ts', 'src/web/adapters/storage/index.ts',
+    'src/web/adapters/assets/manifest-loader.ts', 'src/web/adapters/assets/paperdoll-composer.ts',
+  ];
   for (const entry of entries) assert.ok(files.includes(entry), entry);
   const reachable = new Set(entries);
   for (const file of reachable) {
@@ -802,7 +833,53 @@ test('首頁語系與偏好設定不會透過儲存入口預載塔樓及戰鬥�
     }
   }
   for (const file of ['src/web/adapters/storage/tower/index.ts', 'src/game/stages/index.ts',
-    'src/game/skills/index.ts', 'src/game/equipment/index.ts']) {
+    'src/game/skills/index.ts', 'src/game/equipment/index.ts', 'src/game/items/index.ts']) {
     assert.ok(!reachable.has(file), file);
   }
+});
+
+test('七份資料表的武器欄位與精煉權重鍵均拒絕未登記的類型', () => {
+  const root = path.resolve(import.meta.dirname, '..');
+  const load = createStaticModuleLoader(root);
+  const cases = [
+    ['equipment', 'equipment', ['catalog', 'EQUIPMENT_CATALOG', '1104', 'wtype']],
+    ['cosmetics', 'cosmetic-catalog', ['catalog', 'COSMETIC_DEFINITIONS', 0, 'wtype']],
+    ['items', 'rarity', ['catalog', 'TWO_HANDED_WEAPON_TYPES', 0]],
+    ['items', 'rarity', ['catalog', 'PIERCE_ELIGIBLE_WEAPON_TYPES', 0]],
+    ['equipment', 'refine', ['catalog', 'MAGIC_WEAPON_TYPES', 0]],
+    ['equipment', 'refine', ['catalog', 'WEAPON_TYPE_POWER_WEIGHTS', 'unknown_weapon']],
+    ['skills', 'skill-specs', ['active', 'holy_smite', 'weapons', 0]],
+    ['talents', 'talents', ['nodes', 'swordsman.0.sword_mastery', 'weapons', 0]],
+    ['talents', 'talents', ['nodes', 'swordsman.1.auto_berserk', 'gearStatWeapons', 0]],
+    ['talents', 'talent-effects', ['details', 'thief.1.dagger', 'gearStat', 'weapons', 0]],
+  ];
+  for (const [folder, name, keys] of cases) {
+    const schema = load(`src/game/${folder}/${name}.schema.ts`).default;
+    const data = structuredClone(load(`src/game/${folder}/data/${name}.data.json`));
+    const parent = keys.slice(0, -1).reduce((value, key) => value[key], data);
+    const key = keys.at(-1);
+    // 權重表驗證的是物件鍵，需使用合法數值才能排除因數值錯誤而拒絕的情況。
+    parent[key] = key === 'unknown_weapon' ? 0.5 : 'unknown_weapon';
+    const result = schema.safeParse(data);
+    assert.equal(result.success, false, name);
+    const [issue] = result.error.issues;
+    if (key === 'unknown_weapon') {
+      assert.equal(issue.code, 'unrecognized_keys');
+      assert.deepEqual(issue.keys, [key]);
+      assert.deepEqual(issue.path, keys.slice(0, -1));
+    } else {
+      assert.deepEqual(issue.path, keys);
+    }
+  }
+});
+
+test('禁止韓文識別碼回到資料鍵、遊戲規則與跳脫字串，保留舊格式測試', (context) => {
+  const { root, write, source } = setupFixture(context);
+  const rule = 'src/game/items/sample.ts';
+  const spec = 'src/game/items/sample.spec.ts';
+  write(source, { weights: { 검: 0.35 } });
+  write(rule, "// 검\nconst types = { 검: 'sword', bow: '\\uD65C' };");
+  write(spec, "const old = '검';");
+  const { diagnostics } = checkDataLocalization(root, [source, rule, spec]);
+  assert.deepEqual(diagnostics.map(({ from, line }) => [from, line]), [[source, 1], [rule, 2], [rule, 2]]);
 });

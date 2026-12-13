@@ -1,3 +1,4 @@
+import type { WeaponType } from '../items/item-identifiers';
 import { FOCUS_WEIGHT_MULTIPLIER } from '../achievements/achievement.constants';
 import { RUN_LEVEL_CARD_CHOICES } from '../combat/combat.constants';
 import { RARITIES } from '../items';
@@ -23,7 +24,7 @@ export interface LevelPickerRollContext {
   readonly skillPoolRules?: boolean;
   readonly maxSkills: number;
   readonly learnedTalentSkills: readonly string[];
-  readonly weaponType?: string;
+  readonly weaponType?: WeaponType;
   readonly hasShield: boolean;
   readonly slots: readonly string[];
   readonly activeSkills: readonly RuntimeSkillSlot[];

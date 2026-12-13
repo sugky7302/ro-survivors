@@ -1,3 +1,4 @@
+import { PaperdollAnimationClock, paperdollDirection } from './paperdoll-animation';
 import * as THREE from 'three';
 import { monsterFlashUniform } from '../effects/hit-feedback/battle-hit-sparks';
 import type { BattleHitFeedback, MonsterImpactPose } from '../effects/battle-hit-feedback';
@@ -26,8 +27,8 @@ export function bindBattleMonsterVisuals(services: BattleRenderServices,
   layers: ReturnType<typeof bindStagePresentation>
     & ReturnType<typeof bindMonsterGroundAura>) {
   const {
-    getMonster, MonsterTier, PaperdollAnimationClock, loadSpriteAsset, paperdollDirection,
-    resolveManifestSpritePath, BattlePhase, MONSTER_ATTACK_ANIMATION_MS, MONSTER_HURT_ANIMATION_MS,
+    getMonster, MonsterTier, loadSpriteAsset, resolveManifestSpritePath, BattlePhase,
+    MONSTER_ATTACK_ANIMATION_MS, MONSTER_HURT_ANIMATION_MS,
   } = services;
   const {
     stageArt,

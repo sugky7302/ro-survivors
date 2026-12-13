@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { WeaponType } from '@entities/item';
+import { WEAPON_TYPE_LABELS } from './wiki-equipment-labels';
 
 import {
   WIKI_DATA_SNAPSHOT,
@@ -17,6 +19,18 @@ describe('widgets/wiki 目錄、搜尋與計算機純規則', () => {
     expect(WIKI_DATA_SNAPSHOT.equipmentList).toHaveLength(306);
     expect(WIKI_DATA_SNAPSHOT.cardList).toHaveLength(119);
     expect(WIKI_DATA_SNAPSHOT.stages).toHaveLength(12);
+  });
+
+  it('依既有圖鑑順序列出 19 類武器並沿用原本的翻譯鍵', () => {
+    expect(Object.keys(WEAPON_TYPE_LABELS)).toEqual([
+      WeaponType.Dagger, WeaponType.Sword, WeaponType.TwoHandSword, WeaponType.Katar,
+      WeaponType.Spear, WeaponType.TwoHandSpear, WeaponType.Axe, WeaponType.TwoHandAxe,
+      WeaponType.Mace, WeaponType.Knuckle, WeaponType.Staff, WeaponType.Book, WeaponType.Bow,
+      WeaponType.Instrument, WeaponType.Whip, WeaponType.Pistol, WeaponType.Rifle, WeaponType.Shotgun,
+      WeaponType.Shuriken,
+    ]);
+    expect(WEAPON_TYPE_LABELS[WeaponType.Staff]).toBe('wiki.weaponType.rods');
+    expect(WEAPON_TYPE_LABELS[WeaponType.Shuriken]).toBe('wiki.weaponType.huuma');
   });
 
   it('支援全形正規化與多關鍵字交集搜尋', () => {

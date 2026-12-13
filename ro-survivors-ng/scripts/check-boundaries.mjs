@@ -38,10 +38,10 @@ const WEB_IMPORTS = new Map([
 ]);
 // 共用元件只讀取已指定的 Angular 服務。單局、輸入與音效一律由頁面組裝。
 const UI_SERVICES = new Map([
-    ['locale', ['auto-backup', 'battle-hud', 'battle-stat-window', 'chat-log', 'controls',
+    ['locale', ['arena-panels', 'training-tools', 'auto-backup', 'battle-hud', 'battle-stat-window', 'chat-log', 'controls',
         'dps-meter', 'drop-reveal', 'inspect-gear', 'item', 'level-up-picker', 'options',
         'pause-summary', 'run-item', 'run-progress', 'settings', 'skill']],
-    ['assets', ['controls', 'inspect-gear', 'run-item', 'skill']],
+    ['assets', ['arena-panels', 'controls', 'inspect-gear', 'run-item', 'skill']],
     ['player-settings', ['battle-hud', 'battle-stat-window', 'chat-log', 'dps-meter', 'options', 'pause-summary', 'settings']],
     ['auto-backup', ['auto-backup', 'chat-log']],
     ['chat-log', ['chat-log']],
@@ -65,9 +65,33 @@ function isUiService(from, to, edge) {
 
 // 每次搬移時只登記舊入口與新入口的精確路徑對。最後一個使用端切換後移除。
 const LEGACY_BRIDGES = new Map([
-    ['src/pages/training-ground/model/practice-config.ts', ['src/game/stages/index.ts']],
+    ['src/widgets/special-dungeons/model/special-dungeons.rules.ts', ['src/game/stages/index.ts']],
+    ['src/features/character-create/model/creation.ts', ['src/game/characters/index.ts']],
+    ['src/features/save-transfer/model/transfer-save.ts', ['src/web/adapters/save-transfer/index.ts']],
+    ['src/features/save-transfer/model/forge-transfer.ts', ['src/game/inventory/index.ts']],
+    ['src/features/save-transfer/model/preview.rules.ts', ['src/game/inventory/index.ts']],
+    ['src/widgets/festival/model/rewards.ts', ['src/game/stages/index.ts']],
+    ['src/pages/plaza/model/click-move.ts', ['src/game/stages/index.ts']],
+    ['src/pages/plaza/model/armory.rules.ts', ['src/game/inventory/index.ts']],
+    ['src/pages/plaza/model/story-skip.rules.ts', ['src/game/stages/index.ts']],
+    ['src/pages/plaza/model/town-engine.ts', ['src/game/stages/index.ts', 'src/renderer/index.ts']],
+    ['src/pages/plaza/model/plaza-labels.ts', ['src/renderer/index.ts']],
+    ['src/pages/plaza/model/plaza-camera.ts', ['src/renderer/index.ts']],
+    ['src/pages/plaza/lib/plaza-scene.ts', ['src/web/adapters/plaza/index.ts']],
+    ['src/pages/plaza/model/south-gate.ts', ['src/game/stages/index.ts']],
+    ['src/pages/plaza/model/plaza-pet-patrol.ts', ['src/game/stages/index.ts']],
+    ['src/pages/plaza/model/npc-registry.ts', ['src/game/stages/index.ts']],
+    ['src/widgets/stage-select/model/stage-select.rules.ts', ['src/game/stages/index.ts']],
+    ['src/widgets/jeweler/model/jeweler.rules.ts', ['src/game/equipment/index.ts']],
+    ['src/widgets/character-panel/model/character-panel.rules.ts', ['src/game/equipment/index.ts']],
+    ['src/widgets/character-panel/model/gear-socket.rules.ts', ['src/game/equipment/index.ts']],
+    ['src/widgets/blacksmith/model/blacksmith-upgrade.rules.ts', ['src/game/equipment/index.ts']],
+    ['src/widgets/blacksmith/model/blacksmith.rules.ts', ['src/game/equipment/index.ts']],
+    ['src/features/loadout-presets/model/preset.rules.ts', ['src/game/equipment/index.ts']],
+    ['src/features/loadout-presets/model/preset.types.ts', ['src/game/equipment/index.ts']],
+    ['src/features/npc-shop/model/shop.ts', ['src/game/inventory/index.ts']],
+    ['src/pages/training-ground/index.ts', ['src/web/pages/training-ground/index.ts']],
     ['src/features/run-progress/model/game.ts', ['src/game/stages/index.ts']],
-    ['src/features/training-tools/model/training-tools.ts', ['src/game/stages/index.ts']],
     ['src/features/settle-run/index.ts', ['src/game/stages/index.ts']],
     ['src/widgets/battle-arena/lib/renderer.ts', ['src/renderer/index.ts']],
     ['src/shared/lib/assets/sprite.types.ts', ['src/renderer/index.ts']],
@@ -176,12 +200,16 @@ function forbiddenReference(from, specifier) {
     if (specifier.startsWith('@game/') && specifier !== '@game/presentation') {
         return !GAME_DOMAIN_ENTRIES.has(specifier);
     }
+    if (/^(?:@types\/three|three)(\/|$)/.test(specifier)) {
+        // 尚未搬移的場景測試直接驗證 Three.js 物件。正式程式一律由 Renderer 持有。
+        const legacySpec = !from.module && from.file.endsWith('.spec.ts');
+        return from.layer !== 'renderer' && !legacySpec;
+    }
     if (!from.module) return false;
     if (isBuiltin(specifier) && !/\.(spec|test)\.[cm]?tsx?$/.test(from.file)) return true;
     if (/^@(app|pages|widgets|features|entities|shared)(\/|$)/.test(specifier)) return true;
     if (/^@angular\//.test(specifier)) return from.layer !== 'web';
-    if (/^(?:@types\/three|three)(\/|$)/.test(specifier)) return from.layer !== 'renderer';
-    if (/^@(engine|renderer)\//.test(specifier)) return true;
+    if (/^@(engine|renderer)\//.test(specifier)) return specifier !== '@renderer/preview';
     return false;
 }
 
@@ -222,6 +250,10 @@ function moduleViolation(from, to, edge) {
         return 'Renderer 只能引用遊戲的唯讀畫面契約。';
     }
     if (domainEntry) return;
+    if (edge.specifier === '@renderer/preview') {
+        if (to.file !== 'src/renderer/preview/index.ts') return '預覽入口必須指向 src/renderer/preview/index.ts。';
+        return;
+    }
     if (presentation && edge.kind !== 'type-import') return '畫面契約僅供型別引用。';
     const alias = presentation ? '@game/presentation' : '@' + to.layer;
     if ((!presentation && to.file !== `src/${to.layer}/index.ts`) || (edge.specifier && edge.specifier !== alias)) {

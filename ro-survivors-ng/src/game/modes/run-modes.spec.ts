@@ -12,7 +12,9 @@ import { TowerPlayback } from './endless-tower/playback';
 import { TowerRecorder } from './endless-tower/recording';
 import type { LocalTowerReplay } from './endless-tower/tower.types';
 import { resolveExpeditionStart, startExpedition } from './expedition/start';
-import { clonePracticeConfig } from './training/practice-config';
+import { DEFAULT_DUMMY_SETUP } from './training/training-tools';
+import { practiceCommand, practiceIntent } from './training/practice-controls';
+import { clonePracticeConfig, practiceBattleConfig } from './training/practice-config';
 
 const character = createCharacter({
   name: 'Hero', job: 'swordsman', slot: 0, look: DEFAULT_CHARACTER_LOOK, stats: initialStats(),
@@ -157,6 +159,57 @@ describe('塔樓錄製與播放', () => {
 });
 
 describe('訓練與重播隔離', () => {
+  const practice = practiceBattleConfig(clonePracticeConfig(character, stash, parsePetCollection({}), {}, true));
+  const idle = { moveX: 0, moveY: 0 };
+
+  it('拒絕訓練局載入正式存檔、重播或改用其他關卡', () => {
+    const formal = startExpedition(config, options).simulator;
+    expect(() => startExpedition(practice, options, formal.toSnapshot())).toThrow();
+    expect(() => startExpedition(practice, { ...options, replay: recording })).toThrow();
+    expect(() => startExpedition({ ...practice, stageId: 'endless' }, options)).toThrow();
+    expect(practiceCommand(formal, { kind: 'lv', amount: 50 })).toBe('training.status.unavailable');
+    expect(formal.getState().player.level).toBe(1);
+  });
+
+  it('擊殺只留下實戰傷害，下一步在同一位置重生，不產生波次與獎勵', () => {
+    const { simulator, state } = startExpedition(practice, options);
+    const first = simulator.step(16, idle).monsters[0]!;
+    expect(first.defId).toBe('poring');
+    practiceCommand(simulator, { kind: 'kill' });
+    const next = simulator.step(16, idle);
+    expect(next.monsters).toHaveLength(1);
+    expect(next.monsters[0]).toMatchObject({ x: first.x, y: first.y });
+    expect(next.monsters[0]!.id).not.toBe(first.id);
+    practiceCommand(simulator, { kind: 'time', amount: 3600 });
+    for (let i = 0; i < 120; i++) simulator.step(16, idle);
+    const after = simulator.getState();
+    expect(after.damageLog.some(row => row.totalDamage > 0)).toBe(true);
+    expect(after.wave).toMatchObject({ kills: 0, nextBossId: null });
+    expect(after.monsters).toHaveLength(1);
+    expect(after.player.exp).toBe(0);
+    expect(after.player.hp).toBe(state.player.hp);
+    expect(after.loot).toEqual(state.loot);
+    expect(after.pickups).toHaveLength(0);
+    expect(after.phase).toBe('running');
+  });
+
+  it('只在有效模擬步替換訓練靶。暫停、清除與下一場訓練彼此隔離', () => {
+    const { simulator } = startExpedition(practice, options);
+    simulator.step(16, idle);
+    simulator.setPaused(true);
+    const setup = { ...DEFAULT_DUMMY_SETUP, hp: 1234 };
+    expect(practiceIntent(simulator, { type: 'replaceDummies', count: 20, setup })).toBe('training.status.queued');
+    expect(simulator.step(16, idle).monsters).toHaveLength(1);
+    simulator.setPaused(false);
+    const targets = simulator.step(16, idle).monsters;
+    expect(targets).toHaveLength(20);
+    expect(targets.every(target => target.maxHp === setup.hp)).toBe(true);
+    expect(practiceIntent(simulator, { type: 'updateDummies', setup: { ...setup, defense: 2 } })).toBe('training.status.targets');
+    practiceIntent(simulator, { type: 'clearDummies' });
+    expect(simulator.step(16, idle).monsters).toHaveLength(0);
+    expect(startExpedition(practice, options).simulator.step(16, idle).monsters).toHaveLength(1);
+  });
+
   it('只複製訓練角色已穿戴的裝備，變更複本不影響正式角色', () => {
     const inventory = ['worn', 'stored'].map(uid => ({ uid, itemId: 1104, cards: [null] }));
     const source = { ...character, equipped: { weapon: 'worn' } };

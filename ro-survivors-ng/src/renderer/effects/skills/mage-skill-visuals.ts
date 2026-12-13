@@ -1,3 +1,4 @@
+import { paperdollDirection } from '../../sprites/paperdoll-animation';
 import * as THREE from 'three';
 import { COMBAT_ATLAS, COMBAT_CAST_SPARKS, COMBAT_PARTICLES, COMBAT_STR, COMBAT_WAVES } from './combat-skill-art';
 import type {
@@ -13,8 +14,8 @@ import type { BattleRenderServices } from '../../scene/battle-render-services';
 /** 綁定技能特效的畫面依賴。各場景分別建立及釋放實例。 */
 export function bindMageSkillVisuals(services: BattleRenderServices) {
   const {
-    loadSpriteAsset, paperdollDirection, resolveManifestFxTextureUrl, resolveManifestSpritePath,
-    sampleStrAnimation, sharedStrLoader, strAnimationDuration, ELEMENT_BOLT_FLIGHT_MS, LIGHTNING_STR_START_MS,
+    loadSpriteAsset, resolveManifestFxTextureUrl, resolveManifestSpritePath, sampleStrAnimation,
+    sharedStrLoader, strAnimationDuration, ELEMENT_BOLT_FLIGHT_MS, LIGHTNING_STR_START_MS,
     SOUL_STRIKE_FLIGHT_MS,
   } = services;
 

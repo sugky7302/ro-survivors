@@ -1212,9 +1212,9 @@
       "basicExp": 0.5,
       "noRepeat": false,
       "weapons": [
-        "클럽",
-        "너클",
-        "책"
+        "mace",
+        "knuckle",
+        "book"
       ],
       "aspects": [
         "dmg",

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { GearInstance } from '@game/inventory';
 import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@game/characters';
-import type { AssetManifest } from '@web/adapters/assets';
+import { WeaponType } from '@game/items';
+import { resolveEquipmentSpritePaths, type AssetManifest } from '@web/adapters/assets';
 import { buildPaperdollLook, characterBodyKey, previewPose } from './paperdoll-appearance';
 import { isStylistLookAllowed, stylistDyes } from './stylist';
 
@@ -75,6 +76,18 @@ describe('紙娃娃與造型', () => {
     ).toBeUndefined();
     expect(buildPaperdollLook(manifest, equipped, gear, { head_low: 0 }).headLow).toBeUndefined();
     expect(equipped.equipped.head_low).toBe('mouth');
+  });
+
+  it('同類外觀可取代武器。缺圖時使用同類素材，雙手劍不能借用單手劍外觀', () => {
+    const equipped = { ...character, look: { ...character.look, gender: 'm' as const }, equipped: { weapon: 'weapon' } };
+    const gear = [{ uid: 'weapon', itemId: 1105, cards: [] }];
+    const look = buildPaperdollLook(manifest, equipped, gear, {});
+    expect(look.weaponTypes).toMatchObject({ 1104: WeaponType.Sword, 1105: WeaponType.Sword });
+    expect(resolveEquipmentSpritePaths(manifest, look).weapon).toBe('sword');
+    expect(buildPaperdollLook(manifest, equipped, gear, { weapon: 1104 }).weapon).toBe(1104);
+    const twoHand = buildPaperdollLook(manifest, equipped, [{ ...gear[0], itemId: 1117 }], { weapon: 1104 });
+    expect(twoHand.weapon).toBe(1117);
+    expect(resolveEquipmentSpritePaths(manifest, twoHand).weapon).toBeUndefined();
   });
 
   it('可以預覽已鎖定染料，只在既有染色、成就或第 50 層時允許保存', () => {

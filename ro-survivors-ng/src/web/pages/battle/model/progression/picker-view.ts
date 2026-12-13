@@ -7,13 +7,13 @@ import { activeAchievementPerks } from '@game/inventory';
 import { getJob } from '@game/jobs';
 import { getSkill, PASSIVE_SKILL_SPECS } from '@game/skills';
 import type { Translator } from '@web/adapters/locale';
-import { buildRunItemHudView } from '../hud/run-item-hud';
+import { buildRunItemHudView } from '@web/ui/arena-panels';
 import { buildChestSlots } from './chest-slots.rules';
 import { buildPickerSkillSlots, pickerProgressLevel, resolvePickerCardIcon } from './picker-view.rules';
 import type { PickerChoiceView, PickerView } from '@web/ui/level-up-picker';
 import { pickerSkillEffects } from './picker-effect-rows';
-import { buildSkillTooltipDetails, basicAttackIcon } from '../hud/skill-tooltip';
-import type { BattleViewContext } from '../battle-view-context';
+import { buildSkillTooltipDetails, basicAttackIcon } from '@web/ui/arena-panels';
+import type { BattleViewContext } from '@web/ui/arena-panels';
 
 /** 組出與正式選卡相近的暖身 view，觸發卡片縮放版面、光暈遮罩與技能圖示載入。 */
 export function buildWarmupPickerView(context: BattleViewContext): PickerView | null {

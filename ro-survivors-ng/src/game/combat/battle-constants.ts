@@ -4,6 +4,7 @@
  * 每個常數旁皆標註來源識別名稱以利查驗。
  */
 
+import { WeaponType } from '../items/item-identifiers';
 import {
   MONSTER_ELEMENTS,
   elementMultiplier,
@@ -223,26 +224,26 @@ export const UPGRADE_ASPECT_SPECS: Readonly<Record<keyof BattleSkillModDelta, Up
 
 // 武器類型對應基礎普攻技能表（soul_linker `oK`）
 
-export const WEAPON_TYPE_TO_BASIC_SKILL: Readonly<Record<string, string>> = {
-  활: 'atk_bow',
-  권총: 'atk_gun',
-  라이플: 'atk_gun',
-  샷건: 'atk_gun',
-  수리검: 'atk_shuriken',
-  롯드: 'atk_rod',
-  검: 'atk_sword',
-  양손검: 'atk_twohand',
-  창: 'atk_spear',
-  양손창: 'atk_lance',
-  양손도끼: 'atk_axe2',
-  단검: 'atk_dagger',
-  클럽: 'atk_blunt',
-  도끼: 'atk_axe',
-  카타르: 'atk_katar',
-  너클: 'atk_knuckle',
-  책: 'atk_book',
-  악기: 'atk_instrument',
-  채찍: 'atk_whip',
+export const WEAPON_TYPE_TO_BASIC_SKILL: Readonly<Partial<Record<WeaponType, string>>> = {
+  [WeaponType.Bow]: 'atk_bow',
+  [WeaponType.Pistol]: 'atk_gun',
+  [WeaponType.Rifle]: 'atk_gun',
+  [WeaponType.Shotgun]: 'atk_gun',
+  [WeaponType.Shuriken]: 'atk_shuriken',
+  [WeaponType.Staff]: 'atk_rod',
+  [WeaponType.Sword]: 'atk_sword',
+  [WeaponType.TwoHandSword]: 'atk_twohand',
+  [WeaponType.Spear]: 'atk_spear',
+  [WeaponType.TwoHandSpear]: 'atk_lance',
+  [WeaponType.TwoHandAxe]: 'atk_axe2',
+  [WeaponType.Dagger]: 'atk_dagger',
+  [WeaponType.Mace]: 'atk_blunt',
+  [WeaponType.Axe]: 'atk_axe',
+  [WeaponType.Katar]: 'atk_katar',
+  [WeaponType.Knuckle]: 'atk_knuckle',
+  [WeaponType.Book]: 'atk_book',
+  [WeaponType.Instrument]: 'atk_instrument',
+  [WeaponType.Whip]: 'atk_whip',
 };
 
 // 對 Boss 技能傷害修正係數表（soul_linker `MQ / CQ`）
@@ -445,8 +446,8 @@ export function comboDamageMultiplier(comboCount: number): number {
   return Math.min(COMBO_MAX_DMG_MULT, 1 + Math.floor(comboCount / COMBO_KILLS_PER_TIER) * COMBO_DMG_BONUS_PER_TIER);
 }
 
-/** 依武器類型字串解析普攻技能 ID（soul_linker `SQ`） */
-export function resolveBasicSkillId(weaponType?: string): string {
+/** 依武器類型取得普攻技能。空手或未設定技能時沿用徒手攻擊。 */
+export function resolveBasicSkillId(weaponType?: WeaponType): string {
   if (!weaponType) return 'atk_fist';
   return WEAPON_TYPE_TO_BASIC_SKILL[weaponType] ?? 'atk_fist';
 }

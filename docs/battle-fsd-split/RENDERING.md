@@ -2,6 +2,16 @@
 
 以下為 `ea693a5b` 的重現步驟。歷史畫面僅供定位，尚未以本版重拍。程式路徑以 `ro-survivors-ng/` 為根目錄。
 
+## T42 據點與角色預覽
+
+| 資源 | 持有者與回收方式 |
+| --- | --- |
+| 地形、燈光、NPC、鏡頭 | [PlazaViewport](../../ro-survivors-ng/src/renderer/scene/plaza/plaza-viewport.ts) 接受場景尺寸與素材來源。原始錨點與鏡頭偏移分開保存。離場先卸下精靈、地形與燈光，再關閉世界。重複釋放不會重複刪除資源。 |
+| 角色與寵物 | [PlazaActors](../../ro-survivors-ng/src/renderer/scene/plaza/plaza-actors.ts) 按部位重用圖層。換裝釋放舊圖層。更換或卸下寵物時才重設巡邏並回收該寵物的貼圖。圖像仍由素材快取持有。 |
+| 非同步素材 | [PlazaLookRequests](../../ro-survivors-ng/src/web/adapters/plaza/plaza-look-requests.ts) 合併相同請求。僅最新請求可套用。必要素材載入失敗可重試。離場後不再套用 NPC 或外觀。 |
+| WebGL context | [PlazaScene](../../ro-survivors-ng/src/web/adapters/plaza/index.ts) 對即將移除的據點畫布要求釋放 context。同畫布重用時，`PlazaViewport.dispose()` 預設保留 context。 |
+| 2D 預覽 | [預覽入口](../../ro-survivors-ng/src/renderer/preview/index.ts) 借用畫布及解碼圖像。Web 持有動畫排程與畫布，離開時停止排程。測試在 [plaza-smoke.mjs](../../ro-survivors-ng/qa/plaza-smoke.mjs) 固定減少動態效果，並檢查返回選角後的畫布。 |
+
 ## T34 圖層與資源
 
 [搬移清單](T34.md)列出實際檔案。下方 T02 章節保留盤點當時的路徑和行號。

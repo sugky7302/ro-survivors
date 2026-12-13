@@ -1,3 +1,4 @@
+import { WeaponType } from '../items/item-identifiers';
 import { describe, expect, it } from 'vitest';
 import { EQUIPMENT_SLOTS, RARITIES, RELIC_ITEM_IDS } from '../items';
 import {
@@ -48,7 +49,7 @@ describe('裝備規則', () => {
 
   it('正確判定單手與雙手武器', () => {
     const sword = getEquipmentById(1104); // 單手劍
-    const twoHand = Object.values(EQUIPMENT_CATALOG).find((d) => d.wtype === '양손검');
+    const twoHand = Object.values(EQUIPMENT_CATALOG).find((d) => d.wtype === WeaponType.TwoHandSword);
     expect(isTwoHandedWeapon(sword)).toBe(false);
     expect(isTwoHandedWeapon(twoHand)).toBe(true);
   });
@@ -222,7 +223,7 @@ describe('裝備分數（GearScore）規則', () => {
     const magicGs = scoreItemIntrinsic(swordInst, 'mage');
     expect(meleeGs).toBeGreaterThan(magicGs);
 
-    const twoHandDef = Object.values(EQUIPMENT_CATALOG).find((d) => d.wtype === '양손검');
+    const twoHandDef = Object.values(EQUIPMENT_CATALOG).find((d) => d.wtype === WeaponType.TwoHandSword);
     expect(twoHandDef).toBeDefined();
     const twoHandInst = {
       uid: 'th-1',

@@ -12,7 +12,7 @@ import type { RunSnapshotV1 } from '@game';
 import { CARD_MELEE_BASIC_TARGET_CAP, CARD_PROJECTILE_CAP, CARD_PULSE_CAP, CARD_TARGET_CAP } from '@game/skills';
 import { GameAudio, bgmUrl } from '@web/adapters/audio';
 import { resolveBattleBgmTrack, stageBgmId } from '@web/adapters/audio/battle';
-import { buildRunItemHudView } from './hud/run-item-hud';
+import { buildRunItemHudView } from '@web/ui/arena-panels';
 
 const CENTER = 1200;
 const IDLE = { moveX: 0, moveY: 0 };

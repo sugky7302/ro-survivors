@@ -86,16 +86,18 @@ it('多步暴擊在下一次繪製只播放一次。畫面插值不改動通知�
 
 it('靜音或停用繪圖時，事件、亂數游標、快照與結算相同', () => {
   /** 每三步交付一次，保存事件順序和模擬器的結算資料。 */
-  function run(muted: boolean, draw: boolean) {
+  function run(muted: boolean, draw: boolean | 'toggle') {
     const { simulator, session, hooks, battleSfx, scene } = mount();
     if (!draw) session.scene = null;
     battleSfx.muted = muted;
     simulator.spawnTestMonster({ defId: 'poring', x: session.state.player.x + 40, y: session.state.player.y, hp: 5000 });
     for (let i = 0; i < 300; i++) {
+      // 在同一場戰鬥中卸下再掛回場景，包含一次跨越畫面切換的事件批次。
+      if (draw === 'toggle') session.scene = i >= 74 && i < 224 ? null : scene;
       session.advanceFixedStep();
       if (i % 3 === 2) session.render({ ...tick, fixedSteps: 3 });
     }
-    expect(scene.render).toHaveBeenCalledTimes(draw ? 100 : 0);
+    expect(scene.render).toHaveBeenCalledTimes(draw === 'toggle' ? 50 : draw ? 100 : 0);
     expect(hooks.onPaint).toHaveBeenCalledTimes(100);
     const events = hooks.onPresentationEvents.mock.calls.flatMap(([, batch]) => batch as BattleEvent[]);
     expect(events.some(event => event.type === 'damage')).toBe(true);
@@ -107,6 +109,7 @@ it('靜音或停用繪圖時，事件、亂數游標、快照與結算相同', (
   expect(run(true, true)).toEqual(reference);
   expect(run(false, false)).toEqual(reference);
   expect(run(true, false)).toEqual(reference);
+  expect(run(false, 'toggle')).toEqual(reference);
 });
 
 it('舊版 30 Hz 重播每兩步更新一次，跳轉不補播歷史事件也不發送正式通知', () => {

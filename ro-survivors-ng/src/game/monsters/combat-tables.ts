@@ -6,6 +6,7 @@
  * 2. 武器體型修正表（`WEAPON_SIZE_TABLE` / `sizeMultiplier`）：
  *    來源：天野幻境 roidv.com `/size`（2026-12-07 核對，見 docs/content-expansion/PLAN.md 第 5 節）。
  */
+import { WeaponType } from '../items/item-identifiers';
 import type { ElementLevel, MonsterElement, MonsterSize } from './monster-attributes';
 
 /** 按防守方屬性等級一至四依序記錄倍率。 */
@@ -155,24 +156,24 @@ export function elementMultiplier(
 /** 武器體型分類（對應 docs/content-expansion/PLAN.md 第 5 節全 19 類）。 */
 export const WEAPON_SIZE_CATEGORIES = [
   'unarmed',
-  'dagger',
-  'sword',
-  'two_hand_sword',
-  'spear',
-  'two_hand_spear',
-  'axe',
-  'two_hand_axe',
-  'staff',
-  'two_hand_staff',
-  'katar',
-  'mace',
-  'bow',
-  'book',
-  'knuckle',
-  'instrument',
-  'whip',
+  WeaponType.Dagger,
+  WeaponType.Sword,
+  WeaponType.TwoHandSword,
+  WeaponType.Spear,
+  WeaponType.TwoHandSpear,
+  WeaponType.Axe,
+  WeaponType.TwoHandAxe,
+  WeaponType.Staff,
+  WeaponType.TwoHandStaff,
+  WeaponType.Katar,
+  WeaponType.Mace,
+  WeaponType.Bow,
+  WeaponType.Book,
+  WeaponType.Knuckle,
+  WeaponType.Instrument,
+  WeaponType.Whip,
   'gun',
-  'shuriken',
+  WeaponType.Shuriken,
 ] as const;
 
 /** 表示武器在體型修正表中的查詢分類。 */
@@ -181,65 +182,49 @@ export type WeaponSizeCategory = (typeof WEAPON_SIZE_CATEGORIES)[number];
 /** 武器體型修正表（來源：roidv `/size`，2026-12-07 核對）。 */
 export const WEAPON_SIZE_TABLE: Readonly<Record<WeaponSizeCategory, Readonly<Record<MonsterSize, number>>>> = {
   unarmed: { small: 1, medium: 1, large: 1 },
-  dagger: { small: 1, medium: 0.75, large: 0.5 },
-  sword: { small: 0.75, medium: 1, large: 0.75 },
-  two_hand_sword: { small: 0.75, medium: 0.75, large: 1 },
-  spear: { small: 0.75, medium: 0.75, large: 1 },
-  two_hand_spear: { small: 0.75, medium: 0.75, large: 1 },
-  axe: { small: 0.5, medium: 0.75, large: 1 },
-  two_hand_axe: { small: 0.5, medium: 0.75, large: 1 },
-  staff: { small: 1, medium: 1, large: 1 },
-  two_hand_staff: { small: 1, medium: 1, large: 1 },
-  katar: { small: 0.75, medium: 1, large: 0.75 },
-  mace: { small: 0.75, medium: 1, large: 1 },
-  bow: { small: 1, medium: 1, large: 0.75 },
-  book: { small: 1, medium: 1, large: 0.5 },
-  knuckle: { small: 1, medium: 1, large: 0.75 },
-  instrument: { small: 0.75, medium: 1, large: 0.75 },
-  whip: { small: 0.75, medium: 1, large: 0.75 },
+  [WeaponType.Dagger]: { small: 1, medium: 0.75, large: 0.5 },
+  [WeaponType.Sword]: { small: 0.75, medium: 1, large: 0.75 },
+  [WeaponType.TwoHandSword]: { small: 0.75, medium: 0.75, large: 1 },
+  [WeaponType.Spear]: { small: 0.75, medium: 0.75, large: 1 },
+  [WeaponType.TwoHandSpear]: { small: 0.75, medium: 0.75, large: 1 },
+  [WeaponType.Axe]: { small: 0.5, medium: 0.75, large: 1 },
+  [WeaponType.TwoHandAxe]: { small: 0.5, medium: 0.75, large: 1 },
+  [WeaponType.Staff]: { small: 1, medium: 1, large: 1 },
+  [WeaponType.TwoHandStaff]: { small: 1, medium: 1, large: 1 },
+  [WeaponType.Katar]: { small: 0.75, medium: 1, large: 0.75 },
+  [WeaponType.Mace]: { small: 0.75, medium: 1, large: 1 },
+  [WeaponType.Bow]: { small: 1, medium: 1, large: 0.75 },
+  [WeaponType.Book]: { small: 1, medium: 1, large: 0.5 },
+  [WeaponType.Knuckle]: { small: 1, medium: 1, large: 0.75 },
+  [WeaponType.Instrument]: { small: 0.75, medium: 1, large: 0.75 },
+  [WeaponType.Whip]: { small: 0.75, medium: 1, large: 0.75 },
   gun: { small: 1, medium: 1, large: 1 },
-  shuriken: { small: 0.75, medium: 0.75, large: 1 },
+  [WeaponType.Shuriken]: { small: 0.75, medium: 0.75, large: 1 },
 };
 
-/** 將原作裝備資料的韓文 `wtype`（見 `equipment.data.json`）對應至體型修正分類。 */
-export const WEAPON_WTYPE_TO_SIZE_CATEGORY: Readonly<Record<string, WeaponSizeCategory>> = {
+/** 保留物品的武器種類。只有體型表將三種槍械合併為同一欄。 */
+function sizeCategory(type: WeaponType): WeaponSizeCategory {
+  if (type === WeaponType.Pistol || type === WeaponType.Rifle || type === WeaponType.Shotgun) return 'gun';
+  return type;
+}
+
+/** 供圖鑑及戰鬥查詢武器所屬的體型欄位。空字串代表空手。 */
+export const WEAPON_WTYPE_TO_SIZE_CATEGORY: Readonly<Record<WeaponType | '', WeaponSizeCategory>> = {
   '': 'unarmed',
-  단검: 'dagger',
-  검: 'sword',
-  양손검: 'two_hand_sword',
-  창: 'spear',
-  양손창: 'two_hand_spear',
-  도끼: 'axe',
-  양손도끼: 'two_hand_axe',
-  롯드: 'staff',
-  양손지팡이: 'two_hand_staff',
-  카타르: 'katar',
-  클럽: 'mace',
-  활: 'bow',
-  책: 'book',
-  너클: 'knuckle',
-  악기: 'instrument',
-  채찍: 'whip',
-  권총: 'gun',
-  라이플: 'gun',
-  샷건: 'gun',
-  수리검: 'shuriken',
+  ...Object.fromEntries(Object.values(WeaponType).map((type) => [type, sizeCategory(type)])) as Record<WeaponType, WeaponSizeCategory>,
 };
 
-/** 解析武器類型字串（接受英文標準分類鍵或原作韓文 `wtype`，空值回退 `unarmed`）。 */
-export function resolveWeaponSizeCategory(
-  weaponType: WeaponSizeCategory | string | null | undefined,
-): WeaponSizeCategory {
+/** 接受物品類型或體型表的分類鍵。缺值或未知鍵一律使用空手倍率。 */
+export function resolveWeaponSizeCategory(weaponType: string | null | undefined): WeaponSizeCategory {
   if (!weaponType) return 'unarmed';
-  if (Object.hasOwn(WEAPON_SIZE_TABLE, weaponType)) {
-    return weaponType as WeaponSizeCategory;
-  }
-  return WEAPON_WTYPE_TO_SIZE_CATEGORY[weaponType] ?? 'unarmed';
+  if (Object.hasOwn(WEAPON_SIZE_TABLE, weaponType)) return weaponType as WeaponSizeCategory;
+  return Object.hasOwn(WEAPON_WTYPE_TO_SIZE_CATEGORY, weaponType)
+    ? WEAPON_WTYPE_TO_SIZE_CATEGORY[weaponType as WeaponType] : 'unarmed';
 }
 
 /** 查詢武器對目標體型的傷害修正倍率（0.5 / 0.75 / 1.0）。 */
 export function sizeMultiplier(
-  weaponType: WeaponSizeCategory | string | null | undefined,
+  weaponType: string | null | undefined,
   size: MonsterSize,
 ): number {
   const category = resolveWeaponSizeCategory(weaponType);

@@ -56,6 +56,8 @@ export interface BattleTestMonsterSpec {
 
 /** 設定單局的角色與規則。劇情局在開局或還原時須提供該局專用的控制器。 */
 export interface BattleInitConfig {
+  /** 僅用於訓練複本。固定目標取代波次，停用擊殺結算與通關。 */
+  readonly training?: true;
   /** 舊重播和舊快照直接指定 false。 */
   readonly overflowRules?: boolean;
   /** 供續玩指定 S2 技能池。缺少時由新局的關卡與擴充設定決定。 */

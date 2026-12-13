@@ -56,3 +56,7 @@ export { BattlePickupBeam } from './effects/pickups/battle-pickup-beam';
 export type { BattleSceneDamageNumberOptions } from './scene/battle-scene-damage-numbers';
 export { castingProgress } from './effects/skills/battle-cast-bars';
 export type { StagePresentation, StageView, StageViewHost } from './stages/stage-view';
+export * from './camera/plaza-camera';
+export * from './camera/plaza-labels';
+export { PlazaViewport, type PlazaNpcView, type ProjectedPlazaLabels } from './scene/plaza/plaza-viewport';
+export type { PlazaAppearance, PlazaPlayerPose } from './scene/plaza/plaza-actors';

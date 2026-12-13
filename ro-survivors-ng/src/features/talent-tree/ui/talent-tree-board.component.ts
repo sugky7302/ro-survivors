@@ -3,6 +3,7 @@
  * 視覺結構與 SVG 折線箭頭對齊原作 talents.html / talents-C3qgea03.js。
  */
 
+import { WeaponType } from '@entities/item';
 import type { JobId } from '@entities/job';
 import {
   ChangeDetectionStrategy,
@@ -90,26 +91,27 @@ interface HoveredTooltipState {
 }
 
 /** 天賦武器條件使用的武器類型翻譯 key。 */
-const WEAPON_LABEL_KEYS: Readonly<Record<string, string>> = {
-  단검: 'talent.weapon.dagger',
-  검: 'talent.weapon.sword',
-  양손검: 'talent.weapon.twoHandSword',
-  창: 'talent.weapon.spear',
-  양손창: 'talent.weapon.twoHandSpear',
-  도끼: 'talent.weapon.axe',
-  양손도끼: 'talent.weapon.twoHandAxe',
-  클럽: 'talent.weapon.mace',
-  롯드: 'talent.weapon.staff',
-  책: 'talent.weapon.book',
-  활: 'talent.weapon.bow',
-  카타르: 'talent.weapon.katar',
-  너클: 'talent.weapon.knuckle',
-  악기: 'talent.weapon.instrument',
-  채찍: 'talent.weapon.whip',
-  권총: 'talent.weapon.pistol',
-  라이플: 'talent.weapon.rifle',
-  샷건: 'talent.weapon.shotgun',
-  수리검: 'talent.weapon.gatling',
+const WEAPON_LABEL_KEYS: Readonly<Record<WeaponType, string>> = {
+  [WeaponType.Dagger]: 'talent.weapon.dagger',
+  [WeaponType.Sword]: 'talent.weapon.sword',
+  [WeaponType.TwoHandSword]: 'talent.weapon.twoHandSword',
+  [WeaponType.Spear]: 'talent.weapon.spear',
+  [WeaponType.TwoHandSpear]: 'talent.weapon.twoHandSpear',
+  [WeaponType.Axe]: 'talent.weapon.axe',
+  [WeaponType.TwoHandAxe]: 'talent.weapon.twoHandAxe',
+  [WeaponType.Mace]: 'talent.weapon.mace',
+  [WeaponType.Staff]: 'talent.weapon.staff',
+  [WeaponType.TwoHandStaff]: 'talent.weapon.staff',
+  [WeaponType.Book]: 'talent.weapon.book',
+  [WeaponType.Bow]: 'talent.weapon.bow',
+  [WeaponType.Katar]: 'talent.weapon.katar',
+  [WeaponType.Knuckle]: 'talent.weapon.knuckle',
+  [WeaponType.Instrument]: 'talent.weapon.instrument',
+  [WeaponType.Whip]: 'talent.weapon.whip',
+  [WeaponType.Pistol]: 'talent.weapon.pistol',
+  [WeaponType.Rifle]: 'talent.weapon.rifle',
+  [WeaponType.Shotgun]: 'talent.weapon.shotgun',
+  [WeaponType.Shuriken]: 'talent.weapon.gatling',
 };
 
 @Component({
@@ -584,7 +586,7 @@ export class TalentTreeBoardComponent {
   /** 點擊操作模式：加點或減點 */
   readonly mode = input<TalentBoardMode>('add');
   /** 角色當前穿戴武器類型（供提示警告用） */
-  readonly equippedWeaponType = input<string | null>(null);
+  readonly equippedWeaponType = input<WeaponType | null>(null);
   /** 角色是否裝備盾牌（null 表示模擬器模式不檢查） */
   readonly hasShield = input<boolean | null>(null);
   /** 是否顯示浮動提示框 */
@@ -731,13 +733,14 @@ export class TalentTreeBoardComponent {
   }
 
   /** 列出天賦適用的武器類型。 */
-  formatWeapons(weapons: readonly string[]): string {
+  formatWeapons(weapons: readonly WeaponType[]): string {
     const sep = this.i18n.translate('talent.tree.weaponSeparator');
     return weapons
-      .map((w) => WEAPON_LABEL_KEYS[w] ? this.i18n.t(WEAPON_LABEL_KEYS[w]) : w)
+      .map((w) => this.i18n.t(WEAPON_LABEL_KEYS[w]))
       .join(sep);
   }
 
+  /** 模擬配點或未限定武器時，省略不符裝備的提示。 */
   weaponRequirementMet(node: TalentNodeDefinition): boolean {
     const cur = this.equippedWeaponType();
     if (cur === null || !node.weapons?.length) return true;

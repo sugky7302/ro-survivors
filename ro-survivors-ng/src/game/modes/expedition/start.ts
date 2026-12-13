@@ -48,6 +48,9 @@ export function startExpedition(
   config: BattleInitConfig, options: Omit<ExpeditionOptions, 'rules'>, snapshot?: RunSnapshotV1,
 ) {
   const { replay } = options;
+  if (config.training && (snapshot || replay || options.story || config.isStory || config.stageId !== 'prontera')) {
+    throw new Error('訓練場只接受全新的普隆德拉單局。');
+  }
   const rules = arenaVersionRules(replay, snapshot);
   const { base, initial } = expeditionConfigs(config, { ...options, rules });
   const simulator = createBattleSimulator();

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { JobId } from '../jobs/job.constants';
-import { GearSlotKind } from '../items/item-identifiers';
+import { GearSlotKind, WeaponType } from '../items/item-identifiers';
 
 const label = z.string().regex(/^[a-z][a-zA-Z0-9]*(?:\.[a-zA-Z0-9]+)+$/);
 const itemKey = z.string().regex(/^[1-9][0-9]*$/);
@@ -17,7 +17,7 @@ const equipment = z.strictObject({
   slot: z.enum(GearSlotKind), cardSlots: z.number().int().nonnegative(),
   bonuses: z.array(bonus).readonly(), base: base.optional(),
   starter: z.boolean().optional(), rare: z.boolean().optional(), relic: z.boolean().optional(),
-  jobs: z.array(z.enum(JobId)).readonly().optional(), wtype: id.optional(),
+  jobs: z.array(z.enum(JobId)).readonly().optional(), wtype: z.enum(WeaponType).optional(),
   covers: z.array(z.enum(GearSlotKind)).readonly().optional(),
 }).readonly();
 const implicit = z.strictObject({ key: id, stat: id, baseValue: z.number() }).readonly();

@@ -55,24 +55,24 @@
       }
     ],
     "TWO_HANDED_WEAPON_TYPES": [
-      "양손검",
-      "양손창",
-      "양손도끼",
-      "활",
-      "권총",
-      "라이플",
-      "샷건",
-      "수리검",
-      "카타르"
+      "two_hand_sword",
+      "two_hand_spear",
+      "two_hand_axe",
+      "bow",
+      "pistol",
+      "rifle",
+      "shotgun",
+      "shuriken",
+      "katar"
     ],
     "PIERCE_ELIGIBLE_WEAPON_TYPES": [
-      "활",
-      "권총",
-      "라이플",
-      "샷건",
-      "수리검",
-      "롯드",
-      "악기"
+      "bow",
+      "pistol",
+      "rifle",
+      "shotgun",
+      "shuriken",
+      "staff",
+      "instrument"
     ],
     "RARITIES": [
       {

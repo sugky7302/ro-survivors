@@ -1,3 +1,4 @@
+import type { WeaponType } from '../items/item-identifiers';
 import type { CharacterLook } from './character.types';
 import type { BattlePlayerStats } from './stats/stats.types';
 import type { ExpandedStatusId } from '../combat/status-effects/status-effect.constants';
@@ -51,7 +52,7 @@ export interface BattlePlayerState {
   readonly wornCosmetics: WornCosmetics;
   readonly petId?: string;
   readonly weaponItemId?: number;
-  readonly weaponType?: string;
+  readonly weaponType?: WeaponType;
   readonly shieldItemId?: number;
   readonly x: number;
   readonly y: number;

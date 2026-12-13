@@ -10,3 +10,4 @@ export type { CosmeticDefinition } from './cosmetic-catalog.schema';
 export type { CosmeticAppearance, CosmeticCollection, CosmeticSlot, WornCosmetics } from './cosmetics.types';
 export { parseCosmeticCollection } from './cosmetic-collection.rules';
 export type { PersonalCosmeticSelection } from './personal-selection.types';
+export { type StylistDye, stylistDyeOptions, validateStylistLook } from './selection/stylist.rules';

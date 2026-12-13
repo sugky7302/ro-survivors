@@ -1,3 +1,4 @@
+import type { WeaponType } from './item-identifiers';
 import data from './data/rarity.data.json';
 import type { z } from 'zod';
 import type schema from './rarity.schema';
@@ -9,8 +10,8 @@ type Catalog = z.infer<typeof schema>['catalog'];
 const catalog = data.catalog as unknown as Catalog;
 
 export const EQUIPMENT_SLOTS = catalog.EQUIPMENT_SLOTS;
-export const TWO_HANDED_WEAPON_TYPES: ReadonlySet<string> = new Set(catalog.TWO_HANDED_WEAPON_TYPES);
-export const PIERCE_ELIGIBLE_WEAPON_TYPES: ReadonlySet<string> = new Set(catalog.PIERCE_ELIGIBLE_WEAPON_TYPES);
+export const TWO_HANDED_WEAPON_TYPES: ReadonlySet<WeaponType> = new Set(catalog.TWO_HANDED_WEAPON_TYPES);
+export const PIERCE_ELIGIBLE_WEAPON_TYPES: ReadonlySet<WeaponType> = new Set(catalog.PIERCE_ELIGIBLE_WEAPON_TYPES);
 export const RARITIES: readonly RarityDefinition[] = catalog.RARITIES;
 export const WEAPON_CARD_SLOTS_BY_RARITY = catalog.WEAPON_CARD_SLOTS_BY_RARITY;
 export const ARMOR_CARD_SLOTS_BY_RARITY = catalog.ARMOR_CARD_SLOTS_BY_RARITY;

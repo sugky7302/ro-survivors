@@ -28,7 +28,6 @@ const metrics = [
 
 /** 使用專案既有的 Node 入口載入正式模擬與效果清冊。 */
 export async function loadBattleRules() {
-  await import('@angular/compiler');
   const load = createStaticModuleLoader(root);
   return {
     ...load('src/game/inventory/index.ts'),

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mergeUpgradeHistory } from './progression/upgrade-text';
+import { mergeUpgradeHistory } from '@web/ui/arena-panels';
 
 describe('mergeUpgradeHistory', () => {
   it('同一種加成加總成一筆，依第一次出現的順序排列', () => {

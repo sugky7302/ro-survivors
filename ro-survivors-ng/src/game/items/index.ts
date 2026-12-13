@@ -3,7 +3,7 @@ export {
 } from './rarity.schema';
 export {
   EquipmentSlotId, GearSlotKind, LegacyAffixStat, PrimaryAffixStat, RarityIndex, SecondaryAffixStat,
-  SKILL_LEVEL_AFFIX, SlotAffixStat, isHeadGearSlot,
+  SKILL_LEVEL_AFFIX, SlotAffixStat, WeaponType, isHeadGearSlot,
 } from './item-identifiers';
 export { type ItemTier } from './item-tier.types';
 export {

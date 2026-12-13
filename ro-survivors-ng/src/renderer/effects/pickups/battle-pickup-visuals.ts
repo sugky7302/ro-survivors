@@ -1,3 +1,5 @@
+import { spriteFrame } from '../../sprites/sprite-frame';
+import { paperdollAnimationFrame } from '../../sprites/paperdoll-animation';
 import * as THREE from 'three';
 import { BattlePickupBeam } from './battle-pickup-beam';
 import { BattleCosmeticPhysics, nearbyDropSource } from './battle-cosmetic-physics';
@@ -6,16 +8,13 @@ import { createSpriteAtlasTexture, SpriteBillboard, type SpriteFrameRect } from 
 import type { AssetManifest } from '../../resources/manifest.types';
 import type { SpriteAsset } from '../../resources/sprite.types';
 import type { BattleRenderServices } from '../../scene/battle-render-services';
-import type { bindBattleSpriteFrame } from '../../sprites/battle-sprite-frame';
 
 /** 綁定拾取物的畫面依賴。各場景分別建立及釋放實例。 */
-export function bindBattlePickupVisuals(services: BattleRenderServices,
-  layers: ReturnType<typeof bindBattleSpriteFrame>) {
+export function bindBattlePickupVisuals(services: BattleRenderServices) {
   const {
-    getRarityByIndex, JEWEL_COLOR_META, loadSpriteAsset, paperdollAnimationFrame, resolveManifestIconUrl,
+    getRarityByIndex, JEWEL_COLOR_META, loadSpriteAsset, resolveManifestIconUrl,
     resolveManifestItemIconUrl, resolveManifestSpritePath, BattlePickupKind, gemIconForValue,
   } = services;
-  const { battleSpriteFrame } = layers;
 
   /** 掉落物網格和各自的呈現時間，不影響拾取或物理。 */
   type PickupVisual = {
@@ -189,7 +188,7 @@ export function bindBattlePickupVisuals(services: BattleRenderServices,
       if (!coin || !atlas) return;
       const tick = paperdollAnimationFrame(atlas.asset.data, 'a0', 0, reducedMotion ? 0 : now - coin.startMs);
       if (tick === coin.frame) return;
-      const frame = battleSpriteFrame(atlas.asset, 'a0', 0, tick);
+      const frame = spriteFrame(atlas.asset, 'a0', 0, tick);
       if (!frame) return;
       billboard.setTexture(atlas.asset.image, atlas.texture);
       billboard.setFrame({ ...frame, originX: frame.w / 2, originY: frame.h * 0.8 });
@@ -225,7 +224,7 @@ export function bindBattlePickupVisuals(services: BattleRenderServices,
       const chest = async () => {
         if (!chestPath) return;
         const asset = await loadSpriteAsset(chestPath);
-        const frame = battleSpriteFrame(asset, 'a0', 0, 0);
+        const frame = spriteFrame(asset, 'a0', 0, 0);
         if (frame && !this.disposed) this.pickupTextures.set('chest_wood', { image: asset.image, frame });
       };
       await Promise.allSettled([...icons, chest()]);

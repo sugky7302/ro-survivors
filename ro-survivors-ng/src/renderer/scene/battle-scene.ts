@@ -1,3 +1,4 @@
+import { spriteFrame } from '../sprites/sprite-frame';
 import * as THREE from 'three';
 import type {
   BattleTranslator as Translator, BattleDisplaySettings as PlayerPreferences, BattleRenderServices,
@@ -33,7 +34,6 @@ import type { bindBattlePlayerVisuals } from '../sprites/battle-player-visuals';
 import type { bindBattleMonsterVisuals } from '../sprites/battle-monster-visuals';
 import type { bindBattleCastVisuals } from '../effects/skills/battle-cast-visuals';
 import type { bindBattlePickupVisuals } from '../effects/pickups/battle-pickup-visuals';
-import type { bindBattleSpriteFrame } from '../sprites/battle-sprite-frame';
 import type { bindFestivalVisuals } from '../stages/festival/festival-visuals';
 import type { bindMageSkillVisuals } from '../effects/skills/mage-skill-visuals';
 import type { bindMapTorchVisuals } from '../stages/pyramid/map-torch-visuals';
@@ -47,7 +47,6 @@ export function bindBattleScene(services: BattleRenderServices,
     & ReturnType<typeof bindBattleCastVisuals>
     & ReturnType<typeof bindBattleBossVisuals>
     & ReturnType<typeof bindBattlePickupVisuals>
-    & ReturnType<typeof bindBattleSpriteFrame>
     & ReturnType<typeof bindFestivalVisuals>
     & ReturnType<typeof bindMageSkillVisuals>
     & ReturnType<typeof bindMapTorchVisuals>
@@ -63,7 +62,6 @@ export function bindBattleScene(services: BattleRenderServices,
     BattleCastVisuals,
     BattleBossVisuals, bossAreaGeometry, placeBossArea, showAboveTerrain,
     BattlePickupVisuals,
-    battleSpriteFrame,
     festivalAreaVisuals, festivalProjectileColor, rotateFestivalProjectile,
     MageSkillVisuals,
     MapTorchVisuals,
@@ -656,7 +654,7 @@ export function bindBattleScene(services: BattleRenderServices,
         const { x, y, radius, ageMs, fallProgress, remainingMs } = machine;
         const ground = this.terrain.heightAt(x, y);
         const asset = this.vendingAsset;
-        const frame = asset && battleSpriteFrame(asset, 'idle', 0, 0);
+        const frame = asset && spriteFrame(asset, 'idle', 0, 0);
         view.ring.visible = fallProgress >= 1;
         view.ring.position.set(x, ground + 2, y);
         view.ring.scale.setScalar(radius);

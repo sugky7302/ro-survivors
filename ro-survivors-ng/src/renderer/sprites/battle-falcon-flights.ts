@@ -1,3 +1,5 @@
+import { getSpriteFrameEntry } from './paperdoll-layers';
+import { paperdollDirection } from './paperdoll-animation';
 import type { BattleEvent, BattleState, FalconFlightEvent } from '@game/presentation';
 import { paperdollFrameRect, placePaperdollBillboard } from './paperdoll-billboard';
 import { SpriteBillboard } from './sprite-billboard';
@@ -8,7 +10,7 @@ import type { BattleRenderServices } from '../scene/battle-render-services';
 
 /** 綁定獵鷹的畫面依賴。各場景分別建立及釋放實例。 */
 export function bindBattleFalconFlights(services: BattleRenderServices) {
-  const { getSpriteFrameEntry, paperdollDirection, FALCON_RETURN_MS } = services;
+  const { FALCON_RETURN_MS } = services;
 
   const SHOULDER_LIFT = 82;
 

@@ -48,7 +48,7 @@ describe('新版部位詞綴與傳說額外詞綴', () => {
     const basic = item.slot === 'weapon' || item.slot === 'acc';
     if (head) allowed.delete('flee');
     if (basic) allowed.add(BASIC_ATTACK_SKILL_ID);
-    if (item.slot === 'weapon' && !PIERCE_ELIGIBLE_WEAPON_TYPES.has(item.wtype ?? '')) allowed.delete('pierce');
+    if (item.slot === 'weapon' && (item.wtype === undefined || !PIERCE_ELIGIBLE_WEAPON_TYPES.has(item.wtype))) allowed.delete('pierce');
     /** 以固定種子產生可重現的階級分布樣本。 */
     const rng = slotRng(id);
     const violations: string[] = [];
@@ -90,7 +90,7 @@ describe('一般裝備依部位產生詞綴', () => {
     expect(slot.third.map(({ weight }) => weight)).toEqual(third);
     expect(slot.fourth.map(({ weight }) => weight)).toEqual(fourth);
     const item = Object.values(EQUIPMENT_CATALOG).find((entry) => entry.slot === kind &&
-      (kind !== 'weapon' || PIERCE_ELIGIBLE_WEAPON_TYPES.has(entry.wtype ?? '')))!;
+      (kind !== 'weapon' || (entry.wtype !== undefined && PIERCE_ELIGIBLE_WEAPON_TYPES.has(entry.wtype))))!;
     const fixed = new Set(getGearStatEffects({ itemId: item.id, affixPoolRules: 1 }).map(({ stat }) => stat));
     const thirdPool = slot.third.filter(({ stat }) => !fixed.has(getAffixStatEffects([{ stat, value: 1 }])[0]!.stat));
     const weight = thirdPool.reduce((sum, entry) => sum + entry.weight, 0);

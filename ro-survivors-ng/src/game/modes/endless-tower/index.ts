@@ -51,3 +51,4 @@ export {
   totalReplayTicks,
   type TowerDemoSpeed,
 } from './replay.rules';
+export { towerSkillSelection, toggleTowerSkill } from './skill-selection';

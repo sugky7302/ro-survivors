@@ -10,7 +10,7 @@ import { EXPANDED_RUN_ITEM_LIST, EXPANDED_RUN_ITEM_SPECS } from '@game/items';
 import { decodeRunSnapshot, encodeRunSnapshot } from '@game';
 import type { AssetManifest } from '@web/adapters/assets';
 import { createMulberry32 } from '@engine';
-import { buildRunItemHudView } from './hud/run-item-hud';
+import { buildRunItemHudView } from '@web/ui/arena-panels';
 
 const IDLE_INPUT: BattleInput = { moveX: 0, moveY: 0 };
 const RIGHT_INPUT: BattleInput = { moveX: 1, moveY: 0 };

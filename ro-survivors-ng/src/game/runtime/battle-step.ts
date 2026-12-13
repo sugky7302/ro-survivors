@@ -23,7 +23,7 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattleStep = Pick<BattleSimulationContext,
-  | 'addMonster' | 'addOrRefreshBuff' | 'applyBleedHeal' | 'applyPlayerExpandedStatus' | 'applyRawDamageToMonster'
+  | 'training' | 'monstersById' | 'addMonster' | 'addOrRefreshBuff' | 'applyBleedHeal' | 'applyPlayerExpandedStatus' | 'applyRawDamageToMonster'
   | 'atomHost' | 'attackAnimMs' | 'bankedChestCosts' | 'bankedLevels' | 'battlePet' | 'bossAttacks'
   | 'buffs' | 'buildSkillHost' | 'buildTalentHookHost' | 'canCollectMeat' | 'castAnimMs' | 'castElement'
   | 'castPetSignature' | 'checkVictoryCondition' | 'coldBoltIceHitEmitted' | 'collectPickup'
@@ -67,6 +67,7 @@ export function step(this: BattleStep, dtMs: number, input: BattleInput): Battle
 
   // 2. 推進場內計時與排程動作
   this.coldBoltIceHitEmitted = false;
+  this.training?.tick(this);
   this.elapsedMs += clampedDtMs;
   const elapsedSec = this.elapsedMs / 1000;
   this.invulnMs = Math.max(0, this.invulnMs - clampedDtMs);
@@ -130,7 +131,7 @@ export function step(this: BattleStep, dtMs: number, input: BattleInput): Battle
   const encounter = stageRegistry.resolve(this.waveState.script.stageId)?.encounter;
   if (this.endless) {
     this.tickEndless(clampedDtMs, clampedDtSec);
-  } else {
+  } else if (!this.training) {
     tickWaveSpawner(this.waveState, {
       elapsedSec,
       dtSec: clampedDtSec,
@@ -232,7 +233,7 @@ export function step(this: BattleStep, dtMs: number, input: BattleInput): Battle
     if (flee.shouldFlee) this.killMonster(monster);
   }
 
-  updateMonstersMovementAndAttacks(this.monsters, {
+  if (!this.training) updateMonstersMovementAndAttacks(this.monsters, {
     dtSec: clampedDtSec,
     dtMs: clampedDtMs,
     playerX: this.playerX,
@@ -341,7 +342,7 @@ export function step(this: BattleStep, dtMs: number, input: BattleInput): Battle
   });
 
   // 10b. 卵孵化、自爆引信
-  this.updateMonsterBehaviors();
+  if (!this.training) this.updateMonsterBehaviors();
 
   // 11. 推進投射物與碰撞判定
   this.updateProjectiles(clampedDtSec, clampedDtMs, firstNewProjectileId);
@@ -379,7 +380,7 @@ export function step(this: BattleStep, dtMs: number, input: BattleInput): Battle
   this.pickups = this.pickups.filter((p) => !p.dead);
 
   // 15. 檢查勝利條件（排程頭目全數登場且場上無存活頭目 → 進入 15 秒拾取寬限 → victory）
-  this.checkVictoryCondition(clampedDtMs);
+  if (!this.training) this.checkVictoryCondition(clampedDtMs);
   this.resolveAutomaticPicker();
 
   return this.getState();

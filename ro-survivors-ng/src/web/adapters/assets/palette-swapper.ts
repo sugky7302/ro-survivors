@@ -4,7 +4,7 @@
  * 參考 my-ro-survivors/src/shared/lib/sprite-assets/load-sprite.ts。
  */
 import { DEFAULT_ASSET_BASE, resolveAssetUrl } from './asset-url';
-import { renderPersonalSprite, type PersonalSpriteSource } from './personal-sprite';
+import { renderPersonalSprite, type PersonalSpriteSource } from '@renderer/preview';
 import type { SpriteAsset, SpriteData } from '@renderer';
 export type { SpriteActionData, SpriteAsset, SpriteData, SpriteFrameEntry } from '@renderer';
 
@@ -133,7 +133,7 @@ export class SpriteAssetLoader {
     const pending = this.loadRawSource(normalizedPath, base)
       .then((raw): SpriteAsset => {
         const asset: SpriteAsset = 'personal' in raw
-          ? renderPersonalSprite(raw.image, raw.indexed, raw.personal, paletteRow)
+          ? renderPersonalSprite(raw.image, raw.indexed, raw.personal, paletteRow, () => document.createElement('canvas'))
           : {
             image: raw.palette ? renderPaletteCanvas(raw.image, raw.palette, paletteRow) : raw.image,
             data: raw.data,

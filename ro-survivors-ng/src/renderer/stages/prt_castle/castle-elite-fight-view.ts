@@ -1,3 +1,4 @@
+import { composePaperdollLayers } from '../../sprites/paperdoll-layers';
 import * as THREE from 'three';
 import type { EliteRole, StoryActorPose, StoryFrame, BattleEvent, CharacterLook } from '@game/presentation';
 import type { StageView } from '../stage-view';
@@ -11,7 +12,7 @@ import type { BattleRenderServices } from '../../scene/battle-render-services';
 /** 綁定城堡演出的畫面依賴。各場景分別建立及釋放實例。 */
 export function bindCastleEliteFightView(services: BattleRenderServices) {
   const {
-    getMonster, composePaperdollLayers, loadSpriteAsset, resolveManifestSpritePath, sampleStrAnimation,
+    getMonster, loadSpriteAsset, resolveManifestSpritePath, sampleStrAnimation,
     selectEquipmentAttackAction, sharedStrLoader, strAnimationDuration,
   } = services;
 

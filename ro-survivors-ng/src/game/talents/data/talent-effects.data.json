@@ -73,7 +73,7 @@
     "swordsman.1.auto_berserk": {
       "gearStat": {
         "weapons": [
-          "양손검"
+          "two_hand_sword"
         ],
         "statByRank": [
           {
@@ -658,8 +658,8 @@
     "thief.1.dagger": {
       "gearStat": {
         "weapons": [
-          "단검",
-          "카타르"
+          "dagger",
+          "katar"
         ],
         "statByRank": [
           {

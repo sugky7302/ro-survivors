@@ -19,3 +19,6 @@ export { convertLegacyAccountZeny, type LegacyZenyNotice } from './account-stash
 export * from '../pets';
 export * from '../cosmetics';
 export * from '../achievements';
+export * from '../shop';
+// 帳號匯入需要角色、裝備、倉庫及塔樓紀錄。啟動時的存檔編解碼不載入這些目錄。
+export * from '../saves/transfer';

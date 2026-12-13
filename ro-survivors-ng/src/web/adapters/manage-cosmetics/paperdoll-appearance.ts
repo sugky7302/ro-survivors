@@ -3,9 +3,9 @@ import type { GearInstance } from '@game/inventory';
 import type { CharacterV1 } from '@game/characters';
 import { applyCosmeticAppearance, type CosmeticSlot, type WornCosmetics } from '@game/inventory';
 import { getEquipmentById } from '@game/equipment';
-import { GearSlotKind } from '@game/items';
+import { GearSlotKind, type WeaponType } from '@game/items';
 import { resolveEquipmentPartPath, type AssetManifest } from '@web/adapters/assets';
-import { type PaperdollEquipmentAssets, type PaperdollEquipmentLook } from '@renderer';
+import type { PaperdollEquipmentLook } from '@renderer';
 
 /**
  * 回傳紙娃娃身體素材鍵。騎士與十字軍點出第 0 列坐騎天賦後改用大嘴鳥身體，
@@ -65,10 +65,10 @@ export function buildPaperdollLook(
     worn,
     hasSprite,
   );
-  const weaponTypes = Object.fromEntries(
+  const weaponTypes: Record<string, WeaponType> = Object.fromEntries(
     Object.keys(manifest.equipment.weapons[bodyKey]?.[gender] ?? {}).flatMap((id) => {
       const wtype = getEquipmentById(Number(id))?.wtype;
-      return wtype ? [[id, wtype]] : [];
+      return wtype ? [[id, wtype] as const] : [];
     }),
   );
   for (const id of [appearance.weapon, appearance.offhand]) {
@@ -81,10 +81,4 @@ export function buildPaperdollLook(
   };
 }
 
-// 來源：build/main-B5fPZH1M.js 的 U3()。武器與盾牌的 idle 影格為透明。
-/** 依裝備推導預覽時的角色姿勢。 */
-export function previewPose(
-  equipment?: Pick<PaperdollEquipmentAssets, 'weapon' | 'shield'>,
-): 'ready' | 'walk' {
-  return equipment?.weapon || equipment?.shield ? 'ready' : 'walk';
-}
+export { previewPose } from '@renderer/preview';

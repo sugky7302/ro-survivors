@@ -8,8 +8,13 @@
     "apply": "Aplicar"
   },
   "status": {
-    "pendingArena": "Arena pendente de integração",
-    "pendingIntent": "Solicitação recebida. As ações estarão disponíveis quando a arena for conectada.",
+    "pendingArena": "Carregando o campo de treinamento…",
+    "applied": "Aplicado a esta sessão.",
+    "queued": "Os alvos serão atualizados no próximo passo da simulação.",
+    "unavailable": "Esta ação ainda não está disponível no treinamento.",
+    "targets": "Os alvos fixos usam as regras de combate do Poring. Altere apenas a quantidade e o HP. Mantenha os outros valores padrão.",
+    "pause": "Pausar",
+    "resume": "Continuar",
     "ephemeral": "Os dados de treinamento são descartados ao sair."
   },
   "dummy": {

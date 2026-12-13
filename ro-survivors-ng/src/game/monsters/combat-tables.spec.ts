@@ -1,3 +1,4 @@
+import { WeaponType } from '../items/item-identifiers';
 import { describe, expect, it } from 'vitest';
 import {
   ELEMENT_LEVELS,
@@ -13,6 +14,7 @@ import {
   WEAPON_SIZE_TABLE,
   WEAPON_WTYPE_TO_SIZE_CATEGORY,
   elementMultiplier,
+  resolveWeaponSizeCategory,
   sizeMultiplier,
   type WeaponSizeCategory,
 } from './combat-tables';
@@ -115,36 +117,41 @@ describe('武器體型修正表與 sizeMultiplier（對齊 docs/content-expansio
     }
   });
 
-  it('支援原作 equipment.data.ts 的全部韓文 wtype 與空手回退', () => {
+  it('逐項核對武器的體型修正與空手回退', () => {
     const cases: readonly [string | null | undefined, MonsterSize, number][] = [
       [null, 'large', 1],
       [undefined, 'small', 1],
       ['', 'medium', 1],
-      ['단검', 'large', 0.5],
-      ['검', 'medium', 1],
-      ['양손검', 'large', 1],
-      ['창', 'small', 0.75],
-      ['양손창', 'large', 1],
-      ['도끼', 'small', 0.5],
-      ['양손도끼', 'large', 1],
-      ['롯드', 'large', 1],
-      ['카타르', 'medium', 1],
-      ['클럽', 'large', 1],
-      ['활', 'large', 0.75],
-      ['책', 'large', 0.5],
-      ['너클', 'large', 0.75],
-      ['악기', 'small', 0.75],
-      ['채찍', 'medium', 1],
-      ['권총', 'large', 1],
-      ['라이플', 'small', 1],
-      ['샷건', 'medium', 1],
-      ['수리검', 'large', 1],
+      [WeaponType.Dagger, 'large', 0.5],
+      [WeaponType.Sword, 'medium', 1],
+      [WeaponType.TwoHandSword, 'large', 1],
+      [WeaponType.Spear, 'small', 0.75],
+      [WeaponType.TwoHandSpear, 'large', 1],
+      [WeaponType.Axe, 'small', 0.5],
+      [WeaponType.TwoHandAxe, 'large', 1],
+      [WeaponType.Staff, 'large', 1],
+      [WeaponType.TwoHandStaff, 'large', 1],
+      [WeaponType.Katar, 'medium', 1],
+      [WeaponType.Mace, 'large', 1],
+      [WeaponType.Bow, 'large', 0.75],
+      [WeaponType.Book, 'large', 0.5],
+      [WeaponType.Knuckle, 'large', 0.75],
+      [WeaponType.Instrument, 'small', 0.75],
+      [WeaponType.Whip, 'medium', 1],
+      [WeaponType.Pistol, 'large', 1],
+      [WeaponType.Rifle, 'small', 1],
+      [WeaponType.Shotgun, 'medium', 1],
+      [WeaponType.Shuriken, 'large', 1],
     ];
     for (const [wtype, size, mult] of cases) {
       expect(sizeMultiplier(wtype, size), `${String(wtype)} vs ${size}`).toBe(mult);
     }
-    // 確保所有體型鍵均合法且對應表非空
     expect(MONSTER_SIZES).toEqual(['small', 'medium', 'large']);
-    expect(Object.keys(WEAPON_WTYPE_TO_SIZE_CATEGORY).length).toBeGreaterThanOrEqual(20);
+    expect(Object.keys(WEAPON_WTYPE_TO_SIZE_CATEGORY).sort()).toEqual(['', ...Object.values(WeaponType)].sort());
+    for (const type of Object.values(WeaponType)) {
+      const gun = type === WeaponType.Pistol || type === WeaponType.Rifle || type === WeaponType.Shotgun;
+      expect(resolveWeaponSizeCategory(type)).toBe(gun ? 'gun' : type);
+    }
+    expect(resolveWeaponSizeCategory('constructor')).toBe('unarmed');
   });
 });

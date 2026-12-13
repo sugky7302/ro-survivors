@@ -1,6 +1,7 @@
-import {
-  isTieredForgeCraft, lockForgeRefineQuality, normalizeLegacyRelic, repairZeroGearAffixes, type GearQualityUpgrade, type RefinementState,
-} from '../equipment';
+import { isTieredForgeCraft } from '../equipment/tiered-forge-craft.rules';
+import { lockForgeRefineQuality, normalizeLegacyRelic } from '../equipment/forge.rules';
+import { repairZeroGearAffixes } from '../equipment/gear-affix-repair.rules';
+import type { GearQualityUpgrade, RefinementState } from '../equipment/equipment.types';
 import { LEGACY_STARTER_ITEM_IDS } from './inventory-options.catalog';
 import { zenyToKafra } from './zeny-to-kafra';
 

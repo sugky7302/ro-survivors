@@ -4,7 +4,13 @@
 
 [T30](T30.md) 已將擊殺交付移出繪製流程。以下保留 T03 當時的事件順序，現行流程見[劇情步序](STORY.md)。
 
-正式戰鬥由 `BattlePage` 組合單局、Canvas、戰場 UI 和正式存檔。頁面目前透過 `arena.state` 讀取整份 `BattleState`，再轉成各元件所需的畫面資料。訓練場已有路由、角色複本、工具表單與指令驗證。戰場仍待接入，因此訓練場目前沒有 `BattleState` 消費端。
+## T43 訓練場與共用面板
+
+[正式戰鬥](../../ro-survivors-ng/src/web/pages/battle/ui/battle.page.ts)與[訓練場](../../ro-survivors-ng/src/web/pages/training-ground/ui/training-ground.page.ts)各自提供 `BattleSessionHost`。兩頁使用相同的畫布、事件交付與固定步。正式頁管理續玩、選卡與結算。訓練頁只讀取角色複本，使用 `practiceBattleConfig` 建立新局。離場時由宿主取消載入並釋放本局資源。
+
+[共用面板入口](../../ro-survivors-ng/src/web/ui/arena-panels/index.ts)提供 `buildHudView`、`buildDpsView`、`buildStatView` 與 `ArenaPanelClock`。兩頁使用下表的取樣間隔。訓練工具操作會立即更新已開啟的能力值視窗。訓練場預設顯示 DPS，按 K 切換，不讀寫正式局開關。按 C 切換能力值。輸入欄位保留按鍵。
+
+下方第 1 至 5 節保留 T03 盤點。現行訓練功能與驗證結果見 [T43](T43.md)。
 
 ## T40 正式戰鬥頁
 
@@ -16,7 +22,7 @@
 | 能力值 | 開啟時立即組裝。後續只在 HUD 更新時檢查是否已過 500 ms。 | 強制刷新 HUD 仍檢查能力值間隔。關閉時清除資料並停止組裝。 |
 | DPS | 開啟時立即同步 HUD。其後在 HUD 更新時檢查 500 ms 間隔。 | 顯示秒數改變或強制刷新時提早更新。關閉時略過換秒比對及組裝。 |
 
-以上是發佈條件。實際時機取決於下一個可呈現的影格。[時鐘測試](../../ro-survivors-ng/src/web/pages/battle/ui/battle-pause.spec.ts)使用受控時間，涵蓋 99 與 100 ms、500 ms、換秒、暫停及關閉後刷新。訓練場接入共用畫布與面板屬於 T43。
+以上是發佈條件。實際時機取決於下一個可呈現的影格。[時鐘測試](../../ro-survivors-ng/src/web/pages/battle/ui/battle-pause.spec.ts)使用受控時間，涵蓋 99 與 100 ms、500 ms、換秒、暫停及關閉後刷新。
 
 ## T37 場次與畫面
 

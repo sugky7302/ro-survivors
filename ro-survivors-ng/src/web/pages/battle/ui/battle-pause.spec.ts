@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { ArenaPanelClock } from '@web/ui/arena-panels';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats, jobExperienceToNext } from '@game/characters';
@@ -43,10 +44,10 @@ function makeTimingPage() {
     togglePause(): void;
     arena: () => { state?: BattleState; simulator?: { setPaused: () => BattleState } };
   }, {
-    hudView, dpsView, showDps, endlessView, statsOpen, buildStatView, statView: signal(null), lastStatViewAt: 0, phase: signal('running'),
+    hudView, dpsView, showDps, endlessView, statsOpen, buildStatView, statView: signal(null), phase: signal('running'),
     refreshStory: vi.fn(), storage: { write: vi.fn() },
     buildHudView: (state: BattleState) => ({ ...initial, ...state.wave }),
-    lastHudAt: 0, lastDpsAt: 0,
+    panelClock: new ArenaPanelClock(),
   });
   page.arena = signal({ simulator: { setPaused: () => ({ ...page.state, phase: 'paused' as const }) } });
   return { page, hudView, dpsView, showDps, statsOpen, buildStatView, endlessView };

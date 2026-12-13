@@ -21,7 +21,7 @@ export class BattleSessionHost implements OnDestroy {
     effect(() => this.session()?.applyPreferences());
   }
 
-  /** 準備新的正式局。呼叫端先持有場次，再以 mount 載入資源。 */
+  /** 準備新的戰鬥或訓練局。呼叫端先持有場次，再以 mount 載入資源。 */
   createSession(
     elements: BattleArenaCanvasElements, options: BattleArenaMountOptions, hooks: BattleArenaHooks,
   ): BattleArenaSession {

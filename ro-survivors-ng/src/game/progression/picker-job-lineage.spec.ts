@@ -1,3 +1,4 @@
+import { WeaponType } from '../items/item-identifiers';
 import { describe, expect, it } from 'vitest';
 import { normalizeAccountStash } from '../inventory/account-stash';
 import { createCharacter, DEFAULT_CHARACTER_LOOK, normalizeCharacter } from '../characters/character.rules';
@@ -21,7 +22,7 @@ function emptyHand(jobId: JobId, promotionId?: JobId): LevelPickerRollContext {
   const starter = getStartSkill(jobId);
   return {
     jobId, promotionId, maxSkills: 6, learnedTalentSkills: [],
-    weaponType: ACTIVE_SKILL_SPECS[starter ?? '']?.weapons?.[0] ?? 'sword',
+    weaponType: ACTIVE_SKILL_SPECS[starter ?? '']?.weapons?.[0] ?? WeaponType.Sword,
     hasShield: false, slots: [], activeSkills: [], passiveRanks: {}, discovery: 0, easyMode: false,
     banishedIds: new Set(), focusedIds: new Set(), rng: () => 0.01,
   };

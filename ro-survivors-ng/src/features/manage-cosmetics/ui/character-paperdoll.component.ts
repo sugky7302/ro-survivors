@@ -18,23 +18,17 @@ import type { CharacterV1 } from '@entities/character';
 import type { WornCosmetics } from '@entities/cosmetics';
 import {
   AssetManifestService,
-  composePaperdollLayers,
+  drawEquipmentPreview,
   loadPaperdollEquipment,
   loadPaperdollBodyAndHead,
   loadSpriteAsset,
-  measurePaperdollBounds,
+  measurePreview,
+  type PreviewSprite,
 } from '@shared/lib/assets';
-import type { PaperdollEquipmentAssets, SpriteAsset } from '@shared/lib/assets';
 import { TranslatePipe } from '@shared/lib/i18n';
-import { buildPaperdollLook, previewPose } from '../model/paperdoll-appearance';
+import { buildPaperdollLook } from '../model/paperdoll-appearance';
 
-interface PaperdollFrame {
-  readonly body: SpriteAsset;
-  readonly head?: SpriteAsset;
-  readonly equipment?: PaperdollEquipmentAssets;
-  readonly bounds: { x0: number; x1: number; y0: number; y1: number };
-}
-
+/** 顯示裝備或造型視窗選取的角色外觀。 */
 @Component({
   selector: 'ro-character-paperdoll',
   imports: [TranslatePipe],
@@ -81,13 +75,18 @@ export class CharacterPaperdollComponent {
   private readonly zone = inject(NgZone);
   private readonly destroy = inject(DestroyRef);
   private readonly canvas = viewChild<ElementRef<HTMLCanvasElement>>('canvas');
-  private readonly frame = signal<PaperdollFrame | null>(null);
+  private readonly sprite = signal<PreviewSprite | null>(null);
+  private readonly frame = computed(() => {
+    const sprite = this.sprite();
+    return sprite && measurePreview(sprite, this.pose() === 'idle' ? 'idle' : undefined);
+  });
   protected readonly failed = signal(false);
   private readonly inputs = computed(() => {
     const character = this.character();
     return { character, inventory: this.inventory(), worn: this.worn() };
   });
 
+  /** 切換外觀時停用舊請求，元件銷毀時停止更新影格。 */
   constructor() {
     effect((cleanup) => {
       const { character, inventory, worn } = this.inputs();
@@ -107,25 +106,21 @@ export class CharacterPaperdollComponent {
             loadPaperdollEquipment(manifest, look, base).catch(() => undefined),
           ]);
           if (!parts) throw new Error('找不到角色精靈。');
-          const { body: bodySprite, head: headSprite } = parts;
-          if (!cancelled) {
-            const resolvedPose = this.pose() === 'idle' ? 'idle' : previewPose(equipment);
-            this.frame.set({
-              body: bodySprite,
-              head: headSprite,
-              equipment,
-              bounds: measurePaperdollBounds(bodySprite, headSprite, equipment, ['idle', resolvedPose], 0),
-            });
-          }
+          if (!cancelled) this.sprite.set({ ...parts, equipment });
         })
         .catch(() => {
           if (cancelled) return;
-          this.frame.set(null);
+          this.sprite.set(null);
           this.failed.set(true);
         });
     });
 
-    effect(() => this.draw(0));
+    effect(() => {
+      // 畫布尺寸屬性變動時瀏覽器會清除畫面，靜態預覽也須重畫。
+      this.width();
+      this.height();
+      this.draw(0);
+    });
     afterNextRender(() => {
       const view = this.document.defaultView;
       if (!view || view.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
@@ -137,60 +132,9 @@ export class CharacterPaperdollComponent {
     });
   }
 
+  /** 畫布可用時套用目前方向和陰影設定。 */
   private draw(frameIndex: number): void {
-    const frame = this.frame();
     const canvas = this.canvas()?.nativeElement;
-    const direction = this.direction();
-    const width = this.width();
-    const height = this.height();
-    if (!canvas) return;
-    if (!frame) {
-      canvas.width = width;
-      return;
-    }
-    const context = canvas.getContext('2d');
-    if (!context) return;
-    context.clearRect(0, 0, width, height);
-    context.imageSmoothingEnabled = false;
-    const { bounds } = frame;
-    const padTop = 10;
-    const padBottom = this.showShadow() ? 24 : 12;
-    const padX = 12;
-    const contentWidth = Math.max(80, Math.max(-bounds.x0, bounds.x1) * 2);
-    const contentHeight = Math.max(92, bounds.y1 - bounds.y0);
-    const usableW = Math.max(1, width - padX);
-    const usableH = Math.max(1, height - padTop - padBottom);
-    const scale = Math.min(usableW / contentWidth, usableH / contentHeight, 2.15);
-    const anchorX = width / 2;
-    const anchorY = Math.max(padTop - bounds.y0 * scale, height - padBottom - bounds.y1 * scale);
-    if (this.showShadow()) {
-      context.fillStyle = 'rgba(0, 0, 0, 0.25)';
-      context.beginPath();
-      context.ellipse(anchorX, anchorY, 34, 11, 0, 0, Math.PI * 2);
-      context.fill();
-    }
-    const action = this.pose() === 'idle' ? 'idle' : previewPose(frame.equipment);
-    for (const { asset, entry, dx, dy } of composePaperdollLayers(
-      frame.body,
-      frame.head,
-      frame.equipment,
-      action,
-      direction,
-      frameIndex,
-    )) {
-      const [sx, sy, sw, sh, ox = 0, oy = 0] = asset.data.frames[entry[0]];
-      if (sw <= 0 || sh <= 0) continue;
-      context.drawImage(
-        asset.image,
-        sx,
-        sy,
-        sw,
-        sh,
-        Math.round(anchorX + (dx - ox) * scale),
-        Math.round(anchorY + (dy - oy) * scale),
-        sw * scale,
-        sh * scale,
-      );
-    }
+    if (canvas) drawEquipmentPreview(canvas, this.frame(), this.direction(), frameIndex, this.showShadow());
   }
 }

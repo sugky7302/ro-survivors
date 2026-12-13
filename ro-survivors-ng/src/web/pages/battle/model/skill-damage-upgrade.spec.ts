@@ -5,7 +5,7 @@ import {
   rollLevelUpChoices, rollSkillUpgrade,
 } from '@game/stages';
 import { createKeyTranslator } from '@web/adapters/locale';
-import { formatUpgradeHistory } from './progression/upgrade-text';
+import { formatUpgradeHistory } from '@web/ui/arena-panels';
 import { ACTIVE_SKILL_SPECS } from '@game/skills';
 import esSkill from '../../../../../public/locales/es-es/skill.json';
 

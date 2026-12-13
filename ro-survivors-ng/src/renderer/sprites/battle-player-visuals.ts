@@ -1,3 +1,9 @@
+import { spriteFrame } from './sprite-frame';
+import { composePaperdollLayers } from './paperdoll-layers';
+import {
+  PAPERDOLL_CAST_CYCLE_MS, PAPERDOLL_WALK_CYCLE_MS, PaperdollAnimationClock, hasPaperdollCombatMotion,
+  paperdollAnimationFrame, paperdollDirection,
+} from './paperdoll-animation';
 import type * as THREE from 'three';
 import { hasPlayerImpact, playerImpactPose } from '../effects/hit-feedback/player-hit-feedback';
 import type { BattleEvent, BattlePlayerState, BattleState, CharacterLook } from '@game/presentation';
@@ -7,7 +13,6 @@ import type { AssetManifest } from '../resources/manifest.types';
 import type { PaperdollEquipmentAssets, PaperdollEquipmentLook } from '../resources/paperdoll.types';
 import type { SpriteAsset } from '../resources/sprite.types';
 import type { BattleRenderServices } from '../scene/battle-render-services';
-import type { bindBattleSpriteFrame } from './battle-sprite-frame';
 import type { bindBattleFalconFlights } from './battle-falcon-flights';
 
 /** 戰鬥用角色外觀。獵鷹圖集可同時提供肩上與飛行影格。 */
@@ -30,14 +35,10 @@ export interface BattlePaperdollLoaders {
 
 /** 綁定玩家與寵物的畫面依賴。各場景分別建立及釋放實例。 */
 export function bindBattlePlayerVisuals(services: BattleRenderServices,
-  layers: ReturnType<typeof bindBattleSpriteFrame>
-    & ReturnType<typeof bindBattleFalconFlights>) {
+  layers: ReturnType<typeof bindBattleFalconFlights>) {
   const {
-    PAPERDOLL_CAST_CYCLE_MS, PAPERDOLL_WALK_CYCLE_MS, PaperdollAnimationClock, composePaperdollLayers,
-    hasPaperdollCombatMotion, paperdollAnimationFrame, paperdollDirection, loadPaperdollEquipment,
-    loadPaperdollBodyAndHead, loadSpriteAsset, selectEquipmentAttackAction,
+    loadPaperdollEquipment, loadPaperdollBodyAndHead, loadSpriteAsset, selectEquipmentAttackAction,
   } = services;
-  const { battleSpriteFrame } = layers;
   const { BattleFalconFlights } = layers;
 
   /** 由戰鬥玩家速度或面向向量求八方向索引（原作 pU 方向表：0=南、2=西、4=北、6=東）。 */
@@ -246,7 +247,7 @@ export function bindBattlePlayerVisuals(services: BattleRenderServices,
         const petAction = petPose.moving ? 'walk' : 'idle';
         const petDirection = paperdollDirection(petPose.facingX, petPose.facingY, this.cameraYaw());
         const petTick = paperdollAnimationFrame(pet.data, petAction, petDirection, now);
-        const petFrame = battleSpriteFrame(pet, petAction, petDirection, petTick);
+        const petFrame = spriteFrame(pet, petAction, petDirection, petTick);
         if (petFrame) {
           const { x, y } = petPose;
           this.petBillboard.setTexture(pet.image);

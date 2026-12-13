@@ -1,3 +1,4 @@
+import { WeaponType } from '@game/items';
 import { TestBed } from '@angular/core/testing';
 import {
   AssetManifestService,
@@ -5,6 +6,7 @@ import {
   fetchPersonalCosmeticCatalog,
   isAssetManifest,
   isPersonalCosmeticCatalog,
+  resolveEquipmentSpritePaths,
   resolveStartupConcurrency,
   runStartupPreload,
   type AssetManifest,
@@ -65,6 +67,30 @@ describe('assets/manifest-loader', () => {
     /** 模擬主索引不存在的回應。 */
     const failFetch: FetchLike = async () => ({ ok: false, status: 404, json: async () => ({}) });
     await expect(fetchAssetManifest({ fetchFn: failFetch })).rejects.toThrow('HTTP 404');
+  });
+
+  it('載入舊版男女雙持索引時保留路徑，英文鍵優先，雙手順序不改變組合', async () => {
+    const legacy = {
+      m: { '단검_검': 'old.json', dagger_sword: 'new.json', '검_검': 'swords.json' },
+      f: { '단검_단검': 'daggers.json', '단검_검': 'dual.json' },
+    };
+    const raw = { ...VALID_MANIFEST,
+      characters: { ...VALID_MANIFEST.characters, personalCosmetics: PERSONAL_CATALOG },
+      equipment: { ...VALID_MANIFEST.equipment, dual: { assassin: legacy, partial: { m: legacy.m } } } };
+    const manifest = await fetchAssetManifest({ fetchFn: async () => ({ ok: true, status: 200, json: async () => raw }) });
+    expect(manifest.equipment.dual['assassin']).toEqual({
+      m: { dagger_sword: 'new.json', sword_sword: 'swords.json' },
+      f: { dagger_dagger: 'daggers.json', dagger_sword: 'dual.json' },
+    });
+    expect(manifest.equipment.dual['partial']).toEqual({
+      m: { dagger_sword: 'new.json', sword_sword: 'swords.json' }, f: {},
+    });
+    expect(legacy.m['단검_검']).toBe('old.json');
+    const look = { bodyKey: 'assassin', weaponTypes: { 1101: WeaponType.Sword, 1201: WeaponType.Dagger } };
+    expect(resolveEquipmentSpritePaths(manifest, { ...look, gender: 'm', weapon: 1101, offhand: 1201 }).weapon)
+      .toBe('new.json');
+    expect(resolveEquipmentSpritePaths(manifest, { ...look, gender: 'f', weapon: 1201, offhand: 1101 }).weapon)
+      .toBe('dual.json');
   });
 
   it('驗證個人造型索引四類欄位皆為陣列', () => {

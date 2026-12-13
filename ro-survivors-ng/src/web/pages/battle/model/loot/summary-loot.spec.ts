@@ -3,7 +3,7 @@ import { localeFixtureTranslator, useLocaleFixtures } from '@web/adapters/locale
 import { buildDropRevealItemView } from './drop-reveal';
 import { buildSummaryDps } from '../summary/summary-dps';
 import { buildSummaryLootItems } from './summary-loot';
-import { MOCK_MANIFEST } from '../testing/battle-manifest';
+import { MOCK_MANIFEST } from '@web/ui/arena-panels/testing';
 
 useLocaleFixtures();
 

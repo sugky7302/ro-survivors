@@ -1,3 +1,4 @@
+import { WeaponType } from '../items/item-identifiers';
 import { z } from 'zod';
 import { COSMETIC_SLOTS } from './cosmetics.constants';
 
@@ -8,7 +9,7 @@ const cosmetic = z.strictObject({
   id: z.number().int().positive(), slot, nameKey: label,
   covers: z.array(slot).readonly().optional(), kills: ids.optional(), drop: ids.optional(),
   ball: z.number().int().nonnegative().optional(), tower: z.number().int().positive().optional(),
-  wtype: z.string().min(1).optional(),
+  wtype: z.enum(WeaponType).optional(),
 }).readonly();
 
 /** 外觀目錄及掉落、解鎖與穿戴條件。 */

@@ -31,6 +31,14 @@
 
 先在 `ro-survivors-ng/` 執行 `pnpm run build`。開啟兩個終端。第一個執行 `python3 qa/serve.py dist/ro-survivors-ng/browser 46138`，第二個執行 `node qa/battle-frame-profile.mjs 46138`。測試後關閉測試伺服器。
 
+### T42 據點與戰鬥換場
+
+以 Chrome 159、1280 × 800 與正式建置執行 `node qa/battle-frame-profile.mjs 4182`。[十輪量測](measurements/resources-t42.json)每次回城皆有一張廣場畫布、零張戰鬥畫布、72 個 JS 事件監聽器。第一輪預熱。第二至四輪幀間隔 p95 均為 33.4 ms。第一至十輪 GC 後 JS heap 從 19.6 增至 22.8 MiB。
+
+戰鬥畫布每輪收到一次 context 遺失事件。每輪貼圖與 Framebuffer 建立數分別比顯式刪除數多 4 和 3，逐輪與 [T34](measurements/resources-t34.json) 相同。此計數不涵蓋 context 失效時的隱式回收，無法判定 GPU 常駐量。一般局量測無法推估 20 倍敵人的幀時間。
+
+另以 [據點測試](../../ro-survivors-ng/qa/plaza-smoke.mjs) 在同一頁面切換廣場與南門十次。每次只保留一張現用畫布，卸下的十張畫布均收到 context 遺失事件。場景資源的單元測試與選角雜湊見 [T42](T42.md)。
+
 ### T34 正式戰鬥換場
 
 以正式建置、Chrome 159 和 1280 × 800 視窗執行 `qa/battle-frame-profile.mjs`。[10 輪資料](measurements/resources-t34.json)與 [T31](measurements/resources-t31.json) 使用相同流程。第 1 輪預熱。第 2 至 4 輪的幀間隔 p95 都是 33.4 ms，每輪各有 3 批 HUD DOM 變更。這是一般戰場樣本，20 倍敵人的瀏覽器量測留給 T45。

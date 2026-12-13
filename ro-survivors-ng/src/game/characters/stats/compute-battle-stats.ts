@@ -1,7 +1,7 @@
 import { applyStatDelta, createBaseStats, getOrCreateSkillMod, type MutableSkillMod } from './stat-accumulator';
 import { derivePrimaryStats, finalMaxHp } from './primary-stats';
 import { OVERFLOW_CRIT_BASE } from '../../combat/combat-overflow';
-import type { AccountStash, GearInstance } from '../../inventory';
+import type { AccountStash, GearInstance } from '../../inventory/account-stash';
 import { activeAchievementPerks, type AchievementProgress, type PerkId } from '../../achievements';
 import {
   EXPANDED_CARD_CATALOG,
@@ -16,25 +16,21 @@ import {
   type CardStatusInflictModifier,
   type CardStatusOnHitTakenModifier,
 } from '../../cards';
-import { GearSlotKind } from '../../items/item-identifiers';
+import { GearSlotKind, type WeaponType } from '../../items/item-identifiers';
 import { BASIC_ATTACK_SKILL_ID, EQUIPMENT_SLOTS } from '../../items/rarity.catalog';
 import type { Character } from '../character.types';
 import {
-  isForgeSkillEffectKind,
-  activeRuneWord,
-  collectRuneEffects,
-  ForgeSkillEffectKind,
-  readForgeState,
-  type ForgeSkillEffect,
-  computeRefinedBaseStats,
-  getEquipmentById,
-  getGearStatEffects,
-  getGearAffixRefineMultiplier,
-  getSkillDamageAffixes,
-  readGearSkillLevelAffix,
-  isTwoHandedWeapon,
-  type GearAffix,
-} from '../../equipment';
+  isForgeSkillEffectKind, ForgeSkillEffectKind, type ForgeSkillEffect,
+} from '../../equipment/forge-skill-effect';
+import { activeRuneWord, collectRuneEffects } from '../../equipment/runes.rules';
+import { readForgeState } from '../../equipment/forge.rules';
+import { computeRefinedBaseStats, getGearAffixRefineMultiplier } from '../../equipment/refine.rules';
+import {
+  getEquipmentById, getSkillDamageAffixes, isTwoHandedWeapon,
+} from '../../equipment/equipment.rules';
+import { getGearStatEffects } from '../../equipment/gear-effects.rules';
+import { readGearSkillLevelAffix } from '../../equipment/skill-level-affix.rules';
+import type { GearAffix } from '../../equipment/equipment.types';
 import {
   JEWEL_BASIC_SKILL_PREFIX,
   JEWEL_FIXED_STAT_TO_PLAYER_STAT,
@@ -117,7 +113,7 @@ export function queryTalentExt(derived: Pick<BattleDerivedPower, 'ext'>, key: st
 /** 裝備／天賦／成就組裝後的戰前配置摘要 */
 export interface BattleLoadoutSummary {
   readonly weaponItemId?: number;
-  readonly weaponType?: string;
+  readonly weaponType?: WeaponType;
   readonly shieldItemId?: number;
   readonly hasShield: boolean;
   readonly basicSkillId: string;
@@ -190,9 +186,9 @@ function getEquippedGearInstances(
 
 /** 檢查天賦條件（武器類型與盾牌需求，對應 bundle AE(k, wtype, hasShield)） */
 function meetsTalentGearRequirement(
-  weapons: readonly string[] | undefined,
+  weapons: readonly WeaponType[] | undefined,
   needsShield: boolean | undefined,
-  weaponType: string | undefined,
+  weaponType: WeaponType | undefined,
   hasShield: boolean,
 ): boolean {
   if (needsShield && !hasShield) return false;

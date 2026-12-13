@@ -1,3 +1,4 @@
+import { PracticeTargets } from '../modes/training/practice-targets';
 import { cloneRunData } from '../saves/clone-run-data';
 import { LATEST_SKILL_ATOMS_RULES } from '../skills/skill-programs.catalog';
 import { isGearInstance } from '../inventory/account-stash';
@@ -30,7 +31,7 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattleInitialization = Pick<BattleSimulationContext,
-  | 'affixLoadout' | 'affixPoolRules' | 'affixTierRules' | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'aimX' | 'aimY' | 'attackAnimMs' | 'autoSelectChests'
+  | 'training' | 'affixLoadout' | 'affixPoolRules' | 'affixTierRules' | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'aimX' | 'aimY' | 'attackAnimMs' | 'autoSelectChests'
   | 'autoSelectDeity' | 'autoSelectSkills' | 'banishedIds' | 'bankedChestCosts' | 'bankedLevels' | 'bastion' | 'battlePet'
   | 'bleedHealLeft' | 'bleedHealResetSec' | 'bossAttacks' | 'bossKills' | 'bossLootRules'
   | 'buffs' | 'castAnimMs' | 'castElement' | 'charBaseExpGained' | 'charJobExpGained' | 'charJobLimit'
@@ -93,6 +94,7 @@ export function init(this: BattleInitialization, config: BattleInitConfig): Batt
     character: { ...config.character, equipped: this.forgeLoadout.equipped, runeWordChoice: this.forgeLoadout.runeWordChoice },
     stash: { ...config.stash, inventory: gear.map((entry) => cloneRunData(entry)) },
   } : config;
+  this.training = config.training ? new PracticeTargets() : undefined;
   this.cheat = undefined;
   this.overflowRules = config.overflowRules !== false;
   this.stageMixPoolRules = config.stageMixPoolRules !== false;
@@ -128,7 +130,7 @@ export function init(this: BattleInitialization, config: BattleInitConfig): Batt
     : 1;
   this.waveState = createWaveSpawnerState({ ...script, baseMobScale }, this.difficulty);
   const festivalRare = resolveFestivalActivity(script.stageId)?.rare;
-  if (festivalRare && !config.isStory) {
+  if (festivalRare && !config.isStory && !config.training) {
     this.waveState.festivalRare = festivalRare.initialize(this.seed, config.useIncense === true);
   }
   this.mapBounds = config.mapBounds ?? DEFAULT_MAP_BOUNDS;

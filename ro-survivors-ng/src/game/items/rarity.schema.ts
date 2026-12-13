@@ -1,10 +1,10 @@
 import { z } from 'zod';
-import { EquipmentSlotId, GearSlotKind, LegacyAffixStat, PrimaryAffixStat, RarityIndex, SecondaryAffixStat } from './item-identifiers';
+import { EquipmentSlotId, GearSlotKind, LegacyAffixStat, PrimaryAffixStat, RarityIndex, SecondaryAffixStat, WeaponType } from './item-identifiers';
 
 const label = z.string().regex(/^[a-z][a-zA-Z0-9]*(?:\.[a-zA-Z0-9]+)+$/);
 const id = z.string().min(1);
 const numbers = z.array(z.number()).readonly();
-const ids = z.array(id).readonly();
+const weaponTypes = z.array(z.enum(WeaponType)).readonly();
 const range = z.tuple([z.number(), z.number()]).readonly();
 const slot = z.strictObject({
   id: z.enum(EquipmentSlotId), name: label, gear: z.enum(GearSlotKind),
@@ -33,8 +33,8 @@ export default z.strictObject({
   $source: z.string().min(1),
   catalog: z.strictObject({
     EQUIPMENT_SLOTS: z.array(slot).readonly(),
-    TWO_HANDED_WEAPON_TYPES: ids,
-    PIERCE_ELIGIBLE_WEAPON_TYPES: ids,
+    TWO_HANDED_WEAPON_TYPES: weaponTypes,
+    PIERCE_ELIGIBLE_WEAPON_TYPES: weaponTypes,
     RARITIES: z.array(rarity).readonly(),
     WEAPON_CARD_SLOTS_BY_RARITY: numbers,
     ARMOR_CARD_SLOTS_BY_RARITY: numbers,

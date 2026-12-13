@@ -1,4 +1,4 @@
-import type { ForgeSkillEffect } from '../../equipment';
+import type { ForgeSkillEffect } from '../../equipment/forge-skill-effect';
 import type { SkillModDelta } from '../../skills';
 
 /** 角色實戰完整屬性表（對齊 bundle bJ） */

@@ -3,7 +3,6 @@ import { bindStagePresentation } from '../stages/registry';
 import { bindBattleDamageNumbers } from '../damage-numbers/battle-damage-numbers';
 import { bindBattleFalconFlights } from '../sprites/battle-falcon-flights';
 import { bindMonsterGroundAura } from '../sprites/monster-ground-aura';
-import { bindBattleSpriteFrame } from '../sprites/battle-sprite-frame';
 import { bindMonsterHpOverlay } from '../sprites/monster-hp-overlay';
 import { bindFestivalVisuals } from '../stages/festival/festival-visuals';
 import { bindBattleCastVisuals } from '../effects/skills/battle-cast-visuals';
@@ -23,7 +22,6 @@ export function bindBattleRenderer(services: BattleRenderServices) {
   const battleDamageNumbers = bindBattleDamageNumbers(services);
   const battleFalconFlights = bindBattleFalconFlights(services);
   const monsterGroundAura = bindMonsterGroundAura(services);
-  const battleSpriteFrame = bindBattleSpriteFrame(services);
   const monsterHpOverlay = bindMonsterHpOverlay(services);
   const festivalVisuals = bindFestivalVisuals(services);
   const battleCastVisuals = bindBattleCastVisuals(services);
@@ -31,8 +29,8 @@ export function bindBattleRenderer(services: BattleRenderServices) {
   const mapTorchVisuals = bindMapTorchVisuals(services);
   const pageDamageNumberOptions = bindPageDamageNumberOptions(battleDamageNumbers);
   const battleMonsterVisuals = bindBattleMonsterVisuals(services, { ...stages, ...monsterGroundAura });
-  const battlePlayerVisuals = bindBattlePlayerVisuals(services, { ...battleFalconFlights, ...battleSpriteFrame });
-  const battlePickupVisuals = bindBattlePickupVisuals(services, battleSpriteFrame);
+  const battlePlayerVisuals = bindBattlePlayerVisuals(services, battleFalconFlights);
+  const battlePickupVisuals = bindBattlePickupVisuals(services);
   const battleBossVisuals = bindBattleBossVisuals(festivalVisuals);
   const battleSceneEffects = bindBattleSceneEffects(services, battleBossVisuals);
   const battleScene = bindBattleScene(services, {
@@ -40,7 +38,6 @@ export function bindBattleRenderer(services: BattleRenderServices) {
     ...battleMonsterVisuals,
     ...battlePlayerVisuals,
     ...monsterHpOverlay,
-    ...battleSpriteFrame,
     ...battleBossVisuals,
     ...battlePickupVisuals,
     ...battleSceneEffects,

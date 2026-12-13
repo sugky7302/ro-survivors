@@ -7,8 +7,9 @@ import {
   input,
   viewChild,
 } from '@angular/core';
-import { AssetManifestService, getSpriteFrameEntry, loadSpriteAsset } from '@shared/lib/assets';
+import { AssetManifestService, drawPetPreview, loadSpriteAsset } from '@shared/lib/assets';
 
+/** 只顯示最後選取的寵物待機影格。 */
 @Component({
   selector: 'ro-pet-preview',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -21,6 +22,7 @@ export class PetPreviewComponent {
   private readonly assets = inject(AssetManifestService);
   private readonly canvas = viewChild<ElementRef<HTMLCanvasElement>>('canvas');
 
+  /** 切換寵物或離開畫面後，忽略先前的載入結果。 */
   constructor() {
     effect((cleanup) => {
       const canvas = this.canvas()?.nativeElement;
@@ -38,25 +40,7 @@ export class PetPreviewComponent {
           if (!path) return;
           const asset = await loadSpriteAsset(path, 0, this.assets.base());
           if (cancelled) return;
-          const entry = getSpriteFrameEntry(asset.data, 'idle', 0, 0);
-          const context = canvas.getContext('2d');
-          if (!entry || !context) return;
-          const [x, y, width, height] = asset.data.frames[entry[0]];
-          if (!width || !height) return;
-          const scale = Math.min((size - 4) / width, (size - 4) / height, 2.4);
-          context.clearRect(0, 0, size, size);
-          context.imageSmoothingEnabled = false;
-          context.drawImage(
-            asset.image,
-            x,
-            y,
-            width,
-            height,
-            (size - width * scale) / 2,
-            (size - height * scale) / 2,
-            width * scale,
-            height * scale,
-          );
+          drawPetPreview(canvas, asset, size);
         })
         .catch(() => undefined);
     });

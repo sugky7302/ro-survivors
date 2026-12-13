@@ -3,6 +3,7 @@ export type { StoryFrame, StoryActorAction, StoryActorPose, StoryCamera } from '
 export type { BattleEvent } from '../events/battle-event';
 export type { DamageNumberSeries, BattleBossArea, BattleBossAreaFx, MonsterGroundSprite } from '../events/combat';
 export type { BattleAttackTelegraph, BattleBossAttackTelegraph, BattleBossDuel, BattleBossTrace, BattleBossTraceArea, BattleBossZone, BattleMoonBell } from '../bosses/telegraph';
+export type { WeaponType } from '../items/item-identifiers';
 export type { CharacterLook } from '../characters/character.types';
 export type { BattlePlayerState } from '../characters/player-state';
 export type { BattleProjectileState, BattleZoneState } from '../combat/area-state';

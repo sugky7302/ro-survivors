@@ -152,7 +152,28 @@
           "type": "object",
           "propertyNames": {
             "type": "string",
-            "minLength": 1
+            "enum": [
+              "sword",
+              "two_hand_sword",
+              "dagger",
+              "katar",
+              "axe",
+              "two_hand_axe",
+              "spear",
+              "two_hand_spear",
+              "mace",
+              "book",
+              "staff",
+              "two_hand_staff",
+              "bow",
+              "knuckle",
+              "instrument",
+              "whip",
+              "pistol",
+              "rifle",
+              "shotgun",
+              "shuriken"
+            ]
           },
           "additionalProperties": {
             "type": "number"
@@ -163,7 +184,28 @@
           "type": "array",
           "items": {
             "type": "string",
-            "minLength": 1
+            "enum": [
+              "sword",
+              "two_hand_sword",
+              "dagger",
+              "katar",
+              "axe",
+              "two_hand_axe",
+              "spear",
+              "two_hand_spear",
+              "mace",
+              "book",
+              "staff",
+              "two_hand_staff",
+              "bow",
+              "knuckle",
+              "instrument",
+              "whip",
+              "pistol",
+              "rifle",
+              "shotgun",
+              "shuriken"
+            ]
           }
         },
         "MAGIC_WEAPON_ATK_RATIO": {

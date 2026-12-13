@@ -1,3 +1,4 @@
+import { WeaponType } from '../items/item-identifiers';
 import { z } from 'zod';
 import type { SkillHitFlags } from '../skills/skill-specs.schema';
 
@@ -7,7 +8,7 @@ const numeric = z.record(id, z.number()).readonly();
 const byRank = z.array(numeric).readonly();
 const hit: z.ZodType<SkillHitFlags> = z.record(id, z.union([z.number(), z.boolean(), z.string()])).readonly();
 const gear = z.strictObject({
-  weapons: ids, statByRank: byRank.optional(), extByRank: byRank.optional(),
+  weapons: z.array(z.enum(WeaponType)).readonly(), statByRank: byRank.optional(), extByRank: byRank.optional(),
 }).readonly();
 const detail = z.strictObject({
   extByRank: byRank.optional(),

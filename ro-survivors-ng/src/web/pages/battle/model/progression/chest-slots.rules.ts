@@ -2,7 +2,7 @@
 import type { AssetManifest } from '@web/adapters/assets';
 import type { PickerChestSlotsView } from '@web/ui/level-up-picker';
 import type { BattleRunItemSlotEntry, BattleRunItemSlotId } from '@game/stages';
-import { buildRunItemHudView, type RunItemHudInput } from '../hud/run-item-hud';
+import { buildRunItemHudView, type RunItemHudInput } from '@web/ui/arena-panels';
 
 /** 原作一般關卡顯示 6 格，無盡之塔顯示 5 格。 */
 export function buildChestSlots(

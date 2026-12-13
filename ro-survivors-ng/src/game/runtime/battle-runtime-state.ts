@@ -1,3 +1,4 @@
+import type { PracticeTargets } from '../modes/training/practice-targets';
 import { createGearEffectState, type GearEffectState } from '../equipment/gear-effects/gear-effect-state';
 import { IncomingDamageLog } from '../combat/incoming-damage-log';
 import { LATEST_SKILL_ATOMS_RULES } from '../skills/skill-programs.catalog';
@@ -179,6 +180,7 @@ export type RuntimeRunItemSlots = Map<BattleRunItemSlotId, RuntimeRunItemSlot>;
 /** 單局模擬的可變狀態，由模擬器持有並在初始化時重設。 */
 export class BattleRuntimeState {
   config!: BattleInitConfig;
+  training?: PracticeTargets;
   rng: BattleRandom = createMulberry32(0);
   seed = 0;
   petRng: () => number = Math.random;

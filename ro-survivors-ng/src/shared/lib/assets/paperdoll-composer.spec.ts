@@ -66,7 +66,7 @@ const TEST_MANIFEST: AssetManifest = {
     dual: {
       assassin: {
         m: {
-          단검_검: 'parts/equip/wpn_assassin_m_dagger_sword.json',
+          dagger_sword: 'parts/equip/wpn_assassin_m_dagger_sword.json',
         },
         f: {},
       },
@@ -128,10 +128,10 @@ describe('assets/paperdoll-composer', () => {
       weapon: 1101,
       offhand: 1201,
       cart: 1,
-      weaponTypes: { '1101': '검', '1201': '단검' },
+      weaponTypes: { '1101': 'sword', '1201': 'dagger' },
     });
 
-    // 即使主手劍副手短劍，仍依 ['단검', '검', '도끼'] 排序對應雙持圖資
+    // 即使主手是劍，雙持索引仍以短劍開頭。
     expect(paths.weapon).toBe('parts/equip/wpn_assassin_m_dagger_sword.json');
     expect(paths.headgear).toEqual([
       'parts/equip/acc_2201_m.json',
@@ -250,9 +250,12 @@ describe('assets/paperdoll-composer', () => {
 
   it('依武器類型與可用影格選擇攻擊動作，idle 固定第 0 影格', () => {
     const spearWeapon = makeAsset(0, 0, {
+      attack2: { delay: 100, dirs: [[1]] },
       attack3: { delay: 100, dirs: [[0]] },
     });
-    expect(selectEquipmentAttackAction({ headgear: [], weapon: spearWeapon, weaponType: '양손창' })).toBe('attack3');
+    expect(selectEquipmentAttackAction({ headgear: [], weapon: spearWeapon, weaponType: 'two_hand_spear' })).toBe('attack3');
+    expect(selectEquipmentAttackAction({ headgear: [], weapon: spearWeapon, weaponType: 'spear' })).toBe('attack3');
+    expect(selectEquipmentAttackAction({ headgear: [], weapon: spearWeapon, weaponType: 'sword' })).toBe('attack2');
     expect(selectEquipmentAttackAction(undefined)).toBe('attack');
 
     const walkSprite = makeSpriteData(0, 0);

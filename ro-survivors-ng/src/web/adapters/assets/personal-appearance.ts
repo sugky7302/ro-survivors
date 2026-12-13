@@ -1,17 +1,9 @@
-import type {
-  AssetManifest, PalettePartRef, PersonalCosmeticKind,
-} from './manifest.types';
-import type { CharacterGender } from './manifest.types';
+import type { AssetManifest, CharacterGender, PalettePartRef } from './manifest.types';
 import type { PersonalCosmeticSelection } from '@game/inventory';
 import { loadSpriteAsset } from './palette-swapper';
-import { type SpriteAsset } from '@renderer';
-
-/** 具備目前角色體型與職業圖集的選項。 */
-export interface PersonalCosmeticOption {
-  readonly id: string;
-  readonly name: string;
-  readonly part: PalettePartRef;
-}
+import type { SpriteAsset } from '@renderer';
+import { personalCosmeticPart } from '@renderer/preview';
+export { personalCosmeticOptions, personalCosmeticPart, type PersonalCosmeticOption } from '@renderer/preview';
 
 /** 可解析原造型及額外個人素材的紙娃娃選擇。 */
 interface PaperdollAppearanceLook {
@@ -20,37 +12,6 @@ interface PaperdollAppearanceLook {
   readonly hairColor: number;
   readonly cloth: number;
   readonly personal?: PersonalCosmeticSelection;
-}
-
-/** 過濾不相符的體型和職業。使用者可在選單中直接預覽這些選項。 */
-export function personalCosmeticOptions(
-  manifest: AssetManifest, kind: PersonalCosmeticKind, gender: CharacterGender, bodyKey: string,
-): readonly PersonalCosmeticOption[] {
-  const catalog = manifest.characters.personalCosmetics;
-  if (!catalog) return [];
-  if (kind === 'robe') {
-    return catalog.robe.flatMap(({ id, name, parts }) => {
-      const part = parts[bodyKey]?.[gender];
-      return part ? [{ id, name, part }] : [];
-    });
-  }
-  if (kind === 'outfit' && bodyKey.endsWith('_peco')) return [];
-  return catalog[kind].flatMap(({ id, name, parts }) => {
-    const part = parts[gender];
-    return part ? [{ id, name, part }] : [];
-  });
-}
-
-/** 取出目前體型所選的圖集。模型變更後找不到相符圖集時使用基礎外觀。 */
-export function personalCosmeticPart(
-  manifest: AssetManifest,
-  kind: PersonalCosmeticKind,
-  gender: CharacterGender,
-  bodyKey: string,
-  id: string | undefined,
-): PalettePartRef | undefined {
-  if (!id) return undefined;
-  return personalCosmeticOptions(manifest, kind, gender, bodyKey).find((entry) => entry.id === id)?.part;
 }
 
 /** 共用預覽、廣場與戰鬥的載入方式。個人素材缺檔時回復原角色圖層。 */

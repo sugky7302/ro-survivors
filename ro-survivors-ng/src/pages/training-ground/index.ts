@@ -1,1 +1,1 @@
-export { TrainingGroundPage } from './ui/training-ground.page';
+export { TrainingGroundPage } from '@web/pages/training-ground';

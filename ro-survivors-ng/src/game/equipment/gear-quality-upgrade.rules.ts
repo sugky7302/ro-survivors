@@ -2,17 +2,16 @@ import { AFFIX_TIER_DATA } from '../items/affix-tiers.catalog';
 import {
   affixTierBands, affixTierRange, rollAffixTier, rollAffixTierValue, type AffixTier,
 } from '../items/affix-tiers.rules';
-import { getAffixStatEffects, getEffectiveItemTier, getEquipmentById, getGearBaseBonuses, getRareImplicitEffects } from './equipment.rules';
+import { getAffixStatEffects, getEffectiveItemTier, getEquipmentById, getGearBaseBonuses, getRareImplicitEffects, isPierceEligibleWeapon } from './equipment.rules';
 import { GearEffectKind, listGearEffects, resolveGearEffects } from './gear-effects.catalog';
 import { rollGearEffects } from './gear-effect-roll.rules';
 import { FORGE_QUALITIES } from './forge.catalog';
 import { ForgeQuality } from './forge.constants';
 import { forgeQualityForState, readForgeState } from './forge.rules';
 import { getGearAffixRefineMultiplier } from './refine.rules';
-import { GearSlotKind, PrimaryAffixStat, SKILL_LEVEL_AFFIX, isHeadGearSlot } from '../items/item-identifiers';
+import { PrimaryAffixStat, SKILL_LEVEL_AFFIX, isHeadGearSlot } from '../items/item-identifiers';
 import type { AffixStatKey, GearAffix, GearInstance } from './equipment.types';
 import { AFFIX_SLOT_DATA } from '../items/affix-slots.catalog';
-import { PIERCE_ELIGIBLE_WEAPON_TYPES } from '../items/rarity.catalog';
 
 /** 每個群組需選一個候選。候選固定到同件裝備的下一個品質。 */
 export interface GearUpgradeChoices<T> {
@@ -190,7 +189,7 @@ export function quoteGearUpgrade<G extends Omit<GearInstance, 'affixes' | 'jewel
   const primary = Object.values(PrimaryAffixStat);
   const slot = AFFIX_SLOT_DATA.slots[definition.slot];
   const extras = [...slot.third, ...slot.fourth].map(({ stat }) => stat as AffixStatKey);
-  const canPierce = definition.slot === GearSlotKind.Weapon && PIERCE_ELIGIBLE_WEAPON_TYPES.has(definition.wtype ?? '');
+  const canPierce = isPierceEligibleWeapon(definition);
   const pool = [...new Set([...primary, ...extras])].filter((stat) =>
     !used.has(stat) && affixTierBands(stat) && (stat !== 'flee' || !isHeadGearSlot(definition.slot)) &&
     (stat !== 'pierce' || canPierce));

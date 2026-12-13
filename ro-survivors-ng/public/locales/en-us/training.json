@@ -8,8 +8,13 @@
     "apply": "Apply"
   },
   "status": {
-    "pendingArena": "Arena integration pending",
-    "pendingIntent": "Request received. Actions will be available when the arena is connected.",
+    "pendingArena": "Loading training ground…",
+    "applied": "Applied to this session.",
+    "queued": "Targets will update on the next simulation step.",
+    "unavailable": "This action is not available in training yet.",
+    "targets": "Stationary targets use Poring combat rules. Change count and HP only. Leave other fields at their defaults.",
+    "pause": "Pause",
+    "resume": "Resume",
     "ephemeral": "Training data is discarded when you leave."
   },
   "dummy": {

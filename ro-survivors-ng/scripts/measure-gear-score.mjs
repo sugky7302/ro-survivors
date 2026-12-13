@@ -98,22 +98,20 @@ export function projectIntrinsic(raw, effectPoints, target, { center, exponent }
   return Math.round(intrinsicBudget(target) * weight + effectPoints * target.multiplier * 3.3);
 }
 
-/** 載入正式擲骰、原有 GS 計算與關卡資料。JIT 只供 Node 解析匯入。 */
-async function loadRules() {
-  await import('@angular/compiler');
+/** 載入正式擲骰、原有 GS 計算與關卡資料。直接從遊戲核心讀取穿戴條件。 */
+function loadRules() {
   const load = createStaticModuleLoader(root);
   return {
     item: { ...load('src/game/items/index.ts'), ...load('src/game/equipment/index.ts') },
     stage: load('src/game/stages/index.ts'),
     gear: load('src/game/loot/loot-system.ts'),
     random: load('src/engine/index.ts'),
-    equipment: load('src/widgets/character-panel/model/character-panel.rules.ts'),
   };
 }
 
 /** 按關卡等級建立掉落預覽的底材聯集。只收錄有裝備定義的 ID。 */
 function makePools(rules) {
-  const { item, stage, equipment } = rules;
+  const { item, stage } = rules;
   const encounters = stage.getStageEncounters(true);
   const source = [new Set(), new Set(), new Set()];
   for (const map of stage.listStages(true)) {
@@ -129,7 +127,7 @@ function makePools(rules) {
   const all = new Map();
   for (const job of jobs) {
     for (const slot of slots) {
-      const ids = baseIds.filter((id) => item.canEquipInSlot(item.EQUIPMENT_CATALOG[id], slot) && equipment.canJobEquipItem(job, id));
+      const ids = baseIds.filter((id) => item.canEquipInSlot(item.EQUIPMENT_CATALOG[id], slot) && item.canJobEquipItem(job, id));
       if (ids.length === 0) throw new Error(`找不到 ${job} 的 ${slot} 底材。`);
       all.set(`${job}:${slot}`, { ids, tiers: byTier.map((tier) => ids.filter((id) => tier.has(id))) });
     }
@@ -280,7 +278,7 @@ function measureStage(rules, pools, cells, stage, count, seed) {
 export async function measure({ seed = defaultSeed, samples = defaultSamples } = {}) {
   if (!Number.isSafeInteger(samples) || samples < 27) throw new Error('每格至少需要 27 件，以涵蓋三個職業及九種底材。');
   if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) throw new Error('種子須為 32 位元無號整數。');
-  const rules = await loadRules();
+  const rules = loadRules();
   const curve = readCurve(await readFile(planUrl, 'utf8'));
   const pools = makePools(rules);
   const rows = curve.map((cell) => measureCell(rules, pools, cell, samples, seed));

@@ -36,3 +36,6 @@ export {
 export {
   BASIC_ATTACK_CAP_MS, OVERFLOW_CRIT_BASE, basicAttackOverflow, overflowCriticalMultiplier, overflowOutcomes, rollOverflow,
 } from '../combat/combat-overflow';
+// 紙娃娃在啟動時需要角色的武器類型。直接轉匯識別碼可讓卡片與道具目錄維持延遲載入。
+export { WeaponType } from '../items/item-identifiers';
+export { draftClothRows, resolveDraftLook, generateDraftName } from './creation/draft-appearance';

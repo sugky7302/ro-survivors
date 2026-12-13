@@ -58,7 +58,12 @@ export function canEquipInSlot(def: EquipmentDefinition | undefined, slotId: Equ
 
 /** 判定是否為雙手武器（對應 bundle AP） */
 export function isTwoHandedWeapon(def: EquipmentDefinition | undefined): boolean {
-  return !!def && def.slot === GearSlotKind.Weapon && TWO_HANDED_WEAPON_TYPES.has(def.wtype ?? '');
+  return def?.slot === GearSlotKind.Weapon && def.wtype !== undefined && TWO_HANDED_WEAPON_TYPES.has(def.wtype);
+}
+
+/** 掉落和升級共用穿透資格。未指定武器類型的底材不可抽取穿透詞綴。 */
+export function isPierceEligibleWeapon(def: EquipmentDefinition): boolean {
+  return def.slot === GearSlotKind.Weapon && def.wtype !== undefined && PIERCE_ELIGIBLE_WEAPON_TYPES.has(def.wtype);
 }
 
 /** 判定是否為 6 件聖物（Relic）之一（對應 bundle Du / dm.has） */
@@ -160,10 +165,7 @@ export function getBaseAffixSlotCount(quality: number = 0): number {
 /** 取得指定裝備在進攻副詞綴池中可抽取的鍵值（對應 bundle w8） */
 export function getOffensiveAffixPool(itemId: number): readonly SecondaryAffixStat[] {
   const def = EQUIPMENT_CATALOG[itemId];
-  if (
-    def &&
-    (def.slot === GearSlotKind.Armor || (def.slot === GearSlotKind.Weapon && PIERCE_ELIGIBLE_WEAPON_TYPES.has(def.wtype ?? '')))
-  ) {
+  if (def && (def.slot === GearSlotKind.Armor || isPierceEligibleWeapon(def))) {
     return [...OFFENSIVE_AFFIX_POOL, 'pierce'];
   }
   return OFFENSIVE_AFFIX_POOL;

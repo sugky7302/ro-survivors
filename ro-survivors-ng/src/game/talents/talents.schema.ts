@@ -1,3 +1,4 @@
+import { WeaponType } from '../items/item-identifiers';
 import { z } from 'zod';
 import { JobId } from '../jobs/job.constants';
 
@@ -27,11 +28,11 @@ export const talentNode = z.strictObject({
   req2: z.string().min(1).optional(),
   path: z.string().min(1).optional(),
   learn: z.string().min(1).optional(),
-  weapons: identifiers.optional(),
+  weapons: z.array(z.enum(WeaponType)).readonly().optional(),
   needsShield: z.boolean().optional(),
   mod: skillMod.optional(),
   start: startSkill.optional(),
-  gearStatWeapons: identifiers.optional(),
+  gearStatWeapons: z.array(z.enum(WeaponType)).readonly().optional(),
   statPerRank: rankStats.optional(),
   statByRank: z.array(rankStats).readonly().optional(),
   extKeys: identifiers.optional(),

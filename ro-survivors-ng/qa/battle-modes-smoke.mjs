@@ -99,9 +99,43 @@ try {
 
   await cdp.goto(url + '/training-ground?characterId=' + player);
   await cdp.wait('ro-training-tools', timeout);
+  await cdp.wait('battle-hud [data-testid="hud-name"]', timeout);
+  await cdp.wait('dps-meter .dps-row', timeout);
+  assert.ok(await cdp.evaluate(() => {
+    const canvases = document.querySelectorAll('battle-arena-canvas .battle-canvas');
+    return canvases.length === 1 && canvases[0].width > 0 && getComputedStyle(canvases[0]).visibility === 'visible';
+  }));
+  await cdp.pressKey('c');
+  await cdp.wait('battle-stat-window', timeout);
+  await cdp.pressKey('c');
+  await cdp.pressKey('k');
+  await cdp.wait(async () => cdp.evaluate(() => !document.querySelector('battle-stat-window, dps-meter')), timeout);
+  await cdp.pressKey('k');
+  await cdp.wait('dps-meter .dps-row', timeout);
+  await cdp.click('main .controls button');
+  await cdp.evaluate(() => {
+    document.querySelector('.command input').value = '/lv 42';
+    document.querySelector('.command button').click();
+  });
+  await cdp.wait(async () => cdp.evaluate(() =>
+    document.querySelector('form[aria-labelledby="level-legend"] input').value === '42' &&
+    document.querySelector('[data-testid="hud-level"] b').textContent === '42'), timeout);
+  // 暫停時跨過十秒檢查點，繼續後必須能推進且保持原存檔。
+  await cdp.evaluate(() => {
+    document.querySelector('.command input').value = '/time 12:00';
+    document.querySelector('.command button').click();
+  });
+  await cdp.wait('time#timer[datetime="PT720S"]', timeout);
+  await cdp.click('button[value="replaceDummies"]');
+  await cdp.click('main .controls button');
+  await cdp.wait(async () => cdp.evaluate(() =>
+    Number(document.querySelector('time#timer').dateTime.slice(2, -1)) > 720), timeout);
+  assert.deepEqual(await cdp.evaluate(progress), original);
+  console.log('訓練局已掛載單一畫布。實際傷害、DPS、能力值視窗、暫停與等級指令通過。');
   await cdp.click('main[aria-labelledby="training-heading"] header a');
   await cdp.wait(town, timeout);
   assert.deepEqual(await cdp.evaluate(progress), original);
+  assert.equal(await cdp.evaluate(() => document.querySelectorAll('battle-arena-canvas').length), 0);
   console.log('訓練場進出後，正式進度及原快照相符。');
 } finally {
   await cdp.close();

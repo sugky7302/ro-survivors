@@ -147,13 +147,13 @@ export function computeRawBaseStats(
   }
 
   const [minDmg, maxDmg] = WEAPON_BASE_DAMAGE_RANGE;
-  const wtype = def.wtype ?? '';
+  const wtype = def.wtype;
   const powerWeight =
-    WEAPON_TYPE_POWER_WEIGHTS[wtype] ?? (isTwoHandedWeapon(def) ? 0.8 : 0.15);
+    (wtype && WEAPON_TYPE_POWER_WEIGHTS[wtype]) ?? (isTwoHandedWeapon(def) ? 0.8 : 0.15);
   const rarityBaseMult = qualityMult ?? getRarityByIndex(instance.quality ?? 0).baseMult;
   const rawPower = (minDmg + (maxDmg - minDmg) * powerWeight) * tierDef.weaponMult * rarityBaseMult;
 
-  if (MAGIC_WEAPON_TYPES.has(wtype)) {
+  if (wtype && MAGIC_WEAPON_TYPES.has(wtype)) {
     return { atk: rawPower * MAGIC_WEAPON_ATK_RATIO, matk: rawPower, def: 0 };
   }
   return {
