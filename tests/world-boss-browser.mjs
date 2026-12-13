@@ -59,6 +59,8 @@ let browser;
 try {
   browser = await chromium.launch({ ...(existsSync(chrome) ? { executablePath: chrome } : {}), headless: true, args: ["--enable-unsafe-swiftshader"] });
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block" });
+  // These assertions check the Traditional Chinese announcements, independent of the browser locale.
+  await context.addInitScript(() => localStorage.setItem("ro-survivors:settings", JSON.stringify({ lang: "zh-TW", muted: true })));
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", error => { errors.push(error.message); console.error("Page error:", error.message); });

@@ -49,6 +49,8 @@ const report={errors:[]};let browser;
 async function person(name){
   const context=await browser.newContext({viewport:{width:1280,height:900},serviceWorkers:"block"});
   await context.grantPermissions(["local-network-access"]);
+  // These assertions check the Traditional Chinese announcements, independent of the browser locale.
+  await context.addInitScript(() => localStorage.setItem("ro-survivors:settings", JSON.stringify({ lang: "zh-TW", muted: true })));
   const page=await context.newPage();
   page.on("pageerror",error=>{report.errors.push(error.message);console.error(name,error.stack);});
   await page.route("**/build/main-B5fPZH1M.js",r=>r.fulfill({contentType:"text/javascript",body:main+hook}));
