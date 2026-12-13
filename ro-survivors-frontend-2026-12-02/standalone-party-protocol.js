@@ -135,6 +135,7 @@ export function validateBattleData(value) {
       && rows("u",5) && value.u.every(row=>row.slice(0,5).every(finite)&&row.slice(5).every(n=>n===null||finite(n))) && numbers("d") && numbers("g")
       && (value.pn===undefined || rows("pn",7)) && (value.pg===undefined || numbers("pg")) && (value.e===undefined || numbers("e")&&value.e.length===7)
       && (value.ps===undefined || rows("ps",8,8)&&value.ps.every(row=>row.every(n=>finite(n)&&n>=0)&&Number.isSafeInteger(row[0])&&row[0]>0&&[0,1].includes(row[5])&&Number.isSafeInteger(row[6])&&Number.isSafeInteger(row[7])))
+      && (value.pb===undefined || rows("pb",6,6)&&value.pb.every(row=>Number.isSafeInteger(row[0])&&row[0]>0&&row[1]>0&&row.slice(1).every(n=>finite(n)&&n>=0&&n<=1e12)))
       && (value.pv===undefined || numbers("pv")&&value.pv.length<=1024&&value.pv.every(n=>Number.isSafeInteger(n)&&n>0))
       && (value.pk===undefined || Array.isArray(value.pk)&&value.pk.length<=256&&value.pk.every(k=>Number.isSafeInteger(k?.nid)&&k.nid>0&&validPvpMonster(k.monster)));
     case "hits": return lists(["h"]) && value.h.every(row => Array.isArray(row) && row.length === 2 && row.every(finite))
