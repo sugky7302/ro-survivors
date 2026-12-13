@@ -1,6 +1,4 @@
-import {maxFileBytes} from "./save-code.js";
-import {showCopyCode, showPasteCode} from "./save-code-ui.js";
-import {saveHistory} from "./save-history.js";
+import {installCloudSave} from "./cloud-save.js";
 
 const format = "ro-survivors-save";
 const version = 1;
@@ -295,6 +293,39 @@ export function installSaveTransfer({translate, dialog, describeCharacter, descr
     await update(false);
   }
 
+  function restoreProgress(save, previous, offerBackup) {
+    if (backupUrl) URL.revokeObjectURL(backupUrl);
+    const file = prepareDownload(makeSave(previous), "backup");
+    backupUrl = file.url;
+    offerBackup(file.link);
+    download(file.link);
+    replaceProgress(localStorage, previous, save.data);
+  }
+
+  function summarize(save, {includeCharacters = true} = {}) {
+    const characters = save.data[charactersKey];
+    const runs = characters.filter(character => save.data[runPrefix + character.id]).length;
+    const summary = document.createDocumentFragment();
+    const count = document.createElement("p");
+    const counts = [
+      [translate("Personajes", "Characters", "角色", "Personagens", "キャラクター"), characters.length],
+      [translate("Partidas en curso", "Suspended runs", "未完成的關卡", "Partidas em andamento", "中断中のプレイ"), runs],
+    ];
+    count.textContent = counts.map(([label, total]) => `${label} ${total}`).join(" · ");
+    summary.appendChild(count);
+    if (includeCharacters && characters.length) {
+      const list = document.createElement("ul");
+      const sorted = [...characters].sort((left, right) => left.slot - right.slot);
+      for (const character of sorted) {
+        const row = document.createElement("li");
+        row.textContent = `${character.name} · ${describeCharacter(character)} · Lv ${character.level ?? 1}`;
+        list.appendChild(row);
+      }
+      summary.appendChild(list);
+    }
+    return summary;
+  }
+
   function showMessage(title, message, backup) {
     dialog(title, "", [{label: okay(), primary: true}]);
     const body = document.getElementById("npc-text");
@@ -313,21 +344,7 @@ export function installSaveTransfer({translate, dialog, describeCharacter, descr
     const title = restoring ? restoreTitle() : importTitle();
     let backup, committed = false;
     try {
-      const previous = readProgress(localStorage);
-      const record = snapshot(previous, restoring ? "restore" : "import");
-      dialog(title, "", []);
-      document.getElementById("npc-text").textContent = translate("Guardando copia…", "Backing up…", "正在備份目前進度…", "Fazendo backup…", "バックアップ中…");
-      await saveHistory(record);
-      committed = true;
-      const current = readProgress(localStorage);
-      if (!isSelecting() || current.size !== previous.size || [...previous].some(([key, value]) => current.get(key) !== value)) {
-        throw new Error("Progress changed while saving");
-      }
-      if (backupUrl) URL.revokeObjectURL(backupUrl);
-      const file = backupFile(record);
-      backupUrl = file.url;
-      backup = file.link;
-      replaceProgress(localStorage, previous, save.data);
+      restoreProgress(save, readProgress(localStorage), link => { backup = link; });
     } catch (error) {
       console.error("Save transfer", error);
       const reason = committed ? translate("No se pudo cambiar la partida.", "Could not replace the save. Check your history.",
@@ -361,7 +378,6 @@ export function installSaveTransfer({translate, dialog, describeCharacter, descr
 
   function preview(save, exporting, restoring = false) {
     const characters = save.data[charactersKey];
-    const runs = characters.filter(character => save.data[runPrefix + character.id]).length;
     const confirm = exporting ? {
       label: translate("Descargar JSON", "Download JSON", "下載 JSON", "Baixar JSON", "JSON をダウンロード"),
       primary: true,
@@ -393,27 +409,21 @@ export function installSaveTransfer({translate, dialog, describeCharacter, descr
     date.textContent = translate("Fecha del respaldo", "Save date", "存檔時間", "Data do save", "保存日時") +
       " · " + new Date(save.exportedAt).toLocaleString(document.documentElement.lang);
     body.appendChild(date);
-    const count = document.createElement("p");
-    const counts = [
-      [translate("Personajes", "Characters", "角色", "Personagens", "キャラクター"), characters.length],
-      [translate("Partidas en curso", "Suspended runs", "未完成的關卡", "Partidas em andamento", "中断中のプレイ"), runs],
-    ];
-    count.textContent = counts.map(([label, total]) => `${label} ${total}`).join(" · ");
-    body.appendChild(count);
-
-    const sorted = [...characters].sort((left, right) => left.slot - right.slot);
-    const account = save.data[accountKey];
-    const inventory = account?.inventory ?? sorted.flatMap(character => character.inventory ?? []);
-    const cardStores = account?.cards ? [account.cards] : sorted.map(character => character.cards ?? {});
-    const cardCount = cardStores.flatMap(Object.values).reduce((total, amount) => total + amount, 0);
-    const overview = document.createElement("p");
-    overview.textContent = [
-      [translate("Piezas de equipo", "Gear pieces", "裝備", "Peças de equipamento", "装備"), inventory.length],
-      [translate("Cartas", "Cards", "卡片", "Cartas", "カード"), cardCount],
-      [translate("Mascotas", "Pets", "寵物", "Pets", "ペット"), Object.keys(save.data[petsKey]?.pets ?? {}).length],
-      [translate("Cosméticos", "Cosmetics", "外觀", "Cosméticos", "外見"), save.data[cosmeticsKey]?.owned?.length ?? 0],
-    ].map(([label, total]) => `${label} ${total}`).join(" · ");
-    body.appendChild(overview);
+    body.appendChild(summarize(save, {includeCharacters: !exporting}));
+    if (exporting) {
+      const sorted = [...characters].sort((left, right) => left.slot - right.slot);
+      const account = save.data[accountKey];
+      const inventory = account?.inventory ?? sorted.flatMap(character => character.inventory ?? []);
+      const cardStores = account?.cards ? [account.cards] : sorted.map(character => character.cards ?? {});
+      const cardCount = cardStores.flatMap(Object.values).reduce((total, amount) => total + amount, 0);
+      const overview = document.createElement("p");
+      overview.textContent = [
+        [translate("Piezas de equipo", "Gear pieces", "裝備", "Peças de equipamento", "装備"), inventory.length],
+        [translate("Cartas", "Cards", "卡片", "Cartas", "カード"), cardCount],
+        [translate("Mascotas", "Pets", "寵物", "Pets", "ペット"), Object.keys(save.data[petsKey]?.pets ?? {}).length],
+        [translate("Cosméticos", "Cosmetics", "外觀", "Cosméticos", "外見"), save.data[cosmeticsKey]?.owned?.length ?? 0],
+      ].map(([label, total]) => `${label} ${total}`).join(" · ");
+      body.appendChild(overview);
 
     if (exporting) {
       const entries = document.createElement("div");
@@ -440,15 +450,6 @@ export function installSaveTransfer({translate, dialog, describeCharacter, descr
       return;
     }
 
-    if (characters.length) {
-      const list = document.createElement("ul");
-      for (const character of sorted) {
-        const row = document.createElement("li");
-        row.textContent = `${character.name} · ${describeCharacter(character)} · Lv ${character.level ?? 1}`;
-        list.appendChild(row);
-      }
-      body.appendChild(list);
-    }
     const note = document.createElement("p");
     note.className = "save-warning";
     note.textContent = translate(
@@ -472,11 +473,25 @@ export function installSaveTransfer({translate, dialog, describeCharacter, descr
   updateLabels();
   window.addEventListener("ro-lang", updateLabels);
   actions.classList.remove("hidden");
-  const codeActions = document.getElementById("save-code-actions");
-  codeActions.classList.remove("hidden");
-  // The character selector also binds Enter to start the game.
-  codeActions.addEventListener("keydown", event => {
-    if (event.key === "Enter") event.stopPropagation();
+  void installCloudSave({
+    translate,
+    canManage: () => isSelecting() || document.body.classList.contains("sp-on")
+      && !document.getElementById("splash").classList.contains("menu"),
+    readLocal: () => readProgress(localStorage),
+    snapshot: entries => {
+      const save = makeSave(entries);
+      return save.data[charactersKey].length || [...entries.keys()].some(key => key !== charactersKey) ? save : null;
+    },
+    validate: save => {
+      const json = JSON.stringify(save);
+      if (new Blob([json]).size > maxFileBytes) throw new Error("Save file is too large");
+      return readSave(json, rules);
+    },
+    summarize,
+    restore: (save, previous, offerBackup) => {
+      restoreProgress(save, previous, offerBackup);
+      refresh();
+    },
   });
   exportButton.onclick = () => {
     try {
