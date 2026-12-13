@@ -10,8 +10,8 @@ test('同一名劍士的精煉配裝可重現面板、圖鑑、正式戰鬥及�
   const { createCharacter, initialStats, DEFAULT_CHARACTER_LOOK } = load('src/game/characters/index.ts');
   const { normalizeAccountStash } = load('src/game/inventory/index.ts');
   const { DEFAULT_DIFFICULTY } = load('src/game/difficulty/index.ts');
-  const { computeCharacterStats } = load('src/widgets/character-panel/model/character-panel.rules.ts');
-  const { evaluateWikiCalculator } = load('src/widgets/wiki/model/wiki.catalog.ts');
+  const { computeCharacterStats } = load('src/game/equipment/index.ts');
+  const { evaluateWikiCalculator } = load('src/web/ui/wiki/model/wiki.catalog.ts');
   const { DefaultBattleSimulator } = load('src/game/runtime/battle-simulator.ts');
   const { clonePracticeConfig, practiceStats, practiceBattleConfig, startExpedition } = load('src/game/stages/index.ts');
   const { gearSummary } = load('src/game/equipment/index.ts');

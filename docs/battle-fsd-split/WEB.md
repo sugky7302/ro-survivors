@@ -4,6 +4,12 @@
 
 [T30](T30.md) 已將擊殺交付移出繪製流程。以下保留 T03 當時的事件順序，現行流程見[劇情步序](STORY.md)。
 
+## T44 路由與共用服務
+
+[八條路由](../../ro-survivors-ng/src/web/app/app.routes.ts)各自載入翻譯領域與頁面。首頁和選角共用背景、工具列及百科。廣場和選角共用配裝方案與造型。角色面板與天賦計算機使用同一個天賦樹元件。[逐檔對照](T44-FILES.md)列出各頁面、對話框與服務的位置。
+
+[啟動設定](../../ro-survivors-ng/src/web/app/app.config.ts)在根注入器提供路由、版本資訊、PWA 更新、選單音效與備份初始化。戰鬥和訓練場各自提供場次宿主。T50 切換正式入口前，兩種建置分別使用各自的一組根元件與啟動設定。詳見 [T44](T44.md)。
+
 ## T43 訓練場與共用面板
 
 [正式戰鬥](../../ro-survivors-ng/src/web/pages/battle/ui/battle.page.ts)與[訓練場](../../ro-survivors-ng/src/web/pages/training-ground/ui/training-ground.page.ts)各自提供 `BattleSessionHost`。兩頁使用相同的畫布、事件交付與固定步。正式頁管理續玩、選卡與結算。訓練頁只讀取角色複本，使用 `practiceBattleConfig` 建立新局。離場時由宿主取消載入並釋放本局資源。

@@ -12,3 +12,6 @@ export * from './ro-button/ro-button.directive';
 export * from './ro-tabs/ro-tabs.component';
 export * from './ro-window/ro-window.component';
 export * from './stat-delta-rows.component';
+export { RoBrandComponent, RoBrandVariant } from './brand/ro-brand.component';
+export { RoExpeditionWindowComponent } from './ro-expedition-window/ro-expedition-window.component';
+export { RoSpritePreviewComponent } from './ro-sprite-preview/ro-sprite-preview.component';

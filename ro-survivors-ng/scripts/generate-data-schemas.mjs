@@ -7,7 +7,6 @@ import { translationKeyPattern } from './i18n-key-usage.mjs';
 import { createStaticModuleLoader } from './load-static-module.mjs';
 import projectTables from './required-data-tables.json' with { type: 'json' };
 
-const legacyDataPath = /^(src\/(?:entities|features|widgets|pages)\/[^/]+)\/data\/([^/]+)\.data\.json$/;
 const moduleDataPath = /^(src\/(?:game(?:\/[^/]+)+|web\/ui\/(?:wiki|skill-tooltip|read-changelog)))\/data\/([^/]+)\.data\.json$/;
 
 /** 檢查資料與兩種 schema。正式專案須保留所有必要資料表，任一診斷都會阻止寫入。 */
@@ -29,10 +28,9 @@ export function validateDataSchemas(root, { write = false, requiredTables = [] }
   for (const file of sources) {
     if (!file.endsWith('.data.json')) continue;
     inspected++;
-    const legacy = legacyDataPath.exec(file);
-    const data = legacy ?? moduleDataPath.exec(file);
+    const data = moduleDataPath.exec(file);
     if (!data) {
-      diagnostics.push(`${file}：資料檔須放在舊 slice、遊戲領域或核定 Web 元件的 data/。`);
+      diagnostics.push(`${file}：資料檔須放在遊戲領域或核定 Web 元件的 data/。`);
       continue;
     }
     const [, slice, name] = data;
@@ -40,7 +38,7 @@ export function validateDataSchemas(root, { write = false, requiredTables = [] }
       diagnostics.push(`重複登錄資料表 ${name}：${tables.get(name)}、${file}。`);
     }
     tables.set(name, file);
-    const schemaFile = `${slice}/${legacy ? 'model/' : ''}${name}.schema.ts`;
+    const schemaFile = `${slice}/${name}.schema.ts`;
     const outputFile = `${slice}/data/${name}.schema.json`;
     expectedSchemas.add(schemaFile);
     expectedSchemas.add(outputFile);

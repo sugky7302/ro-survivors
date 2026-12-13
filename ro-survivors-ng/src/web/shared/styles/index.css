@@ -1,0 +1,9 @@
+/**
+ * 全域主題、共用控制項、戰鬥狀態與品牌樣式依覆寫順序載入。
+ */
+@import './tokens.css';
+@import './quality-colors.css';
+@import './base.css';
+@import './ro-primitives.css';
+@import './battle-hud-statuses.css';
+@import '../../ui/controls/brand/brand.css';

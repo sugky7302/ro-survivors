@@ -22,13 +22,21 @@
 
 前三個模組的根入口為 `src/<模組>/index.ts`。模組內使用相對路徑。畫面型別入口為 `src/game/presentation/index.ts`。只有 renderer 可引用 Three.js。只有 web 可引用 Angular。新模組的正式程式不得匯入 Node 內建模組。
 
-`@web/*` 對應 `src/web/*`。由 main 和 app 組裝路由。路由只引用各頁的 `index.ts`。頁面之間不得互相引用。app 與 pages 可引用 ui、adapters 和 shared。ui 與 adapters 都可引用 shared。shared 不引用上層。adapters 不引用 ui。T40 允許部分既有共用元件直接匯入 Angular 服務。每個例外由 [UI_SERVICES](../scripts/check-boundaries.mjs) 核對 UI 目錄、公開別名與解析後的檔案。限定的測試替身與儲存型別見 `isUiService`。禁止藉此轉匯、動態載入或引用內部檔案。只有頁面能組裝戰鬥場次和畫布。
+`@web/*` 對應 `src/web/*`。由 main 和 app 組裝路由。路由只引用各頁的 `index.ts`。頁面之間不得互相引用。app 與 pages 可引用 ui、adapters 和 shared。ui 與 adapters 都可引用 shared。shared 不引用上層。adapters 不引用 ui。T40、T44 允許部分共用元件直接匯入指定 Angular 服務。每個例外由 [UI_SERVICES](../scripts/check-boundaries.mjs) 核對 UI 目錄、公開別名與解析後的檔案。限定的測試替身與儲存型別見 `isUiService`。禁止藉此轉匯、動態載入或引用內部檔案。只有頁面能組裝戰鬥場次和畫布。
 
 過渡清單 [`LEGACY_BRIDGES`](../scripts/check-boundaries.mjs) 登記每個舊入口與允許的目標。[T25 整合清單](../../docs/battle-fsd-split/T25.md)記錄 M2 基準。[T35](../../docs/battle-fsd-split/T35.md) 後共 72 個轉接檔、79 組來源與目標。若移除引用，須同步清除對應登記。架構檢查會以 `STALE_BRIDGE` 回報失效登記。舊入口只能轉匯公開介面或匯入型別。根入口使用 `@engine`、`@game` 或 `@renderer`。
 
 Web 可透過 `@game/jobs`、`@game/skills`、`@game/monsters`、`@game/stages`、`@game/characters`、`@game/items`、`@game/equipment`、`@game/inventory` 分開載入[第一批](../../docs/battle-fsd-split/T23.md)和[第二批](../../docs/battle-fsd-split/T23-INVENTORY.md)資料。每個別名只指向對應的 `src/game/<領域>/index.ts`。禁止設定 `@game/*`。跨模組引用不得使用相對路徑或深層匯入。
 
 仍有使用端的資料轉接檔與戰鬥公式轉接檔只能透過對應的精確別名轉匯公開介面或引用型別。若舊版入口需要轉匯新模組，先登記完整的來源檔和公開入口檔。最後一個使用端切換後，移除該筆登記。新模組不得回引舊路徑。
+
+### Web 入口與路由
+
+[T44](../../docs/battle-fsd-split/T44.md) 將八個頁面統一放在 [web/pages](../src/web/pages)。目前的 `src/app` 仍由 `angular.json` 選用。舊頁面入口只負責轉匯。新的 [web/app](../src/web/app/app.config.ts) 由 [web/main.ts](../src/web/main.ts) 啟動。T50 接手正式入口、版本資訊與產生檔切換。
+
+- [路由](../src/web/app/app.routes.ts)透過頁面公開入口延遲載入元件。選角專用面板在 `pages/character-select/panels`。廣場專用對話框在 `pages/plaza/dialogs`。
+- 跨頁共用元件在 `web/ui`。跨目錄引用限用元件的 `index.ts`。共用面板的測試替身由 `@web/ui/arena-panels/testing` 提供。全域主題在 `web/shared/styles`，目前的 `src/styles.css` 轉入 `web/styles.css`。
+- 離線更新服務在 `@web/adapters/pwa`。語系與設定分別由 `@web/adapters/locale` 和 `@web/adapters/settings` 提供。配裝方案與已讀關卡由 `@web/adapters/loadout-presets` 和 `@web/adapters/stages-seen` 管理。
 
 ### 瀏覽器與單局
 
@@ -79,9 +87,9 @@ Web 可透過 `@game/jobs`、`@game/skills`、`@game/monsters`、`@game/stages`�
 ## AD-4 遊戲資料
 
 - 職業、技能、怪物、物品、卡片、關卡與天賦等靜態資料，由原作 bundle 擷取。
-- 職業、技能、怪物、關卡、角色、物品、裝備、倉庫、卡片、寶石、局內道具、天賦、難度、狀態效果、寵物、外觀與成就的資料已移到 `src/game/`。保留尚未搬移的 slice。禁止在 `src/` 建立 `*.data.ts`。
+- 職業、技能、怪物、關卡、角色、物品、裝備、倉庫、卡片、寶石、局內道具、天賦、難度、狀態效果、寵物、外觀與成就的資料已移到 `src/game/`。禁止在 `src/` 建立 `*.data.ts`。
 - JSON 資料存於各領域的 `data/*.data.json`。在 `$source` 記錄來源 bundle 和識別名稱。在 `$schema` 指向同目錄的 JSON Schema。
-- 新領域的 Zod Schema 放在 `data/` 上一層的 `*.schema.ts`，舊 slice 沿用 `model/*.schema.ts`。以 `z.infer` 匯出資料型別，由 `pnpm run generate:data-schemas` 產生 JSON Schema。
+- Zod Schema 放在 `data/` 上一層的 `*.schema.ts`。以 `z.infer` 匯出資料型別，由 `pnpm run generate:data-schemas` 產生 JSON Schema。
 - 新領域由 `*.catalog.ts` 靜態讀取 JSON。固定識別碼放在 `*.constants.ts`，衍生效果放在 `*.rules.ts`。正式程式以 `import type` 取用型別。資料驗證在建置和測試時執行。
 - 依語系顯示的資料欄位保存語言 key。語系文字放在 `public/locales/`。
 - `docs/data-baseline.json` 記錄各遷移階段的資料指紋。D2～D7 遷移時比對原數值。
@@ -95,9 +103,9 @@ Web 可透過 `@game/jobs`、`@game/skills`、`@game/monsters`、`@game/stages`�
 - 正式程式以常數比較。靜態資料可保留原值，由 TypeScript 驗證。
 - 職業識別碼由 `game/jobs` 持有。未搬移的同層實體僅透過已登記的 `entities/job/@x/<slice>` 引用職業識別碼。其他職業資料由上層使用公開介面組合。
 - [卡片、寶石與局內道具](../../docs/battle-fsd-split/T23-CARDS.md)各自維護規則和測試。Web 與已登記的轉接檔從 `@game/items` 引用這三個領域。寶石顯示格式與道具提示文字留在 Angular。
-- [天賦、難度與狀態效果](../../docs/battle-fsd-split/T23-TALENTS.md)各有獨立入口。舊版轉接檔依序由 `@game/skills`、`@game/stages`、`@game/monsters` 轉匯。`features/difficulty/api` 負責讀寫難度偏好。
+- [天賦、難度與狀態效果](../../docs/battle-fsd-split/T23-TALENTS.md)各有獨立入口。舊版轉接檔依序由 `@game/skills`、`@game/stages`、`@game/monsters` 轉匯。`web/adapters/difficulty` 負責讀寫難度偏好。
 - [T26 共用屬性與戰鬥公式](../../docs/battle-fsd-split/T26.md)由 `game/characters/stats` 和 `game/combat` 維護。圖鑑使用輕量的素質換算。角色面板、正式戰鬥與訓練場複本經 `@game/stages` 取得完整計算。[T43](../../docs/battle-fsd-split/T43.md) 讓兩頁透過 `BattleSessionHost` 建立各自的單局。兩頁共用 `@web/ui/game-canvas` 與 `@web/ui/arena-panels`。訓練摘要保留開局數值。HUD、DPS 與能力值視窗使用當局狀態。
-- [轉職試煉與 T23 盤點](../../docs/battle-fsd-split/T23-CLOSEOUT.md)列出 60 份遊戲資料與三份待 T44 搬移的顯示資料。`game/progression` 維護城堡試煉，從 `@game/stages` 轉匯以免首頁提前載入技能與裝備。[T35](../../docs/battle-fsd-split/T35.md) 將入場、訓練與播放放入 `game/modes`。`game/progression` 計算結算資料，`game/saves/run-session` 判斷快照資格與身分。`features/run-progress` 負責視窗、批次寫入與重試。
+- [轉職試煉與 T23 盤點](../../docs/battle-fsd-split/T23-CLOSEOUT.md)列出 60 份遊戲資料與三份顯示資料。T44 已將這三份資料移到 `web/ui/wiki` 與 `web/ui/read-changelog`。`game/progression` 維護城堡試煉，從 `@game/stages` 轉匯以免首頁提前載入技能與裝備。[T35](../../docs/battle-fsd-split/T35.md) 將入場、訓練與播放放入 `game/modes`。`game/progression` 計算結算資料，`game/saves/run-session` 判斷快照資格與身分。`web/ui/run-progress` 與 `web/adapters/run-progress` 負責視窗、批次寫入與重試。
 - [T36 無畫面驗證](../../docs/battle-fsd-split/T36.md)從公開遊戲入口建立模擬。`pnpm run check` 會在獨立行程驗證七組事件和快照指紋，禁止載入 Angular 或 Three.js。塔樓首次播放與倒轉共用錄製版本設定。
 - [戰鬥資料](../../docs/battle-fsd-split/T23-BATTLE-DATA.md)依用途拆分。`game/loot` 依單局規則組合掉落表。`game/run-items` 分開維護基礎目錄與實戰規格。`game/stages/deep_tide_rift` 提供招式設定與落點。`game/talents` 保存逐階效果和觸發順序。
 - [地圖、無盡塔與單局存檔](../../docs/battle-fsd-split/T23-RUNS.md)分別在 `game/maps`、`game/modes/endless-tower` 與 `game/saves/run-session` 維護。地圖與無盡塔使用 `@game/stages`。單局存檔與入場裝備驗證使用 `@game`。

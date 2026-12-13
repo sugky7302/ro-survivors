@@ -28,7 +28,7 @@ let version;
 try {
   version = calculateReleases(readRewriteHistory(rootDir)).at(-1).version;
 } catch {
-  const index = JSON.parse(fs.readFileSync(path.join(rootDir, 'src/features/read-changelog/data/changelog-index.data.json'), 'utf8'));
+  const index = JSON.parse(fs.readFileSync(path.join(rootDir, 'src/web/ui/read-changelog/data/changelog-index.data.json'), 'utf8'));
   const news = JSON.parse(fs.readFileSync(path.join(rootDir, 'public/locales/en-us/changelog/standalone.json'), 'utf8'));
   version = news.ngReleases[index.ng[0]].version;
 }

@@ -6,7 +6,7 @@ import ts from 'typescript';
 const cjk = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
 const hangul = /\p{Script=Hangul}/u;
 const dataFile = /(?:\.data\.(?:json|ts)|\/model\/data\/[^/]+\.ts)$/;
-const languageData = /^src\/(?:shared\/lib\/i18n\/|features\/read-changelog\/)/;
+const languageData = /^src\/(?:web\/adapters\/locale\/|web\/ui\/read-changelog\/)/;
 const exceptionsPath = fileURLToPath(new URL('./data-localization-exceptions.json', import.meta.url));
 
 /** 收集需要語系鍵的字串與行號。JSON 另保留欄位名稱供核對識別碼。 */

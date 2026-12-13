@@ -1,4 +1,0 @@
-export {
-  type PlazaNpc, NPC_INTERACTION_DISTANCE, NPC_CLICK_DISTANCE, PLAZA_MAP_ID, PLAZA_START,
-  TRAINING_GROUND_NPC_ID, PLAZA_NPCS, plazaNpc,
-} from '@game/stages';

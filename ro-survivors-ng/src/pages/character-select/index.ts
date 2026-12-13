@@ -1,1 +1,1 @@
-export { CharactersComponent } from './ui/characters.page';
+export * from '@web/pages/character-select';

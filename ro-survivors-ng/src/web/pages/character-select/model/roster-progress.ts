@@ -1,0 +1,144 @@
+import { JobId } from '@game/jobs';
+import {
+  ACCOUNT_STASH_STORAGE_KEY, removeCharacterGear, type AccountStash, type GearInstance,
+  ACHIEVEMENT_STORAGE_KEY, completedAchievements, petAchievementInputs, normalizeAchievements,
+  type AchievementProgress, COSMETICS_STORAGE_KEY, parseCosmeticCollection, type CosmeticCollection,
+  PET_STORAGE_KEY, type PetCollection,
+} from '@game/inventory';
+import { readAccountStash } from '@web/adapters/account-stash';
+import {
+  CHARACTER_STORAGE_KEY, characterJob, normalizeCharacter, removeCharacter, type Character,
+  type CharacterV1,
+} from '@game/characters';
+import {
+  calculateItemGearScore, getCardSlotCount, getEquipmentById, isTwoHandedWeapon, type GearAffix,
+} from '@game/equipment';
+import { scoreCard, JEWEL_TWO_HANDED_MULTIPLIER, scoreJewelSlots } from '@game/items';
+import { runSnapshotKey } from '@game';
+import { isProgressKey, readProgressEntries, replaceProgressEntries, type ProgressKey } from '@web/adapters/save-game';
+import type { StoragePort } from '@web/adapters/storage';
+
+function readParsed(storage: StoragePort, key: string): unknown {
+  const raw = storage.read(key);
+  return raw === null ? undefined : JSON.parse(raw);
+}
+
+/** 讀取倉庫與角色初次進入時使用的舊進度。 */
+export function readStash(storage: StoragePort, characters: readonly CharacterV1[]): AccountStash {
+  return readAccountStash(storage, characters);
+}
+
+/** 讀取並解析本機外觀收藏（含各角色穿戴中的外觀頭飾／武器／盾牌）。 */
+export function readCosmetics(storage: StoragePort): CosmeticCollection {
+  try {
+    return parseCosmeticCollection(readParsed(storage, COSMETICS_STORAGE_KEY));
+  } catch {
+    return { owned: [], worn: {} };
+  }
+}
+
+/** 依角色與帳號紀錄計算成就和染色。讀取或解析失敗時交由頁面處理。 */
+export function profileProgress(storage: StoragePort, characters: readonly CharacterV1[]) {
+  const saved = readParsed(storage, ACHIEVEMENT_STORAGE_KEY) as
+    Partial<AchievementProgress> | undefined;
+  const collection = readParsed(storage, PET_STORAGE_KEY) as PetCollection | undefined;
+  const progress = normalizeAchievements(saved, characters.map(normalizeCharacter));
+  const count = completedAchievements(progress, petAchievementInputs(collection)).length;
+  return { count, dyes: progress.dyes };
+}
+
+export function assignStarterGear(
+  character: Character,
+  stash: AccountStash,
+  nextId: () => string,
+): { character: Character; stash: AccountStash } {
+  if (character.starterGiven) return { character, stash };
+  const equipped = { ...character.equipped };
+  const gear = (characterJob(character.job)?.starterItemIds ?? []).flatMap<GearInstance>(
+    (itemId) => {
+      const definition = getEquipmentById(itemId);
+      if (!definition) return [];
+      const uid = nextId();
+      equipped[definition.slot] ??= uid;
+      return [
+        {
+          uid,
+          itemId,
+          cards: Array.from({ length: getCardSlotCount(itemId) }, () => null),
+          owner: character.id,
+          affixPoolRules: 2,
+        },
+      ];
+    },
+  );
+  return {
+    character: { ...character, equipped, starterGiven: true },
+    stash: { ...stash, inventory: [...stash.inventory, ...gear] },
+  };
+}
+
+export function saveRosterWithStash(
+  storage: StoragePort,
+  characters: readonly CharacterV1[],
+  stash: AccountStash,
+  deletedId?: string,
+): void {
+  const current = new Map(readProgressEntries(storage));
+  current.set(CHARACTER_STORAGE_KEY, JSON.stringify(characters));
+  current.set(ACCOUNT_STASH_STORAGE_KEY, JSON.stringify(stash));
+  if (deletedId) {
+    current.delete(runSnapshotKey(deletedId));
+    deleteIfProgressKey(current, `ro-survivors.stages-seen.v1.${deletedId}`);
+    const cosmetics = readParsed(storage, COSMETICS_STORAGE_KEY) as CosmeticCollection | undefined;
+    if (cosmetics && Object.hasOwn(cosmetics.worn, deletedId)) {
+      const worn = { ...cosmetics.worn };
+      delete worn[deletedId];
+      current.set(COSMETICS_STORAGE_KEY, JSON.stringify({ ...cosmetics, worn }));
+    }
+  }
+  replaceProgressEntries(current, storage);
+}
+
+function deleteIfProgressKey(current: Map<ProgressKey, string>, key: string) {
+  if (isProgressKey(key)) current.delete(key);
+}
+
+export function deleteRosterCharacter(
+  storage: StoragePort,
+  characters: readonly CharacterV1[],
+  stash: AccountStash,
+  id: string,
+  deletePresets?: (characterId: string) => void,
+): void {
+  saveRosterWithStash(storage, removeCharacter(characters, id), removeCharacterGear(stash, id), id);
+  deletePresets?.(id);
+}
+
+export function gearScore(character: CharacterV1, stash: AccountStash): number {
+  const job = character.job === 'novice' ? JobId.Swordsman : character.job;
+  return [...new Set(Object.values(character.equipped ?? {}))].reduce((sum, uid) => {
+    const gear = stash.inventory.find((item) => item.uid === uid);
+    if (!gear) return sum;
+    const cards = gear.cards.reduce<number>(
+      (total, card) => total + (card ? scoreCard(card, job) : 0),
+      0,
+    );
+    const definition = getEquipmentById(gear.itemId);
+    const jewels = scoreJewelSlots(
+      (gear.jewels ?? []).filter((value): value is string => typeof value === 'string'),
+      job,
+      definition && isTwoHandedWeapon(definition) ? JEWEL_TWO_HANDED_MULTIPLIER : 1,
+    );
+    return (
+      sum +
+      calculateItemGearScore(
+        {
+          ...gear,
+          affixes: gear.affixes as readonly GearAffix[] | undefined,
+        },
+        job,
+        { cardScoresSum: cards, jewelScoresSum: jewels },
+      )
+    );
+  }, 0);
+}

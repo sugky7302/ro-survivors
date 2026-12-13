@@ -593,7 +593,7 @@
   },
   {
     "id": "d8-wiki-combat-statCards",
-    "source": "src/widgets/wiki/data/wiki-combat.data.json",
+    "source": "src/web/ui/wiki/data/wiki-combat.data.json",
     "field": "statCards",
     "mode": "values",
     "count": 6,
@@ -601,7 +601,7 @@
   },
   {
     "id": "d8-wiki-combat-damageChain",
-    "source": "src/widgets/wiki/data/wiki-combat.data.json",
+    "source": "src/web/ui/wiki/data/wiki-combat.data.json",
     "field": "damageChain",
     "mode": "values",
     "count": 8,
@@ -609,7 +609,7 @@
   },
   {
     "id": "d8-wiki-combat-damageSources",
-    "source": "src/widgets/wiki/data/wiki-combat.data.json",
+    "source": "src/web/ui/wiki/data/wiki-combat.data.json",
     "field": "damageSources",
     "mode": "values",
     "count": 3,
@@ -617,7 +617,7 @@
   },
   {
     "id": "d8-wiki-combat-survivalStates",
-    "source": "src/widgets/wiki/data/wiki-combat.data.json",
+    "source": "src/web/ui/wiki/data/wiki-combat.data.json",
     "field": "survivalStates",
     "mode": "values",
     "count": 9,
@@ -625,7 +625,7 @@
   },
   {
     "id": "d8-wiki-loot-runRhythm",
-    "source": "src/widgets/wiki/data/wiki-loot.data.json",
+    "source": "src/web/ui/wiki/data/wiki-loot.data.json",
     "field": "runRhythm",
     "mode": "values",
     "count": 6,
@@ -633,7 +633,7 @@
   },
   {
     "id": "d8-wiki-loot-gearSlots",
-    "source": "src/widgets/wiki/data/wiki-loot.data.json",
+    "source": "src/web/ui/wiki/data/wiki-loot.data.json",
     "field": "gearSlots",
     "mode": "values",
     "count": 7,

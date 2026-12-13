@@ -1,1 +1,1 @@
-export { LegalPage } from './ui/legal.page';
+export * from '@web/pages/legal';

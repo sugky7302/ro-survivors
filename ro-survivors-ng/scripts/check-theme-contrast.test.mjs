@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const css = readFileSync(path.join(root, 'src/shared/styles/tokens.css'), 'utf8');
+const css = readFileSync(path.join(root, 'src/web/shared/styles/tokens.css'), 'utf8');
 
 /** 取得權杖的淺色與深色值；只支援 `light-dark(#hex, #hex)` 形式。 */
 function token(name) {
@@ -85,7 +85,7 @@ test('淺色模式的按鈕權杖維持原本外觀', () => {
 });
 
 test('淺色只有優秀使用較亮的強調色，且在白底與卡片漸層上達 3:1', () => {
-  const palette = readFileSync(path.join(root, 'src/shared/styles/quality-colors.css'), 'utf8');
+  const palette = readFileSync(path.join(root, 'src/web/shared/styles/quality-colors.css'), 'utf8');
   const accent = palette.match(/--quality-uncommon-accent: light-dark\((#[0-9a-f]{6}), var\(--quality-uncommon-dark\)\)/)?.[1];
   const tint = palette.match(/--quality-uncommon-bg: light-dark\((#[0-9a-f]{6}),/)?.[1];
   assert.equal(accent, '#00a32a');

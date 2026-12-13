@@ -14,7 +14,7 @@ const onlineModules = /^(?:@angular\/common\/http|axios|socket\.io-client|ws|ky|
 const localFetches = new Map([
   // 與目前文件同源的 PWA 應用程式殼。
   ['src/web/adapters/locale/locale-catalog-loader.ts', ['fetch(url)']],
-  ['src/shared/lib/pwa/worker-channel.ts', [
+  ['src/web/adapters/pwa/worker-channel.ts', [
     'view.fetch(newURL("index.html",base))', 'view.fetch(url)', 'view.fetch(newURL("build-info.json",base))',
   ]],
   // 素材索引、特效與音效載入器。
@@ -37,7 +37,7 @@ const localInitializers = new Map([
   ['src/web/adapters/locale/locale-catalog-loader.ts', ['url', '`locales/${localeFolders[locale]}/${file}`']],
   ['src/web/adapters/battle/battle-arena-session.ts', ['mapUrl', 'resolveManifestMapUrl(manifest, mapId)']],
   ['src/web/adapters/assets/palette-swapper.ts', ['jsonUrl', 'resolveAssetUrl(normalizedPath, base)']],
-  ['src/shared/lib/pwa/worker-channel.ts', ['url', 'newURL("sw.js",base)']],
+  ['src/web/adapters/pwa/worker-channel.ts', ['url', 'newURL("sw.js",base)']],
 ]);
 
 function isAssetUrl(text) {

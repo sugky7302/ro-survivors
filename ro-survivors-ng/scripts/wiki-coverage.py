@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""列出原作百科各章的翻譯字串，以及新版 src/widgets/wiki 尚未使用的字串。
+"""列出原作百科各章的翻譯字串，以及新版 src/web/ui/wiki 尚未使用的字串。
 
-用法：python3 -I scripts/wiki-coverage.py <原作 main-*.js> <新版 src/widgets/wiki> [核准清單.json] [章節 id | -v]
+用法：python3 -I scripts/wiki-coverage.py <原作 main-*.js> <新版 src/web/ui/wiki> [核准清單.json] [章節 id | -v]
 核准清單是 {"<西文字串>": "<理由>"}，用於刻意不移植的線上內容。
 """
 import json, re, sys

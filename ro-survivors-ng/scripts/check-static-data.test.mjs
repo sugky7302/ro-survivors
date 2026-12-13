@@ -28,9 +28,9 @@ function setupFixture(context) {
     fs.writeFileSync(file, typeof value === 'string' ? value : JSON.stringify(value));
   }
 
-  const source = 'src/entities/sample/data/sample.data.json';
-  const schema = 'src/entities/sample/model/sample.schema.ts';
-  const generated = 'src/entities/sample/data/sample.schema.json';
+  const source = 'src/game/sample/data/sample.data.json';
+  const schema = 'src/game/sample/sample.schema.ts';
+  const generated = 'src/game/sample/data/sample.schema.json';
   const data = { $schema: './sample.schema.json', $source: 'test bundle', amount: 10, nameKey: 'skill.sample.name' };
   write('tsconfig.json', { compilerOptions: { module: 'preserve', resolveJsonModule: true } });
   write('public/locales/index.json', { skill: ['skill.json'] });
@@ -52,7 +52,7 @@ function addModuleTable({ root, write, schema, data }, owner, name) {
   write(`${owner}/data/${name}.data.json`, { ...data, $schema: filename });
 }
 
-test('舊資料、遊戲領域、巢狀關卡與 Web 圖鑑各自驗證一次', (context) => {
+test('遊戲領域、巢狀關卡與 Web 圖鑑各自驗證一次', (context) => {
   const fixture = setupFixture(context);
   const { root } = fixture;
   addModuleTable(fixture, 'src/game/skills', 'skills');
@@ -67,12 +67,13 @@ test('重複來源、缺整組資料或無效位置均阻止產生檔寫入', (c
   const { root, write, generated } = fixture;
   addModuleTable(fixture, 'src/game/skills', 'sample');
   addModuleTable(fixture, 'src/engine/private', 'misplaced');
+  write('src/widgets/wiki/data/legacy.data.json', {});
   write('src/game/stages/deep_tide_rift/extra.schema.ts', 'export default {};');
   write('src/web/ui/wiki/data/wiki-loot.schema.json', {});
   const { diagnostics } = validateDataSchemas(root, {
     write: true, requiredTables: ['sample', 'removed'],
   });
-  for (const pattern of [/重複.*sample/, /缺少.*removed/, /misplaced\.data\.json/, /extra\.schema\.ts/, /wiki-loot\.schema\.json/]) {
+  for (const pattern of [/重複.*sample/, /缺少.*removed/, /misplaced\.data\.json/, /legacy\.data\.json/, /extra\.schema\.ts/, /wiki-loot\.schema\.json/]) {
     assert.ok(diagnostics.some(line => pattern.test(line)), diagnostics.join('\n'));
   }
   assert.equal(fs.existsSync(path.join(root, generated)), false);
@@ -133,6 +134,26 @@ test('data 只能由同 slice 的 model 匯入，正式入口可再匯出 schema
   ] });
   assert.equal(diagnostics.filter(({ code }) => code === 'PRIVATE_DATA_IMPORT').length, 3);
   assert.ok(diagnostics.some(({ code }) => code === 'DATA_SCHEMA_RUNTIME_IMPORT'));
+});
+
+test('百科資料只由百科 model 載入，頁面與其他元件只能引用公開入口', () => {
+  const page = 'src/web/pages/title/ui/title.page.ts';
+  const toolbar = 'src/web/ui/entry-toolbar/ui/toolbar.ts';
+  const api = 'src/web/ui/wiki/index.ts';
+  const model = 'src/web/ui/wiki/model/wiki-loot.ts';
+  const data = 'src/web/ui/wiki/data/wiki-loot.data.json';
+  const files = [page, toolbar, api, model, data];
+  const edges = [
+    { from: page, to: api, kind: 'import' },
+    { from: toolbar, to: api, kind: 'import' },
+    { from: api, to: model, kind: 'export' },
+    { from: model, to: data, kind: 'import' },
+  ];
+  assert.deepEqual(validateGraph({ files, edges }), []);
+  for (const [from, to] of [[page, data], [toolbar, model], [api, data]]) {
+    const errors = validateGraph({ files, edges: [{ from, to, kind: 'import' }] });
+    assert.ok(errors.some(error => error.code === 'MODULE_IMPORT'));
+  }
 });
 
 test('列出西文殘留，保留原名、共用拼字及巴葡待複核值', (context) => {
@@ -256,7 +277,7 @@ test('裝備提示統一由 inspect-gear 組裝，共用提示負責渲染', () 
 
 test('暫停與結算的提示沿用視窗的介面比例', () => {
   const summary = fs.readFileSync(new URL('../src/web/ui/pause-summary/ui/pause-summary.component.ts', import.meta.url), 'utf8');
-  const base = fs.readFileSync(new URL('../src/shared/styles/base.css', import.meta.url), 'utf8');
+  const base = fs.readFileSync(new URL('../src/web/shared/styles/base.css', import.meta.url), 'utf8');
   assert.equal(/--ui\s*:/u.test(summary), false, '暫停與結算須從根元素繼承介面比例');
   assert.match(summary, /\.overlay\s*>\s*ro-window\s*\{\s*--ro-tooltip-zoom:\s*1\s*;/u);
   assert.match(base, /\.overlay\s*>\s*\*\s*\{\s*zoom:\s*var\(--ui\)\s*;/u);
@@ -425,18 +446,12 @@ test('拒絕新舊目錄的 .data.ts，保留目錄入口與 JSON 資料', () =>
 
 test('遊戲資料留在 game，正式程式透過同領域的 catalog 讀取', () => {
   const src = path.resolve(import.meta.dirname, '../src');
-  // TODO: docs/battle-fsd-split/TASK.md T44 - 三份顯示資料移至 web/ui 後移除舊路徑清單。
-  const legacyViews = new Set([
-    'features/read-changelog/data/changelog-index.data.json',
-    'widgets/wiki/data/wiki-combat.data.json',
-    'widgets/wiki/data/wiki-loot.data.json',
-  ]);
   for (const entry of fs.readdirSync(src, { recursive: true, withFileTypes: true })) {
     if (!entry.isFile()) continue;
     const file = path.join(entry.parentPath, entry.name);
     const relative = path.relative(src, file).replaceAll('\\', '/');
     if (relative.endsWith('.data.json')) {
-      assert.ok(/^(game|web\/ui)\//.test(relative) || legacyViews.has(relative), relative);
+      assert.ok(/^(game|web\/ui)\//.test(relative), relative);
     }
     if (!relative.startsWith('game/') || !relative.endsWith('.ts') || /\.(spec|test)\.ts$/.test(relative)) continue;
     const source = fs.readFileSync(file, 'utf8');
@@ -710,12 +725,11 @@ test('戰鬥公式只允許指定的舊入口轉匯，拒絕深層路徑與未�
     'src/widgets/battle-arena/model/player/player-init.ts',
     'src/widgets/battle-arena/model/progression/passive-upgrade.ts',
     'src/widgets/battle-arena/model/battle-stat-breakdown.ts',
-    'src/widgets/character-panel/model/combat-stats.ts',
   ];
   for (const file of entries) write(file, "export * from '@game/stages';");
   assert.deepEqual(checkProject(root).diagnostics, []);
   for (const file of entries) write(file, "export * from '@game/combat/formulas';");
-  const outsider = 'src/widgets/character-panel/model/other.ts';
+  const outsider = 'src/widgets/character-panel/model/combat-stats.ts';
   write(outsider, "export * from '@game/stages';");
   const errors = checkProject(root).diagnostics;
   for (const file of entries) assert.ok(errors.some(d => d.from === file && d.code === 'FORBIDDEN_REFERENCE'));

@@ -5,34 +5,40 @@
       "text:RO Survivors": 1
     }
   },
-  "src/features/difficulty/ui/difficulty-panel.component.ts": {
+  "src/web/index.html": {
+    "reason": "應用程式名稱（RO Survivors）",
+    "values": {
+      "text:RO Survivors": 1
+    }
+  },
+  "src/web/pages/plaza/dialogs/difficulty/ui/difficulty-panel.component.ts": {
     "reason": "階級標籤與動態模板片段",
     "values": {
       "text:Base ×": 1,
       "text:Tier 3": 1
     }
   },
-  "src/features/legal-notice/ui/legal-notice.component.ts": {
+  "src/web/ui/legal-notice/ui/legal-notice.component.ts": {
     "reason": "函式庫／音樂署名",
     "values": {
       "text:· SoundTeMP": 1,
       "text:Angular · Three.js": 1
     }
   },
-  "src/pages/character-select/ui/characters.page.html": {
+  "src/web/pages/character-select/ui/characters.page.html": {
     "reason": "動態模板片段（Base/Job Lv 標籤待抽 key）",
     "values": {
       "text:Base Lv  · Job Lv": 1
     }
   },
-  "src/widgets/character-panel/ui/character-panel.component.ts": {
+  "src/web/pages/plaza/dialogs/character-panel/ui/character-panel.component.ts": {
     "reason": "動態模板片段（Base/Job Lv 標籤待抽 key）",
     "values": {
       "text:Base Lv": 1,
       "text:Job Lv": 1
     }
   },
-  "src/widgets/jeweler/ui/jeweler-dialog.component.ts": {
+  "src/web/pages/plaza/dialogs/jeweler/ui/jeweler-dialog.component.ts": {
     "reason": "動態模板片段",
     "values": {
       "text:Q: %": 1

@@ -1,1 +1,1 @@
-export { CreditsPage } from './ui/credits.page';
+export * from '@web/pages/credits';

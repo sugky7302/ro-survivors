@@ -38,15 +38,22 @@ const WEB_IMPORTS = new Map([
 ]);
 // 共用元件只讀取已指定的 Angular 服務。單局、輸入與音效一律由頁面組裝。
 const UI_SERVICES = new Map([
-    ['locale', ['arena-panels', 'training-tools', 'auto-backup', 'battle-hud', 'battle-stat-window', 'chat-log', 'controls',
+    ['locale', ['entry-toolbar', 'jewel', 'legal-notice', 'loadout-presets', 'manage-cosmetics',
+        'manage-pets', 'read-changelog', 'save-transfer', 'stage', 'talent-tree', 'wiki', 'arena-panels', 'training-tools', 'auto-backup', 'battle-hud', 'battle-stat-window', 'chat-log', 'controls',
         'dps-meter', 'drop-reveal', 'inspect-gear', 'item', 'level-up-picker', 'options',
         'pause-summary', 'run-item', 'run-progress', 'settings', 'skill']],
-    ['assets', ['arena-panels', 'controls', 'inspect-gear', 'run-item', 'skill']],
+    ['assets', ['entry-backdrop', 'manage-cosmetics', 'manage-pets', 'talent-tree', 'wiki',
+        'arena-panels', 'controls', 'inspect-gear', 'run-item', 'skill']],
     ['player-settings', ['battle-hud', 'battle-stat-window', 'chat-log', 'dps-meter', 'options', 'pause-summary', 'settings']],
     ['auto-backup', ['auto-backup', 'chat-log']],
     ['chat-log', ['chat-log']],
     ['cheat-commands', ['chat-log']],
-    ['settings', ['settings']],
+    ['settings', ['settings', 'wiki']],
+    ['loadout-presets', ['loadout-presets']],
+    ['manage-cosmetics', ['manage-cosmetics']],
+    ['account-stash', ['save-transfer']],
+    ['save-game', ['save-transfer']],
+    ['save-transfer', ['save-transfer']],
 ]);
 
 /** 限定共用元件的服務入口。測試資料與儲存替身不得進入正式畫面。 */
@@ -57,7 +64,11 @@ function isUiService(from, to, edge) {
     if (!edge.specifier?.startsWith('@web/adapters/') || to.file !== 'src/web/adapters/' + entry + '/index.ts') return false;
     if (entry === 'storage') {
         return (from.slice === 'inspect-gear' && edge.kind === 'type-import')
-            || (from.file.endsWith('.spec.ts') && ['dps-meter', 'options', 'run-progress', 'settings'].includes(from.slice));
+            || (from.slice === 'read-changelog' && edge.kind === 'type-import')
+            || ['src/web/ui/read-changelog/ui/changelog.component.ts',
+                'src/web/ui/save-transfer/ui/save-transfer.component.ts',
+                'src/web/ui/save-transfer/lib/legacy-zeny-notice.ts'].includes(from.file)
+            || (from.file.endsWith('.spec.ts') && ['entry-toolbar', 'legal-notice', 'read-changelog', 'save-transfer', 'dps-meter', 'options', 'run-progress', 'settings'].includes(from.slice));
     }
     if (entry === 'locale/testing') return from.file.endsWith('.spec.ts') && UI_SERVICES.get('locale').includes(from.slice);
     return UI_SERVICES.get(entry)?.includes(from.slice) ?? false;
@@ -65,30 +76,16 @@ function isUiService(from, to, edge) {
 
 // 每次搬移時只登記舊入口與新入口的精確路徑對。最後一個使用端切換後移除。
 const LEGACY_BRIDGES = new Map([
-    ['src/widgets/special-dungeons/model/special-dungeons.rules.ts', ['src/game/stages/index.ts']],
-    ['src/features/character-create/model/creation.ts', ['src/game/characters/index.ts']],
-    ['src/features/save-transfer/model/transfer-save.ts', ['src/web/adapters/save-transfer/index.ts']],
-    ['src/features/save-transfer/model/forge-transfer.ts', ['src/game/inventory/index.ts']],
-    ['src/features/save-transfer/model/preview.rules.ts', ['src/game/inventory/index.ts']],
-    ['src/widgets/festival/model/rewards.ts', ['src/game/stages/index.ts']],
-    ['src/pages/plaza/model/click-move.ts', ['src/game/stages/index.ts']],
-    ['src/pages/plaza/model/armory.rules.ts', ['src/game/inventory/index.ts']],
-    ['src/pages/plaza/model/story-skip.rules.ts', ['src/game/stages/index.ts']],
-    ['src/pages/plaza/model/town-engine.ts', ['src/game/stages/index.ts', 'src/renderer/index.ts']],
-    ['src/pages/plaza/model/plaza-labels.ts', ['src/renderer/index.ts']],
-    ['src/pages/plaza/model/plaza-camera.ts', ['src/renderer/index.ts']],
-    ['src/pages/plaza/lib/plaza-scene.ts', ['src/web/adapters/plaza/index.ts']],
-    ['src/pages/plaza/model/south-gate.ts', ['src/game/stages/index.ts']],
-    ['src/pages/plaza/model/plaza-pet-patrol.ts', ['src/game/stages/index.ts']],
-    ['src/pages/plaza/model/npc-registry.ts', ['src/game/stages/index.ts']],
-    ['src/widgets/stage-select/model/stage-select.rules.ts', ['src/game/stages/index.ts']],
-    ['src/widgets/jeweler/model/jeweler.rules.ts', ['src/game/equipment/index.ts']],
-    ['src/widgets/character-panel/model/character-panel.rules.ts', ['src/game/equipment/index.ts']],
-    ['src/widgets/character-panel/model/gear-socket.rules.ts', ['src/game/equipment/index.ts']],
-    ['src/widgets/blacksmith/model/blacksmith-upgrade.rules.ts', ['src/game/equipment/index.ts']],
-    ['src/widgets/blacksmith/model/blacksmith.rules.ts', ['src/game/equipment/index.ts']],
-    ['src/features/loadout-presets/model/preset.rules.ts', ['src/game/equipment/index.ts']],
-    ['src/features/loadout-presets/model/preset.types.ts', ['src/game/equipment/index.ts']],
+    ['src/pages/title/index.ts', ['src/web/pages/title/index.ts']],
+    ['src/pages/character-select/index.ts', ['src/web/pages/character-select/index.ts']],
+    ['src/pages/credits/index.ts', ['src/web/pages/credits/index.ts']],
+    ['src/pages/legal/index.ts', ['src/web/pages/legal/index.ts']],
+    ['src/pages/plaza/index.ts', ['src/web/pages/plaza/index.ts']],
+    ['src/pages/talent-calculator/index.ts', ['src/web/pages/talent-calculator/index.ts']],
+    ['src/shared/lib/pwa/index.ts', ['src/web/adapters/pwa/index.ts']],
+    ['src/widgets/wiki/index.ts', ['src/web/ui/wiki/index.ts']],
+    ['src/entities/jewel/model/jewel-display.ts', ['src/web/ui/jewel/index.ts']],
+    ['src/entities/stage/model/stage-text.ts', ['src/web/ui/stage/index.ts']],
     ['src/features/npc-shop/model/shop.ts', ['src/game/inventory/index.ts']],
     ['src/pages/training-ground/index.ts', ['src/web/pages/training-ground/index.ts']],
     ['src/features/run-progress/model/game.ts', ['src/game/stages/index.ts']],
@@ -116,7 +113,6 @@ const LEGACY_BRIDGES = new Map([
     ['src/widgets/battle-arena/model/combat/damage-pipeline.ts', ['src/game/stages/index.ts']],
     ['src/widgets/battle-arena/model/player/player-init.ts', ['src/game/stages/index.ts']],
     ['src/widgets/battle-arena/model/progression/passive-upgrade.ts', ['src/game/stages/index.ts']],
-    ['src/widgets/character-panel/model/combat-stats.ts', ['src/game/stages/index.ts']],
     ['src/entities/account-stash/model/account-stash.ts', ['src/game/inventory/index.ts']],
     ['src/entities/achievement/index.ts', ['src/game/inventory/index.ts']],
     ['src/entities/card/index.ts', ['src/game/items/index.ts']],
@@ -168,10 +164,7 @@ const LEGACY_BRIDGES = new Map([
     ['src/entities/skill/index.ts', ['src/web/ui/skill/index.ts']],
     ['src/features/auto-backup/index.ts', ['src/web/adapters/auto-backup/index.ts', 'src/web/ui/auto-backup/index.ts']],
     ['src/features/cheat-commands/index.ts', ['src/web/adapters/cheat-commands/index.ts']],
-    ['src/features/difficulty/api/difficulty.repository.ts', ['src/web/adapters/difficulty/index.ts']],
     ['src/features/inspect-gear/index.ts', ['src/web/ui/inspect-gear/index.ts']],
-    ['src/features/manage-cosmetics/model/paperdoll-appearance.ts', ['src/web/adapters/manage-cosmetics/index.ts']],
-    ['src/features/manage-cosmetics/model/stylist.ts', ['src/web/adapters/manage-cosmetics/index.ts']],
     ['src/features/run-progress/index.ts', ['src/web/adapters/run-progress/index.ts', 'src/web/ui/run-progress/index.ts']],
     ['src/features/settings/index.ts', ['src/web/ui/settings/index.ts', 'src/web/adapters/settings/index.ts']],
     ['src/pages/battle/index.ts', ['src/web/pages/battle/index.ts']],
@@ -225,6 +218,16 @@ function moduleViolation(from, to, edge) {
     if (domainEntry && to.file !== domainEntry) return `${edge.specifier} 必須指向 ${domainEntry}。`;
     if (from.layer === to.layer) {
         if (from.layer === 'web') {
+            if (to.segment === 'ui' && (from.segment !== 'ui' || from.slice !== to.slice)) {
+                const testing = from.file.endsWith('.spec.ts') && to.file === 'src/web/ui/arena-panels/testing.ts';
+                if (!testing && to.file !== `src/web/ui/${to.slice}/index.ts`) {
+                    return '跨元件引用只能使用 UI 公開入口。';
+                }
+            }
+            if (to.segment === 'ui' && to.file.endsWith('.data.json') &&
+                (!from.file.startsWith(`src/web/ui/${to.slice}/model/`) || edge.kind !== 'import')) {
+                return '顯示資料只能由所屬 UI 的 model 載入。';
+            }
             if (from.segment === 'pages' && to.segment === 'pages' && from.slice !== to.slice) {
                 return '頁面不可直接引用其他頁面。';
             }

@@ -1,0 +1,173 @@
+import { TranslateService } from '@web/adapters/locale';
+import { TestBed } from '@angular/core/testing';
+import { normalizeAccountStash } from '@game/inventory';
+import { createCharacter, initialStats } from '@game/characters';
+import { AssetManifestService } from '@web/adapters/assets';
+import { describe, expect, it } from 'vitest';
+import { EquipTabComponent } from './equip-tab.component';
+import { useLocaleFixtures } from '@web/adapters/locale/testing';
+
+useLocaleFixtures();
+
+function makeChar() {
+  return createCharacter(
+    {
+      name: 'Knightly',
+      slot: 0,
+      job: 'swordsman',
+      look: { gender: 'm', hair: 1, hairColor: 0, cloth: 0 },
+      stats: initialStats(),
+    },
+    { id: 'c1', createdAt: 1000, characters: [] },
+  );
+}
+
+async function setup() {
+  TestBed.configureTestingModule({
+    providers: [{
+      provide: AssetManifestService,
+      useValue: { resolveUrl: (path: string) => `assets/${path}`, manifest: () => null, load: () => Promise.reject(new Error('no manifest')), base: () => '' },
+    }],
+  });
+  const i18n = TestBed.inject(TranslateService);
+  await i18n.setLocale('es');
+  await i18n.preloadDomains(['equipment', 'attribute', 'card', 'skill', 'npc']);
+  const fixture = TestBed.createComponent(EquipTabComponent);
+  const character = { ...makeChar(), equipped: { weapon: 'w1' } };
+  const stash = normalizeAccountStash({
+    inventory: [
+      { uid: 'w1', itemId: 1104, refine: 3, cards: [4001, null], quality: 2,
+        affixes: [{ stat: 'str', value: 3 }, { stat: 'crit', value: 0.02 }] },
+      { uid: 'w2', itemId: 1105, refine: 0, cards: [], quality: 0 },
+      { uid: 'a1', itemId: 2302, refine: 0, cards: [], quality: 0 },
+    ],
+  });
+  fixture.componentRef.setInput('character', character);
+  fixture.componentRef.setInput('stash', stash);
+  fixture.detectChanges();
+  return { fixture, character, stash };
+}
+
+describe('ro-equip-tab 原作裝備分頁', () => {
+  it('欄位順序：左 5 格與右 5 格與原作 z() 一致', async () => {
+    const { fixture } = await setup();
+    const component = fixture.componentInstance;
+    expect(component.leftSlots().map((s) => s.id)).toEqual([
+      'head_top', 'head_mid', 'armor', 'garment', 'acc1',
+    ]);
+    expect(component.rightSlots().map((s) => s.id)).toEqual([
+      'head_low', 'weapon', 'shield', 'shoes', 'acc2',
+    ]);
+  });
+
+  it('未選取時比較欄顯示提示文字', async () => {
+    const { fixture } = await setup();
+    const root: HTMLElement = fixture.nativeElement;
+    expect(fixture.componentInstance.comparedCandidate()).toBeNull();
+    expect(root.querySelector('.cmp-hint')?.textContent).toContain(
+      'Pasa el ratón por un objeto de la lista (o tócalo) para ver qué ganas y qué pierdes.',
+    );
+  });
+
+  it('「此欄位」標題帶數量，且只列出可裝進目前欄位、未裝備的物品', async () => {
+    const { fixture } = await setup();
+    const component = fixture.componentInstance;
+    component.selectedSlot.set('weapon');
+    fixture.detectChanges();
+
+    const candidates = component.candidates();
+    expect(candidates.length).toBe(1); // w1 已裝備被排除、a1 是護甲也被排除
+    expect(candidates[0]?.gear.uid).toBe('w2');
+
+    const root: HTMLElement = fixture.nativeElement;
+    const listTitle = Array.from(root.querySelectorAll('.box-title'))[2];
+    expect(listTitle?.textContent).toContain('Para esta ranura');
+    expect(listTitle?.textContent).toContain('(1)');
+  });
+
+  it('詳細欄順序：主要數值在詞綴清單之前（原作 p(P) → Ri()）', async () => {
+    const { fixture } = await setup();
+    const component = fixture.componentInstance;
+    component.selectedSlot.set('weapon');
+    fixture.detectChanges();
+
+    const root: HTMLElement = fixture.nativeElement;
+    const detail = root.querySelector('.eq-info')!;
+    const baseIndex = Array.from(detail.children).findIndex((el) => el.classList.contains('base-stats'));
+    const listIndex = Array.from(detail.children).findIndex((el) => el.classList.contains('bon-list'));
+    expect(baseIndex).toBeGreaterThanOrEqual(0);
+    expect(listIndex).toBeGreaterThan(baseIndex);
+  });
+
+  it('詳細欄分開標示固定與隨機屬性，並顯示卡槽狀態', async () => {
+    const { fixture } = await setup();
+    const component = fixture.componentInstance;
+    component.selectedSlot.set('weapon');
+    fixture.detectChanges();
+
+    const gear = component.currentEquippedGear()!;
+    expect(gear.uid).toBe('w1');
+
+    const lines = component.affixLines(gear);
+    expect(lines.some((l) => l.source === 'fixed' && l.text === '+1.1% Área')).toBe(true);
+    expect(lines.some((l) => l.source === 'random' && l.text.includes('+3 STR'))).toBe(true);
+    expect(lines.some((l) => l.source === 'random' && l.text.includes('+2.2%') && l.text.includes('Crítico'))).toBe(true);
+
+    const slots = component.gearDetail(gear).rows;
+    expect(slots).toHaveLength(2);
+    expect(slots[0]?.filled).toBe(true);
+    expect(slots[1]?.filled).toBe(false);
+
+    const root: HTMLElement = fixture.nativeElement;
+    expect(root.querySelector('.bon-list')?.textContent).toContain('◆ +1.1% Área');
+    expect(root.querySelector('.bon-list')?.textContent).toContain('◇ +3 STR');
+    expect(root.querySelector('.eq-info [data-shape="card"][data-filled="true"]')).toBeTruthy();
+    expect(root.querySelectorAll('.eq-info [data-shape="card"]').length).toBe(2);
+    expect(root.querySelector('.eq-info ro-detail-footer')?.lastElementChild?.textContent)
+      .toBe(`GS ${component.scoreOf(gear)}`);
+  });
+
+  it('懸停或點選候選裝備時顯示 Gearscore 差值與 Ganas/Pierdes 屬性增減', async () => {
+    const { fixture } = await setup();
+    const component = fixture.componentInstance;
+    component.selectedSlot.set('weapon');
+    fixture.detectChanges();
+
+    const root: HTMLElement = fixture.nativeElement;
+    const cand = root.querySelector<HTMLElement>('.cand-list .cand')!;
+    cand.dispatchEvent(new MouseEvent('mouseenter', { bubbles: true }));
+    fixture.detectChanges();
+
+    expect(component.comparedCandidate()?.gear.uid).toBe('w2');
+    expect(root.querySelector('.cmp-head .diff-pill')).toBeTruthy();
+    const delta = component.comparisonDelta()!;
+    expect(delta.gain.length + delta.lose.length).toBeGreaterThan(0);
+    expect(delta.lose).toContain('+2.2% Crítico');
+    expect(root.querySelector('.cmp-sec.down')?.textContent).toContain('+2.2% Crítico');
+    expect(root.querySelector('.cmp-sec.up, .cmp-sec.down')).toBeTruthy();
+  });
+});
+
+describe('ro-equip-tab 插槽與 GS', () => {
+  it('武器欄顯示插槽 ◇◇／◆◇ 與 GS 分數', async () => {
+    const { fixture } = await setup();
+    const root: HTMLElement = fixture.nativeElement;
+    const slots = [...root.querySelectorAll('.equip-slot')] as HTMLElement[];
+    const weapon = slots.find((el) => el.dataset['slot'] === 'weapon');
+    expect(weapon).toBeTruthy();
+    expect(weapon!.querySelector('.cards')?.textContent).toBe('◆◇'); // 1 插卡、1 空
+    expect(weapon!.querySelector('.slot-gs')?.textContent?.trim()).toMatch(/^\d+$/);
+    expect(weapon!.querySelector('.slot-side')).toBeTruthy();
+  });
+
+  it('空欄位不顯示 GS 與插槽', async () => {
+    const { fixture } = await setup();
+    const root: HTMLElement = fixture.nativeElement;
+    const slots = [...root.querySelectorAll('.equip-slot')] as HTMLElement[];
+    const empty = slots.find((el) => el.dataset['slot'] === 'armor');
+    expect(empty).toBeTruthy();
+    expect(empty!.querySelector('.slot-side')).toBeNull();
+    expect(empty!.querySelector('.slot-gs')).toBeNull();
+    expect(empty!.querySelector('.cards')).toBeNull();
+  });
+});

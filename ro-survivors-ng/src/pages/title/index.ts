@@ -1,1 +1,1 @@
-export { TitlePageComponent } from './ui/title.page';
+export * from '@web/pages/title';
