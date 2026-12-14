@@ -21,7 +21,7 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattleSnapshotWrite = Pick<BattleSimulationContext,
-  | 'affixLoadout' | 'affixPoolRules' | 'affixTierRules' | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'aimX' | 'aimY' | 'autoSelectChests'
+  | 'affixLoadout' | 'affixPoolRules' | 'affixTierRules' | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers' | 'aimX' | 'aimY' | 'autoSelectChests'
   | 'autoSelectDeity' | 'autoSelectSkills' | 'banishedIds' | 'bankedChestCosts' | 'bastion' | 'bossAttacks' | 'bossKills'
   | 'bossLootRules' | 'buffs' | 'capturePyramidCombat'
   | 'capturePyramidModifiers' | 'captureSkillAtoms' | 'charBaseExpGained' | 'charJobExpGained'
@@ -131,7 +131,7 @@ export function toSnapshot(this: BattleSnapshotWrite, savedAt = Date.now()): Run
       ...(this.affixTierRules && { affixTierRules: 1 as const }),
       ...(this.gearEffectRules && { gearEffectRules: this.gearEffectRules }),
       ...(this.gearEffectIds.length > 0 && { gearEffectIds: this.gearEffectIds }),
-      ...(this.gearEffectIds.length > 0 && { gearEffectState: cloneRunData(this.gearEffectState) }),
+      ...((this.gearEffectIds.length > 0 || this.gearTriggers.length > 0) && { gearEffectState: cloneRunData(this.gearEffectState) }),
       ...(this.skillLevelAffixRules && { skillLevelAffixRules: 1 as const }),
       ...(this.zeroDamageSkillRules && { zeroDamageSkillRules: 1 as const }),
       ...(this.deadTargetMultiHitRules && { deadTargetMultiHitRules: 1 as const }),
@@ -269,7 +269,7 @@ export function toSnapshot(this: BattleSnapshotWrite, savedAt = Date.now()): Run
 
 /** 等待中的工作及持續技能保留命中需要的實體。已結束的普攻沿用原續玩範圍。 */
 export function captureSkillAtoms(this: BattleSnapshotWrite, bosses: readonly RuntimeMonster[], pickups: readonly RuntimePickup[], force = false) {
-  if (!force && !this.skills.some((slot) => !slot.isBasic && getSkillProgram(slot.id, this.skillAtomsRules || 0)) &&
+  if (!force && !this.gearTriggers.length && !this.skills.some((slot) => !slot.isBasic && getSkillProgram(slot.id, this.skillAtomsRules || 0)) &&
     !this.scheduled.some((item) => 'atom' in item) && !this.projectiles.some((projectile) => projectile.skillAtom) &&
     !(this.skillAtomsRules === 4 && this.zones.some((zone) => zone.skillId === 'call_spirits'))) {
     return undefined;

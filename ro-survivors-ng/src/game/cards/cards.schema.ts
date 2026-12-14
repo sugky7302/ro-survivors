@@ -1,11 +1,12 @@
 import { z } from 'zod';
+import { triggerSchema } from '../equipment/gear-effects/trigger-schema';
 import { CardCompoundSlot } from './card.constants';
 
 const label = z.string().regex(/^[a-z][a-zA-Z0-9]*(?:\.[a-zA-Z0-9]+)+$/);
 const itemKey = z.string().regex(/^[1-9][0-9]*$/);
 const itemId = z.number().int().positive();
 const effect = z.strictObject({ stat: z.string().min(1), value: z.number() }).readonly();
-const bonus = z.strictObject({ effects: z.array(effect).readonly(), text: label }).readonly();
+const bonus = z.strictObject({ effects: z.array(effect).readonly(), text: label, trigger: triggerSchema.optional() }).readonly();
 const filter = z.strictObject({ id: z.union([z.literal('all'),z.enum(CardCompoundSlot)]), label }).readonly();
 
 /** 驗證原生與擴充卡片共同使用的欄位。 */

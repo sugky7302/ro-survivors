@@ -1,3 +1,5 @@
+import { TriggerEvent } from '../equipment/gear-effects/trigger-event';
+import { triggerAt } from './battle-gear-triggers';
 import { getMonster, getMonsterAttributes, getOriginalMonsterAttributes } from '../monsters/monsters.rules';
 import { MonsterElement } from '../monsters/monster-attributes';
 import { MonsterTier } from '../monsters/monster.constants';
@@ -28,7 +30,7 @@ type BattlePlayerDamage = Pick<BattleSimulationContext,
   | 'buffs' | 'buildSkillHost' | 'buildTalentHookHost' | 'burstBastion' | 'cheat' | 'config'
   | 'dead' | 'deathTimerMs' | 'derived' | 'elapsedMs' | 'emitPetSpeech' | 'events' | 'expandedContent'
   | 'getBuffSnapshot' | 'getPlayerStatusModifiers' | 'handlePlayerDeath' | 'healPlayer' | 'hitFlashMs'
-  | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'skills'
+  | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers' | 'skillAtomsRules' | 'skills'
   | 'hp' | 'incomingDamage' | 'invulnMs' | 'isInsideYggdrasil' | 'loadout' | 'monsters' | 'petRng'
   | 'petSpeech' | 'playerStatusImmunityMs' | 'playerStatuses' | 'playerX' | 'playerY' | 'pyramidLootProtected'
   | 'revivesUsed' | 'rng' | 'shield' | 'skills' | 'spendBuff' | 'stats' | 'toHitHookTarget' | 'toSkillTargetRef'
@@ -222,6 +224,10 @@ export function hurtPlayer(
   if (this.hp <= 0) {
     this.handlePlayerDeath(buffs, damageSource, lostHp);
     return lostHp > 0 || res.shieldAbsorbed > 0;
+  }
+
+  if (lostHp > 0 && this.gearTriggers.length) {
+    triggerAt(this, TriggerEvent.OnHurt, attacker?.x ?? this.playerX, attacker?.y ?? this.playerY);
   }
 
   // 擴充模式：一般怪物接觸或一般投射物命中後判定附帶異常狀態（頭目不施加）

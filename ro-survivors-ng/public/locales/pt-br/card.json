@@ -496,6 +496,12 @@
       "2": "+10% de dano"
     }
   },
+  "4168": {
+    "name": "Carta Senhor das Trevas",
+    "effect": {
+      "1": "Ao sofrer dano, há 10% de chance de lançar Chuva de Meteoros Nv.5. Os meteoros podem atordoar."
+    }
+  },
   "4155": {
     "name": "Carta Líder Goblin",
     "effect": {

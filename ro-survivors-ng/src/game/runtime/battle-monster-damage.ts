@@ -1,3 +1,5 @@
+import { TriggerEvent } from '../equipment/gear-effects/trigger-event';
+import { triggerAt } from './battle-gear-triggers';
 import { activateBossFury, limitBossDamage } from '../bosses/boss-phases';
 import type { SkillAtomTask } from '../skills/skill-atom-types';
 import { SECOND_JOB_SKILLS } from '../skills/second-job-skills.catalog';
@@ -38,7 +40,7 @@ type BattleMonsterDamage = Pick<BattleSimulationContext,
   | 'getPlayerStatusModifiers' | 'healPlayer' | 'hookState' | 'hp' | 'killMonster' | 'loadout'
   | 'monsters' | 'overflowRules' | 'presentMonsterHit' | 'recordSkillDamage' | 'rng' | 'ruwachHealCount'
   | 'ruwachHealUntil' | 'scheduled' | 'secondJobSkillRules' | 'soulCharge' | 'soulChargeAppliedAtMs'
-  | 'spendBuff' | 'stats' | 'stillTimeSec' | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'skills'
+  | 'spendBuff' | 'stats' | 'stillTimeSec' | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers' | 'skillAtomsRules' | 'skills'
   | 'damageMonsterWithPipeline' | 'toHitHookTarget' | 'tryInflictMonsterExpandedStatuses'
   | 'zeroDamageSkillRules' | 'waveState'
 >;
@@ -260,6 +262,9 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
   this.applyRawDamageToMonster(monster, result.amount, result.crit, params.skillId, element,
     undefined, params.damagePart ?? params.part, params.feedbackDelayMs, result.critTier, suppressProcs,
     params.numberSeries, result.elementMult, hitSoundEvent, params.skillAtom);
+  if (!suppressProcs && this.gearTriggers.length && hpBeforeHit > monster.hp) {
+    triggerAt(this, TriggerEvent.OnHit, monster.x, monster.y);
+  }
   const artisanRadiusFactor = params.hitContext?.artisanStrikeRadiusFactor;
   if (this.gearEffectRules === 2 && artisanRadiusFactor !== undefined && !suppressProcs) {
     countGearTrigger(this.gearEffectState, 'artisan_strike');

@@ -1,5 +1,6 @@
 import { forgeRuleAt, readForgeState } from './forge.rules';
 import { resolveGearEffects } from './gear-effects.catalog';
+import { scoreTrigger } from './gear-effects/trigger-skill';
 import { calibrateGearScore } from './gearscore-curve';
 /**
  * 裝備分數（GearScore）純計算規則。
@@ -245,7 +246,10 @@ export function scoreLegacyItemIntrinsic(
     0,
   );
 
+  const triggerScore = def.bonuses.reduce((sum, bonus) =>
+    bonus.trigger ? sum + scoreTrigger(bonus.trigger, getStatWeights(jobOrScaling)) : sum, 0);
   const total =
+    triggerScore +
     scoreItemBaseStats(instance, jobOrScaling, fallbackTier) +
     bonusScore +
     scoreItemSkillAffixes(instance, options?.damagingSkills) +

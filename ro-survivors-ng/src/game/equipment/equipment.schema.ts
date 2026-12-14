@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { triggerSchema } from './gear-effects/trigger-schema';
 import { JobId } from '../jobs/job.constants';
 import { GearSlotKind, WeaponType } from '../items/item-identifiers';
 
@@ -7,7 +8,7 @@ const itemKey = z.string().regex(/^[1-9][0-9]*$/);
 const itemId = z.number().int().positive();
 const id = z.string().min(1);
 const effect = z.strictObject({ stat: id, value: z.number() }).readonly();
-const bonus = z.strictObject({ effects: z.array(effect).readonly(), text: label }).readonly();
+const bonus = z.strictObject({ effects: z.array(effect).readonly(), text: label, trigger: triggerSchema.optional() }).readonly();
 const base = z.strictObject({
   atk: z.number().optional(), matk: z.number().optional(), def: z.number().optional(),
   wlv: z.number().optional(), elv: z.number().optional(),

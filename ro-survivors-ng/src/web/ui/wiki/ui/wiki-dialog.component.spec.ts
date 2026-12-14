@@ -5,7 +5,7 @@ import {
 } from '@game/inventory';
 import { baseExperienceToNext } from '@game/characters';
 import { getRefineMultiplier, getRefineSuccessRate, rarityProbabilities } from '@game/equipment';
-import { JEWEL_BREAK_DUST, JEWEL_CRAFT_DUST_COST, JEWEL_CRAFT_KAFRA_COST, chestCost } from '@game/items';
+import { getCardById, JEWEL_BREAK_DUST, JEWEL_CRAFT_DUST_COST, JEWEL_CRAFT_KAFRA_COST, chestCost } from '@game/items';
 import { getJob } from '@game/jobs';
 import { SKILL_TYPE_WIKI_META } from '@game/skills';
 import { listStages, STAGES } from '@game/stages';
@@ -320,6 +320,17 @@ it('各部位裝備章顯示固定屬性與關卡掉落來源（不再顯示固�
   expect(equip.page.querySelectorAll('.wk-gear').length).toBeGreaterThan(0);
   equip.click('[data-equip-slot="shield"]');
   expect(equip.page.querySelector('[data-equip-slot="shield"]')?.classList.contains('active')).toBe(true);
+});
+
+it('黑暗之王卡片依鞋子分類，圖鑑的機率與技能等級符合戰鬥資料', async () => {
+  const wiki = await openWikiSection('cards');
+  wiki.click('[data-card-slot="shoes"]');
+  const entry = wiki.page.querySelector('[data-card-id="4168"]')!;
+  const trigger = getCardById(4168)!.bonuses[0]!.trigger!;
+  expect(entry.textContent).toContain('黑暗之王卡片');
+  expect(entry.textContent).toContain(`${trigger.chance * 100}%`);
+  expect(entry.textContent).toContain(`Lv.${trigger.level} 隕石術`);
+  expect(entry.textContent).not.toContain('undefined');
 });
 
 it('各部位卡片章支援七部位分頁與燈籠節碎片說明', async () => {

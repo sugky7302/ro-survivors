@@ -496,6 +496,12 @@
       "2": "+10% de daño"
     }
   },
+  "4168": {
+    "name": "Carta Señor Oscuro",
+    "effect": {
+      "1": "Al recibir daño, tienes un 10% de probabilidad de lanzar Tormenta de meteoros Nv.5. Los meteoros pueden aturdir."
+    }
+  },
   "4155": {
     "name": "Goblin Leader Card",
     "effect": {

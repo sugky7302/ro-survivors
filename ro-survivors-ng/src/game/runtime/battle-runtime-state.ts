@@ -354,6 +354,8 @@ export class BattleRuntimeState {
   gearEffectRules: false | 1 | 2 = false;
   /** 已穿戴裝備提供的效果 ID（去重）。 */
   gearEffectIds: readonly string[] = [];
+  /** 開局從鎖定配裝合併的觸發效果。續玩重新推導，不接受外部技能定義。 */
+  gearTriggers: readonly import('../equipment/gear-effects/gear-triggers').EquippedTrigger[] = [];
   /** 效果的冷卻、計時、計數與累計觸發次數。 */
   gearEffectState: GearEffectState = createGearEffectState();
   /** 新局的入場裝備供續玩及重播重用。 */

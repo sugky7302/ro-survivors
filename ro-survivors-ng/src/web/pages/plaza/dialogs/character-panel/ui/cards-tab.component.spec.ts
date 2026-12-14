@@ -22,9 +22,10 @@ function memoryStorage() {
   };
 }
 
-it('C6 卡片冊載入原作 110 張立繪路徑，詳細資料使用 assets/cards/<id>.png', async () => {
+it('C6 卡片冊載入原作 111 張立繪路徑，詳細資料使用 assets/cards/<id>.png', async () => {
   const cardsWithArt = Object.values(CARD_CATALOG).filter(({ image }) => !!image);
-  expect(cardsWithArt).toHaveLength(110);
+  expect(cardsWithArt).toHaveLength(111);
+  expect(CARD_CATALOG[4168]?.image).toBe('cards/4168.png');
   const cards = Object.fromEntries(cardsWithArt.map(({ id, name, image }) => [id, { name, image, description: [] }]));
   TestBed.configureTestingModule({ providers: [
     { provide: LOCAL_STORAGE_PORT, useValue: memoryStorage() },

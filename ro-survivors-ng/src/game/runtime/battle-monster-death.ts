@@ -1,3 +1,5 @@
+import { TriggerEvent } from '../equipment/gear-effects/trigger-event';
+import { triggerAt } from './battle-gear-triggers';
 import { grantExperience, jobExperienceToNext } from '../characters/character-growth.rules';
 import { MONSTER_DIE_SOUNDS } from '../monsters/monsters.catalog';
 import { shouldCountMonsterKill } from '../monsters/monster-behaviors.rules';
@@ -25,7 +27,7 @@ type BattleMonsterDeath = Pick<BattleSimulationContext,
   | 'charJobStageCap' | 'charTrackBaseLevel' | 'cheat' | 'combo' | 'config' | 'dead' | 'deityRankFor'
   | 'difficulty' | 'elapsedMs' | 'emitPetSpeech' | 'endless' | 'events' | 'expandedContent' | 'getBuffSnapshot'
   | 'healPlayer' | 'hp' | 'killMonster' | 'kills' | 'killsByMonster' | 'lastMeatAtSec' | 'lootBalls'
-  | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'frostCoffinBursts' | 'damageMonsterWithPipeline'
+  | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers' | 'buildSkillHost' | 'skillAtomsRules' | 'frostCoffinBursts' | 'damageMonsterWithPipeline'
   | 'mapBounds' | 'monsters' | 'mvpsDefeated' | 'nextEntityId' | 'noEgg' | 'petRng' | 'petSpeech'
   | 'pickups' | 'playerX' | 'playerY' | 'provokedUntil' | 'rng' | 'skills' | 'stats' | 'toHitHookTarget'
   | 'waveState'
@@ -97,6 +99,10 @@ export function killMonster(this: BattleMonsterDeath, monster: RuntimeMonster, s
       triggerFrostCoffin.call(this, monster, 2);
     }
   })) return;
+
+  if (!suppressProcs && this.gearTriggers.length) {
+    triggerAt(this, TriggerEvent.OnKill, monster.x, monster.y);
+  }
 
   // 原作 killEnemy 的逃走台詞也用於未經低血檢查的一擊擊殺。
   if (monster.def.flee) {

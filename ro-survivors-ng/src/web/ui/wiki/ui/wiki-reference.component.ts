@@ -315,8 +315,10 @@ export class WikiReferenceComponent {
     const earliestStage = (cardId: number) =>
       Math.min(...(cardDrops.get(cardId) ?? []).map((d) => d.stageIndex));
 
-    const ids = [...cardDrops.keys()]
-      .filter((id) => CARD_CATALOG[id]?.compound === slot)
+    // 觸發卡可能已由匯入存檔取得。尚無本地掉落表時仍可查效用，來源保持空白。
+    const ids = Object.values(CARD_CATALOG)
+      .filter(card => card.compound === slot && (cardDrops.has(card.id) || card.bonuses.some(bonus => bonus.trigger)))
+      .map(card => card.id)
       .sort((a, b) => earliestStage(a) - earliestStage(b) || CARD_CATALOG[a].name.localeCompare(CARD_CATALOG[b].name));
 
     const baseItems = ids.map((cardId) => {
@@ -334,7 +336,8 @@ export class WikiReferenceComponent {
         };
       });
       const displayName = this.i18n.translate(card.englishName ?? card.name);
-      const bonusText = card.bonuses.map((_, index) => this.i18n.translate(`wiki.card.${card.id}.bonuses.${index}`)).join(' · ');
+      const bonusText = card.bonuses.map((bonus, index) =>
+        this.i18n.translate(bonus.trigger ? bonus.text : `wiki.card.${card.id}.bonuses.${index}`)).join(' · ');
       const expandedExtraText = getOriginalCardExpandedStatusInflicts(
         cardId,
         this.expandedContent.enabled(),

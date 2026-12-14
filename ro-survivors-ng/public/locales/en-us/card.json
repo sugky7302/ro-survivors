@@ -496,6 +496,12 @@
       "2": "+10% damage"
     }
   },
+  "4168": {
+    "name": "Dark Lord Card",
+    "effect": {
+      "1": "When you take damage, you have a 10% chance to cast Lv.5 Meteor Storm. Meteors can stun enemies."
+    }
+  },
   "4155": {
     "name": "Goblin Leader Card",
     "effect": {

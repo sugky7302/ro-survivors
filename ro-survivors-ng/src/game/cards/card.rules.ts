@@ -1,3 +1,4 @@
+import { scoreTrigger } from '../equipment/gear-effects/trigger-skill';
 import type { CardStatusInflictModifier, ExpandedCardDefinition } from './card-modifiers.rules';
 import { CARD_ART_ALIASES, CARD_CATALOG } from './cards.catalog';
 import {
@@ -202,7 +203,7 @@ export function canCardFitGearSlot(cardOrId: number | CardDefinition, gearSlot: 
   return card.compound === normalizeCardSlot(gearSlot);
 }
 
-/** 依篩選部位列出卡片（'all' 回傳全部 119 張） */
+/** 依部位篩選卡片，all 回傳完整目錄。 */
 export function listCardsByFilter(filter: CardFilterSlot): CardDefinition[] {
   const all = Object.values(CARD_CATALOG);
   if (filter === 'all') return all;
@@ -231,6 +232,7 @@ export function scoreCard(cardOrId: number | CardDefinition, jobOrScaling: strin
 
   let raw = 0;
   for (const bonus of card.bonuses) {
+    if (bonus.trigger) raw += scoreTrigger(bonus.trigger, weights);
     for (const effect of bonus.effects) {
       if (effect.stat === 'pickupRadius') {
         raw += 40 * (effect.value / BASE_PICKUP_RADIUS);

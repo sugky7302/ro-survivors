@@ -1789,6 +1789,22 @@
           }
         ]
       },
+      "4168": {
+        "id": 4168,
+        "name": "card.4168.name",
+        "englishName": "card.4168.name",
+        "monster": "dark_lord",
+        "compound": "shoes",
+        "tier": 3,
+        "image": "cards/4168.png",
+        "bonuses": [
+          {
+            "effects": [],
+            "text": "card.4168.effect.1",
+            "trigger": { "event": "OnHurt", "chance": 0.1, "cooldownMs": 0, "skill": "meteor_storm", "level": 5 }
+          }
+        ]
+      },
       "4155": {
         "id": 4155,
         "name": "card.4155.name",

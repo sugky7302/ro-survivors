@@ -1,3 +1,4 @@
+import { collectGearTriggers } from '../equipment/gear-effects/gear-triggers';
 import { PracticeTargets } from '../modes/training/practice-targets';
 import { cloneRunData } from '../saves/clone-run-data';
 import { LATEST_SKILL_ATOMS_RULES } from '../skills/skill-programs.catalog';
@@ -31,7 +32,7 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattleInitialization = Pick<BattleSimulationContext,
-  | 'training' | 'affixLoadout' | 'affixPoolRules' | 'affixTierRules' | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'aimX' | 'aimY' | 'attackAnimMs' | 'autoSelectChests'
+  | 'training' | 'affixLoadout' | 'affixPoolRules' | 'affixTierRules' | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers' | 'aimX' | 'aimY' | 'attackAnimMs' | 'autoSelectChests'
   | 'autoSelectDeity' | 'autoSelectSkills' | 'banishedIds' | 'bankedChestCosts' | 'bankedLevels' | 'bastion' | 'battlePet'
   | 'bleedHealLeft' | 'bleedHealResetSec' | 'bossAttacks' | 'bossKills' | 'bossLootRules'
   | 'buffs' | 'castAnimMs' | 'castElement' | 'charBaseExpGained' | 'charJobExpGained' | 'charJobLimit'
@@ -112,6 +113,8 @@ export function init(this: BattleInitialization, config: BattleInitConfig): Batt
   this.zeroDamageSkillRules = config.zeroDamageSkillRules !== false;
   this.deadTargetMultiHitRules = config.deadTargetMultiHitRules !== false;
   this.expandedContent = Boolean(config.expandedContent);
+  this.gearTriggers = this.gearEffectRules === 2 && this.skillAtomsRules && this.skillAtomsRules >= 3
+    ? collectGearTriggers(gear, this.expandedContent) : [];
   this.seed = config.seed ?? 0;
   this.rng = config.rng ?? createMulberry32(this.seed);
   this.bossAttacks.reset(this.seed);

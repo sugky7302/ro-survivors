@@ -17,7 +17,7 @@ describe('web/ui/wiki 目錄、搜尋與計算機純規則', () => {
     expect(WIKI_SECTIONS.some((s) => s.id === 'jewels')).toBe(true);
     expect(WIKI_SECTIONS.some((s) => (s.id as string) === 'online')).toBe(false);
     expect(WIKI_DATA_SNAPSHOT.equipmentList).toHaveLength(306);
-    expect(WIKI_DATA_SNAPSHOT.cardList).toHaveLength(119);
+    expect(WIKI_DATA_SNAPSHOT.cardList).toHaveLength(120);
     expect(WIKI_DATA_SNAPSHOT.stages).toHaveLength(12);
   });
 
