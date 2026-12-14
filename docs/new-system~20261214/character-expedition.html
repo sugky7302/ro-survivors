@@ -1,0 +1,217 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>角色頁面 · 出征配置原型</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:4vh 14px;color:#203652;background:radial-gradient(ellipse at top,#6589a2,#243c55);font:15px/1.5 system-ui,sans-serif;min-height:100vh}
+main{max-width:960px;margin:auto;background:#f1f5fa;border:2px solid white;border-radius:14px;box-shadow:0 18px 52px #0b183960;overflow:hidden}
+header,.row,footer,nav,.slot{display:flex;align-items:center;gap:10px}header,footer,.row{justify-content:space-between;flex-wrap:wrap}
+header{background:linear-gradient(#537eb9,#345d97);color:white;padding:12px 20px}header b{font-size:19px}header small{color:#edf5ff}
+.wrap{padding:16px 20px}.levels{display:flex;gap:18px;align-items:center;font-weight:700;font-size:13px}.levels div{flex:1}progress{display:block;width:100%;height:12px;accent-color:#477dd2}#job{accent-color:#258767}
+nav{margin:16px 0;gap:4px;border-bottom:2px solid #3865a0;display:grid;grid-template-columns:repeat(8,1fr);text-align:center;font-weight:bold}
+nav span,nav b{background:#dde6f2;padding:9px 0;border-radius:7px 7px 0 0;color:#4b6180}nav b,.primary{color:white;background:#315e9e}
+button,select{font:inherit;font-weight:600;border:1px solid #a7bbd3;border-radius:7px;background:white;color:#234a80;min-height:42px;padding:6px 14px;cursor:pointer}button:hover:enabled,select:hover{box-shadow:inset 0 0 0 2px #76a0d7}button:disabled{opacity:.55;cursor:default}:focus-visible{outline:3px solid #d47917;outline-offset:2px}
+small,summary{font-size:13px;color:#506580}strong{color:#205592}
+section{background:white;border-radius:10px;border:1px solid #c8d6e6;padding:14px;min-width:0}h2{font-size:16px;margin:0}h3{margin:16px 0 6px;font-size:14px}p{margin:6px 0}
+i{font:700 13px system-ui;color:#62768e;width:14px}svg{width:34px;height:34px;flex:none;border-radius:7px;padding:5px;background:var(--tone);color:white}details{border-top:1px solid #dae2ef;margin-top:12px;padding-top:10px}summary{cursor:pointer;font-weight:bold}
+footer{background:#e3ebf6;padding:12px 20px;border-top:1px solid #bdcde0}#diff{font-size:14px;flex:1;min-width:200px}aside{max-width:960px;margin:12px auto;color:#e4efff;font-size:13px;text-align:center}
+@media(max-width:720px){body{padding:8px}.grid{grid-template-columns:1fr}.wrap,footer,header{padding:12px}nav{grid-template-columns:repeat(4,1fr);font-size:14px}nav span,nav b{border-radius:5px}.levels{gap:8px}section{padding:10px}#diff{flex-basis:100%}footer button{flex:1}header b{font-size:16px}}
+
+body{padding:2vh 10px}
+.setup{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:12px 0;padding:12px;background:#fff;border:1px solid #c8d6e6;border-radius:9px}
+.setup label{font-weight:700}.setup small{flex:1;min-width:160px}
+#pool{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
+.skill{display:flex;text-align:left;align-items:center;gap:9px;padding:10px;min-height:68px;color:#243c55;position:relative}
+.skill small{display:block;font-weight:500;font-size:12px}
+.skill[aria-pressed=true]{background:#f4eaea;color:#884049;border:1px dashed #bf8787}
+.skill[aria-pressed=true] svg{filter:grayscale(1);opacity:.6}
+.skill[aria-pressed=true] small{color:#883440}
+.skill.core{background:#fff5da;border:2px solid #c88b16;color:#714005}
+.core small{color:#7b4a05}.boost small{color:#215aab}
+#reset{font-size:13px;padding:5px 10px;min-height:36px}
+#counter{color:#284e87;font-size:14px}#play{background:#e4edf9;color:#21477a}
+#hint{color:#4e617a;min-height:22px;font-size:14px}
+#trial{border:1px solid #9cb5d5;border-radius:12px;padding:22px;color:inherit;width:min(620px,94vw)}
+#trial::backdrop{background:#132543aa}
+#offers{display:flex;gap:8px;margin:16px 0}#offers button{flex:1;padding:16px 4px;display:grid;justify-items:center;gap:8px}
+#offers svg{height:46px;width:46px}#offers small{font-size:12px}
+#learned{background:#eaf0f8;border-radius:6px;padding:10px;margin:12px 0}
+@media(max-width:740px){#pool{grid-template-columns:repeat(2,minmax(0,1fr))}.skill{padding:6px;gap:6px;font-size:14px}.skill svg{width:27px;height:27px}.setup{gap:8px}.setup small{flex-basis:100%}#trial{padding:12px}#offers{flex-wrap:wrap}#offers button{min-width:72px;font-size:13px}#play{flex-basis:100%}.wrap{padding:10px}}
+#gate{margin:10px 0;background:#fff6dd;border:1px solid #e4ca87;border-radius:7px;padding:9px 12px}
+#gate[hidden]{display:none}
+#gate small{display:block}
+#npc{width:min(420px,94vw);border:1px solid #87a5c7;color:inherit;border-radius:12px;padding:20px}
+#npc::backdrop{background:#132543aa}
+#npc p{margin:14px 0}
+.skill:disabled{opacity:1;cursor:default;background:#f4f7fb}
+.skill.core:disabled{background:#fff5da}
+</style>
+<main>
+<header><b>艾琳 · 巫師</b><small>裝備分數　<strong style="color:white">518</strong></small></header>
+<div class="wrap">
+<div class="levels"><div>Base Lv. 72<progress aria-label="基本經驗" max="100" value="78"></progress></div><div>Job Lv. 41<progress id="job" aria-label="職業經驗" max="100" value="56"></progress></div><span>天賦剩餘 3 點</span></div>
+<nav aria-label="角色分頁位置示意"><span>裝備</span><b aria-current="page">出征配置</b><span>背包</span><span>卡片</span><span>寵物</span><span>外觀</span><span>素質</span><span>天賦</span></nav>
+<div class="row"><label>預設組合　<select id="preset"><option>烈焰連擊</option><option>冰雷控場</option><option disabled>空白 3</option><option disabled>空白 4</option><option disabled>空白 5</option><option disabled>自訂配置</option></select></label><strong id="current"></strong></div>
+<div class="setup">
+<b>武器普攻　法杖攻擊</b>
+<label>核心技能　<select id="core"></select></label>
+<small>首次升級保證出現核心技能，仍可改選其他招式。</small>
+</div>
+<section>
+<div class="row"><h2>職業技能池</h2><strong id="counter" aria-live="polite"></strong><button id="reset">重設放逐</button></div>
+<div class="row" id="gate"><div><b>局外放逐尚未解鎖</b><small>前往廣場找事蹟記錄者。指定核心技能不受影響。</small></div><button id="visit">模擬前往成就 NPC</button></div>
+<div id="pool"></div>
+<div id="hint" role="status"></div>
+<details><summary>查看放逐規則與抽取權重</summary>
+<p>在事蹟記錄者解鎖後，可免費放逐最多 40% 的合法技能，向下取整且至少保留 6 招。放逐不影響卡片自動念咒。請先解除放逐再指定核心。</p>
+<p>一般權重 100。火箭術因裝備加級而提高至 150，隕石術因符文指定而提高至 200。權重只影響新招出現機會。</p>
+</details>
+</section>
+</div>
+<footer><div id="diff" role="status"></div><button id="play">試抽升級卡</button><button id="cancel">取消變更</button><button class="primary" id="apply">套用配置</button></footer>
+</main>
+<aside>互動原型 · 其餘分頁僅示意位置。試抽使用目前草稿，重新整理後重設。</aside>
+<dialog id="npc" aria-labelledby="npcTitle">
+<h2 id="npcTitle">事蹟記錄者 · 成就能力</h2>
+<p><strong>放逐　第一階</strong></p>
+<p>解鎖後，可在角色的「出征配置」排除不想學習的技能。調整清單不消耗局內放逐次數。</p>
+<p>可用成就點數　3 點 <small>（原型示範）</small></p>
+<div class="row"><button id="back">取消</button><button id="buy" class="primary">花費 3 點解鎖</button></div>
+</dialog>
+<dialog id="trial" aria-labelledby="turn">
+<div class="row"><h2 id="turn"></h2><button id="closeTrial">返回配置</button></div>
+<div id="learned"></div>
+<p id="rule"></p><div id="offers"></div>
+<div class="row"><small>只示範技能對象。被動道具由寶箱取得。</small><button id="restart">重新試抽</button></div>
+</dialog>
+<script>
+const skills=[
+ ['火箭術','#be5129','M12 2Q14 9 18 11Q22 19 12 22Q2 20 5 12L9 7L9 12Z'],
+ ['冰箭術','#2779ad','M12 1L19 12L12 23L5 12Z'],
+ ['隕石術','#93472c','M2 14L8 8L22 2L16 16L10 22L4 20Z'],
+ ['魔法增幅','#7851b1','M12 1L15 9L23 12L15 15L12 23L9 15L1 12L9 9Z'],
+ ['雷擊術','#966d10','M13 1L4 14H11L9 23L21 9H14L17 1Z'],
+ ['暴風雪','#3662ae','M11 1H13V10L21 5L22 8L14 12L22 16L21 19L13 14V23H11V14L3 19L2 16L10 12L2 8L3 5L11 10Z'],
+ ['火球術','#bb5c29','M4 12a8 8 0 1 0 16 0a8 8 0 1 0-16 0'],
+ ['火牆術','#9b4129','M2 21V8L7 4V21ZM9 21V5L15 1V21ZM17 21V10L22 6V21Z'],
+ ['怒雷強擊','#8654b2','M9 1L2 13H7L4 22L14 9H9ZM18 1L11 13H16L13 22L23 9H18Z'],
+ ['冰凍術','#2782a2','M2 6L12 1L22 6V18L12 23L2 18ZM6 9V15L12 19L18 15V9L12 5Z'],
+ ['地震術','#926132','M1 20L6 7L10 13L15 3L23 20Z'],
+ ['暗之障壁','#544773','M12 1L22 5Q22 17 12 23Q2 17 2 5Z']
+];
+const presets=[{core:0,out:[4,5,8]},{core:1,out:[0,6,7]}];
+const ids=skills.map((_,i)=>i);
+const limit=Math.max(0,Math.min(Math.floor(ids.length*.4),ids.length-6));
+const [preset,current,core,pool,counter,reset,hint,diff,play,cancel,apply,trial,turn,learned,rule,offers,restart,closeTrial]=
+ 'preset current core pool counter reset hint diff play cancel apply trial turn learned rule offers restart closeTrial'.split(' ').map(id=>document.getElementById(id));
+const [gate,visit,npc,back,buy]=['gate','visit','npc','back','buy'].map(id=>document.getElementById(id));
+let unlocked=false;
+/** 鎖定時只預覽預設的核心，不覆寫原有的放逐紀錄。 */
+function previewPreset(id){
+ const copy=structuredClone(presets[id]);
+ if(!unlocked)copy.out=[];
+ return copy
+}
+let active=previewPreset(0),draft=structuredClone(active);
+let ranks=new Map(),level=1;
+/** 依技能集合與核心判斷配置相等，忽略放逐順序。 */
+function same(a,b){return a.core===b.core&&a.out.length===b.out.length&&a.out.every(id=>b.out.includes(id))}
+/** 將未對應示範預設的組合標成自訂。 */
+function presetIndex(value){const index=presets.findIndex((_,id)=>same(previewPreset(id),value));return index<0?5:index}
+/** 回傳示範裝備的相對學習權重。 */
+function weight(id){return id===0?150:id===2?200:100}
+/** 只使用原型內建的圖形和色彩。 */
+function icon(id){
+ const [,tone,path]=skills[id]??['普攻','#83613d','M2 20L16 6L15 3L22 2L21 9L18 8L4 22Z'];
+ return '<svg aria-hidden="true" style="--tone:'+tone+'" viewBox="0 0 24 24"><path fill="currentColor" d="'+path+'"/></svg>'
+}
+/** 更新草稿與放逐額度，不寫入遊戲配置。 */
+function render(){
+ preset.selectedIndex=presetIndex(draft);
+ current.textContent='使用中 · '+preset.options[presetIndex(active)].text;
+ core.value=draft.core;
+ for(const opt of core.options)opt.disabled=draft.out.includes(Number(opt.value));
+ gate.hidden=unlocked;
+ const full=draft.out.length>=limit;
+ counter.textContent=!unlocked?'未解鎖　候選 '+ids.length+' 招':'放逐 '+draft.out.length+' / '+limit+'　候選 '+(ids.length-draft.out.length)+' 招';
+ for(const id of ids){
+  const b=pool.children[id],out=draft.out.includes(id),star=id===draft.core;
+  b.disabled=!unlocked;
+  const tag=star?'★ 核心 · 首輪保障':!unlocked?'候選技能':out?'⊘ 已放逐 · 恢復':full?'額度已滿':id===0?'裝備 +1 · 權重 150':id===2?'符文 · 權重 200':id===3?'光環 · 可放逐':'可放逐';
+  b.className='skill '+(star?'core':!out&&weight(id)>100?'boost':'');
+  b.setAttribute('aria-pressed',out);
+  b.setAttribute('aria-disabled',!unlocked||star||(!out&&full));
+  b.innerHTML=icon(id)+'<span>'+skills[id][0]+'<small>'+tag+'</small></span>';
+ }
+ hint.textContent=!unlocked?'全部合法技能都可抽取。開場只有普攻，局內最多學習 4 招。':full?'放逐已滿。先恢復一招，才能放逐其他技能。':'點按技能可放逐或恢復。開場只有普攻，局內最多學習 4 招。';
+ const changes=[];
+ if(draft.core!==active.core)changes.push('核心：'+(skills[draft.core]?.[0]??'未指定'));
+ for(const id of ids)if(active.out.includes(id)!==draft.out.includes(id))changes.push((draft.out.includes(id)?'放逐':'恢復')+skills[id][0]);
+ diff.textContent=changes.join('、')||'目前配置已套用';
+ apply.disabled=cancel.disabled=!changes.length;reset.disabled=!unlocked||!draft.out.length
+}
+core.add(new Option('不指定',-1));
+for(const id of ids){
+ core.add(new Option(skills[id][0],id));
+ const b=document.createElement('button');
+ b.onclick=()=>{
+  if(!unlocked)return;
+  if(draft.core===id){hint.textContent='請先更換或清除核心技能。';return}
+  if(draft.out.includes(id))draft.out=draft.out.filter(n=>n!==id);
+  else if(draft.out.length<limit)draft.out.push(id);
+  render()
+ };
+ pool.append(b)
+}
+visit.onclick=()=>npc.showModal();
+back.onclick=()=>npc.close();
+// 解鎖僅在本頁示範，保留當前草稿，不自動套用預設內的放逐清單。
+buy.onclick=()=>{
+ if(unlocked)return;
+ unlocked=true;
+ npc.close();
+ render();
+ hint.textContent='已解鎖放逐 · 剩餘 0 點。點按技能即可放逐，或重新選擇預設。';
+ pool.querySelector('[aria-disabled="false"]')?.focus()
+};
+core.onchange=()=>{draft.core=Number(core.value);render()};
+reset.onclick=()=>{draft.out=[];render();pool.firstChild.focus()};
+preset.onchange=()=>{draft=previewPreset(preset.selectedIndex);render()};
+cancel.onclick=()=>{draft=structuredClone(active);render();preset.focus()};
+apply.onclick=()=>{active=structuredClone(draft);render();preset.focus()};
+/** 依相對權重取出一個目標，同輪不會重複。 */
+function draw(list,weighted){
+ const values=list.map(id=>weighted?weight(id):1);
+ let n=Math.random()*values.reduce((a,b)=>a+b,0);
+ return list.splice(values.findIndex(v=>(n-=v)<0),1)[0]
+}
+/** 試抽只示範當局學習與強化，不修改角色草稿。 */
+function round(){
+ const known=[...ranks.keys()].filter(id=>id!==-1);
+ const fresh=ids.filter(id=>(!unlocked||!draft.out.includes(id))&&!ranks.has(id));
+ const upgrades=[...ranks.keys()];
+ const cards=[];
+ if(!known.length){
+  if(draft.core!==-1)cards.push(fresh.splice(fresh.indexOf(draft.core),1)[0]);
+  while(cards.length<3&&fresh.length)cards.push(draw(fresh,true))
+ }else if(known.length<4){
+  if(fresh.length)cards.push(draw(fresh,true));
+  cards.push(draw(upgrades,false));
+  if(fresh.length&&Math.random()<.5)cards.push(draw(fresh,true))
+ }
+ while(cards.length<3&&upgrades.length)cards.push(draw(upgrades,false));
+ turn.textContent='第 '+level+' 次升級 · 試抽';
+ learned.textContent='武器普攻 Lv.'+ranks.get(-1)+'　｜　已學 '+known.length+' / 4　'+known.map(id=>skills[id][0]+' Lv.'+ranks.get(id)).join('、');
+ rule.textContent=!known.length?'選一招學習。核心技能只在首輪保障出現。':known.length===4?'四格已滿，只能強化普攻或已學技能。':'選擇一招學習，或強化已有招式。';
+ offers.replaceChildren(...cards.map(id=>{
+  const b=document.createElement('button');
+  const label=ranks.has(id)?'強化 +1':level===1&&id===draft.core?'★ 核心 · 學習':'學習';
+  b.innerHTML=icon(id)+(skills[id]?.[0]??'武器普攻')+'<small>'+label+'</small>';
+  b.onclick=()=>{ranks.set(id,(ranks.get(id)??0)+1);level++;round()};
+  return b
+ }));
+ offers.firstChild.focus()
+}
+/** 每次開啟或重試都從只有普攻的狀態開始。 */
+function startTrial(){level=1;ranks=new Map([[-1,1]]);if(!trial.open)trial.showModal();round()}
+play.onclick=restart.onclick=startTrial;closeTrial.onclick=()=>trial.close();
+render();
+</script></html>
