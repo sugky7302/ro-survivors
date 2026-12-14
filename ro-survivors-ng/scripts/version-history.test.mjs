@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import test from 'node:test';
+import { pathToFileURL } from 'node:url';
 import { calculateReleases, commitBump } from './version-history.mjs';
 
 test('依提交類型分類，並辨識相容性變更和有玩法影響的重構', () => {
@@ -37,4 +42,27 @@ test('開發期的相容性變更保留 0.x，正式版則遞增主版號', () =
   const commit = { date: '2026-12-07', subject: 'feat(api)!: 移除舊入口' };
   assert.equal(calculateReleases([commit]).at(-1).version, '0.2.0');
   assert.equal(calculateReleases([commit], { date: '2026-12-06', version: '1.4.2' }).at(-1).version, '2.0.0');
+});
+
+test('缺少 Git 歷史時，Web 與本機更新檢查共用最新公告版本', async context => {
+  // 隔離產生檔，避免覆寫開發伺服器正在使用的版本。
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ro-build-info-'));
+  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const index = 'src/web/ui/read-changelog/data/changelog-index.data.json';
+  const news = 'public/locales/en-us/changelog/standalone.json';
+  for (const file of ['scripts/write-build-info.mjs', 'scripts/version-history.mjs', index, news]) {
+    fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+    fs.copyFileSync(new URL('../' + file, import.meta.url), path.join(root, file));
+  }
+  execFileSync(process.execPath, ['scripts/write-build-info.mjs'], {
+    cwd: root,
+    env: { PATH: process.env.PATH, GIT_CEILING_DIRECTORIES: root },
+  });
+  const latest = JSON.parse(fs.readFileSync(path.join(root, index), 'utf8')).ng[0];
+  const { version } = JSON.parse(fs.readFileSync(path.join(root, news), 'utf8')).ngReleases[latest];
+  const info = JSON.parse(fs.readFileSync(path.join(root, 'public/build-info.json'), 'utf8'));
+  const { APP_BUILD } = await import(pathToFileURL(path.join(root, 'src/web/app/build-info.generated.ts')).href);
+  assert.deepEqual(info, { version, commit: 'dev' });
+  assert.deepEqual(APP_BUILD, info);
+  assert.equal(fs.existsSync(path.join(root, 'src/app/build-info.generated.ts')), false);
 });

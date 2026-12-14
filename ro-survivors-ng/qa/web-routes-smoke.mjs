@@ -18,6 +18,19 @@ try {
   await cdp.goto(url + '/town/unknown-page');
   await page('app-title-page #wiki-btn');
   assert.equal(await cdp.evaluate(() => location.pathname), '/');
+  // 從測試程序讀取版本，避免把測試請求誤認為頁面主動發出的更新檢查。
+  const infoUrl = url + '/build-info.json';
+  const response = await fetch(infoUrl);
+  assert.ok(response.ok);
+  const { version, commit } = await response.json();
+  const displayed = await cdp.evaluate(() => document.querySelector('#sp-version')?.textContent.trim());
+  assert.equal(displayed, 'v' + version + ' · ' + commit);
+  const production = await cdp.evaluate(() => !!document.querySelector('script[src^="main-"]'));
+  if (production) {
+    await cdp.wait(async () => cdp.evaluate(href => performance.getEntriesByName(href).length > 0, infoUrl), timeout);
+  }
+  assert.equal(await cdp.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length), 0);
+  console.log(displayed, production ? '正式建置已檢查本機版本。' : '開發入口已載入。');
   await cdp.click('.sp-lang-btn');
   await cdp.wait('.sp-lang-list [aria-selected="false"]', timeout);
   const language = await cdp.evaluate(() =>

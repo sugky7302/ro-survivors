@@ -29,11 +29,10 @@
       "@renderer": ["./src/renderer/index.ts"],
       "@renderer/preview": ["./src/renderer/preview/index.ts"],
       "@web/*": ["./src/web/*"],
-      "@app/build-info": [
-        "./src/app/build-info.generated.ts",
-        "./src/app/build-info.fallback.ts"
+      "@web/app/build-info": [
+        "./src/web/app/build-info.generated.ts",
+        "./src/web/app/build-info.fallback.ts"
       ],
-      "@app/*": ["./src/app/*"],
       "@pages/*": ["./src/pages/*"],
       "@widgets/*": ["./src/widgets/*"],
       "@features/*": ["./src/features/*"],

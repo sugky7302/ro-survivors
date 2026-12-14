@@ -9,7 +9,7 @@ import { TranslateService } from '@web/adapters/locale';
 import { APP_BUILD_INFO } from '@web/ui/controls';
 import { MenuAudio } from '@web/adapters/settings';
 import { AutoBackupService, requestPersistentStorage } from '@web/adapters/auto-backup';
-import { APP_BUILD } from './build-info.fallback';
+import { APP_BUILD } from '@web/app/build-info';
 import { bootstrapPwa } from './pwa/bootstrap-pwa';
 import { routes } from './app.routes';
 

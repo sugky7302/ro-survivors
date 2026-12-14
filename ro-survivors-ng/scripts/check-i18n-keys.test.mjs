@@ -32,11 +32,11 @@ function makeFixture(t) {
 
 test('收集 Angular 與 TS 的多層 key 並回報缺少的譯文', (t) => {
   const { root, write } = makeFixture(t);
-  write('src/app/app.html', "{{ ('global.newVersion' | translate) }}");
-  write('src/app/app.ts', "i18n.t('pet.training.title');");
+  write('src/web/app/app.html', "{{ ('global.newVersion' | translate) }}");
+  write('src/web/app/app.ts', "i18n.t('pet.training.title');");
   assert.deepEqual(checkI18nKeys(root), { count: 2, warnings: [], errors: [] });
-  write('src/app/app.html', "{{ 'global.missingInHtml' | translate }}");
-  write('src/app/app.ts', "i18n.translate('pet.training.missingInTs');");
+  write('src/web/app/app.html', "{{ 'global.missingInHtml' | translate }}");
+  write('src/web/app/app.ts', "i18n.translate('pet.training.missingInTs');");
   const { errors } = checkI18nKeys(root);
   assert.deepEqual(errors.map(({ message }) => message).sort(), [
     '繁中缺少 key global.missingInHtml。', '繁中缺少 key pet.training.missingInTs。',

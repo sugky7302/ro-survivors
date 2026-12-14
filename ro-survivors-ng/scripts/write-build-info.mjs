@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { calculateReleases, readRewriteHistory } from './version-history.mjs';
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const outPath = path.join(rootDir, 'src/app/build-info.generated.ts');
+const outPath = path.join(rootDir, 'src/web/app/build-info.generated.ts');
 
 let commit = 'dev';
 try {
@@ -34,7 +34,7 @@ try {
 }
 const content = [
   '// 由 scripts/write-build-info.mjs 自動產生，請勿手動編輯。',
-  "import type { AppBuildInfo } from '@shared/ui';",
+  "import type { AppBuildInfo } from '@web/ui/controls';",
   '',
   'export const APP_BUILD: AppBuildInfo = {',
   `  version: ${JSON.stringify(version)},`,

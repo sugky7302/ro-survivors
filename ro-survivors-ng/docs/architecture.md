@@ -32,10 +32,12 @@ Web 可透過 `@game/jobs`、`@game/skills`、`@game/monsters`、`@game/stages`�
 
 ### Web 入口與路由
 
-[T44](../../docs/battle-fsd-split/T44.md) 將八個頁面統一放在 [web/pages](../src/web/pages)。目前的 `src/app` 仍由 `angular.json` 選用。舊頁面入口只負責轉匯。新的 [web/app](../src/web/app/app.config.ts) 由 [web/main.ts](../src/web/main.ts) 啟動。T50 接手正式入口、版本資訊與產生檔切換。
+[T44](../../docs/battle-fsd-split/T44.md) 將八個頁面統一放在 [web/pages](../src/web/pages)。[T50](../../docs/battle-fsd-split/T50.md) 將開發與正式建置統一到 [web/main.ts](../src/web/main.ts) 和 [web/index.html](../src/web/index.html)。[根注入器](../src/web/app/app.config.ts) 透過 `APP_BUILD_INFO` 提供介面與 PWA 使用的版本。
+
+- `pnpm start`、`pnpm run build` 和 `pnpm test` 都會先執行 [版本產生器](../scripts/write-build-info.mjs)。`@web/app/build-info` 優先載入 `src/web/app/build-info.generated.ts`。若缺少產生檔，則載入 [開發備援](../src/web/app/build-info.fallback.ts)。`public/build-info.json` 供本機試玩版與 PWA 核對版本。
 
 - [路由](../src/web/app/app.routes.ts)透過頁面公開入口延遲載入元件。選角專用面板在 `pages/character-select/panels`。廣場專用對話框在 `pages/plaza/dialogs`。
-- 跨頁共用元件在 `web/ui`。跨目錄引用限用元件的 `index.ts`。共用面板的測試替身由 `@web/ui/arena-panels/testing` 提供。全域主題在 `web/shared/styles`，目前的 `src/styles.css` 轉入 `web/styles.css`。
+- 跨頁共用元件在 `web/ui`。跨目錄引用限用元件的 `index.ts`。共用面板的測試替身由 `@web/ui/arena-panels/testing` 提供。全域主題在 `web/shared/styles`，由 [web/styles.css](../src/web/styles.css) 載入。
 - 離線更新服務在 `@web/adapters/pwa`。語系與設定分別由 `@web/adapters/locale` 和 `@web/adapters/settings` 提供。配裝方案與已讀關卡由 `@web/adapters/loadout-presets` 和 `@web/adapters/stages-seen` 管理。
 
 ### 瀏覽器與單局
