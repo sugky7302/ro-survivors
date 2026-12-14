@@ -3,6 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const personal = 'assets/personal-cosmetics';
+// 大量檔案移除時，檔案系統可能短暫回報目錄仍有內容。只對已可清理的目錄有限重試。
+const cleanupOptions = { recursive: true, maxRetries: 3, retryDelay: 100 };
 const categories = ['outfit', 'hair', 'headwear', 'robe'];
 
 /** 只允許三個指定的素材入口連到外部目錄。建置輸出與入口下的檔案都必須是實體檔案。 */
@@ -115,7 +117,7 @@ function publish(output, stage, backup) {
     if (previous) fs.renameSync(backup, output);
     throw error;
   }
-  if (previous) fs.rmSync(backup, { recursive: true });
+  if (previous) fs.rmSync(backup, cleanupOptions);
 }
 
 /** 從專案根目錄產生獨立網站。使用同檔案系統的專屬暫存目錄，阻止兩次發布互相覆寫。 */
@@ -145,7 +147,7 @@ export function release(root, build, verify) {
     publish(path.join(root, 'release'), stage, backup);
     return { files: files.size, bytes };
   } finally {
-    if (!fs.existsSync(backup)) fs.rmSync(work, { recursive: true, force: true });
+    if (!fs.existsSync(backup)) fs.rmSync(work, { ...cleanupOptions, force: true });
   }
 }
 

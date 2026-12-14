@@ -5,6 +5,7 @@ import { once } from 'node:events';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createInterface } from 'node:readline';
+import { createBattleTestPlayer } from './battle-test-player.mjs';
 import { launchChrome } from './cdp.mjs';
 
 const current = path.resolve(process.argv[2] ?? 'release');
@@ -107,6 +108,53 @@ async function checkContent() {
   return result;
 }
 
+/** 在同一個隔離來源由 M5 實際存檔，再用新版續玩，避免把新建單局誤認為相容。 */
+async function checkBattle(origin, prior) {
+  const id = prior?.id ?? await createBattleTestPlayer(cdp, origin);
+  const key = 'ro-survivors.run.v1.' + id;
+  const query = new URLSearchParams({ characterId: id, stageId: 'prontera' });
+  if (prior) query.set('resume', '1');
+  await cdp.goto(origin + '/battle?' + query);
+  await cdp.wait('[data-testid="hud-name"]', timeout);
+  if (prior) {
+    await cdp.wait(() => cdp.evaluate((key, time) => {
+      const saved = JSON.parse(localStorage.getItem(key));
+      return saved?.time >= time + 9.999;
+    }, key, prior.time), { timeoutMs: 60000 });
+  } else {
+    await cdp.wait(1200);
+  }
+  await cdp.pressKey('Escape');
+  const exit = 'pause-summary .pause-btns button:nth-of-type(3)';
+  await cdp.wait(exit, timeout);
+  await cdp.click(exit);
+  await cdp.wait('app-town canvas.town-canvas', timeout);
+  const saved = await cdp.evaluate(key => JSON.parse(localStorage.getItem(key)), key);
+  assert.ok(saved.runId && saved.stage === 'prontera' && saved.time > 0);
+  assert.equal(saved.hunt, undefined);
+  if (prior) {
+    assert.equal(saved.runId, prior.runId);
+    assert.ok(saved.time >= prior.time + 9.999);
+    assert.deepEqual(saved.difficulty, prior.difficulty);
+    console.log('M5 未完成單局沿用角色、單局識別與難度，遊戲秒數', prior.time, saved.time);
+  }
+  await cdp.goto(origin + '/');
+  await checkVersion(prior ? current : previous);
+  return { id, runId: saved.runId, time: saved.time, difficulty: saved.difficulty };
+}
+
+/** 在有網路及停服後都用圖片解碼確認新世界地圖和區域小地圖可讀。 */
+async function checkMaps() {
+  await cdp.evaluate(async () => {
+    for (const path of ['/world/midgard.jpg', '/assets/stages/louyang.jpg', '/expansion/maps/prt_maze02/minimap.png']) {
+      const response = await fetch(path);
+      if (!response.ok) throw Error(path);
+      const bitmap = await createImageBitmap(await response.blob());
+      bitmap.close();
+    }
+  });
+}
+
 try {
   const port = await serve(previous || current);
   cdp = await launchChrome({ releasePort: port });
@@ -115,6 +163,7 @@ try {
   await checkVersion(previous || current);
   if (previous) {
     await checkContent();
+    const legacy = process.argv.includes('--m5') ? await checkBattle(origin) : null;
     await stop();
     await serve(current, port);
     await cdp.evaluate(() => { window.dispatchEvent(new Event('online')); });
@@ -127,18 +176,21 @@ try {
       await cdp.click(button);
     }
     await checkVersion(current);
+    if (legacy) await checkBattle(origin, legacy);
   }
   await checkRoutes(port);
   const online = await checkContent();
+  await checkMaps();
   await stop();
   await cdp.goto(origin + '/legal');
   await cdp.wait('app-legal-page app-legal-notice', timeout);
   await cdp.goto(origin + '/');
   await checkVersion(current);
   assert.deepEqual(await checkContent(), online);
+  await checkMaps();
   assert.deepEqual(cdp.blockedRequests, []);
   assert.ok(!cdp.consoleErrors.some(error => error.source === 'exception'));
-  console.log('停服後重新開啟法律頁、首頁、語系及已快取造型通過。');
+  console.log('停服後重新開啟法律頁、首頁、語系、地圖與已快取造型通過。');
 } catch (error) {
   if (cdp) console.error(cdp.blockedRequests.slice(-3), cdp.consoleErrors.slice(-5));
   throw error;

@@ -55,7 +55,7 @@
     },
     {
       "worldId": "midgard", "regionId": "geffen", "locationId": "geffen_field",
-      "position": [0.235, 0.35],
+      "position": [0.257, 0.313],
       "entries": [
         {"floorId": "field", "entryId": "hunt_geffen", "stageId": "geffen", "mode": "hunt"},
         {"floorId": "dungeon_2f", "entryId": "hunt_geffen_dungeon", "stageId": "geffen_dungeon", "mode": "hunt"}
@@ -85,7 +85,7 @@
     },
     {
       "worldId": "midgard", "regionId": "glast_heim", "locationId": "glast_heim",
-      "position": [0.198, 0.359],
+      "position": [0.099, 0.246],
       "entries": [
         {"floorId": "churchyard", "entryId": "hunt_glast_heim", "stageId": "glast_heim", "mode": "hunt"},
         {"floorId": "rescue", "entryId": "story_glast_rescue", "stageId": "glast_rescue", "mode": "story"}
