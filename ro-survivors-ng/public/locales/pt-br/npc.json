@@ -208,6 +208,8 @@
     "unequip": "Desequipar"
   },
   "kafra": {
+    "capacity": "Salve {count} conjuntos por personagem neste navegador.",
+    "storageError": "Não foi possível acessar os conjuntos. Verifique os dados e o espaço do navegador.",
     "clear": "Esvaziar",
     "empty": "Vazio",
     "job": "Job",

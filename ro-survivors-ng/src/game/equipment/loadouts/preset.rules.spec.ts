@@ -1,3 +1,4 @@
+import { equipGearItem } from './character-gear.rules';
 import { describe, expect, it } from 'vitest';
 
 import { initialStats } from '../../characters/character-growth.rules';
@@ -126,4 +127,29 @@ describe('features/loadout-presets 方案擷取與套用純規則', () => {
     expect(keys).toContain('npc.kafra.warning.missingCard');
     expect(keys).toContain('npc.kafra.warning.missingPet');
   });
+});
+
+it('配裝與手動換裝共用雙持資格，不讓副手覆蓋主手或穿戴其他角色的裝備', () => {
+  const assassin = { ...makeChar(), job: 'assassin' as const, promotion: 'assassin' as const };
+  const stash = normalizeAccountStash({ inventory: [
+    { uid: 'main', itemId: 1207, cards: [] }, { uid: 'dagger', itemId: 1219, cards: [4115] },
+    { uid: 'sword', itemId: 1105, cards: [] }, { uid: 'katar', itemId: 1252, cards: [] },
+    { uid: 'bound', owner: 'other', itemId: 1219, cards: [] },
+  ] });
+  const primary = equipGearItem(assassin, stash, 'main', 'weapon').character;
+  for (const uid of ['dagger', 'sword']) {
+    const dual = equipGearItem(primary, stash, uid, 'shield');
+    expect(dual.character.equipped).toEqual({ weapon: 'main', shield: uid });
+    const preset = captureLoadoutPreset(dual.character, stash);
+    expect(applyLoadoutPreset(assassin, stash, preset).character.equipped).toEqual(dual.character.equipped);
+    expect(applyLoadoutPreset(makeChar(), stash, preset).character.equipped['shield']).toBeUndefined();
+    expect(equipGearItem(dual.character, stash, 'katar', 'weapon').character.equipped).toEqual({ weapon: 'katar' });
+  }
+  expect(equipGearItem(assassin, stash, 'katar', 'shield').ok).toBe(false);
+  expect(equipGearItem(makeChar(), stash, 'sword', 'shield').ok).toBe(false);
+  expect(equipGearItem(assassin, stash, 'sword', 'shield', [
+    { id: 'other', name: 'Other', equipped: { weapon: 'sword' } },
+  ]).ok).toBe(false);
+  const bad = { ...captureLoadoutPreset(primary, stash), e: { shield: ['bound', 1219] as const } };
+  expect(applyLoadoutPreset(assassin, stash, bad).character.equipped).toEqual({});
 });

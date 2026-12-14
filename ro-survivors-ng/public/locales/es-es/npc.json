@@ -208,6 +208,8 @@
     "unequip": "Quitar"
   },
   "kafra": {
+    "capacity": "Guarda {count} configuraciones por personaje en este navegador.",
+    "storageError": "No se puede acceder a las configuraciones. Comprueba los datos y el espacio del navegador.",
     "clear": "Vaciar",
     "empty": "Vacío",
     "job": "Job",

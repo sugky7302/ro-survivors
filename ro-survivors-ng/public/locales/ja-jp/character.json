@@ -159,6 +159,19 @@
     "yourGear": "自分の装備"
   },
   "inventory": {
+    "browse": {
+      "previous": "前のページ",
+      "next": "次のページ",
+      "page": "ページ",
+      "allHead": "頭装備すべて",
+      "shieldOrWeapon": "盾／サブ武器",
+      "weapon": "メイン武器",
+      "shield": "サブ武器",
+      "acc1": "アクセサリー 1",
+      "acc2": "アクセサリー 2",
+      "replace": "交換元 {name}",
+      "empty": "空き"
+    },
     "category": {
       "acc": "アクセサリー",
       "all": "すべて",

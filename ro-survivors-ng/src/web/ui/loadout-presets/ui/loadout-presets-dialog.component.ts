@@ -1,6 +1,6 @@
 /**
  * 角色配裝方案對話框（對應原作 #presets / Kafra de presets）。
- * 提供每角色 3 槽位的儲存（含覆寫確認）、載入、重新命名、清空與缺件警示顯示。
+ * 提供每角色五個槽位的儲存（含覆寫確認）、載入、重新命名、清空與缺件警示顯示。
  */
 
 import {
@@ -22,7 +22,7 @@ import { RoGearIconComponent, OverlayService, RoButtonDirective, RoWindowCompone
 import { LocalPresetRepository } from '@web/adapters/loadout-presets';
 import {
   applyLoadoutPreset, captureLoadoutPreset, type ApplyPresetContext, type ApplyPresetResult,
-  type LoadoutPresetSlot, type PresetWarning,
+  PRESET_SLOT_INDICES, MAX_PRESET_SLOTS, type PresetSlotIndex, type LoadoutPresetSlot, type PresetWarning,
 } from '@game/equipment';
 
 /** 已儲存的裝備圖示。庫存缺件時保留原本的物品編號。 */
@@ -34,8 +34,9 @@ interface PresetGearIconVm {
   readonly gone: boolean;
 }
 
+/** 單一方案的標題、裝備預覽及可用操作。 */
 interface PresetSlotCardVm {
-  readonly index: 0 | 1 | 2;
+  readonly index: PresetSlotIndex;
   readonly slot: LoadoutPresetSlot | null;
   readonly title: string;
   readonly savedDate: string;
@@ -58,6 +59,7 @@ interface PresetSlotCardVm {
         [closeLabel]="'global.close' | translate"
         (closed)="closed.emit()"
       >
+        <p class="ps-help">{{ 'npc.kafra.capacity' | translate: { count: capacity } }}</p>
         <div class="ps-list">
           @for (card of slotVms(); track card.index) {
             <article class="ps-card" [class.empty]="!card.slot" [attr.data-slot]="card.index">
@@ -189,6 +191,7 @@ interface PresetSlotCardVm {
       max-height: calc(100dvh - 32px);
     }
 
+    .ps-help { margin: 0 0 8px; }
     .ps-list {
       display: flex;
       flex-direction: column;
@@ -315,16 +318,18 @@ export class LoadoutPresetsDialogComponent {
   readonly applied = output<ApplyPresetResult>();
   readonly closed = output<void>();
 
-  readonly slots = signal<readonly (LoadoutPresetSlot | null)[]>([null, null, null]);
+  readonly capacity = MAX_PRESET_SLOTS;
+  readonly slots = signal<readonly (LoadoutPresetSlot | null)[]>([]);
   readonly warnings = signal<readonly PresetWarning[]>([]);
-  readonly editingSlot = signal<0 | 1 | 2 | null>(null);
+  readonly editingSlot = signal<PresetSlotIndex | null>(null);
   readonly editingName = signal<string>('');
 
+  /** 切換角色時清除編輯狀態，讀取失敗時不顯示前一名角色的資料。 */
   constructor() {
     effect(() => {
       const charId = this.characterId();
-      this.slots.set(this.repo.listForCharacter(charId));
-      this.warnings.set([]);
+      this.slots.set([]);
+      this.withStorage(() => this.slots.set(this.repo.listForCharacter(charId)));
       this.editingSlot.set(null);
     });
   }
@@ -333,7 +338,7 @@ export class LoadoutPresetsDialogComponent {
     const inventory = new Map(this.stash().inventory.map((gear) => [gear.uid, gear]));
     const list = this.slots();
 
-    return ([0, 1, 2] as const).map((index) => {
+    return PRESET_SLOT_INDICES.map((index) => {
       const slot = list[index] ?? null;
       const title = slot?.name || this.i18n.translate('npc.kafra.slotName', { n: index + 1 });
       if (!slot) {
@@ -384,9 +389,23 @@ export class LoadoutPresetsDialogComponent {
     }
   }
 
-  onSave(slotIndex: 0 | 1 | 2): void {
+  /** 讀寫失敗時保留原資料並提示玩家，避免將損毀的資料當成空方案覆寫。 */
+  private withStorage(change: () => void): void {
+    try {
+      this.warnings.set([]);
+      change();
+    } catch {
+      this.warnings.set([{ key: 'npc.kafra.storageError' }]);
+    }
+  }
+
+  /** 覆寫前確認，等待期間若切換角色就放棄本次操作。 */
+  onSave(slotIndex: PresetSlotIndex): void {
     const existing = this.slots()[slotIndex];
-    const performSave = () => {
+    const charId = this.character().id;
+    /** 依確認時的角色狀態建立完整快照。 */
+    const performSave = () => this.withStorage(() => {
+      if (this.character().id !== charId) return;
       const snapshot = captureLoadoutPreset(
         this.character(),
         this.stash(),
@@ -394,10 +413,8 @@ export class LoadoutPresetsDialogComponent {
       );
       const res = this.repo.saveSlot(this.character().id, slotIndex, snapshot);
       this.slots.set(res.slots);
-      if (res.ok) {
-        this.warnings.set([]);
-      }
-    };
+      if (!res.ok) this.warnings.set([{ key: 'npc.kafra.storageError' }]);
+    });
 
     if (existing) {
       void this.overlay
@@ -417,7 +434,8 @@ export class LoadoutPresetsDialogComponent {
     }
   }
 
-  onLoad(slotIndex: 0 | 1 | 2): void {
+  /** 套用指定方案，缺件時保留個別警告。 */
+  onLoad(slotIndex: PresetSlotIndex): void {
     const slot = this.slots()[slotIndex];
     if (!slot) return;
     const result = applyLoadoutPreset(
@@ -430,11 +448,13 @@ export class LoadoutPresetsDialogComponent {
     this.applied.emit(result);
   }
 
-  onClear(slotIndex: 0 | 1 | 2): void {
-    this.slots.set(this.repo.clearSlot(this.character().id, slotIndex));
+  /** 僅清除指定欄位，其他方案不重新編號。 */
+  onClear(slotIndex: PresetSlotIndex): void {
+    this.withStorage(() => this.slots.set(this.repo.clearSlot(this.character().id, slotIndex)));
   }
 
-  startRename(slotIndex: 0 | 1 | 2, currentName: string | null): void {
+  /** 使用原名稱開始編輯，空名稱會回到預設標題。 */
+  startRename(slotIndex: PresetSlotIndex, currentName: string | null): void {
     this.editingSlot.set(slotIndex);
     this.editingName.set(currentName ?? '');
   }
@@ -444,9 +464,12 @@ export class LoadoutPresetsDialogComponent {
     this.editingName.set(target?.value ?? '');
   }
 
-  commitRename(slotIndex: 0 | 1 | 2): void {
-    this.slots.set(this.repo.renameSlot(this.character().id, slotIndex, this.editingName()));
-    this.editingSlot.set(null);
+  /** 寫入成功後關閉編輯欄。 */
+  commitRename(slotIndex: PresetSlotIndex): void {
+    this.withStorage(() => {
+      this.slots.set(this.repo.renameSlot(this.character().id, slotIndex, this.editingName()));
+      this.editingSlot.set(null);
+    });
   }
 
   /** 離開名稱編輯。若由 Esc 觸發，保留配裝視窗。 */

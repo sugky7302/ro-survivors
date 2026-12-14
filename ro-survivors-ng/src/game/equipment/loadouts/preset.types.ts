@@ -1,14 +1,22 @@
 /**
  * 角色配裝與育成方案（loadout-presets）型別與常數定義。
- * 對應原作 main-B5fPZH1M.js：I$ = 3、v9()、w9()、4096 bytes 上限。
+ * 沿用單機版 v1 方案格式與角色識別碼。
  */
 
 import type { Character } from '../../characters/character.types';
 import type { WornCosmetics } from '../../cosmetics/cosmetics.types';
 import type { AccountStash } from '../../inventory/account-stash';
 
-/** 每名角色最多可儲存的方案槽位數（對應 bundle I$ = 3） */
-export const MAX_PRESET_SLOTS = 3;
+/** 儲存與畫面共用同一組索引，前三格沿用原編號。 */
+export const PRESET_SLOT_INDICES = [0, 1, 2, 3, 4] as const;
+/** 單一角色方案在本機存檔中的零起算位置。 */
+export type PresetSlotIndex = (typeof PRESET_SLOT_INDICES)[number];
+export const MAX_PRESET_SLOTS = PRESET_SLOT_INDICES.length;
+
+/** 排除小數、字串及超出容量的外部槽位值。 */
+export function isPresetSlotIndex(value: unknown): value is PresetSlotIndex {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value < MAX_PRESET_SLOTS;
+}
 
 /** 單筆方案的 JSON 字串長度上限。 */
 export const PRESET_MAX_BYTES = 4096;
@@ -33,13 +41,13 @@ export interface LoadoutPresetData {
 
 /** 單一方案槽位 */
 export interface LoadoutPresetSlot {
-  readonly slot: 0 | 1 | 2;
+  readonly slot: PresetSlotIndex;
   readonly name: string | null;
   readonly at: number;
   readonly data: LoadoutPresetData;
 }
 
-/** 全角色方案映射表（charId -> 3 格陣列） */
+/** 各角色的固定長度方案清單，空格保留 null。 */
 export type PresetsByCharacter = Readonly<Record<string, readonly (LoadoutPresetSlot | null)[]>>;
 
 /** 套用方案時的外部上下文（他角裝備與寵物／染料驗證） */

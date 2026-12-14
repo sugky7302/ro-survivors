@@ -421,6 +421,54 @@ describe('CharacterPanelComponent', () => {
     expect((fixture.nativeElement as HTMLElement).querySelector('[data-testid="strip-equipped-cards"]')).toBeNull();
   });
 
+  it('背包選擇第二個飾品及刺客副手，卡片可取消、移轉或留在原裝備', async () => {
+    const { fixture } = await createFixture({
+      job: 'assassin', promotion: 'assassin', equipped: { weapon: 'main', shield: 'off', acc1: 'left', acc2: 'right' },
+    }, { inventory: [
+      { uid: 'left', itemId: 2609, cards: [] }, { uid: 'right', itemId: 2608, cards: [4079] },
+      { uid: 'ring', itemId: 2607, cards: [null] }, { uid: 'main', itemId: 1207, cards: [] },
+      { uid: 'off', itemId: 1216, cards: [4115] }, { uid: 'dagger', itemId: 1219, cards: [null] },
+      { uid: 'sword', itemId: 1105, cards: [null] }, { uid: 'shield', itemId: 2104, cards: [4322] },
+      { uid: 'katar', itemId: 1252, cards: [null] },
+    ] });
+    const root: HTMLElement = fixture.nativeElement;
+    const events = bindChanges(fixture);
+    selectTab(fixture, 1);
+    click(fixture, '[data-uid="ring"]');
+    expect(root.querySelectorAll('[data-equip-slot]')).toHaveLength(2);
+    click(fixture, '[data-equip-slot="acc2"]');
+    await answer(fixture, 'move');
+    expect(events.at(-1)?.character.equipped).toMatchObject({ acc1: 'left', acc2: 'ring' });
+    expect(events.at(-1)?.stash.inventory.find(item => item.uid === 'ring')?.cards).toEqual([4079]);
+    expect(root.querySelectorAll('[data-equip-slot]')).toHaveLength(0);
+    click(fixture, '[data-category="shield"]');
+    expect(root.querySelector('[data-uid="katar"]')).toBeNull();
+    expect(root.querySelector('[data-category="shield"] small')?.textContent?.trim()).toBe('5');
+    click(fixture, '[data-uid="dagger"]');
+    click(fixture, '[data-equip-slot="shield"]');
+    await answer(fixture, 'cancel');
+    expect(fixture.componentInstance.character().equipped['shield']).toBe('off');
+    click(fixture, '[data-equip-slot="shield"]');
+    await answer(fixture, 'move');
+    expect(events.at(-1)?.character.equipped).toMatchObject({ weapon: 'main', shield: 'dagger' });
+    expect(events.at(-1)?.stash.inventory.find(item => item.uid === 'dagger')?.cards).toEqual([4115]);
+    click(fixture, '[data-uid="sword"]');
+    click(fixture, '[data-equip-slot="shield"]');
+    await answer(fixture, 'keep');
+    expect(events.at(-1)?.stash.inventory.find(item => item.uid === 'dagger')?.cards).toEqual([4115]);
+    click(fixture, '[data-uid="shield"]');
+    click(fixture, '[data-equip-slot="shield"]');
+    click(fixture, '[data-uid="sword"]');
+    click(fixture, '[data-equip-slot="shield"]');
+    expect(events.at(-1)?.stash.inventory.find(item => item.uid === 'shield')?.cards).toEqual([4322]);
+    expect(events.at(-1)?.character.equipped['shield']).toBe('sword');
+    click(fixture, '[data-category="weapon"]');
+    click(fixture, '[data-uid="katar"]');
+    expect(root.querySelectorAll('[data-equip-slot]')).toHaveLength(1);
+    click(fixture, '[data-equip-slot="weapon"]');
+    expect(events.at(-1)?.character.equipped['shield']).toBeUndefined();
+  });
+
   it('C6 換裝只移至空孔，插卡、替換與拔卡往返後逐種卡片數量守恆', async () => {
     const { fixture, stash } = await createFixture({ equipped: { armor: 'old' } }, { inventory: [
       { uid: 'old', itemId: 2357, cards: [4001, 4001] },
@@ -611,41 +659,41 @@ describe('CharacterPanelComponent', () => {
     expect((fixture.nativeElement as HTMLElement).querySelectorAll('.spec-btn')).toHaveLength(3);
   });
 
-  it('C10 角色面板連接三格本機方案，可儲存、確認覆寫、改名、載入與清空', async () => {
+  it('C10 角色面板連接五格本機方案，可儲存、確認覆寫、改名、載入與清空', async () => {
     const { fixture, character, stash } = await createFixture();
     const root: HTMLElement = fixture.nativeElement;
     const events = bindChanges(fixture);
     const repo = TestBed.inject(LocalPresetRepository);
     fixture.componentInstance.presetsOpen.set(true);
     fixture.detectChanges();
-    expect(root.querySelectorAll('.ps-card')).toHaveLength(3);
-    click(fixture, '.ps-card[data-slot="0"] [data-action="save"]');
-    expect(repo.listForCharacter(character.id)[0]?.data).toEqual(captureLoadoutPreset(character, stash));
+    expect(root.querySelectorAll('.ps-card')).toHaveLength(5);
+    click(fixture, '.ps-card[data-slot="4"] [data-action="save"]');
+    expect(repo.listForCharacter(character.id)[4]?.data).toEqual(captureLoadoutPreset(character, stash));
 
     fixture.componentRef.setInput('character', { ...character, stats: { ...character.stats, str: 4 } });
     fixture.detectChanges();
-    click(fixture, '.ps-card[data-slot="0"] [data-action="save"]');
+    click(fixture, '.ps-card[data-slot="4"] [data-action="save"]');
     expect(root.querySelector('ro-overlay-host dialog')).toBeTruthy();
     await answer(fixture, 'cancel');
-    expect(repo.listForCharacter(character.id)[0]?.data.s[0]).toBe(1);
-    click(fixture, '.ps-card[data-slot="0"] [data-action="save"]');
+    expect(repo.listForCharacter(character.id)[4]?.data.s[0]).toBe(1);
+    click(fixture, '.ps-card[data-slot="4"] [data-action="save"]');
     await answer(fixture, 'save');
-    expect(repo.listForCharacter(character.id)[0]?.data.s[0]).toBe(4);
+    expect(repo.listForCharacter(character.id)[4]?.data.s[0]).toBe(4);
 
-    click(fixture, '.ps-card[data-slot="0"] .ps-pen');
+    click(fixture, '.ps-card[data-slot="4"] .ps-pen');
     const name = root.querySelector<HTMLInputElement>('.ps-name-input')!;
     name.value = 'Nova A';
     name.dispatchEvent(new Event('input'));
     name.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
     fixture.detectChanges();
-    expect(root.querySelector('.ps-title')?.textContent).toBe('Nova A');
+    expect(root.querySelector('[data-slot="4"] .ps-title')?.textContent).toBe('Nova A');
 
     fixture.componentRef.setInput('character', character);
     fixture.detectChanges();
-    click(fixture, '.ps-card[data-slot="0"] [data-action="load"]');
+    click(fixture, '.ps-card[data-slot="4"] [data-action="load"]');
     expect(events.at(-1)?.character.stats.str).toBe(4);
-    click(fixture, '.ps-card[data-slot="0"] [data-action="clear"]');
-    expect(repo.listForCharacter(character.id)[0]).toBeNull();
+    click(fixture, '.ps-card[data-slot="4"] [data-action="clear"]');
+    expect(repo.listForCharacter(character.id)[4]).toBeNull();
   });
 
   it('C10 方案標記遺失裝備，載入時略過欄位並保留底部提醒', async () => {

@@ -68,7 +68,8 @@ export function equipGearItem(
     return { ok: false, character, slotId: null };
   }
   const def = getEquipmentById(gear.itemId);
-  if (!def || !canJobEquipItem(character.job, gear.itemId)) {
+  const job = character.promotion ?? character.job;
+  if (!def || !canJobEquipItem(job, gear.itemId)) {
     return { ok: false, character, slotId: null };
   }
 
@@ -84,7 +85,7 @@ export function equipGearItem(
       resolvedSlot = def.slot as EquipmentSlotId;
     }
   }
-  if (!canEquipInSlot(def, resolvedSlot)) {
+  if (!canEquipInSlot(def, resolvedSlot, job)) {
     return { ok: false, character, slotId: null };
   }
 

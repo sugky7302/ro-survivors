@@ -165,7 +165,7 @@ import { TalentsTabComponent } from './talents-tab.component';
               [character]="character()"
               [stash]="stash()"
               [otherCharacters]="otherCharacters()"
-              (equipItem)="onEquipAuto($event)"
+              (equipItem)="onEquipToSlot($event.uid, $event.slotId)"
               (unequipItem)="onUnequipItem($event)"
               (toggleProtect)="onToggleProtect($event.uid, $event.safe)"
               (stripCards)="onStripCardsFromGear($event)"
@@ -437,14 +437,19 @@ export class CharacterPanelComponent {
     }, { injector: this.injector });
   }
 
+  /** 裝備頁與背包共用換裝。只在有可移轉的卡片時詢問，取消不改變裝備或卡片。 */
   async onEquipToSlot(uid: string, slotId: EquipmentSlotId): Promise<void> {
     const before = this.character();
     const fromUid = before.equipped[slotId];
     const stash = this.stash();
     const from = stash.inventory.find((gear) => gear.uid === fromUid);
     const to = stash.inventory.find((gear) => gear.uid === uid);
+    if (!to || Object.values(before.equipped).includes(uid) ||
+        !equipGearItem(before, stash, uid, slotId, this.otherCharacters()).ok) return;
     const oldCount = from?.cards.filter(Boolean).length ?? 0;
-    const openSlots = to?.cards.filter((card) => card === null).length ?? 0;
+    const moved = from && oldCount ? moveEquippedCards(stash, from.uid, uid) : stash;
+    const remaining = moved === stash ? oldCount : moved.inventory.find(item => item.uid === fromUid)!.cards.filter(Boolean).length;
+    const openSlots = oldCount - remaining;
     let moveCards = false;
     if (from && to && from !== to && oldCount && openSlots) {
       const oldName = getEquipmentById(from.itemId) ? this.i18n.t(equipmentNameKey(from.itemId)) : String(from.itemId);
@@ -464,24 +469,13 @@ export class CharacterPanelComponent {
     }
     const character = this.character();
     const currentStash = this.stash();
-    if (character.id !== before.id || character.equipped[slotId] !== fromUid) return;
+    // 確認期間如果換了角色、裝備或卡片，不能套用舊的移轉結果。
+    if (character.id !== before.id || character.equipped[slotId] !== fromUid ||
+        currentStash !== stash || Object.values(character.equipped).includes(uid)) return;
     const res = equipGearItem(character, currentStash, uid, slotId, this.otherCharacters());
     if (!res.ok) return;
-    const next = moveCards ? moveEquippedCards(currentStash, fromUid, uid) : currentStash;
+    const next = moveCards ? moved : currentStash;
     this.stateChanged.emit({ character: res.character, stash: markEquipmentRead(next, uid, character.id) });
-  }
-
-  onEquipAuto(uid: string): void {
-    const res = equipGearItem(
-      this.character(),
-      this.stash(),
-      uid,
-      undefined,
-      this.otherCharacters(),
-    );
-    if (res.ok) {
-      this.stateChanged.emit({ character: res.character, stash: markEquipmentRead(this.stash(), uid, res.character.id) });
-    }
   }
 
   /** 依裝備 UID 從目前角色的實際欄位卸下。 */

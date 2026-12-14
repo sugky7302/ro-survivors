@@ -16,6 +16,7 @@ import {
   ElementRef,
   type TemplateRef,
 } from '@angular/core';
+import { ItemPagesComponent, itemPages } from './item-pages.component';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   INVENTORY_CATEGORIES, INVENTORY_SORT_OPTIONS, checkGearDiscard, filterAndSortInventory, gearWearer,
@@ -25,14 +26,14 @@ import type { Character } from '@game/characters';
 import {
   canConfirmForgeConversion, confirmForgeConversion, forgeAffixAt, type ForgeQuality, type ForgeRoll,
   type ForgeConversionPreview, FORGE_QUALITIES, getCardSlotCount, getEffectiveItemTier, getEquipmentById,
-  canJobEquipItem, characterForgePreview, convertCharacterGear, computeGearSellPrice,
+  canJobEquipItem, canDualWield, canEquipInSlot, readForgeState, characterForgePreview, convertCharacterGear, computeGearSellPrice,
   findOtherHolderName, canManageGearSockets,
 } from '@game/equipment';
 import {
   formatKeyedGearName, gearBaseStatsSummary, gearMetaText, buildKeyedGearAffixLines, formatGearAffixLine,
 } from '@web/ui/item';
 import { getRarityByIndex } from '@web/shared/rarity';
-import { EquipmentSlotId } from '@game/items';
+import { EQUIPMENT_SLOTS, EquipmentSlotId, isHeadGearSlot } from '@game/items';
 import { AssetManifestService, resolveManifestItemIconUrl } from '@web/adapters/assets';
 import { localeKeySegment, TranslatePipe, TranslateService } from '@web/adapters/locale';
 import {
@@ -46,7 +47,7 @@ import { getSkill } from '@game/skills';
 @Component({
   selector: 'ro-inv-tab',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RoGearIconComponent, RoWindowComponent, RoButtonDirective, RoQualityTooltipDirective, NgTemplateOutlet, TranslatePipe, DetailFooterComponent],
+  imports: [ItemPagesComponent, RoGearIconComponent, RoWindowComponent, RoButtonDirective, RoQualityTooltipDirective, NgTemplateOutlet, TranslatePipe, DetailFooterComponent],
   template: `
     <div class="browse-layout">
       <div class="inv-box inv-main">
@@ -63,9 +64,10 @@ import { getSkill } from '@game/skills';
               [class.active]="category() === cat.id"
               [attr.data-category]="cat.id"
               [disabled]="cat.id !== 'all' && cat.id !== 'mats' && !categoryCounts()[cat.id] && category() !== cat.id"
-              (click)="category.set(cat.id)"
+              (click)="selectCategory(cat.id)"
             >
-              {{ ('character.inventory.category.' + cat.id) | translate }} <small>{{ categoryCounts()[cat.id] }}</small>
+              {{ (cat.id === 'shield' && currentJob() === 'assassin'
+                ? 'character.inventory.browse.shieldOrWeapon' : 'character.inventory.category.' + cat.id) | translate }} <small>{{ categoryCounts()[cat.id] }}</small>
             </button>
           }
           <label>
@@ -95,6 +97,18 @@ import { getSkill } from '@game/skills';
                 {{ 'character.inventory.onlyNew' | translate }} <small>{{ newGearCount() }}</small>
               </label>
             </div>
+            @if (category() === 'head') {
+              <div class="inv-sort">
+                <button type="button" class="pill-btn small" data-head="all" [class.active]="!headSlot()"
+                  (click)="headSlot.set(undefined)">{{ 'character.inventory.browse.allHead' | translate }}</button>
+                @for (slot of headSlots; track slot.id) {
+                  <button type="button" class="pill-btn small" [attr.data-head]="slot.id"
+                    [class.active]="headSlot() === slot.id" (click)="headSlot.set(slot.id)">
+                    {{ slot.name | translate }}
+                  </button>
+                }
+              </div>
+            }
             @if (availableTiers().length > 1) {
             <div class="inv-sort">
               <button
@@ -109,7 +123,7 @@ import { getSkill } from '@game/skills';
                 <button
                   type="button"
                   class="pill-btn small"
-                  [class.active]="tierFilter() === t"
+                  [attr.data-tier]="t" [class.active]="tierFilter() === t"
                   (click)="tierFilter.set(t)"
                 >
                   <span class="quality-name" [attr.data-quality]="t - 1">T{{ t }}</span>
@@ -137,8 +151,10 @@ import { getSkill } from '@game/skills';
               }
             </div>
           } @else {
-            <div class="item-grid">
-              @for (gear of res.items; track gear.uid) {
+            <ro-item-pages [index]="pager.index()" [count]="pager.pages()"
+              (pageChange)="pager.index.set($event); selectedUid.set(null); grid.scrollTop = 0" />
+            <div class="item-grid" #grid>
+              @for (gear of visibleGear(); track gear.uid) {
                 <button
                   type="button"
                   class="grid-cell gear-cell"
@@ -188,18 +204,25 @@ import { getSkill } from '@game/skills';
                   {{ 'equipment.forge.convert' | translate }}
                 </button>
               }
-              @let worn = isEquippedByCurrent(gear.uid);
-              <button
-                type="button"
-                roButton
-                size="small"
-                variant="primary"
-                data-gear-primary
-                [disabled]="!worn && (!canEquipSelected() || !!holderOf(gear.uid))"
-                (click)="worn ? unequipItem.emit(gear.uid) : equipItem.emit(gear.uid)"
-              >
-                {{ (worn ? 'equipment.actions.unequip' : 'equipment.actions.equip') | translate }}
-              </button>
+              @if (isEquippedByCurrent(gear.uid)) {
+                <button type="button" roButton size="small" variant="primary" data-gear-primary
+                  (click)="unequipItem.emit(gear.uid)">{{ 'equipment.actions.unequip' | translate }}</button>
+              } @else {
+                @for (target of equipTargets(); track target.slotId) {
+                  <button type="button" roButton size="small" variant="primary" data-gear-primary
+                    [attr.data-equip-slot]="target.slotId" (click)="equipItem.emit({ uid: gear.uid, slotId: target.slotId })">
+                    {{ 'equipment.actions.equip' | translate }}
+                    @if (equipTargets().length > 1) {
+                      · {{ ('character.inventory.browse.' + target.slotId) | translate }}
+                      <small class="replacement">{{ target.current
+                        ? ('character.inventory.browse.replace' | translate: { name: displayName(target.current) })
+                        : ('character.inventory.browse.empty' | translate) }}</small>
+                    }
+                  </button>
+                } @empty {
+                  <button type="button" roButton size="small" disabled>{{ 'equipment.actions.equip' | translate }}</button>
+                }
+              }
               <button
                 type="button"
                 roButton
@@ -468,6 +491,7 @@ import { getSkill } from '@game/skills';
       color: #fff;
     }
 
+    .replacement { display: block; white-space: normal; font-weight: 400; }
     .item-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
@@ -586,7 +610,7 @@ export class InvTabComponent {
     }[]
   >([]);
 
-  readonly equipItem = output<string>();
+  readonly equipItem = output<{ readonly uid: string; readonly slotId: EquipmentSlotId }>();
   /** 送出目前角色要卸下的裝備 UID。 */
   readonly unequipItem = output<string>();
   readonly toggleProtect = output<{ readonly uid: string; readonly safe: boolean }>();
@@ -748,6 +772,16 @@ export class InvTabComponent {
   readonly categories = INVENTORY_CATEGORIES;
   readonly sortOptions = INVENTORY_SORT_OPTIONS;
 
+  readonly currentJob = computed(() => this.character().promotion ?? this.character().job);
+  readonly headSlots = EQUIPMENT_SLOTS.filter(slot => isHeadGearSlot(slot.gear));
+  readonly headSlot = signal<EquipmentSlotId | undefined>(undefined);
+
+  /** 離開頭飾時清除部位條件。階級與排序沿用玩家目前的選擇。 */
+  selectCategory(category: InventoryCategory): void {
+    if (this.category() !== category) this.headSlot.set(undefined);
+    this.category.set(category);
+  }
+
   readonly category = signal<InventoryCategory>('all');
   readonly sortBy = signal<InventorySortKey>('gs');
   readonly tierFilter = signal<number | null>(null);
@@ -763,16 +797,19 @@ export class InvTabComponent {
           slot: def.slot,
           tier: getEffectiveItemTier(gear, 1),
           score: computeGearInstanceScore(gear, char.job),
-          usable: canJobEquipItem(char.job, gear.itemId),
+          usable: canJobEquipItem(this.currentJob(), gear.itemId),
+          offHandWeapon: canDualWield(this.currentJob(), def),
       }] as const] : [];
     }));
   });
 
-  private query(category: InventoryCategory, tier: number | null, onlyNew: boolean, sortBy: InventorySortKey = 'new') {
+  /** 分類計數共用階級與新裝備條件，頭飾細分只限制目前的清單。 */
+  private query(category: InventoryCategory, tier: number | null, onlyNew: boolean,
+    sortBy: InventorySortKey = 'new', headSlot?: EquipmentSlotId) {
     const metadata = this.inventoryMetadata();
     return filterAndSortInventory(
       this.stash(), this.character().id,
-      { category, tier, onlyNew, sortBy, onlyForCurrentJob: this.onlyCurrentJob() },
+      { category, tier, onlyNew, sortBy, headSlot, onlyForCurrentJob: this.onlyCurrentJob() },
       (gear) => metadata.get(gear.uid),
     );
   }
@@ -790,21 +827,36 @@ export class InvTabComponent {
     id, this.query(id, this.effectiveTier(), this.filterNewGear()).items.length,
   ])));
   readonly queryResult = computed(() =>
-    this.query(this.category(), this.effectiveTier(), this.filterNewGear(), this.sortBy()),
+    this.query(this.category(), this.effectiveTier(), this.filterNewGear(), this.sortBy(), this.headSlot()),
   );
+
+  readonly pager = itemPages(48, () => this.queryResult().items.length, () => [
+    this.character().id, this.category(), this.headSlot(), this.effectiveTier(), this.filterNewGear(),
+    this.onlyCurrentJob(), this.sortBy(),
+  ].join('/'));
+  readonly visibleGear = computed(() => {
+    const result = this.queryResult();
+    const first = this.pager.offset();
+    return result.kind === 'gear' ? result.items.slice(first, first + this.pager.size) : [];
+  });
 
   readonly selectedGear = computed<GearInstance | null>(() => {
     const res = this.queryResult();
     if (res.kind !== 'gear') return null;
     const uid = this.selectedUid();
     if (!uid) return null;
-    return res.items.find((g) => g.uid === uid) ?? null;
+    return this.visibleGear().find(g => g.uid === uid) ?? null;
   });
 
-  readonly canEquipSelected = computed(() => {
+  /** 只對未穿戴且可用的實例提供目標。雙持與飾品同時列出兩個欄位和換下的裝備。 */
+  readonly equipTargets = computed(() => {
     const gear = this.selectedGear();
-    if (!gear) return false;
-    return canJobEquipItem(this.character().job, gear.itemId);
+    if (!gear || this.isEquippedByCurrent(gear.uid) || this.holderOf(gear.uid) || readForgeState(gear)?.pending ||
+        !canJobEquipItem(this.currentJob(), gear.itemId)) return [];
+    const def = getEquipmentById(gear.itemId);
+    return EQUIPMENT_SLOTS.filter(slot => canEquipInSlot(def, slot.id, this.currentJob())).map(({ id }) => ({
+      slotId: id, current: this.stash().inventory.find(item => item.uid === this.character().equipped[id]),
+    }));
   });
 
   itemIcon(itemId: number): string | null {

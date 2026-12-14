@@ -171,3 +171,21 @@ describe('ro-equip-tab 插槽與 GS', () => {
     expect(empty!.querySelector('.cards')).toBeNull();
   });
 });
+
+it('大量換裝候選每頁只顯示 24 件，換部位後重設頁碼', async () => {
+  const { fixture } = await setup();
+  const inventory = Array.from({ length: 6000 }, (_, i) => ({
+    uid: 'stock-' + i, itemId: 1105, quality: 4, cards: [],
+  }));
+  fixture.componentRef.setInput('stash', normalizeAccountStash({ inventory }));
+  fixture.detectChanges();
+  const root: HTMLElement = fixture.nativeElement;
+  expect(root.querySelectorAll('.cand')).toHaveLength(24);
+  const first = root.querySelector('.cand')?.getAttribute('data-uid');
+  root.querySelector<HTMLButtonElement>('[data-next]')!.click();
+  fixture.detectChanges();
+  expect(root.querySelector('.cand')?.getAttribute('data-uid')).not.toBe(first);
+  fixture.componentInstance.selectSlot('armor');
+  fixture.detectChanges();
+  expect(root.querySelector('ro-item-pages select')).toBeNull();
+});

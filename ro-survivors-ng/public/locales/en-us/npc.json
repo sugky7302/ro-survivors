@@ -208,6 +208,8 @@
     "unequip": "Unequip"
   },
   "kafra": {
+    "capacity": "Save {count} presets per character in this browser.",
+    "storageError": "Cannot access presets. Check your save data and browser storage.",
     "clear": "Clear",
     "empty": "Empty",
     "job": "Job",

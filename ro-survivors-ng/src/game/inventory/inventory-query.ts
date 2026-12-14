@@ -12,6 +12,7 @@ export interface InventoryFilterState {
   readonly tier: number | null;
   readonly onlyForCurrentJob: boolean;
   readonly onlyNew: boolean;
+  readonly headSlot?: string;
 }
 
 /** 由使用端提供裝備的部位、階級、分數及目前角色能否使用的判定。 */
@@ -20,6 +21,7 @@ export interface InventoryMetadata {
   readonly tier: number;
   readonly score: number;
   readonly usable: boolean;
+  readonly offHandWeapon?: boolean;
 }
 
 /** 依查詢分類回傳裝備實例或材料數量，兩種結果分開處理。 */
@@ -47,7 +49,10 @@ export function filterAndSortInventory(
   const rows = stash.inventory.flatMap((item) => {
     if ((item.owner && item.owner !== characterId) || (filter.onlyNew && !item.isNew)) return [];
     const metadata = describeGear(item);
-    if (!metadata || (slots && !slots.includes(metadata.slot)) ||
+    if (!metadata) return [];
+    const offHand = filter.category === 'shield' && metadata.offHandWeapon && metadata.usable;
+    if ((slots && !slots.includes(metadata.slot) && !offHand) ||
+      (filter.category === 'head' && filter.headSlot && metadata.slot !== filter.headSlot) ||
       (filter.onlyForCurrentJob && !metadata.usable) || (filter.tier !== null && metadata.tier !== filter.tier)) return [];
     return [{ item, metadata }];
   });

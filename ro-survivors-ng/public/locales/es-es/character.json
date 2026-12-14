@@ -159,6 +159,19 @@
     "yourGear": "Tu equipo"
   },
   "inventory": {
+    "browse": {
+      "previous": "Página anterior",
+      "next": "Página siguiente",
+      "page": "Página",
+      "allHead": "Todos los de cabeza",
+      "shieldOrWeapon": "Escudo / Secundaria",
+      "weapon": "Principal",
+      "shield": "Secundaria",
+      "acc1": "Accesorio 1",
+      "acc2": "Accesorio 2",
+      "replace": "Sustituye a {name}",
+      "empty": "Vacío"
+    },
     "category": {
       "acc": "Accesorios",
       "all": "Todo",

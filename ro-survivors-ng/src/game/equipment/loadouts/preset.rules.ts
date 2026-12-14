@@ -214,10 +214,10 @@ export function applyLoadoutPreset(
       continue;
     }
     const def = getEquipmentById(gear.itemId);
-    const slotOk = canEquipInSlot(def, slot.id);
+    const slotOk = canEquipInSlot(def, slot.id, job);
     const jobOk = canJobEquipItem(job, gear.itemId);
     const alreadyEquipped = Object.values(nextEquipped).includes(uid);
-    if (!slotOk || !jobOk || alreadyEquipped || readForgeState(gear)?.pending) {
+    if (!slotOk || !jobOk || alreadyEquipped || (gear.owner && gear.owner !== character.id) || readForgeState(gear)?.pending) {
       warnings.push({
         key: 'npc.kafra.warning.cannotEquip',
         args: { item: gearName(gear) },

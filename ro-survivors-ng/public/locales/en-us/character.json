@@ -159,6 +159,19 @@
     "yourGear": "Your gear"
   },
   "inventory": {
+    "browse": {
+      "previous": "Previous page",
+      "next": "Next page",
+      "page": "Page",
+      "allHead": "All headgear",
+      "shieldOrWeapon": "Shield / Off hand",
+      "weapon": "Main hand",
+      "shield": "Off hand",
+      "acc1": "Accessory 1",
+      "acc2": "Accessory 2",
+      "replace": "Replaces {name}",
+      "empty": "Empty"
+    },
     "category": {
       "acc": "Accessories",
       "all": "All",

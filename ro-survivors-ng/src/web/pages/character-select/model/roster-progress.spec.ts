@@ -30,7 +30,7 @@ describe('選角進度組合', () => {
     presets.saveSlot(first.id, 0, captureLoadoutPreset(first, stash));
     presets.saveSlot(second.id, 2, captureLoadoutPreset(second, stash));
     deleteRosterCharacter(storage, [first, second], stash, first.id, (id) => presets.deleteByCharacterId(id));
-    expect(presets.listForCharacter(first.id)).toEqual([null, null, null]);
+    expect(presets.listForCharacter(first.id)).toEqual([null, null, null, null, null]);
     expect(presets.listForCharacter(second.id)[2]).toBeTruthy();
   });
   it('發放一次專屬裝備並建立裝備欄引用', () => {

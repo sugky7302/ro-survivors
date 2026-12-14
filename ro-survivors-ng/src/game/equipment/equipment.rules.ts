@@ -1,7 +1,8 @@
 import { isSkillLevelTarget } from './skill-level-affix.rules';
 import { AFFIX_SLOT_DATA } from '../items/affix-slots.catalog';
 import { SLOT_AFFIX_EFFECTS } from '../items/affix-slot-effects.rules';
-import { isHeadGearSlot, LegacyAffixStat as LegacyStat, SlotAffixStat, SKILL_LEVEL_AFFIX } from '../items/item-identifiers';
+import { JobId } from '../jobs/job.constants';
+import { WeaponType, isHeadGearSlot, LegacyAffixStat as LegacyStat, SlotAffixStat, SKILL_LEVEL_AFFIX } from '../items/item-identifiers';
 import { EQUIPMENT_CATALOG, RARE_IMPLICIT_DEFINITIONS, RARE_IMPLICIT_MAP } from './equipment.catalog';
 import {
   AFFIX_SLOTS_BY_RARITY,
@@ -49,9 +50,16 @@ export function getEquipmentSlotById(slotId: EquipmentSlotId): EquipmentSlotDefi
   return EQUIPMENT_SLOTS.find((slot) => slot.id === slotId);
 }
 
-/** 檢查裝備能否裝備於指定的角色欄位（acc1 / acc2 皆對應 'acc'） */
-export function canEquipInSlot(def: EquipmentDefinition | undefined, slotId: EquipmentSlotId): boolean {
+/** 刺客可將短劍及單手劍放入副手。職業穿戴限制仍由裝備規則另行檢查。 */
+export function canDualWield(job: JobId | undefined, def: EquipmentDefinition): boolean {
+  return job === JobId.Assassin && def.slot === GearSlotKind.Weapon &&
+    (def.wtype === WeaponType.Dagger || def.wtype === WeaponType.Sword);
+}
+
+/** 未提供職業時只比對原生部位。指定職業時也接受符合雙持條件的副手。 */
+export function canEquipInSlot(def: EquipmentDefinition | undefined, slotId: EquipmentSlotId, job?: JobId): boolean {
   if (!def) return false;
+  if (slotId === 'shield' && canDualWield(job, def)) return true;
   const slotDef = getEquipmentSlotById(slotId);
   return slotDef !== undefined && def.slot === slotDef.gear;
 }

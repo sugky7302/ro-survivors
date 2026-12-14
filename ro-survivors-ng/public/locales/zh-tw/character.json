@@ -159,6 +159,19 @@
     "yourGear": "你的裝備"
   },
   "inventory": {
+    "browse": {
+      "previous": "上一頁",
+      "next": "下一頁",
+      "page": "頁碼",
+      "allHead": "全部頭飾",
+      "shieldOrWeapon": "盾牌／副手",
+      "weapon": "主手",
+      "shield": "副手",
+      "acc1": "飾品 1",
+      "acc2": "飾品 2",
+      "replace": "換下 {name}",
+      "empty": "空欄位"
+    },
     "category": {
       "acc": "飾品",
       "all": "全部",

@@ -202,7 +202,7 @@ it.each([
   }, equippedUid ? { head_top: equippedUid } : {}, 'en');
   const equips: string[] = [];
   const unequips: string[] = [];
-  fixture.componentInstance.equipItem.subscribe((uid) => equips.push(uid));
+  fixture.componentInstance.equipItem.subscribe(({ uid }) => equips.push(uid));
   fixture.componentInstance.unequipItem.subscribe((uid) => unequips.push(uid));
 
   click('[data-uid="selected"]');
@@ -214,4 +214,48 @@ it.each([
   click('[data-gear-primary]');
   expect(equips).toEqual(worn ? [] : ['selected']);
   expect(unequips).toEqual(worn ? ['selected'] : []);
+});
+
+it('六千件背包每頁最多 48 件，改篩選回首頁，切到末頁只建剩下的格子', async () => {
+  const inventory = Array.from({ length: 6000 }, (_, i) => ({
+    uid: 'large-' + i, itemId: 1105, tier: i < 100 ? 2 : 1, quality: 4, cards: [],
+  }));
+  const { root, click, fixture } = await setup({ inventory });
+  expect(root.querySelectorAll('[data-uid]')).toHaveLength(48);
+  expect(root.querySelectorAll('ro-item-pages option')).toHaveLength(125);
+  click('[data-next]');
+  root.querySelector<HTMLButtonElement>('[data-uid]')!.click();
+  fixture.detectChanges();
+  expect(root.querySelectorAll('.gear-cell.sel')).toHaveLength(1);
+  expect(root.querySelector('select')?.selectedIndex).toBe(1);
+  click('[data-tier="2"]');
+  expect(root.querySelector('select')?.selectedIndex).toBe(0);
+  const select = root.querySelector('select')!;
+  select.selectedIndex = 2;
+  select.dispatchEvent(new Event('change', { bubbles: true }));
+  fixture.detectChanges();
+  expect(root.querySelectorAll('[data-uid]')).toHaveLength(4);
+  fixture.componentRef.setInput('stash', normalizeAccountStash({ inventory: inventory.slice(6) }));
+  fixture.detectChanges();
+  expect(root.querySelector('select')?.selectedIndex).toBe(1);
+  expect(root.querySelectorAll('[data-uid]')).toHaveLength(46);
+});
+
+it('頭飾依上中下與階級交叉查詢，不縮減整個頭部的分類計數', async () => {
+  const inventory = ['head_top', 'head_mid', 'head_low'].flatMap(slot => [1, 2].map(tier => ({
+    itemId: Object.values(EQUIPMENT_CATALOG).find(def => def.slot === slot)!.id,
+    uid: slot + tier, cards: [], tier,
+  })));
+  const { root, click } = await setup({ inventory });
+  click('[data-category="head"]');
+  click('[data-tier="2"]');
+  for (const slot of ['head_top', 'head_mid', 'head_low']) {
+    click('[data-head="' + slot + '"]');
+    expect(root.querySelectorAll('[data-uid]')).toHaveLength(1);
+    expect(root.querySelector('[data-uid]')?.getAttribute('data-uid')).toBe(slot + '2');
+    expect(root.querySelector('[data-category="head"] small')?.textContent?.trim()).toBe('3');
+  }
+  click('[data-category="all"]');
+  click('[data-category="head"]');
+  expect(root.querySelectorAll('[data-uid]')).toHaveLength(3);
 });

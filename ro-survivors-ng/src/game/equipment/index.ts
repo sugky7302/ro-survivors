@@ -17,7 +17,7 @@ export {
   SLOT_BASE_DEF, WEAPON_TYPE_POWER_WEIGHTS,
 } from './refine.catalog';
 export {
-  areAffixesValid, canEquipInSlot, formatItemDisplayName, getAffixStatEffects, getBaseAffixSlotCount,
+  areAffixesValid, canDualWield, canEquipInSlot, formatItemDisplayName, getAffixStatEffects, getBaseAffixSlotCount,
   getBasicAttackAffixValue, getCardSlotCount, getEffectiveItemTier, getEquipmentById,
   getEquipmentSlotById, getLegacyDropAffixValue, getOffensiveAffixPool, getPrimaryAffixSuffix,
   getRareImplicitEffects, getSkillDamageAffixes, getTierDefinition, isLegacyAffixStat,
@@ -85,7 +85,7 @@ export { gearSummary } from './stats/gear-summary';
 export { computeGearInstanceScore, computeCharacterGearScore } from './stats/gear-score';
 export { canJobEquipItem } from './loadouts/job-equipment';
 export {
-  MAX_PRESET_SLOTS, PRESET_MAX_BYTES, PRESETS_STORAGE_KEY, type LoadoutPresetData,
+  PRESET_SLOT_INDICES, isPresetSlotIndex, type PresetSlotIndex, MAX_PRESET_SLOTS, PRESET_MAX_BYTES, PRESETS_STORAGE_KEY, type LoadoutPresetData,
   type LoadoutPresetSlot, type PresetsByCharacter, type ApplyPresetContext, type PresetWarning,
   type ApplyPresetResult,
 } from './loadouts/preset.types';

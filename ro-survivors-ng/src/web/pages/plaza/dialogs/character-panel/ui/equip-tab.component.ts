@@ -15,6 +15,7 @@ import {
   signal,
   type TemplateRef,
 } from '@angular/core';
+import { ItemPagesComponent, itemPages } from './item-pages.component';
 import { NgTemplateOutlet } from '@angular/common';
 import type { AccountStash, GearInstance, WornCosmetics } from '@game/inventory';
 import type { Character } from '@game/characters';
@@ -89,7 +90,7 @@ interface CandidateGearVm {
 @Component({
   selector: 'ro-equip-tab',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RoGearIconComponent, NgTemplateOutlet, RoButtonDirective, RoQualityTooltipDirective, TranslatePipe, CharacterPaperdollComponent, DetailFooterComponent],
+  imports: [ItemPagesComponent, RoGearIconComponent, NgTemplateOutlet, RoButtonDirective, RoQualityTooltipDirective, TranslatePipe, CharacterPaperdollComponent, DetailFooterComponent],
   template: `
     <div class="equip-layout">
       <div class="equip-col">
@@ -290,10 +291,12 @@ interface CandidateGearVm {
 
       <div class="inv-box">
         <div class="box-title">{{ 'equipment.panel.forThisSlot' | translate }} ({{ candidates().length }})</div>
-        <div class="cand-list">
-          @for (cand of candidates(); track cand.gear.uid) {
+        <ro-item-pages [index]="pager.index()" [count]="pager.pages()"
+          (pageChange)="pager.index.set($event); hoveredCandidateUid.set(null); grid.scrollTop = 0" />
+        <div class="cand-list" #grid>
+          @for (cand of visibleCandidates(); track cand.gear.uid) {
             <div
-              class="cand"
+              class="cand" [attr.data-uid]="cand.gear.uid"
               [class]="'q' + (cand.gear.quality ?? 0)"
               [class.sel]="hoveredCandidateUid() === cand.gear.uid"
               [class.worn]="!!cand.holder"
@@ -762,12 +765,9 @@ export class EquipTabComponent {
     return this.stash().inventory.find((g) => g.uid === uid) ?? null;
   });
 
-  readonly candidates = computed<readonly CandidateGearVm[]>(() => {
+  readonly candidates = computed(() => {
     const char = this.character();
     const slotId = this.selectedSlot();
-    const current = this.currentEquippedGear();
-    const currentScore = current ? computeGearInstanceScore(current, char.job) : 0;
-    const others = this.otherCharacters();
     const equippedSet = new Set(Object.values(char.equipped));
 
     return this.stash()
@@ -775,27 +775,29 @@ export class EquipTabComponent {
         if (gear.owner && gear.owner !== char.id) return false;
         if (equippedSet.has(gear.uid)) return false;
         const def = getEquipmentById(gear.itemId);
-        return canEquipInSlot(def, slotId) && canJobEquipItem(char.job, gear.itemId);
+        const job = char.promotion ?? char.job;
+        return canEquipInSlot(def, slotId, job) && canJobEquipItem(job, gear.itemId);
       })
-      .map((gear) => {
-        const score = computeGearInstanceScore(gear, char.job);
-        const name = this.displayName(gear);
-        return {
-          gear,
-          name,
-          tooltip: this.gearTooltip(gear, slotId),
-          rarityCls: getRarityByIndex(gear.quality ?? 0).cls,
-          score,
-          diff: score - currentScore,
-          holder: findOtherHolderName(gear.uid, char.id, others),
-          isEquippedHere: current?.uid === gear.uid,
-        };
-      })
+      .map(gear => ({ gear, score: computeGearInstanceScore(gear, char.job) }))
       .sort((a, b) => b.score - a.score);
   });
 
+  readonly pager = itemPages(24, () => this.candidates().length, () => this.character().id + '/' + this.selectedSlot());
+  /** 只替目前頁面建立屬性提示，避免替倉庫內每件裝備重算比較文字。 */
+  readonly visibleCandidates = computed<readonly CandidateGearVm[]>(() => {
+    const first = this.pager.offset();
+    const current = this.currentEquippedGear();
+    const char = this.character();
+    const currentScore = current ? computeGearInstanceScore(current, char.job) : 0;
+    return this.candidates().slice(first, first + this.pager.size).map(({ gear, score }) => ({
+      gear, score, name: this.displayName(gear), tooltip: this.gearTooltip(gear, this.selectedSlot()),
+      rarityCls: getRarityByIndex(gear.quality ?? 0).cls, diff: score - currentScore,
+      holder: findOtherHolderName(gear.uid, char.id, this.otherCharacters()), isEquippedHere: false,
+    }));
+  });
+
   readonly comparedCandidate = computed<CandidateGearVm | null>(() => {
-    const list = this.candidates();
+    const list = this.visibleCandidates();
     const hover = this.hoveredCandidateUid();
     if (hover) {
       const found = list.find((c) => c.gear.uid === hover);

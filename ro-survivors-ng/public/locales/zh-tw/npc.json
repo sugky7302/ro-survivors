@@ -208,6 +208,8 @@
     "unequip": "卸下"
   },
   "kafra": {
+    "capacity": "每個角色可在此瀏覽器儲存 {count} 組配裝。",
+    "storageError": "無法讀寫配裝方案。請檢查存檔或瀏覽器可用空間。",
     "clear": "清空",
     "empty": "空",
     "job": "職業",

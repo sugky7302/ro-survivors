@@ -16,7 +16,7 @@ import {
 import type { AccountStash } from '@game/inventory';
 import type { Character } from '@game/characters';
 import { getEquipmentById } from '@game/equipment';
-import { type WeaponType } from '@game/items';
+import { GearSlotKind, type WeaponType } from '@game/items';
 import { getJob, JobId } from '@game/jobs';
 import {
   SPEC_RESET_KAFRA_COST, TALENT_JOB_META, getJobLineage, getRemainingTalentPoints, getTalentPointsBudget,
@@ -202,7 +202,12 @@ export class TalentsTabComponent {
     return gear ? (getEquipmentById(gear.itemId)?.wtype ?? null) : null;
   });
 
-  readonly hasShield = computed<boolean>(() => Boolean(this.character().equipped['shield']));
+  /** 雙持時副手是武器，不能啟用盾牌天賦。 */
+  readonly hasShield = computed(() => {
+    const uid = this.character().equipped['shield'];
+    const gear = uid && this.stash().inventory.find(item => item.uid === uid);
+    return !!gear && getEquipmentById(gear.itemId)?.slot === GearSlotKind.Shield;
+  });
 
   remainingFor(jobId: JobId): number {
     const char = this.character();
