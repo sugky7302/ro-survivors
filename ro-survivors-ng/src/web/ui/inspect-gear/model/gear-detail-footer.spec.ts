@@ -15,7 +15,7 @@ const manifest = {
 } as unknown as AssetManifest;
 
 describe('裝備詳情底部', () => {
-  it('逐孔呈現已填內容與空孔，並從原作素材取卡面及寶石', () => {
+  it('逐孔呈現已填內容與空孔，並從原作素材取卡面並忽略舊寶石', () => {
     const gear: GearInstance = {
       uid: 't3', itemId: 1202, tier: 3, quality: 5, cards: [4002, 0],
       jewels: ['g.str.1'],
@@ -25,22 +25,15 @@ describe('裝備詳情底部', () => {
     const gems = view.rows.filter((row) => row.shape === 'gem');
     expect(cards[0]).toMatchObject({ label: 'card.4002.name', icon: 'assets/cards/4002.png', shape: 'card', filled: true });
     expect(cards[1]).toEqual({ label: 'equipment.tooltip.emptyCardSlot', shape: 'card', filled: false });
-    expect(gems).toMatchObject([
-      { label: 'npc.jeweler.color.emerald · STR', icon: 'assets/icons/jewel_g.png', shape: 'gem', filled: true, quality: 1, bonus: '+2' },
-      { label: 'equipment.tooltip.emptyInlay', shape: 'gem', filled: false },
-    ]);
+    expect(gems).toEqual([]);
     expect(view.badge).toBe('GS 53');
   });
 
-  it('已鑲嵌寶石的名稱與效果沿用已翻譯的鍵', () => {
+  it('舊鑄造裝備不顯示寶石名稱與效果', () => {
     const view = buildGearDetailFooter({
       uid: 'jewels', itemId: 1202, forge: {}, cards: [], jewels: ['o.critDmg.1', 'y.shield_bash.pierce.4'],
     }, 10, null, t, 'zh-TW');
-    expect(view.rows.every(({ bonus }) => bonus?.endsWith('%'))).toBe(true);
-    expect(view.rows.map((row) => row.label)).toEqual([
-      'npc.jeweler.color.topaz · equipment.affix.critMult',
-      'npc.jeweler.color.citrine · skill.shieldBash.name (wiki.skillAspect.pierce)',
-    ]);
+    expect(view.rows).toEqual([]);
   });
 
   it('沒有孔位時只保留 GS 標籤，零分也會顯示', () => {

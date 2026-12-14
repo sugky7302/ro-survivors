@@ -53,6 +53,22 @@
     "after": "（→ {value}）"
   },
   "runItemEffect": {
+    "luck": {
+      "label": "選卡高階權重",
+      "text": "選卡高階權重 {value}"
+    },
+    "greed": {
+      "label": "金幣與材料",
+      "text": "金幣與材料 {value}"
+    },
+    "exalted": {
+      "label": "合格崇高裝備權重",
+      "text": "合格崇高裝備權重 {value}"
+    },
+    "exploration": {
+      "label": "額外事件與寶箱機會",
+      "text": "額外事件與寶箱機會 {value}"
+    },
     "regen": {
       "label": "回血量（每 5 秒）",
       "text": "每 5 秒 {value} HP"

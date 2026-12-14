@@ -1,3 +1,4 @@
+import { equipGearItem, expeditionGearPreview } from '@game/equipment';
 /**
  * 角色面板 — 背包分頁（#cp-tab-inv）。
  * 使用 @game/inventory 的 filterAndSortInventory 與分類／排序常數，提供篩選、檢視、穿戴、保護、拆卡與販賣操作。
@@ -196,6 +197,16 @@ import { getSkill } from '@game/skills';
                 }
               </ul>
             }
+          }
+          @for (comparison of buildChanges(); track comparison.slot) {
+            <details data-build-change>
+              <summary>{{ 'character.buildChange.title' | translate }}
+                @if (equipTargets().length > 1) { · {{ ('character.inventory.browse.' + comparison.slot) | translate }} }
+              </summary>
+              @for (line of comparison.rows; track line.key) {
+                <div>{{ ('character.buildChange.' + line.key) | translate }} {{ line.before }} → {{ line.after }}</div>
+              }
+            </details>
           }
           <ro-detail-footer [details]="gearDetail(gear)">
             <div class="detail-actions">
@@ -859,6 +870,27 @@ export class InvTabComponent {
     }));
   });
 
+  /** 預覽選定實例取代不同欄位時的差異，不改動穿戴或天賦點數。 */
+  readonly buildChanges = computed(() => {
+    const gear = this.selectedGear();
+    const targets = this.equipTargets();
+    if (!gear || !targets.length) return [];
+    const hero = this.character();
+    const stash = this.stash();
+    const before = expeditionGearPreview(hero, stash);
+    const keys = Object.keys(before) as (keyof typeof before)[];
+    return targets.flatMap(({ slotId }) => {
+      const result = equipGearItem(hero, stash, gear.uid, slotId, this.otherCharacters());
+      if (!result.ok) return [];
+      const after = expeditionGearPreview(result.character, stash);
+      const rows = keys.filter(key => before[key] !== after[key]).map(key => ({
+        key, before: before[key], after: after[key],
+      }));
+      return rows.length ? [{ slot: slotId, rows }] : [];
+    });
+  });
+
+  /** 從目前素材清單取得裝備圖示，缺少素材時交給預設圖示。 */
   itemIcon(itemId: number): string | null {
     const manifest = this.manifestService.manifest();
     return manifest ? resolveManifestItemIconUrl(manifest, itemId) : null;

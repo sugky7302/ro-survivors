@@ -1,28 +1,19 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  JEWEL_BREAK_DUST,
   JEWEL_COLORS,
-  JEWEL_CRAFT_DUST_COST,
-  JEWEL_CRAFT_KAFRA_COST,
   JEWEL_SKILL_TABLE,
   JEWEL_TWO_HANDED_MULTIPLIER,
-  breakJewels,
   canSocketJewelInSlot,
-  craftJewel,
   formatJewelKey,
-  getJewelBreakDust,
   getJewelRequiredJob,
   getJewelSocketCount,
   getJewelValue,
-  listCraftableJewelTemplates,
   parseJewelKey,
-  rollJewelQuality,
   scoreJewel,
   scoreJewelSlots,
-  socketJewel,
-  unsocketJewel,
 } from './index';
+import { socketJewel, unsocketJewel } from './legacy-sockets';
 
 describe('game/jewels 靜態資料與鍵值解析', () => {
   it('涵蓋 5 種寶石顏色與 6 大基礎職業完整技能表', () => {
@@ -102,37 +93,7 @@ describe('game/jewels 開孔、相容性、數值與分數規則', () => {
   });
 });
 
-describe('game/jewels 分解、打造與鑲嵌純函式', () => {
-  it('breakJewels 計算粉塵並更新庫存', () => {
-    expect(getJewelBreakDust('g.str.0')).toBe(JEWEL_BREAK_DUST[0]);
-    expect(getJewelBreakDust('g.str.4')).toBe(JEWEL_BREAK_DUST[4]);
-    const res = breakJewels({ 'g.str.0': 3, 'o.crit.4': 1 }, { 'g.str.0': 2, 'o.crit.4': 5 });
-    expect(res.brokenCount).toBe(3);
-    expect(res.dustGained).toBe(20 * 2 + 160);
-    expect(res.stock).toEqual({ 'g.str.0': 1 });
-  });
-
-  it('rollJewelQuality 與 craftJewel 遵循費用與機率分佈', () => {
-    expect(rollJewelQuality(() => 0)).toBe(0);
-    expect(rollJewelQuality(() => 0.99)).toBe(4);
-    expect(listCraftableJewelTemplates('r', 'swordsman').length).toBeGreaterThan(0);
-
-    const noDust = craftJewel('g', JEWEL_CRAFT_DUST_COST - 1, JEWEL_CRAFT_KAFRA_COST, {});
-    expect(noDust.ok).toBe(false);
-    expect(noDust.reason).toBe('insufficient_dust');
-
-    const noKafra = craftJewel('g', JEWEL_CRAFT_DUST_COST, JEWEL_CRAFT_KAFRA_COST - 1, {});
-    expect(noKafra.ok).toBe(false);
-    expect(noKafra.reason).toBe('insufficient_kafra');
-
-    const ok = craftJewel('g', 250, 2000, {}, { rng: () => 0 });
-    expect(ok.ok).toBe(true);
-    expect(ok.jewelKey).toBe('g.str.0');
-    expect(ok.dustRemaining).toBe(150);
-    expect(ok.kafraRemaining).toBe(1000);
-    expect(ok.stock['g.str.0']).toBe(1);
-  });
-
+describe('game/jewels 舊版鑲嵌純函式', () => {
   it('socketJewel 與 unsocketJewel 免費插拔並退回舊寶石', () => {
     const s1 = socketJewel([null], { 'r.bash.2': 1, 'r.magnum.3': 1 }, 0, 'r.bash.2', 'weapon');
     expect(s1.changed).toBe(true);

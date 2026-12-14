@@ -45,3 +45,9 @@ export {
 export {
   assembleSaveCode, encodeSaveCodes, MAX_CODE_LENGTH, MAX_COMPRESSED_BYTES, MissingSaveParts, SaveCodeFormat,
 } from './saves/save-code';
+export { expeditionClocks, stepExpeditionClocks, type ExpeditionTimingInput, type TimedSlot } from './runtime/expedition-timing';
+export { ExpeditionEvents, type ExpeditionActions, type ExpeditionEvent, type ExpeditionTrigger } from './runtime/expedition-events';
+
+export { weaponTiming } from './combat/attack-speed';
+export { expeditionTiming } from './skills/skill-executor';
+export { MageTraining } from './runtime/mage-training';

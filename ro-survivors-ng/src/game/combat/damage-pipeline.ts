@@ -1,19 +1,13 @@
-/**
- * 戰鬥傷害計算與異常狀態管線（純函式）。
- * 完全對齊原作 bundle：
- * - `Weapon.power(e)`（近戰／遠程／魔法／混合威力、普攻指數 basicExp、二轉職階係數 fU）
- * - `Co.damageMultiplier()`、`Co.damageEnemy()`（暴擊、元素相剋、對 Boss/不死/精英加成、易傷、隨機浮動）
- * - `Co.hurtPlayer()`（閃避、護甲、減傷上限、DEF→DR、護盾吸收）
- * - `Co.updateEnemies()` 異常狀態與 0.5 秒 DoT 結算（中毒、燃燒、流血、暈眩、冰凍、石化、緩速、標記）
- */
-
+/** 玩家與怪物共用七項傷害乘區，護盾在合計取整後吸收傷害。 */
+import { affinity, mitigation, type DamageFactors, type HitModifiers } from './damage-factors';
+import { BASE_SKILL_TAGS, compileSkillTags, matchesSkillTags } from '../skills/expedition-skill';
 import {
   computeCardAttackMultiplier,
   computeCardDefenseMultiplier,
   type CardAttackModifier,
   type CardDefenseModifier,
 } from '../cards';
-import { overflowCriticalMultiplier, rollOverflow } from './combat-overflow';
+
 import { getMonsterAttributes, getOriginalMonsterAttributes, MonsterElement, MonsterRace } from '../monsters';
 import {
   BLEED_DURATION_SEC,
@@ -28,8 +22,6 @@ import {
   MAX_TOTAL_COMBAT_REDUCTION,
   SKILL_POWER_EXEMPT_IDS,
   TAEKWON_KICK_IDS,
-  defToDr,
-  landedDamage,
   scaledBasicPower,
   elementalMultiplier,
 } from './battle-constants';
@@ -129,6 +121,8 @@ export const EMPTY_BUFF_SNAPSHOT: ActiveBuffSnapshot = {
 
 /** 可變怪物狀態結構（內部模擬器持有，轉換後輸出為唯讀 BattleMonsterStatuses） */
 export interface MutableMonsterStatuses {
+  poisonLayers?: DotLayer[];
+  bleedLayers?: DotLayer[];
   poisonMs: number;
   poisonStacks: number;
   poisonDps: number;
@@ -221,29 +215,60 @@ export function createEmptyMonsterStatuses(): MutableMonsterStatuses {
   };
 }
 
-/**
- * 依來源累積中毒 DPS（原作 `addPoison`：不同 src 各自記錄，總 DPS 為各來源相加）。
- * 同來源取較高 DPS，並以最高 DPS 的來源作為 DoT 標籤。
- */
-export function accumulatePoison(
-  statuses: MutableMonsterStatuses,
-  source: string,
-  dps: number,
-  ms: number,
-): void {
-  const key = source || '?';
-  statuses.poisonBySource[key] = Math.max(statuses.poisonBySource[key] ?? 0, dps);
-  statuses.poisonDps = Object.values(statuses.poisonBySource).reduce((sum, value) => sum + value, 0);
-  statuses.poisonMs = Math.max(statuses.poisonMs, ms);
-  let bestSource = key;
-  let bestDps = -1;
-  for (const [src, value] of Object.entries(statuses.poisonBySource)) {
-    if (value > bestDps) {
-      bestDps = value;
-      bestSource = src;
-    }
+/** 每層保留獨立剩餘時間與結算進度。同一技能再次命中不延長先前的層。 */
+export interface DotLayer {
+  readonly source: string;
+  readonly dps: number;
+  remainingMs: number;
+  tickMs: number;
+}
+
+/** 只在增減層數時刷新畫面摘要。中毒與流血的傷害歸屬仍從各層讀取。 */
+function refreshLayers(statuses: MutableMonsterStatuses, kind: 'poison' | 'bleed', layers: DotLayer[]): void {
+  let dps = 0;
+  let duration = 0;
+  let strongest: DotLayer | undefined;
+  const sources: Record<string, number> = Object.create(null);
+  for (const layer of layers) {
+    dps += layer.dps;
+    duration = Math.max(duration, layer.remainingMs);
+    if (!strongest || layer.dps > strongest.dps) strongest = layer;
+    if (kind === 'poison') sources[layer.source] = (sources[layer.source] ?? 0) + layer.dps;
   }
-  statuses.poisonSrc = bestSource;
+  if (kind === 'poison') {
+    statuses.poisonBySource = sources;
+    statuses.poisonStacks = layers.length;
+  }
+  statuses[kind === 'poison' ? 'poisonDps' : 'bleedDps'] = dps;
+  statuses[kind === 'poison' ? 'poisonMs' : 'bleedMs'] = duration;
+  if (strongest) statuses[kind === 'poison' ? 'poisonSrc' : 'bleedSrc'] = strongest.source;
+}
+
+/** 加入一層獨立中毒。達到技能上限時先替換最早加入的一層。 */
+export function accumulatePoison(
+  statuses: MutableMonsterStatuses, source: string, dps: number, ms: number, limit = Infinity,
+): void {
+  if (!(ms > 0 && dps > 0)) return;
+  const layers = statuses.poisonLayers ??= [];
+  if (layers.length >= limit) layers.splice(0, layers.length - Math.max(1, limit) + 1);
+  layers.push({ source, dps, remainingMs: ms, tickMs: 0 });
+  refreshLayers(statuses, 'poison', layers);
+}
+
+/** 灼燒只由較強或等強的新效果覆蓋。弱層不能刷新時間或改寫傷害來源。 */
+export function applyBurn(statuses: MutableMonsterStatuses, source: string, dps: number, ms: number): void {
+  if (!(ms > 0 && dps > 0) || (statuses.burnMs > 0 && statuses.burnDps > dps)) return;
+  if (statuses.burnMs <= 0) statuses.burnTickMs = 0;
+  statuses.burnDps = dps;
+  statuses.burnMs = ms;
+  statuses.burnSrc = source;
+}
+
+/** 消耗尚未結算的灼燒傷害。重複引爆已消耗的效果回傳零。 */
+export function detonateBurn(statuses: MutableMonsterStatuses): number {
+  const remaining = statuses.burnMs > 0 ? statuses.burnDps * (statuses.burnMs + statuses.burnTickMs) / 1000 : 0;
+  statuses.burnDps = statuses.burnMs = statuses.burnTickMs = 0;
+  return Math.round(remaining);
 }
 
 /** 建立畫面用的唯讀狀態。剩餘時間已結束的可選效果不列入結果。 */
@@ -349,6 +374,7 @@ export function computePlayerDamageMultiplier(
 
 /** 描述單次命中的輸入。亂數由單局提供，預覽須使用獨立的亂數來源。 */
 export interface ComputeSkillDamageParams {
+  readonly modifiers?: HitModifiers;
   /** 使用可溢出的暴擊階級。 */
   readonly overflowRules?: boolean;
   /** 自然普攻發動時決定的傷害倍率。 */
@@ -383,6 +409,7 @@ export interface ComputeSkillDamageParams {
 
 /** 記錄命中結算、吸血與暴擊階級，讓後續效果沿用同一次判定。 */
 export interface SkillDamageResult {
+  readonly factors?: DamageFactors;
   /** 只在溢出提高傷害時回傳，用於同一擊的副作用。 */
   readonly damageBeforeOverflow?: number;
   /** 新規則的暴擊階級。 */
@@ -393,7 +420,30 @@ export interface SkillDamageResult {
   readonly lifestealHeal: number;
 }
 
-/** 計算單次玩家技能對怪物的最終傷害（對齊 `Co.damageEnemy`） */
+const magicMask = compileSkillTags(['magic']);
+const physicalMask = compileSkillTags(['physical']);
+
+/** 依技能輸出類型選擇防禦，轉屬不改變物魔分攤。 */
+export function physicalShare(id: string): number {
+  const mask = BASE_SKILL_TAGS[id];
+  if (!mask || !matchesSkillTags(mask, magicMask)) return 1;
+  if (id === 'arcane_shot' || id === 'fire_arrow') return 0.7;
+  if (id === 'advanced_magic_crasher') return 0.3;
+  return matchesSkillTags(mask, physicalMask) ? 0.5 : 0;
+}
+
+const shares = new Map(Object.keys(BASE_SKILL_TAGS).map(id => [id, physicalShare(id)]));
+
+/** 排除完全沒有計時或殘留倍率的怪物。讀檔留下的過期倍率仍交由正常路徑清除。 */
+export function needsStatusTick(s: MutableMonsterStatuses): boolean {
+  return !!(s.stunMs || s.blindMs || s.freezeMs || s.petrifyMs || s.sleepMs || s.curseMs || s.silenceMs ||
+    s.slowMs || s.slowFactor || s.vulnMs || s.vulnMult || s.markedMs || s.totemArmorMs || s.revengeMs ||
+    s.weakMs || s.weakFactor || s.signumMs || s.signumValue || s.signumBurst || s.preyMs || s.meltForMammoMs ||
+    s.meltForBasicMs || s.detectMarkMs || s.detectMarkValue || s.vendMarkMs || s.zenyMarkMs ||
+    s.poisonMs || s.bleedMs || s.burnMs);
+}
+
+/** 依本次命中狀態結算，僅在請求明細時建立七項乘區物件。 */
 export function computeSkillDamage(params: ComputeSkillDamageParams): SkillDamageResult {
   if (params.rawDamage <= 0) {
     return { amount: 0, crit: false, elementMult: 1, lifestealHeal: 0 };
@@ -401,22 +451,15 @@ export function computeSkillDamage(params: ComputeSkillDamageParams): SkillDamag
 
   const { stats, derived, buffs, monsterStatuses, hitFlags } = params;
   const variance = DAMAGE_VARIANCE_MIN + params.rng() * DAMAGE_VARIANCE_SPAN;
-  let mult = computePlayerDamageMultiplier(stats, buffs, params.lowHp, params.comboDmgMult) * variance;
-
-  // Tier 3 圖騰護甲減傷（25%）
-  if (monsterStatuses.totemArmorMs > 0) {
-    mult *= 0.75;
-  }
-
-  // 挑釁／易傷標記
-  if (monsterStatuses.vulnMs > 0 && monsterStatuses.vulnMult > 0) {
-    mult *= 1 + monsterStatuses.vulnMult;
-  }
-
-  // 中毒易傷（poisonVuln）
-  if (monsterStatuses.poisonMs > 0 && stats.poisonVuln > 0) {
-    mult *= 1 + stats.poisonVuln;
-  }
+  const mods = params.modifiers;
+  const element = mods?.element ?? params.element;
+  const additive = computePlayerDamageMultiplier(stats, buffs, params.lowHp, params.comboDmgMult) + (mods?.increased ?? 0);
+  let specialized = 1 + (mods?.specialized ?? 0);
+  let independent = mods?.independent ?? 1;
+  const vulnerability = (monsterStatuses.vulnMs > 0 ? monsterStatuses.vulnMult : 0) +
+    (monsterStatuses.poisonMs > 0 ? stats.poisonVuln : 0);
+  const defense = mitigation(shares.get(params.skillId) ?? 1, element, mods, 0, 0, vulnerability) *
+    (monsterStatuses.totemArmorMs > 0 ? 0.75 : 1);
 
   // 對不死／Boss 加成
   const monsterInfo = params.expandedContent
@@ -424,47 +467,43 @@ export function computeSkillDamage(params: ComputeSkillDamageParams): SkillDamag
     : getOriginalMonsterAttributes(params.monsterDefId);
   const isUndead = params.monsterUndead || monsterInfo?.race === MonsterRace.Undead || monsterInfo?.element === MonsterElement.Undead;
   if (isUndead || params.monsterIsBoss) {
-    mult *= stats.bossUndeadMult;
+    specialized += stats.bossUndeadMult - 1;
   }
   if (isUndead && hitFlags?.undeadMult) {
-    mult *= hitFlags.undeadMult;
+    specialized += hitFlags.undeadMult - 1;
   }
 
   // 對精英／Boss 加成
   if (params.monsterIsElite || params.monsterIsBoss) {
-    mult *= stats.bossEliteMult;
+    specialized += stats.bossEliteMult - 1;
   } else if (hitFlags?.normalMult) {
-    mult *= hitFlags.normalMult;
+    specialized += hitFlags.normalMult - 1;
   }
 
-  // 屬性相剋（擴充模式使用 RO 10×10×4；非擴充模式維持原作 wS）
-  const elemMult = elementalMultiplier(
-    params.element,
-    params.monsterDefId,
-    Boolean(params.expandedContent),
-  );
-  mult *= elemMult;
+  const elemMult = mods?.element && mods.target?.element
+    ? affinity(mods.element, mods.target)
+    : elementalMultiplier(element, params.monsterDefId, Boolean(params.expandedContent));
 
   // 擴充卡片種族／屬性／體型攻擊乘區（RO 同類相加、不同類相乘；非擴充模式略過）
   if (params.expandedContent && params.expandedCardAttackModifiers?.length) {
-    mult *= computeCardAttackMultiplier(params.expandedCardAttackModifiers, monsterInfo, true);
+    specialized += computeCardAttackMultiplier(params.expandedCardAttackModifiers, monsterInfo, true) - 1;
   }
 
   // 冰凍加傷
   if (hitFlags?.frozenBonus && monsterStatuses.freezeMs > 0) {
-    mult *= 1 + hitFlags.frozenBonus;
+    specialized += hitFlags.frozenBonus;
   }
 
   // 冰箭術神祇「極寒」：每次命中獨立判定，觸發時兩倍傷害，未凍結的目標也算。
   // 原作在冰凍加傷之後、暴擊之前判定，兩者各自乘算、不重複計入。
   const deepFreezeChance = Number(hitFlags?.['deepFreezeChance'] ?? 0);
   if (params.deityCombatRules !== false && deepFreezeChance > 0 && params.rng() < deepFreezeChance) {
-    mult *= 1 + COLD_BOLT_DEEP_FREEZE_BONUS;
+    independent *= 1 + COLD_BOLT_DEEP_FREEZE_BONUS;
   }
 
   // 靜止加傷
   if (derived.stillDmg > 0 && params.playerStill) {
-    mult *= 1 + derived.stillDmg;
+    specialized += derived.stillDmg;
   }
 
   // 暴擊判定（含 blessCrit：有 Blessing 時普攻獲得額外暴擊率；擴充模式睡眠目標 +50% 被暴擊率）
@@ -474,16 +513,12 @@ export function computeSkillDamage(params: ComputeSkillDamageParams): SkillDamag
   const critChance =
     stats.critChance + buffs.crit + (hitFlags?.critBonus ?? 0) + blessCritBonus + sleepCritBonus;
   const roll = params.rng();
-  const critTier = params.overflowRules ? rollOverflow(critChance, roll) : Number(roll < critChance);
-  const crit = critTier > 0;
-  if (crit) {
-    const criticalMultiplier = stats.critMult + buffs.trueSight + (hitFlags?.critDmg ?? 0);
-    mult *= params.overflowRules ? overflowCriticalMultiplier(critTier, criticalMultiplier) : criticalMultiplier;
-  }
+  const crit = roll < critChance;
+  const critical = crit ? stats.critMult + buffs.trueSight + (hitFlags?.critDmg ?? 0) : 1;
 
   // 天賦 damageMult 鉤子群（19 個 ha.damageMult 鉤子彙總倍率）
   if (params.talentDamageMult !== undefined && params.talentDamageMult !== 1) {
-    mult *= params.talentDamageMult;
+    independent *= params.talentDamageMult;
   }
 
   // 非簡易模式下對 Boss 的技能倍率平衡（MQ / CQ）
@@ -494,25 +529,31 @@ export function computeSkillDamage(params: ComputeSkillDamageParams): SkillDamag
         ? BOSS_BASIC_SWORD_LINE_SCALE
         : undefined);
     if (bossScale !== undefined) {
-      mult *= bossScale;
+      independent *= bossScale;
     }
   }
 
-  const rawAmount = params.rawDamage * mult;
-  const baseAmount = Math.max(1, Math.round(rawAmount));
-  const amount = Math.max(1, Math.round(rawAmount * (params.attackMultiplier ?? 1)));
+  const base = params.rawDamage * variance;
+  const attackBonus = params.isBasic ? Math.max(0, (params.attackMultiplier ?? 1) - 1) : 0;
+  const scaled = base * independent * critical * elemMult * specialized * defense;
+  const baseAmount = Math.max(1, Math.round(scaled * additive));
+  const amount = Math.max(1, Math.round(scaled * (additive + attackBonus)));
   const totalLifesteal = stats.lifesteal + buffs.lifesteal;
   const lifestealHeal = totalLifesteal > 0 ? baseAmount * totalLifesteal : 0;
 
   return {
     amount, crit, elementMult: elemMult, lifestealHeal,
     ...(amount > baseAmount && { damageBeforeOverflow: baseAmount }),
-    ...(params.overflowRules && crit && { critTier }),
+    ...(params.overflowRules && crit && { critTier: 1 }),
+    ...(mods?.details && { factors: {
+      base, additive: additive + attackBonus, independent, critical, elemental: elemMult, specialized, mitigation: defense,
+    } }),
   };
 }
 
 /** 提供受擊當下的屬性與護盾。真實傷害略過一般防禦判定。 */
 export interface ComputePlayerHurtParams {
+  readonly modifiers?: HitModifiers;
   readonly rawDamage: number;
   readonly trueDamage?: boolean;
   readonly attackerWeakFactor?: number;
@@ -529,6 +570,7 @@ export interface ComputePlayerHurtParams {
 
 /** 區分一般格擋、技能格擋與閃避，供呼叫端執行受擊反應。 */
 export interface PlayerHurtResult {
+  readonly factors?: DamageFactors;
   readonly dodged: boolean;
   readonly blocked: boolean;
   readonly guarded?: true;
@@ -562,12 +604,18 @@ export function computeMonsterDamageToPlayer(params: ComputePlayerHurtParams): P
     return { dodged: true, blocked: false, shieldAbsorbed: 0, hpDamage: 0, consumedKaupe: false };
   }
 
+  return resolveLandedHit(params);
+}
+
+/** 命中後依序計入減傷與護盾，略過先前已消耗亂數的迴避判定。 */
+function resolveLandedHit(params: ComputePlayerHurtParams): PlayerHurtResult {
   let dmg = params.rawDamage;
   if (params.attackerWeakFactor && params.attackerWeakFactor > 0) {
     dmg *= Math.max(0.1, 1 - params.attackerWeakFactor);
   }
 
   let finalDmg: number;
+  let factors: DamageFactors | undefined;
   if (params.trueDamage) {
     finalDmg = Math.max(1, Math.round(dmg));
   } else {
@@ -594,7 +642,17 @@ export function computeMonsterDamageToPlayer(params: ComputePlayerHurtParams): P
         true,
       );
     }
-    finalDmg = landedDamage(afterArmor, totalDr, defToDr(params.stats.def), cardDefenseMult);
+    const mods = params.modifiers;
+    const element = mods?.element ?? 'neutral';
+    const elemental = mods?.target?.element ? affinity(element, mods.target) : 1;
+    const defense = mitigation(1, element, mods, params.stats.def, params.stats.mdef) * (1 - totalDr) * cardDefenseMult;
+    const additive = 1 + (mods?.increased ?? 0);
+    const independent = mods?.independent ?? 1;
+    const specialized = 1 + (mods?.specialized ?? 0);
+    finalDmg = Math.max(1, Math.round(afterArmor * additive * independent * elemental * specialized * defense));
+    if (mods?.details) factors = {
+      base: afterArmor, additive, independent, critical: 1, elemental, specialized, mitigation: defense,
+    };
   }
 
   const shieldAbsorbed = Math.min(params.shield, finalDmg);
@@ -603,6 +661,7 @@ export function computeMonsterDamageToPlayer(params: ComputePlayerHurtParams): P
   return {
     dodged: false,
     blocked: false,
+    ...(factors && { factors }),
     shieldAbsorbed,
     hpDamage,
     consumedKaupe: false,
@@ -683,28 +742,17 @@ export function applyHitStatuses(params: {
   const flatBleed = hitFlags?.bleedDps ? hitFlags.bleedDps * derived.powerMelee * dotMult : 0;
   if ((bleedRatio > 0 || flatBleed > 0) && hitDamage > 0) {
     const newDps = (hitDamage * bleedRatio * dotMult) / BLEED_DURATION_SEC + flatBleed;
-    statuses.bleedDps = Math.max(statuses.bleedMs > 0 ? statuses.bleedDps : 0, newDps);
-    statuses.bleedMs = BLEED_DURATION_SEC * 1000;
-    statuses.bleedSrc = skillId;
+    const layers = statuses.bleedLayers ??= [];
+    layers.push({ source: skillId, dps: newDps, remainingMs: BLEED_DURATION_SEC * 1000, tickMs: 0 });
+    refreshLayers(statuses, 'bleed', layers);
   }
 
-  // 燃燒（對齊 main-B5fPZH1M.js `ignite`：受 dotDmg 與 firebolt burnRamp 加成）
   if (hitFlags?.burn && hitFlags.burn > 0 && hitDamage > 0) {
-    const burnSecs = hitFlags.burnTime ?? 3;
-    const burnMult = dotMult * (params.burnRampMult ?? 1);
-    const amount = hitDamage * hitFlags.burn * burnMult;
-    if (hitFlags.burnTime !== undefined) {
-      const carried = statuses.burnDps * statuses.burnMs / 1000;
-      statuses.burnDps = (carried + amount) / burnSecs;
-      statuses.burnMs = burnSecs * 1000;
-    } else {
-      statuses.burnDps = Math.max(statuses.burnMs > 0 ? statuses.burnDps : 0, amount / burnSecs);
-      statuses.burnMs = Math.max(statuses.burnMs, burnSecs * 1000);
-    }
-    statuses.burnSrc = skillId;
+    const secs = hitFlags.burnTime ?? 3;
+    const total = hitDamage * hitFlags.burn * dotMult * (params.burnRampMult ?? 1);
+    applyBurn(statuses, skillId, total / secs, secs * 1000);
   }
 
-  // 中毒（受 INT 與 poisonDmg 加成，可疊層）
   if ((hitFlags?.poison && hitFlags.poison > 0) || (hitFlags?.poisonDps && hitFlags.poisonDps > 0)) {
     const maxStacks = Math.max(1, 3 + Math.floor(stats.poisonStack));
     const durSecs = (4 + stats.poisonTime);
@@ -714,8 +762,7 @@ export function applyHitStatuses(params: {
         dotMult *
         derived.poisonIntX) /
       durSecs;
-    statuses.poisonStacks = Math.min(maxStacks, statuses.poisonStacks + 1);
-    accumulatePoison(statuses, skillId, addDps * statuses.poisonStacks, durSecs * 1000);
+    accumulatePoison(statuses, skillId, addDps, durSecs * 1000, maxStacks);
   }
 
   return { knockForce: hitFlags?.knock ?? 0 };
@@ -728,6 +775,34 @@ export interface DotTickDamage {
   readonly amount: number;
   readonly crit: boolean;
   readonly bleedHeal: number;
+}
+
+/** 原地壓縮到期層，僅結算存活時間內的完整週期。舊存檔沒有分層資料時交由摘要計時。 */
+function tickLayers(
+  statuses: MutableMonsterStatuses, kind: 'poison' | 'bleed', dt: number,
+  multiplier: number, steal: number, ticks: DotTickDamage[],
+): boolean {
+  const layers = kind === 'poison' ? statuses.poisonLayers : statuses.bleedLayers;
+  if (!layers?.length) return false;
+  const interval = DOT_TICK_INTERVAL_SEC * 1000;
+  let retained = 0;
+  for (const layer of layers) {
+    layer.tickMs += Math.min(dt, layer.remainingMs);
+    layer.remainingMs -= dt;
+    while (layer.tickMs >= interval) {
+      layer.tickMs -= interval;
+      const amount = Math.max(1, Math.round(layer.dps * DOT_TICK_INTERVAL_SEC * multiplier));
+      ticks.push({ status: kind, skillId: layer.source, amount, crit: false, bleedHeal: amount * steal });
+    }
+    if (layer.remainingMs > 0) layers[retained++] = layer;
+  }
+  if (retained !== layers.length) {
+    layers.length = retained;
+    refreshLayers(statuses, kind, layers);
+  } else {
+    statuses[kind === 'poison' ? 'poisonMs' : 'bleedMs'] -= dt;
+  }
+  return true;
 }
 
 /** 推進怪物異常狀態計時與 0.5 秒 DoT 結算（對齊 `Co.updateEnemies`） */
@@ -780,8 +855,8 @@ export function tickMonsterStatuses(params: {
 
   if (params.holdDots) return ticks;
 
-  // 1. 中毒 DoT
-  if (statuses.poisonMs > 0) {
+  const poisonMult = (1 + stats.poisonVuln) * (monsterIsBoss && !easyMode ? BOSS_POISON_MULT : 1);
+  if (statuses.poisonMs > 0 && !tickLayers(statuses, 'poison', dtMs, poisonMult, 0, ticks)) {
     statuses.poisonMs = Math.max(0, statuses.poisonMs - dtMs);
     statuses.poisonTickMs += dtMs;
     if (statuses.poisonTickMs >= tickIntervalMs) {
@@ -804,7 +879,7 @@ export function tickMonsterStatuses(params: {
   }
 
   // 2. 流血 DoT
-  if (statuses.bleedMs > 0) {
+  if (statuses.bleedMs > 0 && !tickLayers(statuses, 'bleed', dtMs, 1, derived.bleedLifesteal, ticks)) {
     statuses.bleedMs = Math.max(0, statuses.bleedMs - dtMs);
     statuses.bleedTickMs += dtMs;
     if (statuses.bleedTickMs >= tickIntervalMs) {
@@ -821,9 +896,9 @@ export function tickMonsterStatuses(params: {
 
   // 3. 燃燒 DoT
   if (statuses.burnMs > 0) {
+    statuses.burnTickMs += Math.min(dtMs, statuses.burnMs);
     statuses.burnMs = Math.max(0, statuses.burnMs - dtMs);
-    statuses.burnTickMs += dtMs;
-    if (statuses.burnTickMs >= tickIntervalMs) {
+    while (statuses.burnTickMs >= tickIntervalMs) {
       statuses.burnTickMs -= tickIntervalMs;
       const crit = derived.burnCrit > 0 && rng() < stats.critChance + buffs.crit;
       const dmg = Math.max(

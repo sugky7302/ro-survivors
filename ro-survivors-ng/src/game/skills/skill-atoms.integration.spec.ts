@@ -82,7 +82,8 @@ function start(
         ...weapon,
         history: weapon.id === skill ? [
           ...Array.from({ length: 4 }, () => ({ aspect: bolt.aspect, amount: 1, rarity: 0 as const })),
-          ...Array.from({ length: 2 }, () => ({ aspect: 'cd' as const, amount: 0.08, rarity: 0 as const })),
+          // 明示六次額外連擊，驗證目標數與發數分離。
+          { aspect: 'effect' as const, amount: 6, rarity: 0 as const },
         ] : weapon.history,
       })),
     }, { ...config, multiTargetRules: true });

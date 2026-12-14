@@ -15,7 +15,7 @@ import { buildGearAffixLines, formatGearAffixLine } from './gear-affix-lines';
 
 /** 提示只需要讀取裝備的顯示欄位，存檔格式與裝備模組的實例都可直接傳入。 */
 export type GearTooltipGear = Pick<
-  GearInstance, 'itemId' | 'quality' | 'tier' | 'refine' | 'forge' | 'refinement' | 'cards' | 'gearEffects'
+  GearInstance, 'itemId' | 'quality' | 'tier' | 'baseProgress' | 'refine' | 'forge' | 'refinement' | 'cards' | 'gearEffects'
 > & { readonly affixes?: readonly unknown[]; readonly affixPoolRules?: 1 | 2 };
 
 /** 各欄位顯示名稱的語言 key；裝備提示與面板共用同一組。 */
@@ -74,7 +74,7 @@ export function gearMetaText(
     : getRarityByIndex(gear.quality ?? 0).name;
   const quality = t(qualityKey);
   const slotLabel = t(GEAR_SLOT_LABEL_KEYS[slotId]);
-  const tier = options.hideTier ? undefined : `Tier ${getEffectiveItemTier(gear)}`;
+  const tier = options.hideTier ? undefined : `Tier ${gear.baseProgress?.tier ?? getEffectiveItemTier(gear)}`;
   return [quality, tier, slotLabel].filter(Boolean).join(' · ');
 }
 

@@ -54,10 +54,14 @@ it('九級難度與區域獎勵即時同步，無首領或簡單模式不給首�
   root.querySelector<HTMLButtonElement>('[data-level="hell6"]')!.click();
   fixture.detectChanges();
   expect(fixture.componentInstance.config().count).toBe(3.5);
-  expect(root.querySelectorAll('.rewards strong')).toHaveLength(4);
+  const salvage = root.querySelector<HTMLInputElement>('[data-salvage]')!;
+  expect(salvage.checked).toBe(false);
+  salvage.click();
+  expect(fixture.componentInstance.config().autoSalvage).toBe(1);
+  expect(root.querySelectorAll('.rewards strong')).toHaveLength(3);
   for (const rule of root.querySelectorAll<HTMLInputElement>('[data-rule]')) rule.click();
   fixture.detectChanges();
-  expect([...root.querySelectorAll('.rewards strong')].map(el => el.textContent)).toEqual(['×3.00', '×3.50', '×2.50', '×3.00']);
+  expect([...root.querySelectorAll('.rewards strong')].map(el => el.textContent)).toEqual(['×3.00', '×3.50', '×2.50']);
   fixture.componentRef.setInput('entryId', 'hunt_prontera');
   fixture.componentRef.setInput('hasBoss', false);
   fixture.detectChanges();

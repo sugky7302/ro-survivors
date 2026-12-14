@@ -7,7 +7,7 @@ import { DEFAULT_DIFFICULTY, TOWER_BLOCKS } from '@game/stages';
 import { BOSS_TREE_RULES, type RunSnapshotInspection, type RunSnapshotV1 } from '@game';
 import { RunProgress } from '@web/adapters/run-progress';
 import { MenuAudio } from '@web/adapters/settings';
-import { FESTIVAL_INCENSE_ID } from '@game/stages';
+import { FESTIVAL_INCENSE_ID, FESTIVAL_FRAGMENT_IDS, MS008_PRIZE_UNLOCK, TRAINING_GROUND_NPC_ID } from '@game/stages';
 import { createBrowserStorage, LOCAL_STORAGE_PORT } from '@web/adapters/storage';
 import { OverlayService } from '@web/ui/controls';
 import { By } from '@angular/platform-browser';
@@ -93,6 +93,38 @@ describe('TownComponent', () => {
     expect(navigate).toHaveBeenCalledWith(['/battle'], { queryParams: { stageId: 'prontera', characterId: hero.id } });
   });
 
+  it.each([false, true])('兩地僅由隊長提供活動與副本，保留獎勵和據點服務。南門 %s', south => {
+    const fragment = FESTIVAL_FRAGMENT_IDS[0];
+    const { fixture, town, navigate } = setup(null, { [fragment]: 7 });
+    fixture.componentRef.setInput('southGate', south);
+    town['saveChange']({ stash: { ...town['stash'](), unlocks: [MS008_PRIZE_UNLOCK] } });
+    for (const id of ['festival', 'special', 'event']) {
+      expect(town['plazaNpcs']().some(npc => npc.id === id)).toBe(false);
+      town['nearNpcId'].set(id);
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
+      expect(town['activeWindow']()).toBeNull();
+    }
+    for (const stage of ['louyang', 'mvp_arena']) {
+      town['interactNpc']('captain');
+      expect(town['activeWindow']()).toBe('stages');
+      town['launch'](stage, false);
+      expect(navigate).toHaveBeenLastCalledWith(['/battle'], {
+        queryParams: expect.objectContaining({ stageId: stage }),
+      });
+      town['closeWindow']();
+      expect(town['specialPrizeClaimed']()).toBe(true);
+      expect(town['stash']().materials[fragment]).toBe(7);
+      expect(town['cosmetics']().owned).toContain(5016);
+    }
+    town['interactNpc']('tower');
+    expect(town['activeWindow']()).toBe(south ? null : 'tower');
+    town['closeWindow']();
+    navigate.mockClear();
+    town['interactNpc'](TRAINING_GROUND_NPC_ID);
+    if (south) expect(navigate).not.toHaveBeenCalled();
+    else expect(navigate).toHaveBeenCalledWith(['/training-ground'], { queryParams: { characterId: hero.id } });
+  });
+
   it('南門沿用角色與倉庫，允許燈籠節和特殊副本出發，並返回中心廣場', () => {
     const { fixture, town, navigate } = setup(null, { [FESTIVAL_INCENSE_ID]: 2 });
     town['travelBetweenHubs']();
@@ -104,13 +136,15 @@ describe('TownComponent', () => {
     expect(town['stash']().kafra).toBe(700);
     for (const [id, window] of [
       ['captain', 'stages'], ['armory', 'armory'], ['vendor', 'shop'], ['smith', 'smith'],
-      ['jeweler', 'jeweler'], ['petkeeper', 'petkeeper'], ['stylist', 'cosmetics'],
+      ['petkeeper', 'petkeeper'], ['stylist', 'cosmetics'],
       ['librarian', 'wiki'], ['chronicle', 'achievements'], ['kafra', 'presets'],
     ]) {
       town['interactNpc'](id);
       expect(town['activeWindow']()).toBe(window);
       town['closeWindow']();
     }
+    town['interactNpc']('jeweler');
+    expect(town['activeWindow']()).toBeNull();
     town['interactNpc']('tower');
     expect(town['activeWindow']()).toBeNull();
     town['launch']('louyang', false, true);
@@ -470,6 +504,13 @@ describe('TownComponent', () => {
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(town['activeWindow']()).toBe('options');
     town['closeWindow']();
+
+    for (const id of ['smith', 'jeweler']) {
+      town['nearNpcId'].set(id);
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
+      expect(town['activeWindow']()).toBe(id === 'smith' ? 'smith' : null);
+      town['closeWindow']();
+    }
 
     // 靠近 NPC 時按空白鍵互動
     town['nearNpcId'].set('captain');

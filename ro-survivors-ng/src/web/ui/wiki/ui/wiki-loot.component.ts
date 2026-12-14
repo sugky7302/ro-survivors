@@ -7,8 +7,8 @@ import {
 import {
   REFINE_ORE_IDS, REFINE_SUCCESS_RATES, getRefineMultiplier, getRefineOreId, getRefineSuccessRate,
 } from '@game/equipment';
-import { WEAPON_BASE_DAMAGE_RANGE, chestCost, chestItemsByGroup } from '@game/items';
-import { chestItemEffectRange } from '@web/ui/run-item';
+import { ELIXIR_DESCRIPTIONS, EXPEDITION_ITEM_BY_ID, itemIncrement, sumRunItemPoints, type ChestItemEffect, WEAPON_BASE_DAMAGE_RANGE, chestCost, chestItemsByGroup } from '@game/items';
+import { formatRunItemEffectText, formatRunItemEffectValue } from '@web/ui/run-item';
 import { AssetManifestService, resolveAssetUrl } from '@web/adapters/assets';
 import { TranslatePipe, TranslateService, formatLocale, localeKeySegment } from '@web/adapters/locale';
 import { gearAffixes, gearSlots, runRhythm } from '../model/wiki-loot';
@@ -54,7 +54,8 @@ export class WikiLootComponent {
     number, cost: chestCost(number - 1),
   }));
   protected readonly itemGroups = ITEM_GROUPS.map(({ slot, title }) => ({
-    slot, title, items: chestItemsByGroup(slot),
+    slot, title, items: slot === 'elixir' ? ELIXIR_DESCRIPTIONS :
+      chestItemsByGroup(slot).filter(item => EXPEDITION_ITEM_BY_ID.has(item.id)),
   }));
   protected readonly perks = ACHIEVEMENT_PERKS;
   // 原作 Ew 集合目前為空。僅對紀錄者提供開關的特權顯示提示。
@@ -78,9 +79,23 @@ export class WikiLootComponent {
     0: this.i18n.translate('wiki.guide.autoSkills'), 1: this.i18n.translate('wiki.guide.autoChests'),
   }));
 
-  /** 以介面語系顯示道具的效果範圍。 */
-  protected formatEffects(effects: Parameters<typeof chestItemEffectRange>[0]): string {
-    return chestItemEffectRange(effects, (key, args) => this.i18n.translate(key, args), this.i18n.locale());
+  /** 依正式選卡增量列出五種品質，傳說同時顯示兩種可能結果。 */
+  protected formatEffects(id: string, effects: readonly ChestItemEffect[]): string {
+    const spec = EXPEDITION_ITEM_BY_ID.get(id);
+    if (!spec) return '';
+    return effects.map(effect => {
+      if (effect.kind === 'halfSlowAndCurse') return this.i18n.translate('global.runItemEffect.halfSlowAndCurse.text');
+      const values = [0, 1, 2, 3, 4].map(rarity => {
+        const rolls = rarity === 4 ? [0, 0.5] : [0];
+        const points = rolls.map(draw => {
+          const value = itemIncrement(spec, rarity, () => draw);
+          const amount = sumRunItemPoints([value], effect.scale) * (effect.min < 0 ? -1 : 1);
+          return formatRunItemEffectValue(effect, amount, this.i18n.locale());
+        });
+        return [...new Set(points)].join(' ∣ ');
+      });
+      return formatRunItemEffectText(effect, (key, args) => this.i18n.translate(key, args), values.join(' / '));
+    }).join(' · ');
   }
 
   protected asset(path: string): string {

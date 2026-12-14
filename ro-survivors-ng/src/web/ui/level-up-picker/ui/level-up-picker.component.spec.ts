@@ -446,7 +446,7 @@ describe('LevelUpPickerComponent', () => {
     expect(row.querySelectorAll('.run-slot')).toHaveLength(5);
   });
 
-  it('繁中神祇卡顯示技能說明和置中效果列，舊選單標題不進入卡面', async () => {
+  it('忽略舊神祇選單', async () => {
     const { fixture, root } = await openPicker({
       ...picker(), source: 'deity', deityRankInterval: 10, choices: [],
     });
@@ -461,20 +461,9 @@ describe('LevelUpPickerComponent', () => {
     });
     fixture.detectChanges();
 
-    expect(root.querySelector('#pk-sub')?.textContent).toContain('每升 10 級');
-    const cards = [...root.querySelectorAll('.pk-slot')];
-    expect(cards).toHaveLength(5);
-    expect(cards[0].querySelector('.pk-lines')?.textContent).toContain('50% 機率');
-    expect(cards[2].querySelector('.pk-lines')?.textContent).toContain('18% 的傷害');
-    for (const card of cards) {
-      expect(card.getAttribute('data-quality')).toBe('3');
-      expect(card.querySelector('.pk-badge')?.textContent).toBe('史詩');
-      expect(card.querySelector('.pk-card-kind')?.textContent).toBe('神祇');
-      const detail = card.querySelector('.pk-lines')?.textContent?.trim();
-      expect(detail).toMatch(/\p{Script=Han}/u);
-      expect(detail).not.toMatch(/選擇你的神祇|Elige|Brasas|Frío/);
-      expect(card.querySelector('.delta-after')?.textContent).toBe('（→ +15%）');
-    }
+    expect(root.querySelectorAll('.pk-slot')).toHaveLength(0);
+    expect(root.textContent).not.toContain('每升 10 級');
+
   });
 
   it('寶箱卡片顯示原作稀有度顏色、類別及本次抽選值', async () => {
@@ -530,19 +519,15 @@ describe('LevelUpPickerComponent', () => {
     },
   );
 
-  it('記憶神器分三列顯示增加量與選取後總值，料理與新道具沿用相同版面', async () => {
+  it('料理與新道具顯示增加量與選取後總值', async () => {
     const view = chestPicker();
     const choices = [
-      { id: 'run_item:g_memory:4', targetId: 'g_memory', titleKey: 'battle.dataLabel.artifactOfMemoryXead3d535',
-        descriptionKey: 'deity', descriptionArgs: { value: 12 }, icon: '6600', rarity: 4 },
       { id: 'run_item:d_dex:2', titleKey: 'battle.dataLabel.dexDishXf3bd4fab', descriptionKey: 'dish',
         descriptionArgs: { value: 1 }, icon: '12205', rarity: 2 },
       view.choices[0],
     ];
     const slots = view.chestSlots!;
-    const entries = slots.entries.map((slot) => slot.slot === 'deity'
-      ? { ...slot, state: 'filled' as const, itemId: 'g_memory', values: [16] }
-      : slot.slot === 'dish' ? { ...slot, state: 'filled' as const, itemId: 'd_dex', values: [2] } : slot);
+    const entries = slots.entries.map((slot) => slot.slot === 'dish' ? { ...slot, state: 'filled' as const, itemId: 'd_dex', values: [2] } : slot);
     const { root } = await openPicker({ ...view, choices, chestSlots: { ...slots, entries } });
     const rows = [...root.querySelectorAll('.pk-slot .delta-row')];
     expect(rows.every((row) =>
@@ -553,9 +538,6 @@ describe('LevelUpPickerComponent', () => {
       (selector) => row.querySelector(selector)?.textContent?.trim(),
     ));
     expect(copy).toEqual([
-      ['DEX', '+1', '（2 → 3）'],
-      ['貫穿機率', '+1%', '（2% → 3%）'],
-      ['穿透後下一目標傷害', '+3%', '（4% → 7%）'],
       ['DEX', '+1', '（2 → 3）'],
       ['傷害', '+18%', undefined],
     ]);

@@ -66,7 +66,7 @@ export class TowerkeeperComponent {
 
   protected readonly upgrades = TOWER_UPGRADES;
   protected readonly resetCost = TOWER_RULES.resetKafra;
-  protected readonly skillLimit = TOWER_RULES.skillSlots;
+  protected readonly skillLimit = computed(() => this.selection().limit);
   protected readonly activeTab = signal<TowerTab>('tower');
   protected readonly saveError = signal(false);
   readonly selectedFloor = signal(1);
@@ -105,14 +105,14 @@ export class TowerkeeperComponent {
   protected readonly slotCount = computed(() => this.fixedSkills().length + this.chosenSkills().length);
   protected readonly skillSlots = computed(() => {
     const selected = [...this.fixedSkills(), ...this.chosenSkills()];
-    return Array.from({ length: Math.max(this.skillLimit, selected.length) }, (_, index) => getSkill(selected[index]));
+    return Array.from({ length: Math.max(this.skillLimit(), selected.length) }, (_, index) => getSkill(selected[index]));
   });
 
   protected readonly tabs = computed((): readonly TowerTabCard[] => {
     const best = this.bestRecord();
     return [
       { id: 'tower', label: 'tower.keeper.endlessTower', icon: 'tk_tower', subtitle: best ? 'tower.keeper.bestN' : 'tower.keeper.endlessFloors', args: best ? { n: best.score } : undefined },
-      { id: 'skills', label: 'tower.keeper.skills', icon: 'tk_skills', subtitle: 'tower.keeper.nOfMaxChosen', args: { n: this.slotCount(), max: this.skillLimit } },
+      { id: 'skills', label: 'tower.keeper.skills', icon: 'tk_skills', subtitle: 'tower.keeper.nOfMaxChosen', args: { n: this.slotCount(), max: this.skillLimit() } },
       { id: 'upgrades', label: 'tower.keeper.upgrades', icon: 'tk_ups', subtitle: 'tower.keeper.nFreePoints', args: { n: this.availablePoints() } },
       { id: 'records', label: 'tower.keeper.ladder', icon: 'tk_ladder', subtitle: 'tower.keeper.localReplays' },
     ];

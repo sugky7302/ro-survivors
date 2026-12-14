@@ -462,3 +462,31 @@ it.each([125, 400])('聖靈召喚素材在 %d 毫秒後就緒時，軌跡沿用�
     visuals.dispose();
   }
 });
+
+it('連續普攻重用一組光芒，重疊命中分開顯示，離場釋放所有材質', () => {
+  const manifest = { fxTextures: { tex_lens1: 'lens1.png', tex_lens2: 'lens2.png' } } as unknown as AssetManifest;
+  vi.spyOn(THREE.TextureLoader.prototype, 'load').mockReturnValue(new THREE.Texture());
+  const group = new THREE.Group();
+  const effects = new MageSkillVisuals(group, manifest, () => 0, new THREE.PerspectiveCamera());
+  const hit = { type: 'damage', x: 40, y: 50, amount: 20, crit: false, isPlayerTarget: false, skillId: 'atk_sword' } as const;
+  effects.addImpact(hit);
+  const first = group.getObjectByName('skill-hit-lens') as THREE.Sprite;
+  const release = vi.spyOn(first.material, 'dispose');
+  effects.update(350, 1);
+  effects.update(1, 1);
+  expect(first.parent).toBeNull();
+  expect(release).not.toHaveBeenCalled();
+  effects.addImpact(hit);
+  expect(group.getObjectByName('skill-hit-lens')).toBe(first);
+  effects.addImpact(hit);
+  const rays = group.children.filter(child => child.name === 'skill-hit-lens') as THREE.Sprite[];
+  expect(rays).toHaveLength(16);
+  const otherRelease = vi.spyOn(rays[8]!.material, 'dispose');
+  effects.update(350, 1);
+  effects.update(1, 1);
+  expect(release).toHaveBeenCalledOnce();
+  expect(otherRelease).not.toHaveBeenCalled();
+  effects.dispose();
+  effects.dispose();
+  expect(otherRelease).toHaveBeenCalledOnce();
+});

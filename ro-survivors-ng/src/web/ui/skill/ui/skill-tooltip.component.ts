@@ -116,7 +116,7 @@ export class SkillTooltipComponent {
   });
   /** 靜態入口從技能規格取數值，戰鬥入口優先使用局內數值。 */
   protected readonly rows = computed(() => this.data().rows ?? baseSkillTooltipRows(
-    this.data().id, this.i18n.locale(), (key, args) => this.label(key, args), this.data().level,
+    this.data().id, this.i18n.locale(), (key, args) => this.label(key, args),
   ));
 
   protected readonly description = computed(() => this.data().descriptionKey

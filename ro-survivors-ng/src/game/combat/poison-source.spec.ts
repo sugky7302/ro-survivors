@@ -12,11 +12,11 @@ describe('accumulatePoison（毒霧區分中毒來源）', () => {
     expect(statuses.poisonSrc).toBe('envenom');
   });
 
-  it('同來源取較高 DPS，不重複相加', () => {
+  it('同來源逐層相加，保留各層的持續時間', () => {
     const statuses = createEmptyMonsterStatuses();
     accumulatePoison(statuses, 'envenom', 10, 4000);
     accumulatePoison(statuses, 'envenom', 7, 4000);
-    expect(statuses.poisonDps).toBe(10);
+    expect(statuses.poisonDps).toBe(17);
   });
 
   it('中毒結束後清空來源（tickMonsterStatuses 歸零）', () => {

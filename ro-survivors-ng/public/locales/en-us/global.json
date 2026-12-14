@@ -53,6 +53,22 @@
     "after": "(→ {value})"
   },
   "runItemEffect": {
+    "luck": {
+      "label": "Card quality weight",
+      "text": "Card quality weight {value}"
+    },
+    "greed": {
+      "label": "Gold and materials",
+      "text": "Gold and materials {value}"
+    },
+    "exalted": {
+      "label": "Eligible exalted gear weight",
+      "text": "Eligible exalted gear weight {value}"
+    },
+    "exploration": {
+      "label": "Extra events and chests",
+      "text": "Extra events and chests {value}"
+    },
     "regen": {
       "label": "HP recovery every 5 s",
       "text": "{value} HP every 5 s"

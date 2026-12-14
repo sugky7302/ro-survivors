@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, model, signal } from '@angular/core';
 import {
-  AGI_HASTE_PER_POINT, AREA_CURVE, BASE_CRITICAL_CHANCE, BASE_CRITICAL_MULTIPLIER, BASE_LEVEL_CAP,
-  CAST_DEX_DIVISOR, CAST_EXAMPLE_SECONDS, DEX_DOUBLE_CAST_PER_POINT, DIMINISH_PASSIVE_STATS,
-  DIMINISH_SKILL_MODS, LUK_CRITICAL_PER_POINT, LUK_DOUBLE_CAST_PER_POINT, MAX_CHEST_DISCOUNT,
+  AREA_CURVE, BASE_CRITICAL_CHANCE, BASE_CRITICAL_MULTIPLIER, BASE_LEVEL_CAP,
+  CAST_EXAMPLE_SECONDS, DIMINISH_PASSIVE_STATS,
+  DIMINISH_SKILL_MODS, LUK_CRITICAL_PER_POINT, MAX_CHEST_DISCOUNT,
   MAX_DAMAGE_REDUCTION, MAX_FLEE_CHANCE, OVERLEVEL_EXP_FACTOR, POWER_CURVE_COEFFICIENT,
   POWER_CURVE_DIVISOR, POWER_CURVE_PROMOTION, PRIMARY_STATS, REACH_SPEED_CAP, STAT_MAXIMUM,
   basicAttackPower, combatPower, diminishCombatBonus, estimateIncomingHit, estimatePlayerHit, hasteFactor,
@@ -107,8 +107,6 @@ export class WikiCombatComponent {
     ['wiki.guide.baseCrit', BASE_CRITICAL_CHANCE, ''],
     ['wiki.guide.perLukPoint', LUK_CRITICAL_PER_POINT, '+'],
     ['wiki.guide.baseCritDamage', BASE_CRITICAL_MULTIPLIER, '×'],
-    ['wiki.guide.doubleCastPerDex', DEX_DOUBLE_CAST_PER_POINT, '+'],
-    ['wiki.guide.doubleCastPerLuk', LUK_DOUBLE_CAST_PER_POINT, '+'],
   ] as const;
   protected readonly hitSkills = getFirstJobs().filter(({ tier }) => tier !== 'extended')
     .flatMap((job) => getJobSkillPool(job.id)).flatMap((id) => {
@@ -119,19 +117,17 @@ export class WikiCombatComponent {
   protected readonly hitSkillId = signal(this.hitSkills[0].id);
   protected readonly hitUpgrades = signal(0);
   protected readonly hitBonus = signal(0);
-  protected readonly hitLevel = signal(1);
   protected readonly hit = computed(() => {
     const skill = this.hitSkills.find(({ id }) => id === this.hitSkillId()) ?? this.hitSkills[0];
     const stats = this.result();
     const power = { melee: stats.powerMelee, ranged: stats.powerRanged, magic: stats.powerMagic, hybrid: stats.powerHybrid, neutral: 1 };
     const scaling = { melee: 'wiki.guide.meleeAtk', ranged: 'wiki.guide.rangedAtk', magic: 'wiki.guide.matk', hybrid: 'wiki.guide.hybrid', neutral: 'wiki.guide.neutral' };
-    return { ...estimatePlayerHit(skill.base, power[skill.kind], this.hitUpgrades() / 100, this.hitBonus() / 100, this.hitLevel()),
+    return { ...estimatePlayerHit(skill.base, power[skill.kind], this.hitUpgrades() / 100, this.hitBonus() / 100),
       base: skill.base, power: power[skill.kind], scaling: scaling[skill.kind] };
   });
   protected readonly hitSliders = [
     { slider: { id: 'wk-hit-up', labelKey: 'wiki.guide.damageUpgrades', min: 0, max: 300, step: 10 }, value: this.hitUpgrades },
     { slider: { id: 'wk-hit-bonus', labelKey: 'wiki.guide.damageBonus', min: 0, max: 200, step: 5 }, value: this.hitBonus },
-    { slider: { id: 'wk-hit-runlv', labelKey: 'wiki.guide.runLevel', min: 1, max: 60 }, value: this.hitLevel },
   ];
   protected readonly curves = [
     { id: 'haste', labelKey: 'wiki.guide.haste', sliderLabelKey: 'wiki.guide.haste' },
@@ -149,8 +145,6 @@ export class WikiCombatComponent {
   protected readonly curveReads = computed(() => this.curveChart().series.map(({ value }) => value(this.curveAt())));
   protected readonly discoveryReads = computed(() => rarityProbabilities(this.curveAt() / 100).slice(0, 5)
     .map((value, index) => ({ rarity: RARITIES[index], value })));
-  protected readonly agiEquivalent = computed(() => this.number(this.curveAt() / (AGI_HASTE_PER_POINT * 100)));
-  protected readonly hasteNote = computed(() => ({ 0: this.number(AGI_HASTE_PER_POINT * 100, 2), 1: CAST_DEX_DIVISOR.single, 2: CAST_DEX_DIVISOR.area }));
   protected readonly expNote = { 0: this.percent(OVERLEVEL_EXP_FACTOR) };
   protected readonly areaNote = { 0: Math.round(AREA_CURVE[0] * 100) };
   protected readonly curveCaps = [

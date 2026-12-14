@@ -40,9 +40,9 @@ describe('settleRunLoot', () => {
     expect((result.stash as AccountStash).cards[4002]).toBe(1);
   });
 
-  it('寶石僅 gem 色、節慶碎片僅 0/1/2 並寫入物品 ID', () => {
+  it('不發寶石、節慶碎片僅 0/1/2 並寫入物品 ID', () => {
     const result = settleRunLoot(base, { ...empty(), lootJewels: ['ruby', 'sapphire'], runBalls: [0, 1, 5] }, options);
-    expect((result.stash as AccountStash).jewels?.['ruby']).toBe(1);
+    expect((result.stash as AccountStash).jewels?.['ruby']).toBeUndefined();
     expect((result.stash as AccountStash).jewels?.['sapphire']).toBeUndefined();
     expect((result.stash as AccountStash).materials[22682]).toBe(1);
     expect((result.stash as AccountStash).materials[6481]).toBe(1);

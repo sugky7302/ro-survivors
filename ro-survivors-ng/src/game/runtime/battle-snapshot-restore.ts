@@ -1,18 +1,21 @@
+import { restoreBonuses, restoreLedger, restorePlayerStatuses } from './snapshot-sections';
+import { arenaVersionRules } from '../modes/expedition/expedition-config';
+import { fieldRouteSchema } from '../stages/first-expedition';
+import { expeditionPlanSchema } from '../equipment/loadouts/expedition';
+import { snapshotSkillsValid } from './snapshot-skills';
 import { restoreMirror } from '../skills/mirror-image';
 import { restoreBossPhase } from '../bosses/boss-phases';
 import { restoreHunt } from '../modes/expedition/hunt';
 import { createGearEffectState, restoreGearEffectState } from '../equipment/gear-effects/gear-effect-state';
 import { skillAtomSnapshotSchema } from '../skills/skill-atom-snapshot';
-import { isGearInstance, type GearInstance } from '../inventory/account-stash';
+import { isGearInstance } from '../inventory/account-stash';
 import { SECOND_JOB_SKILLS } from '../skills/second-job-skills.catalog';
 import type { PerkId } from '../achievements/achievement-catalog.schema';
 import { normalizeDifficulty } from '../difficulty/difficulty.rules';
 import type { DifficultyConfig } from '../difficulty/difficulty.types';
 import { PET_CATALOG } from '../pets/pet.rules';
-import { festivalBallsFromSnapshot, restoreRunSnapshot } from '../saves/run-session/snapshot-codec';
+import { restoreRunSnapshot } from '../saves/run-session/snapshot-codec';
 import type { RunSnapshotV1 } from '../saves/run-session/run-snapshot';
-import { EXPANDED_STATUS_IDS, type ExpandedStatusId } from '../combat/status-effects/status-effect.constants';
-import { getExpandedStatus } from '../combat/status-effects/status-effect.rules';
 import type { SkillGroundCast } from '../skills/skill-execution-host';
 import { loadPickerHand, migrateUpgradeEntry, readPerkCount } from '../progression/run-picker-snapshot';
 import { nonNegativeNumber, restorePyramidPlayer, restoreOverflowWeapon, snapshotRecord } from '../saves/run-session/pyramid-snapshot';
@@ -39,7 +42,7 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattleSnapshotRestore = Pick<BattleSimulationContext,
-  | 'addMonster' | 'addOrRefreshBuff' | 'advanceCharacterJob' | 'askSkillDeity' | 'autoSelectChests'
+  | 'addMonster' | 'addOrRefreshBuff' | 'advanceCharacterJob' | 'autoSelectChests'
   | 'autoSelectDeity' | 'autoSelectSkills' | 'banishedIds' | 'bankedChestCosts' | 'bankedLevels' | 'bastion' | 'battlePet'
   | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState'
   | 'bossAttacks' | 'bossKills' | 'buffs' | 'charBaseExpGained' | 'charJobExpGained'
@@ -59,8 +62,10 @@ type BattleSnapshotRestore = Pick<BattleSimulationContext,
 
 /** 還原已通過版本檢查的場次。裝備及技能沿用此局儲存的規則。 */
 export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV1, config: BattleInitConfig): BattleState {
+  if (!snapshotSkillsValid(snapshot, config.character, config.testInitialSkills)) throw new Error('續玩技能清單與職階或槽位不符。');
   const restored = restoreRunSnapshot(snapshot);
   const snap = restored.snapshot;
+  const route = snap.fieldRoute && fieldRouteSchema.parse(snap.fieldRoute);
   const stage = stageRegistry.resolve(snap.stage);
   const pyramid = stage?.expedition?.nativeCombatSnapshot === true;
   const directorState = bossDirectorSnapshotSchema.safeParse(snap.bossTreeState);
@@ -87,21 +92,17 @@ export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV
     forgeSkillRules: Boolean(compatible),
     legacyStarTide: Boolean(compatible && locked.relicRuneRules !== 1),
     stageId: snap.stage,
+    firstExpedition: !!route,
     hunt: hunt ?? undefined,
     bossPhaseRules: snap.bossPhaseRules,
     seed: snap.hunt?.seed ?? savedAtoms?.seed ?? config.seed,
     towerStartFloor: snap.cheat?.towerFloor ?? config.towerStartFloor,
     overflowRules: snap.overflowRules === 1,
     secondJobSkillRules: snap.secondJobSkillRules === 1,
+    phasedSkills: snap.phasedSkills === 1,
     skillPoolRules: snap.skillPoolRules === 1,
     earlyExpRules: snap.earlyExpRules === 1,
-    stageMixPoolRules: snap.stageMixPoolRules === 1,
-    nativeEncounterRules: snap.nativeEncounterRules === 1,
-    monsterScalingRules: snap.monsterScalingRules === 1,
-    projectileTargetsRules: snap.projectileTargetsRules === 1,
-    multiTargetRules: snap.multiTargetRules === 1,
-    skillAtomsRules: snap.skillAtomsRules ?? false,
-    stageRampRules: snap.stageRampRules === 1,
+    ...arenaVersionRules(undefined, snap),
     arenaChallengeRules: snap.arenaChallengeRules === 1,
     damagePotionRules: snap.damagePotionRules === 1,
     chestRerollRules: snap.chestRerollRules === 1,
@@ -128,6 +129,10 @@ export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV
         : Boolean(config.expandedContent),
   });
 
+  // 舊局沿用原抽卡規則，新局只讀取開局鎖定的候選與權重。
+  if (route && this.waveState.fieldRoute) this.waveState.fieldRoute = route;
+  this.config = { ...this.config, expeditionPlan: snap.skillPoolRules === 1
+    ? expeditionPlanSchema.safeParse(snap.expeditionPlan).data : undefined };
   this.cheat = snap.cheat;
   if (this.endless && snap.cheat) {
     this.endless.score = snap.cheat.towerScore ?? 0;
@@ -147,10 +152,9 @@ export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV
   this.pendingLevelUps = Math.max(0, snap.pendingLevelUps ?? 0);
   this.autoSelectSkills = snap.autoPick === 1;
   this.autoSelectChests = snap.autoChest === 1;
-  this.autoSelectDeity = snap.autoDeity === 1;
-  this.skillDeityPending = snap.skillDeityPending === 1;
-  this.soulCharge = this.deityCombatRules && typeof snap.soulCharge === 'number' && Number.isSafeInteger(snap.soulCharge)
-    ? Math.max(0, snap.soulCharge) : 0;
+  this.autoSelectDeity = false;
+  this.skillDeityPending = false;
+  this.soulCharge = 0;
   this.soulChargeAppliedAtMs = this.elapsedMs;
   this.bankedLevels = this.isBankMode() ? this.pendingLevelUps : 0;
   if (this.isBankMode() && Array.isArray(snap.banked)) {
@@ -250,81 +254,13 @@ export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV
       this.bastion = { remaining, absorbed: nonNegativeNumber(bastion?.['absorbed']), expiresMs: this.elapsedMs + remainingMs };
     }
   }
-  this.skillSlots = snap.slots.filter((s): s is string => typeof s === 'string' && this.isRunSkillAllowed(s));
+  this.skillSlots = snap.slots.length
+    ? snap.slots.filter((s): s is string => typeof s === 'string' && this.isRunSkillAllowed(s))
+    : this.skills.filter(skill => !skill.isBasic).map(skill => skill.id);
 
-  // 還原被動技能
-  this.passives = {};
-  for (const [id, value] of snap.passives) {
-    if (typeof id !== 'string') continue;
-    const spec = PASSIVE_SKILL_SPECS[id];
-    if (!spec) continue;
-    if (typeof value === 'number' && Number.isFinite(value)) {
-      this.passives[id] = value;
-      continue;
-    }
-    const record = snapshotRecord(value);
-    if (!record) continue;
-    this.passives[id] = Object.fromEntries(Object.keys(spec.stats).flatMap((stat) => {
-      const bonus = record[stat];
-      return typeof bonus === 'number' && Number.isFinite(bonus) ? [[stat, bonus]] : [];
-    }));
-  }
-  this.passiveRanks = {};
-  for (const pair of snap.passiveRank) {
-    if (typeof pair[0] === 'string' && typeof pair[1] === 'number') {
-      this.passiveRanks[pair[0]] = pair[1];
-    }
-  }
+  restoreBonuses(this, restored);
 
-  // 還原局內道具（相容原作槽位鍵 `{ item, vals, quality }` 與舊版道具鍵 `[itemId, { vals }]`）
-  this.runItemSlots.clear();
-  for (const [key, entry] of restored.runItems) {
-    const vals = entry.vals.filter((v): v is number => typeof v === 'number');
-    const rawItem = typeof entry['item'] === 'string' ? entry['item'] : key;
-    const rawQuality = typeof entry['quality'] === 'number' ? Math.max(0, Math.trunc(entry['quality'])) : 0;
-    const slotId = this.resolveRunItemSlot(key, rawItem);
-    if (slotId) {
-      this.runItemSlots.set(slotId, { item: rawItem, vals, quality: rawQuality });
-    }
-  }
-
-  // 還原戰利品與統計
-  this.lootGear = snap.runLoot.map((g) => g as unknown as GearInstance);
-  this.lootCards = [...snap.runCards];
-  this.lootEggs = [...(snap.runEggs ?? [])];
-  for (const eggItemId of this.lootEggs) {
-    for (const pet of PET_CATALOG) {
-      if (pet.egg === eggItemId) this.noEgg.add(pet.id);
-    }
-  }
-  this.lootJewels = (snap.runJewels ?? []).filter((j): j is string => typeof j === 'string');
-  this.lootBalls = [...festivalBallsFromSnapshot(snap)];
-  this.mvpsDefeated = [...(snap.mvpsKilled ?? [])];
-
-  this.killsByMonster = {};
-  for (const [mobId, count] of restored.killsBy) {
-    this.killsByMonster[mobId] = count;
-  }
-
-  this.damageLogMap.clear();
-  this.incomingDamage.restore(snap.incomingDamage);
-  for (const [skillId, parts] of restored.dmgLog) {
-    const byPart: Record<string, number> = {};
-    let total = 0;
-    for (const [part, val] of parts) {
-      byPart[part] = val;
-      total += val;
-    }
-    this.damageLogMap.set(skillId, {
-      skillId,
-      totalDamage: total,
-      hits: total > 0 ? 1 : 0,
-      kills: 0,
-      maxHit: restored.dmgMax.get(skillId) ?? total,
-      sinceSec: restored.dmgSince.get(skillId) ?? 0,
-      byPart,
-    });
-  }
+  restoreLedger(this, restored);
 
   // 還原場上 Boss 與拾取物
   const reachable = pyramid && isWalkable
@@ -430,54 +366,17 @@ export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV
       (id, point, quiet) => this.spawnEncounterMinion(id, point, quiet), this.findBossMinion);
   });
 
-  // 擴充模式：還原玩家異常狀態、硬控免疫倒數與天地樹果釀觸發狀態
-  this.playerStatuses = [];
-  this.playerStatusImmunityMs = {};
-  this.yggdrasilBrewUsed = this.expandedContent && snap.yggdrasilBrewUsed === 1;
-  if (this.expandedContent || snap.stage === 'glast_heim' || snap.stage === 'glast_rescue') {
-    const validIds = new Set<string>(this.expandedContent ? EXPANDED_STATUS_IDS : ['silence']);
-    if (Array.isArray(snap.playerStatuses)) {
-      for (const entry of snap.playerStatuses) {
-        if (
-          typeof entry.id === 'string' &&
-          validIds.has(entry.id) &&
-          typeof entry.remainingMs === 'number' &&
-          Number.isFinite(entry.remainingMs) &&
-          entry.remainingMs > 0
-        ) {
-          const id = entry.id as ExpandedStatusId;
-          const remainingSec = entry.remainingMs / 1000;
-          const durationSec =
-            typeof entry.durationMs === 'number' && Number.isFinite(entry.durationMs) && entry.durationMs > 0
-              ? entry.durationMs / 1000
-              : Math.max(remainingSec, getExpandedStatus(id).baseDurationSec);
-          const tickAccSec =
-            typeof entry.tickAccMs === 'number' && Number.isFinite(entry.tickAccMs) && entry.tickAccMs >= 0
-              ? entry.tickAccMs / 1000
-              : 0;
-          const stacks =
-            typeof entry.stacks === 'number' && Number.isFinite(entry.stacks) && entry.stacks >= 1
-              ? Math.trunc(entry.stacks)
-              : 1;
-          this.playerStatuses.push({ id, remainingSec, durationSec, tickAccSec, stacks });
-        }
-      }
-    }
-    if (snap.playerStatusImmunityMs && typeof snap.playerStatusImmunityMs === 'object') {
-      for (const [id, ms] of Object.entries(snap.playerStatusImmunityMs)) {
-        if (validIds.has(id) && typeof ms === 'number' && Number.isFinite(ms) && ms > 0) {
-          this.playerStatusImmunityMs[id as ExpandedStatusId] = ms;
-        }
-      }
-    }
-  }
+  restorePlayerStatuses(this, snap);
 
   const hand = loadPickerHand(snap.hand);
-  if (hand) {
+  const choices = hand?.choices.filter(choice => choice.kind !== 'deity'
+    && (hand.source === 'chest' ? choice.kind === 'run_item' : choice.kind !== 'run_item')
+    && this.isRunSkillAllowed(choice.targetId)
+    && (choice.kind !== 'run_item' || this.resolveRunItemSlot(choice.descriptionKey, choice.targetId)));
+  if (hand && choices?.length) {
     this.pendingPicker = createPickerState({
       ...hand,
-      choices: hand.choices
-        .filter((choice) => this.isRunSkillAllowed(choice.targetId))
+      choices: choices
         .map((choice) => this.restorePassivePickerChoice(choice)),
       rerollsLeft: this.perksLeft.reroll,
       rerollCardsLeft: hand.rerollCardsLeft ?? this.perksLeft.reroll_card,
@@ -489,7 +388,7 @@ export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV
     });
     this.phase = 'picker';
     this.pendingChestCost = hand.source === 'chest' ? hand.chestCost ?? 0 : 0;
-  } else if (!(pyramidPlayer?.deityOpen && this.askSkillDeity()) && this.pendingLevelUps > 0 && !this.isBankMode()) {
+  } else if (this.pendingLevelUps > 0 && !this.isBankMode()) {
     this.openLevelPicker('level');
   }
   this.resolveAutomaticPicker();

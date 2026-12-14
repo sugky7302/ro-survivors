@@ -1,5 +1,6 @@
 export * from './battle-constants';
 export * from './damage-pipeline';
+export * from './damage-factors';
 export * from './attack-speed';
 export * from './combat-overflow';
 export * from '../characters/stats';

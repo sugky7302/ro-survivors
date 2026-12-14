@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
+import { affinity, independentMultiplier } from './damage-factors';
+import { applyBurn, detonateBurn } from './damage-pipeline';
+import { DEFAULT_DIFFICULTY } from '../difficulty/difficulty.catalog';
+import { createRuntimeMonster } from '../spawning/wave-spawner';
+import { capturePyramidMonster, restorePyramidMonster } from '../saves/run-session/pyramid-snapshot';
 import { normalizeAccountStash } from '../inventory/account-stash';
 import { DEFAULT_CHARACTER_LOOK, createCharacter } from '../characters/character.rules';
 import { initialStats } from '../characters/character-growth.rules';
@@ -11,6 +16,7 @@ import {
 import { ACTIVE_SKILL_SPECS } from '../skills/skill-specs.catalog';
 import { computeBattleStats } from '../characters/stats/compute-battle-stats';
 
+/** 建立固定素質的無裝備角色，讓攻防輸入可獨立調整。 */
 function buildFixture(job: 'swordsman' | 'mage' = 'swordsman', promotion?: 'knight') {
   const base = createCharacter(
     { name: 'Tester', job, slot: 0, look: DEFAULT_CHARACTER_LOOK, stats: initialStats() },
@@ -155,7 +161,7 @@ describe('damage-pipeline 傷害與狀態管線', () => {
 
   it('computeMonsterDamageToPlayer 正確處理閃避、凱巫佩、護盾吸收與 DEF/DR', () => {
     const { stats } = buildFixture('swordsman');
-    const customStats = { ...stats, armor: 10, def: 80, damageReduction: 0.25, flee: 0.2 };
+    const customStats = { ...stats, armor: 10, def: 100, damageReduction: 0.25, flee: 0.2 };
 
     // 凱巫佩充能優先完全閃避
     const kaupeRes = computeMonsterDamageToPlayer({
@@ -288,5 +294,88 @@ describe('damage-pipeline 傷害與狀態管線', () => {
     });
     expect(frozenBonusOnly.amount).toBe(Math.round(plain.amount * 1.5));
     expect(frozenBonusAndDeepFreeze.amount).toBe(Math.round(plain.amount * 1.5 * 2));
+  });
+});
+
+describe('七乘區與雙向防禦', () => {
+  const { stats, derived } = buildFixture();
+  const hit = {
+    stats: { ...stats, armor: 0 }, derived, rawDamage: 100, buffs: EMPTY_BUFF_SNAPSHOT, playerJobId: 'swordsman',
+    skillId: 'bash', element: 'fire', monsterDefId: 'poring', monsterStatuses: createEmptyMonsterStatuses(),
+    lowHp: false, playerStill: false, isBasic: false, monsterIsBoss: false, monsterIsElite: false,
+    easyMode: false, comboDmgMult: 1, rng: () => 0.5,
+  };
+
+  it('只在同組內相加，跨組相乘', () => {
+    const effect = { group: 'card', bonus: 0.2 } as const;
+    expect(independentMultiplier([effect, effect])).toBeCloseTo(1.4);
+    expect(independentMultiplier([effect, { ...effect, group: 'talent' }])).toBeCloseTo(1.44);
+    expect(affinity('dark', { element: 'holy' })).toBeGreaterThan(1);
+  });
+
+  it('物理火傷雙向套用防禦與抗性。穿透不抵銷抗性，護盾最後吸收', () => {
+    const target = { def: 100, mdef: 0, vulnerability: 0.2, resistances: { fire: 0.8 } };
+    const modifiers = { element: 'fire' as const, target, details: true };
+    const outgoing = computeSkillDamage({ ...hit, modifiers });
+    const incoming = computeMonsterDamageToPlayer({ ...hit, modifiers, shield: 3 });
+    expect(outgoing.amount).toBe(15);
+    expect(incoming.hpDamage).toBe(12);
+    expect(incoming.factors).toEqual(outgoing.factors);
+    expect(Object.keys(outgoing.factors!)).toHaveLength(7);
+    expect(outgoing.factors?.mitigation).toBeCloseTo(0.15);
+    expect(computeSkillDamage({ ...hit, modifiers: { ...modifiers, ignoreDef: 1 } }).amount).toBe(30);
+    expect(computeSkillDamage(hit).factors).toBeUndefined();
+  });
+
+  it('攻速溢出只進入普攻加算池，四招單次傷害不變', () => {
+    const modifiers = { increased: 0.5, details: true };
+    const accelerated = { ...hit, modifiers, attackMultiplier: 1.24 };
+    const basic = computeSkillDamage({ ...accelerated, isBasic: true });
+    expect(basic.amount).toBe(174);
+    expect(basic.factors?.additive).toBeCloseTo(1.74);
+    for (const skillId of ['firebolt', 'double_strafe', 'meteor_storm', 'sonic_blow']) {
+      expect(computeSkillDamage({ ...accelerated, skillId }).amount).toBe(150);
+    }
+  });
+
+  it('無屬性魔法只走魔防，心靈震波平分後只取整一次', () => {
+    const modifiers = { element: 'neutral' as const, target: { def: 0, mdef: 100 } };
+    expect(computeSkillDamage({ ...hit, skillId: 'firebolt', modifiers }).amount).toBe(50);
+    expect(computeMonsterDamageToPlayer({ ...hit, shield: 0, modifiers: { ...modifiers, physicalShare: 0 } }).hpDamage).toBe(50);
+    expect(computeSkillDamage({ ...hit, rawDamage: 101, skillId: 'advanced_soul_rend', modifiers }).amount).toBe(76);
+    expect(computeSkillDamage({ ...hit, skillId: 'firebolt', modifiers: { ...modifiers, ignoreMdef: 1 } }).amount).toBe(100);
+  });
+
+  it('中毒與流血逐層到期，續玩保留各層進度及來源', () => {
+    const monster = createRuntimeMonster({ id: 1, defId: 'poring', x: 0, y: 0, elapsedSec: 0,
+      difficulty: DEFAULT_DIFFICULTY, stageTier: 1, elite: false, gemExpMult: 1 })!;
+    const statuses = monster.statuses;
+    const apply = (skillId: string) => applyHitStatuses({ ...hit, skillId, statuses,
+      hitDamage: 120, crit: false, hitFlags: { poison: 0.5, bleed: 0.3 } });
+    const advance = (dtMs: number) => tickMonsterStatuses({ ...hit, statuses, dtMs });
+    apply('first');
+    advance(1250);
+    apply('second');
+    const saved = { v: 1, ...capturePyramidMonster(monster) };
+    const original = advance(1750);
+    expect(statuses.bleedLayers?.map(layer => layer.source)).toEqual(['second']);
+    expect(statuses.poisonStacks).toBe(2);
+    restorePyramidMonster(monster, saved);
+    expect(advance(1750)).toEqual(original);
+    advance(1000);
+    expect(statuses.poisonLayers?.map(layer => layer.source)).toEqual(['second']);
+    advance(1250);
+    expect(statuses).toMatchObject({ poisonStacks: 0, bleedDps: 0, poisonDps: 0 });
+  });
+
+  it('灼燒只保留強層且引爆只能消耗一次', () => {
+    const statuses = createEmptyMonsterStatuses();
+    applyBurn(statuses, 'first', 10, 2000);
+    applyBurn(statuses, 'weak', 5, 6000);
+    expect(statuses).toMatchObject({ burnSrc: 'first', burnMs: 2000 });
+    applyBurn(statuses, 'strong', 20, 3000);
+    expect(tickMonsterStatuses({ ...hit, statuses, dtMs: 750 })[0]?.amount).toBe(10);
+    expect(detonateBurn(statuses)).toBe(50);
+    expect(detonateBurn(statuses)).toBe(0);
   });
 });

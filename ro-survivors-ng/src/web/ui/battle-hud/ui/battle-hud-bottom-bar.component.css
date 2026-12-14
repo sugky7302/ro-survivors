@@ -21,8 +21,9 @@
 }
 
 .skill-slot {
-  width: 46px;
-  height: 46px;
+  --slot-size: min(46px, calc((100vw - 16px) / var(--skill-count, 5) - 6px));
+  width: var(--slot-size);
+  height: var(--slot-size);
   flex: none;
   overflow: hidden;
   display: flex;
@@ -215,4 +216,28 @@
   border-color: var(--quality-border);
   background: var(--quality-bg);
   box-shadow: inset 0 0 8px var(--quality-glow);
+}
+
+.skill-slot.fast {
+  box-shadow: inset 0 0 0 2px #8fd0ff, 0 0 6px #8fd0ffb3;
+}
+
+.skill-slot.fast::after {
+  content: '';
+  position: absolute;
+  inset: auto 10% 2px;
+  height: 3px;
+  border-radius: 3px;
+  background: #8fd0ff;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skillbar:has(.fast) { animation: skill-energy 1.6s ease-in-out infinite; }
+  .skill-slot.fast::after { opacity: var(--skill-energy); transition: opacity .6s ease; }
+}
+
+@keyframes skill-energy {
+  0%, 100% { --skill-energy: .65; }
+  50% { --skill-energy: 1; }
 }

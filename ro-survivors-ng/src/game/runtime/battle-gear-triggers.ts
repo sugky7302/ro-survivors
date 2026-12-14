@@ -9,7 +9,7 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 只用本局亂數、穿戴效果及技能排程，不修改玩家所學技能。 */
 type TriggerHost = Pick<BattleSimulationContext,
-  'gearTriggers' | 'gearEffectState' | 'rng' | 'hp' | 'getBuffSnapshot' | 'buildSkillHost' | 'skillAtomsRules'>;
+  'skills' | 'gearTriggers' | 'gearEffectState' | 'rng' | 'hp' | 'getBuffSnapshot' | 'buildSkillHost' | 'skillAtomsRules'>;
 
 /** 對事件發生位置施放固定等級技能。延遲波次保留禁止再觸發的標記，續玩後也只連鎖一層。 */
 export function triggerAt(
@@ -22,9 +22,12 @@ export function triggerAt(
     if (program?.root.type !== 'AreaPulse') return;
     const host = battle.buildSkillHost(battle.getBuffSnapshot());
     if (!host.skillAtoms) return;
-    const { spec, damage, hits, spread, radius, hit } = triggerSkillValues(trigger);
+    // 套卡只在實際發動時讀取當前等級，普攻與卡片自身均不列入主動技能。
+    const level = trigger.inheritLevel ? battle.skills.reduce((max, slot) =>
+      slot.isBasic ? max : Math.max(max, slot.level), 1) : trigger.level;
+    const { spec, damage, hits, spread, radius, hit } = triggerSkillValues({ ...trigger, level });
     const slot = createRuntimeSkillSlot(spec.id, false);
-    slot.level = trigger.level;
+    slot.level = level;
     const mods = computeEffectiveSkillMod(slot, spec, host.stats, host.derived, host.easyMode);
     const areaFactor = host.stats.areaMult * mods.areaFactor;
     scheduleAreaPulses(program.root, {

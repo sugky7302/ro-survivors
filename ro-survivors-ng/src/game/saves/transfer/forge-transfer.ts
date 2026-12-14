@@ -32,11 +32,13 @@ export function projectForgeArchive(
   save: SaveV1, allowPending: boolean = false,
 ): { readonly save: SaveV1; readonly differences: readonly ForgeV1Difference[] } {
   const data = { ...save.data };
+  delete data['ro-survivors.presets.v1'];
   const account = data[ACCOUNT_STASH_STORAGE_KEY];
   const characters = data[SAVE_CHARACTERS_KEY];
   const stock = isAccountStashV1(account) ? account
     : account === undefined && isCharacterRosterV1(characters) ? migrateLegacyStash(characters) : {};
   const {
+    expeditionVersion: _version, baseStones: _stones, affixShards: _shards, imprints: _imprints,
     runeFragments: _fragments, runes: _runes, runeCatalog: _catalog, runeRewardedRuns: _rewarded,
     legacyZenyNotice: _notice, forgeDust: _dust, forgeDustWeek: _dustWeek, ...legacyStock
   } = stock;
@@ -46,11 +48,11 @@ export function projectForgeArchive(
   const changed = new Set<string>();
   /** 將單機版精煉與詞綴欄位投影至原作可表示的存檔。 */
   const project = (gear: GearInstance) => {
-    if (gear.forge === undefined && !gear.qualityUpgrade) {
+    if (gear.forge === undefined && !gear.qualityUpgrade && !gear.baseProgress) {
       const affixes = gear.affixes?.filter((affix) => !isSaveRecord(affix) || affix['stat'] !== SKILL_LEVEL_AFFIX);
-      const { refinement, ...legacy } = gear;
+      const { refinement, baseProgress, mvpOrigin, runes, ...legacy } = gear;
       const omittedSkillLevel = affixes?.length !== gear.affixes?.length;
-      if (!refinement && !omittedSkillLevel) return gear;
+      if (!baseProgress && !mvpOrigin && !runes && !refinement && !omittedSkillLevel) return gear;
       const refine = refinement ? Math.min(gear.refine ?? 0, MAX_REFINE_LEVEL) : gear.refine;
       if (!changed.has(gear.uid)) {
         changed.add(gear.uid);
@@ -82,7 +84,7 @@ export function projectForgeArchive(
   };
   const inventory = stock.inventory?.map(project);
   if (isCharacterRosterV1(characters)) {
-    data[SAVE_CHARACTERS_KEY] = characters.map(({ forgeStageEligibility: _eligibility, runeWordChoice: _word, ...character }) => ({
+    data[SAVE_CHARACTERS_KEY] = characters.map(({ expedition: _expedition, forgeStageEligibility: _eligibility, runeWordChoice: _word, ...character }) => ({
       ...character,
       ...(character.inventory ? { inventory: character.inventory.map((gear) => isGearInstance(gear) ? project(gear) : gear) } : {}),
     }));
@@ -103,7 +105,7 @@ export function projectForgeArchive(
       runLoot: run['runLoot'].map((entry) => isGearInstance(entry) ? project(entry) : entry),
     }) };
   }
-  if (differences.length || _fragments !== undefined || _runes !== undefined || _catalog !== undefined || _rewarded !== undefined || _notice !== undefined || _dust !== undefined || _dustWeek !== undefined) {
+  if (_version || _stones || _shards || _imprints || differences.length || _fragments !== undefined || _runes !== undefined || _catalog !== undefined || _rewarded !== undefined || _notice !== undefined || _dust !== undefined || _dustWeek !== undefined) {
     data[ACCOUNT_STASH_STORAGE_KEY] = { ...legacyStock, ...(inventory ? { inventory } : {}), cards, jewels };
   }
   return { save: { ...save, data }, differences };

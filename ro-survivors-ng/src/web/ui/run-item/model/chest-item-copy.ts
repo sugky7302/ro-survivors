@@ -1,5 +1,5 @@
 import {
-  chestItemsByGroup, sumRunItemPoints, EXPANDED_RUN_ITEM_LIST, type ChestItemEffect,
+  ELIXIR_DESCRIPTIONS, chestItemsByGroup, sumRunItemPoints, EXPANDED_RUN_ITEM_LIST, type ChestItemEffect,
   type NumericChestItemEffect,
 } from '@game/items';
 import { formatRunItemEffectText, formatRunItemEffectValue } from './run-item-effect';
@@ -14,10 +14,9 @@ const categories = {
   elixir: 'battle.ui.elixir',
   blessing: 'battle.ui.blessing',
   dish: 'battle.ui.dish',
-  deity: 'battle.ui.artifact',
 } as const;
 
-/** 原作五類寶箱道具的槽位。 */
+/** 四類寶箱道具的槽位。 */
 type Category = keyof typeof categories;
 
 /** 組合說明所需的效果樣板及比例。 */
@@ -32,13 +31,14 @@ const items = new Map<string, ChestCopyEntry>([
   ...(Object.keys(categories) as Category[]).flatMap((category) =>
     chestItemsByGroup(category).map((item) => [item.id, item] as const),
   ),
+  ...ELIXIR_DESCRIPTIONS.map(item => [item.id, item] as const),
   ...EXPANDED_RUN_ITEM_LIST.map((item) => [item.id, { ...item, effects: item.displayEffects }] as const),
 ]);
 
 /** 原作 Li 優先使用 potion、elixir 和 blessing 的專用 runitems 素材（擴充 E4 道具一律走 items/<id>.png）。 */
 export function chestItemIcon(itemId: string | null | undefined, fallback = ''): string {
   const item = itemId ? items.get(itemId) : undefined;
-  if (!item?.expanded && (item?.slot === 'potion' || item?.slot === 'elixir' || item?.slot === 'blessing')) {
+  if (!itemId?.startsWith('elixir_') && !item?.expanded && (item?.slot === 'potion' || item?.slot === 'elixir' || item?.slot === 'blessing')) {
     return resolveRunItemIconUrl(item.id);
   }
   return fallback;
@@ -72,7 +72,7 @@ export function chestCardCopy(
       }
       const sign = effect.min < 0 ? -1 : 1;
       const next = sumRunItemPoints(rolls, effect.scale) * sign;
-      const total = value === undefined || item.slot === 'deity' ? undefined : runTotalForEffect?.(effect.kind);
+      const total = value === undefined ? undefined : runTotalForEffect?.(effect.kind);
       const runTotal = total === undefined ? undefined : Math.sign(total) * Math.round(Math.abs(total));
       const current = value !== undefined && previous.length ? sumRunItemPoints(previous, effect.scale) * sign : undefined;
       const added = value === undefined ? next : sumRunItemPoints([value], effect.scale) * sign;

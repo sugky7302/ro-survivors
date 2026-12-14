@@ -31,3 +31,10 @@ describe('picker-view 資料規則', () => {
     expect(pickerProgressLevel(3, 2)).toBe(2);
   });
 });
+
+it.each([1, 2, 3])('選卡介面保留職階 %i，普攻不列入已學招數', jobRank => {
+  const slots = buildPickerSkillSlots([{ id: 'atk_sword', isBasic: true, level: 1 }], jobRank,
+    slot => ({ nameKey: slot.id, icon: slot.id }));
+  expect(slots.jobRank).toBe(jobRank);
+  expect(slots.learned).toEqual([]);
+});

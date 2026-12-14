@@ -9,32 +9,16 @@ import type { StoryController } from '../../story/story-runtime';
 
 /** 依新局、續玩或重播選用規則。缺省的舊旗標保持舊行為。 */
 export function arenaVersionRules(replay?: LocalTowerReplay, snapshot?: RunSnapshotV1) {
-  // 新局預設使用原作 mixPool（整關怪物聯集）；舊續玩與舊重播沒有旗標時沿用逐波怪物池。
-  const stageMixPoolRules = replay
-    ? replay.stageMixPoolRules === 1
-    : snapshot ? snapshot.stageMixPoolRules === 1 : true;
-  // 1.4 原作遭遇（獸人村、迷宮）；舊續玩與舊重播沒有旗標時沿用既有波次。
-  const nativeEncounterRules = replay
-    ? replay.nativeEncounterRules === 1
-    : snapshot ? snapshot.nativeEncounterRules === 1 : true;
-  // 新局套用原作怪物縮放；舊續玩與舊重播缺少旗標時沿用滿值傷害。
-  const monsterScalingRules = replay
-    ? replay.monsterScalingRules === 1
-    : snapshot ? snapshot.monsterScalingRules === 1 : true;
-  const stageRampRules = replay
-    ? replay.stageRampRules === 1
-    : snapshot ? snapshot.stageRampRules === 1 : true;
-  // 新局：投射物目標數＝同時瞄準的不同敵人數；舊續玩與舊重播維持單一瞄準方向。
-  const projectileTargetsRules = replay
-    ? replay.projectileTargetsRules === 1
-    : snapshot ? snapshot.projectileTargetsRules === 1 : true;
-  const multiTargetRules = replay
-    ? replay.multiTargetRules === 1
-    : snapshot ? snapshot.multiTargetRules === 1 : true;
-  const skillAtomsRules = replay
-    ? replay.skillAtomsRules ?? false
-    : snapshot ? snapshot.skillAtomsRules ?? false : true;
-  return { stageMixPoolRules, nativeEncounterRules, monsterScalingRules, stageRampRules, projectileTargetsRules, multiTargetRules, skillAtomsRules };
+  const source = replay ?? snapshot;
+  return {
+    stageMixPoolRules: !source || source.stageMixPoolRules === 1,
+    nativeEncounterRules: !source || source.nativeEncounterRules === 1,
+    monsterScalingRules: !source || source.monsterScalingRules === 1,
+    stageRampRules: !source || source.stageRampRules === 1,
+    projectileTargetsRules: !source || source.projectileTargetsRules === 1,
+    multiTargetRules: !source || source.multiTargetRules === 1,
+    skillAtomsRules: source ? source.skillAtomsRules ?? false : true,
+  };
 }
 
 /** 宿主在地形就緒後提供座標查詢、局別規則及重播來源。 */
@@ -107,13 +91,15 @@ export function expeditionConfigs(
     expandedContent,
     seed,
   };
+  const route = stageId !== 'endless' && !story && !replay && !config.training && !config.isStory
+    ? { phasedSkills: true, ...(stageId === 'prontera' && { firstExpedition: true }) } : {};
   const base = {
-    ...baseInit, ...rules,
+    ...baseInit, ...rules, ...route,
     ...(debugEvents && { debugEvents: true }),
   };
   // 首播與倒轉必須使用相同的錄製版本。舊錄製缺少的怪物規則不可套用新局預設值。
   const initial: BattleInitConfig = replay ? base : {
-    ...baseInit, stageRampRules, projectileTargetsRules, multiTargetRules, skillAtomsRules,
+    ...baseInit, ...route, stageRampRules, projectileTargetsRules, multiTargetRules, skillAtomsRules,
     ...(debugEvents && { debugEvents: true }),
   };
   return { base, initial };

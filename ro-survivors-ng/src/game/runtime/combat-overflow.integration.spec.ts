@@ -98,7 +98,7 @@ describe('實際技能結算的溢出規則', () => {
     const actual = events.filter((event) => event.type === 'damage');
     expect(actual.filter(({ skillId }) => skillId === slot.id)).toHaveLength(4);
     expect(actual.filter(({ skillId }) => skillId === 'hindsight')).toHaveLength(2);
-    expect(actual.every(({ critTier }) => critTier === 2)).toBe(true);
+    expect(actual.every(({ critTier }) => critTier === 1)).toBe(true);
     expect(slot.echoes).toEqual([]);
   });
 

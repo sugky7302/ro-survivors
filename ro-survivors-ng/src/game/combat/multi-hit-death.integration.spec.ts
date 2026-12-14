@@ -39,6 +39,9 @@ function runCast(skill: string, { legacy = false, initialHp = 100_000, alternate
   }
   expect(sim.applyCheat({ kind: 'skill', id: skill, level: skill === 'double_strafe' ? 1 : 3 })).toBeNull();
   sim['skills'] = sim['skills'].filter((slot) => slot.id === skill);
+  // 箭術明示額外兩段，測試出手途中轉移目標，不依賴技能等級。
+  const bolt = sim['skills'][0]!;
+  if (skill !== 'double_strafe') bolt.mods = { ...bolt.mods, effect: 2 };
   const target = sim.spawnTestMonster({
     defId: 'poring', x: ORIGIN + 105, y: ORIGIN, hp: initialHp, statuses: { stunMs: 60_000 },
   })!;

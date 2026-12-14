@@ -245,6 +245,17 @@ export function evaluateMonsterFuse(params: {
   };
 }
 
+/** 普通怪物不需計數。破土同種存活數達上限時立即停止掃描。 */
+export function canSpawnMonster(defId: string, monsters: readonly { defId: string; dead: boolean }[]): boolean {
+  const spec = MONSTER_SPROUT_SPECS[defId];
+  if (!spec) return true;
+  let alive = 0;
+  for (const monster of monsters) {
+    if (!monster.dead && monster.defId === defId && ++alive >= spec.cap) return false;
+  }
+  return true;
+}
+
 /** 判斷破土怪物是否仍未達同種數量上限（對齊 main `Co.spawnEnemy` `sprout.cap` @595648） */
 export function canMonsterSprout(defId: string, aliveSameKindCount: number): boolean {
   const spec = MONSTER_SPROUT_SPECS[defId];

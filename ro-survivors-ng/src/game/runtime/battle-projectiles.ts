@@ -1,3 +1,4 @@
+import { ProjectileGrid, useProjectileGrid } from './projectile-grid';
 import { MonsterTier } from '../monsters/monster.constants';
 import { PLAYER_COLLISION_RADIUS } from '../combat/battle-constants';
 import { skillCastVolume, skillHitVolume } from '../skills/battle-skill-audio';
@@ -10,11 +11,18 @@ type BattleProjectiles = Pick<BattleSimulationContext,
   | 'buildSkillHost' | 'canTargetMonster' | 'damageMonsterWithPipeline' | 'dead' | 'elapsedMs'
   | 'emitShake' | 'emitShieldEnd' | 'events' | 'getBuffSnapshot' | 'hurtPlayer' | 'monsters'
   | 'playerX' | 'playerY' | 'projectiles' | 'stats' | 'updateProjectileCarry'
-  | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'nextEntityId'
+  | 'skills' | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'nextEntityId'
 >;
 
 /** 玩家投射物在發射後下一個模擬步才開始移動及碰撞。 */
-export function updateProjectiles(this: BattleProjectiles, dtSec: number, dtMs: number, firstNewProjectileId: number): void {
+export function updateProjectiles(
+  this: BattleProjectiles, dtSec: number, dtMs: number, firstNewProjectileId: number,
+  strategy: 'auto' | 'scan' | 'grid' = 'auto',
+): void {
+  if (!this.projectiles.length) return;
+  // 擊退只寫入速度，下一步才會移動。拖曳則在本步直接改座標。
+  let grid = strategy === 'grid' || (strategy === 'auto' && useProjectileGrid(this.monsters, this.projectiles, firstNewProjectileId))
+    ? new ProjectileGrid(this.monsters) : undefined;
   for (let i = this.projectiles.length - 1; i >= 0; i--) {
     const p = this.projectiles[i]!;
     if (p.owner !== 'monster' && p.id >= firstNewProjectileId) continue;
@@ -53,7 +61,9 @@ export function updateProjectiles(this: BattleProjectiles, dtSec: number, dtMs: 
     const moveX = p.x - oldX;
     const moveY = p.y - oldY;
     const moveSq = moveX ** 2 + moveY ** 2;
-    for (const m of this.monsters) {
+    let candidates = grid?.query(p, oldX, oldY) ?? this.monsters;
+    for (let j = 0; j < candidates.length; j++) {
+      const m = candidates[j]!;
       if (m.dead) continue;
       const reach = p.radius + m.radius;
       const relative = p.carry && moveSq > 0
@@ -83,10 +93,19 @@ export function updateProjectiles(this: BattleProjectiles, dtSec: number, dtMs: 
         fromX: p.x,
         fromY: p.y,
       });
+      if (grid && grid.size !== this.monsters.length) {
+        // 連鎖追加的怪物也要接受同一枚穿透彈的判定。
+        grid = undefined;
+        j = this.monsters.indexOf(m);
+        candidates = this.monsters;
+      }
       // 新版以已命中的 ID 辨認首擊。子彈繼承分裂來源，續玩後仍排除原目標。
       const rules = this.gearEffectRules || 1;
       if (!p.skyrendSplit && (rules === 1 || p.hitIds.size === 1)) {
-        const split = skyrendSplit(this.gearEffectState, this.gearEffectIds, false, rules);
+        const cardSplit = p.hitIds.size === 1 && this.skills.find(slot => slot.id === p.skillId &&
+          slot.isBasic === p.isBasic)?.splitOnHit;
+        const split = cardSplit ? { count: 2, angleRad: 25 * Math.PI / 180, damageFactor: 0.3 }
+          : skyrendSplit(this.gearEffectState, this.gearEffectIds, false, rules);
         if (split) {
           const baseAngle = Math.atan2(p.vy, p.vx);
           for (let i = 0; i < split.count; i++) {
@@ -101,9 +120,9 @@ export function updateProjectiles(this: BattleProjectiles, dtSec: number, dtMs: 
               vy: Math.sin(angle) * speed,
               rawDamage: p.rawDamage * split.damageFactor,
               pierceLeft: 0,
-              hitIds: new Set<number>(rules === 2 ? [m.id] : []),
+              hitIds: new Set<number>(cardSplit || rules === 2 ? [m.id] : []),
               carry: undefined,
-              ...(rules === 1 && { skyrendSplit: true }),
+              ...((cardSplit || rules === 1) && { skyrendSplit: true }),
             });
           }
         }
@@ -121,7 +140,10 @@ export function updateProjectiles(this: BattleProjectiles, dtSec: number, dtMs: 
       p.pierceLeft -= 1;
     }
     const expired = consumed || p.ttlMs <= 0;
-    if (p.carry) this.updateProjectileCarry(p, p.carry, expired);
+    if (p.carry) {
+      this.updateProjectileCarry(p, p.carry, expired);
+      grid = undefined;
+    }
     if (expired) {
       if (p.shakeOnShieldEnd) this.emitShieldEnd(p);
       this.projectiles.splice(i, 1);

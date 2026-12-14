@@ -88,8 +88,11 @@ export interface RuntimeSkillSlot {
   level: number;
   cooldownMs: number;
   maxCooldownMs: number;
+  retrying?: boolean;
   castingMs: number;
   castingTotalMs: number;
+  /** 三段時間分開保存，公開冷卻僅用來顯示剩餘間隔。 */
+  phases?: ExpeditionClock;
   groundCast?: SkillGroundCast | null;
   echoGroundCast?: SkillGroundCast;
   echoDelayMs: number;
@@ -99,6 +102,8 @@ export interface RuntimeSkillSlot {
   echoAimY: number;
   mods: SkillModDelta;
   history: SkillUpgradeEntry[];
+  /** 由局內卡片歷程還原，避免每次命中都掃描升級紀錄。 */
+  splitOnHit?: boolean;
   casts: number;
 }
 
@@ -123,6 +128,7 @@ export interface SkillExecutionHost {
   readonly secondJobSkillRules?: boolean;
   /** 缺少或為 false 時沿用既有冷卻和回音流程。 */
   readonly overflowRules?: boolean;
+  readonly expeditionAgi?: number;
   /** 缺少或為 false 時不執行神祇的戰鬥效果（連鎖閃電、靈魂充能）。 */
   readonly deityCombatRules?: boolean;
   /** 缺少或為 false 時，dmgBase 0 的技能沿用舊版 14 點基礎傷害。 */
@@ -281,4 +287,13 @@ export interface Vending extends SkillPoint {
   readonly hitFlags: SkillHitFlags;
   readonly marked: boolean;
   readonly doubleChance: number;
+}
+
+/** 出征存檔內的可變剩餘時間。未學習的欄位不建立計時器。 */
+export interface ExpeditionClock {
+  id: string;
+  castMs: number;
+  actionMs: number;
+  cooldownMs: number;
+  retryMs?: number;
 }

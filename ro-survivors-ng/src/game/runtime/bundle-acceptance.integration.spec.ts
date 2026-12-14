@@ -415,18 +415,26 @@ describe('E12 擊殺連擊與計分', () => {
       sim.choosePickerOption(0);
     }
     expect(sim.getState().phase).toBe('running');
+    // 塔的舊預選不再直接授予技能。此測試只驗證學會範圍技後的連擊。
+    expect(sim.getState().player.skills.map(skill => skill.id)).not.toContain('magnum');
+    sim.applyCheat({ kind: 'skill', id: 'magnum', level: 1 });
     sim.drainEvents();
     return sim;
   }
 
   function waitForTowerCombo(sim: BattleSimulator, target: number) {
+    // 固定塔內敵人的距離與血量，讓連擊驗收只取決於擊殺及計時順序。
+    for (let i = 0; i < target; i++) {
+      const angle = 2 * Math.PI * i / target;
+      sim.spawnTestMonster({ defId: 'poring', x: center + 50 * Math.cos(angle), y: center + 50 * Math.sin(angle), hp: 1 });
+    }
     for (let elapsed = 0; elapsed < 25_000; elapsed += 50) {
       const previous = sim.getState().endless!;
       const current = sim.step(50, idle).endless!;
       const kills = sim.drainEvents().filter((event) => event.type === 'monster_die');
       if (current.combo >= target) return { previous, current, kills };
     }
-    throw new Error('未從正式波次取得足夠連擊');
+    throw new Error('塔內未取得足夠連擊');
   }
 
   it('E12 連續擊殺使連擊遞增，3 秒到期後歸零並保留最高連擊', () => {

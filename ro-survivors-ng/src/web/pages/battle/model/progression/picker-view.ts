@@ -1,6 +1,6 @@
 import {
   type BattlePickerChoice, BattlePickerChoiceKind, type BattlePickerState, getActiveSkillSpec,
-  hasAutoChestChoice, pickerChoiceFlags, SKILL_DEITY_RULE,
+  hasAutoChestChoice, pickerChoiceFlags,
 } from '@game/stages';
 import { resolveManifestIconUrl } from '@web/adapters/assets';
 import { activeAchievementPerks } from '@game/inventory';
@@ -56,7 +56,7 @@ export function pickerView(context: BattleViewContext, p: BattlePickerState | nu
   const manifest = context.manifest;
   const translateFn: Translator = (key, args) => context.label(key, args);
   const choices = p.choices.map((choice) => {
-    const skill = choice.kind === BattlePickerChoiceKind.UpgradeSkill || choice.kind === BattlePickerChoiceKind.Deity
+    const skill = choice.kind === BattlePickerChoiceKind.UpgradeSkill
       ? player?.skills.find((s) => s.id === choice.targetId) : undefined;
     const flags = pickerChoiceFlags(choice, skill);
     const descriptionArgs = choice.kind === BattlePickerChoiceKind.RunItem
@@ -131,8 +131,6 @@ export function pickerView(context: BattleViewContext, p: BattlePickerState | nu
     ...p,
     choices,
     isTower: context.stageId === 'endless',
-    deityRankInterval: p.choices.some((choice) => choice.kind === BattlePickerChoiceKind.Deity)
-      ? SKILL_DEITY_RULE.every : undefined,
     canAutoSelectChests: p.source === 'chest' && player
       ? hasAutoChestChoice(p.choices, player.runItemSlots)
       : false,

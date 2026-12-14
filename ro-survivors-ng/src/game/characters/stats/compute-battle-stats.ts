@@ -1,5 +1,5 @@
-import { isAwakened } from '../character-growth.rules';
-import { activeAdvancement, secondarySpecialization } from '../advancement';
+import { combatRank } from '../character-growth.rules';
+import { secondarySpecialization } from '../advancement';
 import { ADVANCED_SKILLS, matchesTalentRoute } from '../../skills/advanced-skills.catalog';
 import { REGIONAL_EFFECTS } from '../../cards/regional-effects';
 import { applyStatDelta, createBaseStats, getOrCreateSkillMod, type MutableSkillMod } from './stat-accumulator';
@@ -30,38 +30,26 @@ import { activeRuneWord, collectRuneEffects } from '../../equipment/runes.rules'
 import { readForgeState } from '../../equipment/forge.rules';
 import { computeRefinedBaseStats, getGearAffixRefineMultiplier } from '../../equipment/refine.rules';
 import {
-  getEquipmentById, getSkillDamageAffixes, isTwoHandedWeapon,
+  getEquipmentById, getSkillDamageAffixes,
 } from '../../equipment/equipment.rules';
 import { getGearStatEffects } from '../../equipment/gear-effects.rules';
 import { readGearSkillLevelAffix } from '../../equipment/skill-level-affix.rules';
+import { expeditionSets } from '../../equipment/expedition-sets';
+import { baseThreshold } from '../../equipment/base-progress';
 import type { GearAffix } from '../../equipment/equipment.types';
-import {
-  JEWEL_BASIC_SKILL_PREFIX,
-  JEWEL_FIXED_STAT_TO_PLAYER_STAT,
-  JEWEL_TWO_HANDED_MULTIPLIER,
-  getJewelValue,
-  getJewelRequiredJob,
-  canSocketJewelInSlot,
-  parseJewelKey,
-  JewelColor,
-  JewelUtilityKind,
-} from '../../jewels';
 import { getJob } from '../../jobs';
 import { petBonuses, type PetCollection } from '../../pets';
 import { ACTIVE_SKILL_SPECS, getJobSkillPool, PASSIVE_SKILL_SPECS, type SkillHitFlags } from '../../skills';
-import { TALENT_CATALOG, getJobLineage, isSecondJobTalent, type TalentStartSkill } from '../../talents';
+import { RUNE_TALENTS, TALENT_CATALOG, getJobLineage, isSecondJobTalent, type TalentStartSkill } from '../../talents';
 
 import {
   BASE_CRIT_MULT,
   BERSERK_HP_MULT,
   DIMINISH_AREA_RUN,
   DIMINISH_PASSIVE_STATS,
-  INT_POISON_MULT_PER_POINT,
   JOB_SKILL_POWER_SCALE,
   MAX_CHEST_DISCOUNT,
   MAX_DAMAGE_REDUCTION,
-  RUN_LEVEL_DAMAGE_PER_LEVEL,
-  RUN_LEVEL_HP_PER_LEVEL,
   diminishCurve,
   diminishRunStat,
   powerCurve,
@@ -121,6 +109,8 @@ export interface BattleLoadoutSummary {
   readonly shieldItemId?: number;
   readonly hasShield: boolean;
   readonly basicSkillId: string;
+  /** 已穿戴符文明示對應的技能，僅影響合法池內的新技能權重。 */
+  readonly runeSkillIds?: readonly string[];
   readonly learnedSkills: readonly string[];
   readonly startSkills: readonly TalentStartSkill[];
   readonly perks: Readonly<Record<PerkId, number>>;
@@ -229,27 +219,16 @@ function resolvePerks(
 
 /**
  * 計算角色完整戰鬥屬性、內部威力倍率與戰前配置摘要。
- * 執行順序完全對齊原作 `Co.recomputeStats` / `yg` / `CJ` / `MJ` / `AJ`：
- * 1. 職業基礎 (`bJ`) + 角色六維素質 + 天賦 + 裝備/精煉/詞綴/卡片/寶石 + 寵物
- * 2. 鎖定局前 `areaBase / reachBase / speedBase` (`CJ`)
- * 3. 套用局內道具 (`runItems`) 與局內被動技能 (`passives`, 含 `_w` 遞減曲線)
- * 4. 套用敏捷／靈巧臨時增益 (`agiDexBuff`)
- * 5. `MJ` 終算（`P0` 軟上限、`xr` 威力曲線、六維衍生屬性、狂暴血量倍率）
- * 6. 局內等級加成 (`1 + 0.03*(lv-1)` 傷害、`1 + 0.005*(lv-1)` HP)
- * 7. 上下限夾限（DR≤60%、Flee≤50%、寶箱折扣≤60%）與 `AJ` 局內範圍／射程／移速遞減
+ * 先合計職業、裝備與局內效果，再按基本等級換算六素質。局內升級只透過選卡影響面板。
  */
 export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStats {
   const { character, stash } = input;
   const activeJobId = character.promotion ?? character.job;
   const activeJobDef = getJob(activeJobId) ?? getJob(character.job);
   const baseJobDef = getJob(character.job) ?? activeJobDef;
-  const awakened = isAwakened(character);
-  const jobRank: 1 | 2 = awakened || activeJobDef?.rank === 2 ? 2 : 1;
+  const jobRank = combatRank(character);
 
   const stats = createBaseStats(baseJobDef, input.overflowRules ? OVERFLOW_CRIT_BASE : BASE_CRIT_MULT);
-  if (awakened) stats.maxHp *= 2.5;
-  const advanced = activeAdvancement(character);
-  const baseHp = stats.maxHp;
   const secondary = secondarySpecialization(character);
   const skillMods: Record<string, MutableSkillMod> = {};
   const ext: Record<string, number> = {};
@@ -286,7 +265,10 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
   const hasShield = Boolean(shieldDef && shieldDef.slot === GearSlotKind.Shield);
   const basicSkillId = resolveBasicSkillId(weaponType);
 
-  // 3. 裝備基礎值、精煉、靜態詞條、稀有隱性、詞綴、卡片、寶石
+  // 3. 裝備基礎值、精煉、靜態詞條、稀有隱性、詞綴、卡片
+  let powerMultiplier = 1;
+  let defenseBonus = 0;
+  let flatAspd = 0;
   const jobLineage = getJobLineage(activeJobId);
   const useForgeSkillRules = input.forgeSkillRules !== false && equipped.some(({ instance }) => readForgeState(instance));
   const forgeSkillAffixes: ForgeSkillEffect[] = [];
@@ -301,16 +283,25 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
     stats.atk += base.atk;
     stats.matk += base.matk;
     stats.def += base.def;
+    const threshold = baseThreshold(instance.baseProgress, instance.refine);
+    if (instance.baseProgress?.branch === 'defense') defenseBonus += threshold;
+    if (instance.baseProgress?.branch === 'power') powerMultiplier *= 1 + threshold;
+    if (instance.baseProgress?.branch === 'speed') flatAspd += threshold;
 
-    // 3b~3d. 靜態詞條＋稀有內建詞條＋隨機詞綴，全部受精煉倍率（原作 Ri / vL）
+    // 3b~3d. 新基底的靜態詞條與隨機詞綴不受精煉放大。
     for (const eff of getGearStatEffects(instance)) {
       applyStatDelta(stats, eff.stat, eff.value);
     }
 
     const levelTarget = input.skillLevelAffixRules && readGearSkillLevelAffix(instance);
-    if (levelTarget) skillLevelSources[levelTarget] = (skillLevelSources[levelTarget] ?? 0) + 1;
+    if (levelTarget) {
+      // 同一件裝備只套用一條加級詞綴，避免同時把品質與階級當成技能等級。
+      const level = (instance.affixes as readonly GearAffix[]).find(affix =>
+        affix.stat === 'skillLevel' && affix.skill === levelTarget && (affix.value === 1 || affix.value === 2));
+      skillLevelSources[levelTarget] = (skillLevelSources[levelTarget] ?? 0) + (instance.baseProgress ? level!.value : 1);
+    }
 
-    // 3d. 技能／普攻傷害詞綴（受精煉倍率）
+    // 3d. 技能／普攻傷害詞綴依裝備版本決定倍率。
     const refineMult = getGearAffixRefineMultiplier(instance);
     const typedAffixes = (instance.affixes ?? []) as readonly GearAffix[];
     if (useForgeSkillRules && readForgeState(instance)) {
@@ -340,50 +331,23 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
       if (!card) continue;
       for (const bonus of card.bonuses) {
         for (const eff of bonus.effects) {
-          if (REGIONAL_EFFECTS.has(eff.stat)) ext[eff.stat] = (ext[eff.stat] ?? 0) + eff.value;
+          if (eff.stat === 'flatAspd') flatAspd += eff.value;
+          else if (REGIONAL_EFFECTS.has(eff.stat)) ext[eff.stat] = (ext[eff.stat] ?? 0) + eff.value;
           else applyStatDelta(stats, eff.stat, eff.value);
         }
       }
     }
 
-    // 3f. 鑲嵌寶石（雙手武器乘 2 倍；色碼 b/o/g 固定屬性、r 紅技能增傷、y 黃技能實效）
-    if (instance.jewels) {
-      const twoHandedMult = isTwoHandedWeapon(def) ? JEWEL_TWO_HANDED_MULTIPLIER : 1;
-      for (const jewelKey of instance.jewels) {
-        if (typeof jewelKey !== 'string' || !jewelKey) continue;
-        const parsed = parseJewelKey(jewelKey);
-        if (!parsed) continue;
-        if (useForgeSkillRules && instance.forge !== undefined) {
-          const requiredJob = getJewelRequiredJob(parsed);
-          if (!canSocketJewelInSlot(parsed.color, def.slot) || (requiredJob && !jobLineage.includes(requiredJob))) continue;
-        }
-        const val = getJewelValue(parsed, twoHandedMult);
-        if (parsed.color === JewelColor.Aquamarine || parsed.color === JewelColor.Topaz || parsed.color === JewelColor.Emerald) {
-          const statKey =
-            JEWEL_FIXED_STAT_TO_PLAYER_STAT[
-              parsed.what as keyof typeof JEWEL_FIXED_STAT_TO_PLAYER_STAT
-            ];
-          if (statKey) applyStatDelta(stats, statKey, val);
-        } else if (parsed.color === JewelColor.Ruby) {
-          if (parsed.what.startsWith(JEWEL_BASIC_SKILL_PREFIX)) {
-            getOrCreateSkillMod(skillMods, basicSkillId).dmg += val;
-          } else {
-            getOrCreateSkillMod(skillMods, parsed.what).dmg += val;
-          }
-        } else if (parsed.color === JewelColor.Citrine && parsed.util) {
-          const targetSkill = parsed.what.startsWith(JEWEL_BASIC_SKILL_PREFIX)
-            ? basicSkillId
-            : parsed.what;
-          const mod = getOrCreateSkillMod(skillMods, targetSkill);
-          if (parsed.util === JewelUtilityKind.Haste) mod.cd += val;
-          else if (parsed.util === JewelUtilityKind.Area) mod.area += val;
-          else if (parsed.util === JewelUtilityKind.Reach) mod.reach += val;
-          else if (parsed.util === JewelUtilityKind.Pierce) mod.pierce += val;
-        }
-      }
-    }
   }
 
+  const sets = expeditionSets(equipped.map(entry => entry.instance));
+  const runeSkillIds = new Set<string>();
+  for (const { instance } of equipped) {
+    if (!instance.runes?.length) continue;
+    for (const node of RUNE_TALENTS) {
+      if (node.skill && instance.runes.includes(node.rune)) runeSkillIds.add(node.skill);
+    }
+  }
   if (useForgeSkillRules) {
     const equippedItems = equipped.map(({ instance }) => instance);
     const choice = character.runeWordChoice;
@@ -397,6 +361,7 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
     stats.armor += rune.armor;
     stats.speedMult += rune.speed;
     stats.pickupRadius *= 1 + rune.pickup;
+    for (const effect of rune.skills) if (effect.skill) runeSkillIds.add(effect.skill);
     forgeSkillAffixes.push(...rune.skills);
   }
   const gearProjectiles = useForgeSkillRules ? stats.extraProjectiles : undefined;
@@ -580,8 +545,8 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
     stats.dex *= 1 + agiDexBuff;
   }
 
-  // 10. MJ 終算（素質軟上限 P0、ATK/MATK 威力曲線 xr、六維衍生屬性）
-  const primary = derivePrimaryStats(stats, stats.atk, stats.matk, jobRank, stats, advanced ? 1.15 : 1);
+  // 10. 合計基本等級、六素質與裝備，再計算技能威力。
+  const primary = derivePrimaryStats(stats, stats.atk, stats.matk, jobRank, stats, character.level);
   const { powerMelee, powerRanged, powerMagic, powerHybrid } = primary;
   stats.atk = primary.meleeAtk;
   stats.atkRanged = primary.rangedAtk;
@@ -605,17 +570,12 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
       ? 1
       : powerCurve(stats.atkRanged + stats.matk, jobRank, jobSkillScale) / powerHybrid;
 
-  const poisonIntX = 1 + INT_POISON_MULT_PER_POINT * Math.max(0, stats.intPoints - 1);
+  const poisonIntX = 1;
 
   stats.haste = primary.haste;
   stats.flee = primary.flee;
-  // 進階倍率只套用在體質修正後的基礎生命，固定生命不重複放大。
-  if (advanced) {
-    const flatHp = stats.maxHp - baseHp;
-    stats.maxHp = (Math.floor(baseHp * (1 + primary.maxHpBonus) * 1.25) + flatHp) * (1 + stats.maxHpPct);
-  } else {
-    stats.maxHp *= 1 + primary.maxHpBonus + stats.maxHpPct;
-  }
+  stats.def = primary.def * (1 + defenseBonus);
+  stats.maxHp = primary.unroundedHp * (1 + stats.maxHpPct);
   stats.regen = primary.regen;
   stats.potionMult = primary.potionMult;
   stats.critChance = primary.critChance;
@@ -625,12 +585,7 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
     stats.maxHp *= BERSERK_HP_MULT;
   }
 
-  // 11. 局內等級成長（每升 1 等 +3% damageMult、+0.5% maxHp）
-  const extraLevels = Math.max(0, input.runLevel - 1);
-  stats.damageMult *= 1 + RUN_LEVEL_DAMAGE_PER_LEVEL * extraLevels;
-  stats.maxHp *= 1 + RUN_LEVEL_HP_PER_LEVEL * extraLevels;
-
-  // 12. 整數與上下限夾限 + AJ 局內範圍／射程／移速遞減
+  // 11. 整數與上下限夾限 + AJ 局內範圍／射程／移速遞減
   stats.extraProjectiles = Math.floor(stats.extraProjectiles + 1e-6);
   stats.revives = Math.floor(stats.revives + 1e-6);
   stats.chestDiscount = Math.min(MAX_CHEST_DISCOUNT, Math.max(0, stats.chestDiscount));
@@ -655,10 +610,15 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
     matk: stats.matk,
     atkRanged: stats.atkRanged,
     def: stats.def,
+    mdef: primary.mdef,
+    perfectFlee: primary.perfectFlee,
+    luckGoldBonus: primary.goldBonus,
+    luckDiscoveryBonus: primary.discoveryBonus + sets.discovery,
     armor: stats.armor,
     maxHp: stats.maxHp,
     maxHpPct: stats.maxHpPct,
-    damageMult: stats.damageMult,
+    damageMult: stats.damageMult * powerMultiplier,
+    ...(flatAspd && { flatAspd }),
     damageReduction: stats.damageReduction,
     critChance: stats.critChance,
     critMult: stats.critMult,
@@ -685,8 +645,8 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
     lifesteal: stats.lifesteal,
     levelUpHeal: stats.levelUpHeal,
     expMult: stats.expMult,
-    zenyMult: stats.zenyMult,
-    discovery: stats.discovery,
+    zenyMult: stats.zenyMult + sets.gold,
+    discovery: stats.discovery + sets.discovery,
     potionMult: stats.potionMult,
     potionDropMult: stats.potionDropMult,
     bossUndeadMult: stats.bossUndeadMult,
@@ -770,6 +730,7 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
     hasShield,
     basicSkillId,
     learnedSkills,
+    ...(runeSkillIds.size && { runeSkillIds: [...runeSkillIds] }),
     startSkills,
     perks: resolvePerks(input.achievementProgress, input.activePerks),
     expandedAttackModifiers,

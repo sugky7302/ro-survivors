@@ -1,7 +1,7 @@
 <dialog #dialog [attr.aria-label]="'achievement.chronicle.chroniclerOfDeeds' | translate" (cancel)="close($event)">
   <ro-window class="chronicle-window" [windowTitle]="'achievement.chronicle.chroniclerOfDeeds' | translate">
     <div class="shop-top">
-      <ro-tabs [tabs]="tabs()" [(activeId)]="tab" [ariaLabel]="'achievement.chronicle.chroniclerOfDeeds' | translate" />
+      <ro-tabs [tabs]="tabs()" [activeId]="tab()" (activeIdChange)="confirmBanish.set(false); tab.set($event)" [ariaLabel]="'achievement.chronicle.chroniclerOfDeeds' | translate" />
       <span id="chr-points" class="kafra"
         >{{ 'achievement.chronicle.deedPoints' | translate }}: <b>{{ points().available }}</b> /
         {{ points().earned }}</span
@@ -12,10 +12,16 @@
         <div class="chr-list">
           @for (perk of perks; track perk.id) {
             @let currentRank = rank(perk.id);
-            <div class="chr-perk">
+            <div class="chr-perk" [attr.data-perk]="perk.id">
               <div class="chr-info">
                 <b>{{ perk.name | translate }}</b>
                 <small>{{ perk.desc | translate }}</small>
+                @if (perk.id === 'banish') {
+                  <small data-banish-status>
+                    {{ (banishAccess().unlocked ? 'achievement.chronicle.banishUnlocked' : 'achievement.chronicle.banishUnlock')
+                      | translate: { cost: banishAccess().cost } }}
+                  </small>
+                }
                 <div
                   class="chr-pips"
                   [attr.aria-label]="
@@ -37,14 +43,24 @@
                   </span>
                 </div>
               </div>
-              @if (currentRank < perk.cost.length) {
+              @if (perk.id === 'banish' && !currentRank && confirmBanish()) {
+                <div class="chr-confirm">
+                  <button roButton size="small" variant="primary" type="button" data-confirm-banish
+                    [disabled]="points().available < banishAccess().cost" (click)="unlockBanish()">
+                    {{ 'achievement.chronicle.confirmUnlock' | translate: { cost: banishAccess().cost } }}
+                  </button>
+                  <button roButton size="small" type="button" data-cancel-banish (click)="confirmBanish.set(false)">
+                    {{ 'achievement.chronicle.cancelUnlock' | translate }}
+                  </button>
+                </div>
+              } @else if (currentRank < perk.cost.length) {
                 <button
                   roButton
                   size="small"
                   [variant]="points().available >= perk.cost[currentRank] ? 'primary' : 'default'"
                   type="button"
                   [disabled]="points().available < perk.cost[currentRank]"
-                  (click)="buy(perk.id)"
+                  (click)="perk.id === 'banish' && !currentRank ? confirmBanish.set(true) : buy(perk.id, currentRank)"
                 >
                   {{ 'achievement.chronicle.upgrade' | translate }} ·
                   <span [class.ro-shortage]="points().available < perk.cost[currentRank]">{{ perk.cost[currentRank] }}</span>

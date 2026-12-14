@@ -23,8 +23,9 @@ export interface BattlePlayerStatusState {
   readonly stacks: number;
 }
 
-/** 原作局內道具 6 個固定槽位 ID（`soul_linker` `uk` / `main` `Hi`）。 */
+/** 新局使用六個自由格，舊格式另保留分類鍵供讀檔。 */
 export const BattleRunItemSlotId = {
+  Bag1: 'bag1', Bag2: 'bag2', Bag3: 'bag3', Bag4: 'bag4', Bag5: 'bag5', Bag6: 'bag6',
   Potion: 'potion',
   Elixir: 'elixir',
   Blessing: 'blessing',
@@ -47,7 +48,7 @@ export interface BattlePlayerState {
   readonly characterId: string;
   readonly name: string;
   readonly jobId: JobId;
-  readonly jobRank?: 1 | 2;
+  readonly jobRank?: 1 | 2 | 3;
   readonly promotionId?: JobId;
   readonly look: CharacterLook;
   readonly wornCosmetics: WornCosmetics;
@@ -91,11 +92,11 @@ export interface BattlePlayerState {
   >;
   /** 原作槽位鍵局內道具表（每格最多 1 項，對齊 `kp.slots`）。 */
   readonly runItemSlots: Readonly<Partial<Record<BattleRunItemSlotId, BattleRunItemSlotEntry>>>;
-  /** 是否已達 Lv 20 且可選擇技能 Deity（對齊 `Co.needsSkillDeity()`）。 */
+  /** 相容舊版 HUD，永遠沒有待選神祇。 */
   readonly needsSkillDeity: boolean;
-  /** 目前已選擇的技能 Deity 目標技能 ID（未選擇時為 undefined）。 */
+  /** 舊介面保留欄位，新場次與續玩均省略。 */
   readonly skillDeityId?: string;
-  /** 目前技能 Deity 階級（Lv 20 起為 1，之後每 +10 級升 1 階，未選擇為 0）。 */
+  /** 相容舊版 HUD，技能神祇階級固定為零。 */
   readonly skillDeityRank: number;
   readonly buffs: readonly BattleBuffState[];
   /** 擴充模式：玩家進行中的異常狀態（非擴充模式或無狀態時省略，保持黃金結構相容）。 */

@@ -1,3 +1,4 @@
+import { expeditionTiming, weaponTiming } from '@game';
 import { formatLocale, type Locale, type TranslationArgs, type Translator } from '@web/adapters/locale';
 import {
   ACTIVE_SKILL_SPECS, skillTooltipStatsRows, type SkillTag, type SkillType, type SkillTooltipStat,
@@ -73,8 +74,32 @@ export function formatSkillTooltipStats(
 
 /** 讀取靜態技能說明使用的基礎數值。 */
 export function baseSkillTooltipRows(
-  id: string, locale: Locale, translate: Translator, rank = 1,
+  id: string, locale: Locale, translate: Translator,
 ): SkillTooltipRow[] {
   const spec = ACTIVE_SKILL_SPECS[id];
-  return spec ? formatSkillTooltipStats(skillTooltipStatsRows(spec, { rank }), locale, translate) : [];
+  return spec ? formatSkillTooltipStats(skillTooltipStatsRows(spec), locale, translate) : [];
+}
+
+/** 共用出征規則的時間預覽。武器攻速及溢出只出現在普攻明細。 */
+export function timingRows(
+  id: string, basic: boolean, stats: { agi: number; dex: number; int: number; castHaste: number; flatAspd?: number },
+): SkillTooltipRow[] {
+  if (!ACTIVE_SKILL_SPECS[id]) return [];
+  /** 顯示到毫秒，避免將極短的有效詠唱誤報為零。 */
+  const seconds = (ms: number) => Number((ms / 1000).toFixed(3)) + ' s';
+  if (basic) {
+    const attack = weaponTiming({ agi: stats.agi, flat: stats.flatAspd });
+    return [
+      { label: 'skill.timing.attack', value: seconds(attack.intervalMs) + ' · ' + (1000 / attack.intervalMs).toFixed(2) + '/s' },
+      { label: 'skill.timing.speed', value: attack.aspd.toFixed(2) + ' / 193' },
+      { label: 'skill.timing.bonus', value: '+' + Number((attack.bonus * 100).toFixed(2)) + '%' },
+    ];
+  }
+  const phases = expeditionTiming(id, { dex: stats.dex, int: stats.int, castReduction: stats.castHaste });
+  return [
+    { label: 'skill.timing.interval', value: seconds(phases.intervalMs) + ' · ' + (1000 / phases.intervalMs).toFixed(2) + '/s' },
+    { label: 'skill.timing.cast', value: seconds(phases.castMs) },
+    { label: 'skill.timing.action', value: seconds(phases.actionMs) },
+    { label: 'skill.timing.cooldown', value: seconds(phases.cooldownMs) },
+  ];
 }

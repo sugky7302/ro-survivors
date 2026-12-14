@@ -144,7 +144,7 @@
               (focus)="focusMonster($event, boss.id)" (blur)="blurMonster()" (click)="pinMonster($event, boss.id)">
               <ro-sprite-preview class="stg-boss-face" [sprite]="monsterSprite(boss.id)" [width]="62" [height]="62" />
               <span><b>{{ monsterName(boss.id) }}</b>
-                <small>{{ bossType(boss.mvp) }}@if (boss.t != null && current().entry.stageId !== 'glast_rescue') { · {{ spawnTime(boss.t) }} }</small>
+                <small>{{ !boss.mvp && current().entry.stageId === 'prontera' ? ('stage.selector.possibleMini' | translate) : bossType(boss.mvp) }}@if (boss.t != null && current().entry.stageId !== 'glast_rescue') { · {{ spawnTime(boss.t) }} }</small>
               </span>
             </button>
           }

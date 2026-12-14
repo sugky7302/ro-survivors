@@ -19,6 +19,8 @@ export interface SkillTargetRef extends SkillPoint {
 /** 把發動時的倍率與額外回音標記帶到實際命中。 */
 export interface SkillHitContext {
   readonly attackMultiplier?: number;
+  /** 盜賊系普攻的連擊副本。區別自然普攻與卡片分裂。 */
+  readonly doubleAttack?: true;
   readonly extraEcho?: true;
   /** 增發命中可傷害怪物，但不增加裝備觸發次數。 */
   readonly suppressEquipmentProcs?: true;

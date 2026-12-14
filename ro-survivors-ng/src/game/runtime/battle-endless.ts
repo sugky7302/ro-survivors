@@ -190,7 +190,7 @@ export function completeEndlessFloor(this: BattleEndless, endless: MutableEndles
     : this.rollCurrentLevelChoices();
   if (choices.length > 0) {
     this.pendingPicker = createPickerState({
-      source: 'deity',
+      source: 'level',
       level: res.nextFloor,
       choices,
       rerollsLeft: this.perksLeft.reroll,

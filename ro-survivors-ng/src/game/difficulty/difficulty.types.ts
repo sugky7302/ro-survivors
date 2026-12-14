@@ -12,6 +12,7 @@ export interface DifficultyConfig {
   readonly events: number;
   readonly pace?: DifficultyPace;
   readonly pick?: number;
+  readonly autoSalvage?: BinaryFlag;
   readonly bank?: BinaryFlag;
   readonly easy?: BinaryFlag;
   readonly bossUp?: BinaryFlag;

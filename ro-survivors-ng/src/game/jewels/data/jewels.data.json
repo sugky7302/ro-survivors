@@ -12,7 +12,6 @@
     "JEWEL_MIN_ITEM_TIER": 3,
     "JEWEL_DOUBLE_SOCKET_MIN_QUALITY": 5,
     "JEWEL_TWO_HANDED_MULTIPLIER": 2,
-    "JEWEL_EASY_MODE_DROP_CHANCE": 0.33,
     "JEWEL_BASIC_SKILL_PREFIX": "basic",
     "JEWEL_COLOR_META": {
       "g": {
@@ -642,22 +641,6 @@
           ]
         }
       }
-    },
-    "JEWEL_BREAK_DUST": [
-      20,
-      40,
-      70,
-      100,
-      160
-    ],
-    "JEWEL_CRAFT_DUST_COST": 100,
-    "JEWEL_CRAFT_KAFRA_COST": 1000,
-    "JEWEL_CRAFT_QUALITY_ODDS": [
-      35,
-      30,
-      20,
-      11.5,
-      3.5
-    ]
+    }
   }
 }

@@ -45,6 +45,7 @@ export function getSkillDataMaxRank(id: string): number | undefined {
  * 戰鬥提示的普攻說明沿用戰鬥介面既有文字。
  */
 export function skillTooltipDescription(skillId: string, context: 'general' | 'battle' = 'general'): string {
+  if (skillId === 'atk_infused_melee') return 'skill.atkInfusedMelee.tooltipDescription';
   const basics = context === 'battle' ? BASIC_SKILL_BATTLE_DESCRIPTIONS : BASIC_SKILL_DESCRIPTIONS;
   return basics[skillId] ?? SKILL_WIKI_DESC_KEYS[skillId] ?? getSkill(skillId)?.desc ?? '';
 }

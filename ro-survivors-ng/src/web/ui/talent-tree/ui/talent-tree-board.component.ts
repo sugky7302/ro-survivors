@@ -21,7 +21,7 @@ import {
 } from '@angular/core';
 import { baseSkillTooltipRows } from '@web/ui/skill';
 import {
-  skillTooltipDescription, TALENT_POINTS_PER_ROW, talentRowRequirement, canAllocateTalent,
+  RUNE_TALENTS, canBuyRuneTalent, skillTooltipDescription, TALENT_POINTS_PER_ROW, talentRowRequirement, canAllocateTalent,
   getBranchSpentPoints, getConflictingPath, getJobBranches, characterTalents, getPrerequisiteIds,
   getTalentById, talentDescriptionKey, talentNameKey, talentBranchKey, getTalentTreeColumns,
   meetsPrerequisites, meetsRowRequirement, type TalentAllocationMap, type TalentBranchDefinition,
@@ -29,7 +29,7 @@ import {
 } from '@game/skills';
 import { AssetManifestService, resolveManifestIconUrl } from '@web/adapters/assets';
 import { localeKeySegment, TranslatePipe, TranslateService } from '@web/adapters/locale';
-import { placeRoTooltip as placeTalentTooltip } from '@web/ui/controls';
+import { RoButtonDirective, placeRoTooltip as placeTalentTooltip } from '@web/ui/controls';
 
 export const TalentBoardMode = {
   Add: 'add',
@@ -105,9 +105,18 @@ const WEAPON_LABEL_KEYS: Readonly<Record<WeaponType, string>> = {
 @Component({
   selector: 'ro-talent-tree-board',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, RoButtonDirective],
   host: { '(document:keydown.escape)': 'dismissTooltip($event)' },
   template: `
+    @for (entry of rareNodes(); track entry.id) {
+      <div class="rare-node">
+        <span>{{ entry.name | translate }} · {{ entry.cost }}</span>
+        <button type="button" roButton size="small" [disabled]="!entry.active && !entry.available"
+          (click)="entry.active ? nodeDeallocate.emit(entry.id) : nodeAllocate.emit(entry.id)">
+          {{ (entry.active ? 'talent.rune.refund' : entry.hasKey ? 'talent.rune.buy' : 'talent.rune.lock') | translate }}
+        </button>
+      </div>
+    }
     <div class="trees" (mouseleave)="clearHover()">
       @for (tree of branchVms(); track tree.branch.index) {
         <section class="tree" [class.off]="tree.dimmed"
@@ -282,6 +291,10 @@ const WEAPON_LABEL_KEYS: Readonly<Record<WeaponType, string>> = {
     }
   `,
   styles: `
+    .rare-node {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; padding: 6px 10px; font-size: var(--fs-sm); background: var(--ro-surface);
+    }
     .tip-skill-rows { display: grid; grid-template-columns: 1fr auto; gap: 3px 8px; margin: 6px 0 0; }
     .tip-skill-rows dt { color: var(--ro-muted); }
     .tip-skill-rows dd { margin: 0; text-align: end; font-weight: 700; }
@@ -569,6 +582,12 @@ export class TalentTreeBoardComponent {
   /** 角色當前職業等級（預設 50） */
   readonly jobLevel = input<number>(50);
   /** 完整天賦配點映射表 */
+  readonly runeKeys = input<ReadonlySet<string>>(new Set());
+  readonly rareNodes = computed(() => RUNE_TALENTS.filter(node => node.job === this.treeJobId()).map(node => ({
+    ...node, active: this.allocations()[node.id] === node.cost, hasKey: this.runeKeys().has(node.rune),
+    available: canBuyRuneTalent(node.id, this.effectiveCurrentJob(), this.jobLevel(), this.allocations(),
+      this.runeKeys(), this.profile()),
+  })));
   readonly allocations = input.required<TalentAllocationMap>();
   /** 二轉已鎖定的專精分支索引（0..2 或 undefined） */
   readonly profile = input<AdvancedProfile>();

@@ -1,3 +1,6 @@
+import { rollExpeditionQuality } from './expedition-quality';
+import { PROJECTILE_CAP_SKILLS } from '../skills/skill-count-unit';
+import type { SkillUpgradeEntry } from '../skills/skill-upgrade-values';
 import type { WeaponType } from '../items/item-identifiers';
 import { FOCUS_WEIGHT_MULTIPLIER } from '../achievements/achievement.constants';
 import { RUN_LEVEL_CARD_CHOICES } from '../combat/combat.constants';
@@ -18,6 +21,8 @@ import {
 
 /** 升級選卡的局內狀態；舊局可指定保留原始候選順序。 */
 export interface LevelPickerRollContext {
+  readonly expedition?: import('../equipment/loadouts/expedition-pool').ExpeditionPlan;
+  readonly firstLevel?: boolean;
   readonly jobId: JobId;
   readonly promotionId?: JobId;
   /** 舊快照和舊重播指定 false，沿用以儲存欄位查詢的候選。 */
@@ -59,9 +64,11 @@ function takeWeightedChoice(
   pool: BattlePickerChoice[],
   focusedIds: ReadonlySet<string>,
   rng: () => number,
+  expedition?: LevelPickerRollContext['expedition'],
 ): BattlePickerChoice {
   const weightOf = (c: BattlePickerChoice): number =>
-    focusedIds.has(c.targetId) ? FOCUS_WEIGHT_MULTIPLIER : 1;
+    (focusedIds.has(c.targetId) ? FOCUS_WEIGHT_MULTIPLIER : 1) *
+    (c.kind === 'new_skill' ? (expedition?.pool.find(skill => skill.id === c.targetId)?.weight ?? 100) / 100 : 1);
   const total = pool.reduce((sum, c) => sum + weightOf(c), 0);
   let r = rng() * total;
   let idx = 0;
@@ -74,12 +81,15 @@ function takeWeightedChoice(
 
 /** 產生可新習得技能候選清單（對齊 `Co.freshChoices`） */
 function buildFreshSkillChoices(ctx: LevelPickerRollContext): BattlePickerChoice[] {
-  if (ctx.slots.length >= ctx.maxSkills) return [];
+  const occupied = ctx.expedition ? ctx.activeSkills.filter(s => !s.isBasic).length : ctx.slots.length;
+  if (occupied >= ctx.maxSkills) return [];
 
   const jobs = ctx.skillPoolRules === false
     ? [ctx.jobId, ...(ctx.promotionId ? [ctx.promotionId] : [])]
     : getJobLineage(ctx.promotionId ?? ctx.jobId);
-  const poolSet = new Set([...jobs.flatMap(getJobSkillPool), ...ctx.learnedTalentSkills]);
+  const poolSet = ctx.expedition
+    ? new Set(ctx.expedition.pool.filter(skill => !ctx.expedition!.banished.includes(skill.id)).map(skill => skill.id))
+    : new Set([...jobs.flatMap(getJobSkillPool), ...ctx.learnedTalentSkills]);
 
   const owned = new Set<string>([
     ...ctx.activeSkills.map((s) => s.id),
@@ -116,6 +126,7 @@ function buildFreshSkillChoices(ctx: LevelPickerRollContext): BattlePickerChoice
       continue;
     }
 
+    if (ctx.expedition) continue;
     const passiveSpec = PASSIVE_SKILL_SPECS[skillId];
     if (passiveSpec) {
       choices.push({
@@ -138,14 +149,34 @@ function buildFreshSkillChoices(ctx: LevelPickerRollContext): BattlePickerChoice
   return choices;
 }
 
+/** 產生局內升級，純衝等只保留等級增量，分裂機制每招最多一次。 */
+export function expeditionUpgrade(
+  slot: RuntimeSkillSlot, rarity: number, rng: () => number, banned: ReadonlySet<string>,
+): SkillUpgradeEntry {
+  const levelOnly: SkillUpgradeEntry = { rarity, aspect: 'dmg', amount: 0 };
+  if (rarity === 0) return levelOnly;
+  const projectile = (slot.isBasic && PROJECTILE_CAP_SKILLS.has(slot.id)) || slot.id === 'arrow_repel';
+  if (rarity >= 3 && projectile && !banned.has(slot.id + ':effect') &&
+      !slot.splitOnHit && rng() < 0.25) {
+    return { rarity, aspect: 'effect', amount: 0, effect: 'battle.splitOnHit' };
+  }
+  if (rarity === 4 && rng() < 0.5) return { ...levelOnly, levels: rng() < 0.5 ? 3 : 4 };
+  if (rarity === 3 && rng() < 0.5) return { ...levelOnly, levels: 2 };
+  return rollSkillUpgrade(slot, rarity, rng, aspect =>
+    !banned.has(slot.id + ':' + aspect) &&
+    (rarity >= 3 || !['effect', 'targets', 'count', 'pierce'].includes(aspect))) ?? levelOnly;
+}
+
 /** 產生已習得主動與被動技能升級候選清單（對齊 `Co.upgradeChoices`） */
 function buildUpgradeChoices(ctx: LevelPickerRollContext): BattlePickerChoice[] {
   const choices: BattlePickerChoice[] = [];
 
   for (const slot of ctx.activeSkills) {
     if (ctx.banishedIds.has(slot.id)) continue;
-    const rarity = rollQualityIndex(0, ctx.discovery, ctx.easyMode, ctx.rng);
-    const upgrade = rollSkillUpgrade(slot, rarity, ctx.rng);
+    const rarity = ctx.expedition ? rollExpeditionQuality(ctx.discovery, ctx.easyMode, ctx.rng)
+      : rollQualityIndex(0, ctx.discovery, ctx.easyMode, ctx.rng);
+    const upgrade = ctx.expedition ? expeditionUpgrade(slot, rarity, ctx.rng, ctx.banishedIds)
+      : rollSkillUpgrade(slot, rarity, ctx.rng);
     const spec = ACTIVE_SKILL_SPECS[slot.id];
     if (!upgrade || !spec) continue;
 
@@ -161,7 +192,8 @@ function buildUpgradeChoices(ctx: LevelPickerRollContext): BattlePickerChoice[] 
       rarity: upgrade.rarity,
       titleKey: spec.name,
       descriptionKey: 'skill.picker.level',
-      descriptionArgs: { n: slot.level + 1 },
+      descriptionArgs: { n: slot.level + (upgrade.levels ?? 1) },
+      ...(upgrade.levels && { levels: upgrade.levels }),
       icon,
       aspect: upgrade.aspect,
       amount: upgrade.amount,
@@ -174,6 +206,7 @@ function buildUpgradeChoices(ctx: LevelPickerRollContext): BattlePickerChoice[] 
     });
   }
 
+  if (ctx.expedition) return choices;
   for (const [passiveId, rank] of Object.entries(ctx.passiveRanks)) {
     if (rank <= 0 || ctx.banishedIds.has(passiveId)) continue;
     const spec = PASSIVE_SKILL_SPECS[passiveId];
@@ -224,18 +257,31 @@ export function rollLevelUpChoices(ctx: LevelPickerRollContext): BattlePickerCho
   const fresh = buildFreshSkillChoices(ctx);
   const picked: BattlePickerChoice[] = [];
 
-  // 第一格優先確保起始職業技能（若尚未選擇任何技能槽）
+  if (ctx.expedition) {
+    const learned = ctx.activeSkills.filter(slot => !slot.isBasic).length;
+    const core = ctx.firstLevel && !learned ? fresh.findIndex(c => c.targetId === ctx.expedition?.core) : -1;
+    if (core >= 0) picked.push(fresh.splice(core, 1)[0]!);
+    // 兩個池分開抽。第三格先決定類別，避免大池改變混合輪的機率。
+    while (picked.length < RUN_LEVEL_CARD_CHOICES && (fresh.length || upgrades.length)) {
+      const learn = fresh.length && (!upgrades.length || !learned || picked.length === 0 ||
+        (picked.length === 2 && ctx.rng() < 0.5));
+      picked.push(takeWeightedChoice(learn ? fresh : upgrades, ctx.focusedIds, ctx.rng, ctx.expedition));
+    }
+    return picked;
+  }
+
+  // 舊局沿用職業起始技能。
   const startSkill = getStartSkill(ctx.skillPoolRules === false ? ctx.jobId : ctx.promotionId ?? ctx.jobId);
   const startIdx = startSkill ? fresh.findIndex((c) => c.targetId === startSkill) : -1;
   if (startIdx >= 0 && ctx.slots.length === 0) {
     picked.push(fresh.splice(startIdx, 1)[0]!);
   } else if (fresh.length > 0) {
-    picked.push(takeWeightedChoice(fresh, ctx.focusedIds, ctx.rng));
+    picked.push(takeWeightedChoice(fresh, ctx.focusedIds, ctx.rng, ctx.expedition));
   }
 
   const combined = [...fresh, ...upgrades];
   while (picked.length < RUN_LEVEL_CARD_CHOICES && combined.length > 0) {
-    picked.push(takeWeightedChoice(combined, ctx.focusedIds, ctx.rng));
+    picked.push(takeWeightedChoice(combined, ctx.focusedIds, ctx.rng, ctx.expedition));
   }
 
   if (picked.length === 0) {

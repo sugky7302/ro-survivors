@@ -139,7 +139,7 @@ describe('金字塔續玩快照', () => {
     expect(roundTrip(sim, setup).toSnapshot(0).pickups).toEqual(pickups);
   });
 
-  it('角色增益、武器計時、護盾和已打開的神祇選單完整往返', () => {
+  it('角色增益、武器計時與護盾完整往返，忽略舊神祇視窗', () => {
     const sim = createBattleSimulator();
     const setup = config();
     sim.init(setup);
@@ -152,7 +152,7 @@ describe('金字塔續玩快照', () => {
         shield: 1.5, shieldHp: 15, bastion: { remaining: 25, absorbed: 10, remainingMs: 2000 }, deityOpen: true },
     }, setup);
     const next = roundTrip(sim, setup);
-    expect(next.getState().pendingPicker?.source).toBe('deity');
+    expect(next.getState().pendingPicker?.source).toBe('level');
     expect(next.toSnapshot(0).pyramidPlayer).toMatchObject({
       buffs: expect.arrayContaining([
         ...buffs, expect.objectContaining({ key: 'igniteWeapon', remaining: 1.5 }),
@@ -160,7 +160,7 @@ describe('金字塔續玩快照', () => {
       ]),
       weapons: [{ timer: 1, cdTotal: 2, casts: 4 }],
       hidden: 2, hideTotal: 4, shield: 1.5, shieldHp: 15,
-      bastion: { remaining: 25, absorbed: 10, remainingMs: 2000 }, deityOpen: true,
+      bastion: { remaining: 25, absorbed: 10, remainingMs: 2000 }, deityOpen: false,
     });
     const id = next.getState().pendingPicker!.choices[0].targetId;
     expect(next.chooseSkillDeity(id).pendingPicker?.source).toBe('level');

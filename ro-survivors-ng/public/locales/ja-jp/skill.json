@@ -1,5 +1,17 @@
 {
+  "timing": {
+    "title": "出撃時の時間プレビュー",
+    "attack": "攻撃間隔",
+    "speed": "攻撃速度 ASPD",
+    "bonus": "超過ダメージ",
+    "interval": "発動間隔",
+    "cast": "変動詠唱",
+    "action": "固定動作",
+    "cooldown": "基本クールタイム"
+  },
   "picker": {
+    "chain": "ダブルアタック命中時に15%でソニックブロー",
+    "chainCritical": "ダブルアタック命中時に30%で必ずクリティカルのソニックブロー",
     "levelGains": "Lv {n}：ダメージ +{d}% · {levels} レベルごとに HP +{h}%",
     "level": "Lv {n}",
     "currentValue": "（現在 {v}）",
@@ -151,7 +163,7 @@
         "battlefield": "12秒間：ダメージ+12%、アーマー+1。"
       },
       "earth": {
-        "spike": "最も近い敵の足元から岩の棘が突き出し、宙に打ち上げる。レベルごとに棘+1。"
+        "spike": "最も近い敵の足元から岩の棘が突き出し、宙に打ち上げる。"
       },
       "enchant": {
         "poison": "12秒間、すべての物理攻撃が毒を付与（3秒間毎秒5.5ダメージ、ATKで増加）。"
@@ -161,7 +173,7 @@
         "weight": "HPが20%を切るとカートを据え、最大HPの20%を回復して周囲の敵を押し返し、4秒間被ダメージ-80%になりますが、移動速度が25%低下します。"
       },
       "envenom": "毒を与える素早い突き（継続ダメージ）。弓装備時は毒の矢を放つ。",
-      "esma": "最も近い敵へ霊の雷。レベルごとに雷+1。",
+      "esma": "最も近い敵へ霊の雷。",
       "estin": "最も近い敵へ霊風の突風：周囲の敵にダメージを与えて押しのける。",
       "estun": "視界内で最も強い敵へ霊撃：スタンさせる。",
       "falling": {
@@ -307,7 +319,7 @@
         "blow": "最も近い敵へ一瞬で8回斬りつける。"
       },
       "soul": {
-        "strike": "魂が弧を描いて敵へ飛んでいきます（念属性に有効）。Lvごとに魂が1つ増えます。"
+        "strike": "魂が弧を描いて敵へ飛んでいきます（念属性に有効）。"
       },
       "spear": {
         "boomerang": "槍を投げる：すべての敵を貫通して手元に戻る。",
@@ -533,7 +545,7 @@
   },
   "coldbolt": {
     "name": "コールドボルト",
-    "tooltipDescription": "空から氷の矢が降り注ぎ、鈍足にします（凍結を習得することもできます）。Lvごとにボルトが1本増えます。",
+    "tooltipDescription": "空から氷の矢が降り注ぎ、鈍足にします（凍結を習得することもできます）。",
     "originalName": "Cold Bolt"
   },
   "comboFinish": {
@@ -628,7 +640,7 @@
   },
   "earthSpike": {
     "name": "アーススパイク",
-    "tooltipDescription": "最も近い敵の足元から岩の棘が突き出し、宙に打ち上げる。レベルごとに棘+1。",
+    "tooltipDescription": "最も近い敵の足元から岩の棘が突き出し、宙に打ち上げる。",
     "originalName": "Earth Spike"
   },
   "enchantPoison": {
@@ -657,7 +669,7 @@
   },
   "esma": {
     "name": "エスマ",
-    "tooltipDescription": "最も近い敵へ霊の雷。レベルごとに雷+1。",
+    "tooltipDescription": "最も近い敵へ霊の雷。",
     "originalName": "Esma"
   },
   "estin": {
@@ -702,7 +714,7 @@
   },
   "firebolt": {
     "name": "ファイアーボルト",
-    "tooltipDescription": "空から火の玉が近くのランダムな敵に降り注ぎます。Lvごとにボルトが1本増えます。",
+    "tooltipDescription": "空から火の玉が近くのランダムな敵に降り注ぎます。",
     "originalName": "Fire Bolt"
   },
   "flamingPetals": {
@@ -858,7 +870,7 @@
   },
   "lightning": {
     "name": "ライトニングボルト",
-    "tooltipDescription": "ランダムな敵に雷を落とします。Lvごとにボルトが1本増えます。",
+    "tooltipDescription": "ランダムな敵に雷を落とします。",
     "originalName": "Lightning Bolt"
   },
   "lightningStrike": {
@@ -1058,7 +1070,7 @@
     "hpGain": "分身のHP +{n}%",
     "name": "分身の術",
     "originalName": "Mirror Image",
-    "tooltipDescription": "最大HPの100%を持つ分身が4秒間、通常モンスターを引きつけて攻撃を受ける。レベルごとに0.5秒とHP20%が増加。ボスには無効。"
+    "tooltipDescription": "最大HPの100%を持つ分身が4秒間、通常モンスターを引きつけて攻撃を受ける。ボスには無効。"
   },
   "shuriken": {
     "name": "手裏剣投げ",
@@ -1100,7 +1112,7 @@
   },
   "soulStrike": {
     "name": "ソウルストライク",
-    "tooltipDescription": "魂が弧を描いて敵へ飛んでいきます（念属性に有効）。Lvごとに魂が1つ増えます。",
+    "tooltipDescription": "魂が弧を描いて敵へ飛んでいきます（念属性に有効）。",
     "originalName": "Soul Strike"
   },
   "spRecovery": {
@@ -1407,6 +1419,7 @@
     "battleName": "攻撃：ウィップ"
   },
   "atkInfusedMelee": {
+    "tooltipDescription": "魔法攻撃力を使い、付与した属性で近接通常攻撃を行う。",
     "battleName": "攻撃：属性付与（近接）"
   },
   "historyEffect": {

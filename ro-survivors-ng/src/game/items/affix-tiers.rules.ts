@@ -53,7 +53,7 @@ export function affixTierWeight(tier: number, floor: number): number {
 
 /** 依權重在 [下限, 上限] 之間擲出詞綴階級，消耗一次亂數。 */
 export function rollAffixTier(
-  floor: number, cap: number, rng: () => number,
+  floor: number, cap: number, rng: () => number, discovery = 0,
 ): AffixTier {
   const low = clampTier(Math.min(floor, cap));
   const high = clampTier(cap);
@@ -61,7 +61,7 @@ export function rollAffixTier(
   const weights: number[] = [];
   for (let tier = low; tier <= high; tier++) {
     tiers.push(tier);
-    weights.push(affixTierWeight(tier, low));
+    weights.push(affixTierWeight(tier, low) * (tier === high && high <= 5 ? 1 + Math.max(0, discovery) : 1));
   }
   const total = weights.reduce((sum, weight) => sum + weight, 0);
   let roll = rng() * total;

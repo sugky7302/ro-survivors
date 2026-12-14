@@ -89,6 +89,7 @@
     "hint": "Arraste ou use as setas para mover. Pressione + ou − para ajustar o zoom."
   },
   "selector": {
+    "possibleMini": "Minichefe possível",
     "closed": "Fechado",
     "expeditions": "Expedições",
     "close": "Fechar",
@@ -137,6 +138,12 @@
     "description": "Atravesse as correntes e derrote o Senhor da Maré Profunda."
   },
   "hunt": {
+    "salvage": "Desmontar até raro e épico com FP ≤ 2",
+    "salvaged": "Desmontado",
+    "materials": "Minério",
+    "baseStones": "Pedra de promoção",
+    "affixShards": "Fragmento de afixo",
+    "runes": "Runa",
     "normal": "Normal",
     "hard": "Difícil",
     "nightmare": "Pesadelo",

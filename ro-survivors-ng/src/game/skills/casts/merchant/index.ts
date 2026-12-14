@@ -53,9 +53,9 @@ export const merchantCastHandlers = {
   },
 
   vending: {
-    cast: ({ spec, eff, hitFlags, host, rank, ie, durMs, deityRank }) => {
+    cast: ({ spec, eff, hitFlags, host, ie, durMs, deityRank }) => {
       if (!host.startVending) return false;
-      const blastRadius = 241.5 * (1 + 0.08 * (rank - 1)) * host.stats.areaMult * eff.areaFactor;
+      const blastRadius = 241.5 * host.stats.areaMult * eff.areaFactor;
       const deity = deityRank > 0;
       const lureRadius = blastRadius * (deity ? 1.5 : 1);
       if (host.findEnemiesInRadius(host.playerX, host.playerY, lureRadius).length === 0) return false;
@@ -63,7 +63,7 @@ export const merchantCastHandlers = {
       host.startVending({
         x: host.playerX, y: host.playerY, deity, blastRadius, lureRadius, durationMs: duration,
         targetCount: Math.round(getEffectVal(spec, 'lure', eff.effectRank, 40)),
-        damage: 115 * (1 + 0.2 * (rank - 1)) * eff.dmgFactor * (1 + 0.04 * duration / 1000),
+        damage: 115 * eff.dmgFactor * (1 + 0.04 * duration / 1000),
         hitFlags, marked: ie('greatMerchant') > 0,
         doubleChance: ie('vendDouble') > 0 ? host.stats.doubleChance : 0,
       });

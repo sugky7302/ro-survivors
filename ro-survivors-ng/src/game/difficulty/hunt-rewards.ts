@@ -3,6 +3,15 @@ import { HuntLevel, type Tier3ModifierKey } from './difficulty.constants';
 import { calculateBaseRewardMult } from './difficulty.rules';
 import type { DifficultyConfig } from './difficulty.types';
 
+const FIELD_TABLES = {
+  normal: 1, hard: 1, custom: 1, nightmare: 2, hell1: 3, hell2: 3, hell3: 3, hell4: 4, hell5: 4, hell6: 4,
+} as const satisfies Record<HuntLevel, number>;
+
+/** 依已驗證的預設選擇掉落表。自訂滑桿沿用普通表。 */
+export function fieldTable(level: HuntLevel = 'normal') {
+  return FIELD_TABLES[level];
+}
+
 export const HUNT_LEVELS = Object.keys(HUNT_PRESETS) as (keyof typeof HUNT_PRESETS)[];
 export { HUNT_CAPS };
 
@@ -28,7 +37,7 @@ export function allowsHuntModifier(key: Tier3ModifierKey, tier: number, easy: bo
   return !easy && tier >= TIER3_MODIFIER_MIN_STAGE_TIER && (key !== 'bossUp' || hasBoss);
 }
 
-/** 以普通無規則為基準，分項封頂。卡片與寶石倍率僅適用於允許加成的區域來源。 */
+/** 以普通無規則為基準，分項封頂。卡片倍率僅適用於允許加成的區域來源。 */
 export function huntRewards(config: DifficultyConfig, tier: number, hasBoss: boolean) {
   const base = calculateBaseRewardMult(config);
   const count = huntModifiers(config).filter(key => allowsHuntModifier(key, tier, !!config.easy, hasBoss)).length;

@@ -44,6 +44,27 @@ export function findNearestEnemy(this: BattleTargeting, maxRange: number): Skill
 
 /** 先檢查玩家射程，同層沿用中心距離與場上順序。 */
 export function findNearestEnemies(this: BattleTargeting, count: number, maxRange: number): SkillTargetRef[] {
+  if (count > 0 && count <= 8 && Number.isInteger(count) && this.monsters.length >= 32) {
+    const rangeSq = maxRange ** 2;
+    const top: RuntimeMonster[] = [];
+    const distances: number[] = [];
+    for (const m of this.monsters) {
+      const distance = (m.x - this.playerX) ** 2 + (m.y - this.playerY) ** 2;
+      if (distance > rangeSq || !this.canTargetMonster(m)) continue;
+      let index = top.length;
+      while (index > 0 && (compareTargetPriority(m, top[index - 1]!) || distance - distances[index - 1]!) < 0) {
+        index--;
+      }
+      if (index >= count) continue;
+      for (let j = Math.min(top.length, count - 1); j > index; j--) {
+        top[j] = top[j - 1]!;
+        distances[j] = distances[j - 1]!;
+      }
+      top[index] = m;
+      distances[index] = distance;
+    }
+    return top.map(m => this.toSkillTargetRef(m));
+  }
   const candidates = this.findSkillCandidates(maxRange);
   candidates.sort((a, b) => compareTargetPriority(a.monster, b.monster) || a.distanceSq - b.distanceSq);
   return candidates.slice(0, count).map(({ monster }) => this.toSkillTargetRef(monster));

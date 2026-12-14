@@ -1,3 +1,5 @@
+import { fieldTable } from '../difficulty/hunt-rewards';
+import { createMulberry32 } from '@engine';
 import type { GearInstance } from '../inventory/account-stash';
 import { RarityIndex } from '../items/item-identifiers';
 import { PetSignatureKind } from '../pets/pet-signature.constants';
@@ -27,15 +29,18 @@ type BattlePickupCollection = Pick<BattleSimulationContext,
 
 /** 使用本局階級與詞綴版本產生裝備。測試指令可指定固定品質。 */
 export function rollGear(this: BattlePickupCollection, uid: string, itemId: number, quality: number, fixedQuality = false): GearInstance {
+  const table = this.config.hunt || this.waveState.fieldRoute ? fieldTable(this.config.hunt?.selection.level) : undefined;
+  const fieldBase = table === 4 ? 3 : table;
   return rollDroppedGearInstance({
-    uid, itemId, quality, fixedQuality,
+    uid, itemId, quality, fixedQuality, fieldBase, discovery: this.stats.luckDiscoveryBonus,
     tier: this.waveState.script.stageTier,
     itemLevel: Math.max(1, this.level),
     affixPoolRules: this.affixPoolRules,
     skillLevelAffixRules: this.skillLevelAffixRules ? 1 : undefined,
     ...(this.affixTierRules && { affixTierRules: 1 as const }),
     ...(this.gearEffectRules && { gearEffectRules: this.gearEffectRules }),
-    rng: this.rng,
+    // 裝備品質會影響詞綴數量。獨立抽取以免尋寶率影響下一次卡片判定。
+    rng: fieldBase ? createMulberry32(((this.config.seed ?? 0) ^ Math.imul(this.nextEntityId, 2654435761)) >>> 0) : this.rng,
   });
 }
 
@@ -269,14 +274,6 @@ export function collectPickup(this: BattlePickupCollection, p: RuntimePickup, si
             itemId: p.itemId,
             quality: Math.max(0, p.quality ?? 0),
           });
-        }
-      }
-      break;
-    case BattlePickupKind.Jewel:
-      if (p.jewelKey) {
-        this.lootJewels.push(p.jewelKey);
-        if (!silent) {
-          this.events.push({ type: 'sfx', sound: 'bs_refinesuccess', volume: 0.45 });
         }
       }
       break;

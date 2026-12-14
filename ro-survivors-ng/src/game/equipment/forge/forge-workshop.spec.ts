@@ -72,9 +72,10 @@ describe('新制開孔', () => {
     expect(first.materials[1011]).toBeUndefined();
     expect(openBlacksmithSocket(first, first.inventory[0]!, ForgeSocketKind.Card, 'a', [])).toBeUndefined();
     const second = openBlacksmithSocket(first, first.inventory[0]!, ForgeSocketKind.Jewel, 'a', [])!;
-    const third = openBlacksmithSocket(second, second.inventory[0]!, ForgeSocketKind.Rune, 'a', [])!;
-    expect(third.inventory[0]).toMatchObject({ jewels: [null], runes: ['poringGel', null] });
-    expect(third).toMatchObject({ materials: {}, runeFragments: 0, kafra: 0 });
+    expect(second).toBeUndefined();
+    const third = openBlacksmithSocket(first, first.inventory[0]!, ForgeSocketKind.Rune, 'a', [])!;
+    expect(third.inventory[0]).toMatchObject({ runes: ['poringGel', null] });
+    expect(third).toMatchObject({ materials: { 985: 1 }, runeFragments: 0, kafra: 38 });
     expect(openBlacksmithSocket(stash, gear, ForgeSocketKind.Card, 'a', [{ id: 'b', equipped: { shield: gear.uid } }])).toBeUndefined();
   });
 });

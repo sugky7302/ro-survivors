@@ -7,12 +7,21 @@ type BattleBuffs = Pick<BattleSimulationContext,
   | 'buffs' | 'derived' | 'gearEffectRules' | 'gearEffectState' | 'recomputeStats'
 >;
 
-/** 以當前有效增益計算技能與移動共用的倍率快照。 */
-export function getBuffSnapshot(this: BattleBuffs): ActiveBuffSnapshot {
+const snapshots = new WeakMap<BattleBuffs['buffs'], { rate: number; value: ActiveBuffSnapshot }>();
+
+/** 同一陣列內增益值或層數改變時清除快取。直接更換陣列會自然失效。 */
+export function invalidateBuffs(buffs: BattleBuffs['buffs']): void {
+  snapshots.delete(buffs);
+}
+
+/** 共用本次增益投影。剩餘時間不影響倍率，攻速效果會另外比對。 */
+export function getBuffSnapshot(this: BattleBuffs, mode: 'cached' | 'direct' = 'cached'): ActiveBuffSnapshot {
   const spark = this.gearEffectRules === 2 ? sparkAttackRate(this.gearEffectState) : 1;
   // 首次計算角色屬性時會先讀取增益，卡片數值於該次計算後才可用。
   const attackRate = spark * (1 + (this.derived?.ext['basicAttackSpeed'] ?? 0));
   if (this.buffs.length === 0 && attackRate === 1) return EMPTY_BUFF_SNAPSHOT;
+  const previous = snapshots.get(this.buffs);
+  if (mode === 'cached' && previous?.rate === attackRate) return previous.value;
   const snap = { ...EMPTY_BUFF_SNAPSHOT, ...(attackRate > 1 && { basicAttackRate: attackRate }) };
   for (const b of this.buffs) {
     switch (b.id) {
@@ -141,11 +150,13 @@ export function getBuffSnapshot(this: BattleBuffs): ActiveBuffSnapshot {
         break;
     }
   }
+  if (mode === 'cached') snapshots.set(this.buffs, { rate: attackRate, value: snap });
   return snap;
 }
 
 /** 登記或刷新指定增益的持續時間與層數。 */
 export function addOrRefreshBuff(this: BattleBuffs, id: string, value: number, durationMs: number, stacks = 1): void {
+  invalidateBuffs(this.buffs);
   const existing = this.buffs.find((b) => b.id === id);
   if (existing) {
     existing.value = Math.max(existing.value, value);
@@ -166,6 +177,7 @@ export function tickBuffs(this: BattleBuffs, dtMs: number): void {
     const b = this.buffs[i]!;
     b.remainingMs -= dtMs;
     if (b.remainingMs <= 0 || b.stacks <= 0) {
+      invalidateBuffs(this.buffs);
       this.buffs.splice(i, 1);
     }
   }

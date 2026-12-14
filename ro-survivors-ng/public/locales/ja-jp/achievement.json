@@ -1,5 +1,9 @@
 {
   "chronicle": {
+    "banishUnlock": "第1段階は{cost}ポイントで、キャラクター画面の出撃前除外を解放します。",
+    "banishUnlocked": "出撃前除外は解放済みです。以降は戦闘中の回数だけ増えます。",
+    "confirmUnlock": "解放 · {cost}",
+    "cancelUnlock": "キャンセル",
     "chroniclerOfDeeds": "偉業の記録者",
     "deedPoints": "偉業ポイント",
     "level": "レベル",

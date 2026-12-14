@@ -17,7 +17,7 @@ import {
   type CharacterDraft, type CharacterLook, type CharacterV1, type PrimaryStat,
 } from '@game/characters';
 import { getJob, jobTranslationKey, JobId, type JobDef, type JobScaling } from '@game/jobs';
-import { getJobSkillPool, getSkill, SkillKind, type SkillDef } from '@game/skills';
+import { jobSkillIds, getSkill, SkillKind, type SkillDef } from '@game/skills';
 import { SkillTooltipDirective } from '@web/ui/skill';
 import { AssetManifestService, getDyeDefinitions, resolveManifestIconUrl } from '@web/adapters/assets';
 import { localeKeySegment, TranslatePipe, TranslateService } from '@web/adapters/locale';
@@ -111,7 +111,7 @@ export class CharacterCreateComponent {
     return startId ? getSkill(startId) : undefined;
   });
   protected readonly jobSkills = computed<readonly SkillDef[]>(() =>
-    getJobSkillPool(this.job())
+    jobSkillIds(this.job())
       .map((id) => getSkill(id))
       .filter((skill): skill is SkillDef => skill !== undefined && (skill.kind === SkillKind.Basic || skill.kind === SkillKind.Active)),
   );

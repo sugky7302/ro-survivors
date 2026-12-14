@@ -76,6 +76,43 @@ describe('存檔傳輸視窗', () => {
     return { fixture, root, values, write, remove, backup, downloaded, pick, imported, awaitText };
   }
 
+  it.each(['cancel', 'changed', 'failure', 'success'])('轉換預覽、備份與寫入順序 %s', async mode => {
+    const { fixture, root, values, write, downloaded, imported } = await setup();
+    const original = JSON.stringify({ jewels: { 'g.str.2': 3 }, dust: 250 });
+    values.set(accountKey, original);
+    root.querySelector<HTMLButtonElement>('[data-migrate]')!.click();
+    fixture.detectChanges();
+    expect(root.querySelector('[data-migration-preview]')).not.toBeNull();
+    expect(root.textContent).toContain('str +9');
+    expect(write).not.toHaveBeenCalled();
+    if (mode === 'cancel') {
+      root.querySelector<HTMLButtonElement>('dialog .btn-row button')!.click();
+      expect(values.get(accountKey)).toBe(original);
+      expect(downloaded).not.toHaveBeenCalled();
+      return;
+    }
+    if (mode === 'changed') values.set(accountKey, '{}');
+    if (mode === 'failure') {
+      // 模擬入帳失敗。原始資料仍可寫回。
+      write.mockImplementation((key, value) => {
+        if (key === accountKey && value.includes('affixShards')) throw new Error('空間不足。');
+        values.set(key, value);
+      });
+    }
+    root.querySelector<HTMLButtonElement>('[data-confirm]')!.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    if (mode === 'success') {
+      expect(imported).toHaveBeenCalledOnce();
+      expect(JSON.parse(values.get(accountKey)!)).toMatchObject({ affixShards: { str: 9, luk: 2 }, dust: 50 });
+    } else {
+      expect(imported).not.toHaveBeenCalled();
+      expect(values.get(accountKey)).toBe(mode === 'changed' ? '{}' : original);
+    }
+    if (mode === 'changed') expect(downloaded).not.toHaveBeenCalled();
+    else expect(downloaded.mock.invocationCallOrder[0]).toBeLessThan(write.mock.invocationCallOrder[0]!);
+  });
+
   it.each([
     ['檔案大於 16 MiB', MAX_SAVE_BYTES + 1, () => archive([incoming])],
     ['重複角色 ID', 1024, () => archive([incoming, { ...incoming, slot: 0 }])],

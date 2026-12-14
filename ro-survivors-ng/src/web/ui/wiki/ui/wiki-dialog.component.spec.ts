@@ -5,7 +5,7 @@ import {
 } from '@game/inventory';
 import { baseExperienceToNext } from '@game/characters';
 import { getRefineMultiplier, getRefineSuccessRate, rarityProbabilities } from '@game/equipment';
-import { getCardById, JEWEL_BREAK_DUST, JEWEL_CRAFT_DUST_COST, JEWEL_CRAFT_KAFRA_COST, chestCost } from '@game/items';
+import { getCardById, chestCost } from '@game/items';
 import { getJob } from '@game/jobs';
 import { SKILL_TYPE_WIKI_META } from '@game/skills';
 import { listStages, STAGES } from '@game/stages';
@@ -49,7 +49,7 @@ it('百科顯示單機廣場 NPC、寵物親密度及成就點數', async () => 
 
   fixture.detectChanges();
   expect(element.querySelector('.ro-window-close')).toBeNull();
-  expect(element.querySelectorAll('.wk-nav-card')).toHaveLength(21);
+  expect(element.querySelectorAll('.wk-nav-card')).toHaveLength(19);
   expect(element.querySelector('[data-section="collection"]')?.textContent).toContain('收藏商店專屬');
   expect(element.querySelectorAll('.wk-step-card')).toHaveLength(7);
   expect(element.querySelector('.wk-banner h3')?.textContent).toContain('歡迎來到圖書館');
@@ -80,7 +80,7 @@ it('百科顯示單機廣場 NPC、寵物親密度及成就點數', async () => 
 
   fixture.componentRef.setInput('initialSection', 'plaza');
   fixture.detectChanges();
-  expect(element.querySelectorAll('.wk-npc')).toHaveLength(11);
+  expect(element.querySelectorAll('.wk-npc')).toHaveLength(10);
   expect(element.querySelector('.wk-npc')?.textContent).toContain('遠征隊長');
   expect(element.textContent).toContain('每個角色可儲存 3 組預設組合');
   expect(element.textContent).not.toContain('需要帳號');
@@ -148,6 +148,7 @@ it('怎麼玩章顯示操作表、開局提示與升級數值', async () => {
   expect(wiki.text('.wk-tip.good')).toContain('30 秒');
   expect([...wiki.page.querySelectorAll('.wk-run-levels b')].map((cell) => cell.textContent)).toEqual(['+3%', '每 2 級 +1%', '30%', '3']);
   expect(wiki.page.textContent).not.toContain('並認識其他玩家');
+  expect(wiki.page.textContent).toContain('普攻不占主動技能槽');
 });
 
 it('素質章更新詠唱時間，並列出各段升級費用', async () => {
@@ -155,11 +156,11 @@ it('素質章更新詠唱時間，並列出各段升級費用', async () => {
   expect(wiki.text('.wk-table tbody tr:first-child')).toMatch(/1\s*→\s*2\s*2\s*2/);
   wiki.set('#wk-s-dex', 50);
   expect(wiki.text('#wk-calc-out')).toContain('單體詠唱');
-  expect(wiki.text('#wk-calc-out')).toContain('3.33 s');
+  expect(wiki.text('#wk-calc-out')).toContain('3 s');
   expect(wiki.page.querySelectorAll('#wk-calc-out .wk-out-group')).toHaveLength(3);
 });
 
-it('傷害章顯示威力表，調整本局等級會提高打擊預估值', async () => {
+it('傷害章顯示威力表，提高傷害加成會提高打擊預估值', async () => {
   const wiki = await openWikiSection('damage');
   const hit = wiki.text('#wk-hit-out .wk-hit-big b');
   expect([...wiki.page.querySelectorAll('.wk-trio-c')].map((card) => card.className)).toEqual([
@@ -167,7 +168,8 @@ it('傷害章顯示威力表，調整本局等級會提高打擊預估值', asyn
   ]);
   expect(wiki.text('.wk-table tbody tr:first-child')).toBe('0×1×1.25×1');
   expect(wiki.text('#wk-hit-out')).toContain('一般打擊');
-  wiki.set('#wk-hit-runlv', 30);
+  expect(wiki.page.querySelector('#wk-hit-runlv')).toBeNull();
+  wiki.set('#wk-hit-bonus', 30);
   expect(wiki.text('#wk-hit-out .wk-hit-big b')).not.toBe(hit);
   expect(wiki.page.querySelectorAll('.wk-chart polyline')).toHaveLength(3);
 });
@@ -176,7 +178,7 @@ it('收益遞減章切換曲線後依 DEF 與怪物等級顯示結果', async ()
   const wiki = await openWikiSection('curves');
   expect(wiki.text('#wk-curve-read b')).toBe('50%');
   wiki.click('[data-curve="def"]');
-  wiki.set('#wk-cv', 80);
+  wiki.set('#wk-cv', 100);
   expect(wiki.text('#wk-curve-read b')).toBe('−50%');
   wiki.click('[data-curve="exp"]');
   wiki.set('#wk-cv', 8);
@@ -186,10 +188,10 @@ it('收益遞減章切換曲線後依 DEF 與怪物等級顯示結果', async ()
 
 it('防禦章分別顯示受擊和迴避期望值', async () => {
   const wiki = await openWikiSection('survival');
-  expect(wiki.text('#wk-d-out .wk-hit-big b')).toBe('56');
-  expect(wiki.text('#wk-d-out .good b')).toBe('53.2');
+  expect(wiki.text('#wk-d-out .wk-hit-big b')).toBe('59');
+  expect(wiki.text('#wk-d-out .good b')).toBe('56.1');
   wiki.set('#wk-d-flee', 50);
-  expect(wiki.text('#wk-d-out .good b')).toBe('28');
+  expect(wiki.text('#wk-d-out .good b')).toBe('29.5');
   expect(wiki.page.querySelectorAll('.wk-table tbody tr')).toHaveLength(5);
 });
 
@@ -205,39 +207,15 @@ it('本局章列出寶箱價格、單機難度範圍和累積升級', async () =
   expect(wiki.page.textContent).not.toContain('隊長');
 });
 
-it('繁中百科的神器及道具效果顯示語系數字與名稱', async () => {
+it('繁中百科移除神祇入口並保留道具效果', async () => {
   const fragments = /de daño|de zeny|de crítico|máximo|cada|velocidad|global\.runItemEffect/u;
-  const wiki = await openWikiSection('deity');
-  const items = [...wiki.page.querySelectorAll('.wk-item small')].map((node) => node.textContent ?? '');
-  expect(items).toHaveLength(13);
-  expect(items.join(' ')).not.toMatch(fragments);
-  expect(items.join(' ')).toContain('+0.6 護甲');
-  expect(items.join(' ')).toContain('+2.5% 穿透後下一目標傷害');
-  const tabs = [...wiki.page.querySelectorAll('[data-deity-job]')].map((button) => button.getAttribute('data-deity-job'));
-  expect(tabs.length).toBeGreaterThan(10);
-  for (const id of tabs) {
-    wiki.click(`[data-deity-job="${id}"]`);
-    expect(wiki.page.querySelector('.wk-deity-list')?.textContent).not.toMatch(fragments);
-  }
-  wiki.open('run');
+  const wiki = await openWikiSection('run');
+  expect(wiki.page.querySelector('.wk-deity')).toBeNull();
   const drops = [...wiki.page.querySelectorAll('.wk-slot-box .wk-item small')];
-  expect(drops.length).toBeGreaterThan(30);
+  expect(drops).toHaveLength(28);
   expect(drops.map((node) => node.textContent).join(' ')).not.toMatch(fragments);
   const damagePotion = wiki.page.querySelector('img[src$="/runitems/p_dmg.png"]')?.closest('.wk-item');
-  expect(damagePotion?.querySelector('small')?.textContent).toContain('+10% / +15% / +20% / +25% / +30%');
-});
-
-it('神祇章切換職業與階級時更新效果及神器清單', async () => {
-  const wiki = await openWikiSection('deity');
-  expect(wiki.text('[data-dsk="bash"] li')).toContain('20%');
-  wiki.set('#wk-deity-rank', 4);
-  expect(wiki.text('[data-dsk="bash"] li')).toContain('80%');
-  expect(wiki.page.querySelectorAll('.wk-item')).toHaveLength(13);
-  wiki.click('[data-deity-job="mage"]');
-  expect(wiki.page.querySelector('[data-dsk="firebolt"]')).toBeTruthy();
-  expect(wiki.text('[data-dsk="firebolt"]')).toContain('最多提高 20%');
-  expect(wiki.text('[data-dsk="thunderstorm"]')).toContain('18% 的傷害');
-  expect(wiki.text('[data-dsk="coldbolt"]')).toContain('50% 機率');
+  expect(damagePotion?.querySelector('small')?.textContent).toContain('+10% / +15% / +20% / +25% / +35% ∣ +40%');
 });
 
 it('職業章切換到騎士後顯示來源職業、生命與坐騎', async () => {
@@ -343,16 +321,6 @@ it('各部位卡片章支援七部位分頁與燈籠節碎片說明', async () =
   expect(cards.page.querySelectorAll('.wk-card').length).toBeGreaterThan(0);
 });
 
-it('寶石章顯示三段區塊、五色槽位清單與珠寶匠分解／打造數值', async () => {
-  const wiki = await openWikiSection('jewels');
-  expect(wiki.page.querySelectorAll('#wk-jewels-sockets .wk-jewel-list li')).toHaveLength(5);
-  expect(wiki.page.querySelector('#wk-jewels-drops')).toBeTruthy();
-  const npcText = wiki.text('#wk-jewels-npc') ?? '';
-  expect(npcText).toContain(String(JEWEL_BREAK_DUST[0]));
-  expect(npcText).toContain(String(JEWEL_CRAFT_DUST_COST));
-  expect(npcText).toContain(JEWEL_CRAFT_KAFRA_COST.toLocaleString('zh-Hant-TW'));
-});
-
 it('關卡章補齊雙重進場提示框', async () => {
   const stages = await openWikiSection('stages');
   expect(stages.page.querySelectorAll('.wk-tip.info')).toHaveLength(2);
@@ -435,5 +403,5 @@ it('狩獵卡片依魔物列出來源，關閉擴充後保留密穴的共用卡�
   const dungeonFly = wiki.page.querySelector('[data-card-id="4115"]')!;
   expect(dungeonFly.textContent).toContain('吉芬地下密穴');
   expect(dungeonFly.textContent).not.toContain('迷宮');
-  expect(wiki.page.querySelector('[data-card-id="4142"]')?.textContent).toContain('普通攻擊速度');
+  expect(wiki.page.querySelector('[data-card-id="4142"]')?.textContent).toContain('ASPD +2');
 });

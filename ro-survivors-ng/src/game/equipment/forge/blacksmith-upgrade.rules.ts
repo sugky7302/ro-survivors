@@ -10,7 +10,7 @@ import { checkGearDiscard, discardGear } from '../../inventory/gear-discard';
 
 /** 驗證升階標的。自己的裝備可在穿戴時升階。 */
 export function blacksmithUpgradeDraft(gear: GearInstance, characterId: string, others: readonly EquipmentReference[]) {
-  if (gear.unid || (gear.owner && gear.owner !== characterId) ||
+  if (gear.baseProgress || gear.unid || (gear.owner && gear.owner !== characterId) ||
       others.some((owner) => owner.id !== characterId && Object.values(owner.equipped).includes(gear.uid))) return undefined;
   return quoteGearUpgrade(gear);
 }
@@ -35,7 +35,7 @@ export function performBlacksmithUpgrade(
 export function blacksmithDismantleDust(gear: GearInstance): number {
   const quality = gear.quality ?? ForgeQuality.Common;
   const definition = getEquipmentById(gear.itemId);
-  return definition && !definition.starter && !gear.unid &&
+  return !gear.mvpOrigin && !gear.baseProgress && definition && !definition.starter && !gear.unid &&
     Number.isInteger(quality) && quality >= ForgeQuality.Epic && quality <= ForgeQuality.Artifact
     ? quality - ForgeQuality.Rare : 0;
 }

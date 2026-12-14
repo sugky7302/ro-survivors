@@ -1,3 +1,10 @@
+export * from './base-progress';
+export type { Imprint } from './imprint';
+export { previewImprints, extractImprints, graftChoices, graftImprint, type Workshop } from './forge/mvp-craft';
+export { expeditionGearPreview } from './loadouts/expedition-pool';
+export { expeditionSets } from './expedition-sets';
+export { fpOffers, craftWithFp, type FpOffer } from './forge/fp-craft';
+export { promotionBranches, promoteBase } from './forge/blacksmith.rules';
 export {
   AffixStatKey, type ComputedItemBaseStats, type EquipmentDefinition, type GearAffix,
   type GearInstance, type ItemBaseStats, type ItemBonusDefinition, type ItemStatEffect,
@@ -70,7 +77,7 @@ export {
   pickSlotAffixes, rollSlotDropAffixes, rollTieredSlotAffixes, type SlotAffixPick,
 } from './affix-slots.rules';
 export {
-  readGearSkillLevelAffix, type SkillLevelTarget, isSkillLevelTarget, SKILL_LEVEL_NAMES,
+  expeditionSkillLevels, readGearSkillLevelAffix, type SkillLevelTarget, isSkillLevelTarget, SKILL_LEVEL_NAMES,
 } from './skill-level-affix.rules';
 export {
   materializeGearUpgrade, quoteGearUpgrade, type GearUpgradeDraft,
@@ -83,6 +90,8 @@ export { repairZeroGearAffixes } from './gear-affix-repair.rules';
 export { equipmentNameKey } from './equipment-text-keys';
 export { gearSummary } from './stats/gear-summary';
 export { computeGearInstanceScore, computeCharacterGearScore } from './stats/gear-score';
+export { previewExpedition, expeditionPool, resolveExpedition, type ExpeditionPlan } from './loadouts/expedition-pool';
+export type { ExpeditionSelection } from './loadouts/expedition';
 export { canJobEquipItem, reconcileSoulLinkerWeapon } from './loadouts/job-equipment';
 export {
   PRESET_SLOT_INDICES, isPresetSlotIndex, type PresetSlotIndex, MAX_PRESET_SLOTS, PRESET_MAX_BYTES, PRESETS_STORAGE_KEY, type LoadoutPresetData,
@@ -113,4 +122,3 @@ export {
   computeGearSellPrice, sellGearItem, hasNewEquipmentForCharacter, clearNewEquipmentFlags,
   characterForgePreview, convertCharacterGear,
 } from './loadouts/character-gear.rules';
-export { breakJewelsInStash, craftTargetedJewelInStash } from './sockets/jeweler.rules';

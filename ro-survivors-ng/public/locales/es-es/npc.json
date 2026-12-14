@@ -1,4 +1,29 @@
 {
+  "mvp": {
+    "extract": "Extraer sello MVP",
+    "loss": "La extracción consume el equipo y otorga un sello por cada afijo exaltado. Las cartas y runas vuelven al almacén.",
+    "take": "Confirmar extracción ({count})",
+    "blocked": "Revisa protección, equipo, afijos y FP.",
+    "graft": "Injertar sello MVP",
+    "mark": "Elegir sello",
+    "cost": "Consume 1 sello nuevo y 3 FP. Quedan {fp} FP. No se devuelve el sello anterior.",
+    "replace": "Confirmar cambio"
+  },
+  "fp": {
+    "cost": "{count} FP · Coste de 1 FP y 1 fragmento correspondiente",
+    "stock": "T{tier} · Fragmentos {count}/1",
+    "add": "Añadir",
+    "upgrade": "Mejorar",
+    "reroll": "Cambiar valor",
+    "none": "No hay opciones de forja."
+  },
+  "baseTier": {
+    "stone": "Piedra de ascenso T{tier} · {count}/1",
+    "promote": "T{tier} · {branch}",
+    "power": "Poder",
+    "speed": "Velocidad",
+    "defense": "Defensa"
+  },
   "armory": {
     "collectionEquipment": "Equipo de colección",
     "collectionCards": "Cartas de colección",
@@ -23,6 +48,7 @@
     "shortDust": "Falta polvo de gema"
   },
   "blacksmith": {
+    "services": {"refine": "Mejorar", "forge": "Forjar", "sockets": "Engarzar"},
     "upgrade": {
       "forgeDust": "Polvo de forja",
       "balance": "Coste {cost} · Tienes {owned}",
@@ -49,7 +75,7 @@
       "chooseEffect": "Elige un efecto de equipo",
       "missingDust": "Faltan {count} de polvo de forja.",
       "dismantleReward": "Recibes {count} de polvo de forja.",
-      "dismantleBlocked": "Quítate el equipo y desprotégelo. Retira las gemas y runas y completa las elecciones pendientes.",
+      "dismantleBlocked": "Quita el equipo y su protección. Retira las runas y completa las elecciones y la conversión pendientes.",
       "dismantleConfirm": "¿Desmontar {name} para recibir {count} de polvo de forja? Las cartas engarzadas volverán al álbum."
     },
     "layout": {
@@ -68,7 +94,7 @@
       "socketAction": "Estado y acción",
       "socketFull": "Todas abiertas",
       "socketLocked": "No disponible",
-      "socketNote": "Tras abrir una ranura, visita al Joyero para insertar un objeto.",
+      "socketNote": "Abre una ranura aquí para insertar una carta o runa.",
       "forgePreview": "Vista previa de la forja",
       "lock": "Bloquear",
       "unlock": "Desbloquear",
@@ -93,7 +119,7 @@
         "empty": "No hay equipo con afijos que puedas elegir, bloquear o volver a tirar."
       },
       "sockets": {
-        "description": "Abre ranuras para cartas, joyas o runas en el equipo.",
+        "description": "Abre una ranura aquí para insertar una carta o runa.",
         "empty": "No hay equipo en el que se puedan abrir más ranuras."
       },
       "runes": {
@@ -134,16 +160,13 @@
     "armory": "Hablar con el armero",
     "captain": "Hablar con el capitán",
     "chronicle": "Hablar con el cronista",
-    "festival": "Hablar con la anfitriona",
-    "jeweler": "Hablar con el joyero",
     "kafra": "Hablar con la Kafra",
     "librarian": "Hablar con el bibliotecario",
     "petkeeper": "Hablar con la cuidadora",
     "smith": "Hablar con el herrero",
     "stylist": "Hablar con el estilista",
     "tower": "Hablar con el guardián",
-    "vendor": "Hablar con el vendedor",
-    "special": "Hablar con la mazmorra"
+    "vendor": "Hablar con el vendedor"
   },
   "inventory": {
     "filter": {
@@ -236,16 +259,13 @@
     "armory": "Armero",
     "captain": "Capitán de expediciones",
     "chronicle": "Cronista de hazañas",
-    "festival": "Anfitriona del Festival",
-    "jeweler": "Joyero",
     "kafra": "Kafra de presets",
     "librarian": "Bibliotecario",
     "petkeeper": "Cuidadora de pets",
     "smith": "Herrero Hollgrehenn",
     "stylist": "Estilista",
     "tower": "Guardián de la Torre",
-    "vendor": "Vendedor de minerales",
-    "special": "Mazmorra especial"
+    "vendor": "Vendedor de minerales"
   },
   "shop": {
     "category": {

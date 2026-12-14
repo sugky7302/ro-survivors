@@ -1,6 +1,6 @@
 /**
  * 普隆德拉圖書館員百科視窗（#wiki / Bibliotecario de Prontera）。
- * 20 個單機適用章節（含寶石 jewels、移除線上 online）、即時多語系檢索、互動素質計算機、SVG 減傷曲線圖與 /talents 導覽。
+ * 20 個單機適用章節、即時多語系檢索、互動素質計算機、SVG 減傷曲線圖與 /talents 導覽。
  */
 
 import {
@@ -26,10 +26,6 @@ import {
   RUN_LEVEL_DAMAGE_PER_LEVEL, RUN_LEVEL_HP_PER_LEVEL, RUN_SKILL_SLOTS,
 } from '@game/characters';
 import { rarityProbabilities } from '@game/equipment';
-import {
-  JEWEL_BREAK_DUST, JEWEL_CRAFT_DUST_COST, JEWEL_CRAFT_KAFRA_COST, JEWEL_CRAFT_QUALITY_ODDS,
-  JEWEL_EASY_MODE_DROP_CHANCE, JEWEL_TWO_HANDED_MULTIPLIER, type JewelColor,
-} from '@game/items';
 import { getMonster } from '@game/monsters';
 import { getStageById, getWorldEntryForStage, listStages, stageJobRank, type StageDefinition } from '@game/stages';
 import { stageTranslationKey } from '@web/ui/stage';
@@ -222,9 +218,6 @@ const percentPetBonuses = new Set<PetBonus['stat']>([
                 <button type="button" class="wk-jump" (click)="activeSection.set('gear')">
                   {{ 'wiki.guide.refine' | translate }} →
                 </button>
-                <button type="button" class="wk-jump" (click)="activeSection.set('jewels')">
-                  {{ 'wiki.guide.jeweler' | translate }} →
-                </button>
                 <button type="button" class="wk-jump" (click)="activeSection.set('stages')">
                   {{ 'wiki.guide.expeditions' | translate }} →
                 </button>
@@ -297,12 +290,8 @@ const percentPetBonuses = new Set<PetBonus['stat']>([
               <ro-wiki-loot section="run" />
             }
 
-            @case ('deity') {
-              <ro-wiki-jobs section="deity" />
-            }
-
             @case ('jobs') {
-              <ro-wiki-jobs section="jobs" (leave)="closed.emit()" />
+              <ro-wiki-jobs (leave)="closed.emit()" />
             }
 
             @case ('progress') {
@@ -399,30 +388,6 @@ const percentPetBonuses = new Set<PetBonus['stat']>([
 
             @case ('cards') {
               <ro-wiki-reference section="cards" [searchQuery]="searchQuery()" />
-            }
-
-            @case ('jewels') {
-              <section class="stg-sec wk-box" id="wk-jewels-sockets">
-                <h4 class="box-title">{{ 'wiki.guide.sockets' | translate }}</h4>
-                <p class="wk-p" [innerHTML]="'wiki.guide.gearFromTier3StagesHasOneJewelSocketBesidesIt' | translate: jewelArgs"></p>
-                <ul class="wk-jewel-list">
-                  @for (c of data.jewelColors; track c) {
-                    <li>
-                      <img [src]="assetUrl('icons/' + data.jewelMeta[c].icon + '.png')" alt="" width="20" height="20" />
-                      <b [style.color]="data.jewelMeta[c].css">{{ jewelNameKeys[c] | translate }}</b>: {{ jewelDescKeys[c] | translate }}
-                    </li>
-                  }
-                </ul>
-              </section>
-              <section class="stg-sec wk-box" id="wk-jewels-drops">
-                <h4 class="box-title">{{ 'wiki.guide.whereTheyComeFrom' | translate }}</h4>
-                <p class="wk-p">{{ 'wiki.guide.everyBossAndMiniBossInATier3StageDropsAnEmera' | translate: jewelEasyArgs }}</p>
-              </section>
-              <section class="stg-sec wk-box" id="wk-jewels-npc">
-                <h4 class="box-title">{{ 'wiki.guide.jeweler' | translate }}</h4>
-                <p class="wk-p">{{ 'wiki.guide.inThePronteraPlazaThreeTabsBreakEachJewelGive' | translate: jewelNpcArgs() }}</p>
-                <p class="wk-p">{{ 'wiki.guide.jewelsBelongToTheAccountInTheirOwnBagAndCanTB' | translate }}</p>
-              </section>
             }
 
             @case ('stages') {
@@ -631,7 +596,7 @@ const percentPetBonuses = new Set<PetBonus['stat']>([
             @default {
               <h3>{{ sectionTitle(activeSection()) }}</h3>
               <p class="muted">
-                此單機章節已收錄於普隆德拉圖書館員百科索引中，詳細數值公式與裝備／卡片／寶石／關卡對照表可於左側章節與搜尋欄交互查閱。
+                此單機章節已收錄於普隆德拉圖書館員百科索引中，詳細數值公式與裝備／卡片／關卡對照表可於左側章節與搜尋欄交互查閱。
               </p>
             }
           }
@@ -728,10 +693,6 @@ export class WikiDialogComponent {
   readonly skillArgs = { 0: RUN_SKILL_SLOTS[1], 1: RUN_SKILL_SLOTS[2] };
   readonly progressJobCapArgs = { 0: String(JOB_LEVEL_CAP[1]) } as const;
   readonly progressRowArgs = { 0: String(TALENT_POINTS_PER_ROW) } as const;
-  /** 原作雙手武器寶石倍率（×2）。 */
-  readonly jewelArgs = { 0: String(JEWEL_TWO_HANDED_MULTIPLIER) } as const;
-  /** 原作以 it(Kl) 顯示百分比，Kl=.33。 */
-  readonly jewelEasyArgs = { 0: `${Math.round(JEWEL_EASY_MODE_DROP_CHANCE * 100)}%` } as const;
   /** 原作 it(x, d)：百分比固定 d 位小數，es 與 pt-BR 用逗號（soul_linker jE）。 */
   protected percent(value: number, digits: number): string {
     const comma = ['es', 'pt-BR'].includes(this.i18n.locale());
@@ -835,49 +796,17 @@ export class WikiDialogComponent {
     }));
   });
 
-  /** 原作 `oK` 五色寶石的名稱 key。 */
-  protected readonly jewelNameKeys: Readonly<Record<JewelColor, string>> = {
-    g: 'wiki.guide.emerald',
-    r: 'wiki.guide.ruby',
-    y: 'wiki.guide.citrine',
-    o: 'wiki.guide.topaz',
-    b: 'wiki.guide.aquamarine',
-  };
-
-  protected readonly jewelDescKeys: Readonly<Record<JewelColor, string>> = {
-    g: 'wiki.guide.anyPieceStrAgiVitIntDexOrLuk',
-    r: 'wiki.guide.weaponAndShieldDamageOfOneSkillOfYourJobOrOfT',
-    y: 'wiki.guide.accessoryOneUtilityForASkillOfYourJobChosenAm',
-    o: 'wiki.guide.headgearAllThreePartsCritHasteAreaOrCritDamag',
-    b: 'wiki.guide.armourGarmentAndShoesMaxHpRegenerationOrDamag',
-  };
-
-  /** 原作 `oK` Joyero 動態參數（粉塵分解、打造費用與品質機率皆取自 `@game/items`）。 */
-  protected readonly jewelNpcArgs = computed(() => {
-    const locale = formatLocale(this.i18n.locale(), 'interface');
-    const rarityName = (index: number) => this.i18n.translate(`wiki.rarity.${index}`);
-    const breakDust = JEWEL_BREAK_DUST.map((dust, index) => `${rarityName(index)} ${dust}`).join(' · ');
-    const craftOdds = JEWEL_CRAFT_QUALITY_ODDS.map((pct, index) => `${rarityName(index)} ${this.decimal(pct, 1)}%`).join(' · ');
-    return {
-      0: breakDust,
-      1: String(JEWEL_CRAFT_DUST_COST),
-      2: JEWEL_CRAFT_KAFRA_COST.toLocaleString(locale),
-      3: craftOdds,
-    };
-  });
-
   /** 原作 plaza 章節（La plaza de Prontera）的 NPC 列表（對齊 @game/stages 的 PLAZA_NPCS）。 */
   readonly plazaNpcs = [
     { sprite: 'npc_knight', name: 'wiki.guide.expeditionCaptain', desc: 'wiki.guide.pickAStageAndDifficultyAndHeadOutAMarksANewly' },
     { sprite: 'npc_vendor', name: 'wiki.guide.oreMerchant', desc: 'wiki.guide.buysYourGearAndCardsForKafraPointsAndSellsRef' },
     { sprite: 'npc_weapons', name: 'wiki.guide.weaponDealer', desc: 'wiki.guide.sellsTheStartingWeaponsFor60KafraPointsTheOne' },
-    { sprite: 'npc_smith', name: 'wiki.guide.hollgrehennTheBlacksmith', desc: 'wiki.guide.refinesGearUpTo10WithOresCarefulFrom5ItCanBre' },
+    { sprite: 'npc_smith', name: 'wiki.guide.hollgrehennTheBlacksmith', desc: 'wiki.guide.smithServices' },
     { sprite: 'npc_minister', name: 'wiki.guide.chroniclerOfDeeds', desc: 'wiki.guide.recordsAccountAchievementsAndWithTheirPointsS' },
     { sprite: 'npc_petkeeper', name: 'wiki.guide.petKeeper', desc: 'wiki.guide.sellsYourPetsAccessoriesAndEvolvesThem' },
     { sprite: 'npc_kafra', name: 'wiki.guide.presetKafra', desc: 'wiki.guide.saves3PresetsPerCharacterWithTheirStatsTalent' },
     { sprite: 'npc_stylist', name: 'wiki.guide.stylist', desc: 'wiki.guide.changesHairstyleHairColourAndClothingDyeForFr' },
     { sprite: 'npc_librarian', name: 'wiki.guide.librarian', desc: 'wiki.guide.meThisWiki' },
-    { sprite: 'npc_jeweler', name: 'wiki.guide.jeweler', desc: 'wiki.guide.breaksJewelsIntoGemDustCraftsNewOnesAndSocket' },
     { sprite: 'npc_tower', name: 'wiki.guide.towerGuardian', desc: 'wiki.guide.theEndlessTowerGateEndlessWaves' },
   ] as const;
 

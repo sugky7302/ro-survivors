@@ -15,6 +15,7 @@ export const CharacterPanelTab = {
   Cos: 'cos',
   Stats: 'stats',
   Talents: 'talents',
+  Expedition: 'expedition',
 } as const;
 
 /** 角色面板與導覽按鈕共用的分頁識別碼。 */
@@ -30,6 +31,9 @@ export interface DerivedCombatStats {
   readonly powerRanged: number;
   readonly powerMagic: number;
   readonly def: number;
+  readonly mdef: number;
+  readonly generalReductionPct: number;
+  readonly magicReductionPct: number;
   readonly damageReductionPct: number;
   readonly critChancePct: number;
   readonly critMultPct: number;

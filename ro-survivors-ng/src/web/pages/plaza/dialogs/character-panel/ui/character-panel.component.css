@@ -85,6 +85,29 @@ ro-character-panel {
     margin-bottom: 10px;
   }
 
+  .cp-tabrow ro-tabs {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .cp-tabrow .tabs {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+
+  .cp-tabrow .tab-btn {
+    padding-inline: 3px;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  @media (max-width: 880px) {
+    .cp-tabrow .tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .cp-tabrow ro-tabs { flex-basis: 100%; }
+    .cp-tabrow { gap: 4px; }
+    .cp-header { padding: 5px 8px; margin-bottom: 5px; }
+  }
+
   .gs-total {
     display: inline-flex;
     align-items: baseline;

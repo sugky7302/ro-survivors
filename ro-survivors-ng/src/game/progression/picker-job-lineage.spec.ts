@@ -1,3 +1,5 @@
+import { createRuntimeSkillSlot } from '../skills/skill-executor';
+import { normalizeAchievements } from '../achievements/achievement.rules';
 import { WeaponType } from '../items/item-identifiers';
 import { describe, expect, it } from 'vitest';
 import { normalizeAccountStash } from '../inventory/account-stash';
@@ -102,5 +104,72 @@ describe('轉職後的升級選卡', () => {
       const next = sim.fromSnapshot({ ...recorded, hand: undefined }, config);
       expect(next.pendingPicker?.choices.some(({ id }) => id === 'new:magnum')).toBe(skillPoolRules === 1);
     }
+  });
+});
+
+it('出征只攜帶普攻，核心保障首次選卡，放逐資格與鎖定清單隨局保存', () => {
+  const character = createCharacter(
+    { name: 'MageQA', job: 'mage', slot: 0, look: DEFAULT_CHARACTER_LOOK, stats: initialStats() },
+    { id: 'mage-pool', createdAt: 1, characters: [] },
+  );
+  const config: BattleInitConfig = {
+    character: { ...character, expedition: { core: 'coldbolt', banished: ['firebolt'] } },
+    stageId: 'prontera', difficulty: DEFAULT_DIFFICULTY, stash: normalizeAccountStash(), rng: () => 0,
+  };
+  const sim = createBattleSimulator();
+  sim.init(config);
+  expect(sim.toSnapshot(1).expeditionPlan?.banished).toEqual([]);
+  sim.init({ ...config, achievementProgress: normalizeAchievements({ perks: { banish: 1 } }) });
+  expect(sim.getState().player.skills).toHaveLength(1);
+  const saved = decodeRunSnapshot(encodeRunSnapshot(sim.toSnapshot(2)))!;
+  expect(saved.expeditionPlan?.banished).toEqual(['firebolt']);
+  sim.fromSnapshot(saved, { ...config, character });
+  sim.applyCheat({ kind: 'levelup' });
+  const hand = sim.getState().pendingPicker!.choices.map(choice => choice.targetId);
+  expect(hand[0]).toBe('coldbolt');
+  expect(hand).not.toContain('firebolt');
+  expect(sim.toSnapshot(3).expeditionPlan).toEqual(saved.expeditionPlan);
+});
+
+describe('出征分層選卡', () => {
+  const ids = ['firebolt', 'coldbolt', 'lightning_bolt', 'fire_wall', 'soul_strike', 'frost_diver', 'sight'];
+  /** 固定一組不受裝備影響的學習池，並把普攻放在主動技能以外。 */
+  function deal(count: number, random: number, pool = ids, maxSkills = 4) {
+    const activeSkills = [createRuntimeSkillSlot('atk_rod', true),
+      ...ids.slice(0, count).map(id => createRuntimeSkillSlot(id, false))];
+    return rollLevelUpChoices({
+      ...emptyHand('mage'), maxSkills, activeSkills, slots: ids.slice(0, count), rng: () => random,
+      firstLevel: count === 0,
+      expedition: {
+        core: pool.includes('coldbolt') ? 'coldbolt' : null, limit: 0, banished: [],
+        pool: pool.map(id => ({ id, name: id, level: 0, rune: false, weight: 100 })),
+      },
+    });
+  }
+
+  it.each([0, 0.99])('首輪與重抽都列三個不同新招，核心在首位 %s', random => {
+    const cards = deal(0, random);
+    expect(cards[0].targetId).toBe('coldbolt');
+    expect(new Set(cards.map(c => c.targetId)).size).toBe(3);
+    expect(cards.every(c => c.kind === 'new_skill')).toBe(true);
+  });
+
+  it.each([1, 2, 3])('已學 %i 招時各保留一格，第三格各半', count => {
+    for (const random of [0.49, 0.5]) {
+      const cards = deal(count, random);
+      expect(cards.map(c => c.kind)).toEqual(['new_skill', 'upgrade_skill', random < 0.5 ? 'new_skill' : 'upgrade_skill']);
+      expect(new Set(cards.map(c => c.targetId)).size).toBe(3);
+    }
+  });
+
+  it.each([4, 5, 6])('普攻不占 %i 格，最後一格填滿才停止提供學習卡', limit => {
+    expect(deal(limit - 1, 0, ids, limit).some(card => card.kind === 'new_skill')).toBe(true);
+    expect(deal(limit, 0, ids, limit).map(card => card.kind)).toEqual(Array(3).fill('upgrade_skill'));
+  });
+
+  it('滿四招只升級，極小池先出新招再補普攻', () => {
+    expect(deal(4, 0).map(c => c.kind)).toEqual(Array(3).fill('upgrade_skill'));
+    expect(deal(0, 0, ['coldbolt']).map(c => c.targetId)).toEqual(['coldbolt', 'atk_rod']);
+    expect(deal(0, 0, []).map(c => c.targetId)).toEqual(['atk_rod']);
   });
 });

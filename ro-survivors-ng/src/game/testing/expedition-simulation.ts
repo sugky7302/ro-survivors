@@ -1,0 +1,97 @@
+import { parseCosmeticCollection } from '../cosmetics';
+import { computeCharacterGearScore } from '../equipment/stats/gear-score';
+import { parsePetCollection } from '../pets';
+import { battleRewards } from '../progression/run-rewards';
+import { planRunSettlement, type RunSettlement } from '../progression/run-settlement';
+import type { BattleInitConfig } from '../runtime/battle-init';
+import { DefaultBattleSimulator } from '../runtime/battle-simulator';
+import { RunMode } from '../saves/run-session/checkpoint';
+import { getWorldEntryForStage } from '../stages/world-map.catalog';
+import { evaluateWorldEntry } from '../stages/world-map.rules';
+import { FIELD_DEADLINE_MS, FIELD_MVP_SEC } from '../stages/first-expedition';
+
+/** 固定步進與選卡偏好。完整投影用來核對畫面宿主，不影響決策。 */
+export interface SimulationOptions {
+  readonly stepMs?: number;
+  readonly fullView?: boolean;
+  readonly priority?: readonly string[];
+  readonly targetItem?: number;
+  /** 連續樣本在正式結算成功後接收合成進度。 */
+  readonly onSettled?: (result: RunSettlement) => void;
+  readonly progression?: { readonly mvpsDefeated: string[]; readonly stagesCleared: string[] };
+}
+
+/** 只接受可驗證的遠征。以獨立合成角色結算，絕不寫入玩家進度。 */
+export function simulateExpedition(config: BattleInitConfig, options: SimulationOptions = {}) {
+  const { character, stash, stageId, seed } = config;
+  const entry = getWorldEntryForStage(stageId, config.expandedContent);
+  const step = options.stepMs ?? 1000 / 60;
+  if (!entry || !stash || seed === undefined || !(step > 0 && step <= 50) || config.rng || config.training || config.isStory) {
+    throw new Error('樣本需要已知地圖、倉庫、固定種子及合法步長。');
+  }
+  const access = evaluateWorldEntry({
+    ...character, ...options.progression, gearScore: computeCharacterGearScore(character, stash),
+  }, entry);
+  if (!access.canEnter) return { outcome: 'rejected' as const, seed, reasons: access.missing };
+  const sim = new DefaultBattleSimulator();
+  sim.init(config);
+  const basic = sim.skills[0].id;
+  const idle = { moveX: 0, moveY: 0 };
+  const choices: string[] = [];
+  const offered: Record<string, number> = {};
+  const selected: Record<string, number> = {};
+  const priority = options.priority ?? [];
+  const counts: Record<string, number> = {};
+  let split = false;
+  let bossMs: number | null = null;
+  let thresholdMs: number | null = null;
+  const maxTicks = Math.ceil((sim.waveState.script.runLengthSec + 240) * 1000 / step);
+  for (let tick = 0; tick < maxTicks && !sim.summary; tick++) {
+    if (options.fullView) sim.step(step, idle);
+    else sim.stepIntermediate(step, idle);
+    for (const event of sim.drainEvents()) counts[event.type] = (counts[event.type] ?? 0) + 1;
+    while (sim.pendingPicker) {
+      const cards = sim.pendingPicker.choices;
+      let pick = 0;
+      let best = Infinity;
+      for (const [i, card] of cards.entries()) {
+        const id = card.targetId;
+        const index = priority.indexOf(id === basic ? 'basic' : id);
+        if (index >= 0 && index < best) { pick = i; best = index; }
+        if (card.kind === 'run_item') offered[id] = (offered[id] ?? 0) + 1;
+      }
+      const card = cards[pick];
+      if (card.effect === 'battle.splitOnHit') split = true;
+      choices.push(card.id);
+      if (card.kind === 'run_item') selected[card.targetId] = (selected[card.targetId] ?? 0) + 1;
+      sim.choosePickerOption(pick);
+    }
+    if (thresholdMs === null && sim.skills.some(s => !s.isBasic && s.level >= 5)) thresholdMs = sim.elapsedMs;
+    if (bossMs === null && sim.mvpsDefeated.length) bossMs = sim.elapsedMs;
+  }
+  const result = sim.summary;
+  if (!result || result.aborted) throw new Error('樣本未正常結算，不能歸入死亡或逾時。');
+  const outcome = result.victory ? 'victory' : sim.waveState.fieldRoute && result.elapsedMs >= FIELD_DEADLINE_MS
+    ? 'timeout' : 'death';
+  let serial = 0;
+  const settlement = planRunSettlement({
+    mode: RunMode.Expedition, characterId: character.id, roster: [character], stash, rewards: battleRewards(result),
+    pets: parsePetCollection({}), cosmetics: parseCosmeticCollection({}), settledIds: new Set(),
+    now: 1800000000000, makeUid: () => 'simulation-' + seed + '-' + serial++,
+  });
+  if (!settlement) throw new Error('正式結算拒絕樣本。');
+  options.onSettled?.(settlement);
+  const damage = Object.fromEntries(result.damageBySkill.map(s => [s.skillId, s.totalDamage]));
+  const total = Object.values(damage).reduce((a, b) => a + b, 0);
+  const shares = Object.fromEntries(Object.entries(damage).map(([id, amount]) => [id, amount / (total || 1)]));
+  return {
+    outcome, seed, step, elapsedMs: result.elapsedMs, survived180: result.elapsedMs >= 180000,
+    bossMs, bossFightMs: bossMs !== null && sim.waveState.fieldRoute ? bossMs - FIELD_MVP_SEC * 1000 : null,
+    thresholdMs, split, level: result.levelReached, kills: result.kills, counts, choices, offered, selected,
+    chestPicks: Object.values(selected).reduce((a, b) => a + b, 0), talents: character.talents ?? {},
+    damage, shares, basicShare: shares[basic] ?? 0, dps: total * 1000 / Math.max(1, result.elapsedMs),
+    gold: result.zenyEarned, rewards: result.fieldRewards, itemIds: result.lootGear.map(item => item.itemId),
+    targetFound: options.targetItem !== undefined && result.lootGear.some(item => item.itemId === options.targetItem),
+    settledItems: settlement.stash.inventory.length - stash.inventory.length,
+  } as const;
+}

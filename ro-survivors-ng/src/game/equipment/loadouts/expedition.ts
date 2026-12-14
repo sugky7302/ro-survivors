@@ -1,0 +1,44 @@
+import { z } from 'zod';
+
+export const expeditionId = z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_.:-]*$/);
+
+export const expeditionSelection = z.strictObject({
+  core: expeditionId.nullable(),
+  banished: z.array(expeditionId).readonly(),
+}).refine(({ core, banished }) =>
+  new Set(banished).size === banished.length && (core === null || !banished.includes(core)),
+).readonly();
+
+/** 保存角色或預設指定的核心與放逐清單，不含局內取得的技能。 */
+export type ExpeditionSelection = z.infer<typeof expeditionSelection>;
+
+/** 依放逐前的合法技能數計算上限。資格由帳號判定，不讀取局內次數。 */
+export function expeditionBanishLimit(size: number, unlocked: boolean): number {
+  return unlocked && Number.isSafeInteger(size) ? Math.max(0, Math.min(Math.floor(size * 0.4), size - 6)) : 0;
+}
+
+/** 比對目前合法池。鎖定時呼叫端須提供空的有效清單，原預設另存。 */
+export function isEligibleSelection(selection: ExpeditionSelection, pool: ReadonlySet<string>, unlocked: boolean): boolean {
+  return expeditionSelection.safeParse(selection).success &&
+    (selection.core === null || pool.has(selection.core)) &&
+    selection.banished.length <= expeditionBanishLimit(pool.size, unlocked) &&
+    selection.banished.every(id => pool.has(id));
+}
+
+/** 快照只接受有限的候選權重與合法配置，舊局可省略整份資料。 */
+export const expeditionPlanSchema = z.object({
+  pool: z.array(z.object({
+    id: expeditionId, name: z.string(), level: z.int().nonnegative(), rune: z.boolean(),
+    weight: z.literal([100, 150, 200]),
+  })),
+  limit: z.int().nonnegative(),
+  core: expeditionId.nullable(),
+  banished: z.array(expeditionId),
+}).refine(({ pool, limit, core, banished }) => {
+  const ids = new Set(pool.map(skill => skill.id));
+  return ids.size === pool.length && (limit === 0 || limit === expeditionBanishLimit(ids.size, true)) &&
+    isEligibleSelection({ core, banished }, ids, limit > 0);
+});
+
+/** 保存本局實際採用的職業技能池及放逐額度。 */
+export type ExpeditionPlan = z.infer<typeof expeditionPlanSchema>;

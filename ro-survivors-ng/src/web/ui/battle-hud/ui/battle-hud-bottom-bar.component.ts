@@ -12,18 +12,19 @@ import { cooldownProgress, isCooldownReady, type CooldownSample } from '../model
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './battle-hud-bottom-bar.component.css',
   template: `
-    <div id="skillbar" class="skillbar" data-testid="hud-skillbar">
+    <div id="skillbar" class="skillbar" [style.--skill-count]="maxSkills() + 1" data-testid="hud-skillbar">
       @for (skill of skills(); track skill.id) {
         <div class="skill-slot" [class.basic]="skill.isBasic" [class.passive]="skill.isPassive"
+          [class.fast]="!skill.isPassive && !skill.retrying && skill.maxCooldownMs < 250"
           [class.ready]="isSkillReady(skill)" tabindex="0" [attr.aria-label]="skill.nameKey | translate"
           [roSkillTooltip]="skill.tooltip ?? { id: skill.id, nameKey: skill.nameKey, icon: skill.icon, level: skill.level }"
-          tooltipPlacement="above" [attr.data-testid]="'cd-' + skill.id">
+          [tooltipOpenOnClick]="true" tooltipPlacement="above" [attr.data-testid]="'cd-' + skill.id">
           @if (skill.icon) {
             <img [src]="skill.icon" [alt]="skill.nameKey | translate" />
           } @else {
             <b class="skill-name">{{ skill.nameKey | translate }}</b>
           }
-          @if (!skill.isPassive) {
+          @if (!skill.isPassive && skill.maxCooldownMs >= 250) {
             <i #sweep class="cd" [attr.data-cd]="skill.id"></i>
             @if (skill.cooldownMs >= 950) {
               <span class="cdt">{{ cdSeconds(skill) }}</span>
@@ -137,8 +138,8 @@ export class BattleHudBottomBarComponent {
     return index;
   });
 
-  /** 套用普攻重試例外判斷可用狀態。 */
-  protected isSkillReady(skill: { isBasic?: boolean; cooldownMs: number }): boolean {
+  /** 重試中的技能可用，無須顯示施放遮罩。 */
+  protected isSkillReady(skill: SkillCooldownView): boolean {
     return isCooldownReady(skill);
   }
 

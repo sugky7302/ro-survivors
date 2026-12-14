@@ -25,11 +25,11 @@ type BattleStateView = Pick<BattleSimulationContext,
   | 'bossLootRules' | 'buffs' | 'buildDamageLogSnapshot' | 'castAnimMs' | 'castElement' | 'cheat'
   | 'chestsOpened' | 'combo' | 'config' | 'damageLogMap' | 'dead' | 'deadTargetMultiHitRules'
   | 'deityCombatRules' | 'derived' | 'difficulty' | 'mirrorImage' | 'elapsedMs' | 'endless' | 'events' | 'exp'
-  | 'expNext' | 'expandedContent' | 'facingX' | 'facingY' | 'getSkillDeityEntry' | 'getSkillDeityRank'
+  | 'expNext' | 'expandedContent' | 'facingX' | 'facingY'
   | 'hitFlashMs' | 'hp' | 'invulnMs' | 'isBankMode' | 'kafra' | 'kills' | 'killsByMonster' | 'level'
   | 'loadout' | 'lootBalls' | 'lootCards' | 'lootEggs' | 'lootGear' | 'lootJewels' | 'lootUntilMs'
   | 'mapBounds' | 'monsterScalingRules' | 'monsters' | 'moving' | 'multiTargetRules' | 'mvpsDefeated'
-  | 'needsSkillDeity' | 'overflowRules' | 'passiveRanks' | 'pendingLevelUps' | 'pendingPicker'
+  | 'overflowRules' | 'passiveRanks' | 'pendingLevelUps' | 'pendingPicker'
   | 'phase' | 'pickups' | 'playerStatusImmunityMs' | 'playerStatuses' | 'playerVx' | 'playerVy'
   | 'playerX' | 'playerY' | 'projectileTargetsRules' | 'projectiles' | 'revivesUsed' | 'shield'
   | 'skillAtomsRules' | 'skillLevelAffixRules' | 'skills' | 'soulCharge' | 'soulChargeAppliedAtMs'
@@ -41,9 +41,10 @@ type BattleStateView = Pick<BattleSimulationContext,
 
 /** 提供頁面目前戰鬥及各局快捷設定的唯讀狀態。 */
 export function getState(this: BattleStateView): BattleState {
-  const activeBossIds = this.monsters
-    .filter((m) => !m.dead && (m.tier === MonsterTier.Mini || m.tier === MonsterTier.Mvp))
-    .map((m) => m.id);
+  const activeBossIds: number[] = [];
+  for (const m of this.monsters) {
+    if (!m.dead && (m.tier === MonsterTier.Mini || m.tier === MonsterTier.Mvp)) activeBossIds.push(m.id);
+  }
   const festival = viewFestivalRare(this.waveState.festivalRare, this.elapsedMs);
   const nextBoss = this.config.training ? undefined : this.waveState.script.bosses[this.waveState.nextBossIndex] ?? festival?.nextBoss;
 
@@ -94,9 +95,8 @@ export function getState(this: BattleStateView): BattleState {
     passives: { ...this.passiveRanks },
     runItems: this.toItemKeyedRunItems(),
     runItemSlots: this.toPublicRunItemSlots(),
-    needsSkillDeity: this.needsSkillDeity(),
-    ...(this.getSkillDeityEntry() ? { skillDeityId: this.getSkillDeityEntry()!.item } : {}),
-    skillDeityRank: this.getSkillDeityRank(),
+    needsSkillDeity: false,
+    skillDeityRank: 0,
     buffs: this.buffs.map(
       (b): BattleBuffState => ({
         id: b.id,
@@ -181,7 +181,7 @@ export function getState(this: BattleStateView): BattleState {
     difficulty: this.difficulty,
     autoPick: this.autoSelectSkills,
     autoChest: this.autoSelectChests,
-    autoDeity: this.autoSelectDeity,
+    autoDeity: false,
     mapBounds: this.mapBounds,
     player,
     ...(this.battlePet && { pet: battlePetView(this.battlePet) }),
@@ -278,17 +278,23 @@ export function hasPendingDropReveal(this: BattleStateView): boolean {
   return this.events.some((event) => event.type === 'drop_reveal');
 }
 
-/** 整理可供 HUD 讀取的每技能傷害記錄。 */
+// 每次記錄傷害都會增加 hits。讀檔會重建條目，不必儲存或還原快取。
+const logViews = new WeakMap<object, BattleSkillDamageEntry>();
+
+/** 重用未變動的技能紀錄。排序使用新陣列，避免改寫較早的插值畫面。 */
 export function buildDamageLogSnapshot(this: BattleStateView): readonly BattleSkillDamageEntry[] {
-  return [...this.damageLogMap.values()]
-    .sort((a, b) => b.totalDamage - a.totalDamage)
-    .map((entry) => ({
-      skillId: entry.skillId,
-      totalDamage: Math.round(entry.totalDamage),
-      hits: entry.hits,
-      kills: entry.kills,
-      maxHit: Math.round(entry.maxHit),
-      sinceSec: entry.sinceSec,
-      byPart: { ...entry.byPart },
-    }));
+  const result: BattleSkillDamageEntry[] = [];
+  for (const entry of this.damageLogMap.values()) {
+    let view = logViews.get(entry);
+    if (!view || view.hits !== entry.hits) {
+      view = {
+        skillId: entry.skillId, totalDamage: Math.round(entry.totalDamage),
+        hits: entry.hits, kills: entry.kills, maxHit: Math.round(entry.maxHit),
+        sinceSec: entry.sinceSec, byPart: { ...entry.byPart },
+      };
+      logViews.set(entry, view);
+    }
+    result.push(view);
+  }
+  return result.sort((a, b) => this.damageLogMap.get(b.skillId)!.totalDamage - this.damageLogMap.get(a.skillId)!.totalDamage);
 }

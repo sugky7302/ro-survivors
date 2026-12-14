@@ -32,3 +32,8 @@ export function skillLevelValue(id: string, key: string, level: number): number 
   const index = Math.min(column.length, Math.max(1, Math.floor(level))) - 1;
   return column[index];
 }
+
+/** 只放大已學會技能的基礎倍率，普攻與投射物數量不受影響。 */
+export function skillLevelMultiplier(run: number, gear = 0): number {
+  return run < 1 ? 1 : 1 + 0.15 * (run + gear - 1);
+}

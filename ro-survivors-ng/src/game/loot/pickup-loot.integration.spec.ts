@@ -7,7 +7,7 @@ import { DEFAULT_DIFFICULTY } from '../difficulty/difficulty.catalog';
 
 import { createBattleSimulator } from '../runtime/battle-simulator';
 import type { BattleInitConfig } from '../runtime/battle-init';
-import { RUN_ITEM_SPECS } from '../run-items/run-item-specs.catalog';
+import { EXPEDITION_ITEMS } from '../run-items/expedition-items';
 
 const CENTER = 4096;
 const IDLE = { moveX: 0, moveY: 0 };
@@ -227,7 +227,7 @@ describe('經驗結晶與寶箱的戰鬥流程', () => {
     const startState = sim.fromSnapshot({
       ...snapshot, zeny: 30, expNext: 10000,
       pickups: [{ kind: 'chest', x: CENTER, y: CENTER - 20, value: 0 }],
-      perks: { ...snapshot.perks, banished: Object.keys(RUN_ITEM_SPECS) },
+      perks: { ...snapshot.perks, banished: EXPEDITION_ITEMS.map(item => item.id) },
     }, { ...config, expandedContent: false });
     const collected = sim.step(16, IDLE);
     expect(collected).toMatchObject({

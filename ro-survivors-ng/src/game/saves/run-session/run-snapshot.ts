@@ -56,6 +56,11 @@ export interface RunSnapshotV1 {
   readonly endowQuake?: { readonly remainingMs: number; readonly value: number };
   /** 缺省時續玩沿用舊技能池，避免重抽或解鎖不同候選。 */
   readonly skillPoolRules?: 1;
+  readonly phasedSkills?: 1;
+  /** 舊檔只有傷害總量，新遠征另存命中與擊殺數以重現結算。 */
+  readonly skillCounts?: Readonly<Record<string, { hits: number; kills: number }>>;
+  readonly fieldRoute?: import('../../stages/first-expedition').FieldRoute;
+  readonly expeditionPlan?: import('../../equipment/loadouts/expedition').ExpeditionPlan;
   /** 本局使用調降後的前期經驗曲線。缺少欄位時使用原作曲線。 */
   readonly earlyExpRules?: 1;
   /** 本局一般生成從整關怪物聯集抽（原作 mixPool）。缺少欄位時沿用逐波怪物池。 */

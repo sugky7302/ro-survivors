@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { castTimeSeconds, initialStats, RUN_SKILL_SLOTS } from '@game/characters';
+import { expeditionTiming } from '@game';
+import { initialStats } from '@game/characters';
 import { getFirstJobs, getJob, getSecondJobs, JobId, jobTranslationKey, type JobDef } from '@game/jobs';
 import {
-  ACTIVE_SKILL_SPECS, CARD_PROJECTILE_CAP, CARD_TARGET_CAP, getJobSkillPool, getSkill, isSecondJobSkill,
-  SKILL_TAG_LABEL_KEYS, SkillCastMode, SkillType, SKILL_TYPE_WIKI_META, SKILL_WIKI_DESC_KEYS,
-  SKILL_WIKI_TARGET_INFO, type SkillDef, type SkillUpgradeAspect, getJobTalents,
+  ACTIVE_SKILL_SPECS, CARD_PROJECTILE_CAP, CARD_TARGET_CAP, jobSkillIds, getSkill,
+  SKILL_TAG_LABEL_KEYS, SkillType, SKILL_TYPE_WIKI_META, SKILL_WIKI_DESC_KEYS,
+  SKILL_WIKI_TARGET_INFO, type SkillDef, type SkillUpgradeAspect,
 } from '@game/skills';
 import { AssetManifestService, resolveAssetUrl } from '@web/adapters/assets';
 import { formatLocale, localeKeySegment, TranslatePipe, TranslateService } from '@web/adapters/locale';
@@ -58,10 +59,6 @@ function buildJobTabs(): readonly SkillJobTab[] {
   ];
 }
 
-function ownSkillIds(job: JobDef): readonly string[] {
-  if (job.rank === 1) return getJobSkillPool(job.id);
-  return [...new Set(getJobTalents(job.id).flatMap(({ learn }) => (learn ? [learn] : [])))];
-}
 
 /** 百科技能章（對齊原作 `B9` 與 `J9`）：運作方式、類型強化表、投射物／貫穿提示與全職業技能檢視。 */
 @Component({
@@ -77,7 +74,6 @@ export class WikiSkillsComponent {
 
   protected readonly selectedJobKey = signal<JobId | 'dancer'>(JobId.Swordsman);
   protected readonly jobTabs = buildJobTabs();
-  protected readonly skillSlotArgs = { 0: RUN_SKILL_SLOTS[1], 1: RUN_SKILL_SLOTS[2] };
   protected readonly projectileTipArgs = { 0: CARD_PROJECTILE_CAP, 1: CARD_TARGET_CAP };
 
   protected readonly typeRows = computed(() =>
@@ -104,8 +100,8 @@ export class WikiSkillsComponent {
 
   protected readonly skillCards = computed(() => {
     const tab = this.selectedJob();
-    const ids = ownSkillIds(tab.job);
-    const baseDex = initialStats().dex;
+    const ids = jobSkillIds(tab.job.id);
+    const base = initialStats();
     return ids.flatMap((id) => {
       const skill = getSkill(id);
       if (!skill) return [];
@@ -113,7 +109,7 @@ export class WikiSkillsComponent {
       const typeLabel = type
         ? this.i18n.translate(`wiki.skillType.${type}`)
         : '';
-      const castLabel = this.formatCastLabel(skill, baseDex);
+      const castLabel = this.formatCastLabel(skill, base);
       const subtitle = castLabel ? (typeLabel ? `${typeLabel} · ${castLabel}` : castLabel) : typeLabel;
       const tags = skill.tags.map((tag) => this.i18n.translate(SKILL_TAG_LABEL_KEYS[tag]));
       const descKey = SKILL_WIKI_DESC_KEYS[skill.id] ?? skill.desc ?? '';
@@ -126,15 +122,12 @@ export class WikiSkillsComponent {
     return resolveAssetUrl(`icons/${icon}.png`, this.assets.base());
   }
 
-  /** 格式化百科的詠唱提示。S2 技能使用技能規格的基準時間。 */
-  private formatCastLabel(skill: SkillDef, dex: number): string {
-    if (!skill.cast) return '';
-    const s2 = isSecondJobSkill(skill.id) ? ACTIVE_SKILL_SPECS[skill.id] : undefined;
-    const baseCast = skill.cast.mode === SkillCastMode.Area ? 5 : 2;
-    const seconds = castTimeSeconds(s2?.castTime ?? baseCast, skill.cast.mode, dex, 0);
+  /** 使用出征三段計時與未配點角色的素質。 */
+  private formatCastLabel(skill: SkillDef, stats: ReturnType<typeof initialStats>): string {
+    if (!skill.cast || !ACTIVE_SKILL_SPECS[skill.id]) return '';
+    const seconds = expeditionTiming(skill.id, stats).castMs / 1000;
     if (seconds <= 0) return this.i18n.translate('wiki.guide.instantCast');
-    const displayedSeconds = s2 ? seconds : Math.round(seconds * 10) / 10;
-    const formatted = displayedSeconds.toLocaleString(formatLocale(this.i18n.locale(), 'interface'));
+    const formatted = seconds.toLocaleString(formatLocale(this.i18n.locale(), 'interface'));
     return `${this.i18n.translate('wiki.guide.cast')} ${formatted} s`;
   }
 

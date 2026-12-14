@@ -1,3 +1,4 @@
+import { JOB_SCALING_BY_ID } from '../jobs/jobs.catalog';
 import { scoreTrigger } from '../equipment/gear-effects/trigger-skill';
 import type { CardStatusInflictModifier, ExpandedCardDefinition } from './card-modifiers.rules';
 import { CARD_ART_ALIASES, CARD_CATALOG } from './cards.catalog';
@@ -112,32 +113,6 @@ const CARD_SCALING_WEIGHTS: Readonly<Record<CardJobScaling, Readonly<Record<stri
   },
 };
 
-const JOB_SCALING_LOOKUP: Readonly<Record<string, CardJobScaling>> = {
-  swordsman: 'melee',
-  mage: 'magic',
-  archer: 'ranged',
-  acolyte: 'magic',
-  thief: 'melee',
-  merchant: 'melee',
-  taekwon: 'melee',
-  ninja: 'ranged',
-  gunslinger: 'ranged',
-  knight: 'melee',
-  crusader: 'melee',
-  wizard: 'magic',
-  sage: 'magic',
-  hunter: 'ranged',
-  bard: 'ranged',
-  priest: 'magic',
-  monk: 'melee',
-  assassin: 'melee',
-  rogue: 'melee',
-  blacksmith: 'melee',
-  alchemist: 'melee',
-  star_gladiator: 'melee',
-  soul_linker: 'magic',
-};
-
 /** 依卡片 ID 查詢原作卡片定義 */
 export function getCardById(cardId: number): CardDefinition | undefined {
   return CARD_CATALOG[cardId];
@@ -238,7 +213,7 @@ export function scoreCard(cardOrId: number | CardDefinition, jobOrScaling: strin
   const scaling: CardJobScaling =
     jobOrScaling === 'melee' || jobOrScaling === 'ranged' || jobOrScaling === 'magic'
       ? jobOrScaling
-      : (JOB_SCALING_LOOKUP[jobOrScaling] ?? 'melee');
+      : (JOB_SCALING_BY_ID[jobOrScaling] ?? 'melee');
   const weights: Record<string, number> = {
     ...CARD_BASE_WEIGHTS,
     ...CARD_SCALING_WEIGHTS[scaling],

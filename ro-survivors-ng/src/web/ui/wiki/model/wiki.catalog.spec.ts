@@ -11,13 +11,13 @@ import {
 } from '../index';
 
 describe('web/ui/wiki 目錄、搜尋與計算機純規則', () => {
-  it('包含 21 個單機章節，並引用完整實體目錄', () => {
-    expect(WIKI_SECTIONS).toHaveLength(21);
+  it('包含 19 個單機章節，並引用完整實體目錄', () => {
+    expect(WIKI_SECTIONS).toHaveLength(19);
     expect(WIKI_SECTIONS.some((s) => s.id === 'collection')).toBe(true);
-    expect(WIKI_SECTIONS.some((s) => s.id === 'jewels')).toBe(true);
+    expect(WIKI_SECTIONS.some((s) => String(s.id) === 'jewels')).toBe(false);
     expect(WIKI_SECTIONS.some((s) => (s.id as string) === 'online')).toBe(false);
     expect(WIKI_DATA_SNAPSHOT.equipmentList).toHaveLength(306);
-    expect(WIKI_DATA_SNAPSHOT.cardList).toHaveLength(139);
+    expect(WIKI_DATA_SNAPSHOT.cardList).toHaveLength(141);
     expect(WIKI_DATA_SNAPSHOT.stages).toHaveLength(14);
   });
 
@@ -36,49 +36,23 @@ describe('web/ui/wiki 目錄、搜尋與計算機純規則', () => {
   it('支援全形正規化與多關鍵字交集搜尋', () => {
     expect(normalizeWikiQuery('　ＴＩＥＲ 3　')).toBe('tier 3');
     const hits = filterWikiSections('tier 3 寶石');
-    expect(hits.map((h) => h.id)).toContain('jewels');
+    expect(hits.map((h) => h.id)).not.toContain('jewels');
   });
 
-  it('evaluateWikiCalculator 對齊原作 P0/xr/xJ/MJ 公式（含 50 點軟上限與二轉 1.25x 跳階）', () => {
+  it('evaluateWikiCalculator 依總素質換算攻防、詠唱與二轉威力', () => {
     const r1 = evaluateWikiCalculator({
-      str: 20,
-      agi: 10,
-      vit: 20,
-      int: 15,
-      dex: 10,
-      luk: 10,
-      gearAtk: 100,
-      gearMatk: 50,
-      gearDef: 80,
-      jobRank: 1,
+      str: 20, agi: 10, vit: 20, int: 15, dex: 10, luk: 10,
+      gearAtk: 100, gearMatk: 50, gearDef: 80, jobRank: 1,
     });
-    expect(r1.meleeAtk).toBe(160);
-    expect(r1.rangedAtk).toBe(150);
-    expect(r1.matk).toBe(95);
-    expect(r1.maxHpPct).toBe(40);
-    expect(r1.maxHp).toBe(140);
-    expect(r1.regen).toBe(2);
-    expect(r1.critPct).toBe(6);
-    expect(r1.fleePct).toBe(3); // 0.002*10 + 0.001*10 = 3%
-    expect(r1.drPct).toBe(50); // xJ(80) = 80/(80+80) = 50%
-    expect(r1.singleCastSec).toBe(1.8);
-    expect(r1.areaCastSec).toBeCloseTo(4.67, 2);
-
+    expect(r1).toMatchObject({
+      meleeAtk: 130, rangedAtk: 115, matk: 76, maxHpPct: 20, maxHp: 120, regen: 0,
+      critPct: 6, fleePct: 3, drPct: 47.4, singleCastSec: 1.65, areaCastSec: 4.42,
+    });
     const r2 = evaluateWikiCalculator({
-      str: 80, // 超過 50 觸發 P0 軟上限：50 + 20*(sqrt(4)-1) = 70
-      agi: 99,
-      vit: 30,
-      int: 80,
-      dex: 50,
-      luk: 50,
-      gearAtk: 100,
-      gearMatk: 100,
-      gearDef: 80,
-      jobRank: 2,
+      str: 80, agi: 99, vit: 30, int: 80, dex: 50, luk: 50,
+      gearAtk: 100, gearMatk: 100, gearDef: 80, jobRank: 2,
     });
-    expect(r2.meleeAtk).toBe(310); // 100 + 3*70
-    expect(r2.matk).toBe(310);
+    expect(r2).toMatchObject({ meleeAtk: 220, matk: 260, fleePct: 24.8 });
     expect(r2.powerMelee).toBeGreaterThan(r1.powerMelee * 1.25);
-    expect(r2.fleePct).toBe(24.8);
   });
 });

@@ -1,3 +1,4 @@
+import { expeditionSelection } from '../equipment/loadouts/expedition';
 import { activeAdvancement, secondarySpecialization } from './advancement';
 import { JobId } from '../jobs';
 import {
@@ -198,6 +199,7 @@ export function normalizeCharacter(input: CharacterV1): Character {
 
   return {
     ...saved, ...progress, job, promotion,
+    expedition: expeditionSelection.safeParse(saved.expedition).data,
     advancedJob: activeAdvancement(saved), secondarySpec: secondarySpecialization(saved),
     look: { ...saved.look, cloth },
     stats,

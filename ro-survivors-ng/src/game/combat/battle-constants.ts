@@ -83,7 +83,7 @@ export const BLEED_DURATION_SEC = 3;
 /** 流血吸血每秒上限占最大 HP 比例，來源：main `v7=.1` */
 export const BLEED_HEAL_CAP_PER_SEC_PCT = 0.1;
 /** 對 Boss 的毒傷係數，來源：main `JE`（約 0.4） */
-export const BOSS_POISON_MULT = 0.4;
+export { BOSS_POISON_MULT } from './boss-multipliers';
 
 // 波次、精英、獸潮、MVP 與 Tier 3 修飾詞常數
 
@@ -156,8 +156,6 @@ export const MOB_MEAT_DROP_CHANCE = 0.015; // S7
 export const MEAT_PITY_INTERVAL_SEC = 45; // E7
 export const MEAT_STORY_PITY_INTERVAL_SEC = 25; // A7
 export const MEAT_BASE_HEAL = 30; // $7
-/** Tier 3 寶石掉落機率（Boss 擊殺） */
-export const BOSS_JEWEL_DROP_CHANCE = 0.35;
 
 /** 品質最低門檻，來源：soul_linker `qJ=1, TU=2, zU=3, ml=4` */
 export const QUALITY_UNCOMMON = 1;
@@ -186,9 +184,7 @@ export const COMBO_MAX_DMG_MULT = 1.3;
 
 // 升級系統與稀有度常數（soul_linker `xu, w1, Aw, FJ`）
 
-/** 技能槽位上限（一轉 4 格、二轉 5 格），來源：soul_linker `Aw=4, FJ(rank)` */
-export const BASE_SKILL_SLOTS = 4;
-export const SECOND_JOB_SKILL_SLOTS = 5;
+export { maxSkillSlotsForRank } from './combat.constants';
 
 /** 升級卡 5 階稀有度倍率與基礎權重，來源：soul_linker `cm / w1` */
 export const RARITY_UPGRADE_MULTS: readonly number[] = [1, 1.25, 1.5, 2, 3];
@@ -248,60 +244,7 @@ export const WEAPON_TYPE_TO_BASIC_SKILL: Readonly<Partial<Record<WeaponType, str
 
 // 對 Boss 技能傷害修正係數表（soul_linker `MQ / CQ`）
 
-export const BOSS_SKILL_DAMAGE_SCALE: Readonly<Record<string, number>> = {
-  bash: 0.65,
-  envenom: 0.65,
-  throw_stone: 0.65,
-  mammonite: 0.65,
-  double_strafe: 0.35,
-  holy_smite: 0.35,
-  ruwach: 0.35,
-  heel_drop: 0.35,
-  triple_action: 0.35,
-  tracking: 0.35,
-  firebolt: 0.4,
-  coldbolt: 0.4,
-  lightning: 0.4,
-  soul_strike: 0.4,
-  holy_light: 0.65,
-  sight: 0.4,
-  thunderstorm: 0.4,
-  arrow_rain: 0.4,
-  decrease_agi: 0.4,
-  tornado_kick: 0.4,
-  roundhouse: 0.4,
-  flaming_petals: 0.4,
-  lightning_strike: 0.4,
-  spread_attack: 0.4,
-  desperado: 0.4,
-  ground_drift: 0.4,
-  meteor_storm: 0.4,
-  fire_pillar: 0.4,
-  frost_nova: 0.4,
-  storm_gust: 0.4,
-  lord_of_vermilion: 0.4,
-  heavens_drive: 0.4,
-  dissonance: 0.4,
-  benedictio: 0.4,
-  magnus_exorcismus: 0.4,
-  full_moon_kick: 0.4,
-  magnum: 0.55,
-  sword_dance: 0.55,
-  provoke: 0.55,
-  demoralizing_shout: 0.55,
-  fan_of_knives: 0.55,
-  zeny_rain: 0.55,
-  grand_cross: 0.55,
-  raid: 0.55,
-  axe_tornado: 0.55,
-  rush_quake: 0.55,
-  greed: 0.55,
-  ore_discovery: 0.55,
-  cart_revolution: 0.8,
-};
-
-export const BOSS_BASIC_SWORD_LINE_SCALE = 0.65; // CQ.sword
-export const BOSS_BASIC_SHADOW_SCALE = 0.2; // CQ.shadow
+export { BOSS_SKILL_DAMAGE_SCALE, BOSS_BASIC_SWORD_LINE_SCALE, BOSS_BASIC_SHADOW_SCALE } from './boss-multipliers';
 export const BOSS_BASIC_SCALED_JOBS: readonly string[] = ['swordsman', 'archer']; // CQ.jobs
 
 // 屬性剋制表（main `a8=1.5, s8=.75, vv, yA, wS`）
@@ -450,11 +393,6 @@ export function comboDamageMultiplier(comboCount: number): number {
 export function resolveBasicSkillId(weaponType?: WeaponType): string {
   if (!weaponType) return 'atk_fist';
   return WEAPON_TYPE_TO_BASIC_SKILL[weaponType] ?? 'atk_fist';
-}
-
-/** 技能槽位上限（soul_linker `FJ`） */
-export function maxSkillSlotsForRank(rank: number): number {
-  return rank >= 2 ? SECOND_JOB_SKILL_SLOTS : BASE_SKILL_SLOTS;
 }
 
 /** 單一技能空增量物件（soul_linker `LU`） */

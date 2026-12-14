@@ -1,5 +1,9 @@
 {
   "chronicle": {
+    "banishUnlock": "El primer rango cuesta {cost} puntos y desbloquea el destierro previo en Personaje.",
+    "banishUnlocked": "Destierro previo desbloqueado. Los demás rangos solo añaden usos en partida.",
+    "confirmUnlock": "Desbloquear · {cost}",
+    "cancelUnlock": "Cancelar",
     "chroniclerOfDeeds": "Cronista de hazañas",
     "deedPoints": "Puntos de hazaña",
     "level": "Nivel",

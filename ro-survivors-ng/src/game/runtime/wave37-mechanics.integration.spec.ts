@@ -50,10 +50,11 @@ function advance(sim: BattleSimulator, ms: number): BattleEvent[] {
 }
 
 describe('Wave 37 模擬器整合驗證（runItems 一格一類、lootUntilMs、drop_reveal、流星雨與同組頭目狂暴）', () => {
-  it('runItems 以槽位為鍵：同槽同物疊加與取最高品質、同槽異物直接替換，且寶箱不再骰出同格第二件', () => {
+  it('無出征配置的舊局 runItems 以槽位為鍵：同槽同物疊加與取最高品質、同槽異物直接替換，且寶箱不再骰出同格第二件', () => {
     // 1. 取得第一瓶 potion（p_regen, quality 1）
     const cfg = makeConfig({ isStory: true });
     const sim = restoreSim(cfg, {
+      expeditionPlan: undefined,
       hand: savePickerHand({
         source: 'chest',
         rerollsLeft: 0,

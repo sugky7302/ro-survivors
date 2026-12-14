@@ -52,6 +52,9 @@ function validateEntry(key: ProgressKey, value: unknown, rules: SaveValidators):
   switch (key) {
     case SAVE_CHARACTERS_KEY:
       return rules.characters(value);
+    case 'ro-survivors.presets.v1':
+      return isSaveRecord(value) && Object.values(value).every(slots => Array.isArray(slots) &&
+        slots.every(slot => slot === null || (isSaveRecord(slot) && isSaveRecord(slot['data']) && slot['data']['v'] === 1)));
     case 'ro-survivors.account.v1':
       return rules.account(value);
     case 'ro-survivors.pets.v1':

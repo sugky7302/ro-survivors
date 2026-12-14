@@ -1,3 +1,4 @@
+import { elixirBonus } from '../run-items/expedition-items';
 import { maxSkillSlotsForRank } from '../combat/battle-constants';
 import { BattlePickerChoiceKind, type BattlePickerChoice } from '../progression/picker-state';
 import { ACTIVE_SKILL_SPECS, PASSIVE_SKILL_SPECS } from '../skills/skill-specs.catalog';
@@ -16,16 +17,19 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattlePickerRolls = Pick<BattleSimulationContext,
-  | 'banishedIds' | 'chooseRunItem' | 'config' | 'derived' | 'difficulty' | 'expandedContent'
-  | 'focusedIds' | 'healPlayer' | 'level' | 'loadout' | 'nextPassiveBonuses' | 'passiveRanks'
+  | 'events' | 'bankedLevels' | 'banishedIds' | 'chooseRunItem' | 'config' | 'derived' | 'difficulty' | 'expandedContent'
+  | 'focusedIds' | 'healPlayer' | 'level' | 'pendingLevelUps' | 'loadout' | 'nextPassiveBonuses' | 'passiveRanks'
   | 'passives' | 'pendingPicker' | 'perksLeft' | 'phase' | 'recomputeStats' | 'resolveRunItemSlot'
-  | 'rng' | 'rollCurrentChestChoices' | 'rollCurrentLevelChoices' | 'runItemSlots' | 'setSkillDeity'
+  | 'rng' | 'rollCurrentChestChoices' | 'rollCurrentLevelChoices' | 'runItemSlots'
   | 'skillSlots' | 'skills' | 'stats' | 'zeny'
 >;
 
 /** 用本局上鎖的技能池規則抽卡。塔樓可提供獨立的固定 RNG。 */
 export function rollCurrentLevelChoices(this: BattlePickerRolls, rngOverride?: () => number): BattlePickerChoice[] {
   return rollLevelUpChoices({
+    expedition: this.config.expeditionPlan,
+    // 一次拾取可能連升多級。待選數包含當前手牌，重抽不會消耗待選數。
+    firstLevel: this.level - Math.max(1, this.pendingLevelUps) === 1,
     jobId: this.config.character.job,
     promotionId: this.config.character.promotion,
     skillPoolRules: this.config.skillPoolRules,
@@ -37,7 +41,8 @@ export function rollCurrentLevelChoices(this: BattlePickerRolls, rngOverride?: (
     activeSkills: this.skills,
     passiveRanks: this.passiveRanks,
     passiveValues: this.passives,
-    discovery: this.stats.discovery,
+    discovery: this.config.expeditionPlan
+      ? this.stats.luckDiscoveryBonus + elixirBonus(this.runItemSlots, 'luck') : this.stats.discovery,
     easyMode: this.difficulty.easy === 1,
     banishedIds: this.banishedIds,
     focusedIds: this.focusedIds,
@@ -69,10 +74,13 @@ export function rerollChestChoices(
 export function rollChestSlotReplacement(this: BattlePickerRolls, target: BattlePickerChoice): BattlePickerChoice | undefined {
   const slot = target.descriptionKey as Parameters<typeof rollChestSlotChoice>[1];
   return rollChestSlotChoice({
-    discovery: this.stats.discovery,
+    discovery: this.config.expeditionPlan
+      ? this.stats.luckDiscoveryBonus + elixirBonus(this.runItemSlots, 'luck') : this.stats.discovery,
     easyMode: this.difficulty.easy === 1,
-    banishedIds: this.banishedIds,
+    banishedIds: new Set([...this.banishedIds, ...(this.pendingPicker?.choices ?? [])
+      .filter(choice => choice.id !== target.id).map(choice => choice.targetId)]),
     focusedIds: this.focusedIds,
+    freeSlots: !!this.config.expeditionPlan,
     occupiedSlots: this.runItemSlots,
     expandedContent: this.expandedContent,
     damagePotionRules: this.config.damagePotionRules,
@@ -83,10 +91,12 @@ export function rollChestSlotReplacement(this: BattlePickerRolls, target: Battle
 /** 依當前戰鬥條件產生寶箱選項。 */
 export function rollCurrentChestChoices(this: BattlePickerRolls): BattlePickerChoice[] {
   return rollChestChoices({
-    discovery: this.stats.discovery,
+    discovery: this.config.expeditionPlan
+      ? this.stats.luckDiscoveryBonus + elixirBonus(this.runItemSlots, 'luck') : this.stats.discovery,
     easyMode: this.difficulty.easy === 1,
     banishedIds: this.banishedIds,
     focusedIds: this.focusedIds,
+    freeSlots: !!this.config.expeditionPlan,
     occupiedSlots: this.runItemSlots,
     expandedContent: this.expandedContent,
     damagePotionRules: this.config.damagePotionRules,
@@ -97,6 +107,15 @@ export function rollCurrentChestChoices(this: BattlePickerRolls): BattlePickerCh
 /** 以當前的升級來源開啟選卡。 */
 export function openLevelPicker(this: BattlePickerRolls, source: 'level' | 'bank'): void {
   const choices = this.rollCurrentLevelChoices();
+  if (!choices.length) {
+    // 待選期間池子不會改變。所有剩餘升級都沒有合法候選，不重複打開空手牌。
+    this.events.push({ type: 'loot_message', key: 'battle.emptyHand' });
+    this.pendingPicker = null;
+    this.pendingLevelUps = 0;
+    this.bankedLevels = 0;
+    this.phase = 'running';
+    return;
+  }
   this.pendingPicker = createPickerState({
     source,
     level: this.level,
@@ -131,6 +150,8 @@ export function applyPickerChoice(this: BattlePickerRolls, choice: BattlePickerC
       this.zeny += choice.amount ?? 50;
       break;
     case BattlePickerChoiceKind.NewSkill:
+      // 續玩的舊手牌也要重驗容量，避免已滿格時再加入新招。
+      if (this.skills.filter(skill => !skill.isBasic).length >= maxSkillSlotsForRank(this.derived.jobRank)) return;
       if (ACTIVE_SKILL_SPECS[choice.targetId]) {
         if (!this.skills.some((s) => s.id === choice.targetId)) {
           this.skills.push(createRuntimeSkillSlot(choice.targetId, false));
@@ -145,6 +166,7 @@ export function applyPickerChoice(this: BattlePickerRolls, choice: BattlePickerC
       if (slot && choice.aspect && choice.amount !== undefined) {
         applySkillUpgrade(slot, {
           aspect: choice.aspect,
+          ...(choice.levels && { levels: choice.levels }),
           rarity: choice.rarity,
           amount: choice.amount,
           effect: choice.effect,
@@ -172,10 +194,6 @@ export function applyPickerChoice(this: BattlePickerRolls, choice: BattlePickerC
         this.chooseRunItem(slotId, choice.targetId, val, choice.rarity);
         this.recomputeStats(false);
       }
-      break;
-    }
-    case BattlePickerChoiceKind.Deity: {
-      this.setSkillDeity(choice.targetId);
       break;
     }
     default:

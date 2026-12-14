@@ -266,3 +266,56 @@ describe('獸人村與迷宮森林卡片', () => {
     }
   });
 });
+
+it('血腥騎士卡在命中處獨立施放，四個主動技能與普攻維持原狀', () => {
+  const { config } = start();
+  const weapon = { uid: 'sword', itemId: 1104, cards: [99001] };
+  const sim = new DefaultBattleSimulator();
+  sim.init({ ...config, character: { ...config.character, equipped: { weapon: weapon.uid } },
+    stash: normalizeAccountStash({ inventory: [weapon] }),
+    testInitialSkills: ['bash', 'magnum', 'firebolt', 'coldbolt'] });
+  const initial = sim.skills.map(slot => slot.id);
+  expect(initial).toHaveLength(5);
+  expect(sim.gearTriggers[0]).toMatchObject({ chance: 0.08, level: 5, cooldownMs: 250 });
+  const targetId = sim.spawnTestMonster({ defId: 'poring', x: 1380, y: 1200, hp: 5000 })!;
+  const monster = sim.monstersById.get(targetId)!;
+  const hit = { monster, rawDamage: 5, skillId: initial[0]!, isBasic: true, fromX: 1200, fromY: 1200, element: 'neutral' };
+  sim.damageMonsterWithPipeline(hit);
+  sim.damageMonsterWithPipeline(hit);
+  expect(meteors(sim)).toHaveLength(6);
+  expect(meteors(sim)[0]!.source.fromX).toBe(1380);
+  tickGearEffectState(sim.gearEffectState, 250, 0);
+  sim.damageMonsterWithPipeline(hit);
+  expect(meteors(sim)).toHaveLength(12);
+  expect(sim.skills.map(slot => slot.id)).toEqual(initial);
+});
+
+it('法師套卡只放大卡片觸發，缺少部位時恢復原機率', () => {
+  const gear = [
+    { uid: 'a', itemId: 1104, cards: [99001, 4025] },
+    { uid: 'b', itemId: 2502, cards: [4071] },
+    { uid: 'c', itemId: 2603, cards: [99002] },
+  ];
+  expect(collectGearTriggers(gear, true)[0]).toMatchObject({ chance: 0.12, inheritLevel: true });
+  expect(collectGearTriggers(gear.slice(0, 2), true)[0]?.chance).toBe(0.08);
+  expect(collectGearTriggers([{ ...gear[0]!, cards: [99001, 4025, 4071, 99002] }], true)[0]?.chance).toBe(0.08);
+});
+
+it('套卡以觸發當下最高主動等級施法，不採用普攻等級或預先加入技能池', () => {
+  const { config } = start();
+  const sim = new DefaultBattleSimulator();
+  const inventory = [
+    { uid: 'a', itemId: 1104, cards: [99001, 4025] },
+    { uid: 'b', itemId: 2502, cards: [4071] },
+    { uid: 'c', itemId: 2603, cards: [99002] },
+  ];
+  sim.init({ ...config, character: { ...config.character, equipped: { weapon: 'a', garment: 'b', acc1: 'c' } },
+    stash: normalizeAccountStash({ inventory }), testInitialSkills: ['bash', 'magnum', 'firebolt', 'coldbolt'] });
+  sim.skills[0]!.level = 10;
+  sim.skills[2]!.level = 3;
+  const id = sim.spawnTestMonster({ defId: 'poring', x: 1380, y: 1200, hp: 5000 })!;
+  sim.damageMonsterWithPipeline({ monster: sim.monstersById.get(id)!, rawDamage: 5, skillId: 'bash',
+    isBasic: false, fromX: 1200, fromY: 1200, element: 'neutral' });
+  expect(meteors(sim)).toHaveLength(triggerSkillValues({ ...sim.gearTriggers[0]!, level: 3 }).hits);
+  expect(sim.getSkillTooltipStats('meteor_storm')).toBeUndefined();
+});

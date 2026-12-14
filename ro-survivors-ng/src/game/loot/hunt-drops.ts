@@ -28,8 +28,7 @@ function buildHuntPool(entryId: string, monster: string, expanded: boolean, vers
   for (const row of local) {
     if (row.kind === 'gear' && row.rate !== undefined) equipment.push({ id: row.id, rate: row.rate });
   }
-  const jewels = local.filter(row => row.kind === 'jewel');
-  return { card, cardId, equipment, jewels };
+  return { card, cardId, equipment };
 }
 
 const cachedPools = new Map<string, ReturnType<typeof buildHuntPool>>();
@@ -48,9 +47,8 @@ export function huntPool(entryId: string, monster: string, expanded: boolean, ve
 /** 只列出該入口確實會套用的倍率。一般卡池沿用基礎倍率，固定掉率不受追加規則影響。 */
 export function huntBenefits(entryId: string) {
   const local = rows.filter(row => row.entries.includes(entryId));
-  const categories: (keyof Pick<HuntRewards, 'exp' | 'gear' | 'card' | 'jewel'>)[] = ['exp', 'gear'];
+  const categories: (keyof Pick<HuntRewards, 'exp' | 'gear' | 'card'>)[] = ['exp', 'gear'];
   if (local.some(row => row.kind === 'card' && row.boost)) categories.push('card');
-  if (local.some(row => row.kind === 'jewel' && row.boost)) categories.push('jewel');
   return categories;
 }
 
@@ -93,8 +91,6 @@ export function listHuntSources(expanded: boolean): HuntSource[] {
       for (const { id, rate } of pool.equipment) {
         result.push({ ...base, kind: 'gear', id, gearRate: rate, regional: rows.find(row => row.kind === 'gear' && row.id === id && row.monster === monster && row.entries.includes(entryId)) });
       }
-      for (const regional of pool.jewels) result.push({ ...base, kind: 'jewel', id: regional.id, regional });
-      if (boss && gate.tier >= 3) result.push({ ...base, kind: 'jewel', id: 'g' });
       if (boss && expanded) {
         for (const { id } of genericCards) result.push({ ...base, kind: 'card', id, random: true });
       }

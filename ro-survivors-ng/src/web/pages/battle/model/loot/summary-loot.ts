@@ -1,18 +1,16 @@
 import type { JobId } from '@game/jobs';
 import {
   CARD_FILTER_SLOTS, getCardArtworkId, getCardArtworkPath, getCardById, getExpandedCardById,
-  isExpandedCard, JEWEL_COLOR_META, JEWEL_FIXED_STAT_LABELS, JEWEL_UTILITY_LABELS, getJewelValue,
-  parseJewelKey, JewelColor,
+  isExpandedCard,
 } from '@game/items';
 import { translateItemAssetName } from '@web/ui/item';
 import type { GearAffix } from '@game/equipment';
-import { getRarityByIndex } from '@web/shared/rarity';
 import { PET_CATALOG } from '@game/inventory';
-import { FESTIVAL_RECIPES, FESTIVAL_FRAGMENT_IDS, type BattleSummary, getActiveSkillSpec, QUALITY_EPIC } from '@game/stages';
+import { FESTIVAL_RECIPES, FESTIVAL_FRAGMENT_IDS, type BattleSummary, QUALITY_EPIC } from '@game/stages';
 import {
   resolveManifestCardImageUrl, resolveManifestIconUrl, resolveManifestItemIconUrl, type AssetManifest,
 } from '@web/adapters/assets';
-import { formatLocale, type Locale, type Translator } from '@web/adapters/locale';
+import { type Locale, type Translator } from '@web/adapters/locale';
 import { buildGearTooltip } from '@web/ui/inspect-gear';
 import type { SummaryLootItemView } from '@web/ui/pause-summary';
 
@@ -28,7 +26,7 @@ function isGearAffix(value: unknown): value is GearAffix {
 
 /** 由本局戰利品組裝暫停與結算畫面的圖示和提示。 */
 export function buildSummaryLootItems(
-  summary: Pick<BattleSummary, 'lootGear' | 'lootCards' | 'lootJewels' | 'runBalls' | 'lootEggs'>,
+  summary: Pick<BattleSummary, 'fieldRewards' | 'lootGear' | 'lootCards' | 'lootJewels' | 'runBalls' | 'lootEggs'>,
   manifest: AssetManifest | null,
   translate: Translator,
   locale: Locale = 'es',
@@ -36,6 +34,18 @@ export function buildSummaryLootItems(
 ): { readonly items: readonly SummaryLootItemView[]; readonly cards: readonly SummaryLootItemView[] } {
   const items: SummaryLootItemView[] = [];
   const cards: SummaryLootItemView[] = [];
+
+  const field = summary.fieldRewards;
+  if (field) {
+    for (const key of ['materials', 'baseStones', 'affixShards', 'runes'] as const) {
+      for (const [id, amount] of Object.entries(field[key])) {
+        items.push({ title: translate('stage.hunt.' + key) + ' · ' + id + ' ×' + amount, quality: 1 });
+      }
+    }
+    if (field.salvaged) items.push({
+      title: translate('stage.hunt.salvaged') + ' ×' + field.salvaged + ' · +' + field.salvaged * 10 + ' Zeny', quality: 0,
+    });
+  }
 
   for (const gear of summary.lootGear) {
     const visibleGear = { ...gear, affixes: gear.affixes?.filter(isGearAffix) };
@@ -72,28 +82,6 @@ export function buildSummaryLootItems(
       quality: QUALITY_EPIC,
       subtitle: slot ? `${translate('battle.ui.slotsInto')} · ${translate(slot.label)}` : translate('battle.ui.card'),
       details: [...new Set(descriptions)],
-    });
-  }
-
-  for (const jewelKey of summary.lootJewels) {
-    const parsed = parseJewelKey(jewelKey);
-    if (!parsed) continue;
-    const meta = JEWEL_COLOR_META[parsed.color];
-    const effect = JEWEL_FIXED_STAT_LABELS[parsed.what as keyof typeof JEWEL_FIXED_STAT_LABELS] ??
-      getActiveSkillSpec(parsed.what)?.name ?? parsed.what;
-    const label = translate(effect);
-    const utility = parsed.util ? translate(JEWEL_UTILITY_LABELS[parsed.util]) : '';
-    const value = getJewelValue(parsed);
-    const flat = parsed.color === JewelColor.Emerald || parsed.what === 'hp' || parsed.what === 'regen';
-    const number = new Intl.NumberFormat(formatLocale(locale, 'interface'), {
-      style: flat ? 'decimal' : 'percent', maximumFractionDigits: 0, signDisplay: 'always',
-    });
-    items.push({
-      icon: manifest ? (resolveManifestIconUrl(manifest, meta.icon) ?? '') : '',
-      title: `${translate(meta.name)} (${label})`,
-      quality: parsed.quality,
-      subtitle: translate(getRarityByIndex(parsed.quality).name),
-      details: [`${number.format(value)} ${label}${utility ? ` · ${utility}` : ''}`],
     });
   }
 

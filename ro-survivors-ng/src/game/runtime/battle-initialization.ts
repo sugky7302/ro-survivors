@@ -4,7 +4,8 @@ import { cloneRunData } from '../saves/clone-run-data';
 import { LATEST_SKILL_ATOMS_RULES } from '../skills/skill-programs.catalog';
 import { isGearInstance } from '../inventory/account-stash';
 import { readForgeState } from '../equipment/forge.rules';
-import { isSecondJobSkill } from '../skills/second-job-skills.catalog';
+import { expeditionBanishAccess } from '../achievements/achievement.rules';
+import { expeditionPool, resolveExpedition } from '../equipment/loadouts/expedition-pool';
 import { JOB_CAP_DECAY_BASE } from '../combat/battle-constants';
 import { canAwaken, isAwakened, jobLevelLimit, jobRankOffset } from '../characters/character-growth.rules';
 import { normalizeDifficulty } from '../difficulty/difficulty.rules';
@@ -16,10 +17,11 @@ import { createEndlessRuntime } from '../modes/endless-tower/endless-tower';
 import { resolveFestivalActivity } from '../stages/gameplay-registry';
 import { MonsterChaseNavigation } from '../spawning/monster-chase-navigation';
 import { createBattlePet } from '../pets/battle-pet';
+import { createFieldRoute, FIELD_MVP_SEC } from '../stages/first-expedition';
 import { createMulberry32 } from '@engine';
 import { PET_SPEECH_SOUNDS, createPetSpeechState, petSpeechGreeting } from '../pets/pet-speech';
 import {
-  DEFAULT_MAP_BOUNDS, REGEN5_INTERVAL_SEC, expRequiredForLevel, maxSkillSlotsForRank,
+  DEFAULT_MAP_BOUNDS, REGEN5_INTERVAL_SEC, expRequiredForLevel,
 } from '../combat/battle-constants';
 import type { BattleInitConfig } from './battle-init';
 import type { BattleState } from './battle-state';
@@ -88,7 +90,7 @@ export function init(this: BattleInitialization, config: BattleInitConfig): Batt
     gear,
     runeWordChoice: config.character.runeWordChoice,
   }) : undefined;
-  this.forgeLoadout = config.forgeSkillRules !== false && gear.some((entry) => readForgeState(entry))
+  this.forgeLoadout = config.forgeSkillRules !== false && gear.some((entry) => entry.baseProgress || readForgeState(entry))
     ? cloneRunData({ equipped, gear, runeWordChoice: config.character.runeWordChoice,
       ...(!config.legacyStarTide && { relicRuneRules: 1 as const }) }) : undefined;
   this.config = this.forgeLoadout ? {
@@ -132,7 +134,14 @@ export function init(this: BattleInitialization, config: BattleInitConfig): Batt
   const baseMobScale = config.standaloneBalanceRules && !config.isStory && !script.isArena && config.stageId !== 'endless'
     ? this.difficulty.easy === 1 ? 0.5 : 0.7
     : 1;
-  this.waveState = createWaveSpawnerState({ ...script, baseMobScale }, this.difficulty);
+  const field = config.firstExpedition && config.stageId === 'prontera' && !config.training && !config.isStory;
+  const route = field ? { runLengthSec: 900, mvpTimeSec: 90,
+    bosses: [{ id: 'mastering', t: FIELD_MVP_SEC }] } : {};
+  this.waveState = createWaveSpawnerState({ ...script, baseMobScale, ...route }, this.difficulty);
+  if (field) {
+    this.waveState.fieldRoute = createFieldRoute(this.seed);
+    this.waveState.nextEliteAtSec = 150;
+  }
   const festivalRare = resolveFestivalActivity(script.stageId)?.rare;
   if (festivalRare && !config.isStory && !config.training) {
     this.waveState.festivalRare = festivalRare.initialize(this.seed, config.useIncense === true);
@@ -282,27 +291,14 @@ export function init(this: BattleInitialization, config: BattleInitConfig): Batt
   // 3. 裝備基礎普攻技能（不佔主動技能槽）
   this.skills.push(createRuntimeSkillSlot(this.loadout.basicSkillId, true));
 
-  // 4. 天賦賦予的起始攜帶技能
-  const maxSlots = maxSkillSlotsForRank(this.derived.jobRank);
-  for (const start of this.loadout.startSkills) {
-    if (this.skillSlots.length >= maxSlots) break;
-    if (ACTIVE_SKILL_SPECS[start.skill] && !this.skills.some((s) => s.id === start.skill)) {
-      const slot = createRuntimeSkillSlot(start.skill, false);
-      slot.level = Math.max(1, start.level);
-      this.skills.push(slot);
-      this.skillSlots.push(start.skill);
-    }
-  }
+  // 職業、專精與裝備決定可學池，放逐不寫入局內道具或觸發黑名單。
+  // 抽卡與續玩共用模式限制，避免學會讀檔時會被移除的技能。
+  const pool = expeditionPool(config.character, this.loadout, this.derived.skillLevelSources)
+    .filter(skill => this.isRunSkillAllowed(skill.id));
+  const unlocked = !!config.achievementProgress && expeditionBanishAccess(config.achievementProgress).unlocked;
+  this.config = { ...this.config, expeditionPlan: resolveExpedition(pool, unlocked, config.character.expedition) };
 
-  // 5. 無盡之塔預選技能與初始主題事件（對齊 bundle YV / Xz）
   if (this.endless) {
-    for (const skillId of config.towerProgress?.skills ?? []) {
-      if (this.skillSlots.length >= maxSlots) break;
-      if (!isSecondJobSkill(skillId) && ACTIVE_SKILL_SPECS[skillId] && !this.skills.some((s) => s.id === skillId)) {
-        this.skills.push(createRuntimeSkillSlot(skillId, false));
-        this.skillSlots.push(skillId);
-      }
-    }
     this.events.push({
       type: 'tower_theme',
       block: this.endless.spec.block,

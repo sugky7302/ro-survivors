@@ -1,4 +1,12 @@
 {
+  "emptyHand": "沒有可選的卡片，已跳過。",
+  "elixir": {
+    "luck": "幸運祕藥",
+    "greed": "貪婪祕藥",
+    "exalted": "崇高祕藥",
+    "exploration": "探索祕藥"
+  },
+  "splitOnHit": "命中時分裂為兩枚子彈，子彈不再分裂。",
   "skillLevel": {
     "label": "有效等級",
     "summary": "局內 {run} + 裝備 {gear} = {effective}",

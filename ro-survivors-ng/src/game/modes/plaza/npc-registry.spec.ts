@@ -3,8 +3,9 @@ import { NPC_INTERACTION_DISTANCE, PLAZA_NPCS, PLAZA_START, TRAINING_GROUND_NPC_
 import { plazaRoToWorld, TownEngine } from './town-movement';
 
 describe('npc-registry', () => {
-  it('註冊 12 個 NPC（含訓練場波利）', () => {
-    expect(PLAZA_NPCS).toHaveLength(12);
+  it('註冊 11 個 NPC（含訓練場波利）', () => {
+    expect(PLAZA_NPCS).toHaveLength(11);
+    expect(plazaNpc('jeweler')).toBeUndefined();
     expect(plazaNpc('special')).toBeUndefined();
     expect(plazaNpc('festival')).toBeUndefined();
     expect(plazaNpc('armory')).toMatchObject({

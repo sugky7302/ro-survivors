@@ -90,6 +90,7 @@ export function buildHudView(context: HudContext, state: BattleState): BattleHud
         icon,
         cooldownMs: slot.cooldownMs,
         maxCooldownMs: slot.maxCooldownMs,
+        retrying: slot.retrying,
         isBasic: slot.isBasic,
         level: slot.level,
         ...(levelFormula && { levelFormula }),

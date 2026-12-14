@@ -1,3 +1,4 @@
+import { getJob, isJobId } from '../jobs/jobs.rules';
 import { JobId } from '../jobs/job.constants';
 import { activeAdvancement, type AdvancedProfile } from './advancement';
 import type { CharacterStats, PrimaryStat } from './character.types';
@@ -76,6 +77,12 @@ export function canAwaken(hero?: GrowthProfile): boolean {
 /** 舊角色首次讀取時即可由本人通關紀錄判定覺醒。 */
 export function isAwakened(hero?: GrowthProfile): boolean {
   return canAwaken(hero) && hero?.stagesCleared?.includes('prt_castle') === true;
+}
+
+/** 依目前職業與本人覺醒紀錄判定戰鬥職階，進階二轉仍屬二階。 */
+export function combatRank(hero?: GrowthProfile): 1 | 2 {
+  const job = hero?.promotion ?? hero?.job;
+  return isAwakened(hero) || (job && isJobId(job) && getJob(job)?.rank === 2) ? 2 : 1;
 }
 
 /** 覺醒後從 Job 51 重用一轉經驗表，進階二轉仍按實際等級計算。 */

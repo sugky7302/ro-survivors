@@ -12,7 +12,7 @@ import {
   model,
 } from '@angular/core';
 import {
-  HUNT_LEVELS, HuntLevel, applyHuntLevel, huntLevel, huntRewards, allowsHuntModifier, TIER3_MODIFIER_STEP_BONUS,
+  HUNT_LEVELS, fieldTable, HuntLevel, applyHuntLevel, huntLevel, huntRewards, allowsHuntModifier, TIER3_MODIFIER_STEP_BONUS,
   DEFAULT_DIFFICULTY, DIFFICULTY_PACE_OPTIONS, DIFFICULTY_PICK_RANGE, DIFFICULTY_SLIDERS, TIER3_MODIFIERS,
   TIER3_MODIFIER_MIN_STAGE_TIER, applyEasyPreset,
   clearTier3Modifiers, getSliderMax, normalizeDifficulty, type DifficultyConfig,
@@ -59,6 +59,12 @@ import { RoButtonDirective } from '@web/ui/controls';
       </div>
 
       <ro-hunt-rewards [entryId]="entryId()" [rewards]="rewards()" />
+      @if (entryId() && canSalvage()) {
+        <label>
+          <input data-salvage type="checkbox" [checked]="config().autoSalvage === 1" (change)="toggleFlag('autoSalvage', $event)" />
+          {{ 'stage.hunt.salvage' | translate }}
+        </label>
+      }
       <div class="sliders-list">
         @for (slider of sliders; track slider.key) {
           <label class="slider-row" [attr.data-slider]="slider.key">
@@ -372,6 +378,7 @@ export class DifficultyPanelComponent {
   readonly custom = HuntLevel.Custom;
   readonly stepBonus = TIER3_MODIFIER_STEP_BONUS;
   readonly selectedLevel = computed(() => huntLevel(this.config()));
+  readonly canSalvage = computed(() => fieldTable(this.selectedLevel()) >= 2);
   readonly rewards = computed(() => huntRewards(this.config(), this.stageTier(), this.hasBoss()));
 
   /** 切換難度時保留節奏與有效的追加規則。 */
@@ -419,8 +426,8 @@ export class DifficultyPanelComponent {
     );
   }
 
-  /** 控制是否累積升級到最後選擇。 */
-  toggleFlag(flag: 'bank', event: Event): void {
+  /** 更新累積升級與結算分解偏好。 */
+  toggleFlag(flag: 'bank' | 'autoSalvage', event: Event): void {
     const checked = (event.target as HTMLInputElement | null)?.checked ? 1 : 0;
     this.config.set(
       normalizeDifficulty({ ...this.config(), [flag]: checked } as unknown as Record<string, unknown>, this.solo()),

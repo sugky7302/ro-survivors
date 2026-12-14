@@ -1,3 +1,4 @@
+import { previewExpedition, resolveExpedition } from './expedition-pool';
 import { secondarySpecialization } from '../../characters/advancement';
 /**
  * 角色配裝方案純規則：快照擷取（v9）、序列化長度檢查與套用還原（w9）。
@@ -27,7 +28,8 @@ import type { AccountStash, GearInstance } from '../../inventory/account-stash';
 import { EquipmentSlotId } from '../../items/item-identifiers';
 import { EQUIPMENT_SLOTS } from '../../items/rarity.catalog';
 import { petDefinition } from '../../pets/pet.rules';
-import { getJobLineage, getTalentById, sanitizeTalentAllocations } from '../../talents/talent.rules';
+import { equippedRuneKeys, RUNE_TALENTS } from '../../talents/rune-talents';
+import { reconcileRuneTalents, getJobLineage, getTalentById, sanitizeTalentAllocations } from '../../talents/talent.rules';
 import { TALENT_JOB_META } from '../../talents/talents.catalog';
 
 /** 擷取角色當前育成狀態為 v1 方案快照（對應 bundle v9） */
@@ -71,6 +73,7 @@ export function captureLoadoutPreset(
 
   return {
     v: 1,
+    ...(character.expedition && { expedition: { core: character.expedition.core, banished: [...character.expedition.banished] } }),
     j: character.promotion ?? character.job,
     s: statsTuple,
     t: talents,
@@ -167,6 +170,9 @@ export function applyLoadoutPreset(
       effectiveSpec, profile,
     );
     nextTalents = sanitized;
+    for (const node of RUNE_TALENTS) {
+      if (preset.t[node.id] === node.cost) nextTalents[node.id] = node.cost;
+    }
     if (Object.keys(sanitized).some(id => getTalentById(id)?.job === job)) {
       nextSecondary = secondarySpecialization(profile);
     }
@@ -348,7 +354,9 @@ export function applyLoadoutPreset(
   const nextCharacter: Character = {
     ...character,
     stats: nextStats,
-    talents: nextTalents,
+    // 只在整套裝備已決定後計算資格，不因先卸下舊件而退點。
+    talents: reconcileRuneTalents(job, character.jobLevel, nextTalents,
+      equippedRuneKeys({ equipped: nextEquipped }, stash.inventory), character),
     equipped: nextEquipped,
     look: nextLook,
     secondarySpec: nextSecondary,
@@ -362,8 +370,11 @@ export function applyLoadoutPreset(
     cards: cardStock,
   };
 
+  const { core, banished } = resolveExpedition(
+    previewExpedition(nextCharacter, nextStash).pool, context.banishUnlocked === true, preset.expedition,
+  );
   return {
-    character: nextCharacter,
+    character: { ...nextCharacter, expedition: { core, banished } },
     stash: nextStash,
     wornCosmetics,
     warnings,

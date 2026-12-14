@@ -1,3 +1,4 @@
+import { JOB_SCALING_BY_ID } from '../jobs/jobs.catalog';
 import { forgeRuleAt, readForgeState } from './forge.rules';
 import { resolveGearEffects } from './gear-effects.catalog';
 import { scoreTrigger } from './gear-effects/trigger-skill';
@@ -7,7 +8,7 @@ import { calibrateGearScore } from './gearscore-curve';
  * 來源：ro-survivors-frontend-2026-12-02/build/main-B5fPZH1M.js
  * 識別名稱：H5, K_, V_, ax, W_, G5, X_, gg, Y_, xw, J_, Wu, Q_, Z_, eI, tI, oI, Xo
  *
- * 卡片與寶石的分數由較高層計算後以數值參數傳入，職業成長類型則內建於 JOB_SCALING_BY_ID 查表。
+ * 卡片的分數由較高層計算後以數值參數傳入，職業成長類型則內建於 JOB_SCALING_BY_ID 查表。
  */
 
 import { EQUIPMENT_CATALOG } from './equipment.catalog';
@@ -113,32 +114,7 @@ export const RELATIVE_GS_WEIGHTS: Readonly<Record<string, number>> = {
   pickupRadius: 40,
 };
 
-/** 23 職業成長主軸對照表（來自 soul_linker J / c，僅供分數計算，不跨 slice 匯入 job） */
-export const JOB_SCALING_BY_ID: Readonly<Record<string, JobScalingKind>> = {
-  swordsman: 'melee',
-  mage: 'magic',
-  archer: 'ranged',
-  acolyte: 'magic',
-  thief: 'melee',
-  merchant: 'melee',
-  taekwon: 'melee',
-  ninja: 'ranged',
-  gunslinger: 'ranged',
-  knight: 'melee',
-  crusader: 'melee',
-  wizard: 'magic',
-  sage: 'magic',
-  hunter: 'ranged',
-  bard: 'ranged',
-  priest: 'magic',
-  monk: 'melee',
-  assassin: 'melee',
-  rogue: 'melee',
-  blacksmith: 'melee',
-  alchemist: 'melee',
-  star_gladiator: 'melee',
-  soul_linker: 'magic',
-};
+export { JOB_SCALING_BY_ID };
 
 /** DEF 邊際分數權重基準點（對應 bundle ax = 20, W_） */
 export const DEF_GS_REFERENCE_POINT = 20;
@@ -261,7 +237,7 @@ export function scoreLegacyItemIntrinsic(
 /** 計算本體 GS 使用的欄位。實際效果與已鑲嵌分數分開處理。 */
 type GearScoreItem = GearScoreBaseItem & Pick<GearInstance, 'gearEffects'>;
 
-/** 由呼叫端提供職業可用技能及已鑲嵌分數，避免裝備實體依賴卡片與寶石。 */
+/** 由呼叫端提供職業可用技能及已鑲嵌分數，避免裝備實體依賴卡片。 */
 interface GearScoreOptions {
   readonly cardScoresSum?: number;
   readonly jewelScoresSum?: number;
@@ -282,16 +258,16 @@ export function scoreItemIntrinsic(
   return calibrateGearScore(raw, instance.quality ?? 0, getEffectiveItemTier(instance, options?.fallbackTier), effectPoints);
 }
 
-/** 卡片隨雙手武器補償，寶石在補償後加入。 */
+/** 卡片隨雙手武器補償，舊寶石不計分。 */
 function addSocketScores(intrinsic: number, itemId: number, options?: GearScoreOptions): number {
   const definition = EQUIPMENT_CATALOG[itemId];
   if (!definition) return 0;
   const withCards = intrinsic + (options?.cardScoresSum ?? 0);
   const scaled = isTwoHandedWeapon(definition) ? Math.round(withCards * GS_TWO_HANDED_MULTIPLIER) : withCards;
-  return scaled + (options?.jewelScoresSum ?? 0);
+  return scaled;
 }
 
-/** 回報正式裝備總分，包含實際裝備效果、卡片、寶石及雙手武器補償。 */
+/** 回報正式裝備總分，包含實際裝備效果、卡片及雙手武器補償。 */
 export function calculateItemGearScore(instance: GearScoreItem, jobOrScaling: string, options?: GearScoreOptions): number {
   return addSocketScores(scoreItemIntrinsic(instance, jobOrScaling, options), instance.itemId, options);
 }

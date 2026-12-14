@@ -1,6 +1,6 @@
 import type { ActiveSkillSpec } from '../skills';
 import { hasteFactor } from './cast-time';
-import { basicAttackOverflow } from './combat-overflow';
+import { basicAttackBonus, basicAttackOverflow } from './combat-overflow';
 
 /** 臨時加速用百分點表示，普攻速率則是獨立倍率。 */
 interface AttackSpeedBuffs {
@@ -28,13 +28,17 @@ export function rawSkillCooldownMs(
  */
 export function basicAttackOverflowForStats(
   spec: Pick<ActiveSkillSpec, 'cdBase'>,
-  stats: { readonly haste: number },
+  stats: { readonly haste: number; readonly flatAspd?: number },
   buffs: AttackSpeedBuffs,
   cdBonus: number,
   includeTemporaryRate = true,
 ): ReturnType<typeof basicAttackOverflow> {
   const rate = includeTemporaryRate ? buffs.basicAttackRate ?? 1 : 1;
-  return basicAttackOverflow(rawSkillCooldownMs(spec, stats, buffs, cdBonus) / rate);
+  const raw = rawSkillCooldownMs(spec, stats, buffs, cdBonus) / rate;
+  if (!stats.flatAspd) return basicAttackOverflow(raw);
+  // 固定 ASPD 最後加入。先保留未封頂值，讓 192 + 2 的溢出只增加 12% 普攻傷害。
+  const interval = raw - 20 * stats.flatAspd;
+  return { ...basicAttackOverflow(Math.max(1, interval)), damageMultiplier: 1 + basicAttackBonus(200 - interval / 20) };
 }
 
 /** 顯示用 ASPD 上限。 */
@@ -88,4 +92,23 @@ export function buildAttackSpeedRow(
   const total = aspdFromIntervalMs(totalIntervalMs);
   const gear = aspdFromIntervalMs(gearIntervalMs) - aspdFromIntervalMs(unmountedIntervalMs);
   return { base, gear, run: total - base - gear, total };
+}
+
+/** 武器與角色提供的普攻參數。百分比採小數表示，固定加值最後加入。 */
+export interface WeaponTiming {
+  readonly agi: number;
+  readonly baseAspd?: number;
+  readonly percent?: number;
+  readonly flat?: number;
+  readonly actionMs?: number;
+}
+
+/** 只在配置或增益變更時重算。以未取整數值產生計時與普攻專屬加算增傷。 */
+export function weaponTiming(input: WeaponTiming) {
+  const intrinsic = (input.baseAspd ?? 150) + 2.6 * Math.sqrt(Math.max(0, input.agi));
+  const rawAspd = intrinsic + Math.max(0, 195 - intrinsic) * (input.percent ?? 0) + (input.flat ?? 0);
+  const aspd = Math.min(ASPD_MAX, rawAspd);
+  const actionMs = (input.actionMs ?? 1000) * (200 - aspd) / 50;
+  if (!Number.isFinite(actionMs) || actionMs <= 0) throw new RangeError('普攻間隔必須為正數。');
+  return { rawAspd, aspd, castMs: 0, actionMs, cooldownMs: 0, intervalMs: actionMs, bonus: basicAttackBonus(rawAspd) };
 }

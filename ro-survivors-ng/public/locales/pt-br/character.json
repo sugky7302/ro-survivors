@@ -1,4 +1,14 @@
 {
+  "buildChange": {
+    "title": "Mudanças de equipamento",
+    "aspd": "ASPD",
+    "meteor": "Meteoro ao acertar (%, recarga 0,25 s)",
+    "discovery": "Descoberta (%)",
+    "gold": "Ouro (%)",
+    "explorer": "Peças de explorador",
+    "shadow": "Acesso ao talento sombrio",
+    "dark": "Bônus de fogo inativo na conversão sombria"
+  },
   "cards": {
     "empty": "Sem cartas. Cada monstro pode deixar a sua.",
     "emptyFilter": "Nada desse tipo.",
@@ -60,6 +70,12 @@
     "preview": "Prévia",
     "missing": "Faltam as partes {parts}. Cole e tente novamente.",
     "invalidCode": "Código inválido. Confira a versão e as partes ou importe o JSON.",
+    "migrate": "Converter dados",
+    "migrateConfirm": "Salvar cópia e converter",
+    "noMigration": "Nenhum dado para converter.",
+    "migrationBlocked": "Confira a forja, as joias e o estoque. Os dados não foram alterados.",
+    "migrationPreview": "Converter {gear} equipamentos, {loose} joias soltas, {socketed} encaixadas e {dust} de pó. Dar {stones} pedras T3. Devolver {cards} cartas, {runes} runas e {talents} pontos. Redefinir talentos em {presets} conjuntos. Manter {snapshots} partidas.",
+    "migrationLoss": "O formato compatível omite conjuntos, expedição, progresso de base, marcas, runas, pedras e fragmentos. Guarde uma cópia completa.",
     "history": "Histórico de saves",
     "historyHint": "Este navegador mantém os 3 backups diferentes mais recentes. Limpar os dados do site apaga o histórico.",
     "noHistory": "Sem backups. Um backup será criado antes de importar ou restaurar.",
@@ -208,6 +224,7 @@
     "youDoNotHaveEnoughKafra": "Você não tem Pontos Kafra suficientes."
   },
   "stats": {
+    "previewPoint": "Prévia do próximo ponto",
     "allocationHint": "+: aumentar · clique direito em +: aumentar 10 · −: diminuir",
     "cooldownSuffix": "de recarga",
     "cost": "custo",
@@ -220,7 +237,28 @@
     "scale": "escala",
     "stats": "Atributos"
   },
+  "expedition": {
+    "activeSlots": "Espaços ativos",
+    "basic": "Ataque básico",
+    "points": "Talentos usados / livres",
+    "presets": "Comparar ajustes",
+    "core": "Habilidade central",
+    "none": "Nenhuma",
+    "left": "Opções",
+    "banned": "Banidas",
+    "reset": "Redefinir",
+    "lock": "Desbloqueie o banimento com o cronista. A habilidade central aparece na primeira subida de nível.",
+    "full": "Limite atingido. Mantenha ao menos seis habilidades.",
+    "hint": "Selecione para banir. A habilidade central aparece na primeira subida de nível.",
+    "changed": "Confira as habilidades centrais ou banidas que perderam a validade.",
+    "weight": "Peso",
+    "gear": "Equipe",
+    "rune": "Runa válida",
+    "apply": "Aplicar",
+    "missing": "Falta equipamento"
+  },
   "tabs": {
+    "expedition": "Expedição",
     "cards": "Cartas",
     "cosmetics": "Cosméticos",
     "equipment": "Equipamento",

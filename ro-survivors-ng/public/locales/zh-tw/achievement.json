@@ -1,5 +1,9 @@
 {
   "chronicle": {
+    "banishUnlock": "首階需 {cost} 點，同時解鎖角色頁面的局外放逐。",
+    "banishUnlocked": "已解鎖局外放逐。後續升階只增加局內次數。",
+    "confirmUnlock": "確認解鎖 · {cost}",
+    "cancelUnlock": "取消",
     "chroniclerOfDeeds": "事蹟記錄者",
     "deedPoints": "事蹟點數",
     "level": "等級",

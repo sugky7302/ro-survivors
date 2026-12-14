@@ -51,7 +51,7 @@ function canMapLegacyAffix(value: unknown): value is GearAffix {
 export function previewForgeConversion(gear: LegacyForgeGear, legacyJewelSlots: number): ForgeConversionPreview | undefined {
   const start = gear.quality ?? ForgeQuality.Common;
   const level = gear.refine ?? 0;
-  if (!isForgeBase(gear.itemId) || gear.forge !== undefined || gear.qualityUpgrade || gear.unid || gear.owner ||
+  if (gear.baseProgress || !isForgeBase(gear.itemId) || gear.forge !== undefined || gear.qualityUpgrade || gear.unid || gear.owner ||
       !Number.isInteger(start) || start < ForgeQuality.Poor || start > ForgeQuality.Artifact ||
       !Number.isInteger(level) || level < 0 || level > FORGE_MAX_REFINE) return undefined;
   const quality = start as ForgeQuality;
@@ -72,9 +72,9 @@ export function previewForgeConversion(gear: LegacyForgeGear, legacyJewelSlots: 
   return {
     start: start as ForgeQuality, quality, level, rolls: [...rolls.values()], keepLimit: rule.random,
     cards: cards.slice(0, cardLimit),
-    jewels: jewels.slice(0, rule.jewelSockets),
+    jewels: [],
     returnedCards: cards.slice(cardLimit).filter((card): card is number => card !== null),
-    returnedJewels: jewels.slice(rule.jewelSockets).filter((jewel): jewel is string => jewel !== null),
+    returnedJewels: jewels.filter((jewel): jewel is string => jewel !== null),
   };
 }
 

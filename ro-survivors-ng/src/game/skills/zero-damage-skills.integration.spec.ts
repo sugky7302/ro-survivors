@@ -67,7 +67,7 @@ describe('原作 0 傷害技能（冰凍術）', () => {
     expect(sim.getState().monsters[0]?.statuses.freezeMs).toBeGreaterThan(0);
   });
 
-  it('神祇的追加冰箭傷害記在冰箭術名下', () => {
+  it('舊神祇不再追加冰箭傷害', () => {
     const { sim } = battle('frost_diver', 1);
     sim.spawnTestMonster({ defId: 'poring', x: CENTER + 90, y: CENTER, hp: 1_000_000 });
     const events = advance(sim, 5000);
@@ -76,9 +76,9 @@ describe('原作 0 傷害技能（冰凍術）', () => {
     const coldHits = events.filter((event) => event.type === 'damage' && event.skillId === 'coldbolt');
     expect(frostHits).toHaveLength(0);
     expect(sim.getState().player.skills.some(({ id }) => id === 'coldbolt')).toBe(false);
-    expect(coldHits.length).toBeGreaterThan(0);
+    expect(coldHits).toHaveLength(0);
     expect(sim.getState().damageLog.filter((entry) => entry.skillId === 'frost_diver')).toHaveLength(0);
-    expect(sim.getState().damageLog.some((entry) => entry.skillId === 'coldbolt')).toBe(true);
+    expect(sim.getState().damageLog.some((entry) => entry.skillId === 'coldbolt')).toBe(false);
   });
 
   it('舊版旗標保留 14 點退回傷害，新局快照寫入 zeroDamageSkillRules', () => {

@@ -1,4 +1,18 @@
 {
+  "drill": {
+    "title": "Práctica de mago",
+    "hint": "Objetivo independiente. El rayo de fuego se repite dos veces. Aprende cuatro habilidades y avanza 1090 ms para guardar entre copias. Se borra al salir.",
+    "learn": "Aprender",
+    "step": "Avanzar",
+    "save": "Guardar",
+    "restore": "Reanudar",
+    "reset": "Reiniciar",
+    "queued": "En cola",
+    "hits": "Impactos",
+    "damage": "Daño",
+    "links": "Activaciones",
+    "factors": "Base, aditivo, independiente, crítico, elemento, especialidad, mitigación"
+  },
   "title": "Campo de entrenamiento",
   "exit": "Volver a la plaza",
   "characters": "Volver a la selección de personaje",

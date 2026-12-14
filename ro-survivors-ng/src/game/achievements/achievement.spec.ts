@@ -4,7 +4,7 @@ import { PET_CATALOG, PET_INTIMACY_TIERS, parsePetCollection } from '../pets';
 
 import {
   ACHIEVEMENT_CATALOG, ACHIEVEMENT_CATEGORIES, ACHIEVEMENT_PERKS, achievementPoints, activeAchievementPerks,
-  buyAchievementPerk, completedAchievements, markAchievementsSeen, measureAchievement, normalizeAchievements,
+  buyAchievementPerk, expeditionBanishAccess, completedAchievements, markAchievementsSeen, measureAchievement, normalizeAchievements,
   petAchievementInputs, progressionDyes, settleAchievementRun, unlockAchievementDye, unseenAchievements,
   type AchievementCharacter, type AchievementRun,
 } from './index';
@@ -126,4 +126,15 @@ describe('成就規則', () => {
     expect(unlockAchievementDye(unlocked, 18)).toBe(unlocked);
     expect(unlockAchievementDye(unlocked, -1)).toBe(unlocked);
   });
+});
+
+it('局外放逐僅採帳號已購階級，局內停用不會撤銷資格', () => {
+  const locked = normalizeAchievements({ perks: { banish_up: 2 } });
+  expect(expeditionBanishAccess(locked).unlocked).toBe(false);
+  expect(buyAchievementPerk(locked, 'banish')).toBe(locked);
+  for (const banish of [1, 2]) {
+    const progress = normalizeAchievements({ perks: { banish }, perksOff: ['banish'] });
+    expect(expeditionBanishAccess(progress).unlocked).toBe(true);
+    expect(progress.perks.banish).toBe(banish);
+  }
 });

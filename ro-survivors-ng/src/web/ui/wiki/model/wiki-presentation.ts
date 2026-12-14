@@ -65,11 +65,6 @@ export const WIKI_PRESENTATION: Readonly<Record<WikiSectionId, WikiPresentation>
     subtitleKey: 'wiki.guide.elitesHordesChestsAndDifficulty',
     banner: { titleKey: 'wiki.guide.insideARun', subtitleKey: 'wiki.guide.whatHappensDuringEachStageSMinutes', tagKey: 'wiki.guide.run', art: 'payon' },
   },
-  deity: {
-    face: { kind: 'image', value: 'items/1530.png' },
-    subtitleKey: 'wiki.guide.whatEachSkillSDeityDoes',
-    banner: { titleKey: 'wiki.guide.deity', subtitleKey: 'wiki.guide.pickedAtLv20ItTransformsASkill', tagKey: 'wiki.guide.run', art: 'prt_castle', tone: 'violet' },
-  },
   jobs: {
     face: { kind: 'image', value: 'icons/job_knight.png' },
     subtitleKey: 'wiki.guide.label0Jobs1stY2ndJob',
@@ -100,11 +95,6 @@ export const WIKI_PRESENTATION: Readonly<Record<WikiSectionId, WikiPresentation>
     face: { kind: 'image', value: 'cards/4001.png' },
     subtitleKey: 'wiki.guide.theirBonusesAndWhoDropsThem',
     banner: { titleKey: 'wiki.guide.cardsBySlot', subtitleKey: 'wiki.guide.everyCardThatDropsInTheStages', tagKey: 'wiki.guide.loot', art: 'payon_cave', tone: 'violet' },
-  },
-  jewels: {
-    face: { kind: 'image', value: 'icons/jewel_g.png' },
-    subtitleKey: 'wiki.guide.theJewelerAndTier3Sockets',
-    banner: { titleKey: 'wiki.guide.jewels', subtitleKey: 'wiki.guide.oneMoreSocketOnTier3Gear', tagKey: 'wiki.guide.loot', art: 'geffen', sprite: 'npc_jeweler' },
   },
   stages: {
     face: { kind: 'sprite', value: 'mastering' },

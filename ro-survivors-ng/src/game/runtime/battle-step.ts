@@ -1,3 +1,4 @@
+import { FIELD_DEADLINE_MS } from '../stages/first-expedition';
 import { activeMirror, hitMirror } from '../skills/mirror-image';
 import { ActionEvent } from '@engine';
 import { spawnMoonBellGuardian } from '../bosses/payon_cave/moon-bell-guardian';
@@ -5,7 +6,7 @@ import { stageRegistry } from '../stages/gameplay-registry';
 import { isTidePillar } from '../bosses/deep_tide_rift/encounter';
 import { runSkillAtomTask } from '../skills/skill-atom-executor';
 import { OVERFLOW_CRIT_BASE } from '../combat/combat-overflow';
-import { canMonsterSprout, evaluateMonsterFlee } from '../monsters/monster-behaviors.rules';
+import { canSpawnMonster, evaluateMonsterFlee } from '../monsters/monster-behaviors.rules';
 import { bossAttackRate, MonsterTier } from '../monsters/monster.constants';
 import { updateBattlePet } from '../pets/battle-pet';
 import { BASE_CRIT_MULT } from '../combat/formulas';
@@ -13,7 +14,7 @@ import { MAX_STEP_SEC, MVP_TIMED_WINDOW_SEC, PLAYER_COLLISION_RADIUS, T3_BOSS_UP
 import { BattlePhase, type BattleInput } from './battle-input';
 import type { BattleState } from './battle-state';
 import { tickCombo } from '../combat/combo-system';
-import { tickMonsterStatuses } from '../combat/damage-pipeline';
+import { needsStatusTick, tickMonsterStatuses } from '../combat/damage-pipeline';
 import { runTickHooks } from '../talents/talent-hooks';
 import { updatePickups } from '../loot/loot-system';
 import { tickSkillSlot } from '../skills/skill-executor';
@@ -37,15 +38,26 @@ type BattleStep = Pick<BattleSimulationContext,
   | 'removeDeadMonsters' | 'resolveAutomaticPicker' | 'resolvePlayerPosition' | 'rng' | 'scheduled'
   | 'skills' | 'spawnBossMinion' | 'spawnEncounterMinion' | 'spawnMonsterMinion' | 'stats' | 'stillTimeSec'
   | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'shield' | 'playerX' | 'playerY'
-  | 'playerStatuses' | 'tickBuffs' | 'tickEndless' | 'tickPlayerStatuses' | 'tryOpenChest' | 'updateDeityObjects'
+  | 'playerStatuses' | 'tickBuffs' | 'tickEndless' | 'tickPlayerStatuses' | 'tryOpenChest' | 'updateDeityObjects' | 'updateVending'
   | 'updateMonsterBehaviors' | 'updatePlayerMovement' | 'updatePlayerRegen' | 'updateProjectiles'
   | 'updateZones' | 'vending' | 'vendingMeleeHit' | 'victoryGraceMs' | 'waveState' | 'zeny'
 >;
 
 /** 推進一個固定模擬步，並在回傳前結算可自動選取的選單。 */
 export function step(this: BattleStep, dtMs: number, input: BattleInput): BattleState {
+  return advance.call(this, dtMs, input) ?? this.getState();
+}
+
+/** 倍速中間步只交付下一步尋路需要的座標。選卡或結算時宿主須立即讀完整狀態。 */
+export function stepIntermediate(this: BattleStep, dtMs: number, input: BattleInput) {
+  advance.call(this, dtMs, input);
+  return { x: this.playerX, y: this.playerY, phase: this.phase };
+}
+
+/** 完成固定步的所有副作用，保留手動開啟選卡時已建立的畫面。 */
+function advance(this: BattleStep, dtMs: number, input: BattleInput): BattleState | undefined {
   if (this.phase === BattlePhase.Victory || this.phase === BattlePhase.Defeat || this.phase === BattlePhase.Paused || this.phase === BattlePhase.Picker) {
-    return this.getState();
+    return;
   }
 
   // 允許手動打開累積升級（Bank）選單
@@ -55,7 +67,7 @@ export function step(this: BattleStep, dtMs: number, input: BattleInput): Battle
 
   const clampedDtSec = Math.min(MAX_STEP_SEC, Math.max(0, dtMs / 1000));
   const clampedDtMs = clampedDtSec * 1000;
-  if (clampedDtMs <= 0) return this.getState();
+  if (clampedDtMs <= 0) return;
 
   // 1. 若玩家已死亡，倒數 1.4 秒後結算敗北
   if (this.dead) {
@@ -63,19 +75,25 @@ export function step(this: BattleStep, dtMs: number, input: BattleInput): Battle
     if (this.deathTimerMs <= 0) {
       this.finishBattle(false, false);
     }
-    return this.getState();
+    return;
   }
 
   // 2. 推進場內計時與排程動作
   this.coldBoltIceHitEmitted = false;
   this.training?.tick(this);
   this.elapsedMs += clampedDtMs;
+  if (this.waveState.fieldRoute && this.elapsedMs >= FIELD_DEADLINE_MS - 1e-6) {
+    this.elapsedMs = FIELD_DEADLINE_MS;
+    // 截止前已擊殺 MVP 的撿寶寬限期仍算勝利，逾時則只保留一般掉落。
+    this.finishBattle(this.victoryGraceMs !== null, false);
+    return;
+  }
   if (this.mirrorImage && (this.dead || this.elapsedMs >= this.mirrorImage.expiresMs + 250)) this.mirrorImage = undefined;
   const rescue = this.config.storyController?.rescueRoute;
   if (rescue && 'deadlineMs' in rescue && this.elapsedMs >= rescue.deadlineMs) {
     this.events.push({ type: 'announce', key: 'stage.glastRescue.timeout' });
     this.finishBattle(false, false);
-    return this.getState();
+    return;
   }
   const elapsedSec = this.elapsedMs / 1000;
   this.invulnMs = Math.max(0, this.invulnMs - clampedDtMs);
@@ -89,6 +107,7 @@ export function step(this: BattleStep, dtMs: number, input: BattleInput): Battle
   const firstNewProjectileId = this.nextEntityId;
   this.flushScheduledActions(clampedDtMs);
   this.updateDeityObjects();
+  this.updateVending();
 
   // 3. 推進增益 buff（若 agiDex 狀態變更則重算屬性）
   const hadAgiDex = this.getBuffSnapshot().agiDex;
@@ -113,7 +132,7 @@ export function step(this: BattleStep, dtMs: number, input: BattleInput): Battle
   // 3b. 擴充模式：推進玩家身上的異常狀態與硬控免疫倒數
   if (this.expandedContent || this.playerStatuses.length) {
     this.tickPlayerStatuses(clampedDtMs, clampedDtSec, buffSnap);
-    if (this.dead) return this.getState();
+    if (this.dead) return;
   }
   const playerStatusMods = this.getPlayerStatusModifiers();
 
@@ -156,7 +175,7 @@ export function step(this: BattleStep, dtMs: number, input: BattleInput): Battle
       rng: this.rng,
       nextMonsterId: () => this.nextEntityId++,
       addMonster: (monster) => {
-        if (!canMonsterSprout(monster.defId, this.monsters.filter((m) => m.defId === monster.defId && !m.dead).length)) {
+        if (!canSpawnMonster(monster.defId, this.monsters)) {
           return;
         }
         this.addMonster(monster);
@@ -212,7 +231,7 @@ export function step(this: BattleStep, dtMs: number, input: BattleInput): Battle
   // 9. 推進怪物異常狀態與 DoT 結算
   const easyMode = this.difficulty.easy === 1;
   for (const m of this.monsters) {
-    if (m.dead) continue;
+    if (m.dead || !needsStatusTick(m.statuses)) continue;
     const dotTicks = tickMonsterStatuses({
       statuses: m.statuses,
       dtMs: clampedDtMs,
@@ -410,8 +429,7 @@ export function step(this: BattleStep, dtMs: number, input: BattleInput): Battle
   // 15. 檢查勝利條件（排程頭目全數登場且場上無存活頭目 → 進入 15 秒拾取寬限 → victory）
   if (!this.training) this.checkVictoryCondition(clampedDtMs);
   this.resolveAutomaticPicker();
-
-  return this.getState();
+  return undefined;
 }
 
 /** 先篩出本步到期項目。工作新增的排程最早在下一步執行。 */

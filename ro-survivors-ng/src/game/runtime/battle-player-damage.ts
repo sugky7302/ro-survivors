@@ -16,7 +16,7 @@ import { petSpeechDeath, petSpeechHurt } from '../pets/pet-speech';
 import {
   BLEED_HEAL_CAP_PER_SEC_PCT, DEATH_TRANSITION_SEC, REVIVE_KNOCKBACK_FORCE, REVIVE_KNOCKBACK_RADIUS,
 } from '../combat/battle-constants';
-import { LUK_FLEE_PER_POINT } from '../combat/formulas';
+import type { HitModifiers } from '../combat/damage-factors';
 import { type ActiveBuffSnapshot, computeMonsterDamageToPlayer } from '../combat/damage-pipeline';
 import { runHurtHooks, resolveAutoGuardBlock, resolveKaupeCounter } from '../talents/talent-hooks';
 import { skillCastVolume } from '../skills/battle-skill-audio';
@@ -46,7 +46,8 @@ export function hurtPlayer(
     attacker: RuntimeMonster | undefined,
     trueDamage: boolean,
     attackerDefIdOverride?: string,
-    { melee = false, hitSound, kind, skillKey }: {
+    { melee = false, hitSound, kind, skillKey, modifiers }: {
+      readonly modifiers?: HitModifiers;
       readonly melee?: boolean;
       readonly hitSound?: string;
       readonly kind?: 'ranged' | 'boss' | 'explosion' | 'meteor';
@@ -99,7 +100,7 @@ export function hurtPlayer(
             0,
             this.stats.flee -
               (statusMods.lukOverride !== null
-                ? LUK_FLEE_PER_POINT * Math.max(0, this.stats.luk - statusMods.lukOverride)
+                ? Math.max(0, this.stats.perfectFlee - Math.floor(statusMods.lukOverride / 10)) / 100
                 : 0),
           ) * statusMods.fleeMult,
         def: Math.round(this.stats.def * statusMods.defMult),
@@ -112,6 +113,7 @@ export function hurtPlayer(
 
   const res = computeMonsterDamageToPlayer({
     rawDamage: effectiveRawDamage,
+    modifiers,
     trueDamage,
     attackerWeakFactor: attacker && attacker.statuses.weakMs > 0 ? attacker.statuses.weakFactor : 0,
     stats: effectiveStats,

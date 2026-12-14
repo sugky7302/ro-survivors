@@ -1,0 +1,1519 @@
+{
+  "render": {
+    "desktop": {
+      "touch": false,
+      "seed": 20261214,
+      "chromium": "151.0.7922.34",
+      "results": [
+        {
+          "count": 180,
+          "saveHash": "850b96f70fb74296404ce73663b02dca96ecf583eede1800465d63a34a0e4614",
+          "samples": [
+            {
+              "quantiles": [
+                33.4,
+                43.4,
+                101.9
+              ],
+              "skipped": 77,
+              "times": [
+                33.2,
+                41.7,
+                33.3,
+                33.2,
+                33.5,
+                41.7,
+                100.1,
+                39.9,
+                33.3,
+                101.9,
+                41.5,
+                33.3,
+                33.3,
+                32,
+                34.2,
+                42.2,
+                31.6,
+                35.4,
+                33,
+                31.6,
+                43.4,
+                33.3,
+                33.4,
+                39.9,
+                35,
+                33.4,
+                31.6,
+                43.3,
+                32,
+                34.7,
+                33.4,
+                33.3,
+                49.9,
+                33.4,
+                33.3,
+                33.4,
+                33.3,
+                33.4,
+                31.7,
+                43.2,
+                33.4,
+                32.3,
+                32.7,
+                35,
+                41.6,
+                33.6,
+                33.1,
+                33.4,
+                33.6,
+                41.3,
+                33.3,
+                41.7,
+                33.4,
+                40,
+                35,
+                41.7,
+                33.6,
+                33,
+                33.3,
+                33.4
+              ],
+              "retainedBytes": 30314420
+            },
+            {
+              "quantiles": [
+                33.4,
+                41.8,
+                108.4
+              ],
+              "skipped": 77,
+              "times": [
+                33.3,
+                41.8,
+                33.2,
+                40,
+                35,
+                100.2,
+                41.5,
+                33.3,
+                108.4,
+                31.6,
+                43.3,
+                31.8,
+                35.1,
+                41.5,
+                33.1,
+                33.5,
+                32.3,
+                34.4,
+                41.7,
+                33.3,
+                33.3,
+                33.3,
+                41.7,
+                33.3,
+                41.7,
+                33.3,
+                33.4,
+                40,
+                35,
+                33.4,
+                41.5,
+                33.4,
+                41.5,
+                33.7,
+                41.5,
+                33.4,
+                32.3,
+                34.3,
+                33.4,
+                41.5,
+                33.4,
+                33.3,
+                41.7,
+                33.3,
+                31.9,
+                34.8,
+                41.6,
+                33.6,
+                33.2,
+                41.7,
+                33.3,
+                32.5,
+                34.1,
+                33.3,
+                33.4,
+                41.7,
+                33.3,
+                31.7,
+                33.3,
+                33.3
+              ],
+              "retainedBytes": 30553788
+            },
+            {
+              "quantiles": [
+                33.5,
+                41.9,
+                101.3
+              ],
+              "skipped": 76,
+              "times": [
+                32.5,
+                42.4,
+                41.7,
+                33.3,
+                31.9,
+                101.3,
+                41.8,
+                33.4,
+                100,
+                41.7,
+                31.6,
+                35,
+                31.7,
+                33.3,
+                35,
+                41.7,
+                24.9,
+                40.6,
+                34.4,
+                33.7,
+                33,
+                32.2,
+                34.5,
+                40.2,
+                34.8,
+                31.7,
+                35,
+                41.9,
+                33,
+                33.4,
+                33.4,
+                41.6,
+                40.5,
+                34.5,
+                33.3,
+                33.3,
+                33.4,
+                33.3,
+                33.3,
+                40,
+                35.1,
+                41.7,
+                33.6,
+                33,
+                41.7,
+                33.3,
+                33.2,
+                33.5,
+                41.6,
+                33.3,
+                32.1,
+                33.5,
+                34.8,
+                33.2,
+                33.1,
+                41.7,
+                33.2,
+                33.4,
+                33.3,
+                33.5
+              ],
+              "retainedBytes": 30433152
+            },
+            {
+              "quantiles": [
+                33.4,
+                42.7,
+                99.9
+              ],
+              "skipped": 78,
+              "times": [
+                33.9,
+                40.8,
+                42.7,
+                33.2,
+                33.4,
+                98.4,
+                43.3,
+                33.4,
+                99.9,
+                41.7,
+                32.6,
+                42.4,
+                32.4,
+                42.6,
+                33.4,
+                33.3,
+                31.6,
+                35.1,
+                41.6,
+                33,
+                33.7,
+                33.3,
+                40,
+                35.1,
+                33.2,
+                32.7,
+                33.9,
+                33.4,
+                41.7,
+                33.4,
+                33.2,
+                41.7,
+                40.3,
+                34.8,
+                33.3,
+                31.6,
+                42.7,
+                34,
+                40.6,
+                34.4,
+                33.3,
+                41.7,
+                33.4,
+                33.3,
+                41.6,
+                33.3,
+                33.3,
+                33.4,
+                33.3,
+                40,
+                35,
+                31.8,
+                34.9,
+                31.7,
+                35,
+                41.8,
+                33.2,
+                33.4,
+                33.2,
+                33.3
+              ],
+              "retainedBytes": 30279220
+            },
+            {
+              "quantiles": [
+                33.4,
+                43.3,
+                108.5
+              ],
+              "skipped": 76,
+              "times": [
+                33.4,
+                32.9,
+                40.4,
+                34.3,
+                33.9,
+                108.5,
+                40,
+                35.2,
+                98.1,
+                43.3,
+                33.4,
+                33.6,
+                32.6,
+                33.7,
+                41.8,
+                33.3,
+                33.2,
+                31.8,
+                33.3,
+                43.3,
+                33.3,
+                33.4,
+                41.6,
+                33.4,
+                33.4,
+                41.7,
+                33.3,
+                33.3,
+                33.3,
+                33.3,
+                33.4,
+                41.6,
+                41.7,
+                31.8,
+                34.9,
+                33.3,
+                33.3,
+                40.1,
+                34.9,
+                33.4,
+                33.2,
+                41.7,
+                33.4,
+                33.4,
+                33.2,
+                33.3,
+                33.4,
+                41.6,
+                33.4,
+                33.3,
+                33.4,
+                33.3,
+                41.7,
+                25.3,
+                41.4,
+                33.6,
+                33.1,
+                33.3,
+                33.3,
+                33.1
+              ],
+              "retainedBytes": 30226240
+            }
+          ]
+        }
+      ],
+      "version": {
+        "commit": "fa99cac3",
+        "version": "0.7.0"
+      },
+      "build": "b3a378ff634665a592ffaa3f4e44eb12a86318be8d157786387fe2374956b109"
+    },
+    "touch": {
+      "touch": true,
+      "seed": 20261214,
+      "chromium": "151.0.7922.34",
+      "results": [
+        {
+          "count": 180,
+          "saveHash": "850b96f70fb74296404ce73663b02dca96ecf583eede1800465d63a34a0e4614",
+          "samples": [
+            {
+              "quantiles": [
+                24.6,
+                26.3,
+                91.5
+              ],
+              "skipped": 31,
+              "times": [
+                23.4,
+                18.2,
+                24,
+                26.1,
+                25,
+                25,
+                25.3,
+                16.4,
+                33.3,
+                91.5,
+                24.1,
+                26.1,
+                91.2,
+                25.3,
+                25.4,
+                16.4,
+                23.3,
+                18.3,
+                25,
+                25.1,
+                16.7,
+                24.9,
+                16.7,
+                17,
+                24.6,
+                24.6,
+                17,
+                17.1,
+                24.6,
+                25.1,
+                16.6,
+                25,
+                16.6,
+                16.8,
+                25,
+                16.6,
+                25.1,
+                24.7,
+                15.8,
+                26.3,
+                23.2,
+                18.2,
+                15.5,
+                26.1,
+                25.1,
+                16.7,
+                25,
+                16.7,
+                24.9,
+                16.7,
+                25.1,
+                16.6,
+                25,
+                16.6,
+                25,
+                25.4,
+                24.6,
+                16.7,
+                25.3,
+                16.7
+              ],
+              "retainedBytes": 30660444
+            },
+            {
+              "quantiles": [
+                24.4,
+                27,
+                91.2
+              ],
+              "skipped": 25,
+              "times": [
+                24.6,
+                16.7,
+                16.8,
+                24.9,
+                25,
+                25.1,
+                16.5,
+                24.7,
+                16.1,
+                26.3,
+                24.6,
+                91.2,
+                23.9,
+                25.9,
+                84.1,
+                24.9,
+                24.4,
+                15.9,
+                24.8,
+                18.4,
+                25.1,
+                16.7,
+                24.7,
+                23.7,
+                18,
+                23.4,
+                17.3,
+                24.3,
+                25,
+                27,
+                16.4,
+                24.9,
+                16.7,
+                25.3,
+                16.4,
+                15.9,
+                25.7,
+                15.1,
+                26.6,
+                16.7,
+                32.2,
+                17.7,
+                15.4,
+                26.4,
+                24.9,
+                16.7,
+                25,
+                16.7,
+                24.9,
+                16.7,
+                24.7,
+                25.5,
+                16.5,
+                25,
+                16.7,
+                14.9,
+                27,
+                23.7,
+                25.1,
+                17.6
+              ],
+              "retainedBytes": 30566152
+            },
+            {
+              "quantiles": [
+                23.7,
+                27,
+                91.7
+              ],
+              "skipped": 28,
+              "times": [
+                15.7,
+                26,
+                16.7,
+                25,
+                16.6,
+                25.1,
+                24,
+                16,
+                26.6,
+                16.6,
+                25.1,
+                16.6,
+                91.7,
+                23.3,
+                27,
+                91.5,
+                25.2,
+                16.3,
+                16.7,
+                24.8,
+                16.8,
+                25,
+                25,
+                16.7,
+                24.9,
+                16.8,
+                16.7,
+                24.9,
+                23.7,
+                17.9,
+                16.7,
+                24.1,
+                16,
+                26.7,
+                25,
+                15,
+                18.3,
+                25,
+                16.9,
+                24.7,
+                16.7,
+                25,
+                24.8,
+                16.8,
+                25.2,
+                24.9,
+                14.9,
+                26.7,
+                16.7,
+                17,
+                23.7,
+                26.3,
+                23,
+                18.2,
+                25.1,
+                16.7,
+                25,
+                16.7,
+                33.3,
+                16.8
+              ],
+              "retainedBytes": 30560524
+            },
+            {
+              "quantiles": [
+                24.3,
+                26.7,
+                100
+              ],
+              "skipped": 32,
+              "times": [
+                23.3,
+                18.3,
+                23.7,
+                18,
+                25,
+                25,
+                17,
+                24.7,
+                25.3,
+                16.4,
+                16.6,
+                100,
+                16.6,
+                24.7,
+                92,
+                23.3,
+                26.8,
+                16.9,
+                16.4,
+                23.3,
+                26.7,
+                16.6,
+                24.6,
+                16,
+                25.7,
+                25.4,
+                16.7,
+                24.8,
+                25.1,
+                16.7,
+                16.7,
+                25,
+                16.6,
+                25.1,
+                16.6,
+                25,
+                16.7,
+                25,
+                16.7,
+                23.6,
+                26.4,
+                16.6,
+                24.3,
+                25.7,
+                16.7,
+                25,
+                16.7,
+                16.5,
+                25.1,
+                25.2,
+                24.8,
+                25.4,
+                16.2,
+                25,
+                16.8,
+                24.3,
+                25.6,
+                25,
+                25,
+                16.7
+              ],
+              "retainedBytes": 30666424
+            },
+            {
+              "quantiles": [
+                24.8,
+                26.6,
+                91.6
+              ],
+              "skipped": 33,
+              "times": [
+                25.3,
+                17.8,
+                25.1,
+                15.1,
+                26.6,
+                25.1,
+                25,
+                16.7,
+                24.9,
+                15,
+                27,
+                91.6,
+                24.8,
+                17,
+                91.3,
+                24.9,
+                24.1,
+                16,
+                26.2,
+                16.5,
+                25.6,
+                25,
+                16.7,
+                25,
+                16.6,
+                25,
+                23.3,
+                18.3,
+                25.4,
+                16.4,
+                16.6,
+                25,
+                16.7,
+                25,
+                16.7,
+                25,
+                16.9,
+                24.7,
+                16.1,
+                25.6,
+                25,
+                16.7,
+                25,
+                16.6,
+                25,
+                24.9,
+                16.9,
+                25,
+                16.6,
+                25,
+                16.6,
+                25,
+                25.1,
+                16.3,
+                25.5,
+                16.7,
+                24.7,
+                24.6,
+                25.5,
+                16.6
+              ],
+              "retainedBytes": 30585476
+            }
+          ]
+        }
+      ],
+      "version": {
+        "commit": "fa99cac3",
+        "version": "0.7.0"
+      },
+      "build": "b3a378ff634665a592ffaa3f4e44eb12a86318be8d157786387fe2374956b109"
+    }
+  },
+  "comparison": {
+    "tier": 2,
+    "difficulty": "normal",
+    "seed": 1,
+    "stageId": "prontera",
+    "strategies": [
+      "single",
+      "mixed",
+      "basic"
+    ],
+    "samples": [
+      {
+        "job": "knight",
+        "spec": 0,
+        "four": {
+          "elapsedMs": 370333,
+          "outcome": "death",
+          "level": 19,
+          "gold": 164,
+          "kills": 882
+        },
+        "five": {
+          "elapsedMs": 369083,
+          "outcome": "death",
+          "level": 19,
+          "gold": 123,
+          "kills": 874
+        }
+      },
+      {
+        "job": "knight",
+        "spec": 1,
+        "four": {
+          "elapsedMs": 420717,
+          "outcome": "death",
+          "level": 21,
+          "gold": 339,
+          "kills": 1123
+        },
+        "five": {
+          "elapsedMs": 435500,
+          "outcome": "death",
+          "level": 22,
+          "gold": 105,
+          "kills": 1189
+        }
+      },
+      {
+        "job": "knight",
+        "spec": 2,
+        "four": {
+          "elapsedMs": 463800,
+          "outcome": "death",
+          "level": 23,
+          "gold": 54,
+          "kills": 1295
+        },
+        "five": {
+          "elapsedMs": 490900,
+          "outcome": "death",
+          "level": 24,
+          "gold": 176,
+          "kills": 1450
+        }
+      },
+      {
+        "job": "crusader",
+        "spec": 0,
+        "four": {
+          "elapsedMs": 136800,
+          "outcome": "death",
+          "level": 9,
+          "gold": 83,
+          "kills": 124
+        },
+        "five": {
+          "elapsedMs": 136800,
+          "outcome": "death",
+          "level": 9,
+          "gold": 83,
+          "kills": 124
+        }
+      },
+      {
+        "job": "crusader",
+        "spec": 1,
+        "four": {
+          "elapsedMs": 208067,
+          "outcome": "death",
+          "level": 13,
+          "gold": 192,
+          "kills": 341
+        },
+        "five": {
+          "elapsedMs": 249983,
+          "outcome": "death",
+          "level": 15,
+          "gold": 186,
+          "kills": 460
+        }
+      },
+      {
+        "job": "crusader",
+        "spec": 2,
+        "four": {
+          "elapsedMs": 129883,
+          "outcome": "death",
+          "level": 8,
+          "gold": 57,
+          "kills": 117
+        },
+        "five": {
+          "elapsedMs": 129883,
+          "outcome": "death",
+          "level": 8,
+          "gold": 57,
+          "kills": 117
+        }
+      },
+      {
+        "job": "wizard",
+        "spec": 0,
+        "four": {
+          "elapsedMs": 245500,
+          "outcome": "death",
+          "level": 14,
+          "gold": 228,
+          "kills": 442
+        },
+        "five": {
+          "elapsedMs": 242167,
+          "outcome": "death",
+          "level": 14,
+          "gold": 148,
+          "kills": 429
+        }
+      },
+      {
+        "job": "wizard",
+        "spec": 1,
+        "four": {
+          "elapsedMs": 248533,
+          "outcome": "death",
+          "level": 14,
+          "gold": 72,
+          "kills": 454
+        },
+        "five": {
+          "elapsedMs": 250250,
+          "outcome": "death",
+          "level": 14,
+          "gold": 239,
+          "kills": 461
+        }
+      },
+      {
+        "job": "wizard",
+        "spec": 2,
+        "four": {
+          "elapsedMs": 102617,
+          "outcome": "death",
+          "level": 6,
+          "gold": 37,
+          "kills": 86
+        },
+        "five": {
+          "elapsedMs": 102617,
+          "outcome": "death",
+          "level": 6,
+          "gold": 37,
+          "kills": 86
+        }
+      },
+      {
+        "job": "sage",
+        "spec": 0,
+        "four": {
+          "elapsedMs": 115800,
+          "outcome": "death",
+          "level": 7,
+          "gold": 42,
+          "kills": 93
+        },
+        "five": {
+          "elapsedMs": 115800,
+          "outcome": "death",
+          "level": 7,
+          "gold": 42,
+          "kills": 93
+        }
+      },
+      {
+        "job": "sage",
+        "spec": 1,
+        "four": {
+          "elapsedMs": 217550,
+          "outcome": "death",
+          "level": 14,
+          "gold": 202,
+          "kills": 375
+        },
+        "five": {
+          "elapsedMs": 443517,
+          "outcome": "death",
+          "level": 22,
+          "gold": 349,
+          "kills": 1178
+        }
+      },
+      {
+        "job": "sage",
+        "spec": 2,
+        "four": {
+          "elapsedMs": 124650,
+          "outcome": "death",
+          "level": 8,
+          "gold": 30,
+          "kills": 110
+        },
+        "five": {
+          "elapsedMs": 124650,
+          "outcome": "death",
+          "level": 8,
+          "gold": 30,
+          "kills": 110
+        }
+      },
+      {
+        "job": "hunter",
+        "spec": 0,
+        "four": {
+          "elapsedMs": 316417,
+          "outcome": "death",
+          "level": 17,
+          "gold": 176,
+          "kills": 740
+        },
+        "five": {
+          "elapsedMs": 321250,
+          "outcome": "death",
+          "level": 17,
+          "gold": 223,
+          "kills": 751
+        }
+      },
+      {
+        "job": "hunter",
+        "spec": 1,
+        "four": {
+          "elapsedMs": 269183,
+          "outcome": "death",
+          "level": 15,
+          "gold": 199,
+          "kills": 568
+        },
+        "five": {
+          "elapsedMs": 257800,
+          "outcome": "death",
+          "level": 15,
+          "gold": 207,
+          "kills": 542
+        }
+      },
+      {
+        "job": "hunter",
+        "spec": 2,
+        "four": {
+          "elapsedMs": 285983,
+          "outcome": "death",
+          "level": 16,
+          "gold": 189,
+          "kills": 624
+        },
+        "five": {
+          "elapsedMs": 276133,
+          "outcome": "death",
+          "level": 16,
+          "gold": 261,
+          "kills": 598
+        }
+      },
+      {
+        "job": "bard",
+        "spec": 0,
+        "four": {
+          "elapsedMs": 299117,
+          "outcome": "death",
+          "level": 16,
+          "gold": 248,
+          "kills": 648
+        },
+        "five": {
+          "elapsedMs": 284867,
+          "outcome": "death",
+          "level": 16,
+          "gold": 291,
+          "kills": 632
+        }
+      },
+      {
+        "job": "bard",
+        "spec": 1,
+        "four": {
+          "elapsedMs": 133533,
+          "outcome": "death",
+          "level": 6,
+          "gold": 32,
+          "kills": 121
+        },
+        "five": {
+          "elapsedMs": 133533,
+          "outcome": "death",
+          "level": 6,
+          "gold": 31,
+          "kills": 121
+        }
+      },
+      {
+        "job": "bard",
+        "spec": 2,
+        "four": {
+          "elapsedMs": 126417,
+          "outcome": "death",
+          "level": 5,
+          "gold": 15,
+          "kills": 106
+        },
+        "five": {
+          "elapsedMs": 126417,
+          "outcome": "death",
+          "level": 5,
+          "gold": 15,
+          "kills": 106
+        }
+      },
+      {
+        "job": "priest",
+        "spec": 0,
+        "four": {
+          "elapsedMs": 182367,
+          "outcome": "death",
+          "level": 12,
+          "gold": 154,
+          "kills": 249
+        },
+        "five": {
+          "elapsedMs": 212967,
+          "outcome": "death",
+          "level": 13,
+          "gold": 160,
+          "kills": 328
+        }
+      },
+      {
+        "job": "priest",
+        "spec": 1,
+        "four": {
+          "elapsedMs": 317383,
+          "outcome": "death",
+          "level": 17,
+          "gold": 122,
+          "kills": 697
+        },
+        "five": {
+          "elapsedMs": 314017,
+          "outcome": "death",
+          "level": 17,
+          "gold": 231,
+          "kills": 680
+        }
+      },
+      {
+        "job": "priest",
+        "spec": 2,
+        "four": {
+          "elapsedMs": 96100,
+          "outcome": "death",
+          "level": 5,
+          "gold": 25,
+          "kills": 54
+        },
+        "five": {
+          "elapsedMs": 96100,
+          "outcome": "death",
+          "level": 5,
+          "gold": 25,
+          "kills": 54
+        }
+      },
+      {
+        "job": "monk",
+        "spec": 0,
+        "four": {
+          "elapsedMs": 322750,
+          "outcome": "death",
+          "level": 18,
+          "gold": 348,
+          "kills": 709
+        },
+        "five": {
+          "elapsedMs": 353317,
+          "outcome": "death",
+          "level": 19,
+          "gold": 331,
+          "kills": 837
+        }
+      },
+      {
+        "job": "monk",
+        "spec": 1,
+        "four": {
+          "elapsedMs": 128450,
+          "outcome": "death",
+          "level": 8,
+          "gold": 70,
+          "kills": 122
+        },
+        "five": {
+          "elapsedMs": 134450,
+          "outcome": "death",
+          "level": 9,
+          "gold": 64,
+          "kills": 144
+        }
+      },
+      {
+        "job": "monk",
+        "spec": 2,
+        "four": {
+          "elapsedMs": 127250,
+          "outcome": "death",
+          "level": 8,
+          "gold": 66,
+          "kills": 113
+        },
+        "five": {
+          "elapsedMs": 127250,
+          "outcome": "death",
+          "level": 8,
+          "gold": 66,
+          "kills": 113
+        }
+      },
+      {
+        "job": "assassin",
+        "spec": 0,
+        "four": {
+          "elapsedMs": 250950,
+          "outcome": "death",
+          "level": 15,
+          "gold": 221,
+          "kills": 462
+        },
+        "five": {
+          "elapsedMs": 701167,
+          "outcome": "death",
+          "level": 30,
+          "gold": 85,
+          "kills": 2554
+        }
+      },
+      {
+        "job": "assassin",
+        "spec": 1,
+        "four": {
+          "elapsedMs": 405450,
+          "outcome": "death",
+          "level": 21,
+          "gold": 50,
+          "kills": 1063
+        },
+        "five": {
+          "elapsedMs": 368533,
+          "outcome": "death",
+          "level": 19,
+          "gold": 148,
+          "kills": 877
+        }
+      },
+      {
+        "job": "assassin",
+        "spec": 2,
+        "four": {
+          "elapsedMs": 135317,
+          "outcome": "death",
+          "level": 9,
+          "gold": 77,
+          "kills": 144
+        },
+        "five": {
+          "elapsedMs": 135317,
+          "outcome": "death",
+          "level": 9,
+          "gold": 77,
+          "kills": 144
+        }
+      },
+      {
+        "job": "rogue",
+        "spec": 0,
+        "four": {
+          "elapsedMs": 73217,
+          "outcome": "death",
+          "level": 5,
+          "gold": 33,
+          "kills": 40
+        },
+        "five": {
+          "elapsedMs": 73217,
+          "outcome": "death",
+          "level": 5,
+          "gold": 33,
+          "kills": 40
+        }
+      },
+      {
+        "job": "rogue",
+        "spec": 1,
+        "four": {
+          "elapsedMs": 471400,
+          "outcome": "death",
+          "level": 23,
+          "gold": 356,
+          "kills": 1332
+        },
+        "five": {
+          "elapsedMs": 310050,
+          "outcome": "death",
+          "level": 17,
+          "gold": 295,
+          "kills": 678
+        }
+      },
+      {
+        "job": "rogue",
+        "spec": 2,
+        "four": {
+          "elapsedMs": 70850,
+          "outcome": "death",
+          "level": 5,
+          "gold": 65,
+          "kills": 37
+        },
+        "five": {
+          "elapsedMs": 70850,
+          "outcome": "death",
+          "level": 5,
+          "gold": 65,
+          "kills": 37
+        }
+      },
+      {
+        "job": "blacksmith",
+        "spec": 0,
+        "four": {
+          "elapsedMs": 338833,
+          "outcome": "death",
+          "level": 18,
+          "gold": 142,
+          "kills": 779
+        },
+        "five": {
+          "elapsedMs": 324750,
+          "outcome": "death",
+          "level": 17,
+          "gold": 125,
+          "kills": 746
+        }
+      },
+      {
+        "job": "blacksmith",
+        "spec": 1,
+        "four": {
+          "elapsedMs": 229767,
+          "outcome": "death",
+          "level": 14,
+          "gold": 197,
+          "kills": 392
+        },
+        "five": {
+          "elapsedMs": 225050,
+          "outcome": "death",
+          "level": 14,
+          "gold": 188,
+          "kills": 385
+        }
+      },
+      {
+        "job": "blacksmith",
+        "spec": 2,
+        "four": {
+          "elapsedMs": 327450,
+          "outcome": "death",
+          "level": 18,
+          "gold": 570,
+          "kills": 738
+        },
+        "five": {
+          "elapsedMs": 323400,
+          "outcome": "death",
+          "level": 18,
+          "gold": 404,
+          "kills": 735
+        }
+      },
+      {
+        "job": "alchemist",
+        "spec": 0,
+        "four": {
+          "elapsedMs": 268917,
+          "outcome": "death",
+          "level": 16,
+          "gold": 256,
+          "kills": 578
+        },
+        "five": {
+          "elapsedMs": 310633,
+          "outcome": "death",
+          "level": 17,
+          "gold": 10,
+          "kills": 688
+        }
+      },
+      {
+        "job": "alchemist",
+        "spec": 1,
+        "four": {
+          "elapsedMs": 137117,
+          "outcome": "death",
+          "level": 9,
+          "gold": 83,
+          "kills": 129
+        },
+        "five": {
+          "elapsedMs": 224583,
+          "outcome": "death",
+          "level": 14,
+          "gold": 153,
+          "kills": 391
+        }
+      },
+      {
+        "job": "alchemist",
+        "spec": 2,
+        "four": {
+          "elapsedMs": 257483,
+          "outcome": "death",
+          "level": 15,
+          "gold": 246,
+          "kills": 462
+        },
+        "five": {
+          "elapsedMs": 313467,
+          "outcome": "death",
+          "level": 17,
+          "gold": 322,
+          "kills": 657
+        }
+      },
+      {
+        "job": "star_gladiator",
+        "spec": 0,
+        "four": {
+          "elapsedMs": 62900,
+          "outcome": "death",
+          "level": 4,
+          "gold": 19,
+          "kills": 31
+        },
+        "five": {
+          "elapsedMs": 62900,
+          "outcome": "death",
+          "level": 4,
+          "gold": 19,
+          "kills": 31
+        }
+      },
+      {
+        "job": "star_gladiator",
+        "spec": 1,
+        "four": {
+          "elapsedMs": 221500,
+          "outcome": "death",
+          "level": 14,
+          "gold": 229,
+          "kills": 388
+        },
+        "five": {
+          "elapsedMs": 222217,
+          "outcome": "death",
+          "level": 14,
+          "gold": 197,
+          "kills": 387
+        }
+      },
+      {
+        "job": "star_gladiator",
+        "spec": 2,
+        "four": {
+          "elapsedMs": 116150,
+          "outcome": "death",
+          "level": 7,
+          "gold": 65,
+          "kills": 98
+        },
+        "five": {
+          "elapsedMs": 116150,
+          "outcome": "death",
+          "level": 7,
+          "gold": 65,
+          "kills": 98
+        }
+      },
+      {
+        "job": "soul_linker",
+        "spec": 0,
+        "four": {
+          "elapsedMs": 259900,
+          "outcome": "death",
+          "level": 16,
+          "gold": 89,
+          "kills": 556
+        },
+        "five": {
+          "elapsedMs": 306900,
+          "outcome": "death",
+          "level": 17,
+          "gold": 130,
+          "kills": 681
+        }
+      },
+      {
+        "job": "soul_linker",
+        "spec": 1,
+        "four": {
+          "elapsedMs": 222000,
+          "outcome": "death",
+          "level": 14,
+          "gold": 167,
+          "kills": 375
+        },
+        "five": {
+          "elapsedMs": 249967,
+          "outcome": "death",
+          "level": 15,
+          "gold": 273,
+          "kills": 477
+        }
+      },
+      {
+        "job": "soul_linker",
+        "spec": 2,
+        "four": {
+          "elapsedMs": 608417,
+          "outcome": "death",
+          "level": 28,
+          "gold": 169,
+          "kills": 2004
+        },
+        "five": {
+          "elapsedMs": 488983,
+          "outcome": "death",
+          "level": 24,
+          "gold": 331,
+          "kills": 1384
+        }
+      }
+    ]
+  }
+}

@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import {
   ACHIEVEMENT_CATALOG, ACHIEVEMENT_CATEGORIES, ACHIEVEMENT_PERKS, ACHIEVEMENT_STORAGE_KEY,
-  cosmeticDefinition, achievementPoints, buyAchievementPerk, completedAchievements, markAchievementsSeen, measureAchievement,
+  cosmeticDefinition, achievementPoints, expeditionBanishAccess, buyAchievementPerk, completedAchievements, markAchievementsSeen, measureAchievement,
   normalizeAchievements, petAchievementInputs, unseenAchievements, type AchievementDefinition,
   type AchievementProgress, type PerkId, parsePetCollection, PET_STORAGE_KEY,
 } from '@game/inventory';
@@ -51,6 +51,8 @@ export class AchievementsComponent {
   protected readonly message = signal('');
   protected readonly categories = [{ id: 'all', name: 'achievement.chronicle.all' }, ...ACHIEVEMENT_CATEGORIES];
   protected readonly perks = ACHIEVEMENT_PERKS;
+  protected readonly banishAccess = computed(() => expeditionBanishAccess(this.current().progress));
+  protected readonly confirmBanish = signal(false);
   protected readonly tabs = computed(() => [
     { id: 'perks', label: this.translate.transform('achievement.chronicle.upgrades') },
     { id: 'log', label: this.translate.transform('achievement.chronicle.achievements'), hasNew: this.newIds().size > 0 },
@@ -124,10 +126,18 @@ export class AchievementsComponent {
     return cosmeticDefinition(id)?.nameKey ?? (getEquipmentById(id) ? equipmentNameKey(id) : String(id));
   }
 
-  /** 購買一級強化並儲存成就進度。購買失敗時顯示原因。 */
-  protected buy(id: PerkId): void {
+  /** 首次解鎖僅在確認後扣點。重新讀取帳號，避免舊確認按鈕重複購買。 */
+  protected unlockBanish(): void {
+    if (!this.confirmBanish()) return;
+    this.confirmBanish.set(false);
+    this.buy('banish', 0);
+  }
+
+  /** 購買一級強化並儲存成就進度。畫面階級與最新存檔不同時取消交易。 */
+  protected buy(id: PerkId, expectedRank: number): void {
     try {
       const { progress, inputs } = this.load();
+      if ((progress.perks[id] ?? 0) !== expectedRank) return;
       const updated = buyAchievementPerk(progress, id, inputs);
       if (updated === progress) return;
       patchProgressValues(this.storage, new Map([[ACHIEVEMENT_STORAGE_KEY, updated]]));
@@ -149,7 +159,9 @@ export class AchievementsComponent {
     }
   }
 
+  /** 關閉事蹟記錄者時一併取消尚未確認的解鎖。 */
   protected close(event?: Event): void {
+    this.confirmBanish.set(false);
     event?.preventDefault();
     this.dialog().nativeElement.close();
     this.closed.emit();

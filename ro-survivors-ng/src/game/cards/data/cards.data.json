@@ -48,6 +48,41 @@
       }
     ],
     "CARD_CATALOG": {
+      "99002": {
+        "id": 99002,
+        "name": "card.99002.name",
+        "englishName": "card.99002.name",
+        "monster": "black_ant",
+        "compound": "accessory",
+        "tier": 2,
+        "bonuses": [
+          {
+            "effects": [],
+            "text": "card.99002.effect.1"
+          }
+        ]
+      },
+      "99001": {
+        "id": 99001,
+        "name": "card.99001.name",
+        "englishName": "card.99001.name",
+        "monster": "bloody_knight",
+        "compound": "weapon",
+        "tier": 4,
+        "bonuses": [
+          {
+            "effects": [],
+            "text": "card.99001.effect.1",
+            "trigger": {
+              "event": "OnHit",
+              "chance": 0.08,
+              "cooldownMs": 250,
+              "skill": "meteor_storm",
+              "level": 5
+            }
+          }
+        ]
+      },
       "4001": {
         "id": 4001,
         "name": "card.4001.name",
@@ -3316,8 +3351,8 @@
           {
             "effects": [
               {
-                "stat": "basicAttackSpeed",
-                "value": 0.15
+                "stat": "flatAspd",
+                "value": 2
               }
             ],
             "text": "card.4142.effect.1"

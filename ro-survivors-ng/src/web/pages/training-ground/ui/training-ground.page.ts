@@ -1,3 +1,4 @@
+import { MageDrillComponent } from './mage-drill.component';
 import { activeAdvancement, advancedJobNameKey } from '@game/characters';
 import { ChangeDetectionStrategy, Component, HostListener, ViewChild, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -23,7 +24,7 @@ import { trainingPageOptions } from '../model/training-page-options';
   selector: 'ro-training-ground-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [BattleSessionHost],
-  imports: [RouterLink, TrainingToolsComponent, TranslatePipe, BattleArenaCanvasComponent,
+  imports: [MageDrillComponent, RouterLink, TrainingToolsComponent, TranslatePipe, BattleArenaCanvasComponent,
     BattleHudComponent, BattleStatWindowComponent, DpsMeterComponent],
   templateUrl: './training-ground.page.html',
   styleUrl: './training-ground.page.scss',

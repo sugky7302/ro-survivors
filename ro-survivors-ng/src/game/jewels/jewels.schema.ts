@@ -30,7 +30,6 @@ export default z.strictObject({
     JEWEL_MIN_ITEM_TIER: z.number().int().positive(),
     JEWEL_DOUBLE_SOCKET_MIN_QUALITY: z.number().int().nonnegative(),
     JEWEL_TWO_HANDED_MULTIPLIER: z.number().positive(),
-    JEWEL_EASY_MODE_DROP_CHANCE: z.number().min(0).max(1),
     JEWEL_BASIC_SKILL_PREFIX: id,
     JEWEL_COLOR_META: z.record(color, colorMeta).readonly(),
     JEWEL_FIXED_STATS: z.record(z.enum(['g','o','b']), z.array(stat).readonly()).readonly(),
@@ -39,9 +38,5 @@ export default z.strictObject({
     JEWEL_UTILITY_LABELS: z.record(utility, label).readonly(),
     JEWEL_VALUE_CURVES: z.record(id, curve).readonly(),
     JEWEL_SKILL_TABLE: z.record(z.enum(JewelBaseJobId), z.record(id, skill).readonly()).readonly(),
-    JEWEL_BREAK_DUST: curve,
-    JEWEL_CRAFT_DUST_COST: z.number().int().nonnegative(),
-    JEWEL_CRAFT_KAFRA_COST: z.number().int().nonnegative(),
-    JEWEL_CRAFT_QUALITY_ODDS: curve,
   }).readonly(),
 });

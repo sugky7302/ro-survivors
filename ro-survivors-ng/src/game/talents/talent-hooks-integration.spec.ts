@@ -56,6 +56,8 @@ describe('天賦鉤子模擬器整合測試', () => {
     withTalent.init(makeConfig('acolyte', { 'acolyte.0.fountain': 1 }, 11));
     const without = createBattleSimulator();
     without.init(makeConfig('acolyte', {}, 11));
+    expect(withTalent.getState().player.skills.some(skill => skill.id === 'heal')).toBe(false);
+    withTalent.applyCheat({ kind: 'skill', id: 'heal', level: 1 });
     // 兩組都有 Heal。只步進至開局第一次冷卻結束，排除掉落、升級及附近敵人。
     without.applyCheat({ kind: 'skill', id: 'heal', level: 1 });
     for (const sim of [withTalent, without]) {

@@ -14,6 +14,7 @@ export interface RunRewards extends CharacterRunResult {
   /** 新版固定獎勵使用依部位替換的底材效果。 */
   readonly affixPoolRules?: 1 | 2;
   readonly cheated?: boolean;
+  readonly fieldRewards?: import('../loot/field-rewards').FieldRewards;
   readonly gear: readonly unknown[];
   readonly cards: readonly number[];
   readonly eggs: readonly number[];
@@ -40,7 +41,8 @@ export function battleRewards(summary: BattleSummary, completedStory?: string): 
   return {
     win: summary.victory, time: summary.elapsedMs / 1000, level: summary.levelReached, kills: summary.kills,
     stage: summary.stageId, mvps, baseExp: summary.baseExpGained, jobExp: summary.jobExpGained,
-    gear: summary.lootGear, cards: summary.lootCards, eggs: summary.lootEggs, jewels: summary.lootJewels,
+    ...(summary.fieldRewards && { fieldRewards: summary.fieldRewards }),
+    gear: summary.lootGear, cards: summary.lootCards, eggs: summary.lootEggs,
     balls: summary.runBalls, kafra: summary.kafraEarned, zeny: summary.zenyEarned, killsBy: summary.killsByMonster, completedStory,
     ...(summary.endless ? {
       endless: {

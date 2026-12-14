@@ -5,12 +5,13 @@ import { skillLevelValue } from './skill-level-curve.rules';
 import { SkillTag, SkillType } from './skill.constants';
 import type { ActiveSkillSpec } from './skill-specs.schema';
 import { DOUBLE_CAST_ECHO_DELAY_SEC } from '../combat/battle-constants';
-import { castTimeSeconds } from '../combat/cast-time';
+import { castTimeSeconds, type CastPhases } from '../combat/cast-time';
 import { skillCastVolume } from './battle-skill-audio';
 import type {
-  RuntimeSkillSlot, SkillExecutionHost, SkillGroundCast, SkillHitContext, SkillTargetRef,
+  ExpeditionClock, RuntimeSkillSlot, SkillExecutionHost, SkillGroundCast, SkillHitContext, SkillTargetRef,
 } from './skill-execution-host';
 import {
+  phasedActive, allowsExpeditionEcho,
   computeEffectiveSkillMod,
   skillBaseCastTime,
   readAttackSpeed,
@@ -24,6 +25,7 @@ export { getSkillCountUnit } from './skill-count-unit';
 export { getActiveSkillSpec, isPassiveSkill, createRuntimeSkillSlot, toPublicSkillSlot } from './skill-slots';
 export {
   sharedSkillUpgrades,
+  phasedActive, allowsExpeditionEcho,
   computeEffectiveSkillMod,
   computeSkillCooldownMs,
   basicAttackOverflowForStats,
@@ -63,10 +65,14 @@ export function tickSkillSlot(
       slot.echoDelayMs = 0;
       const groundCast = slot.echoGroundCast;
       slot.echoGroundCast = undefined;
-      executeActiveSkill(slot, host, { x: slot.echoAimX, y: slot.echoAimY }, undefined, groundCast);
+      executeActiveSkill(slot, slot.isBasic ? withSkillHitContext(host, { doubleAttack: true }) : host, { x: slot.echoAimX, y: slot.echoAimY }, undefined, groundCast);
     }
   }
 
+  if (host.expeditionAgi !== undefined && !slot.isBasic) {
+    tickPhasedSkill(slot, spec, host, dtMs);
+    return;
+  }
   if (slot.castingMs > 0) {
     if (slot.groundCast === undefined) {
       // 舊金字塔存檔只有詠唱時間。首次推進時固定一次復原後的範圍。
@@ -84,24 +90,36 @@ export function tickSkillSlot(
     return;
   }
 
+  // 新局首次攻擊也以武器間隔起算。續玩保留進度，不重置剩餘時間。
+  if (slot.isBasic && host.expeditionAgi !== undefined && slot.casts === 0 && !slot.retrying && !slot.phases) {
+    const attack = readAttackSpeed(slot, spec, host, false);
+    if (attack) {
+      slot.cooldownMs = slot.maxCooldownMs = attack.cooldownMs;
+      slot.phases = { id: slot.id, castMs: 0, actionMs: attack.cooldownMs, cooldownMs: 0 };
+    }
+  }
   // 冷卻以原始普攻間隔記帳。星火只在有效的步進增加進度，頻率仍受普攻上限限制。
   const rate = slot.isBasic && host.buffs.basicAttackRate
     ? Math.max(1, Math.min(host.buffs.basicAttackRate, slot.maxCooldownMs / BASIC_ATTACK_CAP_MS)) : 1;
   slot.cooldownMs -= dtMs * rate;
+  if (slot.phases) slot.phases.actionMs = Math.max(0, slot.cooldownMs);
   const atAttackCap = host.overflowRules && slot.isBasic && (rate > 1
     ? slot.maxCooldownMs <= BASIC_ATTACK_CAP_MS * rate : slot.maxCooldownMs === BASIC_ATTACK_CAP_MS);
   if (slot.cooldownMs > (atAttackCap ? 1e-6 : 0)) return;
 
-  const castSec = castTimeSeconds(skillBaseCastTime(spec), spec.castKind, host.stats.dex,
+  slot.retrying = false;
+  const castSec = castTimeSeconds(skillBaseCastTime(spec), spec.castKind, host.stats.dex + host.stats.int / 2,
     host.stats.castHaste + (host.readBuff?.('castHaste') ?? 0));
   if (castSec > 0.02) {
     const range = castCheckReach(slot, spec, host);
     if (spec.type !== SkillType.Buff && !host.findNearestEnemy(range)) {
+      slot.retrying = true;
       slot.cooldownMs = 150;
       return;
     }
     const area = readCastingArea(slot, spec, host);
     if (area === null) {
+      slot.retrying = true;
       slot.cooldownMs = 150;
       return;
     }
@@ -153,6 +171,7 @@ function releaseSkill(
     (host.readBuff?.('targets') ?? 0) > 0;
   const fired = executeActiveSkill(slot, castHost, undefined, undefined, groundCast);
   if (!fired) {
+    slot.retrying = true;
     slot.cooldownMs = 150;
     return;
   }
@@ -165,7 +184,7 @@ function releaseSkill(
 
   if (usesMarketCry(slot, spec)) host.spendBuff?.('marketCry');
 
-  if (!canEcho(spec)) return;
+  if (!canEcho(spec) || (host.expeditionAgi !== undefined && !slot.isBasic && !allowsExpeditionEcho(spec.id))) return;
   const windWalk = !slot.isBasic && host.spendBuff?.('windWalk');
   const chance = host.stats.doubleChance;
   if (host.overflowRules) {
@@ -188,10 +207,11 @@ function scheduleSkillEchoes(
   const echoes = (slot.echoes ??= []);
   for (const copyIndex of [1, 2, 3] as const) {
     if (copyIndex > count) break;
-    const remainingMs = copyIndex * DOUBLE_CAST_ECHO_DELAY_SEC * 1000;
-    echoes.push({ remainingMs, aimX: host.aimX, aimY: host.aimY, groundCast, copyIndex });
+    const remainingMs = copyIndex * (host.expeditionAgi !== undefined ? 60 : DOUBLE_CAST_ECHO_DELAY_SEC * 1000);
+    let index = echoes.length;
+    while (index && echoes[index - 1]!.remainingMs > remainingMs) index--;
+    echoes.splice(index, 0, { remainingMs, aimX: host.aimX, aimY: host.aimY, groundCast, copyIndex });
   }
-  echoes.sort((a, b) => a.remainingMs - b.remainingMs);
 }
 
 /** 到期的回音直接執行技能，不重新啟動冷卻或排回音。 */
@@ -200,9 +220,10 @@ function tickSkillEchoes(slot: RuntimeSkillSlot, dtMs: number, host: SkillExecut
   for (const echo of echoes) echo.remainingMs -= dtMs;
   while (echoes[0] && echoes[0].remainingMs <= 1e-6) {
     const { aimX, aimY, groundCast, copyIndex } = echoes.shift()!;
-    const echoHost = copyIndex === 1
-      ? { ...host, consumeSelfHp: undefined }
-      : withSkillHitContext(host, { extraEcho: true });
+    const source = slot.isBasic ? withSkillHitContext(host, { doubleAttack: true }) : host;
+    const echoHost = copyIndex === 1 || host.expeditionAgi !== undefined
+      ? { ...source, consumeSelfHp: undefined }
+      : withSkillHitContext(host, { extraEcho: true, ...(slot.isBasic && { doubleAttack: true }) });
     executeActiveSkill(slot, echoHost, { x: aimX, y: aimY }, undefined, groundCast);
   }
 }
@@ -249,6 +270,10 @@ function withArtisanAttack(host: SkillExecutionHost, register: () => number | un
 function startSkillCooldown(
   slot: RuntimeSkillSlot, spec: ActiveSkillSpec, host: SkillExecutionHost, attack?: ReturnType<typeof readAttackSpeed>,
 ): void {
+  if (host.expeditionAgi !== undefined && !slot.isBasic) {
+    beginPhases(slot, spec, host);
+    return;
+  }
   const baseAttack = attack && host.buffs.basicAttackRate ? readAttackSpeed(slot, spec, host, false) : attack;
   const cdMs = (baseAttack?.cooldownMs ?? computeSkillCooldownMs(
     slot,
@@ -260,5 +285,72 @@ function startSkillCooldown(
     host.sharedSkillUpgrades?.(slot).up,
   )) + (host.extraSkillCooldownMs?.(spec.id) ?? 0);
   slot.maxCooldownMs = cdMs;
-  slot.cooldownMs = cdMs + (attack?.capped ? Math.min(0, slot.cooldownMs) : 0);
+  slot.cooldownMs = cdMs + (attack && (attack.capped || host.expeditionAgi !== undefined) ? Math.min(0, slot.cooldownMs) : 0);
+  if (slot.phases) slot.phases.actionMs = slot.cooldownMs;
+}
+
+export { expeditionTiming } from './skill-modifiers';
+
+export type { ExpeditionClock } from './skill-execution-host';
+
+/** 將本輪三段時間複製到存檔。重載時直接沿用剩餘值，不能再次呼叫本方法。 */
+export function resetExpeditionClock(clock: ExpeditionClock, timing: CastPhases): void {
+  clock.castMs = timing.castMs;
+  clock.actionMs = timing.actionMs;
+  clock.cooldownMs = timing.cooldownMs;
+  clock.retryMs = 0;
+}
+
+/** 依序消耗詠唱、動作及冷卻。回傳本步剩餘時間，未就緒時回傳負值。 */
+export function advanceExpeditionClock(clock: ExpeditionClock, dtMs: number): number {
+  if (clock.retryMs) {
+    const wait = Math.min(clock.retryMs, dtMs);
+    clock.retryMs -= wait;
+    dtMs -= wait;
+    if (clock.retryMs > 1e-7) return -1;
+    clock.retryMs = 0;
+  }
+  const cast = Math.min(clock.castMs, dtMs);
+  clock.castMs -= cast;
+  dtMs -= cast;
+  const action = Math.min(clock.actionMs, dtMs);
+  clock.actionMs -= action;
+  dtMs -= action;
+  const cooldown = Math.min(clock.cooldownMs, dtMs);
+  clock.cooldownMs -= cooldown;
+  // 60 Hz 的分數毫秒可能在最後一個步長留下極小餘數，不能整步推遲施放。
+  if (clock.castMs + clock.actionMs + clock.cooldownMs > 1e-7) return -1;
+  clock.castMs = clock.actionMs = clock.cooldownMs = 0;
+  return dtMs - cooldown;
+}
+
+/** 用本輪的屬性建立主動技能計時，保留已消耗的固定步零頭。 */
+function beginPhases(slot: RuntimeSkillSlot, spec: ActiveSkillSpec, host: SkillExecutionHost): void {
+  const up = host.sharedSkillUpgrades?.(slot).up;
+  const mod = computeEffectiveSkillMod(slot, spec, host.stats, host.derived, host.easyMode, up);
+  const timing = phasedActive(spec, host.stats, host.buffs, mod.cdBonus, host.readBuff?.('castHaste') ?? 0);
+  const clock = slot.phases ??= { id: slot.id, castMs: 0, actionMs: 0, cooldownMs: 0 };
+  resetExpeditionClock(clock, timing);
+  clock.cooldownMs += host.extraSkillCooldownMs?.(spec.id) ?? 0;
+  slot.castingTotalMs = slot.castingMs = clock.castMs;
+  slot.maxCooldownMs = slot.cooldownMs = clock.actionMs + clock.cooldownMs;
+}
+
+/** 三段時間在同一步連續扣除。沒有目標時只重試出手，不能重跑詠唱或抽回音。 */
+function tickPhasedSkill(slot: RuntimeSkillSlot, spec: ActiveSkillSpec, host: SkillExecutionHost, dtMs: number): void {
+  if (!slot.phases) beginPhases(slot, spec, host);
+  const clock = slot.phases!;
+  // 受擊或天賦只能縮短獨立冷卻，不能跳過固定動作。
+  if (!slot.retrying) clock.cooldownMs = Math.min(clock.cooldownMs, Math.max(0, slot.cooldownMs - clock.actionMs));
+  const rest = advanceExpeditionClock(clock, dtMs);
+  if (rest >= 0) {
+    slot.retrying = false;
+    const area = readCastingArea(slot, spec, host);
+    if (area === null) slot.retrying = true;
+    else releaseSkill(slot, spec, host, area ? { origin: { x: host.playerX, y: host.playerY }, area } : undefined);
+    if (slot.retrying) clock.retryMs = 150;
+    if (rest > 0) advanceExpeditionClock(clock, rest);
+  }
+  slot.castingMs = clock.castMs;
+  slot.cooldownMs = (clock.retryMs ?? 0) + clock.actionMs + clock.cooldownMs;
 }

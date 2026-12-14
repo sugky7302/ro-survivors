@@ -28,7 +28,6 @@ const NPC_SLOTS: ReadonlyArray<readonly [id: string, dx: number, dy: number, fac
   ['petkeeper', -9, -14, 7],
   ['smith', 9, -14, 1],
   ['stylist', -11, -9, 6],
-  ['jeweler', 11, -9, 2],
   ['kafra', -9, -4, 5],
   ['vendor', 9, -4, 3],
   ['librarian', -4, -1, 5],

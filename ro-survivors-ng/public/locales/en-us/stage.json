@@ -89,6 +89,7 @@
     "hint": "Drag or use arrow keys to pan. Press + or − to zoom."
   },
   "selector": {
+    "possibleMini": "Possible mini-boss",
     "closed": "Closed",
     "expeditions": "Expeditions",
     "close": "Close",
@@ -137,6 +138,12 @@
     "description": "Cross the shifting currents and defeat the Deep Tide Lord."
   },
   "hunt": {
+    "salvage": "Salvage Rare or lower and Epic gear with FP ≤ 2",
+    "salvaged": "Salvaged",
+    "materials": "Ore",
+    "baseStones": "Promotion stone",
+    "affixShards": "Affix shard",
+    "runes": "Rune",
     "normal": "Normal",
     "hard": "Hard",
     "nightmare": "Nightmare",

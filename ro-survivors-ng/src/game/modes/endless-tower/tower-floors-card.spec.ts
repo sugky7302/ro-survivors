@@ -107,9 +107,9 @@ describe('樓層模式固定種子抽卡（原作 offerCard sw）', { timeout: 2
     const a = collectPicks({ baseSeed: 42, startFloor: 1, floorsMode: true, normalRngSeed: 2026 }, 3);
     const b = collectPicks({ baseSeed: 42, startFloor: 1, floorsMode: true, normalRngSeed: 999 }, 3);
     expect(a).toEqual([
-      ['new:hp_recovery', 'new:sword_dance', 'up:atk_sword:reach:1'],
-      ['new:endure', 'up:hp_recovery:cd:1', 'up:atk_sword:cd:0'],
-      ['new:demoralizing_shout', 'new:provoke', 'up:bash:reach:0'],
+      ['new:bowling_bash', 'new:provoke', 'new:auto_counter'],
+      ['new:brandish_spear', 'up:atk_sword:dmg:0', 'up:bowling_bash:dmg:0'],
+      ['new:spear_boomerang', 'up:atk_sword:dmg:1', 'up:brandish_spear:dmg:2'],
     ]);
     expect(a).toEqual(b);
   });

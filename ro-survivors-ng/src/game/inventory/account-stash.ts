@@ -1,3 +1,5 @@
+import { isImprint } from '../equipment/imprint';
+import { isBaseProgress } from '../equipment/base-progress';
 import { isTieredForgeCraft } from '../equipment/tiered-forge-craft.rules';
 import { lockForgeRefineQuality, normalizeLegacyRelic } from '../equipment/forge.rules';
 import { repairZeroGearAffixes } from '../equipment/gear-affix-repair.rules';
@@ -9,6 +11,10 @@ export const ACCOUNT_STASH_STORAGE_KEY = 'ro-survivors.account.v1';
 
 /** 倉庫中的裝備實例。保存原作欄位與單機精煉擴充。 */
 export interface GearInstance {
+  /** 僅新制掉落記錄基底，舊裝備由遷移流程處理。 */
+  readonly baseProgress?: import('../equipment/base-progress').BaseProgress;
+  /** 由合格首領掉落時寫入，不從裝備品質推算。 */
+  readonly mvpOrigin?: 'exalted' | 'fixed';
   readonly uid: string;
   readonly itemId: number;
   readonly cards: readonly (number | null)[];
@@ -45,6 +51,14 @@ export interface LegacyZenyNotice {
 
 /** v1 帳號倉庫。Zeny 欄位只在讀取舊存檔時使用。 */
 export interface AccountStashV1 {
+  /** 完整轉換已確認且碎片已隨本份倉庫入帳。 */
+  readonly expeditionVersion?: 2;
+  /** 每枚印記以來源裝備與詞綴位置識別，只能使用一次。 */
+  readonly imprints?: readonly import('../equipment/imprint').Imprint[];
+  /** 按詞綴識別碼保存碎片，指定技能使用 skillLevel.技能識別碼。 */
+  readonly affixShards?: Readonly<Record<string, number>>;
+  /** 依目標基底階級保存升階石。 */
+  readonly baseStones?: Readonly<Partial<Record<2 | 3, number>>>;
   readonly inventory?: readonly GearInstance[];
   readonly cards?: Readonly<Record<number, number>>;
   readonly materials?: Readonly<Record<number, number>>;
@@ -91,7 +105,9 @@ function isCount(value: unknown): value is number {
 
 /** 驗證倉庫裝備的識別碼、插槽與可選版本欄位，允許舊存檔省略新版資料。 */
 export function isGearInstance(value: unknown): value is GearInstance {
-  return isRecord(value) && typeof value['uid'] === 'string' && isCount(value['itemId']) &&
+  return isRecord(value) && (value['baseProgress'] === undefined || isBaseProgress(value['baseProgress'])) &&
+    (value['mvpOrigin'] === undefined || value['mvpOrigin'] === 'fixed' || value['mvpOrigin'] === 'exalted') &&
+    typeof value['uid'] === 'string' && isCount(value['itemId']) &&
     Array.isArray(value['cards']) && value['cards'].every((card) => card === null || isCount(card)) &&
     (value['affixPoolRules'] === undefined || value['affixPoolRules'] === 1 || value['affixPoolRules'] === 2) &&
     (value['refinement'] === undefined || (isRecord(value['refinement']) &&
@@ -113,10 +129,13 @@ export function isGearInstance(value: unknown): value is GearInstance {
 
 /** 驗證共用倉庫與選用貨幣欄位的存檔形狀。 */
 export function isAccountStashV1(value: unknown): value is AccountStashV1 {
-  return isRecord(value) && ['cards', 'materials', 'jewels', 'runes'].every((key) => {
+  return isRecord(value) && (value['expeditionVersion'] === undefined || value['expeditionVersion'] === 2) &&
+    ['cards', 'materials', 'jewels', 'runes', 'baseStones', 'affixShards'].every((key) => {
     const map = value[key];
     return map === undefined || (isRecord(map) && Object.values(map).every(isCount));
   }) && ['kafra', 'dust', 'forgeDust', 'forgeDustWeek', 'zeny', 'runeFragments'].every((key) => value[key] === undefined || isCount(value[key])) &&
+    (value['imprints'] === undefined || (Array.isArray(value['imprints']) && value['imprints'].every(isImprint) &&
+      new Set(value['imprints'].map(mark => mark.id)).size === value['imprints'].length)) &&
     (value['inventory'] === undefined || (Array.isArray(value['inventory']) && value['inventory'].every(isGearInstance))) &&
     (value['unlocks'] === undefined || Array.isArray(value['unlocks'])) &&
     (value['legacyZenyNotice'] === undefined || (isRecord(value['legacyZenyNotice']) &&

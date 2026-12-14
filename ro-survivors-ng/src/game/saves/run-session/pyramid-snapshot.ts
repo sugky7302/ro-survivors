@@ -40,7 +40,7 @@ export function capturePyramidPlayer(
       occurrences.set(slot.id, ordinal + 1);
       return {
         id: slot.id, ordinal, timer: Math.max(0, slot.cooldownMs) / 1000, cdTotal: slot.maxCooldownMs / 1000,
-        casts: slot.casts, castingMs: slot.castingMs, castingTotalMs: slot.castingTotalMs,
+        casts: slot.casts, ...(slot.retrying && { retrying: true }), castingMs: slot.castingMs, castingTotalMs: slot.castingTotalMs,
         ...(slot.castingMs > 0 && slot.groundCast !== undefined && { groundCast: slot.groundCast }),
         ...(slot.echoDelayMs > 0 && slot.echoGroundCast && { echoGroundCast: slot.echoGroundCast }),
         echoDelayMs: slot.echoDelayMs, echoAimX: slot.echoAimX, echoAimY: slot.echoAimY,
@@ -72,6 +72,16 @@ export function restoreOverflowWeapon(raw: unknown, slot: RuntimeSkillSlot): voi
   if (!saved) return;
   slot.cooldownMs = nonNegativeNumber(saved['cooldownMs'], slot.cooldownMs);
   slot.maxCooldownMs = nonNegativeNumber(saved['maxCooldownMs'], slot.maxCooldownMs);
+  slot.retrying = saved['retrying'] === true;
+  const phases = snapshotRecord(saved['phases']);
+  if (phases && phases['id'] === slot.id) {
+    slot.phases = { id: slot.id, castMs: nonNegativeNumber(phases['castMs']),
+      actionMs: nonNegativeNumber(phases['actionMs']), cooldownMs: nonNegativeNumber(phases['cooldownMs']),
+      retryMs: nonNegativeNumber(phases['retryMs']) };
+    slot.castingMs = slot.phases.castMs;
+    slot.castingTotalMs = nonNegativeNumber(saved['castingTotalMs']);
+    slot.groundCast = saved['groundCast'] === null ? null : restoreGroundCast(saved['groundCast']);
+  }
   slot.casts = Math.trunc(nonNegativeNumber(saved['casts'], slot.casts));
   if (!Array.isArray(saved['echoes'])) return;
   slot.echoes = [];
@@ -130,6 +140,7 @@ export function restorePyramidPlayer(raw: unknown, slots: RuntimeSkillSlot[]) {
     if (!entry) continue;
     slot.cooldownMs = nonNegativeNumber(entry['timer'], slot.cooldownMs / 1000) * 1000;
     slot.maxCooldownMs = nonNegativeNumber(entry['cdTotal'], slot.maxCooldownMs / 1000) * 1000;
+    slot.retrying = entry['retrying'] === true;
     slot.casts = Math.trunc(nonNegativeNumber(entry['casts'], slot.casts));
     slot.castingMs = nonNegativeNumber(entry['castingMs']);
     slot.castingTotalMs = nonNegativeNumber(entry['castingTotalMs']);
@@ -148,7 +159,11 @@ export function restorePyramidPlayer(raw: unknown, slots: RuntimeSkillSlot[]) {
 /** 記錄怪物已生效的控制、持續傷害來源與攻擊狀態。 */
 export function capturePyramidMonster(monster: RuntimeMonster) {
   return {
-    angularStatuses: { ...monster.statuses, poisonBySource: { ...monster.statuses.poisonBySource } },
+    angularStatuses: {
+      ...monster.statuses, poisonBySource: { ...monster.statuses.poisonBySource },
+      ...(monster.statuses.poisonLayers && { poisonLayers: monster.statuses.poisonLayers.map(layer => ({ ...layer })) }),
+      ...(monster.statuses.bleedLayers && { bleedLayers: monster.statuses.bleedLayers.map(layer => ({ ...layer })) }),
+    },
     melee: monster.attackCooldownMs / 1000,
   };
 }
@@ -170,6 +185,19 @@ export function restorePyramidMonster(monster: RuntimeMonster, raw: unknown): vo
       }
     };
     for (const key of Object.keys(createEmptyMonsterStatuses()) as Array<keyof MutableMonsterStatuses>) readStatus(key);
+    for (const key of ['poisonLayers', 'bleedLayers'] as const) {
+      const layers = saved[key];
+      if (!Array.isArray(layers)) continue;
+      monster.statuses[key] = layers.flatMap(rawLayer => {
+        const layer = snapshotRecord(rawLayer);
+        const source = layer?.['source'];
+        const remainingMs = nonNegativeNumber(layer?.['remainingMs']);
+        const tickMs = nonNegativeNumber(layer?.['tickMs']);
+        const dps = nonNegativeNumber(layer?.['dps']);
+        return typeof source === 'string' && remainingMs > 0 && dps > 0 && tickMs < 500
+          ? [{ source, remainingMs, tickMs, dps }] : [];
+      });
+    }
     const sources = snapshotRecord(saved['poisonBySource']);
     if (sources) {
       monster.statuses.poisonBySource = Object.fromEntries(Object.entries(sources).filter(

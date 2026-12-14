@@ -8,18 +8,18 @@ import {
 
 it('依基礎素質與裝備計算各種威力及詠唱時間', () => {
   const preview = primaryCombatPreview({ ...initialStats(), str: 10, dex: 50 }, 80, 80, 2, 130);
-  expect(preview.meleeAtk).toBe(110);
-  expect(preview.rangedAtk).toBe(240);
-  expect(preview.powerMelee).toBe(combatPower(110, 1) * 1.25);
-  expect(preview.basicMeleePower).toBeCloseTo(Math.sqrt(combatPower(110, 1)) * 1.25);
-  expect(preview.basicMeleePower).toBe(basicAttackPower(110, 2));
-  expect(preview.singleCastSec).toBe(1);
-  expect(preview.areaCastSec).toBeCloseTo(10 / 3);
-  expect(preview.maxHp).toBe(133);
+  expect(preview.meleeAtk).toBe(94);
+  expect(preview.rangedAtk).toBe(150);
+  expect(preview.powerMelee).toBe(combatPower(94, 1) * 1.25);
+  expect(preview.basicMeleePower).toBeCloseTo(Math.sqrt(combatPower(94, 1)) * 1.25);
+  expect(preview.basicMeleePower).toBe(basicAttackPower(94, 2));
+  expect(preview.singleCastSec).toBeCloseTo(0.99);
+  expect(preview.areaCastSec).toBeCloseTo(5 * (1 - 50.5 / 150));
+  expect(preview.maxHp).toBe(131);
 });
 
 it('以固定的範圍估算一般傷害與爆擊，並分開計算實際受擊與平均值', () => {
-  const hit = estimatePlayerHit(100, 1, 0, 0, 1);
+  const hit = estimatePlayerHit(100, 1, 0, 0);
   expect(hit.low).toBe(90);
   expect(hit.high).toBeCloseTo(110);
   expect(hit.critLow).toBe(144);

@@ -62,6 +62,8 @@
     "rangedAtk": "ATQ a distância",
     "regen": "Regeneração",
     "speed": "Velocidade",
+    "mdef": "Defesa mágica",
+    "generalReduction": "Redução geral",
     "takenDamage": "Dano recebido",
     "zeny": "Zeny"
   },

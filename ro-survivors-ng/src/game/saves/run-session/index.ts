@@ -12,3 +12,4 @@ export type {
 export { RUN_SNAPSHOT_STAGES } from './run-snapshot.catalog';
 export type { RunStageId } from './snapshot-stages.schema';
 export { incomingDamageSnapshotSchema, type IncomingDamageSnapshot, type IncomingDamageSource } from './incoming-damage';
+export { parseExpeditionRecord, type ExpeditionRecord, type ExpeditionCatalog } from './expedition-contract';

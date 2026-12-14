@@ -1,5 +1,17 @@
 {
+  "timing": {
+    "title": "出征計時預覽",
+    "attack": "普攻間隔",
+    "speed": "攻速 ASPD",
+    "bonus": "溢出轉傷",
+    "interval": "施放間隔",
+    "cast": "變動詠唱",
+    "action": "固定動作",
+    "cooldown": "基礎冷卻"
+  },
   "picker": {
+    "chain": "二刀連擊命中時有 15% 機率追加音速投擲",
+    "chainCritical": "二刀連擊命中時有 30% 機率追加必暴音速投擲",
     "levelGains": "Lv {n}：+{d}% 傷害 · 每 {levels} 級 +{h}% HP",
     "level": "Lv {n}",
     "currentValue": "（目前 {v}）",
@@ -151,7 +163,7 @@
         "battlefield": "12 秒內：+12% 傷害與 +1 護甲。"
       },
       "earth": {
-        "spike": "最近敵人的腳下冒出岩刺並將其擊飛。每級多一根尖刺。"
+        "spike": "最近敵人的腳下冒出岩刺並將其擊飛。"
       },
       "enchant": {
         "poison": "12 秒內，你所有物理攻擊都會帶毒（3 秒內每秒 5.5 傷害，隨 ATK 成長）。"
@@ -161,7 +173,7 @@
         "weight": "HP 低於 20% 時架起手推車：恢復最大 HP 的 20%，推開周圍所有敵人，4 秒內受到傷害 -80%，但移動速度降低 25%。"
       },
       "envenom": "帶毒的快速刺擊（持續傷害）。裝備弓時，改為射出毒箭。",
-      "esma": "對最近的敵人發射靈魂箭。每級多一發。",
+      "esma": "對最近的敵人發射靈魂箭。",
       "estin": "對最近的敵人颳起一陣靈風：傷害並推開其周圍敵人。",
       "estun": "對視野內最強的敵人施以靈魂打擊：使其暈眩。",
       "falling": {
@@ -307,7 +319,7 @@
         "blow": "瞬間對最近的敵人斬擊八次。"
       },
       "soul": {
-        "strike": "靈魂彎曲飛向敵人（對念屬性有效）。每級多一個靈魂。"
+        "strike": "靈魂彎曲飛向敵人（對念屬性有效）。"
       },
       "spear": {
         "boomerang": "擲出長矛：貫穿所有敵人並回到手中。",
@@ -533,7 +545,7 @@
   },
   "coldbolt": {
     "name": "冰箭術",
-    "tooltipDescription": "冰箭從天而降並造成緩速（可學會冰凍）。每級多一發。",
+    "tooltipDescription": "冰箭從天而降並造成緩速（可學會冰凍）。",
     "originalName": "Cold Bolt"
   },
   "comboFinish": {
@@ -628,7 +640,7 @@
   },
   "earthSpike": {
     "name": "地震術",
-    "tooltipDescription": "最近敵人的腳下冒出岩刺並將其擊飛。每級多一根尖刺。",
+    "tooltipDescription": "最近敵人的腳下冒出岩刺並將其擊飛。",
     "originalName": "Earth Spike"
   },
   "enchantPoison": {
@@ -657,7 +669,7 @@
   },
   "esma": {
     "name": "艾斯麻",
-    "tooltipDescription": "對最近的敵人發射靈魂箭。每級多一發。",
+    "tooltipDescription": "對最近的敵人發射靈魂箭。",
     "originalName": "Esma"
   },
   "estin": {
@@ -702,7 +714,7 @@
   },
   "firebolt": {
     "name": "火箭術",
-    "tooltipDescription": "火球從天而降，隨機砸向附近的敵人。每級多一發。",
+    "tooltipDescription": "火球從天而降，隨機砸向附近的敵人。",
     "originalName": "Fire Bolt"
   },
   "flamingPetals": {
@@ -858,7 +870,7 @@
   },
   "lightning": {
     "name": "雷擊術",
-    "tooltipDescription": "對隨機敵人降下閃電。每級多一發。",
+    "tooltipDescription": "對隨機敵人降下閃電。",
     "originalName": "Lightning Bolt"
   },
   "lightningStrike": {
@@ -1058,7 +1070,7 @@
     "hpGain": "分身生命 +{n}%",
     "name": "分身術",
     "originalName": "Mirror Image",
-    "tooltipDescription": "召出分身吸引一般魔物並代受攻擊，持續 4 秒，生命為自身生命上限的 100%。每級增加 0.5 秒與 20% 生命。首領不受影響。"
+    "tooltipDescription": "召出分身吸引一般魔物並代受攻擊，持續 4 秒，生命為自身生命上限的 100%。首領不受影響。"
   },
   "shuriken": {
     "name": "投擲飛鏢",
@@ -1100,7 +1112,7 @@
   },
   "soulStrike": {
     "name": "聖靈召喚",
-    "tooltipDescription": "靈魂彎曲飛向敵人（對念屬性有效）。每級多一個靈魂。",
+    "tooltipDescription": "靈魂彎曲飛向敵人（對念屬性有效）。",
     "originalName": "Soul Strike"
   },
   "spRecovery": {
@@ -1407,6 +1419,7 @@
     "battleName": "攻擊：鞭子"
   },
   "atkInfusedMelee": {
+    "tooltipDescription": "以附加屬性進行近戰普攻，使用魔法攻擊力。",
     "battleName": "攻擊：屬性附加（近戰）"
   },
   "historyEffect": {

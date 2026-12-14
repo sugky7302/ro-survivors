@@ -9,6 +9,8 @@ export interface PickerPlayerValues {
 
 /** 比較選卡前與套用該卡後的實際戰鬥數值。 */
 export interface PickerEffectPreview {
+  /** 僅在本張卡跨過已投資的無盡連攜門檻時提供。 */
+  readonly chainChance?: number;
   readonly skill?: { readonly before?: BattleSkillTooltipStats; readonly after: BattleSkillTooltipStats };
   readonly player?: {
     readonly before: PickerPlayerValues;
@@ -50,6 +52,8 @@ export interface BattlePickerChoice {
   readonly kind: BattlePickerChoiceKind;
   readonly targetId: string;
   readonly rarity: number;
+  readonly freeSlot?: true;
+  readonly levels?: number;
   readonly titleKey: string;
   readonly descriptionKey: string;
   readonly descriptionArgs?: Readonly<Record<string, string | number>>;

@@ -15,7 +15,7 @@ type BattleDeityEffects = Pick<BattleSimulationContext,
   | 'burstBastion' | 'burstElementalConvergence' | 'derived' | 'elapsedMs' | 'emitShake' | 'events'
   | 'findEnemiesInRadius' | 'freeDeityCast' | 'getBuffSnapshot' | 'mapBounds' | 'monsters' | 'playerVx'
   | 'playerVy' | 'playerX' | 'playerY' | 'provokedUntil' | 'rng' | 'scheduled' | 'skills' | 'stats'
-  | 'toSkillTargetRef' | 'updateVending' | 'yggdrasil'
+  | 'toSkillTargetRef' | 'yggdrasil'
 >;
 
 /** 判斷玩家是否仍在有效的世界樹範圍內。 */
@@ -27,7 +27,6 @@ export function isInsideYggdrasil(this: BattleDeityEffects): boolean {
 /** 回收已到期的神祇效果。 */
 export function updateDeityObjects(this: BattleDeityEffects): void {
   if (this.bastion && this.bastion.expiresMs <= this.elapsedMs) this.burstBastion();
-  this.updateVending();
 }
 
 /** main @624905：反擊為已吸收傷害的兩倍，最低為最大生命 10%。 */

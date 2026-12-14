@@ -1,3 +1,4 @@
+import { HitLensPool, LENS_SECTORS } from './hit-lens-pool';
 import { paperdollDirection } from '../../sprites/paperdoll-animation';
 import * as THREE from 'three';
 import { COMBAT_ATLAS, COMBAT_CAST_SPARKS, COMBAT_PARTICLES, COMBAT_STR, COMBAT_WAVES } from './combat-skill-art';
@@ -39,7 +40,6 @@ export function bindMageSkillVisuals(services: BattleRenderServices) {
   const BOLT_FALL_HEIGHT = 640;
   const SOUL_TRAIL_DELAY = 20;
   const SOUL_TRAIL_COUNT = 5;
-  const LENS_SECTORS = [17, 67, 117, 167, 217, 272, 317, 350] as const;
   // 原作 Ft 與 Ba.LENS 使用同一組光紋。
   const LENS_SKILLS = new Set([
     'bash', 'arrow_shower', 'holy_smite', 'napalm', 'holy_light', 'atk_bow', 'double_strafe', 'arrow_repel', 'throw_stone', 'shuriken', 'kunai', 'huuma',
@@ -125,6 +125,7 @@ export function bindMageSkillVisuals(services: BattleRenderServices) {
     /** 依落點順序輪替原有的隕石動畫。 */
     private meteorIndex = 0;
     private impactIndex = 0;
+    private readonly lensPool: HitLensPool;
     private fireHitIndex = 0;
     private readonly cameraRight = new THREE.Vector3();
     private readonly cameraUp = new THREE.Vector3();
@@ -137,6 +138,8 @@ export function bindMageSkillVisuals(services: BattleRenderServices) {
       private readonly ground: (x: number, y: number) => number,
       private readonly camera: THREE.Camera,
     ) {
+      this.lensPool = new HitLensPool(group, () => this.sprite(THREE.AdditiveBlending),
+        sprites => this.removeSprites(sprites));
       this.fieldVisuals = new SkillFieldVisuals(group, camera, ground, {
         fileTexture: (id) => this.fileTexture(id),
         sprite: (blending) => this.sprite(blending),
@@ -904,8 +907,9 @@ export function bindMageSkillVisuals(services: BattleRenderServices) {
       const textures = [this.fileTexture('tex_lens1'), this.fileTexture('tex_lens2')];
       if (!textures[0] || !textures[1]) return;
       const index = this.impactIndex++;
+      const sprites = this.lensPool.acquire();
       const rays = LENS_SECTORS.map((degrees, i) => {
-        const sprite = this.sprite(THREE.AdditiveBlending);
+        const sprite = sprites[i]!;
         const angle = THREE.MathUtils.degToRad(degrees + (index * 13 + i * 11) % 19 - 9);
         sprite.name = 'skill-hit-lens';
         sprite.material.map = textures[i % 2]!;
@@ -931,7 +935,7 @@ export function bindMageSkillVisuals(services: BattleRenderServices) {
             sprite.position.addScaledVector(this.cameraUp, Math.cos(angle) * spread);
           }
         },
-        dispose: () => this.removeSprites(rays.map(({ sprite }) => sprite)),
+        dispose: () => this.lensPool.release(sprites),
       });
     }
 
@@ -1172,6 +1176,7 @@ export function bindMageSkillVisuals(services: BattleRenderServices) {
       this.sightArt?.texture.dispose();
       this.fieldVisuals.dispose();
       for (const effect of this.effects) effect.dispose();
+      this.lensPool.dispose();
       for (const wall of this.walls.values()) wall.dispose();
       for (const texture of this.textures.values()) texture.dispose();
       this.effects.length = 0;

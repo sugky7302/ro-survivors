@@ -1,0 +1,58 @@
+import { timingRows } from '@web/ui/skill';
+import { ChangeDetectionStrategy, Component, computed, input, model, output } from '@angular/core';
+import type { Character } from '@game/characters';
+import { previewExpedition, resolveExpedition, type ExpeditionSelection } from '@game/equipment';
+import type { AccountStash } from '@game/inventory';
+import { TranslatePipe } from '@web/adapters/locale';
+import { RoButtonDirective } from '@web/ui/controls';
+
+/** 編輯角色的出征草稿。父面板保存跨頁草稿，只有套用會提交。 */
+@Component({
+  selector: 'ro-expedition-tab',
+  imports: [TranslatePipe, RoButtonDirective],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './expedition-tab.component.html',
+  styleUrl: './expedition-tab.component.css',
+})
+export class ExpeditionTabComponent {
+  readonly character = input.required<Character>();
+  readonly stash = input.required<AccountStash>();
+  readonly remaining = input.required<number>();
+  readonly unlocked = input.required<boolean>();
+  readonly draft = model<ExpeditionSelection>();
+  readonly apply = output<ExpeditionSelection>();
+  readonly presets = output<void>();
+  readonly preview = computed(() => previewExpedition(this.character(), this.stash()));
+  readonly details = computed(() => {
+    const { stats, basic, basicId, pool } = this.preview();
+    return [{ id: basicId, name: basic, rows: timingRows(basicId, true, stats) },
+      ...pool.map(skill => ({ ...skill, rows: timingRows(skill.id, false, stats) }))];
+  });
+  readonly source = computed(() => this.draft() ?? this.character().expedition);
+  readonly plan = computed(() => resolveExpedition(this.preview().pool, this.unlocked(), this.source()));
+  readonly adjusted = computed(() => {
+    const source = this.source();
+    return source && (source.core !== this.plan().core || source.banished?.length !== this.plan().banished.length);
+  });
+
+  /** 已放逐技能須先解除放逐，才能指定為核心。 */
+  setCore(id: string): void {
+    if (this.plan().banished.includes(id)) return;
+    this.draft.set({ core: id || null, banished: this.plan().banished });
+  }
+
+  /** 保留按鈕焦點，達上限時只允許解除放逐。 */
+  toggle(id: string): void {
+    const { core, banished, limit } = this.plan();
+    if (!this.unlocked() || core === id) return;
+    const remove = banished.includes(id);
+    if (!remove && banished.length >= limit) return;
+    this.draft.set({ core, banished: remove ? banished.filter(value => value !== id) : [...banished, id] });
+  }
+
+  /** 僅提交換裝後仍合法的識別碼。 */
+  save(): void {
+    const { core, banished } = this.plan();
+    this.apply.emit({ core, banished });
+  }
+}

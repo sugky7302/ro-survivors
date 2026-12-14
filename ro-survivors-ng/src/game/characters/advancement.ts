@@ -19,6 +19,7 @@ export type AdvancedJob = (typeof AdvancedJob)[keyof typeof AdvancedJob];
 
 /** 供職業、專精與地圖共用的最小角色資料，未升版的存檔可省略進階欄位。 */
 export interface AdvancedProfile {
+  readonly standalonePromotion?: { readonly baseJob: string; readonly baseJobLevel: number };
   readonly id?: string;
   readonly job?: string;
   readonly dev?: unknown;

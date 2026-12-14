@@ -53,6 +53,22 @@
     "after": "(→ {value})"
   },
   "runItemEffect": {
+    "luck": {
+      "label": "Peso de calidad de cartas",
+      "text": "Peso de calidad de cartas {value}"
+    },
+    "greed": {
+      "label": "Oro y materiales",
+      "text": "Oro y materiales {value}"
+    },
+    "exalted": {
+      "label": "Peso del equipo exaltado válido",
+      "text": "Peso del equipo exaltado válido {value}"
+    },
+    "exploration": {
+      "label": "Eventos y cofres extra",
+      "text": "Eventos y cofres extra {value}"
+    },
     "regen": {
       "label": "HP cada 5 s",
       "text": "{value} HP cada 5 s"

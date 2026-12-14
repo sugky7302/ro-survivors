@@ -1,24 +1,24 @@
+import { refreshRuneTalents, RUNE_TALENTS } from '@game/skills';
 import {
-  afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef,
+  afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef,
   inject, input, output, signal, viewChild,
 } from '@angular/core';
 import type { AccountStash, EquipmentReference, GearInstance } from '@game/inventory';
 import {
-  cardNameKey, getCardById, getExpandedCardById, canSocketJewelInSlot, JEWEL_COLOR_META, parseJewelKey,
+  cardNameKey, getCardById, getExpandedCardById,
 } from '@game/items';
 import type { Character } from '@game/characters';
 import {
   activeRuneWord, equippedRuneWords, ForgeSocketKind, forgeSocketContents, getEquipmentById, isRuneId,
   matchRuneWord, possibleRuneWords, RUNES, WIND_FEATHER_SKILLS, type WindFeatherSkill,
   canInsertForgeSocket, canManageGearSockets, forgeSocketRemovalCost, insertForgeSocket,
-  jewelSocketCount, removeForgeSockets, socketOrRemoveJewelOnGear, type ForgeSocketAddress,
+  removeForgeSockets, type ForgeSocketAddress,
   type ForgeSocketRemoval,
 } from '@game/equipment';
 import { formatKeyedGearName } from '@web/ui/item';
-import { formatJewelLabel, formatJewelValue } from '@web/ui/jewel';
 import { ACTIVE_SKILL_SPECS, getJobSkillPool, getJobLineage } from '@game/skills';
 import { localeKeySegment, TranslatePipe, TranslateService } from '@web/adapters/locale';
-import { OverlayService, RoButtonDirective, RoGearIconComponent } from '@web/ui/controls';
+import { RoButtonDirective, RoGearIconComponent } from '@web/ui/controls';
 import type { CharacterPanelChangeEvent } from '../model/character-panel.types';
 
 /** 孔位識別與目前顯示的鑲嵌物。 */
@@ -34,7 +34,7 @@ interface PendingSocketRemoval {
   readonly cost: number;
 }
 
-/** 在選取的裝備詳情內編輯寶石與新制孔位。 */
+/** 在鐵匠視窗管理卡片與符文。 */
 @Component({
   selector: 'ro-gear-socket-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -50,7 +50,7 @@ interface PendingSocketRemoval {
     .work-muted { color: var(--ro-muted); }
     .work-heading { margin-block: 7px; font-size: var(--fs-sm); }
     .work-disclosure { margin-block: 10px; }
-    .jewel-row { color: var(--ro-text); }
+    .socket-row { color: var(--ro-text); }
     .j-name { flex: 1; overflow-wrap: anywhere; }
     .j-qty, .j-val { flex: none; }
     .jw-hole-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr)); gap: 10px; }
@@ -85,7 +85,7 @@ interface PendingSocketRemoval {
     .socket-confirmation:modal, .socket-confirmation::backdrop { overscroll-behavior: contain; }
     .socket-confirmation::backdrop { overflow: hidden; }
 
-    .jewel-list {
+    .socket-list {
       display: flex;
       flex-direction: column;
       gap: 4px;
@@ -93,7 +93,7 @@ interface PendingSocketRemoval {
       overflow-y: auto;
     }
 
-    .jewel-row {
+    .socket-row {
       display: flex;
       align-items: center;
       gap: 7px;
@@ -119,9 +119,7 @@ interface PendingSocketRemoval {
 })
 /** 以角色視窗的即時庫存處理鑲入與拆卸。 */
 export class GearSocketPanelComponent {
-  private readonly destroyRef = inject(DestroyRef);
   private readonly i18n = inject(TranslateService);
-  private readonly overlay = inject(OverlayService);
   private readonly heading = viewChild<ElementRef<HTMLHeadingElement>>('heading');
 
   readonly gear = input.required<GearInstance>();
@@ -131,7 +129,6 @@ export class GearSocketPanelComponent {
   readonly stateChanged = output<CharacterPanelChangeEvent>();
   readonly closed = output<void>();
 
-  readonly selectedHole = signal(0);
   readonly selectedGear = computed(() => {
     const gear = this.stash().inventory.find(({ uid }) => uid === this.gear().uid);
     return gear && canManageGearSockets(gear, this.character().id, this.otherCharacters()) ? gear : undefined;
@@ -141,11 +138,11 @@ export class GearSocketPanelComponent {
 
   /** 將焦點移到原地開啟的裝備詳情。 */
   constructor() {
-    void this.i18n.preloadDomains(['npc', 'equipment', 'skill', 'card']);
+    void this.i18n.preloadDomains(['npc', 'equipment', 'skill', 'card', 'talent']);
     afterNextRender(() => this.heading()?.nativeElement.focus());
   }
 
-  /** 新制孔位選擇獨立於舊制寶石索引。 */
+  /** 以種類和索引區分孔位。 */
   readonly forgeHoleId = signal<string | null>(null);
   /** 本輪待拆卸的孔位。 */
   readonly removalIds = signal<readonly string[]>([]);
@@ -154,14 +151,14 @@ export class GearSocketPanelComponent {
 
   /** 依各類孔位的原順序建立顯示列。 */
   forgeHoles(gear: GearInstance): readonly ForgeHoleRow[] {
-    return Object.values(ForgeSocketKind).flatMap((kind) =>
+    return [ForgeSocketKind.Card, ForgeSocketKind.Rune].flatMap((kind) =>
       forgeSocketContents(gear, kind).map((value, index) => ({ id: `${kind}-${index}`, kind, index, value })));
   }
 
   /** 切換裝備後預設選擇第一孔。 */
   readonly forgeHole = computed(() => {
     const gear = this.selectedGear();
-    if (!gear || gear.forge === undefined) return undefined;
+    if (!gear || (!gear.baseProgress && gear.forge === undefined)) return undefined;
     const holes = this.forgeHoles(gear);
     return holes.find(({ id }) => id === this.forgeHoleId()) ?? holes.find(({ value }) => value === null) ?? holes[0];
   });
@@ -243,7 +240,7 @@ export class GearSocketPanelComponent {
     if (!gear || !hole || hole.value !== null) return [];
     const character = this.character();
     const stock = hole.kind === ForgeSocketKind.Card ? this.stash().cards
-      : hole.kind === ForgeSocketKind.Jewel ? this.stash().jewels ?? {} : this.stash().runes ?? {};
+      : this.stash().runes ?? {};
     return Object.entries(stock).flatMap(([key, count]) => {
       const value = hole.kind === ForgeSocketKind.Card ? Number(key) : key;
       if (count <= 0 || !canInsertForgeSocket(gear, hole, value, character.promotion ?? character.job)) return [];
@@ -258,7 +255,7 @@ export class GearSocketPanelComponent {
   /** 把所選孔位的目前鑲嵌物傳給報價與確認。 */
   readonly markedHoles = computed<readonly ForgeSocketRemoval[]>(() => {
     const gear = this.selectedGear();
-    if (!gear || gear.forge === undefined) return [];
+    if (!gear || (!gear.baseProgress && gear.forge === undefined)) return [];
     return this.forgeHoles(gear).flatMap(({ id, kind, index, value }) =>
       value !== null && this.isMarked(id) ? [{ kind, index, value }] : []);
   });
@@ -266,13 +263,13 @@ export class GearSocketPanelComponent {
   /** 顯示這一批拆卸的總費用。 */
   readonly removalCost = computed(() => forgeSocketRemovalCost(this.markedHoles()));
 
-  /** 翻譯鑲入的卡片、寶石或空孔。未知符文仍能從舊存檔拆卸。 */
+  /** 翻譯鑲入的卡片、符文或空孔。未知符文仍能從舊存檔拆卸。 */
   socketName({ kind, value }: ForgeHoleRow): string {
     if (value === null) return this.i18n.t('equipment.sockets.empty');
     if (kind === ForgeSocketKind.Rune) {
-      return this.i18n.t(isRuneId(value) ? RUNES[value].nameKey : 'equipment.rune.unknown');
+      const node = RUNE_TALENTS.find(entry => entry.rune === value);
+      return this.i18n.t(node?.name ?? (isRuneId(value) ? RUNES[value].nameKey : 'equipment.rune.unknown'));
     }
-    if (kind === ForgeSocketKind.Jewel && typeof value === 'string') return this.formatJewelLabel(value);
     if (kind === ForgeSocketKind.Card && typeof value === 'number') {
       const card = getCardById(value) ?? getExpandedCardById(value);
       if (card) return this.i18n.t(cardNameKey(card.id));
@@ -292,10 +289,11 @@ export class GearSocketPanelComponent {
 
   /** 提交有效的鑲嵌變更。 */
   insert(gear: GearInstance, hole: ForgeSocketAddress, value: string | number): void {
+    if (hole.kind === ForgeSocketKind.Jewel) return;
     const stash = insertForgeSocket(this.stash(), gear, hole, value, this.character(), this.otherCharacters());
     if (stash) {
       this.forgeHoleId.set(null);
-      this.stateChanged.emit({ stash, character: this.character() });
+      this.stateChanged.emit({ stash, character: refreshRuneTalents(this.character(), stash.inventory) });
     }
   }
 
@@ -310,7 +308,7 @@ export class GearSocketPanelComponent {
     switch (kind) {
       case ForgeSocketKind.Card: return 'assets/icons/card.png';
       case ForgeSocketKind.Rune: return 'assets/icons/rk_runemastery.png';
-      case ForgeSocketKind.Jewel: return 'assets/icons/jewel_o.png';
+      case ForgeSocketKind.Jewel: return '';
     }
   }
 
@@ -332,63 +330,6 @@ export class GearSocketPanelComponent {
     const stash = removeForgeSockets(this.stash(), gear, request.selection, this.character().id, this.otherCharacters());
     if (!stash) return;
     this.removalIds.set([]);
-    this.stateChanged.emit({ stash, character: this.character() });
-  }
-
-  readonly currentHoleKey = computed<string | null>(() => {
-    const gear = this.selectedGear();
-    if (!gear) return null;
-    return this.holesOf(gear)[this.selectedHole()] ?? null;
-  });
-
-  readonly compatibleOwnedJewels = computed(() => {
-    const gear = this.selectedGear();
-    if (!gear) return [];
-    const def = getEquipmentById(gear.itemId);
-    if (!def) return [];
-    return Object.entries(this.stash().jewels ?? {}).flatMap(([key, count]) => {
-      const parsed = parseJewelKey(key);
-      if (count <= 0 || !parsed || !canSocketJewelInSlot(parsed.color, def.slot)) return [];
-      return [{ key, count, parsed, label: this.formatJewelLabel(key), valueText: formatJewelValue(key),
-        colorCss: JEWEL_COLOR_META[parsed.color].css }];
-    }).sort((a, b) => b.parsed.quality - a.parsed.quality || a.key.localeCompare(b.key));
-  });
-
-  /** 依舊制孔數補足存檔省略的空孔。 */
-  holesOf(gear: GearInstance): readonly (string | null)[] {
-    const count = jewelSocketCount(gear);
-    return Array.from({ length: count }, (_, idx) => (gear.jewels?.[idx] as string | null) ?? null);
-  }
-
-  /** 取得寶石品質階供名稱著色。無效的鑲嵌鍵回傳空值。 */
-  protected jewelQuality(key: string): number | null {
-    return parseJewelKey(key)?.quality ?? null;
-  }
-
-  /** 顯示同一語系的寶石顏色和效果。 */
-  formatJewelLabel(key: string): string {
-    return formatJewelLabel(key, (label) => this.i18n.t(label));
-  }
-
-  /** 確認舊制寶石的銷毀。確認後仍須核對孔位及寶石，才可更新庫存。 */
-  async changeLegacyJewel(gearUid: string, jewelKey: string | null): Promise<void> {
-    const index = this.selectedHole();
-    const existing = this.currentHoleKey();
-    if (existing) {
-      const action = jewelKey === null ? 'npc.jeweler.unequip' : 'npc.jeweler.socket';
-      const accepted = await this.overlay.openDialog({
-        title: this.i18n.t(action),
-        message: this.i18n.t('npc.jeweler.replacementWarning', { what: this.formatJewelLabel(existing) }),
-        actions: [
-          { id: 'ok', label: this.i18n.t(action), danger: true },
-          { id: 'cancel', label: this.i18n.t('global.close') },
-        ],
-      });
-      if (accepted !== 'ok' || this.destroyRef.destroyed) return;
-    }
-    const gear = this.selectedGear();
-    if (!gear || gear.uid !== gearUid || this.holesOf(gear)[index] !== existing) return;
-    const res = socketOrRemoveJewelOnGear(this.stash(), gearUid, index, jewelKey);
-    if (res.ok) this.stateChanged.emit({ stash: res.stash, character: this.character() });
+    this.stateChanged.emit({ stash, character: refreshRuneTalents(this.character(), stash.inventory) });
   }
 }

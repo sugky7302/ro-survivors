@@ -2,7 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import type { ComponentFixture } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';
 
-import { isAccountStashV1, normalizeAccountStash, type AccountStashV1 } from '@game/inventory';
+import { AchievementsComponent } from '../../achievements';
+import { ACHIEVEMENT_STORAGE_KEY, isAccountStashV1, normalizeAccountStash, type AccountStashV1 } from '@game/inventory';
 import { createCharacter, initialStats, isCharacterV1, type Character } from '@game/characters';
 import { ForgeQuality, rollForgePilot, captureLoadoutPreset } from '@game/equipment';
 import { getJobTalents } from '@game/skills';
@@ -10,6 +11,7 @@ import { LocalPresetRepository } from '@web/adapters/loadout-presets';
 import { TranslateService } from '@web/adapters/locale';
 import { LOCAL_STORAGE_PORT } from '@web/adapters/storage';
 import { OverlayService } from '@web/ui/controls';
+import { BlacksmithDialogComponent } from '../../blacksmith';
 import { CharacterPanelComponent } from '../index';
 import type { CharacterPanelChangeEvent } from '../model/character-panel.types';
 import { useLocaleFixtures } from '@web/adapters/locale/testing';
@@ -65,7 +67,8 @@ function bindChanges(fixture: ComponentFixture<CharacterPanelComponent>) {
   return events;
 }
 
-function click(fixture: ComponentFixture<CharacterPanelComponent>, selector: string): void {
+/** 在目前視窗觸發按鈕並更新畫面。 */
+function click(fixture: ComponentFixture<CharacterPanelComponent | BlacksmithDialogComponent>, selector: string): void {
   const root: HTMLElement = fixture.nativeElement;
   root.querySelector<HTMLElement>(selector)!.click();
   fixture.detectChanges();
@@ -91,26 +94,32 @@ describe('CharacterPanelComponent', () => {
       uid: 'shield', itemId: 2104, quality: ForgeQuality.Epic,
       cards: [null], jewels: [null], runes: [null],
     }, () => 0.3)!;
-    const { fixture } = await createFixture({ equipped: { shield: gear.uid } }, {
+    const { fixture: panel } = await createFixture({ equipped: { shield: gear.uid } }, {
       inventory: [gear], kafra: 12, cards: { 4066: 1 }, jewels: { 'g.str.2': 1 }, runes: { poringGel: 1 },
     });
-    bindChanges(fixture);
-    click(fixture, '[data-slot="shield"]');
-    click(fixture, '[data-open-gear-socket="shield"]');
+    const fixture = TestBed.createComponent(BlacksmithDialogComponent);
+    fixture.componentRef.setInput('character', panel.componentInstance.character());
+    fixture.componentRef.setInput('stash', panel.componentInstance.stash());
+    panel.componentInstance.smithRequested.subscribe(uid => fixture.componentRef.setInput('socketUid', uid));
+    fixture.componentInstance.socketChanged.subscribe(({ stash }) => fixture.componentRef.setInput('stash', stash));
+    click(panel, '[data-slot="shield"]');
+    click(panel, '[data-open-gear-socket="shield"]');
+    fixture.detectChanges();
+    expect(fixture.componentInstance.activeTab()).toBe('sockets');
+    expect(fixture.componentInstance.selectedGear()?.uid).toBe('shield');
     const root: HTMLElement = fixture.nativeElement;
     const component = fixture.componentInstance;
     expect(root.querySelector('ro-gear-socket-panel')).toBeTruthy();
 
     click(fixture, '[data-socket-item="4066"]');
     expect(component.stash().cards[4066]).toBeUndefined();
-    click(fixture, '[data-forge-hole="jewel-0"]');
-    click(fixture, '[data-socket-item="g.str.2"]');
-    expect(component.stash().jewels?.['g.str.2']).toBeUndefined();
+    expect(root.querySelector('[data-forge-hole="jewel-0"]')).toBeNull();
+    expect(component.stash().jewels?.['g.str.2']).toBe(1);
     click(fixture, '[data-forge-hole="rune-0"]');
     click(fixture, '[data-socket-item="poringGel"]');
     expect(component.stash().runes?.['poringGel']).toBeUndefined();
     expect(component.stash().inventory[0]).toMatchObject({
-      cards: [4066], jewels: ['g.str.2'], runes: ['poringGel'],
+      cards: [4066], jewels: [null], runes: ['poringGel'],
     });
 
     click(fixture, '[data-forge-hole="card-0"]');
@@ -129,6 +138,12 @@ describe('CharacterPanelComponent', () => {
     expect(dialog.dispatchEvent(escape)).toBe(true);
     expect(root.querySelector('ro-gear-socket-panel')).toBeTruthy();
     dialog.removeAttribute('open');
+    const cancel = dialog.querySelector<HTMLButtonElement>('button[value="cancel"]');
+    const before = component.stash();
+    dialog.querySelector('form')!.dispatchEvent(new SubmitEvent('submit', { submitter: cancel }));
+    fixture.detectChanges();
+    expect(component.stash()).toBe(before);
+    click(fixture, '[data-forge-remove]');
     const confirm = dialog.querySelector<HTMLButtonElement>('button[value="confirm"]');
     dialog.querySelector('form')!.dispatchEvent(new SubmitEvent('submit', { submitter: confirm }));
     fixture.detectChanges();
@@ -136,29 +151,21 @@ describe('CharacterPanelComponent', () => {
       kafra: 67, cards: { 4066: 1 }, inventory: [expect.objectContaining({ cards: [null] })],
     });
 
+    const closed = vi.fn();
+    component.closed.subscribe(closed);
     click(fixture, 'ro-gear-socket-panel header button');
-    await fixture.whenStable();
-    expect(root.querySelector('ro-gear-socket-panel')).toBeNull();
-    expect(document.activeElement).toBe(root.querySelector('[data-open-gear-socket="shield"]'));
+    expect(closed).toHaveBeenCalledOnce();
   });
 
-  it('未穿戴裝備可從裝備欄鑲嵌，舊制拆下寶石前先確認銷毀', async () => {
+  it('舊裝備寶石保留在原檔且不再顯示操作入口', async () => {
     const { fixture } = await createFixture(undefined, {
       inventory: [{ uid: 'sword', itemId: 1104, tier: 3, quality: 3, cards: [], jewels: ['g.str.2'] }],
       jewels: { 'g.str.0': 1 },
     });
     const changes = bindChanges(fixture);
-    click(fixture, '[data-open-gear-socket="sword"]');
-    click(fixture, '[data-legacy-jewel-remove]');
-    await answer(fixture, 'cancel');
+    expect(fixture.nativeElement.querySelector('[data-open-gear-socket="sword"]')).toBeNull();
+    expect(fixture.componentInstance.stash().inventory[0]?.jewels).toEqual(['g.str.2']);
     expect(changes).toHaveLength(0);
-
-    click(fixture, '[data-legacy-jewel-remove]');
-    await answer(fixture, 'ok');
-    expect(changes).toHaveLength(1);
-    expect(changes[0]!.character.equipped).toEqual({});
-    expect(changes[0]!.stash.inventory[0]?.jewels).toEqual([null]);
-    expect(changes[0]!.stash.jewels?.['g.str.2']).toBeUndefined();
   });
 
   it.each([
@@ -319,20 +326,84 @@ describe('CharacterPanelComponent', () => {
     expect(candidate.isConnected).toBe(false);
   });
 
-  it('C3 預設裝備並切換七個分頁，兩種未分配點數保持可見', async () => {
+  it('未解鎖可選核心，跨頁保留草稿，關閉預覽、取消與套用各自獨立', async () => {
+    const { fixture, character } = await createFixture({ job: 'mage' });
+    const changes = bindChanges(fixture);
+    const root: HTMLElement = fixture.nativeElement;
+    selectTab(fixture, 7);
+    const core = root.querySelector('select')!;
+    core.value = 'coldbolt';
+    core.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    click(fixture, '.pool button');
+    expect(fixture.componentInstance.expeditionDraft()).toEqual({ core: 'coldbolt', banished: [] });
+    selectTab(fixture, 5);
+    selectTab(fixture, 7);
+    expect(root.querySelector('select')?.value).toBe('coldbolt');
+    click(fixture, 'ro-expedition-tab .summary button');
+    expect(root.querySelector('ro-loadout-presets-dialog')).toBeTruthy();
+    click(fixture, '.preset-backdrop');
+    expect(changes).toHaveLength(0);
+    click(fixture, 'ro-expedition-tab .actions button');
+    expect(root.querySelector('select')?.value).toBe('');
+    const next = root.querySelector('select')!;
+    next.value = 'firebolt';
+    next.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    click(fixture, 'ro-expedition-tab .actions button:last-child');
+    expect(changes.map(change => change.character.expedition)).toEqual([{ core: 'firebolt', banished: [] }]);
+    expect(character.expedition).toBeUndefined();
+  });
+
+  it('放逐與核心互斥，額滿後可解除或重設且保留核心', async () => {
+    const { fixture } = await createFixture({ job: 'mage' });
+    const root: HTMLElement = fixture.nativeElement;
+    vi.spyOn(fixture.componentInstance, 'banishUnlocked').mockReturnValue(true);
+    selectTab(fixture, 7);
+    const select = root.querySelector('select')!;
+    select.value = 'coldbolt';
+    select.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    click(fixture, '.pool button.main');
+    expect(fixture.componentInstance.expeditionDraft()?.banished).toHaveLength(0);
+    click(fixture, '.pool button');
+    expect(select.querySelector<HTMLOptionElement>('[value="firebolt"]')?.disabled).toBe(true);
+    for (const button of root.querySelectorAll<HTMLButtonElement>('.pool button:not([aria-pressed=true])')) {
+      button.click();
+      fixture.detectChanges();
+    }
+    expect(fixture.componentInstance.expeditionDraft()?.banished).toHaveLength(3);
+    click(fixture, 'ro-expedition-tab .summary:nth-of-type(2) button');
+    expect(fixture.componentInstance.expeditionDraft()).toEqual({ core: 'coldbolt', banished: [] });
+  });
+
+  it('巫師使用測試符文一次分配及退還暗影天啟五點', async () => {
+    const { fixture } = await createFixture({
+      job: 'wizard', promotion: 'wizard', jobLevel: 6, spec: 0, talents: { 'wizard.0.s1': 1 }, equipped: { weapon: 'staff' },
+    }, { inventory: [{ uid: 'staff', itemId: 1601, cards: [], runes: ['obsidian_disaster'] }] });
+    const events = bindChanges(fixture);
+    selectTab(fixture, 6);
+    click(fixture, '.rare-node button');
+    expect(events.at(-1)?.character.talents['wizard.shadow']).toBe(5);
+    expect(fixture.componentInstance.talentPointsLeft()).toBe(0);
+    click(fixture, '.rare-node button');
+    expect(fixture.componentInstance.talentPointsLeft()).toBe(5);
+  });
+
+  it('C3 預設裝備並切換八個分頁，兩種未分配點數保持可見', async () => {
     const { fixture } = await createFixture();
     const el = fixture.nativeElement as HTMLElement;
     await TestBed.inject(TranslateService).setLocale('zh-TW');
     fixture.detectChanges();
 
     const tabs = el.querySelectorAll('[role="tab"]');
-    expect(tabs.length).toBe(7);
+    expect(tabs.length).toBe(8);
     expect(fixture.componentInstance.activeTab()).toBe('equip');
     expect(el.querySelector('.gs-total')).toBeTruthy();
 
     const tabsByContent = [
       'ro-equip-tab', 'ro-inv-tab', 'ro-cards-tab', 'ro-pet-roster',
-      'ro-cosmetic-wardrobe', 'ro-stats-tab', 'ro-talents-tab',
+      'ro-cosmetic-wardrobe', 'ro-stats-tab', 'ro-talents-tab', 'ro-expedition-tab',
     ];
     for (const [index, selector] of tabsByContent.entries()) {
       selectTab(fixture, index);
@@ -343,7 +414,7 @@ describe('CharacterPanelComponent', () => {
     }
   });
 
-  it('各自依點數隱藏零值，七個分頁均顯示剩餘點數', async () => {
+  it('各自依點數隱藏零值，八個分頁均顯示剩餘點數', async () => {
     const { fixture, character } = await createFixture();
     const root: HTMLElement = fixture.nativeElement;
     await TestBed.inject(TranslateService).setLocale('zh-TW');
@@ -360,7 +431,7 @@ describe('CharacterPanelComponent', () => {
     for (const { stats, talents, visible } of cases) {
       fixture.componentRef.setInput('character', { ...character, level: 1, jobLevel: 1, stats, talents });
       fixture.detectChanges();
-      for (let tab = 0; tab < 7; tab++) {
+      for (let tab = 0; tab < 8; tab++) {
         selectTab(fixture, tab);
         expect([...root.querySelectorAll('.cp-header .points-pill')].map((pill) => pill.textContent?.trim())).toEqual(visible);
       }
@@ -548,7 +619,7 @@ describe('CharacterPanelComponent', () => {
     expect(Array.from(row.querySelectorAll('button.small'), compactText)).toEqual(['−', '+']);
     expect(compactText(row.querySelector('.prim-cost'))).toMatch(/ 2$/);
     expect(root.querySelectorAll('#cp-derived .derived-item:has(> dt + dd)')).toHaveLength(9);
-    expect(root.querySelectorAll('#cp-stats.stat-strip .stat-chip')).toHaveLength(17);
+    expect(root.querySelectorAll('#cp-stats.stat-strip .stat-chip')).toHaveLength(18);
 
     const reset = root.querySelector('.cp-tab-scroll + .cp-reset-row')!;
     expect(reset.querySelector('.muted')?.textContent).toContain('10');
@@ -771,4 +842,41 @@ describe('CharacterPanel 版面（原作全畫面、無 ×、返回鈕置中）'
     expect(foot).toBeTruthy();
     expect(foot!.textContent).toContain('Volver a Prontera');
   });
+});
+
+it('事蹟記錄者確認購買後重新開啟角色頁即可放逐，卸盾後重驗草稿', async () => {
+  const { fixture, character, stash } = await createFixture({ equipped: { shield: 'guard' } },
+    normalizeAccountStash({ inventory: [{ uid: 'guard', itemId: 2101, quality: 1, tier: 1, cards: [] }] }));
+  expect(fixture.componentInstance.banishUnlocked()).toBe(false);
+  fixture.destroy();
+  TestBed.inject(LOCAL_STORAGE_PORT).write(ACHIEVEMENT_STORAGE_KEY, JSON.stringify({ stages: ['prontera', 'sewer'] }));
+  const npc = TestBed.createComponent(AchievementsComponent);
+  npc.componentRef.setInput('initialTab', 'perks');
+  npc.detectChanges();
+  await npc.whenStable();
+  npc.detectChanges();
+  const shop: HTMLElement = npc.nativeElement;
+  for (const selector of ['[data-perk="banish"] button', '[data-confirm-banish]']) {
+    shop.querySelector<HTMLButtonElement>(selector)!.click();
+    npc.detectChanges();
+  }
+  npc.destroy();
+  const panel = TestBed.createComponent(CharacterPanelComponent);
+  panel.componentRef.setInput('character', character);
+  panel.componentRef.setInput('stash', stash);
+  panel.detectChanges();
+  selectTab(panel, 7);
+  expect(panel.componentInstance.banishUnlocked()).toBe(true);
+  click(panel, '.pool button');
+  expect(panel.componentInstance.expeditionDraft()?.banished).toHaveLength(1);
+  const root: HTMLElement = panel.nativeElement;
+  const core = root.querySelector('select')!;
+  core.value = 'shield_bash';
+  core.dispatchEvent(new Event('change'));
+  panel.detectChanges();
+  expect(panel.componentInstance.expeditionDraft()?.core).toBe('shield_bash');
+  panel.componentRef.setInput('character', { ...character, equipped: {} });
+  panel.detectChanges();
+  expect(root.querySelector('select')?.value).toBe('');
+  expect(root.querySelector('ro-expedition-tab [role=alert]')).toBeTruthy();
 });

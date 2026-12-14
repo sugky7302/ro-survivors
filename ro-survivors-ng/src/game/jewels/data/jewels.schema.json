@@ -42,11 +42,6 @@
           "type": "number",
           "exclusiveMinimum": 0
         },
-        "JEWEL_EASY_MODE_DROP_CHANCE": {
-          "type": "number",
-          "minimum": 0,
-          "maximum": 1
-        },
         "JEWEL_BASIC_SKILL_PREFIX": {
           "type": "string",
           "minLength": 1
@@ -379,64 +374,6 @@
             "thief",
             "merchant"
           ]
-        },
-        "JEWEL_BREAK_DUST": {
-          "readOnly": true,
-          "type": "array",
-          "prefixItems": [
-            {
-              "type": "number"
-            },
-            {
-              "type": "number"
-            },
-            {
-              "type": "number"
-            },
-            {
-              "type": "number"
-            },
-            {
-              "type": "number"
-            }
-          ],
-          "items": false,
-          "minItems": 5,
-          "maxItems": 5
-        },
-        "JEWEL_CRAFT_DUST_COST": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 9007199254740991
-        },
-        "JEWEL_CRAFT_KAFRA_COST": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 9007199254740991
-        },
-        "JEWEL_CRAFT_QUALITY_ODDS": {
-          "readOnly": true,
-          "type": "array",
-          "prefixItems": [
-            {
-              "type": "number"
-            },
-            {
-              "type": "number"
-            },
-            {
-              "type": "number"
-            },
-            {
-              "type": "number"
-            },
-            {
-              "type": "number"
-            }
-          ],
-          "items": false,
-          "minItems": 5,
-          "maxItems": 5
         }
       },
       "required": [
@@ -444,7 +381,6 @@
         "JEWEL_MIN_ITEM_TIER",
         "JEWEL_DOUBLE_SOCKET_MIN_QUALITY",
         "JEWEL_TWO_HANDED_MULTIPLIER",
-        "JEWEL_EASY_MODE_DROP_CHANCE",
         "JEWEL_BASIC_SKILL_PREFIX",
         "JEWEL_COLOR_META",
         "JEWEL_FIXED_STATS",
@@ -452,11 +388,7 @@
         "JEWEL_FIXED_STAT_LABELS",
         "JEWEL_UTILITY_LABELS",
         "JEWEL_VALUE_CURVES",
-        "JEWEL_SKILL_TABLE",
-        "JEWEL_BREAK_DUST",
-        "JEWEL_CRAFT_DUST_COST",
-        "JEWEL_CRAFT_KAFRA_COST",
-        "JEWEL_CRAFT_QUALITY_ODDS"
+        "JEWEL_SKILL_TABLE"
       ],
       "additionalProperties": false
     }

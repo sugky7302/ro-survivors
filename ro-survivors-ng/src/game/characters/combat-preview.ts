@@ -1,8 +1,7 @@
 import { castTimeSeconds, hasteFactor } from '../combat/cast-time';
-import { RUN_LEVEL_DAMAGE_PER_LEVEL } from '../combat/combat.constants';
 import type { CharacterStats } from './character.types';
 
-import { derivePrimaryStats, finalMaxHp } from './stats/primary-stats';
+import { derivePrimaryStats } from './stats/primary-stats';
 import {
   BASE_CRIT_CHANCE, BASE_CRIT_MULT, DAMAGE_VARIANCE_MIN, DAMAGE_VARIANCE_SPAN,
   DIMINISH_PASSIVE_STATS as passive, DIMINISH_SKILL_MODS as skill,
@@ -12,8 +11,8 @@ import {
 export {
   POWER_CURVE_DIVISOR, POWER_CURVE_RANK_JUMP as POWER_CURVE_PROMOTION,
   BASE_CRIT_CHANCE as BASE_CRITICAL_CHANCE, BASE_CRIT_MULT as BASE_CRITICAL_MULTIPLIER,
-  LUK_CRIT_PER_POINT as LUK_CRITICAL_PER_POINT, DEX_DOUBLE_PER_POINT as DEX_DOUBLE_CAST_PER_POINT,
-  LUK_DOUBLE_PER_POINT as LUK_DOUBLE_CAST_PER_POINT, MAX_FLEE_CHANCE, MAX_DAMAGE_REDUCTION, MAX_CHEST_DISCOUNT,
+  LUK_CRIT_PER_POINT as LUK_CRITICAL_PER_POINT,
+  MAX_FLEE_CHANCE, MAX_DAMAGE_REDUCTION, MAX_CHEST_DISCOUNT,
   EXP_OVERLEVEL_BASE as OVERLEVEL_EXP_FACTOR, EXP_OVERLEVEL_MIN as OVERLEVEL_EXP_MIN,
   DIMINISH_AREA_RUN as AREA_CURVE, DIMINISH_REACH_SPEED_CAP as REACH_SPEED_CAP,
   diminishCurve as diminishCombatBonus, levelDiffExpPenalty as overlevelExpMultiplier, effectivePrimaryStat,
@@ -37,21 +36,20 @@ export function basicAttackPower(attack: number, rank: 1 | 2): number {
 }
 
 /** 依基礎素質、裝備及轉職階段計算角色面板的戰鬥預覽。 */
-export function primaryCombatPreview(stats: CharacterStats, gearAtk: number, gearMatk: number, rank: 1 | 2, baseHp: number) {
-  const primary = derivePrimaryStats(stats, gearAtk, gearMatk, rank, { critChance: BASE_CRIT_CHANCE });
+export function primaryCombatPreview(stats: CharacterStats, gearAtk: number, gearMatk: number, rank: 1 | 2, baseHp: number, level = 1) {
+  const primary = derivePrimaryStats(stats, gearAtk, gearMatk, rank, { critChance: BASE_CRIT_CHANCE, maxHp: baseHp }, level);
   return {
     ...primary,
     basicMeleePower: basicAttackPower(primary.meleeAtk, rank),
-    maxHp: finalMaxHp(baseHp * (1 + primary.maxHpBonus)),
     cooldownReduction: 1 - hasteFactor(primary.haste),
-    singleCastSec: castTimeSeconds(CAST_EXAMPLE_SECONDS.single, 'single', stats.dex, 0),
-    areaCastSec: castTimeSeconds(CAST_EXAMPLE_SECONDS.area, 'area', stats.dex, 0),
+    singleCastSec: castTimeSeconds(CAST_EXAMPLE_SECONDS.single, 'single', primary.castPoints, 0),
+    areaCastSec: castTimeSeconds(CAST_EXAMPLE_SECONDS.area, 'area', primary.castPoints, 0),
   };
 }
 
 /** main 的命中計算機與戰鬥傷害浮動。 */
-export function estimatePlayerHit(base: number, power: number, upgrades: number, bonus: number, level: number) {
-  const damage = base * power * (1 + upgrades) * (1 + bonus) * (1 + RUN_LEVEL_DAMAGE_PER_LEVEL * (level - 1));
+export function estimatePlayerHit(base: number, power: number, upgrades: number, bonus: number) {
+  const damage = base * power * (1 + upgrades) * (1 + bonus);
   return {
     low: damage * DAMAGE_VARIANCE_MIN,
     high: damage * (DAMAGE_VARIANCE_MIN + DAMAGE_VARIANCE_SPAN),

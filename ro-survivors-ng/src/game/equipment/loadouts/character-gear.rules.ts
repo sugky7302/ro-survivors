@@ -243,6 +243,7 @@ export function clearNewEquipmentFlags(stash: AccountStash, characterId: string)
 
 /** 預覽既有孔位與可保留的詞條。 */
 export function characterForgePreview(gear: GearInstance): ForgeConversionPreview | undefined {
+  if (gear.baseProgress) return undefined;
   return previewForgeConversion(gear, getJewelSocketCount(gear.tier, gear.quality));
 }
 

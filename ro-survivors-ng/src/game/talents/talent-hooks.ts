@@ -477,88 +477,7 @@ export function runHitHooks(
     }
   }
 
-  // [#32] 通用天賦終點鉤子群：fin.auto / fin.field / fin.chain / fin.execute / fin.refresh / fin.leech
-  if (!part) {
-    if (isBasic) {
-      for (const spec of FIN_AUTO_HOOKS) {
-        if (
-          queryTalentExt(derived, `fin.auto.${spec.skill}`) > 0 &&
-          rng() < spec.chance &&
-          passGate(hookState, nowSec, `auto.${spec.skill}`, 0.4)
-        ) {
-          host.triggerFreeSkillCast(spec.skill, spec.mult);
-        }
-      }
-    }
-
-    for (const spec of FIN_FIELD_HOOKS) {
-      if (
-        spec.skill === skillId &&
-        queryTalentExt(derived, `fin.field.${skillId}`) > 0 &&
-        passGate(hookState, nowSec, `field.${skillId}`, 0.6)
-      ) {
-        host.spawnFieldZone(
-          target.x,
-          target.y,
-          80 * stats.areaMult,
-          spec.secs * 1000,
-          1000,
-          Math.max(1, Math.round(dealtDamage * spec.pctPerSec)),
-          skillId,
-        );
-      }
-    }
-
-    if (FIN_CHAIN_SKILLS.includes(skillId) && queryTalentExt(derived, `fin.chain.${skillId}`) > 0) {
-      const next = host.findEnemiesInRadius(target.x, target.y, 220)
-        .filter((e) => e.id !== target.id && !e.dead).sort(compareTargetPriority)[0];
-      if (next) {
-        host.scheduleAction(120, () => {
-          if (!next.dead) {
-            host.dealFlatDamage({
-              targetId: next.id,
-              amount: Math.max(1, Math.round(dealtDamage * 0.5)),
-              skillId,
-              part: 'Rebote',
-            });
-          }
-        });
-      }
-    }
-
-    for (const spec of FIN_EXECUTE_HOOKS) {
-      if (
-        spec.skill === skillId &&
-        queryTalentExt(derived, `fin.execute.${skillId}`) > 0 &&
-        !target.dead &&
-        !target.isBoss &&
-        target.hp > 0 &&
-        target.hp < target.maxHp * spec.hp
-      ) {
-        host.dealFlatDamage({
-          targetId: target.id,
-          amount: Math.max(1, Math.round(target.maxHp * 3)),
-          skillId,
-          part: 'Remate',
-        });
-      }
-    }
-
-    if (
-      FIN_REFRESH_SKILLS.includes(skillId) &&
-      queryTalentExt(derived, `fin.refresh.${skillId}`) > 0 &&
-      target.hp <= 0 &&
-      passGate(hookState, nowSec, `refresh.${skillId}`, 1)
-    ) {
-      host.reduceSkillCooldown(skillId, 0.3, true);
-    }
-
-    for (const spec of FIN_LEECH_HOOKS) {
-      if (spec.skill === skillId && queryTalentExt(derived, `fin.leech.${skillId}`) > 0 && dealtDamage > 0) {
-        host.healPlayer(dealtDamage * spec.v);
-      }
-    }
-  }
+  if (!part) runFinisherHooks(host, target, dealtDamage, skillId, isBasic);
 
   // [#38] Hindsight / hindAlways 自動施法三元素箭
   if (
@@ -1035,3 +954,89 @@ export function runKillHooks(host: TalentHookActionHost, dead: HitHookTarget): v
  * 供覆蓋度防漏測試與 `game/talents` (`TALENT_CATALOG`) 交叉比對。
  */
 export const HANDLED_TALENT_EXT_KEYS: ReadonlySet<string> = new Set<string>(ALL_BUNDLE_TALENT_EXT_KEYS);
+
+/** 僅在原始命中觸發終點天賦，追加傷害不得再次觸發。 */
+function runFinisherHooks(
+  host: TalentHookActionHost, target: HitHookTarget, dealtDamage: number, skillId: string, isBasic: boolean,
+): void {
+  const { derived, stats, hookState, nowSec, rng } = host;
+  if (isBasic) {
+    for (const spec of FIN_AUTO_HOOKS) {
+      if (
+        queryTalentExt(derived, `fin.auto.${spec.skill}`) > 0 &&
+        rng() < spec.chance &&
+        passGate(hookState, nowSec, `auto.${spec.skill}`, 0.4)
+      ) {
+        host.triggerFreeSkillCast(spec.skill, spec.mult);
+      }
+    }
+  }
+
+  for (const spec of FIN_FIELD_HOOKS) {
+    if (
+      spec.skill === skillId &&
+      queryTalentExt(derived, `fin.field.${skillId}`) > 0 &&
+      passGate(hookState, nowSec, `field.${skillId}`, 0.6)
+    ) {
+      host.spawnFieldZone(
+        target.x,
+        target.y,
+        80 * stats.areaMult,
+        spec.secs * 1000,
+        1000,
+        Math.max(1, Math.round(dealtDamage * spec.pctPerSec)),
+        skillId,
+      );
+    }
+  }
+
+  if (FIN_CHAIN_SKILLS.includes(skillId) && queryTalentExt(derived, `fin.chain.${skillId}`) > 0) {
+    const next = host.findEnemiesInRadius(target.x, target.y, 220)
+      .filter((e) => e.id !== target.id && !e.dead).sort(compareTargetPriority)[0];
+    if (next) {
+      host.scheduleAction(120, () => {
+        if (!next.dead) {
+          host.dealFlatDamage({
+            targetId: next.id,
+            amount: Math.max(1, Math.round(dealtDamage * 0.5)),
+            skillId,
+            part: 'Rebote',
+          });
+        }
+      });
+    }
+  }
+
+  for (const spec of FIN_EXECUTE_HOOKS) {
+    if (
+      spec.skill === skillId &&
+      queryTalentExt(derived, `fin.execute.${skillId}`) > 0 &&
+      !target.dead &&
+      !target.isBoss &&
+      target.hp > 0 &&
+      target.hp < target.maxHp * spec.hp
+    ) {
+      host.dealFlatDamage({
+        targetId: target.id,
+        amount: Math.max(1, Math.round(target.maxHp * 3)),
+        skillId,
+        part: 'Remate',
+      });
+    }
+  }
+
+  if (
+    FIN_REFRESH_SKILLS.includes(skillId) &&
+    queryTalentExt(derived, `fin.refresh.${skillId}`) > 0 &&
+    target.hp <= 0 &&
+    passGate(hookState, nowSec, `refresh.${skillId}`, 1)
+  ) {
+    host.reduceSkillCooldown(skillId, 0.3, true);
+  }
+
+  for (const spec of FIN_LEECH_HOOKS) {
+    if (spec.skill === skillId && queryTalentExt(derived, `fin.leech.${skillId}`) > 0 && dealtDamage > 0) {
+      host.healPlayer(dealtDamage * spec.v);
+    }
+  }
+}

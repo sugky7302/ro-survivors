@@ -13,9 +13,16 @@ export interface BattlePlayerStats {
   readonly matk: number;
   readonly atkRanged: number;
   readonly def: number;
+  readonly mdef: number;
+  readonly perfectFlee: number;
+  /** 僅用於合格的金幣與掉落，不能直接合併到所有抽取權重。 */
+  readonly luckGoldBonus: number;
+  readonly luckDiscoveryBonus: number;
   readonly armor: number;
   readonly maxHp: number;
   readonly maxHpPct: number;
+  /** 固定攻速只縮短普攻間隔。 */
+  readonly flatAspd?: number;
   readonly damageMult: number;
   readonly damageReduction: number;
   readonly critChance: number;

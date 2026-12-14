@@ -6,13 +6,9 @@ import { EXPANDED_RUN_ITEM_LIST } from './expanded-run-items.catalog';
 import { runItemsBySlot } from './run-item.rules';
 import { RunItemSlot } from './run-item.constants';
 
-it('依原作欄位列出道具，並保留組合神器的區間', () => {
+it('保留料理並排除舊神器', () => {
   expect(chestItemsByGroup('dish')).toHaveLength(6);
-  const war = chestItemsByGroup('deity').find(({ id }) => id === 'g_war');
-  expect(war?.effects).toEqual([
-    { kind: 'damage', min: 10, max: 20, scale: 1, unit: 'percent' },
-    { kind: 'crit', min: 1, max: 3, scale: 0.1, unit: 'percent' },
-  ]);
+  expect(data.items.some(item => item.slot === 'deity')).toBe(false);
 });
 
 it('三種基礎欄位與原生目錄共用道具及圖示，擴充道具不覆蓋原生項目', () => {
@@ -23,7 +19,7 @@ it('三種基礎欄位與原生目錄共用道具及圖示，擴充道具不覆�
     for (const { id, icon } of base) expect(chest.find(item => item.id === id)?.icon, id).toBe(icon);
   }
   const ids = new Set(data.items.map(item => item.id));
-  expect(ids.size).toBe(51);
+  expect(ids.size).toBe(38);
   for (const { id } of EXPANDED_RUN_ITEM_LIST) expect(ids.has(id), id).toBe(false);
 });
 

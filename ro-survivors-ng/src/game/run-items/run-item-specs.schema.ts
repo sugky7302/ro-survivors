@@ -8,7 +8,7 @@ const statRatio = z.strictObject({
 }).readonly();
 const runItem = z.strictObject({
   id,
-  slot: z.enum(['potion', 'elixir', 'blessing', 'dish', 'deity']),
+  slot: z.enum(['potion', 'elixir', 'blessing', 'dish']),
   name: z.string().regex(/^battle(?:\.[a-zA-Z0-9]+)+$/),
   icon: itemId,
   range: z.tuple([z.number(), z.number()]).readonly(),

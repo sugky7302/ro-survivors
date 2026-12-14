@@ -1,5 +1,5 @@
 /**
- * 遊戲內百科目錄與搜尋引擎（20 個單機章節，含 jewels、移除 online）。
+ * 遊戲內百科目錄與搜尋引擎（20 個單機章節）。
  * 來源對齊：docs/wiki/PLAN.md 與 build/main-B5fPZH1M.js (D0)。
  */
 
@@ -9,10 +9,6 @@ import {
   EQUIPMENT_CATALOG, REFINE_ORES, REFINE_STAT_STEPS, REFINE_SUCCESS_RATES, defToDamageReduction,
 } from '@game/equipment';
 import { RARITIES } from '@web/shared/rarity';
-import {
-  JEWEL_BREAK_DUST, JEWEL_COLORS, JEWEL_COLOR_META, JEWEL_CRAFT_DUST_COST, JEWEL_CRAFT_KAFRA_COST,
-  JEWEL_CRAFT_QUALITY_ODDS,
-} from '@game/items';
 import { getFirstJobs, getSecondJobs } from '@game/jobs';
 import { PET_CATALOG } from '@game/inventory';
 import { STAGES } from '@game/stages';
@@ -26,14 +22,12 @@ export const WikiSectionId = {
   Skills: 'skills',
   Quality: 'quality',
   Run: 'run',
-  Deity: 'deity',
   Jobs: 'jobs',
   Progress: 'progress',
   Gear: 'gear',
   Equip: 'equip',
   Collection: 'collection',
   Cards: 'cards',
-  Jewels: 'jewels',
   Stages: 'stages',
   Plaza: 'plaza',
   Pets: 'pets',
@@ -118,12 +112,6 @@ export const WIKI_SECTIONS: readonly WikiSectionMeta[] = [
   { id: 'skills', titleKey: 'wiki.guide.skills', keywords: ["Skills", 'skills', 'haste', 'area', '技能', '冷卻'] },
   { id: 'quality', titleKey: 'wiki.guide.qualities', keywords: ["Calidades", 'Calidad', 'quality', 'rarity', 'relic', '稀有度', '品質', '聖物', '詞綴'] },
   { id: 'run', titleKey: 'wiki.guide.theRun', keywords: ["La partida", 'En partida', 'run', 'potion', 'elixir', 'blessing', '藥水', '聖水', '場內'] },
-  {
-    id: 'deity',
-    titleKey: 'wiki.guide.deityByJob',
-    localizedTitles: { es: 'Deity por job', en: 'Deity by job', 'zh-TW': '各職業神祇', 'pt-BR': 'Divindade por classe', ja: '職業ごとの神格' },
-    keywords: ["Deity por job", 'deity', 'odin', 'freya', 'thor', '神威', '神祇'],
-  },
   { id: 'jobs', titleKey: 'wiki.guide.jobs', keywords: ["Jobs", 'Job', 'jobs', '1st', '2nd', 'talents', '職業', '轉職', '天賦'] },
   {
     id: 'progress',
@@ -135,7 +123,6 @@ export const WIKI_SECTIONS: readonly WikiSectionMeta[] = [
   { id: 'equip', titleKey: 'wiki.guide.gearBySlot', keywords: ["Equipo por pieza", 'Equipo', 'equip', 'weapon', 'armor', '裝備', '武器', '護甲'] },
   { id: 'collection', titleKey: 'wiki.guide.collectionEquipment', keywords: ['collection', 'Kafra', '收藏商店', '武器商人'] },
   { id: 'cards', titleKey: 'wiki.guide.cardsBySlot', keywords: ["Cartas por pieza", 'Cartas', 'cards', 'socket', '卡片', '插卡', 'boss'] },
-  { id: 'jewels', titleKey: 'wiki.guide.jewels', keywords: ["Gemas", 'Joyero', 'jewels', 'gem', 'dust', '寶石', '珠寶', '粉塵', 'tier 3'] },
   { id: 'stages', titleKey: 'wiki.guide.stages', keywords: ["Stages", 'Expediciones', 'stages', 'mvp', 'boss', 'prontera', 'geffen', '關卡', '遠征'] },
   {
     id: 'plaza',
@@ -198,12 +185,12 @@ export function evaluateWikiCalculator(input: WikiCalcInput): WikiCalcOutput {
     critPct: rounded(result.critChance * 100, 1),
     fleePct: rounded(result.flee * 100, 1),
     doubleCastPct: rounded(result.doubleCast * 100, 2),
-    drPct: rounded(defToDamageReduction(input.gearDef) * 100, 1),
+    drPct: rounded(defToDamageReduction(input.gearDef + result.def) * 100, 1),
     haste: rounded(result.haste * 100, 1),
     cooldownReductionPct: rounded(result.cooldownReduction * 100, 1),
     singleCastSec: rounded(result.singleCastSec, 2),
     areaCastSec: rounded(result.areaCastSec, 2),
-    castHaste: Math.min(100, Math.round(input.dex / CAST_DEX_DIVISOR.single * 100)),
+    castHaste: Math.min(100, Math.round(result.castPoints / CAST_DEX_DIVISOR.single * 100)),
   };
 }
 
@@ -217,12 +204,6 @@ export const WIKI_DATA_SNAPSHOT = {
   refineOres: REFINE_ORES,
   equipmentList: Object.values(EQUIPMENT_CATALOG),
   cardList: Object.values(CARD_CATALOG),
-  jewelColors: JEWEL_COLORS,
-  jewelMeta: JEWEL_COLOR_META,
-  jewelBreakDust: JEWEL_BREAK_DUST,
-  jewelCraftDust: JEWEL_CRAFT_DUST_COST,
-  jewelCraftKafra: JEWEL_CRAFT_KAFRA_COST,
-  jewelCraftOdds: JEWEL_CRAFT_QUALITY_ODDS,
   stages: STAGES,
   pets: PET_CATALOG,
 } as const;

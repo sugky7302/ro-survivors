@@ -134,6 +134,13 @@ describe('訓練場角色複本與唯讀路由', () => {
     const before = [...entries];
     const harness = await openHarness(storage, '/training-ground?characterId=trainee');
     const page = harness.routeNativeElement!;
+    const drill = page.querySelector('ro-mage-drill')!;
+    for (const action of ['learn', 'learn', 'learn', 'learn', 'step', 'save', 'step', 'restore']) {
+      drill.querySelector<HTMLButtonElement>('[data-action="' + action + '"]')!.click();
+      harness.detectChanges();
+    }
+    expect(drill.querySelectorAll('li')).toHaveLength(5);
+    expect(drill.querySelector('output')?.textContent).toContain('1090');
     const tools = page.querySelector('ro-training-tools')!;
     const component = harness.fixture.debugElement.query(By.directive(TrainingToolsComponent)).injector.get(TrainingToolsComponent);
     const received: TrainingIntent[] = [];

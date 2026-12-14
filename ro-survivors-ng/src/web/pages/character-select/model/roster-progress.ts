@@ -11,9 +11,9 @@ import {
   type CharacterV1,
 } from '@game/characters';
 import {
-  calculateItemGearScore, reconcileSoulLinkerWeapon, getCardSlotCount, getEquipmentById, isTwoHandedWeapon, type GearAffix,
+  calculateItemGearScore, reconcileSoulLinkerWeapon, getCardSlotCount, getEquipmentById, type GearAffix,
 } from '@game/equipment';
-import { scoreCard, JEWEL_TWO_HANDED_MULTIPLIER, scoreJewelSlots } from '@game/items';
+import { scoreCard } from '@game/items';
 import { runSnapshotKey, isProgressKey, type ProgressKey } from '@game';
 import { readProgressEntries, replaceProgressEntries } from '@web/adapters/save-game';
 import type { StoragePort } from '@web/adapters/storage';
@@ -121,6 +121,7 @@ export function deleteRosterCharacter(
   deletePresets?.(id);
 }
 
+/** 彙總角色不重複穿戴的裝備與卡片分數。 */
 export function gearScore(character: CharacterV1, stash: AccountStash): number {
   const job = character.job === 'novice' ? JobId.Swordsman : character.job;
   return [...new Set(Object.values(character.equipped ?? {}))].reduce((sum, uid) => {
@@ -130,12 +131,6 @@ export function gearScore(character: CharacterV1, stash: AccountStash): number {
       (total, card) => total + (card ? scoreCard(card, job) : 0),
       0,
     );
-    const definition = getEquipmentById(gear.itemId);
-    const jewels = scoreJewelSlots(
-      (gear.jewels ?? []).filter((value): value is string => typeof value === 'string'),
-      job,
-      definition && isTwoHandedWeapon(definition) ? JEWEL_TWO_HANDED_MULTIPLIER : 1,
-    );
     return (
       sum +
       calculateItemGearScore(
@@ -144,7 +139,7 @@ export function gearScore(character: CharacterV1, stash: AccountStash): number {
           affixes: gear.affixes as readonly GearAffix[] | undefined,
         },
         job,
-        { cardScoresSum: cards, jewelScoresSum: jewels },
+        { cardScoresSum: cards },
       )
     );
   }, 0);

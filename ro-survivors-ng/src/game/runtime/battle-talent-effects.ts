@@ -1,7 +1,8 @@
+import { invalidateBuffs } from './battle-buffs';
 import { hasHunterFalcon } from '../characters/character.rules';
 import type { FalconTiming } from '../skills/falcon-timing';
 import { MonsterTier } from '../monsters/monster.constants';
-import { type ActiveBuffSnapshot, accumulatePoison } from '../combat/damage-pipeline';
+import { type ActiveBuffSnapshot, applyBurn, accumulatePoison } from '../combat/damage-pipeline';
 import { getBurnRampMultiplier, type HitHookTarget, type TalentHookActionHost } from '../talents/talent-hooks';
 import { HINDSIGHT_BOLT_AUDIO, skillCastVolume } from '../skills/battle-skill-audio';
 import type { SkillTargetRef } from '../skills/skill-executor';
@@ -34,9 +35,10 @@ export function toHitHookTarget(this: BattleTalentEffects, m: RuntimeMonster): H
   };
 }
 
-/** 只有習得天賦的獵人可顯示獵鷹。記錄起飛瞬間，繪圖端再追蹤移動中的目標。 */
+/** 出征獵人可由技能卡派出獵鷹。舊局仍檢查天賦。記錄起飛瞬間，繪圖端再追蹤移動中的目標。 */
 export function launchFalcon(this: BattleTalentEffects, target: Pick<SkillTargetRef, 'id' | 'x' | 'y'>, timing: FalconTiming): void {
-  if (!hasHunterFalcon(this.config.character)) return;
+  const hero = this.config.character;
+  if (!hasHunterFalcon(hero) && !(this.config.expeditionPlan && hero.job === 'hunter')) return;
   this.events.push({
     type: 'falcon_flight', ...timing, elapsedMs: this.elapsedMs, targetId: target.id,
     from: { x: this.playerX, y: this.playerY }, target: { x: target.x, y: target.y },
@@ -128,6 +130,7 @@ export function spendBuff(this: BattleTalentEffects, id: string): boolean {
   const buff = this.buffs.find((b) => b.id === id);
   if (!buff) return false;
   if (buff.stacks > 1) {
+    invalidateBuffs(this.buffs);
     buff.stacks -= 1;
     return true;
   }
@@ -141,9 +144,7 @@ export function applyMonsterBurn(this: BattleTalentEffects, targetId: number, to
   if (!m) return;
   const ramp = getBurnRampMultiplier(this.hookState, this.elapsedMs / 1000);
   const scaled = total * ramp;
-  m.statuses.burnMs = Math.max(m.statuses.burnMs, secs * 1000);
-  m.statuses.burnDps = scaled / Math.max(0.001, secs);
-  m.statuses.burnSrc = skillId;
+  applyBurn(m.statuses, skillId, scaled / secs, secs * 1000);
 }
 
 /** 記錄目標的中毒傷害與來源。 */

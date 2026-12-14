@@ -1,4 +1,16 @@
 {
+  "99001": {
+    "name": "Carta de Caballero Sanguinario",
+    "effect": {
+      "1": "8% al golpear para lanzar Lluvia de meteoros Nv.5 en el objetivo. Recarga de 0,25 s. No ocupa ranura."
+    }
+  },
+  "99002": {
+    "name": "Carta de Hormiga Negra",
+    "effect": {
+      "1": "Con Orco Zombi y Esqueleto en otras piezas, los hechizos de carta se activan un 50% más y usan el mayor nivel de habilidad activa."
+    }
+  },
   "4001": {
     "name": "Poring Card",
     "effect": {
@@ -839,7 +851,6 @@
   "socket": {
     "incompatibleSlot": "Esta carta solo encaja en {slot}.",
     "alreadyInSlot": "Esta carta ya está en la ranura seleccionada.",
-    "forgeAtJeweler": "Acude al joyero para gestionar las ranuras de cartas del equipo forjado.",
     "remove": "Quitar cartas",
     "removeAll": "Quitar todas las cartas",
     "removeEquippedMany": "Se van a quitar {n} cartas de todo el equipo que llevas puesto. Vuelven a tu álbum.",
@@ -967,7 +978,7 @@
   "4142": {
     "name": "Carta de Doppelganger",
     "effect": {
-      "1": "Velocidad de ataque básico +15%"
+      "1": "ASPD +2"
     }
   }
 }

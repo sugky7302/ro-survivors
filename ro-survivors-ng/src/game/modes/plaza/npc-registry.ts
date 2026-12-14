@@ -34,7 +34,6 @@ export const PLAZA_NPCS: readonly PlazaNpc[] = [
   { id: 'captain', spriteId: 'npc_knight', nameKey: 'npc.names.captain', actionKey: 'npc.interact.captain', roX: 141, roZ: 378, direction: 0 },
   { id: 'vendor', spriteId: 'npc_vendor', nameKey: 'npc.names.vendor', actionKey: 'npc.interact.vendor', roX: 475, roZ: 584, direction: 3 },
   { id: 'smith', spriteId: 'npc_smith', nameKey: 'npc.names.smith', actionKey: 'npc.interact.smith', roX: 652, roZ: 408, direction: 3 },
-  { id: 'jeweler', spriteId: 'npc_jeweler', nameKey: 'npc.names.jeweler', actionKey: 'npc.interact.jeweler', roX: 560, roZ: 496, direction: 3 },
   { id: 'petkeeper', spriteId: 'npc_petkeeper', nameKey: 'npc.names.petkeeper', actionKey: 'npc.interact.petkeeper', roX: -250, roZ: 352, direction: 6 },
   { id: 'stylist', spriteId: 'npc_stylist', nameKey: 'npc.names.stylist', actionKey: 'npc.interact.stylist', roX: -475, roZ: 584, direction: 5 },
   { id: 'librarian', spriteId: 'npc_librarian', nameKey: 'npc.names.librarian', actionKey: 'npc.interact.librarian', roX: -211, roZ: 910, direction: 0 },
@@ -42,8 +41,6 @@ export const PLAZA_NPCS: readonly PlazaNpc[] = [
   { id: 'tower', spriteId: 'npc_tower', nameKey: 'npc.names.tower', actionKey: 'npc.interact.tower', roX: -652, roZ: 408, direction: 7 },
   { id: 'armory', spriteId: 'npc_weapons', nameKey: 'npc.names.armory', actionKey: 'npc.interact.armory', roX: 362, roZ: 720, direction: 3 },
   { id: 'kafra', spriteId: 'npc_kafra', nameKey: 'npc.names.kafra', actionKey: 'npc.interact.kafra', roX: -362, roZ: 720, direction: 5 },
-  // 原作 `addAvatarNpc("event", ..., -6, 470, 0, ...)`：特殊副本（原 Ms008）入口。
-  // 原作使用線上下載的活動頭像，單機改用既有的顧問精靈，避免與遠征隊長共圖。
   { id: TRAINING_GROUND_NPC_ID, spriteId: 'poring', nameKey: 'npc.names.trainingGround', actionKey: 'npc.interact.trainingGround', roX: -48, roZ: 164, direction: 0 },
 ];
 

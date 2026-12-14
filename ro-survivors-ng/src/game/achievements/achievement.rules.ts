@@ -179,3 +179,8 @@ export function activeAchievementPerks(progress: AchievementProgress): Readonly<
   const ranks = ACHIEVEMENT_PERKS.map(({ id }) => [id, progress.perksOff.includes(id) ? 0 : perkRank(progress, id)]);
   return Object.fromEntries(ranks) as Record<PerkId, number>;
 }
+
+/** 只看帳號已購階級。停用局內能力、耗盡局內次數或單獨購買強化放逐都不改變資格。 */
+export function expeditionBanishAccess(progress: AchievementProgress) {
+  return { unlocked: perkRank(progress, 'banish') >= 1, cost: perks.get('banish')!.cost[0] };
+}

@@ -2,6 +2,7 @@
  *  build/main-B5fPZH1M.js 的 `Rf`（20 強化）、`$z`（強化基價）、`Mz`（強化上限）、
  *  `Ez=1.08`（成本成長）、`Cz(a,e)=ceil(($z[a]??1)*(e+1)*1.08^e)`。
  *  詛咒來源：`Elige maldiciones` 與詛咒字串。 */
+import { RUN_SKILL_SLOTS } from '../../combat/combat.constants';
 import { TOWER_RULES } from './floors.rules';
 import { TOWER_UPGRADES } from './tower.catalog';
 import type { TowerUpgrade } from './tower-upgrades.schema';
@@ -77,7 +78,7 @@ export function readTowerProgress(value: unknown): TowerProgress | null {
   const skills: string[] = [];
   if (Array.isArray(value['skills'])) {
     for (const entry of value['skills']) {
-      if (typeof entry === 'string' && entry.length > 0 && !skills.includes(entry) && skills.length < 5) {
+      if (typeof entry === 'string' && entry.length > 0 && !skills.includes(entry) && skills.length < RUN_SKILL_SLOTS[3]) {
         skills.push(entry);
       }
     }

@@ -198,7 +198,7 @@ describe('傷害藥水候選倍率與續玩相容性', () => {
     const restored = sim.fromSnapshot(snapshot, config);
     expect(restored.damagePotionRules).toBe(true);
     expect(restored.pendingPicker?.choices[0]).toMatchObject({ targetId: 'p_dmg', amount: 0.1 });
-    expect(sim.choosePickerOption(0).player.runItemSlots.potion?.vals).toEqual([0.1]);
+    expect(sim.choosePickerOption(0).player.runItemSlots.bag1?.vals).toEqual([0.1]);
   });
 
   it.each(['potion', 'p_dmg'])('舊快照以 %s 為鍵時保留既有藥水、原倍率重抽與已開手牌', (key) => {
@@ -206,7 +206,7 @@ describe('傷害藥水候選倍率與續玩相容性', () => {
     const config = createTestConfig({ rng: () => 0.02 });
     const initial = sim.init(config);
     const legacy = sim.fromSnapshot({
-      ...sim.toSnapshot(1), damagePotionRules: undefined,
+      ...sim.toSnapshot(1), expeditionPlan: undefined, damagePotionRules: undefined,
       runItems: [[key, { vals: [0.24, 0.4], ...(key === 'potion' && { item: 'p_dmg', quality: 4 }) }]],
     }, config);
 
@@ -467,7 +467,7 @@ describe('一般單機戰鬥快捷操作', () => {
       descriptionKey: '', icon: '', rarity: 1, amount: 0.1,
     };
     const pending = {
-      ...snapshot, autoChest: 1 as const,
+      ...snapshot, expeditionPlan: undefined, autoChest: 1 as const,
       hand: { chest: [], angular: { source: 'chest', choices: [choice] } },
     };
     const chosen = sim.fromSnapshot(pending, config);
@@ -604,13 +604,13 @@ describe('DefaultBattleSimulator 端對端無畫面戰鬥模擬', () => {
     expect(after.banishesLeft).toBe(before.banishesLeft - 1);
   });
 
-  it('舊續玩沒有 chestRerollRules 時沿用舊的單卡重抽行為，快照往返保留新旗標', () => {
-    // 舊行為：寶箱的單卡重抽會抽到技能池，因此結果不再是寶箱卡。
+  it('舊續玩沒有 chestRerollRules 時仍限定寶箱池，快照往返保留新旗標', () => {
+    // 即使關閉舊的重抽優化，也不能跨池。
     const legacySim = createBattleSimulator();
     legacySim.init(createTestConfig({ activePerks: ['reroll_card'], chestRerollRules: false }));
     legacySim.applyCheat({ kind: 'chest' });
     const legacyAfter = legacySim.rerollCard(0).pendingPicker!;
-    expect(legacyAfter.choices[0]!.kind).not.toBe('run_item');
+    expect(legacyAfter.choices[0]!.kind).toBe('run_item');
 
     // 新規則：整手與單卡重抽都留在寶箱池。
     const fresh = createBattleSimulator();
@@ -796,15 +796,18 @@ describe('DefaultBattleSimulator 端對端無畫面戰鬥模擬', () => {
   });
 
   it.each([
-    { earlyExpRules: false, expected: { hp: 181, kills: 29, level: 3, exp: 13, x: 1506, y: 1474, dmg: 1013 } },
+    { earlyExpRules: false, expected: { hp: 154, kills: 22, level: 3, exp: 8, x: 1506, y: 1474, dmg: 906 } },
     // 新局依第一波的平均經驗掉落結晶。較晚升級會改變選卡時機與後續傷害。
-    { earlyExpRules: true, expected: { hp: 185, kills: 29, level: 4, exp: 10, x: 1506, y: 1474, dmg: 978 } },
+    { earlyExpRules: true, expected: { hp: 156, kills: 24, level: 4, exp: 6, x: 1506, y: 1474, dmg: 826 } },
   ])('無天賦時前期經驗規則 $earlyExpRules 維持固定種子的 60 秒戰鬥結果',
     ({ earlyExpRules, expected }) => {
       const sim = createBattleSimulator();
       // 舊重播同時沒有 mixPool 旗標，沿用逐波怪物池。
       // 舊重播同時沒有怪物縮放旗標，沿用原本的滿值傷害。
+      // 明確指定過去保障的核心，固定攻擊手段以隔離經驗規則。
+      const original = createTestConfig();
       sim.init(createTestConfig({
+        character: { ...original.character, expedition: { core: 'bash', banished: [] } },
         rng: createSeededRng(42), earlyExpRules,
         stageMixPoolRules: earlyExpRules, monsterScalingRules: earlyExpRules, stageRampRules: false,
       }));

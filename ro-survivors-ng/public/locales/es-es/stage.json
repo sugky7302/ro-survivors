@@ -89,6 +89,7 @@
     "hint": "Arrastra o usa las flechas para moverte. Pulsa + o − para ajustar el zoom."
   },
   "selector": {
+    "possibleMini": "Posible minijefe",
     "closed": "Cerrado",
     "expeditions": "Expediciones",
     "close": "Cerrar",
@@ -137,6 +138,12 @@
     "description": "Cruza las corrientes y derrota al Señor de la Marea Profunda."
   },
   "hunt": {
+    "salvage": "Desmontar hasta raro y épico con FP ≤ 2",
+    "salvaged": "Desmontado",
+    "materials": "Mineral",
+    "baseStones": "Piedra de ascenso",
+    "affixShards": "Fragmento de afijo",
+    "runes": "Runa",
     "normal": "Normal",
     "hard": "Difícil",
     "nightmare": "Pesadilla",

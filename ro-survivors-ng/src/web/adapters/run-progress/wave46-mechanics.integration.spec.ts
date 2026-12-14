@@ -7,7 +7,6 @@ import {
   applyEasyPreset, calculateFinalDropMult, DEFAULT_DIFFICULTY, createBattleSimulator, type BattleInitConfig,
   rollMonsterDeathDrops, updatePickups, createRuntimeMonster, type RuntimeMonster,
 } from '@game/stages';
-import { JEWEL_EASY_MODE_DROP_CHANCE, JEWEL_FIXED_STATS, parseJewelKey } from '@game/items';
 import { decodeRunSnapshot, encodeRunSnapshot, type RunSnapshotV1 } from '@game';
 import { RunProgress } from '@web/adapters/run-progress';
 import { createBrowserStorage, LOCAL_STORAGE_PORT, type StoragePort } from '@web/adapters/storage';
@@ -56,8 +55,8 @@ afterEach(() => {
   TestBed.resetTestingModule();
 });
 
-describe('Wave 46 (1) Tier 3 頭目綠寶石掉落、拾取吸附、音效與結算', () => {
-  it('Tier 3 關卡的小頭目與 MVP 100% 掉落綠寶石（簡易模式為 Kl = 0.33），Tier 1 不掉', () => {
+describe('Wave 46 (1) 移除寶石掉落與結算', () => {
+  it('一般與簡易模式的頭目都不掉寶石', () => {
     let nextId = 1;
     const baseInput = {
       stageTier: 3 as const,
@@ -75,65 +74,19 @@ describe('Wave 46 (1) Tier 3 頭目綠寶石掉落、拾取吸附、音效與結
       nextPickupId: () => nextId++,
     };
 
-    // Tier 3 一般模式：mini 必定掉綠寶石且品質 >= 1（Uncommon）
-    const miniDrops = rollMonsterDeathDrops({
-      ...baseInput,
-      monster: makeBossMonster('mini'),
-      rng: () => 0.99,
-    });
-    const miniJewel = miniDrops.pickups.find((p) => p.kind === 'jewel');
-    expect(miniJewel).toBeDefined();
-    expect(miniJewel?.jewelKey).toBeTruthy();
-    const parsedMini = parseJewelKey(miniJewel!.jewelKey!);
-    expect(parsedMini?.color).toBe('g');
-    expect(JEWEL_FIXED_STATS.g).toContain(parsedMini?.what);
-    expect(parsedMini?.quality).toBeGreaterThanOrEqual(1);
-    expect(miniJewel?.quality).toBe(parsedMini?.quality);
-
-    // Tier 3 一般模式：mvp 必定掉綠寶石且品質 >= 2（Rare）
-    const mvpDrops = rollMonsterDeathDrops({
-      ...baseInput,
-      monster: makeBossMonster('mvp'),
-      rng: () => 0.01,
-    });
-    const mvpJewel = mvpDrops.pickups.find((p) => p.kind === 'jewel');
-    expect(mvpJewel).toBeDefined();
-    const parsedMvp = parseJewelKey(mvpJewel!.jewelKey!);
-    expect(parsedMvp?.color).toBe('g');
-    expect(JEWEL_FIXED_STATS.g).toContain(parsedMvp?.what);
-    expect(parsedMvp?.quality).toBeGreaterThanOrEqual(2);
-
-    // Tier 3 簡易模式：套用 JEWEL_EASY_MODE_DROP_CHANCE (0.33)
-    const easyDifficulty = applyEasyPreset({ ...DEFAULT_DIFFICULTY, easy: 1 });
-    const easyMiss = rollMonsterDeathDrops({
-      ...baseInput,
-      monster: makeBossMonster('mvp'),
-      difficulty: easyDifficulty,
-      rng: () => JEWEL_EASY_MODE_DROP_CHANCE + 0.05,
-    });
-    expect(easyMiss.pickups.some((p) => p.kind === 'jewel')).toBe(false);
-
-    const easyHit = rollMonsterDeathDrops({
-      ...baseInput,
-      monster: makeBossMonster('mvp'),
-      difficulty: easyDifficulty,
-      rng: () => JEWEL_EASY_MODE_DROP_CHANCE - 0.05,
-    });
-    const easyJewel = easyHit.pickups.find((p) => p.kind === 'jewel');
-    expect(easyJewel).toBeDefined();
-    expect(parseJewelKey(easyJewel!.jewelKey!)?.color).toBe('g');
-
-    // Tier 1 關卡（Prontera）：頭目不掉寶石
-    const t1Drops = rollMonsterDeathDrops({
-      ...baseInput,
-      monster: makeBossMonster('mvp'),
-      stageTier: 1,
-      rng: () => 0.01,
-    });
-    expect(t1Drops.pickups.some((p) => p.kind === 'jewel')).toBe(false);
+    for (const stageTier of [1, 3] as const) {
+      for (const difficulty of [DEFAULT_DIFFICULTY, applyEasyPreset({ ...DEFAULT_DIFFICULTY, easy: 1 })]) {
+        for (const tier of ['mini', 'mvp'] as const) {
+          const result = rollMonsterDeathDrops({
+            ...baseInput, stageTier, difficulty, monster: makeBossMonster(tier), rng: () => 0,
+          });
+          expect(result.pickups.some(p => p.kind === 'jewel')).toBe(false);
+        }
+      }
+    }
   });
 
-  it('綠寶石依 kM = 3.5 倍半徑吸附、收集後發出 bs_refinesuccess 音效並進入 lootJewels 與倉庫結算', () => {
+  it('舊快照的寶石仍能移動，收集後不播放音效也不增加庫存', () => {
     // 1. 吸附距離測試：pickupRadius = 60 -> 寶石吸附半徑 = 60 * 3.5 = 210
     const pickups = [
       {
@@ -162,7 +115,7 @@ describe('Wave 46 (1) Tier 3 頭目綠寶石掉落、拾取吸附、音效與結
     expect(pickups[0]!.magnetizing).toBe(true);
     expect(pickups[0]!.x).toBeLessThan(CENTER + 180);
 
-    // 2. 模擬器收集寶石：記入 lootJewels 並發出 bs_refinesuccess 音效
+    // 2. 模擬器收集寶石：忽略已停用的獎勵
     const cfg = makeConfig({ stageId: 'geffen' });
     const sim = createBattleSimulator();
     sim.init(cfg);
@@ -178,15 +131,15 @@ describe('Wave 46 (1) Tier 3 頭目綠寶石掉落、拾取吸附、音效與結
     sim.step(50, IDLE);
 
     const events = sim.drainEvents();
-    expect(events.some((e) => e.type === 'sfx' && e.sound === 'bs_refinesuccess')).toBe(true);
+    expect(events.some((e) => e.type === 'sfx' && e.sound === 'bs_refinesuccess')).toBe(false);
 
     const summary = sim.abort();
-    expect(summary.lootJewels).toEqual(['g.str.2']);
+    expect(summary.lootJewels).toEqual([]);
 
-    // 3. 透過 RunProgress.settle 寫入帳號倉庫的 stash.jewels
+    // 3. 保留既有庫存供後續轉換
     const storage = createBrowserStorage(() => sessionStorage);
     storage.write(CHARACTER_STORAGE_KEY, JSON.stringify([cfg.character]));
-    storage.write(ACCOUNT_STASH_STORAGE_KEY, JSON.stringify({ kafra: 0, jewels: {} }));
+    storage.write(ACCOUNT_STASH_STORAGE_KEY, JSON.stringify({ kafra: 0, jewels: { 'g.str.2': 1 } }));
     TestBed.configureTestingModule({
       providers: [{ provide: LOCAL_STORAGE_PORT, useValue: storage }],
     });
@@ -214,7 +167,7 @@ describe('Wave 46 (1) Tier 3 頭目綠寶石掉落、拾取吸附、音效與結
 });
 
 describe('Wave 46 (2) E5/E16 中斷快照完整恢復與結算冪等性', () => {
-  it('快照編碼/解碼並恢復後完整保留位置、HP、技能與升級、6 格局內道具與 Deity、波次、頭目、地上掉落、連擊與倒數', () => {
+  it('快照編碼/解碼並恢復後完整保留位置、HP、技能與升級、合法局內道具、波次、頭目、地上掉落、連擊與倒數', () => {
     const cfg = makeConfig({ stageId: 'geffen', rng: () => 0.35 });
     const sim = createBattleSimulator();
     sim.init(cfg);
@@ -249,7 +202,7 @@ describe('Wave 46 (2) E5/E16 中斷快照完整恢復與結算冪等性', () => 
           ],
         },
       ],
-      slots: ['atk_sword', 'bash'],
+      slots: ['bash'],
       runItems: [
         ['potion', { item: 'white_potion', vals: [15, 25], quality: 1 }],
         ['elixir', { item: 'awakening', vals: [12], quality: 2 }],
@@ -289,10 +242,10 @@ describe('Wave 46 (2) E5/E16 中斷快照完整恢復與結算冪等性', () => 
     expect(afterState.player.skills.map((s) => ({ id: s.id, level: s.level, mods: s.mods })))
       .toEqual(beforeState.player.skills.map((s) => ({ id: s.id, level: s.level, mods: s.mods })));
 
-    // 局內 6 格道具（含 skill Deity 格）
+    // 忽略舊神祇格。
     expect(afterState.player.runItemSlots).toEqual(beforeState.player.runItemSlots);
-    expect(afterState.player.runItemSlots['skill']?.item).toBe('bash');
-    expect(Object.keys(afterState.player.runItemSlots)).toHaveLength(6);
+    expect(afterState.player.runItemSlots['skill']).toBeUndefined();
+    expect(Object.keys(afterState.player.runItemSlots)).toHaveLength(4);
 
     // 波次與時間、倒數
     expect(afterState.wave.waveIndex).toBe(beforeState.wave.waveIndex);
@@ -368,6 +321,8 @@ describe('Wave 46 (2) E5/E16 中斷快照完整恢復與結算冪等性', () => 
 
     const reward = {
       settleId: 'run-idem-42',
+      fieldRewards: { materials: { 984: 1 }, baseStones: { 2: 2 }, affixShards: { luk: 1 },
+        runes: { plague_lord: 1 }, salvaged: 0 },
       stage: 'geffen',
       win: true,
       level: 10,
@@ -397,7 +352,11 @@ describe('Wave 46 (2) E5/E16 中斷快照完整恢復與結算冪等性', () => 
     expect(stash.kafra).toBe(150); // 100 + 50，只加一次
     expect(stash.inventory.filter((g) => g.itemId === 1104)).toHaveLength(1);
     expect(stash.cards[4001]).toBe(1);
-    expect(stash.jewels?.['g.str.2']).toBe(1);
+    expect(stash.jewels?.['g.str.2']).toBeUndefined();
+    expect(stash.materials[984]).toBe(1);
+    expect(stash.affixShards?.['luk']).toBe(1);
+    expect(stash.baseStones?.[2]).toBe(2);
+    expect(stash.runes?.['plague_lord']).toBe(1);
     expect(backing.get(CHARACTER_STORAGE_KEY)).toBe(rosterAfterFirst);
     const savedHero = (JSON.parse(rosterAfterFirst!) as { level: number; exp: number; jobLevel: number; jobExp: number }[])[0]!;
     expect(savedHero.level > 1 || savedHero.exp > 0).toBe(true);

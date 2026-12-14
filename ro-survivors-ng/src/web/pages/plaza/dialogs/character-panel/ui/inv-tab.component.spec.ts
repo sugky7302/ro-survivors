@@ -181,7 +181,7 @@ it.each([
   ['en', 'Empty inlay slot'],
 ])('背包在 %s 將孔位與 GS 同步至提示及右側詳情', async (locale, emptyInlay) => {
   const { fixture, root, click } = await setup({
-    inventory: [{ uid: 'armor', itemId: 2357, tier: 3, quality: 3, cards: [4001] }],
+    inventory: [{ uid: 'armor', itemId: 2357, tier: 3, quality: 3, cards: [4001], runes: [null] }],
   }, {}, locale);
   click('[data-uid="armor"]');
   const gear = fixture.componentInstance.selectedGear()!;
@@ -258,4 +258,14 @@ it('頭飾依上中下與階級交叉查詢，不縮減整個頭部的分類計�
   click('[data-category="all"]');
   click('[data-category="head"]');
   expect(root.querySelectorAll('[data-uid]')).toHaveLength(3);
+});
+
+it('換裝比較分開列出固定攻速、卡片念咒和幸運收益', async () => {
+  const { root, click } = await setup({ inventory: [
+    { uid: 'old', itemId: 1104, cards: [4142] },
+    { uid: 'new', itemId: 1104, cards: [99001], affixes: [{ stat: 'luk', value: 10 }] },
+  ] }, { weapon: 'old' }, 'zh-TW');
+  click('[data-uid="new"]');
+  const text = root.querySelector('[data-build-change]')?.textContent;
+  for (const label of ['ASPD', '命中隕石術', '尋寶加成', '金幣加成']) expect(text).toContain(label);
 });

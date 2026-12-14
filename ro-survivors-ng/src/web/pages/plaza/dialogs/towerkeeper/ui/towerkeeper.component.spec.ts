@@ -57,19 +57,19 @@ it('塔守衛主頁保留四分頁、三張數據卡與各主題樓層', async (
   expect(enter).toHaveBeenCalledExactlyOnceWith(11);
 });
 
-it('塔用技能最多選四個，排除裝備不符的技能並寫回當前角色', async () => {
+it('二轉塔用技能最多選五個，排除裝備不符的技能並寫回當前角色', async () => {
   const { element, records, click } = await setup();
   click('[data-tab="skills"]');
-  expect(element.querySelector('.tk-count')?.textContent).toBe('0/4');
+  expect(element.querySelector('.tk-count')?.textContent).toBe('0/5');
   expect(element.querySelector('[data-skill="shield_bash"]')).toBeNull();
   const skills = [...element.querySelectorAll<HTMLButtonElement>('[data-skill]')].map((button) => button.dataset['skill']!);
-  expect(skills.length).toBeGreaterThan(4);
-  for (const id of skills.slice(0, 4)) click(`[data-skill="${id}"]`);
-  expect(element.querySelector('.tk-count')?.textContent).toBe('4/4');
-  expect(element.querySelector<HTMLButtonElement>(`[data-skill="${skills[4]}"]`)?.disabled).toBe(true);
-  expect(JSON.parse(records.get(CHARACTER_STORAGE_KEY)!)[0].endless.skills).toEqual(skills.slice(0, 4));
+  expect(skills.length).toBeGreaterThan(5);
+  for (const id of skills.slice(0, 5)) click(`[data-skill="${id}"]`);
+  expect(element.querySelector('.tk-count')?.textContent).toBe('5/5');
+  expect(element.querySelector<HTMLButtonElement>(`[data-skill="${skills[5]}"]`)?.disabled).toBe(true);
+  expect(JSON.parse(records.get(CHARACTER_STORAGE_KEY)!)[0].endless.skills).toEqual(skills.slice(0, 5));
   click(`[data-skill="${skills[0]}"]`);
-  expect(JSON.parse(records.get(CHARACTER_STORAGE_KEY)!)[0].endless.skills).toEqual(skills.slice(1, 4));
+  expect(JSON.parse(records.get(CHARACTER_STORAGE_KEY)!)[0].endless.skills).toEqual(skills.slice(1, 5));
 });
 
 it('強化重置使用原作點數縮寫，排行榜分頁只顯示本機紀錄與重播', async () => {

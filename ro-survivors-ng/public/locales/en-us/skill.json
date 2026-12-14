@@ -1,5 +1,17 @@
 {
+  "timing": {
+    "title": "Expedition timing preview",
+    "attack": "Attack interval",
+    "speed": "ASPD",
+    "bonus": "Overflow damage",
+    "interval": "Cast interval",
+    "cast": "Variable cast",
+    "action": "Fixed action",
+    "cooldown": "Base cooldown"
+  },
   "picker": {
+    "chain": "Double Attack hit → 15% Sonic Blow",
+    "chainCritical": "Double Attack hit → 30% guaranteed critical Sonic Blow",
     "levelGains": "Lv {n}: +{d}% damage · +{h}% HP per {levels} levels",
     "level": "Lv {n}",
     "currentValue": "(Now {v})",
@@ -151,7 +163,7 @@
         "battlefield": "For 12 s: +12% damage and +1 armor."
       },
       "earth": {
-        "spike": "Rock spikes erupt under the nearest enemy and launch it into the air. Each level adds a spike."
+        "spike": "Rock spikes erupt under the nearest enemy and launch it into the air."
       },
       "enchant": {
         "poison": "For 12 s all your physical hits poison (5.5 damage per second for 3 s, grows with ATK)."
@@ -161,7 +173,7 @@
         "weight": "Below 20% HP you plant your cart: you heal 20% of your max HP, push back everyone around you and take -80% damage for 4 s, but move 25% slower."
       },
       "envenom": "Quick stab that poisons (damage over time). With a bow, it fires a poison arrow.",
-      "esma": "Spirit bolts on the nearest enemy. Each level adds one more bolt.",
+      "esma": "Spirit bolts on the nearest enemy.",
       "estin": "A gust of spirit wind on the nearest enemy: damages and pushes away those around it.",
       "estun": "A spirit strike on the strongest enemy in sight: stuns it.",
       "falling": {
@@ -307,7 +319,7 @@
         "blow": "Eight slashes in an instant on the nearest enemy."
       },
       "soul": {
-        "strike": "Souls curve towards the enemy (effective vs ghosts). Each level adds one more soul."
+        "strike": "Souls curve towards the enemy (effective vs ghosts)."
       },
       "spear": {
         "boomerang": "You throw your spear: it pierces every enemy and returns to your hands.",
@@ -533,7 +545,7 @@
   },
   "coldbolt": {
     "name": "Cold Bolt",
-    "tooltipDescription": "Ice bolts fall from the sky and slow (they can learn to freeze). Each level adds one more bolt.",
+    "tooltipDescription": "Ice bolts fall from the sky and slow (they can learn to freeze).",
     "originalName": "Cold Bolt"
   },
   "comboFinish": {
@@ -628,7 +640,7 @@
   },
   "earthSpike": {
     "name": "Earth Spike",
-    "tooltipDescription": "Rock spikes erupt under the nearest enemy and launch it into the air. Each level adds a spike.",
+    "tooltipDescription": "Rock spikes erupt under the nearest enemy and launch it into the air.",
     "originalName": "Earth Spike"
   },
   "enchantPoison": {
@@ -657,7 +669,7 @@
   },
   "esma": {
     "name": "Esma",
-    "tooltipDescription": "Spirit bolts on the nearest enemy. Each level adds one more bolt.",
+    "tooltipDescription": "Spirit bolts on the nearest enemy.",
     "originalName": "Esma"
   },
   "estin": {
@@ -702,7 +714,7 @@
   },
   "firebolt": {
     "name": "Fire Bolt",
-    "tooltipDescription": "Fireballs fall from the sky onto random nearby enemies. Each level adds one more bolt.",
+    "tooltipDescription": "Fireballs fall from the sky onto random nearby enemies.",
     "originalName": "Fire Bolt"
   },
   "flamingPetals": {
@@ -858,7 +870,7 @@
   },
   "lightning": {
     "name": "Lightning Bolt",
-    "tooltipDescription": "Lightning on random enemies. Each level adds one more bolt.",
+    "tooltipDescription": "Lightning on random enemies.",
     "originalName": "Lightning Bolt"
   },
   "lightningStrike": {
@@ -1058,7 +1070,7 @@
     "hpGain": "Clone HP +{n}%",
     "name": "Mirror Image",
     "originalName": "Mirror Image",
-    "tooltipDescription": "A clone draws normal monsters and takes their hits for 4 s with 100% of your max HP. Each level adds 0.5 s and 20% HP. Bosses ignore it."
+    "tooltipDescription": "A clone draws normal monsters and takes their hits for 4 s with 100% of your max HP. Bosses ignore it."
   },
   "shuriken": {
     "name": "Throw Shuriken",
@@ -1100,7 +1112,7 @@
   },
   "soulStrike": {
     "name": "Soul Strike",
-    "tooltipDescription": "Souls curve towards the enemy (effective vs ghosts). Each level adds one more soul.",
+    "tooltipDescription": "Souls curve towards the enemy (effective vs ghosts).",
     "originalName": "Soul Strike"
   },
   "spRecovery": {
@@ -1407,6 +1419,7 @@
     "battleName": "Attack: Whip"
   },
   "atkInfusedMelee": {
+    "tooltipDescription": "Strike in melee with an infused element using magic attack.",
     "battleName": "Attack: Elemental Infusion (melee)"
   },
   "historyEffect": {

@@ -52,34 +52,15 @@ it('舊快照若缺少數值行，從升級欄位恢復，複合片段分列', (
   });
 });
 
-it.each([
-  ['coldbolt', 'global.runItemEffect.damage.label', '+15%', 'coldBolt', { chance: 20 }],
-  ['fire_wall', 'skill.upgradeEffect.duration', '+25%', 'fireWall', undefined],
-  ['thunderstorm', 'global.runItemEffect.area.label', '+12%', 'thunderstorm', { damage: 15 }],
-  ['firebolt', 'global.runItemEffect.damage.label', '+15%', 'fireBolt', { bonus: 1, seconds: 4, cap: 20 }],
-  ['atk_rod', 'global.runItemEffect.haste.label', '+5%', 'basic', { bonus: 5 }],
-] as const)('神祇卡 %s 產生正式效果列與技能專屬說明', (skillId, label, amount, description, args) => {
-  const choice: BattlePickerChoice = {
-    id: 'deity:' + skillId, kind: 'deity', targetId: skillId, rarity: 4,
-    titleKey: skillId, descriptionKey: 'skill.picker.chooseDeity', descriptionArgs: { n: 1 }, icon: '',
-  };
-  const translate = vi.fn((key: string) => key);
-  const copy = pickerSkillEffects(choice, translate, 'zh-TW');
-  expect(copy.effectRows).toEqual(expect.arrayContaining([expect.objectContaining({ label, amount })]));
-  expect(copy.lines).toEqual(['battle.skillDeity.' + description]);
-  if (args) expect(translate).toHaveBeenCalledWith('battle.skillDeity.' + description, args);
-});
-
-it('無專屬效果的技能神祇卡以數值列說明加成', () => {
-  const choice: BattlePickerChoice = {
-    id: 'deity:mammonite', kind: 'deity', targetId: 'mammonite', rarity: 4,
-    titleKey: 'mammonite', descriptionKey: 'skill.picker.chooseDeity', descriptionArgs: { n: 3 }, icon: '',
-  };
-  expect(pickerSkillEffects(choice, (key) => key, 'zh-TW')).toMatchObject({
-    lines: [],
-    effectRows: expect.arrayContaining([expect.objectContaining({ amount: '+60%' })]),
-  });
-});
+it.each(['coldbolt', 'fire_wall', 'thunderstorm', 'firebolt', 'atk_rod', 'mammonite'])(
+  '舊神祇卡 %s 沒有效果列', skillId => {
+    const choice: BattlePickerChoice = {
+      id: 'deity:' + skillId, kind: 'deity', targetId: skillId, rarity: 4,
+      titleKey: skillId, descriptionKey: 'skill.picker.chooseDeity', descriptionArgs: { n: 1 }, icon: '',
+    };
+    expect(pickerSkillEffects(choice, key => key, 'zh-TW')).toMatchObject({ effectRows: [], lines: [] });
+  },
+);
 
 /** 建立可由 v1 手牌走正常選卡入口的測試戰鬥。 */
 function battleWithHand(
@@ -159,16 +140,15 @@ it.each([
   expect(copy.effectRows).toEqual([{ label: '傷害', amount: '+15%', current, after, ...(annotation && { annotation }) }]);
 });
 
-it('寶箱神器只顯示神器自己的傷害與暴擊加成', () => {
+it('舊寶箱僅剩神器時直接恢復戰鬥', () => {
   const choice: BattlePickerChoice = {
     ...upgradeChoice(undefined), id: 'run_item:g_war:0', kind: 'run_item', targetId: 'g_war',
     descriptionKey: 'deity', amount: 10, rarity: 0,
   };
   const sim = battleWithHand(choice, 'chest');
-  sim.applyCheat({ kind: 'lv', amount: 5 });
-  const copy = pickerSkillEffects(choice, localeFixtureTranslator('zh-TW'), 'zh-TW', sim.previewPickerChoice(choice));
-  expect(copy.effectRows[0]).toEqual({ label: '傷害', amount: '+10%' });
-  expect(copy.effectRows[1]).toMatchObject({ amount: '+1%' });
+  expect(sim.getState().pendingPicker).toBeNull();
+  expect(sim.getState().phase).toBe('running');
+  expect(sim.previewPickerChoice(choice)).toBeFalsy();
 });
 
 it('聖靈召喚目標數使用卡片累計 0 → 1，預覽不改動目前戰鬥', () => {
@@ -186,6 +166,7 @@ it('聖靈召喚目標數使用卡片累計 0 → 1，預覽不改動目前戰�
 it('西文投射物卡只在括號外顯示正號，並使用續玩卡片累計', () => {
   const choice = { ...upgradeChoice(undefined), targetId: 'shield_bash', aspect: 'count', amount: 1 } as const;
   const sim = battleWithHand(choice, 'level', undefined, JobId.Swordsman, (snapshot) => ({
+    slots: [...snapshot.slots, 'shield_bash'],
     weapons: [
       ...snapshot.weapons,
       { id: 'shield_bash', history: [{ aspect: 'count', amount: 2, rarity: 1 }] },
@@ -262,16 +243,12 @@ it('複合被動效果比較全域傷害加成與最大生命，並與確認後�
   expect(sim.choosePickerOption(0).player.stats).toEqual(preview.player!.after.stats);
 });
 
-it('技能神祇顯示自身的持續時間加成', () => {
+it('舊技能神祇無預覽', () => {
   const choice: BattlePickerChoice = {
     ...upgradeChoice(undefined), id: 'deity:fire_wall', kind: 'deity', targetId: 'fire_wall', descriptionArgs: { n: 1 },
   };
   const sim = battleWithHand(choice);
-  const preview = sim.previewPickerChoice(choice)!;
-  const copy = pickerSkillEffects(choice, localeFixtureTranslator('zh-TW'), 'zh-TW', preview);
-  expect(copy.effectRows).toContainEqual({ label: '持續時間', amount: '+25%' });
-  sim.choosePickerOption(0);
-  expect(sim.getSkillTooltipStats('fire_wall')).toEqual(preview.skill?.after);
+  expect(sim.previewPickerChoice(choice)).toBeFalsy();
 });
 
 it('全域傷害合計舊版被動與已選的寶箱卡，排除神器', () => {

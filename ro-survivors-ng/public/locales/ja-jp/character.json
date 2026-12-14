@@ -1,4 +1,14 @@
 {
+  "buildChange": {
+    "title": "装備変更",
+    "aspd": "ASPD",
+    "meteor": "命中時メテオ（%、再発動0.25秒）",
+    "discovery": "探索（%）",
+    "gold": "ゴールド（%）",
+    "explorer": "探索セット数",
+    "shadow": "闇の天啓の資格",
+    "dark": "闇変換で火属性強化が無効"
+  },
   "cards": {
     "empty": "カードがありません。モンスターはそれぞれ自分のカードをドロップすることがあります。",
     "emptyFilter": "この種類のものはありません。",
@@ -60,6 +70,12 @@
     "preview": "プレビュー",
     "missing": "パート {parts} が不足しています。追加して再度確認してください。",
     "invalidCode": "コードを読み込めません。バージョンと各パートを確認するか、JSONを読み込んでください。",
+    "migrate": "旧データ変換",
+    "migrateConfirm": "バックアップして変換",
+    "noMigration": "変換は不要です。",
+    "migrationBlocked": "製作中の装備、宝石の対応表、在庫を確認してください。元データは変更されていません。",
+    "migrationPreview": "装備 {gear}、未装着の宝石 {loose}、装着済みの宝石 {socketed}、粉塵 {dust} を変換。T3 石 {stones} を補填。カード {cards}、ルーン {runes}、才能 {talents} 点を返却。プリセット {presets} 件の才能をリセット。中断データ {snapshots} 件を保持。",
+    "migrationLoss": "互換形式ではプリセット、遠征設定、ベース進捗、刻印、ルーン、昇級石、欠片が省略されます。完全版も保存してください。",
     "history": "セーブ履歴",
     "historyHint": "このブラウザーに内容の異なる直近3件を保存します。サイトデータの消去で履歴も削除されます。",
     "noHistory": "履歴はありません。読み込みや復元の前に自動保存します。",
@@ -208,6 +224,7 @@
     "youDoNotHaveEnoughKafra": "カプラポイントが足りません。"
   },
   "stats": {
+    "previewPoint": "次の1ポイントを確認",
     "allocationHint": "+：上げる · +を右クリック：10上げる · −：下げる",
     "cooldownSuffix": "クールタイム",
     "cost": "コスト",
@@ -220,7 +237,28 @@
     "scale": "倍率",
     "stats": "ステータス"
   },
+  "expedition": {
+    "activeSlots": "アクティブ枠",
+    "basic": "通常攻撃",
+    "points": "才能 使用済み／残り",
+    "presets": "プリセット比較",
+    "core": "コアスキル",
+    "none": "指定なし",
+    "left": "候補",
+    "banned": "除外済み",
+    "reset": "除外リセット",
+    "lock": "広場の記録者で除外を解放。コアは初回のレベルアップで出現。",
+    "full": "上限です。最低6個のスキルを残してください。",
+    "hint": "スキルを選択して除外。コアは初回のレベルアップで出現。",
+    "changed": "無効になったコアや除外があります。設定を確認してください。",
+    "weight": "重み",
+    "gear": "装備",
+    "rune": "ルーン資格",
+    "apply": "設定を適用",
+    "missing": "装備不足"
+  },
   "tabs": {
+    "expedition": "出撃設定",
     "cards": "カード",
     "cosmetics": "コスチューム",
     "equipment": "装備",

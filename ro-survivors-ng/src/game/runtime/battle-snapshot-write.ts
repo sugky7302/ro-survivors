@@ -102,11 +102,17 @@ export function toSnapshot(this: BattleSnapshotWrite, savedAt = Date.now()): Run
   return captureRunSnapshot(
     {
       stage: this.waveState.script.stageId,
+      ...(this.waveState.fieldRoute && { fieldRoute: { ...this.waveState.fieldRoute } }),
+      ...((this.waveState.fieldRoute || this.damageLogMap.size > 0) && {
+        skillCounts: Object.fromEntries(Array.from(this.damageLogMap, ([id, { hits, kills }]) => [id, { hits, kills }])),
+      }),
       ...(this.overflowRules && { overflowRules: 1 as const }),
       ...(this.secondJobSkillRules && {
         secondJobSkillRules: 1 as const,
         endowQuake: this.buffs.find(({ id }) => id === SECOND_JOB_SKILLS.endowQuake.skill.id),
       }),
+      ...(this.config.expeditionPlan && { expeditionPlan: cloneRunData(this.config.expeditionPlan) }),
+      ...(this.config.phasedSkills && { phasedSkills: 1 as const }),
       ...(this.config.skillPoolRules !== false && { skillPoolRules: 1 as const }),
       ...(this.config.earlyExpRules !== false && { earlyExpRules: 1 as const }),
       ...(this.stageMixPoolRules && { stageMixPoolRules: 1 as const }),
@@ -116,7 +122,7 @@ export function toSnapshot(this: BattleSnapshotWrite, savedAt = Date.now()): Run
       ...(this.multiTargetRules && { multiTargetRules: 1 as const }),
       ...(this.skillAtomsRules && { skillAtomsRules: this.skillAtomsRules }),
       ...((this.skillAtomsRules || hasActiveTree) && {
-        skillAtomState: this.captureSkillAtoms(activeBosses, activePickups, hasActiveTree),
+        skillAtomState: this.captureSkillAtoms(activeBosses, activePickups, hasActiveTree || !!this.waveState.fieldRoute),
       }),
       bossTreeRules: BOSS_TREE_RULES, bossTreeState: this.bossAttacks.captureTreeDirector(this.elapsedMs),
       ...(this.stageRampRules && { stageRampRules: 1 as const }),
@@ -131,7 +137,7 @@ export function toSnapshot(this: BattleSnapshotWrite, savedAt = Date.now()): Run
       ...(this.affixTierRules && { affixTierRules: 1 as const }),
       ...(this.gearEffectRules && { gearEffectRules: this.gearEffectRules }),
       ...(this.gearEffectIds.length > 0 && { gearEffectIds: this.gearEffectIds }),
-      ...((this.gearEffectIds.length > 0 || this.gearTriggers.length > 0 || !!this.derived.ext['hunterFlyChance'] || !!this.derived.ext['marionette']) && { gearEffectState: cloneRunData(this.gearEffectState) }),
+      ...((this.gearEffectIds.length > 0 || this.gearTriggers.length > 0 || this.gearEffectState.cooldowns['assassin_chain'] || !!this.derived.ext['hunterFlyChance'] || !!this.derived.ext['marionette']) && { gearEffectState: cloneRunData(this.gearEffectState) }),
       ...(this.skillLevelAffixRules && { skillLevelAffixRules: 1 as const }),
       ...(this.zeroDamageSkillRules && { zeroDamageSkillRules: 1 as const }),
       ...(this.deadTargetMultiHitRules && { deadTargetMultiHitRules: 1 as const }),
@@ -152,11 +158,9 @@ export function toSnapshot(this: BattleSnapshotWrite, savedAt = Date.now()): Run
       ...(this.bankedChestCosts.length > 0 && { banked: this.bankedChestCosts }),
       ...(this.autoSelectSkills ? { autoPick: 1 as const } : {}),
       ...(this.autoSelectChests ? { autoChest: 1 as const } : {}),
-      ...(this.autoSelectDeity ? { autoDeity: 1 as const } : {}),
-      ...(this.skillDeityPending ? { skillDeityPending: 1 as const } : {}),
       ...(pyramid ? {
         pyramidPlayer: {
-          ...capturePyramidPlayer(this.buffs, this.skills, this.invulnMs, this.pendingPicker?.source === 'deity'),
+          ...capturePyramidPlayer(this.buffs, this.skills, this.invulnMs, false),
           ...(this.shield > 0 ? { shieldHp: this.shield } : {}),
           ...(this.bastion && this.bastion.expiresMs > this.elapsedMs ? {
             bastion: { remaining: this.bastion.remaining, absorbed: this.bastion.absorbed,
@@ -237,10 +241,13 @@ export function toSnapshot(this: BattleSnapshotWrite, savedAt = Date.now()): Run
         }),
         ...(this.overflowRules && { overflow: {
           cooldownMs: Math.max(0, s.cooldownMs), maxCooldownMs: s.maxCooldownMs,
-          casts: s.casts, echoes: s.echoes,
+          ...(s.phases && { phases: { ...s.phases }, castingTotalMs: s.castingTotalMs, groundCast: s.groundCast }),
+          casts: s.casts, echoes: s.echoes, ...(s.retrying && { retrying: true }),
         } }),
       })),
-      slots: [...this.skillSlots],
+      // 測試、劇情與舊局可能直接取得技能，寫檔時補齊清單並保留原有被動槽順序。
+      slots: [...this.skillSlots, ...this.skills
+        .filter(skill => !skill.isBasic && !this.skillSlots.includes(skill.id)).map(skill => skill.id)],
       passives: Object.entries(this.passives),
       passiveRank: Object.entries(this.passiveRanks),
       runItems: runItemMap,
@@ -306,7 +313,7 @@ export function captureSkillAtoms(this: BattleSnapshotWrite, bosses: readonly Ru
       sightPulse: undefined, nextSightPulseMs: undefined,
     })),
     ...(this.skillAtomsRules && this.skillAtomsRules >= 2 && { projectiles: captureAtomProjectiles(this.projectiles) }),
-    player: capturePyramidPlayer(this.buffs, this.skills, this.invulnMs, this.pendingPicker?.source === 'deity'),
+    player: capturePyramidPlayer(this.buffs, this.skills, this.invulnMs, false),
   };
 }
 

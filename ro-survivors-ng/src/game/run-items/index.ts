@@ -9,3 +9,4 @@ export { runItemStatBonus, sumRunItemPoints } from './run-item-bonuses.rules';
 export type { ChestItemEffect, NumericChestItemEffect } from './chest-items.schema';
 export { RUN_ITEM_SPECS } from './run-item-specs.catalog';
 export type { RunItemSpec, RunItemStatRatio } from './run-item-specs.schema';
+export { BAG_SLOTS, itemIncrement, ELIXIR_DESCRIPTIONS, ELIXIRS, EXPEDITION_ITEM_BY_ID, EXPEDITION_ITEMS } from './expedition-items';

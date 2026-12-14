@@ -1,6 +1,6 @@
 import type { BattleSimulator, BattleSkillTooltipStats } from '@game/stages';
 import {
-  formatAttackSpeedTotal, formatCriticalYield, formatDoubleCastYield, type BattleAttackSpeedRowView,
+  aspdFromIntervalMs, attacksPerSecondFromIntervalMs, formatAttackSpeedTotal, formatCriticalYield, formatDoubleCastYield, type BattleAttackSpeedRowView,
 } from '@web/ui/battle-stat-window';
 import type { SkillTooltipRow } from '@web/ui/skill';
 import { formatLocale } from '@web/adapters/locale';
@@ -29,10 +29,16 @@ export function buildOverflowRows(context: BattleViewContext,
 }
 
 
-/** 以目前戰鬥值組出「ASPD（每秒次數） | 普攻 Nx」的總計文字；沒有普攻時回傳 undefined。 */
-export function attackSpeedTotalText(context: BattleViewContext): string | undefined {
-  const breakdown = context.simulator?.attackSpeedBreakdown();
-  return breakdown ? attackSpeedRowView(context, breakdown).total : undefined;
+/** 直接格式化提示已計算的普攻總值，避免為隱藏的分項重算裝備。 */
+export function attackSpeedTotalText(context: BattleViewContext, cooldownMs: number, multiplier: number): string {
+  const locale = formatLocale(context.translate.locale(), 'interface');
+  const value = context.translate.translate('battle.stats.attackSpeedValue', {
+    aspd: aspdFromIntervalMs(cooldownMs),
+    rate: attacksPerSecondFromIntervalMs(cooldownMs).toLocaleString(locale, { maximumFractionDigits: 1 }),
+  });
+  return formatAttackSpeedTotal(value, multiplier > 1 ? multiplier : undefined,
+    (key, args) => context.translate.translate(key, args),
+    amount => amount.toLocaleString(locale, { maximumFractionDigits: 2 }));
 }
 
 /** 把攻擊速度分項換成顯示文字（角色資訊視窗與普攻提示共用）。 */

@@ -113,9 +113,10 @@ export function rollSkillUpgrade(
   slot: SkillUpgradeInput,
   rarity: number,
   rng: () => number,
+  allowed?: (aspect: SkillUpgradeAspect) => boolean,
 ): SkillUpgradeEntry | null {
   const spec = ACTIVE_SKILL_SPECS[slot.id];
-  if (!spec || (slot.id === 'mirror_image' && (slot.level ?? 1) >= 6)) return null;
+  if (!spec) return null;
 
   const candidateAspects: Array<SkillUpgradeAspect> = (
     spec.aspects.length > 0 ? spec.aspects : ['dmg', 'cd']
@@ -125,7 +126,7 @@ export function rollSkillUpgrade(
     UPGRADE_ASPECT_SPECS[aspect].int || aspect === 'effect' ? 1 : 100
   );
   const available = candidateAspects.filter(
-    (aspect) => getSkillAspectRemaining(slot, spec, aspect) * scaleFor(aspect) >= 1 - 1e-9,
+    (aspect) => (!allowed || allowed(aspect)) && getSkillAspectRemaining(slot, spec, aspect) * scaleFor(aspect) >= 1 - 1e-9,
   );
 
   if (available.length === 0) return null;

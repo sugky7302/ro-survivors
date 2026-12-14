@@ -1,4 +1,12 @@
 {
+  "emptyHand": "No eligible cards. Selection skipped.",
+  "elixir": {
+    "luck": "Luck",
+    "greed": "Greed",
+    "exalted": "Exaltation",
+    "exploration": "Exploration"
+  },
+  "splitOnHit": "Splits on hit into two projectiles that cannot split again.",
   "skillLevel": {
     "label": "Effective level",
     "summary": "Run {run} + Gear {gear} = {effective}",

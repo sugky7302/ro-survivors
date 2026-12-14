@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   MONSTER_SUMMON_RING_RADIUS,
   MONSTER_SUMMON_SPECS,
-  canMonsterSprout,
+  canMonsterSprout, canSpawnMonster,
   evaluateMonsterFlee,
   evaluateMonsterFuse,
   evaluateMonsterHatch,
@@ -108,6 +108,12 @@ describe('怪物特殊行為（Porings 分裂、孵化、自爆、破土、擊�
     expect(canMonsterSprout('mandragora', 6)).toBe(false);
     expect(canMonsterSprout('flora', 6)).toBe(false);
     expect(canMonsterSprout('poring', 100)).toBe(true);
+    const alive = { dead: false, defId: 'flora' };
+    const mob = Array(5).fill(alive);
+    expect(canSpawnMonster('flora', [...mob, { ...alive, dead: true }])).toBe(true);
+    const trap = new Proxy(alive, { get: () => { throw Error('不應繼續掃描'); } });
+    expect(canSpawnMonster('poring', [trap])).toBe(true);
+    expect(canSpawnMonster('flora', [...mob, alive, trap])).toBe(false);
 
     expect(shouldCountMonsterKill('poring', false)).toBe(true);
     expect(shouldCountMonsterKill('mastering', false)).toBe(true);

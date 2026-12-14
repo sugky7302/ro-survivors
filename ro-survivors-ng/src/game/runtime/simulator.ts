@@ -22,10 +22,17 @@ export interface BattleSimulator {
   init(config: BattleInitConfig): BattleState;
   /** 推進固定步長模擬（dtMs 單位為毫秒，內部會夾限單步上限避免數值爆走）。 */
   step(dtMs: number, input: BattleInput): BattleState;
+  /** 倍速中間步不生成畫面。宿主中斷時須以 getState 取得完整結果。 */
+  stepIntermediate?(dtMs: number, input: BattleInput): { x: number; y: number; phase: BattleState['phase'] };
   /** 取得目前唯讀戰鬥狀態。 */
   getState(): BattleState;
   /** 角色資訊視窗的四欄分項（角色自帶／裝備／局內／總計），總計等於戰鬥實際值。 */
   statBreakdown(): readonly BattleStatBreakdownRow[];
+  /** 使用同一份基準值建立面板與普攻分項。 */
+  statWindowBreakdown(): {
+    rows: readonly BattleStatBreakdownRow[];
+    speed: ReturnType<BattleSimulator['attackSpeedBreakdown']>;
+  };
   /** 角色資訊視窗的攻擊速度（ASPD）分項；沒有普攻槽或未啟用溢出規則時回傳 null。 */
   attackSpeedBreakdown(): {
     readonly row: AttackSpeedRow;

@@ -145,15 +145,8 @@ async function scan(language, screens) {
           await selectNavigation(cdp, tab, 'aria-current');
           await capture(cdp, screens, `wiki.${section}`, 'ro-wiki-dialog');
         }
-        await selectNavigation(cdp, 'ro-wiki-dialog [data-section="deity"]', 'aria-current');
-        const jobIds = await cdp.evaluate(() => [...document.querySelectorAll('[data-deity-job]')]
-          .map((tab) => tab.dataset.deityJob));
-        assert.ok(jobIds.length > 5, '百科應列出各職業神祇。');
-        for (const job of jobIds) {
-          const tab = `[data-deity-job="${job}"]`;
-          await selectNavigation(cdp, tab, 'aria-pressed');
-          await capture(cdp, screens, `wiki.deity.${job}`, 'ro-wiki-dialog ro-wiki-jobs');
-        }
+        assert.ok(!sections.includes('deity'), '百科不可顯示技能神祇。');
+
       }
       await cdp.evaluate(() => window.ng.getComponent(document.querySelector('app-town')).closeWindow());
       await cdp.wait(selector, { hidden: true });
@@ -200,29 +193,12 @@ async function scan(language, screens) {
     for (const [name, kind] of [['level-up', 'levelup'], ['chest', 'chest']]) {
       await cdp.evaluate((command) => {
         const page = window.ng.getComponent(document.querySelector('app-battle'));
-        const { simulator } = page;
-        const { rng } = simulator;
-        // 寶箱先選神器欄位，確保每次都有神器卡可驗證。
-        if (command === 'chest') simulator.rng = () => 0.99;
-        try {
-          page.applyChatCommand({ kind: command });
-        } finally {
-          simulator.rng = rng;
-        }
+        page.applyChatCommand({ kind: command });
       }, kind);
       await capture(cdp, screens, name, READY_PICKER);
       await cdp.evaluate((root) => document.querySelector(`${root} .pk-card[data-index="0"]`).click(), READY_PICKER);
       await cdp.wait('level-up-picker .pk-card', { hidden: true });
     }
-    await cdp.evaluate(() => {
-      const page = window.ng.getComponent(document.querySelector('app-battle'));
-      page.applyChatCommand({ kind: 'skill', id: 'bash', level: 1 });
-      page.applyChatCommand({ kind: 'lv', amount: 20 });
-      page.pickDeity();
-    });
-    await capture(cdp, screens, 'deity-picker', READY_PICKER);
-    await cdp.evaluate((root) => document.querySelector(`${root} .pk-card[data-index="0"]`).click(), READY_PICKER);
-    await cdp.wait('level-up-picker .pk-card', { hidden: true });
     await cdp.evaluate(() => {
       const page = window.ng.getComponent(document.querySelector('app-battle'));
       const { simulator } = page;

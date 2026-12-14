@@ -1,4 +1,14 @@
 {
+  "buildChange": {
+    "title": "Equipment changes",
+    "aspd": "ASPD",
+    "meteor": "Meteor on hit (%, 0.25s cooldown)",
+    "discovery": "Discovery (%)",
+    "gold": "Gold (%)",
+    "explorer": "Explorer pieces",
+    "shadow": "Shadow talent eligibility",
+    "dark": "Fire bonuses lost on dark conversion"
+  },
   "cards": {
     "empty": "No cards. Every monster can drop its own.",
     "emptyFilter": "Nothing of this kind.",
@@ -60,6 +70,12 @@
     "preview": "Preview",
     "missing": "Missing parts {parts}. Paste them and preview again.",
     "invalidCode": "Cannot read this code. Check its version and parts, or import JSON.",
+    "migrate": "Convert old save",
+    "migrateConfirm": "Back up and convert",
+    "noMigration": "No conversion needed.",
+    "migrationBlocked": "Check unfinished crafting, jewel mappings and stock. Save unchanged.",
+    "migrationPreview": "Convert {gear} items, {loose} loose and {socketed} socketed jewels, and {dust} dust. Grant {stones} T3 stones. Return {cards} cards, {runes} runes and {talents} talent points. Reset talents in {presets} presets. Keep {snapshots} runs unchanged.",
+    "migrationLoss": "Compatible export omits presets, expedition setup, base progress, imprints, runes, stones and shards. Keep a full backup.",
     "history": "Save history",
     "historyHint": "This browser keeps the last 3 distinct backups. Clearing site data deletes them.",
     "noHistory": "No backups yet. A backup is created before importing or restoring.",
@@ -208,6 +224,7 @@
     "youDoNotHaveEnoughKafra": "You do not have enough Kafra Points."
   },
   "stats": {
+    "previewPoint": "Preview next point",
     "allocationHint": "+: raise · Right click on +: raise 10 · −: lower",
     "cooldownSuffix": "cooldown",
     "cost": "cost",
@@ -220,7 +237,28 @@
     "scale": "scale",
     "stats": "Stats"
   },
+  "expedition": {
+    "activeSlots": "Active slots",
+    "basic": "Basic attack",
+    "points": "Talents spent / left",
+    "presets": "Compare presets",
+    "core": "Core skill",
+    "none": "None",
+    "left": "Candidates",
+    "banned": "Banished",
+    "reset": "Reset bans",
+    "lock": "Unlock banishment at the Chronicle NPC. The core appears on the first level-up.",
+    "full": "Limit reached. Keep at least six skills.",
+    "hint": "Select skills to banish. The core appears on the first level-up.",
+    "changed": "Some core or banished skills are no longer valid. Review your setup.",
+    "weight": "Weight",
+    "gear": "Gear",
+    "rune": "Rune eligibility",
+    "apply": "Apply setup",
+    "missing": "Missing gear"
+  },
   "tabs": {
+    "expedition": "Expedition",
     "cards": "Cards",
     "cosmetics": "Cosmetics",
     "equipment": "Equipment",

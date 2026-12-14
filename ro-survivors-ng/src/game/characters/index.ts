@@ -16,11 +16,11 @@ export {
 export type { LevelProgress } from './character-growth.rules';
 export { characterNameError } from './character-name.rules';
 export { CharacterNameError } from './character-name.rules';
-export { CAST_DEX_DIVISOR, castTimeSeconds, hasteFactor } from '../combat/cast-time';
+export { activeTiming, CAST_DEX_DIVISOR, castTimeSeconds, hasteFactor } from '../combat/cast-time';
 export {
   AREA_CURVE, BASE_CRITICAL_CHANCE, BASE_CRITICAL_MULTIPLIER, CAST_EXAMPLE_SECONDS,
-  DEX_DOUBLE_CAST_PER_POINT, DIMINISH_PASSIVE_STATS, DIMINISH_SKILL_MODS, LUK_CRITICAL_PER_POINT,
-  LUK_DOUBLE_CAST_PER_POINT, MAX_CHEST_DISCOUNT, MAX_DAMAGE_REDUCTION, MAX_FLEE_CHANCE,
+  DIMINISH_PASSIVE_STATS, DIMINISH_SKILL_MODS, LUK_CRITICAL_PER_POINT,
+  MAX_CHEST_DISCOUNT, MAX_DAMAGE_REDUCTION, MAX_FLEE_CHANCE,
   OVERLEVEL_EXP_FACTOR, OVERLEVEL_EXP_MIN, POWER_CURVE_COEFFICIENT, POWER_CURVE_DIVISOR,
   POWER_CURVE_PROMOTION, REACH_SPEED_CAP, basicAttackPower, combatPower, diminishCombatBonus,
   estimateIncomingHit, estimatePlayerHit, overlevelExpMultiplier, primaryCombatPreview,

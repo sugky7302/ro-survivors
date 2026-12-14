@@ -116,8 +116,8 @@
     "source": "src/game/cards/data/cards.data.json",
     "field": "catalog.CARD_CATALOG",
     "mode": "numbers",
-    "count": 476,
-    "sha256": "0b89729ede0e2e53ede050eb12ad5386526b4feb5b2464e8419492e40eb6d2a8"
+    "count": 483,
+    "sha256": "b5f955b45b8a21c30626bf23728066af026780097cdef921b36a38d9a9814dd1"
   },
   {
     "id": "pet.catalog",
@@ -148,8 +148,8 @@
     "source": "src/game/run-items/data/run-item-specs.data.json",
     "field": "runItems",
     "mode": "numbers",
-    "count": 219,
-    "sha256": "5ad3c4bb1122d216d4521c79eb5e70a2d24c79c44313ff9f83d72acaa4c7808d"
+    "count": 153,
+    "sha256": "d39b2b172233aa836ad0f4ca5b3eb9a65c917bbe0458193cf45f946b9fd33d79"
   },
   {
     "id": "battle.talentEffects",
@@ -389,15 +389,15 @@
     "field": "catalog",
     "mode": "numbers",
     "count": 68,
-    "sha256": "28adcd4399a0f2b21c2cd946e49c8cac45acc749d428b8bfdd28bd873b266ef7"
+    "sha256": "608893c57d45b67fefc59106f7eae8cc2ebbc9597bdd68b7a4dcb1578a18ce6f"
   },
   {
     "id": "d6.cards",
     "source": "src/game/cards/data/cards.data.json",
     "field": "catalog",
     "mode": "numbers",
-    "count": 485,
-    "sha256": "8a2c53b0e9a14a879467e35a8d64ad75eb702e1e61d3ad38df5b97e79713aa2e"
+    "count": 492,
+    "sha256": "b420e61a92a936eef1fb4cd12967021e20314409cf6744341bf4585a308cb233"
   },
   {
     "id": "d6.expanded-cards",
@@ -412,8 +412,8 @@
     "source": "src/game/jewels/data/jewels.data.json",
     "field": "catalog",
     "mode": "numbers",
-    "count": 106,
-    "sha256": "e6be7f67bd6d0ae7ca110a6495ebe2cb76386c0398aa23b06c07965a0c63d79e"
+    "count": 93,
+    "sha256": "1698f05af461d5f072386c44821262d80587231a796689ca61c063d185b0df2a"
   },
   {
     "id": "d6.run-items",
@@ -645,7 +645,7 @@
     "field": "FORGE_QUALITIES",
     "mode": "values",
     "count": 7,
-    "sha256": "2af96427df1d45ff6af8a4de61d4c83b3bfaa47cbd464c4c95d1126179e2696d"
+    "sha256": "bc066ae659d4c90835adac55b12b53e0a024ba8adbc9fa0a5c8b907529015715"
   },
   {
     "id": "d8-forge-FORGE_MILESTONES",
@@ -724,8 +724,8 @@
     "source": "src/game/run-items/data/chest-items.data.json",
     "field": "items",
     "mode": "values",
-    "count": 51,
-    "sha256": "04ab3b2924a59ba050bdefcaa7e6db276f4bcd9ccfdf80db12ecb617c376dd85"
+    "count": 38,
+    "sha256": "9114bb951b921d5a73786f09885d4f8f885d7df16eff013891f73b0dd2edf14c"
   },
   {
     "id": "pet.trainingSettings",

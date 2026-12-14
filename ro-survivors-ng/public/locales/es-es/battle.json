@@ -1,4 +1,12 @@
 {
+  "emptyHand": "Sin cartas disponibles. Selección omitida.",
+  "elixir": {
+    "luck": "Suerte",
+    "greed": "Avaricia",
+    "exalted": "Exaltación",
+    "exploration": "Exploración"
+  },
+  "splitOnHit": "Al impactar genera dos proyectiles que no se dividen.",
   "skillLevel": {
     "label": "Nivel efectivo",
     "summary": "Partida {run} + Equipo {gear} = {effective}",

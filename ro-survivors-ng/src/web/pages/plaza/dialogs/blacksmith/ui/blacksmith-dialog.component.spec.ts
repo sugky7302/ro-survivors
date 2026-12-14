@@ -396,12 +396,13 @@ describe('鐵匠工作頁籤', () => {
     };
     const visibleUids = () => [...root.querySelectorAll<HTMLElement>('.cand')].map((gear) => gear.dataset['uid']);
 
+    expect(tabs).toHaveLength(3);
     expect(tabs[0]?.getAttribute('aria-selected')).toBe('true');
     expect(visibleUids()).toHaveLength(4);
     expect(root.querySelector('[data-craft-rune]')).toBeNull();
     click('[data-uid="work-shield"]');
 
-    tabs[2]!.click();
+    tabs[1]!.click();
     fixture.detectChanges();
     expect(visibleUids()).toEqual(['work-shield']);
     expect(root.querySelector('.cand.sel')?.getAttribute('data-uid')).toBe('work-shield');
@@ -410,17 +411,20 @@ describe('鐵匠工作頁籤', () => {
     expect(root.querySelector('[data-refine]')).toBeNull();
     expect(root.querySelector('[data-open-socket]')).toBeNull();
 
-    tabs[2]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+    tabs[1]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
     fixture.detectChanges();
-    expect(tabs[1]?.getAttribute('aria-selected')).toBe('true');
+    expect(tabs[2]?.getAttribute('aria-selected')).toBe('true');
     expect(fixture.componentInstance.filterTabs().map(({ count }) => count)).toEqual([1, 0, 1]);
     expect(root.querySelector('.cand.sel')?.getAttribute('data-uid')).toBe('work-shield');
     expect(root.querySelector<HTMLButtonElement>('[data-open-socket]')?.disabled).toBe(true);
+    expect(root.querySelector('[data-open-socket="jewel"]')).toBeNull();
     expect(root.querySelectorAll('[data-forge-sockets] th[scope="col"]')).toHaveLength(5);
     expect(root.querySelector('[data-forge-sockets] .socket-action .ro-shortage')?.textContent).toBeTruthy();
     expect(root.querySelector('[data-reroll-affix]')).toBeNull();
 
-    tabs[3]!.click();
+    tabs[2]!.click();
+    fixture.detectChanges();
+    root.querySelector<HTMLButtonElement>('[data-operation="runes"]')!.click();
     fixture.detectChanges();
     expect(visibleUids()).toEqual([]);
     expect(root.querySelector('.inv-filters')).toBeNull();
@@ -495,7 +499,7 @@ it('透過底部主按鈕提交重擲與合成符文，選擇詞綴時不扣款'
   root.querySelector<HTMLButtonElement>('.cand')!.click();
   fixture.detectChanges();
   const tabs = root.querySelectorAll<HTMLButtonElement>('[role="tab"]');
-  tabs[2]!.click();
+  tabs[1]!.click();
   fixture.detectChanges();
   root.querySelector<HTMLButtonElement>('[data-reroll-affix]')!.click();
   fixture.detectChanges();
@@ -506,7 +510,9 @@ it('透過底部主按鈕提交重擲與合成符文，選擇詞綴時不扣款'
   expect(component.stash().kafra).toBe(62);
   expect(readForgeState(component.stash().inventory[0]!)?.reroll).toBeDefined();
 
-  tabs[3]!.click();
+  tabs[2]!.click();
+    fixture.detectChanges();
+    root.querySelector<HTMLButtonElement>('[data-operation="runes"]')!.click();
   fixture.detectChanges();
   const craft = root.querySelector<HTMLButtonElement>('[data-craft-rune]')!;
   expect(craft.disabled).toBe(false);
@@ -525,4 +531,98 @@ it('透過底部主按鈕提交重擲與合成符文，選擇詞綴時不扣款'
   expect(component.stash()).toMatchObject({ kafra: 24, runeFragments: 0, runes: { lunaticFur: 1 } });
   fixture.destroy();
   storage.remove('ro-survivors:blacksmith-tab');
+});
+
+it('滿精煉武器仍可選擇升階分支，重複送出只扣一次', async () => {
+  const { fixture, stash } = await setup();
+  const weapon: GearInstance = { ...stash.inventory[0]!, refine: 7, cards: [4001], baseProgress: { tier: 1, fp: 2 } };
+  fixture.componentRef.setInput('stash', { ...stash, baseStones: { 2: 1 }, inventory: [weapon] });
+  fixture.detectChanges();
+  const root: HTMLElement = fixture.nativeElement;
+  root.querySelector<HTMLButtonElement>('.cand[data-uid="w1"]')!.click();
+  fixture.detectChanges();
+  const changes: AccountStash[] = [];
+  fixture.componentInstance.stashChanged.subscribe(event => changes.push(event.stash));
+  const button = root.querySelector<HTMLButtonElement>('[data-promote="speed"]')!;
+  expect(button.textContent).toContain('Velocidad');
+  button.click();
+  button.click();
+  expect(changes).toHaveLength(1);
+  expect(changes[0]).toMatchObject({ baseStones: { 2: 0 }, inventory: [{
+    refine: 7, cards: [4001], baseProgress: { tier: 2, fp: 6, branch: 'speed' },
+  }] });
+});
+
+it('顯示碎片不足並一次提交 FP 與對應碎片', async () => {
+  const { fixture, stash } = await setup();
+  const weapon: GearInstance = { ...stash.inventory[0]!, cards: [4001], baseProgress: { tier: 1, fp: 1 } };
+  fixture.componentRef.setInput('stash', { ...stash, affixShards: { str: 1 }, inventory: [weapon] });
+  fixture.componentInstance.selectTab('forge');
+  fixture.detectChanges();
+  const root: HTMLElement = fixture.nativeElement;
+  root.querySelector<HTMLButtonElement>('.cand[data-uid="w1"]')!.click();
+  fixture.detectChanges();
+  expect(root.querySelector<HTMLButtonElement>('[data-shard="int"]')!.disabled).toBe(true);
+  const changes: AccountStash[] = [];
+  fixture.componentInstance.stashChanged.subscribe(event => changes.push(event.stash));
+  root.querySelector<HTMLButtonElement>('[data-shard="str"]')!.click();
+  expect(changes[0]).toMatchObject({ affixShards: {}, inventory: [{
+    baseProgress: { tier: 1, fp: 0 }, affixes: [{ stat: 'str', tier: 1 }],
+  }] });
+});
+
+it('新基底在鐵匠可選天賦符文，舊數值符文不列入', async () => {
+  const { fixture, stash } = await setup();
+  const weapon: GearInstance = { ...stash.inventory[0]!, cards: [null], runes: [null],
+    baseProgress: { tier: 2, branch: 'speed', fp: 4 } };
+  fixture.componentRef.setInput('stash', { ...stash,
+    runes: { poringGel: 1, obsidian_disaster: 1 }, inventory: [weapon] });
+  fixture.componentInstance.selectTab('sockets');
+  fixture.detectChanges();
+  const root: HTMLElement = fixture.nativeElement;
+  root.querySelector<HTMLButtonElement>('.cand[data-uid="w1"]')!.click();
+  fixture.detectChanges();
+  root.querySelector<HTMLButtonElement>('[data-forge-hole="rune-0"]')!.click();
+  fixture.detectChanges();
+  const changes: AccountStash[] = [];
+  fixture.componentInstance.socketChanged.subscribe(event => changes.push(event.stash));
+  expect(root.querySelector('[data-socket-item="poringGel"]')).toBeNull();
+  root.querySelector<HTMLButtonElement>('[data-socket-item="obsidian_disaster"]')!.click();
+  expect(changes[0]).toMatchObject({ runes: { poringGel: 1 }, inventory: [{ runes: ['obsidian_disaster'] }] });
+});
+
+it('先預覽 MVP 萃取與覆蓋，確認才一次提交印記與 FP', async () => {
+  const { fixture, stash } = await setup();
+  const baseProgress = { tier: 3, fp: 4, branch: 'power' } as const;
+  const source: GearInstance = { uid: 'boss', itemId: 1104, cards: [4004, null], quality: 3,
+    baseProgress, mvpOrigin: 'exalted', affixes: [{ stat: 'str', tier: 6, value: 15 }, { stat: 'int', tier: 7, value: 21 }] };
+  const target: GearInstance = { ...stash.inventory[0]!, baseProgress, affixes: [{ stat: 'agi', tier: 1, value: 1 }] };
+  fixture.componentRef.setInput('stash', { ...stash, inventory: [source, target] });
+  fixture.componentInstance.selectTab('forge');
+  fixture.detectChanges();
+  const root: HTMLElement = fixture.nativeElement;
+  const changes: AccountStash[] = [];
+  fixture.componentInstance.stashChanged.subscribe(event => changes.push(event.stash));
+  root.querySelector<HTMLButtonElement>('.cand[data-uid="boss"]')!.click();
+  fixture.detectChanges();
+  expect(changes).toHaveLength(0);
+  expect(root.querySelectorAll('[data-extract-preview]')).toHaveLength(2);
+  expect(root.querySelectorAll('[data-extract]')).toHaveLength(1);
+  root.querySelector<HTMLButtonElement>('[data-extract]')!.click();
+  await Promise.resolve();
+  expect(changes[0].imprints?.map(mark => mark.id)).toEqual(['boss:0', 'boss:1']);
+  fixture.componentRef.setInput('stash', changes[0]);
+  fixture.detectChanges();
+  root.querySelector<HTMLButtonElement>('.cand[data-uid="w1"]')!.click();
+  fixture.detectChanges();
+  const select = root.querySelector<HTMLSelectElement>('[data-graft] select')!;
+  select.selectedIndex = 1;
+  select.dispatchEvent(new Event('change'));
+  fixture.detectChanges();
+  expect(changes).toHaveLength(1);
+  expect(root.querySelector('[data-graft]')?.textContent).toContain('3 FP');
+  root.querySelector<HTMLButtonElement>('[data-graft-confirm]')!.click();
+  expect(changes[1]).toMatchObject({ imprints: [{ id: 'boss:1' }], cards: { 4004: 1 }, inventory: [{
+    uid: 'w1', baseProgress: { fp: 1 }, affixes: [{ stat: 'str', tier: 6, value: 15, graft: 'boss:0' }],
+  }] });
 });

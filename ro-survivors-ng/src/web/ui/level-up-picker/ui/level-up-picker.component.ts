@@ -7,7 +7,7 @@ import {
 import { FORGE_QUALITIES, ForgeQuality } from '@game/equipment';
 import { getRarityByIndex } from '@web/shared/rarity';
 import { chestCardCopy, chestItemIcon, runItemTooltip } from '@web/ui/run-item';
-import { deityEffectTexts, SkillTooltipDirective } from '@web/ui/skill';
+import { SkillTooltipDirective } from '@web/ui/skill';
 import { getSkill } from '@game/skills';
 import { formatLocale, TranslatePipe, TranslateService, type TranslationArgs } from '@web/adapters/locale';
 import { RoQualityTooltipDirective, StatDeltaRowsComponent } from '@web/ui/controls';
@@ -105,7 +105,7 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
   protected readonly isChestPicker = computed(() => this.picker().source === 'chest');
   protected readonly showAutoChests = computed(() => this.isChestPicker() && this.picker().canAutoSelectChests === true);
 
-  protected readonly cards = computed(() => this.picker().choices.map((choice) =>
+  protected readonly cards = computed(() => this.picker().source === 'deity' ? [] : this.picker().choices.map((choice) =>
     this.isChestPicker() || choice.id.startsWith('run_item:') ? this.buildChestCard(choice) : this.buildCard(choice),
   ));
 
@@ -113,7 +113,6 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
     if (this.isLevelPicker()) return 'skill.picker.levelUp';
     switch (this.picker().source) {
       case 'chest': return 'skill.picker.treasureChest';
-      case 'deity': return 'skill.picker.chooseDeity';
       case 'shrine': return 'skill.picker.sanctuary';
       default: return 'skill.picker.chooseASkill';
     }
@@ -127,7 +126,6 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
         : this.cards().some((card) => card.isNewSkill);
       return hasFreeSlot ? 'skill.picker.chooseASkill' : 'skill.picker.upgradeASkill';
     }
-    if (view.deityRankInterval !== undefined) return 'battle.skillDeity.interval';
     if (view.source === 'chest') {
       return view.chestCost === undefined ? 'skill.picker.chooseAnItem' : 'skill.picker.chooseAPieceCostZeny';
     }
@@ -136,7 +134,6 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
 
   protected readonly subtitleArgs = computed(() => ({
     cost: this.picker().chestCost ?? 0,
-    levels: this.picker().deityRankInterval ?? 0,
   }));
 
   protected readonly gainArgs = computed(() => {
@@ -268,7 +265,6 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
   private buildCard(choice: PickerChoiceView) {
     const [kind, id] = choice.id.split(':');
     const skillId = choice.targetId ?? id;
-    const deity = kind === 'deity';
     const isNewSkill = this.isLevelPicker() &&
       (kind === 'new' || kind === 'passive' || choice.freshKey === 'skill.picker.newSkill');
     const skill = isNewSkill && skillId ? getSkill(skillId) : undefined;
@@ -281,24 +277,13 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
     const subtitle = [originalName, subtype].filter(Boolean).join(' · ');
     const descriptionKey = source?.descriptionKey ?? choice.descriptionKey;
     const effectRows = choice.effectRows ?? [];
-    const deityRank = Number(choice.descriptionArgs?.['n'] ?? 1);
     const lines = choice.lines?.length ? choice.lines
-      : deity
-        ? deityEffectTexts(skillId ?? '', deityRank, (key, args) => this.label(key, args), true)
-        : (isNewSkill || effectRows.length === 0) && descriptionKey && descriptionKey !== 'skill.picker.newSkill' && descriptionKey !== typeKey
+      : (isNewSkill || effectRows.length === 0) && descriptionKey && descriptionKey !== 'skill.picker.newSkill' && descriptionKey !== typeKey
           ? [this.label(descriptionKey, choice.descriptionArgs)] : [];
 
-    const rarity = this.cardRarity(deity ? ForgeQuality.Epic : choice.rarity);
+    const rarity = this.cardRarity(choice.rarity);
     const quality = rarity.index;
-    const tooltip = deity ? runItemTooltip({
-      slot: 'skill',
-      title,
-      quality,
-      icon: this.iconUrl(choice.icon),
-      lines,
-      effectRows,
-      stacks: deityRank,
-    }, (key, args) => this.label(key, args)) : this.picker().isTower ? {
+    const tooltip = this.picker().isTower ? {
       title, quality,
       body: {
         subtitle: subtitle || this.i18n.translate('hud.runTooltip.towerUpgrade'),

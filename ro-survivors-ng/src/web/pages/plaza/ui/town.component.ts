@@ -1,3 +1,5 @@
+import { bindTownMouse } from './town-mouse';
+import { refreshRuneTalents } from '@game/skills';
 import { ChatLog } from '@web/adapters/chat-log';
 import { ChatLogComponent } from '@web/ui/chat-log';
 import {
@@ -64,7 +66,6 @@ import { PlazaScene, directionFromMove } from '@web/adapters/plaza';
 import { PlazaHudComponent } from './plaza-hud.component';
 import { ArmoryDialogComponent } from './armory-dialog.component';
 import { BlacksmithDialogComponent } from '../dialogs/blacksmith';
-import { JewelerDialogComponent } from '../dialogs/jeweler';
 import { WIKI_TRANSLATION_DOMAINS, WikiDialogComponent } from '@web/ui/wiki';
 import { StageSelectDialogComponent, type StageLaunchEvent } from '../dialogs/stage-select';
 import { TowerkeeperComponent } from '../dialogs/towerkeeper';
@@ -80,7 +81,6 @@ import { warmAssets, stopWarmup } from '@web/adapters/pwa';
 
 const TownWindow = {
   Smith: 'smith',
-  Jeweler: 'jeweler',
   Wiki: 'wiki',
   Stages: 'stages',
   Tower: 'tower',
@@ -100,7 +100,7 @@ const TownWindow = {
 type TownWindow = (typeof TownWindow)[keyof typeof TownWindow];
 
 const NPC_WINDOWS = {
-  smith: TownWindow.Smith, jeweler: TownWindow.Jeweler, librarian: TownWindow.Wiki,
+  smith: TownWindow.Smith, librarian: TownWindow.Wiki,
   captain: TownWindow.Stages, tower: TownWindow.Tower, vendor: TownWindow.Shop, petkeeper: TownWindow.Petkeeper,
   stylist: TownWindow.Cosmetics, chronicle: TownWindow.Achievements, armory: TownWindow.Armory, kafra: TownWindow.Presets,
 } as const;
@@ -117,7 +117,6 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
     ChatLogComponent, PlazaHudComponent,
     ArmoryDialogComponent,
     BlacksmithDialogComponent,
-    JewelerDialogComponent,
     WikiDialogComponent,
     StageSelectDialogComponent,
     TowerkeeperComponent,
@@ -158,16 +157,13 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
       <dialog #dialog class="town-dialog" (cancel)="closeWindow($event)">
         @switch (activeWindow()) {
           @case ('smith') {
-            <ro-blacksmith-dialog [character]="character" [stash]="stash()" [otherCharacters]="otherCharacters()"
+            <ro-blacksmith-dialog [socketUid]="smithUid()" (socketChanged)="saveChange($event)"
+              [character]="character" [stash]="stash()" [otherCharacters]="otherCharacters()"
               (refined)="saveChange($event)" (stashChanged)="saveChange($event)" (closed)="closeWindow()" />
           }
           @case ('armory') {
             <ro-armory-dialog [character]="character" [stash]="stash()"
               (purchased)="onArmoryPurchased($event.stash)" (closed)="closeWindow()" />
-          }
-          @case ('jeweler') {
-            <ro-jeweler-dialog [stash]="stash()"
-              (stashChanged)="saveChange($event)" (closed)="closeWindow()" />
           }
           @case ('wiki') { <ro-wiki-dialog (closed)="closeWindow()" /> }
           @case ('stages') {
@@ -192,7 +188,8 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
             />
           }
           @case ('character') {
-            <ro-character-panel [character]="character" [stash]="stash()" [otherCharacters]="otherCharacters()"
+            <ro-character-panel (smithRequested)="openSmith($event)"
+              [character]="character" [stash]="stash()" [otherCharacters]="otherCharacters()"
               [cosmeticsCollection]="cosmetics()" [petCollection]="pets()"
               (stateChanged)="saveChange($event)" (closed)="closeWindow()" />
           }
@@ -328,7 +325,7 @@ export class TownComponent implements AfterViewInit, OnDestroy {
   private readonly roster = computed(() => preserveStageGearAccess(this.storage, this.storedRoster(), this.stash()));
   protected readonly activeCharacter = computed(() => {
     const character = this.roster().find(({ id }) => id === this.characterId);
-    return character ? normalizeCharacter(character) : undefined;
+    return character ? refreshRuneTalents(normalizeCharacter(character), this.stash().inventory) : undefined;
   });
   protected readonly otherCharacters = computed(() => this.roster()
     .filter(({ id }) => id !== this.characterId).map(normalizeCharacter));
@@ -382,6 +379,7 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     return id ? bestTowerRecordForCharacter(this.allTowerReplays(), id) : undefined;
   });
   protected readonly skipStoryId = signal<string | null>(null);
+  protected readonly smithUid = signal<string | null>(null);
   protected readonly activeWindow = signal<TownWindow | null>(null);
   protected readonly sceneVisible = signal(false);
   protected readonly suspended = signal<ReturnType<RunProgress['read']>>(null);
@@ -647,7 +645,15 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     this.openWindow('options');
   }
 
+  /** 從角色捷徑切入同一個鐵匠視窗。實際可操作的裝備由鐵匠依最新倉庫決定。 */
+  protected openSmith(uid: string): void {
+    this.smithUid.set(uid);
+    this.openWindow(TownWindow.Smith);
+  }
+
+  /** 清除當次捷徑，避免下次找鐵匠時覆蓋已保存的分頁。 */
   protected closeWindow(event?: Event): void {
+    this.smithUid.set(null);
     event?.preventDefault();
     this.dialogRef?.nativeElement.close();
     this.activeWindow.set(null);
@@ -679,7 +685,7 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     const inventory = (change.stash ?? this.stash()).inventory;
     const roster = this.roster();
     const updated = roster.map((entry) => {
-      const character = change.character?.id === entry.id ? change.character : entry;
+      const character = refreshRuneTalents(change.character?.id === entry.id ? change.character : entry, inventory);
       const choice = character.runeWordChoice;
       return choice?.uid && !activeRuneWord(character.equipped ?? {}, inventory, choice)
         ? { ...character, runeWordChoice: { uid: null } } : character;
@@ -932,36 +938,21 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     });
   }
 
-  /** 原作 `qT`：滑鼠左鍵點擊移動；按住時每 0.12s（`mN=.12`）重新取點，放開停止。 */
+  /** 按下時立即移動，長按後由場景步進控制取點頻率。 */
   private bindMouseClick(canvas: HTMLCanvasElement): void {
-    const rect = () => canvas.getBoundingClientRect();
-    const onPointerDown = (event: PointerEvent): void => {
-      if (event.pointerType !== 'mouse' || event.button !== 0) return;
-      if (this.isDialogOpen()) return;
-      const r = rect();
-      this.mouseX = event.clientX - r.left;
-      this.mouseY = event.clientY - r.top;
-      this.mouseHold = true;
-      this.mouseFollowAccum = 0;
-      this.pickToMove();
-    };
-    const onPointerMove = (event: PointerEvent): void => {
-      if (event.pointerType !== 'mouse') return;
-      const r = rect();
-      this.mouseX = event.clientX - r.left;
-      this.mouseY = event.clientY - r.top;
-    };
-    const onPointerUp = (event: PointerEvent): void => {
-      if (event.button === 0) this.mouseHold = false;
-    };
-    canvas.addEventListener('pointerdown', onPointerDown);
-    canvas.addEventListener('pointermove', onPointerMove);
-    window.addEventListener('pointerup', onPointerUp);
-    this.cameraCleanups.push(() => {
-      canvas.removeEventListener('pointerdown', onPointerDown);
-      canvas.removeEventListener('pointermove', onPointerMove);
-      window.removeEventListener('pointerup', onPointerUp);
-    });
+    this.cameraCleanups.push(bindTownMouse(canvas, {
+      blocked: () => this.isDialogOpen(),
+      point: (x, y) => {
+        this.mouseX = x;
+        this.mouseY = y;
+      },
+      press: () => {
+        this.mouseHold = true;
+        this.mouseFollowAccum = 0;
+        this.pickToMove();
+      },
+      release: () => { this.mouseHold = false; },
+    }));
   }
 
   /** 依目前滑鼠位置拾取地面點並 moveTo。 */

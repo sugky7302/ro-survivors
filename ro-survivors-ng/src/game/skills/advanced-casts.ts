@@ -25,8 +25,7 @@ export function castAdvancedSkill(
   const point = skill.self ? origin : ground?.area ?? { x: enemy!.x, y: enemy!.y };
   const radius = scaledSkillArea(skill.radius ?? 0, host, eff.areaFactor);
   const durationMs = (skill.duration ?? 0) * eff.durationFactor * 1000;
-  const growth = 1 + 0.16 * (slot.level - 1);
-  const damage = (skill.damage ?? 0) * eff.dmgFactor * growth;
+  const damage = (skill.damage ?? 0) * eff.dmgFactor;
   const element = skill.tags.at(-1) ?? 'neutral';
   const extra = skill.type === 'single' ? Math.max(0, eff.countBonus + eff.targetsBonus) : 0;
   const others = extra ? host.findNearestEnemies(1 + extra, range).filter(t => t.id !== enemy?.id).slice(0, extra) : [];

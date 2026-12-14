@@ -2,7 +2,7 @@ import { getActiveSkillSpec } from '@game/stages';
 import type { BattleState } from '@game';
 import { resolveManifestItemIconUrl, resolveManifestIconUrl } from '@web/adapters/assets';
 import { getStartSkill } from '@game/jobs';
-import { formatSkillTooltipStats, type SkillTooltipData, type SkillTooltipRow } from '@web/ui/skill';
+import { timingRows, formatSkillTooltipStats, type SkillTooltipData, type SkillTooltipRow } from '@web/ui/skill';
 import { getSkill, getSkillCountUnit, SkillType } from '@game/skills';
 import { formatLocale } from '@web/adapters/locale';
 import { formatSkillTooltipUpgrades } from '../progression/upgrade-text';
@@ -14,7 +14,10 @@ export function buildSkillTooltipDetails(context: BattleViewContext,
   slot: BattleState['player']['skills'][number], type?: SkillType,
 ): Pick<SkillTooltipData, 'rows' | 'upgrades'> {
   return {
-    rows: buildSkillTooltipRows(context, slot.id),
+    rows: [
+      ...buildSkillTooltipRows(context, slot.id),
+      ...(context.state ? timingRows(slot.id, slot.isBasic, context.state.player.stats) : []),
+    ],
     upgrades: formatSkillTooltipUpgrades(
       slot.history, slot.mods.dmg, type === SkillType.Orbit ? 'orbitSpeed' : 'projSpeed',
       getSkillCountUnit(slot.id), (key, args) => context.label(key, args),
@@ -61,7 +64,7 @@ function buildSkillTooltipRows(context: BattleViewContext, id: string): SkillToo
     const basic = id.startsWith('atk_');
     rows.push(...buildOverflowRows(context,
       info.overflow, locale, basic ? 'battle.overflow.basicCritical' : 'battle.overflow.criticalYield',
-      basic ? attackSpeedTotalText(context) : undefined,
+      basic && info.overflow.attack ? attackSpeedTotalText(context, info.cooldownMs, info.overflow.attack.damageMultiplier) : undefined,
     ));
   }
   return rows;

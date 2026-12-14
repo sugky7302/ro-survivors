@@ -263,7 +263,7 @@ describe('skill-executor 原作 200 技能完整性與執行', () => {
     { ext: { boltConduit: 2 }, fireRank: 3, coldRank: 5 },
     { ext: { boltConduit: 1, allColdBolt: 1 }, fireRank: 5, coldRank: 5 },
     { ext: { boltConduit: 7, allColdBolt: 1 }, fireRank: 5, coldRank: 5 },
-  ])('合併冷系或 Conduit 的共享階級與卡片加成 $ext', ({ ext, fireRank, coldRank }) => {
+  ])('冷系或 Conduit 只共享卡片加成 $ext', ({ ext, fireRank, coldRank }) => {
     const { host, derived } = createMockHost();
     const fire = createRuntimeSkillSlot('firebolt', false);
     const cold = createRuntimeSkillSlot('coldbolt', false);
@@ -279,8 +279,8 @@ describe('skill-executor 原作 200 技能完整性與執行', () => {
     const resolve = (slot: typeof fire) => sharedSkillUpgrades(slot, skills, scope);
     const fireUp = resolve(fire);
     const coldUp = resolve(cold);
-    expect(fireUp.rank).toBe(fireRank);
-    expect(coldUp.rank).toBe(coldRank);
+    expect(fireUp.rank).toBe(3);
+    expect(coldUp.rank).toBe(2);
     expect(fireUp.up.dmg).toBeCloseTo(fireRank === 5 ? 0.3 : 0.1);
     expect(coldUp.up.cd).toBeCloseTo(coldRank === 5 ? 0.03 : 0);
     expect(resolve(unrelated).rank).toBe(2);
@@ -292,7 +292,7 @@ describe('skill-executor 原作 200 技能完整性與執行', () => {
       dealDirectDamage: (hit) => damage.push(hit.rawDamage),
       scheduleAction: (_, action) => action(),
     })).toBe(true);
-    expect(damage).toHaveLength(fireRank);
+    expect(damage).toHaveLength(1);
     expect(damage[0]).toBeGreaterThan(0);
   });
 
@@ -556,6 +556,7 @@ it.each(['firebolt', 'coldbolt', 'lightning'])('%s 各目標依序落下且不�
     const baseTarget = host.findNearestEnemy(100)!;
     const targets = Array.from({ length: targetCount }, (_, i) => ({ ...baseTarget, id: i + 1 }));
     const slot = { ...createRuntimeSkillSlot(id, false), level: 3, casts };
+    slot.mods = { ...slot.mods, effect: 2 };
     const todo: { at: number; fn: () => void }[] = [];
     const impacts: { at: number; targetId: number; rawDamage: number }[] = [];
     const rng = vi.fn(host.rng);
@@ -706,19 +707,19 @@ describe('技能說明視窗的目前數值', () => {
 
     expectCast(base, 0, 1);
     applySkillUpgrade(slot, { aspect: 'count', rarity: 0, amount: 1 });
-    expectCast(base + 1, 1, 2);
+    expectCast(base + 1, 1, 1);
     applySkillUpgrade(slot, { aspect: 'cd', rarity: 0, amount: 0.06 });
-    expectCast(base + 1, 1, 3);
+    expectCast(base + 1, 1, 1);
     applySkillUpgrade(slot, { aspect: 'dmg', rarity: 0, amount: 0.1 });
-    expectCast(base + 1, 1, 4);
+    expectCast(base + 1, 1, 1);
     applySkillUpgrade(slot, { aspect: 'count', rarity: 0, amount: 1 });
-    expectCast(base + 2, 2, 5);
+    expectCast(base + 2, 2, 1);
   });
 
   it.each([
-    ['soul_strike', 5],
-    ['earth_spike', 3],
-    ['esma', 3],
+    ['soul_strike', 3],
+    ['earth_spike', 1],
+    ['esma', 1],
   ] as const)('%s 保留原有每目標發數', (id, shots) => {
     const { host } = createMockHost();
     const slot = createRuntimeSkillSlot(id, false);

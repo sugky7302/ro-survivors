@@ -16,22 +16,11 @@ export type SkillTooltipStat = { readonly labelKey: string } & (
     }
 );
 
-/** 原作 kt.fire 以局內 rank 計算連擊。一般技能規格固定取第 1 級。 */
-export function skillBurstCount(spec: ActiveSkillSpec, rank: number): number {
-  switch (spec.id) {
-    // 使用者要求三種箭術每升一級增加一發。施放與說明共用這個發數。
-    case 'firebolt':
-    case 'coldbolt':
-    case 'lightning':
-      return Math.max(1, rank);
-    case 'soul_strike':
-      return rank + 2;
-    case 'earth_spike':
-    case 'esma':
-      return rank;
-    default:
-      return spec.burst ?? 1;
-  }
+/**
+ * 施放與說明共用技能的基礎連擊數。升級與加級詞綴只調整倍率。
+ */
+export function skillBurstCount(spec: ActiveSkillSpec, extraHits = 0): number {
+  return (spec.burst ?? 1) + (spec.isBolt ? Math.max(0, Math.floor(extraHits)) : 0);
 }
 
 /** 原作對各種技能計數單位使用不同標籤。 */
@@ -56,7 +45,7 @@ const WORLD_UNITS_PER_METER = 60;
 
 /** 技能於戰鬥中套用後的數值修飾。靜態技能說明使用預設值。 */
 interface SkillTooltipModifiers {
-  readonly rank?: number;
+  readonly extraHits?: number;
   readonly count?: number;
   readonly countCapped?: boolean;
   readonly targets?: number;
@@ -100,9 +89,8 @@ export function skillTooltipStatsRows(spec: ActiveSkillSpec, mods: SkillTooltipM
     rows.push({ labelKey: COUNT_LABELS[unit], value: total, bonus: total - base, ...(mods.countCapped && { capped: true }) });
   }
   if (spec.type === SkillType.Multi && (spec.burst !== undefined || spec.isBolt)) {
-    const base = skillBurstCount(spec, 1);
-    const total = skillBurstCount(spec, Math.max(1, mods.rank ?? 1));
-    rows.push({ labelKey: 'skill.tooltip.hitsPerTarget', value: total, bonus: total - base });
+    const value = skillBurstCount(spec, mods.extraHits);
+    rows.push({ labelKey: 'skill.tooltip.hitsPerTarget', value, bonus: value - skillBurstCount(spec) });
   }
   const targets = mods.targets ?? 0;
   if (spec.type !== SkillType.Single && spec.type !== SkillType.Multi && targets > 0) {

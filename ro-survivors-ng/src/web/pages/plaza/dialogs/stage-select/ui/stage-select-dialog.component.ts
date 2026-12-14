@@ -1,3 +1,4 @@
+import { FIELD_MVP_SEC } from '@game/stages';
 import { SpecialRegionComponent } from '../../special-dungeons';
 import { FestivalOfferingsComponent } from '../../festival';
 import type { AccountStash, CosmeticCollection } from '@game/inventory';
@@ -351,6 +352,13 @@ export class StageSelectDialogComponent {
   protected readonly bosses = computed(() => {
     const stage = this.encounter();
     if (!stage?.mvp) return [];
+    if (this.current().entry.stageId === 'prontera') {
+      return [
+        ...stage.minis.filter(boss => boss.id === 'toad' || boss.id === 'eclipse')
+          .map(boss => ({ ...boss, t: 300, mvp: false })),
+        { ...stage.mvp, t: FIELD_MVP_SEC, mvp: true },
+      ];
+    }
     return [
       ...stage.minis.map((boss) => ({ ...boss, mvp: false })),
       { ...stage.mvp, t: stage.mvp.t ?? stage.runLength, mvp: true },

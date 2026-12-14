@@ -1,5 +1,9 @@
 {
   "chronicle": {
+    "banishUnlock": "Rank 1 costs {cost} points and unlocks pre-run banishment on the character page.",
+    "banishUnlocked": "Pre-run banishment unlocked. Further ranks only add uses during runs.",
+    "confirmUnlock": "Unlock · {cost}",
+    "cancelUnlock": "Cancel",
     "chroniclerOfDeeds": "Chronicler of Deeds",
     "deedPoints": "Deed points",
     "level": "Level",

@@ -47,42 +47,33 @@ describe('新制鑲嵌', () => {
     expect(insertForgeSocket(set, set.inventory[0]!, cardHole, card.id, character)).toBeUndefined();
   });
 
-  it('一次扣費並將三種拆卸物退回各自的庫存', () => {
+  it('一次扣費並將卡片與符文退回各自的庫存', () => {
     const cardSet = insertForgeSocket(stock, gear, cardHole, card.id, character)!;
-    const jewelSet = insertForgeSocket(cardSet, cardSet.inventory[0]!, jewelHole, ruby, character)!;
-    const installed = jewelSet.inventory[0]!;
+    expect(insertForgeSocket(cardSet, cardSet.inventory[0]!, jewelHole, ruby, character)).toBeUndefined();
+    const installed = cardSet.inventory[0]!;
     const selection = [
-      { ...cardHole, value: card.id }, { ...jewelHole, value: ruby },
+      { ...cardHole, value: card.id },
       { kind: ForgeSocketKind.Rune, index: 0, value: 'poringGel' },
     ];
-    expect(removeForgeSockets({ ...jewelSet, kafra: 74 }, installed, selection, character.id)).toBeUndefined();
-    expect(removeForgeSockets(jewelSet, installed, [...selection, selection[0]!], character.id)).toBeUndefined();
-    const removed = removeForgeSockets(jewelSet, installed, selection, character.id)!;
-    expect(removed).toMatchObject({ kafra: 13, cards: { [card.id]: 1 }, jewels: { [ruby]: 1 }, runes: { poringGel: 1 } });
+    expect(removeForgeSockets({ ...cardSet, kafra: 49 }, installed, selection, character.id)).toBeUndefined();
+    expect(removeForgeSockets(cardSet, installed, [...selection, selection[0]!], character.id)).toBeUndefined();
+    const removed = removeForgeSockets(cardSet, installed, selection, character.id)!;
+    expect(removed).toMatchObject({ kafra: 38, cards: { [card.id]: 1 }, jewels: { [ruby]: 1 }, runes: { poringGel: 1 } });
     expect(removed.inventory[0]).toMatchObject({ cards: [null], jewels: [null], runes: [null, null] });
-    expect(installed).toMatchObject({ cards: [card.id], jewels: [ruby], runes: ['poringGel', null] });
+    expect(installed).toMatchObject({ cards: [card.id], jewels: [null], runes: ['poringGel', null] });
   });
 });
 
-it('僅允許 Tier 3+ 已鑑定裝備開孔並支援覆蓋銷毀舊寶石', () => {
+it('舊裝備也無法開寶石孔或消耗庫存', () => {
   expect(isJewelSocketableGear({ uid: 't2', itemId: 1104, tier: 2, quality: 4, cards: [] })).toBe(false);
-  expect(isJewelSocketableGear({ uid: 't3', itemId: 1104, tier: 3, quality: 3, cards: [] })).toBe(true);
+  expect(isJewelSocketableGear({ uid: 't3', itemId: 1104, tier: 3, quality: 3, cards: [] })).toBe(false);
 
   const stash = normalizeAccountStash({
     inventory: [{ uid: 't3', itemId: 1104, tier: 3, quality: 5, cards: [] }],
     jewels: { 'g.str.2': 1, 'r.bash.3': 1 },
   });
 
-  // 鑲入第一顆至孔 0
-  const s1 = socketOrRemoveJewelOnGear(stash, 't3', 0, 'g.str.2');
-  expect(s1.ok).toBe(true);
-  expect(s1.stash.jewels?.['g.str.2']).toBeUndefined();
-  expect(s1.stash.inventory[0]?.jewels).toEqual(['g.str.2', null]);
-
-  // 覆蓋孔 0，原 g.str.2 直接銷毀不退回庫存
-  const s2 = socketOrRemoveJewelOnGear(s1.stash, 't3', 0, 'r.bash.3');
-  expect(s2.ok).toBe(true);
-  expect(s2.destroyedOldKey).toBe('g.str.2');
-  expect(s2.stash.jewels?.['g.str.2']).toBeUndefined();
-  expect(s2.stash.inventory[0]?.jewels).toEqual(['r.bash.3', null]);
+  const result = socketOrRemoveJewelOnGear(stash, 't3', 0, 'g.str.2');
+  expect(result.ok).toBe(false);
+  expect(result.stash).toBe(stash);
 });

@@ -99,9 +99,9 @@ export function normalizeItemTier(tier: unknown): ItemTier | undefined {
 export function getCardSlotCount(
   itemId: number,
   quality: number = 0,
-  instance?: Pick<GearInstance, 'cards' | 'forge' | 'qualityUpgrade'>,
+  instance?: Pick<GearInstance, 'cards' | 'forge' | 'qualityUpgrade' | 'baseProgress'>,
 ): number {
-  if (instance?.forge !== undefined) return instance.cards.length;
+  if (instance?.baseProgress || instance?.forge !== undefined) return instance.cards.length;
   const def = EQUIPMENT_CATALOG[itemId];
   if (!def) return 0;
   if (def.starter) return def.cardSlots;

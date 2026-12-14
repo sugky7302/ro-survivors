@@ -62,7 +62,7 @@ describe('戰利品與傷害結算', () => {
       MOCK_MANIFEST,
       tr,
     );
-    expect(items.map((l) => l.quality)).toEqual([2, 2, 0, 3]);
+    expect(items.map((l) => l.quality)).toEqual([2, 0, 3]);
     expect(items[0]).toMatchObject({ title: '+3 Falchion', quality: 2 });
     const tooltip = items[0]?.gearTooltip?.body;
     expect(tooltip?.gearItemId).toBe(1104);
@@ -73,11 +73,9 @@ describe('戰利品與傷害結算', () => {
       { label: 'Ranura de carta vacía', shape: 'card', filled: false },
     ]);
     expect(tooltip?.detailFooter?.badge).toBeTruthy();
-    expect(items[1]?.icon).toBe('assets/icons/jewel_g.png');
-    expect(items[1]?.details?.[0]).toMatch(/\+\d.*STR/);
-    expect(items[2]).toMatchObject({ icon: 'assets/items/22682.png', title: '[festival.fragment.standard]', quality: 0 });
-    expect(items[3]).toMatchObject({ icon: 'assets/items/9001.png', title: 'Poring Egg', quality: 3 });
-    expect(items[3]?.details?.[0]).toContain('battle.ui.itHatchesWhenTheRunEndsTakeItAlongFromTheCharacterSPets');
+    expect(items[1]).toMatchObject({ icon: 'assets/items/22682.png', title: '[festival.fragment.standard]', quality: 0 });
+    expect(items[2]).toMatchObject({ icon: 'assets/items/9001.png', title: 'Poring Egg', quality: 3 });
+    expect(items[2]?.details?.[0]).toContain('battle.ui.itHatchesWhenTheRunEndsTakeItAlongFromTheCharacterSPets');
     expect(cards[0]).toMatchObject({ icon: 'assets/cards/4001.png', title: 'Poring Card', quality: 3 });
     expect(cards[0]?.subtitle).toContain('battle.ui.slotsInto');
     expect(cards[0]?.details?.length).toBeGreaterThan(0);

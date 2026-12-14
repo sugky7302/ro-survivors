@@ -11,8 +11,6 @@ import {
 import { getCardSlotCount } from '../equipment/equipment.rules';
 import { isGearInstance, type AccountStash, type GearInstance } from '../inventory/account-stash';
 import { zenyToKafra } from '../inventory/zeny-to-kafra';
-import { JewelColor } from '../jewels/jewel.constants';
-import { parseJewelKey } from '../jewels/jewel.rules';
 import {
   bestClearedTowerFloor, createTowerProgress, readTowerProgress, recordTowerRunProgress,
 } from '../modes/endless-tower/progress.rules';
@@ -23,6 +21,7 @@ import { grantMs008Prize } from './ms008-prize';
 import { PROMOTION_TRIAL_MATERIAL } from './promotion-trial.catalog';
 import { promotionTrialGear } from './promotion-trial.rules';
 import type { RunRewards } from './run-rewards';
+import { grantField } from '../loot/field-rewards';
 import { grantRuneVictory } from './rune-rewards';
 import { FESTIVAL_FRAGMENT_IDS } from '../inventory/inventory-options.catalog';
 import { RunMode } from '../saves/run-session/checkpoint';
@@ -112,7 +111,9 @@ export function planRunSettlement(input: RunSettlementInput): RunSettlement | un
     ...(nextTower ? { endless: nextTower } : {}),
     ...(trial ? { promotionTrialClaimed: true as const } : {}),
   };
-  const rewarded = regularStage && rewards.settleId && rewards.win && !rewards.skipped
+  const rewarded = regularStage && rewards.fieldRewards && !story && !rewards.skipped && !rewards.endless
+    ? grantField(stash, rewards.fieldRewards, rewards.settleId)
+    : regularStage && rewards.settleId && rewards.win && !rewards.skipped
     ? grantRuneVictory(stash, rewards.settleId, regularStage.id, regularStage.tier,
         stageFinalBoss !== undefined && Boolean(rewards.mvps?.includes(stageFinalBoss))) : stash;
   const weeklyRewarded = regularStage?.tier === 3 && rewards.win && !rewards.skipped && !story &&
@@ -131,12 +132,6 @@ export function planRunSettlement(input: RunSettlementInput): RunSettlement | un
   for (const id of rewards.cards) {
     if (Number.isSafeInteger(id) && id >= 0) cards[id] = (cards[id] ?? 0) + 1;
   }
-  const jewels = { ...stash.jewels };
-  for (const key of rewards.jewels ?? []) {
-    if (typeof key === 'string' && parseJewelKey(key)?.color === JewelColor.Emerald) {
-      jewels[key] = (jewels[key] ?? 0) + 1;
-    }
-  }
   const materials = { ...ms008Stash.materials };
   if (trial === 'material') {
     const { itemId } = PROMOTION_TRIAL_MATERIAL;
@@ -153,7 +148,7 @@ export function planRunSettlement(input: RunSettlementInput): RunSettlement | un
   const changes: RunSettlement = {
     roster: roster.map((entry) => entry.id === characterId ? reconciled.character : entry),
     stash: {
-      ...ms008Stash, inventory: [...reconciled.stash.inventory, ...gear], cards, jewels, materials, kafra,
+      ...ms008Stash, inventory: [...reconciled.stash.inventory, ...gear], cards, materials, kafra,
       unlocks: [...new Set(story === 'sunken_story' ? [...ms008Stash.unlocks, 'gunslinger'] : ms008Stash.unlocks)],
     },
     convertedKafra: kafra - baseKafra,

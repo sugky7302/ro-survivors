@@ -35,11 +35,6 @@ export function settleRunLoot(
   const cards: Record<number, number> = { ...stash.cards };
   for (const cardId of input.lootCards) cards[cardId] = (cards[cardId] ?? 0) + 1;
 
-  // 原作 `io`：寶石（僅 gem 色）→ jewels；節慶碎片按存檔的色號 → materials。
-  const jewels: Record<string, number> = { ...(stash.jewels ?? {}) };
-  for (const key of input.lootJewels) {
-    if (options.isGemJewel(key)) jewels[key] = (jewels[key] ?? 0) + 1;
-  }
   const materials: Record<number, number> = { ...stash.materials };
   for (const ball of input.runBalls) {
     const itemId = FESTIVAL_FRAGMENT_IDS[ball];
@@ -50,7 +45,6 @@ export function settleRunLoot(
     ...stash,
     inventory,
     cards,
-    ...(Object.keys(jewels).length ? { jewels } : {}),
     materials,
   };
 

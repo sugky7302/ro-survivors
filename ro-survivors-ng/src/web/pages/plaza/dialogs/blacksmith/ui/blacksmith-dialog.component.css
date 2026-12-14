@@ -1,0 +1,90 @@
+.inv-filters { display: flex; gap: 4px; flex-wrap: wrap; }
+.inv-chip, .smith-action {
+  flex: 1 0 auto;
+  border: 1px solid var(--ro-line);
+  border-radius: 99px;
+  background: var(--ro-panel-2);
+  padding: 6px 8px;
+  color: var(--ro-text);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.inv-chip.active, .smith-action.active { background: var(--ro-title); color: #fff; border-color: var(--ro-blue-2); }
+.inv-chip:disabled, .smith-action:disabled { opacity: .5; cursor: default; }
+.inv-chip small, .smith-action small { font-size: inherit; }
+.smith-tabs { display: block; min-width: 0; }
+.smith-actions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.smith-panel { padding-top: 12px; min-width: 0; }
+.work-pair { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 20px; }
+.work-box p { margin: 5px 0 0; }
+.ore-card { display: flex; align-items: center; gap: 12px; }
+.ore-card img { width: 32px; height: 32px; object-fit: contain; image-rendering: pixelated; }
+.cost-row, .refine-meta, .success-rate { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.cost-row, .refine-meta { margin: 16px 0; }
+.success-rate { border-radius: 7px; padding: 7px 10px; background: light-dark(#e6f3e8, var(--ro-positive-panel)); color: light-dark(#21733e, var(--success)); font-weight: 800; }
+.success-rate b { font-size: 23px; }
+.success-rate.risky { background: light-dark(#fdf0ed, var(--ro-warm-panel)); color: light-dark(#98362a, var(--danger)); }
+.ref-gain { display: grid; grid-template-columns: 1fr auto auto auto; gap: 8px; margin-top: 14px; }
+.ref-gain b { color: var(--ro-blue-3); }
+.affix-preview { grid-column: 1 / -1; }
+.work-disclosure { margin-top: 14px; }
+.ref-ladder { display: grid; grid-template-columns: repeat(auto-fit, minmax(35px, 1fr)); gap: 3px; margin-top: 8px; }
+.ref-ladder span { border: 1px solid var(--ro-line); border-radius: 5px; padding: 3px; text-align: center; }
+.ref-ladder b { display: block; }
+.ref-ladder .done { background: light-dark(#e2f3e6, var(--ro-positive-panel)); }
+.ref-ladder .next { border-color: var(--ro-blue-2); }
+.upgrade-panel { display: grid; gap: .75rem; }
+.upgrade-candidate-meta { white-space: normal; overflow-wrap: anywhere; }
+.ref-ladder .risk { color: light-dark(#a33325, var(--danger)); }
+
+.socket-scroll { overflow-x: auto; border: 1px solid var(--ro-line); border-radius: 9px; }
+table { width: 100%; min-width: 480px; border-collapse: separate; border-spacing: 0; background: light-dark(#fdfdff, var(--ro-surface)); }
+th, td { padding: 12px; text-align: start; }
+thead { color: var(--ro-muted); background: var(--ro-panel-2); }
+tbody th { position: sticky; inset-inline-start: 0; background: light-dark(#fdfdff, var(--ro-surface)); }
+tbody :is(th, td) { border-top: 1px solid var(--ro-line); }
+td small { display: block; margin-top: 2px; color: var(--ro-muted); }
+.socket-action { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.socket-action .ro-btn { margin: 0; white-space: nowrap; }
+.socket-full { color: light-dark(#21733e, var(--success)); white-space: nowrap; }
+
+.forge-workshop { display: grid; gap: 6px; }
+.forge-workshop-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(2, 92px);
+  gap: 7px;
+  align-items: start;
+  padding: 6px 9px;
+  border: 1px solid var(--ro-line);
+  border-radius: 7px;
+}
+.forge-workshop-row strong { align-self: center; min-width: 0; overflow-wrap: anywhere; }
+.forge-action { display: grid; gap: 3px; text-align: center; }
+.forge-action .ro-btn { margin: 0; padding-inline: 3px; white-space: nowrap; }
+.forge-action small { white-space: nowrap; }
+.forge-workshop-row button[aria-pressed="true"] { outline: 2px solid var(--ro-blue-2); }
+.forge-options { min-inline-size: 0; margin: 0; padding: 8px; border: 1px solid var(--ro-line); border-radius: 8px; }
+.forge-options p { margin: 0 0 6px; }
+.forge-choices { display: grid; gap: 6px; }
+.tiered-forge-choices label { display: flex; align-items: start; gap: .5rem; cursor: pointer; }
+.tiered-forge-choices input { accent-color: var(--ro-blue-3); }
+.forge-choices .card { display: flex; align-items: center; gap: 6px; padding: 6px; cursor: pointer; }
+.forge-choices .card:has(> :checked) { background: light-dark(#eaf0fb, var(--ro-panel-2)); }
+.rune-list { max-block-size: min(412px, 55dvh); overflow-y: auto; padding: 2px; }
+.rune-card-copy { display: grid; gap: 3px; grid-column: span 2; min-width: 0; overflow-wrap: anywhere; }
+.rune-card-copy small { color: var(--ro-muted); }
+.rune-preview { max-width: 440px; }
+.rune-preview h3 { color: var(--ro-blue-3); }
+
+@media (max-width: 950px) {
+  .work-pair.forge-pair { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 720px) {
+  .work-pair { grid-template-columns: 1fr; gap: 12px; }
+  .smith-panel { padding-top: 12px; }
+  .rune-list { max-block-size: none; overflow-y: hidden; }
+  .forge-workshop-row { grid-template-columns: minmax(0, 1fr) repeat(2, 88px); }
+}

@@ -1,3 +1,5 @@
+import { rollExpeditionQuality } from './expedition-quality';
+import { bagDestination, EXPEDITION_ITEMS, itemIncrement } from '../run-items/expedition-items';
 /**
  * 升級與寶箱三選一選卡系統（支援 Reroll / Banish / Focus / Bank）。
  * 對齊 bundle：`Co.rollChoices`、`Co.upgradeChoices`、`Co.freshChoices`、`Co.rollChest`、`Co.takeChoice`。
@@ -23,6 +25,7 @@ export {
 
 /** 產生寶箱候選所需的局內狀態。 */
 export interface ChestPickerRollContext {
+  readonly freeSlots?: boolean;
   readonly discovery: number;
   readonly easyMode: boolean;
   readonly banishedIds: ReadonlySet<string>;
@@ -44,11 +47,30 @@ const CHEST_ROLL_SLOTS: readonly Exclude<BattleRunItemSlotId, 'skill'>[] = [
   'elixir',
   'blessing',
   'dish',
-  'deity',
 ];
+
+/** 先選合法分類，再抽未出現的道具。滿格仍可強化同物。 */
+function rollBag(ctx: ChestPickerRollContext, category?: string): BattlePickerChoice[] {
+  const slots = ctx.occupiedSlots ?? new Map();
+  const pool = EXPEDITION_ITEMS.filter(item => (!category || item.slot === category) &&
+    !ctx.banishedIds.has(item.id) && bagDestination(slots, item.id));
+  const cards: BattlePickerChoice[] = [];
+  while (pool.length && cards.length < (category ? 1 : 3)) {
+    const groups = [...new Set(pool.map(item => item.slot))];
+    const group = groups[Math.floor(ctx.rng() * groups.length)];
+    const items = pool.filter(item => item.slot === group);
+    const weights = items.map(item => ctx.focusedIds.has(item.id) ? FOCUS_WEIGHT_MULTIPLIER : 1);
+    let roll = ctx.rng() * weights.reduce<number>((sum, weight) => sum + weight, 0);
+    const chosen = items.find((_, index) => (roll -= weights[index]) < 0) ?? items[0];
+    pool.splice(pool.indexOf(chosen), 1);
+    cards.push(createChestChoice(ctx, chosen.slot, chosen));
+  }
+  return cards;
+}
 
 /** 產生 3 張寶箱局內道具卡牌（依 `soul_linker` `kp.roll` / `kp.rollSlot`：每格最多一件，已佔格僅骰該件精煉）。 */
 export function rollChestChoices(ctx: ChestPickerRollContext): BattlePickerChoice[] {
+  if (ctx.freeSlots) return rollBag(ctx);
   const remainingSlots: Exclude<BattleRunItemSlotId, 'skill'>[] = [...CHEST_ROLL_SLOTS];
   const specById = (id: string) =>
     RUN_ITEM_SPECS[id] ?? (ctx.expandedContent ? EXPANDED_RUN_ITEM_SPECS[id] : undefined);
@@ -110,20 +132,22 @@ function createChestChoice(
   slot: Exclude<BattleRunItemSlotId, 'skill'>,
   chosen: (typeof RUN_ITEM_SPECS)[string],
 ): BattlePickerChoice {
-  const rarity = rollQualityIndex(0, ctx.discovery, ctx.easyMode, ctx.rng);
+  const rarity = ctx.freeSlots ? rollExpeditionQuality(ctx.discovery, ctx.easyMode, ctx.rng)
+    : rollQualityIndex(0, ctx.discovery, ctx.easyMode, ctx.rng);
   const ratio = rarity / 4;
   const rawVal = chosen.range[0] + (chosen.range[1] - chosen.range[0]) * ratio;
   const scale = chosen.unit ? 1 : 100;
   const potionPoints = chosen.id === 'p_dmg' && ctx.damagePotionRules !== false
     ? DAMAGE_POTION_QUALITY_POINTS.at(rarity)
     : undefined;
-  const value = potionPoints === undefined
+  const value = ctx.freeSlots ? itemIncrement(chosen, rarity, ctx.rng) : potionPoints === undefined
     ? Math.max(1, Math.round(rawVal * scale + 1e-9)) / scale
     : potionPoints / 100;
 
   return {
     id: `run_item:${chosen.id}:${rarity}`,
     kind: 'run_item',
+    ...(ctx.freeSlots && { freeSlot: true as const }),
     targetId: chosen.id,
     rarity,
     titleKey: chosen.name,
@@ -150,6 +174,13 @@ export function rollChestSlotChoice(
   previousKey: string,
   attempts = CHEST_REROLL_ATTEMPTS,
 ): BattlePickerChoice | undefined {
+  if (ctx.freeSlots) {
+    for (let i = 0; i < attempts; i++) {
+      const card = rollBag(ctx, slot)[0];
+      if (!card || chestChoiceKey(card) !== previousKey) return card;
+    }
+    return undefined;
+  }
   const specById = (id: string) =>
     RUN_ITEM_SPECS[id] ?? (ctx.expandedContent ? EXPANDED_RUN_ITEM_SPECS[id] : undefined);
   const allSpecs = ctx.expandedContent
@@ -270,6 +301,7 @@ export function autoChestChoice(
 ): BattlePickerChoice | null {
   const nonReplacing = choices.filter((c) => {
     if (c.kind !== BattlePickerChoiceKind.RunItem) return false;
+    if (c.freeSlot) return !!bagDestination(new Map(Object.entries(runItemSlots)) as Map<BattleRunItemSlotId, { item: string }>, c.targetId);
     const spec = RUN_ITEM_SPECS[c.targetId] ?? EXPANDED_RUN_ITEM_SPECS[c.targetId];
     if (!spec) return false;
     const slot = runItemSlots[spec.slot];
@@ -287,6 +319,7 @@ export function hasAutoChestChoice(
 ): boolean {
   return choices.some((c) => {
     if (c.kind !== BattlePickerChoiceKind.RunItem) return false;
+    if (c.freeSlot) return !!bagDestination(new Map(Object.entries(runItemSlots)) as Map<BattleRunItemSlotId, { item: string }>, c.targetId);
     const spec = RUN_ITEM_SPECS[c.targetId] ?? EXPANDED_RUN_ITEM_SPECS[c.targetId];
     if (!spec) return false;
     const slot = runItemSlots[spec.slot];

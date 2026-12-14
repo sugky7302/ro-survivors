@@ -1,4 +1,29 @@
 {
+  "mvp": {
+    "extract": "Extract MVP imprint",
+    "loss": "Extraction consumes the item and grants one imprint per exalted affix. Cards and runes return to storage.",
+    "take": "Confirm extraction ({count})",
+    "blocked": "Check protection, equipment, affixes and FP.",
+    "graft": "Graft MVP imprint",
+    "mark": "Select imprint",
+    "cost": "Uses 1 new imprint and 3 FP. Remaining FP {fp}. Replaced imprints are lost.",
+    "replace": "Confirm replacement"
+  },
+  "fp": {
+    "cost": "{count} FP left · Each craft costs 1 FP and 1 matching shard",
+    "stock": "T{tier} · Shards {count}/1",
+    "add": "Add",
+    "upgrade": "Upgrade",
+    "reroll": "Reroll value",
+    "none": "No crafting options available."
+  },
+  "baseTier": {
+    "stone": "Promotion stone T{tier} · {count}/1",
+    "promote": "T{tier} · {branch}",
+    "power": "Power",
+    "speed": "Speed",
+    "defense": "Defense"
+  },
   "armory": {
     "collectionEquipment": "Collection gear",
     "collectionCards": "Collection cards",
@@ -23,6 +48,7 @@
     "shortDust": "Not enough gem dust"
   },
   "blacksmith": {
+    "services": {"refine": "Enhance", "forge": "Forge", "sockets": "Socket"},
     "upgrade": {
       "forgeDust": "Forge Dust",
       "balance": "Cost {cost} · Owned {owned}",
@@ -49,7 +75,7 @@
       "chooseEffect": "Choose a gear effect",
       "missingDust": "You need {count} more Forge Dust.",
       "dismantleReward": "Receive {count} Forge Dust.",
-      "dismantleBlocked": "Unequip and unprotect the gear first. Remove jewels and runes and finish any pending choices.",
+      "dismantleBlocked": "Unequip and unlock the item. Remove runes and finish pending choices or legacy gear conversion.",
       "dismantleConfirm": "Dismantle {name} for {count} Forge Dust? Slotted cards return to the album."
     },
     "layout": {
@@ -68,7 +94,7 @@
       "socketAction": "Status and action",
       "socketFull": "Fully opened",
       "socketLocked": "Unavailable",
-      "socketNote": "After opening a socket, visit the Jeweler to insert an item.",
+      "socketNote": "Open a socket here to insert a card or rune.",
       "forgePreview": "Forge preview",
       "lock": "Lock",
       "unlock": "Unlock",
@@ -93,7 +119,7 @@
         "empty": "No equipment has affixes you can choose, lock, or reroll."
       },
       "sockets": {
-        "description": "Open card, jewel, or rune sockets on equipment.",
+        "description": "Open a socket here to insert a card or rune.",
         "empty": "No equipment can have another socket opened."
       },
       "runes": {
@@ -134,16 +160,13 @@
     "armory": "Talk to the weapon dealer",
     "captain": "Talk to the captain",
     "chronicle": "Talk to the chronicler",
-    "festival": "Talk to the host",
-    "jeweler": "Talk to the jeweler",
     "kafra": "Talk to the Kafra",
     "librarian": "Talk to the librarian",
     "petkeeper": "Talk to the pet keeper",
     "smith": "Talk to the blacksmith",
     "stylist": "Talk to the stylist",
     "tower": "Talk to the guardian",
-    "vendor": "Talk to the merchant",
-    "special": "Talk to the special dungeon"
+    "vendor": "Talk to the merchant"
   },
   "inventory": {
     "filter": {
@@ -236,16 +259,13 @@
     "armory": "Weapon Dealer",
     "captain": "Expedition Captain",
     "chronicle": "Chronicler of Deeds",
-    "festival": "Festival Host",
-    "jeweler": "Jeweler",
     "kafra": "Preset Kafra",
     "librarian": "Librarian",
     "petkeeper": "Pet Keeper",
     "smith": "Hollgrehenn the Blacksmith",
     "stylist": "Stylist",
     "tower": "Tower Guardian",
-    "vendor": "Ore Merchant",
-    "special": "Special Dungeon"
+    "vendor": "Ore Merchant"
   },
   "shop": {
     "category": {

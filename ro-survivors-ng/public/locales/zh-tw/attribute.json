@@ -62,6 +62,8 @@
     "rangedAtk": "遠程 ATK",
     "regen": "回復",
     "speed": "速度",
+    "mdef": "魔法防禦",
+    "generalReduction": "一般減傷",
     "takenDamage": "受到傷害",
     "zeny": "金幣"
   },

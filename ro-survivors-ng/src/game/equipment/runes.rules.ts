@@ -33,6 +33,7 @@ export function isRuneId(value: unknown): value is RuneId {
 
 /** 依裝備現有資格與孔序查找仍可完成的配方。 */
 export function possibleRuneWords(gear: ForgeSocketGear, rules?: RuneWordRules): readonly RuneWord[] {
+  if (gear.baseProgress) return [];
   const quote = quoteForgeSocket(gear, ForgeSocketKind.Rune);
   const slots = gear.runes ?? [];
   const name = getEquipmentById(gear.itemId)?.slot;
@@ -78,6 +79,7 @@ export function collectRuneEffects(
 ) {
   const ids = new Set<RuneId>();
   for (const gear of equipped) {
+    if (gear.baseProgress) continue;
     const quote = quoteForgeSocket(gear, ForgeSocketKind.Rune);
     if (!quote?.limit) continue;
     for (const rune of (gear.runes ?? []).slice(0, quote.limit)) if (isRuneId(rune)) ids.add(rune);

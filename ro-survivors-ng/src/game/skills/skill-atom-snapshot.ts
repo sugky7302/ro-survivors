@@ -12,7 +12,7 @@ const target = z.strictObject({
 });
 const series = z.strictObject({ endsAtMs: n, echoesOnDeadTarget: z.literal(true).optional() });
 const hitContext = z.strictObject({
-  attackMultiplier: n.optional(), extraEcho: z.literal(true).optional(), suppressEquipmentProcs: z.literal(true).optional(),
+  attackMultiplier: n.optional(), doubleAttack: z.literal(true).optional(), extraEcho: z.literal(true).optional(), suppressEquipmentProcs: z.literal(true).optional(),
   artisanStrikeRadiusFactor: n.optional(),
 });
 const damage = z.strictObject({
@@ -25,7 +25,7 @@ const projectile = {
   returning: z.boolean().optional(),
 };
 const inFlightProjectile = z.strictObject({
-  ...projectile, id, pierceLeft: n, maxTtlMs: n, hitIds: z.array(id), shakeOnShieldEnd: z.boolean().optional(),
+  ...projectile, id, skyrendSplit: z.boolean().optional(), pierceLeft: n, maxTtlMs: n, hitIds: z.array(id), shakeOnShieldEnd: z.boolean().optional(),
   carry: z.strictObject({
     kind: z.enum(['drag', 'vortex']), multiplier: n, targets: z.array(z.strictObject({ id, ...position })),
   }).optional(),

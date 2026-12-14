@@ -73,7 +73,7 @@
 
       @case ('skills') {
         <section class="stg-sec">
-          <h4>{{ 'tower.keeper.skillsForTheTower' | translate }} <span class="tk-count">{{ slotCount() }}/{{ skillLimit }}</span></h4>
+          <h4>{{ 'tower.keeper.skillsForTheTower' | translate }} <span class="tk-count">{{ slotCount() }}/{{ skillLimit() }}</span></h4>
           <div class="tk-slots">
             @for (slot of skillSlots(); track $index) {
               @if (slot; as skill) {
@@ -94,7 +94,7 @@
             @for (skill of skillPool(); track skill.id) {
               @let fixed = fixedSkills().includes(skill.id);
               @let selected = fixed || chosenSkills().includes(skill.id);
-              <button type="button" class="tk-tile" [class.on]="selected" [disabled]="fixed || (!selected && slotCount() >= skillLimit)"
+              <button type="button" class="tk-tile" [class.on]="selected" [disabled]="fixed || (!selected && slotCount() >= skillLimit())"
                 [attr.aria-pressed]="selected" [attr.data-skill]="skill.id" [roSkillTooltip]="skill.id" (click)="toggleSkill(skill.id)">
                 <img [src]="iconUrl(skill.icon)" alt="" />
                 <span><b>{{ skillName(skill.id) | translate }}</b><small>{{ (fixed ? 'tower.keeper.fromATalent' : 'tower.keeper.on') | translate }}</small></span>

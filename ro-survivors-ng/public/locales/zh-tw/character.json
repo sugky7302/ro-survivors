@@ -1,4 +1,14 @@
 {
+  "buildChange": {
+    "title": "換裝差異",
+    "aspd": "ASPD",
+    "meteor": "命中隕石術（%，內冷 0.25 秒）",
+    "discovery": "尋寶加成（%）",
+    "gold": "金幣加成（%）",
+    "explorer": "探索套裝件數",
+    "shadow": "暗影天啟資格",
+    "dark": "轉暗後火傷詞綴失效"
+  },
   "cards": {
     "empty": "沒有卡片。每種怪物都會掉落自己的卡片。",
     "emptyFilter": "沒有這類物品。",
@@ -60,6 +70,12 @@
     "preview": "預覽",
     "missing": "缺少段落 {parts}。請補上後再預覽。",
     "invalidCode": "無法讀取存檔碼。請檢查版本和分段，或改用 JSON 匯入。",
+    "migrate": "轉換舊存檔",
+    "migrateConfirm": "備份並轉換",
+    "noMigration": "沒有需要轉換的舊資料。",
+    "migrationBlocked": "轉換已停止。請檢查未完成的鑄造、寶石對照及庫存，原檔未變動。",
+    "migrationPreview": "轉換 {gear} 件裝備、{loose} 顆散裝與 {socketed} 顆已鑲嵌寶石及 {dust} 粉塵。補 {stones} 枚 T3 升階石，退回 {cards} 張卡片、{runes} 枚符文與 {talents} 點天賦。重設 {presets} 組預設的天賦，保留 {snapshots} 份半途快照原檔。",
+    "migrationLoss": "相容匯出會省略預設、出征配置、基底進度、印記、符文、升階石及詞綴碎片。請另存完整備份。",
     "history": "存檔紀錄",
     "historyHint": "這個瀏覽器會保留最近 3 份內容不同的備份。清除網站資料會刪除紀錄。",
     "noHistory": "尚無紀錄。匯入或還原前會自動備份。",
@@ -208,6 +224,7 @@
     "youDoNotHaveEnoughKafra": "你的卡普拉點數不足。"
   },
   "stats": {
+    "previewPoint": "預覽下一點",
     "allocationHint": "+：提升 · 在 + 上按右鍵：提升 10 · −：降低",
     "cooldownSuffix": "冷卻",
     "cost": "費用",
@@ -220,7 +237,28 @@
     "scale": "比例",
     "stats": "素質"
   },
+  "expedition": {
+    "activeSlots": "主動技能格",
+    "basic": "普攻",
+    "points": "天賦 已用／剩餘",
+    "presets": "比較預設",
+    "core": "核心技能",
+    "none": "不指定",
+    "left": "剩餘候選",
+    "banned": "已放逐",
+    "reset": "重設放逐",
+    "lock": "前往廣場找事蹟記錄者解鎖放逐。核心技能會在首次升級出現。",
+    "full": "已達上限。放逐後至少保留六招。",
+    "hint": "點選技能切換放逐。核心技能會在首次升級出現。",
+    "changed": "部分核心或放逐技能已失效，請確認配置。",
+    "weight": "權重",
+    "gear": "裝備",
+    "rune": "符文資格",
+    "apply": "套用配置",
+    "missing": "缺少裝備"
+  },
   "tabs": {
+    "expedition": "出征配置",
     "cards": "卡片",
     "cosmetics": "外觀",
     "equipment": "裝備",

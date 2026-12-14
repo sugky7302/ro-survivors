@@ -14,3 +14,10 @@ describe('cooldownProgress', () => {
     expect(isCooldownReady({ cooldownMs: 150 })).toBe(false);
   });
 });
+
+it('實際冷卻最後 150 毫秒仍有遮罩，重試期和高速技能不畫遮罩', () => {
+  const attack = { cooldownMs: 125, maxCooldownMs: 250, isBasic: true, retrying: false };
+  expect(cooldownProgress(attack)).toBe(0.5);
+  expect(cooldownProgress({ ...attack, maxCooldownMs: 249 })).toBe(0);
+  expect(cooldownProgress({ ...attack, isBasic: false, retrying: true })).toBe(0);
+});

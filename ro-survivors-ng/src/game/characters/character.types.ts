@@ -67,6 +67,7 @@ export interface StandalonePromotion {
 
 /** 原作 v1 的角色存檔，亦接受遷移前以 `promotion` 標示二轉的記錄。 */
 export interface CharacterV1 {
+  readonly expedition?: import('../equipment/loadouts/expedition').ExpeditionSelection;
   readonly id: string;
   readonly name: string;
   readonly job: JobId | 'novice';

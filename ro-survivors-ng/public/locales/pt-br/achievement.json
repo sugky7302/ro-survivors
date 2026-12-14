@@ -1,5 +1,9 @@
 {
   "chronicle": {
+    "banishUnlock": "O primeiro nível custa {cost} pontos e libera o banimento prévio na tela do personagem.",
+    "banishUnlocked": "Banimento prévio liberado. Outros níveis só dão usos durante a partida.",
+    "confirmUnlock": "Liberar · {cost}",
+    "cancelUnlock": "Cancelar",
     "chroniclerOfDeeds": "Cronista de Feitos",
     "deedPoints": "Pontos de feito",
     "level": "Nível",

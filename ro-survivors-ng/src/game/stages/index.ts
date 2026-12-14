@@ -1,3 +1,4 @@
+export { FIELD_MVP_SEC } from './first-expedition';
 export { WorldEntryMode, JobMilestone, EntryLock } from './world-map.constants';
 export {
   canonicalWorldStageId, getWorldEntry, getWorldEntryForStage, listWorldEntries, type WorldEntry,

@@ -47,6 +47,7 @@ export interface BattleSkillSlotState {
   readonly level: number;
   readonly cooldownMs: number;
   readonly maxCooldownMs: number;
+  readonly retrying?: boolean;
   /** 詠唱期間供畫面讀取的計時。 */
   readonly castingMs?: number;
   readonly castingTotalMs?: number;

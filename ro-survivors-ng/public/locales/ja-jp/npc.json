@@ -1,4 +1,29 @@
 {
+  "mvp": {
+    "extract": "MVP刻印抽出",
+    "loss": "装備を消費し、崇高特性ごとに刻印を1個獲得します。カードとルーンは倉庫に戻ります。",
+    "take": "刻印を{count}個抽出する",
+    "blocked": "保護、装備状態、特性とFPを確認してください。",
+    "graft": "MVP刻印移植",
+    "mark": "刻印選択",
+    "cost": "新しい刻印1個と3 FPを消費します。残りは{fp} FPです。上書きした刻印は戻りません。",
+    "replace": "上書きを確定"
+  },
+  "fp": {
+    "cost": "残り {count} FP · 1回につき1 FPと対応する欠片1個を消費",
+    "stock": "T{tier} · 欠片 {count}/1",
+    "add": "追加",
+    "upgrade": "強化",
+    "reroll": "同ランクで再抽選",
+    "none": "鍛造できる項目がありません。"
+  },
+  "baseTier": {
+    "stone": "昇級石 T{tier} · {count}/1",
+    "promote": "T{tier} · {branch}",
+    "power": "威力",
+    "speed": "迅速",
+    "defense": "防御"
+  },
   "armory": {
     "collectionEquipment": "コレクション装備",
     "collectionCards": "コレクションカード",
@@ -23,6 +48,7 @@
     "shortDust": "宝石の粉が不足"
   },
   "blacksmith": {
+    "services": {"refine": "強化", "forge": "鍛造", "sockets": "装着"},
     "upgrade": {
       "forgeDust": "鍛造の粉",
       "balance": "必要 {cost} · 所持 {owned}",
@@ -49,7 +75,7 @@
       "chooseEffect": "装備効果を選択",
       "missingDust": "鍛造の粉があと {count} 個必要です。",
       "dismantleReward": "鍛造の粉を {count} 個獲得します。",
-      "dismantleBlocked": "装備と保護を解除してください。宝石とルーンを外し、未選択の候補を確定してください。",
+      "dismantleBlocked": "装備と保護を解除し、ルーンを外してください。未確定の効果や旧装備の変換も完了してください。",
       "dismantleConfirm": "{name}を分解して鍛造の粉を {count} 個獲得しますか？カードはアルバムに戻ります。"
     },
     "layout": {
@@ -68,7 +94,7 @@
       "socketAction": "状態と操作",
       "socketFull": "上限に到達",
       "socketLocked": "未解放",
-      "socketNote": "スロット開放後、宝石商でアイテムを装着できます。",
+      "socketNote": "スロットを開けてカードやルーンを装着できます。",
       "forgePreview": "鋳造プレビュー",
       "lock": "固定",
       "unlock": "固定を解除",
@@ -93,7 +119,7 @@
         "empty": "追加効果を選択・固定・再抽選できる装備はありません。"
       },
       "sockets": {
-        "description": "装備にカード、宝石、ルーン用のスロットを開けます。",
+        "description": "スロットを開けてカードやルーンを装着できます。",
         "empty": "新たにスロットを開けられる装備はありません。"
       },
       "runes": {
@@ -134,16 +160,13 @@
     "armory": "武器商人と話す",
     "captain": "隊長と話す",
     "chronicle": "記録者と話す",
-    "festival": "案内人と話す",
-    "jeweler": "宝石商と話す",
     "kafra": "カプラと話す",
     "librarian": "司書と話す",
     "petkeeper": "ペット飼育係と話す",
     "smith": "鍛冶屋と話す",
     "stylist": "スタイリストと話す",
     "tower": "守護者と話す",
-    "vendor": "商人と話す",
-    "special": "特殊ダンジョンと話す"
+    "vendor": "商人と話す"
   },
   "inventory": {
     "filter": {
@@ -236,16 +259,13 @@
     "armory": "武器商人",
     "captain": "遠征隊長",
     "chronicle": "偉業の記録者",
-    "festival": "灯籠祭りの案内人",
-    "jeweler": "宝石商",
     "kafra": "プリセットカプラ",
     "librarian": "司書",
     "petkeeper": "ペット飼育係",
     "smith": "鍛冶屋ホルグレン",
     "stylist": "スタイリスト",
     "tower": "タワーの守護者",
-    "vendor": "鉱石商人",
-    "special": "特殊ダンジョン"
+    "vendor": "鉱石商人"
   },
   "shop": {
     "category": {

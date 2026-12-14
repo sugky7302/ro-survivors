@@ -1,11 +1,10 @@
 import { ACTIVE_SKILL_SPECS, getSkillCountUnit, skillCountLabelKey, SkillType, SkillCountUnit } from '@game/skills';
-import { deityEffectTexts } from '@web/ui/skill';
 import { chestCardCopy } from '@web/ui/run-item';
 import { formatSignedStatValue, formatStatValue, type Locale, type Translator } from '@web/adapters/locale';
 import type { StatDeltaRow } from '@web/ui/controls';
 import {
   type BattlePickerChoice, BattlePickerChoiceKind, type BattlePickerUpgradeLine, type BattleSkillModDelta,
-  type BattleSkillTooltipStats, computeSkillDeityMod, passiveUpgradeLines, type PickerEffectPreview,
+  type BattleSkillTooltipStats, passiveUpgradeLines, type PickerEffectPreview,
 } from '@game/stages';
 
 /** 卡片上的數值標籤、倍率和單位。倍率將模型值換成顯示點數。 */
@@ -67,12 +66,6 @@ function upgradeParts(choice: BattlePickerChoice): readonly BattlePickerUpgradeL
 /** 將複合效果分為各個獨立屬性。 */
 function flattenPart(part: BattlePickerUpgradeLine['part']): BattlePickerUpgradeLine['part'][] {
   return part.parts?.length ? part.parts.flatMap(flattenPart) : [part];
-}
-
-/** 依神祇階級列出技能實際會取得的可比較修飾。 */
-function deityUpgradeParts(choice: BattlePickerChoice, rank: number): BattlePickerUpgradeLine['part'][] {
-  const effects = computeSkillDeityMod(choice.targetId, rank);
-  return Object.entries(effects?.mod ?? {}).flatMap(([aspect, amount]) => amount ? [{ aspect, amount }] : []);
 }
 
 /** 舊手牌的升級方向與屬性加總使用不同識別碼。 */
@@ -143,9 +136,10 @@ export function pickerSkillEffects(
     };
   }
   const effectRows: StatDeltaRow[] = [];
-  const deity = choice.kind === BattlePickerChoiceKind.Deity;
-  const rank = Math.max(1, Number(choice.descriptionArgs?.['n']) || 1);
-  const lines = deity ? [...deityEffectTexts(choice.targetId, rank, translate, true)] : [];
+  const lines: string[] = [];
+  if (preview?.chainChance) {
+    lines.push(translate(preview.chainChance === 0.3 ? 'skill.picker.chainCritical' : 'skill.picker.chain'));
+  }
   const beforeSkill = preview?.skill?.before;
   const afterSkill = preview?.skill?.after;
   if (beforeSkill?.gearLevel && afterSkill?.gearLevel && beforeSkill.gearLevel.effective !== afterSkill.gearLevel.effective) {
@@ -153,12 +147,13 @@ export function pickerSkillEffects(
       before: beforeSkill.gearLevel.effective, after: afterSkill.gearLevel.effective,
     }));
   }
-  const upgrades = deity ? deityUpgradeParts(choice, rank) : upgradeParts(choice);
+  const upgrades = upgradeParts(choice);
   const spec = ACTIVE_SKILL_SPECS[choice.targetId];
   const unitKind = spec?.type === SkillType.Projectile ? SkillCountUnit.Projectile
     : spec?.type === SkillType.Multi ? SkillCountUnit.Target : getSkillCountUnit(choice.targetId);
   const runStats = preview?.player?.runCardsBefore;
   for (const part of upgrades) {
+    if (part.amount === 0 && part.aspect === 'dmg') continue;
     if (part.aspect === 'effect' && part.text) {
       lines.push(translate(part.text, part.textArgs));
       if (choice.targetId === 'mirror_image') continue;
@@ -174,12 +169,12 @@ export function pickerSkillEffects(
       : EFFECT_SPECS[aspect];
     if (!format) continue;
     const [labelKey, scale, unit] = format;
-    const before = deity ? undefined : runStats ? runStats[PASSIVE_STATS[aspect] ?? aspect] ?? 0
+    const before = runStats ? runStats[PASSIVE_STATS[aspect] ?? aspect] ?? 0
       : beforeSkill?.cardUpgrades?.[part.aspect as keyof BattleSkillModDelta];
     const signed = (unit === 'percent' && part.aspect !== 'cd') || aspect === 'effect';
     const rawDamage = afterSkill?.cardUpgrades?.dmg;
     const effectiveDamage = afterSkill?.effectiveCardDamage;
-    const annotation = !deity && aspect === 'dmg' && rawDamage !== undefined && effectiveDamage !== undefined
+    const annotation = aspect === 'dmg' && rawDamage !== undefined && effectiveDamage !== undefined
       && rawDamage - effectiveDamage > 1e-8
       ? translate('global.statDelta.effective', { value: formatSignedStatValue(effectiveDamage * 100, locale, 'percent') })
       : undefined;

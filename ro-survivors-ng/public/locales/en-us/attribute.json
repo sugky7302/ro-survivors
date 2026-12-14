@@ -62,6 +62,8 @@
     "rangedAtk": "Ranged ATK",
     "regen": "Regeneration",
     "speed": "Speed",
+    "mdef": "Magic defense",
+    "generalReduction": "General reduction",
     "takenDamage": "Damage taken",
     "zeny": "Zeny"
   },

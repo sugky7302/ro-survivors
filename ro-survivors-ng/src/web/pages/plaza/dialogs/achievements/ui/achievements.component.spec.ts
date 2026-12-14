@@ -107,4 +107,43 @@ describe('AchievementsComponent（事蹟記錄者）', () => {
     expect(saved.seen).toContain('clear_sewer');
     fixture.destroy();
   });
+
+  it('放逐首階須確認，取消不扣點，重開沿用帳號資格並保留角色', async () => {
+    const storage = createBrowserStorage(() => sessionStorage);
+    storage.write(CHARACTER_STORAGE_KEY, JSON.stringify([hero]));
+    storage.write(ACHIEVEMENT_STORAGE_KEY, JSON.stringify({ stages: ['prontera', 'sewer'], perks: {}, seen: [] }));
+    TestBed.configureTestingModule({ providers: [{ provide: LOCAL_STORAGE_PORT, useValue: storage }] });
+    const i18n = TestBed.inject(TranslateService);
+    await i18n.preloadDomains(['achievement', 'monster', 'equipment']);
+    await i18n.setLocale('zh-TW');
+    const open = async () => {
+      const fixture = TestBed.createComponent(AchievementsComponent);
+      fixture.componentRef.setInput('initialTab', 'perks');
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      return fixture;
+    };
+    const first = await open();
+    const root = first.nativeElement as HTMLElement;
+    const press = (query: string) => {
+      root.querySelector<HTMLButtonElement>(query)!.click();
+      first.detectChanges();
+    };
+    const buy = '[data-perk="banish"] button';
+    expect(root.querySelector('[data-banish-status]')?.textContent).toContain('首階需 3 點');
+    press(buy);
+    press('[data-cancel-banish]');
+    expect(root.querySelector('#chr-points')?.textContent).toMatch(/4\s*\/\s*4/);
+    press(buy);
+    press('[data-confirm-banish]');
+    expect(root.querySelector('#chr-points')?.textContent).toMatch(/1\s*\/\s*4/);
+    expect(root.querySelector<HTMLButtonElement>(buy)?.disabled).toBe(true);
+    first.destroy();
+    const second = await open();
+    expect(second.nativeElement.querySelector('[data-banish-status]').textContent).toContain('已解鎖局外放逐');
+    expect(JSON.parse(storage.read(ACHIEVEMENT_STORAGE_KEY)!).perks).toMatchObject({ banish: 1 });
+    expect(JSON.parse(storage.read(CHARACTER_STORAGE_KEY)!)).toEqual([hero]);
+    second.destroy();
+  });
 });

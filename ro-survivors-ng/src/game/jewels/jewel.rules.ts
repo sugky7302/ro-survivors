@@ -1,16 +1,13 @@
+import { JOB_SCALING_BY_ID } from '../jobs/jobs.catalog';
 /**
- * 寶石純規則函式：鍵值解析、開孔數量、欄位相容性、數值與分數計算、分解、打造與插拔。
+ * 寶石純規則函式：鍵值解析、開孔數量、欄位相容性、數值與分數計算。
  * 職業參數使用共用識別碼，裝備欄位由呼叫端提供。
  */
 
 import type { JobId } from '../jobs/job.constants';
 import {
   JEWEL_BASIC_SKILL_PREFIX,
-  JEWEL_BREAK_DUST,
   JEWEL_COLOR_META,
-  JEWEL_CRAFT_DUST_COST,
-  JEWEL_CRAFT_KAFRA_COST,
-  JEWEL_CRAFT_QUALITY_ODDS,
   JEWEL_DOUBLE_SOCKET_MIN_QUALITY,
   JEWEL_FIXED_STATS,
   JEWEL_FIXED_STAT_TO_PLAYER_STAT,
@@ -21,13 +18,9 @@ import {
 import {
   type FixedJewelStatKey,
   type JewelBaseJobId,
-  type JewelBreakResult,
   JewelColor,
-  type JewelCraftResult,
   type JewelQuality,
   type JewelSkillOwner,
-  type JewelSocketMutationResult,
-  type JewelStockMap,
   type JewelUtilityKind,
   type ParsedJewel,
 } from './jewel.types';
@@ -83,32 +76,6 @@ const JOB_LINEAGE_MAP: Readonly<Record<string, readonly string[]>> = {
   soul_linker: ['taekwon', 'soul_linker'],
   ninja: ['ninja'],
   gunslinger: ['gunslinger'],
-};
-
-const JOB_SCALING_MAP: Readonly<Record<string, 'melee' | 'ranged' | 'magic'>> = {
-  swordsman: 'melee',
-  mage: 'magic',
-  archer: 'ranged',
-  acolyte: 'magic',
-  thief: 'melee',
-  merchant: 'melee',
-  taekwon: 'melee',
-  ninja: 'ranged',
-  gunslinger: 'ranged',
-  knight: 'melee',
-  crusader: 'melee',
-  wizard: 'magic',
-  sage: 'magic',
-  hunter: 'ranged',
-  bard: 'ranged',
-  priest: 'magic',
-  monk: 'melee',
-  assassin: 'melee',
-  rogue: 'melee',
-  blacksmith: 'melee',
-  alchemist: 'melee',
-  star_gladiator: 'melee',
-  soul_linker: 'magic',
 };
 
 /** 產生某基礎職業的普攻寶石 what 鍵值（對應 bundle p_） */
@@ -236,7 +203,7 @@ export function scoreJewel(key: string, jobId: JobId, multiplier: number = 1): n
   if (parsed.color !== JewelColor.Ruby && parsed.color !== JewelColor.Citrine) {
     const playerStat = JEWEL_FIXED_STAT_TO_PLAYER_STAT[parsed.what as FixedJewelStatKey];
     if (!playerStat) return 0;
-    const scaling = JOB_SCALING_MAP[jobId] ?? 'melee';
+    const scaling = JOB_SCALING_BY_ID[jobId] ?? 'melee';
     const weight =
       JEWEL_SCALING_OVERRIDES[scaling][playerStat] ?? JEWEL_BASE_WEIGHTS[playerStat] ?? 0;
     return Math.max(0, Math.round(weight * value));
@@ -263,231 +230,4 @@ export function scoreJewelSlots(
     if (key) total += scoreJewel(key, jobId, multiplier);
   }
   return total;
-}
-
-/** 取得單顆寶石分解可得的粉塵量 */
-export function getJewelBreakDust(key: string): number {
-  const parsed = parseJewelKey(key);
-  return parsed ? JEWEL_BREAK_DUST[parsed.quality] : 0;
-}
-
-/**
- * 批次分解寶石（純函式，回傳獲得粉塵、分解顆數與更新後的寶石庫存）。
- */
-export function breakJewels(
-  stock: JewelStockMap,
-  toBreak: Readonly<Record<string, number>>,
-): JewelBreakResult {
-  const nextStock: Record<string, number> = { ...stock };
-  let dustGained = 0;
-  let brokenCount = 0;
-
-  for (const [key, reqCount] of Object.entries(toBreak)) {
-    const owned = nextStock[key] ?? 0;
-    const count = Math.min(owned, Math.max(0, Math.trunc(reqCount)));
-    if (count <= 0) continue;
-    const dustEach = getJewelBreakDust(key);
-    if (dustEach <= 0) continue;
-    dustGained += dustEach * count;
-    brokenCount += count;
-    const remaining = owned - count;
-    if (remaining > 0) {
-      nextStock[key] = remaining;
-    } else {
-      delete nextStock[key];
-    }
-  }
-
-  return { dustGained, brokenCount, stock: nextStock };
-}
-
-/** 列出指定顏色（與可選職業過濾）在打造時可產出的所有無品質前綴候選清單 */
-export function listCraftableJewelTemplates(
-  color: JewelColor,
-  jobFilter?: JewelBaseJobId,
-): readonly { readonly what: string; readonly util?: JewelUtilityKind }[] {
-  if (color === JewelColor.Emerald || color === JewelColor.Topaz || color === JewelColor.Aquamarine) {
-    return JEWEL_FIXED_STATS[color].map((stat) => ({ what: stat }));
-  }
-  const jobs: JewelBaseJobId[] = jobFilter
-    ? [jobFilter]
-    : (Object.keys(JEWEL_SKILL_TABLE) as JewelBaseJobId[]);
-
-  const templates: { what: string; util?: JewelUtilityKind }[] = [];
-  for (const job of jobs) {
-    const skillMap = JEWEL_SKILL_TABLE[job];
-    for (const [skill, spec] of Object.entries(skillMap)) {
-      const what = skill === JEWEL_BASIC_SKILL_PREFIX ? makeBasicJewelWhat(job) : skill;
-      if (color === JewelColor.Ruby) {
-        if (spec.dmg) templates.push({ what });
-      } else {
-        for (const util of spec.utils) {
-          templates.push({ what, util });
-        }
-      }
-    }
-  }
-  return templates;
-}
-
-/** 依打造品質權重（A5: 35 / 30 / 20 / 11.5 / 3.5）決定品質 0..4 */
-export function rollJewelQuality(rng: () => number = Math.random): JewelQuality {
-  const total = JEWEL_CRAFT_QUALITY_ODDS.reduce((sum, w) => sum + w, 0);
-  let roll = rng() * total;
-  for (let i = 0; i < JEWEL_CRAFT_QUALITY_ODDS.length; i++) {
-    roll -= JEWEL_CRAFT_QUALITY_ODDS[i] ?? 0;
-    if (roll < 0) return i as JewelQuality;
-  }
-  return 0;
-}
-
-/**
- * 打造一顆指定顏色的隨機寶石（消耗 100 粉塵 + 1000 卡普拉點數，純函式不可變）。
- */
-export function craftJewel(
-  color: JewelColor,
-  dust: number,
-  kafra: number,
-  stock: JewelStockMap,
-  options?: { readonly jobFilter?: JewelBaseJobId; readonly rng?: () => number },
-): JewelCraftResult {
-  if (!(color in JEWEL_COLOR_META)) {
-    return {
-      ok: false,
-      reason: 'invalid_color',
-      jewelKey: null,
-      parsed: null,
-      dustRemaining: dust,
-      kafraRemaining: kafra,
-      stock: { ...stock },
-    };
-  }
-  if (dust < JEWEL_CRAFT_DUST_COST) {
-    return {
-      ok: false,
-      reason: 'insufficient_dust',
-      jewelKey: null,
-      parsed: null,
-      dustRemaining: dust,
-      kafraRemaining: kafra,
-      stock: { ...stock },
-    };
-  }
-  if (kafra < JEWEL_CRAFT_KAFRA_COST) {
-    return {
-      ok: false,
-      reason: 'insufficient_kafra',
-      jewelKey: null,
-      parsed: null,
-      dustRemaining: dust,
-      kafraRemaining: kafra,
-      stock: { ...stock },
-    };
-  }
-
-  const templates = listCraftableJewelTemplates(color, options?.jobFilter);
-  if (templates.length === 0) {
-    return {
-      ok: false,
-      reason: 'no_candidates',
-      jewelKey: null,
-      parsed: null,
-      dustRemaining: dust,
-      kafraRemaining: kafra,
-      stock: { ...stock },
-    };
-  }
-
-  const rng = options?.rng ?? Math.random;
-  const pickIdx = Math.min(templates.length - 1, Math.floor(rng() * templates.length));
-  const picked = templates[pickIdx]!;
-  const quality = rollJewelQuality(rng);
-  const parsed: ParsedJewel = picked.util
-    ? { color, what: picked.what, util: picked.util, quality }
-    : { color, what: picked.what, quality };
-  const jewelKey = formatJewelKey(parsed);
-  const nextStock: Record<string, number> = { ...stock };
-  nextStock[jewelKey] = (nextStock[jewelKey] ?? 0) + 1;
-
-  return {
-    ok: true,
-    jewelKey,
-    parsed,
-    dustRemaining: dust - JEWEL_CRAFT_DUST_COST,
-    kafraRemaining: kafra - JEWEL_CRAFT_KAFRA_COST,
-    stock: nextStock,
-  };
-}
-
-/** 更新操作中的寶石庫存副本，數量用盡時移除對應的寶石鍵。 */
-function addJewelToStock(stock: Record<string, number>, key: string, delta: number): void {
-  const next = (stock[key] ?? 0) + delta;
-  if (next > 0) {
-    stock[key] = next;
-  } else {
-    delete stock[key];
-  }
-}
-
-/** 免費鑲嵌寶石（替換舊寶石時自動退回庫存） */
-export function socketJewel(
-  slots: readonly (string | null)[],
-  stock: JewelStockMap,
-  slotIndex: number,
-  jewelKey: string,
-  gearSlot: string,
-): JewelSocketMutationResult {
-  const parsed = parseJewelKey(jewelKey);
-  if (
-    !parsed ||
-    slotIndex < 0 ||
-    slotIndex >= slots.length ||
-    !canSocketJewelInSlot(parsed.color, gearSlot)
-  ) {
-    return { changed: false, slots, stock: { ...stock }, removedJewelKey: null };
-  }
-  const existing = slots[slotIndex] ?? null;
-  if (existing === jewelKey || (stock[jewelKey] ?? 0) <= 0) {
-    return { changed: false, slots, stock: { ...stock }, removedJewelKey: null };
-  }
-
-  const nextSlots = [...slots];
-  const nextStock: Record<string, number> = { ...stock };
-  if (existing !== null) {
-    addJewelToStock(nextStock, existing, 1);
-  }
-  addJewelToStock(nextStock, jewelKey, -1);
-  nextSlots[slotIndex] = jewelKey;
-
-  return {
-    changed: true,
-    slots: nextSlots,
-    stock: nextStock,
-    removedJewelKey: existing,
-  };
-}
-
-/** 免費拆除指定孔位的寶石並退回庫存 */
-export function unsocketJewel(
-  slots: readonly (string | null)[],
-  stock: JewelStockMap,
-  slotIndex: number,
-): JewelSocketMutationResult {
-  if (slotIndex < 0 || slotIndex >= slots.length) {
-    return { changed: false, slots, stock: { ...stock }, removedJewelKey: null };
-  }
-  const existing = slots[slotIndex] ?? null;
-  if (existing === null) {
-    return { changed: false, slots, stock: { ...stock }, removedJewelKey: null };
-  }
-  const nextSlots = [...slots];
-  const nextStock: Record<string, number> = { ...stock };
-  nextSlots[slotIndex] = null;
-  addJewelToStock(nextStock, existing, 1);
-  return {
-    changed: true,
-    slots: nextSlots,
-    stock: nextStock,
-    removedJewelKey: existing,
-  };
 }

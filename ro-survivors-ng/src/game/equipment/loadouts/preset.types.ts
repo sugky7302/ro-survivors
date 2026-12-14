@@ -26,6 +26,7 @@ export const PRESETS_STORAGE_KEY = 'ro-survivors.presets.v1';
 
 /** 方案快照資料（對齊原作 v9 回傳之 v: 1 精簡結構） */
 export interface LoadoutPresetData {
+  readonly expedition?: import('./expedition').ExpeditionSelection;
   readonly v: 1;
   readonly j: string;
   readonly s: readonly [number, number, number, number, number, number];
@@ -52,6 +53,7 @@ export type PresetsByCharacter = Readonly<Record<string, readonly (LoadoutPreset
 
 /** 套用方案時的外部上下文（他角裝備與寵物／染料驗證） */
 export interface ApplyPresetContext {
+  readonly banishUnlocked?: boolean;
   /** 查找方案警告所用的多層裝備與卡片翻譯 key。 */
   readonly translateKey?: (key: string) => string;
   readonly translateName?: (key: string) => string;

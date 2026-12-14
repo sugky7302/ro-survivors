@@ -1,3 +1,4 @@
+export { GearSocketPanelComponent } from './ui/gear-socket-panel.component';
 export { CharacterPanelComponent } from './ui/character-panel.component';
 
 export { CharacterPanelTab } from './model/character-panel.types';

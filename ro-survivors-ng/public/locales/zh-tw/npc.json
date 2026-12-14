@@ -1,4 +1,29 @@
 {
+  "mvp": {
+    "extract": "萃取 MVP 印記",
+    "loss": "萃取會消耗原裝備。每條崇高詞綴各取得一枚印記，卡片與符文退回倉庫。",
+    "take": "確認萃取 {count} 枚印記",
+    "blocked": "請檢查裝備保護、穿戴狀態、詞綴與 FP。",
+    "graft": "嫁接 MVP 印記",
+    "mark": "選擇印記",
+    "cost": "消耗新印記 1 枚與 3 FP，剩餘 {fp} FP。覆蓋後不退還舊印記。",
+    "replace": "確認覆蓋"
+  },
+  "fp": {
+    "cost": "剩餘 {count} FP · 每次消耗 1 FP 和 1 枚對應碎片",
+    "stock": "T{tier} · 碎片 {count}/1",
+    "add": "新增",
+    "upgrade": "升級",
+    "reroll": "同階洗煉",
+    "none": "沒有可用的鑄造操作。"
+  },
+  "baseTier": {
+    "stone": "升階石 T{tier} · {count}/1",
+    "promote": "T{tier} · {branch}",
+    "power": "威力",
+    "speed": "疾速",
+    "defense": "防禦"
+  },
   "armory": {
     "collectionEquipment": "收藏裝備",
     "collectionCards": "收藏卡片",
@@ -23,6 +48,7 @@
     "shortDust": "寶石粉不足"
   },
   "blacksmith": {
+    "services": {"refine": "強化", "forge": "鑄造", "sockets": "鑲嵌"},
     "upgrade": {
       "forgeDust": "鑄造粉塵",
       "balance": "需 {cost} · 持有 {owned}",
@@ -49,7 +75,7 @@
       "chooseEffect": "選一項裝備效果",
       "missingDust": "還缺 {count} 個鑄造粉塵。",
       "dismantleReward": "可取得 {count} 個鑄造粉塵。",
-      "dismantleBlocked": "先卸下裝備並解除保護。寶石、符文或待選詞綴也須先處理。",
+      "dismantleBlocked": "請先卸下裝備、解除保護並取回符文。若有待選詞綴或舊裝轉換，請先完成。",
       "dismantleConfirm": "分解{name}可取得 {count} 個鑄造粉塵。已插入的卡片將退回卡冊。"
     },
     "layout": {
@@ -68,7 +94,7 @@
       "socketAction": "狀態與操作",
       "socketFull": "已開滿",
       "socketLocked": "尚未開放",
-      "socketNote": "開孔後，可至珠寶商鑲入物品。",
+      "socketNote": "開孔後可在此鑲入卡片或符文。",
       "forgePreview": "鑄造預覽",
       "lock": "鎖定",
       "unlock": "解除鎖定",
@@ -93,7 +119,7 @@
         "empty": "沒有可以選擇、鎖定或重擲詞綴的裝備。"
       },
       "sockets": {
-        "description": "為裝備開啟卡片、寶石或符文孔。",
+        "description": "開孔後可在此鑲入卡片或符文。",
         "empty": "沒有可以再開孔的裝備。"
       },
       "runes": {
@@ -134,16 +160,13 @@
     "armory": "與武器商人交談",
     "captain": "與隊長交談",
     "chronicle": "與記錄者交談",
-    "festival": "與主持人交談",
-    "jeweler": "與珠寶商交談",
     "kafra": "與卡普拉交談",
     "librarian": "與圖書館員交談",
     "petkeeper": "與寵物管理員交談",
     "smith": "與鐵匠交談",
     "stylist": "與造型師交談",
     "tower": "與守護者交談",
-    "vendor": "與商人交談",
-    "special": "與特殊副本交談"
+    "vendor": "與商人交談"
   },
   "inventory": {
     "filter": {
@@ -236,16 +259,13 @@
     "armory": "武器商人",
     "captain": "遠征隊長",
     "chronicle": "事蹟記錄者",
-    "festival": "節慶主持人",
-    "jeweler": "珠寶商",
     "kafra": "預設組合卡普拉",
     "librarian": "圖書館員",
     "petkeeper": "寵物管理員",
     "smith": "鐵匠忽克連",
     "stylist": "造型師",
     "tower": "塔之守護者",
-    "vendor": "礦石商人",
-    "special": "特殊副本"
+    "vendor": "礦石商人"
   },
   "shop": {
     "category": {

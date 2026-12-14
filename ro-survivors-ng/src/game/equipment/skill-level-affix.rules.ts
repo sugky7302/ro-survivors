@@ -1,3 +1,4 @@
+import type { ExpeditionRecord } from '../saves/run-session/expedition-contract';
 import { JobId } from '../jobs/job.constants';
 import { EQUIPMENT_CATALOG } from './equipment.catalog';
 import { GearSlotKind, RarityIndex, SKILL_LEVEL_AFFIX } from '../items/item-identifiers';
@@ -35,16 +36,31 @@ export function gearSkillLevelTargets(itemId: number, quality: number): readonly
 export function readGearSkillLevelAffix(gear: {
   readonly itemId: number;
   readonly quality?: number;
+  readonly baseProgress?: import('./base-progress').BaseProgress;
   readonly affixPoolRules?: 1 | 2;
   readonly forge?: unknown;
   readonly affixes?: readonly unknown[];
 }): SkillLevelTarget | undefined {
-  if (gear.affixPoolRules === undefined || gear.forge !== undefined || !gear.affixes?.length) return undefined;
+  if ((!gear.baseProgress && gear.affixPoolRules === undefined) || gear.forge !== undefined || !gear.affixes?.length) return undefined;
   const targets = gearSkillLevelTargets(gear.itemId, gear.quality ?? 0);
   for (const affix of gear.affixes) {
     if (!affix || typeof affix !== 'object') continue;
     const { stat, skill, value } = affix as Readonly<Record<string, unknown>>;
-    if (stat === SKILL_LEVEL_AFFIX && value === 1 && isSkillLevelTarget(skill) && targets.includes(skill)) return skill;
+    if (stat === SKILL_LEVEL_AFFIX && (value === 1 || (gear.baseProgress && value === 2)) && isSkillLevelTarget(skill) && targets.includes(skill)) return skill;
   }
   return undefined;
+}
+
+/** 從已驗證的出征副本合計穿戴中的加級詞綴。未學會的技能只供抽卡權重查詢。 */
+export function expeditionSkillLevels(record: ExpeditionRecord): Readonly<Record<string, number>> {
+  const equipped = new Set(Object.values(record.character.equipped));
+  const levels: Record<string, number> = Object.create(null);
+  for (const item of record.inventory.gear) {
+    if (!equipped.has(item.uid)) continue;
+    for (const affix of item.affixes) {
+      if (affix.id !== 'skillLevel' || !affix.skill) continue;
+      levels[affix.skill] = (levels[affix.skill] ?? 0) + affix.value;
+    }
+  }
+  return Object.freeze(levels);
 }

@@ -59,21 +59,21 @@ function firstCast(skill: SkillLevelTarget, target?: SkillLevelTarget) {
 describe('指定技能有效等級詞條', () => {
   it.each([
     ['soul_strike', 3], ['firebolt', 1], ['coldbolt', 1], ['lightning', 1],
-  ] as const)('%s 增加一段。原本及新增段的單段傷害相同', (skill, count) => {
+  ] as const)('%s 裝備加級提高單段傷害，維持發數', (skill, count) => {
     const plain = firstCast(skill);
     const bonus = firstCast(skill, skill);
     expect(plain.amounts).toHaveLength(count);
-    expect(bonus.amounts).toEqual([...plain.amounts, plain.amounts[0]]);
-    expect(bonus.amounts[0]).toBeGreaterThan(0);
+    expect(bonus.amounts).toHaveLength(count);
+    expect(bonus.amounts[0]).toBeGreaterThan(plain.amounts[0]);
     const info = bonus.sim.getSkillTooltipStats(skill);
-    expect(info?.damagePerHit).toBe(plain.sim.getSkillTooltipStats(skill)?.damagePerHit);
-    expect(info?.detail).toContainEqual(expect.objectContaining({ labelKey: 'skill.tooltip.hitsPerTarget', value: count + 1 }));
+    expect(info?.damagePerHit).toBeCloseTo(plain.sim.getSkillTooltipStats(skill)!.damagePerHit * 1.15);
+    expect(info?.detail).toContainEqual(expect.objectContaining({ labelKey: 'skill.tooltip.hitsPerTarget', value: count }));
     expect(info?.gearLevel).toEqual({ run: 1, shared: 0, gear: 1, effective: 2, capped: false });
     expect(bonus.sim.getState().player.skills.find(({ id }) => id === skill))
       .toMatchObject({ level: 1, history: [], gearLevel: { effective: 2 } });
   });
 
-  it('先共享局內等級，只替指定技能加一級。同目標有多個來源時仍加一級', () => {
+  it('多件裝備加級累加，箭術之間不共享等級', () => {
     const config = scenario();
     const { derived } = computeBattleStats({ ...config, runLevel: 1, passives: {}, runItems: {} });
     const fire = createRuntimeSkillSlot('firebolt', false);
@@ -82,14 +82,14 @@ describe('指定技能有效等級詞條', () => {
     ice.level = 3;
     const scope = { ...derived, ext: { allColdBolt: 1 }, skillLevelSources: { firebolt: 2 } };
     expect(sharedSkillUpgrades(fire, [fire, ice], scope)).toEqual({
-      rank: 5, up: fire.mods, gearLevel: { run: 2, shared: 2, gear: 1, effective: 5, capped: true },
+      rank: 4, up: fire.mods, gearLevel: { run: 2, shared: 0, gear: 2, effective: 4, capped: false },
     });
-    expect(sharedSkillUpgrades(ice, [fire, ice], scope)).toEqual({ rank: 4, up: ice.mods });
+    expect(sharedSkillUpgrades(ice, [fire, ice], scope)).toEqual({ rank: 3, up: ice.mods });
     expect(fire.history).toEqual([]);
     expect(ice.level).toBe(3);
   });
 
-  it('未取得時不授予技能。取得預覽採加值後的發數', () => {
+  it('未取得時不授予技能。取得預覽採加值後的等級', () => {
     const sim = createBattleSimulator();
     sim.init(scenario('coldbolt'));
     expect(sim.getState().player.skills.some(({ id }) => id === 'coldbolt')).toBe(false);
@@ -139,4 +139,17 @@ describe('指定技能有效等級詞條', () => {
       rollDroppedGearInstance({ ...params, rng, itemId: 2357, skillLevelAffixRules: 1 }),
     ]) expect(drop.affixes).not.toContainEqual(expect.objectContaining({ stat: 'skillLevel' }));
   });
+});
+
+it('新基底耗盡 FP 仍可穿戴，T5 加級只套用一次且不增加局內技能等級', () => {
+  const config = scenario(undefined, 'firebolt');
+  const gear = { ...config.stash.inventory[0]!, baseProgress: { tier: 1, fp: 0 } as const,
+    affixes: [{ stat: 'skillLevel', skill: 'firebolt', value: 2, tier: 5 }] };
+  const sim = createBattleSimulator();
+  sim.init({ ...config, stash: { ...config.stash, inventory: [gear] } });
+  const tooltip = sim.getSkillTooltipStats('firebolt');
+  expect(tooltip?.gearLevel).toMatchObject({ run: 1, gear: 2, effective: 3 });
+  const control = createBattleSimulator();
+  control.init({ ...config, stash: { ...config.stash, inventory: [{ ...gear, affixes: [] }] } });
+  expect(tooltip?.damagePerHit).toBeCloseTo(control.getSkillTooltipStats('firebolt')!.damagePerHit * 1.3);
 });

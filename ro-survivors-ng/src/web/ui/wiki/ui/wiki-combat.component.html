@@ -39,7 +39,7 @@
           </div>
           <div class="wk-out-group">
             <h5 class="wk-out-h">⏱️ {{ 'wiki.guide.rhythm' | translate }}</h5>
-            <div class="wk-out-row"><span>{{ 'wiki.guide.haste' | translate }}<small>{{ 'wiki.guide.agi067' | translate }}</small></span><b>{{ number(stat.haste, 1) }}</b></div>
+            <div class="wk-out-row"><span>{{ 'wiki.guide.haste' | translate }}</span><b>{{ number(stat.haste, 1) }}</b></div>
             <div class="wk-out-row"><span>{{ 'wiki.guide.skillCooldowns' | translate }}</span><b>−{{ number(stat.cooldownReductionPct, 1) }}%</b></div>
             <div class="wk-out-row"><span>{{ 'wiki.guide.singleTargetCast' | translate }}<small>{{ 'wiki.guide.base' | translate }} {{ castSeconds.single }} s</small></span><b>{{ number(stat.singleCastSec, 2) }} s</b></div>
             <div class="wk-out-row"><span>{{ 'wiki.guide.areaCast' | translate }}<small>{{ 'wiki.guide.base' | translate }} {{ castSeconds.area }} s</small></span><b>{{ number(stat.areaCastSec, 2) }} s</b></div>
@@ -179,8 +179,7 @@
         @switch (activeCurve()) {
           @case ('haste') {
             {{ curveAt() }} {{ 'wiki.guide.hasteXd0c047e5' | translate }} → {{ 'wiki.guide.cooldownAt' | translate }}
-            <b>{{ number(values[0], 1) }}%</b> (−{{ number(100 - values[0], 1) }}%) ·
-            {{ 'wiki.guide.equals' | translate }} <b>{{ agiEquivalent() }}</b> AGI
+            <b>{{ number(values[0], 1) }}%</b> (−{{ number(100 - values[0], 1) }}%)
           }
           @case ('soft') {
             +{{ curveAt() }}% → {{ 'wiki.guide.area' | translate }} <b>+{{ number(values[0]) }}%</b>
@@ -203,7 +202,7 @@
         @switch (activeCurve()) {
           @case ('haste') {
             <div class="wk-formula">{{ 'wiki.guide.cooldownBase11Haste100' | translate }}</div>
-            <p class="wk-p">{{ 'wiki.guide.itComesFromAgi0PerPointEachSkillSCooldownUpgr' | translate: hasteNote() }}</p>
+            <p class="wk-p">{{ 'wiki.guide.itComesFromAgi0PerPointEachSkillSCooldownUpgr' | translate }}</p>
           }
           @case ('soft') {
             <div class="wk-formula">{{ 'wiki.guide.reachAndSpeedAppliedBonus1Bonus2' | translate }}</div>

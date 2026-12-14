@@ -61,15 +61,15 @@ describe('進階二轉', () => {
     expect(jobLevelLimit(knight, 2)).toBe(50);
   });
 
-  it('進階增加基礎生命及屬性攻擊，錯誤路線不提供倍率或技能', () => {
+  it('進階保留基本等級與素質面板，錯誤路線不提供技能', () => {
     const config = { stash, runLevel: 1, passives: {}, runItems: {} };
     const normal = computeBattleStats({ ...config, character: knight });
     const advanced = computeBattleStats({ ...config, character: lord });
     const invalid = computeBattleStats({
       ...config, character: { ...lord, advancedJob: AdvancedJob.Paladin, talents: { [spiral]: 1 } },
     });
-    expect(advanced.stats.maxHp).toBeGreaterThan(normal.stats.maxHp);
-    expect(advanced.stats.atk).toBeGreaterThan(normal.stats.atk);
+    expect(advanced.stats.maxHp).toBe(normal.stats.maxHp);
+    expect(advanced.stats.atk).toBe(normal.stats.atk);
     expect(invalid.stats.maxHp).toBe(normal.stats.maxHp);
     expect(invalid.stats.atk).toBe(normal.stats.atk);
     expect(invalid.loadout.learnedSkills).not.toContain('advanced_spiral');
@@ -101,6 +101,7 @@ describe('進階二轉', () => {
     applySkillUpgrade(slot, { aspect: 'dmg', rarity: 0, amount: 0.1 });
     battle.skills.push(slot);
     const snapshot = decodeRunSnapshot(encodeRunSnapshot(battle.toSnapshot(1)))!;
+    expect(snapshot.slots).toContain('advanced_spiral');
     const reset = resetSpecialization(character.talents, 'knight', 200, 0);
     expect(reset.ok).toBe(true);
     const cleared = { ...character, talents: reset.talents, spec: undefined, secondarySpec: undefined };

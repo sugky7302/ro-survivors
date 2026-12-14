@@ -8,7 +8,7 @@ export interface BattleViewContext {
   readonly translate: Pick<TranslateService, 'locale' | 't' | 'translate'>;
   readonly label: Translator;
   readonly manifest: AssetManifest | null;
-  readonly simulator: Pick<BattleSimulator, 'getSkillTooltipStats' | 'attackSpeedBreakdown' | 'statBreakdown' | 'previewPickerChoice'> | null;
+  readonly simulator: Pick<BattleSimulator, 'getSkillTooltipStats' | 'statWindowBreakdown' | 'previewPickerChoice'> | null;
   readonly stageId: string;
   readonly state: BattleState | null;
   readonly baseInitConfig: BattleInitConfig | null;

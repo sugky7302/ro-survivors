@@ -49,10 +49,10 @@ export function projectForgeGearV1<G extends Omit<GearInstance, 'affixes' | 'jew
   readonly jewels?: readonly unknown[];
   readonly [key: string]: unknown;
 }>(gear: G, jewelLimit: number) {
-  if (gear.forge === undefined && !gear.qualityUpgrade) return undefined;
+  if (gear.forge === undefined && !gear.qualityUpgrade && !gear.baseProgress) return undefined;
   const quality = forgeV1Quality(gear.itemId, gear.quality ?? 0);
   const cardLimit = getCardSlotCount(gear.itemId, quality);
-  const { forge: _forge, refinement: _refinement, qualityUpgrade: _upgrade, gearEffects: _effects, runeSockets: _runeSockets, runes: _runes, runeWord: _runeWord, ...legacy } = gear;
+  const { baseProgress: _base, mvpOrigin: _origin, forge: _forge, refinement: _refinement, qualityUpgrade: _upgrade, gearEffects: _effects, runeSockets: _runeSockets, runes: _runes, runeWord: _runeWord, ...legacy } = gear;
   const cards = gear.cards.slice(0, cardLimit);
   const jewels = gear.jewels?.slice(0, jewelLimit);
   const affixes = projectAffixes(gear.itemId, gear.affixes ?? [], quality, gear.tier ?? 1);

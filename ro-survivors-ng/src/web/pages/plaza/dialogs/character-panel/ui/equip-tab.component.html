@@ -1,0 +1,219 @@
+<ng-template #slotCard let-slot>
+  <button
+    type="button"
+    class="equip-slot"
+    [class.sel]="selectedSlot() === slot.id"
+    [attr.data-slot]="slot.id"
+    [roQualityTooltip]="slot.tooltip"
+    (click)="selectSlot(slot.id)"
+    (contextmenu)="onSlotContextMenu($event, slot)"
+  >
+    @if (slot.gear; as gear) {
+      <ro-gear-icon class="slot-icon" [itemId]="gear.itemId" [quality]="gear.quality" />
+    } @else {
+      <span class="empty-slot-icon" aria-hidden="true"></span>
+    }
+    <span class="slot-info">
+      <span class="lbl">{{ slot.labelKey | translate }}</span>
+      @if (slot.gear) {
+        <span class="item-name" [class]="slot.rarityCls">{{ slot.name }}</span>
+      } @else {
+        <span class="item-empty">—</span>
+      }
+    </span>
+    @if (slot.gear) {
+      <span class="slot-side">
+        @if (slot.socketText) {
+          <span class="cards">{{ slot.socketText }}</span>
+        }
+        <span class="slot-gs">{{ slot.score }}</span>
+      </span>
+    }
+  </button>
+</ng-template>
+<div class="equip-layout">
+  <div class="equip-col">
+    @for (slot of leftSlots(); track slot.id) {
+      <ng-container [ngTemplateOutlet]="slotCard" [ngTemplateOutletContext]="{ $implicit: slot }" />
+    }
+  </div>
+
+  <div class="equip-center">
+    <button class="avatar-turn" type="button" [attr.aria-label]="'equipment.panel.clickToRotate' | translate" (click)="rotateAvatar()">
+      <ro-character-paperdoll [character]="character()" [inventory]="stash().inventory"
+        [worn]="wornCosmetics()" [direction]="avatarDirection()" />
+    </button>
+    @if (equippedCardCount(); as count) {
+      <button type="button" roButton size="small" data-testid="strip-equipped-cards"
+        (click)="stripEquippedCards.emit(count)">
+        {{ 'equipment.panel.removeAllCards' | translate }}
+      </button>
+    }
+  </div>
+
+  <div class="equip-col">
+    @for (slot of rightSlots(); track slot.id) {
+      <ng-container [ngTemplateOutlet]="slotCard" [ngTemplateOutletContext]="{ $implicit: slot }" />
+    }
+  </div>
+</div>
+
+<div class="eq-work" [class.sockets-open]="!!socketPanel()">
+  <div class="inv-box">
+    @if (!socketPanel()) {
+      <div class="box-title">{{ selectedSlotLabelKey() | translate }} · {{ 'equipment.panel.equipped' | translate }}</div>
+    }
+    @if (socketPanel(); as panel) {
+      <ng-container [ngTemplateOutlet]="panel" />
+    } @else if (currentEquippedGear(); as eq) {
+      <div class="eq-item">
+        <ro-gear-icon class="equipped-icon" [itemId]="eq.itemId" [quality]="eq.quality" size="large" />
+        <div class="eq-info">
+          <div class="eq-name">
+            <b [class]="rarityClsOf(eq)">{{ displayName(eq) }}</b>
+          </div>
+          <span class="muted">{{ metaText(eq) }}</span>
+          @if (baseStatsSummary(eq); as stats) {
+            <div class="base-stats">{{ stats }}</div>
+          }
+          @if (runeWordFor(eq); as word) {
+            <div data-equipped-rune-word>
+              <b class="quality-name" [attr.data-quality]="word.quality">{{ word.nameKey | translate }}</b>
+              · {{ (activeWordUid() === eq.uid ? 'equipment.rune.active' : 'equipment.rune.inactive') | translate }}
+            </div>
+          }
+          @if (affixLines(eq); as lines) {
+            @if (lines.length) {
+              <ul class="bon-list" role="list">
+                @for (line of lines; track $index) {
+                  <li [class.accent]="line.source === 'fixed' || line.source === 'rune-word'">{{ affixLineText(line) }}</li>
+                }
+              </ul>
+            }
+          }
+          <ro-detail-footer [details]="gearDetail(eq)">
+            <div class="gear-actions">
+              @if (eq.forge === undefined && maxCardSlots(eq) > 0) {
+                <button type="button" roButton size="small" variant="primary" [attr.data-open-card-socket]="eq.uid" (click)="openSocketCards.emit(eq.uid)">
+                  {{ 'equipment.panel.addCards' | translate }}
+                </button>
+              }
+              @if (eq.forge === undefined && filledCardCount(eq) > 0) {
+                <button type="button" roButton size="small" (click)="stripEquippedCards.emit(filledCardCount(eq))">
+                  {{ 'card.socket.remove' | translate }}
+                </button>
+              }
+              @if (canEditSockets(eq)) {
+                <button type="button" roButton size="small" variant="primary" [attr.data-open-gear-socket]="eq.uid"
+                  (click)="openGearSockets.emit(eq.uid)">
+                  {{ 'npc.jeweler.socket' | translate }}
+                </button>
+              }
+              <button type="button" roButton size="small" (click)="unequipSlot.emit(selectedSlot())">
+                {{ 'equipment.actions.unequip' | translate }}
+              </button>
+            </div>
+          </ro-detail-footer>
+        </div>
+      </div>
+    } @else {
+      <div class="empty-note">{{ 'equipment.panel.nothingEquippedInThisSlot' | translate }}</div>
+    }
+  </div>
+
+  @if (!socketPanel()) {
+    <div class="inv-box">
+      <div class="box-title">{{ 'equipment.panel.comparison' | translate }}</div>
+      @if (comparedCandidate(); as cand) {
+        <div class="cmp-head">
+          {{ 'equipment.panel.ifYouSwitchTo' | translate }}
+          <b [class]="cand.rarityCls">{{ cand.name }}</b>
+          <span class="diff-pill" [class.pos]="cand.diff > 0" [class.neg]="cand.diff < 0">
+            {{ cand.diff > 0 ? '+' : '' }}{{ cand.diff }}
+          </span>
+        </div>
+        <div class="base-stats">{{ baseStatsSummary(cand.gear) }}</div>
+        @if (comparisonDelta(); as delta) {
+          @if (delta.gain.length === 0 && delta.lose.length === 0) {
+            <div class="muted">{{ 'equipment.panel.noStatChanges' | translate }}</div>
+          } @else {
+            @if (delta.gain.length > 0) {
+              <div class="cmp-sec up">
+                <b>{{ 'equipment.panel.youGain' | translate }}</b>
+                <ul>
+                  @for (line of delta.gain; track $index) {
+                    <li><i>▲</i> {{ line }}</li>
+                  }
+                </ul>
+              </div>
+            }
+            @if (delta.lose.length > 0) {
+              <div class="cmp-sec down">
+                <b>{{ 'equipment.panel.youLose' | translate }}</b>
+                <ul>
+                  @for (line of delta.lose; track $index) {
+                    <li><i>▼</i> {{ line }}</li>
+                  }
+                </ul>
+              </div>
+            }
+          }
+        }
+        <ro-detail-footer [details]="cand.tooltip.body?.detailFooter" />
+      } @else {
+        <div class="cmp-hint">
+          {{ 'equipment.panel.comparisonHint' | translate }}
+        </div>
+      }
+    </div>
+  }
+
+  <div class="inv-box">
+    <div class="box-title">{{ 'equipment.panel.forThisSlot' | translate }} ({{ candidates().length }})</div>
+    <ro-item-pages [index]="pager.index()" [count]="pager.pages()"
+      (pageChange)="pager.index.set($event); hoveredCandidateUid.set(null); grid.scrollTop = 0" />
+    <div class="cand-list" #grid>
+      @for (cand of visibleCandidates(); track cand.gear.uid) {
+        <div
+          class="cand" [attr.data-uid]="cand.gear.uid"
+          [class]="'q' + (cand.gear.quality ?? 0)"
+          [class.sel]="hoveredCandidateUid() === cand.gear.uid"
+          [class.worn]="!!cand.holder"
+          [roQualityTooltip]="cand.tooltip"
+          (mouseenter)="hoveredCandidateUid.set(cand.gear.uid)"
+          (focus)="hoveredCandidateUid.set(cand.gear.uid)"
+          data-ui-click tabindex="0"
+          (click)="onCandidateClick(cand)"
+          (keydown.enter)="activateCandidateFromKey($event)"
+          (keydown.space)="activateCandidateFromKey($event)"
+        >
+          <ro-gear-icon class="slot-icon" [itemId]="cand.gear.itemId" [quality]="cand.gear.quality" />
+          <div class="cand-info">
+            <b [class]="cand.rarityCls">{{ cand.name }}</b>
+            <small>{{ cand.holder ? ('equipment.panel.wornBy' | translate: { who: cand.holder }) : (selectedSlotLabelKey() | translate) }}</small>
+          </div>
+          <div class="cand-side">
+            <span class="gs">GS <b>{{ cand.score }}</b>
+              @if (cand.diff !== 0) {
+                <i [class]="cand.diff > 0 ? 'up' : 'down'">{{ cand.diff > 0 ? '▲' : '▼' }}{{ cand.diff > 0 ? cand.diff : -cand.diff }}</i>
+              }
+            </span>
+            @if (cand.gear.uid !== currentEquippedGear()?.uid && canEditSockets(cand.gear)) {
+              <button type="button" roButton size="small" [attr.data-open-gear-socket]="cand.gear.uid"
+                (click)="openGearSockets.emit(cand.gear.uid)">
+                {{ 'npc.jeweler.socket' | translate }}
+              </button>
+            }
+            @if (!cand.holder) {
+              <button type="button" roButton size="small" class="cand-eq" (click)="onEquipCandidate(cand)">
+                {{ 'equipment.actions.equip' | translate }}
+              </button>
+            }
+          </div>
+        </div>
+      } @empty {
+        <div class="empty-note">{{ 'equipment.panel.emptyCandidates' | translate }}</div>
+      }
+    </div>
+  </div>
+</div>

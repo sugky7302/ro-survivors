@@ -41,6 +41,21 @@ describe('BattleHudComponent 戰鬥狀態', () => {
     return fixture;
   }
 
+  it.each([4, 5, 6])('普攻與 %i 招各自顯示，249 毫秒隱藏遮罩，250 毫秒保留，無目標重試顯示就緒', async maxSkills => {
+    const skills = ['atk_sword', 'bash', 'firebolt', 'coldbolt', 'sight', 'magnum', 'fire_wall'].slice(0, maxSkills + 1).map((id, index) => ({
+      id, nameKey: id, icon: id + '.png', isBasic: !index, cooldownMs: 120,
+      maxCooldownMs: index ? 250 : 249, retrying: index === 2,
+    }));
+    const fixture = await render({ skills, maxSkills });
+    const root: HTMLElement = fixture.nativeElement;
+    expect(root.querySelectorAll('.skill-slot img')).toHaveLength(maxSkills + 1);
+    expect(root.querySelectorAll('.skill-slot.empty')).toHaveLength(0);
+    expect(root.querySelector('.skill-slot.basic.fast')).toBeTruthy();
+    expect(root.querySelector('.basic .cd')).toBeNull();
+    expect(root.querySelector('[data-cd="bash"]')).toBeTruthy();
+    expect(root.querySelector('[data-testid="cd-firebolt"].ready')).toBeTruthy();
+  });
+
   it('HP 低於 25% 時 HP 條加上 low（原作 k<25）', async () => {
     const low = await render({ hp: 24, maxHp: 100 });
     expect(low.nativeElement.querySelector('[data-testid="hud-hp"]').classList.contains('low')).toBe(true);

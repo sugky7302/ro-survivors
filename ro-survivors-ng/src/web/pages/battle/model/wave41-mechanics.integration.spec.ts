@@ -4,15 +4,14 @@ import { normalizeAccountStash } from '@game/inventory';
 import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@game/characters';
 import {
   DEFAULT_DIFFICULTY, createTowerProgress, recordTowerRunProgress, type BattleInitConfig,
-  type BattleSimulator, computeSkillDeityMod, createBattleSimulator, createRuntimeSkillSlot,
-  getSkillCountCardsRemaining, rollSkillUpgrade, SKILL_DEITY_RULE, skillDeityRankForLevel,
+  type BattleSimulator, createBattleSimulator, createRuntimeSkillSlot,
+  getSkillCountCardsRemaining, rollSkillUpgrade,
 } from '@game/stages';
 import { DEFAULT_PREFERENCES } from '@web/adapters/player-settings';
 import type { RunSnapshotV1 } from '@game';
 import { CARD_MELEE_BASIC_TARGET_CAP, CARD_PROJECTILE_CAP, CARD_PULSE_CAP, CARD_TARGET_CAP } from '@game/skills';
 import { GameAudio, bgmUrl } from '@web/adapters/audio';
 import { resolveBattleBgmTrack, stageBgmId } from '@web/adapters/audio/battle';
-import { buildRunItemHudView } from '@web/ui/arena-panels';
 
 const CENTER = 1200;
 const IDLE = { moveX: 0, moveY: 0 };
@@ -97,85 +96,27 @@ describe('Wave 41 (1) 技能升級卡數量與目標上限（soul_linker countLe
   });
 });
 
-describe('Wave 41 (2) Deity 局內技能進化系統（D0={level:20,every:10} / JJ / 選單 / 升階 / 塔內隱藏）', () => {
-  it('獨立開關可處理已開啟的神祇選單，並保存到續玩', () => {
-    const config = makeConfig({ testInitialSkills: ['bash'] });
-    const sim = restoreSim(config, { level: 20, weapons: [{ id: 'bash', history: [] }], slots: ['bash'] });
-    expect(sim.openSkillDeityPicker().pendingPicker?.source).toBe('deity');
-    expect(sim.setAutoSelectSkills(true).pendingPicker?.source).toBe('deity');
-    expect(sim.setAutoSelectChests(true).pendingPicker?.source).toBe('deity');
-    const next = sim.setAutoSelectDeity(true);
-    expect(next.pendingPicker).toBeNull();
-    expect(next.player.skillDeityId).toBe('bash');
-    const snapshot = sim.toSnapshot(0);
-    expect(snapshot.autoDeity).toBe(1);
-    expect(sim.fromSnapshot(snapshot, config)).toMatchObject({ autoDeity: true, player: { skillDeityId: 'bash' } });
-  });
-  it('JJ(level) 依 D0={level:20,every:10} 計算階級，Lv 20 自動開啟 Deity 選擇、套用增幅並每 10 級自動升階', () => {
-    expect(SKILL_DEITY_RULE).toEqual({ level: 20, every: 10 });
-    expect(skillDeityRankForLevel(19)).toBe(0);
-    expect(skillDeityRankForLevel(20)).toBe(1);
-    expect(skillDeityRankForLevel(29)).toBe(1);
-    expect(skillDeityRankForLevel(30)).toBe(2);
-    expect(skillDeityRankForLevel(40)).toBe(3);
-
-    // Lv 19 撿取經驗升至 Lv 20，選完一般升級卡後自動開啟 source:'deity' 選單
+describe('跨越舊技能神祇門檻', () => {
+  it.each([20, 30, 40])('Lv.%i 只處理一次一般選卡', level => {
     const sim = restoreSim(makeConfig({ isStory: true, testInitialSkills: ['bash'] }), {
-      level: 19,
+      level: level - 1,
       exp: 999,
       expNext: 1000,
       weapons: [{ id: 'bash', history: [] }],
       slots: ['bash'],
       pickups: [{ kind: 'gem', x: CENTER, y: CENTER, value: 10 }],
     });
-    const baseBashDmgMod = sim.getState().player.stats.skillMods['bash']?.dmg ?? 0;
 
-    // 升到 Lv 20 -> 先開啟一般升級選單
+
     let state = sim.step(50, IDLE);
-    expect(state.player.level).toBe(20);
+    expect(state.player.level).toBe(level);
     expect(state.phase).toBe('picker');
     expect(state.pendingPicker?.source).toBe('level');
 
-    // 選完一般升級卡後自動彈出 Deity 選擇視窗（source: 'deity'）
     state = sim.choosePickerOption(0);
-    expect(state.phase).toBe('picker');
-    expect(state.pendingPicker?.source).toBe('deity');
-    expect(state.pendingPicker?.choices.some((c) => c.kind === 'deity' && c.targetId === 'bash')).toBe(true);
-
-    const bashChoiceIdx = state.pendingPicker!.choices.findIndex((c) => c.targetId === 'bash');
-    state = sim.choosePickerOption(bashChoiceIdx);
     expect(state.phase).toBe('running');
-    expect(state.player.skillDeityId).toBe('bash');
-    expect(state.player.skillDeityRank).toBe(1);
-    expect(state.player.runItemSlots.skill).toEqual({ item: 'bash', vals: [1], quality: 4 });
-
-    // 確認 bash Deity 1 階增幅（+20% 傷害、+1 目標）實際寫入 stats.skillMods
-    const rank1Mod = computeSkillDeityMod('bash', 1)!;
-    expect(state.player.stats.skillMods['bash']!.dmg).toBeCloseTo(baseBashDmgMod + (rank1Mod.mod.dmg ?? 0), 4);
-    expect(state.player.stats.skillMods['bash']!.targets).toBeGreaterThanOrEqual(1);
-
-    // 快照往返升至 Lv 30 與 Lv 40：syncSkillDeity 自動把 vals 長度同步為 2 階與 3 階
-    const snapLv30 = { ...sim.toSnapshot(0), level: 30 };
-    sim.fromSnapshot(snapLv30, makeConfig({ isStory: true }));
-    const state30 = sim.getState();
-    expect(state30.player.skillDeityRank).toBe(2);
-    expect(state30.player.runItemSlots.skill?.vals).toHaveLength(2);
-    expect(state30.player.stats.skillMods['bash']!.dmg).toBeCloseTo(baseBashDmgMod + 0.4, 4);
-
-    const hud30 = buildRunItemHudView(
-      { runItemSlots: state30.player.runItemSlots, level: 30, isEndless: false, needsSkillDeity: false },
-      null,
-    );
-    expect(hud30.slots[5]).toMatchObject({ slot: 'skill', state: 'filled', level: 1, quality: 4 });
-
-    // 無盡之塔（endless）：Lv 25 也不觸發 needsSkillDeity，skill 格保持 hidden
-    const towerSim = restoreSim(makeConfig({ stageId: 'endless' }), { level: 25 });
-    expect(towerSim.getState().player.needsSkillDeity).toBe(false);
-    const towerHud = buildRunItemHudView(
-      { runItemSlots: towerSim.getState().player.runItemSlots, level: 25, isEndless: true, needsSkillDeity: false },
-      null,
-    );
-    expect(towerHud.slots[5]).toMatchObject({ slot: 'skill', state: 'hidden' });
+    expect(sim.openSkillDeityPicker().pendingPicker).toBeFalsy();
+    expect(sim.setAutoSelectDeity(true).player.skillDeityRank).toBe(0);
   });
 });
 

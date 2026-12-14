@@ -5,7 +5,11 @@ import { SOUTH_GATE, SOUTH_GATE_NPCS, southGateWalkGrid } from './south-gate';
 import { TownEngine } from './town-movement';
 
 describe('南門據點', () => {
-  it('從原本的 NPC 取得九個共用服務及三個出發窗口，並把塔樓與訓練場入口留在中心廣場', () => {
+  it('沿用廣場服務，並把塔樓與訓練場入口留在中心廣場', () => {
+    for (const map of [PLAZA_NPCS, SOUTH_GATE_NPCS]) {
+      expect(map.filter(npc => npc.id === 'smith')).toHaveLength(1);
+      expect(map.some(npc => npc.id === 'jeweler')).toBe(false);
+    }
     expect(SOUTH_GATE_NPCS.map(({ id }) => id).sort()).toEqual(
       PLAZA_NPCS.filter(({ id }) => id !== 'tower' && id !== TRAINING_GROUND_NPC_ID).map(({ id }) => id).sort(),
     );

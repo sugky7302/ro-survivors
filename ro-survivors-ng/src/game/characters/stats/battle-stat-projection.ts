@@ -1,7 +1,6 @@
 import type { RunCheatState } from '../../saves/run-session';
 import { applyTowerUpgradesToStats } from '../../modes/endless-tower/tower-stats';
-import { defToDamageReduction } from '../../equipment/refine.rules';
-import { MAX_DAMAGE_REDUCTION } from '../../combat/formulas';
+import { mitigation } from '../../combat/damage-factors';
 import { computeBattleStats, type ComputeStatsInput, type ComputedBattleStats } from './compute-battle-stats';
 
 /** 開局預覽只接收持久配裝和規則。局內卡片、臨時增益與等級由正式模擬另行提供。 */
@@ -37,12 +36,16 @@ export function adjustedHp(hp: number, previousMax: number, nextMax: number): nu
   return previousMax > 0 ? Math.min(nextMax, hp + Math.max(0, nextMax - previousMax)) : hp;
 }
 
-/** 從開局實值產生角色面板的顯示單位。綜合防禦摘要包含護甲與體質，不能回填受擊公式。 */
+/** 從開局實值產生角色面板的顯示單位。防禦已含體質，護甲在受擊時獨立扣除。 */
 export function characterStatSummary(input: LoadoutInput) {
   const { stats, derived } = computeLoadoutStats(input);
   const { str, agi, vit, int, dex, luk } = stats;
-  const defense = stats.def + stats.armor + vit * 0.5;
-  const reduction = Math.min(MAX_DAMAGE_REDUCTION, stats.damageReduction + defToDamageReduction(defense));
+  const defense = stats.def;
+  /** 以中性傷害預覽防禦與常駐減傷，護甲固定扣值另列。 */
+  const reductionPct = (physicalShare: number) => {
+    const factor = mitigation(physicalShare, 'neutral', undefined, defense, stats.mdef);
+    return Math.round((1 - factor * (1 - stats.damageReduction)) * 1000) / 10;
+  };
   return {
     primary: { str, agi, vit, int, dex, luk },
     derived: {
@@ -54,7 +57,10 @@ export function characterStatSummary(input: LoadoutInput) {
       powerRanged: Math.round(derived.powerRanged * 100) / 100,
       powerMagic: Math.round(derived.powerMagic * 100) / 100,
       def: Math.round(defense * 10) / 10,
-      damageReductionPct: Math.round(reduction * 1000) / 10,
+      mdef: Math.round(stats.mdef * 10) / 10,
+      damageReductionPct: reductionPct(1),
+      magicReductionPct: reductionPct(0),
+      generalReductionPct: Math.round(stats.damageReduction * 1000) / 10,
       critChancePct: Math.round(stats.critChance * 1000) / 10,
       critMultPct: Math.round(stats.critMult * 100),
       fleePct: Math.round(stats.flee * 1000) / 10,

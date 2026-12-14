@@ -12,6 +12,7 @@ export interface SkillCooldownView {
   readonly icon: string;
   readonly cooldownMs: number;
   readonly maxCooldownMs: number;
+  readonly retrying?: boolean;
   /** 是否為基本武器攻擊（原作 `.skill-slot.basic` 後接 `.slot-sep`）。 */
   readonly isBasic?: boolean;
   /** 是否為被動技能（原作 `.skill-slot.passive`）。 */
@@ -60,7 +61,7 @@ export interface RunItemHudView {
 
 /** 原作 df() 的固定槽位。由戰鬥頁面依原作順序提供。 */
 export interface RunItemSlotHudView {
-  readonly slot: 'potion' | 'elixir' | 'blessing' | 'dish' | 'deity' | 'skill';
+  readonly slot: 'bag1' | 'bag2' | 'bag3' | 'bag4' | 'bag5' | 'bag6' | 'potion' | 'elixir' | 'blessing' | 'dish' | 'deity' | 'skill';
   readonly nameKey: string;
   readonly nameArgs?: TranslationArgs;
   readonly itemId: string | null;

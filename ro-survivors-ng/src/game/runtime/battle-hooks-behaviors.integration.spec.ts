@@ -124,12 +124,12 @@ describe('模擬器整合測試：天賦鉤子（cast / damageMult / kill / burn
         seed: 303,
       }),
     );
-    // 目標 A（凍結、maxHp 80，被擊殺後引爆 10% maxHp 冰爆傷及鄰近目標 B）
+    // 目標 A（凍結、maxHp 40，被擊殺後引爆 10% maxHp 冰爆傷及鄰近目標 B）
     sim.spawnTestMonster({
       defId: 'poring',
       x: 1235,
       y: 1200,
-      hp: 80,
+      hp: 40,
       statuses: { freezeMs: 10_000 },
     });
     const neighborId = sim.spawnTestMonster({
@@ -153,13 +153,13 @@ describe('模擬器整合測試：天賦鉤子（cast / damageMult / kill / burn
     const coldbolt = state.damageLog.find((d) => d.skillId === 'coldbolt');
     const neighbor = state.monsters.find((m) => m.id === neighborId);
     expect(sawIceBurstFx).toBe(true);
-    expect(coldbolt?.totalDamage).toBe(18);
-    expect(coldbolt?.byPart).toEqual({ 'Estallido helado': 18 });
+    expect(coldbolt?.totalDamage).toBe(9);
+    expect(coldbolt?.byPart).toEqual({ 'Estallido helado': 9 });
     expect(state.damageLog.some(({ skillId }) => skillId === 'frost_diver')).toBe(false);
     expect(neighbor?.hp ?? 50_000).toBeLessThan(50_000);
   });
 
-  it('缺陷修正 burnRamp（ha.cast #12）：施放 firebolt 疊層後提高後續燃燒 DPS，且 4 秒後到期歸一', () => {
+  it('舊火箭術神祇不再提高燃燒傷害，既存倍率仍依時限到期', () => {
     // 純倍率規則驗證（對齊 soul_linker _d={per:0.01, max:20, secs:4} 與 main ignite @546672）
     expect(getBurnRampMultiplier({ fireboltBurnRamp: 0, fireboltBurnRampUntilSec: 10 }, 1)).toBe(1);
     expect(
@@ -169,7 +169,7 @@ describe('模擬器整合測試：天賦鉤子（cast / damageMult / kill / burn
       getBurnRampMultiplier({ fireboltBurnRamp: 5, fireboltBurnRampUntilSec: 4 }, 4 + FIREBOLT_BURN_RAMP_SECS),
     ).toBe(1);
 
-    // 端對端整合：先施放 firebolt 疊層，再由第二次 magnum（cdBase=10s）點燃目標，燃燒 DPS 高於無 firebolt 疊層
+    // 比較舊技能槽被忽略後，怒爆的燃燒是否仍有額外加成。
     const measureSecondMagnumBurnDps = (skills: readonly string[]) => {
       const sim = createBattleSimulator();
       const config = {
@@ -200,7 +200,7 @@ describe('模擬器整合測試：天賦鉤子（cast / damageMult / kill / burn
     const burnWithoutFirebolt = measureSecondMagnumBurnDps(['magnum']);
     const burnWithFirebolt = measureSecondMagnumBurnDps(['firebolt', 'magnum']);
     expect(burnWithoutFirebolt).toBeGreaterThan(0);
-    expect(burnWithFirebolt).toBeGreaterThan(burnWithoutFirebolt);
+    expect(burnWithFirebolt).toBeCloseTo(burnWithoutFirebolt);
   });
 
   it('Mastering 分裂（¡Me parto en Porings!）：召喚出 8 隻 Poring', () => {

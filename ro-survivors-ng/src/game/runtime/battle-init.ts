@@ -57,6 +57,11 @@ export interface BattleTestMonsterSpec {
 
 /** 設定單局的角色與規則。劇情局在開局或還原時須提供該局專用的控制器。 */
 export interface BattleInitConfig {
+  /** 新版普隆德拉一般遠征使用 15 分鐘腳本，續玩以存檔為準。 */
+  readonly firstExpedition?: boolean;
+  /** 新遠征使用三段計時。舊重播與續玩以存檔旗標為準。 */
+  readonly phasedSkills?: boolean;
+  readonly expeditionPlan?: import('../equipment/loadouts/expedition-pool').ExpeditionPlan;
   /** 僅用於訓練複本。固定目標取代波次，停用擊殺結算與通關。 */
   readonly training?: true;
   /** 舊重播和舊快照直接指定 false。 */

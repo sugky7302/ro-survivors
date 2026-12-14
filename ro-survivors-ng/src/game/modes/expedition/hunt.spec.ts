@@ -81,7 +81,8 @@ function defeatCoco(run: ReturnType<typeof startExpedition>) {
     defId: 'coco', x: state.player.x + 55, y: state.player.y - 26, hp: 1, bornAtSec: -1,
     statuses: { stunMs: 10000 },
   });
-  for (let i = 0; i < 50; i++) {
+  // ASPD 150 首次動作需一秒，另留彈道或近戰延遲時間。
+  for (let i = 0; i < 100; i++) {
     simulator.step(16, { moveX: 0, moveY: 0 });
     if (simulator.drainEvents().some(event => event.type === 'monster_die' && event.monsterId === enemy)) {
       const saved = simulator.toSnapshot(200);

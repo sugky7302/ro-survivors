@@ -1,33 +1,23 @@
-import { RUN_ITEM_SPECS, EXPANDED_RUN_ITEM_SPECS } from '@game/items';
+import { BAG_SLOTS, EXPEDITION_ITEM_BY_ID, RUN_ITEM_SPECS, EXPANDED_RUN_ITEM_SPECS } from '@game/items';
 import { getRarityByIndex } from '@web/shared/rarity';
-import { deityEffectTexts } from '@web/ui/skill';
-import { type BattleRunItemSlotEntry, BattleRunItemSlotId, getActiveSkillSpec } from '@game/stages';
-import { resolveManifestIconUrl, resolveManifestItemIconUrl, type AssetManifest } from '@web/adapters/assets';
+import { type BattleRunItemSlotEntry, type BattleRunItemSlotId } from '@game/stages';
+import { resolveManifestItemIconUrl, type AssetManifest } from '@web/adapters/assets';
 import type { Locale, TranslationArgs, Translator } from '@web/adapters/locale';
 import type { RunItemHudView } from '@web/ui/battle-hud';
 import type { QualityTooltipContent } from '@web/ui/controls';
 import { chestCardCopy, chestItemIcon, runItemTooltip } from '@web/ui/run-item';
 
-/** 原作局內道具 6 個固定格定義（`soul_linker` `uk` / `main` `Hi`）。 */
+/** 局內道具欄位定義（`soul_linker` `uk` / `main` `Hi`）。 */
 export interface RunItemSlotMeta {
   readonly id: BattleRunItemSlotId;
   readonly nameKey: string;
 }
 
-export const RUN_ITEM_SLOTS: readonly RunItemSlotMeta[] = [
-  { id: 'potion', nameKey: 'battle.ui.potion' },
-  { id: 'elixir', nameKey: 'battle.ui.elixir' },
-  { id: 'blessing', nameKey: 'battle.ui.blessing' },
-  { id: 'dish', nameKey: 'battle.ui.dish' },
-  { id: 'deity', nameKey: 'battle.ui.artifact' },
-  { id: 'skill', nameKey: 'skill.picker.deity' },
-] as const;
+export const RUN_ITEM_SLOTS: readonly RunItemSlotMeta[] = BAG_SLOTS.map(id => ({ id, nameKey: 'skill.picker.items' }));
 
 export const RUN_ITEM_SLOT_ORDER: readonly BattleRunItemSlotId[] = RUN_ITEM_SLOTS.map((s) => s.id);
 export const RUN_ITEM_MAX_SLOTS = RUN_ITEM_SLOTS.length;
 
-/** 原作技能 Deity 解鎖等級（`soul_linker` `D0.level = 20` / `main` `Hu.level`）。 */
-export const SKILL_DEITY_UNLOCK_LEVEL = 20;
 
 export const RunItemSlotState = {
   Filled: 'filled',
@@ -43,7 +33,7 @@ export type RunItemSlotState = (typeof RunItemSlotState)[keyof typeof RunItemSlo
 /** 單一固定格的完整 HUD view。 */
 export interface RunItemSlotView {
   readonly slot: BattleRunItemSlotId;
-  /** 格子顯示／tooltip 名稱 key（已填為道具或技能鍵；空格為槽位名稱鍵；pending 為 'skill.picker.chooseDeity'；locked 為 'battle.ui.deityChosenOnReachingLvN'）。 */
+  /** 已填入時使用道具名稱，空格使用共用標籤。 */
   readonly nameKey: string;
   /** 翻譯參數（locked 狀態帶 `{ n: 20 }`）。 */
   readonly nameArgs?: TranslationArgs;
@@ -88,7 +78,7 @@ export interface RunItemHudInput {
 }
 
 /**
- * 由 `player.runItemSlots`（一格一類）組裝原作 `df()` 6 個固定格（`potion`/`elixir`/`blessing`/`dish`/`deity`/`skill`）。
+ * 由 `player.runItemSlots`（一格一類）組裝原作 `df()` 道具欄（`potion`/`elixir`/`blessing`/`dish`）。
  * 同時輸出相容既有 `BattleHudView` 的 `runItems` / `runItemSlots` / `runItemMaxSlots`。
  */
 export function buildRunItemHudView(
@@ -97,61 +87,38 @@ export function buildRunItemHudView(
 ): RunItemHudBundle {
   const slotMap = new Map<BattleRunItemSlotId, BattleRunItemSlotEntry>();
   if (input.runItemSlots) {
-    for (const meta of RUN_ITEM_SLOTS) {
-      const entry = input.runItemSlots[meta.id];
-      if (entry && entry.vals.length > 0) {
-        slotMap.set(meta.id, entry);
-      }
+    const keys = [...BAG_SLOTS, 'potion', 'elixir', 'blessing', 'dish'] as const;
+    for (const id of keys) {
+      const entry = input.runItemSlots[id];
+      if (!entry?.vals.length || slotMap.size >= BAG_SLOTS.length) continue;
+      slotMap.set(id as BattleRunItemSlotId, entry);
     }
   } else if (input.runItems) {
-    // 舊格式相容：同類道具只保留最後一筆，維持一格一類不變量。
     for (const [itemId, entry] of Object.entries(input.runItems)) {
-      const spec = RUN_ITEM_SPECS[itemId] ?? EXPANDED_RUN_ITEM_SPECS[itemId];
-      if (!spec || entry.vals.length === 0) continue;
-      slotMap.set(spec.slot, {
-        item: itemId,
-        vals: entry.vals,
-        quality: entry.quality ?? 0,
-      });
+      const spec = EXPEDITION_ITEM_BY_ID.get(itemId) ?? RUN_ITEM_SPECS[itemId] ?? EXPANDED_RUN_ITEM_SPECS[itemId];
+      if (!spec || !entry.vals.length || slotMap.size >= BAG_SLOTS.length) continue;
+      slotMap.set(BAG_SLOTS[slotMap.size], { item: itemId, vals: entry.vals, quality: entry.quality ?? 0 });
     }
   }
-
-  const level = input.level ?? 1;
-  const isEndless = Boolean(input.isEndless);
-  const deitySlot = slotMap.get('deity');
-  const hasSkillDeity = Boolean(slotMap.has(BattleRunItemSlotId.Skill) || (deitySlot && !RUN_ITEM_SPECS[deitySlot.item]));
-  const needsSkillDeity = Boolean(input.needsSkillDeity);
-
-  const slots: RunItemSlotView[] = RUN_ITEM_SLOTS.map(({ id: slotId, nameKey: slotNameKey }) => {
+  const order = [...slotMap.keys(), ...BAG_SLOTS.filter(id => !slotMap.has(id))].slice(0, BAG_SLOTS.length);
+  const slots: RunItemSlotView[] = order.map(slotId => {
     const entry = slotMap.get(slotId);
     if (entry) {
-      const itemSpec = RUN_ITEM_SPECS[entry.item] ?? EXPANDED_RUN_ITEM_SPECS[entry.item];
-      const skillSpec = itemSpec ? undefined : getActiveSkillSpec(entry.item);
-      const icon = manifest
-        ? itemSpec
-          ? (resolveManifestItemIconUrl(manifest, itemSpec.icon) ?? '')
-          : skillSpec
-            ? (resolveManifestIconUrl(manifest, skillSpec.icon) ?? '')
-            : ''
-        : '';
+      const itemSpec = EXPEDITION_ITEM_BY_ID.get(entry.item) ?? RUN_ITEM_SPECS[entry.item] ?? EXPANDED_RUN_ITEM_SPECS[entry.item];
+      const icon = manifest && itemSpec ? resolveManifestItemIconUrl(manifest, itemSpec.icon) ?? '' : '';
       const rarity = getRarityByIndex(entry.quality);
-      const nameKey = itemSpec?.name ?? skillSpec?.name ?? entry.item;
+      const nameKey = itemSpec?.name ?? entry.item;
       const level = Math.max(0, entry.vals.length - 1);
       const t = input.translate;
-      const isSkillDeity = Boolean(skillSpec) || slotId === BattleRunItemSlotId.Skill;
-      const cooldown = isSkillDeity ? input.skillCooldowns?.find(({ id }) => id === entry.item) : undefined;
-      const copy = t && !isSkillDeity ? chestCardCopy(entry.item, undefined, entry.vals, t, input.locale) : undefined;
+      const copy = t ? chestCardCopy(entry.item, undefined, entry.vals, t, input.locale) : undefined;
       const tooltip = t && runItemTooltip({
-        slot: isSkillDeity ? 'skill' : slotId,
+        slot: itemSpec?.slot ?? 'dish',
         title: t('hud.runTooltip.itemTitle', { name: t(nameKey), level }),
         icon: chestItemIcon(entry.item, icon),
         quality: rarity.index,
-        lines: isSkillDeity
-          ? deityEffectTexts(entry.item, entry.vals.length, t)
-          : copy?.lines ?? [],
+        lines: copy?.lines ?? [],
         effectRows: copy?.effectRows,
         stacks: entry.vals.length,
-        cooldown: cooldown && { currentMs: cooldown.cooldownMs, totalMs: cooldown.maxCooldownMs },
       }, t);
       return {
         slot: slotId,
@@ -166,49 +133,9 @@ export function buildRunItemHudView(
       };
     }
 
-    if (slotId === BattleRunItemSlotId.Skill) {
-      if (isEndless || hasSkillDeity) {
-        return {
-          slot: slotId,
-          nameKey: slotNameKey,
-          itemId: null,
-          icon: '',
-          quality: null,
-          qualityCls: '',
-          level: 0,
-          state: 'hidden',
-        };
-      }
-      if (needsSkillDeity) {
-        return {
-          slot: slotId,
-          nameKey: 'skill.picker.chooseDeity',
-          itemId: null,
-          icon: '',
-          quality: null,
-          qualityCls: '',
-          level: 0,
-          state: 'pending',
-        };
-      }
-      if (level < SKILL_DEITY_UNLOCK_LEVEL) {
-        return {
-          slot: slotId,
-          nameKey: 'battle.ui.deityChosenOnReachingLvN',
-          nameArgs: { n: SKILL_DEITY_UNLOCK_LEVEL },
-          itemId: null,
-          icon: '',
-          quality: null,
-          qualityCls: '',
-          level: 0,
-          state: 'locked',
-        };
-      }
-    }
-
     return {
       slot: slotId,
-      nameKey: slotNameKey,
+      nameKey: 'skill.picker.items',
       itemId: null,
       icon: '',
       quality: null,

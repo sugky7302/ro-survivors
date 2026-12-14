@@ -18,5 +18,10 @@ export const BASE_LEVEL_UP_HEAL_PCT = 0.3;
 /** 升級三選一的可選卡片數（soul_linker `Co.rollChoices` = 3）。 */
 export const RUN_LEVEL_CARD_CHOICES = 3;
 
-/** 原作 fa。一轉與二轉可學的局內技能格數。 */
-export const RUN_SKILL_SLOTS = { 1: 4, 2: 5 } as const;
+/** 普攻獨立。進階二轉仍屬二階，第六格保留給未來三轉。 */
+export const RUN_SKILL_SLOTS = { 1: 4, 2: 5, 3: 6 } as const;
+
+/** 依戰鬥職階取得主動格上限。未識別的職階沿用一轉容量。 */
+export function maxSkillSlotsForRank(rank: number): number {
+  return RUN_SKILL_SLOTS[rank === 3 || rank === 2 ? rank : 1];
+}

@@ -1,4 +1,16 @@
 {
+  "99001": {
+    "name": "Carta Cavaleiro Sanguinário",
+    "effect": {
+      "1": "8% ao acertar para lançar Chuva de Meteoros Nv.5 no alvo. Recarga de 0,25 s. Não ocupa espaço."
+    }
+  },
+  "99002": {
+    "name": "Carta Formiga Negra",
+    "effect": {
+      "1": "Com Orc Zumbi e Esqueleto em outras peças, magias de carta ativam 50% mais e usam o maior nível de habilidade ativa."
+    }
+  },
   "4001": {
     "name": "Carta Poring",
     "effect": {
@@ -839,7 +851,6 @@
   "socket": {
     "incompatibleSlot": "Esta carta só encaixa em {slot}.",
     "alreadyInSlot": "Esta carta já está no encaixe selecionado.",
-    "forgeAtJeweler": "Vá ao joalheiro para gerenciar os encaixes de cartas do equipamento forjado.",
     "remove": "Remover cartas",
     "removeAll": "Remover todas as cartas",
     "removeEquippedMany": "{n} cartas serão removidas de todo o equipamento que você está usando. Elas voltam para o seu álbum.",
@@ -967,7 +978,7 @@
   "4142": {
     "name": "Carta Doppelganger",
     "effect": {
-      "1": "Velocidade de ataque básico +15%"
+      "1": "ASPD +2"
     }
   }
 }

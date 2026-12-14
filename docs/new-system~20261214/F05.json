@@ -1,0 +1,7124 @@
+{
+  "F05-touch-auto": {
+    "version": {
+      "commit": "fa99cac3",
+      "version": "0.7.0"
+    },
+    "touch": true,
+    "scan": false,
+    "bundleSha256": "f10193863a59081146418c330a706caf63a00ab9c0258a6fe5d7cd66c28363b9",
+    "device": [
+      "darwin",
+      "arm64",
+      "Apple M1 Pro"
+    ],
+    "chromium": "151.0.7922.34",
+    "viewport": {
+      "width": 390,
+      "height": 800
+    },
+    "seed": 20261214,
+    "frames": 60,
+    "results": {
+      "opening": [
+        {
+          "operationMs": [
+            0.3,
+            0.9,
+            1.9
+          ],
+          "frameMs": [
+            8.3,
+            9.4,
+            10.1
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 4,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 7,
+            "damage": 5,
+            "endMs": 1000,
+            "monsters": 4
+          },
+          "retainedBytes": 6570512
+        },
+        {
+          "operationMs": [
+            0.4,
+            1.7,
+            3
+          ],
+          "frameMs": [
+            8.3,
+            9.2,
+            9.8
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 4,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 7,
+            "damage": 5,
+            "endMs": 1000,
+            "monsters": 4
+          },
+          "retainedBytes": 6643672
+        },
+        {
+          "operationMs": [
+            0.4,
+            1.5,
+            2.5
+          ],
+          "frameMs": [
+            8.3,
+            9.2,
+            10.1
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 4,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 7,
+            "damage": 5,
+            "endMs": 1000,
+            "monsters": 4
+          },
+          "retainedBytes": 6666772
+        },
+        {
+          "operationMs": [
+            0.3,
+            1,
+            2.8
+          ],
+          "frameMs": [
+            8.3,
+            9.5,
+            10
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 4,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 7,
+            "damage": 5,
+            "endMs": 1000,
+            "monsters": 4
+          },
+          "retainedBytes": 6714096
+        },
+        {
+          "operationMs": [
+            0.3,
+            0.5,
+            2.7
+          ],
+          "frameMs": [
+            8.3,
+            8.6,
+            10
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 4,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 7,
+            "damage": 5,
+            "endMs": 1000,
+            "monsters": 4
+          },
+          "retainedBytes": 6726336
+        }
+      ],
+      "dense600": [
+        {
+          "operationMs": [
+            1.4,
+            3.4,
+            5.5
+          ],
+          "frameMs": [
+            8.3,
+            9.5,
+            10
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 601000,
+            "monsters": 185
+          },
+          "retainedBytes": 6905072
+        },
+        {
+          "operationMs": [
+            1.1,
+            2.8,
+            6.2
+          ],
+          "frameMs": [
+            8.3,
+            8.8,
+            10.3
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 601000,
+            "monsters": 185
+          },
+          "retainedBytes": 7143772
+        },
+        {
+          "operationMs": [
+            1.3,
+            2.4,
+            4.2
+          ],
+          "frameMs": [
+            8.3,
+            9.7,
+            10.2
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 601000,
+            "monsters": 185
+          },
+          "retainedBytes": 7149332
+        },
+        {
+          "operationMs": [
+            0.8,
+            2.1,
+            5.6
+          ],
+          "frameMs": [
+            8.3,
+            9.1,
+            10
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 601000,
+            "monsters": 185
+          },
+          "retainedBytes": 7174212
+        },
+        {
+          "operationMs": [
+            0.8,
+            2.7,
+            3
+          ],
+          "frameMs": [
+            8.3,
+            8.5,
+            9.7
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 601000,
+            "monsters": 185
+          },
+          "retainedBytes": 7173828
+        }
+      ],
+      "dense705": [
+        {
+          "operationMs": [
+            1.2,
+            2.6,
+            7.2
+          ],
+          "frameMs": [
+            8.3,
+            9.4,
+            9.9
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 706000,
+            "monsters": 185
+          },
+          "retainedBytes": 7192444
+        },
+        {
+          "operationMs": [
+            1,
+            2.4,
+            6.9
+          ],
+          "frameMs": [
+            8.3,
+            9.7,
+            9.8
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 706000,
+            "monsters": 185
+          },
+          "retainedBytes": 7202620
+        },
+        {
+          "operationMs": [
+            1.4,
+            3.3,
+            6.9
+          ],
+          "frameMs": [
+            8.3,
+            9.3,
+            10
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 706000,
+            "monsters": 185
+          },
+          "retainedBytes": 7211380
+        },
+        {
+          "operationMs": [
+            1,
+            2.7,
+            4.4
+          ],
+          "frameMs": [
+            8.3,
+            8.8,
+            9.5
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 706000,
+            "monsters": 185
+          },
+          "retainedBytes": 7211576
+        },
+        {
+          "operationMs": [
+            1.2,
+            2.4,
+            6.7
+          ],
+          "frameMs": [
+            8.3,
+            9.5,
+            10.1
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 706000,
+            "monsters": 185
+          },
+          "retainedBytes": 7211624
+        }
+      ],
+      "dense810": [
+        {
+          "operationMs": [
+            1.5,
+            2.4,
+            5.6
+          ],
+          "frameMs": [
+            8.3,
+            9.5,
+            10
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 7,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 811000,
+            "monsters": 187
+          },
+          "retainedBytes": 7212068
+        },
+        {
+          "operationMs": [
+            1.2,
+            2.5,
+            5.3
+          ],
+          "frameMs": [
+            8.3,
+            9,
+            9.9
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 7,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 811000,
+            "monsters": 187
+          },
+          "retainedBytes": 7212012
+        },
+        {
+          "operationMs": [
+            1.2,
+            3,
+            7.1
+          ],
+          "frameMs": [
+            8.3,
+            8.8,
+            10.1
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 7,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 811000,
+            "monsters": 187
+          },
+          "retainedBytes": 7212012
+        },
+        {
+          "operationMs": [
+            1,
+            2.9,
+            7.1
+          ],
+          "frameMs": [
+            8.3,
+            8.9,
+            10
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 7,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 811000,
+            "monsters": 187
+          },
+          "retainedBytes": 7215060
+        },
+        {
+          "operationMs": [
+            1.3,
+            2.5,
+            6.1
+          ],
+          "frameMs": [
+            8.3,
+            9.5,
+            10.2
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 7,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 811000,
+            "monsters": 187
+          },
+          "retainedBytes": 7215060
+        }
+      ],
+      "cluster": [
+        {
+          "operationMs": [
+            0.8,
+            2.7,
+            6.4
+          ],
+          "frameMs": [
+            8.3,
+            8.6,
+            9.6
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "sfx": 363,
+            "damage": 395,
+            "fx": 6,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7218100
+        },
+        {
+          "operationMs": [
+            0.6,
+            2.9,
+            6.4
+          ],
+          "frameMs": [
+            8.3,
+            8.4,
+            9.4
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "sfx": 363,
+            "damage": 395,
+            "fx": 6,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7228508
+        },
+        {
+          "operationMs": [
+            0.8,
+            2.8,
+            6.7
+          ],
+          "frameMs": [
+            8.3,
+            8.4,
+            8.5
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "sfx": 363,
+            "damage": 395,
+            "fx": 6,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7229300
+        },
+        {
+          "operationMs": [
+            0.6,
+            2.9,
+            7
+          ],
+          "frameMs": [
+            8.3,
+            8.8,
+            9.8
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "sfx": 363,
+            "damage": 395,
+            "fx": 6,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7231072
+        },
+        {
+          "operationMs": [
+            0.8,
+            2.9,
+            7.4
+          ],
+          "frameMs": [
+            8.3,
+            9,
+            10
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "sfx": 363,
+            "damage": 395,
+            "fx": 6,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7231072
+        }
+      ],
+      "mvp": [
+        {
+          "operationMs": [
+            0.2,
+            0.8,
+            3.1
+          ],
+          "frameMs": [
+            8.3,
+            9.7,
+            10.1
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 1,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "fx": 6,
+            "sfx": 8,
+            "damage": 6,
+            "endMs": 1000,
+            "monsters": 1
+          },
+          "retainedBytes": 7249796
+        },
+        {
+          "operationMs": [
+            0.2,
+            0.9,
+            2.2
+          ],
+          "frameMs": [
+            8.3,
+            9.6,
+            10.1
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 1,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "fx": 6,
+            "sfx": 8,
+            "damage": 6,
+            "endMs": 1000,
+            "monsters": 1
+          },
+          "retainedBytes": 7257940
+        },
+        {
+          "operationMs": [
+            0.2,
+            1.1,
+            2.6
+          ],
+          "frameMs": [
+            8.3,
+            9.8,
+            10
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 1,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "fx": 6,
+            "sfx": 8,
+            "damage": 6,
+            "endMs": 1000,
+            "monsters": 1
+          },
+          "retainedBytes": 7258460
+        },
+        {
+          "operationMs": [
+            0.2,
+            1.5,
+            2.6
+          ],
+          "frameMs": [
+            8.3,
+            8.7,
+            9.6
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 1,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "fx": 6,
+            "sfx": 8,
+            "damage": 6,
+            "endMs": 1000,
+            "monsters": 1
+          },
+          "retainedBytes": 7259404
+        },
+        {
+          "operationMs": [
+            0.2,
+            1.1,
+            2.6
+          ],
+          "frameMs": [
+            8.3,
+            9.7,
+            10.1
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 1,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "fx": 6,
+            "sfx": 8,
+            "damage": 6,
+            "endMs": 1000,
+            "monsters": 1
+          },
+          "retainedBytes": 7259404
+        }
+      ],
+      "double": [
+        {
+          "operationMs": [
+            0.7,
+            1.6,
+            3
+          ],
+          "frameMs": [
+            8.3,
+            8.8,
+            10
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 5,
+            "fx": 7,
+            "sfx": 91,
+            "damage": 164,
+            "endMs": 2000,
+            "monsters": 180
+          },
+          "retainedBytes": 7274308
+        },
+        {
+          "operationMs": [
+            0.8,
+            1.6,
+            3.2
+          ],
+          "frameMs": [
+            8.3,
+            8.7,
+            10.1
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 5,
+            "fx": 7,
+            "sfx": 91,
+            "damage": 164,
+            "endMs": 2000,
+            "monsters": 180
+          },
+          "retainedBytes": 7274860
+        },
+        {
+          "operationMs": [
+            0.8,
+            1.6,
+            3.4
+          ],
+          "frameMs": [
+            8.3,
+            9.4,
+            10.2
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 5,
+            "fx": 7,
+            "sfx": 91,
+            "damage": 164,
+            "endMs": 2000,
+            "monsters": 180
+          },
+          "retainedBytes": 7275148
+        },
+        {
+          "operationMs": [
+            0.9,
+            1.8,
+            2.6
+          ],
+          "frameMs": [
+            8.3,
+            8.5,
+            9.7
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 5,
+            "fx": 7,
+            "sfx": 91,
+            "damage": 164,
+            "endMs": 2000,
+            "monsters": 180
+          },
+          "retainedBytes": 7275232
+        },
+        {
+          "operationMs": [
+            0.9,
+            1.6,
+            3.3
+          ],
+          "frameMs": [
+            8.3,
+            9.5,
+            10.1
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 5,
+            "fx": 7,
+            "sfx": 91,
+            "damage": 164,
+            "endMs": 2000,
+            "monsters": 180
+          },
+          "retainedBytes": 7275664
+        }
+      ],
+      "inventory": [
+        {
+          "operationMs": [
+            0.5,
+            1,
+            1.7
+          ],
+          "frameMs": [
+            8.3,
+            9.3,
+            10
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 0,
+          "queuePeak": 0,
+          "events": {
+            "rows": 45000,
+            "endMs": 0,
+            "monsters": 180
+          },
+          "retainedBytes": 7318892
+        },
+        {
+          "operationMs": [
+            0.6,
+            1,
+            1.1
+          ],
+          "frameMs": [
+            8.3,
+            9.2,
+            10.3
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 0,
+          "queuePeak": 0,
+          "events": {
+            "rows": 45000,
+            "endMs": 0,
+            "monsters": 180
+          },
+          "retainedBytes": 7294940
+        },
+        {
+          "operationMs": [
+            0.5,
+            0.9,
+            1
+          ],
+          "frameMs": [
+            8.3,
+            9.5,
+            9.7
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 0,
+          "queuePeak": 0,
+          "events": {
+            "rows": 45000,
+            "endMs": 0,
+            "monsters": 180
+          },
+          "retainedBytes": 7294976
+        },
+        {
+          "operationMs": [
+            0.5,
+            1,
+            1
+          ],
+          "frameMs": [
+            8.3,
+            9.8,
+            10.1
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 0,
+          "queuePeak": 0,
+          "events": {
+            "rows": 45000,
+            "endMs": 0,
+            "monsters": 180
+          },
+          "retainedBytes": 7295820
+        },
+        {
+          "operationMs": [
+            0.5,
+            1,
+            1.2
+          ],
+          "frameMs": [
+            8.3,
+            9.9,
+            10.1
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 0,
+          "queuePeak": 0,
+          "events": {
+            "rows": 45000,
+            "endMs": 0,
+            "monsters": 180
+          },
+          "retainedBytes": 7296020
+        }
+      ],
+      "save": [
+        {
+          "operationMs": [
+            0.3,
+            0.9,
+            2.4
+          ],
+          "frameMs": [
+            8.3,
+            8.5,
+            9.2
+          ],
+          "saveMs": [
+            3.7,
+            4.1,
+            4.6
+          ],
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "length": 187659,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7448780
+        },
+        {
+          "operationMs": [
+            0.3,
+            0.9,
+            2.4
+          ],
+          "frameMs": [
+            8.3,
+            8.4,
+            8.6
+          ],
+          "saveMs": [
+            3.7,
+            4,
+            4.8
+          ],
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "length": 187659,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7452244
+        },
+        {
+          "operationMs": [
+            0.3,
+            0.9,
+            2.5
+          ],
+          "frameMs": [
+            8.3,
+            8.6,
+            10.4
+          ],
+          "saveMs": [
+            3.7,
+            4,
+            4.7
+          ],
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "length": 187659,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7453116
+        },
+        {
+          "operationMs": [
+            0.2,
+            0.9,
+            2.6
+          ],
+          "frameMs": [
+            8.3,
+            8.5,
+            9.2
+          ],
+          "saveMs": [
+            3.7,
+            4.1,
+            4.7
+          ],
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "length": 187659,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7454100
+        },
+        {
+          "operationMs": [
+            0.3,
+            0.9,
+            2.4
+          ],
+          "frameMs": [
+            8.3,
+            8.4,
+            8.5
+          ],
+          "saveMs": [
+            3.7,
+            4,
+            4.7
+          ],
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "length": 187659,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7455112
+        }
+      ]
+    }
+  },
+  "F05-desktop-panel": {
+    "touch": false,
+    "version": {
+      "commit": "fa99cac3",
+      "version": "0.7.0"
+    },
+    "chromium": "151.0.7922.34",
+    "seed": 20261214,
+    "size": 1000,
+    "samples": [
+      {
+        "times": [
+          25.899999999999977,
+          33.5,
+          25.90000000000009,
+          33.299999999999955,
+          33.299999999999955,
+          25,
+          24.799999999999955,
+          33.200000000000045,
+          24.799999999999955,
+          23.399999999999864
+        ],
+        "retainedBytes": 15344508
+      },
+      {
+        "times": [
+          26.5,
+          25,
+          33.799999999999955,
+          25.09999999999991,
+          25.800000000000182,
+          33.299999999999955,
+          26,
+          24.200000000000045,
+          25.200000000000045,
+          25.09999999999991
+        ],
+        "retainedBytes": 15380288
+      },
+      {
+        "times": [
+          25,
+          23.90000000000009,
+          25.5,
+          33.299999999999955,
+          25.200000000000045,
+          26.40000000000009,
+          25,
+          25.09999999999991,
+          33.5,
+          24.300000000000182
+        ],
+        "retainedBytes": 15409880
+      },
+      {
+        "times": [
+          26.5,
+          25,
+          33.40000000000009,
+          25.299999999999727,
+          24.800000000000182,
+          24.800000000000182,
+          26.5,
+          33.30000000000018,
+          25,
+          25
+        ],
+        "retainedBytes": 15454772
+      },
+      {
+        "times": [
+          25.200000000000273,
+          25,
+          33.5,
+          24.59999999999991,
+          26,
+          33.40000000000009,
+          25,
+          25,
+          24.90000000000009,
+          24.700000000000273
+        ],
+        "retainedBytes": 15489984
+      }
+    ]
+  },
+  "F05-touch-scan": {
+    "version": {
+      "commit": "fa99cac3",
+      "version": "0.7.0"
+    },
+    "touch": true,
+    "scan": true,
+    "bundleSha256": "4600839da66386f19c1f8149aa77f8a0d6ade8d1d6cbdd7a8545a52e5e41aae4",
+    "device": [
+      "darwin",
+      "arm64",
+      "Apple M1 Pro"
+    ],
+    "chromium": "151.0.7922.34",
+    "viewport": {
+      "width": 390,
+      "height": 800
+    },
+    "seed": 20261214,
+    "frames": 60,
+    "results": {
+      "opening": [
+        {
+          "operationMs": [
+            0.3,
+            0.9,
+            2.4
+          ],
+          "frameMs": [
+            8.3,
+            9.7,
+            10.3
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 4,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 7,
+            "damage": 5,
+            "endMs": 1000,
+            "monsters": 4
+          },
+          "retainedBytes": 6562824
+        },
+        {
+          "operationMs": [
+            0.2,
+            1.4,
+            2.9
+          ],
+          "frameMs": [
+            8.3,
+            9.8,
+            10.1
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 4,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 7,
+            "damage": 5,
+            "endMs": 1000,
+            "monsters": 4
+          },
+          "retainedBytes": 6635984
+        },
+        {
+          "operationMs": [
+            0.2,
+            1.5,
+            2
+          ],
+          "frameMs": [
+            8.3,
+            9.9,
+            10.1
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 4,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 7,
+            "damage": 5,
+            "endMs": 1000,
+            "monsters": 4
+          },
+          "retainedBytes": 6659084
+        },
+        {
+          "operationMs": [
+            0.3,
+            1.2,
+            2.7
+          ],
+          "frameMs": [
+            8.3,
+            9.9,
+            10
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 4,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 7,
+            "damage": 5,
+            "endMs": 1000,
+            "monsters": 4
+          },
+          "retainedBytes": 6706408
+        },
+        {
+          "operationMs": [
+            0.2,
+            1.2,
+            2.7
+          ],
+          "frameMs": [
+            8.3,
+            8.4,
+            9.7
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 4,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 7,
+            "damage": 5,
+            "endMs": 1000,
+            "monsters": 4
+          },
+          "retainedBytes": 6718648
+        }
+      ],
+      "dense600": [
+        {
+          "operationMs": [
+            1.5,
+            3.1,
+            5.8
+          ],
+          "frameMs": [
+            8.3,
+            8.9,
+            10
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 601000,
+            "monsters": 185
+          },
+          "retainedBytes": 6897424
+        },
+        {
+          "operationMs": [
+            1,
+            2.9,
+            5.9
+          ],
+          "frameMs": [
+            8.3,
+            9.6,
+            10
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 601000,
+            "monsters": 185
+          },
+          "retainedBytes": 7135920
+        },
+        {
+          "operationMs": [
+            1.6,
+            2.7,
+            6.1
+          ],
+          "frameMs": [
+            8.3,
+            9.2,
+            9.9
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 601000,
+            "monsters": 185
+          },
+          "retainedBytes": 7142228
+        },
+        {
+          "operationMs": [
+            0.8,
+            2.1,
+            3.5
+          ],
+          "frameMs": [
+            8.3,
+            9,
+            10.1
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 601000,
+            "monsters": 185
+          },
+          "retainedBytes": 7166288
+        },
+        {
+          "operationMs": [
+            1.3,
+            2.7,
+            7.1
+          ],
+          "frameMs": [
+            8.3,
+            9.8,
+            10.2
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 601000,
+            "monsters": 185
+          },
+          "retainedBytes": 7165932
+        }
+      ],
+      "dense705": [
+        {
+          "operationMs": [
+            1.5,
+            2.9,
+            6.3
+          ],
+          "frameMs": [
+            8.3,
+            9,
+            10.1
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 706000,
+            "monsters": 185
+          },
+          "retainedBytes": 7184548
+        },
+        {
+          "operationMs": [
+            1,
+            2.5,
+            6.6
+          ],
+          "frameMs": [
+            8.3,
+            8.8,
+            9.9
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 706000,
+            "monsters": 185
+          },
+          "retainedBytes": 7194724
+        },
+        {
+          "operationMs": [
+            1.5,
+            2.9,
+            6.5
+          ],
+          "frameMs": [
+            8.3,
+            9.6,
+            10.1
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 706000,
+            "monsters": 185
+          },
+          "retainedBytes": 7202140
+        },
+        {
+          "operationMs": [
+            1.2,
+            2.4,
+            6.6
+          ],
+          "frameMs": [
+            8.3,
+            9.8,
+            10.3
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 706000,
+            "monsters": 185
+          },
+          "retainedBytes": 7203680
+        },
+        {
+          "operationMs": [
+            1.4,
+            2.7,
+            6.1
+          ],
+          "frameMs": [
+            8.3,
+            9.4,
+            10.1
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 706000,
+            "monsters": 185
+          },
+          "retainedBytes": 7203728
+        }
+      ],
+      "dense810": [
+        {
+          "operationMs": [
+            1.3,
+            3,
+            6
+          ],
+          "frameMs": [
+            8.3,
+            9.5,
+            10.2
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 7,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 811000,
+            "monsters": 187
+          },
+          "retainedBytes": 7204100
+        },
+        {
+          "operationMs": [
+            1.2,
+            2.8,
+            6.8
+          ],
+          "frameMs": [
+            8.3,
+            9.7,
+            10.3
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 7,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 811000,
+            "monsters": 187
+          },
+          "retainedBytes": 7204116
+        },
+        {
+          "operationMs": [
+            1.7,
+            3.1,
+            6
+          ],
+          "frameMs": [
+            8.3,
+            9.8,
+            10.2
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 7,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 811000,
+            "monsters": 187
+          },
+          "retainedBytes": 7204116
+        },
+        {
+          "operationMs": [
+            1,
+            2.5,
+            6.1
+          ],
+          "frameMs": [
+            8.3,
+            9.8,
+            10.2
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 7,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 811000,
+            "monsters": 187
+          },
+          "retainedBytes": 7207164
+        },
+        {
+          "operationMs": [
+            1.5,
+            2.7,
+            6.3
+          ],
+          "frameMs": [
+            8.3,
+            9.8,
+            10.3
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 7,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 811000,
+            "monsters": 187
+          },
+          "retainedBytes": 7207164
+        }
+      ],
+      "cluster": [
+        {
+          "operationMs": [
+            0.8,
+            2.7,
+            6.6
+          ],
+          "frameMs": [
+            8.3,
+            8.5,
+            10
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "sfx": 363,
+            "damage": 395,
+            "fx": 6,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7210204
+        },
+        {
+          "operationMs": [
+            0.5,
+            2.8,
+            6.5
+          ],
+          "frameMs": [
+            8.3,
+            8.4,
+            9.3
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "sfx": 363,
+            "damage": 395,
+            "fx": 6,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7220612
+        },
+        {
+          "operationMs": [
+            0.8,
+            2.9,
+            7.1
+          ],
+          "frameMs": [
+            8.3,
+            8.5,
+            9.7
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "sfx": 363,
+            "damage": 395,
+            "fx": 6,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7221404
+        },
+        {
+          "operationMs": [
+            0.5,
+            2.8,
+            6.3
+          ],
+          "frameMs": [
+            8.3,
+            8.7,
+            17
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "sfx": 363,
+            "damage": 395,
+            "fx": 6,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7227272
+        },
+        {
+          "operationMs": [
+            0.7,
+            2.4,
+            5.8
+          ],
+          "frameMs": [
+            8.3,
+            8.5,
+            10.2
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "sfx": 363,
+            "damage": 395,
+            "fx": 6,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7227272
+        }
+      ],
+      "mvp": [
+        {
+          "operationMs": [
+            0.2,
+            1.2,
+            1.9
+          ],
+          "frameMs": [
+            8.3,
+            9.6,
+            10.3
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 1,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "fx": 6,
+            "sfx": 8,
+            "damage": 6,
+            "endMs": 1000,
+            "monsters": 1
+          },
+          "retainedBytes": 7245700
+        },
+        {
+          "operationMs": [
+            0.2,
+            1,
+            2
+          ],
+          "frameMs": [
+            8.3,
+            9.8,
+            10.1
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 1,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "fx": 6,
+            "sfx": 8,
+            "damage": 6,
+            "endMs": 1000,
+            "monsters": 1
+          },
+          "retainedBytes": 7253844
+        },
+        {
+          "operationMs": [
+            0.2,
+            1.1,
+            2.7
+          ],
+          "frameMs": [
+            8.3,
+            9.7,
+            10
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 1,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "fx": 6,
+            "sfx": 8,
+            "damage": 6,
+            "endMs": 1000,
+            "monsters": 1
+          },
+          "retainedBytes": 7254364
+        },
+        {
+          "operationMs": [
+            0.2,
+            1.1,
+            2.7
+          ],
+          "frameMs": [
+            8.3,
+            8.5,
+            9.3
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 1,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "fx": 6,
+            "sfx": 8,
+            "damage": 6,
+            "endMs": 1000,
+            "monsters": 1
+          },
+          "retainedBytes": 7255308
+        },
+        {
+          "operationMs": [
+            0.2,
+            1.5,
+            2.6
+          ],
+          "frameMs": [
+            8.3,
+            9.6,
+            10
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 1,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "fx": 6,
+            "sfx": 8,
+            "damage": 6,
+            "endMs": 1000,
+            "monsters": 1
+          },
+          "retainedBytes": 7255308
+        }
+      ],
+      "double": [
+        {
+          "operationMs": [
+            0.8,
+            1.7,
+            2.5
+          ],
+          "frameMs": [
+            8.3,
+            8.4,
+            9.5
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 5,
+            "fx": 7,
+            "sfx": 91,
+            "damage": 164,
+            "endMs": 2000,
+            "monsters": 180
+          },
+          "retainedBytes": 7270708
+        },
+        {
+          "operationMs": [
+            0.9,
+            1.7,
+            3.4
+          ],
+          "frameMs": [
+            8.3,
+            9.1,
+            9.9
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 5,
+            "fx": 7,
+            "sfx": 91,
+            "damage": 164,
+            "endMs": 2000,
+            "monsters": 180
+          },
+          "retainedBytes": 7271176
+        },
+        {
+          "operationMs": [
+            0.8,
+            1.7,
+            3.1
+          ],
+          "frameMs": [
+            8.3,
+            9,
+            10
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 5,
+            "fx": 7,
+            "sfx": 91,
+            "damage": 164,
+            "endMs": 2000,
+            "monsters": 180
+          },
+          "retainedBytes": 7271464
+        },
+        {
+          "operationMs": [
+            0.9,
+            1.8,
+            3.4
+          ],
+          "frameMs": [
+            8.3,
+            9.6,
+            9.9
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 5,
+            "fx": 7,
+            "sfx": 91,
+            "damage": 164,
+            "endMs": 2000,
+            "monsters": 180
+          },
+          "retainedBytes": 7271548
+        },
+        {
+          "operationMs": [
+            0.8,
+            1.7,
+            3.1
+          ],
+          "frameMs": [
+            8.3,
+            8.8,
+            9.8
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 5,
+            "fx": 7,
+            "sfx": 91,
+            "damage": 164,
+            "endMs": 2000,
+            "monsters": 180
+          },
+          "retainedBytes": 7272412
+        }
+      ],
+      "inventory": [
+        {
+          "operationMs": [
+            0.6,
+            1,
+            1.5
+          ],
+          "frameMs": [
+            8.3,
+            9.5,
+            9.7
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 0,
+          "queuePeak": 0,
+          "events": {
+            "rows": 45000,
+            "endMs": 0,
+            "monsters": 180
+          },
+          "retainedBytes": 7290960
+        },
+        {
+          "operationMs": [
+            0.5,
+            1,
+            1.1
+          ],
+          "frameMs": [
+            8.3,
+            9.8,
+            10.1
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 0,
+          "queuePeak": 0,
+          "events": {
+            "rows": 45000,
+            "endMs": 0,
+            "monsters": 180
+          },
+          "retainedBytes": 7291164
+        },
+        {
+          "operationMs": [
+            0.5,
+            1,
+            1.1
+          ],
+          "frameMs": [
+            8.3,
+            8.9,
+            9.8
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 0,
+          "queuePeak": 0,
+          "events": {
+            "rows": 45000,
+            "endMs": 0,
+            "monsters": 180
+          },
+          "retainedBytes": 7291200
+        },
+        {
+          "operationMs": [
+            0.5,
+            0.9,
+            1
+          ],
+          "frameMs": [
+            8.3,
+            9.2,
+            10.2
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 0,
+          "queuePeak": 0,
+          "events": {
+            "rows": 45000,
+            "endMs": 0,
+            "monsters": 180
+          },
+          "retainedBytes": 7292044
+        },
+        {
+          "operationMs": [
+            0.5,
+            0.9,
+            1
+          ],
+          "frameMs": [
+            8.3,
+            9.2,
+            9.9
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 0,
+          "queuePeak": 0,
+          "events": {
+            "rows": 45000,
+            "endMs": 0,
+            "monsters": 180
+          },
+          "retainedBytes": 7292244
+        }
+      ],
+      "save": [
+        {
+          "operationMs": [
+            0.4,
+            0.8,
+            2.5
+          ],
+          "frameMs": [
+            8.3,
+            8.4,
+            10.1
+          ],
+          "saveMs": [
+            3.7,
+            4,
+            4.6
+          ],
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "length": 187659,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7444628
+        },
+        {
+          "operationMs": [
+            0.3,
+            1,
+            2.5
+          ],
+          "frameMs": [
+            8.3,
+            8.4,
+            8.5
+          ],
+          "saveMs": [
+            3.7,
+            4,
+            4.8
+          ],
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "length": 187659,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7447532
+        },
+        {
+          "operationMs": [
+            0.3,
+            0.9,
+            2.5
+          ],
+          "frameMs": [
+            8.3,
+            8.4,
+            9.2
+          ],
+          "saveMs": [
+            3.7,
+            4,
+            4.7
+          ],
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "length": 187659,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7448964
+        },
+        {
+          "operationMs": [
+            0.3,
+            0.9,
+            2.5
+          ],
+          "frameMs": [
+            8.3,
+            8.4,
+            9.1
+          ],
+          "saveMs": [
+            3.8,
+            4.1,
+            4.9
+          ],
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "length": 187659,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7449948
+        },
+        {
+          "operationMs": [
+            0.2,
+            0.9,
+            2.5
+          ],
+          "frameMs": [
+            8.3,
+            8.4,
+            9
+          ],
+          "saveMs": [
+            3.7,
+            4,
+            4.8
+          ],
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "length": 187659,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7453000
+        }
+      ]
+    }
+  },
+  "F05-touch-panel": {
+    "touch": true,
+    "version": {
+      "commit": "fa99cac3",
+      "version": "0.7.0"
+    },
+    "chromium": "151.0.7922.34",
+    "seed": 20261214,
+    "size": 1000,
+    "samples": [
+      {
+        "times": [
+          25.5,
+          32.700000000000045,
+          24.700000000000045,
+          41.90000000000009,
+          25,
+          25,
+          24.90000000000009,
+          25.09999999999991,
+          24.40000000000009,
+          24.899999999999864
+        ],
+        "retainedBytes": 15388336
+      },
+      {
+        "times": [
+          23.40000000000009,
+          24.799999999999955,
+          25.399999999999864,
+          42.5,
+          24.90000000000009,
+          23.5,
+          24.59999999999991,
+          24.300000000000182,
+          24.800000000000182,
+          23.90000000000009
+        ],
+        "retainedBytes": 15417044
+      },
+      {
+        "times": [
+          26.399999999999864,
+          34.80000000000018,
+          25.09999999999991,
+          33.299999999999955,
+          25.299999999999955,
+          25,
+          25,
+          25,
+          25.09999999999991,
+          23.799999999999955
+        ],
+        "retainedBytes": 15450812
+      },
+      {
+        "times": [
+          25,
+          24.90000000000009,
+          34.80000000000018,
+          33.59999999999991,
+          23.5,
+          25.59999999999991,
+          24.59999999999991,
+          24.90000000000009,
+          23.700000000000273,
+          25.90000000000009
+        ],
+        "retainedBytes": 15508524
+      },
+      {
+        "times": [
+          25.199999999999818,
+          33.40000000000009,
+          25.300000000000182,
+          41.69999999999982,
+          25,
+          25.09999999999991,
+          25.09999999999991,
+          24.299999999999727,
+          24.90000000000009,
+          25
+        ],
+        "retainedBytes": 15540552
+      }
+    ]
+  },
+  "F05-desktop-auto": {
+    "version": {
+      "commit": "fa99cac3",
+      "version": "0.7.0"
+    },
+    "touch": false,
+    "scan": false,
+    "bundleSha256": "f10193863a59081146418c330a706caf63a00ab9c0258a6fe5d7cd66c28363b9",
+    "device": [
+      "darwin",
+      "arm64",
+      "Apple M1 Pro"
+    ],
+    "chromium": "151.0.7922.34",
+    "viewport": {
+      "width": 1200,
+      "height": 800
+    },
+    "seed": 20261214,
+    "frames": 60,
+    "results": {
+      "opening": [
+        {
+          "operationMs": [
+            0.3,
+            1,
+            2.7
+          ],
+          "frameMs": [
+            8.3,
+            9.5,
+            10.3
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 4,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 7,
+            "damage": 5,
+            "endMs": 1000,
+            "monsters": 4
+          },
+          "retainedBytes": 6570536
+        },
+        {
+          "operationMs": [
+            0.3,
+            1,
+            2.5
+          ],
+          "frameMs": [
+            8.3,
+            9.4,
+            10.1
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 4,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 7,
+            "damage": 5,
+            "endMs": 1000,
+            "monsters": 4
+          },
+          "retainedBytes": 6643696
+        },
+        {
+          "operationMs": [
+            0.3,
+            1.4,
+            2.6
+          ],
+          "frameMs": [
+            8.3,
+            9.1,
+            10.1
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 4,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 7,
+            "damage": 5,
+            "endMs": 1000,
+            "monsters": 4
+          },
+          "retainedBytes": 6666796
+        },
+        {
+          "operationMs": [
+            0.3,
+            0.9,
+            2.7
+          ],
+          "frameMs": [
+            8.3,
+            9.4,
+            9.9
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 4,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 7,
+            "damage": 5,
+            "endMs": 1000,
+            "monsters": 4
+          },
+          "retainedBytes": 6714120
+        },
+        {
+          "operationMs": [
+            0.2,
+            1.5,
+            2.7
+          ],
+          "frameMs": [
+            8.3,
+            9.7,
+            10
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 4,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 7,
+            "damage": 5,
+            "endMs": 1000,
+            "monsters": 4
+          },
+          "retainedBytes": 6726360
+        }
+      ],
+      "dense600": [
+        {
+          "operationMs": [
+            1,
+            3.2,
+            9.1
+          ],
+          "frameMs": [
+            8.3,
+            9.9,
+            10
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 601000,
+            "monsters": 185
+          },
+          "retainedBytes": 6905012
+        },
+        {
+          "operationMs": [
+            1.2,
+            2.7,
+            5.2
+          ],
+          "frameMs": [
+            8.3,
+            9.1,
+            10.1
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 601000,
+            "monsters": 185
+          },
+          "retainedBytes": 7143596
+        },
+        {
+          "operationMs": [
+            1.2,
+            2.5,
+            5.6
+          ],
+          "frameMs": [
+            8.3,
+            8.9,
+            9.5
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 601000,
+            "monsters": 185
+          },
+          "retainedBytes": 7149300
+        },
+        {
+          "operationMs": [
+            1.1,
+            2.6,
+            6.5
+          ],
+          "frameMs": [
+            8.3,
+            9.5,
+            9.8
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 601000,
+            "monsters": 185
+          },
+          "retainedBytes": 7174152
+        },
+        {
+          "operationMs": [
+            1.4,
+            2.9,
+            6.8
+          ],
+          "frameMs": [
+            8.3,
+            8.8,
+            10
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 601000,
+            "monsters": 185
+          },
+          "retainedBytes": 7174632
+        }
+      ],
+      "dense705": [
+        {
+          "operationMs": [
+            1.2,
+            2.9,
+            6.7
+          ],
+          "frameMs": [
+            8.3,
+            9.6,
+            9.8
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 706000,
+            "monsters": 185
+          },
+          "retainedBytes": 7192384
+        },
+        {
+          "operationMs": [
+            1,
+            2.9,
+            6.2
+          ],
+          "frameMs": [
+            8.3,
+            9.6,
+            10.3
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 706000,
+            "monsters": 185
+          },
+          "retainedBytes": 7202560
+        },
+        {
+          "operationMs": [
+            1.6,
+            3.3,
+            6.7
+          ],
+          "frameMs": [
+            8.3,
+            9.6,
+            10
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 706000,
+            "monsters": 185
+          },
+          "retainedBytes": 7211320
+        },
+        {
+          "operationMs": [
+            1,
+            3.1,
+            5.5
+          ],
+          "frameMs": [
+            8.3,
+            9.9,
+            10.2
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 706000,
+            "monsters": 185
+          },
+          "retainedBytes": 7211516
+        },
+        {
+          "operationMs": [
+            1.2,
+            2.7,
+            7.8
+          ],
+          "frameMs": [
+            8.3,
+            9.6,
+            10.2
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 706000,
+            "monsters": 185
+          },
+          "retainedBytes": 7211564
+        }
+      ],
+      "dense810": [
+        {
+          "operationMs": [
+            1.4,
+            2.5,
+            6
+          ],
+          "frameMs": [
+            8.3,
+            9.8,
+            10.3
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 7,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 811000,
+            "monsters": 187
+          },
+          "retainedBytes": 7212008
+        },
+        {
+          "operationMs": [
+            1,
+            2.5,
+            7
+          ],
+          "frameMs": [
+            8.3,
+            9.7,
+            10.1
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 7,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 811000,
+            "monsters": 187
+          },
+          "retainedBytes": 7211952
+        },
+        {
+          "operationMs": [
+            1.4,
+            2.6,
+            4.7
+          ],
+          "frameMs": [
+            8.3,
+            10,
+            10.3
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 7,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 811000,
+            "monsters": 187
+          },
+          "retainedBytes": 7211952
+        },
+        {
+          "operationMs": [
+            1,
+            2.8,
+            6.4
+          ],
+          "frameMs": [
+            8.3,
+            9.5,
+            10
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 7,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 811000,
+            "monsters": 187
+          },
+          "retainedBytes": 7215000
+        },
+        {
+          "operationMs": [
+            1.4,
+            2.7,
+            5.9
+          ],
+          "frameMs": [
+            8.3,
+            9.9,
+            10.1
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 7,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 811000,
+            "monsters": 187
+          },
+          "retainedBytes": 7215000
+        }
+      ],
+      "cluster": [
+        {
+          "operationMs": [
+            0.8,
+            2.8,
+            6.8
+          ],
+          "frameMs": [
+            8.3,
+            8.6,
+            10.2
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "sfx": 363,
+            "damage": 395,
+            "fx": 6,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7218040
+        },
+        {
+          "operationMs": [
+            0.6,
+            2.8,
+            6.3
+          ],
+          "frameMs": [
+            8.3,
+            8.5,
+            9.6
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "sfx": 363,
+            "damage": 395,
+            "fx": 6,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7228448
+        },
+        {
+          "operationMs": [
+            0.8,
+            2.7,
+            6.9
+          ],
+          "frameMs": [
+            8.3,
+            8.4,
+            10.1
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "sfx": 363,
+            "damage": 395,
+            "fx": 6,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7229240
+        },
+        {
+          "operationMs": [
+            0.5,
+            2.7,
+            6.4
+          ],
+          "frameMs": [
+            8.3,
+            8.4,
+            9.4
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "sfx": 363,
+            "damage": 395,
+            "fx": 6,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7231012
+        },
+        {
+          "operationMs": [
+            0.8,
+            2.7,
+            6.4
+          ],
+          "frameMs": [
+            8.3,
+            8.5,
+            9.5
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "sfx": 363,
+            "damage": 395,
+            "fx": 6,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7231012
+        }
+      ],
+      "mvp": [
+        {
+          "operationMs": [
+            0.2,
+            1.1,
+            2.6
+          ],
+          "frameMs": [
+            8.3,
+            8.5,
+            9.9
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 1,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "fx": 6,
+            "sfx": 8,
+            "damage": 6,
+            "endMs": 1000,
+            "monsters": 1
+          },
+          "retainedBytes": 7249736
+        },
+        {
+          "operationMs": [
+            0.2,
+            1,
+            2
+          ],
+          "frameMs": [
+            8.3,
+            9.4,
+            17.1
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 1,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "fx": 6,
+            "sfx": 8,
+            "damage": 6,
+            "endMs": 1000,
+            "monsters": 1
+          },
+          "retainedBytes": 7257880
+        },
+        {
+          "operationMs": [
+            0.2,
+            1.2,
+            2.7
+          ],
+          "frameMs": [
+            8.3,
+            8.9,
+            10
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 1,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "fx": 6,
+            "sfx": 8,
+            "damage": 6,
+            "endMs": 1000,
+            "monsters": 1
+          },
+          "retainedBytes": 7258400
+        },
+        {
+          "operationMs": [
+            0.2,
+            1.6,
+            2.6
+          ],
+          "frameMs": [
+            8.3,
+            9.7,
+            10.1
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 1,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "fx": 6,
+            "sfx": 8,
+            "damage": 6,
+            "endMs": 1000,
+            "monsters": 1
+          },
+          "retainedBytes": 7259344
+        },
+        {
+          "operationMs": [
+            0.2,
+            1.5,
+            2.6
+          ],
+          "frameMs": [
+            8.3,
+            9.6,
+            10.2
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 1,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "fx": 6,
+            "sfx": 8,
+            "damage": 6,
+            "endMs": 1000,
+            "monsters": 1
+          },
+          "retainedBytes": 7259344
+        }
+      ],
+      "double": [
+        {
+          "operationMs": [
+            0.8,
+            1.7,
+            3
+          ],
+          "frameMs": [
+            8.3,
+            8.9,
+            9.7
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 5,
+            "fx": 7,
+            "sfx": 91,
+            "damage": 164,
+            "endMs": 2000,
+            "monsters": 180
+          },
+          "retainedBytes": 7274824
+        },
+        {
+          "operationMs": [
+            0.8,
+            1.8,
+            3.4
+          ],
+          "frameMs": [
+            8.3,
+            9.1,
+            9.9
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 5,
+            "fx": 7,
+            "sfx": 91,
+            "damage": 164,
+            "endMs": 2000,
+            "monsters": 180
+          },
+          "retainedBytes": 7275292
+        },
+        {
+          "operationMs": [
+            0.9,
+            1.7,
+            3.4
+          ],
+          "frameMs": [
+            8.3,
+            8.8,
+            10.2
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 5,
+            "fx": 7,
+            "sfx": 91,
+            "damage": 164,
+            "endMs": 2000,
+            "monsters": 180
+          },
+          "retainedBytes": 7275580
+        },
+        {
+          "operationMs": [
+            0.9,
+            1.7,
+            3.4
+          ],
+          "frameMs": [
+            8.3,
+            8.4,
+            10
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 5,
+            "fx": 7,
+            "sfx": 91,
+            "damage": 164,
+            "endMs": 2000,
+            "monsters": 180
+          },
+          "retainedBytes": 7275664
+        },
+        {
+          "operationMs": [
+            0.8,
+            1.7,
+            3.4
+          ],
+          "frameMs": [
+            8.3,
+            8.7,
+            9.6
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 5,
+            "fx": 7,
+            "sfx": 91,
+            "damage": 164,
+            "endMs": 2000,
+            "monsters": 180
+          },
+          "retainedBytes": 7276096
+        }
+      ],
+      "inventory": [
+        {
+          "operationMs": [
+            0.6,
+            1.1,
+            1.4
+          ],
+          "frameMs": [
+            8.3,
+            9.8,
+            10.1
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 0,
+          "queuePeak": 0,
+          "events": {
+            "rows": 45000,
+            "endMs": 0,
+            "monsters": 180
+          },
+          "retainedBytes": 7294644
+        },
+        {
+          "operationMs": [
+            0.5,
+            1,
+            1
+          ],
+          "frameMs": [
+            8.3,
+            9.1,
+            10.1
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 0,
+          "queuePeak": 0,
+          "events": {
+            "rows": 45000,
+            "endMs": 0,
+            "monsters": 180
+          },
+          "retainedBytes": 7294848
+        },
+        {
+          "operationMs": [
+            0.5,
+            0.9,
+            1
+          ],
+          "frameMs": [
+            8.3,
+            8.5,
+            10
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 0,
+          "queuePeak": 0,
+          "events": {
+            "rows": 45000,
+            "endMs": 0,
+            "monsters": 180
+          },
+          "retainedBytes": 7294884
+        },
+        {
+          "operationMs": [
+            0.5,
+            1,
+            1.1
+          ],
+          "frameMs": [
+            8.3,
+            8.6,
+            10
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 0,
+          "queuePeak": 0,
+          "events": {
+            "rows": 45000,
+            "endMs": 0,
+            "monsters": 180
+          },
+          "retainedBytes": 7295728
+        },
+        {
+          "operationMs": [
+            0.5,
+            1,
+            1.1
+          ],
+          "frameMs": [
+            8.3,
+            9.7,
+            10.2
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 0,
+          "queuePeak": 0,
+          "events": {
+            "rows": 45000,
+            "endMs": 0,
+            "monsters": 180
+          },
+          "retainedBytes": 7295928
+        }
+      ],
+      "save": [
+        {
+          "operationMs": [
+            0.3,
+            0.9,
+            2.5
+          ],
+          "frameMs": [
+            8.3,
+            8.4,
+            8.6
+          ],
+          "saveMs": [
+            3.7,
+            4,
+            4.6
+          ],
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "length": 187659,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7448744
+        },
+        {
+          "operationMs": [
+            0.2,
+            0.9,
+            2.4
+          ],
+          "frameMs": [
+            8.3,
+            8.4,
+            8.6
+          ],
+          "saveMs": [
+            3.7,
+            4,
+            4.9
+          ],
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "length": 187659,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7450168
+        },
+        {
+          "operationMs": [
+            0.3,
+            0.9,
+            2.5
+          ],
+          "frameMs": [
+            8.3,
+            8.4,
+            10.2
+          ],
+          "saveMs": [
+            3.7,
+            4.1,
+            4.8
+          ],
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "length": 187659,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7452636
+        },
+        {
+          "operationMs": [
+            0.3,
+            0.8,
+            2.5
+          ],
+          "frameMs": [
+            8.3,
+            8.5,
+            10.1
+          ],
+          "saveMs": [
+            3.7,
+            4.1,
+            4.7
+          ],
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "length": 187659,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7453484
+        },
+        {
+          "operationMs": [
+            0.3,
+            0.9,
+            2.5
+          ],
+          "frameMs": [
+            8.3,
+            9.5,
+            10
+          ],
+          "saveMs": [
+            3.7,
+            3.9,
+            4.5
+          ],
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "length": 187659,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7453728
+        }
+      ]
+    }
+  },
+  "F05-desktop-scan": {
+    "version": {
+      "commit": "fa99cac3",
+      "version": "0.7.0"
+    },
+    "touch": false,
+    "scan": true,
+    "bundleSha256": "4600839da66386f19c1f8149aa77f8a0d6ade8d1d6cbdd7a8545a52e5e41aae4",
+    "device": [
+      "darwin",
+      "arm64",
+      "Apple M1 Pro"
+    ],
+    "chromium": "151.0.7922.34",
+    "viewport": {
+      "width": 1200,
+      "height": 800
+    },
+    "seed": 20261214,
+    "frames": 60,
+    "results": {
+      "opening": [
+        {
+          "operationMs": [
+            0.3,
+            1.1,
+            2.4
+          ],
+          "frameMs": [
+            8.3,
+            9.5,
+            10.4
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 4,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 7,
+            "damage": 5,
+            "endMs": 1000,
+            "monsters": 4
+          },
+          "retainedBytes": 6562608
+        },
+        {
+          "operationMs": [
+            0.2,
+            1.6,
+            3.1
+          ],
+          "frameMs": [
+            8.3,
+            9.6,
+            10.1
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 4,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 7,
+            "damage": 5,
+            "endMs": 1000,
+            "monsters": 4
+          },
+          "retainedBytes": 6635768
+        },
+        {
+          "operationMs": [
+            0.3,
+            1.2,
+            2.7
+          ],
+          "frameMs": [
+            8.3,
+            8.9,
+            10.2
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 4,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 7,
+            "damage": 5,
+            "endMs": 1000,
+            "monsters": 4
+          },
+          "retainedBytes": 6658868
+        },
+        {
+          "operationMs": [
+            0.2,
+            1.5,
+            2.9
+          ],
+          "frameMs": [
+            8.3,
+            9.7,
+            10.4
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 4,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 7,
+            "damage": 5,
+            "endMs": 1000,
+            "monsters": 4
+          },
+          "retainedBytes": 6706192
+        },
+        {
+          "operationMs": [
+            0.3,
+            1.1,
+            2.5
+          ],
+          "frameMs": [
+            8.3,
+            9.6,
+            9.7
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 4,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 7,
+            "damage": 5,
+            "endMs": 1000,
+            "monsters": 4
+          },
+          "retainedBytes": 6718432
+        }
+      ],
+      "dense600": [
+        {
+          "operationMs": [
+            1,
+            2.8,
+            4.7
+          ],
+          "frameMs": [
+            8.3,
+            9.1,
+            10.1
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 601000,
+            "monsters": 185
+          },
+          "retainedBytes": 6897208
+        },
+        {
+          "operationMs": [
+            1,
+            2.4,
+            7.2
+          ],
+          "frameMs": [
+            8.3,
+            9.7,
+            10
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 601000,
+            "monsters": 185
+          },
+          "retainedBytes": 7135704
+        },
+        {
+          "operationMs": [
+            1.3,
+            2.6,
+            7.1
+          ],
+          "frameMs": [
+            8.3,
+            8.4,
+            9.7
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 601000,
+            "monsters": 185
+          },
+          "retainedBytes": 7142012
+        },
+        {
+          "operationMs": [
+            1.1,
+            2.8,
+            6.5
+          ],
+          "frameMs": [
+            8.3,
+            9.4,
+            9.9
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 601000,
+            "monsters": 185
+          },
+          "retainedBytes": 7166072
+        },
+        {
+          "operationMs": [
+            1.3,
+            2.6,
+            6.1
+          ],
+          "frameMs": [
+            8.3,
+            9.6,
+            10
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 601000,
+            "monsters": 185
+          },
+          "retainedBytes": 7165716
+        }
+      ],
+      "dense705": [
+        {
+          "operationMs": [
+            1.2,
+            2.8,
+            7.4
+          ],
+          "frameMs": [
+            8.3,
+            9.9,
+            10.2
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 706000,
+            "monsters": 185
+          },
+          "retainedBytes": 7184332
+        },
+        {
+          "operationMs": [
+            0.5,
+            2.5,
+            2.9
+          ],
+          "frameMs": [
+            8.3,
+            8.4,
+            8.6
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 706000,
+            "monsters": 185
+          },
+          "retainedBytes": 7194508
+        },
+        {
+          "operationMs": [
+            0.9,
+            2.7,
+            7.1
+          ],
+          "frameMs": [
+            8.3,
+            9,
+            9.8
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 706000,
+            "monsters": 185
+          },
+          "retainedBytes": 7203268
+        },
+        {
+          "operationMs": [
+            1.1,
+            3,
+            4.7
+          ],
+          "frameMs": [
+            8.3,
+            9.7,
+            10.3
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 706000,
+            "monsters": 185
+          },
+          "retainedBytes": 7203464
+        },
+        {
+          "operationMs": [
+            1.5,
+            2.6,
+            5.7
+          ],
+          "frameMs": [
+            8.3,
+            10,
+            10.4
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 706000,
+            "monsters": 185
+          },
+          "retainedBytes": 7203512
+        }
+      ],
+      "dense810": [
+        {
+          "operationMs": [
+            1.5,
+            2.8,
+            4.5
+          ],
+          "frameMs": [
+            8.3,
+            9.5,
+            10
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 7,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 811000,
+            "monsters": 187
+          },
+          "retainedBytes": 7203956
+        },
+        {
+          "operationMs": [
+            1,
+            2.4,
+            6.6
+          ],
+          "frameMs": [
+            8.3,
+            9.9,
+            10.2
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 7,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 811000,
+            "monsters": 187
+          },
+          "retainedBytes": 7203900
+        },
+        {
+          "operationMs": [
+            1.3,
+            2.5,
+            6.9
+          ],
+          "frameMs": [
+            8.3,
+            8.9,
+            10.1
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 7,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 811000,
+            "monsters": 187
+          },
+          "retainedBytes": 7205844
+        },
+        {
+          "operationMs": [
+            0.9,
+            2.4,
+            7.1
+          ],
+          "frameMs": [
+            8.3,
+            8.8,
+            10
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 7,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 811000,
+            "monsters": 187
+          },
+          "retainedBytes": 7206948
+        },
+        {
+          "operationMs": [
+            1.2,
+            2.7,
+            6.6
+          ],
+          "frameMs": [
+            8.3,
+            9.6,
+            10.1
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 7,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 811000,
+            "monsters": 187
+          },
+          "retainedBytes": 7206948
+        }
+      ],
+      "cluster": [
+        {
+          "operationMs": [
+            0.8,
+            2.8,
+            6.7
+          ],
+          "frameMs": [
+            8.3,
+            8.4,
+            8.5
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "sfx": 363,
+            "damage": 395,
+            "fx": 6,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7209988
+        },
+        {
+          "operationMs": [
+            0.5,
+            2.8,
+            7.2
+          ],
+          "frameMs": [
+            8.3,
+            8.4,
+            8.8
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "sfx": 363,
+            "damage": 395,
+            "fx": 6,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7220396
+        },
+        {
+          "operationMs": [
+            0.7,
+            2.5,
+            6.5
+          ],
+          "frameMs": [
+            8.3,
+            8.4,
+            8.5
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "sfx": 363,
+            "damage": 395,
+            "fx": 6,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7221188
+        },
+        {
+          "operationMs": [
+            0.6,
+            2.4,
+            6.1
+          ],
+          "frameMs": [
+            8.3,
+            8.5,
+            9.8
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "sfx": 363,
+            "damage": 395,
+            "fx": 6,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7222960
+        },
+        {
+          "operationMs": [
+            0.7,
+            2.8,
+            6.2
+          ],
+          "frameMs": [
+            8.3,
+            8.5,
+            10
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "sfx": 363,
+            "damage": 395,
+            "fx": 6,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7227056
+        }
+      ],
+      "mvp": [
+        {
+          "operationMs": [
+            0.2,
+            1.1,
+            2.7
+          ],
+          "frameMs": [
+            8.3,
+            8.7,
+            10
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 1,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "fx": 6,
+            "sfx": 8,
+            "damage": 6,
+            "endMs": 1000,
+            "monsters": 1
+          },
+          "retainedBytes": 7245484
+        },
+        {
+          "operationMs": [
+            0.2,
+            1.5,
+            3
+          ],
+          "frameMs": [
+            8.3,
+            9.6,
+            10.1
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 1,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "fx": 6,
+            "sfx": 8,
+            "damage": 6,
+            "endMs": 1000,
+            "monsters": 1
+          },
+          "retainedBytes": 7253628
+        },
+        {
+          "operationMs": [
+            0.2,
+            1.3,
+            2.4
+          ],
+          "frameMs": [
+            8.3,
+            9.5,
+            10.3
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 1,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "fx": 6,
+            "sfx": 8,
+            "damage": 6,
+            "endMs": 1000,
+            "monsters": 1
+          },
+          "retainedBytes": 7254148
+        },
+        {
+          "operationMs": [
+            0.2,
+            1.5,
+            2.4
+          ],
+          "frameMs": [
+            8.3,
+            8.6,
+            10.1
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 1,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "fx": 6,
+            "sfx": 8,
+            "damage": 6,
+            "endMs": 1000,
+            "monsters": 1
+          },
+          "retainedBytes": 7255092
+        },
+        {
+          "operationMs": [
+            0.2,
+            1.5,
+            3
+          ],
+          "frameMs": [
+            8.3,
+            9.6,
+            10.1
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 1,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "fx": 6,
+            "sfx": 8,
+            "damage": 6,
+            "endMs": 1000,
+            "monsters": 1
+          },
+          "retainedBytes": 7255092
+        }
+      ],
+      "double": [
+        {
+          "operationMs": [
+            0.7,
+            1.7,
+            3.1
+          ],
+          "frameMs": [
+            8.3,
+            8.7,
+            10.4
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 5,
+            "fx": 7,
+            "sfx": 91,
+            "damage": 164,
+            "endMs": 2000,
+            "monsters": 180
+          },
+          "retainedBytes": 7270492
+        },
+        {
+          "operationMs": [
+            0.8,
+            1.6,
+            3.1
+          ],
+          "frameMs": [
+            8.3,
+            9.5,
+            9.6
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 5,
+            "fx": 7,
+            "sfx": 91,
+            "damage": 164,
+            "endMs": 2000,
+            "monsters": 180
+          },
+          "retainedBytes": 7270960
+        },
+        {
+          "operationMs": [
+            0.9,
+            2,
+            3.7
+          ],
+          "frameMs": [
+            8.3,
+            9.3,
+            9.9
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 5,
+            "fx": 7,
+            "sfx": 91,
+            "damage": 164,
+            "endMs": 2000,
+            "monsters": 180
+          },
+          "retainedBytes": 7271248
+        },
+        {
+          "operationMs": [
+            0.8,
+            1.6,
+            3.3
+          ],
+          "frameMs": [
+            8.3,
+            9,
+            10
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 5,
+            "fx": 7,
+            "sfx": 91,
+            "damage": 164,
+            "endMs": 2000,
+            "monsters": 180
+          },
+          "retainedBytes": 7271332
+        },
+        {
+          "operationMs": [
+            0.5,
+            0.9,
+            2.1
+          ],
+          "frameMs": [
+            8.3,
+            8.5,
+            10
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 5,
+            "fx": 7,
+            "sfx": 91,
+            "damage": 164,
+            "endMs": 2000,
+            "monsters": 180
+          },
+          "retainedBytes": 7272196
+        }
+      ],
+      "inventory": [
+        {
+          "operationMs": [
+            0.5,
+            1.1,
+            1.4
+          ],
+          "frameMs": [
+            8.3,
+            9,
+            9.9
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 0,
+          "queuePeak": 0,
+          "events": {
+            "rows": 45000,
+            "endMs": 0,
+            "monsters": 180
+          },
+          "retainedBytes": 7290744
+        },
+        {
+          "operationMs": [
+            0.5,
+            1,
+            1
+          ],
+          "frameMs": [
+            8.3,
+            8.8,
+            10
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 0,
+          "queuePeak": 0,
+          "events": {
+            "rows": 45000,
+            "endMs": 0,
+            "monsters": 180
+          },
+          "retainedBytes": 7290948
+        },
+        {
+          "operationMs": [
+            0.5,
+            0.9,
+            1.5
+          ],
+          "frameMs": [
+            8.3,
+            9.8,
+            10.2
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 0,
+          "queuePeak": 0,
+          "events": {
+            "rows": 45000,
+            "endMs": 0,
+            "monsters": 180
+          },
+          "retainedBytes": 7290984
+        },
+        {
+          "operationMs": [
+            0.5,
+            1,
+            1.1
+          ],
+          "frameMs": [
+            8.3,
+            9.4,
+            10
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 0,
+          "queuePeak": 0,
+          "events": {
+            "rows": 45000,
+            "endMs": 0,
+            "monsters": 180
+          },
+          "retainedBytes": 7291828
+        },
+        {
+          "operationMs": [
+            0.5,
+            1,
+            1
+          ],
+          "frameMs": [
+            8.3,
+            9.6,
+            10.1
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 0,
+          "queuePeak": 0,
+          "events": {
+            "rows": 45000,
+            "endMs": 0,
+            "monsters": 180
+          },
+          "retainedBytes": 7292028
+        }
+      ],
+      "save": [
+        {
+          "operationMs": [
+            0.4,
+            1,
+            2.5
+          ],
+          "frameMs": [
+            8.3,
+            9.6,
+            10.2
+          ],
+          "saveMs": [
+            3.7,
+            4,
+            4.8
+          ],
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "length": 187659,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7444412
+        },
+        {
+          "operationMs": [
+            0.2,
+            0.9,
+            2.5
+          ],
+          "frameMs": [
+            8.3,
+            8.4,
+            9.1
+          ],
+          "saveMs": [
+            3.7,
+            4,
+            4.7
+          ],
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "length": 187659,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7447116
+        },
+        {
+          "operationMs": [
+            0.3,
+            0.9,
+            2.4
+          ],
+          "frameMs": [
+            8.3,
+            8.4,
+            10.1
+          ],
+          "saveMs": [
+            3.7,
+            4,
+            4.7
+          ],
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "length": 187659,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7448748
+        },
+        {
+          "operationMs": [
+            0.3,
+            0.9,
+            2.5
+          ],
+          "frameMs": [
+            8.3,
+            9.2,
+            10.1
+          ],
+          "saveMs": [
+            3.7,
+            4,
+            4.8
+          ],
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "length": 187659,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7449732
+        },
+        {
+          "operationMs": [
+            0.2,
+            0.9,
+            2.5
+          ],
+          "frameMs": [
+            8.3,
+            8.4,
+            9.6
+          ],
+          "saveMs": [
+            3.7,
+            3.9,
+            4.7
+          ],
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "length": 187659,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7453756
+        }
+      ]
+    }
+  },
+  "retry-F05-touch-scan": {
+    "version": {
+      "commit": "fa99cac3",
+      "version": "0.7.0"
+    },
+    "touch": true,
+    "scan": true,
+    "bundleSha256": "8fe51796987079b83d77551922238e4e45beeb6458d24754a679fc52fa58294f",
+    "device": [
+      "darwin",
+      "arm64",
+      "Apple M1 Pro"
+    ],
+    "chromium": "151.0.7922.34",
+    "viewport": {
+      "width": 390,
+      "height": 800
+    },
+    "seed": 20261214,
+    "frames": 60,
+    "results": {
+      "dense600": [
+        {
+          "operationMs": [
+            0.9,
+            2.4,
+            8.7
+          ],
+          "frameMs": [
+            8.3,
+            9.5,
+            9.9
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 601000,
+            "monsters": 185
+          },
+          "retainedBytes": 6740616
+        },
+        {
+          "operationMs": [
+            1.1,
+            2.5,
+            6.1
+          ],
+          "frameMs": [
+            8.3,
+            9.5,
+            10.3
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 601000,
+            "monsters": 185
+          },
+          "retainedBytes": 6784176
+        },
+        {
+          "operationMs": [
+            1.3,
+            2.9,
+            4.2
+          ],
+          "frameMs": [
+            8.3,
+            10,
+            10.1
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 601000,
+            "monsters": 185
+          },
+          "retainedBytes": 6805992
+        },
+        {
+          "operationMs": [
+            0.6,
+            1.5,
+            3.8
+          ],
+          "frameMs": [
+            8.3,
+            9,
+            9.9
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 601000,
+            "monsters": 185
+          },
+          "retainedBytes": 6852660
+        },
+        {
+          "operationMs": [
+            1,
+            2.7,
+            3.9
+          ],
+          "frameMs": [
+            8.3,
+            9.6,
+            10.3
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 601000,
+            "monsters": 185
+          },
+          "retainedBytes": 6867144
+        }
+      ],
+      "dense705": [
+        {
+          "operationMs": [
+            1.3,
+            2.8,
+            6.1
+          ],
+          "frameMs": [
+            8.3,
+            8.8,
+            9.6
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 706000,
+            "monsters": 185
+          },
+          "retainedBytes": 6920332
+        },
+        {
+          "operationMs": [
+            0.9,
+            2.5,
+            7.1
+          ],
+          "frameMs": [
+            8.3,
+            9.8,
+            10
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 706000,
+            "monsters": 185
+          },
+          "retainedBytes": 7154844
+        },
+        {
+          "operationMs": [
+            1.5,
+            2.9,
+            5.5
+          ],
+          "frameMs": [
+            8.3,
+            9.1,
+            9.6
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 706000,
+            "monsters": 185
+          },
+          "retainedBytes": 7161152
+        },
+        {
+          "operationMs": [
+            1.2,
+            2.8,
+            6.9
+          ],
+          "frameMs": [
+            8.3,
+            8.9,
+            10
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 706000,
+            "monsters": 185
+          },
+          "retainedBytes": 7180248
+        },
+        {
+          "operationMs": [
+            1.4,
+            2.9,
+            6.2
+          ],
+          "frameMs": [
+            8.3,
+            9.6,
+            10
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 706000,
+            "monsters": 185
+          },
+          "retainedBytes": 7182036
+        }
+      ],
+      "dense810": [
+        {
+          "operationMs": [
+            1.1,
+            2.8,
+            5.8
+          ],
+          "frameMs": [
+            8.3,
+            8.7,
+            9.6
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 7,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 811000,
+            "monsters": 187
+          },
+          "retainedBytes": 7187680
+        },
+        {
+          "operationMs": [
+            1.1,
+            2.9,
+            6.2
+          ],
+          "frameMs": [
+            8.3,
+            9.9,
+            10.2
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 7,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 811000,
+            "monsters": 187
+          },
+          "retainedBytes": 7197800
+        },
+        {
+          "operationMs": [
+            0.5,
+            1.1,
+            2.5
+          ],
+          "frameMs": [
+            8.3,
+            8.5,
+            8.6
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 7,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 811000,
+            "monsters": 187
+          },
+          "retainedBytes": 7207100
+        },
+        {
+          "operationMs": [
+            0.8,
+            2.5,
+            4.2
+          ],
+          "frameMs": [
+            8.3,
+            9.4,
+            9.6
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 7,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 811000,
+            "monsters": 187
+          },
+          "retainedBytes": 7209372
+        },
+        {
+          "operationMs": [
+            0.9,
+            2.9,
+            4.7
+          ],
+          "frameMs": [
+            8.3,
+            9.8,
+            10.2
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 7,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 811000,
+            "monsters": 187
+          },
+          "retainedBytes": 7212336
+        }
+      ],
+      "cluster": [
+        {
+          "operationMs": [
+            0.9,
+            3.1,
+            6.9
+          ],
+          "frameMs": [
+            8.3,
+            8.7,
+            9.6
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "sfx": 363,
+            "damage": 395,
+            "fx": 6,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7215024
+        },
+        {
+          "operationMs": [
+            0.5,
+            2.7,
+            6.6
+          ],
+          "frameMs": [
+            8.3,
+            8.6,
+            9.8
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "sfx": 363,
+            "damage": 395,
+            "fx": 6,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7230140
+        },
+        {
+          "operationMs": [
+            0.8,
+            2.9,
+            6.6
+          ],
+          "frameMs": [
+            8.3,
+            8.7,
+            16.9
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "sfx": 363,
+            "damage": 395,
+            "fx": 6,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7230140
+        },
+        {
+          "operationMs": [
+            0.5,
+            2.4,
+            5.7
+          ],
+          "frameMs": [
+            8.3,
+            8.4,
+            9.2
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "sfx": 363,
+            "damage": 395,
+            "fx": 6,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7230860
+        },
+        {
+          "operationMs": [
+            0.8,
+            2.6,
+            6.5
+          ],
+          "frameMs": [
+            8.3,
+            8.4,
+            9.4
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "sfx": 363,
+            "damage": 395,
+            "fx": 6,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7230860
+        }
+      ]
+    }
+  },
+  "retry-F05-touch-auto": {
+    "version": {
+      "commit": "fa99cac3",
+      "version": "0.7.0"
+    },
+    "touch": true,
+    "scan": false,
+    "bundleSha256": "3c044393299975e5cb101a77efa6c301541c7bcb72e53425eea05492fdf9220f",
+    "device": [
+      "darwin",
+      "arm64",
+      "Apple M1 Pro"
+    ],
+    "chromium": "151.0.7922.34",
+    "viewport": {
+      "width": 390,
+      "height": 800
+    },
+    "seed": 20261214,
+    "frames": 60,
+    "results": {
+      "dense600": [
+        {
+          "operationMs": [
+            1.2,
+            2.7,
+            6.3
+          ],
+          "frameMs": [
+            8.3,
+            9.6,
+            10.1
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 601000,
+            "monsters": 185
+          },
+          "retainedBytes": 6740712
+        },
+        {
+          "operationMs": [
+            1,
+            2.4,
+            6
+          ],
+          "frameMs": [
+            8.3,
+            9.6,
+            9.7
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 601000,
+            "monsters": 185
+          },
+          "retainedBytes": 6784800
+        },
+        {
+          "operationMs": [
+            1.3,
+            2.7,
+            7.4
+          ],
+          "frameMs": [
+            8.3,
+            9,
+            16.7
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 601000,
+            "monsters": 185
+          },
+          "retainedBytes": 6805968
+        },
+        {
+          "operationMs": [
+            1.1,
+            2.9,
+            5.4
+          ],
+          "frameMs": [
+            8.3,
+            9.7,
+            10.1
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 601000,
+            "monsters": 185
+          },
+          "retainedBytes": 6853236
+        },
+        {
+          "operationMs": [
+            1.3,
+            2.7,
+            6.2
+          ],
+          "frameMs": [
+            8.3,
+            9.3,
+            10
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 601000,
+            "monsters": 185
+          },
+          "retainedBytes": 6867812
+        }
+      ],
+      "dense705": [
+        {
+          "operationMs": [
+            1.5,
+            3.3,
+            6.3
+          ],
+          "frameMs": [
+            8.3,
+            9.6,
+            10
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 706000,
+            "monsters": 185
+          },
+          "retainedBytes": 6920860
+        },
+        {
+          "operationMs": [
+            1.2,
+            2.8,
+            6.2
+          ],
+          "frameMs": [
+            8.3,
+            9.9,
+            10.1
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 706000,
+            "monsters": 185
+          },
+          "retainedBytes": 7155372
+        },
+        {
+          "operationMs": [
+            1.5,
+            2.6,
+            6.3
+          ],
+          "frameMs": [
+            8.3,
+            9.6,
+            10.1
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 706000,
+            "monsters": 185
+          },
+          "retainedBytes": 7161680
+        },
+        {
+          "operationMs": [
+            1,
+            2.5,
+            6.3
+          ],
+          "frameMs": [
+            8.3,
+            8.6,
+            10.3
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 706000,
+            "monsters": 185
+          },
+          "retainedBytes": 7180776
+        },
+        {
+          "operationMs": [
+            1.3,
+            2.3,
+            6
+          ],
+          "frameMs": [
+            8.3,
+            9.7,
+            10.6
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 706000,
+            "monsters": 185
+          },
+          "retainedBytes": 7182564
+        }
+      ],
+      "dense810": [
+        {
+          "operationMs": [
+            1.5,
+            2.5,
+            5.5
+          ],
+          "frameMs": [
+            8.3,
+            9.4,
+            10.1
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 7,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 811000,
+            "monsters": 187
+          },
+          "retainedBytes": 7188208
+        },
+        {
+          "operationMs": [
+            1.2,
+            2.5,
+            5.4
+          ],
+          "frameMs": [
+            8.3,
+            8.6,
+            10.2
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 7,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 811000,
+            "monsters": 187
+          },
+          "retainedBytes": 7198328
+        },
+        {
+          "operationMs": [
+            1.2,
+            2.9,
+            4.2
+          ],
+          "frameMs": [
+            8.3,
+            9.6,
+            10
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 7,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 811000,
+            "monsters": 187
+          },
+          "retainedBytes": 7207628
+        },
+        {
+          "operationMs": [
+            1,
+            2.7,
+            5.3
+          ],
+          "frameMs": [
+            8.3,
+            9.5,
+            10.2
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 7,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 811000,
+            "monsters": 187
+          },
+          "retainedBytes": 7209900
+        },
+        {
+          "operationMs": [
+            1.3,
+            2.9,
+            6.2
+          ],
+          "frameMs": [
+            8.3,
+            9.7,
+            10.1
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 7,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 811000,
+            "monsters": 187
+          },
+          "retainedBytes": 7212864
+        }
+      ],
+      "cluster": [
+        {
+          "operationMs": [
+            0.8,
+            3,
+            7.3
+          ],
+          "frameMs": [
+            8.3,
+            8.5,
+            9.3
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "sfx": 363,
+            "damage": 395,
+            "fx": 6,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7215680
+        },
+        {
+          "operationMs": [
+            0.6,
+            2.7,
+            6.4
+          ],
+          "frameMs": [
+            8.3,
+            8.6,
+            17
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "sfx": 363,
+            "damage": 395,
+            "fx": 6,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7230820
+        },
+        {
+          "operationMs": [
+            0.8,
+            2.7,
+            6.6
+          ],
+          "frameMs": [
+            8.3,
+            8.6,
+            17
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "sfx": 363,
+            "damage": 395,
+            "fx": 6,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7230820
+        },
+        {
+          "operationMs": [
+            0.6,
+            2.7,
+            6.8
+          ],
+          "frameMs": [
+            8.3,
+            8.6,
+            9.6
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "sfx": 363,
+            "damage": 395,
+            "fx": 6,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7231576
+        },
+        {
+          "operationMs": [
+            0.8,
+            2.6,
+            6.6
+          ],
+          "frameMs": [
+            8.3,
+            8.5,
+            9.4
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "sfx": 363,
+            "damage": 395,
+            "fx": 6,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7231576
+        }
+      ]
+    }
+  },
+  "retry-F05-desktop-scan": {
+    "version": {
+      "commit": "fa99cac3",
+      "version": "0.7.0"
+    },
+    "touch": false,
+    "scan": true,
+    "bundleSha256": "8fe51796987079b83d77551922238e4e45beeb6458d24754a679fc52fa58294f",
+    "device": [
+      "darwin",
+      "arm64",
+      "Apple M1 Pro"
+    ],
+    "chromium": "151.0.7922.34",
+    "viewport": {
+      "width": 1200,
+      "height": 800
+    },
+    "seed": 20261214,
+    "frames": 60,
+    "results": {
+      "dense600": [
+        {
+          "operationMs": [
+            1,
+            2.9,
+            8
+          ],
+          "frameMs": [
+            8.3,
+            9.7,
+            10
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 601000,
+            "monsters": 185
+          },
+          "retainedBytes": 6740264
+        },
+        {
+          "operationMs": [
+            0.9,
+            2.5,
+            8
+          ],
+          "frameMs": [
+            8.3,
+            10,
+            10.2
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 601000,
+            "monsters": 185
+          },
+          "retainedBytes": 6784132
+        },
+        {
+          "operationMs": [
+            1,
+            2.8,
+            7
+          ],
+          "frameMs": [
+            8.3,
+            9.8,
+            10
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 601000,
+            "monsters": 185
+          },
+          "retainedBytes": 6805224
+        },
+        {
+          "operationMs": [
+            1,
+            2.9,
+            4.9
+          ],
+          "frameMs": [
+            8.3,
+            10,
+            10.3
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 601000,
+            "monsters": 185
+          },
+          "retainedBytes": 6852580
+        },
+        {
+          "operationMs": [
+            1.1,
+            2.7,
+            5.8
+          ],
+          "frameMs": [
+            8.3,
+            9.8,
+            10
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 601000,
+            "monsters": 185
+          },
+          "retainedBytes": 6867156
+        }
+      ],
+      "dense705": [
+        {
+          "operationMs": [
+            1.4,
+            2.8,
+            6.9
+          ],
+          "frameMs": [
+            8.3,
+            9.5,
+            9.8
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 706000,
+            "monsters": 185
+          },
+          "retainedBytes": 6920252
+        },
+        {
+          "operationMs": [
+            0.7,
+            2.9,
+            4.6
+          ],
+          "frameMs": [
+            8.3,
+            9.1,
+            10.3
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 706000,
+            "monsters": 185
+          },
+          "retainedBytes": 7154764
+        },
+        {
+          "operationMs": [
+            1.2,
+            2.7,
+            6.8
+          ],
+          "frameMs": [
+            8.3,
+            9.7,
+            10.2
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 706000,
+            "monsters": 185
+          },
+          "retainedBytes": 7161072
+        },
+        {
+          "operationMs": [
+            1,
+            2.8,
+            6.9
+          ],
+          "frameMs": [
+            8.3,
+            10,
+            10.2
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 706000,
+            "monsters": 185
+          },
+          "retainedBytes": 7179520
+        },
+        {
+          "operationMs": [
+            1.4,
+            2.8,
+            6.2
+          ],
+          "frameMs": [
+            8.3,
+            9.6,
+            10.3
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 706000,
+            "monsters": 185
+          },
+          "retainedBytes": 7181956
+        }
+      ],
+      "dense810": [
+        {
+          "operationMs": [
+            1.7,
+            2.7,
+            4.4
+          ],
+          "frameMs": [
+            8.3,
+            9.6,
+            9.9
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 7,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 811000,
+            "monsters": 187
+          },
+          "retainedBytes": 7187600
+        },
+        {
+          "operationMs": [
+            1.2,
+            2.9,
+            6.5
+          ],
+          "frameMs": [
+            8.3,
+            9.7,
+            9.9
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 7,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 811000,
+            "monsters": 187
+          },
+          "retainedBytes": 7197720
+        },
+        {
+          "operationMs": [
+            1.4,
+            2.4,
+            6.5
+          ],
+          "frameMs": [
+            8.3,
+            9.4,
+            10.2
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 7,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 811000,
+            "monsters": 187
+          },
+          "retainedBytes": 7206948
+        },
+        {
+          "operationMs": [
+            1,
+            2.2,
+            6.3
+          ],
+          "frameMs": [
+            8.3,
+            9.5,
+            10.1
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 7,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 811000,
+            "monsters": 187
+          },
+          "retainedBytes": 7208344
+        },
+        {
+          "operationMs": [
+            1.4,
+            2.8,
+            6.5
+          ],
+          "frameMs": [
+            8.3,
+            9.8,
+            10
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 7,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 811000,
+            "monsters": 187
+          },
+          "retainedBytes": 7212256
+        }
+      ],
+      "cluster": [
+        {
+          "operationMs": [
+            0.8,
+            2.7,
+            6.6
+          ],
+          "frameMs": [
+            8.3,
+            8.4,
+            8.5
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "sfx": 363,
+            "damage": 395,
+            "fx": 6,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7214944
+        },
+        {
+          "operationMs": [
+            0.6,
+            2.5,
+            6.6
+          ],
+          "frameMs": [
+            8.3,
+            8.4,
+            10.1
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "sfx": 363,
+            "damage": 395,
+            "fx": 6,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7230060
+        },
+        {
+          "operationMs": [
+            0.8,
+            2.8,
+            7.3
+          ],
+          "frameMs": [
+            8.3,
+            8.4,
+            8.5
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "sfx": 363,
+            "damage": 395,
+            "fx": 6,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7230060
+        },
+        {
+          "operationMs": [
+            0.5,
+            2.8,
+            7.3
+          ],
+          "frameMs": [
+            8.3,
+            8.4,
+            10.3
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "sfx": 363,
+            "damage": 395,
+            "fx": 6,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7230780
+        },
+        {
+          "operationMs": [
+            0.6,
+            2.5,
+            6.3
+          ],
+          "frameMs": [
+            8.3,
+            9.7,
+            15.5
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "sfx": 363,
+            "damage": 395,
+            "fx": 6,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7230780
+        }
+      ]
+    }
+  },
+  "retry-F05-desktop-auto": {
+    "version": {
+      "commit": "fa99cac3",
+      "version": "0.7.0"
+    },
+    "touch": false,
+    "scan": false,
+    "bundleSha256": "3c044393299975e5cb101a77efa6c301541c7bcb72e53425eea05492fdf9220f",
+    "device": [
+      "darwin",
+      "arm64",
+      "Apple M1 Pro"
+    ],
+    "chromium": "151.0.7922.34",
+    "viewport": {
+      "width": 1200,
+      "height": 800
+    },
+    "seed": 20261214,
+    "frames": 60,
+    "results": {
+      "dense600": [
+        {
+          "operationMs": [
+            1.3,
+            2.3,
+            6.9
+          ],
+          "frameMs": [
+            8.3,
+            9.4,
+            10
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 601000,
+            "monsters": 185
+          },
+          "retainedBytes": 6740356
+        },
+        {
+          "operationMs": [
+            1,
+            3.1,
+            6.2
+          ],
+          "frameMs": [
+            8.3,
+            9.1,
+            10.2
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 601000,
+            "monsters": 185
+          },
+          "retainedBytes": 6784500
+        },
+        {
+          "operationMs": [
+            1.3,
+            3.1,
+            6
+          ],
+          "frameMs": [
+            8.3,
+            9.5,
+            10.3
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 601000,
+            "monsters": 185
+          },
+          "retainedBytes": 6804944
+        },
+        {
+          "operationMs": [
+            1,
+            2.8,
+            6.6
+          ],
+          "frameMs": [
+            8.3,
+            9.2,
+            9.9
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 601000,
+            "monsters": 185
+          },
+          "retainedBytes": 6852612
+        },
+        {
+          "operationMs": [
+            1.1,
+            2.6,
+            5.4
+          ],
+          "frameMs": [
+            8.3,
+            9.1,
+            9.8
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 601000,
+            "monsters": 185
+          },
+          "retainedBytes": 6867188
+        }
+      ],
+      "dense705": [
+        {
+          "operationMs": [
+            1.6,
+            2.9,
+            7
+          ],
+          "frameMs": [
+            8.3,
+            8.9,
+            9.9
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 706000,
+            "monsters": 185
+          },
+          "retainedBytes": 6919840
+        },
+        {
+          "operationMs": [
+            1.1,
+            3,
+            6.4
+          ],
+          "frameMs": [
+            8.3,
+            9.7,
+            10.3
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 706000,
+            "monsters": 185
+          },
+          "retainedBytes": 7154352
+        },
+        {
+          "operationMs": [
+            1.3,
+            2.3,
+            5.2
+          ],
+          "frameMs": [
+            8.3,
+            9.7,
+            10.2
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 706000,
+            "monsters": 185
+          },
+          "retainedBytes": 7160660
+        },
+        {
+          "operationMs": [
+            0.9,
+            2.8,
+            5.9
+          ],
+          "frameMs": [
+            8.3,
+            9.4,
+            10
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 706000,
+            "monsters": 185
+          },
+          "retainedBytes": 7179080
+        },
+        {
+          "operationMs": [
+            0.7,
+            2.1,
+            6.9
+          ],
+          "frameMs": [
+            8.3,
+            8.6,
+            10.2
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 5,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 706000,
+            "monsters": 185
+          },
+          "retainedBytes": 7180896
+        }
+      ],
+      "dense810": [
+        {
+          "operationMs": [
+            1.3,
+            2.8,
+            5.7
+          ],
+          "frameMs": [
+            8.3,
+            9.2,
+            10.1
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 7,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 811000,
+            "monsters": 187
+          },
+          "retainedBytes": 7186540
+        },
+        {
+          "operationMs": [
+            0.9,
+            2.7,
+            6
+          ],
+          "frameMs": [
+            8.3,
+            9.5,
+            10.2
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 7,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 811000,
+            "monsters": 187
+          },
+          "retainedBytes": 7196660
+        },
+        {
+          "operationMs": [
+            1.6,
+            2.6,
+            5.6
+          ],
+          "frameMs": [
+            8.3,
+            9.5,
+            10
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 7,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 811000,
+            "monsters": 187
+          },
+          "retainedBytes": 7205960
+        },
+        {
+          "operationMs": [
+            1.1,
+            2.7,
+            6.3
+          ],
+          "frameMs": [
+            8.3,
+            9.8,
+            10.3
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 7,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 811000,
+            "monsters": 187
+          },
+          "retainedBytes": 7207260
+        },
+        {
+          "operationMs": [
+            1.4,
+            2.9,
+            5.4
+          ],
+          "frameMs": [
+            8.3,
+            9.6,
+            10
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 182,
+          "queuePeak": 3,
+          "events": {
+            "monster_spawn": 7,
+            "skill_cast": 3,
+            "fx": 5,
+            "sfx": 89,
+            "damage": 101,
+            "endMs": 811000,
+            "monsters": 187
+          },
+          "retainedBytes": 7210224
+        }
+      ],
+      "cluster": [
+        {
+          "operationMs": [
+            0.8,
+            2.7,
+            6.2
+          ],
+          "frameMs": [
+            8.3,
+            8.5,
+            17
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "sfx": 363,
+            "damage": 395,
+            "fx": 6,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7213020
+        },
+        {
+          "operationMs": [
+            0.5,
+            2.7,
+            5.8
+          ],
+          "frameMs": [
+            8.3,
+            8.5,
+            10.3
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "sfx": 363,
+            "damage": 395,
+            "fx": 6,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7228136
+        },
+        {
+          "operationMs": [
+            0.8,
+            2.9,
+            6.6
+          ],
+          "frameMs": [
+            8.3,
+            8.6,
+            10.1
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "sfx": 363,
+            "damage": 395,
+            "fx": 6,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7228136
+        },
+        {
+          "operationMs": [
+            0.6,
+            2.9,
+            7.1
+          ],
+          "frameMs": [
+            8.3,
+            8.6,
+            9.6
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "sfx": 363,
+            "damage": 395,
+            "fx": 6,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7228856
+        },
+        {
+          "operationMs": [
+            0.8,
+            2.8,
+            7.2
+          ],
+          "frameMs": [
+            8.3,
+            8.4,
+            9.1
+          ],
+          "saveMs": null,
+          "missed60Hz": 0,
+          "candidates": 180,
+          "queuePeak": 3,
+          "events": {
+            "skill_cast": 4,
+            "sfx": 363,
+            "damage": 395,
+            "fx": 6,
+            "endMs": 1000,
+            "monsters": 180
+          },
+          "retainedBytes": 7228856
+        }
+      ]
+    }
+  }
+}

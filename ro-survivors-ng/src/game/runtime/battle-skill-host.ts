@@ -15,7 +15,7 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattleSkillHost = Pick<BattleSimulationContext,
-  | 'addOrRefreshBuff' | 'aimX' | 'aimY' | 'applyDeityStatus' | 'applyMonsterMark' | 'applyMonsterSignum'
+  | 'config' | 'addOrRefreshBuff' | 'aimX' | 'aimY' | 'applyDeityStatus' | 'applyMonsterMark' | 'applyMonsterSignum'
   | 'applyMonsterVendMark' | 'applyRawDamageToMonster' | 'arcanePull' | 'atomAreaDepth' | 'atomAreaTargets'
   | 'atomHost' | 'attackAnimMs' | 'bastion' | 'buffs' | 'buildTalentHookHost' | 'canTargetMonster'
   | 'castAnimMs' | 'castElement' | 'castFrostDiverBolt' | 'chainProvoked' | 'damageMonsterWithPipeline'
@@ -166,12 +166,12 @@ export function emitSkillFx(
 /** 擷取施放及冷卻所需的角色數值，保留舊局資料的選用欄位。 */
 function projectSkillStats(stats: BattleSkillHost['stats']): SkillStats {
   const {
-    int, dex, matk, damageMult, critChance, critMult, doubleChance, pierceChance, haste, castHaste,
+    int, dex, matk, flatAspd, damageMult, critChance, critMult, doubleChance, pierceChance, haste, castHaste,
     areaMult, areaBase, areaRun, reachMult, projSpeedMult, extraProjectiles, zenyMult, potionMult,
     skillMods, equipmentSkillMods, forgeSkillAffixes, gearProjectiles,
   } = stats;
   return {
-    int, dex, matk, damageMult, critChance, critMult, doubleChance, pierceChance, haste, castHaste,
+    int, dex, matk, flatAspd, damageMult, critChance, critMult, doubleChance, pierceChance, haste, castHaste,
     areaMult, areaBase, areaRun, reachMult, projSpeedMult, extraProjectiles, zenyMult, potionMult,
     skillMods, equipmentSkillMods, forgeSkillAffixes, gearProjectiles,
   };
@@ -197,9 +197,22 @@ function projectSkillBuffs(buffs: ActiveBuffSnapshot): SkillBuffs {
   return { blessing, crit, trueSight, haste, basicAttackRate, adrenaline };
 }
 
+const projections = new WeakMap<BattleSkillHost['stats'], {
+  source: BattleSkillHost['derived']; stats: SkillStats; derived: SkillDerivedPower;
+}>();
+
+/** 換裝、配點與還原會替換面板物件。只共用面板投影，命中狀態與技能等級仍即時讀取。 */
+export function skillProjection(host: Pick<BattleSkillHost, 'stats' | 'derived'>, mode: 'cached' | 'direct' = 'cached') {
+  const previous = projections.get(host.stats);
+  if (mode === 'cached' && previous?.source === host.derived) return previous;
+  const projection = { source: host.derived, stats: projectSkillStats(host.stats), derived: projectSkillDerivedPower(host.derived) };
+  if (mode === 'cached') projections.set(host.stats, projection);
+  return projection;
+}
+
 /** 建立技能的數值快照與即時命令，保留同局亂數、事件佇列及實體順序。 */
 export function buildSkillHost(this: BattleSkillHost, buffs: ActiveBuffSnapshot): SkillExecutionHost {
-  const derived = projectSkillDerivedPower(this.derived);
+  const { stats, derived } = skillProjection(this);
   return {
     playerX: this.playerX,
     playerY: this.playerY,
@@ -210,11 +223,12 @@ export function buildSkillHost(this: BattleSkillHost, buffs: ActiveBuffSnapshot)
     aimX: this.aimX,
     aimY: this.aimY,
     ownedSkills: this.skills,
-    stats: projectSkillStats(this.stats),
+    stats,
     derived,
     buffs: projectSkillBuffs(buffs),
     easyMode: this.difficulty.easy === 1,
     overflowRules: this.overflowRules,
+    ...(this.config.phasedSkills && { expeditionAgi: this.stats.agi }),
     deityCombatRules: this.deityCombatRules,
     zeroDamageSkillRules: this.zeroDamageSkillRules,
     deadTargetMultiHitRules: this.deadTargetMultiHitRules,

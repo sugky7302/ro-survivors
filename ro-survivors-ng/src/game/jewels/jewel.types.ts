@@ -23,24 +23,6 @@ export interface JewelSkillOwner {
 /** 寶石庫存映射表（jewelKey -> 持有數量） */
 export type JewelStockMap = Readonly<Record<string, number>>;
 
-/** 寶石分解純函式回傳結果 */
-export interface JewelBreakResult {
-  readonly dustGained: number;
-  readonly brokenCount: number;
-  readonly stock: Record<string, number>;
-}
-
-/** 寶石打造純函式回傳結果 */
-export interface JewelCraftResult {
-  readonly ok: boolean;
-  readonly reason?: 'insufficient_dust' | 'insufficient_kafra' | 'invalid_color' | 'no_candidates';
-  readonly jewelKey: string | null;
-  readonly parsed: ParsedJewel | null;
-  readonly dustRemaining: number;
-  readonly kafraRemaining: number;
-  readonly stock: Record<string, number>;
-}
-
 /** 寶石鑲嵌／拆除純函式回傳結果 */
 export interface JewelSocketMutationResult {
   readonly changed: boolean;

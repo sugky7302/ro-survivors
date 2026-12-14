@@ -137,3 +137,21 @@ it('舊版 30 Hz 重播每兩步更新一次，跳轉不補播歷史事件也不
   expect(hooks.onBattleEvents).not.toHaveBeenCalled();
   expect(session.replayTick()).toBe(0);
 });
+
+it('三倍速只產生兩次完整畫面，與逐步投影的事件、插值、快照及結算一致', () => {
+  const results = [false, true].map(compact => {
+    const { simulator, session, hooks, scene } = mount();
+    session.state = simulator.setBattleSpeed(3);
+    if (!compact) Object.defineProperty(simulator, 'stepIntermediate', { value: undefined });
+    const views = vi.spyOn(simulator, 'getState');
+    for (let i = 0; i < 20; i++) {
+      session.advanceFixedStep();
+      session.render(tick);
+    }
+    expect(views).toHaveBeenCalledTimes(compact ? 40 : 60);
+    return { state: session.state, events: hooks.onBattleEvents.mock.calls,
+      positions: scene.render.mock.calls.map(([state]) => (state as BattleState).player.x),
+      snapshot: simulator.toSnapshot(100), summary: simulator.abort() };
+  });
+  expect(results[1]).toEqual(results[0]);
+});

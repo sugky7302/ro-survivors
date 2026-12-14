@@ -8,4 +8,5 @@ export {
   gameSaveValidators, readTransferSave, previewTransferSave,
   createFullTransferSave, prepareTransfer,
 } from './transfer-save';
+export { previewMigration } from './expedition-migration';
 export { makeSnapshot, readSnapshot, recentSnapshots, SnapshotReason, type SaveSnapshot } from './history.rules';

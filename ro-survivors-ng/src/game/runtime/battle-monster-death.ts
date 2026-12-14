@@ -15,6 +15,8 @@ import { levelDiffExpPenalty } from '../combat/formulas';
 import { BattlePickupKind } from '../events/loot';
 import { registerComboKill } from '../combat/combo-system';
 import { runKillHooks } from '../talents/talent-hooks';
+import { fieldTable } from '../difficulty/hunt-rewards';
+import { elixirBonus } from '../run-items/expedition-items';
 import { rollMonsterDeathDrops } from '../loot/loot-system';
 import { type RuntimeMonster, enrageSiblingGroupBosses, triggerTier3Revenge } from '../spawning/wave-spawner';
 import { applyHunterInstinct, frostCoffinDamage, frostCoffinRadius, hunterInstinctLootBonus } from '../equipment/gear-effects/gear-effect-runtime';
@@ -31,7 +33,7 @@ type BattleMonsterDeath = Pick<BattleSimulationContext,
   | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers' | 'buildSkillHost' | 'skillAtomsRules' | 'frostCoffinBursts' | 'damageMonsterWithPipeline'
   | 'mapBounds' | 'monsters' | 'mvpsDefeated' | 'nextEntityId' | 'noEgg' | 'petRng' | 'petSpeech'
   | 'pickups' | 'playerX' | 'playerY' | 'provokedUntil' | 'rng' | 'skills' | 'stats' | 'toHitHookTarget'
-  | 'waveState'
+  | 'waveState' | 'runItemSlots'
 >;
 
 /** 結算霜棺。版 2 在同一次擊殺中依序處理後續爆裂，避免巢狀展開。 */
@@ -133,13 +135,15 @@ export function killMonster(this: BattleMonsterDeath, monster: RuntimeMonster, s
     triggerFrostCoffin.call(this, monster, this.gearEffectRules || 1);
   }
 
+  const table = this.config.hunt || this.waveState.fieldRoute ? fieldTable(this.config.hunt?.selection.level) : undefined;
+  const zenyMult = this.stats.zenyMult + (table ? this.stats.luckGoldBonus + elixirBonus(this.runItemSlots, 'greed') : 0);
   if (monster.statuses.zenyMarkMs > 0 && this.deityRankFor('zeny_rain') > 0) {
     const mammonite = this.skills.find((slot) => slot.id === 'mammonite');
     if (mammonite) mammonite.cooldownMs = Math.max(0, mammonite.cooldownMs - 1000);
     if (!this.endless) {
       this.pickups.push({
         id: this.nextEntityId++, kind: 'zeny', x: monster.x, y: monster.y,
-        value: (2 + Math.ceil(monster.def.exp / 2)) * this.stats.zenyMult,
+        value: (2 + Math.ceil(monster.def.exp / 2)) * zenyMult,
         magnetizing: false, vacuum: false, dead: false,
       });
       this.events.push({ type: 'fx', x: monster.x, y: monster.y, radius: 35, fx: 'fx_zeny_payout', durationMs: 520 });
@@ -255,12 +259,13 @@ export function killMonster(this: BattleMonsterDeath, monster: RuntimeMonster, s
     lastMeatAtSec: this.lastMeatAtSec,
     playerHp: this.hp,
     playerMaxHp: this.stats.maxHp,
-    discovery: this.stats.discovery,
+    discovery: table ? this.stats.luckDiscoveryBonus : this.stats.discovery,
     // 兩張卡共用一次擲骰。首領分支不抽取額外經驗寶石。
     extraGemChance: this.stats.extraGemChance + (this.derived.ext['orcArcherChance'] &&
       getMonsterAttributes(monster.defId)?.race === MonsterRace.Demihuman ? this.derived.ext['orcArcherChance'] : 0),
     potionDropMult: this.stats.potionDropMult,
-    zenyMult: this.stats.zenyMult,
+    zenyMult, fieldTable: table,
+    exploration: table ? elixirBonus(this.runItemSlots, 'exploration') : 0,
     expandedContent: this.expandedContent,
     bossLootRules: this.bossLootRules,
     standaloneBalanceRules: this.config.standaloneBalanceRules,
@@ -268,6 +273,13 @@ export function killMonster(this: BattleMonsterDeath, monster: RuntimeMonster, s
     rng: this.rng,
     nextPickupId: () => this.nextEntityId++,
   });
+  // 祭壇小王、寶箱守衛與邪惡箱在此地圖只由事件生成。死亡入口已排除重複擊殺。
+  if (this.waveState.fieldRoute && ['toad', 'eclipse', 'mimic'].includes(monster.defId)) {
+    this.pickups.push({
+      id: this.nextEntityId++, kind: 'chest', x: monster.x, y: monster.y, value: 0,
+      magnetizing: false, vacuum: false, dead: false,
+    });
+  }
   if (dropRes.droppedMeat) this.lastMeatAtSec = elapsedSec;
   // 地上的碎片是獎勵提示。擊殺時即入本局獎勵，續玩或拾取時不重複發放。
   for (const pickup of dropRes.pickups) {

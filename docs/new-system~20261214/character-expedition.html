@@ -141,7 +141,7 @@ function render(){
   b.setAttribute('aria-disabled',!unlocked||star||(!out&&full));
   b.innerHTML=icon(id)+'<span>'+skills[id][0]+'<small>'+tag+'</small></span>';
  }
- hint.textContent=!unlocked?'全部合法技能都可抽取。開場只有普攻，局內最多學習 4 招。':full?'放逐已滿。先恢復一招，才能放逐其他技能。':'點按技能可放逐或恢復。開場只有普攻，局內最多學習 4 招。';
+ hint.textContent=!unlocked?'全部合法技能都可抽取。開場只有普攻，巫師可學 5 招。':full?'放逐已滿。先恢復一招，才能放逐其他技能。':'點按技能可放逐或恢復。開場只有普攻，巫師可學 5 招。';
  const changes=[];
  if(draft.core!==active.core)changes.push('核心：'+(skills[draft.core]?.[0]??'未指定'));
  for(const id of ids)if(active.out.includes(id)!==draft.out.includes(id))changes.push((draft.out.includes(id)?'放逐':'恢復')+skills[id][0]);
@@ -192,15 +192,15 @@ function round(){
  if(!known.length){
   if(draft.core!==-1)cards.push(fresh.splice(fresh.indexOf(draft.core),1)[0]);
   while(cards.length<3&&fresh.length)cards.push(draw(fresh,true))
- }else if(known.length<4){
+ }else if(known.length<5){
   if(fresh.length)cards.push(draw(fresh,true));
   cards.push(draw(upgrades,false));
   if(fresh.length&&Math.random()<.5)cards.push(draw(fresh,true))
  }
  while(cards.length<3&&upgrades.length)cards.push(draw(upgrades,false));
  turn.textContent='第 '+level+' 次升級 · 試抽';
- learned.textContent='武器普攻 Lv.'+ranks.get(-1)+'　｜　已學 '+known.length+' / 4　'+known.map(id=>skills[id][0]+' Lv.'+ranks.get(id)).join('、');
- rule.textContent=!known.length?'選一招學習。核心技能只在首輪保障出現。':known.length===4?'四格已滿，只能強化普攻或已學技能。':'選擇一招學習，或強化已有招式。';
+ learned.textContent='武器普攻 Lv.'+ranks.get(-1)+'　｜　已學 '+known.length+' / 5　'+known.map(id=>skills[id][0]+' Lv.'+ranks.get(id)).join('、');
+ rule.textContent=!known.length?'選一招學習。核心技能只在首輪保障出現。':known.length===5?'五格已滿，只能強化普攻或已學技能。':'選擇一招學習，或強化已有招式。';
  offers.replaceChildren(...cards.map(id=>{
   const b=document.createElement('button');
   const label=ranks.has(id)?'強化 +1':level===1&&id===draft.core?'★ 核心 · 學習':'學習';

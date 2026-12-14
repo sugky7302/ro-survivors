@@ -31,7 +31,7 @@ describe('王城覺醒', () => {
     expect(sim.charJobLimit).toBe(50);
     expect(sim.awakenStoryPlayer().player.jobRank).toBe(2);
     expect(sim.derived.powerRanged).toBeGreaterThan(power * 1.2);
-    expect(sim.stats.maxHp / hp).toBeCloseTo(2.5, 1);
+    expect(sim.stats.maxHp).toBe(hp);
     expect(isAwakened(hero)).toBe(false);
     const old = normalizeCharacter({ ...hero, stagesCleared: ['prt_castle'], jobLevel: 69 });
     expect(old.jobLevel).toBe(69);
@@ -76,6 +76,16 @@ function mirrorBattle() {
 }
 
 describe('分身術', () => {
+  it('第七級分身依線性倍率提高生命，維持四秒持續時間', () => {
+    const { sim, slot } = mirrorBattle();
+    slot.level = 7;
+    sim.spawnTestMonster({ defId: 'poring', x: sim.playerX + 165, y: sim.playerY, bornAtSec: -1 });
+    sim.step(20, idle);
+    const image = sim.mirrorImage!;
+    expect(image.hp).toBe(Math.round(sim.stats.maxHp * 1.9));
+    expect(image.expiresMs - image.startedMs).toBe(4000);
+  });
+
   it('附近無怪不施放。有怪時分身固定在背後，續玩保留生命、位置及到期時間', () => {
     const { sim, slot } = mirrorBattle();
     sim.step(20, idle);
@@ -105,19 +115,19 @@ describe('分身術', () => {
     expect(sim.step(20, idle).mirrorImage).toBeUndefined();
   });
 
-  it('六級分身套用卡片生命與技能成長，達上限後停止抽取', () => {
+  it('六級分身套用卡片生命與技能成長，仍可繼續抽取', () => {
     const { sim, slot } = mirrorBattle();
     for (const rarity of [0, 1, 2, 3, 4]) {
       const card = rollSkillUpgrade(slot, rarity, () => 0.99)!;
       expect(card).toMatchObject({ aspect: 'effect', amount: [1, 1, 2, 2, 3][rarity] });
       applySkillUpgrade(slot, card);
     }
-    expect(rollSkillUpgrade(slot, 4, () => 0.99)).toBeNull();
+    expect(rollSkillUpgrade(slot, 4, () => 0.99)).toMatchObject({ aspect: 'effect', amount: 3 });
     sim.spawnTestMonster({ defId: 'poring', x: sim.playerX + 120, y: sim.playerY, bornAtSec: -1 });
     sim.step(20, idle);
     const image = sim.mirrorImage!;
-    expect(image.expiresMs - image.startedMs).toBe(6500);
-    expect(image.maxHp).toBe(Math.round(sim.stats.maxHp * 2.9));
+    expect(image.expiresMs - image.startedMs).toBe(4000);
+    expect(image.maxHp).toBe(Math.round(sim.stats.maxHp * 1.9 * 1.75));
   });
 
   it('遠程攻擊鎖定分身，預警期間分身失效時不轉傷玩家', () => {

@@ -46,10 +46,10 @@ describe('battle-constants 純公式', () => {
     expect(r2).toBeGreaterThanOrEqual(r1 * 1.25 - 1e-9);
   });
 
-  it('DEF 轉減傷 xJ：80 DEF 精確提供 50% 減傷', () => {
+  it('100 DEF 精確提供 50% 減傷', () => {
     expect(defToDr(0)).toBe(0);
-    expect(defToDr(80)).toBeCloseTo(0.5, 6);
-    expect(defToDr(240)).toBeCloseTo(0.75, 6);
+    expect(defToDr(100)).toBeCloseTo(0.5, 6);
+    expect(defToDr(300)).toBeCloseTo(0.75, 6);
   });
 
   it('詠唱時間 VP：單體 100 DEX 歸零、範圍 150 DEX 歸零且受 castHaste 縮短', () => {
@@ -82,7 +82,23 @@ describe('battle-constants 純公式', () => {
 });
 
 describe('player-init 屬性合成', () => {
-  it('正確套用六維素質衍生屬性、局內等級成長與騎士二轉係數', () => {
+  it('戰鬥以基本等級增加生命，料理只按總幸運換算一次', () => {
+    const hero = makeTestCharacter();
+    const character = { ...hero, level: 3, stats: { ...hero.stats, luk: 99 } };
+    const input = { character, stash: makeEmptyStash(), runLevel: 10, passives: {}, runItems: {} };
+    const before = computeBattleStats(input).stats;
+    const meal = { ...input, runItems: { d_luk: { stacks: 1, vals: [2] } } };
+    const after = computeBattleStats(meal).stats;
+    expect(after).toEqual(computeBattleStats(meal).stats);
+    expect(after.maxHp).toBe(Math.round((130 + 10) * 1.1));
+    expect(after.regen).toBe(0);
+    expect(after.potionMult).toBeCloseTo(1.2);
+    expect(after).toMatchObject({ luk: 101, atk: before.atk, matk: before.matk, perfectFlee: 10 });
+    expect(after.luckGoldBonus).toBeCloseTo((100 + 100 / 101) * 0.003, 10);
+    expect(after.luckDiscoveryBonus).toBeCloseTo((100 + 100 / 101) * 0.002, 10);
+  });
+
+  it('正確套用六維素質衍生屬性、局內升級不附送生命與傷害與騎士二轉係數', () => {
     const knight = makeTestCharacter({
       promotion: 'knight',
       stats: { str: 30, agi: 20, vit: 25, int: 5, dex: 15, luk: 10 },
@@ -104,9 +120,9 @@ describe('player-init 屬性合成', () => {
 
     expect(lv1.derived.jobRank).toBe(2);
     expect(lv1.derived.skillMelee).toBeLessThan(1);
-    expect(lv1.stats.atk).toBeGreaterThanOrEqual(3 * 30);
-    expect(lv11.stats.damageMult).toBeCloseTo(lv1.stats.damageMult * 1.3, 5);
-    expect(lv11.stats.maxHp).toBeGreaterThan(lv1.stats.maxHp);
+    expect(lv1.stats.atk).toBe(30);
+    expect(lv11.stats.damageMult).toBeCloseTo(lv1.stats.damageMult, 5);
+    expect(lv11.stats.maxHp).toBe(lv1.stats.maxHp);
   });
 
   it('正確彙整裝備、精煉、詞綴、卡片、寶石（含雙手 2 倍）、寵物、被動與局內道具', () => {
@@ -181,10 +197,10 @@ it('按各屬性套用被動卡的整數加成，舊倍率仍可計算', () => {
   expect(restored.damageMult - base.damageMult).toBeCloseTo(0.0625);
 });
 
-it('神器逐次取整後累加固定的防禦值', () => {
+it('舊神器不改變任何戰鬥素質', () => {
   const input = { character: makeTestCharacter(), stash: makeEmptyStash(), runLevel: 1, passives: {}, easyMode: true };
   const base = computeBattleStats({ ...input, runItems: {} }).stats;
   const rolls = [10, 10, 10];
   const after = computeBattleStats({ ...input, runItems: { g_bulwark: { vals: rolls, stacks: 3 } } }).stats;
-  expect(after.armor - base.armor).toBe(3);
+  expect(after).toEqual(base);
 });

@@ -1,4 +1,14 @@
 {
+  "buildChange": {
+    "title": "Cambios de equipo",
+    "aspd": "ASPD",
+    "meteor": "Meteoro al golpear (%, recarga 0,25 s)",
+    "discovery": "Hallazgo (%)",
+    "gold": "Oro (%)",
+    "explorer": "Piezas de explorador",
+    "shadow": "Acceso al talento oscuro",
+    "dark": "Bonificación de fuego inactiva al convertir a sombra"
+  },
   "cards": {
     "empty": "Sin cartas. Cada monstruo puede soltar la suya.",
     "emptyFilter": "Nada de este tipo.",
@@ -60,6 +70,12 @@
     "preview": "Vista previa",
     "missing": "Faltan las partes {parts}. Pégalas y vuelve a intentarlo.",
     "invalidCode": "Código no válido. Revisa la versión y las partes o importa el JSON.",
+    "migrate": "Convertir partida",
+    "migrateConfirm": "Respaldar y convertir",
+    "noMigration": "No hay datos para convertir.",
+    "migrationBlocked": "Revisa la forja, las joyas y el inventario. No se modificó la partida.",
+    "migrationPreview": "Convertir {gear} equipos, {loose} joyas sueltas, {socketed} engarzadas y {dust} de polvo. Dar {stones} piedras T3. Devolver {cards} cartas, {runes} runas y {talents} puntos. Reiniciar talentos en {presets} conjuntos. Conservar {snapshots} partidas.",
+    "migrationLoss": "El formato compatible omite conjuntos, expedición, progreso de base, improntas, runas, piedras y fragmentos. Guarda una copia completa.",
     "history": "Historial de partidas",
     "historyHint": "El navegador guarda las 3 últimas copias distintas. Al borrar los datos del sitio se eliminan.",
     "noHistory": "No hay copias. Se creará una antes de importar o restaurar.",
@@ -208,6 +224,7 @@
     "youDoNotHaveEnoughKafra": "No tienes Puntos Kafra suficientes."
   },
   "stats": {
+    "previewPoint": "Vista previa del próximo punto",
     "allocationHint": "+: subir · Clic derecho en +: subir 10 · −: bajar",
     "cooldownSuffix": "de enfriamiento",
     "cost": "coste",
@@ -220,7 +237,28 @@
     "scale": "escala",
     "stats": "Estadísticas"
   },
+  "expedition": {
+    "activeSlots": "Ranuras activas",
+    "basic": "Ataque básico",
+    "points": "Talentos usados / libres",
+    "presets": "Comparar ajustes",
+    "core": "Habilidad central",
+    "none": "Ninguna",
+    "left": "Opciones",
+    "banned": "Excluidas",
+    "reset": "Restablecer",
+    "lock": "Desbloquea la exclusión con el cronista. La habilidad central aparece al subir el primer nivel.",
+    "full": "Límite alcanzado. Conserva al menos seis habilidades.",
+    "hint": "Elige qué excluir. La habilidad central aparece al subir el primer nivel.",
+    "changed": "Revisa la habilidad central y las exclusiones que ya no son válidas.",
+    "weight": "Peso",
+    "gear": "Equipo",
+    "rune": "Runa apta",
+    "apply": "Aplicar",
+    "missing": "Falta equipo"
+  },
   "tabs": {
+    "expedition": "Expedición",
     "cards": "Cartas",
     "cosmetics": "Cosméticos",
     "equipment": "Equipo",

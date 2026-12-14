@@ -244,6 +244,27 @@ export interface ProjectedNpcHead {
           white-space: nowrap;
         }
       }
+      @media (max-width: 720px), (max-height: 500px) {
+        #lobby-ui:not(.south-gate) {
+          display: flex;
+          flex-direction: column-reverse;
+          align-items: center;
+          gap: 10px;
+          padding-bottom: max(12px, env(safe-area-inset-bottom));
+          box-sizing: border-box;
+        }
+        #lobby-ui:not(.south-gate) :is(#lobby-actions, #lobby-prompt) {
+          position: static;
+          transform: none;
+          max-inline-size: calc(100% - 20px);
+        }
+        #lobby-ui:not(.south-gate) #lobby-prompt {
+          animation: none;
+          white-space: normal;
+        }
+        #lobby-actions .desktop-only,
+        #lobby-prompt .desktop-only { display: none; }
+      }
       @media (max-width: 600px) {
         .south-gate #lobby-heading {
           position: absolute;

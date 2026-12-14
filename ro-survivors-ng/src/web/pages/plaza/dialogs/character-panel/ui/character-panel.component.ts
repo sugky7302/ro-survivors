@@ -1,7 +1,8 @@
+import { ExpeditionTabComponent } from './expedition-tab.component';
 import { activeAdvancement, advancedJobNameKey, secondarySpecialization } from '@game/characters';
 /**
  * 角色綜合面板主元件（web/pages/plaza/dialogs/character-panel，對齊原作 #charpanel）。
- * 提供 Base/Job 進度、Gearscore、七個分頁、配裝方案與 ESC 關閉。
+ * 提供 Base/Job 進度、Gearscore、八個分頁、配裝方案與 ESC 關閉。
  */
 
 import {
@@ -14,12 +15,13 @@ import {
   computed,
   inject,
   input,
+  linkedSignal,
   model,
   output,
   signal,
 } from '@angular/core';
 import {
-  discardGear, setItemProtection, type AccountStash, type EquipmentReference, COSMETICS_STORAGE_KEY,
+  expeditionBanishAccess, normalizeAchievements, discardGear, setItemProtection, type AccountStash, type EquipmentReference, COSMETICS_STORAGE_KEY,
   parseCosmeticCollection, wornCosmetics as getWornCosmetics, type CosmeticCollection,
   type WornCosmetics, ACHIEVEMENT_STORAGE_KEY, progressionDyes, type AchievementProgress, canEquipPet,
   parsePetCollection, PET_STORAGE_KEY, type PetCollection,
@@ -34,13 +36,13 @@ import { bestClearedTowerFloor } from '@game/stages';
 import { progressRevision, readProgressValue } from '@web/adapters/save-game';
 import { equipmentNameKey } from '@web/ui/item';
 import {
-  getEquipmentById, type ApplyPresetContext, type ApplyPresetResult, computeCharacterGearScore,
+  type ExpeditionSelection, getEquipmentById, type ApplyPresetContext, type ApplyPresetResult, computeCharacterGearScore,
   equipGearItem, hasNewEquipmentForCharacter, markEquipmentRead, moveEquippedCards, sellGearItem,
   stripAllEquippedGear, stripEquippedCards, unequipGearSlot, canManageGearSockets,
 } from '@game/equipment';
 import { getJob, jobTranslationKey, type JobId } from '@game/jobs';
 import {
-  SPEC_RESET_KAFRA_COST, TALENT_JOB_META, allocateTalent, deallocateTalent, getJobBranches,
+  equippedRuneKeys, SPEC_RESET_KAFRA_COST, TALENT_JOB_META, allocateTalent, deallocateTalent, getJobBranches,
   talentBranchKey, getJobLineage, getRemainingTalentPoints, getTalentById, resetJobTalents,
   resetSpecialization,
 } from '@game/skills';
@@ -58,7 +60,6 @@ import {
 import type { CharacterPanelChangeEvent, CharacterPanelTab } from '../model/character-panel.types';
 import { gearCardSlots } from '../model/card-panel-details';
 import { CardSocketPanelComponent } from './card-socket-panel.component';
-import { GearSocketPanelComponent } from './gear-socket-panel.component';
 import { CardsTabComponent } from './cards-tab.component';
 import { EquipTabComponent } from './equip-tab.component';
 import { InvTabComponent } from './inv-tab.component';
@@ -81,9 +82,9 @@ import { TalentsTabComponent } from './talents-tab.component';
     InvTabComponent,
     CardsTabComponent,
     CardSocketPanelComponent,
-    GearSocketPanelComponent,
     StatsTabComponent,
     TalentsTabComponent,
+    ExpeditionTabComponent,
     LoadoutPresetsDialogComponent,
     CosmeticWardrobeComponent,
     PetRosterComponent,
@@ -142,6 +143,11 @@ import { TalentsTabComponent } from './talents-tab.component';
 
       <div class="cp-tab-body">
         @switch (activeTab()) {
+          @case ('expedition') {
+            <ro-expedition-tab [character]="character()" [stash]="stash()" [remaining]="talentPointsLeft()"
+              [unlocked]="banishUnlocked()" [(draft)]="expeditionDraft"
+              (presets)="presetsOpen.set(true)" (apply)="applyExpedition($event)" />
+          }
           @case ('equip') {
             <ro-equip-tab
               [socketPanel]="socketGear() ? socketPanel : null"
@@ -220,13 +226,6 @@ import { TalentsTabComponent } from './talents-tab.component';
 
       <ng-template #socketPanel>
         @if (socketGear(); as gear) {
-          @if (usingGearSocketPanel()) {
-            @for (target of [gear]; track target.uid) {
-              <ro-gear-socket-panel [gear]="target" [character]="character()" [stash]="stash()"
-                [otherCharacters]="otherCharacters()" (stateChanged)="stateChanged.emit($event)"
-                (closed)="closeSocketPanel()" />
-            }
-          } @else {
             <ro-card-socket-panel
               [gear]="gear"
               [stock]="stash().cards"
@@ -235,7 +234,6 @@ import { TalentsTabComponent } from './talents-tab.component';
               (removed)="onUnsocketCard(gear.uid, $event)"
               (closed)="closeSocketPanel()"
             />
-          }
         }
       </ng-template>
 
@@ -267,6 +265,12 @@ export class CharacterPanelComponent {
   private readonly assets = inject(AssetManifestService);
   private readonly characters = inject(CharacterRepository);
   private readonly i18n = inject(TranslateService);
+
+  /** 廣場場景尚未就緒時也能開啟面板，語系服務會合併重複請求。 */
+  constructor() {
+    void this.i18n.preloadDomains(['character', 'job', 'talent', 'equipment', 'attribute', 'skill', 'npc', 'card']);
+  }
+
   private readonly storage = inject(LOCAL_STORAGE_PORT);
 
   readonly character = input.required<Character>();
@@ -297,19 +301,26 @@ export class CharacterPanelComponent {
   readonly activeTab = model<CharacterPanelTab>('equip');
   private readonly talentJob = computed(() => this.character().promotion ?? this.character().job);
 
+  readonly smithRequested = output<string>();
   readonly stateChanged = output<CharacterPanelChangeEvent>();
   readonly backRequested = output<void>();
   readonly closed = output<void>();
 
   private readonly socketTargetUid = signal<string | null>(null);
-  private readonly openGearSockets = signal(false);
-  protected readonly usingGearSocketPanel = this.openGearSockets.asReadonly();
   protected readonly socketGear = computed(() => {
     const uid = this.socketTargetUid();
     return uid ? this.stash().inventory.find((gear) => gear.uid === uid) : undefined;
   });
+  private readonly ownerId = computed(() => this.character().id);
+  readonly expeditionDraft = linkedSignal({
+    source: this.ownerId, computation: (): ExpeditionSelection | undefined => undefined,
+  });
+  readonly banishUnlocked = computed(() => expeditionBanishAccess(normalizeAchievements(
+    this.readProgress(ACHIEVEMENT_STORAGE_KEY) as Partial<AchievementProgress> | undefined,
+  )).unlocked);
   readonly presetsOpen = signal<boolean>(false);
   readonly presetContext = computed<ApplyPresetContext>(() => ({
+    banishUnlocked: this.banishUnlocked(),
     otherCharacters: this.otherCharacters(),
     ownedPets: this.effectiveOwnedPets(),
     isValidClothDye: (cloth) => this.canUsePresetDye(cloth),
@@ -366,6 +377,7 @@ export class CharacterPanelComponent {
       { id: 'cos', label: this.i18n.translate('character.tabs.cosmetics') },
       { id: 'stats', label: this.i18n.translate('character.tabs.status') },
       { id: 'talents', label: this.i18n.translate('character.tabs.job') },
+      { id: 'expedition', label: this.i18n.translate('character.tabs.expedition') },
     ];
   });
 
@@ -407,7 +419,6 @@ export class CharacterPanelComponent {
       this.openGearSocketPanel(uid);
       return;
     }
-    this.openGearSockets.set(false);
     this.socketTargetUid.set(uid);
   }
 
@@ -415,21 +426,18 @@ export class CharacterPanelComponent {
   protected openGearSocketPanel(uid: string): void {
     const gear = this.stash().inventory.find((item) => item.uid === uid);
     if (!gear || !canManageGearSockets(gear, this.character().id, this.otherCharacters())) return;
-    this.openGearSockets.set(true);
-    this.socketTargetUid.set(uid);
+    this.smithRequested.emit(uid);
   }
 
   /** 切換頁籤或裝備欄位時，清除原先開啟的鑲嵌面板。 */
   protected resetSocketPanel(): void {
     this.socketTargetUid.set(null);
-    this.openGearSockets.set(false);
   }
 
   /** 回到一般詳情，並將焦點交還給該裝備的原操作入口。 */
   protected closeSocketPanel(): void {
     const uid = this.socketTargetUid();
-    const attr = this.openGearSockets() && this.activeTab() !== 'cards'
-      ? 'data-open-gear-socket' : 'data-open-card-socket';
+    const attr = 'data-open-card-socket';
     this.resetSocketPanel();
     afterNextRender(() => {
       const openers = this.host.nativeElement.querySelectorAll<HTMLButtonElement>(`[${attr}]`);
@@ -631,7 +639,8 @@ export class CharacterPanelComponent {
     const job = this.talentJob();
     const node = getTalentById(talentId);
     if (node?.job === job && (TALENT_JOB_META[job]?.rank ?? 1) >= 2 && char.spec === undefined) return;
-    const res = allocateTalent(talentId, job, char.jobLevel, char.talents, char.spec, char);
+    const res = allocateTalent(talentId, job, char.jobLevel, char.talents, char.spec, char,
+      node ? undefined : equippedRuneKeys(char, this.stash().inventory));
     if (!res.changed) return;
     this.stateChanged.emit({
       character: { ...char, talents: res.talents, spec: res.spec },
@@ -733,7 +742,15 @@ export class CharacterPanelComponent {
     }
   }
 
+  /** 只有明確套用時才將草稿交由角色儲存流程持久化。 */
+  applyExpedition(expedition: ExpeditionSelection): void {
+    this.expeditionDraft.set(undefined);
+    this.stateChanged.emit({ character: { ...this.character(), expedition }, stash: this.stash() });
+  }
+
+  /** 套用預設時捨棄先前草稿，避免覆蓋預設的有效配置。 */
   onPresetApplied(result: ApplyPresetResult): void {
+    this.expeditionDraft.set(undefined);
     this.stateChanged.emit({
       character: result.character,
       stash: result.stash,

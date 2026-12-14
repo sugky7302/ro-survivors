@@ -53,6 +53,22 @@
     "after": "（→ {value}）"
   },
   "runItemEffect": {
+    "luck": {
+      "label": "高品質カードの抽選重み",
+      "text": "高品質カードの抽選重み {value}"
+    },
+    "greed": {
+      "label": "ゴールドと素材",
+      "text": "ゴールドと素材 {value}"
+    },
+    "exalted": {
+      "label": "対象の崇高装備の抽選重み",
+      "text": "対象の崇高装備の抽選重み {value}"
+    },
+    "exploration": {
+      "label": "追加イベントと宝箱の確率",
+      "text": "追加イベントと宝箱の確率 {value}"
+    },
     "regen": {
       "label": "HP回復（5秒ごと）",
       "text": "5秒ごとにHP {value}"

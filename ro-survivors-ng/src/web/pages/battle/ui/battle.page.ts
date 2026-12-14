@@ -1,3 +1,4 @@
+import { DropRevealQueue } from '../model/loot/drop-reveal-queue';
 import { ArenaPanelClock, buildHudView, buildStatView, type BattleViewContext } from '@web/ui/arena-panels';
 import { BattleArenaCanvasComponent } from '@web/ui/game-canvas';
 import {
@@ -48,7 +49,7 @@ import { StoryDialogueComponent } from './story-dialogue/story-dialogue.componen
 import { DemoBarComponent } from './demo-bar/demo-bar.component';
 import { LevelUpPickerComponent, type PickerView } from '@web/ui/level-up-picker';
 import { BattleHudComponent, type BattleHudView } from '@web/ui/battle-hud';
-import { DropRevealComponent, type DropRevealItemView, type DropRevealView } from '@web/ui/drop-reveal';
+import { DropRevealComponent, type DropRevealItemView } from '@web/ui/drop-reveal';
 import { DpsMeterComponent, type DpsView } from '@web/ui/dps-meter';
 import { PauseSummaryComponent, type PauseSummaryView } from '@web/ui/pause-summary';
 import { PlayerPreferencesRepository } from '@web/adapters/player-settings';
@@ -130,7 +131,8 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   /** 暖身副本已建立並移除，供量測與測試確認。 */
   pickerWarmupDone = false;
   protected readonly summary = signal<PauseSummaryView | null>(null);
-  protected readonly dropRevealView = signal<DropRevealView>({});
+  private readonly reveals = new DropRevealQueue();
+  protected readonly dropRevealView = this.reveals.view;
   private static readonly INITIAL_PHASE: BattlePhase = 'running';
   protected readonly phase = signal<BattlePhase>(BattlePage.INITIAL_PHASE);
   /** 以暫停時的戰利品帳本顯示本局已取得的道具。 */
@@ -264,7 +266,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     const replay = replayId ? findLocalTowerReplay(this.storage, replayId) : undefined;
     const wantsResume = !replayId && query.get('resume') === '1';
     const start = resolveExpeditionStart({
-      stageId, replayRequested: !!replayId, replay, wantsResume,
+      stageId, character: normalizeCharacter(character), replayRequested: !!replayId, replay, wantsResume,
       read: replayId ? { state: 'empty', snapshot: null } : this.runs.inspect(character.id),
       floor: Number(query.get('floor')),
     });
@@ -374,7 +376,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
 
     this.picker.set(null);
     this.summary.set(null);
-    this.dropRevealView.set({});
+    this.reveals.clear();
     this.phase.set(BattlePage.INITIAL_PHASE);
     this.error.set(undefined);
     this.dialogue.set(undefined);
@@ -807,7 +809,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
 
   /** 判斷掉落展示是否仍在攔截輸入。 */
   protected hasActiveDropReveal(): boolean {
-    return (this.dropRevealView().queue?.length ?? 0) > 0;
+    return this.reveals.active();
   }
 
   /** 以稀有度提示確認已取得的物品，每局同時至多顯示四筆。 */
@@ -824,19 +826,14 @@ export class BattlePage implements AfterViewInit, OnDestroy {
 
   /** 在待看的戰利品後加入同一影格的展示，並暫停輸入。 */
   private enqueueDropReveals(items: readonly DropRevealItemView[]): void {
-    if (items.length === 0) return;
-    const wasEmpty = !this.hasActiveDropReveal();
-    this.dropRevealView.update(({ queue = [] }) => ({ queue: [...queue, ...items] }));
-    if (wasEmpty) {
+    if (this.reveals.enqueue(items)) {
       this.arena()?.setInputEnabled(false);
     }
   }
 
   /** 移除已確認的戰利品，依目前面板或結算狀態恢復場次。 */
   protected onDropRevealDismissed(id: DropRevealItemView['id']): void {
-    this.dropRevealView.update(({ queue = [] }) => ({
-      queue: queue.filter((item) => item.id !== id),
-    }));
+    this.reveals.dismiss(id);
     if (this.hasActiveDropReveal()) return;
     if (!this.showOptions() && !this.state?.summary) {
       this.arena()?.setInputEnabled(true);

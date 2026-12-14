@@ -8,5 +8,8 @@ export { getSkillAspectRemaining, getSkillCountCardsRemaining, rollSkillUpgrade 
 export function applySkillUpgrade(slot: RuntimeSkillSlot, entry: SkillUpgradeEntry): void {
   slot.mods = addSkillMod(slot.mods, { [entry.aspect]: entry.amount });
   slot.history.push(entry);
-  slot.level += 1;
+  if (entry.rarity >= 3 && entry.effect === 'battle.splitOnHit') slot.splitOnHit = true;
+  const levels = entry.levels;
+  slot.level += levels === 2 && entry.rarity === 3 || (levels === 3 || levels === 4) && entry.rarity === 4
+    ? levels : 1;
 }

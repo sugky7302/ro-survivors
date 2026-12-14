@@ -13,11 +13,11 @@ describe('局內道具實戰規格', () => {
     }
   });
 
-  it('實戰規格涵蓋料理與神威，識別碼及數值區間有效', () => {
+  it('實戰規格涵蓋料理且排除神器，識別碼及數值區間有效', () => {
     const entries = Object.entries(RUN_ITEM_SPECS);
-    expect(entries).toHaveLength(51);
+    expect(entries).toHaveLength(38);
     expect(new Set(entries.map(([, spec]) => spec.slot))).toEqual(
-      new Set(['potion', 'elixir', 'blessing', 'dish', 'deity']),
+      new Set(['potion', 'elixir', 'blessing', 'dish']),
     );
     for (const [id, spec] of entries) {
       expect(spec.id).toBe(id);

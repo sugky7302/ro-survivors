@@ -1,4 +1,18 @@
 {
+  "drill": {
+    "title": "Treino de mago",
+    "hint": "Alvo independente. A lança de fogo se repete duas vezes. Aprenda quatro habilidades e avance 1090 ms para salvar entre as cópias. Apagado ao sair.",
+    "learn": "Aprender",
+    "step": "Avançar",
+    "save": "Salvar",
+    "restore": "Retomar",
+    "reset": "Reiniciar",
+    "queued": "Fila",
+    "hits": "Acertos",
+    "damage": "Dano",
+    "links": "Ativações",
+    "factors": "Base, aditivo, independente, crítico, elemento, especialidade, mitigação"
+  },
   "title": "Campo de treinamento",
   "exit": "Voltar à praça",
   "characters": "Voltar à seleção de personagem",

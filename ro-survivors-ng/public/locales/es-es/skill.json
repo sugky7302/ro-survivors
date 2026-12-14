@@ -1,5 +1,17 @@
 {
+  "timing": {
+    "title": "Tiempos de expedición",
+    "attack": "Intervalo de ataque",
+    "speed": "ASPD",
+    "bonus": "Daño excedente",
+    "interval": "Intervalo de uso",
+    "cast": "Lanzamiento variable",
+    "action": "Acción fija",
+    "cooldown": "Espera base"
+  },
   "picker": {
+    "chain": "Ataque doble → 15% de Golpe sónico",
+    "chainCritical": "Ataque doble → 30% de Golpe sónico crítico",
     "levelGains": "Nv {n}: +{d}% de daño · +{h}% de vida cada {levels} niveles",
     "level": "Nv {n}",
     "currentValue": "Ahora {v}",
@@ -151,7 +163,7 @@
         "battlefield": "Durante 12 s: +12% de daño y +1 de armadura."
       },
       "earth": {
-        "spike": "Púas de roca brotan bajo el enemigo más cercano y lo lanzan por los aires. Cada nivel añade una púa."
+        "spike": "Púas de roca brotan bajo el enemigo más cercano y lo lanzan por los aires."
       },
       "enchant": {
         "poison": "Durante 12 s todos tus golpes físicos envenenan (5,5 de daño por segundo durante 3 s, crece con el ATK)."
@@ -161,7 +173,7 @@
         "weight": "Al bajar del 20% de vida plantas el carro: te curas un 20% de tu vida máxima, empujas a los de alrededor y recibes -80% de daño durante 4 s, pero te mueves un 25% más lento."
       },
       "envenom": "Puñalada rápida que envenena (daño continuo). Con arco, dispara una flecha de veneno.",
-      "esma": "Rayos de espíritu sobre el enemigo más cercano. Cada nivel añade un rayo más.",
+      "esma": "Rayos de espíritu sobre el enemigo más cercano.",
       "estin": "Ráfaga de viento espiritual sobre el enemigo más cercano: daña y aparta a los que tiene alrededor.",
       "estun": "Golpe de espíritu al enemigo más fuerte a la vista: lo aturde.",
       "falling": {
@@ -307,7 +319,7 @@
         "blow": "Ocho cuchilladas en un instante al enemigo más cercano."
       },
       "soul": {
-        "strike": "Almas que vuelan curvadas hacia el enemigo (eficaz contra fantasmas). Cada nivel añade un alma más."
+        "strike": "Almas que vuelan curvadas hacia el enemigo (eficaz contra fantasmas)."
       },
       "spear": {
         "boomerang": "Lanzas tu lanza: atraviesa a todos los enemigos y vuelve a tus manos.",
@@ -533,7 +545,7 @@
   },
   "coldbolt": {
     "name": "Saeta de hielo",
-    "tooltipDescription": "Saetas de hielo que caen del cielo y ralentizan (pueden aprender a congelar). Cada nivel añade un bolt más.",
+    "tooltipDescription": "Saetas de hielo que caen del cielo y ralentizan (pueden aprender a congelar).",
     "originalName": "Cold Bolt"
   },
   "comboFinish": {
@@ -628,7 +640,7 @@
   },
   "earthSpike": {
     "name": "Pico de tierra",
-    "tooltipDescription": "Púas de roca brotan bajo el enemigo más cercano y lo lanzan por los aires. Cada nivel añade una púa.",
+    "tooltipDescription": "Púas de roca brotan bajo el enemigo más cercano y lo lanzan por los aires.",
     "originalName": "Earth Spike"
   },
   "enchantPoison": {
@@ -657,7 +669,7 @@
   },
   "esma": {
     "name": "Esma",
-    "tooltipDescription": "Rayos de espíritu sobre el enemigo más cercano. Cada nivel añade un rayo más.",
+    "tooltipDescription": "Rayos de espíritu sobre el enemigo más cercano.",
     "originalName": "Esma"
   },
   "estin": {
@@ -702,7 +714,7 @@
   },
   "firebolt": {
     "name": "Saeta de fuego",
-    "tooltipDescription": "Bolas de fuego que caen del cielo sobre enemigos cercanos al azar. Cada nivel añade un bolt más.",
+    "tooltipDescription": "Bolas de fuego que caen del cielo sobre enemigos cercanos al azar.",
     "originalName": "Fire Bolt"
   },
   "flamingPetals": {
@@ -858,7 +870,7 @@
   },
   "lightning": {
     "name": "Saeta de rayo",
-    "tooltipDescription": "Rayos sobre enemigos aleatorios. Cada nivel añade un bolt más.",
+    "tooltipDescription": "Rayos sobre enemigos aleatorios.",
     "originalName": "Lightning Bolt"
   },
   "lightningStrike": {
@@ -1058,7 +1070,7 @@
     "hpGain": "Vida del clon +{n}%",
     "name": "Imagen especular",
     "originalName": "Mirror Image",
-    "tooltipDescription": "Un clon atrae a monstruos normales y recibe sus golpes durante 4 s con el 100% de tu vida máxima. Cada nivel suma 0,5 s y un 20% de vida. Los jefes lo ignoran."
+    "tooltipDescription": "Un clon atrae a monstruos normales y recibe sus golpes durante 4 s con el 100% de tu vida máxima. Los jefes lo ignoran."
   },
   "shuriken": {
     "name": "Lanzar shuriken",
@@ -1100,7 +1112,7 @@
   },
   "soulStrike": {
     "name": "Golpe de alma",
-    "tooltipDescription": "Almas que vuelan curvadas hacia el enemigo (eficaz contra fantasmas). Cada nivel añade un alma más.",
+    "tooltipDescription": "Almas que vuelan curvadas hacia el enemigo (eficaz contra fantasmas).",
     "originalName": "Soul Strike"
   },
   "spRecovery": {
@@ -1407,6 +1419,7 @@
     "battleName": "Ataque: Látigo"
   },
   "atkInfusedMelee": {
+    "tooltipDescription": "Ataque básico cuerpo a cuerpo con el elemento imbuido y ataque mágico.",
     "battleName": "Ataque: Infusión elemental (cuerpo a cuerpo)"
   },
   "historyEffect": {

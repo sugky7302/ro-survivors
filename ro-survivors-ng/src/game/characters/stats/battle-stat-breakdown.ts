@@ -75,9 +75,9 @@ function toDisplay(
  * 三欄相加必定等於總計，總計必定等於 `battleStats`（戰鬥實際值）；
  * 進位造成的 ±1 差額會補在局內欄，畫面上不會出現「分項加起來和總計不一樣」。
  */
-export function buildBattleStatBreakdown(input: StatBreakdownInput): readonly BattleStatBreakdownRow[] {
+export function buildBattleStatBreakdown(input: StatBreakdownInput, stages?: ReturnType<typeof computeStatStages>): readonly BattleStatBreakdownRow[] {
   const { battleStats, ...computeInput } = input;
-  const { baseOnly, withGear } = computeStatStages(computeInput);
+  const { baseOnly, withGear } = stages ?? computeStatStages(computeInput);
 
   return ROW_SPECS.map(({ key, unit, baseline }) => {
     const base = toDisplay(baseOnly, key, unit, baseline);

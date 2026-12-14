@@ -122,6 +122,7 @@ export function normalizeDifficulty(
     events: number;
     pace?: DifficultyPace;
     pick?: number;
+    autoSalvage?: BinaryFlag;
     bank?: BinaryFlag;
     easy?: BinaryFlag;
     bossUp?: BinaryFlag;
@@ -149,6 +150,7 @@ export function normalizeDifficulty(
       : DIFFICULTY_PICK_RANGE.min;
   }
 
+  if (source['autoSalvage'] === 1) result.autoSalvage = 1;
   if (source['bank'] !== undefined) {
     result.bank = source['bank'] === 1 ? 1 : 0;
   }

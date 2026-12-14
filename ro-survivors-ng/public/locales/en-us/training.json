@@ -1,4 +1,18 @@
 {
+  "drill": {
+    "title": "Mage expedition drill",
+    "hint": "Separate dummy. Fire Bolt repeats twice. Learn four skills and advance 1090 ms to save between copies. Cleared on exit.",
+    "learn": "Learn",
+    "step": "Advance",
+    "save": "Save",
+    "restore": "Resume",
+    "reset": "Reset",
+    "queued": "Queued",
+    "hits": "Hits",
+    "damage": "Damage",
+    "links": "Triggers",
+    "factors": "Base, additive, independent, critical, element, specialty, mitigation"
+  },
   "title": "Training Ground",
   "exit": "Return to plaza",
   "characters": "Return to character selection",

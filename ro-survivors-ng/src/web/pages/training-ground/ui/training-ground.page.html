@@ -19,6 +19,7 @@
           {{ 'attribute.derived.matk' | translate }} {{ stats.matk.toFixed(0) }}</p>
       }
     </section>
+    <ro-mage-drill />
     <div class="controls">
       <button type="button" [disabled]="!host.session()?.visible()" (click)="togglePause()">
         {{ (paused() ? 'training.status.resume' : 'training.status.pause') | translate }}

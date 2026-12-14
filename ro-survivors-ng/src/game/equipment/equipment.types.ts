@@ -53,6 +53,8 @@ export type AffixStatKey = (typeof AffixStatKey)[keyof typeof AffixStatKey];
 
 /** 裝備實例上的隨機詞綴 */
 export interface GearAffix {
+  /** 嫁接後保留來源印記識別碼，禁止再萃取。 */
+  readonly graft?: string;
   readonly stat: AffixStatKey;
   /** 詞綴階級 T1–T7；舊制詞綴沒有此欄位。 */
   readonly tier?: number;
@@ -97,6 +99,8 @@ export interface GearQualityUpgrade {
 
 /** 裝備實例（存檔格式與 save-transfer.js 相容） */
 export interface GearInstance {
+  /** 僅新制掉落記錄基底，舊裝備由遷移流程處理。 */
+  readonly baseProgress?: import('../equipment/base-progress').BaseProgress;
   readonly uid: string;
   readonly itemId: number;
   readonly quality?: number;

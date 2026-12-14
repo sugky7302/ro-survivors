@@ -33,10 +33,10 @@ describe('裝備轉換', () => {
       affixes: [{ stat: 'str', value: 1 }, { stat: 'agi', value: 1 }, { stat: 'dex', value: 1 }],
     };
     const preview = previewForgeConversion(old, 3)!;
-    expect(preview).toMatchObject({ cards: [null], jewels: [null], returnedCards: [4001, 4002], returnedJewels: ['red-1','blue-1'] });
+    expect(preview).toMatchObject({ cards: [null], jewels: [], returnedCards: [4001, 4002], returnedJewels: ['red-1','blue-1'] });
     expect(confirmForgeConversion(old, preview, new Set([0, 1, 2]), () => 0)).toBeUndefined();
     const converted = confirmForgeConversion(old, preview, new Set([0, 2]), () => 0)!;
-    expect(converted).toMatchObject({ cards: [null], jewels: [null] });
+    expect(converted).toMatchObject({ cards: [null], jewels: [] });
     expect(readForgeState(converted)?.rolls.map((roll) => roll.stat)).toEqual(['str', 'dex']);
     expect(old.cards).toEqual([null, 4001, 4002]);
     expect(old.jewels).toEqual([null, 'red-1', 'blue-1']);

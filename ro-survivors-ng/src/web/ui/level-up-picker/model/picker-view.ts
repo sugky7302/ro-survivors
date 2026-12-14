@@ -41,7 +41,7 @@ export interface PickerSkillSlotView extends Pick<SkillTooltipData, 'rows' | 'up
 
 /** 描述選卡時已用的技能格及容量。 */
 export interface PickerSkillSlotsView {
-  readonly jobRank: 1 | 2;
+  readonly jobRank: 1 | 2 | 3;
   readonly basic?: PickerSkillSlotView;
   readonly learned: readonly PickerSkillSlotView[];
 }

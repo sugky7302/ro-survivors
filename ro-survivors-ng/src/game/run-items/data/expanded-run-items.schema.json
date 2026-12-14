@@ -81,6 +81,10 @@
                         "kind": {
                           "type": "string",
                           "enum": [
+                            "luck",
+                            "greed",
+                            "exalted",
+                            "exploration",
                             "regen",
                             "haste",
                             "maxHp",

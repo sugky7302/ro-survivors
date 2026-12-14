@@ -10,13 +10,6 @@ export const POWER_CURVE_RANK_JUMP = 1.25;
 
 export const AGI_FLEE_PER_POINT = 0.002; // jP
 export const LUK_CRIT_PER_POINT = 0.003; // tU
-export const LUK_FLEE_PER_POINT = AGI_FLEE_PER_POINT / 2; // oU = 0.001
-export const DEX_DOUBLE_PER_POINT = 0.001; // IP
-export const LUK_DOUBLE_PER_POINT = DEX_DOUBLE_PER_POINT / 2; // sU = 0.0005
-export const VIT_HP_PCT_PER_POINT = 0.02; // _U
-export const VIT_REGEN_PER_POINT = 0.1; // xU
-export const VIT_POTION_MULT_PER_POINT = 0.02; // SU
-export const INT_POISON_MULT_PER_POINT = 0.02; // bU
 
 /** 基礎戰鬥起始屬性預設值，來源：soul_linker `bJ(t)` */
 export const BASE_PICKUP_RADIUS = 130;

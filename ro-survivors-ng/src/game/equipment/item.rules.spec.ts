@@ -194,7 +194,7 @@ describe('裝備精煉與基礎數值規則', () => {
 
   it('基礎攻防與精煉套用正確（含聖物 +1 階與防禦減傷公式）', () => {
     expect(defToDamageReduction(0)).toBe(0);
-    expect(defToDamageReduction(80)).toBeCloseTo(0.5, 6);
+    expect(defToDamageReduction(100)).toBeCloseTo(0.5, 6);
 
     const armorRaw = computeRawBaseStats({ itemId: 2357, tier: 1, quality: 5 }); // Relic armor -> Tier 2 => 4 * 2 = 8
     expect(armorRaw.def).toBe(8);
@@ -209,7 +209,7 @@ describe('裝備分數（GearScore）規則', () => {
     expect(scoreItemTierAndQuality({ itemId: 1104, tier: 2, quality: 4 })).toBe(12);
   });
 
-  it('依職業主軸給予對應權重，雙手武器套用 1.6x 補償且寶石於補償後加總', () => {
+  it('依職業主軸給予對應權重，雙手武器套用 1.6x 補償且不計寶石', () => {
     const swordInst = {
       uid: 's-1',
       itemId: 1104,
@@ -238,6 +238,6 @@ describe('裝備分數（GearScore）規則', () => {
       cardScoresSum: 10,
       jewelScoresSum: 15,
     });
-    expect(total).toBe(Math.round((intrinsic + 10) * 1.6) + 15);
+    expect(total).toBe(Math.round((intrinsic + 10) * 1.6));
   });
 });

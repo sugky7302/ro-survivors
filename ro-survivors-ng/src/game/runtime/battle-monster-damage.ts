@@ -10,10 +10,11 @@ import { MonsterTier } from '../monsters/monster.constants';
 import { bounceThrowStone } from '../skills/skill-deity-effects';
 import type { SkillHitContext } from '../skills/skill-execution-host';
 import { compareTargetPriority } from '../combat/target-priority';
-import { LUK_CRIT_PER_POINT, LUK_DOUBLE_PER_POINT } from '../combat/formulas';
+import { LUK_CRIT_PER_POINT } from '../combat/formulas';
 import { STILL_THRESHOLD_SEC, comboDamageMultiplier, ZERO_DAMAGE_SKILL_IDS } from '../combat/battle-constants';
 import type { BattleEvent } from '../events/battle-event';
 import type { DamageNumberSeries } from '../events/combat';
+import type { HitModifiers } from '../combat/damage-factors';
 import { applyHitStatuses, computeSkillDamage, isPlayerLowHp } from '../combat/damage-pipeline';
 import { evaluateDamageMultHooks, getBurnRampMultiplier, runHitHooks } from '../talents/talent-hooks';
 import {
@@ -26,7 +27,10 @@ import {
 } from '../skills/battle-skill-audio';
 import { ACTIVE_SKILL_SPECS } from '../skills/skill-specs.catalog';
 import type { SkillHitFlags } from '../skills/skill-specs.schema';
-import { countGearTrigger } from '../equipment/gear-effects/gear-effect-state';
+import { basicChain } from '../talents/rune-talents';
+import { executeActiveSkill } from '../skills/active-skill-casts';
+import { createRuntimeSkillSlot } from '../skills/skill-slots';
+import { countGearTrigger, gearCooldownReady, setGearCooldown } from '../equipment/gear-effects/gear-effect-state';
 import { applySpark, artisanStrike, bloodDebtMultiplier } from '../equipment/gear-effects/gear-effect-runtime';
 import { queryTalentExt } from '../characters/stats/compute-battle-stats';
 import { MONSTER_HURT_ANIMATION_MS, type RuntimeMonster } from '../spawning/wave-spawner';
@@ -96,6 +100,7 @@ export function applyZeroDamageHit(
 export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
     readonly monster: RuntimeMonster;
     readonly rawDamage: number;
+    readonly modifiers?: HitModifiers;
     readonly skillId: string;
     readonly part?: string;
     /** 傷害事件與統計的分項，命中鉤子仍使用 part。 */
@@ -171,16 +176,13 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
             0,
             this.stats.critChance - LUK_CRIT_PER_POINT * Math.max(0, this.stats.luk - statusMods.lukOverride),
           ),
-          doubleChance: Math.max(
-            0,
-            this.stats.doubleChance - LUK_DOUBLE_PER_POINT * Math.max(0, this.stats.luk - statusMods.lukOverride),
-          ),
         }
       : this.stats;
 
   const element = endow ? SkillTag.Earth : params.element;
   const rolled = computeSkillDamage({
     rawDamage: effectiveRawDamage,
+    modifiers: params.modifiers,
     overflowRules: this.overflowRules,
     attackMultiplier: params.hitContext?.attackMultiplier,
     skillId: params.skillId,
@@ -270,6 +272,27 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
     params.numberSeries, result.elementMult, hitSoundEvent, params.skillAtom);
   if (!suppressProcs && this.gearTriggers.length && hpBeforeHit > monster.hp) {
     triggerAt(this, TriggerEvent.OnHit, monster.x, monster.y);
+  }
+  if (params.isBasic && params.hitContext?.doubleAttack && !params.part && hpBeforeHit > monster.hp &&
+      monster.hp > 0 && this.config.expeditionPlan && gearCooldownReady(this.gearEffectState, 'assassin_chain')) {
+    const basic = this.skills.find(skill => skill.isBasic && skill.id === params.skillId);
+    const chain = basicChain(this.config.character, basic?.level ?? 0, this.derived.skillLevelSources?.[params.skillId] ?? 0);
+    if (chain.chance && this.rng() < chain.chance) {
+      const host = this.buildSkillHost(this.getBuffSnapshot());
+      const target = host.findEnemyById?.(monster.id);
+      if (target) {
+        // 只借用已學招式的強化。未學時用一級暫時槽，不登記技能或改動自然施放冷卻。
+        const sonic = this.skills.find(skill => skill.id === 'sonic_blow') ?? createRuntimeSkillSlot('sonic_blow', false);
+        setGearCooldown(this.gearEffectState, 'assassin_chain', 200);
+        executeActiveSkill(sonic, {
+          ...host, findNearestEnemies: () => [target],
+          dealDirectDamage: hit => host.dealDirectDamage({
+            ...hit, hitContext: { suppressEquipmentProcs: true },
+            hitFlags: chain.critical ? { ...hit.hitFlags, critBonus: 1 } : hit.hitFlags,
+          }),
+        });
+      }
+    }
   }
   const artisanRadiusFactor = params.hitContext?.artisanStrikeRadiusFactor;
   if (this.gearEffectRules === 2 && artisanRadiusFactor !== undefined && !suppressProcs) {

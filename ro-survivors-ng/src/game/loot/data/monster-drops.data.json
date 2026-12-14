@@ -40,8 +40,6 @@
     { "kind": "gear", "id": 2402, "monster": "coco", "entries": ["hunt_geffen"] },
     { "kind": "gear", "id": 2502, "monster": "coco", "entries": ["hunt_goblin_throne"] },
     { "kind": "gear", "id": 2296, "monster": "coco", "entries": ["hunt_geffen", "hunt_goblin_throne"] },
-    { "kind": "jewel", "id": "o", "chance": 0.001, "boost": true, "monster": "coco", "entries": ["hunt_geffen"] },
-    { "kind": "jewel", "id": "b", "chance": 0.001, "boost": true, "monster": "coco", "entries": ["hunt_goblin_throne"] },
     { "kind": "gear", "id": 1505, "monster": "skeleton", "entries": ["hunt_payon_cave", "hunt_glast_heim"] },
     { "kind": "card", "id": 4025, "chance": 0.001, "boost": true, "monster": "skeleton", "entries": ["hunt_payon_cave", "hunt_pyramid", "hunt_glast_heim"] },
     { "kind": "card", "id": 4375, "chance": 0.001, "boost": false, "monster": "orc_baby", "entries": ["hunt_orc_village"] },

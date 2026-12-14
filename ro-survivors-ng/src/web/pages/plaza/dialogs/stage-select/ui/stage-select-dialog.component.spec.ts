@@ -235,9 +235,9 @@ it('繁中選關畫面在頭目區、副標題和怪物提示顯示繁中名稱'
   fixture.detectChanges();
 
   const names = [...root.querySelectorAll('.stg-boss b')].map((boss) => boss.textContent);
-  expect(names).toEqual(['藍瘋兔', '蛙王', '龍蠅', '蝗蟲之王', '波利之王']);
+  expect(names).toEqual(['藍瘋兔', '蛙王', '波利之王']);
   expect(root.querySelector('.banner-overlay p')?.textContent).toContain('普隆德拉南方 · 首領 波利之王');
-  expect(root.querySelector('.stg-boss small')?.textContent?.trim()).toBe('小頭目 · 2:30');
+  expect(root.querySelector('.stg-boss small')?.textContent?.trim()).toBe('隨機小頭目 · 5:00');
   const fabre = root.querySelector('[aria-label="綠棉蟲"]')!;
   fabre.dispatchEvent(new FocusEvent('focus'));
   fixture.detectChanges();
@@ -311,8 +311,8 @@ it('E1 以關卡資料顯示圖卡、出場時間、頭目屬性與掉落', asyn
   expect(root.querySelector('.banner-overlay p')?.textContent).toContain('首領 波利之王');
   expect(root.querySelector('.stg-bosses .stg-boss:nth-child(1) b')?.textContent).toBe('藍瘋兔');
   expect(root.querySelector('.stg-bosses .stg-boss:nth-child(2) b')?.textContent).toBe('蛙王');
-  expect(root.querySelector('.stg-bosses')?.textContent).toMatch(/小頭目\s*·\s*2:30/);
-  expect(root.querySelector('.stg-bosses .mvp')?.textContent).toMatch(/首領\s*·\s*12:00/);
+  expect(root.querySelector('.stg-bosses')?.textContent).toMatch(/隨機小頭目\s*·\s*5:00/);
+  expect(root.querySelector('.stg-bosses .mvp')?.textContent).toMatch(/首領\s*·\s*13:30/);
   expect(root.querySelector('.stg-mobs canvas')).not.toBeNull();
   expect(root.querySelector('.stg-loots img')).not.toBeNull();
   click('.stg-bosses .mvp');

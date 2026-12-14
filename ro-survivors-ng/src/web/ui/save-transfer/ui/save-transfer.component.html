@@ -17,6 +17,9 @@
   <button roButton size="small" type="button" data-history [disabled]="busy()" (click)="loadHistory()">
     {{ 'character.save.history' | translate }}
   </button>
+  <button roButton size="small" type="button" data-migrate [disabled]="busy()" (click)="requestMigration()">
+    {{ 'character.save.migrate' | translate }}
+  </button>
   <input
     #fileInput
     type="file"
@@ -68,6 +71,17 @@
         {{ summary().cards }} · {{ 'character.save.pets' | translate }} {{ summary().pets }} ·
         {{ 'character.save.cosmetics' | translate }} {{ summary().cosmetics }}
       </p>
+      @if (migration(); as plan) {
+        <p data-migration-preview>{{ 'character.save.migrationPreview' | translate: plan.stats }}</p>
+        <ul>
+          @for (line of shardLines(); track line[0]) {
+            <li>{{ line[0] }} +{{ line[1] }}</li>
+          }
+        </ul>
+      }
+      @if (intent() === 'export') {
+        <p>{{ 'character.save.migrationLoss' | translate }}</p>
+      }
       @if (differences().length) {
         <details open>
           <summary>{{ 'equipment.forge.exportDifferences' | translate }}</summary>
@@ -123,7 +137,7 @@
           <button roButton type="button" (click)="loadHistory()">{{ 'character.save.history' | translate }}</button>
         }
         <button roButton [variant]="showCode() ? 'default' : 'primary'" type="button" data-confirm (click)="confirm()">
-          {{ (exporting() ? 'character.save.downloadJson' : intent() === 'restore' ? 'character.save.restore' : 'character.save.backupAndImport') | translate }}
+          {{ (intent() === 'migrate' ? 'character.save.migrateConfirm' : exporting() ? 'character.save.downloadJson' : intent() === 'restore' ? 'character.save.restore' : 'character.save.backupAndImport') | translate }}
         </button>
       }
     </div>

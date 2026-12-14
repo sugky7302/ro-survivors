@@ -89,6 +89,7 @@
     "hint": "拖曳或用方向鍵移動，按 + 或 − 縮放。"
   },
   "selector": {
+    "possibleMini": "隨機小頭目",
     "closed": "已關閉",
     "expeditions": "遠征",
     "close": "關閉",
@@ -137,6 +138,12 @@
     "description": "深入裂口，穿越潮流擊敗深潮領主。"
   },
   "hunt": {
+    "salvage": "自動分解稀有以下與 FP ≤ 2 的史詩裝備",
+    "salvaged": "已分解",
+    "materials": "精煉材料",
+    "baseStones": "升階石",
+    "affixShards": "詞綴碎片",
+    "runes": "符文",
     "normal": "普通",
     "hard": "困難",
     "nightmare": "惡夢",

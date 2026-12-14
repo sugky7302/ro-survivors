@@ -19,7 +19,7 @@ import { getEquipmentById } from '@game/equipment';
 import { GearSlotKind, type WeaponType } from '@game/items';
 import { getJob, JobId } from '@game/jobs';
 import {
-  SPEC_RESET_KAFRA_COST, TALENT_JOB_META, getJobLineage, getRemainingTalentPoints, getTalentPointsBudget,
+  equippedRuneKeys, SPEC_RESET_KAFRA_COST, TALENT_JOB_META, getJobLineage, getRemainingTalentPoints, getTalentPointsBudget,
   getTotalSpentPoints,
 } from '@game/skills';
 import { TalentTreeBoardComponent } from '@web/ui/talent-tree';
@@ -56,7 +56,7 @@ import { RoButtonDirective } from '@web/ui/controls';
       <ro-talent-tree-board
         [treeJobId]="activeJobId()"
         [currentJobId]="currentJob()"
-        [jobLevel]="character().jobLevel"
+        [jobLevel]="character().jobLevel" [runeKeys]="keys()"
         [allocations]="character().talents"
         [profile]="character()" [lockedSpec]="effectiveLockedSpec()"
         [requireSpecialization]="isSpecializationTree()"
@@ -159,6 +159,7 @@ export class TalentsTabComponent {
   readonly character = input.required<Character>();
   readonly stash = input.required<AccountStash>();
 
+  readonly keys = computed(() => equippedRuneKeys(this.character(), this.stash().inventory));
   readonly allocateTalent = output<string>();
   readonly deallocateTalent = output<string>();
   readonly resetTalents = output<JobId>();
@@ -209,16 +210,19 @@ export class TalentsTabComponent {
     return !!gear && getEquipmentById(gear.itemId)?.slot === GearSlotKind.Shield;
   });
 
+  /** 前職剩餘點數以轉職時的等級為準。 */
   remainingFor(jobId: JobId): number {
     const char = this.character();
-    return getRemainingTalentPoints(this.currentJob(), char.jobLevel, char.talents, jobId);
+    return getRemainingTalentPoints(this.currentJob(), char.jobLevel, char.talents, jobId, char);
   }
 
+  /** 根據目前角色的職業紀錄取得預算。 */
   budgetFor(jobId: JobId): number {
     const char = this.character();
-    return getTalentPointsBudget(this.currentJob(), char.jobLevel, jobId);
+    return getTalentPointsBudget(this.currentJob(), char.jobLevel, jobId, char);
   }
 
+  /** 只累計目前頁籤所屬節點。 */
   spentFor(jobId: JobId): number {
     return getTotalSpentPoints(this.character().talents, jobId);
   }

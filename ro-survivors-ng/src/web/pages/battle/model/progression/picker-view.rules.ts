@@ -25,7 +25,7 @@ export interface PickerSkillSlotBuilt extends Pick<SkillTooltipData, 'rows' | 'u
 
 /** 保留選卡畫面所需的技能格與容量資訊。 */
 export interface PickerSkillSlotsBuilt {
-  readonly jobRank: 1 | 2;
+  readonly jobRank: 1 | 2 | 3;
   readonly basic?: PickerSkillSlotBuilt;
   readonly learned: readonly PickerSkillSlotBuilt[];
 }
@@ -76,7 +76,7 @@ export function buildPickerSkillSlots(
     ...resolve(slot),
   });
   return {
-    jobRank: (jobRank === 2 ? 2 : 1) as 1 | 2,
+    jobRank: jobRank === 3 || jobRank === 2 ? jobRank : 1,
     ...(basic ? { basic: build(basic) } : {}),
     learned: learned.map(build),
   };

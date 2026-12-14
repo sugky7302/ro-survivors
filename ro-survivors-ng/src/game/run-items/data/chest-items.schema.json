@@ -31,8 +31,7 @@
               "potion",
               "elixir",
               "blessing",
-              "dish",
-              "deity"
+              "dish"
             ]
           },
           "icon": {
@@ -51,6 +50,10 @@
                 "kind": {
                   "type": "string",
                   "enum": [
+                    "luck",
+                    "greed",
+                    "exalted",
+                    "exploration",
                     "regen",
                     "haste",
                     "maxHp",

@@ -170,3 +170,9 @@ ro-window {
     height: calc(100dvh / var(--ui) - 180px);
   }
 }
+
+.chr-confirm {
+  display: grid;
+  gap: 4px;
+  flex-shrink: 0;
+}

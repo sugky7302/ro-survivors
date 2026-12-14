@@ -1,0 +1,53 @@
+@let current = plan();
+<div class="summary">
+  <span>{{ 'character.expedition.basic' | translate }} <b>{{ preview().basic | translate }}</b></span>
+  <span>{{ 'character.expedition.activeSlots' | translate }} <b>{{ preview().activeSlots }}</b></span>
+  <span>{{ 'character.expedition.points' | translate }} {{ preview().spent }} / {{ remaining() }}</span>
+  <button type="button" roButton size="small" (click)="presets.emit()">{{ 'character.expedition.presets' | translate }}</button>
+</div>
+<label>{{ 'character.expedition.core' | translate }}
+  <select #core (change)="setCore(core.value)">
+    <option value="" [selected]="!current.core">{{ 'character.expedition.none' | translate }}</option>
+    @for (skill of current.pool; track skill.id) {
+      <option [value]="skill.id" [disabled]="current.banished.includes(skill.id)" [selected]="current.core === skill.id">{{ skill.name | translate }}</option>
+    }
+  </select>
+</label>
+<div class="summary" aria-live="polite">
+  <b>{{ 'character.expedition.left' | translate }} {{ current.pool.length - current.banished.length }}</b>
+  <span>{{ 'character.expedition.banned' | translate }} {{ current.banished.length }} / {{ current.limit }}</span>
+  <button type="button" roButton size="small" [disabled]="!unlocked() || !current.banished.length"
+    (click)="draft.set({core: current.core, banished: []})">{{ 'character.expedition.reset' | translate }}</button>
+</div>
+<p role="status">{{ (!unlocked() ? 'character.expedition.lock' : current.banished.length >= current.limit ?
+  'character.expedition.full' : 'character.expedition.hint') | translate }}</p>
+@if (adjusted()) { <p role="alert">{{ 'character.expedition.changed' | translate }}</p> }
+<div class="pool">
+  @for (skill of current.pool; track skill.id) {
+    @let banned = current.banished.includes(skill.id);
+    @let main = current.core === skill.id;
+    <button type="button" [class.main]="main" [attr.aria-pressed]="banned"
+      [attr.aria-disabled]="!unlocked() || main || (!banned && current.banished.length >= current.limit)"
+      (click)="toggle(skill.id)">
+      <b>{{ skill.name | translate }}</b>
+      @if (main || banned) { <strong>{{ (main ? 'character.expedition.core' : 'character.expedition.banned') | translate }}</strong> }
+      <small>{{ 'character.expedition.weight' | translate }} {{ banned ? 0 : skill.weight }} · {{ 'character.expedition.gear' | translate }} +{{ skill.level }}</small>
+      <small>{{ 'character.expedition.rune' | translate }} {{ skill.rune ? '✓' : '—' }}</small>
+    </button>
+  }
+</div>
+<div class="actions">
+  <button type="button" roButton (click)="draft.set(undefined)">{{ 'global.cancel' | translate }}</button>
+  <button type="button" roButton variant="primary" (click)="save()">{{ 'character.expedition.apply' | translate }}</button>
+</div>
+<details>
+  <summary>{{ 'skill.timing.title' | translate }}</summary>
+  @for (skill of details(); track skill.id) {
+    <section>
+      <b>{{ skill.name | translate }}</b>
+      @for (row of skill.rows; track row.label) {
+        <span>{{ row.label | translate }} {{ row.value }}</span>
+      }
+    </section>
+  }
+</details>

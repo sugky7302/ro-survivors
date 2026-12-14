@@ -1,4 +1,3 @@
-import { stageRegistry } from '../stages/gameplay-registry';
 import { resumeEndlessAfterPick } from '../modes/endless-tower/endless-tower';
 import { PICKER_SHIELD_SEC } from '../combat/battle-constants';
 import { BattlePhase } from './battle-input';
@@ -9,15 +8,34 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattlePickerActions = Pick<BattleSimulationContext,
-  | 'applyPickerChoice' | 'applyPickerSelection' | 'askSkillDeity' | 'autoSelectChests' | 'autoSelectDeity' | 'autoSelectSkills'
+  | 'applyPickerChoice' | 'applyPickerSelection' | 'autoSelectChests' | 'autoSelectSkills'
   | 'banishedIds' | 'bankedChestCosts' | 'bankedLevels' | 'chestRerollRules' | 'config' | 'dead'
-  | 'difficulty' | 'endless' | 'events' | 'finishSkillDeityPicker' | 'focusedIds' | 'gainRunExp'
-  | 'getState' | 'invulnMs' | 'isBankMode' | 'needsSkillDeity' | 'openChestPicker' | 'openLevelPicker'
+  | 'difficulty' | 'endless' | 'events' | 'focusedIds' | 'gainRunExp'
+  | 'getState' | 'invulnMs' | 'isBankMode' | 'openChestPicker' | 'openLevelPicker'
   | 'openNextBankedReward' | 'pendingChestCost' | 'pendingLevelUps' | 'pendingPicker' | 'perksLeft'
   | 'phase' | 'rerollChestChoices' | 'resolveAutomaticPicker' | 'rng' | 'rollChestSlotReplacement'
-  | 'rollCurrentChestChoices' | 'rollCurrentLevelChoices' | 'runItemSlots' | 'setSkillDeity'
-  | 'skillDeityEligibleSkills' | 'skills' | 'waveState'
+  | 'rollCurrentChestChoices' | 'rollCurrentLevelChoices' | 'runItemSlots'
+  | 'skills' | 'waveState'
 >;
+
+/** 更換手牌並同步剩餘次數。重建時保留來源、等級和開箱費用，不再抽取亂數。 */
+function replaceChoices(state: BattlePickerActions, choices: readonly BattlePickerChoice[]): void {
+  const hand = state.pendingPicker;
+  if (!hand) return;
+  state.pendingPicker = createPickerState({
+    source: hand.source,
+    level: hand.level,
+    chestCost: hand.chestCost,
+    choices,
+    rerollsLeft: state.perksLeft.reroll,
+    rerollCardsLeft: state.perksLeft.reroll_card,
+    banishesLeft: state.perksLeft.banish,
+    banishUpsLeft: state.perksLeft.banish_up,
+    focusesLeft: state.perksLeft.focus,
+    focusedIds: state.focusedIds,
+    banishedIds: state.banishedIds,
+  });
+}
 
 /** 選取手上的卡片，接著處理任何相容的自動選取。 */
 export function choosePickerOption(this: BattlePickerActions, index: number): BattleState {
@@ -30,10 +48,10 @@ export function choosePickerOption(this: BattlePickerActions, index: number): Ba
 export function applyPickerSelection(this: BattlePickerActions, index: number): void {
   if (this.phase !== BattlePhase.Picker || !this.pendingPicker) return;
   const choice = this.pendingPicker.choices[index];
-  if (!choice) return;
-
+  if (!choice && this.pendingPicker.choices.length) return;
   const source = this.pendingPicker.source;
-  this.applyPickerChoice(choice);
+  if (choice) this.applyPickerChoice(choice);
+  else this.events.push({ type: 'loot_message', key: 'battle.emptyHand' });
 
   if (source === 'chest') {
     this.pendingPicker = null;
@@ -54,7 +72,7 @@ export function applyPickerSelection(this: BattlePickerActions, index: number): 
     this.pendingLevelUps = Math.max(0, this.pendingLevelUps - 1);
     if (this.bankedLevels > 0) {
       this.openLevelPicker('bank');
-    } else if (!this.askSkillDeity()) {
+    } else {
       this.pendingPicker = null;
       this.phase = 'running';
       this.invulnMs = Math.max(this.invulnMs, PICKER_SHIELD_SEC * 1000);
@@ -62,7 +80,7 @@ export function applyPickerSelection(this: BattlePickerActions, index: number): 
     return;
   }
 
-  if (source === 'deity' && this.endless) {
+  if (source === 'level' && this.endless) {
     const themeEvent = resumeEndlessAfterPick(this.endless);
     if (themeEvent) {
       this.events.push({ type: 'tower_theme', block: themeEvent.block, themeId: themeEvent.themeId });
@@ -73,16 +91,11 @@ export function applyPickerSelection(this: BattlePickerActions, index: number): 
     return;
   }
 
-  if (source === 'deity') {
-    this.finishSkillDeityPicker();
-    return;
-  }
-
   // 一般升級選單
   this.pendingLevelUps = Math.max(0, this.pendingLevelUps - 1);
   if (this.pendingLevelUps > 0) {
     this.openLevelPicker('level');
-  } else if (!this.askSkillDeity()) {
+  } else {
     this.pendingPicker = null;
     this.phase = 'running';
     this.invulnMs = Math.max(this.invulnMs, PICKER_SHIELD_SEC * 1000);
@@ -100,19 +113,8 @@ export function rerollPicker(this: BattlePickerActions): BattleState {
   const choices = source === 'chest'
     ? this.rerollChestChoices(this.pendingPicker.choices, this.chestRerollRules)
     : this.rollCurrentLevelChoices();
-  this.pendingPicker = createPickerState({
-    source,
-    level: this.pendingPicker.level,
-    chestCost: this.pendingPicker.chestCost,
-    choices,
-    rerollsLeft: this.perksLeft.reroll,
-    rerollCardsLeft: this.perksLeft.reroll_card,
-    banishesLeft: this.perksLeft.banish,
-    banishUpsLeft: this.perksLeft.banish_up,
-    focusesLeft: this.perksLeft.focus,
-    focusedIds: this.focusedIds,
-    banishedIds: this.banishedIds,
-  });
+  replaceChoices(this, choices);
+  if (!choices.length) this.applyPickerSelection(0);
   return this.getState();
 }
 
@@ -145,19 +147,8 @@ export function banishPickerOption(this: BattlePickerActions, index: number): Ba
       ? previousChoices.map((choice, choiceIndex) => choiceIndex === index ? replacement : choice)
       : previousChoices.filter((_, choiceIndex) => choiceIndex !== index);
   }
-  this.pendingPicker = createPickerState({
-    source,
-    level: this.pendingPicker.level,
-    chestCost: this.pendingPicker.chestCost,
-    choices,
-    rerollsLeft: this.perksLeft.reroll,
-    rerollCardsLeft: this.perksLeft.reroll_card,
-    banishesLeft: this.perksLeft.banish,
-    banishUpsLeft: this.perksLeft.banish_up,
-    focusesLeft: this.perksLeft.focus,
-    focusedIds: this.focusedIds,
-    banishedIds: this.banishedIds,
-  });
+  replaceChoices(this, choices);
+  if (!choices.length) this.applyPickerSelection(0);
   return this.getState();
 }
 
@@ -176,19 +167,7 @@ export function focusPickerOption(this: BattlePickerActions, index: number): Bat
   const updatedChoices = this.pendingPicker.choices.map((c) =>
     c.targetId === target.targetId ? { ...c, focused: true } : c,
   );
-  this.pendingPicker = createPickerState({
-    source: this.pendingPicker.source,
-    level: this.pendingPicker.level,
-    chestCost: this.pendingPicker.chestCost,
-    choices: updatedChoices,
-    rerollsLeft: this.perksLeft.reroll,
-    rerollCardsLeft: this.perksLeft.reroll_card,
-    banishesLeft: this.perksLeft.banish,
-    banishUpsLeft: this.perksLeft.banish_up,
-    focusesLeft: this.perksLeft.focus,
-    focusedIds: this.focusedIds,
-    banishedIds: this.banishedIds,
-  });
+  replaceChoices(this, updatedChoices);
   return this.getState();
 }
 
@@ -215,7 +194,7 @@ export function openNextBankedReward(this: BattlePickerActions): void {
   }
   if (this.bankedLevels > 0) {
     this.openLevelPicker('bank');
-  } else if (!this.askSkillDeity()) {
+  } else {
     this.phase = 'running';
     this.invulnMs = Math.max(this.invulnMs, PICKER_SHIELD_SEC * 1000);
   }
@@ -233,27 +212,10 @@ export function resolveAutomaticPicker(this: BattlePickerActions): void {
       const choice = autoChestChoice(choices, Object.fromEntries(this.runItemSlots), this.focusedIds, this.rng);
       if (!choice) return;
       this.applyPickerSelection(choices.indexOf(choice));
-    } else if (source === 'deity' && this.autoSelectDeity) {
-      if (!resolveAutomaticDeity(this)) return;
     } else {
       return;
     }
   }
-  if (this.autoSelectDeity && !this.dead && this.phase === BattlePhase.Running) resolveAutomaticDeity(this);
-}
-
-/** 優先選擇升級最多的合格技能。同級優先選關注技能，其餘使用本局亂數。 */
-function resolveAutomaticDeity(battle: BattlePickerActions): boolean {
-  if (!battle.needsSkillDeity()) return false;
-  const eligible = new Set(battle.skillDeityEligibleSkills());
-  const candidates = battle.skills.filter((skill) => eligible.has(skill.id));
-  if (candidates.length === 0) return false;
-  const highest = Math.max(...candidates.map((skill) => skill.level));
-  const top = candidates.filter((skill) => skill.level === highest);
-  const choice = top.find((skill) => battle.focusedIds.has(skill.id)) ?? top[Math.floor(battle.rng() * top.length)]!;
-  battle.setSkillDeity(choice.id);
-  if (battle.pendingPicker?.source === 'deity') battle.finishSkillDeityPicker();
-  return true;
 }
 
 /** 原作 rerollCard：單卡重抽（同技能換一個強化）。 */
@@ -265,31 +227,21 @@ export function rerollCard(this: BattlePickerActions, index: number): BattleStat
   if (!target || !canRerollCard(target)) return this.getState();
   const chestSource = this.pendingPicker.source === 'chest';
   let chosen: BattlePickerChoice | undefined;
-  if (chestSource && this.chestRerollRules) {
+  if (chestSource) {
     // 原作 rerollChestCard：只重骰同一格；抽不到不同的結果時維持原卡且不扣次數。
     if (target.kind !== BattlePickerChoiceKind.RunItem) return this.getState();
     chosen = this.rollChestSlotReplacement(target);
     if (!chosen) return this.getState();
   } else {
-    // 舊續玩與舊重播維持原本的技能池重抽結果。
+    // 單卡重抽保留其他卡的目標，不重複發同一招。
     const rolled = this.rollCurrentLevelChoices();
-    chosen = rolled.find((c) => c.targetId === target.targetId) ?? rolled[0];
+    chosen = rolled.find((c) => c.targetId === target.targetId) ?? rolled.find(candidate =>
+      !this.pendingPicker?.choices.some(choice => choice.targetId === candidate.targetId));
+    if (!chosen) return this.getState();
   }
   this.perksLeft.reroll_card -= 1;
   const choices = this.pendingPicker.choices.map((c, i) => (i === index && chosen ? chosen : c));
-  this.pendingPicker = createPickerState({
-    source: this.pendingPicker.source,
-    level: this.pendingPicker.level,
-    chestCost: this.pendingPicker.chestCost,
-    choices,
-    rerollsLeft: this.perksLeft.reroll,
-    rerollCardsLeft: this.perksLeft.reroll_card,
-    banishesLeft: this.perksLeft.banish,
-    banishUpsLeft: this.perksLeft.banish_up,
-    focusesLeft: this.perksLeft.focus,
-    focusedIds: this.focusedIds,
-    banishedIds: this.banishedIds,
-  });
+  replaceChoices(this, choices);
   return this.getState();
 }
 
@@ -300,59 +252,22 @@ export function banishUpgrade(this: BattlePickerActions, index: number): BattleS
   }
   const target = this.pendingPicker.choices[index];
   // 原作寶箱卡沒有「放逐強化」：新規則直接忽略，避免把技能強化混進寶箱選單。
-  if (this.pendingPicker.source === 'chest' && this.chestRerollRules) return this.getState();
+  if (this.pendingPicker.source === 'chest') return this.getState();
   if (!target || !canBanishUpgrade(target)) return this.getState();
   this.perksLeft.banish_up -= 1;
   const key = `${target.targetId}:${String(target.aspect)}`;
   this.banishedIds.add(key);
   const rolled = this.rollCurrentLevelChoices();
-  const replacement = rolled.find((c) => c.targetId === target.targetId && c.aspect !== target.aspect) ?? rolled[0];
-  const choices = this.pendingPicker.choices.map((c, i) => (i === index && replacement ? replacement : c));
-  this.pendingPicker = createPickerState({
-    source: this.pendingPicker.source,
-    level: this.pendingPicker.level,
-    chestCost: this.pendingPicker.chestCost,
-    choices,
-    rerollsLeft: this.perksLeft.reroll,
-    rerollCardsLeft: this.perksLeft.reroll_card,
-    banishesLeft: this.perksLeft.banish,
-    banishUpsLeft: this.perksLeft.banish_up,
-    focusesLeft: this.perksLeft.focus,
-    focusedIds: this.focusedIds,
-    banishedIds: this.banishedIds,
-  });
-  return this.getState();
-}
-
-/** 手動開啟 Lv 20 技能 Deity 進化選單（對齊 `main-B5fPZH1M.js` `Co.openSkillDeity()` `@569037`）。 */
-export function openSkillDeityPicker(this: BattlePickerActions): BattleState {
-  if (this.phase === BattlePhase.Running && !this.dead && this.needsSkillDeity()) {
-    this.askSkillDeity();
-  }
-  return this.getState();
-}
-
-/** 選擇指定技能作為本局 Deity 進化對象（對齊 `main-B5fPZH1M.js` `Co.chooseSkillDeity(e)` `@569221`）。 */
-export function chooseSkillDeity(this: BattlePickerActions, skillId: string): BattleState {
-  if (!this.needsSkillDeity() || !this.skillDeityEligibleSkills().includes(skillId)) {
+  const replacement = rolled.find((c) => c.targetId === target.targetId && c.aspect !== target.aspect) ?? rolled.find(candidate =>
+      !this.pendingPicker?.choices.some(choice => choice.targetId === candidate.targetId));
+  if (!replacement) {
+    this.banishedIds.delete(key);
+    this.perksLeft.banish_up++;
     return this.getState();
   }
-  this.setSkillDeity(skillId);
-  if (this.phase === BattlePhase.Picker && this.pendingPicker?.source === 'deity') this.finishSkillDeityPicker();
+  const choices = this.pendingPicker.choices.map((c, i) => (i === index && replacement ? replacement : c));
+  replaceChoices(this, choices);
   return this.getState();
-}
-
-/** 金字塔選完神祇後先處理尚未選完的一般升級。 */
-export function finishSkillDeityPicker(this: BattlePickerActions): void {
-  const expedition = stageRegistry.resolve(this.waveState.script.stageId)?.expedition;
-  if (expedition?.continueLevelPickerAfterDeity && !this.isBankMode() && this.pendingLevelUps > 0) {
-    this.openLevelPicker('level');
-    this.resolveAutomaticPicker();
-  } else {
-    this.pendingPicker = null;
-    this.phase = 'running';
-    this.invulnMs = Math.max(this.invulnMs, PICKER_SHIELD_SEC * 1000);
-  }
 }
 
 /** 判斷目前模式是否啟用累積升級與獎勵。 */

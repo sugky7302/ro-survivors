@@ -1,15 +1,16 @@
+import { chooseSkillDeity, openSkillDeityPicker, setAutoSelectDeity, deityRankFor } from './legacy-deity-commands';
 import type { SkillAtomImpactHost } from '../skills/skill-atom-types';
 import type { BattleSimulator } from './simulator';
 import { BattleRuntimeState } from './battle-runtime-state';
 import type { BattleSimulationContext } from './battle-simulation-context';
 import { init } from './battle-initialization';
-import { step, flushScheduledActions } from './battle-step';
+import { step, stepIntermediate, flushScheduledActions } from './battle-step';
 import {
   getSkillTooltipStats,
   previewPickerChoice,
   calculateStats,
   recomputeStats,
-  statBreakdown,
+  statBreakdown, statWindowBreakdown,
   attackSpeedBreakdown,
 } from './battle-stat-projection';
 import { getState, drainEvents, hasPendingDropReveal, buildDamageLogSnapshot } from './battle-state-view';
@@ -18,7 +19,6 @@ import {
   setBattleSpeed,
   setAutoSelectSkills,
   setAutoSelectChests,
-  setAutoSelectDeity,
   setPaused,
   abort,
 } from './battle-run-controls';
@@ -33,9 +33,6 @@ import {
   resolveAutomaticPicker,
   rerollCard,
   banishUpgrade,
-  openSkillDeityPicker,
-  chooseSkillDeity,
-  finishSkillDeityPicker,
   isBankMode,
 } from './battle-picker-actions';
 import {
@@ -151,17 +148,6 @@ import {
   isRunSkillAllowed,
   chooseRunItem,
   resolveRunItemSlot,
-  getSkillDeityEntry,
-  deityRankFor,
-  getSkillDeityRank,
-  hasSkillDeity,
-  skillDeityEligibleSkills,
-  needsSkillDeity,
-  askSkillDeity,
-  setSkillDeity,
-  skillDeitySlot,
-  syncSkillDeity,
-  statsWithSkillDeity,
   playerRunCardBonuses,
   toItemKeyedRunItems,
   toPublicRunItemSlots,
@@ -223,6 +209,7 @@ export class DefaultBattleSimulator extends BattleRuntimeState implements Battle
   };
   init = init;
   step = step;
+  stepIntermediate = stepIntermediate;
   getSkillTooltipStats = getSkillTooltipStats;
   previewPickerChoice = previewPickerChoice;
   getState = getState;
@@ -245,7 +232,6 @@ export class DefaultBattleSimulator extends BattleRuntimeState implements Battle
   banishUpgrade = banishUpgrade;
   openSkillDeityPicker = openSkillDeityPicker;
   chooseSkillDeity = chooseSkillDeity;
-  finishSkillDeityPicker = finishSkillDeityPicker;
   setPaused = setPaused;
   abort = abort;
   awakenStoryPlayer = awakenStoryPlayer;
@@ -272,6 +258,7 @@ export class DefaultBattleSimulator extends BattleRuntimeState implements Battle
   calculateStats = calculateStats;
   recomputeStats = recomputeStats;
   statBreakdown = statBreakdown;
+  statWindowBreakdown = statWindowBreakdown;
   attackSpeedBreakdown = attackSpeedBreakdown;
   getBuffSnapshot = getBuffSnapshot;
   addOrRefreshBuff = addOrRefreshBuff;
@@ -382,17 +369,7 @@ export class DefaultBattleSimulator extends BattleRuntimeState implements Battle
   buildDamageLogSnapshot = buildDamageLogSnapshot;
   chooseRunItem = chooseRunItem;
   resolveRunItemSlot = resolveRunItemSlot;
-  getSkillDeityEntry = getSkillDeityEntry;
   deityRankFor = deityRankFor;
-  getSkillDeityRank = getSkillDeityRank;
-  hasSkillDeity = hasSkillDeity;
-  skillDeityEligibleSkills = skillDeityEligibleSkills;
-  needsSkillDeity = needsSkillDeity;
-  askSkillDeity = askSkillDeity;
-  setSkillDeity = setSkillDeity;
-  skillDeitySlot = skillDeitySlot;
-  syncSkillDeity = syncSkillDeity;
-  statsWithSkillDeity = statsWithSkillDeity;
   playerRunCardBonuses = playerRunCardBonuses;
   toItemKeyedRunItems = toItemKeyedRunItems;
   toPublicRunItemSlots = toPublicRunItemSlots;

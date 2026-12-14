@@ -1,3 +1,4 @@
+import { BASE_LIMITS, type BaseProgress } from '../base-progress';
 /**
  * 鐵匠以同一筆庫存變更結算費用、精煉等級與保底。
  */
@@ -65,7 +66,8 @@ export function getBlacksmithRefinePreview(
   if (!getRefineKind(getEquipmentById(gear.itemId))) return null;
   const currentLevel = gear.refine ?? 0;
   if (!Number.isInteger(currentLevel) || currentLevel < 0) return null;
-  const nextLevel = Math.min(FORGE_MAX_REFINE, currentLevel + 1);
+  const maxLevel = gear.baseProgress ? BASE_LIMITS[gear.baseProgress.tier].refine : FORGE_MAX_REFINE;
+  const nextLevel = Math.min(maxLevel, currentLevel + 1);
   const step = forgeStepAt(nextLevel)!;
   const state = readForgeState(gear);
   // 版本未知或資料不完整時保留原實例。
@@ -73,10 +75,10 @@ export function getBlacksmithRefinePreview(
   const kafra = zenyToKafra(step.zeny);
   const failures = state?.failures ?? gear.refinement?.failures ?? 0;
   return {
-    currentLevel, nextLevel, maxLevel: FORGE_MAX_REFINE, failures, kafra,
-    successRate: currentLevel < FORGE_MAX_REFINE ? forgeChance(step, failures) : 0,
+    currentLevel, nextLevel, maxLevel, failures, kafra,
+    successRate: currentLevel < maxLevel ? forgeChance(step, failures) : 0,
     canRefine: !state?.pending && !state?.reroll && !gear.qualityUpgrade?.craft?.pending &&
-      currentLevel < FORGE_MAX_REFINE && stash.kafra >= kafra,
+      currentLevel < maxLevel && stash.kafra >= kafra,
     ...(state && { forge: { state, quality: forgeQualityForState(state, currentLevel) } }),
   };
 }
@@ -228,7 +230,6 @@ export function openBlacksmithSocket(
     else delete materials[offer.material];
   }
   const result = kind === ForgeSocketKind.Card ? { ...gear, cards: [...gear.cards, null] }
-    : kind === ForgeSocketKind.Jewel ? { ...gear, jewels: [...(gear.jewels ?? []), null] }
     : { ...gear, runes: [...(gear.runes ?? []), null] };
   return {
     ...replaceForgeGear(stash, result), materials, kafra: stash.kafra - offer.kafra,
@@ -247,4 +248,36 @@ export function craftRune(stash: AccountStash, id: RuneId): AccountStash | undef
     runes: { ...stash.runes, [id]: Math.min(Number.MAX_SAFE_INTEGER, (stash.runes?.[id] ?? 0) + 1) },
     runeCatalog: [...new Set([...(stash.runeCatalog ?? []), id])],
   };
+}
+
+/** 依部位列出合法升階分支。三階保留原分支。 */
+export function promotionBranches(gear: GearInstance): readonly NonNullable<BaseProgress['branch']>[] {
+  const base = gear.baseProgress;
+  const kind = getRefineKind(getEquipmentById(gear.itemId));
+  if (!kind || !base || base.tier === 3 || gear.unid || gear.forge || gear.qualityUpgrade) return [];
+  if (base.branch) return [base.branch];
+  return kind === 'weapon' ? ['power', 'speed'] : ['defense'];
+}
+
+/** 確認持有權與升階石後一次換入新裝備。失敗不扣庫存，成功只補 FP 差額和空孔。 */
+export function promoteBase(
+  stash: AccountStash, gear: GearInstance, branch: NonNullable<BaseProgress['branch']>,
+  characterId: string, others: readonly EquipmentReference[],
+): AccountStash | undefined {
+  const base = gear.baseProgress;
+  if (!base || !stash.inventory.includes(gear) || !isRefinableGear(gear, characterId) ||
+      !promotionBranches(gear).includes(branch) ||
+      others.some(c => c.id !== characterId && Object.values(c.equipped).includes(gear.uid))) return;
+  const tier = base.tier === 1 ? 2 : 3;
+  const count = stash.baseStones?.[tier] ?? 0;
+  if (!Number.isSafeInteger(count) || count < 1) return;
+  const limit = BASE_LIMITS[tier];
+  const fp = base.fp + limit.fp - BASE_LIMITS[base.tier].fp;
+  const next: GearInstance = {
+    ...gear, baseProgress: { tier, fp, branch },
+    cards: Array.from({ length: limit.cards }, (_, i) => gear.cards[i] ?? null),
+    runes: Array.from({ length: limit.runes }, (_, i) => gear.runes?.[i] ?? null),
+  };
+  return { ...stash, baseStones: { ...stash.baseStones, [tier]: count - 1 },
+    inventory: stash.inventory.map(item => item === gear ? next : item) };
 }

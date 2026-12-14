@@ -1,4 +1,16 @@
 {
+  "99001": {
+    "name": "Bloody Knight Card",
+    "effect": {
+      "1": "8% on hit to cast Lv.5 Meteor Storm at the target. 0.25s cooldown. Uses no skill slot."
+    }
+  },
+  "99002": {
+    "name": "Black Ant Card",
+    "effect": {
+      "1": "With Orc Zombie and Skeleton in separate slots, card spells trigger 50% more often and use the highest active skill level."
+    }
+  },
   "4001": {
     "name": "Poring Card",
     "effect": {
@@ -839,7 +851,6 @@
   "socket": {
     "incompatibleSlot": "This card fits only {slot}.",
     "alreadyInSlot": "This card is already in the selected slot.",
-    "forgeAtJeweler": "Use the jeweler to manage card slots on forged gear.",
     "remove": "Remove cards",
     "removeAll": "Remove all cards",
     "removeEquippedMany": "{n} cards will be removed from all the gear you are wearing. They go back to your album.",
@@ -967,7 +978,7 @@
   "4142": {
     "name": "Doppelganger Card",
     "effect": {
-      "1": "Basic attack speed +15%"
+      "1": "ASPD +2"
     }
   }
 }

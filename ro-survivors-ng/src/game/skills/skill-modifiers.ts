@@ -1,4 +1,8 @@
-import { basicAttackOverflowForStats, rawSkillCooldownMs } from '../combat/attack-speed';
+import { skillLevelMultiplier } from './skill-level-curve.rules';
+import { ACTIVE_SKILL_SPECS } from './skill-specs.catalog';
+import { compileSkillTags, matchesSkillTags, runtimeSkillTags } from './expedition-skill';
+import { basicAttackOverflow } from '../combat/combat-overflow';
+import { basicAttackOverflowForStats, rawSkillCooldownMs, weaponTiming } from '../combat/attack-speed';
 export { basicAttackOverflowForStats } from '../combat/attack-speed';
 import { getSkillCountUnit, SkillCountUnit } from './skill-count-unit';
 import { skillPrimaryCount, skillTooltipStatsRows } from './skill-tooltip-stats';
@@ -8,7 +12,7 @@ import { DIMINISH_AREA_RUN, DIMINISH_SKILL_MODS, diminishCurve } from '../combat
 import {
   TAEKWON_KICK_DAMAGE_MULTIPLIER, TAEKWON_KICK_IDS, UPGRADE_ASPECT_SPECS, createEmptySkillMod,
 } from '../combat/battle-constants';
-import { castTimeSeconds } from '../combat/cast-time';
+import { activeTiming, castTimeSeconds, type CastModifiers, type CastPhases } from '../combat/cast-time';
 import type { BattleSkillTooltipStats } from './skill-state';
 import { computeSkillPower } from '../combat/damage-pipeline';
 import { addSkillMod } from '../characters/stats/stat-accumulator';
@@ -32,7 +36,7 @@ export { getEffectVal, mergeSkillHitFlags, skillBaseCastTime } from './rules/ski
 
 const ELEMENT_BOLTS = ['firebolt', 'coldbolt', 'lightning'] as const;
 
-/** 先合併局內箭術，再套用指定技能最多 +1 的裝備等級。 */
+/** 只合併局內卡片效果。指定裝備等級只套用於已學會的主動技能。 */
 export function sharedSkillUpgrades(
   slot: RuntimeSkillSlot,
   skills: readonly RuntimeSkillSlot[],
@@ -43,18 +47,18 @@ export function sharedSkillUpgrades(
   if (slot.isBasic || sources < 1 || slot.level < 1) return shared;
   return {
     ...shared,
-    rank: shared.rank + 1,
+    rank: slot.level + sources,
     gearLevel: {
       run: slot.level,
-      shared: shared.rank - slot.level,
-      gear: 1,
-      effective: shared.rank + 1,
-      capped: sources > 1,
+      shared: 0,
+      gear: sources,
+      effective: slot.level + sources,
+      capped: false,
     },
   };
 }
 
-/** 按當前天賦合併已取得箭術的局內等級和既有修飾。 */
+/** 按當前天賦合併已取得箭術的卡片修飾，保留各自的局內等級。 */
 function sharedRunSkillUpgrades(
   slot: RuntimeSkillSlot,
   skills: readonly RuntimeSkillSlot[],
@@ -69,14 +73,12 @@ function sharedRunSkillUpgrades(
   const conduit = (queryTalentExt(derived, 'boltConduit') & (1 << element)) !== 0;
   if (!coldGroup && !conduit) return { rank: slot.level, up: slot.mods };
 
-  let rank = slot.level;
   let up = slot.mods;
   for (const peer of skills) {
     if (peer.id === slot.id || !ELEMENT_BOLTS.some((id) => id === peer.id)) continue;
-    rank += peer.level - 1;
     up = addSkillMod(up, peer.mods);
   }
-  return { rank, up };
+  return { rank: slot.level, up };
 }
 
 /** 合併裝備／天賦／寶石修飾與局內升級修飾（對齊 `Weapon.mod`） */
@@ -116,7 +118,8 @@ export function computeEffectiveSkillMod(
   const equipment = stats.equipmentSkillMods?.[slot.id];
   const tagged = stats.equipmentSkillMods && forgeSkillEffects(stats.forgeSkillAffixes ?? [], spec, element);
   const scale = derived.standaloneBalanceRules ? standaloneSkillDamageScale(spec.id, spec.dmgScale) : spec.dmgScale;
-  const baseDmgFactor = power * scale * kickMultiplier;
+  const levelScale = slot.isBasic ? 1 : skillLevelMultiplier(slot.level, derived.skillLevelSources?.[slot.id]);
+  const baseDmgFactor = power * scale * kickMultiplier * levelScale;
   const talentDamage = gearMod.dmg - (equipment?.dmg ?? 0);
   const dmgFactor = (tagged ? forgeDamageFactor(talentDamage, (equipment?.dmg ?? 0) + tagged.damage, upDmg)
     : 1 + gearMod.dmg + upDmg) * baseDmgFactor;
@@ -215,6 +218,9 @@ export function readAttackSpeed(
   if (!host.overflowRules || !slot.isBasic) return undefined;
   const up = host.sharedSkillUpgrades?.(slot).up;
   const { cdBonus } = computeEffectiveSkillMod(slot, spec, host.stats, host.derived, host.easyMode, up);
+  if (host.expeditionAgi !== undefined) {
+    return expeditionAttack(host.expeditionAgi, host.stats, host.buffs, cdBonus, includeTemporaryRate);
+  }
   return basicAttackOverflowForStats(spec, host.stats, host.buffs, cdBonus, includeTemporaryRate);
 }
 
@@ -231,28 +237,32 @@ export function skillTooltipStats(
   derived: SkillDerivedPower,
   buffs: SkillBuffs,
   easyMode: boolean,
-  options: { readonly overflowRules?: boolean; readonly multiTargetRules?: boolean } = {},
+  options: { readonly expeditionAgi?: number; readonly overflowRules?: boolean; readonly multiTargetRules?: boolean } = {},
 ): BattleSkillTooltipStats | undefined {
   const { overflowRules = false, multiTargetRules = true } = options;
   const spec = getActiveSkillSpec(slot.id);
   if (!spec) return undefined;
-  const { rank, up, gearLevel } = sharedSkillUpgrades(slot, skills, derived);
+  const { up, gearLevel } = sharedSkillUpgrades(slot, skills, derived);
   const mods = computeEffectiveSkillMod(slot, spec, stats, derived, easyMode, up);
-  const attack = overflowRules && slot.isBasic
+  const timing = options.expeditionAgi !== undefined && !slot.isBasic
+    ? phasedActive(spec, stats, buffs, mods.cdBonus) : undefined;
+  const attack = options.expeditionAgi !== undefined && slot.isBasic
+    ? expeditionAttack(options.expeditionAgi, stats, buffs, mods.cdBonus, true)
+    : overflowRules && slot.isBasic
     ? basicAttackOverflowForStats(spec, stats, buffs, mods.cdBonus) : undefined;
   const effectiveCardDamage = easyMode ? slot.mods.dmg
     : diminishCurve(up.dmg, DIMINISH_SKILL_MODS.dmg) - diminishCurve(up.dmg - slot.mods.dmg, DIMINISH_SKILL_MODS.dmg);
   const totalDamageFactor = stats.damageMult * mods.dmgFactor;
   const projectileCounts = spec.type === SkillType.Projectile ? effectiveProjectileCounts(spec, stats, mods) : undefined;
   const reach = mods.reachFactor * stats.reachMult;
-  const castSeconds = castTimeSeconds(skillBaseCastTime(spec), spec.castKind, stats.dex, stats.castHaste);
+  const castSeconds = timing ? timing.castMs / 1000 : castTimeSeconds(skillBaseCastTime(spec), spec.castKind, stats.dex + stats.int / 2, stats.castHaste);
   return {
     ...(gearLevel && { gearLevel }),
     damagePerHit: Math.max(0, spec.dmgBase * totalDamageFactor),
     damageBonus: totalDamageFactor - 1,
     cardUpgrades: slot.mods,
     effectiveCardDamage,
-    cooldownMs: attack?.cooldownMs ?? computeSkillCooldownMs(slot, spec, stats, derived, buffs, easyMode, up),
+    cooldownMs: attack?.cooldownMs ?? (timing ? timing.actionMs + timing.cooldownMs : undefined) ?? computeSkillCooldownMs(slot, spec, stats, derived, buffs, easyMode, up),
     ...(overflowRules && {
       overflow: {
         critChance: stats.critChance + buffs.crit + (spec.hit?.critBonus ?? 0)
@@ -260,14 +270,14 @@ export function skillTooltipStats(
           + (slot.isBasic && buffs.blessing > 0 ? (derived.ext['blessCrit'] ?? 0) : 0),
         critMultiplier: stats.critMult + buffs.trueSight + (spec.hit?.critDmg ?? 0)
           + (derived.skillHitMods[spec.id]?.critDmg ?? 0),
-        doubleChance: canEcho(spec) ? stats.doubleChance : undefined,
+        doubleChance: canEcho(spec) && (options.expeditionAgi === undefined || slot.isBasic || allowsExpeditionEcho(spec.id)) ? stats.doubleChance : undefined,
         attack,
       },
     }),
-    baseCooldownMs: spec.cdBase * 1000,
+    baseCooldownMs: timing ? expeditionTiming(spec.id, { dex: 0, int: 0 }).cooldownMs : spec.cdBase * 1000,
     castSeconds,
     detail: skillTooltipStatsRows(spec, {
-      rank,
+      extraHits: mods.effectRank,
       count: projectileCounts ? projectileCounts.total - skillPrimaryCount(spec) : mods.countBonus,
       countCapped: projectileCounts?.capped,
       targets: spec.type === SkillType.Multi && (!multiTargetRules || spec.id === 'blitz_beat') ? 0 : mods.targetsBonus,
@@ -284,4 +294,42 @@ export function skillTooltipStats(
       value: getEffectVal(spec, effect.key, mods.effectRank, effect.base),
     })),
   };
+}
+
+const rapid = { castMs: 600, actionMs: 1000, cooldownMs: 0 };
+const burst = { castMs: 1200, actionMs: 300, cooldownMs: 6000 };
+const phaseOverrides: Readonly<Partial<Record<string, CastPhases>>> = {
+  firebolt: rapid, double_strafe: rapid, meteor_storm: burst, sonic_blow: burst,
+};
+
+/** 在學習或修飾來源異動時重算主動技能三段時間。未知技能不得進入自動排程。 */
+export function expeditionTiming(id: string, stats: CastModifiers) {
+  const spec = ACTIVE_SKILL_SPECS[id];
+  if (!spec || !Object.hasOwn(ACTIVE_SKILL_SPECS, id)) throw new RangeError('找不到技能 ' + id);
+  return activeTiming(phaseOverrides[id] ?? {
+    castMs: 1000 * skillBaseCastTime(spec), actionMs: 300, cooldownMs: 1000 * spec.cdBase,
+  }, spec.castKind, stats);
+}
+
+/** 攻速百分比與固定加值只套用普攻，臨時倍率仍受 140 毫秒下限約束。 */
+export function expeditionAttack(agi: number, stats: SkillStats, buffs: SkillBuffs, cd: number, temporary: boolean) {
+  const timing = weaponTiming({ agi, flat: stats.flatAspd, percent: cd + buffs.adrenaline / 100 });
+  const rate = temporary ? Math.max(1, buffs.basicAttackRate ?? 1) : 1;
+  const duration = Math.max(140, timing.intervalMs / rate);
+  return { ...basicAttackOverflow(duration), cooldownMs: duration, attacksPerSecond: 1000 / duration,
+    damageMultiplier: 1 + timing.bonus };
+}
+
+/** 顯示及施放使用相同減免。普攻加速和固定動作均不計入冷卻減免。 */
+export function phasedActive(spec: ActiveSkillSpec, stats: SkillStats, buffs: SkillBuffs, cd: number, castBuff = 0) {
+  return expeditionTiming(spec.id, { dex: stats.dex, int: stats.int, castReduction: stats.castHaste + castBuff,
+    cdr: stats.haste + buffs.haste / 100 + cd });
+}
+
+const forbiddenCopies = (['aura', 'movement', 'support'] as const).map(tag => compileSkillTags([tag]));
+
+/** 普攻二刀連擊另行判定。位移、光環及支援招式不能複製。 */
+export function allowsExpeditionEcho(id: string): boolean {
+  const tags = runtimeSkillTags(id);
+  return !forbiddenCopies.some(mask => matchesSkillTags(tags, mask));
 }

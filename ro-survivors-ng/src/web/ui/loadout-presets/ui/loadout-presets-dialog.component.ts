@@ -14,6 +14,8 @@ import {
   signal,
 } from '@angular/core';
 import type { AccountStash, WornCosmetics } from '@game/inventory';
+import { getJob, jobTranslationKey } from '@game/jobs';
+import { ACTIVE_SKILL_SPECS } from '@game/skills';
 import { PRIMARY_STATS, type Character } from '@game/characters';
 import { EQUIPMENT_SLOTS } from '@game/items';
 import { equipmentNameKey } from '@web/ui/item';
@@ -21,7 +23,7 @@ import { TranslatePipe, TranslateService } from '@web/adapters/locale';
 import { RoGearIconComponent, OverlayService, RoButtonDirective, RoWindowComponent } from '@web/ui/controls';
 import { LocalPresetRepository } from '@web/adapters/loadout-presets';
 import {
-  applyLoadoutPreset, captureLoadoutPreset, type ApplyPresetContext, type ApplyPresetResult,
+  previewExpedition, applyLoadoutPreset, captureLoadoutPreset, type ApplyPresetContext, type ApplyPresetResult,
   PRESET_SLOT_INDICES, MAX_PRESET_SLOTS, type PresetSlotIndex, type LoadoutPresetSlot, type PresetWarning,
 } from '@game/equipment';
 
@@ -43,6 +45,8 @@ interface PresetSlotCardVm {
   readonly gearIcons: readonly PresetGearIconVm[];
   readonly statSummary: string;
   readonly talentPoints: number;
+  readonly missing?: boolean;
+  readonly comparison?: string;
 }
 
 /** 編輯角色的配裝方案。已移出庫存的裝備保留缺件提示。 */
@@ -60,6 +64,7 @@ interface PresetSlotCardVm {
         (closed)="closed.emit()"
       >
         <p class="ps-help">{{ 'npc.kafra.capacity' | translate: { count: capacity } }}</p>
+        <p class="ps-meta">{{ currentSummary() }}</p>
         <div class="ps-list">
           @for (card of slotVms(); track card.index) {
             <article class="ps-card" [class.empty]="!card.slot" [attr.data-slot]="card.index">
@@ -115,6 +120,8 @@ interface PresetSlotCardVm {
                   }
                 </div>
                 <div class="ps-meta">
+                  <span>{{ card.comparison }}</span>
+                  @if (card.missing) { <b>{{ 'character.expedition.missing' | translate }}</b> }
                   <span>{{ card.statSummary }}</span>
                   <span>·</span>
                   <span>{{ 'npc.kafra.job' | translate }}: {{ card.talentPoints }}</span>
@@ -334,6 +341,26 @@ export class LoadoutPresetsDialogComponent {
     });
   }
 
+  readonly currentSummary = computed(() => this.summary(this.character(), this.stash()));
+
+  /** 只比較可實際套用的裝備與技能，缺件不計入加級。 */
+  private summary(character: Character, stash: AccountStash): string {
+    const job = getJob(character.promotion ?? character.job);
+    const { pool, spent } = previewExpedition(character, stash);
+    const core = ACTIVE_SKILL_SPECS[character.expedition?.core ?? ''];
+    const extras = pool.filter(skill => skill.level || skill.rune)
+      .map(skill => this.i18n.translate(skill.name) + ' +' + skill.level + (skill.rune ? ' ✓' : ''));
+    return [
+      job ? this.i18n.translate(jobTranslationKey(job, 'name')) : character.job,
+      'Base ' + character.level + ' / Job ' + character.jobLevel,
+      this.i18n.translate('character.expedition.points') + ' ' + spent + ' / ' + Math.max(0, character.jobLevel - spent),
+      this.i18n.translate('character.expedition.core') + ' ' + this.i18n.translate(core?.name ?? 'character.expedition.none'),
+      this.i18n.translate('character.expedition.banned') + ' ' + (character.expedition?.banished?.length ?? 0),
+      this.i18n.translate('character.expedition.rune') + ' ' + pool.filter(skill => skill.rune).length,
+      ...extras,
+    ].join(' · ');
+  }
+
   readonly slotVms = computed<readonly PresetSlotCardVm[]>(() => {
     const inventory = new Map(this.stash().inventory.map((gear) => [gear.uid, gear]));
     const list = this.slots();
@@ -369,6 +396,7 @@ export class LoadoutPresetsDialogComponent {
         (stat, idx) => `${stat.toUpperCase()} ${slot.data.s[idx] ?? 1}`,
       ).join(' · ');
       const talentPoints = Object.values(slot.data.t).reduce((sum, n) => sum + n, 0);
+      const projected = applyLoadoutPreset(this.character(), this.stash(), slot.data, this.applyContext());
       const savedDate = new Date(slot.at).toLocaleDateString();
 
       return {
@@ -377,6 +405,8 @@ export class LoadoutPresetsDialogComponent {
         title,
         savedDate,
         gearIcons,
+        comparison: this.summary(projected.character, projected.stash),
+        missing: gearIcons.some(gear => gear.gone),
         statSummary,
         talentPoints,
       };

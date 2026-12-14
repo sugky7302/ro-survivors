@@ -25,12 +25,12 @@ import {
 import { SaveCodeComponent } from './save-code.component';
 import {
   type ForgeV1Difference, type SaveSnapshot, buildSavePreviewCounts, previewCharacters, previewGear,
-  readSnapshot, SnapshotReason,
+  readSnapshot, SnapshotReason, previewMigration,
 } from '@game/inventory';
 
-/** 選角存檔視窗的操作。只有匯入與還原確認可以取代進度。 */
+/** 選角存檔視窗的操作。只有匯入、轉換與還原確認可以取代進度。 */
 const TransferIntent = {
-  Export: 'export', Full: 'full', Import: 'import', Restore: 'restore', History: 'history', Paste: 'paste',
+  Migrate: 'migrate', Export: 'export', Full: 'full', Import: 'import', Restore: 'restore', History: 'history', Paste: 'paste',
 } as const;
 /** 區分預覽來源及確認動作。 */
 type TransferIntent = (typeof TransferIntent)[keyof typeof TransferIntent];
@@ -68,6 +68,9 @@ export class SaveTransferComponent {
     const characters = previewCharacters(archive);
     return { record, archive, count: characters.length, first: characters[0]?.name };
   }));
+  protected readonly migration = signal<ReturnType<typeof previewMigration>>(undefined);
+  protected readonly shardLines = computed(() => Object.entries(this.migration()?.gains ?? {}));
+  private originalData = '';
   protected readonly save = signal<GameSave | null>(null);
   protected readonly message = signal('');
   protected readonly differences = signal<readonly ForgeV1Difference[]>([]);
@@ -77,6 +80,7 @@ export class SaveTransferComponent {
   /** 原作概況列（角色、未完成關卡、裝備、卡片、寵物、外觀）。 */
   protected readonly summary = computed(() => buildSavePreviewCounts(this.save()));
   protected readonly title = computed(() => this.showCode() ? 'character.save.code' : {
+    migrate: 'character.save.migrate',
     full: 'equipment.forge.fullBackup',
     export: 'equipment.forge.compatibleExport',
     import: 'character.save.import',
@@ -89,6 +93,25 @@ export class SaveTransferComponent {
   constructor() {
     void this.i18n.preloadDomains(['equipment']);
     this.destroy.onDestroy(() => this.releaseUrls());
+  }
+
+  /** 只預覽本機資料。完整備份與取代均由玩家確認後執行。 */
+  protected requestMigration(): void {
+    if (this.busy()) return;
+    this.open(TransferIntent.Migrate);
+    try {
+      const source = createFullTransferSave(this.storage, new Date());
+      const result = previewMigration(source);
+      if (!result) {
+        this.message.set('character.save.noMigration');
+        return;
+      }
+      this.originalData = JSON.stringify(source.data);
+      this.migration.set(result);
+      this.save.set(result.save);
+    } catch {
+      this.message.set('character.save.migrationBlocked');
+    }
   }
 
   /** 開啟匯出預覽，預先備妥原作相容的角色進度。 */
@@ -206,6 +229,11 @@ export class SaveTransferComponent {
     this.save.set(null);
     this.message.set('character.save.saving');
     try {
+      if (this.intent() === TransferIntent.Migrate) {
+        const current = createFullTransferSave(this.storage, new Date());
+        if (JSON.stringify(current.data) !== this.originalData) throw new Error('預覽後存檔已變動。');
+        readTransferSave(JSON.stringify(save));
+      }
       await importWithHistory(this.storage, this.history, save, {
         reason: restoring ? SnapshotReason.Restore : SnapshotReason.Import,
         active: () => !this.destroy.destroyed && this.dialog().nativeElement.open,
@@ -271,6 +299,8 @@ export class SaveTransferComponent {
     this.records.set([]);
     this.releaseUrls();
     this.intent.set(intent);
+    this.originalData = '';
+    this.migration.set(undefined);
     this.differences.set([]);
     this.save.set(null);
     this.message.set('');

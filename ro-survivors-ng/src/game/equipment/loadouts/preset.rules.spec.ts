@@ -153,3 +153,15 @@ it('配裝與手動換裝共用雙持資格，不讓副手覆蓋主手或穿戴�
   const bad = { ...captureLoadoutPreset(primary, stash), e: { shield: ['bound', 1219] as const } };
   expect(applyLoadoutPreset(assassin, stash, bad).character.equipped).toEqual({});
 });
+
+it('角色與預設獨立，未解鎖套用不啟用放逐，舊預設清空兩欄', () => {
+  const stash = normalizeAccountStash();
+  const mage = { ...makeChar(), job: 'mage' as const };
+  const hero = { ...mage, expedition: { core: 'coldbolt', banished: ['firebolt'] } };
+  const preset = captureLoadoutPreset(hero, stash);
+  expect(preset.expedition).not.toBe(hero.expedition);
+  expect(applyLoadoutPreset(mage, stash, preset).character.expedition).toEqual({ core: 'coldbolt', banished: [] });
+  expect(applyLoadoutPreset(mage, stash, preset, { banishUnlocked: true }).character.expedition).toEqual(hero.expedition);
+  expect(applyLoadoutPreset(hero, stash, captureLoadoutPreset(mage, stash)).character.expedition)
+    .toEqual({ core: null, banished: [] });
+});

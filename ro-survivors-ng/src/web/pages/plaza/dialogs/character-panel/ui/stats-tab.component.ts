@@ -14,7 +14,7 @@ import {
 } from '@angular/core';
 import type { AccountStash } from '@game/inventory';
 import {
-  PRIMARY_STATS, STAT_MINIMUM, STAT_MAXIMUM, canRaiseStat, castTimeSeconds, hasteFactor,
+  PRIMARY_STATS, STAT_MINIMUM, STAT_MAXIMUM, canRaiseStat, activeTiming, hasteFactor,
   CAST_EXAMPLE_SECONDS, initialStats, remainingStatPoints, statUpgradeCost, type Character,
   type PrimaryStat,
 } from '@game/characters';
@@ -22,8 +22,10 @@ import { PlayerPreferencesRepository } from '@web/adapters/player-settings';
 import { formatCompactNumber } from '@web/shared/number-format';
 import { TranslatePipe, TranslateService } from '@web/adapters/locale';
 import { RoButtonDirective } from '@web/ui/controls';
-import { computeCharacterStats } from '@game/equipment';
+import { weaponTiming } from '@game';
+import { previewExpedition, computeCharacterStats } from '@game/equipment';
 
+/** 顯示實戰衍生值，配點後可標出變化方向。 */
 interface DerivedRowVm {
   readonly labelKey: string;
   readonly text: string;
@@ -108,6 +110,23 @@ interface DerivedRowVm {
                 }
               </div>
 
+              <details (toggle)="previewOpen.set(preview.open)" #preview>
+                <summary>{{ 'character.stats.previewPoint' | translate }}</summary>
+                @if (previewOpen()) {
+                  <select #stat [value]="selectedStat()" (change)="choosePreview(stat.value)">
+                    @for (row of primaryRows(); track row.stat) {
+                      <option [value]="row.stat">{{ row.label }} +1</option>
+                    }
+                  </select>
+                  <div aria-live="polite">
+                    @if (nextPoint(); as point) {
+                      {{ point.label | translate }} {{ point.before }} → {{ point.after }}
+                    } @else {
+                      {{ 'character.stats.max' | translate }}
+                    }
+                  </div>
+                }
+              </details>
               <div class="status-left">
                 <span>{{ 'character.stats.pointsLeft' | translate }}</span>
                 <b>{{ pointsLeft() }}</b>
@@ -406,6 +425,40 @@ export class StatsTabComponent {
   private readonly totals = computed(() => computeCharacterStats(this.character(), this.stash()));
   readonly derived = computed(() => this.totals().derived);
 
+  readonly previewOpen = signal(false);
+  readonly selectedStat = signal<PrimaryStat>('str');
+
+  /** 只接受角色的六項素質。預覽不消耗點數，也不寫入存檔。 */
+  choosePreview(value: string): void {
+    const stat = PRIMARY_STATS.find(key => key === value);
+    if (stat) this.selectedStat.set(stat);
+  }
+
+  /** 只在展開時試算指定的一點，沿用出征裝備和普攻溢出規則。 */
+  readonly nextPoint = computed(() => {
+    const stat = this.selectedStat();
+    const hero = this.character();
+    if (hero.stats[stat] >= STAT_MAXIMUM) return null;
+    const next = { ...hero, stats: { ...hero.stats, [stat]: hero.stats[stat] + 1 } };
+    const before = previewExpedition(hero, this.stash()).stats;
+    const after = previewExpedition(next, this.stash()).stats;
+    const label = {
+      str: 'attribute.derived.meleeAtk', dex: 'attribute.derived.rangedAtk', int: 'attribute.derived.matk',
+      vit: 'attribute.derived.hp', agi: 'skill.timing.attack', luk: 'attribute.derived.zeny',
+    }[stat];
+    /** 保留小數差異，攻速到頂後仍顯示普攻增傷。 */
+    const value = (stats: typeof before) => {
+      if (stat === 'agi') {
+        const attack = weaponTiming({ agi: stats.agi, flat: stats.flatAspd });
+        return attack.intervalMs.toFixed(2) + ' ms (+' + (attack.bonus * 100).toFixed(2) + '%)';
+      }
+      if (stat === 'luk') return '+' + (stats.luckGoldBonus * 100).toFixed(2) + '%';
+      const field = { str: 'atk', dex: 'atkRanged', int: 'matk', vit: 'maxHp' } as const;
+      return String(Number(stats[field[stat]].toFixed(2)));
+    };
+    return { label, before: value(before), after: value(after) };
+  });
+
   private readonly lastDelta = signal<-1 | 0 | 1>(0);
   private readonly prevDerived = signal<ReadonlyMap<string, string>>(new Map());
 
@@ -415,10 +468,13 @@ export class StatsTabComponent {
     const rawHaste = d.haste;
     const hasteText = Math.round(rawHaste * 100);
     const coolPct = Math.round((1 - hasteFactor(rawHaste)) * 100);
-    const dex = this.totals().primary.dex;
-    const castHaste = d.castHaste;
-    const singleCast = castTimeSeconds(CAST_EXAMPLE_SECONDS.single, 'single', dex, castHaste);
-    const areaCast = castTimeSeconds(CAST_EXAMPLE_SECONDS.area, 'area', dex, castHaste);
+    const { dex, int } = this.totals().primary;
+    /** 角色面板的兩種詠唱範例共用正式減免公式。 */
+    const example = (mode: 'single' | 'area') => activeTiming({
+      castMs: CAST_EXAMPLE_SECONDS[mode] * 1000, actionMs: 300, cooldownMs: 0,
+    }, mode, { dex, int, castReduction: d.castHaste }).castMs / 1000;
+    const singleCast = example('single');
+    const areaCast = example('area');
     const fmtSec = (v: number): string => (v > 0 ? `${Math.round(v * 100) / 100} s` : this.i18n.translate('character.stats.instant'));
     return [
       { labelKey: 'attribute.derived.maxHp', text: formatCompactNumber(d.maxHp, display) },
@@ -458,8 +514,9 @@ export class StatsTabComponent {
       { labelKey: 'attribute.derived.damage', text: `+${pct(d.damageMultPct - 100)}` },
       { labelKey: 'attribute.derived.haste', text: `${Math.round(rawHaste * 100)} (-${coolInt}% ${this.i18n.translate('character.stats.cooldownSuffix')})` },
       { labelKey: 'attribute.derived.speed', text: `+${pct(d.speedMultPct - 100)}` },
-      { labelKey: 'attribute.derived.def', text: `${formatCompactNumber(d.def, display)} (-${pct(d.damageReductionPct)} ${this.i18n.translate('character.stats.damageSuffix')})` },
-      { labelKey: 'attribute.derived.takenDamage', text: `-${pct(d.damageReductionPct)}` },
+      { labelKey: 'attribute.derived.def', text: `${formatCompactNumber(d.def, display)} (−${d.damageReductionPct}%)` },
+      { labelKey: 'attribute.derived.mdef', text: `${formatCompactNumber(d.mdef, display)} (−${d.magicReductionPct}%)` },
+      { labelKey: 'attribute.derived.generalReduction', text: `${d.generalReductionPct}%` },
       { labelKey: 'attribute.derived.critChance', text: pct(d.critChancePct) },
       { labelKey: 'attribute.derived.flee', text: pct(d.fleePct) },
       { labelKey: 'attribute.derived.area', text: `+${pct(d.areaMultPct - 100)}` },

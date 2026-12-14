@@ -45,3 +45,8 @@ export function basicAttackOverflow(rawCooldownMs: number) {
     damageMultiplier: capped ? 1 + Math.min(2, 0.5 * (BASIC_ATTACK_CAP_MS / rawCooldownMs - 1)) : 1,
   };
 }
+
+/** 保留未封頂攻速的小數。溢出只回傳普攻加算值，不改動角色共用增傷。 */
+export function basicAttackBonus(rawAspd: number): number {
+  return Math.max(0, rawAspd - 193) * 0.12;
+}

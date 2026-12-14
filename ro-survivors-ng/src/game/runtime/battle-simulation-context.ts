@@ -35,7 +35,7 @@ import { type RuntimeSkillSlot, type SkillExecutionHost, type SkillTargetRef, sk
 import type { AttackSpeedRow } from '../combat/attack-speed';
 import type { RuntimeMonster } from '../spawning/wave-spawner';
 import type {
-  ProjectileCarry, RuntimeProjectile, RuntimeZone, ActiveVending, RuntimeRunItemSlots, RuntimeRunItemSlot,
+  ProjectileCarry, RuntimeProjectile, RuntimeZone, ActiveVending, RuntimeRunItemSlots,
   BattleRuntimeState,
 } from './battle-runtime-state';
 
@@ -46,7 +46,6 @@ interface BattleSimulationOperations extends BattleSimulator {
   applyPickerSelection(index: number): void;
   openNextBankedReward(): void;
   resolveAutomaticPicker(): void;
-  finishSkillDeityPicker(): void;
   rollGear(uid: string, itemId: number, quality: number, fixedQuality?: boolean): GearInstance;
   spawnCheatMonster(id: string, count: number, variant?: 'elite' | 'boss'): void;
   captureSkillAtoms(bosses: readonly RuntimeMonster[], pickups: readonly RuntimePickup[], force?: boolean): RunSnapshotV1['skillAtomState'];
@@ -170,17 +169,7 @@ interface BattleSimulationOperations extends BattleSimulator {
   buildDamageLogSnapshot(): readonly BattleSkillDamageEntry[];
   chooseRunItem(slot: BattleRunItemSlotId, itemId: string, value: number, quality: number, slots?: RuntimeRunItemSlots): void;
   resolveRunItemSlot(slotOrKey: string | undefined, itemId: string): BattleRunItemSlotId | null;
-  getSkillDeityEntry(slots?: RuntimeRunItemSlots): RuntimeRunItemSlot | undefined;
   deityRankFor(skillId: string): number;
-  getSkillDeityRank(): number;
-  hasSkillDeity(): boolean;
-  skillDeityEligibleSkills(): string[];
-  needsSkillDeity(): boolean;
-  askSkillDeity(): boolean;
-  setSkillDeity(skillId: string): void;
-  skillDeitySlot(skillId: string): RuntimeRunItemSlot;
-  syncSkillDeity(): void;
-  statsWithSkillDeity(base: Pick<ComputedBattleStats, 'stats' | 'derived'>, skillId: string, rank: number): Pick<ComputedBattleStats, 'stats' | 'derived'>;
   playerRunCardBonuses(): Readonly<Record<string, number>>;
   toItemKeyedRunItems(slots?: RuntimeRunItemSlots): Readonly< Record<string, { readonly stacks: number; readonly vals: readonly number[]; readonly quality: number }> >;
   toPublicRunItemSlots(): Readonly<Partial<Record<BattleRunItemSlotId, BattleRunItemSlotEntry>>>;

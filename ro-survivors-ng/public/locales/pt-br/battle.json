@@ -1,4 +1,12 @@
 {
+  "emptyHand": "Sem cartas disponíveis. Seleção ignorada.",
+  "elixir": {
+    "luck": "Sorte",
+    "greed": "Ganância",
+    "exalted": "Exaltação",
+    "exploration": "Exploração"
+  },
+  "splitOnHit": "Ao atingir, gera dois projéteis que não se dividem.",
   "skillLevel": {
     "label": "Nível efetivo",
     "summary": "Partida {run} + Equipamento {gear} = {effective}",

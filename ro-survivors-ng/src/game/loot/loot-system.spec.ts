@@ -180,8 +180,8 @@ it.each([
   }
 });
 
-describe('頭目裝備與寶石擲骰輪數', () => {
-  it('王座 Goblin King 有三次裝備判定，每輪最多一件，三輪均掉綠寶石', () => {
+describe('頭目裝備擲骰輪數', () => {
+  it('王座 Goblin King 有三次裝備判定，每輪最多一件，三輪均不掉寶石', () => {
     const def = getMonster('goblin_king_t')!;
     const boss = { ...monster(def.id, def.tier), def };
     const { pickups } = rolls({ monster: boss, stageTier: 3, rng: createMulberry32(28) });
@@ -190,7 +190,7 @@ describe('頭目裝備與寶石擲骰輪數', () => {
     const gear = pickups.filter((pickup) => pickup.kind === 'gear').map((pickup) => pickup.itemId);
     expect(gear).toHaveLength(3);
     for (const id of gear) expect(table).toContain(id);
-    expect(pickups.filter((pickup) => pickup.kind === 'jewel')).toHaveLength(3);
+    expect(pickups.filter((pickup) => pickup.kind === 'jewel')).toHaveLength(0);
     expect(pickups.filter((pickup) => pickup.kind === 'gem')).toHaveLength(12);
   });
 
@@ -205,15 +205,11 @@ describe('頭目裝備與寶石擲骰輪數', () => {
     expect(arena.pickups.map((pickup) => pickup.kind)).toEqual([...Array(12).fill('gem'), 'meat', 'zeny']);
   });
 
-  it('未設定 lootRolls 的頭目保留單輪掉落與 RNG 順序', () => {
+  it('未設定 lootRolls 的頭目保留單輪裝備判定且無寶石', () => {
     const def = getMonster('goblin_king')!;
     const boss = { ...monster(def.id, def.tier), def };
     const { pickups } = rolls({ monster: boss, stageTier: 3, rng: createMulberry32(28) });
-    expect(pickups.filter((pickup) => ['gear', 'jewel'].includes(pickup.kind))
-      .map(({ kind, itemId, jewelKey, quality }) => ({ kind, itemId, jewelKey, quality })))
-      .toEqual([
-        { kind: 'jewel', itemId: undefined, jewelKey: 'g.dex.2', quality: 2 },
-      ]);
+    expect(pickups.filter(pickup => ['gear', 'jewel'].includes(pickup.kind))).toEqual([]);
   });
 });
 
@@ -519,13 +515,13 @@ describe('狩獵入口的指定掉落', () => {
       itemLevel: 60, rng: createMulberry32(1) })).toMatchObject({ tier: 4, ilvl: 60 });
   });
 
-  it('同種魔物只抽本區專屬及共享裝備，綠寶石以外的種類不跨區', () => {
+  it('同種魔物只抽本區專屬及共享裝備，各區不掉寶石', () => {
     const field = defeat('geffen', 'coco');
     const throne = defeat('goblin_throne', 'coco');
     expect(field.flatMap(p => p.itemId ?? [])).toEqual([4041, 2402, 2296]);
     expect(throne.flatMap(p => p.itemId ?? [])).toEqual([2502, 2296]);
-    expect(field.find(p => p.jewelKey)?.jewelKey).toMatch(/^o\./);
-    expect(throne.find(p => p.jewelKey)?.jewelKey).toMatch(/^b\./);
+    expect(field.find(p => p.jewelKey)?.jewelKey).toBeUndefined();
+    expect(throne.find(p => p.jewelKey)?.jewelKey).toBeUndefined();
     expect(defeat('geffen', 'coco', { isStory: true }).some(p => p.itemId || p.jewelKey)).toBe(false);
     expect(defeat('geffen', 'coco', { hasAliveGroupSibling: true }).some(p => p.itemId || p.jewelKey)).toBe(false);
     expect(defeat('goblin_throne', 'coco', { hunt: undefined }).map(p => p.itemId)).toContain(4041);
@@ -572,4 +568,17 @@ describe('狩獵入口的指定掉落', () => {
       expect(schema.safeParse({ ...drops, huntDrops }).success).toBe(false);
     }
   });
+});
+
+it('尋寶率不改變魔物卡和王卡的機率，普通表排除王卡', () => {
+  for (const enemy of [monster('poring', 'normal'), monster('baphomet', 'mvp')]) {
+    for (const chance of [0, 0.00099, 0.001, 0.00999, 0.01, 0.1]) {
+      /** 固定機率分位，只比較卡片掉落。 */
+      const cards = (discovery: number, fieldTable: 1 | 3) =>
+        rolls({ monster: enemy, discovery, fieldTable, rng: () => chance }).pickups.filter(p => p.kind === 'card');
+      expect(cards(0.2, 3)).toEqual(cards(0, 3));
+      if (!chance) expect(cards(0, 3)).toHaveLength(1);
+      if (enemy.tier === 'mvp') expect(cards(1, 1)).toEqual([]);
+    }
+  }
 });

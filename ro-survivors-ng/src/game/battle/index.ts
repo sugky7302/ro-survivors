@@ -43,7 +43,6 @@ export {
 } from '../progression/picker-system';
 export { runBattleSteps } from '../runtime/battle-fixed-step';
 export { DefaultBattleSimulator, createBattleSimulator } from '../runtime/battle-simulator';
-export { SKILL_DEITY_RULE, computeSkillDeityMod, skillDeityRankForLevel } from '../skills/rules/skill-deity';
 export {
   applySkillUpgrade, createRuntimeSkillSlot, getActiveSkillSpec, getSkillCountCardsRemaining, rollSkillUpgrade,
   sharedSkillUpgrades, toPublicSkillSlot,

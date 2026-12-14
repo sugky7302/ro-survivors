@@ -89,6 +89,7 @@
     "hint": "ドラッグか矢印キーで移動し、+ と − で拡大・縮小します。"
   },
   "selector": {
+    "possibleMini": "ランダム中ボス",
     "closed": "終了",
     "expeditions": "遠征",
     "close": "閉じる",
@@ -137,6 +138,12 @@
     "description": "潮流を抜け、深潮の領主を倒そう。"
   },
   "hunt": {
+    "salvage": "レア以下と FP ≤ 2 のエピック装備を自動分解",
+    "salvaged": "分解済み",
+    "materials": "精錬素材",
+    "baseStones": "昇級石",
+    "affixShards": "接辞の欠片",
+    "runes": "ルーン",
     "normal": "普通",
     "hard": "困難",
     "nightmare": "悪夢",

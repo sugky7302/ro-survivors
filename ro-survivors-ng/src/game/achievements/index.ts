@@ -1,6 +1,6 @@
 export {
   ACHIEVEMENT_CATALOG, achievementPoints, activeAchievementPerks,
-  buyAchievementPerk, completedAchievements, markAchievementsSeen, measureAchievement, normalizeAchievements,
+  buyAchievementPerk, expeditionBanishAccess, completedAchievements, markAchievementsSeen, measureAchievement, normalizeAchievements,
   petAchievementInputs, progressionDyes, settleAchievementRun, unlockAchievementDye, unseenAchievements,
 } from './achievement.rules';
 export type {

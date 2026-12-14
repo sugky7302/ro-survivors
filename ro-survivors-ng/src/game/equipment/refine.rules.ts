@@ -1,7 +1,8 @@
+import { BASE_LIMITS } from './base-progress';
 import { forgeRefineMultiplier, forgeRuleAt, readForgeState } from './forge.rules';
 /**
  * 裝備精煉與基礎數值計算純規則（對應 bundle R5, pb, ic, j_, ed, C_, B_, kn, D_）。
- * 所有函式皆為無副作用純函式；精煉失敗不降級，但超過安全值（+4）失敗會爆裝銷毀。
+ * 所有函式皆為無副作用純函式；精煉失敗不降級，不損毀。
  */
 
 import { EQUIPMENT_CATALOG } from './equipment.catalog';
@@ -55,10 +56,10 @@ export function getRefineKind(def: EquipmentDefinition | undefined): RefineKind 
 }
 
 /** 檢查裝備實例目前是否仍可繼續精煉 */
-export function canRefineInstance(instance: Pick<GearInstance, 'itemId' | 'refine'>): boolean {
+export function canRefineInstance(instance: Pick<GearInstance, 'itemId' | 'refine' | 'baseProgress'>): boolean {
   const def = EQUIPMENT_CATALOG[instance.itemId];
   const refine = instance.refine ?? 0;
-  return getRefineKind(def) !== null && refine < MAX_REFINE_LEVEL;
+  return getRefineKind(def) !== null && refine < (instance.baseProgress ? BASE_LIMITS[instance.baseProgress.tier].refine : MAX_REFINE_LEVEL);
 }
 
 /**
@@ -112,7 +113,7 @@ export function getRefineSellRefund(kind: RefineKind, refineLevel: number): numb
   return total;
 }
 
-/** 防禦值轉減傷比例公式：def / (def + 80)（對應 bundle xJ / Jr） */
+/** 將非負防禦換算為減傷率，防禦等於 D03 常數時減傷一半。 */
 export function defToDamageReduction(def: number): number {
   return def > 0 ? def / (def + DEF_FORMULA_CONSTANT) : 0;
 }
@@ -167,14 +168,16 @@ export function computeRawBaseStats(
  * 計算套用精煉倍率後的裝備基礎 ATK / MATK / DEF（對應 bundle kn）。
  */
 export function computeRefinedBaseStats(
-  instance: Pick<GearInstance, 'itemId' | 'quality' | 'tier' | 'refine' | 'forge' | 'refinement'>,
+  instance: Pick<GearInstance, 'itemId' | 'quality' | 'tier' | 'refine' | 'baseProgress' | 'forge' | 'refinement'>,
   overrideRefine?: number,
   fallbackTier: ItemTier = 1,
 ): ComputedItemBaseStats {
   const level = overrideRefine ?? instance.refine ?? 0;
   const forge = readForgeState(instance);
   const raw = computeRawBaseStats(instance, fallbackTier, level);
-  const mult = forge || instance.refinement?.version === 1 ? forgeRefineMultiplier(level) : getRefineMultiplier(level);
+  const mult = instance.baseProgress
+    ? 1 + 0.03 * Math.min(BASE_LIMITS[instance.baseProgress.tier].refine, Math.max(0, level))
+    : forge || instance.refinement?.version === 1 ? forgeRefineMultiplier(level) : getRefineMultiplier(level);
   return {
     atk: Math.round(raw.atk * mult),
     matk: Math.round(raw.matk * mult),
@@ -184,16 +187,16 @@ export function computeRefinedBaseStats(
 
 /** 取得原生底材固定效果的精煉倍率。升階只重擲實例詞綴。 */
 export function getGearInnateRefineMultiplier(
-  instance: Pick<GearInstance, 'itemId' | 'refine' | 'forge' | 'refinement' | 'qualityUpgrade'>,
+  instance: Pick<GearInstance, 'itemId' | 'refine' | 'baseProgress' | 'forge' | 'refinement' | 'qualityUpgrade'>,
 ): number {
-  if (readForgeState(instance)) return 1;
+  if (instance.baseProgress || readForgeState(instance)) return 1;
   const level = instance.refinement?.version === 1 ? instance.refinement.legacyAffixLevel : instance.refine;
   return getRefineMultiplier(level);
 }
 
 /** 取得實例詞綴倍率。已升階的詞綴直接保存生效值。 */
 export function getGearAffixRefineMultiplier(
-  instance: Pick<GearInstance, 'itemId' | 'refine' | 'forge' | 'refinement' | 'qualityUpgrade'>,
+  instance: Pick<GearInstance, 'itemId' | 'refine' | 'baseProgress' | 'forge' | 'refinement' | 'qualityUpgrade'>,
 ): number {
   return instance.qualityUpgrade?.version === 1 ? 1 : getGearInnateRefineMultiplier(instance);
 }
@@ -214,7 +217,7 @@ export function attemptRefine(
   const fromLevel = instance.refine ?? 0;
   const def = EQUIPMENT_CATALOG[instance.itemId];
   const kind = getRefineKind(def);
-  if (!kind || fromLevel >= MAX_REFINE_LEVEL) {
+  if (!kind || !canRefineInstance(instance)) {
     return {
       attempted: false,
       success: false,

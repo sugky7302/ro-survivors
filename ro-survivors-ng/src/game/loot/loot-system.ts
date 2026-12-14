@@ -4,6 +4,8 @@
  * 純 TypeScript，零 Angular / Three.js / DOM 依賴。
  */
 
+import { rollExpeditionQuality } from '../progression/expedition-quality';
+import { rollFieldGear } from './field-gear';
 import { huntMobGearChance, huntPool, huntChance, huntGenericCards } from './hunt-drops';
 import type { Hunt } from '../modes/expedition/hunt';
 import { MonsterTier } from '../monsters/monster.constants';
@@ -26,9 +28,6 @@ import { ForgeQuality } from '../equipment/forge.constants';
 import { rollGearEffects } from '../equipment/gear-effect-roll.rules';
 import type { GearAffix } from '../equipment/equipment.types';
 import type { ItemTier } from '../items/item-tier.types';
-import { JEWEL_EASY_MODE_DROP_CHANCE, JEWEL_FIXED_STATS, JEWEL_MIN_ITEM_TIER } from '../jewels/jewels.catalog';
-import { formatJewelKey } from '../jewels/jewel.rules';
-import type { JewelQuality } from '../jewels/jewel.constants';
 import { PET_CATALOG } from '../pets/pet.rules';
 import { PET_EGG_DROP_CHANCE } from '../pets/pet.constants';
 import { FESTIVAL_FRAGMENT_IDS } from '../inventory/inventory-options.catalog';
@@ -304,6 +303,8 @@ export function rollDroppedGearInstance(params: {
   readonly quality: number;
   readonly tier: StageTier;
   readonly itemLevel: number;
+  readonly fieldBase?: 1 | 2 | 3;
+  readonly discovery?: number;
   readonly fixedQuality?: boolean;
   readonly affixPoolRules?: 1 | 2;
   readonly skillLevelAffixRules?: 1;
@@ -316,6 +317,10 @@ export function rollDroppedGearInstance(params: {
   const minQuality = params.fixedQuality ? ForgeQuality.Poor : RarityIndex.Common;
   const maxQuality = params.fixedQuality && !isRelicItem(params.itemId) ? RarityIndex.Legendary : RarityIndex.Relic;
   const quality = Math.max(minQuality, Math.min(maxQuality, Math.round(params.quality)));
+  if (params.fieldBase) {
+    return rollFieldGear(params.uid, params.itemId, quality, params.fieldBase, params.itemLevel,
+      params.discovery ?? 0, params.rng);
+  }
   const pilot = rollForgePilot({
     uid: params.uid, itemId: params.itemId, quality, cards: [],
     refine: 0, ilvl: params.itemLevel, tier: params.tier,
@@ -392,6 +397,8 @@ export interface MonsterDropInput {
   readonly extraGemChance: number;
   readonly potionDropMult: number;
   readonly zenyMult: number;
+  readonly fieldTable?: 1 | 2 | 3 | 4;
+  readonly exploration?: number;
   /** 是否啟用擴充內容（預設 false；開啟時 Mini／MVP 頭目額外以原作頭目掉卡率平均抽 1 次擴充卡片）。 */
   readonly expandedContent?: boolean;
   /** 缺少或為 false 時沿用原作的高難度飽和規則（首領必掉）。 */
@@ -497,7 +504,8 @@ export function rollMonsterDeathDrops(input: MonsterDropInput): MonsterDropResul
   const cardId = pool ? pool.cardId :
     MONSTER_CARD_DROPS[monster.defId] ??
     (input.expandedContent ? getExpandedMonsterCardDrop(monster.defId) : undefined);
-  if (cardId && !suppressSpecialLoot) {
+  const cardEligible = !input.fieldTable || !isBoss || input.fieldTable >= (isMvp ? 3 : 2);
+  if (cardEligible && cardId && !suppressSpecialLoot) {
     const cardRate = pool?.card && hunt
       ? huntChance(pool.card, hunt.rewards, easyMode, isBoss, lootFactor)
       : (isBoss ? CARD_DROP_RATE_BOSS : CARD_DROP_RATE_MOB) * dropMult
@@ -508,7 +516,7 @@ export function rollMonsterDeathDrops(input: MonsterDropInput): MonsterDropResul
   }
 
   // 新狩獵從頭目額外卡池排除區域卡。舊局保留六張卡的順序，停用擴充時不消耗亂數。
-  if (input.expandedContent && isBoss && !suppressSpecialLoot && !easyMode) {
+  if (cardEligible && input.expandedContent && isBoss && !suppressSpecialLoot && !easyMode) {
     const expandedCards = pool ? huntGenericCards() : listExpandedGenericDropCards().sort((a, b) => a.id - b.id);
     if (expandedCards.length > 0 && rng() < CARD_DROP_RATE_BOSS * dropMult) {
       const picked = expandedCards[Math.floor(rng() * expandedCards.length)]!;
@@ -535,7 +543,7 @@ export function rollMonsterDeathDrops(input: MonsterDropInput): MonsterDropResul
     }
   }
 
-  // 原作 main @636136 先完成所有裝備輪，再逐輪擲綠寶石。
+  // 每個首領按資料表指定次數獨立擲裝備。
   const lootRolls = isBoss ? Math.max(1, monster.def.lootRolls ?? 1) : 1;
 
   // 3. 裝備掉落（QX + qi）。Tier 3 關卡改用專屬品質擲骰（上游 `f08d6acb`）。
@@ -549,7 +557,8 @@ export function rollMonsterDeathDrops(input: MonsterDropInput): MonsterDropResul
     const minQuality = isMvp ? QUALITY_RARE : isBoss ? QUALITY_UNCOMMON : 0;
     const { rates, bossChance } = gearRollChances(gearTable, input, isBoss, lootFactor, dropMult);
     const dropGear = (entry: { readonly id: number }): void => {
-      const quality = input.standaloneBalanceRules
+      const quality = input.fieldTable ? rollExpeditionQuality(input.discovery, easyMode, rng, minQuality)
+        : input.standaloneBalanceRules
         ? rollStandaloneGearQuality(minQuality, input.discovery, easyMode, t3Loot, t3Checks, rng)
         : t3Loot
         ? rollT3GearQuality(minQuality, input.discovery, easyMode, t3Checks, rng)
@@ -578,37 +587,6 @@ export function rollMonsterDeathDrops(input: MonsterDropInput): MonsterDropResul
           if (isBoss) break;
         }
       }
-    }
-  }
-
-  // 4. Tier 3 綠寶石掉落（每個頭目與小頭目，對齊 `main-B5fPZH1M.js` `dropJewel` `@639434`：`m_ = 1`、`Kl = 0.33`、`L5 = 3`、`fw.g`）
-  if (!suppressSpecialLoot && isBoss && stageTier >= JEWEL_MIN_ITEM_TIER) {
-    for (let roll = 0; roll < lootRolls; roll++) {
-      const jewelChance = easyMode ? JEWEL_EASY_MODE_DROP_CHANCE : 1;
-      if (rng() < jewelChance) {
-        const statRoll = rng();
-        const minQuality = isMvp ? QUALITY_RARE : QUALITY_UNCOMMON;
-        const quality = Math.min(QUALITY_LEGENDARY, rollQualityIndex(minQuality, input.discovery, easyMode, rng)) as JewelQuality;
-        const greenStats = JEWEL_FIXED_STATS.g;
-        const stat = greenStats[Math.min(greenStats.length - 1, Math.floor(statRoll * greenStats.length))] ?? 'str';
-        const jewelKey = formatJewelKey({ color: 'g', what: stat, quality });
-        const offsetX = (((statRoll * 7) % 1) - 0.5) * 60;
-        pushPickup('jewel', offsetX, -10, 2, { jewelKey, quality });
-      }
-    }
-  }
-
-  // 區域寶石每次擊殺獨立抽一顆，保留頭目原有的綠寶石與品質規則。
-  if (pool && hunt) {
-    for (const row of pool.jewels) {
-      if (rng() >= huntChance(row, hunt.rewards, easyMode, isBoss, lootFactor)) continue;
-      const stats = JEWEL_FIXED_STATS[row.id];
-      const what = stats[Math.floor(rng() * stats.length)]!;
-      const quality = Math.min(QUALITY_LEGENDARY, rollQualityIndex(
-        isMvp ? QUALITY_RARE : isBoss ? QUALITY_UNCOMMON : 0, input.discovery, easyMode, rng,
-      )) as JewelQuality;
-      const jewelKey = formatJewelKey({ color: row.id, what, quality });
-      pushPickup('jewel', 0, -10, 2, { jewelKey, quality });
     }
   }
 
@@ -648,7 +626,7 @@ export function rollMonsterDeathDrops(input: MonsterDropInput): MonsterDropResul
         const mobZeny = Math.max(1, Math.round((1 + Math.ceil(monster.exp / 2)) * input.zenyMult));
         pushPickup('zeny', -8, 4, mobZeny);
       }
-      if (!input.isStory && rng() < MOB_CHEST_DROP_CHANCE) {
+      if (!input.isStory && rng() < MOB_CHEST_DROP_CHANCE * (1 + (input.exploration ?? 0))) {
         pushPickup('chest', 0, 6, 0);
       }
       const pityInterval = input.isStory ? MEAT_STORY_PITY_INTERVAL_SEC : MEAT_PITY_INTERVAL_SEC;

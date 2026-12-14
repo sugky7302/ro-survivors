@@ -1,3 +1,4 @@
+import { performLocalRefine } from '../../equipment/forge/blacksmith.rules';
 import { describe, expect, it } from 'vitest';
 import { normalizeAccountStash, type AccountStash } from '../../inventory';
 import {
@@ -101,8 +102,8 @@ describe('角色資訊分項', () => {
     // 角色自帶：素質點與職業基礎。
     expect(byKey.get('str')?.base).toBe(8);
     expect(byKey.get('str')?.gear).toBe(0);
-    // 局內等級成長（第 6 等 → +15% 傷害）也落在局內。
-    expect(byKey.get('maxHp')?.run).toBeGreaterThan(0);
+    // 局內升級不額外提高生命。
+    expect(byKey.get('maxHp')?.run).toBe(0);
   });
 
   it('沒有裝備、沒有局內加成時，裝備與局內欄都是 0', () => {
@@ -144,17 +145,17 @@ describe('同一角色與精煉裝備的開局基準', () => {
       ...input, passives: {}, runItems: {}, runLevel: 1,
       overflowRules: true, standaloneBalanceRules: true, skillLevelAffixRules: true,
     });
-    const wiki = primaryCombatPreview(input.character.stats, 40, 0, 1, 100);
+    const wiki = primaryCombatPreview(input.character.stats, 40, 0, 1, 100, input.character.level);
     expect(preview).toEqual(battle);
     const { stats, derived } = battle;
-    expect(stats).toMatchObject({ maxHp: 143, atk: 64, atkRanged: 57, matk: 3, def: 8, armor: 1, flee: 0.014 });
+    expect(stats).toMatchObject({ maxHp: 289, atk: 56.6, atkRanged: expect.closeTo(50.6), matk: 8.5, def: 25, armor: 1, flee: 0.012 });
     expect(panel.derived).toMatchObject({
-      maxHp: stats.maxHp, atk: stats.atk, atkRanged: stats.atkRanged, matk: stats.matk,
-      haste: stats.haste, fleePct: 1.4, speedMultPct: 100, def: 11.5, damageReductionPct: 12.6,
+      maxHp: stats.maxHp, atk: 57, atkRanged: 51, matk: 9,
+      haste: stats.haste, fleePct: 1.2, speedMultPct: 100, def: 25, damageReductionPct: Math.round(defToDr(25) * 1000) / 10,
     });
     expect(wiki).toMatchObject({
       meleeAtk: stats.atk, rangedAtk: stats.atkRanged, matk: stats.matk, powerMelee: derived.powerMelee,
-      powerRanged: derived.powerRanged, powerMagic: derived.powerMagic, maxHp: 110,
+      powerRanged: derived.powerRanged, powerMagic: derived.powerMagic, maxHp: 257,
       critChance: stats.critChance, doubleCast: stats.doubleChance, flee: stats.flee, haste: stats.haste,
     });
     const hit = estimateIncomingHit(80, stats.armor, stats.damageReduction, defToDr(stats.def), stats.flee);
@@ -162,18 +163,18 @@ describe('同一角色與精煉裝備的開局基準', () => {
       stats, rawDamage: 80, buffs: EMPTY_BUFF_SNAPSHOT, shield: 0, rng: () => 0.99,
     });
     expect(actual.hpDamage).toBe(hit.landed);
-    expect(hit.landed).toBe(72);
+    expect(hit.landed).toBe(63);
   });
 
   it('先套用被動、料理及敏捷靈巧增益，再計算等級、塔強化與指定機率', () => {
     const input = { ...makeCharacter(), runLevel: 12, passives: PASSIVES, runItems: RUN_ITEMS, agiDexBuff: 0.2 };
     const { stats } = projectBattleStats(input);
-    expect(stats).toMatchObject({ maxHp: 151, atkRanged: 58.8, doubleChance: 0.0046, damageMult: 1.8221 });
+    expect(stats).toMatchObject({ maxHp: 289, atkRanged: 51.32, doubleChance: 0, damageMult: expect.closeTo(1.37) });
     const tower = projectBattleStats(input, { damage: 2 }, { attributes: { dex: 10 }, crit: 0, double: 2 });
-    expect(tower.stats.damageMult).toBeCloseTo(1.8221 * 1.1);
+    expect(tower.stats.damageMult).toBeCloseTo(1.37 * 1.1);
     expect(tower.stats).toMatchObject({ dex: 12, critChance: 0, doubleChance: 2 });
     expect(input.character.stats.dex).toBe(3);
-    expect(computeLoadoutStats(input).stats).toMatchObject({ dex: 3, maxHp: 143, damageMult: 1.03 });
+    expect(computeLoadoutStats(input).stats).toMatchObject({ dex: 3, maxHp: 289, damageMult: 1.03 });
     expect(adjustedHp(110, 143, 151)).toBe(118);
     expect(adjustedHp(148, 151, 143)).toBe(143);
     expect(adjustedHp(110, 151, 143)).toBe(110);
@@ -189,7 +190,48 @@ describe('同一角色與精煉裝備的開局基準', () => {
     expect(legacy).toMatchObject({ damageMult: 4.03, critMult: 1.6 });
     expect(easy).toMatchObject({ damageMult: 5.03, critMult: 1.5 });
     for (const stats of [legacy, easy]) {
-      expect(stats).toMatchObject({ flee: 0.5, damageReduction: 0.6, critChance: 1.536, doubleChance: 2.004 });
+      expect(stats).toMatchObject({ flee: 0.5, damageReduction: 0.6, critChance: 1.536, doubleChance: 2 });
     }
   });
+});
+
+it('新基底精煉失敗保留原物，舊寶石不影響戰鬥，武器分支各自生效', () => {
+  const { character, stash } = makeCharacter();
+  const weapon = { ...stash.inventory[0]!, refine: 9,
+    baseProgress: { tier: 3, branch: 'speed', fp: 0 } } as const;
+  const stock = { ...stash, inventory: [weapon], kafra: 999999 };
+  const failed = performLocalRefine(character, stock, weapon.uid, [], () => 0.9999);
+  expect(failed).toMatchObject({ attempted: true, success: false, destroyed: false, newRefine: 9 });
+  expect(failed.stash.inventory[0]).toMatchObject(weapon);
+  const input = { character, stash: stock, runLevel: 1, passives: {}, runItems: {} };
+  const speed = computeBattleStats(input).stats;
+  expect(speed.flatAspd).toBe(2);
+  const gem = { ...weapon, jewels: ['g.str.4', 'r.bash.3', 'y.bash.haste.4'] };
+  expect(computeBattleStats({ ...input, stash: { ...stock, inventory: [gem] } }).stats).toEqual(speed);
+  const power = { ...weapon, baseProgress: { ...weapon.baseProgress, branch: 'power' as const } };
+  const stats = computeBattleStats({ ...input, stash: { ...stock, inventory: [power] } }).stats;
+  expect(stats.flatAspd).toBeUndefined();
+  expect(stats.damageMult).toBeCloseTo(speed.damageMult * 1.04);
+  expect(stats.haste).toBe(speed.haste);
+});
+
+it('死靈卡只加固定攻速，卸下時失效，兩件尋寶、三件金幣與幸運獨立計入', () => {
+  const { character, stash } = makeCharacter();
+  const input = { character, stash, runLevel: 1, passives: {}, runItems: {} };
+  const baseProgress = { tier: 2, fp: 10, branch: 'defense' } as const;
+  const parts = [2207, 2502, 2402].map(itemId => ({ uid: String(itemId), itemId, cards: [null], baseProgress }));
+  const fixed = { ...character, equipped: { weapon: 'wep-1', head_top: '2207', garment: '2502', shoes: '2402' } };
+  const plain = { ...stash.inventory[0]!, cards: [null] };
+  const sets = computeBattleStats({ ...input, character: fixed, stash: { ...stash, inventory: [...parts, plain] } }).stats;
+  const two = computeBattleStats({ ...input, character: fixed, stash: { ...stash,
+    inventory: [...parts.slice(0, 2), { ...parts[2]!, baseProgress: undefined }, plain] } }).stats;
+  const noSet = computeBattleStats({ ...input, character: fixed, stash: { ...stash,
+    inventory: [...parts.map(part => ({ ...part, baseProgress: undefined })), { ...plain, cards: [4142] }] } }).stats;
+  expect(noSet.flatAspd).toBe(2);
+  expect(two.flatAspd).toBeUndefined();
+  expect(two.haste).toBe(noSet.haste);
+  expect(two.luckDiscoveryBonus - noSet.luckDiscoveryBonus).toBeCloseTo(0.05);
+  expect(two.zenyMult).toBe(noSet.zenyMult);
+  expect(sets.zenyMult - two.zenyMult).toBeCloseTo(0.1);
+  expect(sets.luckDiscoveryBonus).toBe(two.luckDiscoveryBonus);
 });

@@ -9,7 +9,7 @@ const chestEffect = numericEffect.unwrap().extend({
 const chestItem = z.strictObject({
   id: z.string().min(1),
   name: z.string().min(1),
-  slot: z.enum({ ...ExpandedRunItemSlot, Deity: 'deity' }),
+  slot: z.enum(ExpandedRunItemSlot),
   icon: z.number().int().positive(),
   effects: z.array(chestEffect).min(1).readonly(),
 }).readonly();

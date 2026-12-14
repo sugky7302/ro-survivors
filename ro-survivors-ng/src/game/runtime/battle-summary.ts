@@ -24,6 +24,7 @@ export interface BattleSummary {
   readonly zenyEarned: number;
   readonly kafraEarned: number;
   readonly mvpsDefeated: readonly string[];
+  readonly fieldRewards?: import('../loot/field-rewards').FieldRewards;
   readonly lootGear: readonly GearInstance[];
   readonly lootCards: readonly number[];
   readonly lootEggs: readonly number[];

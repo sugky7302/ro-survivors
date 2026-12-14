@@ -1,20 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { ACTIVE_SKILL_SPECS } from '../skill-specs.catalog';
 import { resolveSkillZoneCenter } from './skill-area';
-import { computeSkillDeityMod, skillDeityRankForLevel } from './skill-deity';
 import { getSkillCountCardsRemaining, rollSkillUpgrade } from './skill-upgrade-roll';
 import { getEffectVal, mergeSkillHitFlags, skillBaseCastTime } from './skill-values';
 
 describe('戰場技能純計算', () => {
-  it('保留職業神祇、普攻和預設原型的階級增幅', () => {
-    expect([19, 20, 29, 30].map(skillDeityRankForLevel)).toEqual([0, 1, 1, 2]);
-    expect(computeSkillDeityMod('bash', 4)?.mod).toMatchObject({ dmg: 0.8, targets: 2 });
-    expect(computeSkillDeityMod('coldbolt', 1)?.hit).toEqual({ deepFreezeChance: 0.2 });
-    expect(computeSkillDeityMod('concentration', 2)?.mod).toMatchObject({ cd: 0, duration: 0 });
-    expect(computeSkillDeityMod('atk_sword', 1)?.mod).toEqual({ dmg: 0.05, cd: 0.05 });
-    expect(computeSkillDeityMod('grand_cross', 1)?.mod).toMatchObject({ dmg: 0.15, area: 0.18 });
-    expect(computeSkillDeityMod('missing-skill', 1)).toBeNull();
-  });
 
   it('依施放原點排列火牆與地面技能', () => {
     const origin = { x: 0, y: 0 };

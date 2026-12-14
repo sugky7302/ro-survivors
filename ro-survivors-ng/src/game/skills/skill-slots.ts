@@ -46,6 +46,7 @@ export function toPublicSkillSlot(slot: RuntimeSkillSlot, gearLevel?: SkillLevel
     ...(gearLevel && { gearLevel }),
     cooldownMs: Math.max(0, Math.round(slot.cooldownMs)),
     maxCooldownMs: Math.max(1, Math.round(slot.maxCooldownMs)),
+    retrying: slot.retrying ?? (slot.isBasic && slot.casts === 0),
     ...(slot.castingMs > 0 ? {
       castingMs: slot.castingMs,
       castingTotalMs: slot.castingTotalMs,

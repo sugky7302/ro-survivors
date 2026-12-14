@@ -1,4 +1,13 @@
 {
+  "rune": {
+    "shadow": "Apocalipse sombrio · Desastre de obsidiana e Meteoros, trevas e quebra de armadura",
+    "chain": "Corrente infinita · Lâminas Fantasmas. Ataque básico de Gatuno Nv. 5/10. Acertos de Ataque Duplo têm 15%/30% de ativar Lâminas Destruidoras. Crítico garantido no Nv. 10.",
+    "venom": "Veneno fervente · Senhor da peste, dano contínuo crítico",
+    "refund": "Devolver",
+    "buy": "Alocar",
+    "lock": "Falta runa",
+    "simulated": "A simulação presume que as runas correspondentes estão equipadas."
+  },
   "acolyte0Angelus": {
     "name": "Angelus",
     "description": {

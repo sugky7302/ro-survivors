@@ -28,7 +28,7 @@ const SCENARIOS: readonly ParityScenario[] = [
     gear: [],
   },
   {
-    label: '一轉劍士・高 STR (>50 軟上限 P0) ＋ 精煉雙手劍與鎧甲',
+    label: '一轉劍士・高 STR ＋ 精煉雙手劍與鎧甲',
     job: 'swordsman',
     stats: { str: 80, agi: 35, vit: 45, int: 10, dex: 25, luk: 20 },
     gear: [
@@ -43,7 +43,7 @@ const SCENARIOS: readonly ParityScenario[] = [
     ],
   },
   {
-    label: '一轉弓手・高 DEX (>50 軟上限 P0) ＋ 精煉弓',
+    label: '一轉弓手・高 DEX ＋ 精煉弓',
     job: 'archer',
     stats: { str: 20, agi: 70, vit: 20, int: 10, dex: 90, luk: 40 },
     gear: [
@@ -54,7 +54,7 @@ const SCENARIOS: readonly ParityScenario[] = [
     ],
   },
   {
-    label: '一轉法師・高 INT (>50 軟上限 P0) ＋ 精煉法杖與盾牌',
+    label: '一轉法師・高 INT ＋ 精煉法杖與盾牌',
     job: 'mage',
     stats: { str: 5, agi: 20, vit: 25, int: 95, dex: 65, luk: 15 },
     gear: [
@@ -165,8 +165,8 @@ describe('D8 wiki 素質計算機與戰鬥核心 computeBattleStats 一致性比
       expect(wiki.doubleCastPct).toBeCloseTo(battle.stats.doubleChance * 100, 2);
       expect(wiki.haste).toBeCloseTo(battle.stats.haste * 100, 1);
       expect(wiki.drPct).toBeCloseTo(defToDamageReduction(battle.stats.def) * 100, 1);
-      expect(wiki.singleCastSec).toBeCloseTo(castTimeSeconds(2, 'single', battle.stats.dex, battle.stats.castHaste), 2);
-      expect(wiki.areaCastSec).toBeCloseTo(castTimeSeconds(5, 'area', battle.stats.dex, battle.stats.castHaste), 2);
+      expect(wiki.singleCastSec).toBeCloseTo(castTimeSeconds(2, 'single', battle.stats.dex + battle.stats.int / 2, battle.stats.castHaste), 2);
+      expect(wiki.areaCastSec).toBeCloseTo(castTimeSeconds(5, 'area', battle.stats.dex + battle.stats.int / 2, battle.stats.castHaste), 2);
     });
   }
 });

@@ -71,6 +71,20 @@ describe('PlazaHudComponent', () => {
     expect(shortcut).not.toHaveBeenCalled();
   });
 
+  it('點擊或觸控鐵匠提示只送出一次互動', async () => {
+    const { hud, el } = await createHud('smith', 'npc.interact.smith');
+    const interact = vi.fn();
+    hud.interact.subscribe(interact);
+    const prompt = el.querySelector<HTMLButtonElement>('#lobby-prompt')!;
+    for (const pointerType of ['touch', 'mouse']) {
+      interact.mockClear();
+      prompt.dispatchEvent(new PointerEvent('pointerdown', { pointerType, bubbles: true }));
+      prompt.dispatchEvent(new PointerEvent('pointerup', { pointerType, bubbles: true }));
+      prompt.click();
+      expect(interact).toHaveBeenCalledExactlyOnceWith('smith');
+    }
+  });
+
   it('靠近 NPC 時顯示單顆深藍膠囊互動鈕（含 <kbd>空格</kbd>）且點擊會觸發 interact', async () => {
     const { hud, el } = await createHud('captain', 'npc.interact.captain');
     const onInteract = vi.fn();

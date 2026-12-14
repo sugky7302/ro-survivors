@@ -48,8 +48,8 @@ function traceBattle(consume: (events: readonly BattleEvent[]) => void): readonl
   const weapons = snapshot.weapons.map((weapon) => weapon.id === 'firebolt' ? {
     ...weapon,
     history: [
-      { aspect: 'cd' as const, rarity: 0, amount: 0.02 },
-      { aspect: 'cd' as const, rarity: 0, amount: 0.02 },
+      { aspect: 'effect' as const, rarity: 0, amount: 1 },
+      { aspect: 'effect' as const, rarity: 0, amount: 1 },
     ],
   } : weapon);
   sim.fromSnapshot({ ...snapshot, weapons }, config);
@@ -90,7 +90,7 @@ describe('累計命中音調', () => {
     expect(rates?.has(anotherCast.sound)).toBe(false);
   });
 
-  it('固定種子的逐步事件 SHA-256 與改動前一致，音調只傳入現有的火箭術命中音', () => {
+  it('固定種子的逐步事件 SHA-256 不受音調開關影響，音調只傳入現有的火箭術命中音', () => {
     const pitch = new CumulativeHitPitch();
     const rates: number[] = [];
     const trace = traceBattle((events) => {
@@ -101,7 +101,7 @@ describe('累計命中音調', () => {
         rates.push(rate);
       }
     });
-    const baseline = '0fec3634db6ba32097b8fe0acb5ad04aeba2411c5634d8e289975161f2b2e7ea';
+    const baseline = '7b1ecb6b3d26d7c7acf5b0de588c223b1647be57f426d21f096e6e2143a0d6cc';
     expect(createHash('sha256').update(JSON.stringify(trace)).digest('hex')).toBe(baseline);
     expect(createHash('sha256').update(JSON.stringify(traceBattle((events) => pitch.collect(events, false))))
       .digest('hex')).toBe(baseline);

@@ -5,7 +5,7 @@ const label = z.string().regex(/^[a-z][a-zA-Z0-9]*(?:\.[a-zA-Z0-9]+)+$/);
 const id = z.string().min(1);
 export const numericEffect = z.strictObject({
   kind: z.enum([
-    'regen', 'haste', 'maxHp', 'armor', 'area', 'pickup', 'zeny',
+    'luck', 'greed', 'exalted', 'exploration', 'regen', 'haste', 'maxHp', 'armor', 'area', 'pickup', 'zeny',
     'discovery', 'moveSpeed', 'castSpeed', 'meleeReach', 'damage', 'crit', 'critDamage',
     'dotDamage', 'flee', 'damageTaken', 'regenRatio', 'lifesteal', 'doubleCast', 'exp',
     'str', 'agi', 'vit', 'int', 'dex', 'luk', 'pierce',

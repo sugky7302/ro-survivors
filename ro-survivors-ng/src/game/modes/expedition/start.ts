@@ -1,3 +1,4 @@
+import { snapshotSkillsValid } from '../../runtime/snapshot-skills';
 import { createBattleSimulator } from '../../runtime/battle-simulator';
 import type { BattleInitConfig } from '../../runtime/battle-init';
 import { bossSnapshotCompatibility, type RunSnapshotInspection, type RunSnapshotV1 } from '../../saves/run-session';
@@ -15,6 +16,7 @@ export function resolveExpeditionStart(input: {
   readonly replayRequested: boolean;
   readonly replay?: LocalTowerReplay;
   readonly wantsResume: boolean;
+  readonly character?: BattleInitConfig['character'];
   readonly read: RunSnapshotInspection;
   readonly floor?: number;
 }): ExpeditionStart {
@@ -39,6 +41,7 @@ export function resolveExpeditionStart(input: {
     if (!wantsResume || snapshot.stage !== stageId) return { ok: false, reason: null };
     const version = bossSnapshotCompatibility(snapshot);
     if (version !== 'current') return { ok: false, reason: version === 'expired' ? 'boss-expired' : 'boss-newer' };
+    if (input.character && !snapshotSkillsValid(snapshot, input.character)) return { ok: false, reason: 'unreadable' };
   }
   return { ok: true, snapshot: snapshot ?? undefined, requestedFloor: floor || snapshot?.cheat?.towerFloor };
 }

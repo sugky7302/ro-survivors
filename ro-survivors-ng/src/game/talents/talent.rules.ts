@@ -1,3 +1,6 @@
+import type { CharacterV1 } from '../characters/character.types';
+import type { GearInstance } from '../inventory/account-stash';
+import { equippedRuneKeys, RUNE_TALENTS, runePrerequisite } from './rune-talents';
 import { type AdvancedProfile, secondarySpecialization } from '../characters/advancement';
 import { matchesTalentRoute } from '../skills/advanced-skills.catalog';
 import { JobId } from '../jobs/job.constants';
@@ -89,7 +92,7 @@ export function getTotalSpentPoints(
   let total = 0;
   for (const [id, pts] of Object.entries(allocations)) {
     if (pts <= 0) continue;
-    if (!jobFilter || TALENT_CATALOG[id]?.job === jobFilter) {
+    if (!jobFilter || talentOwner(id) === jobFilter) {
       total += pts;
     }
   }
@@ -98,18 +101,23 @@ export function getTotalSpentPoints(
 
 /**
  * 計算指定職業頁籤可用的總天賦點數預算（對應 bundle t5）。
- * 當前職業的預算等於 jobLevel；前置職業（如二轉回頭點一轉樹）享有該階級滿額上限（50）。
+ * 現職每級一點。前職讀取轉職時保存的等級，無紀錄的舊檔沿用原階級上限。
  */
 export function getTalentPointsBudget(
   currentJobId: JobId,
   jobLevel: number,
   targetJobId: JobId = currentJobId,
+  profile?: AdvancedProfile,
 ): number {
   if (targetJobId === currentJobId) {
     return Math.max(0, Math.trunc(jobLevel));
   }
   if (!getJobLineage(currentJobId).includes(targetJobId)) {
     return 0;
+  }
+  const prior = profile?.standalonePromotion;
+  if (prior?.baseJob === targetJobId && Number.isSafeInteger(prior.baseJobLevel)) {
+    return Math.max(0, prior.baseJobLevel);
   }
   const rank = TALENT_JOB_META[targetJobId]?.rank ?? 1;
   return TALENT_RANK_POINT_CAPS[rank] ?? 0;
@@ -121,8 +129,9 @@ export function getRemainingTalentPoints(
   jobLevel: number,
   allocations: TalentAllocationMap,
   targetJobId: JobId = currentJobId,
+  profile?: AdvancedProfile,
 ): number {
-  const budget = getTalentPointsBudget(currentJobId, jobLevel, targetJobId);
+  const budget = getTalentPointsBudget(currentJobId, jobLevel, targetJobId, profile);
   const spent = getTotalSpentPoints(allocations, targetJobId);
   return Math.max(0, budget - spent);
 }
@@ -136,8 +145,8 @@ export function hasInvalidJobOrOverBudget(
   const lineage = getJobLineage(currentJobId);
   for (const [id, pts] of Object.entries(allocations)) {
     if (pts <= 0) continue;
-    const node = TALENT_CATALOG[id];
-    if (!node || !lineage.includes(node.job)) return true;
+    const owner = talentOwner(id);
+    if (!owner || !lineage.includes(owner)) return true;
   }
   return lineage.some(
     (jobId) => getTotalSpentPoints(allocations, jobId) > getTalentPointsBudget(currentJobId, jobLevel, jobId),
@@ -265,7 +274,7 @@ export function canAllocateTalent(
     meetsSpecConstraint(node, lockedSpec, profile) &&
     hasNoPathConflict(node, allocations) &&
     (allocations[node.id] ?? 0) < node.maxRank &&
-    getRemainingTalentPoints(currentJobId, jobLevel, allocations, node.job) > 0 &&
+    getRemainingTalentPoints(currentJobId, jobLevel, allocations, node.job, profile) > 0 &&
     meetsRowRequirement(node, allocations) &&
     meetsPrerequisites(node, allocations)
   );
@@ -280,6 +289,7 @@ export function canDeallocateTalent(
   allocations: TalentAllocationMap,
 ): boolean {
   const current = allocations[node.id] ?? 0;
+  if (current === 1 && RUNE_TALENTS.some(talent => talent.requires === node.id && allocations[talent.id])) return false;
   if (current <= 0) return false;
   const next: Record<string, number> = { ...allocations, [node.id]: current - 1 };
   return allJobTalents(node.job)
@@ -291,7 +301,7 @@ export function canDeallocateTalent(
     );
 }
 
-/** 純函式執行加 1 點，若為二轉首次配點同時回傳鎖定的專精分支索引。 */
+/** 一般節點加一點並依二轉分支鎖定專精。稀有節點須提供符文資格並一次支付全額。 */
 export function allocateTalent(
   talentId: string,
   currentJobId: JobId,
@@ -299,7 +309,13 @@ export function allocateTalent(
   allocations: TalentAllocationMap,
   lockedSpec?: number,
   profile?: AdvancedProfile,
+  keys: ReadonlySet<string> = new Set(),
 ): { readonly changed: boolean; readonly talents: Record<string, number>; readonly spec: number | undefined } {
+  const rare = RUNE_TALENTS.find(entry => entry.id === talentId);
+  if (rare) {
+    const changed = canBuyRuneTalent(talentId, currentJobId, jobLevel, allocations, keys, profile);
+    return { changed, talents: changed ? { ...allocations, [talentId]: rare.cost } : { ...allocations }, spec: lockedSpec };
+  }
   const node = TALENT_CATALOG[talentId];
   if (!node || !canAllocateTalent(node, currentJobId, jobLevel, allocations, lockedSpec, profile)) {
     return { changed: false, talents: { ...allocations }, spec: lockedSpec };
@@ -313,11 +329,16 @@ export function allocateTalent(
   return { changed: true, talents: next, spec: nextSpec };
 }
 
-/** 純函式執行退 1 點（點數降為 0 時移除該鍵）。 */
+/** 一般節點退一點，符文節點全額退還。歸零時移除該鍵。 */
 export function deallocateTalent(
   talentId: string,
   allocations: TalentAllocationMap,
 ): { readonly changed: boolean; readonly talents: Record<string, number> } {
+  if (RUNE_TALENTS.some(entry => entry.id === talentId) && allocations[talentId]) {
+    const talents = { ...allocations };
+    delete talents[talentId];
+    return { changed: true, talents };
+  }
   const node = TALENT_CATALOG[talentId];
   if (!node || !canDeallocateTalent(node, allocations)) {
     return { changed: false, talents: { ...allocations } };
@@ -373,6 +394,11 @@ export function sanitizeTalentAllocations(
 export function isAllocationTreeValid(allocations: TalentAllocationMap): boolean {
   for (const [id, pts] of Object.entries(allocations)) {
     if (pts <= 0) continue;
+    const rare = RUNE_TALENTS.find(entry => entry.id === id);
+    if (rare) {
+      if (rare.cost !== pts || !runePrerequisite(rare, allocations)) return false;
+      continue;
+    }
     const node = TALENT_CATALOG[id];
     if (
       !node ||
@@ -394,7 +420,7 @@ export function resetJobTalents(
 ): Record<string, number> {
   const next: Record<string, number> = {};
   for (const [id, pts] of Object.entries(allocations)) {
-    if (pts > 0 && TALENT_CATALOG[id]?.job !== jobId) {
+    if (pts > 0 && talentOwner(id) !== jobId) {
       next[id] = pts;
     }
   }
@@ -434,4 +460,44 @@ export function resetSpecialization(
     talents: resetJobTalents(allocations, promotionJobId),
     spec: undefined,
   };
+}
+
+/** 按節點目錄識別職業，避免靠識別碼前綴推測所屬池。 */
+function talentOwner(id: string): JobId | undefined {
+  return TALENT_CATALOG[id]?.job ?? RUNE_TALENTS.find(node => node.id === id)?.job;
+}
+
+/** 驗證符文、職業與前置。只有整個節點都付得起時才允許分配。 */
+export function canBuyRuneTalent(
+  id: string, job: JobId, level: number, allocations: TalentAllocationMap, keys: ReadonlySet<string>,
+  profile?: AdvancedProfile,
+): boolean {
+  const node = RUNE_TALENTS.find(entry => entry.id === id);
+  return !!node && !allocations[id] && keys.has(node.rune) && runePrerequisite(node, allocations) &&
+    getRemainingTalentPoints(job, level, allocations, node.job, profile) >= node.cost;
+}
+
+/** 依最終穿戴結果一次重驗所有稀有節點。退點只刪除投入，重載不會累加預算。 */
+export function reconcileRuneTalents(
+  job: JobId, level: number, allocations: TalentAllocationMap, keys: ReadonlySet<string>, profile?: AdvancedProfile,
+): TalentAllocationMap {
+  let next = allocations;
+  for (const node of RUNE_TALENTS) {
+    if (!Object.hasOwn(allocations, node.id)) continue;
+    const without = { ...next };
+    delete without[node.id];
+    if (allocations[node.id] !== node.cost || !canBuyRuneTalent(node.id, job, level, without, keys, profile)) {
+      next = without;
+    }
+  }
+  return next;
+}
+
+/** 對完成換裝的角色重驗一次。未投入稀有節點時不掃描倉庫，不改動舊角色格式。 */
+export function refreshRuneTalents<T extends CharacterV1>(character: T, inventory: readonly GearInstance[]): T {
+  if (!character.talents || !RUNE_TALENTS.some(node => Object.hasOwn(character.talents!, node.id))) return character;
+  const job = character.promotion ?? (character.job === 'novice' ? JobId.Swordsman : character.job);
+  const talents = reconcileRuneTalents(job, character.jobLevel ?? 1, character.talents,
+    equippedRuneKeys(character, inventory), character);
+  return talents === character.talents ? character : { ...character, talents };
 }

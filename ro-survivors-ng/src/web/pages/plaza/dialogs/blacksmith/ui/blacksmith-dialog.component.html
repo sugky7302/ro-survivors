@@ -1,0 +1,598 @@
+<ro-window
+  class="work-window"
+  [padded]="false"
+  [windowTitle]="'npc.names.smith' | translate"
+  [closable]="true"
+  [closeLabel]="'global.close' | translate"
+  (closed)="closed.emit()"
+>
+  <span roWindowHeaderExtra class="work-wallet">{{ 'npc.workshop.kafra' | translate: { count: stash().kafra } }}</span>
+
+  <div class="work-layout">
+    <aside class="work-sidebar">
+      @if (activeTab() === 'runes') {
+        <h2 class="work-heading">{{ 'equipment.rune.chooseRune' | translate }}</h2>
+        <div class="work-gear-list rune-list" role="group" [attr.aria-label]="'equipment.rune.chooseRune' | translate">
+          @for (id of runeIds; track id) {
+            @let rune = runeRecipes[id];
+            <button #runeCard type="button" class="work-gear rune-card" [attr.data-rune]="id"
+              [attr.aria-pressed]="selectedRune() === id" [tabindex]="focusedRune() === id ? 0 : -1"
+              (click)="selectRune(id)" (keydown)="onRuneKeydown($event, id)">
+              <span class="work-icon"><img src="assets/icons/rk_runemastery.png" alt="" /></span>
+              <span class="rune-card-copy">
+                <strong>{{ rune.nameKey | translate }}</strong>
+                <small>{{ rune.effectKey | translate }}</small>
+                <small>{{ (stash().runeCatalog?.includes(id) ? 'equipment.rune.discovered' : 'equipment.rune.undiscovered') | translate }}</small>
+                <small>{{ 'equipment.rune.craftFor' | translate: { fragments: rune.fragments, kafra: runeCost(rune.zeny) } }}</small>
+              </span>
+            </button>
+          }
+        </div>
+      } @else {
+        <h2 class="work-heading">{{ 'npc.shop.equipment' | translate }}</h2>
+        <div class="inv-filters">
+          @for (tab of filterTabs(); track tab.id) {
+            <button type="button" class="inv-chip" [class.active]="filter() === tab.id"
+              [attr.aria-pressed]="filter() === tab.id" [disabled]="tab.disabled" (click)="selectFilter(tab.id)">
+              {{ tab.nameKey | translate }} <small>{{ tab.count }}</small>
+            </button>
+          }
+        </div>
+        <div class="cand-list work-gear-list">
+          @for (gear of candidateItems(); track gear.uid) {
+            <button type="button" class="cand work-gear quality-name"
+              [class.sel]="selectedGear()?.uid === gear.uid" [attr.aria-pressed]="selectedGear()?.uid === gear.uid"
+              [attr.data-uid]="gear.uid" [attr.data-quality]="gear.quality ?? 0"
+              [roQualityTooltip]="gearTooltip(gear)" (click)="selectGear(gear.uid)">
+              <ro-gear-icon [itemId]="gear.itemId" [quality]="gear.quality" />
+              <span class="work-card-copy">
+                <b class="work-card-name">{{ displayName(gear) }}</b>
+                @if (activeTab() === 'upgrade') {
+                  @let quality = gear.quality ?? ForgeQuality.Common;
+                  <small class="work-card-meta upgrade-candidate-meta" data-upgrade-candidate>
+                    {{ 'npc.blacksmith.upgrade.qualityStep' | translate: {
+                      before: qualityName(quality), after: qualityName(quality + 1)
+                    } }}
+                    <span> · +{{ gear.refine ?? 0 }}</span>
+                  </small>
+                } @else {
+                  <small class="work-card-meta">{{ statusKey(gear) | translate }}</small>
+                }
+                <span class="gs work-card-score">GS {{ gearScore(gear) }}</span>
+              </span>
+            </button>
+          } @empty {
+            <p class="work-muted">{{ (sectionKey() + '.empty') | translate }}</p>
+          }
+        </div>
+      }
+    </aside>
+
+    <section class="smith-detail work-main">
+      @let gear = selectedGear();
+      @let info = preview();
+      <div class="work-item" [class.quality-card]="gear && activeTab() !== 'runes'"
+        [attr.data-quality]="activeTab() === 'runes' ? null : gear?.quality">
+        @if (activeTab() === 'runes') {
+          <span class="work-icon"><img src="assets/icons/rk_runemastery.png" alt="" /></span>
+          <div>
+            <h2>{{ 'equipment.rune.craft' | translate }}</h2>
+            <div class="work-muted">{{ 'equipment.rune.fragmentsHeld' | translate: { count: stash().runeFragments ?? 0 } }}</div>
+          </div>
+        } @else if (gear) {
+          <ro-gear-icon [itemId]="gear.itemId" [quality]="gear.quality" size="large" />
+          <div>
+            <h2 class="quality-name" [attr.data-quality]="gear.quality ?? 0">{{ displayName(gear) }}</h2>
+            <div class="work-muted gear-meta">{{ gearMeta(gear) }}</div>
+          </div>
+          <ro-detail-footer [details]="{ rows: [], badge: ('equipment.tooltip.gsBadge' | translate: { score: gearScore(gear) }) }" />
+        }
+      </div>
+      <ro-tabs class="smith-tabs" appearance="underline" [tabs]="workTabs()" [activeId]="service().id"
+        [ariaLabel]="'npc.names.smith' | translate" (activeIdChange)="selectTab($event)" />
+      @if (service().operations.length > 1) {
+        <div class="smith-actions">
+          @for (action of service().operations; track action) {
+            <button type="button" class="smith-action" [attr.data-operation]="action"
+              [attr.aria-pressed]="activeTab() === action" [class.active]="activeTab() === action"
+              (click)="selectTab(action)">{{ operationLabels[action] | translate }}</button>
+          }
+        </div>
+      }
+
+      <div class="smith-panel" role="tabpanel" [attr.aria-label]="activeLabel()" [attr.data-work-tab]="activeTab()">
+        @if (activeTab() === 'runes') {
+          @let id = selectedRune();
+          @let recipe = runeRecipes[id];
+          <section class="work-box rune-preview">
+            <h3 class="work-heading">{{ recipe.nameKey | translate }}</h3>
+            <p>{{ recipe.effectKey | translate }}</p>
+            <p class="work-muted">{{ (stash().runeCatalog?.includes(id) ? 'equipment.rune.discovered' : 'equipment.rune.undiscovered') | translate }}</p>
+            <p>
+              {{ 'equipment.sockets.fragments' | translate }}
+              <b [class.ro-shortage]="(stash().runeFragments ?? 0) < recipe.fragments">{{ recipe.fragments }}</b>
+              <span aria-hidden="true"> · </span>
+              <b [class.ro-shortage]="stash().kafra < runeCost(recipe.zeny)">
+                {{ 'npc.workshop.kafra' | translate: { count: runeCost(recipe.zeny) } }}
+              </b>
+            </p>
+          </section>
+        } @else if (activeTab() === 'upgrade' && upgrade(); as draft) {
+          <ro-blacksmith-upgrade-panel class="work-box" data-upgrade-panel
+            [draft]="draft" [forgeDust]="stash().forgeDust ?? 0" [kafra]="stash().kafra"
+            [job]="character().job" [(choices)]="upgradeChoices" />
+        } @else if (activeTab() === 'dismantle' && gear) {
+          <section class="work-box upgrade-panel">
+            <h3 class="work-heading">{{ 'npc.blacksmith.upgrade.dismantle' | translate }}</h3>
+            <p>{{ 'npc.blacksmith.upgrade.dismantleReward' | translate: { count: dismantleDust(gear) } }}</p>
+            @if (!canDismantle()) {
+              <p class="ro-shortage">{{ 'npc.blacksmith.upgrade.dismantleBlocked' | translate }}</p>
+            }
+          </section>
+        } @else if (activeTab() === 'forge' && gear && gear.baseProgress) {
+          @if (gear.mvpOrigin === 'exalted') {
+            <details class="work-box" data-extraction>
+              <summary>{{ 'npc.mvp.extract' | translate }}</summary>
+              <p>{{ 'npc.mvp.loss' | translate }}</p>
+              @for (mark of sources(); track mark.id) {
+                <div data-extract-preview>{{ tieredForgeAffixText(mark.affix) }}</div>
+              }
+              @if (sources().length) {
+                <button type="button" roButton data-extract [disabled]="saving()" (click)="extract(gear)">
+                  {{ 'npc.mvp.take' | translate: { count: sources().length } }}
+                </button>
+              } @else {
+                <p>{{ 'npc.mvp.blocked' | translate }}</p>
+              }
+            </details>
+          } @else if (gear.baseProgress.tier === 3) {
+            <details class="work-box" data-graft>
+              <summary>{{ 'npc.mvp.graft' | translate }}</summary>
+              <label>{{ 'npc.mvp.mark' | translate }}
+                <select #marks (change)="imprintId.set(marks.value)">
+                  <option value="" [selected]="!chosenImprint()">—</option>
+                  @for (mark of stash().imprints; track mark.id) {
+                    <option [value]="mark.id" [selected]="chosenImprint() === mark">
+                      {{ tieredForgeAffixText(mark.affix) }} · {{ mark.id }}
+                    </option>
+                  }
+                </select>
+              </label>
+              @if (chosenImprint(); as mark) {
+                @for (row of grafts(); track row.index) {
+                  <div class="forge-workshop-row">
+                    <div>{{ tieredForgeAffixText(row.before) }} → {{ tieredForgeAffixText(row.after) }}
+                      <p>{{ 'npc.mvp.cost' | translate: { fp: row.fp } }}</p>
+                    </div>
+                    <button type="button" roButton data-graft-confirm [disabled]="saving()"
+                      (click)="graft(gear, mark, row.index)">{{ 'npc.mvp.replace' | translate }}</button>
+                  </div>
+                } @empty {
+                  <p>{{ 'npc.mvp.blocked' | translate }}</p>
+                }
+              }
+            </details>
+          }
+          <section class="work-box" data-fp-workshop>
+            <h3 class="work-heading">{{ 'npc.fp.cost' | translate: { count: gear.baseProgress.fp } }}</h3>
+            @for (offer of fpOptions(); track offer.action + offer.shard + offer.index) {
+              <div class="forge-workshop-row">
+                <div>
+                  <strong>{{ tieredForgeRange(offer.affix, offer.low, offer.high) }}</strong>
+                  <div class="work-muted">{{ 'npc.fp.stock' | translate: { count: offer.owned, tier: offer.affix.tier } }}</div>
+                </div>
+                <button type="button" roButton size="small" [attr.data-fp-action]="offer.action"
+                  [attr.data-shard]="offer.shard" [disabled]="saving() || !gear.baseProgress.fp || !offer.owned"
+                  (click)="applyFp(gear, offer)">{{ ('npc.fp.' + offer.action) | translate }}</button>
+              </div>
+            } @empty {
+              <p>{{ 'npc.fp.none' | translate }}</p>
+            }
+          </section>
+        } @else if (tieredForge(); as craft) {
+          <section class="work-box upgrade-panel" data-tiered-forge>
+            <h3 class="work-heading">{{ 'equipment.forge.workshop' | translate }}</h3>
+            @if (craft.pending; as pending) {
+              <fieldset class="forge-options forge-choices tiered-forge-choices" data-reroll-choices>
+                <legend>{{ 'equipment.forge.reroll' | translate }}</legend>
+                <p>{{ 'equipment.forge.rerollPaid' | translate }}</p>
+                <label>
+                  <input type="radio" name="tiered-reroll-choice" [checked]="selectedChoice() === -1"
+                    (change)="selectedChoice.set(-1)" />
+                  {{ 'equipment.forge.keepOriginal' | translate: { affix: tieredForgeAffixText(pending.before) } }}
+                </label>
+                <label>
+                  <input type="radio" name="tiered-reroll-choice" [checked]="selectedChoice() === 0"
+                    (change)="selectedChoice.set(0)" />
+                  {{ tieredForgeAffixText(pending.after) }}
+                </label>
+              </fieldset>
+            } @else {
+              <p [class.ro-shortage]="rerollsLeft(craft.state.used) === 0">
+                {{ 'equipment.forge.craftQuota' | translate:
+                  { rerolls: rerollsLeft(craft.state.used), locks: craft.state.locks.length } }}
+              </p>
+              <p>
+                {{ 'npc.workshop.needCount' | translate: { count: 1 } }} {{ tieredForgeOreName() }}
+                <span aria-hidden="true"> · </span>
+                {{ 'npc.workshop.kafra' | translate: { count: rerollCost(craft.quality) } }}
+              </p>
+              <div class="forge-workshop">
+                @for (slot of craft.slots; track slot.index) {
+                  @let locked = craft.state.locks.includes(slot.index);
+                  <div class="forge-workshop-row">
+                    <div>
+                      <strong>{{ tieredForgeAffixText(slot.affix) }}</strong>
+                      <div class="work-muted" [attr.data-reroll-range]="slot.index">
+                        {{ 'equipment.forge.currentRange' | translate:
+                          { range: tieredForgeRange(slot.affix, slot.min, slot.max) } }}
+                      </div>
+                    </div>
+                    <span class="forge-action">
+                      <button type="button" roButton size="small" [attr.data-lock-affix]="slot.index"
+                        [attr.aria-pressed]="locked"
+                        [disabled]="saving() || (!locked && (craft.state.locks.length >= 2 || stash().kafra < lockCost))"
+                        (click)="onForgeLock(slot.index)">
+                        {{ (locked ? 'npc.blacksmith.layout.unlock' : 'npc.blacksmith.layout.lock') | translate }}
+                      </button>
+                      <small [class.ro-shortage]="!locked && stash().kafra < lockCost">
+                        {{ 'npc.workshop.kafra' | translate: { count: locked ? 0 : lockCost } }}
+                      </small>
+                    </span>
+                    <button type="button" roButton size="small" [attr.data-reroll-affix]="slot.index"
+                      [attr.aria-pressed]="rerollIndex() === slot.index"
+                      [disabled]="saving() || locked || !canPayReroll(craft.quality, craft.state.used)"
+                      (click)="rerollIndex.set(slot.index)">
+                      {{ 'npc.blacksmith.layout.rerollSelect' | translate }}
+                    </button>
+                  </div>
+                }
+              </div>
+              @if (forgeShortage(craft.quality); as shortage) {
+                <p class="ro-shortage" role="status">{{ shortage | translate }}</p>
+              }
+            }
+          </section>
+        } @else if (gear && info) {
+          @switch (activeTab()) {
+            @case ('refine') {
+              @if (gear.baseProgress; as base) {
+                <div class="work-box">
+                  <strong>T{{ base.tier }} · FP {{ base.fp }}/{{ limits[base.tier].fp }} · +{{ gear.refine ?? 0 }}/{{ info.maxLevel }}</strong>
+                  @if (base.branch) { <span>{{ ('npc.baseTier.' + base.branch) | translate }}</span> }
+                  @if (base.tier !== 3) {
+                    @let target = base.tier === 1 ? 2 : 3;
+                    @let stones = stash().baseStones?.[target] ?? 0;
+                    <div>{{ 'npc.baseTier.stone' | translate: { tier: target, count: stones } }}</div>
+                    @for (branch of branches(gear); track branch) {
+                      <button type="button" roButton [attr.data-promote]="branch" [disabled]="saving() || !stones"
+                        (click)="promote(gear, branch)">{{ 'npc.baseTier.promote' | translate: { tier: target, branch: (('npc.baseTier.' + branch) | translate) } }}</button>
+                    }
+                  }
+                </div>
+              }
+              <div class="work-pair">
+                <div>
+                  <h3 class="work-heading">{{ 'npc.blacksmith.layout.refineTarget' | translate: { level: info.nextLevel } }}</h3>
+                  <div class="cost-row">
+                    <span class="work-muted">{{ 'npc.workshop.cost' | translate }}</span>
+                    <strong [class.ro-shortage]="stash().kafra < info.kafra">
+                      {{ 'npc.workshop.kafra' | translate: { count: info.kafra } }}
+                    </strong>
+                  </div>
+                </div>
+
+                <section class="work-box">
+                  <h3 class="work-heading">{{ 'npc.blacksmith.layout.refinePreview' | translate }}</h3>
+                  <div class="success-rate" [class.risky]="info.successRate < 100">
+                    <span>{{ 'npc.blacksmith.layout.successRate' | translate }}</span><b>{{ info.successRate }}%</b>
+                  </div>
+                  <div class="ref-gain">
+                    @for (row of gainRows(gear, info); track $index) {
+                      <strong>{{ row.k }}</strong>
+                      <span>{{ row.x }}</span>
+                      <span aria-hidden="true">→</span>
+                      <b>{{ row.y }}</b>
+                    } @empty {
+                      <span class="affix-preview work-muted">{{ baseStatsText(gear, info.currentLevel) }}</span>
+                    }
+                  </div>
+                </section>
+              </div>
+
+              <div class="work-muted refine-meta">
+                <span>{{ 'npc.blacksmith.layout.failures' | translate: { count: info.failures } }}</span>
+                @if (stash().forgeDust; as dust) {
+                  <span>{{ 'npc.blacksmith.layout.forgeDust' | translate: { count: dust } }}</span>
+                }
+              </div>
+              <details class="work-disclosure">
+                <summary>{{ 'npc.blacksmith.layout.rates' | translate }}</summary>
+                <div class="ref-ladder">
+                  @for (step of ladderSteps.slice(0, info.maxLevel); track step) {
+                    <span [class.done]="step <= info.currentLevel" [class.next]="step === info.nextLevel"
+                      [class.risk]="rateOf(step, info) < 100">+{{ step }}<b>{{ rateOf(step, info) }}%</b></span>
+                  }
+                </div>
+              </details>
+            }
+            @case ('sockets') {
+              <h3 class="work-heading">{{ 'npc.blacksmith.layout.socketTitle' | translate }}</h3>
+              <div class="socket-scroll" tabindex="0" role="region" [attr.aria-label]="'npc.blacksmith.layout.socketTitle' | translate">
+                <table data-forge-sockets>
+                  <thead>
+                    <tr>
+                      <th scope="col">{{ 'npc.blacksmith.layout.socketKind' | translate }}</th>
+                      <th scope="col">{{ 'npc.blacksmith.layout.socketCount' | translate }}</th>
+                      <th scope="col">{{ 'npc.blacksmith.layout.socketMaterial' | translate }}</th>
+                      <th scope="col">{{ 'npc.workshop.cost' | translate }}</th>
+                      <th scope="col">{{ 'npc.blacksmith.layout.socketAction' | translate }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (offer of socketOffers(); track offer.kind) {
+                      @let hasRoom = offer.opened < offer.limit;
+                      <tr>
+                        <th scope="row">{{ ('equipment.sockets.' + offer.kind) | translate }}</th>
+                        <td>{{ offer.opened }} / {{ offer.limit }}</td>
+                        <td>
+                          @if (hasRoom) {
+                            <strong>{{ socketMaterial(offer) }} ×{{ offer.count }}</strong>
+                            <small>
+                              <span [class.ro-shortage]="offer.owned < offer.count">
+                                {{ 'equipment.sockets.owned' | translate: { count: offer.owned } }}
+                              </span>
+                            </small>
+                          }
+                        </td>
+                        <td>
+                          @if (hasRoom) {
+                            <span [class.ro-shortage]="stash().kafra < offer.kafra">
+                              {{ 'npc.workshop.kafra' | translate: { count: offer.kafra } }}
+                            </span>
+                          }
+                        </td>
+                        <td>
+                          <div class="socket-action">
+                            @if (hasRoom) {
+                              @if (socketShortage(offer); as shortage) {
+                                <small><span class="ro-shortage">{{ shortage | translate }}</span></small>
+                              }
+                              <button type="button" roButton size="small"
+                                [attr.data-open-socket]="offer.kind" [disabled]="!offer.available || saving()"
+                                (click)="onOpenSocket(offer.kind)">{{ 'equipment.sockets.openTitle' | translate }}</button>
+                            } @else if (offer.limit > 0) {
+                              <span class="socket-full"><span aria-hidden="true">✓</span> {{ 'npc.blacksmith.layout.socketFull' | translate }}</span>
+                            } @else {
+                              <span class="work-muted">{{ 'npc.blacksmith.layout.socketLocked' | translate }}</span>
+                            }
+                          </div>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+              @for (target of [gear]; track target.uid) {
+                <ro-gear-socket-panel [gear]="target" [character]="character()" [stash]="stash()"
+                  [otherCharacters]="otherCharacters()" (stateChanged)="socketChanged.emit($event)"
+                  (closed)="closed.emit()" />
+              }
+            }
+            @case ('forge') {
+              @if (info.forge; as forge) {
+                @let rule = forgeRuleAt(forge.state, info.currentLevel);
+                <div class="work-pair forge-pair">
+                  <section>
+                    <h3 class="work-heading">{{ 'equipment.forge.workshop' | translate }}</h3>
+                    @if (forge.state.reroll; as reroll) {
+                      <fieldset class="forge-options" data-reroll-choices>
+                        <legend>{{ 'equipment.forge.reroll' | translate }}</legend>
+                        <p>{{ 'equipment.forge.rerollPaid' | translate }}</p>
+                        <div class="forge-choices forge-reroll-choices">
+                          <label class="card">
+                            <input type="radio" name="reroll-choice" [checked]="selectedChoice() === -1"
+                              (change)="selectedChoice.set(-1)" />
+                            {{ 'equipment.forge.keepOriginal' | translate:
+                              { affix: forgeAffixText(rule, forge.state.rolls[reroll.index]!) } }}
+                          </label>
+                          @for (choice of reroll.choices; track $index) {
+                            <label class="card">
+                              <input type="radio" name="reroll-choice" [checked]="selectedChoice() === $index"
+                                (change)="selectedChoice.set($index)" />
+                              {{ forgeAffixText(rule, choice) }}
+                            </label>
+                          }
+                        </div>
+                      </fieldset>
+                    } @else if (forge.state.pending; as pending) {
+                      <fieldset class="forge-options" data-forge-options>
+                        <legend>{{ 'equipment.forge.chooseTitle' | translate }}</legend>
+                        <p>{{ (pending.conversion ? 'equipment.forge.conversionChoice' : 'equipment.forge.chooseHint') | translate }}</p>
+                        <div class="forge-choices">
+                          @for (choice of pending.choices; track $index) {
+                            <label class="card">
+                              <input type="radio" name="forge-affix" [checked]="selectedChoice() === $index"
+                                (change)="selectedChoice.set($index)" />
+                              {{ forgeAffixText(rule, choice) }}
+                            </label>
+                          }
+                        </div>
+                      </fieldset>
+                    } @else {
+                      <div class="forge-workshop">
+                        @for (roll of forge.state.rolls; track $index) {
+                          @let locked = forge.state.locks?.includes($index) ?? false;
+                          <div class="forge-workshop-row">
+                            <strong>{{ forgeAffixText(rule, roll) }}</strong>
+                            <span class="forge-action">
+                              <button type="button" roButton size="small" [attr.data-lock-affix]="$index"
+                                [attr.aria-pressed]="locked"
+                                [disabled]="saving() || (!locked && ((forge.state.locks?.length ?? 0) >= 2 || stash().kafra < lockCost))"
+                                (click)="onForgeLock($index)">
+                                {{ (locked ? 'npc.blacksmith.layout.unlock' : 'npc.blacksmith.layout.lock') | translate }}
+                              </button>
+                              <small class="work-muted">
+                                <span [class.ro-shortage]="!locked && stash().kafra < lockCost">
+                                  {{ 'npc.workshop.kafra' | translate: { count: locked ? 0 : lockCost } }}
+                                </span>
+                              </small>
+                            </span>
+                            <span class="forge-action">
+                              <button type="button" roButton size="small" [attr.data-reroll-affix]="$index"
+                                [attr.aria-pressed]="rerollIndex() === $index"
+                                [disabled]="saving() || locked || !canPayReroll(forge.quality, forge.state.rerollsUsed)"
+                                (click)="rerollIndex.set($index)">
+                                {{ 'npc.blacksmith.layout.rerollSelect' | translate }}
+                              </button>
+                              <small class="work-muted">
+                                <span [class.ro-shortage]="stash().kafra < rerollCost(forge.quality)">
+                                  {{ 'npc.workshop.kafra' | translate: { count: rerollCost(forge.quality) } }}
+                                </span>
+                              </small>
+                            </span>
+                          </div>
+                        }
+                      </div>
+                    }
+                  </section>
+                  <section class="work-box">
+                    <h3 class="work-heading">{{ 'npc.blacksmith.layout.forgePreview' | translate }}</h3>
+                    <p>{{ (sectionKey() + '.description') | translate }}</p>
+                    @if (!forge.state.pending && !forge.state.reroll) {
+                      <p [class.ro-shortage]="rerollsLeft(forge.state.rerollsUsed) === 0">{{ 'equipment.forge.craftQuota' | translate:
+                        { rerolls: rerollsLeft(forge.state.rerollsUsed), locks: forge.state.locks?.length ?? 0 } }}</p>
+                      @if (forgeShortage(forge.quality); as shortage) {
+                        <p class="ro-shortage" role="status">{{ shortage | translate }}</p>
+                      }
+                    }
+                  </section>
+                </div>
+              }
+            }
+          }
+        } @else if (candidates().length) {
+          <p class="work-muted">{{ (activeTab() === 'refine' ? 'npc.blacksmith.chooseGear' : 'npc.blacksmith.chooseEquipment') | translate }}</p>
+        }
+      </div>
+    </section>
+  </div>
+
+  <div roWindowFooter class="work-foot">
+    @let error = lastMessage();
+    @let shortage = footerHasShortage();
+    <p class="work-foot-note work-muted" role="status" [class.ro-shortage]="error ? !error.ok : shortage">
+      <span aria-hidden="true">ⓘ</span>
+      <span>
+        @if (lastMessage(); as message) {
+          {{ message.text }}
+        } @else if (activeTab() === 'upgrade' && upgrade(); as draft) {
+          @let dustMissing = draft.dust - (stash().forgeDust ?? 0);
+          @let kafraMissing = draft.kafra - stash().kafra;
+          @if (dustMissing > 0) {
+            {{ 'npc.blacksmith.upgrade.missingDust' | translate: { count: dustMissing } }}
+          }
+          @if (kafraMissing > 0) {
+            {{ 'npc.workshop.missingKafra' | translate: { count: kafraMissing } }}
+          }
+          @if (dustMissing <= 0 && kafraMissing <= 0) {
+            {{ (sectionKey() + '.description') | translate }}
+          }
+        } @else if (activeTab() === 'refine' && preview(); as info) {
+          @let missingKafra = info.kafra - stash().kafra;
+          @if (missingKafra > 0) {
+            {{ 'npc.workshop.missingKafra' | translate: { count: missingKafra } }}
+          } @else {
+            {{ (sectionKey() + '.description') | translate }}
+          }
+        } @else if (activeTab() === 'sockets') {
+          {{ 'npc.blacksmith.layout.socketNote' | translate }}
+        } @else if (activeTab() === 'runes') {
+          @let recipe = runeRecipes[selectedRune()];
+          @let fragmentsMissing = recipe.fragments - (stash().runeFragments ?? 0);
+          @let missingKafra = runeCost(recipe.zeny) - stash().kafra;
+          @if (fragmentsMissing > 0) {
+            {{ 'npc.blacksmith.layout.missingMaterial' | translate:
+              { count: fragmentsMissing, name: ('equipment.sockets.fragments' | translate) } }}
+          } @else if (missingKafra > 0) {
+            {{ 'npc.workshop.missingKafra' | translate: { count: missingKafra } }}
+          } @else {
+            {{ (sectionKey() + '.description') | translate }}
+          }
+        } @else {
+          {{ (sectionKey() + '.description') | translate }}
+        }
+      </span>
+    </p>
+    @switch (activeTab()) {
+      @case ('upgrade') {
+        <button type="button" roButton variant="primary" data-upgrade
+          [disabled]="!canUpgrade() || saving()" (click)="onUpgrade()">
+          {{ 'npc.blacksmith.upgrade.title' | translate }}
+        </button>
+      }
+      @case ('dismantle') {
+        <button type="button" roButton variant="primary" data-dismantle
+          [disabled]="!canDismantle() || saving()" (click)="onDismantle()">
+          {{ 'npc.blacksmith.upgrade.dismantle' | translate }}
+        </button>
+      }
+      @case ('forge') {
+        @if (tieredForge(); as craft) {
+          @if (craft.pending; as pending) {
+            <button type="button" roButton variant="primary" data-confirm-reroll
+              [disabled]="selectedChoice() === null || saving()" (click)="onRerollChoice(pending.index)">
+              {{ 'equipment.forge.chooseConfirm' | translate }}
+            </button>
+          } @else {
+            @let index = rerollIndex();
+            <button type="button" roButton variant="primary" data-pay-reroll
+              [disabled]="index === null || saving() || craft.state.locks.includes(index) ||
+                !canPayReroll(craft.quality, craft.state.used)"
+              (click)="index !== null && onForgeReroll(index)">
+              {{ 'equipment.forge.rerollFor' | translate: { kafra: rerollCost(craft.quality) } }}
+            </button>
+          }
+        } @else if (preview()?.forge; as forge) {
+          @if (forge.state.reroll; as reroll) {
+            <button type="button" roButton variant="primary" data-confirm-reroll
+              [disabled]="selectedChoice() === null || saving()" (click)="onRerollChoice(reroll.index)">
+              {{ 'equipment.forge.chooseConfirm' | translate }}
+            </button>
+          } @else if (forge.state.pending; as pending) {
+            <button type="button" roButton variant="primary" data-forge-confirm
+              [disabled]="selectedChoice() === null || saving()" (click)="onForgeChoice(pending.level)">
+              {{ 'equipment.forge.chooseConfirm' | translate }}
+            </button>
+          } @else {
+            @let index = rerollIndex();
+            <button type="button" roButton variant="primary" data-pay-reroll
+              [disabled]="index === null || saving() || forge.state.locks?.includes(index) ||
+                !canPayReroll(forge.quality, forge.state.rerollsUsed)"
+              (click)="index !== null && onForgeReroll(index)">
+              {{ 'equipment.forge.rerollFor' | translate: { kafra: rerollCost(forge.quality) } }}
+            </button>
+          }
+        }
+      }
+      @case ('refine') {
+        <button type="button" roButton variant="primary" data-refine
+          [disabled]="!preview()?.canRefine || saving()" (click)="onRefineClick()">
+          @if (preview(); as info) {
+            {{ 'npc.blacksmith.refineTo' | translate: { n: info.nextLevel } }}
+          } @else {
+            {{ 'npc.blacksmith.refine' | translate }}
+          }
+        </button>
+      }
+      @case ('runes') {
+        @let recipe = runeRecipes[selectedRune()];
+        <button type="button" roButton variant="primary" data-craft-rune
+          [disabled]="saving() || (stash().runeFragments ?? 0) < recipe.fragments || stash().kafra < runeCost(recipe.zeny)"
+          (click)="onCraftRune()">
+          {{ 'equipment.rune.craft' | translate }}
+        </button>
+      }
+    }
+  </div>
+</ro-window>

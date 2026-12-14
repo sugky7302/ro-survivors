@@ -1,27 +1,23 @@
 import { scoreCardSlots } from '../../cards/card.rules';
 import type { Character } from '../../characters/character.types';
-import { getEquipmentById, isTwoHandedWeapon } from '../equipment.rules';
+import { getEquipmentById } from '../equipment.rules';
 import type { GearAffix } from '../equipment.types';
 import { calculateItemGearScore, calculateLegacyItemGearScore } from '../gearscore.rules';
 import type { AccountStash, GearInstance } from '../../inventory/account-stash';
 import { EQUIPMENT_SLOTS } from '../../items/rarity.catalog';
-import { scoreJewelSlots } from '../../jewels/jewel.rules';
-import { JEWEL_TWO_HANDED_MULTIPLIER } from '../../jewels/jewels.catalog';
 import type { JobId } from '../../jobs/job.constants';
 
-/** 計算單件含卡片與寶石的 GS。資格遷移時沿用上版提示計分輸入。 */
+/** 計算單件含卡片的 GS。資格遷移時沿用上版提示計分輸入。 */
 export function computeGearInstanceScore(gear: GearInstance, jobId: JobId, legacy = false): number {
   const def = getEquipmentById(gear.itemId);
   if (!def) return 0;
   const cardSum = scoreCardSlots(gear.cards, jobId);
-  const jewelMult = isTwoHandedWeapon(def) ? JEWEL_TWO_HANDED_MULTIPLIER : 1;
-  const jewelSum = scoreJewelSlots(gear.jewels as readonly (string | null)[] | undefined, jobId, jewelMult);
   const previous = {
     itemId: gear.itemId, quality: gear.quality, tier: gear.tier, refine: gear.refine,
     forge: gear.forge, affixPoolRules: gear.affixPoolRules,
     affixes: gear.affixes as readonly GearAffix[] | undefined,
   };
-  const sockets = { cardScoresSum: cardSum, jewelScoresSum: jewelSum };
+  const sockets = { cardScoresSum: cardSum };
   return legacy
     ? calculateLegacyItemGearScore(previous, jobId, sockets)
     : calculateItemGearScore({ ...gear, affixes: previous.affixes }, jobId, sockets);

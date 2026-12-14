@@ -88,7 +88,7 @@ function hitAmounts(events: readonly BattleEvent[], id: string): number[] {
   );
 }
 
-function expectedDamage(id: string, config: BattleInitConfig): number {
+function expectedDamage(id: string, config: BattleInitConfig, rank: number): number {
   const spec = ACTIVE_SKILL_SPECS[id]!;
   const { stats, derived } = computeBattleStats({
     character: config.character,
@@ -98,7 +98,7 @@ function expectedDamage(id: string, config: BattleInitConfig): number {
     runItems: {},
   });
   return computeSkillDamage({
-    rawDamage: skillLevelValue(id, 'dmg', 1)! * computeSkillPower(spec, derived) * spec.dmgScale,
+    rawDamage: skillLevelValue(id, 'dmg', 1)! * computeSkillPower(spec, derived) * spec.dmgScale * (1 + 0.15 * (rank - 1)),
     skillId: id,
     isBasic: false,
     element: spec.element,
@@ -119,7 +119,7 @@ function expectedDamage(id: string, config: BattleInitConfig): number {
 }
 
 describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
-  it.each([1, 8])('Bash 第 %i 階維持第 1 級範圍與傷害', (rank) => {
+  it.each([1, 8])('Bash 第 %i 階維持範圍，線性提高傷害', (rank) => {
     const id = 'bash';
     const { sim, stats, config } = startBattle(id, rank);
     const reach = skillLevelValue(id, 'range', 1)! * stats.reachMult;
@@ -127,18 +127,17 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
     expect(hitAmounts(step(sim, 16), id)).toEqual([]);
 
     addTarget(sim, reach - 0.25);
-    expect(hitAmounts(step(sim, 6 + 100 / STEP_MS), id)).toEqual([expectedDamage(id, config)]);
+    expect(hitAmounts(step(sim, 6 + 100 / STEP_MS), id)).toEqual([expectedDamage(id, config, rank)]);
   });
 
-  it.each([1, 4, 5, 9])('Fire Bolt 第 %i 階使用第 1 級傷害，並依階級增加連擊', (rank) => {
+  it.each([1, 4, 5, 9])('Fire Bolt 第 %i 階只提高傷害，維持單發', (rank) => {
     const id = 'firebolt';
     const { sim, config } = startBattle(id, rank);
     addTarget(sim, 75);
-    // 第 96 步開始出手。每發間隔 450 毫秒，落地再結算傷害。
-    const steps = 118 + (rank - 1) * (450 / STEP_MS);
+    const steps = 118;
     const amounts = hitAmounts(step(sim, steps), id);
-    expect(amounts).toHaveLength(rank);
-    expect(amounts).toEqual(amounts.map(() => expectedDamage(id, config)));
+    expect(amounts).toHaveLength(1);
+    expect(amounts).toEqual(amounts.map(() => expectedDamage(id, config, rank)));
   });
 
   it.each([
@@ -168,7 +167,7 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
   });
 
   it('火箭術每發出手播出變體，落地後才播放命中聲', () => {
-    const { sim } = startBattle('firebolt', 3);
+    const { sim } = startBattle('firebolt', 3, { aspect: 'effect', amount: 1, rarity: 0 });
     addTarget(sim, 140);
     const cast = new Set(['ef_firearrow', 'ef_firearrow2', 'ef_firearrow3']);
     const impact = { type: 'sfx', sound: 'ef_firehit', volume: skillHitVolume('ef_firehit'), limit: 3 };
@@ -202,7 +201,7 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
   });
 
   it('雷擊出手一次播放 ef_lightbolt，所有落點的傷害與命中變體同步', () => {
-    const { sim } = startBattle('lightning', 3);
+    const { sim } = startBattle('lightning', 3, { aspect: 'effect', amount: 1, rarity: 0 });
     addTarget(sim, 140);
     const initial = { type: 'sfx', sound: 'ef_lightbolt', volume: skillCastVolume('ef_lightbolt', 0.4), limit: 3 };
     const castFrames: number[] = [];
@@ -413,14 +412,14 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
     expect(events).not.toContainEqual(expect.objectContaining({ type: 'sfx', sound: 'ef_firehit' }));
   });
 
-  it.each([1, 8])('Sword Dance 第 %i 階維持第 1 級首波半徑與傷害', (rank) => {
+  it.each([1, 8])('Sword Dance 第 %i 階維持首波半徑，線性提高傷害', (rank) => {
     const id = 'sword_dance';
     const { sim, config, stats } = startBattle(id, rank);
     addTarget(sim, 90);
     const events = step(sim, 17);
     const pulse = events.find((event) => event.type === 'fx' && event.fx === 'fx_sword_dance_cast');
     expect(pulse?.type === 'fx' ? pulse.radius : undefined).toBeCloseTo(skillLevelValue(id, 'radius', 1)! * stats.areaMult);
-    expect(hitAmounts(events, id)).toEqual([expectedDamage(id, config)]);
+    expect(hitAmounts(events, id)).toEqual([expectedDamage(id, config, rank)]);
   });
 
   it('詠唱開始時只送出一次普通起始音，詠唱完成時播放原有技能音', () => {
@@ -514,13 +513,13 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
     expect(getSkillCountCardsRemaining(slot)).toBe(skillLevelValue(id, 'pulseRoom', 1));
   });
 
-  it.each([1, 8])('Earth Spike 第 %i 階的連擊數等於階級，每次命中採第 1 級傷害', (rank) => {
+  it.each([1, 8])('Earth Spike 第 %i 階維持單發並線性提高傷害', (rank) => {
     const id = 'earth_spike';
     const { sim, config } = startBattle(id, rank);
     addTarget(sim, 75);
     const amounts = hitAmounts(step(sim, 160), id);
-    expect(amounts).toHaveLength(rank);
-    expect(amounts).toEqual(amounts.map(() => expectedDamage(id, config)));
+    expect(amounts).toHaveLength(1);
+    expect(amounts).toEqual(amounts.map(() => expectedDamage(id, config, rank)));
   });
 
   it.each([1, 6])('雷暴術在 %i 個重疊目標旁仍為每道落雷播放一次命中聲', (targets) => {

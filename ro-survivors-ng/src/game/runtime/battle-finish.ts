@@ -1,3 +1,5 @@
+import { settleField } from '../loot/field-rewards';
+import { elixirBonus } from '../run-items/expedition-items';
 import { stageRegistry } from '../stages/gameplay-registry';
 import { isFestivalRarePending } from '../modes/festival';
 import { MonsterTier } from '../monsters/monster.constants';
@@ -13,7 +15,7 @@ type BattleFinish = Pick<BattleSimulationContext,
   | 'charJobStageCap' | 'cheat' | 'combo' | 'config' | 'elapsedMs' | 'endless' | 'events' | 'finishBattle'
   | 'incomingDamage' | 'kafra' | 'kills' | 'killsByMonster' | 'level' | 'lootBalls' | 'lootCards'
   | 'lootEggs' | 'lootGear' | 'lootJewels' | 'lootUntilMs' | 'monsters' | 'mvpsDefeated' | 'pendingPicker'
-  | 'phase' | 'pickups' | 'removeDeadMonsters' | 'summary' | 'victoryGraceMs' | 'waveState' | 'zeny'
+  | 'stats' | 'seed' | 'runItemSlots' | 'phase' | 'pickups' | 'removeDeadMonsters' | 'summary' | 'victoryGraceMs' | 'waveState' | 'zeny'
 >;
 
 /** 依戰況推進勝利等待與結算狀態。 */
@@ -66,6 +68,13 @@ export function finishBattle(this: BattleFinish, victory: boolean, aborted: bool
   const zeroJobExpStageCap = jobExpGained === 0 && this.charBaseExpGained > 0
     && jobCap !== undefined && this.config.character.jobLevel >= this.charJobStageCap
     ? { level: jobCap, rank: stageJobRank(stageTier) } : undefined;
+  const field = this.waveState.fieldRoute || this.config.hunt ? settleField({
+    stage: this.waveState.script.stageId, hunt: this.config.hunt, seed: this.seed, kills: this.kills,
+    gear: this.lootGear, victory: victory && !aborted, mvps: this.mvpsDefeated,
+    auto: this.config.difficulty.autoSalvage === 1,
+    materials: this.stats.luckDiscoveryBonus + elixirBonus(this.runItemSlots, 'greed'),
+    exalted: elixirBonus(this.runItemSlots, 'exalted'),
+  }) : undefined;
   this.summary = {
     victory,
     aborted,
@@ -80,10 +89,11 @@ export function finishBattle(this: BattleFinish, victory: boolean, aborted: bool
     jobExpGained,
     ...(roundedToZero && { jobExpRoundedToZero: true as const }),
     ...(zeroJobExpStageCap !== undefined && { zeroJobExpStageCap }),
-    zenyEarned: this.zeny,
+    zenyEarned: this.zeny + (field?.zeny ?? 0),
     kafraEarned: this.kafra,
     mvpsDefeated: [...this.mvpsDefeated],
-    lootGear: [...this.lootGear],
+    lootGear: field?.gear ?? [...this.lootGear],
+    ...(field && { fieldRewards: field.rewards }),
     lootCards: [...this.lootCards],
     lootEggs: [...this.lootEggs],
     lootJewels: [...this.lootJewels],

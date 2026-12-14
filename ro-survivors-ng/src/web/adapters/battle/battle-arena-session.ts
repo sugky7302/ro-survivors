@@ -414,7 +414,8 @@ export class BattleArenaSession {
       steps = Math.floor(total + 1e-9);
       this.cheatStepCarry = Math.max(0, total - steps);
     }
-    runBattleSteps(steps, () => {
+    let position = { x: this.state.player.x, y: this.state.player.y };
+    runBattleSteps(steps, remaining => {
       const before = this.state!;
       if (before.phase !== BattlePhase.Running) return false;
 
@@ -423,7 +424,7 @@ export class BattleArenaSession {
         inputX: intent.move.x,
         inputY: intent.move.y,
         yaw: this.scene?.yaw ?? 0,
-        player: before.player,
+        player: position,
         clickPath: this.clickPath,
       });
       this.clickPath = resolved.clickPath;
@@ -433,10 +434,20 @@ export class BattleArenaSession {
       const battleInput: BattleInput = {
         moveX: resolved.moveX,
         moveY: resolved.moveY,
-        ...(waypoint && { waypointDistance: Math.hypot(waypoint.x - before.player.x, waypoint.y - before.player.y) }),
+        ...(waypoint && { waypointDistance: Math.hypot(waypoint.x - position.x, waypoint.y - position.y) }),
       };
       this.recorder?.move(battleInput.moveX, battleInput.moveY);
+      // 留下最後兩步供畫面插值。劇情可能在任一步開啟對話，沿用完整投影。
+      if (!this.story && remaining >= 2 && simulator.stepIntermediate) {
+        const result = simulator.stepIntermediate(STEP_MS, battleInput);
+        position = result;
+        if (result.phase === BattlePhase.Running && (!fullDropDisplay || !simulator.hasPendingDropReveal())) return true;
+        this.state = simulator.getState();
+        this.previousBattleState = undefined;
+        return false;
+      }
       this.state = simulator.step(STEP_MS, battleInput);
+      position = this.state.player;
       if (this.state.wave.elapsedMs !== before.wave.elapsedMs) this.previousBattleState = before;
       // 擊殺開啟對話或過場後，當幀剩餘的倍速步不能繼續推進戰鬥。
       if (this.story?.dialogue || this.story?.playingCutscene) return false;

@@ -1,3 +1,5 @@
+import { expeditionAttack } from '../skills/skill-modifiers';
+import { basicChain } from '../talents/rune-talents';
 import { AGI_HASTE_PER_POINT } from '../combat/combat.constants';
 import { hasteFactor } from '../combat/cast-time';
 import { BattlePickerChoiceKind, type BattlePickerChoice, type PickerEffectPreview } from '../progression/picker-state';
@@ -22,10 +24,10 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 /** 本模組需要的單局狀態與回呼。 */
 type BattleStatProjection = Pick<BattleSimulationContext,
   | 'calculateStats' | 'cheat' | 'chooseRunItem' | 'config' | 'derived' | 'difficulty' | 'endless'
-  | 'expandedContent' | 'getBuffSnapshot' | 'getSkillDeityEntry' | 'getSkillTooltipStats' | 'hp'
+  | 'expandedContent' | 'getBuffSnapshot' | 'getSkillTooltipStats' | 'hp'
   | 'level' | 'loadout' | 'multiTargetRules' | 'nextPassiveBonuses' | 'overflowRules' | 'passives'
-  | 'playerRunCardBonuses' | 'resolveRunItemSlot' | 'runItemSlots' | 'secondJobSkillRules' | 'skillDeitySlot'
-  | 'skillLevelAffixRules' | 'skills' | 'stats' | 'statsWithSkillDeity' | 'syncSkillDeity' | 'toItemKeyedRunItems'
+  | 'playerRunCardBonuses' | 'resolveRunItemSlot' | 'runItemSlots' | 'secondJobSkillRules'
+  | 'skillLevelAffixRules' | 'skills' | 'stats' | 'toItemKeyedRunItems'
 >;
 
 /** 讀取目前技能、角色數值和增益。查詢不推進模擬。 */
@@ -33,7 +35,7 @@ export function getSkillTooltipStats(this: BattleStatProjection, id: string): Re
   const slot = this.skills.find((skill) => skill.id === id);
   return slot && skillTooltipStats(
     slot, this.skills, this.stats, this.derived, this.getBuffSnapshot(), this.difficulty.easy === 1,
-    { overflowRules: this.overflowRules, multiTargetRules: this.multiTargetRules },
+    { expeditionAgi: this.config.phasedSkills ? this.stats.agi : undefined, overflowRules: this.overflowRules, multiTargetRules: this.multiTargetRules },
   );
 }
 
@@ -63,19 +65,26 @@ export function previewPickerChoice(this: BattleStatProjection, choice: BattlePi
   }
 
   const slot = this.skills.find((skill) => skill.id === targetId);
-  if (kind === BattlePickerChoiceKind.NewSkill || kind === BattlePickerChoiceKind.UpgradeSkill || kind === BattlePickerChoiceKind.Deity) {
+  if (kind === BattlePickerChoiceKind.NewSkill || kind === BattlePickerChoiceKind.UpgradeSkill) {
     if (!slot && kind !== BattlePickerChoiceKind.NewSkill) return undefined;
     const projected = slot ? { ...slot, history: [...slot.history] } : createRuntimeSkillSlot(targetId, false);
     if (kind === BattlePickerChoiceKind.UpgradeSkill && aspect && amount !== undefined) {
-      applySkillUpgrade(projected, { aspect, amount, rarity });
+      applySkillUpgrade(projected, { aspect, amount, rarity, levels: choice.levels, effect: choice.effect });
     }
     const skills = slot ? this.skills.map((skill) => skill === slot ? projected : skill) : [...this.skills, projected];
-    const after = kind === BattlePickerChoiceKind.Deity
-      ? this.calculateStats(this.passives, new Map(this.runItemSlots).set('skill', this.skillDeitySlot(targetId)))
-      : before;
+    const after = before;
     const modified = skillTooltipStats(projected, skills, after.stats, after.derived, this.getBuffSnapshot(),
-      this.difficulty.easy === 1, { overflowRules: this.overflowRules, multiTargetRules: this.multiTargetRules });
-    if (modified) return { skill: { before: this.getSkillTooltipStats(targetId), after: modified } };
+      this.difficulty.easy === 1, { expeditionAgi: this.config.phasedSkills ? this.stats.agi : undefined, overflowRules: this.overflowRules, multiTargetRules: this.multiTargetRules });
+    if (modified) {
+      const skill = { before: this.getSkillTooltipStats(targetId), after: modified };
+      if (slot?.isBasic && this.config.expeditionPlan) {
+        const bonus = this.derived.skillLevelSources?.[targetId] ?? 0;
+        const current = basicChain(this.config.character, slot.level, bonus);
+        const next = basicChain(this.config.character, projected.level, bonus);
+        if (next.chance > current.chance) return { skill, chainChance: next.chance };
+      }
+      return { skill };
+    }
   }
   return undefined;
 }
@@ -114,15 +123,12 @@ export function calculateStats(
   const computed = projectBattleStats(
     statInputs(this, passives, slots), this.endless?.towerUps, this.cheat,
   );
-  const entry = this.getSkillDeityEntry(slots);
-  if (!entry) return computed;
-  return { ...computed, ...this.statsWithSkillDeity(computed, entry.item, entry.vals.length) };
+  return computed;
 }
 
 /** 更新實際屬性，並按最大生命值的變動調整剩餘生命。 */
 export function recomputeStats(this: BattleStatProjection, initial: boolean): void {
   const prevMaxHp = initial ? 0 : this.stats?.maxHp ?? 0;
-  this.syncSkillDeity();
   const computed = this.calculateStats();
   this.stats = computed.stats;
   this.derived = computed.derived;
@@ -151,7 +157,7 @@ export function statBreakdown(this: BattleStatProjection): readonly BattleStatBr
  * 總計直接取戰鬥實際使用的普攻間隔，因此畫面顯示的 ASPD 就是戰鬥值。
  * 沒有普攻槽或未啟用溢出規則時回傳 null。
  */
-export function attackSpeedBreakdown(this: BattleStatProjection): {
+export function attackSpeedBreakdown(this: BattleStatProjection, stages?: ReturnType<typeof computeStatStages>): {
     readonly row: AttackSpeedRow;
     readonly baseAttacksPerSecond: number;
     readonly attacksPerSecond: number;
@@ -162,20 +168,24 @@ export function attackSpeedBreakdown(this: BattleStatProjection): {
   const spec = basic ? getActiveSkillSpec(basic.id) : undefined;
   if (!basic || !spec || !this.overflowRules) return null;
 
-  const { baseOnly, withGear } = computeStatStages(statInputs(this));
+  const { baseOnly, withGear } = stages ?? computeStatStages(statInputs(this));
 
   const buffs = this.getBuffSnapshot();
   const { up } = sharedSkillUpgrades(basic, this.skills, this.derived);
   /** 各階段都套用技能修飾，只有實戰總值包含臨時增益。 */
   const overflowFor = (stats: BattlePlayerStats, withBuffs: boolean) => {
     const { cdBonus } = computeEffectiveSkillMod(basic, spec, stats, this.derived, this.difficulty.easy === 1, up);
-    return basicAttackOverflowForStats(spec, stats, withBuffs ? buffs : EMPTY_BUFF_SNAPSHOT, cdBonus);
+    const active = withBuffs ? buffs : EMPTY_BUFF_SNAPSHOT;
+    return this.config.phasedSkills ? expeditionAttack(stats.agi, stats, active, cdBonus, true)
+      : basicAttackOverflowForStats(spec, stats, active, cdBonus);
   };
 
   // 角色自帶＝武器基礎攻速再加上自身 AGI 的加速；
   // 裝備欄取「有裝備」相對「無裝備」的差（含裝備 AGI 與冷卻縮減），
   // 其餘加速（天賦、等級、升級卡、料理、祝福、臨時增益）都算在局內加成欄。
-  const selfInterval = 1000 * spec.cdBase * hasteFactor(AGI_HASTE_PER_POINT * baseOnly.agi);
+  const selfInterval = this.config.phasedSkills
+    ? expeditionAttack(baseOnly.agi, baseOnly, EMPTY_BUFF_SNAPSHOT, 0, false).cooldownMs
+    : 1000 * spec.cdBase * hasteFactor(AGI_HASTE_PER_POINT * baseOnly.agi);
   const unmounted = overflowFor(baseOnly, false);
   const gear = overflowFor(withGear, false);
   const total = overflowFor(this.stats, true);
@@ -184,5 +194,15 @@ export function attackSpeedBreakdown(this: BattleStatProjection): {
     baseAttacksPerSecond: attacksPerSecondFromIntervalMs(selfInterval),
     attacksPerSecond: attacksPerSecondFromIntervalMs(total.cooldownMs),
     ...(total.damageMultiplier > 1 && { overflowDamageMultiplier: total.damageMultiplier }),
+  };
+}
+
+/** 同次面板取樣共用角色與配裝分項，不跨幀保留可變狀態。 */
+export function statWindowBreakdown(this: BattleStatProjection) {
+  const input = statInputs(this);
+  const stages = computeStatStages(input);
+  return {
+    rows: buildBattleStatBreakdown({ ...input, battleStats: this.stats }, stages),
+    speed: attackSpeedBreakdown.call(this, stages),
   };
 }

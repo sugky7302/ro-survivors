@@ -64,7 +64,10 @@ export function prepareTransfer(
 ): { readonly backup: GameSave; readonly replacement: ProgressEntries } {
   const source = createSaveV1(entries, now);
   const backup = needsStandaloneBackup(source) ? createStandaloneSave(source) : migrateTransferProgress(source);
-  const data = retainLocalCharacterProgress(save.version === 2 ? save.data : migrateTransferProgress(save).data, source.data);
+  const data = { ...retainLocalCharacterProgress(save.version === 2 ? save.data : migrateTransferProgress(save).data, source.data) };
+  // 舊檔不包含本機預設，不可因匯入而刪除既有配置。
+  const presets = 'ro-survivors.presets.v1';
+  if (!(presets in data) && presets in source.data) data[presets] = source.data[presets];
   const replacement = saveV1Entries({ format: 'ro-survivors-save', version: 1, exportedAt: save.exportedAt, data });
   return { backup, replacement };
 }
@@ -92,15 +95,17 @@ function retainLocalCharacterProgress(incoming: SaveV1['data'], current: SaveV1[
 
 /** 保留相容匯入會省略的新制裝備、符文與續玩資料。 */
 function needsStandaloneBackup(source: SaveV1): boolean {
+  if ('ro-survivors.presets.v1' in source.data) return true;
   const account = source.data[ACCOUNT_STASH_STORAGE_KEY];
   if (isAccountStashV1(account) && (
+    account.expeditionVersion || account.affixShards || account.baseStones || account.imprints ||
     account.runeFragments !== undefined || account.runes !== undefined || account.runeCatalog !== undefined ||
     account.runeRewardedRuns !== undefined || account.forgeDust !== undefined || account.forgeDustWeek !== undefined || account.inventory?.some((gear) =>
-      gear.forge !== undefined || gear.affixPoolRules !== undefined || gear.refinement !== undefined || gear.qualityUpgrade !== undefined)
+      gear.baseProgress || gear.forge !== undefined || gear.affixPoolRules !== undefined || gear.refinement !== undefined || gear.qualityUpgrade !== undefined)
   )) return true;
   const characters = source.data[SAVE_CHARACTERS_KEY];
   if (isCharacterRosterV1(characters) && characters.some((character) =>
-    character.forgeStageEligibility?.length || character.legacyStageGearAccess?.length || character.runeWordChoice !== undefined || character.promotionTrialClaimed ||
+    character.expedition || character.forgeStageEligibility?.length || character.legacyStageGearAccess?.length || character.runeWordChoice !== undefined || character.promotionTrialClaimed ||
     character.inventory?.some((gear) => gear['forge'] !== undefined || gear['affixPoolRules'] !== undefined || gear['refinement'] !== undefined || gear['qualityUpgrade'] !== undefined))) return true;
   return Object.entries(source.data).some(([key, run]) =>
     key.startsWith('ro-survivors.run.v1.') && (!isRunSnapshotV1(run) || run.hunt !== undefined || run.runId !== undefined ||
