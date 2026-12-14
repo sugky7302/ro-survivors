@@ -1,5 +1,5 @@
-/** 在隔離頁面裝設單局探針。固定輸入與步數，保留瀏覽器排程、補步和場景插值。 */
-export function installSession(config, spawn, count, variant) {
+/** 在隔離頁面固定輸入與步數。合成分析另行取樣，避免同步物件影響一般效能輪。 */
+export function installSession(config, spawn, count, variant, composition) {
   window.profileSession = (arena, options, hooks, startExpedition, hud, minimap) => {
     options.config = config;
     arena.recordSeed = config.seed;
@@ -43,6 +43,18 @@ export function installSession(config, spawn, count, variant) {
         let projectiles = 0;
         let minEnemies = Infinity;
         let hudBatches = 0;
+        let fence;
+        const pipeline = composition ? { ready: 0, pending: 0, hudMs: 0, paints: 0 } : null;
+        if (pipeline) {
+          const paint = hooks.onPaint.bind(hooks);
+          hooks.onPaint = (...args) => {
+            const start = performance.now();
+            const result = paint(...args);
+            pipeline.hudMs += performance.now() - start;
+            pipeline.paints++;
+            return result;
+          };
+        }
         let previous;
         let timestamp;
         const detail = variant === 'trace' ? {
@@ -119,6 +131,15 @@ export function installSession(config, spawn, count, variant) {
         start(input, {
           ...loop,
           requestFrame: callback => requestAnimationFrame(time => {
+            // 下一個 rAF 只查詢一次前幀的命令是否完成。等待時間設為零，避免阻塞主執行緒。
+            if (fence) {
+              const status = gl.clientWaitSync(fence, 0, 0);
+              gl.deleteSync(fence);
+              fence = null;
+              if (status === gl.WAIT_FAILED) throw new Error('無法查詢 WebGL 同步狀態');
+              if (status === gl.TIMEOUT_EXPIRED) pipeline.pending++;
+              else pipeline.ready++;
+            }
             timestamp = time;
             callback(time);
           }),
@@ -130,13 +151,17 @@ export function installSession(config, spawn, count, variant) {
             const before = performance.now();
             loop.onRender(tick);
             renders.push(performance.now() - before);
+            if (pipeline && steps.length < 300) {
+              fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+              if (!fence) throw new Error('無法建立 WebGL 同步物件');
+            }
             if (steps.length < 300) return;
             performance.mark('density-end');
             const wallMs = performance.now() - begin;
             arena.driver.loop.stop();
             observer.disconnect();
             resolve({
-              wallMs, steps, intervals, renders, submissions, minEnemies, projectiles,
+              wallMs, steps, intervals, renders, submissions, minEnemies, projectiles, pipeline,
               gameMs: arena.state.wave.elapsedMs, draws, hudBatches, poolStats,
               detail, groups, memory: renderer.info.memory, fps, dpr: devicePixelRatio, quality: prefs.fxQuality,
               gpu: debug && gl.getParameter(debug.UNMASKED_RENDERER_WEBGL),

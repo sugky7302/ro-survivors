@@ -6,13 +6,21 @@ import { launchChrome } from './cdp.mjs';
 const url = 'http://127.0.0.1:' + Number(process.argv[2] ?? 4173);
 const training = process.argv[3] === 'training';
 const lifetime = process.argv[4] === 'lifetime';
-const cdp = await launchChrome({ width: 1280, height: 800 });
+const cycles = Number(process.env.QA_CYCLES ?? 10);
+assert.ok(Number.isSafeInteger(cycles) && cycles >= 10, '換場測試至少執行十輪');
+const metal = process.env.QA_METAL === '1';
+const cdp = await launchChrome({ width: 1280, height: 800, metal });
 
-/** 在戰鬥畫布存在時取樣瀏覽器幀間隔，WebGL 提交次數獨立統計。 */
-async function sample() {
+/** 在戰鬥畫布存在時取樣幀間隔。只有生命週期分析輪額外辨認含冷卻遮罩更新的批次。 */
+async function sample(analyzeHud) {
   const frames = [];
   let hudBatches = 0;
-  const observer = new MutationObserver(() => hudBatches++);
+  let cooldownBatches = 0;
+  const observer = new MutationObserver(records => {
+    hudBatches++;
+    if (analyzeHud && records.some(record =>
+      record.attributeName === 'style' && record.target.hasAttribute('data-cd'))) cooldownBatches++;
+  });
   observer.observe(document.querySelector('battle-hud'), {
     subtree: true, attributes: true, childList: true, characterData: true,
   });
@@ -28,7 +36,8 @@ async function sample() {
   const sorted = frames.toSorted((a, b) => a - b);
   /** 取最小的涵蓋指定比例樣本的幀間隔。 */
   const percentile = (p) => sorted[Math.ceil(p * frames.length) - 1];
-  return { hudBatches, frames: frames.length, elapsed: last - start, draws: window.drawCount - calls,
+  return { hudBatches, cooldownBatches: analyzeHud ? cooldownBatches : null,
+    frames: frames.length, elapsed: last - start, draws: window.drawCount - calls,
     p50: percentile(.50), p95: percentile(.95), p99: percentile(.99) };
 }
 
@@ -88,7 +97,8 @@ try {
   const runs = [];
   let checkpoint;
   const key = 'ro-survivors.run.v1.' + id;
-  for (let cycle = 1; cycle <= 10; cycle++) {
+  let gpu;
+  for (let cycle = 1; cycle <= cycles; cycle++) {
     if (cycle === 1) {
       const path = training ? '/training-ground?' : '/battle?stageId=prontera&';
       await cdp.goto(url + path + 'characterId=' + encodeURIComponent(id));
@@ -111,7 +121,15 @@ try {
     await cdp.wait('[data-testid="hud-name"]', { timeoutMs: 30000 });
     if (training) await cdp.wait('dps-meter .dps-row', { timeoutMs: 30000 });
     await cdp.wait(800);
-    const frame = cycle <= 4 ? await cdp.evaluate(sample) : null;
+    if (cycle === 1) {
+      gpu = await cdp.evaluate(() => {
+        const gl = document.querySelector('canvas.battle-canvas').getContext('webgl2');
+        const debug = gl.getExtension('WEBGL_debug_renderer_info');
+        return debug && gl.getParameter(debug.UNMASKED_RENDERER_WEBGL);
+      });
+      if (metal) assert.match(gpu, /Metal/i);
+    }
+    const frame = cycle <= 4 ? await cdp.evaluate(sample, lifetime) : null;
     if (frame) assert.ok(frame.draws > 0, '取樣期間未偵測到 WebGL2 繪製');
     if (training) {
       await cdp.click('main[aria-labelledby="training-heading"] header a');
@@ -145,7 +163,7 @@ try {
     runs.push({ dom, cycle, warmup: cycle === 1, frame, after, heap });
     console.error('已完成第 ' + cycle + ' 次進出');
   }
-  console.log(JSON.stringify({ browser: browser.product, mode: training ? 'training' : 'prontera', viewport: [1280, 800], runs }, null, 2));
+  console.log(JSON.stringify({ browser: browser.product, gpu, mode: training ? 'training' : 'prontera', viewport: [1280, 800], runs }, null, 2));
 } finally {
   await cdp.close();
 }

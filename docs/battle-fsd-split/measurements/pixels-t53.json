@@ -1,0 +1,134 @@
+{
+  "before": {
+    "empty": {
+      "hash": "7f75d68ad6ce28a40108e2d64acc71b20a3cc07610a344f75c5023ef0d2a4a64",
+      "draws": 0,
+      "width": 1280,
+      "height": 800,
+      "background": 4283398504,
+      "coverage": 0
+    },
+    "opaque": {
+      "hash": "307d8a8c5e363b5c890b9851ab28cddb2cf0bb147ca726a2389533772d895052",
+      "draws": 500,
+      "width": 1280,
+      "height": 800,
+      "background": 4283398504,
+      "coverage": 214650
+    },
+    "warnings": {
+      "hash": "0346205fe15e17a144d87dcccc09e5c3fbb073d711c14de04f875f540bc8517b",
+      "draws": 506,
+      "width": 1280,
+      "height": 800,
+      "background": 4283398504,
+      "coverage": 279918
+    },
+    "translucent": {
+      "hash": "c396031dd628420e383da1f142696d12452e08c0a3e13e1f906efd406999b044",
+      "draws": 506,
+      "width": 1280,
+      "height": 800,
+      "background": 4283398504,
+      "coverage": 279918
+    },
+    "restored": {
+      "hash": "0346205fe15e17a144d87dcccc09e5c3fbb073d711c14de04f875f540bc8517b",
+      "draws": 506,
+      "width": 1280,
+      "height": 800,
+      "background": 4283398504,
+      "coverage": 279918
+    },
+    "cleared": {
+      "hash": "d9c4e7fc39e812de410b2dca6f80623afbf0e8a1ca8f519ce7728331dd3dcca7",
+      "draws": 6,
+      "width": 1280,
+      "height": 800,
+      "background": 4283398504,
+      "coverage": 91227
+    },
+    "released": []
+  },
+  "after": {
+    "empty": {
+      "hash": "7f75d68ad6ce28a40108e2d64acc71b20a3cc07610a344f75c5023ef0d2a4a64",
+      "draws": 0,
+      "width": 1280,
+      "height": 800,
+      "background": 4283398504,
+      "coverage": 0
+    },
+    "opaque": {
+      "hash": "9437e328fc0892c1bcb1493132c633d6b1106b8a1bfea1f9da2b9c1abeb43abc",
+      "draws": 1,
+      "width": 1280,
+      "height": 800,
+      "background": 4283398504,
+      "coverage": 214651
+    },
+    "warnings": {
+      "hash": "17dde7bcc7533ad6c3ace5e8ea96e7e1fb0ccd019ba96d262e3f47590de6d78f",
+      "draws": 4,
+      "width": 1280,
+      "height": 800,
+      "background": 4283398504,
+      "coverage": 279919
+    },
+    "translucent": {
+      "hash": "c396031dd628420e383da1f142696d12452e08c0a3e13e1f906efd406999b044",
+      "draws": 503,
+      "width": 1280,
+      "height": 800,
+      "background": 4283398504,
+      "coverage": 279918
+    },
+    "restored": {
+      "hash": "17dde7bcc7533ad6c3ace5e8ea96e7e1fb0ccd019ba96d262e3f47590de6d78f",
+      "draws": 4,
+      "width": 1280,
+      "height": 800,
+      "background": 4283398504,
+      "coverage": 279919
+    },
+    "cleared": {
+      "hash": "d9c4e7fc39e812de410b2dca6f80623afbf0e8a1ca8f519ce7728331dd3dcca7",
+      "draws": 3,
+      "width": 1280,
+      "height": 800,
+      "background": 4283398504,
+      "coverage": 91227
+    },
+    "released": [
+      "batch",
+      "geometry",
+      "material"
+    ]
+  },
+  "differences": {
+    "empty": {
+      "changed": 0,
+      "interior": 0
+    },
+    "opaque": {
+      "changed": 1,
+      "interior": 0
+    },
+    "warnings": {
+      "changed": 1,
+      "interior": 0
+    },
+    "translucent": {
+      "changed": 0,
+      "interior": 0
+    },
+    "restored": {
+      "changed": 1,
+      "interior": 0
+    },
+    "cleared": {
+      "changed": 0,
+      "interior": 0
+    }
+  }
+}

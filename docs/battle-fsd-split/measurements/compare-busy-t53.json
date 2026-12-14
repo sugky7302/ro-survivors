@@ -1,0 +1,491 @@
+{
+  "browser": "Chrome/159.0.8154.58",
+  "cpu": "Apple M1 Pro",
+  "viewport": [
+    1280,
+    800
+  ],
+  "seed": 40702,
+  "runs": [
+    {
+      "count": 1500,
+      "variant": "before",
+      "trial": 0,
+      "wallMs": 12004.599999999627,
+      "steps": {
+        "n": 300,
+        "p50": 2.900000000372529,
+        "p95": 4.099999999627471,
+        "p99": 6.2999999998137355,
+        "total": 887.4999999897555
+      },
+      "intervals": {
+        "n": 50,
+        "p50": 149.89999999999964,
+        "p95": 883.3000000000002,
+        "p99": 983.2999999999993,
+        "total": 10233.000000000002
+      },
+      "renders": {
+        "n": 51,
+        "p50": 7.099999999627471,
+        "p95": 853.5999999996275,
+        "p99": 944.5,
+        "total": 5757.599999998696
+      },
+      "submissions": {
+        "n": 51,
+        "p50": 0.8999999994412065,
+        "p95": 829.5999999996275,
+        "p99": 938.0999999996275,
+        "total": 5401.999999999069
+      },
+      "minEnemies": 1500,
+      "projectiles": 500,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 8518,
+      "hudBatches": 62,
+      "poolStats": {
+        "hits": 299,
+        "requests": 414,
+        "peak": 115
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 34,
+        "textures": 15
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+      "heap": [
+        17629716,
+        107937516,
+        30984476
+      ]
+    },
+    {
+      "count": 1500,
+      "variant": "full",
+      "trial": 0,
+      "wallMs": 9492.700000000186,
+      "steps": {
+        "n": 300,
+        "p50": 3,
+        "p95": 4,
+        "p99": 6,
+        "total": 868.4000000124797
+      },
+      "intervals": {
+        "n": 50,
+        "p50": 133.30000000000018,
+        "p95": 733.4000000000005,
+        "p99": 983.3000000000011,
+        "total": 9482.9
+      },
+      "renders": {
+        "n": 51,
+        "p50": 6.7000000001862645,
+        "p95": 703.2000000001863,
+        "p99": 928.7000000001863,
+        "total": 5433.800000001676
+      },
+      "submissions": {
+        "n": 51,
+        "p50": 0.7999999998137355,
+        "p95": 696.7000000001863,
+        "p99": 921.2999999998137,
+        "total": 5111.099999995902
+      },
+      "minEnemies": 1500,
+      "projectiles": 500,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 3304,
+      "hudBatches": 61,
+      "poolStats": {
+        "hits": 270,
+        "requests": 385,
+        "peak": 115
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 21,
+        "textures": 15
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+      "heap": [
+        17109000,
+        77594032,
+        29946692
+      ]
+    },
+    {
+      "count": 1500,
+      "variant": "full",
+      "trial": 1,
+      "wallMs": 9997.5,
+      "steps": {
+        "n": 300,
+        "p50": 3.099999999627471,
+        "p95": 4.300000000745058,
+        "p99": 6.900000000372529,
+        "total": 917.0000000046566
+      },
+      "intervals": {
+        "n": 50,
+        "p50": 116.59999999999991,
+        "p95": 766.6000000000004,
+        "p99": 833.2999999999993,
+        "total": 9932.9
+      },
+      "renders": {
+        "n": 51,
+        "p50": 6.3999999994412065,
+        "p95": 715.2000000001863,
+        "p99": 771.0999999996275,
+        "total": 5608.999999997206
+      },
+      "submissions": {
+        "n": 51,
+        "p50": 0.7999999998137355,
+        "p95": 709,
+        "p99": 764.8000000007451,
+        "total": 5280.500000000931
+      },
+      "minEnemies": 1500,
+      "projectiles": 500,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 4283,
+      "hudBatches": 63,
+      "poolStats": {
+        "hits": 278,
+        "requests": 393,
+        "peak": 115
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 21,
+        "textures": 15
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+      "heap": [
+        17125760,
+        78526480,
+        29955252
+      ]
+    },
+    {
+      "count": 1500,
+      "variant": "before",
+      "trial": 1,
+      "wallMs": 11207.5,
+      "steps": {
+        "n": 300,
+        "p50": 3,
+        "p95": 4.2999999998137355,
+        "p99": 6.400000000372529,
+        "total": 891.2000000029802
+      },
+      "intervals": {
+        "n": 47,
+        "p50": 166.59999999999945,
+        "p95": 933.3000000000002,
+        "p99": 1100,
+        "total": 11182.899999999998
+      },
+      "renders": {
+        "n": 48,
+        "p50": 7.2999999998137355,
+        "p95": 920.0999999996275,
+        "p99": 1062.5,
+        "total": 6887.899999994785
+      },
+      "submissions": {
+        "n": 48,
+        "p50": 1.5,
+        "p95": 913.4000000003725,
+        "p99": 1054.7999999998137,
+        "total": 6546.299999999814
+      },
+      "minEnemies": 1500,
+      "projectiles": 500,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 10376,
+      "hudBatches": 62,
+      "poolStats": {
+        "hits": 298,
+        "requests": 413,
+        "peak": 115
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 34,
+        "textures": 15
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+      "heap": [
+        17545296,
+        40444668,
+        30279704
+      ]
+    },
+    {
+      "count": 1500,
+      "variant": "before",
+      "trial": 2,
+      "wallMs": 9672.199999999255,
+      "steps": {
+        "n": 300,
+        "p50": 3,
+        "p95": 4.2999999998137355,
+        "p99": 6.2000000001862645,
+        "total": 920.6000000033528
+      },
+      "intervals": {
+        "n": 48,
+        "p50": 116.69999999999982,
+        "p95": 716.5999999999999,
+        "p99": 1066.5999999999985,
+        "total": 9649.599999999999
+      },
+      "renders": {
+        "n": 49,
+        "p50": 9.299999999813735,
+        "p95": 680.7000000001863,
+        "p99": 1048.9000000003725,
+        "total": 6337.79999999702
+      },
+      "submissions": {
+        "n": 49,
+        "p50": 2.400000000372529,
+        "p95": 657.5,
+        "p99": 1041.5,
+        "total": 5974.60000000149
+      },
+      "minEnemies": 1500,
+      "projectiles": 500,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 11560,
+      "hudBatches": 63,
+      "poolStats": {
+        "hits": 245,
+        "requests": 360,
+        "peak": 115
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 34,
+        "textures": 16
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+      "heap": [
+        17547016,
+        105790004,
+        30720464
+      ]
+    },
+    {
+      "count": 1500,
+      "variant": "full",
+      "trial": 2,
+      "wallMs": 9602.300000000745,
+      "steps": {
+        "n": 300,
+        "p50": 3.099999999627471,
+        "p95": 4.2000000001862645,
+        "p99": 7.2000000001862645,
+        "total": 908.1000000117347
+      },
+      "intervals": {
+        "n": 45,
+        "p50": 150,
+        "p95": 866.5,
+        "p99": 1166.7000000000007,
+        "total": 9583
+      },
+      "renders": {
+        "n": 46,
+        "p50": 7.099999999627471,
+        "p95": 820.8999999994412,
+        "p99": 1120.4000000003725,
+        "total": 5626.299999998882
+      },
+      "submissions": {
+        "n": 46,
+        "p50": 0.8999999994412065,
+        "p95": 815.7000000001863,
+        "p99": 1111.5,
+        "total": 5312.9000000003725
+      },
+      "minEnemies": 1500,
+      "projectiles": 500,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 4081,
+      "hudBatches": 58,
+      "poolStats": {
+        "hits": 267,
+        "requests": 382,
+        "peak": 115
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 21,
+        "textures": 15
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+      "heap": [
+        17222032,
+        92578848,
+        30340700
+      ]
+    },
+    {
+      "count": 1500,
+      "variant": "full",
+      "trial": 3,
+      "wallMs": 11128.200000000186,
+      "steps": {
+        "n": 300,
+        "p50": 3,
+        "p95": 4.2000000001862645,
+        "p99": 6.6000000005587935,
+        "total": 878.0999999996275
+      },
+      "intervals": {
+        "n": 50,
+        "p50": 99.90000000000009,
+        "p95": 850,
+        "p99": 1283.2999999999993,
+        "total": 10816.28
+      },
+      "renders": {
+        "n": 51,
+        "p50": 6.7999999998137355,
+        "p95": 793.4000000003725,
+        "p99": 1229.2999999998137,
+        "total": 6701.400000004098
+      },
+      "submissions": {
+        "n": 51,
+        "p50": 0.8999999994412065,
+        "p95": 788.1000000005588,
+        "p99": 1221.7000000001863,
+        "total": 6366.200000003912
+      },
+      "minEnemies": 1500,
+      "projectiles": 500,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 4407,
+      "hudBatches": 60,
+      "poolStats": {
+        "hits": 237,
+        "requests": 352,
+        "peak": 115
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 21,
+        "textures": 15
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+      "heap": [
+        17218736,
+        81437384,
+        29948828
+      ]
+    },
+    {
+      "count": 1500,
+      "variant": "before",
+      "trial": 3,
+      "wallMs": 10523.299999999814,
+      "steps": {
+        "n": 300,
+        "p50": 3,
+        "p95": 4,
+        "p99": 6,
+        "total": 879.9999999897555
+      },
+      "intervals": {
+        "n": 47,
+        "p50": 150,
+        "p95": 783.3000000000011,
+        "p99": 916.5999999999995,
+        "total": 10399.637999999999
+      },
+      "renders": {
+        "n": 48,
+        "p50": 8.300000000745058,
+        "p95": 734.3000000007451,
+        "p99": 858.1000000005588,
+        "total": 5901.299999997951
+      },
+      "submissions": {
+        "n": 48,
+        "p50": 2.1000000005587935,
+        "p95": 724.1000000005588,
+        "p99": 852.0999999996275,
+        "total": 5563.599999997765
+      },
+      "minEnemies": 1500,
+      "projectiles": 500,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 10374,
+      "hudBatches": 57,
+      "poolStats": {
+        "hits": 276,
+        "requests": 391,
+        "peak": 115
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 34,
+        "textures": 15
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+      "heap": [
+        17289276,
+        98009344,
+        30699276
+      ]
+    }
+  ]
+}

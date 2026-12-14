@@ -1,0 +1,677 @@
+{
+  "browser": "Chrome/159.0.8154.58",
+  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+  "mode": "training",
+  "viewport": [
+    1280,
+    800
+  ],
+  "runs": [
+    {
+      "dom": {
+        "documents": 1,
+        "nodes": 426,
+        "jsEventListeners": 72
+      },
+      "cycle": 1,
+      "warmup": true,
+      "frame": {
+        "hudBatches": 87,
+        "cooldownBatches": 73,
+        "frames": 95,
+        "elapsed": 3049.7999999999993,
+        "draws": 3126,
+        "p50": 16.80000000000109,
+        "p95": 50.100000000000364,
+        "p99": 83.30000000000109
+      },
+      "after": {
+        "resources": {
+          "contextsLost": 1,
+          "audio": 0,
+          "Buffer": 0,
+          "Texture": 4,
+          "Program": 0,
+          "VertexArray": 0,
+          "Framebuffer": 3,
+          "Renderbuffer": 0
+        },
+        "battleCanvas": 0,
+        "townCanvas": 1,
+        "lifetime": {
+          "aborted": true,
+          "scheduled": false,
+          "attached": false,
+          "poolSize": 0,
+          "visits": 1,
+          "intervals": 1,
+          "before": {
+            "arena": 1,
+            "scene": 1,
+            "pool": 1,
+            "materials": 1362,
+            "textures": 51,
+            "geometries": 1355
+          },
+          "retained": {
+            "arena": 0,
+            "scene": 0,
+            "pool": 0,
+            "materials": 0,
+            "textures": 0,
+            "geometries": 1
+          },
+          "retainedGeometries": [
+            {
+              "id": 1361,
+              "type": "BufferGeometry",
+              "owners": [
+                "Sprite"
+              ]
+            }
+          ]
+        }
+      },
+      "heap": {
+        "usedSize": 20421620,
+        "totalSize": 21495808,
+        "embedderHeapUsedSize": 2192384,
+        "backingStorageSize": 6573970
+      }
+    },
+    {
+      "dom": {
+        "documents": 1,
+        "nodes": 426,
+        "jsEventListeners": 72
+      },
+      "cycle": 2,
+      "warmup": false,
+      "frame": {
+        "hudBatches": 83,
+        "cooldownBatches": 70,
+        "frames": 94,
+        "elapsed": 3016.5,
+        "draws": 3086,
+        "p50": 16.799999999999272,
+        "p95": 50.100000000000364,
+        "p99": 83.40000000000146
+      },
+      "after": {
+        "resources": {
+          "contextsLost": 2,
+          "audio": 0,
+          "Buffer": 0,
+          "Texture": 8,
+          "Program": 0,
+          "VertexArray": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0
+        },
+        "battleCanvas": 0,
+        "townCanvas": 1,
+        "lifetime": {
+          "aborted": true,
+          "scheduled": false,
+          "attached": false,
+          "poolSize": 0,
+          "visits": 2,
+          "intervals": 1,
+          "before": {
+            "arena": 1,
+            "scene": 1,
+            "pool": 1,
+            "materials": 1354,
+            "textures": 49,
+            "geometries": 1354
+          },
+          "retained": {
+            "arena": 0,
+            "scene": 0,
+            "pool": 0,
+            "materials": 0,
+            "textures": 0,
+            "geometries": 1
+          },
+          "retainedGeometries": [
+            {
+              "id": 1361,
+              "type": "BufferGeometry",
+              "owners": [
+                "Sprite"
+              ]
+            }
+          ]
+        }
+      },
+      "heap": {
+        "usedSize": 21298836,
+        "totalSize": 22544384,
+        "embedderHeapUsedSize": 2245728,
+        "backingStorageSize": 6575245
+      }
+    },
+    {
+      "dom": {
+        "documents": 1,
+        "nodes": 426,
+        "jsEventListeners": 72
+      },
+      "cycle": 3,
+      "warmup": false,
+      "frame": {
+        "hudBatches": 84,
+        "cooldownBatches": 72,
+        "frames": 91,
+        "elapsed": 3049.7999999999993,
+        "draws": 2988,
+        "p50": 33.29999999999927,
+        "p95": 66.70000000000073,
+        "p99": 100
+      },
+      "after": {
+        "resources": {
+          "contextsLost": 3,
+          "audio": 0,
+          "Buffer": 0,
+          "Texture": 12,
+          "Program": 0,
+          "VertexArray": 0,
+          "Framebuffer": 9,
+          "Renderbuffer": 0
+        },
+        "battleCanvas": 0,
+        "townCanvas": 1,
+        "lifetime": {
+          "aborted": true,
+          "scheduled": false,
+          "attached": false,
+          "poolSize": 0,
+          "visits": 3,
+          "intervals": 1,
+          "before": {
+            "arena": 1,
+            "scene": 1,
+            "pool": 1,
+            "materials": 1354,
+            "textures": 49,
+            "geometries": 1354
+          },
+          "retained": {
+            "arena": 0,
+            "scene": 0,
+            "pool": 0,
+            "materials": 0,
+            "textures": 0,
+            "geometries": 1
+          },
+          "retainedGeometries": [
+            {
+              "id": 1361,
+              "type": "BufferGeometry",
+              "owners": [
+                "Sprite"
+              ]
+            }
+          ]
+        }
+      },
+      "heap": {
+        "usedSize": 21748292,
+        "totalSize": 23592960,
+        "embedderHeapUsedSize": 2280752,
+        "backingStorageSize": 6575245
+      }
+    },
+    {
+      "dom": {
+        "documents": 1,
+        "nodes": 426,
+        "jsEventListeners": 72
+      },
+      "cycle": 4,
+      "warmup": false,
+      "frame": {
+        "hudBatches": 92,
+        "cooldownBatches": 79,
+        "frames": 96,
+        "elapsed": 3016.5,
+        "draws": 3160,
+        "p50": 16.700000000000728,
+        "p95": 50.10000000000218,
+        "p99": 83.29999999999927
+      },
+      "after": {
+        "resources": {
+          "contextsLost": 4,
+          "audio": 0,
+          "Buffer": 0,
+          "Texture": 16,
+          "Program": 0,
+          "VertexArray": 0,
+          "Framebuffer": 12,
+          "Renderbuffer": 0
+        },
+        "battleCanvas": 0,
+        "townCanvas": 1,
+        "lifetime": {
+          "aborted": true,
+          "scheduled": false,
+          "attached": false,
+          "poolSize": 0,
+          "visits": 4,
+          "intervals": 1,
+          "before": {
+            "arena": 1,
+            "scene": 1,
+            "pool": 1,
+            "materials": 1354,
+            "textures": 49,
+            "geometries": 1354
+          },
+          "retained": {
+            "arena": 0,
+            "scene": 0,
+            "pool": 0,
+            "materials": 0,
+            "textures": 0,
+            "geometries": 1
+          },
+          "retainedGeometries": [
+            {
+              "id": 1361,
+              "type": "BufferGeometry",
+              "owners": [
+                "Sprite"
+              ]
+            }
+          ]
+        }
+      },
+      "heap": {
+        "usedSize": 22042356,
+        "totalSize": 23855104,
+        "embedderHeapUsedSize": 2307456,
+        "backingStorageSize": 6575245
+      }
+    },
+    {
+      "dom": {
+        "documents": 1,
+        "nodes": 426,
+        "jsEventListeners": 72
+      },
+      "cycle": 5,
+      "warmup": false,
+      "frame": null,
+      "after": {
+        "resources": {
+          "contextsLost": 5,
+          "audio": 0,
+          "Buffer": 0,
+          "Texture": 20,
+          "Program": 0,
+          "VertexArray": 0,
+          "Framebuffer": 15,
+          "Renderbuffer": 0
+        },
+        "battleCanvas": 0,
+        "townCanvas": 1,
+        "lifetime": {
+          "aborted": true,
+          "scheduled": false,
+          "attached": false,
+          "poolSize": 0,
+          "visits": 5,
+          "intervals": 1,
+          "before": {
+            "arena": 1,
+            "scene": 1,
+            "pool": 1,
+            "materials": 1354,
+            "textures": 49,
+            "geometries": 1354
+          },
+          "retained": {
+            "arena": 0,
+            "scene": 0,
+            "pool": 0,
+            "materials": 0,
+            "textures": 0,
+            "geometries": 1
+          },
+          "retainedGeometries": [
+            {
+              "id": 1361,
+              "type": "BufferGeometry",
+              "owners": [
+                "Sprite"
+              ]
+            }
+          ]
+        }
+      },
+      "heap": {
+        "usedSize": 22709216,
+        "totalSize": 24117248,
+        "embedderHeapUsedSize": 2332360,
+        "backingStorageSize": 6575245
+      }
+    },
+    {
+      "dom": {
+        "documents": 1,
+        "nodes": 426,
+        "jsEventListeners": 72
+      },
+      "cycle": 6,
+      "warmup": false,
+      "frame": null,
+      "after": {
+        "resources": {
+          "contextsLost": 6,
+          "audio": 0,
+          "Buffer": 0,
+          "Texture": 24,
+          "Program": 0,
+          "VertexArray": 0,
+          "Framebuffer": 18,
+          "Renderbuffer": 0
+        },
+        "battleCanvas": 0,
+        "townCanvas": 1,
+        "lifetime": {
+          "aborted": true,
+          "scheduled": false,
+          "attached": false,
+          "poolSize": 0,
+          "visits": 6,
+          "intervals": 1,
+          "before": {
+            "arena": 1,
+            "scene": 1,
+            "pool": 1,
+            "materials": 1354,
+            "textures": 49,
+            "geometries": 1354
+          },
+          "retained": {
+            "arena": 0,
+            "scene": 0,
+            "pool": 0,
+            "materials": 0,
+            "textures": 0,
+            "geometries": 1
+          },
+          "retainedGeometries": [
+            {
+              "id": 1361,
+              "type": "BufferGeometry",
+              "owners": [
+                "Sprite"
+              ]
+            }
+          ]
+        }
+      },
+      "heap": {
+        "usedSize": 22875788,
+        "totalSize": 24379392,
+        "embedderHeapUsedSize": 2358096,
+        "backingStorageSize": 6575245
+      }
+    },
+    {
+      "dom": {
+        "documents": 1,
+        "nodes": 426,
+        "jsEventListeners": 72
+      },
+      "cycle": 7,
+      "warmup": false,
+      "frame": null,
+      "after": {
+        "resources": {
+          "contextsLost": 7,
+          "audio": 0,
+          "Buffer": 0,
+          "Texture": 28,
+          "Program": 0,
+          "VertexArray": 0,
+          "Framebuffer": 21,
+          "Renderbuffer": 0
+        },
+        "battleCanvas": 0,
+        "townCanvas": 1,
+        "lifetime": {
+          "aborted": true,
+          "scheduled": false,
+          "attached": false,
+          "poolSize": 0,
+          "visits": 7,
+          "intervals": 1,
+          "before": {
+            "arena": 1,
+            "scene": 1,
+            "pool": 1,
+            "materials": 1354,
+            "textures": 49,
+            "geometries": 1354
+          },
+          "retained": {
+            "arena": 0,
+            "scene": 0,
+            "pool": 0,
+            "materials": 0,
+            "textures": 0,
+            "geometries": 1
+          },
+          "retainedGeometries": [
+            {
+              "id": 1361,
+              "type": "BufferGeometry",
+              "owners": [
+                "Sprite"
+              ]
+            }
+          ]
+        }
+      },
+      "heap": {
+        "usedSize": 23018684,
+        "totalSize": 24379392,
+        "embedderHeapUsedSize": 2382304,
+        "backingStorageSize": 6575245
+      }
+    },
+    {
+      "dom": {
+        "documents": 1,
+        "nodes": 426,
+        "jsEventListeners": 72
+      },
+      "cycle": 8,
+      "warmup": false,
+      "frame": null,
+      "after": {
+        "resources": {
+          "contextsLost": 8,
+          "audio": 0,
+          "Buffer": 0,
+          "Texture": 32,
+          "Program": 0,
+          "VertexArray": 0,
+          "Framebuffer": 24,
+          "Renderbuffer": 0
+        },
+        "battleCanvas": 0,
+        "townCanvas": 1,
+        "lifetime": {
+          "aborted": true,
+          "scheduled": false,
+          "attached": false,
+          "poolSize": 0,
+          "visits": 8,
+          "intervals": 1,
+          "before": {
+            "arena": 1,
+            "scene": 1,
+            "pool": 1,
+            "materials": 1354,
+            "textures": 49,
+            "geometries": 1354
+          },
+          "retained": {
+            "arena": 0,
+            "scene": 0,
+            "pool": 0,
+            "materials": 0,
+            "textures": 0,
+            "geometries": 1
+          },
+          "retainedGeometries": [
+            {
+              "id": 1361,
+              "type": "BufferGeometry",
+              "owners": [
+                "Sprite"
+              ]
+            }
+          ]
+        }
+      },
+      "heap": {
+        "usedSize": 23137472,
+        "totalSize": 24379392,
+        "embedderHeapUsedSize": 2410912,
+        "backingStorageSize": 6575245
+      }
+    },
+    {
+      "dom": {
+        "documents": 1,
+        "nodes": 426,
+        "jsEventListeners": 72
+      },
+      "cycle": 9,
+      "warmup": false,
+      "frame": null,
+      "after": {
+        "resources": {
+          "contextsLost": 9,
+          "audio": 0,
+          "Buffer": 0,
+          "Texture": 36,
+          "Program": 0,
+          "VertexArray": 0,
+          "Framebuffer": 27,
+          "Renderbuffer": 0
+        },
+        "battleCanvas": 0,
+        "townCanvas": 1,
+        "lifetime": {
+          "aborted": true,
+          "scheduled": false,
+          "attached": false,
+          "poolSize": 0,
+          "visits": 9,
+          "intervals": 1,
+          "before": {
+            "arena": 1,
+            "scene": 1,
+            "pool": 1,
+            "materials": 1354,
+            "textures": 49,
+            "geometries": 1354
+          },
+          "retained": {
+            "arena": 0,
+            "scene": 0,
+            "pool": 0,
+            "materials": 0,
+            "textures": 0,
+            "geometries": 1
+          },
+          "retainedGeometries": [
+            {
+              "id": 1361,
+              "type": "BufferGeometry",
+              "owners": [
+                "Sprite"
+              ]
+            }
+          ]
+        }
+      },
+      "heap": {
+        "usedSize": 23657284,
+        "totalSize": 25165824,
+        "embedderHeapUsedSize": 2431080,
+        "backingStorageSize": 6575245
+      }
+    },
+    {
+      "dom": {
+        "documents": 1,
+        "nodes": 426,
+        "jsEventListeners": 72
+      },
+      "cycle": 10,
+      "warmup": false,
+      "frame": null,
+      "after": {
+        "resources": {
+          "contextsLost": 10,
+          "audio": 0,
+          "Buffer": 0,
+          "Texture": 40,
+          "Program": 0,
+          "VertexArray": 0,
+          "Framebuffer": 30,
+          "Renderbuffer": 0
+        },
+        "battleCanvas": 0,
+        "townCanvas": 1,
+        "lifetime": {
+          "aborted": true,
+          "scheduled": false,
+          "attached": false,
+          "poolSize": 0,
+          "visits": 10,
+          "intervals": 1,
+          "before": {
+            "arena": 1,
+            "scene": 1,
+            "pool": 1,
+            "materials": 1354,
+            "textures": 49,
+            "geometries": 1354
+          },
+          "retained": {
+            "arena": 0,
+            "scene": 0,
+            "pool": 0,
+            "materials": 0,
+            "textures": 0,
+            "geometries": 1
+          },
+          "retainedGeometries": [
+            {
+              "id": 1361,
+              "type": "BufferGeometry",
+              "owners": [
+                "Sprite"
+              ]
+            }
+          ]
+        }
+      },
+      "heap": {
+        "usedSize": 23753716,
+        "totalSize": 24903680,
+        "embedderHeapUsedSize": 2454568,
+        "backingStorageSize": 6575245
+      }
+    }
+  ]
+}

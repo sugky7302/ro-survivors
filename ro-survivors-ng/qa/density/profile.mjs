@@ -10,7 +10,9 @@ import { installSession } from './session.mjs';
 const config = configFor(loadRuntime(), 'mvp_arena', 40702);
 config.character.stats.vit = 100000;
 const url = 'http://127.0.0.1:' + Number(process.argv[2] ?? 4183);
-const cdp = await launchChrome({ width: 1280, height: 800 });
+const metal = process.env.QA_METAL === '1';
+const composition = process.argv[3] === 'composition';
+const cdp = await launchChrome({ width: 1280, height: 800, metal });
 
 /** 以最近秩統計每輪的幀時間和 CPU 耗時。 */
 function stats(values) {
@@ -28,19 +30,26 @@ async function measure(origin, id, count, variant, trial) {
     // 前一輪離頁時會寫入檢查點。只清除隔離設定檔內這個臨時角色的單局。
     source: 'localStorage.removeItem(' + key + ');(' + installSession + ')(' +
       JSON.stringify(config) + ',' + spawnDensity + ',' +
-      count + ',' + JSON.stringify(variant) + ')',
+      count + ',' + JSON.stringify(variant) + ',' + composition + ')',
   });
   await cdp.goto(origin + '/battle?stageId=mvp_arena&characterId=' + encodeURIComponent(id));
   await cdp.send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
   await cdp.wait(() => cdp.evaluate(() => !!window.runSample), { timeoutMs: 30000 });
   await cdp.send('HeapProfiler.collectGarbage');
   const before = await cdp.send('Runtime.getHeapUsage');
-  const stop = variant === 'trace' ? await startTrace(cdp) : null;
+  const stop = variant === 'trace' || composition ? await startTrace(cdp, { composition }) : null;
   const result = await cdp.evaluate(() => Promise.race([
     window.runSample(),
     new Promise((_, reject) => setTimeout(() => reject(new Error('模擬未完成')), 45000)),
   ]));
-  if (stop) result.trace = await stop();
+  if (composition) {
+    result.composition = await stop();
+    const { ready, pending, paints } = result.pipeline;
+    assert.equal(ready + pending, result.intervals.length);
+    assert.equal(paints, result.renders.length);
+  } else if (stop) {
+    result.trace = await stop();
+  }
   const after = await cdp.send('Runtime.getHeapUsage');
   await cdp.send('HeapProfiler.collectGarbage');
   const retained = await cdp.send('Runtime.getHeapUsage');
@@ -50,6 +59,7 @@ async function measure(origin, id, count, variant, trial) {
   assert.equal(result.minEnemies, count);
   assert.equal(result.projectiles, count / 3);
   assert.ok(result.draws > 0);
+  if (metal) assert.match(result.gpu, /Metal/i);
   for (const key of ['steps', 'intervals', 'renders', 'submissions']) result[key] = stats(result[key]);
   console.error(count, variant, trial, result.intervals.p95, result.draws);
   return { count, variant, trial, ...result, heap: [before.usedSize, after.usedSize, retained.usedSize] };
@@ -60,15 +70,24 @@ try {
   const browser = (await cdp.send('Browser.getVersion')).product;
   const runs = [];
   const variant = process.argv[3] ?? 'full';
-  const variants = ['full', 'numbersOff', 'soundOff', 'hudPaintOff', 'trace', 'hudPair', 'hudParts', 'trace20', 'compare'];
-  assert.ok(variants.includes(variant), '未知的密度測試組合');
+  const modesByVariant = {
+    full: ['full'],
+    numbersOff: ['numbersOff'],
+    soundOff: ['soundOff'],
+    hudPaintOff: ['hudPaintOff'],
+    trace: ['trace'],
+    trace20: ['trace'],
+    compare: ['before', 'full'],
+    hudPair: ['full', 'hudPaintOff'],
+    hudParts: ['full', 'cooldownOff', 'minimapOff'],
+    soundPair: ['full', 'soundOff'],
+    composition: ['full', 'hudPaintOff'],
+  };
+  assert.ok(Object.hasOwn(modesByVariant, variant), '未知的密度測試組合');
+  const modes = modesByVariant[variant];
   const baseline = variant === 'compare' ? 'http://127.0.0.1:' + Number(process.argv[4]) : null;
   const baselineId = baseline ? await createBattleTestPlayer(cdp, baseline) : null;
   const counts = variant === 'full' || variant === 'trace' ? [75, 375, 750, 1500] : [1500];
-  const modes = variant === 'compare' ? ['before', 'full']
-    : variant === 'hudPair' ? ['full', 'hudPaintOff']
-    : variant === 'hudParts' ? ['full', 'cooldownOff', 'minimapOff']
-    : [variant === 'trace20' ? 'trace' : variant];
   for (const count of counts) {
     for (let trial = 0; trial <= 3; trial++) {
       // 兩個版本使用不同連接埠，避免角色、檢查點及快取互相覆蓋。

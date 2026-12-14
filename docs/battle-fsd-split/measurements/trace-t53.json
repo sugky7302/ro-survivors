@@ -1,0 +1,1451 @@
+{
+  "browser": "Chrome/159.0.8154.58",
+  "cpu": "Apple M1 Pro",
+  "viewport": [
+    1280,
+    800
+  ],
+  "seed": 40702,
+  "runs": [
+    {
+      "count": 75,
+      "variant": "trace",
+      "trial": 0,
+      "wallMs": 7699,
+      "steps": {
+        "n": 300,
+        "p50": 0.2999999998137355,
+        "p95": 0.6000000005587935,
+        "p99": 1.2000000001862645,
+        "total": 95.3000000026077
+      },
+      "intervals": {
+        "n": 145,
+        "p50": 16.700000000000728,
+        "p95": 133.39999999999964,
+        "p99": 266.60000000000036,
+        "total": 6149.799999999999
+      },
+      "renders": {
+        "n": 146,
+        "p50": 1.2999999998137355,
+        "p95": 65.5,
+        "p99": 277.79999999981374,
+        "total": 2153.4999999962747
+      },
+      "submissions": {
+        "n": 146,
+        "p50": 0.6000000005587935,
+        "p95": 64.1000000005588,
+        "p99": 275.59999999962747,
+        "total": 2026.9000000059605
+      },
+      "minEnemies": 75,
+      "projectiles": 25,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 3384,
+      "hudBatches": 133,
+      "poolStats": {
+        "hits": 81,
+        "requests": 158,
+        "peak": 77
+      },
+      "detail": {
+        "other": {
+          "Scene/Mesh/BufferGeometry/ShaderMaterial/0": 146,
+          "Scene/Mesh/BufferGeometry/MeshLambertMaterial/0": 1314,
+          "Scene/body/BufferGeometry/MeshBasicMaterial/3": 292,
+          "Scene/head/BufferGeometry/MeshBasicMaterial/4": 292,
+          "Scene/weapon/BufferGeometry/MeshBasicMaterial/5": 286,
+          "Scene/Mesh/RingGeometry/MeshBasicMaterial/0": 382,
+          "Scene/battle-hit-sparks/BufferGeometry/ShaderMaterial/10": 32,
+          "Group/skill-hit-lens/BufferGeometry/SpriteMaterial/0": 305
+        },
+        "cooldowns": 146,
+        "minimaps": 0,
+        "paints": 146,
+        "warnings": 382,
+        "batchPeak": 25,
+        "capacity": 32
+      },
+      "groups": {
+        "projectiles": 55,
+        "monsters": 144,
+        "numbers": 136,
+        "other": 3049
+      },
+      "memory": {
+        "geometries": 22,
+        "textures": 17
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+      "trace": {
+        "sampledBytes": 99196680,
+        "samples": 3009,
+        "minor": 24,
+        "major": 1,
+        "gcMs": 11.95,
+        "longestMs": 1.918
+      },
+      "heap": [
+        16673444,
+        21333548,
+        21183656
+      ]
+    },
+    {
+      "count": 75,
+      "variant": "trace",
+      "trial": 1,
+      "wallMs": 5348,
+      "steps": {
+        "n": 300,
+        "p50": 0.20000000018626451,
+        "p95": 0.5,
+        "p99": 1.199999999254942,
+        "total": 89.49999999627471
+      },
+      "intervals": {
+        "n": 156,
+        "p50": 16.700000000000728,
+        "p95": 100,
+        "p99": 183.29999999999973,
+        "total": 5249.800000000001
+      },
+      "renders": {
+        "n": 157,
+        "p50": 1.2999999998137355,
+        "p95": 50.299999999813735,
+        "p99": 184.90000000037253,
+        "total": 1297.3999999985099
+      },
+      "submissions": {
+        "n": 157,
+        "p50": 0.6000000005587935,
+        "p95": 48.90000000037253,
+        "p99": 182.6000000005588,
+        "total": 1162.1000000014901
+      },
+      "minEnemies": 75,
+      "projectiles": 25,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 3602,
+      "hudBatches": 135,
+      "poolStats": {
+        "hits": 81,
+        "requests": 158,
+        "peak": 77
+      },
+      "detail": {
+        "other": {
+          "Scene/Mesh/BufferGeometry/ShaderMaterial/0": 157,
+          "Scene/Mesh/BufferGeometry/MeshLambertMaterial/0": 1413,
+          "Scene/body/BufferGeometry/MeshBasicMaterial/3": 314,
+          "Scene/head/BufferGeometry/MeshBasicMaterial/4": 314,
+          "Scene/weapon/BufferGeometry/MeshBasicMaterial/5": 306,
+          "Scene/Mesh/RingGeometry/MeshBasicMaterial/0": 396,
+          "Scene/battle-hit-sparks/BufferGeometry/ShaderMaterial/10": 37,
+          "Group/skill-hit-lens/BufferGeometry/SpriteMaterial/0": 315
+        },
+        "cooldowns": 157,
+        "minimaps": 0,
+        "paints": 157,
+        "warnings": 396,
+        "batchPeak": 25,
+        "capacity": 32
+      },
+      "groups": {
+        "projectiles": 53,
+        "monsters": 153,
+        "numbers": 144,
+        "other": 3252
+      },
+      "memory": {
+        "geometries": 22,
+        "textures": 17
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+      "trace": {
+        "sampledBytes": 104045320,
+        "samples": 3156,
+        "minor": 25,
+        "major": 0,
+        "gcMs": 10.184,
+        "longestMs": 0.568
+      },
+      "heap": [
+        16631848,
+        21322184,
+        21170248
+      ]
+    },
+    {
+      "count": 75,
+      "variant": "trace",
+      "trial": 2,
+      "wallMs": 5241.200000000186,
+      "steps": {
+        "n": 300,
+        "p50": 0.2999999998137355,
+        "p95": 0.5,
+        "p99": 1.099999999627471,
+        "total": 90.90000000782311
+      },
+      "intervals": {
+        "n": 156,
+        "p50": 16.700000000000273,
+        "p95": 83.30000000000018,
+        "p99": 199.99999999999977,
+        "total": 5216.5
+      },
+      "renders": {
+        "n": 157,
+        "p50": 1.2999999998137355,
+        "p95": 59.19999999925494,
+        "p99": 188.09999999962747,
+        "total": 1238.2999999951571
+      },
+      "submissions": {
+        "n": 157,
+        "p50": 0.6000000005587935,
+        "p95": 57.90000000037253,
+        "p99": 185.80000000074506,
+        "total": 1104.1000000033528
+      },
+      "minEnemies": 75,
+      "projectiles": 25,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 3581,
+      "hudBatches": 132,
+      "poolStats": {
+        "hits": 80,
+        "requests": 158,
+        "peak": 78
+      },
+      "detail": {
+        "other": {
+          "Scene/Mesh/BufferGeometry/ShaderMaterial/0": 157,
+          "Scene/Mesh/BufferGeometry/MeshLambertMaterial/0": 1413,
+          "Scene/body/BufferGeometry/MeshBasicMaterial/3": 314,
+          "Scene/head/BufferGeometry/MeshBasicMaterial/4": 314,
+          "Scene/weapon/BufferGeometry/MeshBasicMaterial/5": 304,
+          "Scene/Mesh/RingGeometry/MeshBasicMaterial/0": 400,
+          "Scene/battle-hit-sparks/BufferGeometry/ShaderMaterial/10": 34,
+          "Group/skill-hit-lens/BufferGeometry/SpriteMaterial/0": 302
+        },
+        "cooldowns": 157,
+        "minimaps": 0,
+        "paints": 157,
+        "warnings": 400,
+        "batchPeak": 25,
+        "capacity": 32
+      },
+      "groups": {
+        "projectiles": 49,
+        "monsters": 154,
+        "numbers": 140,
+        "other": 3238
+      },
+      "memory": {
+        "geometries": 22,
+        "textures": 17
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+      "trace": {
+        "sampledBytes": 103301156,
+        "samples": 3131,
+        "minor": 25,
+        "major": 0,
+        "gcMs": 10.580999999999996,
+        "longestMs": 0.563
+      },
+      "heap": [
+        16636848,
+        21345288,
+        21178132
+      ]
+    },
+    {
+      "count": 75,
+      "variant": "trace",
+      "trial": 3,
+      "wallMs": 5354.199999999255,
+      "steps": {
+        "n": 300,
+        "p50": 0.2999999998137355,
+        "p95": 0.5,
+        "p99": 1.099999999627471,
+        "total": 91.30000000353903
+      },
+      "intervals": {
+        "n": 155,
+        "p50": 16.700000000000273,
+        "p95": 83.40000000000009,
+        "p99": 150,
+        "total": 5199.774000000001
+      },
+      "renders": {
+        "n": 156,
+        "p50": 1.2999999998137355,
+        "p95": 55.5,
+        "p99": 136.3999999994412,
+        "total": 1166.1000000005588
+      },
+      "submissions": {
+        "n": 156,
+        "p50": 0.6000000005587935,
+        "p95": 54.30000000074506,
+        "p99": 133.90000000037253,
+        "total": 1035.700000002049
+      },
+      "minEnemies": 75,
+      "projectiles": 25,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 3572,
+      "hudBatches": 130,
+      "poolStats": {
+        "hits": 81,
+        "requests": 158,
+        "peak": 77
+      },
+      "detail": {
+        "other": {
+          "Scene/Mesh/BufferGeometry/ShaderMaterial/0": 156,
+          "Scene/Mesh/BufferGeometry/MeshLambertMaterial/0": 1404,
+          "Scene/body/BufferGeometry/MeshBasicMaterial/3": 312,
+          "Scene/head/BufferGeometry/MeshBasicMaterial/4": 312,
+          "Scene/weapon/BufferGeometry/MeshBasicMaterial/5": 306,
+          "Scene/Mesh/RingGeometry/MeshBasicMaterial/0": 422,
+          "Scene/battle-hit-sparks/BufferGeometry/ShaderMaterial/10": 33,
+          "Group/skill-hit-lens/BufferGeometry/SpriteMaterial/0": 284
+        },
+        "cooldowns": 156,
+        "minimaps": 0,
+        "paints": 156,
+        "warnings": 422,
+        "batchPeak": 25,
+        "capacity": 32
+      },
+      "groups": {
+        "projectiles": 53,
+        "monsters": 154,
+        "numbers": 136,
+        "other": 3229
+      },
+      "memory": {
+        "geometries": 22,
+        "textures": 17
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+      "trace": {
+        "sampledBytes": 98691580,
+        "samples": 2994,
+        "minor": 24,
+        "major": 0,
+        "gcMs": 9.754999999999999,
+        "longestMs": 0.562
+      },
+      "heap": [
+        16725396,
+        21336096,
+        21183496
+      ]
+    },
+    {
+      "count": 375,
+      "variant": "trace",
+      "trial": 0,
+      "wallMs": 5495.9000000003725,
+      "steps": {
+        "n": 300,
+        "p50": 0.6999999992549419,
+        "p95": 1.2999999998137355,
+        "p99": 1.800000000745058,
+        "total": 219.9000000115484
+      },
+      "intervals": {
+        "n": 98,
+        "p50": 33.40000000000009,
+        "p95": 183.29999999999995,
+        "p99": 366.6999999999998,
+        "total": 5449.6359999999995
+      },
+      "renders": {
+        "n": 99,
+        "p50": 2.400000000372529,
+        "p95": 124.70000000018626,
+        "p99": 371.3999999994412,
+        "total": 1787.4999999990687
+      },
+      "submissions": {
+        "n": 99,
+        "p50": 0.7000000001862645,
+        "p95": 120.79999999981374,
+        "p99": 369,
+        "total": 1585.7000000001863
+      },
+      "minEnemies": 375,
+      "projectiles": 125,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 3517,
+      "hudBatches": 106,
+      "poolStats": {
+        "hits": 218,
+        "requests": 332,
+        "peak": 114
+      },
+      "detail": {
+        "other": {
+          "Scene/Mesh/BufferGeometry/ShaderMaterial/0": 99,
+          "Scene/Mesh/BufferGeometry/MeshLambertMaterial/0": 891,
+          "Scene/body/BufferGeometry/MeshBasicMaterial/3": 198,
+          "Scene/head/BufferGeometry/MeshBasicMaterial/4": 198,
+          "Scene/weapon/BufferGeometry/MeshBasicMaterial/5": 192,
+          "Scene/battle-hit-sparks/BufferGeometry/ShaderMaterial/10": 23,
+          "Scene/Mesh/RingGeometry/MeshBasicMaterial/0": 1471,
+          "Group/skill-hit-lens/BufferGeometry/SpriteMaterial/0": 214
+        },
+        "cooldowns": 99,
+        "minimaps": 0,
+        "paints": 99,
+        "warnings": 1471,
+        "batchPeak": 125,
+        "capacity": 128
+      },
+      "groups": {
+        "projectiles": 39,
+        "monsters": 97,
+        "numbers": 95,
+        "other": 3286
+      },
+      "memory": {
+        "geometries": 21,
+        "textures": 15
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+      "trace": {
+        "sampledBytes": 240307260,
+        "samples": 7306,
+        "minor": 25,
+        "major": 1,
+        "gcMs": 17.046000000000003,
+        "longestMs": 2.192
+      },
+      "heap": [
+        16903336,
+        23546152,
+        23272224
+      ]
+    },
+    {
+      "count": 375,
+      "variant": "trace",
+      "trial": 1,
+      "wallMs": 5312.4000000003725,
+      "steps": {
+        "n": 300,
+        "p50": 0.7000000001862645,
+        "p95": 1.2000000001862645,
+        "p99": 1.699999999254942,
+        "total": 218.90000000875443
+      },
+      "intervals": {
+        "n": 95,
+        "p50": 33.40000000000009,
+        "p95": 150,
+        "p99": 366.5999999999999,
+        "total": 5299.699999999999
+      },
+      "renders": {
+        "n": 96,
+        "p50": 2.5,
+        "p95": 114.5,
+        "p99": 361.90000000037253,
+        "total": 1650.799999997951
+      },
+      "submissions": {
+        "n": 96,
+        "p50": 0.7999999998137355,
+        "p95": 112.29999999981374,
+        "p99": 359.79999999981374,
+        "total": 1452.7000000001863
+      },
+      "minEnemies": 375,
+      "projectiles": 125,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 3344,
+      "hudBatches": 104,
+      "poolStats": {
+        "hits": 216,
+        "requests": 330,
+        "peak": 114
+      },
+      "detail": {
+        "other": {
+          "Scene/Mesh/BufferGeometry/ShaderMaterial/0": 96,
+          "Scene/Mesh/BufferGeometry/MeshLambertMaterial/0": 864,
+          "Scene/body/BufferGeometry/MeshBasicMaterial/3": 192,
+          "Scene/head/BufferGeometry/MeshBasicMaterial/4": 192,
+          "Scene/weapon/BufferGeometry/MeshBasicMaterial/5": 186,
+          "Scene/battle-hit-sparks/BufferGeometry/ShaderMaterial/10": 23,
+          "Scene/Mesh/RingGeometry/MeshBasicMaterial/0": 1363,
+          "Group/skill-hit-lens/BufferGeometry/SpriteMaterial/0": 205
+        },
+        "cooldowns": 96,
+        "minimaps": 0,
+        "paints": 96,
+        "warnings": 1363,
+        "batchPeak": 125,
+        "capacity": 128
+      },
+      "groups": {
+        "projectiles": 39,
+        "monsters": 94,
+        "numbers": 90,
+        "other": 3121
+      },
+      "memory": {
+        "geometries": 21,
+        "textures": 16
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+      "trace": {
+        "sampledBytes": 244905068,
+        "samples": 7446,
+        "minor": 26,
+        "major": 1,
+        "gcMs": 17.211,
+        "longestMs": 1.936
+      },
+      "heap": [
+        16880252,
+        23531492,
+        23300652
+      ]
+    },
+    {
+      "count": 375,
+      "variant": "trace",
+      "trial": 2,
+      "wallMs": 5582.5999999996275,
+      "steps": {
+        "n": 300,
+        "p50": 0.6999999992549419,
+        "p95": 1.1000000005587935,
+        "p99": 1.7999999998137355,
+        "total": 215.40000000037253
+      },
+      "intervals": {
+        "n": 105,
+        "p50": 33.40000000000009,
+        "p95": 150,
+        "p99": 283.29999999999995,
+        "total": 5433.173999999999
+      },
+      "renders": {
+        "n": 106,
+        "p50": 2.5,
+        "p95": 125.5,
+        "p99": 290.59999999962747,
+        "total": 1935.7999999970198
+      },
+      "submissions": {
+        "n": 106,
+        "p50": 0.7000000001862645,
+        "p95": 123.3999999994412,
+        "p99": 288.20000000018626,
+        "total": 1723.0000000074506
+      },
+      "minEnemies": 375,
+      "projectiles": 125,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 3364,
+      "hudBatches": 104,
+      "poolStats": {
+        "hits": 221,
+        "requests": 335,
+        "peak": 114
+      },
+      "detail": {
+        "other": {
+          "Scene/Mesh/BufferGeometry/ShaderMaterial/0": 106,
+          "Scene/Mesh/BufferGeometry/MeshLambertMaterial/0": 954,
+          "Scene/body/BufferGeometry/MeshBasicMaterial/3": 212,
+          "Scene/head/BufferGeometry/MeshBasicMaterial/4": 212,
+          "Scene/weapon/BufferGeometry/MeshBasicMaterial/5": 206,
+          "Scene/battle-hit-sparks/BufferGeometry/ShaderMaterial/10": 21,
+          "Group/skill-hit-lens/BufferGeometry/SpriteMaterial/0": 212,
+          "Scene/Mesh/RingGeometry/MeshBasicMaterial/0": 1204
+        },
+        "cooldowns": 106,
+        "minimaps": 0,
+        "paints": 106,
+        "warnings": 1204,
+        "batchPeak": 125,
+        "capacity": 128
+      },
+      "groups": {
+        "projectiles": 40,
+        "monsters": 101,
+        "numbers": 96,
+        "other": 3127
+      },
+      "memory": {
+        "geometries": 21,
+        "textures": 16
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+      "trace": {
+        "sampledBytes": 246386352,
+        "samples": 7488,
+        "minor": 24,
+        "major": 1,
+        "gcMs": 17.770999999999997,
+        "longestMs": 2.321
+      },
+      "heap": [
+        16873836,
+        23530472,
+        23302772
+      ]
+    },
+    {
+      "count": 375,
+      "variant": "trace",
+      "trial": 3,
+      "wallMs": 5674,
+      "steps": {
+        "n": 300,
+        "p50": 0.6999999992549419,
+        "p95": 1.2000000001862645,
+        "p99": 1.7000000001862645,
+        "total": 213.70000000298023
+      },
+      "intervals": {
+        "n": 93,
+        "p50": 33.400000000000546,
+        "p95": 166.70000000000005,
+        "p99": 400,
+        "total": 5633.035999999999
+      },
+      "renders": {
+        "n": 94,
+        "p50": 2.5,
+        "p95": 121.1000000005588,
+        "p99": 407.09999999962747,
+        "total": 1938.1999999973923
+      },
+      "submissions": {
+        "n": 94,
+        "p50": 0.7000000001862645,
+        "p95": 118.59999999962747,
+        "p99": 404.5,
+        "total": 1747.4999999990687
+      },
+      "minEnemies": 375,
+      "projectiles": 125,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 3368,
+      "hudBatches": 101,
+      "poolStats": {
+        "hits": 226,
+        "requests": 340,
+        "peak": 114
+      },
+      "detail": {
+        "other": {
+          "Scene/Mesh/BufferGeometry/ShaderMaterial/0": 94,
+          "Scene/Mesh/BufferGeometry/MeshLambertMaterial/0": 846,
+          "Scene/body/BufferGeometry/MeshBasicMaterial/3": 188,
+          "Scene/head/BufferGeometry/MeshBasicMaterial/4": 188,
+          "Scene/weapon/BufferGeometry/MeshBasicMaterial/5": 182,
+          "Scene/Mesh/RingGeometry/MeshBasicMaterial/0": 1467,
+          "Scene/battle-hit-sparks/BufferGeometry/ShaderMaterial/10": 20,
+          "Group/skill-hit-lens/BufferGeometry/SpriteMaterial/0": 168
+        },
+        "cooldowns": 94,
+        "minimaps": 0,
+        "paints": 94,
+        "warnings": 1467,
+        "batchPeak": 125,
+        "capacity": 128
+      },
+      "groups": {
+        "projectiles": 35,
+        "monsters": 92,
+        "numbers": 88,
+        "other": 3153
+      },
+      "memory": {
+        "geometries": 21,
+        "textures": 15
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+      "trace": {
+        "sampledBytes": 231851912,
+        "samples": 7048,
+        "minor": 26,
+        "major": 1,
+        "gcMs": 18.849,
+        "longestMs": 2.298
+      },
+      "heap": [
+        16904468,
+        23422960,
+        23149484
+      ]
+    },
+    {
+      "count": 750,
+      "variant": "trace",
+      "trial": 0,
+      "wallMs": 6167.300000000745,
+      "steps": {
+        "n": 300,
+        "p50": 1.400000000372529,
+        "p95": 2.099999999627471,
+        "p99": 3.5,
+        "total": 427.99999999720603
+      },
+      "intervals": {
+        "n": 79,
+        "p50": 50,
+        "p95": 266.70000000000005,
+        "p99": 400,
+        "total": 5983.1
+      },
+      "renders": {
+        "n": 80,
+        "p50": 3.7999999998137355,
+        "p95": 244.40000000037253,
+        "p99": 388.20000000018626,
+        "total": 2432.200000005774
+      },
+      "submissions": {
+        "n": 80,
+        "p50": 0.7999999998137355,
+        "p95": 241.29999999981374,
+        "p99": 384.5,
+        "total": 2156.1000000033528
+      },
+      "minEnemies": 750,
+      "projectiles": 250,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 3859,
+      "hudBatches": 81,
+      "poolStats": {
+        "hits": 229,
+        "requests": 343,
+        "peak": 114
+      },
+      "detail": {
+        "other": {
+          "Scene/Mesh/BufferGeometry/ShaderMaterial/0": 80,
+          "Scene/Mesh/BufferGeometry/MeshLambertMaterial/0": 720,
+          "Scene/body/BufferGeometry/MeshBasicMaterial/3": 160,
+          "Scene/head/BufferGeometry/MeshBasicMaterial/4": 160,
+          "Scene/weapon/BufferGeometry/MeshBasicMaterial/5": 154,
+          "Scene/battle-hit-sparks/BufferGeometry/ShaderMaterial/10": 12,
+          "Scene/Mesh/RingGeometry/MeshBasicMaterial/0": 2291,
+          "Group/skill-hit-lens/BufferGeometry/SpriteMaterial/0": 107
+        },
+        "cooldowns": 80,
+        "minimaps": 0,
+        "paints": 80,
+        "warnings": 2291,
+        "batchPeak": 250,
+        "capacity": 256
+      },
+      "groups": {
+        "projectiles": 29,
+        "monsters": 75,
+        "numbers": 71,
+        "other": 3684
+      },
+      "memory": {
+        "geometries": 21,
+        "textures": 16
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+      "trace": {
+        "sampledBytes": 402577556,
+        "samples": 12230,
+        "minor": 28,
+        "major": 1,
+        "gcMs": 24.841,
+        "longestMs": 2.895
+      },
+      "heap": [
+        16973688,
+        26121296,
+        25786616
+      ]
+    },
+    {
+      "count": 750,
+      "variant": "trace",
+      "trial": 1,
+      "wallMs": 6451.9000000003725,
+      "steps": {
+        "n": 300,
+        "p50": 1.400000000372529,
+        "p95": 2.099999999627471,
+        "p99": 3.2000000001862645,
+        "total": 427.3999999985099
+      },
+      "intervals": {
+        "n": 77,
+        "p50": 50.099999999999454,
+        "p95": 333.3000000000002,
+        "p99": 466.6999999999998,
+        "total": 6416.4
+      },
+      "renders": {
+        "n": 78,
+        "p50": 3.7000000001862645,
+        "p95": 317.40000000037253,
+        "p99": 470.09999999962747,
+        "total": 2805.7999999988824
+      },
+      "submissions": {
+        "n": 78,
+        "p50": 0.7999999998137355,
+        "p95": 313.40000000037253,
+        "p99": 466.29999999981374,
+        "total": 2537.7000000001863
+      },
+      "minEnemies": 750,
+      "projectiles": 250,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 3876,
+      "hudBatches": 84,
+      "poolStats": {
+        "hits": 229,
+        "requests": 343,
+        "peak": 114
+      },
+      "detail": {
+        "other": {
+          "Scene/Mesh/BufferGeometry/ShaderMaterial/0": 78,
+          "Scene/Mesh/BufferGeometry/MeshLambertMaterial/0": 702,
+          "Scene/body/BufferGeometry/MeshBasicMaterial/3": 156,
+          "Scene/head/BufferGeometry/MeshBasicMaterial/4": 156,
+          "Scene/weapon/BufferGeometry/MeshBasicMaterial/5": 152,
+          "Scene/battle-hit-sparks/BufferGeometry/ShaderMaterial/10": 14,
+          "Scene/Mesh/RingGeometry/MeshBasicMaterial/0": 2334,
+          "Group/skill-hit-lens/BufferGeometry/SpriteMaterial/0": 104
+        },
+        "cooldowns": 78,
+        "minimaps": 0,
+        "paints": 78,
+        "warnings": 2334,
+        "batchPeak": 250,
+        "capacity": 256
+      },
+      "groups": {
+        "projectiles": 32,
+        "monsters": 76,
+        "numbers": 72,
+        "other": 3696
+      },
+      "memory": {
+        "geometries": 21,
+        "textures": 16
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+      "trace": {
+        "sampledBytes": 391107252,
+        "samples": 11882,
+        "minor": 26,
+        "major": 1,
+        "gcMs": 23.365999999999996,
+        "longestMs": 2.896
+      },
+      "heap": [
+        16947472,
+        25910368,
+        25566296
+      ]
+    },
+    {
+      "count": 750,
+      "variant": "trace",
+      "trial": 2,
+      "wallMs": 6140.5,
+      "steps": {
+        "n": 300,
+        "p50": 1.400000000372529,
+        "p95": 2.2000000001862645,
+        "p99": 3.1000000005587935,
+        "total": 429.5000000009313
+      },
+      "intervals": {
+        "n": 79,
+        "p50": 50,
+        "p95": 266.70000000000005,
+        "p99": 400,
+        "total": 5949.799999999999
+      },
+      "renders": {
+        "n": 80,
+        "p50": 3.6000000005587935,
+        "p95": 233.30000000074506,
+        "p99": 387.8999999994412,
+        "total": 2599.500000002794
+      },
+      "submissions": {
+        "n": 80,
+        "p50": 0.7999999998137355,
+        "p95": 230.3999999994412,
+        "p99": 384.5,
+        "total": 2335.699999996461
+      },
+      "minEnemies": 750,
+      "projectiles": 250,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 4141,
+      "hudBatches": 84,
+      "poolStats": {
+        "hits": 229,
+        "requests": 343,
+        "peak": 114
+      },
+      "detail": {
+        "other": {
+          "Scene/Mesh/BufferGeometry/ShaderMaterial/0": 80,
+          "Scene/Mesh/BufferGeometry/MeshLambertMaterial/0": 720,
+          "Scene/body/BufferGeometry/MeshBasicMaterial/3": 160,
+          "Scene/head/BufferGeometry/MeshBasicMaterial/4": 160,
+          "Scene/weapon/BufferGeometry/MeshBasicMaterial/5": 154,
+          "Scene/battle-hit-sparks/BufferGeometry/ShaderMaterial/10": 14,
+          "Scene/Mesh/RingGeometry/MeshBasicMaterial/0": 2570,
+          "Group/skill-hit-lens/BufferGeometry/SpriteMaterial/0": 108
+        },
+        "cooldowns": 80,
+        "minimaps": 0,
+        "paints": 80,
+        "warnings": 2570,
+        "batchPeak": 250,
+        "capacity": 256
+      },
+      "groups": {
+        "projectiles": 29,
+        "monsters": 74,
+        "numbers": 72,
+        "other": 3966
+      },
+      "memory": {
+        "geometries": 21,
+        "textures": 16
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+      "trace": {
+        "sampledBytes": 393139740,
+        "samples": 11944,
+        "minor": 26,
+        "major": 1,
+        "gcMs": 23.094000000000005,
+        "longestMs": 2.974
+      },
+      "heap": [
+        17057016,
+        26095712,
+        25761188
+      ]
+    },
+    {
+      "count": 750,
+      "variant": "trace",
+      "trial": 3,
+      "wallMs": 6226.200000000186,
+      "steps": {
+        "n": 300,
+        "p50": 1.3999999994412065,
+        "p95": 2.099999999627471,
+        "p99": 3.400000000372529,
+        "total": 419.5999999959022
+      },
+      "intervals": {
+        "n": 77,
+        "p50": 50,
+        "p95": 283.4000000000001,
+        "p99": 466.6999999999998,
+        "total": 6133.099999999999
+      },
+      "renders": {
+        "n": 78,
+        "p50": 3.7000000001862645,
+        "p95": 255.80000000074506,
+        "p99": 446.8999999994412,
+        "total": 2750.900000002235
+      },
+      "submissions": {
+        "n": 78,
+        "p50": 0.7999999998137355,
+        "p95": 243.5,
+        "p99": 443.70000000018626,
+        "total": 2485.400000001304
+      },
+      "minEnemies": 750,
+      "projectiles": 250,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 4109,
+      "hudBatches": 87,
+      "poolStats": {
+        "hits": 229,
+        "requests": 343,
+        "peak": 114
+      },
+      "detail": {
+        "other": {
+          "Scene/Mesh/BufferGeometry/ShaderMaterial/0": 78,
+          "Scene/Mesh/BufferGeometry/MeshLambertMaterial/0": 702,
+          "Scene/body/BufferGeometry/MeshBasicMaterial/3": 156,
+          "Scene/head/BufferGeometry/MeshBasicMaterial/4": 156,
+          "Scene/weapon/BufferGeometry/MeshBasicMaterial/5": 154,
+          "Scene/battle-hit-sparks/BufferGeometry/ShaderMaterial/10": 10,
+          "Scene/Mesh/RingGeometry/MeshBasicMaterial/0": 2591,
+          "Group/skill-hit-lens/BufferGeometry/SpriteMaterial/0": 90
+        },
+        "cooldowns": 78,
+        "minimaps": 0,
+        "paints": 78,
+        "warnings": 2591,
+        "batchPeak": 250,
+        "capacity": 256
+      },
+      "groups": {
+        "projectiles": 28,
+        "monsters": 73,
+        "numbers": 71,
+        "other": 3937
+      },
+      "memory": {
+        "geometries": 21,
+        "textures": 16
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+      "trace": {
+        "sampledBytes": 394511920,
+        "samples": 11983,
+        "minor": 27,
+        "major": 1,
+        "gcMs": 23.691999999999997,
+        "longestMs": 2.921
+      },
+      "heap": [
+        16968956,
+        26114108,
+        25768544
+      ]
+    },
+    {
+      "count": 1500,
+      "variant": "trace",
+      "trial": 0,
+      "wallMs": 6673.199999999255,
+      "steps": {
+        "n": 300,
+        "p50": 3.2000000001862645,
+        "p95": 4.2000000001862645,
+        "p99": 6.6000000005587935,
+        "total": 941.3999999975786
+      },
+      "intervals": {
+        "n": 63,
+        "p50": 66.69999999999982,
+        "p95": 349.89999999999964,
+        "p99": 533.3000000000002,
+        "total": 6583.199999999999
+      },
+      "renders": {
+        "n": 64,
+        "p50": 6.2999999998137355,
+        "p95": 309.80000000074506,
+        "p99": 502,
+        "total": 3228.7999999970198
+      },
+      "submissions": {
+        "n": 64,
+        "p50": 0.7999999998137355,
+        "p95": 302.20000000018626,
+        "p99": 495.5,
+        "total": 2817.8999999975786
+      },
+      "minEnemies": 1500,
+      "projectiles": 500,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 5361,
+      "hudBatches": 76,
+      "poolStats": {
+        "hits": 229,
+        "requests": 344,
+        "peak": 115
+      },
+      "detail": {
+        "other": {
+          "Scene/Mesh/BufferGeometry/ShaderMaterial/0": 64,
+          "Scene/Mesh/BufferGeometry/MeshLambertMaterial/0": 576,
+          "Scene/body/BufferGeometry/MeshBasicMaterial/3": 128,
+          "Scene/head/BufferGeometry/MeshBasicMaterial/4": 128,
+          "Scene/weapon/BufferGeometry/MeshBasicMaterial/5": 128,
+          "Scene/battle-hit-sparks/BufferGeometry/ShaderMaterial/10": 9,
+          "Scene/Mesh/RingGeometry/MeshBasicMaterial/0": 4109,
+          "Group/skill-hit-lens/BufferGeometry/SpriteMaterial/0": 80
+        },
+        "cooldowns": 64,
+        "minimaps": 0,
+        "paints": 64,
+        "warnings": 4109,
+        "batchPeak": 500,
+        "capacity": 512
+      },
+      "groups": {
+        "projectiles": 22,
+        "monsters": 59,
+        "numbers": 58,
+        "other": 5222
+      },
+      "memory": {
+        "geometries": 21,
+        "textures": 15
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+      "trace": {
+        "sampledBytes": 682650900,
+        "samples": 20693,
+        "minor": 36,
+        "major": 1,
+        "gcMs": 39.443000000000005,
+        "longestMs": 3.28
+      },
+      "heap": [
+        17322848,
+        30647520,
+        30285620
+      ]
+    },
+    {
+      "count": 1500,
+      "variant": "trace",
+      "trial": 1,
+      "wallMs": 6771.299999999814,
+      "steps": {
+        "n": 300,
+        "p50": 3.2000000001862645,
+        "p95": 4.2999999998137355,
+        "p99": 8,
+        "total": 951.60000001546
+      },
+      "intervals": {
+        "n": 63,
+        "p50": 66.69999999999982,
+        "p95": 350,
+        "p99": 516.6000000000004,
+        "total": 6749.7
+      },
+      "renders": {
+        "n": 64,
+        "p50": 6.5,
+        "p95": 316.8999999994412,
+        "p99": 491.79999999981374,
+        "total": 3256.999999994412
+      },
+      "submissions": {
+        "n": 64,
+        "p50": 0.8000000007450581,
+        "p95": 311.40000000037253,
+        "p99": 485.29999999981374,
+        "total": 2844.0000000009313
+      },
+      "minEnemies": 1500,
+      "projectiles": 500,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 5523,
+      "hudBatches": 79,
+      "poolStats": {
+        "hits": 229,
+        "requests": 344,
+        "peak": 115
+      },
+      "detail": {
+        "other": {
+          "Scene/Mesh/BufferGeometry/ShaderMaterial/0": 64,
+          "Scene/Mesh/BufferGeometry/MeshLambertMaterial/0": 576,
+          "Scene/body/BufferGeometry/MeshBasicMaterial/3": 128,
+          "Scene/head/BufferGeometry/MeshBasicMaterial/4": 128,
+          "Scene/weapon/BufferGeometry/MeshBasicMaterial/5": 128,
+          "Scene/battle-hit-sparks/BufferGeometry/ShaderMaterial/10": 9,
+          "Scene/Mesh/RingGeometry/MeshBasicMaterial/0": 4266,
+          "Group/skill-hit-lens/BufferGeometry/SpriteMaterial/0": 82
+        },
+        "cooldowns": 64,
+        "minimaps": 0,
+        "paints": 64,
+        "warnings": 4266,
+        "batchPeak": 499,
+        "capacity": 512
+      },
+      "groups": {
+        "projectiles": 23,
+        "monsters": 62,
+        "numbers": 57,
+        "other": 5381
+      },
+      "memory": {
+        "geometries": 21,
+        "textures": 16
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+      "trace": {
+        "sampledBytes": 673291532,
+        "samples": 20407,
+        "minor": 37,
+        "major": 1,
+        "gcMs": 40.463,
+        "longestMs": 2.632
+      },
+      "heap": [
+        17325564,
+        30646872,
+        30278364
+      ]
+    },
+    {
+      "count": 1500,
+      "variant": "trace",
+      "trial": 2,
+      "wallMs": 6655.0999999996275,
+      "steps": {
+        "n": 300,
+        "p50": 3.099999999627471,
+        "p95": 4.2000000001862645,
+        "p99": 6.400000000372529,
+        "total": 914.4999999944121
+      },
+      "intervals": {
+        "n": 61,
+        "p50": 66.69999999999982,
+        "p95": 383.1999999999998,
+        "p99": 633.1999999999998,
+        "total": 6633.099999999999
+      },
+      "renders": {
+        "n": 62,
+        "p50": 6.400000000372529,
+        "p95": 330.19999999925494,
+        "p99": 586.8000000007451,
+        "total": 3034.5000000018626
+      },
+      "submissions": {
+        "n": 62,
+        "p50": 0.8000000007450581,
+        "p95": 321.09999999962747,
+        "p99": 581.5,
+        "total": 2629.8000000016764
+      },
+      "minEnemies": 1500,
+      "projectiles": 500,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 3356,
+      "hudBatches": 74,
+      "poolStats": {
+        "hits": 229,
+        "requests": 344,
+        "peak": 115
+      },
+      "detail": {
+        "other": {
+          "Scene/Mesh/BufferGeometry/ShaderMaterial/0": 62,
+          "Scene/Mesh/BufferGeometry/MeshLambertMaterial/0": 558,
+          "Scene/body/BufferGeometry/MeshBasicMaterial/3": 124,
+          "Scene/head/BufferGeometry/MeshBasicMaterial/4": 124,
+          "Scene/weapon/BufferGeometry/MeshBasicMaterial/5": 124,
+          "Scene/battle-hit-sparks/BufferGeometry/ShaderMaterial/10": 6,
+          "Scene/Mesh/RingGeometry/MeshBasicMaterial/0": 2135,
+          "Group/skill-hit-lens/BufferGeometry/SpriteMaterial/0": 85
+        },
+        "cooldowns": 62,
+        "minimaps": 0,
+        "paints": 62,
+        "warnings": 2135,
+        "batchPeak": 500,
+        "capacity": 512
+      },
+      "groups": {
+        "projectiles": 23,
+        "monsters": 60,
+        "numbers": 55,
+        "other": 3218
+      },
+      "memory": {
+        "geometries": 21,
+        "textures": 15
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+      "trace": {
+        "sampledBytes": 670180372,
+        "samples": 20313,
+        "minor": 35,
+        "major": 1,
+        "gcMs": 37.98700000000001,
+        "longestMs": 3.787
+      },
+      "heap": [
+        17411060,
+        30576168,
+        30248272
+      ]
+    },
+    {
+      "count": 1500,
+      "variant": "trace",
+      "trial": 3,
+      "wallMs": 6733.9000000003725,
+      "steps": {
+        "n": 300,
+        "p50": 3,
+        "p95": 4,
+        "p99": 6.3999999994412065,
+        "total": 904.5000000009313
+      },
+      "intervals": {
+        "n": 63,
+        "p50": 66.69999999999982,
+        "p95": 333.2000000000007,
+        "p99": 549.9999999999995,
+        "total": 6649.700000000001
+      },
+      "renders": {
+        "n": 64,
+        "p50": 6,
+        "p95": 292.79999999981374,
+        "p99": 514.7999999998137,
+        "total": 3266.099999997765
+      },
+      "submissions": {
+        "n": 64,
+        "p50": 0.8000000007450581,
+        "p95": 285.5,
+        "p99": 506.8999999994412,
+        "total": 2860.9999999953434
+      },
+      "minEnemies": 1500,
+      "projectiles": 500,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 5405,
+      "hudBatches": 74,
+      "poolStats": {
+        "hits": 229,
+        "requests": 344,
+        "peak": 115
+      },
+      "detail": {
+        "other": {
+          "Scene/Mesh/BufferGeometry/ShaderMaterial/0": 64,
+          "Scene/Mesh/BufferGeometry/MeshLambertMaterial/0": 576,
+          "Scene/body/BufferGeometry/MeshBasicMaterial/3": 128,
+          "Scene/head/BufferGeometry/MeshBasicMaterial/4": 128,
+          "Scene/weapon/BufferGeometry/MeshBasicMaterial/5": 128,
+          "Scene/battle-hit-sparks/BufferGeometry/ShaderMaterial/10": 9,
+          "Scene/Mesh/RingGeometry/MeshBasicMaterial/0": 4155,
+          "Group/skill-hit-lens/BufferGeometry/SpriteMaterial/0": 80
+        },
+        "cooldowns": 64,
+        "minimaps": 0,
+        "paints": 64,
+        "warnings": 4155,
+        "batchPeak": 500,
+        "capacity": 512
+      },
+      "groups": {
+        "projectiles": 21,
+        "monsters": 59,
+        "numbers": 57,
+        "other": 5268
+      },
+      "memory": {
+        "geometries": 21,
+        "textures": 15
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+      "trace": {
+        "sampledBytes": 668887412,
+        "samples": 20268,
+        "minor": 36,
+        "major": 1,
+        "gcMs": 37.48100000000001,
+        "longestMs": 3.064
+      },
+      "heap": [
+        17317876,
+        30649772,
+        30285432
+      ]
+    }
+  ]
+}

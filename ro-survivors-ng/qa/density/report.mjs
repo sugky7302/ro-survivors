@@ -34,7 +34,14 @@ function summarize(runs) {
         projectilePct: 100 * groups.projectiles / draws,
       };
     }
+    const pipeline = run.pipeline;
     return {
+      ...(pipeline && {
+        pendingPct: 100 * pipeline.pending / (pipeline.ready + pipeline.pending),
+        hudMsPerPaint: pipeline.hudMs / pipeline.paints,
+        ...Object.fromEntries(Object.entries(run.composition).map(([name, event]) =>
+          [name + 'MsPerFrame', event.totalMs / renders.n])),
+      }),
       p50: intervals.p50, p95: intervals.p95, p99: intervals.p99, step95: steps.p95,
       render95: renders.p95, submit95: submissions.p95, calls: draws / renders.n,
       hud: run.hudBatches, fps: renders.n / seconds, seconds,
@@ -43,10 +50,10 @@ function summarize(runs) {
     };
   });
   const summary = {};
-  for (const key of Object.keys(rows[0])) {
+  for (const key of new Set(rows.flatMap(row => Object.keys(row)))) {
     const values = rows.map(row => row[key]);
     // 缺值表示本輪沒有這種事件，不把它當作零毫秒或零命中率。
-    summary[key] = values.includes(null) ? null : Number(values.sort((a, b) => a - b)[1].toFixed(2));
+    summary[key] = values.every(Number.isFinite) ? Number(values.sort((a, b) => a - b)[1].toFixed(2)) : null;
   }
   return summary;
 }

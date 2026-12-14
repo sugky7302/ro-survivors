@@ -1,6 +1,7 @@
-/** 對離場前掛在場景的物件保留弱參照，區分仍可存取的物件與 WebGL 刪除計數。 */
+/** 以弱參照追蹤歷次離場物件，按幾何物件身分辨認跨局共用的資源。 */
 export function observeLifetime() {
   const visits = [];
+  const owners = new WeakMap();
   const intervals = new Set();
   const start = window.setInterval;
   const cancel = window.clearInterval;
@@ -23,7 +24,12 @@ export function observeLifetime() {
       const textures = new Set();
       const geometries = new Set();
       scene.world.sceneRef.traverse(object => {
-        if (object.geometry) geometries.add(object.geometry);
+        if (object.geometry) {
+          geometries.add(object.geometry);
+          // 只記錄類型字串，避免量測器透過使用者物件持有整個場景。
+          if (!owners.has(object.geometry)) owners.set(object.geometry, new Set());
+          owners.get(object.geometry).add(object.type);
+        }
         if (!object.material) return;
         for (const material of [object.material].flat()) {
           materials.add(material);
@@ -58,6 +64,9 @@ export function observeLifetime() {
       ...status, visits: visits.length, intervals: intervals.size,
       before: Object.fromEntries(weak.map(([key, refs]) => [key, refs.length])),
       retained: Object.fromEntries(Object.entries(live).map(([key, seen]) => [key, seen.size])),
+      retainedGeometries: Array.from(live.geometries, geometry => ({
+        id: geometry.id, type: geometry.type, owners: [...owners.get(geometry)],
+      })),
     };
   };
 }

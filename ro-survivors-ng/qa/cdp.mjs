@@ -167,12 +167,13 @@ class CdpConnection {
   }
 }
 
-/** 啟動 headless Chrome 並回傳操作控制器。 */
+/** 啟動隔離的 headless Chrome。預設沿用 SwiftShader，Metal 測試須另核對 WebGL 實際裝置。 */
 export async function launchChrome(options = {}) {
   const {
     width = 1280,
     height = 800,
     mobile = false,
+    metal = false,
     chromePath = findChromeBinary(),
     downloadDir: customDownloadDir,
     extraArgs = [],
@@ -205,8 +206,7 @@ export async function launchChrome(options = {}) {
     '--no-sandbox',
     '--disable-dev-shm-usage',
     '--use-gl=angle',
-    '--use-angle=swiftshader',
-    '--enable-unsafe-swiftshader',
+    ...(metal ? ['--use-angle=metal'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']),
     '--ignore-gpu-blocklist',
     `--window-size=${width},${height}`,
     ...extraArgs,

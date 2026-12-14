@@ -1,0 +1,827 @@
+{
+  "browser": "Chrome/159.0.8154.58",
+  "cpu": "Apple M1 Pro",
+  "viewport": [
+    1280,
+    800
+  ],
+  "seed": 40702,
+  "runs": [
+    {
+      "count": 1500,
+      "variant": "full",
+      "trial": 0,
+      "wallMs": 5025.399999999441,
+      "steps": {
+        "n": 300,
+        "p50": 3.099999999627471,
+        "p95": 4.099999999627471,
+        "p99": 6.7000000001862645,
+        "total": 915.1999999955297
+      },
+      "intervals": {
+        "n": 299,
+        "p50": 16.699999999999818,
+        "p95": 16.799999999999955,
+        "p99": 16.800000000000182,
+        "total": 5016.433999999996
+      },
+      "renders": {
+        "n": 300,
+        "p50": 5,
+        "p95": 7.2000000001862645,
+        "p99": 16.5,
+        "total": 1646.2000000057742
+      },
+      "submissions": {
+        "n": 300,
+        "p50": 0.6999999992549419,
+        "p95": 2.199999999254942,
+        "p99": 5.7999999998137355,
+        "total": 295.09999999497086
+      },
+      "minEnemies": 1500,
+      "projectiles": 500,
+      "pipeline": {
+        "ready": 281,
+        "pending": 18,
+        "hudMs": 35.4000000031665,
+        "paints": 300
+      },
+      "gameMs": 5000,
+      "draws": 23326,
+      "hudBatches": 258,
+      "poolStats": {
+        "hits": 228,
+        "requests": 343,
+        "peak": 115
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 21,
+        "textures": 15
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "composition": {
+        "RasterTask": {
+          "count": 677,
+          "totalMs": 40.798000000000066,
+          "maxMs": 1.438
+        },
+        "Display::DrawAndSwap": {
+          "count": 301,
+          "totalMs": 33.10700000000002,
+          "maxMs": 2.303
+        },
+        "UpdateLayoutTree": {
+          "count": 399,
+          "totalMs": 32.739000000000004,
+          "maxMs": 0.283
+        },
+        "PrePaint": {
+          "count": 299,
+          "totalMs": 16.675,
+          "maxMs": 0.246
+        },
+        "Paint": {
+          "count": 449,
+          "totalMs": 31.681999999999963,
+          "maxMs": 0.278
+        },
+        "Layerize": {
+          "count": 287,
+          "totalMs": 16.48399999999999,
+          "maxMs": 0.197
+        },
+        "Layout": {
+          "count": 115,
+          "totalMs": 19.955,
+          "maxMs": 0.953
+        }
+      },
+      "heap": [
+        17629408,
+        99556408,
+        30766480
+      ]
+    },
+    {
+      "count": 1500,
+      "variant": "hudPaintOff",
+      "trial": 0,
+      "wallMs": 5022.299999999814,
+      "steps": {
+        "n": 300,
+        "p50": 3.2000000001862645,
+        "p95": 4.2000000001862645,
+        "p99": 6.6000000005587935,
+        "total": 945.2000000039116
+      },
+      "intervals": {
+        "n": 299,
+        "p50": 16.699999999999818,
+        "p95": 16.799999999999727,
+        "p99": 16.800000000000182,
+        "total": 5016.499999999994
+      },
+      "renders": {
+        "n": 300,
+        "p50": 4.8999999994412065,
+        "p95": 7,
+        "p99": 13.600000000558794,
+        "total": 1604.7999999988824
+      },
+      "submissions": {
+        "n": 300,
+        "p50": 0.6000000005587935,
+        "p95": 2,
+        "p99": 4.400000000372529,
+        "total": 286.4999999990687
+      },
+      "minEnemies": 1500,
+      "projectiles": 500,
+      "pipeline": {
+        "ready": 284,
+        "pending": 15,
+        "hudMs": 0.10000000055879354,
+        "paints": 300
+      },
+      "gameMs": 5000,
+      "draws": 23828,
+      "hudBatches": 0,
+      "poolStats": {
+        "hits": 228,
+        "requests": 343,
+        "peak": 115
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 21,
+        "textures": 15
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "composition": {
+        "UpdateLayoutTree": {
+          "count": 337,
+          "totalMs": 13.387999999999966,
+          "maxMs": 1.426
+        },
+        "Layout": {
+          "count": 40,
+          "totalMs": 11.779,
+          "maxMs": 2.104
+        },
+        "PrePaint": {
+          "count": 299,
+          "totalMs": 13.277999999999997,
+          "maxMs": 0.224
+        },
+        "Paint": {
+          "count": 107,
+          "totalMs": 14.564000000000004,
+          "maxMs": 0.336
+        },
+        "Layerize": {
+          "count": 272,
+          "totalMs": 6.509000000000019,
+          "maxMs": 0.197
+        },
+        "RasterTask": {
+          "count": 57,
+          "totalMs": 8.275999999999998,
+          "maxMs": 0.384
+        },
+        "Display::DrawAndSwap": {
+          "count": 300,
+          "totalMs": 32.84300000000002,
+          "maxMs": 0.199
+        }
+      },
+      "heap": [
+        17341348,
+        118596024,
+        30066148
+      ]
+    },
+    {
+      "count": 1500,
+      "variant": "hudPaintOff",
+      "trial": 1,
+      "wallMs": 5037.4000000003725,
+      "steps": {
+        "n": 300,
+        "p50": 3.2000000001862645,
+        "p95": 4.199999999254942,
+        "p99": 6.7000000001862645,
+        "total": 939.7000000011176
+      },
+      "intervals": {
+        "n": 299,
+        "p50": 16.699999999999818,
+        "p95": 16.700000000000728,
+        "p99": 16.800000000000182,
+        "total": 5016.400000000005
+      },
+      "renders": {
+        "n": 300,
+        "p50": 4.800000000745058,
+        "p95": 7.300000000745058,
+        "p99": 14,
+        "total": 1612.0999999828637
+      },
+      "submissions": {
+        "n": 300,
+        "p50": 0.6999999992549419,
+        "p95": 2.099999999627471,
+        "p99": 5.099999999627471,
+        "total": 291.7999999942258
+      },
+      "minEnemies": 1500,
+      "projectiles": 500,
+      "pipeline": {
+        "ready": 285,
+        "pending": 14,
+        "hudMs": 0.30000000074505806,
+        "paints": 300
+      },
+      "gameMs": 5000,
+      "draws": 23826,
+      "hudBatches": 0,
+      "poolStats": {
+        "hits": 228,
+        "requests": 343,
+        "peak": 115
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 21,
+        "textures": 15
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "composition": {
+        "Display::DrawAndSwap": {
+          "count": 300,
+          "totalMs": 32.67200000000002,
+          "maxMs": 0.226
+        },
+        "UpdateLayoutTree": {
+          "count": 338,
+          "totalMs": 11.863999999999978,
+          "maxMs": 0.273
+        },
+        "PrePaint": {
+          "count": 299,
+          "totalMs": 13.094999999999994,
+          "maxMs": 0.152
+        },
+        "Paint": {
+          "count": 105,
+          "totalMs": 14.495,
+          "maxMs": 0.255
+        },
+        "Layerize": {
+          "count": 268,
+          "totalMs": 6.400000000000015,
+          "maxMs": 0.185
+        },
+        "RasterTask": {
+          "count": 55,
+          "totalMs": 8.902,
+          "maxMs": 0.564
+        },
+        "Layout": {
+          "count": 40,
+          "totalMs": 9.735,
+          "maxMs": 0.753
+        }
+      },
+      "heap": [
+        17415176,
+        99161668,
+        30056152
+      ]
+    },
+    {
+      "count": 1500,
+      "variant": "full",
+      "trial": 1,
+      "wallMs": 5035.200000000186,
+      "steps": {
+        "n": 300,
+        "p50": 3.099999999627471,
+        "p95": 4,
+        "p99": 6.599999999627471,
+        "total": 906.3999999947846
+      },
+      "intervals": {
+        "n": 299,
+        "p50": 16.699999999999818,
+        "p95": 16.700000000000728,
+        "p99": 16.800000000000068,
+        "total": 5016.468000000005
+      },
+      "renders": {
+        "n": 300,
+        "p50": 4.900000000372529,
+        "p95": 6.8999999994412065,
+        "p99": 14.5,
+        "total": 1634.500000002794
+      },
+      "submissions": {
+        "n": 300,
+        "p50": 0.6999999992549419,
+        "p95": 2.099999999627471,
+        "p99": 4.3999999994412065,
+        "total": 294.8999999947846
+      },
+      "minEnemies": 1500,
+      "projectiles": 500,
+      "pipeline": {
+        "ready": 287,
+        "pending": 12,
+        "hudMs": 36.30000000447035,
+        "paints": 300
+      },
+      "gameMs": 5000,
+      "draws": 23826,
+      "hudBatches": 264,
+      "poolStats": {
+        "hits": 228,
+        "requests": 343,
+        "peak": 115
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 21,
+        "textures": 15
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "composition": {
+        "Display::DrawAndSwap": {
+          "count": 301,
+          "totalMs": 31.255000000000038,
+          "maxMs": 0.28
+        },
+        "RasterTask": {
+          "count": 700,
+          "totalMs": 37.13400000000001,
+          "maxMs": 0.7
+        },
+        "UpdateLayoutTree": {
+          "count": 402,
+          "totalMs": 33.984,
+          "maxMs": 1.479
+        },
+        "PrePaint": {
+          "count": 299,
+          "totalMs": 16.39,
+          "maxMs": 0.24
+        },
+        "Paint": {
+          "count": 485,
+          "totalMs": 33.87599999999999,
+          "maxMs": 0.33
+        },
+        "Layerize": {
+          "count": 288,
+          "totalMs": 16.939999999999998,
+          "maxMs": 0.196
+        },
+        "Layout": {
+          "count": 112,
+          "totalMs": 21.309000000000008,
+          "maxMs": 2.179
+        }
+      },
+      "heap": [
+        17327420,
+        115433100,
+        30499832
+      ]
+    },
+    {
+      "count": 1500,
+      "variant": "full",
+      "trial": 2,
+      "wallMs": 5031.5,
+      "steps": {
+        "n": 300,
+        "p50": 3.199999999254942,
+        "p95": 4,
+        "p99": 6.6000000005587935,
+        "total": 927.2999999998137
+      },
+      "intervals": {
+        "n": 299,
+        "p50": 16.699999999999818,
+        "p95": 16.799999999999955,
+        "p99": 16.800000000000182,
+        "total": 5016.399999999995
+      },
+      "renders": {
+        "n": 300,
+        "p50": 5.099999999627471,
+        "p95": 7,
+        "p99": 13.400000000372529,
+        "total": 1665.1000000033528
+      },
+      "submissions": {
+        "n": 300,
+        "p50": 0.7000000001862645,
+        "p95": 2.099999999627471,
+        "p99": 4.300000000745058,
+        "total": 302.7000000057742
+      },
+      "minEnemies": 1500,
+      "projectiles": 500,
+      "pipeline": {
+        "ready": 284,
+        "pending": 15,
+        "hudMs": 36.1999999973923,
+        "paints": 300
+      },
+      "gameMs": 5000,
+      "draws": 24323,
+      "hudBatches": 267,
+      "poolStats": {
+        "hits": 228,
+        "requests": 343,
+        "peak": 115
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 21,
+        "textures": 15
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "composition": {
+        "Display::DrawAndSwap": {
+          "count": 300,
+          "totalMs": 31.761000000000035,
+          "maxMs": 0.268
+        },
+        "UpdateLayoutTree": {
+          "count": 399,
+          "totalMs": 32.11399999999999,
+          "maxMs": 0.265
+        },
+        "PrePaint": {
+          "count": 299,
+          "totalMs": 16.278000000000002,
+          "maxMs": 0.177
+        },
+        "Paint": {
+          "count": 470,
+          "totalMs": 35.01999999999993,
+          "maxMs": 1.243
+        },
+        "Layerize": {
+          "count": 288,
+          "totalMs": 15.838000000000001,
+          "maxMs": 0.196
+        },
+        "RasterTask": {
+          "count": 686,
+          "totalMs": 35.380999999999986,
+          "maxMs": 0.535
+        },
+        "Layout": {
+          "count": 108,
+          "totalMs": 19.009999999999998,
+          "maxMs": 0.772
+        }
+      },
+      "heap": [
+        17413744,
+        111515000,
+        30473796
+      ]
+    },
+    {
+      "count": 1500,
+      "variant": "hudPaintOff",
+      "trial": 2,
+      "wallMs": 5032.5999999996275,
+      "steps": {
+        "n": 300,
+        "p50": 3.099999999627471,
+        "p95": 4.1000000005587935,
+        "p99": 6.7000000001862645,
+        "total": 914.4999999953434
+      },
+      "intervals": {
+        "n": 299,
+        "p50": 16.699999999999818,
+        "p95": 16.799999999999727,
+        "p99": 16.800000000000182,
+        "total": 5016.399999999998
+      },
+      "renders": {
+        "n": 300,
+        "p50": 4.800000000745058,
+        "p95": 6.7000000001862645,
+        "p99": 14.599999999627471,
+        "total": 1592.7000000094995
+      },
+      "submissions": {
+        "n": 300,
+        "p50": 0.6000000005587935,
+        "p95": 2.1000000005587935,
+        "p99": 3.7000000001862645,
+        "total": 286.20000000298023
+      },
+      "minEnemies": 1500,
+      "projectiles": 500,
+      "pipeline": {
+        "ready": 287,
+        "pending": 12,
+        "hudMs": 0.5,
+        "paints": 300
+      },
+      "gameMs": 5000,
+      "draws": 23825,
+      "hudBatches": 0,
+      "poolStats": {
+        "hits": 228,
+        "requests": 343,
+        "peak": 115
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 21,
+        "textures": 15
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "composition": {
+        "Display::DrawAndSwap": {
+          "count": 301,
+          "totalMs": 32.557,
+          "maxMs": 0.208
+        },
+        "UpdateLayoutTree": {
+          "count": 338,
+          "totalMs": 11.806999999999977,
+          "maxMs": 0.269
+        },
+        "PrePaint": {
+          "count": 299,
+          "totalMs": 12.894999999999996,
+          "maxMs": 0.144
+        },
+        "Paint": {
+          "count": 105,
+          "totalMs": 14.540000000000001,
+          "maxMs": 0.282
+        },
+        "Layerize": {
+          "count": 267,
+          "totalMs": 6.454000000000016,
+          "maxMs": 0.188
+        },
+        "RasterTask": {
+          "count": 56,
+          "totalMs": 8.577,
+          "maxMs": 0.51
+        },
+        "Layout": {
+          "count": 40,
+          "totalMs": 9.918,
+          "maxMs": 0.767
+        }
+      },
+      "heap": [
+        17350992,
+        135217856,
+        30063316
+      ]
+    },
+    {
+      "count": 1500,
+      "variant": "hudPaintOff",
+      "trial": 3,
+      "wallMs": 5037,
+      "steps": {
+        "n": 300,
+        "p50": 3,
+        "p95": 4.099999999627471,
+        "p99": 5.900000000372529,
+        "total": 908.0999999977648
+      },
+      "intervals": {
+        "n": 299,
+        "p50": 16.699999999999818,
+        "p95": 16.799999999999727,
+        "p99": 16.800000000000182,
+        "total": 5016.534000000002
+      },
+      "renders": {
+        "n": 300,
+        "p50": 4.7999999998137355,
+        "p95": 7,
+        "p99": 14.399999999441206,
+        "total": 1587.4000000031665
+      },
+      "submissions": {
+        "n": 300,
+        "p50": 0.7000000001862645,
+        "p95": 2.099999999627471,
+        "p99": 4.8999999994412065,
+        "total": 288.90000000037253
+      },
+      "minEnemies": 1500,
+      "projectiles": 500,
+      "pipeline": {
+        "ready": 286,
+        "pending": 13,
+        "hudMs": 0.2000000011175871,
+        "paints": 300
+      },
+      "gameMs": 5000,
+      "draws": 23824,
+      "hudBatches": 0,
+      "poolStats": {
+        "hits": 228,
+        "requests": 343,
+        "peak": 115
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 21,
+        "textures": 15
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "composition": {
+        "Display::DrawAndSwap": {
+          "count": 300,
+          "totalMs": 32.60000000000002,
+          "maxMs": 0.205
+        },
+        "UpdateLayoutTree": {
+          "count": 338,
+          "totalMs": 11.788999999999984,
+          "maxMs": 0.277
+        },
+        "PrePaint": {
+          "count": 299,
+          "totalMs": 13.181000000000003,
+          "maxMs": 0.145
+        },
+        "Paint": {
+          "count": 105,
+          "totalMs": 14.470999999999997,
+          "maxMs": 0.319
+        },
+        "Layerize": {
+          "count": 262,
+          "totalMs": 6.239000000000014,
+          "maxMs": 0.176
+        },
+        "RasterTask": {
+          "count": 56,
+          "totalMs": 8.570000000000002,
+          "maxMs": 0.395
+        },
+        "Layout": {
+          "count": 40,
+          "totalMs": 9.975,
+          "maxMs": 0.774
+        }
+      },
+      "heap": [
+        17413876,
+        104657024,
+        30065452
+      ]
+    },
+    {
+      "count": 1500,
+      "variant": "full",
+      "trial": 3,
+      "wallMs": 5029.299999999814,
+      "steps": {
+        "n": 300,
+        "p50": 3.2000000001862645,
+        "p95": 4.1000000005587935,
+        "p99": 6,
+        "total": 926.6999999992549
+      },
+      "intervals": {
+        "n": 299,
+        "p50": 16.699999999999818,
+        "p95": 16.799999999999955,
+        "p99": 16.800000000000182,
+        "total": 5016.333999999995
+      },
+      "renders": {
+        "n": 300,
+        "p50": 5.099999999627471,
+        "p95": 6.7999999998137355,
+        "p99": 13.300000000745058,
+        "total": 1656.6999999973923
+      },
+      "submissions": {
+        "n": 300,
+        "p50": 0.7000000001862645,
+        "p95": 2,
+        "p99": 4,
+        "total": 294.9999999906868
+      },
+      "minEnemies": 1500,
+      "projectiles": 500,
+      "pipeline": {
+        "ready": 286,
+        "pending": 13,
+        "hudMs": 36.1999999973923,
+        "paints": 300
+      },
+      "gameMs": 5000,
+      "draws": 23826,
+      "hudBatches": 272,
+      "poolStats": {
+        "hits": 228,
+        "requests": 343,
+        "peak": 115
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 21,
+        "textures": 15
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "composition": {
+        "Display::DrawAndSwap": {
+          "count": 300,
+          "totalMs": 31.349000000000032,
+          "maxMs": 0.315
+        },
+        "UpdateLayoutTree": {
+          "count": 399,
+          "totalMs": 32.79499999999998,
+          "maxMs": 0.275
+        },
+        "PrePaint": {
+          "count": 299,
+          "totalMs": 16.00100000000002,
+          "maxMs": 0.185
+        },
+        "Paint": {
+          "count": 466,
+          "totalMs": 32.755999999999986,
+          "maxMs": 0.305
+        },
+        "Layerize": {
+          "count": 290,
+          "totalMs": 15.93799999999999,
+          "maxMs": 0.173
+        },
+        "RasterTask": {
+          "count": 681,
+          "totalMs": 35.224000000000025,
+          "maxMs": 0.518
+        },
+        "Layout": {
+          "count": 114,
+          "totalMs": 19.632000000000005,
+          "maxMs": 0.784
+        }
+      },
+      "heap": [
+        17417640,
+        113687016,
+        30468264
+      ]
+    }
+  ]
+}
