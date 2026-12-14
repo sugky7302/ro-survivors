@@ -902,6 +902,19 @@ export function bindMageSkillVisuals(services: BattleRenderServices) {
       this.addStr(`str_firehit${this.fireHitIndex++ % 3 + 1}`, point, scale);
     }
 
+    /** 預載兩張命中貼圖並借出一個同材質的精靈。整組留在回收池，不推進命中序號。 */
+    prepareHitLens(): THREE.Sprite | undefined {
+      if (this.disposed) return undefined;
+      const first = this.fileTexture('tex_lens1');
+      const second = this.fileTexture('tex_lens2');
+      if (!first || !second) return undefined;
+      const sprites = this.lensPool.acquire();
+      this.lensPool.release(sprites);
+      const source = sprites[0]!;
+      source.material.map = first;
+      return source;
+    }
+
     /** 疊加兩種鏡頭光芒。任一貼圖缺失時略過整組光芒。 */
     private addLens(point: Point): void {
       const textures = [this.fileTexture('tex_lens1'), this.fileTexture('tex_lens2')];

@@ -1,3 +1,4 @@
+import { buildFloorChunks, type FloorChunk } from './floor-geometry';
 import { TerrainResources } from '../resources/terrain-resources';
 import * as THREE from 'three';
 import { decodeWallGeometry } from './wall-geometry';
@@ -161,9 +162,8 @@ export class TerrainRenderer {
   private waterFrameAccum = 0;
   private waterFrameInterval = 1 / 3;
   private waterSpec: WaterSpec | undefined;
-  private floorGeometry: THREE.BufferGeometry | null = null;
+  private floorChunks: FloorChunk[] = [];
   private floorMaterial: THREE.ShaderMaterial | null = null;
-  private floorCellIndices: number[] = [];
   private readonly themedMeshes = new Map<string, THREE.Mesh[]>();
   private readonly themeCellsCache = new Map<string, Float32Array>();
   private readonly themedWaterCache = new Map<string, THREE.Texture[]>();
@@ -244,10 +244,10 @@ export class TerrainRenderer {
       this.themeCellsCache.set(themeId, cells);
     }
 
-    if (this.floorGeometry) {
-      const uvAttr = this.floorGeometry.getAttribute('uv');
+    for (const { geometry, cellIndices } of this.floorChunks) {
+      const uvAttr = geometry.getAttribute('uv');
       if (uvAttr instanceof THREE.BufferAttribute && uvAttr.array instanceof Float32Array) {
-        if (applyThemeCellsToUvs(uvAttr.array, this.floorCellIndices, cells)) {
+        if (applyThemeCellsToUvs(uvAttr.array, cellIndices, cells)) {
           uvAttr.needsUpdate = true;
         }
       }
@@ -335,9 +335,8 @@ export class TerrainRenderer {
     this.themedWaterCache.clear();
     this.waterFrames = [];
     this.waterMesh = null;
-    this.floorGeometry = null;
+    this.floorChunks = [];
     this.floorMaterial = null;
-    this.floorCellIndices = [];
     this.minimapCanvas = null;
     this.metadata = null;
     this.heights = null;
@@ -437,42 +436,11 @@ export class TerrainRenderer {
     shadow.colorSpace = THREE.NoColorSpace;
     light.colorSpace = THREE.NoColorSpace;
 
-    const positions: number[] = [];
-    const uvs: number[] = [];
-    const indices: number[] = [];
-    const cellIndices: number[] = [];
-    for (let row = 0; row < map.height; row += 1) {
-      for (let col = 0; col < map.width; col += 1) {
-        const cellIndex = row * map.width + col;
-        const uvOffset = cellIndex * 8;
-        if (!Number.isFinite(cells[uvOffset])) continue;
-        cellIndices.push(cellIndex);
-        const hOffset = cellIndex * 4;
-        const vertex = positions.length / 3;
-        const left = col * CELL_SIZE + this.mapOffsetX;
-        const top = row * CELL_SIZE + this.mapOffsetY;
-        positions.push(
-          left, -heights[hOffset] * this.heightScale, top,
-          left + CELL_SIZE, -heights[hOffset + 1] * this.heightScale, top,
-          left, -heights[hOffset + 2] * this.heightScale, top + CELL_SIZE,
-          left + CELL_SIZE, -heights[hOffset + 3] * this.heightScale, top + CELL_SIZE,
-        );
-        uvs.push(
-          cells[uvOffset], cells[uvOffset + 1],
-          cells[uvOffset + 2], cells[uvOffset + 3],
-          cells[uvOffset + 4], cells[uvOffset + 5],
-          cells[uvOffset + 6], cells[uvOffset + 7],
-        );
-        indices.push(vertex, vertex + 2, vertex + 1, vertex + 1, vertex + 2, vertex + 3);
-      }
-    }
-    if (!positions.length) return;
-    this.floorCellIndices = cellIndices;
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-    geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-    geometry.setIndex(indices);
-    geometry.computeVertexNormals();
+    this.floorChunks = buildFloorChunks({
+      width: map.width, height: map.height, cells, heights, cellSize: CELL_SIZE,
+      offsetX: this.mapOffsetX, offsetY: this.mapOffsetY, heightScale: this.heightScale,
+    });
+    if (!this.floorChunks.length) return;
 
     const material = new THREE.ShaderMaterial({
       uniforms: {
@@ -508,11 +476,12 @@ export class TerrainRenderer {
         }`,
       side: THREE.DoubleSide,
     });
-    const mesh = new THREE.Mesh(geometry, material);
-    mesh.receiveShadow = true;
-    this.floorGeometry = geometry;
     this.floorMaterial = material;
-    this.resources.mount(this.scene, mesh);
+    for (const { geometry } of this.floorChunks) {
+      const mesh = new THREE.Mesh(geometry, material);
+      mesh.receiveShadow = true;
+      this.resources.mount(this.scene, mesh);
+    }
   }
 
   /** 使用地圖的牆面 UV 建立側面，並沿用地面的光影圖集。 */
@@ -703,18 +672,20 @@ export class TerrainRenderer {
     const positions: number[] = [];
     const uvs: number[] = [];
     const indices: number[] = [];
-    for (const cell of this.floorCellIndices) {
-      const offset = cell * 4;
-      const deepest = Math.max(heights[offset], heights[offset + 1], heights[offset + 2], heights[offset + 3]);
-      if (!Number.isFinite(deepest) || deepest < threshold) continue;
-      const column = cell % columns;
-      const row = Math.floor(cell / columns);
-      const start = positions.length / 3;
-      for (const [x, z] of [[column, row], [column + 1, row], [column, row + 1], [column + 1, row + 1]]) {
-        positions.push(x * CELL_SIZE, 0, z * CELL_SIZE);
-        uvs.push(x / 4, z / 4);
+    for (const { cellIndices } of this.floorChunks) {
+      for (const cell of cellIndices) {
+        const offset = cell * 4;
+        const deepest = Math.max(heights[offset], heights[offset + 1], heights[offset + 2], heights[offset + 3]);
+        if (!Number.isFinite(deepest) || deepest < threshold) continue;
+        const column = cell % columns;
+        const row = Math.floor(cell / columns);
+        const start = positions.length / 3;
+        for (const [x, z] of [[column, row], [column + 1, row], [column, row + 1], [column + 1, row + 1]]) {
+          positions.push(x * CELL_SIZE, 0, z * CELL_SIZE);
+          uvs.push(x / 4, z / 4);
+        }
+        indices.push(start, start + 2, start + 1, start + 1, start + 2, start + 3);
       }
-      indices.push(start, start + 2, start + 1, start + 1, start + 2, start + 3);
     }
     if (!indices.length) return null;
     const geometry = new THREE.BufferGeometry();

@@ -490,3 +490,23 @@ it('連續普攻重用一組光芒，重疊命中分開顯示，離場釋放所�
   effects.dispose();
   expect(otherRelease).toHaveBeenCalledOnce();
 });
+
+it('命中光芒暖機不顯示精靈，首擊重用材質且保留原始方向與離場清理', () => {
+  const manifest = { fxTextures: { tex_lens1: 'lens1.png', tex_lens2: 'lens2.png' } } as unknown as AssetManifest;
+  const load = vi.spyOn(THREE.TextureLoader.prototype, 'load').mockReturnValue(new THREE.Texture());
+  const group = new THREE.Group();
+  const effects = new MageSkillVisuals(group, manifest, () => 0, new THREE.PerspectiveCamera());
+  const source = effects.prepareHitLens()!;
+  const release = vi.spyOn(source.material, 'dispose');
+  expect(source.parent).toBeNull();
+  expect(source.visible).toBe(false);
+  expect(source.material.map).toBeTruthy();
+  expect(effects.prepareHitLens()).toBe(source);
+  effects.addImpact({ type: 'damage', x: 40, y: 50, amount: 20, crit: false, isPlayerTarget: false, skillId: 'atk_sword' });
+  expect(load).toHaveBeenCalledTimes(2);
+  expect(group.getObjectByName('skill-hit-lens')).toBe(source);
+  expect(source.material.rotation).toBeCloseTo(-8 * Math.PI / 180);
+  effects.dispose();
+  expect(release).toHaveBeenCalledOnce();
+  expect(effects.prepareHitLens()).toBeUndefined();
+});

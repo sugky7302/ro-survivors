@@ -1,3 +1,4 @@
+import { warmHitDraw } from '../effects/hit-feedback/warm-hit-draw';
 import { spriteFrame } from '../sprites/sprite-frame';
 import * as THREE from 'three';
 import type {
@@ -146,6 +147,7 @@ export function bindBattleScene(services: BattleRenderServices,
     }>();
     private vendingAsset?: SpriteAsset;
     private vendingAssetLoad?: Promise<void>;
+    private readonly hitPrograms: Promise<void>;
     private readonly damageNumbers: BattleSceneDamageNumbers;
     private readonly camera: BattleCamera;
     private readonly bossVisuals: InstanceType<typeof BattleBossVisuals>;
@@ -214,6 +216,7 @@ export function bindBattleScene(services: BattleRenderServices,
       this.mageVisuals = new MageSkillVisuals(
         this.fxLayer, manifest, (x, y) => this.terrain.heightAt(x, y), this.world.cameraRef,
       );
+      this.hitPrograms = this.prepareHitPrograms();
       if (stageArt(mapId)?.mapFirePoints) {
         this.mapTorches = new MapTorchVisuals(this.fxLayer, manifest, (x, y) => this.terrain.heightAt(x, y));
       }
@@ -239,9 +242,28 @@ export function bindBattleScene(services: BattleRenderServices,
       this.effectLayer.setOpacity(this.fxOpacity);
     }
 
-    /** 等待地圖、掉落物與首次命中的浮字素材就緒。 */
+    /** 預先建立命中繪製管線。地圖仍在載入時才可借用共用材質及繪製範圍。 */
+    private async prepareHitPrograms(): Promise<void> {
+      const renderer = this.world.rendererRef;
+      if (!renderer.compileAsync) return;
+      const lens = this.mageVisuals.prepareHitLens();
+      const sparks = this.hitSparks.shaderSource;
+      try {
+        const sources = lens ? [sparks, lens] : [sparks];
+        await Promise.all(sources.map(source =>
+          renderer.compileAsync(source, this.world.cameraRef, this.world.sceneRef)));
+        // 沒有地形的場次可能不等 ready 便開始，不能再借用正在播放的材質。
+        if (!this.disposed && lens && this.lastTime === null) {
+          warmHitDraw(renderer, this.world.sceneRef, sparks, lens);
+        }
+      } catch {
+        // 預編譯只是暖機，失敗時仍交給正式渲染處理。
+      }
+    }
+
+    /** 等待地圖、掉落物、命中材質及浮字素材就緒。 */
     get ready(): Promise<void> {
-      return Promise.all([this.viewport.ready, this.pickups.ready, this.damageNumbers.ready]).then(() => undefined);
+      return Promise.all([this.viewport.ready, this.pickups.ready, this.damageNumbers.ready, this.hitPrograms]).then(() => undefined);
     }
 
     /** 在地形可用時查詢行走格，供單局模擬使用。 */

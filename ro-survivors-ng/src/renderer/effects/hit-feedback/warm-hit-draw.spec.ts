@@ -1,0 +1,41 @@
+import * as THREE from 'three';
+import { expect, it, vi } from 'vitest';
+import { BattleHitSparks } from './battle-hit-sparks';
+import { warmHitDraw } from './warm-hit-draw';
+
+it.each([true, false])('暖機不啟動命中，繪製失敗時仍還原材質、清屏與粒子範圍（失敗 %s）', fail => {
+  const group = new THREE.Group();
+  const sparks = new BattleHitSparks(group);
+  const batch = sparks.shaderSource;
+  const texture = new THREE.Texture();
+  const ray = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, opacity: 0.6 }));
+  const range = { ...batch.geometry.drawRange };
+  const disposePixel = vi.fn();
+  const render = vi.fn((scene: THREE.Scene) => {
+    expect(renderer.autoClear).toBe(true);
+    expect(scene.children).toHaveLength(3);
+    expect(batch.geometry.drawRange).toEqual({ start: 0, count: 1 });
+    expect(ray.material.map).toBeInstanceOf(THREE.DataTexture);
+    expect(ray.material.opacity).toBe(0);
+    ray.material.map!.addEventListener('dispose', disposePixel);
+    if (fail) throw Error('無法繪製');
+  });
+  const world = new THREE.Scene();
+  world.add(new THREE.AmbientLight());
+  const renderer = { autoClear: false, render } as unknown as THREE.WebGLRenderer;
+  if (fail) expect(() => warmHitDraw(renderer, world, batch, ray)).toThrow('無法繪製');
+  else warmHitDraw(renderer, world, batch, ray);
+  expect(render).toHaveBeenCalledOnce();
+  expect(disposePixel).toHaveBeenCalledOnce();
+  expect(batch.parent).toBe(group);
+  expect(batch.visible).toBe(false);
+  expect(sparks.active).toBe(false);
+  expect(batch.geometry.drawRange).toEqual(range);
+  expect(ray.parent).toBeNull();
+  expect(ray.material.map).toBe(texture);
+  expect(ray.material.opacity).toBe(0.6);
+  expect(renderer.autoClear).toBe(false);
+  sparks.dispose();
+  ray.material.dispose();
+  texture.dispose();
+});

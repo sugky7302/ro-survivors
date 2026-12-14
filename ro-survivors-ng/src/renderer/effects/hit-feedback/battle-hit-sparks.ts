@@ -65,6 +65,11 @@ export class BattleHitSparks {
     layer.add(this.points);
   }
 
+  /** 借出正式粒子批次供場景預編譯，不啟動火花或變更可見性。 */
+  get shaderSource(): THREE.Points {
+    return this.points;
+  }
+
   /** 回報是否還有依可見時間前進的火花。 */
   get active(): boolean {
     return this.groups.length > 0;
