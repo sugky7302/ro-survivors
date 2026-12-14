@@ -1,6 +1,6 @@
 /** 在隔離頁面裝設單局探針。固定輸入與步數，保留瀏覽器排程、補步和場景插值。 */
 export function installSession(config, spawn, count, variant) {
-  window.profileSession = (arena, options, hooks, startExpedition) => {
+  window.profileSession = (arena, options, hooks, startExpedition, hud, minimap) => {
     options.config = config;
     arena.recordSeed = config.seed;
     const start = arena.driver.start.bind(arena.driver);
@@ -31,6 +31,8 @@ export function installSession(config, spawn, count, variant) {
       scene.damageNumbers.applySettings({ damageNumbers: variant !== 'numbersOff' });
       battleSfx.setConfig({ ...prefs, muted: variant === 'soundOff' });
       if (variant === 'hudPaintOff') hooks.onPaint = () => {};
+      if (variant === 'cooldownOff') hud.paintCooldowns = () => {};
+      if (variant === 'minimapOff') minimap.drawMinimap = () => {};
       spawn(simulator, count);
       window.runSample = () => new Promise(resolve => {
         const steps = [];
@@ -43,6 +45,21 @@ export function installSession(config, spawn, count, variant) {
         let hudBatches = 0;
         let previous;
         let timestamp;
+        const detail = variant === 'trace' ? {
+          other: {}, cooldowns: 0, minimaps: 0, paints: 0, warnings: 0, batchPeak: 0, capacity: 0,
+        } : null;
+        if (detail) {
+          // 每輪只用一份新文件。計數器只抓更新次數，不保留元件或場景。
+          for (const [target, method, key] of [
+            [hooks, 'onPaint', 'paints'], [hud, 'paintCooldowns', 'cooldowns'], [minimap, 'drawMinimap', 'minimaps'],
+          ]) {
+            const original = target[method];
+            target[method] = function (...args) {
+              detail[key]++;
+              return original.apply(this, args);
+            };
+          }
+        }
         const observer = new MutationObserver(() => hudBatches++);
         observer.observe(document.querySelector('battle-hud'), {
           subtree: true, attributes: true, childList: true, characterData: true,
@@ -59,22 +76,38 @@ export function installSession(config, spawn, count, variant) {
         // 只在分析輪分組。依物件身分辨認一般投射物，避免把其他球體也算進去。
         const groups = variant === 'trace' ? { projectiles: 0, monsters: 0, numbers: 0, other: 0 } : null;
         const projectilesSeen = new WeakSet();
+        const warnings = new WeakSet();
         if (groups) {
           const submit = renderer.renderBufferDirect.bind(renderer);
           renderer.renderBufferDirect = (...args) => {
             const object = args[4];
-            const group = projectilesSeen.has(object) ? 'projectiles'
+            const group = projectilesSeen.has(object) || object.name === 'battle-projectile-batch' ? 'projectiles'
               : object.name === 'battle-monster-batch' ? 'monsters'
               : object.name === 'battle-number-batch' ? 'numbers' : 'other';
             const previousCalls = renderer.info.render.calls;
             submit(...args);
-            groups[group] += renderer.info.render.calls - previousCalls;
+            const calls = renderer.info.render.calls - previousCalls;
+            groups[group] += calls;
+            if (warnings.has(object)) detail.warnings += calls;
+            if (object.name === 'battle-projectile-batch') {
+              detail.batchPeak = Math.max(detail.batchPeak, object.count);
+              detail.capacity = Math.max(detail.capacity, object.instanceMatrix.count);
+            }
+            if (group === 'other' && calls) {
+              const key = [object.parent?.name || object.parent?.type, object.name || object.type,
+                args[2].type, args[3].type, object.renderOrder].join('/');
+              detail.other[key] = (detail.other[key] ?? 0) + calls;
+            }
           };
         }
         const draw = renderer.render.bind(renderer);
         renderer.render = (...args) => {
           if (groups) {
             for (const mesh of scene.projectileMeshes.values()) projectilesSeen.add(mesh);
+            // 普通怪物的預警以數字編號登記，首領招式與其他場景標記使用字串。
+            for (const [id, mesh] of scene.bossVisuals.telegraphMeshes) {
+              if (typeof id === 'number') warnings.add(mesh);
+            }
           }
           const before = performance.now();
           draw(...args);
@@ -105,7 +138,7 @@ export function installSession(config, spawn, count, variant) {
             resolve({
               wallMs, steps, intervals, renders, submissions, minEnemies, projectiles,
               gameMs: arena.state.wave.elapsedMs, draws, hudBatches, poolStats,
-              groups, memory: renderer.info.memory, fps, dpr: devicePixelRatio, quality: prefs.fxQuality,
+              detail, groups, memory: renderer.info.memory, fps, dpr: devicePixelRatio, quality: prefs.fxQuality,
               gpu: debug && gl.getParameter(debug.UNMASKED_RENDERER_WEBGL),
             });
           },

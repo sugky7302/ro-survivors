@@ -140,6 +140,39 @@ describe('BattleScene 畫面設定', () => {
     }
   });
 
+  it('混合光球與法杖時保留專用網格，切換透明度後移除舊批次的可見實例', async () => {
+    const scene = await createScene();
+    const shot = {
+      id: 1, skillId: 'test', owner: 'monster', x: 190, y: 110,
+      vx: 520, vy: 0, radius: 6, angle: 0, pierceLeft: 0, ttlMs: 100, maxTtlMs: 100, fx: 'test',
+    } as const;
+    const rod = { ...shot, id: 3, skillId: 'atk_rod', owner: 'player' } as const;
+    const state = { ...emptyState, projectiles: [shot, { ...shot, id: 2 }, rod] };
+    try {
+      scene.render(state, []);
+      const batch = scene['world'].sceneRef.getObjectByName('battle-projectile-batch')!;
+      expect(batch).toMatchObject({ visible: true, count: 2 });
+      expect(scene['projectileMeshes'].size).toBe(1);
+      expect(scene['projectileMeshes'].get(3)?.name).toBe('rod-projectile');
+
+      scene.applyDisplaySettings({ screenShake: true, fxOpacity: 0.4 });
+      scene.render(state, []);
+      expect(batch).toMatchObject({ visible: false, count: 0 });
+      expect(scene['projectileMeshes'].size).toBe(3);
+      expect(scene['projectileMeshes'].get(1)?.material).toMatchObject({
+        opacity: 0.4, transparent: true, depthWrite: false,
+      });
+
+      // 倒轉時同一個 id 可能代表另一種投射物。
+      scene.render({ ...emptyState, projectiles: [{ ...shot, id: 3 }] }, []);
+      expect(scene['projectileMeshes'].get(3)?.geometry.type).toBe('SphereGeometry');
+      scene.render(emptyState, []);
+      expect(scene['projectileMeshes'].size).toBe(0);
+    } finally {
+      scene.dispose();
+    }
+  });
+
   it('法杖光球使用原作雙色紋理與離地高度，保持原有投射物的位置', async () => {
     const scene = await createScene();
     const projectile = {
@@ -412,6 +445,8 @@ describe('BattleScene 畫面設定', () => {
       const warning = scene['bossVisuals']['telegraphMeshes'].get(3)!.material as MeshBasicMaterial;
       const lootLayers = scene['pickups']['pickupBeams'].get(4)!['layers'];
       const lootOpacity = lootLayers.map(({ material }) => material.uniforms['beamOpacity']!.value);
+      expect(warning.forceSinglePass).toBe(true);
+      expect(warning.depthWrite).toBe(false);
       const warningOpacity = warning.opacity;
       expect(effects.size).toBe(3);
       expect(material.opacity).toBe(1);
@@ -446,7 +481,11 @@ describe('BattleScene 畫面設定', () => {
       expect(effects.has(castMesh)).toBe(true);
       expect(dispose).not.toHaveBeenCalled();
       scene.render({ ...state, projectiles: [projectile, { ...projectile, id: 5 }] }, [], undefined, { deltaMs: 200, speed: 2 });
-      expect(effects.size).toBe(3);
+      // 恢復不透明後兩枚光球由同一批次持有，特效層只剩區域網格。
+      expect(effects.size).toBe(1);
+      expect(effects.has(zoneMesh)).toBe(true);
+      expect(scene['projectileMeshes'].size).toBe(0);
+      expect(scene['world'].sceneRef.getObjectByName('battle-projectile-batch')).toMatchObject({ count: 2 });
       expect(dispose).toHaveBeenCalledOnce();
     } finally {
       scene.dispose();

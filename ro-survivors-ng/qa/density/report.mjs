@@ -14,7 +14,18 @@ function summarize(runs) {
     const seconds = wallMs / 1000;
     if (trace) {
       assert.equal(Object.values(groups).reduce((sum, value) => sum + value, 0), draws);
+      const detail = run.detail;
+      if (detail) {
+        assert.equal(Object.values(detail.other).reduce((sum, value) => sum + value, 0), groups.other);
+        assert.equal(detail.paints, renders.n);
+        assert.ok(detail.batchPeak <= detail.capacity);
+      }
       return {
+        ...(detail && {
+          warnings: detail.warnings / renders.n, minimaps: detail.minimaps, cooldowns: detail.cooldowns,
+          batchPeak: detail.batchPeak, capacity: detail.capacity,
+        }),
+        calls: draws / renders.n,
         MiBPerSec: trace.sampledBytes / 2 ** 20 / seconds,
         MiBPerGameSec: trace.sampledBytes / 2 ** 20 / 5,
         minor: trace.minor, major: trace.major, gcMs: trace.gcMs, longestMs: trace.longestMs,

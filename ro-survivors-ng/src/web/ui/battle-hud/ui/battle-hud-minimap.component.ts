@@ -13,6 +13,16 @@ import type { MinimapView } from '../model/battle-hud.view';
 /** 原作小地圖縮放表 `hx=[1,2,4]`。 */
 const MINIMAP_ZOOMS = [1, 2, 4] as const;
 
+/** 比對影響畫布的資料。標題與格子座標由 Angular 另外更新。 */
+function sameMapDrawing(a: MinimapView, b: MinimapView): boolean {
+  return a.width === b.width && a.height === b.height && a.imageUrl === b.imageUrl
+    && a.playerX === b.playerX && a.playerY === b.playerY
+    && a.facingX === b.facingX && a.facingY === b.facingY
+    && a.chests.length === b.chests.length && a.dots.length === b.dots.length
+    && a.chests.every((chest, i) => chest.x === b.chests[i]!.x && chest.y === b.chests[i]!.y)
+    && a.dots.every((dot, i) => dot.x === b.dots[i]!.x && dot.y === b.dots[i]!.y && dot.kind === b.dots[i]!.kind);
+}
+
 /** 戰鬥小地圖子元件（對齊原作 `lR` 與 `#minimap`／`#dps-toggle`）。 */
 @Component({
   selector: 'battle-hud-minimap',
@@ -49,6 +59,10 @@ export class BattleHudMinimapComponent {
   private zoomIndex = 0;
   private readonly minimapImage = new Image();
   private minimapImageUrl = '';
+  private lastDrawing?: MinimapView;
+  private lastDpr = 0;
+  private lastZoom = -1;
+  private lastImageReady = false;
 
   /** 追蹤地圖素材變化並在畫布就緒後繪製。 */
   constructor() {
@@ -56,30 +70,45 @@ export class BattleHudMinimapComponent {
       const mm = this.minimap();
       const canvas = this.minimapCanvas()?.nativeElement;
       if (canvas) {
-        if (mm.imageUrl && mm.imageUrl !== this.minimapImageUrl) {
+        if (mm.imageUrl !== this.minimapImageUrl) {
           this.minimapImageUrl = mm.imageUrl;
-          this.minimapImage.src = mm.imageUrl;
+          if (mm.imageUrl) this.minimapImage.src = mm.imageUrl;
         }
-        this.drawMinimap(canvas, mm);
+        this.refreshMinimap(canvas, mm);
       }
     });
   }
 
-  /** 原作小地圖縮放按鈕（`hx=[1,2,4]`）。 */
+  /** 依小地圖可用的縮放級距移動。 */
   protected zoom(delta: number): void {
     this.zoomIndex = Math.max(0, Math.min(MINIMAP_ZOOMS.length - 1, this.zoomIndex + delta));
     const canvas = this.minimapCanvas()?.nativeElement;
-    if (canvas) this.drawMinimap(canvas, this.minimap());
+    if (canvas) this.refreshMinimap(canvas, this.minimap());
   }
 
-  /** 依原作 lR 畫底圖、寶箱（#ffc83c）、Boss（紅／橘）、T3（紫）與玩家（白色三角形）。 */
-  private drawMinimap(canvas: HTMLCanvasElement, mm: MinimapView): void {
+  /** 略過相同畫面。底圖下載完成、畫布改變大小或玩家轉向時仍須重畫。 */
+  private refreshMinimap(canvas: HTMLCanvasElement, mm: MinimapView): void {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const px = Math.round((canvas.clientWidth || 160) * dpr);
+    const ready = !!mm.imageUrl && this.minimapImage.complete && this.minimapImage.naturalWidth > 0;
+    if (this.lastDrawing && canvas.width === px && canvas.height === px && this.lastDpr === dpr
+      && this.lastZoom === this.zoomIndex && this.lastImageReady === ready
+      && sameMapDrawing(this.lastDrawing, mm)) return;
+
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-    const size = canvas.clientWidth || 160;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const px = Math.round(size * dpr);
-    if (canvas.width !== px) canvas.width = canvas.height = px;
+    if (canvas.width !== px || canvas.height !== px) canvas.width = canvas.height = px;
+    this.drawMinimap(ctx, mm, px, dpr, ready);
+    this.lastDrawing = mm;
+    this.lastZoom = this.zoomIndex;
+    this.lastDpr = dpr;
+    this.lastImageReady = ready;
+  }
+
+  /** 在目前縮放範圍繪製底圖、寶箱、怪物標記及玩家方向。 */
+  private drawMinimap(
+    ctx: CanvasRenderingContext2D, mm: MinimapView, px: number, dpr: number, ready: boolean,
+  ): void {
     ctx.clearRect(0, 0, px, px);
 
     const zoom = MINIMAP_ZOOMS[this.zoomIndex] ?? 1;
@@ -89,7 +118,7 @@ export class BattleHudMinimapComponent {
     const toX = (x: number): number => ((x - tx) / view) * px;
     const toY = (y: number): number => ((y - ty) / view) * px;
 
-    if (this.minimapImage.complete && this.minimapImage.naturalWidth) {
+    if (ready) {
       const iw = this.minimapImage.naturalWidth;
       const ih = this.minimapImage.naturalHeight;
       ctx.imageSmoothingEnabled = zoom === 1;

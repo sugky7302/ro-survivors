@@ -2,6 +2,10 @@
 
 以下為 `ea693a5b` 的重現步驟。歷史畫面僅供定位，尚未以本版重拍。程式路徑以 `ro-survivors-ng/` 為根目錄。
 
+## T46 戰鬥高密度繪製
+
+[量測與驗證](T46.md)含固定鏡頭像素比對、普通怪物預警圈、四組密度與 HUD 開關。普通不透明光球使用 [ProjectileBatch](../../ro-survivors-ng/src/renderer/scene/projectile-batch.ts)。擴容共用幾何與材質，只替換實例緩衝區。離場由 BattleScene 釋放批次。單枚、半透明與法杖網格由 BattleSceneEffects 釋放。技能專用圖層維持原有責任。
+
 ## T42 據點與角色預覽
 
 | 資源 | 持有者與回收方式 |

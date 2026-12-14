@@ -305,6 +305,8 @@ export function bindBattleBossVisuals(layers: ReturnType<typeof bindFestivalVisu
       if (!mesh) {
         mesh = new THREE.Mesh(bossAreaGeometry(area, !boss), boss ? new BossWarningMaterial() : new THREE.MeshBasicMaterial({
           color: 0xff2222,
+          // 普通預警是同一平面的圓環，兩面不會互相遮蔽。保留雙面可見並只提交一次。
+          forceSinglePass: true,
           transparent: true,
           side: THREE.DoubleSide,
           depthWrite: false,

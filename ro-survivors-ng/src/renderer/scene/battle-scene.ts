@@ -25,6 +25,7 @@ import type { PaperdollEquipmentLook } from '../resources/paperdoll.types';
 import type { SpriteAsset } from '../resources/sprite.types';
 import type { WalkGrid } from '@engine';
 import type { BattleCamera } from '../camera/battle-camera';
+import { ProjectileBatch } from './projectile-batch';
 import { BattleViewport } from './battle-viewport';
 import { SpriteBillboard, spriteFrameRect } from '../sprites/sprite-billboard';
 import type { TerrainRenderer } from '../terrain/terrain';
@@ -118,7 +119,9 @@ export function bindBattleScene(services: BattleRenderServices,
     /** 查詢地面特效所用的場景高度。 */
     private readonly groundHeightAt = (x: number, z: number): number => this.terrain.heightAt(x, z);
     playNativeMonsterSound?: (id: string) => void;
-    private projectileMeshes = new Map<number, EffectMesh>();
+    private readonly projectileBatch = new ProjectileBatch();
+    private readonly batchPoints: BattleProjectileState[] = [];
+    private readonly projectileMeshes = new Map<number, EffectMesh>();
     private zoneMeshes = new Map<number, EffectMesh>();
     private readonly fxLayer = new THREE.Group();
     private readonly effectLayer: InstanceType<typeof BattleSceneEffects>;
@@ -485,6 +488,8 @@ export function bindBattleScene(services: BattleRenderServices,
       this.playerVisuals.dispose();
       this.monsterVisuals.dispose();
       this.pickups.dispose();
+      this.projectileBatch.dispose();
+      this.projectileMeshes.clear();
       this.effectLayer.dispose();
       this.fxLayer.removeFromParent();
       this.bossVisuals.dispose();
@@ -552,9 +557,19 @@ export function bindBattleScene(services: BattleRenderServices,
       const seen = new Set<number>();
       for (const projectile of state.projectiles) {
         if (this.mageVisuals.hasSkillProjectile(projectile.id)) continue;
-        seen.add(projectile.id);
         const rod = projectile.skillId === 'atk_rod' && projectile.owner === 'player';
+        // 半透明光球必須與其他特效一起按深度排序。單枚光球沿用原網格即可。
+        if (!rod && this.fxOpacity === 1 && state.projectiles.length > 1) {
+          this.batchPoints.push(projectile);
+          continue;
+        }
+        seen.add(projectile.id);
         let mesh = this.projectileMeshes.get(projectile.id);
+        // 倒轉重播可能重用相同編號，但換成另一種外觀。
+        if (mesh && (mesh.name === 'rod-projectile') !== rod) {
+          this.effectLayer.removeEffect(mesh);
+          mesh = undefined;
+        }
         if (!mesh) {
           const geometry = rod ? new THREE.PlaneGeometry(12, 12) : new THREE.SphereGeometry(6, 8, 8);
           const material = rod
@@ -583,6 +598,8 @@ export function bindBattleScene(services: BattleRenderServices,
           mesh.position.set(projectile.x, 0, projectile.y);
         }
       }
+      this.projectileBatch.render(this.fxLayer, this.batchPoints);
+      this.batchPoints.length = 0;
       for (const [id, mesh] of this.projectileMeshes) {
         if (!seen.has(id)) {
           this.effectLayer.removeEffect(mesh);

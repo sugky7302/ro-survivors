@@ -22,7 +22,7 @@ function stats(values) {
 }
 
 /** 每輪重新建立文件，保留隔離瀏覽器的資產快取。 */
-async function measure(id, count, variant, trial) {
+async function measure(origin, id, count, variant, trial) {
   const key = JSON.stringify('ro-survivors.run.v1.' + id);
   const { identifier } = await cdp.send('Page.addScriptToEvaluateOnNewDocument', {
     // 前一輪離頁時會寫入檢查點。只清除隔離設定檔內這個臨時角色的單局。
@@ -30,7 +30,7 @@ async function measure(id, count, variant, trial) {
       JSON.stringify(config) + ',' + spawnDensity + ',' +
       count + ',' + JSON.stringify(variant) + ')',
   });
-  await cdp.goto(url + '/battle?stageId=mvp_arena&characterId=' + encodeURIComponent(id));
+  await cdp.goto(origin + '/battle?stageId=mvp_arena&characterId=' + encodeURIComponent(id));
   await cdp.send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
   await cdp.wait(() => cdp.evaluate(() => !!window.runSample), { timeoutMs: 30000 });
   await cdp.send('HeapProfiler.collectGarbage');
@@ -60,14 +60,22 @@ try {
   const browser = (await cdp.send('Browser.getVersion')).product;
   const runs = [];
   const variant = process.argv[3] ?? 'full';
-  assert.ok(['full', 'numbersOff', 'soundOff', 'hudPaintOff', 'trace', 'hudPair'].includes(variant));
+  const variants = ['full', 'numbersOff', 'soundOff', 'hudPaintOff', 'trace', 'hudPair', 'hudParts', 'trace20', 'compare'];
+  assert.ok(variants.includes(variant), '未知的密度測試組合');
+  const baseline = variant === 'compare' ? 'http://127.0.0.1:' + Number(process.argv[4]) : null;
+  const baselineId = baseline ? await createBattleTestPlayer(cdp, baseline) : null;
   const counts = variant === 'full' || variant === 'trace' ? [75, 375, 750, 1500] : [1500];
+  const modes = variant === 'compare' ? ['before', 'full']
+    : variant === 'hudPair' ? ['full', 'hudPaintOff']
+    : variant === 'hudParts' ? ['full', 'cooldownOff', 'minimapOff']
+    : [variant === 'trace20' ? 'trace' : variant];
   for (const count of counts) {
     for (let trial = 0; trial <= 3; trial++) {
-      // 交替每對的順序，減少暖機與持續負載偏向同一組的機會。
-      const modes = variant === 'hudPair' ? ['full', 'hudPaintOff'] : [variant];
-      if (trial % 2) modes.reverse();
-      for (const mode of modes) runs.push(await measure(id, count, mode, trial));
+      // 兩個版本使用不同連接埠，避免角色、檢查點及快取互相覆蓋。
+      for (const mode of trial % 2 ? modes.toReversed() : modes) {
+        const old = mode === 'before';
+        runs.push(await measure(old ? baseline : url, old ? baselineId : id, count, mode, trial));
+      }
     }
   }
   console.log(JSON.stringify({ browser, cpu: cpus()[0].model, viewport: [1280, 800], seed: config.seed, runs }, null, 2));

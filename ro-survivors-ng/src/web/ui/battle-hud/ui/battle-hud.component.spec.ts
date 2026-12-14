@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { TranslateService } from '@web/adapters/locale';
 import { BattleHudComponent } from './battle-hud.component';
 import type { BattleHudView, RunItemSlotHudView } from '../model/battle-hud.view';
@@ -283,6 +283,48 @@ describe('BattleHudComponent 戰鬥狀態', () => {
     expect(root.querySelector('#weather')?.textContent).toBe('早晨 · 晴朗');
   });
 
+  it('相同小地圖不重繪，標題仍能更新，方向、寶箱、怪物、縮放與尺寸改變會重繪', async () => {
+    const context = {
+      clearRect: vi.fn(), beginPath: vi.fn(), save: vi.fn(), restore: vi.fn(), translate: vi.fn(),
+      rotate: vi.fn(), moveTo: vi.fn(), lineTo: vi.fn(), closePath: vi.fn(), fill: vi.fn(),
+      stroke: vi.fn(), rect: vi.fn(), arc: vi.fn(),
+    };
+    const draw = vi.spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockReturnValue(context as unknown as CanvasRenderingContext2D);
+    try {
+      const map = {
+        width: 400, height: 400, playerX: 200, playerY: 200, facingX: 0, facingY: 1,
+        imageUrl: '', areaName: '原野', coordX: 10, coordY: 10, dots: [], chests: [],
+      };
+      const fixture = await render({ minimap: map });
+      const root: HTMLElement = fixture.nativeElement;
+      /** 模擬下一次取樣。每次建立新物件，測試畫面內容相同時的處理。 */
+      const update = (minimap: BattleHudView['minimap']) => {
+        fixture.componentRef.setInput('view', { ...view(), minimap });
+        fixture.detectChanges();
+      };
+      update({ ...map, areaName: '廣場', dots: [], chests: [] });
+      expect(root.querySelector('#minimap-name')?.textContent).toBe('廣場');
+      expect(context.clearRect).toHaveBeenCalledTimes(1);
+      update({ ...map, facingY: -1 });
+      expect(context.clearRect).toHaveBeenCalledTimes(2);
+      const chest = { ...map, facingY: -1, chests: [{ x: 10, y: 15 }] };
+      update(chest);
+      expect(context.clearRect).toHaveBeenCalledTimes(3);
+      const boss = { ...chest, dots: [{ x: 15, y: 35, kind: 'mvp' as const }] };
+      update(boss);
+      update({ ...boss, dots: [{ ...boss.dots[0]! }], chests: [{ ...chest.chests[0]! }] });
+      expect(context.clearRect).toHaveBeenCalledTimes(4);
+      root.querySelector<HTMLButtonElement>('[data-zoom="in"]')!.click();
+      expect(context.clearRect).toHaveBeenCalledTimes(5);
+      Object.defineProperty(root.querySelector('.mm-canvas'), 'clientWidth', { value: 100 });
+      update({ ...boss });
+      expect(context.clearRect).toHaveBeenCalledTimes(6);
+    } finally {
+      draw.mockRestore();
+    }
+  });
+
   it('顯示底部武器分隔線與 4 個空槽、角色腳下血條、小地圖標題座標與 DPS／本局素質鈕', async () => {
     const fixture = await render({
       skills: [{ id: 'atk_sword', nameKey: 'Ataque', icon: '', cooldownMs: 0, maxCooldownMs: 1000, isBasic: true, level: 1 }],
@@ -439,6 +481,7 @@ describe('BattleHudComponent 冷卻圈逐幀更新', () => {
     const fixture = TestBed.createComponent(BattleHudComponent);
     fixture.componentRef.setInput('view', view());
     fixture.detectChanges();
+    /** 讀取這一幀的比例，避免整個 HUD 重建掩蓋未更新的冷卻圈。 */
     const sweep = (): string =>
       (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.cd[data-cd="bash"]')!.style.getPropertyValue('--p');
 
@@ -446,5 +489,20 @@ describe('BattleHudComponent 冷卻圈逐幀更新', () => {
     expect(sweep()).toBe('0.5000');
     fixture.componentInstance.paintCooldowns([{ id: 'bash', cooldownMs: 483, maxCooldownMs: 1000 }]);
     expect(sweep()).toBe('0.4830');
+
+    const updated = view();
+    fixture.componentRef.setInput('view', {
+      ...updated, skills: [{ ...updated.skills[0]!, id: 'new-slot' }],
+    });
+    fixture.detectChanges();
+    const bar = fixture.nativeElement.querySelector('battle-hud-bottom-bar') as HTMLElement;
+    const next = bar.querySelector<HTMLElement>('.cd[data-cd="new-slot"]')!;
+    const query = vi.spyOn(bar, 'querySelector');
+    fixture.componentInstance.paintCooldowns([
+      { id: 'bash', cooldownMs: 10, maxCooldownMs: 1000 },
+      { id: 'new-slot', cooldownMs: 250, maxCooldownMs: 1000 },
+    ]);
+    expect(next.style.getPropertyValue('--p')).toBe('0.2500');
+    expect(query).not.toHaveBeenCalled();
   });
 });

@@ -1,0 +1,61 @@
+import * as THREE from 'three';
+import { expect, it, vi } from 'vitest';
+import { ProjectileBatch } from './projectile-batch';
+
+it('500 枚普通光球只建立一批，倒轉或清空時不會殘留上一幀的實例', () => {
+  const layer = new THREE.Group();
+  const batch = new ProjectileBatch();
+  batch.render(layer, []);
+  expect(layer.children).toHaveLength(0);
+  const points = Array.from({ length: 500 }, (_, i) => ({ x: i * 2, y: 10 - i }));
+  batch.render(layer, points);
+  expect(layer.children).toHaveLength(1);
+  const mesh = layer.children[0] as THREE.InstancedMesh<THREE.SphereGeometry, THREE.MeshBasicMaterial>;
+  expect(mesh.count).toBe(500);
+  expect(mesh.instanceMatrix.count).toBe(512);
+  expect(mesh.geometry.parameters.radius).toBe(6);
+  expect(mesh.material.color.getHex()).toBe(0xffdd88);
+  expect(mesh.material.depthWrite).toBe(true);
+  expect(mesh.material.transparent).toBe(false);
+  const matrix = new THREE.Matrix4();
+  mesh.getMatrixAt(499, matrix);
+  expect(matrix).toEqual(new THREE.Matrix4().makeTranslation(998, 0, -489));
+
+  batch.render(layer, []);
+  expect(mesh.visible).toBe(false);
+  expect(mesh.count).toBe(0);
+  batch.render(layer, points.slice(2, 4));
+  expect(layer.children[0]).toBe(mesh);
+  expect(mesh.visible).toBe(true);
+  expect(mesh.count).toBe(2);
+  mesh.getMatrixAt(0, matrix);
+  expect(matrix).toEqual(new THREE.Matrix4().makeTranslation(4, 0, 8));
+  expect(mesh.instanceMatrix.updateRanges).toEqual([{ start: 0, count: 32 }]);
+  batch.dispose();
+});
+
+it('擴容只替換實例緩衝區，離場時才歸還共用的幾何與材質', () => {
+  const layer = new THREE.Group();
+  const batch = new ProjectileBatch();
+  const points = [{ x: 1, y: 2 }, { x: 3, y: 4 }];
+  batch.render(layer, points);
+  const first = layer.children[0] as THREE.InstancedMesh<THREE.SphereGeometry, THREE.MeshBasicMaterial>;
+  const releaseFirst = vi.spyOn(first, 'dispose');
+  const releaseGeometry = vi.spyOn(first.geometry, 'dispose');
+  const releaseMaterial = vi.spyOn(first.material, 'dispose');
+  batch.render(layer, [...points, ...points]);
+  const next = layer.children[0] as THREE.InstancedMesh;
+  expect(layer.children).toHaveLength(1);
+  expect(releaseFirst).toHaveBeenCalledOnce();
+  expect(next.geometry).toBe(first.geometry);
+  expect(next.material).toBe(first.material);
+  expect(releaseGeometry).not.toHaveBeenCalled();
+  expect(releaseMaterial).not.toHaveBeenCalled();
+  const releaseNext = vi.spyOn(next, 'dispose');
+  batch.dispose();
+  batch.dispose();
+  expect(layer.children).toHaveLength(0);
+  expect(releaseNext).toHaveBeenCalledOnce();
+  expect(releaseGeometry).toHaveBeenCalledOnce();
+  expect(releaseMaterial).toHaveBeenCalledOnce();
+});

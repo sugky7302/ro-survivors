@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, input, output, viewChildren } from '@angular/core';
 import { SkillTooltipDirective } from '@web/ui/skill';
 import { TranslatePipe } from '@web/adapters/locale';
 import { RoQualityTooltipDirective } from '@web/ui/controls';
@@ -24,7 +24,7 @@ import { cooldownProgress, isCooldownReady, type CooldownSample } from '../model
             <b class="skill-name">{{ skill.nameKey | translate }}</b>
           }
           @if (!skill.isPassive) {
-            <i class="cd" [attr.data-cd]="skill.id"></i>
+            <i #sweep class="cd" [attr.data-cd]="skill.id"></i>
             @if (skill.cooldownMs >= 950) {
               <span class="cdt">{{ cdSeconds(skill) }}</span>
             }
@@ -126,7 +126,16 @@ export class BattleHudBottomBarComponent {
     return Array.from({ length: Math.max(0, this.runItemMaxSlots() - filled) }, (_, i) => i);
   }
 
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly sweeps = viewChildren<ElementRef<HTMLElement>>('sweep');
+  // 技能列依 id 追蹤。只有節點增減或換位時重建索引，避免每幀逐格查詢 DOM。
+  private readonly sweepById = computed(() => {
+    const index = new Map<string, HTMLElement>();
+    for (const { nativeElement } of this.sweeps()) {
+      const id = nativeElement.dataset['cd'];
+      if (id) index.set(id, nativeElement);
+    }
+    return index;
+  });
 
   /** 套用普攻重試例外判斷可用狀態。 */
   protected isSkillReady(skill: { isBasic?: boolean; cooldownMs: number }): boolean {
@@ -135,9 +144,9 @@ export class BattleHudBottomBarComponent {
 
   /** 每幀直接更新技能冷卻遮罩，不必等候下一次 HUD 發佈。 */
   paintCooldowns(skills: readonly CooldownSample[]): void {
-    const root = this.host.nativeElement;
+    const index = this.sweepById();
     for (const skill of skills) {
-      const el = root.querySelector<HTMLElement>(`.cd[data-cd="${CSS.escape(skill.id)}"]`);
+      const el = index.get(skill.id);
       if (!el) continue;
       const value = cooldownProgress(skill).toFixed(4);
       if (el.style.getPropertyValue('--p') !== value) el.style.setProperty('--p', value);
