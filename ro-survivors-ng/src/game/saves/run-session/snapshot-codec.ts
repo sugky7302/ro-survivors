@@ -1,3 +1,4 @@
+import { rescueBoss, rescueRouteSchema } from '../../stages/glast_heim/rescue-route';
 import { MAX_BOSS_PHASE_GUARD_MS } from '../../monsters/monster.constants';
 import { restoreHunt } from '../../modes/expedition/hunt';
 import { cloneRunData } from '../clone-run-data';
@@ -45,6 +46,23 @@ export function isRunSnapshotV1(value: unknown, isStage: (id: string) => boolean
   if (!isRecord(value) || value['v'] !== 1 || typeof value['stage'] !== 'string' ||
     (!isStage(value['stage']) && !(value['stage'] === 'endless' && isRecord(value['cheat']))) || typeof value['time'] !== 'number' ||
     !Number.isFinite(value['time']) || value['time'] < 0) return false;
+  if (value['stage'] === 'glast_rescue') {
+    const route = rescueRouteSchema.safeParse(value['glastRoute']);
+    const bosses = value['bosses'];
+    const kills = value['mvpsKilled'];
+    if (!route.success || value['hunt'] !== undefined || !Array.isArray(bosses) || !Array.isArray(kills)) return false;
+    if ('deadlineMs' in route.data) {
+      const remaining = route.data.deadlineMs - value['time'] * 1000;
+      if (remaining < 0 || remaining > 180001) return false;
+    }
+    const duel = route.data.phase === 'duel';
+    const lord = bosses.filter((boss): boss is JsonRecord => isRecord(boss) && boss['id'] === 'dark_lord');
+    if (lord.length !== (duel ? 1 : 0) || kills.includes('dark_lord') !== (route.data.phase === 'throne')) return false;
+    if (duel) {
+      const hp = lord[0]['hp'];
+      if (lord[0]['maxHp'] !== rescueBoss.hp || typeof hp !== 'number' || !Number.isFinite(hp) || hp <= 0 || hp > rescueBoss.hp) return false;
+    }
+  } else if (value['glastRoute'] !== undefined) return false;
   const nest = value['stage'] === 'ant_nest';
   if (nest && (value['hunt'] !== undefined || value['bossPhaseRules'] !== 1)) return false;
   if (value['bossPhaseRules'] !== undefined && (value['bossPhaseRules'] !== 1 || (!nest && !value['hunt']))) return false;
@@ -204,9 +222,10 @@ export function canCaptureRun(conditions: RunCaptureConditions): boolean {
   if (conditions.cheated && (stage || conditions.stage === 'endless')) {
     return characterIdPattern.test(conditions.characterId) && !conditions.dead && !conditions.settled;
   }
-  return !!stage && !('story' in stage) && characterIdPattern.test(conditions.characterId) &&
+  const enabled = conditions.stage === 'glast_rescue' ? conditions.story : !!stage && !('story' in stage) && !conditions.story;
+  return !!enabled && characterIdPattern.test(conditions.characterId) &&
     conditions.characterId !== 'dev' && conditions.state !== 'over' &&
-    !conditions.dead && !conditions.settled && !conditions.story && !conditions.coop && !conditions.endless;
+    !conditions.dead && !conditions.settled && !conditions.coop && !conditions.endless;
 }
 
 /** 保存戰鬥中的擊殺數與各技能的傷害統計。 */

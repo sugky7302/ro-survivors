@@ -287,6 +287,7 @@ export function bindBattleScene(services: BattleRenderServices,
     mountStageView(create: StageModule['view']): void {
       if (!create || this.stageView) return;
       this.stageView = create({
+        hideTerrain: () => this.terrain.hide(),
         scene: this.world.sceneRef,
         manifest: this.manifest,
         loadPaperdoll: (look, parts) => loadBattlePaperdollAppearance(this.manifest, look, parts),

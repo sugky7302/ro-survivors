@@ -151,6 +151,7 @@ export interface RunSnapshotV1 {
   readonly nextEliteAt?: number;
   readonly hostLag?: number;
   readonly gate?: JsonRecord;
+  readonly glastRoute?: import('../../stages/glast_heim/rescue-route').RescueRoute;
   readonly hunt?: HuntSnapshot;
   /** 新狩獵局與巢穴保留必要階段及有主召喚。舊局維持開局規則。 */
   readonly bossPhaseRules?: 1;

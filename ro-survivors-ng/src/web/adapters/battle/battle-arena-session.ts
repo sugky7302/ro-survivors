@@ -263,7 +263,7 @@ export class BattleArenaSession {
     // 可行走格直接取 terrain 已載入的 collision（含 origin 偏移），不重複下載。
     this.walkGrid = scene.walkGrid();
     if (size) this.clickBounds = { x0: 0, y0: 0, x1: size.width, y1: size.height };
-    if (map) this.story = stageStory?.create(map, (x, y) => scene.isWalkable(x, y));
+    if (map) this.story = stageStory?.create(map, (x, y) => scene.isWalkable(x, y), this.walkGrid);
     const story = this.story;
     const walkCells = this.walkGrid ? {
       cellSize: this.walkGrid.cellSize, originX: this.walkGrid.originX, originY: this.walkGrid.originY,
@@ -449,7 +449,9 @@ export class BattleArenaSession {
       this.applyStoryCommand(this.story.tick(this.state.player, this.state.wave.elapsedMs, STEP_MS));
     }
     this.hooks.onState();
-    if (!simulator.training && checkpointDue(this.state.wave.elapsedMs, this.lastCheckpoint)) {
+    // 尾聲對話會凍結模擬時鐘，立即保存首領結算，不必等待下一次定時存檔。
+    const ending = this.story?.rescueRoute?.phase === 'throne';
+    if (!simulator.training && (ending || checkpointDue(this.state.wave.elapsedMs, this.lastCheckpoint))) {
       this.lastCheckpoint = this.state.wave.elapsedMs;
       this.hooks.onCheckpoint();
     }
@@ -508,6 +510,7 @@ export class BattleArenaSession {
   advanceStory(): void {
     if (!this.story || !this.state || !this.story.dialogue) return;
     this.applyStoryCommand(this.story.advance(this.state.player));
+    if (this.story.rescueRoute?.phase === 'duel') this.hooks.onCheckpoint();
     // 點擊對話可在兩個固定步之間產生過場事件，須先於下一步交付。
     if (this.simulator) this.events.captureStoryStep(this.simulator, this.story);
     this.refreshStory();

@@ -215,5 +215,24 @@
     "festival": "Lanterns drift upstream in Louyang. Follow their light to the White Lady. Below the lake, the Evil Snake Lord awaits the first wisp of incense.",
     "reward": "Collect fragments from these monsters to choose a costume. Two more are exclusive to Louyang achievements.",
     "incense": "Use one incense on entry to raise the Snake Lord chance from 20% to 100%."
+  },
+  "glastHeim": {
+    "name": "Glast Heim",
+    "place": "Churchyard",
+    "description": "The dead rise beneath the chapel. Defeat the Dark Lord in the churchyard."
+  },
+  "glastRescue": {
+    "name": "Glast Heim Rescue",
+    "place": "Rescue the princess",
+    "intro": "The wagon stopped deep in the graveyard. Follow its tracks. The princess is alive!",
+    "wagon": "Approach the wagon to free the princess",
+    "escort": "Escort the princess to the south gate · {time}",
+    "warning": "Taking the princess away? The king still owes me the crown of Prontera for her return.",
+    "duel": "Defeat the Dark Lord · {time}",
+    "ending": "Thank you for bringing me home. The guard dropped an order bearing the seal stolen at the wedding. I will find out who let the wagon through.",
+    "princess": "Princess",
+    "throne": "Prontera Throne Room",
+    "timeout": "Escort time expired",
+    "description": "Find the wagon, escort the princess to the south gate and defeat the Dark Lord. No cards drop during the rescue."
   }
 }

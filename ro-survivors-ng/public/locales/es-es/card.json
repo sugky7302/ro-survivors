@@ -905,5 +905,30 @@
       "1": "AGI +3",
       "2": "+1% de probabilidad de crítico"
     }
+  },
+  "4110": {
+    "name": "Ghoul Card",
+    "effect": {
+      "1": "Armadura +1",
+      "2": "Regenera 5 HP/s"
+    }
+  },
+  "4190": {
+    "name": "Wraith Card",
+    "effect": {
+      "1": "Daño periódico +20%"
+    }
+  },
+  "4136": {
+    "name": "Khalitzburg Card",
+    "effect": {
+      "1": "Daño de demonios -30%"
+    }
+  },
+  "4140": {
+    "name": "Abysmal Knight Card",
+    "effect": {
+      "1": "Daño físico a jefes +25%"
+    }
   }
 }

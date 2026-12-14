@@ -43,6 +43,8 @@ export interface BossAttackHost {
   hurt(damage: number, trueDamage?: boolean, source?: RuntimeMonster, skillKey?: string):
     typeof ActionEvent.OnHit | typeof ActionEvent.OnKill | void;
   /** 依指定機率對玩家施加狀態。 */
+  /** 首領的無傷害沉默不受擴充內容開關影響。 */
+  silencePlayer?(durationMs: number): void;
   inflictPlayerStatus?(statusId: ExpandedStatusId, chance: number): void;
   readonly geffen?: GeffenCombatHost;
   readonly startThroneClock?: () => void;

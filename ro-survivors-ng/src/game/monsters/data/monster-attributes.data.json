@@ -1065,6 +1065,41 @@
       "race": "insect",
       "size": "large",
       "source": "standalone-ant-hell.js"
+    },
+    "ghoul": {
+      "element": "undead",
+      "elementLevel": 1,
+      "race": "undead",
+      "size": "medium",
+      "source": "gl_chyard"
+    },
+    "wraith": {
+      "element": "undead",
+      "elementLevel": 1,
+      "race": "undead",
+      "size": "large",
+      "source": "gl_chyard"
+    },
+    "khalitzburg": {
+      "element": "undead",
+      "elementLevel": 1,
+      "race": "undead",
+      "size": "large",
+      "source": "gl_chyard"
+    },
+    "abysmal_knight": {
+      "element": "undead",
+      "elementLevel": 1,
+      "race": "undead",
+      "size": "large",
+      "source": "gl_chyard"
+    },
+    "dark_lord": {
+      "element": "undead",
+      "elementLevel": 1,
+      "race": "demon",
+      "size": "large",
+      "source": "gl_chyard"
     }
   }
 }

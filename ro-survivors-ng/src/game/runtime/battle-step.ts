@@ -36,7 +36,7 @@ type BattleStep = Pick<BattleSimulationContext,
   | 'removeDeadMonsters' | 'resolveAutomaticPicker' | 'resolvePlayerPosition' | 'rng' | 'scheduled'
   | 'skills' | 'spawnBossMinion' | 'spawnEncounterMinion' | 'spawnMonsterMinion' | 'stats' | 'stillTimeSec'
   | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'shield' | 'playerX' | 'playerY'
-  | 'tickBuffs' | 'tickEndless' | 'tickPlayerStatuses' | 'tryOpenChest' | 'updateDeityObjects'
+  | 'playerStatuses' | 'tickBuffs' | 'tickEndless' | 'tickPlayerStatuses' | 'tryOpenChest' | 'updateDeityObjects'
   | 'updateMonsterBehaviors' | 'updatePlayerMovement' | 'updatePlayerRegen' | 'updateProjectiles'
   | 'updateZones' | 'vending' | 'vendingMeleeHit' | 'victoryGraceMs' | 'waveState' | 'zeny'
 >;
@@ -69,6 +69,12 @@ export function step(this: BattleStep, dtMs: number, input: BattleInput): Battle
   this.coldBoltIceHitEmitted = false;
   this.training?.tick(this);
   this.elapsedMs += clampedDtMs;
+  const rescue = this.config.storyController?.rescueRoute;
+  if (rescue && 'deadlineMs' in rescue && this.elapsedMs >= rescue.deadlineMs) {
+    this.events.push({ type: 'announce', key: 'stage.glastRescue.timeout' });
+    this.finishBattle(false, false);
+    return this.getState();
+  }
   const elapsedSec = this.elapsedMs / 1000;
   this.invulnMs = Math.max(0, this.invulnMs - clampedDtMs);
   this.hitFlashMs = Math.max(0, this.hitFlashMs - clampedDtMs);
@@ -103,7 +109,7 @@ export function step(this: BattleStep, dtMs: number, input: BattleInput): Battle
   }
 
   // 3b. 擴充模式：推進玩家身上的異常狀態與硬控免疫倒數
-  if (this.expandedContent) {
+  if (this.expandedContent || this.playerStatuses.length) {
     this.tickPlayerStatuses(clampedDtMs, clampedDtSec, buffSnap);
     if (this.dead) return this.getState();
   }
@@ -131,7 +137,7 @@ export function step(this: BattleStep, dtMs: number, input: BattleInput): Battle
   const encounter = stageRegistry.resolve(this.waveState.script.stageId)?.encounter;
   if (this.endless) {
     this.tickEndless(clampedDtMs, clampedDtSec);
-  } else if (!this.training) {
+  } else if (!this.training && rescue?.phase !== 'duel' && rescue?.phase !== 'throne') {
     tickWaveSpawner(this.waveState, {
       elapsedSec,
       dtSec: clampedDtSec,
@@ -140,6 +146,7 @@ export function step(this: BattleStep, dtMs: number, input: BattleInput): Battle
       bounds: this.mapBounds,
       difficulty: this.difficulty,
       isStory: Boolean(this.config.isStory),
+      escort: rescue?.phase === 'escort',
       lootGraceActive: this.victoryGraceMs !== null,
       holdThroneSpawns: Boolean(encounter?.deferredMvpClock)
         && this.monsters.some((monster) => this.bossAttacks.throneHoldsSpawns(monster)),
@@ -268,6 +275,11 @@ export function step(this: BattleStep, dtMs: number, input: BattleInput): Battle
         const hit = this.hurtPlayer(damage, source, trueDamage, undefined, { kind: 'boss', skillKey });
         if (hit) return this.dead ? ActionEvent.OnKill : ActionEvent.OnHit;
         return undefined;
+      },
+      silencePlayer: durationMs => {
+        const seconds = durationMs / 1000;
+        this.playerStatuses = [...this.playerStatuses.filter(s => s.id !== 'silence'),
+          { id: 'silence', remainingSec: seconds, durationSec: seconds, tickAccSec: 0, stacks: 1 }];
       },
       inflictPlayerStatus: (statusId, chance) => this.applyPlayerExpandedStatus(statusId, chance),
       startThroneClock: encounter?.deferredMvpClock ? () => {

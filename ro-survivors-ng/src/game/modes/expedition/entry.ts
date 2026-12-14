@@ -26,7 +26,7 @@ export function prepareExpedition(input: ExpeditionEntry): BattleInitConfig | nu
   const endless = entry.mode === WorldEntryMode.Tower;
   const progress = { ...character, gearScore };
   // 續玩沿用開局資格。深潮裂口仍須符合原有的轉職及通關條件。
-  if ((!resuming || entry.gate?.requiresPromotion) && !evaluateWorldEntry(progress, entry).canEnter) {
+  if ((!resuming || stageId === 'glast_rescue' || entry.gate?.requiresPromotion) && !evaluateWorldEntry(progress, entry).canEnter) {
     return null;
   }
 
@@ -59,7 +59,7 @@ export function prepareExpedition(input: ExpeditionEntry): BattleInitConfig | nu
     achievementProgress: input.achievements,
     character, stash, stageId,
     difficulty: story || endless ? DEFAULT_DIFFICULTY : difficulty,
-    isStory: story, useIncense, expandedContent, standaloneBalanceRules: true,
+    isStory: story, useIncense: story ? false : useIncense, expandedContent, standaloneBalanceRules: true,
     expansionGearRules: true,
     pets: input.pets,
     wornCosmetics: input.wornCosmetics,

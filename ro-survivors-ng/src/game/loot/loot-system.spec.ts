@@ -442,6 +442,17 @@ describe('狩獵入口的指定掉落', () => {
     expect(pool.equipment.map(item => item.id)).toEqual(equipment);
   });
 
+  it.each([
+    ['ghoul', 4110], ['wraith', 4190], ['khalitzburg', 4136], ['abysmal_knight', 4140], ['dark_lord', 4168],
+  ] as const)('古城限定卡只在自由狩獵由 %s 掉落，救援不發卡', (id, card) => {
+    const target = monster(id, id === 'dark_lord' ? 'mvp' : id === 'abysmal_knight' ? 'mini' : 'normal');
+    expect(defeat('glast_heim', id, { monster: target, expandedContent: false }).map(p => p.itemId)).toContain(card);
+    expect(defeat('maze', id, { monster: target }).map(p => p.itemId)).not.toContain(card);
+    expect(defeat('glast_heim', id, {
+      monster: target, stageId: 'glast_rescue', isStory: true, hunt: undefined,
+    }).some(p => p.kind === 'card')).toBe(false);
+  });
+
   it('兩區九張卡片只能從指定入口的對應魔物取得，舊版與劇情不新增來源', () => {
     const sources = listHuntSources(true).filter(row => row.kind === 'card' && row.regional?.since === 2);
     expect(sources.map(row => row.id).sort()).toEqual([4079, 4115, 4117, 4129, 4224, 4255, 4256, 4301, 4322]);
@@ -484,8 +495,8 @@ describe('狩獵入口的指定掉落', () => {
 
   it('卡片反查在停用擴充時移除獸人村，排除通用池，並依來源決定是否接受加成', () => {
     const rows = listHuntSources(true);
-    expect(rows.filter(row => row.id === 4025).map(row => row.stageId)).toEqual(['payon_cave', 'pyramid']);
-    expect(rows.filter(row => row.id === 1505).map(row => row.stageId)).toEqual(['payon_cave']);
+    expect(rows.filter(row => row.id === 4025).map(row => row.stageId)).toEqual(['payon_cave', 'pyramid', 'glast_heim']);
+    expect(rows.filter(row => row.id === 1505).map(row => row.stageId)).toEqual(['payon_cave', 'glast_heim']);
     expect(rows.filter(row => row.id === 4375).map(row => row.stageId)).toEqual(['orc_village']);
     expect(listHuntSources(false).some(row => row.id === 4375)).toBe(false);
     expect(huntGenericCards().some(row => row.id === 4375)).toBe(false);

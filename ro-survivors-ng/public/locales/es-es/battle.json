@@ -1369,6 +1369,18 @@
     "charge": "Carga del tritón"
   },
   "bossAttack": {
+    "lordStrike": "Golpe del señor",
+    "darkMeteors": "Meteoros oscuros",
+    "darkWave": "Ola de oscuridad",
+    "lordBlink": "Teletransporte",
+    "summonWraiths": "Almas en pena",
+    "raiseKnights": "Caballeros, levantaos",
+    "areaSilence": "Silencio de área",
+    "darkJudgment": "Juicio oscuro",
+    "abyssSlash": "Tajo abismal",
+    "knightCharge": "Carga del caballero",
+    "abyssWhirl": "Torbellino",
+    "callKnights": "Caballeros, a mí",
     "seismicSlash": "Corte sísmico",
     "summonOrcWarriors": "Invocar guerreros orcos",
     "orcFury": "Ira orca",

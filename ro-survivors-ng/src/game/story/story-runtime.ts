@@ -1,3 +1,4 @@
+import type { RescueRoute } from '../stages/glast_heim/rescue-route';
 import type { StoryWarp } from '../runtime/battle-click-move';
 import type { BattleEvent } from '../events/battle-event';
 import { CELL_SIZE, storyPoint, type Cell, type StoryPoint } from './story-data';
@@ -49,6 +50,9 @@ export abstract class StoryController {
   }
 
   /** 回傳目前等待玩家確認的對話。 */
+  /** 僅限可中斷的古城救援。倒數使用單局時鐘，對話與暫停均不扣秒。 */
+  get rescueRoute(): RescueRoute | undefined { return undefined; }
+
   abstract get dialogue(): readonly [string, string] | undefined;
   /** 劇情結尾對話結束後，允許場次要求結算。 */
   abstract get finished(): boolean;

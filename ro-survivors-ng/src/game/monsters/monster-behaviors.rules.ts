@@ -100,6 +100,12 @@ export const MONSTER_SUMMON_SPECS: readonly MonsterSummonSpec[] = [
   { bossId: 'osiris', fieldStageId: 'pyramid', skillNameKey: '¡Levantaos, momias!', minionId: 'zombie', count: 4, cooldownSec: 18, range: 700, ringRadius: MONSTER_SUMMON_RING_RADIUS, castLockSec: MONSTER_SUMMON_CAST_LOCK_SEC },
   { bossId: 'orc_hero', skillNameKey: 'battle.bossAttack.summonOrcWarriors', minionId: 'orc_warrior', count: 4,
     cooldownSec: 18, range: 700, ringRadius: MONSTER_SUMMON_RING_RADIUS, castLockSec: MONSTER_SUMMON_CAST_LOCK_SEC },
+  { bossId: 'dark_lord', skillNameKey: 'battle.bossAttack.summonWraiths', minionId: 'wraith', count: 4, maxAlive: 8, power: 3,
+    cooldownSec: 16, range: 700, ringRadius: MONSTER_SUMMON_RING_RADIUS, castLockSec: MONSTER_SUMMON_CAST_LOCK_SEC },
+  { bossId: 'dark_lord', skillNameKey: 'battle.bossAttack.raiseKnights', minionId: 'khalitzburg', count: 3, maxAlive: 6, power: 3,
+    cooldownSec: 20, range: 700, ringRadius: MONSTER_SUMMON_RING_RADIUS, castLockSec: MONSTER_SUMMON_CAST_LOCK_SEC },
+  { bossId: 'abysmal_knight', skillNameKey: 'battle.bossAttack.callKnights', minionId: 'khalitzburg', count: 2, maxAlive: 4, power: 3,
+    cooldownSec: 18, range: 700, ringRadius: MONSTER_SUMMON_RING_RADIUS, castLockSec: MONSTER_SUMMON_CAST_LOCK_SEC },
   { bossId: 'baphomet', skillNameKey: 'battle.bossAttack.summonBaphometJuniors', minionId: 'baphomet_jr', count: 3, maxAlive: 6, power: 3,
     cooldownSec: 18, range: 700, ringRadius: MONSTER_SUMMON_RING_RADIUS, castLockSec: MONSTER_SUMMON_CAST_LOCK_SEC },
 ];

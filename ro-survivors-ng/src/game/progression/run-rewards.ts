@@ -4,6 +4,7 @@ import type { CharacterRunResult, CharacterV1 } from '../characters';
 import type { BattleSummary } from '../runtime/battle-summary';
 import { resolveStageStory } from '../stages/registry';
 import { getSpecialStageById, getStageById } from '../stages/stage.rules';
+import { canSkipStory } from '../stages/selection/story-skip.rules';
 import type { StoryRewardChoice } from './story-rewards';
 
 /** 本場結算資料。剩餘場內 Zeny 換成卡普拉點數後匯入共用錢包。 */
@@ -55,12 +56,7 @@ export function battleRewards(summary: BattleSummary, completedStory?: string): 
 export function skippedStoryRewards(
   roster: readonly CharacterV1[], characterId: string, stage: string, choice: StoryRewardChoice,
 ): RunRewards | undefined {
-  if (stage !== 'sunken_story' && stage !== 'prt_castle') return;
-  const cleared = (character: CharacterV1) => character.stagesCleared?.includes(stage) ||
-    (stage === 'prt_castle' && !!character.promotion);
-  const character = roster.find(({ id }) => id === characterId);
-  if (!character || cleared(character) || !roster.some((entry) =>
-    entry.id !== characterId && entry.id !== 'dev' && cleared(entry))) return;
+  if (!canSkipStory(roster, characterId, stage)) return;
   const finalBoss = (getStageById(stage) ?? getSpecialStageById(stage))?.mvp?.id;
   return {
     completedStory: stage, storyChoice: choice, stage, skipped: true, win: true, affixPoolRules: 2,

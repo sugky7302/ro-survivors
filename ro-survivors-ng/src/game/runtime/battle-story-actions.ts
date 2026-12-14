@@ -7,7 +7,7 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattleStoryActions = Pick<BattleSimulationContext,
-  | 'addMonster' | 'collectPickup' | 'config' | 'difficulty' | 'elapsedMs' | 'emitShake' | 'events'
+  | 'monsters' | 'monstersById' | 'addMonster' | 'collectPickup' | 'config' | 'difficulty' | 'elapsedMs' | 'emitShake' | 'events'
   | 'finishBattle' | 'getState' | 'nextEntityId' | 'pickups' | 'playerVx'
   | 'playerVy' | 'playerX' | 'playerY' | 'storyActor' | 'summary' | 'waveState'
 >;
@@ -35,8 +35,17 @@ export function spawnStoryBoss(this: BattleStoryActions, id: string, x: number, 
   const useStoryCue = stageRegistry.resolve(script.stageId)?.encounter?.useStoryBossCue;
   if (boss && useStoryCue?.(this, toPublicMonsterState(boss))) return this.getState();
   if (boss && (boss.tier === MonsterTier.Mini || boss.tier === MonsterTier.Mvp)) {
-    const health = resolveStageStory(script.stageId)?.bossHp?.[id];
+    const story = resolveStageStory(script.stageId);
+    const health = story?.bossHp?.[id];
+    const duelDamage = story?.duelDamage?.[id];
     if (health) boss.maxHp = boss.hp = health;
+    if (duelDamage !== undefined) {
+      // 轉場撤走墓園追兵，不觸發擊殺獎勵。
+      for (const monster of this.monsters) monster.dead = true;
+      this.monsters.length = 0;
+      this.monstersById.clear();
+      boss.damage = boss.baseDamage = duelDamage;
+    }
     this.addMonster(boss);
     this.events.push({ type: 'boss_announce', defId: id, tier: boss.tier, x, y });
   }

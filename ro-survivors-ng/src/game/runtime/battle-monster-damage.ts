@@ -1,3 +1,4 @@
+import { getSkillTags } from '../skills/skills.rules';
 import { drainWithHunterFly, orcDamageFactor } from '../cards/regional-effects';
 import { TriggerEvent } from '../equipment/gear-effects/trigger-event';
 import { triggerAt } from './battle-gear-triggers';
@@ -155,7 +156,10 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
   // 血債：低生命時技能傷害提高（普攻不吃）。
   const gearDamageMult = params.isBasic
     ? 1 : bloodDebtMultiplier(this.gearEffectState, this.gearEffectIds, this.hp, this.stats.maxHp);
-  const rawDamage = params.rawDamage * (endow ? 1 + endow.value : 1) * gearDamageMult *
+  const physicalBonus = this.derived.ext['physicalBossDamage'];
+  const bossFactor = physicalBonus && monster.tier !== MonsterTier.Normal &&
+    !getSkillTags(params.skillId).includes(SkillTag.Magic) ? 1 + physicalBonus : 1;
+  const rawDamage = params.rawDamage * bossFactor * (endow ? 1 + endow.value : 1) * gearDamageMult *
     orcDamageFactor(monster.defId, this.derived.ext['orcDamage']);
   const effectiveRawDamage = statusMods ? rawDamage * statusMods.atkMult : rawDamage;
   const effectiveStats =

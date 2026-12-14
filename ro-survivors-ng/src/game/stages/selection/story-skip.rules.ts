@@ -13,6 +13,7 @@ import type { JobId } from '../../jobs/job.constants';
 import { getSpecialStageById, getStageById } from '../stage.rules';
 
 export const SkippableStoryId = {
+  GlastRescue: 'glast_rescue',
   SunkenStory: 'sunken_story',
   PrtCastle: 'prt_castle',
 } as const;
@@ -32,16 +33,16 @@ export interface StorySkipSettlement {
   /** 是否將終局 MVP 記入 `mvpsDefeated`（原作 `!(s.story) || s.storyOnly`：`prt_castle` 為 true、`sunken_story` 為 false）。 */
   readonly recordsFinalMvp: boolean;
   /** 跳過此故事後在關卡解鎖樹上對應解鎖的下一關卡（`sunken` 或 `geffen`）。 */
-  readonly unlockedStageId: 'sunken' | 'geffen';
+  readonly unlockedStageId: 'sunken' | 'geffen' | 'glast_heim';
 }
 
-/** 辨識支援跨角色略過的兩條故事線。 */
+/** 辨識支援跨角色略過的故事線。 */
 export function isSkippableStoryId(stageId: string): stageId is SkippableStoryId {
-  return stageId === SkippableStoryId.SunkenStory || stageId === SkippableStoryId.PrtCastle;
+  return stageId === SkippableStoryId.GlastRescue || stageId === SkippableStoryId.SunkenStory || stageId === SkippableStoryId.PrtCastle;
 }
 
 /** 檢查故事資格時只讀取角色身分與通關紀錄。 */
-export type StorySkipRosterEntry = Pick<CharacterV1, 'id' | 'stagesCleared' | 'promotion'> & {
+export type StorySkipRosterEntry = Pick<CharacterV1, 'id' | 'stagesCleared' | 'promotion' | 'glastRescued' | 'jobLevel' | 'mvpsDefeated'> & {
   readonly dev?: unknown;
 };
 
@@ -52,15 +53,16 @@ export function isDevCharacter(character: Pick<StorySkipRosterEntry, 'id' | 'dev
 
 /** 判定單一角色是否已完成指定故事（對齊原作 `P3` 內部條件 `t(o)`）。 */
 export function hasClearedStory(
-  character: Pick<StorySkipRosterEntry, 'stagesCleared' | 'promotion'>,
+  character: Pick<StorySkipRosterEntry, 'stagesCleared' | 'promotion' | 'glastRescued'>,
   storyId: SkippableStoryId,
 ): boolean {
+  if (storyId === SkippableStoryId.GlastRescue) return character.glastRescued === true;
   return (character.stagesCleared ?? []).includes(storyId) || (storyId === SkippableStoryId.PrtCastle && Boolean(character.promotion));
 }
 
 /**
  * 判定指定角色是否可跳過故事（對齊原作 `P3(a, e)`）：
- * 1. 關卡必須為可跳過的故事（`sunken_story` 或 `prt_castle`）。
+ * 1. 關卡必須為可跳過的故事。
  * 2. 目標角色須存在、非 `dev`、且尚未通關此故事（`prt_castle` 亦須尚未轉職）。
  * 3. 同帳號下至少有另一名非 `dev` 角色已通關此故事（或已轉職）。
  */
@@ -72,6 +74,8 @@ export function canSkipStory(
   if (!isSkippableStoryId(storyId)) return false;
   const target = roster.find((entry) => entry.id === characterId);
   if (!target || isDevCharacter(target) || hasClearedStory(target, storyId)) return false;
+  if (storyId === SkippableStoryId.GlastRescue &&
+      ((target.jobLevel ?? 0) < 50 || !target.mvpsDefeated?.includes('baphomet'))) return false;
   return roster.some(
     (other) => other.id !== characterId && !isDevCharacter(other) && hasClearedStory(other, storyId),
   );
@@ -110,6 +114,7 @@ export function settleStorySkip(
 
   const updated = migrateStandalonePromotion({
     ...settled,
+    ...(storyId === SkippableStoryId.GlastRescue && { glastRescued: true }),
     stagesCleared: [...new Set([...(settled.stagesCleared ?? []), storyId])],
     ...(storyId === SkippableStoryId.PrtCastle && promotion && !normalized.promotion ? { promotion } : {}),
   });
@@ -119,6 +124,6 @@ export function settleStorySkip(
     baseExpGained: 0,
     jobExpGained: 0,
     recordsFinalMvp,
-    unlockedStageId: storyId === SkippableStoryId.SunkenStory ? 'sunken' : 'geffen',
+    unlockedStageId: storyId === SkippableStoryId.GlastRescue ? 'glast_heim' : storyId === SkippableStoryId.SunkenStory ? 'sunken' : 'geffen',
   };
 }

@@ -1369,6 +1369,18 @@
     "charge": "魚人の突進"
   },
   "bossAttack": {
+    "lordStrike": "魔王の一撃",
+    "darkMeteors": "闇の隕石",
+    "darkWave": "闇の波動",
+    "lordBlink": "瞬間移動",
+    "summonWraiths": "亡霊召喚",
+    "raiseKnights": "騎士復活",
+    "areaSilence": "範囲沈黙",
+    "darkJudgment": "闇の審判",
+    "abyssSlash": "深淵斬",
+    "knightCharge": "騎士突撃",
+    "abyssWhirl": "旋風",
+    "callKnights": "騎士召集",
     "seismicSlash": "地震斬り",
     "summonOrcWarriors": "オーク戦士召喚",
     "orcFury": "オークの猛怒",

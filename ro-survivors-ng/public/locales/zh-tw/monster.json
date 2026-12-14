@@ -603,5 +603,20 @@
   },
   "maya": {
     "name": "蟻后"
+  },
+  "ghoul": {
+    "name": "食屍鬼"
+  },
+  "wraith": {
+    "name": "幽靈"
+  },
+  "khalitzburg": {
+    "name": "卡利斯格"
+  },
+  "abysmalKnight": {
+    "name": "深淵騎士"
+  },
+  "darkLord": {
+    "name": "黑暗之王"
   }
 }

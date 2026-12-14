@@ -9,9 +9,14 @@ export class TerrainResources {
   private readonly textures = new Map<HTMLImageElement, THREE.Texture>();
 
   /** 登記地形自行建立的網格，不接管同場景的演員與特效。 */
-  mount(scene: THREE.Scene, mesh: THREE.Mesh): void {
+  mount(scene: THREE.Object3D, mesh: THREE.Mesh): void {
     this.meshes.push(mesh);
     scene.add(mesh);
+  }
+
+  /** 切換劇情背景時只隱藏原地形，保留相機與玩家的高度查詢。 */
+  hide(): void {
+    for (const mesh of this.meshes) mesh.visible = false;
   }
 
   /** 借出地形貼圖。材質不得個別釋放或改用其他色彩空間。 */

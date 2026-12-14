@@ -88,6 +88,7 @@ export interface CharacterV1 {
   readonly promotionTrialClaimed?: true;
   readonly pet?: string;
   readonly spec?: number;
+  readonly glastRescued?: boolean;
   readonly stagesCleared?: readonly string[];
   /** 保留轉換前已通過的關卡裝備分數門檻。 */
   readonly forgeStageEligibility?: readonly string[];

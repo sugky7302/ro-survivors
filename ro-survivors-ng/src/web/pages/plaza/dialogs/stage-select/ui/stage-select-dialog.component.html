@@ -95,7 +95,7 @@
                   {{ 'stage.selector.defeatMvp' | translate: { mvp: monsterName(prev.mvp.id) } }}
                 }
               </span>
-              @if (!row.unlock.mvpOk) {
+              @if (!row.unlock.mvpOk && (!prev.expanded || expandedContent.enabled())) {
                 <button type="button" class="previous" (click)="selectById(prev.id)">
                   {{ 'stage.world.previous' | translate: { stage: (prev.name | translate) } }}
                 </button>
@@ -116,7 +116,7 @@
                 {{ row.unlock.jobOk ? '✓' : '✗' }} {{ 'stage.selector.jobLvNYouHaveLv' | translate: { n: row.stage.jobLvMin, lv: character().jobLevel } }}
               </span>
             }
-            @if (row.stage.story) {
+            @if (row.stage.story && row.stage.id !== 'glast_heim') {
               <span class="req-chip" [class.ok]="row.unlock.storyOk" [class.bad]="!row.unlock.storyOk">
                 {{ row.unlock.storyOk ? '✓' : '✗' }} {{ 'stage.selector.clearTheStory' | translate }}
               </span>
@@ -125,7 +125,9 @@
         </section>
       }
 
-      @if (row.stage.description) {
+      @if (current().entry.stageId === 'glast_rescue') {
+        <p class="stg-sec">{{ 'stage.glastRescue.description' | translate }}</p>
+      } @else if (row.stage.description) {
         <p class="stg-sec">{{ stageText(row.stage.id, 'description') | translate }}</p>
       }
 
@@ -139,7 +141,7 @@
               (focus)="focusMonster($event, boss.id)" (blur)="blurMonster()" (click)="pinMonster($event, boss.id)">
               <ro-sprite-preview class="stg-boss-face" [sprite]="monsterSprite(boss.id)" [width]="62" [height]="62" />
               <span><b>{{ monsterName(boss.id) }}</b>
-                <small>{{ bossType(boss.mvp) }}@if (boss.t != null) { · {{ spawnTime(boss.t) }} }</small>
+                <small>{{ bossType(boss.mvp) }}@if (boss.t != null && current().entry.stageId !== 'glast_rescue') { · {{ spawnTime(boss.t) }} }</small>
               </span>
             </button>
           }
@@ -160,22 +162,24 @@
         </div>
       </section>
 
-      <section class="stg-sec">
-        <h4>{{ 'stage.selector.bossLoot' | translate }}</h4>
-        <div class="stg-loots">
-          @for (drop of bossLoot(); track drop.key) {
-            <span class="stg-loot" [class.card]="drop.card" [title]="(drop.name | translate)">
-              @if (drop.card) {
-                <img [src]="assetUrl(drop.icon)" [alt]="drop.name | translate" />
-              } @else {
-                <ro-gear-icon [itemId]="drop.key" size="small" [label]="drop.name | translate" />
-              }
-            </span>
-          } @empty {
-            <span>{{ 'stage.selector.yetToBeDiscovered' | translate }}</span>
-          }
-        </div>
-      </section>
+      @if (current().entry.stageId !== 'glast_rescue') {
+        <section class="stg-sec">
+          <h4>{{ 'stage.selector.bossLoot' | translate }}</h4>
+          <div class="stg-loots">
+            @for (drop of bossLoot(); track drop.key) {
+              <span class="stg-loot" [class.card]="drop.card" [title]="(drop.name | translate)">
+                @if (drop.card) {
+                  <img [src]="assetUrl(drop.icon)" [alt]="drop.name | translate" />
+                } @else {
+                  <ro-gear-icon [itemId]="drop.key" size="small" [label]="drop.name | translate" />
+                }
+              </span>
+            } @empty {
+              <span>{{ 'stage.selector.yetToBeDiscovered' | translate }}</span>
+            }
+          </div>
+        </section>
+      }
 
     } @else {
       <section class="stg-sec">
@@ -213,12 +217,15 @@
       @if (canSkipStory()) {
         <button type="button" roButton data-action="skip-story" (click)="onSkipStory()">{{ 'stage.selector.skipStory' | translate }}</button>
       }
-      @if (selectedRow()?.stage?.story || selectedRow()?.stage?.storyOnly) {
+      @if ((selectedRow()?.stage?.story || selectedRow()?.stage?.storyOnly) &&
+        (selectedRow()?.stage?.id !== 'glast_heim' || !hunt())) {
         <button type="button" roButton [disabled]="!selectedRow()?.canStartStory"
-          (click)="onLaunch(true)">{{ 'stage.selector.story' | translate }}</button>
+          data-action="story" (click)="onLaunch(true)">{{ 'stage.selector.story' | translate }}</button>
       }
-      <button type="button" roButton variant="primary" data-action="depart" [disabled]="!canStartNormal()"
-        (click)="onLaunch(false)">{{ (selectedRow()?.stage?.map ? 'stage.selector.setOut' : 'stage.selector.comingSoon') | translate }}</button>
+      @if (current().entry.stageId !== 'glast_rescue') {
+        <button type="button" roButton variant="primary" data-action="depart" [disabled]="!canStartNormal()"
+          (click)="onLaunch(false)">{{ (selectedRow()?.stage?.map ? 'stage.selector.setOut' : 'stage.selector.comingSoon') | translate }}</button>
+      }
     }
   </ng-container>
 </ro-expedition-window>

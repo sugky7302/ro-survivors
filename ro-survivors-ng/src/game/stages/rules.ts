@@ -1,3 +1,4 @@
+import type { WalkGrid } from '@engine';
 import type { StoryController, StoryMap, StoryRestoreState } from '../story';
 import type { BattleEvent } from '../events/battle-event';
 import type { BattleMapBounds } from '../runtime/battle-input';
@@ -146,10 +147,12 @@ export interface StageStory<StoryMap, StoryController> {
   readonly entryId?: string;
   readonly mapId: string;
   readonly completionBossId?: string;
+  /** 一對一決鬥清除追兵，開局和續玩都採用固定傷害。 */
+  readonly duelDamage?: Readonly<Partial<Record<string, number>>>;
   readonly bossHp?: Readonly<Partial<Record<string, number>>>;
   readonly minimapAreas?: readonly StageMinimapArea[];
   /** 地圖與碰撞載入完成後建立新局控制器。 */
-  create(map: StoryMap, walkable: (x: number, y: number) => boolean): StoryController;
+  create(map: StoryMap, walkable: (x: number, y: number) => boolean, grid?: WalkGrid | null): StoryController;
 }
 
 /** 關卡的模擬能力。未提供的能力由共用規則處理，所有回呼只在當局有效。 */

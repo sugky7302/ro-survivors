@@ -187,6 +187,7 @@ export const GROUP_BOSS_ENRAGE_DAMAGE_MULT = 1.25;
 export interface WaveSpawnerState {
   readonly script: ResolvedStageScript;
   spawnAcc: number;
+  escortStarted?: boolean;
   waveIndex: number;
   nextBossIndex: number;
   nextEliteAtSec: number;
@@ -246,7 +247,7 @@ export function resolveStageScript(
 
   // 原作 `Co`：非故事、非無盡且有多個波次時，整關怪物池取聯集，
   // 一般生成與獸潮都從聯集抽；波次池提供血量、傷害與結晶經驗基準。
-  const isStoryStage = Boolean(stage?.story) || Boolean(resolveStageStory(stageId));
+  const isStoryStage = (Boolean(stage?.story) && stageId !== 'glast_heim') || Boolean(resolveStageStory(stageId));
   const mixPoolActive = mixPoolRules && !isStoryStage && stageId !== 'endless' && stageId !== 'ant_nest' && waves.length > 1;
   const mixPool = mixPoolActive
     ? [...new Set(waves.flatMap((wave) => wave.pool))]
@@ -289,6 +290,7 @@ export function resolveStageScript(
     runLengthSec,
     mvpTimeSec: stage?.mvpTime ?? MVP_TIMED_WINDOW_SEC,
     ...(huntVersion === 2 && stage?.huntEncounter && { mobLevels: stage.huntEncounter.mobLevels }),
+    ...(stage?.mobLevels && { mobLevels: stage.mobLevels }),
     ...(stage?.mobLevel !== undefined ? { mobLevel: stage.mobLevel } : {}),
     ...(jobCap !== undefined && { jobCap }),
     ...(definition?.jobExp !== undefined && { jobExpMult: definition.jobExp }),
@@ -689,6 +691,7 @@ export interface SpawnTickHost {
   readonly bounds: BattleMapBounds;
   readonly difficulty: DifficultyConfig;
   readonly isStory: boolean;
+  readonly escort?: boolean;
   /** 是否正處於勝利後 15 秒撿寶寬限期（寬限期內不觸發流星雨，對齊 `this.closeAt >= 0`）。 */
   readonly lootGraceActive?: boolean;
   readonly holdThroneSpawns?: boolean;
@@ -913,6 +916,11 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
   if (host.holdThroneSpawns) return;
 
   // 6. 一般波次持續刷怪（前 30 秒暖機 20%→100%，並排程精英怪）
+  if (host.escort && !state.escortStarted) {
+    state.escortStarted = true;
+    state.nextEliteAtSec = elapsedSec + 2;
+    state.spawnAcc += 15;
+  }
   const aliveCount = host.monsters.reduce((acc, m) => acc + (m.dead ? 0 : 1), 0);
   const warmup =
     elapsedSec < SPAWN_WARMUP_SEC
@@ -920,16 +928,16 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
       : 1;
   const effectiveMaxAlive = Math.max(1, Math.round(wave.maxAlive * difficulty.count * warmup));
 
-  if (aliveCount < effectiveMaxAlive) {
+  if (aliveCount < effectiveMaxAlive || (host.escort && state.spawnAcc >= 1)) {
     state.spawnAcc += dtSec * wave.perSecond * difficulty.count * warmup;
     while (state.spawnAcc >= 1) {
       state.spawnAcc -= 1;
       const picked = pool[Math.floor(rng() * pool.length)] ?? 'poring';
-      const isElite = !host.isStory && elapsedSec >= state.nextEliteAtSec;
+      const isElite = (!host.isStory || host.escort === true) && elapsedSec >= state.nextEliteAtSec;
       const defId = isElite && script.eliteMonsterId && pool.includes(script.eliteMonsterId)
         ? script.eliteMonsterId : picked;
       if (isElite) {
-        state.nextEliteAtSec += DEFAULT_ELITE_INTERVAL_SEC / eventsMult;
+        state.nextEliteAtSec = host.escort ? elapsedSec + 10 : state.nextEliteAtSec + DEFAULT_ELITE_INTERVAL_SEC / eventsMult;
       }
       const pt = pickSpawnPoint(host.playerX, host.playerY, spawnBounds, 420, 620, rng);
       if (state.connectedSpawnable && !state.connectedSpawnable(pt.x, pt.y)) continue;

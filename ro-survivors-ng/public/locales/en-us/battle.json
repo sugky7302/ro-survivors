@@ -1369,6 +1369,18 @@
     "charge": "Merman Charge"
   },
   "bossAttack": {
+    "lordStrike": "Lord’s Strike",
+    "darkMeteors": "Dark Meteors",
+    "darkWave": "Wave of Darkness",
+    "lordBlink": "Teleport",
+    "summonWraiths": "Restless Souls",
+    "raiseKnights": "Rise, Knights",
+    "areaSilence": "Area Silence",
+    "darkJudgment": "Dark Judgment",
+    "abyssSlash": "Abyssal Slash",
+    "knightCharge": "Knight Charge",
+    "abyssWhirl": "Whirlwind",
+    "callKnights": "Rally Knights",
     "seismicSlash": "Seismic Slash",
     "summonOrcWarriors": "Summon Orc Warriors",
     "orcFury": "Orcish Fury",

@@ -8852,6 +8852,341 @@
           }
         ]
       }
+    },
+    {
+      "monsterId": "dark_lord",
+      "revision": 1,
+      "attacks": [
+        {
+          "id": "lordStrike",
+          "nameKey": "battle.bossAttack.lordStrike",
+          "cooldownMs": 6000,
+          "range": 300,
+          "lockMs": 1150,
+          "root": {
+            "id": "lordStrike.effect",
+            "type": "Cone",
+            "radius": 290,
+            "halfAngle": 0.7,
+            "windupMs": 950,
+            "multiplier": 2.9,
+            "style": "slash"
+          }
+        },
+        {
+          "id": "darkMeteors",
+          "nameKey": "battle.bossAttack.darkMeteors",
+          "cooldownMs": 10000,
+          "range": 700,
+          "lockMs": 2880,
+          "root": {
+            "id": "darkMeteors.effect",
+            "type": "FallingCircles",
+            "count": 7,
+            "radius": 86,
+            "windupMs": 1250,
+            "intervalMs": 230,
+            "spread": 265,
+            "minSpreadRatio": 0.33962264150943394,
+            "multiplier": 1.9,
+            "style": "darkSmoke"
+          }
+        },
+        {
+          "id": "darkWave",
+          "nameKey": "battle.bossAttack.darkWave",
+          "cooldownMs": 12000,
+          "range": 300,
+          "lockMs": 1900,
+          "root": {
+            "id": "darkWave.effect",
+            "type": "Circle",
+            "radius": 270,
+            "windupMs": 1700,
+            "multiplier": 2.9,
+            "style": "dark"
+          }
+        },
+        {
+          "id": "lordBlink",
+          "nameKey": "battle.bossAttack.lordBlink",
+          "cooldownMs": 9000,
+          "range": 520,
+          "lockMs": 1620,
+          "root": {
+            "id": "lordBlink.effect",
+            "type": "ShadowBlink",
+            "count": 1,
+            "gapMs": 0,
+            "radius": 150,
+            "windupMs": 1100,
+            "multiplier": 2.4,
+            "style": "darkSmoke"
+          }
+        },
+        {
+          "id": "summonWraiths",
+          "nameKey": "battle.bossAttack.summonWraiths",
+          "cooldownMs": 16000,
+          "range": 700,
+          "lockMs": 800,
+          "root": {
+            "id": "summonWraiths.effect",
+            "type": "Summon",
+            "minionId": "wraith"
+          },
+          "summon": true
+        },
+        {
+          "id": "raiseKnights",
+          "nameKey": "battle.bossAttack.raiseKnights",
+          "cooldownMs": 20000,
+          "range": 700,
+          "lockMs": 800,
+          "root": {
+            "id": "raiseKnights.effect",
+            "type": "Summon",
+            "minionId": "khalitzburg"
+          },
+          "summon": true
+        },
+        {
+          "id": "areaSilence",
+          "nameKey": "battle.bossAttack.areaSilence",
+          "cooldownMs": 15000,
+          "range": 350,
+          "lockMs": 1600,
+          "root": {
+            "id": "areaSilence.effect",
+            "type": "Circle",
+            "radius": 350,
+            "windupMs": 1400,
+            "multiplier": 0,
+            "style": "dark",
+            "onHit": {
+              "kind": "silence",
+              "durationMs": 3000
+            }
+          }
+        },
+        {
+          "id": "darkJudgment",
+          "nameKey": "battle.bossAttack.darkJudgment",
+          "cooldownMs": 14000,
+          "range": 650,
+          "lockMs": 2850,
+          "root": {
+            "id": "darkJudgment.effect",
+            "type": "FallingCircles",
+            "count": 6,
+            "radius": 95,
+            "windupMs": 1100,
+            "intervalMs": 300,
+            "spread": 240,
+            "multiplier": 0,
+            "trueDamage": 0.3,
+            "style": "dark"
+          },
+          "tier3": true
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-lordStrike",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "lordStrike"
+                  },
+                  {
+                    "id": "cast-darkMeteors",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "darkMeteors"
+                  },
+                  {
+                    "id": "cast-darkWave",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "darkWave"
+                  },
+                  {
+                    "id": "cast-lordBlink",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "lordBlink"
+                  },
+                  {
+                    "id": "cast-summonWraiths",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "summonWraiths"
+                  },
+                  {
+                    "id": "cast-raiseKnights",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "raiseKnights"
+                  },
+                  {
+                    "id": "cast-areaSilence",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "areaSilence"
+                  },
+                  {
+                    "id": "cast-darkJudgment",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "darkJudgment"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "monsterId": "abysmal_knight",
+      "revision": 1,
+      "attacks": [
+        {
+          "id": "abyssSlash",
+          "nameKey": "battle.bossAttack.abyssSlash",
+          "cooldownMs": 6000,
+          "range": 260,
+          "lockMs": 1100,
+          "root": {
+            "id": "abyssSlash.effect",
+            "type": "Cone",
+            "radius": 260,
+            "halfAngle": 0.6,
+            "windupMs": 900,
+            "multiplier": 2.4,
+            "style": "slash"
+          }
+        },
+        {
+          "id": "knightCharge",
+          "nameKey": "battle.bossAttack.knightCharge",
+          "cooldownMs": 8000,
+          "range": 560,
+          "lockMs": 1480,
+          "root": {
+            "id": "knightCharge.effect",
+            "type": "DustCharge",
+            "length": 560,
+            "width": 100,
+            "windupMs": 1000,
+            "multiplier": 2.4
+          }
+        },
+        {
+          "id": "abyssWhirl",
+          "nameKey": "battle.bossAttack.abyssWhirl",
+          "cooldownMs": 11000,
+          "range": 240,
+          "lockMs": 1700,
+          "root": {
+            "id": "abyssWhirl.effect",
+            "type": "Circle",
+            "radius": 220,
+            "windupMs": 1500,
+            "multiplier": 2.4,
+            "style": "dust"
+          }
+        },
+        {
+          "id": "callKnights",
+          "nameKey": "battle.bossAttack.callKnights",
+          "cooldownMs": 18000,
+          "range": 700,
+          "lockMs": 800,
+          "root": {
+            "id": "callKnights.effect",
+            "type": "Summon",
+            "minionId": "khalitzburg"
+          },
+          "summon": true
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-abyssSlash",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "abyssSlash"
+                  },
+                  {
+                    "id": "cast-knightCharge",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "knightCharge"
+                  },
+                  {
+                    "id": "cast-abyssWhirl",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "abyssWhirl"
+                  },
+                  {
+                    "id": "cast-callKnights",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "callKnights"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

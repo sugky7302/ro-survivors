@@ -21,7 +21,7 @@ type BattlePlayerStatuses = Pick<BattleSimulationContext,
 
 /** 合併目前有效異常狀態的玩家修飾。 */
 export function getPlayerStatusModifiers(this: BattlePlayerStatuses): AggregatedStatusModifiers | undefined {
-  if (!this.expandedContent || this.playerStatuses.length === 0) return undefined;
+  if (this.playerStatuses.length === 0) return undefined;
   return computeStatusStatModifiers(this.playerStatuses);
 }
 

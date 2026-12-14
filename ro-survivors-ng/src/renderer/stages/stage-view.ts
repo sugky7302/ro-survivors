@@ -7,6 +7,7 @@ import type { Camera, Scene } from 'three';
 /** 以既有世界場景建立一局專用的視覺資源。 */
 export interface StageViewHost {
   readonly scene: Scene;
+  readonly hideTerrain?: () => void;
   readonly manifest: AssetManifest;
   readonly loadPaperdoll: (look: CharacterLook, parts: PaperdollEquipmentLook) => Promise<BattlePlayerAppearance | null>;
   readonly heightAt: (x: number, y: number) => number;

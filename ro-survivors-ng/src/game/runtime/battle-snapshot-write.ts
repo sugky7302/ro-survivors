@@ -187,10 +187,11 @@ export function toSnapshot(this: BattleSnapshotWrite, savedAt = Date.now()): Run
         : {}),
       nextEliteAt: this.waveState.nextEliteAtSec,
       ...((hunt || this.config.stageId === 'ant_nest') && this.config.bossPhaseRules && { bossPhaseRules: this.config.bossPhaseRules }),
+      ...(this.config.storyController?.rescueRoute && { glastRoute: this.config.storyController.rescueRoute }),
       ...(hunt && rng && { hunt: { selection: hunt.selection, seed: this.seed >>> 0, rng } }),
       difficulty: { ...this.difficulty },
       expandedContent: this.expandedContent,
-      ...(this.expandedContent && this.playerStatuses.length > 0
+      ...(this.playerStatuses.length > 0
         ? {
             playerStatuses: this.playerStatuses.map(
               (s): RunPlayerStatusSnapshot => ({

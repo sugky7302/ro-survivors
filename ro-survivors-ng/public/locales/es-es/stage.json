@@ -215,5 +215,24 @@
     "festival": "Los faroles remontan el río de Louyang. Sigue su luz hasta la Dama Blanca. El Señor Serpiente espera el humo del incienso bajo el lago.",
     "reward": "Reúne fragmentos de estos monstruos y elige un traje. Hay dos trajes exclusivos de logros en Louyang.",
     "incense": "Usa un incienso al entrar para aumentar la probabilidad del Señor Serpiente del 20% al 100%."
+  },
+  "glastHeim": {
+    "name": "Glast Heim",
+    "place": "Cementerio",
+    "description": "Los muertos se alzan. Derrota al Señor Oscuro en el cementerio."
+  },
+  "glastRescue": {
+    "name": "Rescate en Glast Heim",
+    "place": "Salva a la princesa",
+    "intro": "¡La princesa vive! Sigue las huellas del carro.",
+    "wagon": "Acércate al carro para liberar a la princesa",
+    "escort": "Escolta a la princesa hasta la puerta sur · {time}",
+    "warning": "¿Os lleváis a la princesa? El rey aún me debe la corona de Prontera por su rescate.",
+    "duel": "Derrota al Señor Oscuro · {time}",
+    "ending": "Gracias por traerme a casa. La orden que perdió el guardia lleva el sello real robado en la boda. Averiguaré quién abrió la puerta.",
+    "princess": "Princesa",
+    "throne": "Salón del trono de Prontera",
+    "timeout": "Tiempo de escolta agotado",
+    "description": "Encuentra el carro, escolta a la princesa a la puerta sur y derrota al Señor Oscuro. El rescate no otorga cartas."
   }
 }

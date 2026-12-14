@@ -48,7 +48,9 @@
       "sewer": "Esgotos de Prontera",
       "sunken": "Navio Naufragado",
       "sunkenStory": "Navio Naufragado (história)",
-      "toyFactory": "Fábrica de Brinquedos"
+      "toyFactory": "Fábrica de Brinquedos",
+      "glastHeim": "Glast Heim",
+      "glastRescue": "Resgate em Glast Heim"
     },
     "suspendedMessage": "Você deixou uma partida em <b>{stage}</b> no minuto <b>{t}</b> (Nv {lv}). Quer continuar de onde parou?",
     "suspendedTitle": "Partida inacabada"

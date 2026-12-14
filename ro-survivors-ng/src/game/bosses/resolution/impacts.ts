@@ -13,6 +13,7 @@ import { clampToMap } from './movement';
 import { emitBossImpact, emitPointEffects, emitTreeGoldBurst, findEncounterUnit } from './effects';
 import { impactTreeDustCharge, hitGroundCharge, enqueueChargeTrail } from './charges';
 import { removeTreeWarning } from './warnings';
+import { isInsideBossArea } from '../geometry';
 import { applyHitStatus, scheduleDashTrail } from './motion-effects';
 import { hitScriptedArea, hitTreeArea } from './damage';
 import { finishLanding } from './flight';
@@ -139,7 +140,9 @@ export function impactTreeAtom(task: TaskByType['impact'], frame: ResolutionFram
     resumeTimeline(task, frame, TimelineEvent.OnHit);
     if (result === TimelineEvent.OnKill) resumeTimeline(task, frame, TimelineEvent.OnKill);
   } : undefined);
-  if (hit && task.onHit) applyHitStatus(task, frame);
+  // 沉默只有範圍判定。零傷害不得觸發受擊、吸血或卡片。
+  const target = task.onHit?.kind === 'silence' && !monster.dead ? host.target() : undefined;
+  if (task.onHit && (hit || (target && isInsideBossArea(area, target.x, target.y)))) applyHitStatus(task, frame);
   if (goblinCue && hit) goblinAfterHit(goblinCue, getGoblinRuntime(frame, task));
   if (task.vision) resolveVision(task, frame, hit);
   if (hit && task.oncePerHandle) {

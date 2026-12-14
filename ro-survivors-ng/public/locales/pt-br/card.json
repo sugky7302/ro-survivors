@@ -905,5 +905,30 @@
       "1": "AGI +3",
       "2": "+1% de chance de crítico"
     }
+  },
+  "4110": {
+    "name": "Carta Carniçal",
+    "effect": {
+      "1": "Armadura +1",
+      "2": "Recupera 5 HP/s"
+    }
+  },
+  "4190": {
+    "name": "Carta Alma Penada",
+    "effect": {
+      "1": "Dano contínuo +20%"
+    }
+  },
+  "4136": {
+    "name": "Carta Khalitzburg",
+    "effect": {
+      "1": "Dano de demônios -30%"
+    }
+  },
+  "4140": {
+    "name": "Carta Cavaleiro do Abismo",
+    "effect": {
+      "1": "Dano físico contra chefes +25%"
+    }
   }
 }

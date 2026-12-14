@@ -9,7 +9,7 @@ import { canSkipStory, isSkippableStoryId } from './story-skip.rules';
 export function canSkipStageStory(
   storyId: string | undefined,
   character: Character,
-  otherCharacters: readonly Pick<Character, 'id' | 'stagesCleared' | 'promotion'>[],
+  otherCharacters: readonly Pick<Character, 'id' | 'stagesCleared' | 'promotion' | 'glastRescued'>[],
 ): boolean {
   if (!storyId) return false;
   if (isSkippableStoryId(storyId)) return canSkipStory([character, ...otherCharacters], character.id, storyId);
@@ -26,6 +26,7 @@ export function applySkipStageStory(character: Character, storyId: string): Char
   if (cleared.includes(storyId)) return character;
   return {
     ...character,
+    ...(storyId === 'glast_rescue' && { glastRescued: true }),
     stagesCleared: [...cleared, storyId],
   };
 }

@@ -215,5 +215,24 @@
     "festival": "As lanternas sobem o rio de Louyang. Siga a luz até a Dama Branca. Sob o lago, o Senhor das Serpentes espera a fumaça do incenso.",
     "reward": "Colete fragmentos destes monstros e escolha um traje. Há dois trajes exclusivos de conquistas de Louyang.",
     "incense": "Use um incenso na entrada para aumentar a chance do Senhor das Serpentes de 20% para 100%."
+  },
+  "glastHeim": {
+    "name": "Glast Heim",
+    "place": "Cemitério",
+    "description": "Os mortos se levantam. Derrote o Senhor das Trevas no cemitério."
+  },
+  "glastRescue": {
+    "name": "Resgate em Glast Heim",
+    "place": "Salve a princesa",
+    "intro": "A princesa está viva! Siga os rastros da carroça.",
+    "wagon": "Aproxime-se da carroça para libertar a princesa",
+    "escort": "Escolte a princesa ao portão sul · {time}",
+    "warning": "Vão levar a princesa? Ainda espero a coroa de Prontera que pedi ao rei pelo resgate.",
+    "duel": "Derrote o Senhor das Trevas · {time}",
+    "ending": "Obrigada por me trazer de volta. A ordem que o guarda deixou cair tem o selo real roubado no casamento. Vou descobrir quem abriu o portão.",
+    "princess": "Princesa",
+    "throne": "Sala do trono de Prontera",
+    "timeout": "Tempo de escolta esgotado",
+    "description": "Encontre a carroça, escolte a princesa até o portão sul e derrote o Senhor das Trevas. Não há cartas no resgate."
   }
 }

@@ -49,6 +49,7 @@ it('切換語系時更新關卡名稱和地點', async () => {
   }
 });
 
+/** 建立共用地圖視窗，預設以最低等級角色測試鎖定狀態。 */
 function setup(progress: Partial<CharacterV1> = {}) {
   const storage = new Map<string, string>();
   TestBed.configureTestingModule({ providers: [{ provide: LOCAL_STORAGE_PORT, useValue: {
@@ -80,7 +81,7 @@ it('E1 顯示十二張關卡橫幅，鎖定關卡不能出發且不受上一張�
   TestBed.inject(ExpandedContentSetting).setEnabled(false);
   fixture.detectChanges();
   const stageIds = ['prontera', 'sewer', 'sunken', 'byalan', 'payon', 'payon_cave', 'prt_castle', 'geffen',
-    'goblin_camp', 'goblin_throne', 'pyramid'];
+    'goblin_camp', 'goblin_throne', 'pyramid', 'glast_heim'];
   const rows = Array.from(root.querySelectorAll('[data-stage]'), (row) => row.getAttribute('data-stage'));
   expect(rows).toEqual(stageIds);
   const banner = () => root.querySelector<HTMLImageElement>('.banner-box img')!;
@@ -621,7 +622,7 @@ it('同址樓層共用標記。鎖定入口仍能查看掉落及跳到前置地�
   const { root, fixture, click } = setup();
   TestBed.inject(ExpandedContentSetting).setEnabled(true);
   fixture.detectChanges();
-  expect(root.querySelectorAll('[data-location]')).toHaveLength(15);
+  expect(root.querySelectorAll('[data-location]')).toHaveLength(16);
   click('[data-location="goblin_camp"]');
   click('[data-entry="hunt_goblin_throne"]');
   expect(root.querySelector('[data-stage="goblin_throne"].sel')).toBeTruthy();
@@ -696,7 +697,7 @@ it('達標角色從每個一般狩獵入口都能進入既有難度確認並送�
   const launched = vi.fn();
   fixture.componentInstance.launched.subscribe(launched);
   const hunts = listWorldEntries(true).filter(entry => entry.mode === WorldEntryMode.Hunt);
-  expect(hunts).toHaveLength(14);
+  expect(hunts).toHaveLength(15);
   for (const entry of hunts) {
     click('[data-location="' + entry.locationId + '"]');
     if (root.querySelector('.floors')) click('[data-entry="' + entry.entryId + '"]');
@@ -737,4 +738,20 @@ it('洛陽直接出發前核對裝備分數，區域內列出自選造型及兩�
   click('ro-festival-offerings input');
   click('[data-action="region"]');
   expect(launch).toHaveBeenCalledWith(expect.objectContaining({ stageId: 'louyang', useIncense: true }));
+});
+
+it('古城共用標記，低 GS 角色只能從救援樓層啟動故事', () => {
+  const { fixture, root, click } = setup({ job: 'knight', jobLevel: 50, levelRules: CURRENT_LEVEL_RULES, mvpsDefeated: ['baphomet'] });
+  fixture.componentRef.setInput('gearScore', 10);
+  fixture.detectChanges();
+  const launched = vi.fn();
+  fixture.componentInstance.launched.subscribe(launched);
+  click('[data-location="glast_heim"]');
+  click('[data-entry="hunt_glast_heim"]');
+  expect(fixture.componentInstance.canStartNormal()).toBe(false);
+  click('[data-entry="story_glast_rescue"]');
+  expect(fixture.componentInstance.selectedRow()?.canStartStory).toBe(true);
+  expect(root.querySelector('ro-hunt-sources')).toBeNull();
+  click('[data-action="story"]');
+  expect(launched).toHaveBeenCalledWith(expect.objectContaining({ stageId: 'glast_rescue', isStory: true }));
 });

@@ -48,7 +48,9 @@
       "sewer": "プロンテラ地下水路",
       "sunken": "沈没船",
       "sunkenStory": "沈没船（ストーリー）",
-      "toyFactory": "おもちゃ工場"
+      "toyFactory": "おもちゃ工場",
+      "glastHeim": "グラストヘイム",
+      "glastRescue": "古城救出作戦"
     },
     "suspendedMessage": "<b>{stage}</b>の<b>{t}</b>分目（Lv {lv}）でランを中断しています。そこから続けますか？",
     "suspendedTitle": "中断したラン"

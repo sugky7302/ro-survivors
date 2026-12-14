@@ -1849,6 +1849,67 @@
       "phaseSprite": "maya_enraged",
       "deathSound": "ant_hell_maya_die1",
       "attackSound": "ant_hell_maya_attack1"
+    },
+    {
+      "id": "ghoul",
+      "name": "monster.ghoul.name",
+      "level": 52,
+      "hp": 6200,
+      "speed": 70,
+      "damage": 44,
+      "exp": 30,
+      "radius": 18,
+      "tier": "normal",
+      "undead": true
+    },
+    {
+      "id": "wraith",
+      "name": "monster.wraith.name",
+      "level": 53,
+      "hp": 5200,
+      "speed": 115,
+      "damage": 44,
+      "exp": 30,
+      "radius": 18,
+      "tier": "normal",
+      "undead": true
+    },
+    {
+      "id": "khalitzburg",
+      "name": "monster.khalitzburg.name",
+      "level": 54,
+      "hp": 7500,
+      "speed": 105,
+      "damage": 50,
+      "exp": 34,
+      "radius": 19,
+      "tier": "normal",
+      "undead": true
+    },
+    {
+      "id": "abysmal_knight",
+      "name": "monster.abysmalKnight.name",
+      "level": 54,
+      "hp": 320000,
+      "speed": 110,
+      "damage": 72,
+      "exp": 1000,
+      "radius": 32,
+      "tier": "mini",
+      "undead": true
+    },
+    {
+      "id": "dark_lord",
+      "name": "monster.darkLord.name",
+      "level": 56,
+      "hp": 2600000,
+      "speed": 100,
+      "damage": 130,
+      "exp": 3800,
+      "radius": 42,
+      "tier": "mvp",
+      "undead": true,
+      "lootRolls": 2
     }
   ],
   "deathSounds": {

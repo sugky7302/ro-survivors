@@ -599,9 +599,11 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private checkpoint(showError = false): boolean {
     if (!this.simulator || !this.characterId || !this.captureAllowed()) return false;
     try {
-      this.runs.suspend(this.characterId, {
+      const saved = {
         ...this.simulator.toSnapshot(), runId: this.runSettleId, ...(this.returnHub && { returnHub: this.returnHub }),
-      });
+      };
+      this.runs.suspend(this.characterId, saved);
+      if (this.stageId === 'glast_rescue') this.resumedStoryCheckpoint = saved;
       return true;
     } catch {
       if (showError) this.error.set('battle.ui.couldnTSaveTheChanges');

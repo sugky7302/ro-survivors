@@ -48,7 +48,9 @@
       "sewer": "Alcantarillas de Prontera",
       "sunken": "Barco hundido",
       "sunkenStory": "Barco hundido (historia)",
-      "toyFactory": "Fábrica de juguetes"
+      "toyFactory": "Fábrica de juguetes",
+      "glastHeim": "Glast Heim",
+      "glastRescue": "Rescate en Glast Heim"
     },
     "suspendedMessage": "Dejaste una partida en <b>{stage}</b> en el minuto <b>{t}</b> (Nv {lv}). ¿Quieres seguir desde ahí?",
     "suspendedTitle": "Partida a medias"

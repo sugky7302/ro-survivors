@@ -57,9 +57,10 @@ export function evaluateEntryRequirements(
   const jobOk = !stage?.jobLvMin || progress.jobLevel >= stage.jobLvMin;
   const promotionOk = (!stage?.requiresPromotion || meetsMilestone(milestones, [JobMilestone.Second])) &&
     (!entry.anyMilestone || meetsMilestone(milestones, entry.anyMilestone));
-  const defeatedMvp = !previous || hasDefeatedMvp(defeated, previous.mvp.id);
+  const rescue = entry.stageId === 'glast_rescue';
+  const defeatedMvp = rescue ? defeated.includes('baphomet') : !previous || hasDefeatedMvp(defeated, previous.mvp.id);
   const clearOk = !stage?.requirePrerequisiteClear || (!!previous && cleared.includes(previous.id));
-  const storyOk = entry.mode === WorldEntryMode.Story || !stage?.story || cleared.includes(stage.story);
+  const storyOk = entry.stageId === 'glast_heim' || entry.mode === WorldEntryMode.Story || !stage?.story || cleared.includes(stage.story);
   const closed = !!stage?.storyOnly && (!!progress.promotion || cleared.includes(stage.id));
 
   if (!gsOk) missing.push(EntryLock.GearScore);
@@ -77,6 +78,6 @@ export function evaluateEntryRequirements(
     needMvpStage: previous ?? null, mvpOk: defeatedMvp && clearOk, gsOk, jobOk,
     ...(stage?.requiresPromotion || entry.anyMilestone ? { promotionOk } : {}),
     unlocked, closed, storyOk, missing, canEnter: !missing.length,
-    cleared: stage ? hasDefeatedMvp(defeated, stage.mvp.id) : false,
+    cleared: rescue ? progress.glastRescued === true : stage ? hasDefeatedMvp(defeated, stage.mvp.id) : false,
   };
 }

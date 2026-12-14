@@ -48,7 +48,9 @@
       "sewer": "普隆德拉地下水道",
       "sunken": "失事輪",
       "sunkenStory": "失事輪（劇情）",
-      "toyFactory": "玩具工廠"
+      "toyFactory": "玩具工廠",
+      "glastHeim": "克雷斯特漢姆古城",
+      "glastRescue": "古城救援"
     },
     "suspendedMessage": "你在<b>{stage}</b>第<b>{t}</b>分鐘（Lv {lv}）離開了一局。要從那裡繼續嗎？",
     "suspendedTitle": "未完成的一局"

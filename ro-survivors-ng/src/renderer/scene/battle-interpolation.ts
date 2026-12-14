@@ -219,6 +219,7 @@ export function interpolateStoryFrame(
   const blendCamera = pastCamera && camera && canBlend(pastCamera.eye, camera.eye)
     && canBlend(pastCamera.target, camera.target);
   return {
+    ...current,
     portals: current.portals,
     actors: current.actors.map((actor) => {
       const past = previous.actors.find((entry) => entry.id === actor.id);

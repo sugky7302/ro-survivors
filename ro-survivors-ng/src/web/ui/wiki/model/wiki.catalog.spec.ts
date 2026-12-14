@@ -17,8 +17,8 @@ describe('web/ui/wiki 目錄、搜尋與計算機純規則', () => {
     expect(WIKI_SECTIONS.some((s) => s.id === 'jewels')).toBe(true);
     expect(WIKI_SECTIONS.some((s) => (s.id as string) === 'online')).toBe(false);
     expect(WIKI_DATA_SNAPSHOT.equipmentList).toHaveLength(306);
-    expect(WIKI_DATA_SNAPSHOT.cardList).toHaveLength(129);
-    expect(WIKI_DATA_SNAPSHOT.stages).toHaveLength(12);
+    expect(WIKI_DATA_SNAPSHOT.cardList).toHaveLength(133);
+    expect(WIKI_DATA_SNAPSHOT.stages).toHaveLength(13);
   });
 
   it('依既有圖鑑順序列出 19 類武器並沿用原本的翻譯鍵', () => {

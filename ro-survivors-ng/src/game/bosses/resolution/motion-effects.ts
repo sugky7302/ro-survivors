@@ -56,7 +56,8 @@ export function applyHitStatus(task: TaskByType['impact'], frame: ResolutionFram
   const { host, tree } = frame;
   const status = task.onHit;
   if (!status) return;
-  if (status.kind === 'freeze') host.inflictPlayerStatus?.('freeze', status.chance);
+  if (status.kind === 'silence') host.silencePlayer?.(status.durationMs);
+  else if (status.kind === 'freeze') host.inflictPlayerStatus?.('freeze', status.chance);
   else if (status.kind === 'slow') host.geffen?.slowPlayer(status.factor, status.durationMs);
   else if (status.kind === 'poison') startPoison(task, frame);
   else if (task.area.kind === 'cone') {

@@ -42,6 +42,8 @@ const CARD_BASE_WEIGHTS: Readonly<Record<string, number>> = {
   doubleChance: 150,
   flee: 220,
   expMult: 60,
+  physicalBossDamage: 100,
+  demonResist: 50,
   extraGemChance: 60,
   // 依上游估算特定族群占四分之一。流血以三秒總傷換算，吸血按回復比例計分。
   orcDamage: 250 * 0.25,

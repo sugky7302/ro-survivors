@@ -343,6 +343,7 @@
               "endless",
               "geffen",
               "glast",
+              "glast_heim",
               "labyrinth",
               "louyang",
               "orc_village",
@@ -374,6 +375,18 @@
           "mvpTime": {
             "type": "number",
             "minimum": 0
+          },
+          "mobLevels": {
+            "readOnly": true,
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            }
           },
           "mobLevel": {
             "type": "number",

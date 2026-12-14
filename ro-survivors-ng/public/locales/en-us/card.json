@@ -905,5 +905,30 @@
       "1": "AGI +3",
       "2": "+1% critical chance"
     }
+  },
+  "4110": {
+    "name": "Ghoul Card",
+    "effect": {
+      "1": "Armor +1",
+      "2": "Regenerate 5 HP/s"
+    }
+  },
+  "4190": {
+    "name": "Wraith Card",
+    "effect": {
+      "1": "Damage over time +20%"
+    }
+  },
+  "4136": {
+    "name": "Khalitzburg Card",
+    "effect": {
+      "1": "Damage from Demons -30%"
+    }
+  },
+  "4140": {
+    "name": "Abysmal Knight Card",
+    "effect": {
+      "1": "Physical damage to bosses +25%"
+    }
   }
 }

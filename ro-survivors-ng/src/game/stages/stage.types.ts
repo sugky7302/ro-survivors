@@ -9,6 +9,7 @@ export interface StageUnlockProgressInput {
   readonly forgeStageEligibility?: readonly string[];
   readonly legacyStageGearAccess?: readonly string[];
   readonly mvpsDefeated?: readonly string[];
+  readonly glastRescued?: boolean;
   readonly stagesCleared?: readonly string[];
   readonly job?: string;
   readonly promotion?: string | null;

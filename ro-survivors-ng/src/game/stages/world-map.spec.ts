@@ -27,9 +27,9 @@ const locations = schema.parse(data).locations;
 
 describe('世界地圖入口與靜態參照', () => {
   it('收錄全部入口，停用擴充時不會經由別名或地圖 ID 取得資格', () => {
-    expect(listWorldEntries(true)).toHaveLength(20);
-    expect(listWorldEntries()).toHaveLength(16);
-    expect(listWorldEntries(true).filter(entry => entry.mode === WorldEntryMode.Hunt)).toHaveLength(14);
+    expect(listWorldEntries(true)).toHaveLength(22);
+    expect(listWorldEntries()).toHaveLength(18);
+    expect(listWorldEntries(true).filter(entry => entry.mode === WorldEntryMode.Hunt)).toHaveLength(15);
     for (const entry of listWorldEntries(true)) {
       expect(getWorldEntry(entry.entryId, true)).toBe(entry);
       expect(getWorldEntryForStage(entry.stageId, true)).toBe(entry);

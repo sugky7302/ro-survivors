@@ -1,7 +1,7 @@
 import { TriggerEvent } from '../equipment/gear-effects/trigger-event';
 import { triggerAt } from './battle-gear-triggers';
 import { getMonster, getMonsterAttributes, getOriginalMonsterAttributes } from '../monsters/monsters.rules';
-import { MonsterElement } from '../monsters/monster-attributes';
+import { MonsterElement, MonsterRace } from '../monsters/monster-attributes';
 import { MonsterTier } from '../monsters/monster.constants';
 import type { IncomingDamageSource } from '../saves/run-session/incoming-damage';
 import { HARD_CC_IMMUNITY_SEC } from '../combat/status-effects/monster-status-attacks.catalog';
@@ -83,6 +83,8 @@ export function hurtPlayer(
   }
   const effectiveRawDamage =
     rawDamage *
+    (!trueDamage && attackerDefId && this.derived.ext['demonResist'] &&
+      getMonsterAttributes(attackerDefId)?.race === MonsterRace.Demon ? Math.max(0, 1 - this.derived.ext['demonResist']) : 1) *
     (this.isInsideYggdrasil() ? 0.85 : 1) *
     attackerCurseMult *
     elem4Mult *

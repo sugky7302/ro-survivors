@@ -3087,6 +3087,95 @@
             "text": "card.4129.effect.2"
           }
         ]
+      },
+      "4110": {
+        "id": 4110,
+        "name": "card.4110.name",
+        "englishName": "card.4110.name",
+        "monster": "ghoul",
+        "compound": "headgear",
+        "tier": 3,
+        "image": "cards/4110.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "armor",
+                "value": 1
+              }
+            ],
+            "text": "card.4110.effect.1"
+          },
+          {
+            "effects": [
+              {
+                "stat": "regen",
+                "value": 5
+              }
+            ],
+            "text": "card.4110.effect.2"
+          }
+        ]
+      },
+      "4190": {
+        "id": 4190,
+        "name": "card.4190.name",
+        "englishName": "card.4190.name",
+        "monster": "wraith",
+        "compound": "accessory",
+        "tier": 3,
+        "image": "cards/4190.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "dotDmg",
+                "value": 0.2
+              }
+            ],
+            "text": "card.4190.effect.1"
+          }
+        ]
+      },
+      "4136": {
+        "id": 4136,
+        "name": "card.4136.name",
+        "englishName": "card.4136.name",
+        "monster": "khalitzburg",
+        "compound": "shield",
+        "tier": 3,
+        "image": "cards/4136.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "demonResist",
+                "value": 0.3
+              }
+            ],
+            "text": "card.4136.effect.1"
+          }
+        ]
+      },
+      "4140": {
+        "id": 4140,
+        "name": "card.4140.name",
+        "englishName": "card.4140.name",
+        "monster": "abysmal_knight",
+        "compound": "weapon",
+        "tier": 3,
+        "image": "cards/4140.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "physicalBossDamage",
+                "value": 0.25
+              }
+            ],
+            "text": "card.4140.effect.1"
+          }
+        ]
       }
     }
   }

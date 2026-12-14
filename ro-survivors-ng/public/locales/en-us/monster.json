@@ -603,5 +603,20 @@
   },
   "maya": {
     "name": "Maya"
+  },
+  "ghoul": {
+    "name": "Ghoul"
+  },
+  "wraith": {
+    "name": "Wraith"
+  },
+  "khalitzburg": {
+    "name": "Khalitzburg"
+  },
+  "abysmalKnight": {
+    "name": "Abysmal Knight"
+  },
+  "darkLord": {
+    "name": "Dark Lord"
   }
 }

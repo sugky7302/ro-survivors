@@ -60,6 +60,13 @@
     },
     {
       "id": "ant_nest"
+    },
+    {
+      "id": "glast_heim"
+    },
+    {
+      "id": "glast_rescue",
+      "story": true
     }
   ]
 }

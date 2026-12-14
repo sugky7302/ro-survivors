@@ -603,5 +603,20 @@
   },
   "maya": {
     "name": "マヤー"
+  },
+  "ghoul": {
+    "name": "グール"
+  },
+  "wraith": {
+    "name": "レイス"
+  },
+  "khalitzburg": {
+    "name": "カーリッツバーグ"
+  },
+  "abysmalKnight": {
+    "name": "深淵の騎士"
+  },
+  "darkLord": {
+    "name": "ダークロード"
   }
 }

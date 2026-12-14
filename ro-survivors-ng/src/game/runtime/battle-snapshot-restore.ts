@@ -21,7 +21,7 @@ import {
 } from '@engine';
 import { createBattlePet } from '../pets/battle-pet';
 import { bossDirectorSnapshotSchema } from '../bosses/boss-tree-snapshot';
-import { resolveFestivalActivity, stageRegistry } from '../stages/gameplay-registry';
+import { resolveFestivalActivity, resolveStageStory, stageRegistry } from '../stages/gameplay-registry';
 import { expRequiredForLevel } from '../combat/battle-constants';
 import { BattlePickerChoiceKind, type BattlePickerChoice } from '../progression/picker-state';
 import type { BattleInitConfig } from './battle-init';
@@ -182,6 +182,7 @@ export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV
     if (typeof c['timerMs'] === 'number') this.combo.timerMs = Math.max(0, c['timerMs']);
     if (typeof c['best'] === 'number') this.combo.best = Math.max(this.combo.count, Math.trunc(c['best']));
   }
+  if (snap.glastRoute?.phase === 'escort') this.waveState.escortStarted = true;
   if (snap.nextEliteAt !== undefined) {
     this.waveState.nextEliteAtSec = snap.nextEliteAt;
   }
@@ -348,6 +349,8 @@ export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV
       elite: false,
     });
     if (boss) {
+      const duelDamage = resolveStageStory(snap.stage)?.duelDamage?.[defId];
+      if (duelDamage !== undefined) boss.damage = boss.baseDamage = duelDamage;
       if (typeof b['maxHp'] === 'number') boss.maxHp = Math.max(1, b['maxHp']);
       if (typeof b['hp'] === 'number') boss.hp = Math.max(1, Math.min(boss.maxHp, b['hp']));
       const bossPhase = b['bossPhase'];
@@ -429,8 +432,8 @@ export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV
   this.playerStatuses = [];
   this.playerStatusImmunityMs = {};
   this.yggdrasilBrewUsed = this.expandedContent && snap.yggdrasilBrewUsed === 1;
-  if (this.expandedContent) {
-    const validIds = new Set<string>(EXPANDED_STATUS_IDS);
+  if (this.expandedContent || snap.stage === 'glast_heim' || snap.stage === 'glast_rescue') {
+    const validIds = new Set<string>(this.expandedContent ? EXPANDED_STATUS_IDS : ['silence']);
     if (Array.isArray(snap.playerStatuses)) {
       for (const entry of snap.playerStatuses) {
         if (

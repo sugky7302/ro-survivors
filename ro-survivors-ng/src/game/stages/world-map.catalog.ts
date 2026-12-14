@@ -17,7 +17,10 @@ const parents = new Map(stages.filter(stage => stage.story).map(stage => [stage.
 const entries: readonly WorldEntry[] = locations.flatMap(({ entries, ...place }) =>
   entries.map(entry => {
     const stage = byStage.get(entry.stageId);
-    const gate = stage ?? parents.get(entry.stageId);
+    const parent = stage ?? parents.get(entry.stageId);
+    // 救援與狩獵同場景。劇情只驗本人戰績與職業等級，不繼承狩獵裝備門檻。
+    const gate = entry.stageId === 'glast_rescue' && parent
+      ? { ...parent, gsMin: 0, jobLvMin: 50, prerequisiteStageId: 'maze' } : parent;
     const mapId = (stage ?? SPECIAL_STAGES[entry.stageId])?.map;
     if (!mapId) throw new Error(`世界入口缺少戰場 ${entry.entryId}`);
     return {

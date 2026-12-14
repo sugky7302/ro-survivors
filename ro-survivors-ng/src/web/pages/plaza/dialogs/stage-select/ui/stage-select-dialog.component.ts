@@ -147,7 +147,7 @@ export class StageSelectDialogComponent {
   readonly towerEligible = input(false);
   protected readonly firstTowerStage = TOWER_BLOCKS[0];
   readonly gearScore = input<number>(0);
-  readonly otherCharacters = input<readonly Pick<Character, 'id' | 'stagesCleared' | 'promotion'>[]>([]);
+  readonly otherCharacters = input<readonly Pick<Character, 'id' | 'stagesCleared' | 'promotion' | 'glastRescued'>[]>([]);
 
   readonly launched = output<StageLaunchEvent>();
   readonly storySkipped = output<StageStorySkippedEvent>();
@@ -263,12 +263,20 @@ export class StageSelectDialogComponent {
   });
 
   readonly selectedRow = computed<StageRowVm | null>(
-    () => this.stageRows().find(({ stage }) => stage.id === this.current().entry.gate?.id) ?? null,
+    () => {
+      const { entry, status } = this.current();
+      const row = this.stageRows().find(({ stage }) => stage.id === entry.gate?.id);
+      if (entry.stageId === 'glast_rescue' && entry.gate && row) {
+        return { ...row, stage: entry.gate, unlock: status, canStartStory: status.canEnter };
+      }
+      return row ?? null;
+    },
   );
 
   readonly canSkipStory = computed(() => {
     const row = this.selectedRow();
     if (!row?.canStartStory) return false;
+    if (row.stage.id === 'glast_heim' && this.current().entry.stageId !== 'glast_rescue') return false;
     return canSkipStageStory(row.stage.story ?? (row.stage.storyOnly ? row.stage.id : undefined), this.character(), this.otherCharacters());
   });
 
@@ -500,7 +508,8 @@ export class StageSelectDialogComponent {
     const stage = this.encounter();
     const stats = stage?.mvp?.id === id ? stage.mvp.stats : stage?.minis.find((mini) => mini.id === id)?.stats;
     if (definition && stats) return { ...definition, ...stats };
-    const level = this.current().entry.gate?.huntEncounter?.mobLevels[id];
+    const gate = this.current().entry.gate;
+    const level = (gate?.huntEncounter?.mobLevels ?? gate?.mobLevels)?.[id];
     return definition && level ? { ...definition, level } : definition;
   }
 

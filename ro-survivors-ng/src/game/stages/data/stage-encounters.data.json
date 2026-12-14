@@ -933,11 +933,58 @@
         2608
       ],
       "card": 4038
+    },
+    "ghoul": {
+      "gear": [
+        2608,
+        2212
+      ],
+      "card": 4110
+    },
+    "wraith": {
+      "gear": [
+        2609,
+        2333
+      ],
+      "card": 4190
+    },
+    "khalitzburg": {
+      "gear": [
+        1163,
+        2609
+      ],
+      "card": 4136
+    },
+    "abysmal_knight": {
+      "gear": [
+        1163,
+        2115,
+        2609
+      ],
+      "card": 4140
+    },
+    "dark_lord": {
+      "gear": [
+        5017,
+        2614,
+        1613,
+        2255
+      ],
+      "card": 4168
     }
   },
   "festivalRecipes": [
-    { "nameKey": "festival.fragment.standard", "price": 10 },
-    { "nameKey": "festival.fragment.whiteLady", "price": 3 },
-    { "nameKey": "festival.fragment.evilSnakeLord", "price": 2 }
+    {
+      "nameKey": "festival.fragment.standard",
+      "price": 10
+    },
+    {
+      "nameKey": "festival.fragment.whiteLady",
+      "price": 3
+    },
+    {
+      "nameKey": "festival.fragment.evilSnakeLord",
+      "price": 2
+    }
   ]
 }

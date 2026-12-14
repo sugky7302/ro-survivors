@@ -87,6 +87,7 @@ export const stageDefinitionSchema = common.extend({
   bgm: z.enum(BgmId).optional(),
   spawnCell: z.tuple([z.number().int().nonnegative(), z.number().int().nonnegative()]).readonly().optional(),
   mvpTime: z.number().nonnegative().optional(),
+  mobLevels: z.record(z.string(), z.number().int().positive()).readonly().optional(),
   mobLevel: z.number().positive().optional(),
   jobExp: z.number().nonnegative().optional(),
   mvp: boss,

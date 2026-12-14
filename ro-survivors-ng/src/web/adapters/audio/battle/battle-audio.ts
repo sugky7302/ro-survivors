@@ -40,6 +40,8 @@ export const STAGE_VIEW_BGM: Readonly<Partial<Record<string, BgmId>>> = {
 /** 原作各關卡對應 BGM ID（對應 `assets/bgm/<id>.mp3`）。 */
 export const STAGE_BGM_MAP: Readonly<Record<string, BgmId>> = {
   sunken_story: 'sunken',
+  glast_rescue: 'glast_heim',
+  glast_heim: 'glast_heim',
   prontera: 'field',
   prt_castle: 'prontera',
   endless: 'endless',

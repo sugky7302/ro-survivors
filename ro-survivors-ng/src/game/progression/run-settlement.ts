@@ -25,6 +25,7 @@ import type { RunRewards } from './run-rewards';
 import { grantRuneVictory } from './rune-rewards';
 import { FESTIVAL_FRAGMENT_IDS } from '../inventory/inventory-options.catalog';
 import { RunMode } from '../saves/run-session/checkpoint';
+import { canSkipStory } from '../stages/selection/story-skip.rules';
 import { storyPayout } from './story-rewards';
 
 /** 由宿主讀取同一份帳號進度並提供結算時間和裝備識別碼來源。 */
@@ -77,14 +78,16 @@ export function planRunSettlement(input: RunSettlementInput): RunSettlement | un
   const regularStage = stage ? getStageById(stage, true) : undefined;
   const stageFinalBoss = regularStage?.mvp?.id ?? (stage ? getSpecialStageById(stage)?.mvp?.id : undefined);
   const previousCharacter = normalizeCharacter(savedCharacter);
-  const story = rewards.completedStory;
+  const story = rewards.completedStory === 'glast_rescue' && (stage !== 'glast_rescue' || !rewards.win ||
+    (rewards.skipped ? !canSkipStory(roster, characterId, stage) : !rewards.mvps?.includes('dark_lord')))
+    ? undefined : rewards.completedStory;
   const payout = story ? storyPayout(previousCharacter, story, rewards.storyChoice ?? {}) : undefined;
   const trial = rewards.win ? payout?.trial : undefined;
   const promoted = payout?.promotion
     ? migrateStandalonePromotion({ ...previousCharacter, promotion: payout.promotion })
     : previousCharacter;
   const character = settleCharacterRun(promoted, {
-    ...rewards, stageFinalBoss, countMvps: stage !== 'sunken_story' && stage !== 'mvp_arena',
+    ...rewards, stageFinalBoss, countMvps: stage !== 'glast_rescue' && stage !== 'sunken_story' && stage !== 'mvp_arena',
     // 原作 Pc 在城堡首次轉職的結算把本場職業經驗設為 0。
     jobExp: promoted.job === previousCharacter.job ? rewards.jobExp : 0,
   });
@@ -98,6 +101,7 @@ export function planRunSettlement(input: RunSettlementInput): RunSettlement | un
   const updatedCharacter = {
     ...character,
     ...(story ? {
+      ...(story === 'glast_rescue' && { glastRescued: true }),
       stagesCleared: [...new Set([...(character.stagesCleared ?? []), story])],
       ...(payout?.weapon && { storyWeapon: true, storyWeaponIds: [payout.weapon] }),
     } : {}),

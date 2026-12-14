@@ -32,6 +32,9 @@ export interface StoryCamera {
 /** 目前過場的演員、鏡頭與玩家顯示位置。 */
 export interface StoryFrame {
   readonly actors: readonly StoryActorPose[];
+  readonly wagon?: StoryPoint & { readonly open: number };
+  readonly escortGate?: StoryPoint & { readonly radius: number };
+  readonly throne?: boolean;
   readonly portals?: readonly StoryPoint[];
   readonly camera?: StoryCamera;
   readonly player?: StoryPoint;

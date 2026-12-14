@@ -1369,6 +1369,18 @@
     "charge": "Investida do tritão"
   },
   "bossAttack": {
+    "lordStrike": "Golpe do senhor",
+    "darkMeteors": "Meteoros sombrios",
+    "darkWave": "Onda sombria",
+    "lordBlink": "Teleporte",
+    "summonWraiths": "Almas penadas",
+    "raiseKnights": "Levantem-se, cavaleiros",
+    "areaSilence": "Silêncio em área",
+    "darkJudgment": "Julgamento sombrio",
+    "abyssSlash": "Corte abissal",
+    "knightCharge": "Investida",
+    "abyssWhirl": "Redemoinho",
+    "callKnights": "Reunir cavaleiros",
     "seismicSlash": "Corte Sísmico",
     "summonOrcWarriors": "Invocar Guerreiros Orcs",
     "orcFury": "Fúria dos Orcs",

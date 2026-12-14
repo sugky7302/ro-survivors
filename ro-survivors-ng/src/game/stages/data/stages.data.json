@@ -1359,6 +1359,174 @@
       }
     },
     {
+      "id": "glast_heim",
+      "levels": "52–56",
+      "tier": 3,
+      "gsMin": 460,
+      "story": "glast_rescue",
+      "map": "gl_chyard",
+      "bgm": "glast_heim",
+      "spawnCell": [
+        150,
+        240
+      ],
+      "runLength": 720,
+      "jobCap": 50,
+      "charExp": 1.78,
+      "jobExp": 3.8,
+      "gemExp": 1.4,
+      "monsters": [
+        "skeleton",
+        "zombie",
+        "whisper",
+        "skel_soldier",
+        "ghoul",
+        "skel_archer",
+        "wraith",
+        "khalitzburg"
+      ],
+      "minis": [
+        {
+          "id": "skeleton_general",
+          "t": 180,
+          "stats": {
+            "level": 54,
+            "hp": 1400000,
+            "damage": 94,
+            "exp": 480
+          }
+        },
+        {
+          "id": "abysmal_knight",
+          "t": 360,
+          "stats": {
+            "level": 55,
+            "hp": 1700000,
+            "damage": 97,
+            "exp": 1000
+          }
+        }
+      ],
+      "mvp": {
+        "id": "dark_lord",
+        "t": 540,
+        "stats": {
+          "level": 56,
+          "hp": 4000000,
+          "damage": 130,
+          "exp": 3800
+        }
+      },
+      "waves": [
+        {
+          "from": 0,
+          "to": 90,
+          "pool": [
+            "skeleton",
+            "zombie",
+            "whisper"
+          ],
+          "perSecond": 1.2,
+          "maxAlive": 55
+        },
+        {
+          "from": 90,
+          "to": 180,
+          "pool": [
+            "skeleton",
+            "skel_soldier",
+            "zombie",
+            "ghoul"
+          ],
+          "perSecond": 2,
+          "maxAlive": 97
+        },
+        {
+          "from": 180,
+          "to": 330,
+          "pool": [
+            "skel_soldier",
+            "skel_archer",
+            "ghoul",
+            "wraith"
+          ],
+          "perSecond": 2.8,
+          "maxAlive": 138
+        },
+        {
+          "from": 330,
+          "to": 480,
+          "pool": [
+            "ghoul",
+            "wraith",
+            "skel_archer",
+            "khalitzburg",
+            "skel_soldier"
+          ],
+          "perSecond": 3.6,
+          "maxAlive": 193
+        },
+        {
+          "from": 480,
+          "to": 600,
+          "pool": [
+            "khalitzburg",
+            "wraith",
+            "ghoul",
+            "skel_archer",
+            "whisper"
+          ],
+          "perSecond": 4.6,
+          "maxAlive": 248
+        },
+        {
+          "from": 600,
+          "to": 720,
+          "pool": [
+            "khalitzburg",
+            "wraith",
+            "ghoul",
+            "skel_archer",
+            "skel_soldier"
+          ],
+          "perSecond": 5.6,
+          "maxAlive": 300
+        }
+      ],
+      "name": "stage.glastHeim.name",
+      "place": "stage.glastHeim.place",
+      "description": "stage.glastHeim.description",
+      "ramp": {
+        "hp": 0.104,
+        "damage": 0.3,
+        "gems": 0.25,
+        "full": 450,
+        "early": {
+          "hp": 0.24,
+          "until": 60
+        }
+      },
+      "climb": 2.059,
+      "hpClimb": 2.091,
+      "mobHp": 0.791,
+      "mobAtk": 0.857,
+      "mobDmg": 0.75,
+      "mobCurve": {
+        "like": "payon_cave",
+        "mult": 2.587652587520001
+      },
+      "mobLevels": {
+        "whisper": 52,
+        "zombie": 52,
+        "skeleton": 53,
+        "skel_archer": 53,
+        "skel_soldier": 54,
+        "ghoul": 54,
+        "wraith": 55,
+        "khalitzburg": 56
+      }
+    },
+    {
       "id": "louyang",
       "levels": "26–30",
       "tier": 2,
@@ -1929,6 +2097,126 @@
           "perSecond": 2.2,
           "maxAlive": 110
         }
+      ]
+    },
+    "glast_rescue": {
+      "id": "glast_rescue",
+      "tier": 3,
+      "name": "stage.glastRescue.name",
+      "monsters": [
+        "skeleton",
+        "zombie",
+        "whisper",
+        "skel_soldier",
+        "ghoul",
+        "skel_archer",
+        "wraith",
+        "khalitzburg"
+      ],
+      "minis": [],
+      "mvp": {
+        "id": "dark_lord",
+        "stats": {
+          "level": 56,
+          "hp": 190000,
+          "damage": 5,
+          "exp": 3800
+        }
+      },
+      "map": "gl_chyard",
+      "runLength": 720,
+      "waves": [
+        {
+          "from": 0,
+          "to": 90,
+          "pool": [
+            "skeleton",
+            "zombie",
+            "whisper"
+          ],
+          "perSecond": 1.2,
+          "maxAlive": 55
+        },
+        {
+          "from": 90,
+          "to": 180,
+          "pool": [
+            "skeleton",
+            "skel_soldier",
+            "zombie",
+            "ghoul"
+          ],
+          "perSecond": 2,
+          "maxAlive": 97
+        },
+        {
+          "from": 180,
+          "to": 330,
+          "pool": [
+            "skel_soldier",
+            "skel_archer",
+            "ghoul",
+            "wraith"
+          ],
+          "perSecond": 2.8,
+          "maxAlive": 138
+        },
+        {
+          "from": 330,
+          "to": 480,
+          "pool": [
+            "ghoul",
+            "wraith",
+            "skel_archer",
+            "khalitzburg",
+            "skel_soldier"
+          ],
+          "perSecond": 3.6,
+          "maxAlive": 193
+        },
+        {
+          "from": 480,
+          "to": 600,
+          "pool": [
+            "khalitzburg",
+            "wraith",
+            "ghoul",
+            "skel_archer",
+            "whisper"
+          ],
+          "perSecond": 4.6,
+          "maxAlive": 248
+        },
+        {
+          "from": 600,
+          "to": 720,
+          "pool": [
+            "khalitzburg",
+            "wraith",
+            "ghoul",
+            "skel_archer",
+            "skel_soldier"
+          ],
+          "perSecond": 5.6,
+          "maxAlive": 300
+        }
+      ],
+      "jobCap": 50,
+      "ramp": {
+        "hp": 0.104,
+        "damage": 0.3,
+        "gems": 0.25,
+        "full": 450,
+        "early": {
+          "hp": 0.24,
+          "until": 60
+        }
+      },
+      "mobHp": 0.791,
+      "mobDmg": 0.75,
+      "spawnCell": [
+        150,
+        272
       ]
     }
   },

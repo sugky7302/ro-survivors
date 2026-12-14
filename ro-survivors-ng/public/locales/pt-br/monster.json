@@ -603,5 +603,20 @@
   },
   "maya": {
     "name": "Maya"
+  },
+  "ghoul": {
+    "name": "Carniçal"
+  },
+  "wraith": {
+    "name": "Alma Penada"
+  },
+  "khalitzburg": {
+    "name": "Khalitzburg"
+  },
+  "abysmalKnight": {
+    "name": "Cavaleiro do Abismo"
+  },
+  "darkLord": {
+    "name": "Senhor das Trevas"
   }
 }

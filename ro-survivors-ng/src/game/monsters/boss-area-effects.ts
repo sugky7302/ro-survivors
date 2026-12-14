@@ -49,6 +49,7 @@ export const knockbackSchema = z.strictObject({
 
 /** 命中後才套用的狀態。只有具方向的預警可以使用擊退。 */
 export const hitStatusSchema = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('silence'), durationMs: duration }),
   z.strictObject({ kind: z.literal('slow'), factor: ratio.positive(), durationMs: duration }),
   z.strictObject({ kind: z.literal('freeze'), chance: ratio }),
 ]);

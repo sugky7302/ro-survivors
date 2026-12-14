@@ -186,6 +186,9 @@ export class TerrainRenderer {
     });
   }
 
+  /** 最終過場已備妥後隱藏原場景，卸載時仍由原場景釋放。 */
+  hide(): void { this.resources.hide(); }
+
   /** 取得地圖寬度的格數，尚無資料時回傳零。 */
   get mapWidth(): number {
     return this.metadata?.width ?? 0;

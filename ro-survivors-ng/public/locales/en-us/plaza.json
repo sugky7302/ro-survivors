@@ -48,7 +48,9 @@
       "sewer": "Prontera Culverts",
       "sunken": "Sunken Ship",
       "sunkenStory": "Sunken Ship (story)",
-      "toyFactory": "Toy Factory"
+      "toyFactory": "Toy Factory",
+      "glastHeim": "Glast Heim",
+      "glastRescue": "Glast Heim Rescue"
     },
     "suspendedMessage": "You left a run in <b>{stage}</b> at minute <b>{t}</b> (Lv {lv}). Do you want to continue from there?",
     "suspendedTitle": "Unfinished run"

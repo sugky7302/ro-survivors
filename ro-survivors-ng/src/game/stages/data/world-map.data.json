@@ -83,6 +83,14 @@
       ]
     },
     {
+      "worldId": "midgard", "regionId": "glast_heim", "locationId": "glast_heim",
+      "position": [0.198, 0.359],
+      "entries": [
+        {"floorId": "churchyard", "entryId": "hunt_glast_heim", "stageId": "glast_heim", "mode": "hunt"},
+        {"floorId": "rescue", "entryId": "story_glast_rescue", "stageId": "glast_rescue", "mode": "story"}
+      ]
+    },
+    {
       "worldId": "midgard", "regionId": "geffen", "locationId": "orc_village",
       "position": [0.127, 0.506],
       "entries": [
