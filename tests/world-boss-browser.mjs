@@ -17,10 +17,10 @@ import { createWorldBoss } from "../server/world-boss.mjs";
 const repo = fileURLToPath(new URL("../", import.meta.url));
 const results = new URL("../test-results/", import.meta.url);
 await mkdir(results, { recursive: true });
-// A small pool, so one player's points (soft ceiling included) reach phase two.
+// One full bar and the burrow bonus reach phase two without ending the hunt.
 // The service's clock can jump to the end of the event.
 let shift = Date.UTC(2026, 11, 11, 4, 5) - Date.now(), rewardRoll = .05;
-const boss = createWorldBoss({ times: "always", minutes: 60, firstPool: 900, random: () => rewardRoll, now: () => Date.now() + shift });
+const boss = createWorldBoss({ times: "always", minutes: 60, firstPool: 2400, random: () => rewardRoll, now: () => Date.now() + shift });
 const service = createPartyServer({ worldBoss: boss });
 const serviceUrl = await service.listen();
 const server = spawn("python3", ["serve_local.py", "--no-browser", "--port", "0", "--party-server", serviceUrl + "/"], { cwd: repo });
@@ -238,15 +238,14 @@ try {
   });
   const after = boss.view();
   // Half a bar (500), the other half and the burrow bonus (700): about 1200 points,
-  // trimmed by the per-player reserve since the run is only seconds old. Beyond a
-  // tenth of the pool they take only a quarter off it.
+  // trimmed by the per-player reserve since the run is only seconds old.
   if (fight.burrowed.dead || !fight.burrowed.full || !fight.burrowed.hidden) throw Error("Maya did not burrow: " + JSON.stringify(fight));
   const { drops } = fight.burrowed;
   if (drops.chests < 1 || drops.loot.length > 1 || fight.burrowed.gear.length !== drops.loot.length + 1
     || fight.burrowed.gear.some(gear => gear.tier !== 4 || gear.ilvl !== 60 || gear.quality < 3))
     throw Error("The burrow did not drop a chest, or her loot is not tier 4: " + JSON.stringify(fight.burrowed));
-  const points = after.event.top[0]?.points ?? 0, taken = 900 - after.event.left, expected = 90 + (points - 90) * .25;
-  if (points < 1000 || points > 1400 || after.event.top[0]?.name !== "世界王測試" || Math.abs(taken - expected) > 1) throw Error("Service pool: " + JSON.stringify(after.event));
+  const points = after.event.top[0]?.points ?? 0, taken = after.event.max - after.event.left;
+  if (points < 1000 || points > 1400 || after.event.top[0]?.name !== "世界王測試" || Math.abs(taken - points) > 1) throw Error("Service pool: " + JSON.stringify(after.event));
   // Under 66% of the shared pool: phase two, so she lays eggs although her own bar is full.
   if (Math.abs(fight.share - after.event.share) > .05 || fight.share > .66 || fight.eggs < 1) throw Error("Phase did not follow the shared pool: " + JSON.stringify(fight));
   console.log("Fight:", JSON.stringify(fight));
@@ -402,9 +401,8 @@ try {
   for (const [roll, id, title] of [[.05, 4146, "蟻后卡片"], [.2, 2234, "后冠"], [.5, 2235, "王冠"]]) {
     rewardRoll = roll;
     shift = boss.view().event.endsAt - Date.now() + 1000;
-    const current = boss.view().event;
     for (let i = 0; boss.view().event.left > 5 && i < 200; i++)
-      boss.report(reportForPool(i, Math.min(1000, current.max * .1, boss.view().event.left - 5)));
+      boss.report(reportForPool(i, Math.min(1000, boss.view().event.left - 5)));
     assert.equal(boss.view().event.left, 5);
     const prize = await page.evaluate(async item => {
       const t = window.__wbTest, c = t.st("wb-test");
