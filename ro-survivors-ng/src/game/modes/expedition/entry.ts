@@ -1,11 +1,9 @@
 import { DEFAULT_DIFFICULTY } from '../../difficulty/difficulty.catalog';
 import { hasEquippedForgeChoice } from '../../equipment/forge.rules';
-import { getJob } from '../../jobs/jobs.rules';
 import type { BattleInitConfig } from '../../runtime/battle-init';
-import { resolveStageStory } from '../../stages/registry';
-import { STAGES } from '../../stages/stages.catalog';
-import { evaluateStageUnlockById, getSpecialStageById, getStageById } from '../../stages/stage.rules';
-import { towerMaximumFloor } from '../endless-tower/floors.rules';
+import { getWorldEntryForStage } from '../../stages/world-map.catalog';
+import { WorldEntryMode } from '../../stages/world-map.constants';
+import { evaluateWorldEntry, unlockedTowerFloor } from '../../stages/world-map.rules';
 import { createTowerProgress, readTowerProgress } from '../endless-tower/progress.rules';
 
 /** 宿主從帳號讀取的入場資料。裝備分數必須使用同一份角色與倉庫。 */
@@ -21,19 +19,21 @@ export interface ExpeditionEntry extends Pick<BattleInitConfig,
 export function prepareExpedition(input: ExpeditionEntry): BattleInitConfig | null {
   const { character, stash, stageId, difficulty, useIncense, towerStartFloor, resuming, expandedContent, gearScore } = input;
   if (hasEquippedForgeChoice(stash.inventory, character.equipped)) return null;
-  const story = Boolean(resolveStageStory(stageId));
-  const endless = stageId === 'endless';
-  const storyParent = STAGES.find((stage) => stage.story === stageId || (stage.storyOnly && stage.id === stageId));
-  const stage = getStageById(stageId, expandedContent);
-  if (!stage?.map && !story && !getSpecialStageById(stageId)) return null;
+  const entry = getWorldEntryForStage(stageId, expandedContent);
+  if (!entry) return null;
+  const story = entry.mode === WorldEntryMode.Story;
+  const endless = entry.mode === WorldEntryMode.Tower;
+  const progress = { ...character, gearScore };
+  // 續玩沿用開局資格。深潮裂口仍須符合原有的轉職及通關條件。
+  if ((!resuming || entry.gate?.requiresPromotion) && !evaluateWorldEntry(progress, entry).canEnter) {
+    return null;
+  }
 
   let towerMaxFloor: number | undefined;
   let resolvedTowerFloor: number | undefined;
   let towerProgress: ReturnType<typeof createTowerProgress> | undefined;
   if (endless) {
-    const activeJob = getJob(character.promotion ?? character.job) ?? getJob(character.job);
-    const advanced = Boolean(character.promotion) || (activeJob?.rank ?? 1) >= 2;
-    const maxFloor = towerMaximumFloor({ advanced, defeatedMvpIds: character.mvpsDefeated ?? [] });
+    const maxFloor = unlockedTowerFloor(progress);
     if (maxFloor <= 0) return null;
     towerProgress = readTowerProgress(character['endless']) ?? createTowerProgress();
     towerMaxFloor = maxFloor;
@@ -41,13 +41,6 @@ export function prepareExpedition(input: ExpeditionEntry): BattleInitConfig | nu
     resolvedTowerFloor = Math.max(1, Math.min(maxFloor, Math.trunc(requested)));
   }
 
-  const gated = storyParent ?? stage;
-  if (gated && (!resuming || gated.requiresPromotion)) {
-    const unlock = evaluateStageUnlockById({
-      ...character, gearScore: gearScore,
-    }, gated.id, expandedContent);
-    if (!unlock?.unlocked || unlock.closed || (!story && !unlock.storyOk)) return null;
-  }
   return {
     achievementProgress: input.achievements,
     character, stash, stageId,

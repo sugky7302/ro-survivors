@@ -208,3 +208,19 @@ ro-expedition-window {
     .stg-banner-mvp canvas { max-height: 127px; width: auto; }
   }
 }
+
+ro-expedition-window.world-open {
+  [expeditionSide] { flex: 1; }
+  .stages-body { grid-template-columns: minmax(0, 2.15fr) minmax(260px, 1fr); }
+  @media (max-width: 720px) {
+    .stages-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 56fr) minmax(0, 44fr); }
+  }
+  @media (max-width: 720px) and (max-height: 540px) {
+    .stages-body { grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+  }
+}
+
+ro-stage-select-dialog .stages-window {
+  max-height: calc((100dvh - 24px) / var(--ui, 1));
+  max-width: calc((100vw - 24px) / var(--ui, 1));
+}

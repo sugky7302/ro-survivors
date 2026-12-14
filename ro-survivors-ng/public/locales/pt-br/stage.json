@@ -74,7 +74,22 @@
     "name": "Fábrica de Brinquedos",
     "place": "Lutie"
   },
+  "world": {
+    "map": "Mapa",
+    "list": "Lista",
+    "midgard": "Midgard",
+    "international": "Internacional",
+    "zoomIn": "Ampliar",
+    "zoomOut": "Reduzir",
+    "locate": "Centrar",
+    "floors": "Andares e entradas",
+    "preview": "Minimapa",
+    "previous": "Ver {stage}",
+    "plaza": "Praça da Fonte",
+    "hint": "Arraste ou use as setas para mover. Pressione + ou − para ajustar o zoom."
+  },
   "selector": {
+    "closed": "Fechado",
     "expeditions": "Expedições",
     "close": "Fechar",
     "gearscore": "Gearscore",

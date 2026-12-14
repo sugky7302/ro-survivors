@@ -1,17 +1,29 @@
-<ro-expedition-window [heading]="'stage.selector.expeditions' | translate" [closeLabel]="'stage.selector.close' | translate" (closed)="closed.emit()">
+<ro-expedition-window [class.world-open]="!listOpen()" [heading]="'stage.selector.expeditions' | translate" [closeLabel]="'stage.selector.close' | translate" (closed)="closed.emit()">
   <div expeditionSide>
-    <div class="stg-gs">
+    <div class="world-tabs">
+      @for (world of worlds(); track world) {
+        <button type="button" [attr.data-world]="world" [attr.aria-pressed]="current().entry.worldId === world"
+          (click)="switchWorld(world)">{{ ('stage.world.' + world) | translate }}</button>
+      }
+      <button type="button" data-action="toggle-list" (click)="toggleList()">
+        {{ (listOpen() ? 'stage.world.map' : 'stage.world.list') | translate }}
+      </button>
+    </div>
+    @if (!listOpen()) {
+      <ro-world-map [places]="places()" [current]="current()" [characterId]="character().id" (chosen)="choose($event)" />
+    }
+    <div class="stg-gs" [hidden]="!listOpen()">
       <span>{{ 'stage.selector.gearscore' | translate }}</span>
       <b>{{ gearScore() }}</b>
     </div>
-    <nav class="stg-list" [attr.aria-label]="'stage.selector.expeditions' | translate">
+    <nav #list class="stg-list" [hidden]="!listOpen()" [attr.aria-label]="'stage.selector.expeditions' | translate">
       @for (row of stageRows(); track row.stage.id) {
         <button type="button" class="stg-card" [class.sel]="selectedRow()?.stage.id === row.stage.id"
-          [class.locked]="!row.unlock.unlocked" [class.cleared]="row.unlock.cleared"
+          [class.locked]="!row.unlock.canEnter" [class.cleared]="row.unlock.cleared"
           [attr.aria-current]="selectedRow()?.stage.id === row.stage.id ? 'true' : null"
           [attr.data-stage]="row.stage.id" (click)="selectStage(row.index)">
           <span class="stg-face">
-            <ro-sprite-preview [sprite]="monsterSprite(row.stage.mvp.id)" />
+            @if (listOpen()) { <ro-sprite-preview [sprite]="monsterSprite(row.stage.mvp.id)" /> }
           </span>
           <span class="stg-card-info">
             <b>{{ stageText(row.stage.id) | translate }}</b>
@@ -19,29 +31,86 @@
             <small>{{ bossType(true) }} {{ monsterName(row.stage.mvp.id) }}</small>
           </span>
           <span class="stg-lv">{{ 'stage.selector.lvN' | translate: { n: row.stage.id === 'louyang' ? festivalLevel : row.stage.levels } }}</span>
-          <span class="stg-state">{{ stateKey(row) | translate }}</span>
+          <span class="stg-state">{{ stateKey(row.unlock) | translate }}</span>
           @if (row.isNew) { <span class="stg-new">{{ 'stage.selector.new' | translate }}</span> }
+        </button>
+      }
+      @for (target of services(); track target.entry.entryId) {
+        <button type="button" class="stg-card service" [class.sel]="current() === target"
+          [attr.aria-current]="current() === target ? 'true' : null" (click)="choose(target)">
+          {{ stageText(target.entry.stageId) | translate }}
         </button>
       }
     </nav>
   </div>
 
   <div expeditionDetail #detail>
+    @if (floors().length > 1) {
+      <nav class="floors" [attr.aria-label]="'stage.world.floors' | translate">
+        @for (target of floors(); track target.entry.entryId) {
+          <button type="button" [attr.data-entry]="target.entry.entryId" [attr.aria-pressed]="target === current()"
+            (click)="choose(target)">{{ stageText(target.entry.stageId) | translate }}</button>
+        }
+      </nav>
+    }
     @if (selectedRow(); as row) {
-      <div class="stg-banner banner-box">
+      <div class="stg-banner banner-box" aria-live="polite">
         @for (stage of [row.stage]; track stage.id) {
           <img class="banner-art" [src]="bannerUrl(stage.id)" alt="" (error)="onBannerError($event)" />
         }
         <div class="banner-badges">
           <span class="stg-banner-lv">{{ 'stage.selector.lvN' | translate: { n: row.stage.id === 'louyang' ? festivalLevel : row.stage.levels } }}</span>
-          <span class="stg-state" [class.stg-state-locked]="!row.unlock.unlocked">{{ stateKey(row) | translate }}</span>
+          <span class="stg-state" [class.stg-state-locked]="!current().status.canEnter">{{ stateKey(current().status) | translate }}</span>
         </div>
         <ro-sprite-preview class="stg-banner-mvp" [sprite]="monsterSprite(row.stage.mvp.id)" [width]="144" [height]="166" />
         <div class="stg-banner-text banner-overlay">
-          <h3>{{ stageText(row.stage.id) | translate }}</h3>
+          <h3>{{ stageText(current().entry.stageId) | translate }}</h3>
           <p>{{ stageText(row.stage.id, 'place') | translate }} · {{ bossType(true) }} {{ monsterName(row.stage.mvp.id) }}</p>
         </div>
       </div>
+      @if (row.unlock.needMvpStage || row.stage.gsMin || row.stage.jobLvMin || row.stage.requiresPromotion || row.stage.story) {
+        <section class="stg-sec">
+          <h4>{{ 'stage.selector.requirements' | translate }}</h4>
+          <div class="req-strip">
+            @if (row.unlock.needMvpStage; as prev) {
+              <span class="req-chip" [class.ok]="row.unlock.mvpOk" [class.bad]="!row.unlock.mvpOk">
+                {{ row.unlock.mvpOk ? '✓' : '✗' }}
+                @if (row.stage.requirePrerequisiteClear) {
+                  {{ 'stage.selector.clearPrerequisite' | translate: { stage: (prev.name | translate) } }}
+                } @else {
+                  {{ 'stage.selector.defeatMvp' | translate: { mvp: monsterName(prev.mvp.id) } }}
+                }
+              </span>
+              @if (!row.unlock.mvpOk) {
+                <button type="button" class="previous" (click)="selectById(prev.id)">
+                  {{ 'stage.world.previous' | translate: { stage: (prev.name | translate) } }}
+                </button>
+              }
+            }
+            @if (row.stage.gsMin) {
+              <span class="req-chip" [class.ok]="row.unlock.gsOk" [class.bad]="!row.unlock.gsOk">
+                {{ row.unlock.gsOk ? '✓' : '✗' }} {{ 'stage.selector.gearscoreMinYouHaveGs' | translate: { min: row.stage.gsMin, gs: gearScore() } }}
+              </span>
+            }
+            @if (row.stage.requiresPromotion) {
+              <span class="req-chip" [class.ok]="row.unlock.promotionOk" [class.bad]="!row.unlock.promotionOk">
+                {{ row.unlock.promotionOk ? '✓' : '✗' }} {{ 'stage.selector.requiresPromotion' | translate }}
+              </span>
+            }
+            @if (row.stage.jobLvMin) {
+              <span class="req-chip" [class.ok]="row.unlock.jobOk" [class.bad]="!row.unlock.jobOk">
+                {{ row.unlock.jobOk ? '✓' : '✗' }} {{ 'stage.selector.jobLvNYouHaveLv' | translate: { n: row.stage.jobLvMin, lv: character().jobLevel } }}
+              </span>
+            }
+            @if (row.stage.story) {
+              <span class="req-chip" [class.ok]="row.unlock.storyOk" [class.bad]="!row.unlock.storyOk">
+                {{ row.unlock.storyOk ? '✓' : '✗' }} {{ 'stage.selector.clearTheStory' | translate }}
+              </span>
+            }
+          </div>
+        </section>
+      }
+
       @if (row.stage.description) {
         <p class="stg-sec">{{ stageText(row.stage.id, 'description') | translate }}</p>
       }
@@ -66,7 +135,7 @@
       <section class="stg-sec">
         <h4>{{ 'stage.selector.monsters' | translate }}</h4>
         <div class="stg-mobs">
-          @for (mobId of row.stage.monsters; track mobId) {
+          @for (mobId of encounter()?.monsters ?? []; track mobId) {
             <button #mobTrigger type="button" class="stg-mob" [attr.aria-label]="monsterName(mobId)"
               [attr.aria-describedby]="monsterTooltip()?.anchor === mobTrigger ? 'stg-monster-tooltip' : null"
               (pointermove)="hoverMonster($event, mobId)" (pointerleave)="leaveTooltip($event)"
@@ -94,59 +163,46 @@
         </div>
       </section>
 
-      @if (row.unlock.needMvpStage || row.stage.gsMin || row.stage.jobLvMin || row.stage.story) {
-        <section class="stg-sec">
-          <h4>{{ 'stage.selector.requirements' | translate }}</h4>
-          <div class="req-strip">
-            @if (row.unlock.needMvpStage; as prev) {
-              <span class="req-chip" [class.ok]="row.unlock.mvpOk" [class.bad]="!row.unlock.mvpOk">
-                {{ row.unlock.mvpOk ? '✓' : '✗' }}
-                @if (row.stage.requirePrerequisiteClear) {
-                  {{ 'stage.selector.clearPrerequisite' | translate: { stage: (prev.name | translate) } }}
-                } @else {
-                  {{ 'stage.selector.defeatMvp' | translate: { mvp: monsterName(prev.mvp.id) } }}
-                }
-              </span>
-            }
-            @if (row.stage.gsMin) {
-              <span class="req-chip" [class.ok]="row.unlock.gsOk" [class.bad]="!row.unlock.gsOk">
-                {{ row.unlock.gsOk ? '✓' : '✗' }} {{ 'stage.selector.gearscoreMinYouHaveGs' | translate: { min: row.stage.gsMin, gs: gearScore() } }}
-              </span>
-            }
-            @if (row.stage.requiresPromotion) {
-              <span class="req-chip" [class.ok]="row.unlock.promotionOk" [class.bad]="!row.unlock.promotionOk">
-                {{ row.unlock.promotionOk ? '✓' : '✗' }} {{ 'stage.selector.requiresPromotion' | translate }}
-              </span>
-            }
-            @if (row.stage.jobLvMin) {
-              <span class="req-chip" [class.ok]="row.unlock.jobOk" [class.bad]="!row.unlock.jobOk">
-                {{ row.unlock.jobOk ? '✓' : '✗' }} {{ 'stage.selector.jobLvNYouHaveLv' | translate: { n: row.stage.jobLvMin, lv: character().jobLevel } }}
-              </span>
-            }
-            @if (row.stage.story) {
-              <span class="req-chip" [class.ok]="row.unlock.storyOk" [class.bad]="!row.unlock.storyOk">
-                {{ row.unlock.storyOk ? '✓' : '✗' }} {{ 'stage.selector.clearTheStory' | translate }}
-              </span>
-            }
-          </div>
-        </section>
-      }
-
+    } @else {
+      <section class="stg-sec">
+        <h3>{{ stageText(current().entry.stageId) | translate }}</h3>
+        @if (service() === 'tower' && !current().status.canEnter) {
+          @if (!towerEligible()) {
+            <p>{{ 'tower.keeper.onlyCharactersWithA2ndJobCanEnterTheTower' | translate }}</p>
+          } @else {
+            <p>{{ 'tower.keeper.theTowerIsClosedToYouDefeatTheMvpOfStageWithT' | translate: { stage: (firstTowerStage.nameKey | translate) } }}</p>
+            <button type="button" class="previous" (click)="selectById(firstTowerStage.id)">
+              {{ 'stage.world.previous' | translate: { stage: (firstTowerStage.nameKey | translate) } }}
+            </button>
+          }
+        } @else {
+          <p>{{ ('npc.interact.' + service()) | translate }}</p>
+        }
+      </section>
     }
   </div>
 
   <ng-container expeditionFooter>
     <button type="button" roButton (click)="closed.emit()">{{ 'stage.selector.close' | translate }}</button>
     <span class="spacer"></span>
-    @if (canSkipStory()) {
-      <button type="button" roButton data-action="skip-story" (click)="onSkipStory()">{{ 'stage.selector.skipStory' | translate }}</button>
+    @if (!listOpen()) {
+      <span class="map-score">{{ 'stage.selector.gearscore' | translate }} {{ gearScore() }}</span>
     }
-    @if (selectedRow()?.stage?.story || selectedRow()?.stage?.storyOnly) {
-      <button type="button" roButton [disabled]="!selectedRow()?.unlock?.unlocked || selectedRow()?.unlock?.closed"
-        (click)="onLaunch(true)">{{ 'stage.selector.story' | translate }}</button>
+    @if (service(); as npc) {
+      <button type="button" roButton variant="primary" data-action="service" (click)="serviceRequested.emit(npc)">
+        {{ ('npc.interact.' + npc) | translate }}
+      </button>
+    } @else {
+      @if (canSkipStory()) {
+        <button type="button" roButton data-action="skip-story" (click)="onSkipStory()">{{ 'stage.selector.skipStory' | translate }}</button>
+      }
+      @if (selectedRow()?.stage?.story || selectedRow()?.stage?.storyOnly) {
+        <button type="button" roButton [disabled]="!selectedRow()?.canStartStory"
+          (click)="onLaunch(true)">{{ 'stage.selector.story' | translate }}</button>
+      }
+      <button type="button" roButton variant="primary" data-action="depart" [disabled]="!canStartNormal()"
+        (click)="onLaunch(false)">{{ (selectedRow()?.stage?.map ? 'stage.selector.setOut' : 'stage.selector.comingSoon') | translate }}</button>
     }
-    <button type="button" roButton variant="primary" data-action="depart" [disabled]="!canStartNormal()"
-      (click)="onLaunch(false)">{{ (selectedRow()?.stage?.map ? 'stage.selector.setOut' : 'stage.selector.comingSoon') | translate }}</button>
   </ng-container>
 </ro-expedition-window>
 

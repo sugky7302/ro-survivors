@@ -83,3 +83,35 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+[expeditionSide] > [hidden] { display: none; }
+.world-tabs, .floors { display: flex; gap: 4px; flex-wrap: wrap; }
+.world-tabs button, .floors button, .previous {
+  padding: 5px 9px;
+  border: 1px solid var(--ro-line);
+  border-radius: 9px;
+  color: var(--ro-blue-3);
+  background: var(--ro-panel-2);
+  font: inherit;
+  font-weight: 700;
+  font-size: var(--fs-sm);
+  min-height: 34px;
+  cursor: pointer;
+}
+.world-tabs button:last-child { margin-inline-start: auto; }
+.world-tabs button[aria-pressed="true"], .floors button[aria-pressed="true"] {
+  background: var(--ro-blue-fill);
+  color: #fff;
+}
+.stg-card.service { display: block; text-align: center; min-height: 44px; }
+.map-score { color: var(--ro-muted); font-size: var(--fs-xs); }
+.world-open .stg-bosses, .world-open .stg-mobs, .world-open .stg-loots, .req-strip { flex-wrap: wrap; }
+.world-open .stg-boss { flex: 1 1 82px; min-width: 0; flex-direction: column; }
+.world-open .stg-banner { min-height: 140px; }
+.world-open .stg-banner-text { max-width: 100%; }
+.world-open .stg-banner-mvp { transform: scale(.74); transform-origin: right bottom; }
+.req-strip .req-chip { max-width: 100%; overflow-wrap: anywhere; }
+@media (max-width: 720px) {
+  .world-tabs button, .floors button { font-size: var(--fs-xs); padding-inline: 6px; }
+  .map-score { display: none; }
+}

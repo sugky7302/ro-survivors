@@ -13,6 +13,8 @@ const fontStylesheet = new URL('fonts.css', fontRoot).href;
 const localeRoot = new URL('locales/', scope).href;
 const localeIndex = new URL('index.json', localeRoot).href;
 const localeFolders = ['zh-tw', 'en-us', 'es-es', 'pt-br', 'ja-jp'];
+// 不依賴 activate 留在記憶體中的索引。瀏覽器隨時可重新啟動 worker。
+const worldArt = new Set(['world/midgard.jpg', 'assets/stages/louyang.jpg'].map(path => new URL(path, scope).href));
 const shellFiles = new Set([shellEntry]);
 const appRoute = /^(?:characters|town|battle|training-ground|talents|credits|legal)?\/?$/;
 let warming;
@@ -58,7 +60,7 @@ async function report(progress) {
 /** 預先下載應用程式殼、五個語系與延遲載入的程式檔。 */
 async function precache() {
   const cache = await caches.open(shellName);
-  const pending = [shellEntry, localeIndex, ...[
+  const pending = [shellEntry, localeIndex, ...worldArt, ...[
     'app-manifest.json', 'favicon.ico', 'app-icons/app-ro-192.png', 'app-icons/app-ro-512.png',
     'app-icons/app-ro-maskable-512.png', 'app-icons/app-ro-apple-180.png',
   ].map((path) => new URL(path, scope).href)];
@@ -263,6 +265,8 @@ self.addEventListener('fetch', (event) => {
   if (range) return;
   if (request.mode === 'navigate' && appRoute.test(url.pathname.slice(scope.pathname.length))) {
     event.respondWith(caches.open(shellName).then(async (cache) => await cache.match(shellEntry) ?? fetch(request)));
+  } else if (worldArt.has(url.href) || /^expansion\/maps\/[a-z0-9_]+\/minimap\.png$/.test(url.pathname.slice(scope.pathname.length))) {
+    event.respondWith(cacheFetch(shellName, request));
   } else if (url.href.startsWith(assetRoot)) {
     const index = url.pathname.endsWith('/assets/manifest.json') ||
       url.pathname.endsWith('/assets/personal-cosmetics/catalog.json');

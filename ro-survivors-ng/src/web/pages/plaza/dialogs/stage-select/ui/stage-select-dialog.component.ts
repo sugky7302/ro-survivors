@@ -1,9 +1,3 @@
-/**
- * 遠征關卡選擇視窗（#stages / Expediciones）。
- * 整合 12 個關卡清單、橫幅預覽、解鎖檢核標籤、怪物／Mini／MVP 資訊卡、NEW 未讀標記、
- * 故事入口與跨角色跳過故事，以及內嵌難度設定面板（DifficultyPanelComponent）。
- */
-
 import { DOCUMENT } from '@angular/common';
 import {
   afterRenderEffect,
@@ -14,6 +8,7 @@ import {
   computed,
   effect,
   inject,
+  linkedSignal,
   input,
   output,
   signal,
@@ -22,7 +17,8 @@ import {
 import type { Character } from '@game/characters';
 import {
   clearTier3Modifiers, DEFAULT_DIFFICULTY, TIER3_MODIFIER_MIN_STAGE_TIER, type DifficultyConfig,
-  listStages, FESTIVAL_RECOMMENDED_LEVEL, getStageEncounters, evaluateStageUnlock, type StageDefinition,
+  listStages, getSpecialStageById, TOWER_BLOCKS, FESTIVAL_RECOMMENDED_LEVEL, getStageEncounters, type StageDefinition,
+  listWorldEntries, evaluateWorldEntry, isFestivalActive, WorldEntryMode,
   type StageUnlockStatus, applySkipStageStory, canSkipStageStory,
 } from '@game/stages';
 import {
@@ -45,18 +41,25 @@ import {
 } from '@web/ui/controls';
 import { StagesSeenRepository } from '@web/adapters/stages-seen';
 
+import { WorldNavigation, entryStateKey, groupLandmarks, type Destination } from '../model/world-navigation';
+import { WorldMapComponent } from './world-map.component';
+
+/** 遠征確認後交給廣場的開局選擇。 */
 export interface StageLaunchEvent {
   readonly stageId: string;
   readonly isStory: boolean;
   readonly difficulty: DifficultyConfig;
 }
 
+/** 請廣場確認跨角色跳過劇情的資格。 */
 export interface StageStorySkippedEvent {
   readonly storyId: string;
   readonly character: Character;
 }
 
+/** 同一張關卡卡片可有獨立的狩獵與劇情入口。 */
 interface StageRowVm {
+  readonly canStartStory: boolean;
   readonly index: number;
   readonly stage: StageDefinition;
   readonly unlock: StageUnlockStatus;
@@ -105,7 +108,7 @@ function stageLoot(id: string, expandedContent: boolean): readonly StageLootEntr
 @Component({
   selector: 'ro-stage-select-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RoGearIconComponent, RoExpeditionWindowComponent, RoSpritePreviewComponent, RoButtonDirective, DifficultyDialogComponent, TranslatePipe],
+  imports: [WorldMapComponent, RoGearIconComponent, RoExpeditionWindowComponent, RoSpritePreviewComponent, RoButtonDirective, DifficultyDialogComponent, TranslatePipe],
   templateUrl: './stage-select-dialog.component.html',
   styleUrl: './stage-select-dialog.component.css',
 })
@@ -114,6 +117,9 @@ export class StageSelectDialogComponent {
   private readonly seenRepo = inject(StagesSeenRepository);
 
   readonly character = input.required<Character>();
+  readonly towerAvailable = input(true);
+  readonly towerEligible = input(false);
+  protected readonly firstTowerStage = TOWER_BLOCKS[0];
   readonly gearScore = input<number>(0);
   readonly otherCharacters = input<readonly Pick<Character, 'id' | 'stagesCleared' | 'promotion'>[]>([]);
 
@@ -121,7 +127,11 @@ export class StageSelectDialogComponent {
   readonly storySkipped = output<StageStorySkippedEvent>();
   readonly closed = output<void>();
 
-  private readonly selectedStageId = signal('prontera');
+  readonly serviceRequested = output<string>();
+  protected readonly listOpen = signal(false);
+  private readonly navigation = inject(WorldNavigation);
+  private readonly selectedEntryId = linkedSignal(() => this.navigation.lastEntry.get(this.character().id));
+  private readonly list = viewChild<ElementRef<HTMLElement>>('list');
   private readonly expandedContent = inject(ExpandedContentSetting);
   readonly seenStages = signal<readonly string[]>([]);
   readonly difficulty = signal<DifficultyConfig>({ ...DEFAULT_DIFFICULTY, pace: 1, bank: 0, easy: 0 });
@@ -158,6 +168,13 @@ export class StageSelectDialogComponent {
       this.seenStages.set(this.seenRepo.readSeen(charId));
     });
     afterRenderEffect(() => {
+      if (this.listOpen()) {
+        this.current();
+        this.list()?.nativeElement.querySelector<HTMLElement>('[aria-current="true"]')
+          ?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+      }
+    });
+    afterRenderEffect(() => {
       this.selectedMonster();
       this.layoutMonsterTooltip();
     });
@@ -178,72 +195,126 @@ export class StageSelectDialogComponent {
 
   protected readonly stageText = stageTranslationKey;
 
+  protected readonly destinations = computed<readonly Destination[]>(() => {
+    const progress = { ...this.character(), gearScore: this.gearScore() };
+    return listWorldEntries(this.expandedContent.enabled())
+      .filter(entry => entry.mode !== WorldEntryMode.Tower || this.towerAvailable())
+      .filter(entry => entry.mode !== WorldEntryMode.Festival || isFestivalActive())
+      .map(entry => ({
+        entry, status: evaluateWorldEntry(progress, entry),
+        levels: entry.mode === WorldEntryMode.Festival ? this.festivalLevel : entry.gate?.levels,
+      }));
+  });
+
+  protected readonly current = computed(() => this.destinations().find(item =>
+    item.entry.entryId === this.selectedEntryId()) ?? this.destinations()[0]);
+  protected readonly worlds = computed(() => [...new Set(this.destinations().map(item => item.entry.worldId))]);
+  protected readonly places = computed(() => groupLandmarks(this.destinations(), this.current().entry));
+  protected readonly floors = computed(() => this.places().find(place =>
+    place.selected.entry.locationId === this.current().entry.locationId)!.floors);
+  protected readonly services = computed(() => this.places().flatMap(place => place.floors)
+    .filter(item => !item.entry.gate));
+  protected readonly service = computed(() => {
+    const mode = this.current().entry.mode;
+    if (mode === WorldEntryMode.Tower) return 'tower';
+    if (mode === WorldEntryMode.Arena) return 'special';
+    return mode === WorldEntryMode.Festival ? 'festival' : null;
+  });
+
   readonly stageRows = computed<readonly StageRowVm[]>(() => {
-    const char = this.character();
-    const gs = this.gearScore();
     const seen = new Set(this.seenStages());
-    const expanded = this.expandedContent.enabled();
-    return listStages(expanded).map((stage, index) => {
-      const unlock = evaluateStageUnlock(
-        {
-          jobLevel: char.jobLevel,
-          gearScore: gs,
-          forgeStageEligibility: char.forgeStageEligibility,
-          legacyStageGearAccess: char.legacyStageGearAccess,
-          mvpsDefeated: char.mvpsDefeated,
-          stagesCleared: char.stagesCleared,
-          job: char.job,
-          promotion: char.promotion,
-        },
-        index,
-        expanded,
-      )!;
-      const isNew = unlock.unlocked && index > 0 && !seen.has(stage.id);
-      return { index, stage, unlock, isNew };
-    }).filter(({ stage }) => !stage.season);
+    const entries = new Map(this.destinations().map(item => [item.entry.stageId, item]));
+    return listStages(this.expandedContent.enabled()).flatMap((stage, index) => {
+      const target = entries.get(stage.id);
+      if (!target || target.entry.worldId !== this.current().entry.worldId) return [];
+      const unlock = target.status;
+      const canStartStory = stage.story
+        ? entries.get(stage.story)?.status.canEnter === true
+        : !!stage.storyOnly && unlock.canEnter;
+      const isNew = unlock.unlocked && stage.id !== 'prontera' && !seen.has(stage.id);
+      return [{ index, stage, unlock, canStartStory, isNew }];
+    });
   });
 
   readonly selectedRow = computed<StageRowVm | null>(
-    () => this.stageRows().find(({ stage }) => stage.id === this.selectedStageId()) ?? this.stageRows()[0] ?? null,
+    () => this.stageRows().find(({ stage }) => stage.id === this.current().entry.gate?.id) ?? null,
   );
 
   readonly canSkipStory = computed(() => {
     const row = this.selectedRow();
-    if (!row || !row.unlock.unlocked || row.unlock.closed) return false;
+    if (!row?.canStartStory) return false;
     return canSkipStageStory(row.stage.story ?? (row.stage.storyOnly ? row.stage.id : undefined), this.character(), this.otherCharacters());
   });
 
   readonly canStartNormal = computed(() => {
     const row = this.selectedRow();
     if (!row) return false;
-    return !!row.stage.map && row.unlock.unlocked && row.unlock.storyOk && !row.unlock.closed && !row.stage.storyOnly;
+    return this.current().entry.mode === WorldEntryMode.Hunt && !!row.stage.map && row.unlock.canEnter && !row.stage.storyOnly;
   });
 
-  /** 選取遠征關卡，已解鎖時將它標記為已讀。 */
+  /** 依清單順序找出對應關卡，再以穩定的關卡 ID 選取入口。 */
   selectStage(index: number): void {
     const row = this.stageRows().find((entry) => entry.index === index);
     if (!row) return;
-    this.selectedStageId.set(row.stage.id);
+    this.selectById(row.stage.id);
+  }
+
+  /** 從清單或前置條件連結選取目前可顯示的入口。 */
+  protected selectById(stageId: string): void {
+    const target = this.destinations().find(item => item.entry.stageId === stageId);
+    if (target) this.choose(target);
+  }
+
+  /** 每個世界保留上次選取的樓層。若已停用該地點，改用第一個可見入口。 */
+  protected switchWorld(world: string): void {
+    if (world === this.current().entry.worldId) return;
+    const id = this.navigation.lastEntry.get(this.character().id + '/' + world);
+    const items = this.destinations().filter(item => item.entry.worldId === world);
+    this.choose(items.find(item => item.entry.entryId === id) ?? items[0]);
+  }
+
+  /** 共用選取流程，切換入口時收起上一區的怪物提示。 */
+  protected choose(target: Destination): void {
+    const { entry } = target;
+    const id = this.character().id;
+    this.navigation.lastEntry.set(id, entry.entryId);
+    this.navigation.lastEntry.set(id + '/' + entry.worldId, entry.entryId);
+    this.selectedEntryId.set(entry.entryId);
+    const row = this.selectedRow();
     this.closeMonsterTooltip();
     const scroll = this.detail()?.nativeElement.parentElement;
     if (scroll) scroll.scrollTop = 0;
-    if (row.unlock.unlocked) {
+    if (row?.unlock.unlocked) {
       this.seenStages.set(this.seenRepo.markSeen(this.character().id, row.stage.id));
     }
   }
 
+  /** 回到清單時將選取的項目捲入視窗。 */
+  protected toggleList(): void {
+    this.listOpen.update(value => !value);
+    this.closeMonsterTooltip();
+  }
+
+  /** 保留既有橫幅與擴充素材的路徑對照。 */
   bannerUrl(stageId: string): string {
     return resolveStageBannerUrl(stageId, this.assets.base());
   }
 
+  /** 橫幅載入失敗時仍保留標題和入場操作。 */
   onBannerError(event: Event): void {
     const img = event.target as HTMLImageElement | null;
     if (img) img.style.display = 'none';
   }
 
+  protected readonly encounter = computed(() => {
+    const { entry } = this.current();
+    return entry.mode === WorldEntryMode.Story && entry.stageId !== entry.gate?.id
+      ? getSpecialStageById(entry.stageId) : entry.gate;
+  });
+
   protected readonly bosses = computed(() => {
-    const stage = this.selectedRow()?.stage;
-    if (!stage) return [];
+    const stage = this.encounter();
+    if (!stage?.mvp) return [];
     return [
       ...stage.minis.map((boss) => ({ ...boss, mvp: false })),
       { ...stage.mvp, t: stage.mvp.t ?? stage.runLength, mvp: true },
@@ -382,13 +453,9 @@ export class StageSelectDialogComponent {
     return this.i18n.translate(mvp ? 'stage.selector.mvp' : 'stage.selector.mini');
   }
 
-  /** 依關卡是否開放及角色進度選擇狀態文字。 */
-  protected stateKey(row: StageRowVm): string {
-    if (!row.stage.map) return 'stage.selector.comingSoon';
-    if (!row.unlock.unlocked) return 'stage.selector.locked';
-    return row.unlock.cleared ? 'stage.selector.cleared' : 'stage.selector.available';
-  }
+  protected readonly stateKey = entryStateKey;
 
+  /** 按素材別名查找頭目或一般魔物的預覽精靈。 */
   protected monsterSprite(id: string): string {
     return this.monsterDefinition(id)?.sprite ?? getStageEncounters(this.expandedContent.enabled())[id]?.monsterAlias ?? id;
   }
@@ -398,24 +465,26 @@ export class StageSelectDialogComponent {
     return this.i18n.translate(this.monsterDefinition(id)?.name ?? id);
   }
 
+  /** 用本入口的頭目設定覆寫圖鑑基礎數值。 */
   private monsterDefinition(id: string) {
     const encounter = getStageEncounters(this.expandedContent.enabled())[id];
     const definition = getMonster(encounter?.monsterAlias ?? id) ?? encounter?.monster;
-    const stage = this.selectedRow()?.stage;
-    const stats = stage?.mvp.id === id ? stage.mvp.stats : stage?.minis.find((mini) => mini.id === id)?.stats;
+    const stage = this.encounter();
+    const stats = stage?.mvp?.id === id ? stage.mvp.stats : stage?.minis.find((mini) => mini.id === id)?.stats;
     return definition && stats ? { ...definition, ...stats } : definition;
   }
 
+  /** 將出現秒數轉成分鐘與兩位數秒數。 */
   protected spawnTime(seconds: number): string {
     return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
   }
 
+  /** 依目前素材根目錄取得卡片圖示。 */
   protected assetUrl(path: string): string {
     return resolveAssetUrl(path, this.assets.base());
   }
 
-
-
+  /** 有其他角色通關時，請廣場確認是否跳過劇情。 */
   onSkipStory(): void {
     if (!this.canSkipStory()) return;
     const stage = this.selectedRow()?.stage;
@@ -431,9 +500,7 @@ export class StageSelectDialogComponent {
 
   /** 依目前關卡的解鎖狀態開啟難度選單或開始故事。 */
   onLaunch(isStory: boolean): void {
-    const row = this.selectedRow();
-    if (!row || !row.unlock.unlocked || row.unlock.closed) return;
-    if (isStory ? !(row.stage.story || row.stage.storyOnly) : !this.canStartNormal()) return;
+    if (isStory ? !this.selectedRow()?.canStartStory : !this.canStartNormal()) return;
     if (!isStory) {
       this.closeMonsterTooltip();
       this.difficultyOpen.set(true);
@@ -456,9 +523,10 @@ export class StageSelectDialogComponent {
     this.difficultyOpen.set(false);
   }
 
+  /** 難度視窗開啟期間角色可能換裝，送出前重新核對目前入口。 */
   private startStage(isStory: boolean): void {
     const row = this.selectedRow();
-    if (!row) return;
+    if (!row || (isStory ? !row.canStartStory : !this.canStartNormal())) return;
     const preferences = this.difficulty();
     const pending = row.stage.tier >= TIER3_MODIFIER_MIN_STAGE_TIER ? preferences : clearTier3Modifiers(preferences);
     const savedDiff = this.diffRepo.save(pending, true);

@@ -187,8 +187,9 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
               (entered)="enterSpecialDungeon($event)" (closed)="closeWindow()" />
           }
           @case ('stages') {
-            <ro-stage-select-dialog [character]="character" [gearScore]="gearScore()" [otherCharacters]="otherCharacters()"
-              (launched)="launchStage($event)" (storySkipped)="openSkipStory($event.storyId)" (closed)="closeWindow()" />
+            <ro-stage-select-dialog [towerAvailable]="!southGate()" [towerEligible]="towerEligible()"
+              [character]="character" [gearScore]="gearScore()" [otherCharacters]="otherCharacters()"
+              (serviceRequested)="openWorldService($event)" (launched)="launchStage($event)" (storySkipped)="openSkipStory($event.storyId)" (closed)="closeWindow()" />
           }
           @case ('tower') {
             <towerkeeper
@@ -648,6 +649,12 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     }
     if (!Object.hasOwn(NPC_WINDOWS, npcId)) return;
     this.openWindow(NPC_WINDOWS[npcId as keyof typeof NPC_WINDOWS]);
+  }
+
+  /** 世界地圖只轉到目前據點提供的服務。入場、消耗及選層仍由原視窗檢查。 */
+  protected openWorldService(id: string): void {
+    if (this.activeWindow() !== TownWindow.Stages || !this.plazaNpcs().some(npc => npc.id === id)) return;
+    if (id === 'tower' || id === 'special' || id === 'festival') this.openWindow(NPC_WINDOWS[id]);
   }
 
   protected openCharacterPanel(): void {

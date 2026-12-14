@@ -1,7 +1,9 @@
+import type { EntryLock } from './world-map.constants';
 import type { StageDefinition } from './stages.schema';
 
 /** 關卡解鎖條件評估所需之最小角色進度輸入（避免跨 entity 匯入 character） */
 export interface StageUnlockProgressInput {
+  readonly level?: number;
   readonly jobLevel: number;
   readonly gearScore: number;
   readonly forgeStageEligibility?: readonly string[];
@@ -19,7 +21,11 @@ export interface StageUnlockStatus {
   readonly gsOk: boolean;
   readonly jobOk: boolean;
   readonly promotionOk?: boolean;
+  /** 地點達標後仍可能需要先進行劇情。 */
   readonly unlocked: boolean;
+  /** 目前入口可以直接開新局，尚須由宿主檢查未結算的單局與鍛造。 */
+  readonly canEnter: boolean;
+  readonly missing: readonly EntryLock[];
   readonly cleared: boolean;
   readonly storyOk: boolean;
   readonly closed: boolean;

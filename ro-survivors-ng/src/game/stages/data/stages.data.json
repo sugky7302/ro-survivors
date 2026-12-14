@@ -143,6 +143,7 @@
     },
     {
       "id": "sewer",
+      "prerequisiteStageId": "prontera",
       "levels": "9–12",
       "tier": 1,
       "gsMin": 20,
@@ -254,6 +255,7 @@
     },
     {
       "id": "sunken",
+      "prerequisiteStageId": "sewer",
       "levels": "13–15",
       "tier": 1,
       "gsMin": 55,
@@ -359,6 +361,7 @@
     },
     {
       "id": "byalan",
+      "prerequisiteStageId": "sunken",
       "levels": "16–20",
       "tier": 2,
       "gsMin": 110,
@@ -480,6 +483,7 @@
     },
     {
       "id": "payon",
+      "prerequisiteStageId": "byalan",
       "levels": "21–25",
       "tier": 2,
       "gsMin": 160,
@@ -630,6 +634,7 @@
     },
     {
       "id": "payon_cave",
+      "prerequisiteStageId": "payon",
       "levels": "26–30",
       "tier": 2,
       "gsMin": 195,
@@ -764,6 +769,7 @@
     },
     {
       "id": "prt_castle",
+      "prerequisiteStageId": "payon_cave",
       "levels": "31–35",
       "tier": 2,
       "gsMin": 230,
@@ -825,6 +831,7 @@
     },
     {
       "id": "geffen",
+      "prerequisiteStageId": "prt_castle",
       "levels": "31–34",
       "tier": 3,
       "gsMin": 305,
@@ -955,6 +962,7 @@
     },
     {
       "id": "goblin_camp",
+      "prerequisiteStageId": "geffen",
       "levels": "34–37",
       "tier": 3,
       "gsMin": 400,
@@ -1081,6 +1089,7 @@
     },
     {
       "id": "goblin_throne",
+      "prerequisiteStageId": "goblin_camp",
       "levels": "37–40",
       "tier": 3,
       "gsMin": 470,

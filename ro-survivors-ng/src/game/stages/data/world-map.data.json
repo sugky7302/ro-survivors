@@ -1,0 +1,115 @@
+{
+  "$schema": "./world-map.schema.json",
+  "$source": "T54 入口清單與現行關卡 ID。標記以左上角為原點，座標以各世界底圖的寬高正規化。",
+  "locations": [
+    {
+      "worldId": "midgard", "regionId": "prontera", "locationId": "prontera_field",
+      "position": [0.51, 0.67],
+      "entries": [
+        {"floorId": "field", "entryId": "hunt_prontera", "stageId": "prontera", "mode": "hunt"}
+      ]
+    },
+    {
+      "worldId": "midgard", "regionId": "prontera", "locationId": "sewer",
+      "position": [0.384, 0.444],
+      "entries": [
+        {"floorId": "underground", "entryId": "hunt_sewer", "stageId": "sewer", "mode": "hunt"}
+      ]
+    },
+    {
+      "worldId": "midgard", "regionId": "alberta", "locationId": "sunken_ship",
+      "position": [0.91, 0.84],
+      "entries": [
+        {"floorId": "island", "entryId": "story_sunken_story", "stageId": "sunken_story", "mode": "story"},
+        {"floorId": "deck", "entryId": "hunt_sunken", "stageId": "sunken", "mode": "hunt"}
+      ]
+    },
+    {
+      "worldId": "midgard", "regionId": "izlude", "locationId": "byalan",
+      "position": [0.825, 0.401],
+      "entries": [
+        {"floorId": "island", "entryId": "hunt_byalan", "stageId": "byalan", "mode": "hunt"},
+        {"floorId": "rift", "entryId": "hunt_deep_tide_rift", "stageId": "deep_tide_rift", "mode": "hunt"}
+      ]
+    },
+    {
+      "worldId": "midgard", "regionId": "payon", "locationId": "payon_forest",
+      "position": [0.687, 0.767],
+      "entries": [
+        {"floorId": "field", "entryId": "hunt_payon", "stageId": "payon", "mode": "hunt"}
+      ]
+    },
+    {
+      "worldId": "midgard", "regionId": "payon", "locationId": "payon_cave",
+      "position": [0.808, 0.633],
+      "entries": [
+        {"floorId": "cave", "entryId": "hunt_payon_cave", "stageId": "payon_cave", "mode": "hunt"}
+      ]
+    },
+    {
+      "worldId": "midgard", "regionId": "prontera", "locationId": "prontera_castle",
+      "position": [0.545, 0.445],
+      "entries": [
+        {"floorId": "throne", "entryId": "story_prt_castle", "stageId": "prt_castle", "mode": "story"}
+      ]
+    },
+    {
+      "worldId": "midgard", "regionId": "geffen", "locationId": "geffen_field",
+      "position": [0.235, 0.35],
+      "entries": [
+        {"floorId": "field", "entryId": "hunt_geffen", "stageId": "geffen", "mode": "hunt"}
+      ]
+    },
+    {
+      "worldId": "midgard", "regionId": "geffen", "locationId": "goblin_camp",
+      "position": [0.294, 0.59],
+      "entries": [
+        {"floorId": "camp", "entryId": "hunt_goblin_camp", "stageId": "goblin_camp", "mode": "hunt"},
+        {"floorId": "throne", "entryId": "hunt_goblin_throne", "stageId": "goblin_throne", "mode": "hunt"}
+      ]
+    },
+    {
+      "worldId": "midgard", "regionId": "morroc", "locationId": "pyramid",
+      "position": [0.285, 0.83],
+      "entries": [
+        {"floorId": "pyramid", "entryId": "hunt_pyramid", "stageId": "pyramid", "mode": "hunt"}
+      ]
+    },
+    {
+      "worldId": "midgard", "regionId": "prontera", "locationId": "labyrinth",
+      "position": [0.54, 0.297],
+      "entries": [
+        {"floorId": "forest", "entryId": "hunt_maze", "stageId": "maze", "mode": "hunt", "aliases": ["labyrinth"]}
+      ]
+    },
+    {
+      "worldId": "midgard", "regionId": "geffen", "locationId": "orc_village",
+      "position": [0.127, 0.506],
+      "entries": [
+        {"floorId": "village", "entryId": "hunt_orc_village", "stageId": "orc_village", "mode": "hunt"}
+      ]
+    },
+    {
+      "worldId": "midgard", "regionId": "lutie", "locationId": "toy_factory",
+      "position": [0.573, 0.113],
+      "entries": [
+        {"floorId": "factory", "entryId": "hunt_toy_factory", "stageId": "toy_factory", "mode": "hunt"}
+      ]
+    },
+    {
+      "worldId": "international", "regionId": "louyang", "locationId": "louyang",
+      "position": [0.51, 0.49],
+      "entries": [
+        {"floorId": "festival", "entryId": "festival_louyang", "stageId": "louyang", "mode": "festival"}
+      ]
+    },
+    {
+      "worldId": "midgard", "regionId": "prontera", "locationId": "plaza",
+      "position": [0.642, 0.557],
+      "entries": [
+        {"floorId": "tower", "entryId": "tower_endless", "stageId": "endless", "mode": "tower"},
+        {"floorId": "arena", "entryId": "arena_mvp_arena", "stageId": "mvp_arena", "mode": "arena"}
+      ]
+    }
+  ]
+}

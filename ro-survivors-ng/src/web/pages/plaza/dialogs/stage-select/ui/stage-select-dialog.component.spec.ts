@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { CHARACTER_STORAGE_KEY, CURRENT_LEVEL_RULES, normalizeCharacter, type CharacterV1 } from '@game/characters';
 import { CharacterRepository } from '@web/adapters/character';
-import { DEFAULT_DIFFICULTY, DIFFICULTY_STORAGE_KEY } from '@game/stages';
+import { DEFAULT_DIFFICULTY, DIFFICULTY_STORAGE_KEY, listStages, listWorldEntries, WorldEntryMode } from '@game/stages';
 import { DifficultyRepository } from '@web/adapters/difficulty';
 import { RunProgress } from '@web/adapters/run-progress';
 import { ExpandedContentSetting } from '@web/adapters/settings';
@@ -291,6 +291,7 @@ it('E1 以關卡資料顯示圖卡、出場時間、頭目屬性與掉落', asyn
   await TestBed.inject(TranslateService).preloadDomains(['stage', 'attribute', 'monster', 'equipment', 'card']);
   await TestBed.inject(TranslateService).setLocale('zh-TW');
   fixture.detectChanges();
+  click('[data-action="toggle-list"]');
   const firstStage = root.querySelector('[data-stage="prontera"]');
   expect(firstStage?.querySelector('.stg-face canvas')).not.toBeNull();
   expect(firstStage?.querySelector('.stg-lv')?.textContent).toContain('1–8');
@@ -597,4 +598,104 @@ it('使用者 2026-12-08：難度選單沿用上次的難度設定', () => {
   expect(root.querySelector('ro-difficulty-dialog')).toBeTruthy();
   expect(fixture.componentInstance.difficulty().bank).toBe(1);
   expect(fixture.componentInstance.difficulty().pace).toBe(3);
+});
+
+it('難度視窗開啟後換裝低於 GS 門檻，確認時不得送出舊的入場資格', () => {
+  const { fixture, click } = setup({ mvpsDefeated: ['mastering'] });
+  const launch = vi.fn();
+  fixture.componentInstance.launched.subscribe(launch);
+  click('[data-stage="sewer"]');
+  click('[data-action="depart"]');
+  fixture.componentRef.setInput('gearScore', 19);
+  fixture.detectChanges();
+  click('ro-difficulty-dialog [data-action="confirm"]');
+  expect(launch).not.toHaveBeenCalled();
+});
+
+it('同址樓層共用標記。鎖定入口仍能查看掉落及跳到前置地點', () => {
+  const { root, fixture, click } = setup();
+  TestBed.inject(ExpandedContentSetting).setEnabled(true);
+  fixture.detectChanges();
+  expect(root.querySelectorAll('[data-location]')).toHaveLength(14);
+  click('[data-location="goblin_camp"]');
+  click('[data-entry="hunt_goblin_throne"]');
+  expect(root.querySelector('[data-stage="goblin_throne"].sel')).toBeTruthy();
+  expect(root.querySelector('[data-action="depart"]:disabled')).toBeTruthy();
+  expect(root.querySelector('.stg-loot')).toBeTruthy();
+  click('.previous');
+  expect(root.querySelector('[data-entry="hunt_goblin_camp"][aria-pressed="true"]')).toBeTruthy();
+  click('[data-action="toggle-list"]');
+  click('[data-stage="deep_tide_rift"]');
+  click('[data-action="toggle-list"]');
+  expect(root.querySelector('[data-location="byalan"][aria-pressed="true"]')).toBeTruthy();
+  expect(root.querySelector('[data-entry="hunt_deep_tide_rift"][aria-pressed="true"]')).toBeTruthy();
+  TestBed.inject(ExpandedContentSetting).setEnabled(false);
+  fixture.detectChanges();
+  expect(root.querySelector('[data-location="prontera_field"][aria-pressed="true"]')).toBeTruthy();
+  expect(root.querySelector('[data-location="labyrinth"]')).toBeNull();
+});
+
+it('世界分頁保留選取入口。特殊玩法只要求開啟原服務，南門無塔樓入口', () => {
+  const { root, fixture, click } = setup();
+  const service = vi.fn();
+  const launch = vi.fn();
+  fixture.componentInstance.serviceRequested.subscribe(service);
+  fixture.componentInstance.launched.subscribe(launch);
+  click('[data-location="sunken_ship"]');
+  click('[data-entry="story_sunken_story"]');
+  click('[data-world="international"]');
+  expect(root.querySelectorAll('[data-location]')).toHaveLength(1);
+  expect(root.querySelector('[data-location="louyang"]')).toBeTruthy();
+  click('[data-action="service"]');
+  click('[data-world="midgard"]');
+  expect(root.querySelector('[data-entry="story_sunken_story"][aria-pressed="true"]')).toBeTruthy();
+  click('[data-location="plaza"]');
+  click('[data-entry="tower_endless"]');
+  click('[data-action="service"]');
+  click('[data-entry="arena_mvp_arena"]');
+  click('[data-action="service"]');
+  expect(service.mock.calls).toEqual([['festival'], ['tower'], ['special']]);
+  expect(launch).not.toHaveBeenCalled();
+  fixture.componentRef.setInput('towerAvailable', false);
+  fixture.detectChanges();
+  expect(root.querySelector('[data-entry="tower_endless"]')).toBeNull();
+  expect(root.querySelectorAll('.service')).toHaveLength(1);
+});
+
+it('鍵盤縮放會展開樓層，焦點預覽不會更換出發地點', () => {
+  const { root, fixture } = setup();
+  const pin = root.querySelector<HTMLElement>('[data-location="byalan"]')!;
+  pin.dispatchEvent(new FocusEvent('focus'));
+  pin.dispatchEvent(new KeyboardEvent('keydown', { key: '+', bubbles: true }));
+  fixture.detectChanges();
+  expect(root.querySelector('.branches button')).toBeTruthy();
+  expect(root.querySelector('.caption')?.textContent).toContain('16–20');
+  expect(fixture.componentInstance.selectedRow()?.stage.id).toBe('prontera');
+  pin.dispatchEvent(new KeyboardEvent('keydown', { key: '-', bubbles: true }));
+  fixture.detectChanges();
+  expect(root.querySelector('.branches')).toBeNull();
+});
+
+it('達標角色從每個一般狩獵入口都能進入既有難度確認並送出正確關卡', () => {
+  const stages = listStages(true);
+  const { fixture, root, click, depart } = setup({
+    job: 'knight', jobLevel: 50, levelRules: CURRENT_LEVEL_RULES,
+    stagesCleared: [...stages.map(stage => stage.id), 'sunken_story'],
+    mvpsDefeated: stages.map(stage => stage.mvp.id),
+  });
+  TestBed.inject(ExpandedContentSetting).setEnabled(true);
+  fixture.componentRef.setInput('gearScore', 9999);
+  fixture.detectChanges();
+  const launched = vi.fn();
+  fixture.componentInstance.launched.subscribe(launched);
+  const hunts = listWorldEntries(true).filter(entry => entry.mode === WorldEntryMode.Hunt);
+  expect(hunts).toHaveLength(14);
+  for (const entry of hunts) {
+    click('[data-location="' + entry.locationId + '"]');
+    if (root.querySelector('.floors')) click('[data-entry="' + entry.entryId + '"]');
+    expect(fixture.componentInstance.canStartNormal(), entry.entryId).toBe(true);
+    depart();
+    expect(launched).toHaveBeenLastCalledWith(expect.objectContaining({ stageId: entry.stageId, isStory: false }));
+  }
+  expect(launched).toHaveBeenCalledTimes(hunts.length);
 });

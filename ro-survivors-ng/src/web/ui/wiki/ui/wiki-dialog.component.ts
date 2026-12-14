@@ -433,7 +433,7 @@ const percentPetBonuses = new Set<PetBonus['stat']>([
                 <div class="wk-tip info">{{ 'wiki.guide.inNormalStagesAllOfTheirMonstersShowUpFromThe' | translate }}</div>
               </section>
               <div class="wk-stages">
-                @for (stage of wikiStages(); track stage.id; let index = $index) {
+                @for (stage of wikiStages(); track stage.id) {
                   <article class="wk-stage" [attr.data-stage]="stage.id" [class.soon]="!stage.map" [style.background-image]="bannerArt(stage.id)">
                     <div class="wk-stage-top">
                       <span class="wk-stage-level">Lv {{ stage.levels }}</span>
@@ -466,7 +466,7 @@ const percentPetBonuses = new Set<PetBonus['stat']>([
                         }
                       </div>
                       <div class="wk-stage-row wk-stage-requirements">
-                        @let previous = previousWikiStage(stage, index);
+                        @let previous = previousWikiStage(stage);
                         @if (previous) {
                           @if (stage.requirePrerequisiteClear) {
                             <span class="stg-req">{{ 'stage.selector.clearPrerequisite' | translate: { stage: (stageText(previous.id) | translate) } }}</span>
@@ -693,10 +693,11 @@ export class WikiDialogComponent {
   private readonly expandedContent = inject(ExpandedContentSetting);
   protected readonly wikiStages = computed(() => listStages(this.expandedContent.enabled()).filter(({ season }) => !season));
 
-  protected previousWikiStage(stage: StageDefinition, index: number): StageDefinition | undefined {
+  /** 依關卡指定的前置 ID 顯示解鎖條件，與圖鑑排列無關。 */
+  protected previousWikiStage(stage: StageDefinition): StageDefinition | undefined {
     return stage.prerequisiteStageId
       ? getStageById(stage.prerequisiteStageId, this.expandedContent.enabled())
-      : this.wikiStages()[index - 1];
+      : undefined;
   }
 
   /** 原作 start 章節（Cómo se juega）的步驟卡（icon + 標題 key + 說明 key）。 */

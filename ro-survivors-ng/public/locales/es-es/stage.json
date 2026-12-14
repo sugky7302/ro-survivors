@@ -74,7 +74,22 @@
     "name": "Fábrica de juguetes",
     "place": "Lutie"
   },
+  "world": {
+    "map": "Mapa",
+    "list": "Lista",
+    "midgard": "Midgard",
+    "international": "Internacional",
+    "zoomIn": "Acercar",
+    "zoomOut": "Alejar",
+    "locate": "Centrar",
+    "floors": "Pisos y entradas",
+    "preview": "Minimapa",
+    "previous": "Ver {stage}",
+    "plaza": "Plaza de la fuente",
+    "hint": "Arrastra o usa las flechas para moverte. Pulsa + o − para ajustar el zoom."
+  },
   "selector": {
+    "closed": "Cerrado",
     "expeditions": "Expediciones",
     "close": "Cerrar",
     "gearscore": "Gearscore",

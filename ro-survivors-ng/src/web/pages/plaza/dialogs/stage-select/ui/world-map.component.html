@@ -1,0 +1,52 @@
+<div class="viewport" #viewport tabindex="0" role="region" [attr.aria-label]="'stage.world.map' | translate"
+  [attr.aria-description]="'stage.world.hint' | translate" (keydown)="shortcut($event)" (scroll)="remember()"
+  (pointerdown)="begin($event)" (pointermove)="pan($event)" (pointerup)="end()" (pointercancel)="end()"
+  (lostpointercapture)="end()">
+  <div class="terrain" [style.width.%]="zoom() * 100" [style.min-width.px]="zoom() * 684">
+    <img class="atlas" [src]="art()" alt="" draggable="false" />
+    @for (place of places(); track place.selected.entry.locationId) {
+      @let target = place.selected;
+      @let entry = target.entry;
+      @let active = current().entry.locationId === entry.locationId;
+      @let name = (entry.locationId === 'plaza' ? 'stage.world.plaza' : stageText(entry.stageId)) | translate;
+      <div class="point" [style.left.%]="entry.position[0] * 100" [style.top.%]="entry.position[1] * 100">
+        <button type="button" class="pin" [attr.data-location]="entry.locationId"
+          [attr.aria-pressed]="active" [class.locked]="!target.status.canEnter" [title]="name"
+          (pointerenter)="peek(target)" (pointerleave)="peek(null)" (focus)="peek(target)" (blur)="peek(null)"
+          (click)="choose($event, target)">
+          <b>{{ name }}</b>
+          <span>
+            @if (!target.status.canEnter) {
+              <i role="img" [attr.aria-label]="stateKey(target.status) | translate"></i>
+            } @else if (target.status.cleared) { ✓ }
+            {{ target.levels }}
+            @if (place.floors.length > 1) { <small>×{{ place.floors.length }}</small> }
+          </span>
+        </button>
+        @if (zoom() > 1 && place.floors.length > 1) {
+          <div class="branches" [class.above]="entry.position[1] > 0.8">
+            @for (floor of place.floors; track floor.entry.entryId) {
+              <button type="button" [attr.aria-pressed]="current().entry === floor.entry"
+                (click)="choose($event, floor)" (pointerenter)="peek(floor)" (pointerleave)="peek(null)"
+                (focus)="peek(floor)" (blur)="peek(null)">{{ stageText(floor.entry.stageId) | translate }}</button>
+            }
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>
+<div class="map-tools">
+  @if (thumbnail(); as path) {
+    <img [src]="path" [alt]="'stage.world.preview' | translate" draggable="false" />
+  }
+  <div class="caption">
+    <strong>{{ stageText(preview().entry.stageId) | translate }}</strong>
+    <span>@if (preview().levels) { {{ preview().levels }} · } {{ stateKey(preview().status) | translate }}</span>
+  </div>
+  <button type="button" (click)="scale(-0.5)" [disabled]="zoom() === 1" [attr.aria-label]="'stage.world.zoomOut' | translate">−</button>
+  <output>{{ zoom() * 100 }}%</output>
+  <button type="button" (click)="scale(0.5)" [disabled]="zoom() === 3" [attr.aria-label]="'stage.world.zoomIn' | translate">+</button>
+  <button type="button" class="locate" (click)="locate()" [title]="'stage.world.locate' | translate"
+    [attr.aria-label]="'stage.world.locate' | translate">◎</button>
+</div>

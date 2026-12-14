@@ -74,7 +74,22 @@
     "name": "玩具工廠",
     "place": "薑餅城"
   },
+  "world": {
+    "map": "世界地圖",
+    "list": "清單",
+    "midgard": "米德加爾特",
+    "international": "國際",
+    "zoomIn": "放大",
+    "zoomOut": "縮小",
+    "locate": "定位",
+    "floors": "樓層與入口",
+    "preview": "小地圖",
+    "previous": "查看{stage}",
+    "plaza": "噴泉廣場",
+    "hint": "拖曳或用方向鍵移動，按 + 或 − 縮放。"
+  },
   "selector": {
+    "closed": "已關閉",
     "expeditions": "遠征",
     "close": "關閉",
     "gearscore": "裝備分數",

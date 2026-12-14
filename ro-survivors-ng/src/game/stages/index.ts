@@ -1,3 +1,8 @@
+export { WorldEntryMode, JobMilestone, EntryLock } from './world-map.constants';
+export {
+  canonicalWorldStageId, getWorldEntry, getWorldEntryForStage, listWorldEntries, type WorldEntry,
+} from './world-map.catalog';
+export { evaluateWorldEntry } from './world-map.rules';
 export type {
   SpecialStageDefinition,
   StageBossSpawn,

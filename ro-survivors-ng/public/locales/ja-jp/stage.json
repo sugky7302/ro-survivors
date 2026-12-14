@@ -74,7 +74,22 @@
     "name": "おもちゃ工場",
     "place": "ルティエ"
   },
+  "world": {
+    "map": "世界地図",
+    "list": "一覧",
+    "midgard": "ミッドガルド",
+    "international": "海外",
+    "zoomIn": "拡大",
+    "zoomOut": "縮小",
+    "locate": "現在の選択",
+    "floors": "階層と入口",
+    "preview": "ミニマップ",
+    "previous": "{stage}を見る",
+    "plaza": "噴水広場",
+    "hint": "ドラッグか矢印キーで移動し、+ と − で拡大・縮小します。"
+  },
   "selector": {
+    "closed": "終了",
     "expeditions": "遠征",
     "close": "閉じる",
     "gearscore": "ギアスコア",

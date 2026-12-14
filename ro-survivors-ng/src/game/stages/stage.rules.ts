@@ -4,15 +4,19 @@
  * 不直接存取 localStorage，僅提供儲存鍵值產生與純陣列正規化。
  */
 
-import { isJobId, isSecondJob, type JobId } from '../jobs';
+import type { JobId } from '../jobs';
+import { getWorldEntryForStage } from './world-map.catalog';
+import { evaluateWorldEntry } from './world-map.rules';
 import {
-  EXPANDED_STAGES, EXPANDED_STAGE_ENCOUNTERS, EXPANSION_GEAR_DROPS, EXPANSION_GEAR_SOURCES, MVP_SUBSTITUTES,
+  EXPANDED_STAGES, EXPANDED_STAGE_ENCOUNTERS, EXPANSION_GEAR_DROPS, EXPANSION_GEAR_SOURCES,
   PYRAMID_GEAR_SOURCES, SPECIAL_STAGES, STAGES, STAGES_SEEN_KEY_PREFIX, STAGE_ENCOUNTERS,
 } from './stages.catalog';
 import type { StageEncounterDetails } from './stage-encounters.schema';
 import type { SpecialStageDefinition, StageBossSpawn, StageDefinition, StageTier } from './stages.schema';
 import type { StageUnlockProgressInput, StageUnlockStatus } from './stage.types';
 import { STANDALONE_WEAPON_DROPS } from '../loot/monster-drops.catalog';
+
+export { hasDefeatedMvp } from './world-map.rules';
 
 const expandedStageIds = new Set(EXPANDED_STAGES.map(({ id }) => id));
 const stagesWithExpansion = [
@@ -100,74 +104,26 @@ export function getStageDisplayName(stageId: string = 'prontera'): string {
   return stageId;
 }
 
-/** 判定指定 MVP 是否已被擊敗（納入替代 MVP 規則 mI，對應 bundle Xm） */
-export function hasDefeatedMvp(mvpsDefeated: readonly string[], mvpId: string): boolean {
-  if (mvpsDefeated.includes(mvpId)) return true;
-  const substitutes = MVP_SUBSTITUTES[mvpId];
-  return substitutes ? substitutes.some((subId) => mvpsDefeated.includes(subId)) : false;
-}
-
-/**
- * 評估單一關卡的解鎖狀態（對應 bundle Ym）。
- * - 季節關卡（season=true）與第一關無前置 MVP 門檻。
- * - 前置關卡搜尋會自動跳過季節關卡。
- * - 同時判定裝備分數（gsMin）、職業等級（jobLvMin）、劇情前置（story）與劇情限定關閉狀態（storyOnly）。
- */
+/** 保留舊選關索引介面。索引只選取當前關卡，前置條件一律按 ID 查詢。 */
 export function evaluateStageUnlock(
   progress: StageUnlockProgressInput,
   stageIndex: number,
   expandedContent = false,
   legacyGearScore = false,
 ): StageUnlockStatus | null {
-  const stages = listStages(expandedContent);
-  const stage = stages[stageIndex];
-  if (!stage) return null;
-
-  const defeated = progress.mvpsDefeated ?? [];
-  const clearedStages = progress.stagesCleared ?? [];
-
-  let prevIdx = stageIndex - 1;
-  while (prevIdx >= 0 && stages[prevIdx]?.season) {
-    prevIdx--;
-  }
-  const previous = stage.prerequisiteStageId
-    ? getStageById(stage.prerequisiteStageId, expandedContent)
-    : stages[prevIdx];
-  const needMvpStage = stage.season ? null : previous ?? null;
-  const mvpOk = !needMvpStage || (hasDefeatedMvp(defeated, needMvpStage.mvp.id)
-    && (!stage.requirePrerequisiteClear || clearedStages.includes(needMvpStage.id)));
-  const minimum = legacyGearScore ? stage.legacyGsMin ?? stage.gsMin : stage.gsMin;
-  const gsOk = progress.gearScore >= minimum ||
-    (!legacyGearScore && progress.legacyStageGearAccess?.includes(stage.id)) ||
-    (stage.id !== 'louyang' && !stage.requiresPromotion && Array.isArray(progress.forgeStageEligibility)
-      && progress.forgeStageEligibility.includes(stage.id));
-  const job = progress.promotion ?? progress.job;
-  const promotionOk = !stage.requiresPromotion || (typeof job === 'string' && isJobId(job) && isSecondJob(job));
-  const jobOk = !stage.jobLvMin || progress.jobLevel >= stage.jobLvMin;
-  const storyOk = !stage.story || clearedStages.includes(stage.story);
-  const closed = !!stage.storyOnly && (!!progress.promotion || clearedStages.includes(stage.id));
-
-  return {
-    needMvpStage,
-    mvpOk,
-    gsOk,
-    jobOk,
-    unlocked: mvpOk && gsOk && jobOk && promotionOk,
-    ...(stage.requiresPromotion && { promotionOk }),
-    cleared: hasDefeatedMvp(defeated, stage.mvp.id),
-    storyOk,
-    closed,
-  };
+  const stage = listStages(expandedContent)[stageIndex];
+  return stage ? evaluateStageUnlockById(progress, stage.id, expandedContent, legacyGearScore) : null;
 }
 
-/** 依關卡 ID 評估解鎖狀態 */
+/** 以正式關卡 ID 查詢地圖入口。未知或停用的入口不提供入場資格。 */
 export function evaluateStageUnlockById(
   progress: StageUnlockProgressInput,
   stageId: string,
   expandedContent = false,
+  legacyGearScore = false,
 ): StageUnlockStatus | null {
-  const idx = getStageIndexById(stageId, expandedContent);
-  return idx >= 0 ? evaluateStageUnlock(progress, idx, expandedContent) : null;
+  const entry = getWorldEntryForStage(stageId, expandedContent);
+  return entry ? evaluateWorldEntry(progress, entry, legacyGearScore) : null;
 }
 
 /** 取得關卡建議最高等級（對應 bundle Ch，預設 10） */

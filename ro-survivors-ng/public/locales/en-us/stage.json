@@ -74,7 +74,22 @@
     "name": "Toy Factory",
     "place": "Lutie"
   },
+  "world": {
+    "map": "World map",
+    "list": "List",
+    "midgard": "Midgard",
+    "international": "International",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "locate": "Locate",
+    "floors": "Floors and entrances",
+    "preview": "Minimap",
+    "previous": "View {stage}",
+    "plaza": "Fountain Plaza",
+    "hint": "Drag or use arrow keys to pan. Press + or − to zoom."
+  },
   "selector": {
+    "closed": "Closed",
     "expeditions": "Expeditions",
     "close": "Close",
     "gearscore": "Gearscore",
