@@ -1,6 +1,6 @@
 /**
  * 以 Node 內建 WebSocket 與 Chrome DevTools Protocol 控制 headless Chrome（無外部套件相依）。
- * 支援：暫時設定檔啟動、封鎖並記錄 127.0.0.1 以外的所有請求、收集 console errors、
+ * 支援：暫時設定檔啟動、封鎖並記錄非本機請求、收集 console errors、
  * click / visible / check / wait / evaluate / screenshot / 檔案下載與鍵盤操作。
  */
 
@@ -167,13 +167,14 @@ class CdpConnection {
   }
 }
 
-/** 啟動隔離的 headless Chrome。預設沿用 SwiftShader，Metal 測試須另核對 WebGL 實際裝置。 */
+/** 啟動隔離的 headless Chrome。預設使用 SwiftShader，發布測試可指定本機 PWA 連接埠。 */
 export async function launchChrome(options = {}) {
   const {
     width = 1280,
     height = 800,
     mobile = false,
     metal = false,
+    releasePort,
     chromePath = findChromeBinary(),
     downloadDir: customDownloadDir,
     extraArgs = [],
@@ -209,6 +210,7 @@ export async function launchChrome(options = {}) {
     ...(metal ? ['--use-angle=metal'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']),
     '--ignore-gpu-blocklist',
     `--window-size=${width},${height}`,
+    ...(releasePort ? ['--host-resolver-rules=MAP release.localhost 127.0.0.1', '--no-proxy-server'] : []),
     ...extraArgs,
     'about:blank',
   ];
@@ -309,7 +311,7 @@ export async function launchChrome(options = {}) {
       height,
       mobile,
     });
-    await controller.init();
+    await controller.init(releasePort);
     return controller;
   } catch (err) {
     try {
@@ -342,7 +344,9 @@ export class CdpController {
     this.closed = false;
   }
 
-  async init() {
+  /** 啟用頁面與 Worker 的請求限制。僅發布測試額外開放指定的本機回環來源。 */
+  async init(releasePort) {
+    const preview = Number.isInteger(releasePort) ? `http://release.localhost:${releasePort}/` : null;
     // 允許下載至暫存目錄並回報下載事件。
     await this.conn.send('Browser.setDownloadBehavior', {
       behavior: 'allowAndName',
@@ -370,10 +374,10 @@ export class CdpController {
       }
     });
 
-    // 攔截所有頁面與 Worker 的網路請求，僅允許 127.0.0.1。
+    // 正式 PWA 不會在 127.0.0.1 註冊。額外來源只能是本機測試伺服器。
     this.conn.on('Fetch.requestPaused', (params, sessionId) => {
       const url = params.request?.url ?? '';
-      if (isAllowedRequestUrl(url)) {
+      if (isAllowedRequestUrl(url) || (preview && url.startsWith(preview))) {
         void this.conn.send('Fetch.continueRequest', { requestId: params.requestId }, sessionId).catch(() => {});
         return;
       }

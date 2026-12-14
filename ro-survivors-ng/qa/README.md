@@ -2,9 +2,20 @@
 
 本目錄包含 `ro-survivors-ng` 的單機瀏覽器端到端驗收工具，全部使用 Python 標準函式庫與 Node 內建 API（含 `WebSocket`），不需額外安裝套件，也不會納入 `src/` 建置產物。
 
+## 發布網站
+
+使用 `python3 qa/serve.py release 4173` 時，預覽只讀取發布目錄中的素材與個人造型。以下是獨立的瀏覽器驗收指令。
+
+```sh
+node qa/release-smoke.mjs release
+node qa/release-smoke.mjs release "$previous"
+```
+
+第二條指令需要另一份先前發布的網站目錄。設定 `previous` 為該目錄的路徑。工具以相同連接埠依序供應兩版，在隔離 Chrome 核對版本提示、Worker 接管與快取。測試會關閉伺服器，再開啟法律頁和首頁，驗證五個語系與已快取的圖集。只在這項測試把 `release.localhost` 對應到本機，其他 QA 保持原本的網路限制。
+
 ## 檔案說明
 
-- `serve.py`：僅綁定 `127.0.0.1` 的靜態 HTTP 伺服器，將 `/assets/*` 對應到 `../ro-survivors-frontend-2026-12-02/assets/`、將 `/splash/*` 對應到 `../ro-survivors-frontend-2026-12-02/splash/`，並把 SPA 路由（`town`、`battle`、`characters`、`talents`、`credits`、`legal`）回退至 `index.html`。可用 `--personal-cosmetics-dir` 指定本機造型目錄，伺服器只把 `/assets/personal-cosmetics/*` 對應到該目錄並驗證 `catalog.json`；遊戲自行讀取該索引，伺服器不再合併到 manifest.json。
+- `serve.py`：僅綁定 `127.0.0.1` 的靜態 HTTP 伺服器，一般建置將 `/assets/*` 對應到 `../ro-survivors-frontend-2026-12-02/assets/`、將 `/splash/*` 對應到 `../ro-survivors-frontend-2026-12-02/splash/`，並把 SPA 路由（`town`、`battle`、`training-ground`、`characters`、`talents`、`credits`、`legal`）回退至 `index.html`。可用 `--personal-cosmetics-dir` 指定本機造型目錄，伺服器只把 `/assets/personal-cosmetics/*` 對應到該目錄並驗證 `catalog.json`；遊戲自行讀取該索引，伺服器不再合併到 manifest.json。
 - `serve-original.py`：僅綁定 `127.0.0.1` 的原作靜態伺服器，提供整個 `../ro-survivors-frontend-2026-12-02/` 目錄供並排畫面比對使用。
 - `node qa/web-routes-smoke.mjs 4182` 在隔離 Chrome 核對標題版本、路由、語系、全域樣式與本機更新檢查。先在該埠啟動開發或正式預覽伺服器。
 - `node qa/web-shell-smoke.mjs` 讀取 `dist/ro-survivors-ng/browser/`，用本機檔案模擬 Service Worker 安裝。確認程式、樣式與延遲載入檔案都在預載清單。

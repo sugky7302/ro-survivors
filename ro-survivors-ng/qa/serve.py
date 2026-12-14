@@ -173,6 +173,7 @@ def default_build_dir() -> Path:
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    """解析預覽參數，保留未指定的素材目錄以便依建置類型選擇來源。"""
     parser = argparse.ArgumentParser(
         description="提供 ro-survivors-ng 建置產物與素材的本機 QA 靜態伺服器（僅綁定 127.0.0.1）。",
     )
@@ -191,8 +192,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--assets-dir",
-        default=str(default_assets_dir()),
-        help="素材目錄路徑（預設：../ro-survivors-frontend-2026-12-02/assets）",
+        type=Path,
+        help="指定素材目錄。release 預設只使用隨網站附帶的素材。",
     )
     parser.add_argument(
         "--personal-cosmetics-dir", type=Path,
@@ -202,13 +203,19 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """驗證預覽目錄後啟動回環伺服器。發布預覽必須能讀取隨附的造型索引。"""
     args = parse_args(argv)
     if not 0 <= args.port <= 65535:
         print("錯誤：埠號必須介於 0 與 65535 之間。", file=sys.stderr)
         return 2
 
     build_dir = Path(args.build_dir).resolve()
-    assets_dir = Path(args.assets_dir).resolve()
+    # 發布預覽不可回退至工作樹，避免缺少的造型或地圖在驗收時被本機素材補上。
+    packaged = build_dir.name == "release" and args.assets_dir is None
+    if packaged:
+        assets_dir = build_dir / "assets"
+    else:
+        assets_dir = args.assets_dir.resolve() if args.assets_dir else default_assets_dir()
 
     if not (build_dir / "index.html").is_file():
         print(
@@ -223,6 +230,8 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     personal_dir = args.personal_cosmetics_dir.resolve() if args.personal_cosmetics_dir else None
+    if packaged and personal_dir is None:
+        personal_dir = assets_dir / "personal-cosmetics"
     if personal_dir is not None:
         try:
             catalog = json.loads((personal_dir / "catalog.json").read_text(encoding="utf-8"))

@@ -7,6 +7,7 @@
     "start": "ng serve",
     "prebuild": "pnpm run check:data && node scripts/write-build-info.mjs",
     "build": "ng build",
+    "release": "node scripts/release.mjs",
     "watch": "ng build --watch --configuration development",
     "pretest": "pnpm run check:data && node scripts/write-build-info.mjs",
     "test": "ng test --watch=false",
@@ -14,7 +15,7 @@
     "check:data": "node scripts/generate-data-schemas.mjs --check && node scripts/check-data-baseline.mjs",
     "check:architecture": "node scripts/check-boundaries.mjs",
     "test:core": "tsc -p tsconfig.core.json && tsc -p tsconfig.core.spec.json && vitest run --config vitest.core.config.mjs",
-    "check": "pnpm run check:architecture && pnpm run test:core && node --test scripts/check-test-discovery.test.mjs scripts/check-static-data.test.mjs scripts/check-theme-contrast.test.mjs && pnpm run build && pnpm test"
+    "check": "pnpm run check:architecture && pnpm run test:core && node --test scripts/check-test-discovery.test.mjs scripts/check-static-data.test.mjs scripts/check-theme-contrast.test.mjs scripts/release.test.mjs && pnpm run build && pnpm test"
   },
   "private": true,
   "packageManager": "pnpm@12.23.0",

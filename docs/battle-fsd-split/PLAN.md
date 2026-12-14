@@ -1,6 +1,6 @@
 # RO Survivors 遊戲架構遷移（`battle-fsd-split`）
 
-**戰鬥頁已拆出模板、樣式與三個元件目錄。通用運算、單局契約、T23 遊戲資料與 [T26 共用戰鬥公式](T26.md)已搬移。[T25](T25.md) 已完成 M2 整合。[T30](T30.md) 已抽離城堡與沉船劇情。[T31](T31.md) 已將共用場景與資源管理移入 Renderer。[T32](T32.md) 已接入瀏覽器轉接器。[T33](T33.md) 已將戰鬥模擬和完整關卡註冊移入遊戲核心。[T34](T34.md) 已將演員、關卡演出與特效移入 Renderer。[T35](T35.md) 已將入場、重播、快照判斷及結算規則移入遊戲核心。[T36](T36.md) 已完成 M3 整合驗證。[T37](T37.md) 已串接單局、Renderer 與 Angular Signals。[T38](T38.md) 已抽出通用行為樹。[T39.1](T39-TIMELINE.md) 已接入動作時間軸。[T39.2](T39-KRAKEN.md) 已移除 Kraken 的專用招式腳本。[T39.3 第一批](T39-BACSOJIN.md) 已遷移六種湖面招式。[第二批](T39-PYRAMID.md) 已遷移金字塔五招。[第三批](T39-WORKSHOP.md) 已遷移 `WorkshopEncounter` 十招。[第四批](T39-FIELD.md) 已遷移 `FieldEncounter` 十招。[第五批](T39-INK.md) 已遷移蛇王六招與三個階段。[第六至八批與 T39.4](T39.md) 已完成其餘 46 種招式和整合驗證。[T44](T44.md) 已交付八條路由及 Web 啟動檔。[T50](T50.md) 已切換正式入口。[T51](T51.md) 已移除舊目錄與轉接規則。** 2026-12-14 更新。執行順序、負責人、檔案範圍與交付條件見 [TASK.md](TASK.md)。[第 10 至 12 節](#10-跨頁需求出現時的分層條件)保留舊計畫的決策與實作紀錄。
+**戰鬥頁已拆出模板、樣式與三個元件目錄。通用運算、單局契約、T23 遊戲資料與 [T26 共用戰鬥公式](T26.md)已搬移。[T25](T25.md) 已完成 M2 整合。[T30](T30.md) 已抽離城堡與沉船劇情。[T31](T31.md) 已將共用場景與資源管理移入 Renderer。[T32](T32.md) 已接入瀏覽器轉接器。[T33](T33.md) 已將戰鬥模擬和完整關卡註冊移入遊戲核心。[T34](T34.md) 已將演員、關卡演出與特效移入 Renderer。[T35](T35.md) 已將入場、重播、快照判斷及結算規則移入遊戲核心。[T36](T36.md) 已完成 M3 整合驗證。[T37](T37.md) 已串接單局、Renderer 與 Angular Signals。[T38](T38.md) 已抽出通用行為樹。[T39.1](T39-TIMELINE.md) 已接入動作時間軸。[T39.2](T39-KRAKEN.md) 已移除 Kraken 的專用招式腳本。[T39.3 第一批](T39-BACSOJIN.md) 已遷移六種湖面招式。[第二批](T39-PYRAMID.md) 已遷移金字塔五招。[第三批](T39-WORKSHOP.md) 已遷移 `WorkshopEncounter` 十招。[第四批](T39-FIELD.md) 已遷移 `FieldEncounter` 十招。[第五批](T39-INK.md) 已遷移蛇王六招與三個階段。[第六至八批與 T39.4](T39.md) 已完成其餘 46 種招式和整合驗證。[T44](T44.md) 已交付八條路由及 Web 啟動檔。[T50](T50.md) 已切換正式入口。[T51](T51.md) 已移除舊目錄與轉接規則。[T53](T53.md) 已複測效能。[T52](T52.md) 已完成本機發布驗收。** 2026-12-14 更新。執行順序、負責人、檔案範圍與交付條件見 [TASK.md](TASK.md)。[第 10 至 12 節](#10-跨頁需求出現時的分層條件)保留舊計畫的決策與實作紀錄。
 
 ## 架構決定
 
@@ -179,6 +179,7 @@ ro-survivors-ng/
 ├── public/                     # 靜態資源、語系、Service Worker
 ├── game-assets                 # 素材連結
 ├── game-splash                 # 啟動畫面連結
+├── release/                    # 本機發布產物，含授權造型，Git 忽略
 ├── scripts/                    # 建置、驗證與發布
 ├── qa/
 ├── docs/
@@ -418,12 +419,13 @@ export type WeaponType = (typeof WeaponType)[keyof typeof WeaponType];
 
 ## 7. 根目錄指令與單一發布流程
 
-- 保留 `pnpm install`、`pnpm start`、`pnpm run build`、`pnpm run check`。T11 已加入 `pnpm run test:core`。`pnpm run release` 尚待實作。
+- 保留 `pnpm install`、`pnpm start`、`pnpm run build`、`pnpm run check`。T11 已加入 `pnpm run test:core`。[T52](T52.md) 已加入 `pnpm run release`。
 - `test:core` 先在無 DOM 的 TypeScript 設定下分別檢查核心程式與測試，再以 Vitest 在 Node 執行 `engine` 與 `game` 測試。找不到核心測試時檢查失敗。Angular 執行其餘測試。
 - 本機與 CI 共用 `pnpm run check`。此指令涵蓋架構、兩套測試、資料、工具測試、回歸樣本與正式建置。[測試清單檢查](../../ro-survivors-ng/scripts/check-test-discovery.test.mjs)逐檔比對兩套工具的實際清單，防止漏跑、重複執行或使用錯誤環境。
 - [T50](T50.md) 已結束 [T44 雙入口驗證](T44.md)。開發與正式建置共用 Web 入口。`@web/app/build-info` 優先讀取產生檔，缺檔時使用開發備援。正式網站輸出到 `dist/ro-survivors-ng/browser/`。
 - `angular.json` 保留 `sourceRoot: "src"`，涵蓋四模組。`browser`、`index`、`styles` 分別指向 `src/web/main.ts`、`src/web/index.html`、`src/web/styles.css`。[逐檔對照](T51-FILES.tsv)涵蓋 T00 基準、後續新增檔及建置產生檔。
-- `release` 先檢查素材來源，沿用正式 Angular 建置。把產物與 `game-assets → assets/`、`game-splash → splash/` 的實際內容整合到乾淨的發布暫存目錄。只在完整驗證後產出單一靜態網站。避免輸出指向本機的符號連結、相依套件目錄或原始碼。缺少素材時明確失敗，不覆蓋上一次成功的發布目錄。
+- [發布指令](../../ro-survivors-ng/scripts/release.mjs)先檢查素材，再由 `pnpm run build` 產生正式建置。把網站、`game-assets → assets/` 和 `game-splash → splash/` 實體複製到 `.release-tmp/next/`，通過預載驗證後才替換 `release/`。缺檔或驗證失敗時保留上一版。
+- 發布必須包含本機授權的 `game-assets/personal-cosmetics/`。只允許兩個素材根目錄與這個造型入口指向外部來源。發布結果沒有符號連結、相依套件目錄或 TypeScript 原始碼。Git 忽略授權來源、發布目錄與暫存目錄。不得把這些檔案上傳 GitHub。
 - 本機用靜態伺服器驗證入口、深層路由回退、素材、語系、PWA 更新與快取。交付靜態目錄即可。此計畫不執行對外部署。
 
 

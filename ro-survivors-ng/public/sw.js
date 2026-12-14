@@ -6,6 +6,7 @@ const shellName = namespace + '-shell-' + version;
 const assetsName = namespace + '-assets-' + version;
 const shellEntry = new URL('index.html', scope).href;
 const assetRoot = new URL('assets/', scope).href;
+const splashRoot = new URL('splash/', scope).href;
 const showcaseRoot = new URL('showcase/', scope).href;
 const fontRoot = new URL('fonts/', scope).href;
 const fontStylesheet = new URL('fonts.css', fontRoot).href;
@@ -252,6 +253,8 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (!urlInScope(url)) return;
+  // 更新檢查以最新入口計算版本。若回傳舊殼，兩版可能共用快取名稱。
+  if (request.cache === 'no-store' && url.href === shellEntry) return;
   const range = request.headers.get('range');
   if (url.href.startsWith(showcaseRoot) && /\.(?:webp|webm)$/.test(url.pathname)) {
     event.respondWith(showcaseFetch(url, range));
@@ -261,7 +264,11 @@ self.addEventListener('fetch', (event) => {
   if (request.mode === 'navigate' && appRoute.test(url.pathname.slice(scope.pathname.length))) {
     event.respondWith(caches.open(shellName).then(async (cache) => await cache.match(shellEntry) ?? fetch(request)));
   } else if (url.href.startsWith(assetRoot)) {
-    event.respondWith(cacheFetch(assetsName, request, url.pathname.endsWith('/assets/manifest.json')));
+    const index = url.pathname.endsWith('/assets/manifest.json') ||
+      url.pathname.endsWith('/assets/personal-cosmetics/catalog.json');
+    event.respondWith(cacheFetch(assetsName, request, index));
+  } else if (url.href.startsWith(splashRoot)) {
+    event.respondWith(cacheFetch(assetsName, request, true));
   } else if (url.href === fontStylesheet || (url.href.startsWith(fontRoot) && url.pathname.endsWith('.woff2'))) {
     event.respondWith(cacheFetch(shellName, request));
   } else if (shellFiles.has(url.href) || /\.(?:js|css|ico|png|json)$/.test(url.pathname)) {
