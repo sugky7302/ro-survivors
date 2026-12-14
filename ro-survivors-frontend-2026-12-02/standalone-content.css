@@ -154,6 +154,26 @@ body:has(#shop:not(.hidden)) .sp-top {
   transform: translateY(5%) scale(1.48);
 }
 
+/* The laboratory banner already includes the swordsman in the group portrait. */
+#stg-detail .stg-banner:has([data-mvp="ygnizem"]) {
+  background-position: center, center 32%, center;
+}
+
+#stg-detail .stg-banner-mvp[data-mvp="ygnizem"] {
+  display: none;
+}
+
+/* Keep all six laboratory portraits visible, including on narrow stage panels. */
+#stg-detail .stg-bosses:has([data-mob="ygnizem"]) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(78px, 100%), 1fr));
+  justify-items: center;
+}
+
+#stg-detail .stg-bosses:has([data-mob="ygnizem"]) .stg-boss {
+  width: 100%;
+}
+
 @media (max-width: 720px), (max-height: 500px) {
   #minimap[data-map="gef_dun01"] .ro-title {
     padding-inline: 3px;
