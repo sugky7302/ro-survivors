@@ -1,0 +1,342 @@
+{
+  "browser": "Chrome/159.0.8154.58",
+  "mode": "training",
+  "viewport": [
+    1280,
+    800
+  ],
+  "runs": [
+    {
+      "dom": {
+        "documents": 1,
+        "nodes": 426,
+        "jsEventListeners": 72
+      },
+      "cycle": 1,
+      "warmup": true,
+      "frame": {
+        "hudBatches": 88,
+        "frames": 99,
+        "elapsed": 3049.8999999999996,
+        "draws": 3260,
+        "p50": 16.700000000000728,
+        "p95": 50.100000000000364,
+        "p99": 83.30000000000109
+      },
+      "after": {
+        "resources": {
+          "contextsLost": 1,
+          "audio": 0,
+          "Buffer": 0,
+          "Texture": 4,
+          "Program": 0,
+          "VertexArray": 0,
+          "Framebuffer": 3,
+          "Renderbuffer": 0
+        },
+        "battleCanvas": 0,
+        "townCanvas": 1
+      },
+      "heap": {
+        "usedSize": 20354564,
+        "totalSize": 21495808,
+        "embedderHeapUsedSize": 2202976,
+        "backingStorageSize": 6555672
+      }
+    },
+    {
+      "dom": {
+        "documents": 1,
+        "nodes": 426,
+        "jsEventListeners": 72
+      },
+      "cycle": 2,
+      "warmup": false,
+      "frame": {
+        "hudBatches": 96,
+        "frames": 106,
+        "elapsed": 3066.6000000000004,
+        "draws": 3444,
+        "p50": 16.700000000000728,
+        "p95": 50,
+        "p99": 83.29999999999927
+      },
+      "after": {
+        "resources": {
+          "contextsLost": 2,
+          "audio": 0,
+          "Buffer": 0,
+          "Texture": 8,
+          "Program": 0,
+          "VertexArray": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0
+        },
+        "battleCanvas": 0,
+        "townCanvas": 1
+      },
+      "heap": {
+        "usedSize": 21172716,
+        "totalSize": 23068672,
+        "embedderHeapUsedSize": 2361816,
+        "backingStorageSize": 6556928
+      }
+    },
+    {
+      "dom": {
+        "documents": 1,
+        "nodes": 426,
+        "jsEventListeners": 72
+      },
+      "cycle": 3,
+      "warmup": false,
+      "frame": {
+        "hudBatches": 98,
+        "frames": 100,
+        "elapsed": 3016.5,
+        "draws": 3283,
+        "p50": 16.700000000000728,
+        "p95": 50.10000000000218,
+        "p99": 66.60000000000218
+      },
+      "after": {
+        "resources": {
+          "contextsLost": 3,
+          "audio": 0,
+          "Buffer": 0,
+          "Texture": 12,
+          "Program": 0,
+          "VertexArray": 0,
+          "Framebuffer": 9,
+          "Renderbuffer": 0
+        },
+        "battleCanvas": 0,
+        "townCanvas": 1
+      },
+      "heap": {
+        "usedSize": 21546348,
+        "totalSize": 23068672,
+        "embedderHeapUsedSize": 2295880,
+        "backingStorageSize": 6556928
+      }
+    },
+    {
+      "dom": {
+        "documents": 1,
+        "nodes": 426,
+        "jsEventListeners": 72
+      },
+      "cycle": 4,
+      "warmup": false,
+      "frame": {
+        "hudBatches": 91,
+        "frames": 99,
+        "elapsed": 3016.5,
+        "draws": 3270,
+        "p50": 16.700000000000728,
+        "p95": 50.099999999998545,
+        "p99": 116.59999999999854
+      },
+      "after": {
+        "resources": {
+          "contextsLost": 4,
+          "audio": 0,
+          "Buffer": 0,
+          "Texture": 16,
+          "Program": 0,
+          "VertexArray": 0,
+          "Framebuffer": 12,
+          "Renderbuffer": 0
+        },
+        "battleCanvas": 0,
+        "townCanvas": 1
+      },
+      "heap": {
+        "usedSize": 21823440,
+        "totalSize": 23855104,
+        "embedderHeapUsedSize": 2323424,
+        "backingStorageSize": 6556928
+      }
+    },
+    {
+      "dom": {
+        "documents": 1,
+        "nodes": 426,
+        "jsEventListeners": 72
+      },
+      "cycle": 5,
+      "warmup": false,
+      "frame": null,
+      "after": {
+        "resources": {
+          "contextsLost": 5,
+          "audio": 0,
+          "Buffer": 0,
+          "Texture": 20,
+          "Program": 0,
+          "VertexArray": 0,
+          "Framebuffer": 15,
+          "Renderbuffer": 0
+        },
+        "battleCanvas": 0,
+        "townCanvas": 1
+      },
+      "heap": {
+        "usedSize": 22407836,
+        "totalSize": 24117248,
+        "embedderHeapUsedSize": 2347280,
+        "backingStorageSize": 6556928
+      }
+    },
+    {
+      "dom": {
+        "documents": 1,
+        "nodes": 426,
+        "jsEventListeners": 72
+      },
+      "cycle": 6,
+      "warmup": false,
+      "frame": null,
+      "after": {
+        "resources": {
+          "contextsLost": 6,
+          "audio": 0,
+          "Buffer": 0,
+          "Texture": 24,
+          "Program": 0,
+          "VertexArray": 0,
+          "Framebuffer": 18,
+          "Renderbuffer": 0
+        },
+        "battleCanvas": 0,
+        "townCanvas": 1
+      },
+      "heap": {
+        "usedSize": 22516852,
+        "totalSize": 23855104,
+        "embedderHeapUsedSize": 2374584,
+        "backingStorageSize": 6556928
+      }
+    },
+    {
+      "dom": {
+        "documents": 1,
+        "nodes": 426,
+        "jsEventListeners": 72
+      },
+      "cycle": 7,
+      "warmup": false,
+      "frame": null,
+      "after": {
+        "resources": {
+          "contextsLost": 7,
+          "audio": 0,
+          "Buffer": 0,
+          "Texture": 28,
+          "Program": 0,
+          "VertexArray": 0,
+          "Framebuffer": 21,
+          "Renderbuffer": 0
+        },
+        "battleCanvas": 0,
+        "townCanvas": 1
+      },
+      "heap": {
+        "usedSize": 22581696,
+        "totalSize": 24117248,
+        "embedderHeapUsedSize": 2398232,
+        "backingStorageSize": 6556928
+      }
+    },
+    {
+      "dom": {
+        "documents": 1,
+        "nodes": 426,
+        "jsEventListeners": 72
+      },
+      "cycle": 8,
+      "warmup": false,
+      "frame": null,
+      "after": {
+        "resources": {
+          "contextsLost": 8,
+          "audio": 0,
+          "Buffer": 0,
+          "Texture": 32,
+          "Program": 0,
+          "VertexArray": 0,
+          "Framebuffer": 24,
+          "Renderbuffer": 0
+        },
+        "battleCanvas": 0,
+        "townCanvas": 1
+      },
+      "heap": {
+        "usedSize": 22656280,
+        "totalSize": 24379392,
+        "embedderHeapUsedSize": 2426440,
+        "backingStorageSize": 6556928
+      }
+    },
+    {
+      "dom": {
+        "documents": 1,
+        "nodes": 426,
+        "jsEventListeners": 72
+      },
+      "cycle": 9,
+      "warmup": false,
+      "frame": null,
+      "after": {
+        "resources": {
+          "contextsLost": 9,
+          "audio": 0,
+          "Buffer": 0,
+          "Texture": 36,
+          "Program": 0,
+          "VertexArray": 0,
+          "Framebuffer": 27,
+          "Renderbuffer": 0
+        },
+        "battleCanvas": 0,
+        "townCanvas": 1
+      },
+      "heap": {
+        "usedSize": 23141316,
+        "totalSize": 24379392,
+        "embedderHeapUsedSize": 2446624,
+        "backingStorageSize": 6556928
+      }
+    },
+    {
+      "dom": {
+        "documents": 1,
+        "nodes": 426,
+        "jsEventListeners": 72
+      },
+      "cycle": 10,
+      "warmup": false,
+      "frame": null,
+      "after": {
+        "resources": {
+          "contextsLost": 10,
+          "audio": 0,
+          "Buffer": 0,
+          "Texture": 40,
+          "Program": 0,
+          "VertexArray": 0,
+          "Framebuffer": 30,
+          "Renderbuffer": 0
+        },
+        "battleCanvas": 0,
+        "townCanvas": 1
+      },
+      "heap": {
+        "usedSize": 23187536,
+        "totalSize": 24641536,
+        "embedderHeapUsedSize": 2470712,
+        "backingStorageSize": 6556928
+      }
+    }
+  ]
+}

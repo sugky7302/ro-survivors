@@ -1,8 +1,11 @@
+import { observeLifetime } from './density/lifetime.mjs';
 import { createBattleTestPlayer } from './battle-test-player.mjs';
 import assert from 'node:assert/strict';
 import { launchChrome } from './cdp.mjs';
 
 const url = 'http://127.0.0.1:' + Number(process.argv[2] ?? 4173);
+const training = process.argv[3] === 'training';
+const lifetime = process.argv[4] === 'lifetime';
 const cdp = await launchChrome({ width: 1280, height: 800 });
 
 /** 在戰鬥畫布存在時取樣瀏覽器幀間隔，WebGL 提交次數獨立統計。 */
@@ -77,6 +80,9 @@ function observeDraws() {
 
 try {
   await cdp.send('Page.addScriptToEvaluateOnNewDocument', { source: '(' + observeDraws + ')()' });
+  if (lifetime) {
+    await cdp.send('Page.addScriptToEvaluateOnNewDocument', { source: '(' + observeLifetime + ')()' });
+  }
   const id = await createBattleTestPlayer(cdp, url);
   const browser = await cdp.send('Browser.getVersion');
   const runs = [];
@@ -84,8 +90,14 @@ try {
   const key = 'ro-survivors.run.v1.' + id;
   for (let cycle = 1; cycle <= 10; cycle++) {
     if (cycle === 1) {
-      await cdp.goto(url + '/battle?stageId=prontera&characterId=' + encodeURIComponent(id));
+      const path = training ? '/training-ground?' : '/battle?stageId=prontera&';
+      await cdp.goto(url + path + 'characterId=' + encodeURIComponent(id));
       await cdp.evaluate(() => { window.profileDocument = true; });
+    } else if (training) {
+      await cdp.evaluate(characterId => {
+        history.pushState(null, '', '/training-ground?' + new URLSearchParams({ characterId }));
+        window.dispatchEvent(new PopStateEvent('popstate'));
+      }, id);
     } else {
       // 只回復臨時角色的第一份快照。從廣場續玩，讓前一局的資源保留問題可被觀測。
       await cdp.evaluate((key, value, characterId) => {
@@ -97,16 +109,21 @@ try {
       }, key, checkpoint, id);
     }
     await cdp.wait('[data-testid="hud-name"]', { timeoutMs: 30000 });
+    if (training) await cdp.wait('dps-meter .dps-row', { timeoutMs: 30000 });
     await cdp.wait(800);
     const frame = cycle <= 4 ? await cdp.evaluate(sample) : null;
     if (frame) assert.ok(frame.draws > 0, '取樣期間未偵測到 WebGL2 繪製');
-    await cdp.pressKey('Escape');
-    const exit = 'pause-summary .pause-btns button:nth-of-type(3)';
-    await cdp.wait(exit);
-    await cdp.click(exit);
+    if (training) {
+      await cdp.click('main[aria-labelledby="training-heading"] header a');
+    } else {
+      await cdp.pressKey('Escape');
+      const exit = 'pause-summary .pause-btns button:nth-of-type(3)';
+      await cdp.wait(exit);
+      await cdp.click(exit);
+    }
     await cdp.wait('app-town canvas.town-canvas', { timeoutMs: 25000 });
     await cdp.wait(500);
-    if (cycle === 1) {
+    if (!training && cycle === 1) {
       checkpoint = await cdp.evaluate(key => localStorage.getItem(key), key);
       assert.ok(checkpoint, '預熱後未建立快照');
     }
@@ -121,10 +138,14 @@ try {
     }));
     assert.equal(after.battleCanvas, 0);
     assert.equal(after.townCanvas, 1);
+    if (lifetime) {
+      after.lifetime = await cdp.evaluate(() => window.readLifetime());
+      assert.equal(after.lifetime.visits, cycle);
+    }
     runs.push({ dom, cycle, warmup: cycle === 1, frame, after, heap });
     console.error('已完成第 ' + cycle + ' 次進出');
   }
-  console.log(JSON.stringify({ browser: browser.product, viewport: [1280, 800], runs }, null, 2));
+  console.log(JSON.stringify({ browser: browser.product, mode: training ? 'training' : 'prontera', viewport: [1280, 800], runs }, null, 2));
 } finally {
   await cdp.close();
 }

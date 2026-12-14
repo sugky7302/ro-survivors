@@ -1,3 +1,4 @@
+import { spawnDensity } from './density/spawn.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { cpus } from 'node:os';
@@ -20,14 +21,7 @@ function measure(count) {
       const run = api.startExpedition({ ...config, character: { ...config.character, stats } }, ...args);
       const { simulator: sim } = run;
       const step = sim.step.bind(sim);
-      for (let i = 0; i < count; i++) {
-        const angle = i * Math.PI * (3 - Math.sqrt(5));
-        const radius = 110 + 230 * Math.sqrt((i + .5) / count);
-        sim.spawnTestMonster({
-          defId: i % 3 ? 'poring' : 'orc_archer', hp: 100000,
-          x: 1200 + radius * Math.cos(angle), y: 1200 + radius * Math.sin(angle),
-        });
-      }
+      spawnDensity(sim, count);
       sim.step = (ms, input) => {
         const start = performance.now();
         const state = step(ms, input);

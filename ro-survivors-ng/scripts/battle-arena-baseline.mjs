@@ -44,7 +44,7 @@ function canonicalJson(value) {
 }
 
 /** 固定開局角色和可走區域。較高血量讓樣本能推進至預定招式。 */
-function configFor(api, stageId, seed) {
+export function configFor(api, stageId, seed) {
   const character = api.createCharacter({
     name: 'Arena baseline', job: 'swordsman', slot: 0,
     look: api.DEFAULT_CHARACTER_LOOK, stats: api.initialStats(),

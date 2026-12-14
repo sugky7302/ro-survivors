@@ -1,0 +1,49 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+/** 比較相同密度與開關的三輪資料。先計算每輪比率，避免混用不同輪次的分母。 */
+function summarize(runs) {
+  assert.deepEqual(runs.map(r => r.trial), [0, 1, 2, 3]);
+  const rows = runs.slice(1).map(run => {
+    const { count, intervals, renders, submissions, steps, heap, draws, wallMs, trace, groups, poolStats } = run;
+    assert.equal(run.minEnemies, count);
+    assert.equal(run.projectiles, count / 3);
+    assert.equal(steps.n, 300);
+    assert.equal(intervals.n, renders.n - 1);
+    assert.equal(Math.round(run.gameMs), 5000);
+    const seconds = wallMs / 1000;
+    if (trace) {
+      assert.equal(Object.values(groups).reduce((sum, value) => sum + value, 0), draws);
+      return {
+        MiBPerSec: trace.sampledBytes / 2 ** 20 / seconds,
+        MiBPerGameSec: trace.sampledBytes / 2 ** 20 / 5,
+        minor: trace.minor, major: trace.major, gcMs: trace.gcMs, longestMs: trace.longestMs,
+        projectiles: groups.projectiles / renders.n, monsters: groups.monsters / renders.n,
+        numbers: groups.numbers / renders.n, other: groups.other / renders.n,
+        projectilePct: 100 * groups.projectiles / draws,
+      };
+    }
+    return {
+      p50: intervals.p50, p95: intervals.p95, p99: intervals.p99, step95: steps.p95,
+      render95: renders.p95, submit95: submissions.p95, calls: draws / renders.n,
+      hud: run.hudBatches, fps: renders.n / seconds, seconds,
+      requests: poolStats.requests, hitPct: poolStats.requests ? 100 * poolStats.hits / poolStats.requests : null,
+      peak: poolStats.peak, startMiB: heap[0] / 2 ** 20, endMiB: heap[1] / 2 ** 20, gcMiB: heap[2] / 2 ** 20,
+    };
+  });
+  const summary = {};
+  for (const key of Object.keys(rows[0])) {
+    const values = rows.map(row => row[key]);
+    // 缺值表示本輪沒有這種事件，不把它當作零毫秒或零命中率。
+    summary[key] = values.includes(null) ? null : Number(values.sort((a, b) => a - b)[1].toFixed(2));
+  }
+  return summary;
+}
+
+assert.ok(process.argv.length > 2, '請指定密度測試的 JSON 路徑');
+for (const path of process.argv.slice(2)) {
+  const { runs } = JSON.parse(readFileSync(path, 'utf8'));
+  for (const group of Map.groupBy(runs, run => run.variant + '-' + run.count).values()) {
+    console.log(group[0].variant, group[0].count, JSON.stringify(summarize(group)));
+  }
+}
