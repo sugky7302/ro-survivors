@@ -68,7 +68,7 @@ export const partyStageAllowed = stage => typeof stage === "string" && partyStag
 // The world boss (Maya in Ant Hell, standalone-world-boss.js) can be hunted as a
 // party. It is not an expedition stage: its trip always says world: 1 and runs at
 // the fixed standard difficulty and world boss speed; only level-up banking and the
-// card pick time are the leader's. Ant Nest Practice stays solo.
+// card pick time are the leader's.
 export const PARTY_WORLD_BOSS_STAGE = "ant_nest";
 const STANDARD_DIFF = Object.freeze({count:1,damage:1,hp:1,speed:1,events:1,pace:1});
 

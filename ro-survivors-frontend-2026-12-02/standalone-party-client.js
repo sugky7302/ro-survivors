@@ -3,6 +3,7 @@ import {PVP_RULES_VERSION,PVP_CAPABILITY,PVP_TRIP,currentPvpRoom} from "./standa
 import {PARTY_VERSION, PARTY_DEFAULT_TRIP, partyText, validRoomCode, validatePartyProfile} from "./standalone-party-protocol.js";
 
 const messages = {
+  world_boss_closed:"螞蟻地獄目前未開放，請到特殊副本查看下次討伐時間。",
   full:"房間已滿。", team_full:"這一隊已有兩人，請選擇另一隊。", started:"這個隊伍已經出發，請加入新的房間。", missing:"找不到房間，請確認房號。",
   name_taken:"隊伍中已有同名角色，請換一個角色加入。", capacity:"戰鬥服務目前已滿，請稍後再試。", rate:"操作過於頻繁，請稍後再試。",
   not_ready:"請等候至少兩人加入，並確認所有隊員都已準備。", leader_only:"這個操作需要由隊長執行。",

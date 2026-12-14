@@ -50,7 +50,7 @@ python3 serve_local.py --port 0 --party-server http://127.0.0.1:8787
 - `WORLD_BOSS_TIMES` 預設為 `always`，每天每個整點出現一隻。若要指定每天的開場時間，可設定台灣時間清單，例如 `12:30,21:00`。
 - `WORLD_BOSS_MINUTES` 控制全服討伐時限，預設 30 分鐘。整點開場後，提早擊敗或半點超時都要等下一個整點。若時限超過 60 分鐘，`always` 依時限接續開場，避免場次重疊。
 - `WORLD_BOSS_FILE`：狀態快照，每 10 秒與關閉時寫入；Compose 使用 `world-boss` volume。
-- `WORLD_BOSS=off`：關閉世界王，路由回 404，前端只提供練習。
+- 關閉世界王（`WORLD_BOSS=off`）時，路由回傳 404，螞蟻地獄暫停開放。組隊出發時服務會再檢查活動是否開放，已結束則回傳 `world_boss_closed`，隊伍留在大廳。
 
 下一場的全服血量依上一場結果調整（時限一半內擊敗 ×1.25；沒打完依剩餘比例下修，最多 ×0.8，沒人參加不下修；下限 50,000）。舊版存檔的血量在載入時乘 50 一次。本機試玩可用 `WORLD_BOSS_TIMES=always WORLD_BOSS_MINUTES=60 npm run party:server` 讓每場接續開放，再用 `python3 serve_local.py --port 0 --party-server http://127.0.0.1:8787` 開遊戲。
 
