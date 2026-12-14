@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { prepareHunt } from '../modes/expedition/hunt';
+import { prepareHunt, restoreHunt } from '../modes/expedition/hunt';
 import { getWorldEntryForStage } from '../stages/world-map.catalog';
 import { applyHuntLevel, HuntLevel } from '../difficulty';
 import { huntChance, huntGenericCards, huntPool, listHuntSources } from './hunt-drops';
@@ -415,6 +415,27 @@ describe('狩獵入口的指定掉落', () => {
     return rolls({ stageId, hunt, difficulty, stageTier: 3, standaloneBalanceRules: true, expandedContent: true,
       monster: monster(id, 'normal'), rng: () => 0, ...overrides }).pickups;
   }
+
+  it.each([
+    ['toy_factory', 'stormy_knight', 'mvp', 18725],
+    ['toy_factory', 'hatii', 'mini', 2311],
+    ['deep_tide_rift', 'tide_armored_merman', 'normal', 2108],
+  ] as const)('%s 的 %s 僅在新版狩獵掉落指定裝備', (stage, id, tier, itemId) => {
+    const entry = getWorldEntryForStage(stage, true)!;
+    const { selection } = prepareHunt(entry, difficulty)!;
+    expect(selection.version).toBe(2);
+    const old = restoreHunt({
+      selection: { ...selection, version: 1 }, seed: 1, rng: { mode: 'mulberry32', state: 1 },
+    }, stage, true, difficulty);
+    expect(old?.selection.version).toBe(1);
+    const target = monster(id, tier);
+    expect(defeat(stage, id, { monster: target }).map(p => p.itemId)).toContain(itemId);
+    expect(defeat(stage, id, { monster: target, hunt: old! }).map(p => p.itemId)).not.toContain(itemId);
+    expect(defeat(stage, id, { monster: target, isStory: true }).map(p => p.itemId)).not.toContain(itemId);
+    expect(huntPool('hunt_byalan', id, true).equipment.map(row => row.id)).not.toContain(itemId);
+    expect(listHuntSources(true).filter(row => row.id === itemId).map(row => row.stageId)).toEqual([stage]);
+    expect(listHuntSources(false).some(row => row.id === itemId)).toBe(false);
+  });
 
   // 依 T54 的上游來源逐一核對。裝備順序會影響同一種子擲骰的結果。
   it.each([

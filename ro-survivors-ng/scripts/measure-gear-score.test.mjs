@@ -49,7 +49,10 @@ test('正式擲骰可重跑，涵蓋 21 格效果與全部常駐、擴充及季�
       assert.equal(row.upgradedProduction, undefined);
     }
   }
-  assert.equal(result.stages.length, 16);
+  assert.equal(result.stages.length, 18);
+  const dungeon = result.stages.find(row => row.stage === 'geffen_dungeon');
+  assert.equal(dungeon.liveMin, 490);
+  assert.ok(dungeon.tiers.every(tier => tier < 4));
   assert.equal(result.stages[0].proposedMin, 0);
   const reef = result.stages.find((stage) => stage.stage === 'deep_tide_rift');
   assert.equal(reef.currentMin, 2000);

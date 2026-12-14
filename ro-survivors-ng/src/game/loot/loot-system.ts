@@ -409,6 +409,26 @@ export interface MonsterDropResult {
   readonly droppedMeat: boolean;
 }
 
+/** 共用實際擲骰與收益量測的裝備機率。首領用整組機率決定是否掉落，再按單件權重選一件。 */
+export function gearRollChances(
+  gearTable: readonly { readonly id: number; readonly rate: number }[],
+  { hunt, standaloneBalanceRules, bossLootRules }: Pick<MonsterDropInput, 'hunt' | 'standaloneBalanceRules' | 'bossLootRules'>,
+  isBoss: boolean, lootFactor: number, dropMult: number,
+) {
+  const rollRate = (hunt ? hunt.rewards.gear * lootFactor : dropMult) * (standaloneBalanceRules && !isBoss ? 2 : 1);
+  const rates = gearTable.map((entry) => {
+    if (hunt && !isBoss) return huntMobGearChance(entry.rate, hunt.rewards, lootFactor);
+    const def = getEquipmentById(entry.id);
+    const isWeaponOrMagic = Boolean(def?.base?.atk || def?.base?.matk);
+    return Math.min(1, gearDropRate(entry.rate, isBoss, isWeaponOrMagic) * rollRate);
+  });
+  // 每輪首領裝備最多有 90% 機率掉一件。舊續玩與舊重播沿用逐件擲骰。
+  const bossChance = isBoss && bossLootRules !== false
+    ? Math.min(BOSS_GEAR_CHANCE_MAX, 1 - rates.reduce((miss, rate) => miss * (1 - rate), 1))
+    : 0;
+  return { rates, bossChance };
+}
+
 /** 計算怪物死亡後的全部地面掉落物（對齊 `Co.killEnemy`） */
 export function rollMonsterDeathDrops(input: MonsterDropInput): MonsterDropResult {
   const { monster, difficulty, stageTier, rng } = input;
@@ -527,18 +547,7 @@ export function rollMonsterDeathDrops(input: MonsterDropInput): MonsterDropResul
       monster.defId, input.standaloneBalanceRules, input.expandedContent && input.expansionGearRules,
     );
     const minQuality = isMvp ? QUALITY_RARE : isBoss ? QUALITY_UNCOMMON : 0;
-    const rollRate = (hunt ? hunt.rewards.gear * lootFactor : dropMult) * (input.standaloneBalanceRules && !isBoss ? 2 : 1);
-    const rates = gearTable.map((entry) => {
-      if (hunt && !isBoss) return huntMobGearChance(entry.rate, hunt.rewards, lootFactor);
-      const def = getEquipmentById(entry.id);
-      const isWeaponOrMagic = Boolean(def?.base?.atk || def?.base?.matk);
-      return Math.min(1, gearDropRate(entry.rate, isBoss, isWeaponOrMagic) * rollRate);
-    });
-    // 首領保留難度加成，但整組裝備只擲一次並限制在 90%，不讓難度倍率飽和成必掉
-    // （使用者 2026-12-09：「首領不是必掉裝備」）。舊續玩與舊重播沿用原作逐件擲骰。
-    const bossChance = isBoss && input.bossLootRules !== false
-      ? Math.min(BOSS_GEAR_CHANCE_MAX, 1 - rates.reduce((miss, rate) => miss * (1 - rate), 1))
-      : 0;
+    const { rates, bossChance } = gearRollChances(gearTable, input, isBoss, lootFactor, dropMult);
     const dropGear = (entry: { readonly id: number }): void => {
       const quality = input.standaloneBalanceRules
         ? rollStandaloneGearQuality(minQuality, input.discovery, easyMode, t3Loot, t3Checks, rng)

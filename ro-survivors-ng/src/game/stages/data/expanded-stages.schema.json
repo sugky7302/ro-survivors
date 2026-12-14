@@ -562,6 +562,10 @@
               "additionalProperties": false
             }
           },
+          "huntDropVersion": {
+            "type": "number",
+            "const": 2
+          },
           "huntEncounter": {
             "readOnly": true,
             "type": "object",

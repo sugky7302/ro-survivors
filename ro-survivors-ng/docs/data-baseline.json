@@ -92,8 +92,8 @@
     "source": "src/game/stages/data/expanded-stages.data.json",
     "field": "stages",
     "mode": "numbers",
-    "count": 274,
-    "sha256": "8c11bca878a8f88d50667dcca90bfa67203734d69dcf6a4358b4bd68373ad366"
+    "count": 276,
+    "sha256": "5e7a8a12b09f5dee448b65c03762defaed72e3a7ed5f8a9c4562026f9b51f0bc"
   },
   {
     "id": "tower.catalog",

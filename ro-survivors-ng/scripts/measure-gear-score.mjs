@@ -27,6 +27,8 @@ const profiles = {
   goblin_camp: [10, [2, 2, 3], [2]],
   goblin_throne: [10, [2, 3], [2, 2, 3]],
   pyramid: [10, [2, 3, 3], [2, 3]],
+  glast_heim: [10, [2, 3], [2, 3]],
+  geffen_dungeon: [10, [2, 3, 3], [2, 3]],
   louyang: [10, [2, 2, 3], [2, 3, 3]],
   maze: [10, [2, 3, 3, 3, 3], [3, 3, 4]],
   orc_village: [10, [3], [3, 4]],
@@ -113,8 +115,10 @@ function loadRules() {
 function makePools(rules) {
   const { item, stage } = rules;
   const encounters = stage.getStageEncounters(true);
+  // 單件曲線只校準規格表的 21 格。密穴門檻也只能取入場前可得的 T1～T3 底材。
   const source = [new Set(), new Set(), new Set()];
   for (const map of stage.listStages(true)) {
+    if (map.tier > source.length) continue;
     const encounterIds = [...map.monsters, ...map.minis.map(({ id }) => id), map.mvp.id];
     for (const monsterId of encounterIds) {
       for (const itemId of encounters[monsterId]?.gear ?? []) source[map.tier - 1].add(itemId);

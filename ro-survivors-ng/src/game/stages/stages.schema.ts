@@ -95,6 +95,8 @@ export const stageDefinitionSchema = common.extend({
   waves: z.array(wave).readonly().optional(),
   /** 1.4 原作遭遇（獸人村、迷宮）；只有新局以 `nativeEncounterRules` 啟用。 */
   nativeWaves: z.array(wave).readonly().optional(),
+  /** 僅更新區域掉落時指定新局版本，避免舊局改變擲骰順序。 */
+  huntDropVersion: z.literal(2).optional(),
   /** 新版自由狩獵的區域遭遇。共用魔物的經驗等級只在此入口生效。 */
   huntEncounter: z.strictObject({
     levels: z.string().min(1), mobLevels: z.record(z.string(), z.number().int().positive()).readonly(),

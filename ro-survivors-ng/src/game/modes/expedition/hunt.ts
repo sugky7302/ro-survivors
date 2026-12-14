@@ -17,7 +17,7 @@ export function prepareHunt(entry: WorldEntry, config: DifficultyConfig) {
   const hasBoss = !!gate.mvp?.id || gate.minis.length > 0;
   const modifiers = huntModifiers(config);
   if (modifiers.some(key => !allowsHuntModifier(key, gate.tier, !!config.easy, hasBoss))) return null;
-  const selection = { version: gate.huntEncounter ? 2 as const : 1 as const, entryId, regionId, floorId, stageId, level: huntLevel(config), modifiers };
+  const selection = { version: gate.huntEncounter ? 2 as const : gate.huntDropVersion ?? 1 as const, entryId, regionId, floorId, stageId, level: huntLevel(config), modifiers };
   return { selection, rewards: huntRewards(config, gate.tier, hasBoss) };
 }
 
@@ -48,7 +48,7 @@ export function restoreHunt(
   if (!hunt) return null;
   const { version, entryId, regionId, floorId, stageId, level, modifiers } = record.selection;
   const expected = hunt.selection;
-  // 第 1 版是兩區更新前的狩獵。保留原波次、首領與卡片抽取順序。
+  // 第 1 版是區域更新前的狩獵。保留原波次、首領與卡片抽取順序。
   return (version === expected.version || version === 1) && entryId === expected.entryId && regionId === expected.regionId &&
     floorId === expected.floorId && stageId === stage && level === expected.level && Array.isArray(modifiers) &&
     modifiers.length === expected.modifiers.length && modifiers.every((key, index) => key === expected.modifiers[index])

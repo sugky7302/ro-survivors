@@ -2,6 +2,9 @@
   "$schema": "./monster-drops.schema.json",
   "$source": "ro-survivors-frontend-2026-12-02/build/soul_linker-JI7_ZzFw.js（Build 7e733d390） 的 mod.c7（qi）、mod.f$（dg）與 mod.dj（xs）。拳套與拳刃取自 1.4.0 standalone-weapon-drops.js。",
   "huntDrops": [
+    { "kind": "gear", "id": 2108, "rate": 50, "monster": "tide_armored_merman", "entries": ["hunt_deep_tide_rift"], "since": 2 },
+    { "kind": "gear", "id": 18725, "rate": 150, "monster": "stormy_knight", "entries": ["hunt_toy_factory"], "since": 2 },
+    { "kind": "gear", "id": 2311, "rate": 100, "monster": "hatii", "entries": ["hunt_toy_factory"], "since": 2 },
     { "kind": "gear", "id": 2333, "rate": 10, "monster": "geffen_whisper", "entries": ["hunt_geffen_dungeon"] },
     { "kind": "card", "id": 4115, "chance": 0.001, "boost": true, "monster": "geffen_hunter_fly", "entries": ["hunt_geffen_dungeon"] },
     { "kind": "gear", "id": 1351, "rate": 40, "monster": "geffen_hunter_fly", "entries": ["hunt_geffen_dungeon"] },

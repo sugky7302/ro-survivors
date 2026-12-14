@@ -48,7 +48,7 @@ export default z.strictObject({
         const stage = entry?.gate;
         if (entry?.mode !== WorldEntryMode.Hunt || !stage ||
             ![...stage.monsters, ...stage.minis.map(m => m.id), stage.mvp.id].includes(row.monster)) return true;
-        if (row.since === 2 && !stage.huntEncounter) return true;
+        if (row.since === 2 && !stage.huntEncounter && !stage.huntDropVersion) return true;
         if (row.kind !== 'card') return false;
         const slot = entryId + '/' + row.monster;
         if (cards.has(slot)) return true;

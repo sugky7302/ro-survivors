@@ -182,10 +182,14 @@ it('原生金字塔保留解鎖門檻，後續四關使用擴充標籤', async (
   expect(root.querySelector('.stg-bosses')?.textContent).toContain('冰暴騎士');
   const toyLootImgs = [...root.querySelectorAll<HTMLImageElement>('.stg-loots img')];
   expect(toyLootImgs.map((img) => img.getAttribute('src'))).toEqual([
+    'assets/items/2311.png',
     'assets/../expansion/cards/4324.png',
+    'assets/items/18725.png',
     'assets/../expansion/cards/4318.png',
   ]);
-  expect(toyLootImgs.map((img) => img.getAttribute('alt'))).toEqual(['卡崙卡片', '冰暴騎士卡片']);
+  expect(toyLootImgs.map(img => img.closest('ro-gear-icon')?.getAttribute('aria-label') ?? img.alt)).toEqual([
+    '毛皮大衣', '卡崙卡片', '兔耳針織帽', '冰暴騎士卡片',
+  ]);
   expect(root.querySelector('.stg-loots')?.textContent).not.toContain('尚未發現');
   expect(root.querySelectorAll('.stg-mob')).toHaveLength(7);
   expect(depart.disabled).toBe(true);

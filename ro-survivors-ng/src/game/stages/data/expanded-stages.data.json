@@ -603,6 +603,7 @@
     },
     {
       "id": "toy_factory",
+      "huntDropVersion": 2,
       "levels": "71–80",
       "tier": 3,
       "gsMin": 905,
@@ -693,6 +694,7 @@
     },
     {
       "id": "deep_tide_rift",
+      "huntDropVersion": 2,
       "levels": "81–90",
       "tier": 3,
       "gsMin": 935,
