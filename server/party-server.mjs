@@ -396,7 +396,7 @@ export function createPartyServer({worldBoss=null,worldBossIdentity=anonymousWor
         if(room.final)send(member,{t:"run",from:room.final.from,d:room.final.d});
         return;
       }
-      if(room.mode==="pvp"&&["pvpState","pvpKills","pvpAck","duelBuild","duelFrame","duelCast","duelHit","duelHeal"].includes(packet.t)){room.pvp?.handle(member,packet);return;}
+      if(room.mode==="pvp"&&["pvpState","pvpKills","pvpAck","pvpChestAck","duelBuild","duelFrame","duelCast","duelHit","duelHeal"].includes(packet.t)){room.pvp?.handle(member,packet);return;}
       if(packet.t==="loot"){
         if(room.version!==PARTY_VERSION || room.phase!=="running" || !member.running)return reject("not_running");
         if(member.mid!==hostFor(room,member))return reject("host_only");
