@@ -20,17 +20,14 @@ export const MAYA_PET = Object.freeze({
     return game.localStageLoot && game.stageId === ANT_NEST_STAGE && !game.coop
       && !queen.wbInit && game.difficulty?.world !== 1 && queen.def.boss === "mvp";
   },
-  worldHint(text) {
-    return text(
-      "La victoria global otorga el huevo de Maya al final de la partida. Si ya tienes a Maya, recibirás una pieza de equipo de nivel 4.",
-      "World hunt: when the shared HP reaches zero, Maya falls and you earn her pet egg at settlement. If you already own Maya, you get one piece of tier 4 gear.",
-      "世界王參與獎：全服血量歸零時，蟻后會自動倒下，結算時獲得蟻后寵物蛋。已持有蟻后者改得一件第 4 階裝備。",
-      "A vitória global concede o ovo de Maya ao final da partida. Se já tiver Maya, receberá um equipamento de nível 4.",
-      "ワールドボス参加報酬：全体HPがゼロになるとマヤーが倒れ、リザルトでペットの卵を獲得。すでに所持している場合は代わりにティア4の装備を1個獲得。"
-    );
-  },
   hint(text) {
-    return text("Nido de hormigas", "Ant Hell", "螞蟻地獄", "Formigueiro Infernal", "蟻地獄") + " · " + MAYA_PET.worldHint(text);
+    return text(
+      "Nido de hormigas · Premio de participación",
+      "Ant Hell · World boss participation reward",
+      "螞蟻地獄 · 世界王參與獎",
+      "Formigueiro Infernal · Prêmio de participação",
+      "蟻地獄 · ワールドボス参加報酬"
+    );
   },
   lines(text) {
     return {

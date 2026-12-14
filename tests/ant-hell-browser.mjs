@@ -213,7 +213,7 @@ try {
     await page.locator('#charpanel [data-tab="pets"]').click();
     await page.locator('#cp-pets [data-pet="maya"]').click();
     const detail = page.locator("#cp-pet-detail");
-    assert.match(await detail.innerText(), /螞蟻地獄.*世界王參與獎/s);
+    assert.equal(await detail.locator(".eq-info > span.muted").innerText(), "螞蟻地獄 · 世界王參與獎");
     assert.match(await detail.innerText(), /忠誠時.*\+3 護甲.*最大 HP \+8%.*\+8 HP\/秒/s);
     await detail.locator("[data-pet-use]").click();
     await page.waitForFunction(() => document.querySelector("#cp-pet-detail .pet-portrait img")?.naturalWidth > 1);
