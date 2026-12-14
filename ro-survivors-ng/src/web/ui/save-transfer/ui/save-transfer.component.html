@@ -2,11 +2,20 @@
   <button roButton size="small" type="button" (click)="requestExport()">
     {{ 'equipment.forge.compatibleExport' | translate }}
   </button>
-  <button roButton size="small" type="button" data-export-full (click)="requestExport(true)">
+  <button roButton size="small" type="button" data-export-full (click)="requestExport('full')">
     {{ 'equipment.forge.fullBackup' | translate }}
   </button>
   <button roButton size="small" type="button" [disabled]="busy()" (click)="fileInput.click()">
     {{ 'character.save.import' | translate }}
+  </button>
+  <button roButton size="small" type="button" data-copy-code [disabled]="busy()" (click)="requestExport('full'); showCode.set(!!save())">
+    {{ 'character.save.copyCode' | translate }}
+  </button>
+  <button roButton size="small" type="button" data-paste-code [disabled]="busy()" (click)="paste()">
+    {{ 'character.save.pasteCode' | translate }}
+  </button>
+  <button roButton size="small" type="button" data-history [disabled]="busy()" (click)="loadHistory()">
+    {{ 'character.save.history' | translate }}
   </button>
   <input
     #fileInput
@@ -18,73 +27,82 @@
 </div>
 <dialog #preview [attr.aria-label]="title() | translate" (cancel)="close($event)">
   <ro-window [windowTitle]="title() | translate">
-    @if (save(); as archive) {
-      <p>{{ 'character.save.backupDate' | translate }} · {{ date(archive) }}</p>
+    @if (intent() === 'paste') {
+      <label for="save-code-input">{{ 'character.save.pasteHint' | translate }}</label>
+      <textarea #input id="save-code-input" rows="6" [readOnly]="busy()" [maxLength]="codeLimit + 1"
+        autocapitalize="off" spellcheck="false" (input)="message.set('')"></textarea>
+      <button roButton type="button" data-preview-code [disabled]="busy()" (click)="previewCode(input.value)">
+        {{ 'character.save.preview' | translate }}
+      </button>
+      @if (message()) { <p role="alert">{{ message() | translate: { parts: missing() } }}</p> }
+    } @else if (intent() === 'history') {
+      <p>{{ 'character.save.historyHint' | translate }}</p>
+      <button roButton type="button" data-manual [disabled]="busy()" (click)="loadHistory('manual')">
+        {{ 'character.save.manual' | translate }}
+      </button>
+      @if (message()) { <p role="status">{{ message() | translate }}</p> }
+      @for (row of rows(); track row.record) {
+        <section class="history-row">
+          <div>
+            <b>{{ date(row.archive) }} · {{ ('character.save.reason.' + row.record.reason) | translate }}</b>
+            <span>{{ 'character.save.characters' | translate }} {{ row.count }} @if (row.first) { · {{ row.first }} }</span>
+          </div>
+          <button roButton type="button" size="small" data-restore [disabled]="busy()" (click)="previewRecord(row.archive)">
+            {{ 'character.save.preview' | translate }}
+          </button>
+        </section>
+      } @empty {
+        @if (!busy() && !message()) { <p>{{ 'character.save.noHistory' | translate }}</p> }
+      }
+    } @else if (showCode() && save()) {
+      <b>{{ (save()!.version === 2 ? 'equipment.forge.fullBackup' : 'equipment.forge.compatibleExport') | translate }} · {{ 'character.save.version' | translate: { n: save()!.version } }}</b>
+      <app-save-code [save]="save()!" />
+    } @else if (save(); as archive) {
+      <p>{{ 'character.save.backupDate' | translate }} · {{ date(archive) }} · {{ 'character.save.version' | translate: { n: archive.version } }}</p>
       <p>
         {{ 'character.save.characters' | translate }} {{ characters().length }} ·
         {{ 'character.save.suspendedRuns' | translate }} {{ summary().runs }}
       </p>
-      @if (intent() !== 'import') {
-        <p>
-          {{ 'character.save.gearPieces' | translate }} {{ summary().gear }} · {{ 'character.save.cards' | translate }}
-          {{ summary().cards }} · {{ 'character.save.pets' | translate }} {{ summary().pets }} ·
-          {{ 'character.save.cosmetics' | translate }} {{ summary().cosmetics }}
-        </p>
-        @if (differences().length) {
-          <details open>
-            <summary>{{ 'equipment.forge.exportDifferences' | translate }}</summary>
-            <ul>
-              @for (entry of differences(); track entry.uid) {
-                <li>{{ ('equipment.' + entry.itemId + '.name') | translate }} ·
-                  @if (entry.omittedSkillLevel) {
-                    {{ 'equipment.affix.skillLevelV1Omitted' | translate }}
-                  } @else {
-                    {{ 'equipment.forge.exportDifference' | translate:
-                      { before: entry.fromQuality, after: entry.toQuality, old: entry.fromRefine, next: entry.toRefine,
-                        cards: entry.cards, jewels: entry.jewels, affixes: entry.affixes } }}
-                  }
-                </li>
-              }
-            </ul>
-          </details>
-        }
-        @for (character of characters(); track character.id; let first = $first) {
-          <details [open]="first">
-            <summary>
-              {{ character.name }} · {{ job(character) }} · Base Lv
-              {{ character.level ?? 1 }} · Job Lv {{ character.jobLevel ?? 1 }}
-            </summary>
-            <ul>
-              @for (item of equipment(character); track $index) {
-                <li>{{ item }}</li>
-              } @empty {
-                <li>{{ 'character.save.noEquipment' | translate }}</li>
-              }
-            </ul>
-          </details>
-        }
-      } @else {
-        @for (character of characters(); track character.id; let first = $first) {
-          <details [open]="first">
-            <summary>
-              {{ character.name }} · {{ job(character) }} · Lv
-              {{ character.level ?? 1 }} · Job Lv {{ character.jobLevel ?? 1 }}
-            </summary>
-            <ul>
-              @for (item of equipment(character); track $index) {
-                <li>{{ item }}</li>
-              } @empty {
-                <li>{{ 'character.save.noEquipment' | translate }}</li>
-              }
-            </ul>
-          </details>
-        }
-        <p>
-          {{
-            'character.save.replaceWarning'
-              | translate
-          }}
-        </p>
+      <p>
+        {{ 'character.save.gearPieces' | translate }} {{ summary().gear }} · {{ 'character.save.cards' | translate }}
+        {{ summary().cards }} · {{ 'character.save.pets' | translate }} {{ summary().pets }} ·
+        {{ 'character.save.cosmetics' | translate }} {{ summary().cosmetics }}
+      </p>
+      @if (differences().length) {
+        <details open>
+          <summary>{{ 'equipment.forge.exportDifferences' | translate }}</summary>
+          <ul>
+            @for (entry of differences(); track entry.uid) {
+              <li>{{ ('equipment.' + entry.itemId + '.name') | translate }} ·
+                @if (entry.omittedSkillLevel) {
+                  {{ 'equipment.affix.skillLevelV1Omitted' | translate }}
+                } @else {
+                  {{ 'equipment.forge.exportDifference' | translate:
+                    { before: entry.fromQuality, after: entry.toQuality, old: entry.fromRefine, next: entry.toRefine,
+                      cards: entry.cards, jewels: entry.jewels, affixes: entry.affixes } }}
+                }
+              </li>
+            }
+          </ul>
+        </details>
+      }
+      @for (character of characters(); track character.id; let first = $first) {
+        <details [open]="first">
+          <summary>
+            {{ character.name }} · {{ job(character) }} · {{ exporting() ? 'Base Lv' : 'Lv' }}
+            {{ character.level ?? 1 }} · Job Lv {{ character.jobLevel ?? 1 }}
+          </summary>
+          <ul>
+            @for (item of equipment(character); track $index) {
+              <li>{{ item }}</li>
+            } @empty {
+              <li>{{ 'character.save.noEquipment' | translate }}</li>
+            }
+          </ul>
+        </details>
+      }
+      @if (!exporting()) {
+        <p>{{ 'character.save.replaceWarning' | translate }}</p>
       }
     } @else {
       <p role="status">{{ message() | translate }}</p>
@@ -93,12 +111,19 @@
       }
     }
     <div roWindowFooter class="btn-row pad">
-      <button roButton type="button" (click)="close()">
+      <button roButton type="button" [disabled]="busy()" (click)="close()">
         {{ (save() ? 'character.save.cancel' : 'global.close') | translate }}
       </button>
       @if (save()) {
-        <button roButton variant="primary" type="button" (click)="confirm()">
-          {{ (intent() !== 'import' ? 'character.save.downloadJson' : 'character.save.backupAndImport') | translate }}
+        @if (exporting()) {
+          <button roButton type="button" data-code-toggle (click)="showCode.set(!showCode())">
+            {{ (showCode() ? 'character.save.preview' : 'character.save.code') | translate }}
+          </button>
+        } @else if (intent() === 'restore') {
+          <button roButton type="button" (click)="loadHistory()">{{ 'character.save.history' | translate }}</button>
+        }
+        <button roButton [variant]="showCode() ? 'default' : 'primary'" type="button" data-confirm (click)="confirm()">
+          {{ (exporting() ? 'character.save.downloadJson' : intent() === 'restore' ? 'character.save.restore' : 'character.save.backupAndImport') | translate }}
         </button>
       }
     </div>

@@ -1,3 +1,4 @@
+import { SaveHistory } from '@web/adapters/save-transfer';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
@@ -43,6 +44,7 @@ it('B2/B4 由選角匯入與再匯出 v1，刷新欄位與摘要，重開後保�
     [account, '{"kafra":40}'], [portrait, '{"portrait":"drops"}'], [settings, '{"lang":"zh-TW","music":0.25}'],
   ]);
   TestBed.configureTestingModule({ providers: [provideRouter([]),
+    { provide: SaveHistory, useValue: { recent: vi.fn().mockResolvedValue([]) } },
     { provide: LOCAL_STORAGE_PORT, useValue: { keys: () => [...values.keys()], read: (key: string) => values.get(key) ?? null,
       write: (key: string, value: string) => values.set(key, value), remove: (key: string) => values.delete(key) } },
     { provide: AssetManifestService, useValue: { manifest: signal(manifest), loading: signal(false), load: async () => manifest, base: () => 'assets/' } },
@@ -95,8 +97,8 @@ it('B2/B4 由選角匯入與再匯出 v1，刷新欄位與摘要，重開後保�
     expect(values.get(account)).toBe('{"kafra":40}');
     await preview();
     root.querySelector<HTMLButtonElement>('app-save-transfer dialog[open] button.primary')!.click();
+    await vi.waitFor(() => expect(imported).toHaveBeenCalledOnce());
     fixture.detectChanges();
-    expect(imported).toHaveBeenCalledOnce();
     expect(downloads[0]).toMatch(/^ro-survivors-backup-/);
     expect(findSlot(4).classList.contains('empty')).toBe(true);
     expect(findSlot(1).classList.contains('selected')).toBe(true);

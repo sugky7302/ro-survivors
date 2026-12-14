@@ -1,0 +1,34 @@
+@if (parts().length) {
+  <p>{{ 'character.save.privateCode' | translate }}</p>
+  <div class="settings">
+    <label>{{ 'character.save.encoding' | translate }}
+      <select #encoding [disabled]="copying()" (change)="configure(encoding.value === formats.Dense, size.value)">
+        <option [value]="formats.Base64">Base64URL</option>
+        <option [value]="formats.Dense">{{ 'character.save.dense' | translate }}</option>
+      </select>
+    </label>
+    <label>{{ 'character.save.limit' | translate }}
+      <select #size [disabled]="copying()" (change)="configure(encoding.value === formats.Dense, size.value)">
+        <option value="0">{{ 'character.save.whole' | translate }}</option>
+        @for (value of [2000, 4500, 10000]; track value) {
+          <option [value]="value">{{ value }}</option>
+        }
+      </select>
+    </label>
+  </div>
+  <textarea #area readonly rows="5" spellcheck="false" [attr.aria-label]="'character.save.code' | translate"
+    [value]="parts()[index()]" (focus)="area.select()"></textarea>
+  <div class="settings">
+    @if (parts().length > 1) {
+      <button roButton type="button" [disabled]="copying() || index() === 0" (click)="select(index() - 1)"
+        [attr.aria-label]="'character.save.prevPart' | translate">‹</button>
+      <output>{{ index() + 1 }} / {{ parts().length }}</output>
+      <button roButton type="button" [disabled]="copying() || index() === parts().length - 1" (click)="select(index() + 1)"
+        [attr.aria-label]="'character.save.nextPart' | translate">›</button>
+    }
+    <button roButton type="button" variant="primary" [disabled]="copying()" (click)="copy(area)">
+      {{ (parts().length > 1 ? 'character.save.copyPart' : 'character.save.copyCode') | translate }}
+    </button>
+  </div>
+}
+@if (status()) { <p role="status">{{ status() | translate }}</p> }

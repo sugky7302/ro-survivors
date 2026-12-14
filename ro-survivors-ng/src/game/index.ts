@@ -42,3 +42,6 @@ export {
 export {
   type StandaloneSave, type GameSave, createStandaloneSave, parseStandaloneSave,
 } from './saves/save-standalone';
+export {
+  assembleSaveCode, encodeSaveCodes, MAX_CODE_LENGTH, MAX_COMPRESSED_BYTES, MissingSaveParts, SaveCodeFormat,
+} from './saves/save-code';

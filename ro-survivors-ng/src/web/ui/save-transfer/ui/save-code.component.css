@@ -1,0 +1,13 @@
+.settings { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+label { display: grid; gap: 4px; flex: 1; }
+select, textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 7px;
+  color: var(--ro-text);
+  background: var(--ro-surface);
+  border: 1px solid var(--ro-line);
+  border-radius: var(--radius-btn-sm);
+}
+textarea { resize: vertical; margin-block: 10px; word-break: break-all; }
+.settings button:last-child { margin-inline-start: auto; }

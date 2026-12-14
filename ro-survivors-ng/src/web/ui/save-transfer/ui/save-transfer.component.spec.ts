@@ -1,3 +1,4 @@
+import { SaveHistory } from '@web/adapters/save-transfer';
 import { TestBed } from '@angular/core/testing';
 import { MAX_SAVE_BYTES, SAVE_CHARACTERS_KEY } from '@game';
 import { TranslateService } from '@web/adapters/locale';
@@ -14,6 +15,7 @@ const hero = { id: 'hero', name: 'Old Hero', job: 'swordsman', slot: 2, record: 
   look: { gender: 'm', hair: 1, hairColor: 0, cloth: 0 } };
 const incoming = { ...hero, id: 'new', name: 'New Hero', slot: 5 };
 
+/** 建立包含共用倉庫的相容存檔，供匯入測試使用。 */
 function archive(characters: readonly (typeof hero)[]) {
   return JSON.stringify({ format: 'ro-survivors-save', version: 1, exportedAt: '2026-12-01T00:00:00Z',
     data: { [SAVE_CHARACTERS_KEY]: characters, [accountKey]: { kafra: 888 } } });
@@ -36,6 +38,7 @@ describe('存檔傳輸視窗', () => {
     vi.unstubAllGlobals();
   });
 
+  /** 使用獨立儲存替身，在指定寫入點模擬取代失敗。 */
   async function setup(failReplacement = false) {
     const values = new Map<string, string>([
       [SAVE_CHARACTERS_KEY, JSON.stringify([hero])], [accountKey, '{"kafra":44}'], [settingsKey, '{"lang":"zh-TW","master":0.35}'],
@@ -48,9 +51,12 @@ describe('存檔傳輸視窗', () => {
       values.set(key, value);
     });
     const remove = vi.fn((key: string) => values.delete(key));
-    TestBed.configureTestingModule({ providers: [{ provide: LOCAL_STORAGE_PORT, useValue: {
-      keys: () => [...values.keys()], read: (key: string) => values.get(key) ?? null, write, remove,
-    } }] });
+    TestBed.configureTestingModule({ providers: [
+      { provide: SaveHistory, useValue: { recent: vi.fn().mockResolvedValue([]) } },
+      { provide: LOCAL_STORAGE_PORT, useValue: {
+        keys: () => [...values.keys()], read: (key: string) => values.get(key) ?? null, write, remove,
+      } },
+    ] });
     await TestBed.inject(TranslateService).preloadDomains(['character', 'job', 'equipment']);
     const fixture = TestBed.createComponent(SaveTransferComponent);
     fixture.detectChanges();
