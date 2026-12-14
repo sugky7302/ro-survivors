@@ -5091,8 +5091,8 @@ for (const [name, zh, pt, ja] of [
 
 registerClockTowerCards((id, monster, slot, bonuses) => {
   de(id, monster, slot, 4, bonuses);
-  Df[id].uniquePerCharacter = true;
 }, {int:im, vit:g1, flee:ca, cast:an, extra:lm, text:eX});
+Df[4625].uniquePerCharacter = true;
 
 // Geffen Dungeon. The two custom minibosses drop their RO counterparts.
 de(4113, "marionette", "garment", 4, [

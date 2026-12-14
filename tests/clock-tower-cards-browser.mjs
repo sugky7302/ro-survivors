@@ -36,16 +36,18 @@ export async function verifyClockTowerCards(page) {
     for(const [mob,id] of regular) {
       if(c.cards[id] !== (prior[id]??0)+1)throw Error("Card missing from album "+id);
       const card=t.Zt[id], art=new Image();
-      if(card.tier!==4||card.monster!==mob||!card.uniquePerCharacter)throw Error("Invalid card "+id);
+      if(card.tier!==4||card.monster!==mob)throw Error("Invalid card "+id);
       art.src=t.cardImage(id);
       await art.decode();
       if(art.naturalWidth!==300||art.naturalHeight!==400)throw Error("Bad art "+id);
       names[id]=t.cardName(id);
     }
-    return {easy,misses,regular,picked,names};
+    const unique=Object.values(t.Zt).filter(card=>card.uniquePerCharacter).map(card=>card.id);
+    return {easy,misses,regular,picked,names,unique};
   });
   const mobs={punk:4313,rideword:4185,clock:4299,alarm:4244,elder:4251};
   const bosses={angry_clock:4626,c_tower_manager:4229,timeholder:4625};
+  assert.deepEqual(drops.unique,[4142,4625],"Only Doppelganger and Timeholder are limited to one copy per character");
   assert.deepEqual(Object.fromEntries(drops.easy),mobs);
   assert.deepEqual(drops.misses,[]);
   assert.deepEqual(Object.fromEntries(drops.regular),{...mobs,...bosses});
@@ -72,18 +74,35 @@ export async function verifyClockTowerCards(page) {
         if(err)throw Error(slot+" #"+id+" "+err);
       });
     }
+    // Carry a second Elder through save/load and check both boss types in combat.
+    c.cards[4251]=(c.cards[4251]??0)+1;
+    if(t.socketCard(c,c.equipped.weapon,3,4251))throw Error("Could not socket second Elder");
     t.io(c);
-    const saved=t.st(c.id), after=t.K5(saved), score=t.hl(saved);
+    const saved=t.st(c.id), after=t.K5(saved);
     const sameGear=structuredClone(saved);
     for (const item of sameGear.inventory) {
       item.cards=item.cards.map(id=>id===4625?null:id);
     }
     if(Math.abs(after.matk-t.K5(sameGear).matk*1.15)>1e-6)throw Error("Timeholder MATK multiplier");
-    const head=saved.inventory.find(v=>v.uid===saved.equipped.head_top);
-    head.cards.push(4185,4229);
-    if(t.K5(saved).int!==after.int||t.hl(saved)!==score)throw Error("Duplicate cards stacked");
-    // An offhand duplicate must not add MATK or GS, but takes over when
-    // the main weapon's card is removed.
+    // Use real sockets and compare each pair with the same empty item.
+    const pairs={};
+    for(const [slot,[item,...ids]] of Object.entries(slots)) {
+      for(const id of ids) {
+        const gear={...t.Lh(item,t.ig(item,4)),quality:4,tier:4,refine:0,affixes:[]};
+        const hero={...t.OI("priest"),job:"priest",inventory:[gear],equipped:{[slot]:gear.uid},cards:{[id]:2}};
+        const base=t.K5(hero), baseScore=t.hl(hero), single=t.cardScore(id,hero.job);
+        for(let i=0;i<2;i++) {
+          const err=t.socketCard(hero,gear.uid,i,id);
+          if(err)throw Error("Socket #"+id+" "+err);
+          const active=id===4625?1:i+1;
+          if(single<=0||t.hl(hero)!==baseScore+active*single)throw Error("Incorrect GS #"+id);
+        }
+        const stats=t.K5(hero);
+        pairs[id]={int:stats.int-base.int,armor:stats.armor-base.armor,vit:stats.vit-base.vit,
+          cast:stats.castHaste-base.castHaste,flee:stats.flee-base.flee,ext:stats.ext};
+      }
+    }
+    // Timeholder remains active in either hand and counts only once across both.
     const dagger=uid=>({uid,itemId:1234,tier:4,quality:3,refine:0,cards:[null]});
     const main=dagger("main"), off=dagger("off");
     const dual={...t.OI("assassin"),job:"assassin",inventory:[off,main],equipped:{weapon:"main",shield:"off"}};
@@ -93,9 +112,6 @@ export async function verifyClockTowerCards(page) {
       [main.cards[0],off.cards[0]]=pair;
       if(t.hl(dual)!==oneScore||Math.abs(t.K5(dual).matk-baseMagic*1.15)>1e-6)throw Error("Offhand Timeholder bonus");
     }
-    for(const [, ...ids] of Object.values(slots)) {
-      for (const id of ids) if (!(t.cardScore(id,"knight")>0)) throw Error("Missing card GS "+id);
-    }
     const family={};
     for(const [job,advancedJob] of [["acolyte"],["priest"],["monk"],["priest","high_priest"],["monk","champion"],["wizard"]]){
       const hero={...saved,job,advancedJob,promotion:job==="acolyte"?undefined:job};
@@ -103,9 +119,8 @@ export async function verifyClockTowerCards(page) {
       const actual=t.K5(hero);
       family[advancedJob??job]=[actual.int-baseline.int,actual.armor-baseline.armor];
     }
-    head.cards.splice(-2);
     return {int:after.int-before.int, vit:after.vit-before.vit, flee:after.flee-before.flee,
-      cast:after.castHaste-before.castHaste, haste:after.haste-before.haste, family,
+      cast:after.castHaste-before.castHaste, haste:after.haste-before.haste, family, pairs,
       withMatk:after.matk, withHp:after.maxHp, withoutMatk:before.matk, withoutHp:before.maxHp,
       manager:t.wn(t.Zt[4229].bonuses)};
   });
@@ -113,6 +128,17 @@ export async function verifyClockTowerCards(page) {
   assert.equal(stats.vit,1);
   assert.ok(Math.abs(stats.flee-.03)<1e-6 && Math.abs(stats.cast-.05)<1e-6);
   assert.equal(stats.haste,0);
+  const {pairs}=stats;
+  assert.ok(Math.abs(pairs[4313].flee-.06)<1e-6);
+  assert.equal(pairs[4313].ext.punkSpeed,.4);
+  assert.deepEqual([pairs[4185].int,pairs[4185].armor],[6,2]);
+  assert.equal(pairs[4299].ext.clockGuard,.8);
+  assert.deepEqual([pairs[4244].vit,pairs[4244].ext.alarmHp],[2,.1]);
+  assert.equal(pairs[4251].ext.magicBossDamage,.3);
+  assert.equal(pairs[4626].ext.physicalMobDamage,.3);
+  assert.equal(pairs[4229].int,6);
+  assert.ok(Math.abs(pairs[4229].cast-.1)<1e-6);
+  assert.equal(pairs[4625].ext.timeholderMatk,.15);
   assert.ok(stats.withHp>stats.withoutHp*1.05-1 && stats.withMatk>stats.withoutMatk*1.15);
   for(const [job,bonus] of Object.entries(stats.family))assert.deepEqual(bonus,job==="wizard"?[5,0]:[6,1],job);
   assert.match(stats.manager.join(" "),/詠唱速度/);
@@ -198,7 +224,7 @@ export async function verifyClockTowerCards(page) {
     return {damage,incoming,timers,restored,speed};
   });
   assert.deepEqual(combat.incoming,[199,300,150,180,300,120,0]);
-  assert.deepEqual(combat.damage,[100,115,115,115,100,115,115,100]);
+  assert.deepEqual(combat.damage,[100,130,115,115,100,130,130,100]);
   assert.equal(combat.timers.timeholderReadyAt,9.5);
   assert.equal(combat.timers.punkUntil,1.25);
   assert.equal(combat.restored.clockReadyAt,6.25);

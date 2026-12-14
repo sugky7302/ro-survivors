@@ -84,6 +84,18 @@ try {
     assert.ok(setup.detail.includes(text), setup.detail);
   }
   await page.screenshot({path:"test-results/clock-tower-picker.png"});
+  const tip=page.locator(".tooltip.item-tip");
+  await page.locator("#stg-detail .stg-loots").getByAltText("時間支配者卡片").hover();
+  await tip.waitFor({state:"visible"});
+  assert.deepEqual(await tip.locator(".bon-list li").allTextContents(),[
+    "MATK +15%。",
+    "當你使用魔法攻擊敵人時，使附近的一般及菁英怪物暫停 1.5 秒。",
+    "冷卻時間 10 秒。",
+  ]);
+  assert.equal(await tip.locator(".bon-list strong").textContent(),"當你使用魔法攻擊敵人時");
+  assert.match(await tip.innerText(),/同名卡片效果只計一次。/);
+  await page.locator("#stg-close").hover();
+  await tip.waitFor({state:"hidden"});
   const start = await page.evaluate(async () => {
     const t = window.clockTest;
     document.querySelector("#stg-close").click();

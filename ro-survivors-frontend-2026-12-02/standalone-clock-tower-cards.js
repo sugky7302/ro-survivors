@@ -6,9 +6,10 @@ export const TIMEHOLDER = Object.freeze({ radius: 160, duration: 1.5, cooldown: 
 
 // Both the equipment preview and the combat loadout use the full job line.
 export function applyRidewordBonus(stats, jobs) {
-  if (stats.ext.rideword && jobs.includes("acolyte")) {
-    stats.int++;
-    stats.armor++;
+  const copies = stats.ext.rideword;
+  if (copies && jobs.includes("acolyte")) {
+    stats.int += copies;
+    stats.armor += copies;
   }
 }
 
@@ -59,11 +60,11 @@ export function registerClockTowerCards(define, { int, vit, flee, cast, extra, t
   define(4229, "c_tower_manager", "headgear", [int(3), cast(.05)]);
   define(4625, "timeholder", "weapon", [
     extra("timeholderMatk", () => text(
-      "MATK +15%. Los impactos mágicos directos detienen a los enemigos normales y de élite en un radio de 160 durante 1,5 s. Recarga de 10 s.",
-      "MATK +15%. Direct magic hits stop normal and elite monsters within 160 units of impact for 1.5s. 10s cooldown.",
-      "MATK +15%。直接魔法命中時，使命中點半徑 160 內的一般及菁英怪物暫停 1.5 秒。首領免疫，持續傷害與反射不觸發。冷卻 10 秒。",
-      "MATK +15%. Acertos mágicos diretos param monstros normais e de elite num raio de 160 por 1,5 s. Recarga de 10 s.",
-      "MATK+15%。魔法の直接命中時、着弾点から半径160以内の一般・エリートモンスターを1.5秒間停止。再使用まで10秒。"
+      "MATK +15%.\n<strong>Al atacar a un enemigo con magia</strong>, detienes a los monstruos normales y de élite cercanos durante 1,5 s.\nRecarga de 10 s.",
+      "MATK +15%.\n<strong>When you attack an enemy with magic</strong>, nearby normal and elite monsters stop for 1.5 seconds.\n10-second cooldown.",
+      "MATK +15%。\n<strong>當你使用魔法攻擊敵人時</strong>，使附近的一般及菁英怪物暫停 1.5 秒。\n冷卻時間 10 秒。",
+      "MATK +15%.\n<strong>Ao atacar um inimigo com magia</strong>, você paralisa os monstros normais e de elite próximos por 1,5 s.\nRecarga de 10 s.",
+      "MATK +15%。\n<strong>魔法で敵を攻撃した時</strong>、付近の一般・エリートモンスターを1.5秒間停止させる。\n再使用まで10秒。"
     ))(.15),
   ]);
 }
