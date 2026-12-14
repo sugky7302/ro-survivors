@@ -146,16 +146,16 @@ describe('TalentCalculatorPageComponent', () => {
     expect(write.mock.calls.some(([key]) => key === CHARACTER_STORAGE_KEY)).toBe(false);
     expect(storeMap.get(CHARACTER_STORAGE_KEY)).toBe('[{"id":"c1","name":"Hero"}]');
 
-    // 切換語言時頁面標題、規則、節點名稱與懸停詳情卡更新並寫入 ro-survivors:settings
+    // 切換語言時頁面標題、規則、卡片名稱與說明更新並寫入 ro-survivors:settings
     btn().dispatchEvent(new MouseEvent('mouseenter', { bubbles: true }));
     fixture.detectChanges();
     const titleEs = el.querySelector('h1')?.textContent;
-    const tipEs = el.querySelector('[role="tooltip"]')?.textContent;
+    const tipEs = btn().querySelector('small')?.textContent;
 
     await i18n.setLocale('zh-TW');
     fixture.detectChanges();
     expect(el.querySelector('h1')?.textContent).not.toBe(titleEs);
-    expect(el.querySelector('[role="tooltip"]')?.textContent).not.toBe(tipEs);
+    expect(btn().querySelector('small')?.textContent).not.toBe(tipEs);
     expect(JSON.parse(storeMap.get('ro-survivors:settings') ?? '{}')).toMatchObject({ lang: 'zh-TW' });
   });
 

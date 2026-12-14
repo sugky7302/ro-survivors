@@ -212,6 +212,16 @@ function resolvePerks(
   return base;
 }
 
+/** 屬性卡在配裝或選卡時展開目標，命中時只讀取技能索引。 */
+const elementTargets = new Map(['fire', 'water'].map(element => ['elem:' + element,
+  Object.values(ACTIVE_SKILL_SPECS).filter(spec => spec.element === element).map(spec => spec.id)] as const));
+
+/** 將元素條件轉成可套用的技能，轉暗後的隕石術不再吃火系卡。 */
+function talentTargets(key: string, shadow: boolean): string[] {
+  const targets = elementTargets.get(key);
+  return targets ? (shadow ? targets.filter(id => id !== 'meteor_storm') : targets) : [key];
+}
+
 /**
  * 計算角色完整戰鬥屬性、內部威力倍率與戰前配置摘要。
  * 先合計職業、裝備與局內效果，再按基本等級換算六素質。局內升級只透過選卡影響面板。
@@ -349,6 +359,7 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
   const learnedSkills: string[] = [];
   const startSkills: TalentStartSkill[] = [];
 
+  const shadow = character.talents['wizard.shadow'] === 5;
   for (const [talentId, rank] of Object.entries(character.talents)) {
     if (!rank || rank <= 0) continue;
     const node = TALENT_CATALOG[talentId];
@@ -383,7 +394,7 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
     // 4b. 技能修飾（含 modAlso 與 modOwn）
     const detail = TALENT_EFFECT_DETAILS[talentId];
     if (node.mod && node.mod.per) {
-      const targetSkills = [node.mod.skill, ...(detail?.modAlso ?? [])];
+      const targetSkills = [...talentTargets(node.mod.skill, shadow), ...(detail?.modAlso ?? [])];
       for (const skillKey of targetSkills) {
         const mod = getOrCreateSkillMod(skillMods, skillKey);
         const perMap =
@@ -437,7 +448,7 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
         const idx = Math.min(rank, detail.modHitByRank.length) - 1;
         const hitObj = detail.modHitByRank[idx];
         if (hitObj) {
-          const targets = [detail.modHitSkill, ...(detail.modAlso ?? [])];
+          const targets = [...talentTargets(detail.modHitSkill, shadow), ...(detail.modAlso ?? [])];
           for (const targetSkill of targets) {
             mergeHitMod(targetSkill, hitObj);
           }

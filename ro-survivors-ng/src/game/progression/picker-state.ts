@@ -24,6 +24,7 @@ export interface PickerEffectPreview {
 export const BattlePickerChoiceKind = {
   NewSkill: 'new_skill',
   UpgradeSkill: 'upgrade_skill',
+  Talent: 'talent',
   Passive: 'passive',
   RunItem: 'run_item',
   Heal: 'heal',

@@ -1,9 +1,4 @@
 import { activeAdvancement, advancedJobNameKey } from '@game/characters';
-/**
- * 角色面板 — 天賦分頁（#cp-tab-talents）。
- * 複用 web/ui/talent-tree 之 TalentTreeBoardComponent，支援一轉／二轉頁籤切換、加退點、免費重置天賦與 200 卡普拉重置二轉專精。
- */
-
 import {
   ChangeDetectionStrategy,
   Component,
@@ -62,7 +57,6 @@ import { TalentTreeBoardComponent } from '@web/ui/talent-tree';
         [profile]="character()"
         [equippedWeaponType]="equippedWeaponType()"
         [hasShield]="hasShield()"
-        instanceId="cp-tt"
         (nodeAllocate)="allocateTalent.emit($event)"
         (nodeDeallocate)="deallocateTalent.emit($event)"
       />
@@ -88,10 +82,6 @@ import { TalentTreeBoardComponent } from '@web/ui/talent-tree';
     </div>
   `,
   styles: `
-    .cp-tab-scroll {
-      --ro-talent-tooltip-font-size: var(--fs-md);
-    }
-
     .job-switch {
       display: flex;
       gap: 6px;
@@ -169,7 +159,7 @@ export class TalentsTabComponent {
     getTotalSpentPoints(this.character().talents, this.activeJobId()),
   );
 
-  /** 未穿戴武器時保留空值，供天賦棋盤略過類型判定。 */
+  /** 未穿戴武器時保留空值，讓卡片標示缺少裝備。 */
   readonly equippedWeaponType = computed<WeaponType | null>(() => {
     const uid = this.character().equipped['weapon'];
     if (!uid) return null;
@@ -201,7 +191,7 @@ export class TalentsTabComponent {
     return getTotalSpentPoints(this.character().talents, jobId);
   }
 
-  /** 原職業和進階職業共用天賦樹，只有目前職業頁籤改用進階名稱。 */
+  /** 原職業和進階職業共用天賦池，只有目前職業頁籤改用進階名稱。 */
   jobLabel(jobId: JobId): string {
     const route = activeAdvancement(this.character());
     if (route && jobId === this.currentJob()) return advancedJobNameKey(route);

@@ -249,7 +249,7 @@
     "reset": "Reset bans",
     "lock": "Unlock banishment at the Chronicle NPC. The core appears on the first level-up.",
     "full": "Limit reached. Keep at least six skills.",
-    "hint": "Select skills to banish. The core appears on the first level-up.",
+    "hint": "Toggle the star to guarantee a core skill at the first level-up.",
     "changed": "Some core or banished skills are no longer valid. Review your setup.",
     "weight": "Weight",
     "gear": "Gear",

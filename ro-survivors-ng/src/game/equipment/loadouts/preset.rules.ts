@@ -17,7 +17,7 @@ import type { AccountStash, GearInstance } from '../../inventory/account-stash';
 import { EquipmentSlotId } from '../../items/item-identifiers';
 import { EQUIPMENT_SLOTS } from '../../items/rarity.catalog';
 import { petDefinition } from '../../pets/pet.rules';
-import { getJobLineage, getTalentById } from '../../talents/talent.rules';
+import { getJobLineage, getTalentById, normalizeTalentPool } from '../../talents/talent.rules';
 import { TALENT_JOB_META } from '../../talents/talents.catalog';
 import {
   canEquipInSlot, formatItemDisplayName, getEquipmentById, isTwoHandedWeapon,
@@ -143,8 +143,21 @@ export function applyLoadoutPreset(
   if (preset.j !== job && !legacyBaseJob) {
     warnings.push({ key: 'npc.kafra.warning.otherJob' });
   } else {
-    const sanitized = normalizeTalentPool(preset.t ?? {}, job, character.jobLevel, undefined, character);
+    const effectiveSpec = character.spec ?? preset.sp;
+    const profile = { ...character, spec: effectiveSpec, secondarySpec: nextSecondary ?? preset.sp2 };
+    const sanitized = normalizeTalentPool(preset.t ?? {}, job, character.jobLevel, effectiveSpec, profile);
     nextTalents = sanitized;
+    if (Object.keys(sanitized).some(id => getTalentById(id)?.job === job)) {
+      nextSecondary = secondarySpecialization(profile);
+    }
+    if (
+      isSecondRank &&
+      character.spec === undefined &&
+      preset.sp !== undefined &&
+      Object.keys(sanitized).some((id) => getTalentById(id)?.job === job)
+    ) {
+      nextSpec = preset.sp;
+    }
     const rawEntries = Object.entries(preset.t ?? {}).filter(([id, pts]) => !!getTalentById(id) && Number.isInteger(pts) && pts > 0);
     const unplaced = rawEntries.reduce((sum, [id, pts]) => sum + pts - (sanitized[id] ?? 0), 0);
     if (unplaced > 0) {

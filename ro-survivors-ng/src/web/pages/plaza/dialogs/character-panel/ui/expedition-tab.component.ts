@@ -1,5 +1,7 @@
+import { ACTIVE_SKILL_SPECS } from '@game/skills';
+import { AssetManifestService, resolveManifestIconUrl } from '@web/adapters/assets';
 import { timingRows } from '@web/ui/skill';
-import { ChangeDetectionStrategy, Component, computed, input, model, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, model, output } from '@angular/core';
 import type { Character } from '@game/characters';
 import { previewExpedition, resolveExpedition, type ExpeditionSelection } from '@game/equipment';
 import type { AccountStash } from '@game/inventory';
@@ -23,6 +25,12 @@ export class ExpeditionTabComponent {
   readonly apply = output<ExpeditionSelection>();
   readonly presets = output<void>();
   readonly preview = computed(() => previewExpedition(this.character(), this.stash()));
+  private readonly assets = inject(AssetManifestService);
+  readonly icons = computed(() => {
+    const manifest = this.assets.manifest();
+    return Object.fromEntries(this.preview().pool.map(({ id }) => [id,
+      manifest && resolveManifestIconUrl(manifest, ACTIVE_SKILL_SPECS[id].icon)]));
+  });
   readonly details = computed(() => {
     const { stats, basic, basicId, pool } = this.preview();
     return [{ id: basicId, name: basic, rows: timingRows(basicId, true, stats) },

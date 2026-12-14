@@ -68,7 +68,8 @@ describe('王城覺醒', () => {
 function mirrorBattle() {
   const sim = new DefaultBattleSimulator();
   sim.init({ ...config, character: { ...character, talents: { 'ninja.2.mirror': 1 } } });
-  expect(sim.loadout.learnedSkills).toContain('mirror_image');
+  expect(sim.loadout.learnedSkills).not.toContain('mirror_image');
+  expect(sim.config.expeditionPlan?.pool.some(s => s.id === 'mirror_image')).toBe(true);
   const slot = createRuntimeSkillSlot('mirror_image', false);
   slot.cooldownMs = 0;
   sim.skills = [slot];

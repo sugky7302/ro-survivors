@@ -162,6 +162,8 @@ export interface BattleInitConfig {
   readonly seed?: number;
   /** 啟用擴充內容（預設 false，確保既有測試與原作黃金值不變；戰鬥頁開局時由 ExpandedContentSetting 傳入）。 */
   readonly expandedContent?: boolean;
+  /** 僅供既有鉤子測試建立已選卡片效果，正式對局不從角色配點取得效果。 */
+  readonly testInitialTalentEffects?: Readonly<Record<string, number>>;
   /** 僅供整合測試指定角色開場主動技能（未設定時不影響正式遊戲）。 */
   readonly testInitialSkills?: readonly BattleTestInitialSkill[];
   /** 僅供整合測試注入擴充狀態施加詞綴（未設定時僅依裝備擴充卡片彙整）。 */

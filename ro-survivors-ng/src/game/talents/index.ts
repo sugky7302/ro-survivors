@@ -32,7 +32,7 @@ export {
   meetsPrerequisites,
   meetsRowRequirement,
   resetJobTalents,
-  sanitizeTalentAllocations, talentRowRequirement
+  sanitizeTalentAllocations, talentCost, talentRowRequirement
 } from './talent.rules';
 
 export {
@@ -44,6 +44,6 @@ export type {
   FinAutoHookSpec, FinEmpowerHookSpec, FinExecuteHookSpec, FinFieldHookSpec, FinLeechHookSpec,
   StepCastBuffHookSpec, TalentEffectDetail, TalentGearStatDetail
 } from './talent-effects.schema';
-export { talentDescriptionKey as getTalentDescription, talentBranchKey, talentDescriptionKey, talentNameKey } from './talent-text-keys';
-export { isSecondJobTalent } from './talents.catalog';
+export { talentDescriptionKey as getTalentDescription, talentDescriptionKey as getTalentDescription, talentBranchKey, talentBranchKey, talentCardText, talentDescriptionKey, talentDescriptionKey, talentNameKey, talentNameKey } from './talent-text-keys';
+export { isSecondJobTalent, isSecondJobTalent } from './talents.catalog';
 

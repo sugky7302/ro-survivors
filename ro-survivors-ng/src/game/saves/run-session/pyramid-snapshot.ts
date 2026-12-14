@@ -185,6 +185,10 @@ export function restorePyramidMonster(monster: RuntimeMonster, raw: unknown): vo
       }
     };
     for (const key of Object.keys(createEmptyMonsterStatuses()) as Array<keyof MutableMonsterStatuses>) readStatus(key);
+    const stacks = saved['shadowStacks'];
+    if (typeof stacks === 'number' && Number.isInteger(stacks) && stacks >= 0 && stacks <= 10) {
+      monster.statuses.shadowStacks = stacks;
+    }
     for (const key of ['poisonLayers', 'bleedLayers'] as const) {
       const layers = saved[key];
       if (!Array.isArray(layers)) continue;

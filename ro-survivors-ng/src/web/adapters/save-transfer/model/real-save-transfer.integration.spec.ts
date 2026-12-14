@@ -48,7 +48,7 @@ describe('瀏覽器實際匯出的 v1 存檔', () => {
       job: 'swordsman', level: 2, jobLevel: 3,
       look: { gender: 'f', hair: 2, hairColor: 0, cloth: 0 },
       record: { bestTime: 60, totalKills: 36, runs: 1 },
-      equipped: { weapon: 'wave32-legacy-sword' }, talents: { 'swordsman.0.tempered': 2 },
+      equipped: { weapon: 'wave32-legacy-sword' }, talents: { 'swordsman.0.tempered': 1 },
     });
     expect(stash).toMatchObject({ kafra: 256, materials: { 985: 4 }, cards: { 4001: 2 } });
     expect(stash.inventory).toContainEqual(expect.objectContaining({

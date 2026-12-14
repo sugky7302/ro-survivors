@@ -137,6 +137,9 @@ export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV
   if (route && this.waveState.fieldRoute) this.waveState.fieldRoute = route;
   this.config = { ...this.config, expeditionPlan: snap.skillPoolRules === 1
     ? expeditionPlanSchema.safeParse(snap.expeditionPlan).data : undefined };
+  const plan = this.config.expeditionPlan;
+  this.config = { ...this.config, character: { ...this.config.character,
+    talents: { ...config.testInitialTalentEffects, ...plan?.pickedTalents } } };
   this.cheat = snap.cheat;
   if (this.endless && snap.cheat) {
     this.endless.score = snap.cheat.towerScore ?? 0;

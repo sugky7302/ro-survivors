@@ -7,7 +7,6 @@ import {
   TALENT_BRANCHES_BY_JOB,
   TALENT_CATALOG,
   TALENT_JOB_META,
-  TALENT_POINTS_PER_ROW,
   allocateTalent,
   canAllocateTalent,
   canDeallocateTalent,
@@ -28,7 +27,7 @@ import {
   resetJobTalents,
   sanitizeTalentAllocations,
   talentDescriptionKey,
-  talentRowRequirement,
+  talentRowRequirement
 } from './index';
 
 describe('game/talents 靜態資料完整性', () => {
@@ -59,10 +58,10 @@ describe('game/talents 靜態資料完整性', () => {
     for (const id of skills) expect(getSkill(id)?.id, id).toBe(id);
   });
 
-  it('涵蓋全部 23 職業、每職 3 條分支與 1,573 個天賦節點', () => {
+  it('涵蓋全部 23 職業、每職 3 條分支與 1,575 個天賦節點', () => {
     expect(Object.keys(TALENT_JOB_META)).toHaveLength(23);
     expect(Object.keys(TALENT_BRANCHES_BY_JOB)).toHaveLength(23);
-    expect(Object.keys(TALENT_CATALOG)).toHaveLength(1573);
+    expect(Object.keys(TALENT_CATALOG)).toHaveLength(1575);
     for (const { id: jobId } of Object.values(TALENT_JOB_META)) {
       expect(getJobBranches(jobId)).toHaveLength(3);
       expect(getJobTalents(jobId).length).toBeGreaterThan(0);
@@ -88,46 +87,17 @@ describe('game/talents 血統點數預算與基本加退點規則', () => {
     expect(getTalentPointsBudget('knight', 15, 'mage')).toBe(0);
   });
 
-  it('遵守每層 5 點門檻（JT = 5）與退點後剩餘樹結構合法性', () => {
-    const row1 = Object.values(TALENT_CATALOG).find(
-      (n) => TALENT_JOB_META[n.job]?.rank === 1 && n.row === 1 && !n.req && !n.req2,
-    )!;
-    expect(row1).toBeDefined();
-    const row0 = getJobTalents(row1.job).filter(
-      (n) => n.branch === row1.branch && n.row === 0 && !n.req,
-    );
-    expect(row0.length).toBeGreaterThanOrEqual(2);
-
-    // 未投滿 5 點前不可點 row 1
-    let alloc: Record<string, number> = {};
-    expect(canAllocateTalent(row1, row1.job, 20, alloc)).toBe(false);
-
-    // 在 row 0 投入 5 點後即可點 row 1
-    let invested = 0;
-    for (const n of row0) {
-      for (let i = 0; i < n.maxRank && invested < TALENT_POINTS_PER_ROW; i++) {
-        const res = allocateTalent(n.id, row1.job, 20, alloc);
-        expect(res.changed).toBe(true);
-        alloc = res.talents;
-        invested++;
-      }
-    }
-    expect(invested).toBe(5);
-    expect(canAllocateTalent(row1, row1.job, 20, alloc)).toBe(true);
-
-    const addRow1 = allocateTalent(row1.id, row1.job, 20, alloc);
-    expect(addRow1.changed).toBe(true);
-    alloc = addRow1.talents;
-    expect(isAllocationTreeValid(alloc)).toBe(true);
-
-    // 此時不可退掉 row 0 的任何點（會導致 row 1 失去 5 點前置門檻）
-    const investedRow0Node = row0.find((n) => (alloc[n.id] ?? 0) > 0)!;
-    expect(canDeallocateTalent(investedRow0Node, alloc)).toBe(false);
-
-    // 先退掉 row 1 後，即可退掉 row 0
-    const rmRow1 = deallocateTalent(row1.id, alloc);
-    expect(rmRow1.changed).toBe(true);
-    expect(canDeallocateTalent(investedRow0Node, rmRow1.talents)).toBe(true);
+  it('卡池無列門檻，解鎖只付一次，取消全額退回', () => {
+    const id = 'mage.1.glaciation';
+    const first = allocateTalent(id, 'mage', 1, {});
+    expect(first.talents).toEqual({ [id]: 1 });
+    expect(isAllocationTreeValid(first.talents)).toBe(true);
+    expect(allocateTalent(id, 'mage', 50, first.talents).changed).toBe(false);
+    expect(canDeallocateTalent(TALENT_CATALOG[id], first.talents)).toBe(true);
+    expect(deallocateTalent(id, first.talents).talents).toEqual({});
+    expect(getRemainingTalentPoints('mage', 1, first.talents)).toBe(0);
+    expect(allocateTalent('mage.1.eternal_winter', 'mage', 1, {}).changed).toBe(false);
+    expect(allocateTalent('mage.1.eternal_winter', 'mage', 2, {}).talents).toEqual({ 'mage.1.eternal_winter': 2 });
   });
 
   it('二轉三類共享預算，舊專精不影響配點', () => {
@@ -157,15 +127,15 @@ describe('game/talents 血統點數預算與基本加退點規則', () => {
 
     const clean = sanitizeTalentAllocations(
       [
-        [swRow2.id, 3], // 缺少前置門檻 -> 應被丟棄
-        [swRow0.id, 99], // 應夾限至 maxRank
+        [swRow2.id, 3], // 舊列不再要求前置點數。
+        [swRow0.id, 99], // 多餘等級退點。
         [mageRow0.id, 1], // 跨職 -> 應被丟棄
       ],
       'swordsman',
       20,
     );
-    expect(clean[swRow0.id]).toBe(swRow0.maxRank);
-    expect(clean[swRow2.id]).toBeUndefined();
+    expect(clean[swRow0.id]).toBe(1);
+    expect(clean[swRow2.id]).toBe(1);
     expect(clean[mageRow0.id]).toBeUndefined();
 
     expect(hasInvalidJobOrOverBudget('swordsman', 1, { [swRow0.id]: 2 })).toBe(true);
@@ -216,7 +186,7 @@ describe('騎乘職業的天賦列需求（上游 6641016，U8）', () => {
 
       const one = { [`${job}.0.p0`]: 1 };
       expect(meetsRowRequirement(rowOne, one), `${job} 1 點`).toBe(false);
-      expect(canAllocateTalent(rowOne, job, 50, one)).toBe(false);
+      expect(canAllocateTalent(rowOne, job, 50, one)).toBe(true);
     }
   });
 

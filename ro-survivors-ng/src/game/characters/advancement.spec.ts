@@ -50,7 +50,7 @@ describe('進階二轉', () => {
     const saved = { ...lord, level: 85, jobLevel: 70, jobExp: 234, exp: 45, talents: { [spiral]: 2 } };
     for (const job of ['knight', 'swordsman'] as const) {
       const migrated = normalizeCharacter({ ...saved, job, levelRules: undefined });
-      expect(migrated).toMatchObject(saved);
+      expect(migrated).toMatchObject({ ...saved, talents: { [spiral]: 1 } });
       expect(jobLevelLimit(migrated, 2)).toBe(100);
       expect(normalizeCharacter({ ...migrated, jobLevel: 101 }).jobLevel).toBe(100);
     }
@@ -89,14 +89,14 @@ describe('進階二轉', () => {
   });
 
   it('洗點後新局移除解鎖，舊局還原已取得的技能和升級', () => {
-    const character = { ...lord, talents: { [spiral]: 2 }, jobLevel: 70 };
+    const character = { ...lord, talents: { [spiral]: 1 }, jobLevel: 70 };
     const config = { character, stash, stageId: 'glast_heim', difficulty: DEFAULT_DIFFICULTY,
       expandedContent: true, resuming: false, gearScore: 460 };
     const options = { seed: 734, debugEvents: true, walkGrid: null, isWalkable: () => true };
     const battle = startExpedition(prepareExpedition(config)!, options).simulator as DefaultBattleSimulator;
     expect(battle.charJobLimit).toBe(100);
-    expect(battle.loadout.learnedSkills).toContain('advanced_spiral');
-    expect(battle.stats.skillMods['advanced_spiral'].dmg).toBeCloseTo(0.16);
+    expect(battle.loadout.learnedSkills).not.toContain('advanced_spiral');
+    expect(battle.stats.skillMods['advanced_spiral']?.dmg ?? 0).toBe(0);
     const slot = createRuntimeSkillSlot('advanced_spiral', false);
     applySkillUpgrade(slot, { aspect: 'dmg', rarity: 0, amount: 0.1 });
     battle.skills.push(slot);

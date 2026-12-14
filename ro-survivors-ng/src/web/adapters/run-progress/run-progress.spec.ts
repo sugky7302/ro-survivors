@@ -291,13 +291,13 @@ describe('RunProgress', () => {
     expect(saved).toMatchObject({
       job: 'knight', promotion: 'knight', level: 12, exp: 33, jobLevel: 1, jobExp: 0,
       standalonePromotion: { version: 1, baseJob: 'swordsman', baseJobLevel: 35, baseJobExp: 7 },
-      talents: { [firstJobTalent.id]: 2 },
+      talents: { [firstJobTalent.id]: 1 },
     });
-    const remainingFirstJobPoints = getRemainingTalentPoints('knight', saved.jobLevel, saved.talents, 'swordsman');
-    expect(remainingFirstJobPoints).toBe(48);
+    const remainingFirstJobPoints = getRemainingTalentPoints('knight', saved.jobLevel, saved.talents, 'swordsman', saved);
+    expect(remainingFirstJobPoints).toBe(34);
     expect(allocateTalent(secondJobTalent.id, 'knight', saved.jobLevel, saved.talents)).toEqual({
       changed: true,
-      spec: undefined,
+      spec: secondJobTalent.branch,
       talents: { [firstJobTalent.id]: 1, [secondJobTalent.id]: 1 },
     });
   });

@@ -307,6 +307,20 @@ describe('七乘區與雙向防禦', () => {
     expect(statuses).toMatchObject({ poisonStacks: 0, bleedDps: 0, poisonDps: 0 });
   });
 
+  it('劇毒沸騰只加快毒層進度，三種持續傷害共用暴傷效率', () => {
+    const statuses = createEmptyMonsterStatuses();
+    applyHitStatuses({ ...hit, skillId: 'test', statuses, hitDamage: 120, crit: false,
+      hitFlags: { poison: 0.5, bleed: 0.3 } });
+    applyBurn(statuses, 'firebolt', 20, 2000);
+    const params = { ...hit, statuses, stats: { ...hit.stats, critChance: 1, critMult: 2 },
+      venom: { tickRate: 1.5, criticalEfficiency: 0.75 }, rng: () => 0 };
+    expect(tickMonsterStatuses({ ...params, dtMs: 350 }).map(t => t.status)).toEqual(['poison']);
+    const next = tickMonsterStatuses({ ...params, dtMs: 150 });
+    expect(next.find(t => t.status === 'burn')).toMatchObject({ crit: true, amount: 18 });
+    expect(next.find(t => t.status === 'bleed')?.crit).toBe(true);
+    expect(statuses.poisonLayers?.[0].remainingMs).toBe(3500);
+  });
+
   it('灼燒只保留強層且引爆只能消耗一次', () => {
     const statuses = createEmptyMonsterStatuses();
     applyBurn(statuses, 'first', 10, 2000);

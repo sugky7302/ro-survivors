@@ -327,25 +327,19 @@ describe('CharacterPanelComponent', () => {
     const changes = bindChanges(fixture);
     const root: HTMLElement = fixture.nativeElement;
     selectTab(fixture, 7);
-    const core = root.querySelector('select')!;
-    core.value = 'coldbolt';
-    core.dispatchEvent(new Event('change'));
-    fixture.detectChanges();
-    click(fixture, '.pool button');
+    click(fixture, '[data-core="coldbolt"]');
+    expect(root.querySelector<HTMLButtonElement>('.pool .ban')?.disabled).toBe(true);
     expect(fixture.componentInstance.expeditionDraft()).toEqual({ core: 'coldbolt', banished: [] });
     selectTab(fixture, 5);
     selectTab(fixture, 7);
-    expect(root.querySelector('select')?.value).toBe('coldbolt');
+    expect(root.querySelector('[data-core="coldbolt"]')?.getAttribute('aria-pressed')).toBe('true');
     click(fixture, 'ro-expedition-tab .summary button');
     expect(root.querySelector('ro-loadout-presets-dialog')).toBeTruthy();
     click(fixture, '.preset-backdrop');
     expect(changes).toHaveLength(0);
     click(fixture, 'ro-expedition-tab .actions button');
-    expect(root.querySelector('select')?.value).toBe('');
-    const next = root.querySelector('select')!;
-    next.value = 'firebolt';
-    next.dispatchEvent(new Event('change'));
-    fixture.detectChanges();
+    expect(root.querySelector('[data-core][aria-pressed=true]')).toBeNull();
+    click(fixture, '[data-core="firebolt"]');
     click(fixture, 'ro-expedition-tab .actions button:last-child');
     expect(changes.map(change => change.character.expedition)).toEqual([{ core: 'firebolt', banished: [] }]);
     expect(character.expedition).toBeUndefined();
@@ -356,15 +350,12 @@ describe('CharacterPanelComponent', () => {
     const root: HTMLElement = fixture.nativeElement;
     vi.spyOn(fixture.componentInstance, 'banishUnlocked').mockReturnValue(true);
     selectTab(fixture, 7);
-    const select = root.querySelector('select')!;
-    select.value = 'coldbolt';
-    select.dispatchEvent(new Event('change'));
-    fixture.detectChanges();
-    click(fixture, '.pool button.main');
+    click(fixture, '[data-core="coldbolt"]');
+    expect(root.querySelector<HTMLButtonElement>('.pool .main .ban')?.disabled).toBe(true);
     expect(fixture.componentInstance.expeditionDraft()?.banished).toHaveLength(0);
-    click(fixture, '.pool button');
-    expect(select.querySelector<HTMLOptionElement>('[value="firebolt"]')?.disabled).toBe(true);
-    for (const button of root.querySelectorAll<HTMLButtonElement>('.pool button:not([aria-pressed=true])')) {
+    click(fixture, '.pool .ban');
+    expect(root.querySelector<HTMLButtonElement>('[data-core="firebolt"]')?.disabled).toBe(true);
+    for (const button of root.querySelectorAll<HTMLButtonElement>('.pool .ban:not([aria-pressed=true])')) {
       button.click();
       fixture.detectChanges();
     }
@@ -779,16 +770,15 @@ describe('CharacterPanelComponent', () => {
     fixture.detectChanges();
     expect(plusStr().disabled).toBe(true);
 
-    // 3. 天賦分頁：懸停未達前置條件的節點，Tooltip 顯示鎖定原因（.req）；投點後頁首天賦點數減少
+    // 直接解鎖先前有連線的卡片，第二次點按會全額退點。
     selectTab(fixture, 6);
     const talentPillBefore = root.querySelector('[data-points="talents"]')?.textContent;
-    const lockedNode = getJobTalents('swordsman').find((n) => !!n.req)!;
-    const lockedBtn = root.querySelector<HTMLButtonElement>(`[data-talent-id="${lockedNode.id}"]`)!;
-    expect(lockedBtn.classList.contains('locked')).toBe(true);
-    lockedBtn.dispatchEvent(new MouseEvent('mouseenter', { bubbles: true }));
-    fixture.detectChanges();
-    expect(root.querySelector('[role="tooltip"] .req')?.textContent?.trim()).toBeTruthy();
-
+    const former = getJobTalents('swordsman').find(n => !!n.req)!;
+    const selector = `[data-talent-id="${former.id}"]`;
+    click(fixture, selector);
+    expect(root.querySelector(selector)?.getAttribute('aria-pressed')).toBe('true');
+    click(fixture, selector);
+    expect(root.querySelector('[data-points="talents"]')?.textContent).toBe(talentPillBefore);
     const openNode = getJobTalents('swordsman').find((n) => n.row === 0 && !n.req)!;
     click(fixture, `[data-talent-id="${openNode.id}"]`);
     expect(root.querySelector('[data-points="talents"]')?.textContent).not.toBe(talentPillBefore);
@@ -829,16 +819,15 @@ it('事蹟記錄者確認購買後重新開啟角色頁即可放逐，卸盾後�
   panel.detectChanges();
   selectTab(panel, 7);
   expect(panel.componentInstance.banishUnlocked()).toBe(true);
-  click(panel, '.pool button');
+  click(panel, '.pool .ban');
   expect(panel.componentInstance.expeditionDraft()?.banished).toHaveLength(1);
   const root: HTMLElement = panel.nativeElement;
-  const core = root.querySelector('select')!;
-  core.value = 'shield_bash';
-  core.dispatchEvent(new Event('change'));
+  expect(root.querySelector('ro-expedition-tab select')).toBeNull();
+  click(panel, '[data-core="shield_bash"]');
   panel.detectChanges();
   expect(panel.componentInstance.expeditionDraft()?.core).toBe('shield_bash');
   panel.componentRef.setInput('character', { ...character, equipped: {} });
   panel.detectChanges();
-  expect(root.querySelector('select')?.value).toBe('');
+  expect(root.querySelector('[data-core][aria-pressed=true]')).toBeNull();
   expect(root.querySelector('ro-expedition-tab [role=alert]')).toBeTruthy();
 });

@@ -12,6 +12,8 @@ import {
   rollLevelUpChoices,
 } from '../progression/picker-system';
 import { passiveBonuses, rollPassiveBonuses, type PassiveBonuses } from '../characters/stats/passive-upgrade';
+import { TALENT_CATALOG } from '../talents/talents.catalog';
+import { talentCards } from '../progression/talent-cards';
 import { applySkillUpgrade, createRuntimeSkillSlot, isPassiveSkill } from '../skills/skill-executor';
 import { EVOLVE_EFFECT } from '../skills/mechanic-cards.catalog';
 import type { BattleSimulationContext } from './battle-simulation-context';
@@ -192,6 +194,22 @@ export function applyPickerChoice(this: BattlePickerRolls, choice: BattlePickerC
           );
         }
       }
+      break;
+    }
+    case BattlePickerChoiceKind.Talent: {
+      const plan = this.config.expeditionPlan;
+      const id = choice.targetId;
+      if (!plan?.talentPool || !talentCards(plan, this.skills, this.loadout.weaponType, this.loadout.hasShield)
+          .some(card => card.targetId === id && card.id === choice.id)) return;
+      const node = TALENT_CATALOG[id];
+      const boost = node && !node.mod && node.learn;
+      const slot = boost && this.skills.find(skill => skill.id === boost);
+      if (slot) applySkillUpgrade(slot, { rarity: 0, aspect: 'dmg', amount: 0 });
+      // 點數是解鎖費用。一般卡一律套用一份效果，符文沿用完整費用作為啟用標記。
+      const pickedTalents = { ...plan.pickedTalents, [id]: node ? 1 : plan.talentPool[id] };
+      this.config = { ...this.config, expeditionPlan: { ...plan, pickedTalents },
+        character: { ...this.config.character, talents: pickedTalents } };
+      this.recomputeStats(false);
       break;
     }
     case BattlePickerChoiceKind.Passive: {

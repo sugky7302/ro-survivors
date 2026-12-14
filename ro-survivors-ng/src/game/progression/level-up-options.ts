@@ -1,26 +1,27 @@
-import { rollExpeditionQuality } from './expedition-quality';
-import { PROJECTILE_CAP_SKILLS } from '../skills/skill-count-unit';
-import type { SkillUpgradeEntry } from '../skills/skill-upgrade-values';
-import type { WeaponType } from '../items/item-identifiers';
 import { FOCUS_WEIGHT_MULTIPLIER } from '../achievements/achievement.constants';
-import { RUN_LEVEL_CARD_CHOICES } from '../combat/combat.constants';
-import { RARITIES } from '../items';
-import { getStartSkill } from '../jobs/jobs.rules';
-import type { JobId } from '../jobs/job.constants';
-import { ACTIVE_SKILL_SPECS, PASSIVE_SKILL_SPECS } from '../skills/skill-specs.catalog';
-import { getJobSkillPool } from '../skills/job-skill-pool.catalog';
-import { getJobLineage } from '../talents/talent.rules';
-import { RARITY_UPGRADE_MULTS } from '../combat/battle-constants';
-import { BattlePickerChoiceKind, type BattlePickerChoice } from './picker-state';
-import { rollQualityIndex } from '../loot/loot-system';
-import { rollSkillUpgrade } from '../skills/rules/skill-upgrade-roll';
-import {
-  eligibleCastCards, eligibleEvolution, eligibleThresholdCards, EVOLVE_EFFECT, EVOLVE_RARITY,
-} from '../skills/mechanic-cards.catalog';
-import type { RuntimeSkillSlot } from '../skills/skill-execution-host';
 import {
   passiveBonuses, rollPassiveBonuses, type PassiveBonuses, type PassiveProgress,
 } from '../characters/stats/passive-upgrade';
+import { RARITY_UPGRADE_MULTS } from '../combat/battle-constants';
+import { RUN_LEVEL_CARD_CHOICES } from '../combat/combat.constants';
+import { RARITIES } from '../items';
+import type { WeaponType } from '../items/item-identifiers';
+import type { JobId } from '../jobs/job.constants';
+import { getStartSkill } from '../jobs/jobs.rules';
+import { rollQualityIndex } from '../loot/loot-system';
+import { getJobSkillPool } from '../skills/job-skill-pool.catalog';
+import {
+  eligibleCastCards, eligibleEvolution, eligibleThresholdCards, EVOLVE_EFFECT, EVOLVE_RARITY,
+} from '../skills/mechanic-cards.catalog';
+import { rollSkillUpgrade } from '../skills/rules/skill-upgrade-roll';
+import { PROJECTILE_CAP_SKILLS } from '../skills/skill-count-unit';
+import type { RuntimeSkillSlot } from '../skills/skill-execution-host';
+import { ACTIVE_SKILL_SPECS, PASSIVE_SKILL_SPECS } from '../skills/skill-specs.catalog';
+import type { SkillUpgradeEntry } from '../skills/skill-upgrade-values';
+import { getJobLineage } from '../talents/talent.rules';
+import { rollExpeditionQuality } from './expedition-quality';
+import { BattlePickerChoiceKind, type BattlePickerChoice } from './picker-state';
+import { talentCards } from './talent-cards';
 
 /** 橘卡強化改出施放類機制卡的機率。 */
 const CAST_CARD_CHANCE = 0.35;
@@ -332,11 +333,11 @@ export function rollLevelUpChoices(ctx: LevelPickerRollContext): BattlePickerCho
     const learned = ctx.activeSkills.filter(slot => !slot.isBasic).length;
     const core = ctx.firstLevel && !learned ? fresh.findIndex(c => c.targetId === ctx.expedition?.core) : -1;
     if (core >= 0) picked.push(fresh.splice(core, 1)[0]!);
-    for (const guaranteed of [buildEvolutionChoice(ctx), buildThresholdChoice(ctx)]) {
-      if (!guaranteed || picked.some(c => c.targetId === guaranteed.targetId)) continue;
-      picked.push(guaranteed);
-      const dup = upgrades.findIndex(c => c.targetId === guaranteed.targetId);
-      if (dup >= 0) upgrades.splice(dup, 1);
+    // 每輪只抽一個天賦候選，避免大池擠掉一般強化與核心保底。
+    if (ctx.expedition.talentPool && learned) {
+      const cards = talentCards(ctx.expedition, ctx.activeSkills, ctx.weaponType, ctx.hasShield)
+        .filter(c => !ctx.banishedIds.has(c.targetId));
+      if (cards.length) upgrades.unshift(takeWeightedChoice(cards, ctx.focusedIds, ctx.rng));
     }
     // 兩個池分開抽。第三格先決定類別，避免大池改變混合輪的機率。
     while (picked.length < RUN_LEVEL_CARD_CHOICES && (fresh.length || upgrades.length)) {

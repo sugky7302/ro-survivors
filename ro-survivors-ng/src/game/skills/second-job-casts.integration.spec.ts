@@ -27,7 +27,7 @@ function setup(job: typeof JobId.Wizard | typeof JobId.Sage, skills: string[], t
   const config: BattleInitConfig = {
     character: { ...character, job, talents, stats: { ...character.stats, int: 80, dex: 30 } },
     stash: normalizeAccountStash({}), stageId: 'prontera', expandedContent: true,
-    difficulty: DEFAULT_DIFFICULTY, testInitialSkills: skills, rng: () => 0.5,
+    difficulty: DEFAULT_DIFFICULTY, testInitialSkills: skills, testInitialTalentEffects: talents, rng: () => 0.5,
     mapBounds: { width: 2400, height: 2400, spawnX: 1200, spawnY: 1200, isWalkable: () => true },
   };
   const sim = new DefaultBattleSimulator();

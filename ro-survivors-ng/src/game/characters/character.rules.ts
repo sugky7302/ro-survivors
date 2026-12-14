@@ -1,3 +1,4 @@
+import { normalizeTalentPool } from '../talents/talent.rules';
 import { expeditionSelection } from '../equipment/loadouts/expedition';
 import { activeAdvancement, secondarySpecialization } from './advancement';
 import { JobId } from '../jobs';
@@ -213,13 +214,14 @@ export function normalizeCharacter(input: CharacterV1): Character {
   const promotion = promotedJob?.rank === 2 && (promotedJob.id === job || promotedJob.base === job)
     ? promotedJob.id : undefined;
 
+  const talents = normalizeTalentPool(saved.talents ?? {}, promotion ?? job, progress.jobLevel, saved.spec, saved);
   return {
     ...saved, ...progress, job, promotion,
     expedition: expeditionSelection.safeParse(saved.expedition).data,
     advancedJob: activeAdvancement(saved), secondarySpec: secondarySpecialization(saved),
     look: { ...saved.look, cloth },
     stats,
-    talents: { ...saved.talents }, equipped: { ...saved.equipped },
+    talents, equipped: { ...saved.equipped },
     record: { ...emptyRecord(), ...saved.record },
     levelRules: Math.max(CURRENT_LEVEL_RULES, saved.levelRules ?? 0),
   };

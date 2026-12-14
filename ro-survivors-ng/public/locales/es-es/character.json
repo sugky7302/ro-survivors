@@ -249,7 +249,7 @@
     "reset": "Restablecer",
     "lock": "Desbloquea la exclusión con el cronista. La habilidad central aparece al subir el primer nivel.",
     "full": "Límite alcanzado. Conserva al menos seis habilidades.",
-    "hint": "Elige qué excluir. La habilidad central aparece al subir el primer nivel.",
+    "hint": "Usa la estrella para garantizar la habilidad principal en la primera subida de nivel.",
     "changed": "Revisa la habilidad central y las exclusiones que ya no son válidas.",
     "weight": "Peso",
     "gear": "Equipo",

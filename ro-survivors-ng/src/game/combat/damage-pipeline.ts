@@ -122,6 +122,7 @@ export const EMPTY_BUFF_SNAPSHOT: ActiveBuffSnapshot = {
 
 /** 可變怪物狀態結構（內部模擬器持有，轉換後輸出為唯讀 BattleMonsterStatuses） */
 export interface MutableMonsterStatuses {
+  shadowStacks?: number;
   poisonLayers?: DotLayer[];
   bleedLayers?: DotLayer[];
   poisonMs: number;
@@ -776,14 +777,14 @@ export interface DotTickDamage {
 /** 原地壓縮到期層，僅結算存活時間內的完整週期。舊存檔沒有分層資料時交由摘要計時。 */
 function tickLayers(
   statuses: MutableMonsterStatuses, kind: 'poison' | 'bleed', dt: number,
-  multiplier: number, steal: number, ticks: DotTickDamage[],
+  multiplier: number, steal: number, ticks: DotTickDamage[], rate = 1,
 ): boolean {
   const layers = kind === 'poison' ? statuses.poisonLayers : statuses.bleedLayers;
   if (!layers?.length) return false;
   const interval = DOT_TICK_INTERVAL_SEC * 1000;
   let retained = 0;
   for (const layer of layers) {
-    layer.tickMs += Math.min(dt, layer.remainingMs);
+    layer.tickMs += Math.min(dt, layer.remainingMs) * rate;
     layer.remainingMs -= dt;
     while (layer.tickMs >= interval) {
       layer.tickMs -= interval;
@@ -812,6 +813,7 @@ export function tickMonsterStatuses(params: {
   readonly easyMode: boolean;
   readonly holdDots?: boolean;
   /** 保留持續傷害原有的一階暴擊基礎。 */
+  readonly venom?: { readonly tickRate: number; readonly criticalEfficiency: number };
   readonly burnCritAdjustment?: number;
   readonly rng: () => number;
 }): DotTickDamage[] {
@@ -852,9 +854,9 @@ export function tickMonsterStatuses(params: {
   if (params.holdDots) return ticks;
 
   const poisonMult = (1 + stats.poisonVuln) * (monsterIsBoss && !easyMode ? BOSS_POISON_MULT : 1);
-  if (statuses.poisonMs > 0 && !tickLayers(statuses, 'poison', dtMs, poisonMult, 0, ticks)) {
+  if (statuses.poisonMs > 0 && !tickLayers(statuses, 'poison', dtMs, poisonMult, 0, ticks, params.venom?.tickRate)) {
     statuses.poisonMs = Math.max(0, statuses.poisonMs - dtMs);
-    statuses.poisonTickMs += dtMs;
+    statuses.poisonTickMs += dtMs * (params.venom?.tickRate ?? 1);
     if (statuses.poisonTickMs >= tickIntervalMs) {
       statuses.poisonTickMs -= tickIntervalMs;
       let dmg = Math.max(
@@ -896,7 +898,7 @@ export function tickMonsterStatuses(params: {
     statuses.burnMs = Math.max(0, statuses.burnMs - dtMs);
     while (statuses.burnTickMs >= tickIntervalMs) {
       statuses.burnTickMs -= tickIntervalMs;
-      const crit = derived.burnCrit > 0 && rng() < stats.critChance + buffs.crit;
+      const crit = !params.venom && derived.burnCrit > 0 && rng() < stats.critChance + buffs.crit;
       const dmg = Math.max(
         1,
         Math.round(statuses.burnDps * DOT_TICK_INTERVAL_SEC * (crit ? stats.critMult + (params.burnCritAdjustment ?? 0) : 1)),
@@ -909,5 +911,13 @@ export function tickMonsterStatuses(params: {
     }
   }
 
+  // 燃燒也只判定一次暴擊。暴傷效率只作用於超過基礎傷害的部分。
+  if (params.venom) {
+    for (const [index, tick] of ticks.entries()) {
+      if (rng() >= stats.critChance + buffs.crit) continue;
+      const bonus = Math.max(0, stats.critMult - 1) * params.venom.criticalEfficiency;
+      ticks[index] = { ...tick, amount: Math.round(tick.amount * (1 + bonus)), crit: true };
+    }
+  }
   return ticks;
 }

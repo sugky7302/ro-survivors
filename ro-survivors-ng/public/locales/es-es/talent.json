@@ -1,4 +1,29 @@
 {
+  "resonance": {
+    "name": "Resonancia elemental",
+    "description": {
+      "1": "Golpes de fuego en objetivos congelados causan 25% de daño de área cada 0,2 s."
+    }
+  },
+  "pool": {
+    "title": "Reserva de talentos",
+    "hint": "Gasta puntos de oficio para desbloquear cartas. El efecto se activa al elegir la carta en la partida.",
+    "card": "Talento",
+    "cost": "{n} pt",
+    "ready": "Desbloqueado",
+    "level": "Nivel de habilidad +1",
+    "banish": "Excluir",
+    "restore": "Restaurar"
+  },
+  "rune": {
+    "shadow": "Apocalipsis sombrío · Desastre de obsidiana y Meteoritos, oscuridad y rotura de armadura",
+    "chain": "Cadena infinita · Hojas fantasma. Ataque básico de ladrón Nv. 5/10. Al acertar Ataque doble hay un 15%/30% de activar Golpe sónico. Crítico garantizado al Nv. 10.",
+    "venom": "Veneno hirviente · Señor de la peste, daño continuo crítico",
+    "refund": "Devolver",
+    "buy": "Asignar",
+    "lock": "Falta runa",
+    "simulated": "La simulación supone que llevas las runas correspondientes."
+  },
   "acolyte0Angelus": {
     "name": "Angelus",
     "description": {
@@ -38,7 +63,7 @@
   "acolyte0AquaSlow": {
     "name": "Charco sagrado",
     "description": {
-      "1": "Empiezas la partida con Aqua Benedicta. Aqua Benedicta ralentiza 0,5 s a los que lo pisan.",
+      "1": "Aqua Benedicta ralentiza 0,5 s a los que lo pisan.",
       "2": "Empiezas la partida con Aqua Benedicta. Aqua Benedicta ralentiza 1 s a los que lo pisan."
     }
   },
@@ -85,7 +110,7 @@
   "acolyte0Fountain": {
     "name": "Fuente de vida",
     "description": {
-      "1": "Empiezas la partida con Curación. Con la vida llena, Curación cae sobre el grupo de enemigos más grande a tiro en vez de sobre ti, y gana mejoras de +objetivo: cada una es un pulso más sobre otro grupo. Cada Curación deja donde cae un charco de Aqua Benedicta, igual que el tuyo (con sus talentos y sus mejoras de la partida), aunque no la lleves."
+      "1": "Con la vida llena, Curación cae sobre el grupo de enemigos más grande a tiro en vez de sobre ti, y gana mejoras de +objetivo: cada una es un pulso más sobre otro grupo. Cada Curación deja donde cae un charco de Aqua Benedicta, igual que el tuyo (con sus talentos y sus mejoras de la partida), aunque no la lleves."
     }
   },
   "acolyte0GraceDmg": {
@@ -193,7 +218,7 @@
   "acolyte1DivineJudgement": {
     "name": "Juicio divino",
     "description": {
-      "1": "Empiezas la partida con Signum Crucis. Mientras dura el suelo de Signum Crucis, cada 2 s caen 2 Luz sagrada sin casteo sobre los 2 enemigos más fuertes que hay dentro del círculo (aunque no lleves Luz sagrada). Si la llevas, con su daño, su área y sus efectos; siempre 2, tenga los objetivos que tenga."
+      "1": "Mientras dura el suelo de Signum Crucis, cada 2 s caen 2 Luz sagrada sin casteo sobre los 2 enemigos más fuertes que hay dentro del círculo (aunque no lleves Luz sagrada). Si la llevas, con su daño, su área y sus efectos; siempre 2, tenga los objetivos que tenga."
     }
   },
   "acolyte1Faith": {
@@ -240,7 +265,7 @@
   "acolyte1LexAeterna": {
     "name": "Lex Aeterna",
     "description": {
-      "1": "Empiezas la partida con Luz sagrada. Luz sagrada hace un 5% más de daño a los marcados por Signum Crucis.",
+      "1": "Luz sagrada hace un 5% más de daño a los marcados por Signum Crucis.",
       "2": "Empiezas la partida con Luz sagrada. Luz sagrada hace un 10% más de daño a los marcados por Signum Crucis.",
       "3": "Empiezas la partida con Luz sagrada. Luz sagrada hace un 15% más de daño a los marcados por Signum Crucis."
     }
@@ -354,7 +379,7 @@
   "acolyte2LightStrike": {
     "name": "Orbes centinela",
     "description": {
-      "1": "Empiezas la partida con Golpe sagrado. Cada enemigo que golpea Golpe sagrado añade un orbe de Ruwach que gira a tu alrededor durante 6 s y pega un 50% más que uno normal (como mucho 4 a la vez; si llevas Ruwach, se suman a su anillo)."
+      "1": "Cada enemigo que golpea Golpe sagrado añade un orbe de Ruwach que gira a tu alrededor durante 6 s y pega un 50% más que uno normal (como mucho 4 a la vez; si llevas Ruwach, se suman a su anillo)."
     }
   },
   "acolyte2MaceMastery": {
@@ -370,7 +395,7 @@
   "acolyte2RuwachCd": {
     "name": "Orbes veloces",
     "description": {
-      "1": "Empiezas la partida con Ruwach. Los orbes de Ruwach giran un 15% más rápido."
+      "1": "Los orbes de Ruwach giran un 15% más rápido."
     }
   },
   "acolyte2RuwachCount": {
@@ -1021,7 +1046,7 @@
   "archer0CoveringFire": {
     "name": "Disparo de cobertura",
     "description": {
-      "1": "Empiezas la partida con Retirada. +8% de daño en Retirada.",
+      "1": "+8% de daño en Retirada.",
       "2": "Empiezas la partida con Retirada. +16% de daño en Retirada.",
       "3": "Empiezas la partida con Retirada. +24% de daño en Retirada."
     }
@@ -1110,7 +1135,7 @@
   "archer0StrafeStorm": {
     "name": "Tormenta de salvas",
     "description": {
-      "1": "Empiezas la partida con Doble ráfaga. Cada crítico de tu ataque básico tiene un 40% de probabilidad de disparar gratis una salva de Doble ráfaga sobre ese enemigo con un 30% de su daño, sin gastar su enfriamiento."
+      "1": "Cada crítico de tu ataque básico tiene un 40% de probabilidad de disparar gratis una salva de Doble ráfaga sobre ese enemigo con un 30% de su daño, sin gastar su enfriamiento."
     }
   },
   "archer0TwinArrows": {
@@ -1163,7 +1188,7 @@
   "archer1Convergence": {
     "name": "Convergencia elemental",
     "description": {
-      "1": "Empiezas la partida con Tiro arcano. Si el pulso de Tiro arcano arrastra a algún monstruo que esté ardiendo, al cerrarse estalla una explosión de fuego de 3 m que hace daño según tu ATK e INT y deja ardiendo a todos los que alcanza."
+      "1": "Si el pulso de Tiro arcano arrastra a algún monstruo que esté ardiendo, al cerrarse estalla una explosión de fuego de 3 m que hace daño según tu ATK e INT y deja ardiendo a todos los que alcanza."
     }
   },
   "archer1ElementalFocus": {
@@ -1187,7 +1212,7 @@
   "archer1FireArea": {
     "name": "Fuego extendido",
     "description": {
-      "1": "Empiezas la partida con Flecha ígnea. +8% de área en Flecha ígnea.",
+      "1": "+8% de área en Flecha ígnea.",
       "2": "Empiezas la partida con Flecha ígnea. +16% de área en Flecha ígnea.",
       "3": "Empiezas la partida con Flecha ígnea. +24% de área en Flecha ígnea."
     }
@@ -1305,7 +1330,7 @@
   "archer2MoreArrows": {
     "name": "Más flechas",
     "description": {
-      "1": "Empiezas la partida con Aguacero de flechas. +2 pulsos en Aguacero de flechas.",
+      "1": "+2 pulsos en Aguacero de flechas.",
       "2": "Empiezas la partida con Aguacero de flechas. +4 pulsos en Aguacero de flechas."
     }
   },
@@ -1340,7 +1365,7 @@
   "archer2RepelWide": {
     "name": "Saeta aturdidora",
     "description": {
-      "1": "Empiezas la partida con Flecha repulsora. Flecha repulsora tiene un +8% de área y aturde con un 6% de probabilidad.",
+      "1": "Flecha repulsora tiene un +8% de área y aturde con un 6% de probabilidad.",
       "2": "Empiezas la partida con Flecha repulsora. Flecha repulsora tiene un +16% de área y aturde con un 12% de probabilidad.",
       "3": "Empiezas la partida con Flecha repulsora. Flecha repulsora tiene un +24% de área y aturde con un 18% de probabilidad."
     }
@@ -1358,7 +1383,7 @@
   "archer2ShowerVolley": {
     "name": "Andanada extra",
     "description": {
-      "1": "Empiezas la partida con Lluvia de flechas. +1 andanada en Lluvia de flechas."
+      "1": "+1 andanada en Lluvia de flechas."
     }
   },
   "archer2SiegeRain": {
@@ -5324,7 +5349,7 @@
   "mage0FireConduit": {
     "name": "Conducto ígneo",
     "description": {
-      "1": "Empiezas la partida con Saeta de fuego. Saeta de fuego se lleva también las mejoras de Saeta de hielo y Saeta de rayo: las que ganen en la partida (daño, objetivos, bolts, enfriamiento...), sus talentos, su daño de equipo y su Deity."
+      "1": "Saeta de fuego se lleva también las mejoras de Saeta de hielo y Saeta de rayo: las que ganen en la partida (daño, objetivos, bolts, enfriamiento...), sus talentos, su daño de equipo y su Deity."
     }
   },
   "mage0FireInfusion": {
@@ -5365,7 +5390,7 @@
   "mage0FirewallCd": {
     "name": "Muro rápido",
     "description": {
-      "1": "Empiezas la partida con Muro de fuego. +6 de Celeridad en Muro de fuego.",
+      "1": "+6 de Celeridad en Muro de fuego.",
       "2": "Empiezas la partida con Muro de fuego. +12 de Celeridad en Muro de fuego.",
       "3": "Empiezas la partida con Muro de fuego. +18 de Celeridad en Muro de fuego."
     }
@@ -5407,7 +5432,7 @@
   "mage0OrbitFlames": {
     "name": "Llamas orbitales",
     "description": {
-      "1": "Empiezas la partida con Visión. Visión hace +7% de daño y gira un 10% más rápido.",
+      "1": "Visión hace +7% de daño y gira un 10% más rápido.",
       "2": "Empiezas la partida con Visión. Visión hace +14% de daño y gira un 20% más rápido."
     }
   },
@@ -5478,7 +5503,7 @@
   "mage1FrostArea": {
     "name": "Ventisca",
     "description": {
-      "1": "Empiezas la partida con Ola de escarcha. Ola de escarcha suelta una nova de hielo al impactar que congela a todos los enemigos a 2 m (crece con el área)."
+      "1": "Ola de escarcha suelta una nova de hielo al impactar que congela a todos los enemigos a 2 m (crece con el área)."
     }
   },
   "mage1FrostArmor": {
@@ -5542,7 +5567,7 @@
   "mage1WaterConduit": {
     "name": "Conducto gélido",
     "description": {
-      "1": "Empiezas la partida con Saeta de hielo. Saeta de hielo se lleva también las mejoras de Saeta de fuego y Saeta de rayo: las que ganen en la partida (daño, objetivos, bolts, enfriamiento...), sus talentos, su daño de equipo y su Deity. Con Escarcha persistente, Saeta de fuego y Saeta de rayo convertidos en Saeta de hielo también se lo llevan."
+      "1": "Saeta de hielo se lleva también las mejoras de Saeta de fuego y Saeta de rayo: las que ganen en la partida (daño, objetivos, bolts, enfriamiento...), sus talentos, su daño de equipo y su Deity. Con Escarcha persistente, Saeta de fuego y Saeta de rayo convertidos en Saeta de hielo también se lo llevan."
     }
   },
   "mage1WaterInfusion": {
@@ -5572,7 +5597,7 @@
   "mage2Clearcast": {
     "name": "Conjuro libre",
     "description": {
-      "1": "Empiezas la partida con Pulso napalm. Al lanzar Golpe de alma, 10% de probabilidad de reiniciar el enfriamiento de Pulso napalm.",
+      "1": "Al lanzar Golpe de alma, 10% de probabilidad de reiniciar el enfriamiento de Pulso napalm.",
       "2": "Empiezas la partida con Pulso napalm. Al lanzar Golpe de alma, 20% de probabilidad de reiniciar el enfriamiento de Pulso napalm."
     }
   },
@@ -5604,7 +5629,7 @@
   "mage2LordOfStorms": {
     "name": "Caos eléctrico",
     "description": {
-      "1": "Empiezas la partida con Tormenta eléctrica. Tormenta eléctrica tiene +40% de área, arrastra a los monstruos hacia su centro y los ralentiza 2 s."
+      "1": "Tormenta eléctrica tiene +40% de área, arrastra a los monstruos hacia su centro y los ralentiza 2 s."
     }
   },
   "mage2NapalmArea": {
@@ -5647,7 +5672,7 @@
   "mage2SoulSplit": {
     "name": "Alma dividida",
     "description": {
-      "1": "Empiezas la partida con Golpe de alma. Cada alma de Golpe de alma que golpea suelta otra alma hacia otro monstruo cercano, con el 20% de su daño.",
+      "1": "Cada alma de Golpe de alma que golpea suelta otra alma hacia otro monstruo cercano, con el 20% de su daño.",
       "2": "Empiezas la partida con Golpe de alma. Cada alma de Golpe de alma que golpea suelta otra alma hacia otro monstruo cercano, con el 40% de su daño.",
       "3": "Empiezas la partida con Golpe de alma. Cada alma de Golpe de alma que golpea suelta otra alma hacia otro monstruo cercano, con el 60% de su daño.",
       "4": "Empiezas la partida con Golpe de alma. Cada alma de Golpe de alma que golpea suelta otra alma hacia otro monstruo cercano, con el 80% de su daño.",
@@ -5694,7 +5719,7 @@
   "mage2WindConduit": {
     "name": "Conducto voltaico",
     "description": {
-      "1": "Empiezas la partida con Saeta de rayo. Saeta de rayo se lleva también las mejoras de Saeta de fuego y Saeta de hielo: las que ganen en la partida (daño, objetivos, bolts, enfriamiento...), sus talentos, su daño de equipo y su Deity."
+      "1": "Saeta de rayo se lleva también las mejoras de Saeta de fuego y Saeta de hielo: las que ganen en la partida (daño, objetivos, bolts, enfriamiento...), sus talentos, su daño de equipo y su Deity."
     }
   },
   "mage2WindInfusion": {
@@ -5792,7 +5817,7 @@
   "merchant0Vending": {
     "name": "Gran comerciante",
     "description": {
-      "1": "Empiezas la partida con Venta ambulante. Las cápsulas de Venta ambulante hacen un 50% más de daño y marcan 10 s a los que alcanzan: si mueren marcados, sueltan zeny de más."
+      "1": "Las cápsulas de Venta ambulante hacen un 50% más de daño y marcan 10 s a los que alcanzan: si mueren marcados, sueltan zeny de más."
     }
   },
   "merchant0ZenyCd": {
@@ -5813,7 +5838,7 @@
   "merchant0ZenyMark": {
     "name": "Marca duradera",
     "description": {
-      "1": "Empiezas la partida con Lluvia de zeny. La marca de Lluvia de zeny dura 2 s más.",
+      "1": "La marca de Lluvia de zeny dura 2 s más.",
       "2": "Empiezas la partida con Lluvia de zeny. La marca de Lluvia de zeny dura 4 s más.",
       "3": "Empiezas la partida con Lluvia de zeny. La marca de Lluvia de zeny dura 6 s más."
     }
@@ -5886,7 +5911,7 @@
   "merchant1CartTermination": {
     "name": "Carro demoledor",
     "description": {
-      "1": "Empiezas la partida con Revolución del carro. Revolución del carro hace +300% de daño cuando solo alcanza a un enemigo y su carro vuela un +50% más rápido."
+      "1": "Revolución del carro hace +300% de daño cuando solo alcanza a un enemigo y su carro vuela un +50% más rápido."
     }
   },
   "merchant1EnlargeCd": {
@@ -5957,7 +5982,7 @@
   "merchant1RushStun": {
     "name": "Arrollar",
     "description": {
-      "1": "Empiezas la partida con Embestida del carro. Embestida del carro llega un +5% más lejos y, al frenar, tiene un 20% de probabilidad de lanzar Revolución del carro con un 100% de su daño (con sus mejoras si la has aprendido).",
+      "1": "Embestida del carro llega un +5% más lejos y, al frenar, tiene un 20% de probabilidad de lanzar Revolución del carro con un 100% de su daño (con sus mejoras si la has aprendido).",
       "2": "Empiezas la partida con Embestida del carro. Embestida del carro llega un +10% más lejos y, al frenar, tiene un 40% de probabilidad de lanzar Revolución del carro con un 100% de su daño (con sus mejoras si la has aprendido).",
       "3": "Empiezas la partida con Embestida del carro. Embestida del carro llega un +15% más lejos y, al frenar, tiene un 60% de probabilidad de lanzar Revolución del carro con un 100% de su daño (con sus mejoras si la has aprendido).",
       "4": "Empiezas la partida con Embestida del carro. Embestida del carro llega un +20% más lejos y, al frenar, tiene un 80% de probabilidad de lanzar Revolución del carro con un 100% de su daño (con sus mejoras si la has aprendido).",
@@ -6042,7 +6067,7 @@
   "merchant2Maximize": {
     "name": "Poder máximo",
     "description": {
-      "1": "Empiezas la partida con Mammonita. Mammonita gasta 5 zeny al usarse (si los tienes) y entonces hace +35% de daño y un 15% de su daño a los enemigos a 1,5 m de su objetivo (crece con el alcance cuerpo a cuerpo). En la Endless Tower, donde no hay zeny, lo hace siempre sin gastar nada."
+      "1": "Mammonita gasta 5 zeny al usarse (si los tienes) y entonces hace +35% de daño y un 15% de su daño a los enemigos a 1,5 m de su objetivo (crece con el alcance cuerpo a cuerpo). En la Endless Tower, donde no hay zeny, lo hace siempre sin gastar nada."
     }
   },
   "merchant2Melt": {
@@ -10116,14 +10141,14 @@
   "swordsman0MagnumMark": {
     "name": "Llamas de Magnum",
     "description": {
-      "1": "Empiezas la partida con Explosión Magnum. Los enemigos que alcanza Explosión Magnum reciben un +5% de daño durante 4 s.",
+      "1": "Los enemigos que alcanza Explosión Magnum reciben un +5% de daño durante 4 s.",
       "2": "Empiezas la partida con Explosión Magnum. Los enemigos que alcanza Explosión Magnum reciben un +10% de daño durante 4 s."
     }
   },
   "swordsman0ShoutDread": {
     "name": "Pavor",
     "description": {
-      "1": "Empiezas la partida con Grito desmoralizador. Grito desmoralizador ralentiza a los enemigos 1,5 s.",
+      "1": "Grito desmoralizador ralentiza a los enemigos 1,5 s.",
       "2": "Empiezas la partida con Grito desmoralizador. Grito desmoralizador ralentiza a los enemigos 3 s."
     }
   },
@@ -10259,7 +10284,7 @@
   "swordsman1DanceFinale": {
     "name": "Danza de la muerte",
     "description": {
-      "1": "Empiezas la partida con Danza de espadas. Danza de espadas: +1 pulso, +15% de daño."
+      "1": "Danza de espadas: +1 pulso, +15% de daño."
     }
   },
   "swordsman1DoubleSlash": {
@@ -10317,7 +10342,7 @@
   "swordsman2Bulldozer": {
     "name": "Apisonadora",
     "description": {
-      "1": "Empiezas la partida con Embate de escudo. Embate de escudo arrastra a los enemigos que atraviesa (salvo jefes) hasta el final de su recorrido y allí los aplasta: un 40% de su daño, +15% por cada enemigo arrastrado."
+      "1": "Embate de escudo arrastra a los enemigos que atraviesa (salvo jefes) hasta el final de su recorrido y allí los aplasta: un 40% de su daño, +15% por cada enemigo arrastrado."
     }
   },
   "swordsman2EndureCd": {
@@ -10331,7 +10356,7 @@
   "swordsman2EndureHeal": {
     "name": "Tesón",
     "description": {
-      "1": "Empiezas la partida con Aguante. Al activar Aguante recuperas un 5% de la vida que te falta.",
+      "1": "Al activar Aguante recuperas un 5% de la vida que te falta.",
       "2": "Empiezas la partida con Aguante. Al activar Aguante recuperas un 10% de la vida que te falta."
     }
   },
@@ -10842,7 +10867,7 @@
   "thief0BombCount": {
     "name": "Lluvia de frascos",
     "description": {
-      "1": "Empiezas la partida con Bomba de veneno. +1 objetivo en Bomba de veneno."
+      "1": "+1 objetivo en Bomba de veneno."
     }
   },
   "thief0Edp": {
@@ -10980,7 +11005,7 @@
   "thief1FanArea": {
     "name": "Abanico abierto",
     "description": {
-      "1": "Empiezas la partida con Abanico de cuchillos. +8% de área en Abanico de cuchillos.",
+      "1": "+8% de área en Abanico de cuchillos.",
       "2": "Empiezas la partida con Abanico de cuchillos. +16% de área en Abanico de cuchillos."
     }
   },
@@ -11026,7 +11051,7 @@
   "thief1SandArea": {
     "name": "Arena a distancia",
     "description": {
-      "1": "Empiezas la partida con Ataque de arena. +10% de alcance cuerpo a cuerpo en Ataque de arena.",
+      "1": "+10% de alcance cuerpo a cuerpo en Ataque de arena.",
       "2": "Empiezas la partida con Ataque de arena. +20% de alcance cuerpo a cuerpo en Ataque de arena."
     }
   },
@@ -11047,7 +11072,7 @@
   "thief1StoneCount": {
     "name": "Lluvia de piedras",
     "description": {
-      "1": "Empiezas la partida con Lanzar piedra. Lanzar piedra lanza 2 piedras más."
+      "1": "Lanzar piedra lanza 2 piedras más."
     }
   },
   "thief1StoneDmg": {
@@ -11123,7 +11148,7 @@
   "thief2Cloaking": {
     "name": "Sombra errante",
     "description": {
-      "1": "Empiezas la partida con Paso sombrío. Paso sombrío salta a 2 enemigos más (si no hay más, repite sobre el mismo). Cada salto deja un círculo de Abrojos donde apareces, aunque no tengas la skill. Tras el último salto, tus ataques básicos hacen el 600% de su daño durante 2 s."
+      "1": "Paso sombrío salta a 2 enemigos más (si no hay más, repite sobre el mismo). Cada salto deja un círculo de Abrojos donde apareces, aunque no tengas la skill. Tras el último salto, tus ataques básicos hacen el 600% de su daño durante 2 s."
     }
   },
   "thief2DimensionDoor": {
@@ -11194,7 +11219,7 @@
   "thief2ShadowFan": {
     "name": "Salida de las sombras",
     "description": {
-      "1": "Empiezas la partida con Ocultarse. Al salir de Ocultarse lanzas un Abanico de cuchillos con un 300% de su daño, aunque no tengas la skill."
+      "1": "Al salir de Ocultarse lanzas un Abanico de cuchillos con un 300% de su daño, aunque no tengas la skill."
     }
   },
   "thief2Stealth": {
@@ -11905,12 +11930,12 @@
   "calculator": {
     "addPoints": "Poner puntos",
     "backToTheGame": "Volver al juego",
-    "editHint": "Clic en un talento para poner un punto; clic derecho (o el modo Quitar puntos) para quitarlo.",
+    "editHint": "Vuelve a elegir para recuperar los puntos.",
     "finalTalent": "Talento final",
     "firstJobHint": "50 puntos de talento (uno por cada Job Lv), repartidos como quieras entre sus tres ramas.",
-    "heading": "Árboles de talentos",
+    "heading": "Reserva de talentos",
     "inDevelopment": "En desarrollo",
-    "introduction": "Los talentos de todas las clases, tal como están ahora en el juego. Pasa el ratón (o toca) por un talento o una skill para ver lo que hace.",
+    "introduction": "Gasta puntos de oficio para desbloquear cartas. El efecto se activa al elegir la carta en la partida.",
     "learnsASkill": "Aprende una skill",
     "noNdJobYet": "Sin 2nd job por ahora",
     "onlyWithCertainWeapons": "Solo con ciertas armas",
@@ -12020,7 +12045,7 @@
     "name": "Sigilo"
   },
   "panel": {
-    "allocationHint": "Clic: añadir punto · Clic derecho: quitar",
+    "allocationHint": "Vuelve a elegir para recuperar los puntos.",
     "confirmReset": "¿Reiniciar todos los talentos? Recuperas todos los puntos.",
     "point": "{n} punto de talento",
     "points": "{n} puntos de talento"

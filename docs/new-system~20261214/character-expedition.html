@@ -43,16 +43,17 @@ body{padding:2vh 10px}
 #npc p{margin:14px 0}
 .skill:disabled{opacity:1;cursor:default;background:#f4f7fb}
 .skill.core:disabled{background:#fff5da}
+.skill,.star{width:100%}.star{margin-top:4px}.star[aria-pressed=true]{background:#395999;color:white}
 </style>
 <main>
 <header><b>艾琳 · 巫師</b><small>裝備分數　<strong style="color:white">518</strong></small></header>
 <div class="wrap">
 <div class="levels"><div>Base Lv. 72<progress aria-label="基本經驗" max="100" value="78"></progress></div><div>Job Lv. 41<progress id="job" aria-label="職業經驗" max="100" value="56"></progress></div><span>天賦剩餘 3 點</span></div>
-<nav aria-label="角色分頁位置示意"><span>裝備</span><b aria-current="page">出征配置</b><span>背包</span><span>卡片</span><span>寵物</span><span>外觀</span><span>素質</span><span>天賦</span></nav>
+<nav aria-label="角色分頁位置示意"><span>裝備</span><b aria-current="page">出征配置</b><span>背包</span><span>卡片</span><span>寵物</span><span>外觀</span><span>素質</span><span>職業</span></nav>
 <div class="row"><label>預設組合　<select id="preset"><option>烈焰連擊</option><option>冰雷控場</option><option disabled>空白 3</option><option disabled>空白 4</option><option disabled>空白 5</option><option disabled>自訂配置</option></select></label><strong id="current"></strong></div>
 <div class="setup">
 <b>武器普攻　法杖攻擊</b>
-<label>核心技能　<select id="core"></select></label>
+<b id="core" aria-live="polite"></b>
 <small>首次升級保證出現核心技能，仍可改選其他招式。</small>
 </div>
 <section>
@@ -127,14 +128,16 @@ function icon(id){
 function render(){
  preset.selectedIndex=presetIndex(draft);
  current.textContent='使用中 · '+preset.options[presetIndex(active)].text;
- core.value=draft.core;
- for(const opt of core.options)opt.disabled=draft.out.includes(Number(opt.value));
+ core.textContent='核心技能　'+(skills[draft.core]?.[0]??'不指定');
  gate.hidden=unlocked;
  const full=draft.out.length>=limit;
  counter.textContent=!unlocked?'未解鎖　候選 '+ids.length+' 招':'放逐 '+draft.out.length+' / '+limit+'　候選 '+(ids.length-draft.out.length)+' 招';
  for(const id of ids){
-  const b=pool.children[id],out=draft.out.includes(id),star=id===draft.core;
-  b.disabled=!unlocked;
+  const [b,starButton]=pool.children[id].children,out=draft.out.includes(id),star=id===draft.core;
+  b.disabled=!unlocked||star||(!out&&full);
+  starButton.disabled=out;
+  starButton.setAttribute('aria-pressed',String(star));
+  starButton.textContent=star?'★ 取消核心':'☆ 指定核心';
   const tag=star?'★ 核心 · 首輪保障':!unlocked?'候選技能':out?'⊘ 已放逐 · 恢復':full?'額度已滿':id===0?'裝備 +1 · 權重 150':id===2?'符文 · 權重 200':id===3?'光環 · 可放逐':'可放逐';
   b.className='skill '+(star?'core':!out&&weight(id)>100?'boost':'');
   b.setAttribute('aria-pressed',out);
@@ -148,10 +151,17 @@ function render(){
  diff.textContent=changes.join('、')||'目前配置已套用';
  apply.disabled=cancel.disabled=!changes.length;reset.disabled=!unlocked||!draft.out.length
 }
-core.add(new Option('不指定',-1));
 for(const id of ids){
- core.add(new Option(skills[id][0],id));
+ const group=document.createElement('div');
  const b=document.createElement('button');
+ const star=document.createElement('button');
+ star.className='star';
+ star.setAttribute('aria-label',skills[id][0]+'核心技能');
+ star.onclick=()=>{
+  if(draft.out.includes(id))return;
+  draft.core=draft.core===id?-1:id;
+  render()
+ };
  b.onclick=()=>{
   if(!unlocked)return;
   if(draft.core===id){hint.textContent='請先更換或清除核心技能。';return}
@@ -159,7 +169,7 @@ for(const id of ids){
   else if(draft.out.length<limit)draft.out.push(id);
   render()
  };
- pool.append(b)
+ group.append(b,star);pool.append(group)
 }
 visit.onclick=()=>npc.showModal();
 back.onclick=()=>npc.close();
@@ -170,10 +180,9 @@ buy.onclick=()=>{
  npc.close();
  render();
  hint.textContent='已解鎖放逐 · 剩餘 0 點。點按技能即可放逐，或重新選擇預設。';
- pool.querySelector('[aria-disabled="false"]')?.focus()
+ pool.querySelector('button:enabled')?.focus()
 };
-core.onchange=()=>{draft.core=Number(core.value);render()};
-reset.onclick=()=>{draft.out=[];render();pool.firstChild.focus()};
+reset.onclick=()=>{draft.out=[];render();pool.querySelector('button:enabled')?.focus()};
 preset.onchange=()=>{draft=previewPreset(preset.selectedIndex);render()};
 cancel.onclick=()=>{draft=structuredClone(active);render();preset.focus()};
 apply.onclick=()=>{active=structuredClone(draft);render();preset.focus()};

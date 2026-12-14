@@ -365,7 +365,8 @@ describe('E10 掉落與拾取', () => {
 
     const original = config();
     const merchant = config({
-      character: { ...original.character, job: 'merchant', talents: { 'merchant.0.good_eye': 3 } },
+      character: { ...original.character, job: 'merchant' },
+      testInitialTalentEffects: { 'merchant.0.good_eye': 3 },
     });
     const discount = restore(merchant, { pickups: [chest], zeny: 26 });
     expect(discount.getState().player.stats.chestDiscount).toBeCloseTo(0.12);

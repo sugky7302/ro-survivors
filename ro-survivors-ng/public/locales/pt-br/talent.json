@@ -1,4 +1,29 @@
 {
+  "resonance": {
+    "name": "Ressonância elemental",
+    "description": {
+      "1": "Ataques de fogo em alvos congelados causam 25% de dano em área a cada 0,2 s."
+    }
+  },
+  "pool": {
+    "title": "Talentos da classe",
+    "hint": "Use pontos de classe para liberar cartas. O efeito começa ao escolher a carta na partida.",
+    "card": "Talento",
+    "cost": "{n} pt",
+    "ready": "Liberado",
+    "level": "Nível da habilidade +1",
+    "banish": "Banir",
+    "restore": "Restaurar"
+  },
+  "rune": {
+    "shadow": "Apocalipse sombrio · Desastre de obsidiana e Meteoros, trevas e quebra de armadura",
+    "chain": "Corrente infinita · Lâminas Fantasmas. Ataque básico de Gatuno Nv. 5/10. Acertos de Ataque Duplo têm 15%/30% de ativar Lâminas Destruidoras. Crítico garantido no Nv. 10.",
+    "venom": "Veneno fervente · Senhor da peste, dano contínuo crítico",
+    "refund": "Devolver",
+    "buy": "Alocar",
+    "lock": "Falta runa",
+    "simulated": "A simulação presume que as runas correspondentes estão equipadas."
+  },
   "acolyte0Angelus": {
     "name": "Angelus",
     "description": {
@@ -38,7 +63,7 @@
   "acolyte0AquaSlow": {
     "name": "Poça Sagrada",
     "description": {
-      "1": "Você começa a partida com Aqua Benedicta. A habilidade desacelera por 0,5 s quem estiver na área.",
+      "1": "A habilidade desacelera por 0,5 s quem estiver na área.",
       "2": "Você começa a partida com Aqua Benedicta. A habilidade desacelera por 1 s quem estiver na área."
     }
   },
@@ -85,7 +110,7 @@
   "acolyte0Fountain": {
     "name": "Fonte da Vida",
     "description": {
-      "1": "Você começa a partida com Curar. Com o HP cheio, Curar atinge o maior grupo de inimigos ao alcance em vez de você e recebe melhorias de +alvo: cada uma acrescenta um pulso em outro grupo. Cada Curar deixa uma poça de Aqua Benedicta no local atingido, igual à sua (com seus talentos e melhorias da partida), mesmo sem possuir essa habilidade."
+      "1": "Com o HP cheio, Curar atinge o maior grupo de inimigos ao alcance em vez de você e recebe melhorias de +alvo: cada uma acrescenta um pulso em outro grupo. Cada Curar deixa uma poça de Aqua Benedicta no local atingido, igual à sua (com seus talentos e melhorias da partida), mesmo sem possuir essa habilidade."
     }
   },
   "acolyte0GraceDmg": {
@@ -193,7 +218,7 @@
   "acolyte1DivineJudgement": {
     "name": "Julgamento Divino",
     "description": {
-      "1": "Você começa a partida com Signum Crucis. Enquanto o chão de Signum Crucis durar, a cada 2 s caem 2 Luzes Divinas sem conjuração sobre os 2 inimigos mais fortes dentro do círculo (mesmo sem você ter Luz Divina). Se você a tiver, com o dano, a área e os efeitos dela; sempre 2, tenha os alvos que tiver."
+      "1": "Enquanto o chão de Signum Crucis durar, a cada 2 s caem 2 Luzes Divinas sem conjuração sobre os 2 inimigos mais fortes dentro do círculo (mesmo sem você ter Luz Divina). Se você a tiver, com o dano, a área e os efeitos dela; sempre 2, tenha os alvos que tiver."
     }
   },
   "acolyte1Faith": {
@@ -354,7 +379,7 @@
   "acolyte2LightStrike": {
     "name": "Orbes Sentinela",
     "description": {
-      "1": "Você começa a partida com Golpe Sagrado. Cada inimigo atingido pelo Golpe Sagrado adiciona um orbe de Revelação que gira ao seu redor por 6 s e causa 50% a mais que um normal (até 4 ao mesmo tempo; se você tiver Revelação, eles se juntam ao seu anel)."
+      "1": "Cada inimigo atingido pelo Golpe Sagrado adiciona um orbe de Revelação que gira ao seu redor por 6 s e causa 50% a mais que um normal (até 4 ao mesmo tempo; se você tiver Revelação, eles se juntam ao seu anel)."
     }
   },
   "acolyte2MaceMastery": {
@@ -1021,7 +1046,7 @@
   "archer0CoveringFire": {
     "name": "Disparo de Cobertura",
     "description": {
-      "1": "Você começa a partida com Recuo. A habilidade recebe +8% de dano.",
+      "1": "A habilidade recebe +8% de dano.",
       "2": "Você começa a partida com Recuo. A habilidade recebe +16% de dano.",
       "3": "Você começa a partida com Recuo. A habilidade recebe +24% de dano."
     }
@@ -1110,7 +1135,7 @@
   "archer0StrafeStorm": {
     "name": "Tempestade de Salvas",
     "description": {
-      "1": "Você começa a partida com Rajada de Flechas. Cada crítico do ataque básico tem 40% de chance de disparar gratuitamente uma salva de Rajada de Flechas contra esse inimigo, causando 30% do dano, sem consumir sua recarga."
+      "1": "Cada crítico do ataque básico tem 40% de chance de disparar gratuitamente uma salva de Rajada de Flechas contra esse inimigo, causando 30% do dano, sem consumir sua recarga."
     }
   },
   "archer0TwinArrows": {
@@ -1187,7 +1212,7 @@
   "archer1FireArea": {
     "name": "Fogo Espalhado",
     "description": {
-      "1": "Você começa a partida com Flecha de Fogo. A habilidade recebe +8% de área.",
+      "1": "A habilidade recebe +8% de área.",
       "2": "Você começa a partida com Flecha de Fogo. A habilidade recebe +16% de área.",
       "3": "Você começa a partida com Flecha de Fogo. A habilidade recebe +24% de área."
     }
@@ -5324,7 +5349,7 @@
   "mage0FireConduit": {
     "name": "Conduto Ígneo",
     "description": {
-      "1": "Você começa a partida com Lanças de Fogo. Lanças de Fogo também leva as melhorias de Lanças de Gelo e Relâmpago: as que ganharem na partida (dano, alvos, lanças, recarga...), os talentos, o dano de equipamento e a Divindade delas."
+      "1": "Lanças de Fogo também leva as melhorias de Lanças de Gelo e Relâmpago: as que ganharem na partida (dano, alvos, lanças, recarga...), os talentos, o dano de equipamento e a Divindade delas."
     }
   },
   "mage0FireInfusion": {
@@ -5542,7 +5567,7 @@
   "mage1WaterConduit": {
     "name": "Conduto Gélido",
     "description": {
-      "1": "Você começa a partida com Lanças de Gelo. Lanças de Gelo também leva as melhorias de Lanças de Fogo e Relâmpago: as que ganharem na partida (dano, alvos, lanças, recarga...), os talentos, o dano de equipamento e a Divindade delas. Com Geada Persistente, as Lanças de Fogo e Relâmpago transformadas em Lanças de Gelo também recebem tudo isso."
+      "1": "Lanças de Gelo também leva as melhorias de Lanças de Fogo e Relâmpago: as que ganharem na partida (dano, alvos, lanças, recarga...), os talentos, o dano de equipamento e a Divindade delas. Com Geada Persistente, as Lanças de Fogo e Relâmpago transformadas em Lanças de Gelo também recebem tudo isso."
     }
   },
   "mage1WaterInfusion": {
@@ -5647,7 +5672,7 @@
   "mage2SoulSplit": {
     "name": "Alma Dividida",
     "description": {
-      "1": "Você começa a partida com Espíritos Anciões. Cada alma de Espíritos Anciões que acerta solta outra alma em outro monstro próximo, com 20% do dano.",
+      "1": "Cada alma de Espíritos Anciões que acerta solta outra alma em outro monstro próximo, com 20% do dano.",
       "2": "Você começa a partida com Espíritos Anciões. Cada alma de Espíritos Anciões que acerta solta outra alma em outro monstro próximo, com 40% do dano.",
       "3": "Você começa a partida com Espíritos Anciões. Cada alma de Espíritos Anciões que acerta solta outra alma em outro monstro próximo, com 60% do dano.",
       "4": "Você começa a partida com Espíritos Anciões. Cada alma de Espíritos Anciões que acerta solta outra alma em outro monstro próximo, com 80% do dano.",
@@ -5694,7 +5719,7 @@
   "mage2WindConduit": {
     "name": "Conduto Voltaico",
     "description": {
-      "1": "Você começa a partida com Relâmpago. Relâmpago também leva as melhorias de Lanças de Fogo e Lanças de Gelo: as que ganharem na partida (dano, alvos, lanças, recarga...), os talentos, o dano de equipamento e a Divindade delas."
+      "1": "Relâmpago também leva as melhorias de Lanças de Fogo e Lanças de Gelo: as que ganharem na partida (dano, alvos, lanças, recarga...), os talentos, o dano de equipamento e a Divindade delas."
     }
   },
   "mage2WindInfusion": {
@@ -6042,7 +6067,7 @@
   "merchant2Maximize": {
     "name": "Amplificar Poder",
     "description": {
-      "1": "Você começa a partida com Mammonita. Ao ser usada, Mammonita gasta 5 zeny, se você tiver, para causar +35% de dano e infligir 15% do seu dano aos inimigos a até 1,5 m do alvo. Essa distância aumenta com o alcance corpo a corpo. Na Torre sem Fim, que não tem zeny, o efeito sempre ocorre sem custo."
+      "1": "Ao ser usada, Mammonita gasta 5 zeny, se você tiver, para causar +35% de dano e infligir 15% do seu dano aos inimigos a até 1,5 m do alvo. Essa distância aumenta com o alcance corpo a corpo. Na Torre sem Fim, que não tem zeny, o efeito sempre ocorre sem custo."
     }
   },
   "merchant2Melt": {
@@ -11905,12 +11930,12 @@
   "calculator": {
     "addPoints": "Pôr pontos",
     "backToTheGame": "Voltar ao jogo",
-    "editHint": "Clique num talento para pôr um ponto; clique direito (ou o modo Tirar pontos) para tirá-lo.",
+    "editHint": "Selecione novamente para recuperar os pontos.",
     "finalTalent": "Talento final",
     "firstJobHint": "50 pontos de talento (um por Nv de Classe), distribuídos como quiser entre os três ramos.",
-    "heading": "Árvores de talentos",
+    "heading": "Talentos da classe",
     "inDevelopment": "Em desenvolvimento",
-    "introduction": "Os talentos de todas as classes, do jeito que estão agora no jogo. Passe o mouse (ou toque) num talento ou habilidade para ver o que faz.",
+    "introduction": "Use pontos de classe para liberar cartas. O efeito começa ao escolher a carta na partida.",
     "learnsASkill": "Aprende uma habilidade",
     "noNdJobYet": "Sem segunda classe por enquanto",
     "onlyWithCertainWeapons": "Só com certas armas",
@@ -12020,7 +12045,7 @@
     "name": "Furtividade"
   },
   "panel": {
-    "allocationHint": "Clique: adicionar ponto · clique direito: remover",
+    "allocationHint": "Selecione novamente para recuperar os pontos.",
     "confirmReset": "Redefinir todos os talentos? Você recuperará todos os pontos.",
     "point": "{n} ponto de talento",
     "points": "{n} pontos de talento"
