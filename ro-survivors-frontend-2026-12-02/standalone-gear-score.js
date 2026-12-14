@@ -1,4 +1,5 @@
 import { BLEED_ON_HIT, HIT_DRAIN_FRACTION, METEOR_ON_HIT, NIGHTMARE_CURSE, createTriggeredSkill } from "./standalone-card-triggers.js";
+import { PUNK, TIMEHOLDER } from "./standalone-clock-tower-cards.js";
 
 // Score stat changes, never card IDs. Conditional effects use an estimated
 // coverage, not the particular enemies in the currently selected stage.
@@ -37,7 +38,9 @@ export function scoreTriggeredSkill(chance, skill, weights) {
 function extendedScore(ext, weights, skills) {
   const {
     orcArcherChance = 0, orcDamage = 0, neutralResist = 0, demonResist = 0,
-    physicalBossDamage = 0, meleeReflect = 0, hunterFlyChance = 0,
+    physicalBossDamage = 0, magicBossDamage = 0, physicalMobDamage = 0,
+    punkSpeed = 0, clockGuard = 0, alarmHp = 0, timeholderMatk = 0,
+    meleeReflect = 0, hunterFlyChance = 0,
     killerMantisChance = 0, darkLordMeteorChance = 0, mayaCounter = 0,
     basicAttackSpeed = 0, killExpBonus = 0, extraDamageTaken = 0, nightmareCurseChance = 0,
     silenceResist = 0, nightmareSlowResist = 0,
@@ -46,8 +49,8 @@ function extendedScore(ext, weights, skills) {
   const killExpScore = killExpBonus * weights.expMult / (1 + extraDamageTaken);
   const limited = orcArcherChance * weights.expMult
     + (silenceResist + nightmareSlowResist) * weights.stunChance * CONTROL_SHARE
-    + orcDamage * weights.damageMult
-    + (neutralResist + demonResist) * weights.damageReduction;
+    + (orcDamage + physicalMobDamage) * weights.damageMult
+    + (neutralResist + demonResist + clockGuard) * weights.damageReduction;
   const triggered = darkLordMeteorChance
     ? scoreTriggeredSkill(darkLordMeteorChance, createTriggeredSkill(skills, METEOR_ON_HIT), weights)
     : 0;
@@ -61,7 +64,11 @@ function extendedScore(ext, weights, skills) {
   );
   return limited * LIMITED_TARGET_SHARE + killExpScore + curse
     + basicAttackSpeed * (weights.basicAttackSpeed ?? 0)
-    + physicalBossDamage * weights.bossEliteMult
+    + (physicalBossDamage + magicBossDamage) * weights.bossEliteMult
+    + alarmHp * (weights.maxHpPct ?? 0)
+    + punkSpeed * (weights.speedMult ?? 0) * PUNK.duration / PUNK.cooldown
+    + timeholderMatk * weights.damageMult
+    + (timeholderMatk ? weights.stunChance * CONTROL_SHARE * TIMEHOLDER.duration / TIMEHOLDER.cooldown : 0)
     + meleeReflect * weights.endureReflect
     // Maya negates the whole hit and counters for ten attack units.
     + mayaCounter * (weights.damageReduction + weights.damageMult * Math.log2(1 + 10))

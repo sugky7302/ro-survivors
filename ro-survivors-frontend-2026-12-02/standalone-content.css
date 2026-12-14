@@ -145,11 +145,38 @@ body:has(#shop:not(.hidden)) .sp-top {
   font-weight: normal;
 }
 
+/* Timeholder's wide ground halo takes up most of the idle frame. */
+#stg-detail .stg-banner-mvp[data-mvp="timeholder"] {
+  right: 4px;
+}
+
+#stg-list .stg-face[data-mvp="timeholder"] img {
+  transform: translateY(5%) scale(1.48);
+}
+
 @media (max-width: 720px), (max-height: 500px) {
   #minimap[data-map="gef_dun01"] .ro-title {
     padding-inline: 3px;
     font: bold 11px Arial, sans-serif;
     text-align: center;
+  }
+
+  #minimap[data-map="c_tower2"] .ro-title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding-inline: 2px;
+    font: bold 10px Arial, sans-serif;
+  }
+
+  #minimap[data-map="c_tower2"] #minimap-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  #minimap[data-map="c_tower2"] #minimap-coords {
+    font-size: 9px;
   }
 }
 
