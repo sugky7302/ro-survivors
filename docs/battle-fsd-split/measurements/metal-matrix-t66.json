@@ -1,0 +1,2987 @@
+{
+  "browser": "Chrome/159.0.8154.58",
+  "cpu": "Apple M1 Pro",
+  "viewport": [
+    1280,
+    800
+  ],
+  "seed": 40702,
+  "runs": [
+    {
+      "count": 75,
+      "variant": "full",
+      "trial": 0,
+      "pace": 1,
+      "wallMs": 5029.39999999851,
+      "steps": {
+        "n": 300,
+        "p50": 0.30000000074505806,
+        "p95": 0.6000000014901161,
+        "p99": 1.6000000014901161,
+        "total": 120.5000000372529
+      },
+      "intervals": {
+        "n": 301,
+        "p50": 16.699999999999818,
+        "p95": 16.700000000000728,
+        "p99": 16.800000000000182,
+        "total": 5016.499999999999
+      },
+      "renders": {
+        "n": 302,
+        "p50": 1.3999999985098839,
+        "p95": 3,
+        "p99": 6.700000002980232,
+        "total": 502.9999999925494
+      },
+      "submissions": {
+        "n": 302,
+        "p50": 0.6999999992549419,
+        "p95": 1.199999999254942,
+        "p99": 4.599999997764826,
+        "total": 263.49999998882413
+      },
+      "minEnemies": 75,
+      "projectiles": 25,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 6951,
+      "hudBatches": 231,
+      "poolStats": {
+        "hits": 110,
+        "requests": 158,
+        "peak": 48
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 21,
+        "textures": 13
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "driftMs": -29.399999998509884,
+      "heap": [
+        17505928,
+        26915652,
+        22009168
+      ]
+    },
+    {
+      "count": 75,
+      "variant": "full",
+      "trial": 1,
+      "pace": 1,
+      "wallMs": 5015.60000000149,
+      "steps": {
+        "n": 300,
+        "p50": 0.30000000074505806,
+        "p95": 0.6999999992549419,
+        "p99": 1.699999999254942,
+        "total": 117.60000002756715
+      },
+      "intervals": {
+        "n": 301,
+        "p50": 16.699999999999818,
+        "p95": 16.799999999999272,
+        "p99": 16.800000000000182,
+        "total": 5016.500000000003
+      },
+      "renders": {
+        "n": 302,
+        "p50": 1.300000000745058,
+        "p95": 2.800000000745058,
+        "p99": 5.300000000745058,
+        "total": 487.5000000372529
+      },
+      "submissions": {
+        "n": 302,
+        "p50": 0.6999999992549419,
+        "p95": 1.2000000029802322,
+        "p99": 3.900000002235174,
+        "total": 253.60000006109476
+      },
+      "minEnemies": 75,
+      "projectiles": 25,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 6954,
+      "hudBatches": 227,
+      "poolStats": {
+        "hits": 109,
+        "requests": 158,
+        "peak": 49
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 21,
+        "textures": 13
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "driftMs": -15.600000001490116,
+      "heap": [
+        17139204,
+        26942308,
+        21719140
+      ]
+    },
+    {
+      "count": 75,
+      "variant": "full",
+      "trial": 2,
+      "pace": 1,
+      "wallMs": 5030.79999999702,
+      "steps": {
+        "n": 300,
+        "p50": 0.30000000074505806,
+        "p95": 0.6000000014901161,
+        "p99": 1,
+        "total": 109.30000003799796
+      },
+      "intervals": {
+        "n": 301,
+        "p50": 16.699999999999818,
+        "p95": 16.700000000000728,
+        "p99": 16.800000000000182,
+        "total": 5016.399999999994
+      },
+      "renders": {
+        "n": 302,
+        "p50": 1.199999999254942,
+        "p95": 2.599999997764826,
+        "p99": 5.199999999254942,
+        "total": 440.00000001490116
+      },
+      "submissions": {
+        "n": 302,
+        "p50": 0.6000000014901161,
+        "p95": 1,
+        "p99": 4.300000000745058,
+        "total": 226.90000002086163
+      },
+      "minEnemies": 75,
+      "projectiles": 25,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 6975,
+      "hudBatches": 246,
+      "poolStats": {
+        "hits": 108,
+        "requests": 158,
+        "peak": 50
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 21,
+        "textures": 13
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "driftMs": -30.799999997019768,
+      "heap": [
+        17193372,
+        32926692,
+        21745260
+      ]
+    },
+    {
+      "count": 75,
+      "variant": "full",
+      "trial": 3,
+      "pace": 1,
+      "wallMs": 5019.60000000149,
+      "steps": {
+        "n": 300,
+        "p50": 0.30000000074505806,
+        "p95": 0.6000000014901161,
+        "p99": 1.3999999985098839,
+        "total": 117.99999998882413
+      },
+      "intervals": {
+        "n": 301,
+        "p50": 16.699999999999818,
+        "p95": 16.700000000000728,
+        "p99": 16.800000000000182,
+        "total": 5016.5
+      },
+      "renders": {
+        "n": 302,
+        "p50": 1.300000000745058,
+        "p95": 2.900000002235174,
+        "p99": 5.5,
+        "total": 489.6000000014901
+      },
+      "submissions": {
+        "n": 302,
+        "p50": 0.6999999992549419,
+        "p95": 1.300000000745058,
+        "p99": 4,
+        "total": 255.29999999329448
+      },
+      "minEnemies": 75,
+      "projectiles": 25,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 6952,
+      "hudBatches": 232,
+      "poolStats": {
+        "hits": 108,
+        "requests": 158,
+        "peak": 50
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 21,
+        "textures": 13
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "driftMs": -19.600000001490116,
+      "heap": [
+        17139940,
+        29706516,
+        21739416
+      ]
+    },
+    {
+      "count": 375,
+      "variant": "full",
+      "trial": 0,
+      "pace": 1,
+      "wallMs": 5027.400000002235,
+      "steps": {
+        "n": 300,
+        "p50": 0.7000000029802322,
+        "p95": 1.2000000029802322,
+        "p99": 1.800000000745058,
+        "total": 232.10000003129244
+      },
+      "intervals": {
+        "n": 301,
+        "p50": 16.699999999999818,
+        "p95": 16.799999999999727,
+        "p99": 16.800000000000182,
+        "total": 5016.467999999997
+      },
+      "renders": {
+        "n": 302,
+        "p50": 2.099999997764826,
+        "p95": 3.199999999254942,
+        "p99": 8.399999998509884,
+        "total": 704.3999999463558
+      },
+      "submissions": {
+        "n": 302,
+        "p50": 0.6000000014901161,
+        "p95": 1.199999999254942,
+        "p99": 3.300000000745058,
+        "total": 238.60000002384186
+      },
+      "minEnemies": 375,
+      "projectiles": 125,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 10609,
+      "hudBatches": 253,
+      "poolStats": {
+        "hits": 442,
+        "requests": 562,
+        "peak": 120
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 20,
+        "textures": 13
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "driftMs": -27.400000002235174,
+      "heap": [
+        17289592,
+        79154592,
+        23861284
+      ]
+    },
+    {
+      "count": 375,
+      "variant": "full",
+      "trial": 1,
+      "pace": 1,
+      "wallMs": 5021.699999999255,
+      "steps": {
+        "n": 300,
+        "p50": 0.7999999970197678,
+        "p95": 1.2999999970197678,
+        "p99": 2,
+        "total": 240.90000000223517
+      },
+      "intervals": {
+        "n": 301,
+        "p50": 16.699999999999818,
+        "p95": 16.700000000000728,
+        "p99": 16.800000000000182,
+        "total": 5016.368
+      },
+      "renders": {
+        "n": 302,
+        "p50": 2,
+        "p95": 3.400000002235174,
+        "p99": 7.800000000745058,
+        "total": 686.4000000357628
+      },
+      "submissions": {
+        "n": 302,
+        "p50": 0.6000000014901161,
+        "p95": 1,
+        "p99": 3.300000000745058,
+        "total": 232.80000000819564
+      },
+      "minEnemies": 375,
+      "projectiles": 125,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 10601,
+      "hudBatches": 263,
+      "poolStats": {
+        "hits": 442,
+        "requests": 562,
+        "peak": 120
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 20,
+        "textures": 13
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "driftMs": -21.699999999254942,
+      "heap": [
+        17388652,
+        78534452,
+        23838304
+      ]
+    },
+    {
+      "count": 375,
+      "variant": "full",
+      "trial": 2,
+      "pace": 1,
+      "wallMs": 5033.60000000149,
+      "steps": {
+        "n": 300,
+        "p50": 0.8000000007450581,
+        "p95": 1.300000000745058,
+        "p99": 2,
+        "total": 249.00000006332994
+      },
+      "intervals": {
+        "n": 301,
+        "p50": 16.699999999999818,
+        "p95": 16.700000000000273,
+        "p99": 16.800000000000182,
+        "total": 5016.5
+      },
+      "renders": {
+        "n": 302,
+        "p50": 2.100000001490116,
+        "p95": 3.800000000745058,
+        "p99": 8,
+        "total": 718.5000000521541
+      },
+      "submissions": {
+        "n": 302,
+        "p50": 0.6000000014901161,
+        "p95": 1.1000000014901161,
+        "p99": 3.399999998509884,
+        "total": 244.600000012666
+      },
+      "minEnemies": 375,
+      "projectiles": 125,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 10485,
+      "hudBatches": 260,
+      "poolStats": {
+        "hits": 442,
+        "requests": 562,
+        "peak": 120
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 20,
+        "textures": 13
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "driftMs": -33.600000001490116,
+      "heap": [
+        17408960,
+        74597352,
+        23877280
+      ]
+    },
+    {
+      "count": 375,
+      "variant": "full",
+      "trial": 3,
+      "pace": 1,
+      "wallMs": 5027.39999999851,
+      "steps": {
+        "n": 300,
+        "p50": 0.7999999970197678,
+        "p95": 1.300000000745058,
+        "p99": 1.9000000022351742,
+        "total": 240.49999994412065
+      },
+      "intervals": {
+        "n": 301,
+        "p50": 16.699999999999818,
+        "p95": 16.799999999999727,
+        "p99": 16.800000000000182,
+        "total": 5016.501999999999
+      },
+      "renders": {
+        "n": 302,
+        "p50": 2.099999997764826,
+        "p95": 3.399999998509884,
+        "p99": 7.399999998509884,
+        "total": 702.2000000439584
+      },
+      "submissions": {
+        "n": 302,
+        "p50": 0.6000000014901161,
+        "p95": 1.199999999254942,
+        "p99": 3.300000000745058,
+        "total": 241.39999999850988
+      },
+      "minEnemies": 375,
+      "projectiles": 125,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 10608,
+      "hudBatches": 264,
+      "poolStats": {
+        "hits": 442,
+        "requests": 562,
+        "peak": 120
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 20,
+        "textures": 13
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "driftMs": -27.399999998509884,
+      "heap": [
+        17400160,
+        58724164,
+        23865932
+      ]
+    },
+    {
+      "count": 750,
+      "variant": "full",
+      "trial": 0,
+      "pace": 1,
+      "wallMs": 5035.5,
+      "steps": {
+        "n": 300,
+        "p50": 1.5,
+        "p95": 2,
+        "p99": 3.400000002235174,
+        "total": 448.90000000968575
+      },
+      "intervals": {
+        "n": 301,
+        "p50": 16.699999999999818,
+        "p95": 16.799999999999727,
+        "p99": 16.800000000000182,
+        "total": 5016.4000000000015
+      },
+      "renders": {
+        "n": 302,
+        "p50": 3,
+        "p95": 4.600000001490116,
+        "p99": 9.100000001490116,
+        "total": 993.1999999657273
+      },
+      "submissions": {
+        "n": 302,
+        "p50": 0.6000000014901161,
+        "p95": 1.300000000745058,
+        "p99": 3.5,
+        "total": 251.79999992623925
+      },
+      "minEnemies": 750,
+      "projectiles": 250,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 15100,
+      "hudBatches": 272,
+      "poolStats": {
+        "hits": 839,
+        "requests": 959,
+        "peak": 120
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 20,
+        "textures": 13
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "driftMs": -35.5,
+      "heap": [
+        17580864,
+        61363008,
+        26358784
+      ]
+    },
+    {
+      "count": 750,
+      "variant": "full",
+      "trial": 1,
+      "pace": 1,
+      "wallMs": 5038.099999997765,
+      "steps": {
+        "n": 300,
+        "p50": 1.5,
+        "p95": 2.099999997764826,
+        "p99": 3.199999999254942,
+        "total": 440.8000000603497
+      },
+      "intervals": {
+        "n": 301,
+        "p50": 16.699999999999818,
+        "p95": 16.799999999999727,
+        "p99": 16.800000000000182,
+        "total": 5016.434
+      },
+      "renders": {
+        "n": 302,
+        "p50": 2.900000002235174,
+        "p95": 4.800000000745058,
+        "p99": 9.100000001490116,
+        "total": 982.0000000074506
+      },
+      "submissions": {
+        "n": 302,
+        "p50": 0.6000000014901161,
+        "p95": 1.2000000029802322,
+        "p99": 3.399999998509884,
+        "total": 249.39999997615814
+      },
+      "minEnemies": 750,
+      "projectiles": 250,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 15099,
+      "hudBatches": 265,
+      "poolStats": {
+        "hits": 839,
+        "requests": 959,
+        "peak": 120
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 20,
+        "textures": 13
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "driftMs": -38.099999997764826,
+      "heap": [
+        17580484,
+        67210564,
+        26371492
+      ]
+    },
+    {
+      "count": 750,
+      "variant": "full",
+      "trial": 2,
+      "pace": 1,
+      "wallMs": 5024.60000000149,
+      "steps": {
+        "n": 300,
+        "p50": 1.3999999985098839,
+        "p95": 2.100000001490116,
+        "p99": 3.300000000745058,
+        "total": 437.19999996572733
+      },
+      "intervals": {
+        "n": 301,
+        "p50": 16.699999999999818,
+        "p95": 16.799999999999727,
+        "p99": 16.800000000000182,
+        "total": 5016.500000000006
+      },
+      "renders": {
+        "n": 302,
+        "p50": 3,
+        "p95": 5,
+        "p99": 11.300000000745058,
+        "total": 984.1000000014901
+      },
+      "submissions": {
+        "n": 302,
+        "p50": 0.6000000014901161,
+        "p95": 1.4000000022351742,
+        "p99": 4,
+        "total": 252.09999999403954
+      },
+      "minEnemies": 750,
+      "projectiles": 250,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 15103,
+      "hudBatches": 247,
+      "poolStats": {
+        "hits": 839,
+        "requests": 959,
+        "peak": 120
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 20,
+        "textures": 13
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "driftMs": -24.600000001490116,
+      "heap": [
+        17520604,
+        55762372,
+        26369716
+      ]
+    },
+    {
+      "count": 750,
+      "variant": "full",
+      "trial": 3,
+      "pace": 1,
+      "wallMs": 5031.60000000149,
+      "steps": {
+        "n": 300,
+        "p50": 1.4000000022351742,
+        "p95": 2.100000001490116,
+        "p99": 3.5,
+        "total": 442.9999999925494
+      },
+      "intervals": {
+        "n": 301,
+        "p50": 16.699999999999818,
+        "p95": 16.700000000000728,
+        "p99": 16.800000000000182,
+        "total": 5016.433999999997
+      },
+      "renders": {
+        "n": 302,
+        "p50": 3.099999997764826,
+        "p95": 4.5,
+        "p99": 8.699999999254942,
+        "total": 1001.3999999910593
+      },
+      "submissions": {
+        "n": 302,
+        "p50": 0.6000000014901161,
+        "p95": 1.300000000745058,
+        "p99": 3.399999998509884,
+        "total": 254.69999996200204
+      },
+      "minEnemies": 750,
+      "projectiles": 250,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 15100,
+      "hudBatches": 271,
+      "poolStats": {
+        "hits": 839,
+        "requests": 959,
+        "peak": 120
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 20,
+        "textures": 13
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "driftMs": -31.600000001490116,
+      "heap": [
+        17586736,
+        63140948,
+        26367268
+      ]
+    },
+    {
+      "count": 1500,
+      "variant": "full",
+      "trial": 0,
+      "pace": 1,
+      "wallMs": 5037.300000000745,
+      "steps": {
+        "n": 300,
+        "p50": 3.300000000745058,
+        "p95": 4.200000002980232,
+        "p99": 6.699999999254942,
+        "total": 965.0000000037253
+      },
+      "intervals": {
+        "n": 299,
+        "p50": 16.699999999999818,
+        "p95": 16.799999999999727,
+        "p99": 16.800000000000182,
+        "total": 5016.401999999997
+      },
+      "renders": {
+        "n": 300,
+        "p50": 5,
+        "p95": 7.299999997019768,
+        "p99": 12.199999999254942,
+        "total": 1646.1999999918044
+      },
+      "submissions": {
+        "n": 300,
+        "p50": 0.6000000014901161,
+        "p95": 2,
+        "p99": 3.600000001490116,
+        "total": 284.4999999701977
+      },
+      "minEnemies": 1500,
+      "projectiles": 500,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 23552,
+      "hudBatches": 270,
+      "poolStats": {
+        "hits": 1701,
+        "requests": 1821,
+        "peak": 120
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 20,
+        "textures": 13
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "driftMs": -37.30000000074506,
+      "heap": [
+        17926496,
+        119905220,
+        31015416
+      ]
+    },
+    {
+      "count": 1500,
+      "variant": "full",
+      "trial": 1,
+      "pace": 1,
+      "wallMs": 5027.300000000745,
+      "steps": {
+        "n": 300,
+        "p50": 3.100000001490116,
+        "p95": 4.399999998509884,
+        "p99": 6.199999999254942,
+        "total": 954.5999999679625
+      },
+      "intervals": {
+        "n": 298,
+        "p50": 16.699999999999818,
+        "p95": 16.700000000000728,
+        "p99": 33.30000000000001,
+        "total": 5016.499999999997
+      },
+      "renders": {
+        "n": 299,
+        "p50": 4.899999998509884,
+        "p95": 6.800000000745058,
+        "p99": 17.5,
+        "total": 1602.6999999508262
+      },
+      "submissions": {
+        "n": 299,
+        "p50": 0.6000000014901161,
+        "p95": 2.099999997764826,
+        "p99": 4.199999999254942,
+        "total": 270.0999999716878
+      },
+      "minEnemies": 1500,
+      "projectiles": 500,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 23042,
+      "hudBatches": 237,
+      "poolStats": {
+        "hits": 1701,
+        "requests": 1821,
+        "peak": 120
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 20,
+        "textures": 13
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "driftMs": -27.300000000745058,
+      "heap": [
+        17866916,
+        100735856,
+        31024964
+      ]
+    },
+    {
+      "count": 1500,
+      "variant": "full",
+      "trial": 2,
+      "pace": 1,
+      "wallMs": 5026.29999999702,
+      "steps": {
+        "n": 300,
+        "p50": 3.2999999970197678,
+        "p95": 4.200000002980232,
+        "p99": 5.700000002980232,
+        "total": 948.5
+      },
+      "intervals": {
+        "n": 299,
+        "p50": 16.699999999999818,
+        "p95": 16.799999999999727,
+        "p99": 16.800000000000182,
+        "total": 5016.499999999994
+      },
+      "renders": {
+        "n": 300,
+        "p50": 4.899999998509884,
+        "p95": 6.600000001490116,
+        "p99": 14.199999999254942,
+        "total": 1596.7000000104308
+      },
+      "submissions": {
+        "n": 300,
+        "p50": 0.6000000014901161,
+        "p95": 2,
+        "p99": 4.100000001490116,
+        "total": 273.5000000074506
+      },
+      "minEnemies": 1500,
+      "projectiles": 500,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 23552,
+      "hudBatches": 254,
+      "poolStats": {
+        "hits": 1701,
+        "requests": 1821,
+        "peak": 120
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 20,
+        "textures": 13
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "driftMs": -26.299999997019768,
+      "heap": [
+        17833116,
+        101509532,
+        31035384
+      ]
+    },
+    {
+      "count": 1500,
+      "variant": "full",
+      "trial": 3,
+      "pace": 1,
+      "wallMs": 5022.79999999702,
+      "steps": {
+        "n": 300,
+        "p50": 3.2000000029802322,
+        "p95": 4.200000002980232,
+        "p99": 6.700000002980232,
+        "total": 952.9000000059605
+      },
+      "intervals": {
+        "n": 298,
+        "p50": 16.699999999999818,
+        "p95": 16.799999999999272,
+        "p99": 33.299999999999955,
+        "total": 5016.500000000002
+      },
+      "renders": {
+        "n": 299,
+        "p50": 5,
+        "p95": 7.199999999254942,
+        "p99": 17.100000001490116,
+        "total": 1627.7999999821186
+      },
+      "submissions": {
+        "n": 299,
+        "p50": 0.6000000014901161,
+        "p95": 1.8999999985098839,
+        "p99": 3.600000001490116,
+        "total": 268.00000002235174
+      },
+      "minEnemies": 1500,
+      "projectiles": 500,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 23038,
+      "hudBatches": 245,
+      "poolStats": {
+        "hits": 1701,
+        "requests": 1821,
+        "peak": 120
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 20,
+        "textures": 13
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "driftMs": -22.799999997019768,
+      "heap": [
+        17839252,
+        107198156,
+        31027312
+      ]
+    },
+    {
+      "count": 75,
+      "variant": "full",
+      "trial": 0,
+      "pace": 2,
+      "wallMs": 2534.39999999851,
+      "steps": {
+        "n": 300,
+        "p50": 0.30000000074505806,
+        "p95": 0.6000000014901161,
+        "p99": 1.3999999985098839,
+        "total": 101.10000001639128
+      },
+      "intervals": {
+        "n": 151,
+        "p50": 16.699999999999818,
+        "p95": 16.700000000000273,
+        "p99": 16.800000000000182,
+        "total": 2516.599999999996
+      },
+      "renders": {
+        "n": 152,
+        "p50": 1.5,
+        "p95": 4.900000002235174,
+        "p99": 11.400000002235174,
+        "total": 299.8999999947846
+      },
+      "submissions": {
+        "n": 152,
+        "p50": 0.7000000029802322,
+        "p95": 3.400000002235174,
+        "p99": 6.399999998509884,
+        "total": 159.40000001341105
+      },
+      "minEnemies": 75,
+      "projectiles": 25,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 3531,
+      "hudBatches": 108,
+      "poolStats": {
+        "hits": 79,
+        "requests": 158,
+        "peak": 79
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 21,
+        "textures": 13
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "driftMs": -68.79999999701977,
+      "heap": [
+        17268032,
+        29696140,
+        21685496
+      ]
+    },
+    {
+      "count": 75,
+      "variant": "full",
+      "trial": 1,
+      "pace": 2,
+      "wallMs": 2510.89999999851,
+      "steps": {
+        "n": 300,
+        "p50": 0.30000000074505806,
+        "p95": 0.6000000014901161,
+        "p99": 1.1000000014901161,
+        "total": 100.09999997541308
+      },
+      "intervals": {
+        "n": 150,
+        "p50": 16.699999999999818,
+        "p95": 16.799999999999955,
+        "p99": 16.800000000000182,
+        "total": 2500
+      },
+      "renders": {
+        "n": 151,
+        "p50": 1.5,
+        "p95": 5.600000001490116,
+        "p99": 8.199999999254942,
+        "total": 295.80000000819564
+      },
+      "submissions": {
+        "n": 151,
+        "p50": 0.6999999992549419,
+        "p95": 4,
+        "p99": 6,
+        "total": 156.2000000178814
+      },
+      "minEnemies": 75,
+      "projectiles": 25,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 3506,
+      "hudBatches": 107,
+      "poolStats": {
+        "hits": 78,
+        "requests": 158,
+        "peak": 80
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 21,
+        "textures": 13
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "driftMs": -21.799999997019768,
+      "heap": [
+        17166484,
+        28198628,
+        21624964
+      ]
+    },
+    {
+      "count": 75,
+      "variant": "full",
+      "trial": 2,
+      "pace": 2,
+      "wallMs": 2516.800000000745,
+      "steps": {
+        "n": 300,
+        "p50": 0.30000000074505806,
+        "p95": 0.6000000014901161,
+        "p99": 1.300000000745058,
+        "total": 102.59999999776483
+      },
+      "intervals": {
+        "n": 151,
+        "p50": 16.699999999999818,
+        "p95": 16.799999999999955,
+        "p99": 16.800000000000182,
+        "total": 2516.6000000000004
+      },
+      "renders": {
+        "n": 152,
+        "p50": 1.6000000014901161,
+        "p95": 5,
+        "p99": 7.800000000745058,
+        "total": 305.19999996572733
+      },
+      "submissions": {
+        "n": 152,
+        "p50": 0.8000000007450581,
+        "p95": 3.699999999254942,
+        "p99": 6.099999997764826,
+        "total": 160.4999999627471
+      },
+      "minEnemies": 75,
+      "projectiles": 25,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 3538,
+      "hudBatches": 105,
+      "poolStats": {
+        "hits": 78,
+        "requests": 158,
+        "peak": 80
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 21,
+        "textures": 13
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "driftMs": -33.600000001490116,
+      "heap": [
+        17145076,
+        31197616,
+        21622516
+      ]
+    },
+    {
+      "count": 75,
+      "variant": "full",
+      "trial": 3,
+      "pace": 2,
+      "wallMs": 2525.900000002235,
+      "steps": {
+        "n": 300,
+        "p50": 0.30000000074505806,
+        "p95": 0.6000000014901161,
+        "p99": 1.2000000029802322,
+        "total": 103.80000000819564
+      },
+      "intervals": {
+        "n": 151,
+        "p50": 16.699999999999818,
+        "p95": 16.700000000000273,
+        "p99": 16.800000000000068,
+        "total": 2516.5999999999976
+      },
+      "renders": {
+        "n": 152,
+        "p50": 1.5,
+        "p95": 5,
+        "p99": 8.599999997764826,
+        "total": 301.1000000052154
+      },
+      "submissions": {
+        "n": 152,
+        "p50": 0.7000000029802322,
+        "p95": 3.599999997764826,
+        "p99": 6.300000000745058,
+        "total": 155.69999999925494
+      },
+      "minEnemies": 75,
+      "projectiles": 25,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 3508,
+      "hudBatches": 125,
+      "poolStats": {
+        "hits": 81,
+        "requests": 158,
+        "peak": 77
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 21,
+        "textures": 13
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "driftMs": -51.80000000447035,
+      "heap": [
+        17144056,
+        29172980,
+        21693124
+      ]
+    },
+    {
+      "count": 375,
+      "variant": "full",
+      "trial": 0,
+      "pace": 2,
+      "wallMs": 2529.699999999255,
+      "steps": {
+        "n": 300,
+        "p50": 0.6999999992549419,
+        "p95": 1.1000000014901161,
+        "p99": 1.800000000745058,
+        "total": 213.69999999180436
+      },
+      "intervals": {
+        "n": 151,
+        "p50": 16.699999999999818,
+        "p95": 16.700000000000273,
+        "p99": 16.799999999999955,
+        "total": 2516.5679999999966
+      },
+      "renders": {
+        "n": 152,
+        "p50": 2.199999999254942,
+        "p95": 5.5,
+        "p99": 13,
+        "total": 408.80000001192093
+      },
+      "submissions": {
+        "n": 152,
+        "p50": 0.6999999992549419,
+        "p95": 3,
+        "p99": 7.600000001490116,
+        "total": 147.09999997913837
+      },
+      "minEnemies": 375,
+      "projectiles": 125,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 5357,
+      "hudBatches": 115,
+      "poolStats": {
+        "hits": 442,
+        "requests": 562,
+        "peak": 120
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 20,
+        "textures": 13
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "driftMs": -59.399999998509884,
+      "heap": [
+        17313548,
+        46004008,
+        23759992
+      ]
+    },
+    {
+      "count": 375,
+      "variant": "full",
+      "trial": 1,
+      "pace": 2,
+      "wallMs": 2526.39999999851,
+      "steps": {
+        "n": 300,
+        "p50": 0.6999999992549419,
+        "p95": 1.199999999254942,
+        "p99": 1.800000000745058,
+        "total": 219.39999999850988
+      },
+      "intervals": {
+        "n": 151,
+        "p50": 16.699999999999818,
+        "p95": 16.700000000000273,
+        "p99": 16.799999999999955,
+        "total": 2516.601999999996
+      },
+      "renders": {
+        "n": 152,
+        "p50": 2.199999999254942,
+        "p95": 5.800000000745058,
+        "p99": 9.799999997019768,
+        "total": 405.600000012666
+      },
+      "submissions": {
+        "n": 152,
+        "p50": 0.6999999992549419,
+        "p95": 3.199999999254942,
+        "p99": 6.799999997019768,
+        "total": 148.39999998360872
+      },
+      "minEnemies": 375,
+      "projectiles": 125,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 5362,
+      "hudBatches": 138,
+      "poolStats": {
+        "hits": 442,
+        "requests": 562,
+        "peak": 120
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 20,
+        "textures": 13
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "driftMs": -52.79999999701977,
+      "heap": [
+        17433028,
+        62358444,
+        23806316
+      ]
+    },
+    {
+      "count": 375,
+      "variant": "full",
+      "trial": 2,
+      "pace": 2,
+      "wallMs": 2522.699999999255,
+      "steps": {
+        "n": 300,
+        "p50": 0.6999999992549419,
+        "p95": 1.199999999254942,
+        "p99": 2.100000001490116,
+        "total": 214.3999999910593
+      },
+      "intervals": {
+        "n": 151,
+        "p50": 16.699999999999818,
+        "p95": 16.700000000000273,
+        "p99": 16.800000000000182,
+        "total": 2516.4999999999973
+      },
+      "renders": {
+        "n": 152,
+        "p50": 2.199999999254942,
+        "p95": 5.399999998509884,
+        "p99": 14.199999999254942,
+        "total": 407.3999999985099
+      },
+      "submissions": {
+        "n": 152,
+        "p50": 0.6999999992549419,
+        "p95": 3,
+        "p99": 9.5,
+        "total": 149.8999999947846
+      },
+      "minEnemies": 375,
+      "projectiles": 125,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 5360,
+      "hudBatches": 116,
+      "poolStats": {
+        "hits": 442,
+        "requests": 562,
+        "peak": 120
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 20,
+        "textures": 13
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "driftMs": -45.399999998509884,
+      "heap": [
+        17305616,
+        50354936,
+        23844908
+      ]
+    },
+    {
+      "count": 375,
+      "variant": "full",
+      "trial": 3,
+      "pace": 2,
+      "wallMs": 2527.300000000745,
+      "steps": {
+        "n": 300,
+        "p50": 0.6999999992549419,
+        "p95": 1.1000000014901161,
+        "p99": 2.100000001490116,
+        "total": 227.100000012666
+      },
+      "intervals": {
+        "n": 151,
+        "p50": 16.699999999999818,
+        "p95": 16.700000000000273,
+        "p99": 16.799999999999955,
+        "total": 2516.533999999996
+      },
+      "renders": {
+        "n": 152,
+        "p50": 2.199999999254942,
+        "p95": 5.399999998509884,
+        "p99": 14.100000001490116,
+        "total": 409.99999998882413
+      },
+      "submissions": {
+        "n": 152,
+        "p50": 0.6999999992549419,
+        "p95": 2.899999998509884,
+        "p99": 7.800000000745058,
+        "total": 150.39999997615814
+      },
+      "minEnemies": 375,
+      "projectiles": 125,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 5361,
+      "hudBatches": 134,
+      "poolStats": {
+        "hits": 442,
+        "requests": 562,
+        "peak": 120
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 20,
+        "textures": 13
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "driftMs": -54.600000001490116,
+      "heap": [
+        17433696,
+        63972120,
+        23777660
+      ]
+    },
+    {
+      "count": 750,
+      "variant": "full",
+      "trial": 0,
+      "pace": 2,
+      "wallMs": 2538.699999999255,
+      "steps": {
+        "n": 300,
+        "p50": 1.3999999985098839,
+        "p95": 2,
+        "p99": 3.099999997764826,
+        "total": 427.5
+      },
+      "intervals": {
+        "n": 151,
+        "p50": 16.699999999999818,
+        "p95": 16.799999999999955,
+        "p99": 16.800000000000182,
+        "total": 2516.499999999999
+      },
+      "renders": {
+        "n": 152,
+        "p50": 3.199999999254942,
+        "p95": 6.300000000745058,
+        "p99": 15,
+        "total": 562.2000000327826
+      },
+      "submissions": {
+        "n": 152,
+        "p50": 0.6999999992549419,
+        "p95": 2.900000002235174,
+        "p99": 9,
+        "total": 160.50000002235174
+      },
+      "minEnemies": 750,
+      "projectiles": 250,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 7611,
+      "hudBatches": 140,
+      "poolStats": {
+        "hits": 839,
+        "requests": 959,
+        "peak": 120
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 20,
+        "textures": 13
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "driftMs": -77.39999999850988,
+      "heap": [
+        17587808,
+        91795888,
+        26493992
+      ]
+    },
+    {
+      "count": 750,
+      "variant": "full",
+      "trial": 1,
+      "pace": 2,
+      "wallMs": 2530.199999999255,
+      "steps": {
+        "n": 300,
+        "p50": 1.3999999985098839,
+        "p95": 2,
+        "p99": 3.099999997764826,
+        "total": 422.50000001490116
+      },
+      "intervals": {
+        "n": 150,
+        "p50": 16.699999999999818,
+        "p95": 16.799999999999955,
+        "p99": 16.800000000000182,
+        "total": 2516.5339999999987
+      },
+      "renders": {
+        "n": 151,
+        "p50": 3.100000001490116,
+        "p95": 6.199999999254942,
+        "p99": 20.699999999254942,
+        "total": 563.1999999955297
+      },
+      "submissions": {
+        "n": 151,
+        "p50": 0.6999999992549419,
+        "p95": 3,
+        "p99": 11.5,
+        "total": 159.30000000447035
+      },
+      "minEnemies": 750,
+      "projectiles": 250,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 7597,
+      "hudBatches": 132,
+      "poolStats": {
+        "hits": 839,
+        "requests": 959,
+        "peak": 120
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 20,
+        "textures": 13
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "driftMs": -60.399999998509884,
+      "heap": [
+        17597520,
+        78579320,
+        26404640
+      ]
+    },
+    {
+      "count": 750,
+      "variant": "full",
+      "trial": 2,
+      "pace": 2,
+      "wallMs": 2523.10000000149,
+      "steps": {
+        "n": 300,
+        "p50": 1.3999999985098839,
+        "p95": 2.100000001490116,
+        "p99": 3,
+        "total": 421.4999999962747
+      },
+      "intervals": {
+        "n": 151,
+        "p50": 16.699999999999818,
+        "p95": 16.700000000000273,
+        "p99": 16.799999999999955,
+        "total": 2516.5999999999976
+      },
+      "renders": {
+        "n": 152,
+        "p50": 3.199999999254942,
+        "p95": 6.800000000745058,
+        "p99": 13.700000002980232,
+        "total": 566.100000012666
+      },
+      "submissions": {
+        "n": 152,
+        "p50": 0.6999999992549419,
+        "p95": 3.300000000745058,
+        "p99": 6.800000000745058,
+        "total": 161.40000001341105
+      },
+      "minEnemies": 750,
+      "projectiles": 250,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 7862,
+      "hudBatches": 130,
+      "poolStats": {
+        "hits": 839,
+        "requests": 959,
+        "peak": 120
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 20,
+        "textures": 13
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "driftMs": -46.20000000298023,
+      "heap": [
+        17494520,
+        65629064,
+        26413912
+      ]
+    },
+    {
+      "count": 750,
+      "variant": "full",
+      "trial": 3,
+      "pace": 2,
+      "wallMs": 2528.89999999851,
+      "steps": {
+        "n": 300,
+        "p50": 1.3999999985098839,
+        "p95": 1.9000000022351742,
+        "p99": 3.300000000745058,
+        "total": 422.00000002607703
+      },
+      "intervals": {
+        "n": 151,
+        "p50": 16.699999999999818,
+        "p95": 16.700000000000273,
+        "p99": 16.800000000000182,
+        "total": 2516.5019999999986
+      },
+      "renders": {
+        "n": 152,
+        "p50": 3.100000001490116,
+        "p95": 6.300000000745058,
+        "p99": 13,
+        "total": 562.9999999925494
+      },
+      "submissions": {
+        "n": 152,
+        "p50": 0.6000000014901161,
+        "p95": 3.099999997764826,
+        "p99": 6.699999999254942,
+        "total": 152.90000002086163
+      },
+      "minEnemies": 750,
+      "projectiles": 250,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 7861,
+      "hudBatches": 138,
+      "poolStats": {
+        "hits": 839,
+        "requests": 959,
+        "peak": 120
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 20,
+        "textures": 13
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "driftMs": -57.79999999701977,
+      "heap": [
+        17622780,
+        82937608,
+        26420536
+      ]
+    },
+    {
+      "count": 1500,
+      "variant": "full",
+      "trial": 0,
+      "pace": 2,
+      "wallMs": 2536.900000002235,
+      "steps": {
+        "n": 300,
+        "p50": 3.100000001490116,
+        "p95": 4.199999999254942,
+        "p99": 6,
+        "total": 906.4000000357628
+      },
+      "intervals": {
+        "n": 148,
+        "p50": 16.699999999999818,
+        "p95": 16.799999999999955,
+        "p99": 33.299999999999955,
+        "total": 2516.634
+      },
+      "renders": {
+        "n": 149,
+        "p50": 5.300000000745058,
+        "p95": 11.299999997019768,
+        "p99": 20.600000001490116,
+        "total": 918.5000000074506
+      },
+      "submissions": {
+        "n": 149,
+        "p50": 0.6999999992549419,
+        "p95": 3.399999998509884,
+        "p99": 6.5,
+        "total": 181.99999997764826
+      },
+      "minEnemies": 1500,
+      "projectiles": 500,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 11067,
+      "hudBatches": 117,
+      "poolStats": {
+        "hits": 1701,
+        "requests": 1821,
+        "peak": 120
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 20,
+        "textures": 13
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "driftMs": -73.80000000447035,
+      "heap": [
+        17927928,
+        119851500,
+        31260252
+      ]
+    },
+    {
+      "count": 1500,
+      "variant": "full",
+      "trial": 1,
+      "pace": 2,
+      "wallMs": 2541.39999999851,
+      "steps": {
+        "n": 300,
+        "p50": 3,
+        "p95": 4.100000001490116,
+        "p99": 6.199999999254942,
+        "total": 899.099999986589
+      },
+      "intervals": {
+        "n": 144,
+        "p50": 16.699999999999818,
+        "p95": 16.800000000000182,
+        "p99": 33.39999999999998,
+        "total": 2516.600000000001
+      },
+      "renders": {
+        "n": 145,
+        "p50": 5.200000002980232,
+        "p95": 9.100000001490116,
+        "p99": 24.599999997764826,
+        "total": 880.1999999992549
+      },
+      "submissions": {
+        "n": 145,
+        "p50": 0.6999999992549419,
+        "p95": 3.099999997764826,
+        "p99": 11.399999998509884,
+        "total": 174.30000001192093
+      },
+      "minEnemies": 1500,
+      "projectiles": 500,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 10468,
+      "hudBatches": 110,
+      "poolStats": {
+        "hits": 1701,
+        "requests": 1821,
+        "peak": 120
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 20,
+        "textures": 13
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "driftMs": -82.79999999701977,
+      "heap": [
+        17839196,
+        118803716,
+        31236508
+      ]
+    },
+    {
+      "count": 1500,
+      "variant": "full",
+      "trial": 2,
+      "pace": 2,
+      "wallMs": 2537.199999999255,
+      "steps": {
+        "n": 300,
+        "p50": 3,
+        "p95": 4.099999997764826,
+        "p99": 6.300000000745058,
+        "total": 905.6999999880791
+      },
+      "intervals": {
+        "n": 148,
+        "p50": 16.699999999999818,
+        "p95": 16.800000000000182,
+        "p99": 33.400000000000034,
+        "total": 2516.568000000001
+      },
+      "renders": {
+        "n": 149,
+        "p50": 5.200000002980232,
+        "p95": 10.5,
+        "p99": 20.800000000745058,
+        "total": 908.1999999918044
+      },
+      "submissions": {
+        "n": 149,
+        "p50": 0.6999999992549419,
+        "p95": 3.300000000745058,
+        "p99": 6.5,
+        "total": 177.79999997839332
+      },
+      "minEnemies": 1500,
+      "projectiles": 500,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 11041,
+      "hudBatches": 133,
+      "poolStats": {
+        "hits": 1701,
+        "requests": 1821,
+        "peak": 120
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 20,
+        "textures": 13
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "driftMs": -74.39999999850988,
+      "heap": [
+        17816540,
+        135203864,
+        31258272
+      ]
+    },
+    {
+      "count": 1500,
+      "variant": "full",
+      "trial": 3,
+      "pace": 2,
+      "wallMs": 2545.800000000745,
+      "steps": {
+        "n": 300,
+        "p50": 3,
+        "p95": 4.100000001490116,
+        "p99": 5.899999998509884,
+        "total": 900.4999999776483
+      },
+      "intervals": {
+        "n": 148,
+        "p50": 16.699999999999818,
+        "p95": 16.799999999999955,
+        "p99": 33.30000000000001,
+        "total": 2516.5680000000007
+      },
+      "renders": {
+        "n": 149,
+        "p50": 5.300000000745058,
+        "p95": 10,
+        "p99": 20.300000000745058,
+        "total": 899.800000037998
+      },
+      "submissions": {
+        "n": 149,
+        "p50": 0.6999999992549419,
+        "p95": 3.100000001490116,
+        "p99": 6.5,
+        "total": 174.10000002756715
+      },
+      "minEnemies": 1500,
+      "projectiles": 500,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 11042,
+      "hudBatches": 137,
+      "poolStats": {
+        "hits": 1701,
+        "requests": 1821,
+        "peak": 120
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 20,
+        "textures": 13
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "driftMs": -91.60000000149012,
+      "heap": [
+        17811188,
+        43611164,
+        31271876
+      ]
+    },
+    {
+      "count": 75,
+      "variant": "full",
+      "trial": 0,
+      "pace": 3,
+      "wallMs": 1693,
+      "steps": {
+        "n": 300,
+        "p50": 0.19999999925494194,
+        "p95": 0.5,
+        "p99": 1.199999999254942,
+        "total": 84.09999999031425
+      },
+      "intervals": {
+        "n": 101,
+        "p50": 16.699999999999932,
+        "p95": 16.799999999999955,
+        "p99": 16.800000000000068,
+        "total": 1683.3000000000002
+      },
+      "renders": {
+        "n": 102,
+        "p50": 1.3999999985098839,
+        "p95": 5.099999997764826,
+        "p99": 11.5,
+        "total": 204.99999998137355
+      },
+      "submissions": {
+        "n": 102,
+        "p50": 0.6000000014901161,
+        "p95": 3.7999999970197678,
+        "p99": 6.799999997019768,
+        "total": 111.49999999254942
+      },
+      "minEnemies": 75,
+      "projectiles": 25,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 2413,
+      "hudBatches": 77,
+      "poolStats": {
+        "hits": 49,
+        "requests": 158,
+        "peak": 109
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 21,
+        "textures": 13
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "driftMs": -79,
+      "heap": [
+        17190052,
+        26497616,
+        21568996
+      ]
+    },
+    {
+      "count": 75,
+      "variant": "full",
+      "trial": 1,
+      "pace": 3,
+      "wallMs": 1696.1000000014901,
+      "steps": {
+        "n": 300,
+        "p50": 0.20000000298023224,
+        "p95": 0.5,
+        "p99": 1.199999999254942,
+        "total": 87.99999998137355
+      },
+      "intervals": {
+        "n": 101,
+        "p50": 16.700000000000045,
+        "p95": 16.700000000000045,
+        "p99": 16.799999999999955,
+        "total": 1683.2020000000002
+      },
+      "renders": {
+        "n": 102,
+        "p50": 1.5,
+        "p95": 5.100000001490116,
+        "p99": 8.300000000745058,
+        "total": 214.50000002980232
+      },
+      "submissions": {
+        "n": 102,
+        "p50": 0.6999999992549419,
+        "p95": 3.600000001490116,
+        "p99": 6.099999997764826,
+        "total": 113.7000000141561
+      },
+      "minEnemies": 75,
+      "projectiles": 25,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 2405,
+      "hudBatches": 84,
+      "poolStats": {
+        "hits": 49,
+        "requests": 158,
+        "peak": 109
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 21,
+        "textures": 13
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "driftMs": -88.30000000447035,
+      "heap": [
+        17257612,
+        29530632,
+        21584476
+      ]
+    },
+    {
+      "count": 75,
+      "variant": "full",
+      "trial": 2,
+      "pace": 3,
+      "wallMs": 1692.0999999977648,
+      "steps": {
+        "n": 300,
+        "p50": 0.20000000298023224,
+        "p95": 0.5,
+        "p99": 1.199999999254942,
+        "total": 89.40000001341105
+      },
+      "intervals": {
+        "n": 101,
+        "p50": 16.699999999999932,
+        "p95": 16.799999999999955,
+        "p99": 16.799999999999955,
+        "total": 1683.234
+      },
+      "renders": {
+        "n": 102,
+        "p50": 1.5,
+        "p95": 5.100000001490116,
+        "p99": 11.5,
+        "total": 216.69999998435378
+      },
+      "submissions": {
+        "n": 102,
+        "p50": 0.6999999992549419,
+        "p95": 3.5,
+        "p99": 6.099999997764826,
+        "total": 115.89999997243285
+      },
+      "minEnemies": 75,
+      "projectiles": 25,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 2401,
+      "hudBatches": 89,
+      "poolStats": {
+        "hits": 49,
+        "requests": 158,
+        "peak": 109
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 21,
+        "textures": 13
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "driftMs": -76.29999999329448,
+      "heap": [
+        17262348,
+        29549300,
+        21577496
+      ]
+    },
+    {
+      "count": 75,
+      "variant": "full",
+      "trial": 3,
+      "pace": 3,
+      "wallMs": 1696.4000000022352,
+      "steps": {
+        "n": 300,
+        "p50": 0.20000000298023224,
+        "p95": 0.5,
+        "p99": 1.1000000014901161,
+        "total": 89.3999999947846
+      },
+      "intervals": {
+        "n": 101,
+        "p50": 16.699999999999932,
+        "p95": 16.700000000000045,
+        "p99": 16.700000000000045,
+        "total": 1683.1680000000001
+      },
+      "renders": {
+        "n": 102,
+        "p50": 1.5,
+        "p95": 4.700000002980232,
+        "p99": 11.600000001490116,
+        "total": 214.70000000298023
+      },
+      "submissions": {
+        "n": 102,
+        "p50": 0.6999999992549419,
+        "p95": 3.300000000745058,
+        "p99": 6.5,
+        "total": 115.6000000089407
+      },
+      "minEnemies": 75,
+      "projectiles": 25,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 2403,
+      "hudBatches": 91,
+      "poolStats": {
+        "hits": 49,
+        "requests": 158,
+        "peak": 109
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 21,
+        "textures": 13
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "driftMs": -89.20000000670552,
+      "heap": [
+        17152412,
+        32214480,
+        21571640
+      ]
+    },
+    {
+      "count": 375,
+      "variant": "full",
+      "trial": 0,
+      "pace": 3,
+      "wallMs": 1690.5999999977648,
+      "steps": {
+        "n": 300,
+        "p50": 0.6000000014901161,
+        "p95": 1,
+        "p99": 2,
+        "total": 202.60000000149012
+      },
+      "intervals": {
+        "n": 101,
+        "p50": 16.699999999999932,
+        "p95": 16.799999999999955,
+        "p99": 16.799999999999955,
+        "total": 1683.2
+      },
+      "renders": {
+        "n": 102,
+        "p50": 2.300000000745058,
+        "p95": 6.300000000745058,
+        "p99": 14.899999998509884,
+        "total": 303.59999998286366
+      },
+      "submissions": {
+        "n": 102,
+        "p50": 0.6999999992549419,
+        "p95": 3.199999999254942,
+        "p99": 8.300000000745058,
+        "total": 115.30000000819564
+      },
+      "minEnemies": 375,
+      "projectiles": 125,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 3498,
+      "hudBatches": 81,
+      "poolStats": {
+        "hits": 442,
+        "requests": 562,
+        "peak": 120
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 20,
+        "textures": 13
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "driftMs": -71.79999999329448,
+      "heap": [
+        17317740,
+        37278380,
+        23705184
+      ]
+    },
+    {
+      "count": 375,
+      "variant": "full",
+      "trial": 1,
+      "pace": 3,
+      "wallMs": 1693.5,
+      "steps": {
+        "n": 300,
+        "p50": 0.6000000014901161,
+        "p95": 1.1000000014901161,
+        "p99": 1.800000000745058,
+        "total": 207.30000001192093
+      },
+      "intervals": {
+        "n": 101,
+        "p50": 16.699999999999818,
+        "p95": 16.799999999999955,
+        "p99": 16.799999999999955,
+        "total": 1683.2019999999998
+      },
+      "renders": {
+        "n": 102,
+        "p50": 2.600000001490116,
+        "p95": 5.899999998509884,
+        "p99": 14.899999998509884,
+        "total": 316.5999999642372
+      },
+      "submissions": {
+        "n": 102,
+        "p50": 0.7000000029802322,
+        "p95": 3.400000002235174,
+        "p99": 9.100000001490116,
+        "total": 120.39999998733401
+      },
+      "minEnemies": 375,
+      "projectiles": 125,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 3628,
+      "hudBatches": 94,
+      "poolStats": {
+        "hits": 442,
+        "requests": 562,
+        "peak": 120
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 20,
+        "textures": 13
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "driftMs": -80.5,
+      "heap": [
+        17401076,
+        43523072,
+        23692624
+      ]
+    },
+    {
+      "count": 375,
+      "variant": "full",
+      "trial": 2,
+      "pace": 3,
+      "wallMs": 1695.3999999985099,
+      "steps": {
+        "n": 300,
+        "p50": 0.6000000014901161,
+        "p95": 1,
+        "p99": 2,
+        "total": 201.69999998807907
+      },
+      "intervals": {
+        "n": 101,
+        "p50": 16.699999999999932,
+        "p95": 16.799999999999955,
+        "p99": 16.799999999999955,
+        "total": 1683.2000000000003
+      },
+      "renders": {
+        "n": 102,
+        "p50": 2.5,
+        "p95": 5.800000000745058,
+        "p99": 14.899999998509884,
+        "total": 306.8999999910593
+      },
+      "submissions": {
+        "n": 102,
+        "p50": 0.6999999992549419,
+        "p95": 3.100000001490116,
+        "p99": 9,
+        "total": 116.89999997243285
+      },
+      "minEnemies": 375,
+      "projectiles": 125,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 3628,
+      "hudBatches": 94,
+      "poolStats": {
+        "hits": 442,
+        "requests": 562,
+        "peak": 120
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 20,
+        "textures": 13
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "driftMs": -86.19999999552965,
+      "heap": [
+        17265368,
+        43462336,
+        23698792
+      ]
+    },
+    {
+      "count": 375,
+      "variant": "full",
+      "trial": 3,
+      "pace": 3,
+      "wallMs": 1689.3999999985099,
+      "steps": {
+        "n": 300,
+        "p50": 0.6000000014901161,
+        "p95": 1.1000000014901161,
+        "p99": 2,
+        "total": 206.49999997019768
+      },
+      "intervals": {
+        "n": 101,
+        "p50": 16.69999999999999,
+        "p95": 16.700000000000045,
+        "p99": 16.799999999999955,
+        "total": 1683.2000000000003
+      },
+      "renders": {
+        "n": 102,
+        "p50": 2.400000002235174,
+        "p95": 5.800000000745058,
+        "p99": 15.100000001490116,
+        "total": 309.2999999821186
+      },
+      "submissions": {
+        "n": 102,
+        "p50": 0.7000000029802322,
+        "p95": 3.100000001490116,
+        "p99": 10.699999999254942,
+        "total": 117.49999999254942
+      },
+      "minEnemies": 375,
+      "projectiles": 125,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 3621,
+      "hudBatches": 86,
+      "poolStats": {
+        "hits": 442,
+        "requests": 562,
+        "peak": 120
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 20,
+        "textures": 13
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "driftMs": -68.19999999552965,
+      "heap": [
+        17401828,
+        43286836,
+        23707852
+      ]
+    },
+    {
+      "count": 750,
+      "variant": "full",
+      "trial": 0,
+      "pace": 3,
+      "wallMs": 1697.0999999977648,
+      "steps": {
+        "n": 300,
+        "p50": 1.3999999985098839,
+        "p95": 1.9000000022351742,
+        "p99": 4.300000000745058,
+        "total": 416.90000001341105
+      },
+      "intervals": {
+        "n": 100,
+        "p50": 16.699999999999932,
+        "p95": 16.799999999999955,
+        "p99": 16.800000000000182,
+        "total": 1683.1999999999998
+      },
+      "renders": {
+        "n": 101,
+        "p50": 3.400000002235174,
+        "p95": 7.300000000745058,
+        "p99": 20,
+        "total": 426.09999999031425
+      },
+      "submissions": {
+        "n": 101,
+        "p50": 0.7000000029802322,
+        "p95": 3,
+        "p99": 11.199999999254942,
+        "total": 130.80000001564622
+      },
+      "minEnemies": 750,
+      "projectiles": 250,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 4844,
+      "hudBatches": 90,
+      "poolStats": {
+        "hits": 839,
+        "requests": 959,
+        "peak": 120
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 20,
+        "textures": 13
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "driftMs": -91.29999999329448,
+      "heap": [
+        17617776,
+        82828612,
+        26313288
+      ]
+    },
+    {
+      "count": 750,
+      "variant": "full",
+      "trial": 1,
+      "pace": 3,
+      "wallMs": 1700,
+      "steps": {
+        "n": 300,
+        "p50": 1.3999999985098839,
+        "p95": 1.8999999985098839,
+        "p99": 3.099999997764826,
+        "total": 409.79999999701977
+      },
+      "intervals": {
+        "n": 100,
+        "p50": 16.69999999999999,
+        "p95": 16.700000000000045,
+        "p99": 16.800000000000182,
+        "total": 1683.2
+      },
+      "renders": {
+        "n": 101,
+        "p50": 3.300000000745058,
+        "p95": 7.699999999254942,
+        "p99": 18.5,
+        "total": 409.00000002235174
+      },
+      "submissions": {
+        "n": 101,
+        "p50": 0.6999999992549419,
+        "p95": 3.2000000029802322,
+        "p99": 10.900000002235174,
+        "total": 122.1000000052154
+      },
+      "minEnemies": 750,
+      "projectiles": 250,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 5133,
+      "hudBatches": 80,
+      "poolStats": {
+        "hits": 839,
+        "requests": 959,
+        "peak": 120
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 20,
+        "textures": 13
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "driftMs": -100,
+      "heap": [
+        17494844,
+        74985768,
+        26319276
+      ]
+    },
+    {
+      "count": 750,
+      "variant": "full",
+      "trial": 2,
+      "pace": 3,
+      "wallMs": 1685.7999999970198,
+      "steps": {
+        "n": 300,
+        "p50": 1.3999999985098839,
+        "p95": 2,
+        "p99": 3.199999999254942,
+        "total": 409.3999999910593
+      },
+      "intervals": {
+        "n": 100,
+        "p50": 16.699999999999932,
+        "p95": 16.700000000000045,
+        "p99": 16.799999999999955,
+        "total": 1666.7000000000003
+      },
+      "renders": {
+        "n": 101,
+        "p50": 3.2999999970197678,
+        "p95": 8.400000002235174,
+        "p99": 18.600000001490116,
+        "total": 410.8000000156462
+      },
+      "submissions": {
+        "n": 101,
+        "p50": 0.6999999992549419,
+        "p95": 3.300000000745058,
+        "p99": 10.899999998509884,
+        "total": 123.09999999403954
+      },
+      "minEnemies": 750,
+      "projectiles": 250,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 5117,
+      "hudBatches": 92,
+      "poolStats": {
+        "hits": 839,
+        "requests": 959,
+        "peak": 120
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 20,
+        "textures": 13
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "driftMs": -57.3999999910593,
+      "heap": [
+        17496876,
+        70004440,
+        26375580
+      ]
+    },
+    {
+      "count": 750,
+      "variant": "full",
+      "trial": 3,
+      "pace": 3,
+      "wallMs": 1698.300000000745,
+      "steps": {
+        "n": 300,
+        "p50": 1.300000000745058,
+        "p95": 1.8999999985098839,
+        "p99": 3.2000000029802322,
+        "total": 406.09999998658895
+      },
+      "intervals": {
+        "n": 100,
+        "p50": 16.699999999999818,
+        "p95": 16.799999999999955,
+        "p99": 16.800000000000068,
+        "total": 1683.2000000000003
+      },
+      "renders": {
+        "n": 101,
+        "p50": 3.300000000745058,
+        "p95": 7,
+        "p99": 18.800000000745058,
+        "total": 407.59999998286366
+      },
+      "submissions": {
+        "n": 101,
+        "p50": 0.6999999992549419,
+        "p95": 3.100000001490116,
+        "p99": 10.899999998509884,
+        "total": 121.49999998882413
+      },
+      "minEnemies": 750,
+      "projectiles": 250,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 4857,
+      "hudBatches": 82,
+      "poolStats": {
+        "hits": 839,
+        "requests": 959,
+        "peak": 120
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 20,
+        "textures": 13
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "driftMs": -94.90000000223517,
+      "heap": [
+        17498940,
+        60709320,
+        26327396
+      ]
+    },
+    {
+      "count": 1500,
+      "variant": "full",
+      "trial": 0,
+      "pace": 3,
+      "wallMs": 1715.4000000022352,
+      "steps": {
+        "n": 300,
+        "p50": 3,
+        "p95": 4,
+        "p99": 6.5,
+        "total": 887.0999999903142
+      },
+      "intervals": {
+        "n": 83,
+        "p50": 16.700000000000045,
+        "p95": 33.399999999999864,
+        "p99": 50,
+        "total": 1683.3000000000002
+      },
+      "renders": {
+        "n": 84,
+        "p50": 5.5,
+        "p95": 12.299999997019768,
+        "p99": 38.599999997764826,
+        "total": 580.0999999828637
+      },
+      "submissions": {
+        "n": 84,
+        "p50": 0.6999999992549419,
+        "p95": 3.800000000745058,
+        "p99": 20.699999999254942,
+        "total": 129.1999999806285
+      },
+      "minEnemies": 1500,
+      "projectiles": 500,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 5297,
+      "hudBatches": 75,
+      "poolStats": {
+        "hits": 1701,
+        "requests": 1821,
+        "peak": 120
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 20,
+        "textures": 13
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "driftMs": -146.20000000670552,
+      "heap": [
+        17864052,
+        85414552,
+        31061124
+      ]
+    },
+    {
+      "count": 1500,
+      "variant": "full",
+      "trial": 1,
+      "pace": 3,
+      "wallMs": 1722.300000000745,
+      "steps": {
+        "n": 300,
+        "p50": 3,
+        "p95": 4.199999999254942,
+        "p99": 7.5,
+        "total": 898.5000000298023
+      },
+      "intervals": {
+        "n": 83,
+        "p50": 16.699999999999932,
+        "p95": 33.39999999999998,
+        "p99": 50,
+        "total": 1699.9
+      },
+      "renders": {
+        "n": 84,
+        "p50": 5.300000000745058,
+        "p95": 12,
+        "p99": 36.400000002235174,
+        "total": 567.6999999992549
+      },
+      "submissions": {
+        "n": 84,
+        "p50": 0.6999999992549419,
+        "p95": 3.899999998509884,
+        "p99": 21.700000002980232,
+        "total": 129.39999997988343
+      },
+      "minEnemies": 1500,
+      "projectiles": 500,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 5131,
+      "hudBatches": 80,
+      "poolStats": {
+        "hits": 1701,
+        "requests": 1821,
+        "peak": 120
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 20,
+        "textures": 13
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "driftMs": -166.90000000223517,
+      "heap": [
+        17839508,
+        80014008,
+        31156696
+      ]
+    },
+    {
+      "count": 1500,
+      "variant": "full",
+      "trial": 2,
+      "pace": 3,
+      "wallMs": 1707.5999999977648,
+      "steps": {
+        "n": 300,
+        "p50": 3,
+        "p95": 4.300000000745058,
+        "p99": 7.600000001490116,
+        "total": 902.9000000245869
+      },
+      "intervals": {
+        "n": 80,
+        "p50": 16.700000000000045,
+        "p95": 33.39999999999998,
+        "p99": 50,
+        "total": 1683.3000000000002
+      },
+      "renders": {
+        "n": 81,
+        "p50": 5.800000000745058,
+        "p95": 11.399999998509884,
+        "p99": 37.30000000074506,
+        "total": 570.499999973923
+      },
+      "submissions": {
+        "n": 81,
+        "p50": 0.6999999992549419,
+        "p95": 4.099999997764826,
+        "p99": 21.399999998509884,
+        "total": 129.90000000223517
+      },
+      "minEnemies": 1500,
+      "projectiles": 500,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 5058,
+      "hudBatches": 70,
+      "poolStats": {
+        "hits": 1701,
+        "requests": 1821,
+        "peak": 120
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 20,
+        "textures": 13
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "driftMs": -122.79999999329448,
+      "heap": [
+        17865548,
+        83532176,
+        31160892
+      ]
+    },
+    {
+      "count": 1500,
+      "variant": "full",
+      "trial": 3,
+      "pace": 3,
+      "wallMs": 1710,
+      "steps": {
+        "n": 300,
+        "p50": 3,
+        "p95": 4.100000001490116,
+        "p99": 7.800000000745058,
+        "total": 903.0000000037253
+      },
+      "intervals": {
+        "n": 81,
+        "p50": 16.700000000000045,
+        "p95": 33.30000000000018,
+        "p99": 50,
+        "total": 1683.3999999999999
+      },
+      "renders": {
+        "n": 82,
+        "p50": 5.300000000745058,
+        "p95": 12.100000001490116,
+        "p99": 36.5,
+        "total": 573.9000000059605
+      },
+      "submissions": {
+        "n": 82,
+        "p50": 0.6999999992549419,
+        "p95": 4.300000000745058,
+        "p99": 22.099999997764826,
+        "total": 132.49999999254942
+      },
+      "minEnemies": 1500,
+      "projectiles": 500,
+      "pipeline": null,
+      "gameMs": 5000,
+      "draws": 4914,
+      "hudBatches": 79,
+      "poolStats": {
+        "hits": 1701,
+        "requests": 1821,
+        "peak": 120
+      },
+      "detail": null,
+      "groups": null,
+      "memory": {
+        "geometries": 20,
+        "textures": 13
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "driftMs": -130,
+      "heap": [
+        17840036,
+        94174336,
+        31155856
+      ]
+    }
+  ]
+}

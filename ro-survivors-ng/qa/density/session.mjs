@@ -1,5 +1,5 @@
 /** 在隔離頁面固定輸入與步數。合成分析另行取樣，避免同步物件影響一般效能輪。 */
-export function installSession(config, spawn, count, variant, composition) {
+export function installSession(config, spawn, count, variant, composition, prepareMaya) {
   window.profileSession = (arena, options, hooks, startExpedition, hud, minimap) => {
     options.config = config;
     arena.recordSeed = config.seed;
@@ -34,6 +34,8 @@ export function installSession(config, spawn, count, variant, composition) {
       if (variant === 'cooldownOff') hud.paintCooldowns = () => {};
       if (variant === 'minimapOff') minimap.drawMinimap = () => {};
       spawn(simulator, count);
+      const stress = prepareMaya?.(simulator);
+      const limit = stress ? 600 : 300;
       window.runSample = () => new Promise(resolve => {
         const steps = [];
         const intervals = [];
@@ -79,8 +81,10 @@ export function installSession(config, spawn, count, variant, composition) {
         const step = simulator.step.bind(simulator);
         simulator.step = (...args) => {
           const before = performance.now();
+          stress?.before(steps.length);
           const state = step(...args);
           steps.push(performance.now() - before);
+          stress?.after(steps.length);
           minEnemies = Math.min(minEnemies, state.monsters.length);
           projectiles = Math.max(projectiles, state.projectiles.length);
           return state;
@@ -143,24 +147,25 @@ export function installSession(config, spawn, count, variant, composition) {
             timestamp = time;
             callback(time);
           }),
-          // 最後一幀可能要求補步。只接受第 300 步以前的更新。
-          onUpdate: tick => { if (steps.length < 300) loop.onUpdate(tick); },
+          // 最後一幀可能要求補步。只接受目標步數以內的更新。
+          onUpdate: tick => { if (steps.length < limit) loop.onUpdate(tick); },
           onRender: tick => {
             if (previous !== undefined) intervals.push(timestamp - previous);
             previous = timestamp;
             const before = performance.now();
             loop.onRender(tick);
             renders.push(performance.now() - before);
-            if (pipeline && steps.length < 300) {
+            if (pipeline && steps.length < limit) {
               fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
               if (!fence) throw new Error('無法建立 WebGL 同步物件');
             }
-            if (steps.length < 300) return;
+            if (steps.length < limit) return;
             performance.mark('density-end');
             const wallMs = performance.now() - begin;
             arena.driver.loop.stop();
             observer.disconnect();
             resolve({
+              pace: arena.state.difficulty.pace ?? 1, maya: stress?.counts,
               wallMs, steps, intervals, renders, submissions, minEnemies, projectiles, pipeline,
               gameMs: arena.state.wave.elapsedMs, draws, hudBatches, poolStats,
               detail, groups, memory: renderer.info.memory, fps, dpr: devicePixelRatio, quality: prefs.fxQuality,

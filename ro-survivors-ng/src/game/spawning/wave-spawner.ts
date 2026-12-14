@@ -373,7 +373,6 @@ export function toPublicMonsterState(m: RuntimeMonster, nowMs = 0): BattleMonste
     tier: m.tier,
     elite: m.elite,
     enraged: m.enraged || !!m.tierFury,
-    ...((m.frenzyUntilMs ?? 0) > nowMs && { frenzyRate: bossAttackRate(m, nowMs) }),
     x: m.x,
     y: m.y,
     vx: m.vx,
@@ -392,6 +391,8 @@ export function toPublicMonsterState(m: RuntimeMonster, nowMs = 0): BattleMonste
     telegraph,
     statuses: toPublicMonsterStatuses(m.statuses),
   };
+  // 每步都要建立所有怪物的畫面狀態。僅在狂怒期間追加欄位，避免一般怪物逐隻展開物件。
+  if ((m.frenzyUntilMs ?? 0) > nowMs) state.frenzyRate = bossAttackRate(m, nowMs);
   if (m.isT3Unit) state.isT3Unit = true;
   if (m.rangedAnimLeftMs) state.rangedAttackAnimMs = MONSTER_ATTACK_ANIMATION_MS - m.rangedAnimLeftMs;
   if (m.meleeAnimLeftMs) state.meleeAttackAnimMs = (m.def.bossMelee?.animationMs ?? MONSTER_ATTACK_ANIMATION_MS) - m.meleeAnimLeftMs;

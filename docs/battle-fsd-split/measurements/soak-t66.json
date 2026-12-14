@@ -1,0 +1,1549 @@
+{
+  "browser": "Chrome/159.0.8154.58",
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+  "windows": [
+    {
+      "wall": 15032.39999999851,
+      "game": 15033,
+      "heap": 51278124,
+      "dom": {
+        "documents": 3,
+        "nodes": 2037,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 838,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016.099999999999,
+        "draws": 28618,
+        "p50": 16.69999999999891,
+        "p95": 16.799999999999272,
+        "p99": 16.80000000000109
+      }
+    },
+    {
+      "wall": 30066.099999997765,
+      "game": 30067,
+      "heap": 28904568,
+      "dom": {
+        "documents": 1,
+        "nodes": 1578,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 832,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016.199999999997,
+        "draws": 28659,
+        "p50": 16.69999999999709,
+        "p95": 16.799999999999272,
+        "p99": 16.80000000000291
+      }
+    },
+    {
+      "wall": 45098.699999999255,
+      "game": 45100,
+      "heap": 35670900,
+      "dom": {
+        "documents": 1,
+        "nodes": 1541,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 837,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016.100000000006,
+        "draws": 28693,
+        "p50": 16.69999999999709,
+        "p95": 16.700000000004366,
+        "p99": 16.80000000000291
+      }
+    },
+    {
+      "wall": 60131,
+      "game": 60133,
+      "heap": 32410576,
+      "dom": {
+        "documents": 1,
+        "nodes": 1566,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 842,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016,
+        "draws": 28636,
+        "p50": 16.69999999999709,
+        "p95": 16.799999999995634,
+        "p99": 16.80000000000291
+      }
+    },
+    {
+      "wall": 75163.39999999851,
+      "game": 75167,
+      "heap": 53177324,
+      "dom": {
+        "documents": 1,
+        "nodes": 1554,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 823,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016,
+        "draws": 28619,
+        "p50": 16.69999999999709,
+        "p95": 16.70000000001164,
+        "p99": 16.80000000000291
+      }
+    },
+    {
+      "wall": 90197.89999999851,
+      "game": 90200,
+      "heap": 39381024,
+      "dom": {
+        "documents": 1,
+        "nodes": 1537,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 828,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016,
+        "draws": 28839,
+        "p50": 16.69999999999709,
+        "p95": 16.79999999998836,
+        "p99": 16.80000000000291
+      }
+    },
+    {
+      "wall": 105229.39999999851,
+      "game": 105233,
+      "heap": 35428652,
+      "dom": {
+        "documents": 1,
+        "nodes": 1568,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 844,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016,
+        "draws": 28628,
+        "p50": 16.69999999999709,
+        "p95": 16.80000000000291,
+        "p99": 16.80000000000291
+      }
+    },
+    {
+      "wall": 120262.80000000075,
+      "game": 120267,
+      "heap": 27294672,
+      "dom": {
+        "documents": 1,
+        "nodes": 1544,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 840,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016.100000000006,
+        "draws": 28628,
+        "p50": 16.69999999999709,
+        "p95": 16.70000000001164,
+        "p99": 16.80000000000291
+      }
+    },
+    {
+      "wall": 135295.09999999776,
+      "game": 135300,
+      "heap": 50086428,
+      "dom": {
+        "documents": 1,
+        "nodes": 1574,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 820,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016.000000000015,
+        "draws": 28668,
+        "p50": 16.699999999982538,
+        "p95": 16.79999999998836,
+        "p99": 16.800000000017462
+      }
+    },
+    {
+      "wall": 150326.80000000075,
+      "game": 150333,
+      "heap": 29029936,
+      "dom": {
+        "documents": 1,
+        "nodes": 1551,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 834,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016.100000000006,
+        "draws": 28683,
+        "p50": 16.699999999982538,
+        "p95": 16.70000000001164,
+        "p99": 16.800000000017462
+      }
+    },
+    {
+      "wall": 165358.5,
+      "game": 165367,
+      "heap": 51592288,
+      "dom": {
+        "documents": 1,
+        "nodes": 1585,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 845,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016.100000000006,
+        "draws": 28631,
+        "p50": 16.699999999982538,
+        "p95": 16.70000000001164,
+        "p99": 16.800000000017462
+      }
+    },
+    {
+      "wall": 180392.59999999776,
+      "game": 180400,
+      "heap": 39794536,
+      "dom": {
+        "documents": 1,
+        "nodes": 1562,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 837,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016.100000000006,
+        "draws": 28631,
+        "p50": 16.699999999982538,
+        "p95": 16.70000000001164,
+        "p99": 16.800000000017462
+      }
+    },
+    {
+      "wall": 195426.59999999776,
+      "game": 195433,
+      "heap": 31806408,
+      "dom": {
+        "documents": 1,
+        "nodes": 1538,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 826,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016.100000000006,
+        "draws": 28711,
+        "p50": 16.699999999982538,
+        "p95": 16.70000000001164,
+        "p99": 16.800000000017462
+      }
+    },
+    {
+      "wall": 210456.8999999985,
+      "game": 210467,
+      "heap": 52885440,
+      "dom": {
+        "documents": 1,
+        "nodes": 1565,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 833,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016.100000000006,
+        "draws": 28651,
+        "p50": 16.699999999982538,
+        "p95": 16.70000000001164,
+        "p99": 16.800000000017462
+      }
+    },
+    {
+      "wall": 225493.30000000075,
+      "game": 225500,
+      "heap": 35017060,
+      "dom": {
+        "documents": 1,
+        "nodes": 1541,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 844,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016.100000000006,
+        "draws": 28611,
+        "p50": 16.699999999982538,
+        "p95": 16.79999999998836,
+        "p99": 16.800000000017462
+      }
+    },
+    {
+      "wall": 240522.5,
+      "game": 240533,
+      "heap": 29052496,
+      "dom": {
+        "documents": 1,
+        "nodes": 1565,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 823,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016.099999999977,
+        "draws": 28680,
+        "p50": 16.699999999982538,
+        "p95": 16.70000000001164,
+        "p99": 16.800000000017462
+      }
+    },
+    {
+      "wall": 255555.59999999776,
+      "game": 255567,
+      "heap": 37827616,
+      "dom": {
+        "documents": 1,
+        "nodes": 1557,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 832,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016.100000000006,
+        "draws": 28680,
+        "p50": 16.699999999982538,
+        "p95": 16.70000000001164,
+        "p99": 16.800000000017462
+      }
+    },
+    {
+      "wall": 270588.3999999985,
+      "game": 270600,
+      "heap": 26617424,
+      "dom": {
+        "documents": 1,
+        "nodes": 1536,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 830,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016.099999999977,
+        "draws": 28624,
+        "p50": 16.699999999982538,
+        "p95": 16.79999999998836,
+        "p99": 16.800000000017462
+      }
+    },
+    {
+      "wall": 285621.5,
+      "game": 285633,
+      "heap": 46574704,
+      "dom": {
+        "documents": 1,
+        "nodes": 1563,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 840,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016.099999999977,
+        "draws": 28630,
+        "p50": 16.70000000001164,
+        "p95": 16.70000000001164,
+        "p99": 16.800000000046566
+      }
+    },
+    {
+      "wall": 300655.59999999776,
+      "game": 300667,
+      "heap": 28329968,
+      "dom": {
+        "documents": 1,
+        "nodes": 1544,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 833,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016.100000000035,
+        "draws": 28710,
+        "p50": 16.699999999953434,
+        "p95": 16.70000000001164,
+        "p99": 16.79999999998836
+      }
+    },
+    {
+      "wall": 315687.3999999985,
+      "game": 315700,
+      "heap": 47321288,
+      "dom": {
+        "documents": 1,
+        "nodes": 1573,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 829,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016.099999999977,
+        "draws": 28629,
+        "p50": 16.70000000001164,
+        "p95": 16.70000000001164,
+        "p99": 16.79999999998836
+      }
+    },
+    {
+      "wall": 330719.80000000075,
+      "game": 330733,
+      "heap": 30340180,
+      "dom": {
+        "documents": 1,
+        "nodes": 1557,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 832,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016.100000000035,
+        "draws": 28637,
+        "p50": 16.70000000001164,
+        "p95": 16.70000000001164,
+        "p99": 16.79999999998836
+      }
+    },
+    {
+      "wall": 345753.30000000075,
+      "game": 345767,
+      "heap": 38067244,
+      "dom": {
+        "documents": 1,
+        "nodes": 1537,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 839,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016.100000000035,
+        "draws": 28665,
+        "p50": 16.70000000001164,
+        "p95": 16.70000000001164,
+        "p99": 16.800000000046566
+      }
+    },
+    {
+      "wall": 360786.19999999925,
+      "game": 360800,
+      "heap": 30431196,
+      "dom": {
+        "documents": 1,
+        "nodes": 1562,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 831,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016.100000000035,
+        "draws": 28696,
+        "p50": 16.699999999953434,
+        "p95": 16.79999999998836,
+        "p99": 16.79999999998836
+      }
+    },
+    {
+      "wall": 375822.09999999776,
+      "game": 375833,
+      "heap": 44076416,
+      "dom": {
+        "documents": 1,
+        "nodes": 1540,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 828,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016.100000000035,
+        "draws": 28609,
+        "p50": 16.70000000001164,
+        "p95": 16.79999999998836,
+        "p99": 16.79999999998836
+      }
+    },
+    {
+      "wall": 390850.80000000075,
+      "game": 390867,
+      "heap": 36739152,
+      "dom": {
+        "documents": 1,
+        "nodes": 1573,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 831,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016.099999999977,
+        "draws": 28635,
+        "p50": 16.70000000001164,
+        "p95": 16.70000000001164,
+        "p99": 16.79999999998836
+      }
+    },
+    {
+      "wall": 405883.19999999925,
+      "game": 405900,
+      "heap": 39541012,
+      "dom": {
+        "documents": 1,
+        "nodes": 1550,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 845,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016,
+        "draws": 28722,
+        "p50": 16.699999999953434,
+        "p95": 16.79999999998836,
+        "p99": 16.79999999998836
+      }
+    },
+    {
+      "wall": 420915.19999999925,
+      "game": 420917,
+      "heap": 31490568,
+      "dom": {
+        "documents": 1,
+        "nodes": 1575,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 803,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016.099999999977,
+        "draws": 28629,
+        "p50": 16.70000000001164,
+        "p95": 16.70000000001164,
+        "p99": 16.79999999998836
+      }
+    },
+    {
+      "wall": 435949.80000000075,
+      "game": 435950,
+      "heap": 38990324,
+      "dom": {
+        "documents": 1,
+        "nodes": 1558,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 830,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016.099999999977,
+        "draws": 28623,
+        "p50": 16.70000000001164,
+        "p95": 16.70000000001164,
+        "p99": 16.79999999998836
+      }
+    },
+    {
+      "wall": 450982,
+      "game": 450983,
+      "heap": 40589000,
+      "dom": {
+        "documents": 1,
+        "nodes": 1540,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 824,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016.099999999977,
+        "draws": 28670,
+        "p50": 16.699999999953434,
+        "p95": 16.79999999998836,
+        "p99": 16.79999999998836
+      }
+    },
+    {
+      "wall": 466014.5,
+      "game": 466017,
+      "heap": 33104860,
+      "dom": {
+        "documents": 1,
+        "nodes": 1567,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 850,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016.099999999977,
+        "draws": 28682,
+        "p50": 16.70000000001164,
+        "p95": 16.70000000001164,
+        "p99": 16.79999999998836
+      }
+    },
+    {
+      "wall": 481048.19999999925,
+      "game": 481050,
+      "heap": 48773888,
+      "dom": {
+        "documents": 1,
+        "nodes": 1550,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 828,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016,
+        "draws": 28622,
+        "p50": 16.70000000001164,
+        "p95": 16.70000000001164,
+        "p99": 16.79999999998836
+      }
+    },
+    {
+      "wall": 496080.80000000075,
+      "game": 496083,
+      "heap": 30546332,
+      "dom": {
+        "documents": 1,
+        "nodes": 1536,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 826,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016,
+        "draws": 28628,
+        "p50": 16.70000000001164,
+        "p95": 16.79999999998836,
+        "p99": 16.800000000046566
+      }
+    },
+    {
+      "wall": 511112.8999999985,
+      "game": 511117,
+      "heap": 49471228,
+      "dom": {
+        "documents": 1,
+        "nodes": 1559,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 833,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016.099999999977,
+        "draws": 28728,
+        "p50": 16.70000000001164,
+        "p95": 16.70000000001164,
+        "p99": 16.79999999998836
+      }
+    },
+    {
+      "wall": 526146.8999999985,
+      "game": 526150,
+      "heap": 46924312,
+      "dom": {
+        "documents": 1,
+        "nodes": 1546,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 845,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016.099999999977,
+        "draws": 28629,
+        "p50": 16.699999999953434,
+        "p95": 16.70000000006985,
+        "p99": 16.800000000046566
+      }
+    },
+    {
+      "wall": 541179.3000000007,
+      "game": 541183,
+      "heap": 40814616,
+      "dom": {
+        "documents": 1,
+        "nodes": 1574,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 829,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016.099999999977,
+        "draws": 28632,
+        "p50": 16.699999999953434,
+        "p95": 16.79999999993015,
+        "p99": 16.800000000046566
+      }
+    },
+    {
+      "wall": 556211.5,
+      "game": 556217,
+      "heap": 41323596,
+      "dom": {
+        "documents": 1,
+        "nodes": 1562,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 825,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016.099999999977,
+        "draws": 28679,
+        "p50": 16.699999999953434,
+        "p95": 16.70000000006985,
+        "p99": 16.800000000046566
+      }
+    },
+    {
+      "wall": 571244.5999999978,
+      "game": 571250,
+      "heap": 35495828,
+      "dom": {
+        "documents": 1,
+        "nodes": 1542,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 832,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016,
+        "draws": 28673,
+        "p50": 16.699999999953434,
+        "p95": 16.70000000006985,
+        "p99": 16.800000000046566
+      }
+    },
+    {
+      "wall": 586276.0999999978,
+      "game": 586283,
+      "heap": 31667420,
+      "dom": {
+        "documents": 1,
+        "nodes": 1538,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 845,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016.099999999977,
+        "draws": 28625,
+        "p50": 16.699999999953434,
+        "p95": 16.70000000006985,
+        "p99": 16.800000000046566
+      }
+    },
+    {
+      "wall": 601309.6999999993,
+      "game": 601317,
+      "heap": 52396752,
+      "dom": {
+        "documents": 1,
+        "nodes": 1559,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 818,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016.099999999977,
+        "draws": 28617,
+        "p50": 16.699999999953434,
+        "p95": 16.70000000006985,
+        "p99": 16.800000000046566
+      }
+    },
+    {
+      "wall": 616342.5999999978,
+      "game": 616350,
+      "heap": 34277096,
+      "dom": {
+        "documents": 1,
+        "nodes": 1542,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 828,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016.099999999977,
+        "draws": 28746,
+        "p50": 16.699999999953434,
+        "p95": 16.70000000006985,
+        "p99": 16.800000000046566
+      }
+    },
+    {
+      "wall": 631374.6999999993,
+      "game": 631383,
+      "heap": 54907528,
+      "dom": {
+        "documents": 1,
+        "nodes": 1564,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 837,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016.099999999977,
+        "draws": 28611,
+        "p50": 16.699999999953434,
+        "p95": 16.70000000006985,
+        "p99": 16.800000000046566
+      }
+    },
+    {
+      "wall": 646409.1999999993,
+      "game": 646417,
+      "heap": 32704516,
+      "dom": {
+        "documents": 1,
+        "nodes": 1557,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 843,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016,
+        "draws": 28629,
+        "p50": 16.699999999953434,
+        "p95": 16.79999999993015,
+        "p99": 16.800000000046566
+      }
+    },
+    {
+      "wall": 661439.8999999985,
+      "game": 661450,
+      "heap": 45826500,
+      "dom": {
+        "documents": 1,
+        "nodes": 1538,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 818,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016.100000000093,
+        "draws": 28799,
+        "p50": 16.699999999953434,
+        "p95": 16.79999999993015,
+        "p99": 16.800000000046566
+      }
+    },
+    {
+      "wall": 676473,
+      "game": 676483,
+      "heap": 39354940,
+      "dom": {
+        "documents": 1,
+        "nodes": 1555,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 828,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016,
+        "draws": 28665,
+        "p50": 16.699999999953434,
+        "p95": 16.70000000006985,
+        "p99": 16.800000000046566
+      }
+    },
+    {
+      "wall": 691506.5,
+      "game": 691517,
+      "heap": 47913528,
+      "dom": {
+        "documents": 1,
+        "nodes": 1549,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 837,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016,
+        "draws": 28627,
+        "p50": 16.699999999953434,
+        "p95": 16.70000000006985,
+        "p99": 16.800000000046566
+      }
+    },
+    {
+      "wall": 706544,
+      "game": 706550,
+      "heap": 41057332,
+      "dom": {
+        "documents": 1,
+        "nodes": 1569,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 831,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016.099999999977,
+        "draws": 28622,
+        "p50": 16.699999999953434,
+        "p95": 16.79999999993015,
+        "p99": 16.800000000046566
+      }
+    },
+    {
+      "wall": 721573.5,
+      "game": 721583,
+      "heap": 30538900,
+      "dom": {
+        "documents": 1,
+        "nodes": 1570,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 831,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016.099999999977,
+        "draws": 28728,
+        "p50": 16.699999999953434,
+        "p95": 16.70000000006985,
+        "p99": 16.800000000046566
+      }
+    },
+    {
+      "wall": 736607.3000000007,
+      "game": 736617,
+      "heap": 47665632,
+      "dom": {
+        "documents": 1,
+        "nodes": 1544,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 835,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016.099999999977,
+        "draws": 28616,
+        "p50": 16.699999999953434,
+        "p95": 16.70000000006985,
+        "p99": 16.800000000046566
+      }
+    },
+    {
+      "wall": 751639.1999999993,
+      "game": 751650,
+      "heap": 40453624,
+      "dom": {
+        "documents": 1,
+        "nodes": 1567,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 838,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016.099999999977,
+        "draws": 28629,
+        "p50": 16.699999999953434,
+        "p95": 16.79999999993015,
+        "p99": 16.800000000046566
+      }
+    },
+    {
+      "wall": 766670.0999999978,
+      "game": 766683,
+      "heap": 38239304,
+      "dom": {
+        "documents": 1,
+        "nodes": 1552,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 831,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016.099999999977,
+        "draws": 28700,
+        "p50": 16.699999999953434,
+        "p95": 16.70000000006985,
+        "p99": 16.800000000046566
+      }
+    },
+    {
+      "wall": 781704.5,
+      "game": 781717,
+      "heap": 48646852,
+      "dom": {
+        "documents": 1,
+        "nodes": 1538,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 828,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016.099999999977,
+        "draws": 28653,
+        "p50": 16.699999999953434,
+        "p95": 16.79999999993015,
+        "p99": 16.800000000046566
+      }
+    },
+    {
+      "wall": 796736.3000000007,
+      "game": 796750,
+      "heap": 40136416,
+      "dom": {
+        "documents": 1,
+        "nodes": 1557,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 829,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016.099999999977,
+        "draws": 28633,
+        "p50": 16.699999999953434,
+        "p95": 16.70000000006985,
+        "p99": 16.800000000046566
+      }
+    },
+    {
+      "wall": 811769.1999999993,
+      "game": 811783,
+      "heap": 48938996,
+      "dom": {
+        "documents": 1,
+        "nodes": 1544,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 830,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016,
+        "draws": 28632,
+        "p50": 16.699999999953434,
+        "p95": 16.70000000006985,
+        "p99": 16.800000000046566
+      }
+    },
+    {
+      "wall": 826801.0999999978,
+      "game": 826817,
+      "heap": 39930712,
+      "dom": {
+        "documents": 1,
+        "nodes": 1563,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 834,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016,
+        "draws": 28720,
+        "p50": 16.699999999953434,
+        "p95": 16.70000000006985,
+        "p99": 16.800000000046566
+      }
+    },
+    {
+      "wall": 841834.3000000007,
+      "game": 841833,
+      "heap": 52929980,
+      "dom": {
+        "documents": 1,
+        "nodes": 1563,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 797,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016,
+        "draws": 28621,
+        "p50": 16.699999999953434,
+        "p95": 16.70000000006985,
+        "p99": 16.800000000046566
+      }
+    },
+    {
+      "wall": 856866.5999999978,
+      "game": 856867,
+      "heap": 44120432,
+      "dom": {
+        "documents": 1,
+        "nodes": 1601,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 837,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016.100000000093,
+        "draws": 28625,
+        "p50": 16.699999999953434,
+        "p95": 16.70000000006985,
+        "p99": 16.800000000046566
+      }
+    },
+    {
+      "wall": 871900.8000000007,
+      "game": 871900,
+      "heap": 53883104,
+      "dom": {
+        "documents": 1,
+        "nodes": 1561,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 837,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016.099999999977,
+        "draws": 28700,
+        "p50": 16.699999999953434,
+        "p95": 16.70000000006985,
+        "p99": 16.800000000046566
+      }
+    },
+    {
+      "wall": 886931.6999999993,
+      "game": 886933,
+      "heap": 27594316,
+      "dom": {
+        "documents": 1,
+        "nodes": 1539,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 841,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016.100000000093,
+        "draws": 28648,
+        "p50": 16.699999999953434,
+        "p95": 16.70000000006985,
+        "p99": 16.800000000046566
+      }
+    },
+    {
+      "wall": 901968,
+      "game": 901967,
+      "heap": 45997116,
+      "dom": {
+        "documents": 1,
+        "nodes": 1566,
+        "jsEventListeners": 79
+      },
+      "segment": {
+        "hudBatches": 827,
+        "cooldownBatches": null,
+        "frames": 901,
+        "elapsed": 15016.099999999977,
+        "draws": 28621,
+        "p50": 16.699999999953434,
+        "p95": 16.70000000006985,
+        "p99": 16.800000000046566
+      }
+    }
+  ],
+  "mode": "training",
+  "viewport": [
+    1280,
+    800
+  ],
+  "runs": [
+    {
+      "dom": {
+        "documents": 1,
+        "nodes": 399,
+        "jsEventListeners": 72
+      },
+      "cycle": 1,
+      "warmup": true,
+      "frame": {
+        "hudBatches": 166,
+        "cooldownBatches": null,
+        "frames": 181,
+        "elapsed": 3016.6000000000004,
+        "draws": 5772,
+        "p50": 16.699999999999818,
+        "p95": 16.700000000000728,
+        "p99": 16.800000000000182
+      },
+      "after": {
+        "resources": {
+          "contextsLost": 1,
+          "audio": 0,
+          "Buffer": 0,
+          "Texture": 4,
+          "Program": 0,
+          "VertexArray": 0,
+          "Framebuffer": 3,
+          "Renderbuffer": 0
+        },
+        "battleCanvas": 0,
+        "townCanvas": 1
+      },
+      "heap": {
+        "usedSize": 22940012,
+        "totalSize": 24903680,
+        "embedderHeapUsedSize": 2478304,
+        "backingStorageSize": 6709238
+      }
+    },
+    {
+      "dom": {
+        "documents": 1,
+        "nodes": 418,
+        "jsEventListeners": 72
+      },
+      "cycle": 2,
+      "warmup": false,
+      "frame": {
+        "hudBatches": 156,
+        "cooldownBatches": null,
+        "frames": 181,
+        "elapsed": 3016.5999999999767,
+        "draws": 5776,
+        "p50": 16.699999999953434,
+        "p95": 16.70000000006985,
+        "p99": 16.800000000046566
+      },
+      "after": {
+        "resources": {
+          "contextsLost": 2,
+          "audio": 0,
+          "Buffer": 0,
+          "Texture": 8,
+          "Program": 0,
+          "VertexArray": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0
+        },
+        "battleCanvas": 0,
+        "townCanvas": 1
+      },
+      "heap": {
+        "usedSize": 23305024,
+        "totalSize": 26214400,
+        "embedderHeapUsedSize": 2553456,
+        "backingStorageSize": 6710492
+      }
+    },
+    {
+      "dom": {
+        "documents": 1,
+        "nodes": 418,
+        "jsEventListeners": 72
+      },
+      "cycle": 3,
+      "warmup": false,
+      "frame": {
+        "hudBatches": 169,
+        "cooldownBatches": null,
+        "frames": 181,
+        "elapsed": 3016.600000000093,
+        "draws": 5778,
+        "p50": 16.699999999953434,
+        "p95": 16.70000000006985,
+        "p99": 16.800000000046566
+      },
+      "after": {
+        "resources": {
+          "contextsLost": 3,
+          "audio": 0,
+          "Buffer": 0,
+          "Texture": 12,
+          "Program": 0,
+          "VertexArray": 0,
+          "Framebuffer": 9,
+          "Renderbuffer": 0
+        },
+        "battleCanvas": 0,
+        "townCanvas": 1
+      },
+      "heap": {
+        "usedSize": 23767032,
+        "totalSize": 26738688,
+        "embedderHeapUsedSize": 2576048,
+        "backingStorageSize": 6710492
+      }
+    },
+    {
+      "dom": {
+        "documents": 1,
+        "nodes": 418,
+        "jsEventListeners": 72
+      },
+      "cycle": 4,
+      "warmup": false,
+      "frame": {
+        "hudBatches": 157,
+        "cooldownBatches": null,
+        "frames": 181,
+        "elapsed": 3016.5,
+        "draws": 5774,
+        "p50": 16.699999999953434,
+        "p95": 16.70000000006985,
+        "p99": 16.800000000046566
+      },
+      "after": {
+        "resources": {
+          "contextsLost": 4,
+          "audio": 0,
+          "Buffer": 0,
+          "Texture": 16,
+          "Program": 0,
+          "VertexArray": 0,
+          "Framebuffer": 12,
+          "Renderbuffer": 0
+        },
+        "battleCanvas": 0,
+        "townCanvas": 1
+      },
+      "heap": {
+        "usedSize": 23920384,
+        "totalSize": 26476544,
+        "embedderHeapUsedSize": 2581968,
+        "backingStorageSize": 6710492
+      }
+    },
+    {
+      "dom": {
+        "documents": 1,
+        "nodes": 418,
+        "jsEventListeners": 72
+      },
+      "cycle": 5,
+      "warmup": false,
+      "frame": null,
+      "after": {
+        "resources": {
+          "contextsLost": 5,
+          "audio": 0,
+          "Buffer": 0,
+          "Texture": 20,
+          "Program": 0,
+          "VertexArray": 0,
+          "Framebuffer": 15,
+          "Renderbuffer": 0
+        },
+        "battleCanvas": 0,
+        "townCanvas": 1
+      },
+      "heap": {
+        "usedSize": 24464852,
+        "totalSize": 27000832,
+        "embedderHeapUsedSize": 2591152,
+        "backingStorageSize": 6710492
+      }
+    },
+    {
+      "dom": {
+        "documents": 1,
+        "nodes": 418,
+        "jsEventListeners": 72
+      },
+      "cycle": 6,
+      "warmup": false,
+      "frame": null,
+      "after": {
+        "resources": {
+          "contextsLost": 6,
+          "audio": 1,
+          "Buffer": 0,
+          "Texture": 24,
+          "Program": 0,
+          "VertexArray": 0,
+          "Framebuffer": 18,
+          "Renderbuffer": 0
+        },
+        "battleCanvas": 0,
+        "townCanvas": 1
+      },
+      "heap": {
+        "usedSize": 24131288,
+        "totalSize": 27000832,
+        "embedderHeapUsedSize": 2578632,
+        "backingStorageSize": 6710492
+      }
+    },
+    {
+      "dom": {
+        "documents": 1,
+        "nodes": 418,
+        "jsEventListeners": 72
+      },
+      "cycle": 7,
+      "warmup": false,
+      "frame": null,
+      "after": {
+        "resources": {
+          "contextsLost": 7,
+          "audio": 1,
+          "Buffer": 0,
+          "Texture": 28,
+          "Program": 0,
+          "VertexArray": 0,
+          "Framebuffer": 21,
+          "Renderbuffer": 0
+        },
+        "battleCanvas": 0,
+        "townCanvas": 1
+      },
+      "heap": {
+        "usedSize": 24198924,
+        "totalSize": 27262976,
+        "embedderHeapUsedSize": 2601392,
+        "backingStorageSize": 6710492
+      }
+    },
+    {
+      "dom": {
+        "documents": 1,
+        "nodes": 418,
+        "jsEventListeners": 72
+      },
+      "cycle": 8,
+      "warmup": false,
+      "frame": null,
+      "after": {
+        "resources": {
+          "contextsLost": 8,
+          "audio": 1,
+          "Buffer": 0,
+          "Texture": 32,
+          "Program": 0,
+          "VertexArray": 0,
+          "Framebuffer": 24,
+          "Renderbuffer": 0
+        },
+        "battleCanvas": 0,
+        "townCanvas": 1
+      },
+      "heap": {
+        "usedSize": 24290740,
+        "totalSize": 27000832,
+        "embedderHeapUsedSize": 2622040,
+        "backingStorageSize": 6710492
+      }
+    },
+    {
+      "dom": {
+        "documents": 1,
+        "nodes": 418,
+        "jsEventListeners": 72
+      },
+      "cycle": 9,
+      "warmup": false,
+      "frame": null,
+      "after": {
+        "resources": {
+          "contextsLost": 9,
+          "audio": 1,
+          "Buffer": 0,
+          "Texture": 36,
+          "Program": 0,
+          "VertexArray": 0,
+          "Framebuffer": 27,
+          "Renderbuffer": 0
+        },
+        "battleCanvas": 0,
+        "townCanvas": 1
+      },
+      "heap": {
+        "usedSize": 24534416,
+        "totalSize": 27787264,
+        "embedderHeapUsedSize": 2623824,
+        "backingStorageSize": 6710492
+      }
+    },
+    {
+      "dom": {
+        "documents": 1,
+        "nodes": 418,
+        "jsEventListeners": 72
+      },
+      "cycle": 10,
+      "warmup": false,
+      "frame": null,
+      "after": {
+        "resources": {
+          "contextsLost": 10,
+          "audio": 1,
+          "Buffer": 0,
+          "Texture": 40,
+          "Program": 0,
+          "VertexArray": 0,
+          "Framebuffer": 30,
+          "Renderbuffer": 0
+        },
+        "battleCanvas": 0,
+        "townCanvas": 1
+      },
+      "heap": {
+        "usedSize": 24796596,
+        "totalSize": 27262976,
+        "embedderHeapUsedSize": 2678808,
+        "backingStorageSize": 6710492
+      }
+    }
+  ]
+}

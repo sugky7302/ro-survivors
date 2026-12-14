@@ -6,6 +6,7 @@ import { prepareExpedition } from '../modes/expedition/entry';
 import { startExpedition } from '../modes/expedition/start';
 import { bossAttackRate } from '../monsters/monster.constants';
 import { decodeRunSnapshot, encodeRunSnapshot, type RunSnapshotV1 } from '../saves/run-session';
+import { toPublicMonsterState } from '../spawning/wave-spawner';
 import type { DefaultBattleSimulator } from './battle-simulator';
 
 const hero = createCharacter({
@@ -83,6 +84,8 @@ it('死靈的狂怒只加攻速。半血期間疊成四倍，續玩後按剩餘�
   expect(current.attackCooldownMs).toBe(1200);
   expect(bossAttackRate(current, resumed.elapsedMs)).toBe(4);
   expect(bossAttackRate(current, resumed.elapsedMs + 3500)).toBe(2);
+  expect(toPublicMonsterState(current, resumed.elapsedMs).frenzyRate).toBe(4);
+  expect(toPublicMonsterState(current, resumed.elapsedMs + 3500)).not.toHaveProperty('frenzyRate');
 });
 
 it('死靈在第 3 幀才結算近戰。失明或超出距離都取消該次命中', () => {

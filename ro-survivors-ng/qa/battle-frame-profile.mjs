@@ -5,6 +5,8 @@ import { launchChrome } from './cdp.mjs';
 
 const url = 'http://127.0.0.1:' + Number(process.argv[2] ?? 4173);
 const training = process.argv[3] === 'training';
+const soak = process.argv[4] === 'soak';
+assert.ok(!soak || training, '長局使用不會自動結算的訓練場');
 const lifetime = process.argv[4] === 'lifetime';
 const cycles = Number(process.env.QA_CYCLES ?? 10);
 assert.ok(Number.isSafeInteger(cycles) && cycles >= 10, '換場測試至少執行十輪');
@@ -12,7 +14,7 @@ const metal = process.env.QA_METAL === '1';
 const cdp = await launchChrome({ width: 1280, height: 800, metal });
 
 /** 在戰鬥畫布存在時取樣幀間隔。只有生命週期分析輪額外辨認含冷卻遮罩更新的批次。 */
-async function sample(analyzeHud) {
+async function sample(analyzeHud, duration = 3000) {
   const frames = [];
   let hudBatches = 0;
   let cooldownBatches = 0;
@@ -27,7 +29,7 @@ async function sample(analyzeHud) {
   const calls = window.drawCount;
   let last = await new Promise(requestAnimationFrame);
   const start = last;
-  while (last - start < 3000) {
+  while (last - start < duration) {
     const now = await new Promise(requestAnimationFrame);
     frames.push(now - last);
     last = now;
@@ -70,12 +72,30 @@ function observeDraws() {
       if (active.delete(value)) window.resources[kind]--;
     };
   }
+  // context 關閉時可能收不到 ended。保留原始事件差值，另核對 GC 後仍能播放的音源。
+  const pending = new Set();
+  window.readAudio = () => {
+    let open = 0;
+    let closed = 0;
+    for (const ref of pending) {
+      const source = ref.deref();
+      if (!source) pending.delete(ref);
+      else if (source.context.state === 'closed') closed++;
+      else open++;
+    }
+    return { open, closed };
+  };
   for (const type of [AudioBufferSourceNode, OscillatorNode]) {
     const start = type.prototype.start;
     type.prototype.start = function (...args) {
       start.apply(this, args);
       window.resources.audio++;
-      this.addEventListener('ended', () => window.resources.audio--, { once: true });
+      const ref = new WeakRef(this);
+      pending.add(ref);
+      this.addEventListener('ended', () => {
+        pending.delete(ref);
+        window.resources.audio--;
+      }, { once: true });
     };
   }
   for (const name of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced']) {
@@ -92,9 +112,16 @@ try {
   if (lifetime) {
     await cdp.send('Page.addScriptToEvaluateOnNewDocument', { source: '(' + observeLifetime + ')()' });
   }
+  if (soak) {
+    // 只弱引用當局。切回廣場時探針不能持有整個場景。
+    await cdp.send('Page.addScriptToEvaluateOnNewDocument', {
+      source: 'window.profileSession = arena => { window.battleRef = new WeakRef(arena); }',
+    });
+  }
   const id = await createBattleTestPlayer(cdp, url);
   const browser = await cdp.send('Browser.getVersion');
   const runs = [];
+  const windows = [];
   let checkpoint;
   const key = 'ro-survivors.run.v1.' + id;
   let gpu;
@@ -131,6 +158,19 @@ try {
     }
     const frame = cycle <= 4 ? await cdp.evaluate(sample, lifetime) : null;
     if (frame) assert.ok(frame.draws > 0, '取樣期間未偵測到 WebGL2 繪製');
+    if (soak && cycle === 1) {
+      // 分段讀取，避免單次 CDP 呼叫超時。十五分鐘內不強制回收或重建角色。
+      const start = await cdp.evaluate(() => [performance.now(), window.battleRef.deref().state.wave.elapsedMs]);
+      do {
+        const segment = await cdp.evaluate(sample, false, 15000);
+        const [wall, game] = await cdp.evaluate(() => [performance.now(), window.battleRef.deref().state.wave.elapsedMs]);
+        const heap = await cdp.send('Runtime.getHeapUsage');
+        const dom = await cdp.send('Memory.getDOMCounters');
+        windows.push({ wall: wall - start[0], game: game - start[1], heap: heap.usedSize, dom, segment });
+        assert.ok(segment.draws > 0);
+        console.error('長局秒數', Math.round((wall - start[0]) / 1000), Math.round((game - start[1]) / 1000));
+      } while (windows.at(-1).wall < 900000);
+    }
     if (training) {
       await cdp.click('main[aria-labelledby="training-heading"] header a');
     } else {
@@ -150,7 +190,7 @@ try {
     const dom = await cdp.send('Memory.getDOMCounters');
     const heap = await cdp.send('Runtime.getHeapUsage');
     const after = await cdp.evaluate(() => ({
-      resources: window.resources,
+      resources: window.resources, audioSources: window.readAudio(),
       battleCanvas: document.querySelectorAll('canvas.battle-canvas').length,
       townCanvas: document.querySelectorAll('canvas.town-canvas').length,
     }));
@@ -163,7 +203,7 @@ try {
     runs.push({ dom, cycle, warmup: cycle === 1, frame, after, heap });
     console.error('已完成第 ' + cycle + ' 次進出');
   }
-  console.log(JSON.stringify({ browser: browser.product, gpu, mode: training ? 'training' : 'prontera', viewport: [1280, 800], runs }, null, 2));
+  console.log(JSON.stringify({ browser: browser.product, gpu, ...(soak && { windows }), mode: training ? 'training' : 'prontera', viewport: [1280, 800], runs }, null, 2));
 } finally {
   await cdp.close();
 }

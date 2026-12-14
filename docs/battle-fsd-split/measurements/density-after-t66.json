@@ -1,0 +1,283 @@
+{
+  "cpu": "Apple M1 Pro",
+  "node": "v26.13.0",
+  "mode": {
+    "stageId": "mvp_arena",
+    "seed": 40702,
+    "ticks": 300
+  },
+  "scenarios": [
+    {
+      "count": 75,
+      "runs": [
+        {
+          "eventSha256": "6c9e56f3cad9f4a08f5fc109e23876b76f6f4328f2c582a38f90b456d8c958f3",
+          "snapshotSha256": "1dd930d5cde2cd0fc8d42d54ccac43583e6df4b78aebd038751f5cb75139e305",
+          "eventTypes": {
+            "monster_spawn": 75,
+            "skill_cast": 6,
+            "sfx": 100,
+            "damage": 158,
+            "fx": 6,
+            "player_avoid": 10
+          },
+          "phase": "running",
+          "elapsedMs": 5000,
+          "minEnemies": 75,
+          "maxEnemies": 75,
+          "projectiles": 25,
+          "p50": 0.15504200000032142,
+          "p95": 0.3053340000001299,
+          "p99": 0.47183300000006057,
+          "overFrame": 0
+        },
+        {
+          "eventSha256": "6c9e56f3cad9f4a08f5fc109e23876b76f6f4328f2c582a38f90b456d8c958f3",
+          "snapshotSha256": "1dd930d5cde2cd0fc8d42d54ccac43583e6df4b78aebd038751f5cb75139e305",
+          "eventTypes": {
+            "monster_spawn": 75,
+            "skill_cast": 6,
+            "sfx": 100,
+            "damage": 158,
+            "fx": 6,
+            "player_avoid": 10
+          },
+          "phase": "running",
+          "elapsedMs": 5000,
+          "minEnemies": 75,
+          "maxEnemies": 75,
+          "projectiles": 25,
+          "p50": 0.13079100000004473,
+          "p95": 0.21179099999972095,
+          "p99": 0.33825000000024374,
+          "overFrame": 0
+        },
+        {
+          "eventSha256": "6c9e56f3cad9f4a08f5fc109e23876b76f6f4328f2c582a38f90b456d8c958f3",
+          "snapshotSha256": "1dd930d5cde2cd0fc8d42d54ccac43583e6df4b78aebd038751f5cb75139e305",
+          "eventTypes": {
+            "monster_spawn": 75,
+            "skill_cast": 6,
+            "sfx": 100,
+            "damage": 158,
+            "fx": 6,
+            "player_avoid": 10
+          },
+          "phase": "running",
+          "elapsedMs": 5000,
+          "minEnemies": 75,
+          "maxEnemies": 75,
+          "projectiles": 25,
+          "p50": 0.13533300000017334,
+          "p95": 0.1922919999997248,
+          "p99": 0.3510420000002341,
+          "overFrame": 0
+        }
+      ]
+    },
+    {
+      "count": 375,
+      "runs": [
+        {
+          "eventSha256": "c5c42f33baad64000f1f75e1eb050997c0c61ccd097efe145e2b30d7bd472632",
+          "snapshotSha256": "e29c7c9d6f4d742e728927d923f09504d7f801c45bcfacb5215b07f6e2a685fb",
+          "eventTypes": {
+            "monster_spawn": 375,
+            "skill_cast": 7,
+            "sfx": 489,
+            "damage": 559,
+            "fx": 7,
+            "player_avoid": 33
+          },
+          "phase": "running",
+          "elapsedMs": 5000,
+          "minEnemies": 375,
+          "maxEnemies": 375,
+          "projectiles": 125,
+          "p50": 0.6741250000000036,
+          "p95": 0.8974590000002536,
+          "p99": 1.1141669999997248,
+          "overFrame": 0
+        },
+        {
+          "eventSha256": "c5c42f33baad64000f1f75e1eb050997c0c61ccd097efe145e2b30d7bd472632",
+          "snapshotSha256": "e29c7c9d6f4d742e728927d923f09504d7f801c45bcfacb5215b07f6e2a685fb",
+          "eventTypes": {
+            "monster_spawn": 375,
+            "skill_cast": 7,
+            "sfx": 489,
+            "damage": 559,
+            "fx": 7,
+            "player_avoid": 33
+          },
+          "phase": "running",
+          "elapsedMs": 5000,
+          "minEnemies": 375,
+          "maxEnemies": 375,
+          "projectiles": 125,
+          "p50": 0.6859589999999116,
+          "p95": 0.9336670000002414,
+          "p99": 1.1347500000001673,
+          "overFrame": 0
+        },
+        {
+          "eventSha256": "c5c42f33baad64000f1f75e1eb050997c0c61ccd097efe145e2b30d7bd472632",
+          "snapshotSha256": "e29c7c9d6f4d742e728927d923f09504d7f801c45bcfacb5215b07f6e2a685fb",
+          "eventTypes": {
+            "monster_spawn": 375,
+            "skill_cast": 7,
+            "sfx": 489,
+            "damage": 559,
+            "fx": 7,
+            "player_avoid": 33
+          },
+          "phase": "running",
+          "elapsedMs": 5000,
+          "minEnemies": 375,
+          "maxEnemies": 375,
+          "projectiles": 125,
+          "p50": 0.6680409999999029,
+          "p95": 0.9439160000001721,
+          "p99": 1.1874159999997573,
+          "overFrame": 0
+        }
+      ]
+    },
+    {
+      "count": 750,
+      "runs": [
+        {
+          "eventSha256": "1c951bb87b30eb0aec9b9af756afec08b1497fb13cedccaa40191cc785f7c72d",
+          "snapshotSha256": "e61ee71fbc792ba1c05c1894788360c62d63ffa70c0fce34dbdd0ee05f7222d6",
+          "eventTypes": {
+            "monster_spawn": 750,
+            "skill_cast": 6,
+            "sfx": 969,
+            "damage": 968,
+            "fx": 6,
+            "player_avoid": 58
+          },
+          "phase": "running",
+          "elapsedMs": 5000,
+          "minEnemies": 750,
+          "maxEnemies": 750,
+          "projectiles": 250,
+          "p50": 1.5437089999995806,
+          "p95": 2.0556249999999636,
+          "p99": 2.329917000000023,
+          "overFrame": 0
+        },
+        {
+          "eventSha256": "1c951bb87b30eb0aec9b9af756afec08b1497fb13cedccaa40191cc785f7c72d",
+          "snapshotSha256": "e61ee71fbc792ba1c05c1894788360c62d63ffa70c0fce34dbdd0ee05f7222d6",
+          "eventTypes": {
+            "monster_spawn": 750,
+            "skill_cast": 6,
+            "sfx": 969,
+            "damage": 968,
+            "fx": 6,
+            "player_avoid": 58
+          },
+          "phase": "running",
+          "elapsedMs": 5000,
+          "minEnemies": 750,
+          "maxEnemies": 750,
+          "projectiles": 250,
+          "p50": 1.5062499999994543,
+          "p95": 2.079458000000159,
+          "p99": 2.2466660000000047,
+          "overFrame": 0
+        },
+        {
+          "eventSha256": "1c951bb87b30eb0aec9b9af756afec08b1497fb13cedccaa40191cc785f7c72d",
+          "snapshotSha256": "e61ee71fbc792ba1c05c1894788360c62d63ffa70c0fce34dbdd0ee05f7222d6",
+          "eventTypes": {
+            "monster_spawn": 750,
+            "skill_cast": 6,
+            "sfx": 969,
+            "damage": 968,
+            "fx": 6,
+            "player_avoid": 58
+          },
+          "phase": "running",
+          "elapsedMs": 5000,
+          "minEnemies": 750,
+          "maxEnemies": 750,
+          "projectiles": 250,
+          "p50": 1.5540000000000873,
+          "p95": 2.0384159999994154,
+          "p99": 2.287000000000262,
+          "overFrame": 0
+        }
+      ]
+    },
+    {
+      "count": 1500,
+      "runs": [
+        {
+          "eventSha256": "216db62000da93e4e59875b8e4b65a34fbc362b5e942e3faa7e2754dcb8f3975",
+          "snapshotSha256": "0fe047dd3e4ed65d3c3ec09125b549ea1c86fcf0f65e87ff7d88c2b6390a9b27",
+          "eventTypes": {
+            "monster_spawn": 1500,
+            "skill_cast": 6,
+            "sfx": 1931,
+            "damage": 1797,
+            "fx": 6,
+            "player_avoid": 103
+          },
+          "phase": "running",
+          "elapsedMs": 5000,
+          "minEnemies": 1500,
+          "maxEnemies": 1500,
+          "projectiles": 500,
+          "p50": 3.626541999999972,
+          "p95": 5.023291999999856,
+          "p99": 5.294459000000643,
+          "overFrame": 0
+        },
+        {
+          "eventSha256": "216db62000da93e4e59875b8e4b65a34fbc362b5e942e3faa7e2754dcb8f3975",
+          "snapshotSha256": "0fe047dd3e4ed65d3c3ec09125b549ea1c86fcf0f65e87ff7d88c2b6390a9b27",
+          "eventTypes": {
+            "monster_spawn": 1500,
+            "skill_cast": 6,
+            "sfx": 1931,
+            "damage": 1797,
+            "fx": 6,
+            "player_avoid": 103
+          },
+          "phase": "running",
+          "elapsedMs": 5000,
+          "minEnemies": 1500,
+          "maxEnemies": 1500,
+          "projectiles": 500,
+          "p50": 3.5347920000003796,
+          "p95": 4.95679200000086,
+          "p99": 5.193999999999505,
+          "overFrame": 0
+        },
+        {
+          "eventSha256": "216db62000da93e4e59875b8e4b65a34fbc362b5e942e3faa7e2754dcb8f3975",
+          "snapshotSha256": "0fe047dd3e4ed65d3c3ec09125b549ea1c86fcf0f65e87ff7d88c2b6390a9b27",
+          "eventTypes": {
+            "monster_spawn": 1500,
+            "skill_cast": 6,
+            "sfx": 1931,
+            "damage": 1797,
+            "fx": 6,
+            "player_avoid": 103
+          },
+          "phase": "running",
+          "elapsedMs": 5000,
+          "minEnemies": 1500,
+          "maxEnemies": 1500,
+          "projectiles": 500,
+          "p50": 3.678834000000279,
+          "p95": 4.90087499999936,
+          "p99": 5.196792000000642,
+          "overFrame": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,451 @@
+{
+  "browser": "Chrome/159.0.8154.58",
+  "cpu": "Apple M1 Pro",
+  "viewport": [
+    1280,
+    800
+  ],
+  "seed": 40702,
+  "runs": [
+    {
+      "count": 1500,
+      "variant": "trace",
+      "trial": 0,
+      "pace": 1,
+      "maya": {
+        "eggs": 6,
+        "soldiers": 3,
+        "enraged": true,
+        "meteors": 293,
+        "scheduled": 293
+      },
+      "wallMs": 10117.29999999702,
+      "steps": {
+        "n": 600,
+        "p50": 5.799999997019768,
+        "p95": 8.399999998509884,
+        "p99": 11.899999998509884,
+        "total": 3665.3000000938773
+      },
+      "intervals": {
+        "n": 482,
+        "p50": 16.699999999999818,
+        "p95": 33.399999999999636,
+        "p99": 50,
+        "total": 10016.233999999993
+      },
+      "renders": {
+        "n": 483,
+        "p50": 10.100000001490116,
+        "p95": 18.200000002980232,
+        "p99": 30.100000001490116,
+        "total": 5305.299999974668
+      },
+      "submissions": {
+        "n": 483,
+        "p50": 2.899999998509884,
+        "p95": 7.800000004470348,
+        "p99": 14.200000002980232,
+        "total": 1732.5000000074506
+      },
+      "minEnemies": 1501,
+      "projectiles": 500,
+      "pipeline": null,
+      "gameMs": 10000,
+      "draws": 304829,
+      "hudBatches": 476,
+      "poolStats": {
+        "hits": 7202,
+        "requests": 7322,
+        "peak": 120
+      },
+      "detail": {
+        "other": {
+          "Scene/Mesh/BufferGeometry/ShaderMaterial/0": 483,
+          "Scene/Mesh/BufferGeometry/MeshLambertMaterial/0": 4347,
+          "Scene/body/BufferGeometry/MeshBasicMaterial/3": 966,
+          "Scene/head/BufferGeometry/MeshBasicMaterial/4": 966,
+          "Scene/weapon/BufferGeometry/MeshBasicMaterial/5": 566,
+          "Scene/Mesh/SphereGeometry/MeshBasicMaterial/0": 52,
+          "Scene/Sprite/BufferGeometry/SpriteMaterial/0": 392,
+          "Group/Mesh/CircleGeometry/MeshBasicMaterial/1": 262,
+          "Scene/battle-hit-sparks/BufferGeometry/ShaderMaterial/10": 385,
+          "Group/skill-hit-lens/BufferGeometry/SpriteMaterial/0": 1425,
+          "Scene/Mesh/RingGeometry/MeshBasicMaterial/0": 24461,
+          "Scene/Mesh/CircleGeometry/MeshBasicMaterial/0": 2470,
+          "Scene/Mesh/BufferGeometry/MeshBasicMaterial/2": 5756,
+          "Group/str_meteor1/BufferGeometry/SpriteMaterial/0": 63387,
+          "Group/str_meteor2/BufferGeometry/SpriteMaterial/0": 63954,
+          "Group/str_meteor3/BufferGeometry/SpriteMaterial/0": 62474,
+          "Group/str_meteor4/BufferGeometry/SpriteMaterial/0": 63810,
+          "Group/str_dust/BufferGeometry/SpriteMaterial/0": 4845,
+          "Scene/Mesh/CircleGeometry/MeshBasicMaterial/1": 272
+        },
+        "cooldowns": 483,
+        "minimaps": 90,
+        "paints": 483,
+        "warnings": 24461,
+        "batchPeak": 500,
+        "capacity": 512
+      },
+      "groups": {
+        "projectiles": 290,
+        "monsters": 3266,
+        "numbers": 0,
+        "other": 301273
+      },
+      "memory": {
+        "geometries": 40,
+        "textures": 70
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "trace": {
+        "sampledBytes": 3540609092,
+        "samples": 107135,
+        "minor": 152,
+        "major": 3,
+        "gcMs": 221.394,
+        "longestMs": 8.479
+      },
+      "driftMs": -117.29999999701977,
+      "heap": [
+        18189952,
+        43682968,
+        43188748
+      ]
+    },
+    {
+      "count": 1500,
+      "variant": "trace",
+      "trial": 1,
+      "pace": 1,
+      "maya": {
+        "eggs": 6,
+        "soldiers": 3,
+        "enraged": true,
+        "meteors": 293,
+        "scheduled": 293
+      },
+      "wallMs": 10119.89999999851,
+      "steps": {
+        "n": 600,
+        "p50": 5.699999995529652,
+        "p95": 8.100000001490116,
+        "p99": 11.5,
+        "total": 3567.699999898672
+      },
+      "intervals": {
+        "n": 498,
+        "p50": 16.699999999999818,
+        "p95": 33.40000000000009,
+        "p99": 50,
+        "total": 10016.299999999994
+      },
+      "renders": {
+        "n": 499,
+        "p50": 10.100000001490116,
+        "p95": 17.799999997019768,
+        "p99": 23.599999994039536,
+        "total": 5361.299999907613
+      },
+      "submissions": {
+        "n": 499,
+        "p50": 2.899999998509884,
+        "p95": 7.600000001490116,
+        "p99": 11.200000002980232,
+        "total": 1706.5999999046326
+      },
+      "minEnemies": 1501,
+      "projectiles": 500,
+      "pipeline": null,
+      "gameMs": 10000,
+      "draws": 313601,
+      "hudBatches": 485,
+      "poolStats": {
+        "hits": 7202,
+        "requests": 7322,
+        "peak": 120
+      },
+      "detail": {
+        "other": {
+          "Scene/Mesh/BufferGeometry/ShaderMaterial/0": 499,
+          "Scene/Mesh/BufferGeometry/MeshLambertMaterial/0": 4491,
+          "Scene/body/BufferGeometry/MeshBasicMaterial/3": 998,
+          "Scene/head/BufferGeometry/MeshBasicMaterial/4": 998,
+          "Scene/weapon/BufferGeometry/MeshBasicMaterial/5": 588,
+          "Scene/Mesh/SphereGeometry/MeshBasicMaterial/0": 55,
+          "Scene/Sprite/BufferGeometry/SpriteMaterial/0": 404,
+          "Group/Mesh/CircleGeometry/MeshBasicMaterial/1": 307,
+          "Scene/battle-hit-sparks/BufferGeometry/ShaderMaterial/10": 401,
+          "Group/skill-hit-lens/BufferGeometry/SpriteMaterial/0": 1494,
+          "Scene/Mesh/RingGeometry/MeshBasicMaterial/0": 25782,
+          "Scene/Mesh/CircleGeometry/MeshBasicMaterial/0": 2516,
+          "Scene/Mesh/BufferGeometry/MeshBasicMaterial/2": 5870,
+          "Group/str_meteor1/BufferGeometry/SpriteMaterial/0": 65105,
+          "Group/str_meteor2/BufferGeometry/SpriteMaterial/0": 65675,
+          "Group/str_meteor3/BufferGeometry/SpriteMaterial/0": 64119,
+          "Group/str_meteor4/BufferGeometry/SpriteMaterial/0": 65527,
+          "Group/str_dust/BufferGeometry/SpriteMaterial/0": 4879,
+          "Scene/Mesh/CircleGeometry/MeshBasicMaterial/1": 278
+        },
+        "cooldowns": 499,
+        "minimaps": 88,
+        "paints": 499,
+        "warnings": 25782,
+        "batchPeak": 500,
+        "capacity": 512
+      },
+      "groups": {
+        "projectiles": 293,
+        "monsters": 3322,
+        "numbers": 0,
+        "other": 309986
+      },
+      "memory": {
+        "geometries": 40,
+        "textures": 70
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "trace": {
+        "sampledBytes": 3653345116,
+        "samples": 110574,
+        "minor": 148,
+        "major": 3,
+        "gcMs": 226.48299999999998,
+        "longestMs": 18.201
+      },
+      "driftMs": -119.89999999850988,
+      "heap": [
+        17846416,
+        43371052,
+        42876424
+      ]
+    },
+    {
+      "count": 1500,
+      "variant": "trace",
+      "trial": 2,
+      "pace": 1,
+      "maya": {
+        "eggs": 6,
+        "soldiers": 3,
+        "enraged": true,
+        "meteors": 293,
+        "scheduled": 293
+      },
+      "wallMs": 10125.70000000298,
+      "steps": {
+        "n": 600,
+        "p50": 5.5999999940395355,
+        "p95": 8.200000002980232,
+        "p99": 11.700000002980232,
+        "total": 3537.5999999940395
+      },
+      "intervals": {
+        "n": 499,
+        "p50": 16.699999999999818,
+        "p95": 33.40000000000009,
+        "p99": 49.89999999999998,
+        "total": 10032.900000000001
+      },
+      "renders": {
+        "n": 500,
+        "p50": 10.100000001490116,
+        "p95": 17.80000000447035,
+        "p99": 25,
+        "total": 5376.499999962747
+      },
+      "submissions": {
+        "n": 500,
+        "p50": 2.8000000044703484,
+        "p95": 7.5,
+        "p99": 11.399999998509884,
+        "total": 1753.6999999433756
+      },
+      "minEnemies": 1501,
+      "projectiles": 500,
+      "pipeline": null,
+      "gameMs": 10000,
+      "draws": 314799,
+      "hudBatches": 490,
+      "poolStats": {
+        "hits": 7202,
+        "requests": 7322,
+        "peak": 120
+      },
+      "detail": {
+        "other": {
+          "Scene/Mesh/BufferGeometry/ShaderMaterial/0": 500,
+          "Scene/Mesh/BufferGeometry/MeshLambertMaterial/0": 4500,
+          "Scene/body/BufferGeometry/MeshBasicMaterial/3": 1000,
+          "Scene/head/BufferGeometry/MeshBasicMaterial/4": 1000,
+          "Scene/weapon/BufferGeometry/MeshBasicMaterial/5": 588,
+          "Scene/Mesh/SphereGeometry/MeshBasicMaterial/0": 57,
+          "Scene/Sprite/BufferGeometry/SpriteMaterial/0": 406,
+          "Group/Mesh/CircleGeometry/MeshBasicMaterial/1": 305,
+          "Scene/battle-hit-sparks/BufferGeometry/ShaderMaterial/10": 402,
+          "Group/skill-hit-lens/BufferGeometry/SpriteMaterial/0": 1489,
+          "Scene/Mesh/RingGeometry/MeshBasicMaterial/0": 24989,
+          "Scene/Mesh/CircleGeometry/MeshBasicMaterial/0": 2528,
+          "Scene/Mesh/BufferGeometry/MeshBasicMaterial/2": 5894,
+          "Group/str_meteor1/BufferGeometry/SpriteMaterial/0": 65588,
+          "Group/str_meteor2/BufferGeometry/SpriteMaterial/0": 66089,
+          "Group/str_meteor3/BufferGeometry/SpriteMaterial/0": 64621,
+          "Group/str_meteor4/BufferGeometry/SpriteMaterial/0": 65992,
+          "Group/str_dust/BufferGeometry/SpriteMaterial/0": 4932,
+          "Scene/Mesh/CircleGeometry/MeshBasicMaterial/1": 282
+        },
+        "cooldowns": 500,
+        "minimaps": 90,
+        "paints": 500,
+        "warnings": 24989,
+        "batchPeak": 500,
+        "capacity": 512
+      },
+      "groups": {
+        "projectiles": 295,
+        "monsters": 3342,
+        "numbers": 0,
+        "other": 311162
+      },
+      "memory": {
+        "geometries": 40,
+        "textures": 70
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "trace": {
+        "sampledBytes": 3641314348,
+        "samples": 110189,
+        "minor": 149,
+        "major": 3,
+        "gcMs": 213.07199999999986,
+        "longestMs": 8.554
+      },
+      "driftMs": -125.70000000298023,
+      "heap": [
+        17876868,
+        43384532,
+        42886016
+      ]
+    },
+    {
+      "count": 1500,
+      "variant": "trace",
+      "trial": 3,
+      "pace": 1,
+      "maya": {
+        "eggs": 6,
+        "soldiers": 3,
+        "enraged": true,
+        "meteors": 293,
+        "scheduled": 293
+      },
+      "wallMs": 10118.80000000447,
+      "steps": {
+        "n": 600,
+        "p50": 5.600000001490116,
+        "p95": 8.200000002980232,
+        "p99": 11.5,
+        "total": 3567.39999999851
+      },
+      "intervals": {
+        "n": 494,
+        "p50": 16.699999999999818,
+        "p95": 33.399999999999636,
+        "p99": 50,
+        "total": 10016.199999999988
+      },
+      "renders": {
+        "n": 495,
+        "p50": 10.199999995529652,
+        "p95": 17.599999994039536,
+        "p99": 27.5,
+        "total": 5333.0999999940395
+      },
+      "submissions": {
+        "n": 495,
+        "p50": 2.899999998509884,
+        "p95": 7.5,
+        "p99": 11.899999998509884,
+        "total": 1726.3000000789762
+      },
+      "minEnemies": 1501,
+      "projectiles": 500,
+      "pipeline": null,
+      "gameMs": 10000,
+      "draws": 312266,
+      "hudBatches": 480,
+      "poolStats": {
+        "hits": 7202,
+        "requests": 7322,
+        "peak": 120
+      },
+      "detail": {
+        "other": {
+          "Scene/Mesh/BufferGeometry/ShaderMaterial/0": 495,
+          "Scene/Mesh/BufferGeometry/MeshLambertMaterial/0": 4455,
+          "Scene/body/BufferGeometry/MeshBasicMaterial/3": 990,
+          "Scene/head/BufferGeometry/MeshBasicMaterial/4": 990,
+          "Scene/weapon/BufferGeometry/MeshBasicMaterial/5": 572,
+          "Scene/Mesh/SphereGeometry/MeshBasicMaterial/0": 53,
+          "Scene/Sprite/BufferGeometry/SpriteMaterial/0": 403,
+          "Group/Mesh/CircleGeometry/MeshBasicMaterial/1": 291,
+          "Scene/battle-hit-sparks/BufferGeometry/ShaderMaterial/10": 397,
+          "Group/skill-hit-lens/BufferGeometry/SpriteMaterial/0": 1462,
+          "Scene/Mesh/RingGeometry/MeshBasicMaterial/0": 25597,
+          "Scene/Mesh/CircleGeometry/MeshBasicMaterial/0": 2509,
+          "Scene/Mesh/BufferGeometry/MeshBasicMaterial/2": 5850,
+          "Group/str_meteor1/BufferGeometry/SpriteMaterial/0": 64809,
+          "Group/str_meteor2/BufferGeometry/SpriteMaterial/0": 65419,
+          "Group/str_meteor3/BufferGeometry/SpriteMaterial/0": 63916,
+          "Group/str_meteor4/BufferGeometry/SpriteMaterial/0": 65271,
+          "Group/str_dust/BufferGeometry/SpriteMaterial/0": 4895,
+          "Scene/Mesh/CircleGeometry/MeshBasicMaterial/1": 280
+        },
+        "cooldowns": 495,
+        "minimaps": 90,
+        "paints": 495,
+        "warnings": 25597,
+        "batchPeak": 500,
+        "capacity": 512
+      },
+      "groups": {
+        "projectiles": 294,
+        "monsters": 3318,
+        "numbers": 0,
+        "other": 308654
+      },
+      "memory": {
+        "geometries": 40,
+        "textures": 70
+      },
+      "fps": 0,
+      "dpr": 1,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+      "trace": {
+        "sampledBytes": 3589586584,
+        "samples": 108621,
+        "minor": 147,
+        "major": 3,
+        "gcMs": 212.02999999999997,
+        "longestMs": 8.85
+      },
+      "driftMs": -118.80000000447035,
+      "heap": [
+        17878944,
+        43339544,
+        42824368
+      ]
+    }
+  ]
+}

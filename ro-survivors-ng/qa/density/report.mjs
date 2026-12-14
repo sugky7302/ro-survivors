@@ -6,11 +6,15 @@ function summarize(runs) {
   assert.deepEqual(runs.map(r => r.trial), [0, 1, 2, 3]);
   const rows = runs.slice(1).map(run => {
     const { count, intervals, renders, submissions, steps, heap, draws, wallMs, trace, groups, poolStats } = run;
-    assert.equal(run.minEnemies, count);
-    assert.equal(run.projectiles, count / 3);
-    assert.equal(steps.n, 300);
+    if (run.maya) {
+      assert.ok(run.minEnemies >= count && run.maya.eggs >= 6 && run.maya.enraged && run.maya.meteors > 0);
+    } else {
+      assert.equal(run.minEnemies, count);
+      assert.equal(run.projectiles, count / 3);
+    }
+    assert.equal(steps.n, run.maya ? 600 : 300);
     assert.equal(intervals.n, renders.n - 1);
-    assert.equal(Math.round(run.gameMs), 5000);
+    assert.equal(Math.round(run.gameMs), run.maya ? 10000 : 5000);
     const seconds = wallMs / 1000;
     if (trace) {
       assert.equal(Object.values(groups).reduce((sum, value) => sum + value, 0), draws);
@@ -27,7 +31,7 @@ function summarize(runs) {
         }),
         calls: draws / renders.n,
         MiBPerSec: trace.sampledBytes / 2 ** 20 / seconds,
-        MiBPerGameSec: trace.sampledBytes / 2 ** 20 / 5,
+        MiBPerGameSec: trace.sampledBytes / 2 ** 20 / (run.gameMs / 1000),
         minor: trace.minor, major: trace.major, gcMs: trace.gcMs, longestMs: trace.longestMs,
         projectiles: groups.projectiles / renders.n, monsters: groups.monsters / renders.n,
         numbers: groups.numbers / renders.n, other: groups.other / renders.n,
@@ -42,6 +46,8 @@ function summarize(runs) {
         ...Object.fromEntries(Object.entries(run.composition).map(([name, event]) =>
           [name + 'MsPerFrame', event.totalMs / renders.n])),
       }),
+      ...(run.pace && { pace: run.pace, driftMs: run.driftMs, speed: run.gameMs / wallMs }),
+      ...(run.maya && { eggs: run.maya.eggs, soldiers: run.maya.soldiers, meteors: run.maya.meteors }),
       p50: intervals.p50, p95: intervals.p95, p99: intervals.p99, step95: steps.p95,
       render95: renders.p95, submit95: submissions.p95, calls: draws / renders.n,
       hud: run.hudBatches, fps: renders.n / seconds, seconds,
@@ -61,7 +67,7 @@ function summarize(runs) {
 assert.ok(process.argv.length > 2, '請指定密度測試的 JSON 路徑');
 for (const path of process.argv.slice(2)) {
   const { runs } = JSON.parse(readFileSync(path, 'utf8'));
-  for (const group of Map.groupBy(runs, run => run.variant + '-' + run.count).values()) {
+  for (const group of Map.groupBy(runs, run => [run.variant, run.count, run.pace ?? 1].join('-')).values()) {
     console.log(group[0].variant, group[0].count, JSON.stringify(summarize(group)));
   }
 }
