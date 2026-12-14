@@ -11,7 +11,7 @@ import { buildRunItemHudView } from '@web/ui/arena-panels';
 import { buildChestSlots } from './chest-slots.rules';
 import { buildPickerSkillSlots, pickerProgressLevel, resolvePickerCardIcon } from './picker-view.rules';
 import type { PickerChoiceView, PickerView } from '@web/ui/level-up-picker';
-import { pickerSkillEffects } from './picker-effect-rows';
+import { pickerActualValues, pickerSkillEffects } from './picker-effect-rows';
 import { buildSkillTooltipDetails, basicAttackIcon } from '@web/ui/arena-panels';
 import type { BattleViewContext } from '@web/ui/arena-panels';
 
@@ -59,6 +59,11 @@ export function pickerView(context: BattleViewContext, p: BattlePickerState | nu
     const skill = choice.kind === BattlePickerChoiceKind.UpgradeSkill
       ? player?.skills.find((s) => s.id === choice.targetId) : undefined;
     const flags = pickerChoiceFlags(choice, skill);
+    const preview = context.simulator?.previewPickerChoice(choice);
+    const fromLevel = skill?.level ?? (choice.kind === BattlePickerChoiceKind.Passive
+      ? player?.passives[choice.targetId] : undefined);
+    const effects = pickerSkillEffects(choice, translateFn, context.translate.locale(), preview);
+    const actualValues = pickerActualValues(choice, translateFn, context.translate.locale(), preview);
     const descriptionArgs = choice.kind === BattlePickerChoiceKind.RunItem
       ? { ...choice.descriptionArgs, value: choice.descriptionArgs?.['value'] ?? choice.amount ?? 0.1 }
       : choice.descriptionArgs;
@@ -71,7 +76,12 @@ export function pickerView(context: BattleViewContext, p: BattlePickerState | nu
       badgeKey: choice.badgeKey,
       freshKey: choice.freshKey,
       subKey: choice.subKey,
-      ...pickerSkillEffects(choice, translateFn, context.translate.locale(), context.simulator?.previewPickerChoice(choice)),
+      lines: effects.lines,
+      effectRows: choice.kind === BattlePickerChoiceKind.UpgradeSkill
+        ? effects.effectRows.map(({ label, amount }) => ({ label, amount }))
+        : effects.effectRows,
+      ...(fromLevel !== undefined && { fromLevel }),
+      ...(actualValues.length && { actualValues }),
       rarity: choice.rarity,
       focused: choice.focused,
       ...flags,

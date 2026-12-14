@@ -606,7 +606,7 @@ export class TerrainRenderer {
       const height = map.height * CELL_SIZE;
       const geometry = new THREE.PlaneGeometry(width, height);
       geometry.rotateX(-Math.PI / 2);
-      const material = new THREE.MeshBasicMaterial({ map: frames[0], transparent: true, opacity: 0.72 });
+      const material = new THREE.MeshBasicMaterial({ map: frames[0], transparent: true, opacity: 0.72, depthWrite: false });
       const mesh = new THREE.Mesh(geometry, material);
       mesh.position.set(this.mapOffsetX + width / 2, level, this.mapOffsetY + height / 2);
       this.resources.mount(this.scene, mesh);
@@ -653,7 +653,8 @@ export class TerrainRenderer {
 
     const material = new THREE.MeshBasicMaterial({
       map: this.waterFrames[0], transparent: true, opacity: clipped ? 0.62 : 0.85,
-      depthWrite: !clipped,
+      // 水面仍受地形遮擋，但不能把水下可行走區的角色與地面引導裁掉。
+      depthWrite: false,
     });
     const mesh = new THREE.Mesh(geometry, material);
     mesh.position.set(

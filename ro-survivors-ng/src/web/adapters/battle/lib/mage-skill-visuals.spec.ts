@@ -453,6 +453,10 @@ it.each([125, 400])('聖靈召喚素材在 %d 毫秒後就緒時，軌跡沿用�
     } else {
       const lead = group.children[0]!;
       expect(lead.visible).toBe(true);
+      for (const particle of group.children) {
+        expect(particle).toMatchObject({ renderOrder: 1, material: { depthTest: true, depthWrite: false } });
+      }
+      expect(group.children[4]).toMatchObject({ material: { opacity: expect.closeTo(0.56) } });
       expect(lead.position.x).toBeCloseTo(mageSoulPose(source, target, 0, 0.5).x);
       visuals.update(205, 1);
       visuals.update(0, 1);

@@ -7,4 +7,5 @@
   margin-inline: -8px;
   font-size: var(--pk-line-size, var(--fs-md));
 }
+.pk-actual + .pk-details > :is(.pk-effects, .pk-lines):first-child,
 .pk-effects + .pk-lines { border-block-start: 0; padding-block-start: 0; }

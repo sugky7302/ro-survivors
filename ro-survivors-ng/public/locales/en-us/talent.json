@@ -11918,7 +11918,7 @@
     "rankLegend": "The number: the talent ranks",
     "removePoints": "Remove points",
     "rowHint": "Each class has 3 branches; rows open every {n} points spent in the branch.",
-    "secondJobHint": "It comes from {base} and keeps its tree (50 points). On promotion you choose <b>only one</b> of these three branches as your specialization and spend its 50 points there: it adds its 2 skills. Every 2nd job class is still in development and may change.",
+    "secondJobHint": "Keep your {base} talent pool after promotion. You can <b>mix categories</b>.",
     "skills": "Skills",
     "skillsItsBranchesTeach": "Skills its branches teach",
     "play": "Play"
@@ -12073,16 +12073,6 @@
     "description": "Kaahi and Kaupe: heal with every hit and dodge the ones that matter.",
     "name": "Ka"
   },
-  "specialization": {
-    "secondary": "Second specialization",
-    "confirmAdvanced": "Choose <b>{branch}</b>? {job} can specialize in two branches that share talent points. Resetting both costs {price} Kafra points.",
-    "resetAdvanced": "Reset both {job} specializations and refund talent points? This costs {price} Kafra points. You have {kafra}.",
-    "choose": "Select",
-    "confirmChoose": "Specialize in <b>{branch}</b>? You will only be able to spend points in that {job} branch: it adds its 2 skills. To change it, reset it in this panel ({price} Kafra Points).",
-    "confirmReset": "Reset your specialization for {price} Kafra Points? You get back the points in your {job} trees and choose one of its three branches again. You have {kafra}.",
-    "reset": "Reset specialization",
-    "title": "Specialization"
-  },
   "starGladiatorBranch0": {
     "description": "Warmth of the Sun and Solar Burst: the sun that burns the horde.",
     "name": "Sun"
@@ -12141,7 +12131,6 @@
     "rank": "Rank {r}/{max}",
     "requiresBranchPoints": "Requires {n} points in {branch}.",
     "requiresTalentRank": "Requires {talent} at max rank ({n}/{max}).",
-    "specializeIn": "Specialize in {branch}",
     "weaponSeparator": " or "
   },
   "weapon": {

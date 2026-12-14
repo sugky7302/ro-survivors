@@ -43,6 +43,16 @@ it.each(['luck', 'greed', 'exalted', 'exploration'] as const)('祕藥 %s 只生�
   }
 });
 
+it('各稀有度只從非傷害詞綴抽選，沒有候選時仍可純升級', () => {
+  const slot = createRuntimeSkillSlot('soul_strike', false);
+  for (const rarity of [0, 1, 2, 3, 4]) {
+    for (let i = 0; i <= 20; i++) {
+      const card = expeditionUpgrade(slot, rarity, () => i / 20, new Set());
+      if (card.aspect === 'dmg') expect(card.amount).toBe(0);
+    }
+  }
+});
+
 it('藍以下不抽離散屬性。傳說衝等直接跨越天賦門檻', () => {
   const slot = createRuntimeSkillSlot('double_attack', false);
   for (const rarity of [0, 1, 2]) {

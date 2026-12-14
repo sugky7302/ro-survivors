@@ -125,7 +125,19 @@ export interface LocalTowerReplay {
   readonly projectileTargetsRules?: 1;
   /** 錄製時標準多目標技能使用獨立目標數加成。舊重播省略。 */
   readonly multiTargetRules?: 1;
-  /** 以錄製時的技能原子版本重播。使用舊執行器時省略。 */
+  /** 保留錄製當時的三段計時與怪物防禦規則。 */
+  readonly phasedSkills?: 1;
+  readonly monsterDefenseRules?: 1;
+  /** 保存職業專屬 MVP 倍率，舊場次缺省時沿用首領通用倍率。 */
+  readonly mvpSkillRules?: 1;
+  /** 本局套用 MVP 倍率的天賦分類索引。未保存時維持職業倍率。 */
+  readonly mvpBranch?: number;
+  /** 只有啟用預警反擊的場次才將離開傷害區視為還擊踢觸發條件。 */
+  readonly dodgeCounterRules?: 1;
+  /** 保存拳聖光環脈衝與流星追擊版本，舊場次缺省時沿用原規則。 */
+  readonly starSkillRules?: 1;
+  /** 依快照或重播版本決定天賦分組與技能成長規則。 */
+  readonly talentGrowthRules?: 1;
   readonly skillAtomsRules?: 1 | 2 | 3 | 4;
   /** 有值時使用原作關卡爬升、取整及最終 MVP 登場規則。 */
   readonly stageRampRules?: 1;

@@ -18,6 +18,7 @@ import {
   canEcho,
   computeSkillCooldownMs,
 } from './skill-modifiers';
+import { activeCastMs } from './skill-slots';
 import { executeActiveSkill, directSkillReach } from './active-skill-casts';
 import { readCastingArea, usesMarketCry } from './skill-area-plans';
 export type { RuntimeSkillSlot, SkillExecutionHost, SkillTargetRef } from './skill-execution-host';
@@ -301,7 +302,7 @@ export function resetExpeditionClock(clock: ExpeditionClock, timing: CastPhases)
   clock.retryMs = 0;
 }
 
-/** 依序消耗詠唱、動作及冷卻。回傳本步剩餘時間，未就緒時回傳負值。 */
+/** 依技能出手順序消耗三段計時。回傳本步剩餘時間，未就緒時回傳負值。 */
 export function advanceExpeditionClock(clock: ExpeditionClock, dtMs: number): number {
   if (clock.retryMs) {
     const wait = Math.min(clock.retryMs, dtMs);
@@ -310,7 +311,7 @@ export function advanceExpeditionClock(clock: ExpeditionClock, dtMs: number): nu
     if (clock.retryMs > 1e-7) return -1;
     clock.retryMs = 0;
   }
-  const cast = Math.min(clock.castMs, dtMs);
+  const cast = Math.min(activeCastMs(clock), dtMs);
   clock.castMs -= cast;
   dtMs -= cast;
   const action = Math.min(clock.actionMs, dtMs);
@@ -318,10 +319,14 @@ export function advanceExpeditionClock(clock: ExpeditionClock, dtMs: number): nu
   dtMs -= action;
   const cooldown = Math.min(clock.cooldownMs, dtMs);
   clock.cooldownMs -= cooldown;
+  dtMs -= cooldown;
+  // 一個步長可能跨過冷卻終點。剩餘時間必須在同一步抵扣詠唱，以維持出手間隔。
+  const finalCast = Math.min(clock.castMs, dtMs);
+  clock.castMs -= finalCast;
   // 60 Hz 的分數毫秒可能在最後一個步長留下極小餘數，不能整步推遲施放。
   if (clock.castMs + clock.actionMs + clock.cooldownMs > 1e-7) return -1;
   clock.castMs = clock.actionMs = clock.cooldownMs = 0;
-  return dtMs - cooldown;
+  return dtMs - finalCast;
 }
 
 /** 用本輪的屬性建立主動技能計時，保留已消耗的固定步零頭。 */
@@ -332,7 +337,8 @@ function beginPhases(slot: RuntimeSkillSlot, spec: ActiveSkillSpec, host: SkillE
   const clock = slot.phases ??= { id: slot.id, castMs: 0, actionMs: 0, cooldownMs: 0 };
   resetExpeditionClock(clock, timing);
   clock.cooldownMs += host.extraSkillCooldownMs?.(spec.id) ?? 0;
-  slot.castingTotalMs = slot.castingMs = clock.castMs;
+  slot.castingTotalMs = clock.castMs;
+  slot.castingMs = activeCastMs(clock);
   slot.maxCooldownMs = slot.cooldownMs = clock.actionMs + clock.cooldownMs;
 }
 
@@ -351,6 +357,6 @@ function tickPhasedSkill(slot: RuntimeSkillSlot, spec: ActiveSkillSpec, host: Sk
     if (slot.retrying) clock.retryMs = 150;
     if (rest > 0) advanceExpeditionClock(clock, rest);
   }
-  slot.castingMs = clock.castMs;
+  slot.castingMs = activeCastMs(clock);
   slot.cooldownMs = (clock.retryMs ?? 0) + clock.actionMs + clock.cooldownMs;
 }

@@ -19,7 +19,7 @@ export interface BattleSceneDamageNumbers {
   readonly ready: Promise<void>;
   /** 套用本影格生效的浮字偏好。 */
   applySettings(preferences: Partial<Pick<PlayerPreferences,
-    'damageNumbers' | 'straightNumbers' | 'fxQuality' | 'numberDisplay' | 'comboSummaryOnly'>>): void;
+    'damageNumbers' | 'damageNumberScale' | 'straightNumbers' | 'fxQuality' | 'numberDisplay' | 'comboSummaryOnly'>>): void;
   /** 先推進上一影格的演出時間，再接收本幀的新命中。 */
   beginFrame(frameMs: number): void;
   /** 以事件及呈現時間建立傷害或治療浮字。 */

@@ -11918,7 +11918,7 @@
     "rankLegend": "O número: graus do talento",
     "removePoints": "Tirar pontos",
     "rowHint": "Cada classe tem 3 ramos; as fileiras se abrem a cada {n} pontos postos no ramo.",
-    "secondJobHint": "Vem de {base}, cuja árvore mantém (50 pontos). Ao promover, você escolhe <b>um só</b> destes três ramos como especialização e põe nele os 50 pontos: ganha as 2 habilidades dele. Cada segunda classe ainda está em desenvolvimento e pode mudar.",
+    "secondJobHint": "Você mantém os talentos de {base}. Pode <b>combinar categorias</b>.",
     "skills": "Habilidades",
     "skillsItsBranchesTeach": "Habilidades que os ramos ensinam",
     "play": "Jogar"
@@ -12073,16 +12073,6 @@
     "description": "Kaahi e Kaupe: curar-se a cada golpe e esquivar os que importam.",
     "name": "Ka"
   },
-  "specialization": {
-    "secondary": "Segunda especialização",
-    "confirmAdvanced": "Escolher <b>{branch}</b>? {job} pode escolher dois ramos que compartilham pontos. Redefinir ambos custa {price} pontos Kafra.",
-    "resetAdvanced": "Redefinir os dois ramos de {job} e recuperar os pontos? Custa {price} pontos Kafra. Você tem {kafra}.",
-    "choose": "Selecionar",
-    "confirmChoose": "Especializar-se em <b>{branch}</b>? Você só poderá pôr pontos nesse ramo de {job}: ganha as 2 habilidades dele. Para trocar, redefina neste painel ({price} Pontos Kafra).",
-    "confirmReset": "Redefinir a especialização por {price} Pontos Kafra? Você recupera os pontos das suas árvores de {job} e escolhe de novo um dos três ramos. Você tem {kafra}.",
-    "reset": "Redefinir especialização",
-    "title": "Especialização"
-  },
   "starGladiatorBranch0": {
     "description": "Calor Solar e Explosão Solar: o sol que queima a horda.",
     "name": "Sol"
@@ -12141,7 +12131,6 @@
     "rank": "Grau {r}/{max}",
     "requiresBranchPoints": "Requer {n} pontos em {branch}.",
     "requiresTalentRank": "Requer {talent} em grau máximo ({n}/{max}).",
-    "specializeIn": "Especializar em {branch}",
     "weaponSeparator": " ou "
   },
   "weapon": {

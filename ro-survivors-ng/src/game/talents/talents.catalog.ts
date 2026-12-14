@@ -9,7 +9,6 @@ import type { TalentNodeDefinition } from './talents.schema';
 export const TALENT_POINTS_PER_ROW = branches.pointsPerRow;
 export const TALENT_MIN_COLUMNS = branches.minColumns;
 export const TALENT_RANK_POINT_CAPS: Readonly<Record<number, number>> = branches.rankPointCaps;
-export const SPEC_RESET_KAFRA_COST = branches.specResetKafraCost;
 
 /** 依職業索引的血統和分支。資料已於建置時驗證。 */
 export const TALENT_JOB_META = branches.jobMeta as Readonly<Record<string, TalentJobMeta>>;

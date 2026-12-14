@@ -212,7 +212,6 @@
       "missingItem": "Ya no tienes {item}.",
       "missingPet": "Ya no tienes a {pet}.",
       "otherJob": "Los talentos son de otro job: se quedan los de ahora.",
-      "otherSpec": "Los talentos son de otra especialización: se quedan los de ahora (cambiarla se hace en el panel).",
       "unspentTalents": "{n} puntos de talento no se han podido poner.",
       "wornByOther": "{item} lo lleva {char}."
     }

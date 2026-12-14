@@ -212,7 +212,6 @@
       "missingItem": "{item}はもう持っていません。",
       "missingPet": "{pet}はもういません。",
       "otherJob": "タレントが別の職業のものです：今のままにします。",
-      "otherSpec": "タレントが別の専門化のものです：今のままにします（専門化はパネルで変更できます）。",
       "unspentTalents": "タレントポイント{n}点を振れませんでした。",
       "wornByOther": "{item}は{char}が装備しています。"
     }

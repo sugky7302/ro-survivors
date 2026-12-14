@@ -152,6 +152,19 @@ describe('LevelUpPickerComponent', () => {
     expect(textOf('#lu-sockets > small')).toBe('欄位已滿：現在只能強化這些技能。');
   });
 
+  it('升級卡把實際變化與額外詞綴分開顯示', async () => {
+    const view = picker();
+    const { textOf } = await openPicker({ ...view, choices: [{
+      id: 'up:soul_strike:targets:3', titleKey: 'skill.soulStrike.name', icon: 'mg_soulstrike',
+      subKey: 'skill.picker.level', descriptionKey: 'skill.picker.level', descriptionArgs: { n: 3 },
+      fromLevel: 1, actualValues: ['每擊傷害 100 → 130'], effectRows: [{ label: '目標數', amount: '+1' }],
+    }] });
+    expect(textOf('.pk-level')).toBe('Lv.1 → Lv.3');
+    expect(textOf('.pk-actual')).toContain('每擊傷害 100 → 130');
+    expect(textOf('.pk-details')).not.toContain('額外詞綴');
+    expect(textOf('.pk-effects')).toContain('+1');
+  });
+
   it('開啟選卡後收到欄位資料時顯示技能 0/4 與五個格子', async () => {
     const view = picker();
     const { fixture, root, textOf } = await openPicker({ ...view, skillSlots: undefined });

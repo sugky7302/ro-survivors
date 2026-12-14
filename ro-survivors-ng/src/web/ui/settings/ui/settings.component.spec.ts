@@ -99,6 +99,13 @@ describe('SettingsComponent 與 ExpandedContentSetting（擴充內容設定）',
       .find((button) => button.textContent?.includes('遊戲'))!.click();
     fixture.detectChanges();
 
+    const size = root.querySelector<HTMLSelectElement>('#damage-number-scale')!;
+    expect(size.value).toBe('1.2');
+    expect(Array.from(size.options, option => option.value)).toEqual(['0.8', '1.2', '1.5', '1.8']);
+    size.value = '1.8';
+    size.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(JSON.parse(storage.read(SETTINGS_KEY)!)).toMatchObject({ damageNumberScale: 1.8 });
     const select = root.querySelector<HTMLSelectElement>('#number-display')!;
     expect(select.labels?.[0]?.textContent).toContain('數字顯示');
     expect(select.value).toBe('compact');
@@ -111,6 +118,7 @@ describe('SettingsComponent 與 ExpandedContentSetting（擴充內容設定）',
     fixture.detectChanges();
     expect(JSON.parse(storage.read(SETTINGS_KEY)!)).toMatchObject({ numberDisplay: 'compact' });
     expect(select.value).toBe('compact');
+    expect(size.value).toBe('1.2');
   });
 
   it('舊存檔缺少 expandedContent 欄位時預設視為開啟，並將開關放在遊戲分頁原作設定之後', async () => {

@@ -34,7 +34,7 @@ export function bindBattleDamageNumbers(services: BattleRenderServices) {
   type ProjectNumber = (x: number, y: number, z: number, out?: ProjectedDamageNumber) => ProjectedDamageNumber | null;
   /** 本場生效的浮字偏好。 */
   type NumberPreferences = Pick<PlayerPreferences,
-    'damageNumbers' | 'straightNumbers' | 'fxQuality' | 'numberDisplay' | 'comboSummaryOnly'>;
+    'damageNumbers' | 'damageNumberScale' | 'straightNumbers' | 'fxQuality' | 'numberDisplay' | 'comboSummaryOnly'>;
 
   /** 一個已排定的數字或星芒。時間單位為毫秒，堆疊距離單位為 CSS 像素。 */
   interface Floating {
@@ -66,9 +66,13 @@ export function bindBattleDamageNumbers(services: BattleRenderServices) {
   }
 
   const LIMIT = { high: 120, mid: 60, low: 25 } as const;
-  const PIXEL_SCALE = 0.6;
+  // 黃字彈出時比白字大，預留兩者半高與描邊的距離。
+  const TOTAL_GAP = 36;
   const START_LIFT = 60;
   const CRITICAL_ATLAS_SCALE = 2.4;
+  const BURST_HEIGHT = 58;
+  // 星爆圖案的重心在第 30.6 像素。底部補透明空間，讓圖案與數字共用中心及縮放。
+  const BURST_BOTTOM_PADDING = 3;
   const TOTAL_COLOR = '#ffe066';
 
   /** 每個場景獨立計時與持有精靈，暫停或倒轉不保留跨局排程。 */
@@ -103,6 +107,7 @@ export function bindBattleDamageNumbers(services: BattleRenderServices) {
     applySettings(preferences: Partial<NumberPreferences>): void {
       const previousDisplay = this.preferences.numberDisplay;
       this.preferences = {
+        damageNumberScale: preferences.damageNumberScale ?? this.preferences.damageNumberScale,
         damageNumbers: preferences.damageNumbers ?? this.preferences.damageNumbers,
         straightNumbers: preferences.straightNumbers ?? this.preferences.straightNumbers,
         comboSummaryOnly: preferences.comboSummaryOnly ?? this.preferences.comboSummaryOnly,
@@ -142,17 +147,17 @@ export function bindBattleDamageNumbers(services: BattleRenderServices) {
           const base = Math.floor(amount / count);
           for (let i = 0; i < count; i++) {
             this.spawn(event, NumberKind.Hit, base + Number(i < amount % count), '#ffffff',
-              direction, i * gap, i * step, top + 20);
+              direction, i * gap, i * step, top + TOTAL_GAP);
           }
         }
-        this.spawn(event, NumberKind.Total, amount, TOTAL_COLOR, 0, (count - 1) * gap, top + 20, top + 20);
+        this.spawn(event, NumberKind.Total, amount, TOTAL_COLOR, 0, (count - 1) * gap, top + TOTAL_GAP, top + TOTAL_GAP);
         return;
       }
       const tier = criticalMonsterHitTier(event);
       if (tier) {
         const vx = direction * (20 + Math.random() * 20);
-        this.spawn(event, NumberKind.Burst, 0, '#fff', direction, 0, 0, 0, vx);
-        this.spawn(event, NumberKind.Critical, amount, '#ffffff', direction, 20, 0, 0, vx, tier);
+        this.spawn(event, NumberKind.Burst, amount, '#fff', direction, 0, 0, 0, vx);
+        this.spawn(event, NumberKind.Critical, amount, criticalNumberStyle(tier).color, direction, 0, 0, 0, vx);
       } else {
         this.spawn(event, NumberKind.Normal, amount, color, direction);
       }
@@ -167,28 +172,38 @@ export function bindBattleDamageNumbers(services: BattleRenderServices) {
 
     /** 依圖層與預定出場時間穩定插入，池中精靈的原始建立順序不參與排序。 */
     private spawn(event: NumberEvent, kind: NumberKind, amount: number, color: string,
-      direction: number, delay = 0, offset = 0, stackHeight = 0, velocity?: number, tier = 0): void {
+      direction: number, delay = 0, offset = 0, stackHeight = 0, velocity?: number): void {
       const motion = NUMBER_MOTION[kind];
+      // 陣列已依圖層、出場時間排序。先為整組暴擊預留位置，避免回收一半留下孤立的數字。
+      const required = kind === NumberKind.Burst ? 2 : 1;
       const limit = LIMIT[this.preferences.fxQuality];
-      if (this.numbers.length >= limit) {
-        let oldest = 0;
-        for (let i = 1; i < this.numbers.length; i++) {
-          const a = this.numbers[i]!;
-          const b = this.numbers[oldest]!;
-          if (NUMBER_MOTION[a.kind].layer < NUMBER_MOTION[b.kind].layer ||
-              (a.kind === b.kind && a.at < b.at)) oldest = i;
+      while (this.numbers.length + required > limit) {
+        const oldest = this.numbers[0]!;
+        const priority = kind === NumberKind.Burst ? NUMBER_MOTION.critical.layer : motion.layer;
+        if (NUMBER_MOTION[oldest.kind].layer > priority) return;
+        this.remove(this.numbers.shift()!);
+        if (oldest.kind === NumberKind.Burst) {
+          // 星芒與暴擊字的生成順序一致，同時命中時也保留插入順序。
+          const index = this.numbers.findIndex(item => item.kind === NumberKind.Critical);
+          if (index >= 0) this.remove(this.numbers.splice(index, 1)[0]!);
         }
-        if (NUMBER_MOTION[this.numbers[oldest]!.kind].layer > motion.layer) return;
-        this.remove(this.numbers.splice(oldest, 1)[0]!);
       }
       const burst = kind === NumberKind.Burst;
-      const text = burst ? '' : formatCompactNumber(amount, this.preferences.numberDisplay);
-      const outline = tier ? criticalNumberStyle(tier).outline : '';
-      const width = burst ? 128 : Math.max(80, Math.ceil(text.length * 8 * CRITICAL_ATLAS_SCALE + 10));
-      const height = burst ? 96 : 40;
-      const entry = this.textures.acquire(text, color, {
-        variant: burst ? 'burst' + Boolean(this.burst) : outline + Boolean(this.atlas), width, height,
-        paint: ctx => burst ? this.paintBurst(ctx) : this.paintNumber(ctx, text, color, outline),
+      const text = formatCompactNumber(amount, this.preferences.numberDisplay);
+      const width = burst ? 68 : Math.max(80, Math.ceil(text.length * 8 * CRITICAL_ATLAS_SCALE + 10));
+      const height = burst ? BURST_HEIGHT + (this.burst ? BURST_BOTTOM_PADDING : 0) : 40;
+      // 字寬包含素材本身的黑框。星芒保留左右各七像素，短數字至少使用原圖的 55%。
+      let burstScale = 1;
+      if (burst) {
+        let advance = 0;
+        for (const char of text) {
+          advance += this.numberGlyph(char).width;
+        }
+        burstScale = Math.max(0.55, (advance + 14) / width) * CRITICAL_ATLAS_SCALE;
+      }
+      const entry = this.textures.acquire(burst ? '' : text, color, {
+        variant: burst ? 'burst' + Boolean(this.burst) : 'digits' + Boolean(this.atlas), width, height,
+        paint: ctx => burst ? this.paintBurst(ctx) : this.paintNumber(ctx, text, color),
       });
       if (!entry) return;
       const at = this.clock + delay;
@@ -201,7 +216,8 @@ export function bindBattleDamageNumbers(services: BattleRenderServices) {
       this.serial++;
       const item: Floating = {
         sprite, key: entry.key, kind, at, x: event.x, y: this.heightAt(event.x, event.y), z: event.y,
-        vx: velocity ?? direction * motion.vx * (1 + Math.random()), offset, stackHeight, width, height,
+        vx: velocity ?? direction * motion.vx * (1 + Math.random()), offset, stackHeight,
+        width: width * burstScale, height: height * burstScale,
         pose: { lift: 0, drift: 0, scale: 1, opacity: 0 },
         screenX: 0, screenY: 0, screenWidth: 0, screenHeight: 0,
       };
@@ -215,7 +231,7 @@ export function bindBattleDamageNumbers(services: BattleRenderServices) {
       this.numbers.splice(index, 0, item);
     }
 
-    /** 使用實際呈現間隔推進既有浮字，低幀率與加速播放仍會先顯示一幀星芒。 */
+    /** 使用實際呈現間隔推進既有浮字，新命中的星芒與數字從同一幀開始播放。 */
     beginFrame(frameMs: number): void {
       this.clock += Math.max(0, frameMs);
     }
@@ -227,7 +243,7 @@ export function bindBattleDamageNumbers(services: BattleRenderServices) {
         for (const [id, sequence] of targets) {
           if (elapsedMs < sequence.end) continue;
           const { event, sum, count } = sequence;
-          if (event.sumHits && count > 1) this.spawn(event, NumberKind.Total, sum, TOTAL_COLOR, 0, 0, 20);
+          if (event.sumHits && count > 1) this.spawn(event, NumberKind.Total, sum, TOTAL_COLOR, 0, 0, TOTAL_GAP);
           else if (event.sumHits && this.preferences.comboSummaryOnly) {
             this.spawn(event, NumberKind.Normal, sum, '#ffffff', 1);
           }
@@ -253,11 +269,11 @@ export function bindBattleDamageNumbers(services: BattleRenderServices) {
         const depth = (m[12] - x) * m[8] + (m[13] - y) * m[9] + (m[14] - z) * m[10];
         const unit = focalLengthPx && depth > 0 ? depth / focalLengthPx : 1;
         const lift = START_LIFT * liftScale;
-        const rise = (item.offset + pose.lift) * unit;
+        const rise = (item.offset * this.preferences.damageNumberScale + pose.lift) * unit;
         const drift = pose.drift * unit;
         sprite.position.set(x + drift * m[0] + rise * m[4], y + lift + drift * m[1] + rise * m[5],
           z + drift * m[2] + rise * m[6]);
-        const scale = PIXEL_SCALE * pose.scale * Math.max(0.01, unit - (focalLengthPx ? lift * m[9] / focalLengthPx : 0));
+        const scale = this.preferences.damageNumberScale * pose.scale * Math.max(0.01, unit - (focalLengthPx ? lift * m[9] / focalLengthPx : 0));
         sprite.scale.set(item.width * scale, item.height * scale, 1);
         sprite.renderOrder = 19 + NUMBER_MOTION[kind].layer + kept / 1000;
       }
@@ -275,10 +291,11 @@ export function bindBattleDamageNumbers(services: BattleRenderServices) {
         item.screenWidth = 0;
         const anchor = project(item.x, item.y + START_LIFT, item.z, this.anchor);
         if (!anchor) continue;
-        const scale = PIXEL_SCALE * pose.scale;
+        const scale = this.preferences.damageNumberScale * pose.scale;
         const w = item.width * scale;
         const h = item.height * scale;
-        const stack = item.stackHeight ? Math.min(1, Math.max(0, anchor.y - 60) / item.stackHeight) : 1;
+        const size = this.preferences.damageNumberScale;
+        const stack = item.stackHeight ? Math.min(size, Math.max(0, anchor.y - 60 * size) / item.stackHeight) : size;
         const x = anchor.x + pose.drift;
         const y = anchor.y - pose.lift - item.offset * stack;
         if (x + w / 2 < 0 || x - w / 2 > width || y + h / 2 < 0 || y - h / 2 > height) continue;
@@ -358,16 +375,14 @@ export function bindBattleDamageNumbers(services: BattleRenderServices) {
     /** 星芒獨立取樣，素材載入失敗時以紅色放射輪廓替代。 */
     private paintBurst(ctx: CanvasRenderingContext2D): void {
       if (this.burst) {
-        const k = Math.min(128 / this.burst.width, 96 / this.burst.height);
-        const w = this.burst.width * k;
-        const h = this.burst.height * k;
-        ctx.drawImage(this.burst, 64 - w / 2, 48 - h / 2, w, h);
+        ctx.drawImage(this.burst, 0, 0, ctx.canvas.width, BURST_HEIGHT);
       } else if (ctx.beginPath) {
         ctx.beginPath();
         for (let i = 0; i < 24; i++) {
           const theta = Math.PI * i / 12;
           const radius = i % 2 ? 0.48 : 1;
-          ctx.lineTo(64 + Math.cos(theta) * radius * 64, 48 + Math.sin(theta) * radius * 48);
+          ctx.lineTo(ctx.canvas.width / 2 * (1 + Math.cos(theta) * radius),
+            ctx.canvas.height / 2 * (1 + Math.sin(theta) * radius));
         }
         ctx.closePath();
         ctx.fillStyle = '#df1a24';
@@ -375,27 +390,28 @@ export function bindBattleDamageNumbers(services: BattleRenderServices) {
       }
     }
 
-    /** 共用字形尺寸，紅框與白字一次烘焙到貼圖，動畫僅改變比例。 */
+    /** 以完整圖框計算字寬，載入前沿用原始圖集的窄字與一般字尺寸。 */
+    private numberGlyph(character: string) {
+      const rows = criticalNumberSymbol(character);
+      if (rows) return { rows, width: rows[0].length + 2, height: 11 };
+      const data = this.atlas?.data;
+      const entry = data && getSpriteFrameEntry(data, 'a0', 0, Number(character));
+      const frame = data && entry ? data.frames[entry[0]] : undefined;
+      return { frame, width: frame?.[2] ?? (character === '1' ? 6 : 8), height: frame?.[3] ?? 11 };
+    }
+
+    /** 每個數字只畫一次，保留圖集黑框並以完整字寬置中。 */
     private paintNumber(
-      context: CanvasRenderingContext2D, amount: string, color: string, outline: string,
+      context: CanvasRenderingContext2D, amount: string, color: string,
     ): DamageNumberInk {
       const glyphs = this.tintedGlyphs(color);
-      const border = outline ? this.tintedGlyphs(outline) : undefined;
-      const data = this.atlas?.data;
-      const characters = data ? Array.from(amount, (character) => {
-        const rows = criticalNumberSymbol(character);
-        if (rows) return { rows, width: rows[0].length + 2, height: 11 };
-        const entry = getSpriteFrameEntry(data, 'a0', 0, Number(character));
-        const frame = entry && data.frames[entry[0]];
-        return frame && { frame, width: frame[2], height: frame[3] };
-      }).filter((character) => character !== undefined) : [];
-      const hasGlyphs = glyphs && characters.length === amount.length;
-      const amountWidth = hasGlyphs ? characters.reduce((sum, { width }) => sum + width - 1, 1) : amount.length * 8;
+      const characters = Array.from(amount, character => this.numberGlyph(character));
+      const amountWidth = characters.reduce((sum, { width }) => sum + width, 0);
       const scale = CRITICAL_ATLAS_SCALE;
       const centerX = context.canvas.width / 2;
       const centerY = context.canvas.height / 2;
-      if (!hasGlyphs) {
-        this.paintText(context, amount, color, outline);
+      if (!glyphs || characters.some(character => !character.rows && !character.frame)) {
+        this.paintText(context, amount, color);
         return { width: Math.min(context.canvas.width, amount.length * 17 + 4), height: 32 };
       }
       context.imageSmoothingEnabled = false;
@@ -407,25 +423,20 @@ export function bindBattleDamageNumbers(services: BattleRenderServices) {
           paintCriticalNumberSymbol(context, character.rows, x, y, scale, color, true);
         } else if (character.frame) {
           const [sx, sy] = character.frame;
-          if (border) {
-            for (const [dx, dy] of [[-2, 0], [2, 0], [0, -2], [0, 2]]) {
-              context.drawImage(border, sx, sy, width, height, x + dx, y + dy, width * scale, height * scale);
-            }
-          }
           context.drawImage(glyphs, sx, sy, width, height, x, y, width * scale, height * scale);
         }
-        x += (width - 1) * scale;
+        x += width * scale;
       }
-      return { width: amountWidth * scale + 4, height: 11 * scale + 4 };
+      return { width: amountWidth * scale, height: 11 * scale };
     }
 
     /** 在圖集載入前或載入失敗時，以相同色彩和符號顯示浮字。 */
-    private paintText(context: CanvasRenderingContext2D, amount: string, color: string, outline: string): void {
+    private paintText(context: CanvasRenderingContext2D, amount: string, color: string): void {
       context.font = '900 28px Nunito, sans-serif';
       context.textAlign = 'center';
       context.textBaseline = 'middle';
       context.lineWidth = 4;
-      context.strokeStyle = outline || '#1a1a1a';
+      context.strokeStyle = '#1a1a1a';
       const { width, height } = context.canvas;
       context.strokeText(amount, width / 2, height / 2, width - 4);
       context.fillStyle = color;

@@ -281,6 +281,15 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
         max-width: calc((100vw - 16px) / var(--ui));
         max-height: calc((100dvh - 16px) / var(--ui));
       }
+      dialog.town-dialog[open]:has(> ro-character-panel) {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        max-width: none;
+        max-height: none;
+        overflow: hidden;
+        outline: none;
+      }
       .town-dialog::backdrop { background: rgb(0 0 0 / 36%); }
       .resume-actions { display: flex; gap: 8px; justify-content: end; }
       .resume-block { margin: 0 0 8px; padding: 8px 10px; border: 1px solid #c9a13a; border-radius: 10px; background: light-dark(#fdf6e3, var(--ro-warm-panel)); color: light-dark(#7a5a10, #f2cb8d); }

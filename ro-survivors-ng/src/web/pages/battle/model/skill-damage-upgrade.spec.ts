@@ -82,7 +82,7 @@ it('投射物速度 18.75% 取 19%，冷卻加速 7.5 取 8', () => {
   }
 });
 
-it.each(['firebolt', 'coldbolt', 'lightning'])('%s 的升級選單可擲出五階傷害卡', (id) => {
+it.each(['firebolt', 'coldbolt', 'lightning'])('%s 的五階升級選單跳過傷害詞綴後可抽到冷卻縮減', (id) => {
   const slot = createRuntimeSkillSlot(id, false);
   for (const [rarity, random] of [0.02, 0.65, 0.86, 0.952, 0.999].entries()) {
     const rolls = [random, 0];
@@ -92,10 +92,10 @@ it.each(['firebolt', 'coldbolt', 'lightning'])('%s 的升級選單可擲出五�
       easyMode: false, banishedIds: new Set(), focusedIds: new Set(),
       rng: () => rolls.shift() ?? 0,
     });
+    expect(choice?.amount).toBeGreaterThan(0);
     expect(choice).toMatchObject({
-      kind: 'upgrade_skill', targetId: id, rarity, aspect: 'dmg',
-      amount: DMG_UPGRADE_BY_RARITY[rarity],
-      lines: [{ part: { aspect: 'dmg', amount: DMG_UPGRADE_BY_RARITY[rarity] } }],
+      kind: 'upgrade_skill', targetId: id, rarity, aspect: 'cd',
+      lines: [{ part: { aspect: 'cd', amount: choice?.amount } }],
     });
   }
 });

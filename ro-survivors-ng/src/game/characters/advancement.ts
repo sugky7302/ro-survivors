@@ -70,7 +70,7 @@ export function rescueComplete(hero: AdvancedProfile): boolean {
   return !!hero.glastRescued && (!advancementFor(hero) || !!activeAdvancement(hero));
 }
 
-/** 第二專精必須與第一專精不同，且兩者皆為有效分支。 */
+/** 僅供舊檔正規化，保留進階角色有效且相異的第二專精。 */
 export function secondarySpecialization(hero: AdvancedProfile): number | undefined {
   const { spec, secondarySpec } = hero;
   return activeAdvancement(hero) && [0, 1, 2].includes(spec ?? -1) &&

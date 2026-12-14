@@ -1,35 +1,37 @@
-import { activeAdvancement, secondarySpecialization, type AdvancedProfile } from '@game/characters';
-/**
- * 共用三分支天賦樹棋盤元件（供 web/pages/plaza/dialogs/character-panel 與 pages/talent-calculator 複用）。
- * 視覺結構與 SVG 折線箭頭對齊原作 talents.html / talents-C3qgea03.js。
- */
-
-import { WeaponType } from '@game/items';
-import type { JobId } from '@game/jobs';
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
-  ElementRef,
-  Injector,
-  afterNextRender,
   computed,
+  ElementRef,
   inject,
+  Injector,
   input,
   output,
   signal,
   viewChild,
 } from '@angular/core';
-import { baseSkillTooltipRows } from '@web/ui/skill';
+import type { AdvancedProfile } from '@game/characters';
+import type { WeaponType } from '@game/items';
+import type { JobId } from '@game/jobs';
 import {
-  skillTooltipDescription, TALENT_POINTS_PER_ROW, talentRowRequirement, canAllocateTalent,
-  getBranchSpentPoints, getConflictingPath, getJobBranches, characterTalents, getPrerequisiteIds,
-  getTalentById, talentDescriptionKey, talentNameKey, talentBranchKey, getTalentTreeColumns,
-  meetsPrerequisites, meetsRowRequirement, type TalentAllocationMap, type TalentBranchDefinition,
-  type TalentNodeDefinition,
+  canAllocateTalent,
+  characterTalents,
+  getBranchSpentPoints, getConflictingPath, getJobBranches,
+  getPrerequisiteIds,
+  getTalentById,
+  meetsRowRequirement,
+  skillTooltipDescription,
+  talentBranchKey,
+  talentDescriptionKey, talentNameKey,
+  talentRowRequirement,
+  type TalentAllocationMap, type TalentBranchDefinition,
+  type TalentNodeDefinition
 } from '@game/skills';
 import { AssetManifestService, resolveManifestIconUrl } from '@web/adapters/assets';
 import { localeKeySegment, TranslatePipe, TranslateService } from '@web/adapters/locale';
 import { placeRoTooltip as placeTalentTooltip } from '@web/ui/controls';
+import { baseSkillTooltipRows } from '@web/ui/skill';
 
 export const TalentBoardMode = {
   Add: 'add',
@@ -110,8 +112,7 @@ const WEAPON_LABEL_KEYS: Readonly<Record<WeaponType, string>> = {
   template: `
     <div class="trees" (mouseleave)="clearHover()">
       @for (tree of branchVms(); track tree.branch.index) {
-        <section class="tree" [class.off]="tree.dimmed"
-          [class.spec-locked]="requireSpecialization() && tree.dimmed"
+        <section class="tree"
           [attr.data-branch]="tree.branch.index">
           <header class="tree-head">
             @if (branchIconUrl(tree.branch.icon); as iconUrl) {
@@ -127,15 +128,6 @@ const WEAPON_LABEL_KEYS: Readonly<Record<WeaponType, string>> = {
             <div class="tree-desc">{{ branchKey(treeJobId(), tree.branch, 'description') | translate }}</div>
           }
 
-          @if (requireSpecialization() && (lockedSpec() === undefined || (tree.dimmed && canChooseSecondary()))) {
-            <button class="spec-btn" type="button" (click)="selectSpecialization.emit(tree.branch.index)">
-              {{ 'talent.tree.specializeIn' | translate: { branch: (branchKey(treeJobId(), tree.branch, 'name') | translate) } }}
-            </button>
-          } @else if (requireSpecialization() && secondary() === tree.branch.index) {
-            <span class="spec-lock">{{ 'talent.specialization.secondary' | translate }}</span>
-          } @else if (requireSpecialization() && tree.dimmed) {
-            <span class="spec-lock" aria-hidden="true">🔒</span>
-          }
 
           <div class="board" [style.height.px]="tree.heightPx">
             @for (tier of tree.tiers; track tier.needed) {
@@ -282,283 +274,29 @@ const WEAPON_LABEL_KEYS: Readonly<Record<WeaponType, string>> = {
     }
   `,
   styles: `
-    .rare-node {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 8px; padding: 6px 10px; font-size: var(--fs-sm); background: var(--ro-surface);
-    }
-    .tip-skill-rows { display: grid; grid-template-columns: 1fr auto; gap: 3px 8px; margin: 6px 0 0; }
-    .tip-skill-rows dt { color: var(--ro-muted); }
-    .tip-skill-rows dd { margin: 0; text-align: end; font-weight: 700; }
-    .trees {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 12px;
-    }
-
-    .tree {
-      border-radius: 12px;
-      border: 1px solid var(--ro-line);
-      background: var(--ro-surface);
-      overflow: hidden;
-    }
-
-    .tree.off .tree-head {
-      filter: grayscale(1);
-    }
-
-    .tree.off .board,
-    .tree.off .tree-desc {
-      filter: grayscale(1) contrast(0.65) brightness(1.12);
-    }
-
-    .tree-head {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 10px;
-      color: #fff;
-      font-weight: 900;
-      background: linear-gradient(180deg, #8eaaf0, var(--ro-blue-fill));
-    }
-
-    .tree-head img {
-      width: 22px;
-      height: 22px;
-      image-rendering: pixelated;
-      object-fit: contain;
-    }
-
-    .tree-head .pts {
-      margin-left: auto;
-      font-size: var(--fs-xs);
-      background: light-dark(rgba(255, 255, 255, 0.22), color-mix(in srgb, var(--ro-surface) 22%, transparent));
-      padding: 1px 8px;
-      border-radius: 8px;
-    }
-
-    .tree-desc {
-      padding: 6px 10px;
-      font-size: var(--fs-sm);
-      color: var(--ro-muted);
-      border-bottom: 1px solid var(--ro-line);
-      min-height: 36px;
-    }
-
-    .board {
-      position: relative;
-      margin: 6px 8px 10px 26px;
-    }
-
-    .board svg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-    }
-
-    .tier {
-      position: absolute;
-      left: -22px;
-      width: calc(100% + 22px);
-      border-top: 1px dashed var(--ro-line);
-    }
-
-    .tier span {
-      position: absolute;
-      left: 0;
-      top: 1px;
-      font-size: 10px;
-      font-weight: 900;
-      color: var(--ro-muted);
-    }
-
-    .tier.open {
-      border-top-color: var(--ro-green);
-    }
-
-    .tier.open span {
-      color: var(--ro-green);
-    }
-
-    .tier:not(.open) span {
-      color: var(--ro-shortage);
-    }
-
-    .talent {
-      position: absolute;
-      width: 42px;
-      height: 42px;
-      transform: translate(-50%, -50%);
-      padding: 3px;
-      border-radius: 9px;
-      background: var(--ro-panel);
-      border: 2px solid var(--ro-line);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .talent img {
-      width: 100%;
-      height: 100%;
-      image-rendering: pixelated;
-      object-fit: contain;
-    }
-
-    .fallback-glyph {
-      font-size: 14px;
-      color: var(--ro-blue-2);
-    }
-
-    .talent .rk {
-      position: absolute;
-      right: -6px;
-      bottom: -6px;
-      font-size: 10px;
-      font-weight: 900;
-      line-height: 1;
-      padding: 2px 4px;
-      border-radius: 6px;
-      background: var(--ro-surface);
-      border: 1px solid var(--ro-line);
-      color: var(--ro-muted);
-    }
-
-    .talent .w {
-      position: absolute;
-      left: -6px;
-      top: -7px;
-      font-size: 11px;
-    }
-
-    .talent.learn {
-      border-color: var(--ro-green);
-      background: light-dark(#eef8f0, var(--ro-positive-panel));
-    }
-
-    .talent.learn .rk {
-      color: var(--ro-green);
-      border-color: var(--ro-green);
-    }
-
-    .talent.final {
-      border-color: #c79a3a;
-    }
-
-    .talent.can {
-      border-color: var(--ro-blue-1);
-    }
-
-    .talent.some {
-      border-color: var(--ro-green);
-      background: light-dark(#eef8f0, var(--ro-positive-panel));
-    }
-
-    .talent.maxed {
-      border-color: #c79a3a;
-      background: light-dark(#fff4dd, var(--ro-warm-panel));
-    }
-
-    .talent.some .rk,
-    .talent.maxed .rk {
-      color: var(--ro-text);
-      border-color: currentColor;
-    }
-
-    .talent.locked img {
-      filter: grayscale(1) opacity(0.45);
-    }
-
-    .spec-btn {
-      align-self: center;
-      margin: 4px 8px;
-      padding: 6px 10px;
-      border: 1px solid var(--ro-blue-3);
-      border-radius: var(--r-xs, 4px);
-      color: var(--ro-text);
-      background: var(--ro-blue-fill);
-      font: inherit;
-      cursor: pointer;
-    }
-
-    .spec-lock { display: block; text-align: center; }
-    .spec-locked .spec-lock { animation: spec-lock-in 260ms ease-out; }
-
-    @keyframes spec-lock-in {
-      from { opacity: 0; transform: translateY(-8px) scale(1.15); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .spec-locked .spec-lock { animation: none; }
-    }
-
-    .talent.closed {
-      background: light-dark(#eceff5, var(--ro-panel-2));
-      border-style: dashed;
-    }
-
-    .talent.closed img {
-      filter: grayscale(1) opacity(0.25);
-    }
-
-    .talent:hover,
-    .talent.on {
-      border-color: var(--ro-blue-2);
-      box-shadow: 0 0 0 3px rgba(58, 91, 180, 0.25);
-    }
-
-    .talent-tip {
-      position: fixed;
-      z-index: 60;
-      max-width: min(340px, calc(100vw - 16px));
-      padding: 9px 12px;
-      border-radius: 12px;
-      background: var(--ro-surface);
-      border: 1px solid var(--ro-border);
-      box-shadow: 0 10px 28px rgba(36, 65, 142, 0.25);
-      font-size: var(--ro-talent-tooltip-font-size, var(--fs-sm));
-      line-height: 1.45;
-      pointer-events: none;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .tip-head {
-      display: flex;
-      align-items: baseline;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .tip-head .n {
-      color: var(--ro-blue-3);
-      font-weight: 900;
-    }
-
-    .muted {
-      color: var(--ro-muted);
-      font-size: var(--fs-xs);
-    }
-
-    .wpn {
-      color: var(--ro-blue-2);
-      font-size: var(--fs-xs);
-      font-weight: 800;
-    }
-
-    .wpn.off {
-      color: var(--ro-shortage);
-    }
-
-    .req {
-      color: var(--ro-shortage);
-      font-size: var(--fs-xs);
-      font-weight: 700;
-    }
+    :host { display:block; min-width:0; }
+    .intro,.rare-node,header { display:flex; align-items:center; gap:8px; padding:10px; }
+    .intro { flex-wrap:wrap; color:var(--ro-muted); font-size:var(--fs-sm); }
+    .intro b { font-size:var(--fs-md, 15px); color:var(--ro-blue-3); }
+    .rare-node { background:var(--ro-surface); justify-content:space-between; }
+    .trees { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr)); gap:12px; align-items:start; }
+    .tree { min-width:0; border:1px solid var(--ro-line); border-radius:12px; overflow:hidden; background:var(--ro-surface); }
+    header { color:white; background:linear-gradient(#7597e6,#395999); font-weight:bold; }
+    img { width:26px; height:26px; object-fit:contain; image-rendering:pixelated; }
+    .pts { margin-inline-start:auto; padding:1px 9px; border-radius:20px; background:#ffffff30; }
+    .tree-desc { display:block; padding:10px; font-size:var(--fs-sm); color:var(--ro-muted); }
+    button { cursor:pointer; font:inherit; color:inherit; }
+    .card { display:grid; grid-template-columns:28px 1fr auto; gap:4px 8px; width:100%; padding:12px 10px; text-align:start;
+      background:transparent; border:0; border-top:1px solid var(--ro-line); align-items:center; overflow-wrap:anywhere; }
+    .card b { grid-column:2; }
+    .card span { font-size:var(--fs-sm); color:var(--ro-blue-3); }
+    .card small { grid-column:2/-1; font-size:var(--fs-sm); color:var(--ro-muted); line-height:1.45; }
+    .card .missing { color:var(--ro-danger, #a42f38); }
+    .card:not(:disabled):hover { background:#648cec14; }
+    .card[aria-pressed=true] { background:#468aff16; box-shadow:inset 4px 0 #416bce; }
+    .card[aria-pressed=true] span { color:#16754c; font-weight:bold; }
+    button:disabled { cursor:default; opacity:.68; }
+    button:focus-visible { outline:3px solid #dfaa37; outline-offset:-3px; }
   `,
 })
 /** 呈現職業天賦樹，並回報節點操作給擁有角色狀態的呼叫端。 */
@@ -576,11 +314,6 @@ export class TalentTreeBoardComponent {
   readonly allocations = input.required<TalentAllocationMap>();
   /** 二轉已鎖定的專精分支索引（0..2 或 undefined） */
   readonly profile = input<AdvancedProfile>();
-  readonly secondary = computed(() => secondarySpecialization(this.profile() ?? {}));
-  readonly canChooseSecondary = computed(() => !!activeAdvancement(this.profile() ?? {}) &&
-    this.secondary() === undefined);
-  readonly lockedSpec = input<number | undefined>(undefined);
-  readonly requireSpecialization = input(false);
   /** 點擊操作模式：加點或減點 */
   readonly mode = input<TalentBoardMode>('add');
   /** 角色當前穿戴武器類型（供提示警告用） */
@@ -594,7 +327,6 @@ export class TalentTreeBoardComponent {
 
   readonly nodeAllocate = output<string>();
   readonly nodeDeallocate = output<string>();
-  readonly selectSpecialization = output<number>();
 
   readonly hovered = signal<HoveredTooltipState | null>(null);
   private readonly tipBox = viewChild<ElementRef<HTMLElement>>('tipBox');
@@ -602,96 +334,25 @@ export class TalentTreeBoardComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   readonly effectiveCurrentJob = computed(() => this.currentJobId() ?? this.treeJobId());
-
-  readonly branchVms = computed<readonly TreeBranchVm[]>(() => {
-    const jobId = this.treeJobId();
-    const curJob = this.effectiveCurrentJob();
-    const jobLv = this.jobLevel();
-    const alloc = this.allocations();
-    const spec = this.lockedSpec();
-    const manifest = this.manifestService.manifest();
-    const branches = getJobBranches(jobId);
-    const allJobNodes = characterTalents(jobId, this.profile());
-    const cols = getTalentTreeColumns(jobId, this.profile());
-    const rows = Math.max(1, ...allJobNodes.map((n) => n.row + 1));
-
-    return branches.map((branch) => {
-      const nodes = allJobNodes.filter((n) => n.branch === branch.index);
-      const spent = getBranchSpentPoints(jobId, branch.index, alloc);
-      const totalRanks = nodes.reduce((sum, n) => sum + n.maxRank, 0);
-      const dimmed = spec !== undefined && spec !== branch.index && this.secondary() !== branch.index;
-
-      const tiers = Array.from({ length: Math.max(0, rows - 1) }, (_, idx) => {
-        // 原作 talentRowRequirement：騎乘分支（騎士／十字軍第 0 分支）第 2 列 2 點、第 5 列 19 點。
-        const needed = talentRowRequirement(jobId, branch.index, idx + 1);
-        return {
-          topPct: ((idx + 1) / rows) * 100,
-          needed,
-          open: spent >= needed,
-        };
-      });
-
-      const edges: TreeEdgeVm[] = [];
-      for (const node of nodes) {
-        for (const reqId of getPrerequisiteIds(node)) {
-          const parent = getTalentById(reqId);
-          if (!parent || parent.branch !== branch.index) continue;
-          const x1 = (parent.col + 0.5) * 100;
-          const y1 = (parent.row + 0.5) * 100;
-          const x2 = (node.col + 0.5) * 100;
-          const y2 = (node.row + 0.5) * 100 - 32;
-          const active =
-            (alloc[parent.id] ?? 0) >= parent.maxRank &&
-            getConflictingPath(node, alloc) === null &&
-            !dimmed;
-          edges.push({
-            id: `${parent.id}->${node.id}`,
-            points: `${x1},${y1} ${x2},${y1} ${x2},${y2}`,
-            active,
-          });
-        }
-      }
-
-      const nodeVms: TreeNodeVm[] = nodes.map((node) => {
-        const rank = alloc[node.id] ?? 0;
-        const conflict = getConflictingPath(node, alloc) !== null;
-        const rowOk = meetsRowRequirement(node, alloc);
-        const prereqOk = meetsPrerequisites(node, alloc);
-        const canAdd = canAllocateTalent(node, curJob, jobLv, alloc, spec, this.profile());
-
-        let stateClass = '';
-        if (rank >= node.maxRank) stateClass = 'maxed';
-        else if (rank > 0) stateClass = 'some';
-        else if (conflict) stateClass = 'locked closed';
-        else if (!rowOk || !prereqOk || dimmed || (this.requireSpecialization() && spec === undefined)) stateClass = 'locked';
-        else if (canAdd) stateClass = 'can';
-
-        return {
-          node,
-          leftPct: ((node.col + 0.5) / cols) * 100,
-          topPct: ((node.row + 0.5) / rows) * 100,
-          rank,
-          stateClass,
-          isFinal: !node.learn && node.row === rows - 1 && node.maxRank === 1,
-          rankLabel: node.learn && rank === 0 ? '★' : `${rank}/${node.maxRank}`,
-          iconUrl: manifest ? resolveManifestIconUrl(manifest, node.icon) : null,
-        };
-      });
-
-      return {
-        branch,
-        spent,
-        totalRanks,
-        dimmed,
-        cols,
-        rows,
-        heightPx: rows * 62,
-        viewBox: `0 0 ${cols * 100} ${rows * 100}`,
-        tiers,
-        edges,
-        nodes: nodeVms,
-      };
-    });
+  protected readonly branchKey = talentBranchKey;
+  readonly branchVms = computed(() => {
+    const job = this.treeJobId();
+    const allocations = this.allocations();
+    const nodes = characterTalents(job, this.profile());
+    return getJobBranches(job).map(branch => ({
+      branch, spent: getBranchSpentPoints(job, branch.index, allocations),
+      cards: nodes.filter(n => n.branch === branch.index).map(node => {
+        const active = !!allocations[node.id];
+        const disabled = active ? !canDeallocateTalent(node, allocations) :
+          this.mode() === 'remove' ||
+          !canAllocateTalent(node, this.effectiveCurrentJob(), this.jobLevel(), allocations, undefined, this.profile());
+        const weapon = this.equippedWeaponType();
+        const missing = this.hasShield() !== null && ((node.needsShield && !this.hasShield()) ||
+          (node.weapons?.length && (!weapon || !node.weapons.includes(weapon))));
+        return { id: node.id, missing, name: node.nameKey, icon: this.branchIconUrl(node.icon), active, disabled,
+          cost: talentCost(node), text: talentCardText(node) };
+      }),
+    }));
   });
 
   markerId(kind: 'ah' | 'ahon', branchIndex: number): string {

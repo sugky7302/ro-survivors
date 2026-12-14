@@ -8,7 +8,7 @@ import { EquipmentSlotId } from '@game/items';
 import { JobId } from '@game/jobs';
 import type { RunSnapshotV1 } from '@game';
 import { localeFixtureTranslator } from '@web/adapters/locale/testing';
-import { pickerSkillEffects } from './picker-effect-rows';
+import { pickerActualValues, pickerSkillEffects } from './picker-effect-rows';
 
 /** 建立只含效果描述與目前加成的火箭術升級卡。 */
 function upgradeChoice(lines: BattlePickerChoice['lines']): BattlePickerChoice {
@@ -141,12 +141,30 @@ it('舊寶箱僅剩神器時直接恢復戰鬥', () => {
   expect(sim.previewPickerChoice(choice)).toBeFalsy();
 });
 
+it('普通聖靈召喚卡顯示升級前後每擊傷害，不將零面額當作額外詞綴', () => {
+  const choice = { ...upgradeChoice(undefined), targetId: 'soul_strike', rarity: 0, aspect: 'dmg', amount: 0 } as const;
+  const sim = battleWithHand(choice);
+  const preview = sim.previewPickerChoice(choice)!;
+  const t = localeFixtureTranslator('zh-TW');
+  const before = preview.skill!.before!.damagePerHit;
+  const after = preview.skill!.after.damagePerHit;
+  expect(after).toBeCloseTo(before * 1.15);
+  const format = new Intl.NumberFormat('zh-TW', { maximumFractionDigits: 0 });
+  expect(pickerActualValues(choice, t, 'zh-TW', preview)).toEqual([
+    '每擊傷害 ' + format.format(before) + ' → ' + format.format(after),
+  ]);
+  expect(pickerSkillEffects(choice, t, 'zh-TW', preview).effectRows).toEqual([]);
+  sim.choosePickerOption(0);
+  expect(sim.getSkillTooltipStats('soul_strike')).toEqual(preview.skill!.after);
+});
+
 it('聖靈召喚目標數使用卡片累計 0 → 1，預覽不改動目前戰鬥', () => {
   const choice = { ...upgradeChoice(undefined), targetId: 'soul_strike', aspect: 'count', amount: 1 } as const;
   const sim = battleWithHand(choice);
   const before = sim.toSnapshot(1);
   const preview = sim.previewPickerChoice(choice)!;
   const copy = pickerSkillEffects(choice, localeFixtureTranslator('zh-TW'), 'zh-TW', preview);
+  expect(pickerActualValues(choice, localeFixtureTranslator('zh-TW'), 'zh-TW', preview)).not.toContain('目標數 1 → 2');
   expect(copy.effectRows).toEqual([{ label: '目標數', amount: '+1', current: '0', after: '1' }]);
   expect(sim.toSnapshot(1)).toEqual(before);
   sim.choosePickerOption(0);

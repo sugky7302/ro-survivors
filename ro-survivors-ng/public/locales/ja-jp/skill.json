@@ -10,6 +10,9 @@
     "cooldown": "基本クールタイム"
   },
   "picker": {
+    "levelChange": "Lv.{before} → Lv.{after}",
+    "chain": "ダブルアタック命中時に15%でソニックブロー",
+    "chainCritical": "ダブルアタック命中時に30%で必ずクリティカルのソニックブロー",
     "levelGains": "Lv {n}：ダメージ +{d}% · {levels} レベルごとに HP +{h}%",
     "level": "Lv {n}",
     "currentValue": "（現在 {v}）",

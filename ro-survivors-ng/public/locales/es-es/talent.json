@@ -11918,7 +11918,7 @@
     "rankLegend": "El número: rangos del talento",
     "removePoints": "Quitar puntos",
     "rowHint": "Cada clase tiene 3 ramas; las filas se abren cada {n} puntos puestos en la rama.",
-    "secondJobHint": "Viene de {base}, cuyo árbol conserva (50 puntos). Al subir eliges <b>una sola</b> de estas tres ramas como especialización y pones en ella sus 50 puntos: suma sus 2 skills. Cada clase de 2nd job está aún en desarrollo y puede cambiar.",
+    "secondJobHint": "Conservas los talentos de {base}. Puedes <b>combinar categorías</b>.",
     "skills": "Skills",
     "skillsItsBranchesTeach": "Skills que enseñan sus ramas",
     "play": "Jugar"
@@ -12073,16 +12073,6 @@
     "description": "Kaahi y Kaupe: curarte con cada golpe y esquivar los que importan.",
     "name": "Ka"
   },
-  "specialization": {
-    "secondary": "Segunda especialización",
-    "confirmAdvanced": "¿Elegir <b>{branch}</b>? {job} puede elegir dos ramas que comparten puntos. Restablecer ambas cuesta {price} puntos Kafra.",
-    "resetAdvanced": "¿Restablecer las dos ramas de {job} y recuperar los puntos? Cuesta {price} puntos Kafra. Tienes {kafra}.",
-    "choose": "Elegir",
-    "confirmChoose": "¿Especializarte en <b>{branch}</b>? Solo podrás poner puntos en esa rama de {job}: suma sus 2 skills. Para cambiarla, reiníciala en este panel ({price} Puntos Kafra).",
-    "confirmReset": "¿Reiniciar la especialización por {price} Puntos Kafra? Recuperas los puntos de tus árboles de {job} y vuelves a elegir una de sus tres ramas. Tienes {kafra}.",
-    "reset": "Reiniciar especialización",
-    "title": "Especialización"
-  },
   "starGladiatorBranch0": {
     "description": "Calor del sol y Estallido solar: el sol que quema a la horda.",
     "name": "Sol"
@@ -12141,7 +12131,6 @@
     "rank": "Rango {r}/{max}",
     "requiresBranchPoints": "Requiere {n} puntos en {branch}.",
     "requiresTalentRank": "Requiere {talent} al máximo ({n}/{max}).",
-    "specializeIn": "Especializarse en {branch}",
     "weaponSeparator": " o "
   },
   "weapon": {

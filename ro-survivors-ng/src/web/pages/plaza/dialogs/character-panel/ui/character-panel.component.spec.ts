@@ -644,27 +644,22 @@ describe('CharacterPanelComponent', () => {
     expect(events[1].character.stats).toEqual(initialStats());
   });
 
-  it('C8 已二轉角色確認選擇一條專精分支，立即鎖定其餘兩條', async () => {
+  it('二轉可直接跨分類配點，沒有選擇專精的步驟', async () => {
     const { fixture } = await createFixture({ promotion: 'knight', jobLevel: 50 });
     const events = bindChanges(fixture);
     selectTab(fixture, 6);
     click(fixture, '.job-switch .pill-btn:last-child');
     const root: HTMLElement = fixture.nativeElement;
-    expect(root.querySelectorAll('.spec-btn')).toHaveLength(3);
-    click(fixture, '[data-branch="1"] .spec-btn');
-    await answer(fixture, 'cancel');
-    expect(events).toHaveLength(0);
-    click(fixture, '[data-branch="1"] .spec-btn');
-    await answer(fixture, 'confirm');
-    expect(events.at(-1)?.character.spec).toBe(1);
-    expect(events.at(-1)?.character.talents).toEqual({});
-    expect(Array.from(root.querySelectorAll('.spec-locked'), (tree) => tree.getAttribute('data-branch'))).toEqual(['0', '2']);
-    const locked = getJobTalents('knight').find((node) => node.branch === 0 && node.row === 0)!;
-    click(fixture, '[data-talent-id="' + locked.id + '"]');
-    expect(events).toHaveLength(1);
+    expect(root.querySelector('.spec-btn')).toBeNull();
+    for (const branch of [0, 1, 2]) {
+      const node = getJobTalents('knight').find(n => n.branch === branch && n.row === 0)!;
+      click(fixture, '[data-talent-id="' + node.id + '"]');
+      expect(events.at(-1)?.character.talents[node.id]).toBe(1);
+    }
+    expect(events.at(-1)?.character.spec).toBeUndefined();
   });
 
-  it('進階騎士可確認第二專精、投入螺旋擊刺，重置時只扣一次點數', async () => {
+  it('舊進階角色不需購買第二專精即可投入螺旋擊刺', async () => {
     const { fixture } = await createFixture({
       job: 'knight', promotion: 'knight', advancedJob: 'lord_knight', spec: 0, jobLevel: 50,
     }, { kafra: 200 });
@@ -672,23 +667,13 @@ describe('CharacterPanelComponent', () => {
     selectTab(fixture, 6);
     click(fixture, '.job-switch .pill-btn:last-child');
     const root: HTMLElement = fixture.nativeElement;
-    expect(root.querySelectorAll('.spec-btn')).toHaveLength(2);
-    click(fixture, '[data-branch="1"] .spec-btn');
-    await answer(fixture, 'confirm');
-    expect(events.at(-1)?.character).toMatchObject({ spec: 0, secondarySpec: 1 });
-    expect(root.querySelectorAll('.spec-btn')).toHaveLength(0);
-    expect(root.querySelectorAll('.spec-locked')).toHaveLength(1);
+    expect(root.querySelector('[data-testid=reset-specialization]')).toBeNull();
     click(fixture, '[data-talent-id="advanced_spiral.mastery"]');
     expect(events.at(-1)?.character.talents['advanced_spiral.mastery']).toBe(1);
-    click(fixture, '[data-testid="reset-specialization"]');
-    await answer(fixture, 'confirm');
-    expect(events.at(-1)?.stash.kafra).toBe(0);
-    expect(events.at(-1)?.character.talents).toEqual({});
-    expect(events.at(-1)?.character.secondarySpec).toBeUndefined();
-    expect(events.at(-1)?.character.spec).toBeUndefined();
+    expect(events.at(-1)?.stash.kafra).toBe(200);
   });
 
-  it('C8 一轉天賦免費重置，二轉專精未滿 200 拒絕且滿 200 扣款解除鎖定', async () => {
+  it('一轉與二轉天賦均可免費重置', async () => {
     const first = getJobTalents('swordsman').find((node) => node.row === 0 && !node.req)!;
     const second = getJobTalents('knight').find((node) => node.branch === 0 && node.row === 0 && !node.req)!;
     const { fixture } = await createFixture({ promotion: 'knight', spec: 0, jobLevel: 50,
@@ -700,17 +685,11 @@ describe('CharacterPanelComponent', () => {
     expect(events.at(-1)?.character.talents).toEqual({ [second.id]: 1 });
     expect(events.at(-1)?.stash.kafra).toBe(199);
     click(fixture, '.job-switch .pill-btn:last-child');
-    click(fixture, '[data-testid="reset-specialization"]');
-    await answer(fixture, 'close');
-    expect(events).toHaveLength(1);
-    fixture.componentRef.setInput('stash', normalizeAccountStash({ kafra: 200 }));
-    fixture.detectChanges();
-    click(fixture, '[data-testid="reset-specialization"]');
+    click(fixture, '[data-testid="reset-talents"]');
     await answer(fixture, 'confirm');
-    expect(events.at(-1)?.stash.kafra).toBe(0);
+    expect(events.at(-1)?.stash.kafra).toBe(199);
     expect(events.at(-1)?.character.talents).toEqual({});
-    expect(events.at(-1)?.character.spec).toBeUndefined();
-    expect((fixture.nativeElement as HTMLElement).querySelectorAll('.spec-btn')).toHaveLength(3);
+    expect((fixture.nativeElement as HTMLElement).querySelectorAll('.spec-btn')).toHaveLength(0);
   });
 
   it('C10 角色面板連接五格本機方案，可儲存、確認覆寫、改名、載入與清空', async () => {

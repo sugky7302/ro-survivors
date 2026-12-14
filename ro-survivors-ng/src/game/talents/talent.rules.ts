@@ -1,20 +1,18 @@
-import type { CharacterV1 } from '../characters/character.types';
-import type { GearInstance } from '../inventory/account-stash';
-import { type AdvancedProfile, secondarySpecialization } from '../characters/advancement';
-import { matchesTalentRoute } from '../skills/advanced-skills.catalog';
+import { type AdvancedProfile } from '../characters/advancement';
 import { JobId } from '../jobs/job.constants';
+import { matchesTalentRoute } from '../skills/advanced-skills.catalog';
+import { RUNE_TALENTS } from './rune-talents';
+import type { TalentBranchDefinition } from './talent-branches.schema';
+import type { TalentAllocationMap } from './talent.types';
 import {
-  SPEC_RESET_KAFRA_COST,
   TALENT_BRANCHES_BY_JOB,
+  TALENT_CATALOG,
   TALENT_JOB_META,
   TALENT_MIN_COLUMNS,
   TALENT_POINTS_PER_ROW,
   TALENT_RANK_POINT_CAPS,
-  TALENT_CATALOG,
 } from './talents.catalog';
-import type { TalentBranchDefinition } from './talent-branches.schema';
 import type { TalentNodeDefinition } from './talents.schema';
-import type { TalentAllocationMap, TalentSpecResetResult } from './talent.types';
 
 const JOB_TALENTS_CACHE = new Map<JobId, readonly TalentNodeDefinition[]>();
 
@@ -201,17 +199,6 @@ export function meetsPrerequisites(
   });
 }
 
-/** 一轉不鎖定分支。二轉只開放第一專精，已進階的角色可再開放一個分支。 */
-export function meetsSpecConstraint(
-  node: TalentNodeDefinition,
-  lockedSpec?: number,
-  profile?: AdvancedProfile,
-): boolean {
-  const rank = TALENT_JOB_META[node.job]?.rank ?? 1;
-  return rank < 2 || lockedSpec === undefined || lockedSpec === node.branch ||
-    (!!profile && profile.spec === lockedSpec && secondarySpecialization(profile) === node.branch);
-}
-
 /** 計算指定職業天賦樹的顯示欄數（至少 4 欄，對應 bundle BQ）。 */
 export function getTalentTreeColumns(jobId: JobId, profile?: AdvancedProfile): number {
   let maxCol = TALENT_MIN_COLUMNS;
@@ -265,17 +252,13 @@ export function canAllocateTalent(
   currentJobId: JobId,
   jobLevel: number,
   allocations: TalentAllocationMap,
-  lockedSpec?: number,
+  _legacySpec?: number,
   profile?: AdvancedProfile,
 ): boolean {
   return (
     matchesTalentRoute(node, profile) &&
-    meetsSpecConstraint(node, lockedSpec, profile) &&
-    hasNoPathConflict(node, allocations) &&
-    (allocations[node.id] ?? 0) < node.maxRank &&
-    getRemainingTalentPoints(currentJobId, jobLevel, allocations, node.job, profile) > 0 &&
-    meetsRowRequirement(node, allocations) &&
-    meetsPrerequisites(node, allocations)
+    !allocations[node.id] &&
+    getRemainingTalentPoints(currentJobId, jobLevel, allocations, node.job, profile) >= talentCost(node)
   );
 }
 
@@ -299,26 +282,34 @@ export function canDeallocateTalent(
     );
 }
 
-/** 節點加一點並依二轉分支鎖定專精。 */
+/** 退回整張卡的費用。仍有符文卡依賴時須先退還符文卡。 */
+export function canDeallocateTalent(node: TalentNodeDefinition, allocations: TalentAllocationMap): boolean {
+  return !!allocations[node.id] && !RUNE_TALENTS.some(t => t.requires === node.id && allocations[t.id]);
+}
+
+/** 解鎖局內卡片資格。舊檔的專精欄位不影響資格，也不依解鎖順序指定專精。 */
 export function allocateTalent(
   talentId: string,
   currentJobId: JobId,
   jobLevel: number,
   allocations: TalentAllocationMap,
-  lockedSpec?: number,
+  legacySpec?: number,
   profile?: AdvancedProfile,
 ): { readonly changed: boolean; readonly talents: Record<string, number>; readonly spec: number | undefined } {
+  const rare = RUNE_TALENTS.find(entry => entry.id === talentId);
+  if (rare) {
+    const changed = canBuyRuneTalent(talentId, currentJobId, jobLevel, allocations, keys, profile);
+    return { changed, talents: changed ? { ...allocations, [talentId]: rare.cost } : { ...allocations }, spec: legacySpec };
+  }
   const node = TALENT_CATALOG[talentId];
-  if (!node || !canAllocateTalent(node, currentJobId, jobLevel, allocations, lockedSpec, profile)) {
-    return { changed: false, talents: { ...allocations }, spec: lockedSpec };
+  if (!node || !canAllocateTalent(node, currentJobId, jobLevel, allocations, legacySpec, profile)) {
+    return { changed: false, talents: { ...allocations }, spec: legacySpec };
   }
   const next: Record<string, number> = {
     ...allocations,
     [talentId]: (allocations[talentId] ?? 0) + 1,
   };
-  const rank = TALENT_JOB_META[node.job]?.rank ?? 1;
-  const nextSpec = rank >= 2 && lockedSpec === undefined ? node.branch : lockedSpec;
-  return { changed: true, talents: next, spec: nextSpec };
+  return { changed: true, talents: next, spec: legacySpec };
 }
 
 /** 節點退一點。歸零時移除該鍵。 */
@@ -347,7 +338,7 @@ export function sanitizeTalentAllocations(
   entries: readonly (readonly [string, number])[],
   currentJobId: JobId,
   jobLevel: number,
-  lockedSpec?: number,
+  legacySpec?: number,
   profile?: AdvancedProfile,
 ): Record<string, number> {
   const valid = entries
@@ -363,15 +354,11 @@ export function sanitizeTalentAllocations(
   });
 
   const out: Record<string, number> = {};
-  let progressed = true;
-  while (progressed) {
-    progressed = false;
-    for (const [id, target] of valid) {
-      const node = TALENT_CATALOG[id]!;
-      while ((out[id] ?? 0) < target && canAllocateTalent(node, currentJobId, jobLevel, out, lockedSpec, profile)) {
-        out[id] = (out[id] ?? 0) + 1;
-        progressed = true;
-      }
+  for (const [id, paid] of entries) {
+    const node = TALENT_CATALOG[id];
+    if (node && Number.isInteger(paid) && paid >= talentCost(node) &&
+        canAllocateTalent(node, currentJobId, jobLevel, out, legacySpec, profile)) {
+      out[id] = talentCost(node);
     }
   }
   return out;
@@ -407,41 +394,6 @@ export function resetJobTalents(
     }
   }
   return next;
-}
-
-/**
- * 重置二轉專精鎖定（消耗 200 卡普拉點數，清除該二轉職業全部天賦並解除 spec 鎖定）。
- */
-export function resetSpecialization(
-  allocations: TalentAllocationMap,
-  promotionJobId: JobId,
-  kafra: number,
-  lockedSpec: number | undefined,
-): TalentSpecResetResult {
-  if (lockedSpec === undefined) {
-    return {
-      ok: false,
-      reason: 'no_spec_to_reset',
-      kafraRemaining: kafra,
-      talents: { ...allocations },
-      spec: undefined,
-    };
-  }
-  if (kafra < SPEC_RESET_KAFRA_COST) {
-    return {
-      ok: false,
-      reason: 'insufficient_kafra',
-      kafraRemaining: kafra,
-      talents: { ...allocations },
-      spec: undefined,
-    };
-  }
-  return {
-    ok: true,
-    kafraRemaining: kafra - SPEC_RESET_KAFRA_COST,
-    talents: resetJobTalents(allocations, promotionJobId),
-    spec: undefined,
-  };
 }
 
 /** 按節點目錄識別職業，避免靠識別碼前綴推測所屬池。 */

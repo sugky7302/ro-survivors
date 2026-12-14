@@ -2,6 +2,7 @@ import type { Point as StoryPoint } from '@engine';
 
 export const StoryActorAction = {
   Idle: 'idle',
+  Walk: 'walk',
   Attack: 'attack',
   Cast: 'cast',
   Hurt: 'hurt',
@@ -35,6 +36,12 @@ export interface StoryFrame {
   readonly wagon?: StoryPoint & { readonly open: number };
   readonly escortGate?: StoryPoint & { readonly radius: number };
   readonly throne?: boolean;
+  /** 從玩家腳下通往本艙下一個可達入口或任務點的折線。 */
+  readonly guidance?: readonly StoryPoint[];
+  /** 玩家正在啟動的機關與零到一的進度，離開即取消。 */
+  readonly mechanism?: StoryPoint & { readonly progress: number };
+  /** 最近完成的機關位置，供跨越多個模擬步的畫面辨認啟動成功。 */
+  readonly unlockedMechanism?: StoryPoint;
   readonly portals?: readonly StoryPoint[];
   readonly camera?: StoryCamera;
   readonly player?: StoryPoint;

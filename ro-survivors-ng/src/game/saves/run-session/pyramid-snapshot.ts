@@ -1,3 +1,4 @@
+import { activeCastMs } from '../../skills/skill-slots';
 import { createEmptyMonsterStatuses, type MutableMonsterStatuses } from '../../combat/damage-pipeline';
 import type { RuntimeSkillSlot, SkillGroundCast } from '../../skills/skill-execution-host';
 import type { RuntimeMonster } from '../../spawning/wave-spawner';
@@ -77,7 +78,7 @@ export function restoreOverflowWeapon(raw: unknown, slot: RuntimeSkillSlot): voi
     slot.phases = { id: slot.id, castMs: nonNegativeNumber(phases['castMs']),
       actionMs: nonNegativeNumber(phases['actionMs']), cooldownMs: nonNegativeNumber(phases['cooldownMs']),
       retryMs: nonNegativeNumber(phases['retryMs']) };
-    slot.castingMs = slot.phases.castMs;
+    slot.castingMs = activeCastMs(slot.phases);
     slot.castingTotalMs = nonNegativeNumber(saved['castingTotalMs']);
     slot.groundCast = saved['groundCast'] === null ? null : restoreGroundCast(saved['groundCast']);
   }

@@ -3,7 +3,7 @@ import type { ActiveSkillSpec } from './skill-specs.schema';
 import type { SkillLevelBreakdown } from './skill-upgrade-values';
 import { createEmptySkillMod } from '../combat/battle-constants';
 import type { BattleSkillSlotState } from './skill-state';
-import type { RuntimeSkillSlot } from './skill-execution-host';
+import type { ExpeditionClock, RuntimeSkillSlot } from './skill-execution-host';
 
 /** 查詢主動技能規格 */
 export function getActiveSkillSpec(skillId: string): ActiveSkillSpec | undefined {
@@ -55,4 +55,10 @@ export function toPublicSkillSlot(slot: RuntimeSkillSlot, gearLevel?: SkillLevel
     mods: { ...slot.mods },
     history: [...slot.history],
   };
+}
+
+/** 聖靈召喚在動作與冷卻結束後才進入詠唱。續玩時也只顯示正在進行的詠唱。 */
+export function activeCastMs(clock: ExpeditionClock): number {
+  if (clock.id === 'soul_strike' && clock.actionMs + clock.cooldownMs > 1e-7) return 0;
+  return clock.castMs;
 }

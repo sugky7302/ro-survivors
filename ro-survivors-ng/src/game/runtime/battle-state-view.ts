@@ -1,22 +1,22 @@
-import { MonsterTier } from '../monsters/monster.constants';
+import type { BattleBuffState, BattlePlayerState, BattlePlayerStatusState } from '../characters/player-state';
+import type { BattleProjectileState, BattleZoneState } from '../combat/area-state';
+import { PLAYER_COLLISION_RADIUS } from '../combat/battle-constants';
+import { toPublicComboState } from '../combat/combo-system';
 import type { ExpandedStatusId } from '../combat/status-effects/status-effect.constants';
+import type { BattleEvent } from '../events/battle-event';
+import { takeBattleEvents } from '../events/delivery';
+import { toPublicPickupState } from '../loot/loot-system';
+import type { BattleLootLedger } from '../loot/pickup-state';
 import { toPublicEndlessState } from '../modes/endless-tower/endless-tower';
 import { viewFestivalRare } from '../modes/festival';
+import { MonsterTier } from '../monsters/monster.constants';
 import { battlePetView } from '../pets/battle-pet';
-import { PLAYER_COLLISION_RADIUS } from '../combat/battle-constants';
-import { takeBattleEvents } from '../events/delivery';
-import type { BattleBuffState, BattlePlayerState, BattlePlayerStatusState } from '../characters/player-state';
-import type { BattleEvent } from '../events/battle-event';
-import type { BattleLootLedger } from '../loot/pickup-state';
-import type { BattleProjectileState, BattleZoneState } from '../combat/area-state';
-import type { BattleSkillDamageEntry } from '../skills/skill-state';
-import type { BattleState } from './battle-state';
-import { toPublicComboState } from '../combat/combo-system';
-import { toPublicPickupState } from '../loot/loot-system';
 import { sharedSkillUpgrades, toPublicSkillSlot } from '../skills/skill-executor';
+import type { BattleSkillDamageEntry } from '../skills/skill-state';
 import { toPublicMonsterState } from '../spawning/wave-spawner';
 import { VENDING_LANDING_MS } from './battle-runtime-state';
 import type { BattleSimulationContext } from './battle-simulation-context';
+import type { BattleState } from './battle-state';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattleStateView = Pick<BattleSimulationContext,
@@ -156,6 +156,13 @@ export function getState(this: BattleStateView): BattleState {
     ...(this.monsterScalingRules && { monsterScalingRules: true as const }),
     ...(this.projectileTargetsRules && { projectileTargetsRules: true as const }),
     ...(this.multiTargetRules && { multiTargetRules: true as const }),
+    ...(this.config.phasedSkills && { phasedSkills: 1 as const }),
+    ...(this.monsterScalingRules && this.config.monsterDefenseRules !== false && { monsterDefenseRules: 1 as const }),
+    ...(this.config.mvpSkillRules && { mvpSkillRules: 1 as const }),
+    ...(this.config.mvpBranch !== undefined && { mvpBranch: this.config.mvpBranch }),
+    ...(this.config.dodgeCounterRules && { dodgeCounterRules: 1 as const }),
+    ...(this.config.starSkillRules && { starSkillRules: 1 as const }),
+    ...(this.config.talentGrowthRules && { talentGrowthRules: 1 as const }),
     ...(this.skillAtomsRules && { skillAtomsRules: this.skillAtomsRules }),
     ...(this.stageRampRules && { stageRampRules: true as const }),
     ...(this.config.damagePotionRules !== false && { damagePotionRules: true as const }),

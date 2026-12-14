@@ -212,7 +212,6 @@
       "missingItem": "You no longer have {item}.",
       "missingPet": "You no longer have {pet}.",
       "otherJob": "The talents are from another job: your current ones stay.",
-      "otherSpec": "The talents are from another specialization: your current ones stay (change it in the panel).",
       "unspentTalents": "{n} talent points couldn't be placed.",
       "wornByOther": "{char} is wearing {item}."
     }

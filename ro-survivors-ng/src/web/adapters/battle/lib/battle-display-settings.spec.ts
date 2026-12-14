@@ -64,6 +64,34 @@ describe('BattleScene 畫面設定', () => {
     }
   });
 
+  it('機關讀條獨立於技能詠唱，離開機關立即移除金色列', async () => {
+    const scene = await createScene();
+    try {
+      const state = {
+        ...emptyState, player: {
+          ...emptyState.player,
+          skills: [toPublicSkillSlot({
+            ...createRuntimeSkillSlot('fire_wall', false), castingMs: 250, castingTotalMs: 1000,
+          })],
+        },
+      } as BattleState;
+      const root = scene['world'].sceneRef;
+      const timing = { deltaMs: 16, speed: 1 };
+      scene.render(state, [], { actors: [], mechanism: { x: 100, y: 100, progress: 0.5 } }, timing);
+      const lock = root.getObjectByName('mechanism-progress')!;
+      const skill = root.getObjectByName('cast-progress')!;
+      expect(lock.children[1]!.scale.x).toBe(23);
+      expect(((lock.children[1] as Mesh).material as MeshBasicMaterial).color.getHex()).toBe(0xffc239);
+      expect(skill.children[1]!.scale.x).toBe(34.5);
+      expect(skill.position.y).toBeGreaterThan(lock.position.y);
+      scene.render(state, [], { actors: [] }, timing);
+      expect(root.getObjectByName('mechanism-progress')).toBeUndefined();
+      expect(skill.position.y).toBe(lock.position.y);
+    } finally {
+      scene.dispose();
+    }
+  });
+
   it('以執行中的技能計時繪出原作比例的詠唱條，結束後依呈現時間淡出', async () => {
     const scene = await createScene();
     try {

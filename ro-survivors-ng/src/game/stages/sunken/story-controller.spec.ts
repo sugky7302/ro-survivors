@@ -21,6 +21,29 @@ function finishDialogue(story: StoryController, point = story.spawn): StoryComma
 }
 
 describe('StoryController', () => {
+  it('沿艙內通道朝門口帶路，領先時停下並回頭等候，不會瞬移到玩家旁邊', () => {
+    const grid = { width: 180, height: 190, cellSize: 32, mask: new Uint8Array(180 * 190).fill(1) };
+    grid.mask.fill(0, 110 * grid.width, 111 * grid.width);
+    const from = [69, 124] as const;
+    const story = new SunkenStoryController({ ...map, warps: [{ from, to: [69, 93] }] }, () => true, grid);
+    finishDialogue(story);
+    const player = storyPoint(SUNKEN_CELLS.entrance);
+    const start = story.frame.actors[0]!;
+    story.tick(player, 33, 33);
+    const moving = story.frame.actors[0]!;
+    expect(moving.action).toBe('walk');
+    expect(moving.y).toBeLessThan(start.y);
+    expect(start.y - moving.y).toBeLessThan(7);
+    expect(story.frame.guidance?.at(-1)).toEqual(storyPoint(from));
+    expect(story.objective(player).target).toEqual(storyPoint(from));
+    for (let i = 2; i <= 50; i++) story.tick(player, i * 33, 33);
+    expect(story.frame.actors[0]).toMatchObject({ action: 'idle', facingY: expect.any(Number) });
+    expect(story.frame.actors[0]!.facingY).toBeGreaterThan(0);
+    expect(story.tick(storyPoint(from), 2000, 33)).toEqual({ type: 'warp', point: storyPoint([69, 93]) });
+    story.tick(storyPoint([69, 93]), 2033, 33);
+    expect(story.frame.guidance?.at(-1)).toEqual(storyPoint(SUNKEN_CELLS.stairs));
+  });
+
   it('完成船上劇情的狙擊、三個獨立機關、雙頭目及離場對話', () => {
     const story = new SunkenStoryController(map, () => true);
     const stairs = storyPoint([68.5, 22]);
@@ -33,6 +56,9 @@ describe('StoryController', () => {
     expect(finishDialogue(story)).toMatchObject({ type: 'warp', point: storyPoint(SUNKEN_CELLS.entrance) });
     expect(story.tick(stairs, 2000, 33)).toBeUndefined();
     expect(finishDialogue(story, stairs)).toBeUndefined();
+    story.tick(stairs, 2500, 33);
+    expect(story.frame.actors[0]).toMatchObject({ ...prison, action: 'idle' });
+    expect(story.frame.portals).not.toContainEqual(stairs);
     story.tick(prison, 3000, 33);
     expect(finishDialogue(story, prison)).toMatchObject({ type: 'boss', id: 'ghostring' });
     story.defeated('drake');
@@ -41,6 +67,8 @@ describe('StoryController', () => {
 
     story.defeated('ghostring');
     finishDialogue(story, stairs);
+    expect(story.frame.portals).toContainEqual(stairs);
+    expect(story.targets()).toEqual([stairs]);
     expect(story.navigationWarps).toContainEqual({ from: stairs, to: storyPoint([302, 172]) });
     expect(story.tick(stairs, 5000, 33)).toMatchObject({ type: 'warp', point: storyPoint([302, 172]) });
     story.tick(barrier, 6000, 33);
@@ -49,12 +77,20 @@ describe('StoryController', () => {
 
     const firstLock = storyPoint(LOCK_CELLS[0]);
     story.tick(firstLock, 7100, 1000);
+    expect(story.frame.mechanism).toEqual({ ...firstLock, progress: 2 / 3 });
     story.tick(barrier, 7200, 1000);
+    expect(story.frame.mechanism).toBeUndefined();
+    expect(story.frame.unlockedMechanism).toBeUndefined();
     story.tick(firstLock, 7300, 1000);
     expect(story.objective(firstLock).n).toBe(0);
+    expect(story.frame.mechanism?.progress).toBeCloseTo(2 / 3);
     story.tick(firstLock, 7400, 500);
+    expect(story.frame.mechanism).toBeUndefined();
+    expect(story.frame.unlockedMechanism).toEqual(firstLock);
     story.tick(firstLock, 7500, 1500);
     expect(story.objective(firstLock).n).toBe(1);
+    expect(story.markerRevision).toBe(1);
+    expect(story.targets()).not.toContainEqual(firstLock);
     for (const cell of LOCK_CELLS.slice(1)) story.tick(storyPoint(cell), 9000, 1500);
 
     expect(story.objective(barrier).n).toBe(3);

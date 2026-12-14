@@ -1,14 +1,18 @@
+import { MVP_BRANCH_SCALES, MVP_SKILL_SCALES } from './boss-multipliers';
 /** 玩家與怪物共用七項傷害乘區，護盾在合計取整後吸收傷害。 */
-import { affinity, mitigation, type DamageFactors, type HitModifiers } from './damage-factors';
-import { BASE_SKILL_TAGS, compileSkillTags, matchesSkillTags } from '../skills/expedition-skill';
 import {
   computeCardAttackMultiplier,
   computeCardDefenseMultiplier,
   type CardAttackModifier,
   type CardDefenseModifier,
 } from '../cards';
+import { BASE_SKILL_TAGS, compileSkillTags, matchesSkillTags } from '../skills/expedition-skill';
+import { affinity, mitigation, type DamageFactors, type HitModifiers } from './damage-factors';
 
+import type { BattleDerivedPower } from '../characters/stats/compute-battle-stats';
+import type { BattlePlayerStats } from '../characters/stats/stats.types';
 import { getMonsterAttributes, getOriginalMonsterAttributes, MonsterElement, MonsterRace } from '../monsters';
+import { SkillTag, type ActiveSkillSpec, type SkillHitFlags } from '../skills';
 import {
   BLEED_DURATION_SEC,
   BOSS_BASIC_SCALED_JOBS,
@@ -18,16 +22,13 @@ import {
   DAMAGE_VARIANCE_MIN,
   DAMAGE_VARIANCE_SPAN,
   DOT_TICK_INTERVAL_SEC,
+  elementalMultiplier,
   LOW_HP_THRESHOLD,
   MAX_TOTAL_COMBAT_REDUCTION,
+  scaledBasicPower,
   SKILL_POWER_EXEMPT_IDS,
   TAEKWON_KICK_IDS,
-  scaledBasicPower,
-  elementalMultiplier,
 } from './battle-constants';
-import type { BattlePlayerStats } from '../characters/stats/stats.types';
-import { SkillTag, type ActiveSkillSpec, type SkillHitFlags } from '../skills';
-import type { BattleDerivedPower } from '../characters/stats/compute-battle-stats';
 import type { BattleMonsterStatuses, SkillDerivedPower } from './damage.types';
 
 /** 玩家場上臨時增益查詢（由模擬器彙總同 ID buff 的數值） */
@@ -397,6 +398,9 @@ export interface ComputeSkillDamageParams {
   readonly monsterDefId: string;
   readonly monsterUndead?: boolean;
   readonly monsterIsBoss: boolean;
+  /** 只有新版場次命中 MVP 才提供目前職業。 */
+  readonly mvpJob?: string;
+  readonly mvpBranch?: number;
   readonly monsterIsElite: boolean;
   readonly monsterStatuses: MutableMonsterStatuses;
   /** 啟用擴充內容（預設 false）：改用 RO 10×10×4 相剋表並套用擴充卡片攻擊乘區。 */
@@ -514,8 +518,10 @@ export function computeSkillDamage(params: ComputeSkillDamageParams): SkillDamag
 
   // 非簡易模式下對 Boss 的技能倍率平衡（MQ / CQ）
   if (params.monsterIsBoss && !params.easyMode) {
-    const bossScale =
-      BOSS_SKILL_DAMAGE_SCALE[params.skillId] ??
+    const jobScales = params.mvpJob ? MVP_SKILL_SCALES[params.mvpJob] : undefined;
+    const branch = params.mvpJob && params.mvpBranch !== undefined
+      ? MVP_BRANCH_SCALES[params.mvpJob]?.[params.mvpBranch] : undefined;
+    const bossScale = branch?.[params.skillId] ?? jobScales?.[params.skillId] ?? BOSS_SKILL_DAMAGE_SCALE[params.skillId] ??
       (params.isBasic && BOSS_BASIC_SCALED_JOBS.includes(params.playerJobId)
         ? BOSS_BASIC_SWORD_LINE_SCALE
         : undefined);

@@ -266,8 +266,9 @@ export function canRerollCard(choice: BattlePickerChoice): boolean {
   return choice.kind !== BattlePickerChoiceKind.NewSkill && choice.kind !== BattlePickerChoiceKind.Heal;
 }
 
-/** 原作 canBanishUpgrade：非新卡、有強化且稀有度低於傳奇。 */
+/** 判斷能否放逐詞綴，純升級卡沒有可放逐的屬性。 */
 export function canBanishUpgrade(choice: BattlePickerChoice): boolean {
+  if (choice.kind === BattlePickerChoiceKind.UpgradeSkill && choice.aspect === 'dmg' && choice.amount === 0) return false;
   return choice.kind !== BattlePickerChoiceKind.NewSkill && choice.kind !== BattlePickerChoiceKind.Heal && choice.aspect !== undefined && choice.rarity < 4;
 }
 
@@ -278,7 +279,7 @@ export function noBanUpgrade(slotId: string, mods: BattleSkillModDelta): boolean
   const candidates: readonly (keyof BattleSkillModDelta)[] = (spec.aspects.length > 0 ? spec.aspects : ['dmg', 'cd']) as readonly (keyof BattleSkillModDelta)[];
   let available = 0;
   for (const aspect of candidates) {
-    if (getSkillAspectRemaining({ id: slotId, mods }, spec, aspect) > 1e-9) available += 1;
+    if (aspect !== 'dmg' && getSkillAspectRemaining({ id: slotId, mods }, spec, aspect) > 1e-9) available += 1;
   }
   return available <= 1;
 }

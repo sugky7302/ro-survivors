@@ -4,7 +4,6 @@ import { getSkill } from '../skills';
 import secondJob from './data/second-job-talents.data.json';
 import original from './data/talents.data.json';
 import {
-  SPEC_RESET_KAFRA_COST,
   TALENT_BRANCHES_BY_JOB,
   TALENT_CATALOG,
   TALENT_JOB_META,
@@ -27,7 +26,6 @@ import {
   isSecondJobTalent,
   meetsRowRequirement,
   resetJobTalents,
-  resetSpecialization,
   sanitizeTalentAllocations,
   talentDescriptionKey,
   talentRowRequirement,
@@ -132,30 +130,13 @@ describe('game/talents 血統點數預算與基本加退點規則', () => {
     expect(canDeallocateTalent(investedRow0Node, rmRow1.talents)).toBe(true);
   });
 
-  it('驗證二轉單分支專精鎖定與專精重置（200 卡普拉）', () => {
+  it('二轉三類共享預算，舊專精不影響配點', () => {
     const knightB0 = getJobTalents('knight').find((n) => n.branch === 0 && n.row === 0 && !n.req)!;
     const knightB1 = getJobTalents('knight').find((n) => n.branch === 1 && n.row === 0 && !n.req)!;
-
-    // 首次點二轉分支 0 會自動鎖定 spec = 0
-    const res = allocateTalent(knightB0.id, 'knight', 10, {}, undefined);
-    expect(res.changed).toBe(true);
-    expect(res.spec).toBe(0);
-    expect(getRemainingTalentPoints('knight', 10, res.talents, 'knight')).toBe(9);
-
-    // 鎖定 spec = 0 後不可再點分支 1
-    expect(canAllocateTalent(knightB1, 'knight', 10, res.talents, res.spec)).toBe(false);
-
-    // 卡普拉不足時不可重置專精
-    const failReset = resetSpecialization(res.talents, 'knight', SPEC_RESET_KAFRA_COST - 1, res.spec);
-    expect(failReset.ok).toBe(false);
-    expect(failReset.reason).toBe('insufficient_kafra');
-
-    // 卡普拉足夠時扣除 200 並清空二轉配點與 spec
-    const okReset = resetSpecialization(res.talents, 'knight', 350, res.spec);
-    expect(okReset.ok).toBe(true);
-    expect(okReset.kafraRemaining).toBe(150);
-    expect(okReset.spec).toBeUndefined();
-    expect(okReset.talents).toEqual({});
+    const first = allocateTalent(knightB0.id, 'knight', 2, {});
+    expect(first.spec).toBeUndefined();
+    expect(allocateTalent(knightB1.id, 'knight', 2, first.talents, 0).changed).toBe(true);
+    expect(allocateTalent(knightB1.id, 'knight', 1, first.talents, 0).changed).toBe(false);
   });
 
   it('驗證互斥路線衝突檢測（path 前綴相同不同後綴）', () => {

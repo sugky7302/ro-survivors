@@ -1,7 +1,7 @@
 import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import {
-  COLOR_THEMES, FRAME_RATES, PlayerPreferencesRepository, QUALITY_OPTIONS, UI_SCALES,
+  COLOR_THEMES, DAMAGE_NUMBER_SCALES, FRAME_RATES, PlayerPreferencesRepository, QUALITY_OPTIONS, UI_SCALES,
 } from '@web/adapters/player-settings';
 import type { PlayerPreferences, SettingsTab } from '@web/adapters/player-settings';
 import { isLocale, localeKeySegment, localeOptions, TranslatePipe, TranslateService } from '@web/adapters/locale';
@@ -90,6 +90,13 @@ export class SettingsComponent {
   }));
   protected readonly sounds = sound;
   protected readonly game = game;
+  protected readonly damageScales = DAMAGE_NUMBER_SCALES;
+  protected readonly damageScaleLabels = {
+    0.8: 'settings.game.damageSmall',
+    1.2: 'settings.game.damageStandard',
+    1.5: 'settings.game.damageLarge',
+    1.8: 'settings.game.damageExtraLarge',
+  } as const;
   protected readonly scales = UI_SCALES;
   protected readonly fps = FRAME_RATES;
   protected readonly colorThemes = COLOR_THEMES;
@@ -142,9 +149,9 @@ export class SettingsComponent {
   }
 
   /** 儲存選單值。數值欄位在存入前轉回數字。 */
-  protected value(key: 'colorTheme' | 'fxQuality' | 'resolution' | 'uiScale' | 'fpsLimit' | 'numberDisplay', value: string): void {
+  protected value(key: 'colorTheme' | 'fxQuality' | 'resolution' | 'uiScale' | 'fpsLimit' | 'numberDisplay' | 'damageNumberScale', value: string): void {
     this.repository.patch({
-      [key]: key === 'uiScale' || key === 'fpsLimit' ? Number(value) : value,
+      [key]: key === 'damageNumberScale' || key === 'uiScale' || key === 'fpsLimit' ? Number(value) : value,
     });
   }
 

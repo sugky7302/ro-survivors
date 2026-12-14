@@ -457,7 +457,12 @@ export class BattleArenaSession {
     if (this.story?.dialogue || this.story?.playingCutscene) {
       this.refreshStory();
     } else if (this.story && this.state.phase === BattlePhase.Running) {
-      this.applyStoryCommand(this.story.tick(this.state.player, this.state.wave.elapsedMs, STEP_MS));
+      const revision = this.story.markerRevision;
+      const command = this.story.tick(this.state.player, this.state.wave.elapsedMs, STEP_MS);
+      this.applyStoryCommand(command);
+      if (revision !== this.story.markerRevision || command?.type === 'warp' || this.story.dialogue) {
+        this.refreshStory();
+      }
     }
     this.hooks.onState();
     // 尾聲對話會凍結模擬時鐘，立即保存首領結算，不必等待下一次定時存檔。

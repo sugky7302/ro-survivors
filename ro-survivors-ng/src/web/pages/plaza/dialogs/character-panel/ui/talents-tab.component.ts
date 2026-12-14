@@ -13,18 +13,19 @@ import {
   output,
   signal,
 } from '@angular/core';
-import type { AccountStash } from '@game/inventory';
 import type { Character } from '@game/characters';
 import { getEquipmentById } from '@game/equipment';
+import type { AccountStash } from '@game/inventory';
 import { GearSlotKind, type WeaponType } from '@game/items';
 import { getJob, JobId } from '@game/jobs';
 import {
-  SPEC_RESET_KAFRA_COST, TALENT_JOB_META, getJobLineage, getRemainingTalentPoints, getTalentPointsBudget,
+  getJobLineage, getRemainingTalentPoints, getTalentPointsBudget,
   getTotalSpentPoints,
+  TALENT_JOB_META
 } from '@game/skills';
-import { TalentTreeBoardComponent } from '@web/ui/talent-tree';
 import { TranslatePipe } from '@web/adapters/locale';
 import { RoButtonDirective } from '@web/ui/controls';
+import { TalentTreeBoardComponent } from '@web/ui/talent-tree';
 
 @Component({
   selector: 'ro-talents-tab',
@@ -58,14 +59,12 @@ import { RoButtonDirective } from '@web/ui/controls';
         [currentJobId]="currentJob()"
         [jobLevel]="character().jobLevel"
         [allocations]="character().talents"
-        [profile]="character()" [lockedSpec]="effectiveLockedSpec()"
-        [requireSpecialization]="isSpecializationTree()"
+        [profile]="character()"
         [equippedWeaponType]="equippedWeaponType()"
         [hasShield]="hasShield()"
         instanceId="cp-tt"
         (nodeAllocate)="allocateTalent.emit($event)"
         (nodeDeallocate)="deallocateTalent.emit($event)"
-        (selectSpecialization)="chooseSpec.emit($event)"
       />
     </div>
 
@@ -74,18 +73,6 @@ import { RoButtonDirective } from '@web/ui/controls';
         {{ 'talent.panel.allocationHint' | translate }}
       </span>
       <div class="cp-reset-actions">
-        @if (showSpecReset()) {
-          <button
-            type="button"
-            roButton
-            size="small"
-            data-testid="reset-specialization"
-            (click)="resetSpec.emit()"
-          >
-            {{ 'talent.specialization.reset' | translate }}
-            <span [class.ro-shortage]="stash().kafra < specResetCost">({{ specResetCost }} Kafra)</span>
-          </button>
-        }
         <button
           type="button"
           roButton
@@ -162,10 +149,6 @@ export class TalentsTabComponent {
   readonly allocateTalent = output<string>();
   readonly deallocateTalent = output<string>();
   readonly resetTalents = output<JobId>();
-  readonly resetSpec = output<void>();
-  readonly chooseSpec = output<number>();
-
-  readonly specResetCost = SPEC_RESET_KAFRA_COST;
   readonly activeJobId = signal<JobId>(JobId.Swordsman);
 
   readonly currentJob = computed(() => this.character().promotion ?? this.character().job);
@@ -181,14 +164,6 @@ export class TalentsTabComponent {
       }
     });
   }
-
-  readonly isSpecializationTree = computed(() => (TALENT_JOB_META[this.activeJobId()]?.rank ?? 1) >= 2);
-  readonly effectiveLockedSpec = computed(() => this.isSpecializationTree() ? this.character().spec : undefined);
-
-  readonly showSpecReset = computed(() => {
-    const char = this.character();
-    return this.isSpecializationTree() && this.activeJobId() === this.currentJob() && char.spec !== undefined;
-  });
 
   readonly spentInActiveJob = computed(() =>
     getTotalSpentPoints(this.character().talents, this.activeJobId()),

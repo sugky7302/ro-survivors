@@ -11918,7 +11918,7 @@
     "rankLegend": "数字：タレントのランク",
     "removePoints": "戻す",
     "rowHint": "各職業にはツリーが3つあり、ツリーに{n}ポイント振るごとに次の列が開きます。",
-    "secondJobHint": "{base}から転職し、そのツリー（50ポイント）を引き継ぎます。転職時にこの3つのツリーから<b>1つだけ</b>を専門として選び、そこに50ポイントを振ります。ツリーの2つのスキルが追加されます。2次職はどれもまだ開発中で、変更される可能性があります。",
+    "secondJobHint": "転職後も{base}の才能を保持し、<b>複数の分類に配分</b>できます。",
     "skills": "スキル",
     "skillsItsBranchesTeach": "ツリーで習得できるスキル",
     "play": "プレイ"
@@ -12073,16 +12073,6 @@
     "description": "カアヒとカウプ：攻撃のたびに回復し、肝心な攻撃をかわす。",
     "name": "カ系"
   },
-  "specialization": {
-    "secondary": "第二専門",
-    "confirmAdvanced": "<b>{branch}</b>を選択しますか？{job}は2つの専門を選べます。ポイントは共通です。両方のリセットには {price} カプラポイントが必要です。",
-    "resetAdvanced": "{job}の両方の専門をリセットしてポイントを戻しますか？必要なカプラポイントは {price}、所持数は {kafra} です。",
-    "choose": "選択",
-    "confirmChoose": "<b>{branch}</b>に専門化しますか？ {job}ではそのツリーにしかポイントを振れなくなり、ツリーの2つのスキルが追加されます。変更するにはこのパネルでリセットしてください（{price}カプラポイント）。",
-    "confirmReset": "{price}カプラポイントで専門化をリセットしますか？ {job}ツリーのポイントが戻り、3つのツリーからもう一度選べます。所持：{kafra}。",
-    "reset": "専門化リセット",
-    "title": "専門化"
-  },
   "starGladiatorBranch0": {
     "description": "太陽の温もりと太陽爆発：群れを焼く太陽。",
     "name": "太陽"
@@ -12141,7 +12131,6 @@
     "rank": "ランク {r}/{max}",
     "requiresBranchPoints": "{branch}に{n}ポイント必要です。",
     "requiresTalentRank": "{talent}を最大まで習得する必要があります（{n}/{max}）。",
-    "specializeIn": "{branch}に専門化",
     "weaponSeparator": "か"
   },
   "weapon": {

@@ -1,5 +1,4 @@
 import { previewExpedition, resolveExpedition } from './expedition-pool';
-import { secondarySpecialization } from '../../characters/advancement';
 /**
  * 角色配裝方案純規則：快照擷取（v9）、序列化長度檢查與套用還原（w9）。
  * 純函式不可變設計，完整支援跨未穿戴裝備借卡搬移與缺件容錯提醒。
@@ -14,6 +13,12 @@ import {
   type Character, type CharacterStats, type PrimaryStat,
 } from '../../characters/character.types';
 import type { WornCosmetics } from '../../cosmetics/cosmetics.types';
+import type { AccountStash, GearInstance } from '../../inventory/account-stash';
+import { EquipmentSlotId } from '../../items/item-identifiers';
+import { EQUIPMENT_SLOTS } from '../../items/rarity.catalog';
+import { petDefinition } from '../../pets/pet.rules';
+import { getJobLineage, getTalentById } from '../../talents/talent.rules';
+import { TALENT_JOB_META } from '../../talents/talents.catalog';
 import {
   canEquipInSlot, formatItemDisplayName, getEquipmentById, isTwoHandedWeapon,
 } from '../equipment.rules';
@@ -24,12 +29,6 @@ import {
   PRESET_MAX_BYTES, type ApplyPresetContext, type ApplyPresetResult, type LoadoutPresetData,
   type PresetWarning,
 } from './preset.types';
-import type { AccountStash, GearInstance } from '../../inventory/account-stash';
-import { EquipmentSlotId } from '../../items/item-identifiers';
-import { EQUIPMENT_SLOTS } from '../../items/rarity.catalog';
-import { petDefinition } from '../../pets/pet.rules';
-import { getJobLineage, getTalentById, sanitizeTalentAllocations } from '../../talents/talent.rules';
-import { TALENT_JOB_META } from '../../talents/talents.catalog';
 
 /** 擷取角色當前育成狀態為 v1 方案快照（對應 bundle v9） */
 export function captureLoadoutPreset(
@@ -76,8 +75,6 @@ export function captureLoadoutPreset(
     j: character.promotion ?? character.job,
     s: statsTuple,
     t: talents,
-    ...(secondarySpecialization(character) !== undefined ? { sp2: character.secondarySpec } : {}),
-    ...(character.spec !== undefined ? { sp: character.spec } : {}),
     e: equippedMap,
     ...(Object.keys(cardsMap).length > 0 ? { c: cardsMap } : {}),
     d: character.look.cloth,
@@ -94,7 +91,7 @@ export function isPresetWithinByteLimit(data: LoadoutPresetData): boolean {
 /**
  * 套用育成方案（對應 bundle w9 之純函式不可變實作）。
  * - 素質：檢查 1..99 範圍與剩餘點數 >= 0。
- * - 天賦：檢查同職業與二轉專精衝突；合法時逐點重放並回報無法配出的點數。
+ * - 天賦：檢查職業與進階路線；合法時逐點重放並回報無法配出的點數。
  * - 裝備：逐格檢查存在性、升階選詞、他角佔用、欄位、職業與雙手盾衝突。
  * - 卡片：先拔除不符卡片，再從卡片冊鑲入；不足時自動從本次卸下的舊裝備借卡搬移。
  * - 染料、寵物與外觀：驗證合法性與擁有狀態，缺件保留現狀並記錄提醒。
@@ -117,8 +114,6 @@ export function applyLoadoutPreset(
   }, translateKey ?? translateName, locale);
   let nextStats: CharacterStats = character.stats;
   let nextTalents: Record<string, number> = { ...character.talents };
-  let nextSecondary = secondarySpecialization(character);
-  let nextSpec: number | undefined = character.spec;
   let nextLook = character.look;
   let nextPet = character.pet;
 
@@ -141,45 +136,16 @@ export function applyLoadoutPreset(
     warnings.push({ key: 'npc.kafra.warning.invalidStats' });
   }
 
-  // 2. 天賦與二轉專精驗證
+  // 2. 依職業與進階路線驗證天賦，忽略舊預設的專精欄位。
   const job = character.promotion ?? character.job;
   const isSecondRank = (TALENT_JOB_META[job]?.rank ?? 1) >= 2;
-  const legacyBaseJob = isSecondRank && preset.j === getJobLineage(job)[0] && preset.sp === undefined;
+  const legacyBaseJob = isSecondRank && preset.j === getJobLineage(job)[0];
   if (preset.j !== job && !legacyBaseJob) {
     warnings.push({ key: 'npc.kafra.warning.otherJob' });
-  } else if (
-    isSecondRank &&
-    character.spec !== undefined &&
-    preset.sp !== undefined &&
-    preset.sp !== character.spec
-  ) {
-    warnings.push({
-      key: 'npc.kafra.warning.otherSpec',
-    });
   } else {
-    const effectiveSpec = character.spec ?? preset.sp;
-    const profile = { ...character, spec: effectiveSpec, secondarySpec: nextSecondary ?? preset.sp2 };
-    const rawEntries = Object.entries(preset.t ?? {}).filter(
-      ([id, pts]) => !!getTalentById(id) && Number.isInteger(pts) && pts > 0,
-    );
-    const sanitized = sanitizeTalentAllocations(
-      rawEntries,
-      job,
-      character.jobLevel,
-      effectiveSpec, profile,
-    );
+    const sanitized = normalizeTalentPool(preset.t ?? {}, job, character.jobLevel, undefined, character);
     nextTalents = sanitized;
-    if (Object.keys(sanitized).some(id => getTalentById(id)?.job === job)) {
-      nextSecondary = secondarySpecialization(profile);
-    }
-    if (
-      isSecondRank &&
-      character.spec === undefined &&
-      preset.sp !== undefined &&
-      Object.keys(sanitized).some((id) => getTalentById(id)?.job === job)
-    ) {
-      nextSpec = preset.sp;
-    }
+    const rawEntries = Object.entries(preset.t ?? {}).filter(([id, pts]) => !!getTalentById(id) && Number.isInteger(pts) && pts > 0);
     const unplaced = rawEntries.reduce((sum, [id, pts]) => sum + pts - (sanitized[id] ?? 0), 0);
     if (unplaced > 0) {
       warnings.push({
@@ -353,8 +319,6 @@ export function applyLoadoutPreset(
     talents: nextTalents,
     equipped: nextEquipped,
     look: nextLook,
-    secondarySpec: nextSecondary,
-    ...(nextSpec !== undefined ? { spec: nextSpec } : { spec: undefined }),
     ...(nextPet !== undefined ? { pet: nextPet } : { pet: undefined }),
   };
 

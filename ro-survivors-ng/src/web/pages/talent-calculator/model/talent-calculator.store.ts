@@ -1,13 +1,15 @@
 /**
  * 獨立天賦模擬器記憶體狀態（不寫入角色存檔）。
- * 每職業獨立 50 點上限，二轉於投入任一分支第 1 點時自動鎖定其餘分支，退回 0 點時自動解鎖。
+ * 每職業獨立計算預算，各分類共用同一份職業點數。
  */
 
 import { computed, signal } from '@angular/core';
 import { isJobId, JobId } from '@game/jobs';
 import {
-  TALENT_JOB_META, allocateTalent, deallocateTalent, getBranchSpentPoints, getJobBranches,
-  getTotalSpentPoints, type TalentAllocationMap,
+  allocateTalent, deallocateTalent,
+  getTotalSpentPoints,
+  TALENT_JOB_META,
+  type TalentAllocationMap
 } from '@game/skills';
 import type { TalentBoardMode } from '@web/ui/talent-tree';
 
@@ -22,15 +24,6 @@ export function createTalentCalculatorStore(initialJobId: JobId = JobId.Swordsma
   const currentAllocations = computed<TalentAllocationMap>(
     () => allocationsByJob()[selectedJobId()] ?? {},
   );
-
-  const lockedSpec = computed<number | undefined>(() => {
-    const jobId = selectedJobId();
-    if ((TALENT_JOB_META[jobId]?.rank ?? 1) < 2) return undefined;
-    const alloc = currentAllocations();
-    const branches = getJobBranches(jobId);
-    const active = branches.find((b) => getBranchSpentPoints(jobId, b.index, alloc) > 0);
-    return active ? active.index : undefined;
-  });
 
   const spentPoints = computed<number>(() =>
     getTotalSpentPoints(currentAllocations(), selectedJobId()),
@@ -53,7 +46,7 @@ export function createTalentCalculatorStore(initialJobId: JobId = JobId.Swordsma
       jobId,
       CALCULATOR_MAX_JOB_LEVEL,
       currentAllocations(),
-      lockedSpec(),
+      undefined, undefined, runeKeys,
     );
     if (!res.changed) return false;
     allocationsByJob.update((prev) => ({ ...prev, [jobId]: res.talents }));
@@ -83,7 +76,6 @@ export function createTalentCalculatorStore(initialJobId: JobId = JobId.Swordsma
     mode,
     allocationsByJob,
     currentAllocations,
-    lockedSpec,
     spentPoints,
     selectJob,
     setMode,

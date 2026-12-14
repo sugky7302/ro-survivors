@@ -1395,10 +1395,22 @@ export function bindMageSkillVisuals(services: BattleRenderServices) {
       const rect = first === undefined ? undefined : asset.data.frames[typeof first === 'number' ? first : first[0]!];
       if (!rect) return undefined;
       const [x = 0, y = 0, width = 0, height = 0] = rect;
-      const texture = new THREE.Texture(asset.image);
+      // 原始粒子的外緣透明度很低。只在載入時疊印光核，保留全域特效透明度和每幀的繪製次數。
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const context = canvas.getContext('2d');
+      if (context && asset.image.width && width && height) {
+        for (let i = 0; i < 3; i++) {
+          context.drawImage(asset.image, x, y, width, height, 0, 0, width, height);
+        }
+      }
+      const texture = context ? new THREE.CanvasTexture(canvas) : new THREE.Texture(asset.image);
       texture.colorSpace = THREE.SRGBColorSpace;
-      texture.repeat.set(width / asset.image.width, height / asset.image.height);
-      texture.offset.set(x / asset.image.width, 1 - (y + height) / asset.image.height);
+      if (!context) {
+        texture.repeat.set(width / asset.image.width, height / asset.image.height);
+        texture.offset.set(x / asset.image.width, 1 - (y + height) / asset.image.height);
+      }
       texture.needsUpdate = true;
       this.textures.set(asset.image, texture);
       this.soulTexture = texture;
@@ -1424,8 +1436,10 @@ export function bindMageSkillVisuals(services: BattleRenderServices) {
       const duration = SOUL_STRIKE_FLIGHT_MS + (SOUL_TRAIL_COUNT - 1) * SOUL_TRAIL_DELAY;
       if (age >= duration) return;
       const sprites = Array.from({ length: SOUL_TRAIL_COUNT }, (_, i) =>
-        this.sprite(i === 0 ? THREE.NormalBlending : THREE.AdditiveBlending));
+        this.sprite(i < 2 ? THREE.NormalBlending : THREE.AdditiveBlending));
       for (const sprite of sprites) {
+        // 水面與透明精靈同層時會依鏡頭距離排序。整條彈道排在水面之後、角色之前。
+        sprite.renderOrder = 1;
         sprite.material.map = texture;
         sprite.material.color.setHex(0xdfe6ff);
       }
@@ -1440,7 +1454,7 @@ export function bindMageSkillVisuals(services: BattleRenderServices) {
             const pose = mageSoulPose(source, target, index, progress);
             const size = 64 * (1 + 3 * progress) * (1 - i * 0.12);
             sprite.scale.set(size, size, 1);
-            sprite.material.opacity = (1 - i * 0.17) * opacity;
+            sprite.material.opacity = (1 - i * 0.11) * opacity;
             this.place(sprite, pose.x, pose.y, pose.height);
           }
         },

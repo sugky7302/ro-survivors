@@ -180,6 +180,14 @@ export function parseLocalTowerReplays(raw: string | null): readonly LocalTowerR
         ...(item['expansionGearRules'] === 1 ? { expansionGearRules: 1 } : {}),
         ...(item['projectileTargetsRules'] === 1 ? { projectileTargetsRules: 1 } : {}),
         ...(item['multiTargetRules'] === 1 ? { multiTargetRules: 1 } : {}),
+        ...(item['phasedSkills'] === 1 && { phasedSkills: 1 as const }),
+        ...(item['monsterDefenseRules'] === 1 && { monsterDefenseRules: 1 as const }),
+        ...(item['mvpSkillRules'] === 1 && nonNegativeInteger(item['mvpBranch']) && item['mvpBranch'] <= 2 &&
+          { mvpBranch: item['mvpBranch'] }),
+        ...(item['mvpSkillRules'] === 1 && { mvpSkillRules: 1 as const }),
+        ...(item['dodgeCounterRules'] === 1 && { dodgeCounterRules: 1 as const }),
+        ...(item['starSkillRules'] === 1 && { starSkillRules: 1 as const }),
+        ...(item['talentGrowthRules'] === 1 && { talentGrowthRules: 1 as const }),
         ...(item['skillAtomsRules'] === 1 || item['skillAtomsRules'] === 2 ||
             item['skillAtomsRules'] === 3 || item['skillAtomsRules'] === 4
           ? { skillAtomsRules: item['skillAtomsRules'] } : {}),

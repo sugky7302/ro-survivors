@@ -205,7 +205,6 @@ interface JobLineVm {
                 [currentJobId]="store.selectedJobId()"
                 [jobLevel]="maxJobLevel"
                 [allocations]="store.currentAllocations()"
-                [lockedSpec]="store.lockedSpec()"
                 [mode]="store.mode()"
                 instanceId="calc-tt"
                 (nodeAllocate)="store.allocate($event)"

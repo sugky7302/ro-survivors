@@ -5,7 +5,7 @@ import { computeBattleStats } from './stats/compute-battle-stats';
 import { jobLevelLimit } from './character-growth.rules';
 import { applyLoadoutPreset, captureLoadoutPreset } from '../equipment/loadouts/preset.rules';
 import { normalizeAccountStash } from '../inventory/account-stash';
-import { allocateTalent, characterTalents, getJobTalents, resetSpecialization } from '../talents';
+import { allocateTalent, characterTalents, getJobTalents } from '../talents';
 import { ADVANCED_SKILLS } from '../skills/advanced-skills.catalog';
 import { applySkillUpgrade, createRuntimeSkillSlot } from '../skills/skill-executor';
 import { prepareExpedition } from '../modes/expedition/entry';
@@ -75,15 +75,15 @@ describe('進階二轉', () => {
     expect(invalid.loadout.learnedSkills).not.toContain('advanced_spiral');
   });
 
-  it('第二專精開放另一支，不能投資第三支，配裝方案還原兩個專精', () => {
+  it('進階可跨分類解鎖，舊預設不覆寫角色專精', () => {
     const result = allocateTalent(spiral, 'knight', 50, {}, 0, lord);
     expect(result.changed).toBe(true);
     expect(allocateTalent(spiral, 'knight', 50, {}, 0, knight).changed).toBe(false);
-    expect(allocateTalent('advanced_parrying.mastery', 'knight', 50, {}, 0, lord).changed).toBe(false);
+    expect(allocateTalent('advanced_parrying.mastery', 'knight', 50, {}, 0, lord).changed).toBe(true);
     const preset = captureLoadoutPreset({ ...lord, talents: result.talents }, stash);
     const cleared = { ...lord, spec: undefined, secondarySpec: undefined };
-    expect(applyLoadoutPreset(cleared, stash, preset).character).toMatchObject({
-      spec: 0, secondarySpec: 1, talents: result.talents,
+    expect(applyLoadoutPreset(cleared, stash, { ...preset, sp: 0, sp2: 1 }).character).toMatchObject({
+      talents: result.talents,
     });
     expect(applyLoadoutPreset(knight, stash, preset).character.talents[spiral]).toBeUndefined();
   });
@@ -102,9 +102,7 @@ describe('進階二轉', () => {
     battle.skills.push(slot);
     const snapshot = decodeRunSnapshot(encodeRunSnapshot(battle.toSnapshot(1)))!;
     expect(snapshot.slots).toContain('advanced_spiral');
-    const reset = resetSpecialization(character.talents, 'knight', 200, 0);
-    expect(reset.ok).toBe(true);
-    const cleared = { ...character, talents: reset.talents, spec: undefined, secondarySpec: undefined };
+    const cleared = { ...character, talents: {}, spec: undefined, secondarySpec: undefined };
     const next = prepareExpedition({ ...config, character: cleared })!;
     const fresh = startExpedition(next, options).simulator as DefaultBattleSimulator;
     expect(fresh.loadout.learnedSkills).not.toContain('advanced_spiral');

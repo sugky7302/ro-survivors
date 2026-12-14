@@ -1,20 +1,16 @@
-import { getSkillTags } from '../skills/skills.rules';
-import { drainWithHunterFly, orcDamageFactor } from '../cards/regional-effects';
-import { TriggerEvent } from '../equipment/gear-effects/trigger-event';
-import { triggerAt } from './battle-gear-triggers';
 import { activateBossFury, limitBossDamage } from '../bosses/boss-phases';
-import type { SkillAtomTask } from '../skills/skill-atom-types';
-import { SECOND_JOB_SKILLS } from '../skills/second-job-skills.catalog';
-import { SkillTag } from '../skills/skill.constants';
-import { MonsterTier } from '../monsters/monster.constants';
-import type { SkillHitContext } from '../skills/skill-execution-host';
-import { LUK_CRIT_PER_POINT } from '../combat/formulas';
-import { STILL_THRESHOLD_SEC, comboDamageMultiplier, ZERO_DAMAGE_SKILL_IDS } from '../combat/battle-constants';
-import type { BattleEvent } from '../events/battle-event';
-import type { DamageNumberSeries } from '../events/combat';
+import { drainWithHunterFly, orcDamageFactor } from '../cards/regional-effects';
+import { queryTalentExt } from '../characters/stats/compute-battle-stats';
+import { comboDamageMultiplier, STILL_THRESHOLD_SEC, ZERO_DAMAGE_SKILL_IDS } from '../combat/battle-constants';
 import type { HitModifiers } from '../combat/damage-factors';
 import { applyHitStatuses, computeSkillDamage, isPlayerLowHp } from '../combat/damage-pipeline';
-import { evaluateDamageMultHooks, runHitHooks } from '../talents/talent-hooks';
+import { LUK_CRIT_PER_POINT } from '../combat/formulas';
+import { applySpark, artisanStrike, bloodDebtMultiplier } from '../equipment/gear-effects/gear-effect-runtime';
+import { countGearTrigger } from '../equipment/gear-effects/gear-effect-state';
+import { TriggerEvent } from '../equipment/gear-effects/trigger-event';
+import type { BattleEvent } from '../events/battle-event';
+import type { DamageNumberSeries } from '../events/combat';
+import { MonsterTier } from '../monsters/monster.constants';
 import {
   battleSkillHitSound,
   COLD_BOLT_ICE_HIT_SFX,
@@ -23,14 +19,16 @@ import {
   skillCastVolume,
   skillHitVolume,
 } from '../skills/battle-skill-audio';
+import { SECOND_JOB_SKILLS } from '../skills/second-job-skills.catalog';
+import type { SkillAtomTask } from '../skills/skill-atom-types';
+import type { SkillHitContext } from '../skills/skill-execution-host';
 import { ACTIVE_SKILL_SPECS } from '../skills/skill-specs.catalog';
 import type { SkillHitFlags } from '../skills/skill-specs.schema';
-import { executeActiveSkill } from '../skills/active-skill-casts';
-import { createRuntimeSkillSlot } from '../skills/skill-slots';
-import { countGearTrigger, gearCooldownReady, setGearCooldown } from '../equipment/gear-effects/gear-effect-state';
-import { applySpark, artisanStrike, bloodDebtMultiplier } from '../equipment/gear-effects/gear-effect-runtime';
-import { queryTalentExt } from '../characters/stats/compute-battle-stats';
+import { SkillTag } from '../skills/skill.constants';
+import { getSkillTags } from '../skills/skills.rules';
 import { MONSTER_HURT_ANIMATION_MS, type RuntimeMonster } from '../spawning/wave-spawner';
+import { evaluateDamageMultHooks, runHitHooks } from '../talents/talent-hooks';
+import { triggerAt } from './battle-gear-triggers';
 import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
@@ -218,6 +216,9 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
     buffs,
     talentDamageMult: talentDamageMult * (1 - guardReduction),
     playerJobId: this.config.character.job,
+    mvpBranch: this.config.mvpBranch,
+    mvpJob: this.config.mvpSkillRules && monster.tier === MonsterTier.Mvp
+      ? this.config.character.promotion ?? this.config.character.job : undefined,
     lowHp,
     playerStill: this.stillTimeSec > STILL_THRESHOLD_SEC,
     comboDmgMult: comboDamageMultiplier(this.combo.count),

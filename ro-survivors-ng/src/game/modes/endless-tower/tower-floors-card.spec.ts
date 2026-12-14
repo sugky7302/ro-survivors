@@ -109,7 +109,7 @@ describe('樓層模式固定種子抽卡（原作 offerCard sw）', { timeout: 2
     expect(a).toEqual([
       ['new:bowling_bash', 'new:provoke', 'new:auto_counter'],
       ['new:brandish_spear', 'up:atk_sword:dmg:0', 'up:bowling_bash:dmg:0'],
-      ['new:spear_boomerang', 'up:atk_sword:dmg:1', 'up:brandish_spear:dmg:2'],
+      ['new:spear_boomerang', 'up:atk_sword:cd:1', 'up:brandish_spear:cd:2'],
     ]);
     expect(a).toEqual(b);
   });

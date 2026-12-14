@@ -29,6 +29,13 @@
     @if (statView(); as stats) {
       <battle-stat-window battleHudStats class="battle-stats-panel" [view]="stats" (close)="closeStatsWindow()" />
     }
+    @if (quest(); as objective) {
+      <aside battleHudQuest class="story-quest">
+        <strong id="story-objective">{{ objective.key | translate: { n: objective.n, time: objective.time, mvp: translateMonsterName(objective.mvp) } }}</strong>
+        @if (objective.arrow) { <span aria-hidden="true">{{ objective.arrow }}</span> }
+        @if (objective.charge > 0) { <progress aria-labelledby="story-objective" [value]="objective.charge" max="1"></progress> }
+      </aside>
+    }
   </battle-hud>
   @if (sceneVisible() && !activeReplay()) {
     <ro-chat-log class="in-battle" (command)="applyChatCommand($event)"
@@ -92,13 +99,6 @@
       (speedChange)="setReplaySpeed($event)"
       (exit)="backToTown()"
     />
-  }
-  @if (quest(); as objective) {
-    <aside class="story-quest">
-      <strong>{{ objective.key | translate: { n: objective.n, time: objective.time, mvp: translateMonsterName(objective.mvp) } }}</strong>
-      @if (objective.arrow) { <span aria-hidden="true">{{ objective.arrow }}</span> }
-      @if (objective.charge > 0) { <progress [value]="objective.charge" max="1"></progress> }
-    </aside>
   }
   @if (sceneVisible() && dialogue(); as line) {
     <battle-story-dialogue [line]="line" (advance)="advanceStory()" />

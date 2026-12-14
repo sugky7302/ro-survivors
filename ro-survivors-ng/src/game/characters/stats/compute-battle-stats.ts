@@ -1,6 +1,5 @@
 import { combatRank } from '../character-growth.rules';
-import { secondarySpecialization } from '../advancement';
-import { ADVANCED_SKILLS, matchesTalentRoute } from '../../skills/advanced-skills.catalog';
+import { matchesTalentRoute } from '../../skills/advanced-skills.catalog';
 import { REGIONAL_EFFECTS } from '../../cards/regional-effects';
 import { applyStatDelta, createBaseStats, getOrCreateSkillMod, type MutableSkillMod } from './stat-accumulator';
 import { derivePrimaryStats, finalMaxHp } from './primary-stats';
@@ -225,7 +224,6 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
   const jobRank = combatRank(character);
 
   const stats = createBaseStats(baseJobDef, input.overflowRules ? OVERFLOW_CRIT_BASE : BASE_CRIT_MULT);
-  const secondary = secondarySpecialization(character);
   const skillMods: Record<string, MutableSkillMod> = {};
   const ext: Record<string, number> = {};
   const skillHitMods: Record<string, Record<string, number | boolean | string | undefined>> = {};
@@ -356,8 +354,6 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
     const node = TALENT_CATALOG[talentId];
     if (!node || !jobLineage.includes(node.job) || (!input.secondJobSkillRules && isSecondJobTalent(talentId))) continue;
     if (!matchesTalentRoute(node, character)) continue;
-    if (node.learn && ADVANCED_SKILLS.has(node.learn) &&
-        node.branch !== character.spec && node.branch !== secondary) continue;
     if (node.learn) learnedSkills.push(node.learn);
     if (!meetsTalentGearRequirement(node.weapons, node.needsShield, weaponType, hasShield)) {
       continue;

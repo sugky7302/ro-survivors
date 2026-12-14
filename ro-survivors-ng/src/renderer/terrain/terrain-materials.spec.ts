@@ -8,16 +8,17 @@ afterEach(() => {
 });
 
 it.each([
-  ['sunken', undefined, true],
+  ['sunken', undefined, true, false],
+  ['sunken', undefined, true, true],
   ['pyramid', undefined, true],
   ['prt_sewer', undefined, false],
   ['prt_throne', undefined, false],
   ['custom', true, true],
-] as const)('%s 使用對應的牆面材質，裁切水面只覆蓋低於水位的有效地格', async (name, texturedWalls, usesAtlas) => {
+] as const)('%s 的牆面與水面保留深度測試，水面不遮擋角色', async (name, texturedWalls, usesAtlas, clipped = true) => {
   const map = {
     name, width: 3, height: 1, zoom: 10, cells: 'cells.bin', heights: 'heights.bin',
     walls: 'walls.bin', atlas: 'atlas.png', shadow: 'shadow.png', light: 'light.png',
-    minimap: 'minimap.png', models: 'models.json', texturedWalls, clipWaterToTerrain: true,
+    minimap: 'minimap.png', models: 'models.json', texturedWalls, clipWaterToTerrain: clipped,
   };
   const uv = [0, 0, 1, 0, 0, 1, 1, 1];
   const wallUvs = [0, 0.5, 1, 0.5, 0, 1, 1, 1];
@@ -55,10 +56,11 @@ it.each([
       expect(wall.material).toBeInstanceOf(THREE.MeshLambertMaterial);
       expect(wall.geometry.getAttribute('uv')).toBeUndefined();
     }
+    expect(water.material).toMatchObject({ transparent: true, depthTest: true, depthWrite: false });
     expect(water.geometry.getAttribute('position').count).toBe(4);
     water.geometry.computeBoundingBox();
-    expect(water.geometry.boundingBox?.min.x).toBe(128);
-    expect(water.geometry.boundingBox?.max.x).toBe(192);
+    expect(water.geometry.boundingBox?.min.x).toBe(clipped ? 128 : -96);
+    expect(water.geometry.boundingBox?.max.x).toBe(clipped ? 192 : 96);
     expect(water.position.y).toBe(-64);
   } finally {
     terrain.dispose();

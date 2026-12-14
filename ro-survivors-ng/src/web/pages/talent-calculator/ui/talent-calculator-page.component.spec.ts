@@ -39,7 +39,7 @@ describe('TalentCalculatorPageComponent', () => {
     expect(harness.routeNativeElement?.querySelector('ro-talent-tree-board')).toBeTruthy();
     expect(harness.routeNativeElement?.querySelector('canvas')).toBeNull();
   });
-  it('渲染全部 23 個職業切換鈕並支援 50 點模擬、二轉自動鎖定與重置', () => {
+  it('渲染全部 23 個職業切換鈕並支援 50 點模擬、二轉跨分類配點與重置', () => {
     TestBed.configureTestingModule({
       providers: [provideRouter([])],
     });
@@ -62,20 +62,13 @@ describe('TalentCalculatorPageComponent', () => {
 
     expect(comp.store.allocate(b0Node.id)).toBe(true);
     expect(comp.store.spentPoints()).toBe(1);
-    expect(comp.store.lockedSpec()).toBe(0);
-    // 已鎖定分支 0，分支 1 不可加點
-    expect(comp.store.allocate(b1Node.id)).toBe(false);
-
-    // 退點回 0 後自動解除鎖定，可改點分支 1
-    expect(comp.store.deallocate(b0Node.id)).toBe(true);
-    expect(comp.store.lockedSpec()).toBeUndefined();
     expect(comp.store.allocate(b1Node.id)).toBe(true);
-    expect(comp.store.lockedSpec()).toBe(1);
-
+    expect(comp.store.spentPoints()).toBe(2);
+    expect(comp.store.deallocate(b0Node.id)).toBe(true);
+    expect(comp.store.spentPoints()).toBe(1);
     // 一鍵重置
     comp.store.resetCurrentJob();
     expect(comp.store.spentPoints()).toBe(0);
-    expect(comp.store.lockedSpec()).toBeUndefined();
   });
   it('使用原作插值鍵翻譯二轉說明與重點粗體', async () => {
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
@@ -86,7 +79,7 @@ describe('TalentCalculatorPageComponent', () => {
     fixture.detectChanges();
     const rule = (fixture.nativeElement as HTMLElement).querySelector('.rule');
     expect(rule?.textContent).toContain('轉職');
-    expect(rule?.querySelector('b')?.textContent).toBe('只選一個');
+    expect(rule?.querySelector('b')?.textContent).toBe('跨分類配點');
     expect(rule?.textContent).not.toContain('{base}');
   });
 

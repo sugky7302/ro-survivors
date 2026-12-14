@@ -12,6 +12,7 @@ export interface BattleDisplaySettings {
   readonly criticalScreenShake: boolean;
   readonly criticalVibration: boolean;
   readonly fxOpacity: number;
+  readonly damageNumberScale: number;
   readonly damageNumbers: boolean;
   readonly straightNumbers: boolean;
   readonly comboSummaryOnly: boolean;

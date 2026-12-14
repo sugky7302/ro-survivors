@@ -159,6 +159,7 @@ function buildFreshSkillChoices(ctx: LevelPickerRollContext): BattlePickerChoice
 export function expeditionUpgrade(
   slot: RuntimeSkillSlot, rarity: number, rng: () => number, banned: ReadonlySet<string>,
 ): SkillUpgradeEntry {
+  // 沿用存檔的零面額表示純升級，不發放傷害詞綴。
   const levelOnly: SkillUpgradeEntry = { rarity, aspect: 'dmg', amount: 0 };
   if (rarity === 0) return levelOnly;
   const projectile = (slot.isBasic && PROJECTILE_CAP_SKILLS.has(slot.id)) || slot.id === 'arrow_repel';
@@ -174,7 +175,7 @@ export function expeditionUpgrade(
   if (rarity === 4 && rng() < 0.5) return { ...levelOnly, levels: rng() < 0.5 ? 3 : 4 };
   if (rarity === 3 && rng() < 0.5) return { ...levelOnly, levels: 2 };
   return rollSkillUpgrade(slot, rarity, rng, aspect =>
-    !banned.has(slot.id + ':' + aspect) &&
+    aspect !== 'dmg' && !banned.has(slot.id + ':' + aspect) &&
     (rarity >= 3 || !['effect', 'targets', 'count', 'pierce'].includes(aspect))) ?? levelOnly;
 }
 
@@ -186,8 +187,8 @@ function buildUpgradeChoices(ctx: LevelPickerRollContext): BattlePickerChoice[] 
     if (ctx.banishedIds.has(slot.id)) continue;
     const rarity = ctx.expedition ? rollExpeditionQuality(ctx.discovery, ctx.easyMode, ctx.rng)
       : rollQualityIndex(0, ctx.discovery, ctx.easyMode, ctx.rng);
-    const upgrade = ctx.expedition ? expeditionUpgrade(slot, rarity, ctx.rng, ctx.banishedIds)
-      : rollSkillUpgrade(slot, rarity, ctx.rng);
+    const upgrade: SkillUpgradeEntry = ctx.expedition ? expeditionUpgrade(slot, rarity, ctx.rng, ctx.banishedIds)
+      : rollSkillUpgrade(slot, rarity, ctx.rng, aspect => aspect !== 'dmg') ?? { rarity, aspect: 'dmg' as const, amount: 0 };
     const spec = ACTIVE_SKILL_SPECS[slot.id];
     if (!upgrade || !spec) continue;
 

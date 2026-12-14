@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { normalizeAccountStash } from '../inventory/account-stash';
-import { legacyExpedition } from './legacy-expedition';
 import { simulateExpedition } from './expedition-simulation';
+import { legacyExpedition } from './legacy-expedition';
 
 it('固定種子只省略畫面投影，T17 結算、傷害、選卡和掉落一致', { timeout: 60000 }, () => {
   const { first, setup } = legacyExpedition();
@@ -16,9 +16,9 @@ it('固定種子只省略畫面投影，T17 結算、傷害、選卡和掉落一
   const options = { stepMs: 50, priority: ['bash'] };
   const result = simulateExpedition(config, options);
   expect(result).toEqual(simulateExpedition(config, { ...options, fullView: true }));
-  expect(result).toMatchObject({ outcome: 'victory', thresholdMs: 86300, bossMs: 813650,
-    damage: { atk_sword: 446098, sword_dance: 398918, bash: 280350, demoralizing_shout: 80270 } });
-  expect(result.choices).toHaveLength(43);
+  expect(result).toMatchObject({ outcome: 'victory', thresholdMs: 103050, bossMs: 813650,
+    damage: { atk_sword: 429659, sword_dance: 488198, bash: 222303, demoralizing_shout: 69531 } });
+  expect(result.choices).toHaveLength(42);
 });
 
 it('未達入場條件時不開局也不發獎', () => {

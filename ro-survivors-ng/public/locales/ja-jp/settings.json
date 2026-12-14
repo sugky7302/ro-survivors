@@ -68,6 +68,11 @@
   "game": {
     "cheatsEnabled": "チートコマンドを有効にする",
     "cheatsEnabledHint": "チャットで /help を入力します。チート使用時は永続進行が保存されません。",
+    "damageNumberScale": "ダメージ表示サイズ",
+    "damageSmall": "小",
+    "damageStandard": "標準",
+    "damageLarge": "大",
+    "damageExtraLarge": "特大",
     "damageNumbers": "ダメージ表示",
     "damageNumbersHint": "与ダメージと被ダメージをキャラクターの上に表示",
     "straightNumbers": "ダメージ表示を直線に",
