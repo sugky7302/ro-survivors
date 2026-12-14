@@ -295,6 +295,20 @@ body:not(.in-standalone-party-battle) #hud.has-battle-controls #speed-btn { disp
 }
 
 /* 特殊副本 NPC: same two-column picker as the expedition captain. */
+/* Match the Lantern Festival cards in red. Selection adds a ring to the same fill. */
+#sd-list .stg-card {
+  background: linear-gradient(100deg, #ffebec, #f1c4c6);
+  border-color: #dea2a5;
+}
+#sd-list .stg-card.sel {
+  box-shadow: 0 0 0 2px #9e5f6259, inset 0 1px #fff;
+}
+#sd-list .stg-face { background: radial-gradient(circle at 50% 60%, #fff, #f1c8ca); }
+#sd-list .stg-card-info b { color: #7d3d41; }
+#sd-list .stg-card.open .stg-state { color: #8f4b4f; border-color: #ebbfc1; }
+#sd-list .stg-card.cleared .stg-state { background: #9e5f62; border-color: #7d3d41; }
+#sd-detail .stg-banner-lv { background: #9e5f62; text-shadow: 1px 1px 0 #461e20; }
+
 .special-dungeons-window .sd-rules { margin: 0; padding-left: 18px; font-size: var(--fs-md); line-height: 1.5; }
 .special-dungeons-window .sd-rules li { margin: 2px 0; }
 .special-dungeons-window .sd-prize { display: flex; align-items: center; gap: 10px; font-size: var(--fs-md); }
