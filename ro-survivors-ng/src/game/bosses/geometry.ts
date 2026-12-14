@@ -42,7 +42,8 @@ export function fieldAngle(from: Point, to: Point): number {
 
 /** 建立圓形地面區域。 */
 export function fieldCircle(point: Point, radius: number): Extract<BattleBossArea, { kind: 'circle' }> {
-  return { kind: 'circle', ...point, radius };
+  // 呼叫端可直接傳入魔物。快照只保存圓心，不能把整隻魔物展開到區域物件。
+  return { kind: 'circle', x: point.x, y: point.y, radius };
 }
 
 /** 建立從起點沿方向延伸的地面預警。 */

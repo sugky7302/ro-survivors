@@ -55,7 +55,7 @@ export type BossAtomFx = z.infer<typeof fx>;
 const task = { at: time, handle, skillKey: z.string().min(1).optional() };
 const chargeTrail = z.discriminatedUnion('material', [
   z.strictObject({ material: z.enum(['water', 'gold', 'dark']) }),
-  z.strictObject({ material: z.enum(['fire', 'acid']), durationMs: time.positive(), multiplier: time }),
+  z.strictObject({ material: z.enum(['fire', 'acid', 'shadow']), durationMs: time.positive(), multiplier: time }),
 ]);
 const spray = z.strictObject({ durationMs: time.positive(), bubbles: handle.max(64), last: z.boolean() });
 const warning = { area: bossAtomAreaSchema, multiplier: number.nonnegative(), fx, pose: z.boolean(), fireMs: time.optional(),
@@ -98,7 +98,7 @@ const queued = z.discriminatedUnion('type', [
   z.strictObject({ ...task, type: z.literal('dashWater'), radius: time.positive(), first: z.boolean() }),
   z.strictObject({ ...task, type: z.literal('dashColored'), radius: time.positive(),
     style: z.enum(['dark', 'gold']), first: z.boolean() }),
-  z.strictObject({ ...task, type: z.literal('dashAcid'), radius: time.positive(), durationMs: time.positive(), multiplier: time }),
+  z.strictObject({ ...task, type: z.literal('dashAcid'), shadow: z.literal(true).optional(), radius: time.positive(), durationMs: time.positive(), multiplier: time }),
   z.strictObject({ ...task, type: z.literal('dashFire'), radius: time.positive(), first: z.boolean(),
     fx: z.enum(['str_firehit1', 'str_firehit2', 'str_firehit3']),
     fireRadius: time.positive(), durationMs: time.positive(), multiplier: time }),

@@ -26,6 +26,7 @@ export interface BossAttackHost {
   readonly gcdMultiplier: number;
   readonly cadence: number;
   readonly bossPhaseRules?: 1;
+  readonly huntVersion?: 1 | 2;
   readonly allowSummons: boolean;
   readonly endless: boolean;
   readonly allowFieldOnlyAttacks?: boolean;

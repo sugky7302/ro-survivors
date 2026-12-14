@@ -473,7 +473,7 @@ export function rollMonsterDeathDrops(input: MonsterDropInput): MonsterDropResul
     throw new Error('掉落入口與狩獵快照不符。');
   }
   const pool = hunt && !suppressSpecialLoot
-    ? huntPool(hunt.selection.entryId, monster.defId, !!input.expandedContent) : undefined;
+    ? huntPool(hunt.selection.entryId, monster.defId, !!input.expandedContent, hunt.selection.version) : undefined;
   const cardId = pool ? pool.cardId :
     MONSTER_CARD_DROPS[monster.defId] ??
     (input.expandedContent ? getExpandedMonsterCardDrop(monster.defId) : undefined);

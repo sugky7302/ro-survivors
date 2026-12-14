@@ -258,7 +258,7 @@ export class StageSelectDialogComponent {
         ? entries.get(stage.story)?.status.canEnter === true
         : !!stage.storyOnly && unlock.canEnter;
       const isNew = unlock.unlocked && stage.id !== 'prontera' && !seen.has(stage.id);
-      return [{ index, stage, unlock, canStartStory, isNew }];
+      return [{ index, stage: target.entry.gate ?? stage, unlock, canStartStory, isNew }];
     });
   });
 
@@ -499,7 +499,9 @@ export class StageSelectDialogComponent {
     const definition = getMonster(encounter?.monsterAlias ?? id) ?? encounter?.monster;
     const stage = this.encounter();
     const stats = stage?.mvp?.id === id ? stage.mvp.stats : stage?.minis.find((mini) => mini.id === id)?.stats;
-    return definition && stats ? { ...definition, ...stats } : definition;
+    if (definition && stats) return { ...definition, ...stats };
+    const level = this.current().entry.gate?.huntEncounter?.mobLevels[id];
+    return definition && level ? { ...definition, level } : definition;
   }
 
   /** 將出現秒數轉成分鐘與兩位數秒數。 */

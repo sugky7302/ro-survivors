@@ -849,5 +849,61 @@
   "catalogText": {
     "tcf018dc8ec83": "All",
     "ta7f468919b08": "Headgear"
+  },
+  "4255": {
+    "name": "Orc Lady Card",
+    "effect": {
+      "1": "+30% damage to Orcs except Orc Hero and Orc Lord"
+    }
+  },
+  "4256": {
+    "name": "Orc Archer Card",
+    "effect": {
+      "1": "10% chance for an extra EXP gem from non-boss Demi-Humans"
+    }
+  },
+  "4322": {
+    "name": "High Orc Card",
+    "effect": {
+      "1": "+1 Armor",
+      "2": "Reflect 5% of melee damage"
+    }
+  },
+  "4224": {
+    "name": "Stem Worm Card",
+    "effect": {
+      "1": "10% chance for an extra EXP gem from non-boss monsters"
+    }
+  },
+  "4117": {
+    "name": "Sidewinder Card",
+    "effect": {
+      "1": "+3% double cast chance"
+    }
+  },
+  "4115": {
+    "name": "Hunter Fly Card",
+    "effect": {
+      "1": "2% chance on hit to heal 10% of damage dealt. Shares the life steal cap of 3% max HP per second"
+    }
+  },
+  "4079": {
+    "name": "Mantis Card",
+    "effect": {
+      "1": "STR +3"
+    }
+  },
+  "4301": {
+    "name": "Killer Mantis Card",
+    "effect": {
+      "1": "10% chance to inflict Bleed for 3s on attackers when taking physical damage"
+    }
+  },
+  "4129": {
+    "name": "Baphomet Jr. Card",
+    "effect": {
+      "1": "AGI +3",
+      "2": "+1% critical chance"
+    }
   }
 }

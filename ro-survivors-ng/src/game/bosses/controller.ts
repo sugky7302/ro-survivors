@@ -45,6 +45,11 @@ import { enqueueTreeZone, removeTreeZone } from './resolution/zones';
 import { startTimeline, validateContinuations } from './resolution/timeline';
 import { advanceBossTimeline } from './resolution/scheduler';
 
+/** 選招與施放共用狩獵版本，避免在舊版射程外空放衝鋒。 */
+function attackRange(attack: BossProgram, host: BossAttackHost): number {
+  return host.huntVersion === 2 && attack.huntCharge ? attack.huntCharge.length : attack.range;
+}
+
 /** 只提供畫面需要的首領狀態。 */
 type BossView = Pick<BattleMonsterState, 'bossTelegraphs' | 'bossZones' | 'bossBurrowed' | 'bossOpacity'
   | 'bossGuardMs' | 'bossGuardHitMs' | 'bossElevation' | 'bossAttackAnimMs' | 'moonBell'
@@ -493,7 +498,7 @@ export class BossAttackController {
     for (let slot = 0; slot < selector.order.length; slot++) {
       const { attack, index } = selector.order[slot]!;
       if ((attack.minPhase ?? 0) > phaseIndex) continue;
-      if ((index < slots || (slots > 0 && attack.tier3)) && now >= brain.readyAt[index]! && distance <= attack.range &&
+      if ((index < slots || (slots > 0 && attack.tier3)) && now >= brain.readyAt[index]! && distance <= attackRange(attack, host) &&
           (!attack.sharedCooldown || now >= (this.groupReadyAt.get(attack.sharedCooldown.id) ?? 0))) {
         this.readyTreeAttacks[count++] = slot;
       }
@@ -638,7 +643,7 @@ export class BossAttackController {
       const attack = brain.attacks[i];
       const slots = brain.throne ? goblinThroneView(brain.throne).skillSlots : brain.attacks.length;
       return current.canSelect && !!attack && (attack.minPhase ?? 0) <= current.phaseIndex
-        && (i < slots || (slots > 0 && attack.tier3 === true)) && host.nowMs >= brain.readyAt[i]! && distance <= attack.range
+        && (i < slots || (slots > 0 && attack.tier3 === true)) && host.nowMs >= brain.readyAt[i]! && distance <= attackRange(attack, host)
         && (!attack.sharedCooldown || host.nowMs >= (this.groupReadyAt.get(attack.sharedCooldown.id) ?? 0));
     }
     if (node.kind === 'Move') return !!target && !brain.motion;
@@ -799,8 +804,10 @@ export class BossAttackController {
       rememberRandom: () => tree.randomByHandle.set(handle, rng),
       enqueue: (task: BossAtomTask) => enqueueBossAtom(tree.queue, skillKey === undefined ? task : { ...task, skillKey }),
     };
-    if (program) startBossProgram(program.root, context);
-    else if (node?.kind === 'Atom') startBossProgram(node.atom, context);
+    if (program) {
+      const charge = host.huntVersion === 2 && 'huntCharge' in program && program.huntCharge;
+      startBossProgram(charge || program.root, context);
+    } else if (node?.kind === 'Atom') startBossProgram(node.atom, context);
     else if (node?.kind === 'Summon') context.summon();
     advanceBossTimeline(this.battle, monster, brain, host);
   }

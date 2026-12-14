@@ -64,8 +64,10 @@ export function enqueueChargeTrail(
       case 'gold':
         enqueueBossAtom(tree.queue, { ...step, type: 'dashColored', style: trail.material });
         break;
+      case 'shadow':
       case 'acid':
         enqueueBossAtom(tree.queue, { type: 'dashAcid', at: step.at, handle, skillKey,
+          ...(trail.material === 'shadow' && { shadow: true as const }),
           radius: area.width * 0.55, durationMs: trail.durationMs, multiplier: trail.multiplier });
         break;
       case 'fire':

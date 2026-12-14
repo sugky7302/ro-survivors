@@ -1802,6 +1802,19 @@
           "cooldownMs": 8000,
           "range": 560,
           "lockMs": 1480,
+          "huntCharge": {
+            "id": "charge.shadow",
+            "type": "GroundCharge",
+            "length": 700,
+            "width": 140,
+            "windupMs": 1000,
+            "multiplier": 2.6,
+            "trail": {
+              "material": "shadow",
+              "durationMs": 3500,
+              "multiplier": 0.35
+            }
+          },
           "root": {
             "id": "charge.effect",
             "type": "DustCharge",

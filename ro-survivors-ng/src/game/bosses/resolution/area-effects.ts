@@ -35,10 +35,10 @@ export const areaEffectHandlers = {
       if (task.first) emitBossImpact(host, point, task.radius, bossAtomImpact('darkSmoke'));
     }
   },
-  /** 依實際衝鋒位置鋪設酸液，使用毒區視覺及獨立的持續傷害。 */
+  /** 依實際衝鋒位置鋪設暗影或酸液。舊快照未指定材質時仍使用毒區。 */
   dashAcid(task, { monster, brain, tree, battle }) {
     enqueueTreeZone(battle, brain, tree, task, fieldCircle(monster, task.radius), task.durationMs,
-      { style: 'poison', damage: { intervalMs: 500, multiplier: task.multiplier, delayMs: 150 } });
+      { style: task.shadow ? 'ink' : 'poison', damage: { intervalMs: 500, multiplier: task.multiplier, delayMs: 150 } });
   },
   /** 沿衝鋒路徑產生火焰與延遲傷害區域。 */
   dashFire(task, { monster, brain, tree, host, battle }) {

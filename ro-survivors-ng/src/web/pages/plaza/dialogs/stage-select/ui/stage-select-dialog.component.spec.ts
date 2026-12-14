@@ -143,6 +143,8 @@ it('原生金字塔保留解鎖門檻，後續四關使用擴充標籤', async (
   expect(root.querySelector<HTMLImageElement>('.banner-box img')?.getAttribute('src')).toBe('assets/stages/labyrinth.jpg');
   expect(root.querySelector('.req-strip')?.textContent).toContain('俄塞里斯');
   expect(root.querySelector('.req-strip')?.textContent).not.toContain('Osiris');
+  expect(root.querySelector('.stg-mob[aria-label="灰森靈"]')).toBeTruthy();
+  expect(root.querySelector('.stg-bosses')?.textContent).toContain('幽靈波利');
   expect(root.querySelector('.stg-bosses')?.textContent).toContain('巴風特');
   expect(
     [...root.querySelectorAll<HTMLImageElement>('.stg-loots img')].map((img) => img.getAttribute('src')),
@@ -162,7 +164,10 @@ it('原生金字塔保留解鎖門檻，後續四關使用擴充標籤', async (
     [...root.querySelectorAll<HTMLImageElement>('.stg-loots img')].map((img) => img.getAttribute('src')),
   ).toContain('assets/cards/4143.png');
   expect(root.querySelector('.stg-loots')?.textContent).not.toContain('尚未發現');
-  expect(root.querySelectorAll('.stg-mob')).toHaveLength(6);
+  expect(root.querySelectorAll('.stg-mob')).toHaveLength(5);
+  expect(root.querySelector('.stg-mob[aria-label="獸人弓箭手"]')).toBeTruthy();
+  expect(root.querySelector('.stg-bosses')?.textContent).toContain('哥布靈首領');
+  expect(root.querySelector('.stg-loots img[src="assets/cards/4322.png"]')).toBeTruthy();
   expect(depart.disabled).toBe(true);
 
   const toyCard = root.querySelector('[data-stage="toy_factory"]')!;

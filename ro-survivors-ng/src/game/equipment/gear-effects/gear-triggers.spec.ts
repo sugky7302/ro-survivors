@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createMulberry32 } from '@engine';
 import { canCardFitGearSlot, getCardById, scoreCard } from '../../cards/card.rules';
+import { orcDamageFactor } from '../../cards/regional-effects';
 import { collectCardBonusTexts } from '../../cards/card-text';
 import { DEFAULT_CHARACTER_LOOK, createCharacter } from '../../characters/character.rules';
 import { initialStats } from '../../characters/character-growth.rules';
@@ -203,5 +204,65 @@ describe('黑暗之王卡片與共用裝備觸發', () => {
     const original = trace(sim);
     expect(original).toHaveLength(6);
     expect(trace(restored)).toEqual(original);
+  });
+});
+
+describe('獸人村與迷宮森林卡片', () => {
+  /** 由裝備欄套用卡片，避免測試繞過正式的屬性換算。 */
+  function equip(rng: () => number) {
+    const { config } = start();
+    const inventory = [
+      { ...shoes, uid: 'blade', itemId: 1104, cards: [4255, 4115] },
+      { ...shoes, uid: 'guard', itemId: 2104, cards: [4322] },
+      { ...shoes, uid: 'coat', itemId: 2301, cards: [4301] },
+    ];
+    return start({ character: { ...config.character, equipped: { weapon: 'blade', shield: 'guard', armor: 'coat' } },
+      stash: normalizeAccountStash({ inventory }), rng });
+  }
+
+  it('獸人女戰士卡依魔物識別碼增傷，排除英雄、酋長與其他人形魔物', () => {
+    const { sim } = equip(() => 0.5);
+    const bonus = sim.derived.ext['orcDamage'];
+    for (const id of ['orc_warrior', 'orc_lady', 'orc_archer', 'orc_baby', 'orc_skeleton', 'high_orc']) {
+      expect(orcDamageFactor(id, bonus)).toBe(1.3);
+    }
+    for (const id of ['orc_hero', 'orc_lord', 'goblin_leader']) expect(orcDamageFactor(id, bonus)).toBe(1);
+  });
+
+  it('獵蠅的吸血額度每秒更新，續玩時不重置', () => {
+    const { sim, config } = equip(() => 0);
+    expect(sim.derived.ext).toMatchObject({ orcDamage: 0.3, hunterFlyChance: 0.02 });
+    const target = sim.spawnTestMonster({ defId: 'orc_warrior', x: 1300, y: 1200, hp: 50000 })!;
+    const monster = sim.monstersById.get(target)!;
+    sim.hp = Math.floor(sim.stats.maxHp / 2);
+    const hp = sim.hp;
+    const hit = { monster, rawDamage: 3000, skillId: sim.skills[0]!.id,
+      isBasic: true, fromX: 1200, fromY: 1200, element: 'neutral' as const };
+    sim.damageMonsterWithPipeline(hit);
+    expect(sim.hp).toBeGreaterThan(hp);
+    expect(sim.hp - hp).toBeLessThanOrEqual(Math.ceil(sim.stats.maxHp * 0.03));
+    const saved = decodeRunSnapshot(encodeRunSnapshot(sim.toSnapshot(0)))!;
+    expect(saved.gearEffectState).toMatchObject({ cooldowns: { hunterFly: 1000 } });
+    const restored = new DefaultBattleSimulator();
+    restored.fromSnapshot(saved, config);
+    expect(restored.gearEffectState.cooldowns['hunterFly']).toBe(1000);
+    const healed = sim.hp;
+    sim.damageMonsterWithPipeline(hit);
+    expect(sim.hp).toBe(healed);
+    tickGearEffectState(sim.gearEffectState, 1000, 0);
+    sim.damageMonsterWithPipeline(hit);
+    expect(sim.hp).toBeGreaterThan(healed);
+  });
+
+  it('近戰反射與流血各自觸發，遠距攻擊只會觸發流血，真實傷害不觸發兩者', () => {
+    for (const [melee, trueDamage] of [[true, false], [false, false], [true, true]] as const) {
+      const { sim } = equip(() => 0.09);
+      const id = sim.spawnTestMonster({ defId: 'poring', x: 1202, y: 1200, hp: 10000 })!;
+      const monster = sim.monstersById.get(id)!;
+      const hp = monster.hp;
+      expect(sim.hurtPlayer(25, monster, trueDamage, undefined, { melee })).toBe(true);
+      expect(monster.hp < hp).toBe(melee && !trueDamage);
+      expect(monster.statuses.bleedMs).toBe(trueDamage ? 0 : 3000);
+    }
   });
 });

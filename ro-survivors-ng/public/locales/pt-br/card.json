@@ -849,5 +849,61 @@
   "catalogText": {
     "tcf018dc8ec83": "Tudo",
     "ta7f468919b08": "Elmo"
+  },
+  "4255": {
+    "name": "Carta Senhora Orc",
+    "effect": {
+      "1": "+30% de dano a orcs, exceto Herói Orc e Senhor dos Orcs"
+    }
+  },
+  "4256": {
+    "name": "Carta Arqueiro Orc",
+    "effect": {
+      "1": "10% de chance de gema de EXP extra ao derrotar humanoides que não sejam chefes"
+    }
+  },
+  "4322": {
+    "name": "Carta Grand Orc",
+    "effect": {
+      "1": "+1 de armadura",
+      "2": "Reflete 5% do dano corpo a corpo"
+    }
+  },
+  "4224": {
+    "name": "Carta Stem Worm",
+    "effect": {
+      "1": "10% de chance de gema de EXP extra ao derrotar monstros que não sejam chefes"
+    }
+  },
+  "4117": {
+    "name": "Carta Jibóia",
+    "effect": {
+      "1": "+3% de chance de conjuração dupla"
+    }
+  },
+  "4115": {
+    "name": "Carta Mosca Caçadora",
+    "effect": {
+      "1": "2% de chance de recuperar 10% do dano ao acertar. Limite conjunto com roubo de vida de 3% do HP máximo por segundo"
+    }
+  },
+  "4079": {
+    "name": "Carta Mantis",
+    "effect": {
+      "1": "STR +3"
+    }
+  },
+  "4301": {
+    "name": "Carta Louva-a-Deus Assassino",
+    "effect": {
+      "1": "Ao sofrer dano físico, 10% de chance de causar sangramento no atacante por 3 s"
+    }
+  },
+  "4129": {
+    "name": "Carta Bafomé Jr.",
+    "effect": {
+      "1": "AGI +3",
+      "2": "+1% de chance de crítico"
+    }
   }
 }

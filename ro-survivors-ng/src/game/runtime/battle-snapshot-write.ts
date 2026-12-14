@@ -21,7 +21,7 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattleSnapshotWrite = Pick<BattleSimulationContext,
-  | 'affixLoadout' | 'affixPoolRules' | 'affixTierRules' | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers' | 'aimX' | 'aimY' | 'autoSelectChests'
+  | 'affixLoadout' | 'affixPoolRules' | 'affixTierRules' | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers' | 'derived' | 'aimX' | 'aimY' | 'autoSelectChests'
   | 'autoSelectDeity' | 'autoSelectSkills' | 'banishedIds' | 'bankedChestCosts' | 'bastion' | 'bossAttacks' | 'bossKills'
   | 'bossLootRules' | 'buffs' | 'capturePyramidCombat'
   | 'capturePyramidModifiers' | 'captureSkillAtoms' | 'charBaseExpGained' | 'charJobExpGained'
@@ -131,7 +131,7 @@ export function toSnapshot(this: BattleSnapshotWrite, savedAt = Date.now()): Run
       ...(this.affixTierRules && { affixTierRules: 1 as const }),
       ...(this.gearEffectRules && { gearEffectRules: this.gearEffectRules }),
       ...(this.gearEffectIds.length > 0 && { gearEffectIds: this.gearEffectIds }),
-      ...((this.gearEffectIds.length > 0 || this.gearTriggers.length > 0) && { gearEffectState: cloneRunData(this.gearEffectState) }),
+      ...((this.gearEffectIds.length > 0 || this.gearTriggers.length > 0 || !!this.derived.ext['hunterFlyChance']) && { gearEffectState: cloneRunData(this.gearEffectState) }),
       ...(this.skillLevelAffixRules && { skillLevelAffixRules: 1 as const }),
       ...(this.zeroDamageSkillRules && { zeroDamageSkillRules: 1 as const }),
       ...(this.deadTargetMultiHitRules && { deadTargetMultiHitRules: 1 as const }),

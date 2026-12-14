@@ -92,8 +92,8 @@
     "source": "src/game/stages/data/expanded-stages.data.json",
     "field": "stages",
     "mode": "numbers",
-    "count": 177,
-    "sha256": "0c60f773d6525e800b38ee64d5fa3fe076b01a4829059809764473d653383b09"
+    "count": 274,
+    "sha256": "8c11bca878a8f88d50667dcca90bfa67203734d69dcf6a4358b4bd68373ad366"
   },
   {
     "id": "tower.catalog",
@@ -116,8 +116,8 @@
     "source": "src/game/cards/data/cards.data.json",
     "field": "catalog.CARD_CATALOG",
     "mode": "numbers",
-    "count": 413,
-    "sha256": "d50424e056285d5d6ceb0544833260d0eabd76bee224ea949b2078f97f98500b"
+    "count": 442,
+    "sha256": "37b18f71f3097e8d6d8a820d2d5b19fa0451ff2ce140e1f3d2aae152b78a3540"
   },
   {
     "id": "pet.catalog",
@@ -396,8 +396,8 @@
     "source": "src/game/cards/data/cards.data.json",
     "field": "catalog",
     "mode": "numbers",
-    "count": 422,
-    "sha256": "14d918c31e2ad818c300acba623b2e1dcd8c5651e5c9c840742693d857e3dba8"
+    "count": 451,
+    "sha256": "8ed0a8c4b962d4e0b7e57ca06a26c02d525f7b2014deb3c8d6832ad3912720d7"
   },
   {
     "id": "d6.expanded-cards",

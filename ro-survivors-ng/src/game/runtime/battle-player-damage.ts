@@ -208,6 +208,18 @@ export function hurtPlayer(
       skillId: attacker ? `mob_${attacker.defId}` : attackerDefIdOverride ? `mob_${attackerDefIdOverride}` : 'hazard',
     });
 
+    if (attacker && !attacker.dead && !trueDamage && this.hp > 0) {
+      const bleedChance = this.derived.ext['killerMantisChance'] ?? 0;
+      if (bleedChance > 0 && this.rng() < bleedChance) {
+        counterBleed(attacker, this.stats.maxHp * (1 + this.stats.dotDmg));
+      }
+      const reflect = this.derived.ext['meleeReflect'] ?? 0;
+      if (reflect > 0 && melee && Math.hypot(attacker.x - this.playerX, attacker.y - this.playerY) < attacker.def.radius + 16) {
+        // 反射只造成一次直接扣血，不能再次觸發技能或擊殺裝備。
+        this.applyRawDamageToMonster(attacker, Math.max(1, Math.round(lostHp * reflect)), false,
+          'high_orc', undefined, undefined, undefined, undefined, undefined, /* suppressProcs= */ true);
+      }
+    }
     const counter = attacker && this.skills.find((slot) => slot.id === 'counter_kick');
     if (attacker && counter) {
       counterPlayerHit(counter, this.toSkillTargetRef(attacker), this.buildSkillHost(buffs));
@@ -327,4 +339,14 @@ export function applyBleedHeal(this: BattlePlayerDamage, amount: number): void {
     this.bleedHealLeft -= grant;
     this.healPlayer(grant, false);
   }
+}
+
+/** 狂暴螳螂卡只反擊實體來源。較弱的流血不能延長既有強效流血。 */
+function counterBleed(attacker: RuntimeMonster, dps: number): void {
+  const status = attacker.statuses;
+  if (status.bleedMs > 0 && status.bleedDps > dps) return;
+  if (status.bleedMs <= 0) status.bleedTickMs = 0;
+  status.bleedDps = dps;
+  status.bleedMs = 3000;
+  status.bleedSrc = 'killer_mantis';
 }

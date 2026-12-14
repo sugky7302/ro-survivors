@@ -33,9 +33,9 @@ const PUBLIC_EXPANSION_CARD_FILES = [
 ] as const;
 
 describe('擴充內容 E2 卡片目錄與圖檔完整性', () => {
-  it('原作卡片目錄維持 120 張，且擴充卡片 ID 不與原作重複', () => {
-    expect(Object.keys(CARD_CATALOG)).toHaveLength(120);
-    expect(listCardsByFilter('all')).toHaveLength(120);
+  it('原作卡片目錄維持 129 張，且擴充卡片 ID 不與原作重複', () => {
+    expect(Object.keys(CARD_CATALOG)).toHaveLength(129);
+    expect(listCardsByFilter('all')).toHaveLength(129);
 
     for (const card of listExpandedCards()) {
       expect(CARD_CATALOG[card.id]).toBeUndefined();

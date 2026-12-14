@@ -32,6 +32,14 @@ const patternDamage = {
   style: z.enum(['pyramid', 'gold', 'quiet', 'waterRing', 'dust']),
 };
 
+const groundCharge = z.strictObject({ id, type: z.literal('GroundCharge'), length: positive, width: positive, windupMs: ms,
+  multiplier: amount, count: count.optional(), gapMs: ms.optional(),
+  trail: z.discriminatedUnion('material', [
+    z.strictObject({ material: z.enum(['water', 'gold', 'dark']) }),
+    z.strictObject({ material: z.enum(['fire', 'acid', 'shadow']), durationMs: ms.positive(), multiplier: amount }),
+  ]),
+});
+
 const atom = z.discriminatedUnion('type', [
   z.strictObject({ id, type: z.literal('Pose') }),
   z.strictObject({ id, type: z.literal('Cone'), radius: positive, halfAngle: positive, windupMs: ms, multiplier: amount,
@@ -79,13 +87,7 @@ const atom = z.discriminatedUnion('type', [
     style: z.enum(['holy', 'dust', 'darkSmoke', 'blaze', 'wood', 'water']), count: count.optional(), gapMs: ms.optional() }),
   z.strictObject({ id, type: z.literal('DustCharge'), length: positive, width: positive, windupMs: ms,
     multiplier: amount, count: count.optional(), gapMs: ms.optional(), streak: z.literal(true).optional() }),
-  z.strictObject({ id, type: z.literal('GroundCharge'), length: positive, width: positive, windupMs: ms,
-    multiplier: amount, count: count.optional(), gapMs: ms.optional(),
-    trail: z.discriminatedUnion('material', [
-      z.strictObject({ material: z.enum(['water', 'gold', 'dark']) }),
-      z.strictObject({ material: z.enum(['fire', 'acid']), durationMs: ms.positive(), multiplier: amount }),
-    ]),
-  }),
+  groundCharge,
   z.strictObject({ id, type: z.literal('RingWaves'), radii: z.array(positive).min(1).max(16),
     innerRadius: amount.optional(), inward: z.boolean().optional(), style: z.enum(['ringWave', 'roseFlood', 'frostNova', 'pyramidRings']).optional(),
     pose: z.boolean().optional(), onHit: hitStatusSchema.optional(), effect: pointEffectSchema.optional(),
@@ -204,7 +206,7 @@ const bossTimelineSchema = z.strictObject({
 });
 
 const program = z.strictObject({
-  id, nameKey: z.string().min(1), cooldownMs: ms, range: amount,
+  id, nameKey: z.string().min(1), cooldownMs: ms, range: amount, huntCharge: groundCharge.optional(),
   minPhase: z.number().int().positive().max(16).optional(),
   summon: z.boolean().optional(), fieldOnly: z.boolean().optional(), fieldStageId: id.optional(),
   tier3: z.boolean().optional(), throneBusyMs: ms.optional(),
@@ -431,6 +433,7 @@ const bossTreesSchema = z.strictObject({
       for (const attack of tree.attacks) {
         if ((attack.minPhase ?? 0) > (tree.phases?.length ?? 0)) throw new Error(invalidTreeMessage);
         if (attack.root.type !== 'Timeline') validateBossProgram(attack.root);
+        if (attack.huntCharge) validateBossProgram(attack.huntCharge);
       }
       for (const phases of [tree.phases ?? [], tree.towerPhases ?? []]) {
         for (const [slot, entry] of phases.entries()) {

@@ -9,7 +9,7 @@ import type { HuntDrop } from './monster-drops.schema';
 import type { HuntDropKind } from './hunt-drops.constants';
 
 const cards = new Set(rows.filter(item => item.kind === 'card').map(item => item.id));
-const gear = new Set(rows.filter(item => item.kind === 'gear').map(item => item.id));
+const gear = new Set(rows.filter(item => item.kind === 'gear' && item.rate === undefined).map(item => item.id));
 const genericCards = listExpandedGenericDropCards().filter(item => !cards.has(item.id)).sort((a, b) => a.id - b.id);
 
 /** 取得排除指定來源後的擴充隨機卡池。舊版單局仍使用原始卡池。 */
@@ -18,13 +18,16 @@ export function huntGenericCards(): readonly (typeof genericCards)[number][] {
 }
 
 /** 在抽取前排除其他入口的專屬品。以入口同時識別區域及樓層，保留原裝備表的擲骰順序。 */
-function buildHuntPool(entryId: string, monster: string, expanded: boolean) {
-  const local = rows.filter(row => row.monster === monster && row.entries.includes(entryId));
+function buildHuntPool(entryId: string, monster: string, expanded: boolean, version: 1 | 2) {
+  const local = rows.filter(row => (row.since ?? 1) <= version && row.monster === monster && row.entries.includes(entryId));
   const card = local.find(row => row.kind === 'card');
   const common = MONSTER_CARD_DROPS[monster] ?? (expanded ? getExpandedMonsterCardDrop(monster) : undefined);
   const cardId = card?.id ?? (common && !cards.has(common) ? common : undefined);
   const equipment = getMonsterGearDrops(monster, true, expanded).filter(item =>
     !gear.has(item.id) || local.some(row => row.kind === 'gear' && row.id === item.id));
+  for (const row of local) {
+    if (row.kind === 'gear' && row.rate !== undefined) equipment.push({ id: row.id, rate: row.rate });
+  }
   const jewels = local.filter(row => row.kind === 'jewel');
   return { card, cardId, equipment, jewels };
 }
@@ -32,11 +35,11 @@ function buildHuntPool(entryId: string, monster: string, expanded: boolean) {
 const cachedPools = new Map<string, ReturnType<typeof buildHuntPool>>();
 
 /** 同一資料版本、入口及魔物只篩選一次，預覽與高密度擊殺共用唯讀結果。 */
-export function huntPool(entryId: string, monster: string, expanded: boolean) {
-  const key = entryId + '/' + monster + '/' + Number(expanded);
+export function huntPool(entryId: string, monster: string, expanded: boolean, version: 1 | 2 = 2) {
+  const key = version + '/' + entryId + '/' + monster + '/' + Number(expanded);
   let result = cachedPools.get(key);
   if (!result) {
-    result = buildHuntPool(entryId, monster, expanded);
+    result = buildHuntPool(entryId, monster, expanded, version);
     cachedPools.set(key, result);
   }
   return result;
@@ -88,7 +91,7 @@ export function listHuntSources(expanded: boolean): HuntSource[] {
       const pool = huntPool(entryId, monster, expanded);
       if (pool.cardId) result.push({ ...base, kind: 'card', id: pool.cardId, regional: pool.card });
       for (const { id, rate } of pool.equipment) {
-        result.push({ ...base, kind: 'gear', id, gearRate: rate, regional: rows.find(row => row.kind === 'gear' && row.id === id) });
+        result.push({ ...base, kind: 'gear', id, gearRate: rate, regional: rows.find(row => row.kind === 'gear' && row.id === id && row.monster === monster && row.entries.includes(entryId)) });
       }
       for (const regional of pool.jewels) result.push({ ...base, kind: 'jewel', id: regional.id, regional });
       if (boss && gate.tier >= 3) result.push({ ...base, kind: 'jewel', id: 'g' });

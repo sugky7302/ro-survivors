@@ -1801,7 +1801,13 @@
           {
             "effects": [],
             "text": "card.4168.effect.1",
-            "trigger": { "event": "OnHurt", "chance": 0.1, "cooldownMs": 0, "skill": "meteor_storm", "level": 5 }
+            "trigger": {
+              "event": "OnHurt",
+              "chance": 0.1,
+              "cooldownMs": 0,
+              "skill": "meteor_storm",
+              "level": 5
+            }
           }
         ]
       },
@@ -2881,6 +2887,204 @@
               }
             ],
             "text": "card.300297.effect.1"
+          }
+        ]
+      },
+      "4255": {
+        "id": 4255,
+        "name": "card.4255.name",
+        "englishName": "card.4255.name",
+        "monster": "orc_lady",
+        "compound": "weapon",
+        "tier": 3,
+        "image": "cards/4255.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "orcDamage",
+                "value": 0.3
+              }
+            ],
+            "text": "card.4255.effect.1"
+          }
+        ]
+      },
+      "4256": {
+        "id": 4256,
+        "name": "card.4256.name",
+        "englishName": "card.4256.name",
+        "monster": "orc_archer",
+        "compound": "accessory",
+        "tier": 3,
+        "image": "cards/4256.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "orcArcherChance",
+                "value": 0.1
+              }
+            ],
+            "text": "card.4256.effect.1"
+          }
+        ]
+      },
+      "4322": {
+        "id": 4322,
+        "name": "card.4322.name",
+        "englishName": "card.4322.name",
+        "monster": "high_orc",
+        "compound": "shield",
+        "tier": 3,
+        "image": "cards/4322.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "armor",
+                "value": 1
+              }
+            ],
+            "text": "card.4322.effect.1"
+          },
+          {
+            "effects": [
+              {
+                "stat": "meleeReflect",
+                "value": 0.05
+              }
+            ],
+            "text": "card.4322.effect.2"
+          }
+        ]
+      },
+      "4224": {
+        "id": 4224,
+        "name": "card.4224.name",
+        "englishName": "card.4224.name",
+        "monster": "stem_worm",
+        "compound": "accessory",
+        "tier": 3,
+        "image": "cards/4224.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "extraGemChance",
+                "value": 0.1
+              }
+            ],
+            "text": "card.4224.effect.1"
+          }
+        ]
+      },
+      "4117": {
+        "id": 4117,
+        "name": "card.4117.name",
+        "englishName": "card.4117.name",
+        "monster": "side_winder",
+        "compound": "weapon",
+        "tier": 3,
+        "image": "cards/4117.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "doubleChance",
+                "value": 0.03
+              }
+            ],
+            "text": "card.4117.effect.1"
+          }
+        ]
+      },
+      "4115": {
+        "id": 4115,
+        "name": "card.4115.name",
+        "englishName": "card.4115.name",
+        "monster": "hunter_fly",
+        "compound": "weapon",
+        "tier": 3,
+        "image": "cards/4115.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "hunterFlyChance",
+                "value": 0.02
+              }
+            ],
+            "text": "card.4115.effect.1"
+          }
+        ]
+      },
+      "4079": {
+        "id": 4079,
+        "name": "card.4079.name",
+        "englishName": "card.4079.name",
+        "monster": "mantis",
+        "compound": "accessory",
+        "tier": 3,
+        "image": "cards/4079.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "str",
+                "value": 3
+              }
+            ],
+            "text": "card.4079.effect.1"
+          }
+        ]
+      },
+      "4301": {
+        "id": 4301,
+        "name": "card.4301.name",
+        "englishName": "card.4301.name",
+        "monster": "killer_mantis",
+        "compound": "armor",
+        "tier": 3,
+        "image": "cards/4301.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "killerMantisChance",
+                "value": 0.1
+              }
+            ],
+            "text": "card.4301.effect.1"
+          }
+        ]
+      },
+      "4129": {
+        "id": 4129,
+        "name": "card.4129.name",
+        "englishName": "card.4129.name",
+        "monster": "baphomet_jr",
+        "compound": "garment",
+        "tier": 3,
+        "image": "cards/4129.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "agi",
+                "value": 3
+              }
+            ],
+            "text": "card.4129.effect.1"
+          },
+          {
+            "effects": [
+              {
+                "stat": "critChance",
+                "value": 0.01
+              }
+            ],
+            "text": "card.4129.effect.2"
           }
         ]
       }

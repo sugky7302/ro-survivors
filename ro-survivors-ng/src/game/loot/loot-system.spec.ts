@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { prepareHunt } from '../modes/expedition/hunt';
 import { getWorldEntryForStage } from '../stages/world-map.catalog';
 import { applyHuntLevel, HuntLevel } from '../difficulty';
-import { huntChance, huntGenericCards, listHuntSources } from './hunt-drops';
+import { huntChance, huntGenericCards, huntPool, listHuntSources } from './hunt-drops';
 import schema from './monster-drops.schema';
 import drops from './data/monster-drops.data.json';
 import { DEFAULT_DIFFICULTY } from '../difficulty/difficulty.catalog';
@@ -415,6 +415,60 @@ describe('狩獵入口的指定掉落', () => {
     return rolls({ stageId, hunt, difficulty, stageTier: 3, standaloneBalanceRules: true, expandedContent: true,
       monster: monster(id, 'normal'), rng: () => 0, ...overrides }).pickups;
   }
+
+  // 依 T54 的上游來源逐一核對。裝備順序會影響同一種子擲骰的結果。
+  it.each([
+    ['orc_village', 'orc_warrior', 4066, [1304, 2299]],
+    ['orc_village', 'orc_lady', 4255, [2299, 2609]],
+    ['orc_village', 'orc_baby', 4375, [1355, 2316]],
+    ['orc_village', 'orc_archer', 4256, [1704, 2297, 2411, 2214]],
+    ['orc_village', 'orc_skeleton', 4085, [2609, 1216]],
+    ['orc_village', 'high_orc', 4322, [2299, 1304]],
+    ['orc_village', 'goblin_leader', 4155, [5090, 5113, 2617]],
+    ['orc_village', 'orc_hero', 4143, [2299, 1304, 2205, 1460]],
+    ['maze', 'stem_worm', 4224, [2329]],
+    ['maze', 'side_winder', 4117, [2505, 2605, 1711]],
+    ['maze', 'hunter_fly', 4115, [1351, 13151, 2107]],
+    ['maze', 'mantis', 4079, [28560, 2700, 1612]],
+    ['maze', 'killer_mantis', 4301, [2504, 2277]],
+    ['maze', 'baphomet_jr', 4129, [2255, 2609]],
+    ['maze', 'vagabond_wolf', 4183, [2248]],
+    ['maze', 'ghostring', 4047, [2274, 2336]],
+    ['maze', 'baphomet', 4147, [2256, 1466, 2255, 1460]],
+  ] as const)('%s 的 %s 保留原作卡片與裝備候選順序', (stage, monster, card, equipment) => {
+    const entry = getWorldEntryForStage(stage, true)!;
+    const pool = huntPool(entry.entryId, monster, true);
+    expect(pool.cardId).toBe(card);
+    expect(pool.equipment.map(item => item.id)).toEqual(equipment);
+  });
+
+  it('兩區九張卡片只能從指定入口的對應魔物取得，舊版與劇情不新增來源', () => {
+    const sources = listHuntSources(true).filter(row => row.kind === 'card' && row.regional?.since === 2);
+    expect(sources.map(row => row.id).sort()).toEqual([4079, 4115, 4117, 4129, 4224, 4255, 4256, 4301, 4322]);
+    for (const { monster, stageId, id } of sources) {
+      const other = stageId === 'maze' ? 'orc_village' : 'maze';
+      const current = prepareHunt(getWorldEntryForStage(stageId, true)!, difficulty)!;
+      const legacy = { ...current, selection: { ...current.selection, version: 1 as const } };
+      expect(defeat(stageId, monster).map(p => p.itemId), monster).toContain(id);
+      expect(defeat(other, monster).map(p => p.itemId)).not.toContain(id);
+      expect(defeat(stageId, monster, { hunt: legacy }).map(p => p.itemId)).not.toContain(id);
+      expect(defeat(stageId, monster, { isStory: true }).map(p => p.itemId)).not.toContain(id);
+    }
+  });
+
+  it('獸人裝備按魔物加入專用權重，其他地區及舊局維持既有來源', () => {
+    for (const [id, rates] of [
+      ['orc_warrior', [[1304, 4], [2299, 4]]],
+      ['orc_lady', [[2299, 4], [2609, 20]]],
+      ['high_orc', [[2299, 150], [1304, 100]]],
+    ] as const) {
+      const old = huntPool('hunt_orc_village', id, true, 1).equipment;
+      expect(huntPool('hunt_maze', id, true).equipment).toEqual(old);
+      expect(huntPool('hunt_orc_village', id, true).equipment).toEqual([
+        ...old, ...rates.map(([id, rate]) => ({ id, rate })),
+      ]);
+    }
+  });
 
   it('同種魔物只抽本區專屬及共享裝備，綠寶石以外的種類不跨區', () => {
     const field = defeat('geffen', 'coco');

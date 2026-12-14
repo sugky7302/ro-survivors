@@ -1,5 +1,5 @@
 import source from './data/world-map.data.json';
-import { EXPANDED_STAGES, SPECIAL_STAGES, STAGES } from './stages.catalog';
+import { currentHuntStage, EXPANDED_STAGES, SPECIAL_STAGES, STAGES } from './stages.catalog';
 import type { StageDefinition } from './stages.schema';
 import type { WorldEntryDefinition, WorldLocation } from './world-map.schema';
 
@@ -11,7 +11,7 @@ export interface WorldEntry extends WorldEntryDefinition, Omit<WorldLocation, 'e
 }
 
 const locations = source.locations as unknown as readonly WorldLocation[];
-const stages = [...STAGES, ...EXPANDED_STAGES];
+const stages = [...STAGES, ...EXPANDED_STAGES].map(currentHuntStage);
 const byStage = new Map(stages.map(stage => [stage.id, stage]));
 const parents = new Map(stages.filter(stage => stage.story).map(stage => [stage.story, stage]));
 const entries: readonly WorldEntry[] = locations.flatMap(({ entries, ...place }) =>

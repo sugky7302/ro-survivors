@@ -253,6 +253,7 @@ export function step(this: BattleStep, dtMs: number, input: BattleInput): Battle
       bounds: this.mapBounds,
       gcdMultiplier: this.endless && monster.tier === MonsterTier.Mvp ? 0.7 : 1,
       bossPhaseRules: this.config.bossPhaseRules,
+      huntVersion: this.config.hunt?.selection.version,
       cadence: (monster.tierFury ? BOSS_FURY_MULTIPLIER : 1) *
         (!this.endless && this.waveState.script.stageTier >= 3 && this.difficulty.bossUp === 1 ? T3_BOSS_UP.cadence : 1),
       allowSummons: !this.endless || monster.tier !== MonsterTier.Mvp,

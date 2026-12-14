@@ -1,3 +1,4 @@
+import { getMonsterAttributes, MonsterRace } from '../monsters';
 import { TriggerEvent } from '../equipment/gear-effects/trigger-event';
 import { triggerAt } from './battle-gear-triggers';
 import { grantExperience, jobExperienceToNext } from '../characters/character-growth.rules';
@@ -25,7 +26,7 @@ type BattleMonsterDeath = Pick<BattleSimulationContext,
   | 'advanceCharacterJob' | 'bossAttacks' | 'bossKills' | 'bossLootRules'
   | 'buildTalentHookHost' | 'charBaseExpGained' | 'charJobExpGained' | 'charJobLimit' | 'charJobProgress'
   | 'charJobStageCap' | 'charTrackBaseLevel' | 'cheat' | 'combo' | 'config' | 'dead' | 'deityRankFor'
-  | 'difficulty' | 'elapsedMs' | 'emitPetSpeech' | 'endless' | 'events' | 'expandedContent' | 'getBuffSnapshot'
+  | 'derived' | 'difficulty' | 'elapsedMs' | 'emitPetSpeech' | 'endless' | 'events' | 'expandedContent' | 'getBuffSnapshot'
   | 'healPlayer' | 'hp' | 'killMonster' | 'kills' | 'killsByMonster' | 'lastMeatAtSec' | 'lootBalls'
   | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers' | 'buildSkillHost' | 'skillAtomsRules' | 'frostCoffinBursts' | 'damageMonsterWithPipeline'
   | 'mapBounds' | 'monsters' | 'mvpsDefeated' | 'nextEntityId' | 'noEgg' | 'petRng' | 'petSpeech'
@@ -203,7 +204,7 @@ export function killMonster(this: BattleMonsterDeath, monster: RuntimeMonster, s
     const baseGain =
       mobExp *
       script.charExpMult * (this.config.hunt?.rewards.exp ?? 1) *
-      levelDiffExpPenalty(this.charTrackBaseLevel, monster.def.level);
+      levelDiffExpPenalty(this.charTrackBaseLevel, script.mobLevels?.[monster.defId] ?? monster.def.level);
     this.charBaseExpGained += baseGain;
 
     const overCap = this.charJobProgress.level - this.charJobStageCap;
@@ -216,7 +217,7 @@ export function killMonster(this: BattleMonsterDeath, monster: RuntimeMonster, s
       this.events.push({
         type: 'char_exp',
         defId: monster.defId,
-        mobLevel: monster.def.level,
+        mobLevel: script.mobLevels?.[monster.defId] ?? monster.def.level,
         charLevel: this.charTrackBaseLevel,
         baseGain,
         jobGain,
@@ -255,7 +256,9 @@ export function killMonster(this: BattleMonsterDeath, monster: RuntimeMonster, s
     playerHp: this.hp,
     playerMaxHp: this.stats.maxHp,
     discovery: this.stats.discovery,
-    extraGemChance: this.stats.extraGemChance,
+    // 兩張卡共用一次擲骰。首領分支不抽取額外經驗寶石。
+    extraGemChance: this.stats.extraGemChance + (this.derived.ext['orcArcherChance'] &&
+      getMonsterAttributes(monster.defId)?.race === MonsterRace.Demihuman ? this.derived.ext['orcArcherChance'] : 0),
     potionDropMult: this.stats.potionDropMult,
     zenyMult: this.stats.zenyMult,
     expandedContent: this.expandedContent,

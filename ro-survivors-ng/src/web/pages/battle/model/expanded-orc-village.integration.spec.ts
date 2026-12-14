@@ -22,8 +22,8 @@ import { describe, expect, it } from 'vitest';
 
 /** 新局 mixPool 下可能出現的怪物聯集；沒有 mixPool 時退回所有波次池。 */
 function scriptMixPool(stageId: string): ReadonlySet<string> {
-  // 新局預設啟用 1.4 原作遭遇。
-  const script = resolveStageScript(stageId, true, true, true, true, false, true);
+  // 以第 2 版狩獵的原生波次核對實際生成。
+  const script = resolveStageScript(stageId, true, true, true, true, false, true, 2);
   return new Set(script.mixPool ?? script.waves.flatMap((wave) => wave.pool));
 }
 
@@ -155,7 +155,7 @@ describe('E6-3 獸人村與獸人英雄遠征', () => {
       mapBounds: { width: 12800, height: 12800, spawnX: 6416, spawnY: 6928 },
     } satisfies BattleInitConfig;
     const sim = createBattleSimulator();
-    expect(sim.init(config).wave).toMatchObject({ stageId, mapId: 'gef_fild10', runLengthMs: 600_000 });
+    expect(sim.init(config).wave).toMatchObject({ stageId, mapId: 'gef_fild10', runLengthMs: 720_000 });
     const start = { ...sim.toSnapshot(0), expNext: 1e12 };
 
     // 第一波怪物與精英生成
@@ -183,19 +183,24 @@ describe('E6-3 獸人村與獸人英雄遠征', () => {
     }
     expect(firedArrow).toBe(true);
 
-    // 5:00 獸人戰士長 Mini、10:00 獸人英雄 MVP
-    sim.fromSnapshot({ ...start, time: 299.95 }, config);
+    // 第 3、6、9 分鐘依序生成獸人戰士長、哥布靈首領與獸人英雄。
+    sim.fromSnapshot({ ...start, time: 179.95 }, config);
     expect(advance(sim, 50)).toContainEqual(expect.objectContaining({
       type: 'boss_announce', defId: 'high_orc', tier: 'mini',
     }));
     const highOrc = sim.getState().monsters.find(({ defId }) => defId === 'high_orc')!;
     expect(highOrc.maxHp).toBe(684_000);
 
-    sim.fromSnapshot({ ...start, time: 599.95, nextBoss: 1 }, config);
+    sim.fromSnapshot({ ...start, time: 359.95, nextBoss: 1 }, config);
+    expect(advance(sim, 50)).toContainEqual(expect.objectContaining({
+      type: 'boss_announce', defId: 'goblin_leader', tier: 'mini',
+    }));
+
+    sim.fromSnapshot({ ...start, time: 539.95, nextBoss: 2 }, config);
     expect(advance(sim, 50)).toContainEqual(expect.objectContaining({
       type: 'boss_announce', defId: 'orc_hero', tier: 'mvp',
     }));
-    expect(sim.getState().wave.mvpEnrageAtMs).toBe(720_000);
+    expect(sim.getState().wave.mvpEnrageAtMs).toBe(660_000);
 
     // 驗證獸人英雄 HP（4,750,000 × 0.95 = 4,512,500）與沿用既有原作四招（main @396186）
     const boss = sim.getState().monsters.find(({ defId }) => defId === 'orc_hero')!;

@@ -127,3 +127,16 @@ it('T56 完整備份保留狩獵快照，相容匯出移除單機欄位且不修
   expect(legacy.data[key]).not.toHaveProperty('hunt');
   expect(decodeRunSnapshot(entries.get(key)!)?.hunt).toEqual(snap.hunt);
 });
+
+it.each(['maze', 'orc_village'])('%s 的新舊狩獵局編碼後仍沿用原版本與掉落亂數', stageId => {
+  const hunt = prepareHunt(getWorldEntryForStage(stageId, true)!, DEFAULT_DIFFICULTY)!;
+  const init = { ...config, stageId, expandedContent: true, hunt };
+  for (const version of [1, 2] as const) {
+    const original = startExpedition({ ...init, hunt: { ...hunt, selection: { ...hunt.selection, version } } }, options);
+    const snap = original.simulator.toSnapshot(100);
+    const decoded = decodeRunSnapshot(encodeRunSnapshot(snap))!;
+    expect(decoded.hunt?.selection.version).toBe(version);
+    const restored = startExpedition({ ...init, hunt: undefined }, options, decoded);
+    expect(restored.simulator.toSnapshot(101).hunt).toEqual(snap.hunt);
+  }
+});

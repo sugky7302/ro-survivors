@@ -31,7 +31,7 @@ import {
   JEWEL_EASY_MODE_DROP_CHANCE, JEWEL_TWO_HANDED_MULTIPLIER, type JewelColor,
 } from '@game/items';
 import { getMonster } from '@game/monsters';
-import { getStageById, listStages, stageJobRank, type StageDefinition } from '@game/stages';
+import { getStageById, getWorldEntryForStage, listStages, stageJobRank, type StageDefinition } from '@game/stages';
 import { stageTranslationKey } from '@web/ui/stage';
 import { TALENT_POINTS_PER_ROW } from '@game/skills';
 import { ExpandedContentSetting } from '@web/adapters/settings';
@@ -691,7 +691,11 @@ export class WikiDialogComponent {
       count + 1 + this.data.secondJobsOf(job.id).reduce((sum, promotion) => sum + (promotion.femaleNameKey ? 2 : 1), 0), 0),
   };
   private readonly expandedContent = inject(ExpandedContentSetting);
-  protected readonly wikiStages = computed(() => listStages(this.expandedContent.enabled()).filter(({ season }) => !season));
+  protected readonly wikiStages = computed(() => {
+    const expanded = this.expandedContent.enabled();
+    return listStages(expanded).filter(({ season }) => !season)
+      .map(stage => getWorldEntryForStage(stage.id, expanded)?.gate ?? stage);
+  });
 
   /** 依關卡指定的前置 ID 顯示解鎖條件，與圖鑑排列無關。 */
   protected previousWikiStage(stage: StageDefinition): StageDefinition | undefined {

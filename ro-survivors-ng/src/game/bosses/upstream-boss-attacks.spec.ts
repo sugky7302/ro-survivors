@@ -38,7 +38,7 @@ function armOnly(controller: BossAttackController, boss: RuntimeMonster, slot: n
 }
 
 /** 以指定時間及目標推進控制器，便於觀察一次招式的完整工作。 */
-function arena(id: BossId, options: { tier3?: boolean; allowSummons?: boolean } = {}) {
+function arena(id: BossId, options: { huntVersion?: 1 | 2; tier3?: boolean; allowSummons?: boolean } = {}) {
   const boss = createRuntimeMonster({ defId: id, id: 1, x: 1600, y: 1600, elapsedSec: 0,
     difficulty: DEFAULT_DIFFICULTY, stageTier: 3, gemExpMult: 1, elite: false })!;
   const controller = new BossAttackController();
@@ -49,7 +49,7 @@ function arena(id: BossId, options: { tier3?: boolean; allowSummons?: boolean } 
   let player = aim;
   let now = 0;
   const host = {
-    bounds, get nowMs() { return now; },
+    bounds, huntVersion: options.huntVersion, get nowMs() { return now; },
     gcdMultiplier: 1, cadence: options.tier3 ? 1.2 : 1, allowSummons: options.allowSummons ?? true, endless: false,
     geffen: { tier3: options.tier3 ?? false, maxPlayerHp: 10_000, enemies: [boss], spawnMinion: () => undefined,
       despawnMinion: () => undefined, forcePlayer: () => undefined, slowPlayer: () => undefined },
@@ -231,4 +231,25 @@ it('巴風特在淡出與落點顯示前可正式續玩，後續命中與原局�
   expect(sim.bossAttacks.captureTree(boss)?.queue.some(({ type }) => type === 'blinkLand')).toBe(true);
   const loaded = validateRoundTrip(sim, config, 70);
   expect(loaded.bossAttacks.captureTree(loaded.monstersById.get(boss.id)!)?.queue).toEqual([]);
+});
+
+it('巴風特只在新版狩獵發動長距離衝鋒，預警存檔後沿路留下暗影', () => {
+  const current = arena('baphomet', { huntVersion: 2 });
+  const legacy = arena('baphomet', { huntVersion: 1 });
+  const target = { x: 2200, y: 1600 };
+  for (const trial of [current, legacy]) armOnly(trial.controller, trial.boss, 2, 0);
+  expect(legacy.step(3000, target)?.bossTelegraphs).toEqual([]);
+  expect(legacy.step(3100)?.bossTelegraphs?.[0]).toMatchObject({ kind: 'line', radius: 560, width: 110 });
+  expect(current.step(3000, target)?.bossTelegraphs?.[0]).toMatchObject({
+    kind: 'line', radius: 700, width: 140, remainingMs: 1000,
+  });
+  const { controller, boss } = current;
+  const saved = bossTreeSnapshotSchema.parse(JSON.parse(JSON.stringify(controller.captureTree(boss))));
+  controller.restoreTree(boss, saved, 3000);
+  for (let time = 4000; time <= 4300; time += 10) current.step(time, target);
+  const zones = bossTreeSnapshotSchema.parse(controller.captureTree(boss)).zones!;
+  expect(zones).toHaveLength(3);
+  expect(zones.every(zone => zone.style === 'ink' && zone.totalMs === 3500)).toBe(true);
+  expect(zones[0]!.x).toBeLessThan(zones[2]!.x);
+  expect(current.hits.length).toBeGreaterThan(0);
 });

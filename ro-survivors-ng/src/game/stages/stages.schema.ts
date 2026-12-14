@@ -93,6 +93,13 @@ export const stageDefinitionSchema = common.extend({
   waves: z.array(wave).readonly().optional(),
   /** 1.4 原作遭遇（獸人村、迷宮）；只有新局以 `nativeEncounterRules` 啟用。 */
   nativeWaves: z.array(wave).readonly().optional(),
+  /** 新版自由狩獵的區域遭遇。共用魔物的經驗等級只在此入口生效。 */
+  huntEncounter: z.strictObject({
+    levels: z.string().min(1), mobLevels: z.record(z.string(), z.number().int().positive()).readonly(),
+    runLength: z.number().positive(), charExp: z.number().positive(),
+    jobExp: z.number().positive(), jobCap: z.number().int().positive(),
+    minis: z.array(boss).readonly(), mvp: boss, waves: z.array(wave).min(1).readonly(),
+  }).readonly().optional(),
 }).readonly();
 const specialStage = common.extend({
   tier: stageTier.optional(),

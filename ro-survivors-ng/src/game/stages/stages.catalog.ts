@@ -41,3 +41,11 @@ export const EXPANSION_GEAR_DROPS: Readonly<Partial<Record<string, readonly { re
 export const EXPANSION_GEAR_SOURCES: Readonly<Partial<Record<string, string>>> = expandedEncounters.gearSources;
 
 export const FESTIVAL_FRAGMENT_RECIPES = nativeEncounters.festivalRecipes;
+
+/** 從新版波次推導魔物清單，預覽與實戰共用同一組來源。既有單局保留原始關卡。 */
+export function currentHuntStage(stage: StageDefinition): StageDefinition {
+  const encounter = stage.huntEncounter;
+  if (!encounter) return stage;
+  const monsters = [...new Set(encounter.waves.flatMap(wave => wave.pool))];
+  return { ...stage, ...encounter, monsters, nativeWaves: encounter.waves };
+}

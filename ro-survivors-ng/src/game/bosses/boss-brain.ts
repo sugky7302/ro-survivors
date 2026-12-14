@@ -78,7 +78,7 @@ function createTreeBinding(
       const attack = attacks[index];
       if (!attack) continue;
       order.push({ program: registered.programs.get(node.attack)!, index, attack });
-      maxRange = Math.max(maxRange, attack.range);
+      maxRange = Math.max(maxRange, attack.range, attack.huntCharge?.length ?? 0);
     }
     compiled = { order, maxRange, script: registered.selector.script };
   }

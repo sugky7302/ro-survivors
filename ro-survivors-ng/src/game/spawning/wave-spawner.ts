@@ -14,7 +14,7 @@ import { ELITE_MULTIPLIERS, getMonster } from '../monsters/monsters.rules';
 import { BOSS_FURY_MULTIPLIER, MonsterTier } from '../monsters/monster.constants';
 import type { MonsterDef } from '../monsters/monsters.schema';
 import { getSpecialStageById, getStageById, listSpecialStageBosses } from '../stages/stage.rules';
-import { STAGES } from '../stages/stages.catalog';
+import { currentHuntStage, STAGES } from '../stages/stages.catalog';
 import type {
   StageBossSpawn, StageDefinition, StageRamp, StageTier, StageWaveDefinition,
 } from '../stages/stages.schema';
@@ -47,6 +47,8 @@ export interface ResolvedStageScript {
   readonly runLengthSec: number;
   readonly mvpTimeSec: number;
   readonly mobLevel?: number;
+  /** 擊殺結算時覆寫此區的魔物等級，不改變共用魔物戰鬥數值。 */
+  readonly mobLevels?: Readonly<Record<string, number>>;
   readonly jobCap?: number;
   readonly jobExpMult?: number;
   readonly charExpMult: number;
@@ -210,9 +212,10 @@ export interface WaveSpawnerState {
  */
 export function resolveStageScript(
   stageId: string, expandedContent = false, mixPoolRules = true, monsterScalingRules = true,
-  stageRampRules = false, arenaChallengeRules = false, nativeEncounterRules = false,
+  stageRampRules = false, arenaChallengeRules = false, nativeEncounterRules = false, huntVersion?: 1 | 2,
 ): ResolvedStageScript {
-  const stage = getStageById(stageId, expandedContent);
+  const original = getStageById(stageId, expandedContent);
+  const stage = original && huntVersion === 2 ? currentHuntStage(original) : original;
   const special = stage ? undefined : getSpecialStageById(stageId);
   const definition = stage ?? special;
   const scaling = stage ?? (stageRampRules ? special : undefined);
@@ -285,6 +288,7 @@ export function resolveStageScript(
     stageTier,
     runLengthSec,
     mvpTimeSec: stage?.mvpTime ?? MVP_TIMED_WINDOW_SEC,
+    ...(huntVersion === 2 && stage?.huntEncounter && { mobLevels: stage.huntEncounter.mobLevels }),
     ...(stage?.mobLevel !== undefined ? { mobLevel: stage.mobLevel } : {}),
     ...(jobCap !== undefined && { jobCap }),
     ...(definition?.jobExp !== undefined && { jobExpMult: definition.jobExp }),

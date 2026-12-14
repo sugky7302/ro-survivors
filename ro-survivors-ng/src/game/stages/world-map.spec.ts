@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '../characters';
 import { DEFAULT_DIFFICULTY } from '../difficulty/difficulty.catalog';
 import { normalizeAccountStash } from '../inventory/account-stash';
+import { huntPool } from '../loot/hunt-drops';
+import { restoreHunt } from '../modes/expedition/hunt';
+import { resolveStageScript } from '../spawning/wave-spawner';
 import { prepareExpedition } from '../modes/expedition/entry';
 import { resolveStageStory } from './registry';
 import { evaluateStageUnlockById } from './stage.rules';
@@ -136,4 +139,32 @@ describe('地圖、選關與正式入場', () => {
       expect(evaluateEntryRequirements(ready, entry, [JobMilestone.Fourth]).canEnter).toBe(true);
     }
   });
+});
+
+it('兩區依識別碼入場，交換選單次序不影響魔物、首領、掉落或舊局還原', () => {
+  const character = { ...hero, job: 'knight' as const, jobLevel: 50, level: 99,
+    mvpsDefeated: allStages.map(stage => stage.mvp.id) };
+  const entries = listWorldEntries(true).filter(entry => entry.gate?.huntEncounter);
+  expect(entries).toHaveLength(2);
+  const results = entries.map(({ stageId, entryId, gate }) => {
+    const hunt = prepareExpedition({ ...start, stageId, character, gearScore: 999 })!.hunt!;
+    expect(hunt.selection).toMatchObject({ stageId, entryId, version: 2 });
+    const script = resolveStageScript(stageId, true, true, true, true, true, true, hunt.selection.version);
+    expect(script.runLengthSec).toBe(720);
+    expect(script.waves).toHaveLength(6);
+    expect(script.mixPool?.slice().sort()).toEqual([...gate!.monsters].sort());
+    expect(script.bosses.map(b => b.t)).toEqual([180, 360, 540]);
+    expect(script.bosses.map(b => b.id)).toEqual(stageId === 'maze'
+      ? ['vagabond_wolf', 'ghostring', 'baphomet'] : ['high_orc', 'goblin_leader', 'orc_hero']);
+    const saved = { selection: { ...hunt.selection, version: 1 }, seed: 1, rng: { mode: 'lcg', state: 2 } };
+    const old = restoreHunt(saved, stageId, true, DEFAULT_DIFFICULTY)!;
+    expect(old.selection.version).toBe(1);
+    expect(resolveStageScript(stageId, true, true, true, true, true, true, old.selection.version).runLengthSec).toBe(600);
+    return { stageId, hunt, pools: gate!.monsters.map(id => huntPool(entryId, id, true)) };
+  });
+  for (const { stageId, entryId, gate } of entries.reverse()) {
+    const hunt = prepareExpedition({ ...start, stageId, character, gearScore: 999 })!.hunt!;
+    expect({ stageId, hunt, pools: gate!.monsters.map(id => huntPool(entryId, id, true)) })
+      .toEqual(results.find(result => result.stageId === stageId));
+  }
 });

@@ -22,8 +22,8 @@ import { describe, expect, it } from 'vitest';
 
 /** 新局 mixPool 下可能出現的怪物聯集；沒有 mixPool 時退回所有波次池。 */
 function scriptMixPool(stageId: string): ReadonlySet<string> {
-  // 新局預設啟用 1.4 原作遭遇。
-  const script = resolveStageScript(stageId, true, true, true, true, false, true);
+  // 以第 2 版狩獵的原生波次核對實際生成。
+  const script = resolveStageScript(stageId, true, true, true, true, false, true, 2);
   return new Set(script.mixPool ?? script.waves.flatMap((wave) => wave.pool));
 }
 
@@ -151,7 +151,7 @@ describe('E6-2 普隆德拉迷宮與巴風特遠征', () => {
       mapBounds: { width: 6400, height: 6400, spawnX: 2736, spawnY: 4080 },
     } satisfies BattleInitConfig;
     const sim = createBattleSimulator();
-    expect(sim.init(config).wave).toMatchObject({ stageId, mapId: 'prt_maze02', runLengthMs: 600_000 });
+    expect(sim.init(config).wave).toMatchObject({ stageId, mapId: 'prt_maze02', runLengthMs: 720_000 });
     const start = { ...sim.toSnapshot(0), expNext: 1e12 };
 
     // 第一波怪物與精英生成
@@ -164,26 +164,26 @@ describe('E6-2 普隆德拉迷宮與巴風特遠征', () => {
     expect(early.every(({ defId }) => mazePool.has(defId))).toBe(true);
     expect(early.some(({ elite }) => elite)).toBe(true);
 
-    // 4:00 流浪之狼 Mini、7:00 龍蠅 Mini、10:00 巴風特 MVP
-    sim.fromSnapshot({ ...start, time: 239.95 }, config);
+    // 第 3、6、9 分鐘依序生成流浪之狼、幽靈波利與巴風特。
+    sim.fromSnapshot({ ...start, time: 179.95 }, config);
     expect(advance(sim, 50)).toContainEqual(expect.objectContaining({
       type: 'boss_announce', defId: 'vagabond_wolf', tier: 'mini',
     }));
     const wolf = sim.getState().monsters.find(({ defId }) => defId === 'vagabond_wolf')!;
     expect(wolf.maxHp).toBe(513_000);
 
-    sim.fromSnapshot({ ...start, time: 419.95, nextBoss: 1 }, config);
+    sim.fromSnapshot({ ...start, time: 359.95, nextBoss: 1 }, config);
     expect(advance(sim, 50)).toContainEqual(expect.objectContaining({
-      type: 'boss_announce', defId: 'dragon_fly', tier: 'mini',
+      type: 'boss_announce', defId: 'ghostring', tier: 'mini',
     }));
-    const dragonfly = sim.getState().monsters.find(({ defId }) => defId === 'dragon_fly')!;
-    expect(dragonfly.maxHp).toBe(589_000);
+    const ghostring = sim.getState().monsters.find(({ defId }) => defId === 'ghostring')!;
+    expect(ghostring.maxHp).toBe(589_000);
 
-    sim.fromSnapshot({ ...start, time: 599.95, nextBoss: 2 }, config);
+    sim.fromSnapshot({ ...start, time: 539.95, nextBoss: 2 }, config);
     expect(advance(sim, 50)).toContainEqual(expect.objectContaining({
       type: 'boss_announce', defId: 'baphomet', tier: 'mvp',
     }));
-    expect(sim.getState().wave.mvpEnrageAtMs).toBe(720_000);
+    expect(sim.getState().wave.mvpEnrageAtMs).toBe(660_000);
 
     // 驗證巴風特 HP（3,850,000 × 0.95 = 3,657,500）與原作四招施法（main @396550）
     const boss = sim.getState().monsters.find(({ defId }) => defId === 'baphomet')!;

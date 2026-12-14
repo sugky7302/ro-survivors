@@ -416,3 +416,21 @@ it('各部位卡片章依擴充內容開關顯示或隱藏擴充卡片與立繪�
   expect(wiki.page.querySelector('.wk-card[data-card-id="4071"]')).toBeNull();
   expect(wiki.page.querySelector('.wk-exp')).toBeNull();
 });
+
+it('狩獵卡片依魔物列出來源，關閉擴充後隱藏兩區限定來源', async () => {
+  const wiki = await openWikiSection('cards');
+  TestBed.inject(ExpandedContentSetting).setEnabled(true);
+  wiki.click('[data-card-slot="weapon"]');
+  const orc = wiki.page.querySelector('[data-card-id="4255"]')!;
+  expect(orc.textContent).toContain('獸人女戰士卡片');
+  expect(orc.textContent).toContain('30%');
+  expect(orc.textContent).toContain('獸人村');
+  const fly = wiki.page.querySelector('[data-card-id="4115"]')!;
+  expect(fly.textContent).toContain('獵蠅卡片');
+  expect(fly.textContent).toContain('迷宮');
+  expect(fly.textContent).not.toContain('wiki.card.');
+  TestBed.inject(ExpandedContentSetting).setEnabled(false);
+  wiki.click('[data-card-slot="weapon"]');
+  expect(wiki.page.querySelector('[data-card-id="4255"]')).toBeNull();
+  expect(wiki.page.querySelector('[data-card-id="4115"]')).toBeNull();
+});

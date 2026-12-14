@@ -7,7 +7,7 @@ import { buildKeyedGearAffixLines, formatGearAffixLine, equipmentGroupId } from 
 import { formatItemDisplayName, COLLECTION_EQUIPMENT_IDS, EQUIPMENT_CATALOG, isRelicItem } from '@game/equipment';
 import { getFirstJobs, getSecondJobs, jobTranslationKey } from '@game/jobs';
 import { getMonster } from '@game/monsters';
-import { FESTIVAL_RECIPES, getStageEncounters, listStages } from '@game/stages';
+import { FESTIVAL_RECIPES, getStageEncounters, getWorldEntryForStage, huntPool, listStages } from '@game/stages';
 import { stageTranslationKey } from '@web/ui/stage';
 import { getJobLineage } from '@game/skills';
 import { ExpandedContentSetting } from '@web/adapters/settings';
@@ -47,6 +47,24 @@ const CARD_SLOT_TABS: readonly { readonly slot: CardCompoundSlot; readonly label
 
 const WEAPON_TYPE_ORDER = Object.keys(WEAPON_TYPE_LABELS);
 
+/** 使用目前狩獵波次與首領的實際掉落表，略過僅供舊存檔還原的名單。 */
+function indexHuntDrops(
+  stageId: string, stageIndex: number, expanded: boolean, kind: 'gear' | 'card',
+  add: (id: number, source: DropEntry) => void,
+): void {
+  const entry = getWorldEntryForStage(stageId, expanded);
+  if (!entry?.gate) return;
+  const { monsters, minis, mvp } = entry.gate;
+  const bosses = new Set([...minis.map(m => m.id), mvp.id]);
+  for (const mob of new Set([...monsters, ...bosses])) {
+    const source = { stageIndex, mob, boss: bosses.has(mob) };
+    const pool = huntPool(entry.entryId, mob, expanded);
+    if (kind === 'gear') {
+      for (const item of pool.equipment) add(item.id, source);
+    } else if (pool.cardId) add(pool.cardId, source);
+  }
+}
+
 /** 建立裝備掉落索引（對齊原作 `eK()`；擴充開啟時納入擴充關卡與頭目掉寶）。 */
 function buildEquipmentDropIndex(expanded: boolean): ReadonlyMap<number, readonly DropEntry[]> {
   const index = new Map<number, DropEntry[]>();
@@ -66,6 +84,7 @@ function buildEquipmentDropIndex(expanded: boolean): ReadonlyMap<number, readonl
 
   listStages(expanded).forEach((stage, stageIndex) => {
     if (!stage.map) return;
+    if (stage.huntEncounter) return indexHuntDrops(stage.id, stageIndex, expanded, 'gear', add);
     for (const mobId of stage.monsters) {
       for (const itemId of encounters[mobId]?.gear ?? []) {
         add(itemId, { stageIndex, mob: mobId, boss: false });
@@ -102,6 +121,7 @@ function buildCardDropIndex(expanded: boolean): ReadonlyMap<number, readonly Dro
 
   listStages(expanded).forEach((stage, stageIndex) => {
     if (!stage.map) return;
+    if (stage.huntEncounter) return indexHuntDrops(stage.id, stageIndex, expanded, 'card', add);
     if (stage.season) {
       for (const mobId of stage.monsters) {
         const cardId = encounters[mobId]?.card;
@@ -336,8 +356,7 @@ export class WikiReferenceComponent {
         };
       });
       const displayName = this.i18n.translate(card.englishName ?? card.name);
-      const bonusText = card.bonuses.map((bonus, index) =>
-        this.i18n.translate(bonus.trigger ? bonus.text : `wiki.card.${card.id}.bonuses.${index}`)).join(' · ');
+      const bonusText = card.bonuses.map(bonus => this.i18n.translate(bonus.text)).join(' · ');
       const expandedExtraText = getOriginalCardExpandedStatusInflicts(
         cardId,
         this.expandedContent.enabled(),

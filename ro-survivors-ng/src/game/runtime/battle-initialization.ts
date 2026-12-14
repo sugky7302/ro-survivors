@@ -125,7 +125,7 @@ export function init(this: BattleInitialization, config: BattleInitConfig): Batt
 
   // 模擬器自行解析腳本時也要帶入版本旗標，否則舊續玩與舊重播會拿到 mixPool。
   const script = resolveStageScript(config.stageId, this.expandedContent, this.stageMixPoolRules, this.monsterScalingRules,
-    this.stageRampRules, config.arenaChallengeRules !== false, this.nativeEncounterRules);
+    this.stageRampRules, config.arenaChallengeRules !== false, this.nativeEncounterRules, config.hunt?.selection.version);
   this.secondJobSkillRules = config.secondJobSkillRules !== false && this.expandedContent &&
     !config.isStory && config.stageId !== 'endless' && !script.isArena;
   const baseMobScale = config.standaloneBalanceRules && !config.isStory && !script.isArena && config.stageId !== 'endless'

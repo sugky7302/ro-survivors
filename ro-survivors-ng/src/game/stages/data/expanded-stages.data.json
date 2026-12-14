@@ -183,7 +183,130 @@
           "perSecond": 4.2,
           "maxAlive": 88
         }
-      ]
+      ],
+      "huntEncounter": {
+        "levels": "48–52",
+        "mobLevels": {
+          "stem_worm": 48,
+          "side_winder": 49,
+          "mantis": 50,
+          "killer_mantis": 51,
+          "hunter_fly": 52,
+          "baphomet_jr": 52
+        },
+        "runLength": 720,
+        "charExp": 1.94,
+        "jobExp": 3.6,
+        "jobCap": 46,
+        "minis": [
+          {
+            "id": "vagabond_wolf",
+            "t": 180,
+            "stats": {
+              "level": 50,
+              "hp": 540000,
+              "damage": 86,
+              "exp": 1100
+            }
+          },
+          {
+            "id": "ghostring",
+            "t": 360,
+            "stats": {
+              "level": 51,
+              "hp": 620000,
+              "damage": 92,
+              "exp": 1250
+            }
+          }
+        ],
+        "mvp": {
+          "id": "baphomet",
+          "t": 540,
+          "stats": {
+            "level": 52,
+            "hp": 3850000,
+            "damage": 122,
+            "exp": 2600
+          }
+        },
+        "waves": [
+          {
+            "from": 0,
+            "to": 90,
+            "pool": [
+              "stem_worm",
+              "side_winder",
+              "hunter_fly"
+            ],
+            "perSecond": 1.2,
+            "maxAlive": 55
+          },
+          {
+            "from": 90,
+            "to": 180,
+            "pool": [
+              "stem_worm",
+              "side_winder",
+              "hunter_fly",
+              "mantis"
+            ],
+            "perSecond": 2,
+            "maxAlive": 97
+          },
+          {
+            "from": 180,
+            "to": 330,
+            "pool": [
+              "hunter_fly",
+              "mantis",
+              "side_winder",
+              "killer_mantis"
+            ],
+            "perSecond": 2.8,
+            "maxAlive": 138
+          },
+          {
+            "from": 330,
+            "to": 480,
+            "pool": [
+              "mantis",
+              "killer_mantis",
+              "hunter_fly",
+              "side_winder",
+              "baphomet_jr"
+            ],
+            "perSecond": 3.6,
+            "maxAlive": 193
+          },
+          {
+            "from": 480,
+            "to": 600,
+            "pool": [
+              "killer_mantis",
+              "mantis",
+              "side_winder",
+              "baphomet_jr",
+              "hunter_fly"
+            ],
+            "perSecond": 4.6,
+            "maxAlive": 248
+          },
+          {
+            "from": 600,
+            "to": 720,
+            "pool": [
+              "killer_mantis",
+              "mantis",
+              "baphomet_jr",
+              "hunter_fly",
+              "side_winder"
+            ],
+            "perSecond": 5.6,
+            "maxAlive": 300
+          }
+        ]
+      }
     },
     {
       "id": "orc_village",
@@ -355,7 +478,128 @@
           "perSecond": 4.4,
           "maxAlive": 90
         }
-      ]
+      ],
+      "huntEncounter": {
+        "levels": "44–48",
+        "mobLevels": {
+          "orc_skeleton": 44,
+          "orc_warrior": 45,
+          "orc_lady": 46,
+          "orc_baby": 47,
+          "orc_archer": 48
+        },
+        "runLength": 720,
+        "charExp": 1.35,
+        "jobExp": 3.4,
+        "jobCap": 42,
+        "minis": [
+          {
+            "id": "high_orc",
+            "t": 180,
+            "stats": {
+              "level": 46,
+              "hp": 720000,
+              "damage": 102,
+              "exp": 1450
+            }
+          },
+          {
+            "id": "goblin_leader",
+            "t": 360,
+            "stats": {
+              "level": 47,
+              "hp": 720000,
+              "damage": 102,
+              "exp": 1450
+            }
+          }
+        ],
+        "mvp": {
+          "id": "orc_hero",
+          "t": 540,
+          "stats": {
+            "level": 48,
+            "hp": 4750000,
+            "damage": 138,
+            "exp": 3100
+          }
+        },
+        "waves": [
+          {
+            "from": 0,
+            "to": 90,
+            "pool": [
+              "orc_warrior",
+              "orc_lady",
+              "orc_baby"
+            ],
+            "perSecond": 1.2,
+            "maxAlive": 55
+          },
+          {
+            "from": 90,
+            "to": 180,
+            "pool": [
+              "orc_warrior",
+              "orc_lady",
+              "orc_archer",
+              "orc_skeleton"
+            ],
+            "perSecond": 2,
+            "maxAlive": 97
+          },
+          {
+            "from": 180,
+            "to": 330,
+            "pool": [
+              "orc_warrior",
+              "orc_lady",
+              "orc_skeleton",
+              "orc_archer"
+            ],
+            "perSecond": 2.8,
+            "maxAlive": 138
+          },
+          {
+            "from": 330,
+            "to": 480,
+            "pool": [
+              "orc_warrior",
+              "orc_lady",
+              "orc_archer",
+              "orc_skeleton",
+              "orc_baby"
+            ],
+            "perSecond": 3.6,
+            "maxAlive": 193
+          },
+          {
+            "from": 480,
+            "to": 600,
+            "pool": [
+              "orc_warrior",
+              "orc_lady",
+              "orc_skeleton",
+              "orc_archer",
+              "orc_baby"
+            ],
+            "perSecond": 4.6,
+            "maxAlive": 248
+          },
+          {
+            "from": 600,
+            "to": 720,
+            "pool": [
+              "orc_warrior",
+              "orc_lady",
+              "orc_skeleton",
+              "orc_archer"
+            ],
+            "perSecond": 5.6,
+            "maxAlive": 300
+          }
+        ]
+      }
     },
     {
       "id": "toy_factory",

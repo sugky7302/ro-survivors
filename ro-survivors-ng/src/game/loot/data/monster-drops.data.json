@@ -10,7 +10,22 @@
     { "kind": "jewel", "id": "b", "chance": 0.001, "boost": true, "monster": "coco", "entries": ["hunt_goblin_throne"] },
     { "kind": "gear", "id": 1505, "monster": "skeleton", "entries": ["hunt_payon_cave"] },
     { "kind": "card", "id": 4025, "chance": 0.001, "boost": true, "monster": "skeleton", "entries": ["hunt_payon_cave", "hunt_pyramid"] },
-    { "kind": "card", "id": 4375, "chance": 0.001, "boost": false, "monster": "orc_baby", "entries": ["hunt_orc_village"] }
+    { "kind": "card", "id": 4375, "chance": 0.001, "boost": false, "monster": "orc_baby", "entries": ["hunt_orc_village"] },
+    { "kind": "card", "id": 4255, "chance": 0.001, "boost": true, "monster": "orc_lady", "entries": ["hunt_orc_village"], "since": 2 },
+    { "kind": "card", "id": 4256, "chance": 0.001, "boost": true, "monster": "orc_archer", "entries": ["hunt_orc_village"], "since": 2 },
+    { "kind": "card", "id": 4322, "chance": 0.01, "boost": true, "monster": "high_orc", "entries": ["hunt_orc_village"], "since": 2 },
+    { "kind": "card", "id": 4224, "chance": 0.001, "boost": true, "monster": "stem_worm", "entries": ["hunt_maze"], "since": 2 },
+    { "kind": "card", "id": 4117, "chance": 0.001, "boost": true, "monster": "side_winder", "entries": ["hunt_maze"], "since": 2 },
+    { "kind": "card", "id": 4115, "chance": 0.001, "boost": true, "monster": "hunter_fly", "entries": ["hunt_maze"], "since": 2 },
+    { "kind": "card", "id": 4079, "chance": 0.001, "boost": true, "monster": "mantis", "entries": ["hunt_maze"], "since": 2 },
+    { "kind": "card", "id": 4301, "chance": 0.001, "boost": true, "monster": "killer_mantis", "entries": ["hunt_maze"], "since": 2 },
+    { "kind": "card", "id": 4129, "chance": 0.001, "boost": true, "monster": "baphomet_jr", "entries": ["hunt_maze"], "since": 2 },
+    { "kind": "gear", "id": 1304, "monster": "orc_warrior", "rate": 4, "entries": ["hunt_orc_village"], "since": 2 },
+    { "kind": "gear", "id": 2299, "monster": "orc_warrior", "rate": 4, "entries": ["hunt_orc_village"], "since": 2 },
+    { "kind": "gear", "id": 2299, "monster": "orc_lady", "rate": 4, "entries": ["hunt_orc_village"], "since": 2 },
+    { "kind": "gear", "id": 2609, "monster": "orc_lady", "rate": 20, "entries": ["hunt_orc_village"], "since": 2 },
+    { "kind": "gear", "id": 2299, "monster": "high_orc", "rate": 150, "entries": ["hunt_orc_village"], "since": 2 },
+    { "kind": "gear", "id": 1304, "monster": "high_orc", "rate": 100, "entries": ["hunt_orc_village"], "since": 2 }
   ],
   "dropAliases": {
     "tide_sentry": "king_dramoh",

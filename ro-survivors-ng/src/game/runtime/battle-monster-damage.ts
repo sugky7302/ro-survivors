@@ -1,3 +1,4 @@
+import { drainWithHunterFly, orcDamageFactor } from '../cards/regional-effects';
 import { TriggerEvent } from '../equipment/gear-effects/trigger-event';
 import { triggerAt } from './battle-gear-triggers';
 import { activateBossFury, limitBossDamage } from '../bosses/boss-phases';
@@ -154,7 +155,8 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
   // 血債：低生命時技能傷害提高（普攻不吃）。
   const gearDamageMult = params.isBasic
     ? 1 : bloodDebtMultiplier(this.gearEffectState, this.gearEffectIds, this.hp, this.stats.maxHp);
-  const rawDamage = params.rawDamage * (endow ? 1 + endow.value : 1) * gearDamageMult;
+  const rawDamage = params.rawDamage * (endow ? 1 + endow.value : 1) * gearDamageMult *
+    orcDamageFactor(monster.defId, this.derived.ext['orcDamage']);
   const effectiveRawDamage = statusMods ? rawDamage * statusMods.atkMult : rawDamage;
   const effectiveStats =
     statusMods && statusMods.lukOverride !== null
@@ -291,12 +293,16 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
       { skillId: params.skillId, isBasic: params.isBasic, crit: result.crit, part: params.part },
     );
   }
-  if (result.lifestealHeal > 0) {
-    const rate = result.lifestealHeal / baseDamage;
+  const drainChance = this.derived.ext['hunterFlyChance'] ?? 0;
+  if (result.lifestealHeal > 0 || drainChance > 0) {
+    const rate = baseDamage > 0 ? result.lifestealHeal / baseDamage : 0;
     const addedDamage = Math.min(result.amount, hpBeforeHit) - Math.min(baseDamage, hpBeforeHit);
-    const heal = extraEcho ? Math.min(baseDamage, hpBeforeHit) * rate : result.lifestealHeal + addedDamage * rate;
+    const normalHeal = extraEcho ? Math.min(baseDamage, hpBeforeHit) * rate : result.lifestealHeal + addedDamage * rate;
+    const heal = drainChance > 0
+      ? drainWithHunterFly(this.gearEffectState, this.stats.maxHp, normalHeal, baseDamage,
+        suppressProcs || this.hp <= 0 ? 0 : drainChance, this.rng) : normalHeal;
     const hp = this.hp;
-    this.healPlayer(heal, false);
+    if (heal > 0) this.healPlayer(heal, false);
     if (this.hp > hp) this.events.push({ type: 'life_drain', amount: this.hp - hp });
   }
 

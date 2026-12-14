@@ -1,3 +1,4 @@
+import { REGIONAL_EFFECTS } from '../../cards/regional-effects';
 import { applyStatDelta, createBaseStats, getOrCreateSkillMod, type MutableSkillMod } from './stat-accumulator';
 import { derivePrimaryStats, finalMaxHp } from './primary-stats';
 import { OVERFLOW_CRIT_BASE } from '../../combat/combat-overflow';
@@ -331,7 +332,8 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
       if (!card) continue;
       for (const bonus of card.bonuses) {
         for (const eff of bonus.effects) {
-          applyStatDelta(stats, eff.stat, eff.value);
+          if (REGIONAL_EFFECTS.has(eff.stat)) ext[eff.stat] = (ext[eff.stat] ?? 0) + eff.value;
+          else applyStatDelta(stats, eff.stat, eff.value);
         }
       }
     }
