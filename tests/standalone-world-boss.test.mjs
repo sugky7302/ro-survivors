@@ -11,7 +11,7 @@ import {
 } from "../ro-survivors-frontend-2026-12-02/standalone-world-boss-protocol.js";
 import {
   createWorldBossRun, worldBossPlayerId, worldBossPanelHtml, armWorldBossRun, disarmWorldBossRun, claimWorldBossRun,
-  worldBossFeedReader, worldBossFeedText, worldBossResultHtml,
+  worldBossFeedReader, worldBossFeedText, worldBossResultHtml, mayaRankReward, mayaPrizesHtml,
 } from "../ro-survivors-frontend-2026-12-02/standalone-world-boss.js";
 
 // 2026-12-11 12:00 Taiwan time is 04:00 UTC.
@@ -636,6 +636,36 @@ test("the south gate ticker and chat lines read the stream", async () => {
     assert.equal(worldBossTickerText({ event: { result: "defeated", endedAt: at, lastHit } }, at, zh), expected);
   }
   assert.equal(worldBossNoticeText({ type: "defeated", name: "甲" }, zh), "全服已擊敗蟻后！ 最後一擊: 甲");
+});
+
+test("Maya awards one Relic gear item to each of the top five, without a card roll", () => {
+  const state = { event: { id: "hunt", result: "defeated" }, me: { rank: 1, points: 450 } };
+  const run = { joined: true, eventId: "hunt", ended: "defeated", state };
+  for (const rank of [1,2,3,4,5]) {
+    state.me.rank = rank;
+    assert.deepEqual(mayaRankReward(run, () => 0), { rank, id: 2234, quality: 5 });
+    assert.deepEqual(mayaRankReward(run, () => .99), { rank, id: 2615, quality: 5 });
+  }
+  const prize = mayaRankReward(run, () => .5);
+  assert.deepEqual(prize, { rank: 5, id: 2235, quality: 5 });
+  const zh = (es, en, zh) => zh;
+  assert.match(mayaPrizesHtml(zh), /貢獻獎.*前 5 名.*一件 T4 聖物裝備/);
+  const html = worldBossResultHtml({ ...run, rankReward: prize, earned: 450, sent: 450 }, zh);
+  assert.ok(html.includes("<small>貢獻獎</small><strong>王冠</strong>"));
+  assert.ok(html.includes("<span>目前名次</span><b>#5</b>"));
+});
+
+test("no rank prize for unfinished, replaced, ineligible or stale Maya settlements", () => {
+  const event = { id: "hunt", result: "defeated", top: [{ name: "same name", points: 1000 }] };
+  const state = { event, me: { rank: 1, points: 1000 } };
+  const run = { joined: true, eventId: "hunt", ended: "defeated", state };
+  const noRoll = () => assert.fail("ineligible settlements must not roll loot");
+  for (const change of [
+    { joined: false }, { replaced: true }, { ended: "time" }, { ended: "dead" }, { ended: "escaped" },
+    { eventId: "previous" }, { eventId: null }, { state: null }, { state: { event } },
+    ...[null, "escaped"].map(result => ({ state: { ...state, event: { ...event, result } } })),
+    ...[null, 0, -1, 1.5, "2", 6].map(rank => ({ state: { event, me: { rank } } })),
+  ]) assert.equal(mayaRankReward({ ...run, ...change }, noRoll), null);
 });
 
 test("the last hit has one card slot and three equal gear slots in ten", () => {
