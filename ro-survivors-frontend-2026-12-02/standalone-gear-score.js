@@ -45,7 +45,6 @@ function extendedScore(ext, weights, skills) {
   // All monsters grant this bonus. Keep its damage cost outside the limited-target discount.
   const killExpScore = killExpBonus * weights.expMult / (1 + extraDamageTaken);
   const limited = orcArcherChance * weights.expMult
-    + basicAttackSpeed * (weights.haste ?? 0)
     + (silenceResist + nightmareSlowResist) * weights.stunChance * CONTROL_SHARE
     + orcDamage * weights.damageMult
     + (neutralResist + demonResist) * weights.damageReduction;
@@ -61,6 +60,7 @@ function extendedScore(ext, weights, skills) {
     + .5 * NIGHTMARE_CURSE.slow * weights.stunChance * CONTROL_SHARE
   );
   return limited * LIMITED_TARGET_SHARE + killExpScore + curse
+    + basicAttackSpeed * (weights.basicAttackSpeed ?? 0)
     + physicalBossDamage * weights.bossEliteMult
     + meleeReflect * weights.endureReflect
     // Maya negates the whole hit and counters for ten attack units.
