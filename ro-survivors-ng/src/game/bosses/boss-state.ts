@@ -25,6 +25,7 @@ export interface BossAttackHost {
   readonly bounds: BattleMapBounds;
   readonly gcdMultiplier: number;
   readonly cadence: number;
+  readonly bossPhaseRules?: 1;
   readonly allowSummons: boolean;
   readonly endless: boolean;
   readonly allowFieldOnlyAttacks?: boolean;

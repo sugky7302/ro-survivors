@@ -344,6 +344,7 @@
         {
           "nameKey": "battle.announcement.moonBell",
           "atHpRatio": 0.66,
+          "required": { "guardMs": 600 },
           "effect": {
             "kind": "moonBell",
             "durationMs": 9000,
@@ -353,6 +354,7 @@
         {
           "nameKey": "battle.announcement.sealedBell",
           "atHpRatio": 0.33,
+          "required": { "guardMs": 600 },
           "effect": {
             "kind": "moonBell",
             "durationMs": 23000,
@@ -2687,6 +2689,7 @@
         {
           "nameKey": "battle.announcement.furyOfTheDeep",
           "atHpRatio": 0.5,
+          "required": { "guardMs": 600 },
           "effect": {
             "kind": "program",
             "lockMs": 800,
@@ -5188,6 +5191,7 @@
         {
           "nameKey": "battle.announcement.callToArms",
           "atHpRatio": 0.6,
+          "required": { "guardMs": 600 },
           "effect": {
             "kind": "program",
             "lockMs": 1500,
@@ -5200,6 +5204,7 @@
         {
           "nameKey": "battle.announcement.leaderSDuel",
           "atHpRatio": 0.3,
+          "required": { "guardMs": 600 },
           "haste": 0.6,
           "effect": {
             "kind": "program",

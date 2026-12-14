@@ -1,3 +1,4 @@
+import { MAX_BOSS_PHASE_GUARD_MS } from './monster.constants';
 import { formationAtoms } from './boss-formation';
 import { seasonAtoms, STICKY_DURATION_MS, STICKY_INTERVAL_MS } from './boss-season';
 import { siegeAtoms } from './boss-siege';
@@ -211,6 +212,7 @@ const program = z.strictObject({
 });
 const phase = z.strictObject({
   nameKey: z.string().min(1), atHpRatio: amount.max(1), haste: positive.optional(),
+  required: z.strictObject({ guardMs: ms.max(MAX_BOSS_PHASE_GUARD_MS) }).optional(),
   effect: z.discriminatedUnion('kind', [
     z.strictObject({ kind: z.literal('program'), lockMs: ms, root: actionNodeSchema(atom) }),
     z.strictObject({ kind: z.literal('moonBell'), durationMs: ms, sealed: z.boolean() }),

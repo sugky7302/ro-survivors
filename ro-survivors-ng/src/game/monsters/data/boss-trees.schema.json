@@ -430,6 +430,20 @@
                   "type": "number",
                   "exclusiveMinimum": 0
                 },
+                "required": {
+                  "type": "object",
+                  "properties": {
+                    "guardMs": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 600
+                    }
+                  },
+                  "required": [
+                    "guardMs"
+                  ],
+                  "additionalProperties": false
+                },
                 "effect": {
                   "oneOf": [
                     {
@@ -507,6 +521,20 @@
                 "haste": {
                   "type": "number",
                   "exclusiveMinimum": 0
+                },
+                "required": {
+                  "type": "object",
+                  "properties": {
+                    "guardMs": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 600
+                    }
+                  },
+                  "required": [
+                    "guardMs"
+                  ],
+                  "additionalProperties": false
                 },
                 "effect": {
                   "oneOf": [

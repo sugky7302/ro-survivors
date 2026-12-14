@@ -152,6 +152,8 @@ export interface RunSnapshotV1 {
   readonly hostLag?: number;
   readonly gate?: JsonRecord;
   readonly hunt?: HuntSnapshot;
+  /** 新狩獵局啟用必要階段和有主召喚。舊局維持開局規則。 */
+  readonly bossPhaseRules?: 1;
   readonly difficulty?: JsonRecord;
   /** 開局時鎖定的擴充內容旗標（續玩時保持開局設定，不隨設定頁即時切換）。 */
   readonly expandedContent?: boolean;

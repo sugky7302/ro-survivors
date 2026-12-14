@@ -1,3 +1,4 @@
+import { activateBossFury, limitBossDamage } from '../bosses/boss-phases';
 import type { SkillAtomTask } from '../skills/skill-atom-types';
 import { SECOND_JOB_SKILLS } from '../skills/second-job-skills.catalog';
 import { SkillTag } from '../skills/skill.constants';
@@ -39,7 +40,7 @@ type BattleMonsterDamage = Pick<BattleSimulationContext,
   | 'ruwachHealUntil' | 'scheduled' | 'secondJobSkillRules' | 'soulCharge' | 'soulChargeAppliedAtMs'
   | 'spendBuff' | 'stats' | 'stillTimeSec' | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'skills'
   | 'damageMonsterWithPipeline' | 'toHitHookTarget' | 'tryInflictMonsterExpandedStatuses'
-  | 'zeroDamageSkillRules'
+  | 'zeroDamageSkillRules' | 'waveState'
 >;
 
 /**
@@ -170,7 +171,7 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
       : this.stats;
 
   const element = endow ? SkillTag.Earth : params.element;
-  const result = computeSkillDamage({
+  const rolled = computeSkillDamage({
     rawDamage: effectiveRawDamage,
     overflowRules: this.overflowRules,
     attackMultiplier: params.hitContext?.attackMultiplier,
@@ -198,7 +199,16 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
     rng: this.rng,
   });
 
-  if (result.amount <= 0) return;
+  const { stageId, stageTier } = this.waveState.script;
+  const amount = this.config.bossPhaseRules
+    ? limitBossDamage(monster, rolled.amount, this.elapsedMs, stageId, stageTier) : rolled.amount;
+  if (amount <= 0) return;
+  // 吸血以溢出前傷害為基準。保留原倍率，讓後續溢出補血只計入實際命中的部分。
+  const base = rolled.damageBeforeOverflow ?? rolled.amount;
+  const result = amount === rolled.amount ? rolled : {
+    ...rolled, amount, damageBeforeOverflow: Math.min(base, amount),
+    lifestealHeal: base > 0 ? rolled.lifestealHeal * Math.min(base, amount) / base : 0,
+  };
   // 版 1 仍即時縮短冷卻。版 2 只刷新計時，步進時讀取當下普攻頻率。
   if (result.crit) {
     const spark = applySpark(this.gearEffectState, this.gearEffectIds);
@@ -447,6 +457,12 @@ export function applyRawDamageToMonster(
     skillAtom?: true,
   ): void {
   if (!this.canTargetMonster(monster) || amount <= 0) return;
+  // 持續傷害、反射與追加命中可直接進入此處，必須按當前血量重新判斷。
+  if (this.config.bossPhaseRules && monster.tier !== MonsterTier.Normal) {
+    const { stageId, stageTier } = this.waveState.script;
+    amount = limitBossDamage(monster, amount, this.elapsedMs, stageId, stageTier);
+    if (amount <= 0) return;
+  }
   const clampedDamage = Math.min(monster.hp, amount);
   monster.hp -= amount;
 
@@ -480,6 +496,8 @@ export function applyRawDamageToMonster(
 
   if (killed) {
     this.killMonster(monster, suppressProcs);
+  } else if (this.config.bossPhaseRules && activateBossFury(monster, this.waveState.script.stageTier, this.elapsedMs)) {
+    this.bossAttacks.cancel(monster);
   } else {
     this.bossAttacks.reactToDamage(monster, this.elapsedMs);
   }

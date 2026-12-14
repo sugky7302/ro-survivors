@@ -17,6 +17,10 @@ export interface MonsterSummonSpec {
   readonly skillNameKey: string;
   readonly minionId: string;
   readonly count: number;
+  /** 同一召喚者的存活上限，階段召喚也共用此額度。 */
+  readonly maxAlive?: number;
+  /** 僅提高召喚物的血量與傷害，不改變經驗與掉落。 */
+  readonly power?: number;
   readonly cooldownSec: number;
   readonly range: number;
   /** 環形生成半徑（對齊 `Co.summon` 預設 `o=110`） */
@@ -72,7 +76,7 @@ export const MONSTER_SUMMON_SPECS: readonly MonsterSummonSpec[] = [
   { bossId: 'drake', skillNameKey: '¡A mí la tripulación!', minionId: 'pirate_skel', count: 4, cooldownSec: 18, range: 700, ringRadius: MONSTER_SUMMON_RING_RADIUS, castLockSec: MONSTER_SUMMON_CAST_LOCK_SEC },
   { bossId: 'strouf', skillNameKey: '¡Banco de peces!', minionId: 'phen', count: 4, cooldownSec: 18, range: 700, ringRadius: MONSTER_SUMMON_RING_RADIUS, castLockSec: MONSTER_SUMMON_CAST_LOCK_SEC },
   { bossId: 'king_dramoh', skillNameKey: '¡Mis súbditos!', minionId: 'vadon', count: 4, cooldownSec: 18, range: 700, ringRadius: MONSTER_SUMMON_RING_RADIUS, castLockSec: MONSTER_SUMMON_CAST_LOCK_SEC },
-  { bossId: 'kraken', skillNameKey: '¡Tentáculos del Kraken!', minionId: 'kraken_leg', count: 3, cooldownSec: 22, range: 700, ringRadius: MONSTER_SUMMON_RING_RADIUS, castLockSec: MONSTER_SUMMON_CAST_LOCK_SEC },
+  { bossId: 'kraken', skillNameKey: '¡Tentáculos del Kraken!', minionId: 'kraken_leg', count: 3, maxAlive: 8, cooldownSec: 22, range: 700, ringRadius: MONSTER_SUMMON_RING_RADIUS, castLockSec: MONSTER_SUMMON_CAST_LOCK_SEC },
   { bossId: 'vagabond_wolf', skillNameKey: 'Aullido de la manada', minionId: 'wolf', count: 4, cooldownSec: 18, range: 700, ringRadius: MONSTER_SUMMON_RING_RADIUS, castLockSec: MONSTER_SUMMON_CAST_LOCK_SEC },
   { bossId: 'skeleton_general', skillNameKey: '¡A formar!', minionId: 'skel_soldier', count: 3, cooldownSec: 18, range: 700, ringRadius: MONSTER_SUMMON_RING_RADIUS, castLockSec: MONSTER_SUMMON_CAST_LOCK_SEC },
   { bossId: 'skeleton_general', skillNameKey: '¡Arqueros, a mí!', minionId: 'skel_archer', count: 2, cooldownSec: 22, range: 700, ringRadius: MONSTER_SUMMON_RING_RADIUS, castLockSec: MONSTER_SUMMON_CAST_LOCK_SEC },
@@ -90,7 +94,7 @@ export const MONSTER_SUMMON_SPECS: readonly MonsterSummonSpec[] = [
   { bossId: 'osiris', fieldStageId: 'pyramid', skillNameKey: '¡Levantaos, momias!', minionId: 'zombie', count: 4, cooldownSec: 18, range: 700, ringRadius: MONSTER_SUMMON_RING_RADIUS, castLockSec: MONSTER_SUMMON_CAST_LOCK_SEC },
   { bossId: 'orc_hero', skillNameKey: 'battle.bossAttack.summonOrcWarriors', minionId: 'orc_warrior', count: 4,
     cooldownSec: 18, range: 700, ringRadius: MONSTER_SUMMON_RING_RADIUS, castLockSec: MONSTER_SUMMON_CAST_LOCK_SEC },
-  { bossId: 'baphomet', skillNameKey: 'battle.bossAttack.summonBaphometJuniors', minionId: 'baphomet_jr', count: 3,
+  { bossId: 'baphomet', skillNameKey: 'battle.bossAttack.summonBaphometJuniors', minionId: 'baphomet_jr', count: 3, maxAlive: 6, power: 3,
     cooldownSec: 18, range: 700, ringRadius: MONSTER_SUMMON_RING_RADIUS, castLockSec: MONSTER_SUMMON_CAST_LOCK_SEC },
 ];
 

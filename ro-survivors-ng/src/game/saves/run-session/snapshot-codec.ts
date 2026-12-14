@@ -1,3 +1,4 @@
+import { MAX_BOSS_PHASE_GUARD_MS } from '../../monsters/monster.constants';
 import { restoreHunt } from '../../modes/expedition/hunt';
 import { cloneRunData } from '../clone-run-data';
 import { resolveRunReturnHub } from './run-return-hub';
@@ -44,6 +45,7 @@ export function isRunSnapshotV1(value: unknown, isStage: (id: string) => boolean
   if (!isRecord(value) || value['v'] !== 1 || typeof value['stage'] !== 'string' ||
     (!isStage(value['stage']) && !(value['stage'] === 'endless' && isRecord(value['cheat']))) || typeof value['time'] !== 'number' ||
     !Number.isFinite(value['time']) || value['time'] < 0) return false;
+  if (value['bossPhaseRules'] !== undefined && (value['bossPhaseRules'] !== 1 || !value['hunt'])) return false;
   if (value['hunt'] !== undefined &&
     !restoreHunt(value['hunt'], value['stage'], value['expandedContent'] === true, value['difficulty'])) return false;
   if (value['returnHub'] !== undefined && !resolveRunReturnHub(value['stage'], value['returnHub'])) return false;
@@ -107,6 +109,14 @@ export function isRunSnapshotV1(value: unknown, isStage: (id: string) => boolean
   for (const key of ['runLoot', 'bosses', 'pickups']) {
     const list = value[key];
     if (!Array.isArray(list) || !list.every(isRecord)) return false;
+    if (key === 'bosses' && value['bossPhaseRules'] === 1) {
+      for (const boss of list) {
+        const remaining = boss['guardLeftMs'];
+        if (remaining !== undefined && (typeof remaining !== 'number' || !Number.isFinite(remaining) ||
+          remaining < 0 || remaining > MAX_BOSS_PHASE_GUARD_MS)) return false;
+        if (boss['tierFury'] !== undefined && boss['tierFury'] !== true) return false;
+      }
+    }
   }
   for (const key of ['passives', 'passiveRank']) {
     const list = value[key];

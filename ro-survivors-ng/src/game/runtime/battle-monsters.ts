@@ -1,5 +1,5 @@
 import { stageRegistry } from '../stages/gameplay-registry';
-import { evaluateMonsterFuse, evaluateMonsterHatch } from '../monsters/monster-behaviors.rules';
+import { evaluateMonsterFuse, evaluateMonsterHatch, MONSTER_SUMMON_SPECS } from '../monsters/monster-behaviors.rules';
 import { MonsterTier } from '../monsters/monster.constants';
 import { MONSTER_FUSE_SOUNDS } from '../events/battle-sound-cues';
 import { type RuntimeMonster, createRuntimeMonster } from '../spawning/wave-spawner';
@@ -7,7 +7,7 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattleMonsters = Pick<BattleSimulationContext,
-  | 'addMonster' | 'dead' | 'difficulty' | 'elapsedMs' | 'endless' | 'events' | 'hurtPlayer'
+  | 'addMonster' | 'bossAttacks' | 'config' | 'dead' | 'difficulty' | 'elapsedMs' | 'endless' | 'events' | 'hurtPlayer'
   | 'mapBounds' | 'monsters' | 'monstersById' | 'nextEntityId' | 'playerX' | 'playerY' | 'scheduled'
   | 'skillAtomsRules' | 'spawnEndlessMonster' | 'spawnMonsterMinion' | 'toSkillTargetRef' | 'waveState'
 >;
@@ -22,6 +22,15 @@ export function addMonster(this: BattleMonsters, monster: RuntimeMonster): void 
 export function removeDeadMonsters(this: BattleMonsters): void {
   let kept = 0;
   for (const monster of this.monsters) {
+    if (this.config.bossPhaseRules && !monster.dead && monster.summonerId !== undefined) {
+      const owner = this.monstersById.get(monster.summonerId);
+      // 撤離或腳本移除也會讓召喚者消失。回收不視為玩家擊殺。
+      if (!owner || owner.dead) {
+        monster.dead = true;
+        monster.hp = 0;
+        this.bossAttacks.cancel(monster);
+      }
+    }
     if (monster.dead) {
       // 待發射的元素箭保留原目標最後的位置，供下一步尋找備援。
       if (this.skillAtomsRules) for (const item of this.scheduled) {
@@ -72,14 +81,23 @@ export function spawnMonsterMinion(this: BattleMonsters, defId: string, x: numbe
   return monster;
 }
 
-/** 生成頭目召喚物。一般關卡的 MVP 召喚物可留在清場後的戰鬥。 */
+/** 依召喚者與實際生成類型套用強度。生成失敗不播放召喚特效。 */
 export function spawnBossMinion(this: BattleMonsters, defId: string, x: number, y: number, sourceTier: MonsterTier, summonerId?: number): boolean {
   const tower = this.endless;
   if (!tower) {
+    const owner = summonerId !== undefined ? this.monstersById.get(summonerId) : undefined;
+    if (this.config.bossPhaseRules && summonerId !== undefined && (!owner || owner.dead)) return false;
     const minion = this.spawnMonsterMinion(defId, x, y, 1);
-    if (minion) {
-      minion.summonerId = summonerId;
-      if (sourceTier === MonsterTier.Mvp) minion.mvpSummon = true;
+    if (!minion) return false;
+    minion.summonerId = summonerId;
+    if (sourceTier === MonsterTier.Mvp) minion.mvpSummon = true;
+    if (this.config.bossPhaseRules && owner) {
+      const power = MONSTER_SUMMON_SPECS.find((spec) =>
+        spec.bossId === owner.defId && spec.minionId === defId)?.power ?? 1;
+      if (power > 1) {
+        minion.hp = minion.maxHp = Math.max(1, Math.round(minion.maxHp * power));
+        minion.damage = minion.baseDamage = Math.max(1, Math.round(minion.damage * power));
+      }
     }
     return true;
   }
@@ -90,7 +108,7 @@ export function spawnBossMinion(this: BattleMonsters, defId: string, x: number, 
   return true;
 }
 
-/** 卵孵化與自爆引信（對齊 main `Co.hatch`/`Co.blowUp`）。 */
+/** 推進孵化與自爆引信。狩獵召喚的卵孵化後仍占用原召喚者的名額。 */
 export function updateMonsterBehaviors(this: BattleMonsters): void {
   const elapsedSec = this.elapsedMs / 1000;
   for (const m of [...this.monsters]) {
@@ -105,7 +123,11 @@ export function updateMonsterBehaviors(this: BattleMonsters): void {
       mobHpMult: 1,
     });
     if (hatch.shouldHatch && hatch.spawnId) {
-      this.spawnMonsterMinion(hatch.spawnId, m.x, m.y, hatch.hpMult ?? 1);
+      const child = this.spawnMonsterMinion(hatch.spawnId, m.x, m.y, hatch.hpMult ?? 1);
+      if (child && this.config.bossPhaseRules && m.summonerId !== undefined) {
+        child.summonerId = m.summonerId;
+        child.mvpSummon = m.mvpSummon;
+      }
       m.dead = true;
       m.hp = 0;
       continue;

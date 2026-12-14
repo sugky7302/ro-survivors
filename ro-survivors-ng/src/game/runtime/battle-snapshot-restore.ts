@@ -1,3 +1,4 @@
+import { restoreBossPhase } from '../bosses/boss-phases';
 import { restoreHunt } from '../modes/expedition/hunt';
 import { createGearEffectState, restoreGearEffectState } from '../equipment/gear-effects/gear-effect-state';
 import { skillAtomSnapshotSchema } from '../skills/skill-atom-snapshot';
@@ -86,6 +87,7 @@ export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV
     legacyStarTide: Boolean(compatible && locked.relicRuneRules !== 1),
     stageId: snap.stage,
     hunt: hunt ?? undefined,
+    bossPhaseRules: snap.bossPhaseRules,
     seed: snap.hunt?.seed ?? savedAtoms?.seed ?? config.seed,
     towerStartFloor: snap.cheat?.towerFloor ?? config.towerStartFloor,
     overflowRules: snap.overflowRules === 1,
@@ -352,6 +354,7 @@ export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV
       if (typeof bossPhase === 'number' && Number.isSafeInteger(bossPhase) && bossPhase > 0) {
         boss.bossPhase = bossPhase;
       }
+      if (snap.bossPhaseRules) restoreBossPhase(boss, b, this.elapsedMs, this.waveState.script.stageTier);
       if (b['enraged'] === true) boss.enraged = true;
       if (pyramid) this.restorePyramidCombat(boss, b['combat'], b['bossTree']);
       restoredBosses[index] = boss;

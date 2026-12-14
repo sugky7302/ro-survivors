@@ -1,3 +1,4 @@
+import { phaseThreshold } from './boss-phases';
 import { inferBladeHandle, showBlades } from './resolution/cast-resources';
 import { planMonsterSplit, MONSTER_SUMMON_SPECS, type MonsterSummonSpec } from '../monsters/monster-behaviors.rules';
 import { MonsterTier } from '../monsters/monster.constants';
@@ -70,6 +71,14 @@ function controlled(monster: RuntimeMonster): boolean {
 
 /** 使用同一個召喚規則，保留亂數抽取、站位及音效的順序。 */
 function summonBossMinions(monster: RuntimeMonster, host: BossAttackHost, spec: MonsterSummonSpec, rng: () => number): void {
+  if (host.bossPhaseRules) {
+    if (!host.allowSummons) return;
+    if (spec.maxAlive !== undefined) {
+      const remaining = spec.maxAlive - (host.countMinions?.(monster) ?? 0);
+      if (remaining <= 0) return;
+      if (remaining < spec.count) spec = { ...spec, count: remaining };
+    }
+  }
   const spawns = planMonsterSplit({
     spec, originX: monster.x, originY: monster.y,
     // createRuntimeMonster 已依戰鬥時間加成 HP。
@@ -139,11 +148,11 @@ export class BossAttackController {
     this.geffen.cancel(monster);
   }
 
-  /** 判斷潛地、飛行或遭遇戰階段是否讓首領暫時隱藏。 */
+  /** 判斷潛地、飛行、階段保護或遭遇戰腳本是否讓首領暫時無法被選取。 */
   isHidden(monster: RuntimeMonster, now: number): boolean {
     const brain = this.battle.brains.get(monster);
     const throne = brain?.throne ?? this.resumedThrones.get(monster);
-    return (brain?.burrow?.until ?? 0) > now || (brain?.flight?.until ?? 0) > now
+    return (monster.phaseGuardUntilMs ?? 0) > now || (brain?.burrow?.until ?? 0) > now || (brain?.flight?.until ?? 0) > now
       || Boolean(brain?.bell && !brain.bell.tolled) || Boolean(throne && throne.mode !== 'fight');
   }
 
@@ -270,14 +279,15 @@ export class BossAttackController {
     const isLeader = monster.defId === 'kobold_leader';
     const bossDuel = isLeader ? this.geffen.duelView(monster, now) : undefined;
     const bossBanner = isLeader ? this.geffen.bannerView(monster) : undefined;
-    const permanentGuardMs = isLeader && this.geffen.guard(monster) > 0 ? 1e9 : 0;
+    const visibleGuardMs = isLeader && this.geffen.guard(monster) > 0
+      ? 1e9 : Math.max(0, (monster.phaseGuardUntilMs ?? 0) - now);
     const brain = this.battle.brains.get(monster);
     const throne = brain?.throne ?? this.resumedThrones.get(monster);
     const goblinThrone = throne && goblinThroneView(throne);
     const landing = throne && throneLandingArea(throne, now);
     const landingWarning = landing && { ...landing.area, id: -monster.id, totalMs: 1300, remainingMs: landing.remainingMs, fx: '' };
-    if (!brain) return bossDuel || permanentGuardMs || throne ? {
-      bossDuel, bossGuardMs: permanentGuardMs, goblinThrone, bossElevation: throne ? throneElevation(throne, now) : undefined,
+    if (!brain) return bossDuel || visibleGuardMs || throne ? {
+      bossDuel, bossGuardMs: visibleGuardMs, goblinThrone, bossElevation: throne ? throneElevation(throne, now) : undefined,
       bossTelegraphs: landingWarning ? [landingWarning] : [],
     } : undefined;
     const animMs = now - brain.animStart;
@@ -286,7 +296,7 @@ export class BossAttackController {
     const fade = brain.fade;
     const opacity = fade ? fade.from + (fade.to - fade.from) * Math.min(1, (now - fade.start) / fade.durationMs) : 1;
     const guardMs = Math.max(0, (brain.guard?.until ?? 0) - now, (brain.reactiveGuard?.until ?? 0) - now,
-      permanentGuardMs);
+      visibleGuardMs);
     const bell = brain.bell;
     const bellOpacity = !bell ? 1 : bell.tolled
       ? Math.min(1, (now - bell.endsAt) / 300)
@@ -466,7 +476,7 @@ export class BossAttackController {
     if (scriptHolds) return true;
     const phaseIndex = monster.bossPhase ?? 0;
     const phase = tree.phases[phaseIndex];
-    if (phase && monster.hp <= monster.maxHp * phase.atHpRatio && !this.isHidden(monster, now)) {
+    if (phase && monster.hp <= phaseThreshold(monster, phase, host.bossPhaseRules) && !this.isHidden(monster, now)) {
       const target = host.target();
       if (target) return this.startTreePhase(monster, brain, tree, phaseIndex, phase, host, target);
     }
@@ -512,6 +522,7 @@ export class BossAttackController {
     const now = host.nowMs;
     const effect = phase.effect;
     monster.bossPhase = phaseIndex + 1;
+    if (host.bossPhaseRules && phase.required) monster.phaseGuardUntilMs = now + phase.required.guardMs;
     tree.phaseAt = now;
     brain.globalReadyAt = now + 3000;
     this.announceCast(monster, host, phase.nameKey);
@@ -609,7 +620,7 @@ export class BossAttackController {
     const { monster, brain, tree, host, target, distance } = current;
     if (node.kind === 'AdvancePhase') {
       const next = tree.phases[current.phaseIndex];
-      return !!target && !!next && monster.hp <= monster.maxHp * next.atHpRatio && !this.isHidden(monster, host.nowMs);
+      return !!target && !!next && monster.hp <= phaseThreshold(monster, next, host.bossPhaseRules) && !this.isHidden(monster, host.nowMs);
     }
     if (node.kind === 'Cast') {
       const i = tree.attackIndexes.get(node.attack) ?? -1;

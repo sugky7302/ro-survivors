@@ -11,7 +11,7 @@ import { countTier3Modifiers, scaleByTier3Modifiers } from '../difficulty/diffic
 import type { DifficultyConfig } from '../difficulty/difficulty.types';
 import { bossTreeDefinition } from '../monsters/boss-trees.catalog';
 import { ELITE_MULTIPLIERS, getMonster } from '../monsters/monsters.rules';
-import { MonsterTier } from '../monsters/monster.constants';
+import { BOSS_FURY_MULTIPLIER, MonsterTier } from '../monsters/monster.constants';
 import type { MonsterDef } from '../monsters/monsters.schema';
 import { getSpecialStageById, getStageById, listSpecialStageBosses } from '../stages/stage.rules';
 import { STAGES } from '../stages/stages.catalog';
@@ -98,6 +98,10 @@ export interface RuntimeMonster {
   /** 頭目 AI 施放冷卻倍率（原作 `BossBrain.haste`，節慶同組狂暴降為 `0.55`）。 */
   bossBrainHaste: number;
   bossPhase?: number;
+  /** 階段保護的模擬時間終點。 */
+  phaseGuardUntilMs?: number;
+  /** 與限時及節慶狂暴分開記錄，確保半血只觸發一次。 */
+  tierFury?: true;
   enraged: boolean;
   x: number;
   y: number;
@@ -355,7 +359,7 @@ export function toPublicMonsterState(m: RuntimeMonster): BattleMonsterState {
     sprite: m.def.sprite ?? m.defId,
     tier: m.tier,
     elite: m.elite,
-    enraged: m.enraged,
+    enraged: m.enraged || !!m.tierFury,
     x: m.x,
     y: m.y,
     vx: m.vx,
@@ -1137,7 +1141,8 @@ export function updateMonstersMovementAndAttacks(
   for (const m of alive) {
     if (m.dead) continue;
     m.hitFlashMs = Math.max(0, m.hitFlashMs - dtMs);
-    m.attackCooldownMs = Math.max(0, m.attackCooldownMs - dtMs);
+    if (m.tierFury && (m.phaseGuardUntilMs ?? 0) > (host.nowMs ?? 0)) continue;
+    m.attackCooldownMs = Math.max(0, m.attackCooldownMs - dtMs * (m.tierFury ? BOSS_FURY_MULTIPLIER : 1));
     if (m.rangedAnimLeftMs) m.rangedAnimLeftMs = Math.max(0, m.rangedAnimLeftMs - dtMs);
     if (m.meleeAnimLeftMs) m.meleeAnimLeftMs = Math.max(0, m.meleeAnimLeftMs - dtMs);
     if (m.hurtAnimLeftMs) m.hurtAnimLeftMs = Math.max(0, m.hurtAnimLeftMs - dtMs);

@@ -123,6 +123,8 @@ export interface BattleInitConfig {
   readonly stash: AccountStash;
   readonly stageId: string;
   readonly hunt?: Hunt;
+  /** 新狩獵局啟用必要階段和有主召喚。舊局維持開局規則。 */
+  readonly bossPhaseRules?: 1;
   readonly difficulty: DifficultyConfig;
   readonly isStory?: boolean;
   /** 劇情局在模擬步內交付擊殺。控制器只屬於本局，不寫入快照。 */

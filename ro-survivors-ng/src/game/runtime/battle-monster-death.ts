@@ -80,6 +80,15 @@ export function killMonster(this: BattleMonsterDeath, monster: RuntimeMonster, s
   monster.dead = true;
   monster.hp = 0;
   this.bossAttacks.cancel(monster);
+  if (this.config.bossPhaseRules && monster.tier !== MonsterTier.Normal) {
+    // 同一輪範圍傷害仍可能命中隨從，因此立即撤銷，避免額外擊殺和掉落。
+    for (const minion of this.monsters) {
+      if (minion.summonerId !== monster.id || minion.dead) continue;
+      minion.dead = true;
+      minion.hp = 0;
+      this.bossAttacks.cancel(minion);
+    }
+  }
   // 訓練靶保留傷害紀錄，但不觸發擊殺、經驗、掉落或關卡進度。
   if (this.config.training) return;
 

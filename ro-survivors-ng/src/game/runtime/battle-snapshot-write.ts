@@ -1,3 +1,4 @@
+import { captureBossPhase } from '../bosses/boss-phases';
 import { encodeBossTreeSnapshot } from '../bosses/boss-tree-snapshot';
 import { cloneRunData } from '../saves/clone-run-data';
 import { stageRegistry } from '../stages/gameplay-registry';
@@ -68,6 +69,7 @@ export function toSnapshot(this: BattleSnapshotWrite, savedAt = Date.now()): Run
       hp: Math.round(m.hp),
       maxHp: Math.round(m.maxHp),
       ...(m.bossPhase ? { bossPhase: m.bossPhase } : {}),
+      ...(this.config.bossPhaseRules && captureBossPhase(m, this.elapsedMs)),
       ...(m.enraged ? { enraged: true } : {}),
       ...(pyramid ? { combat: this.capturePyramidCombat(m) } : {}),
       ...(moonBell ? { moonBell } : {}),
@@ -77,7 +79,7 @@ export function toSnapshot(this: BattleSnapshotWrite, savedAt = Date.now()): Run
     };
   });
 
-  const hasActiveTree = bosses.some(({ bossTree }) => bossTree !== undefined) ||
+  const hasActiveTree = (!!this.config.bossPhaseRules && activeBosses.length > 0) || bosses.some(({ bossTree }) => bossTree !== undefined) ||
     this.monsters.some((m) => !m.dead && ((isTideElite(m) && this.bossAttacks.hasTree(m)) ||
       isShamanCaster(m)));
   const activePickups = this.pickups.filter((p) => !p.dead);
@@ -184,6 +186,7 @@ export function toSnapshot(this: BattleSnapshotWrite, savedAt = Date.now()): Run
           }
         : {}),
       nextEliteAt: this.waveState.nextEliteAtSec,
+      ...(hunt && this.config.bossPhaseRules && { bossPhaseRules: this.config.bossPhaseRules }),
       ...(hunt && rng && { hunt: { selection: hunt.selection, seed: this.seed >>> 0, rng } }),
       difficulty: { ...this.difficulty },
       expandedContent: this.expandedContent,

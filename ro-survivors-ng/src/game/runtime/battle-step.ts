@@ -5,7 +5,7 @@ import { isTidePillar } from '../bosses/deep_tide_rift/encounter';
 import { runSkillAtomTask } from '../skills/skill-atom-executor';
 import { OVERFLOW_CRIT_BASE } from '../combat/combat-overflow';
 import { canMonsterSprout, evaluateMonsterFlee } from '../monsters/monster-behaviors.rules';
-import { MonsterTier } from '../monsters/monster.constants';
+import { BOSS_FURY_MULTIPLIER, MonsterTier } from '../monsters/monster.constants';
 import { updateBattlePet } from '../pets/battle-pet';
 import { BASE_CRIT_MULT } from '../combat/formulas';
 import { MAX_STEP_SEC, MVP_TIMED_WINDOW_SEC, PLAYER_COLLISION_RADIUS, T3_BOSS_UP } from '../combat/battle-constants';
@@ -218,9 +218,12 @@ export function step(this: BattleStep, dtMs: number, input: BattleInput): Battle
     });
     for (const tick of dotTicks) {
       if (m.dead) break;
+      const before = m.hp;
       this.applyRawDamageToMonster(m, tick.amount, tick.crit, tick.skillId, undefined, tick.status);
       if (tick.bleedHeal > 0) {
-        this.applyBleedHeal(tick.bleedHeal);
+        const fraction = this.config.bossPhaseRules && m.tier !== MonsterTier.Normal && tick.amount > 0
+          ? Math.min(1, (before - m.hp) / tick.amount) : 1;
+        if (fraction > 0) this.applyBleedHeal(tick.bleedHeal * fraction);
       }
     }
   }
@@ -249,8 +252,9 @@ export function step(this: BattleStep, dtMs: number, input: BattleInput): Battle
       nowMs: this.elapsedMs,
       bounds: this.mapBounds,
       gcdMultiplier: this.endless && monster.tier === MonsterTier.Mvp ? 0.7 : 1,
-      cadence: !this.endless && this.waveState.script.stageTier >= 3 && this.difficulty.bossUp === 1
-        ? T3_BOSS_UP.cadence : 1,
+      bossPhaseRules: this.config.bossPhaseRules,
+      cadence: (monster.tierFury ? BOSS_FURY_MULTIPLIER : 1) *
+        (!this.endless && this.waveState.script.stageTier >= 3 && this.difficulty.bossUp === 1 ? T3_BOSS_UP.cadence : 1),
       allowSummons: !this.endless || monster.tier !== MonsterTier.Mvp,
       endless: Boolean(this.endless),
       allowFieldOnlyAttacks: !this.endless,
