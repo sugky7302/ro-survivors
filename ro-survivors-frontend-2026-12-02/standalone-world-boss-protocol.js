@@ -56,7 +56,7 @@ export const WORLD_BOSS_LOW_SHARE = .1;
 export const WORLD_BOSS_MAX_BURROWS = 3;
 // Phases of the shared pool, the same thresholds as the practice queen's HP.
 export const WORLD_BOSS_PHASES = Object.freeze({ eggs: .66, enraged: .33 });
-export const WORLD_BOSS_FIRST_POOL = 100000;
+export const WORLD_BOSS_FIRST_POOL = 90000;
 // The pool never drops below this. Raised 50 times (from 1000) after a pool at the
 // old floor lasted about 30 s against twenty players; a saved pool from before is
 // multiplied by WORLD_BOSS_POOL_SCALE once when the service loads it.

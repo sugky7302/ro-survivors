@@ -31,6 +31,13 @@ test("events open at 12:30 and 21:00 Taiwan time for half an hour", () => {
   assert.equal(worldBossWindow(NOON + 10 * 36e5).next.startsAt, NOON + 24 * 36e5);
 });
 
+test("a fresh world boss starts at 90,000 points unless explicitly configured", () => {
+  const now = () => NOON;
+  const { max, left } = createWorldBoss({ now }).view().event;
+  assert.deepEqual([max, left], [90000, 90000]);
+  assert.equal(createWorldBoss({ now, firstPool: 75000 }).view().event.max, 75000);
+});
+
 test("phases, points and the next pool follow the design", () => {
   assert.deepEqual([1, .67, .66, .34, .33, 0].map(worldBossPhase), [1, 1, 2, 2, 3, 3]);
   assert.equal(worldBossPoints(500, 1000), 500);
