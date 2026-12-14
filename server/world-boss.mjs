@@ -22,16 +22,11 @@ import {
 // makes the queen burrow, the pool enters a new phase or runs low, the last hit,
 // the escape. Players see the others' entries while they fight.
 //
-// times: ["HH:MM", ...] in Taiwan time, or "always" for back-to-back events (local trials).
+// times: "always" for hourly starts, or ["HH:MM", ...] in Taiwan time.
 export function createWorldBoss({ now = Date.now, times = WORLD_BOSS_DEFAULT_TIMES, minutes = WORLD_BOSS_DEFAULT_MINUTES,
   firstPool = WORLD_BOSS_FIRST_POOL, file = null, log = () => {}, random = Math.random } = {}) {
   if (!Number.isFinite(minutes) || minutes < 1 || minutes > 24 * 60) throw new RangeError("WORLD_BOSS_MINUTES must be 1–1440");
-  const length = minutes * 6e4;
-  const windowAt = at => {
-    if (times !== "always") return worldBossWindow(at, { times, minutes });
-    const start = Math.floor(at / length) * length, id = start => `T${new Date(start).toISOString().slice(0, 16).replace(/[-:T]/g, "")}`;
-    return { current: { id: id(start), startsAt: start, endsAt: start + length }, next: { id: id(start + length), startsAt: start + length, endsAt: start + 2 * length } };
-  };
+  const windowAt = at => worldBossWindow(at, { times, minutes });
   // aliases: an anonymous key linked to an account key; requests under the old key count for the account.
   let pool = firstPool, event = null, dirty = false, noticed = null;
   // Announcements for the south gate stream (party-server.mjs): "soon" before an
@@ -93,8 +88,10 @@ export function createWorldBoss({ now = Date.now, times = WORLD_BOSS_DEFAULT_TIM
   // Opens the current event, closes an expired one. Called on every request.
   function tick(at = now()) {
     if (event && !event.result && at >= event.endsAt) finish("escaped", event.endsAt);
-    const { current } = windowAt(at);
-    if (current && current.id !== event?.id) {
+    const { current, next } = windowAt(at);
+    // A snapshot may still contain a half-hour event from the old schedule.
+    // Never replace it with an earlier start or reopen the same time slot.
+    if (current && (!event || current.startsAt > event.startsAt)) {
       event = { id: current.id, startsAt: current.startsAt, endsAt: current.endsAt, max: pool, left: pool,
         result: null, endedAt: null, lastHit: null, players: new Map(), feed: [], feedSeq: 0, low: false };
       dirty = true;
@@ -103,7 +100,6 @@ export function createWorldBoss({ now = Date.now, times = WORLD_BOSS_DEFAULT_TIM
     }
     // The coming event is announced once, WORLD_BOSS_NOTICE_MINUTES before it, but
     // not while the current one is still being fought (back-to-back events).
-    const { next } = windowAt(at);
     const fighting = event && !event.result && at >= event.startsAt && at < event.endsAt;
     if (next && !fighting && next.startsAt - at <= WORLD_BOSS_NOTICE_MINUTES * 6e4 && noticed !== next.id && next.id !== event?.id) {
       noticed = next.id;

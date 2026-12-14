@@ -62,8 +62,8 @@ export const WORLD_BOSS_FIRST_POOL = 90000;
 // multiplied by WORLD_BOSS_POOL_SCALE once when the service loads it.
 export const WORLD_BOSS_MIN_POOL = 50000;
 export const WORLD_BOSS_POOL_SCALE = 50;
-// Taiwan time; the service may be configured with other times.
-export const WORLD_BOSS_DEFAULT_TIMES = Object.freeze(["12:30", "21:00"]);
+// An hourly start and the length of the hunt are independent.
+export const WORLD_BOSS_DEFAULT_TIMES = "always";
 export const WORLD_BOSS_DEFAULT_MINUTES = 30;
 
 const ID = /^[A-Za-z0-9_-]{16,64}$/, RUN = /^[A-Za-z0-9_-]{8,40}$/;
@@ -121,9 +121,21 @@ export function nextWorldBossPool(pool, { result, minutes, share, players = 1 },
   return Math.max(WORLD_BOSS_MIN_POOL, Math.round(next / 100) * 100);
 }
 
-// Event windows: times are "HH:MM" in the given UTC offset (minutes), each
-// lasting `minutes`. Returns the window containing `at`, or null, and the next start.
+// "always" starts a hunt on the hour. Explicit HH:MM lists use the given
+// UTC offset. An empty interval still reports the next scheduled start.
 export function worldBossWindow(at, { times = WORLD_BOSS_DEFAULT_TIMES, minutes = WORLD_BOSS_DEFAULT_MINUTES, offset = 480 } = {}) {
+  if (times === "always") {
+    const duration = minutes * 6e4;
+    // Longer custom hunts retain their old cadence rather than overlapping.
+    const interval = Math.max(36e5, duration);
+    const start = Math.floor(at / interval) * interval;
+    // Preserve the service's UTC IDs so a restart can resume an open event.
+    const window = startsAt => ({
+      id: "T" + new Date(startsAt).toISOString().slice(0, 16).replace(/[-:T]/g, ""),
+      startsAt, endsAt: startsAt + duration,
+    });
+    return { current: at < start + duration ? window(start) : null, next: window(start + interval) };
+  }
   const day = 864e5, local = at + offset * 6e4, midnight = Math.floor(local / day) * day - offset * 6e4;
   const starts = [];
   for (const dayStart of [midnight - day, midnight, midnight + day]) for (const time of times) {

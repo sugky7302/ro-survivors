@@ -14,21 +14,78 @@ import {
   worldBossFeedReader, worldBossFeedText, worldBossResultHtml,
 } from "../ro-survivors-frontend-2026-12-02/standalone-world-boss.js";
 
-// 2026-12-11 12:30 Taiwan time is 04:30 UTC.
-const NOON = Date.UTC(2026, 11, 11, 4, 30);
+// 2026-12-11 12:00 Taiwan time is 04:00 UTC.
+const NOON = Date.UTC(2026, 11, 11, 4);
 const PID = "player-aaaaaaaaaaaa", OTHER = "player-bbbbbbbbbbbb", KEY = `anon:${PID}`;
 // A report as the service sees it, after the HTTP layer resolved the player key.
 const report = (id, run, seq, points, name = "測試") => ({ key: `anon:${id}`, name, job: "knight", run, seq, points });
 const ask = (id, run, seq, points, name = "測試") => ({ kind: "anon", id, name, job: "knight", run, seq, points });
 
-test("events open at 12:30 and 21:00 Taiwan time for half an hour", () => {
-  assert.equal(worldBossWindow(NOON - 1).current, null);
-  assert.equal(worldBossWindow(NOON - 1).next.startsAt, NOON);
-  assert.deepEqual(worldBossWindow(NOON + 29 * 6e4).current, { id: "202612111230", startsAt: NOON, endsAt: NOON + 18e5 });
-  assert.equal(worldBossWindow(NOON + 18e5).current, null);
-  assert.equal(worldBossWindow(NOON + 18e5).next.startsAt, NOON + 8.5 * 36e5);
-  // After 21:00 the next one is tomorrow's 12:30.
-  assert.equal(worldBossWindow(NOON + 10 * 36e5).next.startsAt, NOON + 24 * 36e5);
+test("one hunt starts on each hour, including midnight, and no new hunt starts at half past", () => {
+  const boss = createWorldBoss();
+  const opened = [];
+  boss.subscribe((type, data) => { if (type === "open") opened.push(data.startsAt); });
+  for (let hour = 0; hour < 24; hour++) {
+    const start = NOON + hour * 36e5;
+    const next = start + 36e5;
+    const window = worldBossWindow(start);
+    assert.equal(window.current.startsAt, start);
+    assert.equal(window.current.endsAt, start + 18e5);
+    assert.equal(window.next.startsAt, next);
+    assert.equal(boss.view(null, start).active, true);
+    assert.equal(boss.view(null, start + 18e5 - 1).active, true);
+    const closed = boss.view(null, start + 18e5);
+    assert.equal(closed.active, false);
+    assert.equal(closed.event.result, "escaped");
+    assert.equal(closed.next, next);
+    assert.equal(boss.view(null, next - 1).event.id, window.current.id);
+  }
+  assert.deepEqual(opened, Array.from({length:24}, (_, i) => NOON + i * 36e5));
+});
+
+test("defeating the queen early does not restart her before the next hour", () => {
+  let at = NOON;
+  const boss = createWorldBoss({ now: () => at, times: "always", minutes: 30, firstPool: 100 });
+  const notices = [];
+  boss.subscribe(type => notices.push(type));
+  boss.report(report(PID, "run-hourly", 1, 500));
+  assert.equal(boss.view().event.result, "defeated");
+  at += 30 * 6e4;
+  assert.equal(boss.view().active, false);
+  assert.equal(boss.view().next, NOON + 36e5);
+  at += 15 * 6e4;
+  boss.tick(); boss.tick();
+  at += 15 * 6e4;
+  assert.equal(boss.view().active, true);
+  assert.deepEqual(notices.filter(type => type !== "feed"), ["open", "soon", "open"]);
+});
+
+test("custom Taiwan times can still select two daily starts", () => {
+  const windowAt = at => worldBossWindow(at, { times: ["12:30","21:00"], minutes: 30 });
+  const first = NOON + 18e5;
+  assert.equal(windowAt(first - 1).current, null);
+  assert.equal(windowAt(first - 1).next.startsAt, first);
+  assert.deepEqual(windowAt(first).current, { id: "202612111230", startsAt: first, endsAt: first + 18e5 });
+  assert.equal(windowAt(first + 18e5).current, null);
+  assert.equal(windowAt(first + 18e5).next.startsAt, NOON + 9 * 36e5);
+  assert.equal(windowAt(first + 10 * 36e5).next.startsAt, first + 24 * 36e5);
+});
+
+test("upgrading during a legacy half-hour hunt preserves its progress until the next hour", () => {
+  const folder = mkdtempSync(join(tmpdir(), "world-boss-hourly-")), file = join(folder, "state.json");
+  try {
+    let at = NOON + 35 * 6e4;
+    const old = createWorldBoss({now: () => at, file, times:["12:30"], minutes:30});
+    old.report(report(PID, "run-legacy", 1, 500));
+    old.save();
+    const boss = createWorldBoss({now: () => at, file});
+    assert.equal(boss.view(KEY).me.points, 500);
+    assert.equal(boss.view().event.startsAt, NOON + 18e5);
+    assert.equal(boss.view().next, NOON + 36e5);
+    at = NOON + 36e5;
+    assert.equal(boss.view().event.startsAt, at);
+    assert.equal(boss.view(KEY).me.points, 0);
+  } finally { rmSync(folder, { recursive: true, force: true }); }
 });
 
 test("a fresh world boss starts at 90,000 points unless explicitly configured", () => {
@@ -136,11 +193,11 @@ test("an event that runs out of time ends with the queen escaping, and the next 
   assert.equal(view.event.result, "escaped");
   assert.deepEqual(view.me, { points: 500, pooled: 500, rank: 1 });
   assert.equal(boss.pool, 80000);
-  at = NOON + 8.5 * 36e5 + 1000;
-  const evening = boss.view(KEY);
-  assert.equal(evening.active, true);
-  assert.equal(evening.event.max, 80000);
-  assert.deepEqual(evening.me, { points: 0, pooled: 0, rank: null });
+  at = NOON + 36e5 + 1000;
+  const next = boss.view(KEY);
+  assert.equal(next.active, true);
+  assert.equal(next.event.max, 80000);
+  assert.deepEqual(next.me, { points: 0, pooled: 0, rank: null });
 });
 
 test("an anonymous player linked to an account keeps their points, and the old id counts for the account", () => {
@@ -344,7 +401,7 @@ test("an event that runs out says so in the feed, the feed stays short and survi
     at += 1000;
     const again = createWorldBoss({ now: () => at, firstPool: 1e6, file });
     assert.equal(again.view().event.feed.at(-1).name, `玩家${WORLD_BOSS_FEED_KEEP + 9}`);
-    at = NOON + 36e5 + 1000;
+    at = NOON + 18e5 + 1000;
     assert.equal(again.view().event.feed.at(-1).type, "escaped");
   } finally { rmSync(folder, { recursive: true, force: true }); }
 });
@@ -470,8 +527,8 @@ test("the service announces the coming event fifteen minutes ahead, its opening,
 });
 
 test("back-to-back events announce the next one only once the current one is over", () => {
-  let at = NOON + 16 * 6e4;
-  const boss = createWorldBoss({ times: "always", minutes: 30, now: () => at, firstPool: 3000 });
+  let at = NOON + 46 * 6e4;
+  const boss = createWorldBoss({ times: "always", minutes: 60, now: () => at, firstPool: 3000 });
   const heard = [];
   boss.subscribe((type, data) => heard.push(type === "feed" ? data.type : type));
   boss.tick();
