@@ -1,9 +1,4 @@
-/**
- * 特殊副本（原 Ms008 NPC）選單的純資料與規則。
- * 對齊上游 `main-B5fPZH1M.js` 的 `openSpecialDungeons`：
- * 左側列出可挑戰的特殊副本，右側顯示橫幅、規則、獎品、全部頭目與升級累積選項。
- * 目前只有 Ms008 的挑戰（單機場次 `mvp_arena`），線上組隊版本不移植。
- */
+/** 遠征地圖特殊區域的規則、獎品與首領出場資料。 */
 
 import { MonsterTier } from '../../monsters/monster.constants';
 import { getMonster } from '../../monsters/monsters.rules';
@@ -26,9 +21,9 @@ export interface SpecialDungeonEntry {
   /** 規則條列的翻譯 key，依原作順序顯示。 */
   readonly ruleKeys: readonly string[];
   /** 獎品卡 ID（Baphomet Card）與其說明翻譯 key。 */
-  readonly prizeCardId: number;
-  readonly prizeKey: string;
-  readonly prizeClaimedKey: string;
+  readonly prizeCardId?: number;
+  readonly prizeKey?: string;
+  readonly prizeClaimedKey?: string;
 }
 
 /** 每個頭目在副本中的登場資訊；`mvp` 區分 MVP 與 Mini。 */
@@ -41,7 +36,7 @@ export interface SpecialDungeonBoss {
 /** 特殊副本的寶箱固定價格（原作 `arena.arena?.chestCost ?? 1`）。 */
 export const SPECIAL_DUNGEON_CHEST_COST = 1;
 
-/** 選單中的副本清單。目前只有 Ms008，後續副本可在此追加。 */
+/** 遠征地圖依關卡識別碼查詢特殊規則，僅有獎品的區域顯示領取狀態。 */
 export const SPECIAL_DUNGEONS: readonly SpecialDungeonEntry[] = [
   {
     id: 'ms008',
@@ -59,6 +54,11 @@ export const SPECIAL_DUNGEONS: readonly SpecialDungeonEntry[] = [
     prizeCardId: 94147,
     prizeKey: 'stage.special.ms008.prize',
     prizeClaimedKey: 'stage.special.ms008.prizeClaimed',
+  },
+  {
+    id: 'ant_nest', stageId: 'ant_nest', bannerStageId: 'ant_hell', previewBossId: 'maya',
+    nameKey: 'stage.antNest.name', subtitleKey: 'stage.antNest.subtitle',
+    ruleKeys: ['stage.antNest.rule1', 'stage.antNest.rule2', 'stage.antNest.rule3'],
   },
 ];
 

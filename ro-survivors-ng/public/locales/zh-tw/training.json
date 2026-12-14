@@ -73,5 +73,9 @@
     "bossNeedsId": "請用 {command} 指定首領。",
     "commandUsage": "用法 {command}",
     "invalidCommand": "請輸入有效的斜線指令。"
+  },
+  "maya": {
+    "challenge": "挑戰蟻后",
+    "queued": "切換為蟻后。練習不會儲存進度。"
   }
 }

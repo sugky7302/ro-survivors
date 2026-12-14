@@ -43,6 +43,7 @@ export const STAGE_BGM_MAP: Readonly<Record<string, BgmId>> = {
   prontera: 'field',
   prt_castle: 'prontera',
   endless: 'endless',
+  ant_nest: 'ant_hell',
   mvp_arena: 'endless',
 };
 

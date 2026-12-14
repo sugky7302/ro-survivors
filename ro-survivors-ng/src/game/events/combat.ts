@@ -64,6 +64,10 @@ export type DamageNumberSeries = SkillHitGroup;
 
 /** 保存一次已結算的傷害回饋，排程僅延後呈現。 */
 export interface CombatDamageFeedback extends SkillPoint {
+  /** 一次結算要拆成的顯示段數，不代表新的命中或觸發。 */
+  readonly hitCount?: number;
+  /** 僅累加同一施放群組對同一目標的實際傷害，不含視覺回音。 */
+  readonly sumHits?: true;
   readonly type: 'damage';
   readonly amount: number;
   readonly crit: boolean;

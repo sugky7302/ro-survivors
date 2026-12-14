@@ -73,5 +73,9 @@
     "bossNeedsId": "Use {command} to specify a boss.",
     "commandUsage": "Usage: {command}",
     "invalidCommand": "Enter a valid slash command."
+  },
+  "maya": {
+    "challenge": "Fight Maya",
+    "queued": "Maya selected. Practice progress is temporary."
   }
 }

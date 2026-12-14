@@ -873,7 +873,6 @@ export class WikiDialogComponent {
     { sprite: 'npc_kafra', name: 'wiki.guide.presetKafra', desc: 'wiki.guide.saves3PresetsPerCharacterWithTheirStatsTalent' },
     { sprite: 'npc_stylist', name: 'wiki.guide.stylist', desc: 'wiki.guide.changesHairstyleHairColourAndClothingDyeForFr' },
     { sprite: 'npc_librarian', name: 'wiki.guide.librarian', desc: 'wiki.guide.meThisWiki' },
-    { sprite: 'npc_lantern_girl', name: 'wiki.guide.festivalHost', desc: 'wiki.guide.takesYouToTheLanternFestivalTheSeasonalStageI' },
     { sprite: 'npc_jeweler', name: 'wiki.guide.jeweler', desc: 'wiki.guide.breaksJewelsIntoGemDustCraftsNewOnesAndSocket' },
     { sprite: 'npc_tower', name: 'wiki.guide.towerGuardian', desc: 'wiki.guide.theEndlessTowerGateEndlessWaves' },
   ] as const;

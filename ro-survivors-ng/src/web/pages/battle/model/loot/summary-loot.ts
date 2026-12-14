@@ -8,7 +8,7 @@ import { translateItemAssetName } from '@web/ui/item';
 import type { GearAffix } from '@game/equipment';
 import { getRarityByIndex } from '@web/shared/rarity';
 import { PET_CATALOG } from '@game/inventory';
-import { FESTIVAL_BALL_CARD_SOURCES, type BattleSummary, getActiveSkillSpec, QUALITY_EPIC } from '@game/stages';
+import { FESTIVAL_RECIPES, FESTIVAL_FRAGMENT_IDS, type BattleSummary, getActiveSkillSpec, QUALITY_EPIC } from '@game/stages';
 import {
   resolveManifestCardImageUrl, resolveManifestIconUrl, resolveManifestItemIconUrl, type AssetManifest,
 } from '@web/adapters/assets';
@@ -98,18 +98,12 @@ export function buildSummaryLootItems(
   }
 
   for (const ballIndex of summary.runBalls) {
-    const ball = FESTIVAL_BALL_CARD_SOURCES.find((source) => source.ballIndex === ballIndex);
-    if (!ball) continue;
-    const names = ball.cardIds.map((id) => {
-      const card = getCardById(id) ?? getExpandedCardById(id);
-      return card ? translate(card.englishName ?? card.name) : `#${id}`;
-    });
+    const recipe = FESTIVAL_RECIPES[ballIndex];
+    if (!recipe) continue;
     items.push({
-      icon: manifest ? (resolveManifestItemIconUrl(manifest, ball.itemId) ?? '') : '',
-      title: translate(ball.nameKey),
-      quality: 0,
-      subtitle: translate('battle.ui.festival'),
-      details: [translate('battle.ui.canDrop'), ...names],
+      icon: manifest ? (resolveManifestItemIconUrl(manifest, FESTIVAL_FRAGMENT_IDS[recipe.index]) ?? '') : '',
+      title: translate(recipe.nameKey), quality: 0, subtitle: translate('battle.ui.festival'),
+      details: [translate('festival.event.fragmentsUsedToCraftIncense')],
     });
   }
 

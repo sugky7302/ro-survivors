@@ -53,7 +53,9 @@
         }
       </nav>
     }
-    @if (selectedRow(); as row) {
+    @if (special(); as zone) {
+      <ro-special-region [selected]="zone" [claimed]="claimed()" />
+    } @else if (selectedRow(); as row) {
       <div class="stg-banner banner-box" aria-live="polite">
         @for (stage of [row.stage]; track stage.id) {
           <img class="banner-art" [src]="bannerUrl(stage.id)" alt="" (error)="onBannerError($event)" />
@@ -68,6 +70,14 @@
           <p>{{ stageText(row.stage.id, 'place') | translate }} · {{ bossType(true) }} {{ monsterName(row.stage.mvp.id) }}</p>
         </div>
       </div>
+      @if (service() === 'festival') {
+        <section class="stg-sec">
+          <p>{{ 'stage.journey.festival' | translate }}</p>
+          @if (stash(); as inventory) {
+            <ro-festival-offerings [stash]="inventory" [(incense)]="incense" [cosmetics]="cosmetics()" (changed)="offeringsChanged.emit($event)" />
+          }
+        </section>
+      }
       @if (hunt()) {
         <ro-hunt-sources [expanded]="expandedContent.enabled()" [stage]="row.stage.id" [tier]="row.stage.tier"
           [config]="difficulty()" (chosen)="selectById($event)" />
@@ -192,7 +202,10 @@
     @if (!listOpen()) {
       <span class="map-score">{{ 'stage.selector.gearscore' | translate }} {{ gearScore() }}</span>
     }
-    @if (service(); as npc) {
+    @if (special() || service() === 'festival') {
+      <button type="button" roButton variant="primary" data-action="region" [disabled]="!current().status.canEnter"
+        (click)="departRegion()">{{ 'stage.selector.setOut' | translate }}</button>
+    } @else if (service(); as npc) {
       <button type="button" roButton variant="primary" data-action="service" (click)="serviceRequested.emit(npc)">
         {{ ('npc.interact.' + npc) | translate }}
       </button>

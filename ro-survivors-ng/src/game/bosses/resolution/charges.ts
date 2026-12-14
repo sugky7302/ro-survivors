@@ -44,7 +44,7 @@ export function hitGroundCharge(
   }
 }
 
-/** 沿衝鋒排定水花或火花。沿線工作執行時才讀取實際位置。 */
+/** 沿衝鋒排定軌跡特效與傷害區。沿線工作執行時才讀取實際位置。 */
 export function enqueueChargeTrail(
   tree: TreeBinding, task: Extract<BossAtomTask, { type: 'impact' }>,
   area: Extract<BattleBossArea, { kind: 'line' }>, charge: NonNullable<typeof task.chargeTrail>,
@@ -63,6 +63,10 @@ export function enqueueChargeTrail(
       case 'dark':
       case 'gold':
         enqueueBossAtom(tree.queue, { ...step, type: 'dashColored', style: trail.material });
+        break;
+      case 'acid':
+        enqueueBossAtom(tree.queue, { type: 'dashAcid', at: step.at, handle, skillKey,
+          radius: area.width * 0.55, durationMs: trail.durationMs, multiplier: trail.multiplier });
         break;
       case 'fire':
         enqueueBossAtom(tree.queue, { ...step, type: 'dashFire', fx: fireTrailSprites[Math.floor(rng!() * 3)]!,

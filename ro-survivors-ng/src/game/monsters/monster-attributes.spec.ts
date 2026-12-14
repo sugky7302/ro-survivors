@@ -20,7 +20,7 @@ describe('怪物屬性、種族與體型資料完整性（擴充內容 E1）', (
     const validRaces = new Set<string>(MONSTER_RACES);
     const validSizes = new Set<string>(MONSTER_SIZES);
 
-    expect(MONSTERS.length).toBe(141);
+    expect(MONSTERS.length).toBe(149);
     const missing: string[] = [];
 
     for (const monster of MONSTERS) {

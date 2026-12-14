@@ -469,8 +469,12 @@ export function applyRawDamageToMonster(
   const killed = monster.hp <= 0;
   this.recordSkillDamage(skillId, part ?? status ?? 'Golpe', clampedDamage, amount, killed);
 
+  const display = status ? undefined : ACTIVE_SKILL_SPECS[skillId]?.damageNumbers;
+  const hitCount = display && 'hitCount' in display && !numberSeries ? display.hitCount : undefined;
   const event: BattleEvent = {
     type: 'damage',
+    ...(hitCount && { hitCount }),
+    ...(numberSeries && display && 'sumHits' in display && { sumHits: true as const }),
     x: monster.x,
     y: monster.y,
     amount,

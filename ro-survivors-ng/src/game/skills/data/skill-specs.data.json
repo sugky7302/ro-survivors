@@ -635,6 +635,7 @@
     },
     "double_strafe": {
       "id": "double_strafe",
+      "damageNumbers": { "sumHits": true },
       "icon": "ac_double",
       "type": "projectile",
       "tags": [
@@ -3580,6 +3581,7 @@
     },
     "jupitel_thunder": {
       "id": "jupitel_thunder",
+      "damageNumbers": { "hitCount": 12 },
       "icon": "wz_jupitel",
       "type": "projectile",
       "tags": [
@@ -4620,6 +4622,7 @@
     },
     "sonic_blow": {
       "id": "sonic_blow",
+      "damageNumbers": { "hitCount": 8 },
       "icon": "as_sonicblow",
       "type": "single",
       "tags": [

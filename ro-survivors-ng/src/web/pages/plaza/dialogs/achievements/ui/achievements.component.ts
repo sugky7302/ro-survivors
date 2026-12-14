@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import {
   ACHIEVEMENT_CATALOG, ACHIEVEMENT_CATEGORIES, ACHIEVEMENT_PERKS, ACHIEVEMENT_STORAGE_KEY,
-  achievementPoints, buyAchievementPerk, completedAchievements, markAchievementsSeen, measureAchievement,
+  cosmeticDefinition, achievementPoints, buyAchievementPerk, completedAchievements, markAchievementsSeen, measureAchievement,
   normalizeAchievements, petAchievementInputs, unseenAchievements, type AchievementDefinition,
   type AchievementProgress, type PerkId, parsePetCollection, PET_STORAGE_KEY,
 } from '@game/inventory';
@@ -121,7 +121,7 @@ export class AchievementsComponent {
 
   /** 取得成就獎勵的替代文字。 */
   protected rewardName(id: number): string {
-    return getEquipmentById(id) ? equipmentNameKey(id) : String(id);
+    return cosmeticDefinition(id)?.nameKey ?? (getEquipmentById(id) ? equipmentNameKey(id) : String(id));
   }
 
   /** 購買一級強化並儲存成就進度。購買失敗時顯示原因。 */

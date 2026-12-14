@@ -133,5 +133,11 @@
       "name": "Focus",
       "desc": "Uma habilidade ou item aparece com prioridade nos sorteios (×3) pelo resto da partida."
     }
+  },
+  "lantern": {
+    "watch": "Guardião das luzes",
+    "watchGoal": "Derrote a Dama Branca em Louyang.",
+    "snake": "Sob o lago",
+    "snakeGoal": "Derrote o Senhor das Serpentes em Louyang."
   }
 }

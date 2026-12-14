@@ -579,5 +579,29 @@
   },
   "zombie": {
     "name": "腐屍"
+  },
+  "andre": {
+    "name": "工蟻"
+  },
+  "piere": {
+    "name": "皮爾"
+  },
+  "deniro": {
+    "name": "迪尼羅"
+  },
+  "vitata": {
+    "name": "維塔塔"
+  },
+  "giearth": {
+    "name": "吉爾斯"
+  },
+  "soldierAndre": {
+    "name": "兵蟻"
+  },
+  "antEgg": {
+    "name": "蟻卵"
+  },
+  "maya": {
+    "name": "蟻后"
   }
 }

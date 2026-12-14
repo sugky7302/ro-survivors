@@ -3,6 +3,11 @@ import {
   MONSTER_ELEMENTS, MONSTER_RACES, MONSTER_SIZES, MonsterElement, MonsterRace, MonsterSize,
 } from '../../monsters/monster-attributes';
 
+/** 對應魔物目錄的訓練目標。只有蟻后會主動攻擊。 */
+export const PracticeTarget = { Poring: 'poring', Maya: 'maya' } as const;
+/** 限制訓練場可生成的魔物，避免載入一般關卡的其他首領。 */
+export type PracticeTarget = (typeof PracticeTarget)[keyof typeof PracticeTarget];
+
 /** 假人的生命、防禦與命中分類。 */
 export interface DummySetup {
   readonly hp: number;
@@ -23,6 +28,7 @@ export const DEFAULT_DUMMY_SETUP: DummySetup = {
 export type TrainingIntent =
   | { readonly type: 'replaceDummies'; readonly count: number; readonly setup: DummySetup }
   | { readonly type: 'updateDummies'; readonly setup: DummySetup }
+  | { readonly type: 'challengeMaya' }
   | { readonly type: 'clearDummies' }
   | { readonly type: 'grantRunItem'; readonly itemId: string; readonly quality: number }
   | { readonly type: 'useRunItem'; readonly instanceId: string }
@@ -117,6 +123,7 @@ export function validateTrainingIntent(raw: unknown, view: TrainingToolsView): T
       return { ok: true, intent: type === 'replaceDummies' && typeof count === 'number'
         ? { type, count, setup } : { type: 'updateDummies', setup } };
     }
+    case 'challengeMaya':
     case 'clearDummies':
       return { ok: true, intent: { type } };
     case 'setSkill':

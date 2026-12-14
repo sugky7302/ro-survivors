@@ -7,8 +7,8 @@ import { buildKeyedGearAffixLines, formatGearAffixLine, equipmentGroupId } from 
 import { formatItemDisplayName, COLLECTION_EQUIPMENT_IDS, EQUIPMENT_CATALOG, isRelicItem } from '@game/equipment';
 import { getFirstJobs, getSecondJobs, jobTranslationKey } from '@game/jobs';
 import { getMonster } from '@game/monsters';
-import { FESTIVAL_BALL_CARD_SOURCES, getStageEncounters, listStages } from '@game/stages';
-import { FESTIVAL_BALL_NAME_KEYS, stageTranslationKey } from '@web/ui/stage';
+import { FESTIVAL_RECIPES, getStageEncounters, listStages } from '@game/stages';
+import { stageTranslationKey } from '@web/ui/stage';
 import { getJobLineage } from '@game/skills';
 import { ExpandedContentSetting } from '@web/adapters/settings';
 import { AssetManifestService, resolveAssetUrl } from '@web/adapters/assets';
@@ -21,7 +21,6 @@ interface DropEntry {
   readonly stageIndex: number;
   readonly mob: string | null;
   readonly boss: boolean;
-  readonly ballIndex?: 0 | 1 | 2;
 }
 
 const EQUIP_SLOT_ORDER: readonly GearSlotKind[] = [
@@ -60,7 +59,7 @@ function buildEquipmentDropIndex(expanded: boolean): ReadonlyMap<number, readonl
       list = [];
       index.set(itemId, list);
     }
-    if (!list.some((x) => x.stageIndex === entry.stageIndex && x.mob === entry.mob && x.ballIndex === entry.ballIndex)) {
+    if (!list.some((x) => x.stageIndex === entry.stageIndex && x.mob === entry.mob)) {
       list.push(entry);
     }
   };
@@ -96,7 +95,7 @@ function buildCardDropIndex(expanded: boolean): ReadonlyMap<number, readonly Dro
       list = [];
       index.set(cardId, list);
     }
-    if (!list.some((x) => x.stageIndex === entry.stageIndex && x.mob === entry.mob && x.ballIndex === entry.ballIndex)) {
+    if (!list.some((x) => x.stageIndex === entry.stageIndex && x.mob === entry.mob)) {
       list.push(entry);
     }
   };
@@ -108,9 +107,9 @@ function buildCardDropIndex(expanded: boolean): ReadonlyMap<number, readonly Dro
         const cardId = encounters[mobId]?.card;
         if (cardId) add(cardId, { stageIndex, mob: mobId, boss: false });
       }
-      for (const ball of FESTIVAL_BALL_CARD_SOURCES) {
-        for (const cardId of ball.cardIds) {
-          add(cardId, { stageIndex, mob: null, boss: false, ballIndex: ball.ballIndex });
+      for (const { sources } of FESTIVAL_RECIPES) {
+        for (const { id: mob, cardId } of sources) {
+          if (cardId) add(cardId, { stageIndex, mob, boss: true });
         }
       }
       return;
@@ -403,10 +402,6 @@ export class WikiReferenceComponent {
 
   /** 顯示卡片和裝備資料中的節慶、怪物或關卡掉落來源。 */
   private formatDropSource(drop: DropEntry): string {
-    if (drop.ballIndex !== undefined) {
-      const nameKey = FESTIVAL_BALL_NAME_KEYS[drop.ballIndex];
-      return nameKey ? this.i18n.translate(nameKey) : '';
-    }
     if (drop.mob) {
       const encounter = getStageEncounters(this.expandedContent.enabled())[drop.mob];
       const mobName =

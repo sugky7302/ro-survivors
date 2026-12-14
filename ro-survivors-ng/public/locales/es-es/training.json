@@ -73,5 +73,9 @@
     "bossNeedsId": "Usa {command} para indicar un jefe.",
     "commandUsage": "Uso: {command}",
     "invalidCommand": "Introduce un comando de barra válido."
+  },
+  "maya": {
+    "challenge": "Desafiar a Maya",
+    "queued": "Maya seleccionada. La práctica no se guarda."
   }
 }

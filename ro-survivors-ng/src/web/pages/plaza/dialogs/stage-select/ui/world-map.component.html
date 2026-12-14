@@ -8,7 +8,7 @@
       @let target = place.selected;
       @let entry = target.entry;
       @let active = current().entry.locationId === entry.locationId;
-      @let name = (entry.locationId === 'plaza' ? 'stage.world.plaza' : stageText(entry.stageId)) | translate;
+      @let name = (entry.locationId === 'plaza' ? 'stage.world.plaza' : entry.stageId === 'ant_nest' ? 'stage.antNest.place' : stageText(entry.stageId)) | translate;
       <div class="point" [style.left.%]="entry.position[0] * 100" [style.top.%]="entry.position[1] * 100">
         <button type="button" class="pin" [attr.data-location]="entry.locationId"
           [attr.aria-pressed]="active" [class.locked]="!target.status.canEnter" [title]="name"

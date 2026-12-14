@@ -1,7 +1,8 @@
 import type { BgmId } from './types';
 
-/** 原作 `assets/bgm/` 的 15 首 BGM 清單，含 1.4 的獸人村與迷宮。 */
+/** 原作 `assets/bgm/` 的 BGM 清單，含 1.4 的獸人村與迷宮。 */
 export const BGM_IDS: readonly BgmId[] = [
+  'ant_hell',
   'title',
   'prontera',
   'field',

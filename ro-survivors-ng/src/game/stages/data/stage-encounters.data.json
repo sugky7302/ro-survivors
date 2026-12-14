@@ -935,33 +935,9 @@
       "card": 4038
     }
   },
-  "festivalCards": [
-    {
-      "ballIndex": 0,
-      "itemId": 25761,
-      "nameKey": "festival.ball.standard",
-      "cardIds": [
-        4210,
-        4259,
-        4227,
-        4217
-      ]
-    },
-    {
-      "ballIndex": 1,
-      "itemId": 25764,
-      "nameKey": "festival.ball.whiteLady",
-      "cardIds": [
-        4372
-      ]
-    },
-    {
-      "ballIndex": 2,
-      "itemId": 25759,
-      "nameKey": "festival.ball.evilSnakeLord",
-      "cardIds": [
-        4330
-      ]
-    }
+  "festivalRecipes": [
+    { "nameKey": "festival.fragment.standard", "price": 10 },
+    { "nameKey": "festival.fragment.whiteLady", "price": 3 },
+    { "nameKey": "festival.fragment.evilSnakeLord", "price": 2 }
   ]
 }

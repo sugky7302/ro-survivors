@@ -42,6 +42,8 @@ export interface AchievementInputs {
 
 /** 一次結算的擊殺明細。首領列表補足未列入擊殺明細的首領。 */
 export interface AchievementRun {
+  readonly stage?: string;
+  readonly cheated?: boolean;
   readonly characterId: string;
   readonly job: JobId;
   readonly kills: number;

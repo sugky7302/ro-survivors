@@ -18,9 +18,9 @@ import {
 } from './index';
 
 describe('關卡靜態資料完整性', () => {
-  it('包含完整 12 個選單關卡與 3 個特殊模式關卡', () => {
+  it('包含完整 12 個選單關卡與 4 個特殊模式關卡', () => {
     expect(STAGES).toHaveLength(12);
-    expect(Object.keys(SPECIAL_STAGES).sort()).toEqual(['endless', 'mvp_arena', 'sunken_story']);
+    expect(Object.keys(SPECIAL_STAGES).sort()).toEqual(['ant_nest', 'endless', 'mvp_arena', 'sunken_story']);
     expect(getStageById('prontera')?.tier).toBe(1);
     expect(getStageById('louyang')?.season).toBe(true);
     expect(getSpecialStageById('endless')?.monsters.length).toBeGreaterThan(0);

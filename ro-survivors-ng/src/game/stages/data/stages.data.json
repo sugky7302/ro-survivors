@@ -241,7 +241,7 @@
       ],
       "name": "stage.sewer.name",
       "place": "stage.sewer.place",
-      "jobExp": 1.0,
+      "jobExp": 1,
       "ramp": {
         "hp": 0.25,
         "damage": 0.5,
@@ -347,7 +347,7 @@
       ],
       "name": "stage.sunken.name",
       "place": "stage.sunken.place",
-      "jobExp": 2.0,
+      "jobExp": 2,
       "ramp": {
         "hp": 0.15,
         "damage": 0.4,
@@ -749,7 +749,7 @@
       ],
       "name": "stage.payonCave.name",
       "place": "stage.payonCave.place",
-      "jobExp": 3.0,
+      "jobExp": 3,
       "charExp": 0.02,
       "climb": 3,
       "mobDmg": 0.75,
@@ -1482,7 +1482,7 @@
       ],
       "name": "stage.louyang.name",
       "place": "stage.louyang.place",
-      "jobExp": 3.0,
+      "jobExp": 3,
       "ramp": {
         "hp": 0.104,
         "damage": 0.3,
@@ -1827,6 +1827,109 @@
         }
       ],
       "name": "stage.mvpArena.name"
+    },
+    "ant_nest": {
+      "id": "ant_nest",
+      "name": "stage.antNest.name",
+      "map": "anthell02",
+      "tier": 3,
+      "spawnCell": [
+        234,
+        241
+      ],
+      "runLength": 600,
+      "jobCap": 46,
+      "charExp": 1.5,
+      "gemExp": 1.3,
+      "jobExp": 3.5,
+      "ramp": {
+        "hp": 0.104,
+        "damage": 0.3,
+        "gems": 0.25,
+        "full": 450,
+        "early": {
+          "hp": 0.24,
+          "until": 60
+        }
+      },
+      "mobHp": 0.791,
+      "mobAtk": 0.857,
+      "mobDmg": 0.75,
+      "climb": 2.059,
+      "hpClimb": 2.091,
+      "mobCurve": {
+        "like": "payon_cave",
+        "mult": 2.310404096000001
+      },
+      "monsters": [
+        "andre",
+        "piere",
+        "deniro",
+        "vitata",
+        "giearth",
+        "soldier_andre"
+      ],
+      "minis": [],
+      "mvp": {
+        "id": "maya",
+        "t": 120,
+        "stats": {
+          "level": 50,
+          "hp": 3368421,
+          "damage": 120,
+          "exp": 3400
+        }
+      },
+      "waves": [
+        {
+          "from": 0,
+          "to": 60,
+          "pool": [
+            "andre",
+            "piere",
+            "deniro"
+          ],
+          "perSecond": 1.4,
+          "maxAlive": 60
+        },
+        {
+          "from": 60,
+          "to": 120,
+          "pool": [
+            "andre",
+            "piere",
+            "deniro",
+            "vitata",
+            "giearth"
+          ],
+          "perSecond": 2.4,
+          "maxAlive": 110
+        },
+        {
+          "from": 120,
+          "to": 300,
+          "pool": [
+            "andre",
+            "deniro",
+            "giearth",
+            "soldier_andre"
+          ],
+          "perSecond": 1.6,
+          "maxAlive": 80
+        },
+        {
+          "from": 300,
+          "to": 600,
+          "pool": [
+            "soldier_andre",
+            "giearth",
+            "vitata",
+            "piere"
+          ],
+          "perSecond": 2.2,
+          "maxAlive": 110
+        }
+      ]
     }
   },
   "mvpSubstitutes": {

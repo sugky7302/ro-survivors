@@ -36,7 +36,7 @@ export function unlockLootCosmetics(collection: CosmeticCollection, itemIds: rea
 }
 
 // 來源：build/main-B5fPZH1M.js 的 dx()。
-/** 依活動球的編號列出可取得的外觀。 */
+/** 依碎片色號讀取舊目錄的造型群組。兌換前須排除成就限定款。 */
 export function festivalCosmeticIds(ball: number): readonly number[] {
   return COSMETIC_CATALOG.filter((definition) => definition.ball === ball).map(({ id }) => id);
 }

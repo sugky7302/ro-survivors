@@ -1,9 +1,1 @@
-export {
-  SpecialDungeonsDialogComponent,
-  type SpecialDungeonLaunch,
-} from './ui/special-dungeons-dialog.component';
-
-export {
-  SPECIAL_DUNGEONS, getSpecialDungeon, getSpecialDungeonStage, listSpecialDungeonBosses,
-  specialDungeonState, type SpecialDungeonBoss, type SpecialDungeonEntry,
-} from '@game/stages';
+export { SpecialRegionComponent } from './ui/special-dungeons-dialog.component';

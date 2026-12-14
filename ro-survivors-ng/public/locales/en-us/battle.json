@@ -734,9 +734,9 @@
     "bitingTarouXaaaff1f7": "Biting Tarou",
     "blacksmithXb99d9daa": "Blacksmith",
     "boaXfca71fb4": "Boa",
-    "evilSnakeLordBallX3320d34b": "Evil Snake Lord Ball",
-    "whiteLadyBallX8d6de24f": "White Lady Ball",
-    "festivalBallX371ba177": "Festival Ball",
+    "evilSnakeLordBallX3320d34b": "Snake Lord fragment",
+    "whiteLadyBallX8d6de24f": "White Lady fragment",
+    "festivalBallX371ba177": "Lantern fragment",
     "darkOrbX007417e6": "Dark Orb",
     "peachBarrageX8e41807c": "Peach Barrage",
     "bongunXeceae838": "Bongun",
@@ -1603,5 +1603,15 @@
     "talento": "talent",
     "vortex": "Vortex",
     "crush": "Crush"
+  },
+  "maya": {
+    "jaws": "Queen's Jaws",
+    "tremor": "Nest Tremor",
+    "assault": "Underground Assault",
+    "guards": "Soldiers, to me!",
+    "eggs": "Egg Laying",
+    "charge": "Queen's Charge",
+    "laying": "Laying Season",
+    "fury": "Queen's Fury"
   }
 }

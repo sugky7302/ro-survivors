@@ -1,3 +1,4 @@
+import { REGION_ACHIEVEMENTS } from './region-achievements';
 import { TOWER_DYE_REWARDS } from '../cosmetics/tower-dyes.catalog';
 import { PET_CATALOG, PET_INTIMACY_TIERS, type PetCollection } from '../pets';
 import { SHADOW_DYE } from './achievement.constants';
@@ -5,7 +6,7 @@ import type { AchievementCharacter, AchievementInputs, AchievementProgress, Achi
 import { ACHIEVEMENT_DEFINITIONS, ACHIEVEMENT_PERKS } from './achievements.catalog';
 import type { AchievementDefinition, PerkId } from './achievement-catalog.schema';
 
-export const ACHIEVEMENT_CATALOG: readonly AchievementDefinition[] = ACHIEVEMENT_DEFINITIONS;
+export const ACHIEVEMENT_CATALOG: readonly AchievementDefinition[] = [...ACHIEVEMENT_DEFINITIONS, ...REGION_ACHIEVEMENTS];
 const perks = new Map<PerkId, (typeof ACHIEVEMENT_PERKS)[number]>(ACHIEVEMENT_PERKS.map((perk) => [perk.id, perk]));
 const emptyInputs: AchievementInputs = { pets: [], loyalPets: [] };
 /** 合併角色與帳號紀錄時，依首次出現的順序去除重複值。 */
@@ -87,6 +88,14 @@ export function settleAchievementRun(progress: AchievementProgress, run: Achieve
   for (const id of run.mvps ?? []) {
     if (id === '__proto__' || id === 'constructor' || id === 'prototype') continue;
     if (!Object.hasOwn(killsBy, id) || !killsBy[id]) kills.set(id, (kills.get(id) ?? 0) + 1);
+  }
+  if (!run.cheated && run.stage === 'louyang') {
+    for (const goal of REGION_ACHIEVEMENTS) {
+      const key = goal.measure.ids[0];
+      const id = key.split(':')[1]!;
+      const count = killsBy[id] ?? (run.mvps?.includes(id) ? 1 : 0);
+      if (count > 0) kills.set(key, (kills.get(key) ?? 0) + count);
+    }
   }
   return {
     ...progress, kills: Object.fromEntries(kills), totalKills: progress.totalKills + run.kills,

@@ -173,7 +173,7 @@ describe('RunProgress', () => {
     expect(settled.exp).toBeGreaterThan(0);
     expect(settled.jobExp).toBeGreaterThan(0);
     const stash = readAccountStash(storage, [settled]);
-    expect(stash).toMatchObject({ kafra: 650, cards: { 4001: 3 }, materials: { 25761: 1 } });
+    expect(stash).toMatchObject({ kafra: 650, cards: { 4001: 3 }, materials: { 22682: 1 } });
     expect(stash.inventory).toMatchObject([{ itemId: 1110, quality: 2, isNew: true }]);
     expect(readProgressValue(storage, ACHIEVEMENT_STORAGE_KEY)).toMatchObject({ kills: { poring: 7 }, runs: 1 });
     expect(readProgressValue(storage, PET_STORAGE_KEY)).toBeDefined();

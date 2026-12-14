@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { eliteMonsterHp, getMonster, isBoss, isMini, isMvp, monstersByTier, scaledMonsterHp } from './monsters.rules';
 
 describe('monster-rules', () => {
-  it('收錄原作 Q() 的 141 種怪物', () => {
-    expect(monstersByTier('normal')).toHaveLength(100);
+  it('依階級收錄原生、金字塔及蟻群魔物', () => {
+    expect(monstersByTier('normal')).toHaveLength(107);
     expect(monstersByTier('mini')).toHaveLength(32);
-    expect(monstersByTier('mvp')).toHaveLength(14);
+    expect(monstersByTier('mvp')).toHaveLength(15);
   });
 
   it('getMonster 依 id 查詢', () => {

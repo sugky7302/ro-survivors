@@ -492,6 +492,7 @@ export class BossAttackController {
     let count = 0;
     for (let slot = 0; slot < selector.order.length; slot++) {
       const { attack, index } = selector.order[slot]!;
+      if ((attack.minPhase ?? 0) > phaseIndex) continue;
       if ((index < slots || (slots > 0 && attack.tier3)) && now >= brain.readyAt[index]! && distance <= attack.range &&
           (!attack.sharedCooldown || now >= (this.groupReadyAt.get(attack.sharedCooldown.id) ?? 0))) {
         this.readyTreeAttacks[count++] = slot;
@@ -535,7 +536,17 @@ export class BossAttackController {
       return true;
     }
     brain.lockedUntil = now + effect.lockMs;
-    this.executeTreeAtom(monster, brain, tree, host, target, this.nextHandle++, effect, phase.nameKey);
+    if (effect.kind === 'enrage') {
+      monster.enraged = true;
+      monster.damage = Math.round(monster.damage * effect.damage);
+      monster.baseDamage = Math.round(monster.baseDamage * effect.damage);
+      monster.speedMult *= effect.speed;
+      brain.animStart = now;
+      host.emit({ type: 'shake', durationMs: 300, magnitude: 6 });
+      emitBossImpact(host, monster, monster.radius * 2.5, { fx: 'dust' });
+    } else {
+      this.executeTreeAtom(monster, brain, tree, host, target, this.nextHandle++, effect, phase.nameKey);
+    }
     return effect.lockMs > 0;
   }
 
@@ -626,7 +637,8 @@ export class BossAttackController {
       const i = tree.attackIndexes.get(node.attack) ?? -1;
       const attack = brain.attacks[i];
       const slots = brain.throne ? goblinThroneView(brain.throne).skillSlots : brain.attacks.length;
-      return current.canSelect && !!attack && (i < slots || (slots > 0 && attack.tier3 === true)) && host.nowMs >= brain.readyAt[i]! && distance <= attack.range
+      return current.canSelect && !!attack && (attack.minPhase ?? 0) <= current.phaseIndex
+        && (i < slots || (slots > 0 && attack.tier3 === true)) && host.nowMs >= brain.readyAt[i]! && distance <= attack.range
         && (!attack.sharedCooldown || host.nowMs >= (this.groupReadyAt.get(attack.sharedCooldown.id) ?? 0));
     }
     if (node.kind === 'Move') return !!target && !brain.motion;

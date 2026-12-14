@@ -200,5 +200,20 @@
       "prize": "If every boss falls, a Baphomet Card [Prize] goes straight to your cards (one per save).",
       "prizeClaimed": "Already earned on this save."
     }
+  },
+  "antNest": {
+    "place": "Ant Hell",
+    "name": "Ant Nest Practice",
+    "subtitle": "Ant Hell · Maya emerges after 2 minutes.",
+    "rule1": "At 66% HP, destroy her eggs within 8 seconds to stop soldiers from hatching.",
+    "rule2": "At 33% HP, her damage and speed increase by 30%.",
+    "rule3": "Base and Job EXP only. No equipment or cards."
+  },
+  "journey": {
+    "nest": "Caravans hear gnawing beneath the dunes of Morroc. The last scout left a torn map marked “Before the eggs hatch.”",
+    "arena": "The knights of Prontera sealed away a bestiary. Open its pages and the foes of past adventurers step forth.",
+    "festival": "Lanterns drift upstream in Louyang. Follow their light to the White Lady. Below the lake, the Evil Snake Lord awaits the first wisp of incense.",
+    "reward": "Collect fragments from these monsters to choose a costume. Two more are exclusive to Louyang achievements.",
+    "incense": "Use one incense on entry to raise the Snake Lord chance from 20% to 100%."
   }
 }

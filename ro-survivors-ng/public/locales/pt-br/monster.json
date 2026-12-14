@@ -579,5 +579,29 @@
   },
   "zombie": {
     "name": "Zumbi"
+  },
+  "andre": {
+    "name": "Andre"
+  },
+  "piere": {
+    "name": "Piere"
+  },
+  "deniro": {
+    "name": "Deniro"
+  },
+  "vitata": {
+    "name": "Vitata"
+  },
+  "giearth": {
+    "name": "Giearth"
+  },
+  "soldierAndre": {
+    "name": "Andre Soldado"
+  },
+  "antEgg": {
+    "name": "Ovo de Formiga"
+  },
+  "maya": {
+    "name": "Maya"
   }
 }

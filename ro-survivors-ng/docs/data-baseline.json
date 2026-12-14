@@ -4,16 +4,16 @@
     "source": "src/game/monsters/data/monsters.data.json",
     "field": "monsters",
     "mode": "numbers",
-    "count": 967,
-    "sha256": "16f406999ac771f7009648147dccdcfc8c0db27d90084d4fbfb83251cbea5bab"
+    "count": 1016,
+    "sha256": "95cc14362386560e2c351e6f23a76a2d1c9ab1022327f3248035fa353d84e350"
   },
   {
     "id": "monster.attributes",
     "source": "src/game/monsters/data/monster-attributes.data.json",
     "field": "attributes",
     "mode": "numbers",
-    "count": 141,
-    "sha256": "bfc20950bb7e4d57d685c2842456068d5acae48580635650fa0a6a612212cbf8"
+    "count": 149,
+    "sha256": "ce2391807eb2ac7dc2b951acc23e2516585bce34c2d488ca396e799928d093a6"
   },
   {
     "id": "monster.cards",
@@ -44,8 +44,8 @@
     "source": "src/game/skills/data/skill-specs.data.json",
     "field": "active",
     "mode": "numbers",
-    "count": 1547,
-    "sha256": "d7c14f92a54c68df4f9886a0659325ddd9a49aed0991a74a0533d4cd4b252f02"
+    "count": 1549,
+    "sha256": "738de8ccc72f404d7db410ad3d3717c1e7931a1311da6cb162d61f2b9ee35e9e"
   },
   {
     "id": "skill.passiveSpecs",
@@ -196,8 +196,8 @@
     "source": "src/game/monsters/data/monster-attributes.data.json",
     "field": "attributes",
     "mode": "values",
-    "count": 141,
-    "sha256": "bbc290c82cebf4e24bbb126475e823720e70642ad62db268c2b5decb32fdeea7"
+    "count": 149,
+    "sha256": "6a582380d3444bdd74c7ed860679bc13558af28a2eb2b13c1d57293d690f9571"
   },
   {
     "id": "character.jobReferences",
@@ -268,8 +268,8 @@
     "source": "src/game/stages/data/stages.data.json",
     "field": "specials",
     "mode": "numbers",
-    "count": 99,
-    "sha256": "731606956972cd9a5e412a1f7b4c64ede1c0378e1f1cfba2b60c08f8da032706"
+    "count": 140,
+    "sha256": "2324a96bcf11019458057af4d8460ad2bdb2d1d22a5dce71b5f7b7cc6fda315b"
   },
   {
     "id": "stage.mvpSubstitutes",
@@ -296,12 +296,12 @@
     "sha256": "59f005243dca5ce2a8b4ec8b279b84e471b111a9dd554771a9aee483fd10654e"
   },
   {
-    "id": "stage.festivalCards",
+    "id": "stage.festivalRecipes",
     "source": "src/game/stages/data/stage-encounters.data.json",
-    "field": "festivalCards",
-    "mode": "numbers",
-    "count": 12,
-    "sha256": "73fae296a3055733b1d0e9b08d9932838258cdbd0fcfd1f65033ad1a1706456c"
+    "field": "festivalRecipes",
+    "mode": "values",
+    "count": 3,
+    "sha256": "2ada49fbb38040a6b21318f72245272fcbd88c12045d5b05b435cef94166b03d"
   },
   {
     "id": "stage.expandedEncounters",
@@ -364,8 +364,8 @@
     "source": "src/game/saves/run-session/data/snapshot-stages.data.json",
     "field": "stages",
     "mode": "values",
-    "count": 18,
-    "sha256": "ebccf46b3e7356c6f4592ef2534f85f061c4d5b730cd7daef705477e8a22d35f"
+    "count": 19,
+    "sha256": "717a0104939cb5713ffabe98591198c02d7f7c36d15bfaa15d3eb9dd33618733"
   },
   {
     "id": "d6.equipment",

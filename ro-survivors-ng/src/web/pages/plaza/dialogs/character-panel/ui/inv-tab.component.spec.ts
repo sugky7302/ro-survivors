@@ -30,7 +30,7 @@ async function setup(account: AccountStashV1, equipped: Record<string, string> =
   return { fixture, root, click };
 }
 
-it('C5 九個分類顯示正確數量，素材顯示礦石和轉蛋球並隱藏排序', async () => {
+it('C5 九個分類顯示正確數量，素材顯示礦石和節慶碎片並隱藏排序', async () => {
   const lookup = Object.values(EQUIPMENT_CATALOG);
   const inventory = ['weapon', 'head_top', 'head_mid', 'armor', 'shield', 'garment', 'shoes', 'acc']
     .map((slot) => ({ uid: slot, itemId: lookup.find((def) => def.slot === slot)!.id, cards: [] }));

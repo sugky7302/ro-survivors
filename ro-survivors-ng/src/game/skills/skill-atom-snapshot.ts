@@ -31,7 +31,7 @@ const inFlightProjectile = z.strictObject({
   }).optional(),
 });
 const damageFeedback = z.strictObject({
-  type: z.literal('damage'), ...position, amount: n, crit: z.boolean(), critTier: n.optional(),
+  type: z.literal('damage'), hitCount: z.number().int().min(1).max(32).optional(), sumHits: z.literal(true).optional(), ...position, amount: n, crit: z.boolean(), critTier: n.optional(),
   isPlayerTarget: z.boolean(), targetDefId: key.optional(),
   numberSeries: series.optional(), numberTargetId: id.optional(), numberElementMult: n.optional(), numberFinishedAtMs: n.optional(),
   skillId: key, element: key.optional(), status: z.enum(['poison', 'burn', 'bleed']).optional(), part: z.string().optional(),

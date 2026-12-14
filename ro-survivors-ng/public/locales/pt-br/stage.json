@@ -200,5 +200,20 @@
       "prize": "Se todos os chefes caírem, uma Carta Bafomé [Prêmio] vai direto para as suas cartas (uma por save).",
       "prizeClaimed": "Já obtido neste save."
     }
+  },
+  "antNest": {
+    "place": "Formigueiro Infernal",
+    "name": "Treino do Ninho",
+    "subtitle": "Formigueiro Infernal · Maya aparece aos 2 minutos.",
+    "rule1": "Com 66% de vida, destrua os ovos em 8 segundos para impedir o nascimento dos soldados.",
+    "rule2": "Com 33% de vida, o dano e a velocidade aumentam 30%.",
+    "rule3": "Apenas EXP de base e classe. Sem equipamentos ou cartas."
+  },
+  "journey": {
+    "nest": "Algo rói a areia sob as dunas de Morroc. O batedor deixou um mapa rasgado com a frase “Antes que os ovos eclodam”.",
+    "arena": "Os cavaleiros de Prontera selaram um bestiário. Ao abrir as páginas, os inimigos de antigos aventureiros surgem.",
+    "festival": "As lanternas sobem o rio de Louyang. Siga a luz até a Dama Branca. Sob o lago, o Senhor das Serpentes espera a fumaça do incenso.",
+    "reward": "Colete fragmentos destes monstros e escolha um traje. Há dois trajes exclusivos de conquistas de Louyang.",
+    "incense": "Use um incenso na entrada para aumentar a chance do Senhor das Serpentes de 20% para 100%."
   }
 }

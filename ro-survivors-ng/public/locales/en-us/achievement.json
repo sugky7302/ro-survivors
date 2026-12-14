@@ -133,5 +133,11 @@
       "name": "Focus",
       "desc": "A skill or item shows up with priority in the rolls (×3) for the rest of the run."
     }
+  },
+  "lantern": {
+    "watch": "Keeper of the lights",
+    "watchGoal": "Defeat the White Lady in Louyang.",
+    "snake": "Beneath the lake",
+    "snakeGoal": "Defeat the Evil Snake Lord in Louyang."
   }
 }

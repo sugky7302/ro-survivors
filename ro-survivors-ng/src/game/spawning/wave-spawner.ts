@@ -220,7 +220,7 @@ export function resolveStageScript(
     ?? (special && STAGES.find((entry) => entry.story === stageId)?.jobCap);
 
   const mapId = stage?.map ?? special?.map ?? 'prontera';
-  const stageTier: StageTier = stage?.tier ?? 1;
+  const stageTier: StageTier = definition?.tier ?? 1;
   const runLengthSec = stage?.runLength ?? special?.runLength ?? 900;
   const charExpMult = stage?.charExp ?? special?.charExp ?? 1;
   const gemExpMult = stage?.gemExp ?? special?.gemExp ?? 1;
@@ -244,7 +244,7 @@ export function resolveStageScript(
   // 原作 `Co`：非故事、非無盡且有多個波次時，整關怪物池取聯集，
   // 一般生成與獸潮都從聯集抽；波次池提供血量、傷害與結晶經驗基準。
   const isStoryStage = Boolean(stage?.story) || Boolean(resolveStageStory(stageId));
-  const mixPoolActive = mixPoolRules && !isStoryStage && stageId !== 'endless' && waves.length > 1;
+  const mixPoolActive = mixPoolRules && !isStoryStage && stageId !== 'endless' && stageId !== 'ant_nest' && waves.length > 1;
   const mixPool = mixPoolActive
     ? [...new Set(waves.flatMap((wave) => wave.pool))]
       .filter((id) => getMonster(id)?.tier === MonsterTier.Normal)
@@ -281,13 +281,13 @@ export function resolveStageScript(
   return {
     stageId,
     mapId,
-    ...(stage?.spawnCell ? { spawnCell: stage.spawnCell } : {}),
+    ...(definition?.spawnCell ? { spawnCell: definition.spawnCell } : {}),
     stageTier,
     runLengthSec,
     mvpTimeSec: stage?.mvpTime ?? MVP_TIMED_WINDOW_SEC,
     ...(stage?.mobLevel !== undefined ? { mobLevel: stage.mobLevel } : {}),
     ...(jobCap !== undefined && { jobCap }),
-    ...(stage?.jobExp !== undefined && { jobExpMult: stage.jobExp }),
+    ...(definition?.jobExp !== undefined && { jobExpMult: definition.jobExp }),
     charExpMult,
     gemExpMult,
     isSeason,
@@ -356,7 +356,7 @@ export function toPublicMonsterState(m: RuntimeMonster): BattleMonsterState {
     id: m.id,
     defId: m.defId,
     name: m.def.name,
-    sprite: m.def.sprite ?? m.defId,
+    sprite: (m.enraged ? m.def.phaseSprite : undefined) ?? m.def.sprite ?? m.defId,
     tier: m.tier,
     elite: m.elite,
     enraged: m.enraged || !!m.tierFury,
@@ -617,7 +617,8 @@ export function createRuntimeMonster(params: {
     dmg = Math.max(1, Math.round(dmg));
   }
   const maxHp = hp;
-  const damage = dmg;
+  // 蟻卵不能因關卡傷害下限而獲得近戰攻擊。既有零傷害魔物仍沿用原作下限。
+  const damage = def.id === 'ant_egg' ? 0 : dmg;
   const speedMult = params.speedMult ?? 1;
   const elite = params.elite && !isBoss;
   // 保留碰撞半徑規則。原作 mJ 的精靈倍率和碰撞半徑分開計算。

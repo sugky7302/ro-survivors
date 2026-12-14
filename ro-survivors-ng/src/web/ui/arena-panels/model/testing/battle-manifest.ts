@@ -13,7 +13,7 @@ export const MOCK_MANIFEST: AssetManifest = {
     '656': { name: 'Awakening Potion', slots: 0, icon: 'items/656.png', description: [] },
     '1104': { name: 'Falchion', slots: 3, icon: 'items/1104.png', description: [] },
     '9001': { name: 'Poring Egg', slots: 0, icon: 'items/9001.png', description: [] },
-    '25761': { name: 'Red Dragon Orb', slots: 0, icon: 'items/25761.png', description: [] },
+    '22682': { name: 'Lantern Fragment', slots: 0, icon: 'items/22682.png', description: [] },
   },
   cards: {
     '4001': { name: 'Poring Card', image: 'cards/4001.png', description: [] },

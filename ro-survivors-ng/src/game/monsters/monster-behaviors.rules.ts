@@ -25,6 +25,8 @@ export interface MonsterSummonSpec {
   readonly range: number;
   /** 環形生成半徑（對齊 `Co.summon` 預設 `o=110`） */
   readonly ringRadius: number;
+  /** 指定外徑時，在內外半徑之間分散生成位置。 */
+  readonly outerRadius?: number;
   /** 施法硬直秒數（對齊 `Vt` 回傳 `0.8`） */
   readonly castLockSec: number;
 }
@@ -67,6 +69,10 @@ export const FUSE_HIT_MARGIN = 10;
 
 /** 頭目召喚／分裂定義，來自原作 `main` 的 `Ec`。 */
 export const MONSTER_SUMMON_SPECS: readonly MonsterSummonSpec[] = [
+  { bossId: 'maya', skillNameKey: 'battle.maya.guards', minionId: 'soldier_andre', count: 3,
+    cooldownSec: 18, range: 700, ringRadius: MONSTER_SUMMON_RING_RADIUS, castLockSec: MONSTER_SUMMON_CAST_LOCK_SEC },
+  { bossId: 'maya', skillNameKey: 'battle.maya.eggs', minionId: 'ant_egg', count: 4,
+    cooldownSec: 20, range: 700, ringRadius: 150, outerRadius: 270, castLockSec: MONSTER_SUMMON_CAST_LOCK_SEC },
   { bossId: 'mastering', skillNameKey: '¡Me parto en Porings!', minionId: 'poring', count: 8, cooldownSec: 20, range: 700, ringRadius: MONSTER_SUMMON_RING_RADIUS, castLockSec: MONSTER_SUMMON_CAST_LOCK_SEC },
   { bossId: 'toad', skillNameKey: '¡Ranas!', minionId: 'roda_frog', count: 4, cooldownSec: 18, range: 700, ringRadius: MONSTER_SUMMON_RING_RADIUS, castLockSec: MONSTER_SUMMON_CAST_LOCK_SEC },
   { bossId: 'dragon_fly', skillNameKey: 'Enjambre', minionId: 'chonchon', count: 6, cooldownSec: 16, range: 700, ringRadius: MONSTER_SUMMON_RING_RADIUS, castLockSec: MONSTER_SUMMON_CAST_LOCK_SEC },
@@ -100,6 +106,7 @@ export const MONSTER_SUMMON_SPECS: readonly MonsterSummonSpec[] = [
 
 /** 卵類怪物孵化表（soul_linker @2386721） */
 export const MONSTER_HATCH_SPECS: Readonly<Record<string, MonsterHatchSpec>> = {
+  ant_egg: { eggId: 'ant_egg', spawnId: 'soldier_andre', delaySec: 8 },
   thief_bug_egg: { eggId: 'thief_bug_egg', spawnId: 'thief_bug', delaySec: 15 },
 };
 
@@ -151,9 +158,10 @@ export function planMonsterSplit(params: {
 
   const spawns: PlannedMonsterSpawn[] = [];
   for (let i = 0; i < spec.count; i++) {
-    const angle = (i / spec.count) * Math.PI * 2 + rng() * MONSTER_SUMMON_ANGLE_JITTER;
-    let x = originX + Math.cos(angle) * spec.ringRadius;
-    let y = originY + Math.sin(angle) * spec.ringRadius;
+    const angle = (i / spec.count) * Math.PI * 2 + rng() * (spec.outerRadius ? 0.6 : MONSTER_SUMMON_ANGLE_JITTER);
+    const distance = spec.outerRadius ? spec.ringRadius + rng() * (spec.outerRadius - spec.ringRadius) : spec.ringRadius;
+    let x = originX + Math.cos(angle) * distance;
+    let y = originY + Math.sin(angle) * distance;
     if (clampWalkable) {
       [x, y] = clampWalkable(x, y);
     }

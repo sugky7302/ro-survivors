@@ -71,6 +71,10 @@
             "type": "number",
             "exclusiveMinimum": 0
           },
+          "phaseSprite": {
+            "type": "string",
+            "minLength": 1
+          },
           "sprite": {
             "type": "string",
             "minLength": 1

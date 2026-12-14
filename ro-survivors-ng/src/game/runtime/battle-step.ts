@@ -236,7 +236,7 @@ export function step(this: BattleStep, dtMs: number, input: BattleInput): Battle
     if (flee.shouldFlee) this.killMonster(monster);
   }
 
-  if (!this.training) updateMonstersMovementAndAttacks(this.monsters, {
+  if (!this.training || this.training.activeCombat) updateMonstersMovementAndAttacks(this.monsters, {
     dtSec: clampedDtSec,
     dtMs: clampedDtMs,
     playerX: this.playerX,
@@ -346,7 +346,7 @@ export function step(this: BattleStep, dtMs: number, input: BattleInput): Battle
   });
 
   // 10b. 卵孵化、自爆引信
-  if (!this.training) this.updateMonsterBehaviors();
+  if (!this.training || this.training.activeCombat) this.updateMonsterBehaviors();
 
   // 11. 推進投射物與碰撞判定
   this.updateProjectiles(clampedDtSec, clampedDtMs, firstNewProjectileId);

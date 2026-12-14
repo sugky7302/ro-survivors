@@ -1,5 +1,6 @@
-/** 15 首 BGM（原作 `assets/bgm/`，含 1.4 新增的獸人村與迷宮）。 */
+/** 戰場與選單 BGM（原作 `assets/bgm/`，含 1.4 新增的獸人村與迷宮）。 */
 export const BgmId = {
+  AntHell: 'ant_hell',
   Title: 'title',
   Prontera: 'prontera',
   Field: 'field',

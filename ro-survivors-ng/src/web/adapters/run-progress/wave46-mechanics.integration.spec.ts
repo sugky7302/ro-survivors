@@ -517,7 +517,7 @@ describe('Wave 46 (4) 寵物蛋掉率與條件（main @634964 / PET_EGG_DROP_CHA
   it.each([
     ['dancing_dragon', 0], ['live_peach_tree', 0], ['wanderer', 0], ['wooden_golem', 0],
     ['rice_cake_boy', 0], ['spring_rabbit', 0], ['bacsojin', 1], ['dark_snake_lord', 2],
-  ] as const)('元宵節頭目 %s 只發放對應的節慶球 %d', (id, ballIndex) => {
+  ] as const)('元宵節頭目 %s 直接掉落專屬卡與對應的碎片 %d', (id, ballIndex) => {
     const input = {
       monster: makeMob(id), stageId: 'louyang', difficulty: DEFAULT_DIFFICULTY,
       stageTier: 2 as const, isStory: false, isSeason: true, elapsedSec: 60, lastMeatAtSec: 60,
@@ -526,7 +526,10 @@ describe('Wave 46 (4) 寵物蛋掉率與條件（main @634964 / PET_EGG_DROP_CHA
     };
     const drops = rollMonsterDeathDrops(input).pickups;
     expect(drops.filter((pickup) => pickup.kind === 'ball').map((pickup) => pickup.ballIndex)).toEqual([ballIndex]);
-    expect(drops.some((pickup) => pickup.kind === 'card')).toBe(false);
+    const cards: Record<string, number> = {
+      live_peach_tree: 4217, wanderer: 4210, wooden_golem: 4259, spring_rabbit: 4227, bacsojin: 4372, dark_snake_lord: 4330,
+    };
+    expect(drops.find(pickup => pickup.kind === 'card')?.itemId).toBe(cards[id]);
     if (id === 'rice_cake_boy' || id === 'spring_rabbit') {
       const firstDefeat = rollMonsterDeathDrops({ ...input, hasAliveGroupSibling: true }).pickups;
       expect(firstDefeat.some((pickup) => pickup.kind === 'ball')).toBe(false);
@@ -535,7 +538,7 @@ describe('Wave 46 (4) 寵物蛋掉率與條件（main @634964 / PET_EGG_DROP_CHA
       .some((pickup) => pickup.kind === 'ball')).toBe(false);
   });
 
-  it('擊敗節慶頭目當下就記錄節慶球，未拾取時可續玩或結算', () => {
+  it('擊敗節慶頭目當下就記錄碎片色號，未拾取時可續玩或結算', () => {
     const config = makeConfig({ stageId: 'louyang', testInitialSkills: [{ id: 'bash', level: 8 }] });
     const sim = createBattleSimulator();
     sim.init(config);

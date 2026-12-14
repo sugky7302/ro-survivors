@@ -30,6 +30,14 @@ export function prepareExpedition(input: ExpeditionEntry): BattleInitConfig | nu
     return null;
   }
 
+  // 巢穴練習沿用正式角色經驗，但不開啟狩獵加成或消耗薰香。
+  if (stageId === 'ant_nest') {
+    return {
+      character, stash, stageId, isStory: false, expandedContent, pets: input.pets, wornCosmetics: input.wornCosmetics,
+      difficulty: { ...DEFAULT_DIFFICULTY, bank: difficulty.bank, pace: difficulty.pace },
+      bossPhaseRules: 1, standaloneBalanceRules: true, expansionGearRules: true,
+    };
+  }
   const newHunt = !resuming && entry.mode === WorldEntryMode.Hunt;
   const hunt = newHunt ? prepareHunt(entry, difficulty) : null;
   if (newHunt && !hunt) return null;

@@ -181,6 +181,38 @@
           "readOnly": true,
           "type": "object",
           "properties": {
+            "damageNumbers": {
+              "readOnly": true,
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "hitCount": {
+                      "type": "integer",
+                      "minimum": 2,
+                      "maximum": 32
+                    }
+                  },
+                  "required": [
+                    "hitCount"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "sumHits": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "sumHits"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
             "id": {
               "type": "string",
               "minLength": 1
@@ -693,6 +725,38 @@
           "readOnly": true,
           "type": "object",
           "properties": {
+            "damageNumbers": {
+              "readOnly": true,
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "hitCount": {
+                      "type": "integer",
+                      "minimum": 2,
+                      "maximum": 32
+                    }
+                  },
+                  "required": [
+                    "hitCount"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "sumHits": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "sumHits"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
             "id": {
               "type": "string",
               "minLength": 1

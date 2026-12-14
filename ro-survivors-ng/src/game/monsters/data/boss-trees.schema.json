@@ -53,6 +53,11 @@
                   "type": "number",
                   "minimum": 0
                 },
+                "minPhase": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 16
+                },
                 "summon": {
                   "type": "boolean"
                 },
@@ -474,6 +479,35 @@
                       "properties": {
                         "kind": {
                           "type": "string",
+                          "const": "enrage"
+                        },
+                        "lockMs": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "damage": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "speed": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "lockMs",
+                        "damage",
+                        "speed"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
                           "const": "moonBell"
                         },
                         "durationMs": {
@@ -558,6 +592,35 @@
                         "kind",
                         "lockMs",
                         "root"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "enrage"
+                        },
+                        "lockMs": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "damage": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "speed": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "lockMs",
+                        "damage",
+                        "speed"
                       ],
                       "additionalProperties": false
                     },
@@ -2055,7 +2118,10 @@
                       "properties": {
                         "material": {
                           "type": "string",
-                          "const": "fire"
+                          "enum": [
+                            "fire",
+                            "acid"
+                          ]
                         },
                         "durationMs": {
                           "type": "integer",
@@ -9383,7 +9449,10 @@
                       "properties": {
                         "material": {
                           "type": "string",
-                          "const": "fire"
+                          "enum": [
+                            "fire",
+                            "acid"
+                          ]
                         },
                         "durationMs": {
                           "type": "integer",
@@ -16888,7 +16957,10 @@
                               "properties": {
                                 "material": {
                                   "type": "string",
-                                  "const": "fire"
+                                  "enum": [
+                                    "fire",
+                                    "acid"
+                                  ]
                                 },
                                 "durationMs": {
                                   "type": "integer",

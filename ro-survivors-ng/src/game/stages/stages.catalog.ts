@@ -3,11 +3,11 @@ import expandedCatalog from './data/expanded-stages.data.json';
 import nativeEncounters from './data/stage-encounters.data.json';
 import expandedEncounters from './data/expanded-encounters.data.json';
 import type { SpecialStageDefinition, StageDefinition } from './stages.schema';
-import type { FestivalBallCardSource, StageEncounterDetails } from './stage-encounters.schema';
+import type { StageEncounterDetails } from './stage-encounters.schema';
 
 /** 依選關順序讀取資料。主線及特殊模式維持不同的查找入口。 */
 export const STAGES = nativeCatalog.stages as readonly StageDefinition[];
-export const SPECIAL_STAGES = nativeCatalog.specials as Readonly<Record<string, SpecialStageDefinition>>;
+export const SPECIAL_STAGES = nativeCatalog.specials as unknown as Readonly<Record<string, SpecialStageDefinition>>;
 /** 燈籠節的建議角色等級，只供畫面顯示。 */
 export const FESTIVAL_RECOMMENDED_LEVEL = 40;
 // 建置時驗證 JSON 所含的座標 tuple 與擴充旗標。
@@ -40,4 +40,4 @@ export const EXPANSION_GEAR_DROPS: Readonly<Partial<Record<string, readonly { re
 /** 擴充遭遇借用的原生裝備來源，僅影響裝備掉落。 */
 export const EXPANSION_GEAR_SOURCES: Readonly<Partial<Record<string, string>>> = expandedEncounters.gearSources;
 
-export const FESTIVAL_BALL_CARD_SOURCES = nativeEncounters.festivalCards as readonly FestivalBallCardSource[];
+export const FESTIVAL_FRAGMENT_RECIPES = nativeEncounters.festivalRecipes;

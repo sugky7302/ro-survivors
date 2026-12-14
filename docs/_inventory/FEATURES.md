@@ -78,7 +78,7 @@
 | D4 | `pets` | 寵物收藏、攜帶、親密度、配件、進化 | `entities/pet` 加 `features/manage-pets` | 保留 | t26 #21、t28 #19 |
 | D5 | `cosmetics` | 外觀收藏、穿戴、造型師 | `entities/cosmetics` 加 `features/customize-look` | 保留 | t26 #22、t28 #20 |
 | D6 | `achievements` | 編年史、成就點數、永久加成 | `entities/achievement` 加 `features/achievement-perks` | 保留 | t26 #20、t28 #21 |
-| D7 | `festival` | 節慶活動、轉蛋、碎片兌換、節慶關卡 | `widgets` 加 `features/gacha-draw` | 保留 | t28 #22 |
+| D7 | `festival` | 遠征節慶區、指定魔物碎片兌換與區域成就造型 | `game/modes/festival` 與遠征地圖 | 移除轉蛋 | t28 #22 |
 | D8 | `wiki` | 遊戲內百科、搜尋、公式計算機 | `widgets/in-game-wiki` | 保留 | t28 #23 |
 
 ## E. 關卡與戰鬥
@@ -123,7 +123,7 @@
 
 ## 已確認的決策（2026-12-06）
 
-1. D7 `festival` 的轉蛋與活動保留。
+1. D7 `festival` 於 2026-12-14 更新。節慶併入遠征，改用[碎片兌換與區域成就](../battle-fsd-split/PLAN.md#遠征特殊區域與洛陽造型)取得造型。
 2. E17 的重播檢視器只播放本機紀錄。
 3. F 區的功能全部移除。
 4. 每個 slug 各建一份 `docs/<slug>/PLAN.md`，共 50 份。

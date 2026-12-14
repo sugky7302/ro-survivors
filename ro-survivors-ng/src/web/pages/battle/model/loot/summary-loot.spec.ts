@@ -75,7 +75,7 @@ describe('戰利品與傷害結算', () => {
     expect(tooltip?.detailFooter?.badge).toBeTruthy();
     expect(items[1]?.icon).toBe('assets/icons/jewel_g.png');
     expect(items[1]?.details?.[0]).toMatch(/\+\d.*STR/);
-    expect(items[2]).toMatchObject({ icon: 'assets/items/25761.png', title: '[festival.ball.standard]', quality: 0 });
+    expect(items[2]).toMatchObject({ icon: 'assets/items/22682.png', title: '[festival.fragment.standard]', quality: 0 });
     expect(items[3]).toMatchObject({ icon: 'assets/items/9001.png', title: 'Poring Egg', quality: 3 });
     expect(items[3]?.details?.[0]).toContain('battle.ui.itHatchesWhenTheRunEndsTakeItAlongFromTheCharacterSPets');
     expect(cards[0]).toMatchObject({ icon: 'assets/cards/4001.png', title: 'Poring Card', quality: 3 });

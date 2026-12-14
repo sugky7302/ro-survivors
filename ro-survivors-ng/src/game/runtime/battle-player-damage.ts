@@ -250,13 +250,13 @@ export function hurtPlayer(
   return lostHp > 0 || res.shieldAbsorbed > 0;
 }
 
-/** 處理致死傷害。凱澤爾救援在消耗增益時播放一次復活聲。 */
+/** 處理致死傷害。訓練場自動恢復，不消耗復活次數或救援增益。 */
 export function handlePlayerDeath(this: BattlePlayerDamage, buffs: ActiveBuffSnapshot, source: IncomingDamageSource, lostHp: number): void {
-  if (buffs.kaizel || this.revivesUsed < this.stats.revives) {
-    if (buffs.kaizel) {
+  if (this.config.training || buffs.kaizel || this.revivesUsed < this.stats.revives) {
+    if (!this.config.training && buffs.kaizel) {
       this.events.push({ type: 'sfx', sound: 'ef_angelus', volume: skillCastVolume('ef_angelus', 0.6) });
       this.buffs = this.buffs.filter((b) => b.id !== 'kaizel');
-    } else {
+    } else if (!this.config.training) {
       this.revivesUsed += 1;
     }
     this.hp = this.stats.maxHp;

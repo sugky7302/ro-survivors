@@ -151,7 +151,7 @@ export function killMonster(this: BattleMonsterDeath, monster: RuntimeMonster, s
   let hasAliveGroupSibling = false;
   if (monster.tier !== MonsterTier.Normal) {
     this.bossKills += 1;
-    if (monster.tier === MonsterTier.Mvp && !this.mvpsDefeated.includes(monster.defId)) {
+    if (this.config.stageId !== 'ant_nest' && monster.tier === MonsterTier.Mvp && !this.mvpsDefeated.includes(monster.defId)) {
       this.mvpsDefeated.push(monster.defId);
     }
     awakenFestivalRare(this, monster);
@@ -260,7 +260,7 @@ export function killMonster(this: BattleMonsterDeath, monster: RuntimeMonster, s
     nextPickupId: () => this.nextEntityId++,
   });
   if (dropRes.droppedMeat) this.lastMeatAtSec = elapsedSec;
-  // 地上的球是獎勵提示。擊殺時即入本局獎勵，續玩或拾取時不重複發放。
+  // 地上的碎片是獎勵提示。擊殺時即入本局獎勵，續玩或拾取時不重複發放。
   for (const pickup of dropRes.pickups) {
     if (pickup.kind === BattlePickupKind.Ball && pickup.ballIndex !== undefined) this.lootBalls.push(pickup.ballIndex);
   }

@@ -123,7 +123,7 @@ export interface BattleInitConfig {
   readonly stash: AccountStash;
   readonly stageId: string;
   readonly hunt?: Hunt;
-  /** 新狩獵局啟用必要階段和有主召喚。舊局維持開局規則。 */
+  /** 新狩獵、巢穴與訓練啟用必要階段及有主召喚。舊局維持開局規則。 */
   readonly bossPhaseRules?: 1;
   readonly difficulty: DifficultyConfig;
   readonly isStory?: boolean;

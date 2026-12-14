@@ -73,5 +73,9 @@
     "bossNeedsId": "Use {command} para indicar um chefe.",
     "commandUsage": "Uso: {command}",
     "invalidCommand": "Digite um comando de barra válido."
+  },
+  "maya": {
+    "challenge": "Enfrentar Maya",
+    "queued": "Maya selecionada. O treino não salva progresso."
   }
 }

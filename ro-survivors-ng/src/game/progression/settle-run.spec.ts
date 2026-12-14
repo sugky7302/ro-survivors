@@ -40,13 +40,12 @@ describe('settleRunLoot', () => {
     expect((result.stash as AccountStash).cards[4002]).toBe(1);
   });
 
-  it('寶石僅 gem 色、節慶球僅 0/1/2 並寫入物品 ID', () => {
+  it('寶石僅 gem 色、節慶碎片僅 0/1/2 並寫入物品 ID', () => {
     const result = settleRunLoot(base, { ...empty(), lootJewels: ['ruby', 'sapphire'], runBalls: [0, 1, 5] }, options);
     expect((result.stash as AccountStash).jewels?.['ruby']).toBe(1);
     expect((result.stash as AccountStash).jewels?.['sapphire']).toBeUndefined();
-    // 原作 `Fc=[25761,25764,25759]`：以物品 ID 寫入，不以球的索引寫入。
-    expect((result.stash as AccountStash).materials[25761]).toBe(1);
-    expect((result.stash as AccountStash).materials[25764]).toBe(1);
+    expect((result.stash as AccountStash).materials[22682]).toBe(1);
+    expect((result.stash as AccountStash).materials[6481]).toBe(1);
     expect((result.stash as AccountStash).materials[0]).toBeUndefined();
     expect(Object.keys((result.stash as AccountStash).materials)).toHaveLength(2);
   });

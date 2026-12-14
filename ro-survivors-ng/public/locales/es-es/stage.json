@@ -200,5 +200,20 @@
       "prize": "Si caen todos los jefes, una Baphomet Card [Premio] va directa a tus cartas (una por partida guardada).",
       "prizeClaimed": "Ya conseguido en esta partida guardada."
     }
+  },
+  "antNest": {
+    "place": "Nido de hormigas",
+    "name": "Práctica del nido",
+    "subtitle": "Nido de hormigas · Maya aparece a los 2 minutos.",
+    "rule1": "Al 66% de vida, rompe los huevos en 8 segundos para evitar que nazcan soldados.",
+    "rule2": "Al 33% de vida, su daño y velocidad aumentan un 30%.",
+    "rule3": "Solo EXP base y de oficio. Sin equipo ni cartas."
+  },
+  "journey": {
+    "nest": "Algo roe la arena bajo las dunas de Morroc. El explorador dejó un mapa roto con una nota «Antes de que eclosionen».",
+    "arena": "Los caballeros de Prontera sellaron un bestiario. Al abrirlo aparecen los enemigos de los antiguos aventureros.",
+    "festival": "Los faroles remontan el río de Louyang. Sigue su luz hasta la Dama Blanca. El Señor Serpiente espera el humo del incienso bajo el lago.",
+    "reward": "Reúne fragmentos de estos monstruos y elige un traje. Hay dos trajes exclusivos de logros en Louyang.",
+    "incense": "Usa un incienso al entrar para aumentar la probabilidad del Señor Serpiente del 20% al 100%."
   }
 }

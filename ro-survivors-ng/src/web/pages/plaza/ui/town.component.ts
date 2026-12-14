@@ -32,7 +32,7 @@ import {
   COSMETICS_STORAGE_KEY, parseCosmeticCollection, wornCosmetics, type CosmeticCollection,
 } from '@game/inventory';
 import {
-  getStageById, getSpecialStageById, getStageDisplayName, STAGES, bestTowerRecordForCharacter,
+  consumeFestivalIncense, getStageById, getSpecialStageById, getStageDisplayName, STAGES, bestTowerRecordForCharacter,
   createTowerProgress, readTowerProgress, resetTowerUpgrades, towerMaximumFloor, upgradeTower,
   MS008_PRIZE_UNLOCK, resumeBlock, resumeFailureMessageKey, ResumeBlockReason, type ResumeBlock,
   type StoryRewardChoice, PLAZA_NPCS, TRAINING_GROUND_NPC_ID, PLAZA_START, SOUTH_GATE, SOUTH_GATE_NPCS,
@@ -65,7 +65,6 @@ import { PlazaHudComponent } from './plaza-hud.component';
 import { ArmoryDialogComponent } from './armory-dialog.component';
 import { BlacksmithDialogComponent } from '../dialogs/blacksmith';
 import { JewelerDialogComponent } from '../dialogs/jeweler';
-import { FestivalDialogComponent, consumeFestivalIncense, isFestivalActive } from '../dialogs/festival';
 import { WIKI_TRANSLATION_DOMAINS, WikiDialogComponent } from '@web/ui/wiki';
 import { StageSelectDialogComponent, type StageLaunchEvent } from '../dialogs/stage-select';
 import { TowerkeeperComponent } from '../dialogs/towerkeeper';
@@ -77,13 +76,11 @@ import { NpcShopComponent } from '../dialogs/npc-shop';
 import { PetKeeperComponent } from '../dialogs/petkeeper';
 import { CosmeticsComponent } from '../dialogs/cosmetics';
 import { AchievementsComponent } from '../dialogs/achievements';
-import { SpecialDungeonsDialogComponent, type SpecialDungeonLaunch } from '../dialogs/special-dungeons';
 import { warmAssets, stopWarmup } from '@web/adapters/pwa';
 
 const TownWindow = {
   Smith: 'smith',
   Jeweler: 'jeweler',
-  Festival: 'festival',
   Wiki: 'wiki',
   Stages: 'stages',
   Tower: 'tower',
@@ -93,7 +90,6 @@ const TownWindow = {
   Achievements: 'achievements',
   Armory: 'armory',
   Presets: 'presets',
-  Special: 'special',
   Character: 'character',
   Options: 'options',
   Suspended: 'suspended',
@@ -104,10 +100,9 @@ const TownWindow = {
 type TownWindow = (typeof TownWindow)[keyof typeof TownWindow];
 
 const NPC_WINDOWS = {
-  smith: TownWindow.Smith, jeweler: TownWindow.Jeweler, festival: TownWindow.Festival, librarian: TownWindow.Wiki,
+  smith: TownWindow.Smith, jeweler: TownWindow.Jeweler, librarian: TownWindow.Wiki,
   captain: TownWindow.Stages, tower: TownWindow.Tower, vendor: TownWindow.Shop, petkeeper: TownWindow.Petkeeper,
   stylist: TownWindow.Cosmetics, chronicle: TownWindow.Achievements, armory: TownWindow.Armory, kafra: TownWindow.Presets,
-  special: TownWindow.Special,
 } as const;
 
 const PLAYER_SPEED = 320;
@@ -123,14 +118,12 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
     ArmoryDialogComponent,
     BlacksmithDialogComponent,
     JewelerDialogComponent,
-    FestivalDialogComponent,
     WikiDialogComponent,
     StageSelectDialogComponent,
     TowerkeeperComponent,
     CharacterPanelComponent,
     LoadoutPresetsDialogComponent,
     OptionsComponent, NpcShopComponent, PetKeeperComponent, CosmeticsComponent, AchievementsComponent,
-    SpecialDungeonsDialogComponent,
     RoWindowComponent, RoButtonDirective, StoryRewardComponent, TranslatePipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -176,18 +169,10 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
             <ro-jeweler-dialog [stash]="stash()"
               (stashChanged)="saveChange($event)" (closed)="closeWindow()" />
           }
-          @case ('festival') {
-            <ro-festival-dialog [stash]="stash()" [cosmetics]="cosmetics()" [gearScore]="gearScore()"
-              [preservedGearAccess]="character.legacyStageGearAccess?.includes('louyang') ?? false" (stateChanged)="saveChange($event)"
-              (playFestival)="launch($event.stageId, false, $event.useIncense)" (closed)="closeWindow()" />
-          }
           @case ('wiki') { <ro-wiki-dialog (closed)="closeWindow()" /> }
-          @case ('special') {
-            <ro-special-dungeons-dialog [claimed]="specialPrizeClaimed()"
-              (entered)="enterSpecialDungeon($event)" (closed)="closeWindow()" />
-          }
           @case ('stages') {
-            <ro-stage-select-dialog [towerAvailable]="!southGate()" [towerEligible]="towerEligible()"
+            <ro-stage-select-dialog [stash]="stash()" [claimed]="specialPrizeClaimed()" [cosmetics]="cosmetics()" (offeringsChanged)="saveChange($event)"
+              [towerAvailable]="!southGate()" [towerEligible]="towerEligible()"
               [character]="character" [gearScore]="gearScore()" [otherCharacters]="otherCharacters()"
               (serviceRequested)="openWorldService($event)" (launched)="launchStage($event)" (storySkipped)="openSkipStory($event.storyId)" (closed)="closeWindow()" />
           }
@@ -314,10 +299,7 @@ export class TownComponent implements AfterViewInit, OnDestroy {
   @ViewChild(PlazaHudComponent) private hudRef?: PlazaHudComponent;
 
   readonly southGate = input(false);
-  protected readonly plazaNpcs = computed(() => {
-    const npcs = this.southGate() ? SOUTH_GATE_NPCS : PLAZA_NPCS;
-    return isFestivalActive() ? npcs : npcs.filter((npc) => npc.id !== 'festival');
-  });
+  protected readonly plazaNpcs = computed(() => this.southGate() ? SOUTH_GATE_NPCS : PLAZA_NPCS);
   /** 此存檔是否已領取特殊副本（Ms008）獎品；已領取時選單卡片顯示為已通關。 */
   protected readonly specialPrizeClaimed = computed(() => this.stash().unlocks.includes(MS008_PRIZE_UNLOCK));
   protected readonly nearNpcId = signal<string | undefined>(undefined);
@@ -654,7 +636,7 @@ export class TownComponent implements AfterViewInit, OnDestroy {
   /** 世界地圖只轉到目前據點提供的服務。入場、消耗及選層仍由原視窗檢查。 */
   protected openWorldService(id: string): void {
     if (this.activeWindow() !== TownWindow.Stages || !this.plazaNpcs().some(npc => npc.id === id)) return;
-    if (id === 'tower' || id === 'special' || id === 'festival') this.openWindow(NPC_WINDOWS[id]);
+    if (id === 'tower') this.openWindow(NPC_WINDOWS[id]);
   }
 
   protected openCharacterPanel(): void {
@@ -750,12 +732,7 @@ export class TownComponent implements AfterViewInit, OnDestroy {
   }
 
   protected launchStage(event: StageLaunchEvent): void {
-    this.launch(event.stageId, event.isStory);
-  }
-
-  /** 進入特殊副本：升級累積已寫入難度設定，這裡只負責轉場。 */
-  protected enterSpecialDungeon(event: SpecialDungeonLaunch): void {
-    this.launch(event.stageId);
+    this.launch(event.stageId, event.isStory, event.useIncense);
   }
 
   protected enterTower(floor: number): void {

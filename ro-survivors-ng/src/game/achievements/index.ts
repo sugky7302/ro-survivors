@@ -8,4 +8,5 @@ export type {
   AchievementRun, AchievementVariable, PerkId,
 } from './achievement.types';
 export { ACHIEVEMENT_STORAGE_KEY, FOCUS_WEIGHT_MULTIPLIER, SHADOW_DYE } from './achievement.constants';
+export { REGION_ACHIEVEMENTS } from './region-achievements';
 export { ACHIEVEMENT_CATEGORIES, ACHIEVEMENT_PERKS } from './achievements.catalog';

@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ACCOUNT_STASH_STORAGE_KEY, COSMETICS_STORAGE_KEY, festivalCosmeticIds } from '@game/inventory';
+import { ACCOUNT_STASH_STORAGE_KEY, COSMETICS_STORAGE_KEY } from '@game/inventory';
 import { CHARACTER_STORAGE_KEY, CURRENT_LEVEL_RULES, normalizeCharacter, type CharacterV1 } from '@game/characters';
 import { DEFAULT_DIFFICULTY, TOWER_BLOCKS } from '@game/stages';
 import { BOSS_TREE_RULES, type RunSnapshotInspection, type RunSnapshotV1 } from '@game';
 import { RunProgress } from '@web/adapters/run-progress';
 import { MenuAudio } from '@web/adapters/settings';
-import { FESTIVAL_BALL_IDS, FESTIVAL_INCENSE_ID, rollFestivalBalls } from '../dialogs/festival';
+import { FESTIVAL_INCENSE_ID } from '@game/stages';
 import { createBrowserStorage, LOCAL_STORAGE_PORT } from '@web/adapters/storage';
 import { OverlayService } from '@web/ui/controls';
 import { By } from '@angular/platform-browser';
@@ -106,7 +106,6 @@ describe('TownComponent', () => {
       ['captain', 'stages'], ['armory', 'armory'], ['vendor', 'shop'], ['smith', 'smith'],
       ['jeweler', 'jeweler'], ['petkeeper', 'petkeeper'], ['stylist', 'cosmetics'],
       ['librarian', 'wiki'], ['chronicle', 'achievements'], ['kafra', 'presets'],
-      ['festival', 'festival'], ['special', 'special'],
     ]) {
       town['interactNpc'](id);
       expect(town['activeWindow']()).toBe(window);
@@ -119,7 +118,7 @@ describe('TownComponent', () => {
     expect(navigate).toHaveBeenLastCalledWith(['/battle'], {
       queryParams: { stageId: 'louyang', characterId: hero.id, incense: 1, returnHub: 'south-gate' },
     });
-    town['enterSpecialDungeon']({ stageId: 'mvp_arena', bank: 0 });
+    town['launch']('mvp_arena', false);
     expect(navigate).toHaveBeenLastCalledWith(['/battle'], {
       queryParams: { stageId: 'mvp_arena', characterId: hero.id, returnHub: 'south-gate' },
     });
@@ -300,26 +299,12 @@ describe('TownComponent', () => {
     expect(navigate).toHaveBeenLastCalledWith(['/battle'], { queryParams: { stageId: 'prontera', characterId: hero.id } });
   });
 
-  it('D7 花燈節完整流程：開啟視窗、轉蛋寫入倉庫與外觀、點香出征扣除香火', () => {
-    const { town, storage, navigate } = setup(null, {
-      [FESTIVAL_BALL_IDS[0]]: 3,
-      [FESTIVAL_INCENSE_ID]: 2,
-    });
-
-    town['interactNpc']('festival');
-    expect(town['activeWindow']()).toBe('festival');
-
-    // 執行轉蛋並透過廣場 saveChange 原子寫回倉庫與外觀
-    const outcome = rollFestivalBalls(town['stash'](), town['cosmetics'](), 0, 1, () => 0.5);
-    expect(outcome.ok).toBe(true);
-    const unlockedId = outcome.draws[0]!.itemId;
-    expect(festivalCosmeticIds(0)).toContain(unlockedId);
-    town['saveChange']({ stash: outcome.stash, cosmetics: outcome.cosmetics });
-
-    expect(town['stash']().materials[FESTIVAL_BALL_IDS[0]]).toBe(2);
-    expect(town['cosmetics']().owned).toContain(unlockedId);
-    expect(storage.read(ACCOUNT_STASH_STORAGE_KEY)).toContain(`"${FESTIVAL_BALL_IDS[0]}":2`);
-    expect(storage.read(COSMETICS_STORAGE_KEY)).toContain(String(unlockedId));
+  it('廣場移除節慶與副本 NPC，遠征仍在進場時才扣香火', () => {
+    const { town, navigate } = setup(null, { [FESTIVAL_INCENSE_ID]: 2 });
+    for (const id of ['festival', 'special']) {
+      town['interactNpc'](id);
+      expect(town['activeWindow']()).toBeNull();
+    }
 
     // 點香出發洛陽關卡：扣除 1 支香火並帶入 incense=1
     town['launch']('louyang', false, true);

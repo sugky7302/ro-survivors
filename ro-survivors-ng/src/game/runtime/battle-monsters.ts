@@ -113,7 +113,8 @@ export function updateMonsterBehaviors(this: BattleMonsters): void {
   const elapsedSec = this.elapsedMs / 1000;
   for (const m of [...this.monsters]) {
     if (m.dead) continue;
-    const ageSec = elapsedSec - m.bornAtSec;
+    // 先相減毫秒再換算，避免剛滿八秒的卵因浮點誤差延後一個模擬步。
+    const ageSec = (this.elapsedMs - m.bornAtSec * 1000) / 1000;
 
     // 卵孵化
     const hatch = evaluateMonsterHatch({
@@ -123,7 +124,9 @@ export function updateMonsterBehaviors(this: BattleMonsters): void {
       mobHpMult: 1,
     });
     if (hatch.shouldHatch && hatch.spawnId) {
-      const child = this.spawnMonsterMinion(hatch.spawnId, m.x, m.y, hatch.hpMult ?? 1);
+      // 兵蟻沿用本局的生成曲線，避免再乘一次孵化時的時間成長。
+      const multiplier = m.defId === 'ant_egg' ? 1 : hatch.hpMult ?? 1;
+      const child = this.spawnMonsterMinion(hatch.spawnId, m.x, m.y, multiplier);
       if (child && this.config.bossPhaseRules && m.summonerId !== undefined) {
         child.summonerId = m.summonerId;
         child.mvpSummon = m.mvpSummon;

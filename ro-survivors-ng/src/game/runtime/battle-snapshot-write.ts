@@ -186,7 +186,7 @@ export function toSnapshot(this: BattleSnapshotWrite, savedAt = Date.now()): Run
           }
         : {}),
       nextEliteAt: this.waveState.nextEliteAtSec,
-      ...(hunt && this.config.bossPhaseRules && { bossPhaseRules: this.config.bossPhaseRules }),
+      ...((hunt || this.config.stageId === 'ant_nest') && this.config.bossPhaseRules && { bossPhaseRules: this.config.bossPhaseRules }),
       ...(hunt && rng && { hunt: { selection: hunt.selection, seed: this.seed >>> 0, rng } }),
       difficulty: { ...this.difficulty },
       expandedContent: this.expandedContent,

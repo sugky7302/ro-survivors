@@ -45,7 +45,9 @@ export function isRunSnapshotV1(value: unknown, isStage: (id: string) => boolean
   if (!isRecord(value) || value['v'] !== 1 || typeof value['stage'] !== 'string' ||
     (!isStage(value['stage']) && !(value['stage'] === 'endless' && isRecord(value['cheat']))) || typeof value['time'] !== 'number' ||
     !Number.isFinite(value['time']) || value['time'] < 0) return false;
-  if (value['bossPhaseRules'] !== undefined && (value['bossPhaseRules'] !== 1 || !value['hunt'])) return false;
+  const nest = value['stage'] === 'ant_nest';
+  if (nest && (value['hunt'] !== undefined || value['bossPhaseRules'] !== 1)) return false;
+  if (value['bossPhaseRules'] !== undefined && (value['bossPhaseRules'] !== 1 || (!nest && !value['hunt']))) return false;
   if (value['hunt'] !== undefined &&
     !restoreHunt(value['hunt'], value['stage'], value['expandedContent'] === true, value['difficulty'])) return false;
   if (value['returnHub'] !== undefined && !resolveRunReturnHub(value['stage'], value['returnHub'])) return false;

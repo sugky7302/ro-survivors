@@ -319,6 +319,43 @@ describe('技能原子化', () => {
     expect(trace(resumed, 120).sha).toBe(continuous.sha);
   });
 
+  it.each([['sonic_blow', 8], ['jupitel_thunder', 12]] as const)(
+    '%s 每次扣血只結算一次，拆段只影響浮字', (skill, count) => {
+      const { sim } = start(skill, 4, true, false, 397, { near: true });
+      let hits = 0;
+      for (let i = 0; i < 600 && !hits; i++) {
+        sim.step(STEP, IDLE);
+        for (const event of sim.drainEvents()) {
+          if (event.type !== 'damage' || event.skillId !== skill) continue;
+          hits++;
+          expect(event.hitCount).toBe(count);
+          expect(event.sumHits).toBeUndefined();
+        }
+      }
+      expect(hits).toBe(1);
+      expect(sim.getState().damageLog.find(row => row.skillId === skill)?.hits).toBe(1);
+    },
+  );
+
+  it('二連矢使用真實命中群組，兩次命中不再拆段', () => {
+    const { sim } = start('double_strafe', 4, true, false, 397, { near: true });
+    const groups = new Set();
+    let hits = 0;
+    for (let i = 0; i < 600 && hits < 2; i++) {
+      sim.step(STEP, IDLE);
+      for (const event of sim.drainEvents()) {
+        if (event.type !== 'damage' || event.skillId !== 'double_strafe') continue;
+        hits++;
+        expect(event.sumHits).toBe(true);
+        expect(event.hitCount).toBeUndefined();
+        expect(event.numberSeries).toBeDefined();
+        groups.add(event.numberSeries);
+      }
+    }
+    expect(hits).toBeGreaterThanOrEqual(2);
+    expect(groups.size).toBe(1);
+  });
+
   it('版本 3 快照維持單體技能的舊路徑', () => {
     const { sim, config } = start('envenom', 3, true, false, 397, { near: true });
     const result = trace(sim, 1, STEP, 'envenom');

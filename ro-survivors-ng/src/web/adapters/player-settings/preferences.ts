@@ -45,7 +45,7 @@ export const DEFAULT_PREFERENCES: PlayerPreferences = {
   colorTheme: 'system',
   damageNumbers: true,
   straightNumbers: false,
-  comboSummaryOnly: true,
+  comboSummaryOnly: false,
   numberDisplay: 'compact',
   screenShake: true,
   cumulativeHitPitch: true,

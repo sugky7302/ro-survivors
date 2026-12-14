@@ -23,6 +23,9 @@
       <button type="button" [disabled]="!host.session()?.visible()" (click)="togglePause()">
         {{ (paused() ? 'training.status.resume' : 'training.status.pause') | translate }}
       </button>
+      <button type="button" [disabled]="!host.session()?.visible()" (click)="onIntent({ type: 'challengeMaya' })">
+        {{ 'training.maya.challenge' | translate }}
+      </button>
       <span>{{ 'training.status.ephemeral' | translate }}</span>
     </div>
     <section class="arena" aria-labelledby="training-heading">

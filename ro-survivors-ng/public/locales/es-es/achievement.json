@@ -133,5 +133,11 @@
       "name": "Focus",
       "desc": "Una habilidad u objeto sale con prioridad en los rolls (×3) el resto de la partida."
     }
+  },
+  "lantern": {
+    "watch": "Guardián de luces",
+    "watchGoal": "Derrota a la Dama Blanca en Louyang.",
+    "snake": "Bajo el lago",
+    "snakeGoal": "Derrota al Señor Serpiente en Louyang."
   }
 }

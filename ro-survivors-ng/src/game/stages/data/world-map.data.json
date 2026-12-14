@@ -97,6 +97,13 @@
       ]
     },
     {
+      "worldId": "midgard", "regionId": "morroc", "locationId": "ant_nest",
+      "position": [0.46, 0.847],
+      "entries": [
+        {"floorId": "nest", "entryId": "arena_ant_nest", "stageId": "ant_nest", "mode": "arena"}
+      ]
+    },
+    {
       "worldId": "international", "regionId": "louyang", "locationId": "louyang",
       "position": [0.51, 0.49],
       "entries": [

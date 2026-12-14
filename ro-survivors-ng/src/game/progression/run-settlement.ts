@@ -1,5 +1,6 @@
+import { REGION_ACHIEVEMENTS } from '../achievements/region-achievements';
 import {
-  normalizeAchievements, settleAchievementRun, SHADOW_DYE, unlockAchievementDye, type AchievementProgress,
+  measureAchievement, normalizeAchievements, settleAchievementRun, SHADOW_DYE, unlockAchievementDye, type AchievementProgress,
 } from '../achievements';
 import { migrateStandalonePromotion, normalizeCharacter, settleCharacterRun, type CharacterV1 } from '../characters';
 import {
@@ -22,7 +23,7 @@ import { PROMOTION_TRIAL_MATERIAL } from './promotion-trial.catalog';
 import { promotionTrialGear } from './promotion-trial.rules';
 import type { RunRewards } from './run-rewards';
 import { grantRuneVictory } from './rune-rewards';
-import { FESTIVAL_BALL_ITEM_IDS } from './settle-run';
+import { FESTIVAL_FRAGMENT_IDS } from '../inventory/inventory-options.catalog';
 import { RunMode } from '../saves/run-session/checkpoint';
 import { storyPayout } from './story-rewards';
 
@@ -62,6 +63,17 @@ export function planRunSettlement(input: RunSettlementInput): RunSettlement | un
   if (!savedCharacter) return;
 
   const stage = rewards.stage;
+  if (stage === 'ant_nest') {
+    // 只採用經驗結果。即使載入的結算含有掉落、劇情或首領紀錄，也不能改動永久進度。
+    const progress = settleCharacterRun(normalizeCharacter(savedCharacter), {
+      ...rewards, stage: undefined, stageFinalBoss: undefined, countMvps: false,
+    });
+    const { level, exp, jobLevel, jobExp } = progress;
+    return {
+      roster: roster.map(entry => entry.id === characterId ? { ...entry, level, exp, jobLevel, jobExp } : entry),
+      stash, convertedKafra: 0,
+    };
+  }
   const regularStage = stage ? getStageById(stage, true) : undefined;
   const stageFinalBoss = regularStage?.mvp?.id ?? (stage ? getSpecialStageById(stage)?.mvp?.id : undefined);
   const previousCharacter = normalizeCharacter(savedCharacter);
@@ -123,7 +135,7 @@ export function planRunSettlement(input: RunSettlementInput): RunSettlement | un
     materials[itemId] = Math.min(Number.MAX_SAFE_INTEGER, (materials[itemId] ?? 0) + 1);
   }
   for (const ball of rewards.balls ?? []) {
-    const id = FESTIVAL_BALL_ITEM_IDS[ball];
+    const id = FESTIVAL_FRAGMENT_IDS[ball];
     if (id !== undefined) materials[id] = (materials[id] ?? 0) + 1;
   }
   const baseKafra = Math.min(Number.MAX_SAFE_INTEGER, stash.kafra + (rewards.kafra ?? 0));
@@ -156,6 +168,7 @@ export function planRunSettlement(input: RunSettlementInput): RunSettlement | un
     normalized = unlockAchievementDye(normalized, dyeReward.name);
     dyeReward = nextTowerDyeReward(bestFloor, normalized.dyes);
   }
+  const regionRewards = REGION_ACHIEVEMENTS.filter(goal => measureAchievement(goal, normalized) >= goal.goal);
   let unlocked = unlockLootCosmetics(unlockKillCosmetics(cosmetics, normalized.kills), gear.map(({ itemId }) => itemId));
   if (nextTower) {
     let rewardCosmetic = nextTowerCosmetic(unlocked, nextTower.best);
@@ -164,6 +177,7 @@ export function planRunSettlement(input: RunSettlementInput): RunSettlement | un
       rewardCosmetic = nextTowerCosmetic(unlocked, nextTower.best);
     }
   }
+  unlocked = grantCosmetics(unlocked, regionRewards.map(goal => goal.reward));
   return { ...changes, achievements: normalized, ...(unlocked !== cosmetics && { cosmetics: unlocked }) };
 }
 

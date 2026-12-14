@@ -1,3 +1,7 @@
+import { SpecialRegionComponent } from '../../special-dungeons';
+import { FestivalOfferingsComponent } from '../../festival';
+import type { AccountStash, CosmeticCollection } from '@game/inventory';
+import { SPECIAL_DUNGEONS, getFestivalBalances } from '@game/stages';
 import { HuntSourcesComponent } from './hunt-sources.component';
 import { DOCUMENT } from '@angular/common';
 import {
@@ -47,6 +51,7 @@ import { WorldMapComponent } from './world-map.component';
 
 /** 遠征確認後交給廣場的開局選擇。 */
 export interface StageLaunchEvent {
+  readonly useIncense?: boolean;
   readonly stageId: string;
   readonly isStory: boolean;
   readonly difficulty: DifficultyConfig;
@@ -112,7 +117,7 @@ function stageLoot(entry: WorldEntry, id: string, expandedContent: boolean): rea
 @Component({
   selector: 'ro-stage-select-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [HuntSourcesComponent, WorldMapComponent, RoGearIconComponent, RoExpeditionWindowComponent, RoSpritePreviewComponent, RoButtonDirective, DifficultyDialogComponent, TranslatePipe],
+  imports: [SpecialRegionComponent, FestivalOfferingsComponent, HuntSourcesComponent, WorldMapComponent, RoGearIconComponent, RoExpeditionWindowComponent, RoSpritePreviewComponent, RoButtonDirective, DifficultyDialogComponent, TranslatePipe],
   templateUrl: './stage-select-dialog.component.html',
   styleUrl: './stage-select-dialog.component.css',
 })
@@ -121,6 +126,23 @@ export class StageSelectDialogComponent {
   private readonly seenRepo = inject(StagesSeenRepository);
 
   readonly character = input.required<Character>();
+  readonly claimed = input(false);
+  readonly stash = input<AccountStash>();
+  readonly cosmetics = input<CosmeticCollection>({ owned: [], worn: {} });
+  readonly offeringsChanged = output<{ stash: AccountStash; cosmetics?: CosmeticCollection }>();
+  protected readonly incense = signal(false);
+  protected readonly special = computed(() => SPECIAL_DUNGEONS.find(zone => zone.stageId === this.current().entry.stageId));
+
+  /** 只允許出發到地圖目前的特殊區域，點香在確認進場時才扣庫存。 */
+  protected departRegion(): void {
+    const { entry, status } = this.current();
+    const festival = entry.mode === WorldEntryMode.Festival;
+    if (!status.canEnter || (!this.special() && !festival)) return;
+    const stash = this.stash();
+    const useIncense = festival && this.incense() && !!stash && getFestivalBalances(stash).incense > 0;
+    this.launched.emit({ stageId: entry.stageId, isStory: false, difficulty: this.diffRepo.load(true), useIncense });
+  }
+
   readonly towerAvailable = input(true);
   readonly towerEligible = input(false);
   protected readonly firstTowerStage = TOWER_BLOCKS[0];
@@ -279,6 +301,7 @@ export class StageSelectDialogComponent {
 
   /** 共用選取流程，切換入口時收起上一區的怪物提示。 */
   protected choose(target: Destination): void {
+    if (this.current().entry.entryId !== target.entry.entryId) this.incense.set(false);
     const { entry } = target;
     const id = this.character().id;
     this.navigation.lastEntry.set(id, entry.entryId);

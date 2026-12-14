@@ -14,26 +14,23 @@ type ProjectNumber = (x: number, y: number, z: number, out?: ProjectedDamageNumb
 /** 場景交付給浮字層的傷害或治療事件。 */
 type NumberEvent = Extract<BattleEvent, { type: 'damage' | 'heal' }>;
 
-/** 浮字動畫可讀取當前影格的怪物繪製位置。 */
-type ReadNumberTarget = (id: number) => { readonly x: number; readonly y: number; readonly z: number } | undefined;
-
 /** 戰鬥場景使用的浮字層。場景持有實例，並在離場時釋放。 */
 export interface BattleSceneDamageNumbers {
   readonly ready: Promise<void>;
   /** 套用本影格生效的浮字偏好。 */
   applySettings(preferences: Partial<Pick<PlayerPreferences,
     'damageNumbers' | 'straightNumbers' | 'fxQuality' | 'numberDisplay' | 'comboSummaryOnly'>>): void;
+  /** 先推進上一影格的演出時間，再接收本幀的新命中。 */
+  beginFrame(frameMs: number): void;
   /** 以事件及呈現時間建立傷害或治療浮字。 */
-  add(event: NumberEvent, color: string, timestamp: number, elapsedMs: number): void;
-  /** 把回音累計到該連擊與目標。 */
+  add(event: NumberEvent, color: string, timestamp: number, elapsedMs: number, playerX?: number): void;
+  /** 回音僅播放單段，不增加實際總傷。 */
   addEcho(series: DamageNumberSeries, targetId: number, elapsedMs: number): void;
-  /** 依呈現時間、鏡頭和目前目標位置更新浮字。 */
-  update(deltaMs: number, reducedMotion: boolean, cameraMatrix: Matrix4, elapsedMs: number,
-    readTarget: ReadNumberTarget, focalLengthPx: number, liftScale: number): void;
-  /** 在疊層繪製暴擊特效。 */
-  drawCritical(ctx: CanvasRenderingContext2D, width: number, height: number, project: ProjectNumber): void;
-  /** 在疊層繪製多段命中的累計傷害。 */
-  drawTotals(ctx: CanvasRenderingContext2D, project: ProjectNumber, width: number, height: number): void;
+  /** 依鏡頭更新姿勢，並結算已到期的真實命中群組。 */
+  update(reducedMotion: boolean, cameraMatrix: Matrix4, elapsedMs: number,
+    focalLengthPx: number, liftScale: number): void;
+  /** 在同一疊層由低到高繪製浮字與星芒。 */
+  draw(ctx: CanvasRenderingContext2D, width: number, height: number, project: ProjectNumber): void;
   /** 回傳可避免與浮字重疊的提示高度。 */
   clearNoticeY(x: number, y: number, width: number, height: number, project: ProjectNumber): number;
   /** 重播倒轉時清除上一段時間的浮字。 */

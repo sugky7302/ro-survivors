@@ -33,6 +33,7 @@ export const monsterDefinitionSchema = z.strictObject({
   tier: z.enum(MonsterTier),
   lootRolls: z.number().int().nonnegative().optional(),
   scale: z.number().positive().optional(),
+  phaseSprite: z.string().min(1).optional(),
   sprite: z.string().min(1).optional(),
   group: z.string().min(1).optional(),
   aura: z.number().int().nonnegative().optional(),

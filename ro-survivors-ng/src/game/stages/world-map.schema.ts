@@ -80,7 +80,7 @@ export function worldMapIssues(
   }
   for (const id of Object.keys(specials)) {
     if (id === 'endless') expected.set(id, WorldEntryMode.Tower);
-    else if (id === 'mvp_arena') expected.set(id, WorldEntryMode.Arena);
+    else if (id === 'mvp_arena' || id === 'ant_nest') expected.set(id, WorldEntryMode.Arena);
     else if (!expected.has(id)) issues.push(`未分類的特殊入口 ${id}`);
   }
 

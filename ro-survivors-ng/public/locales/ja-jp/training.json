@@ -73,5 +73,9 @@
     "bossNeedsId": "{command} でボスを指定してください。",
     "commandUsage": "使い方 {command}",
     "invalidCommand": "有効なスラッシュコマンドを入力してください。"
+  },
+  "maya": {
+    "challenge": "マヤーに挑戦",
+    "queued": "マヤーを選択しました。練習の進行は保存されません。"
   }
 }

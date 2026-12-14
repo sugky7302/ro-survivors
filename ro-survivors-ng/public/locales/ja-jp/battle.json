@@ -734,9 +734,9 @@
     "bitingTarouXaaaff1f7": "バイティングタロウ",
     "blacksmithXb99d9daa": "ブラックスミス",
     "boaXfca71fb4": "ボア",
-    "evilSnakeLordBallX3320d34b": "エビルスネークロードの玉",
-    "whiteLadyBallX8d6de24f": "ホワイトレディの玉",
-    "festivalBallX371ba177": "祭りの玉",
+    "evilSnakeLordBallX3320d34b": "黒蛇王の欠片",
+    "whiteLadyBallX8d6de24f": "白蛇の欠片",
+    "festivalBallX371ba177": "灯籠の欠片",
     "darkOrbX007417e6": "闇の宝珠",
     "peachBarrageX8e41807c": "桃の集中砲火",
     "bongunXeceae838": "ボンゴン",
@@ -1603,5 +1603,15 @@
     "talento": "タレント",
     "vortex": "渦",
     "crush": "押し潰し"
+  },
+  "maya": {
+    "jaws": "女王の顎",
+    "tremor": "巣の震動",
+    "assault": "地中強襲",
+    "guards": "兵隊よ、来い!",
+    "eggs": "産卵",
+    "charge": "女王の突撃",
+    "laying": "産卵期",
+    "fury": "女王の怒り"
   }
 }

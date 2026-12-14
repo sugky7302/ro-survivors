@@ -95,6 +95,9 @@ export const stageDefinitionSchema = common.extend({
   nativeWaves: z.array(wave).readonly().optional(),
 }).readonly();
 const specialStage = common.extend({
+  tier: stageTier.optional(),
+  jobExp: z.number().nonnegative().optional(),
+  spawnCell: z.tuple([z.number().int().nonnegative(), z.number().int().nonnegative()]).readonly().optional(),
   mvp: boss.nullable(),
   waves: z.array(wave).readonly(),
   /** 新開特殊副本使用的追加首領。舊快照使用既有登場順序。 */

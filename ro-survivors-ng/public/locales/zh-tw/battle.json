@@ -734,9 +734,9 @@
     "bitingTarouXaaaff1f7": "啃咬白鼠",
     "blacksmithXb99d9daa": "鐵匠",
     "boaXfca71fb4": "青蛇",
-    "evilSnakeLordBallX3320d34b": "蛇王扭蛋",
-    "whiteLadyBallX8d6de24f": "白素貞扭蛋",
-    "festivalBallX371ba177": "節慶扭蛋",
+    "evilSnakeLordBallX3320d34b": "蛇王碎片",
+    "whiteLadyBallX8d6de24f": "白素貞碎片",
+    "festivalBallX371ba177": "花燈碎片",
     "darkOrbX007417e6": "黑暗球",
     "peachBarrageX8e41807c": "桃子轟炸",
     "bongunXeceae838": "妖道",
@@ -1603,5 +1603,15 @@
     "talento": "天賦",
     "vortex": "漩渦",
     "crush": "碾壓"
+  },
+  "maya": {
+    "jaws": "女王之顎",
+    "tremor": "天地震動",
+    "assault": "地底突襲",
+    "guards": "兵蟻，到我身邊！",
+    "eggs": "產卵",
+    "charge": "女王衝鋒",
+    "laying": "產卵期",
+    "fury": "狂怒女王"
   }
 }

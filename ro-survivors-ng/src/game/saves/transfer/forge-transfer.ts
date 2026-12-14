@@ -93,6 +93,8 @@ export function projectForgeArchive(
     const { hunt: _hunt, bossPhaseRules: _phases, forgeLoadout: _loadout, runId: _runId, skillLevelAffixRules: _levelRules, ...legacyRun } = run;
     const loadout = run['affixLoadout'];
     data[key] = { ...legacyRun,
+      // 巢穴首次開放即依賴必要階段，移除版本會讓整份備份無法回讀。
+      ...(run['stage'] === 'ant_nest' && { bossPhaseRules: _phases }),
       ...(isLoadoutRecord(loadout) && (_levelRules === 1 ||
         loadout.gear.some((entry) => isGearInstance(entry) && (entry.refinement !== undefined || entry.qualityUpgrade !== undefined))) && {
         affixLoadout: { ...loadout, gear: loadout.gear.map((entry) => isGearInstance(entry) ? project(entry) : entry) },

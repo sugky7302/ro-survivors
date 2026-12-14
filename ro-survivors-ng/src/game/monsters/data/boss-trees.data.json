@@ -344,7 +344,9 @@
         {
           "nameKey": "battle.announcement.moonBell",
           "atHpRatio": 0.66,
-          "required": { "guardMs": 600 },
+          "required": {
+            "guardMs": 600
+          },
           "effect": {
             "kind": "moonBell",
             "durationMs": 9000,
@@ -354,7 +356,9 @@
         {
           "nameKey": "battle.announcement.sealedBell",
           "atHpRatio": 0.33,
-          "required": { "guardMs": 600 },
+          "required": {
+            "guardMs": 600
+          },
           "effect": {
             "kind": "moonBell",
             "durationMs": 23000,
@@ -2689,7 +2693,9 @@
         {
           "nameKey": "battle.announcement.furyOfTheDeep",
           "atHpRatio": 0.5,
-          "required": { "guardMs": 600 },
+          "required": {
+            "guardMs": 600
+          },
           "effect": {
             "kind": "program",
             "lockMs": 800,
@@ -5191,7 +5197,9 @@
         {
           "nameKey": "battle.announcement.callToArms",
           "atHpRatio": 0.6,
-          "required": { "guardMs": 600 },
+          "required": {
+            "guardMs": 600
+          },
           "effect": {
             "kind": "program",
             "lockMs": 1500,
@@ -5204,7 +5212,9 @@
         {
           "nameKey": "battle.announcement.leaderSDuel",
           "atHpRatio": 0.3,
-          "required": { "guardMs": 600 },
+          "required": {
+            "guardMs": 600
+          },
           "haste": 0.6,
           "effect": {
             "kind": "program",
@@ -8621,6 +8631,207 @@
                     "type": "Action",
                     "kind": "Cast",
                     "attack": "wings"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "monsterId": "maya",
+      "revision": 1,
+      "attacks": [
+        {
+          "id": "jaws",
+          "nameKey": "battle.maya.jaws",
+          "cooldownMs": 6000,
+          "range": 260,
+          "lockMs": 1150,
+          "root": {
+            "id": "jaws.effect",
+            "type": "Cone",
+            "radius": 250,
+            "halfAngle": 0.7,
+            "windupMs": 950,
+            "multiplier": 2.6
+          }
+        },
+        {
+          "id": "tremor",
+          "nameKey": "battle.maya.tremor",
+          "cooldownMs": 11000,
+          "range": 650,
+          "lockMs": 900,
+          "root": {
+            "id": "tremor.effect",
+            "type": "FallingCircles",
+            "count": 10,
+            "radius": 72,
+            "windupMs": 1100,
+            "intervalMs": 180,
+            "spread": 240,
+            "multiplier": 1.7,
+            "style": "dust"
+          }
+        },
+        {
+          "id": "assault",
+          "nameKey": "battle.maya.assault",
+          "cooldownMs": 14000,
+          "range": 650,
+          "lockMs": 3000,
+          "root": {
+            "id": "assault.effect",
+            "type": "Excavate",
+            "count": 2,
+            "radius": 95,
+            "windupMs": 1100,
+            "multiplier": 2.2
+          }
+        },
+        {
+          "id": "guards",
+          "nameKey": "battle.maya.guards",
+          "cooldownMs": 18000,
+          "range": 700,
+          "summon": true,
+          "lockMs": 800,
+          "root": {
+            "id": "guards.effect",
+            "type": "Summon",
+            "minionId": "soldier_andre"
+          }
+        },
+        {
+          "id": "eggs",
+          "nameKey": "battle.maya.eggs",
+          "cooldownMs": 20000,
+          "range": 700,
+          "summon": true,
+          "minPhase": 1,
+          "lockMs": 800,
+          "root": {
+            "id": "eggs.effect",
+            "type": "Summon",
+            "minionId": "ant_egg"
+          }
+        },
+        {
+          "id": "charge",
+          "nameKey": "battle.maya.charge",
+          "cooldownMs": 9000,
+          "range": 700,
+          "minPhase": 2,
+          "lockMs": 1480,
+          "root": {
+            "id": "charge.effect",
+            "type": "GroundCharge",
+            "length": 640,
+            "width": 120,
+            "windupMs": 1000,
+            "multiplier": 2.4,
+            "trail": {
+              "material": "acid",
+              "durationMs": 3000,
+              "multiplier": 1.2
+            }
+          }
+        }
+      ],
+      "phases": [
+        {
+          "nameKey": "battle.maya.laying",
+          "atHpRatio": 0.66,
+          "required": {
+            "guardMs": 600
+          },
+          "effect": {
+            "kind": "program",
+            "lockMs": 800,
+            "root": {
+              "id": "first.eggs",
+              "type": "Summon",
+              "minionId": "ant_egg",
+              "count": 6
+            }
+          }
+        },
+        {
+          "nameKey": "battle.maya.fury",
+          "atHpRatio": 0.33,
+          "haste": 0.7,
+          "required": {
+            "guardMs": 600
+          },
+          "effect": {
+            "kind": "enrage",
+            "lockMs": 1200,
+            "damage": 1.3,
+            "speed": 1.3
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-jaws",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "jaws"
+                  },
+                  {
+                    "id": "cast-tremor",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "tremor"
+                  },
+                  {
+                    "id": "cast-assault",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "assault"
+                  },
+                  {
+                    "id": "cast-guards",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "guards"
+                  },
+                  {
+                    "id": "cast-eggs",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "eggs"
+                  },
+                  {
+                    "id": "cast-charge",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "charge"
                   }
                 ]
               }

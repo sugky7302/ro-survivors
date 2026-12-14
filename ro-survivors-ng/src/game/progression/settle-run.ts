@@ -3,8 +3,7 @@
 import type { AccountStash, GearInstance } from '../inventory/account-stash';
 import type { RunLootInput, SettleRunOptions, SettleRunResult } from './settle-run.types';
 
-/** 原作 `Xl=[0,1,2]` 與 `Fc=[25761,25764,25759]`：球的索引對應寫入 materials 的物品 ID。 */
-export const FESTIVAL_BALL_ITEM_IDS: readonly number[] = [25761, 25764, 25759];
+import { FESTIVAL_FRAGMENT_IDS } from '../inventory/inventory-options.catalog';
 
 /** 合併戰利品並保留原庫存，寵物蛋另交寵物系統。 */
 export function settleRunLoot(
@@ -36,14 +35,14 @@ export function settleRunLoot(
   const cards: Record<number, number> = { ...stash.cards };
   for (const cardId of input.lootCards) cards[cardId] = (cards[cardId] ?? 0) + 1;
 
-  // 原作 `io`：寶石（僅 gem 色）→ jewels；節慶球（僅 0/1/2）以 `Fc` 的物品 ID → materials。
+  // 原作 `io`：寶石（僅 gem 色）→ jewels；節慶碎片按存檔的色號 → materials。
   const jewels: Record<string, number> = { ...(stash.jewels ?? {}) };
   for (const key of input.lootJewels) {
     if (options.isGemJewel(key)) jewels[key] = (jewels[key] ?? 0) + 1;
   }
   const materials: Record<number, number> = { ...stash.materials };
   for (const ball of input.runBalls) {
-    const itemId = FESTIVAL_BALL_ITEM_IDS[ball];
+    const itemId = FESTIVAL_FRAGMENT_IDS[ball];
     if (itemId !== undefined) materials[itemId] = (materials[itemId] ?? 0) + 1;
   }
 

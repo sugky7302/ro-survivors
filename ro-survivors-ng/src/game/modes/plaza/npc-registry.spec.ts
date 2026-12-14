@@ -3,17 +3,10 @@ import { NPC_INTERACTION_DISTANCE, PLAZA_NPCS, PLAZA_START, TRAINING_GROUND_NPC_
 import { plazaRoToWorld, TownEngine } from './town-movement';
 
 describe('npc-registry', () => {
-  it('註冊 14 個 NPC（含訓練場波利）', () => {
-    expect(PLAZA_NPCS).toHaveLength(14);
-    // 原作 `addAvatarNpc("event", ..., -6, 470, 0, ...)`：特殊副本入口。
-    expect(plazaNpc('special')).toMatchObject({
-      spriteId: 'npc_counselor',
-      nameKey: 'npc.names.special',
-      actionKey: 'npc.interact.special',
-      roX: -6,
-      roZ: 470,
-      direction: 0,
-    });
+  it('註冊 12 個 NPC（含訓練場波利）', () => {
+    expect(PLAZA_NPCS).toHaveLength(12);
+    expect(plazaNpc('special')).toBeUndefined();
+    expect(plazaNpc('festival')).toBeUndefined();
     expect(plazaNpc('armory')).toMatchObject({
       spriteId: 'npc_weapons',
       nameKey: 'npc.names.armory',

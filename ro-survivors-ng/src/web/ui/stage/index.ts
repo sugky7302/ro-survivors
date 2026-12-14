@@ -7,10 +7,3 @@ export function stageTranslationKey(id: string, field: 'name' | 'place' | 'descr
   const key = stage?.[field] ?? (field === 'name' ? getSpecialStageById(id)?.name : undefined);
   return key ?? `stage.${localeKeySegment(id)}.${field}`;
 }
-
-/** 依活動轉蛋球顏色取得選單和百科共用的語言 key。 */
-export const FESTIVAL_BALL_NAME_KEYS = [
-  'festival.ball.standard',
-  'festival.ball.whiteLady',
-  'festival.ball.evilSnakeLord',
-] as const;

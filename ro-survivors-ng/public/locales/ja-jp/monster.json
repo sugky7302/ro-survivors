@@ -579,5 +579,29 @@
   },
   "zombie": {
     "name": "ゾンビ"
+  },
+  "andre": {
+    "name": "アンドレ"
+  },
+  "piere": {
+    "name": "ピエール"
+  },
+  "deniro": {
+    "name": "デニーロ"
+  },
+  "vitata": {
+    "name": "ヴィタタ"
+  },
+  "giearth": {
+    "name": "ギアース"
+  },
+  "soldierAndre": {
+    "name": "ソルジャーアンドレ"
+  },
+  "antEgg": {
+    "name": "蟻の卵"
+  },
+  "maya": {
+    "name": "マヤー"
   }
 }

@@ -1009,6 +1009,62 @@
       "size": "medium",
       "source": "RO Survivors custom Tower MVP: inherits goblin_king wind Lv2 + original jr",
       "custom": true
+    },
+    "andre": {
+      "element": "earth",
+      "elementLevel": 1,
+      "race": "insect",
+      "size": "small",
+      "source": "standalone-ant-hell.js"
+    },
+    "piere": {
+      "element": "earth",
+      "elementLevel": 1,
+      "race": "insect",
+      "size": "small",
+      "source": "standalone-ant-hell.js"
+    },
+    "deniro": {
+      "element": "earth",
+      "elementLevel": 1,
+      "race": "insect",
+      "size": "small",
+      "source": "standalone-ant-hell.js"
+    },
+    "vitata": {
+      "element": "earth",
+      "elementLevel": 1,
+      "race": "insect",
+      "size": "small",
+      "source": "standalone-ant-hell.js"
+    },
+    "giearth": {
+      "element": "earth",
+      "elementLevel": 1,
+      "race": "demon",
+      "size": "small",
+      "source": "standalone-ant-hell.js"
+    },
+    "soldier_andre": {
+      "element": "earth",
+      "elementLevel": 1,
+      "race": "insect",
+      "size": "medium",
+      "source": "standalone-ant-hell.js"
+    },
+    "ant_egg": {
+      "element": "neutral",
+      "elementLevel": 1,
+      "race": "formless",
+      "size": "small",
+      "source": "standalone-ant-hell.js"
+    },
+    "maya": {
+      "element": "earth",
+      "elementLevel": 1,
+      "race": "insect",
+      "size": "large",
+      "source": "standalone-ant-hell.js"
     }
   }
 }

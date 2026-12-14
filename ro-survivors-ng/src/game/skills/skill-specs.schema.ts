@@ -36,6 +36,11 @@ const hit = z.object({
 }).catchall(z.union([number, z.boolean(), z.string()]).optional()).readonly();
 /** 共用原作與擴充主動技能的戰鬥格式。 */
 export const activeSkillSpec = z.strictObject({
+  // 未指定的技能逐擊顯示。拆分單次結算與累計實際命中互斥。
+  damageNumbers: z.union([
+    z.strictObject({ hitCount: z.int().min(2).max(32) }),
+    z.strictObject({ sumHits: z.literal(true) }),
+  ]).readonly().optional(),
   id,
   name: names,
   // 普攻沿用武器圖示，因此規格允許空字串。

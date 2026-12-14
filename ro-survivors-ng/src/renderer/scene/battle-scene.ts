@@ -230,7 +230,7 @@ export function bindBattleScene(services: BattleRenderServices,
     applyDisplaySettings(
       preferences: Pick<PlayerPreferences, 'screenShake' | 'fxOpacity'> &
         Partial<Pick<PlayerPreferences,
-          'damageNumbers' | 'straightNumbers' | 'fxQuality' | 'numberDisplay' | 'criticalScreenShake' | 'criticalVibration'>>,
+          'damageNumbers' | 'straightNumbers' | 'comboSummaryOnly' | 'fxQuality' | 'numberDisplay' | 'criticalScreenShake' | 'criticalVibration'>>,
     ): void {
       this.damageNumbers.applySettings(preferences);
       this.camera.applyShakeSettings(preferences);
@@ -387,6 +387,7 @@ export function bindBattleScene(services: BattleRenderServices,
         this.renderVending(visibleState);
         this.pickups.render(visibleState.pickups, deaths, now, reducedMotion);
         this.bossVisuals.render(visibleState, this.fxOpacity);
+        this.damageNumbers.beginFrame(frameMs);
         this.renderEvents(events, visibleState, timestamp);
         this.stageView?.render(storyFrame, this.world.cameraRef, this.fxOpacity, dtSec * 1000);
         this.updateBossFlights(deltaMs, state);
@@ -395,8 +396,7 @@ export function bindBattleScene(services: BattleRenderServices,
 
         const numberCamera = this.world.cameraRef;
         const focalLengthPx = this.camera.height / (2 * Math.tan(numberCamera.fov * Math.PI / 360));
-        this.damageNumbers.update(deltaMs, reducedMotion, numberCamera.matrixWorld, elapsedMs,
-          this.readDamageTarget, focalLengthPx, this.camera.liftScale);
+        this.damageNumbers.update(reducedMotion, numberCamera.matrixWorld, elapsedMs, focalLengthPx, this.camera.liftScale);
         this.renderCombatOverlay(visibleState);
         if (cinematicPlayer || player.dead) this.multiCastRemainingMs = 0;
         this.renderMultiCastNotice(
@@ -506,17 +506,13 @@ export function bindBattleScene(services: BattleRenderServices,
       return this.monsterVisuals.prepareMonsters(state);
     }
 
-    /** 回傳目前畫面上的目標錨點，供累計浮字跟隨。 */
-    private readonly readDamageTarget = (id: number) => this.monsterVisuals.readAnchor(id);
-
-    /** 投影到戰鬥疊層。累計浮字提供自己的投影緩衝區。 */
+    /** 投影浮字並重用場景提供的座標緩衝區。 */
     private readonly projectCombatNumber = (x: number, y: number, z: number, out?: ProjectedDamageNumber) =>
       this.camera.projectHudAnchor(x, y, z, out);
 
     /** 繪製在血條與攻擊特效上方的暴擊和累計浮字。 */
     private readonly drawCombatNumbers = (ctx: CanvasRenderingContext2D): void => {
-      this.damageNumbers.drawCritical(ctx, this.camera.width, this.camera.height, this.projectCombatNumber);
-      this.damageNumbers.drawTotals(ctx, this.projectCombatNumber, this.camera.width, this.camera.height);
+      this.damageNumbers.draw(ctx, this.camera.width, this.camera.height, this.projectCombatNumber);
     };
 
     /** 將怪物頭頂血條、暴擊與累計傷害依序畫在場景上方。 */
@@ -741,7 +737,7 @@ export function bindBattleScene(services: BattleRenderServices,
       for (const event of events) {
         if (event.type === 'damage' || event.type === 'heal') {
           if (isDirectMonsterHit(event)) this.mageVisuals.addImpact(event);
-          this.damageNumbers.add(event, this.damageNumberOptions.color(event), timestamp, state.wave?.elapsedMs ?? 0);
+          this.damageNumbers.add(event, this.damageNumberOptions.color(event), timestamp, state.wave?.elapsedMs ?? 0, state.player.x);
         } else if (event.type === 'damage_number_echo') {
           this.damageNumbers.addEcho(event.series, event.targetId, state.wave?.elapsedMs ?? 0);
         } else if (event.type === 'fx') {

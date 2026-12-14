@@ -12,6 +12,7 @@ export function bindStagePresentation(services: BattleRenderServices) {
   const stages = new Map<string, StagePresentation>([
     ['prt_castle', { view: castleView }],
     ['sunken', { view: sunkenView }],
+    ['ant_nest', { bossEffectSprites: ['maya', 'maya_enraged', 'ant_egg', 'soldier_andre'] }],
     ['pyramid', { mapFirePoints: true, bossEffectSprites: [services.PYRAMID_BOSS_IMPACT_SPRITE] }],
   ]);
   return { stageArt: (id: string) => stages.get(id) };

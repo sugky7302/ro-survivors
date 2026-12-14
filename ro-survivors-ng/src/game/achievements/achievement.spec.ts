@@ -43,11 +43,11 @@ describe('成就規則', () => {
     expect(nextTowerDyeReward(60, dyes)).toBeUndefined();
   });
 
-  it('完整收錄 6 類、115 個成就、236 點與 5 項特權', () => {
+  it('完整收錄 6 類、117 個成就、240 點與 5 項特權', () => {
     expect(ACHIEVEMENT_CATEGORIES).toHaveLength(6);
-    expect(ACHIEVEMENT_CATALOG).toHaveLength(115);
-    expect(new Set(ACHIEVEMENT_CATALOG.map(({ id }) => id)).size).toBe(115);
-    expect(ACHIEVEMENT_CATALOG.reduce((sum, { points }) => sum + points, 0)).toBe(236);
+    expect(ACHIEVEMENT_CATALOG).toHaveLength(117);
+    expect(new Set(ACHIEVEMENT_CATALOG.map(({ id }) => id)).size).toBe(117);
+    expect(ACHIEVEMENT_CATALOG.reduce((sum, { points }) => sum + points, 0)).toBe(240);
     expect(ACHIEVEMENT_PERKS.map(({ cost }) => cost)).toEqual([
       [3, 4, 5, 6, 7, 8, 9], [2, 3, 3, 4, 4, 5, 5, 6, 6, 7], [3, 4, 6, 8], [4, 7], [4, 7, 10],
     ]);

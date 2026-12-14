@@ -80,7 +80,7 @@ it('百科顯示單機廣場 NPC、寵物親密度及成就點數', async () => 
 
   fixture.componentRef.setInput('initialSection', 'plaza');
   fixture.detectChanges();
-  expect(element.querySelectorAll('.wk-npc')).toHaveLength(12);
+  expect(element.querySelectorAll('.wk-npc')).toHaveLength(11);
   expect(element.querySelector('.wk-npc')?.textContent).toContain('遠征隊長');
   expect(element.textContent).toContain('每個角色可儲存 3 組預設組合');
   expect(element.textContent).not.toContain('需要帳號');
@@ -322,7 +322,7 @@ it('各部位裝備章顯示固定屬性與關卡掉落來源（不再顯示固�
   expect(equip.page.querySelector('[data-equip-slot="shield"]')?.classList.contains('active')).toBe(true);
 });
 
-it('各部位卡片章支援七部位分頁與燈籠節轉蛋球說明', async () => {
+it('各部位卡片章支援七部位分頁與燈籠節碎片說明', async () => {
   const cards = await openWikiSection('cards');
   expect(cards.page.textContent).toContain('燈籠節');
   expect(cards.page.textContent).not.toContain('goblin_archer_t');

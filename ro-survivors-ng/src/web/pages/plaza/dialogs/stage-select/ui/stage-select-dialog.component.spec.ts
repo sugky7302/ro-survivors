@@ -616,7 +616,7 @@ it('同址樓層共用標記。鎖定入口仍能查看掉落及跳到前置地�
   const { root, fixture, click } = setup();
   TestBed.inject(ExpandedContentSetting).setEnabled(true);
   fixture.detectChanges();
-  expect(root.querySelectorAll('[data-location]')).toHaveLength(14);
+  expect(root.querySelectorAll('[data-location]')).toHaveLength(15);
   click('[data-location="goblin_camp"]');
   click('[data-entry="hunt_goblin_throne"]');
   expect(root.querySelector('[data-stage="goblin_throne"].sel')).toBeTruthy();
@@ -635,7 +635,7 @@ it('同址樓層共用標記。鎖定入口仍能查看掉落及跳到前置地�
   expect(root.querySelector('[data-location="labyrinth"]')).toBeNull();
 });
 
-it('世界分頁保留選取入口。特殊玩法只要求開啟原服務，南門無塔樓入口', () => {
+it('世界分頁保留選取入口。區域直接出發，南門無塔樓入口', () => {
   const { root, fixture, click } = setup();
   const service = vi.fn();
   const launch = vi.fn();
@@ -646,20 +646,22 @@ it('世界分頁保留選取入口。特殊玩法只要求開啟原服務，南�
   click('[data-world="international"]');
   expect(root.querySelectorAll('[data-location]')).toHaveLength(1);
   expect(root.querySelector('[data-location="louyang"]')).toBeTruthy();
-  click('[data-action="service"]');
+  expect(root.querySelector('[data-action="region"]')).toBeTruthy();
   click('[data-world="midgard"]');
   expect(root.querySelector('[data-entry="story_sunken_story"][aria-pressed="true"]')).toBeTruthy();
   click('[data-location="plaza"]');
   click('[data-entry="tower_endless"]');
   click('[data-action="service"]');
   click('[data-entry="arena_mvp_arena"]');
-  click('[data-action="service"]');
-  expect(service.mock.calls).toEqual([['festival'], ['tower'], ['special']]);
-  expect(launch).not.toHaveBeenCalled();
+  click('[data-action="region"]');
+  click('[data-location="ant_nest"]');
+  click('[data-action="region"]');
+  expect(service.mock.calls).toEqual([['tower']]);
+  expect(launch.mock.calls.map(([event]) => event.stageId)).toEqual(['mvp_arena', 'ant_nest']);
   fixture.componentRef.setInput('towerAvailable', false);
   fixture.detectChanges();
   expect(root.querySelector('[data-entry="tower_endless"]')).toBeNull();
-  expect(root.querySelectorAll('.service')).toHaveLength(1);
+  expect(root.querySelectorAll('.service')).toHaveLength(2);
 });
 
 it('鍵盤縮放會展開樓層，焦點預覽不會更換出發地點', () => {
@@ -712,4 +714,22 @@ it('從共享物品反查兩個入口，跳轉後只顯示該區掉落且不略�
   expect(root.querySelector('[data-drop="2402"]')).toBeNull();
   expect(root.querySelector('[data-drop="4041"]')).toBeNull();
   expect(root.querySelector<HTMLButtonElement>('[data-action="depart"]')!.disabled).toBe(true);
+});
+
+it('洛陽直接出發前核對裝備分數，區域內列出自選造型及兩個成就', () => {
+  const { root, fixture, click } = setup();
+  const launch = vi.fn();
+  fixture.componentInstance.launched.subscribe(launch);
+  fixture.componentRef.setInput('stash', { materials: { 7555: 1 } });
+  click('[data-world="international"]');
+  const depart = root.querySelector<HTMLButtonElement>('[data-action="region"]')!;
+  expect(depart.disabled).toBe(true);
+  expect(root.querySelectorAll('[data-costume]')).toHaveLength(31);
+  expect(root.querySelectorAll('.goal')).toHaveLength(2);
+  fixture.componentRef.setInput('gearScore', 470);
+  fixture.detectChanges();
+  expect(depart.disabled).toBe(false);
+  click('ro-festival-offerings input');
+  click('[data-action="region"]');
+  expect(launch).toHaveBeenCalledWith(expect.objectContaining({ stageId: 'louyang', useIncense: true }));
 });

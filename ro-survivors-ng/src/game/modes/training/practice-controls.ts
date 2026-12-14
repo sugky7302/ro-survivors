@@ -1,6 +1,6 @@
 import type { BattleDebugCommand } from '../../runtime/debug-command';
 import type { BattleSimulator } from '../../runtime/simulator';
-import { DEFAULT_DUMMY_SETUP, type TrainingIntent } from './training-tools';
+import { DEFAULT_DUMMY_SETUP, PracticeTarget, type TrainingIntent } from './training-tools';
 
 export const PRACTICE_COMMANDS: readonly BattleDebugCommand['kind'][] = [
   'stat', 'lv', 'skill', 'hp', 'god', 'kill', 'time', 'speed', 'zeny', 'crit', 'double',
@@ -20,6 +20,9 @@ export function practiceIntent(simulator: BattleSimulator, intent: TrainingInten
     case 'setLevel': return practiceCommand(simulator, { kind: 'lv', amount: intent.level });
     case 'setStat': return practiceCommand(simulator, { kind: 'stat', stat: intent.stat, amount: intent.value });
     case 'setSkill': return practiceCommand(simulator, { kind: 'skill', id: intent.skillId, level: intent.level });
+    case 'challengeMaya':
+      targets.replace(1, DEFAULT_DUMMY_SETUP.hp, PracticeTarget.Maya);
+      return 'training.maya.queued';
     case 'clearDummies':
       targets.replace(0, DEFAULT_DUMMY_SETUP.hp);
       return 'training.status.queued';

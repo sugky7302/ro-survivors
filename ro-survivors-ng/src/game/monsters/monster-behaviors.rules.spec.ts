@@ -51,8 +51,9 @@ describe('怪物特殊行為（Porings 分裂、孵化、自爆、破土、擊�
     expect(clamped.every((s) => s.x <= 1050 && s.y <= 1050)).toBe(true);
   });
 
-  it('涵蓋全部 23 項原作 Vt() 頭目召喚／分裂規則', () => {
-    expect(MONSTER_SUMMON_SPECS).toHaveLength(26);
+  it('涵蓋首領召喚與分裂規則，包括蟻后兩種召喚物', () => {
+    expect(MONSTER_SUMMON_SPECS).toHaveLength(28);
+    expect(getMonsterSummonSpecs('maya').map(row => row.minionId)).toEqual(['soldier_andre', 'ant_egg']);
     expect(getMonsterSummonSpecs('toad')[0]?.minionId).toBe('roda_frog');
     expect(getMonsterSummonSpecs('penomena')[0]?.minionId).toBe('hydra');
     expect(getMonsterSummonSpecs('skeleton_general')).toHaveLength(2);

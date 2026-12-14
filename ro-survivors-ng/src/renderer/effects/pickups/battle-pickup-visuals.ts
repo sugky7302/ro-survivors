@@ -235,7 +235,7 @@ export function bindBattlePickupVisuals(services: BattleRenderServices) {
       let url: string | undefined;
       if (pickup.kind === BattlePickupKind.Jewel) {
         url = resolveManifestIconUrl(this.manifest, JEWEL_COLOR_META.g.icon) ?? undefined;
-      } else if ((pickup.kind === BattlePickupKind.Gear || pickup.kind === BattlePickupKind.Egg) && pickup.itemId !== undefined) {
+      } else if ((pickup.kind === BattlePickupKind.Gear || pickup.kind === BattlePickupKind.Egg || pickup.kind === BattlePickupKind.Ball) && pickup.itemId !== undefined) {
         url = resolveManifestItemIconUrl(this.manifest, pickup.itemId) ?? undefined;
       } else {
         const iconId = pickupIconKey(pickup);

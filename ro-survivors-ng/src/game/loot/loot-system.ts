@@ -31,6 +31,7 @@ import { formatJewelKey } from '../jewels/jewel.rules';
 import type { JewelQuality } from '../jewels/jewel.constants';
 import { PET_CATALOG } from '../pets/pet.rules';
 import { PET_EGG_DROP_CHANCE } from '../pets/pet.constants';
+import { FESTIVAL_FRAGMENT_IDS } from '../inventory/inventory-options.catalog';
 import { festivalLoot } from '../modes/festival';
 import { resolveFestivalActivity } from '../stages/gameplay-registry';
 import type { StageTier } from '../stages/stages.schema';
@@ -77,7 +78,7 @@ export function toPublicPickupState(p: RuntimePickup): BattlePickupState {
     y: p.y,
     value: p.value,
     ...(p.gemIcon && { gemIcon: p.gemIcon }),
-    itemId: p.itemId,
+    itemId: p.ballIndex !== undefined ? FESTIVAL_FRAGMENT_IDS[p.ballIndex] : p.itemId,
     quality: p.quality,
     jewelKey: p.jewelKey,
     ballIndex: p.ballIndex,
@@ -463,7 +464,7 @@ export function rollMonsterDeathDrops(input: MonsterDropInput): MonsterDropResul
 
   // 原作 `l`（`main-B5fPZH1M.js` `@634510`）：故事模式、同組仍有存活頭目或競技場模式時不掉卡／蛋／裝／寶石
   const suppressSpecialLoot =
-    input.isStory || Boolean(input.hasAliveGroupSibling) || Boolean(input.isArena);
+    input.stageId === 'ant_nest' || input.isStory || Boolean(input.hasAliveGroupSibling) || Boolean(input.isArena);
   const seasonalLoot = input.isSeason ? festivalLoot : undefined;
 
   // 1. 卡片掉落（JX：`soul_linker-JI7_ZzFw.js` `@2742427` `JX={boss:.01,mob:.001}`；`main-B5fPZH1M.js` `@635568` `kl.boss`）
@@ -476,7 +477,7 @@ export function rollMonsterDeathDrops(input: MonsterDropInput): MonsterDropResul
   const cardId = pool ? pool.cardId :
     MONSTER_CARD_DROPS[monster.defId] ??
     (input.expandedContent ? getExpandedMonsterCardDrop(monster.defId) : undefined);
-  if (cardId && !suppressSpecialLoot && !(seasonalLoot?.suppressBossCards && isBoss)) {
+  if (cardId && !suppressSpecialLoot) {
     const cardRate = pool?.card && hunt
       ? huntChance(pool.card, hunt.rewards, easyMode, isBoss, lootFactor)
       : (isBoss ? CARD_DROP_RATE_BOSS : CARD_DROP_RATE_MOB) * dropMult
@@ -602,8 +603,8 @@ export function rollMonsterDeathDrops(input: MonsterDropInput): MonsterDropResul
     }
   }
 
-  // 原作 seasonBall 在元宵節擊敗指定頭目時發放對應球色。
-  if (seasonalLoot && !suppressSpecialLoot) {
+  // 保留舊存檔的顏色索引，結算直接發放同色碎片。
+  if (seasonalLoot && input.stageId === 'louyang' && !suppressSpecialLoot) {
     const ballIndex = seasonalLoot.ballForDefeat(monster.defId);
     if (ballIndex !== undefined) pushPickup('ball', 0, 10, ballIndex, { ballIndex });
   }

@@ -17,23 +17,18 @@ export const stageEncounterSchema = z.strictObject({
   monsterAlias: z.string().min(1).optional(),
   monster: monsterPreview.optional(),
 }).readonly();
-const festival = z.strictObject({
-  ballIndex: z.union([z.literal(0),z.literal(1),z.literal(2)]),
-  itemId,
-  nameKey: z.string().regex(/^festival\.ball\.[a-zA-Z0-9]+$/),
-  cardIds: z.array(itemId).readonly(),
+const recipe = z.strictObject({
+  price: z.int().positive(),
+  nameKey: z.string().regex(/^festival\.fragment\.[a-zA-Z0-9]+$/),
 }).readonly();
 
 /** 選關與百科使用的遭遇預覽。獨有怪物的名稱使用 monster 語言 key。 */
 export type StageEncounterDetails = z.infer<typeof stageEncounterSchema>;
 
-/** 對應活動轉蛋球品項、名稱與可能掉落的卡片。 */
-export type FestivalBallCardSource = z.infer<typeof festival>;
-
-/** 驗證常駐關卡遭遇與節慶球掉落。 */
+/** 驗證常駐關卡遭遇與三種洛陽碎片兌換條件。 */
 export default z.strictObject({
   $schema: z.literal('./stage-encounters.schema.json'),
   $source: z.string().min(1),
   encounters: z.record(z.string().min(1), stageEncounterSchema).readonly(),
-  festivalCards: z.array(festival).readonly(),
+  festivalRecipes: z.array(recipe).length(3).readonly(),
 });

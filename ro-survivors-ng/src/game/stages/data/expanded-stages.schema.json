@@ -334,6 +334,7 @@
           "bgm": {
             "type": "string",
             "enum": [
+              "ant_hell",
               "title",
               "prontera",
               "field",

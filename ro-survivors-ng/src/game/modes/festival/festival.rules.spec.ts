@@ -1,62 +1,24 @@
 import { describe, expect, it } from 'vitest';
 import { normalizeAccountStash } from '../../inventory/account-stash';
-import { festivalCosmeticIds, type CosmeticCollection } from '../../cosmetics';
 import {
-  FESTIVAL_BALL_IDS,
-  FESTIVAL_BOSS_CARD_POOLS,
+  FESTIVAL_BALL_IDS, FESTIVAL_RECIPES, redeemFestivalCosmetic,
   FESTIVAL_FRAGMENT_IDS,
   FESTIVAL_INCENSE_COSTS,
   FESTIVAL_INCENSE_ID,
-  FESTIVAL_MAX_MULTI_ROLL,
   consumeFestivalIncense,
   craftFestivalIncense,
   getFestivalBalances,
   isFestivalActive,
-  rollFestivalBalls,
 } from './festival.rules';
 
-describe('花燈節抽獎與香火', () => {
-  it('抽中未擁有外觀會解鎖，重複外觀轉為對應碎片（三色轉蛋球 25761 / 25764 / 25759）', () => {
-    for (const ballIndex of [0, 1, 2] as const) {
-      const pool = festivalCosmeticIds(ballIndex);
-      expect(pool.length).toBeGreaterThan(0);
-
-      const stash = normalizeAccountStash({
-        materials: { [FESTIVAL_BALL_IDS[ballIndex]]: 2 },
-      });
-      const emptyCos: CosmeticCollection = { owned: [], worn: {} };
-
-      // 第一次 rng 0.5 -> 非卡片，選中 pool 中間項 -> 新解鎖寫入 cosmetics.owned
-      const r1 = rollFestivalBalls(stash, emptyCos, ballIndex, 1, () => 0.5);
-      expect(r1.ok).toBe(true);
-      expect(r1.draws).toHaveLength(1);
-      expect(r1.draws[0]?.duplicate).toBe(false);
-      expect(r1.cosmetics.owned).toContain(r1.draws[0]!.itemId);
-      expect(getFestivalBalances(r1.stash).balls[ballIndex]).toBe(1);
-
-      // 第二次相同 rng -> 已擁有 -> 轉為對應色碎片並扣完轉蛋球
-      const r2 = rollFestivalBalls(r1.stash, r1.cosmetics, ballIndex, 1, () => 0.5);
-      expect(r2.ok).toBe(true);
-      expect(r2.draws[0]?.duplicate).toBe(true);
-      expect(r2.draws[0]?.fragmentGranted).toBe(FESTIVAL_FRAGMENT_IDS[ballIndex]);
-      expect(r2.stash.materials[FESTIVAL_FRAGMENT_IDS[ballIndex]]).toBe(1);
-      expect(getFestivalBalances(r2.stash).balls[ballIndex]).toBe(0);
-    }
-  });
-
-  it('抽中稀有 Boss 卡時寫入倉庫 cards 並遵守單次連抽上限 em = 9', () => {
-    const stash = normalizeAccountStash({
-      materials: { [FESTIVAL_BALL_IDS[1]]: 12 },
-    });
-    const emptyCos: CosmeticCollection = { owned: [], worn: {} };
-
-    // rng 0 -> 命中 Boss 卡片機率（0.02），單次要求 12 抽僅執行 9 抽（bundle em = 9）
-    const res = rollFestivalBalls(stash, emptyCos, 1, 12, () => 0);
-    expect(res.ok).toBe(true);
-    expect(res.draws).toHaveLength(FESTIVAL_MAX_MULTI_ROLL);
-    expect(res.draws.every((d) => d.kind === 'card' && d.itemId === FESTIVAL_BOSS_CARD_POOLS[1]![0])).toBe(true);
-    expect(res.stash.cards[FESTIVAL_BOSS_CARD_POOLS[1]![0]!]).toBe(FESTIVAL_MAX_MULTI_ROLL);
-    expect(res.stash.materials[FESTIVAL_BALL_IDS[1]]).toBe(3);
+describe('花燈節碎片與香火', () => {
+  it('舊球與同色碎片可一起製香，餘額轉成碎片且不能重複兌換', () => {
+    const stash = normalizeAccountStash({ materials: { 25761: 3, 22682: 18 } });
+    expect(getFestivalBalances(stash).fragments[0]).toBe(21);
+    const result = craftFestivalIncense(stash, 0);
+    expect(result.stash.materials).toEqual({ 22682: 1, 7555: 1 });
+    expect(craftFestivalIncense(result.stash, 0).ok).toBe(false);
+    expect(stash.materials[FESTIVAL_BALL_IDS[0]]).toBe(3);
   });
 
   it('碎片足夠時可合成香火並扣除對應碎片數', () => {
@@ -92,4 +54,24 @@ describe('花燈節抽獎與香火', () => {
     expect(isFestivalActive({ standalone: false, now: new Date('2026-12-08T00:00:01Z') })).toBe(false);
     expect(isFestivalActive({ standalone: false, now: new Date('2026-10-15T00:00:00Z') })).toBe(false);
   });
+});
+
+it('三類碎片只能兌換對應造型，成就限定款不能購買，重複點選不扣料', () => {
+  const cosmetics = { owned: [], worn: {} };
+  const all = FESTIVAL_RECIPES.flatMap(row => row.choices);
+  expect(new Set(all).size).toBe(47);
+  expect(all).not.toContain(2206);
+  expect(all).not.toContain(5312);
+  for (const { index, choices, price } of FESTIVAL_RECIPES) {
+    const id = choices[0]!;
+    const materials = { [FESTIVAL_FRAGMENT_IDS[index]]: price * 2 };
+    const stash = normalizeAccountStash({ materials });
+    expect(redeemFestivalCosmetic(stash, cosmetics, 5312)).toBeUndefined();
+    expect(redeemFestivalCosmetic(stash, cosmetics, FESTIVAL_RECIPES[(index + 1) % 3]!.choices[0]!)).toBeUndefined();
+    const result = redeemFestivalCosmetic(stash, cosmetics, id)!;
+    expect(result.cosmetics.owned).toEqual([id]);
+    expect(getFestivalBalances(result.stash).fragments[index]).toBe(price);
+    expect(redeemFestivalCosmetic(result.stash, result.cosmetics, id)).toBeUndefined();
+    expect(getFestivalBalances(stash).fragments[index]).toBe(price * 2);
+  }
 });

@@ -83,7 +83,7 @@ const atom = z.discriminatedUnion('type', [
     multiplier: amount, count: count.optional(), gapMs: ms.optional(),
     trail: z.discriminatedUnion('material', [
       z.strictObject({ material: z.enum(['water', 'gold', 'dark']) }),
-      z.strictObject({ material: z.literal('fire'), durationMs: ms.positive(), multiplier: amount }),
+      z.strictObject({ material: z.enum(['fire', 'acid']), durationMs: ms.positive(), multiplier: amount }),
     ]),
   }),
   z.strictObject({ id, type: z.literal('RingWaves'), radii: z.array(positive).min(1).max(16),
@@ -205,6 +205,7 @@ const bossTimelineSchema = z.strictObject({
 
 const program = z.strictObject({
   id, nameKey: z.string().min(1), cooldownMs: ms, range: amount,
+  minPhase: z.number().int().positive().max(16).optional(),
   summon: z.boolean().optional(), fieldOnly: z.boolean().optional(), fieldStageId: id.optional(),
   tier3: z.boolean().optional(), throneBusyMs: ms.optional(),
   sharedCooldown: z.strictObject({ id, durationMs: ms }).optional(),
@@ -215,6 +216,7 @@ const phase = z.strictObject({
   required: z.strictObject({ guardMs: ms.max(MAX_BOSS_PHASE_GUARD_MS) }).optional(),
   effect: z.discriminatedUnion('kind', [
     z.strictObject({ kind: z.literal('program'), lockMs: ms, root: actionNodeSchema(atom) }),
+    z.strictObject({ kind: z.literal('enrage'), lockMs: ms, damage: positive, speed: positive }),
     z.strictObject({ kind: z.literal('moonBell'), durationMs: ms, sealed: z.boolean() }),
   ]),
 });
@@ -366,7 +368,7 @@ function zoneCount(node: BossAtom): number {
   if (node.type === 'CircleVolley') return node.count + 3 * node.perWound;
   if (node.type === 'FallingCircles' && node.damageZone) return node.count;
   if (node.type === 'OrbitDash' && node.zone) return node.count;
-  if (node.type === 'GroundCharge' && node.trail.material === 'fire') {
+  if (node.type === 'GroundCharge' && 'durationMs' in node.trail) {
     return (node.count ?? 1) * Math.max(2, Math.round(node.length / (node.width * 1.6)));
   }
   return node.type === 'Zone' || node.type === 'Vortex' || (node.type === 'Circle' && node.zone) ? 1 : 0;
@@ -427,6 +429,7 @@ const bossTreesSchema = z.strictObject({
         context.addIssue({ code: 'custom', path: ['trees', index], message: invalidTreeMessage });
       }
       for (const attack of tree.attacks) {
+        if ((attack.minPhase ?? 0) > (tree.phases?.length ?? 0)) throw new Error(invalidTreeMessage);
         if (attack.root.type !== 'Timeline') validateBossProgram(attack.root);
       }
       for (const phases of [tree.phases ?? [], tree.towerPhases ?? []]) {

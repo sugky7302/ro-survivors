@@ -734,9 +734,9 @@
     "bitingTarouXaaaff1f7": "Tarou Mordedor",
     "blacksmithXb99d9daa": "Ferreiro",
     "boaXfca71fb4": "Jiboia",
-    "evilSnakeLordBallX3320d34b": "Bola do Evil Snake Lord",
-    "whiteLadyBallX8d6de24f": "Bola da White Lady",
-    "festivalBallX371ba177": "Bola do Festival",
+    "evilSnakeLordBallX3320d34b": "Fragmento de serpente",
+    "whiteLadyBallX8d6de24f": "Fragmento da Dama Branca",
+    "festivalBallX371ba177": "Fragmento de lanterna",
     "darkOrbX007417e6": "Esfera Sombria",
     "peachBarrageX8e41807c": "Bombardeio de Pêssegos",
     "bongunXeceae838": "Bongun",
@@ -1603,5 +1603,15 @@
     "talento": "talento",
     "vortex": "Vórtice",
     "crush": "Esmagamento"
+  },
+  "maya": {
+    "jaws": "Mandíbulas da Rainha",
+    "tremor": "Tremor do Formigueiro",
+    "assault": "Ataque Subterrâneo",
+    "guards": "Soldados, comigo!",
+    "eggs": "Postura de Ovos",
+    "charge": "Investida da Rainha",
+    "laying": "Época de Postura",
+    "fury": "Fúria da Rainha"
   }
 }

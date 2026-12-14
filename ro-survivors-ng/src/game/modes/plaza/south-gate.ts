@@ -23,8 +23,6 @@ export const SOUTH_GATE = {
 
 // 左右兩列服務沿城門通道排列，保留通往城門的空間。
 const NPC_SLOTS: ReadonlyArray<readonly [id: string, dx: number, dy: number, facing: number]> = [
-  ['special', 0, -15, 0],
-  ['festival', 7, -18, 1],
   ['chronicle', -4, -15, 7],
   ['captain', 4, -15, 0],
   ['petkeeper', -9, -14, 7],
