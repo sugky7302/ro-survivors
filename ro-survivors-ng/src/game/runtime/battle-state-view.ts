@@ -195,7 +195,7 @@ export function getState(this: BattleStateView): BattleState {
       })),
     }),
     monsters: this.monsters.map((monster) => {
-      const state = toPublicMonsterState(monster);
+      const state = toPublicMonsterState(monster, this.elapsedMs);
       const attack = this.bossAttacks.view(monster, this.elapsedMs);
       return attack ? { ...state, ...attack } : state;
     }),

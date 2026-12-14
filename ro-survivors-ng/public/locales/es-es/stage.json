@@ -234,5 +234,10 @@
     "throne": "Salón del trono de Prontera",
     "timeout": "Tiempo de escolta agotado",
     "description": "Encuentra el carro, escolta a la princesa a la puerta sur y derrota al Señor Oscuro. El rescate no otorga cartas."
+  },
+  "geffenDungeon": {
+    "name": "Mazmorra de Geffen 2F",
+    "place": "Patio sureste",
+    "description": "Sigue el eco de la espada bajo la torre. A mitad de vida, los jefes son invulnerables durante 0,6 s y duplican su daño y velocidad de ataque y movimiento."
   }
 }

@@ -40,6 +40,10 @@ export const monsterDefinitionSchema = z.strictObject({
   tint: z.number().int().nonnegative().optional(),
   ranged: rangedAttack.optional(),
   undead: z.literal(true).optional(),
+  bossMelee: z.strictObject({
+    reach: z.number().positive(), intervalMs: z.number().positive(), multiplier: z.number().positive(),
+    impact: z.number().min(0).max(1), animationMs: z.number().positive(),
+  }).readonly().optional(),
   attackSound: z.string().min(1).optional(),
   hurtSound: z.string().min(1).optional(),
   deathSound: z.string().min(1).optional(),

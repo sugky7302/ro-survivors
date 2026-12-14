@@ -858,6 +858,30 @@
                 },
                 "type": {
                   "type": "string",
+                  "const": "Frenzy"
+                },
+                "durationMs": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "durationMs"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+                },
+                "type": {
+                  "type": "string",
                   "const": "Pose"
                 }
               },
@@ -1007,6 +1031,7 @@
                   "enum": [
                     "water",
                     "slash",
+                    "dark",
                     "sound",
                     "gold",
                     "windCutter",
@@ -1391,8 +1416,17 @@
                   "enum": [
                     "krakenCross",
                     "waterRing",
-                    "dust"
+                    "dust",
+                    "ghostLine"
                   ]
+                },
+                "aimed": {
+                  "type": "boolean"
+                },
+                "trueDamage": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
                 },
                 "lineEffect": {
                   "type": "object",
@@ -1653,6 +1687,10 @@
                 "type": {
                   "type": "string",
                   "const": "ShadowBlink"
+                },
+                "fadeMs": {
+                  "type": "number",
+                  "minimum": 0
                 },
                 "count": {
                   "type": "integer",
@@ -8304,6 +8342,30 @@
                 },
                 "type": {
                   "type": "string",
+                  "const": "Frenzy"
+                },
+                "durationMs": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "durationMs"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+                },
+                "type": {
+                  "type": "string",
                   "const": "Pose"
                 }
               },
@@ -8453,6 +8515,7 @@
                   "enum": [
                     "water",
                     "slash",
+                    "dark",
                     "sound",
                     "gold",
                     "windCutter",
@@ -8837,8 +8900,17 @@
                   "enum": [
                     "krakenCross",
                     "waterRing",
-                    "dust"
+                    "dust",
+                    "ghostLine"
                   ]
+                },
+                "aimed": {
+                  "type": "boolean"
+                },
+                "trueDamage": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
                 },
                 "lineEffect": {
                   "type": "object",
@@ -9099,6 +9171,10 @@
                 "type": {
                   "type": "string",
                   "const": "ShadowBlink"
+                },
+                "fadeMs": {
+                  "type": "number",
+                  "minimum": 0
                 },
                 "count": {
                   "type": "integer",
@@ -15927,6 +16003,30 @@
                         },
                         "type": {
                           "type": "string",
+                          "const": "Frenzy"
+                        },
+                        "durationMs": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "type",
+                        "durationMs"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+                        },
+                        "type": {
+                          "type": "string",
                           "const": "Pose"
                         }
                       },
@@ -16076,6 +16176,7 @@
                           "enum": [
                             "water",
                             "slash",
+                            "dark",
                             "sound",
                             "gold",
                             "windCutter",
@@ -16460,8 +16561,17 @@
                           "enum": [
                             "krakenCross",
                             "waterRing",
-                            "dust"
+                            "dust",
+                            "ghostLine"
                           ]
+                        },
+                        "aimed": {
+                          "type": "boolean"
+                        },
+                        "trueDamage": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
                         },
                         "lineEffect": {
                           "type": "object",
@@ -16722,6 +16832,10 @@
                         "type": {
                           "type": "string",
                           "const": "ShadowBlink"
+                        },
+                        "fadeMs": {
+                          "type": "number",
+                          "minimum": 0
                         },
                         "count": {
                           "type": "integer",

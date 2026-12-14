@@ -14,7 +14,7 @@ const rarity = z.strictObject({
   mult: z.number().positive(), baseMult: z.number().positive(), weight: z.number().nonnegative(),
 }).readonly();
 const tier = z.strictObject({
-  tier: z.union([z.literal(1),z.literal(2),z.literal(3)]),
+  tier: z.union([z.literal(1),z.literal(2),z.literal(3),z.literal(4)]),
   mult: z.number().positive(), weaponMult: z.number().positive(),
 }).readonly();
 

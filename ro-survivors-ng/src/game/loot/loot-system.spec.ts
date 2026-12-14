@@ -481,6 +481,23 @@ describe('狩獵入口的指定掉落', () => {
     }
   });
 
+  it('密穴的卡片與武器按魔物分流，原野、古城及原本的骷髏戰士維持原表', () => {
+    const local = 'hunt_geffen_dungeon';
+    const ghoul = defeat('geffen_dungeon', 'geffen_ghoul', { stageTier: 4 });
+    expect(ghoul.flatMap(item => item.itemId ?? [])).toEqual([4110, 1216, 1214, 1809]);
+    for (const id of ['ghoul', 'skel_soldier', 'geffen_ghoul']) {
+      expect(huntPool('hunt_glast_heim', id, true).equipment.map(item => item.id)).not.toContain(1809);
+    }
+    expect(huntPool('hunt_glast_heim', 'ghoul', true).cardId).toBe(4110);
+    expect(huntPool('hunt_maze', 'hunter_fly', true).cardId).toBe(4115);
+    expect(huntPool(local, 'geffen_hunter_fly', true).cardId).toBe(4115);
+    expect(huntPool('hunt_geffen', 'doppelganger', true)).toMatchObject({ equipment: [], cardId: undefined });
+    expect(huntPool(local, 'doppelganger', true).equipment.map(row => row.id)).toEqual([5017, 1163, 2511, 1234, 1813]);
+    expect(huntPool(local, 'doppelganger', true).cardId).toBe(4142);
+    expect(rollDroppedGearInstance({ itemId: 1813, uid: 'claw', quality: 1, tier: 4,
+      itemLevel: 60, rng: createMulberry32(1) })).toMatchObject({ tier: 4, ilvl: 60 });
+  });
+
   it('同種魔物只抽本區專屬及共享裝備，綠寶石以外的種類不跨區', () => {
     const field = defeat('geffen', 'coco');
     const throne = defeat('goblin_throne', 'coco');

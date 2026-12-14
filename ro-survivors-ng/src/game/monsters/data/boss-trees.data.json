@@ -9187,6 +9187,289 @@
           }
         ]
       }
+    },
+    {
+      "monsterId": "nightmare_lord",
+      "revision": 1,
+      "attacks": [
+        {
+          "id": "nightmareStep",
+          "nameKey": "battle.bossAttack.nightmareStep",
+          "cooldownMs": 7000,
+          "range": 650,
+          "lockMs": 1720,
+          "root": {
+            "id": "nightmareStep.effect",
+            "type": "ShadowBlink",
+            "count": 1,
+            "gapMs": 0,
+            "radius": 155,
+            "windupMs": 1200,
+            "multiplier": 2.2,
+            "style": "dark"
+          }
+        },
+        {
+          "id": "moonlessNight",
+          "nameKey": "battle.bossAttack.moonlessNight",
+          "cooldownMs": 9000,
+          "range": 260,
+          "lockMs": 1600,
+          "root": {
+            "id": "moonlessNight.effect",
+            "type": "Circle",
+            "radius": 215,
+            "windupMs": 1400,
+            "multiplier": 2.4,
+            "style": "dark"
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-nightmareStep",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "nightmareStep"
+                  },
+                  {
+                    "id": "cast-moonlessNight",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "moonlessNight"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "monsterId": "mighty_deviruchi",
+      "revision": 1,
+      "attacks": [
+        {
+          "id": "darkTrident",
+          "nameKey": "battle.bossAttack.darkTrident",
+          "cooldownMs": 5000,
+          "range": 330,
+          "lockMs": 1300,
+          "root": {
+            "id": "darkTrident.effect",
+            "type": "Cone",
+            "radius": 325,
+            "halfAngle": 0.65,
+            "windupMs": 1100,
+            "multiplier": 2.2,
+            "style": "dark"
+          }
+        },
+        {
+          "id": "summonDeviruchi",
+          "nameKey": "battle.bossAttack.summonDeviruchi",
+          "cooldownMs": 14000,
+          "range": 700,
+          "lockMs": 800,
+          "root": {
+            "id": "summonDeviruchi.effect",
+            "type": "Summon",
+            "minionId": "deviruchi"
+          },
+          "summon": true
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-darkTrident",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "darkTrident"
+                  },
+                  {
+                    "id": "cast-summonDeviruchi",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "summonDeviruchi"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "monsterId": "doppelganger",
+      "revision": 1,
+      "attacks": [
+        {
+          "id": "spectralSlash",
+          "nameKey": "battle.bossAttack.spectralSlash",
+          "cooldownMs": 5000,
+          "range": 290,
+          "lockMs": 1250,
+          "root": {
+            "id": "spectralSlash.effect",
+            "type": "Cone",
+            "radius": 285,
+            "halfAngle": 0.85,
+            "windupMs": 1050,
+            "multiplier": 2.2,
+            "style": "slash"
+          }
+        },
+        {
+          "id": "spectralFrenzy",
+          "nameKey": "battle.bossAttack.spectralFrenzy",
+          "cooldownMs": 10000,
+          "range": 350,
+          "lockMs": 0,
+          "root": {
+            "id": "spectralFrenzy.effect",
+            "type": "Frenzy",
+            "durationMs": 5000
+          }
+        },
+        {
+          "id": "spectralStep",
+          "nameKey": "battle.bossAttack.spectralStep",
+          "cooldownMs": 9000,
+          "range": 680,
+          "lockMs": 1820,
+          "root": {
+            "id": "spectralStep.effect",
+            "type": "ShadowBlink",
+            "count": 1,
+            "gapMs": 0,
+            "radius": 165,
+            "windupMs": 1300,
+            "multiplier": 2.4,
+            "style": "dark"
+          }
+        },
+        {
+          "id": "spectralCross",
+          "nameKey": "battle.bossAttack.spectralCross",
+          "cooldownMs": 14000,
+          "range": 660,
+          "lockMs": 1950,
+          "root": {
+            "id": "spectralCross.effect",
+            "type": "RotatingLines",
+            "length": 700,
+            "width": 96,
+            "count": 2,
+            "gapMs": 0,
+            "windupMs": 1550,
+            "multiplier": 0,
+            "trueDamage": 0.3,
+            "aimed": true,
+            "style": "ghostLine"
+          },
+          "tier3": true
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-spectralSlash",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "spectralSlash"
+                  },
+                  {
+                    "id": "cast-spectralFrenzy",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "spectralFrenzy"
+                  },
+                  {
+                    "id": "cast-spectralStep",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "spectralStep"
+                  },
+                  {
+                    "id": "cast-spectralCross",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "spectralCross"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

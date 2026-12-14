@@ -39,9 +39,9 @@ export default z.strictObject({
   const items = new Set<string>();
   const cards = new Set<string>();
   for (const row of huntDrops) {
-    // 指定掉率的裝備是區域追加來源，同一物品可由多種魔物各自擲骰。
+    // 卡片與指定掉率的裝備可由不同魔物各自擲骰。同一入口的同種魔物仍僅能指定一張卡。
     const localGear = row.kind === 'gear' && row.rate !== undefined;
-    const key = row.kind + '/' + row.id + (localGear ? '/' + row.monster : '');
+    const key = row.kind + '/' + row.id + (localGear || row.kind === 'card' ? '/' + row.monster : '');
     const invalid = items.has(key) || new Set(row.entries).size !== row.entries.length ||
       row.entries.some(entryId => {
         const entry = getWorldEntry(entryId, true);

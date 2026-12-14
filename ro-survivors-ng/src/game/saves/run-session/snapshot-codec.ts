@@ -131,6 +131,10 @@ export function isRunSnapshotV1(value: unknown, isStage: (id: string) => boolean
     if (!Array.isArray(list) || !list.every(isRecord)) return false;
     if (key === 'bosses' && value['bossPhaseRules'] === 1) {
       for (const boss of list) {
+        for (const key of ['meleeCooldownMs', 'frenzyLeftMs', 'frenzyCooldownMs']) {
+          const duration = boss[key];
+          if (duration !== undefined && (typeof duration !== 'number' || !Number.isFinite(duration) || duration < 0)) return false;
+        }
         const remaining = boss['guardLeftMs'];
         if (remaining !== undefined && (typeof remaining !== 'number' || !Number.isFinite(remaining) ||
           remaining < 0 || remaining > MAX_BOSS_PHASE_GUARD_MS)) return false;

@@ -618,5 +618,32 @@
   },
   "darkLord": {
     "name": "黑暗之王"
+  },
+  "geffenWhisper": {
+    "name": "白幽靈"
+  },
+  "geffenHunterFly": {
+    "name": "赤蒼蠅"
+  },
+  "geffenGhoul": {
+    "name": "綠腐屍"
+  },
+  "marionette": {
+    "name": "傀儡娃娃"
+  },
+  "deviruchi": {
+    "name": "小惡魔"
+  },
+  "nightmare": {
+    "name": "夢魘"
+  },
+  "nightmareLord": {
+    "name": "夢魘領主"
+  },
+  "mightyDeviruchi": {
+    "name": "雄壯小惡魔"
+  },
+  "doppelganger": {
+    "name": "死靈"
   }
 }

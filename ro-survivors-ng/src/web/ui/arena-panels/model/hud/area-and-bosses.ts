@@ -31,6 +31,7 @@ export function buildHudBosses(
     bosses.push({
       id: monster.id,
       nameKey: monster.name,
+      ...(monster.frenzyRate && { frenzyRate: monster.frenzyRate }),
       tier: monster.tier,
       hp: monster.hp,
       maxHp: monster.maxHp,

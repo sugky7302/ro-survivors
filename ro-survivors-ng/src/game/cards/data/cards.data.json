@@ -3176,6 +3176,153 @@
             "text": "card.4140.effect.1"
           }
         ]
+      },
+      "4113": {
+        "id": 4113,
+        "name": "card.4113.name",
+        "englishName": "card.4113.name",
+        "monster": "marionette",
+        "compound": "garment",
+        "tier": 4,
+        "image": "cards/4113.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "flee",
+                "value": 0.03
+              }
+            ],
+            "text": "card.4113.effect.1"
+          },
+          {
+            "effects": [
+              {
+                "stat": "marionette",
+                "value": 1
+              }
+            ],
+            "text": "card.4113.effect.2"
+          }
+        ]
+      },
+      "4122": {
+        "id": 4122,
+        "name": "card.4122.name",
+        "englishName": "card.4122.name",
+        "monster": "deviruchi",
+        "compound": "headgear",
+        "tier": 4,
+        "image": "cards/4122.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "str",
+                "value": 1
+              }
+            ],
+            "text": "card.4122.effect.1"
+          },
+          {
+            "effects": [
+              {
+                "stat": "silenceResist",
+                "value": 0.5
+              }
+            ],
+            "text": "card.4122.effect.2"
+          }
+        ]
+      },
+      "4127": {
+        "id": 4127,
+        "name": "card.4127.name",
+        "englishName": "card.4127.name",
+        "monster": "nightmare",
+        "compound": "headgear",
+        "tier": 4,
+        "image": "cards/4127.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "agi",
+                "value": 1
+              }
+            ],
+            "text": "card.4127.effect.1"
+          },
+          {
+            "effects": [
+              {
+                "stat": "nightmareSlowResist",
+                "value": 0.5
+              }
+            ],
+            "text": "card.4127.effect.2"
+          }
+        ]
+      },
+      "4166": {
+        "id": 4166,
+        "name": "card.4166.name",
+        "englishName": "card.4166.name",
+        "monster": "nightmare_lord",
+        "compound": "armor",
+        "tier": 4,
+        "image": "cards/4166.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "nightmareCurseChance",
+                "value": 0.06
+              }
+            ],
+            "text": "card.4166.effect.1"
+          }
+        ]
+      },
+      "4204": {
+        "id": 4204,
+        "name": "card.4204.name",
+        "englishName": "card.4204.name",
+        "monster": "mighty_deviruchi",
+        "compound": "shoes",
+        "tier": 4,
+        "image": "cards/4204.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "killExpBonus",
+                "value": 0.1
+              }
+            ],
+            "text": "card.4204.effect.1"
+          }
+        ]
+      },
+      "4142": {
+        "id": 4142,
+        "name": "card.4142.name",
+        "englishName": "card.4142.name",
+        "monster": "doppelganger",
+        "compound": "weapon",
+        "tier": 4,
+        "image": "cards/4142.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "basicAttackSpeed",
+                "value": 0.15
+              }
+            ],
+            "text": "card.4142.effect.1"
+          }
+        ]
       }
     }
   }

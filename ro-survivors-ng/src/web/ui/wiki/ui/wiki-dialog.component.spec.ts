@@ -417,7 +417,7 @@ it('各部位卡片章依擴充內容開關顯示或隱藏擴充卡片與立繪�
   expect(wiki.page.querySelector('.wk-exp')).toBeNull();
 });
 
-it('狩獵卡片依魔物列出來源，關閉擴充後隱藏兩區限定來源', async () => {
+it('狩獵卡片依魔物列出來源，關閉擴充後保留密穴的共用卡片來源', async () => {
   const wiki = await openWikiSection('cards');
   TestBed.inject(ExpandedContentSetting).setEnabled(true);
   wiki.click('[data-card-slot="weapon"]');
@@ -432,5 +432,8 @@ it('狩獵卡片依魔物列出來源，關閉擴充後隱藏兩區限定來源'
   TestBed.inject(ExpandedContentSetting).setEnabled(false);
   wiki.click('[data-card-slot="weapon"]');
   expect(wiki.page.querySelector('[data-card-id="4255"]')).toBeNull();
-  expect(wiki.page.querySelector('[data-card-id="4115"]')).toBeNull();
+  const dungeonFly = wiki.page.querySelector('[data-card-id="4115"]')!;
+  expect(dungeonFly.textContent).toContain('吉芬地下密穴');
+  expect(dungeonFly.textContent).not.toContain('迷宮');
+  expect(wiki.page.querySelector('[data-card-id="4142"]')?.textContent).toContain('普通攻擊速度');
 });

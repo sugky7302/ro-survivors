@@ -618,5 +618,32 @@
   },
   "darkLord": {
     "name": "Senhor das Trevas"
+  },
+  "geffenWhisper": {
+    "name": "Sussurro da masmorra"
+  },
+  "geffenHunterFly": {
+    "name": "Mosca Caçadora da masmorra"
+  },
+  "geffenGhoul": {
+    "name": "Carniçal da masmorra"
+  },
+  "marionette": {
+    "name": "Marionete"
+  },
+  "deviruchi": {
+    "name": "Deviruchi"
+  },
+  "nightmare": {
+    "name": "Pesadelo"
+  },
+  "nightmareLord": {
+    "name": "Senhor dos Pesadelos"
+  },
+  "mightyDeviruchi": {
+    "name": "Deviruchi Poderoso"
+  },
+  "doppelganger": {
+    "name": "Doppelganger"
   }
 }

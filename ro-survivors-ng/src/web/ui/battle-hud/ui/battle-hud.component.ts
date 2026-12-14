@@ -180,6 +180,9 @@ const MAX_BOSS_ROWS = 6;
               <div class="boss-name">
                 <span class="mvp-tag">{{ (boss.tier === 'mvp' ? 'hud.display.mvp' : 'hud.display.boss') | translate }}</span>
                 <span>{{ bossName }}</span>
+                @if (boss.frenzyRate) {
+                  <span>{{ 'battle.bossAttack.spectralFrenzy' | translate }} ×{{ boss.frenzyRate }}</span>
+                }
               </div>
               <div class="boss-segs">
                 <div class="bar boss" role="meter" [attr.aria-label]="bossName" aria-valuemin="0"

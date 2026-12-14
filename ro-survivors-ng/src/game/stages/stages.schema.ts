@@ -4,7 +4,7 @@ import { BgmId } from './music.constants';
 
 const ids = z.array(z.string().min(1)).readonly();
 const stageKey = z.string().regex(/^stage(?:\.[a-zA-Z0-9]+)+$/);
-const stageTier = z.union([z.literal(1), z.literal(2), z.literal(3)]);
+const stageTier = z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]);
 const wave = z.strictObject({
   from: z.number().nonnegative(),
   to: z.number().nonnegative(),
@@ -86,6 +86,7 @@ export const stageDefinitionSchema = common.extend({
   description: stageKey.optional(),
   bgm: z.enum(BgmId).optional(),
   spawnCell: z.tuple([z.number().int().nonnegative(), z.number().int().nonnegative()]).readonly().optional(),
+  mvpCell: z.tuple([z.number().int().nonnegative(), z.number().int().nonnegative()]).readonly().optional(),
   mvpTime: z.number().nonnegative().optional(),
   mobLevels: z.record(z.string(), z.number().int().positive()).readonly().optional(),
   mobLevel: z.number().positive().optional(),

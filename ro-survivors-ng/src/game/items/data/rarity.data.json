@@ -161,6 +161,11 @@
         "tier": 3,
         "mult": 3,
         "weaponMult": 1.2100000000000002
+      },
+      {
+        "tier": 4,
+        "mult": 4,
+        "weaponMult": 1.3310000000000004
       }
     ],
     "WEAPON_BASE_DAMAGE_RANGE": [

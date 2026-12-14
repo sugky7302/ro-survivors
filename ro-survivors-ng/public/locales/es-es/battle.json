@@ -1582,7 +1582,15 @@
     "tajoDelCaudillo": "Tajo del caudillo",
     "cargaGoblin": "Carga goblin",
     "rayosEnCadena": "Rayos en cadena",
-    "guardiaReal": "Guardia real"
+    "guardiaReal": "Guardia real",
+    "nightmareStep": "Paso de pesadilla",
+    "moonlessNight": "Noche sin luna",
+    "darkTrident": "Tridente oscuro",
+    "summonDeviruchi": "Llamada infernal",
+    "spectralSlash": "Tajo espectral",
+    "spectralFrenzy": "Furia",
+    "spectralStep": "Paso espectral",
+    "spectralCross": "Cruz espectral"
   },
   "damagePart": {
     "bolt": "Bolt",

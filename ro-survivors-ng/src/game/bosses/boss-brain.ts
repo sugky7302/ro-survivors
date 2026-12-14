@@ -57,7 +57,11 @@ export function createBrain(
   if (tree && attacks.some((attack) => attack.tier3)) tree.geffenTier3 = true;
   return {
     attacks,
-    readyAt: attacks.map(() => born + battle.rng() * 3000),
+    readyAt: attacks.map(attack => {
+      const ready = born + battle.rng() * 3000;
+      // 半血中斷會重建行為樹。狂怒的獨立冷卻須跨階段保留。
+      return attack.root.type === 'Frenzy' && monster.frenzyReadyMs ? monster.frenzyReadyMs : ready;
+    }),
     warnings: [], zones: [],
     tree,
     globalReadyAt: born + 2500, lockedUntil: 0, animStart: -Infinity, elevation: 0,

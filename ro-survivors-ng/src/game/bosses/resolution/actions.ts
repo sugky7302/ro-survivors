@@ -61,8 +61,9 @@ export const actionHandlers = {
   blinkStart(task, { monster, brain, tree, host }) {
     const { at } = task;
     shadowSmoke(host, monster, 45);
-    brain.fade = { start: at, from: 1, to: 0, durationMs: 320 };
-    enqueueBossAtom(tree.queue, { ...task, type: 'blinkLand', at: at + 320 });
+    const durationMs = task.fadeMs ?? 320;
+    brain.fade = { start: at, from: 1, to: 0, durationMs };
+    enqueueBossAtom(tree.queue, { ...task, type: 'blinkLand', at: at + durationMs });
   },
   /** 沿用本次招式的亂數尋找落點，最後一次瞬移才釋放亂數。 */
   blinkLand(task, { monster, brain, tree, host, battle }) {
@@ -73,7 +74,7 @@ export const actionHandlers = {
     monster.x = point.x;
     monster.y = point.y;
     facePoint(monster, host.target() ?? task.fallback);
-    brain.fade = { start: at, from: 0, to: 1, durationMs: 150 };
+    brain.fade = { start: at, from: 0, to: 1, durationMs: 150 * (task.fadeMs ?? 320) / 320 };
     shadowSmoke(host, point, 45);
     warnTreeAtom(battle, brain, tree, host, {
       type: 'warn', at, handle: task.handle, area: { kind: 'circle', ...point, radius: task.radius },

@@ -1,7 +1,15 @@
 import { bossTreeDefinition } from '../monsters/boss-trees.catalog';
-import type { BossTreePhase } from '../monsters/boss-trees.schema';
+import type { BossProgram, BossTreePhase } from '../monsters/boss-trees.schema';
 import { BOSS_FURY_MULTIPLIER, MAX_BOSS_PHASE_GUARD_MS, MonsterTier } from '../monsters/monster.constants';
 import type { RuntimeMonster } from '../spawning/wave-spawner';
+
+/** 在施放時鎖定本次預警時長，避免狂怒結束時命中與預警錯開。 */
+export function timedBossProgram(program: BossProgram, rate: number): BossProgram {
+  const root = program.root;
+  if (rate === 1 || !('windupMs' in root)) return program;
+  return { ...program, root: { ...root, windupMs: root.windupMs / rate,
+    ...(root.type === 'ShadowBlink' && { fadeMs: 320 / rate }) } };
+}
 
 /** 與傷害下限共用取整規則，最低保留一點血，讓低血量首領仍能進入階段。 */
 export function phaseThreshold(monster: RuntimeMonster, phase: BossTreePhase, rules?: 1): number {
@@ -40,21 +48,34 @@ export function limitBossDamage(
 export function activateBossFury(monster: RuntimeMonster, stageTier: number, now: number): boolean {
   const floor = furyFloor(monster, stageTier);
   if (!floor || monster.dead || monster.hp > floor) return false;
-  monster.tierFury = true;
+  doubleBossStats(monster);
   monster.phaseGuardUntilMs = now + MAX_BOSS_PHASE_GUARD_MS;
-  monster.damage *= BOSS_FURY_MULTIPLIER;
-  monster.baseDamage *= BOSS_FURY_MULTIPLIER;
-  monster.speedMult *= BOSS_FURY_MULTIPLIER;
+  monster.meleeImpactMs = undefined;
+  monster.meleeAnimLeftMs = 0;
   monster.telegraph = null;
   monster.rangedImpact = undefined;
   monster.vx = monster.vy = 0;
   return true;
 }
 
-/** 只保存模擬時間的剩餘保護期。戰鬥快照已包含套用狂暴後的能力值。 */
+/** 從基礎能力進入狂暴。重複還原同一隻首領時不可疊加。 */
+function doubleBossStats(monster: RuntimeMonster): void {
+  if (monster.tierFury) return;
+  monster.tierFury = true;
+  monster.damage *= BOSS_FURY_MULTIPLIER;
+  monster.baseDamage *= BOSS_FURY_MULTIPLIER;
+  monster.speedMult *= BOSS_FURY_MULTIPLIER;
+}
+
+/** 僅保存階段與剩餘時間。讀檔時依基礎能力重建狂暴倍率。 */
 export function captureBossPhase(monster: RuntimeMonster, now: number) {
   const guardLeftMs = Math.max(0, (monster.phaseGuardUntilMs ?? 0) - now);
   return {
+    ...(monster.def.bossMelee && { meleeCooldownMs: monster.attackCooldownMs }),
+    ...((monster.frenzyReadyMs ?? 0) > now && {
+      frenzyCooldownMs: monster.frenzyReadyMs! - now,
+      frenzyLeftMs: Math.max(0, (monster.frenzyUntilMs ?? 0) - now),
+    }),
     ...(guardLeftMs && { guardLeftMs }),
     ...(monster.tierFury && { tierFury: true }),
   };
@@ -62,7 +83,24 @@ export function captureBossPhase(monster: RuntimeMonster, now: number) {
 
 /** 與完整戰鬥快照一起還原階段標記，避免重新加倍能力或延長保護期。 */
 export function restoreBossPhase(monster: RuntimeMonster, saved: Record<string, unknown>, now: number, stageTier: number): void {
-  if (saved['tierFury'] === true && stageTier >= 4) monster.tierFury = true;
+  if (stageTier >= 4 && (saved['tierFury'] === true || monster.hp <= furyFloor(monster, stageTier))) {
+    doubleBossStats(monster);
+  }
+  const melee = saved['meleeCooldownMs'];
+  if (monster.def.bossMelee && typeof melee === 'number' && Number.isFinite(melee)) {
+    monster.attackCooldownMs = Math.max(0, Math.min(melee, monster.def.bossMelee.intervalMs));
+  }
+  const cooldown = saved['frenzyCooldownMs'];
+  const duration = saved['frenzyLeftMs'];
+  if (typeof cooldown === 'number' && Number.isFinite(cooldown) && cooldown > 0) {
+    const frenzy = bossTreeDefinition(monster.defId)?.attacks.find(attack => attack.root.type === 'Frenzy');
+    if (frenzy?.root.type === 'Frenzy') {
+      monster.frenzyReadyMs = now + Math.min(cooldown, frenzy.cooldownMs);
+      if (typeof duration === 'number' && duration > 0 && Number.isFinite(duration)) {
+        monster.frenzyUntilMs = now + Math.min(duration, cooldown, frenzy.root.durationMs);
+      }
+    }
+  }
   const left = saved['guardLeftMs'];
   if (typeof left === 'number' && Number.isFinite(left) && left > 0) {
     monster.phaseGuardUntilMs = now + Math.min(left, MAX_BOSS_PHASE_GUARD_MS);

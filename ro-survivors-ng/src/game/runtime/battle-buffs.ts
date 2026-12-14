@@ -4,12 +4,14 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattleBuffs = Pick<BattleSimulationContext,
-  | 'buffs' | 'gearEffectRules' | 'gearEffectState' | 'recomputeStats'
+  | 'buffs' | 'derived' | 'gearEffectRules' | 'gearEffectState' | 'recomputeStats'
 >;
 
 /** 以當前有效增益計算技能與移動共用的倍率快照。 */
 export function getBuffSnapshot(this: BattleBuffs): ActiveBuffSnapshot {
-  const attackRate = this.gearEffectRules === 2 ? sparkAttackRate(this.gearEffectState) : 1;
+  const spark = this.gearEffectRules === 2 ? sparkAttackRate(this.gearEffectState) : 1;
+  // 首次計算角色屬性時會先讀取增益，卡片數值於該次計算後才可用。
+  const attackRate = spark * (1 + (this.derived?.ext['basicAttackSpeed'] ?? 0));
   if (this.buffs.length === 0 && attackRate === 1) return EMPTY_BUFF_SNAPSHOT;
   const snap = { ...EMPTY_BUFF_SNAPSHOT, ...(attackRate > 1 && { basicAttackRate: attackRate }) };
   for (const b of this.buffs) {

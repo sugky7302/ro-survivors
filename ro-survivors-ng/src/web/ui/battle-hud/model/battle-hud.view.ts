@@ -74,6 +74,7 @@ export interface RunItemSlotHudView {
 
 /** 依怪物實例區分同名首領的血量。 */
 export interface BossHudView {
+  readonly frenzyRate?: number;
   /** 場上實例識別碼，同種頭目各有一個。 */
   readonly id: number;
   readonly nameKey: string;

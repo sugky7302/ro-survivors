@@ -31,7 +31,7 @@ export const patternAtoms = {
   /** 只抽取一次起始角度。以鎖定點為線段中點，在半圈內等分各波方向。 */
   RotatingLines(atom, context) {
     const { target, now, handle } = context;
-    const start = context.rng() * Math.PI;
+    const start = atom.aimed ? Math.atan2(target.y - context.source.y, target.x - context.source.x) : context.rng() * Math.PI;
     const half = atom.length / 2;
     context.face(target);
     for (let wave = 0; wave < atom.count; wave++) {
@@ -41,6 +41,7 @@ export const patternAtoms = {
         area: { kind: 'line', angle, radius: atom.length, width: atom.width,
           x: target.x - Math.cos(angle) * half, y: target.y - Math.sin(angle) * half },
         windupMs: atom.windupMs, multiplier: atom.multiplier, fx: atom.style,
+        ...(atom.trueDamage && { trueDamage: atom.trueDamage }),
         lineEffect: atom.lineEffect,
       });
     }

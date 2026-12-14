@@ -249,6 +249,10 @@
               {
                 "type": "number",
                 "const": 3
+              },
+              {
+                "type": "number",
+                "const": 4
               }
             ]
           },
@@ -342,6 +346,7 @@
               "byalan",
               "endless",
               "geffen",
+              "geffen_dungeon",
               "glast",
               "glast_heim",
               "labyrinth",
@@ -354,6 +359,25 @@
             ]
           },
           "spawnCell": {
+            "readOnly": true,
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            ],
+            "items": false,
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "mvpCell": {
             "readOnly": true,
             "type": "array",
             "prefixItems": [

@@ -134,7 +134,7 @@ export function getStageMaxLevel(stageId: string): number {
   return last ? Number(last) : 10;
 }
 
-/** 取得關卡階級 Tier 1..3（對應 bundle xn，預設 1） */
+/** 取得關卡階級 Tier 1..4（對應 bundle xn，預設 1） */
 export function getStageTier(stageId: string): StageTier {
   const stage = stagesWithExpansion.find((entry) => entry.id === stageId || entry.story === stageId);
   return stage?.tier ?? 1;

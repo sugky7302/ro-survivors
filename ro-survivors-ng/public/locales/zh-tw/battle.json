@@ -1582,7 +1582,15 @@
     "tajoDelCaudillo": "首領斬",
     "cargaGoblin": "哥布林衝鋒",
     "rayosEnCadena": "連鎖閃電",
-    "guardiaReal": "皇家衛隊"
+    "guardiaReal": "皇家衛隊",
+    "nightmareStep": "夢魘瞬襲",
+    "moonlessNight": "無月之夜",
+    "darkTrident": "暗黑三叉戟",
+    "summonDeviruchi": "召喚小惡魔",
+    "spectralSlash": "幽冥斬",
+    "spectralFrenzy": "狂怒",
+    "spectralStep": "死靈瞬襲",
+    "spectralCross": "死靈十字斬"
   },
   "damagePart": {
     "bolt": "Bolt",

@@ -12,7 +12,7 @@ import { countTier3Modifiers, scaleByTier3Modifiers } from '../difficulty/diffic
 import type { DifficultyConfig } from '../difficulty/difficulty.types';
 import { bossTreeDefinition } from '../monsters/boss-trees.catalog';
 import { ELITE_MULTIPLIERS, getMonster } from '../monsters/monsters.rules';
-import { BOSS_FURY_MULTIPLIER, MonsterTier } from '../monsters/monster.constants';
+import { bossAttackRate, MonsterTier } from '../monsters/monster.constants';
 import type { MonsterDef } from '../monsters/monsters.schema';
 import { getSpecialStageById, getStageById, listSpecialStageBosses } from '../stages/stage.rules';
 import { currentHuntStage, STAGES } from '../stages/stages.catalog';
@@ -43,6 +43,7 @@ export interface ResolvedStageScript {
   readonly baseMobScale?: number;
   readonly stageId: string;
   readonly mapId: string;
+  readonly mvpCell?: StageDefinition['mvpCell'];
   readonly spawnCell?: StageDefinition['spawnCell'];
   readonly stageTier: StageTier;
   readonly runLengthSec: number;
@@ -105,6 +106,9 @@ export interface RuntimeMonster {
   phaseGuardUntilMs?: number;
   /** 與限時及節慶狂暴分開記錄，確保半血只觸發一次。 */
   tierFury?: true;
+  frenzyUntilMs?: number;
+  frenzyReadyMs?: number;
+  meleeImpactMs?: number;
   enraged: boolean;
   x: number;
   y: number;
@@ -287,6 +291,7 @@ export function resolveStageScript(
   return {
     stageId,
     mapId,
+    ...(stage?.mvpCell && { mvpCell: stage.mvpCell }),
     ...(definition?.spawnCell ? { spawnCell: definition.spawnCell } : {}),
     stageTier,
     runLengthSec,
@@ -347,7 +352,7 @@ export function createWaveSpawnerState(
 }
 
 /** 轉換 RuntimeMonster 為公開唯讀 BattleMonsterState */
-export function toPublicMonsterState(m: RuntimeMonster): BattleMonsterState {
+export function toPublicMonsterState(m: RuntimeMonster, nowMs = 0): BattleMonsterState {
   const telegraph: BattleAttackTelegraph | undefined = m.telegraph
     ? {
         kind: m.telegraph.kind,
@@ -368,6 +373,7 @@ export function toPublicMonsterState(m: RuntimeMonster): BattleMonsterState {
     tier: m.tier,
     elite: m.elite,
     enraged: m.enraged || !!m.tierFury,
+    ...((m.frenzyUntilMs ?? 0) > nowMs && { frenzyRate: bossAttackRate(m, nowMs) }),
     x: m.x,
     y: m.y,
     vx: m.vx,
@@ -388,7 +394,7 @@ export function toPublicMonsterState(m: RuntimeMonster): BattleMonsterState {
   };
   if (m.isT3Unit) state.isT3Unit = true;
   if (m.rangedAnimLeftMs) state.rangedAttackAnimMs = MONSTER_ATTACK_ANIMATION_MS - m.rangedAnimLeftMs;
-  if (m.meleeAnimLeftMs) state.meleeAttackAnimMs = MONSTER_ATTACK_ANIMATION_MS - m.meleeAnimLeftMs;
+  if (m.meleeAnimLeftMs) state.meleeAttackAnimMs = (m.def.bossMelee?.animationMs ?? MONSTER_ATTACK_ANIMATION_MS) - m.meleeAnimLeftMs;
   if (m.hurtAnimLeftMs) state.hurtAnimMs = MONSTER_HURT_ANIMATION_MS - m.hurtAnimLeftMs;
   return state;
 }
@@ -760,7 +766,9 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
     const stagePoint = stageSpawning?.chooseBossSpawnPoint?.(
       nextBoss.id, script, host, spawnBounds,
     );
-    let pt = stagePoint ?? pickSpawnPoint(host.playerX, host.playerY, spawnBounds, 380, 520, rng);
+    const cell = state.nextBossIndex === script.bosses.length - 1 && script.mvpCell;
+    const fixed = cell && { x: (cell[0] + 0.5) * 32, y: (cell[1] + 0.5) * 32 };
+    let pt = stagePoint ?? (fixed || pickSpawnPoint(host.playerX, host.playerY, spawnBounds, 380, 520, rng));
     if (state.connectedSpawnable && !state.connectedSpawnable(pt.x, pt.y)) {
       pt = nearestWalkablePoint(state.connectedSpawnable, width, height, pt.x, pt.y) ?? { x: host.playerX, y: host.playerY };
     }
@@ -1093,7 +1101,7 @@ export interface MonsterUpdateHost {
   isBossObject?(monster: RuntimeMonster): boolean;
   getDecoy?(monster: RuntimeMonster): { readonly x: number; readonly y: number; readonly speed: number; readonly mirror?: MirrorImage } | undefined;
   onDecoyHit?(monster: RuntimeMonster, mirror?: MirrorImage): void;
-  onMonsterMeleeHit(monster: RuntimeMonster): void;
+  onMonsterMeleeHit(monster: RuntimeMonster, damage?: number): void;
   onMonsterRangedHit(monster: RuntimeMonster, x: number, y: number, radius: number, damage: number): void;
   emitRangedSound?(sound: string): void;
   onMonsterShootArrow(
@@ -1157,9 +1165,10 @@ export function updateMonstersMovementAndAttacks(
     if (m.dead) continue;
     m.hitFlashMs = Math.max(0, m.hitFlashMs - dtMs);
     if (m.tierFury && (m.phaseGuardUntilMs ?? 0) > (host.nowMs ?? 0)) continue;
-    m.attackCooldownMs = Math.max(0, m.attackCooldownMs - dtMs * (m.tierFury ? BOSS_FURY_MULTIPLIER : 1));
+    const attackMs = dtMs * bossAttackRate(m, host.nowMs ?? 0);
+    m.attackCooldownMs = Math.max(0, m.attackCooldownMs - attackMs);
     if (m.rangedAnimLeftMs) m.rangedAnimLeftMs = Math.max(0, m.rangedAnimLeftMs - dtMs);
-    if (m.meleeAnimLeftMs) m.meleeAnimLeftMs = Math.max(0, m.meleeAnimLeftMs - dtMs);
+    if (m.meleeAnimLeftMs) m.meleeAnimLeftMs = Math.max(0, m.meleeAnimLeftMs - attackMs);
     if (m.hurtAnimLeftMs) m.hurtAnimLeftMs = Math.max(0, m.hurtAnimLeftMs - dtMs);
 
     const rangedImpact = m.rangedImpact;
@@ -1206,6 +1215,7 @@ export function updateMonstersMovementAndAttacks(
     const hasBossAttacks = (m.tier !== MonsterTier.Normal || shamanCaster || isTideElite(m)) &&
       Boolean(bossTreeDefinition(m.defId));
     if (hasBossAttacks && host.updateBossAttack?.(m)) {
+      m.meleeImpactMs = undefined;
       m.vx = 0;
       m.vy = 0;
       m.kx *= knockDecay;
@@ -1253,6 +1263,27 @@ export function updateMonstersMovementAndAttacks(
     const ranged = m.def.ranged;
     const inRangedHold = !silenced && ranged && (!decoy || decoy.mirror) && !blinded && !playerDead && dist < ranged.range * 0.85
       && hasWalkableLine(bounds.isWalkable, m.x, m.y, target.x, target.y, bounds.walkCells);
+    const melee = m.def.bossMelee;
+    if (melee) {
+      // 出手與第 3 幀命中時都檢查距離和牆面。改換目標、失控或施法會取消本次攻擊。
+      const now = host.nowMs ?? 0;
+      const reachable = !stopped && !blinded && !playerDead && !decoy && dist <= m.radius + melee.reach
+        && hasWalkableLine(bounds.isWalkable, m.x, m.y, target.x, target.y, bounds.walkCells);
+      if (reachable) speed = 0;
+      if (!reachable) m.meleeImpactMs = undefined;
+      else if (m.meleeImpactMs !== undefined) {
+        if (now >= m.meleeImpactMs) {
+          m.meleeImpactMs = undefined;
+          host.onMonsterMeleeHit(m, m.damage * melee.multiplier);
+        }
+      } else if (m.attackCooldownMs <= 0) {
+        m.attackCooldownMs = melee.intervalMs;
+        m.meleeAnimLeftMs = melee.animationMs;
+        m.meleeImpactMs = now + melee.animationMs * melee.impact / bossAttackRate(m, now);
+        m.facingX = dirX;
+        m.facingY = dirY;
+      }
+    }
     if (inRangedHold) speed = 0;
 
     if (speed > 0 && (!decoy || decoy.mirror) && !blinded && !playerDead) {

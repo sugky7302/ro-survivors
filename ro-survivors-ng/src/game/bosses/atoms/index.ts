@@ -41,6 +41,11 @@ export const bossAtomHandlers: BossAtomHandlers = {
     host.persist({ kind: 'circle', x, y, radius }, durationMs, spec);
   },
 
+  /** 暫時加快攻擊。狂怒本身仍依模擬時間冷卻。 */
+  Frenzy(atom, host) {
+    host.frenzy(atom.durationMs);
+  },
+
   /** 從當前時刻套用減傷。後續預警可在結算時解除防護。 */
   Guard(atom, host) {
     host.guard(atom.durationMs, atom.reduction);

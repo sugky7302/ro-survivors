@@ -34,6 +34,7 @@ export const STAGE_VIEW_BGM: Readonly<Partial<Record<string, BgmId>>> = {
   payon: 'payon',
   payon_cave: 'payon_cave',
   geffen: 'geffen',
+  geffen_dungeon: 'geffen_dungeon',
   louyang: 'louyang',
 };
 

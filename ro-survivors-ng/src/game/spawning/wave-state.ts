@@ -2,7 +2,7 @@
 export interface BattleWaveState {
   readonly stageId: string;
   readonly mapId: string;
-  readonly stageTier: 1 | 2 | 3;
+  readonly stageTier: import('../stages/stages.schema').StageTier;
   readonly elapsedMs: number;
   readonly runLengthMs: number;
   readonly waveIndex: number;

@@ -971,6 +971,74 @@
         2255
       ],
       "card": 4168
+    },
+    "geffen_whisper": {
+      "gear": [
+        2333
+      ],
+      "card": 4102
+    },
+    "geffen_hunter_fly": {
+      "gear": [
+        1351,
+        13151,
+        2107
+      ],
+      "card": 4115
+    },
+    "geffen_ghoul": {
+      "gear": [
+        1216,
+        1214,
+        1809
+      ],
+      "card": 4110
+    },
+    "marionette": {
+      "gear": [
+        2504,
+        2277
+      ],
+      "card": 4113
+    },
+    "deviruchi": {
+      "gear": [
+        2255,
+        2609
+      ],
+      "card": 4122
+    },
+    "nightmare": {
+      "gear": [
+        2505,
+        2605,
+        1711
+      ],
+      "card": 4127
+    },
+    "nightmare_lord": {
+      "gear": [
+        2274,
+        2336
+      ],
+      "card": 4166
+    },
+    "mighty_deviruchi": {
+      "gear": [
+        5038,
+        2255
+      ],
+      "card": 4204
+    },
+    "doppelganger": {
+      "gear": [
+        5017,
+        1163,
+        2511,
+        1234,
+        1813
+      ],
+      "card": 4142
     }
   },
   "festivalRecipes": [

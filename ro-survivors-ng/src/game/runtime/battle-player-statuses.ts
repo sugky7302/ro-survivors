@@ -181,10 +181,11 @@ export function applyPlayerExpandedStatus(this: BattlePlayerStatuses, statusId: 
   const effectiveLuk = currentMods?.lukOverride ?? this.stats.luk;
   const bonusResist = Math.min(0.8, Math.max(0, this.derived.ext['statusResist'] ?? 0));
   const baseChance = chance * (1 - bonusResist);
-  const baseDurationSec =
-    bonusResist > 0
-      ? getExpandedStatus(statusId).baseDurationSec * (1 - bonusResist)
-      : undefined;
+  const silence = statusId === 'silence' ? this.derived.ext['silenceResist'] ?? 0 : 0;
+  if (silence >= 1) return;
+  const baseDurationSec = bonusResist || silence
+    ? getExpandedStatus(statusId).baseDurationSec * (1 - bonusResist) * (1 - silence)
+    : undefined;
 
   const result = evaluateStatusApplication({
     statusId,

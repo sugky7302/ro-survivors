@@ -234,5 +234,10 @@
     "throne": "Sala do trono de Prontera",
     "timeout": "Tempo de escolta esgotado",
     "description": "Encontre a carroça, escolte a princesa até o portão sul e derrote o Senhor das Trevas. Não há cartas no resgate."
+  },
+  "geffenDungeon": {
+    "name": "Calabouço de Geffen 2F",
+    "place": "Pátio sudeste",
+    "description": "Siga o eco da espada sob a torre. Com metade dos PV, os chefes ficam invulneráveis por 0,6 s e dobram o dano e a velocidade de movimento e ataque."
   }
 }

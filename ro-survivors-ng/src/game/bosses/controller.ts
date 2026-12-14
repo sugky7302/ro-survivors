@@ -1,4 +1,5 @@
-import { phaseThreshold } from './boss-phases';
+import { bossAttackRate } from '../monsters/monster.constants';
+import { phaseThreshold, timedBossProgram } from './boss-phases';
 import { inferBladeHandle, showBlades } from './resolution/cast-resources';
 import { planMonsterSplit, MONSTER_SUMMON_SPECS, type MonsterSummonSpec } from '../monsters/monster-behaviors.rules';
 import { MonsterTier } from '../monsters/monster.constants';
@@ -561,7 +562,8 @@ export class BossAttackController {
     index: number, target: Point, host: BossAttackHost,
   ): boolean {
     this.cooldownTreeCast(monster, brain, host, attack, index, program);
-    this.executeTreeAtom(monster, brain, tree, host, target, this.nextHandle++, program, attack.nameKey);
+    this.executeTreeAtom(monster, brain, tree, host, target, this.nextHandle++,
+      timedBossProgram(program, bossAttackRate(monster, host.nowMs)), attack.nameKey);
     if (brain.throne) brain.throneBusyUntil = attack.throneBusyMs === undefined ? brain.lockedUntil : host.nowMs + attack.throneBusyMs;
     return brain.lockedUntil > host.nowMs;
   }
@@ -571,11 +573,14 @@ export class BossAttackController {
     monster: RuntimeMonster, brain: Brain, host: BossAttackHost, attack: BossProgram, index: number, program: BossProgram,
   ): void {
     const now = host.nowMs;
-    brain.readyAt[index] = now + attack.cooldownMs / host.cadence;
+    const frenzy = attack.root.type === 'Frenzy';
+    brain.readyAt[index] = now + attack.cooldownMs / (frenzy ? 1 : host.cadence);
+    if (frenzy) monster.frenzyReadyMs = brain.readyAt[index];
+    monster.meleeImpactMs = undefined;
     if (attack.sharedCooldown) this.groupReadyAt.set(attack.sharedCooldown.id, now + attack.sharedCooldown.durationMs);
     this.startGlobalCooldown(monster, brain, host, monster.bossPhase ?? 0);
     this.announceCast(monster, host, attack.nameKey);
-    brain.lockedUntil = now + program.lockMs;
+    brain.lockedUntil = now + program.lockMs / bossAttackRate(monster, now);
   }
 
   /** 推進已選用樹的首領。通常只有招式就緒時才需要走訪節點。 */
@@ -734,6 +739,7 @@ export class BossAttackController {
     const aim = host.target() ?? target;
     const context = {
       handle, now, source: monster, target: aim, lockedTarget: target, rng, baseRadius: monster.def.radius,
+      frenzy: (durationMs: number) => { monster.frenzyUntilMs = now + durationMs; },
       guard: (durationMs: number, reduction: number) => { brain.guard = { until: now + durationMs, reduction }; },
       goblinJump: (to: Point, windupMs: number, radius: number, multiplier: number) =>
         queueGoblinJump(this.battle, monster, brain, tree, host, handle, skillKey, now, to, windupMs, radius, multiplier),

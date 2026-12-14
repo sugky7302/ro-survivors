@@ -1582,7 +1582,15 @@
     "tajoDelCaudillo": "首領の斬撃",
     "cargaGoblin": "ゴブリン突撃",
     "rayosEnCadena": "連鎖する雷",
-    "guardiaReal": "近衛兵"
+    "guardiaReal": "近衛兵",
+    "nightmareStep": "悪夢の瞬撃",
+    "moonlessNight": "月のない夜",
+    "darkTrident": "闇の三叉槍",
+    "summonDeviruchi": "デビルチ召喚",
+    "spectralSlash": "幽冥斬",
+    "spectralFrenzy": "狂乱",
+    "spectralStep": "死霊の瞬撃",
+    "spectralCross": "死霊十字斬"
   },
   "damagePart": {
     "bolt": "Bolt",

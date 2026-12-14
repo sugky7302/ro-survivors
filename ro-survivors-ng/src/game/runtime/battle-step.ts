@@ -6,7 +6,7 @@ import { isTidePillar } from '../bosses/deep_tide_rift/encounter';
 import { runSkillAtomTask } from '../skills/skill-atom-executor';
 import { OVERFLOW_CRIT_BASE } from '../combat/combat-overflow';
 import { canMonsterSprout, evaluateMonsterFlee } from '../monsters/monster-behaviors.rules';
-import { BOSS_FURY_MULTIPLIER, MonsterTier } from '../monsters/monster.constants';
+import { bossAttackRate, MonsterTier } from '../monsters/monster.constants';
 import { updateBattlePet } from '../pets/battle-pet';
 import { BASE_CRIT_MULT } from '../combat/formulas';
 import { MAX_STEP_SEC, MVP_TIMED_WINDOW_SEC, PLAYER_COLLISION_RADIUS, T3_BOSS_UP } from '../combat/battle-constants';
@@ -266,7 +266,7 @@ export function step(this: BattleStep, dtMs: number, input: BattleInput): Battle
       gcdMultiplier: this.endless && monster.tier === MonsterTier.Mvp ? 0.7 : 1,
       bossPhaseRules: this.config.bossPhaseRules,
       huntVersion: this.config.hunt?.selection.version,
-      cadence: (monster.tierFury ? BOSS_FURY_MULTIPLIER : 1) *
+      cadence: bossAttackRate(monster, this.elapsedMs) *
         (!this.endless && this.waveState.script.stageTier >= 3 && this.difficulty.bossUp === 1 ? T3_BOSS_UP.cadence : 1),
       allowSummons: !this.endless || monster.tier !== MonsterTier.Mvp,
       endless: Boolean(this.endless),
@@ -282,7 +282,8 @@ export function step(this: BattleStep, dtMs: number, input: BattleInput): Battle
         return undefined;
       },
       silencePlayer: durationMs => {
-        const seconds = durationMs / 1000;
+        const seconds = durationMs / 1000 * Math.max(0, 1 - (this.derived.ext['silenceResist'] ?? 0));
+        if (!seconds) return;
         this.playerStatuses = [...this.playerStatuses.filter(s => s.id !== 'silence'),
           { id: 'silence', remainingSec: seconds, durationSec: seconds, tickAccSec: 0, stacks: 1 }];
       },
@@ -302,7 +303,8 @@ export function step(this: BattleStep, dtMs: number, input: BattleInput): Battle
           this.playerY = Math.max(PLAYER_COLLISION_RADIUS, Math.min(this.mapBounds.height - PLAYER_COLLISION_RADIUS, point.y));
         },
         slowPlayer: (factor, durationMs = 400) => {
-          if (this.getBuffSnapshot().slow <= factor) this.addOrRefreshBuff('slow', factor, durationMs);
+          const duration = durationMs * Math.max(0, 1 - (this.derived.ext['nightmareSlowResist'] ?? 0));
+          if (duration > 0 && this.getBuffSnapshot().slow <= factor) this.addOrRefreshBuff('slow', factor, duration);
         },
       },
       spawnBellGuardian: (point) => spawnMoonBellGuardian(this, point),
@@ -324,11 +326,11 @@ export function step(this: BattleStep, dtMs: number, input: BattleInput): Battle
       if (!mirror) this.vendingMeleeHit();
       else if (this.mirrorImage === mirror) hitMirror(mirror, monster.damage, this.elapsedMs);
     },
-    onMonsterMeleeHit: (monster) => {
+    onMonsterMeleeHit: (monster, damage = monster.damage) => {
       if (monster.def.attackSound) {
         this.events.push({ type: 'sfx', sound: monster.def.attackSound, ...MONSTER_ATTACK_SFX_OPTIONS });
       }
-      this.hurtPlayer(monster.damage, monster, false, undefined, { melee: true });
+      this.hurtPlayer(damage, monster, false, undefined, { melee: true });
     },
     onMonsterRangedHit: (monster, x, y, radius, damage) => {
       if (Math.hypot(this.playerX - x, this.playerY - y) < radius) {

@@ -41,10 +41,11 @@ const groundCharge = z.strictObject({ id, type: z.literal('GroundCharge'), lengt
 });
 
 const atom = z.discriminatedUnion('type', [
+  z.strictObject({ id, type: z.literal('Frenzy'), durationMs: ms.positive() }),
   z.strictObject({ id, type: z.literal('Pose') }),
   z.strictObject({ id, type: z.literal('Cone'), radius: positive, halfAngle: positive, windupMs: ms, multiplier: amount,
     immediate: z.boolean().optional(), onHit: z.union([knockbackSchema, hitStatusSchema]).optional(),
-    style: z.enum(['water', 'slash', 'sound', 'gold', 'windCutter', 'flyGust']).optional(), count: count.optional(), gapMs: ms.optional(),
+    style: z.enum(['water', 'slash', 'dark', 'sound', 'gold', 'windCutter', 'flyGust']).optional(), count: count.optional(), gapMs: ms.optional(),
     firstEffect: z.strictObject({ fx: pointEffectSchema, reach: ratio, minScale: positive, maxScale: positive })
       .refine((effect) => effect.minScale <= effect.maxScale, '特效最小比例不可超過最大比例。').optional() }),
   z.strictObject({ id, type: z.literal('FallingCircles'), count, radius: positive, windupMs: ms, intervalMs: ms,
@@ -59,7 +60,8 @@ const atom = z.discriminatedUnion('type', [
     style: z.enum(['tentacle', 'waterRing', 'dust']), leadStyle: z.enum(['tentacleLead', 'waterRing', 'dust']).optional(),
     requireWalkable: z.boolean(), oncePerHandle: z.boolean() }),
   z.strictObject({ id, type: z.literal('RotatingLines'), count, length: positive, width: positive,
-    gapMs: ms, windupMs: ms, multiplier: amount, style: z.enum(['krakenCross', 'waterRing', 'dust']),
+    gapMs: ms, windupMs: ms, multiplier: amount, style: z.enum(['krakenCross', 'waterRing', 'dust', 'ghostLine']),
+    aimed: z.boolean().optional(), trueDamage: ratio.optional(),
     lineEffect: lineEffectSchema.optional() }),
   z.strictObject({ id, type: z.literal('Vortex'), radius: positive, innerRadius: amount,
     durationMs: ms.positive(), speed: positive, style: z.enum(['vortex', 'rose_vortex']) })
@@ -71,7 +73,7 @@ const atom = z.discriminatedUnion('type', [
     bubbles: z.number().int().min(1).max(64), radius: positive, halfAngle: positive,
     windupMs: ms, multiplier: amount }),
   z.strictObject({ id, type: z.enum(['ThousandCuts', 'WanderingShadows', 'DrawSword', 'SpinningCross', 'WanderingSpirit']) }),
-  z.strictObject({ id, type: z.literal('ShadowBlink'), count, gapMs: ms, radius: positive, windupMs: ms, multiplier: amount,
+  z.strictObject({ id, type: z.literal('ShadowBlink'), fadeMs: amount.optional(), count, gapMs: ms, radius: positive, windupMs: ms, multiplier: amount,
     style: z.enum(['dark', 'darkSmoke']).optional() }),
   z.strictObject({ id, type: z.literal('EmberRain'), count, radius: positive, windupMs: ms.min(520), intervalMs: ms,
     spread: amount, multiplier: amount, fireMs: ms, ballSize: positive }),

@@ -1,3 +1,4 @@
+import { activeMirror, createMirrorImage } from '../skills/mirror-image';
 import { TriggerEvent } from '../equipment/gear-effects/trigger-event';
 import { triggerAt } from './battle-gear-triggers';
 import { getMonster, getMonsterAttributes, getOriginalMonsterAttributes } from '../monsters/monsters.rules';
@@ -31,6 +32,7 @@ type BattlePlayerDamage = Pick<BattleSimulationContext,
   | 'dead' | 'deathTimerMs' | 'derived' | 'elapsedMs' | 'emitPetSpeech' | 'events' | 'expandedContent'
   | 'getBuffSnapshot' | 'getPlayerStatusModifiers' | 'handlePlayerDeath' | 'healPlayer' | 'hitFlashMs'
   | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers' | 'skillAtomsRules' | 'skills'
+  | 'mirrorImage' | 'facingX' | 'facingY'
   | 'hp' | 'incomingDamage' | 'invulnMs' | 'isInsideYggdrasil' | 'loadout' | 'monsters' | 'petRng'
   | 'petSpeech' | 'playerStatusImmunityMs' | 'playerStatuses' | 'playerX' | 'playerY' | 'pyramidLootProtected'
   | 'revivesUsed' | 'rng' | 'shield' | 'skills' | 'spendBuff' | 'stats' | 'toHitHookTarget' | 'toSkillTargetRef'
@@ -134,6 +136,11 @@ export function hurtPlayer(
       for (const slot of this.skills) slot.cooldownMs = Math.max(0, slot.cooldownMs * (1 - cut));
     }
   }
+  if (dodged && !res.consumedKaupe && this.derived.ext['marionette'] &&
+    !activeMirror(this.mirrorImage, this.elapsedMs) && !(this.gearEffectState.cooldowns['marionette'] > 0)) {
+    this.mirrorImage = createMirrorImage(this.playerX, this.playerY, this.facingX, this.facingY, this.stats.maxHp, this.elapsedMs, 2000);
+    this.gearEffectState.cooldowns['marionette'] = 8000;
+  }
   if (res.dodged || gearDodged || res.blocked || res.consumedKaupe || res.guarded) {
     this.events.push({ type: 'player_avoid', blocked: !dodged, defId: attackerDefId });
   }
@@ -180,6 +187,15 @@ export function hurtPlayer(
     ? { kind: melee ? 'melee' : kind ?? 'boss', monsterId: attackerDefId, skillKey }
     : { kind: kind === 'meteor' ? 'meteor' : 'hazard' };
   if (hpDamage > 0) {
+    const curse = this.derived.ext['nightmareCurseChance'];
+    if (attacker && !attacker.dead && curse && this.rng() < curse) {
+      const status = attacker.statuses;
+      status.vulnMult = Math.max(status.vulnMult, 0.25);
+      status.vulnMs = Math.max(status.vulnMs, 4000);
+      status.markedMs = Math.max(status.markedMs, 4000);
+      status.slowFactor = Math.max(status.slowFactor, 0.5);
+      status.slowMs = Math.max(status.slowMs, attacker.tier === MonsterTier.Normal ? 4000 : 2000);
+    }
     refreshVigil(this.gearEffectState, this.gearEffectIds);
     this.incomingDamage.record(damageSource, lostHp);
     this.hp -= hpDamage;

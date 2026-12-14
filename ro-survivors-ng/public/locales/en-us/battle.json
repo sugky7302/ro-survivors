@@ -1582,7 +1582,15 @@
     "tajoDelCaudillo": "Warlord's Slash",
     "cargaGoblin": "Goblin Rush",
     "rayosEnCadena": "Chain Lightning",
-    "guardiaReal": "Royal Guard"
+    "guardiaReal": "Royal Guard",
+    "nightmareStep": "Nightmare Step",
+    "moonlessNight": "Moonless Night",
+    "darkTrident": "Dark Trident",
+    "summonDeviruchi": "Summon Deviruchi",
+    "spectralSlash": "Spectral Slash",
+    "spectralFrenzy": "Frenzy",
+    "spectralStep": "Spectral Step",
+    "spectralCross": "Spectral Cross"
   },
   "damagePart": {
     "bolt": "Bolt",

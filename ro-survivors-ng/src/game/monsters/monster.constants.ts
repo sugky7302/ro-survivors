@@ -13,3 +13,8 @@ export const MAX_BOSS_PHASE_GUARD_MS = 600;
 
 /** 半血狂暴同時提高傷害、移動速度及冷卻恢復速度。 */
 export const BOSS_FURY_MULTIPLIER = 2;
+
+/** 半血狂暴與限時狂怒各提供兩倍攻速，兩者可同時生效。 */
+export function bossAttackRate(monster: { readonly tierFury?: boolean; readonly frenzyUntilMs?: number }, now: number): number {
+  return (monster.tierFury ? BOSS_FURY_MULTIPLIER : 1) * ((monster.frenzyUntilMs ?? 0) > now ? 2 : 1);
+}

@@ -234,5 +234,10 @@
     "throne": "Prontera Throne Room",
     "timeout": "Escort time expired",
     "description": "Find the wagon, escort the princess to the south gate and defeat the Dark Lord. No cards drop during the rescue."
+  },
+  "geffenDungeon": {
+    "name": "Geffen Dungeon 2F",
+    "place": "Southeast Courtyard",
+    "description": "Follow the sound of a blade beneath the tower. At half HP, bosses become invulnerable for 0.6 s and double their damage, movement and attack speed."
   }
 }

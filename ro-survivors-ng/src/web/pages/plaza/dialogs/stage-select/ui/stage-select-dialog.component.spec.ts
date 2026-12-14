@@ -76,12 +76,12 @@ function setup(progress: Partial<CharacterV1> = {}) {
   return { fixture, root, click, depart, storage };
 }
 
-it('E1 顯示十二張關卡橫幅，鎖定關卡不能出發且不受上一張橫幅失敗影響', () => {
+it('E1 顯示十三張關卡橫幅，鎖定關卡不能出發且不受上一張橫幅失敗影響', () => {
   const { root, click, fixture } = setup();
   TestBed.inject(ExpandedContentSetting).setEnabled(false);
   fixture.detectChanges();
   const stageIds = ['prontera', 'sewer', 'sunken', 'byalan', 'payon', 'payon_cave', 'prt_castle', 'geffen',
-    'goblin_camp', 'goblin_throne', 'pyramid', 'glast_heim'];
+    'goblin_camp', 'goblin_throne', 'pyramid', 'glast_heim', 'geffen_dungeon'];
   const rows = Array.from(root.querySelectorAll('[data-stage]'), (row) => row.getAttribute('data-stage'));
   expect(rows).toEqual(stageIds);
   const banner = () => root.querySelector<HTMLImageElement>('.banner-box img')!;
@@ -697,7 +697,7 @@ it('達標角色從每個一般狩獵入口都能進入既有難度確認並送�
   const launched = vi.fn();
   fixture.componentInstance.launched.subscribe(launched);
   const hunts = listWorldEntries(true).filter(entry => entry.mode === WorldEntryMode.Hunt);
-  expect(hunts).toHaveLength(15);
+  expect(hunts).toHaveLength(16);
   for (const entry of hunts) {
     click('[data-location="' + entry.locationId + '"]');
     if (root.querySelector('.floors')) click('[data-entry="' + entry.entryId + '"]');
@@ -754,4 +754,24 @@ it('古城共用標記，低 GS 角色只能從救援樓層啟動故事', () => 
   expect(root.querySelector('ro-hunt-sources')).toBeNull();
   click('[data-action="story"]');
   expect(launched).toHaveBeenCalledWith(expect.objectContaining({ stageId: 'glast_rescue', isStory: true }));
+});
+
+it('吉芬原野和密穴共用地標，各自顯示門檻、魔物及可出發狀態', async () => {
+  const { fixture, root, click } = setup({ mvpsDefeated: ['dark_lord'] });
+  await TestBed.inject(TranslateService).preloadDomains(['stage', 'monster', 'equipment', 'card']);
+  fixture.componentRef.setInput('gearScore', 489);
+  fixture.detectChanges();
+  click('[data-location="geffen_field"]');
+  click('[data-entry="hunt_geffen_dungeon"]');
+  expect(fixture.componentInstance.canStartNormal()).toBe(false);
+  expect(root.querySelector('.banner-box img')?.getAttribute('src')).toBe('assets/stages/geffen_dungeon.jpg');
+  expect(root.querySelector('.stg-bosses')?.textContent).toContain('夢魘領主');
+  expect(root.querySelector('.stg-bosses')?.textContent).toContain('雄壯小惡魔');
+  expect(root.querySelector('.stg-bosses')?.textContent).toContain('死靈');
+  expect(root.textContent).toContain('0.6');
+  fixture.componentRef.setInput('gearScore', 490);
+  fixture.detectChanges();
+  expect(fixture.componentInstance.canStartNormal()).toBe(true);
+  click('[data-entry="hunt_geffen"]');
+  expect(root.querySelector('.banner-box img')?.getAttribute('src')).toBe('assets/stages/geffen.jpg');
 });

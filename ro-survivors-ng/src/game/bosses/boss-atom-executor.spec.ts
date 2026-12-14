@@ -17,7 +17,7 @@ function createHost(fieldStageId?: string) {
     source: { x: 10, y: 20 }, target: { x: 30, y: 20 }, lockedTarget: { x: 60, y: 50 },
     rng: vi.fn(() => 0.25), pose: vi.fn(), face: vi.fn(), summon: vi.fn(),
     enqueue: vi.fn<(task: BossAtomTask) => void>(),
-    guard: unexpected, woodBurst: unexpected, holdPeer: unexpected, projectile: unexpected,
+    frenzy: unexpected, guard: unexpected, woodBurst: unexpected, holdPeer: unexpected, projectile: unexpected,
     goblinJump: unexpected, formKobolds: unexpected, poseKobolds: unexpected,
     koboldCounter: unexpected, koboldLeader: unexpected, warnNow: unexpected,
     move: unexpected, persist: unexpected, announce: unexpected, effect: unexpected,

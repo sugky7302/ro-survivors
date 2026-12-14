@@ -930,5 +930,44 @@
     "effect": {
       "1": "Daño físico a jefes +25%"
     }
+  },
+  "4113": {
+    "name": "Carta de Marioneta",
+    "effect": {
+      "1": "Evasión +3%",
+      "2": "Al esquivar, creas un clon con el 100% de tus PS máximos durante 2 s. Recarga de 8 s. Solo un clon a la vez, incluido el del ninja."
+    }
+  },
+  "4122": {
+    "name": "Carta de Deviruchi",
+    "effect": {
+      "1": "STR +1",
+      "2": "Duración del silencio enemigo -50%"
+    }
+  },
+  "4127": {
+    "name": "Carta de Pesadilla",
+    "effect": {
+      "1": "AGI +1",
+      "2": "Duración de la ralentización enemiga -50%"
+    }
+  },
+  "4166": {
+    "name": "Carta de Señor de las pesadillas",
+    "effect": {
+      "1": "Al sufrir daño, 6% de probabilidad de maldecir al atacante. Recibe un 25% más de daño durante 4 s y pierde un 50% de velocidad durante 4 s (2 s para jefes)."
+    }
+  },
+  "4204": {
+    "name": "Carta de Deviruchi poderoso",
+    "effect": {
+      "1": "EXP base y de clase por derrotar monstruos +10%"
+    }
+  },
+  "4142": {
+    "name": "Carta de Doppelganger",
+    "effect": {
+      "1": "Velocidad de ataque básico +15%"
+    }
   }
 }

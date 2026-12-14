@@ -67,6 +67,9 @@
     {
       "id": "glast_rescue",
       "story": true
+    },
+    {
+      "id": "geffen_dungeon"
     }
   ]
 }

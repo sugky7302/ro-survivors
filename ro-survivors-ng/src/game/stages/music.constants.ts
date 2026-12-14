@@ -8,6 +8,7 @@ export const BgmId = {
   Byalan: 'byalan',
   Endless: 'endless',
   Geffen: 'geffen',
+  GeffenDungeon: 'geffen_dungeon',
   Glast: 'glast',
   GlastHeim: 'glast_heim',
   Labyrinth: 'labyrinth',

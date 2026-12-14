@@ -618,5 +618,32 @@
   },
   "darkLord": {
     "name": "Dark Lord"
+  },
+  "geffenWhisper": {
+    "name": "Susurro de la mazmorra"
+  },
+  "geffenHunterFly": {
+    "name": "Mosca cazadora de la mazmorra"
+  },
+  "geffenGhoul": {
+    "name": "Gul de la mazmorra"
+  },
+  "marionette": {
+    "name": "Marioneta"
+  },
+  "deviruchi": {
+    "name": "Deviruchi"
+  },
+  "nightmare": {
+    "name": "Pesadilla"
+  },
+  "nightmareLord": {
+    "name": "Señor de las pesadillas"
+  },
+  "mightyDeviruchi": {
+    "name": "Deviruchi poderoso"
+  },
+  "doppelganger": {
+    "name": "Doppelganger"
   }
 }

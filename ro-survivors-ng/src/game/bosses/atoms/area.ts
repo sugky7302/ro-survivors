@@ -3,7 +3,7 @@ import type { BossAtomHost, BossAtomTask } from '../boss-atom-queue';
 import { fieldOffset } from '../geometry';
 import type { BossAtomHandlers } from './handlers';
 
-const coneImpact = { water: 'tail', slash: 'plainSlash', sound: 'sound', gold: 'gold', windCutter: 'windCutter', flyGust: 'flyGust' } as const;
+const coneImpact = { water: 'tail', slash: 'plainSlash', dark: 'shadowCone', sound: 'sound', gold: 'gold', windCutter: 'windCutter', flyGust: 'flyGust' } as const;
 
 /** 範圍招式只使用瞄準、姿勢、亂數及預警排程能力。 */
 type AreaHost = Pick<BossAtomHost,

@@ -81,7 +81,7 @@ const warning = { area: bossAtomAreaSchema, multiplier: number.nonnegative(), fx
     trail: trailEffectSchema.extend({ count: handle.max(16) }).optional() }).optional(),
   pillarId: handle.optional(), oncePerHandle: z.literal(true).optional(), skipDamage: z.literal(true).optional(),
 };
-const blink = { fallback: pointSchema, radius: number.positive(), multiplier: time, windupMs: time, last: z.boolean(), fx: z.enum(['dark', 'darkSmoke']).optional() };
+const blink = { fadeMs: time.optional(), fallback: pointSchema, radius: number.positive(), multiplier: time, windupMs: time, last: z.boolean(), fx: z.enum(['dark', 'darkSmoke']).optional() };
 const queued = z.discriminatedUnion('type', [
   z.strictObject({ ...task, type: z.literal('aim'), onHit: hitStatusSchema.optional(), damageZone: damageZoneSchema.optional(), fallback: z.strictObject(point), dx: number, dy: number,
     radius: number.positive(), windupMs: time, multiplier: number.nonnegative(), trueDamage: time.max(1).optional(), fx: fx.optional() }),
@@ -168,6 +168,9 @@ export interface BossAtomHost {
   readonly rng: () => number;
   readonly handle: number;
   readonly baseRadius: number;
+  /** 以模擬時間啟動暫時攻速加成。 */
+  frenzy(durationMs: number): void;
+  /** 在持續時間內以指定比例減少受傷。 */
   guard(durationMs: number, reduction: number): void;
   woodBurst(point: Point, radius: number, audible: boolean): void;
   holdPeer(): void;

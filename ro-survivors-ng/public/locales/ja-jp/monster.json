@@ -618,5 +618,32 @@
   },
   "darkLord": {
     "name": "ダークロード"
+  },
+  "geffenWhisper": {
+    "name": "ウィスパー"
+  },
+  "geffenHunterFly": {
+    "name": "ハンターフライ"
+  },
+  "geffenGhoul": {
+    "name": "グール"
+  },
+  "marionette": {
+    "name": "マリオネット"
+  },
+  "deviruchi": {
+    "name": "デビルチ"
+  },
+  "nightmare": {
+    "name": "ナイトメア"
+  },
+  "nightmareLord": {
+    "name": "ナイトメアロード"
+  },
+  "mightyDeviruchi": {
+    "name": "強力なデビルチ"
+  },
+  "doppelganger": {
+    "name": "ドッペルゲンガー"
   }
 }

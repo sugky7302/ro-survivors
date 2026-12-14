@@ -2,6 +2,7 @@ import type { GearEffectState } from '../equipment/gear-effects/gear-effect-stat
 
 /** 區域卡片須等戰鬥事件發生才結算的數值。 */
 export const REGIONAL_EFFECTS = new Set([
+  'marionette', 'silenceResist', 'nightmareSlowResist', 'nightmareCurseChance', 'killExpBonus', 'basicAttackSpeed',
   'demonResist', 'physicalBossDamage', 'orcDamage', 'orcArcherChance', 'meleeReflect', 'killerMantisChance', 'hunterFlyChance',
 ]);
 

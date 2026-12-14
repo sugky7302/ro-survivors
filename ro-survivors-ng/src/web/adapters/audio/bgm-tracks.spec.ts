@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { BGM_IDS, bgmUrl } from './bgm-tracks';
 
 describe('bgm-tracks', () => {
-  it('收錄原作的 17 首 BGM，包含螞蟻地獄及古城', () => {
-    expect(BGM_IDS).toHaveLength(17);
-    expect(BGM_IDS).toEqual(expect.arrayContaining(['labyrinth', 'orc_village', 'ant_hell']));
+  it('收錄原作的 18 首 BGM，包含吉芬地下密穴', () => {
+    expect(BGM_IDS).toHaveLength(18);
+    expect(BGM_IDS).toEqual(expect.arrayContaining(['labyrinth', 'orc_village', 'ant_hell', 'geffen_dungeon']));
   });
 
   it('bgmUrl 指向 assets/bgm', () => {

@@ -202,7 +202,7 @@ export function killMonster(this: BattleMonsterDeath, monster: RuntimeMonster, s
     const script = this.waveState.script;
     const mobExp = monster.exp * (monster.elite ? 5 : 1);
     const baseGain =
-      mobExp *
+      mobExp * (1 + (this.derived.ext['killExpBonus'] ?? 0)) *
       script.charExpMult * (this.config.hunt?.rewards.exp ?? 1) *
       levelDiffExpPenalty(this.charTrackBaseLevel, script.mobLevels?.[monster.defId] ?? monster.def.level);
     this.charBaseExpGained += baseGain;

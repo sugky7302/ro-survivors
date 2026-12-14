@@ -930,5 +930,44 @@
     "effect": {
       "1": "Dano físico contra chefes +25%"
     }
+  },
+  "4113": {
+    "name": "Carta Marionete",
+    "effect": {
+      "1": "Esquiva +3%",
+      "2": "Ao esquivar, cria um clone com 100% dos seus PV máximos por 2 s. Recarga de 8 s. Apenas um clone por vez, incluindo o do ninja."
+    }
+  },
+  "4122": {
+    "name": "Carta Deviruchi",
+    "effect": {
+      "1": "STR +1",
+      "2": "Duração do silêncio inimigo -50%"
+    }
+  },
+  "4127": {
+    "name": "Carta Pesadelo",
+    "effect": {
+      "1": "AGI +1",
+      "2": "Duração da lentidão inimiga -50%"
+    }
+  },
+  "4166": {
+    "name": "Carta Senhor dos Pesadelos",
+    "effect": {
+      "1": "Ao sofrer dano, 6% de chance de amaldiçoar o atacante. Ele sofre 25% mais dano por 4 s e perde 50% de velocidade por 4 s (2 s para chefes)."
+    }
+  },
+  "4204": {
+    "name": "Carta Deviruchi Poderoso",
+    "effect": {
+      "1": "EXP de Base e Classe por abate +10%"
+    }
+  },
+  "4142": {
+    "name": "Carta Doppelganger",
+    "effect": {
+      "1": "Velocidade de ataque básico +15%"
+    }
   }
 }

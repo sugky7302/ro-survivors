@@ -166,6 +166,41 @@
             "type": "boolean",
             "const": true
           },
+          "bossMelee": {
+            "readOnly": true,
+            "type": "object",
+            "properties": {
+              "reach": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "intervalMs": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "multiplier": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "impact": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "animationMs": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "reach",
+              "intervalMs",
+              "multiplier",
+              "impact",
+              "animationMs"
+            ],
+            "additionalProperties": false
+          },
           "attackSound": {
             "type": "string",
             "minLength": 1

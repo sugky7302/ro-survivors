@@ -10,6 +10,7 @@ export const BGM_IDS: readonly BgmId[] = [
   'byalan',
   'endless',
   'geffen',
+  'geffen_dungeon',
   'glast',
   'glast_heim',
   'labyrinth',

@@ -618,5 +618,32 @@
   },
   "darkLord": {
     "name": "Dark Lord"
+  },
+  "geffenWhisper": {
+    "name": "Dungeon Whisper"
+  },
+  "geffenHunterFly": {
+    "name": "Dungeon Hunter Fly"
+  },
+  "geffenGhoul": {
+    "name": "Dungeon Ghoul"
+  },
+  "marionette": {
+    "name": "Marionette"
+  },
+  "deviruchi": {
+    "name": "Deviruchi"
+  },
+  "nightmare": {
+    "name": "Nightmare"
+  },
+  "nightmareLord": {
+    "name": "Nightmare Lord"
+  },
+  "mightyDeviruchi": {
+    "name": "Mighty Deviruchi"
+  },
+  "doppelganger": {
+    "name": "Doppelganger"
   }
 }

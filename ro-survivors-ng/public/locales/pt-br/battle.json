@@ -1582,7 +1582,15 @@
     "tajoDelCaudillo": "Golpe do Caudilho",
     "cargaGoblin": "Investida Goblin",
     "rayosEnCadena": "Raios em Cadeia",
-    "guardiaReal": "Guarda Real"
+    "guardiaReal": "Guarda Real",
+    "nightmareStep": "Passo do Pesadelo",
+    "moonlessNight": "Noite sem Lua",
+    "darkTrident": "Tridente Sombrio",
+    "summonDeviruchi": "Invocar Deviruchi",
+    "spectralSlash": "Corte Espectral",
+    "spectralFrenzy": "Fúria",
+    "spectralStep": "Passo Espectral",
+    "spectralCross": "Cruz Espectral"
   },
   "damagePart": {
     "bolt": "Bolt",

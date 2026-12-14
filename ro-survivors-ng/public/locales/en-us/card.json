@@ -930,5 +930,44 @@
     "effect": {
       "1": "Physical damage to bosses +25%"
     }
+  },
+  "4113": {
+    "name": "Marionette Card",
+    "effect": {
+      "1": "Flee +3%",
+      "2": "Dodging creates a clone with your full max HP for 2 s. Cooldown 8 s. Shares the Ninja clone limit of one."
+    }
+  },
+  "4122": {
+    "name": "Deviruchi Card",
+    "effect": {
+      "1": "STR +1",
+      "2": "Enemy silence duration -50%"
+    }
+  },
+  "4127": {
+    "name": "Nightmare Card",
+    "effect": {
+      "1": "AGI +1",
+      "2": "Enemy slow duration -50%"
+    }
+  },
+  "4166": {
+    "name": "Nightmare Lord Card",
+    "effect": {
+      "1": "Taking damage has a 6% chance to curse the attacker. They take 25% more damage for 4 s and move 50% slower for 4 s (2 s for bosses)."
+    }
+  },
+  "4204": {
+    "name": "Mighty Deviruchi Card",
+    "effect": {
+      "1": "Base and Job EXP from kills +10%"
+    }
+  },
+  "4142": {
+    "name": "Doppelganger Card",
+    "effect": {
+      "1": "Basic attack speed +15%"
+    }
   }
 }

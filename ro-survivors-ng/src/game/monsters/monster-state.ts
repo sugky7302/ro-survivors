@@ -14,6 +14,8 @@ export interface BattleMonsterState {
   readonly tier: MonsterTier;
   readonly elite: boolean;
   readonly enraged: boolean;
+  /** 狂怒倒數期間顯示當前倍率，包含已啟動的半血狂暴。 */
+  readonly frenzyRate?: number;
   readonly x: number;
   readonly y: number;
   readonly vx: number;

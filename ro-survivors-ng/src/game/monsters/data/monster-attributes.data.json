@@ -1100,6 +1100,69 @@
       "race": "demon",
       "size": "large",
       "source": "gl_chyard"
+    },
+    "geffen_whisper": {
+      "element": "ghost",
+      "elementLevel": 1,
+      "race": "demon",
+      "size": "small",
+      "source": "gef_dun01"
+    },
+    "geffen_hunter_fly": {
+      "element": "wind",
+      "elementLevel": 1,
+      "race": "insect",
+      "size": "small",
+      "source": "gef_dun01"
+    },
+    "geffen_ghoul": {
+      "element": "undead",
+      "elementLevel": 1,
+      "race": "undead",
+      "size": "medium",
+      "source": "gef_dun01"
+    },
+    "marionette": {
+      "element": "ghost",
+      "elementLevel": 1,
+      "race": "demon",
+      "size": "small",
+      "source": "gef_dun01"
+    },
+    "deviruchi": {
+      "element": "shadow",
+      "elementLevel": 1,
+      "race": "demon",
+      "size": "small",
+      "source": "gef_dun01"
+    },
+    "nightmare": {
+      "element": "ghost",
+      "elementLevel": 1,
+      "race": "demon",
+      "size": "large",
+      "source": "gef_dun01"
+    },
+    "nightmare_lord": {
+      "element": "ghost",
+      "elementLevel": 1,
+      "race": "demon",
+      "size": "large",
+      "source": "gef_dun01"
+    },
+    "mighty_deviruchi": {
+      "element": "shadow",
+      "elementLevel": 1,
+      "race": "demon",
+      "size": "small",
+      "source": "gef_dun01"
+    },
+    "doppelganger": {
+      "element": "shadow",
+      "elementLevel": 1,
+      "race": "demon",
+      "size": "medium",
+      "source": "gef_dun01"
     }
   }
 }

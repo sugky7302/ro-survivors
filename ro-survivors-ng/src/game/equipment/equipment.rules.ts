@@ -79,7 +79,7 @@ export function isRelicItem(itemId: number): boolean {
   return RELIC_ITEM_IDS.has(itemId);
 }
 
-/** 取得階級倍率定義（Tier 1..3，對應 bundle m1 / wL） */
+/** 取得階級倍率定義（Tier 1..4，對應 bundle m1 / wL） */
 export function getTierDefinition(tier: number = 1): ItemTierDefinition {
   return ITEM_TIERS.find((entry) => entry.tier === tier) ?? ITEM_TIERS[0];
 }

@@ -62,6 +62,9 @@
         }
         <div class="banner-badges">
           <span class="stg-banner-lv">{{ 'stage.selector.lvN' | translate: { n: row.stage.id === 'louyang' ? festivalLevel : row.stage.levels } }}</span>
+          @if (row.stage.tier >= 4) {
+            <span class="stg-banner-lv">{{ 'stage.tierLabel' | translate: { n: row.stage.tier } }}</span>
+          }
           <span class="stg-state" [class.stg-state-locked]="!current().status.canEnter">{{ stateKey(current().status) | translate }}</span>
         </div>
         <ro-sprite-preview class="stg-banner-mvp" [sprite]="monsterSprite(row.stage.mvp.id)" [width]="144" [height]="166" />
