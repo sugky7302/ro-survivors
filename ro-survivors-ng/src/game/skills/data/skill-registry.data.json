@@ -606,6 +606,14 @@
       "className": "passive",
       "isCustomOnFire": false
     },
+    "mirror_image": {
+      "id": "mirror_image",
+      "kind": "weapon",
+      "regKind": "Ye",
+      "bundlePos": 3063406,
+      "className": "ba",
+      "isCustomOnFire": true
+    },
     "shuriken": {
       "id": "shuriken",
       "kind": "weapon",

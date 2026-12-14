@@ -1,3 +1,4 @@
+import type { MirrorImage } from '../skills/mirror-image';
 import type { PracticeTargets } from '../modes/training/practice-targets';
 import { createGearEffectState, type GearEffectState } from '../equipment/gear-effects/gear-effect-state';
 import { IncomingDamageLog } from '../combat/incoming-damage-log';
@@ -236,6 +237,7 @@ export class BattleRuntimeState {
   charJobProgress: LevelProgress = { level: 1, exp: 0 };
   charJobLimit: number = JOB_LEVEL_CAP[1];
   charJobStageCap = Infinity;
+  charJobDecay = 0.1;
   // 屬性、衍生威力、配置
   stats!: BattlePlayerState['stats'];
   derived!: BattleDerivedPower;
@@ -296,6 +298,7 @@ export class BattleRuntimeState {
   bastion: ActiveBastion | null = null;
   yggdrasil: (SkillPoint & { readonly expiresMs: number }) | null = null;
   deityDash: { readonly effect: DeityDash; ageMs: number } | null = null;
+  mirrorImage?: MirrorImage;
   vending: ActiveVending | null = null;
   vendingMachines: ActiveVending[] = [];
   // 連擊、擊殺與戰利品

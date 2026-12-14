@@ -1,3 +1,4 @@
+import { JobId } from '../jobs/job.constants';
 import { activeAdvancement, type AdvancedProfile } from './advancement';
 import type { CharacterStats, PrimaryStat } from './character.types';
 
@@ -61,9 +62,25 @@ export function baseExperienceToNext(level: number): number {
   return Math.round(30 * level * level * 1.07 ** level);
 }
 
-/** 依目前職業等級計算下一級門檻，至少需要十點經驗。 */
-export function jobExperienceToNext(level: number): number {
-  const scaledLevel = 0.47 * level;
+/** 覺醒只看本人的城堡紀錄，不另存旗標或借用帳號進度。 */
+export type GrowthProfile = AdvancedProfile & {
+  readonly promotion?: string | null;
+  readonly stagesCleared?: readonly string[];
+};
+
+/** 忍者與神槍手走覺醒路線，其他擴充職仍須轉職。 */
+export function canAwaken(hero?: GrowthProfile): boolean {
+  return !!hero && !hero.promotion && (hero.job === JobId.Ninja || hero.job === JobId.Gunslinger);
+}
+
+/** 舊角色首次讀取時即可由本人通關紀錄判定覺醒。 */
+export function isAwakened(hero?: GrowthProfile): boolean {
+  return canAwaken(hero) && hero?.stagesCleared?.includes('prt_castle') === true;
+}
+
+/** 覺醒後從 Job 51 重用一轉經驗表，進階二轉仍按實際等級計算。 */
+export function jobExperienceToNext(level: number, hero?: GrowthProfile): number {
+  const scaledLevel = 0.47 * (level > 50 && isAwakened(hero) ? level - 50 : level);
   return Math.max(10, Math.round(0.75 * 0.47 * 30 * scaledLevel ** 2 * 1.07 ** scaledLevel));
 }
 
@@ -141,7 +158,7 @@ export function migrateCharacterGrowth(state: GrowthState, rules: number, jobCap
   return { level, exp, jobLevel, jobExp };
 }
 
-/** 進階只延長原二轉的等級上限，不改變關卡經驗的職階偏移。 */
-export function jobLevelLimit(hero: AdvancedProfile | undefined, rank: keyof typeof JOB_LEVEL_CAP): number {
-  return hero && activeAdvancement(hero) ? 100 : JOB_LEVEL_CAP[rank];
+/** 進階與覺醒延長原職業的等級上限，不改變關卡經驗的職階偏移。 */
+export function jobLevelLimit(hero: GrowthProfile | undefined, rank: keyof typeof JOB_LEVEL_CAP): number {
+  return isAwakened(hero) || (hero && activeAdvancement(hero)) ? 100 : JOB_LEVEL_CAP[rank];
 }

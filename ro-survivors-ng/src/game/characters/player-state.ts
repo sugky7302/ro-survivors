@@ -47,6 +47,7 @@ export interface BattlePlayerState {
   readonly characterId: string;
   readonly name: string;
   readonly jobId: JobId;
+  readonly jobRank?: 1 | 2;
   readonly promotionId?: JobId;
   readonly look: CharacterLook;
   readonly wornCosmetics: WornCosmetics;

@@ -165,10 +165,12 @@ function buildUpgradeChoices(ctx: LevelPickerRollContext): BattlePickerChoice[] 
       icon,
       aspect: upgrade.aspect,
       amount: upgrade.amount,
+      effect: upgrade.effect,
+      effectArgs: upgrade.effectArgs,
       focused: ctx.focusedIds.has(slot.id),
       badgeKey: RARITIES[upgrade.rarity]?.name ?? 'Común',
       subKey: 'skill.picker.level',
-      lines: [{ part: { aspect: upgrade.aspect, amount: upgrade.amount }, current: (slot.mods as unknown as Record<string, number>)[upgrade.aspect] ?? 0, base: 0 }],
+      lines: [{ part: { aspect: upgrade.aspect, amount: upgrade.amount, text: upgrade.effect, textArgs: upgrade.effectArgs }, current: (slot.mods as unknown as Record<string, number>)[upgrade.aspect] ?? 0, base: 0 }],
     });
   }
 

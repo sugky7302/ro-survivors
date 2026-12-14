@@ -320,7 +320,7 @@ export class CharacterPanelComponent {
   );
 
   readonly baseExpNeeded = computed(() => Math.max(1, baseExperienceToNext(this.character().level)));
-  readonly jobExpNeeded = computed(() => Math.max(1, jobExperienceToNext(this.character().jobLevel)));
+  readonly jobExpNeeded = computed(() => Math.max(1, jobExperienceToNext(this.character().jobLevel, this.character())));
   readonly baseExpText = computed(() => `${this.character().exp} / ${this.baseExpNeeded()} EXP`);
   readonly jobExpText = computed(() => `${this.character().jobExp} / ${this.jobExpNeeded()} EXP`);
   readonly baseExpPct = computed(() =>

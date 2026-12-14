@@ -1,3 +1,4 @@
+import { isAwakened } from '../character-growth.rules';
 import { activeAdvancement, secondarySpecialization } from '../advancement';
 import { ADVANCED_SKILLS, matchesTalentRoute } from '../../skills/advanced-skills.catalog';
 import { REGIONAL_EFFECTS } from '../../cards/regional-effects';
@@ -242,9 +243,11 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
   const activeJobId = character.promotion ?? character.job;
   const activeJobDef = getJob(activeJobId) ?? getJob(character.job);
   const baseJobDef = getJob(character.job) ?? activeJobDef;
-  const jobRank: 1 | 2 = (activeJobDef?.rank === 2 ? 2 : 1);
+  const awakened = isAwakened(character);
+  const jobRank: 1 | 2 = awakened || activeJobDef?.rank === 2 ? 2 : 1;
 
   const stats = createBaseStats(baseJobDef, input.overflowRules ? OVERFLOW_CRIT_BASE : BASE_CRIT_MULT);
+  if (awakened) stats.maxHp *= 2.5;
   const advanced = activeAdvancement(character);
   const baseHp = stats.maxHp;
   const secondary = secondarySpecialization(character);

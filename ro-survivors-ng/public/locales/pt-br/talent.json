@@ -6949,6 +6949,28 @@
       "5": "+5% de Esquiva."
     }
   },
+  "ninja2Mirror": {
+    "name": "Imagem espelhada",
+    "description": {
+      "1": "Um clone atrai monstros comuns e recebe golpes por 4 s com 100% do seu HP máximo. Cada nível soma 0,5 s e 20% de HP. Chefes o ignoram."
+    }
+  },
+  "ninja2MirrorTime": {
+    "name": "Clone persistente",
+    "description": {
+      "1": "Imagem espelhada Duração +15%",
+      "2": "Imagem espelhada Duração +30%",
+      "3": "Imagem espelhada Duração +45%"
+    }
+  },
+  "ninja2MirrorCd": {
+    "name": "Clone veloz",
+    "description": {
+      "1": "Imagem espelhada Recarga -8%",
+      "2": "Imagem espelhada Recarga -16%",
+      "3": "Imagem espelhada Recarga -24%"
+    }
+  },
   "ninja2Illusion": {
     "name": "Ilusão",
     "description": {

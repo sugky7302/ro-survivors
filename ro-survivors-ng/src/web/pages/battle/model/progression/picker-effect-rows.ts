@@ -159,7 +159,10 @@ export function pickerSkillEffects(
     : spec?.type === SkillType.Multi ? SkillCountUnit.Target : getSkillCountUnit(choice.targetId);
   const runStats = preview?.player?.runCardsBefore;
   for (const part of upgrades) {
-    if (part.aspect === 'effect' && part.text) lines.push(translate(part.text, part.textArgs));
+    if (part.aspect === 'effect' && part.text) {
+      lines.push(translate(part.text, part.textArgs));
+      if (choice.targetId === 'mirror_image') continue;
+    }
     if (part.aspect === 'effect' && !part.amount) {
       if (!part.text) lines.push(translate('skill.picker.strongerEffect', part.textArgs));
       continue;

@@ -82,7 +82,7 @@ export function pickerView(context: BattleViewContext, p: BattlePickerState | nu
   let skillSlots: PickerView['skillSlots'];
   let level = p.level;
   if (player) {
-    const jobRank = getJob(player.promotionId ?? player.jobId)?.rank ?? 1;
+    const jobRank = player.jobRank ?? getJob(player.promotionId ?? player.jobId)?.rank ?? 1;
     const sources = [
       ...player.skills.map((slot) => ({ id: slot.id, isBasic: slot.isBasic, level: slot.level })),
       ...Object.entries(player.passives).map(([id, passiveLevel]) => ({ id, isBasic: false, level: passiveLevel })),

@@ -17,6 +17,10 @@ export const CASTLE_SCENES = {
     ['battle.story.highOrc', 'battle.story.threeWhelpsAndNoGrownUpToProtectThemFinishThem'],
     ['battle.story.lain', 'battle.story.itSThePronteraEliteAndSeleneIsWithThem'],
   ],
+  awakening: [
+    ['battle.story.selene', 'battle.story.awakeningCall'],
+    ['battle.story.selene', 'battle.story.awakeningGift'],
+  ],
   castleEnd: [
     ['battle.story.selene', 'battle.story.theKingIsSafeWithTheChurchHealersButThePrincessIsStillI'],
     ['battle.story.selene', 'battle.story.theOrcsDidnTComeOutOfNowhereTheirTribesHideInTheFieldsO'],

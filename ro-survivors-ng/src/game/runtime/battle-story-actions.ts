@@ -1,3 +1,4 @@
+import { canAwaken, isAwakened } from '../characters/character-growth.rules';
 import { MonsterTier } from '../monsters/monster.constants';
 import { resolveStageStory, stageRegistry } from '../stages/gameplay-registry';
 import { BattlePickupKind } from '../events/loot';
@@ -11,6 +12,19 @@ type BattleStoryActions = Pick<BattleSimulationContext,
   | 'finishBattle' | 'getState' | 'nextEntityId' | 'pickups' | 'playerVx'
   | 'playerVy' | 'playerX' | 'playerY' | 'storyActor' | 'summary' | 'waveState'
 >;
+
+/** 在王城結尾用獨立的角色副本套用覺醒。玩家離開或中斷劇情時不改寫存檔。 */
+export function awakenStoryPlayer(this: BattleStoryActions & Pick<BattleSimulationContext, 'recomputeStats'>): BattleState {
+  const { character, isStory, stageId } = this.config;
+  if (isStory && stageId === 'prt_castle' && !this.summary && canAwaken(character) && !isAwakened(character)) {
+    this.config = { ...this.config, character: {
+      ...character, stagesCleared: [...(character.stagesCleared ?? []), stageId],
+    } };
+    this.recomputeStats(false);
+    this.events.push({ type: 'sfx', sound: 'levelup', volume: 0.7 });
+  }
+  return this.getState();
+}
 
 /** 更新劇情指定的玩家位置及朝向。 */
 export function moveStoryPlayer(this: BattleStoryActions, x: number, y: number): BattleState {

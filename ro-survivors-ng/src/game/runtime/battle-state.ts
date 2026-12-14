@@ -1,3 +1,4 @@
+import type { MirrorImage } from '../skills/mirror-image';
 import type { BattlePlayerState } from '../characters/player-state';
 import type { BattleProjectileState, BattleZoneState } from '../combat/area-state';
 import type { BattleComboState } from '../combat/combo-state';
@@ -82,6 +83,7 @@ export interface BattleState extends SceneFrame {
   readonly monsters: readonly BattleMonsterState[];
   /** 過場演員供場景渲染，與可受傷的戰鬥怪物分開。 */
   readonly storyActor?: BattleMonsterState;
+  readonly mirrorImage?: Readonly<MirrorImage>;
   readonly vendingMachines?: readonly BattleVendingState[];
   readonly projectiles: readonly BattleProjectileState[];
   readonly zones: readonly BattleZoneState[];

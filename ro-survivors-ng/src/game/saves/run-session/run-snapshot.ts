@@ -1,3 +1,4 @@
+import type { MirrorImage } from '../../skills/mirror-image';
 import type { HuntSnapshot } from '../../modes/expedition/hunt';
 import type { IncomingDamageSnapshot } from './incoming-damage';
 
@@ -170,6 +171,7 @@ export interface RunSnapshotV1 {
   readonly festivalRare?: JsonRecord;
   readonly disc?: readonly unknown[];
   readonly mobLoot?: unknown;
+  readonly mirrorImage?: MirrorImage;
   readonly player: Readonly<{ x: number; y: number }>;
   readonly charExp: Readonly<{ base?: number; job?: number; level?: number; exp?: number }>;
   readonly weapons: readonly RunWeaponSnapshot[];

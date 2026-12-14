@@ -5,7 +5,8 @@ import { LATEST_SKILL_ATOMS_RULES } from '../skills/skill-programs.catalog';
 import { isGearInstance } from '../inventory/account-stash';
 import { readForgeState } from '../equipment/forge.rules';
 import { isSecondJobSkill } from '../skills/second-job-skills.catalog';
-import { jobLevelLimit, jobRankOffset } from '../characters/character-growth.rules';
+import { JOB_CAP_DECAY_BASE } from '../combat/battle-constants';
+import { canAwaken, isAwakened, jobLevelLimit, jobRankOffset } from '../characters/character-growth.rules';
 import { normalizeDifficulty } from '../difficulty/difficulty.rules';
 import { getJob } from '../jobs/jobs.rules';
 import { PET_CATALOG } from '../pets/pet.rules';
@@ -36,9 +37,9 @@ type BattleInitialization = Pick<BattleSimulationContext,
   | 'autoSelectDeity' | 'autoSelectSkills' | 'banishedIds' | 'bankedChestCosts' | 'bankedLevels' | 'bastion' | 'battlePet'
   | 'bleedHealLeft' | 'bleedHealResetSec' | 'bossAttacks' | 'bossKills' | 'bossLootRules'
   | 'buffs' | 'castAnimMs' | 'castElement' | 'charBaseExpGained' | 'charJobExpGained' | 'charJobLimit'
-  | 'charJobProgress' | 'charJobStageCap' | 'charTrackBaseLevel' | 'cheat' | 'chestsOpened' | 'combo'
+  | 'charJobDecay' | 'charJobProgress' | 'charJobStageCap' | 'charTrackBaseLevel' | 'cheat' | 'chestsOpened' | 'combo'
   | 'config' | 'damageLogMap' | 'dead' | 'deadTargetMultiHitRules' | 'deathTimerMs' | 'deityCombatRules'
-  | 'deityDash' | 'derived' | 'difficulty' | 'elapsedMs' | 'emitPetSpeech' | 'endless' | 'events'
+  | 'deityDash' | 'derived' | 'difficulty' | 'mirrorImage' | 'elapsedMs' | 'emitPetSpeech' | 'endless' | 'events'
   | 'exp' | 'expNext' | 'expandedContent' | 'facingX' | 'facingY' | 'focusedIds' | 'forgeLoadout'
   | 'getState' | 'hitFlashMs' | 'hookState' | 'hp' | 'incomingDamage' | 'invulnMs' | 'isRunSkillAllowed'
   | 'kafra' | 'kills' | 'killsByMonster' | 'lastIceBurstShakeMs' | 'lastMeatAtSec' | 'level'
@@ -214,6 +215,7 @@ export function init(this: BattleInitialization, config: BattleInitConfig): Batt
   this.bastion = null;
   this.yggdrasil = null;
   this.deityDash = null;
+  this.mirrorImage = undefined;
   this.vending = null;
   this.vendingMachines = [];
   this.ruwachHealUntil = 0;
@@ -264,6 +266,9 @@ export function init(this: BattleInitialization, config: BattleInitConfig): Batt
   this.charJobLimit = jobLevelLimit(config.character, jobRank);
   // 上游 Iw 將關卡門檻換成角色所在的轉職階段，再與當局職業等級比較。
   this.charJobStageCap = (script.jobCap ?? Infinity) + jobRankOffset(stageJobRank(script.stageTier)) - jobRankOffset(jobRank);
+  // 覺醒不重置 Job，故只改變衰減倍率，門檻仍使用一轉的連續等級。
+  this.charJobDecay = canAwaken(config.character) &&
+    (!isAwakened(config.character) || stageJobRank(script.stageTier) === 2) ? 0.5 : JOB_CAP_DECAY_BASE;
   this.playerBaseSpeed = jobDef?.speed ?? 140;
 
   // 1. 計算開場屬性

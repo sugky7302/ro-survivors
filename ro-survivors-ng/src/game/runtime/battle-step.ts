@@ -1,3 +1,4 @@
+import { activeMirror, hitMirror } from '../skills/mirror-image';
 import { ActionEvent } from '@engine';
 import { spawnMoonBellGuardian } from '../bosses/payon_cave/moon-bell-guardian';
 import { stageRegistry } from '../stages/gameplay-registry';
@@ -28,7 +29,7 @@ type BattleStep = Pick<BattleSimulationContext,
   | 'buffs' | 'buildSkillHost' | 'buildTalentHookHost' | 'canCollectMeat' | 'castAnimMs' | 'castElement'
   | 'castPetSignature' | 'checkVictoryCondition' | 'coldBoltIceHitEmitted' | 'collectPickup'
   | 'combo' | 'config' | 'countBossMinions' | 'dead' | 'deathTimerMs' | 'derived' | 'difficulty'
-  | 'dueActions' | 'elapsedMs' | 'emitShake' | 'endless' | 'events' | 'expandedContent' | 'facingX'
+  | 'dueActions' | 'mirrorImage' | 'elapsedMs' | 'emitShake' | 'endless' | 'events' | 'expandedContent' | 'facingX'
   | 'facingY' | 'findBossMinion' | 'finishBattle' | 'flushScheduledActions' | 'getBuffSnapshot'
   | 'getChestCost' | 'getPlayerStatusModifiers' | 'getState' | 'hitFlashMs' | 'hurtPlayer' | 'invulnMs'
   | 'killMonster' | 'mapBounds' | 'monsterNavigation' | 'monsters' | 'nextEntityId' | 'openBankedPicker'
@@ -69,6 +70,7 @@ export function step(this: BattleStep, dtMs: number, input: BattleInput): Battle
   this.coldBoltIceHitEmitted = false;
   this.training?.tick(this);
   this.elapsedMs += clampedDtMs;
+  if (this.mirrorImage && (this.dead || this.elapsedMs >= this.mirrorImage.expiresMs + 250)) this.mirrorImage = undefined;
   const rescue = this.config.storyController?.rescueRoute;
   if (rescue && 'deadlineMs' in rescue && this.elapsedMs >= rescue.deadlineMs) {
     this.events.push({ type: 'announce', key: 'stage.glastRescue.timeout' });
@@ -243,6 +245,9 @@ export function step(this: BattleStep, dtMs: number, input: BattleInput): Battle
     if (flee.shouldFlee) this.killMonster(monster);
   }
 
+  // 同步驟共用落點，但每隻怪仍須確認前一擊是否已擊破分身。
+  const image = this.mirrorImage;
+  const mirrorTarget = image && { x: image.x, y: image.y, speed: 1, mirror: image };
   if (!this.training || this.training.activeCombat) updateMonstersMovementAndAttacks(this.monsters, {
     dtSec: clampedDtSec,
     dtMs: clampedDtMs,
@@ -311,10 +316,14 @@ export function step(this: BattleStep, dtMs: number, input: BattleInput): Battle
       monster.defId === 'kobold_runner' || monster.defId === 'kobold_banner' || monster.defId === 'argiope_egg'
       || isTidePillar(monster),
     getDecoy: (monster) => {
+      if (monster.tier === MonsterTier.Normal && activeMirror(image, this.elapsedMs)) return mirrorTarget;
       const vending = this.vending;
       return vending?.targets.has(monster.id) ? { x: vending.skill.x, y: vending.skill.y, speed: vending.skill.deity ? 1.4 : 1 } : undefined;
     },
-    onDecoyHit: () => this.vendingMeleeHit(),
+    onDecoyHit: (monster, mirror) => {
+      if (!mirror) this.vendingMeleeHit();
+      else if (this.mirrorImage === mirror) hitMirror(mirror, monster.damage, this.elapsedMs);
+    },
     onMonsterMeleeHit: (monster) => {
       if (monster.def.attackSound) {
         this.events.push({ type: 'sfx', sound: monster.def.attackSound, ...MONSTER_ATTACK_SFX_OPTIONS });

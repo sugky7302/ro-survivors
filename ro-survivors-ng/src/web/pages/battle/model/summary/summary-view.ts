@@ -59,7 +59,7 @@ export function toSummaryView(context: SummaryContext, s: BattleSummary | null, 
   } else if (isJobMax && before) {
     // 職業滿級後，結算只顯示實際用於升級的經驗。
     jobExpGained = -before.jobExp;
-    for (let level = oldJobLevel; level < jobCap; level++) jobExpGained += jobExperienceToNext(level);
+    for (let level = oldJobLevel; level < jobCap; level++) jobExpGained += jobExperienceToNext(level, current);
     jobExpGained = Math.round(jobExpGained);
   } else if (s.zeroJobExpStageCap) {
     const { level, rank } = s.zeroJobExpStageCap;
@@ -94,7 +94,7 @@ export function toSummaryView(context: SummaryContext, s: BattleSummary | null, 
     jobLevelsGained: newJobLevel - oldJobLevel,
     newJobLevel,
     talentPointsGained: newJobLevel - oldJobLevel,
-    jobExpRatio: locksJobExperience ? 0 : (isJobMax ? 1 : ((after?.jobExp ?? 0) / jobExperienceToNext(newJobLevel))),
+    jobExpRatio: locksJobExperience ? 0 : (isJobMax ? 1 : ((after?.jobExp ?? 0) / jobExperienceToNext(newJobLevel, current))),
     isJobMaxLevel: isJobMax,
     lootItems,
     lootCards,

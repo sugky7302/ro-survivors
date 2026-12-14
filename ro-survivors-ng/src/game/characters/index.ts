@@ -9,7 +9,7 @@ export {
 export type { CharacterCreation, CharacterRunResult } from './character.rules';
 export type { CharacterJobReference } from './character-jobs.schema';
 export {
-  BASE_LEVEL_CAP, CURRENT_LEVEL_RULES, JOB_LEVEL_CAP, jobLevelLimit, PRIMARY_STATS, STAT_MAXIMUM, STAT_MINIMUM,
+  BASE_LEVEL_CAP, CURRENT_LEVEL_RULES, JOB_LEVEL_CAP, canAwaken, isAwakened, jobLevelLimit, PRIMARY_STATS, STAT_MAXIMUM, STAT_MINIMUM,
   baseExperienceToNext, canRaiseStat, grantExperience, initialStats, jobExperienceToNext, jobRankOffset,
   remainingStatPoints, rollStartingStats, statBudget, statUpgradeCost,
 } from './character-growth.rules';

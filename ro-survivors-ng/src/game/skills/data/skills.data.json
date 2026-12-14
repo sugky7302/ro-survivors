@@ -2200,6 +2200,28 @@
       "originalNameKey": "skill.sprint.originalName"
     },
     {
+      "id": "mirror_image",
+      "icon": "nj_bunsinjyutsu",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "name": "skill.mirrorImage.name",
+      "kind": "basic",
+      "maxRank": 6,
+      "cd": 14,
+      "originalNameKey": "skill.mirrorImage.originalName",
+      "effects": [
+        {
+          "key": "hp",
+          "base": 1,
+          "step": 0.1,
+          "label": "skill.effectLabel.cloneHp",
+          "fmt": "pct"
+        }
+      ]
+    },
+    {
       "id": "shuriken",
       "icon": "nj_syuriken",
       "kind": "basic",

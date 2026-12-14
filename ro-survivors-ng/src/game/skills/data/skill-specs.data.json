@@ -1948,6 +1948,37 @@
       ],
       "name": "skill.sprint.name"
     },
+    "mirror_image": {
+      "id": "mirror_image",
+      "icon": "nj_bunsinjyutsu",
+      "type": "buff",
+      "tags": [
+        "buff"
+      ],
+      "cdBase": 14,
+      "dmgBase": 0,
+      "dmgScale": 1,
+      "castTime": 0,
+      "castKind": "single",
+      "element": "neutral",
+      "isBolt": false,
+      "countStep": 1,
+      "basicExp": 0.5,
+      "noRepeat": false,
+      "aspects": [
+        "cd",
+        "duration",
+        "effect"
+      ],
+      "effects": [
+        {
+          "key": "hp",
+          "base": 1,
+          "step": 0.1
+        }
+      ],
+      "name": "skill.mirrorImage.name"
+    },
     "shuriken": {
       "id": "shuriken",
       "icon": "nj_syuriken",

@@ -263,7 +263,7 @@ export class BattleArenaSession {
     // 可行走格直接取 terrain 已載入的 collision（含 origin 偏移），不重複下載。
     this.walkGrid = scene.walkGrid();
     if (size) this.clickBounds = { x0: 0, y0: 0, x1: size.width, y1: size.height };
-    if (map) this.story = stageStory?.create(map, (x, y) => scene.isWalkable(x, y), this.walkGrid);
+    if (map) this.story = stageStory?.create(map, (x, y) => scene.isWalkable(x, y), this.walkGrid, config.character);
     const story = this.story;
     const walkCells = this.walkGrid ? {
       cellSize: this.walkGrid.cellSize, originX: this.walkGrid.originX, originY: this.walkGrid.originY,
@@ -529,6 +529,7 @@ export class BattleArenaSession {
       if (target) this.moveTo(target.x, target.y);
       else if (this.story?.navigationWarps.length) this.clickPath = null;
     }
+    if (command.type === 'awaken') this.state = simulator.awakenStoryPlayer();
     if (command.type === 'boss') this.state = simulator.spawnStoryBoss(command.id, command.point.x, command.point.y);
     if (command.type === 'high-orc-cue') {
       this.state = simulator.playStoryHighOrcCue(command.phase, command.point.x, command.point.y);

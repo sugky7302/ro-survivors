@@ -1,3 +1,4 @@
+import { canAwaken, isAwakened } from '../../characters/character-growth.rules';
 import type { StoryStage } from '../rules';
 import { castleEncounter } from './encounter';
 import { CastleStoryController } from './story-controller';
@@ -9,7 +10,7 @@ export const prtCastleStage: StoryStage = {
   story: {
     mapId: CASTLE_MAP_ID,
     completionBossId: 'high_orc',
-    create: (map, walkable) => new CastleStoryController(map, walkable),
+    create: (map, walkable, _grid, hero) => new CastleStoryController(map, walkable, canAwaken(hero) && !isAwakened(hero)),
   },
   encounter: castleEncounter,
   snapshot: {

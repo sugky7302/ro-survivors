@@ -243,6 +243,8 @@ export interface SkillExecutionHost {
   plantYggdrasil?(durationMs: number): void;
   applyArcanePull?(point: { readonly x: number; readonly y: number }, radius: number, mark: number, power: number): void;
   startVending?(vending: Vending): void;
+  /** 已有存活分身時拒絕施放，避免消耗冷卻。 */
+  summonMirror?(hp: number, durationMs: number): boolean;
   extraSkillCooldownMs?(skillId: string): number;
 }
 

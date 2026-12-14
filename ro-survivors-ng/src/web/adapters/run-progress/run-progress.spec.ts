@@ -8,7 +8,7 @@ import {
 } from '@game/characters';
 import { CharacterRepository } from '@web/adapters/character';
 import { GearSlotKind, RarityIndex } from '@game/items';
-import { getEquipmentById } from '@game/equipment';
+import { canJobEquipItem, getEquipmentById } from '@game/equipment';
 import { getFirstJobs, getSecondJobs } from '@game/jobs';
 import { type RunSnapshotV1 } from '@game';
 import { readProgressEntries, readProgressValue } from '@web/adapters/save-game';
@@ -26,7 +26,7 @@ const expectedTrialWeapon: Readonly<Record<string, number>> = {
   knight: 1104, crusader: 1104, wizard: 1602, sage: 1602,
   hunter: 1702, bard: 1901, priest: 1502, monk: 1803,
   assassin: 1258, rogue: 1202, blacksmith: 1302, alchemist: 1302,
-  star_gladiator: 1806, soul_linker: 1806,
+  star_gladiator: 1806, soul_linker: 1602,
 };
 const trialJobs = getFirstJobs().flatMap(({ id: base }) =>
   getSecondJobs(base).map(({ id }) => ({ base, id })));
@@ -219,13 +219,34 @@ describe('RunProgress', () => {
     expect(readAccountStash(storage, chars.read())).toEqual(awarded);
   });
 
+  it.each(['soul_linker', 'star_gladiator'] as const)('跆拳轉為 %s 後原拳套的精煉與卡片保留', promotion => {
+    const hero = { ...character, job: 'taekwon' as const, equipped: { weapon: 'kick' } };
+    const { storage, run, chars } = setup([hero]);
+    const fist = { uid: 'kick', itemId: 1806, refine: 2, cards: [4003, null, null] };
+    storage.write(ACCOUNT_STASH_STORAGE_KEY, JSON.stringify({ inventory: [fist] }));
+    const reward = {
+      gear: [], cards: [], eggs: [], win: true, level: 12, time: 95, kills: 1, baseExp: 0, jobExp: 0,
+      stage: 'prt_castle', completedStory: 'prt_castle', mvps: ['high_orc'], storyChoice: { promotion },
+    };
+    run.settle(character.id, reward, false);
+    const inventory = readAccountStash(storage, chars.read()).inventory;
+    expect(inventory.find(item => item.uid === 'kick')).toMatchObject(fist);
+    const rod = inventory.find(item => item.itemId === 1601 && item.owner === character.id);
+    if (promotion === 'soul_linker') expect(rod).toBeDefined();
+    else expect(rod).toBeUndefined();
+    expect(chars.read()[0].equipped?.['weapon']).toBe(rod?.uid ?? 'kick');
+    run.settle(character.id, reward, false);
+    expect(readAccountStash(storage, chars.read()).inventory.filter(item => item.itemId === 1601))
+      .toHaveLength(promotion === 'soul_linker' ? 1 : 0);
+  });
+
   it.each(trialJobs)('二轉為 $id 時，預覽與結算使用同一件相容的普通武器底材', ({ base, id }) => {
     const veteran: CharacterV1 = { ...character, id: 'wave281-veteran', slot: 1, promotion: 'knight' };
     const { storage, run, chars } = setup([{ ...character, job: base }, veteran]);
     const itemId = expectedTrialWeapon[id];
     const weapon = getEquipmentById(itemId);
     expect(weapon).toMatchObject({ slot: GearSlotKind.Weapon });
-    expect(weapon?.jobs?.some((job) => job === base || job === id)).toBe(true);
+    expect(canJobEquipItem(id, itemId)).toBe(true);
     expect(promotionTrialGear(id)).toMatchObject({
       nameKey: `equipment.${itemId}.name`, slotKey: 'equipment.slot.weapon',
       item: { id: itemId, tier: 2, quality: RarityIndex.Common },
@@ -237,6 +258,7 @@ describe('RunProgress', () => {
     const awarded = readAccountStash(storage, chars.read());
     expect(awarded.materials).toEqual({});
     expect(awarded.inventory).toMatchObject([
+      ...(id === 'soul_linker' ? [{ itemId: 1601, owner: character.id }] : []),
       { itemId: 22847 }, { itemId, tier: 2, quality: RarityIndex.Common },
     ]);
   });

@@ -11,7 +11,7 @@ import {
   type CharacterV1,
 } from '@game/characters';
 import {
-  calculateItemGearScore, getCardSlotCount, getEquipmentById, isTwoHandedWeapon, type GearAffix,
+  calculateItemGearScore, reconcileSoulLinkerWeapon, getCardSlotCount, getEquipmentById, isTwoHandedWeapon, type GearAffix,
 } from '@game/equipment';
 import { scoreCard, JEWEL_TWO_HANDED_MULTIPLIER, scoreJewelSlots } from '@game/items';
 import { runSnapshotKey, isProgressKey, type ProgressKey } from '@game';
@@ -47,17 +47,23 @@ export function profileProgress(storage: StoragePort, characters: readonly Chara
   return { count, dyes: progress.dyes };
 }
 
+/** 首次進城發放綁定裝備，已領取的舊悟靈士只處理換杖。 */
 export function assignStarterGear(
   character: Character,
   stash: AccountStash,
   nextId: () => string,
 ): { character: Character; stash: AccountStash } {
-  if (character.starterGiven) return { character, stash };
+  if (character.starterGiven) return reconcileSoulLinkerWeapon(character, stash, nextId);
   const equipped = { ...character.equipped };
   const gear = (characterJob(character.job)?.starterItemIds ?? []).flatMap<GearInstance>(
     (itemId) => {
       const definition = getEquipmentById(itemId);
       if (!definition) return [];
+      const owned = stash.inventory.find(item => item.owner === character.id && item.itemId === itemId);
+      if (owned) {
+        equipped[definition.slot] ??= owned.uid;
+        return [];
+      }
       const uid = nextId();
       equipped[definition.slot] ??= uid;
       return [
@@ -71,10 +77,11 @@ export function assignStarterGear(
       ];
     },
   );
-  return {
-    character: { ...character, equipped, starterGiven: true },
-    stash: { ...stash, inventory: [...stash.inventory, ...gear] },
-  };
+  return reconcileSoulLinkerWeapon(
+    { ...character, equipped, starterGiven: true },
+    { ...stash, inventory: [...stash.inventory, ...gear] },
+    nextId,
+  );
 }
 
 export function saveRosterWithStash(

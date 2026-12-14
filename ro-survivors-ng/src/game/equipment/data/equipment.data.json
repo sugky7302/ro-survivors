@@ -2575,30 +2575,14 @@
         "englishName": "equipment.1801.name",
         "icon": "items/1801.png",
         "slot": "weapon",
-        "cardSlots": 2,
-        "bonuses": [
-          {
-            "effects": [
-              {
-                "stat": "damageMult",
-                "value": 0.07
-              }
-            ],
-            "text": "equipment.1250.effect.1"
-          },
-          {
-            "effects": [
-              {
-                "stat": "critChance",
-                "value": 0.03
-              }
-            ],
-            "text": "equipment.1801.effect.2"
-          }
-        ],
+        "cardSlots": 0,
+        "bonuses": [],
         "jobs": [
-          "taekwon"
-        ]
+          "taekwon",
+          "star_gladiator"
+        ],
+        "wtype": "knuckle",
+        "starter": true
       },
       "1803": {
         "id": 1803,
@@ -2628,7 +2612,9 @@
           }
         ],
         "jobs": [
-          "monk"
+          "monk",
+          "taekwon",
+          "star_gladiator"
         ],
         "wtype": "knuckle"
       },
@@ -2660,7 +2646,9 @@
           }
         ],
         "jobs": [
-          "monk"
+          "monk",
+          "taekwon",
+          "star_gladiator"
         ],
         "wtype": "knuckle"
       },
@@ -2680,8 +2668,10 @@
           "elv": 12
         },
         "jobs": [
-          "taekwon"
-        ]
+          "taekwon",
+          "star_gladiator"
+        ],
+        "wtype": "knuckle"
       },
       "1809": {
         "id": 1809,
@@ -2711,7 +2701,9 @@
           }
         ],
         "jobs": [
-          "monk"
+          "monk",
+          "taekwon",
+          "star_gladiator"
         ],
         "wtype": "knuckle"
       },
@@ -2744,7 +2736,9 @@
         ],
         "rare": true,
         "jobs": [
-          "monk"
+          "monk",
+          "taekwon",
+          "star_gladiator"
         ],
         "wtype": "knuckle"
       },
@@ -2777,7 +2771,9 @@
         ],
         "rare": true,
         "jobs": [
-          "monk"
+          "monk",
+          "taekwon",
+          "star_gladiator"
         ],
         "wtype": "knuckle"
       },

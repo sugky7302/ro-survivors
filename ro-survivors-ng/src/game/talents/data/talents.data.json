@@ -8070,12 +8070,70 @@
         "talent.ninja2Lethal.description.2"
       ]
     },
+    "ninja.2.mirror": {
+      "id": "ninja.2.mirror",
+      "job": "ninja",
+      "branch": 2,
+      "row": 2,
+      "col": 3,
+      "icon": "nj_bunsinjyutsu",
+      "maxRank": 1,
+      "learn": "mirror_image",
+      "nameKey": "talent.ninja2Mirror.name",
+      "descriptionKeys": [
+        "talent.ninja2Mirror.description.1"
+      ]
+    },
+    "ninja.2.mirror_time": {
+      "id": "ninja.2.mirror_time",
+      "job": "ninja",
+      "branch": 2,
+      "row": 3,
+      "col": 3,
+      "icon": "nj_bunsinjyutsu",
+      "maxRank": 3,
+      "req": "ninja.2.mirror",
+      "mod": {
+        "skill": "mirror_image",
+        "per": {
+          "duration": 0.15
+        }
+      },
+      "nameKey": "talent.ninja2MirrorTime.name",
+      "descriptionKeys": [
+        "talent.ninja2MirrorTime.description.1",
+        "talent.ninja2MirrorTime.description.2",
+        "talent.ninja2MirrorTime.description.3"
+      ]
+    },
+    "ninja.2.mirror_cd": {
+      "id": "ninja.2.mirror_cd",
+      "job": "ninja",
+      "branch": 2,
+      "row": 4,
+      "col": 3,
+      "icon": "ko_meikyousisui",
+      "maxRank": 3,
+      "req": "ninja.2.mirror_time",
+      "mod": {
+        "skill": "mirror_image",
+        "per": {
+          "cd": 0.08
+        }
+      },
+      "nameKey": "talent.ninja2MirrorCd.name",
+      "descriptionKeys": [
+        "talent.ninja2MirrorCd.description.1",
+        "talent.ninja2MirrorCd.description.2",
+        "talent.ninja2MirrorCd.description.3"
+      ]
+    },
     "ninja.2.illusion": {
       "id": "ninja.2.illusion",
       "job": "ninja",
       "branch": 2,
       "row": 2,
-      "col": 3,
+      "col": 0,
       "icon": "nj_bunsinjyutsu",
       "maxRank": 3,
       "statPerRank": {
@@ -8152,7 +8210,7 @@
       "job": "ninja",
       "branch": 2,
       "row": 4,
-      "col": 3,
+      "col": 2,
       "icon": "nj_tatamigaeshi",
       "maxRank": 3,
       "statPerRank": {

@@ -26,7 +26,7 @@ type BattleSnapshotWrite = Pick<BattleSimulationContext,
   | 'bossLootRules' | 'buffs' | 'capturePyramidCombat'
   | 'capturePyramidModifiers' | 'captureSkillAtoms' | 'charBaseExpGained' | 'charJobExpGained'
   | 'charTrackBaseLevel' | 'cheat' | 'chestsOpened' | 'combo' | 'config' | 'damageLogMap' | 'deadTargetMultiHitRules'
-  | 'deityCombatRules' | 'difficulty' | 'elapsedMs' | 'endless' | 'exp' | 'expNext' | 'expandedContent'
+  | 'deityCombatRules' | 'difficulty' | 'mirrorImage' | 'elapsedMs' | 'endless' | 'exp' | 'expNext' | 'expandedContent'
   | 'facingX' | 'facingY' | 'focusedIds' | 'forgeLoadout' | 'hp' | 'incomingDamage' | 'invulnMs'
   | 'kills' | 'killsByMonster' | 'level' | 'lootBalls' | 'lootCards' | 'lootEggs' | 'lootGear'
   | 'lootJewels' | 'lootUntilMs' | 'monsterScalingRules' | 'monsters' | 'multiTargetRules' | 'mvpsDefeated'
@@ -220,6 +220,7 @@ export function toSnapshot(this: BattleSnapshotWrite, savedAt = Date.now()): Run
         banished: [...this.banishedIds],
         focused: [...this.focusedIds],
       },
+      ...(this.mirrorImage && this.mirrorImage.expiresMs > this.elapsedMs && { mirrorImage: { ...this.mirrorImage } }),
       player: { x: this.playerX, y: this.playerY },
       charExp: {
         base: Math.round(this.charBaseExpGained),

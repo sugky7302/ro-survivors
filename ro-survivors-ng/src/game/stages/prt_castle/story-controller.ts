@@ -37,7 +37,7 @@ export class CastleStoryController extends StoryController {
   private remainingMs = CASTLE_DEFEND_MS;
 
   /** 以城門外的可走點作為婚禮演出前的起點。 */
-  constructor(map: StoryMap, walkable: (x: number, y: number) => boolean) {
+  constructor(map: StoryMap, walkable: (x: number, y: number) => boolean, private readonly awaken = false) {
     super(map, walkable, CASTLE_OUTSIDE);
   }
 
@@ -96,6 +96,7 @@ export class CastleStoryController extends StoryController {
     }
     if (!this.scene || this.playingCutscene) return;
     if (++this.line < CASTLE_SCENES[this.scene].length) {
+      if (this.scene === 'awakening') return { type: 'awaken' };
       if (this.scene === 'castleBoss' && this.line === 1) {
         this.highOrcCueMs = 0;
         return {
@@ -114,6 +115,10 @@ export class CastleStoryController extends StoryController {
       this.eliteFight = new CastleEliteFight(
         this.safePoint(ELITE_ARENA), (point) => this.safePoint(point), (event) => this.cinematicEvents.push(event),
       );
+      return;
+    }
+    if (scene === 'castleEnd' && this.awaken) {
+      this.open('awakening', Phase.Finished);
       return;
     }
     if (this.finished) return { type: 'complete' };

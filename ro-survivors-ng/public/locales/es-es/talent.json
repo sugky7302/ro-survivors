@@ -6949,6 +6949,28 @@
       "5": "+5% de Flee."
     }
   },
+  "ninja2Mirror": {
+    "name": "Imagen especular",
+    "description": {
+      "1": "Un clon atrae a monstruos normales y recibe sus golpes durante 4 s con el 100% de tu vida máxima. Cada nivel suma 0,5 s y un 20% de vida. Los jefes lo ignoran."
+    }
+  },
+  "ninja2MirrorTime": {
+    "name": "Clon persistente",
+    "description": {
+      "1": "Imagen especular Duración +15%",
+      "2": "Imagen especular Duración +30%",
+      "3": "Imagen especular Duración +45%"
+    }
+  },
+  "ninja2MirrorCd": {
+    "name": "Clon veloz",
+    "description": {
+      "1": "Imagen especular Recarga -8%",
+      "2": "Imagen especular Recarga -16%",
+      "3": "Imagen especular Recarga -24%"
+    }
+  },
   "ninja2Illusion": {
     "name": "Ilusión",
     "description": {

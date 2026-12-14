@@ -69,6 +69,7 @@
       "rank": 1,
       "scaling": "melee",
       "starterItemIds": [
+        1801,
         2301
       ]
     },
@@ -233,6 +234,7 @@
       "rank": 2,
       "scaling": "melee",
       "starterItemIds": [
+        1801,
         2301
       ]
     },
@@ -243,6 +245,7 @@
       "rank": 2,
       "scaling": "magic",
       "starterItemIds": [
+        1601,
         2301
       ]
     }

@@ -1054,6 +1054,12 @@
     "tooltipDescription": "Você investe com o escudo contra o inimigo mais próximo: o Peco avança e atinge, afasta e pode atordoar todos na linha. Requer escudo.",
     "originalName": "Shield Charge"
   },
+  "mirrorImage": {
+    "hpGain": "HP do clone +{n}%",
+    "name": "Imagem espelhada",
+    "originalName": "Mirror Image",
+    "tooltipDescription": "Um clone atrai monstros comuns e recebe golpes por 4 s com 100% do seu HP máximo. Cada nível soma 0,5 s e 20% de HP. Chefes o ignoram."
+  },
   "shuriken": {
     "name": "Arremessar Shuriken",
     "tooltipDescription": "Shurikens perfurantes.",
@@ -1294,6 +1300,7 @@
     "stationaryRegen": "Recuperação de HP sem se mover"
   },
   "effectLabel": {
+    "cloneHp": "HP do clone",
     "stun": "Atordoamento",
     "haste": "Aceleração",
     "stunChance": "Chance de atordoar",

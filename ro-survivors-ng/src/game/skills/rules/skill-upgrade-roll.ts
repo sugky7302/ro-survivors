@@ -16,6 +16,7 @@ import {
 /** 升級規則只讀技能識別碼及已累積的升級數值。 */
 interface SkillUpgradeInput {
   readonly id: string;
+  readonly level?: number;
   readonly mods: Readonly<Record<SkillUpgradeAspect, number>>;
 }
 
@@ -114,7 +115,7 @@ export function rollSkillUpgrade(
   rng: () => number,
 ): SkillUpgradeEntry | null {
   const spec = ACTIVE_SKILL_SPECS[slot.id];
-  if (!spec) return null;
+  if (!spec || (slot.id === 'mirror_image' && (slot.level ?? 1) >= 6)) return null;
 
   const candidateAspects: Array<SkillUpgradeAspect> = (
     spec.aspects.length > 0 ? spec.aspects : ['dmg', 'cd']
@@ -152,5 +153,8 @@ export function rollSkillUpgrade(
     aspect: chosen,
     rarity: clampedRarity,
     amount,
+    ...(chosen === 'effect' && slot.id === 'mirror_image' && {
+      effect: 'skill.mirrorImage.hpGain', effectArgs: { n: amount * 10 },
+    }),
   };
 }

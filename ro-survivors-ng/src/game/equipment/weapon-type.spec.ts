@@ -35,7 +35,7 @@ const cases = [
 ] as const;
 
 describe('裝備與戰鬥共用的武器類型', () => {
-  it('正式裝備與精煉權重涵蓋相同的 19 種武器，另保留雙手杖與空手回退', () => {
+  it('正式裝備與精煉權重涵蓋相同的 19 種武器，另保留雙手杖回退', () => {
     const types = cases.map(([, type]) => type);
     expect(new Set(types).size).toBe(19);
     expect(Object.values(WeaponType).sort()).toEqual([...types, WeaponType.TwoHandStaff].sort());
@@ -45,10 +45,10 @@ describe('裝備與戰鬥共用的武器類型', () => {
     expect(resolveBasicSkillId(WeaponType.TwoHandStaff)).toBe('atk_fist');
     for (const itemId of [1801, 1806]) {
       const item = getEquipmentById(itemId)!;
-      expect(item.wtype).toBeUndefined();
+      expect(item.wtype).toBe(WeaponType.Knuckle);
       expect(isTwoHandedWeapon(item)).toBe(false);
       expect(isPierceEligibleWeapon(item)).toBe(false);
-      expect(resolveBasicSkillId(item.wtype)).toBe('atk_fist');
+      expect(resolveBasicSkillId(item.wtype)).toBe('atk_knuckle');
     }
   });
 

@@ -1,3 +1,4 @@
+import { restoreMirror } from '../skills/mirror-image';
 import { restoreBossPhase } from '../bosses/boss-phases';
 import { restoreHunt } from '../modes/expedition/hunt';
 import { createGearEffectState, restoreGearEffectState } from '../equipment/gear-effects/gear-effect-state';
@@ -43,7 +44,7 @@ type BattleSnapshotRestore = Pick<BattleSimulationContext,
   | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState'
   | 'bossAttacks' | 'bossKills' | 'buffs' | 'charBaseExpGained' | 'charJobExpGained'
   | 'charTrackBaseLevel' | 'cheat' | 'chestsOpened' | 'combo' | 'config' | 'damageLogMap' | 'deityCombatRules'
-  | 'difficulty' | 'elapsedMs' | 'endless' | 'exp' | 'expNext' | 'expandedContent' | 'findBossMinion'
+  | 'difficulty' | 'mirrorImage' | 'elapsedMs' | 'endless' | 'exp' | 'expNext' | 'expandedContent' | 'findBossMinion'
   | 'focusedIds' | 'getState' | 'hp' | 'incomingDamage' | 'init' | 'invulnMs' | 'isBankMode'
   | 'isRunSkillAllowed' | 'kills' | 'killsByMonster' | 'level' | 'loadout' | 'lootBalls' | 'lootCards'
   | 'lootEggs' | 'lootGear' | 'lootJewels' | 'lootUntilMs' | 'mapBounds' | 'mvpsDefeated' | 'nextEntityId'
@@ -198,6 +199,7 @@ export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV
   const { isWalkable, width, height } = this.mapBounds;
   const point = pyramid && isWalkable
     ? nearestWalkablePoint(isWalkable, width, height, snap.player.x, snap.player.y) : snap.player;
+  this.mirrorImage = restoreMirror(snap.mirrorImage, this.elapsedMs);
   this.playerX = point.x;
   this.playerY = point.y;
   this.battlePet = createBattlePet(config.character.pet, config.pets, this.playerX, this.playerY, this.mapBounds, this.elapsedMs);

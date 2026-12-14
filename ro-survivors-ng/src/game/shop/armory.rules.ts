@@ -13,10 +13,10 @@ import { computeItemSellPrice } from '../equipment/sell-price';
 import type { AccountStash, GearInstance } from '../inventory/account-stash';
 import { GearSlotKind } from '../items/item-identifiers';
 import { shopCardPrice } from './shop';
-import { getJobLineage } from '../talents/talent.rules';
+import { canJobEquipItem } from '../equipment/loadouts/job-equipment';
 
-/** 原作 `k_`（@56559）：武器商販售的 7 把新手武器 ID 清單。 */
-export const ARMORY_STARTER_WEAPON_IDS = [1101, 1601, 1701, 1501, 1201, 1301, 13101] as const;
+/** 原作 `k_`（@56559）：武器商販售的 8 把新手武器 ID 清單。 */
+export const ARMORY_STARTER_WEAPON_IDS = [1101, 1601, 1701, 1501, 1201, 1301, 13101, 1801] as const;
 
 /** 原作 `Ml = 60`（@56559）：每把新手武器的補購價格（卡普拉點數）。 */
 export const ARMORY_WEAPON_PRICE = 60;
@@ -63,12 +63,7 @@ export function canCharacterEquipStarterWeapon(
 function canCharacterUseArmoryGear(character: Pick<Character, 'job' | 'promotion' | 'look'>, def: EquipmentDefinition): boolean {
   const requiredGender = (def as { readonly gender?: 'm' | 'f' }).gender;
   if (requiredGender && requiredGender !== character.look.gender) return false;
-  if (!def.jobs || def.jobs.length === 0) return true;
-  const lineage = new Set<string>(getJobLineage(character.job));
-  if (character.promotion) {
-    for (const jobId of getJobLineage(character.promotion)) lineage.add(jobId);
-  }
-  return def.jobs.some((jobId) => lineage.has(jobId));
+  return canJobEquipItem(character.promotion ?? character.job, def.id);
 }
 
 /** 建立普通品質的可交易收藏裝備，以現有插槽規則決定卡槽數。 */

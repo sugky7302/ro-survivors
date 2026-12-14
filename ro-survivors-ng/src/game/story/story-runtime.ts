@@ -12,6 +12,7 @@ export type StoryCommand =
   | { readonly type: 'warp'; readonly point: StoryPoint }
   | { readonly type: 'boss'; readonly id: string; readonly point: StoryPoint }
   | { readonly type: 'high-orc-cue'; readonly phase: 'windup' | 'impact'; readonly point: StoryPoint }
+  | { readonly type: 'awaken' }
   | { readonly type: 'complete' };
 
 /** 劇情從地圖素材取得尺寸、起點與傳送資料。 */

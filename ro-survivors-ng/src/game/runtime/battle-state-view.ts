@@ -24,7 +24,7 @@ type BattleStateView = Pick<BattleSimulationContext,
   | 'bankedChestCosts' | 'bankedLevels' | 'bastion' | 'battlePet' | 'bossAttacks' | 'bossKills'
   | 'bossLootRules' | 'buffs' | 'buildDamageLogSnapshot' | 'castAnimMs' | 'castElement' | 'cheat'
   | 'chestsOpened' | 'combo' | 'config' | 'damageLogMap' | 'dead' | 'deadTargetMultiHitRules'
-  | 'deityCombatRules' | 'derived' | 'difficulty' | 'elapsedMs' | 'endless' | 'events' | 'exp'
+  | 'deityCombatRules' | 'derived' | 'difficulty' | 'mirrorImage' | 'elapsedMs' | 'endless' | 'events' | 'exp'
   | 'expNext' | 'expandedContent' | 'facingX' | 'facingY' | 'getSkillDeityEntry' | 'getSkillDeityRank'
   | 'hitFlashMs' | 'hp' | 'invulnMs' | 'isBankMode' | 'kafra' | 'kills' | 'killsByMonster' | 'level'
   | 'loadout' | 'lootBalls' | 'lootCards' | 'lootEggs' | 'lootGear' | 'lootJewels' | 'lootUntilMs'
@@ -51,6 +51,7 @@ export function getState(this: BattleStateView): BattleState {
     characterId: this.config.character.id,
     name: this.config.character.name,
     jobId: this.config.character.job,
+    jobRank: this.derived.jobRank,
     promotionId: this.config.character.promotion,
     look: this.config.character.look,
     wornCosmetics: this.config.wornCosmetics ?? {},
@@ -185,6 +186,7 @@ export function getState(this: BattleStateView): BattleState {
     player,
     ...(this.battlePet && { pet: battlePetView(this.battlePet) }),
     ...(this.storyActor && { storyActor: this.storyActor }),
+    ...(this.mirrorImage && { mirrorImage: { ...this.mirrorImage } }),
     ...(this.vendingMachines.length > 0 && {
       vendingMachines: this.vendingMachines.map(({ id, startedMs, skill, expiresMs }) => ({
         id, x: skill.x, y: skill.y, radius: skill.lureRadius, deity: skill.deity,

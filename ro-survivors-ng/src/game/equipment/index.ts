@@ -83,7 +83,7 @@ export { repairZeroGearAffixes } from './gear-affix-repair.rules';
 export { equipmentNameKey } from './equipment-text-keys';
 export { gearSummary } from './stats/gear-summary';
 export { computeGearInstanceScore, computeCharacterGearScore } from './stats/gear-score';
-export { canJobEquipItem } from './loadouts/job-equipment';
+export { canJobEquipItem, reconcileSoulLinkerWeapon } from './loadouts/job-equipment';
 export {
   PRESET_SLOT_INDICES, isPresetSlotIndex, type PresetSlotIndex, MAX_PRESET_SLOTS, PRESET_MAX_BYTES, PRESETS_STORAGE_KEY, type LoadoutPresetData,
   type LoadoutPresetSlot, type PresetsByCharacter, type ApplyPresetContext, type PresetWarning,

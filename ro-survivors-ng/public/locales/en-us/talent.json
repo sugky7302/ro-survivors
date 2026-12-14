@@ -6949,6 +6949,28 @@
       "5": "+5% Flee."
     }
   },
+  "ninja2Mirror": {
+    "name": "Mirror Image",
+    "description": {
+      "1": "A clone draws normal monsters and takes their hits for 4 s with 100% of your max HP. Each level adds 0.5 s and 20% HP. Bosses ignore it."
+    }
+  },
+  "ninja2MirrorTime": {
+    "name": "Lasting Image",
+    "description": {
+      "1": "Mirror Image Duration +15%",
+      "2": "Mirror Image Duration +30%",
+      "3": "Mirror Image Duration +45%"
+    }
+  },
+  "ninja2MirrorCd": {
+    "name": "Swift Image",
+    "description": {
+      "1": "Mirror Image Cooldown -8%",
+      "2": "Mirror Image Cooldown -16%",
+      "3": "Mirror Image Cooldown -24%"
+    }
+  },
   "ninja2Illusion": {
     "name": "Illusion",
     "description": {

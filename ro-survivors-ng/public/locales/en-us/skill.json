@@ -1054,6 +1054,12 @@
     "tooltipDescription": "You charge with your shield at the nearest enemy: your Peco rushes forward and hits, pushes away and may stun everyone in the line. Requires a shield.",
     "originalName": "Shield Charge"
   },
+  "mirrorImage": {
+    "hpGain": "Clone HP +{n}%",
+    "name": "Mirror Image",
+    "originalName": "Mirror Image",
+    "tooltipDescription": "A clone draws normal monsters and takes their hits for 4 s with 100% of your max HP. Each level adds 0.5 s and 20% HP. Bosses ignore it."
+  },
   "shuriken": {
     "name": "Throw Shuriken",
     "tooltipDescription": "Piercing shurikens.",
@@ -1294,6 +1300,7 @@
     "stationaryRegen": "HP recovery while stationary"
   },
   "effectLabel": {
+    "cloneHp": "Clone HP",
     "stun": "Stun",
     "haste": "Haste",
     "stunChance": "Stun chance",

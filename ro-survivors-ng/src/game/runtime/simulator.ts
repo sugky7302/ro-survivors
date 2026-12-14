@@ -74,6 +74,8 @@ export interface BattleSimulator {
   setPaused(paused: boolean): BattleState;
   /** 主動放棄本場戰鬥並產出失敗結算摘要。 */
   abort(): BattleSummary;
+  /** 城堡授予覺醒時立即更新本局體質。永久紀錄由通關結算寫入。 */
+  awakenStoryPlayer(): BattleState;
   /** 劇情移動玩家後回傳更新的戰況。 */
   moveStoryPlayer(x: number, y: number): BattleState;
   /** 依劇情指定的位置生成首領，沿用本局的實體編號。 */

@@ -1054,6 +1054,12 @@
     "tooltipDescription": "Embistes con el escudo hacia el enemigo más cercano: el Peco avanza y golpea, aparta y puede aturdir a todos los de la línea. Requiere escudo.",
     "originalName": "Shield Charge"
   },
+  "mirrorImage": {
+    "hpGain": "Vida del clon +{n}%",
+    "name": "Imagen especular",
+    "originalName": "Mirror Image",
+    "tooltipDescription": "Un clon atrae a monstruos normales y recibe sus golpes durante 4 s con el 100% de tu vida máxima. Cada nivel suma 0,5 s y un 20% de vida. Los jefes lo ignoran."
+  },
   "shuriken": {
     "name": "Lanzar shuriken",
     "tooltipDescription": "Shurikens que perforan.",
@@ -1294,6 +1300,7 @@
     "stationaryRegen": "Recuperación de HP sin moverse"
   },
   "effectLabel": {
+    "cloneHp": "Vida del clon",
     "stun": "Aturdimiento",
     "haste": "Celeridad",
     "stunChance": "Probabilidad de aturdir",

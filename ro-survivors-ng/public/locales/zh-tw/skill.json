@@ -1054,6 +1054,12 @@
     "tooltipDescription": "持盾衝向最近的敵人：大嘴鳥向前猛衝，擊中、推開並可能暈眩直線上的所有敵人。需要盾牌。",
     "originalName": "Shield Charge"
   },
+  "mirrorImage": {
+    "hpGain": "分身生命 +{n}%",
+    "name": "分身術",
+    "originalName": "Mirror Image",
+    "tooltipDescription": "召出分身吸引一般魔物並代受攻擊，持續 4 秒，生命為自身生命上限的 100%。每級增加 0.5 秒與 20% 生命。首領不受影響。"
+  },
   "shuriken": {
     "name": "投擲飛鏢",
     "tooltipDescription": "貫穿的手裡劍。",
@@ -1294,6 +1300,7 @@
     "stationaryRegen": "站立時回復 HP"
   },
   "effectLabel": {
+    "cloneHp": "分身生命",
     "stun": "暈眩",
     "haste": "冷卻縮減",
     "stunChance": "暈眩機率",

@@ -101,6 +101,7 @@ export function bindBattlePlayerVisuals(services: BattleRenderServices,
     private previousAttackMs = 0;
     private previousCastMs = 0;
     // 遮擋順序會隨方向改變。以部位保存貼圖，避免轉向時兩個圖層互相重傳圖集。
+    private readonly mirrorLayers = new Map<string, SpriteBillboard>();
     private readonly playerLayers = new Map<string, SpriteBillboard>();
     private readonly petBillboard = new SpriteBillboard(document.createElement('canvas'));
     private appearance: BattlePlayerAppearance | null = null;
@@ -241,6 +242,7 @@ export function bindBattlePlayerVisuals(services: BattleRenderServices,
         material.opacity = opacity;
       }
 
+      this.renderMirror(state, now, cinematic);
       this.petBillboard.object3d.visible = false;
       const petPose = state.pet;
       if (pet && petPose && !player.dead) {
@@ -260,12 +262,49 @@ export function bindBattlePlayerVisuals(services: BattleRenderServices,
       }
     }
 
+    /** 分身沿用玩家外觀與貼圖，按施放朝向獨立播放待機影格。淡出依單局時鐘暫停。 */
+    private renderMirror(state: BattleState, now: number, cinematic: boolean): void {
+      for (const layer of this.mirrorLayers.values()) layer.object3d.visible = false;
+      const image = state.mirrorImage;
+      if (!image || !this.appearance || cinematic || state.player.dead) return;
+      const { body, head, equipment } = this.appearance;
+      const { x, y, facingX, facingY, expiresMs, flashUntilMs } = image;
+      const elapsed = state.wave.elapsedMs;
+      const opacity = 0.6 * Math.min(1, 1 + (expiresMs - elapsed) / 250);
+      if (opacity <= 0) return;
+      const direction = paperdollDirection(facingX, facingY, this.cameraYaw());
+      const tick = paperdollAnimationFrame(body.data, 'idle', direction, this.reducedMotion() ? 0 : now);
+      const ground = this.groundHeight(x, y) ?? 0;
+      const layers = composePaperdollLayers(body, head, equipment, 'idle', direction, tick);
+      for (const [i, { role, asset, entry, dx, dy }] of layers.entries()) {
+        const frame = asset.data.frames[entry[0]];
+        if (!frame) continue;
+        let layer = this.mirrorLayers.get(role);
+        if (!layer) {
+          layer = new SpriteBillboard(document.createElement('canvas'), 1);
+          this.scene.add(layer.object3d);
+          this.mirrorLayers.set(role, layer);
+        }
+        layer.setTexture(asset.image);
+        layer.setFrame(paperdollFrameRect(frame, dx, dy));
+        const mesh = layer.object3d;
+        placePaperdollBillboard(mesh, this.camera, x, ground, y, i);
+        mesh.visible = true;
+        mesh.renderOrder = 2 + i;
+        const material = mesh.material as THREE.MeshBasicMaterial;
+        material.color.setHex(elapsed < flashUntilMs ? 0xffffff : 0xa8c8ff);
+        material.opacity = opacity;
+      }
+    }
+
     /** 釋放角色圖層。離場後完成的外觀載入會略過更新。 */
     dispose(): void {
       if (this.disposed) return;
       this.disposed = true;
       for (const billboard of this.playerLayers.values()) billboard.dispose();
       this.playerLayers.clear();
+      for (const layer of this.mirrorLayers.values()) layer.dispose();
+      this.mirrorLayers.clear();
       this.petBillboard.dispose();
       this.falconFlights?.clear();
     }

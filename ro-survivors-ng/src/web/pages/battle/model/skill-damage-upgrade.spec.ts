@@ -53,7 +53,8 @@ it('每個可擲屬性都以整數固定值或百分點套用與顯示', () => {
         const upgrade = rollSkillUpgrade(slot, rarity, () => (index + 0.5) / rolls);
         if (!upgrade) continue;
         const { amount, aspect } = upgrade;
-        const scale = aspect === 'count' || aspect === 'targets' ? 1 : 100;
+        // 分身生命每一級效果代表角色生命上限的 10%。
+        const scale = aspect === 'effect' ? 10 : aspect === 'count' || aspect === 'targets' ? 1 : 100;
         const shownPoints = Number(formatUpgradeHistory(upgrade, 'projSpeed', 'proyectil', es).match(/\d+/)?.[0]);
         covered.add(aspect);
         expect(amount).toBe(Math.round(amount * scale) / scale);
@@ -63,7 +64,7 @@ it('每個可擲屬性都以整數固定值或百分點套用與顯示', () => {
       }
     }
   }
-  expect([...covered].sort()).toEqual(['area', 'cd', 'count', 'dmg', 'duration', 'pierce', 'reach', 'speed', 'targets']);
+  expect([...covered].sort()).toEqual(['area', 'cd', 'count', 'dmg', 'duration', 'effect', 'pierce', 'reach', 'speed', 'targets']);
 });
 
 it('投射物速度 18.75% 取 19%，冷卻加速 7.5 取 8', () => {

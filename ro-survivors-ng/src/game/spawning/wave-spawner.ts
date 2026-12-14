@@ -1,3 +1,4 @@
+import type { MirrorImage } from '../skills/mirror-image';
 /**
  * 怪物波次生成、精英／獸潮／頭目排程、Tier 3 修飾詞與怪物 AI 移動／分離／攻擊系統。
  * 對齊 bundle：`Co.spawn`、`Co.horde`、`Co.spawnEnemy`、`Co.updateEnemies`、`Sz`（Tier 3）。
@@ -150,6 +151,7 @@ export function isShamanCaster(monster: RuntimeMonster): boolean {
 export const T3_CASTER_INTERVAL_SEC = 120;
 
 export interface MutableTelegraph {
+  readonly mirror?: MirrorImage;
   readonly kind: string;
   readonly x: number;
   readonly y: number;
@@ -1089,8 +1091,8 @@ export interface MonsterUpdateHost {
   readonly rng: () => number;
   updateBossAttack?(monster: RuntimeMonster): boolean;
   isBossObject?(monster: RuntimeMonster): boolean;
-  getDecoy?(monster: RuntimeMonster): { readonly x: number; readonly y: number; readonly speed: number } | undefined;
-  onDecoyHit?(monster: RuntimeMonster): void;
+  getDecoy?(monster: RuntimeMonster): { readonly x: number; readonly y: number; readonly speed: number; readonly mirror?: MirrorImage } | undefined;
+  onDecoyHit?(monster: RuntimeMonster, mirror?: MirrorImage): void;
   onMonsterMeleeHit(monster: RuntimeMonster): void;
   onMonsterRangedHit(monster: RuntimeMonster, x: number, y: number, radius: number, damage: number): void;
   emitRangedSound?(sound: string): void;
@@ -1179,7 +1181,10 @@ export function updateMonstersMovementAndAttacks(
           const tg = m.telegraph;
           m.telegraph = null;
           if (!playerDead) {
-            if (tg.isArrow) {
+            // 已鎖定的分身消失後，這一擊不得改打本人或後來召出的分身。
+            if (tg.mirror) {
+              host.onDecoyHit?.(m, tg.mirror);
+            } else if (tg.isArrow) {
               const audio = m.def.ranged?.substituteAudio;
               if (audio?.phase === 'release') host.emitRangedSound?.(audio.sound);
               host.onMonsterShootArrow(m, tg.x, tg.y, tg.arrowSpeed, (m.def.ranged?.range ?? 0) * 1.3, tg.fx);
@@ -1246,11 +1251,11 @@ export function updateMonstersMovementAndAttacks(
         (m.statuses.revengeMs > 0 ? 1 + T3_REVENGE.buff : 1);
 
     const ranged = m.def.ranged;
-    const inRangedHold = !silenced && ranged && !decoy && !blinded && !playerDead && dist < ranged.range * 0.85
-      && hasWalkableLine(bounds.isWalkable, m.x, m.y, playerX, playerY, bounds.walkCells);
+    const inRangedHold = !silenced && ranged && (!decoy || decoy.mirror) && !blinded && !playerDead && dist < ranged.range * 0.85
+      && hasWalkableLine(bounds.isWalkable, m.x, m.y, target.x, target.y, bounds.walkCells);
     if (inRangedHold) speed = 0;
 
-    if (speed > 0 && !decoy && !blinded && !playerDead) {
+    if (speed > 0 && (!decoy || decoy.mirror) && !blinded && !playerDead) {
       const waypoint = host.navigation?.nextPoint(m, target, host.nowMs ?? 0);
       if (waypoint) {
         const followX = waypoint.x - m.x;
@@ -1290,15 +1295,15 @@ export function updateMonstersMovementAndAttacks(
       && hasWalkableLine(bounds.isWalkable, m.x, m.y, decoy?.x ?? playerX, decoy?.y ?? playerY, bounds.walkCells)) {
       m.attackCooldownMs = MONSTER_MELEE_COOLDOWN_SEC * 1000;
       m.meleeAnimLeftMs = MONSTER_ATTACK_ANIMATION_MS;
-      if (decoy) host.onDecoyHit?.(m);
+      if (decoy) host.onDecoyHit?.(m, decoy.mirror);
       else host.onMonsterMeleeHit(m);
       continue;
     }
-    if (decoy) continue;
+    if (decoy && !decoy.mirror) continue;
 
     // 遠程攻擊預警（對齊 `p.def.ranged`；沉默期間禁止發動遠程／投射物技能）
     if (!silenced && ranged && dist < ranged.range && dist >= m.radius + PLAYER_COLLISION_RADIUS && m.attackCooldownMs <= 0
-      && hasWalkableLine(bounds.isWalkable, m.x, m.y, playerX, playerY, bounds.walkCells)) {
+      && hasWalkableLine(bounds.isWalkable, m.x, m.y, target.x, target.y, bounds.walkCells)) {
       m.attackCooldownMs = Math.round(ranged.cd * (0.85 + rng() * 0.3) * 1000);
       m.rangedAnimLeftMs = MONSTER_ATTACK_ANIMATION_MS;
       const audio = ranged.substituteAudio;
@@ -1307,8 +1312,9 @@ export function updateMonstersMovementAndAttacks(
       const totalMs = Math.max(200, Math.round((ranged.arrow ? ranged.windup : ranged.warn) * 1000));
       m.telegraph = {
         kind: ranged.arrow ? 'arrow' : 'aoe',
-        x: playerX,
-        y: playerY,
+        x: target.x,
+        y: target.y,
+        mirror: decoy?.mirror,
         radius: ranged.radius,
         remainingMs: totalMs,
         totalMs,

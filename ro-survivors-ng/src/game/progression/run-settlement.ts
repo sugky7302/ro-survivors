@@ -27,6 +27,7 @@ import { grantRuneVictory } from './rune-rewards';
 import { FESTIVAL_FRAGMENT_IDS } from '../inventory/inventory-options.catalog';
 import { RunMode } from '../saves/run-session/checkpoint';
 import { canSkipStory } from '../stages/selection/story-skip.rules';
+import { reconcileSoulLinkerWeapon } from '../equipment/loadouts/job-equipment';
 import { storyPayout } from './story-rewards';
 
 /** 由宿主讀取同一份帳號進度並提供結算時間和裝備識別碼來源。 */
@@ -148,10 +149,11 @@ export function planRunSettlement(input: RunSettlementInput): RunSettlement | un
   const baseKafra = Math.min(Number.MAX_SAFE_INTEGER, stash.kafra + (rewards.kafra ?? 0));
   const convertedKafra = rewards.skipped ? 0 : zenyToKafra(rewards.zeny ?? 0);
   const kafra = Math.min(Number.MAX_SAFE_INTEGER, baseKafra + convertedKafra);
+  const reconciled = reconcileSoulLinkerWeapon(updatedCharacter, stash, makeUid);
   const changes: RunSettlement = {
-    roster: roster.map((entry) => entry.id === characterId ? updatedCharacter : entry),
+    roster: roster.map((entry) => entry.id === characterId ? reconciled.character : entry),
     stash: {
-      ...ms008Stash, inventory: [...stash.inventory, ...gear], cards, jewels, materials, kafra,
+      ...ms008Stash, inventory: [...reconciled.stash.inventory, ...gear], cards, jewels, materials, kafra,
       unlocks: [...new Set(story === 'sunken_story' ? [...ms008Stash.unlocks, 'gunslinger'] : ms008Stash.unlocks)],
     },
     convertedKafra: kafra - baseKafra,

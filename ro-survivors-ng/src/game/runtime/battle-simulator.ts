@@ -39,6 +39,7 @@ import {
   isBankMode,
 } from './battle-picker-actions';
 import {
+  awakenStoryPlayer,
   moveStoryPlayer,
   spawnStoryBoss,
   playStoryHighOrcCue,
@@ -247,6 +248,7 @@ export class DefaultBattleSimulator extends BattleRuntimeState implements Battle
   finishSkillDeityPicker = finishSkillDeityPicker;
   setPaused = setPaused;
   abort = abort;
+  awakenStoryPlayer = awakenStoryPlayer;
   moveStoryPlayer = moveStoryPlayer;
   spawnStoryBoss = spawnStoryBoss;
   playStoryHighOrcCue = playStoryHighOrcCue;

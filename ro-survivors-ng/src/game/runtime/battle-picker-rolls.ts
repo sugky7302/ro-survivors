@@ -147,6 +147,8 @@ export function applyPickerChoice(this: BattlePickerRolls, choice: BattlePickerC
           aspect: choice.aspect,
           rarity: choice.rarity,
           amount: choice.amount,
+          effect: choice.effect,
+          effectArgs: choice.effectArgs,
         });
       }
       break;

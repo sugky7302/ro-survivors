@@ -36,8 +36,8 @@ afterEach(() => {
 });
 
 describe('armory.rules（原作 VU / k_ / Ml = 60）', () => {
-  it('常數與原作一致：7 把新手武器清單、價格 60 卡普拉點數', () => {
-    expect(ARMORY_STARTER_WEAPON_IDS).toEqual([1101, 1601, 1701, 1501, 1201, 1301, 13101]);
+  it('常數與原作一致：8 把新手武器清單、價格 60 卡普拉點數', () => {
+    expect(ARMORY_STARTER_WEAPON_IDS).toEqual([1101, 1601, 1701, 1501, 1201, 1301, 13101, 1801]);
     expect(ARMORY_WEAPON_PRICE).toBe(60);
   });
 

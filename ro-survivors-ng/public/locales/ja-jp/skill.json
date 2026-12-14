@@ -1054,6 +1054,12 @@
     "tooltipDescription": "最も近い敵へ盾で突進：ペコが突き進み、直線上の敵すべてに命中、押しのけ、スタンさせることがある。盾が必要。",
     "originalName": "Shield Charge"
   },
+  "mirrorImage": {
+    "hpGain": "分身のHP +{n}%",
+    "name": "分身の術",
+    "originalName": "Mirror Image",
+    "tooltipDescription": "最大HPの100%を持つ分身が4秒間、通常モンスターを引きつけて攻撃を受ける。レベルごとに0.5秒とHP20%が増加。ボスには無効。"
+  },
   "shuriken": {
     "name": "手裏剣投げ",
     "tooltipDescription": "貫通する手裏剣。",
@@ -1294,6 +1300,7 @@
     "stationaryRegen": "静止時HP回復"
   },
   "effectLabel": {
+    "cloneHp": "分身のHP",
     "stun": "スタン",
     "haste": "ヘイスト",
     "stunChance": "スタン確率",

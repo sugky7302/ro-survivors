@@ -1,3 +1,4 @@
+import { activeMirror, createMirrorImage } from '../skills/mirror-image';
 import { inSkillCone } from '../skills/skill-cone-targets';
 import { BASIC_ATTACK_CAST_SOUNDS, skillCastVolume, thunderstormImpactSound } from '../skills/battle-skill-audio';
 import type { AtomDamageSource, SkillAtomImpactHost, SkillProjectileSpawn } from '../skills/skill-atom-types';
@@ -19,7 +20,7 @@ type BattleSkillHost = Pick<BattleSimulationContext,
   | 'atomHost' | 'attackAnimMs' | 'bastion' | 'buffs' | 'buildTalentHookHost' | 'canTargetMonster'
   | 'castAnimMs' | 'castElement' | 'castFrostDiverBolt' | 'chainProvoked' | 'damageMonsterWithPipeline'
   | 'deadTargetMultiHitRules' | 'dealSkillDamage' | 'deityCombatRules' | 'deityDash' | 'deityRankFor'
-  | 'derived' | 'difficulty' | 'elapsedMs' | 'emitShake' | 'emitSkillFx' | 'events' | 'facingX'
+  | 'derived' | 'difficulty' | 'mirrorImage' | 'elapsedMs' | 'emitShake' | 'emitSkillFx' | 'events' | 'facingX'
   | 'facingY' | 'findEnemiesInRadius' | 'findNearestEnemies' | 'findNearestEnemy' | 'findRandomEnemies'
   | 'findSkillEnemyById' | 'freeDeityCast' | 'getBuffSnapshot' | 'healPlayer' | 'hp' | 'incomingBoltDamage'
   | 'launchFalcon' | 'monsters' | 'monstersById' | 'multiTargetRules' | 'nextEntityId' | 'overflowRules'
@@ -253,6 +254,11 @@ export function buildSkillHost(this: BattleSkillHost, buffs: ActiveBuffSnapshot)
       this.events.push({ type: 'fx', x: this.playerX, y: this.playerY, radius: 110, fx: 'fx_yggdrasil', durationMs });
     },
     applyArcanePull: (target, radius, mark, power) => this.arcanePull(target, radius, mark, power),
+    summonMirror: (hp, durationMs) => {
+      if (activeMirror(this.mirrorImage, this.elapsedMs)) return false;
+      this.mirrorImage = createMirrorImage(this.playerX, this.playerY, this.facingX, this.facingY, hp, this.elapsedMs, durationMs);
+      return true;
+    },
     startVending: (effect) => this.startVending(effect),
     // 原作 Vending 把機器運作時間寫入 cdExtra。
     extraSkillCooldownMs: (id) => id === 'vending' ? this.vendingMachines.at(-1)?.skill.durationMs ?? 0 : 0,

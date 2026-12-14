@@ -3,6 +3,7 @@ import { BattlePickupKind, type BattleState } from '@game';
 import { resolveManifestIconUrl } from '@web/adapters/assets';
 import { CELL_SIZE } from '@renderer';
 import { MonsterTier } from '@game/monsters';
+import { RUN_SKILL_SLOTS } from '@game/characters';
 import { getJob } from '@game/jobs';
 import { getSkill, getSkillTags } from '@game/skills';
 import { buildHudBosses, resolveBattleAreaName } from './area-and-bosses';
@@ -65,7 +66,7 @@ export function buildHudView(context: HudContext, state: BattleState): BattleHud
     zenyIcon: context.zenyIconUrl ?? '',
     portraitUrl: context.portraitUrl,
     weatherLabel: resolveWeatherLabel(context, state.wave.elapsedMs),
-    maxSkills: 4,
+    maxSkills: RUN_SKILL_SLOTS[player.jobRank ?? getJob(player.promotionId ?? player.jobId)?.rank ?? 1],
     dpsOpen: context.showDps,
     playerBar: buildPlayerWorldBar(context, state),
     combo: state.combo.count,

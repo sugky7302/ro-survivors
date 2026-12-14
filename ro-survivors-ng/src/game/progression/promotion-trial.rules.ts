@@ -3,11 +3,12 @@ import type { Character } from '../characters/character.types';
 import { getEquipmentById, isRelicItem, listEquipmentBySlot } from '../equipment/equipment.rules';
 import { equipmentNameKey } from '../equipment/equipment-text-keys';
 import { isForgeBase } from '../equipment/forge.rules';
-import { GearSlotKind, RarityIndex } from '../items/item-identifiers';
-import type { JobId } from '../jobs';
+import { GearSlotKind, RarityIndex, WeaponType } from '../items/item-identifiers';
+import { canJobEquipItem } from '../equipment/loadouts/job-equipment';
+import { JobId } from '../jobs';
 import { getSkill, skillTooltipDescription } from '../skills/skills.rules';
 import { getStageMaxLevel, getStageTier } from '../stages/stage.rules';
-import { getJobBranches, getJobLineage, getJobTalents } from '../talents/talent.rules';
+import { getJobBranches, getJobTalents } from '../talents/talent.rules';
 import { isSecondJobTalent } from '../talents/talents.catalog';
 import { PROMOTION_TRIAL_REWARDS } from './promotion-trial.catalog';
 
@@ -40,11 +41,10 @@ export function promotionPracticeBranches(job: JobId) {
 
 /** 依二轉專用武器、起始武器類型及職系限制選擇底材，供預覽和結算共用。 */
 export function promotionTrialGear(promotion: JobId) {
-  const lineage = getJobLineage(promotion);
-  const starterType = characterJob(promotion)?.starterItemIds
+  const starterType = promotion === JobId.Monk ? WeaponType.Knuckle : characterJob(promotion)?.starterItemIds
     .map(getEquipmentById).find((item) => item?.slot === GearSlotKind.Weapon)?.wtype;
-  const candidates = PRACTICE_WEAPONS.filter(({ jobs, wtype }) => jobs?.length
-    ? jobs.some((job) => lineage.includes(job))
+  const candidates = PRACTICE_WEAPONS.filter(({ id, jobs, wtype }) => jobs?.length
+    ? canJobEquipItem(promotion, id)
     : starterType !== undefined && wtype === starterType);
   const weapon = candidates.find(({ jobs }) => jobs?.length === 1 && jobs[0] === promotion) ??
     candidates.find(({ wtype }) => starterType !== undefined && wtype === starterType) ??

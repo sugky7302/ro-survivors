@@ -303,20 +303,20 @@ export class CharactersComponent {
     if (!selected || this.moving() || this.navigating() || this.loadingFailed()) return;
     this.navigating.set(true);
     try {
-      if (!selected.starterGiven) {
+      if (!selected.starterGiven || (selected.promotion ?? selected.job) === JobId.SoulLinker) {
         const stored = this.repository.read();
         const current = stored.find(({ id }) => id === selected.id);
         if (!current) return;
-        const assigned = assignStarterGear(
-          normalizeCharacter(current),
-          readStash(this.storage, stored),
-          () => crypto.randomUUID(),
-        );
-        saveRosterWithStash(
-          this.storage,
-          stored.map((entry) => (entry.id === current.id ? assigned.character : entry)),
-          assigned.stash,
-        );
+        const hero = normalizeCharacter(current);
+        const stash = readStash(this.storage, stored);
+        const assigned = assignStarterGear(hero, stash, () => crypto.randomUUID());
+        if (assigned.character !== hero || assigned.stash !== stash) {
+          saveRosterWithStash(
+            this.storage,
+            stored.map((entry) => (entry.id === current.id ? assigned.character : entry)),
+            assigned.stash,
+          );
+        }
       }
       this.repository.select(selected.id);
       if (!(await this.router.navigate(['/town'], { queryParams: { characterId: selected.id } }))) {

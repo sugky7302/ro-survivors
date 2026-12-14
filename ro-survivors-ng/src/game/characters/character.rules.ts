@@ -1,7 +1,7 @@
 import { activeAdvancement, secondarySpecialization } from './advancement';
 import { JobId } from '../jobs';
 import {
-  BASE_LEVEL_CAP, CURRENT_LEVEL_RULES, JOB_LEVEL_CAP, jobLevelLimit, PRIMARY_STATS, STAT_MAXIMUM, STAT_MINIMUM,
+  BASE_LEVEL_CAP, CURRENT_LEVEL_RULES, JOB_LEVEL_CAP, jobLevelLimit, isAwakened, PRIMARY_STATS, STAT_MAXIMUM, STAT_MINIMUM,
   baseExperienceToNext, grantExperience, jobExperienceToNext,
   migrateCharacterGrowth, remainingStatPoints,
 } from './character-growth.rules';
@@ -146,7 +146,7 @@ function normalizedGrowth(saved: CharacterV1, job: JobId) {
   return migrateCharacterGrowth({
     level: Math.min(saved.level ?? 1, BASE_LEVEL_CAP), exp: experience(saved.exp),
     jobLevel: Math.min(saved.jobLevel ?? 1, jobCap), jobExp: experience(saved.jobExp),
-  }, activeAdvancement(saved) ? CURRENT_LEVEL_RULES : saved.levelRules ?? 1, jobCap);
+  }, activeAdvancement(saved) || (isAwakened(saved) && (saved.jobLevel ?? 0) > 50) ? CURRENT_LEVEL_RULES : saved.levelRules ?? 1, jobCap);
 }
 
 /** 將舊式二轉角色轉成原作單機格式。已遷移的角色直接保留二轉進度。 */
@@ -269,7 +269,7 @@ export function settleCharacterRun(input: Character, result: CharacterRunResult)
     { level: character.jobLevel, exp: character.jobExp },
     character.promotion && rank === 1 ? 0 : Math.round(result.jobExp),
     jobLevelLimit(character, rank),
-    jobExperienceToNext,
+    (level) => jobExperienceToNext(level, character),
   );
   const mvps = result.mvps ?? [];
   const cleared = result.stage && result.stageFinalBoss && mvps.includes(result.stageFinalBoss)

@@ -10,7 +10,7 @@ import { stageRegistry } from '../stages/gameplay-registry';
 import { awakenFestivalRare } from '../modes/festival';
 import { registerEndlessKill } from '../modes/endless-tower/endless-tower';
 import { petSpeechKill } from '../pets/pet-speech';
-import { JOB_CAP_DECAY_BASE, JOB_EXP_RATIO } from '../combat/battle-constants';
+import { JOB_EXP_RATIO } from '../combat/battle-constants';
 import { levelDiffExpPenalty } from '../combat/formulas';
 import { BattlePickupKind } from '../events/loot';
 import { registerComboKill } from '../combat/combo-system';
@@ -25,7 +25,7 @@ import type { FrostCoffinBurst } from './battle-runtime-state';
 type BattleMonsterDeath = Pick<BattleSimulationContext,
   | 'advanceCharacterJob' | 'bossAttacks' | 'bossKills' | 'bossLootRules'
   | 'buildTalentHookHost' | 'charBaseExpGained' | 'charJobExpGained' | 'charJobLimit' | 'charJobProgress'
-  | 'charJobStageCap' | 'charTrackBaseLevel' | 'cheat' | 'combo' | 'config' | 'dead' | 'deityRankFor'
+  | 'charJobDecay' | 'charJobStageCap' | 'charTrackBaseLevel' | 'cheat' | 'combo' | 'config' | 'dead' | 'deityRankFor'
   | 'derived' | 'difficulty' | 'elapsedMs' | 'emitPetSpeech' | 'endless' | 'events' | 'expandedContent' | 'getBuffSnapshot'
   | 'healPlayer' | 'hp' | 'killMonster' | 'kills' | 'killsByMonster' | 'lastMeatAtSec' | 'lootBalls'
   | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers' | 'buildSkillHost' | 'skillAtomsRules' | 'frostCoffinBursts' | 'damageMonsterWithPipeline'
@@ -208,7 +208,7 @@ export function killMonster(this: BattleMonsterDeath, monster: RuntimeMonster, s
     this.charBaseExpGained += baseGain;
 
     const overCap = this.charJobProgress.level - this.charJobStageCap;
-    const jobPenalty = overCap < 0 ? 1 : JOB_CAP_DECAY_BASE ** (overCap + 1);
+    const jobPenalty = overCap < 0 ? 1 : this.charJobDecay ** (overCap + 1);
     const jobGain = baseGain * JOB_EXP_RATIO * (script.jobExpMult ?? 1) * jobPenalty;
     this.charJobExpGained += jobGain;
     if (script.jobCap !== undefined) this.advanceCharacterJob(jobGain);
@@ -289,5 +289,5 @@ export function killMonster(this: BattleMonsterDeath, monster: RuntimeMonster, s
 
 /** 原作 Iw.addJob。這一局實得的職業經驗決定下次擊殺採用的門檻。 */
 export function advanceCharacterJob(this: BattleMonsterDeath, gain: number): void {
-  this.charJobProgress = grantExperience(this.charJobProgress, gain, this.charJobLimit, jobExperienceToNext);
+  this.charJobProgress = grantExperience(this.charJobProgress, gain, this.charJobLimit, level => jobExperienceToNext(level, this.config.character));
 }

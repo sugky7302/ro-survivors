@@ -28,8 +28,8 @@
     "source": "src/game/skills/data/skills.data.json",
     "field": "skills",
     "mode": "numbers",
-    "count": 200,
-    "sha256": "3177dbe6eacfcc736f3285316daaacc02b9aa03aa6a72a775d8e73cfbd95cb54"
+    "count": 204,
+    "sha256": "ca29226a212335066b983d0868932ceaab211dccb8bd475f670e05c0e10b5149"
   },
   {
     "id": "skill.levels",
@@ -44,8 +44,8 @@
     "source": "src/game/skills/data/skill-specs.data.json",
     "field": "active",
     "mode": "numbers",
-    "count": 1549,
-    "sha256": "738de8ccc72f404d7db410ad3d3717c1e7931a1311da6cb162d61f2b9ee35e9e"
+    "count": 1557,
+    "sha256": "3cb0d628661f0b3d9f8ee4d0b7ed03b8392c5d1be314c81672b60480a4e9034f"
   },
   {
     "id": "skill.passiveSpecs",
@@ -76,8 +76,8 @@
     "source": "src/game/talents/data/talents.data.json",
     "field": "nodes",
     "mode": "numbers",
-    "count": 7135,
-    "sha256": "bb0356de44fed5485d85a060272228e061808cacfe478b5edd9299decb52630f"
+    "count": 7149,
+    "sha256": "53a9339a87a16704ab83c0a3b9a36bb47b4a6fbe52482924121cbcc707fa6fca"
   },
   {
     "id": "stage.catalog",
@@ -108,8 +108,8 @@
     "source": "src/game/equipment/data/equipment.data.json",
     "field": "catalog.EQUIPMENT_CATALOG",
     "mode": "numbers",
-    "count": 1496,
-    "sha256": "f7e3f77be4706204d8683a3eecf04a79d5167d2f4606ed5b182b430a9302ca14"
+    "count": 1494,
+    "sha256": "a46666368acd772edb102a6a0c6497697b464730a7ca24eb44be7c45369b905c"
   },
   {
     "id": "card.catalog",
@@ -205,7 +205,7 @@
     "field": "jobs",
     "mode": "values",
     "count": 23,
-    "sha256": "720592b34a8b06632eb3f38ec96a25aec9cae41938c80e1af977e7373e9ab75a"
+    "sha256": "41ea6e707c5537ac73028981f56f78173d41f1bdf860c7d2e2fdb7585703cf44"
   },
   {
     "id": "talent.jobMeta",
@@ -260,8 +260,8 @@
     "source": "src/game/skills/data/skill-registry.data.json",
     "field": "entries",
     "mode": "values",
-    "count": 199,
-    "sha256": "880a15b3eeb6f5f6046c0b97c20a9c7de3ff389a4034c4259f21b328a66dd0c5"
+    "count": 200,
+    "sha256": "7a5699f9eff3455609ee82c4f7466de62e4c647075388252db7f1904a460ad4f"
   },
   {
     "id": "stage.special",
@@ -372,8 +372,8 @@
     "source": "src/game/equipment/data/equipment.data.json",
     "field": "catalog",
     "mode": "numbers",
-    "count": 1523,
-    "sha256": "ea83ba644097719b00fe86a8f3c424c3cd9464fb4f400b43ca65161be82479fd"
+    "count": 1521,
+    "sha256": "95bff05e310354a042c6f638c53259b50da203959cd0a3d945d89241ced2ed80"
   },
   {
     "id": "d6.rarity",
