@@ -6,7 +6,7 @@ import {
 import {
   type BattleEndlessState, type BattleInitConfig, type BattlePickerState, type BattleSimulator,
   type BattleSummary, type StoryController, nextTowerSpeed, type LocalTowerReplay, type TowerDemoSpeed,
-  type TowerSpeed, storyPromotions, storyWeaponIds, type StoryRewardChoice, canSaveBattle,
+  type TowerSpeed, storyAdvancement, storyPromotions, storyWeaponIds, type StoryRewardChoice, canSaveBattle,
   resolveExpeditionStart, RunMode, shouldConsumeSnapshot, battleRewards, type DifficultyPace,
 } from '@game/stages';
 import {
@@ -505,7 +505,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private waitForStoryReward(): boolean {
     const stage = this.state?.wave.stageId;
     const character = this.character;
-    if (!stage || !character || !(storyPromotions(character, stage).length || storyWeaponIds(character, stage).length)) return false;
+    if (!stage || !character || !(storyAdvancement(character, stage) || storyPromotions(character, stage).length || storyWeaponIds(character, stage).length)) return false;
     this.reward.set({ stage, character });
     return true;
   }

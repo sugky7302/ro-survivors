@@ -226,5 +226,21 @@
     "gear": "領取 1 件第 {tier} 階練習底材 · {item}（{slot}）",
     "back": "返回職業選擇",
     "skip": "跳過試煉並轉職"
+  },
+  "advanceJobTitle": "進階二轉",
+  "advancedJobs": {
+    "lordKnight": "騎士領主",
+    "paladin": "聖殿十字軍",
+    "highWizard": "超魔導師",
+    "professor": "智者",
+    "sniper": "神射手",
+    "clown": "搞笑藝人",
+    "highPriest": "神官",
+    "champion": "武術宗師",
+    "assassinCross": "十字刺客",
+    "stalker": "神行太保",
+    "whitesmith": "神工匠",
+    "creator": "創造者",
+    "gypsy": "冷豔舞姬"
   }
 }

@@ -1,3 +1,4 @@
+import { activeAdvancement, advancedJobNameKey } from '@game/characters';
 import { ChangeDetectionStrategy, Component, HostListener, ViewChild, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { getJob, jobTranslationKey } from '@game/jobs';
@@ -62,6 +63,8 @@ export class TrainingGroundPage {
   /** 使用現行職業顯示名稱與性別變體。 */
   protected jobName(config: PracticeConfig): string {
     const { character } = config;
+    const route = activeAdvancement(character);
+    if (route) return advancedJobNameKey(route);
     const job = getJob(character.promotion ?? character.job);
     return job ? jobTranslationKey(job, character.look.gender === 'f' ? 'femaleName' : 'name') : character.job;
   }

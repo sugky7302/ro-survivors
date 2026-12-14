@@ -562,6 +562,30 @@ describe('CharacterPanelComponent', () => {
     expect(events).toHaveLength(1);
   });
 
+  it('進階騎士可確認第二專精、投入螺旋擊刺，重置時只扣一次點數', async () => {
+    const { fixture } = await createFixture({
+      job: 'knight', promotion: 'knight', advancedJob: 'lord_knight', spec: 0, jobLevel: 50,
+    }, { kafra: 200 });
+    const events = bindChanges(fixture);
+    selectTab(fixture, 6);
+    click(fixture, '.job-switch .pill-btn:last-child');
+    const root: HTMLElement = fixture.nativeElement;
+    expect(root.querySelectorAll('.spec-btn')).toHaveLength(2);
+    click(fixture, '[data-branch="1"] .spec-btn');
+    await answer(fixture, 'confirm');
+    expect(events.at(-1)?.character).toMatchObject({ spec: 0, secondarySpec: 1 });
+    expect(root.querySelectorAll('.spec-btn')).toHaveLength(0);
+    expect(root.querySelectorAll('.spec-locked')).toHaveLength(1);
+    click(fixture, '[data-talent-id="advanced_spiral.mastery"]');
+    expect(events.at(-1)?.character.talents['advanced_spiral.mastery']).toBe(1);
+    click(fixture, '[data-testid="reset-specialization"]');
+    await answer(fixture, 'confirm');
+    expect(events.at(-1)?.stash.kafra).toBe(0);
+    expect(events.at(-1)?.character.talents).toEqual({});
+    expect(events.at(-1)?.character.secondarySpec).toBeUndefined();
+    expect(events.at(-1)?.character.spec).toBeUndefined();
+  });
+
   it('C8 一轉天賦免費重置，二轉專精未滿 200 拒絕且滿 200 扣款解除鎖定', async () => {
     const first = getJobTalents('swordsman').find((node) => node.row === 0 && !node.req)!;
     const second = getJobTalents('knight').find((node) => node.branch === 0 && node.row === 0 && !node.req)!;

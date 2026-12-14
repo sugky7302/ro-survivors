@@ -18,12 +18,12 @@ interface PrimaryBonuses {
 
 /** 只對攻擊用的素質套用軟上限。其餘屬性沿用原值，保留加成順序與浮點精度。 */
 export function derivePrimaryStats(
-  stats: CharacterStats, gearAtk: number, gearMatk: number, rank: 1 | 2, bonuses: PrimaryBonuses = {},
+  stats: CharacterStats, gearAtk: number, gearMatk: number, rank: 1 | 2, bonuses: PrimaryBonuses = {}, attributeMultiplier = 1,
 ) {
   const str = effectivePrimaryStat(stats.str);
-  const meleeAtk = gearAtk + 3 * str;
-  const rangedAtk = gearAtk + str + 3 * effectivePrimaryStat(stats.dex);
-  const matk = gearMatk + 3 * effectivePrimaryStat(stats.int);
+  const meleeAtk = gearAtk + 3 * str * attributeMultiplier;
+  const rangedAtk = gearAtk + (str + 3 * effectivePrimaryStat(stats.dex)) * attributeMultiplier;
+  const matk = gearMatk + 3 * effectivePrimaryStat(stats.int) * attributeMultiplier;
   return {
     meleeAtk, rangedAtk, matk,
     powerMelee: powerCurve(meleeAtk, rank),

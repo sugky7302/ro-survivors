@@ -1,0 +1,1647 @@
+{
+  "$schema": "./advanced-skills.schema.json",
+  "$source": "ro-survivors-frontend-2026-12-02/standalone-advanced-skills.js",
+  "skills": [
+    {
+      "id": "advanced_concentration",
+      "icon": "lk_concentration",
+      "type": "buff",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "self": true,
+      "range": 260,
+      "duration": 7,
+      "cooldown": 16,
+      "sound": "ef_endure",
+      "branch": 0,
+      "row": 0,
+      "job": "knight",
+      "routes": [
+        "lord_knight"
+      ],
+      "key": "advancedConcentration"
+    },
+    {
+      "id": "advanced_tension_relax",
+      "icon": "lk_tensionrelax",
+      "type": "buff",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "self": true,
+      "range": 250,
+      "duration": 6,
+      "cooldown": 20,
+      "allowWithoutEnemy": true,
+      "sound": "ef_angelus",
+      "branch": 0,
+      "row": 1,
+      "job": "knight",
+      "routes": [
+        "lord_knight"
+      ],
+      "key": "advancedTensionRelax"
+    },
+    {
+      "id": "advanced_spiral",
+      "icon": "lk_spiralpierce",
+      "type": "single",
+      "tags": [
+        "physical",
+        "melee",
+        "single",
+        "burst",
+        "neutral"
+      ],
+      "range": 210,
+      "damage": 18,
+      "cooldown": 6,
+      "castTime": 0.35,
+      "sound": "hit_sword",
+      "branch": 1,
+      "row": 0,
+      "job": "knight",
+      "routes": [
+        "lord_knight"
+      ],
+      "key": "advancedSpiral"
+    },
+    {
+      "id": "advanced_aura_blade",
+      "icon": "lk_aurablade",
+      "type": "buff",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "self": true,
+      "range": 260,
+      "duration": 8,
+      "cooldown": 16,
+      "sound": "ef_endure",
+      "branch": 1,
+      "row": 1,
+      "job": "knight",
+      "routes": [
+        "lord_knight"
+      ],
+      "key": "advancedAuraBlade"
+    },
+    {
+      "id": "advanced_parrying",
+      "icon": "lk_parrying",
+      "type": "buff",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "self": true,
+      "range": 200,
+      "duration": 5,
+      "cooldown": 15,
+      "sound": "ef_endure",
+      "branch": 2,
+      "row": 0,
+      "job": "knight",
+      "routes": [
+        "lord_knight"
+      ],
+      "key": "advancedParrying"
+    },
+    {
+      "id": "advanced_berserk",
+      "icon": "lk_berserk",
+      "type": "buff",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "self": true,
+      "range": 260,
+      "duration": 6,
+      "cooldown": 22,
+      "sound": "ef_endure",
+      "branch": 2,
+      "row": 1,
+      "job": "knight",
+      "routes": [
+        "lord_knight"
+      ],
+      "key": "advancedBerserk"
+    },
+    {
+      "id": "advanced_martyr",
+      "icon": "pa_sacrifice",
+      "type": "aoe",
+      "tags": [
+        "physical",
+        "melee",
+        "area",
+        "holy"
+      ],
+      "range": 175,
+      "radius": 106,
+      "damage": 78,
+      "cooldown": 8,
+      "sound": "ef_endure",
+      "noRepeat": true,
+      "branch": 0,
+      "row": 0,
+      "job": "crusader",
+      "routes": [
+        "paladin"
+      ],
+      "key": "advancedMartyr"
+    },
+    {
+      "id": "advanced_defender",
+      "icon": "cr_defender",
+      "type": "buff",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "self": true,
+      "range": 230,
+      "duration": 6,
+      "cooldown": 17,
+      "sound": "ef_endure",
+      "branch": 0,
+      "row": 1,
+      "job": "crusader",
+      "routes": [
+        "paladin"
+      ],
+      "key": "advancedDefender"
+    },
+    {
+      "id": "advanced_pressure",
+      "icon": "pa_pressure",
+      "type": "aoe",
+      "tags": [
+        "magic",
+        "area",
+        "holy"
+      ],
+      "range": 400,
+      "radius": 90,
+      "damage": 83,
+      "cooldown": 9,
+      "castTime": 0.5,
+      "sound": "magnus",
+      "branch": 1,
+      "row": 0,
+      "job": "crusader",
+      "routes": [
+        "paladin"
+      ],
+      "key": "advancedPressure"
+    },
+    {
+      "id": "advanced_gospel",
+      "icon": "pa_gospel",
+      "type": "buff",
+      "tags": [
+        "buff",
+        "holy"
+      ],
+      "self": true,
+      "range": 240,
+      "duration": 6,
+      "cooldown": 18,
+      "sound": "ef_angelus",
+      "branch": 1,
+      "row": 1,
+      "job": "crusader",
+      "routes": [
+        "paladin"
+      ],
+      "key": "advancedGospel"
+    },
+    {
+      "id": "advanced_shield_chain",
+      "icon": "pa_shieldchain",
+      "type": "single",
+      "tags": [
+        "physical",
+        "melee",
+        "single",
+        "neutral"
+      ],
+      "range": 300,
+      "damage": 16,
+      "cooldown": 6.5,
+      "sound": "hit_sword",
+      "branch": 2,
+      "row": 0,
+      "job": "crusader",
+      "routes": [
+        "paladin"
+      ],
+      "key": "advancedShieldChain"
+    },
+    {
+      "id": "advanced_reflect_shield",
+      "icon": "cr_reflectshield",
+      "type": "buff",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "self": true,
+      "range": 220,
+      "duration": 5,
+      "cooldown": 17,
+      "reflect": 0.3,
+      "sound": "ef_endure",
+      "branch": 2,
+      "row": 1,
+      "job": "crusader",
+      "routes": [
+        "paladin"
+      ],
+      "key": "advancedReflectShield"
+    },
+    {
+      "id": "advanced_magic_power",
+      "icon": "hw_magicpower",
+      "type": "buff",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "self": true,
+      "range": 460,
+      "duration": 7,
+      "cooldown": 16,
+      "sound": "ef_soulstrike",
+      "branch": 0,
+      "row": 0,
+      "job": "wizard",
+      "routes": [
+        "high_wizard"
+      ],
+      "key": "advancedMagicPower"
+    },
+    {
+      "id": "advanced_ganbantein",
+      "icon": "hw_ganbantein",
+      "type": "aoe",
+      "tags": [
+        "magic",
+        "area",
+        "neutral"
+      ],
+      "range": 390,
+      "radius": 130,
+      "damage": 33,
+      "castTime": 0.45,
+      "cooldown": 11,
+      "sound": "ef_soulstrike",
+      "branch": 0,
+      "row": 1,
+      "job": "wizard",
+      "routes": [
+        "high_wizard"
+      ],
+      "key": "advancedGanbantein"
+    },
+    {
+      "id": "advanced_gravity",
+      "icon": "hw_gravitation",
+      "type": "zone",
+      "tags": [
+        "magic",
+        "ground",
+        "area",
+        "persistent",
+        "neutral"
+      ],
+      "ground": true,
+      "range": 460,
+      "radius": 135,
+      "damage": 27,
+      "cooldown": 9,
+      "castTime": 0.75,
+      "sound": "ef_soulstrike",
+      "branch": 1,
+      "row": 0,
+      "job": "wizard",
+      "routes": [
+        "high_wizard"
+      ],
+      "key": "advancedGravity"
+    },
+    {
+      "id": "advanced_napalm_vulcan",
+      "icon": "hw_napalmvulcan",
+      "type": "aoe",
+      "tags": [
+        "magic",
+        "area",
+        "ghost"
+      ],
+      "range": 420,
+      "radius": 90,
+      "damage": 20,
+      "cooldown": 7.5,
+      "sound": "ef_soulstrike",
+      "branch": 1,
+      "row": 1,
+      "job": "wizard",
+      "routes": [
+        "high_wizard"
+      ],
+      "key": "advancedNapalmVulcan"
+    },
+    {
+      "id": "advanced_magic_crasher",
+      "icon": "hw_magiccrasher",
+      "type": "aoe",
+      "tags": [
+        "hybrid",
+        "area",
+        "neutral"
+      ],
+      "range": 360,
+      "radius": 90,
+      "damage": 72,
+      "castTime": 0.25,
+      "cooldown": 7.5,
+      "sound": "ef_soulstrike",
+      "branch": 2,
+      "row": 0,
+      "job": "wizard",
+      "routes": [
+        "high_wizard"
+      ],
+      "key": "advancedMagicCrasher"
+    },
+    {
+      "id": "advanced_soul_drain",
+      "icon": "hw_souldrain",
+      "type": "aoe",
+      "tags": [
+        "magic",
+        "area",
+        "ghost"
+      ],
+      "range": 400,
+      "radius": 115,
+      "damage": 54,
+      "cooldown": 10,
+      "sound": "ef_soulstrike",
+      "branch": 2,
+      "row": 1,
+      "job": "wizard",
+      "routes": [
+        "high_wizard"
+      ],
+      "key": "advancedSoulDrain"
+    },
+    {
+      "id": "advanced_fog",
+      "icon": "pf_fogwall",
+      "type": "zone",
+      "tags": [
+        "magic",
+        "ground",
+        "area",
+        "persistent",
+        "water"
+      ],
+      "self": true,
+      "range": 180,
+      "radius": 145,
+      "damage": 15,
+      "cooldown": 10,
+      "sound": "water_spray",
+      "branch": 0,
+      "row": 0,
+      "job": "sage",
+      "routes": [
+        "professor"
+      ],
+      "key": "advancedFog"
+    },
+    {
+      "id": "advanced_spider_web",
+      "icon": "pf_spiderweb",
+      "type": "aoe",
+      "tags": [
+        "magic",
+        "area",
+        "neutral"
+      ],
+      "range": 360,
+      "radius": 120,
+      "damage": 30,
+      "cooldown": 9,
+      "sound": "ef_soulstrike",
+      "branch": 0,
+      "row": 1,
+      "job": "sage",
+      "routes": [
+        "professor"
+      ],
+      "key": "advancedSpiderWeb"
+    },
+    {
+      "id": "advanced_soul_burn",
+      "icon": "pf_soulburn",
+      "type": "aoe",
+      "tags": [
+        "magic",
+        "area",
+        "neutral"
+      ],
+      "range": 400,
+      "radius": 105,
+      "damage": 72,
+      "cooldown": 9,
+      "sound": "ef_soulstrike",
+      "branch": 1,
+      "row": 0,
+      "job": "sage",
+      "routes": [
+        "professor"
+      ],
+      "key": "advancedSoulBurn"
+    },
+    {
+      "id": "advanced_mind_breaker",
+      "icon": "pf_mindbreaker",
+      "type": "aoe",
+      "tags": [
+        "magic",
+        "area",
+        "neutral"
+      ],
+      "range": 390,
+      "radius": 110,
+      "damage": 53,
+      "cooldown": 9,
+      "sound": "ef_soulstrike",
+      "branch": 1,
+      "row": 1,
+      "job": "sage",
+      "routes": [
+        "professor"
+      ],
+      "key": "advancedMindBreaker"
+    },
+    {
+      "id": "advanced_double_casting",
+      "icon": "pf_doublecasting",
+      "type": "buff",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "self": true,
+      "range": 430,
+      "duration": 10,
+      "cooldown": 17,
+      "sound": "ef_soulstrike",
+      "branch": 2,
+      "row": 0,
+      "job": "sage",
+      "routes": [
+        "professor"
+      ],
+      "key": "advancedDoubleCasting"
+    },
+    {
+      "id": "advanced_memorize",
+      "icon": "pf_memorize",
+      "type": "buff",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "self": true,
+      "range": 400,
+      "duration": 7,
+      "cooldown": 17,
+      "sound": "ef_soulstrike",
+      "branch": 2,
+      "row": 1,
+      "job": "sage",
+      "routes": [
+        "professor"
+      ],
+      "key": "advancedMemorize"
+    },
+    {
+      "id": "advanced_falcon_assault",
+      "icon": "sn_falconassault",
+      "type": "single",
+      "tags": [
+        "physical",
+        "single",
+        "neutral"
+      ],
+      "range": 520,
+      "damage": 20,
+      "cooldown": 7,
+      "sound": "hit_arrow",
+      "branch": 0,
+      "row": 0,
+      "job": "hunter",
+      "routes": [
+        "sniper"
+      ],
+      "key": "advancedFalconAssault"
+    },
+    {
+      "id": "advanced_wind_walk",
+      "icon": "sn_windwalk",
+      "type": "buff",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "self": true,
+      "range": 520,
+      "duration": 8,
+      "cooldown": 17,
+      "sound": "ef_endure",
+      "branch": 0,
+      "row": 1,
+      "job": "hunter",
+      "routes": [
+        "sniper"
+      ],
+      "key": "advancedWindWalk"
+    },
+    {
+      "id": "advanced_ankle_snare",
+      "icon": "ht_anklesnare",
+      "type": "aoe",
+      "tags": [
+        "physical",
+        "ground",
+        "area",
+        "neutral"
+      ],
+      "ground": true,
+      "range": 400,
+      "radius": 110,
+      "damage": 28,
+      "cooldown": 8,
+      "sound": "hit_arrow",
+      "branch": 1,
+      "row": 0,
+      "job": "hunter",
+      "routes": [
+        "sniper"
+      ],
+      "key": "advancedAnkleSnare"
+    },
+    {
+      "id": "advanced_freezing_trap",
+      "icon": "ht_freezingtrap",
+      "type": "zone",
+      "tags": [
+        "physical",
+        "ground",
+        "area",
+        "persistent",
+        "water"
+      ],
+      "ground": true,
+      "range": 400,
+      "radius": 115,
+      "damage": 31,
+      "cooldown": 10,
+      "sound": "water_spray",
+      "branch": 1,
+      "row": 1,
+      "job": "hunter",
+      "routes": [
+        "sniper"
+      ],
+      "key": "advancedFreezingTrap"
+    },
+    {
+      "id": "advanced_sharpshot",
+      "icon": "sn_sharpshooting",
+      "type": "aoe",
+      "tags": [
+        "physical",
+        "area",
+        "projectile",
+        "neutral"
+      ],
+      "range": 540,
+      "length": 590,
+      "width": 92,
+      "damage": 74,
+      "cooldown": 7.5,
+      "sound": "hit_arrow",
+      "branch": 2,
+      "row": 0,
+      "job": "hunter",
+      "routes": [
+        "sniper"
+      ],
+      "key": "advancedSharpshot"
+    },
+    {
+      "id": "advanced_true_sight",
+      "icon": "sn_sight",
+      "type": "buff",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "self": true,
+      "range": 520,
+      "duration": 7,
+      "cooldown": 15,
+      "sound": "ef_endure",
+      "branch": 2,
+      "row": 1,
+      "job": "hunter",
+      "routes": [
+        "sniper"
+      ],
+      "key": "advancedTrueSight"
+    },
+    {
+      "id": "advanced_marionette",
+      "icon": "cg_marionette",
+      "type": "zone",
+      "tags": [
+        "magic",
+        "ground",
+        "area",
+        "persistent",
+        "neutral"
+      ],
+      "range": 365,
+      "radius": 120,
+      "damage": 38,
+      "cooldown": 8,
+      "sound": "mc_loud",
+      "branch": 0,
+      "row": 0,
+      "job": "bard",
+      "routes": [
+        "clown",
+        "gypsy"
+      ],
+      "key": "advancedMarionette"
+    },
+    {
+      "id": "advanced_frost_joke",
+      "icon": "ba_frostjoker",
+      "type": "aoe",
+      "tags": [
+        "magic",
+        "area",
+        "water"
+      ],
+      "self": true,
+      "range": 210,
+      "radius": 220,
+      "damage": 42,
+      "cooldown": 10,
+      "sound": "mc_loud",
+      "branch": 0,
+      "row": 1,
+      "job": "bard",
+      "routes": [
+        "clown"
+      ],
+      "key": "advancedFrostJoke"
+    },
+    {
+      "id": "advanced_moonlit",
+      "icon": "cg_moonlit",
+      "type": "zone",
+      "tags": [
+        "magic",
+        "ground",
+        "area",
+        "persistent",
+        "neutral"
+      ],
+      "self": true,
+      "range": 190,
+      "radius": 145,
+      "damage": 24,
+      "cooldown": 10,
+      "sound": "mc_loud",
+      "branch": 1,
+      "row": 0,
+      "job": "bard",
+      "routes": [
+        "clown",
+        "gypsy"
+      ],
+      "key": "advancedMoonlit"
+    },
+    {
+      "id": "advanced_hermode",
+      "icon": "cg_hermode",
+      "type": "buff",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "self": true,
+      "range": 260,
+      "duration": 5,
+      "cooldown": 17,
+      "sound": "ef_angelus",
+      "branch": 1,
+      "row": 1,
+      "job": "bard",
+      "routes": [
+        "clown",
+        "gypsy"
+      ],
+      "key": "advancedHermode"
+    },
+    {
+      "id": "advanced_tarot",
+      "icon": "cg_tarotcard",
+      "type": "aoe",
+      "tags": [
+        "magic",
+        "ground",
+        "area",
+        "neutral"
+      ],
+      "range": 395,
+      "radius": 126,
+      "damage": 59,
+      "cooldown": 7.5,
+      "sound": "ef_soulstrike",
+      "branch": 2,
+      "row": 0,
+      "job": "bard",
+      "routes": [
+        "clown",
+        "gypsy"
+      ],
+      "key": "advancedTarot"
+    },
+    {
+      "id": "advanced_special_singer",
+      "icon": "cg_specialsinger",
+      "type": "buff",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "self": true,
+      "range": 350,
+      "duration": 8,
+      "cooldown": 17,
+      "sound": "mc_loud",
+      "branch": 2,
+      "row": 1,
+      "job": "bard",
+      "routes": [
+        "clown",
+        "gypsy"
+      ],
+      "key": "advancedSpecialSinger"
+    },
+    {
+      "id": "advanced_assumptio",
+      "icon": "hp_assumptio",
+      "type": "buff",
+      "tags": [
+        "buff",
+        "holy"
+      ],
+      "self": true,
+      "range": 235,
+      "cooldown": 16,
+      "duration": 5,
+      "sound": "ef_angelus",
+      "branch": 0,
+      "row": 0,
+      "job": "priest",
+      "routes": [
+        "high_priest"
+      ],
+      "key": "advancedAssumptio"
+    },
+    {
+      "id": "advanced_basilica",
+      "icon": "hp_basilica",
+      "type": "zone",
+      "tags": [
+        "magic",
+        "ground",
+        "area",
+        "persistent",
+        "holy"
+      ],
+      "self": true,
+      "range": 200,
+      "radius": 150,
+      "damage": 24,
+      "cooldown": 12,
+      "sound": "magnus",
+      "branch": 0,
+      "row": 1,
+      "job": "priest",
+      "routes": [
+        "high_priest"
+      ],
+      "key": "advancedBasilica"
+    },
+    {
+      "id": "advanced_meditatio",
+      "icon": "hp_meditatio",
+      "type": "buff",
+      "tags": [
+        "buff",
+        "holy"
+      ],
+      "self": true,
+      "range": 300,
+      "duration": 6,
+      "cooldown": 15,
+      "sound": "ef_angelus",
+      "branch": 1,
+      "row": 0,
+      "job": "priest",
+      "routes": [
+        "high_priest"
+      ],
+      "key": "advancedMeditatio"
+    },
+    {
+      "id": "advanced_lex_aeterna",
+      "icon": "pr_lexaeterna",
+      "type": "aoe",
+      "tags": [
+        "magic",
+        "area",
+        "holy"
+      ],
+      "range": 390,
+      "radius": 120,
+      "damage": 24,
+      "cooldown": 10,
+      "sound": "magnus",
+      "branch": 1,
+      "row": 1,
+      "job": "priest",
+      "routes": [
+        "high_priest"
+      ],
+      "key": "advancedLexAeterna"
+    },
+    {
+      "id": "advanced_mana_recharge",
+      "icon": "hp_manarecharge",
+      "type": "buff",
+      "tags": [
+        "buff",
+        "holy"
+      ],
+      "self": true,
+      "range": 350,
+      "duration": 7,
+      "cooldown": 16,
+      "sound": "ef_angelus",
+      "branch": 2,
+      "row": 0,
+      "job": "priest",
+      "routes": [
+        "high_priest"
+      ],
+      "key": "advancedManaRecharge"
+    },
+    {
+      "id": "advanced_gloria",
+      "icon": "pr_gloria",
+      "type": "buff",
+      "tags": [
+        "buff",
+        "holy"
+      ],
+      "self": true,
+      "range": 350,
+      "duration": 7,
+      "cooldown": 16,
+      "sound": "ef_angelus",
+      "branch": 2,
+      "row": 1,
+      "job": "priest",
+      "routes": [
+        "high_priest"
+      ],
+      "key": "advancedGloria"
+    },
+    {
+      "id": "advanced_zen",
+      "icon": "ch_soulcollect",
+      "type": "buff",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "self": true,
+      "range": 300,
+      "duration": 10,
+      "cooldown": 15,
+      "sound": "ef_endure",
+      "branch": 0,
+      "row": 0,
+      "job": "monk",
+      "routes": [
+        "champion"
+      ],
+      "key": "advancedZen"
+    },
+    {
+      "id": "advanced_investigate",
+      "icon": "mo_investigate",
+      "type": "single",
+      "tags": [
+        "physical",
+        "melee",
+        "single",
+        "neutral"
+      ],
+      "range": 185,
+      "damage": 88,
+      "cooldown": 8,
+      "sound": "hit_fist1",
+      "branch": 0,
+      "row": 1,
+      "job": "monk",
+      "routes": [
+        "champion"
+      ],
+      "key": "advancedInvestigate"
+    },
+    {
+      "id": "advanced_glacier_fist",
+      "icon": "ch_tigerfist",
+      "type": "aoe",
+      "tags": [
+        "physical",
+        "melee",
+        "area",
+        "neutral"
+      ],
+      "range": 165,
+      "radius": 108,
+      "damage": 73,
+      "cooldown": 7,
+      "sound": "hit_fist1",
+      "branch": 1,
+      "row": 0,
+      "job": "monk",
+      "routes": [
+        "champion"
+      ],
+      "key": "advancedGlacierFist"
+    },
+    {
+      "id": "advanced_chain_crush",
+      "icon": "ch_chaincrush",
+      "type": "single",
+      "tags": [
+        "physical",
+        "melee",
+        "single",
+        "neutral"
+      ],
+      "range": 185,
+      "damage": 17,
+      "cooldown": 8,
+      "sound": "hit_fist1",
+      "branch": 1,
+      "row": 1,
+      "job": "monk",
+      "routes": [
+        "champion"
+      ],
+      "key": "advancedChainCrush"
+    },
+    {
+      "id": "advanced_palm_strike",
+      "icon": "ch_palmstrike",
+      "type": "aoe",
+      "tags": [
+        "physical",
+        "melee",
+        "area",
+        "neutral"
+      ],
+      "range": 170,
+      "radius": 125,
+      "damage": 80,
+      "cooldown": 8,
+      "sound": "hit_fist1",
+      "branch": 2,
+      "row": 0,
+      "job": "monk",
+      "routes": [
+        "champion"
+      ],
+      "key": "advancedPalmStrike"
+    },
+    {
+      "id": "advanced_steel_body",
+      "icon": "mo_steelbody",
+      "type": "buff",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "self": true,
+      "range": 230,
+      "duration": 5,
+      "cooldown": 20,
+      "sound": "ef_endure",
+      "branch": 2,
+      "row": 1,
+      "job": "monk",
+      "routes": [
+        "champion"
+      ],
+      "key": "advancedSteelBody"
+    },
+    {
+      "id": "advanced_soul_rend",
+      "icon": "asc_breaker",
+      "type": "aoe",
+      "tags": [
+        "hybrid",
+        "area",
+        "ghost"
+      ],
+      "range": 375,
+      "radius": 95,
+      "damage": 102,
+      "cooldown": 7.5,
+      "castTime": 0.3,
+      "sound": "ef_soulstrike",
+      "branch": 0,
+      "row": 0,
+      "job": "assassin",
+      "routes": [
+        "assassin_cross"
+      ],
+      "key": "advancedSoulRend"
+    },
+    {
+      "id": "advanced_katar_mastery",
+      "icon": "asc_katar",
+      "type": "buff",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "self": true,
+      "range": 260,
+      "duration": 8,
+      "cooldown": 16,
+      "sound": "ef_endure",
+      "branch": 0,
+      "row": 1,
+      "job": "assassin",
+      "routes": [
+        "assassin_cross"
+      ],
+      "key": "advancedKatarMastery"
+    },
+    {
+      "id": "advanced_deadly_poison",
+      "icon": "asc_edp",
+      "type": "buff",
+      "tags": [
+        "buff",
+        "poison"
+      ],
+      "self": true,
+      "range": 300,
+      "duration": 6,
+      "cooldown": 18,
+      "sound": "ef_poisonattack",
+      "branch": 1,
+      "row": 0,
+      "job": "assassin",
+      "routes": [
+        "assassin_cross"
+      ],
+      "key": "advancedDeadlyPoison"
+    },
+    {
+      "id": "advanced_create_poison",
+      "icon": "asc_cdp",
+      "type": "zone",
+      "tags": [
+        "physical",
+        "ground",
+        "area",
+        "persistent",
+        "poison"
+      ],
+      "ground": true,
+      "range": 370,
+      "radius": 120,
+      "damage": 21,
+      "cooldown": 10,
+      "sound": "ef_poisonattack",
+      "branch": 1,
+      "row": 1,
+      "job": "assassin",
+      "routes": [
+        "assassin_cross"
+      ],
+      "key": "advancedCreatePoison"
+    },
+    {
+      "id": "advanced_meteor_assault",
+      "icon": "asc_meteorassault",
+      "type": "aoe",
+      "tags": [
+        "physical",
+        "melee",
+        "area",
+        "neutral"
+      ],
+      "self": true,
+      "range": 150,
+      "radius": 155,
+      "damage": 73,
+      "cooldown": 8,
+      "sound": "hit_sword",
+      "branch": 2,
+      "row": 0,
+      "job": "assassin",
+      "routes": [
+        "assassin_cross"
+      ],
+      "key": "advancedMeteorAssault"
+    },
+    {
+      "id": "advanced_poison_react",
+      "icon": "as_poisonreact",
+      "type": "buff",
+      "tags": [
+        "buff",
+        "poison"
+      ],
+      "self": true,
+      "range": 230,
+      "duration": 6,
+      "cooldown": 17,
+      "reflect": 0.25,
+      "sound": "ef_poisonattack",
+      "branch": 2,
+      "row": 1,
+      "job": "assassin",
+      "routes": [
+        "assassin_cross"
+      ],
+      "key": "advancedPoisonReact"
+    },
+    {
+      "id": "advanced_close_confine",
+      "icon": "rg_closeconfine",
+      "type": "aoe",
+      "tags": [
+        "physical",
+        "melee",
+        "area",
+        "neutral"
+      ],
+      "self": true,
+      "range": 160,
+      "radius": 145,
+      "damage": 31,
+      "cooldown": 9,
+      "sound": "hit_sword",
+      "branch": 0,
+      "row": 0,
+      "job": "rogue",
+      "routes": [
+        "stalker"
+      ],
+      "key": "advancedCloseConfine"
+    },
+    {
+      "id": "advanced_reject_sword",
+      "icon": "st_rejectsword",
+      "type": "buff",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "self": true,
+      "range": 210,
+      "duration": 5,
+      "cooldown": 16,
+      "reflect": 0.35,
+      "sound": "hit_sword",
+      "branch": 0,
+      "row": 1,
+      "job": "rogue",
+      "routes": [
+        "stalker"
+      ],
+      "key": "advancedRejectSword"
+    },
+    {
+      "id": "advanced_full_strip",
+      "icon": "st_fullstrip",
+      "type": "aoe",
+      "tags": [
+        "physical",
+        "area",
+        "neutral"
+      ],
+      "range": 245,
+      "radius": 132,
+      "damage": 47,
+      "cooldown": 9,
+      "sound": "hit_sword",
+      "branch": 1,
+      "row": 0,
+      "job": "rogue",
+      "routes": [
+        "stalker"
+      ],
+      "key": "advancedFullStrip"
+    },
+    {
+      "id": "advanced_preserve",
+      "icon": "st_preserve",
+      "type": "single",
+      "tags": [
+        "physical",
+        "single",
+        "neutral"
+      ],
+      "range": 380,
+      "damage": 55,
+      "cooldown": 10,
+      "sound": "ef_soulstrike",
+      "branch": 1,
+      "row": 1,
+      "job": "rogue",
+      "routes": [
+        "stalker"
+      ],
+      "key": "advancedPreserve"
+    },
+    {
+      "id": "advanced_chase_walk",
+      "icon": "st_chasewalk",
+      "type": "buff",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "self": true,
+      "range": 260,
+      "duration": 3,
+      "cooldown": 15,
+      "sound": "cloaking",
+      "branch": 2,
+      "row": 0,
+      "job": "rogue",
+      "routes": [
+        "stalker"
+      ],
+      "key": "advancedChaseWalk"
+    },
+    {
+      "id": "advanced_strip_armor",
+      "icon": "rg_striparmor",
+      "type": "aoe",
+      "tags": [
+        "physical",
+        "area",
+        "neutral"
+      ],
+      "range": 300,
+      "radius": 115,
+      "damage": 49,
+      "cooldown": 9,
+      "sound": "hit_sword",
+      "branch": 2,
+      "row": 1,
+      "job": "rogue",
+      "routes": [
+        "stalker"
+      ],
+      "key": "advancedStripArmor"
+    },
+    {
+      "id": "advanced_cart_termination",
+      "icon": "ws_carttermination",
+      "type": "aoe",
+      "tags": [
+        "physical",
+        "melee",
+        "area",
+        "neutral"
+      ],
+      "range": 180,
+      "radius": 100,
+      "damage": 68,
+      "cooldown": 7.5,
+      "sound": "hammerfall",
+      "branch": 0,
+      "row": 0,
+      "job": "blacksmith",
+      "routes": [
+        "whitesmith"
+      ],
+      "key": "advancedCartTermination"
+    },
+    {
+      "id": "advanced_cart_boost",
+      "icon": "ws_cartboost",
+      "type": "buff",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "self": true,
+      "range": 280,
+      "duration": 7,
+      "cooldown": 16,
+      "sound": "ef_endure",
+      "branch": 0,
+      "row": 1,
+      "job": "blacksmith",
+      "routes": [
+        "whitesmith"
+      ],
+      "key": "advancedCartBoost"
+    },
+    {
+      "id": "advanced_shatter",
+      "icon": "ws_meltdown",
+      "type": "aoe",
+      "tags": [
+        "physical",
+        "melee",
+        "area",
+        "neutral"
+      ],
+      "self": true,
+      "range": 142,
+      "radius": 145,
+      "damage": 76,
+      "cooldown": 8,
+      "sound": "hammerfall",
+      "branch": 1,
+      "row": 0,
+      "job": "blacksmith",
+      "routes": [
+        "whitesmith"
+      ],
+      "key": "advancedShatter"
+    },
+    {
+      "id": "advanced_hammer_fall",
+      "icon": "bs_hammerfall",
+      "type": "aoe",
+      "tags": [
+        "physical",
+        "melee",
+        "area",
+        "neutral"
+      ],
+      "self": true,
+      "range": 160,
+      "radius": 155,
+      "damage": 48,
+      "cooldown": 9,
+      "sound": "hammerfall",
+      "branch": 1,
+      "row": 1,
+      "job": "blacksmith",
+      "routes": [
+        "whitesmith"
+      ],
+      "key": "advancedHammerFall"
+    },
+    {
+      "id": "advanced_weapon_refine",
+      "icon": "ws_weaponrefine",
+      "type": "buff",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "self": true,
+      "range": 280,
+      "duration": 8,
+      "cooldown": 18,
+      "sound": "hammerfall",
+      "branch": 2,
+      "row": 0,
+      "job": "blacksmith",
+      "routes": [
+        "whitesmith"
+      ],
+      "key": "advancedWeaponRefine"
+    },
+    {
+      "id": "advanced_overthrust_max",
+      "icon": "ws_overthrustmax",
+      "type": "buff",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "self": true,
+      "range": 280,
+      "duration": 7,
+      "cooldown": 18,
+      "sound": "ef_endure",
+      "branch": 2,
+      "row": 1,
+      "job": "blacksmith",
+      "routes": [
+        "whitesmith"
+      ],
+      "key": "advancedOverthrustMax"
+    },
+    {
+      "id": "advanced_acid_bomb",
+      "icon": "cr_aciddemonstration",
+      "type": "zone",
+      "tags": [
+        "hybrid",
+        "ground",
+        "area",
+        "persistent",
+        "neutral"
+      ],
+      "ground": true,
+      "range": 400,
+      "radius": 126,
+      "damage": 52,
+      "cooldown": 9,
+      "castTime": 0.45,
+      "sound": "ef_poisonattack",
+      "branch": 0,
+      "row": 0,
+      "job": "alchemist",
+      "routes": [
+        "creator"
+      ],
+      "key": "advancedAcidBomb"
+    },
+    {
+      "id": "advanced_sphere_mine",
+      "icon": "am_spheremine",
+      "type": "zone",
+      "tags": [
+        "hybrid",
+        "ground",
+        "area",
+        "persistent",
+        "neutral"
+      ],
+      "ground": true,
+      "range": 380,
+      "radius": 135,
+      "damage": 81,
+      "cooldown": 10,
+      "sound": "ef_poisonattack",
+      "branch": 0,
+      "row": 1,
+      "job": "alchemist",
+      "routes": [
+        "creator"
+      ],
+      "key": "advancedSphereMine"
+    },
+    {
+      "id": "advanced_cultivation",
+      "icon": "cr_cultivation",
+      "type": "zone",
+      "tags": [
+        "magic",
+        "ground",
+        "area",
+        "persistent",
+        "poison"
+      ],
+      "ground": true,
+      "range": 380,
+      "radius": 135,
+      "damage": 18,
+      "cooldown": 10,
+      "sound": "ef_poisonattack",
+      "branch": 1,
+      "row": 0,
+      "job": "alchemist",
+      "routes": [
+        "creator"
+      ],
+      "key": "advancedCultivation"
+    },
+    {
+      "id": "advanced_berserk_pitcher",
+      "icon": "am_berserkpitcher",
+      "type": "buff",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "self": true,
+      "range": 300,
+      "duration": 7,
+      "cooldown": 17,
+      "sound": "ef_angelus",
+      "branch": 1,
+      "row": 1,
+      "job": "alchemist",
+      "routes": [
+        "creator"
+      ],
+      "key": "advancedBerserkPitcher"
+    },
+    {
+      "id": "advanced_slim_pitcher",
+      "icon": "cr_slimpitcher",
+      "type": "aoe",
+      "tags": [
+        "magic",
+        "area",
+        "holy"
+      ],
+      "self": true,
+      "range": 260,
+      "radius": 220,
+      "healing": true,
+      "cooldown": 12,
+      "sound": "ef_angelus",
+      "allowWithoutEnemy": true,
+      "branch": 2,
+      "row": 0,
+      "job": "alchemist",
+      "routes": [
+        "creator"
+      ],
+      "key": "advancedSlimPitcher"
+    },
+    {
+      "id": "advanced_full_protection",
+      "icon": "cr_fullprotection",
+      "type": "buff",
+      "tags": [
+        "buff",
+        "neutral"
+      ],
+      "self": true,
+      "range": 260,
+      "duration": 6,
+      "cooldown": 17,
+      "sound": "ef_endure",
+      "branch": 2,
+      "row": 1,
+      "job": "alchemist",
+      "routes": [
+        "creator"
+      ],
+      "key": "advancedFullProtection"
+    },
+    {
+      "id": "advanced_scream",
+      "icon": "dc_scream",
+      "type": "aoe",
+      "tags": [
+        "magic",
+        "area",
+        "neutral"
+      ],
+      "self": true,
+      "range": 210,
+      "radius": 220,
+      "damage": 42,
+      "cooldown": 10,
+      "sound": "mc_loud",
+      "branch": 0,
+      "row": 1,
+      "job": "bard",
+      "routes": [
+        "gypsy"
+      ],
+      "key": "advancedScream"
+    }
+  ]
+}

@@ -1,3 +1,5 @@
+import { activeAdvancement, secondarySpecialization } from '../advancement';
+import { ADVANCED_SKILLS, matchesTalentRoute } from '../../skills/advanced-skills.catalog';
 import { REGIONAL_EFFECTS } from '../../cards/regional-effects';
 import { applyStatDelta, createBaseStats, getOrCreateSkillMod, type MutableSkillMod } from './stat-accumulator';
 import { derivePrimaryStats, finalMaxHp } from './primary-stats';
@@ -243,6 +245,9 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
   const jobRank: 1 | 2 = (activeJobDef?.rank === 2 ? 2 : 1);
 
   const stats = createBaseStats(baseJobDef, input.overflowRules ? OVERFLOW_CRIT_BASE : BASE_CRIT_MULT);
+  const advanced = activeAdvancement(character);
+  const baseHp = stats.maxHp;
+  const secondary = secondarySpecialization(character);
   const skillMods: Record<string, MutableSkillMod> = {};
   const ext: Record<string, number> = {};
   const skillHitMods: Record<string, Record<string, number | boolean | string | undefined>> = {};
@@ -403,6 +408,9 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
     if (!rank || rank <= 0) continue;
     const node = TALENT_CATALOG[talentId];
     if (!node || !jobLineage.includes(node.job) || (!input.secondJobSkillRules && isSecondJobTalent(talentId))) continue;
+    if (!matchesTalentRoute(node, character)) continue;
+    if (node.learn && ADVANCED_SKILLS.has(node.learn) &&
+        node.branch !== character.spec && node.branch !== secondary) continue;
     if (node.learn) learnedSkills.push(node.learn);
     if (!meetsTalentGearRequirement(node.weapons, node.needsShield, weaponType, hasShield)) {
       continue;
@@ -570,7 +578,7 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
   }
 
   // 10. MJ 終算（素質軟上限 P0、ATK/MATK 威力曲線 xr、六維衍生屬性）
-  const primary = derivePrimaryStats(stats, stats.atk, stats.matk, jobRank, stats);
+  const primary = derivePrimaryStats(stats, stats.atk, stats.matk, jobRank, stats, advanced ? 1.15 : 1);
   const { powerMelee, powerRanged, powerMagic, powerHybrid } = primary;
   stats.atk = primary.meleeAtk;
   stats.atkRanged = primary.rangedAtk;
@@ -598,7 +606,13 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
 
   stats.haste = primary.haste;
   stats.flee = primary.flee;
-  stats.maxHp *= 1 + primary.maxHpBonus + stats.maxHpPct;
+  // 進階倍率只套用在體質修正後的基礎生命，固定生命不重複放大。
+  if (advanced) {
+    const flatHp = stats.maxHp - baseHp;
+    stats.maxHp = (Math.floor(baseHp * (1 + primary.maxHpBonus) * 1.25) + flatHp) * (1 + stats.maxHpPct);
+  } else {
+    stats.maxHp *= 1 + primary.maxHpBonus + stats.maxHpPct;
+  }
   stats.regen = primary.regen;
   stats.potionMult = primary.potionMult;
   stats.critChance = primary.critChance;

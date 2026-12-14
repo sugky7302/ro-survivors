@@ -208,6 +208,7 @@ export function buildSkillHost(this: BattleSkillHost, buffs: ActiveBuffSnapshot)
     facingY: this.facingY,
     aimX: this.aimX,
     aimY: this.aimY,
+    ownedSkills: this.skills,
     stats: projectSkillStats(this.stats),
     derived,
     buffs: projectSkillBuffs(buffs),

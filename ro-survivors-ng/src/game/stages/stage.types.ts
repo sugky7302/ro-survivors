@@ -1,8 +1,9 @@
+import type { AdvancedProfile } from '../characters/advancement';
 import type { EntryLock } from './world-map.constants';
 import type { StageDefinition } from './stages.schema';
 
 /** 關卡解鎖條件評估所需之最小角色進度輸入（避免跨 entity 匯入 character） */
-export interface StageUnlockProgressInput {
+export interface StageUnlockProgressInput extends AdvancedProfile {
   readonly level?: number;
   readonly jobLevel: number;
   readonly gearScore: number;

@@ -2,7 +2,7 @@ import { EXPANDED_RUN_ITEM_LIST, RunItemSlot, runItemsBySlot } from '@game/items
 import {
   ACTIVE_SKILL_SPECS, PASSIVE_SKILL_SPECS, getJobSkillPool, getSkill, getSkillDataMaxRank, isSecondJobSkill,
 } from '@game/skills';
-import { getJobLineage, getJobTalents, isSecondJobTalent } from '@game/skills';
+import { getJobLineage, characterTalents, isSecondJobTalent } from '@game/skills';
 import type { PracticeConfig, TrainingToolsView } from '@game/stages';
 
 /** 無技能等級資料時，沿用現有測試指令已支援的範圍。 */
@@ -12,7 +12,7 @@ const FALLBACK_SKILL_MAX = 5;
 export function trainingPageOptions(config: PracticeConfig): TrainingToolsView {
   const { character, expandedContent } = config;
   const lineage = getJobLineage(character.promotion ?? character.job);
-  const talents = lineage.flatMap(getJobTalents).filter(({ id }) => expandedContent || !isSecondJobTalent(id));
+  const talents = lineage.flatMap(job => characterTalents(job, character)).filter(({ id }) => expandedContent || !isSecondJobTalent(id));
   const skillIds = new Set(lineage.flatMap(getJobSkillPool));
   for (const talent of talents) {
     if (talent.learn) skillIds.add(talent.learn);

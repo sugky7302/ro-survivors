@@ -1,3 +1,4 @@
+import { ADVANCED_TALENTS } from '../skills/advanced-skills.catalog';
 import branches from './data/talent-branches.data.json';
 import talents from './data/talents.data.json';
 import secondJobTalents from './data/second-job-talents.data.json';
@@ -14,9 +15,18 @@ export const SPEC_RESET_KAFRA_COST = branches.specResetKafraCost;
 export const TALENT_JOB_META = branches.jobMeta as Readonly<Record<string, TalentJobMeta>>;
 export const TALENT_BRANCHES_BY_JOB = branches.branches as Readonly<Record<string, readonly TalentBranchDefinition[]>>;
 
-/** 以原有節點識別碼查找天賦定義。 */
+const standardNodes = { ...talents.nodes, ...secondJobTalents.nodes };
+const nextColumn = new Map<string, number>();
+for (const node of Object.values(standardNodes)) {
+  nextColumn.set(node.job, Math.max(nextColumn.get(node.job) ?? 4, Math.ceil(node.col) + 1));
+}
+
+/** 進階天賦使用各職業原樹右側的空欄，不與既有節點重疊。 */
 export const TALENT_CATALOG = {
-  ...talents.nodes, ...secondJobTalents.nodes,
+  ...standardNodes,
+  ...Object.fromEntries(Object.values(ADVANCED_TALENTS).map(node => [
+    node.id, { ...node, col: nextColumn.get(node.job) ?? node.col },
+  ])),
 } as Readonly<Record<string, TalentNodeDefinition>>;
 
 /** 確認節點的戰鬥效果是否需要 S2 技能池。 */

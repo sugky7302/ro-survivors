@@ -226,5 +226,21 @@
     "gear": "第{tier}階級の練習用装備を1個受け取る · {item}（{slot}）",
     "back": "職業選択に戻る",
     "skip": "試練を飛ばして転職する"
+  },
+  "advanceJobTitle": "転生二次職",
+  "advancedJobs": {
+    "lordKnight": "Lord Knight",
+    "paladin": "Paladin",
+    "highWizard": "High Wizard",
+    "professor": "Professor",
+    "sniper": "Sniper",
+    "clown": "Clown",
+    "highPriest": "High Priest",
+    "champion": "Champion",
+    "assassinCross": "Assassin Cross",
+    "stalker": "Stalker",
+    "whitesmith": "Mastersmith",
+    "creator": "Biochemist",
+    "gypsy": "Gypsy"
   }
 }

@@ -1,3 +1,4 @@
+import type { AdvancedJob } from './advancement';
 import type { JobId } from '../jobs';
 import type { PersonalCosmeticSelection } from '../cosmetics/personal-selection.types';
 
@@ -88,6 +89,8 @@ export interface CharacterV1 {
   readonly promotionTrialClaimed?: true;
   readonly pet?: string;
   readonly spec?: number;
+  readonly secondarySpec?: number;
+  readonly advancedJob?: AdvancedJob;
   readonly glastRescued?: boolean;
   readonly stagesCleared?: readonly string[];
   /** 保留轉換前已通過的關卡裝備分數門檻。 */

@@ -226,5 +226,21 @@
     "gear": "Recibir 1 pieza de práctica de grado {tier} · {item} ({slot})",
     "back": "Volver a elegir profesión",
     "skip": "Omitir la prueba y ascender"
+  },
+  "advanceJobTitle": "Segunda clase avanzada",
+  "advancedJobs": {
+    "lordKnight": "Lord Knight",
+    "paladin": "Paladin",
+    "highWizard": "High Wizard",
+    "professor": "Professor",
+    "sniper": "Sniper",
+    "clown": "Clown",
+    "highPriest": "High Priest",
+    "champion": "Champion",
+    "assassinCross": "Assassin Cross",
+    "stalker": "Stalker",
+    "whitesmith": "Mastersmith",
+    "creator": "Biochemist",
+    "gypsy": "Gypsy"
   }
 }

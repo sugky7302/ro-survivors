@@ -1,6 +1,6 @@
 import { getJob, isJobId, JobId } from '@game/jobs';
 import type { GearInstance } from '@game/inventory';
-import type { CharacterV1 } from '@game/characters';
+import { activeAdvancement, type CharacterV1 } from '@game/characters';
 import { applyCosmeticAppearance, type CosmeticSlot, type WornCosmetics } from '@game/inventory';
 import { getEquipmentById } from '@game/equipment';
 import { GearSlotKind, type WeaponType } from '@game/items';
@@ -13,7 +13,8 @@ import type { PaperdollEquipmentLook } from '@renderer';
  */
 export function characterBodyKey(character: CharacterV1): string {
   const job = character.promotion ?? (character.job === 'novice' ? JobId.Swordsman : character.job);
-  return isPecoMounted(character, job) ? `${job}_peco` : job;
+  const body = activeAdvancement(character) ?? job;
+  return isPecoMounted(character, job) ? body + '_peco' : body;
 }
 
 /**
@@ -34,7 +35,8 @@ export function buildPaperdollLook(
 ): PaperdollEquipmentLook {
   const { gender } = character.look;
   const preferred = characterBodyKey(character);
-  const bodyKey = manifest.characters.bodies[preferred]?.[gender] ? preferred : 'swordsman';
+  const fallback = characterBodyKey({ ...character, advancedJob: undefined });
+  const bodyKey = [preferred, fallback].find(key => manifest.characters.bodies[key]?.[gender]) ?? 'swordsman';
   const gearId = (slot: string): number | undefined =>
     inventory.find(({ uid }) => uid === character.equipped?.[slot])?.itemId;
   const weapon = gearId('weapon');

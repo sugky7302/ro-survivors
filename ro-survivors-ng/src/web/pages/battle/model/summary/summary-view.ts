@@ -1,7 +1,7 @@
 import { buildIncomingDamageView } from '../incoming-damage-view';
 import type { BattleSummary } from '@game/stages';
 import {
-  type Character, type CharacterV1, BASE_LEVEL_CAP, JOB_LEVEL_CAP, baseExperienceToNext, characterJob, jobExperienceToNext,
+  type Character, type CharacterV1, BASE_LEVEL_CAP, activeAdvancement, advancedJobNameKey, jobLevelLimit, baseExperienceToNext, characterJob, jobExperienceToNext,
   statBudget,
 } from '@game/characters';
 import { getJob } from '@game/jobs';
@@ -35,13 +35,14 @@ export function toSummaryView(context: SummaryContext, s: BattleSummary | null, 
   const newJobLevel = after?.jobLevel ?? oldJobLevel;
   const jobId = current?.promotion ?? current?.job;
   const job = jobId && jobId !== 'novice' ? getJob(jobId) : undefined;
-  const jobName = jobId
+  const advanced = current && activeAdvancement(current);
+  const jobName = advanced ? context.label(advancedJobNameKey(advanced)) : jobId
     ? context.label((current?.look.gender === 'f' ? job?.femaleNameKey : undefined) ?? job?.nameKey ?? jobId)
     : '';
   const rank = current ? (characterJob(current.job)?.rank ?? 1) : 1;
   const locksJobExperience = Boolean(current?.promotion) && rank === 1;
   const baseCap = BASE_LEVEL_CAP;
-  const jobCap = JOB_LEVEL_CAP[rank];
+  const jobCap = jobLevelLimit(current, rank);
   const isBaseMax = newLevel >= baseCap;
   const isJobMax = !locksJobExperience && newJobLevel >= jobCap;
   let jobExpGained = s.jobExpGained;

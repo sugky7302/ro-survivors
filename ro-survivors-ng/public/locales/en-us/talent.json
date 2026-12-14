@@ -12062,6 +12062,9 @@
     "name": "Ka"
   },
   "specialization": {
+    "secondary": "Second specialization",
+    "confirmAdvanced": "Choose <b>{branch}</b>? {job} can specialize in two branches that share talent points. Resetting both costs {price} Kafra points.",
+    "resetAdvanced": "Reset both {job} specializations and refund talent points? This costs {price} Kafra points. You have {kafra}.",
     "choose": "Select",
     "confirmChoose": "Specialize in <b>{branch}</b>? You will only be able to spend points in that {job} branch: it adds its 2 skills. To change it, reset it in this panel ({price} Kafra Points).",
     "confirmReset": "Reset your specialization for {price} Kafra Points? You get back the points in your {job} trees and choose one of its three branches again. You have {kafra}.",

@@ -12062,6 +12062,9 @@
     "name": "Ka"
   },
   "specialization": {
+    "secondary": "Segunda especialización",
+    "confirmAdvanced": "¿Elegir <b>{branch}</b>? {job} puede elegir dos ramas que comparten puntos. Restablecer ambas cuesta {price} puntos Kafra.",
+    "resetAdvanced": "¿Restablecer las dos ramas de {job} y recuperar los puntos? Cuesta {price} puntos Kafra. Tienes {kafra}.",
     "choose": "Elegir",
     "confirmChoose": "¿Especializarte en <b>{branch}</b>? Solo podrás poner puntos en esa rama de {job}: suma sus 2 skills. Para cambiarla, reiníciala en este panel ({price} Puntos Kafra).",
     "confirmReset": "¿Reiniciar la especialización por {price} Puntos Kafra? Recuperas los puntos de tus árboles de {job} y vuelves a elegir una de sus tres ramas. Tienes {kafra}.",

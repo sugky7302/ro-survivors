@@ -1,3 +1,4 @@
+import { activeAdvancement, advancedJobNameKey } from '@game/characters';
 import {
   afterNextRender,
   ChangeDetectionStrategy,
@@ -149,6 +150,8 @@ export class CharactersComponent {
 
   /** 保留角色選擇對女性職業名稱的偏好。 */
   protected jobLabel(character: CharacterV1): string {
+    const route = activeAdvancement(character);
+    if (route) return this.i18n.t(advancedJobNameKey(route));
     const id = this.bodyKey(character);
     const job = getJob(id);
     return job ? this.i18n.t(jobTranslationKey(job, character.look.gender === 'f' && job.femaleNameKey ? 'femaleName' : 'name')) : id;

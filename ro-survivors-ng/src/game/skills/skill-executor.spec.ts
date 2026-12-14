@@ -4,6 +4,7 @@ import { normalizeAccountStash } from '../inventory/account-stash';
 import { DEFAULT_CHARACTER_LOOK, createCharacter } from '../characters/character.rules';
 import { initialStats } from '../characters/character-growth.rules';
 import { ForgeSkillEffectKind } from '../equipment/forge-skill-effect';
+import { ADVANCED_SKILLS } from './advanced-skills.catalog';
 import { isSecondJobSkill } from './second-job-skills.catalog';
 import { skillLevelValue } from './skill-level-curve.rules';
 import { SkillTag } from './skill.constants';
@@ -176,7 +177,7 @@ function createMockHost(
 }
 
 describe('skill-executor 原作 199 技能完整性與執行', () => {
-  const originalActive = Object.values(ACTIVE_SKILL_SPECS).filter((spec) => !isSecondJobSkill(spec.id));
+  const originalActive = Object.values(ACTIVE_SKILL_SPECS).filter((spec) => !isSecondJobSkill(spec.id) && !spec.id.startsWith('advanced_'));
   it('註冊了全部 168 主動技能與 31 被動技能（合計 199 技能）並涵蓋 8 種原型', () => {
     const activeList = originalActive;
     const passiveList = Object.values(PASSIVE_SKILL_SPECS);
@@ -288,6 +289,33 @@ describe('skill-executor 原作 199 技能完整性與執行', () => {
     })).toBe(true);
     expect(damage).toHaveLength(fireRank);
     expect(damage[0]).toBeGreaterThan(0);
+  });
+
+  it('進階路線的 73 種招式都能施放並產生戰鬥效果', () => {
+    expect(ADVANCED_SKILLS.size).toBe(73);
+    for (const id of ADVANCED_SKILLS.keys()) {
+      const mock = createMockHost(id !== 'advanced_martyr');
+      const slot = createRuntimeSkillSlot(id, false);
+      expect(executeActiveSkill(slot, mock.host), id).toBe(true);
+      mock.flushScheduled();
+      const { directHits, zones, buffs, heals } = mock.counts();
+      expect(directHits + zones + buffs + heals, id).toBeGreaterThan(0);
+    }
+  });
+
+  it('螺旋擊刺分五次結算，共用最後一段才顯示總傷的浮字群組', () => {
+    const mock = createMockHost();
+    const hit = vi.fn();
+    const slot = createRuntimeSkillSlot('advanced_spiral', false);
+    expect(executeActiveSkill(slot, { ...mock.host, dealDirectDamage: hit })).toBe(true);
+    expect(hit).toHaveBeenCalledTimes(1);
+    mock.flushScheduled();
+    expect(hit).toHaveBeenCalledTimes(5);
+    const [first] = hit.mock.calls[0];
+    expect(first.numberSeries.endsAtMs).toBe(480);
+    expect(first.hitFlags.stun).toBe(0.7);
+    expect(hit.mock.calls[4][0].numberSeries).toBe(first.numberSeries);
+    expect(hit.mock.calls[4][0].hitFlags.stun).toBeUndefined();
   });
 
   it('原作 168 個主動與普攻技能皆可施放並產生戰鬥效果', () => {

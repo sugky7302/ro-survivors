@@ -226,5 +226,21 @@
     "gear": "Receber 1 equipamento-base de treino do nível {tier} · {item} ({slot})",
     "back": "Voltar à escolha de classe",
     "skip": "Pular a prova e concluir a promoção"
+  },
+  "advanceJobTitle": "Segunda classe avançada",
+  "advancedJobs": {
+    "lordKnight": "Lord Knight",
+    "paladin": "Paladin",
+    "highWizard": "High Wizard",
+    "professor": "Professor",
+    "sniper": "Sniper",
+    "clown": "Clown",
+    "highPriest": "High Priest",
+    "champion": "Champion",
+    "assassinCross": "Assassin Cross",
+    "stalker": "Stalker",
+    "whitesmith": "Mastersmith",
+    "creator": "Biochemist",
+    "gypsy": "Gypsy"
   }
 }

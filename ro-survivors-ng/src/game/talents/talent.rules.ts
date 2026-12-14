@@ -1,3 +1,5 @@
+import { type AdvancedProfile, secondarySpecialization } from '../characters/advancement';
+import { matchesTalentRoute } from '../skills/advanced-skills.catalog';
 import { JobId } from '../jobs/job.constants';
 import {
   SPEC_RESET_KAFRA_COST,
@@ -31,13 +33,23 @@ export function getJobBranches(jobId: JobId): readonly TalentBranchDefinition[] 
   return TALENT_BRANCHES_BY_JOB[jobId] ?? [];
 }
 
-/** 取得指定職業的全部天賦節點清單（對應 bundle gm）。 */
+/** 取得不含進階路線的基礎天賦，供職業圖鑑、試煉與一般試算使用。 */
 export function getJobTalents(jobId: JobId): readonly TalentNodeDefinition[] {
+  return characterTalents(jobId);
+}
+
+/** 點數與洗點必須計入已投資的進階天賦，包含舊存檔中的節點。 */
+function allJobTalents(jobId: JobId): readonly TalentNodeDefinition[] {
   const cached = JOB_TALENTS_CACHE.get(jobId);
   if (cached) return cached;
   const list = Object.values(TALENT_CATALOG).filter((node) => node.job === jobId);
   JOB_TALENTS_CACHE.set(jobId, list);
   return list;
+}
+
+/** 角色面板與訓練場只顯示該角色能使用的進階路線。 */
+export function characterTalents(jobId: JobId, hero?: AdvancedProfile): readonly TalentNodeDefinition[] {
+  return allJobTalents(jobId).filter(node => matchesTalentRoute(node, hero));
 }
 
 /** 計算指定職業與分支的已投資總點數（對應 bundle e5）。 */
@@ -47,7 +59,7 @@ export function getBranchSpentPoints(
   allocations: TalentAllocationMap,
 ): number {
   let sum = 0;
-  for (const node of getJobTalents(jobId)) {
+  for (const node of allJobTalents(jobId)) {
     if (node.branch === branch) {
       sum += allocations[node.id] ?? 0;
     }
@@ -61,7 +73,7 @@ export function getSpentPointsFromRow(
   allocations: TalentAllocationMap,
 ): number {
   let sum = 0;
-  for (const other of getJobTalents(node.job)) {
+  for (const other of allJobTalents(node.job)) {
     if (other.branch === node.branch && other.row >= node.row) {
       sum += allocations[other.id] ?? 0;
     }
@@ -181,19 +193,21 @@ export function meetsPrerequisites(
   });
 }
 
-/** 檢查二轉單分支專精鎖定（一轉職業不鎖定；二轉已鎖 spec 時僅允許該分支，對應 bundle UK）。 */
+/** 一轉不鎖定分支。二轉只開放第一專精，已進階的角色可再開放一個分支。 */
 export function meetsSpecConstraint(
   node: TalentNodeDefinition,
   lockedSpec?: number,
+  profile?: AdvancedProfile,
 ): boolean {
   const rank = TALENT_JOB_META[node.job]?.rank ?? 1;
-  return rank < 2 || lockedSpec === undefined || lockedSpec === node.branch;
+  return rank < 2 || lockedSpec === undefined || lockedSpec === node.branch ||
+    (!!profile && profile.spec === lockedSpec && secondarySpecialization(profile) === node.branch);
 }
 
 /** 計算指定職業天賦樹的顯示欄數（至少 4 欄，對應 bundle BQ）。 */
-export function getTalentTreeColumns(jobId: JobId): number {
+export function getTalentTreeColumns(jobId: JobId, profile?: AdvancedProfile): number {
   let maxCol = TALENT_MIN_COLUMNS;
-  for (const node of getJobTalents(jobId)) {
+  for (const node of characterTalents(jobId, profile)) {
     const needed = Math.ceil(node.col) + 1;
     if (needed > maxCol) maxCol = needed;
   }
@@ -211,7 +225,7 @@ export function getConflictingPath(
   if (!node.path) return null;
   const dotIdx = node.path.lastIndexOf('.');
   const prefix = dotIdx >= 0 ? node.path.slice(0, dotIdx) : '';
-  for (const other of getJobTalents(node.job)) {
+  for (const other of allJobTalents(node.job)) {
     if (
       other.branch !== node.branch ||
       !other.path ||
@@ -244,9 +258,11 @@ export function canAllocateTalent(
   jobLevel: number,
   allocations: TalentAllocationMap,
   lockedSpec?: number,
+  profile?: AdvancedProfile,
 ): boolean {
   return (
-    meetsSpecConstraint(node, lockedSpec) &&
+    matchesTalentRoute(node, profile) &&
+    meetsSpecConstraint(node, lockedSpec, profile) &&
     hasNoPathConflict(node, allocations) &&
     (allocations[node.id] ?? 0) < node.maxRank &&
     getRemainingTalentPoints(currentJobId, jobLevel, allocations, node.job) > 0 &&
@@ -266,7 +282,7 @@ export function canDeallocateTalent(
   const current = allocations[node.id] ?? 0;
   if (current <= 0) return false;
   const next: Record<string, number> = { ...allocations, [node.id]: current - 1 };
-  return getJobTalents(node.job)
+  return allJobTalents(node.job)
     .filter((other) => other.branch === node.branch && (next[other.id] ?? 0) > 0)
     .every(
       (other) =>
@@ -282,9 +298,10 @@ export function allocateTalent(
   jobLevel: number,
   allocations: TalentAllocationMap,
   lockedSpec?: number,
+  profile?: AdvancedProfile,
 ): { readonly changed: boolean; readonly talents: Record<string, number>; readonly spec: number | undefined } {
   const node = TALENT_CATALOG[talentId];
-  if (!node || !canAllocateTalent(node, currentJobId, jobLevel, allocations, lockedSpec)) {
+  if (!node || !canAllocateTalent(node, currentJobId, jobLevel, allocations, lockedSpec, profile)) {
     return { changed: false, talents: { ...allocations }, spec: lockedSpec };
   }
   const next: Record<string, number> = {
@@ -323,6 +340,7 @@ export function sanitizeTalentAllocations(
   currentJobId: JobId,
   jobLevel: number,
   lockedSpec?: number,
+  profile?: AdvancedProfile,
 ): Record<string, number> {
   const valid = entries
     .filter(([id, pts]) => !!TALENT_CATALOG[id] && Number.isInteger(pts) && pts > 0)
@@ -342,7 +360,7 @@ export function sanitizeTalentAllocations(
     progressed = false;
     for (const [id, target] of valid) {
       const node = TALENT_CATALOG[id]!;
-      while ((out[id] ?? 0) < target && canAllocateTalent(node, currentJobId, jobLevel, out, lockedSpec)) {
+      while ((out[id] ?? 0) < target && canAllocateTalent(node, currentJobId, jobLevel, out, lockedSpec, profile)) {
         out[id] = (out[id] ?? 0) + 1;
         progressed = true;
       }

@@ -1,3 +1,4 @@
+import { meetsRescueRequirements } from '../characters/advancement';
 import { REGION_ACHIEVEMENTS } from '../achievements/region-achievements';
 import {
   measureAchievement, normalizeAchievements, settleAchievementRun, SHADOW_DYE, unlockAchievementDye, type AchievementProgress,
@@ -78,7 +79,8 @@ export function planRunSettlement(input: RunSettlementInput): RunSettlement | un
   const regularStage = stage ? getStageById(stage, true) : undefined;
   const stageFinalBoss = regularStage?.mvp?.id ?? (stage ? getSpecialStageById(stage)?.mvp?.id : undefined);
   const previousCharacter = normalizeCharacter(savedCharacter);
-  const story = rewards.completedStory === 'glast_rescue' && (stage !== 'glast_rescue' || !rewards.win ||
+  const story = rewards.completedStory === 'glast_rescue' && (
+    stage !== 'glast_rescue' || !rewards.win || !meetsRescueRequirements(previousCharacter) ||
     (rewards.skipped ? !canSkipStory(roster, characterId, stage) : !rewards.mvps?.includes('dark_lord')))
     ? undefined : rewards.completedStory;
   const payout = story ? storyPayout(previousCharacter, story, rewards.storyChoice ?? {}) : undefined;
@@ -101,6 +103,7 @@ export function planRunSettlement(input: RunSettlementInput): RunSettlement | un
   const updatedCharacter = {
     ...character,
     ...(story ? {
+      ...(payout?.advancedJob && { advancedJob: payout.advancedJob }),
       ...(story === 'glast_rescue' && { glastRescued: true }),
       stagesCleared: [...new Set([...(character.stagesCleared ?? []), story])],
       ...(payout?.weapon && { storyWeapon: true, storyWeaponIds: [payout.weapon] }),

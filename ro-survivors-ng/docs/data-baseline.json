@@ -244,8 +244,8 @@
     "source": "src/game/skills/data/skill-wiki-meta.data.json",
     "field": "tagLabelKeys",
     "mode": "values",
-    "count": 25,
-    "sha256": "1bef9dc995af6edbb1177650263e8f9bc85056f57bbe4ffd7e328f5cda2b8f59"
+    "count": 26,
+    "sha256": "f9485682f9724982a884e2c145ec039ec8a0623bebcafb85ebd64a665d1ebd37"
   },
   {
     "id": "skill.wikiTargets",

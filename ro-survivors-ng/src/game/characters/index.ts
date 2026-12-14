@@ -9,7 +9,7 @@ export {
 export type { CharacterCreation, CharacterRunResult } from './character.rules';
 export type { CharacterJobReference } from './character-jobs.schema';
 export {
-  BASE_LEVEL_CAP, CURRENT_LEVEL_RULES, JOB_LEVEL_CAP, PRIMARY_STATS, STAT_MAXIMUM, STAT_MINIMUM,
+  BASE_LEVEL_CAP, CURRENT_LEVEL_RULES, JOB_LEVEL_CAP, jobLevelLimit, PRIMARY_STATS, STAT_MAXIMUM, STAT_MINIMUM,
   baseExperienceToNext, canRaiseStat, grantExperience, initialStats, jobExperienceToNext, jobRankOffset,
   remainingStatPoints, rollStartingStats, statBudget, statUpgradeCost,
 } from './character-growth.rules';
@@ -39,3 +39,4 @@ export {
 // 紙娃娃在啟動時需要角色的武器類型。直接轉匯識別碼可讓卡片與道具目錄維持延遲載入。
 export { WeaponType } from '../items/item-identifiers';
 export { draftClothRows, resolveDraftLook, generateDraftName } from './creation/draft-appearance';
+export * from './advancement';

@@ -1,3 +1,4 @@
+import { type AdvancedProfile, meetsRescueRequirements, rescueComplete } from '../../characters/advancement';
 /**
  * 廣場跳過故事資格與進度結算純規則。
  * 來源對齊：
@@ -42,9 +43,7 @@ export function isSkippableStoryId(stageId: string): stageId is SkippableStoryId
 }
 
 /** 檢查故事資格時只讀取角色身分與通關紀錄。 */
-export type StorySkipRosterEntry = Pick<CharacterV1, 'id' | 'stagesCleared' | 'promotion' | 'glastRescued' | 'jobLevel' | 'mvpsDefeated'> & {
-  readonly dev?: unknown;
-};
+export type StorySkipRosterEntry = Pick<CharacterV1, 'id' | 'stagesCleared' | 'promotion' | 'glastRescued' | 'jobLevel' | 'mvpsDefeated'> & AdvancedProfile;
 
 /** 判定是否為開發測試角色（同時相容原作 `char.dev` 與新版 `id === 'dev'`）。 */
 export function isDevCharacter(character: Pick<StorySkipRosterEntry, 'id' | 'dev'>): boolean {
@@ -53,10 +52,10 @@ export function isDevCharacter(character: Pick<StorySkipRosterEntry, 'id' | 'dev
 
 /** 判定單一角色是否已完成指定故事（對齊原作 `P3` 內部條件 `t(o)`）。 */
 export function hasClearedStory(
-  character: Pick<StorySkipRosterEntry, 'stagesCleared' | 'promotion' | 'glastRescued'>,
+  character: Pick<StorySkipRosterEntry, 'stagesCleared' | 'promotion' | 'glastRescued'> & AdvancedProfile,
   storyId: SkippableStoryId,
 ): boolean {
-  if (storyId === SkippableStoryId.GlastRescue) return character.glastRescued === true;
+  if (storyId === SkippableStoryId.GlastRescue) return rescueComplete(character);
   return (character.stagesCleared ?? []).includes(storyId) || (storyId === SkippableStoryId.PrtCastle && Boolean(character.promotion));
 }
 
@@ -74,8 +73,7 @@ export function canSkipStory(
   if (!isSkippableStoryId(storyId)) return false;
   const target = roster.find((entry) => entry.id === characterId);
   if (!target || isDevCharacter(target) || hasClearedStory(target, storyId)) return false;
-  if (storyId === SkippableStoryId.GlastRescue &&
-      ((target.jobLevel ?? 0) < 50 || !target.mvpsDefeated?.includes('baphomet'))) return false;
+  if (storyId === SkippableStoryId.GlastRescue && !meetsRescueRequirements(target)) return false;
   return roster.some(
     (other) => other.id !== characterId && !isDevCharacter(other) && hasClearedStory(other, storyId),
   );

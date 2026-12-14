@@ -110,3 +110,31 @@ it('逾時判負，救援跳過必須另有正式角色已完成，本人也須�
   expect(planRunSettlement({ ...input, rewards: hunt })?.roster[0].glastRescued).toBeFalsy();
   expect(planRunSettlement({ ...input, rewards: { ...hunt, stage: config.stageId } })?.roster[0].glastRescued).toBe(true);
 });
+
+it('只有本人合格的救援勝利或同帳號合法跳過才能獲得相符的進階職業', () => {
+  const knight = { ...character, job: 'knight' as const, promotion: 'knight' as const };
+  const other = { ...knight, id: 'other', glastRescued: true, advancedJob: 'lord_knight' as const };
+  const roster = [knight, other];
+  const choice = { advancedJob: 'lord_knight' as const };
+  expect(skippedStoryRewards([knight, { ...other, advancedJob: undefined }], 'hero', config.stageId, choice)).toBeUndefined();
+  const rewards = skippedStoryRewards(roster, 'hero', config.stageId, choice)!;
+  const input = { roster, characterId: 'hero', stash: config.stash, pets: parsePetCollection({}),
+    cosmetics: parseCosmeticCollection({}), mode: RunMode.Expedition, settledIds: new Set<string>(),
+    now: 0, makeUid: () => 'gear', rewards };
+  const result = planRunSettlement(input)!.roster;
+  expect(result[0]).toMatchObject({ glastRescued: true, job: 'knight', jobLevel: 50, jobExp: 0, ...choice });
+  expect(skippedStoryRewards(result, 'hero', config.stageId, choice)).toBeUndefined();
+  const duel = { ...rewards, skipped: false, mvps: ['dark_lord'] };
+  expect(planRunSettlement({ ...input, rewards: duel })!.roster[0]).toMatchObject(choice);
+  for (const invalid of [
+    { ...duel, stage: 'glast_heim' }, { ...duel, completedStory: undefined }, { ...duel, win: false },
+    { ...duel, mvps: [] }, { ...duel, storyChoice: { advancedJob: 'paladin' as const } },
+  ]) {
+    expect(planRunSettlement({ ...input, rewards: invalid })!.roster[0].advancedJob).toBeUndefined();
+  }
+  for (const invalid of [{ ...knight, jobLevel: 49 }, { ...knight, mvpsDefeated: [] }]) {
+    const denied = planRunSettlement({ ...input, roster: [invalid], rewards: duel })!.roster[0];
+    expect(denied.advancedJob).toBeUndefined();
+    expect(denied.glastRescued).toBeFalsy();
+  }
+});

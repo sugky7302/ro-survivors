@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
-import type { Character } from '@game/characters';
+import { advancedJobNameKey, type Character } from '@game/characters';
 import type { JobId } from '@game/jobs';
 import { TranslatePipe } from '@web/adapters/locale';
 import { RoButtonDirective, RoWindowComponent } from '@web/ui/controls';
 import {
-  promotionTrialAvailable, type PromotionTrialReward, storyPromotions, storyWeaponIds, storyWeaponName,
+  promotionTrialAvailable, type PromotionTrialReward, storyAdvancement, storyPromotions, storyWeaponIds, storyWeaponName,
   type StoryRewardChoice,
 } from '@game/stages';
 import { PromotionTrialComponent } from './promotion-trial.component';
@@ -16,7 +16,7 @@ import { PromotionTrialComponent } from './promotion-trial.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ro-window
-      [windowTitle]="(promotions().length ? 'global.storyReward.choosePromotion' : 'global.storyReward.completed') | translate"
+      [windowTitle]="(advanced() ? 'global.advanceJobTitle' : promotions().length ? 'global.storyReward.choosePromotion' : 'global.storyReward.completed') | translate"
       [closable]="canCancel()" [closeLabel]="'global.storyReward.cancel' | translate" (closed)="cancelled.emit()">
       @if (canCancel()) {
         <p>{{ 'global.storyReward.skipDescription' | translate }}</p>
@@ -28,7 +28,12 @@ import { PromotionTrialComponent } from './promotion-trial.component';
         @for (id of weapons(); track id) {
           <button roButton type="button" (click)="chosen.emit({ weapon: id })">{{ weaponName(id) | translate }}</button>
         }
-        @if (!promotions().length && !weapons().length) {
+        @if (advanced(); as job) {
+          <button roButton type="button" variant="primary" (click)="chosen.emit({ advancedJob: job })">
+            {{ advancedName(job) | translate }}
+          </button>
+        }
+        @if (!advanced() && !promotions().length && !weapons().length) {
           <button roButton type="button" variant="primary" (click)="chosen.emit({})">
             {{ (canCancel() ? 'global.storyReward.skip' : 'global.storyReward.continue') | translate }}
           </button>
@@ -50,6 +55,8 @@ export class StoryRewardComponent {
   readonly chosen = output<StoryRewardChoice>();
   readonly cancelled = output<void>();
 
+  protected readonly advancedName = advancedJobNameKey;
+  protected readonly advanced = computed(() => storyAdvancement(this.character(), this.stageId()));
   protected readonly promotions = computed(() => storyPromotions(this.character(), this.stageId()));
   protected readonly trialJob = signal<JobId | null>(null);
   protected readonly trialPromotion = computed(() => this.promotions().find(({ id }) => id === this.trialJob()));

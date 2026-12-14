@@ -44,6 +44,7 @@ export function getBuffSnapshot(this: BattleBuffs): ActiveBuffSnapshot {
       case 'armor':
         snap.armor += b.value;
         break;
+      case 'advancedWard':
       case 'reduction':
         snap.reduction += b.value;
         break;

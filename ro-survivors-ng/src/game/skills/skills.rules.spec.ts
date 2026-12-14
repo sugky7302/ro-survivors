@@ -6,8 +6,8 @@ import { skills as SKILLS } from './data/skills.data.json';
 import { SkillTag } from './skill.constants';
 
 describe('skill-rules', () => {
-  it('收錄 181 種技能（active 86 / basic 64 / passive 29 / companion 2）', () => {
-    expect(skillsByKind('active')).toHaveLength(86);
+  it('收錄 254 種技能（active 159 / basic 64 / passive 29 / companion 2）', () => {
+    expect(skillsByKind('active')).toHaveLength(159);
     expect(skillsByKind('basic')).toHaveLength(64);
     expect(skillsByKind('passive')).toHaveLength(29);
     expect(skillsByKind('companion')).toHaveLength(2);
@@ -55,7 +55,7 @@ describe('技能標籤完整性', () => {
     const known = new Set(Object.values(SkillTag));
     const elements = new Set<SkillTag>([
       SkillTag.Neutral, SkillTag.Fire, SkillTag.Water, SkillTag.Wind,
-      SkillTag.Earth, SkillTag.Holy, SkillTag.Ghost,
+      SkillTag.Earth, SkillTag.Holy, SkillTag.Ghost, SkillTag.Poison,
     ]);
     const modes = new Set<SkillTag>([
       SkillTag.Single, SkillTag.Area, SkillTag.Melee, SkillTag.RangedStrike,

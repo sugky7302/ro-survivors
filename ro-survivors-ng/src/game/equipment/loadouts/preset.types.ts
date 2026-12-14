@@ -23,6 +23,7 @@ export interface LoadoutPresetData {
   readonly s: readonly [number, number, number, number, number, number];
   readonly t: Readonly<Record<string, number>>;
   readonly sp?: number;
+  readonly sp2?: number;
   readonly e: Readonly<Record<string, readonly [string, number]>>;
   readonly c?: Readonly<Record<string, readonly (number | null)[]>>;
   readonly d: number;

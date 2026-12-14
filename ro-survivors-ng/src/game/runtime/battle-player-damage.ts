@@ -215,6 +215,12 @@ export function hurtPlayer(
       if (bleedChance > 0 && this.rng() < bleedChance) {
         counterBleed(attacker, this.stats.maxHp * (1 + this.stats.dotDmg));
       }
+      const rejection = this.buffs.find(buff => buff.id === 'advanced_reject_sword' ||
+        buff.id === 'advanced_poison_react' || buff.id === 'advanced_reflect_shield');
+      if (rejection) {
+        this.applyRawDamageToMonster(attacker, Math.max(1, Math.round(attacker.damage * rejection.value)), false,
+          rejection.id, undefined, undefined, undefined, undefined, undefined, /* suppressProcs= */ true);
+      }
       const reflect = this.derived.ext['meleeReflect'] ?? 0;
       if (reflect > 0 && melee && Math.hypot(attacker.x - this.playerX, attacker.y - this.playerY) < attacker.def.radius + 16) {
         // 反射只造成一次直接扣血，不能再次觸發技能或擊殺裝備。

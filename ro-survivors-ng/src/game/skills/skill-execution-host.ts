@@ -104,6 +104,7 @@ export interface RuntimeSkillSlot {
 
 /** 提供施放時的唯讀數值，以及依序執行的戰鬥命令。選用命令由局內規則決定。 */
 export interface SkillExecutionHost {
+  readonly ownedSkills?: readonly RuntimeSkillSlot[];
   readonly playerX: number;
   readonly playerY: number;
   readonly playerHp: number;

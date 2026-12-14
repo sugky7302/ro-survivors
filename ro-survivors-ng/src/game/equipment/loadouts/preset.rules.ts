@@ -1,3 +1,4 @@
+import { secondarySpecialization } from '../../characters/advancement';
 /**
  * 角色配裝方案純規則：快照擷取（v9）、序列化長度檢查與套用還原（w9）。
  * 純函式不可變設計，完整支援跨未穿戴裝備借卡搬移與缺件容錯提醒。
@@ -73,6 +74,7 @@ export function captureLoadoutPreset(
     j: character.promotion ?? character.job,
     s: statsTuple,
     t: talents,
+    ...(secondarySpecialization(character) !== undefined ? { sp2: character.secondarySpec } : {}),
     ...(character.spec !== undefined ? { sp: character.spec } : {}),
     e: equippedMap,
     ...(Object.keys(cardsMap).length > 0 ? { c: cardsMap } : {}),
@@ -113,6 +115,7 @@ export function applyLoadoutPreset(
   }, translateKey ?? translateName, locale);
   let nextStats: CharacterStats = character.stats;
   let nextTalents: Record<string, number> = { ...character.talents };
+  let nextSecondary = secondarySpecialization(character);
   let nextSpec: number | undefined = character.spec;
   let nextLook = character.look;
   let nextPet = character.pet;
@@ -153,6 +156,7 @@ export function applyLoadoutPreset(
     });
   } else {
     const effectiveSpec = character.spec ?? preset.sp;
+    const profile = { ...character, spec: effectiveSpec, secondarySpec: nextSecondary ?? preset.sp2 };
     const rawEntries = Object.entries(preset.t ?? {}).filter(
       ([id, pts]) => !!getTalentById(id) && Number.isInteger(pts) && pts > 0,
     );
@@ -160,9 +164,12 @@ export function applyLoadoutPreset(
       rawEntries,
       job,
       character.jobLevel,
-      effectiveSpec,
+      effectiveSpec, profile,
     );
     nextTalents = sanitized;
+    if (Object.keys(sanitized).some(id => getTalentById(id)?.job === job)) {
+      nextSecondary = secondarySpecialization(profile);
+    }
     if (
       isSecondRank &&
       character.spec === undefined &&
@@ -344,6 +351,7 @@ export function applyLoadoutPreset(
     talents: nextTalents,
     equipped: nextEquipped,
     look: nextLook,
+    secondarySpec: nextSecondary,
     ...(nextSpec !== undefined ? { spec: nextSpec } : { spec: undefined }),
     ...(nextPet !== undefined ? { pet: nextPet } : { pet: undefined }),
   };

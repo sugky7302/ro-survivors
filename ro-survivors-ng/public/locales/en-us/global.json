@@ -226,5 +226,21 @@
     "gear": "Claim 1 Tier {tier} practice base · {item} ({slot})",
     "back": "Back to job selection",
     "skip": "Skip trial and promote"
+  },
+  "advanceJobTitle": "Advanced second job",
+  "advancedJobs": {
+    "lordKnight": "Lord Knight",
+    "paladin": "Paladin",
+    "highWizard": "High Wizard",
+    "professor": "Professor",
+    "sniper": "Sniper",
+    "clown": "Clown",
+    "highPriest": "High Priest",
+    "champion": "Champion",
+    "assassinCross": "Assassin Cross",
+    "stalker": "Stalker",
+    "whitesmith": "Mastersmith",
+    "creator": "Biochemist",
+    "gypsy": "Gypsy"
   }
 }

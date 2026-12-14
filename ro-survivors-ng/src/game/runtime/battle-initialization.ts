@@ -5,7 +5,7 @@ import { LATEST_SKILL_ATOMS_RULES } from '../skills/skill-programs.catalog';
 import { isGearInstance } from '../inventory/account-stash';
 import { readForgeState } from '../equipment/forge.rules';
 import { isSecondJobSkill } from '../skills/second-job-skills.catalog';
-import { JOB_LEVEL_CAP, jobRankOffset } from '../characters/character-growth.rules';
+import { jobLevelLimit, jobRankOffset } from '../characters/character-growth.rules';
 import { normalizeDifficulty } from '../difficulty/difficulty.rules';
 import { getJob } from '../jobs/jobs.rules';
 import { PET_CATALOG } from '../pets/pet.rules';
@@ -261,7 +261,7 @@ export function init(this: BattleInitialization, config: BattleInitConfig): Batt
 
   const jobDef = getJob(config.character.promotion ?? config.character.job) ?? getJob(config.character.job);
   const jobRank = getJob(config.character.job)?.rank ?? 1;
-  this.charJobLimit = JOB_LEVEL_CAP[jobRank];
+  this.charJobLimit = jobLevelLimit(config.character, jobRank);
   // 上游 Iw 將關卡門檻換成角色所在的轉職階段，再與當局職業等級比較。
   this.charJobStageCap = (script.jobCap ?? Infinity) + jobRankOffset(stageJobRank(script.stageTier)) - jobRankOffset(jobRank);
   this.playerBaseSpeed = jobDef?.speed ?? 140;

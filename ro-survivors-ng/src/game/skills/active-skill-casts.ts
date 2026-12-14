@@ -1,3 +1,5 @@
+import { ADVANCED_SKILLS } from './advanced-skills.catalog';
+import { castAdvancedSkill } from './advanced-casts';
 import { lookupCast, lookupSecondJobCast } from './casts/registry';
 import { getSkillProgram } from './skill-programs.catalog';
 import { executeSkillAtoms } from './skill-atom-executor';
@@ -121,7 +123,10 @@ export function executeActiveSkill(
   const deityRank = host.deityRank?.(spec.id) ?? 0;
   const upgrades = host.sharedSkillUpgrades?.(slot);
   const upAtCast = upgrades?.up ?? slot.mods;
-  const effective = computeEffectiveSkillMod(slot, spec, host.stats, host.derived, host.easyMode, upAtCast);
+  const modifiers = computeEffectiveSkillMod(slot, spec, host.stats, host.derived, host.easyMode, upAtCast);
+  const effective = (spec.type === 'single' || spec.aspects.includes('targets')) &&
+    (host.readBuff?.('targets') ?? 0) > 0
+    ? { ...modifiers, targetsBonus: modifiers.targetsBonus + 1 } : modifiers;
   host = withForgeSkillEvents(host, spec, effective, slot, upAtCast);
   const marketCry = usesMarketCry(slot, spec) ? host.readBuff?.('marketCry') ?? 0 : 0;
   const eff = marketCry > 0 ? {
@@ -135,6 +140,23 @@ export function executeActiveSkill(
   const baseDmg = spec.dmgBase > 0 ? spec.dmgBase : zeroDamage ? 0 : 14;
   const rawDamage = baseDmg * eff.dmgFactor;
   const hitFlags = mergeSkillHitFlags(spec.hit, host.derived.skillHitMods[spec.id]);
+
+  const advanced = ADVANCED_SKILLS.get(spec.id);
+  if (advanced) {
+    return castAdvancedSkill(advanced, slot, host, eff, hitFlags, groundCast, () => {
+      // 抄襲只借用普通傷害技，排除進階技能以防遞迴，不消耗被複製技能的冷卻。
+      const source = host.ownedSkills?.find(other => !other.isBasic && !ADVANCED_SKILLS.has(other.id) &&
+        (ACTIVE_SKILL_SPECS[other.id]?.dmgBase ?? 0) > 0);
+      if (!source) return false;
+      const boost = 0.65 * (1 + (host.stats.skillMods[slot.id]?.dmg ?? 0) + slot.mods.dmg);
+      return executeActiveSkill(source, {
+        ...host,
+        dealDirectDamage: hit => host.dealDirectDamage({ ...hit, rawDamage: hit.rawDamage * boost }),
+        spawnProjectile: shot => host.spawnProjectile({ ...shot, rawDamage: shot.rawDamage * boost }),
+        spawnZone: zone => host.spawnZone({ ...zone, rawDamagePerTick: zone.rawDamagePerTick * boost }),
+      });
+    });
+  }
 
   if (lookupSecondJobCast(spec.id)) {
     if (!host.secondJobSkillRules) return false;

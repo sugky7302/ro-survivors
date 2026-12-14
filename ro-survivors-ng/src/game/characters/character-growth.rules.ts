@@ -1,3 +1,4 @@
+import { activeAdvancement, type AdvancedProfile } from './advancement';
 import type { CharacterStats, PrimaryStat } from './character.types';
 
 // 來源：build/soul_linker-JI7_ZzFw.js 的 RQ、XK、NQ()、VQ()、yJ()、NP()、dU()。
@@ -138,4 +139,9 @@ export function migrateCharacterGrowth(state: GrowthState, rules: number, jobCap
     jobExp = Math.floor(migrated.exp);
   }
   return { level, exp, jobLevel, jobExp };
+}
+
+/** 進階只延長原二轉的等級上限，不改變關卡經驗的職階偏移。 */
+export function jobLevelLimit(hero: AdvancedProfile | undefined, rank: keyof typeof JOB_LEVEL_CAP): number {
+  return hero && activeAdvancement(hero) ? 100 : JOB_LEVEL_CAP[rank];
 }

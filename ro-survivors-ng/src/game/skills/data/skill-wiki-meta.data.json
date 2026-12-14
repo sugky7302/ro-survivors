@@ -108,6 +108,7 @@
     "earth": "skill.tag.earth",
     "holy": "skill.tag.holy",
     "ghost": "skill.tag.ghost",
+    "poison": "skill.tag.poison",
     "summon": "skill.tag.summon",
     "healing": "skill.tag.healing"
   },

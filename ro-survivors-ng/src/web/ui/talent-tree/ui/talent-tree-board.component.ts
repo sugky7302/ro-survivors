@@ -1,3 +1,4 @@
+import { activeAdvancement, secondarySpecialization, type AdvancedProfile } from '@game/characters';
 /**
  * 共用三分支天賦樹棋盤元件（供 web/pages/plaza/dialogs/character-panel 與 pages/talent-calculator 複用）。
  * 視覺結構與 SVG 折線箭頭對齊原作 talents.html / talents-C3qgea03.js。
@@ -21,7 +22,7 @@ import {
 import { baseSkillTooltipRows } from '@web/ui/skill';
 import {
   skillTooltipDescription, TALENT_POINTS_PER_ROW, talentRowRequirement, canAllocateTalent,
-  getBranchSpentPoints, getConflictingPath, getJobBranches, getJobTalents, getPrerequisiteIds,
+  getBranchSpentPoints, getConflictingPath, getJobBranches, characterTalents, getPrerequisiteIds,
   getTalentById, talentDescriptionKey, talentNameKey, talentBranchKey, getTalentTreeColumns,
   meetsPrerequisites, meetsRowRequirement, type TalentAllocationMap, type TalentBranchDefinition,
   type TalentNodeDefinition,
@@ -126,10 +127,12 @@ const WEAPON_LABEL_KEYS: Readonly<Record<WeaponType, string>> = {
             <div class="tree-desc">{{ branchKey(treeJobId(), tree.branch, 'description') | translate }}</div>
           }
 
-          @if (requireSpecialization() && lockedSpec() === undefined) {
+          @if (requireSpecialization() && (lockedSpec() === undefined || (tree.dimmed && canChooseSecondary()))) {
             <button class="spec-btn" type="button" (click)="selectSpecialization.emit(tree.branch.index)">
               {{ 'talent.tree.specializeIn' | translate: { branch: (branchKey(treeJobId(), tree.branch, 'name') | translate) } }}
             </button>
+          } @else if (requireSpecialization() && secondary() === tree.branch.index) {
+            <span class="spec-lock">{{ 'talent.specialization.secondary' | translate }}</span>
           } @else if (requireSpecialization() && tree.dimmed) {
             <span class="spec-lock" aria-hidden="true">🔒</span>
           }
@@ -568,6 +571,10 @@ export class TalentTreeBoardComponent {
   /** 完整天賦配點映射表 */
   readonly allocations = input.required<TalentAllocationMap>();
   /** 二轉已鎖定的專精分支索引（0..2 或 undefined） */
+  readonly profile = input<AdvancedProfile>();
+  readonly secondary = computed(() => secondarySpecialization(this.profile() ?? {}));
+  readonly canChooseSecondary = computed(() => !!activeAdvancement(this.profile() ?? {}) &&
+    this.secondary() === undefined);
   readonly lockedSpec = input<number | undefined>(undefined);
   readonly requireSpecialization = input(false);
   /** 點擊操作模式：加點或減點 */
@@ -600,15 +607,15 @@ export class TalentTreeBoardComponent {
     const spec = this.lockedSpec();
     const manifest = this.manifestService.manifest();
     const branches = getJobBranches(jobId);
-    const allJobNodes = getJobTalents(jobId);
-    const cols = getTalentTreeColumns(jobId);
+    const allJobNodes = characterTalents(jobId, this.profile());
+    const cols = getTalentTreeColumns(jobId, this.profile());
     const rows = Math.max(1, ...allJobNodes.map((n) => n.row + 1));
 
     return branches.map((branch) => {
       const nodes = allJobNodes.filter((n) => n.branch === branch.index);
       const spent = getBranchSpentPoints(jobId, branch.index, alloc);
       const totalRanks = nodes.reduce((sum, n) => sum + n.maxRank, 0);
-      const dimmed = spec !== undefined && spec !== branch.index;
+      const dimmed = spec !== undefined && spec !== branch.index && this.secondary() !== branch.index;
 
       const tiers = Array.from({ length: Math.max(0, rows - 1) }, (_, idx) => {
         // 原作 talentRowRequirement：騎乘分支（騎士／十字軍第 0 分支）第 2 列 2 點、第 5 列 19 點。
@@ -646,7 +653,7 @@ export class TalentTreeBoardComponent {
         const conflict = getConflictingPath(node, alloc) !== null;
         const rowOk = meetsRowRequirement(node, alloc);
         const prereqOk = meetsPrerequisites(node, alloc);
-        const canAdd = canAllocateTalent(node, curJob, jobLv, alloc, spec);
+        const canAdd = canAllocateTalent(node, curJob, jobLv, alloc, spec, this.profile());
 
         let stateClass = '';
         if (rank >= node.maxRank) stateClass = 'maxed';
@@ -777,7 +784,7 @@ export class TalentTreeBoardComponent {
       this.nodeDeallocate.emit(node.id);
     } else {
       const spec = this.lockedSpec();
-      if (this.requireSpecialization() && spec !== node.branch) return;
+      if (this.requireSpecialization() && spec !== node.branch && this.secondary() !== node.branch) return;
       this.nodeAllocate.emit(node.id);
     }
   }

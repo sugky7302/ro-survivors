@@ -29,7 +29,7 @@ export {
   getTalentPointsBudget,
   getTalentTreeColumns,
   getTotalSpentPoints,
-  talentRowRequirement,
+  characterTalents, talentRowRequirement,
   hasInvalidJobOrOverBudget,
   hasNoPathConflict,
   isAllocationTreeValid,

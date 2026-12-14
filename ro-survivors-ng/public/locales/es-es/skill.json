@@ -1251,6 +1251,7 @@
     "basicAttack": "Ataque básico"
   },
   "tag": {
+    "poison": "Veneno",
     "summon": "Invocación",
     "healing": "Curación",
     "melee": "Cuerpo a cuerpo",
@@ -1442,5 +1443,881 @@
     "name": "Imbuir con Tierra",
     "originalName": "Endow Quake",
     "tooltipDescription": "Convierte temporalmente los ataques básicos del arma en ataques de Tierra y aumenta su daño. Los impactos dañan a los enemigos cercanos."
+  },
+  "advancedConcentration": {
+    "name": "Concentration",
+    "originalName": "Concentration",
+    "tooltipDescription": "For 7 seconds, gain 20 haste and 5 percentage points of critical chance.",
+    "mastery": {
+      "1": "Duration +10%, cooldown haste +3.",
+      "2": "Duration +20%, cooldown haste +6.",
+      "3": "Duration +30%, cooldown haste +9.",
+      "4": "Duration +40%, cooldown haste +12.",
+      "5": "Duration +50%, cooldown haste +15."
+    }
+  },
+  "advancedTensionRelax": {
+    "name": "Relax",
+    "originalName": "Relax",
+    "tooltipDescription": "Below 60% HP, recover 15% max HP and regenerate 0.5% max HP per second for 6 seconds.",
+    "mastery": {
+      "1": "Duration +10%, cooldown haste +3.",
+      "2": "Duration +20%, cooldown haste +6.",
+      "3": "Duration +30%, cooldown haste +9.",
+      "4": "Duration +40%, cooldown haste +12.",
+      "5": "Duration +50%, cooldown haste +15."
+    }
+  },
+  "advancedSpiral": {
+    "name": "Spiral Pierce",
+    "originalName": "Spiral Pierce",
+    "tooltipDescription": "Strike one target five times, 0.12 seconds apart. The first hit stuns regular enemies for 0.7 seconds.",
+    "mastery": {
+      "1": "Damage +8%, cooldown haste +3.",
+      "2": "Damage +16%, cooldown haste +6.",
+      "3": "Damage +24%, cooldown haste +9.",
+      "4": "Damage +32%, cooldown haste +12.",
+      "5": "Damage +40%, cooldown haste +15."
+    }
+  },
+  "advancedAuraBlade": {
+    "name": "Aura Blade",
+    "originalName": "Aura Blade",
+    "tooltipDescription": "Empower your attacks for 8 seconds: damage +20%.",
+    "mastery": {
+      "1": "Duration +10%, cooldown haste +3.",
+      "2": "Duration +20%, cooldown haste +6.",
+      "3": "Duration +30%, cooldown haste +9.",
+      "4": "Duration +40%, cooldown haste +12.",
+      "5": "Duration +50%, cooldown haste +15."
+    }
+  },
+  "advancedParrying": {
+    "name": "Parrying",
+    "originalName": "Parrying",
+    "tooltipDescription": "For 5 seconds, block 25% of incoming attacks.",
+    "mastery": {
+      "1": "Duration +10%, cooldown haste +3.",
+      "2": "Duration +20%, cooldown haste +6.",
+      "3": "Duration +30%, cooldown haste +9.",
+      "4": "Duration +40%, cooldown haste +12.",
+      "5": "Duration +50%, cooldown haste +15."
+    }
+  },
+  "advancedBerserk": {
+    "name": "Berserk",
+    "originalName": "Berserk",
+    "tooltipDescription": "Below 60% HP, gain 35% damage and 20 haste for 6 seconds.",
+    "mastery": {
+      "1": "Duration +10%, cooldown haste +3.",
+      "2": "Duration +20%, cooldown haste +6.",
+      "3": "Duration +30%, cooldown haste +9.",
+      "4": "Duration +40%, cooldown haste +12.",
+      "5": "Duration +50%, cooldown haste +15."
+    }
+  },
+  "advancedMartyr": {
+    "name": "Martyr's Reckoning",
+    "originalName": "Martyr's Reckoning",
+    "tooltipDescription": "Above 35% HP, spend 5% max HP to blast a target and nearby enemies. Each HP spent adds one point of damage. Nearby enemies take 70% damage.",
+    "mastery": {
+      "1": "Damage +8%, cooldown haste +3.",
+      "2": "Damage +16%, cooldown haste +6.",
+      "3": "Damage +24%, cooldown haste +9.",
+      "4": "Damage +32%, cooldown haste +12.",
+      "5": "Damage +40%, cooldown haste +15."
+    }
+  },
+  "advancedDefender": {
+    "name": "Defender",
+    "originalName": "Defender",
+    "tooltipDescription": "Raise a defensive barrier that grants 20% damage reduction for 6 seconds.",
+    "mastery": {
+      "1": "Duration +10%, cooldown haste +3.",
+      "2": "Duration +20%, cooldown haste +6.",
+      "3": "Duration +30%, cooldown haste +9.",
+      "4": "Duration +40%, cooldown haste +12.",
+      "5": "Duration +50%, cooldown haste +15."
+    }
+  },
+  "advancedPressure": {
+    "name": "Pressure",
+    "originalName": "Pressure",
+    "tooltipDescription": "A holy pillar strikes a group. Bosses take 25% more damage.",
+    "mastery": {
+      "1": "Damage +8%, cooldown haste +3.",
+      "2": "Damage +16%, cooldown haste +6.",
+      "3": "Damage +24%, cooldown haste +9.",
+      "4": "Damage +32%, cooldown haste +12.",
+      "5": "Damage +40%, cooldown haste +15."
+    }
+  },
+  "advancedGospel": {
+    "name": "Gospel",
+    "originalName": "Gospel",
+    "tooltipDescription": "Recover 10% HP and gain 12% damage reduction for 6 seconds.",
+    "mastery": {
+      "1": "Duration +10%, cooldown haste +3.",
+      "2": "Duration +20%, cooldown haste +6.",
+      "3": "Duration +30%, cooldown haste +9.",
+      "4": "Duration +40%, cooldown haste +12.",
+      "5": "Duration +50%, cooldown haste +15."
+    }
+  },
+  "advancedShieldChain": {
+    "name": "Shield Chain",
+    "originalName": "Shield Chain",
+    "tooltipDescription": "Hit one enemy five times with a chained shield strike.",
+    "mastery": {
+      "1": "Damage +8%, cooldown haste +3.",
+      "2": "Damage +16%, cooldown haste +6.",
+      "3": "Damage +24%, cooldown haste +9.",
+      "4": "Damage +32%, cooldown haste +12.",
+      "5": "Damage +40%, cooldown haste +15."
+    }
+  },
+  "advancedReflectShield": {
+    "name": "Reflect Shield",
+    "originalName": "Reflect Shield",
+    "tooltipDescription": "For 5 seconds, reflect 30% of an attacker's base attack when hit.",
+    "mastery": {
+      "1": "Duration +10%, cooldown haste +3.",
+      "2": "Duration +20%, cooldown haste +6.",
+      "3": "Duration +30%, cooldown haste +9.",
+      "4": "Duration +40%, cooldown haste +12.",
+      "5": "Duration +50%, cooldown haste +15."
+    }
+  },
+  "advancedMagicPower": {
+    "name": "Mystical Amplification",
+    "originalName": "Mystical Amplification",
+    "tooltipDescription": "Increase damage by 25% for 7 seconds.",
+    "mastery": {
+      "1": "Duration +10%, cooldown haste +3.",
+      "2": "Duration +20%, cooldown haste +6.",
+      "3": "Duration +30%, cooldown haste +9.",
+      "4": "Duration +40%, cooldown haste +12.",
+      "5": "Duration +50%, cooldown haste +15."
+    }
+  },
+  "advancedGanbantein": {
+    "name": "Ganbantein",
+    "originalName": "Ganbantein",
+    "tooltipDescription": "Disrupt a group's defenses. For 4 seconds, it takes 12% more damage and deals 10% less damage.",
+    "mastery": {
+      "1": "Damage +8%, cooldown haste +3.",
+      "2": "Damage +16%, cooldown haste +6.",
+      "3": "Damage +24%, cooldown haste +9.",
+      "4": "Damage +32%, cooldown haste +12.",
+      "5": "Damage +40%, cooldown haste +15."
+    }
+  },
+  "advancedGravity": {
+    "name": "Gravitation Field",
+    "originalName": "Gravitation Field",
+    "tooltipDescription": "Create a fixed gravity well with four pulses, 0.55 seconds apart. Each pulse slows enemies by 50% for 0.8 seconds.",
+    "mastery": {
+      "1": "Damage +8%, cooldown haste +3.",
+      "2": "Damage +16%, cooldown haste +6.",
+      "3": "Damage +24%, cooldown haste +9.",
+      "4": "Damage +32%, cooldown haste +12.",
+      "5": "Damage +40%, cooldown haste +15."
+    }
+  },
+  "advancedNapalmVulcan": {
+    "name": "Napalm Vulcan",
+    "originalName": "Napalm Vulcan",
+    "tooltipDescription": "Five psychic blasts strike enemies around the target.",
+    "mastery": {
+      "1": "Damage +8%, cooldown haste +3.",
+      "2": "Damage +16%, cooldown haste +6.",
+      "3": "Damage +24%, cooldown haste +9.",
+      "4": "Damage +32%, cooldown haste +12.",
+      "5": "Damage +40%, cooldown haste +15."
+    }
+  },
+  "advancedMagicCrasher": {
+    "name": "Stave Crasher",
+    "originalName": "Stave Crasher",
+    "tooltipDescription": "Crash magical and physical power into a target, splashing 50% damage to nearby enemies.",
+    "mastery": {
+      "1": "Damage +8%, cooldown haste +3.",
+      "2": "Damage +16%, cooldown haste +6.",
+      "3": "Damage +24%, cooldown haste +9.",
+      "4": "Damage +32%, cooldown haste +12.",
+      "5": "Damage +40%, cooldown haste +15."
+    }
+  },
+  "advancedSoulDrain": {
+    "name": "Soul Drain",
+    "originalName": "Soul Drain",
+    "tooltipDescription": "Damage a group and recover 3% HP for each enemy defeated by the blast.",
+    "mastery": {
+      "1": "Damage +8%, cooldown haste +3.",
+      "2": "Damage +16%, cooldown haste +6.",
+      "3": "Damage +24%, cooldown haste +9.",
+      "4": "Damage +32%, cooldown haste +12.",
+      "5": "Damage +40%, cooldown haste +15."
+    }
+  },
+  "advancedFog": {
+    "name": "Wall of Fog",
+    "originalName": "Wall of Fog",
+    "tooltipDescription": "Leave fixed mist at your feet with four pulses, 0.65 seconds apart. Each pulse blinds regular enemies for 0.75 seconds and slows enemies by 50% for 0.95 seconds.",
+    "mastery": {
+      "1": "Damage +8%, cooldown haste +3.",
+      "2": "Damage +16%, cooldown haste +6.",
+      "3": "Damage +24%, cooldown haste +9.",
+      "4": "Damage +32%, cooldown haste +12.",
+      "5": "Damage +40%, cooldown haste +15."
+    }
+  },
+  "advancedSpiderWeb": {
+    "name": "Spider Web",
+    "originalName": "Spider Web",
+    "tooltipDescription": "Bind a group for 1 second and slow it for 2 seconds.",
+    "mastery": {
+      "1": "Damage +8%, cooldown haste +3.",
+      "2": "Damage +16%, cooldown haste +6.",
+      "3": "Damage +24%, cooldown haste +9.",
+      "4": "Damage +32%, cooldown haste +12.",
+      "5": "Damage +40%, cooldown haste +15."
+    }
+  },
+  "advancedSoulBurn": {
+    "name": "Soul Burn",
+    "originalName": "Soul Burn",
+    "tooltipDescription": "Strike a group and reduce its attack damage by 15% for 4 seconds.",
+    "mastery": {
+      "1": "Damage +8%, cooldown haste +3.",
+      "2": "Damage +16%, cooldown haste +6.",
+      "3": "Damage +24%, cooldown haste +9.",
+      "4": "Damage +32%, cooldown haste +12.",
+      "5": "Damage +40%, cooldown haste +15."
+    }
+  },
+  "advancedMindBreaker": {
+    "name": "Mind Breaker",
+    "originalName": "Mind Breaker",
+    "tooltipDescription": "Attack a group and expose it for 4 seconds. Regular enemies take 14% more damage, bosses 8%.",
+    "mastery": {
+      "1": "Damage +8%, cooldown haste +3.",
+      "2": "Damage +16%, cooldown haste +6.",
+      "3": "Damage +24%, cooldown haste +9.",
+      "4": "Damage +32%, cooldown haste +12.",
+      "5": "Damage +40%, cooldown haste +15."
+    }
+  },
+  "advancedDoubleCasting": {
+    "name": "Double Casting",
+    "originalName": "Double Casting",
+    "tooltipDescription": "For 10 seconds, your next two offensive casts each repeat once.",
+    "mastery": {
+      "1": "Duration +10%, cooldown haste +3.",
+      "2": "Duration +20%, cooldown haste +6.",
+      "3": "Duration +30%, cooldown haste +9.",
+      "4": "Duration +40%, cooldown haste +12.",
+      "5": "Duration +50%, cooldown haste +15."
+    }
+  },
+  "advancedMemorize": {
+    "name": "Memorize",
+    "originalName": "Memorize",
+    "tooltipDescription": "For 7 seconds, gain 30% casting haste and 10 cooldown haste.",
+    "mastery": {
+      "1": "Duration +10%, cooldown haste +3.",
+      "2": "Duration +20%, cooldown haste +6.",
+      "3": "Duration +30%, cooldown haste +9.",
+      "4": "Duration +40%, cooldown haste +12.",
+      "5": "Duration +50%, cooldown haste +15."
+    }
+  },
+  "advancedFalconAssault": {
+    "name": "Falcon Assault",
+    "originalName": "Falcon Assault",
+    "tooltipDescription": "A falcon strikes the target five times.",
+    "mastery": {
+      "1": "Damage +8%, cooldown haste +3.",
+      "2": "Damage +16%, cooldown haste +6.",
+      "3": "Damage +24%, cooldown haste +9.",
+      "4": "Damage +32%, cooldown haste +12.",
+      "5": "Damage +40%, cooldown haste +15."
+    }
+  },
+  "advancedWindWalk": {
+    "name": "Wind Walk",
+    "originalName": "Wind Walk",
+    "tooltipDescription": "For 8 seconds, gain 15% movement speed and 10% dodge chance.",
+    "mastery": {
+      "1": "Duration +10%, cooldown haste +3.",
+      "2": "Duration +20%, cooldown haste +6.",
+      "3": "Duration +30%, cooldown haste +9.",
+      "4": "Duration +40%, cooldown haste +12.",
+      "5": "Duration +50%, cooldown haste +15."
+    }
+  },
+  "advancedAnkleSnare": {
+    "name": "Ankle Snare",
+    "originalName": "Ankle Snare",
+    "tooltipDescription": "Place a trap under the target. It stuns regular enemies for 1 second and slows them by 50% for 1.8 seconds.",
+    "mastery": {
+      "1": "Damage +8%, cooldown haste +3.",
+      "2": "Damage +16%, cooldown haste +6.",
+      "3": "Damage +24%, cooldown haste +9.",
+      "4": "Damage +32%, cooldown haste +12.",
+      "5": "Damage +40%, cooldown haste +15."
+    }
+  },
+  "advancedFreezingTrap": {
+    "name": "Freezing Trap",
+    "originalName": "Freezing Trap",
+    "tooltipDescription": "A freezing trap pulses twice. It freezes regular enemies for 1 second and slows enemies for 1.2 seconds.",
+    "mastery": {
+      "1": "Damage +8%, cooldown haste +3.",
+      "2": "Damage +16%, cooldown haste +6.",
+      "3": "Damage +24%, cooldown haste +9.",
+      "4": "Damage +32%, cooldown haste +12.",
+      "5": "Damage +40%, cooldown haste +15."
+    }
+  },
+  "advancedSharpshot": {
+    "name": "Sharp Shooting",
+    "originalName": "Sharp Shooting",
+    "tooltipDescription": "Fire a piercing arrow through every enemy in a straight lane, with 15 percentage points of extra critical chance.",
+    "mastery": {
+      "1": "Damage +8%, cooldown haste +3.",
+      "2": "Damage +16%, cooldown haste +6.",
+      "3": "Damage +24%, cooldown haste +9.",
+      "4": "Damage +32%, cooldown haste +12.",
+      "5": "Damage +40%, cooldown haste +15."
+    }
+  },
+  "advancedTrueSight": {
+    "name": "True Sight",
+    "originalName": "True Sight",
+    "tooltipDescription": "For 7 seconds, gain 10 percentage points of critical chance and 15% critical damage.",
+    "mastery": {
+      "1": "Duration +10%, cooldown haste +3.",
+      "2": "Duration +20%, cooldown haste +6.",
+      "3": "Duration +30%, cooldown haste +9.",
+      "4": "Duration +40%, cooldown haste +12.",
+      "5": "Duration +50%, cooldown haste +15."
+    }
+  },
+  "advancedMarionette": {
+    "name": "Marionette Control",
+    "originalName": "Marionette Control",
+    "tooltipDescription": "Stun a regular target for 1.1 seconds and strike its position twice, 0.65 seconds apart, damaging nearby enemies.",
+    "mastery": {
+      "1": "Damage +8%, cooldown haste +3.",
+      "2": "Damage +16%, cooldown haste +6.",
+      "3": "Damage +24%, cooldown haste +9.",
+      "4": "Damage +32%, cooldown haste +12.",
+      "5": "Damage +40%, cooldown haste +15."
+    }
+  },
+  "advancedFrostJoke": {
+    "name": "Frost Joke",
+    "originalName": "Frost Joke",
+    "tooltipDescription": "A chilling joke strikes nearby enemies and freezes regular enemies for 1 second.",
+    "mastery": {
+      "1": "Damage +8%, cooldown haste +3.",
+      "2": "Damage +16%, cooldown haste +6.",
+      "3": "Damage +24%, cooldown haste +9.",
+      "4": "Damage +32%, cooldown haste +12.",
+      "5": "Damage +40%, cooldown haste +15."
+    }
+  },
+  "advancedMoonlit": {
+    "name": "Sheltering Bliss",
+    "originalName": "Sheltering Bliss",
+    "tooltipDescription": "Create a performance field. Three waves damage and repel regular enemies.",
+    "mastery": {
+      "1": "Damage +8%, cooldown haste +3.",
+      "2": "Damage +16%, cooldown haste +6.",
+      "3": "Damage +24%, cooldown haste +9.",
+      "4": "Damage +32%, cooldown haste +12.",
+      "5": "Damage +40%, cooldown haste +15."
+    }
+  },
+  "advancedHermode": {
+    "name": "Hermode's Rod",
+    "originalName": "Hermode's Rod",
+    "tooltipDescription": "Raise a ward that grants 20% damage reduction for 5 seconds.",
+    "mastery": {
+      "1": "Duration +10%, cooldown haste +3.",
+      "2": "Duration +20%, cooldown haste +6.",
+      "3": "Duration +30%, cooldown haste +9.",
+      "4": "Duration +40%, cooldown haste +12.",
+      "5": "Duration +50%, cooldown haste +15."
+    }
+  },
+  "advancedTarot": {
+    "name": "Tarot Card of Fate",
+    "originalName": "Tarot Card of Fate",
+    "tooltipDescription": "Randomly deal 135% damage, or 90% damage with a 2-second 50% slow, or 90% damage with knockback. Each card is equally likely.",
+    "mastery": {
+      "1": "Damage +8%, cooldown haste +3.",
+      "2": "Damage +16%, cooldown haste +6.",
+      "3": "Damage +24%, cooldown haste +9.",
+      "4": "Damage +32%, cooldown haste +12.",
+      "5": "Damage +40%, cooldown haste +15."
+    }
+  },
+  "advancedSpecialSinger": {
+    "name": "Special Singer",
+    "originalName": "Special Singer",
+    "tooltipDescription": "A skilled performance grants 15% damage and 10 haste for 8 seconds.",
+    "mastery": {
+      "1": "Duration +10%, cooldown haste +3.",
+      "2": "Duration +20%, cooldown haste +6.",
+      "3": "Duration +30%, cooldown haste +9.",
+      "4": "Duration +40%, cooldown haste +12.",
+      "5": "Duration +50%, cooldown haste +15."
+    }
+  },
+  "advancedAssumptio": {
+    "name": "Assumptio",
+    "originalName": "Assumptio",
+    "tooltipDescription": "When enemies approach, protect yourself for 5 seconds with 30 percentage points of damage reduction, combined with other reductions up to the game's cap.",
+    "mastery": {
+      "1": "Duration +10%, cooldown haste +3.",
+      "2": "Duration +20%, cooldown haste +6.",
+      "3": "Duration +30%, cooldown haste +9.",
+      "4": "Duration +40%, cooldown haste +12.",
+      "5": "Duration +50%, cooldown haste +15."
+    }
+  },
+  "advancedBasilica": {
+    "name": "Basilica",
+    "originalName": "Basilica",
+    "tooltipDescription": "Consecrate nearby ground. Three pulses damage enemies and slow them.",
+    "mastery": {
+      "1": "Damage +8%, cooldown haste +3.",
+      "2": "Damage +16%, cooldown haste +6.",
+      "3": "Damage +24%, cooldown haste +9.",
+      "4": "Damage +32%, cooldown haste +12.",
+      "5": "Damage +40%, cooldown haste +15."
+    }
+  },
+  "advancedMeditatio": {
+    "name": "Meditatio",
+    "originalName": "Meditatio",
+    "tooltipDescription": "Recover 10% HP and regenerate 0.5% max HP per second for 6 seconds.",
+    "mastery": {
+      "1": "Duration +10%, cooldown haste +3.",
+      "2": "Duration +20%, cooldown haste +6.",
+      "3": "Duration +30%, cooldown haste +9.",
+      "4": "Duration +40%, cooldown haste +12.",
+      "5": "Duration +50%, cooldown haste +15."
+    }
+  },
+  "advancedLexAeterna": {
+    "name": "Lex Aeterna",
+    "originalName": "Lex Aeterna",
+    "tooltipDescription": "Mark a group for 4 seconds. Regular enemies take 18% more damage, bosses 10%.",
+    "mastery": {
+      "1": "Damage +8%, cooldown haste +3.",
+      "2": "Damage +16%, cooldown haste +6.",
+      "3": "Damage +24%, cooldown haste +9.",
+      "4": "Damage +32%, cooldown haste +12.",
+      "5": "Damage +40%, cooldown haste +15."
+    }
+  },
+  "advancedManaRecharge": {
+    "name": "Mana Recharge",
+    "originalName": "Mana Recharge",
+    "tooltipDescription": "Gain 20 haste for 7 seconds.",
+    "mastery": {
+      "1": "Duration +10%, cooldown haste +3.",
+      "2": "Duration +20%, cooldown haste +6.",
+      "3": "Duration +30%, cooldown haste +9.",
+      "4": "Duration +40%, cooldown haste +12.",
+      "5": "Duration +50%, cooldown haste +15."
+    }
+  },
+  "advancedGloria": {
+    "name": "Gloria",
+    "originalName": "Gloria",
+    "tooltipDescription": "For 7 seconds, gain 10 percentage points of critical chance and 10% critical damage.",
+    "mastery": {
+      "1": "Duration +10%, cooldown haste +3.",
+      "2": "Duration +20%, cooldown haste +6.",
+      "3": "Duration +30%, cooldown haste +9.",
+      "4": "Duration +40%, cooldown haste +12.",
+      "5": "Duration +50%, cooldown haste +15."
+    }
+  },
+  "advancedZen": {
+    "name": "Zen",
+    "originalName": "Zen",
+    "tooltipDescription": "For 10 seconds, empower your next three compatible attacks with an extra target.",
+    "mastery": {
+      "1": "Duration +10%, cooldown haste +3.",
+      "2": "Duration +20%, cooldown haste +6.",
+      "3": "Duration +30%, cooldown haste +9.",
+      "4": "Duration +40%, cooldown haste +12.",
+      "5": "Duration +50%, cooldown haste +15."
+    }
+  },
+  "advancedInvestigate": {
+    "name": "Occult Impaction",
+    "originalName": "Occult Impaction",
+    "tooltipDescription": "Drive a powerful strike into one enemy. Bosses take 25% more damage.",
+    "mastery": {
+      "1": "Damage +8%, cooldown haste +3.",
+      "2": "Damage +16%, cooldown haste +6.",
+      "3": "Damage +24%, cooldown haste +9.",
+      "4": "Damage +32%, cooldown haste +12.",
+      "5": "Damage +40%, cooldown haste +15."
+    }
+  },
+  "advancedGlacierFist": {
+    "name": "Tiger Fist",
+    "originalName": "Tiger Fist",
+    "tooltipDescription": "Punch a nearby target and hit surrounding enemies for 65% damage. Regular enemies hit are stunned for 1.4 seconds.",
+    "mastery": {
+      "1": "Damage +8%, cooldown haste +3.",
+      "2": "Damage +16%, cooldown haste +6.",
+      "3": "Damage +24%, cooldown haste +9.",
+      "4": "Damage +32%, cooldown haste +12.",
+      "5": "Damage +40%, cooldown haste +15."
+    }
+  },
+  "advancedChainCrush": {
+    "name": "Chain Crush Combo",
+    "originalName": "Chain Crush Combo",
+    "tooltipDescription": "Deliver five strikes followed by a stronger finishing hit.",
+    "mastery": {
+      "1": "Damage +8%, cooldown haste +3.",
+      "2": "Damage +16%, cooldown haste +6.",
+      "3": "Damage +24%, cooldown haste +9.",
+      "4": "Damage +32%, cooldown haste +12.",
+      "5": "Damage +40%, cooldown haste +15."
+    }
+  },
+  "advancedPalmStrike": {
+    "name": "Raging Palm Strike",
+    "originalName": "Raging Palm Strike",
+    "tooltipDescription": "A heavy palm strike damages and knocks back nearby enemies.",
+    "mastery": {
+      "1": "Damage +8%, cooldown haste +3.",
+      "2": "Damage +16%, cooldown haste +6.",
+      "3": "Damage +24%, cooldown haste +9.",
+      "4": "Damage +32%, cooldown haste +12.",
+      "5": "Damage +40%, cooldown haste +15."
+    }
+  },
+  "advancedSteelBody": {
+    "name": "Mental Strength",
+    "originalName": "Mental Strength",
+    "tooltipDescription": "For 5 seconds, gain 25 percentage points of damage reduction and 6 armor.",
+    "mastery": {
+      "1": "Duration +10%, cooldown haste +3.",
+      "2": "Duration +20%, cooldown haste +6.",
+      "3": "Duration +30%, cooldown haste +9.",
+      "4": "Duration +40%, cooldown haste +12.",
+      "5": "Duration +50%, cooldown haste +15."
+    }
+  },
+  "advancedSoulRend": {
+    "name": "Soul Breaker",
+    "originalName": "Soul Breaker",
+    "tooltipDescription": "A blade of mixed physical and magical power bursts on the target, dealing 40% damage to surrounding enemies.",
+    "mastery": {
+      "1": "Damage +8%, cooldown haste +3.",
+      "2": "Damage +16%, cooldown haste +6.",
+      "3": "Damage +24%, cooldown haste +9.",
+      "4": "Damage +32%, cooldown haste +12.",
+      "5": "Damage +40%, cooldown haste +15."
+    }
+  },
+  "advancedKatarMastery": {
+    "name": "Advanced Katar Mastery",
+    "originalName": "Advanced Katar Mastery",
+    "tooltipDescription": "For 8 seconds, gain 12% damage and 8 percentage points of critical chance.",
+    "mastery": {
+      "1": "Duration +10%, cooldown haste +3.",
+      "2": "Duration +20%, cooldown haste +6.",
+      "3": "Duration +30%, cooldown haste +9.",
+      "4": "Duration +40%, cooldown haste +12.",
+      "5": "Duration +50%, cooldown haste +15."
+    }
+  },
+  "advancedDeadlyPoison": {
+    "name": "Enchant Deadly Poison",
+    "originalName": "Enchant Deadly Poison",
+    "tooltipDescription": "Increase damage by 30% for 6 seconds.",
+    "mastery": {
+      "1": "Duration +10%, cooldown haste +3.",
+      "2": "Duration +20%, cooldown haste +6.",
+      "3": "Duration +30%, cooldown haste +9.",
+      "4": "Duration +40%, cooldown haste +12.",
+      "5": "Duration +50%, cooldown haste +15."
+    }
+  },
+  "advancedCreatePoison": {
+    "name": "Create Deadly Poison",
+    "originalName": "Create Deadly Poison",
+    "tooltipDescription": "Mix a poison patch under the target. Three pulses damage and poison enemies.",
+    "mastery": {
+      "1": "Damage +8%, cooldown haste +3.",
+      "2": "Damage +16%, cooldown haste +6.",
+      "3": "Damage +24%, cooldown haste +9.",
+      "4": "Damage +32%, cooldown haste +12.",
+      "5": "Damage +40%, cooldown haste +15."
+    }
+  },
+  "advancedMeteorAssault": {
+    "name": "Meteor Assault",
+    "originalName": "Meteor Assault",
+    "tooltipDescription": "Blast surrounding enemies and stun regular enemies for 0.8 seconds.",
+    "mastery": {
+      "1": "Damage +8%, cooldown haste +3.",
+      "2": "Damage +16%, cooldown haste +6.",
+      "3": "Damage +24%, cooldown haste +9.",
+      "4": "Damage +32%, cooldown haste +12.",
+      "5": "Damage +40%, cooldown haste +15."
+    }
+  },
+  "advancedPoisonReact": {
+    "name": "Poison React",
+    "originalName": "Poison React",
+    "tooltipDescription": "For 6 seconds, retaliate when hit with poison damage equal to 25% of the attacker's base attack.",
+    "mastery": {
+      "1": "Duration +10%, cooldown haste +3.",
+      "2": "Duration +20%, cooldown haste +6.",
+      "3": "Duration +30%, cooldown haste +9.",
+      "4": "Duration +40%, cooldown haste +12.",
+      "5": "Duration +50%, cooldown haste +15."
+    }
+  },
+  "advancedCloseConfine": {
+    "name": "Close Confine",
+    "originalName": "Close Confine",
+    "tooltipDescription": "Bind surrounding regular enemies for 1.2 seconds and slow enemies by 50% for 1.8 seconds.",
+    "mastery": {
+      "1": "Damage +8%, cooldown haste +3.",
+      "2": "Damage +16%, cooldown haste +6.",
+      "3": "Damage +24%, cooldown haste +9.",
+      "4": "Damage +32%, cooldown haste +12.",
+      "5": "Damage +40%, cooldown haste +15."
+    }
+  },
+  "advancedRejectSword": {
+    "name": "Reject Sword",
+    "originalName": "Reject Sword",
+    "tooltipDescription": "For 5 seconds, gain 12% damage reduction and reflect 35% of an attacker's base damage when hit.",
+    "mastery": {
+      "1": "Duration +10%, cooldown haste +3.",
+      "2": "Duration +20%, cooldown haste +6.",
+      "3": "Duration +30%, cooldown haste +9.",
+      "4": "Duration +40%, cooldown haste +12.",
+      "5": "Duration +50%, cooldown haste +15."
+    }
+  },
+  "advancedFullStrip": {
+    "name": "Full Strip",
+    "originalName": "Full Strip",
+    "tooltipDescription": "Mark enemies to take 15% more damage for 4 seconds. Bosses take 8% more.",
+    "mastery": {
+      "1": "Damage +8%, cooldown haste +3.",
+      "2": "Damage +16%, cooldown haste +6.",
+      "3": "Damage +24%, cooldown haste +9.",
+      "4": "Damage +32%, cooldown haste +12.",
+      "5": "Damage +40%, cooldown haste +15."
+    }
+  },
+  "advancedPreserve": {
+    "name": "Preserve",
+    "originalName": "Preserve",
+    "tooltipDescription": "Repeat one learned attack skill at 65% power. A direct strike is used until another attack is learned.",
+    "mastery": {
+      "1": "Damage +8%, cooldown haste +3.",
+      "2": "Damage +16%, cooldown haste +6.",
+      "3": "Damage +24%, cooldown haste +9.",
+      "4": "Damage +32%, cooldown haste +12.",
+      "5": "Damage +40%, cooldown haste +15."
+    }
+  },
+  "advancedChaseWalk": {
+    "name": "Chase Walk",
+    "originalName": "Chase Walk",
+    "tooltipDescription": "Hide for 3 seconds and gain 20% movement speed.",
+    "mastery": {
+      "1": "Duration +10%, cooldown haste +3.",
+      "2": "Duration +20%, cooldown haste +6.",
+      "3": "Duration +30%, cooldown haste +9.",
+      "4": "Duration +40%, cooldown haste +12.",
+      "5": "Duration +50%, cooldown haste +15."
+    }
+  },
+  "advancedStripArmor": {
+    "name": "Divest Armor",
+    "originalName": "Divest Armor",
+    "tooltipDescription": "Expose a group for 4 seconds. Regular enemies take 10% more damage, bosses 6%.",
+    "mastery": {
+      "1": "Damage +8%, cooldown haste +3.",
+      "2": "Damage +16%, cooldown haste +6.",
+      "3": "Damage +24%, cooldown haste +9.",
+      "4": "Damage +32%, cooldown haste +12.",
+      "5": "Damage +40%, cooldown haste +15."
+    }
+  },
+  "advancedCartTermination": {
+    "name": "Cart Termination",
+    "originalName": "Cart Termination",
+    "tooltipDescription": "A cart smashes the target. The central target takes 50% more damage.",
+    "mastery": {
+      "1": "Damage +8%, cooldown haste +3.",
+      "2": "Damage +16%, cooldown haste +6.",
+      "3": "Damage +24%, cooldown haste +9.",
+      "4": "Damage +32%, cooldown haste +12.",
+      "5": "Damage +40%, cooldown haste +15."
+    }
+  },
+  "advancedCartBoost": {
+    "name": "Cart Boost",
+    "originalName": "Cart Boost",
+    "tooltipDescription": "For 7 seconds, gain 20% movement speed and 10 haste.",
+    "mastery": {
+      "1": "Duration +10%, cooldown haste +3.",
+      "2": "Duration +20%, cooldown haste +6.",
+      "3": "Duration +30%, cooldown haste +9.",
+      "4": "Duration +40%, cooldown haste +12.",
+      "5": "Duration +50%, cooldown haste +15."
+    }
+  },
+  "advancedShatter": {
+    "name": "Meltdown",
+    "originalName": "Meltdown",
+    "tooltipDescription": "Sweep enemies around you and weaken their attacks by 20% for 4 seconds.",
+    "mastery": {
+      "1": "Damage +8%, cooldown haste +3.",
+      "2": "Damage +16%, cooldown haste +6.",
+      "3": "Damage +24%, cooldown haste +9.",
+      "4": "Damage +32%, cooldown haste +12.",
+      "5": "Damage +40%, cooldown haste +15."
+    }
+  },
+  "advancedHammerFall": {
+    "name": "Hammer Fall",
+    "originalName": "Hammer Fall",
+    "tooltipDescription": "Slam the ground around you, damaging enemies and stunning regular enemies for 1.3 seconds.",
+    "mastery": {
+      "1": "Damage +8%, cooldown haste +3.",
+      "2": "Damage +16%, cooldown haste +6.",
+      "3": "Damage +24%, cooldown haste +9.",
+      "4": "Damage +32%, cooldown haste +12.",
+      "5": "Damage +40%, cooldown haste +15."
+    }
+  },
+  "advancedWeaponRefine": {
+    "name": "Upgrade Weapon",
+    "originalName": "Upgrade Weapon",
+    "tooltipDescription": "Polish your weapon in combat. For 8 seconds, gain 8 percentage points of critical chance and 20% critical damage.",
+    "mastery": {
+      "1": "Duration +10%, cooldown haste +3.",
+      "2": "Duration +20%, cooldown haste +6.",
+      "3": "Duration +30%, cooldown haste +9.",
+      "4": "Duration +40%, cooldown haste +12.",
+      "5": "Duration +50%, cooldown haste +15."
+    }
+  },
+  "advancedOverthrustMax": {
+    "name": "Maximum Overthrust",
+    "originalName": "Maximum Overthrust",
+    "tooltipDescription": "Increase damage by 30% for 7 seconds.",
+    "mastery": {
+      "1": "Duration +10%, cooldown haste +3.",
+      "2": "Duration +20%, cooldown haste +6.",
+      "3": "Duration +30%, cooldown haste +9.",
+      "4": "Duration +40%, cooldown haste +12.",
+      "5": "Duration +50%, cooldown haste +15."
+    }
+  },
+  "advancedAcidBomb": {
+    "name": "Acid Demonstration",
+    "originalName": "Acid Demonstration",
+    "tooltipDescription": "Throw an explosive that deals 150% initial damage to elites and bosses. The acid pool then hits three times at 32% damage, 0.6 seconds apart.",
+    "mastery": {
+      "1": "Damage +8%, cooldown haste +3.",
+      "2": "Damage +16%, cooldown haste +6.",
+      "3": "Damage +24%, cooldown haste +9.",
+      "4": "Damage +32%, cooldown haste +12.",
+      "5": "Damage +40%, cooldown haste +15."
+    }
+  },
+  "advancedSphereMine": {
+    "name": "Summon Marine Sphere",
+    "originalName": "Summon Marine Sphere",
+    "tooltipDescription": "Prepare a living explosive under the target. It bursts after 0.7 seconds and knocks back regular enemies.",
+    "mastery": {
+      "1": "Damage +8%, cooldown haste +3.",
+      "2": "Damage +16%, cooldown haste +6.",
+      "3": "Damage +24%, cooldown haste +9.",
+      "4": "Damage +32%, cooldown haste +12.",
+      "5": "Damage +40%, cooldown haste +15."
+    }
+  },
+  "advancedCultivation": {
+    "name": "Cultivate Plant",
+    "originalName": "Cultivate Plant",
+    "tooltipDescription": "Grow a patch of spores. Four pulses damage and poison enemies.",
+    "mastery": {
+      "1": "Damage +8%, cooldown haste +3.",
+      "2": "Damage +16%, cooldown haste +6.",
+      "3": "Damage +24%, cooldown haste +9.",
+      "4": "Damage +32%, cooldown haste +12.",
+      "5": "Damage +40%, cooldown haste +15."
+    }
+  },
+  "advancedBerserkPitcher": {
+    "name": "Berserk Pitcher",
+    "originalName": "Berserk Pitcher",
+    "tooltipDescription": "A combat potion grants 20 haste and 10% damage for 7 seconds.",
+    "mastery": {
+      "1": "Duration +10%, cooldown haste +3.",
+      "2": "Duration +20%, cooldown haste +6.",
+      "3": "Duration +30%, cooldown haste +9.",
+      "4": "Duration +40%, cooldown haste +12.",
+      "5": "Duration +50%, cooldown haste +15."
+    }
+  },
+  "advancedSlimPitcher": {
+    "name": "Aid Condensed Potion",
+    "originalName": "Aid Condensed Potion",
+    "tooltipDescription": "Heal yourself and nearby allies. Healing starts at 12% max HP and scales up to twice that amount.",
+    "mastery": {
+      "1": "Healing +8%, cooldown haste +3.",
+      "2": "Healing +16%, cooldown haste +6.",
+      "3": "Healing +24%, cooldown haste +9.",
+      "4": "Healing +32%, cooldown haste +12.",
+      "5": "Healing +40%, cooldown haste +15."
+    }
+  },
+  "advancedFullProtection": {
+    "name": "Full Chemical Protection",
+    "originalName": "Full Chemical Protection",
+    "tooltipDescription": "For 6 seconds, gain 18% damage reduction and 3 armor.",
+    "mastery": {
+      "1": "Duration +10%, cooldown haste +3.",
+      "2": "Duration +20%, cooldown haste +6.",
+      "3": "Duration +30%, cooldown haste +9.",
+      "4": "Duration +40%, cooldown haste +12.",
+      "5": "Duration +50%, cooldown haste +15."
+    }
+  },
+  "advancedScream": {
+    "name": "Scream",
+    "originalName": "Scream",
+    "tooltipDescription": "A piercing scream strikes nearby enemies and stuns regular enemies for 1 second.",
+    "mastery": {
+      "1": "Damage +8%, cooldown haste +3.",
+      "2": "Damage +16%, cooldown haste +6.",
+      "3": "Damage +24%, cooldown haste +9.",
+      "4": "Damage +32%, cooldown haste +12.",
+      "5": "Damage +40%, cooldown haste +15."
+    }
   }
 }

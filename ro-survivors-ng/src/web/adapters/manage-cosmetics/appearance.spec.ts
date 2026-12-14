@@ -43,6 +43,11 @@ describe('紙娃娃與造型', () => {
     const knight = { ...character, job: 'knight' as const, promotion: 'knight' as const };
     const crusader = { ...character, job: 'crusader' as const, promotion: 'crusader' as const };
     expect(characterBodyKey(knight)).toBe('knight');
+    const lord = { ...knight, advancedJob: 'lord_knight' as const };
+    expect(characterBodyKey(lord)).toBe('lord_knight');
+    expect(characterBodyKey({ ...lord, talents: { 'knight.0.p0': 1 } })).toBe('lord_knight_peco');
+    expect(characterBodyKey({ ...crusader, advancedJob: 'paladin', talents: { 'crusader.0.p0': 1 } }))
+      .toBe('paladin_peco');
     expect(characterBodyKey({ ...knight, talents: { 'knight.0.p0': 1 } })).toBe('knight_peco');
     expect(characterBodyKey({ ...crusader, talents: { 'crusader.0.p0': 1 } })).toBe('crusader_peco');
     // 只認自己的第 0 列 p0 天賦；沒坐騎的職業與其他天賦都不改身體。

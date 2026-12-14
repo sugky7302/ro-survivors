@@ -12062,6 +12062,9 @@
     "name": "凱"
   },
   "specialization": {
+    "secondary": "第二專精",
+    "confirmAdvanced": "要選擇<b>{branch}</b>嗎？{job}可以專精兩個分支。兩個分支共用天賦點數。重置兩個專精共需 {price} 卡普拉點數。",
+    "resetAdvanced": "要重置{job}的兩個專精並取回全部二轉天賦點數嗎？費用為 {price} 卡普拉點數。目前持有 {kafra}。",
     "choose": "選擇",
     "confirmChoose": "要專精<b>{branch}</b>嗎？你只能在{job}的這個分支投入點數：會加入它的 2 個技能。要更改請在此面板重置（{price} 卡普拉點數）。",
     "confirmReset": "要花 {price} 卡普拉點數重置專精嗎？你會拿回{job}天賦樹的點數，並重新從三個分支中選一個。你有 {kafra}。",

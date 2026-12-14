@@ -92,7 +92,8 @@ export function tickSkillSlot(
     ? slot.maxCooldownMs <= BASIC_ATTACK_CAP_MS * rate : slot.maxCooldownMs === BASIC_ATTACK_CAP_MS);
   if (slot.cooldownMs > (atAttackCap ? 1e-6 : 0)) return;
 
-  const castSec = castTimeSeconds(skillBaseCastTime(spec), spec.castKind, host.stats.dex, host.stats.castHaste);
+  const castSec = castTimeSeconds(skillBaseCastTime(spec), spec.castKind, host.stats.dex,
+    host.stats.castHaste + (host.readBuff?.('castHaste') ?? 0));
   if (castSec > 0.02) {
     const range = castCheckReach(slot, spec, host);
     if (spec.type !== SkillType.Buff && !host.findNearestEnemy(range)) {
@@ -147,12 +148,16 @@ function releaseSkill(
   const attackHost = slot.isBasic && host.registerArtisanAttack
     ? withArtisanAttack(host, host.registerArtisanAttack) : host;
   const castHost = damageMultiplier > 1 ? withSkillHitContext(attackHost, { attackMultiplier: damageMultiplier }) : attackHost;
+  // 氣球只在可增加目標的攻擊實際出手後消耗，失去目標時保留層數。
+  const charged = (spec.type === SkillType.Single || spec.aspects.includes('targets')) &&
+    (host.readBuff?.('targets') ?? 0) > 0;
   const fired = executeActiveSkill(slot, castHost, undefined, undefined, groundCast);
   if (!fired) {
     slot.cooldownMs = 150;
     return;
   }
 
+  if (charged) host.spendBuff?.('targets');
   slot.casts += 1;
   host.onSkillCastComplete?.(spec.id);
 

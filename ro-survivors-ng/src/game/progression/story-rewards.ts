@@ -1,3 +1,4 @@
+import { type AdvancedJob, activeAdvancement, advancementFor, meetsRescueRequirements } from '../characters/advancement';
 import { characterJob, type Character } from '../characters';
 import type { JobId } from '../jobs';
 import { getEquipmentById } from '../equipment/equipment.rules';
@@ -17,6 +18,7 @@ const STORY_QUALITY = 2;
 
 /** 在故事結算時一起保存的武器、轉職及已完成的試煉獎勵。 */
 export interface StoryRewardChoice {
+  readonly advancedJob?: AdvancedJob;
   readonly weapon?: number;
   readonly promotion?: JobId;
   readonly trialReward?: PromotionTrialReward;
@@ -37,6 +39,12 @@ export function storyPromotions(character: Character, stageId: string) {
   }));
 }
 
+/** 只替本人符合古城入場條件且尚未進階的角色提供授職選項。 */
+export function storyAdvancement(character: Character, stageId: string): AdvancedJob | undefined {
+  if (stageId !== 'glast_rescue' || !meetsRescueRequirements(character) || activeAdvancement(character)) return;
+  return advancementFor(character);
+}
+
 /** 取出可選武器的名稱，缺少目錄時保留物品編號。 */
 export function storyWeaponName(id: number): string {
   return getEquipmentById(id)?.name ?? String(id);
@@ -52,5 +60,7 @@ export function storyPayout(character: Character, stageId: string, choice: Story
   }]);
   const trial = promotion && promotionTrialAvailable(character, stageId) &&
     (choice.trialReward === 'material' || choice.trialReward === 'gear') ? choice.trialReward : undefined;
-  return { weapon, promotion, gear, trial };
+  const route = storyAdvancement(character, stageId);
+  const advancedJob = choice.advancedJob === route ? route : undefined;
+  return { weapon, promotion, gear, trial, advancedJob };
 }

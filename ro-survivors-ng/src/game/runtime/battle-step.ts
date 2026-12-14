@@ -248,7 +248,7 @@ export function step(this: BattleStep, dtMs: number, input: BattleInput): Battle
     dtMs: clampedDtMs,
     playerX: this.playerX,
     playerY: this.playerY,
-    playerDead: this.dead || this.buffs.some(({ id }) => id === 'hidden'),
+    playerDead: this.dead || this.buffs.some(({ id }) => id === 'hidden' || id === 'advancedChase'),
     bounds: this.mapBounds,
     navigation: this.monsterNavigation,
     nowMs: this.elapsedMs,

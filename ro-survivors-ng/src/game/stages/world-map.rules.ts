@@ -1,3 +1,4 @@
+import { activeAdvancement, rescueComplete } from '../characters/advancement';
 import { getJob, isJobId, isSecondJob } from '../jobs/jobs.rules';
 import { towerMaximumFloor } from '../modes/endless-tower/floors.rules';
 import type { StageUnlockProgressInput, StageUnlockStatus } from './stage.types';
@@ -14,6 +15,7 @@ export function hasDefeatedMvp(mvpsDefeated: readonly string[], mvpId: string): 
 /** 將現行角色的職業轉為已取得的資格。尚未實作的路線不從等級、裝備或網址推定。 */
 function characterMilestones(progress: StageUnlockProgressInput): readonly JobMilestone[] {
   const job = progress.promotion ?? progress.job;
+  if (activeAdvancement(progress)) return [JobMilestone.Second, JobMilestone.AdvancedSecond];
   return job && isJobId(job) && isSecondJob(job) ? [JobMilestone.Second] : [];
 }
 
@@ -78,6 +80,6 @@ export function evaluateEntryRequirements(
     needMvpStage: previous ?? null, mvpOk: defeatedMvp && clearOk, gsOk, jobOk,
     ...(stage?.requiresPromotion || entry.anyMilestone ? { promotionOk } : {}),
     unlocked, closed, storyOk, missing, canEnter: !missing.length,
-    cleared: rescue ? progress.glastRescued === true : stage ? hasDefeatedMvp(defeated, stage.mvp.id) : false,
+    cleared: rescue ? rescueComplete(progress) : stage ? hasDefeatedMvp(defeated, stage.mvp.id) : false,
   };
 }

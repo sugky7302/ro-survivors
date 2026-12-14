@@ -39,6 +39,7 @@ export const SkillTag = {
   Earth: 'earth',
   Holy: 'holy',
   Ghost: 'ghost',
+  Poison: 'poison',
   Projectile: 'projectile',
   Ground: 'ground',
   Aura: 'aura',

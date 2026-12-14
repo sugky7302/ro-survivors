@@ -1,3 +1,4 @@
+import { activeAdvancement, advancedJobNameKey } from '@game/characters';
 /**
  * 角色面板 — 天賦分頁（#cp-tab-talents）。
  * 複用 web/ui/talent-tree 之 TalentTreeBoardComponent，支援一轉／二轉頁籤切換、加退點、免費重置天賦與 200 卡普拉重置二轉專精。
@@ -57,7 +58,7 @@ import { RoButtonDirective } from '@web/ui/controls';
         [currentJobId]="currentJob()"
         [jobLevel]="character().jobLevel"
         [allocations]="character().talents"
-        [lockedSpec]="effectiveLockedSpec()"
+        [profile]="character()" [lockedSpec]="effectiveLockedSpec()"
         [requireSpecialization]="isSpecializationTree()"
         [equippedWeaponType]="equippedWeaponType()"
         [hasShield]="hasShield()"
@@ -217,7 +218,10 @@ export class TalentsTabComponent {
     return getTotalSpentPoints(this.character().talents, jobId);
   }
 
+  /** 原職業和進階職業共用天賦樹，只有目前職業頁籤改用進階名稱。 */
   jobLabel(jobId: JobId): string {
+    const route = activeAdvancement(this.character());
+    if (route && jobId === this.currentJob()) return advancedJobNameKey(route);
     const job = getJob(jobId);
     return (this.character().look.gender === 'f' ? job?.femaleNameKey : undefined) ?? job?.nameKey ?? jobId;
   }

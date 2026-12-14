@@ -61,10 +61,10 @@ describe('game/talents 靜態資料完整性', () => {
     for (const id of skills) expect(getSkill(id)?.id, id).toBe(id);
   });
 
-  it('涵蓋全部 23 職業、每職 3 條分支與 1,498 個天賦節點', () => {
+  it('涵蓋全部 23 職業、每職 3 條分支與 1,571 個天賦節點', () => {
     expect(Object.keys(TALENT_JOB_META)).toHaveLength(23);
     expect(Object.keys(TALENT_BRANCHES_BY_JOB)).toHaveLength(23);
-    expect(Object.keys(TALENT_CATALOG)).toHaveLength(1498);
+    expect(Object.keys(TALENT_CATALOG)).toHaveLength(1571);
     for (const { id: jobId } of Object.values(TALENT_JOB_META)) {
       expect(getJobBranches(jobId)).toHaveLength(3);
       expect(getJobTalents(jobId).length).toBeGreaterThan(0);
