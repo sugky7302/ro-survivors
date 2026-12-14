@@ -2465,6 +2465,66 @@ function stageLootTip(slot, tier) {
   );
   return gl({uid:"", itemId, tier, quality, cards, affixes:[]}, `<div class="muted">${note}</div>`);
 }
+function specialPrizeTip(slot) {
+  const id = Number(slot.dataset.prize ?? slot.dataset.card);
+  if (Zt[id]) return rd(id);
+  const pet = B5[id];
+  if (pet) {
+    const neutral = vu(pet, tl[0].mult).join(" · "), loyal = vu(pet, 1).join(" · ");
+    return `<div class="tip-item"><img class="tip-icon" src="${Ee(id)}" alt=""><div>
+      <b>${Tc(kt(id))}</b><div class="muted">${d("Al salir del huevo (Neutral)")}</div>${neutral}
+      <div class="muted">${d("En Leal")}</div>${loyal}
+    </div></div>`;
+  }
+  const quality = MAYA_LAST_HIT_QUALITY;
+  const note = S("Vista previa del último golpe. La calidad y las propiedades de otros premios pueden variar.",
+    "Last-hit preview. Other drops may vary in quality and stats.",
+    "以最後一擊的聖物品質預覽。其他來源的品質與屬性可能不同。",
+    "Prévia do último golpe. A qualidade e os atributos de outros prêmios podem variar.",
+    "とどめ報酬のプレビューです。他の入手方法では品質や性能が異なる場合があります。");
+  return gl({ uid:"", itemId:id, tier:MAYA_WORLD_LOOT_TIER, ilvl:MAYA_WORLD_LOOT_LEVEL,
+    quality, cards:Array(ig(id, quality)).fill(null), affixes:[] }, `<div class="muted">${note}</div>`);
+}
+function bindStageTips(detail, lootTip, script) {
+  const mobTip = document.getElementById("skill-tip");
+  let tipTimer;
+  function hideTips() {
+    clearTimeout(tipTimer);
+    mobTip.classList.add("hidden");
+    ll();
+  }
+  function showTip(event) {
+    hideTips();
+    const target = event.target.closest("[data-mob], [data-gear], [data-card], [data-prize]");
+    if (!target) return;
+    const mob = target.dataset.mob;
+    const html = mob ? SG(mob, script?.()) : lootTip(target);
+    if (!html) return;
+    const tip = mob ? mobTip : itemTipElement();
+    if (mob) tip.classList.add("st-short");
+    tip.innerHTML = html;
+    // Measure before the previous icon's position can narrow the new tooltip.
+    tip.style.left = "0px";
+    tip.classList.remove("hidden");
+    const scale = Xi(), rect = target.getBoundingClientRect();
+    const {width, height} = tip.getBoundingClientRect();
+    const left = rect.left + (rect.width - width) / 2;
+    const top = rect.top - height - 10;
+    tip.style.left = `${Math.max(8, Math.min(innerWidth - width - 8, left)) / scale}px`;
+    tip.style.top = `${Math.max(8, top >= 8 ? top : Math.min(rect.bottom + 10, innerHeight - height - 8)) / scale}px`;
+  }
+  detail.onmouseover = showTip;
+  detail.onmouseleave = hideTips;
+  // A scroll caused by focusing or hovering a prize can fire after mouseover.
+  // On touch, scrolling away should dismiss the pinned preview.
+  detail.onscroll = tt ? hideTips : null;
+  detail.onclick = event => {
+    if (!tt) return;
+    showTip(event);
+    tipTimer = window.setTimeout(hideTips, 3000);
+  };
+  return hideTips;
+}
 function EG(a,e,t){
   const s=hl(a), solo=!t?.party, n=DA(a,s,solo), open=Ff(a,s,solo);
   const isGlastStory = stage => isStandaloneGame() && !t?.party && stage.id === "glast_heim";
@@ -2521,40 +2581,7 @@ try{ds.setItem(BA(a.id),JSON.stringify(open.map(p=>We[p].id)))}catch{}let o=Math
     q.textContent = d("Saltar historia");
     q.title = d("Ya la ha superado otro personaje de tu cuenta: te llevas su recompensa sin jugarla (sin EXP)");
   },u=()=>{hideTips();r();c()};
-  const detail = va("stg-detail"), mobTip = va("skill-tip");
-  let tipTimer;
-  function hideTips() {
-    clearTimeout(tipTimer);
-    mobTip.classList.add("hidden");
-    ll();
-  }
-  function showTip(event) {
-    hideTips();
-    const target = event.target.closest("[data-mob], .stg-loot");
-    if (!target) return;
-    const mob = target.dataset.mob;
-    const html = mob ? SG(mob, pt[We[o].id]) : stageLootTip(target, We[o].tier);
-    if (!html) return;
-    const tip = mob ? mobTip : itemTipElement();
-    if (mob) tip.classList.add("st-short");
-    tip.innerHTML = html;
-    // Measure before the previous icon's position can narrow the new tooltip.
-    tip.style.left = "0px";
-    tip.classList.remove("hidden");
-    const scale = Xi(), rect = target.getBoundingClientRect();
-    const {width, height} = tip.getBoundingClientRect();
-    const left = rect.left + (rect.width - width) / 2;
-    const top = rect.top - height - 10;
-    tip.style.left = `${Math.max(8, Math.min(innerWidth - width - 8, left)) / scale}px`;
-    tip.style.top = `${Math.max(8, top >= 8 ? top : Math.min(rect.bottom + 10, innerHeight - height - 8)) / scale}px`;
-  }
-  detail.onmouseover = showTip;
-  detail.onmouseleave = hideTips;
-  detail.onclick = event => {
-    if (!tt) return;
-    showTip(event);
-    tipTimer = window.setTimeout(hideTips, 3000);
-  };
+  const hideTips = bindStageTips(va("stg-detail"), target => stageLootTip(target, We[o].tier), () => pt[We[o].id]);
   va("stg-gs").innerHTML=`${d("Tu gearscore")}: <b>${s}</b>`,va("stg-close").onclick=()=>{ve("stages"),t&&t.onClose&&t.onClose()},va("stg-go").onclick=()=>{va("stg-go").disabled||(ve("stages"),e(We[o].id))},va("stg-skip").onclick=()=>{const p=storyStage(We[o]);va("stg-skip").classList.contains("hidden")||!p||!t||(ve("stages"),t.onSkip(p))},va("stg-story").onclick=()=>{const p=storyStage(We[o]);va("stg-story").disabled||!p||(ve("stages"),e(p))};const g=()=>document.querySelector("#stg-list .stg-card.sel"),y=()=>[va("stg-skip"),va("stg-story"),va("stg-go")].filter(p=>!p.classList.contains("hidden")&&!p.disabled);ro("stages",p=>{const b=p.focused;if(b!=null&&b.classList.contains("stg-card")){if(p.kind==="move"){const v=Un([...document.querySelectorAll("#stg-list .stg-card")],b,p.dx,p.dy);return v&&(v.click(),Ct(g())),!0}if(p.kind==="A"){const v=y(),x=v.find(k=>k.classList.contains("primary"))??v[0];return x&&Ct(x),!0}return!1}return b&&y().includes(b)?p.kind==="move"?(p.dx&&Ct(Un(y(),b,p.dx,0)??b),!0):p.kind==="B"?(Ct(g()),!0):!1:p.kind==="move"||p.kind==="enter"?(Ct(g()),!0):!1},p=>p&&y().includes(p)?[["A",p.textContent??""],...y().length>1?[["←/→","Historia / Partir"]]:[],["B","Volver"]]:[["A","Elegir"],["B","Cerrar"]]),u(),gt("stages")}const Se=a=>document.getElementById(a),ot=a=>a.replace(/[&<>"]/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[e]),ma=a=>`${Math.round(a*100)}%`,k0=[{id:"all",name:"Todo",slots:null},{id:"weapon",name:"Armas",slots:["weapon"]},{id:"head",name:"Cabeza",slots:["head_top","head_mid","head_low"]},{id:"armor",name:"Armadura",slots:["armor"]},{id:"shield",name:"Escudo",slots:["shield"]},{id:"garment",name:"Capa",slots:["garment"]},{id:"shoes",name:"Calzado",slots:["shoes"]},{id:"acc",name:"Accesorios",slots:["acc"]}],ZM="mats",CG=[Ut.phracon,Ut.emveretarcon,Ut.oridecon,Ut.elunium,Ut.enrichedOridecon,Ut.enrichedElunium],x0=[{id:"all",name:"Todo",slot:null},{id:"weapon",name:"Arma",slot:"weapon"},{id:"headgear",name:"Casco",slot:"headgear"},{id:"armor",name:"Armadura",slot:"armor"},{id:"shield",name:"Escudo",slot:"shield"},{id:"garment",name:"Capa",slot:"garment"},{id:"shoes",name:"Calzado",slot:"shoes"},{id:"accessory",name:"Accesorio",slot:"accessory"}];let S0="all",e$="all",M0=!1,t$=!1;const TG=[{id:"gs",name:"Puntuación"},{id:"quality",name:"Calidad"},{id:"tier",name:"Tier"},{id:"new",name:"Llegada"}];let zd="gs",pi=0,Da="weapon";function AG(a,e){const s=Math.max(...da.map(({id:h})=>e[h])),n=Math.min(ul,Math.max(20,Math.ceil(s/10)*10)),o=(h,m)=>{const f=(h*60-90)*Math.PI/180;return[Math.cos(f)*m,Math.sin(f)*m]},i=h=>da.map((m,f)=>o(f,h(f)).map(g=>g.toFixed(1)).join(",")).join(" "),r=[1,2/3,1/3].map(h=>`<polygon class="ring${h===1?" outer":""}" points="${i(()=>78*h)}"/>`).join(""),l=da.map((h,m)=>{const[f,g]=o(m,78);return`<line class="spoke" x1="0" y1="0" x2="${f.toFixed(1)}" y2="${g.toFixed(1)}"/>`}).join(""),c=h=>m=>78*Math.min(h[da[m].id],n)/n,u=da.map(({id:h,name:m},f)=>{const[g,y]=o(f,100),p=e[h]-a[h];return`<text x="${g.toFixed(1)}" y="${(y-3).toFixed(1)}"><tspan class="lbl">${m}</tspan><tspan class="num" x="${g.toFixed(1)}" dy="13">${a[h]}${p?`<tspan class="bon"> +${p}</tspan>`:""}</tspan></text>`}).join("");return`<svg viewBox="-135 -112 270 228" role="img" aria-label="${d("Estadísticas")}">${r}${l}<polygon class="total" points="${i(c(e))}"/><polygon class="base" points="${i(c(a))}"/>${u}<text class="scale" x="133" y="112">${d("escala")} 0–${n}</text></svg>`}let Hd=null;function LG(a,e){document.getElementById("cp-pvp-build").onclick=()=>openStandalonePvpBuild(a);
   const inventoryPages = createItemPages(Se("cp-inventory"), S);
   const equipmentPages = createItemPages(Se("cp-eq-list"), S, 24);
@@ -7642,7 +7669,7 @@ function openSpecialDungeons(a,go=specialDungeonGo,getParty=null){
   const faceImg=Tt(face),nestFace=Tt("maya");
   let chosen=Ou,nestEndpoint=null;const nestPid=online?worldBossPlayerId():null;
   g("sd-list").innerHTML=`<button class="stg-card ${state.cls} sel" data-i="0" data-stage="${Ou}"><span class="stg-face">${faceImg?`<img src="${faceImg}" alt="">`:"?"}</span><span class="stg-card-info"><b>${d("Desafío de Ms008")}</b><small>${d("Jefes")} ${count}</small></span><span class="stg-state">${state.text}</span></button><button class="stg-card" data-i="1" data-stage="${ANT_NEST_STAGE}"><span class="stg-face">${nestFace?`<img src="${nestFace}" alt="">`:"?"}</span><span class="stg-card-info"><b>${d("Nido de hormigas")}</b><small>MVP ${jo(uu("maya"))}</small></span><span class="stg-state"></span></button>`;
-  const bigFace=Tt(face,2),prize=`<div class="sd-prize"><span class="stg-loot card" title="${jo(jt(4147))}"><img src="${Ca(4147)}" alt=""></span><span>${isStandaloneGame()?S("si caen todos los jefes, una Baphomet Card [Premio] directa a tus cartas (una por partida guardada).","if every boss falls, a Baphomet Card [Prize] goes straight to your cards (one per save).","擊敗所有頭目後，Baphomet Card [獎品] 直接放入你的卡片（每個存檔一次）。","se todos os chefes caírem, uma Carta Bafomé [Prêmio] vai direto para as suas cartas (uma por save).","全てのボスを倒すと、Baphomet Card [賞品] がカードに直接届く(セーブごとに1回)。"):d("si caen todos los jefes, una Baphomet Card [Premio] por el Cartero a cada jugador (una por cuenta).")}${claimed?`<small class="sd-claimed">${S("Ya conseguido en esta partida guardada.","Already earned on this save.","此存檔已領取。","Já obtido neste save.","このセーブでは受け取り済み。")}</small>`:""}</span></div>`;
+  const bigFace=Tt(face,2),prize=`<div class="sd-prize"><span class="stg-loot card" data-card="${Zt[STANDALONE_ARENA_PRIZE_CARD]?STANDALONE_ARENA_PRIZE_CARD:4147}" tabindex="0"><img src="${Ca(4147)}" alt="${jo(jt(4147))}"></span><span>${isStandaloneGame()?S("si caen todos los jefes, una Baphomet Card [Premio] directa a tus cartas (una por partida guardada).","if every boss falls, a Baphomet Card [Prize] goes straight to your cards (one per save).","擊敗所有頭目後，Baphomet Card [獎品] 直接放入你的卡片（每個存檔一次）。","se todos os chefes caírem, uma Carta Bafomé [Prêmio] vai direto para as suas cartas (uma por save).","全てのボスを倒すと、Baphomet Card [賞品] がカードに直接届く(セーブごとに1回)。"):d("si caen todos los jefes, una Baphomet Card [Premio] por el Cartero a cada jugador (una por cuenta).")}${claimed?`<small class="sd-claimed">${S("Ya conseguido en esta partida guardada.","Already earned on this save.","此存檔已領取。","Já obtido neste save.","このセーブでは受け取り済み。")}</small>`:""}</span></div>`;
   const showMs008=()=>{
     goButton.disabled=false;
     goButton.textContent=d("Entrar");
@@ -7716,6 +7743,7 @@ function openSpecialDungeons(a,go=specialDungeonGo,getParty=null){
     const rules=[
       S("Maya aparece en el centro al entrar.","Maya appears in the central chamber as soon as you enter.","進場即在地圖中央迎戰蟻后。","Maya aparece no centro assim que você entra.","入場と同時にマップ中央にマヤーが出現します。"),
       S("Mientras quede vida compartida, Maya se esconde y se recupera al vaciarse su barra.","While shared HP remains, emptying Maya’s own bar makes her burrow and recover.","全服血量歸零前，打空蟻后的血條會讓她鑽地回滿。","Enquanto houver vida compartilhada, Maya se esconde e se recupera quando a barra dela esvazia.","全体HPが残っている間は、マヤーのHPがゼロになると地中に潜って全回復します。"),
+      S("Cada vez que se esconde, deja un cofre con objetos que solo duran esta partida.","Each burrow drops a chest. Its items last only for this run.","蟻后每次鑽地都會掉落一個寶箱，開箱抽到的道具僅限本場使用。","Cada vez que Maya se esconde, deixa um baú com itens que só valem nesta partida.","地中に潜るたびに宝箱を1個落とします。中のアイテムは今回の戦闘でのみ使えます。"),
       S(`Cada partida dura ${worldBossRunMinutes} minutos desde su llegada; tu daño cuenta para la Maya de todos.`,`Each run lasts ${worldBossRunMinutes} minutes from her arrival; your damage counts towards everyone's Maya.`,`每場從蟻后登場起算 ${worldBossRunMinutes} 分鐘；你的傷害會計入全服蟻后。`,`Cada partida dura ${worldBossRunMinutes} minutos desde a chegada dela; seu dano conta para a Maya de todos.`,`1回はマヤー出現から${worldBossRunMinutes}分。ダメージは全員のマヤーに加算される。`),
     ];
     const note=partyRoom()
@@ -7738,20 +7766,22 @@ function openSpecialDungeons(a,go=specialDungeonGo,getParty=null){
     setNestState(online?checking:gateOnly,false);
     if(online)void queryNest();
   };
+  const detail=g("sd-detail"), hideTips=bindStageTips(detail,specialPrizeTip);
   const select=b=>{
+    hideTips();
     cancelNest();
     for(const c of g("sd-list").querySelectorAll(".stg-card"))c.classList.toggle("sel",c===b);
     chosen=b.dataset.stage;
     if(chosen===ANT_NEST_STAGE)showAntNest();
     else showMs008();
+    for(const prize of detail.querySelectorAll("[data-prize], [data-card]")){
+      prize.onfocus=detail.onmouseover;
+      prize.onblur=hideTips;
+    }
   };
   for(const c of g("sd-list").querySelectorAll(".stg-card"))c.onclick=()=>select(c);
-  showMs008();
-  const tip=g("skill-tip"),detail=g("sd-detail");let tipTimer=0;
-  detail.onmouseover=p=>{const b=p.target.closest("[data-mob]");if(!b)return tip.classList.add("hidden");tip.innerHTML=SG(b.dataset.mob),tip.classList.add("st-short"),tip.classList.remove("hidden");const v=Xi(),x=b.getBoundingClientRect(),{width:k,height:M}=tip.getBoundingClientRect();tip.style.left=`${Math.max(8,Math.min(window.innerWidth-k-8,x.left+x.width/2-k/2))/v}px`,tip.style.top=`${(x.top-M-10>=8?x.top-M-10:x.bottom+10)/v}px`};
-  detail.onmouseleave=()=>tip.classList.add("hidden");
-  detail.onclick=p=>{tt&&(detail.onmouseover(p),clearTimeout(tipTimer),tipTimer=window.setTimeout(()=>tip.classList.add("hidden"),3e3))};
-  const close=()=>{cancelNest();tip.classList.add("hidden");ve("special-dungeons")};
+  select(g("sd-list").querySelector(".stg-card.sel"));
+  const close=()=>{cancelNest();hideTips();ve("special-dungeons")};
   g("sd-close").textContent=d("Cerrar");g("sd-close").onclick=close;
   const say=html=>qe(antTitle,`<p>${html}</p>`,[{label:d("Vale"),primary:!0}]);
   function setHuntTrip({party,room}){
@@ -7767,7 +7797,7 @@ function openSpecialDungeons(a,go=specialDungeonGo,getParty=null){
   };
   const card=()=>g("sd-list").querySelector(".stg-card.sel"),cards=()=>[...g("sd-list").querySelectorAll(".stg-card")],btns=()=>[...g("sd-detail").querySelectorAll("[data-bank]"),g("sd-go")];
   ro("special-dungeons",p=>{const b=p.focused;if(b!=null&&b.classList.contains("stg-card")){if(p.kind==="move"){if(p.dy){const list=cards(),next=list[(list.indexOf(b)+(p.dy>0?1:list.length-1))%list.length];select(next),Ct(next)}else p.dx>0&&Ct(g("sd-go"));return!0}if(p.kind==="A")return Ct(g("sd-go")),!0;return!1}if(b&&btns().includes(b)){if(p.kind==="move")return p.dx&&Ct(Un(btns(),b,p.dx,0)??b),!0;if(p.kind==="B")return Ct(card()),!0;return!1}return p.kind==="move"||p.kind==="enter"?(Ct(card()),!0):!1},p=>p&&btns().includes(p)?[["A",p.textContent??""],["B","Volver"]]:[["A","Elegir"],["B","Cerrar"]]);
-  tip.classList.add("hidden");gt("special-dungeons");
+  hideTips();gt("special-dungeons");
 }function zV(a){if(isStandaloneGame())return openSpecialDungeons(a);var c;const e=pt[Ou].bosses.length,t=((c=pt[Ou].arena)==null?void 0:c.chestCost)??1,n=`<div class="arena-info">${`<img class="arena-card" src="${Ca(4147)}" alt="">`}<div><p>${d("Ms008 te reta a vencer a todos los jefes de Midgard a la vez.")}</p><ul>
     <li>${d("45 segundos de porings, con porings élite que sueltan cofres de {n} z.",{n:t})}</li>
     <li>${d("Al minuto salen a la vez todos los MVP y jefes ({n}), repartidos por el mapa, y vienen a por ti.",{n:e})}</li>

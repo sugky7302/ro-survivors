@@ -154,11 +154,14 @@ try {
     const prizes = document.querySelector("#sd-detail .wb-prizes");
     if (prizes?.previousElementSibling?.textContent !== "獎品") throw Error("Missing Ant Hell rewards section");
     const items = [...prizes.querySelectorAll("[data-prize]")];
-    if (items.map(el => el.textContent).join() !== "本場寶箱,蟻后寵物蛋,后冠,王冠,防禦戒指,蟻后卡片")
+    if (items.map(el => el.textContent).join() !== "蟻后寵物蛋,后冠,王冠,防禦戒指,蟻后卡片")
       throw Error("Unexpected prizes: " + prizes.textContent);
+    if (!/寶箱.*僅限本場使用/.test(rules) || /寶箱|需自行拾取/.test(prizes.textContent))
+      throw Error("Run-only chests belong in the battle rules");
+    if (prizes.querySelector("dt:last-of-type")?.textContent !== "最後一擊") throw Error("Incorrect last-hit label");
     await Promise.all(items.map(el => el.querySelector("img").decode()));
     const sources = prizes.querySelector("dl").textContent;
-    if (!/鑽地掉落.*10%.*T4.*參與獎.*蟻后寵物蛋.*已持有.*全服最後一擊.*蟻后卡片 10%.*聖物.*30%/.test(sources))
+    if (!/鑽地掉落.*10%.*T4.*參與獎.*蟻后寵物蛋.*已持有.*最後一擊.*蟻后卡片 10%.*聖物.*30%/.test(sources))
       throw Error("Missing world reward details: " + sources);
     document.querySelector("#sd-go").click();
     let w = null;

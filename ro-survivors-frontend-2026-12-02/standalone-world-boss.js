@@ -178,7 +178,6 @@ export function worldBossRewardName(id, text) {
 }
 
 function worldBossRewardIcon(id) {
-  if (id === "chest") return "assets/sprites/chest_wood.png";
   if (id === MAYA_CARD) return `assets/cards/${id}.png`;
   return `assets/items/${id === 9149 ? 9009 : id}.png`;
 }
@@ -188,26 +187,26 @@ function worldBossRewardIcon(id) {
 export function mayaPrizesHtml(text) {
   const gear = 'T' + MAYA_WORLD_LOOT_TIER;
   const rate = Math.round(WORLD_BOSS_BURROW_LOOT_CHANCE * 100) + '%';
-  const items = ["chest", 9149, ...MAYA_WORLD_LOOT.map(item => item.id), MAYA_CARD];
+  const items = [9149, ...MAYA_WORLD_LOOT.map(item => item.id), MAYA_CARD];
   const icons = items.map(id => {
-    const chest = id === "chest", card = id === MAYA_CARD;
-    const name = chest ? text("Cofre", "Run chest", "本場寶箱", "Baú", "宝箱") : worldBossRewardName(id, text);
-    return `<li data-prize="${id}"><span class="stg-loot${card ? " card" : ""}"><img src="${worldBossRewardIcon(id)}" alt=""></span>${name}</li>`;
+    const card = id === MAYA_CARD;
+    const name = worldBossRewardName(id, text);
+    return `<li data-prize="${id}" tabindex="0"><span class="stg-loot${card ? " card" : ""}"><img src="${worldBossRewardIcon(id)}" alt=""></span>${name}</li>`;
   }).join("");
   const rows = [
     [text("Al esconderse", "Burrow", "鑽地掉落", "Ao se esconder", "潜伏時"),
-      text(`Cada vez cae un cofre y hay un ${rate} de obtener una pieza ${gear}. Recógelos en el suelo.`,
-        `Each burrow drops a chest and has a ${rate} chance to drop one ${gear} item. Pick them up on the ground.`,
-        `每次必掉一個寶箱，另有 ${rate} 機率掉落一件 ${gear} 裝備，需自行拾取。`,
-        `Cada vez cai um baú e há ${rate} de chance de cair um equipamento ${gear}. Recolha os itens no chão.`,
-        `毎回宝箱が1個、さらに${rate}の確率で${gear}装備が1個ドロップ。地面から拾ってください。`)],
+      text(`Cada vez que Maya se esconde, hay un ${rate} de probabilidad de que suelte una pieza de equipo ${gear}.`,
+        `Each time Maya burrows, she has a ${rate} chance to drop one ${gear} item.`,
+        `每次鑽地有 ${rate} 機率掉落一件 ${gear} 裝備。`,
+        `Cada vez que Maya se esconde, há ${rate} de chance de cair um equipamento ${gear}.`,
+        `地中に潜るたびに${rate}の確率で${gear}装備が1個ドロップします。`)],
     [text("Participación", "Participation", "參與獎", "Participação", "参加報酬"),
       text(`Si sigues en combate al ganar, recibes el huevo de Maya o una pieza ${gear} si ya la tienes.`,
         `Stay in the hunt until the shared HP reaches zero to earn Maya’s egg, or one ${gear} item if you already own her.`,
         `全服擊敗蟻后時仍在場，結算可得蟻后寵物蛋。已持有蟻后者改得一件 ${gear} 裝備。`,
         `Se estiver na luta quando Maya cair, receba o ovo dela ou um equipamento ${gear} se já a tiver.`,
         `全体HPがゼロになった時に参戦中ならマヤーの卵を獲得。所持済みなら${gear}装備を1個獲得。`)],
-    [text("Último golpe", "Last hit", "全服最後一擊", "Último golpe", "とどめ"),
+    [text("Último golpe", "Last hit", "最後一擊", "Último golpe", "とどめ"),
       text(`Un premio extra: carta de Maya (10%) o una de las tres piezas ${gear} de calidad Reliquia (30% cada una).`,
         `One extra reward. Maya Card has a 10% chance and each of the three ${gear} Relic items has a 30% chance.`,
         `額外抽一份獎品，蟻后卡片 10%，三種 ${gear} 聖物裝備各 30%。`,

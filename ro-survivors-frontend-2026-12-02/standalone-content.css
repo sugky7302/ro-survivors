@@ -361,12 +361,17 @@ body.pad-nav #sd-close { display: none; }
 .special-dungeons-window .sd-world .wb-note { color: var(--ro-ink-2, #5a6478); }
 .wb-prizes { container-type: inline-size; }
 .wb-prizes ul {
-  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px 4px;
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px 4px;
   list-style: none; margin: 0; padding: 0 0 10px;
 }
 .wb-prizes li {
   display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center;
   color: var(--ro-blue-3); font-weight: 700; font-size: var(--fs-sm); overflow-wrap: anywhere;
+}
+.special-dungeons-window :is([data-prize], [data-card]) { cursor: help; }
+.wb-prizes li:is(:hover, :focus-visible) .stg-loot,
+.sd-prize .stg-loot:is(:hover, :focus-visible) {
+  outline: 2px solid var(--ro-blue-2); outline-offset: 1px;
 }
 .wb-prizes .stg-loot.card img { image-rendering: auto; }
 .wb-prizes dl {
@@ -375,9 +380,11 @@ body.pad-nav #sd-close { display: none; }
 }
 .wb-prizes dt { color: var(--ro-blue-3); font-weight: 700; }
 .wb-prizes dd { margin: 0; }
-@container (max-width: 460px) {
+@container (max-width: 310px) {
   .wb-prizes ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .wb-prizes dl { gap: 4px 8px; grid-template-columns: minmax(0, 6em) 1fr; }
+}
+@container (max-width: 460px) {
+  .wb-prizes dl { gap: 4px 8px; grid-template-columns: minmax(0, 4em) 1fr; }
 }
 @media (max-width: 720px) {
   #sd-list .stg-card { flex: 1 0 0; min-width: 0; grid-template-columns: 40px minmax(0,1fr); gap: 2px 6px; padding: 6px; }
