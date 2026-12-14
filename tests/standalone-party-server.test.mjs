@@ -33,6 +33,45 @@ async function connect(base,credentials,options={}){
   return {ws,messages,next,send:value=>ws.send(JSON.stringify(value))};
 }
 
+test("town counts only live battle participants, including after reconnect and before returning from results",async t=>{
+  const app=createPartyServer(),base=await app.listen();
+  t.after(()=>app.close());
+  const owner=await request(base,"/rooms",{profile:profile("甲")});
+  const mate=await request(base,`/rooms/${owner.code}/join`,{profile:profile("乙")});
+  const join=({code,mid,token})=>connect(base,{code,mid,token});
+  const a=await join(owner),b=await join(mate);
+  const response=await fetch(base+"/town/stream",{signal:AbortSignal.timeout(12000)});
+  assert.equal(response.status,200);
+  const reader=response.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buffer="";
+  async function expectCount(expected){
+    for(;;){
+      while(!buffer.includes("\n\n")){
+        const {done,value}=await reader.read();
+        assert.equal(done,false);buffer+=value;
+      }
+      const end=buffer.indexOf("\n\n"),event=buffer.slice(0,end);
+      buffer=buffer.slice(end+2);
+      if(event.startsWith("retry:"))continue;
+      assert.equal(event,`event: battle-count\ndata: ${expected}`);
+      return;
+    }
+  }
+  await expectCount(0);
+  for(const [peer,mid] of [[a,1],[b,2]]){
+    const ready=peer.next(m=>m.t==="room"&&m.room.members.some(x=>x.mid===mid&&x.ready));
+    peer.send({t:"ready",ready:true});await ready;
+  }
+  const started=b.next(m=>m.t==="start");a.send({t:"start"});await started;
+  const enter=async peer=>{const joined=peer.next(m=>m.t==="runWelcome");peer.send({t:"runReady"});await joined;};
+  await enter(a);await expectCount(1);
+  await enter(b);await expectCount(2);
+  b.ws.close();await expectCount(1);
+  const rejoined=await join(mate);await enter(rejoined);await expectCount(2);
+  a.send({t:"run",d:{k:"over",win:true}});await expectCount(0);
+  await reader.cancel();
+});
+
 test("health lists independent monitoring IDs, UTC creation times and fresh ages without invitation credentials",async t=>{
   const start=Date.parse("2026-12-09T00:00:00Z");let at=start;
   const app=createPartyServer({now:()=>at}),base=await app.listen();t.after(()=>app.close());
@@ -72,6 +111,20 @@ test("a room keeps its monitoring identity through membership changes and disapp
   const empty=await health();assert.equal(empty.rooms,0);assert.deepEqual(empty.roomDetails,[]);
 });
 
+test("a party can form at Glast Heim and change to Geffen Dungeon with challenges",async t=>{
+  const app=createPartyServer(),base=await app.listen();t.after(()=>app.close());
+  const diff={count:1,damage:1,hp:1,speed:1,events:1,pace:1};
+  const trip={stage:"glast_heim",diff};
+  const owner=await request(base,"/rooms",{profile:profile("甲"),trip});
+  assert.equal(owner.status,201);
+  assert.deepEqual(owner.room.trip,trip);
+  const leader=await connect(base,{code:owner.code,mid:owner.mid,token:owner.token});
+  const changed=leader.next(m=>m.t==="room"&&m.room.trip.stage==="geffen_dungeon");
+  const next={stage:"geffen_dungeon",diff:{...diff,pace:3,bossUp:1}};
+  leader.send({t:"trip",trip:next});
+  assert.deepEqual((await changed).room.trip,next);
+});
+
 test("three-player room enforces admission, ready state, host authority and live host handoff",async t=>{
   const app=createPartyServer(),base=await app.listen();t.after(()=>app.close());
   const owner=await request(base,"/rooms",{profile:profile("甲")});assert.equal(owner.status,201);
@@ -86,7 +139,7 @@ test("three-player room enforces admission, ready state, host authority and live
   assert.equal(JSON.stringify(a.messages).includes(owner.token),false);
   // Only the leader changes the trip; a change clears everyone's readiness.
   let error=b.next(m=>m.t==="error");b.send({t:"trip",trip:{stage:"sewer",diff:{count:1,damage:1,hp:1,speed:1,events:1}}});assert.equal((await error).error,"leader_only");
-  error=a.next(m=>m.t==="error");a.send({t:"trip",trip:{stage:"orc_village",diff:{count:1,damage:1,hp:1,speed:1,events:1}}});assert.equal((await error).error,"bad_trip");
+  error=a.next(m=>m.t==="error");a.send({t:"trip",trip:{stage:"sunken_story",diff:{count:1,damage:1,hp:1,speed:1,events:1}}});assert.equal((await error).error,"bad_trip");
   {const ready=b.next(m=>m.t==="room"&&m.room.members.find(x=>x.mid===2).ready);b.send({t:"ready",ready:true});await ready;}
   const moved=c.next(m=>m.t==="room"&&m.room.trip.stage==="sewer");a.send({t:"trip",trip:{stage:"sewer",diff:{count:2,damage:1,hp:1.5,speed:1,events:1}}});
   const room=(await moved).room;assert.deepEqual(room.trip,{stage:"sewer",diff:{count:2,damage:1,hp:1.5,speed:1,events:1,pace:1}});

@@ -100,10 +100,15 @@ try{
   // The status window sits clear of the heading and the action buttons.
   for(const [label,size] of [["desktop",{width:1280,height:900}],["mobile",{width:390,height:844}],["landscape",{width:844,height:390}]]){
     await a.page.setViewportSize(size);
-    const [panel,place,actions]=await Promise.all(["#town-quick-party",".town-place-body",".town-actions"].map(selector=>a.page.locator(selector).boundingBox()));
+    const [panel,place]=await Promise.all(["#town-quick-party",".town-place-body"].map(selector=>a.page.locator(selector).boundingBox()));
     assert.ok(panel.y>=place.y+place.height-1,`${label}: below the place name`);
+    // On phones .town-actions is display:contents inside the heading and has no box
+    // of its own, and 離開 moves to the heading's title bar, so check each button.
+    const buttons=(await Promise.all((await a.page.locator(".town-actions .ro-btn, #town-exit").all()).map(button=>button.boundingBox()))).filter(Boolean);
+    // 人物 and 離開 at least; 組隊 is hidden while the quick party is open.
+    assert.ok(buttons.length>=2,`${label}: the action buttons are on screen (${buttons.length})`);
     const apart=(p,q)=>p.x+p.width<=q.x||q.x+q.width<=p.x||p.y+p.height<=q.y||q.y+q.height<=p.y;
-    assert.ok(apart(panel,actions),`${label}: clear of the action buttons`);
+    assert.ok(buttons.every(button=>apart(panel,button)),`${label}: clear of the action buttons`);
     assert.ok(panel.x>=0&&panel.x+panel.width<=size.width,`${label}: on screen`);
     await a.page.screenshot({path:fileURLToPath(new URL(`quick-party-two-${label}.png`,results)),animations:"disabled"});
   }
@@ -123,9 +128,9 @@ try{
   const sizes=await Promise.all([a,b,c].map(value=>value.page.evaluate(()=>window.__qpTest.world().coop.mates.size)));
   assert.deepEqual(sizes,[2,2,2]);
   assert.deepEqual(await Promise.all([a,b,c].map(value=>value.page.evaluate(()=>window.__qpTest.world().stageId))),["prontera","prontera","prontera"]);
-  // Normal mode, default details and 1x speed on every client.
+  // Normal mode, default details and 3x speed on every client.
   const difficulties=await Promise.all([a,b,c].map(value=>value.page.evaluate(()=>{const d=window.__qpTest.world().difficulty;return{count:d.count,damage:d.damage,hp:d.hp,speed:d.speed,events:d.events,easy:d.easy??0,bank:d.bank??0,pace:d.pace,challenges:["bossUp","revenge","totem","caster"].filter(key=>d[key]===1)};})));
-  for(const value of difficulties)assert.deepEqual(value,{count:1,damage:1,hp:1,speed:1,events:1,easy:0,bank:0,pace:1,challenges:[]});
+  for(const value of difficulties)assert.deepEqual(value,{count:1,damage:1,hp:1,speed:1,events:1,easy:0,bank:0,pace:3,challenges:[]});
   report.fixedDifficulty=difficulties[0];
   report.threeFromCaptainAndCentral=true;
   // A quick-party match lasts one battle: back in the south gate nobody is in

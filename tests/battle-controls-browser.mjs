@@ -24,6 +24,9 @@ const url = await new Promise((resolve, reject) => {
 const hook = `
 window.__battleTest={
  app:Es,world:()=>W,hud:()=>yt,speed:()=>qc,close:cl,
+ tier3:We.filter(stage=>stage.tier===3).map(stage=>stage.id),
+ // Glast Heim offers the regular difficulty picker after the rescue story.
+ difficulty(stage){cl();Hg({...st('battle-test'),glastRescued:true},stage);},
  async start(saved,stage='prontera'){
   cl();Gt.hide();Es.ticker.stop();
   const job='swordsman';
@@ -32,11 +35,11 @@ window.__battleTest={
   io(c);await Zi(st(c.id),saved,{...An,pace:1},stage);
   await W.world3d.whenReady();yt.update();W.renderWorld();Es.render();
  },
- frame(){
-  const w=W,original=w.advance;let elapsed;
-  w.advance=value=>{elapsed=value};
-  try{Es.ticker.update(Es.ticker.lastTime+50)}finally{w.advance=original}
-  return elapsed;
+ frame(ms){
+  const before=W.time;
+  Es.ticker.maxFPS=0; // The stopped ticker may still have the lobby frame cap.
+  Es.ticker.update(Es.ticker.lastTime+ms);
+  return W.time-before;
  }
 };`;
 let browser, page;
@@ -56,23 +59,46 @@ try {
   const control = key => page.locator(`[data-battle-control="${key}"]`);
   assert.equal(await control("speed").count(), 1);
   assert.equal(await page.locator("#battle-controls > button").getAttribute("data-battle-control"), "speed");
-  assert.equal(await page.locator("#battle-auto-title").textContent(), "自動");
+  const autoTitle = page.locator("#battle-auto-title");
+  assert.equal(await autoTitle.textContent(), "自動");
+  assert.equal(await autoTitle.getAttribute("aria-expanded"), "true", "Desktop starts with the auto group open");
+  assert.equal(await control("autoPick").isVisible(), true);
+  await autoTitle.click();
+  assert.equal(await autoTitle.getAttribute("aria-expanded"), "false");
+  assert.equal(await control("autoPick").isVisible(), false);
+  assert.equal(await page.evaluate(() => window.__battleTest.speed()), 1, "Collapsing does not touch battle state");
+  await page.evaluate(() => window.__battleTest.start());
+  assert.equal(await autoTitle.getAttribute("aria-expanded"), "false", "The collapsed group is remembered");
+  await autoTitle.click();
+  assert.equal(await control("autoPick").isVisible(), true);
   assert.deepEqual(await page.locator(".battle-auto-controls .battle-control-label").allTextContents(), ["略過展示", "選取卡片", "選取寶箱", "選取神祇"]);
   assert.equal(await page.evaluate(() => window.__battleTest.speed()), 1);
 
-  for (const expected of [2, 3, 1]) {
-    await control("speed").click();
-    const frame = await page.evaluate(() => ({ speed: window.__battleTest.speed(),
-      difficulty: window.__battleTest.world().difficulty.pace, elapsed: window.__battleTest.frame() }));
+  async function checkSpeed(expected) {
+    // A 12 fps frame used to cap both accelerated modes at normal speed.
+    const rates = [60, 30, 15, 12];
+    const frame = await page.evaluate(rates => {
+      const t = window.__battleTest;
+      return { speed: t.speed(), difficulty: t.world().difficulty.pace,
+        elapsed: rates.map(fps => t.frame(1000 / fps)) };
+    }, rates);
     assert.equal(frame.speed, expected);
     assert.equal(frame.difficulty, expected);
-    assert.ok(Math.abs(frame.elapsed - 0.05 * expected) < 1e-8, JSON.stringify(frame));
+    for (const [index, fps] of rates.entries()) {
+      assert.ok(Math.abs(frame.elapsed[index] - expected / fps) < 1e-8, JSON.stringify({fps, ...frame}));
+    }
+    assert.equal(await control("speed").locator(".battle-control-label").textContent(), `${expected}×`);
+  }
+  for (const expected of [2, 3, 1]) {
+    await control("speed").click();
+    await checkSpeed(expected);
   }
   await control("speed").focus();
   await page.keyboard.press("Enter");
   assert.equal(await page.evaluate(() => window.__battleTest.speed()), 2);
   assert.equal(await page.locator("#speed-btn").isVisible(), false, "Keep a single speed indicator");
-  assert.equal(await control("speed").getAttribute("aria-label"), "速度 2×");
+  assert.equal(await control("speed").getAttribute("aria-label"), "戰鬥加速 2×");
+  assert.equal(await control("speed").locator(".battle-control-label").textContent(), "2×");
 
   await control("autoPick").click();
   await control("autoChest").click();
@@ -204,7 +230,41 @@ try {
   assert.deepEqual([chosen.state, chosen.picker, chosen.pending], ["playing", false, false], JSON.stringify(chosen));
   assert.ok(top.includes(chosen.deity), JSON.stringify({top,chosen}));
   await control("autoDeity").click();
-  await page.evaluate(() => window.__battleTest.start());
+
+  // Start through the real T3 difficulty dialog and check both the clock and the saved preference.
+  const [firstStage, ...otherStages] = await page.evaluate(() => window.__battleTest.tier3);
+  assert.ok(firstStage, "Expected at least one T3 stage");
+  const activeSpeed = page.locator("#npc-text [data-speed].active");
+  async function openDifficulty(stage, expected) {
+    await page.evaluate(id => window.__battleTest.difficulty(id), stage);
+    assert.deepEqual(await page.locator("#npc-text .diff [data-speed]").allTextContents(), ["x1", "x2", "x3"], stage);
+    assert.equal(await activeSpeed.getAttribute("data-speed"), String(expected), stage);
+    assert.equal(await page.locator("#npc-text .diff-t3").isVisible(), true, stage);
+  }
+  await openDifficulty(firstStage, 1);
+  await page.locator('#npc-text [data-speed="3"]').click();
+  await page.locator('#npc-text [data-easy="1"]').click();
+  assert.equal(await activeSpeed.getAttribute("data-speed"), "3");
+  await page.locator('#npc-text [data-easy="0"]').click();
+  await page.locator("#npc-options button.primary").click();
+  await page.waitForFunction(id => window.__battleTest.world()?.stageId === id, firstStage);
+  await page.evaluate(async () => {
+    const t = window.__battleTest;
+    await t.world().world3d.whenReady();
+    t.hud().update();
+  });
+  await checkSpeed(3);
+  for (const expected of [1, 2]) {
+    await control("speed").click();
+    await checkSpeed(expected);
+  }
+  const checkpoint = await page.evaluate(() => window.__battleTest.world().snapshot());
+  await page.evaluate(saved => window.__battleTest.start(saved, saved.stage), checkpoint);
+  await checkSpeed(2);
+  for (const stage of otherStages) {
+    await openDifficulty(stage, 3);
+    await page.locator("#npc-options button:not(.primary)").click();
+  }
 
   // Native tower/story pickers and speed rules remain separate.
   await page.evaluate(() => {
@@ -224,6 +284,8 @@ try {
       await page.goto(url,{waitUntil:"domcontentloaded"});
       await page.waitForFunction(()=>window.__battleTest&&!document.querySelector("#sp-play").disabled,undefined,{timeout:120000});
       await page.evaluate(()=>window.__battleTest.start());
+      assert.equal(await page.locator("#battle-auto-title").getAttribute("aria-expanded"), String(!touch), "Phones start collapsed, desktops open");
+      if(touch) await page.locator("#battle-auto-title").tap();
       await control("speed")[touch?"tap":"click"]();
       await control("autoPick")[touch?"tap":"click"]();
       assert.equal(await page.evaluate(()=>window.__battleTest.speed()),2);
@@ -241,13 +303,16 @@ try {
         zoom:Number(getComputedStyle(el).zoom)||1,
         touch:matchMedia("(pointer: coarse)").matches,
         width:r.width,height:r.height,
-        heights:[...el.querySelectorAll("button")].map(b=>b.getBoundingClientRect().height)};
+        heights:[...el.querySelectorAll(".battle-control:not([data-battle-control=speed])")].map(b=>b.getBoundingClientRect().height),
+        rows:["[data-battle-control=speed]","#battle-auto-title"].map(s=>el.querySelector(s).getBoundingClientRect().height)};
     });
     assert.ok(bounds.x>=0&&bounds.y>=0&&bounds.right<=width&&bounds.bottom<=height, JSON.stringify({name,bounds}));
     assert.deepEqual(bounds.overlaps, [], JSON.stringify({name,bounds}));
     assert.ok(bounds.width/bounds.zoom<=56, JSON.stringify({name,bounds}));
-    // Five toggles: the four-button budget (12500) scaled by 5/4.
-    assert.ok(bounds.width*bounds.height/(bounds.zoom*bounds.zoom)<15600, JSON.stringify({name,bounds}));
+    // Five toggles plus the open auto-group header row: the four-button budget (12500) scaled by 11/8.
+    assert.ok(bounds.width*bounds.height/(bounds.zoom*bounds.zoom)<17200, JSON.stringify({name,bounds}));
+    assert.equal(bounds.rows[0], bounds.rows[1], JSON.stringify({name,bounds,note:"Speed matches the 自動 header"}));
+    assert.ok(bounds.rows[0]/bounds.zoom>=(bounds.touch?31.9:27.9), JSON.stringify({name,bounds}));
     assert.ok(bounds.heights.every(h=>h/bounds.zoom>=(bounds.touch?43.9:31.9)), JSON.stringify({name,bounds}));
     const selected = await control("autoPick").evaluate(button => {
       const style=getComputedStyle(button);
@@ -265,7 +330,7 @@ try {
     }
   }
   assert.deepEqual(errors, []);
-  console.log("Battle controls passed: 1/2/3x simulation and keyboard, auto choices/payment, auto deity, resume, compact rewards, exit, desktop/mobile/landscape layout.");
+  console.log("Battle controls passed: T3 difficulty and resume, 1/2/3x simulation and keyboard, auto choices/payment, auto deity, compact rewards, exit, desktop/mobile/landscape layout.");
 } catch (error) {
   if(page) {
     await page.screenshot({path:fileURLToPath(new URL("failure.png",artifacts))}).catch(()=>{});
