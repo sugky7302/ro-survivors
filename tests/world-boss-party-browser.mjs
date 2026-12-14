@@ -1,7 +1,7 @@
 // The world boss as a party of two at the south gate, against a local battle
 // service whose world boss is always open. The leader sets the hunt as the party's
 // trip at the Special Dungeon (a member cannot); both start mid-map with Maya at
-// 0:30 at the fixed standard difficulty. Each player scores only the damage they
+// 0:30 at the fixed standard difficulty and 2x speed. Each player scores only the damage they
 // dealt, under their own player id; the host decides her burrows (the party
 // shares the bonus) and the end of the run, and both get their own result.
 //
@@ -21,7 +21,9 @@ import {townRealtimeFixture} from "./fixtures/town-realtime.mjs";
 const root=new URL("../",import.meta.url),results=new URL("../test-results/world-boss-party/",import.meta.url);
 await mkdir(results,{recursive:true});
 // 20,000 points: seven outside players take it into phase two while the party waits.
-const boss=createWorldBoss({times:"always",minutes:60,firstPool:20000,random:()=>.05});
+const start=Date.now();
+const boss=createWorldBoss({times:"always",minutes:60,firstPool:20000,random:()=>.05,
+  now:()=>Date.UTC(2026,11,11,4,5)+(Date.now()-start)});
 const battle=createPartyServer({worldBoss:boss}),battleURL=await battle.listen();
 const server=spawn("python3",["serve_local.py","--no-browser","--port","0","--party-server",battleURL+"/"],{cwd:fileURLToPath(root)});
 const url=await new Promise((resolve,reject)=>{
@@ -35,7 +37,7 @@ const relayIdentity=await createChatIdentity();town.chatRelay={enabled:true,publ
 const chatRelay=await createTownChatRelay({config:town,identity:relayIdentity,heartbeatMs:100,clientFactory:townBus.clientFactory});
 const hook=`
 window.__wbParty={
- world:()=>W,run:()=>currentWorldBossRun(),
+ world:()=>W,run:()=>currentWorldBossRun(),speed:()=>qc,setSpeed:oW,
  ownMaya(){ww({pets:{maya:{intimacy:925,name:"小后"}}});},
  cards(){return Pt().cards[4146]??0;},
  rewards(){return {pet:Bc().pets.maya,gear:st(Ht.id).inventory.filter(item=>item.src==="maya")};},
@@ -115,6 +117,7 @@ try{
     await p.page.waitForFunction(()=>document.querySelector('.standalone-party .party-trip-text')?.textContent.includes("世界王討伐：蟻后"),null,{timeout:15000});
   }
   report.trip=await member.page.locator('.standalone-party .party-trip-text').textContent();
+  assert.match(report.trip,/2 倍速.*一場 10 分鐘/);
   async function startHunt(){
     for(const p of [leader,member]){
       if(!await p.page.locator('[data-party-action="ready"]').isVisible())await openPartyUI(p);
@@ -130,8 +133,13 @@ try{
     const hostFirst=await run(leader,()=>window.__wbParty.world().coop.isHost);
     const [host,mate]=hostFirst?[leader,member]:[member,leader];
     report.layout=await Promise.all([host,mate].map(p=>run(p,()=>{const w=window.__wbParty.world(),o=w.difficulty;
-      return{world:o.world,start:w.script.start,bossAt:w.script.bosses[0].t,standard:[o.count,o.hp,o.damage,o.speed,o.events,o.pace??1].every(v=>v===1)};})));
-    for(const layout of report.layout)assert.deepEqual(layout,{world:1,start:[150,136],bossAt:30,standard:true},"world layout on both: "+JSON.stringify(report.layout));
+      const initial=window.__wbParty.speed();
+      window.__wbParty.setSpeed(1);
+      const afterSlow=window.__wbParty.speed();
+      window.__wbParty.setSpeed(3);
+      return{world:o.world,start:w.script.start,bossAt:w.script.bosses[0].t,standard:[o.count,o.hp,o.damage,o.speed,o.events].every(v=>v===1),
+        speeds:[initial,afterSlow,window.__wbParty.speed(),o.pace],speedButton:!!document.querySelector('[data-battle-control="speed"]')};})));
+    for(const layout of report.layout)assert.deepEqual(layout,{world:1,start:[150,136],bossAt:30,standard:true,speeds:[2,2,2,2],speedButton:false},"world layout on both: "+JSON.stringify(report.layout));
 
     // Maya arrives at 0:30 on the host; the member's copy follows over the network.
     await run(host,()=>{const w=window.__wbParty.world();w.time=Math.max(w.time,29.5);});
@@ -139,6 +147,10 @@ try{
     return [host,mate];
   }
   const [host,mate]=await startHunt();
+  for(const p of [host,mate]){
+    const left=await run(p,()=>window.__wbParty.run().left());
+    assert.ok(left>570&&left<=600,"Both players start with ten minutes after Maya arrives: "+left);
+  }
   report.copies=await Promise.all([host,mate].map(p=>run(p,()=>{const m=window.__wbParty.maya();return{floor:m.hpFloor,scale:m.def.scale,maxHp:Math.round(m.maxHp)};})));
   for(const copy of report.copies)assert.equal(copy.floor,1,"every copy keeps her alive: "+JSON.stringify(report.copies));
 
@@ -166,7 +178,7 @@ try{
   report.feed=boss.view().event.feed.map(e=>`${e.type}:${e.name??""}`);
   assert.ok(report.feed.includes(`burrow:${host.name}`),"the host's burrow reaches the feed: "+JSON.stringify(report.feed));
 
-  // Five minutes after she arrived the host makes her leave; both get their result.
+  // Ten minutes after she arrived the host makes her leave; both get their result.
   await run(host,()=>{const w=window.__wbParty.world(),r=window.__wbParty.run();w.time+=r.left()-.2;});
   for(const p of [host,mate])await p.page.waitForFunction(()=>window.__wbParty.world()?.state==="over"&&document.querySelector("#wb-result")?.textContent.includes("#"),null,{timeout:30000});
   report.results=await Promise.all([host,mate].map(p=>run(p,()=>({ended:window.__wbParty.run().ended,victory:document.body.innerText.includes("勝利！"),title:document.querySelector("#go-title").textContent,result:document.querySelector("#wb-result").textContent,hud:!!document.querySelector("#wb-hud")}))));
@@ -192,7 +204,7 @@ try{
   for(let i=0;i<25&&boss.view().event.left>100;i++)
     boss.report({key:`anon:finish-${String(i).padStart(16,"0")}`,name:"外部",job:"wizard",run:`run-finish-${i}`,seq:1,points:Math.min(1000,boss.view().event.left-100)});
   // Both see the victory. Only the winning member gets the card at settlement.
-  // Leave the member's winning points unsent until the host reaches 5:00.
+  // Leave the member's winning points unsent until the host reaches 10:00.
   await run(finalMate,async()=>{const r=window.__wbParty.run();await r.flush();r.add(500);});
   await run(finalHost,()=>{const w=window.__wbParty.world();w.time+=window.__wbParty.run().left();});
   const victory="全服已擊敗蟻后！ 最後一擊: "+finalMate.name+"，獲得[蟻后卡片]";

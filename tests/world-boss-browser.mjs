@@ -1,7 +1,7 @@
 // World boss (phase two) in the real game against a local battle service whose
 // world boss is always open: the special dungeon shows the shared pool, a world
 // run reports hunt points, the queen burrows instead of dying, her phases follow
-// the shared pool. A run ends five minutes after she arrives, with her burrowing
+// the shared pool. A run ends ten minutes after she arrives, with her burrowing
 // away and a result screen; she also leaves when the event runs out; she dies
 // as soon as everyone has beaten her; and the others' happenings show in battle.
 // node tests/world-boss-browser.mjs
@@ -19,7 +19,7 @@ const results = new URL("../test-results/", import.meta.url);
 await mkdir(results, { recursive: true });
 // A small pool, so one player's points (soft ceiling included) reach phase two.
 // The service's clock can jump to the end of the event.
-let shift = 0, rewardRoll = .05;
+let shift = Date.UTC(2026, 11, 11, 4, 5) - Date.now(), rewardRoll = .05;
 const boss = createWorldBoss({ times: "always", minutes: 60, firstPool: 900, random: () => rewardRoll, now: () => Date.now() + shift });
 const service = createPartyServer({ worldBoss: boss });
 const serviceUrl = await service.listen();
@@ -90,7 +90,7 @@ try {
 
   // At the south gate the panel shows the open event and picks the world boss mode by itself.
   // Practice still asks for a difficulty; the world boss starts straight away at
-  // the standard difficulty and normal speed, whatever the player last picked.
+  // the standard difficulty and fixed 2x speed, whatever the player last picked.
   const panel = await page.evaluate(async () => {
     const t = window.__wbTest, c = t.make("knight");
     t.OT({ ...t.Nr(), count: 2, hp: 2, damage: 1.5, pace: 2, easy: 1, bank: 1 });
@@ -121,6 +121,7 @@ try {
     const note = document.querySelector('#sd-detail [data-out="nest"]').textContent;
     const card = document.querySelector('#sd-detail .stg-boss[data-mob="maya"] small').textContent;
     const rules = document.querySelector('#sd-detail [data-nest-rules]').textContent;
+    if (!rules.includes("蟻后登場起算 10 分鐘")) throw Error("Incorrect world hunt duration: " + rules);
     if (!rules.includes("全服最後一擊") || !rules.includes("世界王參與獎") || !rules.includes("蟻后寵物蛋")) throw Error("Missing world reward rules");
     document.querySelector("#sd-go").click();
     let w = null;
@@ -220,12 +221,18 @@ try {
   const burrowFeed = boss.view().event.feed.filter(entry => entry.type === "burrow").map(entry => entry.name);
   if (!burrowFeed.includes("世界王測試")) throw Error("The burrow did not reach the event feed: " + JSON.stringify(boss.view().event.feed));
 
-  // Five minutes after she arrived the run is over: she burrows away, the last
+  // Ten minutes after she arrived the run is over: she burrows away, the last
   // points go out and the result screen shows this run's points and rank.
   const timeUp = await page.evaluate(async () => {
     const t = window.__wbTest, w = t.getWorld(), run = t.wbRun(), maya = w.bosses.find(b => b.def.id === "maya");
     // Counted from her arrival in game time (the solo run plays at 2x, so more has passed by now).
     const clock = { left: run.left(), total: run.left() + w.time - maya.bornAt, mvp: w.mvpUntil - w.time };
+    // The 30-second warm-up is additional. Crossing the old five-minute cutoff
+    // and the practice stage's 600-second limit must not end the world hunt.
+    w.time += run.left() - 300;
+    t.play(w, 2);
+    if (run.finishing || run.ended || run.left() < 299 || w.script.runLength !== 630)
+      throw Error("The hunt did not continue past five minutes");
     w.time += run.left() - .2;
     t.play(w, 10);
     await run.finishing;
@@ -239,11 +246,11 @@ try {
     t.close();
     return state;
   });
-  if (Math.abs(timeUp.clock.total - 300) > 1 || timeUp.clock.left <= 0 || Math.abs(timeUp.clock.mvp - timeUp.clock.left - .5) > .1)
-    throw Error("The run clock is not five minutes: " + JSON.stringify(timeUp.clock));
+  if (Math.abs(timeUp.clock.total - 600) > 1 || timeUp.clock.left <= 0 || Math.abs(timeUp.clock.mvp - timeUp.clock.left - .5) > .1)
+    throw Error("The run clock is not ten minutes: " + JSON.stringify(timeUp.clock));
   if (!timeUp.leaving.hidden || !timeUp.leaving.removed || timeUp.leaving.dead || timeUp.leaving.meteors || timeUp.over !== "over" || timeUp.ended !== "time" || !timeUp.visible
     || timeUp.hud || timeUp.title !== "討伐結束" || !timeUp.result.includes("本場時間到") || !timeUp.result.includes("本場討伐點") || !timeUp.result.includes("#1"))
-    throw Error("Five minutes did not end the run: " + JSON.stringify(timeUp));
+    throw Error("Ten minutes did not end the run: " + JSON.stringify(timeUp));
   console.log("Time up:", JSON.stringify(timeUp));
 
   // The event runs out with the pool left: the queen burrows away mid-run and the
@@ -380,7 +387,7 @@ try {
       const prior = new Set(t.Pt().inventory.map(i => i.uid));
       r.add(100);
       if(item===4146){
-        // Final points make the kill at the exact five-minute boundary.
+        // Final points make the kill at the exact ten-minute boundary.
         w.time+=r.left();
         t.play(w,1);
         await r.finishing;

@@ -5,6 +5,8 @@
 // Maya's pet egg, with no gear, cards or world boss rewards.
 // Design: docs/world-boss-design.md.
 
+import { WORLD_BOSS_RUN_SECS } from "./standalone-world-boss-protocol.js";
+
 export const ANT_NEST_STAGE = "ant_nest";
 
 // The enraged queen of the last phase uses the client's darker Illusion Maya
@@ -114,12 +116,14 @@ export const ANT_NEST_SCRIPT = {
 // The player starts in the middle of the map, the large chamber whose south edge
 // is the map centre (collision cells; the centre itself is the mouth of a narrow
 // passage), and she emerges in the same chamber.
+const MAYA_WARMUP_SECS = 30;
 export const ANT_NEST_WORLD_WAVES = Object.freeze([
-  { from: 0, to: 30, pool: ["andre", "piere", "deniro"], perSecond: 5, maxAlive: 90 },
-  { from: 30, to: 1e9, pool: ["andre", "piere", "deniro", "giearth", "vitata", "soldier_andre"], perSecond: 2.5, maxAlive: 60 },
+  { from: 0, to: MAYA_WARMUP_SECS, pool: ["andre", "piere", "deniro"], perSecond: 5, maxAlive: 90 },
+  { from: MAYA_WARMUP_SECS, to: 1e9, pool: ["andre", "piere", "deniro", "giearth", "vitata", "soldier_andre"], perSecond: 2.5, maxAlive: 60 },
 ].map(wave => Object.freeze({ ...wave, pool: Object.freeze(wave.pool) })));
 export const ANT_NEST_WORLD_LAYOUT = Object.freeze({
-  start: Object.freeze([150, 136]), mvpAt: Object.freeze([162, 135]), bosses: Object.freeze([{ t: 30, id: "maya" }]),
+  runLength: MAYA_WARMUP_SECS + WORLD_BOSS_RUN_SECS,
+  start: Object.freeze([150, 136]), mvpAt: Object.freeze([162, 135]), bosses: Object.freeze([{ t: MAYA_WARMUP_SECS, id: "maya" }]),
   waves: ANT_NEST_WORLD_WAVES, mobHp: .35, fullStart: true, keepWaves: true, eliteEvery: 15, worldRun: true,
 });
 

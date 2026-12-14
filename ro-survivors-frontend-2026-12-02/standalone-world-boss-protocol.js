@@ -23,10 +23,9 @@ export const WORLD_BOSS_KINDS = Object.freeze(["anon", "account"]);
 export const WORLD_BOSS_REPORT_SECS = 2;
 // One world run lasts this long from the queen's arrival; then she burrows away
 // and the run is settled. Another run can start straight away.
-export const WORLD_BOSS_RUN_SECS = 300;
-// A solo world run plays at this fixed speed (everyone the same, so points stay
-// comparable); the battle speed button is hidden. Party runs stay at 1x.
-export const WORLD_BOSS_SOLO_PACE = 2;
+export const WORLD_BOSS_RUN_SECS = 10 * 60;
+// Solo and party hunts use the same fixed battle speed. Reports use real time.
+export const WORLD_BOSS_PACE = 2;
 // The service keeps the latest happenings of an event (who made the queen burrow,
 // phase changes, the last hit) so every player sees that others are fighting too.
 export const WORLD_BOSS_FEED_KEEP = 30;

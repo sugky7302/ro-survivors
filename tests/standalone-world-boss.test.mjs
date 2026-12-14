@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { createWorldBoss } from "../server/world-boss.mjs";
 import { createPartyServer } from "../server/party-server.mjs";
 import {
-  WORLD_BOSS_MAX_POINTS_PER_SEC, WORLD_BOSS_MIN_POOL, WORLD_BOSS_POOL_SCALE, WORLD_BOSS_RESERVE, WORLD_BOSS_RUN_SECS, WORLD_BOSS_FEED_KEEP, WORLD_BOSS_FEED_SHOWN, WORLD_BOSS_PLAYER_SHARE, WORLD_BOSS_OVERFLOW_RATE, worldBossWindow, worldBossLastHitItem,
+  WORLD_BOSS_MAX_POINTS_PER_SEC, WORLD_BOSS_MIN_POOL, WORLD_BOSS_POOL_SCALE, WORLD_BOSS_RESERVE, WORLD_BOSS_RUN_SECS, WORLD_BOSS_PACE, WORLD_BOSS_FEED_KEEP, WORLD_BOSS_FEED_SHOWN, WORLD_BOSS_PLAYER_SHARE, WORLD_BOSS_OVERFLOW_RATE, worldBossWindow, worldBossLastHitItem,
   worldBossPhase, worldBossPoints, worldBossPoolTake, nextWorldBossPool, validWorldBossRequest,
 } from "../ro-survivors-frontend-2026-12-02/standalone-world-boss-protocol.js";
 import {
@@ -353,8 +353,9 @@ test("the player id is kept per browser profile and the panel escapes names", ()
   assert.match(worldBossPanelHtml(null, { text, escape }), /無法連線/);
 });
 
-test("a world run lasts five minutes from the queen's arrival, and reports may say how often she burrowed", () => {
-  assert.equal(WORLD_BOSS_RUN_SECS, 300);
+test("a world run lasts ten minutes from the queen's arrival, and reports may say how often she burrowed", () => {
+  assert.equal(WORLD_BOSS_RUN_SECS, 600);
+  assert.equal(WORLD_BOSS_PACE, 2);
   assert.equal(validWorldBossRequest(ask(PID, "run-0001", 1, 5)).burrows, 0);
   assert.equal(validWorldBossRequest({ ...ask(PID, "run-0001", 1, 1400), burrows: 1 }).burrows, 1);
   assert.equal(validWorldBossRequest({ ...ask(PID, "run-0001", 1, 1400), burrows: 4 }), null);
@@ -495,10 +496,12 @@ test("a party may hunt the world boss: its trip is always world: 1 at the standa
   // Not an expedition stage: the map picker and quick party never offer it.
   assert.equal(PARTY_STAGES.includes("ant_nest"), false);
   assert.deepEqual(validatePartyTrip({ stage: "ant_nest", diff: { world: 1, bank: 1 } }),
-    { stage: "ant_nest", diff: { count: 1, damage: 1, hp: 1, speed: 1, events: 1, pace: 1, world: 1, bank: 1 } });
-  // Harder settings, speed and checks are dropped: everyone's queen is the same.
+    { stage: "ant_nest", diff: { count: 1, damage: 1, hp: 1, speed: 1, events: 1, pace: 2, world: 1, bank: 1 } });
+  // Requests for normal or faster play cannot change the shared hunt speed.
+  for (const pace of [1, 2, 3])
+    assert.equal(validatePartyTrip({stage:"ant_nest", diff:{world:1, pace}}).diff.pace, 2);
   assert.deepEqual(validatePartyTrip({ stage: "ant_nest", diff: { world: 1, count: 3, hp: 2, pace: 3, easy: 1, bossUp: 1 } }).diff,
-    { count: 1, damage: 1, hp: 1, speed: 1, events: 1, pace: 1, world: 1 });
+    { count: 1, damage: 1, hp: 1, speed: 1, events: 1, pace: 2, world: 1 });
   assert.equal(validatePartyTrip({ stage: "ant_nest", diff: { count: 1, damage: 1, hp: 1, speed: 1, events: 1 } }), null);
   assert.equal(validatePartyTrip({ stage: "ant_nest", diff: { world: 1, bank: 2 } }), null);
   assert.equal(validatePartyTrip({ stage: "ant_nest" }), null);
