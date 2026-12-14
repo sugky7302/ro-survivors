@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { DifficultyPace, DifficultySliderKey, Tier3ModifierKey } from './difficulty.constants';
+import { HuntLevel, DifficultyPace, DifficultySliderKey, Tier3ModifierKey } from './difficulty.constants';
 
 const multiplier = z.number().positive();
 const slider = z.strictObject({
@@ -28,6 +28,8 @@ export type Tier3ModifierDefinition = z.infer<typeof modifier>;
 export default z.strictObject({
   $schema: z.literal('./difficulty.schema.json'),
   $source: z.string().min(1),
+  huntLevels: z.record(z.enum(Object.values(HuntLevel).filter(id => id !== HuntLevel.Custom)), preset),
+  huntCaps: z.strictObject({ exp: multiplier, gear: multiplier, jewel: multiplier, card: multiplier }),
   sliders: z.array(slider).length(Object.keys(DifficultySliderKey).length).readonly(),
   modifiers: z.array(modifier).length(Object.keys(Tier3ModifierKey).length).readonly(),
   settings: z.strictObject({

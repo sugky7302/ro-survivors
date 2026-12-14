@@ -68,6 +68,10 @@
           <p>{{ stageText(row.stage.id, 'place') | translate }} · {{ bossType(true) }} {{ monsterName(row.stage.mvp.id) }}</p>
         </div>
       </div>
+      @if (hunt()) {
+        <ro-hunt-sources [expanded]="expandedContent.enabled()" [stage]="row.stage.id" [tier]="row.stage.tier"
+          [config]="difficulty()" (chosen)="selectById($event)" />
+      }
       @if (row.unlock.needMvpStage || row.stage.gsMin || row.stage.jobLvMin || row.stage.requiresPromotion || row.stage.story) {
         <section class="stg-sec">
           <h4>{{ 'stage.selector.requirements' | translate }}</h4>
@@ -250,6 +254,7 @@
       <ro-difficulty-dialog
         [(config)]="difficulty"
         [stageTier]="selectedRow()?.stage?.tier ?? 3"
+        [entryId]="current().entry.entryId" [hasBoss]="bosses().length > 0"
         [solo]="true"
         confirmLabel="stage.difficulty.depart"
         cancelLabel="stage.difficulty.cancel"

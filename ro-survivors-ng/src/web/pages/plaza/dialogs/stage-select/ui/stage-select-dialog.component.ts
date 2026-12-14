@@ -1,3 +1,4 @@
+import { HuntSourcesComponent } from './hunt-sources.component';
 import { DOCUMENT } from '@angular/common';
 import {
   afterRenderEffect,
@@ -16,7 +17,7 @@ import {
 } from '@angular/core';
 import type { Character } from '@game/characters';
 import {
-  clearTier3Modifiers, DEFAULT_DIFFICULTY, TIER3_MODIFIER_MIN_STAGE_TIER, type DifficultyConfig,
+  huntPool, type WorldEntry, clearTier3Modifiers, DEFAULT_DIFFICULTY, TIER3_MODIFIER_MIN_STAGE_TIER, type DifficultyConfig,
   listStages, getSpecialStageById, TOWER_BLOCKS, FESTIVAL_RECOMMENDED_LEVEL, getStageEncounters, type StageDefinition,
   listWorldEntries, evaluateWorldEntry, isFestivalActive, WorldEntryMode,
   type StageUnlockStatus, applySkipStageStory, canSkipStageStory,
@@ -80,14 +81,17 @@ type StageLootEntry = {
 } & ({ readonly card: false } | { readonly card: true; readonly icon: string });
 
 /** 依怪物編號列出裝備與卡片的掉落預覽。 */
-function stageLoot(id: string, expandedContent: boolean): readonly StageLootEntry[] {
+function stageLoot(entry: WorldEntry, id: string, expandedContent: boolean): readonly StageLootEntry[] {
+  if (entry.mode === WorldEntryMode.Story) return [];
+  const pool = entry.mode === WorldEntryMode.Hunt ? huntPool(entry.entryId, id, expandedContent) : undefined;
   const encounter = getStageEncounters(expandedContent)[id];
-  const equipment = (encounter?.gear ?? []).flatMap<StageLootEntry>((itemId) => {
+  const equipment = (pool?.equipment.map(item => item.id) ?? encounter?.gear ?? []).flatMap<StageLootEntry>((itemId) => {
     const gear = getEquipmentById(itemId);
     return gear ? [{ key: gear.id, name: gear.englishName ?? gear.name, card: false }] : [];
   });
-  const card = encounter?.card
-    ? (getCardById(encounter.card) ?? (expandedContent ? getExpandedCardById(encounter.card) : undefined))
+  const cardId = pool ? pool.cardId : encounter?.card;
+  const card = cardId
+    ? (getCardById(cardId) ?? (expandedContent ? getExpandedCardById(cardId) : undefined))
     : undefined;
   return card
     ? [
@@ -108,7 +112,7 @@ function stageLoot(id: string, expandedContent: boolean): readonly StageLootEntr
 @Component({
   selector: 'ro-stage-select-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [WorldMapComponent, RoGearIconComponent, RoExpeditionWindowComponent, RoSpritePreviewComponent, RoButtonDirective, DifficultyDialogComponent, TranslatePipe],
+  imports: [HuntSourcesComponent, WorldMapComponent, RoGearIconComponent, RoExpeditionWindowComponent, RoSpritePreviewComponent, RoButtonDirective, DifficultyDialogComponent, TranslatePipe],
   templateUrl: './stage-select-dialog.component.html',
   styleUrl: './stage-select-dialog.component.css',
 })
@@ -132,7 +136,7 @@ export class StageSelectDialogComponent {
   private readonly navigation = inject(WorldNavigation);
   private readonly selectedEntryId = linkedSignal(() => this.navigation.lastEntry.get(this.character().id));
   private readonly list = viewChild<ElementRef<HTMLElement>>('list');
-  private readonly expandedContent = inject(ExpandedContentSetting);
+  protected readonly expandedContent = inject(ExpandedContentSetting);
   readonly seenStages = signal<readonly string[]>([]);
   readonly difficulty = signal<DifficultyConfig>({ ...DEFAULT_DIFFICULTY, pace: 1, bank: 0, easy: 0 });
   protected readonly festivalLevel = `${FESTIVAL_RECOMMENDED_LEVEL}+`;
@@ -306,6 +310,7 @@ export class StageSelectDialogComponent {
     if (img) img.style.display = 'none';
   }
 
+  protected readonly hunt = computed(() => this.current().entry.mode === WorldEntryMode.Hunt);
   protected readonly encounter = computed(() => {
     const { entry } = this.current();
     return entry.mode === WorldEntryMode.Story && entry.stageId !== entry.gate?.id
@@ -323,7 +328,7 @@ export class StageSelectDialogComponent {
 
   protected readonly bossLoot = computed(() => {
     const expanded = this.expandedContent.enabled();
-    const drops = this.bosses().flatMap(({ id }) => stageLoot(id, expanded));
+    const drops = this.bosses().flatMap(({ id }) => stageLoot(this.current().entry, id, expanded));
     return [...new Map(drops.map((drop) => [drop.key, drop])).values()];
   });
 
@@ -358,7 +363,7 @@ export class StageSelectDialogComponent {
         tags.push(t('stage.selector.doesNotMove'));
       }
     }
-    return { id, definition, tags, locale: formatLocale(this.i18n.locale(), 'interface'), loot: stageLoot(id, this.expandedContent.enabled()) };
+    return { id, definition, tags, locale: formatLocale(this.i18n.locale(), 'interface'), loot: stageLoot(this.current().entry, id, this.expandedContent.enabled()) };
   });
 
   /** 滑鼠進入怪物圖示時顯示提示，觸控改由點選開啟。 */
@@ -502,6 +507,9 @@ export class StageSelectDialogComponent {
   onLaunch(isStory: boolean): void {
     if (isStory ? !this.selectedRow()?.canStartStory : !this.canStartNormal()) return;
     if (!isStory) {
+      if ((this.selectedRow()?.stage.tier ?? 0) < TIER3_MODIFIER_MIN_STAGE_TIER) {
+        this.difficulty.update(clearTier3Modifiers);
+      }
       this.closeMonsterTooltip();
       this.difficultyOpen.set(true);
       return;
@@ -511,6 +519,7 @@ export class StageSelectDialogComponent {
 
   /** 難度選單確認（「出發」）：儲存難度後進入戰鬥。 */
   protected confirmDifficulty(event?: Event): void {
+    if (event?.target instanceof HTMLElement && event.target.closest('button, input, select')) return;
     event?.preventDefault();
     if (!this.difficultyOpen()) return;
     this.difficultyOpen.set(false);

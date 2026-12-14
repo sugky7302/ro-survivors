@@ -4,6 +4,8 @@
  * 純 TypeScript，零 Angular / Three.js / DOM 依賴。
  */
 
+import { huntMobGearChance, huntPool, huntChance, huntGenericCards } from './hunt-drops';
+import type { Hunt } from '../modes/expedition/hunt';
 import { MonsterTier } from '../monsters/monster.constants';
 import type { GearInstance } from '../inventory/account-stash';
 import { getExpandedMonsterCardDrop, listExpandedGenericDropCards } from '../cards/card.rules';
@@ -360,6 +362,7 @@ export function rollDroppedGearInstance(params: {
 
 /** 計算一次擊殺的掉落物所需的關卡、怪物與玩家狀態。 */
 export interface MonsterDropInput {
+  readonly hunt?: Hunt;
   readonly stageId?: string;
   readonly monster: RuntimeMonster;
   readonly ground?: {
@@ -414,7 +417,8 @@ export function rollMonsterDeathDrops(input: MonsterDropInput): MonsterDropResul
   const isBoss = monster.tier === MonsterTier.Mini || monster.tier === MonsterTier.Mvp;
   const isMvp = monster.tier === MonsterTier.Mvp;
   const easyMode = difficulty.easy === 1;
-  const dropMult = calculateFinalDropMult(difficulty) * (1 + Math.max(0, input.lootBonus ?? 0));
+  const lootFactor = 1 + Math.max(0, input.lootBonus ?? 0);
+  const dropMult = (input.hunt?.rewards.base ?? calculateFinalDropMult(difficulty)) * lootFactor;
   const ground = input.ground;
   const isWalkable = ground?.bounds.isWalkable;
   let reachable: ((x: number, y: number) => boolean) | undefined;
@@ -463,20 +467,28 @@ export function rollMonsterDeathDrops(input: MonsterDropInput): MonsterDropResul
   const seasonalLoot = input.isSeason ? festivalLoot : undefined;
 
   // 1. 卡片掉落（JX：`soul_linker-JI7_ZzFw.js` `@2742427` `JX={boss:.01,mob:.001}`；`main-B5fPZH1M.js` `@635568` `kl.boss`）
-  const cardId =
+  const hunt = input.hunt;
+  if (hunt && (hunt.selection.stageId !== input.stageId || input.isSeason)) {
+    throw new Error('掉落入口與狩獵快照不符。');
+  }
+  const pool = hunt && !suppressSpecialLoot
+    ? huntPool(hunt.selection.entryId, monster.defId, !!input.expandedContent) : undefined;
+  const cardId = pool ? pool.cardId :
     MONSTER_CARD_DROPS[monster.defId] ??
     (input.expandedContent ? getExpandedMonsterCardDrop(monster.defId) : undefined);
   if (cardId && !suppressSpecialLoot && !(seasonalLoot?.suppressBossCards && isBoss)) {
-    const cardRate = (isBoss ? CARD_DROP_RATE_BOSS : CARD_DROP_RATE_MOB) * dropMult
+    const cardRate = pool?.card && hunt
+      ? huntChance(pool.card, hunt.rewards, easyMode, isBoss, lootFactor)
+      : (isBoss ? CARD_DROP_RATE_BOSS : CARD_DROP_RATE_MOB) * dropMult
       * (input.standaloneBalanceRules && easyMode ? 0.5 : 1);
     if (!(isBoss && easyMode) && rng() < cardRate) {
       pushPickup('card', -14, 4, 0, { itemId: cardId, quality: QUALITY_EPIC });
     }
   }
 
-  // 1b. 擴充內容頭目額外卡片掉落：Mini／MVP 擊倒時額外以相同頭目掉卡率平均抽無專屬怪物的 6 張 E2 擴充卡片（非擴充模式完全不抽、不耗 RNG）
+  // 新狩獵從頭目額外卡池排除區域卡。舊局保留六張卡的順序，停用擴充時不消耗亂數。
   if (input.expandedContent && isBoss && !suppressSpecialLoot && !easyMode) {
-    const expandedCards = listExpandedGenericDropCards().sort((a, b) => a.id - b.id);
+    const expandedCards = pool ? huntGenericCards() : listExpandedGenericDropCards().sort((a, b) => a.id - b.id);
     if (expandedCards.length > 0 && rng() < CARD_DROP_RATE_BOSS * dropMult) {
       const picked = expandedCards[Math.floor(rng() * expandedCards.length)]!;
       pushPickup('card', 14, -4, 0, { itemId: picked.id, quality: QUALITY_EPIC });
@@ -508,13 +520,15 @@ export function rollMonsterDeathDrops(input: MonsterDropInput): MonsterDropResul
   // 3. 裝備掉落（QX + qi）。Tier 3 關卡改用專屬品質擲骰（上游 `f08d6acb`）。
   if (!suppressSpecialLoot) {
     const t3Loot = stageTier >= TIER3_MODIFIER_MIN_STAGE_TIER;
-    const t3Checks = t3Loot ? countTier3Modifiers(difficulty) : 0;
-    const gearTable = getMonsterGearDrops(
+    // 品質表依啟用數開放聖物。裝備掉率的倍率只在下方套用一次。
+    const t3Checks = t3Loot ? hunt?.selection.modifiers.length ?? countTier3Modifiers(difficulty) : 0;
+    const gearTable = pool?.equipment ?? getMonsterGearDrops(
       monster.defId, input.standaloneBalanceRules, input.expandedContent && input.expansionGearRules,
     );
     const minQuality = isMvp ? QUALITY_RARE : isBoss ? QUALITY_UNCOMMON : 0;
-    const rollRate = dropMult * (input.standaloneBalanceRules && !isBoss ? 2 : 1);
+    const rollRate = (hunt ? hunt.rewards.gear * lootFactor : dropMult) * (input.standaloneBalanceRules && !isBoss ? 2 : 1);
     const rates = gearTable.map((entry) => {
+      if (hunt && !isBoss) return huntMobGearChance(entry.rate, hunt.rewards, lootFactor);
       const def = getEquipmentById(entry.id);
       const isWeaponOrMagic = Boolean(def?.base?.atk || def?.base?.matk);
       return Math.min(1, gearDropRate(entry.rate, isBoss, isWeaponOrMagic) * rollRate);
@@ -548,11 +562,8 @@ export function rollMonsterDeathDrops(input: MonsterDropInput): MonsterDropResul
         if (chosen) dropGear(chosen);
         continue;
       }
-      for (const entry of gearTable) {
-        const def = getEquipmentById(entry.id);
-        const isWeaponOrMagic = Boolean(def?.base?.atk || def?.base?.matk);
-        const chance = gearDropRate(entry.rate, isBoss, isWeaponOrMagic) * rollRate;
-        if (rng() < chance) {
+      for (const [index, entry] of gearTable.entries()) {
+        if (rng() < rates[index]!) {
           dropGear(entry);
           if (isBoss) break;
         }
@@ -574,6 +585,20 @@ export function rollMonsterDeathDrops(input: MonsterDropInput): MonsterDropResul
         const offsetX = (((statRoll * 7) % 1) - 0.5) * 60;
         pushPickup('jewel', offsetX, -10, 2, { jewelKey, quality });
       }
+    }
+  }
+
+  // 區域寶石每次擊殺獨立抽一顆，保留頭目原有的綠寶石與品質規則。
+  if (pool && hunt) {
+    for (const row of pool.jewels) {
+      if (rng() >= huntChance(row, hunt.rewards, easyMode, isBoss, lootFactor)) continue;
+      const stats = JEWEL_FIXED_STATS[row.id];
+      const what = stats[Math.floor(rng() * stats.length)]!;
+      const quality = Math.min(QUALITY_LEGENDARY, rollQualityIndex(
+        isMvp ? QUALITY_RARE : isBoss ? QUALITY_UNCOMMON : 0, input.discovery, easyMode, rng,
+      )) as JewelQuality;
+      const jewelKey = formatJewelKey({ color: row.id, what, quality });
+      pushPickup('jewel', 0, -10, 2, { jewelKey, quality });
     }
   }
 

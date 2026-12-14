@@ -1,3 +1,4 @@
+import type { Hunt } from '../modes/expedition/hunt';
 import type { PerkId } from '../achievements/achievement-catalog.schema';
 import type { AchievementProgress } from '../achievements/achievement.types';
 import type { CardStatusInflictModifier } from '../cards/card-modifiers.rules';
@@ -121,6 +122,7 @@ export interface BattleInitConfig {
   readonly character: Character;
   readonly stash: AccountStash;
   readonly stageId: string;
+  readonly hunt?: Hunt;
   readonly difficulty: DifficultyConfig;
   readonly isStory?: boolean;
   /** 劇情局在模擬步內交付擊殺。控制器只屬於本局，不寫入快照。 */
@@ -149,6 +151,6 @@ export interface BattleInitConfig {
   readonly testInitialSkills?: readonly BattleTestInitialSkill[];
   /** 僅供整合測試注入擴充狀態施加詞綴（未設定時僅依裝備擴充卡片彙整）。 */
   readonly testStatusInflictors?: readonly CardStatusInflictModifier[];
-  /** 可注入決定性亂數 [0, 1)，測試可重現。 */
+  /** 測試可注入 [0, 1) 的亂數。若要保存狩獵快照，亂數流必須支援 capture。 */
   readonly rng?: () => number;
 }

@@ -90,7 +90,7 @@ export function projectForgeArchive(
   for (const key of Object.keys(data) as (keyof typeof data)[]) {
     const run = data[key];
     if (!key.startsWith('ro-survivors.run.v1.') || !isSaveRecord(run)) continue;
-    const { forgeLoadout: _loadout, runId: _runId, skillLevelAffixRules: _levelRules, ...legacyRun } = run;
+    const { hunt: _hunt, forgeLoadout: _loadout, runId: _runId, skillLevelAffixRules: _levelRules, ...legacyRun } = run;
     const loadout = run['affixLoadout'];
     data[key] = { ...legacyRun,
       ...(isLoadoutRecord(loadout) && (_levelRules === 1 ||

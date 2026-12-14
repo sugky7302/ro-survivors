@@ -1,6 +1,18 @@
 {
   "$schema": "./difficulty.schema.json",
   "$source": "ro-survivors-frontend-2026-12-02/build/main-B5fPZH1M.js 的 Fi、An、$N、Br、wN、Oi、hh、_2、SN、$c、MN。",
+  "huntLevels": {
+    "normal": {"count": 1, "damage": 1, "hp": 1, "speed": 1, "events": 1},
+    "hard": {"count": 1.25, "damage": 1.05, "hp": 1.1, "speed": 1.05, "events": 1.1},
+    "nightmare": {"count": 1.5, "damage": 1.1, "hp": 1.25, "speed": 1.1, "events": 1.25},
+    "hell1": {"count": 1.8, "damage": 1.2, "hp": 1.4, "speed": 1.2, "events": 1.4},
+    "hell2": {"count": 2.2, "damage": 1.3, "hp": 1.6, "speed": 1.3, "events": 1.6},
+    "hell3": {"count": 2.6, "damage": 1.4, "hp": 1.8, "speed": 1.4, "events": 1.8},
+    "hell4": {"count": 3, "damage": 1.5, "hp": 2, "speed": 1.5, "events": 2},
+    "hell5": {"count": 3.25, "damage": 1.6, "hp": 2.25, "speed": 1.6, "events": 2.25},
+    "hell6": {"count": 3.5, "damage": 1.75, "hp": 2.5, "speed": 1.75, "events": 2.5}
+  },
+  "huntCaps": { "exp": 3, "gear": 3.5, "jewel": 3, "card": 2.5 },
   "sliders": [
     {
       "key": "count",

@@ -1,3 +1,4 @@
+import { prepareHunt } from './hunt';
 import { DEFAULT_DIFFICULTY } from '../../difficulty/difficulty.catalog';
 import { hasEquippedForgeChoice } from '../../equipment/forge.rules';
 import type { BattleInitConfig } from '../../runtime/battle-init';
@@ -29,6 +30,10 @@ export function prepareExpedition(input: ExpeditionEntry): BattleInitConfig | nu
     return null;
   }
 
+  const newHunt = !resuming && entry.mode === WorldEntryMode.Hunt;
+  const hunt = newHunt ? prepareHunt(entry, difficulty) : null;
+  if (newHunt && !hunt) return null;
+
   let towerMaxFloor: number | undefined;
   let resolvedTowerFloor: number | undefined;
   let towerProgress: ReturnType<typeof createTowerProgress> | undefined;
@@ -42,6 +47,7 @@ export function prepareExpedition(input: ExpeditionEntry): BattleInitConfig | nu
   }
 
   return {
+    ...(hunt && { hunt }),
     achievementProgress: input.achievements,
     character, stash, stageId,
     difficulty: story || endless ? DEFAULT_DIFFICULTY : difficulty,

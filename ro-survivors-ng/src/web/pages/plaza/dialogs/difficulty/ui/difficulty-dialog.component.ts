@@ -24,7 +24,7 @@ import { DifficultyPanelComponent } from './difficulty-panel.component';
     >
       <ro-difficulty-panel
         [(config)]="config"
-        [stageTier]="stageTier()"
+        [stageTier]="stageTier()" [entryId]="entryId()" [hasBoss]="hasBoss()"
         [solo]="solo()"
       />
 
@@ -41,7 +41,8 @@ import { DifficultyPanelComponent } from './difficulty-panel.component';
   `,
   styles: `
     .diff-window {
-      width: min(560px, calc(100vw - 24px));
+      width: min(580px, calc(100vw - 24px));
+      max-height: calc(100dvh - 24px);
     }
   `,
 })
@@ -49,6 +50,8 @@ export class DifficultyDialogComponent {
   private readonly repo = inject(DifficultyRepository);
 
   readonly config = model<DifficultyConfig>({ ...DEFAULT_DIFFICULTY, pace: 1, bank: 0, easy: 0 });
+  readonly entryId = input('');
+  readonly hasBoss = input(true);
   readonly stageTier = input<number>(3);
   readonly solo = input<boolean>(true);
   /** 使用者 2026-12-08：遠征（選關）按下「出發」後跳出的難度選單，按鈕改為「出發／取消」。 */
@@ -58,6 +61,7 @@ export class DifficultyDialogComponent {
   readonly confirmed = output<DifficultyConfig>();
   readonly closed = output<void>();
 
+  /** 只在玩家確認時保存難度與跨局偏好。 */
   onConfirm(): void {
     const saved = this.repo.save(this.config(), this.solo());
     this.config.set(saved);

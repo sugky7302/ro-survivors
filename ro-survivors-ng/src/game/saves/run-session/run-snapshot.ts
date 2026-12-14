@@ -1,3 +1,4 @@
+import type { HuntSnapshot } from '../../modes/expedition/hunt';
 import type { IncomingDamageSnapshot } from './incoming-damage';
 
 /** 保存入場裝備，舊存檔可省略符文之語。 */
@@ -150,6 +151,7 @@ export interface RunSnapshotV1 {
   readonly nextEliteAt?: number;
   readonly hostLag?: number;
   readonly gate?: JsonRecord;
+  readonly hunt?: HuntSnapshot;
   readonly difficulty?: JsonRecord;
   /** 開局時鎖定的擴充內容旗標（續玩時保持開局設定，不隨設定頁即時切換）。 */
   readonly expandedContent?: boolean;

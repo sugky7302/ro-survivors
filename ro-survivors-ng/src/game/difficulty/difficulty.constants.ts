@@ -30,3 +30,12 @@ export const DifficultyPace = {
 } as const;
 /** 由 DifficultyPace 常數取得有效遊戲速度。 */
 export type DifficultyPace = (typeof DifficultyPace)[keyof typeof DifficultyPace];
+
+/** 狩獵難度識別碼。自訂保留不符合任何預設的舊滑桿組合。 */
+export const HuntLevel = {
+  Normal: 'normal', Hard: 'hard', Nightmare: 'nightmare',
+  Hell1: 'hell1', Hell2: 'hell2', Hell3: 'hell3', Hell4: 'hell4', Hell5: 'hell5', Hell6: 'hell6',
+  Custom: 'custom',
+} as const;
+/** 表示當局五項滑桿對應的難度，與裝備階級無關。 */
+export type HuntLevel = (typeof HuntLevel)[keyof typeof HuntLevel];

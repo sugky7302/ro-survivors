@@ -1,3 +1,8 @@
+import { getCardById, getExpandedCardById } from '../cards/card.rules';
+import { getEquipmentById } from '../equipment/equipment.rules';
+import { getWorldEntry } from '../stages/world-map.catalog';
+import { WorldEntryMode } from '../stages/world-map.constants';
+import { HuntDropKind } from './hunt-drops.constants';
 import { z } from 'zod';
 
 const id = z.string().min(1);
@@ -10,12 +15,46 @@ const gearDrop = z.strictObject({
 /** 怪物可掉落的裝備與掉落率。 */
 export type MonsterGearDropEntry = z.infer<typeof gearDrop>;
 
+const source = { entries: z.array(id).min(1), monster: id };
+const roll = { chance: z.number().positive().max(1), boost: z.boolean() };
+const huntDrop = z.discriminatedUnion('kind', [
+  z.strictObject({ ...source, ...roll, kind: z.literal(HuntDropKind.Card), id: itemId }),
+  z.strictObject({ ...source, kind: z.literal(HuntDropKind.Gear), id: itemId }),
+  z.strictObject({ ...source, ...roll, kind: z.literal(HuntDropKind.Jewel), id: z.enum(['o', 'b']) }),
+]);
+
+/** 同一物品只宣告一次。多個入口共享同一來源，裝備沿用原有權重及每輪一件的上限。 */
+export type HuntDrop = z.infer<typeof huntDrop>;
+
 /** 驗證怪物共用來源、基礎掉落與依單局版本追加的裝備。 */
 export default z.strictObject({
   $schema: z.literal('./monster-drops.schema.json'),
   $source: z.string().min(1),
+  huntDrops: z.array(huntDrop),
   dropAliases: z.record(id, id).readonly(),
   gearDrops: z.record(id, z.array(gearDrop).readonly()).readonly(),
   cardDrops: z.record(id, itemId).readonly(),
   standaloneWeaponDrops: z.record(id, z.array(gearDrop).readonly()).readonly(),
+}).superRefine(({ huntDrops, gearDrops, cardDrops }, ctx) => {
+  const items = new Set<string>();
+  const cards = new Set<string>();
+  for (const row of huntDrops) {
+    const key = row.kind + '/' + row.id;
+    const invalid = items.has(key) || new Set(row.entries).size !== row.entries.length ||
+      row.entries.some(entryId => {
+        const entry = getWorldEntry(entryId, true);
+        const stage = entry?.gate;
+        if (entry?.mode !== WorldEntryMode.Hunt || !stage ||
+            ![...stage.monsters, ...stage.minis.map(m => m.id), stage.mvp.id].includes(row.monster)) return true;
+        if (row.kind !== 'card') return false;
+        const slot = entryId + '/' + row.monster;
+        if (cards.has(slot)) return true;
+        cards.add(slot);
+        return !(getCardById(row.id) || (stage.expanded && getExpandedCardById(row.id))) ||
+          (cardDrops[row.monster] !== undefined && cardDrops[row.monster] !== row.id);
+      }) ||
+      (row.kind === 'gear' && (!getEquipmentById(row.id) || !gearDrops[row.monster]?.some(item => item.id === row.id && item.rate > 0)));
+    if (invalid) ctx.addIssue({ code: 'custom', message: '重複、矛盾或無法取得的狩獵來源 ' + key });
+    items.add(key);
+  }
 });

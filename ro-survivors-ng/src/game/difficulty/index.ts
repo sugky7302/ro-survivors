@@ -30,3 +30,5 @@ export {
   normalizeDifficulty,
   scaleByTier3Modifiers,
 } from './difficulty.rules';
+export { HuntLevel } from './difficulty.constants';
+export * from './hunt-rewards';

@@ -856,6 +856,8 @@ describe('E6-4 頭目招式施加玩家冰凍（E3 抗性、艾草麻糬、連�
     const sim = createBattleSimulator();
     const initConfig: BattleInitConfig = {
       ...cfg,
+      // 冰凍邊界測試必須固定每次擲骰，使用不含狩獵亂數流的舊版快照。
+      hunt: undefined,
       seed: 165,
       rng: () => options.rngValue,
       mapBounds: { width: 9600, height: 11520, spawnX: 4816, spawnY: 6256 },

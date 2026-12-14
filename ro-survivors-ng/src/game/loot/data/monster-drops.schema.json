@@ -10,6 +10,134 @@
       "type": "string",
       "minLength": 1
     },
+    "huntDrops": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "entries": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "monster": {
+                "type": "string",
+                "minLength": 1
+              },
+              "chance": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 1
+              },
+              "boost": {
+                "type": "boolean"
+              },
+              "kind": {
+                "type": "string",
+                "const": "card"
+              },
+              "id": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "entries",
+              "monster",
+              "chance",
+              "boost",
+              "kind",
+              "id"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "entries": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "monster": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kind": {
+                "type": "string",
+                "const": "gear"
+              },
+              "id": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "entries",
+              "monster",
+              "kind",
+              "id"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "entries": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "monster": {
+                "type": "string",
+                "minLength": 1
+              },
+              "chance": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 1
+              },
+              "boost": {
+                "type": "boolean"
+              },
+              "kind": {
+                "type": "string",
+                "const": "jewel"
+              },
+              "id": {
+                "type": "string",
+                "enum": [
+                  "o",
+                  "b"
+                ]
+              }
+            },
+            "required": [
+              "entries",
+              "monster",
+              "chance",
+              "boost",
+              "kind",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
     "dropAliases": {
       "readOnly": true,
       "type": "object",
@@ -103,6 +231,7 @@
   "required": [
     "$schema",
     "$source",
+    "huntDrops",
     "dropAliases",
     "gearDrops",
     "cardDrops",

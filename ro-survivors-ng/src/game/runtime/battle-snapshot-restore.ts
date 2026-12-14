@@ -1,3 +1,4 @@
+import { restoreHunt } from '../modes/expedition/hunt';
 import { createGearEffectState, restoreGearEffectState } from '../equipment/gear-effects/gear-effect-state';
 import { skillAtomSnapshotSchema } from '../skills/skill-atom-snapshot';
 import { isGearInstance, type GearInstance } from '../inventory/account-stash';
@@ -67,6 +68,8 @@ export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV
   const savedAtoms = parsedAtoms && parsedAtoms.success && Math.abs(parsedAtoms.data.elapsedMs - snap.time * 1000) < 0.501
     ? parsedAtoms.data : undefined;
 
+  const hunt = snap.hunt && restoreHunt(snap.hunt, snap.stage, !!snap.expandedContent, snap.difficulty);
+  if (snap.hunt && !hunt) throw new Error('狩獵快照與當局條件不符。');
   const restoredDifficulty = snap.difficulty
     ? normalizeDifficulty(snap.difficulty as Partial<DifficultyConfig>)
     : config.difficulty;
@@ -82,7 +85,8 @@ export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV
     forgeSkillRules: Boolean(compatible),
     legacyStarTide: Boolean(compatible && locked.relicRuneRules !== 1),
     stageId: snap.stage,
-    ...(savedAtoms && { seed: savedAtoms.seed }),
+    hunt: hunt ?? undefined,
+    seed: snap.hunt?.seed ?? savedAtoms?.seed ?? config.seed,
     towerStartFloor: snap.cheat?.towerFloor ?? config.towerStartFloor,
     overflowRules: snap.overflowRules === 1,
     secondJobSkillRules: snap.secondJobSkillRules === 1,
@@ -128,8 +132,8 @@ export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV
   }
   this.elapsedMs = savedAtoms?.elapsedMs ?? Math.max(0, snap.time * 1000);
   if (bossDirector) this.bossAttacks.restoreTreeDirector(bossDirector);
-  if (savedAtoms?.rng) this.rng = savedAtoms.rng.mode === 'lcg'
-    ? createBattleReplayRng(savedAtoms.rng.state) : createMulberry32(savedAtoms.rng.state);
+  const rng = snap.hunt?.rng ?? savedAtoms?.rng;
+  if (rng) this.rng = rng.mode === 'lcg' ? createBattleReplayRng(rng.state) : createMulberry32(rng.state);
   const endow = snap.endowQuake;
   if (this.secondJobSkillRules && endow && endow.remainingMs > 0 && endow.value > 0) {
     this.addOrRefreshBuff(SECOND_JOB_SKILLS.endowQuake.skill.id, endow.value, endow.remainingMs);

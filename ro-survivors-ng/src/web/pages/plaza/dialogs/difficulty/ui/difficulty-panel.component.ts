@@ -12,30 +12,40 @@ import {
   model,
 } from '@angular/core';
 import {
+  HUNT_LEVELS, HuntLevel, applyHuntLevel, huntLevel, huntRewards, allowsHuntModifier, TIER3_MODIFIER_STEP_BONUS,
   DEFAULT_DIFFICULTY, DIFFICULTY_PACE_OPTIONS, DIFFICULTY_PICK_RANGE, DIFFICULTY_SLIDERS, TIER3_MODIFIERS,
-  TIER3_MODIFIER_MIN_STAGE_TIER, applyEasyPreset, calculateBaseRewardMult, calculateFinalDropMult,
-  clearTier3Modifiers, countTier3Modifiers, getSliderMax, normalizeDifficulty, type DifficultyConfig,
+  TIER3_MODIFIER_MIN_STAGE_TIER, applyEasyPreset,
+  clearTier3Modifiers, getSliderMax, normalizeDifficulty, type DifficultyConfig,
   type DifficultyPace, type DifficultySliderKey, type Tier3ModifierKey,
 } from '@game/stages';
 import { TranslatePipe, TranslateService } from '@web/adapters/locale';
+import { HuntRewardsComponent } from './hunt-rewards.component';
 import { RoButtonDirective } from '@web/ui/controls';
 
 /** 顯示可調整的難度選項與對應的獎勵倍率。 */
 @Component({
   selector: 'ro-difficulty-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RoButtonDirective, TranslatePipe],
+  imports: [RoButtonDirective, TranslatePipe, HuntRewardsComponent],
   template: `
     <div class="diff-panel">
+      @if (solo()) {
+        <div class="levels" role="group" [attr.aria-label]="'stage.difficulty.title' | translate">
+          @for (level of levels; track level) {
+            <button type="button" [attr.data-level]="level" [attr.aria-pressed]="selectedLevel() === level"
+              (click)="selectLevel(level)">{{ ('stage.hunt.' + level) | translate }}</button>
+          }
+        </div>
+      }
       <div class="diff-summary">
         <div class="mult-badge">
-          <span>{{ 'stage.difficulty.loot' | translate }}</span>
-          <b>×{{ finalDropMult().toFixed(2) }}</b>
+          <span>{{ (selectedLevel() === custom ? 'stage.hunt.custom' : 'stage.hunt.base') | translate }}</span>
+          <b>×{{ rewards().base.toFixed(2) }}</b>
         </div>
         <div class="mult-sub">
-          <span>Base ×{{ baseRewardMult().toFixed(2) }}</span>
-          @if (activeT3Count() > 0) {
-            <span class="t3-chip">T3 +{{ activeT3Count() * 20 }}%</span>
+
+          @if (rewards().bonus > 0) {
+            <span class="t3-chip">+{{ formatPct(rewards().bonus) }}</span>
           }
         </div>
         <div class="quick-btns">
@@ -48,6 +58,7 @@ import { RoButtonDirective } from '@web/ui/controls';
         </div>
       </div>
 
+      <ro-hunt-rewards [entryId]="entryId()" [rewards]="rewards()" />
       <div class="sliders-list">
         @for (slider of sliders; track slider.key) {
           <label class="slider-row" [attr.data-slider]="slider.key">
@@ -125,15 +136,16 @@ import { RoButtonDirective } from '@web/ui/controls';
       @if (stageTier() >= t3MinTier) {
         <div class="diff-t3">
           <div class="t3-head">
-            <b>Tier 3</b>
-            <span class="muted">+20% / mod</span>
+            <b>{{ 'stage.hunt.rules' | translate }}</b>
+            <span class="muted">{{ 'stage.hunt.perRule' | translate: { n: formatPct(stepBonus) } }}</span>
           </div>
+          @if (config().easy) { <small>{{ 'stage.hunt.incompatible' | translate }}</small> }
           <div class="t3-grid">
             @for (mod of t3Modifiers; track mod.key) {
-              <label class="t3-item" [class.disabled]="config().easy === 1">
+              <label class="t3-item" [class.disabled]="!allowed(mod.key)">
                 <input
                   type="checkbox"
-                  [disabled]="config().easy === 1"
+                  [attr.data-rule]="mod.key" [disabled]="!allowed(mod.key)"
                   [checked]="config()[mod.key] === 1"
                   (change)="toggleT3(mod.key, $event)"
                 />
@@ -153,6 +165,16 @@ import { RoButtonDirective } from '@web/ui/controls';
       display: flex;
       flex-direction: column;
       gap: 10px;
+    }
+
+    .levels { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+    .levels button { border: 1px solid var(--ro-line); border-radius: 6px; padding: 6px 2px;
+      background: var(--ro-surface); color: inherit; font: inherit; font-size: var(--fs-xs); cursor: pointer; }
+    .levels button:nth-child(-n + 3) { grid-column: span 2; }
+    .levels button[aria-pressed=true] { background: #284f97; border-color: #183775; color: white; font-weight: 800; }
+    @media (max-width: 490px) {
+      .levels { grid-template-columns: repeat(3, 1fr); }
+      .levels button:nth-child(-n + 3) { grid-column: span 1; }
     }
 
     .diff-summary {
@@ -331,7 +353,7 @@ import { RoButtonDirective } from '@web/ui/controls';
 export class DifficultyPanelComponent {
   /** 載入獨立顯示與選關內嵌模式共用的難度語系。 */
   constructor() {
-    void inject(TranslateService).preloadDomains(['settings']);
+    void inject(TranslateService).preloadDomains(['settings', 'stage']);
   }
 
   readonly config = model<DifficultyConfig>({ ...DEFAULT_DIFFICULTY, pace: 1, bank: 0, easy: 0 });
@@ -344,22 +366,38 @@ export class DifficultyPanelComponent {
   readonly paceOptions = DIFFICULTY_PACE_OPTIONS;
   readonly pickOptions = [DIFFICULTY_PICK_RANGE.min, DIFFICULTY_PICK_RANGE.max] as const;
 
-  readonly baseRewardMult = computed(() => calculateBaseRewardMult(this.config()));
-  readonly finalDropMult = computed(() => calculateFinalDropMult(this.config()));
-  readonly activeT3Count = computed(() =>
-    this.stageTier() >= this.t3MinTier ? countTier3Modifiers(this.config()) : 0,
-  );
+  readonly levels = HUNT_LEVELS;
+  readonly entryId = input('');
+  readonly hasBoss = input(true);
+  readonly custom = HuntLevel.Custom;
+  readonly stepBonus = TIER3_MODIFIER_STEP_BONUS;
+  readonly selectedLevel = computed(() => huntLevel(this.config()));
+  readonly rewards = computed(() => huntRewards(this.config(), this.stageTier(), this.hasBoss()));
+
+  /** 切換難度時保留節奏與有效的追加規則。 */
+  selectLevel(level: (typeof HUNT_LEVELS)[number]): void {
+    this.config.set(applyHuntLevel(this.config(), level));
+  }
+
+  /** 依當前入口與簡易模式顯示可用選項。 */
+  allowed(key: Tier3ModifierKey): boolean {
+    return allowsHuntModifier(key, this.stageTier(), !!this.config().easy, this.hasBoss());
+  }
+
   readonly currentPace = computed<DifficultyPace>(() => this.config().pace ?? 1);
   readonly currentPick = computed<number>(() => this.config().pick ?? DIFFICULTY_PICK_RANGE.min);
 
+  /** 依單機模式決定可調的最高倍率。 */
   sliderUpper(slider: (typeof DIFFICULTY_SLIDERS)[number]): number {
     return getSliderMax(slider, this.solo());
   }
 
+  /** 以普通難度為百分比基準。 */
   formatPct(val: number): string {
     return `${Math.round(val * 100)}%`;
   }
 
+  /** 使用滑桿時保留介於預設級別之間的自訂值。 */
   onSliderChange(key: DifficultySliderKey, event: Event): void {
     const num = Number((event.target as HTMLInputElement | null)?.value ?? 1);
     this.config.set(
@@ -367,18 +405,21 @@ export class DifficultyPanelComponent {
     );
   }
 
+  /** 只調整模擬時間推進速度。 */
   setPace(pace: DifficultyPace): void {
     this.config.set(
       normalizeDifficulty({ ...this.config(), pace } as unknown as Record<string, unknown>, this.solo()),
     );
   }
 
+  /** 調整選卡時間，不變更敵人強度。 */
   setPick(pick: number): void {
     this.config.set(
       normalizeDifficulty({ ...this.config(), pick } as unknown as Record<string, unknown>, this.solo()),
     );
   }
 
+  /** 控制是否累積升級到最後選擇。 */
   toggleFlag(flag: 'bank', event: Event): void {
     const checked = (event.target as HTMLInputElement | null)?.checked ? 1 : 0;
     this.config.set(
@@ -386,6 +427,7 @@ export class DifficultyPanelComponent {
     );
   }
 
+  /** 切換簡易模式時清除互斥的追加規則。 */
   toggleEasy(event: Event): void {
     const checked = (event.target as HTMLInputElement | null)?.checked ? 1 : 0;
     const base = { ...this.config(), easy: checked as 0 | 1 };
@@ -393,13 +435,16 @@ export class DifficultyPanelComponent {
     this.config.set(normalizeDifficulty(next as unknown as Record<string, unknown>, this.solo()));
   }
 
+  /** 僅變更當前入口可選的規則。 */
   toggleT3(key: Tier3ModifierKey, event: Event): void {
+    if (!this.allowed(key)) return;
     const checked = (event.target as HTMLInputElement | null)?.checked ? 1 : 0;
     this.config.set(
       normalizeDifficulty({ ...this.config(), [key]: checked } as unknown as Record<string, unknown>, this.solo()),
     );
   }
 
+  /** 恢復普通強度並清除所有偏好。 */
   resetAll(): void {
     this.config.set(
       normalizeDifficulty(
@@ -409,6 +454,7 @@ export class DifficultyPanelComponent {
     );
   }
 
+  /** 套用當前模式上限並關閉簡易模式。 */
   setMaxSolo(): void {
     const solo = this.solo();
     const maxFields: Record<string, number> = {};

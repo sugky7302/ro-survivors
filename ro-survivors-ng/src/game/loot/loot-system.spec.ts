@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
+import { prepareHunt } from '../modes/expedition/hunt';
+import { getWorldEntryForStage } from '../stages/world-map.catalog';
+import { applyHuntLevel, HuntLevel } from '../difficulty';
+import { huntChance, huntGenericCards, listHuntSources } from './hunt-drops';
+import schema from './monster-drops.schema';
+import drops from './data/monster-drops.data.json';
 import { DEFAULT_DIFFICULTY } from '../difficulty/difficulty.catalog';
 import {
   AFFIX_SLOTS_BY_RARITY, BASIC_ATTACK_SKILL_ID, DEFENSIVE_AFFIX_POOL, ITEM_TIERS, PRIMARY_AFFIXES,
@@ -53,6 +59,7 @@ describe('1.4.0 單機掉落', () => {
   });
 });
 
+/** 建立只含掉落判定所需資料的測試魔物。 */
 function monster(defId: string, tier: MonsterTier): RuntimeMonster {
   return {
     id: 1,
@@ -71,6 +78,7 @@ function monster(defId: string, tier: MonsterTier): RuntimeMonster {
   } as unknown as RuntimeMonster;
 }
 
+/** 在固定玩家狀態下測試擊殺的掉落物。 */
 function rolls(overrides: Partial<Parameters<typeof rollMonsterDeathDrops>[0]> = {}) {
   return rollMonsterDeathDrops({
     monster: monster('poring', 'mvp'),
@@ -395,5 +403,70 @@ describe('Tier 3 裝備品質擲骰（上游 f08d6acb）', () => {
     expect(tier3.length).toBeGreaterThan(0);
     // Tier 1 的一般怪物仍使用舊權重表，不會出現聖物。
     expect(gearQualities(1).every((quality) => quality <= RarityIndex.Legendary)).toBe(true);
+  });
+});
+
+describe('狩獵入口的指定掉落', () => {
+  const difficulty = { ...applyHuntLevel(DEFAULT_DIFFICULTY, HuntLevel.Hell6), revenge: 1 } as const;
+  /** 保留相同魔物、裝備表與主亂數，僅替換入口或模式。 */
+  function defeat(stageId: string, id: string, overrides: Partial<Parameters<typeof rolls>[0]> = {}) {
+    const entry = getWorldEntryForStage(stageId, true)!;
+    const hunt = prepareHunt(entry, difficulty)!;
+    return rolls({ stageId, hunt, difficulty, stageTier: 3, standaloneBalanceRules: true, expandedContent: true,
+      monster: monster(id, 'normal'), rng: () => 0, ...overrides }).pickups;
+  }
+
+  it('同種魔物只抽本區專屬及共享裝備，綠寶石以外的種類不跨區', () => {
+    const field = defeat('geffen', 'coco');
+    const throne = defeat('goblin_throne', 'coco');
+    expect(field.flatMap(p => p.itemId ?? [])).toEqual([4041, 2402, 2296]);
+    expect(throne.flatMap(p => p.itemId ?? [])).toEqual([2502, 2296]);
+    expect(field.find(p => p.jewelKey)?.jewelKey).toMatch(/^o\./);
+    expect(throne.find(p => p.jewelKey)?.jewelKey).toMatch(/^b\./);
+    expect(defeat('geffen', 'coco', { isStory: true }).some(p => p.itemId || p.jewelKey)).toBe(false);
+    expect(defeat('geffen', 'coco', { hasAliveGroupSibling: true }).some(p => p.itemId || p.jewelKey)).toBe(false);
+    expect(defeat('goblin_throne', 'coco', { hunt: undefined }).map(p => p.itemId)).toContain(4041);
+  });
+
+  it('卡片反查在停用擴充時移除獸人村，排除通用池，並依來源決定是否接受加成', () => {
+    const rows = listHuntSources(true);
+    expect(rows.filter(row => row.id === 4025).map(row => row.stageId)).toEqual(['payon_cave', 'pyramid']);
+    expect(rows.filter(row => row.id === 1505).map(row => row.stageId)).toEqual(['payon_cave']);
+    expect(rows.filter(row => row.id === 4375).map(row => row.stageId)).toEqual(['orc_village']);
+    expect(listHuntSources(false).some(row => row.id === 4375)).toBe(false);
+    expect(huntGenericCards().some(row => row.id === 4375)).toBe(false);
+    expect(defeat('orc_village', 'orc_baby').map(p => p.itemId)).toContain(4375);
+    expect(defeat('orc_village', 'orc_baby', { rng: () => 0.001 }).map(p => p.itemId)).not.toContain(4375);
+    expect(defeat('geffen', 'coco', { rng: () => 0.001 }).map(p => p.itemId)).toContain(4041);
+  });
+
+  it('固定種子依照地圖預覽機率擲骰，查詢和倍速皆不改變掉落序列', () => {
+    const hunt = prepareHunt(getWorldEntryForStage('geffen')!, difficulty)!;
+    const row = listHuntSources(true).find(r => r.id === 4041)!.regional!;
+    if (row.kind !== 'card') throw new Error('缺少卡片來源');
+    const rate = huntChance(row, hunt.rewards, false, false);
+    expect(rate).toBe(0.0025);
+    expect(huntChance(row, hunt.rewards, true, true)).toBe(0);
+    expect(huntChance(row, hunt.rewards, false, false, 1000)).toBe(1);
+    const rng = createMulberry32(751);
+    for (let i = 0; i < 20; i++) {
+      const state = rng.capture!().state;
+      const first = defeat('geffen', 'coco', { rng });
+      const copy = createMulberry32(state);
+      expect(first.some(p => p.itemId === 4041)).toBe(copy() < rate);
+      for (const pace of [2, 3] as const) {
+        const repeated = defeat('geffen', 'coco', { difficulty: { ...difficulty, pace }, rng: createMulberry32(state) });
+        expect(repeated).toEqual(first);
+      }
+    }
+  });
+
+  it('資料驗證拒絕重複、無效來源及無效權重', () => {
+    const row = drops.huntDrops[0]!;
+    for (const item of [row, { ...row, id: 9999999 }, { ...row, entries: ['story_prt_castle'] },
+      { ...row, monster: 'invalid' }, { ...row, chance: 0 }]) {
+      const huntDrops = item === row ? [...drops.huntDrops, row] : [item];
+      expect(schema.safeParse({ ...drops, huntDrops }).success).toBe(false);
+    }
   });
 });

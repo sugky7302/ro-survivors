@@ -1,6 +1,17 @@
 {
   "$schema": "./monster-drops.schema.json",
   "$source": "ro-survivors-frontend-2026-12-02/build/soul_linker-JI7_ZzFw.js（Build 7e733d390） 的 mod.c7（qi）、mod.f$（dg）與 mod.dj（xs）。拳套與拳刃取自 1.4.0 standalone-weapon-drops.js。",
+  "huntDrops": [
+    { "kind": "card", "id": 4041, "chance": 0.001, "boost": true, "monster": "coco", "entries": ["hunt_geffen"] },
+    { "kind": "gear", "id": 2402, "monster": "coco", "entries": ["hunt_geffen"] },
+    { "kind": "gear", "id": 2502, "monster": "coco", "entries": ["hunt_goblin_throne"] },
+    { "kind": "gear", "id": 2296, "monster": "coco", "entries": ["hunt_geffen", "hunt_goblin_throne"] },
+    { "kind": "jewel", "id": "o", "chance": 0.001, "boost": true, "monster": "coco", "entries": ["hunt_geffen"] },
+    { "kind": "jewel", "id": "b", "chance": 0.001, "boost": true, "monster": "coco", "entries": ["hunt_goblin_throne"] },
+    { "kind": "gear", "id": 1505, "monster": "skeleton", "entries": ["hunt_payon_cave"] },
+    { "kind": "card", "id": 4025, "chance": 0.001, "boost": true, "monster": "skeleton", "entries": ["hunt_payon_cave", "hunt_pyramid"] },
+    { "kind": "card", "id": 4375, "chance": 0.001, "boost": false, "monster": "orc_baby", "entries": ["hunt_orc_village"] }
+  ],
   "dropAliases": {
     "tide_sentry": "king_dramoh",
     "tide_spirit": "strouf",

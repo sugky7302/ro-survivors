@@ -699,3 +699,17 @@ it('達標角色從每個一般狩獵入口都能進入既有難度確認並送�
   }
   expect(launched).toHaveBeenCalledTimes(hunts.length);
 });
+
+it('從共享物品反查兩個入口，跳轉後只顯示該區掉落且不略過資格', () => {
+  const { root, fixture, click } = setup();
+  const search = root.querySelector<HTMLInputElement>('ro-hunt-sources input')!;
+  search.value = '2296';
+  search.dispatchEvent(new Event('input'));
+  fixture.detectChanges();
+  expect(root.querySelector('[data-source="geffen"]')).toBeTruthy();
+  click('[data-source="goblin_throne"]');
+  expect(root.querySelector('[data-drop="2502"]')).toBeTruthy();
+  expect(root.querySelector('[data-drop="2402"]')).toBeNull();
+  expect(root.querySelector('[data-drop="4041"]')).toBeNull();
+  expect(root.querySelector<HTMLButtonElement>('[data-action="depart"]')!.disabled).toBe(true);
+});

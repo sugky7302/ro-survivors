@@ -10,6 +10,87 @@
       "type": "string",
       "minLength": 1
     },
+    "huntLevels": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "enum": [
+          "normal",
+          "hard",
+          "nightmare",
+          "hell1",
+          "hell2",
+          "hell3",
+          "hell4",
+          "hell5",
+          "hell6"
+        ]
+      },
+      "additionalProperties": {
+        "readOnly": true,
+        "type": "object",
+        "propertyNames": {
+          "type": "string",
+          "enum": [
+            "count",
+            "damage",
+            "hp",
+            "speed",
+            "events"
+          ]
+        },
+        "additionalProperties": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "required": [
+          "count",
+          "damage",
+          "hp",
+          "speed",
+          "events"
+        ]
+      },
+      "required": [
+        "normal",
+        "hard",
+        "nightmare",
+        "hell1",
+        "hell2",
+        "hell3",
+        "hell4",
+        "hell5",
+        "hell6"
+      ]
+    },
+    "huntCaps": {
+      "type": "object",
+      "properties": {
+        "exp": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "gear": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "jewel": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "card": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": [
+        "exp",
+        "gear",
+        "jewel",
+        "card"
+      ],
+      "additionalProperties": false
+    },
     "sliders": {
       "readOnly": true,
       "minItems": 5,
@@ -245,6 +326,8 @@
   "required": [
     "$schema",
     "$source",
+    "huntLevels",
+    "huntCaps",
     "sliders",
     "modifiers",
     "settings"

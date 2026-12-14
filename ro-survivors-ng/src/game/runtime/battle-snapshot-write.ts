@@ -94,6 +94,9 @@ export function toSnapshot(this: BattleSnapshotWrite, savedAt = Date.now()): Run
     ...(p.ballIndex !== undefined ? { ball: p.ballIndex } : {}),
   }));
 
+  const hunt = this.config.hunt;
+  const rng = hunt && this.rng.capture?.();
+  if (hunt && !rng) throw new Error('狩獵快照需要可保存的亂數來源。');
   return captureRunSnapshot(
     {
       stage: this.waveState.script.stageId,
@@ -181,6 +184,7 @@ export function toSnapshot(this: BattleSnapshotWrite, savedAt = Date.now()): Run
           }
         : {}),
       nextEliteAt: this.waveState.nextEliteAtSec,
+      ...(hunt && rng && { hunt: { selection: hunt.selection, seed: this.seed >>> 0, rng } }),
       difficulty: { ...this.difficulty },
       expandedContent: this.expandedContent,
       ...(this.expandedContent && this.playerStatuses.length > 0

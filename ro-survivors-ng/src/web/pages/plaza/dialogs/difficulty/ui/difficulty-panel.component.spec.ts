@@ -43,3 +43,25 @@ it('E2 只有 Tier 3 提供四項詞綴，啟用 easy 後停用並清除詞綴',
   expect(modifiers.every((modifier) => modifier.disabled && !modifier.checked)).toBe(true);
   expect(fixture.componentInstance.config()).toMatchObject({ easy: 1, count: 2.5, events: 2 });
 });
+
+it('九級難度與區域獎勵即時同步，無首領或簡單模式不給首領加成', () => {
+  const fixture = TestBed.createComponent(DifficultyPanelComponent);
+  const root: HTMLElement = fixture.nativeElement;
+  fixture.componentRef.setInput('entryId', 'hunt_geffen');
+  fixture.componentRef.setInput('stageTier', 3);
+  fixture.detectChanges();
+  expect(root.querySelectorAll('[data-level]')).toHaveLength(9);
+  root.querySelector<HTMLButtonElement>('[data-level="hell6"]')!.click();
+  fixture.detectChanges();
+  expect(fixture.componentInstance.config().count).toBe(3.5);
+  expect(root.querySelectorAll('.rewards strong')).toHaveLength(4);
+  for (const rule of root.querySelectorAll<HTMLInputElement>('[data-rule]')) rule.click();
+  fixture.detectChanges();
+  expect([...root.querySelectorAll('.rewards strong')].map(el => el.textContent)).toEqual(['×3.00', '×3.50', '×2.50', '×3.00']);
+  fixture.componentRef.setInput('entryId', 'hunt_prontera');
+  fixture.componentRef.setInput('hasBoss', false);
+  fixture.detectChanges();
+  expect(root.querySelector<HTMLInputElement>('[data-rule="bossUp"]')!.disabled).toBe(true);
+  expect(root.querySelectorAll('.rewards strong')).toHaveLength(2);
+  expect(root.querySelector('.t3-chip')?.textContent).toContain('+60%');
+});

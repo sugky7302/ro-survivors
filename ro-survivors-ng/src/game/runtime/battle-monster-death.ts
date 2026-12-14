@@ -187,7 +187,7 @@ export function killMonster(this: BattleMonsterDeath, monster: RuntimeMonster, s
     const mobExp = monster.exp * (monster.elite ? 5 : 1);
     const baseGain =
       mobExp *
-      script.charExpMult *
+      script.charExpMult * (this.config.hunt?.rewards.exp ?? 1) *
       levelDiffExpPenalty(this.charTrackBaseLevel, monster.def.level);
     this.charBaseExpGained += baseGain;
 
@@ -221,6 +221,7 @@ export function killMonster(this: BattleMonsterDeath, monster: RuntimeMonster, s
   // 計算掉落物
   const elapsedSec = this.elapsedMs / 1000;
   const dropRes = rollMonsterDeathDrops({
+    hunt: this.config.hunt,
     lootBonus: hunterInstinctLootBonus(this.gearEffectState),
     monster,
     stageId: this.waveState.script.stageId,

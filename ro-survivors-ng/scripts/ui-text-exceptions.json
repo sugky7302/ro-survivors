@@ -11,13 +11,6 @@
       "text:RO Survivors": 1
     }
   },
-  "src/web/pages/plaza/dialogs/difficulty/ui/difficulty-panel.component.ts": {
-    "reason": "階級標籤與動態模板片段",
-    "values": {
-      "text:Base ×": 1,
-      "text:Tier 3": 1
-    }
-  },
   "src/web/ui/legal-notice/ui/legal-notice.component.ts": {
     "reason": "函式庫／音樂署名",
     "values": {

@@ -103,7 +103,7 @@ function needsStandaloneBackup(source: SaveV1): boolean {
     character.forgeStageEligibility?.length || character.legacyStageGearAccess?.length || character.runeWordChoice !== undefined || character.promotionTrialClaimed ||
     character.inventory?.some((gear) => gear['forge'] !== undefined || gear['affixPoolRules'] !== undefined || gear['refinement'] !== undefined || gear['qualityUpgrade'] !== undefined))) return true;
   return Object.entries(source.data).some(([key, run]) =>
-    key.startsWith('ro-survivors.run.v1.') && (!isRunSnapshotV1(run) || run.runId !== undefined ||
+    key.startsWith('ro-survivors.run.v1.') && (!isRunSnapshotV1(run) || run.hunt !== undefined || run.runId !== undefined ||
       run.forgeLoadout !== undefined || run.affixPoolRules !== undefined ||
       run.runLoot.some((gear) => gear['forge'] !== undefined || gear['affixPoolRules'] !== undefined || gear['refinement'] !== undefined || gear['qualityUpgrade'] !== undefined)));
 }
