@@ -7,8 +7,6 @@ import { flattenCatalog, readLocaleTree } from './i18n-locales.mjs';
 const LETTER = /\p{L}/u;
 const exceptionsUrl = new URL('./ui-text-exceptions.json', import.meta.url);
 
-/** 排除：i18n 資料本身、spec 檔、資料檔（另由 check-data-localization 負責）。 */
-const EXCLUDED = /(?:^|\/)src\/shared\/lib\/i18n\/|(?:^|\/)model\/data\//;
 const SPEC_FILE = /\.spec\.ts$/;
 
 /** 讀取繁中領域索引的語言 key。 */
@@ -118,7 +116,7 @@ function scanSourceStrings(sourceText, filename) {
 export function checkUiText(projectRoot, files) {
   const translateKeys = loadTranslateKeys(projectRoot);
   const exceptions = JSON.parse(fs.readFileSync(exceptionsUrl, 'utf8'));
-  const inspected = files.filter((file) => !EXCLUDED.test(file) && !SPEC_FILE.test(file));
+  const inspected = files.filter((file) => !SPEC_FILE.test(file));
   const diagnostics = [];
   for (const file of inspected) {
     const fullPath = path.join(projectRoot, file);

@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  createSaveV1, SAVE_CHARACTERS_KEY, saveV1Filename, serializeSaveV1, type ProgressKey,
-} from '@web/adapters/save-game';
+import { createSaveV1, SAVE_CHARACTERS_KEY, saveV1Filename, serializeSaveV1, type ProgressKey } from '@game';
 import type { StoragePort } from '@web/adapters/storage';
 import {
   createFullTransferSave, createTransferSave, previewTransferSave, readTransferSave, transferBackup,

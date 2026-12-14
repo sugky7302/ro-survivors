@@ -8,7 +8,7 @@
  *   與 `pagehide` 立即嘗試。
  * - 權限不是 `granted` 時不自動彈窗；寫入失敗（撤銷權限、資料夾被刪）→ 狀態改為需要重新授權。
  */
-import { BACKUP_LATEST_FILE, dailyBackupFileName, expiredDailyBackups, shouldWriteBackup } from './backup.rules';
+import { BACKUP_LATEST_FILE, dailyBackupFileName, expiredDailyBackups, shouldWriteBackup } from '@game';
 import type {
   AutoBackupState, AutoBackupStatus, BackupDirectoryHandlePort, BackupHandleStorePort, DirectoryPickerPort,
 } from './backup.types';

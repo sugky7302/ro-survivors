@@ -45,7 +45,7 @@ export function recordMonsterKillToLedger(
   return { kills, bossKills, killsByMonster, mvpsDefeated };
 }
 
-/** 將戰鬥結算摘要（BattleSummary）轉為 `@entities/achievement` 之 `AchievementRun`（對齊 `Rw` → `SI`） */
+/** 將戰鬥結算摘要（BattleSummary）轉為 `game/achievements` 之 `AchievementRun`（對齊 `Rw` → `SI`） */
 export function buildAchievementRunFromBattle(params: {
   readonly characterId: string;
   readonly jobId: JobId;

@@ -14,8 +14,8 @@ import {
   calculateItemGearScore, getCardSlotCount, getEquipmentById, isTwoHandedWeapon, type GearAffix,
 } from '@game/equipment';
 import { scoreCard, JEWEL_TWO_HANDED_MULTIPLIER, scoreJewelSlots } from '@game/items';
-import { runSnapshotKey } from '@game';
-import { isProgressKey, readProgressEntries, replaceProgressEntries, type ProgressKey } from '@web/adapters/save-game';
+import { runSnapshotKey, isProgressKey, type ProgressKey } from '@game';
+import { readProgressEntries, replaceProgressEntries } from '@web/adapters/save-game';
 import type { StoragePort } from '@web/adapters/storage';
 
 function readParsed(storage: StoragePort, key: string): unknown {

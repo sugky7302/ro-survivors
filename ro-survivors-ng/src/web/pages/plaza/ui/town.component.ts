@@ -26,7 +26,7 @@ import {
 import { localeKeySegment, TranslatePipe, TranslateService } from '@web/adapters/locale';
 import { RoButtonDirective, RoWindowComponent } from '@web/ui/controls';
 import { LOCAL_STORAGE_PORT } from '@web/adapters/storage';
-import { patchProgressValues, progressRevision, readProgressValue, type ProgressKey } from '@web/adapters/save-game';
+import { patchProgressValues, progressRevision, readProgressValue } from '@web/adapters/save-game';
 import {
   PET_STORAGE_KEY, parsePetCollection, petSpriteId, ACCOUNT_STASH_STORAGE_KEY, type AccountStash,
   COSMETICS_STORAGE_KEY, parseCosmeticCollection, wornCosmetics, type CosmeticCollection,
@@ -40,7 +40,9 @@ import {
   PLAZA_MOVE_RADIUS, TownEngine, type PlazaPoint, NPC_INTERACTION_DISTANCE,
 } from '@game/stages';
 import { getJob } from '@game/jobs';
-import { BOSS_TREE_RULES, RunReturnHub, bossSnapshotCompatibility, resolveRunReturnHub } from '@game';
+import {
+  type ProgressKey, BOSS_TREE_RULES, RunReturnHub, bossSnapshotCompatibility, resolveRunReturnHub,
+} from '@game';
 import { PlayerPreferencesRepository, resolveFpsLimit } from '@web/adapters/player-settings';
 import { readLocalTowerReplays, removeOutdatedTowerReplays } from '@web/adapters/storage/tower';
 import { RunProgress } from '@web/adapters/run-progress';

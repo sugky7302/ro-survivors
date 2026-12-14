@@ -2,7 +2,7 @@ import { launchChrome } from './cdp.mjs';
 import path from 'node:path';
 
 const url = process.argv[2] ?? 'http://127.0.0.1:4173';
-const save = process.argv[3] ?? 'src/features/save-transfer/test-data/original-browser-export.json';
+const save = process.argv[3] ?? 'src/web/adapters/save-transfer/test-data/original-browser-export.json';
 
 const cdp = await launchChrome({ width: 1280, height: 800 });
 try {

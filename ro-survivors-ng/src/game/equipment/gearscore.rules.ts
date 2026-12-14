@@ -6,7 +6,6 @@ import { calibrateGearScore } from './gearscore-curve';
  * 來源：ro-survivors-frontend-2026-12-02/build/main-B5fPZH1M.js
  * 識別名稱：H5, K_, V_, ax, W_, G5, X_, gg, Y_, xw, J_, Wu, Q_, Z_, eI, tI, oI, Xo
  *
- * 注意：遵守 FSD 邊界，不匯入 card / jewel / job entity；
  * 卡片與寶石的分數由較高層計算後以數值參數傳入，職業成長類型則內建於 JOB_SCALING_BY_ID 查表。
  */
 

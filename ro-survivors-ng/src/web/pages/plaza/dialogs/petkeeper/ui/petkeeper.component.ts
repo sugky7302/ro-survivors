@@ -21,7 +21,8 @@ import {
 import { readAccountStash } from '@web/adapters/account-stash';
 import { CharacterRepository } from '@web/adapters/character';
 import { normalizeCharacter } from '@game/characters';
-import { patchProgressValues, progressRevision, readProgressValue, type ProgressKey } from '@web/adapters/save-game';
+import type { ProgressKey } from '@game';
+import { patchProgressValues, progressRevision, readProgressValue } from '@web/adapters/save-game';
 import { petName, PetPreviewComponent } from '@web/ui/manage-pets';
 import { AssetManifestService, resolveManifestItemIconUrl } from '@web/adapters/assets';
 import { TranslatePipe, TranslateService } from '@web/adapters/locale';

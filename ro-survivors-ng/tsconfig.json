@@ -27,17 +27,13 @@
       "@game/inventory": ["./src/game/inventory/index.ts"],
       "@game/presentation": ["./src/game/presentation/index.ts"],
       "@renderer": ["./src/renderer/index.ts"],
+      "@renderer/testing": ["./src/renderer/testing.ts"],
       "@renderer/preview": ["./src/renderer/preview/index.ts"],
       "@web/*": ["./src/web/*"],
       "@web/app/build-info": [
         "./src/web/app/build-info.generated.ts",
         "./src/web/app/build-info.fallback.ts"
-      ],
-      "@pages/*": ["./src/pages/*"],
-      "@widgets/*": ["./src/widgets/*"],
-      "@features/*": ["./src/features/*"],
-      "@entities/*": ["./src/entities/*"],
-      "@shared/*": ["./src/shared/*"]
+      ]
     }
   },
   "angularCompilerOptions": {

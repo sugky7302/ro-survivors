@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * 從原作 soul_linker 抽出三本名稱字典 JL（zh-TW）、YL（pt-BR）、XL（ja），
- * 合併為單一五欄名稱字典，產生 src/shared/lib/i18n/data/recovered-names.ts。
+ * 合併為單一五欄名稱字典，寫入指定的檔案（預設為目前目錄的 recovered-names.ts）。
  * 用法：node scripts/extract-name-dictionaries.mjs <bundleRoot> [輸出檔]
  */
 import fs from 'node:fs';
@@ -70,9 +70,7 @@ function parsePairs(objectText) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const root = process.argv[2] ?? process.cwd();
-  const output = process.argv[3] ?? path.join(
-    root, '..', 'ro-survivors-ng', 'src', 'shared', 'lib', 'i18n', 'data', 'recovered-names.ts',
-  );
+  const output = process.argv[3] ?? path.resolve('recovered-names.ts');
   const soulLinker = findSoulLinker(root);
   const source = fs.readFileSync(soulLinker, 'utf8');
 

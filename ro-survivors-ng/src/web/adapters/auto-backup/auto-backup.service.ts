@@ -4,11 +4,10 @@
  */
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { isCharacterRosterV1 } from '@game/characters';
+import { progressRevision, readProgressEntries } from '@web/adapters/save-game';
 import {
-  createSaveV1, createStandaloneSave, progressRevision, readProgressEntries, SAVE_CHARACTERS_KEY,
-  serializeSaveV1,
-} from '@web/adapters/save-game';
-import { decodeRunSnapshot, RUN_SNAPSHOT_PREFIX } from '@game';
+  createSaveV1, createStandaloneSave, SAVE_CHARACTERS_KEY, serializeSaveV1, decodeRunSnapshot, RUN_SNAPSHOT_PREFIX,
+} from '@game';
 import { LOCAL_STORAGE_PORT } from '@web/adapters/storage';
 import { AutoBackupController } from './auto-backup-controller';
 import { AutoBackupStatus, type AutoBackupState } from './backup.types';

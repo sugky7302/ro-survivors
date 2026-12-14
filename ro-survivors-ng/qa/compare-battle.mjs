@@ -18,7 +18,7 @@ const QA_DIR = path.dirname(fileURLToPath(import.meta.url));
 const NG_ROOT = path.resolve(QA_DIR, '..');
 const DEFAULT_SAVE_PATH = path.join(
   NG_ROOT,
-  'src/features/save-transfer/test-data/original-browser-export.json',
+  'src/web/adapters/save-transfer/test-data/original-browser-export.json',
 );
 const DEFAULT_OUT_DIR = '/private/tmp/claude-501/s/255777120542/scratchpad/wave86/shots';
 const CHAR_ID = 'x07gn100mxawa510';

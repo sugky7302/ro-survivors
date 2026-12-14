@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, HostListener, ViewChild, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { getJob, jobTranslationKey } from '@game/jobs';
-import { CHEAT_USAGE, parseCheatCommand } from '@web/adapters/cheat-commands';
 import { TrainingToolsComponent } from '@web/ui/training-tools';
 import { BattlePhase, type BattleState } from '@game';
 import { BattleSessionHost, battlePortraitUrl, pageDamageNumberOptions } from '@web/adapters/battle';
@@ -13,8 +12,8 @@ import { ArenaPanelClock, buildHudView, buildStatView } from '@web/ui/arena-pane
 import { TranslatePipe, TranslateService } from '@web/adapters/locale';
 import { readPracticeConfig } from '../api/read-practice-config';
 import {
-  PRACTICE_COMMANDS, practiceBattleConfig, practiceCommand, practiceIntent, practiceStats,
-  type BattleSimulator, type PracticeConfig, type TrainingIntent,
+  CHEAT_USAGE, parseCheatCommand, PRACTICE_COMMANDS, practiceBattleConfig, practiceCommand, practiceIntent,
+  practiceStats, type BattleSimulator, type PracticeConfig, type TrainingIntent,
 } from '@game/stages';
 import { trainingPageOptions } from '../model/training-page-options';
 

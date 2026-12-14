@@ -3,7 +3,7 @@ import { ACCOUNT_STASH_STORAGE_KEY } from '@game/inventory';
 import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@game/characters';
 import { activeRuneWord, readForgeState } from '@game/equipment';
 import { JobId } from '@game/jobs';
-import { SAVE_CHARACTERS_KEY } from '@web/adapters/save-game';
+import { SAVE_CHARACTERS_KEY } from '@game';
 import type { StoragePort } from '@web/adapters/storage';
 import { createFullTransferSave, previewTransferSave, readTransferSave, transferBackup } from '../index';
 

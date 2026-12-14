@@ -8,8 +8,6 @@ import { checkOfflineApi } from './check-offline-api.mjs';
 import { checkI18nKeys } from './check-i18n-keys.mjs';
 import { checkUiText } from './check-ui-text.mjs';
 
-const LAYERS = ['shared', 'entities', 'features', 'widgets', 'pages', 'app'];
-const SLICED_LAYERS = new Set(['entities', 'features', 'widgets', 'pages']);
 const SOURCE_EXTENSIONS = /\.(?:ts|tsx|mts|cts)$/;
 
 const MODULE_IMPORTS = new Map([
@@ -47,12 +45,10 @@ const UI_SERVICES = new Map([
     ['player-settings', ['battle-hud', 'battle-stat-window', 'chat-log', 'dps-meter', 'options', 'pause-summary', 'settings']],
     ['auto-backup', ['auto-backup', 'chat-log']],
     ['chat-log', ['chat-log']],
-    ['cheat-commands', ['chat-log']],
     ['settings', ['settings', 'wiki']],
     ['loadout-presets', ['loadout-presets']],
     ['manage-cosmetics', ['manage-cosmetics']],
     ['account-stash', ['save-transfer']],
-    ['save-game', ['save-transfer']],
     ['save-transfer', ['save-transfer']],
 ]);
 
@@ -74,131 +70,17 @@ function isUiService(from, to, edge) {
     return UI_SERVICES.get(entry)?.includes(from.slice) ?? false;
 }
 
-// 每次搬移時只登記舊入口與新入口的精確路徑對。最後一個使用端切換後移除。
-const LEGACY_BRIDGES = new Map([
-    ['src/pages/title/index.ts', ['src/web/pages/title/index.ts']],
-    ['src/pages/character-select/index.ts', ['src/web/pages/character-select/index.ts']],
-    ['src/pages/credits/index.ts', ['src/web/pages/credits/index.ts']],
-    ['src/pages/legal/index.ts', ['src/web/pages/legal/index.ts']],
-    ['src/pages/plaza/index.ts', ['src/web/pages/plaza/index.ts']],
-    ['src/pages/talent-calculator/index.ts', ['src/web/pages/talent-calculator/index.ts']],
-    ['src/shared/lib/pwa/index.ts', ['src/web/adapters/pwa/index.ts']],
-    ['src/widgets/wiki/index.ts', ['src/web/ui/wiki/index.ts']],
-    ['src/entities/jewel/model/jewel-display.ts', ['src/web/ui/jewel/index.ts']],
-    ['src/entities/stage/model/stage-text.ts', ['src/web/ui/stage/index.ts']],
-    ['src/features/npc-shop/model/shop.ts', ['src/game/inventory/index.ts']],
-    ['src/pages/training-ground/index.ts', ['src/web/pages/training-ground/index.ts']],
-    ['src/features/run-progress/model/game.ts', ['src/game/stages/index.ts']],
-    ['src/features/settle-run/index.ts', ['src/game/stages/index.ts']],
-    ['src/widgets/battle-arena/lib/renderer.ts', ['src/renderer/index.ts']],
-    ['src/shared/lib/assets/sprite.types.ts', ['src/renderer/index.ts']],
-    ['src/widgets/battle-arena/model/game.ts', ['src/game/stages/index.ts']],
-    ['src/widgets/battle-arena/model/battle-audio.ts', ['src/web/adapters/audio/battle/index.ts']],
-    ['src/widgets/battle-arena/lib/hit-feedback/cumulative-hit-pitch.ts', ['src/web/adapters/audio/battle/index.ts']],
-    ['src/shared/lib/input/index.ts', ['src/web/adapters/input/index.ts']],
-    ['src/shared/lib/audio/index.ts', ['src/web/adapters/audio/index.ts']],
-    ['src/shared/lib/game-loop/index.ts', ['src/web/adapters/game-session/index.ts']],
-    ['src/shared/lib/assets/manifest.types.ts', ['src/web/adapters/assets/index.ts']],
-    ['src/shared/lib/assets/manifest-loader.ts', ['src/web/adapters/assets/index.ts']],
-    ['src/shared/lib/assets/asset-url.ts', ['src/web/adapters/assets/index.ts']],
-    ['src/shared/lib/i18n/locale.ts', ['src/web/adapters/locale/index.ts']],
-    ['src/shared/lib/i18n/key-catalog.ts', ['src/web/adapters/locale/index.ts']],
-    ['src/shared/lib/i18n/translate.service.ts', ['src/web/adapters/locale/index.ts']],
-    ['src/shared/lib/world-renderer/index.ts', ['src/renderer/index.ts']],
-    ['src/widgets/battle-arena/lib/battle-sprite-batches.ts', ['src/renderer/index.ts']],
-    ['src/widgets/battle-arena/lib/scene/battle-camera.ts', ['src/renderer/index.ts']],
-    ['src/widgets/battle-arena/lib/scene/battle-interpolation.ts', ['src/renderer/index.ts']],
-    ['src/widgets/battle-arena/lib/hit-feedback/battle-hit-feedback.ts', ['src/renderer/index.ts']],
-    ['src/widgets/battle-arena/model/battle-constants.ts', ['src/game/stages/index.ts']],
-    ['src/widgets/battle-arena/model/combat/damage-pipeline.ts', ['src/game/stages/index.ts']],
-    ['src/widgets/battle-arena/model/player/player-init.ts', ['src/game/stages/index.ts']],
-    ['src/widgets/battle-arena/model/progression/passive-upgrade.ts', ['src/game/stages/index.ts']],
-    ['src/entities/account-stash/model/account-stash.ts', ['src/game/inventory/index.ts']],
-    ['src/entities/achievement/index.ts', ['src/game/inventory/index.ts']],
-    ['src/entities/card/index.ts', ['src/game/items/index.ts']],
-    ['src/entities/character/model/characters.ts', ['src/game/characters/index.ts']],
-    ['src/entities/cosmetics/index.ts', ['src/game/inventory/index.ts']],
-    ['src/entities/difficulty/index.ts', ['src/game/stages/index.ts']],
-    ['src/entities/item/model/game.ts', ['src/game/items/index.ts', 'src/game/equipment/index.ts']],
-    ['src/entities/jewel/model/game.ts', ['src/game/items/index.ts']],
-    ['src/entities/job/index.ts', ['src/game/jobs/index.ts']],
-    ['src/entities/map/index.ts', ['src/game/stages/index.ts']],
-    ['src/entities/monster/index.ts', ['src/game/monsters/index.ts']],
-    ['src/entities/monster/model/monster-names.ts', ['src/game/monsters/index.ts']],
-    ['src/entities/pet/index.ts', ['src/game/inventory/index.ts']],
-    ['src/entities/run-item/model/game.ts', ['src/game/items/index.ts']],
-    ['src/entities/run-session/index.ts', ['src/game/index.ts']],
-    ['src/entities/skill/model/skills.ts', ['src/game/skills/index.ts']],
-    ['src/entities/stage/model/stages.ts', ['src/game/stages/index.ts']],
-    ['src/entities/status-effect/index.ts', ['src/game/monsters/index.ts']],
-    ['src/entities/talent/index.ts', ['src/game/skills/index.ts']],
-    ['src/entities/tower/index.ts', ['src/game/stages/index.ts', 'src/web/adapters/storage/tower/index.ts']],
-    ['src/features/run-progress/model/promotion-trial.ts', ['src/game/stages/index.ts']],
-    ['src/shared/lib/click-move.ts', ['src/engine/index.ts']],
-    ['src/shared/lib/combat-action/index.ts', ['src/engine/index.ts', 'src/game/index.ts']],
-    ['src/shared/lib/game-loop/fixed-timestep.ts', ['src/engine/index.ts']],
-    ['src/shared/lib/orbit-camera.ts', ['src/engine/index.ts']],
-    ['src/shared/lib/storage/browser-storage.ts', ['src/web/adapters/storage/index.ts']],
-    ['src/shared/lib/storage/index.ts', ['src/game/index.ts']],
-    ['src/shared/lib/walk-grid/index.ts', ['src/engine/index.ts']],
-    ['src/shared/lib/world-renderer/collision.ts', ['src/engine/index.ts']],
-    ['src/widgets/battle-arena/model/arena.types.ts', ['src/game/index.ts']],
-    ['src/widgets/battle-arena/model/battle-click-move.ts', ['src/game/index.ts', 'src/engine/index.ts']],
-    ['src/widgets/battle-arena/model/battle-tables.ts', ['src/game/stages/index.ts', 'src/game/items/index.ts']],
-    ['src/widgets/battle-arena/model/deterministic-rng.ts', ['src/engine/index.ts', 'src/game/index.ts']],
-    ['src/widgets/battle-arena/model/story/story-frame.ts', ['src/game/index.ts']],
-    ['src/widgets/battle-arena/model/story/story-runtime.ts', ['src/game/stages/index.ts']],
-    ['src/widgets/battle-arena/model/story/story-data.ts', ['src/game/stages/index.ts']],
-    ['src/widgets/battle-arena/stages/story-rules.ts', ['src/game/stages/index.ts']],
-    ['src/entities/account-stash/index.ts', ['src/web/adapters/account-stash/index.ts']],
-    ['src/entities/character/index.ts', ['src/web/adapters/character/index.ts']],
-    ['src/entities/chat-log/index.ts', ['src/web/adapters/chat-log/index.ts']],
-    ['src/entities/item/index.ts', ['src/game/items/index.ts', 'src/game/equipment/index.ts', 'src/web/shared/rarity/index.ts', 'src/web/ui/item/index.ts']],
-    ['src/entities/player-settings/index.ts', ['src/web/adapters/player-settings/index.ts']],
-    ['src/entities/player-settings/model/preferences.ts', ['src/web/adapters/player-settings/index.ts']],
-    ['src/entities/run-item/index.ts', ['src/web/ui/run-item/index.ts']],
-    ['src/entities/save-game/index.ts', ['src/web/adapters/save-game/index.ts']],
-    ['src/entities/save-game/model/progress-keys.ts', ['src/web/adapters/save-game/index.ts']],
-    ['src/entities/save-game/model/save-standalone.ts', ['src/web/adapters/save-game/index.ts']],
-    ['src/entities/save-game/model/save-v1.ts', ['src/web/adapters/save-game/index.ts']],
-    ['src/entities/skill/index.ts', ['src/web/ui/skill/index.ts']],
-    ['src/features/auto-backup/index.ts', ['src/web/adapters/auto-backup/index.ts', 'src/web/ui/auto-backup/index.ts']],
-    ['src/features/cheat-commands/index.ts', ['src/web/adapters/cheat-commands/index.ts']],
-    ['src/features/inspect-gear/index.ts', ['src/web/ui/inspect-gear/index.ts']],
-    ['src/features/run-progress/index.ts', ['src/web/adapters/run-progress/index.ts', 'src/web/ui/run-progress/index.ts']],
-    ['src/features/settings/index.ts', ['src/web/ui/settings/index.ts', 'src/web/adapters/settings/index.ts']],
-    ['src/pages/battle/index.ts', ['src/web/pages/battle/index.ts']],
-    ['src/shared/lib/assets/index.ts', ['src/web/adapters/assets/index.ts']],
-    ['src/shared/lib/i18n/index.ts', ['src/web/adapters/locale/index.ts']],
-    ['src/shared/lib/i18n/testing/index.ts', ['src/web/adapters/locale/testing/index.ts']],
-    ['src/shared/lib/number-format/index.ts', ['src/web/shared/number-format/index.ts']],
-    ['src/shared/ui/index.ts', ['src/web/ui/controls/index.ts']],
-    ['src/shared/ui/overlay/index.ts', ['src/web/ui/controls/index.ts']],
-    ['src/shared/ui/overlay/overlay.types.ts', ['src/web/ui/controls/index.ts']],
-    ['src/shared/ui/ro-button/index.ts', ['src/web/ui/controls/index.ts']],
-    ['src/shared/ui/ro-tabs/index.ts', ['src/web/ui/controls/index.ts']],
-    ['src/shared/ui/ro-window/index.ts', ['src/web/ui/controls/index.ts']],
-    ['src/widgets/battle-arena/index.ts', ['src/web/adapters/battle/index.ts']],
-    ['src/widgets/battle-arena/lib/battle-visuals.ts', ['src/web/adapters/battle/index.ts']],
-    ['src/widgets/battle-arena/model/battle-stat-breakdown.ts', ['src/game/stages/index.ts', 'src/web/ui/battle-stat-window/index.ts']],
-    ['src/widgets/battle-arena/model/combat/attack-speed.ts', ['src/game/stages/index.ts', 'src/web/ui/battle-stat-window/index.ts']],
-    ['src/widgets/battle-arena/stages/registry.ts', ['src/game/stages/index.ts', 'src/web/adapters/battle/index.ts']],
-    ['src/widgets/battle-arena/stages/stage-module.ts', ['src/web/adapters/battle/index.ts']],
-    ['src/widgets/chat-log/index.ts', ['src/web/ui/chat-log/index.ts']],
-    ['src/widgets/options/index.ts', ['src/web/ui/options/index.ts']],
-]);
-
 /** 在解析套件前檢查名稱，避免尚未安裝的套件或已移除的別名繞過檢查。 */
 function forbiddenReference(from, specifier) {
     if (specifier.startsWith('@game/') && specifier !== '@game/presentation') {
         return !GAME_DOMAIN_ENTRIES.has(specifier);
     }
     if (/^(?:@types\/three|three)(\/|$)/.test(specifier)) {
-        // 尚未搬移的場景測試直接驗證 Three.js 物件。正式程式一律由 Renderer 持有。
-        const legacySpec = !from.module && from.file.endsWith('.spec.ts');
-        return from.layer !== 'renderer' && !legacySpec;
+        return from.layer !== 'renderer';
     }
-    if (!from.module) return false;
+    if (specifier === '@renderer/testing') {
+        return !from.file.startsWith('src/web/adapters/battle/') || !from.file.endsWith('.spec.ts');
+    }
     if (isBuiltin(specifier) && !/\.(spec|test)\.[cm]?tsx?$/.test(from.file)) return true;
     if (/^@(app|pages|widgets|features|entities|shared)(\/|$)/.test(specifier)) return true;
     if (/^@angular\//.test(specifier)) return from.layer !== 'web';
@@ -206,13 +88,19 @@ function forbiddenReference(from, specifier) {
     return false;
 }
 
-/** 透過解析後的真實目標檢查新模組。舊模組只能透過逐項登記的轉接進入新模組。 */
+/**
+ * 核對解析後的檔案與原始匯入名稱，避免以相對路徑或錯誤別名跨越邊界。
+ */
 function moduleViolation(from, to, edge) {
-    if (!from.module) {
-        if (!LEGACY_BRIDGES.get(from.file)?.includes(to.file)) return '未登記此舊入口的過渡轉接。';
-        if (!['export', 'type-import'].includes(edge.kind)) return '舊入口僅可轉匯公開介面或引用型別。';
-    } else if (!to.module || (from.layer !== to.layer && !MODULE_IMPORTS.get(from.layer).includes(to.layer))) {
-        return `${from.layer} 不得引用 ${to.layer ?? '未分類路徑'}。`;
+    if (!from.layer || !to.layer || (from.layer !== to.layer && !MODULE_IMPORTS.get(from.layer).includes(to.layer))) {
+        return `${from.layer ?? '未分類路徑'} 不得引用 ${to.layer ?? '未分類路徑'}。`;
+    }
+    if (edge.specifier === '@renderer/testing' || to.file === 'src/renderer/testing.ts') {
+        if (edge.specifier !== '@renderer/testing' || to.file !== 'src/renderer/testing.ts'
+            || forbiddenReference(from, edge.specifier) || !['import', 'type-import'].includes(edge.kind)) {
+            return 'Renderer 測試入口限戰鬥轉接器的整合測試直接匯入。';
+        }
+        return;
     }
     const domainEntry = GAME_DOMAIN_ENTRIES.get(edge.specifier);
     if (domainEntry && to.file !== domainEntry) return `${edge.specifier} 必須指向 ${domainEntry}。`;
@@ -242,12 +130,6 @@ function moduleViolation(from, to, edge) {
         }
         return;
     }
-    if (to.layer === 'web') {
-        if (!from.module && edge.specifier !== '@' + to.file.slice(4, -'/index.ts'.length)) {
-            return '舊入口只能透過已登記的 Web 公開別名轉接。';
-        }
-        return;
-    }
     const presentation = to.file === 'src/game/presentation/index.ts';
     if (from.layer === 'renderer' && to.layer === 'game' && !presentation) {
         return 'Renderer 只能引用遊戲的唯讀畫面契約。';
@@ -271,26 +153,12 @@ function normalizeFile(value) {
     return path.posix.normalize(sourceStart >= 0 ? normalized.slice(sourceStart + 1) : normalized.replace(/^\.\//, ''));
 }
 
-/** 從路徑取得層、slice、segment 及公開入口。 */
+/** 從來源路徑取得模組和 Web 職責目錄。未分類的檔案須由檢查器回報。 */
 function boundaryFor(file) {
     const normalized = normalizeFile(file);
-    if (normalized === 'src/main.ts') return { file: normalized, layer: 'bootstrap', rank: 6, slice: null };
-    const parts = normalized.split('/');
-    const layer = parts[0] === 'src' ? parts[1] : null;
-    if (MODULE_IMPORTS.has(layer)) {
-        const segment = normalized === 'src/web/main.ts' ? 'app' : parts[2];
-        return { file: normalized, layer, module: true, segment, slice: parts[3] };
-    }
-    if (!LAYERS.includes(layer)) return { file: normalized, layer: null, rank: -1, slice: null };
-    const slice = SLICED_LAYERS.has(layer) ? parts[2] : null;
-    return { file: normalized, layer, rank: LAYERS.indexOf(layer), slice, segment: slice ? parts[3] : null, publicApi: slice ? `src/${layer}/${slice}/index.ts` : null };
-}
-
-/** 允許指定實體只從相對應的公開介面引用共用職業識別碼。 */
-function isJobIdCrossReference(from, to) {
-    return from.layer === 'entities' &&
-        ['character', 'skill', 'stage'].includes(from.slice) &&
-        to.file === `src/entities/job/@x/${from.slice}.ts`;
+    const [root, name, segment, slice] = normalized.split('/');
+    const layer = root === 'src' && MODULE_IMPORTS.has(name) ? name : null;
+    return { file: normalized, layer, segment: normalized === 'src/web/main.ts' ? 'app' : segment, slice };
 }
 
 /** 驗證資料中的依賴圖。此函式不讀取檔案系統。 */
@@ -313,13 +181,10 @@ export function validateGraph(graph) {
         if (boundary.file.endsWith('.data.ts')) {
             add({ code: 'LEGACY_DATA_FILE', from: file, message: '靜態資料請使用 data/*.data.json，讀取入口請使用 *.catalog.ts。' });
         }
-        if (!boundary.layer) add({ code: 'UNCLASSIFIED_FILE', from: file, message: '來源檔案未歸入現有 FSD 層或新模組。請指定其責任與目錄。' });
+        if (!boundary.layer) add({ code: 'UNCLASSIFIED_FILE', from: file, message: '來源檔案只能放在 engine、game、renderer 或 web。' });
         else if (boundary.layer === 'web' && (!WEB_IMPORTS.has(boundary.segment)
             || (boundary.segment === 'pages' && (!boundary.slice || boundary.slice.includes('.'))))) {
             add({ code: 'WEB_STRUCTURE', from: file, message: '請指定 Web 責任目錄，並將頁面放入具名目錄。' });
-        }
-        else if (SLICED_LAYERS.has(boundary.layer) && (!boundary.slice || boundary.slice.includes('.'))) {
-            add({ code: 'MISSING_SLICE', from: file, message: '此層的檔案必須位於具名 Slice 內。' });
         }
     }
 
@@ -331,29 +196,8 @@ export function validateGraph(graph) {
             && !/\.(?:spec|schema)\.ts$/.test(from.file)) {
             add({ code: 'DATA_SCHEMA_RUNTIME_IMPORT', ...location, message: '正式程式只能引用資料 schema 的型別。' });
         }
-        if (from.module || to.module) {
-            const message = moduleViolation(from, to, edge);
-            if (message) add({ code: 'MODULE_IMPORT', ...location, message });
-            continue;
-        }
-        if (!from.layer || !to.layer) continue;
-        if (from.layer === 'bootstrap' && to.layer !== 'app') {
-            add({ code: 'BOOTSTRAP_IMPORT', ...location, message: '啟動入口只能引用 app 層，由 app 組合頁面。' });
-        }
-        if (from.rank < to.rank) {
-            add({ code: 'UPWARD_IMPORT', ...location, message: `${from.layer} 層不可引用較高的 ${to.layer} 層。` });
-        }
-        const entityCrossReference = isJobIdCrossReference(from, to);
-        if (!entityCrossReference && from.layer === to.layer && SLICED_LAYERS.has(from.layer) && from.slice !== to.slice) {
-            add({ code: 'CROSS_SLICE_IMPORT', ...location, message: `同層 Slice 不可互相引用：${from.slice} → ${to.slice}。請由較高層組合。` });
-        }
-        const sameSlice = from.layer === to.layer && from.slice === to.slice;
-        if (to.segment === 'data' && !(sameSlice && from.segment === 'model')) {
-            add({ code: 'PRIVATE_DATA_IMPORT', ...location, message: 'data 只能由同一 slice 的 model 匯入。' });
-        }
-        if (to.publicApi && !sameSlice && !entityCrossReference && edge.to !== to.publicApi) {
-            add({ code: 'PRIVATE_IMPORT', ...location, message: `跨 Slice 引用必須通過公開介面 ${to.publicApi}。` });
-        }
+        const message = moduleViolation(from, to, edge);
+        if (message) add({ code: 'MODULE_IMPORT', ...location, message });
     }
 
     const adjacency = new Map(files.map(file => [file, new Set()]));
@@ -481,7 +325,7 @@ export function collectSourceGraph(projectRoot) {
             const target = path.resolve(resolved.resolvedFileName);
             if (!target.startsWith(sourceRoot + path.sep)) {
                 const locale = from.layer === 'web' && /^public\/locales\/.+\.json$/.test(relative(target));
-                if (from.module && !resolved.isExternalLibraryImport && !locale) {
+                if (!resolved.isExternalLibraryImport && !locale) {
                     diagnostics.push({ code: 'OUTSIDE_SOURCE', from: from.file, line: reference.line,
                         message: '本機依賴不得繞過 src 的模組邊界。' });
                 }
@@ -491,30 +335,6 @@ export function collectSourceGraph(projectRoot) {
         }
     }
     return { files, edges, diagnostics };
-}
-
-/**
- * 對照完整來源圖逐一核對轉接登記。即使同一檔案仍有其他轉接，也要移除已失效的目標。
- * 局部測試圖沒有包含所有入口，只有檢查整個專案時才能使用預設清單。
- */
-export function validateLegacyBridges(graph, bridges = LEGACY_BRIDGES) {
-    const targets = new Map();
-    for (const { from, to } of graph.edges) {
-        if (!bridges.has(from)) continue;
-        if (!targets.has(from)) targets.set(from, new Set());
-        targets.get(from).add(to);
-    }
-    const diagnostics = [];
-    for (const [from, entries] of bridges) {
-        for (const to of entries) {
-            if (targets.get(from)?.has(to)) continue;
-            diagnostics.push({
-                code: 'STALE_BRIDGE', from, to,
-                message: '找不到已登記的轉接。請核對公開入口或移除失效的登記。',
-            });
-        }
-    }
-    return diagnostics;
 }
 
 /** 合併匯入解析錯誤、模組方向與循環依賴的診斷。 */
@@ -528,7 +348,6 @@ if (invokedPath === fileURLToPath(import.meta.url)) {
     const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
     try {
         const { graph, diagnostics } = checkProject(projectRoot);
-        diagnostics.push(...validateLegacyBridges(graph));
         if (diagnostics.length) {
             console.error(`架構邊界檢查失敗：${diagnostics.length} 項。`);
             for (const diagnostic of diagnostics) console.error(`${diagnostic.from}${diagnostic.line ? ':' + diagnostic.line : ''}：${diagnostic.message}${diagnostic.to ? ' 目標：' + diagnostic.to : ''}`);

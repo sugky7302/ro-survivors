@@ -7,7 +7,7 @@ import { loadRuntime, runMode } from '../scripts/battle-arena-baseline.mjs';
 import fixtures from '../scripts/battle-arena-baseline.json' with { type: 'json' };
 
 const root = path.resolve(import.meta.dirname, '..');
-const { GameLoop } = createStaticModuleLoader(root)('src/shared/lib/game-loop/index.ts');
+const { GameLoop } = createStaticModuleLoader(root)('src/web/adapters/game-session/game-loop.ts');
 const api = loadRuntime();
 
 /** 用可重現的時間戳記錄每幀應執行的步數，避免把主機排程延遲算進遊戲時間。 */

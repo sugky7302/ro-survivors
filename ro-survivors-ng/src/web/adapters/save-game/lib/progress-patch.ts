@@ -1,5 +1,5 @@
 import type { StoragePort } from '@web/adapters/storage';
-import type { ProgressKey } from '../model/progress-keys';
+import type { ProgressKey } from '@game';
 import { readProgressEntries, replaceProgressEntries } from './replace-progress';
 
 /** 解析進度內容，缺少鍵時回傳 undefined，格式錯誤時拋出例外。 */

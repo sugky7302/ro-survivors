@@ -13,7 +13,7 @@ import { parseArgs } from 'node:util';
 import { launchChrome } from './cdp.mjs';
 
 const DIST = process.env.QA_DIST ?? path.join(import.meta.dirname, '../dist/ro-survivors-ng/browser');
-const SAVE = new URL('../src/features/save-transfer/test-data/original-browser-export.json', import.meta.url);
+const SAVE = new URL('../src/web/adapters/save-transfer/test-data/original-browser-export.json', import.meta.url);
 const CHARACTER_KEY = 'ro-survivors.characters.v1';
 const CHARACTER_ID = 'x07gn100mxawa510';
 const SUMMARY = 'pause-summary .summary-window';

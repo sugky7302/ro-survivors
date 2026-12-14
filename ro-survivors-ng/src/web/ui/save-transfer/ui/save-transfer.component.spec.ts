@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { MAX_SAVE_BYTES, SAVE_CHARACTERS_KEY } from '@web/adapters/save-game';
+import { MAX_SAVE_BYTES, SAVE_CHARACTERS_KEY } from '@game';
 import { TranslateService } from '@web/adapters/locale';
 import { LOCAL_STORAGE_PORT } from '@web/adapters/storage';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

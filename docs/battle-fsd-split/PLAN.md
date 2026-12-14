@@ -1,6 +1,6 @@
 # RO Survivors 遊戲架構遷移（`battle-fsd-split`）
 
-**戰鬥頁已拆出模板、樣式與三個元件目錄。通用運算、單局契約、T23 遊戲資料與 [T26 共用戰鬥公式](T26.md)已搬移。[T25](T25.md) 已完成 M2 整合。[T30](T30.md) 已抽離城堡與沉船劇情。[T31](T31.md) 已將共用場景與資源管理移入 Renderer。[T32](T32.md) 已接入瀏覽器轉接器。[T33](T33.md) 已將戰鬥模擬和完整關卡註冊移入遊戲核心。[T34](T34.md) 已將演員、關卡演出與特效移入 Renderer。[T35](T35.md) 已將入場、重播、快照判斷及結算規則移入遊戲核心。[T36](T36.md) 已完成 M3 整合驗證。[T37](T37.md) 已串接單局、Renderer 與 Angular Signals。[T38](T38.md) 已抽出通用行為樹。[T39.1](T39-TIMELINE.md) 已接入動作時間軸。[T39.2](T39-KRAKEN.md) 已移除 Kraken 的專用招式腳本。[T39.3 第一批](T39-BACSOJIN.md) 已遷移六種湖面招式。[第二批](T39-PYRAMID.md) 已遷移金字塔五招。[第三批](T39-WORKSHOP.md) 已遷移 `WorkshopEncounter` 十招。[第四批](T39-FIELD.md) 已遷移 `FieldEncounter` 十招。[第五批](T39-INK.md) 已遷移蛇王六招與三個階段。[第六至八批與 T39.4](T39.md) 已完成其餘 46 種招式和整合驗證。[T44](T44.md) 已交付八條路由及 Web 啟動檔。[T50](T50.md) 已切換正式入口。** 2026-12-14 更新。執行順序、負責人、檔案範圍與交付條件見 [TASK.md](TASK.md)。[第 10 至 12 節](#10-跨頁需求出現時的分層條件)保留舊計畫的決策與實作紀錄。
+**戰鬥頁已拆出模板、樣式與三個元件目錄。通用運算、單局契約、T23 遊戲資料與 [T26 共用戰鬥公式](T26.md)已搬移。[T25](T25.md) 已完成 M2 整合。[T30](T30.md) 已抽離城堡與沉船劇情。[T31](T31.md) 已將共用場景與資源管理移入 Renderer。[T32](T32.md) 已接入瀏覽器轉接器。[T33](T33.md) 已將戰鬥模擬和完整關卡註冊移入遊戲核心。[T34](T34.md) 已將演員、關卡演出與特效移入 Renderer。[T35](T35.md) 已將入場、重播、快照判斷及結算規則移入遊戲核心。[T36](T36.md) 已完成 M3 整合驗證。[T37](T37.md) 已串接單局、Renderer 與 Angular Signals。[T38](T38.md) 已抽出通用行為樹。[T39.1](T39-TIMELINE.md) 已接入動作時間軸。[T39.2](T39-KRAKEN.md) 已移除 Kraken 的專用招式腳本。[T39.3 第一批](T39-BACSOJIN.md) 已遷移六種湖面招式。[第二批](T39-PYRAMID.md) 已遷移金字塔五招。[第三批](T39-WORKSHOP.md) 已遷移 `WorkshopEncounter` 十招。[第四批](T39-FIELD.md) 已遷移 `FieldEncounter` 十招。[第五批](T39-INK.md) 已遷移蛇王六招與三個階段。[第六至八批與 T39.4](T39.md) 已完成其餘 46 種招式和整合驗證。[T44](T44.md) 已交付八條路由及 Web 啟動檔。[T50](T50.md) 已切換正式入口。[T51](T51.md) 已移除舊目錄與轉接規則。** 2026-12-14 更新。執行順序、負責人、檔案範圍與交付條件見 [TASK.md](TASK.md)。[第 10 至 12 節](#10-跨頁需求出現時的分層條件)保留舊計畫的決策與實作紀錄。
 
 ## 架構決定
 
@@ -8,7 +8,7 @@
 
 - 保留 [package.json](../../ro-survivors-ng/package.json) 的私有專案設定與根目錄指令。保留 [pnpm-workspace.yaml](../../ro-survivors-ng/pnpm-workspace.yaml) 的 `packages: ['.']`、`allowBuilds`、`storeDir`、`verifyDepsBeforeRun`。不新增工作區成員。
 - Angular 只負責網頁介面與瀏覽器整合。遊戲可在 Node 中執行。移除畫面與音效後，同樣的輸入仍須產生相同戰鬥結果。
-- 以功能名稱查找檔案。現行 [AD-2](../../ro-survivors-ng/docs/architecture.md#ad-2-遷移期間的模組邊界) 在遷移期間繼續約束舊目錄。新模組採第 3 節的規則。完成遷移時以新規則取代原本全專案的六層 FSD。
+- 第 1 節列出主要實作與測試。[模組邊界](../../ro-survivors-ng/docs/architecture.md#ad-2-四個模組的邊界)由架構檢查驗證。需要追查舊檔名時，查閱 [T51 逐檔對照](T51-FILES.tsv)。
 - 外層 `ro-survivors/` 的其他專案、歷史資料及 Git 結構不變。現有 `game-assets`、`game-splash` 是外層素材的符號連結，`../.pnpm-store` 是共用快取。專案獨立建置前須提供素材來源。
 
 以下程式路徑相對於 `ro-survivors-ng/`。本文件與 [TASK.md](TASK.md) 保留在外層既有的 `docs/battle-fsd-split/`。
@@ -32,7 +32,11 @@
 
 ## 1. 從哪裡開始找
 
-下表是**目前的查找入口**。路徑以 `ro-survivors-ng/src/` 為基準。方法名稱可直接搜尋。每批搬移時，同步更新本表的連結。
+從功能名稱查找實作與測試。路徑以 `ro-survivors-ng/src/` 為基準。
+
+- [Angular 路由](../../ro-survivors-ng/src/web/app/app.routes.ts)決定要載入的頁面。正式戰鬥與訓練場共用[場次宿主](../../ro-survivors-ng/src/web/adapters/battle/battle-session-host.ts)。
+- [遊戲模擬器](../../ro-survivors-ng/src/game/runtime/battle-simulator.ts)處理單局。[固定步時鐘](../../ro-survivors-ng/src/engine/runtime/frame-clock.ts)提供步進。[戰鬥場景](../../ro-survivors-ng/src/renderer/scene/battle-scene.ts)讀取畫面資料。
+- 測試單局與介面的組合時，從[戰鬥轉接器測試](../../ro-survivors-ng/src/web/adapters/battle/battle-arena-contract.spec.ts)開始。查找歷史檔名時，使用[逐檔對照](T51-FILES.tsv)。
 
 | 要修改的內容 | 先找這裡 | 相關責任 |
 | --- | --- | --- |
@@ -48,12 +52,12 @@
 | 怪物掉落與實戰道具 | [掉落查詢](../../ro-survivors-ng/src/game/loot/monster-drops.rules.ts)、[實戰道具規格](../../ro-survivors-ng/src/game/run-items/run-item-specs.catalog.ts) | 選關預覽與戰鬥共用追加裝備。舊版單局依規則旗標決定是否加入。 |
 | 深潮裂口招式與落點 | [深潮入口](../../ro-survivors-ng/src/game/stages/deep_tide_rift/index.ts) | [行為樹比對](../../ro-survivors-ng/src/game/stages/deep_tide_rift/deep-tide-attacks.spec.ts)核對射程與冷卻。特效和音效留在顯示端。 |
 | 戰鬥天賦效果 | [效果與觸發順序](../../ro-survivors-ng/src/game/talents/talent-effects.catalog.ts) | [天賦鉤子](../../ro-survivors-ng/src/game/talents/talent-hooks.ts)仍由戰鬥模擬器執行。 |
-| 天賦點數、前置條件與專精 | [天賦入口](../../ro-survivors-ng/src/game/talents/index.ts)、[配點規則](../../ro-survivors-ng/src/game/talents/talent.rules.ts) | [天賦樹](../../ro-survivors-ng/src/features/talent-tree/index.ts)保留顯示及互動。 |
+| 天賦點數、前置條件與專精 | [天賦入口](../../ro-survivors-ng/src/game/talents/index.ts)、[配點規則](../../ro-survivors-ng/src/game/talents/talent.rules.ts) | [天賦樹](../../ro-survivors-ng/src/web/ui/talent-tree/index.ts)保留顯示及互動。 |
 | 難度、獎勵倍率與詞條 | [難度入口](../../ro-survivors-ng/src/game/difficulty/index.ts)、[正規化與倍率](../../ro-survivors-ng/src/game/difficulty/difficulty.rules.ts) | [難度儲存服務](../../ro-survivors-ng/src/web/adapters/difficulty/difficulty.repository.ts)讀寫既有存檔。 |
 | 異常狀態、免疫與持續傷害 | [狀態效果入口](../../ro-survivors-ng/src/game/combat/status-effects/index.ts)、[判定與步進](../../ro-survivors-ng/src/game/combat/status-effects/status-effect.rules.ts) | [戰鬥模擬器](../../ro-survivors-ng/src/game/runtime/battle-player-statuses.ts)傳入單局亂數並套用結果。 |
 | 怪物推擠 | [separateDiscs](../../ro-survivors-ng/src/engine/spatial/separate-discs.ts) | 遊戲端在 [wave-spawner.ts](../../ro-survivors-ng/src/game/spawning/wave-spawner.ts) 篩選存活怪物、指定推力並處理牆面。 |
 | 卡片掉落與加成 | [卡片入口](../../ro-survivors-ng/src/game/cards/index.ts)、[加成規則](../../ro-survivors-ng/src/game/cards/card-modifiers.rules.ts) | 擴充卡片的掉落來源由[跨領域測試](../../ro-survivors-ng/src/game/items/item-references.spec.ts)核對。 |
-| 寶石鑲嵌與評分 | [寶石入口](../../ro-survivors-ng/src/game/jewels/index.ts)、[鑲嵌規則](../../ro-survivors-ng/src/game/jewels/jewel.rules.ts) | [顯示格式](../../ro-survivors-ng/src/entities/jewel/model/jewel-display.ts)留在 Angular。 |
+| 寶石鑲嵌與評分 | [寶石入口](../../ro-survivors-ng/src/game/jewels/index.ts)、[鑲嵌規則](../../ro-survivors-ng/src/game/jewels/jewel.rules.ts) | [顯示格式](../../ro-survivors-ng/src/web/ui/jewel/index.ts)留在 Angular。 |
 | 局內道具與寶箱 | [道具入口](../../ro-survivors-ng/src/game/run-items/index.ts)、[寶箱目錄](../../ro-survivors-ng/src/game/run-items/data/chest-items.data.json) | 百科和選卡共用品質點數。提示文字留在 Angular。 |
 | 物品稀有度與詞綴階級 | [物品入口](../../ro-survivors-ng/src/game/items/index.ts)、[擲值規則](../../ro-survivors-ng/src/game/items/affix-tiers.rules.ts) | [介面色碼](../../ro-survivors-ng/src/web/shared/rarity/rarity.ts) 留在 Angular。 |
 | 裝備、符文與評分 | [裝備入口](../../ro-survivors-ng/src/game/equipment/index.ts)、[分數](../../ro-survivors-ng/src/game/equipment/gearscore.rules.ts) | 裝備詞綴修補見 [gear-affix-repair.rules.ts](../../ro-survivors-ng/src/game/equipment/gear-affix-repair.rules.ts)。 |
@@ -72,15 +76,15 @@
 | 行走格與尋路 | [pathTo 和 WalkFlowField](../../ro-survivors-ng/src/engine/navigation/walk-grid/walk-grid.ts) | 共用遮罩、視線與八方向尋路。 |
 | 地圖遮罩、高度與主題格 | [地圖目錄](../../ro-survivors-ng/src/game/maps/maps.catalog.ts)、[資源路徑](../../ro-survivors-ng/src/game/maps/map.rules.ts) | 遊戲提供路徑，素材載入由顯示層處理。 |
 | 無盡塔樓層、強化與本機重播 | [遊戲規則](../../ro-survivors-ng/src/game/modes/endless-tower/index.ts)、[重播規則](../../ro-survivors-ng/src/game/modes/endless-tower/replay.rules.ts) | [儲存轉接](../../ro-survivors-ng/src/web/adapters/storage/tower/index.ts)讀寫倍速與重播。 |
-| 亂數與塔樓抽卡 | [亂數演算法](../../ro-survivors-ng/src/engine/random/deterministic-rng.ts)、[樓層種子](../../ro-survivors-ng/src/game/modes/endless-tower/tower-seed.ts) | 舊入口將 `createLcg` 轉匯為 `createBattleReplayRng`。 |
+| 亂數與塔樓抽卡 | [亂數演算法](../../ro-survivors-ng/src/engine/random/deterministic-rng.ts)、[樓層種子](../../ro-survivors-ng/src/game/modes/endless-tower/tower-seed.ts) | [重播](../../ro-survivors-ng/src/game/modes/endless-tower/playback.ts)使用 `createLcg` 重建亂數序列。 |
 | 進場條件與角色設定 | [資格與塔樓上限](../../ro-survivors-ng/src/game/modes/expedition/entry.ts)、[續玩與開局](../../ro-survivors-ng/src/game/modes/expedition/start.ts) | [BattlePage](../../ro-survivors-ng/src/web/pages/battle/ui/battle.page.ts) 負責讀取路由與啟動戰場。 |
 | 戰鬥步進、技能、生成 | [戰場模擬](../../ro-survivors-ng/src/game/runtime/battle-simulator.ts)、[技能](../../ro-survivors-ng/src/game/skills/skill-executor.ts)、[生成](../../ro-survivors-ng/src/game/spawning/wave-spawner.ts) | 查詢[關卡規則](../../ro-survivors-ng/src/game/stages/gameplay-registry.ts)及[首領招式](../../ro-survivors-ng/src/game/bosses/controller.ts)。 |
-| 浮字顏色、動畫與貼圖 | [顏色與暴擊樣式](../../ro-survivors-ng/src/renderer/damage-numbers/critical-number-style.ts)、[顏色測試](../../ro-survivors-ng/src/pages/battle/lib/damage-numbers/damage-number-color.spec.ts) | [Renderer](../../ro-survivors-ng/src/renderer/damage-numbers/) 持有浮字貼圖與物件池。 |
-| 小地圖的標記、座標與排版 | [地圖座標](../../ro-survivors-ng/src/web/pages/battle/model/minimap.rules.ts)、[座標測試](../../ro-survivors-ng/src/web/pages/battle/model/minimap.rules.spec.ts)、[組裝](../../ro-survivors-ng/src/web/pages/battle/model/hud/battle-hud.ts) | [HUD](../../ro-survivors-ng/src/web/ui/battle-hud/) 繪製標記。 |
-| 倍速與自動選擇 | [快捷操作規則](../../ro-survivors-ng/src/web/pages/battle/model/battle-shortcuts.ts)、[倍速循環](../../ro-survivors-ng/src/web/pages/battle/model/battle-speed.spec.ts)、[步進](../../ro-survivors-ng/src/web/pages/battle/model/battle-step.spec.ts)、[偏好](../../ro-survivors-ng/src/web/pages/battle/model/compact-drops.spec.ts) | [快捷操作元件](../../ro-survivors-ng/src/web/pages/battle/ui/battle-shortcuts/battle-shortcuts.component.ts) 發出操作。 |
-| 選卡圖示、等級與寶箱欄位 | [選卡轉換](../../ro-survivors-ng/src/web/pages/battle/model/progression/picker-view.ts)、[寶箱容量](../../ro-survivors-ng/src/web/pages/battle/model/progression/chest-slots.rules.ts)、[測試](../../ro-survivors-ng/src/web/pages/battle/model/progression/chest-slots.rules.spec.ts) | [選卡元件](../../ro-survivors-ng/src/web/ui/level-up-picker/) 負責畫面。 |
+| 浮字顏色、動畫與貼圖 | [顏色與暴擊樣式](../../ro-survivors-ng/src/renderer/damage-numbers/critical-number-style.ts)、[顏色測試](../../ro-survivors-ng/src/renderer/damage-numbers/damage-number-color.spec.ts) | [Renderer](../../ro-survivors-ng/src/renderer/damage-numbers/) 持有浮字貼圖與物件池。 |
+| 小地圖座標、標記與排版 | [地圖座標](../../ro-survivors-ng/src/web/ui/arena-panels/model/minimap.rules.ts)、[座標測試](../../ro-survivors-ng/src/web/ui/arena-panels/model/minimap.rules.spec.ts)、[組裝](../../ro-survivors-ng/src/web/ui/arena-panels/model/hud/battle-hud.ts) | [HUD](../../ro-survivors-ng/src/web/ui/battle-hud/) 繪製標記。 |
+| 倍速循環與自動選擇 | [快捷操作規則](../../ro-survivors-ng/src/web/pages/battle/model/battle-shortcuts.ts)、[倍速循環](../../ro-survivors-ng/src/web/pages/battle/model/battle-speed.spec.ts)、[步進](../../ro-survivors-ng/src/web/pages/battle/model/battle-step.spec.ts)、[偏好](../../ro-survivors-ng/src/web/pages/battle/model/compact-drops.spec.ts) | [快捷操作元件](../../ro-survivors-ng/src/web/pages/battle/ui/battle-shortcuts/battle-shortcuts.component.ts) 發出操作。 |
+| 選卡圖示、等級與寶箱容量 | [選卡轉換](../../ro-survivors-ng/src/web/pages/battle/model/progression/picker-view.ts)、[寶箱容量](../../ro-survivors-ng/src/web/pages/battle/model/progression/chest-slots.rules.ts)、[測試](../../ro-survivors-ng/src/web/pages/battle/model/progression/chest-slots.rules.spec.ts) | [選卡元件](../../ro-survivors-ng/src/web/ui/level-up-picker/) 負責畫面。 |
 | 掉落通知、暫停摘要與結算清單 | [掉落揭曉](../../ro-survivors-ng/src/web/pages/battle/model/loot/drop-reveal.ts)、[暫停背包](../../ro-survivors-ng/src/web/pages/battle/model/loot/summary-loot.ts)、[結算](../../ro-survivors-ng/src/web/pages/battle/model/summary/summary-view.ts) | [掉落元件](../../ro-survivors-ng/src/web/ui/drop-reveal/) 與 [暫停及結算元件](../../ro-survivors-ng/src/web/ui/pause-summary/) 分別顯示。 |
-| 存檔、續玩、重試與發獎 | [存檔條件](../../ro-survivors-ng/src/game/saves/run-session/checkpoint.ts)、[快照編解碼](../../ro-survivors-ng/src/game/saves/run-session/snapshot-codec.ts)、[續玩快照比對](../../ro-survivors-ng/src/web/adapters/battle/battle-checkpoint.integration.spec.ts) | [獎勵](../../ro-survivors-ng/src/game/progression/run-rewards.ts) 由遊戲計算。[RunProgress](../../ro-survivors-ng/src/web/adapters/run-progress/run-progress.ts) 負責寫入。 |
+| 存檔、續玩、重試與發獎 | [續玩快照比對與存檔條件](../../ro-survivors-ng/src/game/saves/run-session/checkpoint.ts) 的 `shouldConsumeSnapshot`、[比對測試](../../ro-survivors-ng/src/game/modes/run-modes.spec.ts)、[快照編解碼](../../ro-survivors-ng/src/game/saves/run-session/snapshot-codec.ts)、[續玩整合測試](../../ro-survivors-ng/src/web/adapters/battle/battle-checkpoint.integration.spec.ts) | [獎勵](../../ro-survivors-ng/src/game/progression/run-rewards.ts) 由遊戲計算。[RunProgress](../../ro-survivors-ng/src/web/adapters/run-progress/run-progress.ts) 負責寫入。 |
 | 塔樓重播與劇情對話 | [DemoBarComponent](../../ro-survivors-ng/src/web/pages/battle/ui/demo-bar/demo-bar.component.ts)、[StoryDialogueComponent](../../ro-survivors-ng/src/web/pages/battle/ui/story-dialogue/story-dialogue.component.ts) | 頁面控制播放、換句與獎勵時機。 |
 
 [T40 戰鬥頁](T40.md) 已將場次管理交給 [BattleSessionHost](../../ro-survivors-ng/src/web/adapters/battle/battle-session-host.ts)。[畫布](../../ro-survivors-ng/src/web/ui/game-canvas/) 只提供元素及可見狀態。一般 HUD、能力值和 DPS 的更新條件見 [Web 接點](WEB.md#t40-正式戰鬥頁)。
@@ -91,7 +95,7 @@
 
 | 已確認的問題 | 遷移要求 |
 | --- | --- |
-| [battle-arena](../../ro-survivors-ng/src/widgets/battle-arena/) 內，排除測試後，`model → stages` 有 46 條依賴，`stages → model` 有 80 條。 | 先分開關卡註冊、共用契約與具體實作。不可直接整包搬到 `game`。 |
+| 基準目錄 `src/widgets/battle-arena/` 內，排除測試後，`model → stages` 有 46 條依賴，`stages → model` 有 80 條。 | 先分開關卡註冊、共用契約與具體實作。不可直接整包搬到 `game`。 |
 | [關卡介面](../../ro-survivors-ng/src/web/adapters/battle/stages/stage-module.ts) 在 T21 前同時引用戰鬥狀態、Three.js、角色外觀。[城堡入口](../../ro-survivors-ng/src/renderer/stages/prt_castle/index.ts) 曾同時註冊劇情與畫面。 | [T30](T30.md) 已拆開兩關的規則與畫面。 |
 | [回歸工具](../../ro-survivors-ng/scripts/battle-arena-baseline.mjs) 會載入 `@angular/compiler`，執行時也載入 Three.js。 | 先保留原工具作比對。最終使用正式遊戲入口，在沒有 DOM、Angular 編譯器或 Three.js 的環境驗證。 |
 | [邊界檢查器](../../ro-survivors-ng/scripts/check-boundaries.mjs) 以舊 FSD 路徑分類，依賴圖只收錄 `src/` 內的目標。 | 在過濾外部套件前判斷禁用匯入。保留舊路徑檢查，新增四模組檢查與反例測試。 |
@@ -194,13 +198,13 @@ ro-survivors-ng/
 | `renderer` | 自身、`@engine`、`@game` 的唯讀畫面契約 | Angular、Web、遊戲命令、修改模擬狀態 |
 | `web` | 自身、`@game`、八個遊戲領域別名、`@renderer`、`@renderer/preview`，需要通用運算時才引用 `@engine` | 直接操作 Three.js 場景、跨頁面匯入、複製戰鬥公式 |
 
-正式程式與單元測試都檢查模組邊界。核心測試使用 Node 的測試環境，不在正式程式中引入 Node 專屬 API。
+正式程式與單元測試都檢查模組邊界。只有 `web/adapters/battle/` 的 `*.spec.ts` 可從 [@renderer/testing](../../ro-survivors-ng/src/renderer/testing.ts) 直接匯入場景測試所需的物件。核心測試使用 Node 的測試環境，不在正式程式中引入 Node 專屬 API。
 
 `tsconfig.json` 已設定 `@engine`、`@game`，分別指向模組的 `index.ts`。T21 啟用 `@game/presentation` 唯讀型別入口。T23 加入 `@game/jobs`、`@game/skills`、`@game/monsters`、`@game/stages`、`@game/characters`、`@game/items`、`@game/equipment`、`@game/inventory`。這八個別名只指向各領域的 `index.ts`。禁止設定 `@game/*`。T31 啟用 [`@renderer`](../../ro-survivors-ng/src/renderer/index.ts) 的正式場景入口。T42 加入 [`@renderer/preview`](../../ro-survivors-ng/src/renderer/preview/index.ts)，讓 2D 預覽單獨載入。禁止設定 `@renderer/*`。Web 已使用 `@web/adapters/storage`。同一模組內避免透過自己的根入口回引。禁止任意深層別名。
 
 Web 內由 `app` 組裝路由，`pages` 組合 UI 與轉接器。共用 UI 使用輸入與事件，不引用頁面。轉接器不引用 UI。T40、T44 將介面服務按使用目錄與公開入口逐項登記。詳見 [Web 依賴規則](../../ro-survivors-ng/docs/architecture.md) 和 [T40 驗證](T40.md)。`web/shared` 不依賴具體頁面。延遲路由、型別、轉匯、測試與 DI 都要符合方向。跨模組整合測試放在合法的上層使用端或 `qa/`。
 
-## 4. 現有程式如何移動
+## 4. 遷移分工與歷史對照
 
 下表的新舊路徑都相對於 `src/`。按責任拆檔。每次移動一組正式程式、測試、公開介面與使用端。
 
@@ -215,7 +219,7 @@ Web 內由 `app` 組裝路由，`pages` 組合 UI 與轉接器。共用 UI 使�
 | 其餘 `features/*` 與非戰場 `widgets/*` | 角色建立、商店、裝備、寵物、天賦、配裝等純規則進對應遊戲領域。表單、設定、圖鑑、公告、法律資訊與面板進 `web/ui` 或所屬頁面。訓練工具和指令解析輸出遊戲命令。 |
 | `widgets/battle-arena/model、data` | `runtime` 只組合與排程。將傷害、技能、怪物、生成、掉落、成長、劇情、快照分給 `game` 對應目錄。靜態資料與 schema 跟隨擁有者。 |
 | `widgets/battle-arena/stages` | 劇情、機制、生成、首領特例、快照進 `game/stages/<id>`。演出與資源進 `renderer/stages/<id>`。 |
-| `widgets/battle-arena/lib`、`pages/battle/lib`、`shared/lib/world-renderer` | Three.js 場景、地形、角色、技能特效、浮字與物件池進 `renderer`。保留原有排序與清理。使用端切換後移除浮字的暫時轉匯。 |
+| `widgets/battle-arena/lib`、`pages/battle/lib`、`shared/lib/world-renderer` | Three.js 場景、地形、角色、技能特效、浮字與物件池進 `renderer`。保留原有排序與清理。浮字的暫時轉匯已移除。 |
 | `widgets/battle-arena/ui`、`shared/lib/input、audio、assets、storage` | Canvas 宿主進 `web/ui/game-canvas`。單局連接、裝置、音訊、網路與儲存進 `web/adapters`。貼圖與材質快取歸 Renderer。 |
 | `pages/battle/model`、`ui/battle.page.ts` | `battleConfig` 分為路由輸入與遊戲開局規則。`battleRewards` 歸遊戲。拆開 `battle-view-builders.ts`，HUD、統計、選卡、道具與結算畫面依使用端分組。頁面只保留組裝和導向。 |
 | `app、pages、shared/ui、shared/styles` 與其他瀏覽器工具 | 分別進 `web/app、web/pages、web/shared` 和對應轉接器。保留 8 個既有路由頁面、延遲載入、PWA、語系與焦點管理。 |
@@ -237,7 +241,7 @@ T23 已完成八批搬移，涵蓋 22 個遊戲領域。`src/` 已無 `*.data.ts
 | [第七批](T23-BATTLE-DATA.md) | 怪物掉落與深潮招式使用 `@game/stages`。實戰道具規格與天賦效果分別使用 `@game/items` 與 `@game/skills`。 |
 | [第八批](T23-CLOSEOUT.md) | 城堡轉職試煉由 `game/progression` 維護，經 `@game/stages` 延遲載入。首頁初始檔案維持 912.86 kB。 |
 
-25 個資料轉接檔與八個 T26 轉接檔透過八個精確別名引用公開入口。舊模組禁止以相對路徑跨模組轉匯。架構檢查核對來源、目標、路徑與引用方式。其他入口沿用第 3 節的別名限制。
+[T51](T51.md) 已移除資料與戰鬥公式的過渡轉接。Web 使用第 3 節的精確別名。架構檢查核對來源、目標、路徑與引用方式。
 
 每個領域的可調整數值只在 `data/*.data.json` 維護。由同領域的 `*.schema.ts` 使用 Zod 驗證。建置工具產生 `data/*.schema.json`。正式程式透過 `*.catalog.ts` 讀取已驗證的資料。只在載入時建立衍生索引。存檔識別碼與常數用 `*.constants.ts`，型別用 `*.types.ts`，動態計算用 `*.rules.ts`。按實際責任建立檔案。
 
@@ -297,7 +301,7 @@ export type WeaponType = (typeof WeaponType)[keyof typeof WeaponType];
 ### 5.1 單局資料流
 
 1. Web 讀取路由、角色、偏好與快照。將種子、地圖邊界、可走資料、局別和玩家輸入轉為普通資料。遊戲不透過場景物件查詢碰撞。
-2. 以現有 [ArenaConfig、ArenaInput、ArenaUpdate](../../ro-survivors-ng/src/widgets/battle-arena/model/arena.types.ts) 為起點。遊戲建立單局，持有狀態、模擬時鐘、亂數與事件順序。保留現行 `expedition` 和 `training` 的外部相容性。塔樓與重播可共用內部模式，無須改寫既有快照判別欄位。
+2. [場次宿主](../../ro-survivors-ng/src/web/adapters/battle/battle-session-host.ts) 以 [掛載設定](../../ro-survivors-ng/src/web/adapters/battle/battle-arena-session.ts) 連接 [BattleSimulator](../../ro-survivors-ng/src/game/runtime/simulator.ts)。遊戲建立單局，持有狀態、模擬時鐘、亂數與事件順序。保留現行 `expedition` 和 `training` 的外部相容性。塔樓與重播可共用內部模式，無須改寫既有快照判別欄位。
 3. Web 將裝置輸入轉成命令。單局每個固定步只推進一次。遊戲交付同一步的唯讀畫面與有序事件。由單一使用端取出事件後分送畫面、音效與聊天，避免多次消耗。每幀插值不得推進模擬。
 4. Web 依局別執行持久化。正式局保留暫停、續玩、獎勵及回城。訓練局使用角色複本與記憶體狀態，不修改正式存檔。重播只讀取已錄製輸入，不結算。
 5. 離場時先停止輸入和排程。依局別完成必要存檔。取消訂閱與未完成工作，釋放畫面與單局。延遲完成的素材不可寫回舊場景或新局。
@@ -410,11 +414,7 @@ export type WeaponType = (typeof WeaponType)[keyof typeof WeaponType];
 | M4 | 完成 T38、T39 首領決策與招式資料化。接入 Renderer 與 Web。讓正式戰鬥和訓練場共用單局介面、畫布及 HUD。完成其餘頁面，複測負載與資源清理。 | 有畫面與無畫面的模擬結果相同。使用端不依賴舊私有實作。 |
 | M5 | 切換 Angular 入口、移除舊目錄與轉接，複核效能後完成發布驗證。 | 第 8、9 節通過。四個模組以一份建置交付。 |
 
-[T25 轉接清單](T25.md)列出 60 個轉接檔的使用模組與交接任務。架構檢查逐組核對 67 組來源與目標。移除引用時，須同步移除失效登記。T51 統一核對剩餘轉接。
-
-**並存規則**。舊 Web 使用端可透過列管的舊入口轉匯新實作。每個轉接都記錄使用端、負責人與移除任務。新模組禁止反向依賴舊 FSD 目錄。若一組檔案互相引用，先抽出純契約，或按最小不可拆群組同批搬移。資料與遊戲邏輯各保留一份。
-
-**回復方式**。先保留原入口，逐個切換使用端。驗證失敗時停止相依任務，由整合負責人將該批使用端與對應實作一起回復至最近通過的版本。保留他人的工作樹修改。禁止為了通過檢查直接重錄樣本、忽略依賴或修改存檔格式。
+[T25 轉接清單](T25.md)保留 M2 基準。[T51](T51.md) 已移除舊入口、舊別名和轉接登記。架構檢查會拒絕重新引入舊路徑。若驗證失敗，先停止相依任務。整合端依批次回復實作與使用端，保留其他工作樹修改。不得改寫存檔格式或重錄基準來迴避失敗。
 
 ## 7. 根目錄指令與單一發布流程
 
@@ -422,7 +422,7 @@ export type WeaponType = (typeof WeaponType)[keyof typeof WeaponType];
 - `test:core` 先在無 DOM 的 TypeScript 設定下分別檢查核心程式與測試，再以 Vitest 在 Node 執行 `engine` 與 `game` 測試。找不到核心測試時檢查失敗。Angular 執行其餘測試。
 - 本機與 CI 共用 `pnpm run check`。此指令涵蓋架構、兩套測試、資料、工具測試、回歸樣本與正式建置。[測試清單檢查](../../ro-survivors-ng/scripts/check-test-discovery.test.mjs)逐檔比對兩套工具的實際清單，防止漏跑、重複執行或使用錯誤環境。
 - [T50](T50.md) 已結束 [T44 雙入口驗證](T44.md)。開發與正式建置共用 Web 入口。`@web/app/build-info` 優先讀取產生檔，缺檔時使用開發備援。正式網站輸出到 `dist/ro-survivors-ng/browser/`。
-- `angular.json` 保留 `sourceRoot: "src"`，涵蓋四模組。`browser`、`index`、`styles` 分別指向 `src/web/main.ts`、`src/web/index.html`、`src/web/styles.css`。同步校正 tsconfig、產生檔、路徑別名、忽略清單、語系掃描、schema、資料指紋來源及 QA 工具。
+- `angular.json` 保留 `sourceRoot: "src"`，涵蓋四模組。`browser`、`index`、`styles` 分別指向 `src/web/main.ts`、`src/web/index.html`、`src/web/styles.css`。[逐檔對照](T51-FILES.tsv)涵蓋 T00 基準、後續新增檔及建置產生檔。
 - `release` 先檢查素材來源，沿用正式 Angular 建置。把產物與 `game-assets → assets/`、`game-splash → splash/` 的實際內容整合到乾淨的發布暫存目錄。只在完整驗證後產出單一靜態網站。避免輸出指向本機的符號連結、相依套件目錄或原始碼。缺少素材時明確失敗，不覆蓋上一次成功的發布目錄。
 - 本機用靜態伺服器驗證入口、深層路由回退、素材、語系、PWA 更新與快取。交付靜態目錄即可。此計畫不執行對外部署。
 

@@ -52,11 +52,11 @@ test('繁中空值為錯誤，其他語系缺少子檔中的文字則列清單',
   assert.ok(warnings.some(({ file, message }) => file.endsWith('/en-us') && message.includes('pet.training.title')));
 });
 
-test('全部樣板及 TS 呼叫都拒絕原文，包含新切片及三元運算', (t) => {
+test('全部樣板及 TS 呼叫都拒絕原文，包含新頁面及三元運算', (t) => {
   const { root, write } = makeFixture(t);
-  write('src/features/settings/ui/settings.html', "{{ (enabled ? 'Cancelar' : '確定！') | translate }}");
-  write('src/shared/ui/component.ts', "i18n.t(ready ? 'global.newVersion' : 'Cargando…');");
-  write('src/pages/future-mode/ui/future-mode.html', "{{ 'Volver' | translate }}");
+  write('src/web/ui/settings/ui/settings.html', "{{ (enabled ? 'Cancelar' : '確定！') | translate }}");
+  write('src/web/ui/controls/component.ts', "i18n.t(ready ? 'global.newVersion' : 'Cargando…');");
+  write('src/web/pages/future-mode/ui/future-mode.html', "{{ 'Volver' | translate }}");
   const { errors } = checkI18nKeys(root);
   assert.deepEqual(errors.map(({ message }) => message).sort(), [
     '介面必須使用語言 key，收到 "Cancelar"。',
@@ -68,11 +68,11 @@ test('全部樣板及 TS 呼叫都拒絕原文，包含新切片及三元運算'
 
 test('K6 檢查五個介面的原文與資料欄位所用的語言 key', (t) => {
   const { root, write } = makeFixture(t);
-  write('src/widgets/stage-select/ui/stages.html', "{{ 'Expediciones' | translate }}");
-  write('src/widgets/wiki/model/wiki.catalog.ts', "export const title = 'wiki.guide.title';");
-  write('src/widgets/achievements/ui/achievements.ts', "i18n.t('Logros');");
-  write('src/widgets/festival/ui/festival.html', "{{ 'Gacha' | translate }}");
-  write('src/widgets/towerkeeper/ui/tower.html', "{{ 'Endless Tower' | translate }}");
+  write('src/web/pages/plaza/dialogs/stage-select/ui/stages.html', "{{ 'Expediciones' | translate }}");
+  write('src/web/ui/wiki/model/wiki.catalog.ts', "export const title = 'wiki.guide.title';");
+  write('src/web/pages/plaza/dialogs/achievements/ui/achievements.ts', "i18n.t('Logros');");
+  write('src/web/pages/plaza/dialogs/festival/ui/festival.html', "{{ 'Gacha' | translate }}");
+  write('src/web/pages/plaza/dialogs/towerkeeper/ui/tower.html', "{{ 'Endless Tower' | translate }}");
   const { errors } = checkI18nKeys(root);
   assert.deepEqual(errors.map(({ message }) => message).sort(), [
     '介面必須使用語言 key，收到 "Endless Tower"。',
@@ -85,9 +85,9 @@ test('K6 檢查五個介面的原文與資料欄位所用的語言 key', (t) => 
 
 test('K5 和 K6 同時檢查戰鬥與百科的翻譯呼叫', (t) => {
   const { root, write } = makeFixture(t);
-  write('src/pages/battle/ui/battle.html', "{{ 'Pausa' | translate }}");
-  write('src/widgets/chat-log/ui/chat.ts', "export const key = 'chat.summary.ready';");
-  write('src/widgets/wiki/ui/wiki.html', "{{ 'Libros' | translate }}");
+  write('src/web/pages/battle/ui/battle.html', "{{ 'Pausa' | translate }}");
+  write('src/web/ui/chat-log/ui/chat.ts', "export const key = 'chat.summary.ready';");
+  write('src/web/ui/wiki/ui/wiki.html', "{{ 'Libros' | translate }}");
   const { errors } = checkI18nKeys(root);
   assert.deepEqual(errors.map(({ message }) => message).sort(), [
     '介面必須使用語言 key，收到 "Libros"。',

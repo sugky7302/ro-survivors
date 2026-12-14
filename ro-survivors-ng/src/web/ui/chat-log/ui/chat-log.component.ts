@@ -1,7 +1,7 @@
 import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, effect, ElementRef, inject, Injector, output, signal, viewChild } from '@angular/core';
 import { CHAT_CHANNELS, ChatChannel, ChatLog, COMBAT_CATEGORIES, type ChatMessage } from '@web/adapters/chat-log';
 import { PlayerPreferencesRepository } from '@web/adapters/player-settings';
-import { CHEAT_USAGE, parseCheatCommand } from '@web/adapters/cheat-commands';
+import { CHEAT_USAGE, parseCheatCommand } from '@game/stages';
 import { type BattleDebugCommand as CheatCommand } from '@game';
 import { AutoBackupService, AutoBackupStatus } from '@web/adapters/auto-backup';
 import { APP_BUILD_INFO, formatAppVersion } from '@web/ui/controls';

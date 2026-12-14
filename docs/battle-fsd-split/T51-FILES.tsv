@@ -1,0 +1,1699 @@
+來源批次	處理	舊路徑	現行位置或主要替代入口
+T00	搬移或整併	src/app/app.config.ts	src/web/app/app.config.ts
+T00	搬移或整併	src/app/app.css	src/web/app/app.css
+T00	搬移或整併	src/app/app.html	src/web/app/app.html
+T00	搬移或整併	src/app/app.routes.ts	src/web/app/app.routes.ts
+T00	搬移或整併	src/app/app.spec.ts	src/web/app/app.spec.ts
+T00	搬移或整併	src/app/app.ts	src/web/app/app.ts
+T00	搬移或整併	src/app/build-info.fallback.ts	src/web/app/build-info.fallback.ts
+T00	建置時產生	src/app/build-info.generated.ts	src/web/app/build-info.generated.ts
+T00	搬移或整併	src/app/pwa/bootstrap-pwa.ts	src/web/app/pwa/bootstrap-pwa.ts
+T00	搬移或整併	src/entities/account-stash/api/read-account-stash.spec.ts	src/web/adapters/account-stash/read-account-stash.spec.ts
+T00	搬移或整併	src/entities/account-stash/api/read-account-stash.ts	src/web/adapters/account-stash/read-account-stash.ts
+T00	搬移或整併	src/entities/account-stash/data/inventory-options.data.json	src/game/inventory/data/inventory-options.data.json
+T00	搬移或整併	src/entities/account-stash/data/inventory-options.schema.json	src/game/inventory/data/inventory-options.schema.json
+T00	移除轉接	src/entities/account-stash/index.ts	src/game/inventory/index.ts | src/web/adapters/account-stash/index.ts
+T00	搬移或整併	src/entities/account-stash/model/account-stash.spec.ts	src/game/inventory/account-stash.spec.ts
+T00	移除轉接	src/entities/account-stash/model/account-stash.ts	src/game/inventory/account-stash.ts
+T00	搬移或整併	src/entities/account-stash/model/gear-discard.spec.ts	src/game/inventory/gear-discard.spec.ts
+T00	搬移或整併	src/entities/account-stash/model/gear-discard.ts	src/game/inventory/gear-discard.ts
+T00	搬移或整併	src/entities/account-stash/model/inventory-options.schema.ts	src/game/inventory/inventory-options.schema.ts
+T00	搬移或整併	src/entities/account-stash/model/inventory-options.ts	src/game/inventory/inventory-options.catalog.ts
+T00	搬移或整併	src/entities/account-stash/model/inventory-query.ts	src/game/inventory/inventory-query.ts
+T00	搬移或整併	src/entities/account-stash/model/zeny-to-kafra.ts	src/game/inventory/zeny-to-kafra.ts
+T00	搬移或整併	src/entities/achievement/data/achievement-catalog.data.json	src/game/achievements/data/achievement-catalog.data.json
+T00	搬移或整併	src/entities/achievement/data/achievement-catalog.schema.json	src/game/achievements/data/achievement-catalog.schema.json
+T00	移除轉接	src/entities/achievement/index.ts	src/game/achievements/index.ts | src/game/inventory/index.ts
+T00	搬移或整併	src/entities/achievement/model/achievement-catalog.schema.ts	src/game/achievements/achievement-catalog.schema.ts
+T00	搬移或整併	src/entities/achievement/model/achievement-data.ts	src/game/achievements/achievements.catalog.ts
+T00	搬移或整併	src/entities/achievement/model/achievement.spec.ts	src/game/achievements/achievement.spec.ts
+T00	搬移或整併	src/entities/achievement/model/achievement.ts	src/game/achievements/achievement.rules.ts
+T00	搬移或整併	src/entities/card/data/cards.data.json	src/game/cards/data/cards.data.json
+T00	搬移或整併	src/entities/card/data/cards.schema.json	src/game/cards/data/cards.schema.json
+T00	搬移或整併	src/entities/card/data/expanded-cards.data.json	src/game/cards/data/expanded-cards.data.json
+T00	搬移或整併	src/entities/card/data/expanded-cards.schema.json	src/game/cards/data/expanded-cards.schema.json
+T00	移除轉接	src/entities/card/index.ts	src/game/cards/index.ts | src/game/items/index.ts
+T00	搬移或整併	src/entities/card/model/card-catalog.ts	src/game/cards/cards.catalog.ts
+T00	搬移或整併	src/entities/card/model/card-identifiers.ts	src/game/cards/card.constants.ts
+T00	搬移或整併	src/entities/card/model/card-modifiers.spec.ts	src/game/cards/card-modifiers.rules.spec.ts
+T00	搬移或整併	src/entities/card/model/card-modifiers.ts	src/game/cards/card-modifiers.rules.ts
+T00	搬移或整併	src/entities/card/model/card-text.ts	src/game/cards/card-text.ts
+T00	搬移或整併	src/entities/card/model/card.rules.spec.ts	src/game/cards/card.rules.spec.ts
+T00	搬移或整併	src/entities/card/model/card.rules.ts	src/game/cards/card.rules.ts
+T00	搬移或整併	src/entities/card/model/cards.schema.ts	src/game/cards/cards.schema.ts
+T00	搬移或整併	src/entities/card/model/expanded-card-catalog.ts	src/game/cards/expanded-cards.catalog.ts
+T00	搬移或整併	src/entities/card/model/expanded-cards.schema.ts	src/game/cards/expanded-cards.schema.ts
+T00	搬移或整併	src/entities/card/model/expanded-cards.spec.ts	src/game/cards/expanded-cards.spec.ts
+T00	搬移或整併	src/entities/card/model/types.ts	src/game/cards/card.types.ts
+T00	搬移或整併	src/entities/character/api/character.repository.ts	src/web/adapters/character/character.repository.ts
+T00	搬移或整併	src/entities/character/data/character-jobs.data.json	src/game/characters/data/character-jobs.data.json
+T00	搬移或整併	src/entities/character/data/character-jobs.schema.json	src/game/characters/data/character-jobs.schema.json
+T00	搬移或整併	src/entities/character/data/name-filter.data.json	src/game/characters/data/name-filter.data.json
+T00	搬移或整併	src/entities/character/data/name-filter.schema.json	src/game/characters/data/name-filter.schema.json
+T00	移除轉接	src/entities/character/index.ts	src/game/characters/index.ts | src/web/adapters/character/index.ts
+T00	搬移或整併	src/entities/character/model/cast-time.spec.ts	src/game/combat/cast-time.spec.ts
+T00	搬移或整併	src/entities/character/model/cast-time.ts	src/game/combat/cast-time.ts
+T00	搬移或整併	src/entities/character/model/character-growth.ts	src/game/characters/character-growth.rules.ts
+T00	搬移或整併	src/entities/character/model/character-jobs.schema.ts	src/game/characters/character-jobs.schema.ts
+T00	搬移或整併	src/entities/character/model/character-name.ts	src/game/characters/character-name.rules.ts
+T00	搬移或整併	src/entities/character/model/character.spec.ts	src/game/characters/character.spec.ts
+T00	搬移或整併	src/entities/character/model/character.ts	src/game/characters/character.rules.ts
+T00	搬移或整併	src/entities/character/model/character.types.ts	src/game/characters/character.types.ts
+遷移期間	移除轉接	src/entities/character/model/characters.ts	src/game/characters/index.ts
+T00	搬移或整併	src/entities/character/model/combat-constants.spec.ts	src/game/combat/combat-constants.spec.ts
+T00	搬移或整併	src/entities/character/model/combat-constants.ts	src/game/combat/combat.constants.ts
+T00	搬移或整併	src/entities/character/model/combat-overflow.ts	src/game/combat/combat-overflow.ts
+T00	搬移或整併	src/entities/character/model/combat-preview.spec.ts	src/game/characters/combat-preview.spec.ts
+T00	搬移或整併	src/entities/character/model/combat-preview.ts	src/game/characters/combat-preview.ts
+T00	搬移或整併	src/entities/character/model/name-filter.schema.ts	src/game/characters/name-filter.schema.ts
+T00	移除轉接	src/entities/chat-log/index.ts	src/web/adapters/chat-log/index.ts
+T00	搬移或整併	src/entities/chat-log/model/chat-log.spec.ts	src/web/adapters/chat-log/chat-log.spec.ts
+T00	搬移或整併	src/entities/chat-log/model/chat-log.ts	src/web/adapters/chat-log/chat-log.ts
+T00	搬移或整併	src/entities/cosmetics/data/cosmetic-catalog.data.json	src/game/cosmetics/data/cosmetic-catalog.data.json
+T00	搬移或整併	src/entities/cosmetics/data/cosmetic-catalog.schema.json	src/game/cosmetics/data/cosmetic-catalog.schema.json
+T00	移除轉接	src/entities/cosmetics/index.ts	src/game/cosmetics/index.ts | src/game/inventory/index.ts
+T00	搬移或整併	src/entities/cosmetics/model/cosmetic-catalog.schema.ts	src/game/cosmetics/cosmetic-catalog.schema.ts
+T00	搬移或整併	src/entities/cosmetics/model/cosmetic-catalog.ts	src/game/cosmetics/cosmetics.catalog.ts
+T00	搬移或整併	src/entities/cosmetics/model/cosmetic-slots.ts	src/game/cosmetics/cosmetics.constants.ts
+T00	搬移或整併	src/entities/cosmetics/model/cosmetics.spec.ts	src/game/cosmetics/cosmetics.spec.ts
+T00	搬移或整併	src/entities/cosmetics/model/cosmetics.ts	src/game/cosmetics/cosmetics.rules.ts
+T00	搬移或整併	src/entities/cosmetics/model/read-collection.ts	src/game/cosmetics/cosmetic-collection.rules.ts
+T00	搬移或整併	src/entities/difficulty/data/difficulty.data.json	src/game/difficulty/data/difficulty.data.json
+T00	搬移或整併	src/entities/difficulty/data/difficulty.schema.json	src/game/difficulty/data/difficulty.schema.json
+T00	移除轉接	src/entities/difficulty/index.ts	src/game/difficulty/index.ts | src/game/stages/index.ts
+T00	搬移或整併	src/entities/difficulty/model/difficulty-data.ts	src/game/difficulty/difficulty.catalog.ts
+T00	搬移或整併	src/entities/difficulty/model/difficulty.rules.spec.ts	src/game/difficulty/difficulty.rules.spec.ts
+T00	搬移或整併	src/entities/difficulty/model/difficulty.rules.ts	src/game/difficulty/difficulty.rules.ts
+T00	搬移或整併	src/entities/difficulty/model/difficulty.schema.ts	src/game/difficulty/difficulty.schema.ts
+T00	搬移或整併	src/entities/difficulty/model/types.ts	src/game/difficulty/difficulty.constants.ts
+T00	搬移或整併	src/entities/item/@x/account-stash.ts	src/game/inventory/account-stash.ts
+T00	搬移或整併	src/entities/item/data/affix-slots.data.json	src/game/items/data/affix-slots.data.json
+T00	搬移或整併	src/entities/item/data/affix-slots.schema.json	src/game/items/data/affix-slots.schema.json
+T00	搬移或整併	src/entities/item/data/affix-tiers.data.json	src/game/items/data/affix-tiers.data.json
+T00	搬移或整併	src/entities/item/data/affix-tiers.schema.json	src/game/items/data/affix-tiers.schema.json
+T00	搬移或整併	src/entities/item/data/equipment.data.json	src/game/equipment/data/equipment.data.json
+T00	搬移或整併	src/entities/item/data/equipment.schema.json	src/game/equipment/data/equipment.schema.json
+T00	搬移或整併	src/entities/item/data/forge-tables.data.json	src/game/equipment/data/forge-tables.data.json
+T00	搬移或整併	src/entities/item/data/forge-tables.schema.json	src/game/equipment/data/forge-tables.schema.json
+T00	搬移或整併	src/entities/item/data/gear-effects.data.json	src/game/equipment/data/gear-effects.data.json
+T00	搬移或整併	src/entities/item/data/gear-effects.schema.json	src/game/equipment/data/gear-effects.schema.json
+T00	搬移或整併	src/entities/item/data/rarity.data.json	src/game/items/data/rarity.data.json
+T00	搬移或整併	src/entities/item/data/rarity.schema.json	src/game/items/data/rarity.schema.json
+T00	搬移或整併	src/entities/item/data/refine.data.json	src/game/equipment/data/refine.data.json
+T00	搬移或整併	src/entities/item/data/refine.schema.json	src/game/equipment/data/refine.schema.json
+T00	搬移或整併	src/entities/item/data/runes.data.json	src/game/equipment/data/runes.data.json
+T00	搬移或整併	src/entities/item/data/runes.schema.json	src/game/equipment/data/runes.schema.json
+T00	移除轉接	src/entities/item/index.ts	src/game/equipment/index.ts | src/game/items/index.ts | src/web/shared/rarity/index.ts | src/web/ui/item/index.ts
+T00	搬移或整併	src/entities/item/model/affix-slots.data.ts	src/game/items/affix-slot-effects.rules.ts
+T00	搬移或整併	src/entities/item/model/affix-slots.rules.spec.ts	src/game/equipment/affix-slots.rules.spec.ts
+T00	搬移或整併	src/entities/item/model/affix-slots.rules.ts	src/game/equipment/affix-slots.rules.ts
+T00	搬移或整併	src/entities/item/model/affix-slots.schema.ts	src/game/items/affix-slots.schema.ts
+T00	搬移或整併	src/entities/item/model/affix-tiers.schema.ts	src/game/items/affix-tiers.schema.ts
+T00	搬移或整併	src/entities/item/model/affix-tiers.spec.ts	src/game/items/affix-tiers.spec.ts
+T00	搬移或整併	src/entities/item/model/affix-tiers.ts	src/game/items/affix-tiers.rules.ts
+T00	搬移或整併	src/entities/item/model/collection-equipment.ts	src/game/equipment/collection-equipment.constants.ts
+T00	搬移或整併	src/entities/item/model/equipment-text.ts	src/web/ui/item/model/equipment-text.ts
+T00	搬移或整併	src/entities/item/model/equipment.rules.ts	src/game/equipment/equipment.rules.ts
+T00	搬移或整併	src/entities/item/model/equipment.schema.ts	src/game/equipment/equipment.schema.ts
+T00	搬移或整併	src/entities/item/model/equipment.ts	src/game/equipment/equipment.catalog.ts
+T00	搬移或整併	src/entities/item/model/forge-conversion.rules.spec.ts	src/game/equipment/forge-conversion.rules.spec.ts
+T00	搬移或整併	src/entities/item/model/forge-conversion.rules.ts	src/game/equipment/forge-conversion.rules.ts
+T00	搬移或整併	src/entities/item/model/forge-projection.rules.ts	src/game/equipment/forge-projection.rules.ts
+T00	搬移或整併	src/entities/item/model/forge-skill-effect.ts	src/game/equipment/forge-skill-effect.ts
+T00	搬移或整併	src/entities/item/model/forge-sockets.rules.ts	src/game/equipment/forge-sockets.rules.ts
+T00	搬移或整併	src/entities/item/model/forge-tables.schema.ts	src/game/equipment/forge-tables.schema.ts
+T00	搬移或整併	src/entities/item/model/forge.data.ts	src/game/equipment/forge.catalog.ts | src/game/equipment/data/forge-tables.data.json | src/game/equipment/data/forge-qualities.data.json
+T00	搬移或整併	src/entities/item/model/forge.rules.spec.ts	src/game/equipment/forge.rules.spec.ts
+T00	搬移或整併	src/entities/item/model/forge.rules.ts	src/game/equipment/forge.rules.ts
+遷移期間	移除轉接	src/entities/item/model/game.ts	src/game/equipment/index.ts | src/game/items/index.ts
+T00	搬移或整併	src/entities/item/model/gear-affix-lines.ts	src/web/ui/item/model/gear-affix-lines.ts
+T00	搬移或整併	src/entities/item/model/gear-affix-repair.rules.ts	src/game/equipment/gear-affix-repair.rules.ts
+T00	搬移或整併	src/entities/item/model/gear-effect-kind.ts	src/game/equipment/gear-effect-kind.ts
+T00	搬移或整併	src/entities/item/model/gear-effects.rules.ts	src/game/equipment/gear-effects.rules.ts
+T00	搬移或整併	src/entities/item/model/gear-effects.schema.ts	src/game/equipment/gear-effects.schema.ts
+T00	搬移或整併	src/entities/item/model/gear-effects.spec.ts	src/game/equipment/gear-effects.spec.ts
+T00	搬移或整併	src/entities/item/model/gear-effects.ts	src/game/equipment/gear-effect-roll.rules.ts
+T00	搬移或整併	src/entities/item/model/gear-quality-upgrade.rules.ts	src/game/equipment/gear-quality-upgrade.rules.ts
+T00	搬移或整併	src/entities/item/model/gear-tooltip.spec.ts	src/web/ui/item/model/gear-tooltip.spec.ts
+T00	搬移或整併	src/entities/item/model/gear-tooltip.ts	src/web/ui/item/model/gear-tooltip.ts
+T00	搬移或整併	src/entities/item/model/gearscore-curve.ts	src/game/equipment/gearscore-curve.ts
+T00	搬移或整併	src/entities/item/model/gearscore.rules.ts	src/game/equipment/gearscore.rules.ts
+遷移期間	測試與替身	src/entities/item/model/item-display.spec.ts	src/web/ui/item/model/item-display.spec.ts
+T00	搬移或整併	src/entities/item/model/item-identifiers.ts	src/game/items/item-identifiers.ts
+T00	搬移或整併	src/entities/item/model/item.rules.spec.ts	src/game/equipment/item.rules.spec.ts
+T00	搬移或整併	src/entities/item/model/rarity.schema.ts	src/game/items/rarity.schema.ts
+T00	搬移或整併	src/entities/item/model/rarity.ts	src/game/items/rarity.catalog.ts
+T00	搬移或整併	src/entities/item/model/refine.rules.ts	src/game/equipment/refine.rules.ts
+T00	搬移或整併	src/entities/item/model/refine.schema.ts	src/game/equipment/refine.schema.ts
+T00	搬移或整併	src/entities/item/model/refine.ts	src/game/equipment/refine.catalog.ts
+T00	搬移或整併	src/entities/item/model/runes.rules.spec.ts	src/game/equipment/runes.rules.spec.ts
+T00	搬移或整併	src/entities/item/model/runes.rules.ts	src/game/equipment/runes.rules.ts
+T00	搬移或整併	src/entities/item/model/runes.schema.ts	src/game/equipment/runes.schema.ts
+T00	搬移或整併	src/entities/item/model/runes.ts	src/game/equipment/runes.catalog.ts
+T00	搬移或整併	src/entities/item/model/sell-price.ts	src/game/equipment/sell-price.ts
+T00	搬移或整併	src/entities/item/model/skill-level-affix.rules.ts	src/game/equipment/skill-level-affix.rules.ts
+T00	搬移或整併	src/entities/item/model/tiered-forge-craft.rules.ts	src/game/equipment/tiered-forge-craft.rules.ts
+T00	搬移或整併	src/entities/item/model/types.ts	src/game/equipment/equipment.types.ts
+T00	搬移或整併	src/entities/jewel/data/jewels.data.json	src/game/jewels/data/jewels.data.json
+T00	搬移或整併	src/entities/jewel/data/jewels.schema.json	src/game/jewels/data/jewels.schema.json
+T00	移除轉接	src/entities/jewel/index.ts	src/game/items/index.ts | src/game/jewels/index.ts | src/web/ui/jewel/index.ts
+遷移期間	移除轉接	src/entities/jewel/model/game.ts	src/game/items/index.ts
+T00	搬移或整併	src/entities/jewel/model/jewel-data.ts	src/game/jewels/jewels.catalog.ts
+遷移期間	測試與替身	src/entities/jewel/model/jewel-display.spec.ts	src/web/ui/jewel/model/jewel-display.spec.ts
+T00	移除轉接	src/entities/jewel/model/jewel-display.ts	src/web/ui/jewel/index.ts
+T00	搬移或整併	src/entities/jewel/model/jewel-identifiers.ts	src/game/jewels/jewel.constants.ts
+T00	搬移或整併	src/entities/jewel/model/jewel.rules.spec.ts	src/game/jewels/jewel.rules.spec.ts
+T00	搬移或整併	src/entities/jewel/model/jewel.rules.ts	src/game/jewels/jewel.rules.ts
+T00	搬移或整併	src/entities/jewel/model/jewels.schema.ts	src/game/jewels/jewels.schema.ts
+T00	搬移或整併	src/entities/jewel/model/types.ts	src/game/jewels/jewel.types.ts
+T00	職業識別碼由遊戲持有	src/entities/job/@x/achievement.ts	src/game/jobs/job.constants.ts
+T00	職業識別碼由遊戲持有	src/entities/job/@x/character.ts	src/game/jobs/job.constants.ts
+T00	職業識別碼由遊戲持有	src/entities/job/@x/item.ts	src/game/jobs/job.constants.ts
+T00	職業識別碼由遊戲持有	src/entities/job/@x/jewel.ts	src/game/jobs/job.constants.ts
+T00	職業識別碼由遊戲持有	src/entities/job/@x/skill.ts	src/game/jobs/job.constants.ts
+T00	職業識別碼由遊戲持有	src/entities/job/@x/stage.ts	src/game/jobs/job.constants.ts
+T00	職業識別碼由遊戲持有	src/entities/job/@x/talent.ts	src/game/jobs/job.constants.ts
+T00	搬移或整併	src/entities/job/data/jobs.data.json	src/game/jobs/data/jobs.data.json
+T00	搬移或整併	src/entities/job/data/jobs.schema.json	src/game/jobs/data/jobs.schema.json
+T00	移除轉接	src/entities/job/index.ts	src/game/jobs/index.ts
+T00	搬移或整併	src/entities/job/model/job-rules.spec.ts	src/game/jobs/jobs.rules.spec.ts
+T00	搬移或整併	src/entities/job/model/job-rules.ts	src/game/jobs/jobs.rules.ts
+遷移期間	測試與替身	src/entities/job/model/job-translation.spec.ts	src/web/adapters/locale/job-translation.spec.ts
+T00	搬移或整併	src/entities/job/model/job.ts	src/game/jobs/job.constants.ts
+T00	搬移或整併	src/entities/job/model/jobs.schema.ts	src/game/jobs/jobs.schema.ts
+T00	搬移或整併	src/entities/map/data/maps.data.json	src/game/maps/data/maps.data.json
+T00	搬移或整併	src/entities/map/data/maps.schema.json	src/game/maps/data/maps.schema.json
+T00	移除轉接	src/entities/map/index.ts	src/game/maps/index.ts | src/game/stages/index.ts
+T00	搬移或整併	src/entities/map/model/map-rules.spec.ts	src/game/maps/map.rules.spec.ts
+T00	搬移或整併	src/entities/map/model/map-rules.ts	src/game/maps/map.rules.ts
+T00	搬移或整併	src/entities/map/model/maps.schema.ts	src/game/maps/maps.schema.ts
+T00	搬移或整併	src/entities/monster/data/boss-trees.data.json	src/game/monsters/data/boss-trees.data.json
+T00	搬移或整併	src/entities/monster/data/boss-trees.schema.json	src/game/monsters/data/boss-trees.schema.json
+T00	搬移或整併	src/entities/monster/data/expanded-monsters.data.json	src/game/monsters/data/expanded-monsters.data.json
+T00	搬移或整併	src/entities/monster/data/expanded-monsters.schema.json	src/game/monsters/data/expanded-monsters.schema.json
+T00	搬移或整併	src/entities/monster/data/monster-attributes.data.json	src/game/monsters/data/monster-attributes.data.json
+T00	搬移或整併	src/entities/monster/data/monster-attributes.schema.json	src/game/monsters/data/monster-attributes.schema.json
+T00	搬移或整併	src/entities/monster/data/monster-cards.data.json	src/game/monsters/data/monster-cards.data.json
+T00	搬移或整併	src/entities/monster/data/monster-cards.schema.json	src/game/monsters/data/monster-cards.schema.json
+T00	搬移或整併	src/entities/monster/data/monsters.data.json	src/game/monsters/data/monsters.data.json
+T00	搬移或整併	src/entities/monster/data/monsters.schema.json	src/game/monsters/data/monsters.schema.json
+T00	搬移或整併	src/entities/monster/data/pyramid-monsters.data.json	src/game/monsters/data/pyramid-monsters.data.json
+T00	搬移或整併	src/entities/monster/data/pyramid-monsters.schema.json	src/game/monsters/data/pyramid-monsters.schema.json
+T00	移除轉接	src/entities/monster/index.ts	src/game/monsters/index.ts
+T00	搬移或整併	src/entities/monster/model/boss-trees.schema.ts	src/game/monsters/boss-trees.schema.ts
+T00	搬移或整併	src/entities/monster/model/boss-trees.ts	src/game/monsters/boss-trees.catalog.ts
+T00	搬移或整併	src/entities/monster/model/combat-tables.spec.ts	src/game/monsters/combat-tables.spec.ts
+T00	搬移或整併	src/entities/monster/model/combat-tables.ts	src/game/monsters/combat-tables.ts
+T00	搬移或整併	src/entities/monster/model/expanded-monsters.schema.ts	src/game/monsters/expanded-monsters.schema.ts
+T00	搬移或整併	src/entities/monster/model/monster-attributes.schema.ts	src/game/monsters/monster-attributes.schema.ts
+T00	搬移或整併	src/entities/monster/model/monster-attributes.spec.ts	src/game/monsters/monster-attributes.spec.ts
+T00	搬移或整併	src/entities/monster/model/monster-attributes.ts	src/game/monsters/monster-attributes.ts
+T00	搬移或整併	src/entities/monster/model/monster-behaviors.spec.ts	src/game/monsters/monster-behaviors.rules.spec.ts
+T00	搬移或整併	src/entities/monster/model/monster-behaviors.ts	src/game/monsters/monster-behaviors.rules.ts
+T00	搬移或整併	src/entities/monster/model/monster-cards.schema.ts	src/game/monsters/monster-cards.schema.ts
+T00	搬移或整併	src/entities/monster/model/monster-catalog.spec.ts	src/game/monsters/monster-catalog.spec.ts
+T00	測試與替身	src/entities/monster/model/monster-names.spec.ts	src/web/adapters/locale/monster-names.spec.ts
+遷移期間	移除轉接	src/entities/monster/model/monster-names.ts	src/game/monsters/index.ts
+T00	搬移或整併	src/entities/monster/model/monster-rules.spec.ts	src/game/monsters/monsters.rules.spec.ts
+T00	搬移或整併	src/entities/monster/model/monster-rules.ts	src/game/monsters/monsters.rules.ts
+T00	搬移或整併	src/entities/monster/model/monster.ts	src/game/monsters/monster.constants.ts
+T00	搬移或整併	src/entities/monster/model/monsters.schema.ts	src/game/monsters/monsters.schema.ts
+T00	搬移或整併	src/entities/monster/model/pyramid-monsters.schema.ts	src/game/monsters/pyramid-monsters.schema.ts
+T00	搬移或整併	src/entities/pet/data/pet-catalog.data.json	src/game/pets/data/pet-catalog.data.json
+T00	搬移或整併	src/entities/pet/data/pet-catalog.schema.json	src/game/pets/data/pet-catalog.schema.json
+T00	搬移或整併	src/entities/pet/data/pet-training.data.json	src/game/pets/data/pet-training.data.json
+T00	搬移或整併	src/entities/pet/data/pet-training.schema.json	src/game/pets/data/pet-training.schema.json
+T00	移除轉接	src/entities/pet/index.ts	src/game/inventory/index.ts | src/game/pets/index.ts
+T00	搬移或整併	src/entities/pet/model/pet-catalog.schema.ts	src/game/pets/pet-catalog.schema.ts
+T00	搬移或整併	src/entities/pet/model/pet-catalog.ts	src/game/pets/pets.catalog.ts
+T00	搬移或整併	src/entities/pet/model/pet-signature-kind.ts	src/game/pets/pet-signature.constants.ts
+T00	搬移或整併	src/entities/pet/model/pet-training-config.ts	src/game/pets/pet-training.types.ts
+T00	搬移或整併	src/entities/pet/model/pet-training-data.ts	src/game/pets/pet-training.catalog.ts
+T00	搬移或整併	src/entities/pet/model/pet-training.schema.ts	src/game/pets/pet-training.schema.ts
+T00	搬移或整併	src/entities/pet/model/pet-training.spec.ts	src/game/pets/pet-training.spec.ts
+T00	搬移或整併	src/entities/pet/model/pet-training.ts	src/game/pets/pet-training.rules.ts
+T00	搬移或整併	src/entities/pet/model/pet.spec.ts	src/game/pets/pet.spec.ts
+T00	搬移或整併	src/entities/pet/model/pet.ts	src/game/pets/pet.rules.ts
+T00	搬移或整併	src/entities/pet/model/read-pet-collection.ts	src/game/pets/pet-collection.rules.ts
+T00	搬移或整併	src/entities/player-settings/api/player-preferences.repository.ts	src/web/adapters/player-settings/player-preferences.repository.ts
+T00	移除轉接	src/entities/player-settings/index.ts	src/web/adapters/player-settings/index.ts
+T00	搬移或整併	src/entities/player-settings/model/preferences.spec.ts	src/web/adapters/player-settings/preferences.spec.ts
+T00	移除轉接	src/entities/player-settings/model/preferences.ts	src/web/adapters/player-settings/preferences.ts
+T00	搬移或整併	src/entities/run-item/data/expanded-run-items.data.json	src/game/run-items/data/expanded-run-items.data.json
+T00	搬移或整併	src/entities/run-item/data/expanded-run-items.schema.json	src/game/run-items/data/expanded-run-items.schema.json
+T00	搬移或整併	src/entities/run-item/data/run-items.data.json	src/game/run-items/data/run-items.data.json
+T00	搬移或整併	src/entities/run-item/data/run-items.schema.json	src/game/run-items/data/run-items.schema.json
+T00	移除轉接	src/entities/run-item/index.ts	src/game/items/index.ts | src/game/run-items/index.ts | src/web/ui/run-item/index.ts
+T00	搬移或整併	src/entities/run-item/model/chest-cost.spec.ts	src/game/run-items/chest-cost.rules.spec.ts
+T00	搬移或整併	src/entities/run-item/model/chest-cost.ts	src/game/run-items/chest-cost.rules.ts
+T00	搬移或整併	src/entities/run-item/model/chest-item-copy.ts	src/web/ui/run-item/model/chest-item-copy.ts
+T00	搬移或整併	src/entities/run-item/model/chest-item-descriptions.spec.ts	src/game/run-items/chest-items.catalog.spec.ts
+T00	搬移或整併	src/entities/run-item/model/chest-item-descriptions.ts	src/game/run-items/chest-items.catalog.ts | src/web/ui/run-item/model/chest-item-copy.ts
+T00	搬移或整併	src/entities/run-item/model/expanded-run-item-data.ts	src/game/run-items/expanded-run-items.catalog.ts
+T00	搬移或整併	src/entities/run-item/model/expanded-run-items.schema.ts	src/game/run-items/expanded-run-items.schema.ts
+遷移期間	移除轉接	src/entities/run-item/model/game.ts	src/game/items/index.ts
+T00	搬移或整併	src/entities/run-item/model/run-item-bonuses.ts	src/game/run-items/run-item-bonuses.rules.ts
+T00	搬移或整併	src/entities/run-item/model/run-item-data.ts	src/game/run-items/run-items.catalog.ts
+T00	搬移或整併	src/entities/run-item/model/run-item-effect.ts	src/web/ui/run-item/model/run-item-effect.ts
+T00	搬移或整併	src/entities/run-item/model/run-item-rules.spec.ts	src/game/run-items/run-item.rules.spec.ts
+T00	搬移或整併	src/entities/run-item/model/run-item-rules.ts	src/game/run-items/run-item.rules.ts
+T00	搬移或整併	src/entities/run-item/model/run-item-slots.ts	src/game/run-items/run-item.constants.ts
+T00	搬移或整併	src/entities/run-item/model/run-item-tooltip.ts	src/web/ui/run-item/model/run-item-tooltip.ts
+T00	搬移或整併	src/entities/run-item/model/run-item.ts	src/game/run-items/index.ts
+T00	搬移或整併	src/entities/run-item/model/run-items.schema.ts	src/game/run-items/run-items.schema.ts
+T00	搬移或整併	src/entities/run-session/data/festival-snapshot.data.json	src/game/saves/run-session/data/festival-snapshot.data.json
+T00	搬移或整併	src/entities/run-session/data/festival-snapshot.schema.json	src/game/saves/run-session/data/festival-snapshot.schema.json
+T00	搬移或整併	src/entities/run-session/data/snapshot-stages.data.json	src/game/saves/run-session/data/snapshot-stages.data.json
+T00	搬移或整併	src/entities/run-session/data/snapshot-stages.schema.json	src/game/saves/run-session/data/snapshot-stages.schema.json
+T00	移除轉接	src/entities/run-session/index.ts	src/game/index.ts | src/game/saves/run-session/index.ts
+T00	搬移或整併	src/entities/run-session/model/festival-snapshot.schema.ts	src/game/saves/run-session/festival-snapshot.schema.ts
+T00	搬移或整併	src/entities/run-session/model/incoming-damage.ts	src/game/saves/run-session/incoming-damage.ts
+T00	搬移或整併	src/entities/run-session/model/run-return-hub.ts	src/game/saves/run-session/run-return-hub.ts
+T00	搬移或整併	src/entities/run-session/model/run-snapshot.spec.ts	src/game/saves/run-session/run-snapshot.spec.ts
+T00	搬移或整併	src/entities/run-session/model/run-snapshot.ts	src/game/saves/run-session/snapshot-codec.ts
+T00	搬移或整併	src/entities/run-session/model/snapshot-stages.schema.ts	src/game/saves/run-session/snapshot-stages.schema.ts
+T00	移除轉接	src/entities/save-game/index.ts	src/web/adapters/save-game/index.ts
+T00	搬移或整併	src/entities/save-game/lib/progress-patch.ts	src/web/adapters/save-game/lib/progress-patch.ts
+T00	搬移或整併	src/entities/save-game/lib/replace-progress.ts	src/web/adapters/save-game/lib/replace-progress.ts
+T00	移除轉接	src/entities/save-game/model/progress-keys.ts	src/game/saves/progress-keys.ts
+T00	搬移或整併	src/entities/save-game/model/progress-revision.ts	src/web/adapters/save-game/model/progress-revision.ts
+T00	移除轉接	src/entities/save-game/model/save-standalone.ts	src/game/saves/save-standalone.ts
+T00	移除轉接	src/entities/save-game/model/save-v1.ts	src/game/saves/save-v1.ts
+T00	測試與替身	src/entities/save-game/progress.spec.ts	src/web/adapters/save-game/model/progress.spec.ts
+T00	搬移或整併	src/entities/skill/data/second-job-skills.data.json	src/game/skills/data/second-job-skills.data.json
+T00	搬移或整併	src/entities/skill/data/second-job-skills.schema.json	src/game/skills/data/second-job-skills.schema.json
+T00	搬移或整併	src/entities/skill/data/skill-levels.data.json	src/game/skills/data/skill-levels.data.json
+T00	搬移或整併	src/entities/skill/data/skill-levels.schema.json	src/game/skills/data/skill-levels.schema.json
+T00	搬移或整併	src/entities/skill/data/skill-pools.data.json	src/game/skills/data/skill-pools.data.json
+T00	搬移或整併	src/entities/skill/data/skill-pools.schema.json	src/game/skills/data/skill-pools.schema.json
+T00	搬移或整併	src/entities/skill/data/skill-programs.data.json	src/game/skills/data/skill-programs.data.json
+T00	搬移或整併	src/entities/skill/data/skill-programs.schema.json	src/game/skills/data/skill-programs.schema.json
+T00	搬移或整併	src/entities/skill/data/skill-registry.data.json	src/game/skills/data/skill-registry.data.json
+T00	搬移或整併	src/entities/skill/data/skill-registry.schema.json	src/game/skills/data/skill-registry.schema.json
+T00	搬移或整併	src/entities/skill/data/skill-specs.data.json	src/game/skills/data/skill-specs.data.json
+T00	搬移或整併	src/entities/skill/data/skill-specs.schema.json	src/game/skills/data/skill-specs.schema.json
+T00	搬移或整併	src/entities/skill/data/skill-wiki-meta.data.json	src/game/skills/data/skill-wiki-meta.data.json
+T00	搬移或整併	src/entities/skill/data/skill-wiki-meta.schema.json	src/game/skills/data/skill-wiki-meta.schema.json
+T00	搬移或整併	src/entities/skill/data/skills.data.json	src/game/skills/data/skills.data.json
+T00	搬移或整併	src/entities/skill/data/skills.schema.json	src/game/skills/data/skills.schema.json
+T00	移除轉接	src/entities/skill/index.ts	src/game/skills/index.ts | src/web/ui/skill/index.ts
+T00	搬移或整併	src/entities/skill/model/boss-skill-multipliers.ts	src/game/skills/boss-skill-multipliers.constants.ts
+T00	搬移或整併	src/entities/skill/model/card-caps.ts	src/game/skills/card-caps.constants.ts
+T00	搬移或整併	src/entities/skill/model/deity-effect-texts.spec.ts	src/web/ui/skill/model/deity-effect-texts.spec.ts
+T00	搬移或整併	src/entities/skill/model/deity-effect-texts.ts	src/web/ui/skill/model/deity-effect-texts.ts
+T00	搬移或整併	src/entities/skill/model/deity-values.ts	src/game/skills/deity-values.constants.ts
+T00	搬移或整併	src/entities/skill/model/job-skill-pool.ts	src/game/skills/job-skill-pool.catalog.ts
+T00	搬移或整併	src/entities/skill/model/second-job-skills.schema.ts	src/game/skills/second-job-skills.schema.ts
+T00	搬移或整併	src/entities/skill/model/second-job-skills.ts	src/game/skills/second-job-skills.catalog.ts
+T00	搬移或整併	src/entities/skill/model/skill-count-unit.ts	src/game/skills/skill-count-unit.ts
+T00	搬移或整併	src/entities/skill/model/skill-damage-preview.spec.ts	src/game/skills/skill-damage-preview.spec.ts
+T00	搬移或整併	src/entities/skill/model/skill-damage-preview.ts	src/game/skills/skill-damage-preview.ts
+T00	搬移或整併	src/entities/skill/model/skill-level-curve.ts	src/game/skills/skill-level-curve.rules.ts
+T00	搬移或整併	src/entities/skill/model/skill-levels.schema.ts	src/game/skills/skill-levels.schema.ts
+T00	搬移或整併	src/entities/skill/model/skill-levels.spec.ts	src/game/skills/skill-levels.spec.ts
+T00	搬移或整併	src/entities/skill/model/skill-pools.schema.ts	src/game/skills/skill-pools.schema.ts
+T00	搬移或整併	src/entities/skill/model/skill-programs.schema.ts	src/game/skills/skill-programs.schema.ts
+T00	搬移或整併	src/entities/skill/model/skill-programs.ts	src/game/skills/skill-programs.catalog.ts
+T00	搬移或整併	src/entities/skill/model/skill-registry.schema.ts	src/game/skills/skill-registry.schema.ts
+T00	搬移或整併	src/entities/skill/model/skill-registry.ts	src/game/skills/skill-registry.catalog.ts
+T00	搬移或整併	src/entities/skill/model/skill-rules.spec.ts	src/game/skills/skills.rules.spec.ts
+T00	搬移或整併	src/entities/skill/model/skill-rules.ts	src/game/skills/skills.rules.ts
+T00	搬移或整併	src/entities/skill/model/skill-specs.schema.ts	src/game/skills/skill-specs.schema.ts
+T00	搬移或整併	src/entities/skill/model/skill-specs.ts	src/game/skills/skill-specs.catalog.ts
+T00	搬移或整併	src/entities/skill/model/skill-tooltip-stats.ts	src/game/skills/skill-tooltip-stats.ts
+T00	搬移或整併	src/entities/skill/model/skill-tooltip.spec.ts	src/web/ui/skill/model/skill-tooltip.spec.ts
+T00	搬移或整併	src/entities/skill/model/skill-tooltip.ts	src/web/ui/skill/model/skill-tooltip.ts
+遷移期間	測試與替身	src/entities/skill/model/skill-translation.spec.ts	src/web/adapters/locale/skill-translation.spec.ts
+T00	搬移或整併	src/entities/skill/model/skill-upgrade-values.ts	src/game/skills/skill-upgrade-values.ts
+T00	搬移或整併	src/entities/skill/model/skill-wiki-meta.schema.ts	src/game/skills/skill-wiki-meta.schema.ts
+T00	搬移或整併	src/entities/skill/model/skill-wiki-meta.ts	src/game/skills/skill-wiki-meta.catalog.ts
+T00	搬移或整併	src/entities/skill/model/skill.ts	src/game/skills/skill.constants.ts
+T00	搬移或整併	src/entities/skill/model/skills.schema.ts	src/game/skills/skills.schema.ts
+遷移期間	移除轉接	src/entities/skill/model/skills.ts	src/game/events/skills.ts
+T00	搬移或整併	src/entities/skill/ui/skill-tooltip.component.ts	src/web/ui/skill/ui/skill-tooltip.component.ts
+T00	搬移或整併	src/entities/skill/ui/skill-tooltip.directive.spec.ts	src/web/ui/skill/ui/skill-tooltip.directive.spec.ts
+T00	搬移或整併	src/entities/skill/ui/skill-tooltip.directive.ts	src/web/ui/skill/ui/skill-tooltip.directive.ts
+T00	搬移或整併	src/entities/stage/data/expanded-encounters.data.json	src/game/stages/data/expanded-encounters.data.json
+T00	搬移或整併	src/entities/stage/data/expanded-encounters.schema.json	src/game/stages/data/expanded-encounters.schema.json
+T00	搬移或整併	src/entities/stage/data/expanded-stages.data.json	src/game/stages/data/expanded-stages.data.json
+T00	搬移或整併	src/entities/stage/data/expanded-stages.schema.json	src/game/stages/data/expanded-stages.schema.json
+T00	搬移或整併	src/entities/stage/data/stage-encounters.data.json	src/game/stages/data/stage-encounters.data.json
+T00	搬移或整併	src/entities/stage/data/stage-encounters.schema.json	src/game/stages/data/stage-encounters.schema.json
+T00	搬移或整併	src/entities/stage/data/stages.data.json	src/game/stages/data/stages.data.json
+T00	搬移或整併	src/entities/stage/data/stages.schema.json	src/game/stages/data/stages.schema.json
+T00	移除轉接	src/entities/stage/index.ts	src/game/stages/index.ts | src/web/ui/stage/index.ts
+T00	搬移或整併	src/entities/stage/model/expanded-encounters.schema.ts	src/game/stages/expanded-encounters.schema.ts
+T00	搬移或整併	src/entities/stage/model/expanded-stages.schema.ts	src/game/stages/expanded-stages.schema.ts
+T00	搬移或整併	src/entities/stage/model/stage-catalog.ts	src/game/stages/stages.catalog.ts
+T00	搬移或整併	src/entities/stage/model/stage-encounters.schema.ts	src/game/stages/stage-encounters.schema.ts
+T00	移除轉接	src/entities/stage/model/stage-text.ts	src/web/ui/stage/index.ts
+T00	搬移或整併	src/entities/stage/model/stage.rules.spec.ts	src/game/stages/stage.rules.spec.ts
+T00	搬移或整併	src/entities/stage/model/stage.rules.ts	src/game/stages/stage.rules.ts
+T00	搬移或整併	src/entities/stage/model/stages.schema.ts	src/game/stages/stages.schema.ts
+遷移期間	移除轉接	src/entities/stage/model/stages.ts	src/game/stages/index.ts
+T00	搬移或整併	src/entities/stage/model/standalone-weapon-drops.ts	src/game/loot/monster-drops.catalog.ts
+T00	搬移或整併	src/entities/stage/model/types.ts	src/game/stages/stage.types.ts
+T00	搬移或整併	src/entities/status-effect/data/expanded-statuses.data.json	src/game/combat/status-effects/data/expanded-statuses.data.json
+T00	搬移或整併	src/entities/status-effect/data/expanded-statuses.schema.json	src/game/combat/status-effects/data/expanded-statuses.schema.json
+T00	搬移或整併	src/entities/status-effect/data/monster-status-attacks.data.json	src/game/combat/status-effects/data/monster-status-attacks.data.json
+T00	搬移或整併	src/entities/status-effect/data/monster-status-attacks.schema.json	src/game/combat/status-effects/data/monster-status-attacks.schema.json
+T00	移除轉接	src/entities/status-effect/index.ts	src/game/combat/status-effects/index.ts | src/game/monsters/index.ts
+T00	搬移或整併	src/entities/status-effect/model/expanded-statuses.schema.ts	src/game/combat/status-effects/expanded-statuses.schema.ts
+T00	搬移或整併	src/entities/status-effect/model/expanded-statuses.ts	src/game/combat/status-effects/expanded-statuses.catalog.ts
+T00	搬移或整併	src/entities/status-effect/model/monster-status-attacks.schema.ts	src/game/combat/status-effects/monster-status-attacks.schema.ts
+T00	搬移或整併	src/entities/status-effect/model/monster-status-attacks.ts	src/game/combat/status-effects/monster-status-attacks.catalog.ts
+T00	搬移或整併	src/entities/status-effect/model/status-effect.rules.ts	src/game/combat/status-effects/status-effect.rules.ts
+T00	搬移或整併	src/entities/status-effect/model/status-effect.spec.ts	src/game/combat/status-effects/status-effect.spec.ts
+T00	搬移或整併	src/entities/status-effect/model/status-effect.ts	src/game/combat/status-effects/status-effect.types.ts
+T00	搬移或整併	src/entities/status-effect/model/status-identifiers.ts	src/game/combat/status-effects/status-effect.constants.ts
+T00	搬移或整併	src/entities/talent/data/second-job-talents.data.json	src/game/talents/data/second-job-talents.data.json
+T00	搬移或整併	src/entities/talent/data/second-job-talents.schema.json	src/game/talents/data/second-job-talents.schema.json
+T00	搬移或整併	src/entities/talent/data/talent-branches.data.json	src/game/talents/data/talent-branches.data.json
+T00	搬移或整併	src/entities/talent/data/talent-branches.schema.json	src/game/talents/data/talent-branches.schema.json
+T00	搬移或整併	src/entities/talent/data/talents.data.json	src/game/talents/data/talents.data.json
+T00	搬移或整併	src/entities/talent/data/talents.schema.json	src/game/talents/data/talents.schema.json
+T00	移除轉接	src/entities/talent/index.ts	src/game/skills/index.ts | src/game/talents/index.ts
+T00	搬移或整併	src/entities/talent/model/second-job-talents.schema.ts	src/game/talents/second-job-talents.schema.ts
+T00	搬移或整併	src/entities/talent/model/talent-branches.schema.ts	src/game/talents/talent-branches.schema.ts
+T00	搬移或整併	src/entities/talent/model/talent-data.ts	src/game/talents/talents.catalog.ts
+T00	搬移或整併	src/entities/talent/model/talent-text-keys.ts	src/game/talents/talent-text-keys.ts
+T00	搬移或整併	src/entities/talent/model/talent.rules.spec.ts	src/game/talents/talent.rules.spec.ts
+T00	搬移或整併	src/entities/talent/model/talent.rules.ts	src/game/talents/talent.rules.ts
+T00	搬移或整併	src/entities/talent/model/talents.schema.ts	src/game/talents/talents.schema.ts
+T00	搬移或整併	src/entities/talent/model/types.ts	src/game/talents/talent.types.ts
+T00	搬移或整併	src/entities/tower/data/tower-active-skills.data.json	src/game/modes/endless-tower/data/tower-active-skills.data.json
+T00	搬移或整併	src/entities/tower/data/tower-active-skills.schema.json	src/game/modes/endless-tower/data/tower-active-skills.schema.json
+T00	搬移或整併	src/entities/tower/data/tower-catalog.data.json	src/game/modes/endless-tower/data/tower-catalog.data.json
+T00	搬移或整併	src/entities/tower/data/tower-catalog.schema.json	src/game/modes/endless-tower/data/tower-catalog.schema.json
+T00	搬移或整併	src/entities/tower/data/tower-upgrades.data.json	src/game/modes/endless-tower/data/tower-upgrades.data.json
+T00	搬移或整併	src/entities/tower/data/tower-upgrades.schema.json	src/game/modes/endless-tower/data/tower-upgrades.schema.json
+T00	移除轉接	src/entities/tower/index.ts	src/game/modes/endless-tower/index.ts | src/game/stages/index.ts | src/web/adapters/storage/tower/index.ts
+T00	搬移或整併	src/entities/tower/model/floors.ts	src/game/modes/endless-tower/floors.rules.ts
+T00	搬移或整併	src/entities/tower/model/local-replay.ts	src/game/modes/endless-tower/replay.rules.ts
+T00	搬移或整併	src/entities/tower/model/progress.ts	src/game/modes/endless-tower/progress.rules.ts
+T00	搬移或整併	src/entities/tower/model/tower-active-skills.schema.ts	src/game/modes/endless-tower/tower-active-skills.schema.ts
+T00	搬移或整併	src/entities/tower/model/tower-catalog.schema.ts	src/game/modes/endless-tower/tower-catalog.schema.ts
+T00	搬移或整併	src/entities/tower/model/tower-skill.rules.ts	src/game/modes/endless-tower/tower-skill.rules.ts
+T00	搬移或整併	src/entities/tower/model/tower-upgrades.schema.ts	src/game/modes/endless-tower/tower-upgrades.schema.ts
+T00	搬移或整併	src/entities/tower/model/tower.spec.ts	src/game/modes/endless-tower/tower.spec.ts
+T00	搬移或整併	src/entities/tower/model/types.ts	src/game/modes/endless-tower/tower.types.ts
+遷移期間	測試與替身	src/entities/tower/tower-storage.spec.ts	src/web/adapters/storage/tower/tower-storage.spec.ts
+T00	移除轉接	src/features/auto-backup/index.ts	src/web/adapters/auto-backup/index.ts | src/web/ui/auto-backup/index.ts
+T00	搬移或整併	src/features/auto-backup/model/auto-backup-controller.spec.ts	src/web/adapters/auto-backup/auto-backup-controller.spec.ts
+T00	搬移或整併	src/features/auto-backup/model/auto-backup-controller.ts	src/web/adapters/auto-backup/auto-backup-controller.ts
+T00	搬移或整併	src/features/auto-backup/model/auto-backup.service.ts	src/web/adapters/auto-backup/auto-backup.service.ts
+T00	搬移或整併	src/features/auto-backup/model/backup.rules.spec.ts	src/game/saves/backup/backup.rules.spec.ts
+T00	搬移或整併	src/features/auto-backup/model/backup.rules.ts	src/game/saves/backup/backup.rules.ts
+T00	搬移或整併	src/features/auto-backup/model/backup.types.ts	src/web/adapters/auto-backup/backup.types.ts
+T00	搬移或整併	src/features/auto-backup/model/directory-picker.ts	src/web/adapters/auto-backup/directory-picker.ts
+T00	搬移或整併	src/features/auto-backup/model/idb-handle-store.ts	src/web/adapters/auto-backup/idb-handle-store.ts
+T00	搬移或整併	src/features/auto-backup/ui/auto-backup-settings.component.ts	src/web/ui/auto-backup/ui/auto-backup-settings.component.ts
+T00	搬移或整併	src/features/character-create/index.ts	src/web/pages/character-select/panels/character-create/index.ts
+遷移期間	搬移或整併	src/features/character-create/model/creation.ts	src/game/characters/index.ts
+T00	搬移或整併	src/features/character-create/model/draft-appearance.spec.ts	src/web/pages/character-select/panels/character-create/model/draft-appearance.spec.ts
+T00	搬移或整併	src/features/character-create/model/draft-appearance.ts	src/web/pages/character-select/panels/character-create/model/draft-appearance.ts
+T00	搬移或整併	src/features/character-create/ui/character-create.component.css	src/web/pages/character-select/panels/character-create/ui/character-create.component.css
+T00	搬移或整併	src/features/character-create/ui/character-create.component.html	src/web/pages/character-select/panels/character-create/ui/character-create.component.html
+T00	搬移或整併	src/features/character-create/ui/character-create.component.spec.ts	src/web/pages/character-select/panels/character-create/ui/character-create.component.spec.ts
+T00	搬移或整併	src/features/character-create/ui/character-create.component.ts	src/web/pages/character-select/panels/character-create/ui/character-create.component.ts
+T00	搬移或整併	src/features/character-create/ui/character-preview.component.ts	src/web/pages/character-select/panels/character-create/ui/character-preview.component.ts
+T00	搬移或整併	src/features/character-create/ui/palette-swatch.component.ts	src/web/pages/character-select/panels/character-create/ui/palette-swatch.component.ts
+T00	移除轉接	src/features/cheat-commands/index.ts	src/game/modes/commands/cheat-commands.ts
+T00	搬移或整併	src/features/cheat-commands/model/cheat-commands.spec.ts	src/game/modes/commands/cheat-commands.spec.ts
+T00	搬移或整併	src/features/cheat-commands/model/cheat-commands.ts	src/game/modes/commands/cheat-commands.ts
+T00	搬移或整併	src/features/difficulty/api/difficulty.repository.spec.ts	src/web/adapters/difficulty/difficulty.repository.spec.ts
+T00	搬移或整併	src/features/difficulty/api/difficulty.repository.ts	src/web/adapters/difficulty/difficulty.repository.ts
+T00	搬移或整併	src/features/difficulty/index.ts	src/web/pages/plaza/dialogs/difficulty/index.ts
+T00	搬移或整併	src/features/difficulty/ui/difficulty-dialog.component.ts	src/web/pages/plaza/dialogs/difficulty/ui/difficulty-dialog.component.ts
+T00	搬移或整併	src/features/difficulty/ui/difficulty-panel.component.spec.ts	src/web/pages/plaza/dialogs/difficulty/ui/difficulty-panel.component.spec.ts
+T00	搬移或整併	src/features/difficulty/ui/difficulty-panel.component.ts	src/web/pages/plaza/dialogs/difficulty/ui/difficulty-panel.component.ts
+T00	移除轉接	src/features/inspect-gear/index.ts	src/web/ui/inspect-gear/index.ts
+T00	搬移或整併	src/features/inspect-gear/model/gear-detail-footer.spec.ts	src/web/ui/inspect-gear/model/gear-detail-footer.spec.ts
+T00	搬移或整併	src/features/inspect-gear/model/gear-detail-footer.ts	src/web/ui/inspect-gear/model/gear-detail-footer.ts
+T00	搬移或整併	src/features/inspect-gear/model/gear-tooltip.spec.ts	src/web/ui/inspect-gear/model/gear-tooltip.spec.ts
+T00	搬移或整併	src/features/inspect-gear/model/gear-tooltip.ts	src/game/equipment/stats/gear-score.ts
+T00	搬移或整併	src/features/inspect-gear/model/stage-gear-access.spec.ts	src/web/ui/inspect-gear/model/stage-gear-access.spec.ts
+T00	搬移或整併	src/features/inspect-gear/model/stage-gear-access.ts	src/game/stages/selection/stage-gear-access.ts
+T00	搬移或整併	src/features/legal-notice/index.ts	src/web/ui/legal-notice/index.ts
+T00	搬移或整併	src/features/legal-notice/ui/legal-notice.component.spec.ts	src/web/ui/legal-notice/ui/legal-notice.component.spec.ts
+T00	搬移或整併	src/features/legal-notice/ui/legal-notice.component.ts	src/web/ui/legal-notice/ui/legal-notice.component.ts
+T00	搬移或整併	src/features/legal-notice/ui/publication-translate.pipe.ts	src/web/ui/legal-notice/ui/publication-translate.pipe.ts
+T00	搬移或整併	src/features/loadout-presets/api/local-preset-repository.ts	src/web/adapters/loadout-presets/index.ts
+T00	搬移或整併	src/features/loadout-presets/index.ts	src/web/adapters/loadout-presets/index.ts | src/web/ui/loadout-presets/index.ts
+T00	搬移或整併	src/features/loadout-presets/model/preset.rules.spec.ts	src/game/equipment/loadouts/preset.rules.spec.ts
+T00	搬移或整併	src/features/loadout-presets/model/preset.rules.ts	src/game/equipment/loadouts/preset.rules.ts
+T00	搬移或整併	src/features/loadout-presets/model/preset.types.ts	src/game/equipment/loadouts/preset.types.ts
+T00	搬移或整併	src/features/loadout-presets/ui/loadout-presets-dialog.component.ts	src/web/ui/loadout-presets/ui/loadout-presets-dialog.component.ts
+T00	搬移或整併	src/features/manage-cosmetics/index.ts	src/web/ui/manage-cosmetics/index.ts
+T00	搬移或整併	src/features/manage-cosmetics/model/appearance.spec.ts	src/web/adapters/manage-cosmetics/appearance.spec.ts
+T00	搬移或整併	src/features/manage-cosmetics/model/paperdoll-appearance.ts	src/web/adapters/manage-cosmetics/paperdoll-appearance.ts
+T00	搬移或整併	src/features/manage-cosmetics/model/stylist.ts	src/game/cosmetics/selection/stylist.rules.ts
+T00	搬移或整併	src/features/manage-cosmetics/ui/character-paperdoll.component.ts	src/web/ui/manage-cosmetics/ui/character-paperdoll.component.ts
+T00	搬移或整併	src/features/manage-cosmetics/ui/cosmetic-wardrobe.component.css	src/web/ui/manage-cosmetics/ui/cosmetic-wardrobe.component.css
+T00	搬移或整併	src/features/manage-cosmetics/ui/cosmetic-wardrobe.component.html	src/web/ui/manage-cosmetics/ui/cosmetic-wardrobe.component.html
+T00	搬移或整併	src/features/manage-cosmetics/ui/cosmetic-wardrobe.component.ts	src/web/ui/manage-cosmetics/ui/cosmetic-wardrobe.component.ts
+T00	搬移或整併	src/features/manage-cosmetics/ui/stylist-form.component.ts	src/web/ui/manage-cosmetics/ui/stylist-form.component.ts
+T00	搬移或整併	src/features/manage-cosmetics/ui/stylist-swatch.component.ts	src/web/ui/manage-cosmetics/ui/stylist-swatch.component.ts
+T00	搬移或整併	src/features/manage-pets/index.ts	src/web/ui/manage-pets/index.ts
+T00	搬移或整併	src/features/manage-pets/model/pet-labels.ts	src/web/ui/manage-pets/model/pet-labels.ts
+T00	搬移或整併	src/features/manage-pets/ui/pet-preview.component.ts	src/web/ui/manage-pets/ui/pet-preview.component.ts
+T00	搬移或整併	src/features/manage-pets/ui/pet-roster.component.ts	src/web/ui/manage-pets/ui/pet-roster.component.ts
+T00	移除轉接	src/features/npc-shop/index.ts	src/game/inventory/index.ts
+T00	搬移或整併	src/features/npc-shop/model/shop.spec.ts	src/game/shop/shop.spec.ts
+T00	移除轉接	src/features/npc-shop/model/shop.ts	src/game/shop/shop.ts
+T00	搬移或整併	src/features/read-changelog/data/changelog-index.data.json	src/web/ui/read-changelog/data/changelog-index.data.json
+T00	搬移或整併	src/features/read-changelog/data/changelog-index.schema.json	src/web/ui/read-changelog/data/changelog-index.schema.json
+T00	搬移或整併	src/features/read-changelog/index.ts	src/web/ui/read-changelog/index.ts
+T00	搬移或整併	src/features/read-changelog/model/changelog-index.schema.ts	src/web/ui/read-changelog/changelog-index.schema.ts
+T00	搬移或整併	src/features/read-changelog/model/changelog.spec.ts	src/web/ui/read-changelog/model/changelog.spec.ts
+T00	搬移或整併	src/features/read-changelog/model/changelog.ts	src/web/ui/read-changelog/model/changelog.ts
+T00	搬移或整併	src/features/read-changelog/ui/changelog.component.spec.ts	src/web/ui/read-changelog/ui/changelog.component.spec.ts
+T00	搬移或整併	src/features/read-changelog/ui/changelog.component.ts	src/web/ui/read-changelog/ui/changelog.component.ts
+T00	搬移或整併	src/features/run-progress/data/promotion-trial.data.json	src/game/progression/data/promotion-trial.data.json
+T00	搬移或整併	src/features/run-progress/data/promotion-trial.schema.json	src/game/progression/data/promotion-trial.schema.json
+T00	移除轉接	src/features/run-progress/index.ts	src/game/stages/index.ts | src/web/adapters/run-progress/index.ts | src/web/ui/run-progress/index.ts
+T00	搬移或整併	src/features/run-progress/model/forge-dust-rewards.spec.ts	src/game/progression/forge-dust-rewards.spec.ts
+T00	搬移或整併	src/features/run-progress/model/forge-dust-rewards.ts	src/game/progression/forge-dust-rewards.ts
+遷移期間	移除轉接	src/features/run-progress/model/game.ts	src/game/stages/index.ts
+T00	搬移或整併	src/features/run-progress/model/ms008-prize.spec.ts	src/game/progression/ms008-prize.spec.ts
+T00	搬移或整併	src/features/run-progress/model/ms008-prize.ts	src/game/progression/ms008-prize.ts
+T00	搬移或整併	src/features/run-progress/model/promotion-trial.schema.ts	src/game/progression/promotion-trial.schema.ts
+T00	搬移或整併	src/features/run-progress/model/promotion-trial.spec.ts	src/game/progression/promotion-trial.spec.ts
+T00	移除轉接	src/features/run-progress/model/promotion-trial.ts	src/game/progression/promotion-trial.rules.ts
+T00	搬移或整併	src/features/run-progress/model/resume-state.spec.ts	src/game/saves/run-session/resume-state.spec.ts
+T00	搬移或整併	src/features/run-progress/model/resume-state.ts	src/game/saves/run-session/resume-state.ts
+T00	搬移或整併	src/features/run-progress/model/run-progress.spec.ts	src/web/adapters/run-progress/run-progress.spec.ts
+T00	搬移或整併	src/features/run-progress/model/run-progress.ts	src/web/adapters/run-progress/run-progress.ts
+T00	搬移或整併	src/features/run-progress/model/rune-rewards.spec.ts	src/game/progression/rune-rewards.spec.ts
+T00	搬移或整併	src/features/run-progress/model/rune-rewards.ts	src/game/progression/rune-rewards.ts
+T00	搬移或整併	src/features/run-progress/model/story-rewards.ts	src/game/progression/story-rewards.ts
+T00	搬移或整併	src/features/run-progress/ui/promotion-trial.component.spec.ts	src/web/ui/run-progress/ui/promotion-trial.component.spec.ts
+T00	搬移或整併	src/features/run-progress/ui/promotion-trial.component.ts	src/web/ui/run-progress/ui/promotion-trial.component.ts
+T00	搬移或整併	src/features/run-progress/ui/story-reward.component.ts	src/web/ui/run-progress/ui/story-reward.component.ts
+T00	搬移或整併	src/features/save-transfer/index.ts	src/web/ui/save-transfer/index.ts
+T00	搬移或整併	src/features/save-transfer/lib/legacy-zeny-notice.ts	src/web/ui/save-transfer/lib/legacy-zeny-notice.ts
+T00	搬移或整併	src/features/save-transfer/model/forge-transfer.spec.ts	src/web/adapters/save-transfer/model/forge-transfer.spec.ts
+T00	搬移或整併	src/features/save-transfer/model/forge-transfer.ts	src/game/saves/transfer/forge-transfer.ts
+T00	搬移或整併	src/features/save-transfer/model/preview.rules.spec.ts	src/game/saves/transfer/preview.rules.spec.ts
+T00	搬移或整併	src/features/save-transfer/model/preview.rules.ts	src/game/saves/transfer/preview.rules.ts
+T00	搬移或整併	src/features/save-transfer/model/real-save-transfer.integration.spec.ts	src/web/adapters/save-transfer/model/real-save-transfer.integration.spec.ts
+T00	搬移或整併	src/features/save-transfer/model/transfer-save.spec.ts	src/web/adapters/save-transfer/model/transfer-save.spec.ts
+T00	搬移或整併	src/features/save-transfer/model/transfer-save.ts	src/game/saves/transfer/transfer-save.ts
+T00	搬移或整併	src/features/save-transfer/test-data/angular-browser-export.json	src/web/adapters/save-transfer/test-data/angular-browser-export.json
+T00	搬移或整併	src/features/save-transfer/test-data/original-browser-export.json	src/web/adapters/save-transfer/test-data/original-browser-export.json
+T00	搬移或整併	src/features/save-transfer/ui/save-transfer.component.css	src/web/ui/save-transfer/ui/save-transfer.component.css
+T00	搬移或整併	src/features/save-transfer/ui/save-transfer.component.html	src/web/ui/save-transfer/ui/save-transfer.component.html
+T00	搬移或整併	src/features/save-transfer/ui/save-transfer.component.spec.ts	src/web/ui/save-transfer/ui/save-transfer.component.spec.ts
+T00	搬移或整併	src/features/save-transfer/ui/save-transfer.component.ts	src/web/ui/save-transfer/ui/save-transfer.component.ts
+T00	移除轉接	src/features/settings/index.ts	src/web/adapters/settings/index.ts | src/web/ui/settings/index.ts
+T00	搬移或整併	src/features/settings/model/click-tick-rules.ts	src/web/adapters/settings/click-tick-rules.ts
+T00	搬移或整併	src/features/settings/model/expanded-content.ts	src/web/adapters/settings/expanded-content.ts
+T00	搬移或整併	src/features/settings/model/install-prompt.ts	src/web/adapters/settings/install-prompt.ts
+T00	搬移或整併	src/features/settings/model/menu-audio.spec.ts	src/web/adapters/settings/menu-audio.spec.ts
+T00	搬移或整併	src/features/settings/model/menu-audio.ts	src/web/adapters/settings/menu-audio.ts
+T00	搬移或整併	src/features/settings/ui/settings.component.css	src/web/ui/settings/ui/settings.component.css
+T00	搬移或整併	src/features/settings/ui/settings.component.html	src/web/ui/settings/ui/settings.component.html
+T00	搬移或整併	src/features/settings/ui/settings.component.spec.ts	src/web/ui/settings/ui/settings.component.spec.ts
+T00	搬移或整併	src/features/settings/ui/settings.component.ts	src/web/ui/settings/ui/settings.component.ts
+T00	移除轉接	src/features/settle-run/index.ts	src/game/stages/index.ts
+T00	搬移或整併	src/features/settle-run/model/settle-run.spec.ts	src/game/progression/settle-run.spec.ts
+T00	搬移或整併	src/features/settle-run/model/settle-run.ts	src/game/progression/settle-run.ts
+T00	搬移或整併	src/features/settle-run/model/settle-run.types.ts	src/game/progression/settle-run.types.ts
+T00	搬移或整併	src/features/talent-tree/index.ts	src/web/ui/talent-tree/index.ts
+T00	搬移或整併	src/features/talent-tree/model/tooltip-placement.spec.ts	src/web/ui/talent-tree/model/tooltip-placement.spec.ts
+T00	搬移或整併	src/features/talent-tree/model/tooltip-placement.ts	src/web/ui/controls/overlay/tooltip-placement.ts
+T00	搬移或整併	src/features/talent-tree/ui/talent-tree-board.component.ts	src/web/ui/talent-tree/ui/talent-tree-board.component.ts
+T00	搬移或整併	src/features/training-tools/index.ts	src/web/ui/training-tools/index.ts
+T00	搬移或整併	src/features/training-tools/model/dummy-slots.ts	src/game/modes/training/dummy-slots.ts
+T00	搬移或整併	src/features/training-tools/model/training-tools.spec.ts	src/game/modes/training/training-tools.spec.ts
+T00	搬移或整併	src/features/training-tools/model/training-tools.ts	src/game/modes/training/training-tools.ts
+T00	搬移或整併	src/features/training-tools/ui/training-tools.component.html	src/web/ui/training-tools/ui/training-tools.component.html
+T00	搬移或整併	src/features/training-tools/ui/training-tools.component.scss	src/web/ui/training-tools/ui/training-tools.component.scss
+T00	搬移或整併	src/features/training-tools/ui/training-tools.component.ts	src/web/ui/training-tools/ui/training-tools.component.ts
+T00	搬移或整併	src/index.html	src/web/index.html
+T00	搬移或整併	src/main.ts	src/web/main.ts
+T00	移除轉接	src/pages/battle/index.ts	src/web/pages/battle/index.ts
+T00	移除轉接	src/pages/battle/lib/battle-sprite-batches.ts	src/renderer/sprites/battle-sprite-batches.ts
+T00	測試與替身	src/pages/battle/lib/damage-numbers/battle-damage-numbers.spec.ts	src/web/adapters/battle/lib/battle-damage-numbers.spec.ts
+T00	搬移或整併	src/pages/battle/lib/damage-numbers/battle-damage-numbers.ts	src/renderer/damage-numbers/battle-damage-numbers.ts
+T00	移除轉接	src/pages/battle/lib/damage-numbers/critical-number-glyphs.ts	src/renderer/damage-numbers/critical-number-glyphs.ts
+T00	搬移或整併	src/pages/battle/lib/damage-numbers/critical-number-style.ts	src/renderer/damage-numbers/critical-number-style.ts
+T00	測試與替身	src/pages/battle/lib/damage-numbers/damage-number-color.spec.ts	src/renderer/damage-numbers/damage-number-color.spec.ts
+T00	移除轉接	src/pages/battle/lib/damage-numbers/damage-number-sprite-pool.ts	src/renderer/damage-numbers/damage-number-sprite-pool.ts
+T00	移除轉接	src/pages/battle/lib/damage-numbers/damage-number-textures.ts	src/renderer/damage-numbers/damage-number-textures.ts
+T00	移除轉接	src/pages/battle/lib/damage-numbers/damage-total-grid.ts	src/renderer/damage-numbers/damage-total-grid.ts
+T00	移除轉接	src/pages/battle/lib/damage-numbers/index.ts	src/renderer/index.ts | src/web/adapters/battle/lib/battle-visuals.ts
+T00	搬移或整併	src/pages/battle/lib/damage-numbers/page-damage-number-options.ts	src/renderer/damage-numbers/page-damage-number-options.ts
+T00	移除轉接	src/pages/battle/lib/hit-feedback/battle-hit-feedback.ts	src/renderer/effects/battle-hit-feedback.ts
+T00	測試與替身	src/pages/battle/model/battle-arena-contract.spec.ts	src/web/adapters/battle/battle-arena-contract.spec.ts
+T00	搬移或整併	src/pages/battle/model/battle-chat-log.spec.ts	src/web/pages/battle/model/battle-chat-log.spec.ts
+T00	搬移或整併	src/pages/battle/model/battle-chat-log.ts	src/web/pages/battle/model/battle-chat-log.ts
+T00	搬移或整併	src/pages/battle/model/battle-entry.ts	src/game/modes/expedition/entry.ts
+T00	搬移或整併	src/pages/battle/model/battle-page.rules.spec.ts	src/web/pages/battle/model/battle-page.rules.spec.ts
+T00	搬移或整併	src/pages/battle/model/battle-page.rules.ts	src/web/pages/battle/model/battle-page.rules.ts
+T00	搬移或整併	src/pages/battle/model/battle-shortcuts.spec.ts	src/web/pages/battle/model/battle-speed.spec.ts | src/web/pages/battle/model/battle-step.spec.ts | src/web/pages/battle/model/compact-drops.spec.ts
+T00	搬移或整併	src/pages/battle/model/battle-shortcuts.ts	src/web/pages/battle/model/battle-shortcuts.ts
+T00	搬移或整併	src/pages/battle/model/battle-view-builders.spec.ts	src/web/ui/arena-panels/model/hud/run-item-hud.spec.ts | src/web/ui/arena-panels/model/hud/area-and-bosses.spec.ts | src/web/ui/arena-panels/model/player-status-hud.spec.ts
+T00	搬移或整併	src/pages/battle/model/battle-view-builders.ts	src/web/ui/arena-panels/model/hud/battle-hud.ts | src/web/ui/arena-panels/model/hud/run-item-hud.ts | src/web/ui/arena-panels/model/hud/area-and-bosses.ts
+T00	搬移或整併	src/pages/battle/model/combat/incoming-damage-log.spec.ts	src/web/pages/battle/model/combat/incoming-damage-log.spec.ts
+T00	搬移或整併	src/pages/battle/model/endless-tower.spec.ts	src/web/pages/battle/model/endless-tower.spec.ts
+T00	搬移或整併	src/pages/battle/model/expanded-content-battle.integration.spec.ts	src/web/pages/battle/model/expanded-content-battle.integration.spec.ts
+T00	搬移或整併	src/pages/battle/model/expanded-e4-and-cards.integration.spec.ts	src/web/pages/battle/model/expanded-e4-and-cards.integration.spec.ts
+T00	搬移或整併	src/pages/battle/model/expanded-maze.integration.spec.ts	src/web/pages/battle/model/expanded-maze.integration.spec.ts
+T00	搬移或整併	src/pages/battle/model/expanded-orc-village.integration.spec.ts	src/web/pages/battle/model/expanded-orc-village.integration.spec.ts
+T00	搬移或整併	src/pages/battle/model/expanded-pyramid.integration.spec.ts	src/web/pages/battle/model/expanded-pyramid.integration.spec.ts
+T00	測試與替身	src/pages/battle/model/expanded-status-battle.integration.spec.ts	src/web/adapters/battle/lib/expanded-status-battle.integration.spec.ts
+T00	搬移或整併	src/pages/battle/model/expanded-toy-factory.integration.spec.ts	src/web/pages/battle/model/expanded-toy-factory.integration.spec.ts
+T00	搬移或整併	src/pages/battle/model/flee.spec.ts	src/web/pages/battle/model/flee.spec.ts
+T00	搬移或整併	src/pages/battle/model/gear-effects/gear-effect-hud.spec.ts	src/web/ui/arena-panels/model/gear-effects/gear-effect-hud.spec.ts
+T00	搬移或整併	src/pages/battle/model/gear-effects/gear-effect-hud.ts	src/web/ui/arena-panels/model/gear-effects/gear-effect-hud.ts
+T00	搬移或整併	src/pages/battle/model/incoming-damage-view.ts	src/web/pages/battle/model/incoming-damage-view.ts
+T00	搬移或整併	src/pages/battle/model/index.ts	src/web/pages/battle/index.ts | src/web/ui/arena-panels/index.ts
+T00	搬移或整併	src/pages/battle/model/minimap.rules.spec.ts	src/web/ui/arena-panels/model/minimap.rules.spec.ts
+T00	搬移或整併	src/pages/battle/model/minimap.rules.ts	src/web/ui/arena-panels/model/minimap.rules.ts
+T00	搬移或整併	src/pages/battle/model/player-status-hud.spec.ts	src/web/ui/arena-panels/model/player-status-hud.spec.ts
+T00	搬移或整併	src/pages/battle/model/player-status-hud.ts	src/web/ui/arena-panels/model/player-status-hud.ts
+T00	搬移或整併	src/pages/battle/model/progression/chest-slots.rules.spec.ts	src/web/pages/battle/model/progression/chest-slots.rules.spec.ts
+T00	搬移或整併	src/pages/battle/model/progression/chest-slots.rules.ts	src/web/pages/battle/model/progression/chest-slots.rules.ts
+T00	搬移或整併	src/pages/battle/model/progression/picker-effect-rows.spec.ts	src/web/pages/battle/model/progression/picker-effect-rows.spec.ts
+T00	搬移或整併	src/pages/battle/model/progression/picker-effect-rows.ts	src/web/pages/battle/model/progression/picker-effect-rows.ts
+T00	搬移或整併	src/pages/battle/model/progression/picker-view.rules.spec.ts	src/web/pages/battle/model/progression/picker-view.rules.spec.ts
+T00	搬移或整併	src/pages/battle/model/progression/picker-view.rules.ts	src/web/pages/battle/model/progression/picker-view.rules.ts
+T00	搬移或整併	src/pages/battle/model/progression/upgrade-text.spec.ts	src/web/ui/arena-panels/model/progression/upgrade-text.spec.ts
+T00	搬移或整併	src/pages/battle/model/progression/upgrade-text.ts	src/web/ui/arena-panels/model/progression/upgrade-text.ts
+T00	搬移或整併	src/pages/battle/model/skill-damage-upgrade.spec.ts	src/web/pages/battle/model/skill-damage-upgrade.spec.ts
+T00	搬移或整併	src/pages/battle/model/skills/skill-deity-effects.integration.spec.ts	src/web/pages/battle/model/skills/skill-deity-effects.integration.spec.ts
+T00	搬移或整併	src/pages/battle/model/tower-display.rules.spec.ts	src/web/pages/battle/model/tower-display.rules.spec.ts
+T00	搬移或整併	src/pages/battle/model/tower-display.rules.ts	src/web/pages/battle/model/tower-display.rules.ts
+T00	搬移或整併	src/pages/battle/model/upgrade-history-merge.spec.ts	src/web/pages/battle/model/upgrade-history-merge.spec.ts
+T00	搬移或整併	src/pages/battle/model/wave41-mechanics.integration.spec.ts	src/web/pages/battle/model/wave41-mechanics.integration.spec.ts
+T00	測試與替身	src/pages/battle/model/wiki-stats-parity.spec.ts	src/web/ui/wiki/model/wiki-stats-parity.spec.ts
+T00	搬移或整併	src/pages/battle/ui/battle-pause.spec.ts	src/web/pages/battle/ui/battle-pause.spec.ts
+T00	搬移或整併	src/pages/battle/ui/battle-shortcuts.component.css	src/web/pages/battle/ui/battle-shortcuts/battle-shortcuts.component.css
+T00	搬移或整併	src/pages/battle/ui/battle-shortcuts.component.html	src/web/pages/battle/ui/battle-shortcuts/battle-shortcuts.component.html
+T00	搬移或整併	src/pages/battle/ui/battle-shortcuts.component.ts	src/web/pages/battle/ui/battle-shortcuts/battle-shortcuts.component.ts
+T00	搬移或整併	src/pages/battle/ui/battle.page.ts	src/web/pages/battle/ui/battle.page.ts
+T00	搬移或整併	src/pages/battle/ui/demo-bar.component.ts	src/web/pages/battle/ui/demo-bar/demo-bar.component.ts
+T00	搬移或整併	src/pages/battle/ui/story-dialogue.component.css	src/web/pages/battle/ui/story-dialogue/story-dialogue.component.css
+T00	搬移或整併	src/pages/battle/ui/story-dialogue.component.html	src/web/pages/battle/ui/story-dialogue/story-dialogue.component.html
+T00	搬移或整併	src/pages/battle/ui/story-dialogue.component.ts	src/web/pages/battle/ui/story-dialogue/story-dialogue.component.ts
+T00	移除轉接	src/pages/character-select/index.ts	src/web/pages/character-select/index.ts
+T00	搬移或整併	src/pages/character-select/model/roster-progress.spec.ts	src/web/pages/character-select/model/roster-progress.spec.ts
+T00	搬移或整併	src/pages/character-select/model/roster-progress.ts	src/web/pages/character-select/model/roster-progress.ts
+T00	搬移或整併	src/pages/character-select/ui/characters.page.css	src/web/pages/character-select/ui/characters.page.css
+T00	搬移或整併	src/pages/character-select/ui/characters.page.html	src/web/pages/character-select/ui/characters.page.html
+T00	搬移或整併	src/pages/character-select/ui/characters.page.spec.ts	src/web/pages/character-select/ui/characters.page.spec.ts
+T00	搬移或整併	src/pages/character-select/ui/characters.page.ts	src/web/pages/character-select/ui/characters.page.ts
+T00	搬移或整併	src/pages/character-select/ui/slot-character-preview.component.ts	src/web/pages/character-select/ui/slot-character-preview.component.ts
+T00	移除轉接	src/pages/credits/index.ts	src/web/pages/credits/index.ts
+T00	搬移或整併	src/pages/credits/ui/credits.page.spec.ts	src/web/pages/credits/ui/credits.page.spec.ts
+T00	搬移或整併	src/pages/credits/ui/credits.page.ts	src/web/pages/credits/ui/credits.page.ts
+T00	移除轉接	src/pages/legal/index.ts	src/web/pages/legal/index.ts
+T00	搬移或整併	src/pages/legal/ui/legal.page.spec.ts	src/web/pages/legal/ui/legal.page.spec.ts
+T00	搬移或整併	src/pages/legal/ui/legal.page.ts	src/web/pages/legal/ui/legal.page.ts
+T00	移除轉接	src/pages/plaza/index.ts	src/web/pages/plaza/index.ts
+T00	搬移或整併	src/pages/plaza/lib/plaza-scene.ts	src/renderer/scene/plaza/plaza-viewport.ts
+T00	搬移或整併	src/pages/plaza/model/armory.rules.spec.ts	src/game/shop/armory.rules.spec.ts
+T00	搬移或整併	src/pages/plaza/model/armory.rules.ts	src/game/shop/armory.rules.ts
+T00	搬移或整併	src/pages/plaza/model/click-move.spec.ts	src/game/modes/plaza/click-move.spec.ts
+T00	搬移或整併	src/pages/plaza/model/click-move.ts	src/game/modes/plaza/click-move.ts
+T00	搬移或整併	src/pages/plaza/model/npc-registry.spec.ts	src/game/modes/plaza/npc-registry.spec.ts
+T00	搬移或整併	src/pages/plaza/model/npc-registry.ts	src/game/modes/plaza/npc-registry.ts
+T00	搬移或整併	src/pages/plaza/model/plaza-camera.spec.ts	src/renderer/camera/plaza-camera.spec.ts
+T00	搬移或整併	src/pages/plaza/model/plaza-camera.ts	src/renderer/camera/plaza-camera.ts
+T00	搬移或整併	src/pages/plaza/model/plaza-labels.spec.ts	src/renderer/camera/plaza-labels.spec.ts
+T00	搬移或整併	src/pages/plaza/model/plaza-labels.ts	src/renderer/camera/plaza-labels.ts
+T00	搬移或整併	src/pages/plaza/model/plaza-pet-patrol.spec.ts	src/game/modes/plaza/plaza-pet-patrol.spec.ts
+T00	搬移或整併	src/pages/plaza/model/plaza-pet-patrol.ts	src/game/modes/plaza/plaza-pet-patrol.ts
+T00	搬移或整併	src/pages/plaza/model/plaza-shortcuts.ts	src/web/pages/plaza/model/plaza-shortcuts.ts
+T00	搬移或整併	src/pages/plaza/model/south-gate.spec.ts	src/game/modes/plaza/south-gate.spec.ts
+T00	搬移或整併	src/pages/plaza/model/south-gate.ts	src/game/modes/plaza/south-gate.ts
+T00	搬移或整併	src/pages/plaza/model/story-skip.rules.spec.ts	src/game/stages/selection/story-skip.rules.spec.ts
+T00	搬移或整併	src/pages/plaza/model/story-skip.rules.ts	src/game/stages/selection/story-skip.rules.ts
+T00	搬移或整併	src/pages/plaza/model/town-engine.spec.ts	src/game/modes/plaza/town-movement.spec.ts
+T00	搬移或整併	src/pages/plaza/model/town-engine.ts	src/game/modes/plaza/town-movement.ts
+T00	路由統一由根入口註冊	src/pages/plaza/plaza.routes.ts	src/web/app/app.routes.ts
+T00	搬移或整併	src/pages/plaza/ui/armory-dialog.component.spec.ts	src/web/pages/plaza/ui/armory-dialog.component.spec.ts
+T00	搬移或整併	src/pages/plaza/ui/armory-dialog.component.ts	src/web/pages/plaza/ui/armory-dialog.component.ts
+T00	搬移或整併	src/pages/plaza/ui/plaza-hud.component.spec.ts	src/web/pages/plaza/ui/plaza-hud.component.spec.ts
+T00	搬移或整併	src/pages/plaza/ui/plaza-hud.component.ts	src/web/pages/plaza/ui/plaza-hud.component.ts
+T00	搬移或整併	src/pages/plaza/ui/town-destroy.spec.ts	src/web/pages/plaza/ui/town-destroy.spec.ts
+T00	搬移或整併	src/pages/plaza/ui/town-display-settings.spec.ts	src/web/pages/plaza/ui/town-display-settings.spec.ts
+T00	搬移或整併	src/pages/plaza/ui/town-input-canvas.spec.ts	src/web/pages/plaza/ui/town-input-canvas.spec.ts
+T00	搬移或整併	src/pages/plaza/ui/town-route.component.ts	src/web/pages/plaza/ui/town-route.component.ts
+T00	搬移或整併	src/pages/plaza/ui/town.component.spec.ts	src/web/pages/plaza/ui/town.component.spec.ts
+T00	搬移或整併	src/pages/plaza/ui/town.component.ts	src/web/pages/plaza/ui/town.component.ts
+T00	移除轉接	src/pages/talent-calculator/index.ts	src/web/pages/talent-calculator/index.ts
+T00	搬移或整併	src/pages/talent-calculator/model/talent-calculator.store.ts	src/web/pages/talent-calculator/model/talent-calculator.store.ts
+T00	搬移或整併	src/pages/talent-calculator/ui/talent-calculator-page.component.spec.ts	src/web/pages/talent-calculator/ui/talent-calculator-page.component.spec.ts
+T00	搬移或整併	src/pages/talent-calculator/ui/talent-calculator-page.component.ts	src/web/pages/talent-calculator/ui/talent-calculator-page.component.ts
+T00	移除轉接	src/pages/title/index.ts	src/web/pages/title/index.ts
+T00	搬移或整併	src/pages/title/model/update-progress.spec.ts	src/web/pages/title/model/update-progress.spec.ts
+T00	搬移或整併	src/pages/title/model/update-progress.ts	src/web/pages/title/model/update-progress.ts
+T00	搬移或整併	src/pages/title/ui/title-showcase.component.css	src/web/pages/title/ui/title-showcase.component.css
+T00	搬移或整併	src/pages/title/ui/title-showcase.component.html	src/web/pages/title/ui/title-showcase.component.html
+T00	搬移或整併	src/pages/title/ui/title-showcase.component.spec.ts	src/web/pages/title/ui/title-showcase.component.spec.ts
+T00	搬移或整併	src/pages/title/ui/title-showcase.component.ts	src/web/pages/title/ui/title-showcase.component.ts
+T00	搬移或整併	src/pages/title/ui/title.page.css	src/web/pages/title/ui/title.page.css
+T00	搬移或整併	src/pages/title/ui/title.page.html	src/web/pages/title/ui/title.page.html
+T00	搬移或整併	src/pages/title/ui/title.page.spec.ts	src/web/pages/title/ui/title.page.spec.ts
+T00	搬移或整併	src/pages/title/ui/title.page.ts	src/web/pages/title/ui/title.page.ts
+T00	搬移或整併	src/pages/training-ground/api/read-practice-config.ts	src/web/pages/training-ground/api/read-practice-config.ts
+T00	移除轉接	src/pages/training-ground/index.ts	src/web/pages/training-ground/index.ts
+T00	搬移或整併	src/pages/training-ground/model/practice-config.ts	src/game/modes/training/practice-config.ts
+T00	搬移或整併	src/pages/training-ground/model/training-page-options.ts	src/web/pages/training-ground/model/training-page-options.ts
+T00	搬移或整併	src/pages/training-ground/ui/training-ground.page.html	src/web/pages/training-ground/ui/training-ground.page.html
+T00	搬移或整併	src/pages/training-ground/ui/training-ground.page.scss	src/web/pages/training-ground/ui/training-ground.page.scss
+T00	搬移或整併	src/pages/training-ground/ui/training-ground.page.spec.ts	src/web/pages/training-ground/ui/training-ground.page.spec.ts
+T00	搬移或整併	src/pages/training-ground/ui/training-ground.page.ts	src/web/pages/training-ground/ui/training-ground.page.ts
+遷移期間	搬移或整併	src/renderer/sprites/battle-sprite-frame.ts	src/renderer/sprites/sprite-frame.ts
+T00	搬移或整併	src/shared/lib/assets/asset-url.spec.ts	src/web/adapters/assets/asset-url.spec.ts
+T00	移除轉接	src/shared/lib/assets/asset-url.ts	src/web/adapters/assets/asset-url.ts
+T00	移除轉接	src/shared/lib/assets/index.ts	src/web/adapters/assets/index.ts
+T00	搬移或整併	src/shared/lib/assets/manifest-loader.spec.ts	src/web/adapters/assets/manifest-loader.spec.ts
+T00	移除轉接	src/shared/lib/assets/manifest-loader.ts	src/web/adapters/assets/manifest-loader.ts
+T00	移除轉接	src/shared/lib/assets/manifest.types.ts	src/renderer/resources/manifest.types.ts
+T00	測試與替身	src/shared/lib/assets/palette-swapper.spec.ts	src/web/adapters/assets/palette-swapper.spec.ts
+T00	搬移或整併	src/shared/lib/assets/palette-swapper.ts	src/web/adapters/assets/palette-swapper.ts
+T00	搬移或整併	src/shared/lib/assets/paperdoll-animation.spec.ts	src/renderer/sprites/paperdoll-animation.spec.ts
+T00	搬移或整併	src/shared/lib/assets/paperdoll-animation.ts	src/renderer/sprites/paperdoll-animation.ts
+T00	測試與替身	src/shared/lib/assets/paperdoll-composer.spec.ts	src/web/adapters/assets/paperdoll-composer.spec.ts
+T00	搬移或整併	src/shared/lib/assets/paperdoll-composer.ts	src/renderer/sprites/paperdoll-layers.ts
+T00	搬移或整併	src/shared/lib/assets/personal-appearance.ts	src/web/adapters/assets/personal-appearance.ts
+T00	搬移或整併	src/shared/lib/assets/personal-sprite.spec.ts	src/renderer/sprites/personal-sprite.spec.ts
+T00	搬移或整併	src/shared/lib/assets/personal-sprite.ts	src/renderer/sprites/personal-sprite.ts
+T00	移除轉接	src/shared/lib/assets/sprite.types.ts	src/renderer/resources/sprite.types.ts
+T00	測試與替身	src/shared/lib/assets/str-animation.spec.ts	src/web/adapters/assets/str-animation.spec.ts
+T00	搬移或整併	src/shared/lib/assets/str-animation.ts	src/web/adapters/assets/str-animation.ts
+T00	搬移或整併	src/shared/lib/audio/bgm-tracks.spec.ts	src/web/adapters/audio/bgm-tracks.spec.ts
+T00	搬移或整併	src/shared/lib/audio/bgm-tracks.ts	src/web/adapters/audio/bgm-tracks.ts
+T00	搬移或整併	src/shared/lib/audio/game-audio-sfx.spec.ts	src/web/adapters/audio/game-audio-sfx.spec.ts
+T00	搬移或整併	src/shared/lib/audio/game-audio-tick.spec.ts	src/web/adapters/audio/game-audio-tick.spec.ts
+T00	搬移或整併	src/shared/lib/audio/game-audio.spec.ts	src/web/adapters/audio/game-audio.spec.ts
+T00	搬移或整併	src/shared/lib/audio/game-audio.ts	src/web/adapters/audio/game-audio.ts
+T00	移除轉接	src/shared/lib/audio/index.ts	src/web/adapters/audio/index.ts
+T00	搬移或整併	src/shared/lib/audio/types.ts	src/web/adapters/audio/types.ts
+T00	搬移或整併	src/shared/lib/audio/volume.spec.ts	src/web/adapters/audio/volume.spec.ts
+T00	搬移或整併	src/shared/lib/audio/volume.ts	src/web/adapters/audio/volume.ts
+T00	移除轉接	src/shared/lib/click-move.ts	src/engine/navigation/pointer.ts
+T00	搬移或整併	src/shared/lib/combat-action/combat-action.spec.ts	src/engine/ai/combat-action/combat-action.spec.ts
+T00	移除轉接	src/shared/lib/combat-action/index.ts	src/engine/ai/combat-action/index.ts
+T00	搬移或整併	src/shared/lib/game-loop/fixed-timestep.spec.ts	src/engine/runtime/fixed-timestep.spec.ts
+T00	移除轉接	src/shared/lib/game-loop/fixed-timestep.ts	src/engine/runtime/fixed-timestep.ts
+T00	搬移或整併	src/shared/lib/game-loop/game-loop.spec.ts	src/web/adapters/game-session/game-loop.spec.ts
+T00	搬移或整併	src/shared/lib/game-loop/game-loop.ts	src/web/adapters/game-session/game-loop.ts
+T00	移除轉接	src/shared/lib/game-loop/index.ts	src/engine/index.ts | src/web/adapters/game-session/index.ts
+T00	搬移或整併	src/shared/lib/game-loop/types.ts	src/web/adapters/game-session/types.ts
+T00	搬移或整併	src/shared/lib/i18n/catalog.spec.ts	src/web/adapters/locale/catalog.spec.ts
+T00	搬移或整併	src/shared/lib/i18n/catalog.ts	src/web/adapters/locale/catalog.ts
+T00	移除轉接	src/shared/lib/i18n/index.ts	src/web/adapters/locale/index.ts
+T00	移除轉接	src/shared/lib/i18n/key-catalog.ts	src/web/adapters/locale/key-catalog.ts
+T00	搬移或整併	src/shared/lib/i18n/locale-catalog-loader.ts	src/web/adapters/locale/locale-catalog-loader.ts
+T00	搬移或整併	src/shared/lib/i18n/locale-format.ts	src/web/adapters/locale/locale-format.ts
+T00	移除轉接	src/shared/lib/i18n/locale.ts	src/web/adapters/locale/locale.ts
+T00	移除轉接	src/shared/lib/i18n/testing/index.ts	src/web/adapters/locale/testing/index.ts
+T00	搬移或整併	src/shared/lib/i18n/translate.pipe.ts	src/web/adapters/locale/translate.pipe.ts
+T00	搬移或整併	src/shared/lib/i18n/translate.service.spec.ts	src/web/adapters/locale/translate.service.spec.ts
+T00	移除轉接	src/shared/lib/i18n/translate.service.ts	src/web/adapters/locale/translate.service.ts
+T00	搬移或整併	src/shared/lib/input/gamepad.spec.ts	src/web/adapters/input/gamepad.spec.ts
+T00	搬移或整併	src/shared/lib/input/gamepad.ts	src/web/adapters/input/gamepad.ts
+T00	搬移或整併	src/shared/lib/input/grid-navigation.spec.ts	src/web/adapters/input/grid-navigation.spec.ts
+T00	搬移或整併	src/shared/lib/input/grid-navigation.ts	src/web/adapters/input/grid-navigation.ts
+T00	移除轉接	src/shared/lib/input/index.ts	src/web/adapters/input/index.ts
+T00	搬移或整併	src/shared/lib/input/input-router.spec.ts	src/web/adapters/input/input-router.spec.ts
+T00	搬移或整併	src/shared/lib/input/input-router.ts	src/web/adapters/input/input-router.ts
+T00	搬移或整併	src/shared/lib/input/keyboard.spec.ts	src/web/adapters/input/keyboard.spec.ts
+T00	搬移或整併	src/shared/lib/input/keyboard.ts	src/web/adapters/input/keyboard.ts
+T00	搬移或整併	src/shared/lib/input/math.spec.ts	src/web/adapters/input/math.spec.ts
+T00	搬移或整併	src/shared/lib/input/math.ts	src/web/adapters/input/math.ts
+T00	搬移或整併	src/shared/lib/input/touch.spec.ts	src/web/adapters/input/touch.spec.ts
+T00	搬移或整併	src/shared/lib/input/touch.ts	src/web/adapters/input/touch.ts
+T00	搬移或整併	src/shared/lib/input/types.ts	src/web/adapters/input/types.ts
+T00	移除轉接	src/shared/lib/number-format/index.ts	src/web/shared/number-format/index.ts
+T00	搬移或整併	src/shared/lib/number-format/number-format.spec.ts	src/web/shared/number-format/number-format.spec.ts
+T00	搬移或整併	src/shared/lib/orbit-camera.spec.ts	src/engine/navigation/orbit-camera.spec.ts
+T00	移除轉接	src/shared/lib/orbit-camera.ts	src/engine/navigation/orbit-camera.ts
+T00	移除轉接	src/shared/lib/pwa/index.ts	src/web/adapters/pwa/index.ts
+T00	搬移或整併	src/shared/lib/pwa/local-preview.spec.ts	src/web/adapters/pwa/local-preview.spec.ts
+T00	搬移或整併	src/shared/lib/pwa/local-preview.ts	src/web/adapters/pwa/local-preview.ts
+T00	搬移或整併	src/shared/lib/pwa/worker-channel.spec.ts	src/web/adapters/pwa/worker-channel.spec.ts
+T00	搬移或整併	src/shared/lib/pwa/worker-channel.ts	src/web/adapters/pwa/worker-channel.ts
+T00	搬移或整併	src/shared/lib/quality-colors/index.ts	src/web/shared/quality-colors/index.ts
+T00	搬移或整併	src/shared/lib/quality-colors/quality-colors.spec.ts	src/web/shared/quality-colors/quality-colors.spec.ts
+T00	移除轉接	src/shared/lib/storage/browser-storage.ts	src/web/adapters/storage/browser-storage.ts
+T00	移除轉接	src/shared/lib/storage/index.ts	src/web/adapters/storage/index.ts
+T00	搬移或整併	src/shared/lib/storage/json-record.ts	src/web/adapters/storage/json-record.ts
+T00	搬移或整併	src/shared/lib/storage/loadout-record.ts	src/game/saves/loadout-record.ts
+T00	搬移或整併	src/shared/lib/storage/storage.spec.ts	src/web/adapters/storage/storage.spec.ts
+T00	移除轉接	src/shared/lib/walk-grid/index.ts	src/engine/navigation/walk-grid/index.ts
+T00	搬移或整併	src/shared/lib/walk-grid/walk-grid.spec.ts	src/engine/navigation/walk-grid/walk-grid.spec.ts
+T00	搬移或整併	src/shared/lib/walk-grid/walk-grid.ts	src/engine/navigation/walk-grid/walk-grid.ts
+T00	搬移或整併	src/shared/lib/world-renderer/camera.spec.ts	src/renderer/camera/camera.spec.ts
+T00	搬移或整併	src/shared/lib/world-renderer/camera.ts	src/renderer/camera/camera.ts
+T00	搬移或整併	src/shared/lib/world-renderer/collision.spec.ts	src/engine/navigation/collision.spec.ts
+T00	移除轉接	src/shared/lib/world-renderer/collision.ts	src/engine/navigation/collision.ts
+T00	移除轉接	src/shared/lib/world-renderer/index.ts	src/engine/index.ts | src/renderer/index.ts
+T00	搬移或整併	src/shared/lib/world-renderer/paperdoll-billboard.spec.ts	src/renderer/sprites/paperdoll-billboard.spec.ts
+T00	搬移或整併	src/shared/lib/world-renderer/paperdoll-billboard.ts	src/renderer/sprites/paperdoll-billboard.ts
+T00	搬移或整併	src/shared/lib/world-renderer/sprite-billboard.spec.ts	src/renderer/sprites/sprite-billboard.spec.ts
+T00	搬移或整併	src/shared/lib/world-renderer/sprite-billboard.ts	src/renderer/sprites/sprite-billboard.ts
+T00	搬移或整併	src/shared/lib/world-renderer/terrain-materials.spec.ts	src/renderer/terrain/terrain-materials.spec.ts
+T00	搬移或整併	src/shared/lib/world-renderer/terrain.spec.ts	src/renderer/terrain/terrain.spec.ts
+T00	搬移或整併	src/shared/lib/world-renderer/terrain.ts	src/renderer/terrain/terrain.ts
+T00	搬移或整併	src/shared/lib/world-renderer/wall-geometry.spec.ts	src/renderer/terrain/wall-geometry.spec.ts
+T00	搬移或整併	src/shared/lib/world-renderer/wall-geometry.ts	src/renderer/terrain/wall-geometry.ts
+T00	搬移或整併	src/shared/lib/world-renderer/world-renderer.spec.ts	src/renderer/scene/world-renderer.spec.ts
+T00	搬移或整併	src/shared/lib/world-renderer/world-renderer.ts	src/renderer/scene/world-renderer.ts
+T00	搬移或整併	src/shared/styles/base.css	src/web/shared/styles/base.css
+T00	搬移或整併	src/shared/styles/battle-hud-statuses.css	src/web/shared/styles/battle-hud-statuses.css
+T00	搬移或整併	src/shared/styles/index.css	src/web/shared/styles/index.css
+T00	搬移或整併	src/shared/styles/quality-colors.css	src/web/shared/styles/quality-colors.css
+T00	搬移或整併	src/shared/styles/ro-primitives.css	src/web/shared/styles/ro-primitives.css
+T00	搬移或整併	src/shared/styles/ro-workshop.css	src/web/shared/styles/ro-workshop.css
+T00	搬移或整併	src/shared/styles/tokens.css	src/web/shared/styles/tokens.css
+T00	搬移或整併	src/shared/ui/app-version.spec.ts	src/web/ui/controls/app-version.spec.ts
+T00	搬移或整併	src/shared/ui/app-version.ts	src/web/ui/controls/app-version.ts
+T00	搬移或整併	src/shared/ui/brand/brand.css	src/web/ui/controls/brand/brand.css
+T00	搬移或整併	src/shared/ui/brand/ro-brand.component.ts	src/web/ui/controls/brand/ro-brand.component.ts
+T00	搬移或整併	src/shared/ui/detail-footer.component.spec.ts	src/web/ui/controls/detail-footer.component.spec.ts
+T00	搬移或整併	src/shared/ui/detail-footer.component.ts	src/web/ui/controls/detail-footer.component.ts
+T00	搬移或整併	src/shared/ui/gear-icon/gear-icon.component.css	src/web/ui/controls/gear-icon/gear-icon.component.css
+T00	搬移或整併	src/shared/ui/gear-icon/gear-icon.component.html	src/web/ui/controls/gear-icon/gear-icon.component.html
+T00	搬移或整併	src/shared/ui/gear-icon/gear-icon.component.spec.ts	src/web/ui/controls/gear-icon/gear-icon.component.spec.ts
+T00	搬移或整併	src/shared/ui/gear-icon/gear-icon.component.ts	src/web/ui/controls/gear-icon/gear-icon.component.ts
+T00	搬移或整併	src/shared/ui/gear-socket-row/gear-socket-row.component.css	src/web/ui/controls/gear-socket-row/gear-socket-row.component.css
+T00	搬移或整併	src/shared/ui/gear-socket-row/gear-socket-row.component.html	src/web/ui/controls/gear-socket-row/gear-socket-row.component.html
+T00	搬移或整併	src/shared/ui/gear-socket-row/gear-socket-row.component.spec.ts	src/web/ui/controls/gear-socket-row/gear-socket-row.component.spec.ts
+T00	搬移或整併	src/shared/ui/gear-socket-row/gear-socket-row.component.ts	src/web/ui/controls/gear-socket-row/gear-socket-row.component.ts
+T00	移除轉接	src/shared/ui/index.ts	src/web/ui/controls/index.ts
+T00	移除轉接	src/shared/ui/overlay/index.ts	src/web/ui/controls/index.ts
+T00	搬移或整併	src/shared/ui/overlay/overlay-host.component.spec.ts	src/web/ui/controls/overlay/overlay-host.component.spec.ts
+T00	搬移或整併	src/shared/ui/overlay/overlay-host.component.ts	src/web/ui/controls/overlay/overlay-host.component.ts
+T00	搬移或整併	src/shared/ui/overlay/overlay-state.spec.ts	src/web/ui/controls/overlay/overlay-state.spec.ts
+T00	搬移或整併	src/shared/ui/overlay/overlay-state.ts	src/web/ui/controls/overlay/overlay-state.ts
+T00	移除轉接	src/shared/ui/overlay/overlay.types.ts	src/web/ui/controls/overlay/overlay.types.ts
+T00	搬移或整併	src/shared/ui/overlay/quality-tooltip.directive.ts	src/web/ui/controls/overlay/quality-tooltip.directive.ts
+T00	搬移或整併	src/shared/ui/overlay/tooltip-content.component.ts	src/web/ui/controls/overlay/tooltip-content.component.ts
+T00	搬移或整併	src/shared/ui/overlay/tooltip-placement.ts	src/web/ui/controls/overlay/tooltip-placement.ts
+T00	移除轉接	src/shared/ui/ro-button/index.ts	src/web/ui/controls/index.ts
+T00	搬移或整併	src/shared/ui/ro-button/ro-button.directive.spec.ts	src/web/ui/controls/ro-button/ro-button.directive.spec.ts
+T00	搬移或整併	src/shared/ui/ro-button/ro-button.directive.ts	src/web/ui/controls/ro-button/ro-button.directive.ts
+T00	搬移或整併	src/shared/ui/ro-expedition-window/ro-expedition-window.component.css	src/web/ui/controls/ro-expedition-window/ro-expedition-window.component.css
+T00	搬移或整併	src/shared/ui/ro-expedition-window/ro-expedition-window.component.ts	src/web/ui/controls/ro-expedition-window/ro-expedition-window.component.ts
+T00	搬移或整併	src/shared/ui/ro-sprite-preview/ro-sprite-preview.component.ts	src/web/ui/controls/ro-sprite-preview/ro-sprite-preview.component.ts
+T00	移除轉接	src/shared/ui/ro-tabs/index.ts	src/web/ui/controls/index.ts
+T00	搬移或整併	src/shared/ui/ro-tabs/ro-tabs.component.spec.ts	src/web/ui/controls/ro-tabs/ro-tabs.component.spec.ts
+T00	搬移或整併	src/shared/ui/ro-tabs/ro-tabs.component.ts	src/web/ui/controls/ro-tabs/ro-tabs.component.ts
+T00	移除轉接	src/shared/ui/ro-window/index.ts	src/web/ui/controls/index.ts
+T00	搬移或整併	src/shared/ui/ro-window/ro-window.component.spec.ts	src/web/ui/controls/ro-window/ro-window.component.spec.ts
+T00	搬移或整併	src/shared/ui/ro-window/ro-window.component.ts	src/web/ui/controls/ro-window/ro-window.component.ts
+T00	搬移或整併	src/shared/ui/stat-delta-rows.component.ts	src/web/ui/controls/stat-delta-rows.component.ts
+T00	搬移或整併	src/styles.css	src/web/styles.css
+遷移期間	搬移或整併	src/web/adapters/assets/paperdoll-animation.spec.ts	src/renderer/sprites/paperdoll-animation.spec.ts
+遷移期間	搬移或整併	src/web/adapters/assets/paperdoll-animation.ts	src/renderer/sprites/paperdoll-animation.ts
+遷移期間	搬移或整併	src/web/adapters/assets/personal-sprite.spec.ts	src/renderer/sprites/personal-sprite.spec.ts
+遷移期間	搬移或整併	src/web/adapters/assets/personal-sprite.ts	src/renderer/sprites/personal-sprite.ts
+遷移期間	搬移或整併	src/web/adapters/auto-backup/backup.rules.spec.ts	src/game/saves/backup/backup.rules.spec.ts
+遷移期間	移除轉接	src/web/adapters/auto-backup/backup.rules.ts	src/game/saves/backup/backup.rules.ts
+遷移期間	搬移或整併	src/web/adapters/cheat-commands/cheat-commands.spec.ts	src/game/modes/commands/cheat-commands.spec.ts
+遷移期間	移除轉接	src/web/adapters/cheat-commands/cheat-commands.ts	src/game/modes/commands/cheat-commands.ts
+遷移期間	移除轉接	src/web/adapters/cheat-commands/index.ts	src/game/modes/commands/cheat-commands.ts
+遷移期間	移除轉接	src/web/adapters/save-game/model/progress-keys.ts	src/game/saves/progress-keys.ts
+遷移期間	移除轉接	src/web/adapters/save-game/model/save-standalone.ts	src/game/saves/save-standalone.ts
+遷移期間	移除轉接	src/web/adapters/save-game/model/save-v1.ts	src/game/saves/save-v1.ts
+遷移期間	搬移或整併	src/web/pages/battle/model/battle-view-context.ts	src/web/ui/arena-panels/model/battle-view-context.ts
+遷移期間	搬移或整併	src/web/pages/battle/model/gear-effects/gear-effect-hud.spec.ts	src/web/ui/arena-panels/model/gear-effects/gear-effect-hud.spec.ts
+遷移期間	搬移或整併	src/web/pages/battle/model/gear-effects/gear-effect-hud.ts	src/web/ui/arena-panels/model/gear-effects/gear-effect-hud.ts
+遷移期間	搬移或整併	src/web/pages/battle/model/hud/area-and-bosses.spec.ts	src/web/ui/arena-panels/model/hud/area-and-bosses.spec.ts
+遷移期間	搬移或整併	src/web/pages/battle/model/hud/area-and-bosses.ts	src/web/ui/arena-panels/model/hud/area-and-bosses.ts
+遷移期間	搬移或整併	src/web/pages/battle/model/hud/battle-hud.ts	src/web/ui/arena-panels/model/hud/battle-hud.ts
+遷移期間	搬移或整併	src/web/pages/battle/model/hud/live-dps.ts	src/web/ui/arena-panels/model/hud/live-dps.ts
+遷移期間	搬移或整併	src/web/pages/battle/model/hud/run-item-hud.spec.ts	src/web/ui/arena-panels/model/hud/run-item-hud.spec.ts
+遷移期間	搬移或整併	src/web/pages/battle/model/hud/run-item-hud.ts	src/web/ui/arena-panels/model/hud/run-item-hud.ts
+遷移期間	搬移或整併	src/web/pages/battle/model/hud/skill-tooltip.ts	src/web/ui/arena-panels/model/hud/skill-tooltip.ts
+遷移期間	搬移或整併	src/web/pages/battle/model/minimap.rules.spec.ts	src/web/ui/arena-panels/model/minimap.rules.spec.ts
+遷移期間	搬移或整併	src/web/pages/battle/model/minimap.rules.ts	src/web/ui/arena-panels/model/minimap.rules.ts
+遷移期間	搬移或整併	src/web/pages/battle/model/player-status-hud.spec.ts	src/web/ui/arena-panels/model/player-status-hud.spec.ts
+遷移期間	搬移或整併	src/web/pages/battle/model/player-status-hud.ts	src/web/ui/arena-panels/model/player-status-hud.ts
+遷移期間	搬移或整併	src/web/pages/battle/model/progression/upgrade-text.spec.ts	src/web/ui/arena-panels/model/progression/upgrade-text.spec.ts
+遷移期間	搬移或整併	src/web/pages/battle/model/progression/upgrade-text.ts	src/web/ui/arena-panels/model/progression/upgrade-text.ts
+遷移期間	搬移或整併	src/web/pages/battle/model/stats/attack-speed.ts	src/web/ui/arena-panels/model/stats/attack-speed.ts
+遷移期間	搬移或整併	src/web/pages/battle/model/stats/stat-window.ts	src/web/ui/arena-panels/model/stats/stat-window.ts
+遷移期間	搬移或整併	src/web/pages/battle/model/testing/battle-manifest.ts	src/web/ui/arena-panels/model/testing/battle-manifest.ts
+T00	搬移或整併	src/widgets/achievements/index.ts	src/web/pages/plaza/dialogs/achievements/index.ts
+T00	搬移或整併	src/widgets/achievements/ui/achievements.component.css	src/web/pages/plaza/dialogs/achievements/ui/achievements.component.css
+T00	搬移或整併	src/widgets/achievements/ui/achievements.component.html	src/web/pages/plaza/dialogs/achievements/ui/achievements.component.html
+T00	搬移或整併	src/widgets/achievements/ui/achievements.component.spec.ts	src/web/pages/plaza/dialogs/achievements/ui/achievements.component.spec.ts
+T00	搬移或整併	src/widgets/achievements/ui/achievements.component.ts	src/web/pages/plaza/dialogs/achievements/ui/achievements.component.ts
+T00	搬移或整併	src/widgets/battle-arena/data/battle-tables.data.json	src/game/loot/data/monster-drops.data.json
+T00	搬移或整併	src/widgets/battle-arena/data/battle-tables.schema.json	src/game/run-items/data/run-item-specs.schema.json
+T00	搬移或整併	src/widgets/battle-arena/data/boss-attack-labels.json	src/game/bosses/boss-attack-labels.json
+T00	搬移或整併	src/widgets/battle-arena/data/deep-tide-attacks.data.json	src/game/stages/deep_tide_rift/data/deep-tide-attacks.data.json
+T00	搬移或整併	src/widgets/battle-arena/data/deep-tide-attacks.schema.json	src/game/stages/deep_tide_rift/data/deep-tide-attacks.schema.json
+T00	搬移或整併	src/widgets/battle-arena/data/legacy-run-labels.json	src/game/progression/legacy-run-labels.json
+T00	搬移或整併	src/widgets/battle-arena/data/talent-effects.data.json	src/game/talents/data/talent-effects.data.json
+T00	搬移或整併	src/widgets/battle-arena/data/talent-effects.schema.json	src/game/talents/data/talent-effects.schema.json
+T00	移除轉接	src/widgets/battle-arena/index.ts	src/engine/index.ts | src/game/index.ts | src/game/items/index.ts | src/game/stages/index.ts | src/renderer/index.ts | src/web/adapters/audio/battle/index.ts | src/web/adapters/battle/index.ts | src/web/ui/battle-stat-window/index.ts
+T00	搬移或整併	src/widgets/battle-arena/lib/actors/battle-falcon-flights.spec.ts	src/web/adapters/battle/lib/actors/battle-falcon-flights.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/lib/actors/battle-falcon-flights.ts	src/renderer/sprites/battle-falcon-flights.ts
+T00	搬移或整併	src/widgets/battle-arena/lib/actors/battle-monster-visuals.ts	src/renderer/sprites/battle-monster-visuals.ts
+T00	搬移或整併	src/widgets/battle-arena/lib/actors/battle-player-visuals.ts	src/renderer/sprites/battle-player-visuals.ts
+T00	測試與替身	src/widgets/battle-arena/lib/actors/monster-ground-aura.spec.ts	src/web/adapters/battle/lib/monster-ground-aura.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/lib/actors/monster-ground-aura.ts	src/renderer/sprites/monster-ground-aura.ts
+T00	搬移或整併	src/widgets/battle-arena/lib/actors/monster-hp-overlay.spec.ts	src/web/adapters/battle/lib/actors/monster-hp-overlay.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/lib/actors/monster-hp-overlay.ts	src/renderer/sprites/monster-hp-overlay.ts
+T00	搬移或整併	src/widgets/battle-arena/lib/battle-sprite-batches.spec.ts	src/renderer/sprites/battle-sprite-batches.spec.ts
+T00	移除轉接	src/widgets/battle-arena/lib/battle-sprite-batches.ts	src/renderer/sprites/battle-sprite-batches.ts
+T00	搬移或整併	src/widgets/battle-arena/lib/battle-sprite-frame.ts	src/renderer/sprites/sprite-frame.ts
+遷移期間	移除轉接	src/widgets/battle-arena/lib/battle-visuals.ts	src/web/adapters/battle/lib/battle-visuals.ts
+T00	搬移或整併	src/widgets/battle-arena/lib/damage-numbers/critical-number-glyphs.ts	src/renderer/damage-numbers/critical-number-glyphs.ts
+T00	搬移或整併	src/widgets/battle-arena/lib/damage-numbers/damage-number-sprite-pool.spec.ts	src/renderer/damage-numbers/damage-number-sprite-pool.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/lib/damage-numbers/damage-number-sprite-pool.ts	src/renderer/damage-numbers/damage-number-sprite-pool.ts
+T00	搬移或整併	src/widgets/battle-arena/lib/damage-numbers/damage-number-textures.spec.ts	src/renderer/damage-numbers/damage-number-textures.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/lib/damage-numbers/damage-number-textures.ts	src/renderer/damage-numbers/damage-number-textures.ts
+T00	搬移或整併	src/widgets/battle-arena/lib/damage-numbers/damage-total-grid.spec.ts	src/renderer/damage-numbers/damage-total-grid.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/lib/damage-numbers/damage-total-grid.ts	src/renderer/damage-numbers/damage-total-grid.ts
+T00	搬移或整併	src/widgets/battle-arena/lib/encounters/battle-boss-visuals.ts	src/renderer/effects/encounters/battle-boss-visuals.ts
+T00	搬移或整併	src/widgets/battle-arena/lib/encounters/boss-warning-material.ts	src/renderer/effects/encounters/boss-warning-material.ts
+T00	搬移或整併	src/widgets/battle-arena/lib/encounters/moon-bell-visual.ts	src/renderer/effects/encounters/moon-bell-visual.ts
+T00	測試與替身	src/widgets/battle-arena/lib/hit-feedback/battle-hit-feedback.integration.spec.ts	src/web/adapters/battle/lib/battle-hit-feedback.integration.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/lib/hit-feedback/battle-hit-feedback.spec.ts	src/renderer/effects/battle-hit-feedback.spec.ts
+T00	移除轉接	src/widgets/battle-arena/lib/hit-feedback/battle-hit-feedback.ts	src/renderer/effects/battle-hit-feedback.ts
+T00	搬移或整併	src/widgets/battle-arena/lib/hit-feedback/battle-hit-sparks.ts	src/renderer/effects/hit-feedback/battle-hit-sparks.ts
+T00	測試與替身	src/widgets/battle-arena/lib/hit-feedback/cumulative-hit-pitch.spec.ts	src/web/adapters/audio/battle/cumulative-hit-pitch.spec.ts
+T00	移除轉接	src/widgets/battle-arena/lib/hit-feedback/cumulative-hit-pitch.ts	src/web/adapters/audio/battle/cumulative-hit-pitch.ts
+T00	搬移或整併	src/widgets/battle-arena/lib/hit-feedback/player-hit-feedback.spec.ts	src/renderer/effects/hit-feedback/player-hit-feedback.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/lib/hit-feedback/player-hit-feedback.ts	src/renderer/effects/hit-feedback/player-hit-feedback.ts
+T00	測試與替身	src/widgets/battle-arena/lib/pickups/battle-cosmetic-physics.integration.spec.ts	src/web/adapters/battle/lib/battle-cosmetic-physics.integration.spec.ts
+T00	測試與替身	src/widgets/battle-arena/lib/pickups/battle-cosmetic-physics.spec.ts	src/web/adapters/battle/lib/battle-cosmetic-physics.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/lib/pickups/battle-cosmetic-physics.ts	src/renderer/effects/pickups/battle-cosmetic-physics.ts
+T00	搬移或整併	src/widgets/battle-arena/lib/pickups/battle-pickup-beam.spec.ts	src/renderer/effects/pickups/battle-pickup-beam.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/lib/pickups/battle-pickup-beam.ts	src/renderer/effects/pickups/battle-pickup-beam.ts
+T00	搬移或整併	src/widgets/battle-arena/lib/pickups/battle-pickup-visuals.ts	src/renderer/effects/pickups/battle-pickup-visuals.ts
+遷移期間	移除轉接	src/widgets/battle-arena/lib/renderer.ts	src/renderer/index.ts
+T00	移除轉接	src/widgets/battle-arena/lib/scene/battle-camera.ts	src/renderer/camera/battle-camera.ts
+T00	測試與替身	src/widgets/battle-arena/lib/scene/battle-display-settings.spec.ts	src/web/adapters/battle/lib/battle-display-settings.spec.ts
+T00	測試與替身	src/widgets/battle-arena/lib/scene/battle-interpolation.spec.ts	src/renderer/scene/battle-interpolation.spec.ts
+T00	移除轉接	src/widgets/battle-arena/lib/scene/battle-interpolation.ts	src/renderer/scene/battle-interpolation.ts
+T00	搬移或整併	src/widgets/battle-arena/lib/scene/battle-scene-damage-numbers.ts	src/renderer/scene/battle-scene-damage-numbers.ts
+T00	搬移或整併	src/widgets/battle-arena/lib/scene/battle-scene-effects.ts	src/renderer/scene/battle-scene-effects.ts
+T00	測試與替身	src/widgets/battle-arena/lib/scene/battle-scene-test-numbers.ts	src/web/adapters/battle/lib/battle-scene-test-numbers.ts
+T00	搬移或整併	src/widgets/battle-arena/lib/scene/battle-scene.spec.ts	src/web/adapters/battle/lib/scene/battle-scene.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/lib/scene/battle-scene.ts	src/renderer/scene/battle-scene.ts
+T00	搬移或整併	src/widgets/battle-arena/lib/skill-visuals/battle-cast-bars.ts	src/renderer/effects/skills/battle-cast-bars.ts
+T00	測試與替身	src/widgets/battle-arena/lib/skill-visuals/battle-cast-visuals.spec.ts	src/web/adapters/battle/lib/battle-cast-visuals.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/lib/skill-visuals/battle-cast-visuals.ts	src/renderer/effects/skills/battle-cast-visuals.ts
+T00	搬移或整併	src/widgets/battle-arena/lib/skill-visuals/combat-skill-art.ts	src/renderer/effects/skills/combat-skill-art.ts
+T00	測試與替身	src/widgets/battle-arena/lib/skill-visuals/mage-skill-visuals.spec.ts	src/web/adapters/battle/lib/mage-skill-visuals.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/lib/skill-visuals/mage-skill-visuals.ts	src/renderer/effects/skills/mage-skill-visuals.ts
+T00	搬移或整併	src/widgets/battle-arena/lib/skill-visuals/rod-projectile.ts	src/renderer/effects/skills/rod-projectile.ts
+T00	搬移或整併	src/widgets/battle-arena/lib/skill-visuals/skill-field-visuals.ts	src/renderer/effects/skills/skill-field-visuals.ts
+T00	搬移或整併	src/widgets/battle-arena/model/affix-slot-drop.integration.spec.ts	src/game/loot/affix-slot-drop.integration.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/affix-tier-drop.integration.spec.ts	src/game/loot/affix-tier-drop.integration.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/arena-expedition-config.ts	src/game/modes/expedition/expedition-config.ts
+T00	搬移或整併	src/widgets/battle-arena/model/arena-tower-recording.ts	src/game/modes/endless-tower/recording.ts
+T00	改用單局與宿主契約	src/widgets/battle-arena/model/arena.types.ts	src/game/presentation/frame.ts | src/game/runtime/simulator.ts | src/web/adapters/battle/battle-arena-session.ts
+T00	測試與替身	src/widgets/battle-arena/model/battle-audio.spec.ts	src/web/adapters/audio/battle/battle-audio.spec.ts
+T00	移除轉接	src/widgets/battle-arena/model/battle-audio.ts	src/web/adapters/audio/battle/battle-audio.ts
+T00	搬移或整併	src/widgets/battle-arena/model/battle-click-move.spec.ts	src/game/runtime/battle-click-move.spec.ts
+T00	移除轉接	src/widgets/battle-arena/model/battle-click-move.ts	src/game/runtime/battle-click-move.ts
+T00	移除轉接	src/widgets/battle-arena/model/battle-constants.ts	src/game/combat/battle-constants.ts
+T00	搬移或整併	src/widgets/battle-arena/model/battle-hooks-behaviors.integration.spec.ts	src/game/runtime/battle-hooks-behaviors.integration.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/battle-skill-audio.spec.ts	src/game/skills/battle-skill-audio.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/battle-skill-audio.ts	src/game/skills/battle-skill-audio.ts
+T00	搬移或整併	src/widgets/battle-arena/model/battle-stat-breakdown.spec.ts	src/game/characters/stats/battle-stat-breakdown.spec.ts
+T00	移除轉接	src/widgets/battle-arena/model/battle-stat-breakdown.ts	src/game/characters/stats/battle-stat-breakdown.ts
+T00	搬移或整併	src/widgets/battle-arena/model/battle-state.ts	src/game/runtime/battle-state.ts | src/game/characters/player-state.ts | src/game/monsters/monster-state.ts
+T00	搬移或整併	src/widgets/battle-arena/model/battle-tables.schema.ts	src/game/run-items/run-item-specs.schema.ts
+T00	移除轉接	src/widgets/battle-arena/model/battle-tables.ts	src/game/loot/monster-drops.rules.ts
+T00	搬移或整併	src/widgets/battle-arena/model/boss-attacks.integration.spec.ts	src/game/bosses/boss-attacks.integration.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/boss-gear-drop.integration.spec.ts	src/game/loot/boss-gear-drop.integration.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/boss-runtime/behavior-tree.spec.ts	src/game/bosses/behavior-tree.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/boss-runtime/behavior-tree.ts	src/engine/ai/behavior-tree/index.ts
+T00	搬移或整併	src/widgets/battle-arena/model/boss-runtime/boss-atom-executor.ts	src/game/bosses/boss-atom-executor.ts | src/game/bosses/atoms/handlers.ts | src/game/bosses/boss-atom-impacts.ts
+T00	搬移或整併	src/widgets/battle-arena/model/boss-runtime/boss-atom-queue.ts	src/game/bosses/boss-atom-queue.ts
+T00	搬移或整併	src/widgets/battle-arena/model/boss-runtime/boss-tree-snapshot.ts	src/game/bosses/boss-tree-snapshot.ts
+T00	搬移或整併	src/widgets/battle-arena/model/boss-runtime/cast.ts	src/game/bosses/cast.ts
+T00	搬移或整併	src/widgets/battle-arena/model/boss-runtime/catalog.ts	src/game/bosses/catalog.ts
+T00	搬移或整併	src/widgets/battle-arena/model/boss-runtime/controller.spec.ts	src/game/bosses/controller.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/boss-runtime/controller.ts	src/game/bosses/controller.ts
+T00	搬移或整併	src/widgets/battle-arena/model/boss-runtime/encounter-script-tree.spec.ts	src/game/bosses/encounter-script-tree.spec.ts
+T00	招式改用資料樹	src/widgets/battle-arena/model/boss-runtime/field-encounter-atoms.ts	src/game/monsters/data/boss-trees.data.json | src/game/bosses/atoms/encounters.ts
+T00	招式改用資料樹	src/widgets/battle-arena/model/boss-runtime/field-encounter-queue.ts	src/game/monsters/data/boss-trees.data.json | src/game/bosses/atoms/encounters.ts
+T00	搬移或整併	src/widgets/battle-arena/model/boss-runtime/field-encounter-tree.spec.ts	src/game/bosses/field-encounter-tree.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/boss-runtime/geometry.spec.ts	src/game/bosses/geometry.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/boss-runtime/geometry.ts	src/game/bosses/geometry.ts
+T00	搬移或整併	src/widgets/battle-arena/model/boss-runtime/goblin-attacks.ts	src/game/bosses/goblin-attacks.ts
+T00	招式改用資料樹	src/widgets/battle-arena/model/boss-runtime/goblin-encounter-atoms.ts	src/game/monsters/data/boss-trees.data.json | src/game/bosses/atoms/encounters.ts
+T00	招式改用資料樹	src/widgets/battle-arena/model/boss-runtime/goblin-encounter-queue.ts	src/game/monsters/data/boss-trees.data.json | src/game/bosses/atoms/encounters.ts
+T00	搬移或整併	src/widgets/battle-arena/model/boss-runtime/goblin-encounter-runtime.ts	src/game/bosses/goblin-encounter-runtime.ts
+T00	搬移或整併	src/widgets/battle-arena/model/boss-runtime/goblin-encounter-tree.spec.ts	src/game/bosses/goblin-encounter-tree.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/boss-runtime/jump-boss-tree.spec.ts	src/game/bosses/jump-boss-tree.spec.ts
+T00	招式改用資料樹	src/widgets/battle-arena/model/boss-runtime/kobold-encounter-atoms.ts	src/game/monsters/data/boss-trees.data.json | src/game/bosses/atoms/encounters.ts
+T00	招式改用資料樹	src/widgets/battle-arena/model/boss-runtime/kobold-encounter-queue.ts	src/game/monsters/data/boss-trees.data.json | src/game/bosses/atoms/encounters.ts
+T00	搬移或整併	src/widgets/battle-arena/model/boss-runtime/kobold-encounter-runtime.ts	src/game/bosses/kobold-encounter-runtime.ts
+T00	搬移或整併	src/widgets/battle-arena/model/boss-runtime/kobold-encounter-tree.spec.ts	src/game/bosses/kobold-encounter-tree.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/boss-runtime/label.ts	src/game/bosses/label.ts
+T00	招式改用資料樹	src/widgets/battle-arena/model/boss-runtime/lake-encounter-atoms.ts	src/game/monsters/data/boss-trees.data.json | src/game/bosses/atoms/encounters.ts
+T00	搬移或整併	src/widgets/battle-arena/model/boss-runtime/moon-bell.ts	src/game/bosses/moon-bell.ts
+T00	搬移或整併	src/widgets/battle-arena/model/boss-runtime/phase-two-atoms.ts	src/game/bosses/phase-two-atoms.ts
+T00	搬移或整併	src/widgets/battle-arena/model/boss-runtime/phase-two-tree.spec.ts	src/game/bosses/phase-two-tree.spec.ts
+T00	招式改用資料樹	src/widgets/battle-arena/model/boss-runtime/pyramid-encounter-atoms.ts	src/game/monsters/data/boss-trees.data.json | src/game/bosses/atoms/encounters.ts
+T00	招式改用資料樹	src/widgets/battle-arena/model/boss-runtime/pyramid-encounter-queue.ts	src/game/monsters/data/boss-trees.data.json | src/game/bosses/atoms/encounters.ts
+T00	搬移或整併	src/widgets/battle-arena/model/boss-runtime/sea-fox-tree.spec.ts	src/game/bosses/sea-fox-tree.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/boss-runtime/strouf-tree.spec.ts	src/game/bosses/strouf-tree.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/boss-runtime/upstream-boss-attacks.spec.ts	src/game/bosses/upstream-boss-attacks.spec.ts
+T00	招式改用資料樹	src/widgets/battle-arena/model/boss-runtime/workshop-encounter-atoms.ts	src/game/monsters/data/boss-trees.data.json | src/game/bosses/atoms/encounters.ts
+T00	招式改用資料樹	src/widgets/battle-arena/model/boss-runtime/workshop-encounter-queue.ts	src/game/monsters/data/boss-trees.data.json | src/game/bosses/atoms/encounters.ts
+T00	搬移或整併	src/widgets/battle-arena/model/boss-runtime/workshop-encounter-tree.spec.ts	src/game/bosses/workshop-encounter-tree.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/bundle-acceptance.integration.spec.ts	src/game/runtime/bundle-acceptance.integration.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/byalan-boss-attacks.integration.spec.ts	src/game/bosses/byalan-boss-attacks.integration.spec.ts
+T00	測試與替身	src/widgets/battle-arena/model/cheat-commands.integration.spec.ts	src/game/modes/commands/cheat-commands.integration.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/combat-overflow.integration.spec.ts	src/game/runtime/combat-overflow.integration.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/combat/attack-speed.spec.ts	src/web/ui/battle-stat-window/model/attack-speed.spec.ts
+T00	移除轉接	src/widgets/battle-arena/model/combat/attack-speed.ts	src/game/combat/attack-speed.ts
+T00	搬移或整併	src/widgets/battle-arena/model/combat/cluster-targeting.spec.ts	src/game/combat/cluster-targeting.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/combat/cluster-targeting.ts	src/game/combat/cluster-targeting.ts
+T00	搬移或整併	src/widgets/battle-arena/model/combat/combat-area.ts	src/game/combat/combat-area.ts
+T00	搬移或整併	src/widgets/battle-arena/model/combat/combat-feedback.ts	src/game/events/combat.ts
+T00	搬移或整併	src/widgets/battle-arena/model/combat/combo-system.ts	src/game/combat/combo-system.ts
+T00	搬移或整併	src/widgets/battle-arena/model/combat/damage-pipeline.spec.ts	src/game/combat/damage-pipeline.spec.ts
+T00	移除轉接	src/widgets/battle-arena/model/combat/damage-pipeline.ts	src/game/combat/damage-pipeline.ts
+T00	搬移或整併	src/widgets/battle-arena/model/combat/incoming-damage-log.ts	src/game/combat/incoming-damage-log.ts
+T00	搬移或整併	src/widgets/battle-arena/model/combat/target-priority.integration.spec.ts	src/game/combat/target-priority.integration.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/combat/target-priority.ts	src/game/combat/target-priority.ts
+T00	歷史對照移至文件	src/widgets/battle-arena/model/coverage.md	../docs/battle-fsd-split/BATTLE-COVERAGE.md
+T00	搬移或整併	src/widgets/battle-arena/model/deep-tide-attack-data.ts	src/game/bosses/deep_tide_rift/deep-tide-attacks.ts
+T00	搬移或整併	src/widgets/battle-arena/model/deep-tide-attacks.schema.ts	src/game/stages/deep_tide_rift/deep-tide-attacks.schema.ts
+T00	搬移或整併	src/widgets/battle-arena/model/deterministic-rng.spec.ts	src/game/modes/endless-tower/tower-seed.spec.ts
+T00	移除轉接	src/widgets/battle-arena/model/deterministic-rng.ts	src/engine/random/deterministic-rng.ts
+T00	搬移或整併	src/widgets/battle-arena/model/endless-tower.ts	src/game/modes/endless-tower/endless-tower.ts
+T00	搬移或整併	src/widgets/battle-arena/model/expanded-encounters-parity.spec.ts	src/game/loot/expanded-encounters-parity.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/field-boss-encounters.integration.spec.ts	src/game/bosses/field-boss-encounters.integration.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/forge-skill-budget.spec.ts	src/game/equipment/forge-skill-budget.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/forge-skill-budget.ts	src/game/equipment/forge-skill-budget.ts
+遷移期間	移除轉接	src/widgets/battle-arena/model/game.ts	src/game/stages/index.ts
+T00	測試與替身	src/widgets/battle-arena/model/gear-effects/gear-effect-integration.spec.ts	src/game/equipment/gear-effect-integration.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/gear-effects/gear-effect-runtime.spec.ts	src/game/equipment/gear-effects/gear-effect-runtime.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/gear-effects/gear-effect-runtime.ts	src/game/equipment/gear-effects/gear-effect-runtime.ts
+T00	搬移或整併	src/widgets/battle-arena/model/gear-effects/gear-effect-state.ts	src/game/equipment/gear-effects/gear-effect-state.ts
+T00	搬移或整併	src/widgets/battle-arena/model/geffen-boss-attacks.integration.spec.ts	src/game/bosses/geffen-boss-attacks.integration.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/goblin-boss-attacks.integration.spec.ts	src/game/bosses/goblin-boss-attacks.integration.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/loot/gear-effects-drop.spec.ts	src/game/loot/gear-effects-drop.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/loot/loot-system.spec.ts	src/game/loot/loot-system.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/loot/loot-system.ts	src/game/loot/loot-system.ts
+T00	搬移或整併	src/widgets/battle-arena/model/louyang-boss-attacks.integration.spec.ts	src/game/bosses/louyang-boss-attacks.integration.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/mob-scaling.spec.ts	src/game/spawning/mob-scaling.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/monster-attributes-parity.spec.ts	src/game/spawning/monster-attributes-parity.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/monster-chase.integration.spec.ts	src/game/spawning/monster-chase.integration.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/multi-hit-death.integration.spec.ts	src/game/combat/multi-hit-death.integration.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/mvp-boss-attacks.integration.spec.ts	src/game/bosses/mvp-boss-attacks.integration.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/native-encounter.spec.ts	src/game/spawning/native-encounter.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/nearest-walkable.spec.ts	src/engine/navigation/nearest-walkable.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/nearest-walkable.ts	src/engine/navigation/nearest-walkable.ts
+T00	搬移或整併	src/widgets/battle-arena/model/payon-boss-attacks.integration.spec.ts	src/game/bosses/payon-boss-attacks.integration.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/payon-cave-boss-attacks.integration.spec.ts	src/game/bosses/payon-cave-boss-attacks.integration.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/pet-training.integration.spec.ts	src/game/pets/pet-training.integration.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/picker-controller.spec.ts	src/game/progression/picker-controller.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/picker-job-lineage.spec.ts	src/game/progression/picker-job-lineage.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/picker-passive-lines.spec.ts	src/game/progression/picker-passive-lines.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/pickup-loot.integration.spec.ts	src/game/loot/pickup-loot.integration.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/player/battle-pet.ts	src/game/pets/battle-pet.ts
+T00	搬移或整併	src/widgets/battle-arena/model/player/falcon-timing.ts	src/game/skills/falcon-timing.ts
+T00	搬移或整併	src/widgets/battle-arena/model/player/pet-speech.spec.ts	src/game/pets/pet-speech.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/player/pet-speech.ts	src/game/pets/pet-speech.ts
+T00	測試與替身	src/widgets/battle-arena/model/player/player-init.spec.ts	src/game/characters/player-init.spec.ts | src/web/ui/run-item/model/chest-card-rolls.spec.ts
+T00	移除轉接	src/widgets/battle-arena/model/player/player-init.ts	src/game/characters/stats/compute-battle-stats.ts
+T00	搬移或整併	src/widgets/battle-arena/model/player/talent-hooks.spec.ts	src/game/talents/talent-hooks.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/player/talent-hooks.ts	src/game/talents/talent-hooks.ts
+T00	搬移或整併	src/widgets/battle-arena/model/poison-source.spec.ts	src/game/combat/poison-source.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/progression/level-up-options.ts	src/game/progression/level-up-options.ts
+T00	移除轉接	src/widgets/battle-arena/model/progression/passive-upgrade.ts	src/game/characters/stats/passive-upgrade.ts
+T00	搬移或整併	src/widgets/battle-arena/model/progression/picker-system.ts	src/game/progression/picker-system.ts
+T00	搬移或整併	src/widgets/battle-arena/model/progression/run-picker-snapshot.spec.ts	src/game/progression/run-picker-snapshot.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/progression/run-picker-snapshot.ts	src/game/progression/run-picker-snapshot.ts
+T00	搬移或整併	src/widgets/battle-arena/model/projectile-targets.spec.ts	src/game/combat/projectile-targets.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/pyramid-boss-attacks.integration.spec.ts	src/game/bosses/pyramid-boss-attacks.integration.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/pyramid-snapshot.ts	src/game/saves/run-session/pyramid-snapshot.ts
+T00	搬移或整併	src/widgets/battle-arena/model/sewer-boss-attacks.integration.spec.ts	src/game/bosses/sewer-boss-attacks.integration.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/sfx.spec.ts	src/game/runtime/sfx.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/simulation/battle-atom-restore.ts	src/game/runtime/battle-atom-restore.ts
+T00	搬移或整併	src/widgets/battle-arena/model/simulation/battle-buffs.ts	src/game/runtime/battle-buffs.ts
+T00	搬移或整併	src/widgets/battle-arena/model/simulation/battle-deity-effects.ts	src/game/runtime/battle-deity-effects.ts
+T00	搬移或整併	src/widgets/battle-arena/model/simulation/battle-endless.ts	src/game/runtime/battle-endless.ts
+T00	搬移或整併	src/widgets/battle-arena/model/simulation/battle-finish.ts	src/game/runtime/battle-finish.ts
+T00	搬移或整併	src/widgets/battle-arena/model/simulation/battle-fixed-step.ts	src/game/runtime/battle-fixed-step.ts
+T00	搬移或整併	src/widgets/battle-arena/model/simulation/battle-initialization.ts	src/game/runtime/battle-initialization.ts
+T00	搬移或整併	src/widgets/battle-arena/model/simulation/battle-monster-damage.ts	src/game/runtime/battle-monster-damage.ts
+T00	搬移或整併	src/widgets/battle-arena/model/simulation/battle-monster-death.ts	src/game/runtime/battle-monster-death.ts
+T00	搬移或整併	src/widgets/battle-arena/model/simulation/battle-monsters.ts	src/game/runtime/battle-monsters.ts
+T00	搬移或整併	src/widgets/battle-arena/model/simulation/battle-picker-actions.ts	src/game/runtime/battle-picker-actions.ts
+T00	搬移或整併	src/widgets/battle-arena/model/simulation/battle-picker-rolls.ts	src/game/runtime/battle-picker-rolls.ts
+T00	搬移或整併	src/widgets/battle-arena/model/simulation/battle-pickup-collection.ts	src/game/runtime/battle-pickup-collection.ts
+T00	搬移或整併	src/widgets/battle-arena/model/simulation/battle-player-damage.ts	src/game/runtime/battle-player-damage.ts
+T00	搬移或整併	src/widgets/battle-arena/model/simulation/battle-player-motion.ts	src/game/runtime/battle-player-motion.ts
+T00	搬移或整併	src/widgets/battle-arena/model/simulation/battle-player-statuses.ts	src/game/runtime/battle-player-statuses.ts
+T00	搬移或整併	src/widgets/battle-arena/model/simulation/battle-projectiles.ts	src/game/runtime/battle-projectiles.ts
+T00	搬移或整併	src/widgets/battle-arena/model/simulation/battle-run-controls.ts	src/game/runtime/battle-run-controls.ts
+T00	搬移或整併	src/widgets/battle-arena/model/simulation/battle-run-items.ts	src/game/runtime/battle-run-items.ts
+T00	搬移或整併	src/widgets/battle-arena/model/simulation/battle-runtime-state.ts	src/game/runtime/battle-runtime-state.ts
+T00	搬移或整併	src/widgets/battle-arena/model/simulation/battle-simulation-context.ts	src/game/runtime/battle-simulation-context.ts
+T00	搬移或整併	src/widgets/battle-arena/model/simulation/battle-simulator.spec.ts	src/game/runtime/battle-simulator.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/simulation/battle-simulator.ts	src/game/runtime/battle-simulator.ts
+T00	搬移或整併	src/widgets/battle-arena/model/simulation/battle-skill-host.ts	src/game/runtime/battle-skill-host.ts
+T00	搬移或整併	src/widgets/battle-arena/model/simulation/battle-snapshot-restore.ts	src/game/runtime/battle-snapshot-restore.ts
+T00	搬移或整併	src/widgets/battle-arena/model/simulation/battle-snapshot-write.ts	src/game/runtime/battle-snapshot-write.ts
+T00	搬移或整併	src/widgets/battle-arena/model/simulation/battle-stat-projection.ts	src/game/runtime/battle-stat-projection.ts
+T00	搬移或整併	src/widgets/battle-arena/model/simulation/battle-state-view.ts	src/game/runtime/battle-state-view.ts
+T00	搬移或整併	src/widgets/battle-arena/model/simulation/battle-step.ts	src/game/runtime/battle-step.ts
+T00	搬移或整併	src/widgets/battle-arena/model/simulation/battle-story-actions.ts	src/game/runtime/battle-story-actions.ts
+T00	搬移或整併	src/widgets/battle-arena/model/simulation/battle-talent-effects.ts	src/game/runtime/battle-talent-effects.ts
+T00	搬移或整併	src/widgets/battle-arena/model/simulation/battle-targeting.ts	src/game/runtime/battle-targeting.ts
+T00	搬移或整併	src/widgets/battle-arena/model/simulation/battle-test-actions.ts	src/game/runtime/battle-test-actions.ts
+T00	搬移或整併	src/widgets/battle-arena/model/simulation/battle-vending.ts	src/game/runtime/battle-vending.ts
+T00	搬移或整併	src/widgets/battle-arena/model/simulation/battle-zones.ts	src/game/runtime/battle-zones.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skill-atoms.integration.spec.ts	src/game/skills/skill-atoms.integration.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skill-closure-audio.integration.spec.ts	src/game/skills/skill-closure-audio.integration.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skill-cooldown-range.spec.ts	src/game/skills/skill-cooldown-range.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skill-impact-timing.integration.spec.ts	src/game/skills/skill-impact-timing.integration.spec.ts
+T00	測試與替身	src/widgets/battle-arena/model/skill-level-affix.integration.spec.ts	src/game/equipment/skill-level-affix.integration.spec.ts | src/web/ui/item/model/item-display.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skill-levels.integration.spec.ts	src/game/skills/skill-levels.integration.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skill-wiki-targets.spec.ts	src/game/skills/skill-wiki-targets.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/active-skill-casts.ts	src/game/skills/active-skill-casts.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/casts/acolyte/index.ts	src/game/skills/casts/acolyte/index.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/casts/archer/index.ts	src/game/skills/casts/archer/index.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/casts/archer/projectiles.ts	src/game/skills/casts/archer/projectiles.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/casts/gunslinger/index.ts	src/game/skills/casts/gunslinger/index.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/casts/mage/index.ts	src/game/skills/casts/mage/index.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/casts/mage/sage.ts	src/game/skills/casts/mage/sage.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/casts/mage/second-job.ts	src/game/skills/casts/mage/second-job.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/casts/merchant/index.ts	src/game/skills/casts/merchant/index.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/casts/ninja/index.ts	src/game/skills/casts/ninja/index.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/casts/registry.spec.ts	src/game/skills/casts/registry.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/casts/registry.ts	src/game/skills/casts/registry.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/casts/shared/area.ts	src/game/skills/casts/shared/area.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/casts/shared/dedicated-adapter.ts	src/game/skills/casts/shared/dedicated-adapter.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/casts/shared/handler.ts	src/game/skills/casts/shared/handler.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/casts/shared/strongest-target.ts	src/game/skills/casts/shared/strongest-target.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/casts/swordsman/dedicated.ts	src/game/skills/casts/swordsman/dedicated.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/casts/swordsman/index.ts	src/game/skills/casts/swordsman/index.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/casts/swordsman/standard.ts	src/game/skills/casts/swordsman/standard.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/casts/taekwon/index.ts	src/game/skills/casts/taekwon/index.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/casts/thief/index.ts	src/game/skills/casts/thief/index.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/dedicated-skill-cast.ts	src/game/skills/dedicated-skill-cast.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/dedicated-skill-casts.ts	src/game/skills/dedicated-skill-casts.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/falcon-skill-casts.ts	src/game/skills/falcon-skill-casts.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/ground-skill-casts.ts	src/game/skills/ground-skill-casts.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/merchant-skill-casts.ts	src/game/skills/merchant-skill-casts.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/movement-skill-casts.ts	src/game/skills/movement-skill-casts.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/rules/skill-area.ts	src/game/skills/rules/skill-area.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/rules/skill-calculations.spec.ts	src/game/skills/rules/skill-calculations.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/rules/skill-deity.ts	src/game/skills/rules/skill-deity.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/rules/skill-upgrade-roll.ts	src/game/skills/rules/skill-upgrade-roll.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/rules/skill-values.ts	src/game/skills/rules/skill-values.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/rules/standalone-balance.ts	src/game/skills/rules/standalone-balance.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/second-job-casts.integration.spec.ts	src/game/skills/second-job-casts.integration.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/second-job-casts.ts	src/game/skills/second-job-casts.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/skill-area-atoms.ts	src/game/skills/skill-area-atoms.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/skill-area-plans.ts	src/game/skills/skill-area-plans.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/skill-atom-executor.ts	src/game/skills/skill-atom-executor.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/skill-atom-snapshot.ts	src/game/skills/skill-atom-snapshot.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/skill-atom-types.ts	src/game/skills/skill-atom-types.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/skill-bolt-targets.ts	src/game/skills/skill-bolt-targets.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/skill-cone-targets.ts	src/game/skills/skill-cone-targets.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/skill-deity-effects.spec.ts	src/game/skills/skill-deity-effects.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/skill-deity-effects.ts	src/game/skills/skill-deity-effects.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/skill-deity.ts	src/game/skills/rules/skill-deity.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/skill-execution-host.spec.ts	src/game/skills/skill-execution-host.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/skill-execution-host.ts	src/game/skills/skill-execution-host.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/skill-executor.spec.ts	src/game/skills/skill-executor.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/skill-executor.ts	src/game/skills/skill-executor.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/skill-host-values.ts	src/game/skills/skill-host-values.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/skill-modifiers.ts	src/game/skills/skill-modifiers.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/skill-projectile-atom.ts	src/game/skills/skill-projectile-atom.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/skill-projectile-casts.ts	src/game/skills/skill-projectile-casts.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/skill-slots.ts	src/game/skills/skill-slots.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/skill-strike-atoms.ts	src/game/skills/skill-strike-atoms.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/skill-upgrades.ts	src/game/skills/skill-upgrades.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/standalone-balance.spec.ts	src/game/skills/standalone-balance.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/standalone-balance.ts	src/game/skills/rules/standalone-balance.ts
+T00	搬移或整併	src/widgets/battle-arena/model/skills/support-skill-casts.ts	src/game/skills/support-skill-casts.ts
+T00	搬移或整併	src/widgets/battle-arena/model/spawning/monster-chase-navigation.ts	src/game/spawning/monster-chase-navigation.ts
+T00	搬移或整併	src/widgets/battle-arena/model/spawning/monster-settlement.spec.ts	src/game/spawning/monster-settlement.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/spawning/monster-settlement.ts	src/game/spawning/monster-settlement.ts
+T00	搬移或整併	src/widgets/battle-arena/model/spawning/wave-spawner.ts	src/game/spawning/wave-spawner.ts
+T00	搬移或整併	src/widgets/battle-arena/model/stage-ramp.spec.ts	src/game/spawning/stage-ramp.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/start-skills.spec.ts	src/game/skills/start-skills.spec.ts
+T00	移除轉接	src/widgets/battle-arena/model/story/story-data.ts	src/game/stages/index.ts
+T00	移除轉接	src/widgets/battle-arena/model/story/story-frame.ts	src/game/presentation/story-frame.ts
+T00	搬移或整併	src/widgets/battle-arena/model/story/story-quest.rules.spec.ts	src/game/story/story-quest.rules.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/story/story-quest.rules.ts	src/game/story/story-quest.rules.ts
+T00	移除轉接	src/widgets/battle-arena/model/story/story-runtime.ts	src/game/story/story-runtime.ts
+T00	搬移或整併	src/widgets/battle-arena/model/sunken-boss-attacks.integration.spec.ts	src/game/bosses/sunken-boss-attacks.integration.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/talent-effects.schema.ts	src/game/talents/talent-effects.schema.ts
+T00	搬移或整併	src/widgets/battle-arena/model/talent-effects.ts	src/game/talents/talent-effects.catalog.ts
+T00	搬移或整併	src/widgets/battle-arena/model/talent-hooks-integration.spec.ts	src/game/talents/talent-hooks-integration.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/testing/snapshot-fixture.ts	src/game/testing/snapshot-fixture.ts
+T00	搬移或整併	src/widgets/battle-arena/model/tower-floors-card.spec.ts	src/game/modes/endless-tower/tower-floors-card.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/tower-floors-mode.spec.ts	src/game/modes/endless-tower/tower-floors-mode.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/wall-continuity.integration.spec.ts	src/game/runtime/wall-continuity.integration.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/wave-loot-picker-combo.spec.ts	src/game/runtime/wave-loot-picker-combo.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/wave-spawner-boss.spec.ts	src/game/spawning/wave-spawner-boss.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/wave-spawner-horde.spec.ts	src/game/spawning/wave-spawner-horde.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/wave37-mechanics.integration.spec.ts	src/game/runtime/wave37-mechanics.integration.spec.ts
+T00	測試與替身	src/widgets/battle-arena/model/wave46-mechanics.integration.spec.ts	src/web/adapters/run-progress/wave46-mechanics.integration.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/model/zero-damage-skills.integration.spec.ts	src/game/skills/zero-damage-skills.integration.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/byalan/index.ts	src/game/stages/byalan/index.ts
+T00	招式改用資料樹	src/widgets/battle-arena/stages/byalan/kraken-encounter.ts	src/game/monsters/data/boss-trees.data.json | src/game/bosses/atoms/encounters.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/deep_tide_rift/deep-tide-atoms.ts	src/game/bosses/deep_tide_rift/deep-tide-atoms.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/deep_tide_rift/deep-tide-attacks.ts	src/game/bosses/deep_tide_rift/deep-tide-attacks.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/deep_tide_rift/deep-tide-rift.integration.spec.ts	src/game/stages/deep_tide_rift/deep-tide-rift.integration.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/deep_tide_rift/deep-tide-tree.spec.ts	src/game/stages/deep_tide_rift/deep-tide-tree.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/deep_tide_rift/encounter.ts	src/game/bosses/deep_tide_rift/encounter.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/deep_tide_rift/index.ts	src/game/stages/deep_tide_rift/stage.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/deep_tide_rift/pillar-runtime.ts	src/game/bosses/deep_tide_rift/pillar-runtime.ts
+T00	招式改用資料樹	src/widgets/battle-arena/stages/festival/festival-encounter-atoms.ts	src/game/monsters/data/boss-trees.data.json | src/game/bosses/atoms/encounters.ts
+T00	招式改用資料樹	src/widgets/battle-arena/stages/festival/festival-encounter-queue.ts	src/game/monsters/data/boss-trees.data.json | src/game/bosses/atoms/encounters.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/festival/festival-encounter-runtime.ts	src/game/modes/festival/festival-encounter-runtime.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/festival/festival-encounter-tree.spec.ts	src/game/modes/festival/festival-encounter-tree.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/festival/festival-loot.ts	src/game/modes/festival/festival-loot.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/festival/festival-rare.ts	src/game/modes/festival/festival-rare.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/festival/festival-registry.spec.ts	src/game/modes/festival/festival-registry.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/festival/festival-visuals.ts	src/renderer/stages/festival/festival-visuals.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/festival/index.ts	src/game/modes/festival/index.ts
+T00	招式改用資料樹	src/widgets/battle-arena/stages/festival/ink-encounter-atoms.ts	src/game/monsters/data/boss-trees.data.json | src/game/bosses/atoms/encounters.ts
+T00	招式改用資料樹	src/widgets/battle-arena/stages/festival/ink-encounter-queue.ts	src/game/monsters/data/boss-trees.data.json | src/game/bosses/atoms/encounters.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/festival/ink-script.ts	src/game/monsters/stroke-patterns.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/festival/snake-lord.ts	src/game/bosses/stroke-path.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/festival/spring-hops.ts	src/game/modes/festival/spring-hops.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/geffen/geffen-encounter.ts	src/game/bosses/geffen/geffen-encounter.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/geffen/index.ts	src/game/stages/geffen/index.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/geffen/kobold-duel-visual.ts	src/renderer/stages/geffen/kobold-duel-visual.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/goblin_camp/index.ts	src/game/stages/goblin_camp/index.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/goblin_throne/encounter.ts	src/game/bosses/goblin_throne/encounter.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/goblin_throne/index.ts	src/game/stages/goblin_throne/index.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/goblin_throne/spawning.ts	src/game/stages/goblin_throne/spawning.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/louyang/index.ts	src/game/stages/louyang/index.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/maze/index.ts	src/game/stages/maze/index.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/orc_village/index.ts	src/game/stages/orc_village/index.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/payon/index.ts	src/game/stages/payon/index.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/payon_cave/index.ts	src/game/stages/payon_cave/index.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/payon_cave/moon-bell-guardian.ts	src/game/bosses/payon_cave/moon-bell-guardian.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/prt_castle/castle-elite-fight-view.ts	src/renderer/stages/prt_castle/castle-elite-fight-view.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/prt_castle/castle-elite-fight.spec.ts	src/game/stages/prt_castle/castle-elite-fight.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/prt_castle/castle-elite-fight.ts	src/game/stages/prt_castle/castle-elite-fight.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/prt_castle/encounter.ts	src/game/stages/prt_castle/encounter.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/prt_castle/index.ts	src/game/stages/prt_castle/index.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/prt_castle/story-controller.spec.ts	src/game/stages/prt_castle/story-controller.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/prt_castle/story-controller.ts	src/game/stages/prt_castle/story-controller.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/prt_castle/story-data.ts	src/game/stages/prt_castle/story-data.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/pyramid/attacks.ts	src/game/bosses/pyramid/attacks.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/pyramid/combat-snapshot.ts	src/game/saves/run-session/pyramid-combat-snapshot.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/pyramid/index.ts	src/game/stages/pyramid/index.ts
+T00	測試與替身	src/widgets/battle-arena/stages/pyramid/map-torch-visuals.spec.ts	src/web/adapters/battle/stages/map-torch-visuals.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/pyramid/map-torch-visuals.ts	src/renderer/stages/pyramid/map-torch-visuals.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/pyramid/modifiers.ts	src/game/stages/pyramid/modifiers.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/pyramid/spawning.ts	src/game/stages/pyramid/spawning.ts
+T00	測試與替身	src/widgets/battle-arena/stages/registry.spec.ts	src/web/adapters/battle/stages/registry.spec.ts
+T00	移除轉接	src/widgets/battle-arena/stages/registry.ts	src/game/stages/gameplay-registry.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/sewer/index.ts	src/game/stages/sewer/index.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/sewer/spawning.ts	src/game/stages/sewer/spawning.ts
+T00	移除轉接	src/widgets/battle-arena/stages/stage-module.ts	src/game/stages/rules.ts
+遷移期間	移除轉接	src/widgets/battle-arena/stages/story-rules.ts	src/game/stages/index.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/sunken/index.ts	src/game/stages/sunken/index.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/sunken/minimap.ts	src/game/stages/sunken/minimap.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/sunken/story-controller.spec.ts	src/game/stages/sunken/story-controller.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/sunken/story-controller.ts	src/game/stages/sunken/story-controller.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/sunken/story-data.ts	src/game/stages/sunken/story-data.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/sunken/story-view.ts	src/renderer/stages/sunken/story-view.ts
+T00	招式改用資料樹	src/widgets/battle-arena/stages/toy_factory/atoms.ts	src/game/monsters/data/boss-trees.data.json | src/game/bosses/atoms/encounters.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/toy_factory/attacks.ts	src/game/bosses/toy_factory/attacks.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/toy_factory/index.ts	src/game/stages/toy_factory/index.ts
+T00	搬移或整併	src/widgets/battle-arena/stages/toy_factory/runtime.ts	src/game/bosses/toy_factory/attacks.ts | src/game/stages/toy_factory/index.ts
+T00	搬移或整併	src/widgets/battle-arena/ui/battle-arena-canvas.component.ts	src/web/ui/game-canvas/battle-arena-canvas.component.ts
+T00	搬移或整併	src/widgets/battle-arena/ui/battle-arena-session.ts	src/web/adapters/battle/battle-arena-session.ts
+T00	搬移或整併	src/widgets/battle-arena/ui/battle-player-hit.integration.spec.ts	src/web/adapters/battle/battle-player-hit.integration.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/ui/battle-scene-translator.spec.ts	src/web/adapters/battle/battle-scene-translator.spec.ts
+T00	搬移或整併	src/widgets/battle-arena/ui/battle-story-boss.integration.spec.ts	src/web/adapters/battle/battle-story-boss.integration.spec.ts
+T00	搬移或整併	src/widgets/battle-hud/index.ts	src/web/ui/battle-hud/index.ts
+T00	搬移或整併	src/widgets/battle-hud/model/battle-hud.view.ts	src/web/ui/battle-hud/model/battle-hud.view.ts
+T00	搬移或整併	src/widgets/battle-hud/model/cooldown-progress.spec.ts	src/web/ui/battle-hud/model/cooldown-progress.spec.ts
+T00	搬移或整併	src/widgets/battle-hud/model/cooldown-progress.ts	src/web/ui/battle-hud/model/cooldown-progress.ts
+T00	搬移或整併	src/widgets/battle-hud/model/hp-bar-color.spec.ts	src/web/ui/battle-hud/model/hp-bar-color.spec.ts
+T00	搬移或整併	src/widgets/battle-hud/model/hp-bar-color.ts	src/web/ui/battle-hud/model/hp-bar-color.ts
+T00	搬移或整併	src/widgets/battle-hud/ui/battle-hud-bottom-bar.component.css	src/web/ui/battle-hud/ui/battle-hud-bottom-bar.component.css
+T00	搬移或整併	src/widgets/battle-hud/ui/battle-hud-bottom-bar.component.ts	src/web/ui/battle-hud/ui/battle-hud-bottom-bar.component.ts
+T00	搬移或整併	src/widgets/battle-hud/ui/battle-hud-minimap.component.css	src/web/ui/battle-hud/ui/battle-hud-minimap.component.css
+T00	搬移或整併	src/widgets/battle-hud/ui/battle-hud-minimap.component.ts	src/web/ui/battle-hud/ui/battle-hud-minimap.component.ts
+T00	搬移或整併	src/widgets/battle-hud/ui/battle-hud-stats-button.component.spec.ts	src/web/ui/battle-hud/ui/battle-hud-stats-button.component.spec.ts
+T00	搬移或整併	src/widgets/battle-hud/ui/battle-hud-stats-button.component.ts	src/web/ui/battle-hud/ui/battle-hud-stats-button.component.ts
+T00	搬移或整併	src/widgets/battle-hud/ui/battle-hud.component.css	src/web/ui/battle-hud/ui/battle-hud.component.css
+T00	搬移或整併	src/widgets/battle-hud/ui/battle-hud.component.spec.ts	src/web/ui/battle-hud/ui/battle-hud.component.spec.ts
+T00	搬移或整併	src/widgets/battle-hud/ui/battle-hud.component.ts	src/web/ui/battle-hud/ui/battle-hud.component.ts
+T00	搬移或整併	src/widgets/battle-stat-window/index.ts	src/web/ui/battle-stat-window/index.ts
+T00	搬移或整併	src/widgets/battle-stat-window/model/battle-stat-window.view.ts	src/web/ui/battle-stat-window/model/battle-stat-window.view.ts
+T00	搬移或整併	src/widgets/battle-stat-window/ui/battle-stat-window.component.spec.ts	src/web/ui/battle-stat-window/ui/battle-stat-window.component.spec.ts
+T00	搬移或整併	src/widgets/battle-stat-window/ui/battle-stat-window.component.ts	src/web/ui/battle-stat-window/ui/battle-stat-window.component.ts
+T00	搬移或整併	src/widgets/blacksmith/index.ts	src/web/pages/plaza/dialogs/blacksmith/index.ts
+T00	搬移或整併	src/widgets/blacksmith/model/blacksmith-upgrade.rules.ts	src/game/equipment/forge/blacksmith-upgrade.rules.ts
+T00	搬移或整併	src/widgets/blacksmith/model/blacksmith.rules.spec.ts	src/game/equipment/forge/blacksmith.rules.spec.ts
+T00	搬移或整併	src/widgets/blacksmith/model/blacksmith.rules.ts	src/game/equipment/forge/blacksmith.rules.ts
+T00	搬移或整併	src/widgets/blacksmith/model/forge-workshop.spec.ts	src/game/equipment/forge/forge-workshop.spec.ts
+T00	搬移或整併	src/widgets/blacksmith/ui/blacksmith-dialog.component.spec.ts	src/web/pages/plaza/dialogs/blacksmith/ui/blacksmith-dialog.component.spec.ts
+T00	搬移或整併	src/widgets/blacksmith/ui/blacksmith-dialog.component.ts	src/web/pages/plaza/dialogs/blacksmith/ui/blacksmith-dialog.component.ts
+T00	搬移或整併	src/widgets/blacksmith/ui/blacksmith-upgrade-panel.component.css	src/web/pages/plaza/dialogs/blacksmith/ui/blacksmith-upgrade-panel.component.css
+T00	搬移或整併	src/widgets/blacksmith/ui/blacksmith-upgrade-panel.component.html	src/web/pages/plaza/dialogs/blacksmith/ui/blacksmith-upgrade-panel.component.html
+T00	搬移或整併	src/widgets/blacksmith/ui/blacksmith-upgrade-panel.component.ts	src/web/pages/plaza/dialogs/blacksmith/ui/blacksmith-upgrade-panel.component.ts
+T00	搬移或整併	src/widgets/character-panel/index.ts	src/web/pages/plaza/dialogs/character-panel/index.ts
+T00	搬移或整併	src/widgets/character-panel/model/card-panel-details.ts	src/web/pages/plaza/dialogs/character-panel/model/card-panel-details.ts
+T00	搬移或整併	src/widgets/character-panel/model/character-panel.rules.spec.ts	src/game/equipment/loadouts/character-gear.rules.spec.ts
+T00	搬移或整併	src/widgets/character-panel/model/character-panel.rules.ts	src/game/equipment/loadouts/character-gear.rules.ts
+T00	搬移或整併	src/widgets/character-panel/model/character-panel.types.ts	src/web/pages/plaza/dialogs/character-panel/model/character-panel.types.ts
+遷移期間	搬移或整併	src/widgets/character-panel/model/combat-stats.ts	src/game/characters/stats/compute-battle-stats.ts
+T00	搬移或整併	src/widgets/character-panel/model/gear-socket.rules.spec.ts	src/game/equipment/sockets/gear-socket.rules.spec.ts
+T00	搬移或整併	src/widgets/character-panel/model/gear-socket.rules.ts	src/game/equipment/sockets/gear-socket.rules.ts
+T00	搬移或整併	src/widgets/character-panel/ui/card-socket-panel.component.ts	src/web/pages/plaza/dialogs/character-panel/ui/card-socket-panel.component.ts
+T00	搬移或整併	src/widgets/character-panel/ui/cards-tab.component.spec.ts	src/web/pages/plaza/dialogs/character-panel/ui/cards-tab.component.spec.ts
+T00	搬移或整併	src/widgets/character-panel/ui/cards-tab.component.ts	src/web/pages/plaza/dialogs/character-panel/ui/cards-tab.component.ts
+T00	搬移或整併	src/widgets/character-panel/ui/character-panel.component.css	src/web/pages/plaza/dialogs/character-panel/ui/character-panel.component.css
+T00	搬移或整併	src/widgets/character-panel/ui/character-panel.component.spec.ts	src/web/pages/plaza/dialogs/character-panel/ui/character-panel.component.spec.ts
+T00	搬移或整併	src/widgets/character-panel/ui/character-panel.component.ts	src/web/pages/plaza/dialogs/character-panel/ui/character-panel.component.ts
+T00	搬移或整併	src/widgets/character-panel/ui/equip-tab.component.spec.ts	src/web/pages/plaza/dialogs/character-panel/ui/equip-tab.component.spec.ts
+T00	搬移或整併	src/widgets/character-panel/ui/equip-tab.component.ts	src/web/pages/plaza/dialogs/character-panel/ui/equip-tab.component.ts
+T00	搬移或整併	src/widgets/character-panel/ui/gear-socket-panel.component.html	src/web/pages/plaza/dialogs/character-panel/ui/gear-socket-panel.component.html
+T00	搬移或整併	src/widgets/character-panel/ui/gear-socket-panel.component.ts	src/web/pages/plaza/dialogs/character-panel/ui/gear-socket-panel.component.ts
+T00	搬移或整併	src/widgets/character-panel/ui/inv-tab.component.spec.ts	src/web/pages/plaza/dialogs/character-panel/ui/inv-tab.component.spec.ts
+T00	搬移或整併	src/widgets/character-panel/ui/inv-tab.component.ts	src/web/pages/plaza/dialogs/character-panel/ui/inv-tab.component.ts
+T00	搬移或整併	src/widgets/character-panel/ui/stats-tab.component.spec.ts	src/web/pages/plaza/dialogs/character-panel/ui/stats-tab.component.spec.ts
+T00	搬移或整併	src/widgets/character-panel/ui/stats-tab.component.ts	src/web/pages/plaza/dialogs/character-panel/ui/stats-tab.component.ts
+T00	搬移或整併	src/widgets/character-panel/ui/talents-tab.component.ts	src/web/pages/plaza/dialogs/character-panel/ui/talents-tab.component.ts
+T00	移除轉接	src/widgets/chat-log/index.ts	src/web/ui/chat-log/index.ts
+T00	搬移或整併	src/widgets/chat-log/ui/chat-log.component.css	src/web/ui/chat-log/ui/chat-log.component.css
+T00	搬移或整併	src/widgets/chat-log/ui/chat-log.component.html	src/web/ui/chat-log/ui/chat-log.component.html
+T00	搬移或整併	src/widgets/chat-log/ui/chat-log.component.spec.ts	src/web/ui/chat-log/ui/chat-log.component.spec.ts
+T00	搬移或整併	src/widgets/chat-log/ui/chat-log.component.ts	src/web/ui/chat-log/ui/chat-log.component.ts
+T00	搬移或整併	src/widgets/cosmetics/index.ts	src/web/pages/plaza/dialogs/cosmetics/index.ts
+T00	搬移或整併	src/widgets/cosmetics/ui/cosmetics.component.spec.ts	src/web/pages/plaza/dialogs/cosmetics/ui/cosmetics.component.spec.ts
+T00	搬移或整併	src/widgets/cosmetics/ui/cosmetics.component.ts	src/web/pages/plaza/dialogs/cosmetics/ui/cosmetics.component.ts
+T00	搬移或整併	src/widgets/dps-meter/index.ts	src/web/ui/dps-meter/index.ts
+T00	搬移或整併	src/widgets/dps-meter/model/dps-meter.rules.spec.ts	src/web/ui/dps-meter/model/dps-meter.rules.spec.ts
+T00	搬移或整併	src/widgets/dps-meter/model/dps-meter.rules.ts	src/web/ui/dps-meter/model/dps-meter.rules.ts
+T00	搬移或整併	src/widgets/dps-meter/model/dps-meter.view.ts	src/web/ui/dps-meter/model/dps-meter.view.ts
+T00	搬移或整併	src/widgets/dps-meter/ui/dps-meter.component.spec.ts	src/web/ui/dps-meter/ui/dps-meter.component.spec.ts
+T00	搬移或整併	src/widgets/dps-meter/ui/dps-meter.component.ts	src/web/ui/dps-meter/ui/dps-meter.component.ts
+T00	搬移或整併	src/widgets/drop-reveal/index.ts	src/web/ui/drop-reveal/index.ts
+T00	搬移或整併	src/widgets/drop-reveal/model/drop-reveal.view.ts	src/web/ui/drop-reveal/model/drop-reveal.view.ts
+T00	搬移或整併	src/widgets/drop-reveal/ui/drop-reveal.component.css	src/web/ui/drop-reveal/ui/drop-reveal.component.css
+T00	搬移或整併	src/widgets/drop-reveal/ui/drop-reveal.component.html	src/web/ui/drop-reveal/ui/drop-reveal.component.html
+T00	搬移或整併	src/widgets/drop-reveal/ui/drop-reveal.component.spec.ts	src/web/ui/drop-reveal/ui/drop-reveal.component.spec.ts
+T00	搬移或整併	src/widgets/drop-reveal/ui/drop-reveal.component.ts	src/web/ui/drop-reveal/ui/drop-reveal.component.ts
+T00	搬移或整併	src/widgets/entry-backdrop/index.ts	src/web/ui/entry-backdrop/index.ts
+T00	搬移或整併	src/widgets/entry-backdrop/ui/entry-backdrop.component.spec.ts	src/web/ui/entry-backdrop/ui/entry-backdrop.component.spec.ts
+T00	搬移或整併	src/widgets/entry-backdrop/ui/entry-backdrop.component.ts	src/web/ui/entry-backdrop/ui/entry-backdrop.component.ts
+T00	搬移或整併	src/widgets/entry-toolbar/index.ts	src/web/ui/entry-toolbar/index.ts
+T00	搬移或整併	src/widgets/entry-toolbar/ui/entry-toolbar.component.spec.ts	src/web/ui/entry-toolbar/ui/entry-toolbar.component.spec.ts
+T00	搬移或整併	src/widgets/entry-toolbar/ui/entry-toolbar.component.ts	src/web/ui/entry-toolbar/ui/entry-toolbar.component.ts
+T00	搬移或整併	src/widgets/festival/index.ts	src/web/pages/plaza/dialogs/festival/index.ts
+T00	搬移或整併	src/widgets/festival/model/festival.rules.spec.ts	src/game/modes/festival/festival.rules.spec.ts
+T00	搬移或整併	src/widgets/festival/model/festival.rules.ts	src/game/modes/festival/festival.rules.ts
+遷移期間	搬移或整併	src/widgets/festival/model/rewards.ts	src/game/stages/index.ts
+T00	搬移或整併	src/widgets/festival/ui/festival-dialog.component.spec.ts	src/web/pages/plaza/dialogs/festival/ui/festival-dialog.component.spec.ts
+T00	搬移或整併	src/widgets/festival/ui/festival-dialog.component.ts	src/web/pages/plaza/dialogs/festival/ui/festival-dialog.component.ts
+T00	搬移或整併	src/widgets/jeweler/index.ts	src/web/pages/plaza/dialogs/jeweler/index.ts
+T00	搬移或整併	src/widgets/jeweler/model/jeweler.rules.spec.ts	src/game/equipment/sockets/jeweler.rules.spec.ts
+T00	搬移或整併	src/widgets/jeweler/model/jeweler.rules.ts	src/game/equipment/sockets/jeweler.rules.ts
+T00	搬移或整併	src/widgets/jeweler/ui/jeweler-dialog.component.spec.ts	src/web/pages/plaza/dialogs/jeweler/ui/jeweler-dialog.component.spec.ts
+T00	搬移或整併	src/widgets/jeweler/ui/jeweler-dialog.component.ts	src/web/pages/plaza/dialogs/jeweler/ui/jeweler-dialog.component.ts
+T00	搬移或整併	src/widgets/level-up-picker/index.ts	src/web/ui/level-up-picker/index.ts
+T00	搬移或整併	src/widgets/level-up-picker/model/picker-chest-copy.spec.ts	src/web/ui/level-up-picker/model/picker-chest-copy.spec.ts
+T00	搬移或整併	src/widgets/level-up-picker/model/picker-line-format.spec.ts	src/web/ui/level-up-picker/model/picker-line-format.spec.ts
+T00	搬移或整併	src/widgets/level-up-picker/model/picker-line-format.ts	src/web/ui/level-up-picker/model/picker-line-format.ts
+T00	搬移或整併	src/widgets/level-up-picker/model/picker-skill-copy.ts	src/web/ui/level-up-picker/model/picker-skill-copy.ts
+T00	搬移或整併	src/widgets/level-up-picker/model/picker-view.ts	src/web/ui/level-up-picker/model/picker-view.ts
+T00	搬移或整併	src/widgets/level-up-picker/ui/level-up-picker-aura.css	src/web/ui/level-up-picker/ui/level-up-picker-aura.css
+T00	搬移或整併	src/widgets/level-up-picker/ui/level-up-picker-chest.css	src/web/ui/level-up-picker/ui/level-up-picker-chest.css
+T00	搬移或整併	src/widgets/level-up-picker/ui/level-up-picker-effects.css	src/web/ui/level-up-picker/ui/level-up-picker-effects.css
+T00	搬移或整併	src/widgets/level-up-picker/ui/level-up-picker.component.css	src/web/ui/level-up-picker/ui/level-up-picker.component.css
+T00	搬移或整併	src/widgets/level-up-picker/ui/level-up-picker.component.html	src/web/ui/level-up-picker/ui/level-up-picker.component.html
+T00	搬移或整併	src/widgets/level-up-picker/ui/level-up-picker.component.spec.ts	src/web/ui/level-up-picker/ui/level-up-picker.component.spec.ts
+T00	搬移或整併	src/widgets/level-up-picker/ui/level-up-picker.component.ts	src/web/ui/level-up-picker/ui/level-up-picker.component.ts
+T00	搬移或整併	src/widgets/level-up-picker/ui/quality-mist.png	src/web/ui/level-up-picker/ui/quality-mist.png
+T00	搬移或整併	src/widgets/npc-shop/index.ts	src/web/pages/plaza/dialogs/npc-shop/index.ts
+T00	搬移或整併	src/widgets/npc-shop/ui/npc-shop.component.css	src/web/pages/plaza/dialogs/npc-shop/ui/npc-shop.component.css
+T00	搬移或整併	src/widgets/npc-shop/ui/npc-shop.component.html	src/web/pages/plaza/dialogs/npc-shop/ui/npc-shop.component.html
+T00	搬移或整併	src/widgets/npc-shop/ui/npc-shop.component.spec.ts	src/web/pages/plaza/dialogs/npc-shop/ui/npc-shop.component.spec.ts
+T00	搬移或整併	src/widgets/npc-shop/ui/npc-shop.component.ts	src/web/pages/plaza/dialogs/npc-shop/ui/npc-shop.component.ts
+T00	移除轉接	src/widgets/options/index.ts	src/web/ui/options/index.ts
+T00	搬移或整併	src/widgets/options/ui/options.component.spec.ts	src/web/ui/options/ui/options.component.spec.ts
+T00	搬移或整併	src/widgets/options/ui/options.component.ts	src/web/ui/options/ui/options.component.ts
+T00	搬移或整併	src/widgets/pause-summary/index.ts	src/web/ui/pause-summary/index.ts
+T00	搬移或整併	src/widgets/pause-summary/model/dps-summary.rules.spec.ts	src/web/ui/pause-summary/model/dps-summary.rules.spec.ts
+T00	搬移或整併	src/widgets/pause-summary/model/dps-summary.rules.ts	src/web/ui/pause-summary/model/dps-summary.rules.ts
+T00	搬移或整併	src/widgets/pause-summary/model/pause-quit.rules.spec.ts	src/web/ui/pause-summary/model/pause-quit.rules.spec.ts
+T00	搬移或整併	src/widgets/pause-summary/model/pause-quit.rules.ts	src/web/ui/pause-summary/model/pause-quit.rules.ts
+T00	搬移或整併	src/widgets/pause-summary/ui/pause-summary.component.spec.ts	src/web/ui/pause-summary/ui/pause-summary.component.spec.ts
+T00	搬移或整併	src/widgets/pause-summary/ui/pause-summary.component.ts	src/web/ui/pause-summary/ui/pause-summary.component.ts
+T00	搬移或整併	src/widgets/pause-summary/ui/summary-loot.component.ts	src/web/ui/pause-summary/ui/summary-loot.component.ts
+T00	搬移或整併	src/widgets/petkeeper/index.ts	src/web/pages/plaza/dialogs/petkeeper/index.ts
+T00	搬移或整併	src/widgets/petkeeper/model/petkeeper-name-key.ts	src/web/pages/plaza/dialogs/petkeeper/model/petkeeper-name-key.ts
+T00	搬移或整併	src/widgets/petkeeper/ui/pet-training-panel.component.css	src/web/pages/plaza/dialogs/petkeeper/ui/pet-training-panel.component.css
+T00	搬移或整併	src/widgets/petkeeper/ui/pet-training-panel.component.html	src/web/pages/plaza/dialogs/petkeeper/ui/pet-training-panel.component.html
+T00	搬移或整併	src/widgets/petkeeper/ui/pet-training-panel.component.ts	src/web/pages/plaza/dialogs/petkeeper/ui/pet-training-panel.component.ts
+T00	搬移或整併	src/widgets/petkeeper/ui/petkeeper.component.css	src/web/pages/plaza/dialogs/petkeeper/ui/petkeeper.component.css
+T00	搬移或整併	src/widgets/petkeeper/ui/petkeeper.component.html	src/web/pages/plaza/dialogs/petkeeper/ui/petkeeper.component.html
+T00	搬移或整併	src/widgets/petkeeper/ui/petkeeper.component.spec.ts	src/web/pages/plaza/dialogs/petkeeper/ui/petkeeper.component.spec.ts
+T00	搬移或整併	src/widgets/petkeeper/ui/petkeeper.component.ts	src/web/pages/plaza/dialogs/petkeeper/ui/petkeeper.component.ts
+T00	搬移或整併	src/widgets/profile-bar/index.ts	src/web/pages/character-select/panels/profile-bar/index.ts
+T00	搬移或整併	src/widgets/profile-bar/model/portrait.ts	src/web/pages/character-select/panels/profile-bar/model/portrait.ts
+T00	搬移或整併	src/widgets/profile-bar/ui/monster-portrait.component.ts	src/web/pages/character-select/panels/profile-bar/ui/monster-portrait.component.ts
+T00	搬移或整併	src/widgets/profile-bar/ui/profile-bar.component.ts	src/web/pages/character-select/panels/profile-bar/ui/profile-bar.component.ts
+T00	搬移或整併	src/widgets/special-dungeons/index.ts	src/web/pages/plaza/dialogs/special-dungeons/index.ts
+T00	搬移或整併	src/widgets/special-dungeons/model/special-dungeons.rules.spec.ts	src/game/stages/selection/special-dungeons.rules.spec.ts
+T00	搬移或整併	src/widgets/special-dungeons/model/special-dungeons.rules.ts	src/game/stages/selection/special-dungeons.rules.ts
+T00	搬移或整併	src/widgets/special-dungeons/ui/special-dungeons-dialog.component.css	src/web/pages/plaza/dialogs/special-dungeons/ui/special-dungeons-dialog.component.css
+T00	搬移或整併	src/widgets/special-dungeons/ui/special-dungeons-dialog.component.html	src/web/pages/plaza/dialogs/special-dungeons/ui/special-dungeons-dialog.component.html
+T00	搬移或整併	src/widgets/special-dungeons/ui/special-dungeons-dialog.component.ts	src/web/pages/plaza/dialogs/special-dungeons/ui/special-dungeons-dialog.component.ts
+T00	搬移或整併	src/widgets/stage-select/api/stages-seen.repository.ts	src/web/adapters/stages-seen/index.ts
+T00	搬移或整併	src/widgets/stage-select/index.ts	src/web/pages/plaza/dialogs/stage-select/index.ts
+T00	搬移或整併	src/widgets/stage-select/model/stage-select.rules.spec.ts	src/game/stages/selection/stage-select.rules.spec.ts
+T00	搬移或整併	src/widgets/stage-select/model/stage-select.rules.ts	src/game/stages/selection/stage-select.rules.ts
+T00	搬移或整併	src/widgets/stage-select/ui/stage-select-dialog.component.css	src/web/pages/plaza/dialogs/stage-select/ui/stage-select-dialog.component.css
+T00	搬移或整併	src/widgets/stage-select/ui/stage-select-dialog.component.html	src/web/pages/plaza/dialogs/stage-select/ui/stage-select-dialog.component.html
+T00	搬移或整併	src/widgets/stage-select/ui/stage-select-dialog.component.spec.ts	src/web/pages/plaza/dialogs/stage-select/ui/stage-select-dialog.component.spec.ts
+T00	搬移或整併	src/widgets/stage-select/ui/stage-select-dialog.component.ts	src/web/pages/plaza/dialogs/stage-select/ui/stage-select-dialog.component.ts
+T00	搬移或整併	src/widgets/towerkeeper/index.ts	src/web/pages/plaza/dialogs/towerkeeper/index.ts
+T00	搬移或整併	src/widgets/towerkeeper/ui/towerkeeper.component.css	src/web/pages/plaza/dialogs/towerkeeper/ui/towerkeeper.component.css
+T00	搬移或整併	src/widgets/towerkeeper/ui/towerkeeper.component.html	src/web/pages/plaza/dialogs/towerkeeper/ui/towerkeeper.component.html
+T00	搬移或整併	src/widgets/towerkeeper/ui/towerkeeper.component.spec.ts	src/web/pages/plaza/dialogs/towerkeeper/ui/towerkeeper.component.spec.ts
+T00	搬移或整併	src/widgets/towerkeeper/ui/towerkeeper.component.ts	src/web/pages/plaza/dialogs/towerkeeper/ui/towerkeeper.component.ts
+T00	搬移或整併	src/widgets/wiki/data/wiki-combat.data.json	src/web/ui/wiki/data/wiki-combat.data.json
+T00	搬移或整併	src/widgets/wiki/data/wiki-combat.schema.json	src/web/ui/wiki/data/wiki-combat.schema.json
+T00	搬移或整併	src/widgets/wiki/data/wiki-loot.data.json	src/web/ui/wiki/data/wiki-loot.data.json
+T00	搬移或整併	src/widgets/wiki/data/wiki-loot.schema.json	src/web/ui/wiki/data/wiki-loot.schema.json
+T00	移除轉接	src/widgets/wiki/index.ts	src/web/ui/wiki/index.ts
+T00	搬移或整併	src/widgets/wiki/model/wiki-combat.schema.ts	src/web/ui/wiki/wiki-combat.schema.ts
+T00	搬移或整併	src/widgets/wiki/model/wiki-combat.ts	src/web/ui/wiki/model/wiki-combat.ts
+T00	搬移或整併	src/widgets/wiki/model/wiki-equipment-labels.ts	src/web/ui/wiki/model/wiki-equipment-labels.ts
+T00	搬移或整併	src/widgets/wiki/model/wiki-loot.schema.ts	src/web/ui/wiki/wiki-loot.schema.ts
+T00	搬移或整併	src/widgets/wiki/model/wiki-loot.ts	src/web/ui/wiki/model/wiki-loot.ts
+T00	搬移或整併	src/widgets/wiki/model/wiki-presentation.ts	src/web/ui/wiki/model/wiki-presentation.ts
+T00	搬移或整併	src/widgets/wiki/model/wiki-translations.ts	src/web/ui/wiki/model/wiki-translations.ts
+T00	搬移或整併	src/widgets/wiki/model/wiki.catalog.spec.ts	src/web/ui/wiki/model/wiki.catalog.spec.ts
+T00	搬移或整併	src/widgets/wiki/model/wiki.catalog.ts	src/web/ui/wiki/model/wiki.catalog.ts
+T00	搬移或整併	src/widgets/wiki/ui/wiki-chart.component.css	src/web/ui/wiki/ui/wiki-chart.component.css
+T00	搬移或整併	src/widgets/wiki/ui/wiki-chart.component.ts	src/web/ui/wiki/ui/wiki-chart.component.ts
+T00	搬移或整併	src/widgets/wiki/ui/wiki-combat.component.css	src/web/ui/wiki/ui/wiki-combat.component.css
+T00	搬移或整併	src/widgets/wiki/ui/wiki-combat.component.html	src/web/ui/wiki/ui/wiki-combat.component.html
+T00	搬移或整併	src/widgets/wiki/ui/wiki-combat.component.ts	src/web/ui/wiki/ui/wiki-combat.component.ts
+T00	搬移或整併	src/widgets/wiki/ui/wiki-dialog-sections.css	src/web/ui/wiki/ui/wiki-dialog-sections.css
+T00	搬移或整併	src/widgets/wiki/ui/wiki-dialog.component.css	src/web/ui/wiki/ui/wiki-dialog.component.css
+T00	搬移或整併	src/widgets/wiki/ui/wiki-dialog.component.spec.ts	src/web/ui/wiki/ui/wiki-dialog.component.spec.ts
+T00	搬移或整併	src/widgets/wiki/ui/wiki-dialog.component.ts	src/web/ui/wiki/ui/wiki-dialog.component.ts
+T00	搬移或整併	src/widgets/wiki/ui/wiki-jobs.component.css	src/web/ui/wiki/ui/wiki-jobs.component.css
+T00	搬移或整併	src/widgets/wiki/ui/wiki-jobs.component.html	src/web/ui/wiki/ui/wiki-jobs.component.html
+T00	搬移或整併	src/widgets/wiki/ui/wiki-jobs.component.ts	src/web/ui/wiki/ui/wiki-jobs.component.ts
+T00	搬移或整併	src/widgets/wiki/ui/wiki-loot.component.css	src/web/ui/wiki/ui/wiki-loot.component.css
+T00	搬移或整併	src/widgets/wiki/ui/wiki-loot.component.html	src/web/ui/wiki/ui/wiki-loot.component.html
+T00	搬移或整併	src/widgets/wiki/ui/wiki-loot.component.ts	src/web/ui/wiki/ui/wiki-loot.component.ts
+T00	搬移或整併	src/widgets/wiki/ui/wiki-reference-expanded-cards.spec.ts	src/web/ui/wiki/ui/wiki-reference-expanded-cards.spec.ts
+T00	搬移或整併	src/widgets/wiki/ui/wiki-reference.component.css	src/web/ui/wiki/ui/wiki-reference.component.css
+T00	搬移或整併	src/widgets/wiki/ui/wiki-reference.component.html	src/web/ui/wiki/ui/wiki-reference.component.html
+T00	搬移或整併	src/widgets/wiki/ui/wiki-reference.component.ts	src/web/ui/wiki/ui/wiki-reference.component.ts
+T00	搬移或整併	src/widgets/wiki/ui/wiki-reference.css	src/web/ui/wiki/ui/wiki-reference.css
+T00	搬移或整併	src/widgets/wiki/ui/wiki-skills.component.css	src/web/ui/wiki/ui/wiki-skills.component.css
+T00	搬移或整併	src/widgets/wiki/ui/wiki-skills.component.html	src/web/ui/wiki/ui/wiki-skills.component.html
+T00	搬移或整併	src/widgets/wiki/ui/wiki-skills.component.ts	src/web/ui/wiki/ui/wiki-skills.component.ts
+T00	搬移或整併	src/widgets/wiki/ui/wiki-slider.component.css	src/web/ui/wiki/ui/wiki-slider.component.css
+T00	搬移或整併	src/widgets/wiki/ui/wiki-slider.component.ts	src/web/ui/wiki/ui/wiki-slider.component.ts
+T00	搬移或整併	src/widgets/wiki/ui/wiki-sprite.component.ts	src/web/ui/wiki/ui/wiki-sprite.component.ts
+T00	搬移或整併	src/widgets/wiki/ui/wiki-stage-labels.spec.ts	src/web/ui/wiki/ui/wiki-stage-labels.spec.ts
+遷移期間	現行檔案		src/engine/ai/behavior-tree/behavior-tree.spec.ts
+遷移期間	現行檔案		src/engine/ai/combat-action/events.ts
+遷移期間	現行檔案		src/engine/ai/combat-action/timeline.spec.ts
+遷移期間	現行檔案		src/engine/ai/combat-action/timeline.ts
+遷移期間	現行檔案		src/engine/navigation/grid-navigation.spec.ts
+遷移期間	現行檔案		src/engine/navigation/grid-navigation.ts
+遷移期間	現行檔案		src/engine/navigation/pointer.spec.ts
+遷移期間	現行檔案		src/engine/random/deterministic-rng.spec.ts
+遷移期間	現行檔案		src/engine/runtime/frame-clock.spec.ts
+遷移期間	現行檔案		src/engine/runtime/frame-clock.ts
+遷移期間	現行檔案		src/engine/spatial/separate-discs.spec.ts
+遷移期間	現行檔案		src/engine/spatial/separate-discs.ts
+遷移期間	現行檔案		src/game/achievements/achievement.constants.ts
+遷移期間	現行檔案		src/game/achievements/achievement.types.ts
+遷移期間	現行檔案		src/game/battle/index.ts
+遷移期間	現行檔案		src/game/bosses/atoms/area.ts
+遷移期間	現行檔案		src/game/bosses/atoms/dashes.ts
+遷移期間	現行檔案		src/game/bosses/atoms/formation.ts
+遷移期間	現行檔案		src/game/bosses/atoms/index.ts
+遷移期間	現行檔案		src/game/bosses/atoms/layouts.ts
+遷移期間	現行檔案		src/game/bosses/atoms/movement.ts
+遷移期間	現行檔案		src/game/bosses/atoms/parameters.ts
+遷移期間	現行檔案		src/game/bosses/atoms/patterns.ts
+遷移期間	現行檔案		src/game/bosses/atoms/season.ts
+遷移期間	現行檔案		src/game/bosses/atoms/siege.ts
+遷移期間	現行檔案		src/game/bosses/atoms/strokes.ts
+遷移期間	現行檔案		src/game/bosses/atoms/volleys.ts
+遷移期間	現行檔案		src/game/bosses/atoms/waves.ts
+遷移期間	現行檔案		src/game/bosses/behavior-tree.ts
+遷移期間	現行檔案		src/game/bosses/boss-atom-executor.spec.ts
+遷移期間	現行檔案		src/game/bosses/boss-brain.ts
+遷移期間	現行檔案		src/game/bosses/boss-state.ts
+遷移期間	現行檔案		src/game/bosses/formation-actions.spec.ts
+遷移期間	現行檔案		src/game/bosses/goblin-encounter-queue.ts
+遷移期間	現行檔案		src/game/bosses/kobold-encounter-queue.ts
+遷移期間	現行檔案		src/game/bosses/legacy-field.spec.ts
+遷移期間	現行檔案		src/game/bosses/legacy-field.ts
+遷移期間	現行檔案		src/game/bosses/legacy-ink.ts
+遷移期間	現行檔案		src/game/bosses/legacy-pyramid-task.spec.ts
+遷移期間	現行檔案		src/game/bosses/legacy-pyramid-task.ts
+遷移期間	現行檔案		src/game/bosses/legacy-workshop.ts
+遷移期間	現行檔案		src/game/bosses/pyramid-encounter-queue.ts
+遷移期間	現行檔案		src/game/bosses/resolution/actions.ts
+遷移期間	現行檔案		src/game/bosses/resolution/area-effects.ts
+遷移期間	現行檔案		src/game/bosses/resolution/cast-resources.ts
+遷移期間	現行檔案		src/game/bosses/resolution/charges.ts
+遷移期間	現行檔案		src/game/bosses/resolution/damage.ts
+遷移期間	現行檔案		src/game/bosses/resolution/effects.ts
+遷移期間	現行檔案		src/game/bosses/resolution/encounter-frame.ts
+遷移期間	現行檔案		src/game/bosses/resolution/encounters.ts
+遷移期間	現行檔案		src/game/bosses/resolution/festival.ts
+遷移期間	現行檔案		src/game/bosses/resolution/flight.ts
+遷移期間	現行檔案		src/game/bosses/resolution/goblin.ts
+遷移期間	現行檔案		src/game/bosses/resolution/handlers.ts
+遷移期間	現行檔案		src/game/bosses/resolution/impacts.ts
+遷移期間	現行檔案		src/game/bosses/resolution/incubation.ts
+遷移期間	現行檔案		src/game/bosses/resolution/kobold.ts
+遷移期間	現行檔案		src/game/bosses/resolution/motion-effects.ts
+遷移期間	現行檔案		src/game/bosses/resolution/movement.ts
+遷移期間	現行檔案		src/game/bosses/resolution/scheduler.spec.ts
+遷移期間	現行檔案		src/game/bosses/resolution/scheduler.ts
+遷移期間	現行檔案		src/game/bosses/resolution/strokes.ts
+遷移期間	現行檔案		src/game/bosses/resolution/timeline.spec.ts
+遷移期間	現行檔案		src/game/bosses/resolution/timeline.ts
+遷移期間	現行檔案		src/game/bosses/resolution/trace-zones.ts
+遷移期間	現行檔案		src/game/bosses/resolution/volleys.ts
+遷移期間	現行檔案		src/game/bosses/resolution/warnings.ts
+遷移期間	現行檔案		src/game/bosses/resolution/windups.ts
+遷移期間	現行檔案		src/game/bosses/resolution/zones.ts
+遷移期間	現行檔案		src/game/bosses/stroke-actions.spec.ts
+遷移期間	現行檔案		src/game/bosses/stroke-queue.ts
+遷移期間	現行檔案		src/game/bosses/telegraph.ts
+遷移期間	現行檔案		src/game/bosses/trace-cleanup.ts
+遷移期間	現行檔案		src/game/characters/character-jobs.catalog.ts
+遷移期間	現行檔案		src/game/characters/creation/draft-appearance.spec.ts
+遷移期間	現行檔案		src/game/characters/creation/draft-appearance.ts
+遷移期間	現行檔案		src/game/characters/name-filter.catalog.ts
+遷移期間	現行檔案		src/game/characters/stats/battle-stat-projection.ts
+遷移期間	現行檔案		src/game/characters/stats/index.ts
+遷移期間	現行檔案		src/game/characters/stats/primary-stats.ts
+遷移期間	現行檔案		src/game/characters/stats/stat-accumulator.ts
+遷移期間	現行檔案		src/game/characters/stats/stats.types.ts
+遷移期間	現行檔案		src/game/combat/action-node-schema.ts
+遷移期間	現行檔案		src/game/combat/area-state.ts
+遷移期間	現行檔案		src/game/combat/combat-overflow.integration.spec.ts
+遷移期間	現行檔案		src/game/combat/combo-state.ts
+遷移期間	現行檔案		src/game/combat/damage.types.ts
+遷移期間	現行檔案		src/game/combat/formulas.ts
+遷移期間	現行檔案		src/game/combat/hit.ts
+遷移期間	現行檔案		src/game/combat/index.ts
+遷移期間	現行檔案		src/game/cosmetics/cosmetics.types.ts
+遷移期間	現行檔案		src/game/cosmetics/data/tower-dyes.data.json
+遷移期間	現行檔案		src/game/cosmetics/data/tower-dyes.schema.json
+遷移期間	現行檔案		src/game/cosmetics/personal-selection.types.ts
+遷移期間	現行檔案		src/game/cosmetics/selection/stylist.rules.spec.ts
+遷移期間	現行檔案		src/game/cosmetics/tower-dyes.catalog.ts
+遷移期間	現行檔案		src/game/cosmetics/tower-dyes.schema.ts
+遷移期間	現行檔案		src/game/difficulty/difficulty.types.ts
+遷移期間	現行檔案		src/game/equipment/data/forge-qualities.schema.json
+遷移期間	現行檔案		src/game/equipment/equipment-text-keys.ts
+遷移期間	現行檔案		src/game/equipment/forge-qualities.schema.spec.ts
+遷移期間	現行檔案		src/game/equipment/forge-qualities.schema.ts
+遷移期間	現行檔案		src/game/equipment/forge-shield.rules.ts
+遷移期間	現行檔案		src/game/equipment/forge.constants.ts
+遷移期間	現行檔案		src/game/equipment/forge.types.ts
+遷移期間	現行檔案		src/game/equipment/gear-effects.catalog.ts
+遷移期間	現行檔案		src/game/equipment/loadouts/job-equipment.ts
+遷移期間	現行檔案		src/game/equipment/stats/gear-summary.spec.ts
+遷移期間	現行檔案		src/game/equipment/stats/gear-summary.ts
+遷移期間	現行檔案		src/game/equipment/weapon-type.spec.ts
+遷移期間	現行檔案		src/game/events/battle-event.ts
+遷移期間	現行檔案		src/game/events/battle-sound-cues.ts
+遷移期間	現行檔案		src/game/events/delivery.spec.ts
+遷移期間	現行檔案		src/game/events/delivery.ts
+遷移期間	現行檔案		src/game/events/loot.ts
+遷移期間	現行檔案		src/game/events/story.ts
+遷移期間	現行檔案		src/game/inventory/zeny-to-kafra.spec.ts
+遷移期間	現行檔案		src/game/items/affix-slots.catalog.ts
+遷移期間	現行檔案		src/game/items/affix-slots.schema.spec.ts
+遷移期間	現行檔案		src/game/items/affix-tiers.catalog.ts
+遷移期間	現行檔案		src/game/items/item-references.spec.ts
+遷移期間	現行檔案		src/game/items/item-tier.types.ts
+遷移期間	現行檔案		src/game/jobs/job-references.spec.ts
+遷移期間	現行檔案		src/game/jobs/jobs.catalog.ts
+遷移期間	現行檔案		src/game/loot/data/monster-drops.schema.json
+遷移期間	現行檔案		src/game/loot/index.ts
+遷移期間	現行檔案		src/game/loot/monster-drops.schema.ts
+遷移期間	現行檔案		src/game/loot/monster-drops.spec.ts
+遷移期間	現行檔案		src/game/loot/pickup-state.ts
+遷移期間	現行檔案		src/game/maps/maps.catalog.ts
+遷移期間	現行檔案		src/game/modes/endless-tower/endless-state.ts
+遷移期間	現行檔案		src/game/modes/endless-tower/playback.ts
+遷移期間	現行檔案		src/game/modes/endless-tower/skill-selection.spec.ts
+遷移期間	現行檔案		src/game/modes/endless-tower/skill-selection.ts
+遷移期間	現行檔案		src/game/modes/endless-tower/tower-seed.ts
+遷移期間	現行檔案		src/game/modes/endless-tower/tower-stats.ts
+遷移期間	現行檔案		src/game/modes/endless-tower/tower.catalog.ts
+遷移期間	現行檔案		src/game/modes/expedition/start.ts
+遷移期間	現行檔案		src/game/modes/festival/festival-encounter-queue.ts
+遷移期間	現行檔案		src/game/modes/index.ts
+遷移期間	現行檔案		src/game/modes/plaza/index.ts
+遷移期間	現行檔案		src/game/modes/run-modes.spec.ts
+遷移期間	現行檔案		src/game/modes/training/practice-controls.ts
+遷移期間	現行檔案		src/game/modes/training/practice-targets.ts
+遷移期間	現行檔案		src/game/monsters/boss-action-budget.ts
+遷移期間	現行檔案		src/game/monsters/boss-area-effects.ts
+遷移期間	現行檔案		src/game/monsters/boss-formation.ts
+遷移期間	現行檔案		src/game/monsters/boss-season.ts
+遷移期間	現行檔案		src/game/monsters/boss-siege.ts
+遷移期間	現行檔案		src/game/monsters/boss-strokes.ts
+遷移期間	現行檔案		src/game/monsters/boss-timeline.ts
+遷移期間	現行檔案		src/game/monsters/monsters.catalog.ts
+遷移期間	現行檔案		src/game/pets/data/pet-training-settings.data.json
+遷移期間	現行檔案		src/game/pets/data/pet-training-settings.schema.json
+遷移期間	現行檔案		src/game/pets/pet-state.ts
+遷移期間	現行檔案		src/game/pets/pet-training-settings.schema.ts
+遷移期間	現行檔案		src/game/pets/pet.constants.ts
+遷移期間	現行檔案		src/game/pets/pet.types.ts
+遷移期間	現行檔案		src/game/presentation/index.ts
+遷移期間	現行檔案		src/game/progression/index.ts
+遷移期間	現行檔案		src/game/progression/picker-state.ts
+遷移期間	現行檔案		src/game/progression/promotion-trial.catalog.ts
+遷移期間	現行檔案		src/game/progression/promotion-trial.types.ts
+遷移期間	現行檔案		src/game/progression/run-rewards.ts
+遷移期間	現行檔案		src/game/progression/run-settlement.ts
+遷移期間	現行檔案		src/game/run-items/chest-items.schema.ts
+遷移期間	現行檔案		src/game/run-items/data/chest-items.data.json
+遷移期間	現行檔案		src/game/run-items/data/chest-items.schema.json
+遷移期間	現行檔案		src/game/run-items/data/run-item-specs.data.json
+遷移期間	現行檔案		src/game/run-items/run-item-specs.catalog.ts
+遷移期間	現行檔案		src/game/run-items/run-item-specs.spec.ts
+遷移期間	現行檔案		src/game/runtime/battle-init.ts
+遷移期間	現行檔案		src/game/runtime/battle-input.ts
+遷移期間	現行檔案		src/game/runtime/battle-summary.ts
+遷移期間	現行檔案		src/game/runtime/debug-command.ts
+遷移期間	現行檔案		src/game/saves/clone-run-data.ts
+遷移期間	現行檔案		src/game/saves/run-session/checkpoint.ts
+遷移期間	現行檔案		src/game/saves/run-session/run-snapshot.catalog.ts
+遷移期間	現行檔案		src/game/saves/run-session/run-snapshot.ts
+遷移期間	現行檔案		src/game/saves/transfer/index.ts
+遷移期間	現行檔案		src/game/saves/transfer/transfer-save.spec.ts
+遷移期間	現行檔案		src/game/shop/index.ts
+遷移期間	現行檔案		src/game/skills/skill-levels.catalog.ts
+遷移期間	現行檔案		src/game/skills/skill-state.ts
+遷移期間	現行檔案		src/game/skills/skills.catalog.ts
+遷移期間	現行檔案		src/game/spawning/goblin-throne-waves.spec.ts
+遷移期間	現行檔案		src/game/spawning/wave-state.ts
+遷移期間	現行檔案		src/game/stages/deep_tide_rift/deep-tide-attacks.catalog.ts
+遷移期間	現行檔案		src/game/stages/deep_tide_rift/deep-tide-attacks.rules.ts
+遷移期間	現行檔案		src/game/stages/deep_tide_rift/deep-tide-attacks.spec.ts
+遷移期間	現行檔案		src/game/stages/deep_tide_rift/index.ts
+遷移期間	現行檔案		src/game/stages/gameplay-registry.spec.ts
+遷移期間	現行檔案		src/game/stages/monster-references.spec.ts
+遷移期間	現行檔案		src/game/stages/music.constants.ts
+遷移期間	現行檔案		src/game/stages/registry.spec.ts
+遷移期間	現行檔案		src/game/stages/registry.ts
+遷移期間	現行檔案		src/game/stages/selection/index.ts
+遷移期間	現行檔案		src/game/stages/selection/stage-gear-access.spec.ts
+遷移期間	現行檔案		src/game/stages/stage-module.ts
+遷移期間	現行檔案		src/game/story/index.ts
+遷移期間	現行檔案		src/game/story/story-data.ts
+遷移期間	現行檔案		src/game/talents/talent-effects.spec.ts
+遷移期間	現行檔案		src/renderer/presentation.spec.ts
+遷移期間	現行檔案		src/renderer/preview/index.ts
+遷移期間	現行檔案		src/renderer/preview/paperdoll-preview.spec.ts
+遷移期間	現行檔案		src/renderer/preview/paperdoll-preview.ts
+遷移期間	現行檔案		src/renderer/resources/paperdoll.types.ts
+遷移期間	現行檔案		src/renderer/resources/personal-appearance.ts
+遷移期間	現行檔案		src/renderer/resources/str.types.ts
+遷移期間	現行檔案		src/renderer/resources/terrain-resources.ts
+遷移期間	現行檔案		src/renderer/scene/battle-render-services.ts
+遷移期間	現行檔案		src/renderer/scene/battle-renderer.ts
+遷移期間	現行檔案		src/renderer/scene/battle-viewport.spec.ts
+遷移期間	現行檔案		src/renderer/scene/battle-viewport.ts
+遷移期間	現行檔案		src/renderer/scene/plaza/plaza-actors.ts
+遷移期間	現行檔案		src/renderer/scene/projectile-batch.spec.ts
+遷移期間	現行檔案		src/renderer/scene/projectile-batch.ts
+遷移期間	現行檔案		src/renderer/stages/deep_tide_rift/deep-tide-attacks.ts
+遷移期間	現行檔案		src/renderer/stages/prt_castle/index.ts
+遷移期間	現行檔案		src/renderer/stages/registry.ts
+遷移期間	現行檔案		src/renderer/stages/stage-view.ts
+遷移期間	現行檔案		src/renderer/stages/sunken/index.ts
+遷移期間	現行檔案		src/renderer/testing.ts
+遷移期間	現行檔案		src/web/adapters/assets/manifest.types.ts
+遷移期間	現行檔案		src/web/adapters/assets/paperdoll-composer.ts
+遷移期間	現行檔案		src/web/adapters/audio/battle/play-battle-audio.spec.ts
+遷移期間	現行檔案		src/web/adapters/audio/battle/play-battle-audio.ts
+遷移期間	現行檔案		src/web/adapters/battle/battle-checkpoint.integration.spec.ts
+遷移期間	現行檔案		src/web/adapters/battle/battle-delivery.integration.spec.ts
+遷移期間	現行檔案		src/web/adapters/battle/battle-session-host.spec.ts
+遷移期間	現行檔案		src/web/adapters/battle/battle-session-host.ts
+遷移期間	現行檔案		src/web/adapters/battle/stages/registry.ts
+遷移期間	現行檔案		src/web/adapters/battle/stages/stage-module.ts
+遷移期間	現行檔案		src/web/adapters/difficulty/index.ts
+遷移期間	現行檔案		src/web/adapters/game-session.spec.ts
+遷移期間	現行檔案		src/web/adapters/game-session/driver.spec.ts
+遷移期間	現行檔案		src/web/adapters/game-session/driver.ts
+遷移期間	現行檔案		src/web/adapters/game-session/events.spec.ts
+遷移期間	現行檔案		src/web/adapters/game-session/events.ts
+遷移期間	現行檔案		src/web/adapters/manage-cosmetics/index.ts
+遷移期間	現行檔案		src/web/adapters/manage-cosmetics/stylist.ts
+遷移期間	現行檔案		src/web/adapters/plaza/index.ts
+遷移期間	現行檔案		src/web/adapters/plaza/plaza-look-requests.spec.ts
+遷移期間	現行檔案		src/web/adapters/plaza/plaza-look-requests.ts
+遷移期間	現行檔案		src/web/adapters/save-transfer/index.ts
+遷移期間	現行檔案		src/web/adapters/storage/storage-port.ts
+遷移期間	現行檔案		src/web/pages/battle/model/battle-entry.ts
+遷移期間	現行檔案		src/web/pages/battle/model/loot/drop-reveal.spec.ts
+遷移期間	現行檔案		src/web/pages/battle/model/loot/drop-reveal.ts
+遷移期間	現行檔案		src/web/pages/battle/model/loot/summary-loot.spec.ts
+遷移期間	現行檔案		src/web/pages/battle/model/loot/summary-loot.ts
+遷移期間	現行檔案		src/web/pages/battle/model/progression/picker-view.ts
+遷移期間	現行檔案		src/web/pages/battle/model/summary/summary-dps.ts
+遷移期間	現行檔案		src/web/pages/battle/model/summary/summary-view.ts
+遷移期間	現行檔案		src/web/pages/battle/ui/battle.page.css
+遷移期間	現行檔案		src/web/pages/battle/ui/battle.page.html
+遷移期間	現行檔案		src/web/pages/battle/ui/demo-bar/demo-bar.component.css
+遷移期間	現行檔案		src/web/pages/battle/ui/demo-bar/demo-bar.component.html
+遷移期間	現行檔案		src/web/pages/battle/ui/demo-bar/demo-bar.component.spec.ts
+遷移期間	現行檔案		src/web/pages/plaza/dialogs/festival/model/festival.rules.spec.ts
+遷移期間	現行檔案		src/web/pages/plaza/dialogs/festival/model/festival.rules.ts
+遷移期間	現行檔案		src/web/shared/rarity/rarity.ts
+遷移期間	現行檔案		src/web/ui/arena-panels/model/arena-panel-clock.ts
+遷移期間	現行檔案		src/web/ui/arena-panels/testing.ts
+遷移期間	現行檔案		src/web/ui/battle-stat-window/model/attack-speed.ts
+遷移期間	現行檔案		src/web/ui/battle-stat-window/model/battle-stat-breakdown.spec.ts
+遷移期間	現行檔案		src/web/ui/battle-stat-window/model/battle-stat-breakdown.ts
+遷移期間	現行檔案		src/web/ui/game-canvas/index.ts
+遷移期間	現行檔案		src/web/ui/inspect-gear/model/gear-tooltip.ts
+遷移期間	現行檔案		src/web/ui/inspect-gear/model/stage-gear-access.ts

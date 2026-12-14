@@ -1032,6 +1032,6 @@ export function runKillHooks(host: TalentHookActionHost, dead: HitHookTarget): v
 
 /**
  * 系統已完整處理的天賦擴充鍵集合（221/221，涵蓋所有 `ha.*` 鉤子、技能內 `ie()` 查詢與直查 `stats.ext.*`）。
- * 供覆蓋度防漏測試與 `@entities/talent` (`TALENT_CATALOG`) 交叉比對。
+ * 供覆蓋度防漏測試與 `game/talents` (`TALENT_CATALOG`) 交叉比對。
  */
 export const HANDLED_TALENT_EXT_KEYS: ReadonlySet<string> = new Set<string>(ALL_BUNDLE_TALENT_EXT_KEYS);

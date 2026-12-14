@@ -501,7 +501,7 @@ describe('talent-hooks 全部 52 個 ha.* 天賦鉤子驗證', () => {
   });
 });
 
-describe('@entities/talent 完整覆蓋防漏斷言（避免任何天賦效果遺漏）', () => {
+describe('game/talents 完整覆蓋防漏斷言（避免任何天賦效果遺漏）', () => {
   it('TALENT_CATALOG 中每一個影響戰鬥的 extKey 皆已註冊於 HANDLED_TALENT_EXT_KEYS 與 TALENT_EFFECT_DETAILS', () => {
     const missingFromHandled: string[] = [];
     const missingFromDetails: string[] = [];

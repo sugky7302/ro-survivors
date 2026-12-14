@@ -6,7 +6,8 @@ import {
 } from '@game/inventory';
 import { isCharacterRosterV1, normalizeCharacter } from '@game/characters';
 import { SETTINGS_KEY, normalizePreferences } from '@web/adapters/player-settings';
-import { createSaveV1, readProgressEntries, SAVE_CHARACTERS_KEY, serializeSaveV1 } from '@web/adapters/save-game';
+import { createSaveV1, SAVE_CHARACTERS_KEY, serializeSaveV1 } from '@game';
+import { readProgressEntries } from '@web/adapters/save-game';
 import type { StoragePort } from '@web/adapters/storage';
 import angularExport from '../test-data/angular-browser-export.json';
 import originalExport from '../test-data/original-browser-export.json';

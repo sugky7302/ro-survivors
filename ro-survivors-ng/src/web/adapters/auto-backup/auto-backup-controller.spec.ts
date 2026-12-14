@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { AutoBackupController, BACKUP_DEBOUNCE_MS, BACKUP_POLL_MS } from './auto-backup-controller';
-import { BACKUP_LATEST_FILE } from './backup.rules';
+import { BACKUP_LATEST_FILE } from '@game';
 import type {
   AutoBackupState, BackupDirectoryHandlePort, BackupFileHandlePort, BackupHandleStorePort,
   DirectoryPickerPort,

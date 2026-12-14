@@ -4,19 +4,9 @@ import { AST, BindingPipe, Conditional, LiteralPrimitive, ParenthesizedExpressio
 import ts from 'typescript';
 
 export const translationKeyPattern = /^[a-z][a-zA-Z0-9]*(?:\.[a-zA-Z0-9]+)+$/;
-const migratedPrefix = /^(?:global\.|pet\.training\.)/;
-const k2Paths = /^src\/(?:app|shared\/ui|pages\/(?:title|character-select|legal|credits)|features\/(?:settings|save-transfer|character-create|read-changelog|legal-notice|auto-backup)|widgets\/(?:options|entry-toolbar))\//;
-const k3Paths = /^src\/(?:pages\/plaza\/|widgets\/(?:petkeeper|npc-shop|blacksmith|jeweler|cosmetics)\/|features\/(?:loadout-presets|npc-shop)\/|features\/manage-cosmetics\/(?:model\/stylist\.ts|ui\/(?:stylist-form|character-paperdoll)\.component\.ts)$)/;
-const k4Paths = /^src\/(?:widgets\/character-panel\/|pages\/talent-calculator\/|features\/(?:talent-tree|manage-pets)\/|features\/manage-cosmetics\/ui\/cosmetic-wardrobe\.component\.(?:html|ts)$)/;
-const k4KeyPrefix = /^(?:character|equipment|card|attribute|job|talent|skill|pet)\./;
-const k3KeyPrefix = /^(?:plaza|npc|pet)\./;
-const k2KeyPrefix = /^(?:title|settings|character|job|skill|equipment|attribute)\./;
-
-const k5Paths = /^src\/(?:pages\/battle|widgets\/(?:battle-hud|battle-stat-window|level-up-picker|pause-summary|dps-meter|drop-reveal|chat-log)|entities\/skill\/ui|features\/run-progress\/ui)\//;
-const k5KeyPrefix = /^(?:battle|hud|skill|chat)\./;
-
-const k6Paths = /^src\/widgets\/(?:stage-select|wiki|achievements|festival|towerkeeper)\//;
-const k6KeyPrefix = /^(?:stage|wiki|achievement|festival|tower)\./;
+// 除了直接呼叫翻譯函式，也要檢查 Web 介面存在欄位與選項中的語系鍵。
+const globalKey = /^(?:global\.|pet\.training\.)/;
+const webKey = /^(?:title|settings|character|job|skill|equipment|attribute|plaza|npc|pet|card|talent|battle|hud|chat|stage|wiki|achievement|festival|tower)\./;
 
 /** 在 TS 與 Angular 樣板中收集可靜態判定的翻譯字串及其使用位置。 */
 export function collectKeyUses(root) {
@@ -26,7 +16,6 @@ export function collectKeyUses(root) {
     if (!entry.isFile() || !/\.(?:ts|html)$/.test(entry.name) || /\.spec\.ts$/.test(entry.name)) continue;
     const absolute = path.join(entry.parentPath, entry.name);
     const file = path.relative(root, absolute).replaceAll('\\', '/');
-    if (file.startsWith('src/shared/lib/i18n/')) continue;
     const content = fs.readFileSync(absolute, 'utf8');
     const seen = new Set();
     /** 合併同一處作為翻譯輸入與 key 定義的結果。 */
@@ -42,7 +31,7 @@ export function collectKeyUses(root) {
   return uses;
 }
 
-/** 收集方法的字串實參、已遷移的 key 定義與內嵌樣板。 */
+/** 收集方法的字串實參、語系鍵定義與內嵌樣板。 */
 function scanTypeScript(content, file, add) {
   const source = ts.createSourceFile(file, content, ts.ScriptTarget.Latest, true);
   const lineAt = (node) => source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
@@ -65,12 +54,8 @@ function scanTypeScript(content, file, add) {
         addArgument(node.arguments[0]);
       }
     }
-    if (ts.isStringLiteralLike(node) && (migratedPrefix.test(node.text)
-      || (k2Paths.test(file) && k2KeyPrefix.test(node.text) || k3Paths.test(file) && k3KeyPrefix.test(node.text)
-        || k4Paths.test(file) && k4KeyPrefix.test(node.text)
-        || k5Paths.test(file) && k5KeyPrefix.test(node.text)
-        || k6Paths.test(file) && k6KeyPrefix.test(node.text))
-        ) && translationKeyPattern.test(node.text)) {
+    if (ts.isStringLiteralLike(node) && translationKeyPattern.test(node.text)
+      && (globalKey.test(node.text) || (file.startsWith('src/web/') && webKey.test(node.text)))) {
       add(node.text, lineAt(node));
     }
     if (ts.isPropertyAssignment(node) && node.name.getText(source).replace(/['"]/g, '') === 'template'

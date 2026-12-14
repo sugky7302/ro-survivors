@@ -1,5 +1,5 @@
 import { browserStorage, type StoragePort } from '@web/adapters/storage';
-import { isProgressKey, type ProgressEntries, type ProgressKey } from '../model/progress-keys';
+import { isProgressKey, type ProgressEntries, type ProgressKey } from '@game';
 import { notifyProgressReplaced } from '../model/progress-revision';
 
 /** 保留取代失敗原因及未能還原的項目錯誤。 */

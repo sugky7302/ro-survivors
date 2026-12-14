@@ -30,7 +30,7 @@ const EQUIPMENT = {
   shield: 2115, garment: 2507, shoes: 2418, acc1: 22847, acc2: 22847,
 };
 const originalSave = fileURLToPath(new URL(
-  '../src/features/save-transfer/test-data/original-browser-export.json', import.meta.url,
+  '../src/web/adapters/save-transfer/test-data/original-browser-export.json', import.meta.url,
 ));
 const load = { timeoutMs: 30_000 };
 
