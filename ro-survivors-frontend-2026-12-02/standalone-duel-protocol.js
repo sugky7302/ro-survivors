@@ -1,3 +1,4 @@
+export const DUEL_UI_ENABLED=false;
 export const DUEL_CAPABILITY="pvp-duel-v1";
 export const DUEL_PICKS=20;
 export const DUEL_SECONDS=180;

@@ -6,12 +6,14 @@ import {existsSync} from 'node:fs';
 import {chromium} from 'playwright';
 import {createPartyServer} from '../server/party-server.mjs';
 import {townRealtimeFixture} from './fixtures/town-realtime.mjs';
-const longName=process.argv.includes('--long-name'),combatFast=process.argv.includes('--combat-fast'),entryOnly=process.argv.includes('--entry-only'),invite=process.argv.includes('--invite'),bus=invite?await townRealtimeFixture():null;
+const entryHidden=process.argv.includes('--entry-hidden');
+const longName=process.argv.includes('--long-name'),combatFast=process.argv.includes('--combat-fast'),entryOnly=process.argv.includes('--entry-only')||entryHidden,invite=process.argv.includes('--invite')||entryHidden,bus=invite?await townRealtimeFixture():null;
 const root=new URL('../',import.meta.url),results=new URL('../test-results/duel/',import.meta.url);await mkdir(results,{recursive:true});
 const app=createPartyServer(),base=await app.listen();
 const server=spawn('python3',['serve_local.py','--no-browser','--port','0','--party-server',base],{cwd:fileURLToPath(root)});
 const url=await new Promise((resolve,reject)=>{let output='';server.stdout.on('data',d=>{output+=d;const m=output.match(/http:\/\/127\.0\.0\.1:\d+\//);if(m)resolve(m[0]);});server.once('error',reject);});
 const main=await readFile(new URL('../ro-survivors-frontend-2026-12-02/build/main-B5fPZH1M.js',import.meta.url),'utf8');
+const visibleProtocol=(await readFile(new URL('../ro-survivors-frontend-2026-12-02/standalone-duel-protocol.js',import.meta.url),'utf8')).replace('export const DUEL_UI_ENABLED=false;','export const DUEL_UI_ENABLED=true;');
 const hook=`const duelGhostPlay=wU.prototype.play;wU.prototype.play=function(...args){window.__duelGhosts=(window.__duelGhosts??0)+1;return duelGhostPlay.apply(this,args);};Be.fpsCap=true;Be.fpsLimit=15;window.__duelTest={world:()=>W,lobby:()=>ce,pauseRender:()=>Es.ticker.stop(),resumeRender:()=>Es.ticker.start(),launch:()=>standalonePartyLaunch,snapshot:()=>JSON.stringify({characters:Tn(),pets:Ln(),perks:wa()}),make(index){const c={...OI(index?'mage':'swordsman'),id:crypto.randomUUID(),name:index&&${longName}?'WWWWWWWWWWWWWWWW':'決鬥測試'+index,slot:0,job:index?'mage':'swordsman',look:{gender:'m',hair:1,hairColor:0,cloth:0},record:II(),createdAt:Date.now(),level:60,jobLevel:50};io(c);rC(st(c.id));window.dispatchEvent(new Event('ro-local-save-imported'));}};`;
 const fixture=`export async function createTownNetwork(o){queueMicrotask(()=>{o.onStatus('online');o.onCount(1);});return {online:true,sendMotion:async()=>true,sendLook:async()=>true,peer:()=>undefined,sendWhisper:async()=>({ok:false,reason:'missing'}),sendChat:async()=>({ok:true}),sendEmote:async()=>true,resync(){},async close(){}};}`;
 const mainSource=combatFast?main.replace('skill:(cards,done)=>{','skill:(cards,done)=>{window.__duelChoose=()=>{game.choose(cards[0]);done();};').replace('chest:(cards,done)=>{','chest:(cards,done)=>{window.__duelChoose=()=>{game.chooseChest(cards[0]);done();};'):main;
@@ -29,6 +31,7 @@ try{
  const chrome=process.env.CHROME_PATH??'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';browser=await chromium.launch({...(existsSync(chrome)?{executablePath:chrome}:{}),headless:true,args:['--enable-unsafe-swiftshader','--disable-features=LocalNetworkAccessChecks,LocalNetworkAccessChecksWebSockets','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
  for(let index=0;index<2;index++){
   const context=await browser.newContext({viewport:{width:1280,height:900},serviceWorkers:'block'});await context.grantPermissions(['local-network-access']);const page=await context.newPage();page.on('console',m=>{if(m.type()==='error'&&/TypeError|ReferenceError|RangeError|SyntaxError/.test(m.text())){report.errors.push(m.text());console.error(m.text());}});page.on('pageerror',e=>{report.errors.push(e.stack);console.error(e.stack);});
+  if(!entryHidden)await page.route('**/standalone-duel-protocol.js',r=>r.fulfill({contentType:'text/javascript',body:visibleProtocol}));
   await page.route('**/build/main-B5fPZH1M.js',r=>r.fulfill({contentType:'text/javascript',body:mainSource+hook}));if(!invite)await page.route('**/standalone-town-network.js',r=>r.fulfill({contentType:'text/javascript',body:fixture}));
   else{const town=JSON.parse(await readFile(new URL('../ro-survivors-frontend-2026-12-02/standalone-town-config.json',import.meta.url),'utf8'));town.room+='-direct-duel-'+process.pid;town.chatRelay={enabled:false};await page.route('**/standalone-town-config.json',r=>r.fulfill({json:town}));await page.route('**/vendor/supabase-client.js',r=>r.fulfill({contentType:'text/javascript',body:bus.vendorSource}));await page.route(url,async route=>{const response=await route.fetch(),headers={...response.headers()};headers['content-security-policy']=headers['content-security-policy'].replace("connect-src 'self'",`connect-src 'self' ${bus.address}`);await route.fulfill({response,headers});});}
   await page.route('**/assets/**',async route=>{const relative=decodeURIComponent(new URL(route.request().url()).pathname.split('/assets/')[1]??'');if(!relative||relative.split('/').includes('..'))return route.abort();try{if(!assets.has(relative))assets.set(relative,await readFile(new URL('../ro-survivors-frontend-2026-12-02/assets/'+relative,import.meta.url)));await route.fulfill({body:assets.get(relative),contentType:({png:'image/png',json:'application/json',mp3:'audio/mpeg',woff2:'font/woff2'})[relative.split('.').at(-1)]??'application/octet-stream'});}catch{await route.continue();}});
@@ -37,7 +40,19 @@ try{
   await page.locator('.party-members').waitFor();}people.push({page,context,id:await page.evaluate(()=>window.__duelTest.lobby().myId),save:await page.evaluate(()=>window.__duelTest.snapshot())});console.log('Duel player',index+1,'joined');
  }
  const [a,b]=people;let room;
- if(invite){
+ if(entryHidden){
+  for(const p of people)await p.page.locator('.town-player-name').filter({hasText:'決鬥測試'}).first().waitFor();
+  for(const [label,size]of [['desktop',{width:1280,height:900}],['mobile',{width:390,height:844}],['landscape',{width:844,height:390}]]){
+   await a.page.setViewportSize(size);await a.page.evaluate(id=>window.__duelTest.lobby().openMenu({id}),b.id);
+   assert.equal(await a.page.locator('[data-town-party="pvp-duel"]').count(),0);
+   for(const action of ['invite','pvp-1v1','pvp-2v2'])assert.equal(await a.page.locator(`[data-town-party="${action}"]`).count(),1);
+   await shot(a.page,'hidden-menu-'+label);await a.page.evaluate(()=>window.__duelTest.lobby().closeMenu());
+   await a.page.locator('#town-party').click();assert.equal(await a.page.locator('[data-party-action="create-duel"]').count(),0);
+   for(const action of ['create','create-pvp-1v1','create-pvp'])assert.equal(await a.page.locator(`[data-party-action="${action}"]`).count(),1);
+   await shot(a.page,'hidden-selector-'+label);await a.page.locator('[data-party-action="close"]').click();
+  }
+  assert.equal(app.rooms.size,0);report.checks.push('production menus omit direct-duel creation and player invitation on desktop, portrait and landscape; co-op and both monster-transfer entries remain');
+ }else if(invite){
   for(const p of people)await p.page.locator('.town-player-name').filter({hasText:'決鬥測試'}).first().waitFor();
   for(const [label,size]of [['desktop',{width:1280,height:900}],['mobile',{width:390,height:844}],['landscape',{width:844,height:390}]]){await a.page.setViewportSize(size);await a.page.evaluate(id=>window.__duelTest.lobby().openMenu({id}),b.id);await a.page.locator('[data-town-party="pvp-duel"]:not(:disabled)').waitFor();await shot(a.page,'menu-'+label);}
   await a.page.locator('[data-town-party="pvp-duel"]').click();await b.page.locator('[data-pvp-challenge="accept"]').waitFor();

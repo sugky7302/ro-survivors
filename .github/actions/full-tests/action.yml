@@ -69,6 +69,9 @@ runs:
     - name: Run named PvP duel and skill chest browser tests
       shell: bash
       run: node tests/standalone-pvp-challenge-browser.mjs --duel
+    - name: Verify direct duel entries stay hidden
+      shell: bash
+      run: node tests/standalone-duel-browser.mjs --entry-hidden
     - name: Run direct 1v1 duel draft and combat browser tests
       shell: bash
       run: node tests/standalone-duel-browser.mjs --invite
