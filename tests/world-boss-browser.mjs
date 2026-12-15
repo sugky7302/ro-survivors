@@ -87,20 +87,24 @@ try {
     const hud = mountWorldBossHud(run, (es,en,zh)=>zh);
     try {
       run.add(100);
-      const messages = [];
+      const messages = [], deferred = [];
       for (let i=0; i<6; i++) {
         if (i===4) run.retryAt=0;
         await run.flush();
         messages.push(document.querySelector("#wb-hud .wb-off")?.textContent ?? "");
+        if (i >= 4) deferred.push(run.deferred);
       }
-      return messages;
+      return { messages, deferred, sent: run.sent };
     } finally { hud.remove(); }
   });
-  assert.match(sync[0], /連線中斷/);
-  assert.match(sync[1], /請求逾時/);
-  assert.match(sync[2], /世界王服務暫時無法使用/);
-  assert.match(sync[3], /伺服器限流.*0:10.*重試/);
-  assert.deepEqual(sync.slice(4), ["討伐點待補送 30", ""]);
+  assert.match(sync.messages[0], /連線中斷/);
+  assert.match(sync.messages[1], /請求逾時/);
+  assert.match(sync.messages[2], /世界王服務暫時無法使用/);
+  assert.match(sync.messages[3], /伺服器限流.*0:10.*重試/);
+  assert.doesNotMatch(sync.messages.join(" "), /待確認|待補送/);
+  assert.deepEqual(sync.messages.slice(4), ["", ""]);
+  assert.deepEqual(sync.deferred, [30, 0]);
+  assert.equal(sync.sent, 100);
 
   // The single-player fountain plaza opens the Special Dungeon without a party
   // getter. No mode choice, local practice launch, or service request.
