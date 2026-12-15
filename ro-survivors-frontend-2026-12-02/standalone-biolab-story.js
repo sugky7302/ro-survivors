@@ -36,7 +36,7 @@ export function createBiolabStory(Base, { text, cell, shot, actor, palace, gasp,
       this.fadeEl.classList.remove("on");
       this.hush();
       if (this.phase === "ending") this.finish();
-      else if (this.phase === "director") this.startHunter();
+      else if (this.phase === "director") this.startFinalBattle();
       else this.startSearch();
     }
 
@@ -266,13 +266,13 @@ export function createBiolabStory(Base, { text, cell, shot, actor, palace, gasp,
       this.experiment?.updateView(dt * 1000, game.time);
       if (cutscene || game.state !== "playing" || game.player.dead) return;
       if (this.phase === "gate") {
-        // A prior visit doesn't count. Never let the timed spawn path start the Hunter here.
+        // A prior visit doesn't count. Only the director scene releases the final MVP.
         const { x, y } = game.player;
         if (Math.hypot(x - gate.x, y - gate.y) > gateRadius ||
             !game.walk.lineClear(x, y, gate.x, gate.y)) return;
         this.clearGate();
         this.phase = "director";
-      } else if (this.phase === "hunter" && this.defeated === game.script.bosses.length) {
+      } else if (this.phase === "finalBattle" && this.defeated === game.script.bosses.length) {
         this.phase = "ending";
       } else {
         if (game.nextBoss === this.defeated && game.time >= this.nextAt) this.spawnNext(game.spawnPoint());
@@ -341,22 +341,22 @@ export function createBiolabStory(Base, { text, cell, shot, actor, palace, gasp,
       if (this.disposed) return;
       this.hideActors();
       // Reveal the actual boss before combat and the HUD resume.
-      const hunter = this.spawnNext(director);
-      if (hunter) {
-        hunter.face(player.x - hunter.x, player.y - hunter.y);
-        hunter.sprite.play("idle");
+      const boss = this.spawnNext(director);
+      if (boss) {
+        boss.face(player.x - boss.x, player.y - boss.y);
+        boss.sprite.play("idle");
         await this.pan(wide, shot(54, 78, 5, 48, 68.5, 40), .35);
         await this.wait(.65);
       }
       await this.backToPlayer(.5);
-      if (hunter) hunter.sprite.play("walk");
-      this.startHunter();
+      if (boss) boss.sprite.play("walk");
+      this.startFinalBattle();
     }
 
-    startHunter() {
+    startFinalBattle() {
       if (this.disposed) return;
       this.hideActors();
-      this.phase = "hunter";
+      this.phase = "finalBattle";
       this.nextAt = this.g.time;
       this.updateObjective();
       this.end();

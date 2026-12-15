@@ -2762,8 +2762,11 @@ function EG(a,e,t){
   const s=hl(a), solo=!t?.party, n=DA(a,s,solo), open=Ff(a,s,solo);
   const isGlastStory = stage => isStandaloneGame() && !t?.party && stage.id === "glast_heim";
   const storyStage = stage => isGlastStory(stage) || stage.storyOnly ? stage.id : stage.story;
-try{ds.setItem(BA(a.id),JSON.stringify(open.map(p=>We[p].id)))}catch{}let o=Math.max(0,...open);t&&t.only&&!t.only.has(We[o].id)&&(o=Math.max(0,...open.filter(p=>t.only.has(We[p].id))));const i=p=>{const b=We[p],v=expeditionStageRequirements(a,p,s,solo);return b.map?v.unlocked?v.cleared?{cls:"cleared",text:`✓ ${d("Superado")}`}:{cls:"open",text:d("Disponible")}:{cls:"locked",text:d("Bloqueado")}:{cls:"soon",text:d("Próximamente")}},r=()=>{va("stg-list").innerHTML=stageMenu.map(p=>{const b=We.indexOf(p);if(t&&t.only?!t.only.has(p.id):p.season)return"";const v=i(b),x=Tt(p.mvp.id);return`<button class="stg-card ${v.cls}${b===o?" sel":""}${p.season?" season":""}" data-i="${b}">
-        <span class="stg-face" data-mvp="${p.mvp.id}">${x?`<img src="${x}" alt="">`:"?"}</span>
+  // The chapter and expedition share a card but have different final MVPs.
+  const labChapter = stage => stage.id === BIOLAB_ID && !(a.stagesCleared ?? []).includes(stage.story)
+    ? sn(stage.story) : null;
+try{ds.setItem(BA(a.id),JSON.stringify(open.map(p=>We[p].id)))}catch{}let o=Math.max(0,...open);t&&t.only&&!t.only.has(We[o].id)&&(o=Math.max(0,...open.filter(p=>t.only.has(We[p].id))));const i=p=>{const b=We[p],v=expeditionStageRequirements(a,p,s,solo);return b.map?v.unlocked?v.cleared?{cls:"cleared",text:`✓ ${d("Superado")}`}:{cls:"open",text:d("Disponible")}:{cls:"locked",text:d("Bloqueado")}:{cls:"soon",text:d("Próximamente")}},r=()=>{va("stg-list").innerHTML=stageMenu.map(p=>{const b=We.indexOf(p);if(t&&t.only?!t.only.has(p.id):p.season)return"";const v=i(b),{mvp}=labChapter(p)??p,x=Tt(mvp.id);return`<button class="stg-card ${v.cls}${b===o?" sel":""}${p.season?" season":""}" data-i="${b}">
+        <span class="stg-face" data-mvp="${mvp.id}">${x?`<img src="${x}" alt="">`:"?"}</span>
         <span class="stg-card-info"><b>${p.name}</b><small>MVP ${p.id===BIOLAB_ID?"×"+pt[p.id].bosses.length:jo(uu(p.mvp.id))}</small></span>
         <span class="stg-lv">${stageLevelLabel(p)}</span>
         <span class="stg-state">${v.text}</span>
@@ -2773,7 +2776,8 @@ try{ds.setItem(BA(a.id),JSON.stringify(open.map(p=>We[p].id)))}catch{}let o=Math
       <span class="stg-boss-face">${x?`<img src="${x}" alt="">`:"?"}</span>
       <b>${jo(uu(p))}</b><small>${v?"MVP":"Mini"}${b!==void 0?` · ${d("min")} ${kG(b)}`:""}</small>
     </div>`},c=()=>{const p=We[o],b=expeditionStageRequirements(a,o,s,solo),v=i(o),x=new URL(`assets/stages/${p.id}.jpg`,document.baseURI).href,k=xG(p),M=(j,N)=>`<span class="stg-req ${j?"ok":"no"}">${j?"✓":"✗"} ${N}</span>`,E=[b.needMvp?M(b.mvpOk,d("Vence a {mvp}",{mvp:jo(uu(b.needMvp.mvp.id))})):"",b.gsMin?M(b.gsOk,d("Gearscore {min} (tienes {gs})",{min:b.gsMin,gs:s})):"",b.jobLvMin?M(b.jobOk,d("Job Lv {n} (tienes {lv})",{n:b.jobLvMin,lv:a.jobLevel})):"",p.story||!b.storyOk?M(b.storyOk,d("Supera la historia")):""].filter(Boolean);
-    const labStory = p.id === BIOLAB_ID && !b.storyOk;
+    const labStory = labChapter(p);
+    const preview = labStory ?? p;
     const gear = k.gear.map(id => `<span class="stg-loot" data-gear="${id}"><img src="${Ee(id)}" alt="${jo(to(id,""))}"></span>`);
     const cards = k.cards.map(id => `<span class="stg-loot card" data-card="${id}"><img src="${menuCard(id)}" alt="${jo(jt(id))}"></span>`);
     const loot = [...gear, ...cards].join("") || `<span class="stg-empty">${d("Aún por descubrir")}</span>`;
@@ -2786,7 +2790,7 @@ try{ds.setItem(BA(a.id),JSON.stringify(open.map(p=>We[p].id)))}catch{}let o=Math
         <span class="stg-banner-mvp" data-mvp="${p.mvp.id}">${Tt(p.mvp.id,2)?`<img src="${Tt(p.mvp.id,2)}" alt="">`:""}</span>
         <div class="stg-banner-text"><b>${p.name}</b><small>${p.place} · MVP ${p.id===BIOLAB_ID?"×"+pt[p.id].bosses.length:jo(uu(p.mvp.id))}</small></div>
       </div>
-      <div class="stg-sec"><div class="box-title">${d("Jefes")}</div><div class="stg-bosses">${p.minis.map(j=>l(j.id,labStory?undefined:j.t,Xe[j.id]?.boss==="mvp")).join("")}${l(p.mvp.id,labStory?undefined:p.mvp.t,!0)}</div>
+      <div class="stg-sec"><div class="box-title">${d("Jefes")}</div><div class="stg-bosses">${preview.minis.map(j=>l(j.id,j.t,Xe[j.id]?.boss==="mvp")).join("")}${l(preview.mvp.id,preview.mvp.t,!0)}</div>
       ${p.tier>=4&&!labStory?`<div class="muted">${S(
         "Al 50% de PS, los jefes se detienen y son invulnerables 0,6 s. Luego duplican su poder de ataque y sus velocidades de movimiento, ataque y recarga.",
         "Bosses stop at half HP and become invulnerable for 0.6s. Attack power, movement speed, attack speed and cooldown recovery then double.",

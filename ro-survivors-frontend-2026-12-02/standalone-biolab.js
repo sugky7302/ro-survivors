@@ -46,10 +46,10 @@ export const BIOLAB_STAGE = {
   climb: 2.059, hpClimb: 2.091, mobHp: .791, mobAtk: .857, mobDmg: .75, gemExp: 1.38,
 };
 
-// Story encounters advance on each MVP defeat.
+// The director releases the Blacksmith only after the first two fights and the gate.
 export const BIOLAB_STORY = {
   ...BIOLAB_STAGE, map: "lhz_dun01", story: "biolab", start: [92, 147],
-  bosses: bosses.map(({ id }) => ({ id })),
+  bosses: [{ id: "lab_assassin" }, { id: "lab_hunter" }, { id: "lab_blacksmith" }],
   bossHp: Object.fromEntries(bosses.map(({ id, hp }) => [id, Math.round(hp * .1)])),
   bossDmg: Object.fromEntries(bosses.map(({ id }) => [id, .45])),
   waves: [

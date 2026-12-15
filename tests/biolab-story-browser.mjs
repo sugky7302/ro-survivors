@@ -22,6 +22,7 @@ const mobs = {
 };
 const mvps = { lab_blacksmith: "blacksmith", lab_assassin: "assassin", lab_hunter: "hunter" };
 const expected = Object.keys(mvps);
+const storyOrder = ["lab_assassin", "lab_hunter", "lab_blacksmith"];
 let browser;
 try {
   const url = await new Promise((resolve, reject) => {
@@ -112,7 +113,9 @@ try {
   assert.equal(await skip.isVisible(), false);
   assert.equal(await page.locator("#stg-go").isDisabled(), true);
   const bosses = page.locator("#stg-detail .stg-bosses");
-  assert.deepEqual(await bosses.locator("[data-mob]").evaluateAll(nodes => nodes.map(n => n.dataset.mob)), expected);
+  const displayedBosses = () => bosses.locator("[data-mob]").evaluateAll(nodes => nodes.map(n => n.dataset.mob));
+  assert.deepEqual(await displayedBosses(), storyOrder);
+  assert.equal(await card(BIOLAB_ID).locator(".stg-face").getAttribute("data-mvp"), "lab_blacksmith");
   assert.equal(await bosses.locator(".stg-boss.mvp").count(), 3);
   const names = await page.locator("#stg-detail .stg-mob").evaluateAll(nodes => nodes.map(n => n.dataset.mob));
   assert.deepEqual(names.sort(), Object.keys(mobs).sort());
@@ -228,8 +231,8 @@ try {
     }
     return ids;
   }, count);
-  assert.deepEqual(await fight(1), ["lab_blacksmith"]);
-  // Visiting the gate before the Assassin falls must not unlock it for later.
+  assert.deepEqual(await fight(1), ["lab_assassin"]);
+  // Visiting the gate before the Hunter falls must not unlock it for later.
   await page.evaluate(() => {
     const { game, me } = window.labTest;
     const g = game(), { player, story } = g;
@@ -241,7 +244,7 @@ try {
     }
     Object.assign(player, original);
   });
-  assert.deepEqual(await fight(1), ["lab_assassin"]);
+  assert.deepEqual(await fight(1), ["lab_hunter"]);
   const gate = await page.evaluate(() => {
     const { game, me } = window.labTest;
     const g = game(), { player, story, walk } = g;
@@ -295,20 +298,20 @@ try {
   }), ["cutscene", 2, 0]);
   await page.keyboard.press("Space");
   await page.waitForFunction(() => {
-    const hunter = window.labTest.game().bosses[0];
-    return hunter?.def.id === "lab_hunter" && hunter.stateTime >= 400;
+    const boss = window.labTest.game().bosses[0];
+    return boss?.def.id === "lab_blacksmith" && boss.stateTime >= 400;
   });
   assert.deepEqual(await page.evaluate(() => {
     const game = window.labTest.game();
     return [game.state, game.bosses[0].sprite.actionName];
   }), ["cutscene", "idle"]);
-  await screenshot("hunter-intro");
+  await screenshot("blacksmith-intro");
   await page.waitForFunction(() => {
     const game = window.labTest.game();
-    return game.state === "playing" && game.story.phase === "hunter" && game.bosses.length === 1;
+    return game.state === "playing" && game.story.phase === "finalBattle" && game.bosses.length === 1;
   });
-  await screenshot("hunter");
-  assert.deepEqual(await fight(1), expected.slice(2));
+  await screenshot("blacksmith");
+  assert.deepEqual(await fight(1), ["lab_blacksmith"]);
   await page.waitForFunction(() => window.labTest.game().story.phase === "ending");
   await dialogue("escape");
   assert.deepEqual(await page.locator("#story-name, #story-text").allTextContents(), ["Haru", "可惡，被他逃走了。"]);
@@ -316,7 +319,7 @@ try {
   await screenshot("return");
   await page.keyboard.press("Space");
   await page.waitForFunction(() => window.labTest.game().story.phase === "done");
-  console.log("Director confrontation, Hunter battle and retreat completed.");
+  console.log("Director confrontation, Blacksmith battle and retreat completed.");
   const clear = await page.evaluate(() => {
     const t = window.labTest, game = t.game();
     const hero = t.st("lab"), index = t.We.findIndex(stage => stage.id === "biolab_b1");
@@ -342,6 +345,8 @@ try {
   await card(BIOLAB_ID).click();
   assert.equal(await story.isDisabled(), true);
   assert.equal(await skip.isVisible(), false);
+  assert.deepEqual(await displayedBosses(), expected);
+  assert.equal(await card(BIOLAB_ID).locator(".stg-face").getAttribute("data-mvp"), "lab_hunter");
   await page.locator("#stg-close").click();
   console.log("Second character skipped the chapter.");
   await page.evaluate(() => window.labTest.regular());
