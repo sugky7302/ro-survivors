@@ -82,6 +82,15 @@ try {
     });
     await screenshot(name);
   };
+  const nextLine = async () => {
+    const previous = await page.locator("#story-text").textContent();
+    await page.keyboard.press("Space");
+    await page.waitForFunction(previous => {
+      const scene = window.labTest.game().story;
+      return scene.sayDone && !scene.typing && document.querySelector("#story-text").textContent !== previous;
+    }, previous);
+    return page.locator("#story-name, #story-text").allTextContents();
+  };
   const indices = await page.evaluate(() => {
     const t = window.labTest;
     t.make("lab", 0, true);
@@ -135,8 +144,25 @@ try {
   };
   await advance("tanks");
   await dialogue("laboratory");
+  await nextLine(); // Lain spots the figure.
+  assert.deepEqual(await nextLine(), ["Haru", "那是……人？"]);
+  assert.deepEqual(await nextLine(), ["Selene", "……"]);
+  assert.deepEqual(await nextLine(), ["Selene", "退後！小心牠們！"]);
+  await screenshot("emerged");
+  const release = await page.evaluate(() => {
+    const { story, world3d } = window.labTest.game();
+    const mob = story.experiment;
+    const { camUp, camBack } = world3d.shared;
+    return [mob.def.id, mob.sprite.actionName, mob.sprite.scale.x, mob.sprite.scale.y,
+      mob.view.groundLift, Math.abs(camUp.value.dot(camBack.value)) < 1e-6];
+  });
+  assert.deepEqual(release, ["whikebain", "idle", 1, 1, 0, true]);
   await advance("search");
   console.log("Arrived in the laboratory.");
+  assert.ok(await page.evaluate(() => {
+    const { story, world3d } = window.labTest.game();
+    return !story.experiment && world3d.shared.camUp.value.z === 0;
+  }));
   assert.equal(await page.evaluate(() => window.labTest.game().world3d.map.name), "lhz_dun01");
   // The wall at y=224–225 separates two walkable floors. The door is to the east.
   const collision = await page.evaluate(() => {
@@ -198,17 +224,42 @@ try {
     return ids;
   }, count);
   assert.deepEqual(await fight(2), expected.slice(0, 2));
-  // The third MVP must arrive on its own, without a waypoint or an intervening scene.
+  await page.waitForFunction(() => window.labTest.game().story.phase === "director");
+  await dialogue("director");
+  await nextLine(); // Selene delivers the princess's message.
+  await nextLine(); // The director refuses to stop the experiment.
+  assert.deepEqual(await nextLine(), ["Selene", "你欠她一個答案。"]);
+  await screenshot("answer");
+  assert.deepEqual(await nextLine(), ["研究所所長", "先活下來再說吧。"]);
+  await screenshot("threat");
+  assert.deepEqual(await page.evaluate(() => {
+    const g = window.labTest.game();
+    return [g.state, g.nextBoss, g.bosses.length];
+  }), ["cutscene", 2, 0]);
+  await page.keyboard.press("Space");
+  await page.waitForFunction(() => {
+    const hunter = window.labTest.game().bosses[0];
+    return hunter?.def.id === "lab_hunter" && hunter.stateTime >= 400;
+  });
+  assert.deepEqual(await page.evaluate(() => {
+    const game = window.labTest.game();
+    return [game.state, game.bosses[0].sprite.actionName];
+  }), ["cutscene", "idle"]);
+  await screenshot("hunter-intro");
   await page.waitForFunction(() => {
     const game = window.labTest.game();
-    if (game.state === "cutscene" || game.story.target) throw Error("Unexpected detour before the Hunter");
-    return game.bosses.some(boss => boss.def.id === "lab_hunter");
+    return game.state === "playing" && game.story.phase === "hunter" && game.bosses.length === 1;
   });
+  await screenshot("hunter");
   assert.deepEqual(await fight(1), expected.slice(2));
-  await page.waitForFunction(() => window.labTest.game().story.phase === "ending" && window.labTest.game().story.sayDone);
-  await dialogue("director");
-  await advance("done");
-  console.log("Director scene completed.");
+  await page.waitForFunction(() => window.labTest.game().story.phase === "ending");
+  await dialogue("escape");
+  assert.deepEqual(await page.locator("#story-name, #story-text").allTextContents(), ["Haru", "可惡，被他逃走了。"]);
+  assert.deepEqual(await nextLine(), ["Selene", "我們先回去吧。"]);
+  await screenshot("return");
+  await page.keyboard.press("Space");
+  await page.waitForFunction(() => window.labTest.game().story.phase === "done");
+  console.log("Director confrontation, Hunter battle and retreat completed.");
   const clear = await page.evaluate(() => {
     const t = window.labTest, game = t.game();
     const hero = t.st("lab"), index = t.We.findIndex(stage => stage.id === "biolab_b1");
@@ -305,7 +356,7 @@ try {
   });
   assert.deepEqual(resume, [3,2,"lab_assassin",700,"lab_hunter"]);
   assert.deepEqual(errors, []);
-  console.log("Biolab chapter, six first jobs, three consecutive MVPs, skip and expedition passed.");
+  console.log("Biolab chapter, six first jobs, three MVPs, skip and expedition passed.");
 } catch (error) {
   console.error(error);
   process.exitCode = 1;

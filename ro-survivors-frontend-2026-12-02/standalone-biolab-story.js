@@ -32,6 +32,7 @@ export function createBiolabStory(Base, { text, cell, shot, actor, palace, gasp,
       this.fadeEl.classList.remove("on");
       this.hush();
       if (this.phase === "ending") this.finish();
+      else if (this.phase === "director") this.startHunter();
       else this.startSearch();
     }
 
@@ -61,8 +62,8 @@ export function createBiolabStory(Base, { text, cell, shot, actor, palace, gasp,
       }
     }
 
-    hideParty() {
-      for (const member of Object.values(this.party)) member.p.view.visible = false;
+    hideActors() {
+      for (const member of this.actors) (member.p?.view ?? member.view).visible = false;
     }
 
     async opening() {
@@ -124,7 +125,7 @@ export function createBiolabStory(Base, { text, cell, shot, actor, palace, gasp,
       this.hush();
       // Cut across the raised walkway. An orbit through it puts the camera inside the floor.
       this.cut(close);
-      this.hideParty();
+      this.hideActors();
       this.g.player.view.visible = false;
       // The tank is solid scenery. Align the sprite with its front glass and
       // lift its feet above the lower metal rim while it is suspended.
@@ -140,31 +141,57 @@ export function createBiolabStory(Base, { text, cell, shot, actor, palace, gasp,
       await this.say("selene", "……");
       this.hush();
       burst(this.g, figure.x, figure.y);
-      figure.sprite.tint = 0xffffff;
-      const start = this.clock, duration = .55;
-      const landing = tube.y + 92;
-      this.loop("capsule", 0, () => {
-        const progress = Math.min(1, (this.clock - start) / duration);
-        figure.view.groundLift = lift * (1 - progress * progress);
-        figure.sprite.scale.set(scale + (1 - scale) * progress);
-      });
-      await Promise.all([
-        this.pan(close, shot(186.5, 252.8, 6, 186.5, 249.6, 41), duration),
-        this.walk(figure, tube.x, landing, (landing - figure.y) / duration),
-      ]);
-      this.loops.delete("capsule");
-      if (shadow) shadow.visible = true;
-      await this.say("selene", text("Get back! Watch out!", "退後！小心牠們！"));
-      this.hush();
+      figure.view.visible = false;
+      await this.releaseExperiment(figure, close);
       this.g.player.view.visible = true;
       this.cut(wide);
       await this.backToPlayer(.5);
       this.startSearch();
     }
 
+    async releaseExperiment(figure, close) {
+      // Use the combat monster without adding a damageable enemy to the cutscene.
+      const mob = this.prop("whikebain", figure.x, figure.y);
+      this.experiment = mob;
+      const start = this.clock, duration = .55;
+      const landing = cell(184.75, 250.25);
+      const size = mob.sprite.scale.x, initial = figure.sprite.scale.x;
+      try {
+        mob.face(landing.x - figure.x, landing.y - figure.y);
+        mob.view.groundLift = figure.view.groundLift;
+        mob.sprite.scale.set(initial);
+        this.loop("capsule", 0, () => {
+          const t = Math.min(1, (this.clock - start) / duration);
+          mob.x = figure.x + (landing.x - figure.x) * t;
+          mob.y = figure.y + (landing.y - figure.y) * t;
+          mob.view.groundLift = figure.view.groundLift * (1 - t * t);
+          mob.sprite.scale.set(initial + (size - initial) * t);
+        });
+        await this.pan(close, shot(184.75, 253, 4.8, 184.75, 250.4, 45), duration);
+        this.loops.delete("capsule");
+        mob.face(0, 1);
+        mob.sprite.play("idle");
+        await this.say("selene", text("Get back! Watch out!", "退後！小心牠們！"));
+        this.hush();
+      } finally {
+        this.loops.delete("capsule");
+        this.experiment = null;
+        mob.view.destroy({ children: true });
+      }
+    }
+
+    render() {
+      super.render();
+      if (!this.experiment) return;
+      // Only this close-up has a steep pitch and no other visible actors.
+      // Align the sprite with the image plane. setView resets camUp each frame.
+      const world = this.g.world3d;
+      world.shared.camUp.value.setFromMatrixColumn(world.perspective.matrixWorld, 1);
+    }
+
     startSearch() {
       const game = this.g;
-      for (const member of this.actors) (member.p?.view ?? member.view).visible = false;
+      this.hideActors();
       game.player.view.visible = true;
       const [x, y] = game.script.start;
       this.placePlayer(cell(x, y), cell(x, y - 1));
@@ -191,37 +218,61 @@ export function createBiolabStory(Base, { text, cell, shot, actor, palace, gasp,
     step(dt, cutscene) {
       for (const member of this.actors) member.update(dt);
       const game = this.g;
+      this.experiment?.updateView(dt * 1000, game.time);
       if (cutscene || game.state !== "playing" || game.player.dead) return;
-      if (this.defeated === game.script.bosses.length) {
-        this.phase = "ending";
+      const total = game.script.bosses.length;
+      if ((this.phase === "search" && this.defeated === total - 1) ||
+          (this.phase === "hunter" && this.defeated === total)) {
+        this.phase = this.defeated === total ? "ending" : "director";
         this.begin();
-        this.ending().catch(error => this.sceneError(error));
+        this.atGate().catch(error => this.sceneError(error));
         return;
       }
       if (game.nextBoss !== this.defeated || game.time < this.nextAt) return;
+      this.spawnNext(game.spawnPoint());
+    }
+
+    spawnNext(spawn) {
+      const game = this.g;
       const next = game.script.bosses[game.nextBoss];
-      const spawn = game.spawnPoint();
-      if (!spawn || !game.spawnBoss(next.id, spawn.x, spawn.y)) return;
+      if (!spawn || !next) return;
+      const boss = game.spawnBoss(next.id, spawn.x, spawn.y);
+      if (!boss) return;
       game.nextBoss++;
       this.updateObjective();
       music("boss");
       if (game.nextBoss === game.script.bosses.length) game.clearMobs();
+      return boss;
     }
 
-    async ending() {
+    async atGate() {
       const game = this.g;
       game.fadeMobs();
       this.questText("");
       game.releaseKeys();
       game.movePath = null;
       await this.blackout(1, .45);
+      if (this.disposed) return;
       const director = cell(148, 169), player = cell(150, 174);
+      const exit = cell(149, 165);
+      const wide = shot(155, 184, 8, 149, 172, 42);
+      this.cut(wide);
+      if (this.phase === "ending") {
+        this.placePlayer(player, exit);
+        this.group(exit, { haru: cell(149, 170), lain: cell(152, 172), selene: cell(147, 173) });
+        await this.blackout(0, .5);
+        await this.say("haru", text("Damn it, he got away.", "可惡，被他逃走了。"));
+        this.party.selene.face(this.party.haru.x, this.party.haru.y);
+        await this.say("selene", text("Let's head back for now.", "我們先回去吧。"));
+        this.hush();
+        await this.blackout(1, .65);
+        this.finish();
+        return;
+      }
       this.placePlayer(player, director);
       this.group(director, { selene: cell(147, 173) });
       const chief = this.npc("npc_lab_director", director.x, director.y, player.x, player.y);
       this.actors.push(chief);
-      const wide = shot(155, 184, 8, 149, 172, 42);
-      this.cut(wide);
       await this.blackout(0, .5);
       await this.say("director", text("Ten years, Selene. You still knock the same way.", "十年了，Selene。妳敲門的方式還是一點都沒變。"));
       await this.say("selene", text("The princess sent us. She wants to know why.", "公主託我們來找你。她想知道，為什麼是你？"));
@@ -230,16 +281,36 @@ export function createBiolabStory(Base, { text, cell, shot, actor, palace, gasp,
       await this.say("director", text(
         "She used to ask me that every day. I must finish the experiment. I won't let anyone ruin it!",
         "她小時候也總有問不完的為什麼。實驗必須完成，我不會讓任何人破壞的！"));
-      await this.say("selene", text("You used the royal seal to let the orcs through. You owe her an answer.", "是你用王室副印放走了獸人。這次，你欠她一個答案。"));
+      await this.say("selene", text("You owe her an answer.", "你欠她一個答案。"));
       chief.face(player.x, player.y);
-      await this.say("director", text(
-        "Tell her I received her message. And thank her for sending me such a remarkable specimen.",
-        "替我轉告她，口信我收到了。還得謝謝她，送來這麼難得的樣本。"));
+      await this.say("director", text("Try to stay alive first.", "先活下來再說吧。"));
       this.hush();
-      this.cut(shot(155, 179, 3.4, 150, 174, 38));
-      await this.wait(.7);
-      await this.blackout(1, .65);
-      this.finish();
+      this.cut(wide);
+      await this.walk(chief, exit.x, exit.y, 185);
+      await this.fadeOut([chief.view], .25);
+      if (this.disposed) return;
+      this.hideActors();
+      // Reveal the actual boss before combat and the HUD resume.
+      const hunter = this.spawnNext(director);
+      if (hunter) {
+        hunter.face(player.x - hunter.x, player.y - hunter.y);
+        hunter.sprite.play("idle");
+        await this.pan(wide, shot(154, 178, 5, 148, 168.5, 40), .35);
+        await this.wait(.65);
+      }
+      await this.backToPlayer(.5);
+      if (hunter) hunter.sprite.play("walk");
+      this.startHunter();
+    }
+
+    startHunter() {
+      if (this.disposed) return;
+      this.hideActors();
+      this.g.walk.updateFlow(this.g.player.x, this.g.player.y);
+      this.phase = "hunter";
+      this.nextAt = this.g.time;
+      this.updateObjective();
+      this.end();
     }
 
     finish() {
