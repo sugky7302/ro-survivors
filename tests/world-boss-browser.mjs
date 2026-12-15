@@ -497,11 +497,21 @@ try {
     if (topFive) {
       const duplicate = await page.evaluate(async () => {
         const t = window.__wbTest, replay = { ...t.wbRun(), rankReward: null };
-        const awarded = [];
-        await t.saveMayaRewards(replay, Math.random, item => awarded.push(item));
-        return awarded;
+        const awarded = [], replies = [];
+        const claim = replay.claimRankReward;
+        replay.claimRankReward = async () => {
+          const result = await claim();
+          replies.push(result);
+          return result;
+        };
+        await t.saveMayaRewards(replay, item => awarded.push(item));
+        // Erase the browser marker to exercise the server-side guard.
+        localStorage.removeItem(`ro-survivors.world-boss.rank.v1.${replay.pid}`);
+        await t.saveMayaRewards(replay, item => awarded.push(item));
+        return {awarded,replies};
       });
-      assert.deepEqual(duplicate, [null], "a second settlement for the same player and event skips only the rank prize");
+      assert.deepEqual(duplicate, {awarded:[null,null],replies:[{claimed:true}]},
+        "local receipt skips the first replay, the server rejects the next one without blocking the normal save");
     }
     if(prize.card)await page.locator("#wb-result").screenshot({path:fileURLToPath(new URL("maya-rewards.png",results)),animations:"disabled",timeout:6000});
     await page.evaluate(()=>window.__wbTest.close());

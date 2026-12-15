@@ -1,8 +1,8 @@
 // World boss client: the player's id, status requests, and a run that batches
 // hunt points to the battle service while the player fights their own Maya.
 // The service is the party battle service (standalone-party-config.json).
-import { WORLD_BOSS_REPORT_SECS, WORLD_BOSS_MAX_POINTS_PER_SEC, WORLD_BOSS_RESERVE, WORLD_BOSS_MAX_BURROWS, WORLD_BOSS_NOTICE_MINUTES, WORLD_BOSS_RESULT_MINUTES, MAYA_CARD, MAYA_LAST_HIT_GEAR, worldBossShare, worldBossPhase } from "./standalone-world-boss-protocol.js";
-import { MAYA_WORLD_LOOT, WORLD_BOSS_BURROW_LOOT_CHANCE, MAYA_WORLD_LOOT_TIER, MAYA_RELIC_QUALITY, mayaWorldGear } from "./standalone-ant-hell.js";
+import { WORLD_BOSS_REPORT_SECS, WORLD_BOSS_RANK_LIMIT, WORLD_BOSS_MAX_POINTS_PER_SEC, WORLD_BOSS_RESERVE, WORLD_BOSS_MAX_BURROWS, WORLD_BOSS_NOTICE_MINUTES, WORLD_BOSS_RESULT_MINUTES, MAYA_CARD, MAYA_LAST_HIT_GEAR, worldBossShare, worldBossPhase } from "./standalone-world-boss-protocol.js";
+import { MAYA_WORLD_LOOT, WORLD_BOSS_BURROW_LOOT_CHANCE, MAYA_WORLD_LOOT_TIER, MAYA_RELIC_QUALITY } from "./standalone-ant-hell.js";
 
 const PLAYER_KEY = "ro-survivors.world-boss.v1";
 
@@ -86,11 +86,15 @@ export function createWorldBossRun({ endpoint, pid, name, job, view = null, fetc
     ours() { const event = run.state?.event; return !run.eventId || !event || event.id === run.eventId; },
     // How this run's event ended, if it has: a newer event means its time ran out.
     over() { const event = run.state?.event; return !event ? null : !run.ours() ? "escaped" : event.result; },
+    claimRankReward() { return claimMayaRankReward(run, endpoint, fetchImpl); },
     onChange(listener) { listeners.add(listener); return () => listeners.delete(listener); },
     flush() {
       if (run.finished || run.closed || Date.now() < run.retryAt) return Promise.resolve();
       busy ??= (async () => {
-        if (!batch && pending > 0 && run.open() && !run.replaced) {
+        // A returning contributor can be present at victory before landing
+        // another hit. Bind this run once, without adding points or requests.
+        const returning = seq === 0 && run.state?.me?.rank;
+        if (!batch && (pending > 0 || returning) && run.open() && !run.replaced) {
           const points = Math.min(pending, WORLD_BOSS_RESERVE);
           batch = { eventId: run.eventId, seq: ++seq, points, ...burrows ? { burrows } : {} };
           pending -= points; burrows = 0;
@@ -230,33 +234,57 @@ function worldBossRewardIcon(id) {
   return `assets/items/${id === 9149 ? 9009 : id}.png`;
 }
 
-// The server ranks the player across runs. Only the final personal view can
-// establish eligibility, even if a teammate has already announced victory.
-export function mayaRankReward(run, random = Math.random) {
+// The local check avoids a claim on death, retreat or stale party state.
+// Only the service can grant an item, based on its own final standings.
+function eligibleMayaRank(run) {
   const { event, me } = run.state ?? {};
   const rank = me?.rank;
-  if (run.ended !== "defeated" || !run.joined || run.replaced || !run.eventId ||
+  if (run.closed || run.ended !== "defeated" || !run.joined || run.replaced || !run.eventId ||
       event?.id !== run.eventId || event.result !== "defeated" ||
-      !Number.isInteger(rank) || rank < 1 || rank > 5) return null;
-  return { rank, id: mayaWorldGear(random), quality: MAYA_RELIC_QUALITY };
+      !Number.isInteger(rank) || rank < 1 || rank > WORLD_BOSS_RANK_LIMIT) return null;
+  return rank;
 }
 
-// Keep the local receipt with the browser's player ID, across characters and
-// tabs. The synchronous save callback returns true when it included the prize.
-// Save the normal battle loot even when the rank prize was already taken.
-export async function saveMayaRewards(run, random, save) {
-  const prize = mayaRankReward(run, random);
-  if (!prize) return save(null);
+async function claimMayaRankReward(run, endpoint, fetchImpl) {
+  const base = await endpoint;
+  if (!base) return null;
+  const claimId = runId();
+  const body = JSON.stringify({ kind: "anon", id: run.pid, eventId: run.eventId, run: run.id, claimId });
+  // Only this settlement knows the nonce. A second tab must start a new claim.
+  for (let attempt = 0; attempt < 2 && !run.closed; attempt++) {
+    try {
+      const response = await fetchImpl(base + "/rank-reward", { method: "POST", body,
+        headers: { "content-type": "application/json" }, signal: globalThis.AbortSignal?.timeout?.(2000) });
+      if (response.status >= 500) continue;
+      if (!response.ok) return null;
+      const { status, receipt } = await response.json();
+      if (status === "claimed") return { claimed: true };
+      if (status !== "granted" && !(attempt && status === "replayed")) return null;
+      if (receipt?.claimId !== claimId || receipt.run !== run.id || receipt.eventId !== run.eventId ||
+          receipt.rank !== eligibleMayaRank(run) || !MAYA_WORLD_LOOT.some(item => item.id === receipt.id)) return null;
+      return { rank: receipt.rank, id: receipt.id, quality: MAYA_RELIC_QUALITY };
+    } catch { /* Retry a lost reply with the same claim ID. */ }
+  }
+  return null;
+}
+
+// The local marker and Web Lock still coordinate tabs. Missing storage must
+// neither bypass the service nor block saving unrelated loot.
+export async function saveMayaRewards(run, save) {
+  if (!eligibleMayaRank(run)) return save(null);
   const key = `ro-survivors.world-boss.rank.v1.${run.pid}`;
-  const commit = () => {
+  const commit = async () => {
     let claimed = false;
     try { claimed = localStorage.getItem(key) === run.eventId; } catch {}
-    if (claimed) return save(null);
+    if (claimed || !eligibleMayaRank(run)) return save(null);
+    let prize;
+    try { prize = await run.claimRankReward(); } catch { /* Still save normal loot. */ }
+    if (!prize) run.rankClaimFailed = true;
+    if (!prize || prize.claimed || !eligibleMayaRank(run)) return save(null);
     if (save(prize)) {
       try { localStorage.setItem(key, run.eventId); } catch {}
     }
   };
-  // A blocked storage API must not prevent the battle itself from settling.
   let started = false;
   try {
     const locks = globalThis.navigator?.locks;
@@ -481,6 +509,7 @@ export function worldBossResultHtml(run, text) {
     + `<span>${text("Clasificación", "Rank", "目前名次", "Classificação", "順位")}</span><b>${rank}</b>`
     + `</div>`
     + (run.replaced ? `<p class="wb-off">${text("Otra partida tuya contaba: esta no sumó", "Another run of yours was counting: this one did not add", "你在另一場計點，這一場沒有計入", "Outra partida sua estava contando: esta não somou", "別のプレイが集計中だったため、このプレイは加算されなかった")}</p>` : "")
+    + (run.rankClaimFailed ? `<p class="wb-off">${text("No se pudo confirmar el premio de contribución.", "Could not confirm the contribution reward.", "貢獻獎未取得伺服器確認。", "Não foi possível confirmar o prêmio de contribuição.", "貢献報酬を確認できませんでした。")}</p>` : "")
     + (run.failures ? `<p class="wb-off">${reportProblem(run.error, text)} · ${text("No se pudo confirmar el último informe.", "Could not confirm the final report.", "最後一次討伐回報未能確認。", "Não foi possível confirmar o último envio.", "最終報告を確認できませんでした。")}</p>`
       : run.outstanding >= 1 && !run.replaced ? `<p class="wb-off">${text("Puntos sin enviar", "Unsent points", "未完成補送", "Pontos não enviados", "未送信ポイント")} ${format(run.outstanding)}</p>` : "");
 }

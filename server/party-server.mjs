@@ -6,7 +6,7 @@ import {createPvpQueue} from "./pvp-queue.mjs";
 import {PVP_LIMIT,PVP_TRIP,PVP_TEAM_SIZES,PVP_RULES,PVP_RULES_VERSION,PVP_CAPABILITY,pvpRules,pvpTeamSize,pvpRoomLimit} from "../ro-survivors-frontend-2026-12-02/standalone-pvp-protocol.js";
 import {partyClientAddress} from "./party-address.mjs";
 import {createWorldBoss} from "./world-boss.mjs";
-import {validWorldBossRequest,WORLD_BOSS_STREAM_SECS} from "../ro-survivors-frontend-2026-12-02/standalone-world-boss-protocol.js";
+import {validWorldBossRequest,validWorldBossRankClaim,WORLD_BOSS_STREAM_SECS} from "../ro-survivors-frontend-2026-12-02/standalone-world-boss-protocol.js";
 import { randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
@@ -236,19 +236,25 @@ export function createPartyServer({worldBoss=null,worldBossIdentity=anonymousWor
       request.on("close",()=>wbStreams.delete(stream));
       return;
     }
-    if(path==="/world-boss"){
+    if(path==="/world-boss" || path==="/world-boss/rank-reward"){
       try{
         if(!worldBoss)fail("missing");
-        if(request.method==="GET"){json(200,worldBoss.view());return;}
+        const claim=path==="/world-boss/rank-reward";
+        if(!claim && request.method==="GET"){json(200,worldBoss.view());return;}
         if(request.method!=="POST")fail("missing");
-        const wait=limited(`wb:${clientAddress(request)}`,1,600,60000);
+        const wait=limited(`${claim?"wb-rank":"wb"}:${clientAddress(request)}`,1,600,60000);
         if(wait){
           response.setHeader("Retry-After",Math.ceil(wait/1000));
           response.setHeader("Access-Control-Expose-Headers","Retry-After");
           fail("rate");
         }
-        const ask=validWorldBossRequest(await body(request));if(!ask)fail("bad_request");
+        const validate=claim?validWorldBossRankClaim:validWorldBossRequest;
+        const ask=validate(await body(request));if(!ask)fail("bad_request");
         const key=await worldBossIdentity(ask,request);if(!key)fail("unauthorized");
+        if(claim){
+          const reward=worldBoss.claimRankReward({...ask,key});
+          json(reward.status==="unavailable"?503:200,reward);return;
+        }
         const result=ask.run?worldBoss.report({...ask,key}):null;
         json(200,{...worldBoss.view(key),...result?{report:result}:{}});
       }catch(error){json(errors[error.code] ?? 500,{error:error.code ?? "internal"});}

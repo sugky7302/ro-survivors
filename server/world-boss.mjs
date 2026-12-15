@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync, renameSync } from "node:fs";
 import {
   WORLD_BOSS_FIRST_POOL, WORLD_BOSS_POOL_SCALE, WORLD_BOSS_MAX_POINTS_PER_SEC, WORLD_BOSS_RESERVE, WORLD_BOSS_DEFAULT_TIMES,
   WORLD_BOSS_DEFAULT_MINUTES, WORLD_BOSS_NOTICE_MINUTES, WORLD_BOSS_NOTICES, WORLD_BOSS_FEED_KEEP, WORLD_BOSS_FEED_SHOWN, WORLD_BOSS_LOW_SHARE, WORLD_BOSS_BURROW_BONUS,
-  worldBossShare, worldBossPhase, worldBossWindow, nextWorldBossPool, worldBossLastHitItem,
+  worldBossShare, worldBossPhase, worldBossWindow, nextWorldBossPool, worldBossLastHitItem, WORLD_BOSS_RANK_LIMIT, mayaWorldGear,
 } from "../ro-survivors-frontend-2026-12-02/standalone-world-boss-protocol.js";
 
 // The world boss: one shared pool of hunt points per scheduled event. Players
@@ -76,6 +76,10 @@ export function createWorldBoss({ now = Date.now, times = WORLD_BOSS_DEFAULT_TIM
     if (!event || event.result) return;
     event.result = result;
     event.endedAt = at;
+    // Freeze the final standings and the one counting run per player before
+    // notifying listeners. These records are private to the event snapshot.
+    if (result === "defeated") event.rankWinners = ranking().slice(0, WORLD_BOSS_RANK_LIMIT)
+      .map(({ key, active }, index) => ({ key, run: active, rank: index + 1 }));
     say(result, at, player, event.lastHit ? { reward: event.lastHit.reward } : {});
     const players = [...event.players.values()].filter(player => player.points > 0).length;
     pool = nextWorldBossPool(event.max, { result, minutes: (at - event.startsAt) / 6e4, share: worldBossShare(event.left, event.max), players }, minutes);
@@ -195,6 +199,31 @@ export function createWorldBoss({ now = Date.now, times = WORLD_BOSS_DEFAULT_TIM
       ...event.lastHit ? { lastHitReward: event.lastHit.reward } : {} };
   }
 
+  // Keep check, draw and snapshot synchronous. Only retries of the original
+  // settlement can recover its receipt. Public views never include it.
+  function claimRankReward({ key, run, eventId, claimId }, at = now()) {
+    tick(at);
+    if (event?.result !== "defeated" || event.id !== eventId || !event.rankWinners)
+      return { status: "ineligible" };
+    const owner = resolve(key);
+    const winners = event.rankWinners.filter(winner => resolve(winner.key) === owner);
+    const winner = winners.find(entry => entry.run === run);
+    if (!winner) return { status: "ineligible" };
+    const claimed = winners.find(entry => entry.receipt);
+    if (claimed) {
+      if (winner !== claimed || claimed.receipt.claimId !== claimId) return { status: "claimed" };
+      return { status: "replayed", receipt: { ...claimed.receipt } };
+    }
+    winner.receipt = { eventId, run, claimId, rank: winner.rank, id: mayaWorldGear(random) };
+    dirty = true;
+    try { save(); } catch (error) {
+      delete winner.receipt;
+      log(`world boss rank claim save failed: ${error.message}`);
+      return { status: "unavailable" };
+    }
+    return { status: "granted", receipt: { ...winner.receipt } };
+  }
+
   // Accounts, later: once a player signs in, the browser's anonymous key is linked
   // to the account. The current event's entries merge, and the anonymous key keeps
   // counting for the account from then on.
@@ -218,5 +247,5 @@ export function createWorldBoss({ now = Date.now, times = WORLD_BOSS_DEFAULT_TIM
     return true;
   }
 
-  return { view, report, link, tick, save, subscribe, get pool() { return pool; } };
+  return { view, report, claimRankReward, link, tick, save, subscribe, get pool() { return pool; } };
 }

@@ -8299,7 +8299,7 @@ async function Zi(...a){if(!X0){X0=!0;try{await YV(...a)}finally{X0=!1}}}let X0=
       // starts the normal pickup countdown on the other party members.
       if(run.lastHitReward||a&&run.joined&&game.lootUntil>=0)run.ended="defeated";
       else if(a&&!run.ended)run.ended=run.over()==="escaped"?"escaped":"time";
-      return saveMayaRewards(run,ge,prize=>{
+      return saveMayaRewards(run,prize=>{
         if(W!==game||Js||run.closed)return false;
         run.finalized=true;
         collectMayaRewards(game,run,prize);
