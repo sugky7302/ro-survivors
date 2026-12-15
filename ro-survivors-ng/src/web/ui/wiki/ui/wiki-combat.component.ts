@@ -14,7 +14,7 @@ import {
   BOSS_SKILL_MULTIPLIERS, BOSS_SPECIAL_MULTIPLIERS,
   CARD_MELEE_BASIC_TARGET_CAP, CARD_PROJECTILE_CAP,
   CARD_PULSE_CAP, CARD_TARGET_CAP,
-  MVP_BRANCH_SCALES, MVP_SKILL_SCALES,
+  MVP_SKILL_SCALES,
   getJobSkillPool, getSkill, skillDamagePreview,
 } from '@game/skills';
 import { TranslatePipe, TranslateService, formatLocale, localeKeySegment } from '@web/adapters/locale';
@@ -196,11 +196,9 @@ export class WikiCombatComponent {
   ];
   protected readonly mvpSkills = Object.entries(MVP_SKILL_SCALES).map(([job, scales]) => ({
     job: `job.${localeKeySegment(job)}.name`,
-    branches: Object.entries(MVP_BRANCH_SCALES[job] ?? {}).map(([spec, overrides]) => ({
-      name: `talent.${localeKeySegment(job)}Branch${spec}.name`,
-      skills: Object.entries(overrides ?? {}).map(mvpSkillRow),
+    skills: Object.entries(scales).map(([id, scale]) => ({
+      name: `skill.${localeKeySegment(id)}.name`, scale,
     })),
-    skills: Object.entries(scales).map(mvpSkillRow),
   }));
 
   protected readonly bossResistances = computed(() => {

@@ -312,13 +312,6 @@
             {{ skill.name | translate }} ×{{ skill.scale }}@if (!last) { · }
           }
         </p>
-        @for (branch of row.branches; track branch.name) {
-          <p class="wk-p"><b>{{ row.job | translate }} · {{ branch.name | translate }}</b>
-            @for (skill of branch.skills; track skill.name; let last = $last) {
-              {{ skill.name | translate }} ×{{ skill.scale }}@if (!last) { · }
-            }
-          </p>
-        }
       }
     </section>
   }

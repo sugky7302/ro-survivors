@@ -218,7 +218,6 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
     buffs,
     talentDamageMult: talentDamageMult * (1 - guardReduction),
     playerJobId: this.config.character.job,
-    mvpBranch: this.config.mvpBranch,
     mvpJob: this.config.mvpSkillRules && monster.tier === MonsterTier.Mvp
       ? this.config.character.promotion ?? this.config.character.job : undefined,
     lowHp,

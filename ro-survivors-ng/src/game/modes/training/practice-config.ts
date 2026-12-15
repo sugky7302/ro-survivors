@@ -50,6 +50,6 @@ export function practiceBattleConfig(practice: PracticeConfig): BattleInitConfig
   return {
     character, stash, pets, wornCosmetics: cosmetics, expandedContent, stageId,
     difficulty: DEFAULT_DIFFICULTY, standaloneBalanceRules: true, expansionGearRules: true,
-    training: true, phasedSkills: true, bossPhaseRules: 1,
+    training: true, mvpSkillRules: true, phasedSkills: true, bossPhaseRules: 1,
   };
 }

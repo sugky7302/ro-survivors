@@ -63,6 +63,8 @@ export interface BattleInitConfig {
   readonly phasedSkills?: boolean;
   /** 舊場次即使已套用怪物等級縮放，也不追溯套用等級雙防。 */
   readonly monsterDefenseRules?: boolean;
+  /** 保存職業專屬 MVP 倍率，舊場次缺省時沿用首領通用倍率。 */
+  readonly mvpSkillRules?: boolean;
   readonly expeditionPlan?: import('../equipment/loadouts/expedition-pool').ExpeditionPlan;
   /** 僅用於訓練複本。固定目標取代波次，停用擊殺結算與通關。 */
   readonly training?: true;

@@ -158,6 +158,7 @@ export function getState(this: BattleStateView): BattleState {
     ...(this.multiTargetRules && { multiTargetRules: true as const }),
     ...(this.config.phasedSkills && { phasedSkills: 1 as const }),
     ...(this.monsterScalingRules && this.config.monsterDefenseRules !== false && { monsterDefenseRules: 1 as const }),
+    ...(this.config.mvpSkillRules && { mvpSkillRules: 1 as const }),
     ...(this.skillAtomsRules && { skillAtomsRules: this.skillAtomsRules }),
     ...(this.stageRampRules && { stageRampRules: true as const }),
     ...(this.config.damagePotionRules !== false && { damagePotionRules: true as const }),

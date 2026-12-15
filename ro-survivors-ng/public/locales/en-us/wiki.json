@@ -117,7 +117,7 @@
     "statusEffects": "Status effects",
     "bossesTelegraph": "Bosses telegraph",
     "miniBossAndMvpSkillsMarkTheRedAreaTheyWillHit": "Mini boss and MVP skills mark the red area they will hit and fill it from the inside: when it’s full, it hits anyone still inside. Ranged monsters do the same with a circle at your feet, and arrows can be dodged by stepping out of their line.",
-    "mvpJobOverride": "Outside Easy mode, class multipliers apply to MVPs. Listed overrides apply only for the category with the most points in this job. Ties use class values. Mini-bosses keep general values.",
+    "mvpJobOverride": "Outside Easy mode, these class multipliers replace the general skill multipliers against MVPs. Mini-bosses keep the general multipliers.",
     "bossResistance": "Boss resistance",
     "miniBossesAndMvpsResistPartOfTheDamageFromThe": "Mini bosses and MVPs resist part of the damage from these skills, including their talents and their Deity. They also resist the basic attacks listed below; other skills and all other basic attacks deal full damage.",
     "basicAttacksDuring0": "basic attacks during {0}",

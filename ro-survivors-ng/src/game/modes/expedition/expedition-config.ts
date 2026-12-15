@@ -1,4 +1,4 @@
-import type { WalkGrid } from '@engine';
+import { MVP_SKILL_SCALES } from '../../combat/boss-multipliers';
 import type { RunSnapshotV1 } from '../../saves/run-session';
 import type { LocalTowerReplay } from '../endless-tower/tower.types';
 
@@ -90,6 +90,8 @@ export function expeditionConfigs(
     seed,
   };
   const route = {
+    mvpSkillRules: replay ? replay.mvpSkillRules === 1 :
+      Object.hasOwn(MVP_SKILL_SCALES, config.character.promotion ?? config.character.job),
     monsterDefenseRules: !replay || replay.monsterDefenseRules === 1,
     phasedSkills: !replay || replay.phasedSkills === 1,
     ...(stageId === 'prontera' && !story && !replay && !config.training && !config.isStory && { firstExpedition: true }),

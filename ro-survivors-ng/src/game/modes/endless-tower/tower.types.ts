@@ -128,6 +128,8 @@ export interface LocalTowerReplay {
   /** 保留錄製當時的三段計時與怪物防禦規則。 */
   readonly phasedSkills?: 1;
   readonly monsterDefenseRules?: 1;
+  /** 保存職業專屬 MVP 倍率，舊場次缺省時沿用首領通用倍率。 */
+  readonly mvpSkillRules?: 1;
   readonly skillAtomsRules?: 1 | 2 | 3 | 4;
   /** 有值時使用原作關卡爬升、取整及最終 MVP 登場規則。 */
   readonly stageRampRules?: 1;

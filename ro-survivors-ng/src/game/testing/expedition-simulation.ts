@@ -1,3 +1,4 @@
+import { observeBoss } from './boss-observer';
 import { steeringInput } from './expedition-movement';
 import { parseCosmeticCollection } from '../cosmetics';
 import { computeCharacterGearScore } from '../equipment/stats/gear-score';
@@ -13,6 +14,7 @@ import { FIELD_DEADLINE_MS, FIELD_MVP_SEC } from '../stages/first-expedition';
 
 /** 固定步進與選卡偏好。完整投影用來核對畫面宿主，不影響決策。 */
 export interface SimulationOptions {
+  readonly traceBoss?: boolean;
   readonly steer?: boolean;
   readonly focusBoss?: boolean;
   readonly stepMs?: number;
@@ -38,6 +40,8 @@ export function simulateExpedition(config: BattleInitConfig, options: Simulation
   if (!access.canEnter) return { outcome: 'rejected' as const, seed, reasons: access.missing };
   const sim = new DefaultBattleSimulator();
   sim.init(config);
+  if (options.traceBoss && !sim.waveState.fieldRoute) throw Error('首領對照只支援普隆德拉首圖遠征。');
+  const observer = options.traceBoss ? observeBoss(sim) : undefined;
   const basic = sim.skills[0].id;
   let nextDecision = 0;
   let distance = 0;
@@ -61,6 +65,7 @@ export function simulateExpedition(config: BattleInitConfig, options: Simulation
     }
     if (options.fullView) sim.step(step, input);
     else sim.stepIntermediate(step, input);
+    observer?.tick();
     if (options.steer) distance += Math.hypot(sim.playerX - x, sim.playerY - y);
     for (const event of sim.drainEvents()) counts[event.type] = (counts[event.type] ?? 0) + 1;
     while (sim.pendingPicker) {
@@ -102,6 +107,7 @@ export function simulateExpedition(config: BattleInitConfig, options: Simulation
   const total = Object.values(damage).reduce((a, b) => a + b, 0);
   const shares = Object.fromEntries(Object.entries(damage).map(([id, amount]) => [id, amount / (total || 1)]));
   return {
+    bossTrace: observer?.finish(),
     distance: options.steer ? distance : undefined,
     outcome, seed, step, elapsedMs: result.elapsedMs, survived180: result.elapsedMs >= 180000,
     bossMs, bossFightMs: bossMs !== null && sim.waveState.fieldRoute ? bossMs - FIELD_MVP_SEC * 1000 : null,

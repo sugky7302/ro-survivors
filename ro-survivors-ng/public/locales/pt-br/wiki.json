@@ -117,7 +117,7 @@
     "statusEffects": "Estados alterados",
     "bossesTelegraph": "Os chefes avisam",
     "miniBossAndMvpSkillsMarkTheRedAreaTheyWillHit": "As habilidades dos minichefes e MVPs marcam no chão a zona vermelha que vão atingir e a preenchem de dentro para fora: quando enche, atinge quem continuar dentro. Os monstros à distância fazem o mesmo com um círculo nos seus pés, e as flechas se esquivam saindo da linha delas.",
-    "mvpJobOverride": "Fora do modo fácil, os MVPs usam multiplicadores de classe. A categoria com mais pontos na classe tem prioridade nos valores listados. Empates usam os valores da classe. Minichefes usam os gerais.",
+    "mvpJobOverride": "Fora do modo fácil, estes multiplicadores de classe substituem os gerais contra MVPs. Minichefes mantêm os valores gerais.",
     "bossResistance": "Resistência dos chefes",
     "miniBossesAndMvpsResistPartOfTheDamageFromThe": "Minichefes e MVPs resistem a parte do dano destas habilidades, incluindo seus talentos e sua Deity. Também resistem aos ataques básicos abaixo; as demais habilidades e os outros ataques básicos causam dano total.",
     "basicAttacksDuring0": "ataque básico durante {0}",

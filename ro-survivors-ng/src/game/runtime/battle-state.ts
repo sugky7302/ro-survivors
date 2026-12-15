@@ -37,6 +37,8 @@ export interface BattleState extends SceneFrame {
   /** 保存三段計時與等級雙防的版本，供塔樓重播各自還原。 */
   readonly phasedSkills?: 1;
   readonly monsterDefenseRules?: 1;
+  /** 保存職業專屬 MVP 倍率，舊場次缺省時沿用首領通用倍率。 */
+  readonly mvpSkillRules?: 1;
   /** 目前場次啟用技能原子程式。 */
   readonly skillAtomsRules?: 1 | 2 | 3 | 4;
   /** 啟用逐關爬升、原作取整及最終 MVP 登場規則。 */

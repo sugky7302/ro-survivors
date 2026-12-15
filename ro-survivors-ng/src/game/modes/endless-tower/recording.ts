@@ -52,6 +52,7 @@ export function buildArenaTowerReplay(
     ...(state.multiTargetRules && { multiTargetRules: 1 as const }),
     ...(state.phasedSkills && { phasedSkills: state.phasedSkills }),
     ...(state.monsterDefenseRules && { monsterDefenseRules: state.monsterDefenseRules }),
+    ...(state.mvpSkillRules && { mvpSkillRules: state.mvpSkillRules }),
     ...(state.skillAtomsRules && { skillAtomsRules: state.skillAtomsRules }),
     ...(state.stageRampRules && { stageRampRules: 1 as const }),
     ...(state.damagePotionRules && { damagePotionRules: 1 as const }),

@@ -1,4 +1,5 @@
 import { statusCardBonus } from '../cards/regional-effects';
+import { MVP_SKILL_SCALES } from './boss-multipliers';
 /** 玩家與怪物共用七項傷害乘區，護盾在合計取整後吸收傷害。 */
 import {
   computeCardAttackMultiplier,
@@ -403,7 +404,6 @@ export interface ComputeSkillDamageParams {
   readonly monsterIsBoss: boolean;
   /** 只有新版場次命中 MVP 才提供目前職業。 */
   readonly mvpJob?: string;
-  readonly mvpBranch?: number;
   readonly monsterIsElite: boolean;
   readonly monsterStatuses: MutableMonsterStatuses;
   /** 啟用擴充內容（預設 false）：改用 RO 10×10×4 相剋表並套用擴充卡片攻擊乘區。 */
@@ -527,9 +527,7 @@ export function computeSkillDamage(params: ComputeSkillDamageParams): SkillDamag
   // 非簡易模式下對 Boss 的技能倍率平衡（MQ / CQ）
   if (params.monsterIsBoss && !params.easyMode) {
     const jobScales = params.mvpJob ? MVP_SKILL_SCALES[params.mvpJob] : undefined;
-    const branch = params.mvpJob && params.mvpBranch !== undefined
-      ? MVP_BRANCH_SCALES[params.mvpJob]?.[params.mvpBranch] : undefined;
-    const bossScale = branch?.[params.skillId] ?? jobScales?.[params.skillId] ?? BOSS_SKILL_DAMAGE_SCALE[params.skillId] ??
+    const bossScale = jobScales?.[params.skillId] ?? BOSS_SKILL_DAMAGE_SCALE[params.skillId] ??
       (params.isBasic && BOSS_BASIC_SCALED_JOBS.includes(params.playerJobId)
         ? BOSS_BASIC_SWORD_LINE_SCALE
         : undefined);

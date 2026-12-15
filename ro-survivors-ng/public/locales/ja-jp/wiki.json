@@ -117,7 +117,7 @@
     "statusEffects": "状態異常",
     "bossesTelegraph": "ボスの予兆",
     "miniBossAndMvpSkillsMarkTheRedAreaTheyWillHit": "ミニボスとMVPのスキルは、攻撃する範囲を赤く示し、内側から満たしていきます：満タンになると、まだ中にいる者に命中します。遠距離モンスターも足元に円を出して同じことをし、矢はその射線から外れれば避けられます。",
-    "mvpJobOverride": "簡単モード以外のMVPには職業倍率を適用します。現職で配分が最多の分類が一つなら、その分類の記載倍率を優先します。同点なら職業倍率を使います。中ボスには共通倍率を適用します。",
+    "mvpJobOverride": "イージーモード以外では、MVP に対して次の職業別スキル倍率を優先します。中ボスには通常の倍率を適用します。",
     "bossResistance": "ボスの耐性",
     "miniBossesAndMvpsResistPartOfTheDamageFromThe": "ミニボスとMVPは、以下のスキルのダメージ（タレント、Deityを含む）を一部軽減します。下記の通常攻撃も軽減します。その他のスキルと通常攻撃は全ダメージを与えます。",
     "basicAttacksDuring0": "{0}中の通常攻撃",

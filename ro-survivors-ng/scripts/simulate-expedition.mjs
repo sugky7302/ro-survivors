@@ -38,7 +38,8 @@ export function sampleTalents(job, spec) {
 }
 
 /** 只用合成角色與合法職業武器。相同種子每次重建倉庫和亂數，避免跨場污染。 */
-export function sample({ job, spec, tier, difficulty, seed, stat, stageId = 'prontera', strategy = 'single', elixir, steer, focusBoss, growthLevel, armor }, campaign) {
+export function sample({ job, spec, tier, difficulty, seed, stat, stageId = 'prontera', strategy = 'single', elixir,
+  traceBoss, steer, focusBoss, growthLevel, armor, legacyMvp }, campaign) {
   const base = getBaseJob(job);
   const hero = createCharacter({ name: 'Sample', slot: 0, job: base, stats: initialStats(), look: DEFAULT_CHARACTER_LOOK },
     { id: 'simulation', characters: [], createdAt: 1 });
@@ -98,8 +99,8 @@ export function sample({ job, spec, tier, difficulty, seed, stat, stageId = 'pro
   }, { seed, rules: arenaVersionRules(), debugEvents: false, walkGrid: null, isWalkable: () => true });
   const priority = strategy === 'basic' ? ['basic'] : strategy === 'single' ? [core] : [];
   if (elixir) priority.unshift(elixir);
-  return simulateExpedition(initial, {
-    steer, focusBoss, priority, targetItem: campaign?.target ?? itemId,
+  return simulateExpedition(legacyMvp ? { ...initial, mvpSkillRules: false } : initial, {
+    traceBoss, steer, focusBoss, priority, targetItem: campaign?.target ?? itemId,
     onSettled: campaign && (result => Object.assign(campaign, result)),
   });
 }

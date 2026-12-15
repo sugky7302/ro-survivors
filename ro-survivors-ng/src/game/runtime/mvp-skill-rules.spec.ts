@@ -1,0 +1,94 @@
+import { parseLocalTowerReplays } from '../modes/endless-tower/replay.rules';
+import { expect, it } from 'vitest';
+import { arenaVersionRules, expeditionConfigs } from '../modes/expedition/expedition-config';
+import { MonsterTier } from '../monsters/monster.constants';
+import { ACTIVE_SKILL_SPECS } from '../skills/skill-specs.catalog';
+import { counterPlayerHit, createRuntimeSkillSlot, tickSkillSlot } from '../skills/skill-executor';
+import { legacyExpedition } from '../testing/legacy-expedition';
+import { DefaultBattleSimulator } from './battle-simulator';
+
+/** 固定角色及亂數，避免把素質差、波次或暴擊誤算成職業倍率。 */
+function encounter(job: 'star_gladiator' | 'alchemist' | 'blacksmith', tier: MonsterTier, easy = false) {
+  const { setup, first } = legacyExpedition();
+  const config = expeditionConfigs({ ...setup, stageId: 'prontera', character: { ...first, job, promotion: job },
+    difficulty: { ...setup.difficulty, easy: easy ? 1 : 0 }, rng: () => 0.5 },
+  { seed: 42, rules: arenaVersionRules(), debugEvents: false, walkGrid: null, isWalkable: () => true }).initial;
+  const sim = new DefaultBattleSimulator();
+  sim.init(config);
+  const targetId = sim.spawnTestMonster({ defId: 'poring', tier, x: sim.playerX + 25, y: sim.playerY, hp: 1000000 })!;
+  const target = sim.monstersById.get(targetId)!;
+  /** 直接讀取實際扣血，保留命中後狀態供下一擊驗證。 */
+  function hit(skillId: string) {
+    const before = target.hp;
+    sim.dealSkillDamage({ targetId, skillId, isBasic: false, element: 'neutral', rawDamage: 1000,
+      fromX: sim.playerX, fromY: sim.playerY, hitFlags: ACTIVE_SKILL_SPECS[skillId].hit });
+    return before - target.hp;
+  }
+  return { config, sim, target, hit };
+}
+
+it('拳聖踢技只在非簡易 MVP 場合取代原倍率，小頭目與一般目標維持原值', () => {
+  const normal = encounter('star_gladiator', MonsterTier.Normal).hit('heel_drop');
+  expect(encounter('star_gladiator', MonsterTier.Mini).hit('heel_drop')).toBeCloseTo(normal * 0.35, -1);
+  expect(encounter('star_gladiator', MonsterTier.Mvp).hit('heel_drop')).toBeCloseTo(normal * 1.75, -1);
+  expect(encounter('star_gladiator', MonsterTier.Mvp, true).hit('heel_drop')).toBe(normal);
+});
+
+it('鍊金術師強酸的易傷仍為五秒 15%，不重複套用破甲，金錢攻擊不加成', () => {
+  const { hit, target } = encounter('alchemist', MonsterTier.Mvp);
+  const base = hit('mammonite');
+  const normal = encounter('alchemist', MonsterTier.Normal);
+  expect(base).toBeCloseTo(normal.hit('mammonite') * 0.65, -1);
+  expect(hit('acid_terror')).toBeCloseTo(normal.hit('acid_terror') * 3, -1);
+  expect(target.statuses).toMatchObject({ vulnMult: 0.15, vulnMs: 5000 });
+  expect(target.statuses.shadowStacks ?? 0).toBe(0);
+  expect(hit('mammonite')).toBeCloseTo(base * 1.15, -1);
+  expect(encounter('blacksmith', MonsterTier.Mvp).hit('vending'))
+    .toBe(encounter('blacksmith', MonsterTier.Normal).hit('vending'));
+});
+
+it('還擊踢等待受擊，冷卻期間不能連續反擊', () => {
+  const { sim, target } = encounter('star_gladiator', MonsterTier.Mvp);
+  const host = sim.buildSkillHost(sim.getBuffSnapshot());
+  const slot = createRuntimeSkillSlot('counter_kick', false);
+  const attacker = sim.toSkillTargetRef(target);
+  tickSkillSlot(slot, 10000, host);
+  expect(target.hp).toBe(target.maxHp);
+  counterPlayerHit(slot, attacker, host);
+  const remaining = target.hp;
+  expect(remaining).toBeLessThan(target.maxHp);
+  counterPlayerHit(slot, attacker, host);
+  expect(target.hp).toBe(remaining);
+  tickSkillSlot(slot, slot.cooldownMs + 1, host);
+  counterPlayerHit(slot, attacker, host);
+  expect(target.hp).toBeLessThan(remaining);
+});
+
+it('新版續玩保留倍率，舊存檔缺省時不可追溯套用', () => {
+  const { sim, config } = encounter('alchemist', MonsterTier.Mvp);
+  const saved = sim.toSnapshot(1);
+  expect(saved.mvpSkillRules).toBe(1);
+  sim.fromSnapshot(saved, config);
+  expect(sim.getState().mvpSkillRules).toBe(1);
+  sim.fromSnapshot({ ...saved, mvpSkillRules: undefined }, config);
+  expect(sim.toSnapshot(2).mvpSkillRules).toBeUndefined();
+});
+
+it('同一拳聖角色重播新舊塔樓時各自沿用錄製版本', () => {
+  const { config } = encounter('star_gladiator', MonsterTier.Mvp);
+  const recording = {
+    id: 'tower', characterId: config.character.id, characterName: 'Tower', job: 'star_gladiator',
+    startedAt: 1700000000000, startFloor: 1, maxFloor: 60, floorReached: 1, score: 0,
+    seed: 42, totalTicks: 1, runs: [{ moveX: 0, moveY: 0, ticks: 1 }], picks: [],
+    build: { level: 40, jobLevel: 10, stats: config.character.stats, talents: {}, skills: [], towerUps: {}, equippedItemIds: [] },
+  };
+  for (const version of [undefined, 1]) {
+    const [replay] = parseLocalTowerReplays(JSON.stringify([{ ...recording, mvpSkillRules: version }]));
+    expect(replay).toBeDefined();
+    const { base, initial } = expeditionConfigs({ ...config, stageId: 'endless' }, {
+      replay, seed: 42, rules: arenaVersionRules(replay), debugEvents: false, walkGrid: null, isWalkable: () => true,
+    });
+    expect(base.mvpSkillRules).toBe(version === 1);
+    expect(initial.mvpSkillRules).toBe(version === 1);
+  }
+});
