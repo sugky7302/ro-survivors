@@ -16,17 +16,18 @@ const firstJobs = [
 
 // Match the melee hit to the weapon sound in each monster's attack animation.
 const labMelee = Object.freeze({ reach: 40, interval: 1.4, multiplier: .30, impact: 3/8 });
+const labMvp = Object.freeze({ boss: "mvp", lootRolls: 2, gearRollChance: .40 });
 const bosses = [
-  { id: "lab_knight", name: "Dark Knight", level: 66, hp: 2500000, speed: 112, damage: 119, exp: 1400, radius: 28, scale: 1.45, boss: "mvp", lootRolls: 2, labHealTarget: true,
+  { id: "lab_knight", name: "Dark Knight", level: 66, hp: 2500000, speed: 112, damage: 119, exp: 1400, radius: 28, scale: 1.45, ...labMvp, labHealTarget: true,
     bossMelee: { ...labMelee, impact: 4/9 } },
-  { id: "lab_priest", name: "Dark Priest", level: 66, hp: 1800000, speed: 105, damage: 103, exp: 1200, radius: 25, scale: 1.45, boss: "mvp", lootRolls: 2, labHealTarget: true,
+  { id: "lab_priest", name: "Dark Priest", level: 66, hp: 1800000, speed: 105, damage: 103, exp: 1200, radius: 25, scale: 1.45, ...labMvp, labHealTarget: true,
     ranged: { minRange: 0, range: 360, cd: 3, warn: 0, windup: .3, radius: 0, fx: "fx_magicbullet", arrow: 460 } },
-  { id: "lab_assassin", name: "Dark Assassin", level: 67, hp: 2850000, speed: 155, damage: 133, exp: 1700, radius: 25, scale: 1.45, boss: "mvp", lootRolls: 2, bossMelee: labMelee },
-  { id: "lab_wizard", name: "Dark Wizard", level: 67, hp: 2200000, speed: 103, damage: 124, exp: 1500, radius: 25, scale: 1.45, boss: "mvp", lootRolls: 2,
+  { id: "lab_assassin", name: "Dark Assassin", level: 67, hp: 2850000, speed: 155, damage: 133, exp: 1700, radius: 25, scale: 1.45, ...labMvp, bossMelee: labMelee },
+  { id: "lab_wizard", name: "Dark Wizard", level: 67, hp: 2200000, speed: 103, damage: 124, exp: 1500, radius: 25, scale: 1.45, ...labMvp,
     ranged: { minRange: 0, range: 420, cd: 2.9, warn: 0, windup: .3, radius: 0, fx: "fx_fireball", arrow: 440 } },
-  { id: "lab_blacksmith", name: "Dark Blacksmith", level: 66, hp: 2500000, speed: 106, damage: 119, exp: 1400, radius: 28, scale: 1.45, boss: "mvp", lootRolls: 2, bossMelee: labMelee },
+  { id: "lab_blacksmith", name: "Dark Blacksmith", level: 66, hp: 2500000, speed: 106, damage: 119, exp: 1400, radius: 28, scale: 1.45, ...labMvp, bossMelee: labMelee },
   // The Hunter uses the same single arrow at point-blank range and at a distance.
-  { id: "lab_hunter", name: "Dark Hunter", level: 68, hp: 5020000, speed: 128, damage: 156, exp: 4200, radius: 26, scale: 1.45, boss: "mvp", lootRolls: 2,
+  { id: "lab_hunter", name: "Dark Hunter", level: 68, hp: 5020000, speed: 128, damage: 156, exp: 4200, radius: 26, scale: 1.45, ...labMvp,
     ranged: { minRange: 0, range: 450, cd: 2.6, warn: 0, windup: .3, radius: 0, fx: "fx_arrow", arrow: 620 } },
 ];
 

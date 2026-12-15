@@ -38,9 +38,14 @@ export async function verifyGearDrops(page) {
             }
             continue;
           }
-          // Sum the old first-success probabilities. Only their total should survive.
+          // Only the six Biolabs MVPs have a fixed chance independent of pool size.
           let chance = 0;
-          for (const w of weights) chance += (1 - chance) * Math.min(1, w * multiplier);
+          if (source.startsWith("lab_")) {
+            if (rolls !== 2 || def.gearRollChance !== .4) throw Error("Wrong Biolabs odds: " + source);
+            chance = .4;
+          } else {
+            for (const w of weights) chance += (1 - chance) * Math.min(1, w * multiplier);
+          }
           if (chance < 1 - epsilon) check(chance + epsilon, 0, []);
           const total = weights.reduce((a, b) => a + b, 0);
           let lower = 0;

@@ -53,7 +53,11 @@ try {
   page.on("response", response => {
     if (response.status() >= 400 && response.url().includes("/assets/")) errors.push(response.url());
   });
-  const source = await readFile(new URL("ro-survivors-frontend-2026-12-02/build/main-B5fPZH1M.js", root), "utf8");
+  const bundle = await readFile(new URL("ro-survivors-frontend-2026-12-02/build/main-B5fPZH1M.js", root), "utf8");
+  // Control only the two gear checks and the weighted pick in this browser fixture.
+  const source = bundle
+    .replace("ge() < bossChance", "(window.labTest?.gearCheck?.() ?? ge()) < bossChance")
+    .replace("bP(ge(), weights)", "bP(window.labTest?.gearPick ?? ge(), weights)");
   await page.route("**/build/main-B5fPZH1M.js", route => route.fulfill({
     contentType: "text/javascript", body: source + `
       window.labTest = {
@@ -580,7 +584,29 @@ try {
           throw Error("Missing T4 pickup " + id + ": " + entry.id);
       }
       if (!boss && (!slots.has("acc") || slots.size < 2)) throw Error("Missing defense or accessory for " + id);
-      // Exercise the regular drop path at a guaranteed rate so this check is deterministic.
+      if (boss) {
+        if (def.lootRolls !== 2 || def.gearRollChance !== .4) throw Error("Wrong MVP settings: " + id);
+        const hit = .4 - 1e-9, miss = .4;
+        for (const multiplier of [1, 2, 2.5]) {
+          for (const pair of [[miss, miss], [miss, hit], [hit, miss], [hit, hit]]) {
+            const first = game.pickups.length;
+            let calls = 0;
+            test.gearCheck = () => pair[calls++];
+            test.gearPick = 0;
+            game.dropEnemyGear({ def, x: game.player.x, y: game.player.y }, 2, multiplier, def.lootRolls);
+            const items = game.pickups.slice(first);
+            if (calls !== 2 || items.length !== pair.filter(n => n < .4).length ||
+                items.some(item => item.kind !== "loot" || item.ref !== table[0].id)) {
+              throw Error("Gear roll mismatch " + [id, multiplier, pair]);
+            }
+          }
+        }
+        delete test.gearCheck;
+        delete test.gearPick;
+        result[id] = table.map(entry => entry.id);
+        continue;
+      }
+      // Ordinary enemies still scale with the multiplier.
       const first = game.pickups.length;
       game.dropEnemyGear({ def, x: game.player.x, y: game.player.y }, 0, 100000, def.lootRolls ?? 1);
       const items = game.pickups.slice(first).filter(p => p.kind === "loot");
