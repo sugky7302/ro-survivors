@@ -644,8 +644,7 @@ try {
         if (!boss && (!item.rare || !["armor", "garment", "shoes", "shield", "acc"].includes(item.slot))) {
           throw Error("Unexpected first-job drop " + entry.id);
         }
-        if (["lab_knight", "lab_blacksmith", "lab_hunter"].includes(id) && item.slot !== "weapon")
-          throw Error("Expected a weapon for " + id);
+        if (boss && item.slot !== "weapon") throw Error("Non-weapon MVP drop " + id + ": " + entry.id);
         // In-run artifacts can have icons and a positive drop rate but cannot be kept.
         const before = game.runLoot.length;
         game.collect({ kind:"loot", ref:entry.id, quality:2, src:id }, undefined, true);
@@ -689,7 +688,8 @@ try {
   }, { mobs, mvps });
   assert.equal(Object.keys(drops).length, 12);
   assert.ok([1228, 13046, 1254, 13001, 13301, 13303].every(id => drops.lab_assassin.includes(id)));
-  assert.ok([1812, 1813].every(id => drops.lab_priest.includes(id)));
+  assert.deepEqual(drops.lab_priest, [1528, 1557, 1525, 1812, 1813]);
+  assert.deepEqual(drops.lab_wizard, [1613, 1648, 1612]);
   assert.ok([13156, 13160].every(id => drops.lab_blacksmith.includes(id)));
   assert.deepEqual(drops.lab_hunter, [1718, 1722, 1734, 1724, 1909, 1913, 1958, 1964]);
   assert.ok(!Object.values(drops).flat().some(id => [2328, 2329].includes(id)));
