@@ -290,6 +290,7 @@ try {
   await checkBasicAttacks();
   const fight = count => page.evaluate(count => {
     const game = window.labTest.game(), scene = game.story;
+    const storyHp = { lab_assassin: 135375, lab_hunter: 238450, lab_blacksmith: 118750 };
     const ids = [];
     for (let index = 0; index < count; index++) {
       scene.nextAt = game.time;
@@ -298,8 +299,8 @@ try {
       if (!boss || !game.spawnable(boss.x, boss.y)) throw Error("Missing or unreachable experiment");
       if (boss.def.boss !== "mvp" || game.bossBrains.get(boss).skills.length < 2) throw Error("Missing MVP skills");
       ids.push(boss.def.id);
-      if (boss.def.id === "lab_assassin" && (boss.def.level !== 67 || boss.maxHp !== 135375 ||
-          boss.damage !== 22 || boss.def.exp !== 1700)) {
+      if (boss.maxHp !== storyHp[boss.def.id]) throw Error("Story HP changed: " + [boss.def.id, boss.maxHp]);
+      if (boss.def.id === "lab_assassin" && (boss.def.level !== 67 || boss.damage !== 22 || boss.def.exp !== 1700)) {
         throw Error("Story Assassin stats changed: " + [boss.def.level, boss.maxHp, boss.damage, boss.def.exp]);
       }
       game.damageEnemy(boss, Math.ceil(boss.maxHp * .6), {src:"bash", final:true});
@@ -699,7 +700,7 @@ try {
     const stats = [
       [66, 2500000, 119, 1400], [66, 1800000, 103, 1200],
       [67, 2850000, 133, 1700], [67, 2200000, 124, 1500],
-      [66, 2500000, 119, 1400], [68, 5020000, 156, 4200],
+      [66, 4200000, 119, 1400], [68, 3320000, 156, 4200],
     ];
     for (const t of [180, 360, 540]) {
       g.time = t - .05;

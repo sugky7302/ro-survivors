@@ -25,9 +25,9 @@ const bosses = [
     bossMelee: { ...labMelee, impact: 4/9 } },
   { id: "lab_priest", name: "Dark Priest", level: 67, hp: 2200000, speed: 105, damage: 124, exp: 1500, radius: 25, scale: 1.45, ...labMvp, labHealTarget: true,
     ranged: { minRange: 0, range: 360, cd: 3, warn: 0, windup: .3, radius: 0, fx: "fx_magicbullet", arrow: 460 } },
-  { id: "lab_blacksmith", name: "Dark Blacksmith", level: 66, hp: 2500000, speed: 106, damage: 119, exp: 1400, radius: 28, scale: 1.45, ...labMvp, bossMelee: labMelee },
+  { id: "lab_blacksmith", name: "Dark Blacksmith", level: 66, hp: 4200000, speed: 106, damage: 119, exp: 1400, radius: 28, scale: 1.45, ...labMvp, bossMelee: labMelee },
   // The Hunter uses the same single arrow at point-blank range and at a distance.
-  { id: "lab_hunter", name: "Dark Hunter", level: 68, hp: 5020000, speed: 128, damage: 156, exp: 4200, radius: 26, scale: 1.45, ...labMvp,
+  { id: "lab_hunter", name: "Dark Hunter", level: 68, hp: 3320000, speed: 128, damage: 156, exp: 4200, radius: 26, scale: 1.45, ...labMvp,
     ranged: { minRange: 0, range: 450, cd: 2.6, warn: 0, windup: .3, radius: 0, fx: "fx_arrow", arrow: 620 } },
 ];
 
@@ -59,10 +59,11 @@ export const BIOLAB_STAGE = {
 };
 
 // The director releases the Blacksmith only after the first two fights and the gate.
-// Keep the chapter's original Assassin stats independent of the 3:00 expedition pair.
+// Keep the chapter's three solo fights independent of expedition pair balancing.
 const storyBosses = [
   { id: "lab_assassin", level: 67, hp: 2850000, damage: 133, exp: 1700 },
-  ...["lab_hunter", "lab_blacksmith"].map(id => bosses.find(b => b.id === id)),
+  { id: "lab_hunter", level: 68, hp: 5020000, damage: 156, exp: 4200 },
+  { id: "lab_blacksmith", level: 66, hp: 2500000, damage: 119, exp: 1400 },
 ];
 export const BIOLAB_STORY = {
   ...BIOLAB_STAGE, map: "lhz_dun01", story: "biolab", start: [92, 147],
