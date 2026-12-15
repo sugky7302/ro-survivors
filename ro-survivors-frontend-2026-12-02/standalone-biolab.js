@@ -203,7 +203,7 @@ const labels = {
   "Hunter's Volley": ["Hunter's Volley", "獵人齊射"],
   "Knight's Charge": ["Knight's Charge", "騎士衝鋒"], "Knight's Slash": ["Knight's Slash", "騎士斬擊"],
   "Pillars of Light": ["Pillars of Light", "聖光柱"],
-  "Fire Rain": ["Fire Rain", "火焰雨"], "Storm Circle": ["Storm Circle", "雷暴之環"],
+  "Fire Rain": ["Fire Rain", "火焰雨"],
   "Knight's Sweep": ["Knight's Sweep", "騎士橫掃"], "Sacred Judgment": ["Sacred Judgment", "神聖審判"],
   "Flame Nova": ["Flame Nova", "火焰新星"],
 };

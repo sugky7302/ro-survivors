@@ -5882,6 +5882,9 @@ registerPyramidGearDrops(Ff); registerOrcVillageGearDrops(Ff);registerLabyrinthG
 registerGeffenDungeonGearDrops(Ff);
 Object.assign(Ff, CLOCK_TOWER_GEAR);
 
+// The laboratory boss reuses the storm finisher's visuals, with its own hit timing.
+export { R7 as playVermilionBurst };
+
 // Red variant for the Monk and the T4 boss transition. The ring is in world
 // space. Client air currents and the five super sprites follow the actor.
 export function playMonkFury(game, actor, remaining) {

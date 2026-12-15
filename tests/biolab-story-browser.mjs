@@ -472,6 +472,48 @@ try {
     if (priest.hp !== priest.maxHp || heal.can(g, priest)) throw Error("Heal overflow or removed target");
     g.vanishEnemy(priest);
 
+    const storm = Ec.lab_wizard[1];
+    if (d(storm.name) !== "怒雷強擊" || storm.cd !== 7) throw Error("Unexpected Lord of Vermilion setup");
+    for (const scenario of ["normal", "fury", "escape", "interrupted"]) {
+      const startX = player.x;
+      const wizard = g.spawnBoss("lab_wizard", startX - 150, player.y);
+      const ai = g.bossBrains.get(wizard), damage = [];
+      try {
+        if (scenario === "fury") {
+          g.damageEnemy(wizard, wizard.maxHp, { src:"bash", final:true });
+          g.time = wizard.furyUntil + .01;
+          if (!wizard.tierFury) throw Error("Wizard did not enter fury");
+        }
+        ai.ready.fill(60);
+        ai.gcd = ai.ready[1] = 0;
+        g.hurtPlayer = (amount, source) => { if (source === wizard) damage.push(amount); };
+        ai.update(g, 1/60);
+        const started = g.time;
+        if (wizard.busyUntil < started + 5) throw Error("Wizard released the cast lock early");
+        g.updateFxList(1000/60); // Cast and first render share the same tick.
+        for (let i = 1; i < 100; i++) {
+          g.time = started + i * .05;
+          g.updateFxList(50);
+        }
+        g.time = started + 4.999;
+        g.updateFxList(49);
+        if (damage.length) throw Error("Lightning before five seconds: " + scenario);
+        if (scenario === "escape") player.x += 180;
+        if (scenario === "interrupted") g.vanishEnemy(wizard);
+        g.time = started + 5;
+        g.updateFxList(1);
+        const inside = scenario === "normal" || scenario === "fury";
+        if (damage.length !== Number(inside) || (inside && damage[0] !== wizard.damage * 8))
+          throw Error("Incorrect lightning strike: " + scenario);
+        for (let i = 0; i < 15; i++) g.updateFxList(50);
+        if (damage.length !== Number(inside)) throw Error("Repeated lightning damage");
+      } finally {
+        player.x = startX;
+        g.hurtPlayer = hurtPlayer;
+        if (!wizard.removed) g.vanishEnemy(wizard);
+      }
+    }
+
     const smith = g.spawnBoss("lab_blacksmith", player.x - 95, player.y);
     const strike = Ec.lab_blacksmith[0];
     if (d(strike.name) !== "金錢攻擊" || strike.cd !== 9) throw Error("Unexpected Mammonite setup");
