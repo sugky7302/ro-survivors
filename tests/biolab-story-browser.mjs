@@ -50,7 +50,7 @@ try {
   await page.route("**/build/main-B5fPZH1M.js", route => route.fulfill({
     contentType: "text/javascript", body: source + `
       window.labTest = {
-        game: () => W, st, P3, Ff, An, We, cl, Ao, Ae, qi, Xe, ry, bossAttackRate,
+        game: () => W, st, P3, Ff, An, We, cl, Ao, Ae, qi, Xe, ry, bossAttackRate, me, Ec,
         make(id, slot, unlocked) {
           const hero = {
             ...OI("knight"), id, slot, job:"knight", name:"實驗室" + slot,
@@ -138,6 +138,49 @@ try {
   await advance("search");
   console.log("Arrived in the laboratory.");
   assert.equal(await page.evaluate(() => window.labTest.game().world3d.map.name), "lhz_dun01");
+  // The wall at y=224–225 separates two walkable floors. The door is to the east.
+  const collision = await page.evaluate(() => {
+    const { game, me, Ec } = window.labTest;
+    const g = game(), { player, walk } = g;
+    const south = me(192, 227), north = me(192, 222);
+    const original = { x: player.x, y: player.y };
+    const canReach = (a, b) => walk.lineClear(a.x, a.y, b.x, b.y);
+    const path = [south, ...walk.pathTo(south.x, south.y, north.x, north.y)];
+    const doorway = path.length > 2 && path.every((p, i) => !i || canReach(path[i - 1], p));
+    Object.assign(player, south);
+    walk.updateFlow(player.x, player.y);
+    const cast = id => {
+      const boss = g.spawnBoss(id, north.x, north.y);
+      Ec[id][0].run(g, boss, { aim: () => player, rnd: () => .5 });
+      for (let i = 0; i < 40; i++) g.updateFxList(50);
+      const stayed = canReach(north, boss);
+      g.vanishEnemy(boss);
+      g.clearCombatFx();
+      return stayed;
+    };
+    const smith = cast("lab_blacksmith"), assassin = cast("lab_assassin");
+    const weapons = g.weapons;
+    g.weapons = [];
+    g.addWeapon("charge_attack");
+    const charge = g.weapons[0];
+    charge.timer = 0;
+    const enemy = g.spawnEnemy("ygnizem", 1, false, north);
+    enemy.hp = enemy.maxHp = 1e9;
+    enemy.speedMult = 0;
+    g.rebuildGrid();
+    let stayed = true;
+    for (let i = 0; i < 20; i++) {
+      g.tick(.05);
+      if (!canReach(south, player)) stayed = false;
+    }
+    const charged = charge.timer > 1 && player.y < south.y;
+    g.vanishEnemy(enemy);
+    g.weapons = weapons;
+    Object.assign(player, original);
+    walk.updateFlow(player.x, player.y);
+    return { doorway, smith, assassin, charged, stayed };
+  });
+  assert.deepEqual(collision, { doorway: true, smith: true, assassin: true, charged: true, stayed: true });
   const fight = count => page.evaluate(count => {
     const game = window.labTest.game(), scene = game.story;
     const ids = [];
