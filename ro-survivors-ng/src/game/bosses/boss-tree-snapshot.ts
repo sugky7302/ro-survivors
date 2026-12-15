@@ -64,6 +64,7 @@ export const bossTreeSnapshotSchema = z.strictObject({
     style: z.enum(['thunder', 'spear', 'guards', 'net', 'ink_sketch', 'ink_stroke', 'ink_seal', 'ink_frame', 'ink_clean', 'ink_water']),
     areas: z.array(traceArea).max(96),
   })).max(128).optional(),
+  counteredHandles: z.array(count.positive()).max(MAX_BOSS_TASKS).optional(),
   randomByHandle: z.array(z.tuple([count.positive(), count.max(0xffffffff)])).max(16).optional(),
   zones: z.array(z.strictObject({
     kind: z.literal('circle'), x: time, y: time, radius: time.positive(), id: count.positive(),

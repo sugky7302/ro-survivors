@@ -65,6 +65,8 @@ export interface BattleInitConfig {
   readonly monsterDefenseRules?: boolean;
   /** 保存職業專屬 MVP 倍率，舊場次缺省時沿用首領通用倍率。 */
   readonly mvpSkillRules?: boolean;
+  /** 只有啟用預警反擊的場次才將離開傷害區視為還擊踢觸發條件。 */
+  readonly dodgeCounterRules?: boolean;
   readonly expeditionPlan?: import('../equipment/loadouts/expedition-pool').ExpeditionPlan;
   /** 僅用於訓練複本。固定目標取代波次，停用擊殺結算與通關。 */
   readonly training?: true;

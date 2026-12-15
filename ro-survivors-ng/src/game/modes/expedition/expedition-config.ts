@@ -1,3 +1,4 @@
+import { hasCounterKick } from '../../skills/job-skill-pool.catalog';
 import { MVP_SKILL_SCALES } from '../../combat/boss-multipliers';
 import type { RunSnapshotV1 } from '../../saves/run-session';
 import type { LocalTowerReplay } from '../endless-tower/tower.types';
@@ -90,6 +91,7 @@ export function expeditionConfigs(
     seed,
   };
   const route = {
+    dodgeCounterRules: replay ? replay.dodgeCounterRules === 1 : hasCounterKick(config.character.job),
     mvpSkillRules: replay ? replay.mvpSkillRules === 1 :
       Object.hasOwn(MVP_SKILL_SCALES, config.character.promotion ?? config.character.job),
     monsterDefenseRules: !replay || replay.monsterDefenseRules === 1,

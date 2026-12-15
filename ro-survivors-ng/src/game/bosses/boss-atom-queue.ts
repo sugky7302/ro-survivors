@@ -105,6 +105,7 @@ const queued = z.discriminatedUnion('type', [
   z.strictObject({ ...task, type: z.literal('dashDust'), radius: time.positive(), first: z.boolean() }),
   z.strictObject({ ...task, type: z.literal('warn'), ...warning, windupMs: time }),
   z.strictObject({ ...task, type: z.literal('impact'), ...warning, warningId: handle, windupMs: time,
+    counterOrigin: pointSchema.optional(),
     continuation: continuation.optional() }),
   z.strictObject({ ...task, type: z.literal('actionTimer'), continuation }),
   z.strictObject({ ...task, type: z.literal('finish') }),

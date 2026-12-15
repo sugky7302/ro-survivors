@@ -561,7 +561,7 @@
   },
   "counterKick": {
     "name": "カウンター蹴り",
-    "tooltipDescription": "攻撃を受けると（3.6秒ごとに）範囲ダメージで反撃します。",
+    "tooltipDescription": "被弾時、または自分を覆うMVPの予告範囲から離れて回避した時に範囲反撃。クールタイムは共通で、予告技1回につき反撃は1回まで。",
     "originalName": "Counter Kick"
   },
   "crazyUproar": {

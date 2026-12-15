@@ -48,7 +48,8 @@ export function hurtPlayer(
     attacker: RuntimeMonster | undefined,
     trueDamage: boolean,
     attackerDefIdOverride?: string,
-    { melee = false, hitSound, kind, skillKey, modifiers }: {
+    { melee = false, hitSound, kind, skillKey, modifiers, claimCounter }: {
+      readonly claimCounter?: () => boolean;
       readonly modifiers?: HitModifiers;
       readonly melee?: boolean;
       readonly hitSound?: string;
@@ -252,7 +253,7 @@ export function hurtPlayer(
       }
     }
     const counter = attacker && this.skills.find((slot) => slot.id === 'counter_kick');
-    if (attacker && counter) {
+    if (attacker && counter && counter.cooldownMs <= 0 && (!claimCounter || claimCounter())) {
       counterPlayerHit(counter, this.toSkillTargetRef(attacker), this.buildSkillHost(buffs));
     }
 

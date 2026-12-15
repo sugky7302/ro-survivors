@@ -130,6 +130,8 @@ export interface LocalTowerReplay {
   readonly monsterDefenseRules?: 1;
   /** 保存職業專屬 MVP 倍率，舊場次缺省時沿用首領通用倍率。 */
   readonly mvpSkillRules?: 1;
+  /** 只有啟用預警反擊的場次才將離開傷害區視為還擊踢觸發條件。 */
+  readonly dodgeCounterRules?: 1;
   readonly skillAtomsRules?: 1 | 2 | 3 | 4;
   /** 有值時使用原作關卡爬升、取整及最終 MVP 登場規則。 */
   readonly stageRampRules?: 1;

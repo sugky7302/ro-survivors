@@ -561,7 +561,7 @@
   },
   "counterKick": {
     "name": "Counter Kick",
-    "tooltipDescription": "When hit you counterattack (every 3.6 s) with area damage.",
+    "tooltipDescription": "Counter with area damage when hit or when you escape a telegraphed MVP attack that covered you. Both share a cooldown. One counter per telegraphed cast.",
     "originalName": "Counter Kick"
   },
   "crazyUproar": {

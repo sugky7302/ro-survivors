@@ -371,6 +371,7 @@ export class BossAttackController {
       readyAt: [...brain.readyAt], globalReadyAt: brain.globalReadyAt, lockedUntil: brain.lockedUntil,
       animStart: Number.isFinite(brain.animStart) ? brain.animStart : null, phaseAt: tree.phaseAt,
       queue: tree.queue.map(captureBossTask),
+      ...(tree.counteredHandles?.size && { counteredHandles: [...tree.counteredHandles] }),
       fade: brain.fade, bellLastTick: brain.bell?.lastTick,
       randomByHandle: tree.randomByHandle.size ? [...tree.randomByHandle].map(([id, rng]) => [id, rng.capture!().state]) : undefined,
       zones: zones.length ? zones : undefined,
@@ -428,6 +429,7 @@ export class BossAttackController {
       throneBusyUntil: saved.throneBusyUntil,
     });
     for (const [id, state] of saved.randomByHandle ?? []) tree.randomByHandle.set(id, createMulberry32(state));
+    if (saved.counteredHandles) tree.counteredHandles = new Set(saved.counteredHandles);
     if (saved.festivalPeers) tree.festivalPeers = new Map(saved.festivalPeers);
     if (saved.spears) tree.spearsByHandle = new Map(saved.spears.map(([handle, group]) => [handle, new Map(group)]));
     if (saved.blades) brain.bladeHandle = saved.bladeHandle ?? inferBladeHandle(tree, saved.blades);
@@ -808,6 +810,7 @@ export class BossAttackController {
       cancelTraceTask(task, brain, this.battle, monster);
       tree.queue.splice(i, 1);
     }
+    tree.counteredHandles?.delete(handle);
     tree.randomByHandle.delete(handle);
     if (this.battle.venom?.handle === handle) this.battle.venom = undefined;
     tree.festivalPeers?.delete(handle);

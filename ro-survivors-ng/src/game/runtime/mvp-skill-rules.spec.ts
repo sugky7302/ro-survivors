@@ -65,12 +65,15 @@ it('還擊踢等待受擊，冷卻期間不能連續反擊', () => {
 });
 
 it('新版續玩保留倍率，舊存檔缺省時不可追溯套用', () => {
-  const { sim, config } = encounter('alchemist', MonsterTier.Mvp);
+  const { sim, config } = encounter('star_gladiator', MonsterTier.Mvp);
+  expect(encounter('alchemist', MonsterTier.Mvp).config.dodgeCounterRules).toBe(false);
   const saved = sim.toSnapshot(1);
+  expect(saved.dodgeCounterRules).toBe(1);
   expect(saved.mvpSkillRules).toBe(1);
   sim.fromSnapshot(saved, config);
   expect(sim.getState().mvpSkillRules).toBe(1);
-  sim.fromSnapshot({ ...saved, mvpSkillRules: undefined }, config);
+  sim.fromSnapshot({ ...saved, mvpSkillRules: undefined, dodgeCounterRules: undefined }, config);
+  expect(sim.toSnapshot(2).dodgeCounterRules).toBeUndefined();
   expect(sim.toSnapshot(2).mvpSkillRules).toBeUndefined();
 });
 
@@ -83,12 +86,13 @@ it('同一拳聖角色重播新舊塔樓時各自沿用錄製版本', () => {
     build: { level: 40, jobLevel: 10, stats: config.character.stats, talents: {}, skills: [], towerUps: {}, equippedItemIds: [] },
   };
   for (const version of [undefined, 1]) {
-    const [replay] = parseLocalTowerReplays(JSON.stringify([{ ...recording, mvpSkillRules: version }]));
+    const [replay] = parseLocalTowerReplays(JSON.stringify([{ ...recording, mvpSkillRules: version, dodgeCounterRules: version }]));
     expect(replay).toBeDefined();
     const { base, initial } = expeditionConfigs({ ...config, stageId: 'endless' }, {
       replay, seed: 42, rules: arenaVersionRules(replay), debugEvents: false, walkGrid: null, isWalkable: () => true,
     });
     expect(base.mvpSkillRules).toBe(version === 1);
+    expect(initial.dodgeCounterRules).toBe(version === 1);
     expect(initial.mvpSkillRules).toBe(version === 1);
   }
 });

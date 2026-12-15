@@ -12,14 +12,19 @@ const rows = readFileSync(0, 'utf8').trim().split('\n').map(line => JSON.parse(l
 assert.equal(rows.length, 60);
 const controls = [...baseline('T41', 70), ...baseline('T40', 99)];
 assert.equal(controls.length, 30);
-const strategies = ['一般', '繞行', '繞行＋閃避'];
+const compare = process.argv.includes('--compare-counter');
+const previous = compare ? readFileSync(new URL('../../docs/new-system~20261214/T42.jsonl', import.meta.url), 'utf8')
+  .trim().split('\n').map(line => JSON.parse(line)) : [];
+if (compare) assert.equal(previous.length, 60);
+const strategies = compare ? ['T42', 'T43'] : ['一般', '繞行', '繞行＋閃避'];
 
 /** 用相同分支與種子配對，避免平手的總勝場掩蓋個別轉敗。 */
-function groupAt(level, spec) {
+function groupAt(level, spec, movement) {
   const pairs = [];
   for (let seed = 42; seed <= 46; seed++) {
     const same = r => r.job === 'star_gladiator' && r.growthLevel === level && r.spec === spec && r.seed === seed;
-    const group = [controls.find(same), ...['orbit', 'dodge'].map(mode =>
+    const group = movement ? [previous, rows].map(data =>
+      data.find(r => same(r) && r.bossMovement === movement)) : [controls.find(same), ...['orbit', 'dodge'].map(mode =>
       rows.find(r => same(r) && r.bossMovement === mode))];
     for (const row of group) {
       assert.ok(row?.fight?.durationMs > 0, JSON.stringify({ level, spec, seed }));
@@ -55,6 +60,14 @@ function report(name, groups) {
 console.log('| 等級與分支 | 走位 | 勝／死／逾時 | 王 DPS | 還擊踢 DPS | 每秒失血 | 平均秒數 | 空窗 | 王剩血 | 較前列轉勝／轉敗 |');
 console.log('| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |');
 for (const level of [70, 99]) {
+  if (compare) {
+    for (const [movement, label] of [['orbit', '繞行'], ['dodge', '閃避']]) {
+      const branches = [0, 1, 2].map(spec => groupAt(level, spec, movement));
+      report(level + ' ' + label, branches.flat());
+      branches.forEach((branch, i) => report(level + ' ' + label + ' 分支 ' + (i + 1), branch));
+    }
+    continue;
+  }
   const branches = [0, 1, 2].map(spec => groupAt(level, spec));
   report(level, branches.flat());
   branches.forEach((branch, i) => report(level + ' 分支 ' + (i + 1), branch));

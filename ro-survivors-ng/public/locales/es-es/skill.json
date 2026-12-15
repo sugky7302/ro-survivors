@@ -561,7 +561,7 @@
   },
   "counterKick": {
     "name": "Contrapatada",
-    "tooltipDescription": "Al recibir un golpe contraatacas (cada 3,6 s) con daño en área.",
+    "tooltipDescription": "Contraataca en área al recibir un golpe o salir de una zona de ataque anunciada por un MVP que te cubría. Comparten recarga. Un contraataque por lanzamiento anunciado.",
     "originalName": "Counter Kick"
   },
   "crazyUproar": {

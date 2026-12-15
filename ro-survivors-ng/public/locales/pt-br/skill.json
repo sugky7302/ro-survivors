@@ -561,7 +561,7 @@
   },
   "counterKick": {
     "name": "Contrachute",
-    "tooltipDescription": "Ao receber um golpe, você contra-ataca (a cada 3,6 s) com dano em área.",
+    "tooltipDescription": "Contra-ataque em área ao sofrer um golpe ou escapar da área sinalizada de um MVP que cobria você. Recarga compartilhada. Um contra-ataque por conjuração sinalizada.",
     "originalName": "Counter Kick"
   },
   "crazyUproar": {

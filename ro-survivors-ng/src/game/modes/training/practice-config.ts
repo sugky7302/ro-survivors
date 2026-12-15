@@ -7,6 +7,7 @@ import type { PetCollection } from '../../pets/pet.types';
 import type { BattleInitConfig } from '../../runtime/battle-init';
 import { cloneRunData } from '../../saves/clone-run-data';
 import { RunMode } from '../../saves/run-session/checkpoint';
+import { hasCounterKick } from '../../skills/job-skill-pool.catalog';
 
 /** 訓練場的角色複本。僅有本局資料，不含帳號或快照寫入介面。 */
 export interface PracticeConfig {
@@ -50,6 +51,7 @@ export function practiceBattleConfig(practice: PracticeConfig): BattleInitConfig
   return {
     character, stash, pets, wornCosmetics: cosmetics, expandedContent, stageId,
     difficulty: DEFAULT_DIFFICULTY, standaloneBalanceRules: true, expansionGearRules: true,
-    training: true, mvpSkillRules: true, phasedSkills: true, bossPhaseRules: 1,
+    training: true, mvpSkillRules: true,
+    dodgeCounterRules: hasCounterKick(character.job), phasedSkills: true, bossPhaseRules: 1,
   };
 }

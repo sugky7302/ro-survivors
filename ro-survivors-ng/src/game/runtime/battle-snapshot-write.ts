@@ -114,6 +114,7 @@ export function toSnapshot(this: BattleSnapshotWrite, savedAt = Date.now()): Run
       ...(this.config.phasedSkills && { phasedSkills: 1 as const }),
       ...(this.monsterScalingRules && this.config.monsterDefenseRules !== false && { monsterDefenseRules: 1 as const }),
       ...(this.config.mvpSkillRules && { mvpSkillRules: 1 as const }),
+      ...(this.config.dodgeCounterRules && { dodgeCounterRules: 1 as const }),
       ...(this.config.skillPoolRules !== false && { skillPoolRules: 1 as const }),
       ...(this.config.earlyExpRules !== false && { earlyExpRules: 1 as const }),
       ...(this.stageMixPoolRules && { stageMixPoolRules: 1 as const }),

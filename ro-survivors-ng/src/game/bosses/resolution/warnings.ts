@@ -3,6 +3,7 @@ import type { Point } from '../cast';
 import { bossAtomImpact } from '../boss-atom-impacts';
 import { enqueueBossAtom, type BossAtomTask } from '../boss-atom-queue';
 import type { BossAttackHost, TreeBinding, Brain, BossBattleState } from '../boss-state';
+import { isInsideBossArea } from '../geometry';
 import { shadowSmoke } from './effects';
 
 /** 用同一筆可保存的資料建立預警並延遲結算。 */
@@ -36,7 +37,11 @@ export function warnTreeAtom(
   const id = battle.nextWarning++;
   const endsAt = task.at + task.windupMs;
   registerTreeWarning(brain, task, id, endsAt);
-  enqueueBossAtom(tree.queue, { ...task, type: 'impact', at: endsAt, warningId: id, ...(continuation && { continuation }) });
+  const player = host.dodgeCounter && task.windupMs > 0 && task.multiplier > 0 && !task.skipDamage &&
+    task.fx !== 'safe' && host.target();
+  const locked = player && isInsideBossArea(task.area, player.x, player.y);
+  enqueueBossAtom(tree.queue, { ...task, type: 'impact', at: endsAt, warningId: id,
+    ...(locked && { counterOrigin: { x: player.x, y: player.y } }), ...(continuation && { continuation }) });
   if (task.dive) {
     const { stepMs } = task.dive.flight;
     brain.flight = { until: endsAt, elevation: 0, opacity: 1 };

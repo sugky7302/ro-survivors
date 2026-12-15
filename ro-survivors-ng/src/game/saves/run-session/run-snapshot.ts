@@ -59,6 +59,8 @@ export interface RunSnapshotV1 {
   readonly monsterDefenseRules?: 1;
   /** 保存職業專屬 MVP 倍率，舊場次缺省時沿用首領通用倍率。 */
   readonly mvpSkillRules?: 1;
+  /** 只有啟用預警反擊的場次才將離開傷害區視為還擊踢觸發條件。 */
+  readonly dodgeCounterRules?: 1;
   /** 舊檔只有傷害總量，新遠征另存命中與擊殺數以重現結算。 */
   readonly skillCounts?: Readonly<Record<string, { hits: number; kills: number }>>;
   readonly fieldRoute?: import('../../stages/first-expedition').FieldRoute;

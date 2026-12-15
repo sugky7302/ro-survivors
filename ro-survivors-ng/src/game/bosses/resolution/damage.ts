@@ -34,11 +34,14 @@ export function hitScriptedArea(
 /** 回傳目標是否在範圍內。只有實際傷害或護盾消耗會通知接續動作。 */
 export function hitTreeArea(
   monster: RuntimeMonster, host: BossAttackHost, area: BattleBossArea, multiplier: number, skillKey?: string,
+  claimCounter?: () => boolean,
   onDamage?: (result: Exclude<ReturnType<BossAttackHost['hurt']>, void>) => void,
 ): boolean {
   const target = host.target();
   if (!monster.dead && target && multiplier > 0 && isInsideBossArea(area, target.x, target.y)) {
-    const result = host.hurt(monster.damage * multiplier, undefined, undefined, skillKey);
+    const result = claimCounter
+      ? host.hurt(monster.damage * multiplier, undefined, undefined, skillKey, claimCounter)
+      : host.hurt(monster.damage * multiplier, undefined, undefined, skillKey);
     if (result) onDamage?.(result);
     return true;
   }

@@ -183,6 +183,7 @@ export function parseLocalTowerReplays(raw: string | null): readonly LocalTowerR
         ...(item['phasedSkills'] === 1 && { phasedSkills: 1 as const }),
         ...(item['monsterDefenseRules'] === 1 && { monsterDefenseRules: 1 as const }),
         ...(item['mvpSkillRules'] === 1 && { mvpSkillRules: 1 as const }),
+        ...(item['dodgeCounterRules'] === 1 && { dodgeCounterRules: 1 as const }),
         ...(item['skillAtomsRules'] === 1 || item['skillAtomsRules'] === 2 ||
             item['skillAtomsRules'] === 3 || item['skillAtomsRules'] === 4
           ? { skillAtomsRules: item['skillAtomsRules'] } : {}),

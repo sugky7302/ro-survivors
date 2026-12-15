@@ -19,7 +19,7 @@ import { EXPEDITION_ITEM_BY_ID } from '../run-items/expedition-items';
 import { needsStatusTick, tickMonsterStatuses } from '../combat/damage-pipeline';
 import { runTickHooks } from '../talents/talent-hooks';
 import { updatePickups } from '../loot/loot-system';
-import { tickSkillSlot } from '../skills/skill-executor';
+import { counterPlayerHit, tickSkillSlot } from '../skills/skill-executor';
 import { tickWaveSpawner, updateMonstersMovementAndAttacks } from '../spawning/wave-spawner';
 import type { RuntimeMonster } from '../spawning/wave-spawner';
 import { MONSTER_ATTACK_SFX_OPTIONS } from './battle-runtime-state';
@@ -39,7 +39,7 @@ type BattleStep = Pick<BattleSimulationContext,
   | 'killMonster' | 'mapBounds' | 'monsterNavigation' | 'monsters' | 'nextEntityId' | 'openBankedPicker'
   | 'overflowRules' | 'phase' | 'pickups' | 'playerX' | 'playerY' | 'projectiles' | 'recomputeStats'
   | 'removeDeadMonsters' | 'resolveAutomaticPicker' | 'resolvePlayerPosition' | 'rng' | 'scheduled'
-  | 'skills' | 'spawnBossMinion' | 'spawnEncounterMinion' | 'spawnMonsterMinion' | 'stats' | 'stillTimeSec'
+  | 'toSkillTargetRef' | 'skills' | 'spawnBossMinion' | 'spawnEncounterMinion' | 'spawnMonsterMinion' | 'stats' | 'stillTimeSec'
   | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'shield' | 'playerX' | 'playerY'
   | 'playerStatuses' | 'tickBuffs' | 'tickEndless' | 'tickPlayerStatuses' | 'tryOpenChest' | 'updateVending'
   | 'updateMonsterBehaviors' | 'updatePlayerMovement' | 'updatePlayerRegen' | 'updateProjectiles'
@@ -301,8 +301,14 @@ function advance(this: BattleStep, dtMs: number, input: BattleInput): BattleStat
       countMinions: this.countBossMinions,
       target: () => this.dead ? undefined : { x: this.playerX, y: this.playerY },
       pullPlayer: ({ x, y }) => this.resolvePlayerPosition(x, y, false),
-      hurt: (damage, trueDamage = false, source = monster, skillKey) => {
-        const hit = this.hurtPlayer(damage, source, trueDamage, undefined, { kind: 'boss', skillKey });
+      dodgeCounter: this.config.dodgeCounterRules && monster.tier === MonsterTier.Mvp &&
+        this.skills.some(slot => slot.id === 'counter_kick') ? claim => {
+          const slot = this.skills.find(skill => skill.id === 'counter_kick');
+          if (!slot || slot.cooldownMs > 0 || this.dead || monster.dead || !claim()) return;
+          counterPlayerHit(slot, this.toSkillTargetRef(monster), this.buildSkillHost(this.getBuffSnapshot()));
+        } : undefined,
+      hurt: (damage, trueDamage = false, source = monster, skillKey, claimCounter) => {
+        const hit = this.hurtPlayer(damage, source, trueDamage, undefined, { kind: 'boss', skillKey, claimCounter });
         if (hit) return this.dead ? ActionEvent.OnKill : ActionEvent.OnHit;
         return undefined;
       },

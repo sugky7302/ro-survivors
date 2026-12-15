@@ -39,6 +39,8 @@ export interface BattleState extends SceneFrame {
   readonly monsterDefenseRules?: 1;
   /** 保存職業專屬 MVP 倍率，舊場次缺省時沿用首領通用倍率。 */
   readonly mvpSkillRules?: 1;
+  /** 只有啟用預警反擊的場次才將離開傷害區視為還擊踢觸發條件。 */
+  readonly dodgeCounterRules?: 1;
   /** 目前場次啟用技能原子程式。 */
   readonly skillAtomsRules?: 1 | 2 | 3 | 4;
   /** 啟用逐關爬升、原作取整及最終 MVP 登場規則。 */
