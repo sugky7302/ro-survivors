@@ -12,7 +12,7 @@ import { verifyMount } from "./mount-browser.mjs";
 import { verifyStealth } from "./stealth-browser.mjs";
 import { verifyInventoryEquip } from "./inventory-equip-browser.mjs";
 import { verifyCardScores, verifyMonsterCards } from "./monster-cards-browser.mjs";
-import { verifyGearDrops } from "./gear-drops-browser.mjs";
+import { verifyGearDrops, verifySkillAffixes } from "./gear-drops-browser.mjs";
 import { verifyPyramid } from "./pyramid-browser.mjs";
 import { verifyPyramidGameplay } from "./pyramid-gameplay-browser.mjs";
 import { verifyPyramidEdges } from "./pyramid-edge-browser.mjs";
@@ -67,7 +67,7 @@ window.__roTest={camera:ut,movementScale:pm,skillDeityMinimum:Hu.level,
  stage:id=>pt[id],classDef:_e,We,Ym,Xe,eb,gearDrops:qi,gearRate:ry,dropEnemyGear:Is.prototype.dropEnemyGear,translate:d,getSpecialHitUntil:enemy=>B2.get(enemy)??0,
  cardName:jt,cardImage:Ca,socketCard:vb,settings:Be,
  cardScore:Wl,gearScore:hl,jewelScore:nI,equippedStats:K5,
- bonusScore:gg,affixBonuses:Vv,removeCard:Xu,
+ bonusScore:gg,affixBonuses:Vv,removeCard:Xu,rollAffixes:Sh,damagingSkills:EL,
  setMode(fn){const previous=isStandaloneGame;isStandaloneGame=fn;return previous;}
 };`;
 
@@ -121,6 +121,8 @@ try {
 
   report.gearDrops = await verifyGearDrops(page);
   console.log("Gear drop tables:", report.gearDrops);
+  report.skillAffixes = await verifySkillAffixes(page);
+  console.log("T4 skill affixes:", report.skillAffixes);
   if (process.env.RO_PACKING_BASELINE) {
     report.pyramidPacking = await verifyPyramidPacking(page, url, process.env.RO_PACKING_BASELINE);
     console.log("Pyramid packing:", JSON.stringify(report.pyramidPacking));
