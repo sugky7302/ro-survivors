@@ -4,7 +4,7 @@ import { ANT_HELL_TRAITS, ANT_NEST_STAGE, ANT_NEST_WORLD_LAYOUT, MAYA_EGGS, MAYA
 import { applyAwakenedBody as awakenBody$, jobLevelCap as awakenJobCap$, awakenedRank as awakenRank$, awakenedLook as awakened$, isAwakeningJob as awakeningJob$ } from "../standalone-awakening.js";
 import { BIOLAB_AURA } from "../standalone-biolab-aura.js";
 import { createBiolabStory } from "../standalone-biolab-story.js";
-import { BIOLAB_ID, BIOLAB_NAME, BIOLAB_PREREQUISITE, BIOLAB_STORY_ID, BIOLAB_TRAITS, resumeBiolab, spawnBiolabPair } from "../standalone-biolab.js";
+import { BIOLAB_ID, BIOLAB_NAME, BIOLAB_PREREQUISITE, BIOLAB_STORY_ID, BIOLAB_TRAITS, createLabHeal, resumeBiolab, spawnBiolabPair } from "../standalone-biolab.js";
 import { DOPPELGANGER_FRENZY, activateBossFury, bossAttackRate, captureBossFury, expireDoppelgangerFrenzy, inFuryBurst, limitFuryDamage, restoreBossFury } from "../standalone-boss-fury.js";
 import { applyReceivedSummonPower, bossSummonPower, empowerSummon } from "../standalone-boss-summons.js";
 import { BLEED_ON_HIT, METEOR_ON_HIT, NIGHTMARE_CURSE, createTriggeredSkill } from "../standalone-card-triggers.js";
@@ -1399,6 +1399,25 @@ function doppelgangerCross(game, enemy, target) {
   }
   return 1.95;
 }
+function showLabHeal(game, target, amount) {
+  H.play("heal", .55);
+  gk(game, target.x, target.y, () => target);
+  game.addNumber(amount, target.x, target.y, 110, pM, 1.8);
+}
+
+function labMammonite(game, smith, { aim }) {
+  const { x, y } = aim();
+  const warning = 1200, radius = 80;
+  Ze(smith, x, y);
+  ke(game, smith, { kind: "circle", x, y, r: radius }, warning,
+    () => { if (canPyramidMeleeHit(game, smith, game.player)) ue(game, smith, 2); },
+    () => {
+      smith.setState("attack");
+      Fe(game, "gold", x, y, radius);
+    });
+  return warning / 1000 + .3;
+}
+
 const Ec={
   maya:[K("Mandíbulas de la reina",6,260,aa(250,.7,950,2.6)),K("Temblor del hormiguero",11,650,Za(10,72,1100,.18,240,1.7,"dust")),K("Asalto subterráneo",14,650,hr(xp(2,95,1100,2.2))),K("¡Soldados, a mí!",18,700,Vt("soldier_andre",3)),antQueenFrom(2,K("Puesta de huevos",20,700,antQueenEggs(MAYA_EGGS.count,MAYA_EGGS.hatchSecs,MAYA_EGGS.hatchInto))),antQueenFrom(3,K("Carga de la reina",9,700,Qa(640,120,1e3,2.4,"dust",{acidTrail:{secs:3,mult:1.2}})))],
   lab_knight: [
@@ -1407,14 +1426,14 @@ const Ec={
   ],
   lab_priest: [
     K("Pillars of Light", 7, 620, Za(3, 75, 1100, .45, 120, 1.5, "holy")),
-    K("Holy Burst", 9, 230, ba(210, 1200, 1.7, "holy")),
+    createLabHeal(showLabHeal),
   ],
   lab_wizard: [
     K("Fire Rain", 8, 650, Za(5, 78, 1200, .3, 200, 1.6, "fire")),
     K("Storm Circle", 7, 270, ba(240, 1250, 1.9, "thunder")),
   ],
   lab_blacksmith: [
-    K("Cart Charge", 6, 440, Qa(420, 72, 1200, 2)),
+    K("Mammonite", 6, 150, labMammonite),
     K("Hammer Fall", 9, 260, ba(230, 1300, 2.2)),
   ],
   lab_assassin: [
@@ -2232,7 +2251,19 @@ tick(e){var t;hm(this.runCtx);const pyramidX=this.player.x,pyramidY=this.player.
     if (e.def.bossMelee) updateBossMelee(this,e,c,H);
     const f=e.def.ranged;if(f&&!c.dead&&m<f.range&&m>=(f.minRange??e.def.radius+16)&&e.attackCd<=0&&!e.stopped(this.time)&&e.blindUntil<=this.time&&this.hiddenUntil<=this.time&&e.hiddenUntil<=this.time&&(!this.walk||this.walk.lineClear(e.x,e.y,c.x,c.y))){e.setState("attack"),e.face(u,h),e.attackCd=f.cd*(.85+ge()*.3);const p=Object.values(e.sprite.sheet.action("attack").sounds)[0];p&&H.play(p,.3,3);const b=c.x,v=c.y;if(c.mirror)this.schedule(f.windup,()=>{e.dead||c.hit(e.damage)});else if(f.arrow){const x=f.arrow;this.schedule(f.windup,()=>{!e.dead&&!this.player.dead&&this.enemyArrow(e,b,v,x,f.range*1.3,f.fx)})}else this.groundWarning(b,v,f.radius,f.warn,e,()=>{this.fx.length<160&&this.addFx(ze(f.fx,b,v+2,{add:!1,scale:1.15,speed:2.2})),this.schedule(f.windup,()=>{!e.dead&&!this.player.dead&&ye(this.player.x-b,this.player.y-v)<f.radius&&this.hurtPlayer(e.damage,e)})})}}netSpawn(e,t,s,n,o,i,r,power,timers){const l=stageEnemyDefinition(this.script,t);if(!l||this.netDead.has(e)||this.enemies.some(h=>h.nid===e))return;const c=new um(l,o,i,1,s);c.nid=e,c.bornAt=this.time,c.maxHp=n,c.hp=c.netHp=r,c.netX=o,c.netY=i,c.damage=stageEnemyDamage(this,c);applyReceivedSummonPower(c,power);
     if(l.boss && timers) resumeBossFury(this,c,timers);
-    const u=this.script.bosses[this.script.bosses.length-1-(this.rareId?1:0)];l.boss&&(t===this.rareId||this.script.arena)?this.mvpUntil=fr:l.boss&&(u==null?void 0:u.id)===t&&this.mvpUntil<0&&!this.script.throne&&(this.mvpUntil=this.time+(this.script.mvpTime??tb)),this.enemies.push(c),this.entityLayer.addChild(c.view),t==="maya"&&worldBossQueen(this,c),l.boss&&(this.bosses.push(c),this.events.onBosses(this.bosses),this.script.arena?this.bosses.length===1&&(H.music("boss"),this.events.onAnnounce(d("¡Todos los MVP y jefes han aparecido!"))):this.stageId===BIOLAB_ID?announceBiolabPair(this,t):l.boss==="mvp"?(H.music("boss"),this.events.onAnnounce(d("¡MVP {name} ha aparecido!",{name:d(l.name)}))):this.events.onAnnounce(d("¡{name} ha aparecido!",{name:d(l.name)})))}netUpdate(e,t,s,n,o,i,r,l=0,c=0){if(this.standaloneParty)capturePendingPartyDamage(e);e.netX=t,e.netY=s,e.netVx=l,e.netVy=c,e.netAge=0,e.netTo=i,e.netMine=r,!e.dead&&(e.hp=e.wbHeal?mayaReplicaHp(e,n,o===2):Math.min(e.hp,n),e.netHp=e.hp,e.hiddenUntil=o===2?1/0:0,o===1&&e.state==="move"&&e.setState("attack"))}netKill(e){e.netDeadSent=!0,e.dead||(this.zenyPayout(e),this.replicaDeath(e));if(!e.netPaid)this.seasonBall(e);this.payKill(e)}netZenyDrop(e,t,s){this.endless||this.dropPickup("zeny",e,t,s)}netKilled(e){
+    if (l.labHealTarget) c.labHostHp = r;
+    const u=this.script.bosses[this.script.bosses.length-1-(this.rareId?1:0)];l.boss&&(t===this.rareId||this.script.arena)?this.mvpUntil=fr:l.boss&&(u==null?void 0:u.id)===t&&this.mvpUntil<0&&!this.script.throne&&(this.mvpUntil=this.time+(this.script.mvpTime??tb)),this.enemies.push(c),this.entityLayer.addChild(c.view),t==="maya"&&worldBossQueen(this,c),l.boss&&(this.bosses.push(c),this.events.onBosses(this.bosses),this.script.arena?this.bosses.length===1&&(H.music("boss"),this.events.onAnnounce(d("¡Todos los MVP y jefes han aparecido!"))):this.stageId===BIOLAB_ID?announceBiolabPair(this,t):l.boss==="mvp"?(H.music("boss"),this.events.onAnnounce(d("¡MVP {name} ha aparecido!",{name:d(l.name)}))):this.events.onAnnounce(d("¡{name} ha aparecido!",{name:d(l.name)})))}netUpdate(e,t,s,n,o,i,r,l=0,c=0){if(this.standaloneParty)capturePendingPartyDamage(e);
+    // Compare consecutive host reports so a delayed snapshot cannot undo
+    // locally dealt damage or apply the same priest heal twice.
+    if (!e.dead && e.labHostHp !== undefined) {
+      const gained = n - e.labHostHp;
+      e.labHostHp = n;
+      if (gained > 0) {
+        e.hp = Math.min(e.maxHp, n, e.hp + gained);
+        showLabHeal(this, e, gained);
+      }
+    }
+    e.netX=t,e.netY=s,e.netVx=l,e.netVy=c,e.netAge=0,e.netTo=i,e.netMine=r,!e.dead&&(e.hp=e.wbHeal?mayaReplicaHp(e,n,o===2):Math.min(e.hp,n),e.netHp=e.hp,e.hiddenUntil=o===2?1/0:0,o===1&&e.state==="move"&&e.setState("attack"))}netKill(e){e.netDeadSent=!0,e.dead||(this.zenyPayout(e),this.replicaDeath(e));if(!e.netPaid)this.seasonBall(e);this.payKill(e)}netZenyDrop(e,t,s){this.endless||this.dropPickup("zeny",e,t,s)}netKilled(e){
     // A replica's kill notice must obey the same half-HP gate as its hit.
     if(e.dead || limitFuryDamage(this,e,e.hp)<e.hp)return;
     e.hp=0;this.killEnemy(e,!0)

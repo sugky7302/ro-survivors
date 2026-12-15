@@ -57,7 +57,7 @@ try {
   await page.route("**/build/main-B5fPZH1M.js", route => route.fulfill({
     contentType: "text/javascript", body: source + `
       window.labTest = {
-        game: () => W, st, P3, Ff, An, We, cl, Ao, Ae, W5, qi, Xe, ry, bossAttackRate, me, Ec,
+        game: () => W, st, P3, Ff, An, We, cl, Ao, Ae, W5, qi, Xe, ry, bossAttackRate, me, Ec, d,
         make(id, slot, unlocked) {
           const hero = {
             ...OI("knight"), id, slot, job:"knight", name:"實驗室" + slot,
@@ -447,6 +447,52 @@ try {
   assert.deepEqual(court, ["lhz_dun01_arena", [64, 68], [3,3,3,3], 64*72 - 12*12]);
   await screenshot("expedition");
   await checkBasicAttacks();
+  await page.evaluate(() => {
+    const { game, Ec, d } = window.labTest;
+    const g = game(), { player, hurtPlayer } = g;
+    const knight = g.spawnBoss("lab_knight", player.x - 120, player.y);
+    const priest = g.spawnBoss("lab_priest", player.x + 160, player.y);
+    const heal = Ec.lab_priest[1], brain = g.bossBrains.get(priest);
+    if (d(heal.name) !== "治癒術" || heal.cd !== 9 || heal.can(g, priest)) throw Error("Unexpected Heal setup");
+    knight.hp = Math.round(knight.maxHp * .7);
+    priest.hp = Math.round(priest.maxHp * .8);
+    const initial = [knight.hp, priest.hp, g.hp];
+    brain.ready.fill(60);
+    brain.ready[1] = brain.gcd = 0;
+    brain.update(g, 1/60);
+    if (brain.ready[1] !== 9 || knight.hp !== initial[0] + Math.round(knight.maxHp * .05) ||
+        priest.hp !== initial[1] || g.hp !== initial[2]) throw Error("Heal must select one boss by HP percentage");
+    g.damageEnemy(knight, knight.maxHp, { src:"bash", final:true });
+    const half = knight.hp;
+    heal.run(g, priest);
+    if (knight.hp <= half || !knight.tierFury) throw Error("Heal reset the knight's fury");
+    g.vanishEnemy(knight);
+    priest.hp = priest.maxHp - 1;
+    heal.run(g, priest);
+    if (priest.hp !== priest.maxHp || heal.can(g, priest)) throw Error("Heal overflow or removed target");
+    g.vanishEnemy(priest);
+
+    const smith = g.spawnBoss("lab_blacksmith", player.x - 95, player.y);
+    const strike = Ec.lab_blacksmith[0];
+    if (d(strike.name) !== "金錢攻擊" || strike.cd !== 6) throw Error("Unexpected Mammonite setup");
+    const hits = [], x = player.x, coins = g.zeny;
+    g.hurtPlayer = (damage, source) => { if (source === smith) hits.push(damage); };
+    try {
+      for (const dodge of [true, false]) {
+        strike.run(g, smith, { aim: () => player });
+        if (dodge) player.x += 160;
+        for (let i = 0; i < 34; i++) g.updateFxList(50);
+        player.x = x;
+        if (hits.length !== (dodge ? 0 : 1) || smith.x !== x-95 || smith.y !== player.y || g.zeny !== coins)
+          throw Error("Mammonite moved, charged Zeny or hit outside the warning");
+      }
+      if (hits[0] !== smith.damage * 2) throw Error("Wrong Mammonite damage");
+    } finally {
+      player.x = x;
+      g.hurtPlayer = hurtPlayer;
+      g.vanishEnemy(smith);
+    }
+  });
   const drops = await page.evaluate(({ mobs, mvps }) => {
     const test = window.labTest, game = test.game();
     const result = {};
@@ -596,6 +642,22 @@ try {
     return [initial, survivor, ids()];
   });
   assert.deepEqual(midPair, [expected.slice(0,2), ["lab_priest"], expected.slice(2,4)]);
+  // A guest animates Heal but only the host HP update grants the recovery.
+  await page.evaluate(() => {
+    const { game, Ec } = window.labTest, g = game();
+    const { x, y } = g.player;
+    g.netSpawn(12345, "lab_priest", false, 1000, x, y+150, 700);
+    const priest = g.bosses.find(b => b.nid === 12345);
+    Ec.lab_priest[1].run({ coop:{ replica:true } }, priest);
+    if (priest.hp !== 700) throw Error("Guest cast granted HP locally");
+    priest.hp -= 25;
+    const sync = hp => g.netUpdate(priest, x, y+150, hp, 0, 0, false);
+    sync(700);
+    if (priest.hp !== 675) throw Error("An old snapshot erased local damage");
+    sync(750);
+    sync(750);
+    if (priest.hp !== 725) throw Error("Host heal was missed or applied twice");
+  });
   assert.deepEqual(errors, []);
   console.log("Biolab chapter, six first jobs, three pairs, skip and expedition passed.");
 } catch (error) {

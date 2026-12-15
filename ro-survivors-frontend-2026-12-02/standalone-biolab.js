@@ -17,9 +17,9 @@ const firstJobs = [
 // Match the melee hit to the weapon sound in each monster's attack animation.
 const labMelee = Object.freeze({ reach: 40, interval: 1.4, multiplier: .30, impact: 3/8 });
 const bosses = [
-  { id: "lab_knight", name: "Dark Knight", level: 66, hp: 2500000, speed: 112, damage: 119, exp: 1400, radius: 28, scale: 1.45, boss: "mvp", lootRolls: 2,
+  { id: "lab_knight", name: "Dark Knight", level: 66, hp: 2500000, speed: 112, damage: 119, exp: 1400, radius: 28, scale: 1.45, boss: "mvp", lootRolls: 2, labHealTarget: true,
     bossMelee: { ...labMelee, impact: 4/9 } },
-  { id: "lab_priest", name: "Dark Priest", level: 66, hp: 1800000, speed: 105, damage: 103, exp: 1200, radius: 25, scale: 1.45, boss: "mvp", lootRolls: 2,
+  { id: "lab_priest", name: "Dark Priest", level: 66, hp: 1800000, speed: 105, damage: 103, exp: 1200, radius: 25, scale: 1.45, boss: "mvp", lootRolls: 2, labHealTarget: true,
     ranged: { minRange: 0, range: 360, cd: 3, warn: 0, windup: .3, radius: 0, fx: "fx_magicbullet", arrow: 460 } },
   { id: "lab_assassin", name: "Dark Assassin", level: 67, hp: 2850000, speed: 155, damage: 133, exp: 1700, radius: 25, scale: 1.45, boss: "mvp", lootRolls: 2, bossMelee: labMelee },
   { id: "lab_wizard", name: "Dark Wizard", level: 67, hp: 2200000, speed: 103, damage: 124, exp: 1500, radius: 25, scale: 1.45, boss: "mvp", lootRolls: 2,
@@ -69,6 +69,38 @@ export const BIOLAB_STORY = {
     { from: 35, to: 720, pool, perSecond: 3.2, maxAlive: 85 },
   ],
 };
+
+// Only the first pair can receive Heal, even if later waves overlap it.
+function healTarget(game, priest) {
+  let target = null;
+  for (const boss of game.bosses) {
+    if (!boss.def.labHealTarget || boss.dead || boss.removed || boss.hp <= 0 || boss.hp >= boss.maxHp) continue;
+    if (boss !== priest && (Math.hypot(boss.x - priest.x, boss.y - priest.y) > 620 ||
+        (game.walk && !game.walk.lineClear(priest.x, priest.y, boss.x, boss.y)))) continue;
+    if (!target || boss.hp / boss.maxHp < target.hp / target.maxHp) target = boss;
+  }
+  return target;
+}
+
+export function createLabHeal(showHeal) {
+  return {
+    name: "Heal", cd: 9, range: 620,
+    can: (game, priest) => !!healTarget(game, priest),
+    run(game, priest) {
+      priest.setState("attack");
+      // Replicas animate the cast and show the heal when the host confirms HP.
+      if (game.coop?.replica) return .65;
+      const target = healTarget(game, priest);
+      if (!target) return 0;
+      if (target !== priest) priest.face(target.x - priest.x, target.y - priest.y);
+      const amount = Math.min(target.maxHp - target.hp, Math.max(1, Math.round(target.maxHp * .05)));
+      target.hp += amount;
+      showHeal(game, target, amount);
+      game.events.onBosses(game.bosses);
+      return .65;
+    },
+  };
+}
 
 // Reserve two distinct spots before spawning either MVP. Do not use the
 // shared-loot "group" mechanic: both class drops and both kills must count.
@@ -166,11 +198,11 @@ const labels = {
   "Dark Hunter": ["Dark Hunter", "闇●獵人"],
   "Shadow Step": ["Shadow Step", "暗影步"], "Venom Slash": ["Venom Slash", "毒刃"],
   "Double Strafe": ["Double Strafe", "二連矢"], "Arrow Shower": ["Arrow Shower", "箭雨"],
-  "Cart Charge": ["Cart Charge", "手推車衝撞"], "Hammer Fall": ["Hammer Fall", "大地之擊"],
+  "Hammer Fall": ["Hammer Fall", "大地之擊"],
   "Axe Tornado": ["Axe Tornado", "旋風斧"], "Katar Rush": ["Katar Rush", "拳刃連擊"],
   "Hunter's Volley": ["Hunter's Volley", "獵人齊射"],
   "Knight's Charge": ["Knight's Charge", "騎士衝鋒"], "Knight's Slash": ["Knight's Slash", "騎士斬擊"],
-  "Pillars of Light": ["Pillars of Light", "聖光柱"], "Holy Burst": ["Holy Burst", "神聖衝擊"],
+  "Pillars of Light": ["Pillars of Light", "聖光柱"],
   "Fire Rain": ["Fire Rain", "火焰雨"], "Storm Circle": ["Storm Circle", "雷暴之環"],
   "Knight's Sweep": ["Knight's Sweep", "騎士橫掃"], "Sacred Judgment": ["Sacred Judgment", "神聖審判"],
   "Flame Nova": ["Flame Nova", "火焰新星"],
