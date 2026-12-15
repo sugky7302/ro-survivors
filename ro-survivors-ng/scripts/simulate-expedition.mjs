@@ -38,8 +38,7 @@ export function sampleTalents(job, spec) {
 }
 
 /** 只用合成角色與合法職業武器。相同種子每次重建倉庫和亂數，避免跨場污染。 */
-export function sample({ job, spec, tier, difficulty, seed, stat, stageId = 'prontera', strategy = 'single', elixir,
-  coreSkill, traceBoss, steer, focusBoss, bossMovement, growthLevel, armor, legacyMvp, legacyBranch, fixedSkills, legacyStar }, campaign) {
+export function sample({ job, spec, tier, difficulty, seed, stat, stageId = 'prontera', strategy = 'single', elixir, steer, focusBoss, growthLevel, armor }, campaign) {
   const base = getBaseJob(job);
   const hero = createCharacter({ name: 'Sample', slot: 0, job: base, stats: initialStats(), look: DEFAULT_CHARACTER_LOOK },
     { id: 'simulation', characters: [], createdAt: 1 });
@@ -53,7 +52,32 @@ export function sample({ job, spec, tier, difficulty, seed, stat, stageId = 'pro
   }] : [];
   const stats = { str: 10, dex: 10, agi: 10, vit: 10, int: 10, luk: 10 };
   if (stat) stats[stat] += 10;
-  const level = 40;
+  const level = growthLevel ?? 40;
+  const equipped = tier ? { weapon: 'weapon' } : {};
+  if (growthLevel) {
+    const primary = ['wizard', 'sage', 'priest', 'soul_linker'].includes(job) ? 'int'
+      : ['hunter', 'bard'].includes(job) ? 'dex' : 'str';
+    // 以相同成本在主屬性、體力與敏捷之間分配，保留未滿一次加點的餘額。
+    const order = [primary, 'vit', primary, 'agi', 'vit'];
+    for (let pass = 0; pass < 99; pass++) {
+      let changed = false;
+      for (const key of order) {
+        if (stats[key] >= 99) continue;
+        stats[key]++;
+        if (remainingStatPoints(level, stats) < 0) stats[key]--;
+        else changed = true;
+      }
+      if (!changed) break;
+    }
+  }
+  if (armor) {
+    for (const [uid, id] of Object.entries({ head_top: 2207, armor: 2302, garment: 2502, shoes: 2402 })) {
+      if (!canJobEquipItem(job, id)) throw Error('職業防具不符 ' + job);
+      inventory.push({ ...inventory[0], uid, itemId: id, cards: Array(BASE_LIMITS[tier].cards).fill(null),
+        baseProgress: { tier, fp: BASE_LIMITS[tier].fp, branch: 'defense' } });
+      equipped[uid] = uid;
+    }
+  }
   if (remainingStatPoints(level, stats) < 0) throw Error('樣本超出配點預算');
   const pool = jobSkillIds(job, { job });
   if (coreSkill && !pool.includes(coreSkill)) throw Error('核心不在職業技能池 ' + coreSkill);
@@ -64,7 +88,7 @@ export function sample({ job, spec, tier, difficulty, seed, stat, stageId = 'pro
     return skill && !skill.needsShield && !skill.weapons?.length && !id.startsWith('atk_');
   });
   const character = { ...hero, job, spec, promotion: job, level, jobLevel: 10, stats, talents: sampleTalents(job, spec),
-    expedition: { core: core ?? null, banished: [] }, equipped: tier ? { weapon: 'weapon' } : {} };
+    expedition: { core: core ?? null, banished: [] }, equipped };
   const settings = applyHuntLevel(DEFAULT_DIFFICULTY, difficulty);
   const hunt = prepareHunt(getWorldEntryForStage(stageId, true), settings);
   const { initial } = expeditionConfigs({
@@ -74,10 +98,8 @@ export function sample({ job, spec, tier, difficulty, seed, stat, stageId = 'pro
   }, { seed, rules: arenaVersionRules(), debugEvents: false, walkGrid: null, isWalkable: () => true });
   const priority = strategy === 'basic' ? ['basic'] : strategy === 'single' ? [core] : [];
   if (elixir) priority.unshift(elixir);
-  const rules = { ...initial, ...(legacyBranch && { mvpBranch: undefined }), ...(legacyMvp && { mvpSkillRules: false }), ...(legacyStar && { starSkillRules: false }) };
-  return simulateExpedition(rules, {
-    fixedSkills,
-    traceBoss, steer, focusBoss, bossMovement, priority, targetItem: campaign?.target ?? itemId,
+  return simulateExpedition(initial, {
+    steer, focusBoss, priority, targetItem: campaign?.target ?? itemId,
     onSettled: campaign && (result => Object.assign(campaign, result)),
   });
 }

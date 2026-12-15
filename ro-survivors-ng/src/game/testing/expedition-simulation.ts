@@ -1,3 +1,4 @@
+import { steeringInput } from './expedition-movement';
 import { parseCosmeticCollection } from '../cosmetics';
 import { computeCharacterGearScore } from '../equipment/stats/gear-score';
 import { parsePetCollection } from '../pets';
@@ -12,6 +13,8 @@ import { FIELD_DEADLINE_MS, FIELD_MVP_SEC } from '../stages/first-expedition';
 
 /** 固定步進與選卡偏好。完整投影用來核對畫面宿主，不影響決策。 */
 export interface SimulationOptions {
+  readonly steer?: boolean;
+  readonly focusBoss?: boolean;
   readonly stepMs?: number;
   readonly fullView?: boolean;
   readonly priority?: readonly string[];
@@ -36,7 +39,9 @@ export function simulateExpedition(config: BattleInitConfig, options: Simulation
   const sim = new DefaultBattleSimulator();
   sim.init(config);
   const basic = sim.skills[0].id;
-  const idle = { moveX: 0, moveY: 0 };
+  let nextDecision = 0;
+  let distance = 0;
+  let input = { moveX: 0, moveY: 0 };
   const choices: string[] = [];
   const talentOffers: Record<string, number> = {};
   const offered: Record<string, number> = {};
@@ -48,8 +53,15 @@ export function simulateExpedition(config: BattleInitConfig, options: Simulation
   let thresholdMs: number | null = null;
   const maxTicks = Math.ceil((sim.waveState.script.runLengthSec + 240) * 1000 / step);
   for (let tick = 0; tick < maxTicks && !sim.summary; tick++) {
-    if (options.fullView) sim.step(step, idle);
-    else sim.stepIntermediate(step, idle);
+    const x = sim.playerX;
+    const y = sim.playerY;
+    if (options.steer && tick * step >= nextDecision) {
+      input = steeringInput(x, y, sim.mapBounds, sim.monsters, sim.pickups, options.focusBoss);
+      nextDecision += 200;
+    }
+    if (options.fullView) sim.step(step, input);
+    else sim.stepIntermediate(step, input);
+    if (options.steer) distance += Math.hypot(sim.playerX - x, sim.playerY - y);
     for (const event of sim.drainEvents()) counts[event.type] = (counts[event.type] ?? 0) + 1;
     while (sim.pendingPicker) {
       const cards = sim.pendingPicker.choices;
@@ -90,6 +102,7 @@ export function simulateExpedition(config: BattleInitConfig, options: Simulation
   const total = Object.values(damage).reduce((a, b) => a + b, 0);
   const shares = Object.fromEntries(Object.entries(damage).map(([id, amount]) => [id, amount / (total || 1)]));
   return {
+    distance: options.steer ? distance : undefined,
     outcome, seed, step, elapsedMs: result.elapsedMs, survived180: result.elapsedMs >= 180000,
     bossMs, bossFightMs: bossMs !== null && sim.waveState.fieldRoute ? bossMs - FIELD_MVP_SEC * 1000 : null,
     thresholdMs, split, level: result.levelReached, kills: result.kills, counts, choices, offered, selected,
