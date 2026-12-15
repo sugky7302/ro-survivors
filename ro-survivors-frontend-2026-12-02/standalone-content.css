@@ -154,7 +154,32 @@ body:has(#shop:not(.hidden)) .sp-top {
   transform: translateY(5%) scale(1.48);
 }
 
-/* The laboratory banner includes all three MVPs. */
+/* Keep the two bosses for each timestamp together on narrow screens. */
+#stg-detail .stg-bosses.lab-pairs {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+
+#stg-detail .lab-pairs .stg-boss {
+  width: auto;
+  padding-block: 5px;
+  background: rgba(107, 147, 210, .09);
+  border-radius: 8px;
+}
+
+#stg-detail .lab-pairs .stg-boss:nth-child(3),
+#stg-detail .lab-pairs .stg-boss:nth-child(4) {
+  background: rgba(151, 119, 199, .10);
+}
+
+@media (max-width: 940px) {
+  #stg-detail .stg-bosses.lab-pairs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* The laboratory banner already includes a group portrait. */
 #stg-detail .stg-banner:has([data-mvp="lab_hunter"]) {
   background-position: center, center 32%, center;
 }

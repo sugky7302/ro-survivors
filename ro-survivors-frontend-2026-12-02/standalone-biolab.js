@@ -14,11 +14,17 @@ const firstJobs = [
     ranged: { range: 315, cd: 4, warn: 1.4, windup: .35, radius: 48, fx: "fx_firepillar" } },
 ];
 
-// Match Doppelganger's basic attack. Both lab sprites strike on frame 3 of 8.
+// Match the melee hit to the weapon sound in each monster's attack animation.
 const labMelee = Object.freeze({ reach: 40, interval: 1.4, multiplier: .30, impact: 3/8 });
 const bosses = [
-  { id: "lab_blacksmith", name: "Dark Blacksmith", level: 66, hp: 2500000, speed: 106, damage: 119, exp: 1400, radius: 28, scale: 1.45, boss: "mvp", lootRolls: 2, bossMelee: labMelee },
+  { id: "lab_knight", name: "Dark Knight", level: 66, hp: 2500000, speed: 112, damage: 119, exp: 1400, radius: 28, scale: 1.45, boss: "mvp", lootRolls: 2,
+    bossMelee: { ...labMelee, impact: 4/9 } },
+  { id: "lab_priest", name: "Dark Priest", level: 66, hp: 1800000, speed: 105, damage: 103, exp: 1200, radius: 25, scale: 1.45, boss: "mvp", lootRolls: 2,
+    ranged: { minRange: 0, range: 360, cd: 3, warn: 0, windup: .3, radius: 0, fx: "fx_magicbullet", arrow: 460 } },
   { id: "lab_assassin", name: "Dark Assassin", level: 67, hp: 2850000, speed: 155, damage: 133, exp: 1700, radius: 25, scale: 1.45, boss: "mvp", lootRolls: 2, bossMelee: labMelee },
+  { id: "lab_wizard", name: "Dark Wizard", level: 67, hp: 2200000, speed: 103, damage: 124, exp: 1500, radius: 25, scale: 1.45, boss: "mvp", lootRolls: 2,
+    ranged: { minRange: 0, range: 420, cd: 2.9, warn: 0, windup: .3, radius: 0, fx: "fx_fireball", arrow: 440 } },
+  { id: "lab_blacksmith", name: "Dark Blacksmith", level: 66, hp: 2500000, speed: 106, damage: 119, exp: 1400, radius: 28, scale: 1.45, boss: "mvp", lootRolls: 2, bossMelee: labMelee },
   // The Hunter uses the same single arrow at point-blank range and at a distance.
   { id: "lab_hunter", name: "Dark Hunter", level: 68, hp: 5020000, speed: 128, damage: 156, exp: 4200, radius: 26, scale: 1.45, boss: "mvp", lootRolls: 2,
     ranged: { minRange: 0, range: 450, cd: 2.6, warn: 0, windup: .3, radius: 0, fx: "fx_arrow", arrow: 620 } },
@@ -29,6 +35,8 @@ export const BIOLAB_TRAITS = {
   ygnizem: ["demihuman", "fire", "medium"], whikebain: ["demihuman", "poison", "medium"],
   kavac: ["demihuman", "wind", "medium"], armaia: ["demihuman", "earth", "medium"],
   erend: ["demihuman", "holy", "medium"], rawrel: ["demihuman", "ghost", "medium"],
+  lab_knight: ["demihuman", "fire", "medium"], lab_priest: ["demihuman", "holy", "medium"],
+  lab_wizard: ["demihuman", "ghost", "medium"],
   lab_blacksmith: ["demihuman", "earth", "medium"], lab_assassin: ["demihuman", "poison", "medium"],
   lab_hunter: ["demihuman", "wind", "medium"],
 };
@@ -43,26 +51,52 @@ export const BIOLAB_STAGE = {
     { from: 270, to: 450, pool, perSecond: 3, maxAlive: 155 },
     { from: 450, to: 720, pool, perSecond: 3.8, maxAlive: 210 },
   ],
-  bosses: bosses.map(({ id }, i) => ({ id, t: (i + 1) * 180 })),
+  bosses: bosses.map(({ id }, i) => ({ id, t: (1 + Math.floor(i / 2)) * 180, paired: true })),
   mobCurve: { like: "payon_cave", mult: 1.3 * 1.15 * 1.1 * 1.12 ** 7, hpMult: 1.1 },
   ramp: { hp: .104, damage: .3, gems: .25, full: 450, early: { hp: .24, until: 60 } },
   climb: 2.059, hpClimb: 2.091, mobHp: .791, mobAtk: .857, mobDmg: .75, gemExp: 1.38,
 };
 
 // The director releases the Blacksmith only after the first two fights and the gate.
+const storyBosses = ["lab_assassin", "lab_hunter", "lab_blacksmith"].map(id => bosses.find(b => b.id === id));
 export const BIOLAB_STORY = {
   ...BIOLAB_STAGE, map: "lhz_dun01", story: "biolab", start: [92, 147],
-  bosses: [{ id: "lab_assassin" }, { id: "lab_hunter" }, { id: "lab_blacksmith" }],
-  bossHp: Object.fromEntries(bosses.map(({ id, hp }) => [id, Math.round(hp * .1)])),
-  bossDmg: Object.fromEntries(bosses.map(({ id }) => [id, .45])),
+  bosses: storyBosses.map(({ id }) => ({ id })),
+  bossHp: Object.fromEntries(storyBosses.map(({ id, hp }) => [id, Math.round(hp * .1)])),
+  bossDmg: Object.fromEntries(storyBosses.map(({ id }) => [id, .45])),
   waves: [
     { from: 0, to: 35, pool, perSecond: 2.4, maxAlive: 55 },
     { from: 35, to: 720, pool, perSecond: 3.2, maxAlive: 85 },
   ],
 };
 
-// The six-boss preview scheduled two encounters per 3-minute milestone.
-// Keep the surviving boss at each shared milestone and the time already played.
+// Reserve two distinct spots before spawning either MVP. Do not use the
+// shared-loot "group" mechanic: both class drops and both kills must count.
+export function spawnBiolabPair(game) {
+  const first = game.spawnPoint();
+  if (!first) return;
+  const { walk, nextBoss, script } = game;
+  const bearing = Math.atan2(first.y - game.player.y, first.x - game.player.x);
+  for (const offset of [1, -1, 2, -2, 3, -3, 0, 4]) {
+    const angle = bearing + offset * Math.PI / 4;
+    const x = first.x + Math.cos(angle) * 160, y = first.y + Math.sin(angle) * 160;
+    if (!game.spawnable(x, y) || !walk.lineClear(first.x, first.y, x, y)) continue;
+    const a = game.spawnBoss(script.bosses[nextBoss].id, first.x, first.y, false);
+    if (!a) return;
+    const b = game.spawnBoss(script.bosses[nextBoss+1].id, x, y, false);
+    if (!b) {
+      game.vanishEnemy(a);
+      return;
+    }
+    game.nextBoss += 2;
+    if (game.nextBoss === script.bosses.length) {
+      game.clearMobs();
+      game.mvpUntil = game.time + script.mvpTime;
+    }
+    return [a, b];
+  }
+}
+
 export function resumeBiolab(snapshot) {
   // Old saves use the full laboratory. Recenter the encounter once, keeping
   // nearby drops and bosses in formation and distant ones inside the clear floor.
@@ -77,14 +111,21 @@ export function resumeBiolab(snapshot) {
       bosses: snapshot.bosses.map(relocate), pickups: snapshot.pickups.map(relocate) };
   }
   if (!snapshot.nextBoss || snapshot.biolabBossCount === bosses.length) return snapshot;
+  // The previous release counted one boss per milestone. Keep in-progress
+  // fights intact and only start pairs at the next unplayed milestone.
+  if (snapshot.biolabBossCount === 3) {
+    return { ...snapshot, biolabBossCount: bosses.length, nextBoss: snapshot.nextBoss * 2 };
+  }
+  // The earliest preview used first-job monsters, one every 90 seconds.
   const previous = ["kavac", "erend", "ygnizem"];
+  const replacements = ["lab_blacksmith", "lab_assassin", "lab_hunter"];
   return {
     ...snapshot,
     biolabBossCount: bosses.length,
-    nextBoss: Math.floor(snapshot.nextBoss / 2),
+    nextBoss: Math.floor(snapshot.nextBoss / 2) * 2,
     bosses: snapshot.bosses.flatMap(boss => {
       const index = previous.indexOf(boss.id);
-      return index < 0 ? [] : [{ ...boss, id: bosses[index].id }];
+      return index < 0 ? [] : [{ ...boss, id: replacements[index] }];
     }),
     mvpsKilled: (snapshot.mvpsKilled ?? []).map(id => id === "ygnizem" ? "lab_hunter" : id),
   };
@@ -98,8 +139,12 @@ export const BIOLAB_GEAR = {
   armaia: [{ id: 1355, rate: 20 }, { id: 2329, rate: 10 }],
   erend: [{ id: 1524, rate: 20 }, { id: 2324, rate: 10 }],
   rawrel: [{ id: 1612, rate: 20 }, { id: 2333, rate: 10 }],
+  lab_knight: [{ id: 1189, rate: 250 }, { id: 1166, rate: 200 }, { id: 1413, rate: 150 }, { id: 2329, rate: 100 }],
+  lab_priest: [{ id: 1528, rate: 250 }, { id: 1557, rate: 200 }, { id: 1525, rate: 150 }, { id: 2324, rate: 100 }],
+  lab_wizard: [{ id: 1613, rate: 250 }, { id: 1648, rate: 200 }, { id: 1612, rate: 150 }, { id: 2333, rate: 100 }],
   lab_blacksmith: [{ id: 1377, rate: 250 }, { id: 1370, rate: 200 }, { id: 1530, rate: 150 }, { id: 2329, rate: 100 }],
-  lab_assassin: [{ id: 1254, rate: 250 }, { id: 1256, rate: 200 }, { id: 1258, rate: 150 }, { id: 1262, rate: 100 }],
+  lab_assassin: [{ id: 1254, rate: 250 }, { id: 1256, rate: 200 }, { id: 1258, rate: 150 }, { id: 1262, rate: 100 },
+    { id: 1228, rate: 150 }, { id: 13046, rate: 100 }],
   lab_hunter: [{ id: 1718, rate: 250 }, { id: 1722, rate: 200 }, { id: 1734, rate: 150 }, { id: 1724, rate: 100 }],
 };
 
@@ -109,6 +154,8 @@ const labels = {
   "Dark Thief": ["Dark Thief", "闇●盜賊"], "Dark Archer": ["Dark Archer", "闇●弓箭手"],
   "Dark Merchant": ["Dark Merchant", "闇●商人"], "Dark Acolyte": ["Dark Acolyte", "闇●服事"],
   "Dark Mage": ["Dark Mage", "闇●魔法師"], "Dark Swordsman": ["Dark Swordsman", "闇●劍士"],
+  "Dark Knight": ["Dark Knight", "闇●騎士"], "Dark Priest": ["Dark Priest", "闇●祭司"],
+  "Dark Wizard": ["Dark Wizard", "闇●巫師"],
   "Dark Blacksmith": ["Dark Blacksmith", "闇●鐵匠"], "Dark Assassin": ["Dark Assassin", "闇●刺客"],
   "Dark Hunter": ["Dark Hunter", "闇●獵人"],
   "Shadow Step": ["Shadow Step", "暗影步"], "Venom Slash": ["Venom Slash", "毒刃"],
@@ -116,6 +163,11 @@ const labels = {
   "Cart Charge": ["Cart Charge", "手推車衝撞"], "Hammer Fall": ["Hammer Fall", "大地之擊"],
   "Axe Tornado": ["Axe Tornado", "旋風斧"], "Katar Rush": ["Katar Rush", "拳刃連擊"],
   "Hunter's Volley": ["Hunter's Volley", "獵人齊射"],
+  "Knight's Charge": ["Knight's Charge", "騎士衝鋒"], "Knight's Slash": ["Knight's Slash", "騎士斬擊"],
+  "Pillars of Light": ["Pillars of Light", "聖光柱"], "Holy Burst": ["Holy Burst", "神聖衝擊"],
+  "Fire Rain": ["Fire Rain", "火焰雨"], "Storm Circle": ["Storm Circle", "雷暴之環"],
+  "Knight's Sweep": ["Knight's Sweep", "騎士橫掃"], "Sacred Judgment": ["Sacred Judgment", "神聖審判"],
+  "Flame Nova": ["Flame Nova", "火焰新星"],
 };
 
 export function biolabText(lang, key) {

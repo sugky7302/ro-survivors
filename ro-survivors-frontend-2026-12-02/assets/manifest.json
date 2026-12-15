@@ -300,8 +300,11 @@
     "erend": "sprites/biolab_b1/erend.json",
     "rawrel": "sprites/biolab_b1/rawrel.json",
     "ygnizem": "sprites/biolab_b1/ygnizem.json",
-    "lab_blacksmith": "sprites/biolab_b1/lab_blacksmith.json",
+    "lab_knight": "sprites/biolab_b1/lab_knight.json",
+    "lab_priest": "sprites/biolab_b1/lab_priest.json",
     "lab_assassin": "sprites/biolab_b1/lab_assassin.json",
+    "lab_wizard": "sprites/biolab_b1/lab_wizard.json",
+    "lab_blacksmith": "sprites/biolab_b1/lab_blacksmith.json",
     "lab_hunter": "sprites/biolab_b1/lab_hunter.json",
     "npc_lab_director": "sprites/biolab_b1/npc_lab_director.json"
   },

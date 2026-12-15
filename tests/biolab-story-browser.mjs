@@ -9,7 +9,10 @@ const root = new URL("../", import.meta.url);
 const results = new URL("test-results/biolab/", root);
 const provenance = JSON.parse(await readFile(new URL(
   "ro-survivors-frontend-2026-12-02/assets/maps/lhz_dun01/import-provenance.json", root), "utf8"));
-for (const [id, sprite] of Object.entries({ lab_blacksmith: "harword", lab_assassin: "eremes", lab_hunter: "shecil" })) {
+for (const [id, sprite] of Object.entries({
+  lab_knight: "seyren", lab_priest: "magaleta", lab_assassin: "eremes",
+  lab_wizard: "katrinn", lab_blacksmith: "harword", lab_hunter: "shecil",
+})) {
   const monster = provenance.monsters.find(entry => entry.id === id);
   assert.equal(monster?.source, "data/sprite/몬스터/" + sprite);
   assert.equal(monster.sourceActions, 40);
@@ -20,7 +23,10 @@ const mobs = {
   ygnizem: "swordsman", whikebain: "thief", kavac: "archer",
   armaia: "merchant", erend: "acolyte", rawrel: "mage",
 };
-const mvps = { lab_blacksmith: "blacksmith", lab_assassin: "assassin", lab_hunter: "hunter" };
+const mvps = {
+  lab_knight: "knight", lab_priest: "priest", lab_assassin: "assassin",
+  lab_wizard: "wizard", lab_blacksmith: "blacksmith", lab_hunter: "hunter",
+};
 const expected = Object.keys(mvps);
 const storyOrder = ["lab_assassin", "lab_hunter", "lab_blacksmith"];
 let browser;
@@ -91,6 +97,7 @@ try {
       try {
         for (const [id, distance] of [
           ["lab_assassin", 55], ["lab_blacksmith", 55], ["lab_hunter", 30], ["lab_hunter", 180],
+          ...(g.isStory ? [] : [["lab_knight", 55], ["lab_priest", 150], ["lab_wizard", 150]]),
         ]) {
           const boss = g.spawnBoss(id, player.x, player.y + distance);
           // Keep skills on cooldown so only a basic attack can deal damage.
@@ -106,7 +113,7 @@ try {
           step(1);
           if (boss.state !== "attack" || hits.length) throw Error("Bad wind-up for " + id);
           step(47);
-          const expected = boss.damage * (id === "lab_hunter" ? 1 : .30);
+          const expected = boss.damage * (boss.def.ranged ? 1 : .30);
           if (hits.length !== 1 || hits[0].damage !== expected || hits[0].lost <= 0) {
             throw Error(id + " at " + distance + " expected " + expected + ", got " + JSON.stringify(hits));
           }
@@ -168,6 +175,7 @@ try {
   const bosses = page.locator("#stg-detail .stg-bosses");
   const displayedBosses = () => bosses.locator("[data-mob]").evaluateAll(nodes => nodes.map(n => n.dataset.mob));
   assert.deepEqual(await displayedBosses(), storyOrder);
+  assert.match(await page.locator("#stg-detail .stg-banner-text").innerText(), /MVP ×3/);
   assert.equal(await card(BIOLAB_ID).locator(".stg-face").getAttribute("data-mvp"), "lab_blacksmith");
   assert.equal(await bosses.locator(".stg-boss.mvp").count(), 3);
   const names = await page.locator("#stg-detail .stg-mob").evaluateAll(nodes => nodes.map(n => n.dataset.mob));
@@ -400,6 +408,16 @@ try {
   assert.equal(await story.isDisabled(), true);
   assert.equal(await skip.isVisible(), false);
   assert.deepEqual(await displayedBosses(), expected);
+  assert.match(await page.locator("#stg-detail .stg-banner-text").innerText(), /MVP ×6/);
+  assert.equal(await bosses.locator(".stg-boss.mvp").count(), 6);
+  await page.mouse.move(5,5);
+  await card(BIOLAB_ID).scrollIntoViewIfNeeded();
+  await screenshot("pairs");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await card(BIOLAB_ID).scrollIntoViewIfNeeded();
+  assert.equal(await bosses.evaluate(el => el.scrollWidth <= el.clientWidth), true);
+  await screenshot("pairs-mobile");
+  await page.setViewportSize({ width: 1280, height: 860 });
   assert.equal(await card(BIOLAB_ID).locator(".stg-face").getAttribute("data-mvp"), "lab_hunter");
   await page.locator("#stg-close").click();
   console.log("Second character skipped the chapter.");
@@ -437,7 +455,7 @@ try {
       const boss = Object.hasOwn(mvps, id);
       if (boss ? def.boss !== "mvp" : def.boss) throw Error("Wrong monster rank for " + id);
       if (!table?.length) throw Error("Empty loot table for " + id);
-      const hero = { job, look: { gender: job === "hunter" ? "f" : "m" } };
+      const hero = { job, look: { gender: ["hunter", "priest", "wizard"].includes(job) ? "f" : "m" } };
       for (const entry of table) {
         const item = test.Ae[entry.id];
         if (!item.jobs || !test.Ao(hero, item) || !(test.ry(entry.id, entry.rate, boss) > 0)) {
@@ -455,27 +473,39 @@ try {
     }
     return result;
   }, { mobs, mvps });
-  assert.equal(Object.keys(drops).length, 9);
+  assert.equal(Object.keys(drops).length, 12);
+  assert.ok([1228, 13046, 1254].every(id => drops.lab_assassin.includes(id)));
   console.log("Verified job equipment", drops);
   const expedition = await page.evaluate(() => {
     const g = window.labTest.game(), fights = [];
-    if (g.story || g.isStory || g.script.bosses.length !== 3) throw Error("Unexpected regular expedition");
-    for (const { t } of g.script.bosses) {
+    if (g.story || g.isStory || g.script.bosses.length !== 6) throw Error("Unexpected regular expedition");
+    for (const t of [180, 360, 540]) {
+      g.time = t - .05;
+      g.spawn(.05);
+      if (g.bosses.length) throw Error("Pair arrived early at " + t);
       g.time = t;
       g.spawn(.05);
-      const boss = g.bosses[0];
-      if (!boss || !g.spawnable(boss.x,boss.y) || boss.def.boss !== "mvp") throw Error("No MVP at " + t);
-      if (t !== 180 * (fights.length + 1) || g.mvpTimed !== (t === 540)) throw Error("Wrong timer at " + t);
-      const damage = boss.damage, speed = boss.speedMult;
-      g.damageEnemy(boss,boss.maxHp*2,{src:"bash",final:true});
-      if (!boss.tierFury || boss.hp !== Math.floor(boss.maxHp / 2) ||
-          Math.abs(boss.furyUntil - g.time - .6) > 1e-6 || boss.damage !== damage * 2 ||
-          boss.speedMult !== speed * 2 || window.labTest.bossAttackRate(boss) !== 2) {
-        throw Error("Incorrect T4 fury for " + boss.def.id);
+      const pair = [...g.bosses];
+      if (pair.length !== 2 || g.nextBoss !== fights.length+2 || g.mvpTimed !== (t === 540)) throw Error("Wrong pair at " + t);
+      if (Math.hypot(pair[0].x-pair[1].x, pair[0].y-pair[1].y) < 100) throw Error("Overlapping bosses");
+      const announcement = document.querySelector("#announce").textContent;
+      if (!announcement.includes("＋")) throw Error("Missing paired announcement: " + announcement);
+      for (const boss of pair) {
+        if (!g.spawnable(boss.x,boss.y) || boss.def.boss !== "mvp" || g.bossBrains.get(boss).skills.length < 2)
+          throw Error("Invalid MVP at " + t);
+        const damage = boss.damage, speed = boss.speedMult;
+        g.damageEnemy(boss,boss.maxHp*2,{src:"bash",final:true});
+        if (!boss.tierFury || boss.hp !== Math.floor(boss.maxHp / 2) ||
+            Math.abs(boss.furyUntil - g.time - .6) > 1e-6 || boss.damage !== damage * 2 ||
+            boss.speedMult !== speed * 2 || window.labTest.bossAttackRate(boss) !== 2) {
+          throw Error("Incorrect T4 fury for " + boss.def.id);
+        }
+        fights.push(boss.def.id);
       }
       g.time += 1;
-      g.forceKill(boss);
-      fights.push(boss.def.id);
+      g.forceKill(pair[1]);
+      if (g.bosses.length !== 1 || g.closeAt >= 0) throw Error("First kill ended a pair");
+      g.forceKill(pair[0]);
     }
     return fights;
   });
@@ -502,9 +532,38 @@ try {
     if (g.player.x !== updated.player.x || g.player.y !== updated.player.y) throw Error("New save recentered twice");
     return [current, g.nextBoss, g.bosses[0]?.def.id, g.bosses[0]?.hp, g.script.bosses[g.nextBoss]?.id];
   });
-  assert.deepEqual(resume, [3,2,"lab_assassin",700,"lab_hunter"]);
+  assert.deepEqual(resume, [6,4,"lab_assassin",700,"lab_blacksmith"]);
+  const midPair = await page.evaluate(async () => {
+    const t = window.labTest;
+    await t.regular();
+    const g = t.game();
+    g.time = 180;
+    g.spawn(.05);
+    const both = g.snapshot();
+    await t.regular(both);
+    const ids = () => t.game().bosses.map(b => b.def.id);
+    const initial = ids();
+    const [knight, priest] = t.game().bosses;
+    t.game().damageEnemy(knight, knight.maxHp, { src:"bash", final:true });
+    t.game().time++;
+    t.game().forceKill(knight);
+    const hp = priest.hp;
+    await t.regular(t.game().snapshot());
+    t.game().spawn(.05);
+    const survivor = ids();
+    if (t.game().bosses[0].hp !== hp) throw Error("Survivor HP changed on resume");
+    // A previous single-MVP expedition has already cleared the first milestone.
+    await t.regular({ ...both, biolabBossCount:3, nextBoss:1, bosses:[], time:359 });
+    const legacy = t.game();
+    legacy.spawn(.05);
+    if (legacy.bosses.length) throw Error("Replayed the previous milestone");
+    legacy.time = 360;
+    legacy.spawn(.05);
+    return [initial, survivor, ids()];
+  });
+  assert.deepEqual(midPair, [expected.slice(0,2), ["lab_priest"], expected.slice(2,4)]);
   assert.deepEqual(errors, []);
-  console.log("Biolab chapter, six first jobs, three MVPs, skip and expedition passed.");
+  console.log("Biolab chapter, six first jobs, three pairs, skip and expedition passed.");
 } catch (error) {
   console.error(error);
   process.exitCode = 1;

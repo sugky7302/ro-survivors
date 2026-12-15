@@ -163,7 +163,9 @@ def build_courtyard(source):
 
 if __name__ == "__main__":
     monsters = ("whikebain", "kavac", "armaia", "erend", "rawrel", "ygnizem")
-    bosses = (("lab_blacksmith", "harword"), ("lab_assassin", "eremes"), ("lab_hunter", "shecil"))
+    bosses = (("lab_knight", "seyren"), ("lab_priest", "magaleta"),
+              ("lab_assassin", "eremes"), ("lab_wizard", "katrinn"),
+              ("lab_blacksmith", "harword"), ("lab_hunter", "shecil"))
     import_native_stage("lhz_dun01", "biolab_b1", [(name, name) for name in monsters] + list(bosses),
                         __doc__, npcs=(("npc_lab_director", "4_m_doctor"),),
                         crop=STORY, variants=build_courtyard)
