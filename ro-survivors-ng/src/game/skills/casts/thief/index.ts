@@ -1,3 +1,4 @@
+import { sourcedBuffId } from '../../../runtime/buff-sources';
 import { skillCastVolume } from '../../battle-skill-audio';
 import { applyDeityStatusInRadius } from '../../skill-deity-effects';
 import { getEffectVal, mergeSkillHitFlags } from '../../skill-modifiers';
@@ -57,12 +58,12 @@ export const thiefCastHandlers = {
     cast: ({ host, ie, durMs }) => {
       if (host.findEnemiesInRadius(host.playerX, host.playerY, 200).length === 0) return false;
       const dur = durMs(6);
-      host.applyBuff('speed', 0.2, dur);
-      host.applyBuff('damage', 0.2 + ie('cloakDmg'), dur);
+      host.applyBuff(sourcedBuffId('speed', 'cloaking'), 0.2, dur);
+      host.applyBuff(sourcedBuffId('damage', 'cloaking'), 0.2 + ie('cloakDmg'), dur);
       host.applyBuff('flee', 0.3, dur);
       const cloakCrit = ie('cloakCrit');
       if (cloakCrit > 0) {
-        host.scheduleAction(dur, () => host.applyBuff('crit', cloakCrit, 2000));
+        host.scheduleAction(dur, () => host.applyBuff(sourcedBuffId('crit', 'cloaking'), cloakCrit, 2000));
       }
       host.emitFx(host.playerX, host.playerY, 64, 'fx_cloaking', dur);
       host.emitSfx('cloaking', skillCastVolume('cloaking'));

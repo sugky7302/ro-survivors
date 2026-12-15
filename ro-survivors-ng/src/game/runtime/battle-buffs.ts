@@ -1,3 +1,4 @@
+import { buffStat, isSourcedBuff } from './buff-sources';
 import { type ActiveBuffSnapshot, EMPTY_BUFF_SNAPSHOT } from '../combat/damage-pipeline';
 import { sparkAttackRate } from '../equipment/gear-effects/gear-effect-runtime';
 import type { BattleSimulationContext } from './battle-simulation-context';
@@ -23,7 +24,13 @@ export function getBuffSnapshot(this: BattleBuffs, mode: 'cached' | 'direct' = '
   const previous = snapshots.get(this.buffs);
   if (mode === 'cached' && previous?.rate === attackRate) return previous.value;
   const snap = { ...EMPTY_BUFF_SNAPSHOT, ...(attackRate > 1 && { basicAttackRate: attackRate }) };
+  const sourced: Record<string, number> = {};
   for (const b of this.buffs) {
+    if (isSourcedBuff(b.id)) {
+      const stat = buffStat(b.id);
+      sourced[stat] = Math.max(sourced[stat] ?? 0, b.value);
+      continue;
+    }
     switch (b.id) {
       case 'damage':
         snap.damage += b.value;
@@ -150,6 +157,10 @@ export function getBuffSnapshot(this: BattleBuffs, mode: 'cached' | 'direct' = '
         break;
     }
   }
+  // 獨立來源與一般增益取最高者，不相加。
+  snap.damage = Math.max(snap.damage, sourced['damage'] ?? 0);
+  snap.speed = Math.max(snap.speed, sourced['speed'] ?? 0);
+  snap.crit = Math.max(snap.crit, sourced['crit'] ?? 0);
   if (mode === 'cached') snapshots.set(this.buffs, { rate: attackRate, value: snap });
   return snap;
 }

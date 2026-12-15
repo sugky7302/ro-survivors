@@ -1,3 +1,4 @@
+import { sourcedBuffId } from '../runtime/buff-sources';
 import { ADVANCED_ACTIONS, type AdvancedCastContext } from './advanced-actions';
 import type { AdvancedSkill } from './advanced-skills.schema';
 import type { computeEffectiveSkillMod } from './skill-modifiers';
@@ -57,7 +58,7 @@ export function castAdvancedSkill(
     buff: effects => {
       cast.show(origin, 65);
       for (const [key, value] of Object.entries(effects)) {
-        host.applyBuff(key === 'advancedReject' ? id : key, value, durationMs);
+        host.applyBuff(key === 'advancedReject' ? id : sourcedBuffId(key, id), value, durationMs);
       }
     },
     charge: (key, count) => {
