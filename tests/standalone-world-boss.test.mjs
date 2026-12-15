@@ -156,9 +156,21 @@ test("accepted points count in full across and beyond 10% while the rate limit s
   assert.deepEqual(boss.report(report(PID, "run-0001", 1, 800)), { accepted: 800, pooled: 800, reason: "ok" });
   assert.deepEqual(boss.report(report(PID, "run-0001", 2, 400)), { accepted: 200, pooled: 200, reason: "capped" });
   at += 2000;
-  assert.deepEqual(boss.report(report(PID, "run-0001", 3, 400)), { accepted: 240, pooled: 240, reason: "capped" });
-  assert.deepEqual(boss.view(KEY).me, { points: 1240, pooled: 1240, rank: 1 });
-  assert.equal(boss.view().event.left, 3760);
+  assert.deepEqual(boss.report(report(PID, "run-0001", 3, 401)), { accepted: 400, pooled: 400, reason: "capped" });
+  assert.deepEqual(boss.view(KEY).me, { points: 1400, pooled: 1400, rank: 1 });
+  assert.equal(boss.view().event.left, 3600);
+});
+
+test("200 points per real second fit every two-second report without increasing the burst cap", () => {
+  let at = NOON;
+  const boss = createWorldBoss({ now: () => at });
+  for (let seq = 1; seq <= 69; seq++) {
+    at += 2000;
+    assert.equal(boss.report(report(PID, "run-0001", seq, 400)).reason, "ok");
+  }
+  assert.equal(boss.view(KEY).me.points, 27600);
+  at += 10000;
+  assert.equal(boss.report(report(PID, "run-0001", 70, 2000)).accepted, 1000);
 });
 
 test("a solo hunter can clear the default pool across three five-minute runs", () => {
@@ -955,8 +967,8 @@ test("HTTP throttling backs off without dropping the batch or later points", asy
   t.mock.timers.tick(2000);
   await run.flush();
   assert.equal(run.error, null);
-  for (let i = 0; i < 4; i++) { t.mock.timers.tick(2000); await run.flush(); }
-  assert.deepEqual(sent, [[1,300,1], [1,300,1], [2,1000,0], [3,660,0], [4,420,0], [5,180,0]]);
+  for (let i = 0; i < 3; i++) { t.mock.timers.tick(2000); await run.flush(); }
+  assert.deepEqual(sent, [[1,300,1], [1,300,1], [2,1000,0], [3,600,0], [4,200,0]]);
   assert.equal(run.sent, 1900);
   assert.equal(run.outstanding, 0);
   assert.equal(boss.view(KEY).me.points, 1900);
@@ -1027,7 +1039,9 @@ test("settlement gives a short throttle and a capped final batch time to clear",
   assert.equal(run.error,"rate");
   await step(1000);
   assert.equal(run.sent,1000);
-  await step(2000);
+  await step(1199);
+  assert.equal(sent.length,2);
+  await step(1);
   await settling;
   assert.equal(run.sent,1240);
   assert.deepEqual(sent, [[1,1000],[1,1000],[2,240]]);
@@ -1066,13 +1080,13 @@ test("a zero-credit receipt can be retried, but a replaced run never resends its
   assert.equal(run.outstanding, 500);
   at += 2000;
   await run.flush();
-  assert.equal(run.outstanding,260);
+  assert.equal(run.outstanding,100);
   boss.report(report(PID,"other-tab",1,1));
   at += 3000;
   await run.flush();
   assert.equal(run.replaced,true);
   run.add(250); await run.flush();
   await run.settle();
-  assert.deepEqual(submitted, [[1,1000,"ok"],[2,500,"capped"],[3,500,"capped"],[4,260,"replaced"]]);
-  assert.equal(boss.view(KEY).me.points,1240);
+  assert.deepEqual(submitted, [[1,1000,"ok"],[2,500,"capped"],[3,500,"capped"],[4,100,"replaced"]]);
+  assert.equal(boss.view(KEY).me.points,1400);
 });
