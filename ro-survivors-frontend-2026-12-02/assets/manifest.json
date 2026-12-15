@@ -2391,8 +2391,6 @@
     "c_tower2": "maps/c_tower2/map.json",
     "lhz_dun01": "maps/lhz_dun01/map.json",
     "lhz_dun01_arena": "maps/lhz_dun01/arena/map.json"
-    "c_tower2": "maps/c_tower2/map.json",
-    "lhz_dun01": "maps/lhz_dun01/map.json"
   },
   "characters": {
     "bodies": {

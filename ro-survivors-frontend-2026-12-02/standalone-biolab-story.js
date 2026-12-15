@@ -113,11 +113,11 @@ export function createBiolabStory(Base, { text, cell, shot, actor, palace, gasp,
       });
       if (this.disposed) return;
       this.phase = "tanks";
-      const tube = cell(186.5, 247);
-      this.placePlayer(cell(192, 247), tube);
-      this.group(tube, { haru: cell(191, 249), lain: cell(191, 245), selene: cell(193, 244) });
-      const wide = shot(195, 260, 8, 190, 247, 48);
-      const close = shot(186.5, 253, 3.6, 186.5, 247, 48);
+      const tube = cell(86.5, 147);
+      this.placePlayer(cell(92, 147), tube);
+      this.group(tube, { haru: cell(91, 149), lain: cell(91, 145), selene: cell(93, 144) });
+      const wide = shot(95, 160, 8, 90, 147, 48);
+      const close = shot(86.5, 153, 3.6, 86.5, 147, 48);
       this.cut(wide);
       await this.blackout(0, .55);
       await this.say("haru", text("Hey… Is this place always empty?", "喂……這地方平常都沒人的嗎？"));
@@ -154,7 +154,7 @@ export function createBiolabStory(Base, { text, cell, shot, actor, palace, gasp,
       const mob = this.prop("whikebain", figure.x, figure.y);
       this.experiment = mob;
       const start = this.clock, duration = .55;
-      const landing = cell(184.75, 250.25);
+      const landing = cell(84.75, 150.25);
       const size = mob.sprite.scale.x, initial = figure.sprite.scale.x;
       try {
         mob.face(landing.x - figure.x, landing.y - figure.y);
@@ -167,7 +167,7 @@ export function createBiolabStory(Base, { text, cell, shot, actor, palace, gasp,
           mob.view.groundLift = figure.view.groundLift * (1 - t * t);
           mob.sprite.scale.set(initial + (size - initial) * t);
         });
-        await this.pan(close, shot(184.75, 253, 4.8, 184.75, 250.4, 45), duration);
+        await this.pan(close, shot(84.75, 153, 4.8, 84.75, 150.4, 45), duration);
         this.loops.delete("capsule");
         mob.face(0, 1);
         mob.sprite.play("idle");
@@ -253,13 +253,13 @@ export function createBiolabStory(Base, { text, cell, shot, actor, palace, gasp,
       game.movePath = null;
       await this.blackout(1, .45);
       if (this.disposed) return;
-      const director = cell(148, 169), player = cell(150, 174);
-      const exit = cell(149, 165);
-      const wide = shot(155, 184, 8, 149, 172, 42);
+      const director = cell(48, 69), player = cell(50, 74);
+      const exit = cell(49, 65);
+      const wide = shot(55, 84, 8, 49, 72, 42);
       this.cut(wide);
       if (this.phase === "ending") {
         this.placePlayer(player, exit);
-        this.group(exit, { haru: cell(149, 170), lain: cell(152, 172), selene: cell(147, 173) });
+        this.group(exit, { haru: cell(49, 70), lain: cell(52, 72), selene: cell(47, 73) });
         await this.blackout(0, .5);
         await this.say("haru", text("Damn it, he got away.", "可惡，被他逃走了。"));
         this.party.selene.face(this.party.haru.x, this.party.haru.y);
@@ -270,14 +270,14 @@ export function createBiolabStory(Base, { text, cell, shot, actor, palace, gasp,
         return;
       }
       this.placePlayer(player, director);
-      this.group(director, { selene: cell(147, 173) });
+      this.group(director, { selene: cell(47, 73) });
       const chief = this.npc("npc_lab_director", director.x, director.y, player.x, player.y);
       this.actors.push(chief);
       await this.blackout(0, .5);
       await this.say("director", text("Ten years, Selene. You still knock the same way.", "十年了，Selene。妳敲門的方式還是一點都沒變。"));
       await this.say("selene", text("The princess sent us. She wants to know why.", "公主託我們來找你。她想知道，為什麼是你？"));
       this.hush();
-      await this.pan(wide, shot(153, 176, 4, 148, 169, 38), .7);
+      await this.pan(wide, shot(53, 76, 4, 48, 69, 38), .7);
       await this.say("director", text(
         "She used to ask me that every day. I must finish the experiment. I won't let anyone ruin it!",
         "她小時候也總有問不完的為什麼。實驗必須完成，我不會讓任何人破壞的！"));
@@ -295,7 +295,7 @@ export function createBiolabStory(Base, { text, cell, shot, actor, palace, gasp,
       if (hunter) {
         hunter.face(player.x - hunter.x, player.y - hunter.y);
         hunter.sprite.play("idle");
-        await this.pan(wide, shot(154, 178, 5, 148, 168.5, 40), .35);
+        await this.pan(wide, shot(54, 78, 5, 48, 68.5, 40), .35);
         await this.wait(.65);
       }
       await this.backToPlayer(.5);

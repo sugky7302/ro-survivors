@@ -32,8 +32,8 @@ export const BIOLAB_TRAITS = {
 
 const pool = firstJobs.map(({ id }) => id);
 export const BIOLAB_STAGE = {
-  map: "lhz_dun01", bgm: BIOLAB_ID, runLength: 720, mvpTime: 180, jobCap: 100, jobExp: 4, mobExp: 2.9,
-  start: [192, 229],
+  map: "lhz_dun01_arena", bgm: BIOLAB_ID, runLength: 720, mvpTime: 180, jobCap: 100, jobExp: 4, mobExp: 2.9,
+  start: [64, 68],
   waves: [
     { from: 0, to: 90, pool, perSecond: 1.4, maxAlive: 65 },
     { from: 90, to: 270, pool, perSecond: 2.1, maxAlive: 100 },
@@ -48,7 +48,7 @@ export const BIOLAB_STAGE = {
 
 // Story encounters advance on each MVP defeat.
 export const BIOLAB_STORY = {
-  ...BIOLAB_STAGE, story: "biolab", start: [192, 247],
+  ...BIOLAB_STAGE, map: "lhz_dun01", story: "biolab", start: [92, 147],
   bosses: bosses.map(({ id }) => ({ id })),
   bossHp: Object.fromEntries(bosses.map(({ id, hp }) => [id, Math.round(hp * .1)])),
   bossDmg: Object.fromEntries(bosses.map(({ id }) => [id, .45])),
@@ -61,6 +61,18 @@ export const BIOLAB_STORY = {
 // The six-boss preview scheduled two encounters per 3-minute milestone.
 // Keep the surviving boss at each shared milestone and the time already played.
 export function resumeBiolab(snapshot) {
+  // Old saves use the full laboratory. Recenter the encounter once, keeping
+  // nearby drops and bosses in formation and distant ones inside the clear floor.
+  if (snapshot.biolabMap !== BIOLAB_STAGE.map && snapshot.player) {
+    const [x, y] = BIOLAB_STAGE.start.map(cell => (cell + .5) * 32);
+    const relocate = item => {
+      const dx = item.x - snapshot.player.x, dy = item.y - snapshot.player.y;
+      const scale = Math.max(1, Math.hypot(dx, dy) / (18 * 32));
+      return { ...item, x: x + dx / scale, y: y + dy / scale };
+    };
+    snapshot = { ...snapshot, biolabMap: BIOLAB_STAGE.map, player: { x, y },
+      bosses: snapshot.bosses.map(relocate), pickups: snapshot.pickups.map(relocate) };
+  }
   if (!snapshot.nextBoss || snapshot.biolabBossCount === bosses.length) return snapshot;
   const previous = ["kavac", "erend", "ygnizem"];
   return {

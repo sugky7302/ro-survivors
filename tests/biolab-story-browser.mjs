@@ -163,12 +163,17 @@ try {
     const { story, world3d } = window.labTest.game();
     return !story.experiment && world3d.shared.camUp.value.z === 0;
   }));
-  assert.equal(await page.evaluate(() => window.labTest.game().world3d.map.name), "lhz_dun01");
-  // The wall at y=224–225 separates two walkable floors. The door is to the east.
+  assert.deepEqual(await page.evaluate(() => {
+    const g = window.labTest.game(), { w, h, mask } = g.map.walk;
+    const leftWing = mask.some((v, i) => v && (i % w < 22 || Math.floor(i / w) < 18));
+    return [g.map.name, w, h, leftWing, g.walk.reachable(48.5 * 32, 69.5 * 32)];
+  }), ["lhz_dun01", 200, 200, false, true]);
+  await screenshot("story-wing");
+  // The wall at y=124–125 separates two walkable floors. The door is to the east.
   const collision = await page.evaluate(() => {
     const { game, me, Ec } = window.labTest;
     const g = game(), { player, walk } = g;
-    const south = me(192, 227), north = me(192, 222);
+    const south = me(92, 127), north = me(92, 122);
     const original = { x: player.x, y: player.y };
     const canReach = (a, b) => walk.lineClear(a.x, a.y, b.x, b.y);
     const path = [south, ...walk.pathTo(south.x, south.y, north.x, north.y)];
@@ -288,6 +293,30 @@ try {
   await page.locator("#stg-close").click();
   console.log("Second character skipped the chapter.");
   await page.evaluate(() => window.labTest.regular());
+  const court = await page.evaluate(() => {
+    const g = window.labTest.game(), { w, h, mask } = g.map.walk;
+    const corners = [0, 0, 0, 0];
+    for (const { m, pos } of g.map.models.instances) {
+      if (m !== 0) continue; // metal housing, not the accompanying glass
+      const x = (w/2 + pos[0]/5) * 32, y = (h/2 - pos[2]/5) * 32;
+      const [endX] = g.walk.resolveSwept(x - 96, y, x + 96, y);
+      if (g.walk.walkable(x, y) || endX >= x || g.walk.lineClear(x - 96, y, x + 96, y)) {
+        throw Error("Unblocked capsule at " + [x, y]);
+      }
+      corners[Number(x > w*16) + 2*Number(y > h*16)]++;
+    }
+    let open = 0;
+    for (let i = 0; i < mask.length; i++) {
+      if (!mask[i]) continue;
+      const x = i % w, y = Math.floor(i / w);
+      if (x < 32 || x >= 96 || y < 32 || y >= 104 ||
+          !g.spawnable((x+.5)*32, (y+.5)*32)) throw Error("Invalid court cell " + [x, y]);
+      open++;
+    }
+    return [g.map.name, g.script.start, corners, open];
+  });
+  assert.deepEqual(court, ["lhz_dun01_arena", [64, 68], [3,3,3,3], 64*72 - 12*12]);
+  await screenshot("expedition");
   const drops = await page.evaluate(({ mobs, mvps }) => {
     const test = window.labTest, game = test.game();
     const result = {};
@@ -346,12 +375,19 @@ try {
     const current = t.game().nextBoss;
     // A six-boss preview suspended at 6:00 with its fourth experiment alive.
     delete saved.biolabBossCount;
+    delete saved.biolabMap;
+    saved.player = t.me(192, 229);
     Object.assign(saved, { time: 360, nextBoss: 4, mvpUntil: -1, mvpsKilled: [],
       bosses: [{ id: "erend", x: saved.player.x, y: saved.player.y, hp: 700, maxHp: 920 }] });
     await t.regular(saved);
     const updated = t.game().snapshot();
+    if (updated.biolabMap !== "lhz_dun01_arena" || !t.game().spawnable(updated.player.x, updated.player.y)) {
+      throw Error("Legacy player was not relocated to the courtyard");
+    }
+    updated.player = t.me(56, 55);
     await t.regular(updated);
     const g = t.game();
+    if (g.player.x !== updated.player.x || g.player.y !== updated.player.y) throw Error("New save recentered twice");
     return [current, g.nextBoss, g.bosses[0]?.def.id, g.bosses[0]?.hp, g.script.bosses[g.nextBoss]?.id];
   });
   assert.deepEqual(resume, [3,2,"lab_assassin",700,"lab_hunter"]);
