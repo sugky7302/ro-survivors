@@ -4,6 +4,7 @@ import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {existsSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
+import {createTownRoomService} from '../services/town-rooms/server.mjs';
 import {townRealtimeFixture} from './fixtures/town-realtime.mjs';
 import {TOWN_ARRIVAL,TOWN_GATE_DX} from '../ro-survivors-frontend-2026-12-02/standalone-town-services.js';
 
@@ -11,7 +12,9 @@ import {TOWN_ARRIVAL,TOWN_GATE_DX} from '../ro-survivors-frontend-2026-12-02/sta
 // usual panel, close it, and come back to the same online south gate.
 const root=new URL('../',import.meta.url),results=new URL('../test-results/town-services/',import.meta.url);await mkdir(results,{recursive:true});
 const bus=await townRealtimeFixture();
-const server=spawn('python3',['serve_local.py','--no-browser','--port','0'],{cwd:fileURLToPath(root)});
+const rooms=await createTownRoomService({passwordIterations:1000,messageInterval:0});
+const roomsUrl=`ws://127.0.0.1:${(await rooms.listen()).port}/town-rooms/v1`;
+const server=spawn('python3',['serve_local.py','--no-browser','--port','0','--rooms-url',roomsUrl],{cwd:fileURLToPath(root)});
 const url=await new Promise((resolve,reject)=>{let output='';const timer=setTimeout(()=>reject(Error('Server startup timeout')),10000);server.stdout.on('data',chunk=>{output+=chunk;const match=output.match(/http:\/\/127\.0\.0\.1:\d+\//);if(match){clearTimeout(timer);resolve(match[0]);}});server.once('error',reject);});
 const main=await readFile(new URL('../ro-survivors-frontend-2026-12-02/build/main-B5fPZH1M.js',import.meta.url),'utf8');
 const town=JSON.parse(await readFile(new URL('../ro-survivors-frontend-2026-12-02/standalone-town-config.json',import.meta.url),'utf8'));town.room+='-services-'+crypto.randomUUID().slice(0,8);town.chatRelay.enabled=false;
@@ -100,11 +103,26 @@ async function selectCharacter(options){
   page.on('console',message=>{if(message.type()==='warning'&&message.text().includes('Sprite no extraído'))report.errors.push(message.text());});
   await page.route('**/build/main-B5fPZH1M.js',route=>route.fulfill({contentType:'text/javascript',body:main+hook}));
   await page.route('**/vendor/supabase-client.js',route=>route.fulfill({contentType:'text/javascript',body:bus.vendorSource}));
-  await page.route('**/standalone-town-config.json',route=>route.fulfill({json:{...town,roomsUrl:''}}));
+  await page.route('**/standalone-town-config.json',route=>route.fulfill({json:{...town,roomsUrl}}));
   await page.route(url,async route=>{const response=await route.fetch(),headers={...response.headers()};headers['content-security-policy']=headers['content-security-policy'].replace("connect-src 'self'",`connect-src 'self' ${bus.address}`);await route.fulfill({response,headers});});
   await page.goto(url);await page.waitForFunction(()=>window.__servicesTest&&!document.querySelector('#sp-play').disabled,null,{timeout:120000});
   await page.locator('#sp-play').click();await page.locator('#charselect:not(.hidden)').waitFor();await page.evaluate(()=>window.__servicesTest.make('南門服務測試'));
   return page;
+}
+
+async function checkChatControls(page,keyboard=0){
+  const blocked=await page.evaluate(kb=>{
+    const selectors=['#town-room-open','#town-character','#town-party','#town-exit','#town-quick','#town-quick-pvp','#chat-input','#chat-emote'];
+    if(!kb)selectors.push('#chat-toggle','#lobby-prompt');
+    if(innerHeight-kb>=250)selectors.push('#chat-tabs .general','#chat-tabs .whisper');
+    if(!document.querySelector('#emote-panel').classList.contains('hidden'))selectors.push('#emote-panel .emote-cell');
+    return selectors.filter(selector=>{
+      const node=document.querySelector(selector),r=node?.getBoundingClientRect();
+      return !r?.width||r.top<0||r.bottom>innerHeight-kb||!node.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+    });
+  },keyboard);
+  const {width,height}=page.viewportSize();
+  assert.deepEqual(blocked,[],`controls must be tappable at ${width}×${height} with keyboard height ${keyboard}`);
 }
 
 async function verifyMobileChat(){
@@ -126,29 +144,51 @@ async function verifyMobileChat(){
     const chat=window.__servicesTest.lobby().chat;
     for(let i=0;i<8;i++)chat.system('聊天版面測試 '+i);
   });
-  for(const [width,height,keyboard] of [[390,844,360],[320,568,260],[568,320,192],[640,320,192],[844,390,220]]){
+  for(const [width,height,keyboard] of [[390,844,360],[320,568,260],[320,480,244],[568,320,192],[640,320,192],[667,375,219],[844,390,220]]){
     await page.setViewportSize({width,height});
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
     const chat=await page.locator('#lobby-chat').boundingBox(),talk=await prompt.boundingBox();
     assert.ok(chat.y+chat.height<=talk.y,'NPC talk prompt stays below the chat');
-    for(const selector of ['#chat-tabs .general','#chat-tabs .whisper','#chat-input','#chat-toggle','#lobby-prompt']){
-      const reachable=await page.locator(selector).evaluate(node=>{
-        const r=node.getBoundingClientRect();
-        return node.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
-      });
-      assert.ok(reachable,`${selector} is tappable at ${width}×${height}`);
-    }
+    await checkChatControls(page);
+    await page.locator('#chat-emote').tap();
+    await checkChatControls(page);
+    await page.locator('#chat-emote').tap();
     await input.tap();
     await page.locator('#lobby-chat').evaluate((node,kb)=>node.style.setProperty('--kb',kb+'px'),keyboard);
-    const box=await input.boundingBox();
-    assert.ok(box.y>=0&&box.y+box.height<=height-keyboard,'composer stays above the keyboard');
+    await checkChatControls(page,keyboard);
+    await page.locator('#chat-emote').tap();
+    await checkChatControls(page,keyboard);
+    await page.locator('#chat-emote').tap();
     await input.blur();
     await page.locator('#lobby-chat').evaluate(node=>node.style.removeProperty('--kb'));
   }
   await page.setViewportSize({width:390,height:844});
   await input.fill('先去找武器商人');
   await prompt.tap();
+  await page.locator('#npc-dialog:not(.hidden)').waitFor();
+  assert.ok(await page.locator('#lobby-chat').isHidden());
   await page.locator('#npc-options button:last-child').tap();
+  await input.waitFor();
   assert.equal(await input.inputValue(),'先去找武器商人','talking to an NPC preserves the draft');
+  // The room controls must take priority over a previously expanded public chat.
+  await page.locator('#town-room-open').tap();
+  const form=page.locator('.town-room-form-overlay');
+  await form.getByLabel('聊天室名稱',{exact:true}).fill('南門版面測試');
+  assert.ok(await input.isHidden());
+  await form.getByRole('button',{name:'開啟聊天室',exact:true}).tap();
+  await page.locator('.town-room-panel').waitFor();
+  assert.ok(await input.isHidden()&&await page.locator('#chat-toggle').isHidden());
+  await page.locator('#town-room-settings').tap();
+  await form.getByRole('button',{name:'取消',exact:true}).tap();
+  assert.ok(await input.isHidden(),'room still owns input when settings close');
+  await page.locator('#town-room-leave').tap();
+  await input.waitFor();
+  assert.equal(await input.inputValue(),'先去找武器商人','room actions preserve the public draft');
+  await page.locator('#chat-toggle').tap();
+  await prompt.tap();
+  await page.locator('#npc-options button:last-child').tap();
+  await page.locator('#chat-toggle').waitFor();
+  assert.ok(await input.isHidden(),'closing an overlay keeps a collapsed chat collapsed');
   await page.context().close();
   report.mobileChat=true;
 }
@@ -263,11 +303,12 @@ try{
   assert.equal(await plazaAlert(),0,'talking in the fountain plaza clears its alert');
   await page.locator('#ps-close').click();
   assert.equal(await plazaAlert(),0,'closing the panel keeps the notice dismissed');
+  await page.context().close();
   assert.deepEqual(report.errors,[]);report.ok=true;
 }catch(error){report.ok=false;report.error=error.stack;console.error(error);for(const [index,context]of (browser?.contexts()??[]).entries())for(const page of context.pages())await page.screenshot({path:fileURLToPath(new URL(`failure-${index}.png`,results))}).catch(()=>{});process.exitCode=1;}
 finally{
   let timer;const closed=await Promise.race([Promise.resolve(browser?.close()).then(()=>true,()=>false),new Promise(resolve=>{timer=setTimeout(()=>resolve(false),10000);})]);clearTimeout(timer);
   if(!closed)report.cleanupWarning='Browser transport teardown timed out after completed assertions';
-  server.kill('SIGKILL');await bus.close();await writeFile(new URL('report.json',results),JSON.stringify(report,null,2));
+  server.kill('SIGKILL');await bus.close();await rooms.close();await writeFile(new URL('report.json',results),JSON.stringify(report,null,2));
 }
 process.stdout.write(JSON.stringify(report,null,2)+'\n',()=>process.exit(process.exitCode??0));
