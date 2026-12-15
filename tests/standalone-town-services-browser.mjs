@@ -94,18 +94,70 @@ async function verifySmith(page){
   assert.match(await rows.first().locator('.cand-info b').textContent(),/^\+2 /);
 }
 const report={errors:[],opened:[]};let browser;
-try{
-  const chrome=process.env.CHROME_PATH??'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-  browser=await chromium.launch({...(existsSync(chrome)?{executablePath:chrome}:{}),headless:true,args:['--enable-unsafe-swiftshader','--disable-features=LocalNetworkAccessChecks,LocalNetworkAccessChecksWebSockets','--disable-background-timer-throttling','--disable-renderer-backgrounding']});
-  const context=await browser.newContext({viewport:{width:1280,height:900},serviceWorkers:'block'});await context.grantPermissions(['local-network-access']);
+async function selectCharacter(options){
+  const context=await browser.newContext({...options,serviceWorkers:'block'});await context.grantPermissions(['local-network-access']);
   const page=await context.newPage();page.on('pageerror',error=>report.errors.push(error.message));
   page.on('console',message=>{if(message.type()==='warning'&&message.text().includes('Sprite no extraído'))report.errors.push(message.text());});
   await page.route('**/build/main-B5fPZH1M.js',route=>route.fulfill({contentType:'text/javascript',body:main+hook}));
   await page.route('**/vendor/supabase-client.js',route=>route.fulfill({contentType:'text/javascript',body:bus.vendorSource}));
-  await page.route('**/standalone-town-config.json',route=>route.fulfill({json:town}));
+  await page.route('**/standalone-town-config.json',route=>route.fulfill({json:{...town,roomsUrl:''}}));
   await page.route(url,async route=>{const response=await route.fetch(),headers={...response.headers()};headers['content-security-policy']=headers['content-security-policy'].replace("connect-src 'self'",`connect-src 'self' ${bus.address}`);await route.fulfill({response,headers});});
   await page.goto(url);await page.waitForFunction(()=>window.__servicesTest&&!document.querySelector('#sp-play').disabled,null,{timeout:120000});
-  await page.locator('#sp-play').click();await page.locator('#charselect:not(.hidden)').waitFor();await page.evaluate(()=>window.__servicesTest.make('南門服務測試'));await page.locator('#btn-town').click();
+  await page.locator('#sp-play').click();await page.locator('#charselect:not(.hidden)').waitFor();await page.evaluate(()=>window.__servicesTest.make('南門服務測試'));
+  return page;
+}
+
+async function verifyMobileChat(){
+  const page=await selectCharacter({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  // Opening chat in the fountain plaza first leaves a top offset on the shared panel.
+  await page.locator('#btn-play').tap();
+  await page.locator('#lobby-town').waitFor();
+  await page.locator('#loading').waitFor({state:'hidden'});
+  await page.locator('#chat-toggle').tap();
+  await page.locator('#lobby-chat').waitFor();
+  await page.locator('#lobby-town').tap();
+  await page.locator('#south-gate-town[data-connection="online"]').waitFor({timeout:60000});
+  await page.locator('#loading').waitFor({state:'hidden'});
+  await page.evaluate(()=>window.__servicesTest.near('armory'));
+  const prompt=page.locator('#lobby-prompt'),input=page.locator('#chat-input');
+  await prompt.waitFor();
+  await page.locator('#chat-toggle').tap();
+  await page.evaluate(()=>{
+    const chat=window.__servicesTest.lobby().chat;
+    for(let i=0;i<8;i++)chat.system('聊天版面測試 '+i);
+  });
+  for(const [width,height,keyboard] of [[390,844,360],[320,568,260],[568,320,192],[640,320,192],[844,390,220]]){
+    await page.setViewportSize({width,height});
+    const chat=await page.locator('#lobby-chat').boundingBox(),talk=await prompt.boundingBox();
+    assert.ok(chat.y+chat.height<=talk.y,'NPC talk prompt stays below the chat');
+    for(const selector of ['#chat-tabs .general','#chat-tabs .whisper','#chat-input','#chat-toggle','#lobby-prompt']){
+      const reachable=await page.locator(selector).evaluate(node=>{
+        const r=node.getBoundingClientRect();
+        return node.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+      });
+      assert.ok(reachable,`${selector} is tappable at ${width}×${height}`);
+    }
+    await input.tap();
+    await page.locator('#lobby-chat').evaluate((node,kb)=>node.style.setProperty('--kb',kb+'px'),keyboard);
+    const box=await input.boundingBox();
+    assert.ok(box.y>=0&&box.y+box.height<=height-keyboard,'composer stays above the keyboard');
+    await input.blur();
+    await page.locator('#lobby-chat').evaluate(node=>node.style.removeProperty('--kb'));
+  }
+  await page.setViewportSize({width:390,height:844});
+  await input.fill('先去找武器商人');
+  await prompt.tap();
+  await page.locator('#npc-options button:last-child').tap();
+  assert.equal(await input.inputValue(),'先去找武器商人','talking to an NPC preserves the draft');
+  await page.context().close();
+  report.mobileChat=true;
+}
+try{
+  const chrome=process.env.CHROME_PATH??'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+  browser=await chromium.launch({...(existsSync(chrome)?{executablePath:chrome}:{}),headless:true,args:['--enable-unsafe-swiftshader','--disable-features=LocalNetworkAccessChecks,LocalNetworkAccessChecksWebSockets','--disable-background-timer-throttling','--disable-renderer-backgrounding']});
+  await verifyMobileChat();
+  const page=await selectCharacter({viewport:{width:1280,height:900}});
+  await page.locator('#btn-town').click();
   await page.locator('#south-gate-town[data-connection="online"]').waitFor({timeout:60000});await page.locator('#loading').waitFor({state:'hidden'});
   await page.locator('[data-town-service]').first().waitFor();
   const kafraAlert=page.locator('[data-town-service="presets"] .npc-alert');
