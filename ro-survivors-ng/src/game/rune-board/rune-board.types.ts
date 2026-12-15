@@ -1,10 +1,5 @@
 import type { JobId } from '../jobs/job.constants';
-
-/** 符文類別。通用符文所有職業可用，職業符文只限對應職業線。 */
-export type BoardRuneKind = 'generic' | 'class';
-
-/** 符文模組。決定職責與容量費用區間。 */
-export type BoardRuneModule = 'amp' | 'threshold' | 'trigger' | 'convert';
+import type { BoardRuneKind, BoardRuneModule, RuneBoardError } from './rune-board.constants';
 
 /** 符文盤上的符文定義。裝上即生效，不需配點。 */
 export interface BoardRuneDef {
@@ -43,11 +38,6 @@ export interface RuneBoardState {
   /** 目前使用的盤面索引。 */
   readonly active: number;
 }
-
-/** 放上或移除符文失敗的原因。 */
-export type RuneBoardError =
-  | 'unknownRune' | 'notOwned' | 'duplicate' | 'jobMismatch'
-  | 'overCapacity' | 'convertLimit' | 'notPlaced' | 'resonanceBreak' | 'layoutIndex';
 
 /** 規則回傳的結果。失敗時原資料不變。 */
 export type RuneBoardResult =

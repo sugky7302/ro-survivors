@@ -13,6 +13,25 @@ export const CAPACITY_BY_TIER = { first: 8, second: 12, advanced: 14, third: 18 
 /** 符文容量費用的合法範圍。 */
 export const COST_RANGE = { min: 1, max: 5 } as const;
 /** 各模組允許的費用區間。 */
-export const MODULE_COST: Readonly<Record<'amp' | 'threshold' | 'trigger' | 'convert', readonly [number, number]>> = {
+export const MODULE_COST: Readonly<Record<BoardRuneModule, readonly [number, number]>> = {
   amp: [1, 2], threshold: [2, 3], trigger: [3, 4], convert: [5, 5],
 };
+
+/** 符文類別。通用符文所有職業可用，職業符文只限對應職業線。 */
+export const BoardRuneKind = { Generic: 'generic', Class: 'class' } as const;
+/** 由 BoardRuneKind 常數取得可用值。 */
+export type BoardRuneKind = (typeof BoardRuneKind)[keyof typeof BoardRuneKind];
+
+/** 符文模組。決定職責與容量費用區間。 */
+export const BoardRuneModule = { Amp: 'amp', Threshold: 'threshold', Trigger: 'trigger', Convert: 'convert' } as const;
+/** 由 BoardRuneModule 常數取得可用值。 */
+export type BoardRuneModule = (typeof BoardRuneModule)[keyof typeof BoardRuneModule];
+
+/** 放上或移除符文失敗的原因。 */
+export const RuneBoardError = {
+  UnknownRune: 'unknownRune', NotOwned: 'notOwned', Duplicate: 'duplicate', JobMismatch: 'jobMismatch',
+  OverCapacity: 'overCapacity', ConvertLimit: 'convertLimit', NotPlaced: 'notPlaced',
+  ResonanceBreak: 'resonanceBreak', LayoutIndex: 'layoutIndex',
+} as const;
+/** 由 RuneBoardError 常數取得可用值。 */
+export type RuneBoardError = (typeof RuneBoardError)[keyof typeof RuneBoardError];
