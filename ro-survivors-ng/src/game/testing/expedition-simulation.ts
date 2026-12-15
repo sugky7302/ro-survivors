@@ -18,6 +18,8 @@ import { FIELD_DEADLINE_MS, FIELD_MVP_SEC } from '../stages/first-expedition';
 /** 固定步進與選卡偏好。完整投影用來核對畫面宿主，不影響決策。 */
 export interface SimulationOptions {
   readonly traceBoss?: boolean | { readonly skills: true };
+  /** 只供技能對照。鎖定初始技能與普攻等級，抽卡仍消耗亂數但不套用獎勵。 */
+  readonly fixedSkills?: { readonly ids: readonly string[]; readonly level: number };
   readonly steer?: boolean;
   readonly focusBoss?: boolean;
   readonly bossMovement?: BossMovement;
@@ -43,7 +45,20 @@ export function simulateExpedition(config: BattleInitConfig, options: Simulation
   }, entry);
   if (!access.canEnter) return { outcome: 'rejected' as const, seed, reasons: access.missing };
   const sim = new DefaultBattleSimulator();
-  sim.init(config);
+  const fixed = options.fixedSkills;
+  if (fixed) {
+    if (options.onSettled || !Number.isInteger(fixed.level) || fixed.level < 1 || !fixed.ids.length) {
+      throw Error('固定技能只支援獨立樣本與正整數等級。');
+    }
+    sim.init({ ...config, testInitialSkills: fixed.ids.map(id => ({ id, level: fixed.level })) });
+    if (sim.skills.length !== fixed.ids.length + 1 || !sim.skills[0].isBasic ||
+        fixed.ids.some((id, i) => sim.skills[i + 1].id !== id)) throw Error('固定技能與實際技能不符。');
+    sim.skills[0].level = fixed.level;
+    // 不讓抽卡改變技能、詞綴及道具。保留選卡後的計時與護盾流程。
+    sim.applyPickerChoice = () => {};
+  } else {
+    sim.init(config);
+  }
   if (options.traceBoss && !sim.waveState.fieldRoute) throw Error('首領對照只支援普隆德拉首圖遠征。');
   const observer = options.traceBoss
     ? observeBoss(sim, options.traceBoss === true ? undefined : options.traceBoss) : undefined;

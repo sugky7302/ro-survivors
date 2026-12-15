@@ -52,6 +52,7 @@ export function practiceBattleConfig(practice: PracticeConfig): BattleInitConfig
     character, stash, pets, wornCosmetics: cosmetics, expandedContent, stageId,
     difficulty: DEFAULT_DIFFICULTY, standaloneBalanceRules: true, expansionGearRules: true,
     training: true, talentGrowthRules: true, mvpSkillRules: true,
+    starSkillRules: (character.promotion ?? character.job) === 'star_gladiator',
     dodgeCounterRules: hasCounterKick(character.job), phasedSkills: true, bossPhaseRules: 1,
   };
 }

@@ -681,7 +681,7 @@
   },
   "fallingStar": {
     "name": "Chuva Estelar",
-    "tooltipDescription": "Quatro estrelas caem sobre inimigos ao acaso e explodem ao redor.",
+    "tooltipDescription": "As estrelas atingem primeiro inimigos diferentes. As restantes repetem a rodada a cada 0,4 s. Cada golpe adicional no mesmo alvo causa metade do dano anterior.",
     "originalName": "Falling Star"
   },
   "fanOfKnives": {
@@ -1228,7 +1228,7 @@
   },
   "warmthSun": {
     "name": "Calor Solar",
-    "tooltipDescription": "O calor do sol envolve você por 8 s: queima e afasta os inimigos que se aproximam.",
+    "tooltipDescription": "Uma aura solar envolve você por 8 s. A cada 0,5 s, causa dano de fogo e empurra os inimigos próximos.",
     "originalName": "Warmth of the Sun"
   },
   "weaponPerfection": {

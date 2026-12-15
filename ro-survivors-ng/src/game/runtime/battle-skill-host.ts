@@ -232,6 +232,7 @@ export function buildSkillHost(this: BattleSkillHost, buffs: ActiveBuffSnapshot)
     traceHits: this.config.training,
     ...(this.config.phasedSkills && { expeditionAgi: this.stats.agi }),
     zeroDamageSkillRules: this.zeroDamageSkillRules,
+    starSkillRules: this.config.starSkillRules,
     deadTargetMultiHitRules: this.deadTargetMultiHitRules,
     projectileTargetsRules: this.projectileTargetsRules,
     multiTargetRules: this.multiTargetRules,

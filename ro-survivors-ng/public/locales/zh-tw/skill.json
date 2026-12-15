@@ -681,7 +681,7 @@
   },
   "fallingStar": {
     "name": "流星墜落",
-    "tooltipDescription": "四顆星星隨機落在敵人身上並在其周圍爆炸。",
+    "tooltipDescription": "流星優先落在不同敵人身上。敵人不足時，剩餘流星每隔 0.4 秒輪流追擊同一批敵人。對同一目標的傷害每次減半。",
     "originalName": "Falling Star"
   },
   "fanOfKnives": {
@@ -1228,7 +1228,7 @@
   },
   "warmthSun": {
     "name": "太陽的溫暖",
-    "tooltipDescription": "太陽的溫暖環繞你 8 秒：灼燒並推開靠近的敵人。",
+    "tooltipDescription": "太陽的溫暖環繞你 8 秒，每 0.5 秒對附近敵人造成火屬性傷害並推開他們。",
     "originalName": "Warmth of the Sun"
   },
   "weaponPerfection": {

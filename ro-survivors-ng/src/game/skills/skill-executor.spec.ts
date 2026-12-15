@@ -919,3 +919,34 @@ describe('上游 1.3.0 神祇戰鬥效果', () => {
     expect(findTargets).toHaveBeenLastCalledWith(1, expect.any(Number));
   });
 });
+
+it.each([
+  { targets: 1, enabled: true, ids: [1, 1, 1, 1], times: [400, 800, 1200, 1600], scales: [1, 0.5, 0.25, 0.125] },
+  { targets: 2, enabled: true, ids: [1, 2, 1, 2], times: [400, 400, 800, 800], scales: [1, 1, 0.5, 0.5] },
+  { targets: 3, enabled: true, ids: [1, 2, 3, 1], times: [400, 400, 400, 800], scales: [1, 1, 1, 0.5] },
+  { targets: 4, enabled: true, ids: [1, 2, 3, 4], times: [400, 400, 400, 400], scales: [1, 1, 1, 1] },
+  { targets: 1, enabled: false, ids: [1], times: [400], scales: [1] },
+])('流星墜落依目標各自遞減，目標數 $targets，追擊 $enabled', ({ targets, enabled, ids, times, scales }) => {
+  const { host } = createMockHost();
+  const pool = Array.from({ length: targets }, (_, i) => ({ ...host.findNearestEnemy(100)!, id: i + 1 }));
+  const queue: { at: number; run: () => void }[] = [];
+  const hits: { id: number; at: number; damage: number }[] = [];
+  let now = 0;
+  expect(executeActiveSkill(createRuntimeSkillSlot('falling_star', false), {
+    ...host, starSkillRules: enabled,
+    findRandomEnemies: count => pool.slice(0, count),
+    findEnemyById: id => pool.find(m => m.id === id) ?? null,
+    scheduleAction: (delay, run) => queue.push({ at: now + delay, run }),
+    dealDirectDamage: hit => hits.push({ id: hit.targetId, at: now, damage: hit.rawDamage }),
+  })).toBe(true);
+  while (queue.length) {
+    queue.sort((a, b) => a.at - b.at);
+    const task = queue.shift()!;
+    now = task.at;
+    task.run();
+  }
+  expect(hits.map(hit => hit.id)).toEqual(ids);
+  expect(hits.map(hit => hit.at)).toEqual(times);
+  expect(hits[0].damage).toBeGreaterThan(0);
+  expect(hits.map(hit => hit.damage / hits[0].damage)).toEqual(scales);
+});

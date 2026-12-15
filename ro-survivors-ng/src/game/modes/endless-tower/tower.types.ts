@@ -132,6 +132,8 @@ export interface LocalTowerReplay {
   readonly mvpSkillRules?: 1;
   /** 只有啟用預警反擊的場次才將離開傷害區視為還擊踢觸發條件。 */
   readonly dodgeCounterRules?: 1;
+  /** 保存拳聖光環脈衝與流星追擊版本，舊場次缺省時沿用原規則。 */
+  readonly starSkillRules?: 1;
   /** 依快照或重播版本決定天賦分組與技能成長規則。 */
   readonly talentGrowthRules?: 1;
   readonly skillAtomsRules?: 1 | 2 | 3 | 4;

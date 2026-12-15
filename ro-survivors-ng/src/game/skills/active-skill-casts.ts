@@ -700,11 +700,13 @@ function castMulti({
   const coldBolt = spec.id === 'coldbolt';
   const lightningBolt = spec.id === 'lightning';
   const castIndex = slot.casts;
-  // 有獨立目標數加成時，敵人不足不把餘下的目標數轉成追加命中。
-  const eachSelectedTarget = groupedFlight || targetOverride || multiTargetBonus !== 0;
+  // 流星先覆蓋所有已選目標，再按原順序追擊。其他飛行技能維持每個目標各自發射。
+  const followUp = host.starSkillRules && spec.id === 'falling_star' && pool.length < totalTargets;
+  const eachSelectedTarget = !followUp && (groupedFlight || targetOverride || multiTargetBonus !== 0);
   const strikeCount = (eachSelectedTarget ? pool.length : totalTargets) * burst;
+  const lastVolley = followUp ? Math.floor((strikeCount - 1) / pool.length) : burst - 1;
   const lastTarget = pool[pool.length - 1]!;
-  const lastImpactMs = flightMs + (groupedFlight ? (burst - 1) * gapMs : (strikeCount - 1) * gapMs)
+  const lastImpactMs = flightMs + (groupedFlight ? lastVolley * gapMs : (strikeCount - 1) * gapMs)
     + (isElementBolt ? elementBoltTargetDelay(castIndex, lastTarget.id, pool.length - 1, pool.length) : 0);
   const numberSeries = burst > 1 || strikeCount > pool.length
     ? createDamageNumberSeries(host, lastImpactMs)
@@ -717,6 +719,7 @@ function castMulti({
     else host.emitSfx(spec.sound, skillCastVolume(spec.sound, 0.45));
   }
   for (let i = 0; i < strikeCount; i++) {
+    const repeat = followUp ? Math.floor(i / (pool.length * burst)) : 0;
     const targetIndex = Math.floor(i / burst) % pool.length;
     const target = pool[targetIndex]!;
     /** 先播放這一發的飛行或落下動畫，等抵達才結算。 */
@@ -767,7 +770,7 @@ function castMulti({
         if (lightningBolt) host.emitFx(hit.x, hit.y, 40, 'fx_lightning', 300);
         host.dealDirectDamage({
           targetId: hit.id,
-          rawDamage,
+          rawDamage: rawDamage * 0.5 ** repeat,
           ...(numberSeries && { numberSeries }),
           skillId: spec.id,
           isBasic: false,
@@ -782,7 +785,7 @@ function castMulti({
       else impact();
     };
     const targetDelay = isElementBolt ? elementBoltTargetDelay(castIndex, target.id, targetIndex, pool.length) : 0;
-    const delay = targetDelay + (groupedFlight ? i % burst : i) * gapMs;
+    const delay = targetDelay + (groupedFlight ? repeat * burst + i % burst : i) * gapMs;
     if (delay <= 0) strike();
     else host.scheduleAction(delay, strike);
   }

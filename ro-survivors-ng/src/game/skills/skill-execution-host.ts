@@ -128,6 +128,8 @@ export interface SkillExecutionHost {
   readonly deityCombatRules?: boolean;
   /** 缺少或為 false 時，dmgBase 0 的技能沿用舊版 14 點基礎傷害。 */
   readonly zeroDamageSkillRules?: boolean;
+  /** 啟用流星墜落在目標不足時的遞減追擊。 */
+  readonly starSkillRules?: boolean;
   readonly deadTargetMultiHitRules?: boolean;
   /** 新局：投射物的目標數是同時瞄準的不同敵人數（原作 `Gt.fire`）；缺少或為 false 時沿用單一瞄準方向。 */
   readonly projectileTargetsRules?: boolean;

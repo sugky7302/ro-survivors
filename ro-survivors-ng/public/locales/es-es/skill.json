@@ -681,7 +681,7 @@
   },
   "fallingStar": {
     "name": "Lluvia de estrellas",
-    "tooltipDescription": "Cuatro estrellas caen sobre enemigos al azar y revientan alrededor.",
+    "tooltipDescription": "Las estrellas golpean primero a enemigos distintos. Las restantes repiten la ronda cada 0,4 s. Cada impacto adicional sobre el mismo objetivo inflige la mitad del daño anterior.",
     "originalName": "Falling Star"
   },
   "fanOfKnives": {
@@ -1228,7 +1228,7 @@
   },
   "warmthSun": {
     "name": "Calor del sol",
-    "tooltipDescription": "El calor del sol te rodea 8 s: quema y aparta a los enemigos que se te acercan.",
+    "tooltipDescription": "Un aura solar te rodea durante 8 s. Cada 0,5 s inflige daño de fuego y empuja a los enemigos cercanos.",
     "originalName": "Warmth of the Sun"
   },
   "weaponPerfection": {

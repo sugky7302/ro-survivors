@@ -124,6 +124,7 @@ function triggerTimeholderCard(
 export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
     readonly monster: RuntimeMonster;
     readonly rawDamage: number;
+    readonly zonePulse?: true;
     readonly modifiers?: HitModifiers;
     readonly skillId: string;
     readonly part?: string;
@@ -143,8 +144,10 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
   const { monster } = params;
   if (!this.canTargetMonster(monster)) return;
   // 原作 dmg 0 的技能（`Ye("frost_diver"…, dmg:F(0))`）只套用命中狀態，不造成傷害。
+  // 太陽的溫暖本體只建立光環，只有正式區域脈衝可以使用技能處理器設定的傷害。
+  const warmthPulse = this.config.starSkillRules && params.zonePulse && params.skillId === 'warmth_sun';
   const zeroDamageHit = this.zeroDamageSkillRules &&
-    (params.rawDamage <= 0 || ZERO_DAMAGE_SKILL_IDS.has(params.skillId));
+    (params.rawDamage <= 0 || (!warmthPulse && ZERO_DAMAGE_SKILL_IDS.has(params.skillId)));
   if (zeroDamageHit) {
     this.applyZeroDamageHit(monster, params);
     return;

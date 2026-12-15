@@ -54,6 +54,7 @@ export function buildArenaTowerReplay(
     ...(state.monsterDefenseRules && { monsterDefenseRules: state.monsterDefenseRules }),
     ...(state.mvpSkillRules && { mvpSkillRules: state.mvpSkillRules }),
     ...(state.dodgeCounterRules && { dodgeCounterRules: state.dodgeCounterRules }),
+    ...(state.starSkillRules && { starSkillRules: state.starSkillRules }),
     ...(state.talentGrowthRules && { talentGrowthRules: state.talentGrowthRules }),
     ...(state.skillAtomsRules && { skillAtomsRules: state.skillAtomsRules }),
     ...(state.stageRampRules && { stageRampRules: 1 as const }),

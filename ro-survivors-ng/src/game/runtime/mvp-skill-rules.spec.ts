@@ -3,7 +3,7 @@ import { expect, it } from 'vitest';
 import { arenaVersionRules, expeditionConfigs } from '../modes/expedition/expedition-config';
 import { MonsterTier } from '../monsters/monster.constants';
 import { ACTIVE_SKILL_SPECS } from '../skills/skill-specs.catalog';
-import { counterPlayerHit, createRuntimeSkillSlot, tickSkillSlot } from '../skills/skill-executor';
+import { counterPlayerHit, createRuntimeSkillSlot, executeActiveSkill, tickSkillSlot } from '../skills/skill-executor';
 import { legacyExpedition } from '../testing/legacy-expedition';
 import { DefaultBattleSimulator } from './battle-simulator';
 
@@ -68,11 +68,14 @@ it('新版續玩保留倍率，舊存檔缺省時不可追溯套用', () => {
   const { sim, config } = encounter('star_gladiator', MonsterTier.Mvp);
   expect(encounter('alchemist', MonsterTier.Mvp).config.dodgeCounterRules).toBe(false);
   const saved = sim.toSnapshot(1);
+  expect(saved.starSkillRules).toBe(1);
   expect(saved.dodgeCounterRules).toBe(1);
   expect(saved.mvpSkillRules).toBe(1);
   sim.fromSnapshot(saved, config);
+  expect(sim.getState().starSkillRules).toBe(1);
   expect(sim.getState().mvpSkillRules).toBe(1);
-  sim.fromSnapshot({ ...saved, mvpSkillRules: undefined, dodgeCounterRules: undefined }, config);
+  sim.fromSnapshot({ ...saved, mvpSkillRules: undefined, dodgeCounterRules: undefined, starSkillRules: undefined }, config);
+  expect(sim.toSnapshot(2).starSkillRules).toBeUndefined();
   expect(sim.toSnapshot(2).dodgeCounterRules).toBeUndefined();
   expect(sim.toSnapshot(2).mvpSkillRules).toBeUndefined();
 });
@@ -86,13 +89,27 @@ it('同一拳聖角色重播新舊塔樓時各自沿用錄製版本', () => {
     build: { level: 40, jobLevel: 10, stats: config.character.stats, talents: {}, skills: [], towerUps: {}, equippedItemIds: [] },
   };
   for (const version of [undefined, 1]) {
-    const [replay] = parseLocalTowerReplays(JSON.stringify([{ ...recording, mvpSkillRules: version, dodgeCounterRules: version }]));
+    const [replay] = parseLocalTowerReplays(JSON.stringify([{ ...recording, mvpSkillRules: version, dodgeCounterRules: version, starSkillRules: version }]));
     expect(replay).toBeDefined();
     const { base, initial } = expeditionConfigs({ ...config, stageId: 'endless' }, {
       replay, seed: 42, rules: arenaVersionRules(replay), debugEvents: false, walkGrid: null, isWalkable: () => true,
     });
     expect(base.mvpSkillRules).toBe(version === 1);
+    expect(initial.starSkillRules).toBe(version === 1);
     expect(initial.dodgeCounterRules).toBe(version === 1);
     expect(initial.mvpSkillRules).toBe(version === 1);
   }
+});
+
+it.each([true, false])('太陽的溫暖僅在新版區域脈衝扣血，啟用規則 %s', enabled => {
+  const { sim, target, hit } = encounter('star_gladiator', MonsterTier.Normal);
+  sim.config = { ...sim.config, starSkillRules: enabled };
+  expect(hit('warmth_sun')).toBe(0);
+  const host = sim.buildSkillHost(sim.getBuffSnapshot());
+  expect(executeActiveSkill(createRuntimeSkillSlot('warmth_sun', false), host)).toBe(true);
+  sim.updateZones(0.499, 499);
+  expect(target.hp).toBe(target.maxHp);
+  sim.updateZones(0.001, 1);
+  expect(target.hp < target.maxHp).toBe(enabled);
+  expect(hit('frost_diver')).toBe(0);
 });

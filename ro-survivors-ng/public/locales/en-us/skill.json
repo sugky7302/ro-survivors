@@ -681,7 +681,7 @@
   },
   "fallingStar": {
     "name": "Falling Star",
-    "tooltipDescription": "Four stars fall on random enemies and burst around them.",
+    "tooltipDescription": "Stars strike different enemies first. Extra stars revisit those targets in rounds every 0.4 s. Each repeat deals half the previous damage to that target.",
     "originalName": "Falling Star"
   },
   "fanOfKnives": {
@@ -1228,7 +1228,7 @@
   },
   "warmthSun": {
     "name": "Warmth of the Sun",
-    "tooltipDescription": "The sun's warmth surrounds you for 8 s: it burns and pushes away enemies that come close.",
+    "tooltipDescription": "A solar aura surrounds you for 8 s, dealing Fire damage and pushing nearby enemies away every 0.5 s.",
     "originalName": "Warmth of the Sun"
   },
   "weaponPerfection": {

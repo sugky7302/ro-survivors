@@ -91,6 +91,8 @@ export function expeditionConfigs(
     seed,
   };
   const route = {
+    starSkillRules: replay ? replay.starSkillRules === 1 :
+      (config.character.promotion ?? config.character.job) === 'star_gladiator',
     dodgeCounterRules: replay ? replay.dodgeCounterRules === 1 : hasCounterKick(config.character.job),
     mvpSkillRules: replay ? replay.mvpSkillRules === 1 :
       Object.hasOwn(MVP_SKILL_SCALES, config.character.promotion ?? config.character.job),
