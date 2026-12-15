@@ -390,13 +390,13 @@ export class CharacterPanelComponent {
     const hasNew = this.hasNewEquip();
     return [
       { id: 'equip', label: this.i18n.translate('character.tabs.equipment'), hasNew },
+      { id: 'expedition', label: this.i18n.translate('character.tabs.expedition') },
       { id: 'inv', label: this.i18n.translate('character.tabs.inventory'), hasNew },
       { id: 'cards', label: this.i18n.translate('character.tabs.cards') },
       { id: 'pets', label: this.i18n.translate('character.tabs.pets') },
       { id: 'cos', label: this.i18n.translate('character.tabs.cosmetics') },
       { id: 'stats', label: this.i18n.translate('character.tabs.status') },
       { id: 'talents', label: this.i18n.translate('character.tabs.job') },
-      { id: 'expedition', label: this.i18n.translate('character.tabs.expedition') },
     ];
   });
 

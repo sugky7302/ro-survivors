@@ -1,3 +1,4 @@
+import { compileSkillTags, matchesSkillTags, runtimeSkillTags } from '../skills/expedition-skill';
 import type { ExpeditionPlan } from '../equipment/loadouts/expedition';
 import { ACTIVE_SKILL_SPECS } from '../skills/skill-specs.catalog';
 import { RUNE_TALENTS } from '../talents/rune-talents';
@@ -7,6 +8,8 @@ import { talentCost } from '../talents/talent.rules';
 import type { RuntimeSkillSlot } from '../skills/skill-execution-host';
 import type { WeaponType } from '../items/item-identifiers';
 import type { BattlePickerChoice } from './picker-state';
+
+const echoMasks = [compileSkillTags(['magic']), compileSkillTags(['combo'])];
 
 /** 僅建立本局能使用的強化卡。純學習節點改為已學技能升一級。 */
 export function talentCards(
@@ -27,6 +30,8 @@ export function talentCards(
     const target = rune?.id === 'wizard.shadow' ? rune.skill : node?.mod?.skill ?? node?.learn ?? node?.start?.skill;
     if (target && ACTIVE_SKILL_SPECS[target] && !learned.has(target)) continue;
     if (target?.startsWith('elem:') && !elements.has(target.slice(5))) continue;
+    if (id === 'mage.2.echo' && !skills.some(s => !s.isBasic &&
+        echoMasks.some(mask => matchesSkillTags(runtimeSkillTags(s.id), mask)))) continue;
     if (id === 'mage.2.resonance' && (!elements.has('fire') || !elements.has('water'))) continue;
     if (id === 'mage.1.eternal_winter' && !elements.has('water')) continue;
     const boost = node && !node.mod && node.learn;

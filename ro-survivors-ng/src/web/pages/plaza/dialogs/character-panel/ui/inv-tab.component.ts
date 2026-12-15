@@ -206,6 +206,13 @@ import { getSkill } from '@game/skills';
               @for (line of comparison.rows; track line.key) {
                 <div>{{ ('character.buildChange.' + line.key) | translate }} {{ line.before }} → {{ line.after }}</div>
               }
+              @if (comparison.shadow) {
+                <div>{{ 'character.buildChange.condition' | translate }}</div>
+                @if (comparison.beforeLoss || comparison.afterLoss) {
+                  <div>{{ 'character.buildChange.fireLoss' | translate }}
+                    {{ comparison.beforeLoss || '—' }} → {{ comparison.afterLoss || '—' }}</div>
+                }
+              }
             </details>
           }
           <ro-detail-footer [details]="gearDetail(gear)">
@@ -878,15 +885,19 @@ export class InvTabComponent {
     const hero = this.character();
     const stash = this.stash();
     const before = expeditionGearPreview(hero, stash);
-    const keys = Object.keys(before) as (keyof typeof before)[];
+    const keys = ['aspd', 'meteor', 'discovery', 'gold', 'explorer', 'shadow', 'dark'] as const;
+    const beforeLoss = before.fireLosses.map(value => '+' + value + '%').join(' · ');
     return targets.flatMap(({ slotId }) => {
       const result = equipGearItem(hero, stash, gear.uid, slotId, this.otherCharacters());
       if (!result.ok) return [];
       const after = expeditionGearPreview(result.character, stash);
-      const rows = keys.filter(key => before[key] !== after[key]).map(key => ({
-        key, before: before[key], after: after[key],
-      }));
-      return rows.length ? [{ slot: slotId, rows }] : [];
+      const afterLoss = after.fireLosses.map(value => '+' + value + '%').join(' · ');
+      const shadow = Boolean(before.shadow || after.shadow);
+      const rows = keys.filter(key => before[key] !== after[key]).map(key =>
+        key === 'shadow' || key === 'dark'
+          ? { key, before: before[key] ? '✓' : '—', after: after[key] ? '✓' : '—' }
+          : { key, before: before[key], after: after[key] });
+      return rows.length || beforeLoss !== afterLoss ? [{ slot: slotId, rows, shadow, beforeLoss, afterLoss }] : [];
     });
   });
 

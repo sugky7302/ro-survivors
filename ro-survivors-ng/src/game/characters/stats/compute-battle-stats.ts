@@ -1,10 +1,3 @@
-import { combatRank } from '../character-growth.rules';
-import { matchesTalentRoute } from '../../skills/advanced-skills.catalog';
-import { REGIONAL_EFFECTS } from '../../cards/regional-effects';
-import { applyStatDelta, createBaseStats, getOrCreateSkillMod, type MutableSkillMod } from './stat-accumulator';
-import { derivePrimaryStats, finalMaxHp } from './primary-stats';
-import { OVERFLOW_CRIT_BASE } from '../../combat/combat-overflow';
-import type { AccountStash, GearInstance } from '../../inventory/account-stash';
 import { activeAchievementPerks, type AchievementProgress, type PerkId } from '../../achievements';
 import {
   EXPANDED_CARD_CATALOG,
@@ -19,26 +12,35 @@ import {
   type CardStatusInflictModifier,
   type CardStatusOnHitTakenModifier,
 } from '../../cards';
-import { GearSlotKind, type WeaponType } from '../../items/item-identifiers';
-import { BASIC_ATTACK_SKILL_ID, EQUIPMENT_SLOTS } from '../../items/rarity.catalog';
-import type { Character } from '../character.types';
-import {
-  isForgeSkillEffectKind, ForgeSkillEffectKind, type ForgeSkillEffect,
-} from '../../equipment/forge-skill-effect';
-import { readForgeState } from '../../equipment/forge.rules';
-import { computeRefinedBaseStats, getGearAffixRefineMultiplier } from '../../equipment/refine.rules';
+import { REGIONAL_EFFECTS } from '../../cards/regional-effects';
+import { OVERFLOW_CRIT_BASE } from '../../combat/combat-overflow';
+import { baseThreshold } from '../../equipment/base-progress';
 import {
   getEquipmentById, getSkillDamageAffixes,
 } from '../../equipment/equipment.rules';
-import { getGearStatEffects } from '../../equipment/gear-effects.rules';
-import { readGearSkillLevelAffix } from '../../equipment/skill-level-affix.rules';
-import { expeditionSets } from '../../equipment/expedition-sets';
-import { baseThreshold } from '../../equipment/base-progress';
 import type { GearAffix } from '../../equipment/equipment.types';
+import { expeditionSets } from '../../equipment/expedition-sets';
+import {
+  ForgeSkillEffectKind,
+  isForgeSkillEffectKind,
+  type ForgeSkillEffect,
+} from '../../equipment/forge-skill-effect';
+import { readForgeState } from '../../equipment/forge.rules';
+import { getGearStatEffects } from '../../equipment/gear-effects.rules';
+import { computeRefinedBaseStats, getGearAffixRefineMultiplier } from '../../equipment/refine.rules';
+import { readGearSkillLevelAffix } from '../../equipment/skill-level-affix.rules';
+import type { AccountStash, GearInstance } from '../../inventory/account-stash';
+import { GearSlotKind, type WeaponType } from '../../items/item-identifiers';
+import { BASIC_ATTACK_SKILL_ID, EQUIPMENT_SLOTS } from '../../items/rarity.catalog';
 import { getJob } from '../../jobs';
-import { petBonuses, type PetCollection } from '../../pets';
-import { ACTIVE_SKILL_SPECS, getJobSkillPool, PASSIVE_SKILL_SPECS, type SkillHitFlags } from '../../skills';
+import type { PetCollection } from '../../pets';
+import { ACTIVE_SKILL_SPECS, PASSIVE_SKILL_SPECS, getJobSkillPool, type SkillHitFlags } from '../../skills';
+import { matchesTalentRoute } from '../../skills/advanced-skills.catalog';
 import { TALENT_CATALOG, getJobLineage, isSecondJobTalent, type TalentStartSkill } from '../../talents';
+import { combatRank } from '../character-growth.rules';
+import type { Character } from '../character.types';
+import { derivePrimaryStats, finalMaxHp } from './primary-stats';
+import { applyStatDelta, createBaseStats, getOrCreateSkillMod, type MutableSkillMod } from './stat-accumulator';
 
 import {
   BASE_CRIT_MULT,
@@ -53,10 +55,10 @@ import {
   powerCurve,
   resolveBasicSkillId,
 } from '../../combat/battle-constants';
-import type { BattlePlayerStats } from './stats.types';
 import { EXPANDED_RUN_ITEM_SPECS, RUN_ITEM_SPECS, runItemStatBonus } from '../../run-items';
-import { passiveBonuses, type PassiveProgress } from './passive-upgrade';
 import { TALENT_EFFECT_DETAILS } from '../../talents';
+import { passiveBonuses, type PassiveProgress } from './passive-upgrade';
+import type { BattlePlayerStats } from './stats.types';
 
 /** 內建戰鬥衍生倍率（含職階威力曲線、基礎普攻跳階與二轉係數，供 damage-pipeline 使用） */
 export interface BattleDerivedPower {
@@ -289,7 +291,7 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
     stats.def += base.def;
     const threshold = baseThreshold(instance.baseProgress, instance.refine);
     if (instance.baseProgress?.branch === 'defense') defenseBonus += threshold;
-    if (instance.baseProgress?.branch === 'power') powerMultiplier *= 1 + threshold;
+    if (instance.baseProgress?.branch === 'power') powerMultiplier += threshold;
     if (instance.baseProgress?.branch === 'speed') flatAspd += threshold;
 
     // 3b~3d. 新基底的靜態詞條與隨機詞綴不受精煉放大。
@@ -351,6 +353,13 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
   }
 
   const sets = expeditionSets(equipped.map(entry => entry.instance));
+  const runeSkillIds = new Set<string>();
+  for (const { instance } of equipped) {
+    if (!instance.runes?.length) continue;
+    for (const node of RUNE_TALENTS) {
+      if (node.skill && instance.runes.includes(node.rune)) runeSkillIds.add(node.skill);
+    }
+  }
   const gearProjectiles = useForgeSkillRules ? stats.extraProjectiles : undefined;
   const equipmentSkillMods = useForgeSkillRules
     ? Object.fromEntries(Object.entries(skillMods).map(([id, mod]) => [id, { ...mod }])) : undefined;
@@ -360,6 +369,7 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
   const startSkills: TalentStartSkill[] = [];
 
   const shadow = character.talents['wizard.shadow'] === 5;
+  if (shadow) ext['shadowApocalypse'] = 1;
   for (const [talentId, rank] of Object.entries(character.talents)) {
     if (!rank || rank <= 0) continue;
     const node = TALENT_CATALOG[talentId];
@@ -369,6 +379,8 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
     if (!meetsTalentGearRequirement(node.weapons, node.needsShield, weaponType, hasShield)) {
       continue;
     }
+
+    if (talentId === 'mage.2.echo') ext['echoResonance'] = 1;
 
     // 4a. 屬性增量（優先使用非線性 statByRank，否則 statPerRank * rank）
     if (node.statByRank && node.statByRank.length > 0) {
@@ -397,12 +409,20 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
       const targetSkills = [...talentTargets(node.mod.skill, shadow), ...(detail?.modAlso ?? [])];
       for (const skillKey of targetSkills) {
         const mod = getOrCreateSkillMod(skillMods, skillKey);
-        const perMap =
+        const perMap: Readonly<Record<string, number>> =
           skillKey === node.mod.skill && detail?.modOwn
             ? { ...node.mod.per, ...detail.modOwn }
             : node.mod.per;
         for (const [aspect, delta] of Object.entries(perMap)) {
-          if (aspect === 'cone' && skillKey === 'bash') {
+          if (aspect === 'bolts') {
+            mod.effect += delta * rank;
+          } else if (aspect === 'cone' && skillKey === 'basic') {
+            ext['basicCleave'] = 1;
+          } else if (aspect === 'double' || aspect === 'cast' || aspect === 'splash' || aspect === 'splashR') {
+            // 濺射半徑以公尺指定，只有傷害比例隨天賦等級增加。
+            const key = aspect + ':' + skillKey;
+            ext[key] = aspect === 'splashR' ? delta : (ext[key] ?? 0) + delta * rank;
+          } else if (aspect === 'cone' && skillKey === 'bash') {
             mergeHitMod(skillKey, { slam: delta * rank });
           } else if (aspect in mod) {
             (mod as unknown as Record<string, number>)[aspect] += delta * rank;
@@ -459,14 +479,6 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
     // 4c. 起始攜帶技能
     if (node.start) {
       startSkills.push(node.start);
-    }
-  }
-
-  // 5. 寵物加成
-  if (character.pet && input.pets) {
-    const bonuses = petBonuses(input.pets, character.pet);
-    for (const bonus of bonuses) {
-      applyStatDelta(stats, bonus.stat, bonus.value);
     }
   }
 
@@ -586,6 +598,19 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
   stats.maxHp = finalMaxHp(stats.maxHp + (ext['basilicaHp'] ?? 0));
   stats.regen5 += stats.maxHp * stats.regenPct5;
 
+  const {
+    attackModifiers: expandedAttackModifiers,
+    defenseModifiers: expandedDefenseModifiers,
+  } = collectExpandedCardModifiers(
+    equippedCardIds,
+    EXPANDED_CARD_CATALOG,
+    Boolean(input.expandedContent),
+  );
+
+  // 念屬性防禦只取一次，超出抗性上限的無屬性抗性換成全技能加算增傷。
+  const ghostDefense = equippedCardIds.includes(4047);
+  const neutralResist = ghostDefense ? expandedDefenseModifiers.reduce((sum, mod) =>
+    mod.kind === 'elementResist' && mod.target === 'neutral' ? sum + mod.value : sum, 0) : 0;
   const publicStats: BattlePlayerStats = {
     str: stats.str,
     agi: stats.agi,
@@ -605,6 +630,8 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
     maxHp: stats.maxHp,
     maxHpPct: stats.maxHpPct,
     damageMult: stats.damageMult * powerMultiplier,
+    ...(powerMultiplier !== 1 && { refineMultiplier: powerMultiplier }),
+    ...(ghostDefense && { ghostDefense: true, ghostBonus: Math.max(0, neutralResist - 0.75) / 2 }),
     ...(flatAspd && { flatAspd }),
     damageReduction: stats.damageReduction,
     critChance: stats.critChance,
@@ -688,15 +715,6 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
     skillHitMods,
     ...(Object.keys(skillLevelSources).length && { skillLevelSources }),
   };
-
-  const {
-    attackModifiers: expandedAttackModifiers,
-    defenseModifiers: expandedDefenseModifiers,
-  } = collectExpandedCardModifiers(
-    equippedCardIds,
-    EXPANDED_CARD_CATALOG,
-    Boolean(input.expandedContent),
-  );
 
   const expandedStatusInflictors = collectExpandedCardStatusInflictors(
     equippedCardIds,

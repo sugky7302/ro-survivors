@@ -116,8 +116,8 @@
     "source": "src/game/cards/data/cards.data.json",
     "field": "catalog.CARD_CATALOG",
     "mode": "numbers",
-    "count": 511,
-    "sha256": "3486289c8cd69bff2967be8891227873519a5f55101f025fe75a6a829a6d72f6"
+    "count": 481,
+    "sha256": "6bee75126fb54e056d039cd3671f17a1226fd5069dd8a1c9fd0f43a2d230bd2a"
   },
   {
     "id": "pet.catalog",
@@ -396,8 +396,8 @@
     "source": "src/game/cards/data/cards.data.json",
     "field": "catalog",
     "mode": "numbers",
-    "count": 520,
-    "sha256": "b2b99320a1db00ac213feb245fd01ca0731ebeadcf7ca1f5c06a6d4e9df626bf"
+    "count": 490,
+    "sha256": "5fc789e6a38ed49db574c423b688552d6a1218809b31035419d8b123a9fbeed7"
   },
   {
     "id": "d6.expanded-cards",

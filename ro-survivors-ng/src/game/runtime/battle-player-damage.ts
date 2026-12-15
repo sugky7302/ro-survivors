@@ -17,6 +17,7 @@ import { petSpeechDeath, petSpeechHurt } from '../pets/pet-speech';
 import {
   BLEED_HEAL_CAP_PER_SEC_PCT, DEATH_TRANSITION_SEC, REVIVE_KNOCKBACK_FORCE, REVIVE_KNOCKBACK_RADIUS,
 } from '../combat/battle-constants';
+import { monsterHitModifiers } from '../combat/monster-hit';
 import type { HitModifiers } from '../combat/damage-factors';
 import { type ActiveBuffSnapshot, computeMonsterDamageToPlayer } from '../combat/damage-pipeline';
 import { runHurtHooks, resolveAutoGuardBlock, resolveKaupeCounter } from '../talents/talent-hooks';
@@ -113,7 +114,7 @@ export function hurtPlayer(
 
   const res = computeMonsterDamageToPlayer({
     rawDamage: effectiveRawDamage,
-    modifiers,
+    modifiers: modifiers ?? monsterHitModifiers(skillKey, kind === 'ranged' ? attackerDefId : undefined),
     trueDamage,
     attackerWeakFactor: attacker && attacker.statuses.weakMs > 0 ? attacker.statuses.weakFactor : 0,
     stats: effectiveStats,

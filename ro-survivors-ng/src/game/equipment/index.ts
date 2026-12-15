@@ -87,7 +87,7 @@ export { gearSummary } from './stats/gear-summary';
 export { computeGearInstanceScore, computeCharacterGearScore } from './stats/gear-score';
 export { previewExpedition, expeditionPool, resolveExpedition, type ExpeditionPlan } from './loadouts/expedition-pool';
 export type { ExpeditionSelection } from './loadouts/expedition';
-export { canJobEquipItem, reconcileSoulLinkerWeapon } from './loadouts/job-equipment';
+export { canJobEquipItem, createStarterGear, reconcileSoulLinkerWeapon } from './loadouts/job-equipment';
 export {
   PRESET_SLOT_INDICES, isPresetSlotIndex, type PresetSlotIndex, MAX_PRESET_SLOTS, PRESET_MAX_BYTES, PRESETS_STORAGE_KEY, type LoadoutPresetData,
   type LoadoutPresetSlot, type PresetsByCharacter, type ApplyPresetContext, type PresetWarning,

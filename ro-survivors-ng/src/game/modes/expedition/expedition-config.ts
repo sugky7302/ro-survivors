@@ -1,7 +1,5 @@
 import type { WalkGrid } from '@engine';
-import { MVP_SKILL_SCALES, mvpBranch } from '../../combat/boss-multipliers';
 import type { RunSnapshotV1 } from '../../saves/run-session';
-import { hasCounterKick } from '../../skills/job-skill-pool.catalog';
 import type { LocalTowerReplay } from '../endless-tower/tower.types';
 
 import { createLcg as createBattleReplayRng } from '@engine';
@@ -92,13 +90,6 @@ export function expeditionConfigs(
     seed,
   };
   const route = {
-    starSkillRules: replay ? replay.starSkillRules === 1 :
-      (config.character.promotion ?? config.character.job) === 'star_gladiator',
-    dodgeCounterRules: replay ? replay.dodgeCounterRules === 1 : hasCounterKick(config.character.job),
-    mvpBranch: replay ? replay.mvpBranch : mvpBranch(config.character.promotion ?? config.character.job, config.character.talents),
-    mvpSkillRules: replay ? replay.mvpSkillRules === 1 :
-      Object.hasOwn(MVP_SKILL_SCALES, config.character.promotion ?? config.character.job),
-    talentGrowthRules: !replay || replay.talentGrowthRules === 1,
     monsterDefenseRules: !replay || replay.monsterDefenseRules === 1,
     phasedSkills: !replay || replay.phasedSkills === 1,
     ...(stageId === 'prontera' && !story && !replay && !config.training && !config.isStory && { firstExpedition: true }),

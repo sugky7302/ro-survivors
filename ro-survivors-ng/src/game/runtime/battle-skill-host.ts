@@ -229,6 +229,7 @@ export function buildSkillHost(this: BattleSkillHost, buffs: ActiveBuffSnapshot)
     buffs: projectSkillBuffs(buffs),
     easyMode: this.difficulty.easy === 1,
     overflowRules: this.overflowRules,
+    traceHits: this.config.training,
     ...(this.config.phasedSkills && { expeditionAgi: this.stats.agi }),
     zeroDamageSkillRules: this.zeroDamageSkillRules,
     deadTargetMultiHitRules: this.deadTargetMultiHitRules,

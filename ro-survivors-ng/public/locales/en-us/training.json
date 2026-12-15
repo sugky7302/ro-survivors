@@ -1,4 +1,14 @@
 {
+  "history": {
+    "title": "Last 30 hits",
+    "empty": "Attack a dummy to inspect damage and seven factors per hit.",
+    "normal": "Direct",
+    "echo": "Echo",
+    "auto": "Additional hit",
+    "card": "Card",
+    "talent": "Talent",
+    "clear": "Clear history"
+  },
   "drill": {
     "title": "Mage expedition drill",
     "hint": "Separate dummy. Fire Bolt repeats twice. Learn four skills and advance 1090 ms to save between copies. Cleared on exit.",

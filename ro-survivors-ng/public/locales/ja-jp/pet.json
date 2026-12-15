@@ -84,10 +84,10 @@
   },
   "keeper": {
     "accessories": "アクセサリー",
-    "accessoryBonus": "ペットボーナス ×{m}",
+    "accessoryBonus": "ペットボーナス ×{m} · 旧仕様の数値です。戦闘には反映されません",
     "accessoryHint": "ペットは仲良しになると、RO のアクセサリーを装着できます。カプラポイントは装備やカードを売ると手に入ります。",
     "accessoryPurchased": "{pet}が{acc}を身につけました！",
-    "accessoryWorn": "装着中：ボーナス ×{m}",
+    "accessoryWorn": "装着中：ボーナス ×{m} · 旧仕様の数値です。戦闘には反映されません",
     "alreadyOwned": "すでに持っています。",
     "evolutionHint": "ボスのペットは、前の段階のペットを進化させると生まれます。条件は、そのペットが忠誠で、ボスを何度も倒していること。前のペットは手元に残ります。",
     "evolutionSuccess": "{pet}が生まれました！キャラクターの「ペット」タブから連れて行けます。",
@@ -252,6 +252,7 @@
     "intimacy": "親密度",
     "leaveAtHome": "留守番させる",
     "takeAlong": "連れて行く",
+    "legacyStats": "旧仕様の数値です。戦闘には反映されません",
     "whenHatchedNeutral": "孵化時（普通）"
   },
   "savageBabe": {

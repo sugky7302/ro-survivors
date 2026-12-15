@@ -6,8 +6,10 @@
     "discovery": "Descoberta (%)",
     "gold": "Ouro (%)",
     "explorer": "Peças de explorador",
-    "shadow": "Acesso ao talento sombrio",
-    "dark": "Bônus de fogo inativo na conversão sombria"
+    "shadow": "Desastre de obsidiana equipado",
+    "dark": "Carta Apocalipse sombrio desbloqueada",
+    "condition": "Após o desbloqueio, aprenda Meteoros e escolha Apocalipse sombrio na partida para converter o elemento em trevas.",
+    "fireLoss": "Bônus de fogo de Meteoros perdidos na conversão"
   },
   "cards": {
     "empty": "Sem cartas. Cada monstro pode deixar a sua.",

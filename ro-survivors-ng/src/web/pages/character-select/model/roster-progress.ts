@@ -11,7 +11,7 @@ import {
   type CharacterV1,
 } from '@game/characters';
 import {
-  calculateItemGearScore, reconcileSoulLinkerWeapon, getCardSlotCount, getEquipmentById, type GearAffix,
+  calculateItemGearScore, reconcileSoulLinkerWeapon, createStarterGear, getEquipmentById, type GearAffix,
 } from '@game/equipment';
 import { scoreCard } from '@game/items';
 import { runSnapshotKey, isProgressKey, type ProgressKey } from '@game';
@@ -66,15 +66,7 @@ export function assignStarterGear(
       }
       const uid = nextId();
       equipped[definition.slot] ??= uid;
-      return [
-        {
-          uid,
-          itemId,
-          cards: Array.from({ length: getCardSlotCount(itemId) }, () => null),
-          owner: character.id,
-          affixPoolRules: 2,
-        },
-      ];
+      return [createStarterGear(uid, itemId, character.id)];
     },
   );
   return reconcileSoulLinkerWeapon(

@@ -265,7 +265,7 @@ export function canAllocateTalent(
 
 /** 一般卡花一點，指定連動卡與符文卡一次支付全額。 */
 export function talentCost(node: TalentNodeDefinition): number {
-  if (node.id === 'mage.2.resonance') return 3;
+  if (node.id === 'mage.2.resonance' || node.id === 'mage.2.echo') return 3;
   return node.id === 'mage.0.firebolt_bolts' || node.id === 'mage.1.eternal_winter' ? 2 : 1;
 }
 

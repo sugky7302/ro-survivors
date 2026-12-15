@@ -81,3 +81,41 @@ it('轉換及完整備份重讀後，相同配置的固定種子戰鬥一致', (
   expect(results[0]).toEqual(results[1]);
   expect(results[0]).toEqual(results[2]);
 });
+
+it('既有配點、方案和新基底不能單獨觸發轉換', () => {
+  const { first } = legacyExpedition();
+  const talents = { 'swordsman.0.tempered': 1 };
+  const source = sample();
+  for (const inventory of [[], [{ uid: 'current', itemId: 1104, cards: [null], baseProgress: { tier: 1, fp: 6 } }]]) {
+    const data = { [roster]: [{ ...first, talents }], [account]: { inventory },
+      [presets]: { pilot: [{ slot: 0, at: 1, data: { v: 1, t: talents } }] } };
+    expect(previewMigration({ ...source, data })).toBeUndefined();
+    expect(data[roster][0]!.talents).toEqual({ 'swordsman.0.tempered': 1 });
+  }
+});
+
+it('混合新舊資料僅退回不相容的配點，保留現行天賦與方案，重讀不重複補發', () => {
+  const { first, setup } = legacyExpedition();
+  const talents = { 'swordsman.0.tempered': 1 };
+  const expedition = { core: 'bash', banished: [] };
+  const current = { uid: 'current', itemId: 1104, cards: [null], baseProgress: { tier: 1, fp: 4 } };
+  const source = sample();
+  const data = {
+    [roster]: [{ ...first, talents: { ...talents, legacy: 2 }, expedition }],
+    [account]: { ...setup.stash, inventory: [...setup.stash.inventory, current] },
+    [presets]: { pilot: [
+      { slot: 0, at: 1, data: { v: 1, t: talents, expedition } },
+      { slot: 1, at: 2, data: { v: 1, t: { 'swordsman.0.tempered': 3, legacy: 1 } } },
+    ] },
+  };
+  const original = JSON.stringify(data);
+  const result = previewMigration({ ...source, data })!;
+  expect(result.stats).toMatchObject({ gear: 1, talents: 2, presets: 1, stones: 5 });
+  expect(result.save.data[account]).toMatchObject({ expeditionVersion: 2, inventory: [{ uid: 'armor15' }, current] });
+  expect(result.save.data[roster]).toMatchObject([{ talents, expedition }]);
+  expect(result.save.data[presets]).toEqual({ pilot: [
+    data[presets].pilot[0], { slot: 1, at: 2, data: { v: 1, t: talents } },
+  ] });
+  expect(previewMigration(result.save)).toBeUndefined();
+  expect(JSON.stringify(data)).toBe(original);
+});

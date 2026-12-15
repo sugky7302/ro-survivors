@@ -1,4 +1,10 @@
 {
+  "echo": {
+    "name": "Echo Resonance",
+    "description": {
+      "1": "Requires a magic or combo skill. Half of variable cast reduction above 100% becomes multicast chance."
+    }
+  },
   "resonance": {
     "name": "Elemental Resonance",
     "description": {

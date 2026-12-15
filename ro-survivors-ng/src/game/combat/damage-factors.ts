@@ -61,14 +61,20 @@ export function affinity(attack: DamageElement, target: HitDefense): number {
 /** 先分攤物魔原傷，套用各自防禦後合計。抗性最多減免 75%，最後才計易傷。 */
 export function mitigation(
   share: number, element: string, modifiers?: HitModifiers, def = 0, mdef = 0, vulnerability = 0,
+  armorBreakStacks = 0, extraResistance = 0, ghostDefense = false,
 ): number {
   const target = modifiers?.target;
   const p = modifiers?.physicalShare ?? share;
   if (!(p >= 0 && p <= 1)) throw new RangeError('物理占比必須介於零與一。');
-  const armor = Math.max(0, target?.def ?? def) * Math.max(0, 1 - Math.max(0, modifiers?.ignoreDef ?? 0));
+  // 每層破甲先移除一成物防，再對剩餘防禦套用本次攻擊的穿透率。
+  const remainingArmor = Math.max(0, 1 - Math.max(0, armorBreakStacks) / 10);
+  const armor = Math.max(0, target?.def ?? def) * remainingArmor * Math.max(0, 1 - Math.max(0, modifiers?.ignoreDef ?? 0));
   const ward = Math.max(0, target?.mdef ?? mdef) * Math.max(0, 1 - Math.max(0, modifiers?.ignoreMdef ?? 0));
   const k = DEF_FORMULA_CONSTANT;
-  const defended = p * k / (k + armor) + (1 - p) * k / (k + ward);
-  const resistance = target?.resistances?.[element as DamageElement] ?? 0;
+  // 念防禦分別作用於兩個分支，避免物魔雙防差異使抗性跨分支相乘。
+  const physical = p * k / (k + armor) * (ghostDefense ? 0.65 : 1);
+  const magical = (1 - p) * k / (k + ward) * (ghostDefense ? (element === 'neutral' ? 0.65 : 1.25) : 1);
+  const defended = physical + magical;
+  const resistance = (target?.resistances?.[element as DamageElement] ?? 0) + extraResistance;
   return defended * (1 - Math.min(0.75, resistance)) * (1 + (target?.vulnerability ?? 0) + vulnerability);
 }

@@ -20,7 +20,7 @@ export type SkillTooltipStat = { readonly labelKey: string } & (
  * 施放與說明共用技能的基礎連擊數。升級與加級詞綴只調整倍率。
  */
 export function skillBurstCount(spec: ActiveSkillSpec, extraHits = 0): number {
-  return (spec.burst ?? 1) + (spec.isBolt ? Math.max(0, Math.floor(extraHits)) : 0);
+  return (spec.burst ?? 1) + ((spec.isBolt || spec.id === 'soul_strike') ? Math.max(0, Math.floor(extraHits)) : 0);
 }
 
 /** 原作對各種技能計數單位使用不同標籤。 */

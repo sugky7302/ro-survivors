@@ -1,15 +1,15 @@
-import { expeditionSets } from '../expedition-sets';
-import { collectGearTriggers } from '../gear-effects/gear-triggers';
-import { maxSkillSlotsForRank } from '../../combat/combat.constants';
-import { weaponTiming } from '../../combat/attack-speed';
-import { computeLoadoutStats } from '../../characters/stats/battle-stat-projection';
-import type { AccountStash } from '../../inventory/account-stash';
-import { getTotalSpentPoints } from '../../talents/talent.rules';
 import type { Character } from '../../characters/character.types';
+import { computeLoadoutStats } from '../../characters/stats/battle-stat-projection';
 import type { BattleLoadoutSummary } from '../../characters/stats/compute-battle-stats';
+import { weaponTiming } from '../../combat/attack-speed';
+import { maxSkillSlotsForRank } from '../../combat/combat.constants';
+import type { AccountStash } from '../../inventory/account-stash';
 import { jobSkillIds } from '../../skills/expedition-catalog';
 import { ACTIVE_SKILL_SPECS } from '../../skills/skill-specs.catalog';
-import { getJobLineage } from '../../talents/talent.rules';
+import { getJobLineage, getTotalSpentPoints } from '../../talents/talent.rules';
+import { expeditionSets } from '../expedition-sets';
+import { forgeSkillEffects } from '../forge-skill-budget';
+import { collectGearTriggers } from '../gear-effects/gear-triggers';
 import { expeditionBanishLimit, expeditionSelection, type ExpeditionSelection } from './expedition';
 
 /** 依職系與當前裝備建立學習池。技能等級決定學習權重。 */
@@ -68,7 +68,15 @@ export function expeditionGearPreview(character: Character, stash: AccountStash)
   const trigger = collectGearTriggers(items, true).find(rule => rule.event === 'OnHit' &&
     rule.skill === 'meteor_storm' && rule.cooldownMs === 250);
   const sets = expeditionSets(items);
+  const shadow = items.some(item => item.runes?.includes('obsidian_disaster'));
+  // 解鎖只讓天賦進入候選池，轉暗的影響需另列，不能扣掉開局火傷。
+  const meteor = ACTIVE_SKILL_SPECS['meteor_storm']!;
+  const fireLosses = shadow ? (stats.forgeSkillAffixes ?? []).flatMap(effect => {
+    const fire = forgeSkillEffects([effect], meteor, 'fire').damage;
+    return fire && !forgeSkillEffects([effect], meteor, 'dark').damage ? [Math.round(fire * 10000) / 100] : [];
+  }) : [];
   return {
+    fireLosses,
     aspd: Math.round(weaponTiming({ agi: stats.agi, flat: stats.flatAspd }).rawAspd * 100) / 100,
     meteor: Math.round((trigger?.chance ?? 0) * 100),
     discovery: Math.round(stats.luckDiscoveryBonus * 1000) / 10,

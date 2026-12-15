@@ -11,7 +11,7 @@ header { display: flex; align-items: center; justify-content: space-between; fle
 h1, h2, p { margin-block: 0; }
 p + p { margin-block-start: 0.25rem; }
 
-.summary, .command {
+.summary, .command, .history {
   margin-block: 0.8rem;
   padding: 0.75rem 1rem;
   background: var(--ro-panel, #fff);
@@ -46,4 +46,12 @@ input, button { font: inherit; color: inherit; }
   max-block-size: calc(100% - 8rem);
   overflow: auto;
   pointer-events: auto;
+}
+
+.history {
+  summary { cursor: pointer; font-weight: 700; }
+  ol { max-block-size: 16rem; overflow-y: auto; list-style: none; padding: 0; margin: 0; }
+  li, .history-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem 0.8rem; padding-block: 0.4rem; }
+  li { border-block-start: 1px solid var(--ro-border); font-variant-numeric: tabular-nums; }
+  li span:last-child, button { margin-inline-start: auto; }
 }

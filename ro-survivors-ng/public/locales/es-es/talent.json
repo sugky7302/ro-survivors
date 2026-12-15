@@ -1,4 +1,10 @@
 {
+  "echo": {
+    "name": "Resonancia de eco",
+    "description": {
+      "1": "Requiere magia o combo. La mitad de la reducción de conjuro variable que exceda el 100% aumenta la probabilidad de lanzamiento múltiple."
+    }
+  },
   "resonance": {
     "name": "Resonancia elemental",
     "description": {

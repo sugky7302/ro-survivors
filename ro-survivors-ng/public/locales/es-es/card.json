@@ -157,13 +157,13 @@
   "4027": {
     "name": "Kukre Card",
     "effect": {
-      "1": "+2 AGI"
+      "1": "+8% de daño contra enemigos ralentizados."
     }
   },
   "4028": {
     "name": "Tarou Card",
     "effect": {
-      "1": "+2 STR"
+      "1": "+8% de daño contra enemigos aturdidos."
     }
   },
   "4029": {
@@ -188,7 +188,7 @@
   "4034": {
     "name": "Wormtail Card",
     "effect": {
-      "1": "+2 DEX"
+      "1": "+8% de daño contra enemigos marcados."
     }
   },
   "4035": {
@@ -234,14 +234,14 @@
   "4047": {
     "name": "Ghostring Card",
     "effect": {
-      "1": "+12% de Flee",
-      "2": "+-0,5 HP/s"
+      "1": "Defensa fantasmal. Daño físico o neutral −35%, resto del daño elemental +25%.",
+      "2": "La mitad del exceso de resistencia neutral se suma al daño de habilidades."
     }
   },
   "4048": {
     "name": "Poison Spore Card",
     "effect": {
-      "1": "+2 STR"
+      "1": "+8% de daño contra enemigos envenenados."
     }
   },
   "4049": {
@@ -253,7 +253,7 @@
   "4052": {
     "name": "Elder Willow Card",
     "effect": {
-      "1": "+2 INT"
+      "1": "+8% de daño contra enemigos quemados."
     }
   },
   "4054": {
@@ -616,7 +616,7 @@
   "4212": {
     "name": "Bongun Card",
     "effect": {
-      "1": "+2 VIT"
+      "1": "+8% de daño contra enemigos congelados."
     }
   },
   "4217": {
@@ -766,7 +766,7 @@
   "4524": {
     "name": "King Dramoh Card",
     "effect": {
-      "1": "+2 STR"
+      "1": "+8% de daño contra enemigos petrificados."
     }
   },
   "4525": {
@@ -901,7 +901,7 @@
   "4079": {
     "name": "Mantis Card",
     "effect": {
-      "1": "STR +3"
+      "1": "+8% de daño contra enemigos sangrantes."
     }
   },
   "4301": {

@@ -1,4 +1,10 @@
 {
+  "echo": {
+    "name": "Ressonância de eco",
+    "description": {
+      "1": "Requer magia ou combo. Metade da redução de conjuração variável acima de 100% vira chance de conjuração múltipla."
+    }
+  },
   "resonance": {
     "name": "Ressonância elemental",
     "description": {

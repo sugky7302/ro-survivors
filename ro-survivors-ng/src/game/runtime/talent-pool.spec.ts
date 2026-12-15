@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { elementalMultiplier } from '../combat/battle-constants';
 import { normalizeCharacter } from '../characters/character.rules';
 import { previewExpedition } from '../equipment/loadouts/expedition-pool';
 import { decodeRunSnapshot, encodeRunSnapshot } from '../saves/run-session/snapshot-codec';
@@ -62,12 +63,35 @@ it('暗影天啟須有符文、隕石術與本局選卡，十層才追加一次'
   const card = Array.from({ length: 24 }, () => sim.rollCurrentLevelChoices()).flat().find(c => c.targetId === 'wizard.shadow')!;
   expect(card).toBeDefined();
   sim.applyPickerChoice(card);
+  sim.skills.find(slot => slot.id === 'meteor_storm')!.level = 5;
   for (let i = 0; i < 9; i++) sim.dealSkillDamage({ ...hit, hitFlags: { burn: 1 } });
   expect(monster.statuses.shadowStacks).toBe(9);
   expect(monster.statuses.burnMs).toBe(0);
+  sim.drainEvents();
   sim.dealSkillDamage(hit);
+  expect(sim.drainEvents().filter(event => event.type === 'skill_cast')).toHaveLength(1);
+  const pulses = sim.scheduled.flatMap(task => 'atom' in task && task.atom.kind === 'areaHit' ? [task.atom.source] : []);
+  expect(pulses[0]).toMatchObject({ element: 'dark', hitContext: { triggerOrigin: 'talent', suppressEquipmentProcs: true } });
+  expect(pulses[0].rawDamage * sim.stats.damageMult).toBeCloseTo(sim.getSkillTooltipStats('meteor_storm')!.damagePerHit);
   expect(monster.statuses.shadowStacks).toBe(0);
   expect(sim.gearEffectState.cooldowns['wizard_shadow']).toBe(200);
+  // 追加波不能再次累積破甲。內冷中的自然命中可累積，但不可再次消耗。
+  sim.dealSkillDamage({ ...hit, hitContext: { suppressEquipmentProcs: true } });
+  expect(monster.statuses.shadowStacks).toBe(0);
+  for (let i = 0; i < 10; i++) sim.dealSkillDamage(hit);
+  expect(monster.statuses.shadowStacks).toBe(10);
+  const saved = decodeRunSnapshot(encodeRunSnapshot(sim.toSnapshot(1)))!;
+  sim.fromSnapshot(saved, { ...config, stash });
+  expect(sim.gearEffectState.cooldowns['wizard_shadow']).toBe(200);
+  expect(sim.monstersById.get(targetId)?.statuses.shadowStacks).toBe(10);
+  sim.dealSkillDamage(hit);
+  expect(sim.monstersById.get(targetId)?.statuses.shadowStacks).toBe(10);
+  // 舊版回放沒有隕石術排程，不能先扣層數與冷卻。
+  sim.skillAtomsRules = false;
+  delete sim.gearEffectState.cooldowns['wizard_shadow'];
+  sim.dealSkillDamage(hit);
+  expect(sim.monstersById.get(targetId)?.statuses.shadowStacks).toBe(10);
+  expect(sim.gearEffectState.cooldowns['wizard_shadow']).toBeUndefined();
 });
 
 it('元素共鳴需要火水兩系，火擊冰凍目標只對附近其他敵人濺射一次', () => {
@@ -96,4 +120,45 @@ it('元素共鳴需要火水兩系，火擊冰凍目標只對附近其他敵人�
   const after = other.hp;
   sim.dealSkillDamage(hit);
   expect(other.hp).toBe(after);
+});
+
+it('暗影天啟的暗屬性對暗屬性魔物採用暗影相剋表', () => {
+  expect(elementalMultiplier('dark', 'matyr', true)).toBe(0);
+  expect(elementalMultiplier('fire', 'matyr', true)).toBe(1);
+});
+
+it('劇毒沸騰由本局選卡啟用，藥水只加速中毒，三種持續傷害各判一次暴擊', () => {
+  const { setup, first } = legacyExpedition();
+  const sim = new DefaultBattleSimulator();
+  const character = { ...first, job: 'assassin' as const, jobLevel: 5, equipped: { weapon: 'blade' },
+    talents: { 'assassin.venom': 5 } };
+  const stash = { ...setup.stash, inventory: [{ uid: 'blade', itemId: 1207, cards: [], runes: ['plague_lord'] }] };
+  sim.init({ ...setup, character, stash, stageId: 'prontera', testInitialSkills: ['sonic_blow'] });
+  const targetId = sim.spawnTestMonster({ defId: 'poring', x: sim.playerX + 100, y: sim.playerY, hp: 100000 })!;
+  const status = sim.monstersById.get(targetId)!.statuses;
+  status.poisonMs = status.bleedMs = status.burnMs = 2000;
+  status.poisonLayers = [{ source: 'envenom', remainingMs: 2000, dps: 80, tickMs: 390 }];
+  status.bleedLayers = [{ source: 'bash', remainingMs: 2000, dps: 80, tickMs: 390 }];
+  status.burnTickMs = 390;
+  status.burnDps = 80;
+  const idle = { moveX: 0, moveY: 0 };
+  sim.step(40, idle);
+  expect(status.poisonLayers[0].tickMs).toBe(430);
+  const card = sim.rollCurrentLevelChoices(() => 0).find(c => c.targetId === 'assassin.venom')!;
+  expect(card).toBeDefined();
+  sim.applyPickerChoice(card);
+  sim.stats = { ...sim.stats, critChance: 1, critMult: 2, poisonVuln: 0 };
+  sim.step(20, idle);
+  expect(status.poisonLayers[0].tickMs).toBe(450);
+  sim.runItemSlots.set('bag1', { item: 'p_regen', vals: [1], quality: 0 });
+  sim.drainEvents();
+  sim.step(40, idle);
+  expect(status.poisonLayers[0].tickMs).toBe(10);
+  expect(status.bleedLayers[0].tickMs).toBe(490);
+  expect(status.burnTickMs).toBe(490);
+  sim.runItemSlots.delete('bag1');
+  sim.step(20, idle);
+  expect(status.poisonLayers[0].tickMs).toBe(30);
+  const hits = sim.drainEvents().filter(e => e.type === 'damage' && e.status);
+  expect(hits).toMatchObject(['poison', 'bleed', 'burn'].map(status => ({ status, crit: true, amount: 70 })));
 });

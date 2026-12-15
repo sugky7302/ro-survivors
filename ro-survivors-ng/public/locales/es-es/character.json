@@ -6,8 +6,10 @@
     "discovery": "Hallazgo (%)",
     "gold": "Oro (%)",
     "explorer": "Piezas de explorador",
-    "shadow": "Acceso al talento oscuro",
-    "dark": "Bonificación de fuego inactiva al convertir a sombra"
+    "shadow": "Desastre de obsidiana equipado",
+    "dark": "Carta Apocalipsis sombrío desbloqueada",
+    "condition": "Tras desbloquearla, aprende Meteoritos y elige Apocalipsis sombrío en la partida para cambiar el elemento a oscuridad.",
+    "fireLoss": "Bonificaciones de fuego de Meteoritos perdidas al cambiar el elemento"
   },
   "cards": {
     "empty": "Sin cartas. Cada monstruo puede soltar la suya.",

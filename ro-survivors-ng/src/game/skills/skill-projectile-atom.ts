@@ -64,7 +64,7 @@ export function emitProjectileVolley(cast: ProjectileVolleyCast, fx = `fx_${cast
       if (delay <= 0) {
         host.spawnProjectile(projectile);
       } else {
-        if (context && (context.extraEcho || cast.isBasic)) {
+        if (context && (context.copy || context.extraEcho || cast.isBasic)) {
           projectile.hitContext = { ...projectile.hitContext, ...context };
         }
         cast.impacts.schedule(delay, { kind: 'projectile', projectile });

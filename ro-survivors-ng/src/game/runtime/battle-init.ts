@@ -63,16 +63,6 @@ export interface BattleInitConfig {
   readonly phasedSkills?: boolean;
   /** 舊場次即使已套用怪物等級縮放，也不追溯套用等級雙防。 */
   readonly monsterDefenseRules?: boolean;
-  /** 保存職業專屬 MVP 倍率，舊場次缺省時沿用首領通用倍率。 */
-  readonly mvpSkillRules?: boolean;
-  /** 本局套用 MVP 倍率的天賦分類索引。未保存時維持職業倍率。 */
-  readonly mvpBranch?: number;
-  /** 只有啟用預警反擊的場次才將離開傷害區視為還擊踢觸發條件。 */
-  readonly dodgeCounterRules?: boolean;
-  /** 保存拳聖光環脈衝與流星追擊版本，舊場次缺省時沿用原規則。 */
-  readonly starSkillRules?: boolean;
-  /** 依快照或重播版本決定天賦分組與技能成長規則。 */
-  readonly talentGrowthRules?: boolean;
   readonly expeditionPlan?: import('../equipment/loadouts/expedition-pool').ExpeditionPlan;
   /** 僅用於訓練複本。固定目標取代波次，停用擊殺結算與通關。 */
   readonly training?: true;

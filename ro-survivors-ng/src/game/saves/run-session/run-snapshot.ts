@@ -57,16 +57,6 @@ export interface RunSnapshotV1 {
   readonly skillPoolRules?: 1;
   readonly phasedSkills?: 1;
   readonly monsterDefenseRules?: 1;
-  /** 保存職業專屬 MVP 倍率，舊場次缺省時沿用首領通用倍率。 */
-  readonly mvpSkillRules?: 1;
-  /** 本局套用 MVP 倍率的天賦分類索引。未保存時維持職業倍率。 */
-  readonly mvpBranch?: number;
-  /** 只有啟用預警反擊的場次才將離開傷害區視為還擊踢觸發條件。 */
-  readonly dodgeCounterRules?: 1;
-  /** 保存拳聖光環脈衝與流星追擊版本，舊場次缺省時沿用原規則。 */
-  readonly starSkillRules?: 1;
-  /** 依快照或重播版本決定天賦分組與技能成長規則。 */
-  readonly talentGrowthRules?: 1;
   /** 舊檔只有傷害總量，新遠征另存命中與擊殺數以重現結算。 */
   readonly skillCounts?: Readonly<Record<string, { hits: number; kills: number }>>;
   readonly fieldRoute?: import('../../stages/first-expedition').FieldRoute;

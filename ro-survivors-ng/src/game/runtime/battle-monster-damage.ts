@@ -39,8 +39,8 @@ type BattleMonsterDamage = Pick<BattleSimulationContext,
   | 'derived' | 'difficulty' | 'elapsedMs' | 'emitHitFeedback'
   | 'emitSkillHitSound' | 'events' | 'expandedContent' | 'findEnemiesInRadius' | 'getBuffSnapshot'
   | 'getPlayerStatusModifiers' | 'healPlayer' | 'hookState' | 'hp' | 'killMonster' | 'loadout'
-  | 'monsters' | 'overflowRules' | 'presentMonsterHit' | 'recordSkillDamage' | 'rng'
-  | 'scheduled' | 'secondJobSkillRules'
+  | 'monsterScalingRules' | 'monsters' | 'overflowRules' | 'presentMonsterHit' | 'recordSkillDamage' | 'rng' | 'ruwachHealCount'
+  | 'ruwachHealUntil' | 'scheduled' | 'secondJobSkillRules' | 'soulCharge' | 'soulChargeAppliedAtMs'
   | 'spendBuff' | 'stats' | 'stillTimeSec' | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers' | 'skillAtomsRules' | 'skills'
   | 'damageMonsterWithPipeline' | 'toHitHookTarget' | 'tryInflictMonsterExpandedStatuses'
   | 'zeroDamageSkillRules' | 'waveState'
@@ -206,7 +206,7 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
   const element = endow ? SkillTag.Earth : params.element;
   const rolled = computeSkillDamage({
     rawDamage: effectiveRawDamage,
-    modifiers: params.modifiers,
+    modifiers: this.config.training ? { ...params.modifiers, details: true } : params.modifiers,
     overflowRules: this.overflowRules,
     attackMultiplier: params.hitContext?.attackMultiplier,
     skillId: params.skillId,
@@ -226,6 +226,9 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
     comboDmgMult: comboDamageMultiplier(this.combo.count),
     easyMode: this.difficulty.easy === 1,
     monsterDefId: monster.defId,
+    // 舊重播即使支援怪物等級縮放，也必須保留當時的零防禦。
+    monsterLevel: this.monsterScalingRules && this.config.monsterDefenseRules !== false
+      ? this.waveState.script.mobLevels?.[monster.defId] ?? monster.def.level : 0,
     monsterUndead: monster.def.undead,
     monsterIsBoss: monster.tier !== MonsterTier.Normal,
     monsterIsElite: monster.elite,
@@ -239,6 +242,14 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
   const amount = this.config.bossPhaseRules
     ? limitBossDamage(monster, rolled.amount, this.elapsedMs, stageId, stageTier) : rolled.amount;
   if (amount <= 0) return;
+  if (this.config.training && rolled.factors) {
+    const auto = params.autoCast || params.hitContext?.suppressEquipmentProcs;
+    const echo = params.hitContext?.copy || extraEcho || params.hitContext?.doubleAttack;
+    this.events.push({
+      type: 'training_hit', skillId: params.skillId, atMs: this.elapsedMs, damage: amount,
+      factors: rolled.factors, trigger: params.hitContext?.triggerOrigin ?? (auto ? 'auto' : echo ? 'echo' : 'normal'),
+    });
+  }
   // 吸血以溢出前傷害為基準。保留原倍率，讓後續溢出補血只計入實際命中的部分。
   const base = rolled.damageBeforeOverflow ?? rolled.amount;
   const result = amount === rolled.amount ? rolled : {
@@ -301,6 +312,16 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
   if (!suppressProcs && this.gearTriggers.length && hpBeforeHit > monster.hp) {
     triggerAt(this, TriggerEvent.OnHit, monster.x, monster.y);
   }
+  const splash = this.derived.ext['splash:' + params.skillId];
+  if (splash && !suppressProcs && !params.part && hpBeforeHit > monster.hp) {
+    const radius = this.derived.ext['splashR:' + params.skillId] * 60 * this.stats.areaMult;
+    const host = this.buildTalentHookHost(buffs);
+    for (const other of this.findEnemiesInRadius(monster.x, monster.y, radius)) {
+      if (other.id === monster.id) continue;
+      host.dealFlatDamage({ targetId: other.id, amount: baseDamage * splash, finalDamage: true,
+        skillId: params.skillId, element, part: 'splash' });
+    }
+  }
   if (resonance && hpBeforeHit > monster.hp) {
     setGearCooldown(this.gearEffectState, 'mage_resonance', 200);
     const { x, y } = monster;
@@ -317,11 +338,13 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
     const stacks = Math.min(10, (monster.statuses.shadowStacks ?? 0) + 1);
     monster.statuses.shadowStacks = stacks;
     if (stacks === 10 && gearCooldownReady(this.gearEffectState, 'wizard_shadow')) {
-      monster.statuses.shadowStacks = 0;
-      setGearCooldown(this.gearEffectState, 'wizard_shadow', 200);
       const level = this.skills.find(slot => slot.id === 'meteor_storm')?.level ?? 1;
-      triggerAreaSpell(this, { key: 'wizard_shadow', skill: 'meteor_storm', event: TriggerEvent.OnHit,
-        chance: 1, cooldownMs: 200, level }, monster.x, monster.y);
+      const scheduled = triggerAreaSpell(this, { key: 'wizard_shadow', skill: 'meteor_storm', event: TriggerEvent.OnHit,
+        chance: 1, cooldownMs: 200, level }, monster.x, monster.y, 'talent');
+      if (scheduled) {
+        monster.statuses.shadowStacks = 0;
+        setGearCooldown(this.gearEffectState, 'wizard_shadow', 200);
+      }
     }
   }
   if (params.isBasic && params.hitContext?.doubleAttack && !params.part && hpBeforeHit > monster.hp &&
@@ -338,7 +361,7 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
         executeActiveSkill(sonic, {
           ...host, findNearestEnemies: () => [target],
           dealDirectDamage: hit => host.dealDirectDamage({
-            ...hit, hitContext: { suppressEquipmentProcs: true },
+            ...hit, hitContext: { suppressEquipmentProcs: true, triggerOrigin: 'talent' },
             hitFlags: chain.critical ? { ...hit.hitFlags, critBonus: 1 } : hit.hitFlags,
           }),
         });

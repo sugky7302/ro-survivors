@@ -32,16 +32,19 @@ export function strikeTargets(
   const hit = { targetId: primary.id, rawDamage: source.rawDamage,
     skillId: source.skillId, isBasic: source.isBasic, element: source.element, hitFlags: source.hitFlags,
     feedbackDelayMs: plan.feedbackDelayMs, fromX, fromY, skillAtom: true as const };
-  const extras = plan.conePct > 0 || plan.splashRadius > 0 ? new Set(targets.map(({ id }) => id)) : undefined;
+  const cleave = source.isBasic && host.derived.ext['basicCleave'] === 1;
+  const extras = cleave || plan.conePct > 0 || plan.splashRadius > 0 ? new Set(targets.map(({ id }) => id)) : undefined;
   const fx = { kind: 'showFx', x: primary.x, y: primary.y, radius: 44,
     fx: atom.fx ?? `fx_${spec.id}`, durationMs: atom.fxDurationMs ?? 320 } as const;
   for (const target of targets) {
-    host.dealDirectDamage({ ...hit, targetId: target.id });
+    host.dealDirectDamage({ ...hit, targetId: target.id,
+      rawDamage: cleave && target === primary ? source.rawDamage * 1.6 : source.rawDamage });
     showStrikeFx(fx, plan.feedbackDelayMs, impacts);
-    if (plan.conePct > 0) {
+    if (cleave ? target === primary : plan.conePct > 0) {
       for (const extra of host.findEnemiesInRadius(fromX, fromY, plan.reach)) {
         if (extras?.has(extra.id)) continue;
-        host.dealDirectDamage({ ...hit, targetId: extra.id, rawDamage: source.rawDamage * plan.conePct });
+        if (cleave && (extra.x - fromX) * dx + (extra.y - fromY) * dy <= 0) continue;
+        host.dealDirectDamage({ ...hit, targetId: extra.id, rawDamage: source.rawDamage * (cleave ? 1 : plan.conePct) });
       }
     }
     if (plan.splashRadius > 0) {

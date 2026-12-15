@@ -1,6 +1,5 @@
 import type { Character } from '../../characters/character.types';
 import { computeLoadoutStats } from '../../characters/stats/battle-stat-projection';
-import { mvpBranch } from '../../combat/boss-multipliers';
 import type { WornCosmetics } from '../../cosmetics/cosmetics.types';
 import { DEFAULT_DIFFICULTY } from '../../difficulty/difficulty.catalog';
 import type { AccountStash } from '../../inventory/account-stash';
@@ -8,7 +7,6 @@ import type { PetCollection } from '../../pets/pet.types';
 import type { BattleInitConfig } from '../../runtime/battle-init';
 import { cloneRunData } from '../../saves/clone-run-data';
 import { RunMode } from '../../saves/run-session/checkpoint';
-import { hasCounterKick } from '../../skills/job-skill-pool.catalog';
 
 /** 訓練場的角色複本。僅有本局資料，不含帳號或快照寫入介面。 */
 export interface PracticeConfig {
@@ -52,9 +50,6 @@ export function practiceBattleConfig(practice: PracticeConfig): BattleInitConfig
   return {
     character, stash, pets, wornCosmetics: cosmetics, expandedContent, stageId,
     difficulty: DEFAULT_DIFFICULTY, standaloneBalanceRules: true, expansionGearRules: true,
-    mvpBranch: mvpBranch(character.promotion ?? character.job, character.talents),
-    training: true, talentGrowthRules: true, mvpSkillRules: true,
-    starSkillRules: (character.promotion ?? character.job) === 'star_gladiator',
-    dodgeCounterRules: hasCounterKick(character.job), phasedSkills: true, bossPhaseRules: 1,
+    training: true, phasedSkills: true, bossPhaseRules: 1,
   };
 }

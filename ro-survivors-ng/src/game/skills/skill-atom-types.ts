@@ -22,6 +22,10 @@ export interface SkillHitContext {
   /** 盜賊系普攻的連擊副本。區別自然普攻與卡片分裂。 */
   readonly doubleAttack?: true;
   readonly extraEcho?: true;
+  /** 只標記訓練紀錄中的複製命中，不改變再次觸發限制。 */
+  readonly copy?: true;
+  /** 延後命中仍需沿用最初施放來源。 */
+  readonly triggerOrigin?: 'card' | 'talent';
   /** 增發命中可傷害怪物，但不增加裝備觸發次數。 */
   readonly suppressEquipmentProcs?: true;
   /** 一次自然普攻的首個命中或主投射物可觸發匠擊。 */

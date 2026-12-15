@@ -84,10 +84,10 @@
   },
   "keeper": {
     "accessories": "飾品",
-    "accessoryBonus": "寵物加成 ×{m}",
+    "accessoryBonus": "寵物加成 ×{m} · 舊版數值，戰鬥中不生效",
     "accessoryHint": "每隻寵物達到親密後即可穿戴 RO 配件。賣裝備和卡片可賺取卡普拉點數。",
     "accessoryPurchased": "{pet}現在戴上了{acc}！",
-    "accessoryWorn": "已穿戴：加成 ×{m}",
+    "accessoryWorn": "已穿戴：加成 ×{m} · 舊版數值，戰鬥中不生效",
     "alreadyOwned": "你已經擁有了。",
     "evolutionHint": "頭目寵物由前一階段進化而來：需前一隻達到忠誠並多次擊敗該頭目。你仍保留前一隻。",
     "evolutionSuccess": "{pet}誕生了！可在角色的「寵物」分頁中攜帶。",
@@ -252,6 +252,7 @@
     "intimacy": "親密度",
     "leaveAtHome": "留在家裡",
     "takeAlong": "攜帶",
+    "legacyStats": "舊版數值，戰鬥中不生效",
     "whenHatchedNeutral": "孵化時（中立）"
   },
   "savageBabe": {

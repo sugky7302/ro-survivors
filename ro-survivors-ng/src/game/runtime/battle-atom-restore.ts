@@ -26,7 +26,7 @@ export function restoreSkillAtoms(this: BattleAtomRestore, saved: import('zod').
     const existing = this.monstersById.get(unit.id);
     if (existing && existing.defId !== unit.defId) continue;
     const monster = existing ?? createRuntimeMonster({
-      ...unit, elapsedSec: unit.bornAtSec, difficulty: this.difficulty,
+      ...unit, script: this.waveState.script, elapsedSec: unit.bornAtSec, difficulty: this.difficulty,
       stageTier: this.waveState.script.stageTier, gemExpMult: this.waveState.script.gemExpMult,
     });
     if (!monster) continue;

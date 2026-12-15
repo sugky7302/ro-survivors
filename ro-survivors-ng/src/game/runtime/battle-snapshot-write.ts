@@ -113,11 +113,6 @@ export function toSnapshot(this: BattleSnapshotWrite, savedAt = Date.now()): Run
       ...(this.config.expeditionPlan && { expeditionPlan: cloneRunData(this.config.expeditionPlan) }),
       ...(this.config.phasedSkills && { phasedSkills: 1 as const }),
       ...(this.monsterScalingRules && this.config.monsterDefenseRules !== false && { monsterDefenseRules: 1 as const }),
-      ...(this.config.mvpSkillRules && { mvpSkillRules: 1 as const }),
-      ...(this.config.mvpBranch !== undefined && { mvpBranch: this.config.mvpBranch }),
-      ...(this.config.dodgeCounterRules && { dodgeCounterRules: 1 as const }),
-      ...(this.config.starSkillRules && { starSkillRules: 1 as const }),
-      ...(this.config.talentGrowthRules && { talentGrowthRules: 1 as const }),
       ...(this.config.skillPoolRules !== false && { skillPoolRules: 1 as const }),
       ...(this.config.earlyExpRules !== false && { earlyExpRules: 1 as const }),
       ...(this.stageMixPoolRules && { stageMixPoolRules: 1 as const }),
@@ -141,7 +136,11 @@ export function toSnapshot(this: BattleSnapshotWrite, savedAt = Date.now()): Run
       ...(this.affixTierRules && { affixTierRules: 1 as const }),
       ...(this.gearEffectRules && { gearEffectRules: this.gearEffectRules }),
       ...(this.gearEffectIds.length > 0 && { gearEffectIds: this.gearEffectIds }),
-      ...((this.gearEffectIds.length > 0 || this.gearTriggers.length > 0 || this.gearEffectState.cooldowns['assassin_chain'] || !!this.derived.ext['hunterFlyChance'] || !!this.derived.ext['marionette'] || !!this.derived.ext['punkSpeed'] || !!this.derived.ext['clockGuard'] || !!this.derived.ext['timeholderMatk']) && { gearEffectState: cloneRunData(this.gearEffectState) }),
+      ...((this.gearEffectIds.length > 0 || this.gearTriggers.length > 0 ||
+        Object.values(this.gearEffectState.cooldowns).some(ms => ms > 0) ||
+        this.derived.ext['hunterFlyChance'] || this.derived.ext['marionette']) && {
+        gearEffectState: cloneRunData(this.gearEffectState),
+      }),
       ...(this.skillLevelAffixRules && { skillLevelAffixRules: 1 as const }),
       ...(this.zeroDamageSkillRules && { zeroDamageSkillRules: 1 as const }),
       ...(this.deadTargetMultiHitRules && { deadTargetMultiHitRules: 1 as const }),

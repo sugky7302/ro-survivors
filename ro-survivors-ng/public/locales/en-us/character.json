@@ -6,8 +6,10 @@
     "discovery": "Discovery (%)",
     "gold": "Gold (%)",
     "explorer": "Explorer pieces",
-    "shadow": "Shadow talent eligibility",
-    "dark": "Fire bonuses lost on dark conversion"
+    "shadow": "Obsidian Disaster socketed",
+    "dark": "Shadow Apocalypse card unlocked",
+    "condition": "After unlocking, learn Meteor Storm and pick Shadow Apocalypse during the run to convert it to dark.",
+    "fireLoss": "Meteor Storm fire bonuses lost on conversion"
   },
   "cards": {
     "empty": "No cards. Every monster can drop its own.",

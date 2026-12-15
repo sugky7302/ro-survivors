@@ -42,6 +42,9 @@ describe('選角進度組合', () => {
     );
     expect(created.stash.inventory.map(({ itemId }) => itemId)).toEqual([1101, 2101, 2301]);
     expect(created.stash.inventory.every(({ owner }) => owner === 'char-1')).toBe(true);
+    for (const gear of created.stash.inventory) {
+      expect(gear).toMatchObject({ tier: 1, baseProgress: { tier: 1, fp: 6 }, cards: [null] });
+    }
     expect(created.character.equipped).toEqual({
       weapon: 'gear-1',
       shield: 'gear-2',

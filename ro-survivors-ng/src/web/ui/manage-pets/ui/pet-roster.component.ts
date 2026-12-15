@@ -60,6 +60,7 @@ import { PetPreviewComponent } from './pet-preview.component';
             >
             <progress id="ro-pet-intimacy" [attr.data-quality]="tier(state.intimacy).quality" [value]="state.intimacy" [max]="maximum"></progress>
             <span>{{ state.intimacy }}/{{ maximum }}</span>
+            <small>{{ 'pet.roster.legacyStats' | translate }}</small>
             <ul>
               @for (bonus of bonuses(); track $index) {
                 <li>{{ bonusLabel(bonus.stat) }} {{ formatBonus(bonus) }}</li>
@@ -75,6 +76,7 @@ import { PetPreviewComponent } from './pet-preview.component';
             </button>
           } @else {
             <p>{{ 'pet.roster.whenHatchedNeutral' | translate }}</p>
+            <small>{{ 'pet.roster.legacyStats' | translate }}</small>
             <ul>
               @for (bonus of bonuses(); track $index) {
                 <li>{{ bonusLabel(bonus.stat) }} {{ formatBonus(bonus) }}</li>

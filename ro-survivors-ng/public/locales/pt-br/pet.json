@@ -84,10 +84,10 @@
   },
   "keeper": {
     "accessories": "Acessórios",
-    "accessoryBonus": "Bônus do mascote ×{m}",
+    "accessoryBonus": "Bônus do mascote ×{m} · Valores antigos sem efeito em combate.",
     "accessoryHint": "Cada mascote pode usar seu acessório de RO ao alcançar a intimidade Cordial. Você ganha Pontos Kafra vendendo equipamentos e cartas.",
     "accessoryPurchased": "{pet} já está usando o {acc}!",
-    "accessoryWorn": "Equipado: bônus ×{m}",
+    "accessoryWorn": "Equipado: bônus ×{m} · Valores antigos sem efeito em combate.",
     "alreadyOwned": "Você já tem.",
     "evolutionHint": "Os mascotes dos chefes nascem evoluindo o anterior: com ele em Leal e o chefe derrotado várias vezes. O anterior continua com você.",
     "evolutionSuccess": "{pet} nasceu! Leve-o pela aba Mascotes do personagem.",
@@ -252,6 +252,7 @@
     "intimacy": "Intimidade",
     "leaveAtHome": "Deixar em casa",
     "takeAlong": "Levar junto",
+    "legacyStats": "Valores antigos sem efeito em combate.",
     "whenHatchedNeutral": "Ao sair do ovo (Neutro)"
   },
   "savageBabe": {

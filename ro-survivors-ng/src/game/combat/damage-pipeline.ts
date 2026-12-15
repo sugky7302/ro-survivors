@@ -1,4 +1,4 @@
-import { MVP_BRANCH_SCALES, MVP_SKILL_SCALES } from './boss-multipliers';
+import { statusCardBonus } from '../cards/regional-effects';
 /** 玩家與怪物共用七項傷害乘區，護盾在合計取整後吸收傷害。 */
 import {
   computeCardAttackMultiplier,
@@ -397,6 +397,8 @@ export interface ComputeSkillDamageParams {
   readonly talentDamageMult?: number;
   readonly easyMode: boolean;
   readonly monsterDefId: string;
+  /** 正式戰鬥以關卡怪物等級決定基本雙防，未指定等級的測試木樁維持零防。 */
+  readonly monsterLevel?: number;
   readonly monsterUndead?: boolean;
   readonly monsterIsBoss: boolean;
   /** 只有新版場次命中 MVP 才提供目前職業。 */
@@ -456,12 +458,17 @@ export function computeSkillDamage(params: ComputeSkillDamageParams): SkillDamag
   const variance = DAMAGE_VARIANCE_MIN + params.rng() * DAMAGE_VARIANCE_SPAN;
   const mods = params.modifiers;
   const element = mods?.element ?? params.element;
-  const additive = computePlayerDamageMultiplier(stats, buffs, params.lowHp, params.comboDmgMult) + (mods?.increased ?? 0);
-  let specialized = 1 + (mods?.specialized ?? 0);
-  let independent = mods?.independent ?? 1;
+  const refine = stats.refineMultiplier ?? 1;
+  const additive = computePlayerDamageMultiplier(stats, buffs, params.lowHp, params.comboDmgMult) / refine +
+    (mods?.increased ?? 0) + (stats.ghostBonus ?? 0);
+  let specialized = 1 + (mods?.specialized ?? 0) + statusCardBonus(derived.ext, monsterStatuses);
+  let independent = (mods?.independent ?? 1) * refine;
   const vulnerability = (monsterStatuses.vulnMs > 0 ? monsterStatuses.vulnMult : 0) +
     (monsterStatuses.poisonMs > 0 ? stats.poisonVuln : 0);
-  const defense = mitigation(shares.get(params.skillId) ?? 1, element, mods, 0, 0, vulnerability) *
+  // 怪物目錄只有等級時，沿用基本等級每二級一點物防、每四級一點魔防。
+  const level = params.monsterLevel ?? 0;
+  const defense = mitigation(shares.get(params.skillId) ?? 1, element, mods,
+    Math.floor(level / 2), Math.floor(level / 4), vulnerability, monsterStatuses.shadowStacks) *
     (monsterStatuses.totemArmorMs > 0 ? 0.75 : 1);
 
   // 對不死／Boss 加成
@@ -624,26 +631,25 @@ function resolveLandedHit(params: ComputePlayerHurtParams): PlayerHurtResult {
       params.stats.damageReduction + params.buffs.reduction + params.buffs.soulWard + brace,
     );
     const afterArmor = dmg - params.stats.armor - params.buffs.armor;
-    // 擴充模式防禦卡片減傷：原作 hurtPlayer 無怪物攻擊屬性欄位，故以攻擊怪物本身之屬性與種族套用 RO 減傷乘區
-    let cardDefenseMult = 1;
-    if (
-      params.expandedContent &&
-      params.attackerDefId &&
-      params.expandedCardDefenseModifiers?.length
-    ) {
-      const attackerAttrs =
-        getMonsterAttributes(params.attackerDefId) ??
-        getOriginalMonsterAttributes(params.attackerDefId);
-      cardDefenseMult = computeCardDefenseMultiplier(
-        params.expandedCardDefenseModifiers,
-        attackerAttrs,
-        true,
-      );
-    }
     const mods = params.modifiers;
+    const attacker = params.expandedContent && params.attackerDefId
+      ? getMonsterAttributes(params.attackerDefId) ?? getOriginalMonsterAttributes(params.attackerDefId)
+      : undefined;
     const element = mods?.element ?? 'neutral';
     const elemental = mods?.target?.element ? affinity(element, mods.target) : 1;
-    const defense = mitigation(1, element, mods, params.stats.def, params.stats.mdef) * (1 - totalDr) * cardDefenseMult;
+    // 明示的招式屬性優先。舊攻擊依怪物本體判斷卡片抗性。種族與體型分開相乘。
+    const cardElement = element === 'dark' ? 'shadow' : mods?.element ?? attacker?.element ?? 'neutral';
+    let cardDefenseMult = 1;
+    let cardResistance = 0;
+    if (params.expandedContent && params.expandedCardDefenseModifiers?.length) {
+      const cards = params.expandedCardDefenseModifiers;
+      if (attacker) cardDefenseMult = computeCardDefenseMultiplier(cards, { race: attacker.race, size: attacker.size });
+      for (const card of cards) {
+        if (card.kind === 'elementResist' && card.target === cardElement) cardResistance += card.value;
+      }
+    }
+    const defense = mitigation(1, element, mods, params.stats.def, params.stats.mdef,
+      0, 0, cardResistance, params.stats.ghostDefense) * (1 - totalDr) * cardDefenseMult;
     const additive = 1 + (mods?.increased ?? 0);
     const independent = mods?.independent ?? 1;
     const specialized = 1 + (mods?.specialized ?? 0);

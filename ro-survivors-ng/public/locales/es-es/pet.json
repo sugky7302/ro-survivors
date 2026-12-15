@@ -84,10 +84,10 @@
   },
   "keeper": {
     "accessories": "Accesorios",
-    "accessoryBonus": "Bonus del pet ×{m}",
+    "accessoryBonus": "Bonus del pet ×{m} · Valores anteriores sin efecto en combate.",
     "accessoryHint": "Cada pet puede llevar su accesorio de RO cuando llega a Cordial. Los Puntos Kafra se ganan vendiendo equipo y cartas.",
     "accessoryPurchased": "¡{pet} ya lleva su {acc}!",
-    "accessoryWorn": "Puesto: bonus ×{m}",
+    "accessoryWorn": "Puesto: bonus ×{m} · Valores anteriores sin efecto en combate.",
     "alreadyOwned": "Ya lo tienes.",
     "evolutionHint": "Los pets de los jefes nacen evolucionando al de antes: con él en Leal y el jefe vencido varias veces. El de antes se queda.",
     "evolutionSuccess": "¡Ha nacido {pet}! Llévalo desde la pestaña Pets del personaje.",
@@ -252,6 +252,7 @@
     "intimacy": "Intimidad",
     "leaveAtHome": "Dejar en casa",
     "takeAlong": "Llevar",
+    "legacyStats": "Valores anteriores sin efecto en combate.",
     "whenHatchedNeutral": "Al salir del huevo (Neutral)"
   },
   "savageBabe": {
