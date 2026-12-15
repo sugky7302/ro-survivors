@@ -8,21 +8,23 @@ import { legacyExpedition } from '../testing/legacy-expedition';
 import { DefaultBattleSimulator } from './battle-simulator';
 
 /** 固定角色及亂數，避免把素質差、波次或暴擊誤算成職業倍率。 */
-function encounter(job: 'star_gladiator' | 'alchemist' | 'blacksmith', tier: MonsterTier, easy = false) {
+function encounter(job: 'star_gladiator' | 'alchemist' | 'blacksmith' | 'soul_linker', tier: MonsterTier, easy = false, defId = 'poring') {
   const { setup, first } = legacyExpedition();
   const config = expeditionConfigs({ ...setup, stageId: 'prontera', character: { ...first, job, promotion: job },
     difficulty: { ...setup.difficulty, easy: easy ? 1 : 0 }, rng: () => 0.5 },
   { seed: 42, rules: arenaVersionRules(), debugEvents: false, walkGrid: null, isWalkable: () => true }).initial;
   const sim = new DefaultBattleSimulator();
   sim.init(config);
-  const targetId = sim.spawnTestMonster({ defId: 'poring', tier, x: sim.playerX + 25, y: sim.playerY, hp: 1000000 })!;
+  const targetId = sim.spawnTestMonster({ defId, tier, x: sim.playerX + 25, y: sim.playerY, hp: 1000000 })!;
   const target = sim.monstersById.get(targetId)!;
   /** 直接讀取實際扣血，保留命中後狀態供下一擊驗證。 */
   function hit(skillId: string) {
-    const before = target.hp;
-    sim.dealSkillDamage({ targetId, skillId, isBasic: false, element: 'neutral', rawDamage: 1000,
+    // 續玩重建怪物物件，必須按 ID 重新取得本局的實體。
+    const current = sim.monstersById.get(targetId)!;
+    const before = current.hp;
+    sim.dealSkillDamage({ targetId, skillId, isBasic: skillId === 'atk_axe', element: 'neutral', rawDamage: 1000,
       fromX: sim.playerX, fromY: sim.playerY, hitFlags: ACTIVE_SKILL_SPECS[skillId].hit });
-    return before - target.hp;
+    return before - current.hp;
   }
   return { config, sim, target, hit };
 }
@@ -112,4 +114,39 @@ it.each([true, false])('太陽的溫暖僅在新版區域脈衝扣血，啟用�
   sim.updateZones(0.001, 1);
   expect(target.hp < target.maxHp).toBe(enabled);
   expect(hit('frost_diver')).toBe(0);
+});
+
+it.each([
+  ['blacksmith', 'atk_axe', 1, 1.35],
+  ['blacksmith', 'axe_tornado', 0.55, 1.25],
+  ['blacksmith', 'axe_boomerang', 1, 1.65],
+  ['blacksmith', 'rush_quake', 0.55, 1.25],
+  ['blacksmith', 'cart_rush', 1, 1.6],
+  ['blacksmith', 'cart_revolution', 0.8, 1.5],
+  ['blacksmith', 'ore_discovery', 0.55, 1.15],
+  ['blacksmith', 'greed', 0.55, 1.1],
+  ['blacksmith', 'zeny_rain', 0.55, 0.9],
+  ['blacksmith', 'mammonite', 0.65, 0.65],
+  ['soul_linker', 'esma', 1, 2.5],
+  ['soul_linker', 'estun', 1, 2],
+  ['soul_linker', 'heel_drop', 0.35, 0.6],
+  ['soul_linker', 'tornado_kick', 0.4, 0.7],
+  ['soul_linker', 'roundhouse', 0.4, 0.7],
+  ['soul_linker', 'estin', 1, 1],
+  ['soul_linker', 'counter_kick', 1, 1],
+] as const)('%s 的 %s 只對非簡易 MVP 使用職業倍率，舊存檔保留原值', (job, id, original, current) => {
+  const normal = encounter(job, MonsterTier.Normal).hit(id);
+  expect(normal).toBeGreaterThan(0);
+  expect(encounter(job, MonsterTier.Mini).hit(id)).toBeCloseTo(normal * original, -1);
+  expect(encounter(job, MonsterTier.Mvp, true).hit(id)).toBe(normal);
+  // 讀檔會從怪物圖鑑還原階級。使用實際 MVP，避免波利的測試階級被重設。
+  const { sim, config, hit } = encounter(job, MonsterTier.Mvp, false, 'mastering');
+  const saved = sim.toSnapshot(1);
+  expect(saved.mvpSkillRules).toBe(1);
+  const unscaled = encounter(job, MonsterTier.Mvp, true, 'mastering').hit(id);
+  expect(hit(id)).toBeCloseTo(unscaled * current, -1);
+  const legacy = encounter(job, MonsterTier.Mvp, false, 'mastering');
+  legacy.sim.fromSnapshot({ ...saved, mvpSkillRules: undefined }, config);
+  expect(legacy.sim.config.mvpSkillRules).toBe(false);
+  expect(legacy.hit(id)).toBeCloseTo(unscaled * original, -1);
 });
