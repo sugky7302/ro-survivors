@@ -115,11 +115,11 @@ export function createBiolabStory(Base, { text, cell, shot, actor, palace, gasp,
       });
       if (this.disposed) return;
       this.phase = "tanks";
-      const tube = cell(187, 247);
+      const tube = cell(186.5, 247);
       this.placePlayer(cell(192, 247), tube);
       this.group(tube, { haru: cell(191, 249), lain: cell(191, 245), selene: cell(193, 244) });
       const wide = shot(195, 260, 8, 190, 247, 48);
-      const close = shot(186.7, 253, 5.6, 187, 248.5, 38);
+      const close = shot(186.5, 253, 3.6, 186.5, 247, 48);
       this.cut(wide);
       await this.blackout(0, .55);
       await this.say("haru", text("Hey… Is this place always empty?", "喂……這地方平常都沒人的嗎？"));
@@ -129,19 +129,34 @@ export function createBiolabStory(Base, { text, cell, shot, actor, palace, gasp,
       this.cut(close);
       this.hideParty();
       this.g.player.view.visible = false;
-      const figure = this.npc("whikebain", tube.x, tube.y + 64, tube.x, tube.y + 100, 1.2);
+      // The tank is solid scenery. Align the sprite with its front glass and
+      // lift its feet above the lower metal rim while it is suspended.
+      const lift = 86, scale = .45;
+      const figure = this.npc("whikebain", tube.x, tube.y + 48, tube.x, tube.y + 100, scale);
       this.actors.push(figure);
-      figure.sprite.tint = 0x80dfed;
-      figure.view.alpha = .75;
-      this.portal(figure.x, figure.y, [.22, .85, 1], .8);
+      const shadow = figure.view.children.find(child => child.decal?.kind === "shadow");
+      if (shadow) shadow.visible = false;
+      figure.view.groundLift = lift;
+      figure.sprite.tint = 0xceffff;
       await this.wait(.3);
       await this.say("haru", text("Is that… a person?", "那是……人？"));
       await this.say("selene", "……");
       this.hush();
       burst(this.g, figure.x, figure.y);
       figure.sprite.tint = 0xffffff;
-      figure.view.alpha = 1;
-      await this.walk(figure, tube.x, cell(187, 250).y, 105);
+      const start = this.clock, duration = .55;
+      const landing = tube.y + 92;
+      this.loop("capsule", 0, () => {
+        const progress = Math.min(1, (this.clock - start) / duration);
+        figure.view.groundLift = lift * (1 - progress * progress);
+        figure.sprite.scale.set(scale + (1 - scale) * progress);
+      });
+      await Promise.all([
+        this.pan(close, shot(186.5, 252.8, 6, 186.5, 249.6, 41), duration),
+        this.walk(figure, tube.x, landing, (landing - figure.y) / duration),
+      ]);
+      this.loops.delete("capsule");
+      if (shadow) shadow.visible = true;
       await this.say("selene", text("Get back! Watch out!", "退後！小心牠們！"));
       this.hush();
       this.g.player.view.visible = true;
