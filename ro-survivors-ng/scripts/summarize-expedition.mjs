@@ -31,6 +31,37 @@ function sum(values) {
   return Object.values(values).reduce((total, value) => total + value, 0);
 }
 
+/** 核對每場的解鎖、候選及選取紀錄，保留從未上架的天賦供查核。 */
+function auditTalents(rows) {
+  const cards = {};
+  const pools = new Map();
+  for (const { index, input, result } of rows) {
+    if (result.outcome === 'rejected') continue;
+    const { talents, talentOffers, pickedTalents, choices } = result;
+    const key = input.job + '.' + input.spec;
+    const ids = Object.keys(talents).sort();
+    assert.equal(ids.length, 10, '解鎖數不符，場次 ' + index);
+    assert.ok(ids.every(id => id.startsWith(key + '.') && talents[id] === 1));
+    if (!pools.has(key)) pools.set(key, ids);
+    assert.deepEqual(ids, pools.get(key));
+    for (const [id, count] of Object.entries(talentOffers)) {
+      assert.ok(ids.includes(id) && Number.isInteger(count) && count > 0);
+    }
+    const selected = choices.filter(id => id.startsWith('talent:')).map(id => id.slice(7));
+    assert.deepEqual(selected.sort(), Object.keys(pickedTalents).sort(), '選卡紀錄不符，場次 ' + index);
+    assert.ok(selected.every(id => talentOffers[id] > 0 && pickedTalents[id] === 1));
+    if (input.group !== 'matrix') continue;
+    for (const id of ids) {
+      const item = cards[id] ??= { runs: 0, seen: 0, offered: 0, picked: 0 };
+      item.runs++;
+      if (talentOffers[id]) item.seen++;
+      item.offered += talentOffers[id] ?? 0;
+      item.picked += pickedTalents[id] ?? 0;
+    }
+  }
+  return cards;
+}
+
 /** 以場為單位計算算術平均，沒有合格樣本時明確輸出空值。 */
 function mean(items, key) {
   const values = items.map(r => r[key]).filter(value => value != null);
@@ -63,6 +94,12 @@ function stats(rows) {
     key => [key, results.filter(r => r.outcome === key).length]));
   assert.equal(sum(outcomes), rows.length);
   return {
+    ...(admitted[0]?.talentOffers && {
+      talentOfferRuns: admitted.filter(r => Object.keys(r.talentOffers).length).length,
+      talentPickRuns: admitted.filter(r => Object.keys(r.pickedTalents).length).length,
+      talentOffers: sum(admitted.map(r => sum(r.talentOffers))),
+      talentPicks: sum(admitted.map(r => sum(r.pickedTalents))),
+    }),
     n: results.length, ...outcomes, winRate: admitted.length ? outcomes.victory / admitted.length : null,
     survived180: mean(admitted, 'survived180'), dps: mean(admitted, 'dps'), elapsedMs: mean(admitted, 'elapsedMs'),
     thresholdMs: mean(admitted, 'thresholdMs'), thresholdCount: admitted.filter(r => r.thresholdMs !== null).length,
@@ -131,6 +168,7 @@ for await (const row of records(armorFile)) {
 }
 assert.equal(armor.length, 60);
 const report = {
+  ...(admitted.some(r => r.talentOffers) && { talentCards: auditTalents(rows), bySpec: group(main, i => i.job + '/' + i.spec) }),
   armor,
   metadata, sha256: hash.digest('hex'), seeds: [1, 20], total: stats(main),
   rejected: main.filter(row => row.result.outcome === 'rejected').map(row => [row.index, row.result.reasons]),

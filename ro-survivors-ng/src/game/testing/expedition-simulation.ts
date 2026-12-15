@@ -38,6 +38,7 @@ export function simulateExpedition(config: BattleInitConfig, options: Simulation
   const basic = sim.skills[0].id;
   const idle = { moveX: 0, moveY: 0 };
   const choices: string[] = [];
+  const talentOffers: Record<string, number> = {};
   const offered: Record<string, number> = {};
   const selected: Record<string, number> = {};
   const priority = options.priority ?? [];
@@ -58,6 +59,10 @@ export function simulateExpedition(config: BattleInitConfig, options: Simulation
         const id = card.targetId;
         const index = priority.indexOf(id === basic ? 'basic' : id);
         if (index >= 0 && index < best) { pick = i; best = index; }
+        if (card.kind === 'talent') {
+          if (sim.pendingPicker.source === 'chest') throw Error('寶箱混入天賦卡。');
+          talentOffers[id] = (talentOffers[id] ?? 0) + 1;
+        }
         if (card.kind === 'run_item') offered[id] = (offered[id] ?? 0) + 1;
       }
       const card = cards[pick];
@@ -88,7 +93,8 @@ export function simulateExpedition(config: BattleInitConfig, options: Simulation
     outcome, seed, step, elapsedMs: result.elapsedMs, survived180: result.elapsedMs >= 180000,
     bossMs, bossFightMs: bossMs !== null && sim.waveState.fieldRoute ? bossMs - FIELD_MVP_SEC * 1000 : null,
     thresholdMs, split, level: result.levelReached, kills: result.kills, counts, choices, offered, selected,
-    chestPicks: Object.values(selected).reduce((a, b) => a + b, 0), talents: character.talents ?? {},
+    chestPicks: Object.values(selected).reduce((a, b) => a + b, 0), talents: sim.config.expeditionPlan?.talentPool ?? {},
+    talentOffers, pickedTalents: sim.config.expeditionPlan?.pickedTalents ?? {},
     damage, shares, basicShare: shares[basic] ?? 0, dps: total * 1000 / Math.max(1, result.elapsedMs),
     gold: result.zenyEarned, rewards: result.fieldRewards, itemIds: result.lootGear.map(item => item.itemId),
     targetFound: options.targetItem !== undefined && result.lootGear.some(item => item.itemId === options.targetItem),

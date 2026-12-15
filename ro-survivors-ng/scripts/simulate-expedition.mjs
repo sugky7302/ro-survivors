@@ -17,23 +17,19 @@ const { BASE_LIMITS } = load('src/game/equipment/base-progress.ts');
 const { getBaseJob } = load('src/game/jobs/jobs.rules.ts');
 const { jobSkillIds } = load('src/game/skills/expedition-catalog.ts');
 const { ACTIVE_SKILL_SPECS } = load('src/game/skills/skill-specs.catalog.ts');
+const { allocateTalent, getJobTalents } = load('src/game/talents/talent.rules.ts');
 const weapons = {
   knight: 1402, crusader: 1104, wizard: 1601, sage: 1550, hunter: 1701, bard: 1901, priest: 1601,
   monk: 1501, assassin: 1252, rogue: 1201, blacksmith: 1301, alchemist: 1301, star_gladiator: 1801, soul_linker: 1601,
 };
 export const jobs = Object.keys(weapons);
 
-/** 依目錄分配本職十點。指定分類時重現舊配點，省略時輪流取各分類。 */
+/** 依目錄順序使用本職十點預算，讓同專精的所有裝備、難度與種子共用相同解鎖。 */
 export function sampleTalents(job, spec) {
   let talents = {};
-  const nodes = getJobTalents(job);
-  const groups = [...new Set(nodes.map(node => node.branch))].map(branch => nodes.filter(node => node.branch === branch));
-  const candidates = spec === undefined
-    ? Array.from({ length: Math.max(...groups.map(group => group.length)) }, (_, i) =>
-        groups.flatMap(group => group.slice(i, i + 1))).flat()
-    : nodes.filter(node => node.branch === spec);
-  for (const node of candidates) {
-    const result = allocateTalent(node.id, job, 10, talents);
+  for (const node of getJobTalents(job)) {
+    if (node.branch !== spec) continue;
+    const result = allocateTalent(node.id, job, 10, talents, spec);
     if (result.changed) talents = result.talents;
     if (Object.values(talents).reduce((sum, cost) => sum + cost, 0) === 10) break;
   }
@@ -67,8 +63,8 @@ export function sample({ job, spec, tier, difficulty, seed, stat, stageId = 'pro
     const skill = ACTIVE_SKILL_SPECS[id];
     return skill && !skill.needsShield && !skill.weapons?.length && !id.startsWith('atk_');
   });
-  const character = { ...hero, job, promotion: job, level, jobLevel: 10, stats, talents: sampleTalents(job, spec),
-    expedition: { core: core ?? null, banished: [] }, equipped };
+  const character = { ...hero, job, spec, promotion: job, level, jobLevel: 10, stats, talents: sampleTalents(job, spec),
+    expedition: { core: core ?? null, banished: [] }, equipped: tier ? { weapon: 'weapon' } : {} };
   const settings = applyHuntLevel(DEFAULT_DIFFICULTY, difficulty);
   const hunt = prepareHunt(getWorldEntryForStage(stageId, true), settings);
   const { initial } = expeditionConfigs({

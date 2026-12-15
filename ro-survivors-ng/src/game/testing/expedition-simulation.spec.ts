@@ -21,6 +21,20 @@ it('固定種子只省略畫面投影，T17 結算、傷害、選卡和掉落一
   expect(result.choices).toHaveLength(42);
 });
 
+it('分開記錄出征解鎖、局內候選及選取後生效的天賦', { timeout: 60000 }, () => {
+  const { first, setup } = legacyExpedition();
+  const id = 'swordsman.0.tempered';
+  const result = simulateExpedition({
+    ...setup, stageId: 'prontera', firstExpedition: true, phasedSkills: true, seed: 42,
+    character: { ...first, level: 5000, talents: { [id]: 1 },
+      stats: { ...first.stats, str: 2500, vit: 500, agi: 190 } },
+  }, { stepMs: 50, priority: [id] });
+  expect(result.talents).toEqual({ [id]: 1 });
+  expect(result.talentOffers).toEqual({ [id]: 1 });
+  expect(result.pickedTalents).toEqual({ [id]: 1 });
+  expect(result.choices?.filter(card => card.startsWith('talent:'))).toEqual(['talent:' + id]);
+});
+
 it('未達入場條件時不開局也不發獎', () => {
   const { first, setup } = legacyExpedition();
   const result = simulateExpedition({ ...setup, character: first });
