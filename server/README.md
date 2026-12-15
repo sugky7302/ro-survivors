@@ -45,7 +45,7 @@ python3 serve_local.py --port 0 --party-server http://127.0.0.1:8787
 
 回報可以帶 `eventId`，不符合當前活動的回報會被拒絕。只有讓血量歸零的回報及其同一玩家、同一場戰鬥、同序號的重送能取得 `report.lastHitReward`。公開狀態不包含玩家識別碼或獲獎回報的序號。前端只接收同一場戰鬥的首份有效收據，在結算時併入本場戰利品一次。公告本身不發獎。重送只適用於服務仍保留該場活動時，匿名玩家與本機存檔仍沿用既有信任模型。
 
-服務同時提供世界王（`server/world-boss.mjs`）：`GET /world-boss` 回傳目前或最近一場的全服血量、階段、前十名與下次出現時間；`POST /world-boss` 以 `{kind, id}` 查自己的點數，也接受戰鬥中的討伐點回報。服務依序號去重，同一玩家只有最新一場計點。每位玩家最多可預存 1,000 點額度，每秒補充 200 點。通過速率限制的討伐點（`accepted`）全數計入排行，實際扣血量（`pooled`）為這筆點數與剩餘全服血量中的較小值。現在只接受匿名 `kind: "anon"`；帳號登入日後在 `worldBossIdentity` 驗證後回傳 `account:<ID>`，`account` 目前回 401。回報可附 `burrows`（這批回報期間蟻后鑽地的次數，最多 3），只用於動態訊息。狀態回應的 `event.feed` 是最近 12 筆動態（加入、鑽地、階段、剩 10%、最後一擊、時間到），只含名字與職業；帶玩家 ID 時自己的動態標 `mine`。`/health` 的 `worldBoss: true` 表示支援。南門訂閱 `GET /world-boss/stream`（伺服器推送事件）：連上時送目前狀態，之後推送 `soon`（出現前 15 分鐘）、`open` 與階段、剩 10%、擊敗、時間到的公告，狀態變化最多每 5 秒一次；總連線上限 5000、每個 IP 12 條。若前面有反向代理，記得不要緩衝這條回應（服務已送 `X-Accel-Buffering: no`；Caddy 預設會即時轉送）。組隊房間可用 `{stage:"ant_nest", diff:{world:1}}` 的目標打世界王。組隊和單人都固定標準難度、2 倍速，蟻后出現後每場最多 10 分鐘遊戲時間。更新協定後要重建服務容器。
+服務同時提供世界王（`server/world-boss.mjs`）：`GET /world-boss` 回傳目前或最近一場的全服血量、階段、前十名與下次出現時間；`POST /world-boss` 以 `{kind, id}` 查自己的點數，也接受戰鬥中的討伐點回報。服務依序號去重，同一玩家只有最新一場計點。每位玩家最多可預存 1,000 點額度，每秒補充 220 點。通過速率限制的討伐點（`accepted`）全數計入排行，實際扣血量（`pooled`）為這筆點數與剩餘全服血量中的較小值。現在只接受匿名 `kind: "anon"`；帳號登入日後在 `worldBossIdentity` 驗證後回傳 `account:<ID>`，`account` 目前回 401。回報可附 `burrows`（這批回報期間蟻后鑽地的次數，最多 3），只用於動態訊息。狀態回應的 `event.feed` 是最近 12 筆動態（加入、鑽地、階段、剩 10%、最後一擊、時間到），只含名字與職業；帶玩家 ID 時自己的動態標 `mine`。`/health` 的 `worldBoss: true` 表示支援。南門訂閱 `GET /world-boss/stream`（伺服器推送事件）：連上時送目前狀態，之後推送 `soon`（出現前 15 分鐘）、`open` 與階段、剩 10%、擊敗、時間到的公告，狀態變化最多每 5 秒一次；總連線上限 5000、每個 IP 12 條。若前面有反向代理，記得不要緩衝這條回應（服務已送 `X-Accel-Buffering: no`；Caddy 預設會即時轉送）。組隊房間可用 `{stage:"ant_nest", diff:{world:1}}` 的目標打世界王。組隊和單人都固定標準難度、2 倍速，蟻后出現後每場最多 15 分鐘遊戲時間（實際約 7 分 30 秒）。更新協定後要重建服務容器。
 
 - `WORLD_BOSS_TIMES` 預設為 `always`，每天每個整點出現一隻。若要指定每天的開場時間，可設定台灣時間清單，例如 `12:30,21:00`。
 - `WORLD_BOSS_MINUTES` 控制全服討伐時限，預設 30 分鐘。整點開場後，提早擊敗或半點超時都要等下一個整點。若時限超過 60 分鐘，`always` 依時限接續開場，避免場次重疊。
@@ -54,7 +54,9 @@ python3 serve_local.py --port 0 --party-server http://127.0.0.1:8787
 
 `POST /world-boss` 的查詢和回報合計每個 IP 每分鐘 600 次。超額時伺服器回 HTTP 429，透過 `Retry-After` 告知還需等待幾秒。收到 HTTP 200 但 `report.reason` 為 `capped` 時，前端保留未計入的差額，下一批使用新序號。回應遺失時沿用原序號重試。伺服器保留每場最近一批的收據，重試回應的 `accepted` 為 0，`previousAccepted` 才是之前已入帳的點數。更新時請先部署後端，舊版後端缺少收據，前端無法確認該批差額。
 
-下一場的全服血量依上一場結果調整（時限一半內擊敗 ×1.25；沒打完依剩餘比例下修，最多 ×0.8，沒人參加不下修；下限 50,000）。舊版存檔的血量在載入時乘 50 一次。本機試玩可用 `WORLD_BOSS_TIMES=always WORLD_BOSS_MINUTES=60 npm run party:server` 讓每場接續開放，再用 `python3 serve_local.py --port 0 --party-server http://127.0.0.1:8787` 開遊戲。
+服務依活動開場至擊敗的現實時間計算[下一場的全服血量](../docs/world-boss-design.md#血量自動調整)。5 分鐘內擊敗（含剛好 5 分鐘）增加 25%，超過 5 分鐘才擊敗則降低 20%。討伐逾時依剩餘血量比例降低，最多降低 20%。無人取得討伐點時維持原血量。血量下限為 50,000 點。
+
+舊版存檔的血量在載入時乘 50 一次。本機試玩可用 `WORLD_BOSS_TIMES=always WORLD_BOSS_MINUTES=60 npm run party:server` 讓每場接續開放，再用 `python3 serve_local.py --port 0 --party-server http://127.0.0.1:8787` 開遊戲。
 
 ### 貢獻獎核發
 
