@@ -258,6 +258,13 @@ try {
       return stayed;
     };
     const smith = cast("lab_blacksmith"), assassin = cast("lab_assassin");
+    const hurtPlayer = g.hurtPlayer;
+    try {
+      g.hurtPlayer = () => { throw Error("Double Strafe crossed the laboratory wall"); };
+      if (!cast("lab_hunter")) throw Error("Hunter crossed the wall while shooting");
+    } finally {
+      g.hurtPlayer = hurtPlayer;
+    }
     const weapons = g.weapons;
     g.weapons = [];
     g.addWeapon("charge_attack");
@@ -522,6 +529,61 @@ try {
         player.x = startX;
         g.hurtPlayer = hurtPlayer;
         if (!wizard.removed) g.vanishEnemy(wizard);
+      }
+    }
+
+    const strafe = Ec.lab_hunter[0];
+    if (d(strafe.name) !== "二連矢" || strafe.cd !== 5 || strafe.range !== 840)
+      throw Error("Unexpected Double Strafe setup");
+    const origin = { x: player.x, y: player.y };
+    for (const scenario of ["both", "sidestep", "enter", "beyond", "capsule", "interrupted", "fury"]) {
+      const blocked = scenario === "capsule";
+      if (blocked) {
+        const { pos } = g.map.models.instances.find(m => m.m === 0);
+        player.x = (g.map.walk.w / 2 + pos[0] / 5) * 32 + 96;
+        player.y = (g.map.walk.h / 2 - pos[2] / 5) * 32;
+      }
+      const x = player.x - (blocked ? 192 : 780), y = player.y;
+      const hunter = g.spawnBoss("lab_hunter", x, y);
+      const ai = g.bossBrains.get(hunter), hits = [];
+      try {
+        if (scenario === "fury") {
+          g.damageEnemy(hunter, hunter.maxHp, { src:"bash", final:true });
+          g.time = hunter.furyUntil + .01;
+        }
+        ai.ready.fill(60);
+        ai.gcd = ai.ready[0] = 0;
+        g.hurtPlayer = (amount, source) => { if (source === hunter) hits.push(amount); };
+        ai.update(g, 1/60);
+        const rate = scenario === "fury" ? 2 : 1;
+        if (scenario === "enter") player.y += 120;
+        if (scenario === "beyond") player.x += 100;
+        const advance = ms => {
+          for (let elapsed = 0; elapsed < ms; elapsed += 50) {
+            g.time += .05 / rate;
+            g.updateFxList(50 / rate);
+          }
+        };
+        advance(1000);
+        if (hits.length) throw Error("Double Strafe fired before the warning");
+        advance(50);
+        const first = !["enter", "beyond", "capsule"].includes(scenario);
+        if (hits.length !== Number(first)) throw Error("Wrong first arrow: " + scenario);
+        if (scenario === "sidestep") player.y -= 120;
+        if (scenario === "enter") player.y = origin.y;
+        if (scenario === "interrupted") g.vanishEnemy(hunter);
+        advance(400);
+        if (hits.length !== Number(first)) throw Error("Second arrow fired too early");
+        advance(50);
+        const second = ["both", "enter", "fury"].includes(scenario);
+        if (hits.length !== Number(first) + Number(second) || hits.some(dmg => dmg !== hunter.damage * 1.7))
+          throw Error("Wrong second arrow or damage: " + scenario);
+        if (hunter.x !== x || hunter.y !== y) throw Error("Double Strafe moved the hunter");
+      } finally {
+        Object.assign(player, origin);
+        g.hurtPlayer = hurtPlayer;
+        if (!hunter.removed) g.vanishEnemy(hunter);
+        g.clearCombatFx();
       }
     }
 
