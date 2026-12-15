@@ -24,8 +24,8 @@ const mobs = {
   armaia: "merchant", erend: "acolyte", rawrel: "mage",
 };
 const mvps = {
-  lab_knight: "knight", lab_priest: "priest", lab_assassin: "assassin",
-  lab_wizard: "wizard", lab_blacksmith: "blacksmith", lab_hunter: "hunter",
+  lab_assassin: "assassin", lab_wizard: "wizard", lab_knight: "knight",
+  lab_priest: "priest", lab_blacksmith: "blacksmith", lab_hunter: "hunter",
 };
 const expected = Object.keys(mvps);
 const storyOrder = ["lab_assassin", "lab_hunter", "lab_blacksmith"];
@@ -291,6 +291,10 @@ try {
       if (!boss || !game.spawnable(boss.x, boss.y)) throw Error("Missing or unreachable experiment");
       if (boss.def.boss !== "mvp" || game.bossBrains.get(boss).skills.length < 2) throw Error("Missing MVP skills");
       ids.push(boss.def.id);
+      if (boss.def.id === "lab_assassin" && (boss.def.level !== 67 || boss.maxHp !== 135375 ||
+          boss.damage !== 22 || boss.def.exp !== 1700)) {
+        throw Error("Story Assassin stats changed: " + [boss.def.level, boss.maxHp, boss.damage, boss.def.exp]);
+      }
       game.damageEnemy(boss, Math.ceil(boss.maxHp * .6), {src:"bash", final:true});
       if (boss.tierFury || boss.hp >= boss.maxHp / 2) throw Error("Story MVP hit the T4 gate: " + boss.def.id);
       game.forceKill(boss);
@@ -457,14 +461,14 @@ try {
     const knight = g.spawnBoss("lab_knight", player.x - 120, player.y);
     const priest = g.spawnBoss("lab_priest", player.x + 160, player.y);
     const heal = Ec.lab_priest[1], brain = g.bossBrains.get(priest);
-    if (d(heal.name) !== "治癒術" || heal.cd !== 14 || heal.can(g, priest)) throw Error("Unexpected Heal setup");
+    if (d(heal.name) !== "治癒術" || heal.cd !== 20 || heal.can(g, priest)) throw Error("Unexpected Heal setup");
     knight.hp = Math.round(knight.maxHp * .7);
     priest.hp = Math.round(priest.maxHp * .8);
     const initial = [knight.hp, priest.hp, g.hp];
     brain.ready.fill(60);
     brain.ready[1] = brain.gcd = 0;
     brain.update(g, 1/60);
-    if (brain.ready[1] !== 14 || knight.hp !== initial[0] + Math.round(knight.maxHp * .05) ||
+    if (brain.ready[1] !== 20 || knight.hp !== initial[0] + Math.round(knight.maxHp * .05) ||
         priest.hp !== initial[1] || g.hp !== initial[2]) throw Error("Heal must select one boss by HP percentage");
     g.damageEnemy(knight, knight.maxHp, { src:"bash", final:true });
     const half = knight.hp;
@@ -627,6 +631,11 @@ try {
   const expedition = await page.evaluate(() => {
     const g = window.labTest.game(), fights = [];
     if (g.story || g.isStory || g.script.bosses.length !== 6) throw Error("Unexpected regular expedition");
+    const stats = [
+      [66, 2500000, 119, 1400], [66, 1800000, 103, 1200],
+      [67, 2850000, 133, 1700], [67, 2200000, 124, 1500],
+      [66, 2500000, 119, 1400], [68, 5020000, 156, 4200],
+    ];
     for (const t of [180, 360, 540]) {
       g.time = t - .05;
       g.spawn(.05);
@@ -642,6 +651,11 @@ try {
         if (!g.spawnable(boss.x,boss.y) || boss.def.boss !== "mvp" || g.bossBrains.get(boss).skills.length < 2)
           throw Error("Invalid MVP at " + t);
         const damage = boss.damage, speed = boss.speedMult;
+        const [level, hp, atk, exp] = stats[fights.length];
+        if (boss.def.level !== level || boss.maxHp !== Math.round(hp * .7 * .95) ||
+            damage !== Math.round(atk * .7 * .75) || boss.def.exp !== exp) {
+          throw Error("Incorrect wave stats: " + [boss.def.id, boss.def.level, boss.maxHp, damage, boss.def.exp]);
+        }
         g.damageEnemy(boss,boss.maxHp*2,{src:"bash",final:true});
         if (!boss.tierFury || boss.hp !== Math.floor(boss.maxHp / 2) ||
             Math.abs(boss.furyUntil - g.time - .6) > 1e-6 || boss.damage !== damage * 2 ||
@@ -691,11 +705,11 @@ try {
     await t.regular(both);
     const ids = () => t.game().bosses.map(b => b.def.id);
     const initial = ids();
-    const [knight, priest] = t.game().bosses;
-    t.game().damageEnemy(knight, knight.maxHp, { src:"bash", final:true });
+    const [assassin, wizard] = t.game().bosses;
+    t.game().damageEnemy(assassin, assassin.maxHp, { src:"bash", final:true });
     t.game().time++;
-    t.game().forceKill(knight);
-    const hp = priest.hp;
+    t.game().forceKill(assassin);
+    const hp = wizard.hp;
     await t.regular(t.game().snapshot());
     t.game().spawn(.05);
     const survivor = ids();
@@ -709,7 +723,7 @@ try {
     legacy.spawn(.05);
     return [initial, survivor, ids()];
   });
-  assert.deepEqual(midPair, [expected.slice(0,2), ["lab_priest"], expected.slice(2,4)]);
+  assert.deepEqual(midPair, [expected.slice(0,2), ["lab_wizard"], expected.slice(2,4)]);
   // A guest animates Heal but only the host HP update grants the recovery.
   await page.evaluate(() => {
     const { game, Ec } = window.labTest, g = game();

@@ -18,13 +18,13 @@ const firstJobs = [
 const labMelee = Object.freeze({ reach: 40, interval: 1.4, multiplier: .30, impact: 3/8 });
 const labMvp = Object.freeze({ boss: "mvp", lootRolls: 2, gearRollChance: .40 });
 const bosses = [
-  { id: "lab_knight", name: "Dark Knight", level: 66, hp: 2500000, speed: 112, damage: 119, exp: 1400, radius: 28, scale: 1.45, ...labMvp, labHealTarget: true,
-    bossMelee: { ...labMelee, impact: 4/9 } },
-  { id: "lab_priest", name: "Dark Priest", level: 66, hp: 1800000, speed: 105, damage: 103, exp: 1200, radius: 25, scale: 1.45, ...labMvp, labHealTarget: true,
-    ranged: { minRange: 0, range: 360, cd: 3, warn: 0, windup: .3, radius: 0, fx: "fx_magicbullet", arrow: 460 } },
-  { id: "lab_assassin", name: "Dark Assassin", level: 67, hp: 2850000, speed: 155, damage: 133, exp: 1700, radius: 25, scale: 1.45, ...labMvp, bossMelee: labMelee },
-  { id: "lab_wizard", name: "Dark Wizard", level: 67, hp: 2200000, speed: 103, damage: 124, exp: 1500, radius: 25, scale: 1.45, ...labMvp,
+  { id: "lab_assassin", name: "Dark Assassin", level: 66, hp: 2500000, speed: 155, damage: 119, exp: 1400, radius: 25, scale: 1.45, ...labMvp, bossMelee: labMelee },
+  { id: "lab_wizard", name: "Dark Wizard", level: 66, hp: 1800000, speed: 103, damage: 103, exp: 1200, radius: 25, scale: 1.45, ...labMvp,
     ranged: { minRange: 0, range: 420, cd: 2.9, warn: 0, windup: .3, radius: 0, fx: "fx_fireball", arrow: 440 } },
+  { id: "lab_knight", name: "Dark Knight", level: 67, hp: 2850000, speed: 112, damage: 133, exp: 1700, radius: 28, scale: 1.45, ...labMvp, labHealTarget: true,
+    bossMelee: { ...labMelee, impact: 4/9 } },
+  { id: "lab_priest", name: "Dark Priest", level: 67, hp: 2200000, speed: 105, damage: 124, exp: 1500, radius: 25, scale: 1.45, ...labMvp, labHealTarget: true,
+    ranged: { minRange: 0, range: 360, cd: 3, warn: 0, windup: .3, radius: 0, fx: "fx_magicbullet", arrow: 460 } },
   { id: "lab_blacksmith", name: "Dark Blacksmith", level: 66, hp: 2500000, speed: 106, damage: 119, exp: 1400, radius: 28, scale: 1.45, ...labMvp, bossMelee: labMelee },
   // The Hunter uses the same single arrow at point-blank range and at a distance.
   { id: "lab_hunter", name: "Dark Hunter", level: 68, hp: 5020000, speed: 128, damage: 156, exp: 4200, radius: 26, scale: 1.45, ...labMvp,
@@ -59,11 +59,17 @@ export const BIOLAB_STAGE = {
 };
 
 // The director releases the Blacksmith only after the first two fights and the gate.
-const storyBosses = ["lab_assassin", "lab_hunter", "lab_blacksmith"].map(id => bosses.find(b => b.id === id));
+// Keep the chapter's original Assassin stats independent of the 3:00 expedition pair.
+const storyBosses = [
+  { id: "lab_assassin", level: 67, hp: 2850000, damage: 133, exp: 1700 },
+  ...["lab_hunter", "lab_blacksmith"].map(id => bosses.find(b => b.id === id)),
+];
 export const BIOLAB_STORY = {
   ...BIOLAB_STAGE, map: "lhz_dun01", story: "biolab", start: [92, 147],
   bosses: storyBosses.map(({ id }) => ({ id })),
-  bossHp: Object.fromEntries(storyBosses.map(({ id, hp }) => [id, Math.round(hp * .1)])),
+  // Stage-specific HP already includes the standard 95% expedition adjustment.
+  bossStats: Object.fromEntries(storyBosses.map(({ id, hp, level, damage, exp }) =>
+    [id, { hp: Math.round(hp * .95 * .1), level, damage, exp }])),
   bossDmg: Object.fromEntries(storyBosses.map(({ id }) => [id, .45])),
   waves: [
     { from: 0, to: 35, pool, perSecond: 2.4, maxAlive: 55 },
@@ -71,7 +77,7 @@ export const BIOLAB_STORY = {
   ],
 };
 
-// Only the first pair can receive Heal, even if later waves overlap it.
+// Only the Knight and Priest can receive Heal, even if other waves overlap them.
 function healTarget(game, priest) {
   let target = null;
   for (const boss of game.bosses) {
@@ -85,7 +91,7 @@ function healTarget(game, priest) {
 
 export function createLabHeal(showHeal) {
   return {
-    name: "Heal", cd: 14, range: 620,
+    name: "Heal", cd: 20, range: 620,
     can: (game, priest) => !!healTarget(game, priest),
     run(game, priest) {
       priest.setState("attack");
