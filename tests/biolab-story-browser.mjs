@@ -76,6 +76,59 @@ try {
   await page.goto(url, { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => window.labTest && !document.querySelector("#sp-play").disabled);
   const screenshot = name => page.screenshot({ path: fileURLToPath(new URL(name + ".jpg", results)), quality: 85 });
+  const checkBasicAttacks = async () => {
+    const checks = await page.evaluate(() => {
+      const g = window.labTest.game(), { player, weapons, spawnHold, hurtPlayer, god, hp, pickShieldUntil } = g;
+      const flee = g.stats.flee;
+      const results = [];
+      g.spawnHold = true;
+      g.weapons = [];
+      g.god = false;
+      g.stats.flee = g.pickShieldUntil = 0;
+      const step = frames => {
+        for (let i = 0; i < frames; i++) g.tick(1/60);
+      };
+      try {
+        for (const [id, distance] of [
+          ["lab_assassin", 55], ["lab_blacksmith", 55], ["lab_hunter", 30], ["lab_hunter", 180],
+        ]) {
+          const boss = g.spawnBoss(id, player.x, player.y + distance);
+          // Keep skills on cooldown so only a basic attack can deal damage.
+          g.bossBrains.get(boss).ready.fill(60);
+          const hits = [];
+          g.hp = g.stats.maxHp;
+          g.hurtPlayer = (damage, source) => {
+            if (source !== boss) return;
+            const before = g.hp;
+            hurtPlayer.call(g, damage, source);
+            hits.push({ time: g.time, damage, lost: before - g.hp });
+          };
+          step(1);
+          if (boss.state !== "attack" || hits.length) throw Error("Bad wind-up for " + id);
+          step(47);
+          const expected = boss.damage * (id === "lab_hunter" ? 1 : .30);
+          if (hits.length !== 1 || hits[0].damage !== expected || hits[0].lost <= 0) {
+            throw Error(id + " at " + distance + " expected " + expected + ", got " + JSON.stringify(hits));
+          }
+          results.push([id, distance, hits[0].lost]);
+          if (!g.isStory && boss.def.bossMelee) {
+            g.damageEnemy(boss, boss.maxHp, { src: "bash", final: true });
+            step(36); // The 0.6-second fury burst suppresses attacks.
+            if (!boss.tierFury || hits.length !== 1) throw Error("Attack during fury burst: " + id);
+            step(90);
+            if (hits.length !== 3 || Math.abs(hits[2].time - hits[1].time - .7) > 1/60 ||
+                hits[1].damage !== expected * 2) throw Error("Incorrect enraged attacks: " + id);
+          }
+          g.vanishEnemy(boss);
+        }
+      } finally {
+        Object.assign(g, { hurtPlayer, weapons, spawnHold, god, hp, pickShieldUntil });
+        g.stats.flee = flee;
+      }
+      return results;
+    });
+    console.log("Basic attack HP loss", checks);
+  };
   const dialogue = async name => {
     await page.waitForFunction(() => {
       const scene = window.labTest.game().story;
@@ -215,6 +268,7 @@ try {
     return { doorway, smith, assassin, charged, stayed };
   });
   assert.deepEqual(collision, { doorway: true, smith: true, assassin: true, charged: true, stayed: true });
+  await checkBasicAttacks();
   const fight = count => page.evaluate(count => {
     const game = window.labTest.game(), scene = game.story;
     const ids = [];
@@ -374,6 +428,7 @@ try {
   });
   assert.deepEqual(court, ["lhz_dun01_arena", [64, 68], [3,3,3,3], 64*72 - 12*12]);
   await screenshot("expedition");
+  await checkBasicAttacks();
   const drops = await page.evaluate(({ mobs, mvps }) => {
     const test = window.labTest, game = test.game();
     const result = {};
