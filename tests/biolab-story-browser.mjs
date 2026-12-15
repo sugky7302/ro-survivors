@@ -228,8 +228,60 @@ try {
     }
     return ids;
   }, count);
-  assert.deepEqual(await fight(2), expected.slice(0, 2));
+  assert.deepEqual(await fight(1), ["lab_blacksmith"]);
+  // Visiting the gate before the Assassin falls must not unlock it for later.
+  await page.evaluate(() => {
+    const { game, me } = window.labTest;
+    const g = game(), { player, story } = g;
+    const original = { x: player.x, y: player.y };
+    Object.assign(player, me(49.5, 73.5));
+    story.update(.05);
+    if (story.phase !== "search" || story.target || story.gateRing || g.state !== "playing") {
+      throw Error("Director gate activated before both kills");
+    }
+    Object.assign(player, original);
+  });
+  assert.deepEqual(await fight(1), ["lab_assassin"]);
+  const gate = await page.evaluate(() => {
+    const { game, me } = window.labTest;
+    const g = game(), { player, story, walk } = g;
+    // Wait past the usual five-second spawn interval, far from the gate.
+    g.time += 10;
+    story.update(.05);
+    const marker = me(49.5, 73.5);
+    const path = walk.pathTo(player.x, player.y, marker.x, marker.y);
+    if (!path?.length || !path.every((p, i) => {
+      const prev = i ? path[i-1] : player;
+      return walk.lineClear(prev.x, prev.y, p.x, p.y);
+    })) throw Error("No walkable route to the director");
+    return [g.state, story.phase, story.defeated, g.nextBoss, g.bosses.length,
+      story.target?.x, story.target?.y, story.gateRing?.w];
+  });
+  assert.deepEqual(gate, ["playing", "gate", 2, 2, 0, 1600, 2368, 192]);
+  assert.equal(await page.locator("#quest-text").textContent(), "踏入閘門前的藍色光圈");
+  await page.waitForFunction(() => window.labTest.game().story.trail.some(arrow => arrow.visible)
+    && getComputedStyle(document.querySelector("#announce")).opacity === "0");
+  await screenshot("gate-route");
+  await page.evaluate(() => {
+    const { game, me } = window.labTest;
+    const g = game();
+    Object.assign(g.player, me(49.5, 78.5));
+    g.walk.updateFlow(g.player.x, g.player.y);
+    g.story.update(.05);
+    if (g.story.phase !== "gate" || g.bosses.length) throw Error("Triggered outside the gate ring");
+  });
+  await page.waitForFunction(() => {
+    const { player } = window.labTest.game();
+    return player.view.y === player.y;
+  });
+  await screenshot("gate-ring");
+  await page.keyboard.down("w");
   await page.waitForFunction(() => window.labTest.game().story.phase === "director");
+  await page.keyboard.up("w");
+  assert.ok(await page.evaluate(() => {
+    const { story, state, bosses } = window.labTest.game();
+    return state === "cutscene" && !story.target && !story.gateRing && !bosses.length;
+  }));
   await dialogue("director");
   await nextLine(); // Selene delivers the princess's message.
   await nextLine(); // The director refuses to stop the experiment.

@@ -1,5 +1,8 @@
 // The combat world stays loaded while the party meets the princess in Prontera.
 export function createBiolabStory(Base, { text, cell, shot, actor, palace, gasp, music, burst }) {
+  const gate = cell(49.5, 73.5);
+  const gateRadius = 96; // Three walkable cells on the striped approach.
+
   return class BiolabStory extends Base {
     phase = "palace";
     party = {};
@@ -23,6 +26,7 @@ export function createBiolabStory(Base, { text, cell, shot, actor, palace, gasp,
 
     destroy() {
       this.disposed = true;
+      this.clearGate();
       super.destroy();
     }
 
@@ -39,6 +43,7 @@ export function createBiolabStory(Base, { text, cell, shot, actor, palace, gasp,
     placePlayer({ x, y }, facing) {
       const player = this.g.player;
       [player.x, player.y] = this.walkable(x, y);
+      this.g.walk.updateFlow(player.x, player.y);
       player.facingX = facing.x - player.x;
       player.facingY = facing.y - player.y;
       this.g.releaseKeys();
@@ -206,8 +211,48 @@ export function createBiolabStory(Base, { text, cell, shot, actor, palace, gasp,
       const game = this.g;
       if (game.script.bosses[this.defeated]?.id !== enemy.def.id) return;
       this.defeated++;
+      if (this.phase === "search" && this.defeated === game.script.bosses.length - 1) {
+        this.markGate();
+        return;
+      }
       this.nextAt = game.time + 5;
       this.updateObjective();
+    }
+
+    markGate() {
+      this.phase = "gate";
+      this.quest(text("Enter the blue ring by the lab gate", "踏入閘門前的藍色光圈"), gate);
+      const ring = this.gateRing = this.g.zoneDecal("ring", .956);
+      ring.x = gate.x;
+      ring.y = gate.y;
+      ring.w = ring.h = 2 * gateRadius;
+      ring.floor = this.g.world3d.heightAt(gate.x, gate.y);
+      ring.mat.depthTest = false;
+      ring.mesh.renderOrder = 10;
+      ring.setTint(.38, .88, 1);
+      ring.progress = 1;
+    }
+
+    drawMinimapTarget(ctx, project, scale, size) {
+      if (!this.gateRing) return;
+      const [x, y] = project(gate.x, gate.y);
+      const radius = 5 * scale;
+      const clamp = n => Math.max(radius + scale, Math.min(size - radius - scale, n));
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(clamp(x), clamp(y), radius, 0, 2 * Math.PI);
+      ctx.fillStyle = "#16395e";
+      ctx.fill();
+      ctx.strokeStyle = "#65e4ff";
+      ctx.lineWidth = 2 * scale;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    clearGate() {
+      this.gateRing?.dispose();
+      this.gateRing = null;
+      this.target = null;
     }
 
     updateObjective() {
@@ -220,16 +265,21 @@ export function createBiolabStory(Base, { text, cell, shot, actor, palace, gasp,
       const game = this.g;
       this.experiment?.updateView(dt * 1000, game.time);
       if (cutscene || game.state !== "playing" || game.player.dead) return;
-      const total = game.script.bosses.length;
-      if ((this.phase === "search" && this.defeated === total - 1) ||
-          (this.phase === "hunter" && this.defeated === total)) {
-        this.phase = this.defeated === total ? "ending" : "director";
-        this.begin();
-        this.atGate().catch(error => this.sceneError(error));
+      if (this.phase === "gate") {
+        // A prior visit doesn't count. Never let the timed spawn path start the Hunter here.
+        const { x, y } = game.player;
+        if (Math.hypot(x - gate.x, y - gate.y) > gateRadius ||
+            !game.walk.lineClear(x, y, gate.x, gate.y)) return;
+        this.clearGate();
+        this.phase = "director";
+      } else if (this.phase === "hunter" && this.defeated === game.script.bosses.length) {
+        this.phase = "ending";
+      } else {
+        if (game.nextBoss === this.defeated && game.time >= this.nextAt) this.spawnNext(game.spawnPoint());
         return;
       }
-      if (game.nextBoss !== this.defeated || game.time < this.nextAt) return;
-      this.spawnNext(game.spawnPoint());
+      this.begin();
+      this.atGate().catch(error => this.sceneError(error));
     }
 
     spawnNext(spawn) {
@@ -306,7 +356,6 @@ export function createBiolabStory(Base, { text, cell, shot, actor, palace, gasp,
     startHunter() {
       if (this.disposed) return;
       this.hideActors();
-      this.g.walk.updateFlow(this.g.player.x, this.g.player.y);
       this.phase = "hunter";
       this.nextAt = this.g.time;
       this.updateObjective();
