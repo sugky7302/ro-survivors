@@ -482,3 +482,20 @@ body:has(#wb-hud) #announce { top: auto; bottom: 24%; font-size: var(--fs-xl); }
 #wb-result .wb-result-grid small { grid-column: 1 / -1; justify-self: end; color: var(--ro-muted, #6c7896); }
 #wb-result .wb-off { margin: 6px 0 0; color: #b3541e; }
 @media (max-width: 700px) { #wb-hud { top: 150px; font-size: 11px; } }
+
+/* Keep the selected job, skill and effect readable on hover and touch. */
+#jw-content .inv-chip.active {
+  background: #335fa7;
+  color: white;
+  text-shadow: none;
+}
+
+#jw-content .jw-odd small {
+  color: var(--ro-text);
+  overflow-wrap: anywhere;
+}
+
+#jw-content .jw-odd,
+#jw-content .jw-preview > div {
+  min-width: 0;
+}
