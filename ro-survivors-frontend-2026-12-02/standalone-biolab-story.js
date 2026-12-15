@@ -228,8 +228,8 @@ export function createBiolabStory(Base, { text, cell, shot, actor, palace, gasp,
       this.hush();
       await this.pan(wide, shot(153, 176, 4, 148, 169, 38), .7);
       await this.say("director", text(
-        "She used to ask me that every day. Even after the palace bells rang for supper.",
-        "她小時候也總有問不完的為什麼。晚膳的鐘響了，還捨不得下課。"));
+        "She used to ask me that every day. I must finish the experiment. I won't let anyone ruin it!",
+        "她小時候也總有問不完的為什麼。實驗必須完成，我不會讓任何人破壞的！"));
       await this.say("selene", text("You used the royal seal to let the orcs through. You owe her an answer.", "是你用王室副印放走了獸人。這次，你欠她一個答案。"));
       chief.face(player.x, player.y);
       await this.say("director", text(
