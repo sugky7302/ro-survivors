@@ -3,8 +3,18 @@ import type { DefaultBattleSimulator } from '../runtime/battle-simulator';
 import type { RuntimeMonster } from '../spawning/runtime-monster';
 import { FIELD_MVP_SEC } from '../stages/first-expedition';
 
+/** 只在要求技能明細時統計。入場等級取首領登場時，傷害僅計有效扣血。 */
+interface BossSkillStats {
+  runLevel: number;
+  bonusLevel: number;
+  casts: number;
+  hits: number;
+  damage: number;
+  otherDamage: number;
+}
+
 /** 只供一次普隆德拉模擬使用。觀察結算而非延遲浮字，避免溢傷及多段動畫重複計入。 */
-export function observeBoss(sim: DefaultBattleSimulator) {
+export function observeBoss(sim: DefaultBattleSimulator, options?: { readonly skills: true }) {
   let target: RuntimeMonster | undefined;
   let boss: RuntimeMonster | undefined;
   let start = 0;
@@ -22,10 +32,37 @@ export function observeBoss(sim: DefaultBattleSimulator) {
   const skills: Record<string, number> = {};
   const received = new Map<string, number>();
 
+  const breakdown = options?.skills ? new Map<string, BossSkillStats>() : undefined;
+
+  /** 保留有施放但未命中首領的技能。非技能槽來源及入場後才取得的技能以零級標記。 */
+  function entry(id: string) {
+    if (!breakdown) return;
+    let row = breakdown.get(id);
+    if (!row) {
+      row = { runLevel: 0, bonusLevel: 0, casts: 0, hits: 0, damage: 0, otherDamage: 0 };
+      breakdown.set(id, row);
+    }
+    return row;
+  }
+
+  /** 在每步取出事件時統計出手，包含致死當步。出手次數與多段扣血次數分開。 */
+  function cast(id: string) {
+    if (!boss || sim.elapsedMs > end) return;
+    const row = entry(id);
+    if (row) row.casts++;
+  }
+
   /** 以實際登場為起點，包含首次攻擊與最後一擊後的等待。 */
   function begin(m: RuntimeMonster) {
     if (boss) return;
     boss = m;
+    if (breakdown) {
+      for (const slot of sim.skills) {
+        const row = entry(slot.id)!;
+        row.runLevel = slot.level;
+        row.bonusLevel = slot.isBasic ? 0 : sim.derived.skillLevelSources?.[slot.id] ?? 0;
+      }
+    }
     start = last = end = sim.elapsedMs;
   }
 
@@ -60,7 +97,15 @@ export function observeBoss(sim: DefaultBattleSimulator) {
     if (target?.tier === MonsterTier.Mvp && target.defId === 'mastering') begin(target);
     if (!boss) return;
     total += effective;
-    if (target !== boss) return;
+    const row = entry(id);
+    if (target !== boss) {
+      if (row) row.otherDamage += effective;
+      return;
+    }
+    if (row) {
+      row.hits++;
+      row.damage += effective;
+    }
     gap(sim.elapsedMs);
     hits++;
     damage += effective;
@@ -99,12 +144,12 @@ export function observeBoss(sim: DefaultBattleSimulator) {
     const fatal = sim.incomingDamage.summary().fatal ?? null;
     if (!boss) return { fatal, fight: null };
     gap(end);
-    return { fatal, fight: {
+    return { fatal, ...(breakdown && { breakdown: Object.fromEntries(breakdown) }), fight: {
       durationMs: Math.round(end - start), hits, damage, total, skills,
       remaining: Math.max(0, boss.hp), maxHp: boss.maxHp,
       longestMs: Math.round(longest), idleMs: Math.round(idleMs), chaseMs: Math.round(chaseMs),
       farMs: Math.round(farMs), received: [...received].map(([key, lost]) => ({ source: JSON.parse(key), lost })),
     } };
   }
-  return { tick, finish };
+  return { tick, cast, finish };
 }

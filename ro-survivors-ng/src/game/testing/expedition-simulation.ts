@@ -16,7 +16,7 @@ import { FIELD_DEADLINE_MS, FIELD_MVP_SEC } from '../stages/first-expedition';
 
 /** 固定步進與選卡偏好。完整投影用來核對畫面宿主，不影響決策。 */
 export interface SimulationOptions {
-  readonly traceBoss?: boolean;
+  readonly traceBoss?: boolean | { readonly skills: true };
   readonly steer?: boolean;
   readonly focusBoss?: boolean;
   readonly bossMovement?: BossMovement;
@@ -44,7 +44,8 @@ export function simulateExpedition(config: BattleInitConfig, options: Simulation
   const sim = new DefaultBattleSimulator();
   sim.init(config);
   if (options.traceBoss && !sim.waveState.fieldRoute) throw Error('首領對照只支援普隆德拉首圖遠征。');
-  const observer = options.traceBoss ? observeBoss(sim) : undefined;
+  const observer = options.traceBoss
+    ? observeBoss(sim, options.traceBoss === true ? undefined : options.traceBoss) : undefined;
   const basic = sim.skills[0].id;
   let nextDecision = 0;
   let distance = 0;
@@ -75,7 +76,10 @@ export function simulateExpedition(config: BattleInitConfig, options: Simulation
     else sim.stepIntermediate(step, input);
     observer?.tick();
     if (options.steer) distance += Math.hypot(sim.playerX - x, sim.playerY - y);
-    for (const event of sim.drainEvents()) counts[event.type] = (counts[event.type] ?? 0) + 1;
+    for (const event of sim.drainEvents()) {
+      counts[event.type] = (counts[event.type] ?? 0) + 1;
+      if (event.type === 'skill_cast') observer?.cast(event.skillId);
+    }
     while (sim.pendingPicker) {
       const cards = sim.pendingPicker.choices;
       let pick = 0;

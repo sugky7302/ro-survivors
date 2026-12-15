@@ -75,3 +75,30 @@ it('致死當步仍計入已發出的攻擊，後續死亡動畫不延長戰鬥'
   observer.tick();
   expect(observer.finish().fight).toMatchObject({ hits: 1, damage: 55, remaining: 45, durationMs: 1200, idleMs: 1200 });
 });
+
+it('技能明細保留入場等級與未命中的出手，分開計算旁怪、分段及溢傷', () => {
+  const sim = new DefaultBattleSimulator();
+  sim.init({ ...legacyExpedition().setup, stageId: 'prontera', firstExpedition: true, bossPhaseRules: undefined });
+  const observer = observeBoss(sim, { skills: true });
+  const basic = sim.skills[0]!;
+  const initialLevel = basic.level;
+  observer.cast(basic.id);
+  sim.elapsedMs = FIELD_MVP_SEC * 1000;
+  const point = { x: sim.playerX + 130, y: sim.playerY, hp: 100 };
+  const main = sim.spawnTestMonster({ ...point, defId: 'mastering', tier: MonsterTier.Mvp })!;
+  const add = sim.spawnTestMonster({ ...point, defId: 'poring' })!;
+  observer.tick();
+  basic.level++;
+  observer.cast('missed');
+  observer.cast(basic.id);
+  sim.applyRawDamageToMonster(sim.monstersById.get(add)!, 20, false, basic.id);
+  sim.applyRawDamageToMonster(sim.monstersById.get(main)!, 30, false, basic.id);
+  sim.applyRawDamageToMonster(sim.monstersById.get(main)!, 90, false, basic.id);
+  sim.elapsedMs += 50;
+  observer.tick();
+  observer.cast(basic.id);
+  expect(observer.finish()).toMatchObject({ breakdown: {
+    [basic.id]: { runLevel: initialLevel, bonusLevel: 0, casts: 1, hits: 2, damage: 100, otherDamage: 20 },
+    missed: { casts: 1, hits: 0, damage: 0 },
+  } });
+});
