@@ -1,3 +1,5 @@
+import { BossMovement, bossMovementInput } from './boss-movement';
+import { MonsterTier } from '../monsters/monster.constants';
 import { observeBoss } from './boss-observer';
 import { steeringInput } from './expedition-movement';
 import { parseCosmeticCollection } from '../cosmetics';
@@ -17,6 +19,7 @@ export interface SimulationOptions {
   readonly traceBoss?: boolean;
   readonly steer?: boolean;
   readonly focusBoss?: boolean;
+  readonly bossMovement?: BossMovement;
   readonly stepMs?: number;
   readonly fullView?: boolean;
   readonly priority?: readonly string[];
@@ -60,7 +63,12 @@ export function simulateExpedition(config: BattleInitConfig, options: Simulation
     const x = sim.playerX;
     const y = sim.playerY;
     if (options.steer && tick * step >= nextDecision) {
-      input = steeringInput(x, y, sim.mapBounds, sim.monsters, sim.pickups, options.focusBoss);
+      const boss = options.bossMovement && sim.monsters.find(m => !m.dead && m.tier === MonsterTier.Mvp &&
+        Math.hypot(m.x - x, m.y - y) < 420);
+      const warnings = boss && options.bossMovement === BossMovement.Dodge
+        ? sim.bossAttacks.view(boss, sim.elapsedMs)?.bossTelegraphs : undefined;
+      input = boss ? bossMovementInput(x, y, boss, sim.mapBounds, sim.playerBaseSpeed * sim.stats.speedMult, warnings ?? [])
+        : steeringInput(x, y, sim.mapBounds, sim.monsters, sim.pickups, options.focusBoss);
       nextDecision += 200;
     }
     if (options.fullView) sim.step(step, input);
