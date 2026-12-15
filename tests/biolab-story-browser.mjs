@@ -57,7 +57,7 @@ try {
   await page.route("**/build/main-B5fPZH1M.js", route => route.fulfill({
     contentType: "text/javascript", body: source + `
       window.labTest = {
-        game: () => W, st, P3, Ff, An, We, cl, Ao, Ae, qi, Xe, ry, bossAttackRate, me, Ec,
+        game: () => W, st, P3, Ff, An, We, cl, Ao, Ae, W5, qi, Xe, ry, bossAttackRate, me, Ec,
         make(id, slot, unlocked) {
           const hero = {
             ...OI("knight"), id, slot, job:"knight", name:"實驗室" + slot,
@@ -450,18 +450,48 @@ try {
   const drops = await page.evaluate(({ mobs, mvps }) => {
     const test = window.labTest, game = test.game();
     const result = {};
+    const specialistWeapons = {
+      lab_hunter: { "악기": [["bard","m"]], "채찍": [["bard","f"]] },
+      lab_priest: { "너클": [["monk"], ["taekwon"], ["star_gladiator"]] },
+      lab_blacksmith: { "샷건": [["gunslinger"]] },
+    };
     for (const [id, job] of Object.entries({ ...mobs, ...mvps })) {
       const def = test.Xe[id], table = test.qi[id];
       const boss = Object.hasOwn(mvps, id);
       if (boss ? def.boss !== "mvp" : def.boss) throw Error("Wrong monster rank for " + id);
       if (!table?.length) throw Error("Empty loot table for " + id);
       const hero = { job, look: { gender: ["hunter", "priest", "wizard"].includes(job) ? "f" : "m" } };
+      const slots = new Set();
       for (const entry of table) {
         const item = test.Ae[entry.id];
-        if (!item.jobs || !test.Ao(hero, item) || !(test.ry(entry.id, entry.rate, boss) > 0)) {
+        slots.add(item.slot);
+        const specialists = id === "lab_assassin" && [13001, 13301, 13303].includes(entry.id)
+          ? [["ninja"]] : specialistWeapons[id]?.[item.wtype];
+        if (specialists) {
+          if (test.Ao(hero, item)) throw Error("Unexpected class access to " + entry.id);
+          for (const [wearer, gender = "m"] of specialists) {
+            if (!test.W5(wearer, item, "weapon") || !test.Ao({ job: wearer, look: { gender } }, item))
+              throw Error("Cannot equip " + entry.id + " on " + wearer);
+            if (wearer === "bard" && test.Ao({ job: wearer, look: { gender: gender === "m" ? "f" : "m" } }, item))
+              throw Error("Wrong performer restriction: " + entry.id);
+          }
+        } else if (!test.Ao(hero, item)) {
           throw Error("Invalid " + job + " gear for " + id + ": " + entry.id);
         }
+        if (!(test.ry(entry.id, entry.rate, boss) > 0)) throw Error("Zero drop rate: " + entry.id);
+        if (!boss && (!item.rare || !["armor", "garment", "shoes", "shield", "acc"].includes(item.slot))) {
+          throw Error("Unexpected first-job drop " + entry.id);
+        }
+        if (["lab_knight", "lab_blacksmith", "lab_hunter"].includes(id) && item.slot !== "weapon")
+          throw Error("Expected a weapon for " + id);
+        // In-run artifacts can have icons and a positive drop rate but cannot be kept.
+        const before = game.runLoot.length;
+        game.collect({ kind:"loot", ref:entry.id, quality:2, src:id }, undefined, true);
+        const collected = game.runLoot[before];
+        if (collected?.id !== entry.id || collected.tier !== 4 || collected.src !== id)
+          throw Error("Missing T4 pickup " + id + ": " + entry.id);
       }
+      if (!boss && (!slots.has("acc") || slots.size < 2)) throw Error("Missing defense or accessory for " + id);
       // Exercise the regular drop path at a guaranteed rate so this check is deterministic.
       const first = game.pickups.length;
       game.dropEnemyGear({ def, x: game.player.x, y: game.player.y }, 0, 100000, def.lootRolls ?? 1);
@@ -474,7 +504,11 @@ try {
     return result;
   }, { mobs, mvps });
   assert.equal(Object.keys(drops).length, 12);
-  assert.ok([1228, 13046, 1254].every(id => drops.lab_assassin.includes(id)));
+  assert.ok([1228, 13046, 1254, 13001, 13301, 13303].every(id => drops.lab_assassin.includes(id)));
+  assert.ok([1812, 1813].every(id => drops.lab_priest.includes(id)));
+  assert.ok([13156, 13160].every(id => drops.lab_blacksmith.includes(id)));
+  assert.deepEqual(drops.lab_hunter, [1718, 1722, 1734, 1724, 1909, 1913, 1958, 1964]);
+  assert.ok(!Object.values(drops).flat().some(id => [2328, 2329].includes(id)));
   console.log("Verified job equipment", drops);
   const expedition = await page.evaluate(() => {
     const g = window.labTest.game(), fights = [];

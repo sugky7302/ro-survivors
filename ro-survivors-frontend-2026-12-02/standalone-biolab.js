@@ -131,21 +131,27 @@ export function resumeBiolab(snapshot) {
   };
 }
 
-// Gear follows the defeated experiment's job, regardless of the player's job.
+// First jobs each drop one rare defensive item and one accessory. Both
+// roll independently, regardless of the player's job.
 export const BIOLAB_GEAR = {
-  ygnizem: [{ id: 1163, rate: 20 }, { id: 2328, rate: 10 }],
-  whikebain: [{ id: 1222, rate: 20 }, { id: 2336, rate: 10 }],
-  kavac: [{ id: 1711, rate: 20 }, { id: 2406, rate: 10 }],
-  armaia: [{ id: 1355, rate: 20 }, { id: 2329, rate: 10 }],
-  erend: [{ id: 1524, rate: 20 }, { id: 2324, rate: 10 }],
-  rawrel: [{ id: 1612, rate: 20 }, { id: 2333, rate: 10 }],
-  lab_knight: [{ id: 1189, rate: 250 }, { id: 1166, rate: 200 }, { id: 1413, rate: 150 }, { id: 2329, rate: 100 }],
-  lab_priest: [{ id: 1528, rate: 250 }, { id: 1557, rate: 200 }, { id: 1525, rate: 150 }, { id: 2324, rate: 100 }],
+  ygnizem: [{ id: 2353, rate: 20 }, { id: 2614, rate: 10 }],
+  whikebain: [{ id: 2507, rate: 20 }, { id: 2678, rate: 10 }],
+  kavac: [{ id: 2515, rate: 20 }, { id: 2678, rate: 10 }],
+  armaia: [{ id: 2419, rate: 20 }, { id: 2614, rate: 10 }],
+  erend: [{ id: 2418, rate: 20 }, { id: 2679, rate: 10 }],
+  rawrel: [{ id: 2367, rate: 20 }, { id: 2679, rate: 10 }],
+  lab_knight: [{ id: 1189, rate: 250 }, { id: 1166, rate: 200 }, { id: 1477, rate: 150 }],
+  lab_priest: [{ id: 1528, rate: 250 }, { id: 1557, rate: 200 }, { id: 1525, rate: 150 }, { id: 2324, rate: 100 },
+    { id: 1812, rate: 150 }, { id: 1813, rate: 100 }],
   lab_wizard: [{ id: 1613, rate: 250 }, { id: 1648, rate: 200 }, { id: 1612, rate: 150 }, { id: 2333, rate: 100 }],
-  lab_blacksmith: [{ id: 1377, rate: 250 }, { id: 1370, rate: 200 }, { id: 1530, rate: 150 }, { id: 2329, rate: 100 }],
+  lab_blacksmith: [{ id: 1377, rate: 250 }, { id: 1370, rate: 200 }, { id: 1528, rate: 150 },
+    { id: 13156, rate: 150 }, { id: 13160, rate: 100 }],
   lab_assassin: [{ id: 1254, rate: 250 }, { id: 1256, rate: 200 }, { id: 1258, rate: 150 }, { id: 1262, rate: 100 },
-    { id: 1228, rate: 150 }, { id: 13046, rate: 100 }],
-  lab_hunter: [{ id: 1718, rate: 250 }, { id: 1722, rate: 200 }, { id: 1734, rate: 150 }, { id: 1724, rate: 100 }],
+    { id: 1228, rate: 150 }, { id: 13046, rate: 100 }, { id: 13001, rate: 150 },
+    { id: 13301, rate: 150 }, { id: 13303, rate: 100 }],
+  // The two other Archer specializations share the Hunter's loot pool.
+  lab_hunter: [{ id: 1718, rate: 250 }, { id: 1722, rate: 200 }, { id: 1734, rate: 150 }, { id: 1724, rate: 100 },
+    { id: 1909, rate: 150 }, { id: 1913, rate: 100 }, { id: 1958, rate: 150 }, { id: 1964, rate: 100 }],
 };
 
 const labels = {
