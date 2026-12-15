@@ -198,18 +198,12 @@ try {
     return ids;
   }, count);
   assert.deepEqual(await fight(2), expected.slice(0, 2));
-  const route = await page.evaluate(() => {
-    const game = window.labTest.game(), goal = game.story.guardDoor;
-    const path = game.walk.pathTo(game.player.x, game.player.y, goal.x, goal.y);
-    if (!path?.length) return false;
-    game.moveTo(goal.x, goal.y);
-    return game.movePath?.length > 0;
+  // The third MVP must arrive on its own, without a waypoint or an intervening scene.
+  await page.waitForFunction(() => {
+    const game = window.labTest.game();
+    if (game.state === "cutscene" || game.story.target) throw Error("Unexpected detour before the Hunter");
+    return game.bosses.some(boss => boss.def.id === "lab_hunter");
   });
-  assert.equal(route, true);
-  console.log("Blacksmith and Assassin defeated. Following the path to the guard.");
-  await page.waitForFunction(() => window.labTest.game().story.phase === "guard" && window.labTest.game().story.sayDone);
-  await dialogue("guard");
-  await advance("passage");
   assert.deepEqual(await fight(1), expected.slice(2));
   await page.waitForFunction(() => window.labTest.game().story.phase === "ending" && window.labTest.game().story.sayDone);
   await dialogue("director");
@@ -311,7 +305,7 @@ try {
   });
   assert.deepEqual(resume, [3,2,"lab_assassin",700,"lab_hunter"]);
   assert.deepEqual(errors, []);
-  console.log("Biolab chapter, rescue, six first jobs, three MVPs, skip and expedition passed.");
+  console.log("Biolab chapter, six first jobs, three consecutive MVPs, skip and expedition passed.");
 } catch (error) {
   console.error(error);
   process.exitCode = 1;

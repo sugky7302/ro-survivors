@@ -6,7 +6,6 @@ export function createBiolabStory(Base, { text, cell, shot, actor, palace, gasp,
     actors = [];
     defeated = 0;
     disposed = false;
-    guardDoor = cell(149, 168);
 
     constructor(game, assets) {
       super(game);
@@ -16,7 +15,6 @@ export function createBiolabStory(Base, { text, cell, shot, actor, palace, gasp,
         haru: { name: "Haru", color: "#346ab0", actor: () => this.party.haru },
         lain: { name: "Lain", color: "#b14276", actor: () => this.party.lain },
         selene: { name: "Selene", color: "#7946a4", actor: () => this.party.selene },
-        guard: { name: text("Palace guard", "王宮守衛"), color: "#385583", sprite: "npc_guard" },
         director: { name: text("Director", "研究所所長"), color: "#844736", sprite: "npc_lab_director" },
       };
       this.begin();
@@ -34,7 +32,6 @@ export function createBiolabStory(Base, { text, cell, shot, actor, palace, gasp,
       this.fadeEl.classList.remove("on");
       this.hush();
       if (this.phase === "ending") this.finish();
-      else if (this.phase === "guard") this.startSecondWave();
       else this.startSearch();
     }
 
@@ -169,10 +166,11 @@ export function createBiolabStory(Base, { text, cell, shot, actor, palace, gasp,
       const game = this.g;
       for (const member of this.actors) (member.p?.view ?? member.view).visible = false;
       game.player.view.visible = true;
-      this.placePlayer(cell(...game.script.start), this.guardDoor);
+      const [x, y] = game.script.start;
+      this.placePlayer(cell(x, y), cell(x, y - 1));
       this.phase = "search";
       this.nextAt = game.time + 12;
-      this.quest(text("Find the director", "尋找研究所所長"), this.guardDoor);
+      this.quest(text("Find the director", "尋找研究所所長"));
       this.end();
     }
 
@@ -182,11 +180,7 @@ export function createBiolabStory(Base, { text, cell, shot, actor, palace, gasp,
       if (game.script.bosses[this.defeated]?.id !== enemy.def.id) return;
       this.defeated++;
       this.nextAt = game.time + 5;
-      if (this.defeated === game.script.bosses.length - 1) {
-        this.quest(text("Investigate the voice behind the bars", "循著呼救聲找到王宮守衛"), this.guardDoor);
-      } else {
-        this.updateObjective();
-      }
+      this.updateObjective();
     }
 
     updateObjective() {
@@ -204,16 +198,6 @@ export function createBiolabStory(Base, { text, cell, shot, actor, palace, gasp,
         this.ending().catch(error => this.sceneError(error));
         return;
       }
-      if (this.phase === "search" && this.defeated === game.script.bosses.length - 1) {
-        const { x, y } = this.guardDoor;
-        if (Math.hypot(game.player.x - x, game.player.y - y) <= 100 &&
-            game.walk.lineClear(game.player.x, game.player.y, x, y)) {
-          this.phase = "guard";
-          this.begin();
-          this.meetGuard().catch(error => this.sceneError(error));
-        }
-        return;
-      }
       if (game.nextBoss !== this.defeated || game.time < this.nextAt) return;
       const next = game.script.bosses[game.nextBoss];
       const spawn = game.spawnPoint();
@@ -222,54 +206,6 @@ export function createBiolabStory(Base, { text, cell, shot, actor, palace, gasp,
       this.updateObjective();
       music("boss");
       if (game.nextBoss === game.script.bosses.length) game.clearMobs();
-    }
-
-    async meetGuard() {
-      const game = this.g;
-      game.fadeMobs();
-      this.target = null;
-      const guard = cell(149, 162);
-      this.placePlayer(this.guardDoor, guard);
-      this.group(guard, { haru: cell(152, 167), lain: cell(147, 167), selene: cell(148, 165) });
-      this.guard = this.npc("npc_guard", guard.x, guard.y, game.player.x, game.player.y);
-      this.actors.push(this.guard);
-      const wide = shot(151, 177, 11, 150, 165, 46);
-      this.cut(wide);
-      await this.pan(wide, shot(150, 175, 9, 149, 165, 44), .7);
-      await this.say("guard", text("You… You're from Prontera! Please, get me out!", "你們……是普隆德拉來的？快放我出去！"));
-      await this.say("lain", text(
-        "I saw you at the wedding. You opened the gate for the carriage.",
-        "我見過你。婚禮那晚，是你替那輛馬車開的門。"));
-      await this.say("guard", text(
-        "The wedding? They locked me up three days before it.",
-        "婚禮？早在那之前三天，我就被關進來了。"));
-      await this.say("guard", text(
-        "They took six of us. Last night I saw the night watch go by… all six of us, in our uniforms.",
-        "我們一班六個人，全在這裡。昨晚有人來換哨……六個，穿著我們的制服。"));
-      await this.say("guard", text("The one carrying the keys had my face.", "拿著鑰匙的那個，長得跟我一模一樣。"));
-      await this.say("selene", text(
-        "Haru, Lain, get them out. Adventurer, the director's office is just beyond that passage.",
-        "Haru、Lain，帶他們出去。冒險者，穿過前面的通道就是所長室了。"));
-      this.hush();
-      await this.blackout(1, .4);
-      this.hideParty();
-      this.guard.view.visible = false;
-      const passage = cell(150, 149);
-      this.placePlayer(passage, cell(150, 140));
-      this.cut(shot(155, 161, 8, 150, 149, 48));
-      await this.blackout(0, .45);
-      await this.backToPlayer(.45);
-      this.startSecondWave();
-    }
-
-    startSecondWave() {
-      this.hideParty();
-      if (this.guard) this.guard.view.visible = false;
-      this.phase = "passage";
-      this.target = null;
-      this.nextAt = this.g.time + 2;
-      this.quest(text("Clear the passage to the director's office", "突破所長室前的通道"));
-      this.end();
     }
 
     async ending() {

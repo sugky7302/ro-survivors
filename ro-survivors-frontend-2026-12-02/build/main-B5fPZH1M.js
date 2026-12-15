@@ -8370,7 +8370,7 @@ async function Zi(...a){if(!X0){X0=!0;try{await YV(...a)}finally{X0=!1}}}let X0=
   }
   const showBiolabStory = s === BIOLAB_STORY_ID;
   const k=["fx_angelwing","fx_angelfeather"];
-  if (showBiolabStory) k.push("npc_princess", "npc_guard", "npc_lab_director");
+  if (showBiolabStory) k.push("npc_princess", "npc_lab_director");
   if (xn(s) >= 4) k.push(BIOLAB_AURA);
   if (s === CLOCK_TOWER_ID) re.str("str_stonecurse");
   const [M, , , glastActors, labActors, palace] = await Promise.all([

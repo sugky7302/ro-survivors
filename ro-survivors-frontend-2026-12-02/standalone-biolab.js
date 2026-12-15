@@ -46,7 +46,7 @@ export const BIOLAB_STAGE = {
   climb: 2.059, hpClimb: 2.091, mobHp: .791, mobAtk: .857, mobDmg: .75, gemExp: 1.38,
 };
 
-// The director's passage opens after the party rescues the guard.
+// Story encounters advance on each MVP defeat.
 export const BIOLAB_STORY = {
   ...BIOLAB_STAGE, story: "biolab", start: [192, 247],
   bosses: bosses.map(({ id }) => ({ id })),
