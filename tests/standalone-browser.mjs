@@ -9,6 +9,7 @@ import { verifySkillJewels } from "./skill-jewels-browser.mjs";
 import { verifyTalentGates } from "./talent-gates-browser.mjs";
 import { verifyFalcon } from "./falcon-browser.mjs";
 import { verifyMount } from "./mount-browser.mjs";
+import { verifyStealth } from "./stealth-browser.mjs";
 import { verifyInventoryEquip } from "./inventory-equip-browser.mjs";
 import { verifyCardScores, verifyMonsterCards } from "./monster-cards-browser.mjs";
 import { verifyGearDrops } from "./gear-drops-browser.mjs";
@@ -223,6 +224,8 @@ try {
   });
 
   console.log('Combat rules:',JSON.stringify(report.combatRules));
+  report.stealth = await verifyStealth(page);
+  console.log("Stealth:", JSON.stringify(report.stealth));
 
   report.jeweler = await page.evaluate(async () => {
     const t = window.__roTest, c = t.make('swordsman');
