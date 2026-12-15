@@ -482,9 +482,10 @@ try {
 
     const storm = Ec.lab_wizard[1];
     if (d(storm.name) !== "怒雷強擊" || storm.cd !== 7) throw Error("Unexpected Lord of Vermilion setup");
-    for (const scenario of ["normal", "fury", "escape", "interrupted"]) {
+    for (const scenario of ["normal", "fury", "inside", "escape", "interrupted"]) {
       const startX = player.x;
-      const wizard = g.spawnBoss("lab_wizard", startX - 150, player.y);
+      // At ranged attack distance the wizard is outside the player's warning circle.
+      const wizard = g.spawnBoss("lab_wizard", startX - 360, player.y);
       const ai = g.bossBrains.get(wizard), damage = [];
       try {
         if (scenario === "fury") {
@@ -497,21 +498,23 @@ try {
         g.hurtPlayer = (amount, source) => { if (source === wizard) damage.push(amount); };
         ai.update(g, 1/60);
         const started = g.time;
-        if (wizard.busyUntil < started + 5) throw Error("Wizard released the cast lock early");
+        if (wizard.busyUntil < started + 3 || wizard.busyUntil > started + 3.21)
+          throw Error("Wrong three-second cast lock: " + scenario);
         g.updateFxList(1000/60); // Cast and first render share the same tick.
-        for (let i = 1; i < 100; i++) {
+        for (let i = 1; i < 60; i++) {
           g.time = started + i * .05;
           g.updateFxList(50);
         }
-        g.time = started + 4.999;
+        g.time = started + 2.999;
         g.updateFxList(49);
-        if (damage.length) throw Error("Lightning before five seconds: " + scenario);
-        if (scenario === "escape") player.x += 180;
+        if (damage.length) throw Error("Lightning before three seconds: " + scenario);
+        if (scenario === "inside") player.x += 230;
+        if (scenario === "escape") player.x = wizard.x;
         if (scenario === "interrupted") g.vanishEnemy(wizard);
-        g.time = started + 5;
+        g.time = started + 3;
         g.updateFxList(1);
-        const inside = scenario === "normal" || scenario === "fury";
-        if (damage.length !== Number(inside) || (inside && damage[0] !== wizard.damage * 8))
+        const inside = scenario === "normal" || scenario === "fury" || scenario === "inside";
+        if (damage.length !== Number(inside) || (inside && damage[0] !== wizard.damage * 12))
           throw Error("Incorrect lightning strike: " + scenario);
         for (let i = 0; i < 15; i++) g.updateFxList(50);
         if (damage.length !== Number(inside)) throw Error("Repeated lightning damage");

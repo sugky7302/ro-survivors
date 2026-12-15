@@ -1413,12 +1413,13 @@ function showLabHeal(game, target, amount) {
   game.addNumber(amount, target.x, target.y, 110, pM, 1.8);
 }
 
-function labLordOfVermilion(game, wizard) {
-  const { x, y } = wizard, radius = 240;
-  const warning = 5000;
-  // Draw the whole danger area over the uneven lawn.
+function labLordOfVermilion(game, wizard, { aim }) {
+  // Lock the warning and the strike to the target's position at cast start.
+  const { x, y } = aim(), radius = 240;
+  const warning = 3000;
+  Ze(wizard, x, y);
   ke(game, wizard, { kind: "circle", x, y, r: radius, fixedWarning: true, overlay: true }, warning,
-    () => ue(game, wizard, 8),
+    () => ue(game, wizard, 12),
     () => {
       wizard.setState("attack");
       playVermilionBurst(game, x, y, radius, false);
@@ -1453,7 +1454,7 @@ const Ec={
   ],
   lab_wizard: [
     K("Fire Rain", 8, 650, Za(5, 78, 1200, .3, 200, 1.6, "fire")),
-    K("Lord of Vermilion", 7, 270, labLordOfVermilion),
+    K("Lord of Vermilion", 7, 420, labLordOfVermilion),
   ],
   lab_blacksmith: [
     K("Mammonite", 9, 150, labMammonite),
