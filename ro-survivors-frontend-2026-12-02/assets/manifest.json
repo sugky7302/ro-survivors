@@ -300,10 +300,10 @@
     "erend": "sprites/biolab_b1/erend.json",
     "rawrel": "sprites/biolab_b1/rawrel.json",
     "ygnizem": "sprites/biolab_b1/ygnizem.json",
-    "npc_lab_director": "sprites/biolab_b1/npc_lab_director.json",
     "lab_blacksmith": "sprites/biolab_b1/lab_blacksmith.json",
     "lab_assassin": "sprites/biolab_b1/lab_assassin.json",
-    "lab_hunter": "sprites/biolab_b1/lab_hunter.json"
+    "lab_hunter": "sprites/biolab_b1/lab_hunter.json",
+    "npc_lab_director": "sprites/biolab_b1/npc_lab_director.json"
   },
   "icons": {
     "job_knight": "icons/job_knight.png",
@@ -2335,7 +2335,8 @@
     "biolab_b1__attack_bow": "sounds/biolab_b1/biolab_b1__attack_bow.wav",
     "biolab_b1__attack_axe": "sounds/biolab_b1/biolab_b1__attack_axe.wav",
     "biolab_b1__attack_rod": "sounds/biolab_b1/biolab_b1__attack_rod.wav",
-    "biolab_b1__attack_sword": "sounds/geffen_dungeon/geffen_dungeon__swordman_attack.wav"
+    "biolab_b1__attack_sword": "sounds/geffen_dungeon/geffen_dungeon__swordman_attack.wav",
+    "biolab_b1__attack_katar": "sounds/biolab_b1/biolab_b1__attack_katar.wav"
   },
   "bgm": {
     "field": "bgm/field.mp3",

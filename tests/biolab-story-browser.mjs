@@ -7,6 +7,13 @@ import { BIOLAB_ID, BIOLAB_STORY_ID } from "../ro-survivors-frontend-2026-12-02/
 
 const root = new URL("../", import.meta.url);
 const results = new URL("test-results/biolab/", root);
+const provenance = JSON.parse(await readFile(new URL(
+  "ro-survivors-frontend-2026-12-02/assets/maps/lhz_dun01/import-provenance.json", root), "utf8"));
+for (const [id, sprite] of Object.entries({ lab_blacksmith: "harword", lab_assassin: "eremes", lab_hunter: "shecil" })) {
+  const monster = provenance.monsters.find(entry => entry.id === id);
+  assert.equal(monster?.source, "data/sprite/몬스터/" + sprite);
+  assert.equal(monster.sourceActions, 40);
+}
 await mkdir(results, { recursive: true });
 const server = spawn("python3", ["serve_local.py", "--no-browser", "--port", "0"], { cwd: fileURLToPath(root) });
 const mobs = {
@@ -43,7 +50,7 @@ try {
   await page.route("**/build/main-B5fPZH1M.js", route => route.fulfill({
     contentType: "text/javascript", body: source + `
       window.labTest = {
-        game: () => W, st, P3, Ff, An, We, cl, Ao, Ae, qi, Xe, ry,
+        game: () => W, st, P3, Ff, An, We, cl, Ao, Ae, qi, Xe, ry, bossAttackRate,
         make(id, slot, unlocked) {
           const hero = {
             ...OI("knight"), id, slot, job:"knight", name:"實驗室" + slot,
@@ -141,6 +148,8 @@ try {
       if (!boss || !game.spawnable(boss.x, boss.y)) throw Error("Missing or unreachable experiment");
       if (boss.def.boss !== "mvp" || game.bossBrains.get(boss).skills.length < 2) throw Error("Missing MVP skills");
       ids.push(boss.def.id);
+      game.damageEnemy(boss, Math.ceil(boss.maxHp * .6), {src:"bash", final:true});
+      if (boss.tierFury || boss.hp >= boss.maxHp / 2) throw Error("Story MVP hit the T4 gate: " + boss.def.id);
       game.forceKill(boss);
     }
     return ids;
@@ -228,8 +237,13 @@ try {
       const boss = g.bosses[0];
       if (!boss || !g.spawnable(boss.x,boss.y) || boss.def.boss !== "mvp") throw Error("No MVP at " + t);
       if (t !== 180 * (fights.length + 1) || g.mvpTimed !== (t === 540)) throw Error("Wrong timer at " + t);
+      const damage = boss.damage, speed = boss.speedMult;
       g.damageEnemy(boss,boss.maxHp*2,{src:"bash",final:true});
-      if (!boss.tierFury) throw Error("Missing T4 fury");
+      if (!boss.tierFury || boss.hp !== Math.floor(boss.maxHp / 2) ||
+          Math.abs(boss.furyUntil - g.time - .6) > 1e-6 || boss.damage !== damage * 2 ||
+          boss.speedMult !== speed * 2 || window.labTest.bossAttackRate(boss) !== 2) {
+        throw Error("Incorrect T4 fury for " + boss.def.id);
+      }
       g.time += 1;
       g.forceKill(boss);
       fights.push(boss.def.id);
