@@ -106,7 +106,7 @@
               @if (canEditSockets(eq)) {
                 <button type="button" roButton size="small" variant="primary" [attr.data-open-gear-socket]="eq.uid"
                   (click)="openGearSockets.emit(eq.uid)">
-                  {{ 'npc.jeweler.socket' | translate }}
+                  {{ 'equipment.sockets.socket' | translate }}
                 </button>
               }
               <button type="button" roButton size="small" (click)="unequipSlot.emit(selectedSlot())">
@@ -201,7 +201,7 @@
             @if (cand.gear.uid !== currentEquippedGear()?.uid && canEditSockets(cand.gear)) {
               <button type="button" roButton size="small" [attr.data-open-gear-socket]="cand.gear.uid"
                 (click)="openGearSockets.emit(cand.gear.uid)">
-                {{ 'npc.jeweler.socket' | translate }}
+                {{ 'equipment.sockets.socket' | translate }}
               </button>
             }
             @if (!cand.holder) {

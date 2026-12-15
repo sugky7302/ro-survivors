@@ -98,7 +98,7 @@ function statusRows(remainingMs: number, stacks: number, t: Translator, charges 
 
 /** 顯示增益的實際有效數值與剩餘時間。 */
 function buffView(buff: BattleBuffState, t: Translator): PlayerStatusHudView | undefined {
-  const effect = BUFF_EFFECTS[buff.id];
+  const effect = BUFF_EFFECTS[buff.id.slice(buff.id.indexOf('.') + 1)];
   if (!effect || buff.remainingMs <= 0 || buff.stacks <= 0) return undefined;
   const [key, format, icon] = effect;
   const labelKey = 'hud.runTooltip.effect.' + key;

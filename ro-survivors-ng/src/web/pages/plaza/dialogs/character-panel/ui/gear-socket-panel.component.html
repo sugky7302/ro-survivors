@@ -4,7 +4,7 @@
   <button type="button" roButton size="small" (click)="closed.emit()">{{ 'card.panel.done' | translate }}</button>
 </header>
 @if (selectedGear(); as gear) {
-  <h3 class="work-heading">{{ 'npc.jeweler.layout.holes' | translate }}</h3>
+  <h3 class="work-heading">{{ 'equipment.sockets.layout.holes' | translate }}</h3>
   @if (gear.baseProgress || gear.forge !== undefined) {
     <div class="jw-hole-grid" data-forge-holes>
       @for (hole of forgeHoles(gear); track hole.id) {
@@ -16,7 +16,7 @@
           <strong>{{ ('equipment.sockets.' + hole.kind) | translate }} {{ hole.index + 1 }}</strong>
           <span class="work-muted">{{ socketName(hole) }}</span>
           @if (isMarked(hole.id)) {
-            <small>{{ 'npc.jeweler.layout.marked' | translate }}</small>
+            <small>{{ 'equipment.sockets.layout.marked' | translate }}</small>
           }
         </button>
       }
@@ -36,7 +36,7 @@
       } @empty {
         <div class="work-box jw-stock-empty">
           <p [class.ro-shortage]="emptyHole?.value === null">
-            {{ (emptyHole?.value === null ? 'equipment.sockets.noCompatible' : 'npc.jeweler.layout.chooseEmpty') | translate }}
+            {{ (emptyHole?.value === null ? 'equipment.sockets.noCompatible' : 'equipment.sockets.layout.chooseEmpty') | translate }}
           </p>
         </div>
       }
@@ -67,7 +67,7 @@
           <span class="ro-shortage"> · {{ 'equipment.rune.missing' | translate: { runes: entry.missing.join(' → ') } }}</span>
         </p>
       } @empty {
-        <p class="work-muted">{{ 'npc.jeweler.layout.noRuneWord' | translate }}</p>
+        <p class="work-muted">{{ 'equipment.sockets.layout.noRuneWord' | translate }}</p>
       }
     </details>
     @if (equippedWords().length || character().runeWordChoice) {
@@ -104,7 +104,7 @@
         @if (shortKafra) {
           <span class="ro-shortage">{{ 'npc.workshop.missingKafra' | translate: { count: removalCost() - stash().kafra } }}</span>
         } @else {
-          {{ 'npc.jeweler.layout.markedCount' | translate: { count: markedHoles().length } }}
+          {{ 'equipment.sockets.layout.markedCount' | translate: { count: markedHoles().length } }}
         }
       </p>
       <button type="button" roButton variant="primary" data-forge-remove

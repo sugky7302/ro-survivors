@@ -266,7 +266,7 @@ import { getSkill } from '@game/skills';
               @if (canEditSockets(gear)) {
                 <button type="button" roButton size="small" [attr.data-open-gear-socket]="gear.uid"
                   (click)="openGearSockets.emit(gear.uid)">
-                  {{ 'npc.jeweler.socket' | translate }}
+                  {{ 'equipment.sockets.socket' | translate }}
                 </button>
               }
               <button

@@ -48,7 +48,11 @@
     "shortDust": "Not enough gem dust"
   },
   "blacksmith": {
-    "services": {"refine": "Enhance", "forge": "Forge", "sockets": "Socket"},
+    "services": {
+      "refine": "Enhance",
+      "forge": "Forge",
+      "sockets": "Socket"
+    },
     "upgrade": {
       "forgeDust": "Forge Dust",
       "balance": "Cost {cost} · Owned {owned}",
@@ -193,42 +197,6 @@
       "shoes": "Footgear",
       "weapon": "Weapon"
     }
-  },
-  "jeweler": {
-    "layout": {
-      "holes": "Sockets",
-      "holeCount": "{count} socket(s)",
-      "chooseEmpty": "Select an empty socket to insert an item.",
-      "noRuneWord": "This item cannot form a rune word yet.",
-      "marked": "Marked for removal",
-      "noMarked": "No sockets marked for removal",
-      "markedCount": "{count} socket(s) marked for removal",
-      "legacyRemoval": "Removing a legacy jewel destroys it."
-    },
-    "break": "Break",
-    "color": {
-      "aquamarine": "Aquamarine",
-      "citrine": "Citrine",
-      "emerald": "Emerald",
-      "ruby": "Ruby",
-      "topaz": "Topaz"
-    },
-    "craft": "Craft",
-    "gemDust": "Gem dust",
-    "highRarityWarning": "There are epic or legendary gems among the marked ones.",
-    "job": {
-      "acolyte": "acolyte",
-      "archer": "archer",
-      "mage": "mage",
-      "merchant": "merchant",
-      "swordsman": "swordsman",
-      "thief": "thief"
-    },
-    "noGear": "You have no tier 3 pieces. Only gear from tier 3 stages has a gem socket.",
-    "noJewels": "You have no gems. Green ones drop from the bosses of tier 3 stages.",
-    "replacementWarning": "The gem it has now ({what}) will break and give you nothing.",
-    "socket": "Socket",
-    "unequip": "Unequip"
   },
   "kafra": {
     "capacity": "Save {count} presets per character in this browser.",

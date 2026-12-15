@@ -31,12 +31,6 @@
       "text:Job Lv": 1
     }
   },
-  "src/web/pages/plaza/dialogs/jeweler/ui/jeweler-dialog.component.ts": {
-    "reason": "動態模板片段",
-    "values": {
-      "text:Q: %": 1
-    }
-  },
   "src/web/ui/pause-summary/ui/pause-summary.component.ts": {
     "reason": "RO 慣用縮寫（原作以字面呈現，不翻譯）：Base Lv / Job Lv / DPS",
     "values": {

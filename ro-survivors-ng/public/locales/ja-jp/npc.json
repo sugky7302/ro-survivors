@@ -48,7 +48,11 @@
     "shortDust": "宝石の粉が不足"
   },
   "blacksmith": {
-    "services": {"refine": "強化", "forge": "鍛造", "sockets": "装着"},
+    "services": {
+      "refine": "強化",
+      "forge": "鍛造",
+      "sockets": "装着"
+    },
     "upgrade": {
       "forgeDust": "鍛造の粉",
       "balance": "必要 {cost} · 所持 {owned}",
@@ -193,42 +197,6 @@
       "shoes": "靴",
       "weapon": "武器"
     }
-  },
-  "jeweler": {
-    "layout": {
-      "holes": "スロット",
-      "holeCount": "{count}個のスロット",
-      "chooseEmpty": "アイテムを装着する空きスロットを選んでください。",
-      "noRuneWord": "この装備で組み合わせられるルーンワードはありません。",
-      "marked": "取り外し対象",
-      "noMarked": "取り外すスロットが選ばれていません",
-      "markedCount": "{count}個のスロットを選択中",
-      "legacyRemoval": "旧式の宝石は取り外すと消失します。"
-    },
-    "break": "砕く",
-    "color": {
-      "aquamarine": "アクアマリン",
-      "citrine": "シトリン",
-      "emerald": "エメラルド",
-      "ruby": "ルビー",
-      "topaz": "トパーズ"
-    },
-    "craft": "作る",
-    "gemDust": "宝石の粉",
-    "highRarityWarning": "選択中にエピックかレジェンドの宝石があります。",
-    "job": {
-      "acolyte": "acolyte",
-      "archer": "archer",
-      "mage": "mage",
-      "merchant": "merchant",
-      "swordsman": "swordsman",
-      "thief": "thief"
-    },
-    "noGear": "ティア3の装備がありません。宝石の穴があるのはティア3ステージの装備だけです。",
-    "noJewels": "宝石がありません。緑の宝石はティア3ステージのボスが落とします。",
-    "replacementWarning": "今の宝石（{what}）は砕け、何も得られません。",
-    "socket": "はめ込む",
-    "unequip": "外す"
   },
   "kafra": {
     "capacity": "このブラウザーではキャラクターごとに{count}組保存できます。",

@@ -1,3 +1,5 @@
+> **已淘汰**：新系統移除珠寶商與寶石（見 [new-system 計畫](../new-system~20261214/PLAN.md)）。本文只保留歷史決策紀錄，供 USER-REQUESTS 連結。
+
 # 珠寶匠與寶石系統（`jeweler`）
 
 ## 1. 目標

@@ -48,7 +48,11 @@
     "shortDust": "寶石粉不足"
   },
   "blacksmith": {
-    "services": {"refine": "強化", "forge": "鑄造", "sockets": "鑲嵌"},
+    "services": {
+      "refine": "強化",
+      "forge": "鑄造",
+      "sockets": "鑲嵌"
+    },
     "upgrade": {
       "forgeDust": "鑄造粉塵",
       "balance": "需 {cost} · 持有 {owned}",
@@ -193,42 +197,6 @@
       "shoes": "鞋子",
       "weapon": "武器"
     }
-  },
-  "jeweler": {
-    "layout": {
-      "holes": "孔位",
-      "holeCount": "{count} 個孔位",
-      "chooseEmpty": "請選擇要鑲入物品的空孔。",
-      "noRuneWord": "這件裝備目前沒有可組成的符文之語。",
-      "marked": "已標記拆卸",
-      "noMarked": "尚未標記要拆卸的孔位",
-      "markedCount": "已標記 {count} 個孔位",
-      "legacyRemoval": "舊制寶石拆下時會銷毀。"
-    },
-    "break": "粉碎",
-    "color": {
-      "aquamarine": "海藍寶",
-      "citrine": "黃水晶",
-      "emerald": "祖母綠",
-      "ruby": "紅寶石",
-      "topaz": "黃玉"
-    },
-    "craft": "製作",
-    "gemDust": "寶石粉",
-    "highRarityWarning": "標記的寶石中有史詩或傳說品質。",
-    "job": {
-      "acolyte": "acolyte",
-      "archer": "archer",
-      "mage": "mage",
-      "merchant": "merchant",
-      "swordsman": "swordsman",
-      "thief": "thief"
-    },
-    "noGear": "你沒有第 3 階裝備。只有第 3 階關卡的裝備有寶石孔。",
-    "noJewels": "你沒有寶石。綠色寶石會從第 3 階關卡的頭目身上掉落。",
-    "replacementWarning": "目前的寶石（{what}）會碎掉，不會得到任何東西。",
-    "socket": "鑲嵌",
-    "unequip": "卸下"
   },
   "kafra": {
     "capacity": "每個角色可在此瀏覽器儲存 {count} 組配裝。",

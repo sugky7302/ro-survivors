@@ -48,7 +48,11 @@
     "shortDust": "Pó de gema insuficiente"
   },
   "blacksmith": {
-    "services": {"refine": "Melhorar", "forge": "Forjar", "sockets": "Encaixar"},
+    "services": {
+      "refine": "Melhorar",
+      "forge": "Forjar",
+      "sockets": "Encaixar"
+    },
     "upgrade": {
       "forgeDust": "Pó de forja",
       "balance": "Custo {cost} · Você tem {owned}",
@@ -193,42 +197,6 @@
       "shoes": "Calçados",
       "weapon": "Arma"
     }
-  },
-  "jeweler": {
-    "layout": {
-      "holes": "Encaixes",
-      "holeCount": "{count} encaixe(s)",
-      "chooseEmpty": "Selecione um encaixe vazio para inserir um item.",
-      "noRuneWord": "Este equipamento ainda não pode formar uma palavra rúnica.",
-      "marked": "Marcado para remoção",
-      "noMarked": "Nenhum encaixe marcado para remoção",
-      "markedCount": "{count} encaixe(s) marcado(s) para remoção",
-      "legacyRemoval": "Remover uma joia antiga a destrói."
-    },
-    "break": "Quebrar",
-    "color": {
-      "aquamarine": "Água-marinha",
-      "citrine": "Citrino",
-      "emerald": "Esmeralda",
-      "ruby": "Rubi",
-      "topaz": "Topázio"
-    },
-    "craft": "Criar",
-    "gemDust": "Pó de gema",
-    "highRarityWarning": "Há gemas épicas ou lendárias entre as marcadas.",
-    "job": {
-      "acolyte": "acolyte",
-      "archer": "archer",
-      "mage": "mage",
-      "merchant": "merchant",
-      "swordsman": "swordsman",
-      "thief": "thief"
-    },
-    "noGear": "Você não tem peças de tier 3. Só o equipamento dos stages de tier 3 tem encaixe de gema.",
-    "noJewels": "Você não tem gemas. As verdes caem dos chefes dos stages de tier 3.",
-    "replacementWarning": "A gema que ela tem agora ({what}) vai quebrar e não te dará nada.",
-    "socket": "Engastar",
-    "unequip": "Desequipar"
   },
   "kafra": {
     "capacity": "Salve {count} conjuntos por personagem neste navegador.",

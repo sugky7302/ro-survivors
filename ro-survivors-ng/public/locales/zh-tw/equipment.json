@@ -3022,7 +3022,22 @@
     "noCompatible": "倉庫沒有可鑲入的物品。",
     "removeFor": "確認拆卸 · {kafra} 卡普拉點數",
     "removeTitle": "拆卸所選物品",
-    "removeHint": "支付 {kafra} 卡普拉點數，將所選物品退回倉庫。"
+    "removeHint": "支付 {kafra} 卡普拉點數，將所選物品退回倉庫。",
+    "layout": {
+      "holes": "孔位",
+      "chooseEmpty": "請選擇要鑲入物品的空孔。",
+      "noRuneWord": "這件裝備目前沒有可組成的符文之語。",
+      "marked": "已標記拆卸",
+      "markedCount": "已標記 {count} 個孔位"
+    },
+    "socket": "鑲嵌",
+    "color": {
+      "aquamarine": "海藍寶",
+      "citrine": "黃水晶",
+      "emerald": "祖母綠",
+      "ruby": "紅寶石",
+      "topaz": "黃玉"
+    }
   },
   "catalogText": {
     "t28c997c093ef": "普通",
