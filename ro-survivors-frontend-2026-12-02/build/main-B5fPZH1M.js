@@ -1410,7 +1410,7 @@ function labMammonite(game, smith, { aim }) {
   const warning = 1200, radius = 80;
   Ze(smith, x, y);
   ke(game, smith, { kind: "circle", x, y, r: radius }, warning,
-    () => { if (canPyramidMeleeHit(game, smith, game.player)) ue(game, smith, 2); },
+    () => { if (canPyramidMeleeHit(game, smith, game.player)) ue(game, smith, 3); },
     () => {
       smith.setState("attack");
       Fe(game, "gold", x, y, radius);
@@ -1433,7 +1433,7 @@ const Ec={
     K("Storm Circle", 7, 270, ba(240, 1250, 1.9, "thunder")),
   ],
   lab_blacksmith: [
-    K("Mammonite", 6, 150, labMammonite),
+    K("Mammonite", 9, 150, labMammonite),
     K("Hammer Fall", 9, 260, ba(230, 1300, 2.2)),
   ],
   lab_assassin: [

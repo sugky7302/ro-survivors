@@ -453,14 +453,14 @@ try {
     const knight = g.spawnBoss("lab_knight", player.x - 120, player.y);
     const priest = g.spawnBoss("lab_priest", player.x + 160, player.y);
     const heal = Ec.lab_priest[1], brain = g.bossBrains.get(priest);
-    if (d(heal.name) !== "治癒術" || heal.cd !== 9 || heal.can(g, priest)) throw Error("Unexpected Heal setup");
+    if (d(heal.name) !== "治癒術" || heal.cd !== 14 || heal.can(g, priest)) throw Error("Unexpected Heal setup");
     knight.hp = Math.round(knight.maxHp * .7);
     priest.hp = Math.round(priest.maxHp * .8);
     const initial = [knight.hp, priest.hp, g.hp];
     brain.ready.fill(60);
     brain.ready[1] = brain.gcd = 0;
     brain.update(g, 1/60);
-    if (brain.ready[1] !== 9 || knight.hp !== initial[0] + Math.round(knight.maxHp * .05) ||
+    if (brain.ready[1] !== 14 || knight.hp !== initial[0] + Math.round(knight.maxHp * .05) ||
         priest.hp !== initial[1] || g.hp !== initial[2]) throw Error("Heal must select one boss by HP percentage");
     g.damageEnemy(knight, knight.maxHp, { src:"bash", final:true });
     const half = knight.hp;
@@ -474,7 +474,7 @@ try {
 
     const smith = g.spawnBoss("lab_blacksmith", player.x - 95, player.y);
     const strike = Ec.lab_blacksmith[0];
-    if (d(strike.name) !== "金錢攻擊" || strike.cd !== 6) throw Error("Unexpected Mammonite setup");
+    if (d(strike.name) !== "金錢攻擊" || strike.cd !== 9) throw Error("Unexpected Mammonite setup");
     const hits = [], x = player.x, coins = g.zeny;
     g.hurtPlayer = (damage, source) => { if (source === smith) hits.push(damage); };
     try {
@@ -486,7 +486,7 @@ try {
         if (hits.length !== (dodge ? 0 : 1) || smith.x !== x-95 || smith.y !== player.y || g.zeny !== coins)
           throw Error("Mammonite moved, charged Zeny or hit outside the warning");
       }
-      if (hits[0] !== smith.damage * 2) throw Error("Wrong Mammonite damage");
+      if (hits[0] !== smith.damage * 3) throw Error("Wrong Mammonite damage");
     } finally {
       player.x = x;
       g.hurtPlayer = hurtPlayer;

@@ -84,7 +84,7 @@ function healTarget(game, priest) {
 
 export function createLabHeal(showHeal) {
   return {
-    name: "Heal", cd: 9, range: 620,
+    name: "Heal", cd: 14, range: 620,
     can: (game, priest) => !!healTarget(game, priest),
     run(game, priest) {
       priest.setState("attack");
