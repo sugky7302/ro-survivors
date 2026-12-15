@@ -1,3 +1,5 @@
+import { fetchAsset } from "./standalone-asset-timeout.js";
+
 // The original JS methods on the game are the reference implementation.
 // Compilation is shared; each active world gets its own index and body buffer.
 const wasmUrl = new URL("./build/collision.wasm", import.meta.url);
@@ -9,7 +11,9 @@ export function createCollisionLoader(fetcher = (...args) => fetch(...args)) {
   async function load() {
     if (typeof WebAssembly === "undefined") return null;
     try {
-      const response = await fetcher(wasmUrl, { signal: AbortSignal.timeout(10000) });
+      // May queue behind assets on a cold connection. Combat already runs
+      // on JS, so allow the module to arrive during a long first load.
+      const response = await fetchAsset(fetcher, wasmUrl, { priority: "high" });
       if (!response.ok) return null;
       // Works on static hosts which serve .wasm as application/octet-stream.
       compiled = await WebAssembly.compile(await response.arrayBuffer());

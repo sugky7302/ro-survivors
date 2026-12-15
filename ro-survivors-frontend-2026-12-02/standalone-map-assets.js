@@ -1,3 +1,5 @@
+import { fetchAsset } from "./standalone-asset-timeout.js";
+
 // Grid lengths describe decoded bytes. Some maps have no walls, and shared
 // scenery files can contain vertices beyond the last mesh used on this map.
 function gridSize(width, height) {
@@ -14,8 +16,8 @@ export function createMapReader(fetcher = fetch) {
   const failed = new Set();
   async function read(url, decode) {
     try {
-      const response = await fetcher(url, {
-        signal: AbortSignal.timeout(30000), cache: failed.has(url) ? "reload" : "default",
+      const response = await fetchAsset(fetcher, url, {
+        cache: failed.has(url) ? "reload" : "default",
       });
       if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
       const data = await decode(response);
@@ -59,12 +61,21 @@ export function createMapReader(fetcher = fetch) {
     return { ...info, textures, waterTextures, themeWater: info.themeWater && Object.fromEntries(themes), data: new Float32Array(data) };
   }
 
-  return async function readMap(name, path, loadTexture) {
+  return async function readMap(name, path, loadTexture, loadAmbient = true, media = null) {
     const map = await json(path);
     const folder = path.slice(0, path.lastIndexOf("/") + 1);
     const urls = [];
-    const texture = file => {
+    const packed = media?.textures(name);
+    const texture = async file => {
       const url = folder + file;
+      const compact = packed && await packed(file);
+      if (compact) {
+        try {
+          const result = await loadTexture(compact);
+          urls.push(compact);
+          return result;
+        } catch { /* Unsupported codecs fall back independently. */ }
+      }
       urls.push(url);
       return loadTexture(url);
     };
@@ -78,7 +89,7 @@ export function createMapReader(fetcher = fetch) {
       collision && binary(folder + collision.file, 1, gridSize(collision.w, collision.h)),
       altitude && binary(folder + altitude.file, 16, gridSize(altitude.w, altitude.h)),
       Promise.all((map.themes ?? []).map(async theme => ({ id: theme.id, cells: await cellsFor(theme.cells) }))),
-      map.ambient && json(folder + map.ambient),
+      loadAmbient && map.ambient && json(folder + map.ambient),
       map.models && models(folder, map.models, texture),
       texture(map.atlas), texture(map.shadow), texture(map.light),
     ]);
@@ -111,7 +122,7 @@ export async function requireSheets(scene, ids, fetcher = fetch) {
   for (const id of unique) {
     const sheet = scene.sheetInfo(id);
     if (!sheet?.url || sheet.loaded || !failedSheets.has(sheet)) continue;
-    const response = await fetcher(sheet.url, { cache: "reload", signal: AbortSignal.timeout(30000) });
+    const response = await fetchAsset(fetcher, sheet.url, { cache: "reload" }, 30000);
     if (!response.ok) throw Error(`${sheet.url}: HTTP ${response.status}`);
     await response.arrayBuffer();
   }

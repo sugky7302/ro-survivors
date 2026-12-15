@@ -1,3 +1,6 @@
+import { createEntryMedia } from "./standalone-entry-media.js";
+import { fetchAsset } from "./standalone-asset-timeout.js";
+
 // Only these HUD / pickup icons are used by the renderer. DOM images retain
 // their original URLs and the browser fetches them as they become visible.
 export const battleIcons = Object.freeze([
@@ -28,7 +31,7 @@ async function forEachLimited(items, limit, run) {
 
 function reader(fetcher, timeout) {
   return async (url, cache = "default") => {
-    const response = await fetcher(url, { cache, signal: AbortSignal.timeout(timeout) });
+    const response = await fetchAsset(fetcher, url, { cache, priority: "high" }, timeout);
     if (!response.ok) throw Error(`Startup asset HTTP ${response.status}`);
     return response;
   };
@@ -47,8 +50,8 @@ async function unpack(pack, assets, get, compressed) {
 // Both generations of the index are supported during a rolling deployment.
 // A bad pack is discarded as a unit. The original files remain authoritative.
 export async function loadStartupAssets(manifest, {
-  base = document.baseURI, fetcher = fetch, maxConcurrent = 4, timeout = 30000,
-  phase = "startup", index,
+  base = document.baseURI, fetcher = fetch, maxConcurrent = 4, timeout = 90000,
+  phase = "startup", index, verified,
 } = {}) {
   const assets = new URL("assets/", base);
   const get = reader(fetcher, timeout);
@@ -69,7 +72,7 @@ export async function loadStartupAssets(manifest, {
     let failed = 0;
     await forEachLimited(group.packs, Math.max(1, Math.min(8, Math.floor(maxConcurrent) || 1)), async pack => {
       try {
-        const data = await unpack(pack, assets, get, compressed);
+        const data = verified?.get(pack) ?? await unpack(pack, assets, get, compressed);
         const batch = Object.entries(data).map(([file, value]) => {
           const url = new URL(file, assets).href;
           if (!/^[\w./-]+$/.test(file) || file.split("/").some(s => !s || s === "." || s === "..") ||
@@ -81,6 +84,7 @@ export async function loadStartupAssets(manifest, {
         });
         if (entries.size + batch.length > group.entries) throw Error("Invalid startup pack count");
         for (const [url, value] of batch) entries.set(url, value);
+        verified?.set(pack, data);
       } catch { failed++; }
     });
     if (failed || entries.size !== group.entries) {
@@ -114,6 +118,10 @@ export async function prepareAssets(scene, { manifestUrl, loadTexture, createShe
     for (const [id, file] of Object.entries(manifest[name])) scene[name].set(id, "assets/" + file);
   }
   const catalog = await loadStartupAssets(manifest, { base, fetcher, index });
+  scene.entryMedia = catalog.packed && index?.version === 2
+    ? createEntryMedia(index.media, base, fetcher) : null;
+  scene.silentMaps = new Set(catalog.packed && index?.version === 2 && Array.isArray(index.silentMaps)
+    ? index.silentMaps : []);
   const sprites = Object.entries(manifest.sprites);
   let completed = 0;
   await forEachLimited(sprites, 8, async ([id, file]) => {
@@ -125,18 +133,31 @@ export async function prepareAssets(scene, { manifestUrl, loadTexture, createShe
     progress?.(++completed / sprites.length);
   });
 
-  // V1 already included battle textures. Reuse those on older deployments.
+  // Only start battle preparation at launch. The item icon pack may already
+  // be available from the plaza, or still in flight on a quick departure.
   const legacy = index?.version === 1 ? catalog : null;
-  let pending;
-  return () => pending ??= prepareBattle(scene, loadTexture, legacy, { base, fetcher, index }).catch(error => {
+  const verified = new Map();
+  let pending, battleCatalog;
+  const battleAssets = () => {
+    if (legacy) return Promise.resolve(legacy);
+    if (!battleCatalog) {
+      battleCatalog = loadStartupAssets(manifest, { base, fetcher, index, phase: "battle", verified });
+    }
+    return battleCatalog;
+  };
+  return () => pending ??= prepareBattle(scene, loadTexture, battleAssets()).then(() => {
+    verified.clear();
+    battleCatalog = null;
+  }).catch(error => {
+    battleCatalog = null;
     pending = null;
     throw error;
   });
 }
 
-async function prepareBattle(scene, loadTexture, legacy, options) {
+async function prepareBattle(scene, loadTexture, assets) {
   const manifest = scene.manifest;
-  const catalog = legacy ?? await loadStartupAssets(manifest, { ...options, phase: "battle" });
+  const [catalog] = await Promise.all([assets, scene.entryMedia?.loadItems()]);
   const textures = [
     ...battleIcons.map(id => [scene.iconTextures, id, manifest.icons[id]]),
     ...Object.entries(manifest.items ?? {}).map(([id, item]) => [scene.itemTextures, Number(id), item.icon]),
@@ -144,7 +165,9 @@ async function prepareBattle(scene, loadTexture, legacy, options) {
   ];
   await forEachLimited(textures, 8, async ([target, id, file]) => {
     if (target.has(id)) return;
-    const texture = await loadTexture(catalog.image("assets/" + file));
+    const url = "assets/" + file;
+    const source = scene.entryMedia?.thumbnail(url) ?? url;
+    const texture = await loadTexture(source === url ? catalog.image(url) : source);
     if (target !== scene.fxTextures) texture.source.scaleMode = "nearest";
     target.set(id, texture);
   });

@@ -1,12 +1,34 @@
-import { readFile, writeFile, mkdir, readdir, rm } from "node:fs/promises";
+import { readFile, writeFile, mkdir, readdir, rm, stat } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { gzipSync } from "node:zlib";
+import { build } from "esbuild";
+import { buildEntryMedia } from "./build-entry-media.mjs";
 import { battleIcons, eagerSheet } from "../ro-survivors-frontend-2026-12-02/standalone-startup-assets.js";
 
 export const digest = body => createHash("sha256").update(body).digest("hex");
 const game = fileURLToPath(new URL("../ro-survivors-frontend-2026-12-02/", import.meta.url));
+
+// Follow only static imports. The town, optional mods and dynamic renderers
+// stay lazy. The output graph is inspected, not shipped as a second bundle.
+export async function startupModules(root, html) {
+  const entry = html.match(/<script type="module" crossorigin src="\.\/(build\/main-[^"]+\.js)"/)?.[1];
+  if (!entry) throw Error("Missing main module");
+  const { metafile: { inputs } } = await build({
+    absWorkingDir: path.resolve(root), entryPoints: [entry], write: false, bundle: true,
+    format: "esm", metafile: true, logLevel: "silent",
+  });
+  const seen = new Set([entry]);
+  for (const name of seen) {
+    for (const dep of inputs[name].imports) {
+      if (!dep.external && dep.kind === "import-statement") seen.add(dep.path);
+    }
+  }
+  seen.delete(entry);
+  for (const [,name] of html.matchAll(/<link rel="modulepreload" crossorigin href="\.\/([^"]+)"/g)) seen.delete(name);
+  return [...seen].sort();
+}
 
 export async function startupEntries(root = game) {
   const assets = path.join(root, "assets");
@@ -23,7 +45,6 @@ export async function startupEntries(root = game) {
   }
   const battle = new Set([
     ...battleIcons.map(id => manifest.icons[id]),
-    ...Object.values(manifest.items ?? {}).map(item => item.icon),
     ...Object.values(manifest.fxTextures ?? {}),
     ...Object.values(manifest.str ?? {}),
   ]);
@@ -36,7 +57,23 @@ export async function startupEntries(root = game) {
     }
     return entries;
   }
-  return { manifest, startup: await collect(startup), battle: await collect(battle) };
+  // Upstream map metadata may name ambient sounds omitted from the web build.
+  // Do not prefetch those directories or keep retrying missing clips in combat.
+  const silentMaps = [];
+  for (const [id, file] of Object.entries(manifest.maps ?? {})) {
+    const map = JSON.parse(await read(file));
+    if (!map.ambient) continue;
+    const folder = path.posix.dirname(file);
+    const { files } = JSON.parse(await read(path.posix.join(folder, map.ambient)));
+    const available = await Promise.all(files.map(async clip => {
+      const name = path.posix.join(folder, clip);
+      if (path.isAbsolute(name) || name.split("/").includes("..")) throw Error("Invalid map sound path");
+      try { return (await stat(path.join(assets, name))).isFile(); }
+      catch (error) { if (error.code === "ENOENT") return false; throw error; }
+    }));
+    if (!available.some(Boolean)) silentMaps.push(id);
+  }
+  return { manifest, silentMaps, startup: await collect(startup), battle: await collect(battle) };
 }
 
 function packFiles(entries) {
@@ -73,11 +110,12 @@ function packFiles(entries) {
 }
 
 export async function buildStartupPacks(root = game) {
-  const { manifest, startup, battle } = await startupEntries(root);
+  const { manifest, silentMaps, startup, battle } = await startupEntries(root);
   const assets = path.join(root, "assets"), directory = path.join(assets, "packs");
   await mkdir(directory, { recursive: true });
   const keep = new Set();
-  const index = { version: 2, manifestHash: digest(JSON.stringify(manifest)) };
+  const index = { version: 2, manifestHash: digest(JSON.stringify(manifest)), silentMaps,
+    media: await buildEntryMedia(root) };
   for (const [phase, entries] of Object.entries({ startup, battle })) {
     const packs = packFiles(entries);
     for (const pack of packs) {
@@ -88,6 +126,15 @@ export async function buildStartupPacks(root = game) {
     console.log(`${phase}: ${entries.length} files in ${packs.length} packs (${packs.reduce((n, p) => n + p.body.length, 0)} bytes)`);
   }
   await writeFile(path.join(assets, "startup-packs.json"), JSON.stringify(index, null, 2) + "\n");
+  // The browser can fetch title packs while it parses the main module graph.
+  const page = path.join(root, "index.html");
+  const html = (await readFile(page, "utf8")).replace(/^    <link data-startup-(pack|module) .*\n/gm, "");
+  const modules = await startupModules(root, html);
+  const imports = modules.map(name =>
+    `    <link data-startup-module rel="modulepreload" crossorigin href="./${name}" />\n`).join("");
+  const hints = index.startup.packs.map(pack =>
+    `    <link data-startup-pack rel="preload" as="fetch" fetchpriority="low" crossorigin href="./assets/${pack.file}" />\n`).join("");
+  await writeFile(page, html.replace("  </head>", imports + hints + "  </head>"));
   for (const file of await readdir(directory)) {
     if (/^startup-[a-f0-9]{16}\.(json|bin)$/.test(file) && !keep.has(file)) await rm(path.join(directory, file));
   }
