@@ -23,6 +23,10 @@ export interface BoardRuneDef {
   readonly thresholdLevel?: number;
   /** 效果識別碼，由戰鬥端解讀。 */
   readonly effectId?: string;
+  /** 由原天賦節點轉換而來時，保存該節點識別碼。裝上等同於該節點滿階。 */
+  readonly talentId?: string;
+  /** 轉換自天賦節點的原階數上限，效果以滿階計算。 */
+  readonly maxRank?: number;
 }
 
 /** 一組盤面。只保存符文 id，同名不重複。 */

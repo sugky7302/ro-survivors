@@ -162,3 +162,10 @@ export function sanitizeRuneBoard(raw: unknown, character: RuneBoardCharacter): 
     ? source.active as number : 0;
   return { version: 1, inventory, layouts: safe, active };
 }
+
+/** 把盤面上由天賦轉成的符文還原為滿階配點，供既有戰鬥計算沿用，不經點數與前置檢查。 */
+export function boardTalentAllocations(state: RuneBoardState): Readonly<Record<string, number>> {
+  const result: Record<string, number> = {};
+  for (const rune of activeRunes(state)) if (rune.talentId && rune.maxRank) result[rune.talentId] = rune.maxRank;
+  return result;
+}
