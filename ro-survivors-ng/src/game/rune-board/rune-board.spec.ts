@@ -4,13 +4,14 @@ import { TALENT_CATALOG } from '../talents/talents.catalog';
 import { BOARD_RUNES, isBasicStatTalent, talentToRune } from './rune-board.catalog';
 import { COST_RANGE, MODULE_COST } from './rune-board.constants';
 import {
-  activeRunes, addLayout, addRune, levelCost, maxRuneLevel, runeLevel, upgradeRune, ampByTag, boardCapacity, boardTalentAllocations, createRuneBoard, effectiveCost,
+  activeRunes, addLayout, addRune, levelCost, maxRuneLevel, downgradeRune, runePointsFree, runePointsSpent, runePointsTotal, runeLevel, upgradeRune, ampByTag, boardCapacity, boardTalentAllocations, createRuneBoard, effectiveCost,
   isLayoutValid, namedSkillWeights, placeRune, removeRune, resonantSchools, sanitizeRuneBoard, switchLayout, usedCapacity,
 } from './rune-board.rules';
 import type { RuneBoardState } from './rune-board.types';
 
 const mage = { job: JobId.Mage } as const;
 const wizard = { job: JobId.Mage, promotion: JobId.Wizard } as const;
+const rich = { job: JobId.Mage, jobLevel: 50 } as const;
 const thief = { job: JobId.Thief } as const;
 
 /** 以庫存放滿指定符文，失敗即丟錯。 */
@@ -162,32 +163,60 @@ describe('符文等級', () => {
     let state = addRune(createRuneBoard(), FLAME[0]);
     expect(boardTalentAllocations(place(state, mage, FLAME[0]))).toEqual({ 'mage.0.firebolt_dmg': 1 });
     for (let i = 0; i < 4; i += 1) {
-      const up = upgradeRune(state, mage, FLAME[0]);
+      const up = upgradeRune(state, rich, FLAME[0]);
       if (!up.ok) throw new Error(up.reason);
       state = up.state;
     }
     expect(runeLevel(rune, state.levels)).toBe(5);
-    expect(upgradeRune(state, mage, FLAME[0])).toEqual({ ok: false, reason: 'maxLevel' });
-    expect(upgradeRune(createRuneBoard(), mage, FLAME[0])).toEqual({ ok: false, reason: 'notOwned' });
+    expect(upgradeRune(state, rich, FLAME[0])).toEqual({ ok: false, reason: 'maxLevel' });
+    expect(upgradeRune(createRuneBoard(), rich, FLAME[0])).toEqual({ ok: false, reason: 'notOwned' });
   });
 
   it('已放上盤面的符文升級後超出容量時拒絕，未放上則允許', () => {
     const full = place(createRuneBoard(), mage, 'g.thr.projectile5', 'g.thr.area5', FLAME[0], FLAME[1], 'g.amp.fire');
     expect(usedCapacity(full.layouts[0], full.levels)).toBe(8);
-    const second = upgradeRune(full, mage, FLAME[0]);
+    const second = upgradeRune(full, rich, FLAME[0]);
     if (!second.ok) throw new Error(second.reason);
-    const toThree = upgradeRune(second.state, mage, FLAME[0]);
+    const toThree = upgradeRune(second.state, rich, FLAME[0]);
     expect(toThree).toEqual({ ok: false, reason: 'overCapacity' });
     const spare = addRune(full, FLAME[2]);
-    expect(upgradeRune(spare, mage, FLAME[2]).ok).toBe(true);
+    expect(upgradeRune(spare, rich, FLAME[2]).ok).toBe(true);
   });
 
   it('讀檔清理等級：丟棄無庫存與非法等級，並限制上限', () => {
     const clean = sanitizeRuneBoard({
       version: 1, inventory: { [FLAME[0]]: 1, [FLAME[1]]: 1 }, levels: { [FLAME[0]]: 99, [FLAME[1]]: -2, ghost: 3, 'g.amp.fire': 4 },
       layouts: [[]], active: 0,
-    }, mage);
+    }, rich);
     expect(clean.levels).toEqual({ [FLAME[0]]: 5 });
+    const poor = sanitizeRuneBoard(clean, { job: JobId.Mage, jobLevel: 6 });
+    expect(runePointsFree(poor, { job: JobId.Mage, jobLevel: 6 })).toBeGreaterThanOrEqual(0);
+    expect(poor.levels[FLAME[0]]).toBe(4);
+  });
+
+  it('符文點數：Job 等級 1 級 1 點，轉職前等級與成就點數也計入', () => {
+    expect(runePointsTotal({ job: JobId.Mage, jobLevel: 30 })).toBe(30);
+    expect(runePointsTotal({ ...wizard, jobLevel: 12, baseJobLevel: 30, bonusPoints: 5 })).toBe(47);
+    expect(runePointsTotal(mage)).toBe(0);
+  });
+
+  it('升級耗點：1→2 花 1、2→3 花 2，點數不足拒絕，降級全額退回', () => {
+    const one = { job: JobId.Mage, jobLevel: 3 } as const;
+    let state = addRune(createRuneBoard(), FLAME[0]);
+    const first = upgradeRune(state, one, FLAME[0]);
+    if (!first.ok) throw new Error(first.reason);
+    state = first.state;
+    expect(runePointsSpent(state)).toBe(1);
+    const second = upgradeRune(state, one, FLAME[0]);
+    if (!second.ok) throw new Error(second.reason);
+    state = second.state;
+    expect(runePointsSpent(state)).toBe(3);
+    expect(runePointsFree(state, one)).toBe(0);
+    expect(upgradeRune(state, one, FLAME[0])).toEqual({ ok: false, reason: 'notEnoughPoints' });
+    expect(upgradeRune(state, { ...one, bonusPoints: 3 }, FLAME[0]).ok).toBe(true);
+    const down = downgradeRune(state, FLAME[0]);
+    expect(down.ok && runePointsSpent(down.state)).toBe(1);
+    expect(downgradeRune(createRuneBoard(), FLAME[0])).toEqual({ ok: false, reason: 'minLevel' });
   });
 });
 

@@ -31,7 +31,7 @@ export type BoardRuneModule = (typeof BoardRuneModule)[keyof typeof BoardRuneMod
 export const RuneBoardError = {
   UnknownRune: 'unknownRune', NotOwned: 'notOwned', Duplicate: 'duplicate', JobMismatch: 'jobMismatch',
   OverCapacity: 'overCapacity', ConvertLimit: 'convertLimit', NotPlaced: 'notPlaced',
-  ResonanceBreak: 'resonanceBreak', LayoutIndex: 'layoutIndex', MaxLevel: 'maxLevel',
+  ResonanceBreak: 'resonanceBreak', LayoutIndex: 'layoutIndex', MaxLevel: 'maxLevel', MinLevel: 'minLevel', NotEnoughPoints: 'notEnoughPoints',
 } as const;
 /** 由 RuneBoardError 常數取得可用值。 */
 export type RuneBoardError = (typeof RuneBoardError)[keyof typeof RuneBoardError];
