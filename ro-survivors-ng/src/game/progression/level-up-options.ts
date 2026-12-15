@@ -13,7 +13,7 @@ import { getJobSkillPool } from '../skills/job-skill-pool.catalog';
 import {
   eligibleCastCards, eligibleEvolution, eligibleThresholdCards, EVOLVE_EFFECT, EVOLVE_RARITY,
 } from '../skills/mechanic-cards.catalog';
-import { rollSkillUpgrade } from '../skills/rules/skill-upgrade-roll';
+import { getSkillAspectRemaining, rollSkillUpgrade } from '../skills/rules/skill-upgrade-roll';
 import { PROJECTILE_CAP_SKILLS } from '../skills/skill-count-unit';
 import type { RuntimeSkillSlot } from '../skills/skill-execution-host';
 import { ACTIVE_SKILL_SPECS, PASSIVE_SKILL_SPECS } from '../skills/skill-specs.catalog';
@@ -21,7 +21,7 @@ import type { SkillUpgradeEntry } from '../skills/skill-upgrade-values';
 import { getJobLineage } from '../talents/talent.rules';
 import { rollExpeditionQuality } from './expedition-quality';
 import { BattlePickerChoiceKind, type BattlePickerChoice } from './picker-state';
-import { talentCards } from './talent-cards';
+import { commonTalents, talentCards } from './talent-cards';
 
 /** 橘卡強化改出施放類機制卡的機率。 */
 const CAST_CARD_CHANCE = 0.35;
@@ -158,12 +158,12 @@ function buildFreshSkillChoices(ctx: LevelPickerRollContext): BattlePickerChoice
 
 /** 產生局內升級，純衝等只保留等級增量，分裂機制每招最多一次。 */
 export function expeditionUpgrade(
-  slot: RuntimeSkillSlot, rarity: number, rng: () => number, banned: ReadonlySet<string>,
+  slot: RuntimeSkillSlot, rarity: number, rng: () => number, banned: ReadonlySet<string>, modern = true,
 ): SkillUpgradeEntry {
   // 沿用存檔的零面額表示純升級，不發放傷害詞綴。
   const levelOnly: SkillUpgradeEntry = { rarity, aspect: 'dmg', amount: 0 };
   if (rarity === 0) return levelOnly;
-  const projectile = (slot.isBasic && PROJECTILE_CAP_SKILLS.has(slot.id)) || slot.id === 'arrow_repel';
+  const projectile = (slot.isBasic && PROJECTILE_CAP_SKILLS.has(slot.id)) || (!modern && slot.id === 'arrow_repel');
   if (rarity >= 3 && projectile && !banned.has(slot.id + ':effect') &&
       !slot.splitOnHit && rng() < 0.25) {
     return { rarity, aspect: 'effect', amount: 0, effect: 'battle.splitOnHit' };
@@ -175,9 +175,23 @@ export function expeditionUpgrade(
   }
   if (rarity === 4 && rng() < 0.5) return { ...levelOnly, levels: rng() < 0.5 ? 3 : 4 };
   if (rarity === 3 && rng() < 0.5) return { ...levelOnly, levels: 2 };
-  return rollSkillUpgrade(slot, rarity, rng, aspect =>
+  const spec = ACTIVE_SKILL_SPECS[slot.id];
+  if (modern && rarity >= 2 && spec && (spec.isBolt || slot.id === 'soul_strike') &&
+      !banned.has(slot.id + ':effect') && rng() < 0.5) {
+    const count = banned.has(slot.id + ':count') ? 0 : Math.min(rarity === 4 ? 2 : 1,
+      getSkillAspectRemaining(slot, spec, 'count'));
+    return { rarity, aspect: 'effect', amount: 1, ...(count && { extraTargets: count }) };
+  }
+  const upgrade = rollSkillUpgrade(slot, rarity, rng, aspect =>
     aspect !== 'dmg' && !banned.has(slot.id + ':' + aspect) &&
-    (rarity >= 3 || !['effect', 'targets', 'count', 'pierce'].includes(aspect))) ?? levelOnly;
+    (rarity >= (modern ? 2 : 3) || !['effect', 'targets', 'count', 'pierce'].includes(aspect)));
+  if (!upgrade) return levelOnly;
+  if (modern && rarity >= 3 && upgrade.aspect !== 'cd' && spec.aspects.includes('cd') &&
+      !banned.has(slot.id + ':cd')) {
+    const extraCd = Math.min(rarity === 4 ? 0.1 : 0.05, getSkillAspectRemaining(slot, spec, 'cd'));
+    if (extraCd > 0) return { ...upgrade, extraCd };
+  }
+  return upgrade;
 }
 
 /** 產生已習得主動與被動技能升級候選清單（對齊 `Co.upgradeChoices`） */
@@ -188,7 +202,7 @@ function buildUpgradeChoices(ctx: LevelPickerRollContext): BattlePickerChoice[] 
     if (ctx.banishedIds.has(slot.id)) continue;
     const rarity = ctx.expedition ? rollExpeditionQuality(ctx.discovery, ctx.easyMode, ctx.rng)
       : rollQualityIndex(0, ctx.discovery, ctx.easyMode, ctx.rng);
-    const upgrade: SkillUpgradeEntry = ctx.expedition ? expeditionUpgrade(slot, rarity, ctx.rng, ctx.banishedIds)
+    const upgrade: SkillUpgradeEntry = ctx.expedition ? expeditionUpgrade(slot, rarity, ctx.rng, ctx.banishedIds, ctx.expedition.talentDraws !== undefined)
       : rollSkillUpgrade(slot, rarity, ctx.rng, aspect => aspect !== 'dmg') ?? { rarity, aspect: 'dmg' as const, amount: 0 };
     const spec = ACTIVE_SKILL_SPECS[slot.id];
     if (!upgrade || !spec) continue;
@@ -208,6 +222,8 @@ function buildUpgradeChoices(ctx: LevelPickerRollContext): BattlePickerChoice[] 
       descriptionArgs: { n: slot.level + (upgrade.levels ?? 1) },
       ...(upgrade.levels && { levels: upgrade.levels }),
       icon,
+      ...(upgrade.extraTargets && { extraTargets: upgrade.extraTargets }),
+      ...(upgrade.extraCd && { extraCd: upgrade.extraCd }),
       aspect: upgrade.aspect,
       amount: upgrade.amount,
       effect: upgrade.effect,
@@ -215,7 +231,9 @@ function buildUpgradeChoices(ctx: LevelPickerRollContext): BattlePickerChoice[] 
       focused: ctx.focusedIds.has(slot.id),
       badgeKey: RARITIES[upgrade.rarity]?.name ?? 'Común',
       subKey: 'skill.picker.level',
-      lines: [{ part: { aspect: upgrade.aspect, amount: upgrade.amount, text: upgrade.effect, textArgs: upgrade.effectArgs }, current: (slot.mods as unknown as Record<string, number>)[upgrade.aspect] ?? 0, base: 0 }],
+      lines: [{ part: { aspect: upgrade.aspect, amount: upgrade.amount, text: upgrade.effect, textArgs: upgrade.effectArgs }, current: (slot.mods as unknown as Record<string, number>)[upgrade.aspect] ?? 0, base: 0 },
+        ...(upgrade.extraTargets ? [{ part: { aspect: 'count', amount: upgrade.extraTargets }, current: slot.mods.count, base: 0 }] : []),
+        ...(upgrade.extraCd ? [{ part: { aspect: 'cd', amount: upgrade.extraCd }, current: slot.mods.cd, base: 0 }] : [])],
     });
   }
 
@@ -325,6 +343,18 @@ export function buildEvolutionChoice(ctx: LevelPickerRollContext): BattlePickerC
 
 /** 產生 3 張升級三選一卡牌（對齊 `Co.rollChoices`） */
 export function rollLevelUpChoices(ctx: LevelPickerRollContext): BattlePickerChoice[] {
+  const plan = ctx.expedition;
+  if (plan?.talentDraws) {
+    const cards = talentCards(plan, ctx.activeSkills, ctx.weaponType, ctx.hasShield)
+      .filter(card => !ctx.banishedIds.has(card.targetId));
+    const selected = Array.from({ length: Math.min(3, cards.length) }, () =>
+      takeWeightedChoice(cards, ctx.focusedIds, ctx.rng));
+    for (const id of commonTalents.slice(0, 3 - selected.length)) {
+      selected.push({ kind: 'talent', id: 'talent:' + id, targetId: id, rarity: 0, icon: 'sm_bash',
+        titleKey: 'talent.pool.' + id, descriptionKey: 'talent.pool.' + id + 'Effect', badgeKey: 'talent.pool.card' });
+    }
+    return selected;
+  }
   const upgrades = buildUpgradeChoices(ctx);
   const fresh = buildFreshSkillChoices(ctx);
   const picked: BattlePickerChoice[] = [];
@@ -334,7 +364,7 @@ export function rollLevelUpChoices(ctx: LevelPickerRollContext): BattlePickerCho
     const core = ctx.firstLevel && !learned ? fresh.findIndex(c => c.targetId === ctx.expedition?.core) : -1;
     if (core >= 0) picked.push(fresh.splice(core, 1)[0]!);
     // 每輪只抽一個天賦候選，避免大池擠掉一般強化與核心保底。
-    if (ctx.expedition.talentPool && learned) {
+    if (ctx.expedition.talentDraws === undefined && ctx.expedition.talentPool && learned) {
       const cards = talentCards(ctx.expedition, ctx.activeSkills, ctx.weaponType, ctx.hasShield)
         .filter(c => !ctx.banishedIds.has(c.targetId));
       if (cards.length) upgrades.unshift(takeWeightedChoice(cards, ctx.focusedIds, ctx.rng));

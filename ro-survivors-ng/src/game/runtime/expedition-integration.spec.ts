@@ -139,3 +139,15 @@ it('怪物等級縮放不會替舊存檔開啟等級雙防，新局則會持續�
   expect(sim.toSnapshot(3).monsterDefenseRules).toBeUndefined();
   expect(sim.toSnapshot(3).phasedSkills).toBeUndefined();
 });
+
+it('施放端與面板共用裝備攻速和副素質', () => {
+  const { setup, first } = legacyExpedition();
+  const sim = new DefaultBattleSimulator();
+  sim.init({ ...setup, character: { ...first, equipped: { weapon: 'sword' } },
+    stash: { ...setup.stash, inventory: [{ uid: 'sword', itemId: 1104, cards: [],
+      baseProgress: { tier: 1, fp: 6 }, affixes: [{ stat: 'attackRate', value: 0.08, tier: 2 }] }] },
+    stageId: 'prontera', phasedSkills: true, talentGrowthRules: true });
+  const host = sim.buildSkillHost(sim.getBuffSnapshot());
+  expect(host.stats.attackRate).toBe(0.08);
+  expect(host.derived.scalingStats).toEqual({ agi: sim.stats.agi, vit: sim.stats.vit, luk: sim.stats.luk });
+});

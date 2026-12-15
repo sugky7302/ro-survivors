@@ -49,7 +49,9 @@ export const AffixStatKey = {
 } as const;
 
 /** 裝備隨機詞綴接受的屬性及技能鍵，包含舊版存檔可用的鍵。 */
-export type AffixStatKey = (typeof AffixStatKey)[keyof typeof AffixStatKey];
+export type AffixStatKey = (typeof AffixStatKey)[keyof typeof AffixStatKey]
+  | (typeof import('./base-progress').EXALTED_STATS)[number]
+  | (typeof import('./base-progress').BASE_AFFIX_STATS)[number];
 
 /** 裝備實例上的隨機詞綴 */
 export interface GearAffix {

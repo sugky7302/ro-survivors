@@ -98,7 +98,7 @@ try {
   console.log('舊重播可暫停、跳轉、倒轉與離場，正式進度及原快照相符。');
 
   await cdp.goto(url + '/training-ground?characterId=' + player);
-  await cdp.wait('ro-training-tools', timeout);
+  await cdp.wait('main .switch[aria-expanded="false"]', timeout);
   await cdp.wait('battle-hud [data-testid="hud-name"]', timeout);
   await cdp.wait('dps-meter .dps-row', timeout);
   assert.ok(await cdp.evaluate(() => {
@@ -112,6 +112,12 @@ try {
   await cdp.wait(async () => cdp.evaluate(() => !document.querySelector('battle-stat-window, dps-meter')), timeout);
   await cdp.pressKey('k');
   await cdp.wait('dps-meter .dps-row', timeout);
+  await cdp.wait('.history li details summary', timeout);
+  await cdp.click('.history li details summary');
+  await cdp.click('main .switch');
+  await cdp.wait('ro-training-tools', timeout);
+  assert.ok(await cdp.evaluate(() => !document.querySelector('dps-meter') &&
+    document.querySelector('.history').getClientRects().length === 0));
   await cdp.click('main .controls button');
   await cdp.evaluate(() => {
     document.querySelector('.command input').value = '/lv 42';
@@ -127,6 +133,10 @@ try {
   });
   await cdp.wait('time#timer[datetime="PT720S"]', timeout);
   await cdp.click('button[value="replaceDummies"]');
+  await cdp.click('main .switch');
+  await cdp.wait('.history', timeout);
+  await cdp.click('main .switch');
+  await cdp.wait('ro-training-tools', timeout);
   await cdp.click('main .controls button');
   await cdp.wait(async () => cdp.evaluate(() =>
     Number(document.querySelector('time#timer').dateTime.slice(2, -1)) > 720), timeout);

@@ -1,5 +1,16 @@
 {
+  "showData": "Show data",
   "history": {
+    "sources": "Factor details",
+    "refine": "Refinement",
+    "exalted": "Exalted",
+    "mastery": "Mastery",
+    "ghost": "Ghost",
+    "overflow": "Attack overflow",
+    "increased": "Skill increase",
+    "separate": "Skill multiplier",
+    "debt": "Blood debt",
+    "guard": "Guard",
     "title": "Last 30 hits",
     "empty": "Attack a dummy to inspect damage and seven factors per hit.",
     "normal": "Direct",

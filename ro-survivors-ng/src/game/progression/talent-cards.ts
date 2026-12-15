@@ -27,7 +27,7 @@ export function talentCards(
     const rune = RUNE_TALENTS.find(r => r.id === id);
     if (rune ? rune.cost !== paid : !node || talentCost(node) !== paid) continue;
     if (node?.needsShield && !shield || node?.weapons?.length && (!weapon || !node.weapons.includes(weapon))) continue;
-    const target = rune?.id === 'wizard.shadow' ? rune.skill : node?.mod?.skill ?? node?.learn ?? node?.start?.skill;
+    const target = (rune?.id === 'wizard.shadow' || rune?.id.startsWith('rune.')) ? rune.skill : node?.mod?.skill ?? node?.learn ?? node?.start?.skill;
     if (target && ACTIVE_SKILL_SPECS[target] && !learned.has(target)) continue;
     if (target?.startsWith('elem:') && !elements.has(target.slice(5))) continue;
     if (id === 'mage.2.echo' && !skills.some(s => !s.isBasic &&
@@ -45,3 +45,6 @@ export function talentCards(
   }
   return cards;
 }
+
+/** 依固定順序補滿三選一。通用天賦可重複取得，不消耗職業解鎖名額。 */
+export const commonTalents = ['mastery', 'precision', 'ferocity'] as const;

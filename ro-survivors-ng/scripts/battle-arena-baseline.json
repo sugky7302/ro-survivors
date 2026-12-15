@@ -277,54 +277,55 @@
   ],
   "expected": {
     "prontera": {
-      "eventSha256": "373d917c83bc3ee0f0a6aa54270a52e93d2e28d8d6d985c0c9b46a2ed2b6c7aa",
-      "snapshotSha256": "cc70fec64838ad9b508ebd4f0e3b4fa13acba9496a23f23d90da1ab698f1c945",
+      "eventSha256": "8a25317d19dfa1913dc3377538fc074f63832eb60c6a2694066615d3986325bc",
+      "snapshotSha256": "9140f7eb4e8f7ec9106accd783de2446b28effa5ca431cf2d0f60e6a143e55da",
       "eventTypes": {
         "monster_spawn": 33,
         "skill_cast": 24,
-        "sfx": 94,
+        "sfx": 84,
         "damage": 31,
-        "monster_die": 25,
+        "monster_die": 24,
         "fx": 35,
-        "pickup": 34,
+        "pickup": 29,
         "level_up": 3,
+        "player_avoid": 1,
         "heal": 2,
-        "player_avoid": 1
+        "combo_tier": 1
       },
       "phase": "running",
-      "elapsedMs": 40000
+      "elapsedMs": 39950
     },
     "mvp_arena": {
-      "eventSha256": "5054625872d707cae8da2c652ede6710604f3cd801e0293e1f3b3f87205dcadd",
-      "snapshotSha256": "0bf318da873a4b3dbe3dda26eea806f9d959bab7ea71e3fc503aeef4027d9b1d",
+      "eventSha256": "777de507b5010375a34caf80f0d15fa08409d5f7da447ef0558d1a4c104d59cb",
+      "snapshotSha256": "43bbdb17b0132fe0b33f75f798dacb5833c964b311b06fb3cc71ec17a937ae0c",
       "eventTypes": {
         "monster_spawn": 364,
         "skill_cast": 66,
-        "sfx": 880,
-        "damage": 884,
-        "monster_die": 317,
-        "fx": 253,
-        "pickup": 219,
+        "sfx": 907,
+        "damage": 867,
+        "monster_die": 309,
+        "fx": 251,
+        "pickup": 260,
         "level_up": 19,
-        "heal": 10,
-        "player_avoid": 33,
+        "heal": 11,
+        "player_avoid": 29,
         "shake": 74,
         "combo_tier": 14,
-        "chest_open": 3,
+        "chest_open": 2,
         "boss_announce": 42,
         "boss_cast": 121,
-        "boss_area_fx": 306,
+        "boss_area_fx": 301,
         "boss_festival_projectile": 10,
         "boss_ember": 6,
         "boss_bubble": 52,
         "announce": 1
       },
-      "phase": "picker",
-      "elapsedMs": 69983
+      "phase": "running",
+      "elapsedMs": 69883
     },
     "endless": {
       "eventSha256": "7f2c06de504ecd622180fb69a39052db558aed4061f1b7e9efc5dd0daa6aebe2",
-      "snapshotSha256": "81514b1fb9e69b23dcb73e9e1651eda7ff3d3c9208cd527911e333a5eed73a42",
+      "snapshotSha256": "4e4bd2360ff9a1bcce7c01ff37a37ea4fa5085d0eb20f0c0f00e996e64c79113",
       "eventTypes": {
         "tower_theme": 1,
         "boss_announce": 1,
@@ -342,7 +343,7 @@
     },
     "prt_castle": {
       "eventSha256": "456508ed5f87a466a59883af0821ad27658a4c3e8486a7991fc8b216f4cb6082",
-      "snapshotSha256": "644f3696c1b342be6969b674843e0818baf99e6647c2c3e11b5349f5a70aa281",
+      "snapshotSha256": "a29e8f2495057d13f925607eed55de58ec4700f35e8a79779f93750d48b06593",
       "eventTypes": {
         "fx": 20,
         "sfx": 84,

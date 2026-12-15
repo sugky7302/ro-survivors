@@ -110,6 +110,16 @@ export function formatGearAffixLine(line: GearAffixLine): string {
 export function formatForgeSkillAffix(affix: GearAffix, translate: Translator): string | undefined {
   const { stat, skill, value } = affix;
   const percent = Number(fmtPercent(value));
+  if (stat.startsWith('more_')) return translate('equipment.growth.more',
+    { tag: translate('skill.tag.' + stat.slice(5)), percent });
+  if (stat === 'extraEcho') return translate('equipment.growth.echoRate', { percent });
+  if (stat.startsWith('damage_') || stat.startsWith('shape_') || stat.startsWith('resist_')) {
+    const tag = stat.split('_')[1];
+    const label = translate('skill.tag.' + tag);
+    return translate(stat.startsWith('resist_') ? 'equipment.growth.resist' : 'equipment.growth.damage',
+      { tag: label, percent });
+  }
+  if (stat === 'attackRate' || stat === 'echoRate') return translate('equipment.growth.' + stat, { percent });
   switch (stat) {
     case ForgeSkillEffectKind.Element:
       return translate('equipment.forge.skillElement', { element: translate(`skill.tag.${skill}`), percent });

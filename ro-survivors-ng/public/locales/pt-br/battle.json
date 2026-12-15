@@ -1,4 +1,5 @@
 {
+  "fieldAltar": "Aproxime-se do altar iluminado para invocar o minichefe.",
   "emptyHand": "Sem cartas disponíveis. Seleção ignorada.",
   "cursedChest": { "summoned": "O baú amaldiçoado invocou guardiões! Derrote-os para abri-lo.", "guarded": "O baú amaldiçoado ainda tem guardiões. Derrote-os primeiro." },
   "cardFeedback": { "evolve": "Evolução! Duas habilidades se fundem", "mechanic": "Mecânica aprimorada" },

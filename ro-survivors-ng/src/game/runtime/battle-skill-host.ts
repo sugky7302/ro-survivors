@@ -167,12 +167,12 @@ export function emitSkillFx(
 /** 擷取施放及冷卻所需的角色數值，保留舊局資料的選用欄位。 */
 function projectSkillStats(stats: BattleSkillHost['stats']): SkillStats {
   const {
-    int, dex, matk, flatAspd, damageMult, critChance, critMult, doubleChance, pierceChance, haste, castHaste,
+    int, dex, matk, flatAspd, attackRate, damageMult, critChance, critMult, doubleChance, pierceChance, haste, castHaste,
     areaMult, areaBase, areaRun, reachMult, projSpeedMult, extraProjectiles, zenyMult, potionMult,
     skillMods, equipmentSkillMods, forgeSkillAffixes, gearProjectiles,
   } = stats;
   return {
-    int, dex, matk, flatAspd, damageMult, critChance, critMult, doubleChance, pierceChance, haste, castHaste,
+    int, dex, matk, flatAspd, attackRate, damageMult, critChance, critMult, doubleChance, pierceChance, haste, castHaste,
     areaMult, areaBase, areaRun, reachMult, projSpeedMult, extraProjectiles, zenyMult, potionMult,
     skillMods, equipmentSkillMods, forgeSkillAffixes, gearProjectiles,
   };
@@ -183,12 +183,12 @@ function projectSkillDerivedPower(derived: BattleSkillHost['derived']): SkillDer
   const {
     standaloneBalanceRules, powerMelee, powerRanged, powerMagic, powerHybrid,
     jumpMelee, jumpRanged, jumpMagic, jumpHybrid, skillMelee, skillRanged, skillMagic, skillHybrid,
-    basicExpBonus, hybridDmg, ext, skillHitMods, skillLevelSources,
+    basicExpBonus, hybridDmg, ext, skillHitMods, skillLevelSources, scalingStats,
   } = derived;
   return {
     standaloneBalanceRules, powerMelee, powerRanged, powerMagic, powerHybrid,
     jumpMelee, jumpRanged, jumpMagic, jumpHybrid, skillMelee, skillRanged, skillMagic, skillHybrid,
-    basicExpBonus, hybridDmg, ext, skillHitMods, skillLevelSources,
+    basicExpBonus, hybridDmg, ext, skillHitMods, skillLevelSources, scalingStats,
   };
 }
 

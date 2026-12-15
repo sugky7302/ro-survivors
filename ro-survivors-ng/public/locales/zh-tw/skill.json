@@ -1266,6 +1266,7 @@
     "basicAttack": "普通攻擊"
   },
   "tag": {
+    "dark": "暗",
     "poison": "毒",
     "summon": "召喚",
     "healing": "治療",

@@ -1,5 +1,5 @@
 import { affixTierBands } from '../items/affix-tiers.rules';
-import { BASE_AFFIX_STATS } from './base-progress';
+import { BASE_AFFIX_STATS, EXALTED_STATS } from './base-progress';
 import type { GearAffix } from './equipment.types';
 
 /** 印記只保存來源與已驗證的崇高數值，不承接裝備的技能、插槽或觸發器。 */
@@ -13,8 +13,10 @@ export interface Imprint {
 export function isExaltedAffix(value: unknown): value is Imprint['affix'] {
   if (!value || typeof value !== 'object') return false;
   const { stat, tier, value: amount } = value as Partial<GearAffix>;
-  if (!stat || !BASE_AFFIX_STATS.some(key => key === stat) || (tier !== 6 && tier !== 7) ||
+  if (!stat || ![...BASE_AFFIX_STATS, ...EXALTED_STATS].some(key => key === stat) || (tier !== 6 && tier !== 7) ||
       typeof amount !== 'number' || Object.keys(value).some(key => !['stat', 'tier', 'value'].includes(key))) return false;
+  if (stat === 'extraEcho') return amount === (tier === 7 ? 1 : 0.5);
+  if (stat.startsWith('more_')) return amount === (tier === 7 ? 0.2 : 0.12);
   const band = affixTierBands(stat)?.[tier - 1];
   return !!band && amount >= band[0] && amount <= band[1];
 }

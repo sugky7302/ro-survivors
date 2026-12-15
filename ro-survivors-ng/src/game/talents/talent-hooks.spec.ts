@@ -570,3 +570,14 @@ describe('game/talents 完整覆蓋防漏斷言（避免任何天賦效果遺漏
     expect(computed.stats.skillMods['magnum']?.area).toBeCloseTo(0.5, 5);
   });
 });
+
+it('新局同組天賦加算，舊錄影保留乘算', () => {
+  const input = {
+    skillId: 'atk_sword', isBasic: true, element: 'neutral', nowSec: 0,
+    derived: makeDerived({}), buffs: { ...EMPTY_BUFF_SNAPSHOT, wallRage: 0.1, lastBreath: 0.35 },
+    hookState: createTalentHookRuntimeState(), monsterId: 1, monsterHp: 10, monsterMaxHp: 10,
+    monsterIsBoss: false, monsterIsElite: false, monsterStatuses: createEmptyMonsterStatuses(),
+  };
+  expect(evaluateDamageMultHooks({ ...input, grouped: true })).toBeCloseTo(1.45);
+  expect(evaluateDamageMultHooks(input)).toBeCloseTo(1.485);
+});

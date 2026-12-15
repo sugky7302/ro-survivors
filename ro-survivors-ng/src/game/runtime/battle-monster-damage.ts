@@ -158,6 +158,7 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
   const buffs = this.getBuffSnapshot();
   const lowHp = isPlayerLowHp(this.hp, this.stats.maxHp, this.derived.berserk);
   const talentDamageMult = evaluateDamageMultHooks({
+    grouped: this.config.talentGrowthRules,
     skillId: params.skillId,
     part: params.part,
     isBasic: params.isBasic,
@@ -246,6 +247,7 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
     const echo = params.hitContext?.copy || extraEcho || params.hitContext?.doubleAttack;
     this.events.push({
       type: 'training_hit', skillId: params.skillId, atMs: this.elapsedMs, damage: amount,
+      sources: { ...rolled.sources, talent: talentDamageMult, debt: gearDamageMult, guard: 1 - guardReduction },
       factors: rolled.factors, trigger: params.hitContext?.triggerOrigin ?? (auto ? 'auto' : echo ? 'echo' : 'normal'),
     });
   }

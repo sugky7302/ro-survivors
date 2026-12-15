@@ -885,7 +885,7 @@ export class InvTabComponent {
     const hero = this.character();
     const stash = this.stash();
     const before = expeditionGearPreview(hero, stash);
-    const keys = ['aspd', 'meteor', 'discovery', 'gold', 'explorer', 'shadow', 'dark'] as const;
+    const keys = ['hit', 'interval', 'dps', 'aspd', 'meteor', 'discovery', 'gold', 'explorer', 'shadow', 'dark'] as const;
     const beforeLoss = before.fireLosses.map(value => '+' + value + '%').join(' · ');
     return targets.flatMap(({ slotId }) => {
       const result = equipGearItem(hero, stash, gear.uid, slotId, this.otherCharacters());

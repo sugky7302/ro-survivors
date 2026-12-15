@@ -1,12 +1,40 @@
 :host {
   display: block;
   block-size: 100dvh;
-  overflow: auto;
+  overflow: hidden;
   background: var(--ro-surface, #eef2fa);
   color: var(--ro-text, #253252);
 }
 
-main { max-inline-size: 70rem; margin-inline: auto; padding: clamp(0.85rem, 3vw, 2rem); }
+main { block-size: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); }
+main.active { grid-template-columns: minmax(0, 1fr) clamp(19rem, 27vw, 28rem); }
+header {
+  grid-column: 1 / -1;
+  padding: 0.38rem 0.85rem;
+  border-bottom: 1px solid var(--ro-border);
+  background: var(--ro-panel);
+}
+h1 { font-size: 1.1rem; margin-inline-end: auto; }
+button {
+  min-height: 2.5rem;
+  border: 1px solid var(--ro-border);
+  border-radius: 0.45rem;
+  background: var(--ro-panel);
+  padding-inline: 0.65rem;
+  cursor: pointer;
+}
+.switch { background: #244d83; color: white; font-weight: 600; }
+.switch span { padding-inline-start: 0.5rem; }
+.dock { overflow: auto; min-inline-size: 0; padding: 0 0.8rem 1rem; overflow-wrap: anywhere; }
+.dock.expanded { padding-top: 0.8rem; }
+[hidden] { display: none !important; }
+@media (max-width: 780px) and (orientation: portrait) {
+  main.active { grid-template-columns: 100%; grid-template-rows: auto minmax(0, 1fr) 34dvh; }
+  main.active:has(.expanded) { grid-template-rows: auto minmax(0, 1fr) 56dvh; }
+}
+@media (max-width: 780px) and (orientation: landscape) {
+  main.active { grid-template-columns: minmax(0, 1fr) 38%; }
+}
 header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; }
 h1, h2, p { margin-block: 0; }
 p + p { margin-block-start: 0.25rem; }
@@ -26,12 +54,12 @@ input, button { font: inherit; color: inherit; }
 .command input { flex: 1 1 10rem; min-inline-size: min(10rem, 100%); }
 [role='status'] { min-block-size: 1.5rem; }
 
-.controls { display: flex; align-items: center; gap: 0.75rem; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
 .arena {
   position: relative;
   isolation: isolate;
-  block-size: clamp(32rem, 72dvh, 56rem);
-  margin-block: 0.8rem;
+  min-block-size: 0;
+  min-inline-size: 0;
   overflow: hidden;
   background: #172237;
   color: #fff;
@@ -53,5 +81,7 @@ input, button { font: inherit; color: inherit; }
   ol { max-block-size: 16rem; overflow-y: auto; list-style: none; padding: 0; margin: 0; }
   li, .history-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem 0.8rem; padding-block: 0.4rem; }
   li { border-block-start: 1px solid var(--ro-border); font-variant-numeric: tabular-nums; }
-  li span:last-child, button { margin-inline-start: auto; }
+  li details { width: 100%; }
+  li details span { display: inline-block; margin-inline-end: 1rem; }
+  li > span:last-of-type, button { margin-inline-start: auto; }
 }

@@ -3,6 +3,8 @@ import { createReadStream } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { createInterface } from 'node:readline';
 
+const commonTalents = new Set(['mastery', 'precision', 'ferocity']);
+
 /** 逐行讀取，避免把大型戰鬥明細組成單一字串。 */
 async function* records(path) {
   for await (const line of createInterface({ input: createReadStream(path) })) yield JSON.parse(line);
@@ -45,9 +47,14 @@ function auditTalents(rows) {
     if (!pools.has(key)) pools.set(key, ids);
     assert.deepEqual(ids, pools.get(key));
     for (const [id, count] of Object.entries(talentOffers)) {
-      assert.ok(ids.includes(id) && Number.isInteger(count) && count > 0);
+      assert.ok((commonTalents.has(id) || ids.includes(id)) && Number.isInteger(count) && count > 0);
     }
-    const selected = choices.filter(id => id.startsWith('talent:')).map(id => id.slice(7));
+    // 通用天賦可重複取得，分開核對選取次數與職業解鎖清單。
+    const picked = choices.filter(id => id.startsWith('talent:')).map(id => id.slice(7));
+    for (const id of commonTalents) assert.ok(picked.filter(key => key === id).length <= (talentOffers[id] ?? 0));
+    if (Object.hasOwn(result, 'firstSkillFiveMs')) assert.equal(sum(talentOffers), 3 * picked.length);
+    if (Object.hasOwn(result, 'firstSkillFiveMs')) assert.equal(result.thresholdMs !== null, picked.length > 0);
+    const selected = picked.filter(id => !commonTalents.has(id));
     assert.deepEqual(selected.sort(), Object.keys(pickedTalents).sort(), '選卡紀錄不符，場次 ' + index);
     assert.ok(selected.every(id => talentOffers[id] > 0 && pickedTalents[id] === 1));
     if (input.group !== 'matrix') continue;
@@ -96,9 +103,11 @@ function stats(rows) {
   return {
     ...(admitted[0]?.talentOffers && {
       talentOfferRuns: admitted.filter(r => Object.keys(r.talentOffers).length).length,
-      talentPickRuns: admitted.filter(r => Object.keys(r.pickedTalents).length).length,
+      talentPickRuns: admitted.filter(r => r.choices.some(id => id.startsWith('talent:'))).length,
+      masteryPicks: sum(admitted.map(r => r.choices.filter(id => id === 'talent:mastery').length)),
+      firstSkillFiveMs: mean(admitted, 'firstSkillFiveMs'),
       talentOffers: sum(admitted.map(r => sum(r.talentOffers))),
-      talentPicks: sum(admitted.map(r => sum(r.pickedTalents))),
+      talentPicks: sum(admitted.map(r => r.choices.filter(id => id.startsWith('talent:')).length)),
     }),
     n: results.length, ...outcomes, winRate: admitted.length ? outcomes.victory / admitted.length : null,
     survived180: mean(admitted, 'survived180'), dps: mean(admitted, 'dps'), elapsedMs: mean(admitted, 'elapsedMs'),

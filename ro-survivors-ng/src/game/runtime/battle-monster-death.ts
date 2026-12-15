@@ -257,6 +257,8 @@ export function killMonster(this: BattleMonsterDeath, monster: RuntimeMonster, s
     rng: this.rng,
     nextPickupId: () => this.nextEntityId++,
   });
+  const route = this.waveState.fieldRoute;
+  if (route && route.firstElite === monster.id) route.shardEarned = true;
   // 祭壇小王、寶箱守衛與邪惡箱在此地圖只由事件生成。死亡入口已排除重複擊殺。
   if (this.waveState.fieldRoute && ['toad', 'eclipse', 'mimic'].includes(monster.defId)) {
     this.pickups.push({

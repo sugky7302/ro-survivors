@@ -1266,6 +1266,7 @@
     "basicAttack": "Ataque básico"
   },
   "tag": {
+    "dark": "Sombrio",
     "poison": "Veneno",
     "summon": "Invocação",
     "healing": "Cura",

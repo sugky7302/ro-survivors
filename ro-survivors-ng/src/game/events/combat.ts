@@ -107,6 +107,7 @@ export type CombatEvent =
       readonly skillId: string;
       readonly trigger: 'normal' | 'echo' | 'auto' | 'card' | 'talent';
       readonly factors: DamageFactors;
+      readonly sources?: Readonly<Record<string, number>>;
       readonly damage: number;
     }
   | { readonly type: 'damage_number_echo'; readonly series: DamageNumberSeries; readonly targetId: number }

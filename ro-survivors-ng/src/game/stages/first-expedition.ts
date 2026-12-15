@@ -8,6 +8,10 @@ const moments = [...FIELD_ELITES, 300, 690].sort((a, b) => a - b);
 
 /** 僅保存已決定的分支與下一個事件。怪物與地面掉落沿用戰鬥快照。 */
 export const fieldRouteSchema = z.strictObject({
+  variation: z.int().nonnegative().optional(),
+  altar: z.object({ x: z.number(), y: z.number() }).optional(),
+  firstElite: z.int().nonnegative().optional(),
+  shardEarned: z.literal(true).optional(),
   cursor: z.int().min(0).max(moments.length),
   first: z.enum(['altar', 'guard', 'invasion']),
   second: z.enum(['mimic', 'pack']),

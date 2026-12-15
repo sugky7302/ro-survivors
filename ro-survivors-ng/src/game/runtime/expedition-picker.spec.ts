@@ -53,9 +53,9 @@ it('各稀有度只從非傷害詞綴抽選，沒有候選時仍可純升級', (
   }
 });
 
-it('藍以下不抽離散屬性。傳說衝等直接跨越天賦門檻', () => {
+it('藍色以下僅白綠不抽離散屬性。傳說衝等直接跨越天賦門檻', () => {
   const slot = createRuntimeSkillSlot('double_attack', false);
-  for (const rarity of [0, 1, 2]) {
+  for (const rarity of [0, 1]) {
     for (let i = 0; i < 20; i++) {
       expect(['targets', 'count', 'effect', 'pierce']).not.toContain(
         expeditionUpgrade(slot, rarity, () => i / 20, new Set()).aspect);
@@ -205,3 +205,17 @@ it.each([[4, 0.01, 0], [5, 0.14, 1], [5, 0.15, 0], [10, 0.29, 1], [10, 0.3, 0]])
     for (const hit of hits) expect(hit).toMatchObject({ crit: level >= 10 });
     expect(sim.skillSlots).toEqual([]);
   });
+
+it('藍色元素箭同時增加目標與每個目標的發數，只升一級，主動技能不分裂', () => {
+  for (const id of ['firebolt', 'coldbolt', 'lightning', 'soul_strike']) {
+    const slot = createRuntimeSkillSlot(id, false);
+    const entry = expeditionUpgrade(slot, 2, () => 0, new Set());
+    applySkillUpgrade(slot, entry);
+    expect(slot.mods).toMatchObject({ count: 1, effect: 1 });
+    expect(slot.level).toBe(2);
+    expect(slot.splitOnHit).toBeFalsy();
+  }
+  const repel = createRuntimeSkillSlot('arrow_repel', false);
+  expect(expeditionUpgrade(repel, 4, () => 0, new Set()).effect).toBeUndefined();
+  expect(expeditionUpgrade(repel, 4, () => 0.8, new Set()).extraCd).toBe(0.1);
+});

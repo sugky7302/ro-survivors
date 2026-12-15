@@ -7,7 +7,7 @@ import {
   type CardAttackModifier,
   type CardDefenseModifier,
 } from '../cards';
-import { BASE_SKILL_TAGS, compileSkillTags, matchesSkillTags } from '../skills/expedition-skill';
+import { BASE_SKILL_TAGS, compileSkillTags, matchesSkillTags, secondaryScaling } from '../skills/expedition-skill';
 import { affinity, mitigation, type DamageFactors, type HitModifiers } from './damage-factors';
 
 import type { BattleDerivedPower } from '../characters/stats/compute-battle-stats';
@@ -343,7 +343,9 @@ export function computeSkillPower(
             : derived.skillRanged
           : 1;
 
-  const power = raw * skillScale;
+  const stat = secondaryScaling[spec.id];
+  const bonus = stat && derived.scalingStats ? derived.scalingStats[stat] * 0.005 : 0;
+  const power = raw * skillScale * (1 + bonus);
   if (!TAEKWON_KICK_IDS.has(spec.id)) return power;
   const physical = derived.standaloneBalanceRules ? derived.powerMelee * derived.skillMelee : power;
   return Math.max(physical, derived.powerMagic * derived.skillMagic);
@@ -415,6 +417,7 @@ export interface ComputeSkillDamageParams {
 /** 記錄命中結算、吸血與暴擊階級，讓後續效果沿用同一次判定。 */
 export interface SkillDamageResult {
   readonly factors?: DamageFactors;
+  readonly sources?: Readonly<Record<string, number>>;
   /** 只在溢出提高傷害時回傳，用於同一擊的副作用。 */
   readonly damageBeforeOverflow?: number;
   /** 新規則的暴擊階級。 */
@@ -436,6 +439,9 @@ export function physicalShare(id: string): number {
   if (id === 'advanced_magic_crasher') return 0.3;
   return matchesSkillTags(mask, physicalMask) ? 0.5 : 0;
 }
+
+const exaltedMasks = (['magic', 'area', 'melee', 'projectile'] as const)
+  .map(tag => ({ tag, mask: compileSkillTags([tag]) }));
 
 const shares = new Map(Object.keys(BASE_SKILL_TAGS).map(id => [id, physicalShare(id)]));
 
@@ -460,9 +466,19 @@ export function computeSkillDamage(params: ComputeSkillDamageParams): SkillDamag
   const element = mods?.element ?? params.element;
   const refine = stats.refineMultiplier ?? 1;
   const additive = computePlayerDamageMultiplier(stats, buffs, params.lowHp, params.comboDmgMult) / refine +
-    (mods?.increased ?? 0) + (stats.ghostBonus ?? 0);
+    (mods?.increased ?? 0) + (stats.ghostBonus ?? 0) + (stats.masteryBonus ?? 0);
   let specialized = 1 + (mods?.specialized ?? 0) + statusCardBonus(derived.ext, monsterStatuses);
   let independent = (mods?.independent ?? 1) * refine;
+  const tags = BASE_SKILL_TAGS[params.skillId];
+  let exalted = 1;
+  if (tags && stats.exaltedDamage) {
+    let sum = 0;
+    for (const { tag, mask } of exaltedMasks) {
+      if (matchesSkillTags(tags, mask)) sum += stats.exaltedDamage[tag] ?? 0;
+    }
+    exalted += sum;
+    independent *= exalted;
+  }
   const vulnerability = (monsterStatuses.vulnMs > 0 ? monsterStatuses.vulnMult : 0) +
     (monsterStatuses.poisonMs > 0 ? stats.poisonVuln : 0);
   // 怪物目錄只有等級時，沿用基本等級每二級一點物防、每四級一點魔防。
@@ -548,7 +564,10 @@ export function computeSkillDamage(params: ComputeSkillDamageParams): SkillDamag
     amount, crit, elementMult: elemMult, lifestealHeal,
     ...(amount > baseAmount && { damageBeforeOverflow: baseAmount }),
     ...(params.overflowRules && crit && { critTier: 1 }),
-    ...(mods?.details && { factors: {
+    ...(mods?.details && { sources: {
+      refine, exalted, mastery: stats.masteryBonus ?? 0, ghost: stats.ghostBonus ?? 0,
+      overflow: attackBonus, increased: mods.increased ?? 0, separate: mods.independent ?? 1,
+    }, factors: {
       base, additive: additive + attackBonus, independent, critical, elemental: elemMult, specialized, mitigation: defense,
     } }),
   };
@@ -638,7 +657,7 @@ function resolveLandedHit(params: ComputePlayerHurtParams): PlayerHurtResult {
     // 明示的招式屬性優先。舊攻擊依怪物本體判斷卡片抗性。種族與體型分開相乘。
     const cardElement = element === 'dark' ? 'shadow' : mods?.element ?? attacker?.element ?? 'neutral';
     let cardDefenseMult = 1;
-    let cardResistance = 0;
+    let cardResistance = params.stats.elementResists?.[element] ?? 0;
     if (params.expandedContent && params.expandedCardDefenseModifiers?.length) {
       const cards = params.expandedCardDefenseModifiers;
       if (attacker) cardDefenseMult = computeCardDefenseMultiplier(cards, { race: attacker.race, size: attacker.size });

@@ -37,7 +37,8 @@ export class TrainingGroundPage {
   private readonly translate = inject(TranslateService);
   private readonly panelClock = new ArenaPanelClock();
   private readonly hitLog = new TrainingHitLog();
-  protected readonly historyOpen = signal(false);
+  protected readonly toolsOpen = signal(false);
+  protected readonly historyOpen = signal(true);
   protected readonly hits = signal(this.hitLog.sample());
   private portraitUrl = '';
   protected readonly hudView = signal<BattleHudView | null>(null);

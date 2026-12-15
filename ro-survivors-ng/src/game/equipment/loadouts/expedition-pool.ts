@@ -3,10 +3,13 @@ import { computeLoadoutStats } from '../../characters/stats/battle-stat-projecti
 import type { BattleLoadoutSummary } from '../../characters/stats/compute-battle-stats';
 import { weaponTiming } from '../../combat/attack-speed';
 import { maxSkillSlotsForRank } from '../../combat/combat.constants';
+import { EMPTY_BUFF_SNAPSHOT } from '../../combat/damage-pipeline';
 import type { AccountStash } from '../../inventory/account-stash';
 import { jobSkillIds } from '../../skills/expedition-catalog';
+import { skillTooltipStats } from '../../skills/skill-modifiers';
+import { createRuntimeSkillSlot } from '../../skills/skill-slots';
 import { ACTIVE_SKILL_SPECS } from '../../skills/skill-specs.catalog';
-import { getJobLineage, getTotalSpentPoints } from '../../talents/talent.rules';
+import { getJobLineage, getTotalSpentPoints, refreshRuneTalents } from '../../talents/talent.rules';
 import { expeditionSets } from '../expedition-sets';
 import { forgeSkillEffects } from '../forge-skill-budget';
 import { collectGearTriggers } from '../gear-effects/gear-triggers';
@@ -53,7 +56,7 @@ export function previewExpedition(character: Character, stash: AccountStash) {
     character, stash, secondJobSkillRules: true, forgeSkillRules: true,
   });
   return {
-    stats, activeSlots: maxSkillSlotsForRank(derived.jobRank), basicId: loadout.basicSkillId,
+    stats, derived, activeSlots: maxSkillSlotsForRank(derived.jobRank), basicId: loadout.basicSkillId,
     basic: ACTIVE_SKILL_SPECS[loadout.basicSkillId]?.name ?? loadout.basicSkillId,
     spent: getTotalSpentPoints(character.talents, character.promotion ?? character.job),
     pool: expeditionPool(character, loadout, derived.skillLevelSources),
@@ -64,7 +67,14 @@ export function previewExpedition(character: Character, stash: AccountStash) {
 export function expeditionGearPreview(character: Character, stash: AccountStash) {
   const worn = new Set(Object.values(character.equipped));
   const items = stash.inventory.filter(gear => worn.has(gear.uid));
-  const { stats } = previewExpedition(character, { ...stash, inventory: items });
+  const current = refreshRuneTalents(character, items);
+  // 新局只套用穿戴效果，局外天賦只決定候選。固定以一級普攻、無防禦與無增益比較。
+  const { stats, derived, basicId } = previewExpedition({ ...current, talents: {} }, { ...stash, inventory: items });
+  const slot = createRuntimeSkillSlot(basicId, true);
+  const detail = skillTooltipStats(slot, [slot], stats, derived, EMPTY_BUFF_SNAPSHOT, false,
+    { expeditionAgi: stats.agi, overflowRules: true });
+  const hit = (detail?.damagePerHit ?? 0) * (detail?.overflow?.attack?.damageMultiplier ?? 1);
+  const interval = detail?.cooldownMs ?? 0;
   const trigger = collectGearTriggers(items, true).find(rule => rule.event === 'OnHit' &&
     rule.skill === 'meteor_storm' && rule.cooldownMs === 250);
   const sets = expeditionSets(items);
@@ -77,7 +87,10 @@ export function expeditionGearPreview(character: Character, stash: AccountStash)
   }) : [];
   return {
     fireLosses,
-    aspd: Math.round(weaponTiming({ agi: stats.agi, flat: stats.flatAspd }).rawAspd * 100) / 100,
+    hit: Number(hit.toFixed(2)),
+    interval: Number(interval.toFixed(2)),
+    dps: interval ? Number((1000 * hit / interval).toFixed(2)) : 0,
+    aspd: Math.round(weaponTiming({ agi: stats.agi, flat: stats.flatAspd, percent: stats.attackRate }).rawAspd * 100) / 100,
     meteor: Math.round((trigger?.chance ?? 0) * 100),
     discovery: Math.round(stats.luckDiscoveryBonus * 1000) / 10,
     gold: Math.round((stats.luckGoldBonus + sets.gold) * 1000) / 10,

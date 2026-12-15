@@ -1,5 +1,16 @@
 {
+  "showData": "收納工具",
   "history": {
+    "sources": "乘區來源明細",
+    "refine": "精煉",
+    "exalted": "崇高",
+    "mastery": "戰鬥精通",
+    "ghost": "幽靈",
+    "overflow": "普攻溢出",
+    "increased": "技能加算",
+    "separate": "技能獨立",
+    "debt": "血債",
+    "guard": "防護",
     "title": "最近 30 次命中",
     "empty": "攻擊木樁後可查看每擊傷害與七個乘區。",
     "normal": "直接命中",

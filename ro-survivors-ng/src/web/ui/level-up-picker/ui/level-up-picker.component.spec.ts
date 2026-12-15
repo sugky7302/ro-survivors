@@ -62,7 +62,7 @@ async function openPicker(view: PickerView = picker(), settle = true) {
   await TestBed.configureTestingModule({ imports: [LevelUpPickerComponent] }).compileComponents();
   const i18n = TestBed.inject(TranslateService);
   await i18n.setLocale('zh-TW');
-  await i18n.preloadDomains(['skill', 'equipment', 'battle', 'hud']);
+  await i18n.preloadDomains(['skill', 'equipment', 'battle', 'hud', 'talent']);
   // 出現動畫以 setTimeout 計時，用假計時器讓測試能精確停在動畫期間或直接跳過。
   vi.useFakeTimers();
   const fixture = TestBed.createComponent(LevelUpPickerComponent);
@@ -84,6 +84,17 @@ describe('LevelUpPickerComponent', () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
+  });
+
+  it('獨立天賦手牌不重複顯示升級收益與技能槽', async () => {
+    const choices = ['mastery', 'precision', 'ferocity'].map(id => ({
+      id: 'talent:' + id, titleKey: 'talent.pool.' + id, descriptionKey: 'talent.pool.' + id + 'Effect', icon: 'sm_bash',
+    }));
+    const { root, textOf } = await openPicker({ ...picker(), choices });
+    expect(textOf('#pk-title')).toBe('選擇一項天賦');
+    expect(root.querySelector('#pk-gain, #lu-sockets, #pk-sub')).toBeNull();
+    expect(root.querySelectorAll('.pk-slot')).toHaveLength(3);
+    expect(root.textContent).toContain('戰鬥精通');
   });
 
   it.each(['level', 'chest'] as const)('%s 選卡顯示品級名稱與標題色帶，優秀以上另有光暈', async (source) => {

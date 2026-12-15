@@ -30,4 +30,12 @@ export function baseThreshold(base: BaseProgress | undefined, refine = 0): numbe
 }
 
 /** 具有階級數值表的一般詞綴。指定技能加級另依裝備資格處理。 */
-export const BASE_AFFIX_STATS = ['str', 'agi', 'vit', 'int', 'dex', 'luk', 'cd', 'critDmg', 'armor', 'damageReduction'] as const;
+export const EXALTED_STATS = ['more_melee', 'more_projectile', 'more_area', 'more_magic', 'extraEcho'] as const;
+export const ELEMENT_AFFIXES = ['neutral', 'fire', 'water', 'wind', 'earth', 'poison', 'holy', 'dark'] as const;
+export const SHAPE_AFFIXES = ['melee', 'projectile', 'area', 'physical', 'magic'] as const;
+export const BASE_AFFIX_STATS = [
+  ...ELEMENT_AFFIXES.map(id => `damage_${id}` as const),
+  ...ELEMENT_AFFIXES.map(id => `resist_${id}` as const),
+  ...SHAPE_AFFIXES.map(id => `shape_${id}` as const),
+  'skillSummon', 'skillHealing', 'attackRate', 'echoRate',
+  'str', 'agi', 'vit', 'int', 'dex', 'luk', 'cd', 'critDmg', 'armor', 'damageReduction'] as const;

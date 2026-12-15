@@ -1,5 +1,14 @@
 {
   "buildChange": {
+    "hit": "Basic hit estimate",
+    "interval": "Attack interval (ms)",
+    "dps": "Base attack DPS",
+    "crit": "Critical (%)",
+    "flee": "Flee (%)",
+    "perfect": "Perfect flee",
+    "cast": "Single cast remaining (%)",
+    "def": "DEF",
+    "mdef": "MDEF",
     "title": "Equipment changes",
     "aspd": "ASPD",
     "meteor": "Meteor on hit (%, 0.25s cooldown)",

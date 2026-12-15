@@ -50,3 +50,11 @@ it('技能加級在 T5 為 +2，每件僅一條，固定數值禁止洗煉', () 
   const full = craft(result, 'add');
   expect(fpOffers(full, full.inventory[0]!).some(q => q.action === 'add')).toBe(false);
 });
+
+it.each(['attackRate', 'echoRate', 'damage_fire', 'resist_dark', 'shape_melee', 'skillHealing', 'skillSummon'])(
+  '新詞綴 %s 可使用同名碎片新增、升級與洗煉', shard => {
+    const stash = { ...stock, affixShards: { [shard]: 3 } };
+    const result = craft(craft(craft(stash, 'add', shard), 'upgrade', shard), 'reroll', shard);
+    expect(result.inventory[0]).toMatchObject({ affixes: [{ stat: shard, tier: 2 }], baseProgress: { fp: 3 } });
+    expect(result.affixShards).toEqual({});
+  });

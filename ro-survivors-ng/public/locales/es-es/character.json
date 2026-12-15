@@ -1,5 +1,14 @@
 {
   "buildChange": {
+    "hit": "Golpe estimado",
+    "interval": "Intervalo (ms)",
+    "dps": "DPS básico",
+    "crit": "Crítico (%)",
+    "flee": "Evasión (%)",
+    "perfect": "Evasión perfecta",
+    "cast": "Lanzamiento restante (%)",
+    "def": "DEF",
+    "mdef": "MDEF",
     "title": "Cambios de equipo",
     "aspd": "ASPD",
     "meteor": "Meteoro al golpear (%, recarga 0,25 s)",

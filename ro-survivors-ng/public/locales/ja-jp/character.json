@@ -1,5 +1,14 @@
 {
   "buildChange": {
+    "hit": "通常攻撃の推定値",
+    "interval": "攻撃間隔 (ms)",
+    "dps": "通常攻撃 DPS",
+    "crit": "クリティカル率 (%)",
+    "flee": "回避率 (%)",
+    "perfect": "完全回避",
+    "cast": "単体詠唱残量 (%)",
+    "def": "DEF",
+    "mdef": "MDEF",
     "title": "装備変更",
     "aspd": "ASPD",
     "meteor": "命中時メテオ（%、再発動0.25秒）",

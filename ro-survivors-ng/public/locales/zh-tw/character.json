@@ -1,5 +1,14 @@
 {
   "buildChange": {
+    "hit": "普攻單擊估值",
+    "interval": "普攻間隔 (ms)",
+    "dps": "普攻基礎 DPS",
+    "crit": "暴擊率 (%)",
+    "flee": "迴避率 (%)",
+    "perfect": "完全迴避",
+    "cast": "單體詠唱剩餘 (%)",
+    "def": "DEF",
+    "mdef": "MDEF",
     "title": "換裝差異",
     "aspd": "ASPD",
     "meteor": "命中隕石術（%，內冷 0.25 秒）",

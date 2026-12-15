@@ -53,6 +53,8 @@ export interface BattlePickerChoice {
   readonly targetId: string;
   readonly rarity: number;
   readonly freeSlot?: true;
+  readonly extraTargets?: number;
+  readonly extraCd?: number;
   readonly levels?: number;
   readonly titleKey: string;
   readonly descriptionKey: string;

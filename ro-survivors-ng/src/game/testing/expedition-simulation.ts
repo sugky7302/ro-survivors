@@ -1,5 +1,6 @@
 import { BossMovement, bossMovementInput } from './boss-movement';
 import { MonsterTier } from '../monsters/monster.constants';
+import { commonTalents } from '../progression/talent-cards';
 import { observeBoss } from './boss-observer';
 import { steeringInput } from './expedition-movement';
 import { parseCosmeticCollection } from '../cosmetics';
@@ -58,6 +59,7 @@ export function simulateExpedition(config: BattleInitConfig, options: Simulation
   const counts: Record<string, number> = {};
   let split = false;
   let bossMs: number | null = null;
+  let firstSkillFiveMs: number | null = null;
   let thresholdMs: number | null = null;
   const maxTicks = Math.ceil((sim.waveState.script.runLengthSec + 240) * 1000 / step);
   for (let tick = 0; tick < maxTicks && !sim.summary; tick++) {
@@ -99,8 +101,11 @@ export function simulateExpedition(config: BattleInitConfig, options: Simulation
       choices.push(card.id);
       if (card.kind === 'run_item') selected[card.targetId] = (selected[card.targetId] ?? 0) + 1;
       sim.choosePickerOption(pick);
+      if (thresholdMs === null && card.kind === 'talent' &&
+          (sim.config.expeditionPlan?.pickedTalents?.[card.targetId] ||
+          commonTalents.some(id => id === card.targetId && sim.config.expeditionPlan?.[id]))) thresholdMs = sim.elapsedMs;
     }
-    if (thresholdMs === null && sim.skills.some(s => !s.isBasic && s.level >= 5)) thresholdMs = sim.elapsedMs;
+    if (firstSkillFiveMs === null && sim.skills.some(s => !s.isBasic && s.level >= 5)) firstSkillFiveMs = sim.elapsedMs;
     if (bossMs === null && sim.mvpsDefeated.length) bossMs = sim.elapsedMs;
   }
   const result = sim.summary;
@@ -123,7 +128,7 @@ export function simulateExpedition(config: BattleInitConfig, options: Simulation
     distance: options.steer ? distance : undefined,
     outcome, seed, step, elapsedMs: result.elapsedMs, survived180: result.elapsedMs >= 180000,
     bossMs, bossFightMs: bossMs !== null && sim.waveState.fieldRoute ? bossMs - FIELD_MVP_SEC * 1000 : null,
-    thresholdMs, split, level: result.levelReached, kills: result.kills, counts, choices, offered, selected,
+    thresholdMs, firstSkillFiveMs, split, level: result.levelReached, kills: result.kills, counts, choices, offered, selected,
     chestPicks: Object.values(selected).reduce((a, b) => a + b, 0), talents: sim.config.expeditionPlan?.talentPool ?? {},
     talentOffers, pickedTalents: sim.config.expeditionPlan?.pickedTalents ?? {},
     damage, shares, basicShare: shares[basic] ?? 0, dps: total * 1000 / Math.max(1, result.elapsedMs),

@@ -102,6 +102,7 @@ export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV
     monsterDefenseRules: snap.monsterDefenseRules === 1,
     mvpSkillRules: snap.mvpSkillRules === 1,
     dodgeCounterRules: snap.dodgeCounterRules === 1,
+    talentGrowthRules: snap.talentGrowthRules === 1,
     skillPoolRules: snap.skillPoolRules === 1,
     earlyExpRules: snap.earlyExpRules === 1,
     ...arenaVersionRules(undefined, snap),

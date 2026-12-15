@@ -13,7 +13,7 @@ import {
 } from '../progression/picker-system';
 import { passiveBonuses, rollPassiveBonuses, type PassiveBonuses } from '../characters/stats/passive-upgrade';
 import { TALENT_CATALOG } from '../talents/talents.catalog';
-import { talentCards } from '../progression/talent-cards';
+import { commonTalents, talentCards } from '../progression/talent-cards';
 import { applySkillUpgrade, createRuntimeSkillSlot, isPassiveSkill } from '../skills/skill-executor';
 import { EVOLVE_EFFECT } from '../skills/mechanic-cards.catalog';
 import type { BattleSimulationContext } from './battle-simulation-context';
@@ -171,6 +171,8 @@ export function applyPickerChoice(this: BattlePickerRolls, choice: BattlePickerC
       if (slot && choice.aspect && choice.amount !== undefined) {
         applySkillUpgrade(slot, {
           aspect: choice.aspect,
+          ...(choice.extraTargets && { extraTargets: choice.extraTargets }),
+          ...(choice.extraCd && { extraCd: choice.extraCd }),
           ...(choice.levels && { levels: choice.levels }),
           rarity: choice.rarity,
           amount: choice.amount,
@@ -199,6 +201,14 @@ export function applyPickerChoice(this: BattlePickerRolls, choice: BattlePickerC
     case BattlePickerChoiceKind.Talent: {
       const plan = this.config.expeditionPlan;
       const id = choice.targetId;
+      const common = commonTalents.find(key => key === id);
+      if (plan?.talentDraws && common && choice.id === 'talent:' + common &&
+          talentCards(plan, this.skills, this.loadout.weaponType, this.loadout.hasShield)
+            .filter(card => !this.banishedIds.has(card.targetId)).length + commonTalents.indexOf(common) < 3) {
+        this.config = { ...this.config, expeditionPlan: { ...plan, [common]: (plan[common] ?? 0) + 1 } };
+        this.recomputeStats(false);
+        break;
+      }
       if (!plan?.talentPool || !talentCards(plan, this.skills, this.loadout.weaponType, this.loadout.hasShield)
           .some(card => card.targetId === id && card.id === choice.id)) return;
       const node = TALENT_CATALOG[id];

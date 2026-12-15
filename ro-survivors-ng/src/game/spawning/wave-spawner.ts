@@ -636,11 +636,50 @@ export interface SpawnTickHost {
   emitSfx?(sound: string, volume?: number): void;
 }
 
+// 只在生成時調整一次。續玩直接還原已保存的速度、傷害與生命。
+/** 將每場固定的強化套用至一隻新怪物，避開戰鬥亂數流。 */
+function fieldEnhancement(monster: RuntimeMonster, roll: number): void {
+  switch (roll % 3) {
+    case 0:
+      monster.speedMult *= 1.15;
+      break;
+    case 1:
+      monster.damage = monster.baseDamage = Math.max(1, Math.round(monster.baseDamage * 1.1));
+      break;
+    case 2:
+      monster.hp = monster.maxHp = Math.round(monster.maxHp * 1.1);
+      break;
+  }
+}
+
 /** 排程怪物不受一般怪物數量上限影響。獎勵一律在擊殺後留在地面。 */
 function spawnFieldEncounters(state: WaveSpawnerState, host: SpawnTickHost, bounds: BattleMapBounds): void {
   const route = state.fieldRoute;
   if (!route) return;
+  if (host.elapsedSec >= FIELD_MVP_SEC) delete route.altar;
+  if (route.altar) {
+    const { x, y } = route.altar;
+    if (Math.hypot(x - host.playerX, y - host.playerY) <= 52) {
+      const summoned = createRuntimeMonster({ x, y, id: host.nextMonsterId(), defId: 'toad',
+        elapsedSec: host.elapsedSec, difficulty: host.difficulty, stageTier: state.script.stageTier,
+        gemExpMult: state.script.gemExpMult, elite: false });
+      if (summoned) {
+        delete route.altar;
+        host.addMonster(summoned);
+        host.onBossAnnounce('toad', 'mini', x, y);
+      }
+    } else if (Math.floor(host.elapsedSec) !== Math.floor(host.elapsedSec - host.dtSec)) {
+      host.emitFx(x, y, 52, 'fx_t3_totem', 1050);
+    }
+  }
   advanceFieldRoute(route, host.elapsedSec, (kind, at) => {
+    if (kind === 'altar' && route.variation !== undefined) {
+      const { x, y } = pickSpawnPoint(host.playerX, host.playerY, bounds, 100, 145, host.rng);
+      route.altar = { x, y };
+      host.emitFx(x, y, 52, 'fx_t3_totem', 1050);
+      host.onAnnounce?.('battle.fieldAltar');
+      return;
+    }
     const count = kind === 'invasion' ? 12 : kind === 'pack' ? 3 : 1;
     for (let i = 0; i < count; i++) {
       const pool = state.script.defaultPool;
@@ -653,6 +692,10 @@ function spawnFieldEncounters(state: WaveSpawnerState, host: SpawnTickHost, boun
         elite: kind === 'elite' || kind === 'pack',
       });
       if (!monster) continue;
+      if (route.variation !== undefined && monster.elite) {
+        if (at === FIELD_ELITES[0]) route.firstElite = monster.id;
+        fieldEnhancement(monster, (route.variation ^ Math.imul(at + i, 2654435761)) >>> 0);
+      }
       host.addMonster(monster);
       if (kind === 'altar' || kind === 'guard') host.onBossAnnounce(defId, 'mini', point.x, point.y);
     }
@@ -727,6 +770,9 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
       elite: false,
     });
     if (boss) {
+      if (state.fieldRoute?.variation !== undefined && boss.tier === MonsterTier.Mvp) {
+        fieldEnhancement(boss, state.fieldRoute.variation);
+      }
       host.addMonster(boss);
       if (state.fieldRoute) {
         // 首領登場時清除仍存活的前段怪物，不走死亡及掉落流程。

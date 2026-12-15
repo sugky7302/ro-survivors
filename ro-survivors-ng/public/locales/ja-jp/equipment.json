@@ -1,4 +1,11 @@
 {
+  "growth": {
+    "more": "{tag} 最終ダメージ +{percent}%",
+    "attackRate": "ASPD +{percent}%",
+    "echoRate": "多重詠唱 +{percent}%",
+    "resist": "{tag} 耐性 +{percent}%",
+    "damage": "{tag} ダメージ +{percent}%"
+  },
   "984": {
     "description": "精煉武器從 +8 至 +10",
     "name": "オリデオコン",

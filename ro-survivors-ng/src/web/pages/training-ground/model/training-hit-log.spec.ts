@@ -19,6 +19,8 @@ it('依命中時間倒序顯示七乘區，只保留最近三十筆且可清除�
   expect(rows[0]?.at).toBe('1.039');
   expect(rows[29]?.at).toBe('1.010');
   log.collect([hit]);
+  log.collect([{ ...hit, sources: { mastery: 0.05, refine: 1.2 } }]);
+  expect(log.sample()[0]?.sources?.map(source => source.value)).toEqual(['+5%', '×1.2']);
   log.clear();
   expect(log.sample()).toEqual([]);
 });

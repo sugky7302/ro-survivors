@@ -71,6 +71,7 @@ export function finishBattle(this: BattleFinish, victory: boolean, aborted: bool
   const field = this.waveState.fieldRoute || this.config.hunt ? settleField({
     stage: this.waveState.script.stageId, hunt: this.config.hunt, seed: this.seed, kills: this.kills,
     gear: this.lootGear, victory: victory && !aborted, mvps: this.mvpsDefeated,
+    firstShard: this.waveState.fieldRoute?.shardEarned,
     auto: this.config.difficulty.autoSalvage === 1,
     materials: this.stats.luckDiscoveryBonus + elixirBonus(this.runItemSlots, 'greed'),
     exalted: elixirBonus(this.runItemSlots, 'exalted'),

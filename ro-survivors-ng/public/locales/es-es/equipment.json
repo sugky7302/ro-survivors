@@ -1,4 +1,11 @@
 {
+  "growth": {
+    "more": "{tag} daño final +{percent}%",
+    "attackRate": "ASPD +{percent}%",
+    "echoRate": "Lanzamiento múltiple +{percent}%",
+    "resist": "{tag} resistencia +{percent}%",
+    "damage": "{tag} daño +{percent}%"
+  },
   "501": {
     "assetName": "Red Potion"
   },

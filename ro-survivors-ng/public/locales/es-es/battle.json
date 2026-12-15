@@ -1,4 +1,5 @@
 {
+  "fieldAltar": "Acércate al altar luminoso para invocar al minijefe.",
   "emptyHand": "Sin cartas disponibles. Selección omitida.",
   "cursedChest": { "summoned": "¡El cofre maldito invocó guardianes! Derrótalos para abrirlo.", "guarded": "El cofre maldito aún tiene guardianes. Derrótalos primero." },
   "cardFeedback": { "evolve": "¡Evolución! Dos habilidades se fusionan", "mechanic": "Mecánica mejorada" },

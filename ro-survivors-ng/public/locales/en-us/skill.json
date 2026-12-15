@@ -1266,6 +1266,7 @@
     "basicAttack": "Basic attack"
   },
   "tag": {
+    "dark": "Dark",
     "poison": "Poison",
     "summon": "Summon",
     "healing": "Healing",

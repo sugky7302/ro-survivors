@@ -8,7 +8,7 @@ import { prepareHunt } from '../modes/expedition/hunt';
 import { getWorldEntryForStage, listWorldEntries } from '../stages/world-map.catalog';
 import { evaluateWorldEntry } from '../stages/world-map.rules';
 import { rollFieldGear, salvageableShards } from './field-gear';
-import { grantField, materialChance, rollMvpRewards, settleField } from './field-rewards';
+import { MVP_LEGENDARY, grantField, materialChance, rollMvpRewards, settleField } from './field-rewards';
 import { huntPool } from './hunt-drops';
 
 const entry = getWorldEntryForStage('geffen')!;
@@ -85,4 +85,11 @@ it('勾選後分解稀有以下與低 FP 史詩，保護特殊物品與已鑲嵌
     { baseProgress: { ...epic.baseProgress!, fp: 3 } }, { gearEffects: ['stigmata'] }, { mvpOrigin: 'exalted' as const }]) {
     expect(salvageableShards({ ...epic, ...patch })).toBeUndefined();
   }
+});
+
+it('各圖首領的固定傳奇組合彼此不同且不提供分裂', () => {
+  const ids = new Set(listWorldEntries(true).flatMap(e => e.gate?.mvp ? [e.gate.mvp.id] : []));
+  const sets = [...ids].map(id => [...MVP_LEGENDARY[id]].sort().join('/'));
+  expect(new Set(sets).size).toBe(ids.size);
+  expect(sets.join('/')).not.toContain('skyrend');
 });

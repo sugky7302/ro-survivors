@@ -8,6 +8,19 @@ import { getWorldEntryForStage } from '../stages/world-map.catalog';
 import { rollFieldGear, salvageableShards } from './field-gear';
 import { huntPool } from './hunt-drops';
 
+// 名稱相同的首領沿用同一組固定效果。每組搭配一個生存或資源效果與一個戰鬥效果。
+export const MVP_LEGENDARY: Readonly<Record<string, readonly string[]>> = {
+  mastering: ['stigmata', 'resolve'], golden_thief_bug: ['coin_magnet', 'vigil'],
+  drake: ['blood_debt', 'hoard'], kraken: ['frost_coffin', 'vigil'],
+  deep_tide_lord: ['frost_coffin', 'silent_watch'], eddga: ['resolve', 'blood_debt'],
+  moonlight: ['gale_afterimage', 'spark'], high_orc: ['vigil', 'artisan_strike'],
+  kobold_leader: ['hunter_instinct', 'afterimage_step'], doppelganger: ['afterimage_step', 'blood_debt'],
+  goblin_king: ['coin_magnet', 'artisan_strike'], goblin_king_t: ['hoard', 'artisan_strike'],
+  osiris: ['silent_watch', 'blood_debt'], baphomet: ['spark', 'blood_debt'],
+  dark_lord: ['frost_coffin', 'blood_debt'], orc_hero: ['resolve', 'artisan_strike'],
+  stormy_knight: ['gale_afterimage', 'frost_coffin'], bacsojin: ['stigmata', 'silent_watch'],
+};
+
 const shardKeys = [...BASE_AFFIX_STATS, ...Object.keys(SKILL_LEVEL_NAMES).map(id => 'skillLevel.' + id)];
 
 /** 遠征結算只攜帶本局新增量。金幣已計入本局總額。 */
@@ -38,7 +51,7 @@ export function rollMvpRewards(table: number, bonus: number, rng: () => number) 
 
 /** 限已驗證的狩獵或首張遠征。獨立亂數讓續玩與重試取得相同結果。 */
 export function settleField(input: {
-  stage: string; hunt?: Hunt; seed: number; kills: number; gear: readonly GearInstance[];
+  firstShard?: boolean; stage: string; hunt?: Hunt; seed: number; kills: number; gear: readonly GearInstance[];
   victory: boolean; mvps: readonly string[]; auto: boolean; materials: number; exalted: number;
 }) {
   const { stage, hunt, seed } = input;
@@ -50,6 +63,11 @@ export function settleField(input: {
   const materials: Record<number, number> = {};
   const affixShards: Record<string, number> = {};
   const baseStones: FieldRewards['baseStones'] = {};
+  const runes: Record<string, number> = {};
+  if (input.firstShard && stage === 'prontera') {
+    const key = ['str', 'agi', 'vit', 'int', 'dex', 'luk'][(seed >>> 0) % 6];
+    affixShards[key] = 1;
+  }
   const stone = table === 1 ? 2 : 3;
   const ores = table === 1 ? [984, 985] : [7620, 7619, 1011];
   for (let i = 0; i < Math.floor(input.kills / 100); i++) {
@@ -77,7 +95,7 @@ export function settleField(input: {
     const id = pool[0]?.id;
     if (id && fixed) {
       gear.push({ ...rollFieldGear('fixed_' + boss, id, 4, 3, 1, 0, () => 0.5),
-        mvpOrigin: 'fixed', gearEffects: ['stigmata'] });
+        mvpOrigin: 'fixed', gearEffects: MVP_LEGENDARY[boss] ?? ['stigmata'] });
     }
     if (id && ranks.length) {
       gear.push(rollFieldGear('exalted_' + boss, pool[Math.floor(random() * pool.length)]!.id, 3, 3, 1, 0, random, ranks));

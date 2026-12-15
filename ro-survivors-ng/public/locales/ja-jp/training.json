@@ -1,5 +1,16 @@
 {
+  "showData": "データ表示",
   "history": {
+    "sources": "倍率の内訳",
+    "refine": "精錬",
+    "exalted": "崇高",
+    "mastery": "戦闘熟練",
+    "ghost": "幽霊",
+    "overflow": "通常攻撃超過",
+    "increased": "スキル加算",
+    "separate": "スキル倍率",
+    "debt": "血の代償",
+    "guard": "防御",
     "title": "直近30回の命中記録",
     "empty": "かかしを攻撃すると各ヒットのダメージと7つの係数を確認できます。",
     "normal": "直接攻撃",

@@ -162,3 +162,103 @@ it('劇毒沸騰由本局選卡啟用，藥水只加速中毒，三種持續傷�
   const hits = sim.drainEvents().filter(e => e.type === 'damage' && e.status);
   expect(hits).toMatchObject(['poison', 'bleed', 'burn'].map(status => ({ status, crit: true, amount: 70 })));
 });
+
+it('學會技能立即選天賦，重抽與續玩保持同池，選完只扣一次角色升級', () => {
+  const { setup, first } = legacyExpedition();
+  const character = normalizeCharacter({ ...first, job: 'mage', jobLevel: 21,
+    talents: { 'mage.1.glaciation': 1, 'mage.0.firebolt_bolts': 2 },
+    expedition: { core: 'frost_diver', banished: [] } });
+  const config = { ...setup, character, stageId: 'prontera', talentGrowthRules: true, skillPoolRules: true };
+  const sim = new DefaultBattleSimulator();
+  sim.init(config);
+  sim.level = 2;
+  sim.pendingLevelUps = 1;
+  sim.openLevelPicker('level');
+  sim.choosePickerOption(0);
+  expect(sim.pendingPicker?.choices.map(c => c.targetId)).toEqual(['mage.1.glaciation', 'mastery', 'precision']);
+  sim.perksLeft.reroll = 1;
+  sim.rerollPicker();
+  const snapshot = decodeRunSnapshot(encodeRunSnapshot(sim.toSnapshot(0)))!;
+  sim.fromSnapshot(snapshot, config);
+  expect(sim.config.expeditionPlan?.talentDraws).toBe(1);
+  expect(sim.pendingPicker?.choices[0].kind).toBe('talent');
+  sim.choosePickerOption(0);
+  expect(sim.pendingLevelUps).toBe(0);
+  expect(sim.phase).toBe('running');
+  expect(sim.config.expeditionPlan?.talentDraws).toBe(0);
+  expect(sim.derived.skillHitMods['frost_diver'].freeze).toBe(0.3);
+});
+
+it.each([5, 10, 15])('技能總等級跨過 %i 時只開一次天賦選擇', threshold => {
+  const { first, setup } = legacyExpedition();
+  const sim = new DefaultBattleSimulator();
+  sim.init({ ...setup, character: { ...first, job: 'mage', jobLevel: 20, talents: { 'mage.0.firebolt_bolts': 2 } },
+    stageId: 'prontera', talentGrowthRules: true, testInitialSkills: ['firebolt'] });
+  const slot = sim.skills.find(s => s.id === 'firebolt')!;
+  slot.level = threshold - 4;
+  sim.derived = { ...sim.derived, skillLevelSources: { firebolt: 1 } };
+  sim.pendingLevelUps = 2;
+  sim.openLevelPicker('level');
+  const hand = sim.pendingPicker!;
+  const card = hand.choices[0];
+  sim.pendingPicker = { ...hand, choices: [{ ...card, kind: 'upgrade_skill', targetId: 'firebolt',
+    aspect: 'dmg', amount: 0, levels: 3, rarity: 4 }] };
+  sim.choosePickerOption(0);
+  expect(sim.pendingPicker?.choices.map(c => c.kind)).toEqual(['talent', 'talent', 'talent']);
+  sim.choosePickerOption(0);
+  expect(sim.pendingLevelUps).toBe(1);
+  expect(sim.pendingPicker?.choices.some(c => c.kind === 'talent')).toBe(false);
+});
+
+it('原火焰之心沿用原 ID，插槽與解鎖只授予資格，選取後才加成', () => {
+  const { setup, first } = legacyExpedition();
+  const character = { ...first, job: 'mage' as const, jobLevel: 20, equipped: { weapon: 'rod' },
+    talents: { 'rune.flameHeart': 4 }, expedition: { core: 'firebolt', banished: [] } };
+  const sim = new DefaultBattleSimulator();
+  const stash = { ...setup.stash, inventory: [{ uid: 'rod', itemId: 1601, cards: [], runes: ['flameHeart'] }] };
+  sim.init({ ...setup, character, stash, stageId: 'prontera', talentGrowthRules: true });
+  expect(sim.stats.skillMods['firebolt']?.dmg ?? 0).toBe(0);
+  sim.level = 2;
+  sim.pendingLevelUps = 1;
+  sim.openLevelPicker('level');
+  sim.choosePickerOption(0);
+  expect(sim.pendingPicker?.choices[0].targetId).toBe('rune.flameHeart');
+  sim.choosePickerOption(0);
+  expect(sim.stats.skillMods['firebolt'].dmg).toBeCloseTo(0.2);
+});
+
+it('沒有已解鎖的職業卡時獲得通用精通，續玩不重複累加', () => {
+  const { setup, first } = legacyExpedition();
+  const config = { ...setup, character: { ...first, talents: {} }, stageId: 'prontera',
+    talentGrowthRules: true, skillPoolRules: true };
+  const sim = new DefaultBattleSimulator();
+  sim.init(config);
+  sim.level = 2;
+  sim.pendingLevelUps = 1;
+  sim.openLevelPicker('level');
+  sim.choosePickerOption(0);
+  expect(sim.pendingPicker?.choices[0].id).toBe('talent:mastery');
+  sim.choosePickerOption(0);
+  expect(sim.stats.masteryBonus).toBe(0.05);
+  sim.fromSnapshot(decodeRunSnapshot(encodeRunSnapshot(sim.toSnapshot(1)))!, config);
+  expect(sim.stats.masteryBonus).toBe(0.05);
+});
+
+it.each([1, 2])('空池的第 %i 個替補只套用所選效果，讀檔後仍保留', index => {
+  const { setup, first } = legacyExpedition();
+  const config = { ...setup, character: { ...first, talents: {} }, stageId: 'prontera',
+    talentGrowthRules: true, skillPoolRules: true };
+  const sim = new DefaultBattleSimulator();
+  sim.init(config);
+  const before = sim.stats;
+  sim.level = 2;
+  sim.pendingLevelUps = 1;
+  sim.openLevelPicker('level');
+  sim.choosePickerOption(0);
+  expect(sim.pendingPicker?.choices.map(c => c.targetId)).toEqual(['mastery', 'precision', 'ferocity']);
+  sim.choosePickerOption(index);
+  sim.fromSnapshot(decodeRunSnapshot(encodeRunSnapshot(sim.toSnapshot(1)))!, config);
+  expect(sim.stats.critChance).toBeCloseTo(before.critChance + (index === 1 ? 0.02 : 0));
+  expect(sim.stats.critMult).toBeCloseTo(before.critMult + (index === 2 ? 0.1 : 0));
+  expect(sim.stats.masteryBonus).toBe(0);
+});

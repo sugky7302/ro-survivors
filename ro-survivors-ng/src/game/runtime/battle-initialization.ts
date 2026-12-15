@@ -135,6 +135,7 @@ export function init(this: BattleInitialization, config: BattleInitConfig): Batt
   this.waveState = createWaveSpawnerState({ ...script, baseMobScale, ...route }, this.difficulty);
   if (field) {
     this.waveState.fieldRoute = createFieldRoute(this.seed);
+    if (config.talentGrowthRules) this.waveState.fieldRoute.variation = this.seed >>> 0;
     this.waveState.nextEliteAtSec = 150;
   }
   const festivalRare = resolveFestivalActivity(script.stageId)?.rare;
@@ -291,6 +292,7 @@ export function init(this: BattleInitialization, config: BattleInitConfig): Batt
   const unlocked = !!config.achievementProgress && expeditionBanishAccess(config.achievementProgress).unlocked;
   this.config = { ...this.config, expeditionPlan: {
     ...resolveExpedition(pool, unlocked, config.character.expedition),
+    ...(this.config.talentGrowthRules && { talentDraws: 0 }),
     ...(Object.keys(unlocks).length && { talentPool: { ...unlocks }, pickedTalents: {} }),
   } };
 

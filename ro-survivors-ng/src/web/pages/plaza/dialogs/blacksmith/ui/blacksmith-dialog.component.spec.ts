@@ -1,14 +1,14 @@
 import { TestBed } from '@angular/core/testing';
-import { normalizeAccountStash, type AccountStash, type GearInstance } from '@game/inventory';
 import { createCharacter, initialStats } from '@game/characters';
 import { ForgeQuality, readForgeState, REFINE_ORE_IDS, rollForgePilot } from '@game/equipment';
-import { computeGearInstanceScore } from '@web/ui/inspect-gear';
-import { TranslateService } from '@web/adapters/locale';
+import { normalizeAccountStash, type AccountStash, type GearInstance } from '@game/inventory';
 import { AssetManifestService } from '@web/adapters/assets';
-import { describe, expect, it } from 'vitest';
-import { LOCAL_STORAGE_PORT } from '@web/adapters/storage';
-import { BlacksmithDialogComponent } from './blacksmith-dialog.component';
+import { TranslateService } from '@web/adapters/locale';
 import { useLocaleFixtures } from '@web/adapters/locale/testing';
+import { LOCAL_STORAGE_PORT } from '@web/adapters/storage';
+import { computeGearInstanceScore } from '@web/ui/inspect-gear';
+import { describe, expect, it } from 'vitest';
+import { BlacksmithDialogComponent } from './blacksmith-dialog.component';
 
 useLocaleFixtures();
 
@@ -542,6 +542,27 @@ it('顯示碎片不足並一次提交 FP 與對應碎片', async () => {
   expect(changes[0]).toMatchObject({ affixShards: {}, inventory: [{
     baseProgress: { tier: 1, fp: 0 }, affixes: [{ stat: 'str', tier: 1 }],
   }] });
+});
+
+it.each(['poringGel', 'obsidian_disaster'])('新基底在鐵匠可鑲入天賦符文 %s，僅扣所選符文', async id => {
+  const { fixture, stash } = await setup();
+  const weapon: GearInstance = { ...stash.inventory[0]!, cards: [null], runes: [null],
+    baseProgress: { tier: 2, branch: 'speed', fp: 4 } };
+  fixture.componentRef.setInput('stash', { ...stash,
+    runes: { poringGel: 1, obsidian_disaster: 1 }, inventory: [weapon] });
+  fixture.componentInstance.selectTab('sockets');
+  fixture.detectChanges();
+  const root: HTMLElement = fixture.nativeElement;
+  root.querySelector<HTMLButtonElement>('.cand[data-uid="w1"]')!.click();
+  fixture.detectChanges();
+  root.querySelector<HTMLButtonElement>('[data-forge-hole="rune-0"]')!.click();
+  fixture.detectChanges();
+  const changes: AccountStash[] = [];
+  fixture.componentInstance.socketChanged.subscribe(event => changes.push(event.stash));
+  const other = id === 'poringGel' ? 'obsidian_disaster' : 'poringGel';
+  root.querySelector<HTMLButtonElement>(`[data-socket-item="${id}"]`)!.click();
+  expect(changes[0]).toMatchObject({ runes: { [other]: 1 }, inventory: [{ runes: [id] }] });
+  expect(changes[0].runes?.[id]).toBeUndefined();
 });
 
 it('先預覽 MVP 萃取與覆蓋，確認才一次提交印記與 FP', async () => {

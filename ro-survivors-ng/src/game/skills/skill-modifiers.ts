@@ -322,7 +322,7 @@ export function expeditionTiming(id: string, stats: CastModifiers) {
 
 /** 攻速百分比與固定加值只套用普攻，臨時倍率仍受 140 毫秒下限約束。 */
 export function expeditionAttack(agi: number, stats: SkillStats, buffs: SkillBuffs, cd: number, temporary: boolean) {
-  const timing = weaponTiming({ agi, flat: stats.flatAspd, percent: cd + buffs.adrenaline / 100 });
+  const timing = weaponTiming({ agi, flat: stats.flatAspd, percent: cd + (stats.attackRate ?? 0) + buffs.adrenaline / 100 });
   const rate = temporary ? Math.max(1, buffs.basicAttackRate ?? 1) : 1;
   const duration = Math.max(140, timing.intervalMs / rate);
   return { ...basicAttackOverflow(duration), cooldownMs: duration, attacksPerSecond: 1000 / duration,

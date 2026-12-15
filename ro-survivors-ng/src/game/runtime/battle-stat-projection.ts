@@ -68,7 +68,7 @@ export function previewPickerChoice(this: BattleStatProjection, choice: BattlePi
     if (!slot && kind !== BattlePickerChoiceKind.NewSkill) return undefined;
     const projected = slot ? { ...slot, history: [...slot.history] } : createRuntimeSkillSlot(targetId, false);
     if (kind === BattlePickerChoiceKind.UpgradeSkill && aspect && amount !== undefined) {
-      applySkillUpgrade(projected, { aspect, amount, rarity, levels: choice.levels, effect: choice.effect });
+      applySkillUpgrade(projected, { aspect, amount, rarity, extraTargets: choice.extraTargets, extraCd: choice.extraCd, levels: choice.levels, effect: choice.effect });
     }
     const skills = slot ? this.skills.map((skill) => skill === slot ? projected : skill) : [...this.skills, projected];
     const after = before;
@@ -115,7 +115,14 @@ export function calculateStats(
   const computed = projectBattleStats(
     statInputs(this, passives, slots), this.endless?.towerUps, this.cheat,
   );
-  return computed;
+  if (!this.config.talentGrowthRules) return computed;
+  const { agi, vit, luk } = computed.stats;
+  const { mastery = 0, precision = 0, ferocity = 0 } = this.config.expeditionPlan ?? {};
+  const stats = mastery || precision || ferocity ? {
+    ...computed.stats, masteryBonus: mastery * 0.05, critChance: computed.stats.critChance + precision * 0.02,
+    critMult: computed.stats.critMult + ferocity * 0.1,
+  } : computed.stats;
+  return { ...computed, stats, derived: { ...computed.derived, scalingStats: { agi, vit, luk } } };
 }
 
 /** 更新實際屬性，並按最大生命值的變動調整剩餘生命。 */

@@ -1,5 +1,16 @@
 {
+  "showData": "Ver dados",
   "history": {
+    "sources": "Detalhes dos fatores",
+    "refine": "Refino",
+    "exalted": "Exaltado",
+    "mastery": "Maestria",
+    "ghost": "Fantasma",
+    "overflow": "Excesso de ataque",
+    "increased": "Aumento de habilidade",
+    "separate": "Multiplicador de habilidade",
+    "debt": "Dívida de sangue",
+    "guard": "Guarda",
     "title": "Últimos 30 acertos",
     "empty": "Ataque um boneco para ver o dano e os sete fatores de cada acerto.",
     "normal": "Direto",

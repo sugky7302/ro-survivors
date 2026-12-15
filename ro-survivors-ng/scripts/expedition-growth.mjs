@@ -12,8 +12,8 @@ for (const [position, job] of jobs.entries()) {
         for (const armor of growthLevel === 70 ? [false, true] : [true]) {
           if (focusBoss && (!steer || growthLevel !== 99)) continue;
           const input = { ...(focusBoss && { focusBoss }), job, spec: 0, strategy: 'mixed', seed, growthLevel, armor, steer, tier: 2, difficulty: 'normal' };
-          const { outcome, elapsedMs, kills, dps, level, distance, bossFightMs, basicShare, thresholdMs } = sample(input);
-          console.log(JSON.stringify({ ...input, outcome, elapsedMs, kills, dps, level, distance, bossFightMs, basicShare, thresholdMs }));
+          const { outcome, elapsedMs, kills, dps, level, distance, bossFightMs, basicShare, thresholdMs, firstSkillFiveMs } = sample(input);
+          console.log(JSON.stringify({ ...input, outcome, elapsedMs, kills, dps, level, distance, bossFightMs, basicShare, thresholdMs, firstSkillFiveMs }));
         }
       }
     }

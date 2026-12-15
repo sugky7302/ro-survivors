@@ -10,6 +10,7 @@ it.each([true, false])('非演練角色只有進入訓練局才產生七乘區�
   const targetId = sim.spawnTestMonster({ defId: 'poring', x: sim.playerX + 10, y: sim.playerY, hp: 100000 })!;
   const hit = { targetId, rawDamage: 100, skillId: 'bash', isBasic: false, element: 'neutral',
     fromX: sim.playerX, fromY: sim.playerY };
+  sim.stats = { ...sim.stats, masteryBonus: 0.05, exaltedDamage: { melee: 0.12 } };
   sim.dealSkillDamage(hit);
   sim.dealSkillDamage({ ...hit, hitContext: { copy: true } });
   sim.dealSkillDamage({ ...hit, hitContext: { triggerOrigin: 'card', suppressEquipmentProcs: true } });
@@ -17,6 +18,7 @@ it.each([true, false])('非演練角色只有進入訓練局才產生七乘區�
   const rows = sim.drainEvents().filter(event => event.type === 'training_hit');
   expect(rows.map(row => row.trigger)).toEqual(training ? ['normal', 'echo', 'card', 'talent'] : []);
   for (const row of rows) {
+    expect(row.sources).toMatchObject({ mastery: 0.05, exalted: 1.12 });
     expect(row.skillId).toBe('bash');
     expect(Object.values(row.factors)).toHaveLength(7);
     expect(Object.values(row.factors).every(Number.isFinite)).toBe(true);

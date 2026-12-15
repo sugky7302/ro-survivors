@@ -27,6 +27,7 @@ export interface BattleMonsterStatuses {
 
 /** 提供技能倍率與天賦擴充的唯讀資料，保留平衡規則的相容旗標。 */
 export interface SkillDerivedPower {
+  readonly scalingStats?: Readonly<Record<'agi' | 'vit' | 'luk', number>>;
   readonly standaloneBalanceRules?: boolean;
   readonly powerMelee: number;
   readonly powerRanged: number;

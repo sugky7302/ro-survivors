@@ -1,5 +1,14 @@
 {
   "buildChange": {
+    "hit": "Golpe estimado",
+    "interval": "Intervalo (ms)",
+    "dps": "DPS básico",
+    "crit": "Crítico (%)",
+    "flee": "Esquiva (%)",
+    "perfect": "Esquiva perfeita",
+    "cast": "Conjuração restante (%)",
+    "def": "DEF",
+    "mdef": "MDEF",
     "title": "Mudanças de equipamento",
     "aspd": "ASPD",
     "meteor": "Meteoro ao acertar (%, recarga 0,25 s)",

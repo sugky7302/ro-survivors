@@ -121,6 +121,9 @@ interface DerivedRowVm {
                   <div aria-live="polite">
                     @if (nextPoint(); as point) {
                       {{ point.label | translate }} {{ point.before }} → {{ point.after }}
+                      @for (extra of point.extras; track extra.key) {
+                        <div>{{ extra.key | translate }} {{ extra.before }} → {{ extra.after }}</div>
+                      }
                     } @else {
                       {{ 'character.stats.max' | translate }}
                     }
@@ -449,14 +452,27 @@ export class StatsTabComponent {
     /** 保留小數差異，攻速到頂後仍顯示普攻增傷。 */
     const value = (stats: typeof before) => {
       if (stat === 'agi') {
-        const attack = weaponTiming({ agi: stats.agi, flat: stats.flatAspd });
+        const attack = weaponTiming({ agi: stats.agi, flat: stats.flatAspd, percent: stats.attackRate });
         return attack.intervalMs.toFixed(2) + ' ms (+' + (attack.bonus * 100).toFixed(2) + '%)';
       }
       if (stat === 'luk') return '+' + (stats.luckGoldBonus * 100).toFixed(2) + '%';
       const field = { str: 'atk', dex: 'atkRanged', int: 'matk', vit: 'maxHp' } as const;
       return String(Number(stats[field[stat]].toFixed(2)));
     };
-    return { label, before: value(before), after: value(after) };
+    const extras = [
+      ['character.buildChange.discovery', before.luckDiscoveryBonus * 100, after.luckDiscoveryBonus * 100],
+      ['character.buildChange.crit', before.critChance * 100, after.critChance * 100],
+      ['character.buildChange.flee', before.flee * 100, after.flee * 100],
+      ['character.buildChange.perfect', before.perfectFlee, after.perfectFlee],
+      ['character.buildChange.def', before.def, after.def],
+      ['character.buildChange.mdef', before.mdef, after.mdef],
+      ['character.buildChange.cast', Math.max(0, 100 - before.dex - before.int / 2),
+        Math.max(0, 100 - after.dex - after.int / 2)],
+    ] as const;
+    return { label, before: value(before), after: value(after),
+      extras: extras.filter(([, a, b]) => a !== b).map(([key, a, b]) => ({
+        key, before: Number(a.toFixed(2)), after: Number(b.toFixed(2)),
+      })) };
   });
 
   private readonly lastDelta = signal<-1 | 0 | 1>(0);

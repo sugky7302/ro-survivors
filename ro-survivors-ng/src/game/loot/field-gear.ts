@@ -1,4 +1,4 @@
-import { BASE_AFFIX_STATS, BASE_LIMITS, type BaseProgress } from '../equipment/base-progress';
+import { EXALTED_STATS, BASE_AFFIX_STATS, BASE_LIMITS, type BaseProgress } from '../equipment/base-progress';
 import { getEquipmentById } from '../equipment/equipment.rules';
 import type { GearAffix } from '../equipment/equipment.types';
 import { getRefineKind } from '../equipment/refine.rules';
@@ -16,13 +16,18 @@ export function rollFieldGear(
   const fp = tier === 1 ? limits.fp : 1 + Math.floor(rng() * limits.fp);
   const range = affixTierRange(quality, tier);
   const stats = [...BASE_AFFIX_STATS];
+  const exclusive = [...EXALTED_STATS];
   const skills = gearSkillLevelTargets(itemId, quality);
   const affixes: GearAffix[] = [];
   const count = Math.min(limits.affixes, quality >= 3 ? 4 : Math.max(0, quality));
   for (let index = 0; index < count; index++) {
     const rank = (tier === 3 && index < 2 && exalted[index]) ||
       rollAffixTier(range.floor, Math.min(5, range.cap), rng, discovery);
-    if (index === count - 1 && skills.length && rank <= 5 && rng() < 1 / (stats.length + 1)) {
+    if (rank >= 6) {
+      const stat = exclusive.splice(Math.floor(rng() * exclusive.length), 1)[0]!;
+      const value = stat === 'extraEcho' ? (rank === 7 ? 1 : 0.5) : (rank === 7 ? 0.2 : 0.12);
+      affixes.push({ stat, tier: rank, value });
+    } else if (index === count - 1 && skills.length && rank <= 5 && rng() < 1 / (stats.length + 1)) {
       affixes.push({ stat: 'skillLevel', skill: skills[Math.floor(rng() * skills.length)], tier: rank, value: rank === 5 ? 2 : 1 });
     } else {
       const stat = stats.splice(Math.floor(rng() * stats.length), 1)[0]!;

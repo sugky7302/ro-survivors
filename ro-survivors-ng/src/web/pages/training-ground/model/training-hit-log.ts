@@ -21,6 +21,13 @@ function trainingHitRow(hit: TrainingHit) {
     name: ACTIVE_SKILL_SPECS[hit.skillId]?.name ?? hit.skillId,
     factors: [f.base, f.additive, f.independent, f.critical, f.elemental, f.specialized, f.mitigation]
       .map(value => Number(value.toFixed(3))).join(' × '),
+    sources: hit.sources && Object.entries(hit.sources).map(([key, value]) => {
+      const additive = ['mastery', 'ghost', 'overflow', 'increased'].includes(key);
+      return {
+        label: 'training.history.' + key,
+        value: additive ? (value >= 0 ? '+' : '') + Number((value * 100).toFixed(2)) + '%' : '×' + Number(value.toFixed(4)),
+      };
+    }),
     damage: hit.damage,
   };
 }

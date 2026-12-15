@@ -1,7 +1,12 @@
-<main aria-labelledby="training-heading">
+<main [class.active]="config" aria-labelledby="training-heading">
   <header>
     <h1 id="training-heading">{{ 'training.title' | translate }}</h1>
     @if (config; as practice) {
+      <button class="switch" type="button" aria-controls="practice-tools"
+        [attr.aria-expanded]="toolsOpen()" (click)="toolsOpen.set(!toolsOpen())">
+        {{ (toolsOpen() ? 'training.showData' : 'training.tools.title') | translate }}
+        <span aria-hidden="true">{{ toolsOpen() ? '−' : '+' }}</span>
+      </button>
       <a routerLink="/town" [queryParams]="{ characterId: practice.character.id }">{{ 'training.exit' | translate }}</a>
     } @else {
       <a routerLink="/characters">{{ 'training.characters' | translate }}</a>
@@ -9,26 +14,6 @@
   </header>
 
   @if (config; as practice) {
-    <section class="summary" aria-labelledby="training-character">
-      <h2 id="training-character">{{ practice.character.name }}</h2>
-      <p>{{ jobName(practice) | translate }} · {{ 'training.player.baseLevel' | translate: { level: practice.character.level } }}</p>
-      <p>{{ 'training.player.gearCount' | translate: { count: practice.stash.inventory.length } }}</p>
-      @if (preview; as stats) {
-        <p>{{ 'attribute.derived.maxHp' | translate }} {{ stats.maxHp }} ·
-          {{ 'attribute.derived.meleeAtk' | translate }} {{ stats.atk.toFixed(0) }} ·
-          {{ 'attribute.derived.matk' | translate }} {{ stats.matk.toFixed(0) }}</p>
-      }
-    </section>
-    <ro-mage-drill />
-    <div class="controls">
-      <button type="button" [disabled]="!host.session()?.visible()" (click)="togglePause()">
-        {{ (paused() ? 'training.status.resume' : 'training.status.pause') | translate }}
-      </button>
-      <button type="button" [disabled]="!host.session()?.visible()" (click)="onIntent({ type: 'challengeMaya' })">
-        {{ 'training.maya.challenge' | translate }}
-      </button>
-      <span>{{ 'training.status.ephemeral' | translate }}</span>
-    </div>
     <section class="arena" aria-labelledby="training-heading">
       <battle-arena-canvas [visible]="host.session()?.visible() ?? false" />
       @if (loadError(); as error) {
@@ -36,7 +21,7 @@
       } @else if (hudView(); as view) {
         <battle-hud class="battle-hud" [class.dps-open]="showDps()" [view]="view"
           (toggleDps)="toggleDps()" (toggleStats)="toggleStats()">
-          @if (showDps()) {
+          @if (showDps() && !toolsOpen()) {
             <dps-meter battleHudDps class="dps-meter" [view]="dpsView()" />
           }
           @if (statView(); as stats) {
@@ -47,41 +32,75 @@
         <p>{{ 'training.status.pendingArena' | translate }}</p>
       }
     </section>
-    <details class="history" #history (toggle)="historyOpen.set(history.open)">
-      <summary>{{ 'training.history.title' | translate }} · {{ hits().length }}</summary>
-      @if (historyOpen()) {
-        @if (hits().length) {
-          <div class="history-heading">
-            <span>{{ 'training.drill.factors' | translate }}</span>
-            <button type="button" (click)="clearHits()">{{ 'training.history.clear' | translate }}</button>
-          </div>
-          <ol>
-            @for (row of hits(); track row) {
-              <li>
-                <time [attr.datetime]="'PT' + row.at + 'S'">{{ row.at }} s</time>
-                <strong>{{ row.name | translate }}</strong>
-                <span>{{ row.origin | translate }}</span>
-                <span>{{ row.factors }} → <b>{{ row.damage }}</b></span>
-              </li>
+    <aside class="dock" [class.expanded]="toolsOpen()">
+      <div [hidden]="toolsOpen()">
+        <section class="summary" aria-labelledby="training-character">
+          <h2 id="training-character">{{ practice.character.name }}</h2>
+          <p>{{ jobName(practice) | translate }} · {{ 'training.player.baseLevel' | translate: { level: practice.character.level } }}</p>
+          <p>{{ 'training.player.gearCount' | translate: { count: practice.stash.inventory.length } }}</p>
+          @if (preview; as stats) {
+            <p>{{ 'attribute.derived.maxHp' | translate }} {{ stats.maxHp }} ·
+              {{ 'attribute.derived.meleeAtk' | translate }} {{ stats.atk.toFixed(0) }} ·
+              {{ 'attribute.derived.matk' | translate }} {{ stats.matk.toFixed(0) }}</p>
+          }
+        </section>
+        <details open class="history" #history (toggle)="historyOpen.set(history.open)">
+          <summary>{{ 'training.history.title' | translate }} · {{ hits().length }}</summary>
+          @if (historyOpen()) {
+            @if (hits().length) {
+              <div class="history-heading">
+                <span>{{ 'training.drill.factors' | translate }}</span>
+                <button type="button" (click)="clearHits()">{{ 'training.history.clear' | translate }}</button>
+              </div>
+              <ol>
+                @for (row of hits(); track row) {
+                  <li>
+                    <time [attr.datetime]="'PT' + row.at + 'S'">{{ row.at }} s</time>
+                    <strong>{{ row.name | translate }}</strong>
+                    <span>{{ row.origin | translate }}</span>
+                    <span>{{ row.factors }} → <b>{{ row.damage }}</b></span>
+                    @if (row.sources; as sources) {
+                      <details>
+                        <summary>{{ 'training.history.sources' | translate }}</summary>
+                        @for (source of sources; track source.label) {
+                          <span>{{ source.label | translate }} {{ source.value }}</span>
+                        }
+                      </details>
+                    }
+                  </li>
+                }
+              </ol>
+            } @else {
+              <p>{{ 'training.history.empty' | translate }}</p>
             }
-          </ol>
-        } @else {
-          <p>{{ 'training.history.empty' | translate }}</p>
+          }
+        </details>
+      </div>
+      <div id="practice-tools" [hidden]="!toolsOpen()">
+        <div class="controls">
+          <button type="button" [disabled]="!host.session()?.visible()" (click)="togglePause()">
+            {{ (paused() ? 'training.status.resume' : 'training.status.pause') | translate }}
+          </button>
+          <button type="button" [disabled]="!host.session()?.visible()" (click)="onIntent({ type: 'challengeMaya' })">
+            {{ 'training.maya.challenge' | translate }}
+          </button>
+          <span>{{ 'training.status.ephemeral' | translate }}</span>
+        </div>
+        <p>{{ 'training.status.targets' | translate }}</p>
+        @if (toolsView(); as view) {
+          <ro-training-tools [view]="view" (intent)="onIntent($event)" />
         }
-      }
-    </details>
-    <p>{{ 'training.status.targets' | translate }}</p>
-    @if (toolsView(); as view) {
-      <ro-training-tools [view]="view" (intent)="onIntent($event)" />
-    }
-    <form class="command" aria-labelledby="training-command" (submit)="onCommand($event, command.value)">
-      <label id="training-command" for="command">{{ 'training.command.title' | translate }}</label>
-      <input id="command" #command name="command" type="text" autocomplete="off" spellcheck="false" />
-      <button type="submit">{{ 'training.command.send' | translate }}</button>
-    </form>
-    <p role="status" aria-atomic="true">
-      @if (status(); as message) { {{ message.key | translate: message.args }} }
-    </p>
+        <form class="command" aria-labelledby="training-command" (submit)="onCommand($event, command.value)">
+          <label id="training-command" for="command">{{ 'training.command.title' | translate }}</label>
+          <input id="command" #command name="command" type="text" autocomplete="off" spellcheck="false" />
+          <button type="submit">{{ 'training.command.send' | translate }}</button>
+        </form>
+        <p role="status" aria-atomic="true">
+          @if (status(); as message) { {{ message.key | translate: message.args }} }
+        </p>
+        <ro-mage-drill />
+      </div>
+    </aside>
   } @else if (loadError(); as error) {
     <p role="alert">{{ error | translate }}</p>
   }

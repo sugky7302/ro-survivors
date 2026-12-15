@@ -62,6 +62,7 @@ import type { BattlePlayerStats } from './stats.types';
 
 /** 內建戰鬥衍生倍率（含職階威力曲線、基礎普攻跳階與二轉係數，供 damage-pipeline 使用） */
 export interface BattleDerivedPower {
+  readonly scalingStats?: Readonly<Record<'agi' | 'vit' | 'luk', number>>;
   /** 新局技能採用上游 1.4.0 戰鬥平衡。 */
   readonly standaloneBalanceRules?: boolean;
   readonly powerMelee: number;
@@ -274,9 +275,12 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
   // 3. 裝備基礎值、精煉、靜態詞條、稀有隱性、詞綴、卡片
   let powerMultiplier = 1;
   let defenseBonus = 0;
+  const exaltedDamage: Record<string, number> = {};
+  let attackRate = 0;
+  const elementResists: Record<string, number> = {};
   let flatAspd = 0;
   const jobLineage = getJobLineage(activeJobId);
-  const useForgeSkillRules = input.forgeSkillRules !== false && equipped.some(({ instance }) => readForgeState(instance));
+  const useForgeSkillRules = input.forgeSkillRules !== false && equipped.some(({ instance }) => instance.baseProgress || readForgeState(instance));
   const forgeSkillAffixes: ForgeSkillEffect[] = [];
   const skillLevelSources: Record<string, number> = {};
   const equippedCardIds: number[] = [];
@@ -310,6 +314,25 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
     // 3d. 技能／普攻傷害詞綴依裝備版本決定倍率。
     const refineMult = getGearAffixRefineMultiplier(instance);
     const typedAffixes = (instance.affixes ?? []) as readonly GearAffix[];
+    if (instance.baseProgress) {
+      for (const { stat, value } of typedAffixes) {
+        if (!Number.isFinite(value) || value <= 0 || typeof stat !== 'string') continue;
+        if (stat === 'extraEcho') stats.doubleChance += value;
+        if (stat.startsWith('more_')) {
+          const tag = stat.slice(5);
+          exaltedDamage[tag] = (exaltedDamage[tag] ?? 0) + value;
+        }
+        if (stat === 'attackRate') attackRate += value;
+        if (stat === 'echoRate') stats.doubleChance += value;
+        if (stat.startsWith('resist_')) {
+          const id = stat.slice(7);
+          elementResists[id] = (elementResists[id] ?? 0) + value;
+        }
+        if (stat.startsWith('damage_')) forgeSkillAffixes.push({ stat: 'skillElement', skill: stat.slice(7), value });
+        if (stat.startsWith('shape_')) forgeSkillAffixes.push({ stat: 'skillShapeDamage', tags: [stat.slice(6)], value });
+        if (stat === 'skillSummon' || stat === 'skillHealing') forgeSkillAffixes.push({ stat, value });
+      }
+    }
     if (useForgeSkillRules && readForgeState(instance)) {
       for (const { stat, value, skill, tags } of typedAffixes) {
         if (!isForgeSkillEffectKind(stat) || !Number.isFinite(value)) continue;
@@ -368,6 +391,13 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
   const learnedSkills: string[] = [];
   const startSkills: TalentStartSkill[] = [];
 
+  // 沿用原物品 ID，只有本局已選且穿戴對應符文的天賦才加入指定技能加算池。
+  for (const rune of RUNE_TALENTS) {
+    if (rune.id.startsWith('rune.') && rune.skill && character.talents[rune.id] === rune.cost &&
+        jobLineage.includes(rune.job) && equipped.some(entry => entry.instance.runes?.includes(rune.rune))) {
+      getOrCreateSkillMod(skillMods, rune.skill).dmg += 0.2;
+    }
+  }
   const shadow = character.talents['wizard.shadow'] === 5;
   if (shadow) ext['shadowApocalypse'] = 1;
   for (const [talentId, rank] of Object.entries(character.talents)) {
@@ -610,7 +640,7 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
   // 念屬性防禦只取一次，超出抗性上限的無屬性抗性換成全技能加算增傷。
   const ghostDefense = equippedCardIds.includes(4047);
   const neutralResist = ghostDefense ? expandedDefenseModifiers.reduce((sum, mod) =>
-    mod.kind === 'elementResist' && mod.target === 'neutral' ? sum + mod.value : sum, 0) : 0;
+    mod.kind === 'elementResist' && mod.target === 'neutral' ? sum + mod.value : sum, elementResists['neutral'] ?? 0) : 0;
   const publicStats: BattlePlayerStats = {
     str: stats.str,
     agi: stats.agi,
@@ -632,6 +662,9 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
     damageMult: stats.damageMult * powerMultiplier,
     ...(powerMultiplier !== 1 && { refineMultiplier: powerMultiplier }),
     ...(ghostDefense && { ghostDefense: true, ghostBonus: Math.max(0, neutralResist - 0.75) / 2 }),
+    ...(Object.keys(exaltedDamage).length && { exaltedDamage }),
+    ...(attackRate && { attackRate }),
+    ...(Object.keys(elementResists).length && { elementResists }),
     ...(flatAspd && { flatAspd }),
     damageReduction: stats.damageReduction,
     critChance: stats.critChance,

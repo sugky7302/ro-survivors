@@ -161,7 +161,7 @@ export function pickerSkillEffects(
     }
     const aspect = part.aspect === 'speed' ? spec?.type === SkillType.Orbit ? 'orbitSpeed' : 'projSpeed' : part.aspect;
     const format: ValueSpec | undefined = aspect === 'count' ? [skillCountLabelKey(unitKind), 1]
-      : aspect === 'effect' ? ['skill.picker.strongerEffect', 1]
+      : aspect === 'effect' ? [spec?.isBolt || choice.targetId === 'soul_strike' ? 'skill.tooltip.hitsPerTarget' : 'skill.picker.strongerEffect', 1]
       : aspect === 'cd' && choice.kind === BattlePickerChoiceKind.Passive ? [COMMON_EFFECTS + 'haste.label', 100]
       : EFFECT_SPECS[aspect];
     if (!format) continue;

@@ -133,6 +133,23 @@ describe('訓練場角色複本與唯讀路由', () => {
     const before = [...entries];
     const harness = await openHarness(storage, '/training-ground?characterId=trainee');
     const page = harness.routeNativeElement!;
+    const toggle = page.querySelector<HTMLButtonElement>('.switch')!;
+    const drawer = page.querySelector<HTMLElement>('#practice-tools')!;
+    expect(drawer.hidden).toBe(true);
+    const canvas = page.querySelector('battle-arena-canvas');
+    toggle.click();
+    harness.detectChanges();
+    expect(drawer.hidden).toBe(false);
+    expect(page.querySelector('.summary')?.parentElement?.hidden).toBe(true);
+    const field = drawer.querySelector<HTMLInputElement>('input[name="count"]')!;
+    field.value = '2';
+    toggle.click();
+    harness.detectChanges();
+    expect(page.querySelector('battle-arena-canvas')).toBe(canvas);
+    expect(page.querySelector('.summary')?.parentElement?.hidden).toBe(false);
+    toggle.click();
+    harness.detectChanges();
+    expect(field.value).toBe('2');
     const drill = page.querySelector('ro-mage-drill')!;
     for (const action of ['learn', 'learn', 'learn', 'learn', 'step', 'save', 'step', 'restore']) {
       drill.querySelector<HTMLButtonElement>('[data-action="' + action + '"]')!.click();
