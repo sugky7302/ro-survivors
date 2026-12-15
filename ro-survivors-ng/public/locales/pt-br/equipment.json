@@ -3022,7 +3022,22 @@
     "noCompatible": "O armazém não tem itens compatíveis.",
     "removeFor": "Revisar remoção · {kafra} pontos Kafra",
     "removeTitle": "Remover itens selecionados",
-    "removeHint": "Pague {kafra} pontos Kafra para devolver os itens selecionados ao armazém."
+    "removeHint": "Pague {kafra} pontos Kafra para devolver os itens selecionados ao armazém.",
+    "layout": {
+      "holes": "Encaixes",
+      "chooseEmpty": "Selecione um encaixe vazio para inserir um item.",
+      "noRuneWord": "Este equipamento ainda não pode formar uma palavra rúnica.",
+      "marked": "Marcado para remoção",
+      "markedCount": "{count} encaixe(s) marcado(s) para remoção"
+    },
+    "socket": "Engastar",
+    "color": {
+      "aquamarine": "Água-marinha",
+      "citrine": "Citrino",
+      "emerald": "Esmeralda",
+      "ruby": "Rubi",
+      "topaz": "Topázio"
+    }
   },
   "catalogText": {
     "t28c997c093ef": "Comum",

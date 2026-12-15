@@ -48,7 +48,11 @@
     "shortDust": "Falta polvo de gema"
   },
   "blacksmith": {
-    "services": {"refine": "Mejorar", "forge": "Forjar", "sockets": "Engarzar"},
+    "services": {
+      "refine": "Mejorar",
+      "forge": "Forjar",
+      "sockets": "Engarzar"
+    },
     "upgrade": {
       "forgeDust": "Polvo de forja",
       "balance": "Coste {cost} · Tienes {owned}",
@@ -193,42 +197,6 @@
       "shoes": "Calzado",
       "weapon": "Arma"
     }
-  },
-  "jeweler": {
-    "layout": {
-      "holes": "Ranuras",
-      "holeCount": "{count} ranura(s)",
-      "chooseEmpty": "Elige una ranura vacía para insertar un objeto.",
-      "noRuneWord": "Esta pieza todavía no puede formar palabras rúnicas.",
-      "marked": "Marcada para extraer",
-      "noMarked": "Ninguna ranura marcada para extraer",
-      "markedCount": "{count} ranura(s) marcada(s) para extraer",
-      "legacyRemoval": "Las joyas antiguas se destruyen al extraerlas."
-    },
-    "break": "Romper",
-    "color": {
-      "aquamarine": "Aguamarina",
-      "citrine": "Citrino",
-      "emerald": "Esmeralda",
-      "ruby": "Rubí",
-      "topaz": "Topacio"
-    },
-    "craft": "Craftear",
-    "gemDust": "Polvo de gema",
-    "highRarityWarning": "Hay gemas épicas o legendarias entre las marcadas.",
-    "job": {
-      "acolyte": "acolyte",
-      "archer": "archer",
-      "mage": "mage",
-      "merchant": "merchant",
-      "swordsman": "swordsman",
-      "thief": "thief"
-    },
-    "noGear": "No tienes piezas de tier 3. Solo el equipo de los stages de tier 3 tiene hueco para gemas.",
-    "noJewels": "No tienes gemas. Las verdes caen de los jefes de los stages de tier 3.",
-    "replacementWarning": "La gema que tiene ahora ({what}) se romperá y no te dará nada.",
-    "socket": "Engarzar",
-    "unequip": "Quitar"
   },
   "kafra": {
     "capacity": "Guarda {count} configuraciones por personaje en este navegador.",

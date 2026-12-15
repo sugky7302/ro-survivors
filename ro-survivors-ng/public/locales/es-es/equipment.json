@@ -3355,7 +3355,22 @@
     "noCompatible": "El almacén no tiene objetos compatibles.",
     "removeFor": "Revisar extracción · {kafra} puntos Kafra",
     "removeTitle": "Extraer objetos seleccionados",
-    "removeHint": "Paga {kafra} puntos Kafra para devolver los objetos seleccionados al almacén."
+    "removeHint": "Paga {kafra} puntos Kafra para devolver los objetos seleccionados al almacén.",
+    "layout": {
+      "holes": "Ranuras",
+      "chooseEmpty": "Elige una ranura vacía para insertar un objeto.",
+      "noRuneWord": "Esta pieza todavía no puede formar palabras rúnicas.",
+      "marked": "Marcada para extraer",
+      "markedCount": "{count} ranura(s) marcada(s) para extraer"
+    },
+    "socket": "Engarzar",
+    "color": {
+      "aquamarine": "Aguamarina",
+      "citrine": "Citrino",
+      "emerald": "Esmeralda",
+      "ruby": "Rubí",
+      "topaz": "Topacio"
+    }
   },
   "catalogText": {
     "t28c997c093ef": "Común",

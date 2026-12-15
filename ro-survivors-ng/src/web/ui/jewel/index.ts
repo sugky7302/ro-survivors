@@ -6,11 +6,11 @@ import {
 
 /** 各寶石顏色的顯示翻譯 key。 */
 export const JEWEL_COLOR_NAME_KEYS: Readonly<Record<JewelColor, string>> = {
-  [JewelColor.Emerald]: 'npc.jeweler.color.emerald',
-  [JewelColor.Ruby]: 'npc.jeweler.color.ruby',
-  [JewelColor.Citrine]: 'npc.jeweler.color.citrine',
-  [JewelColor.Topaz]: 'npc.jeweler.color.topaz',
-  [JewelColor.Aquamarine]: 'npc.jeweler.color.aquamarine',
+  [JewelColor.Emerald]: 'equipment.sockets.color.emerald',
+  [JewelColor.Ruby]: 'equipment.sockets.color.ruby',
+  [JewelColor.Citrine]: 'equipment.sockets.color.citrine',
+  [JewelColor.Topaz]: 'equipment.sockets.color.topaz',
+  [JewelColor.Aquamarine]: 'equipment.sockets.color.aquamarine',
 };
 
 /** 顯示寶石顏色、作用目標及選用詞條。無效的寶石鍵原樣顯示。 */

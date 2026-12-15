@@ -3022,7 +3022,22 @@
     "noCompatible": "倉庫に対応するアイテムがありません。",
     "removeFor": "取り外しを確認 · {kafra} カプラポイント",
     "removeTitle": "選択したアイテムを取り外す",
-    "removeHint": "{kafra} カプラポイント を支払い、選択したアイテムを倉庫に戻します。"
+    "removeHint": "{kafra} カプラポイント を支払い、選択したアイテムを倉庫に戻します。",
+    "layout": {
+      "holes": "スロット",
+      "chooseEmpty": "アイテムを装着する空きスロットを選んでください。",
+      "noRuneWord": "この装備で組み合わせられるルーンワードはありません。",
+      "marked": "取り外し対象",
+      "markedCount": "{count}個のスロットを選択中"
+    },
+    "socket": "はめ込む",
+    "color": {
+      "aquamarine": "アクアマリン",
+      "citrine": "シトリン",
+      "emerald": "エメラルド",
+      "ruby": "ルビー",
+      "topaz": "トパーズ"
+    }
   },
   "catalogText": {
     "t28c997c093ef": "コモン",
