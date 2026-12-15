@@ -3,83 +3,104 @@ export const BIOLAB_STORY_ID = "biolab_story";
 export const BIOLAB_NAME = "Laboratorio de pruebas biológicas B1";
 export const BIOLAB_PREREQUISITE = "timeholder";
 
-// The six first-job experiments in the client's lhz_dun01 roster, in encounter order.
-const experiments = [
-  { id: "whikebain", name: "Dark Thief", level: 65, hp: 1210000, speed: 157, damage: 103, exp: 940, radius: 21, scale: 1.25, boss: "mini" },
-  { id: "kavac", name: "Dark Archer", level: 65, hp: 1390000, speed: 118, damage: 108, exp: 1000, radius: 21, scale: 1.25, boss: "mini" },
-  { id: "armaia", name: "Dark Merchant", level: 66, hp: 1750000, speed: 106, damage: 123, exp: 1150, radius: 23, scale: 1.25, boss: "mini" },
-  { id: "erend", name: "Dark Acolyte", level: 67, hp: 1840000, speed: 117, damage: 119, exp: 1200, radius: 22, scale: 1.25, boss: "mini" },
-  { id: "rawrel", name: "Dark Mage", level: 68, hp: 1920000, speed: 110, damage: 128, exp: 1400, radius: 22, scale: 1.25, boss: "mini" },
-  { id: "ygnizem", name: "Dark Swordsman", level: 68, hp: 5020000, speed: 130, damage: 156, exp: 4200, radius: 27, scale: 1.45, boss: "mvp", lootRolls: 2 },
+const firstJobs = [
+  { id: "ygnizem", name: "Dark Swordsman", level: 64, hp: 4370, speed: 110, damage: 42, exp: 21, radius: 18 },
+  { id: "whikebain", name: "Dark Thief", level: 64, hp: 2480, speed: 154, damage: 35, exp: 17, radius: 15 },
+  { id: "kavac", name: "Dark Archer", level: 65, hp: 2690, speed: 117, damage: 35, exp: 19, radius: 16,
+    ranged: { range: 330, cd: 4.3, warn: 0, windup: .3, radius: 0, fx: "fx_arrow", arrow: 560 } },
+  { id: "armaia", name: "Dark Merchant", level: 66, hp: 3940, speed: 107, damage: 41, exp: 20, radius: 18 },
+  { id: "erend", name: "Dark Acolyte", level: 66, hp: 3480, speed: 116, damage: 37, exp: 20, radius: 16 },
+  { id: "rawrel", name: "Dark Mage", level: 67, hp: 2810, speed: 103, damage: 39, exp: 21, radius: 16,
+    ranged: { range: 315, cd: 4, warn: 1.4, windup: .35, radius: 48, fx: "fx_firepillar" } },
 ];
 
-export const BIOLAB_MONSTERS = [
-  { id: "metaling", name: "Metaling", level: 64, hp: 2450, speed: 140, damage: 34, exp: 17, radius: 15 },
-  { id: "removal", name: "Remover", level: 66, hp: 3600, speed: 111, damage: 38, exp: 20, radius: 20, undead: true },
-  { id: "gemini", name: "Gemini-S58", level: 67, hp: 4050, speed: 108, damage: 41, exp: 22, radius: 23 },
-  ...experiments,
+const bosses = [
+  { id: "lab_blacksmith", name: "Dark Blacksmith", level: 66, hp: 2500000, speed: 106, damage: 119, exp: 1400, radius: 28, scale: 1.45, boss: "mvp", lootRolls: 2 },
+  { id: "lab_assassin", name: "Dark Assassin", level: 67, hp: 2850000, speed: 155, damage: 133, exp: 1700, radius: 25, scale: 1.45, boss: "mvp", lootRolls: 2 },
+  { id: "lab_hunter", name: "Dark Hunter", level: 68, hp: 5020000, speed: 128, damage: 156, exp: 4200, radius: 26, scale: 1.45, boss: "mvp", lootRolls: 2,
+    ranged: { range: 450, cd: 2.6, warn: 0, windup: .3, radius: 0, fx: "fx_arrow", arrow: 620 } },
 ];
 
+export const BIOLAB_MONSTERS = [...firstJobs, ...bosses];
 export const BIOLAB_TRAITS = {
-  metaling: ["formless", "neutral", "small"], removal: ["undead", "undead", "medium"],
-  gemini: ["formless", "water", "medium"], whikebain: ["demihuman", "poison", "medium"],
+  ygnizem: ["demihuman", "fire", "medium"], whikebain: ["demihuman", "poison", "medium"],
   kavac: ["demihuman", "wind", "medium"], armaia: ["demihuman", "earth", "medium"],
   erend: ["demihuman", "holy", "medium"], rawrel: ["demihuman", "ghost", "medium"],
-  ygnizem: ["demihuman", "fire", "medium"],
+  lab_blacksmith: ["demihuman", "earth", "medium"], lab_assassin: ["demihuman", "poison", "medium"],
+  lab_hunter: ["demihuman", "wind", "medium"],
 };
 
+const pool = firstJobs.map(({ id }) => id);
 export const BIOLAB_STAGE = {
   map: "lhz_dun01", bgm: BIOLAB_ID, runLength: 720, mvpTime: 180, jobCap: 100, jobExp: 4, mobExp: 2.9,
   start: [192, 229],
   waves: [
-    { from: 0, to: 90, pool: ["metaling", "removal"], perSecond: 1.4, maxAlive: 65 },
-    { from: 90, to: 270, pool: ["metaling", "removal", "gemini"], perSecond: 2.1, maxAlive: 100 },
-    { from: 270, to: 450, pool: ["removal", "gemini", "metaling"], perSecond: 3, maxAlive: 155 },
-    { from: 450, to: 720, pool: ["removal", "gemini", "metaling"], perSecond: 3.8, maxAlive: 210 },
+    { from: 0, to: 90, pool, perSecond: 1.4, maxAlive: 65 },
+    { from: 90, to: 270, pool, perSecond: 2.1, maxAlive: 100 },
+    { from: 270, to: 450, pool, perSecond: 3, maxAlive: 155 },
+    { from: 450, to: 720, pool, perSecond: 3.8, maxAlive: 210 },
   ],
-  bosses: experiments.map(({ id }, i) => ({ id, t: (i + 1) * 90 })),
+  bosses: bosses.map(({ id }, i) => ({ id, t: (i + 1) * 180 })),
   mobCurve: { like: "payon_cave", mult: 1.3 * 1.15 * 1.1 * 1.12 ** 7, hpMult: 1.1 },
   ramp: { hp: .104, damage: .3, gems: .25, full: 450, early: { hp: .24, until: 60 } },
   climb: 2.059, hpClimb: 2.091, mobHp: .791, mobAtk: .857, mobDmg: .75, gemExp: 1.38,
 };
 
-// Story encounters advance by kills and the guard scene. The ordinary expedition uses the clock.
+// The director's passage opens after the party rescues the guard.
 export const BIOLAB_STORY = {
   ...BIOLAB_STAGE, story: "biolab", start: [192, 247],
-  bosses: experiments.map(({ id }) => ({ id })),
-  bossHp: Object.fromEntries(experiments.map(({ id, hp }) => [id, Math.round(hp * .1)])),
-  bossDmg: Object.fromEntries(experiments.map(({ id }) => [id, .45])),
+  bosses: bosses.map(({ id }) => ({ id })),
+  bossHp: Object.fromEntries(bosses.map(({ id, hp }) => [id, Math.round(hp * .1)])),
+  bossDmg: Object.fromEntries(bosses.map(({ id }) => [id, .45])),
   waves: [
-    { from: 0, to: 35, pool: ["metaling", "removal"], perSecond: 2.4, maxAlive: 55 },
-    { from: 35, to: 720, pool: ["metaling", "removal", "gemini"], perSecond: 3.2, maxAlive: 85 },
+    { from: 0, to: 35, pool, perSecond: 2.4, maxAlive: 55 },
+    { from: 35, to: 720, pool, perSecond: 3.2, maxAlive: 85 },
   ],
 };
 
+// The six-boss preview scheduled two encounters per 3-minute milestone.
+// Keep the surviving boss at each shared milestone and the time already played.
+export function resumeBiolab(snapshot) {
+  if (!snapshot.nextBoss || snapshot.biolabBossCount === bosses.length) return snapshot;
+  const previous = ["kavac", "erend", "ygnizem"];
+  return {
+    ...snapshot,
+    biolabBossCount: bosses.length,
+    nextBoss: Math.floor(snapshot.nextBoss / 2),
+    bosses: snapshot.bosses.flatMap(boss => {
+      const index = previous.indexOf(boss.id);
+      return index < 0 ? [] : [{ ...boss, id: bosses[index].id }];
+    }),
+    mvpsKilled: (snapshot.mvpsKilled ?? []).map(id => id === "ygnizem" ? "lab_hunter" : id),
+  };
+}
+
+// Gear follows the defeated experiment's job, regardless of the player's job.
 export const BIOLAB_GEAR = {
-  metaling: [{ id: 2504, rate: 24 }, { id: 2253, rate: 5 }],
-  removal: [{ id: 2329, rate: 30 }, { id: 2246, rate: 5 }],
-  gemini: [{ id: 2411, rate: 18 }, { id: 2607, rate: 20 }],
-  whikebain: [{ id: 2246, rate: 150 }, { id: 2411, rate: 100 }],
-  kavac: [{ id: 2607, rate: 150 }, { id: 2504, rate: 100 }],
-  armaia: [{ id: 2114, rate: 150 }, { id: 2329, rate: 100 }],
-  erend: [{ id: 2108, rate: 150 }, { id: 2615, rate: 100 }],
-  rawrel: [{ id: 1612, rate: 150 }, { id: 2252, rate: 100 }],
-  ygnizem: [{ id: 2235, rate: 250 }, { id: 1648, rate: 200 }, { id: 2509, rate: 150 }, { id: 2616, rate: 100 }],
+  ygnizem: [{ id: 1163, rate: 20 }, { id: 2328, rate: 10 }],
+  whikebain: [{ id: 1222, rate: 20 }, { id: 2336, rate: 10 }],
+  kavac: [{ id: 1711, rate: 20 }, { id: 2406, rate: 10 }],
+  armaia: [{ id: 1355, rate: 20 }, { id: 2329, rate: 10 }],
+  erend: [{ id: 1524, rate: 20 }, { id: 2324, rate: 10 }],
+  rawrel: [{ id: 1612, rate: 20 }, { id: 2333, rate: 10 }],
+  lab_blacksmith: [{ id: 1377, rate: 250 }, { id: 1370, rate: 200 }, { id: 1530, rate: 150 }, { id: 2329, rate: 100 }],
+  lab_assassin: [{ id: 1254, rate: 250 }, { id: 1256, rate: 200 }, { id: 1258, rate: 150 }, { id: 1262, rate: 100 }],
+  lab_hunter: [{ id: 1718, rate: 250 }, { id: 1722, rate: 200 }, { id: 1734, rate: 150 }, { id: 1724, rate: 100 }],
 };
 
 const labels = {
   [BIOLAB_NAME]: ["Biolabs B1", "活體實驗研究所 地下1樓"],
   "Un viejo conocido": ["An Old Acquaintance", "故人"],
-  Metaling: ["Metaling", "金屬波利"], Remover: ["Remover", "消防魔"], "Gemini-S58": ["Gemini-S58", "雙子星-S58"],
   "Dark Thief": ["Dark Thief", "闇●盜賊"], "Dark Archer": ["Dark Archer", "闇●弓箭手"],
   "Dark Merchant": ["Dark Merchant", "闇●商人"], "Dark Acolyte": ["Dark Acolyte", "闇●服事"],
   "Dark Mage": ["Dark Mage", "闇●魔法師"], "Dark Swordsman": ["Dark Swordsman", "闇●劍士"],
+  "Dark Blacksmith": ["Dark Blacksmith", "闇●鐵匠"], "Dark Assassin": ["Dark Assassin", "闇●刺客"],
+  "Dark Hunter": ["Dark Hunter", "闇●獵人"],
   "Shadow Step": ["Shadow Step", "暗影步"], "Venom Slash": ["Venom Slash", "毒刃"],
   "Double Strafe": ["Double Strafe", "二連矢"], "Arrow Shower": ["Arrow Shower", "箭雨"],
   "Cart Charge": ["Cart Charge", "手推車衝撞"], "Hammer Fall": ["Hammer Fall", "大地之擊"],
-  "Holy Light": ["Holy Light", "神聖之光"], "Sanctuary Pulse": ["Sanctuary Pulse", "聖域衝擊"],
-  "Fire Pillar": ["Fire Pillar", "火柱"], "Lightning Storm": ["Lightning Storm", "雷暴術"],
-  "Flame Charge": ["Flame Charge", "烈焰突進"], "Crimson Cross": ["Crimson Cross", "赤焰十字斬"],
+  "Axe Tornado": ["Axe Tornado", "旋風斧"], "Katar Rush": ["Katar Rush", "拳刃連擊"],
+  "Hunter's Volley": ["Hunter's Volley", "獵人齊射"],
 };
 
 export function biolabText(lang, key) {

@@ -167,7 +167,7 @@ export function createBiolabStory(Base, { text, cell, shot, actor, palace, gasp,
       if (game.script.bosses[this.defeated]?.id !== enemy.def.id) return;
       this.defeated++;
       this.nextAt = game.time + 5;
-      if (this.defeated === 3) {
+      if (this.defeated === game.script.bosses.length - 1) {
         this.quest(text("Investigate the voice behind the bars", "循著呼救聲找到王宮守衛"), this.guardDoor);
       } else {
         this.updateObjective();
@@ -176,7 +176,7 @@ export function createBiolabStory(Base, { text, cell, shot, actor, palace, gasp,
 
     updateObjective() {
       const count = this.defeated + "/" + this.g.script.bosses.length;
-      this.questText(text("Defeat the experiments", "擊敗失控的實驗體") + "  " + count);
+      this.questText(text("Defeat the MVPs", "擊敗闇職業 MVP") + "  " + count);
     }
 
     step(dt, cutscene) {
@@ -189,7 +189,7 @@ export function createBiolabStory(Base, { text, cell, shot, actor, palace, gasp,
         this.ending().catch(error => this.sceneError(error));
         return;
       }
-      if (this.phase === "search" && this.defeated === 3) {
+      if (this.phase === "search" && this.defeated === game.script.bosses.length - 1) {
         const { x, y } = this.guardDoor;
         if (Math.hypot(game.player.x - x, game.player.y - y) <= 100 &&
             game.walk.lineClear(game.player.x, game.player.y, x, y)) {
@@ -205,10 +205,8 @@ export function createBiolabStory(Base, { text, cell, shot, actor, palace, gasp,
       if (!spawn || !game.spawnBoss(next.id, spawn.x, spawn.y)) return;
       game.nextBoss++;
       this.updateObjective();
-      if (game.nextBoss === game.script.bosses.length) {
-        game.clearMobs();
-        music("boss");
-      }
+      music("boss");
+      if (game.nextBoss === game.script.bosses.length) game.clearMobs();
     }
 
     async meetGuard() {

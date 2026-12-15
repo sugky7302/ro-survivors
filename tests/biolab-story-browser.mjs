@@ -9,7 +9,12 @@ const root = new URL("../", import.meta.url);
 const results = new URL("test-results/biolab/", root);
 await mkdir(results, { recursive: true });
 const server = spawn("python3", ["serve_local.py", "--no-browser", "--port", "0"], { cwd: fileURLToPath(root) });
-const expected = ["whikebain", "kavac", "armaia", "erend", "rawrel", "ygnizem"];
+const mobs = {
+  ygnizem: "swordsman", whikebain: "thief", kavac: "archer",
+  armaia: "merchant", erend: "acolyte", rawrel: "mage",
+};
+const mvps = { lab_blacksmith: "blacksmith", lab_assassin: "assassin", lab_hunter: "hunter" };
+const expected = Object.keys(mvps);
 let browser;
 try {
   const url = await new Promise((resolve, reject) => {
@@ -38,7 +43,7 @@ try {
   await page.route("**/build/main-B5fPZH1M.js", route => route.fulfill({
     contentType: "text/javascript", body: source + `
       window.labTest = {
-        game: () => W, st, P3, Ff, An, We, cl,
+        game: () => W, st, P3, Ff, An, We, cl, Ao, Ae, qi, Xe, ry,
         make(id, slot, unlocked) {
           const hero = {
             ...OI("knight"), id, slot, job:"knight", name:"實驗室" + slot,
@@ -50,9 +55,9 @@ try {
           io(hero);
         },
         open(id) { cl(); ve("gameover"); Gt.hide(); OV(id); },
-        async regular() {
+        async regular(snapshot) {
           cl(); Gt.hide();
-          await Zi(st("lab"),undefined,{...An,bank:1},BIOLAB_ID);
+          await Zi(st("lab"),snapshot,{...An,bank:1},BIOLAB_ID);
           await W.world3d.whenReady();
           W.god=true;
           W.walk.updateFlow(W.player.x,W.player.y);
@@ -92,6 +97,9 @@ try {
   assert.equal(await page.locator("#stg-go").isDisabled(), true);
   const bosses = page.locator("#stg-detail .stg-bosses");
   assert.deepEqual(await bosses.locator("[data-mob]").evaluateAll(nodes => nodes.map(n => n.dataset.mob)), expected);
+  assert.equal(await bosses.locator(".stg-boss.mvp").count(), 3);
+  const names = await page.locator("#stg-detail .stg-mob").evaluateAll(nodes => nodes.map(n => n.dataset.mob));
+  assert.deepEqual(names.sort(), Object.keys(mobs).sort());
   assert.equal(await bosses.evaluate(el => el.scrollWidth <= el.clientWidth), true);
   await card(BIOLAB_ID).scrollIntoViewIfNeeded();
   await screenshot("chapter");
@@ -123,21 +131,21 @@ try {
   await advance("search");
   console.log("Arrived in the laboratory.");
   assert.equal(await page.evaluate(() => window.labTest.game().world3d.map.name), "lhz_dun01");
-  const fight = () => page.evaluate(() => {
+  const fight = count => page.evaluate(count => {
     const game = window.labTest.game(), scene = game.story;
     const ids = [];
-    for (let index = 0; index < 3; index++) {
+    for (let index = 0; index < count; index++) {
       scene.nextAt = game.time;
       scene.update(.05);
       const boss = game.bosses[0];
       if (!boss || !game.spawnable(boss.x, boss.y)) throw Error("Missing or unreachable experiment");
-      if (game.bossBrains.get(boss).skills.length < 2) throw Error("Missing boss skills");
+      if (boss.def.boss !== "mvp" || game.bossBrains.get(boss).skills.length < 2) throw Error("Missing MVP skills");
       ids.push(boss.def.id);
       game.forceKill(boss);
     }
     return ids;
-  });
-  assert.deepEqual(await fight(), expected.slice(0, 3));
+  }, count);
+  assert.deepEqual(await fight(2), expected.slice(0, 2));
   const route = await page.evaluate(() => {
     const game = window.labTest.game(), goal = game.story.guardDoor;
     const path = game.walk.pathTo(game.player.x, game.player.y, goal.x, goal.y);
@@ -146,11 +154,11 @@ try {
     return game.movePath?.length > 0;
   });
   assert.equal(route, true);
-  console.log("First three bosses defeated. Following the path to the guard.");
+  console.log("Blacksmith and Assassin defeated. Following the path to the guard.");
   await page.waitForFunction(() => window.labTest.game().story.phase === "guard" && window.labTest.game().story.sayDone);
   await dialogue("guard");
   await advance("passage");
-  assert.deepEqual(await fight(), expected.slice(3));
+  assert.deepEqual(await fight(1), expected.slice(2));
   await page.waitForFunction(() => window.labTest.game().story.phase === "ending" && window.labTest.game().story.sayDone);
   await dialogue("director");
   await advance("done");
@@ -166,9 +174,9 @@ try {
     };
   });
   assert.ok(clear.clears.includes(BIOLAB_STORY_ID));
-  assert.ok(!clear.mvps.includes("ygnizem"));
+  assert.ok(!clear.mvps.some(id => expected.includes(id)));
   assert.equal(clear.drops, 0);
-  assert.equal(clear.killed, 6);
+  assert.equal(clear.killed, 3);
   assert.deepEqual(clear.regular, [false,true]);
   assert.deepEqual(clear.canSkip, [false,true]);
   await page.evaluate(() => window.labTest.open("skip"));
@@ -177,16 +185,49 @@ try {
   await skip.click();
   await page.locator("#npc-options button.primary").click();
   await page.waitForFunction(() => window.labTest.st("skip").stagesCleared.includes("biolab_story"));
+  await card(BIOLAB_ID).click();
+  assert.equal(await story.isDisabled(), true);
+  assert.equal(await skip.isVisible(), false);
+  await page.locator("#stg-close").click();
   console.log("Second character skipped the chapter.");
   await page.evaluate(() => window.labTest.regular());
+  const drops = await page.evaluate(({ mobs, mvps }) => {
+    const test = window.labTest, game = test.game();
+    const result = {};
+    for (const [id, job] of Object.entries({ ...mobs, ...mvps })) {
+      const def = test.Xe[id], table = test.qi[id];
+      const boss = Object.hasOwn(mvps, id);
+      if (boss ? def.boss !== "mvp" : def.boss) throw Error("Wrong monster rank for " + id);
+      if (!table?.length) throw Error("Empty loot table for " + id);
+      const hero = { job, look: { gender: job === "hunter" ? "f" : "m" } };
+      for (const entry of table) {
+        const item = test.Ae[entry.id];
+        if (!item.jobs || !test.Ao(hero, item) || !(test.ry(entry.id, entry.rate, boss) > 0)) {
+          throw Error("Invalid " + job + " gear for " + id + ": " + entry.id);
+        }
+      }
+      // Exercise the regular drop path at a guaranteed rate so this check is deterministic.
+      const first = game.pickups.length;
+      game.dropEnemyGear({ def, x: game.player.x, y: game.player.y }, 0, 100000, def.lootRolls ?? 1);
+      const items = game.pickups.slice(first).filter(p => p.kind === "loot");
+      if (!items.length || items.some(item => !table.some(entry => entry.id === item.ref))) {
+        throw Error("Incorrect drop for " + id);
+      }
+      result[id] = table.map(entry => entry.id);
+    }
+    return result;
+  }, { mobs, mvps });
+  assert.equal(Object.keys(drops).length, 9);
+  console.log("Verified job equipment", drops);
   const expedition = await page.evaluate(() => {
     const g = window.labTest.game(), fights = [];
-    if (g.story || g.isStory || g.script.bosses.length !== 6) throw Error("Unexpected regular expedition");
+    if (g.story || g.isStory || g.script.bosses.length !== 3) throw Error("Unexpected regular expedition");
     for (const { t } of g.script.bosses) {
       g.time = t;
       g.spawn(.05);
       const boss = g.bosses[0];
-      if (!boss || !g.spawnable(boss.x,boss.y)) throw Error("No boss at " + t);
+      if (!boss || !g.spawnable(boss.x,boss.y) || boss.def.boss !== "mvp") throw Error("No MVP at " + t);
+      if (t !== 180 * (fights.length + 1) || g.mvpTimed !== (t === 540)) throw Error("Wrong timer at " + t);
       g.damageEnemy(boss,boss.maxHp*2,{src:"bash",final:true});
       if (!boss.tierFury) throw Error("Missing T4 fury");
       g.time += 1;
@@ -196,8 +237,24 @@ try {
     return fights;
   });
   assert.deepEqual(expedition, expected);
+  const resume = await page.evaluate(async () => {
+    const t = window.labTest;
+    const saved = t.game().snapshot();
+    await t.regular(saved);
+    const current = t.game().nextBoss;
+    // A six-boss preview suspended at 6:00 with its fourth experiment alive.
+    delete saved.biolabBossCount;
+    Object.assign(saved, { time: 360, nextBoss: 4, mvpUntil: -1, mvpsKilled: [],
+      bosses: [{ id: "erend", x: saved.player.x, y: saved.player.y, hp: 700, maxHp: 920 }] });
+    await t.regular(saved);
+    const updated = t.game().snapshot();
+    await t.regular(updated);
+    const g = t.game();
+    return [current, g.nextBoss, g.bosses[0]?.def.id, g.bosses[0]?.hp, g.script.bosses[g.nextBoss]?.id];
+  });
+  assert.deepEqual(resume, [3,2,"lab_assassin",700,"lab_hunter"]);
   assert.deepEqual(errors, []);
-  console.log("Biolab chapter, guided rescue, six bosses, skip and normal expedition passed.");
+  console.log("Biolab chapter, rescue, six first jobs, three MVPs, skip and expedition passed.");
 } catch (error) {
   console.error(error);
   process.exitCode = 1;
