@@ -209,6 +209,7 @@
     "endTheRun": "ランを終了",
     "youSurvived": "生き残った！",
     "youDied": "死亡しました",
+    "practiceBoss": "ボス練習（{boss}）",
     "run": "ラン",
     "time": "時間",
     "runLevel": "ランLv",

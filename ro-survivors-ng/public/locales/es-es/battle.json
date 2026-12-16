@@ -209,6 +209,7 @@
     "endTheRun": "Terminar la partida",
     "youSurvived": "¡Has sobrevivido!",
     "youDied": "Has muerto",
+    "practiceBoss": "Practicar jefe ({boss})",
     "run": "Partida",
     "time": "Tiempo",
     "runLevel": "Nv en partida",

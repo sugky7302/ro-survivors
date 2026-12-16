@@ -112,5 +112,21 @@
   "maya": {
     "challenge": "挑戰蟻后",
     "queued": "切換為蟻后。練習不會儲存進度。"
+  },
+  "bossPractice": {
+    "title": "首領練習",
+    "attempt": "第 {n} 次練習",
+    "noReward": "練習不發獎勵，也不影響正式進度。",
+    "retry": "再打一次",
+    "empty": "目前沒有可練習的首領。正式遠征中首領登場後，結算畫面會出現「練習首領」。",
+    "result": {
+      "victory": "擊倒首領",
+      "dead": "練習中倒下",
+      "timeout": "時間到",
+      "bossLeft": "{boss} 剩餘 {percent}% HP",
+      "time": "練習時間",
+      "damage": "首領傷害",
+      "dps": "平均輸出"
+    }
   }
 }

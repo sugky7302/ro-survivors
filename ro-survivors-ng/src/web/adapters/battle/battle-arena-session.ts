@@ -8,7 +8,7 @@ import type { RunSnapshotV1 } from '@game';
 import {
   type LocalTowerReplay, type TowerDemoSpeed, type TowerSpeed, type BattleInitConfig, type BattleInput,
   type BattleSimulator, runBattleSteps, RANGED_ATTACK_SOUNDS, resolveStageScript, arenaVersionRules,
-  startExpedition, checkpointDue, TowerPlayback, TowerRecorder, resolveStageStory,
+  startExpedition, checkpointDue, captureBossPractice, type BossPracticeCapture, TowerPlayback, TowerRecorder, resolveStageStory,
 } from '@game/stages';
 import { buildPaperdollLook } from '@web/adapters/manage-cosmetics';
 import type { MenuAudio } from '@web/adapters/settings';
@@ -78,6 +78,8 @@ export interface BattleArenaHooks {
   onPaint(state: BattleState): void;
   /** 每十秒或頁面暫停時，要求頁面保存有效局。 */
   onCheckpoint(): void;
+  /** 首領剛登場時提供練習快照。只有一般遠征會呼叫，每局最多一次。 */
+  onBossArrive?(capture: BossPracticeCapture): void;
   /** 遮蔽頁籤時讓頁面保存場次並套用暫停偏好。 */
   onHide(): void;
   /** 角色素材可用後，讓頁面建立 HUD 頭像。 */
@@ -131,6 +133,7 @@ export class BattleArenaSession {
   private clickAfterWarp?: Point2;
   private cheatStepCarry = 0;
   private lastCheckpoint = 0;
+  private bossCaptured = false;
   private currentBgm: BgmId | null = null;
   private playback?: TowerPlayback;
   private readonly recorder?: TowerRecorder;
@@ -465,12 +468,24 @@ export class BattleArenaSession {
       }
     }
     this.hooks.onState();
+    if (this.hooks.onBossArrive) this.captureBoss(simulator);
     // 尾聲對話會凍結模擬時鐘，立即保存首領結算，不必等待下一次定時存檔。
     const ending = this.story?.rescueRoute?.phase === 'throne';
     if (!simulator.training && (ending || checkpointDue(this.state.wave.elapsedMs, this.lastCheckpoint))) {
       this.lastCheckpoint = this.state.wave.elapsedMs;
       this.hooks.onCheckpoint();
     }
+  }
+
+  /** 一般遠征的首領剛登場時，取一次練習快照。故事、無盡塔、重播與訓練不取。 */
+  private captureBoss(simulator: BattleSimulator): void {
+    const { config } = this.options;
+    if (this.bossCaptured || !this.state || !this.hooks.onBossArrive) return;
+    if (simulator.training || this.story || this.playback || config.isStory || config.stageId === 'endless') return;
+    const capture = captureBossPractice(simulator, this.state, config);
+    if (!capture) return;
+    this.bossCaptured = true;
+    this.hooks.onBossArrive(capture);
   }
 
   /** 將核心重播游標與最新戰況同步到畫面。 */

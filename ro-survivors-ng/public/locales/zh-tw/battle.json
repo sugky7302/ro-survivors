@@ -209,6 +209,7 @@
     "endTheRun": "結束本局",
     "youSurvived": "你存活下來了！",
     "youDied": "你死了",
+    "practiceBoss": "練習首領（{boss}）",
     "run": "本局",
     "time": "時間",
     "runLevel": "本局等級",

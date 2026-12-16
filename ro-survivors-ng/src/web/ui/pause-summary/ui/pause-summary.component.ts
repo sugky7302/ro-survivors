@@ -242,6 +242,9 @@ export interface PauseSummaryView {
             </section>
           </div>
           <div roWindowFooter class="btn-row pad">
+            @if (practiceBoss(); as boss) {
+              <button roButton type="button" (click)="practice.emit()">{{ 'battle.summary.practiceBoss' | translate: { boss } }}</button>
+            }
             <button roButton variant="primary" type="button" (click)="confirm.emit()">{{ 'battle.summary.backToCharacter' | translate }}</button>
           </div>
         </ro-window>
@@ -315,6 +318,8 @@ export class PauseSummaryComponent {
   readonly endless = input(false);
   readonly floorMode = input(false);
   readonly saveUsed = input(false);
+  /** 有首領練習快照時為首領名稱，否則為 null。 */
+  readonly practiceBoss = input<string | null>(null);
   private readonly preferences = inject(PlayerPreferencesRepository);
   readonly summary = input<PauseSummaryView | null>(null);
   /** 暫停時顯示已取得的本局戰利品。 */
@@ -324,6 +329,7 @@ export class PauseSummaryComponent {
   @Output() openOptions = new EventEmitter<void>();
   @Output() abort = new EventEmitter<void>();
   @Output() confirm = new EventEmitter<void>();
+  @Output() practice = new EventEmitter<void>();
   @Output() suspend = new EventEmitter<void>();
   @Output() continueFloor = new EventEmitter<number>();
 

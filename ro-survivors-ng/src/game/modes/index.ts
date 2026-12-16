@@ -7,3 +7,4 @@ export * from './expedition/start';
 export * from './training/practice-config';
 export * from './training/practice-controls';
 export { TowerPlayback } from './endless-tower/playback';
+export * from './boss-practice/boss-practice';
