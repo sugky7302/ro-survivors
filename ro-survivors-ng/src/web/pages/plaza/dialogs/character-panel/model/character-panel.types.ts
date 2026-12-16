@@ -15,6 +15,7 @@ export const CharacterPanelTab = {
   Cos: 'cos',
   Stats: 'stats',
   Talents: 'talents',
+  Runes: 'runes',
   Expedition: 'expedition',
 } as const;
 
