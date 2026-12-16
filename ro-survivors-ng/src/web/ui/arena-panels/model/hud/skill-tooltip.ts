@@ -1,7 +1,6 @@
 import { getActiveSkillSpec } from '@game/stages';
 import type { BattleState } from '@game';
 import { resolveManifestItemIconUrl, resolveManifestIconUrl } from '@web/adapters/assets';
-import { getStartSkill } from '@game/jobs';
 import { timingRows, formatSkillTooltipStats, type SkillTooltipData, type SkillTooltipRow } from '@web/ui/skill';
 import { getSkill, getSkillCountUnit, SkillType } from '@game/skills';
 import { formatLocale } from '@web/adapters/locale';
@@ -70,14 +69,13 @@ function buildSkillTooltipRows(context: BattleViewContext, id: string): SkillToo
   return rows;
 }
 
-/** 原作 `nl()`：基本攻擊使用武器物品圖示，空手使用職業起始技能圖示。 */
+/** 基本攻擊使用武器物品圖示，空手使用拳頭圖示（名稱顯示「拳頭」，圖示必須一致）。 */
 export function basicAttackIcon(context: BattleViewContext, player: BattleState['player']): string {
   const manifest = context.manifest;
   if (!manifest) return '';
   if (player.weaponItemId) {
     return resolveManifestItemIconUrl(manifest, player.weaponItemId) ?? '';
   }
-  const startSkillId = getStartSkill(player.jobId);
-  const startSpec = startSkillId ? getActiveSkillSpec(startSkillId) : undefined;
-  return startSpec ? (resolveManifestIconUrl(manifest, startSpec.icon) ?? '') : '';
+  const fist = getActiveSkillSpec('atk_fist');
+  return fist?.icon ? (resolveManifestIconUrl(manifest, fist.icon) ?? '') : '';
 }
