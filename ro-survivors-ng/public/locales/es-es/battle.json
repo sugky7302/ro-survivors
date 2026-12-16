@@ -7,10 +7,12 @@
     "exploration": "Exploración"
   },
   "splitOnHit": "Al impactar genera dos proyectiles que no se dividen.",
+  "evolve": "Evolución: se fusiona con la habilidad compañera. Ambas hacen +40 % de daño (las de área, además +15 % de área) y, al lanzar una, la otra reduce a la mitad su enfriamiento restante.",
   "card": {
     "volley5": "Umbral Nv.5: más proyectiles.",
     "wide5": "Umbral Nv.5: área +15%.",
     "apex10": "Umbral Nv.10: +1 objetivo.",
+    "arrowRain": "Lluvia de flechas: +2 objetivos.",
     "manaFlow": "Flujo de maná: al lanzar, los demás ataques reducen 1 s su enfriamiento.",
     "chainSpell": "Hechizo en cadena: al lanzar, 20 % de probabilidad de dejar otra habilidad lista al instante.",
     "surge": "Oleada: cada 4.º lanzamiento reinicia el enfriamiento."
