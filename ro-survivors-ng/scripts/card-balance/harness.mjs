@@ -5,6 +5,7 @@ import { resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '../..');
 const load = createStaticModuleLoader(root);
+const { FIELD_EASE } = load('src/game/stages/first-expedition.ts');
 const { DefaultBattleSimulator } = load('src/game/runtime/battle-simulator.ts');
 const { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats, remainingStatPoints } = load('src/game/characters/index.ts');
 const { normalizeAccountStash } = load('src/game/inventory/account-stash.ts');
@@ -28,11 +29,11 @@ export const WEAPONS = {
 const ARMOR = { head_top: 2207, armor: 2302, garment: 2502, shoes: 2402 };
 
 /** 建立合成角色。armor 為 true 時加上同階四件防具（職業不合法的防具會被略過）。 */
-export function outfit({ job, spec = 0, tier = 2, level = 40, armor = true }) {
+export function outfit({ job, spec = 0, tier = 2, level = 40, armor = true, weapon = true, jobLevel = 10, stats: given }) {
   const base = getBaseJob(job);
   const hero = createCharacter({ name: 'Sample', slot: 0, job: base, stats: initialStats(), look: DEFAULT_CHARACTER_LOOK },
     { id: 'simulation', characters: [], createdAt: 1 });
-  const stats = { str: 10, dex: 10, agi: 10, vit: 10, int: 10, luk: 10 };
+  const stats = given ?? { str: 10, dex: 10, agi: 10, vit: 10, int: 10, luk: 10 };
   if (level >= 99) Object.assign(stats, { vit: 95, dex: 90, agi: 34 });
   if (remainingStatPoints(level, stats) < 0) throw Error('配點超出預算');
   const core = jobSkillIds(job, { job, spec }).find(id => {
@@ -40,14 +41,14 @@ export function outfit({ job, spec = 0, tier = 2, level = 40, armor = true }) {
     return s && !s.needsShield && !s.weapons?.length && !id.startsWith('atk_');
   });
   const limits = BASE_LIMITS[tier];
-  const slots = { weapon: WEAPONS[job], ...(armor && ARMOR) };
+  const slots = { ...(weapon && { weapon: WEAPONS[job] }), ...(armor && ARMOR) };
   const equipped = {};
   const inventory = Object.entries(slots).map(([uid, itemId]) => {
     equipped[uid] = uid;
     return { uid, itemId, cards: Array(limits.cards).fill(null), affixes: [], quality: 2, tier, ilvl: 30,
       refine: limits.refine, baseProgress: { tier, fp: limits.fp, ...(tier > 1 && { branch: uid === 'weapon' ? 'power' : 'defense' }) } };
   });
-  const character = { ...hero, job, spec, promotion: job, level, jobLevel: 10, stats, equipped,
+  const character = { ...hero, job, spec, promotion: job, level, jobLevel, stats, equipped,
     expedition: { core: core ?? null, banished: [] } };
   return { character, core, stash: normalizeAccountStash({ inventory }) };
 }
@@ -57,9 +58,10 @@ export function outfit({ job, spec = 0, tier = 2, level = 40, armor = true }) {
  *   dmg 每張卡讓全技能傷害 +dmg（加法，沿用 mods.dmg），cd 為冷卻加成，dr 為每張卡的承傷折減（乘法，上限 maxDr）。
  * onPick(sim, card, n) 可選，用於接上真實卡片資料。
  */
-export function run({ job = 'hunter', spec = 0, tier = 2, level = 40, armor = true, difficulty = 'normal',
+export function run({ job = 'hunter', spec = 0, tier = 2, level = 40, armor = true, weapon = true, jobLevel, stats, hpMult, atkMult, ease, difficulty = 'normal',
   seed = 1, stageId = 'prontera', hitLog, offerLog, forceItem, mech, prio = [], prioFirst = false, forceSkill, sample, tickHook, density = 1, aoeBonus = 0, mvpDamage = 1, bossShieldCd = 0, v2, boltPerLevel, budget = {}, strategy = 'single', onPick, maxDr = 0.6 }) {
-  const { character, core, stash } = outfit({ job, spec, tier, level, armor });
+  if (ease) Object.assign(FIELD_EASE, ease);
+  const { character, core, stash } = outfit({ job, spec, tier, level, armor, weapon, jobLevel, stats });
   const settings = applyHuntLevel(DEFAULT_DIFFICULTY, difficulty);
   const hunt = prepareHunt(getWorldEntryForStage(stageId, true), settings);
   const { initial } = expeditionConfigs({
@@ -73,6 +75,8 @@ export function run({ job = 'hunter', spec = 0, tier = 2, level = 40, armor = tr
     // 探針專用：縮放每秒生成數與同場上限（只改工作副本的運行時資料）
     for (const w of sim.waveState.script.waves) { w.perSecond *= density; w.maxAlive = Math.max(1, Math.round(w.maxAlive * density)); }
   }
+  if (hpMult) sim.waveState.script.mobHpMult = (sim.waveState.script.mobHpMult ?? 1) * hpMult;
+  if (atkMult) sim.waveState.script.mobAtkMult = (sim.waveState.script.mobAtkMult ?? 1) * atkMult;
   const aoeSeen = new Set();
   const mvpSeen = new Set();
   let lastMantle = -1e9;

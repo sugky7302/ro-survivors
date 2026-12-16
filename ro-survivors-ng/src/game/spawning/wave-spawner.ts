@@ -5,7 +5,7 @@ export {
   type MonsterUpdateHost, MONSTER_ATTACK_ANIMATION_MS, MONSTER_HURT_ANIMATION_MS,
   RANGED_ATTACK_SOUNDS, updateMonstersMovementAndAttacks,
 } from './monster-movement';
-import { advanceFieldRoute, FIELD_ELITES, FIELD_MVP_SEC, type FieldRoute } from '../stages/first-expedition';
+import { advanceFieldRoute, easeFieldBoss, FIELD_EASE, FIELD_ELITES, FIELD_MVP_SEC, type FieldRoute } from '../stages/first-expedition';
 import { connectedWalkablePoints, nearestWalkablePoint } from '@engine';
 import { countTier3Modifiers, scaleByTier3Modifiers } from '../difficulty/difficulty.rules';
 import type { DifficultyConfig } from '../difficulty/difficulty.types';
@@ -685,7 +685,7 @@ function spawnFieldEncounters(state: WaveSpawnerState, host: SpawnTickHost, boun
       host.onAnnounce?.('battle.fieldAltar');
       return;
     }
-    const count = kind === 'invasion' ? 12 : kind === 'pack' ? 3 : 1;
+    const count = Math.max(1, Math.round((kind === 'invasion' ? 12 : kind === 'pack' ? 3 : 1) * FIELD_EASE.event));
     for (let i = 0; i < count; i++) {
       const pool = findCurrentWave(state.script, at).wave.pool;
       const defId = kind === 'altar' ? 'toad' : kind === 'guard' ? 'eclipse' : kind === 'mimic' ? 'mimic'
@@ -697,6 +697,10 @@ function spawnFieldEncounters(state: WaveSpawnerState, host: SpawnTickHost, boun
         elite: kind === 'elite' || kind === 'pack',
       });
       if (!monster) continue;
+      if (FIELD_EASE.mob !== 1) {
+        monster.hp = monster.maxHp = Math.max(1, Math.round(monster.maxHp * FIELD_EASE.mob));
+        monster.damage = monster.baseDamage = Math.max(1, Math.round(monster.baseDamage * FIELD_EASE.mob));
+      }
       if (route.variation !== undefined && monster.elite) {
         if (at === FIELD_ELITES[0]) route.firstElite = monster.id;
         fieldEnhancement(monster, (route.variation ^ Math.imul(at + i, 2654435761)) >>> 0);
@@ -775,6 +779,7 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
       elite: false,
     });
     if (boss) {
+      if (state.fieldRoute) easeFieldBoss(boss);
       if (state.fieldRoute?.variation !== undefined && boss.tier === MonsterTier.Mvp) {
         fieldEnhancement(boss, state.fieldRoute.variation);
       }
@@ -882,7 +887,7 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
   if (!host.isStory && !script.isArena && elapsedSec >= state.nextHordeAtSec && elapsedSec < script.runLengthSec) {
     state.nextHordeAtSec += DEFAULT_HORDE_INTERVAL_SEC / eventsMult;
     if (host.holdThroneSpawns) return;
-    const hordeCount = Math.round(Math.min(120, 36 + elapsedSec / 8) * difficulty.count);
+    const hordeCount = Math.round(Math.min(120, 36 + elapsedSec / 8) * difficulty.count * (state.fieldRoute ? FIELD_EASE.horde : 1));
     const ringRadius = 560;
     const originalCount = host.monsters.length;
     const selectHordePoint = stageSpawning?.prepareHordePoint?.(host, spawnBounds);
@@ -936,10 +941,11 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
     elapsedSec < SPAWN_WARMUP_SEC
       ? SPAWN_WARMUP_MIN_RATIO + (1 - SPAWN_WARMUP_MIN_RATIO) * (elapsedSec / SPAWN_WARMUP_SEC)
       : 1;
-  const effectiveMaxAlive = Math.max(1, Math.round(wave.maxAlive * difficulty.count * warmup));
+  const fieldCount = state.fieldRoute ? FIELD_EASE.count : 1;
+  const effectiveMaxAlive = Math.max(1, Math.round(wave.maxAlive * difficulty.count * warmup * fieldCount));
 
   if (aliveCount < effectiveMaxAlive || (host.escort && state.spawnAcc >= 1)) {
-    state.spawnAcc += dtSec * wave.perSecond * difficulty.count * warmup;
+    state.spawnAcc += dtSec * wave.perSecond * difficulty.count * warmup * fieldCount;
     while (state.spawnAcc >= 1) {
       state.spawnAcc -= 1;
       const picked = pool[Math.floor(rng() * pool.length)] ?? 'poring';

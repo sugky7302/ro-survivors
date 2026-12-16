@@ -277,20 +277,17 @@
   ],
   "expected": {
     "prontera": {
-      "eventSha256": "c153c9851595494ba2a9cda5670277a6f0ea796481636438e7624c2deb5dbcc7",
-      "snapshotSha256": "a5f8a96548317966738f816007790261852cf3e02510f9ca761ac3e2bc7af5e8",
+      "eventSha256": "4afc20dbdb3cb8ff48e1a76b576e0e3924004257edfe89ec3bc7bd92b57b8708",
+      "snapshotSha256": "8a00e5107375abf2eed50bcb327eee0140c2a25205b467c2201ee546e094fa16",
       "eventTypes": {
-        "monster_spawn": 33,
-        "skill_cast": 22,
-        "sfx": 90,
-        "damage": 28,
-        "monster_die": 25,
-        "fx": 29,
-        "pickup": 31,
-        "level_up": 3,
-        "shake": 3,
-        "player_avoid": 1,
-        "heal": 2
+        "monster_spawn": 10,
+        "skill_cast": 6,
+        "sfx": 24,
+        "damage": 9,
+        "monster_die": 9,
+        "fx": 6,
+        "pickup": 8,
+        "level_up": 1
       },
       "phase": "running",
       "elapsedMs": 40000

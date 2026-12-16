@@ -34,7 +34,7 @@ import { type RuntimeSkillSlot, applySkillUpgrade, createRuntimeSkillSlot } from
 import { ACTIVE_SKILL_SPECS, PASSIVE_SKILL_SPECS } from '../skills/skill-specs.catalog';
 import type { BattleSkillUpgradeEntry } from '../skills/skill-state';
 import { type RuntimeMonster, T3_CASTER_INTERVAL_SEC, createRuntimeMonster, findCurrentWave } from '../spawning/wave-spawner';
-import { fieldRouteSchema } from '../stages/first-expedition';
+import { easeFieldBoss, fieldRouteSchema } from '../stages/first-expedition';
 import { resolveFestivalActivity, resolveStageStory, stageRegistry } from '../stages/gameplay-registry';
 import type { BattleInitConfig } from './battle-init';
 import { RUN_PICKUP_KINDS } from './battle-runtime-state';
@@ -285,8 +285,11 @@ export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV
       stageTier: this.waveState.script.stageTier,
       gemExpMult: this.waveState.script.gemExpMult,
       elite: false,
+      // 首張遠征的首領生成時帶著關卡倍率，還原也要一致。
+      ...(route && { script: this.waveState.script }),
     });
     if (boss) {
+      if (route) easeFieldBoss(boss);
       const duelDamage = resolveStageStory(snap.stage)?.duelDamage?.[defId];
       if (duelDamage !== undefined) boss.damage = boss.baseDamage = duelDamage;
       if (typeof b['maxHp'] === 'number') boss.maxHp = Math.max(1, b['maxHp']);
