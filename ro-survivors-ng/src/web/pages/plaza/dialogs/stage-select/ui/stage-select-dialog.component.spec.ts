@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { OverlayService } from '@web/ui/controls';
 import { CHARACTER_STORAGE_KEY, CURRENT_LEVEL_RULES, normalizeCharacter, type CharacterV1 } from '@game/characters';
 import { CharacterRepository } from '@web/adapters/character';
 import { DEFAULT_DIFFICULTY, DIFFICULTY_STORAGE_KEY, listStages, listWorldEntries, WorldEntryMode } from '@game/stages';
@@ -624,6 +625,10 @@ it('同址樓層共用標記。等級不足的入口仍能查看掉落及跳到�
   expect(root.querySelector('[data-stage="goblin_throne"].sel')).toBeTruthy();
   expect(root.querySelector('[data-action="depart"]:disabled')).toBeTruthy();
   expect(root.querySelector('.stg-loot')).toBeTruthy();
+  // 頭目掉寶滑過去要出現名稱與說明的提示。
+  const overlay = TestBed.inject(OverlayService);
+  root.querySelector('.stg-loot')!.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+  expect(overlay.tooltip()).not.toBeNull();
   click('.previous');
   expect(root.querySelector('[data-entry="hunt_goblin_camp"][aria-pressed="true"]')).toBeTruthy();
   click('[data-action="toggle-list"]');

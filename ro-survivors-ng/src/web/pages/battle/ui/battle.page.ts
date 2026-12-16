@@ -8,7 +8,7 @@ import {
   type BattleEndlessState, type BattleInitConfig, type BattlePickerState, type BattleSimulator,
   type BattleSummary, type StoryController, nextTowerSpeed, type LocalTowerReplay, type TowerDemoSpeed,
   type TowerSpeed, storyAdvancement, storyPromotions, storyWeaponIds, type StoryRewardChoice, canSaveBattle,
-  resolveExpeditionStart, RunMode, shouldConsumeSnapshot, battleRewards, type DifficultyPace,
+  resolveExpeditionStart, RunMode, shouldConsumeSnapshot, battleRewards, type DifficultyPace, getWorldEntryForStage,
 } from '@game/stages';
 import {
   type BattleEvent, BattlePhase, type BattleState, type BattleDebugCommand as CheatCommand,
@@ -58,6 +58,9 @@ import {
 import { ActivatedRoute, Router } from '@angular/router';
 import { buildWarmupPickerView, pickerView } from '../model/progression/picker-view';
 import { toSummaryView } from '../model/summary/summary-view';
+import { buildGoalLines } from '../model/summary/goal-lines';
+import { goalNameKey, goalRunChange, sameGoal, type GoalChange } from '@game/stages';
+import { AdventureGoalRepository } from '@web/adapters/adventure-goals';
 
 /** DPS 面板開關的本機鍵，原作 `px="ro-survivors.dps-open"`。 */
 const DPS_OPEN_KEY = 'ro-survivors.dps-open';
@@ -173,6 +176,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private readonly chat = inject(ChatLog);
   private readonly preferences = inject(PlayerPreferencesRepository);
   private readonly translate = inject(TranslateService);
+  private readonly goalRepo = inject(AdventureGoalRepository);
 
   /** 為技能、道具與既有續玩資料查詢目前語系的顯示文字。 */
   private label(source: string, args?: TranslationArgs): string {
@@ -605,6 +609,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         const item = buildDropRevealItemView(
           event, this.manifest, (key, args) => this.label(key, args), this.translate.locale(), gear, this.character?.job,
         );
+        this.announceGoalPickup(event);
         if (!story && !state.endless && this.compactDrops()) this.showCompactDrop(item);
         else pendingReveals.push(item);
       }
@@ -612,6 +617,17 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     if (pendingReveals.length > 0) {
       this.enqueueDropReveals(pendingReveals);
     }
+  }
+
+  /** 撿到正在追蹤的卡片或造型時，立刻提示目標達成。討伐類目標只在結算顯示進度。 */
+  private announceGoalPickup(event: Extract<BattleEvent, { type: 'drop_reveal' }>): void {
+    if (this.stageId === 'endless') return;
+    const entry = getWorldEntryForStage(this.stageId, true);
+    const goal = entry && this.goalRepo.readAll()[entry.entryId];
+    if (!goal || (event.kind !== 'card' && event.kind !== 'gear')) return;
+    const picked = event.kind === 'card' ? { kind: 'card' as const, id: event.itemId } : { kind: 'cosmetic' as const, id: event.itemId };
+    const nameKey = sameGoal(goal, picked) ? goalNameKey(goal) : undefined;
+    if (nameKey) this.showLootToast(this.label('stage.goal.pickupGot', { name: this.label(nameKey) }));
   }
 
   /** 每次發佈 HUD 時以同一個戰鬥狀態更新 DPS。事件可立即發佈。 */
@@ -916,14 +932,14 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   }
 
   /** 從存檔讀取結算後的角色，交給結算畫面計算差值。 */
-  private toSummaryView(s: BattleSummary | null, convertedKafra?: number): PauseSummaryView | null {
+  private toSummaryView(s: BattleSummary | null, convertedKafra?: number, goal?: GoalChange): PauseSummaryView | null {
     if (!s) return null;
     const character = this.character;
     const after = character ? this.characters.read().find(c => c.id === character.id) : undefined;
     return toSummaryView({
       character, after, manifest: this.manifest, baseInitConfig: this.baseInitConfig,
       translate: this.translate, label: (key, args) => this.label(key, args),
-    }, s, convertedKafra);
+    }, s, convertedKafra, buildGoalLines(goal, (key, args) => this.label(key, args)));
   }
 
   /** 存檔成功後離場，失敗時留在本局。 */
@@ -972,6 +988,9 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         readProgressValue(this.storage, ACHIEVEMENT_STORAGE_KEY) as Partial<AchievementProgress> | undefined,
         this.characters.read().map(normalizeCharacter),
       );
+      const entry = this.stageId ? getWorldEntryForStage(this.stageId, true) : undefined;
+      const trackedGoal = entry && !summary.cheat ? this.goalRepo.readAll()[entry.entryId] : undefined;
+      const goalBefore = trackedGoal ? this.goalRepo.account() : undefined;
       const achievementsBefore = summary.cheat ? [] : completedAchievements(savedAchievements());
       const convertedKafra = this.runs.settle(this.characterId, {
         ...battleRewards(summary, this.story?.finished ? summary.stageId : undefined),
@@ -1006,7 +1025,9 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       this.error.set(undefined);
       // 結算視窗出現前關閉所有技能與品質提示，避免提示蓋在結算上。
       window.dispatchEvent(new Event('ro-close-tooltips'));
-      this.summary.set(this.toSummaryView(summary, convertedKafra));
+      const goalChange = entry && trackedGoal && goalBefore
+        ? goalRunChange(entry, trackedGoal, true, goalBefore, this.goalRepo.account()) : undefined;
+      this.summary.set(this.toSummaryView(summary, convertedKafra, goalChange));
       return true;
     } catch {
       this.failedSettlement.set(true);

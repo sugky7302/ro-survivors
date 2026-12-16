@@ -260,5 +260,45 @@
     "name": "Biolabs B1",
     "place": "An Old Acquaintance",
     "description": "Six dark first-job soldiers and six second-job bosses arrive in pairs. Break up the Priest and Knight healing, then pick them off."
+  },
+  "goal": {
+    "title": "Adventure goal",
+    "track": "Track",
+    "untrack": "Untrack",
+    "done": "Obtained",
+    "notYet": "Not yet obtained",
+    "from": "Dropped by: {monsters}",
+    "source": {
+      "cardDrop": "Monster card",
+      "gearDrop": "Dropped costume",
+      "kills": "Kill-count costume",
+      "achievement": "Achievement costume"
+    },
+    "pickupGot": "Goal complete: {name}",
+    "summaryTitle": "Adventure progress",
+    "summaryRow": "{name}  {before} → {current} / {target}",
+    "summaryDone": "{name}  obtained"
+  },
+  "lootInfo": {
+    "stone": {
+      "name": "Base stone T{tier}",
+      "purpose": "Use at the blacksmith to promote a refinable T{from} base item to T{tier}. Consumes 1 per promotion."
+    },
+    "shard": {
+      "name": "{stat} shard",
+      "purpose": "Spend 1 FP and 1 shard at the blacksmith to add, upgrade or reroll the \"{stat}\" affix.",
+      "skillLevelName": "{skill} level shard",
+      "skillLevelPurpose": "The matching skill-level affix is currently disabled.",
+      "damage": "{tag} damage",
+      "resist": "{tag} resist",
+      "shape": "{tag} damage",
+      "summon": "Summon damage",
+      "healing": "Healing",
+      "attackRate": "Attack speed",
+      "echoRate": "Echo"
+    },
+    "craft": "Used for: {use}",
+    "useRefine": "blacksmith refining",
+    "useAffix": "blacksmith affix crafting"
   }
 }

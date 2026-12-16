@@ -69,3 +69,7 @@ export {
 } from '../modes/festival/festival.rules';
 export * from '../modes/plaza';
 export * from './selection';
+export {
+  goalNameKey, goalProgress, goalRunChange, listEntryGoals, sameGoal,
+} from '../adventure-goals';
+export type { AdventureGoal, GoalAccount, GoalCandidate, GoalChange, GoalProgress, GoalSource } from '../adventure-goals';

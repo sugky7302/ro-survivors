@@ -19,6 +19,8 @@ export class WorldMapComponent {
   readonly places = input.required<readonly Landmark[]>();
   readonly current = input.required<Destination>();
   readonly characterId = input.required<string>();
+  /** 已追蹤冒險目標的入口及其簡短進度，例如「★ 45/200」。 */
+  readonly badges = input<ReadonlyMap<string, string>>(new Map());
   readonly chosen = output<Destination>();
   private readonly assets = inject(AssetManifestService);
   private readonly navigation = inject(WorldNavigation);
