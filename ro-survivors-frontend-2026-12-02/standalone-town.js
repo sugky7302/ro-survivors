@@ -1,28 +1,29 @@
-import {DUEL_UI_ENABLED} from "./standalone-duel-protocol.js";
-import {createTownPvpChallenges} from "./standalone-town-pvp.js";
-import {mountTownPvpChallengeView} from "./standalone-town-pvp-ui.js";
-import {PVP_FAIR_UI_ENABLED} from "./standalone-pvp-protocol.js";
-import {
-  TOWN_MAP, TOWN_VERSION, MAX_PATH_POINTS,
-  createTownArea, validateMotion,
-} from "./standalone-town-protocol.js";
-import { createTownNetwork } from "./standalone-town-network.js";
-import { installTownCameraGuard } from "./standalone-town-camera.js";
-import { createNativeTownChat } from "./standalone-town-chat.js";
-import { createWhisperIdentity } from "./standalone-town-whisper.js";
-import { createRemoteMotion, createMotionGate } from "./standalone-town-motion.js";
-import { createTownRooms } from "./standalone-town-rooms.js";
-import {townFriendService} from "./standalone-friends.js";
-import {connectTownFriends} from "./standalone-town-friends.js";
-import { mountTownPartyInvites } from "./standalone-town-party.js";
+import { DUEL_UI_ENABLED } from "./standalone-duel-protocol.js";
+import { townFriendService } from "./standalone-friends.js";
 import { mountStandaloneParty } from "./standalone-party-ui.js";
 import { mountPartyWindow } from "./standalone-party-window.js";
+import { PVP_FAIR_UI_ENABLED } from "./standalone-pvp-protocol.js";
+import { installTownCameraGuard } from "./standalone-town-camera.js";
 import { mountTownCaptain } from "./standalone-town-captain.js";
-import { mountTownServices, requestSoloLaunch } from "./standalone-town-services.js";
-export { townArrivalPoint } from "./standalone-town-services.js";
-import { createQuickParty, markQuickPartyClient, isQuickPartyClient } from "./standalone-town-quick-party.js";
+import { createNativeTownChat } from "./standalone-town-chat.js";
+import { connectTownFriends } from "./standalone-town-friends.js";
 import { createTownInspect } from "./standalone-town-inspect.js";
+import { createMotionGate, createRemoteMotion } from "./standalone-town-motion.js";
+import { createTownNetwork } from "./standalone-town-network.js";
+import { mountTownPartyInvites } from "./standalone-town-party.js";
+import {
+  MAX_PATH_POINTS,
+  TOWN_MAP, TOWN_VERSION,
+  createTownArea, validateMotion,
+} from "./standalone-town-protocol.js";
+import { mountTownPvpChallengeView } from "./standalone-town-pvp-ui.js";
+import { createTownPvpChallenges } from "./standalone-town-pvp.js";
+import { createQuickParty, isQuickPartyClient, markQuickPartyClient } from "./standalone-town-quick-party.js";
+import { createTownRooms } from "./standalone-town-rooms.js";
+import { mountTownServices, requestSoloLaunch } from "./standalone-town-services.js";
+import { createWhisperIdentity } from "./standalone-town-whisper.js";
 import { mountWorldBossTicker } from "./standalone-world-boss.js";
+export { townArrivalPoint } from "./standalone-town-services.js";
 
 export function prepareSouthGateMap(source, cellSize, tileSize) {
   const area = createTownArea(source.walk, cellSize);
@@ -175,10 +176,17 @@ export async function mountSouthGateTown({ lobby, area, camera, tileSize, name, 
   const challengeView=party?mountTownPvpChallengeView({root:document.getElementById("lobby-ui"),lobby,onAccept:()=>void pvpChallenges?.accept(),onDecline:()=>pvpChallenges?.decline(),onCancel:()=>pvpChallenges?.cancel()}):null;
   if(party)pvpChallenges=createTownPvpChallenges({id,name,getNetwork:()=>network,getParty:()=>partyUI,notify:chatUI.system,onChange:value=>{challengeView.render(value);refreshPartyPresence();}});
   const challengeTimer=pvpChallenges?setInterval(()=>pvpChallenges.tick(),500):null;
-  const townFriends = connectTownFriends({account:townFriendService,id,getNetwork:()=>network,lobby,system:chatUI.system});
+  const townFriends = connectTownFriends({account:townFriendService,id,getNetwork:()=>network,lobby,system:chatUI.system,
+    getParty:()=>partyUI, whisper:chatUI.whisperTo, invite:peerId=>partyInvites?.invite(peerId),
+    inspect:peerId=>inspector?.request(peerId)});
   const partyInvites = party ? mountTownPartyInvites({lobby,townFriends,getNetwork:()=>network,getParty:()=>partyUI,system:chatUI.system,whisperTo:chatUI.whisperTo,getQuick:()=>quickParty,getChallenge:()=>partyUI?pvpChallenges:null,
     inspect:inspector?peerId=>inspector.request(peerId):null}) : null;
-  const interactionBlocked=()=>[...document.querySelectorAll('.overlay:not(.hidden)')].some(node=>node.id!=='loading'&&!(node.id==='npc-dialog'&&node.querySelector('.standalone-party')));
+  ui.root.querySelector("#town-friends").onclick = () => {
+    lobby.keys.clear();
+    lobby.movePath = null;
+    window.dispatchEvent(new Event("ro-open-game-friends"));
+  };
+  const interactionBlocked=(allowFriends=false)=>(!allowFriends&&Boolean(document.getElementById("game-friends")?.open))||[...document.querySelectorAll('.overlay:not(.hidden)')].some(node=>node.id!=='loading'&&!(node.id==='npc-dialog'&&node.querySelector('.standalone-party')));
   if(PVP_FAIR_UI_ENABLED&&party?.pvpBuild){
     const configure=document.createElement("button");configure.id="town-pvp-build";configure.type="button";configure.className="ro-btn";configure.textContent="PVP 配置";
     configure.onclick=()=>{lobby.keys.clear();lobby.movePath=null;if(partyUI)partyUI.configurePvp();else party.pvpBuild.open({onApply:()=>{},onClose:()=>{}});};

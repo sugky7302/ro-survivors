@@ -998,6 +998,46 @@
       </div>
     </div>
 
+    <button id="friend-notice" class="ro-btn" type="button" hidden></button>
+    <dialog id="game-friends" class="ro-window friends-window" aria-labelledby="game-friends-title">
+      <h2 class="ro-title" id="game-friends-title" tabindex="-1" autofocus>Friends</h2>
+      <div class="ro-body">
+        <p id="friends-owner-id" hidden></p>
+        <form autocomplete="off" hidden>
+          <label for="friends-player-id">Player ID</label>
+          <input id="friends-player-id" type="text" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" enterkeyhint="search" required autocapitalize="none" spellcheck="false">
+          <button class="ro-btn primary" type="submit">Search</button>
+        </form>
+        <div id="friends-lookup"></div>
+        <p id="friends-status" role="status" aria-atomic="true"></p>
+        <form id="friend-chat" hidden autocomplete="off">
+          <label for="friend-message"></label>
+          <div role="log" aria-live="polite"></div>
+          <input id="friend-message" type="text" maxlength="160" enterkeyhint="send" required>
+          <button class="ro-btn primary" type="submit"></button>
+          <button class="ro-btn" type="button"></button>
+        </form>
+        <div id="friends-lists"></div>
+      </div>
+      <div class="btn-row pad">
+        <button class="ro-btn" type="button" id="friends-close">Close</button>
+        <span class="spacer"></span>
+        <button class="ro-btn" type="button" id="friends-account" hidden>Open account</button>
+        <button class="ro-btn" type="button" id="friends-refresh" hidden>Refresh</button>
+      </div>
+    </dialog>
+
+    <dialog id="cloud-device" class="ro-window" aria-labelledby="cloud-device-title">
+      <h2 class="ro-title" id="cloud-device-title"></h2>
+      <div class="ro-body"><p role="status"></p></div>
+      <div class="btn-row pad">
+        <button class="ro-btn" type="button" id="cloud-device-exit"></button>
+        <span class="spacer"></span>
+        <button class="ro-btn primary" type="button" id="cloud-device-retry"></button>
+        <button class="ro-btn primary" type="button" id="cloud-device-takeover" hidden></button>
+      </div>
+    </dialog>
+
     <dialog id="cloud-save" class="ro-window" aria-labelledby="cloud-save-title">
       <h2 class="ro-title" id="cloud-save-title" tabindex="-1"></h2>
       <div class="ro-body">
