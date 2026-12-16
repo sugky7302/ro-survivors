@@ -168,7 +168,11 @@
     "hell3": "Inferno 3",
     "hell4": "Inferno 4",
     "hell5": "Inferno 5",
-    "hell6": "Inferno 6"
+    "hell6": "Inferno 6",
+    "gold": "Ouro obtido",
+    "oath": "Juramentos",
+    "capped": "Limite atingido",
+    "treasure": "Equipamentos"
   },
   "difficulty": {
     "title": "Dificuldade",
@@ -180,7 +184,10 @@
     "easy": "Modo fácil",
     "cancel": "Cancelar",
     "depart": "Partir",
-    "save": "Salvar"
+    "save": "Salvar",
+    "choose": "Escolher dificuldade",
+    "chosen": "Selecionada",
+    "back": "Voltar às informações"
   },
   "special": {
     "heading": "Masmorra especial",

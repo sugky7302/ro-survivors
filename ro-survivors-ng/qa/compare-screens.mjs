@@ -1256,10 +1256,10 @@ async function captureAngular(ngUrl, profile, savePath, onlyPlaza = false) {
       await cdp.click('plaza-hud button[data-npc="captain"]');
       await cdp.wait('ro-stage-select-dialog button[data-action="depart"]', { timeoutMs: 10_000 });
       await cdp.click('ro-stage-select-dialog button[data-action="depart"]');
-      // 使用者 2026-12-08：按「出發」後會先開難度選單，需再確認一次。
+      // 使用者 2026-12-08：按「選擇難度」後切到難度卡片，需再確認一次。
       await cdp
-        .wait('ro-difficulty-dialog [data-action="confirm"]', { timeoutMs: 5_000 })
-        .then(() => cdp.click('ro-difficulty-dialog [data-action="confirm"]'))
+        .wait('ro-stage-select-dialog button[data-action="confirm"]', { timeoutMs: 5_000 })
+        .then(() => cdp.click('ro-stage-select-dialog button[data-action="confirm"]'))
         .catch(() => {});
       await cdp.wait(
         async () =>
@@ -1301,10 +1301,10 @@ async function captureAngular(ngUrl, profile, savePath, onlyPlaza = false) {
       await cdp.click('plaza-hud button[data-npc="captain"]');
       await cdp.wait('ro-stage-select-dialog button[data-action="depart"]', { timeoutMs: 10_000 });
       await cdp.click('ro-stage-select-dialog button[data-action="depart"]');
-      // 使用者 2026-12-08：按「出發」後會先開難度選單，需再確認一次。
+      // 使用者 2026-12-08：按「選擇難度」後切到難度卡片，需再確認一次。
       await cdp
-        .wait('ro-difficulty-dialog [data-action="confirm"]', { timeoutMs: 5_000 })
-        .then(() => cdp.click('ro-difficulty-dialog [data-action="confirm"]'))
+        .wait('ro-stage-select-dialog button[data-action="confirm"]', { timeoutMs: 5_000 })
+        .then(() => cdp.click('ro-stage-select-dialog button[data-action="confirm"]'))
         .catch(() => {});
       await cdp.wait('dialog.town-dialog[open] .resume-actions button:first-of-type', { timeoutMs: 10_000 });
       await cdp.click('dialog.town-dialog[open] .resume-actions button:first-of-type');
@@ -1346,10 +1346,10 @@ async function captureAngular(ngUrl, profile, savePath, onlyPlaza = false) {
       await cdp.click('plaza-hud button[data-npc="captain"]');
       await cdp.wait('ro-stage-select-dialog button[data-action="depart"]', { timeoutMs: 10_000 });
       await cdp.click('ro-stage-select-dialog button[data-action="depart"]');
-      // 使用者 2026-12-08：按「出發」後會先開難度選單，需再確認一次。
+      // 使用者 2026-12-08：按「選擇難度」後切到難度卡片，需再確認一次。
       await cdp
-        .wait('ro-difficulty-dialog [data-action="confirm"]', { timeoutMs: 5_000 })
-        .then(() => cdp.click('ro-difficulty-dialog [data-action="confirm"]'))
+        .wait('ro-stage-select-dialog button[data-action="confirm"]', { timeoutMs: 5_000 })
+        .then(() => cdp.click('ro-stage-select-dialog button[data-action="confirm"]'))
         .catch(() => {});
       await cdp.wait('dialog.town-dialog[open] .resume-actions button:first-of-type', { timeoutMs: 10_000 });
       await cdp.click('dialog.town-dialog[open] .resume-actions button:first-of-type');

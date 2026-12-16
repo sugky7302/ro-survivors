@@ -1,2 +1,2 @@
-export { DifficultyPanelComponent } from './ui/difficulty-panel.component';
-export { DifficultyDialogComponent } from './ui/difficulty-dialog.component';
+export { DifficultyCardsComponent } from './ui/difficulty-cards.component';
+export { DifficultyOptionsComponent } from './ui/difficulty-options.component';

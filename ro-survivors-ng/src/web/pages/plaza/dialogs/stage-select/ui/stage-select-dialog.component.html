@@ -53,7 +53,13 @@
         }
       </nav>
     }
-    @if (special(); as zone) {
+    @if (choosingDifficulty()) {
+      <button type="button" class="previous" data-action="back-info" (click)="cancelDifficulty()">
+        ← {{ 'stage.difficulty.back' | translate }}
+      </button>
+      <ro-difficulty-cards [(config)]="difficulty" [stageTier]="selectedRow()?.stage?.tier ?? 3"
+        [entryId]="current().entry.entryId" [hasBoss]="bosses().length > 0" />
+    } @else if (special(); as zone) {
       <ro-special-region [selected]="zone" [claimed]="claimed()" />
     } @else if (selectedRow(); as row) {
       <div class="stg-banner banner-box" aria-live="polite">
@@ -226,8 +232,14 @@
           data-action="story" (click)="onLaunch(true)">{{ 'stage.selector.story' | translate }}</button>
       }
       @if (current().entry.stageId !== 'glast_rescue') {
-        <button type="button" roButton variant="primary" data-action="depart" [disabled]="!canStartNormal()"
-          (click)="onLaunch(false)">{{ (selectedRow()?.stage?.map ? 'stage.selector.setOut' : 'stage.selector.comingSoon') | translate }}</button>
+        @if (choosingDifficulty()) {
+          <ro-difficulty-options class="footer-options" [(config)]="difficulty" />
+          <button type="button" roButton variant="primary" data-action="confirm" [disabled]="!canStartNormal()"
+            (click)="confirmDifficulty()">{{ 'stage.difficulty.depart' | translate }}</button>
+        } @else {
+          <button type="button" roButton variant="primary" data-action="depart" [disabled]="!canStartNormal()"
+            (click)="onLaunch(false)">{{ (selectedRow()?.stage?.map ? 'stage.difficulty.choose' : 'stage.selector.comingSoon') | translate }}</button>
+        }
       }
     }
   </ng-container>
@@ -269,20 +281,3 @@
     }
   </div>
 }
-
-  @if (difficultyOpen()) {
-    <dialog #difficultyDialog class="stg-difficulty-dialog" aria-labelledby="stg-difficulty-title"
-      (cancel)="cancelDifficulty($event)" (keydown.enter)="confirmDifficulty($event)">
-      <h2 id="stg-difficulty-title" class="visually-hidden">{{ 'stage.selector.difficulty' | translate }}</h2>
-      <ro-difficulty-dialog
-        [(config)]="difficulty"
-        [stageTier]="selectedRow()?.stage?.tier ?? 3"
-        [entryId]="current().entry.entryId" [hasBoss]="bosses().length > 0"
-        [solo]="true"
-        confirmLabel="stage.difficulty.depart"
-        cancelLabel="stage.difficulty.cancel"
-        (confirmed)="confirmDifficulty()"
-        (closed)="cancelDifficulty()"
-      />
-    </dialog>
-  }

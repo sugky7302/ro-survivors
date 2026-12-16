@@ -168,7 +168,11 @@
     "hell3": "Infierno 3",
     "hell4": "Infierno 4",
     "hell5": "Infierno 5",
-    "hell6": "Infierno 6"
+    "hell6": "Infierno 6",
+    "gold": "Botín de oro",
+    "oath": "Juramentos",
+    "capped": "Límite alcanzado",
+    "treasure": "Equipo"
   },
   "difficulty": {
     "title": "Dificultad",
@@ -180,7 +184,10 @@
     "easy": "Modo fácil",
     "cancel": "Cancelar",
     "depart": "Partir",
-    "save": "Guardar"
+    "save": "Guardar",
+    "choose": "Elegir dificultad",
+    "chosen": "Elegida",
+    "back": "Volver a la información"
   },
   "special": {
     "heading": "Mazmorra especial",

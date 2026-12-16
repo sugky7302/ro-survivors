@@ -18,7 +18,7 @@ useLocaleFixtures();
 function departAndConfirm(root: HTMLElement, fixture: { detectChanges(): void }): void {
   root.querySelector<HTMLButtonElement>('[data-action="depart"]')!.click();
   fixture.detectChanges();
-  root.querySelector<HTMLButtonElement>('ro-difficulty-dialog [data-action="confirm"]')!.click();
+  root.querySelector<HTMLButtonElement>('[data-action="confirm"]')!.click();
   fixture.detectChanges();
 }
 
@@ -71,7 +71,7 @@ function setup(progress: Partial<CharacterV1> = {}) {
   /** 使用者 2026-12-08：按「出發」會先開難度選單，測試要再按「出發」確認。 */
   const depart = () => {
     click('[data-action="depart"]');
-    click('ro-difficulty-dialog [data-action="confirm"]');
+    click('[data-action="confirm"]');
   };
   return { fixture, root, click, depart, storage };
 }
@@ -151,7 +151,7 @@ it('原生金字塔保留解鎖門檻，後續四關使用擴充標籤', async (
     [...root.querySelectorAll<HTMLImageElement>('.stg-loots img')].map((img) => img.getAttribute('src')),
   ).toContain('assets/cards/4147.png');
   expect(root.querySelectorAll('.stg-mob')).toHaveLength(6);
-  expect(depart.disabled).toBe(true);
+  expect(root.querySelector<HTMLButtonElement>('[data-action="depart"]')!.disabled).toBe(true);
 
   const orcCard = root.querySelector('[data-stage="orc_village"]')!;
   expect(orcCard.querySelector('.stg-expanded')?.textContent?.trim()).toBe('擴充');
@@ -169,7 +169,7 @@ it('原生金字塔保留解鎖門檻，後續四關使用擴充標籤', async (
   expect(root.querySelector('.stg-mob[aria-label="獸人弓箭手"]')).toBeTruthy();
   expect(root.querySelector('.stg-bosses')?.textContent).toContain('哥布靈首領');
   expect(root.querySelector('.stg-loots img[src="assets/cards/4322.png"]')).toBeTruthy();
-  expect(depart.disabled).toBe(true);
+  expect(root.querySelector<HTMLButtonElement>('[data-action="depart"]')!.disabled).toBe(true);
 
   const toyCard = root.querySelector('[data-stage="toy_factory"]')!;
   expect(toyCard.querySelector('.stg-expanded')?.textContent?.trim()).toBe('擴充');
@@ -192,7 +192,7 @@ it('原生金字塔保留解鎖門檻，後續四關使用擴充標籤', async (
   ]);
   expect(root.querySelector('.stg-loots')?.textContent).not.toContain('尚未發現');
   expect(root.querySelectorAll('.stg-mob')).toHaveLength(7);
-  expect(depart.disabled).toBe(true);
+  expect(root.querySelector<HTMLButtonElement>('[data-action="depart"]')!.disabled).toBe(true);
 
   click('[data-stage="pyramid"]');
   expanded.setEnabled(false);
@@ -203,7 +203,7 @@ it('原生金字塔保留解鎖門檻，後續四關使用擴充標籤', async (
   expect(root.querySelector('[data-stage="toy_factory"]')).toBeNull();
   expect(root.querySelector('[data-stage="deep_tide_rift"]')).toBeNull();
   expect(root.querySelectorAll('[data-stage]')[10].getAttribute('data-stage')).toBe('pyramid');
-  expect(depart.textContent?.trim()).toBe('出發');
+  expect(depart.textContent?.trim()).toBe('選擇難度');
   expect(depart.disabled).toBe(false);
   departAndConfirm(root, fixture);
   expect(launched).toHaveLength(2);
@@ -353,12 +353,12 @@ it('E2 難度控制留在掉寶下方，節奏及選卡時間可更新', async (
   // 使用者 2026-12-08：難度面板改到「出發」後跳出的難度選單裡，選關畫面不再顯示。
   expect(root.querySelector('.stg-difficulty')).toBeNull();
   click('[data-action="depart"]');
-  const difficulty = root.querySelector<HTMLElement>('ro-difficulty-dialog .difficulty, ro-difficulty-dialog')!;
+  const difficulty = root.querySelector<HTMLElement>('ro-stage-select-dialog, ro-expedition-window')!;
   expect(difficulty).toBeTruthy();
   expect(difficulty.querySelectorAll('input[type="range"]')).toHaveLength(0);
-  click('ro-difficulty-dialog [data-pace="3"]');
+  click('[data-pace="3"]');
   expect(difficulty.querySelector('[data-pace="3"]')?.getAttribute('aria-pressed')).toBe('true');
-  click('ro-difficulty-dialog [data-pick="2"]');
+  click('[data-pick="2"]');
   expect(difficulty.querySelector('[data-pick="2"]')?.getAttribute('aria-pressed')).toBe('true');
   expect(fixture.componentInstance.difficulty().pace).toBe(3);
   expect(fixture.componentInstance.difficulty().pick).toBe(2);
@@ -460,12 +460,12 @@ it('E2 出發保存 bank 與 easy，並清除低階關卡隱藏的 Tier 3 詞綴
   fixture.detectChanges();
   // 難度選單在「出發」後才出現，因此在選單裡切換旗標再確認。
   click('[data-action="depart"]');
-  click('ro-difficulty-dialog [data-flag="bank"]');
-  click('ro-difficulty-dialog [data-action="confirm"]');
+  click('[data-flag="bank"]');
+  click('[data-action="confirm"]');
   expect(JSON.parse(storage.get(DIFFICULTY_STORAGE_KEY)!)).toMatchObject({ bank: 1, bossUp: 0, totem: 0 });
   click('[data-action="depart"]');
-  click('ro-difficulty-dialog [data-flag="easy"]');
-  click('ro-difficulty-dialog [data-action="confirm"]');
+  click('[data-flag="easy"]');
+  click('[data-action="confirm"]');
   expect(TestBed.inject(DifficultyRepository).load()).toMatchObject({ bank: 1, easy: 1, count: 2.5, events: 2 });
   expect(launch).toHaveBeenLastCalledWith(expect.objectContaining({
     stageId: 'prontera', difficulty: expect.objectContaining({ bank: 1, easy: 1, bossUp: 0, count: 2.5 }),
@@ -569,18 +569,18 @@ it('使用者 2026-12-08：按「出發」先開難度選單，取消留在選�
   fixture.componentInstance.launched.subscribe(launch);
 
   click('[data-action="depart"]');
-  expect(root.querySelector('ro-difficulty-dialog')).toBeTruthy();
+  expect(root.querySelector('ro-difficulty-cards')).toBeTruthy();
   expect(launch).not.toHaveBeenCalled();
 
   // 取消：回到選關畫面，不進入戰鬥。
-  click('ro-difficulty-dialog [data-action="cancel"]');
-  expect(root.querySelector('ro-difficulty-dialog')).toBeNull();
+  click('[data-action="back-info"]');
+  expect(root.querySelector('ro-difficulty-cards')).toBeNull();
   expect(launch).not.toHaveBeenCalled();
 
   // 再次出發並確認：使用目前的難度設定進入戰鬥。
   click('[data-action="depart"]');
-  click('ro-difficulty-dialog [data-action="confirm"]');
-  expect(root.querySelector('ro-difficulty-dialog')).toBeNull();
+  click('[data-action="confirm"]');
+  expect(root.querySelector('ro-difficulty-cards')).toBeNull();
   expect(launch).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ stageId: 'prontera', isStory: false }));
 });
 
@@ -599,7 +599,7 @@ it('使用者 2026-12-08：難度選單沿用上次的難度設定', () => {
   const root: HTMLElement = fixture.nativeElement;
   root.querySelector<HTMLButtonElement>('[data-action="depart"]')!.click();
   fixture.detectChanges();
-  expect(root.querySelector('ro-difficulty-dialog')).toBeTruthy();
+  expect(root.querySelector('ro-difficulty-cards')).toBeTruthy();
   expect(fixture.componentInstance.difficulty().bank).toBe(1);
   expect(fixture.componentInstance.difficulty().pace).toBe(3);
 });
@@ -612,7 +612,7 @@ it('難度視窗開啟後換裝低於 GS 門檻，確認時不得送出舊的入
   click('[data-action="depart"]');
   fixture.componentRef.setInput('gearScore', 19);
   fixture.detectChanges();
-  click('ro-difficulty-dialog [data-action="confirm"]');
+  click('[data-action="confirm"]');
   expect(launch).not.toHaveBeenCalled();
 });
 

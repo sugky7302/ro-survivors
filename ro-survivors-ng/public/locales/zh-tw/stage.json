@@ -168,7 +168,11 @@
     "hell3": "地獄 3",
     "hell4": "地獄 4",
     "hell5": "地獄 5",
-    "hell6": "地獄 6"
+    "hell6": "地獄 6",
+    "gold": "點數獲取率",
+    "oath": "誓約",
+    "capped": "已達上限",
+    "treasure": "裝備尋寶率"
   },
   "difficulty": {
     "title": "難度",
@@ -180,7 +184,10 @@
     "easy": "簡單模式",
     "cancel": "取消",
     "depart": "出發",
-    "save": "儲存"
+    "save": "儲存",
+    "choose": "選擇難度",
+    "chosen": "已選擇",
+    "back": "返回關卡資訊"
   },
   "special": {
     "heading": "特殊副本",

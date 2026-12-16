@@ -133,7 +133,9 @@ export function killMonster(this: BattleMonsterDeath, monster: RuntimeMonster, s
   }
 
   const table = this.config.hunt || this.waveState.fieldRoute ? fieldTable(this.config.hunt?.selection.level) : undefined;
-  const zenyMult = this.stats.zenyMult + (table ? this.stats.luckGoldBonus + elixirBonus(this.runItemSlots, 'greed') : 0);
+  // 狩獵難度的金幣倍率只放大擊殺掉落的金幣，與角色加成相乘。
+  const zenyMult = (this.stats.zenyMult + (table ? this.stats.luckGoldBonus + elixirBonus(this.runItemSlots, 'greed') : 0))
+    * (this.config.hunt?.rewards.gold ?? 1);
   this.kills += 1;
   if (this.config.character.pet) {
     const speech = petSpeechKill(this.petSpeech, this.elapsedMs, this.petRng);

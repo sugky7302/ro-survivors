@@ -168,7 +168,11 @@
     "hell3": "地獄 3",
     "hell4": "地獄 4",
     "hell5": "地獄 5",
-    "hell6": "地獄 6"
+    "hell6": "地獄 6",
+    "gold": "ゴールド獲得率",
+    "oath": "誓約",
+    "capped": "上限に到達",
+    "treasure": "装備ドロップ"
   },
   "difficulty": {
     "title": "難易度",
@@ -180,7 +184,10 @@
     "easy": "イージーモード",
     "cancel": "キャンセル",
     "depart": "出発",
-    "save": "保存"
+    "save": "保存",
+    "choose": "難易度を選ぶ",
+    "chosen": "選択中",
+    "back": "ステージ情報に戻る"
   },
   "special": {
     "heading": "特殊ダンジョン",
