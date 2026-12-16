@@ -52,7 +52,7 @@ function setup() {
     affixes: [{ stat: 'armor', value: 30 }],
   }));
   const character = {
-    ...hero, level: 99,
+    ...hero, level: 80,
     equipped: Object.fromEntries(Object.keys(equipment).map((slot) => [slot, 'test-' + slot])),
     mvpsDefeated: ['goblin_king_t', 'osiris', 'baphomet', 'orc_hero'],
     stats: { ...hero.stats, vit: 3000 },

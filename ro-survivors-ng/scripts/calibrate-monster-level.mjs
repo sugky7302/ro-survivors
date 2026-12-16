@@ -27,7 +27,7 @@ function winRate(m) {
     n++;
     try {
       const r = run({ job, tier, level, stageId, seed, monsterLevel: true, calibration: { hp: m, damage: m },
-        budget: { dmg: 0.08 }, strategy: 'defense' });
+        budget: { dmg: 0.08 }, strategy: 'defense', targetGs: entry.gate.gsMin || undefined });
       if (r.outcome === 'victory') w++;
     } catch { /* 未正常結算視為敗 */ }
   }

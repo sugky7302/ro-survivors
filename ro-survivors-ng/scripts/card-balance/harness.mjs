@@ -21,12 +21,15 @@ const { ACTIVE_SKILL_SPECS } = load('src/game/skills/skill-specs.catalog.ts');
 const { RUN_ITEM_SPECS } = load('src/game/run-items/run-item-specs.catalog.ts');
 const { SKILL_LEVEL_TABLE } = load('src/game/skills/skill-levels.catalog.ts');
 const { addSkillMod } = load('src/game/characters/stats/stat-accumulator.ts');
+const { computeCharacterGearScore } = load('src/game/equipment/stats/gear-score.ts');
 
 export const WEAPONS = {
   knight: 1402, crusader: 1104, wizard: 1601, sage: 1550, hunter: 1701, bard: 1901, priest: 1601,
   monk: 1501, assassin: 1252, rogue: 1201, blacksmith: 1301, alchemist: 1301, star_gladiator: 1801, soul_linker: 1601,
 };
 const ARMOR = { head_top: 2207, armor: 2302, garment: 2502, shoes: 2402 };
+// 校準用完整十格：再加中下頭飾與兩個飾品
+const FULL_EXTRA = { head_mid: 2205, head_low: 2265, acc1: 2603, acc2: 2604 };
 
 /** 低等級合成角色的配點：把預算依「主屬性、體力、敏捷」分配，與 simulate-expedition 的 growthLevel 相同。 */
 function allocate(job, level) {
@@ -45,8 +48,30 @@ function allocate(job, level) {
   return stats;
 }
 
+/**
+ * 把裝備分數補到目標值：缺口按 5 成傷害、3 成最大血量百分比、2 成護甲分配到每件裝備的詞綴。
+ * 這是「穿該階裝備」的代理：關卡的裝備分數門檻（gsMin）就是遊戲自己定的該階裝備強度。
+ */
+function matchGearScore(character, inventory, target) {
+  const score = () => computeCharacterGearScore(character, normalizeAccountStash({ inventory }));
+  const base = inventory.map(item => item.affixes.map(a => ({ ...a })));
+  // 以倍率 k 對每件裝備補詞綴（GS 經校準後非線性，用二分搜尋逼近）。
+  const apply = k => inventory.forEach((item, i) => {
+    item.affixes = base[i].map(a => ({ ...a }));
+    for (const [stat, v] of [['damageMult', 0.25 * k / 250], ['maxHpPct', 0.35 * k / 180], ['armor', Math.max(1, Math.round(0.4 * k / 4))]]) {
+      item.affixes.push({ stat, tier: 1, value: v });
+    }
+  });
+  apply(0);
+  if (score() >= target) return;
+  let lo = 0, hi = target;
+  for (let i = 0; i < 4 && (apply(hi), score() < target); i++) hi *= 4;
+  for (let i = 0; i < 24; i++) { const mid = (lo + hi) / 2; apply(mid); if (score() < target) lo = mid; else hi = mid; }
+  apply(hi);
+}
+
 /** 建立合成角色。armor 為 true 時加上同階四件防具（職業不合法的防具會被略過）。 */
-export function outfit({ job, spec = 0, tier = 2, level = 40, armor = true, weapon = true, jobLevel = 10, stats: given }) {
+export function outfit({ job, spec = 0, tier = 2, level = 40, armor = true, weapon = true, jobLevel = 10, stats: given, targetGs, fullSlots = !!targetGs, quality = targetGs ? 5 : 2 }) {
   const base = getBaseJob(job);
   const hero = createCharacter({ name: 'Sample', slot: 0, job: base, stats: initialStats(), look: DEFAULT_CHARACTER_LOOK },
     { id: 'simulation', characters: [], createdAt: 1 });
@@ -58,15 +83,16 @@ export function outfit({ job, spec = 0, tier = 2, level = 40, armor = true, weap
     return s && !s.needsShield && !s.weapons?.length && !id.startsWith('atk_');
   });
   const limits = BASE_LIMITS[tier];
-  const slots = { ...(weapon && { weapon: WEAPONS[job] }), ...(armor && ARMOR) };
+  const slots = { ...(weapon && { weapon: WEAPONS[job] }), ...(armor && ARMOR), ...(fullSlots && FULL_EXTRA) };
   const equipped = {};
   const inventory = Object.entries(slots).map(([uid, itemId]) => {
     equipped[uid] = uid;
-    return { uid, itemId, cards: Array(limits.cards).fill(null), affixes: [], quality: 2, tier, ilvl: 30,
+    return { uid, itemId, cards: Array(limits.cards).fill(null), affixes: [], quality, tier, ilvl: 30,
       refine: limits.refine, baseProgress: { tier, fp: limits.fp, ...(tier > 1 && { branch: uid === 'weapon' ? 'power' : 'defense' }) } };
   });
   const character = { ...hero, job, spec, promotion: job, level, jobLevel, stats, equipped,
     expedition: { core: core ?? null, banished: [] } };
+  if (targetGs) matchGearScore(character, inventory, targetGs);
   return { character, core, stash: normalizeAccountStash({ inventory }) };
 }
 
@@ -76,9 +102,9 @@ export function outfit({ job, spec = 0, tier = 2, level = 40, armor = true, weap
  * onPick(sim, card, n) 可選，用於接上真實卡片資料。
  */
 export function run({ job = 'hunter', spec = 0, tier = 2, level = 40, armor = true, weapon = true, jobLevel, stats, hpMult, atkMult, ease, difficulty = 'normal',
-  seed = 1, stageId = 'prontera', monsterLevel, calibration, hitLog, offerLog, forceItem, mech, prio = [], prioFirst = false, forceSkill, sample, tickHook, density = 1, aoeBonus = 0, mvpDamage = 1, bossShieldCd = 0, v2, boltPerLevel, budget = {}, strategy = 'single', onPick, maxDr = 0.6 }) {
+  seed = 1, stageId = 'prontera', targetGs, monsterLevel, calibration, hitLog, offerLog, forceItem, mech, prio = [], prioFirst = false, forceSkill, sample, tickHook, density = 1, aoeBonus = 0, mvpDamage = 1, bossShieldCd = 0, v2, boltPerLevel, budget = {}, strategy = 'single', onPick, maxDr = 0.6 }) {
   if (ease) Object.assign(FIELD_EASE, ease);
-  const { character, core, stash } = outfit({ job, spec, tier, level, armor, weapon, jobLevel, stats });
+  const { character, core, stash } = outfit({ job, spec, tier, level, armor, weapon, jobLevel, stats, targetGs });
   const settings = applyHuntLevel(DEFAULT_DIFFICULTY, difficulty);
   const hunt = prepareHunt(getWorldEntryForStage(stageId, true), settings);
   const { initial } = expeditionConfigs({
