@@ -1709,6 +1709,21 @@
       "originalNameKey": "skill.thunderstorm.originalName"
     },
     {
+      "id": "psi_mantle",
+      "name": "skill.psiMantle.name",
+      "originalNameKey": "skill.psiMantle.originalName",
+      "desc": "skill.psiMantle.tooltipDescription",
+      "icon": "mg_energycoat",
+      "kind": "active",
+      "type": "buff",
+      "cd": 20,
+      "tags": [
+        "buff",
+        "magic",
+        "neutral"
+      ]
+    },
+    {
       "id": "double_strafe",
       "icon": "ac_double",
       "kind": "basic",

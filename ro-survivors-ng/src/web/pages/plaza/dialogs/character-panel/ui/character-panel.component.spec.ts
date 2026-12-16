@@ -368,7 +368,7 @@ describe('CharacterPanelComponent', () => {
       button.click();
       fixture.detectChanges();
     }
-    expect(fixture.componentInstance.expeditionDraft()?.banished).toHaveLength(3);
+    expect(fixture.componentInstance.expeditionDraft()?.banished).toHaveLength(4);
     click(fixture, 'ro-expedition-tab .summary:nth-of-type(2) button');
     expect(fixture.componentInstance.expeditionDraft()).toEqual({ core: 'coldbolt', banished: [] });
   });

@@ -261,7 +261,8 @@
     "volcano": "skill.volcano.tooltipDescription",
     "warmth_sun": "skill.warmthSun.tooltipDescription",
     "weapon_perfection": "skill.weaponPerfection.tooltipDescription",
-    "zeny_rain": "skill.zenyRain.tooltipDescription"
+    "zeny_rain": "skill.zenyRain.tooltipDescription",
+    "psi_mantle": "skill.psiMantle.tooltipDescription"
   },
   "basicDescriptions": {
     "atk_bow": "skill.atkBow.tooltipDescription",
