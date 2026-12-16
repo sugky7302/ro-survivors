@@ -36,6 +36,8 @@ export class RoGearIconComponent {
   readonly quantity = input(0);
   readonly locked = input(false);
   readonly fresh = input(false);
+  /** 目前職業無法使用時疊上禁止圖示。 */
+  readonly blocked = input(false);
 
   protected readonly url = computed(() => {
     const manifest = this.assets.manifest();

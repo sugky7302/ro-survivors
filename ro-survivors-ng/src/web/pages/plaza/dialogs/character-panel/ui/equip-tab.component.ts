@@ -331,7 +331,7 @@ export class EquipTabComponent {
 
   /** 依欄位建立裝備提示。 */
   private gearTooltip(gear: GearInstance, slotId: EquipmentSlotId): QualityTooltipContent {
-    return buildGearTooltip(gear, this.character().job, this.manifestService.manifest(),
+    return buildGearTooltip(gear, this.character().promotion ?? this.character().job, this.manifestService.manifest(),
       (key, args) => this.i18n.t(key, args), this.i18n.locale(), slotId);
   }
 

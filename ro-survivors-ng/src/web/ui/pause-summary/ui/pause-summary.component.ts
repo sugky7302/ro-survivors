@@ -248,6 +248,18 @@ export interface PauseSummaryView {
               <ro-summary-loot [items]="s.lootItems" [cards]="s.lootCards" />
             }
 
+            @if (s.progress?.length) {
+              <section class="go-box" data-testid="summary-progress">
+                <div class="go-box-title"><span>{{ 'battle.summary.progressTitle' | translate }}</span></div>
+                @for (row of s.progress; track row.id) {
+                  <div class="progress-row">
+                    <span>{{ row.label }}</span>
+                    <b>{{ fmt(row.from) }} → {{ fmt(row.to) }}@if (row.goal !== undefined) { / {{ fmt(row.goal) }} }</b>
+                  </div>
+                }
+              </section>
+            }
+
             @if (s.goalLines?.length) {
               <section class="go-box adventure-goal" aria-labelledby="adventure-goal-title">
                 <h3 id="adventure-goal-title" class="go-box-title">{{ 'stage.goal.summaryTitle' | translate }}</h3>
@@ -306,10 +318,14 @@ export interface PauseSummaryView {
             </section>
           </div>
           <div roWindowFooter class="btn-row pad">
-            @if (practiceBoss(); as boss) {
-              <button roButton type="button" (click)="practice.emit()">{{ 'battle.summary.practiceBoss' | translate: { boss } }}</button>
+            @if (canRerun() && !s.cheatCommands?.length) {
+              <button roButton variant="primary" type="button" data-testid="summary-again" (click)="again.emit()">{{ 'battle.summary.again' | translate }}</button>
+              <button roButton type="button" data-testid="summary-adjust" (click)="adjust.emit()">{{ 'battle.summary.adjust' | translate }}</button>
             }
-            <button roButton variant="primary" type="button" (click)="confirm.emit()">{{ 'battle.summary.backToCharacter' | translate }}</button>
+            @if (practiceBoss(); as boss) {
+              <button roButton type="button" data-testid="summary-practice" (click)="practice.emit()">{{ 'battle.summary.practiceBoss' | translate: { boss } }}</button>
+            }
+            <button roButton [attr.variant]="canRerun() ? null : 'primary'" type="button" (click)="confirm.emit()">{{ 'battle.summary.backToCharacter' | translate }}</button>
           </div>
         </ro-window>
       </div>
@@ -408,13 +424,9 @@ export class PauseSummaryComponent {
   @Output() again = new EventEmitter<void>();
   /** 回到角色配置頁調整技能與裝備。 */
   @Output() adjust = new EventEmitter<void>();
-  /** 以首領登場時的快照無獎勵重打（T50 接上後才開放）。 */
-  @Output() practiceBoss = new EventEmitter<void>();
 
   /** 本局能否再次出發；無盡之塔、劇情與重播不提供。 */
   readonly canRerun = input(false);
-  /** 本局是否有可用的首領練習快照。 */
-  readonly canPracticeBoss = input(false);
 
   /** 依結束原因選擇結算標題的語系鍵。 */
   protected titleKey(outcome: PauseSummaryView['outcome']): string {

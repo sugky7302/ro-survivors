@@ -1,6 +1,7 @@
 import type { GearInstance } from '@game/inventory';
 import type { EquipmentSlotId } from '@game/items';
-import { computeGearInstanceScore } from '@game/equipment';
+import { canJobEquipItem, computeGearInstanceScore } from '@game/equipment';
+import { getJob } from '@game/jobs';
 import { formatKeyedGearName, gearTooltipContent } from '@web/ui/item';
 import type { JobId } from '@game/jobs';
 import type { AssetManifest } from '@web/adapters/assets';
@@ -19,10 +20,14 @@ export function buildGearTooltip(
   locale: Locale,
   slotId?: EquipmentSlotId,
 ): QualityTooltipContent {
-  return gearTooltipContent({
+  const tip = gearTooltipContent({
     gear,
     title: formatKeyedGearName(gear, t, locale),
     slotId,
     detailFooter: buildGearDetailFooter(gear, computeGearInstanceScore(gear, job), manifest, t, locale),
   }, t);
+  if (canJobEquipItem(job, gear.itemId)) return tip;
+  // 職業無法穿戴時，在最下方用紅字註明。
+  const jobName = t(getJob(job)?.nameKey ?? job);
+  return { ...tip, body: { ...tip.body, restriction: t('equipment.panel.jobRestricted', { job: jobName }) } };
 }

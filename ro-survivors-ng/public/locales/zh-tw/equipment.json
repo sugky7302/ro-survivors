@@ -2939,7 +2939,8 @@
     "starterGear": "初始裝備",
     "wornBy": "{who} 裝備中",
     "youGain": "獲得",
-    "youLose": "失去"
+    "youLose": "失去",
+    "jobRestricted": "{job}無法使用"
   },
   "forge": {
     "convert": "轉換裝備預覽",

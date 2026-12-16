@@ -173,7 +173,7 @@ const MATERIAL_REFINE_ORES: ReadonlySet<number> = new Set([1010, 1011, 984, 985]
                 >
                   <ro-gear-icon [itemId]="gear.itemId" [quality]="gear.quality"
                     [equipped]="isEquippedByCurrent(gear.uid)" [refine]="gear.refine ?? 0"
-                    [locked]="gear.safe ?? false" [fresh]="gear.isNew ?? false" />
+                    [locked]="gear.safe ?? false" [fresh]="gear.isNew ?? false" [blocked]="!usable(gear)" />
                 </button>
               } @empty {
                 <div class="muted-empty">—</div>
@@ -963,8 +963,13 @@ export class InvTabComponent {
    * 內容包含品質、部位、GS、屬性、裝備效果與插槽。
    */
   gearTooltip(gear: GearInstance): QualityTooltipContent {
-    return buildGearTooltip(gear, this.character().job, this.manifestService.manifest(),
+    return buildGearTooltip(gear, this.currentJob(), this.manifestService.manifest(),
       (key, args) => this.i18n.t(key, args), this.i18n.locale());
+  }
+
+  /** 目前職業是否能穿戴。背包格子用它決定是否蓋上禁止圖示。 */
+  protected usable(gear: GearInstance): boolean {
+    return canJobEquipItem(this.currentJob(), gear.itemId);
   }
 
   /** 回傳背包明細與提示共用的孔位圖示及 GS 標籤。 */

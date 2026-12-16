@@ -2939,7 +2939,8 @@
     "starterGear": "starter gear",
     "wornBy": "worn by {who}",
     "youGain": "You gain",
-    "youLose": "You lose"
+    "youLose": "You lose",
+    "jobRestricted": "{job} cannot use this"
   },
   "forge": {
     "convert": "Preview gear conversion",

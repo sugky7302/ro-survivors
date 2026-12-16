@@ -280,3 +280,15 @@ it('材料格提供名稱、持有數量、說明與用途的提示', async () =
   const fragment = fixture.componentInstance.materialTooltip(6481, 2);
   expect(fragment.body?.lines?.at(-1)).toContain('燈籠節');
 });
+
+it('目前職業不能穿的裝備：格子蓋禁止圖示，提示最下方有紅字說明', async () => {
+  const { fixture, root } = await setup({ inventory: [
+    { uid: 'thief-only', itemId: 1210, cards: [] },
+    { uid: 'anyone', itemId: 1104, cards: [] },
+  ] });
+  expect(root.querySelector('[data-uid="thief-only"] .blocked')).not.toBeNull();
+  expect(root.querySelector('[data-uid="anyone"] .blocked')).toBeNull();
+  const gear = (uid: string) => fixture.componentInstance.stash().inventory.find(item => item.uid === uid)!;
+  expect(fixture.componentInstance.gearTooltip(gear('thief-only')).body?.restriction).toBeTruthy();
+  expect(fixture.componentInstance.gearTooltip(gear('anyone')).body?.restriction).toBeUndefined();
+});

@@ -8,3 +8,4 @@
 @if (quantity() > 1) { <span class="badge quantity">×{{ quantity() }}</span> }
 @if (locked()) { <span class="badge locked">🔒</span> }
 @if (fresh()) { <span class="fresh"></span> }
+@if (blocked()) { <span class="blocked" aria-hidden="true"></span> }

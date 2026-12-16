@@ -86,6 +86,8 @@ export interface TooltipDetails {
   }[];
   readonly rows?: readonly { readonly label: string; readonly value: string }[];
   readonly detailFooter?: DetailFooter;
+  /** 目前職業無法使用時的紅字說明，顯示在提示最下方。 */
+  readonly restriction?: string;
 }
 
 /** 顯示名稱與提示內容。提供品質階時以共用品質色呈現名稱。 */
