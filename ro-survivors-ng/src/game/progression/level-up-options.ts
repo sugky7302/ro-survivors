@@ -22,6 +22,7 @@ import { getJobLineage } from '../talents/talent.rules';
 import { rollExpeditionQuality } from './expedition-quality';
 import { BattlePickerChoiceKind, type BattlePickerChoice } from './picker-state';
 import { commonTalentChoice, commonTalents, talentCards } from './talent-cards';
+import { rollGenericUpgrade, rollTalentCard, rollThresholdEntry, skillCardKind } from './skill-card-draw';
 
 /** 橘卡強化改出施放類機制卡的機率。 */
 const CAST_CARD_CHANCE = 0.35;
@@ -194,23 +195,13 @@ export function expeditionUpgrade(
   return upgrade;
 }
 
-/** 產生已習得主動與被動技能升級候選清單（對齊 `Co.upgradeChoices`） */
-function buildUpgradeChoices(ctx: LevelPickerRollContext): BattlePickerChoice[] {
-  const choices: BattlePickerChoice[] = [];
+/** 把一筆技能升級詞綴包成選卡。基本攻擊空手時使用拳頭圖示。 */
+function upgradeChoice(slot: RuntimeSkillSlot, upgrade: SkillUpgradeEntry, ctx: LevelPickerRollContext): BattlePickerChoice {
+  const spec = ACTIVE_SKILL_SPECS[slot.id]!;
+  const rarity = upgrade.rarity;
+  const icon = slot.isBasic ? (ACTIVE_SKILL_SPECS['atk_fist']?.icon || spec.icon) : spec.icon;
 
-  for (const slot of ctx.activeSkills) {
-    if (ctx.banishedIds.has(slot.id)) continue;
-    const rarity = ctx.expedition ? rollExpeditionQuality(ctx.discovery, ctx.easyMode, ctx.rng)
-      : rollQualityIndex(0, ctx.discovery, ctx.easyMode, ctx.rng);
-    const upgrade: SkillUpgradeEntry = ctx.expedition ? expeditionUpgrade(slot, rarity, ctx.rng, ctx.banishedIds, ctx.expedition.talentDraws !== undefined)
-      : rollSkillUpgrade(slot, rarity, ctx.rng, aspect => aspect !== 'dmg') ?? { rarity, aspect: 'dmg' as const, amount: 0 };
-    const spec = ACTIVE_SKILL_SPECS[slot.id];
-    if (!upgrade || !spec) continue;
-
-    // 基本攻擊：空手使用拳頭圖示；武器圖示需 manifest，於頁面層套用。
-    const icon = slot.isBasic ? (ACTIVE_SKILL_SPECS['atk_fist']?.icon || spec.icon) : spec.icon;
-
-    choices.push({
+  return {
       id: `up:${slot.id}:${upgrade.aspect}:${rarity}`,
       kind: 'upgrade_skill',
       targetId: slot.id,
@@ -232,7 +223,42 @@ function buildUpgradeChoices(ctx: LevelPickerRollContext): BattlePickerChoice[] 
       lines: [{ part: { aspect: upgrade.aspect, amount: upgrade.amount, text: upgrade.effect, textArgs: upgrade.effectArgs }, current: (slot.mods as unknown as Record<string, number>)[upgrade.aspect] ?? 0, base: 0 },
         ...(upgrade.extraTargets ? [{ part: { aspect: 'count', amount: upgrade.extraTargets }, current: slot.mods.count, base: 0 }] : []),
         ...(upgrade.extraCd ? [{ part: { aspect: 'cd', amount: upgrade.extraCd }, current: slot.mods.cd, base: 0 }] : [])],
-    });
+  };
+}
+
+/** 產生已習得主動與被動技能升級候選清單（對齊 `Co.upgradeChoices`） */
+function buildUpgradeChoices(ctx: LevelPickerRollContext): BattlePickerChoice[] {
+  const choices: BattlePickerChoice[] = [];
+  let talentPicked = false;
+
+  for (const slot of ctx.activeSkills) {
+    if (ctx.banishedIds.has(slot.id)) continue;
+    const rarity = ctx.expedition ? rollExpeditionQuality(ctx.discovery, ctx.easyMode, ctx.rng)
+      : rollQualityIndex(0, ctx.discovery, ctx.easyMode, ctx.rng);
+    // 新版抽卡：1 選技能 → 2 依下一級定卡種 → 3 抽稀有度 → 4 依卡池抽詞綴。
+    if (ctx.expedition?.talentDraws !== undefined) {
+      const kind = skillCardKind(slot.level + 1);
+      if (kind === 'talent' && talentPicked) {
+        // 每輪最多一張天賦卡，其餘改抽強化卡。
+      } else if (kind === 'talent') {
+        const card = rollTalentCard(slot, ctx.expedition, ctx.activeSkills, ctx.weaponType, ctx.hasShield, ctx.rng);
+        if (card) {
+          talentPicked = true;
+          choices.push({ ...card, descriptionArgs: { n: slot.level + 1 }, focused: ctx.focusedIds.has(slot.id) });
+          continue;
+        }
+      }
+      const entry = (kind === 'threshold' ? rollThresholdEntry(slot, ctx.activeSkills, ctx.banishedIds, ctx.rng) : undefined)
+        ?? rollGenericUpgrade(slot, rarity, ctx.rng, ctx.banishedIds);
+      choices.push(upgradeChoice(slot, entry, ctx));
+      continue;
+    }
+    const upgrade: SkillUpgradeEntry = ctx.expedition ? expeditionUpgrade(slot, rarity, ctx.rng, ctx.banishedIds, false)
+      : rollSkillUpgrade(slot, rarity, ctx.rng, aspect => aspect !== 'dmg') ?? { rarity, aspect: 'dmg' as const, amount: 0 };
+    const spec = ACTIVE_SKILL_SPECS[slot.id];
+    if (!upgrade || !spec) continue;
+
+    choices.push(upgradeChoice(slot, upgrade, ctx));
   }
 
   if (ctx.expedition) return choices;
@@ -348,21 +374,13 @@ export function rollLevelUpChoices(ctx: LevelPickerRollContext): BattlePickerCho
     const core = ctx.firstLevel && !learned ? fresh.findIndex(c => c.targetId === ctx.expedition?.core) : -1;
     if (core >= 0) picked.push(fresh.splice(core, 1)[0]!);
     // 進化卡與門檻卡保底先於天賦候選，遠征升級達標時必定出現。
-    for (const guaranteed of [buildEvolutionChoice(ctx), buildThresholdChoice(ctx)]) {
+    const integrated = ctx.expedition.talentDraws !== undefined;
+    // 新版（天賦成長規則）改由逐技能抽卡流程決定卡種，不再另外保底。
+    for (const guaranteed of integrated ? [] : [buildEvolutionChoice(ctx), buildThresholdChoice(ctx)]) {
       if (!guaranteed || picked.some(c => c.targetId === guaranteed.targetId)) continue;
       picked.push(guaranteed);
       const dup = upgrades.findIndex(c => c.targetId === guaranteed.targetId);
       if (dup >= 0) upgrades.splice(dup, 1);
-    }
-    const integrated = ctx.expedition.talentDraws !== undefined;
-    // 天賦成長規則：技能都選完（沒有新技能可學）後才出天賦卡（技能強化卡）。
-    // 先補滿天賦卡，不足的格子再由一般強化補上。進化卡與門檻卡的保底優先。
-    if (integrated && learned && !fresh.length && picked.length < RUN_LEVEL_CARD_CHOICES) {
-      const cards = talentCards(ctx.expedition, ctx.activeSkills, ctx.weaponType, ctx.hasShield)
-        .filter(c => !ctx.banishedIds.has(c.targetId) && !picked.some(p => p.id === c.id));
-      while (picked.length < RUN_LEVEL_CARD_CHOICES && cards.length) {
-        picked.push(takeWeightedChoice(cards, ctx.focusedIds, ctx.rng));
-      }
     }
     // 每輪只抽一個天賦候選，避免大池擠掉一般強化與核心保底。
     if (!integrated && ctx.expedition.talentPool && learned) {

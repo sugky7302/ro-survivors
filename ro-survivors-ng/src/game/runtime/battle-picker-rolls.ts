@@ -215,6 +215,12 @@ export function applyPickerChoice(this: BattlePickerRolls, choice: BattlePickerC
       const boost = node && !node.mod && node.learn;
       const slot = boost && this.skills.find(skill => skill.id === boost);
       if (slot) applySkillUpgrade(slot, { rarity: 0, aspect: 'dmg', amount: 0 });
+      else if (plan.talentDraws !== undefined) {
+        // 新版抽卡：天賦卡也算作該技能升一級，下一級才會輪到其他卡種。
+        const target = node?.mod?.skill ?? node?.learn ?? node?.start?.skill;
+        const owner = this.skills.find(skill => !skill.isBasic && skill.id === target);
+        if (owner) applySkillUpgrade(owner, { rarity: 0, aspect: 'dmg', amount: 0 });
+      }
       // 點數是解鎖費用。一般卡一律套用一份效果，符文沿用完整費用作為啟用標記。
       const pickedTalents = { ...plan.pickedTalents, [id]: node ? 1 : plan.talentPool[id] };
       this.config = { ...this.config, expeditionPlan: { ...plan, pickedTalents },

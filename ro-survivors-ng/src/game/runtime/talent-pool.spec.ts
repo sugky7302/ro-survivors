@@ -82,10 +82,10 @@ const fillSkillSlots = (sim: DefaultBattleSimulator) => {
   }
 };
 
-it('技能還沒選完時不出天賦卡，選完後才出，且重抽與續玩保持同池', () => {
+it('抽卡流程：技能下一級是 3 的倍數才抽天賦卡，來源是符文池，選了之後該技能升一級', () => {
   const { setup, first } = legacyExpedition();
   const character = normalizeCharacter({ ...first, job: 'mage', jobLevel: 21,
-    talents: { 'mage.1.glaciation': 1, 'mage.0.firebolt_bolts': 2 },
+    talents: { 'mage.1.glaciation': 1 },
     expedition: { core: 'frost_diver', banished: [] } });
   const config = { ...setup, character, stageId: 'prontera', talentGrowthRules: true, skillPoolRules: true };
   const sim = new DefaultBattleSimulator();
@@ -94,32 +94,27 @@ it('技能還沒選完時不出天賦卡，選完後才出，且重抽與續玩�
   sim.pendingLevelUps = 1;
   sim.openLevelPicker('level');
   sim.choosePickerOption(0);
-  // 選完技能卡直接回到戰鬥，沒有第二個天賦畫面。
-  expect(sim.phase).toBe('running');
-  expect(sim.pendingPicker).toBeNull();
+  const slot = sim.skills.find(skill => skill.id === 'frost_diver')!;
 
-  // 技能欄還沒滿，三選一不出天賦卡。
+  // 下一級是 2：強化卡，沒有天賦卡。
+  slot.level = 1;
   sim.level = 3;
   sim.pendingLevelUps = 1;
   sim.openLevelPicker('level');
-  expect(sim.pendingPicker!.choices).toHaveLength(3);
   expect(sim.pendingPicker!.choices.some(c => c.kind === 'talent')).toBe(false);
-  sim.choosePickerOption(0);
+  expect(sim.pendingPicker!.choices.find(c => c.targetId === 'frost_diver')?.aspect).not.toBe('effect');
+  sim.pendingPicker = null;
 
-  // 技能都選完後才出天賦卡。
-  fillSkillSlots(sim);
+  // 下一級是 3：從符文池抽出作用在這一招的天賦卡。
+  slot.level = 2;
   sim.level = 4;
   sim.pendingLevelUps = 1;
   sim.openLevelPicker('level');
-  expect(sim.pendingPicker!.choices.some(c => c.targetId === 'mage.1.glaciation')).toBe(true);
-  // 重抽後仍是天賦卡（同池）。
-  sim.perksLeft.reroll = 1;
-  sim.rerollPicker();
-  const talent = sim.pendingPicker!.choices.findIndex(c => c.kind === 'talent');
-  expect(talent).toBeGreaterThanOrEqual(0);
-  const card = sim.pendingPicker!.choices[talent]!;
+  const card = sim.pendingPicker!.choices.find(c => c.kind === 'talent')!;
+  expect(card.targetId).toBe('mage.1.glaciation');
   sim.applyPickerChoice(card);
-  expect(sim.config.expeditionPlan?.pickedTalents?.[card.targetId]).toBeDefined();
+  expect(sim.config.expeditionPlan?.pickedTalents?.['mage.1.glaciation']).toBeDefined();
+  expect(slot.level).toBe(3);
 });
 
 it('通用天賦卡只套用一次，續玩不重複累加', () => {
@@ -146,27 +141,6 @@ it.each([1, 2])('通用天賦第 %i 張只套用所選效果，讀檔後仍保�
   expect(sim.stats.critChance).toBeCloseTo(before.critChance + (index === 1 ? 0.02 : 0));
   expect(sim.stats.critMult).toBeCloseTo(before.critMult + (index === 2 ? 0.1 : 0));
   expect(sim.stats.masteryBonus).toBe(0);
-});
-
-it('技能都選完後，三選一改出天賦卡，不受每次 1 張的限制', () => {
-  const { setup, first } = legacyExpedition();
-  const character = normalizeCharacter({ ...first, job: 'mage', jobLevel: 21,
-    talents: { 'mage.1.glaciation': 1, 'mage.0.firebolt_bolts': 2, 'mage.0.fire_infusion': 1 },
-    expedition: { core: 'frost_diver', banished: [] } });
-  const config = { ...setup, character, stageId: 'prontera', talentGrowthRules: true, skillPoolRules: true };
-  const sim = new DefaultBattleSimulator();
-  sim.init(config);
-  sim.level = 2;
-  sim.pendingLevelUps = 1;
-  sim.openLevelPicker('level');
-  sim.choosePickerOption(0);
-  // 再學火箭術等技能，並把技能格填滿，模擬沒有新技能可學。
-  fillSkillSlots(sim);
-  sim.level = 3;
-  sim.pendingLevelUps = 1;
-  sim.openLevelPicker('level');
-  const talents = sim.pendingPicker!.choices.filter(c => c.kind === 'talent');
-  expect(talents.length).toBeGreaterThanOrEqual(2);
 });
 
 it('沒綁定單一技能的天賦與通用天賦列在普攻的技能資訊裡，元素天賦列在同元素技能上', () => {
