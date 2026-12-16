@@ -1,6 +1,7 @@
 {
   "emptyHand": "Sin cartas disponibles. Selección omitida.",
   "cursedChest": { "summoned": "¡El cofre maldito invocó guardianes! Derrótalos para abrirlo.", "guarded": "El cofre maldito aún tiene guardianes. Derrótalos primero." },
+  "cardFeedback": { "evolve": "¡Evolución! Dos habilidades se fusionan", "mechanic": "Mecánica mejorada" },
   "elixir": {
     "luck": "Suerte",
     "greed": "Avaricia",
@@ -126,7 +127,6 @@
     "blessing": "Bendición",
     "dish": "Plato",
     "artifact": "Artefacto",
-    "deityChosenOnReachingLvN": "Deity: se elige al llegar a Nv {n}",
     "vStat": "+{v}% {stat}",
     "vStatX9973b0": "+{v} {stat}",
     "cuadroDeDano": "Cuadro de daño",
@@ -147,8 +147,6 @@
     "cards": "Cartas",
     "chest": "Cofre",
     "showDropsAsBriefNoticesKeepEveryReward": "Omite la presentación del botín; conserva los premios.",
-    "deity": "Deidad",
-    "preferMostUpgradedDeitySkill": "Elige la habilidad con más mejoras. En caso de empate, prioriza una habilidad marcada.",
     "preferFocusedSkillsOtherwiseChooseAtRandom": "Prioriza las habilidades enfocadas; las demás se eligen al azar.",
     "chooseCompatibleRewardsSelectReplacementsByHand": "Elige premios compatibles; los reemplazos se eligen a mano."
   },
@@ -1326,22 +1324,6 @@
     "epicX62001a82": "Épica",
     "epicXbf103e36": "Épico"
   },
-  "skillDeity": {
-    "interval": "Dedica una sola habilidad. Su Deity sube un rango cada {levels} niveles.",
-    "basic": "La Deity aumenta el daño y la celeridad del ataque básico en un {bonus}% cada uno.",
-    "lightning": "Cadena de rayos: cada rayo salta hasta a {targets} enemigos cercanos e inflige un {damage}% del daño original en cada salto.",
-    "soulStrike": "Drenaje de alma: cada enemigo que muere por Golpe de alma te da una carga. El siguiente lanzamiento gasta todas las cargas y gana un objetivo por carga.",
-    "napalm": "Napalm Vulcan: el golpe se repite {count} veces más y los objetivos reciben un {bonus}% más de daño durante {seconds} s.",
-    "frostDiverFreeze": "Duración de congelación +{seconds} s",
-    "frostDiver": "Saeta gélida: al congelar al objetivo principal, lanzas gratis una Descarga de hielo. Si la aprendiste, usa tus mejoras. Si no, usa el nivel 1.",
-    "sightFlames": "Llamas +{count}",
-    "sight": "Sightrasher: cada {seconds} s, cada llama causa un pulso de {damage}% de su daño en un radio de 1,5 m. Con Combustión, también prende a los enemigos.",
-    "coldBolt": "Frío intenso: cada golpe tiene un {chance}% de probabilidad de infligir el doble de daño, incluso si el objetivo no está congelado.",
-    "fireWall": "Muro giratorio: el muro de fuego gira alrededor de su centro a 45 grados por segundo.",
-    "thunderstorm": "Lord of Vermilion: la tormenta termina con una descarga en toda el área. Cada pulso aporta a la descarga un {damage}% del daño de un pulso.",
-    "fireBolt": "Brasas: cada lanzamiento de Fire Bolt aumenta un {bonus}% el daño de las quemaduras durante {seconds} s, hasta un {cap}%.",
-    "fallback": "Las bonificaciones de la Deity aumentan con el rango."
-  },
   "status": {
     "stun": {
       "label": "Aturdido",
@@ -1618,11 +1600,8 @@
     "cono": "Cono",
     "contraataque": "Contraataque",
     "capsula": "Cápsula",
-    "deity": "Deity",
     "disparoDeGracia": "Disparo de gracia",
-    "dupleLight": "Luz dúplice",
     "emboscada": "Emboscada",
-    "epiclesis": "Epiclesis",
     "espinas": "Espinas",
     "esquirlas": "Esquirlas",
     "estallidoHelado": "Estallido helado",
@@ -1640,7 +1619,6 @@
     "remate": "Remate",
     "retreat": "Retreat",
     "sangrado": "Sangrado",
-    "sharpShooting": "Tiro certero",
     "talento": "talento",
     "vortex": "Vórtice",
     "crush": "Aplastamiento"

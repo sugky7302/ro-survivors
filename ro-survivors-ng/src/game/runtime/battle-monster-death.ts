@@ -27,12 +27,12 @@ import type { FrostCoffinBurst } from './battle-runtime-state';
 type BattleMonsterDeath = Pick<BattleSimulationContext,
   | 'advanceCharacterJob' | 'bossAttacks' | 'bossKills' | 'bossLootRules'
   | 'buildTalentHookHost' | 'charBaseExpGained' | 'charJobExpGained' | 'charJobLimit' | 'charJobProgress'
-  | 'charJobDecay' | 'charJobStageCap' | 'charTrackBaseLevel' | 'cheat' | 'combo' | 'config' | 'dead' | 'deityRankFor'
+  | 'charJobDecay' | 'charJobStageCap' | 'charTrackBaseLevel' | 'cheat' | 'combo' | 'config' | 'dead'
   | 'derived' | 'difficulty' | 'elapsedMs' | 'emitPetSpeech' | 'endless' | 'events' | 'expandedContent' | 'getBuffSnapshot'
   | 'healPlayer' | 'hp' | 'killMonster' | 'kills' | 'killsByMonster' | 'lastMeatAtSec' | 'lootBalls'
   | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers' | 'buildSkillHost' | 'skillAtomsRules' | 'frostCoffinBursts' | 'damageMonsterWithPipeline'
   | 'mapBounds' | 'monsters' | 'mvpsDefeated' | 'nextEntityId' | 'noEgg' | 'petRng' | 'petSpeech'
-  | 'pickups' | 'playerX' | 'playerY' | 'provokedUntil' | 'rng' | 'skills' | 'stats' | 'toHitHookTarget'
+  | 'pickups' | 'playerX' | 'playerY' | 'rng' | 'skills' | 'stats' | 'toHitHookTarget'
   | 'waveState' | 'runItemSlots'
 >;
 
@@ -124,9 +124,6 @@ export function killMonster(this: BattleMonsterDeath, monster: RuntimeMonster, s
     this.events.push({ type: 'sfx', sound: dieSound, volume: volume ?? 0.3, limit: 3 });
   }
 
-  const provokedUntil = this.provokedUntil.get(monster.id) ?? 0;
-  this.provokedUntil.delete(monster.id);
-  if (provokedUntil > this.elapsedMs) this.healPlayer(this.stats.maxHp * 0.02);
   if (!suppressProcs) runKillHooks(this.buildTalentHookHost(this.getBuffSnapshot()), this.toHitHookTarget(monster));
 
   // 裝備效果：獵人的直覺（菁英擊殺）與霜棺（冰凍目標死亡爆裂）。
@@ -137,19 +134,6 @@ export function killMonster(this: BattleMonsterDeath, monster: RuntimeMonster, s
 
   const table = this.config.hunt || this.waveState.fieldRoute ? fieldTable(this.config.hunt?.selection.level) : undefined;
   const zenyMult = this.stats.zenyMult + (table ? this.stats.luckGoldBonus + elixirBonus(this.runItemSlots, 'greed') : 0);
-  if (monster.statuses.zenyMarkMs > 0 && this.deityRankFor('zeny_rain') > 0) {
-    const mammonite = this.skills.find((slot) => slot.id === 'mammonite');
-    if (mammonite) mammonite.cooldownMs = Math.max(0, mammonite.cooldownMs - 1000);
-    if (!this.endless) {
-      this.pickups.push({
-        id: this.nextEntityId++, kind: 'zeny', x: monster.x, y: monster.y,
-        value: (2 + Math.ceil(monster.def.exp / 2)) * zenyMult,
-        magnetizing: false, vacuum: false, dead: false,
-      });
-      this.events.push({ type: 'fx', x: monster.x, y: monster.y, radius: 35, fx: 'fx_zeny_payout', durationMs: 520 });
-    }
-  }
-
   this.kills += 1;
   if (this.config.character.pet) {
     const speech = petSpeechKill(this.petSpeech, this.elapsedMs, this.petRng);

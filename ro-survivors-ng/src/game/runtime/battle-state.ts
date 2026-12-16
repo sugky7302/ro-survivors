@@ -42,14 +42,8 @@ export interface BattleState extends SceneFrame {
   readonly damagePotionRules?: true;
   /** 本局寶箱重抽只從寶箱池抽（新規則）。缺少欄位時沿用舊行為。 */
   readonly chestRerollRules?: true;
-  /** 本局執行神祇的戰鬥效果（極寒、連鎖閃電、靈魂充能）。舊快照與舊重播省略。 */
-  readonly deityCombatRules?: true;
   /** 本局以 HP 是否全滿決定能否拾取肉，供重播保存。 */
   readonly meatPickupRules?: true;
-  /** 聖靈召喚神祇已累積、尚未用掉的靈魂充能層數；0 層時省略。 */
-  readonly soulCharge?: number;
-  /** 距最近一次獲得靈魂充能的戰鬥時間，供 HUD 排序。 */
-  readonly soulChargeAgeMs?: number;
   /** 本局套用「首領不是必掉裝備」的機率上限。舊快照與舊重播省略。 */
   readonly bossLootRules?: true;
   /** 本局使用 1.4.0 的單機平衡與掉落規則。 */
@@ -75,7 +69,6 @@ export interface BattleState extends SceneFrame {
   readonly difficulty: DifficultyConfig;
   readonly autoPick?: boolean;
   readonly autoChest?: boolean;
-  readonly autoDeity?: boolean;
   readonly mapBounds: BattleMapBounds;
   readonly player: BattlePlayerState;
   readonly pet?: BattlePetState;

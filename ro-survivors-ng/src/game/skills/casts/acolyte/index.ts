@@ -3,7 +3,6 @@
  * 只依賴 skill-execution-host 的 Host 介面與 casts/shared 共用 helper；跨職業的共用邏輯留在 skills/。
  */
 import { skillCastVolume } from '../../battle-skill-audio';
-import { scheduleColuceo, scheduleEpiclesis } from '../../skill-deity-effects';
 import { getEffectVal, mergeSkillHitFlags } from '../../skill-modifiers';
 import { scaledSkillArea } from '../shared/area';
 import type { CastHandler } from '../shared/handler';
@@ -11,7 +10,7 @@ import type { CastHandler } from '../shared/handler';
 /** acolyte、priest 與 monk 的技能 ID 對應到專用施放處理器。 */
 export const acolyteCastHandlers = {
   heal: {
-    cast: ({ spec, eff, rawDamage, hitFlags, host, ie, groundDurFactor, deityRank }) => {
+    cast: ({ spec, eff, rawDamage, hitFlags, host, ie, groundDurFactor }) => {
       const healBase = getEffectVal(spec, 'heal', eff.effectRank, 13) * (1 + host.stats.int * 0.04) * 0.5;
       const healAmount = healBase * (eff.forge?.baseDamageFactor ?? eff.dmgFactor);
       const damageAmount = healBase * eff.dmgFactor;
@@ -57,12 +56,6 @@ export const acolyteCastHandlers = {
           });
         }
       }
-      if (deityRank > 0) {
-        scheduleColuceo(host, {
-          x: host.playerX, y: host.playerY, radius: r, skillId: spec.id,
-          rawDamage: Math.max(8, damageAmount), element: 'holy', hitFlags: { knock: 30 },
-        }, healAmount, deityRank);
-      }
       host.emitFx(host.playerX, host.playerY, r, 'fx_heal', 500);
       host.emitFx(host.playerX, host.playerY, r, 'fx_heal_column', 1500);
       host.emitSfx('heal', skillCastVolume('heal'));
@@ -71,16 +64,12 @@ export const acolyteCastHandlers = {
   },
 
   blessing: {
-    cast: ({ spec, eff, host, rank, ie, durMs, deityRank }) => {
+    cast: ({ spec, eff, host, rank, ie, durMs }) => {
       const dmg = getEffectVal(spec, 'dmg', eff.effectRank, 0.12);
       const dur = durMs(12);
       host.applyBuff('blessing', dmg, dur);
       const blessHaste = ie('blessHaste');
       if (blessHaste > 0) host.applyBuff('haste', blessHaste, dur);
-      if (deityRank > 0) {
-        // Clementia：sM(rank)=1.5+.25*(rank-1)，受 MATK 加成。
-        host.applyBuff('regen', (1.5 + 0.25 * (deityRank - 1)) * (1 + host.stats.matk / 150), dur);
-      }
       host.emitFx(host.playerX, host.playerY, 70, 'fx_blessing', 600);
       host.emitSfx('ef_blessing', skillCastVolume('ef_blessing'));
       return true;
@@ -165,7 +154,7 @@ export const acolyteCastHandlers = {
   },
 
   signum_crucis: {
-    cast: ({ spec, eff, rawDamage, hitFlags, host, ie, durMs, groundDurFactor, deityRank, areaX, areaY }) => {
+    cast: ({ spec, eff, rawDamage, hitFlags, host, ie, durMs, groundDurFactor, areaX, areaY }) => {
       const radius = scaledSkillArea(spec.radius ?? 140, host, eff.areaFactor);
       const dur = Math.round(durMs(spec.duration ?? 6) * groundDurFactor);
       const fervorCharges = ie('fervorCharges');
@@ -181,13 +170,9 @@ export const acolyteCastHandlers = {
         rawDamagePerTick: rawDamage,
         element: 'holy',
         fx: 'fx_signum_crucis',
-        hitFlags: deityRank > 0 ? {
-          ...hitFlags,
-          oratioMark: getEffectVal(spec, 'holy', eff.effectRank, 0.2) + 0.1,
-          oratioBurst: 1.5 + 0.15 * (deityRank - 1),
-        } : hitFlags,
+        hitFlags,
       });
-      if (deityRank === 0 && host.applySignum) {
+      if (host.applySignum) {
         for (const e of host.findEnemiesInRadius(areaX, areaY, radius)) {
           host.applySignum(e.id, 0.25, dur / 1000, rawDamage * 1.5);
         }
@@ -198,7 +183,7 @@ export const acolyteCastHandlers = {
   },
 
   aqua_benedicta: {
-    cast: ({ spec, eff, rawDamage, hitFlags, host, groundCast, ie, durMs, groundDurFactor, deityRank }) => {
+    cast: ({ spec, eff, rawDamage, hitFlags, host, groundCast, ie, durMs, groundDurFactor }) => {
       const target = groundCast?.area ?? host.findNearestEnemy(360);
       if (!target) return false;
       const radius = scaledSkillArea(spec.radius ?? 110, host, eff.areaFactor);
@@ -219,13 +204,6 @@ export const acolyteCastHandlers = {
         fx: 'fx_aqua_benedicta',
         hitFlags,
       });
-      if (deityRank > 0) {
-        const treeHeal = getEffectVal(spec, 'heal', eff.effectRank, 6) * 0.5 * (1 + host.stats.matk / 150);
-        scheduleEpiclesis(host, {
-          x: target.x, y: target.y, radius, rawDamage: rawDamage * judgeMult,
-          skillId: spec.id, element: 'holy', hitFlags,
-        }, dur, eff.durationFactor, treeHeal, 3 + Math.max(0, eff.targetsBonus), deityRank);
-      }
       host.emitSfx('water_spray', skillCastVolume('water_spray', 0.45));
       return true;
     },

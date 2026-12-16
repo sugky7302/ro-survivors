@@ -118,7 +118,6 @@ export function pickerView(context: BattleViewContext, p: BattlePickerState | nu
         runItemSlots: player.runItemSlots,
         level: player.level,
         isEndless: context.stageId === 'endless',
-        needsSkillDeity: player.needsSkillDeity,
         translate: (key, args) => context.label(key, args),
         locale: context.translate.locale(),
         skillCooldowns: player.skills,

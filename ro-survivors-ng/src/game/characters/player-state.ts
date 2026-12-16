@@ -30,7 +30,6 @@ export const BattleRunItemSlotId = {
   Elixir: 'elixir',
   Blessing: 'blessing',
   Dish: 'dish',
-  Deity: 'deity',
   Skill: 'skill',
 } as const;
 /** 由 BattleRunItemSlotId 常數取得可用值。 */
@@ -92,12 +91,6 @@ export interface BattlePlayerState {
   >;
   /** 原作槽位鍵局內道具表（每格最多 1 項，對齊 `kp.slots`）。 */
   readonly runItemSlots: Readonly<Partial<Record<BattleRunItemSlotId, BattleRunItemSlotEntry>>>;
-  /** 相容舊版 HUD，永遠沒有待選神祇。 */
-  readonly needsSkillDeity: boolean;
-  /** 舊介面保留欄位，新場次與續玩均省略。 */
-  readonly skillDeityId?: string;
-  /** 相容舊版 HUD，技能神祇階級固定為零。 */
-  readonly skillDeityRank: number;
   readonly buffs: readonly BattleBuffState[];
   /** 擴充模式：玩家進行中的異常狀態（非擴充模式或無狀態時省略，保持黃金結構相容）。 */
   readonly statuses?: readonly BattlePlayerStatusState[];

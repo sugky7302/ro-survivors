@@ -36,10 +36,9 @@ export function executeDedicatedSkill(
   const ie = (key: string): number => queryTalentExt(host.derived, key);
   const durMs = (baseSec: number): number => Math.round(baseSec * 1000 * eff.durationFactor);
   const groundDurFactor = 1 + ie('groundDur');
-  const deityRank = host.deityRank?.(spec.id) ?? 0;
   const areaX = groundCast?.area.x ?? host.playerX;
   const areaY = groundCast?.area.y ?? host.playerY;
   const cast = lookupCast(spec.id)?.cast ??
     (Object.hasOwn(dedicatedCasts, spec.id) ? dedicatedCasts[spec.id] : undefined);
-  return cast?.({ spec, eff, rawDamage, hitFlags, host, rank, groundCast, ie, durMs, groundDurFactor, deityRank, areaX, areaY }) ?? null;
+  return cast?.({ spec, eff, rawDamage, hitFlags, host, rank, groundCast, ie, durMs, groundDurFactor, areaX, areaY }) ?? null;
 }

@@ -136,8 +136,6 @@ export interface StageExpeditionRules {
   readonly nativeCombatSnapshot?: true;
   /** 打倒最終首領後清場，再吸取掉落。 */
   readonly clearMobsOnVictory?: true;
-  /** 選完神祇後接續尚未處理的普通升級。 */
-  readonly continueLevelPickerAfterDeity?: true;
   /** 召喚物的經驗結晶沿用關卡倍率。 */
   readonly scaleSummonGems?: true;
 }

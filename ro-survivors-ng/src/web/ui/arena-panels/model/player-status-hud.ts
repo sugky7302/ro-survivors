@@ -152,8 +152,6 @@ function debuffView(status: BattlePlayerStatusState, t: Translator): PlayerStatu
 export function buildPlayerStatusHud(
   player: BattlePlayerState,
   t: Translator,
-  soulCharge = 0,
-  soulChargeAgeMs = 0,
 ): PlayerStatusHudView[] {
   const entries: TimedStatusView[] = [...player.buffs].reverse().flatMap((buff) => {
     const view = buffView(buff, t);
@@ -162,28 +160,6 @@ export function buildPlayerStatusHud(
   for (const status of [...(player.statuses ?? [])].reverse()) {
     if (status.remainingMs <= 0) continue;
     entries.push({ view: debuffView(status, t), ageMs: Math.max(0, status.durationMs - status.remainingMs) });
-  }
-  if (soulCharge > 0) {
-    const labelKey = 'hud.status.soulCharge';
-    entries.unshift({
-      ageMs: soulChargeAgeMs,
-      view: {
-        id: 'soulCharge',
-        labelKey,
-        stacks: soulCharge,
-        isBuff: true,
-        iconUrl: resolveAssetUrl('icons/mg_soulstrike.png'),
-        animateOnStackChange: true,
-        tooltip: {
-          title: t(labelKey),
-          body: {
-            subtitle: t('hud.runTooltip.buff'),
-            lines: [t('hud.runTooltip.soulChargeEffect', { n: soulCharge })],
-            rows: [{ label: t('hud.runTooltip.stacks'), value: String(soulCharge) }],
-          },
-        },
-      },
-    });
   }
   return entries.sort((a, b) => a.ageMs - b.ageMs).map(({ view }) => view);
 }

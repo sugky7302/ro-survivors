@@ -185,7 +185,6 @@ export function parseLocalTowerReplays(raw: string | null): readonly LocalTowerR
           ? { skillAtomsRules: item['skillAtomsRules'] } : {}),
         ...(item['stageRampRules'] === 1 ? { stageRampRules: 1 } : {}),
         ...(item['damagePotionRules'] === 1 ? { damagePotionRules: 1 } : {}),
-        ...(item['deityCombatRules'] === 1 ? { deityCombatRules: 1 } : {}),
         ...(nonNegativeInteger(item['affixPoolRules']) ? { affixPoolRules: item['affixPoolRules'] } : {}),
         ...(item['affixTierRules'] === 1 ? { affixTierRules: 1 } : {}),
         ...(item['gearEffectRules'] === 1 || item['gearEffectRules'] === 2

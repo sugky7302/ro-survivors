@@ -13,7 +13,7 @@ import type { BattleEvent } from '../events/battle-event';
 /** 使用具相同目標、血量與反擊條件的戰鬥測試資料。 */
 interface SoundScenario {
   readonly id: SkillId;
-  readonly kind?: 'talent' | 'deity' | 'wind';
+  readonly kind?: 'talent' | 'wind';
   readonly ext?: Readonly<Record<string, number>>;
 }
 
@@ -101,10 +101,6 @@ type SkillId = keyof typeof castSounds;
 const scenarios: readonly (SoundScenario & { readonly after?: readonly SoundExpectation[] })[] = [
   ...(Object.keys(castSounds) as SkillId[]).map((id) => ({ id, after: followupSounds[id] })),
   { id: 'abracadabra', kind: 'wind', after: [[['hit_fist1', 'hit_fist2', 'hit_fist3'], hit(['hit_fist1', 'hit_fist2', 'hit_fist3']), 4, 0, undefined, 3]] },
-  { id: 'shadowstep', kind: 'deity' },
-  { id: 'cart_rush', kind: 'deity', after: [
-    ['ef_hit2', cast('ef_hit2', 0.4), 3, 17], ['ef_magnumbreak', cast('ef_magnumbreak', 0.45), 2, 267],
-  ] },
   { id: 'claymore_trap', kind: 'talent', ext: { trapRearm: 1 }, after: [
     ['ef_firehit', cast('ef_firehit', 0.5), 3, 217, undefined, 2], ['ef_firehit', cast('ef_firehit', 0.5), 3, 1200, undefined, 2],
   ] },
@@ -134,7 +130,6 @@ function auditSkill(spec: SoundScenario, removeTargetsAfterCast = false) {
   sim['facingX'] = sim['aimX'] = 1;
   sim['facingY'] = sim['aimY'] = 0;
   Object.assign(sim['derived'].ext, spec.ext);
-  if (spec.kind === 'deity') sim['deityRankFor'] = (id) => Number(id === spec.id);
   const targets = [35, 49, 63].map((distance, index) => sim.spawnTestMonster({
     defId: 'poring', x: 1200 + distance, y: 1200 + (index % 2) * 6,
     hp: 10_000_000, statuses: { stunMs: 120_000 },

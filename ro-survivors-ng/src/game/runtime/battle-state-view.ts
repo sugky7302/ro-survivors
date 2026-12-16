@@ -20,11 +20,10 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattleStateView = Pick<BattleSimulationContext,
-  | 'affixPoolRules' | 'affixTierRules' | 'attackAnimMs' | 'autoSelectChests' | 'autoSelectDeity' | 'autoSelectSkills'
-  | 'bankedChestCosts' | 'bankedLevels' | 'bastion' | 'battlePet' | 'bossAttacks' | 'bossKills'
+  | 'affixPoolRules' | 'affixTierRules' | 'attackAnimMs' | 'autoSelectChests' | 'autoSelectSkills'
+  | 'bankedChestCosts' | 'bankedLevels' | 'battlePet' | 'bossAttacks' | 'bossKills'
   | 'bossLootRules' | 'buffs' | 'buildDamageLogSnapshot' | 'castAnimMs' | 'castElement' | 'cheat'
-  | 'chestsOpened' | 'combo' | 'config' | 'damageLogMap' | 'dead' | 'deadTargetMultiHitRules'
-  | 'deityCombatRules' | 'derived' | 'difficulty' | 'mirrorImage' | 'elapsedMs' | 'endless' | 'events' | 'exp'
+  | 'chestsOpened' | 'combo' | 'config' | 'damageLogMap' | 'dead' | 'deadTargetMultiHitRules' | 'derived' | 'difficulty' | 'mirrorImage' | 'elapsedMs' | 'endless' | 'events' | 'exp'
   | 'expNext' | 'expandedContent' | 'facingX' | 'facingY'
   | 'hitFlashMs' | 'hp' | 'invulnMs' | 'isBankMode' | 'kafra' | 'kills' | 'killsByMonster' | 'level'
   | 'loadout' | 'lootBalls' | 'lootCards' | 'lootEggs' | 'lootGear' | 'lootJewels' | 'lootUntilMs'
@@ -32,7 +31,7 @@ type BattleStateView = Pick<BattleSimulationContext,
   | 'overflowRules' | 'passiveRanks' | 'pendingLevelUps' | 'pendingPicker'
   | 'phase' | 'pickups' | 'playerStatusImmunityMs' | 'playerStatuses' | 'playerVx' | 'playerVy'
   | 'playerX' | 'playerY' | 'projectileTargetsRules' | 'projectiles' | 'revivesUsed' | 'shield'
-  | 'skillAtomsRules' | 'skillLevelAffixRules' | 'skills' | 'soulCharge' | 'soulChargeAppliedAtMs'
+  | 'skillAtomsRules' | 'skillLevelAffixRules' | 'skills'
   | 'stageMixPoolRules' | 'nativeEncounterRules' | 'stageRampRules' | 'stats' | 'storyActor' | 'summary' | 'toItemKeyedRunItems'
   | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers'
   | 'toPublicRunItemSlots' | 'vendingMachines' | 'waveState' | 'yggdrasilBrewUsed' | 'zeny' | 'zeroDamageSkillRules'
@@ -69,7 +68,7 @@ export function getState(this: BattleStateView): BattleState {
     radius: PLAYER_COLLISION_RADIUS,
     hp: Math.max(0, Math.round(this.hp)),
     maxHp: this.stats.maxHp,
-    shield: Math.max(0, Math.round(this.shield + (this.bastion?.remaining ?? 0))),
+    shield: Math.max(0, Math.round(this.shield)),
     level: this.level,
     exp: Math.floor(this.exp),
     expNext: this.expNext,
@@ -95,12 +94,10 @@ export function getState(this: BattleStateView): BattleState {
     passives: { ...this.passiveRanks },
     runItems: this.toItemKeyedRunItems(),
     runItemSlots: this.toPublicRunItemSlots(),
-    needsSkillDeity: false,
-    skillDeityRank: 0,
     buffs: this.buffs.map(
       (b): BattleBuffState => ({
         id: b.id,
-        value: b.id === 'bastion' ? this.bastion?.remaining ?? 0 : b.value,
+        value: b.value,
         remainingMs: Math.max(0, Math.round(b.remainingMs)),
         durationMs: Math.round(b.durationMs),
         stacks: b.stacks,
@@ -163,7 +160,6 @@ export function getState(this: BattleStateView): BattleState {
     ...(this.stageRampRules && { stageRampRules: true as const }),
     ...(this.config.damagePotionRules !== false && { damagePotionRules: true as const }),
     ...(this.config.chestRerollRules !== false && { chestRerollRules: true as const }),
-    ...(this.deityCombatRules && { deityCombatRules: true as const }),
     ...(this.bossLootRules && { bossLootRules: true as const }),
     ...(this.config.standaloneBalanceRules && { standaloneBalanceRules: true as const }),
     ...(this.config.expansionGearRules && { expansionGearRules: true as const }),
@@ -173,14 +169,9 @@ export function getState(this: BattleStateView): BattleState {
     ...(this.zeroDamageSkillRules && { zeroDamageSkillRules: true as const }),
     ...(this.deadTargetMultiHitRules && { deadTargetMultiHitRules: true as const }),
     ...(this.config.meatPickupRules !== false && { meatPickupRules: true as const }),
-    ...(this.soulCharge > 0 && {
-      soulCharge: this.soulCharge,
-      soulChargeAgeMs: Math.max(0, this.elapsedMs - this.soulChargeAppliedAtMs),
-    }),
     difficulty: this.difficulty,
     autoPick: this.autoSelectSkills,
     autoChest: this.autoSelectChests,
-    autoDeity: false,
     mapBounds: this.mapBounds,
     player,
     ...(this.battlePet && { pet: battlePetView(this.battlePet) }),
@@ -188,7 +179,7 @@ export function getState(this: BattleStateView): BattleState {
     ...(this.mirrorImage && { mirrorImage: { ...this.mirrorImage } }),
     ...(this.vendingMachines.length > 0 && {
       vendingMachines: this.vendingMachines.map(({ id, startedMs, skill, expiresMs }) => ({
-        id, x: skill.x, y: skill.y, radius: skill.lureRadius, deity: skill.deity,
+        id, x: skill.x, y: skill.y, radius: skill.lureRadius,
         ageMs: this.elapsedMs - startedMs, remainingMs: Math.max(0, expiresMs - this.elapsedMs),
         fallProgress: Math.min(1, (this.elapsedMs - startedMs) / VENDING_LANDING_MS),
       })),

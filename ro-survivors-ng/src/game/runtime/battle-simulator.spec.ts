@@ -243,7 +243,7 @@ describe('地上的肉與 HP', () => {
     const snapshot = decodeRunSnapshot(encodeRunSnapshot({ ...saved, pickups: drops }))!;
     expect(snapshot).toMatchObject({
       overflowRules: 1, secondJobSkillRules: 1, skillPoolRules: 1, earlyExpRules: 1,
-      damagePotionRules: 1, deityCombatRules: 1, meatPickupRules: 1,
+      damagePotionRules: 1, meatPickupRules: 1,
     });
     sim.fromSnapshot(snapshot, config);
     const full = sim.step(50, { moveX: 0, moveY: 0 });

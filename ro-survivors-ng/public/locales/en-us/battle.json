@@ -1,6 +1,7 @@
 {
   "emptyHand": "No eligible cards. Selection skipped.",
   "cursedChest": { "summoned": "The cursed chest summoned guards! Defeat them to open it.", "guarded": "The cursed chest is still guarded. Defeat the guards first." },
+  "cardFeedback": { "evolve": "Evolution! Two skills fuse", "mechanic": "Mechanic unlocked" },
   "elixir": {
     "luck": "Luck",
     "greed": "Greed",
@@ -126,7 +127,6 @@
     "blessing": "Blessing",
     "dish": "Dish",
     "artifact": "Artifact",
-    "deityChosenOnReachingLvN": "Deity: chosen on reaching Lv {n}",
     "vStat": "+{v}% {stat}",
     "vStatX9973b0": "+{v} {stat}",
     "cuadroDeDano": "Damage breakdown",
@@ -147,8 +147,6 @@
     "cards": "Cards",
     "chest": "Chest",
     "showDropsAsBriefNoticesKeepEveryReward": "Show drops as brief notices; keep every reward.",
-    "deity": "Deity",
-    "preferMostUpgradedDeitySkill": "Choose the most upgraded skill. Prefer a focused skill when tied.",
     "preferFocusedSkillsOtherwiseChooseAtRandom": "Prefer focused skills; otherwise choose at random.",
     "chooseCompatibleRewardsSelectReplacementsByHand": "Choose compatible rewards; select replacements by hand."
   },
@@ -1326,22 +1324,6 @@
     "epicX62001a82": "Epic",
     "epicXbf103e36": "Epic"
   },
-  "skillDeity": {
-    "interval": "Dedicate one skill. Its Deity gains a rank every {levels} levels.",
-    "basic": "The Deity increases basic attack damage and haste by {bonus}% each.",
-    "lightning": "Chain Lightning: each bolt jumps to up to {targets} nearby enemies, dealing {damage}% of the original bolt’s damage per jump.",
-    "soulStrike": "Soul Drain: each enemy killed by Soul Strike grants a charge. The next cast consumes all charges and gains one target per charge.",
-    "napalm": "Napalm Vulcan: the hit repeats {count} more times and causes targets to take {bonus}% more damage for {seconds} seconds.",
-    "frostDiverFreeze": "Freeze duration +{seconds} s",
-    "frostDiver": "Ice Bolt: freezing the primary target casts Cold Bolt on it for free. Use your upgraded Cold Bolt if learned, or level 1 otherwise.",
-    "sightFlames": "Flames +{count}",
-    "sight": "Sightrasher: every {seconds} seconds, each flame pulses within 1.5 m for {damage}% of its damage. With Combustion, the pulse also ignites enemies.",
-    "coldBolt": "Intense Cold: each hit has a {chance}% chance to deal double damage, even against unfrozen targets.",
-    "fireWall": "Rotating Wall: the fire wall rotates around its center at 45 degrees per second.",
-    "thunderstorm": "Lord of Vermilion: the storm ends with a strike across its entire area. Each preceding pulse adds {damage}% of one pulse’s damage to the final strike.",
-    "fireBolt": "Embers: each Fire Bolt cast increases burn damage by {bonus}% for {seconds} seconds, up to {cap}%.",
-    "fallback": "Deity bonuses grow with rank."
-  },
   "status": {
     "stun": {
       "label": "Stun",
@@ -1618,11 +1600,8 @@
     "cono": "Cone",
     "contraataque": "Counter",
     "capsula": "Capsule",
-    "deity": "Deity",
     "disparoDeGracia": "Coup de Grâce Shot",
-    "dupleLight": "Duple Light",
     "emboscada": "Ambush",
-    "epiclesis": "Epiclesis",
     "espinas": "Thorns",
     "esquirlas": "Shards",
     "estallidoHelado": "Frozen Burst",
@@ -1640,7 +1619,6 @@
     "remate": "Finisher",
     "retreat": "Retreat",
     "sangrado": "Bleed",
-    "sharpShooting": "Sharp Shooting",
     "talento": "talent",
     "vortex": "Vortex",
     "crush": "Crush"

@@ -1,7 +1,6 @@
 import { inSkillCone, selectSkillConeAngle } from '../../skill-cone-targets';
 import type { ActiveSkillSpec, SkillHitFlags } from '../../skill-specs.schema';
 import { skillCastVolume } from '../../battle-skill-audio';
-import { fireDeityLine } from '../../skill-deity-effects';
 import {
   createDamageNumberSeries,
   type RuntimeSkillSlot,
@@ -32,9 +31,8 @@ export function executeArrowShower(
   const dirX = Math.cos(angle);
   const dirY = Math.sin(angle);
 
-  const rank = host.deityRank?.(spec.id) ?? 0;
-  const numberSeries = volleys > 1 || rank > 0
-    ? createDamageNumberSeries(host, (volleys - 1) * 160 + (rank > 0 ? 120 : 0))
+  const numberSeries = volleys > 1
+    ? createDamageNumberSeries(host, (volleys - 1) * 160)
     : undefined;
   /** 依本次齊射方向命中扇形內的存活敵人。 */
   const hitCone = (reach: number, spread: number, damage: number, flags: SkillHitFlags, part?: string): void => {
@@ -54,15 +52,6 @@ export function executeArrowShower(
       hitCone(range, halfAngle, damage, hitFlags);
       host.emitFx(x, y, range, 'fx_arrow_shower', 450, { x: x + dirX * range, y: y + dirY * range });
       if (spec.sound) host.emitSfx(spec.sound, skillCastVolume(spec.sound, 0.4));
-      if (rank > 0) {
-        // Galerna @2981576、f9 @2985583：Rk=1.15，S7=.12，Lk=1.5。
-        host.scheduleAction(120, () => {
-          const echoRange = range * 1.15;
-          host.emitFx(x, y, echoRange, 'fx_galerna', 450);
-          hitCone(echoRange, Math.min(Math.PI / 3, halfAngle * 1.25),
-            damage * (0.2 + 0.02 * (rank - 1)), { ...hitFlags, knock: 0, slowTime: 1.5, slow: 0.5 }, 'Galerna');
-        });
-      }
     };
     if (i === 0) fireVolley();
     else host.scheduleAction(i * 160, fireVolley);
@@ -76,7 +65,7 @@ export function executeArrowShower(
 export function executeDoubleStrafe(
   host: SkillExecutionHost, slot: RuntimeSkillSlot, spec: ActiveSkillSpec,
   eff: ReturnType<typeof computeEffectiveSkillMod>, reach: number, rawDamage: number,
-  hitFlags: SkillHitFlags, deityRank: number, targetOverride?: SkillTargetRef,
+  hitFlags: SkillHitFlags, targetOverride?: SkillTargetRef,
 ): boolean {
   const targets = targetOverride ? [targetOverride] : host.findNearestEnemies(Math.max(1, 1 + eff.targetsBonus), reach);
   const first = targets[0];
@@ -84,11 +73,6 @@ export function executeDoubleStrafe(
   const angle = Math.atan2(first.y - host.playerY, first.x - host.playerX);
   host.emitSkillCast(spec.id, Math.cos(angle), Math.sin(angle), !slot.isBasic);
   const flightMs = 130 / Math.max(0.01, host.stats.projSpeedMult * (1 + eff.speedBonus));
-  if (deityRank > 0) {
-    fireSharpStrafe(host, targets, rawDamage, hitFlags, flightMs);
-    return true;
-  }
-
   const counts = effectiveProjectileCounts(spec, host.stats, eff);
   const damage = rawDamage * (counts.native / counts.total);
   const series = counts.total > 1 ? createDamageNumberSeries(host, (counts.total - 1) * 50 + flightMs) : undefined;
@@ -131,34 +115,4 @@ export function executeDoubleStrafe(
     else host.scheduleAction(index * 50, launch);
   }
   return true;
-}
-
-/** @2980726：雙重射擊第二發改由致命射擊取代。 */
-function fireSharpStrafe(
-  host: SkillExecutionHost,
-  targets: readonly SkillTargetRef[],
-  damage: number,
-  hitFlags: SkillHitFlags,
-  flightMs: number,
-): void {
-  const origin = { x: host.playerX, y: host.playerY };
-  const reach = targets.reduce((max, target) => Math.max(max, Math.hypot(target.x - origin.x, target.y - origin.y)), 0);
-  const numberSeries = createDamageNumberSeries(host, Math.max(flightMs, 50 + (reach + 360) / 2.6));
-  for (const [index, target] of targets.entries()) {
-    host.emitFx(origin.x, origin.y, 0, index % 2 ? 'fx_double_strafe_right' : 'fx_double_strafe_left', flightMs, target);
-    host.scheduleAction(flightMs, () => host.dealDirectDamage({
-      targetId: target.id, skillId: 'double_strafe', rawDamage: damage,
-      numberSeries,
-      isBasic: false, element: 'neutral', hitFlags, fromX: origin.x, fromY: origin.y,
-    }));
-  }
-  host.scheduleAction(50, () => {
-    const start = host.readPlayerPosition?.() ?? origin;
-    for (const target of targets) {
-      const angle = Math.atan2(target.y - start.y, target.x - start.x);
-      fireDeityLine(host, { ...start, skillId: 'double_strafe', element: 'neutral',
-        rawDamage: damage * 0.6, hitFlags, numberSeries }, { x: Math.cos(angle), y: Math.sin(angle) },
-      Math.hypot(target.x - start.x, target.y - start.y) + 360, 'Sharp Shooting');
-    }
-  });
 }

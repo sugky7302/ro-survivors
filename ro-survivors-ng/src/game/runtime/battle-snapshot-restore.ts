@@ -42,11 +42,10 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattleSnapshotRestore = Pick<BattleSimulationContext,
-  | 'addMonster' | 'addOrRefreshBuff' | 'advanceCharacterJob' | 'autoSelectChests'
-  | 'autoSelectDeity' | 'autoSelectSkills' | 'banishedIds' | 'bankedChestCosts' | 'bankedLevels' | 'bastion' | 'battlePet'
+  | 'addMonster' | 'addOrRefreshBuff' | 'advanceCharacterJob' | 'autoSelectChests' | 'autoSelectSkills' | 'banishedIds' | 'bankedChestCosts' | 'bankedLevels' | 'battlePet'
   | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState'
   | 'bossAttacks' | 'bossKills' | 'buffs' | 'charBaseExpGained' | 'charJobExpGained'
-  | 'charTrackBaseLevel' | 'cheat' | 'chestsOpened' | 'combo' | 'config' | 'damageLogMap' | 'deityCombatRules'
+  | 'charTrackBaseLevel' | 'cheat' | 'chestsOpened' | 'combo' | 'config' | 'damageLogMap'
   | 'difficulty' | 'mirrorImage' | 'elapsedMs' | 'endless' | 'exp' | 'expNext' | 'expandedContent' | 'findBossMinion'
   | 'focusedIds' | 'getState' | 'hp' | 'incomingDamage' | 'init' | 'invulnMs' | 'isBankMode'
   | 'isRunSkillAllowed' | 'kills' | 'killsByMonster' | 'level' | 'loadout' | 'lootBalls' | 'lootCards'
@@ -55,8 +54,7 @@ type BattleSnapshotRestore = Pick<BattleSimulationContext,
   | 'pendingLevelUps' | 'pendingPicker' | 'perksLeft' | 'phase' | 'pickups' | 'playerStatusImmunityMs'
   | 'playerStatuses' | 'playerX' | 'playerY' | 'recomputeStats' | 'resolveAutomaticPicker' | 'resolveRunItemSlot'
   | 'restorePassivePickerChoice' | 'restorePyramidCombat' | 'restorePyramidModifiers' | 'restoreSightrasherCast'
-  | 'restoreSkillAtoms' | 'revivesUsed' | 'rng' | 'runItemSlots' | 'secondJobSkillRules' | 'shield'
-  | 'skillDeityPending' | 'skillSlots' | 'skills' | 'soulCharge' | 'soulChargeAppliedAtMs' | 'spawnEncounterMinion'
+  | 'restoreSkillAtoms' | 'revivesUsed' | 'rng' | 'runItemSlots' | 'secondJobSkillRules' | 'shield' | 'skillSlots' | 'skills' | 'spawnEncounterMinion'
   | 'stats' | 'victoryGraceMs' | 'waveState' | 'yggdrasilBrewUsed' | 'zeny'
 >;
 
@@ -105,7 +103,6 @@ export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV
     arenaChallengeRules: snap.arenaChallengeRules === 1,
     damagePotionRules: snap.damagePotionRules === 1,
     chestRerollRules: snap.chestRerollRules === 1,
-    deityCombatRules: snap.deityCombatRules === 1,
     bossLootRules: snap.bossLootRules === 1,
     standaloneBalanceRules: snap.standaloneBalanceRules === 1,
     expansionGearRules: snap.expansionGearRules === 1,
@@ -151,10 +148,6 @@ export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV
   this.pendingLevelUps = Math.max(0, snap.pendingLevelUps ?? 0);
   this.autoSelectSkills = snap.autoPick === 1;
   this.autoSelectChests = snap.autoChest === 1;
-  this.autoSelectDeity = false;
-  this.skillDeityPending = false;
-  this.soulCharge = 0;
-  this.soulChargeAppliedAtMs = this.elapsedMs;
   this.bankedLevels = this.isBankMode() ? this.pendingLevelUps : 0;
   if (this.isBankMode() && Array.isArray(snap.banked)) {
     this.bankedChestCosts = snap.banked
@@ -246,12 +239,6 @@ export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV
     this.invulnMs = pyramidPlayer.shieldMs;
     const player = snapshotRecord(snap.pyramidPlayer);
     this.shield = nonNegativeNumber(player?.['shieldHp']);
-    const bastion = snapshotRecord(player?.['bastion']);
-    const remaining = nonNegativeNumber(bastion?.['remaining']);
-    const remainingMs = nonNegativeNumber(bastion?.['remainingMs']);
-    if (remaining > 0 && remainingMs > 0) {
-      this.bastion = { remaining, absorbed: nonNegativeNumber(bastion?.['absorbed']), expiresMs: this.elapsedMs + remainingMs };
-    }
   }
   this.skillSlots = snap.slots.length
     ? snap.slots.filter((s): s is string => typeof s === 'string' && this.isRunSkillAllowed(s))
@@ -370,7 +357,7 @@ export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV
   restorePlayerStatuses(this, snap);
 
   const hand = loadPickerHand(snap.hand);
-  const choices = hand?.choices.filter(choice => choice.kind !== 'deity'
+  const choices = hand?.choices.filter(choice => (choice.kind as string) !== 'deity'
     && (hand.source === 'chest' ? choice.kind === 'run_item' : choice.kind !== 'run_item')
     && this.isRunSkillAllowed(choice.targetId)
     && (choice.kind !== 'run_item' || this.resolveRunItemSlot(choice.descriptionKey, choice.targetId)));

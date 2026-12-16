@@ -2,7 +2,6 @@ export { TOWER_BLOCKS, TOWER_UPGRADES } from './tower.catalog';
 export {
   type LocalTowerReplay,
   type TowerBestRecord,
-  type TowerDeity,
   type TowerEligibility,
   type TowerFloorSpec,
   TowerKillKind,
