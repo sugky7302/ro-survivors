@@ -32,7 +32,6 @@ export function lookupCast(id: string): CastHandler | undefined {
 const secondJobRoutes = {
   [SECOND_JOB_SKILLS.endowQuake.skill.id]: 'endowQuake',
   [SECOND_JOB_SKILLS.sightrasher.skill.id]: 'sightrasher',
-  [SECOND_JOB_SKILLS.psiMantle.skill.id]: 'psiMantle',
 } as const;
 
 /** 只辨識 S2 入口。未登記的技能由呼叫端保留原有回退。 */

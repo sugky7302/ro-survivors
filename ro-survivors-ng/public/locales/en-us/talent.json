@@ -12189,18 +12189,6 @@
       "1": "Temporarily turns basic weapon attacks into Earth attacks and increases their damage. Hits spread damage to nearby enemies. Allocating this talent adds the skill to the card pool in regular expeditions using the new skill pool."
     }
   },
-  "wizardPsiMantle": {
-    "name": "Psi Mantle",
-    "description": {
-      "1": "Wraps you in a shield built from INT and max HP (INT x4 + 10% max HP, scaled by duration growth). It absorbs damage until broken and does not stack. Allocating this talent adds the skill to the card pool in regular expeditions using the new skill pool."
-    }
-  },
-  "sagePsiMantle": {
-    "name": "Psi Mantle",
-    "description": {
-      "1": "Wraps you in a shield built from INT and max HP (INT x4 + 10% max HP, scaled by duration growth). It absorbs damage until broken and does not stack. Allocating this talent adds the skill to the card pool in regular expeditions using the new skill pool."
-    }
-  },
   "wizardBlazingFront": {
     "name": "Blazing Front",
     "description": {

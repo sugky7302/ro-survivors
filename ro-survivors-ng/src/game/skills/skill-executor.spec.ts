@@ -183,12 +183,12 @@ function createMockHost(
 
 describe('skill-executor 原作 200 技能完整性與執行', () => {
   const originalActive = Object.values(ACTIVE_SKILL_SPECS).filter((spec) => !isSecondJobSkill(spec.id) && !spec.id.startsWith('advanced_'));
-  it('註冊了全部 169 主動技能與 30 被動技能（合計 199 技能；已刪除被動「能量外套」）並涵蓋 8 種原型', () => {
+  it('註冊了全部 170 主動技能（含新增的能量外套）與 30 被動技能（合計 200 技能；已刪除被動「能量外套」）並涵蓋 8 種原型', () => {
     const activeList = originalActive;
     const passiveList = Object.values(PASSIVE_SKILL_SPECS);
-    expect(activeList.length).toBe(169);
+    expect(activeList.length).toBe(170);
     expect(passiveList.length).toBe(30);
-    expect(activeList.length + passiveList.length).toBe(199);
+    expect(activeList.length + passiveList.length).toBe(200);
 
     const archetypes = new Set(activeList.map((s) => s.type));
     expect([...archetypes].sort()).toEqual([
@@ -323,7 +323,7 @@ describe('skill-executor 原作 200 技能完整性與執行', () => {
     expect(hit.mock.calls[4][0].hitFlags.stun).toBeUndefined();
   });
 
-  it('原作 169 個主動與普攻技能皆可施放並產生戰鬥效果', () => {
+  it('原作 169 個主動與普攻技能加能量外套皆可施放並產生戰鬥效果', () => {
     for (const spec of originalActive) {
       const mock = createMockHost(true);
       const slot = createRuntimeSkillSlot(spec.id, spec.tags.includes('basic'));

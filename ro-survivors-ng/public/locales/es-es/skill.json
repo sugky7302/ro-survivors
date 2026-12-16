@@ -280,6 +280,9 @@
         "pitcher": "Cuando te han herido, te lanzas una poción que te cura un 18% de la vida máxima."
       },
       "provoke": "Provoca a los enemigos cercanos: reciben +20% de daño durante 5 s.",
+      "psi": {
+        "mantle": "Crea un escudo basado en INT y PV máximos. Absorbe daño hasta romperse."
+      },
       "raid": "Tajos a tu alrededor: dañan a los enemigos cercanos, los ciegan 1,5 s y reciben un 10% más de daño durante 4 s.",
       "rapid": {
         "shower": "Ráfaga de balas contra el enemigo más cercano."

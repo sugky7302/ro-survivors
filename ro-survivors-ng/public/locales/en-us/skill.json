@@ -280,6 +280,9 @@
         "pitcher": "When you're hurt, you throw yourself a potion that heals 18% of your max HP."
       },
       "provoke": "Provokes nearby enemies: they take +20% damage for 5 s.",
+      "psi": {
+        "mantle": "Raises a shield built from INT and max HP. It absorbs damage until broken."
+      },
       "raid": "Slashes all around you: they damage nearby enemies, blind them for 1.5 s and make them take 10% more damage for 4 s.",
       "rapid": {
         "shower": "Burst of bullets at the nearest enemy."

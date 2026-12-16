@@ -6,6 +6,7 @@ import { DEFAULT_DIFFICULTY } from '../difficulty/difficulty.catalog';
 import { JobId } from '../jobs/job.constants';
 import { decodeRunSnapshot, encodeRunSnapshot } from '../saves/run-session/snapshot-codec';
 import { SECOND_JOB_SKILLS } from './second-job-skills.catalog';
+import { PSI_MANTLE_SHIELD } from './casts/mage';
 import { SkillUpgradeAspect } from './skill.constants';
 import { DefaultBattleSimulator } from '../runtime/battle-simulator';
 import type { BattleEvent } from '../events/battle-event';
@@ -16,7 +17,7 @@ import { createRuntimeSkillSlot, rollSkillUpgrade } from './skill-executor';
 const STEP_MS = 1000 / 60;
 const SIGHTRASHER = SECOND_JOB_SKILLS.sightrasher.skill.id;
 const ENDOW_QUAKE = SECOND_JOB_SKILLS.endowQuake.skill.id;
-const PSI_MANTLE = SECOND_JOB_SKILLS.psiMantle.skill.id;
+const PSI_MANTLE = 'psi_mantle';
 
 /** 建立已轉職且有指定配點的角色，以可重現的亂數隔離兩項技能。 */
 function setup(job: typeof JobId.Wizard | typeof JobId.Sage, skills: string[], talents: Record<string, number> = {}) {
@@ -81,10 +82,10 @@ describe('S2 二轉技能', () => {
     expect(sim['monsters'][0]?.kx).toBeGreaterThan(0);
   });
 
-  it.each([JobId.Wizard, JobId.Sage] as const)('能量外套讓%s以 INT 與最大 HP 展開護盾，且冷卻中不會再疊加', (job) => {
+  it.each([JobId.Wizard, JobId.Sage] as const)('能量外套讓%s（法師一轉技能，二轉繼承）以 INT 與最大 HP 展開護盾，且冷卻中不會再疊加', (job) => {
     const { sim } = setup(job, [PSI_MANTLE]);
     target(sim, 1300);
-    const { psiMantle } = SECOND_JOB_SKILLS;
+    const psiMantle = PSI_MANTLE_SHIELD;
     const player = sim.getState().player;
     expect(player.shield ?? 0).toBe(0);
     timeline(sim, 120);
