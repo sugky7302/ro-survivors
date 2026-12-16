@@ -1,4 +1,11 @@
 {
+  "growth": {
+    "more": "{tag} 最終傷害 +{percent}%",
+    "attackRate": "ASPD +{percent}%",
+    "echoRate": "多重詠唱 +{percent}%",
+    "resist": "{tag} 抗性 +{percent}%",
+    "damage": "{tag} 傷害 +{percent}%"
+  },
   "984": {
     "description": "精煉武器從 +8 至 +10",
     "name": "神之金屬",

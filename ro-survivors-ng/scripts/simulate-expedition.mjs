@@ -1,6 +1,6 @@
-import { createStaticModuleLoader } from './load-static-module.mjs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { createStaticModuleLoader } from './load-static-module.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const load = createStaticModuleLoader(root);
@@ -17,14 +17,29 @@ const { BASE_LIMITS } = load('src/game/equipment/base-progress.ts');
 const { getBaseJob } = load('src/game/jobs/jobs.rules.ts');
 const { jobSkillIds } = load('src/game/skills/expedition-catalog.ts');
 const { ACTIVE_SKILL_SPECS } = load('src/game/skills/skill-specs.catalog.ts');
+const { allocateTalent, getJobTalents } = load('src/game/talents/talent.rules.ts');
 const weapons = {
   knight: 1402, crusader: 1104, wizard: 1601, sage: 1550, hunter: 1701, bard: 1901, priest: 1601,
   monk: 1501, assassin: 1252, rogue: 1201, blacksmith: 1301, alchemist: 1301, star_gladiator: 1801, soul_linker: 1601,
 };
 export const jobs = Object.keys(weapons);
 
+/** 依目錄順序使用本職十點預算，讓同專精的所有裝備、難度與種子共用相同解鎖。 */
+export function sampleTalents(job, spec) {
+  let talents = {};
+  for (const node of getJobTalents(job)) {
+    if (node.branch !== spec) continue;
+    const result = allocateTalent(node.id, job, 10, talents, spec);
+    if (result.changed) talents = result.talents;
+    if (Object.values(talents).reduce((sum, cost) => sum + cost, 0) === 10) break;
+  }
+  if (!Object.keys(talents).length) throw Error('樣本沒有解鎖天賦 ' + job + '/' + spec);
+  return talents;
+}
+
 /** 只用合成角色與合法職業武器。相同種子每次重建倉庫和亂數，避免跨場污染。 */
-export function sample({ job, spec, tier, difficulty, seed, stat, stageId = 'prontera', strategy = 'single', elixir }, campaign) {
+export function sample({ job, spec, tier, difficulty, seed, stat, stageId = 'prontera', strategy = 'single', elixir,
+  traceBoss, steer, focusBoss, bossMovement, growthLevel, armor, legacyMvp, fixedSkills, legacyStar }, campaign) {
   const base = getBaseJob(job);
   const hero = createCharacter({ name: 'Sample', slot: 0, job: base, stats: initialStats(), look: DEFAULT_CHARACTER_LOOK },
     { id: 'simulation', characters: [], createdAt: 1 });
@@ -38,14 +53,43 @@ export function sample({ job, spec, tier, difficulty, seed, stat, stageId = 'pro
   }] : [];
   const stats = { str: 10, dex: 10, agi: 10, vit: 10, int: 10, luk: 10 };
   if (stat) stats[stat] += 10;
-  const level = 40;
+  const level = growthLevel ?? 40;
+  const equipped = tier ? { weapon: 'weapon' } : {};
+  if (growthLevel) {
+    const primary = ['wizard', 'sage', 'priest', 'soul_linker'].includes(job) ? 'int'
+      : ['hunter', 'bard'].includes(job) ? 'dex' : 'str';
+    // 以相同成本在主屬性、體力與敏捷之間分配，保留未滿一次加點的餘額。
+    const order = [primary, 'vit', primary, 'agi', 'vit'];
+    for (let pass = 0; pass < 99; pass++) {
+      let changed = false;
+      for (const key of order) {
+        if (stats[key] >= 99) continue;
+        stats[key]++;
+        if (remainingStatPoints(level, stats) < 0) stats[key]--;
+        else changed = true;
+      }
+      if (!changed) break;
+    }
+  }
+  if (armor) {
+    for (const [uid, id] of Object.entries({ head_top: 2207, armor: 2302, garment: 2502, shoes: 2402 })) {
+      if (!canJobEquipItem(job, id)) throw Error('職業防具不符 ' + job);
+      inventory.push({ ...inventory[0], uid, itemId: id, cards: Array(BASE_LIMITS[tier].cards).fill(null),
+        baseProgress: { tier, fp: BASE_LIMITS[tier].fp, branch: 'defense' } });
+      equipped[uid] = uid;
+    }
+  }
   if (remainingStatPoints(level, stats) < 0) throw Error('樣本超出配點預算');
-  const core = jobSkillIds(job, { job, spec }).find(id => {
+  const pool = jobSkillIds(job, { job });
+  if (coreSkill && !pool.includes(coreSkill)) throw Error('核心不在職業技能池 ' + coreSkill);
+  const preferred = new Set(getJobTalents(job).filter(node => node.branch === spec).map(node => node.learn));
+  const core = coreSkill !== undefined ? coreSkill : pool.find(id => {
+    if (spec !== undefined && !preferred.has(id) && getJobTalents(job).some(node => node.learn === id)) return false;
     const skill = ACTIVE_SKILL_SPECS[id];
     return skill && !skill.needsShield && !skill.weapons?.length && !id.startsWith('atk_');
   });
-  const character = { ...hero, job, spec, promotion: job, level, jobLevel: 10, stats,
-    expedition: { core: core ?? null, banished: [] }, equipped: tier ? { weapon: 'weapon' } : {} };
+  const character = { ...hero, job, spec, promotion: job, level, jobLevel: 10, stats, talents: sampleTalents(job, spec),
+    expedition: { core: core ?? null, banished: [] }, equipped };
   const settings = applyHuntLevel(DEFAULT_DIFFICULTY, difficulty);
   const hunt = prepareHunt(getWorldEntryForStage(stageId, true), settings);
   const { initial } = expeditionConfigs({
@@ -55,8 +99,10 @@ export function sample({ job, spec, tier, difficulty, seed, stat, stageId = 'pro
   }, { seed, rules: arenaVersionRules(), debugEvents: false, walkGrid: null, isWalkable: () => true });
   const priority = strategy === 'basic' ? ['basic'] : strategy === 'single' ? [core] : [];
   if (elixir) priority.unshift(elixir);
-  return simulateExpedition(initial, {
-    priority, targetItem: campaign?.target ?? itemId,
+  const rules = { ...initial, ...(legacyMvp && { mvpSkillRules: false }), ...(legacyStar && { starSkillRules: false }) };
+  return simulateExpedition(rules, {
+    fixedSkills,
+    traceBoss, steer, focusBoss, bossMovement, priority, targetItem: campaign?.target ?? itemId,
     onSettled: campaign && (result => Object.assign(campaign, result)),
   });
 }

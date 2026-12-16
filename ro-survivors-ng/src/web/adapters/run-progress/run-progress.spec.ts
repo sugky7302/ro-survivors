@@ -1,19 +1,19 @@
 import { TestBed } from '@angular/core/testing';
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createBrowserStorage, LOCAL_STORAGE_PORT } from '@web/adapters/storage';
-import { ACCOUNT_STASH_STORAGE_KEY, ACHIEVEMENT_STORAGE_KEY, PET_STORAGE_KEY } from '@game/inventory';
-import { readAccountStash } from '@web/adapters/account-stash';
+import { type RunSnapshotV1 } from '@game';
 import {
   CHARACTER_STORAGE_KEY, CURRENT_LEVEL_RULES, jobExperienceToNext, normalizeCharacter, type CharacterV1,
 } from '@game/characters';
-import { CharacterRepository } from '@web/adapters/character';
-import { GearSlotKind, RarityIndex } from '@game/items';
 import { canJobEquipItem, getEquipmentById } from '@game/equipment';
+import { ACCOUNT_STASH_STORAGE_KEY, ACHIEVEMENT_STORAGE_KEY, PET_STORAGE_KEY } from '@game/inventory';
+import { GearSlotKind, RarityIndex } from '@game/items';
 import { getFirstJobs, getSecondJobs } from '@game/jobs';
-import { type RunSnapshotV1 } from '@game';
-import { readProgressEntries, readProgressValue } from '@web/adapters/save-game';
 import { allocateTalent, getJobTalents, getRemainingTalentPoints } from '@game/skills';
 import { promotionTrialGear } from '@game/stages';
+import { readAccountStash } from '@web/adapters/account-stash';
+import { CharacterRepository } from '@web/adapters/character';
+import { readProgressEntries, readProgressValue } from '@web/adapters/save-game';
+import { createBrowserStorage, LOCAL_STORAGE_PORT } from '@web/adapters/storage';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { RunProgress } from './run-progress';
 
 const character: CharacterV1 = {
@@ -291,14 +291,14 @@ describe('RunProgress', () => {
     expect(saved).toMatchObject({
       job: 'knight', promotion: 'knight', level: 12, exp: 33, jobLevel: 1, jobExp: 0,
       standalonePromotion: { version: 1, baseJob: 'swordsman', baseJobLevel: 35, baseJobExp: 7 },
-      talents: { [firstJobTalent.id]: 2 },
+      talents: { [firstJobTalent.id]: 1 },
     });
-    const remainingFirstJobPoints = getRemainingTalentPoints('knight', saved.jobLevel, saved.talents, 'swordsman');
-    expect(remainingFirstJobPoints).toBe(48);
+    const remainingFirstJobPoints = getRemainingTalentPoints('knight', saved.jobLevel, saved.talents, 'swordsman', saved);
+    expect(remainingFirstJobPoints).toBe(34);
     expect(allocateTalent(secondJobTalent.id, 'knight', saved.jobLevel, saved.talents)).toEqual({
       changed: true,
       spec: secondJobTalent.branch,
-      talents: { [firstJobTalent.id]: 2, [secondJobTalent.id]: 1 },
+      talents: { [firstJobTalent.id]: 1, [secondJobTalent.id]: 1 },
     });
   });
 

@@ -212,7 +212,6 @@
       "missingItem": "你已經沒有 {item} 了。",
       "missingPet": "你已經沒有 {pet} 了。",
       "otherJob": "天賦屬於其他職業：保留目前的天賦。",
-      "otherSpec": "天賦屬於其他專精：保留目前的天賦（專精請在面板中更換）。",
       "unspentTalents": "有 {n} 點天賦無法配置。",
       "wornByOther": "{item} 正由 {char} 裝備中。"
     }

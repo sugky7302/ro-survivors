@@ -130,7 +130,7 @@ export function rollSkillUpgrade(
   );
 
   if (available.length === 0) return null;
-  const chosen = available[Math.floor(rng() * available.length)] ?? 'dmg';
+  const chosen = available[Math.floor(rng() * available.length)] ?? available[0]!;
   const rule = UPGRADE_ASPECT_SPECS[chosen];
   const clampedRarity = Math.max(0, Math.min(RARITY_UPGRADE_MULTS.length - 1, rarity));
   const rarityMult = RARITY_UPGRADE_MULTS[clampedRarity] ?? 1;

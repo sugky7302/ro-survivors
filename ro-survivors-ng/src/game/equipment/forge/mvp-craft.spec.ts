@@ -101,3 +101,13 @@ it('單崇高只發一枚，普通詞綴不發印記', () => {
   const gear = ctx.stash.inventory[0]!;
   expect(extractImprints(ctx, gear)?.imprints?.map(mark => mark.id)).toEqual(['boss:1']);
 });
+
+it.each([['more_magic', 0.2], ['extraEcho', 1]] as const)('崇高專屬 %s 只接受合法階級，萃取與嫁接保留數值', (stat, value) => {
+  const ctx = workshop({ ...source, affixes: [{ stat, value, tier: 7 }] });
+  const stash = extractImprints(ctx, ctx.stash.inventory[0])!;
+  expect(isAccountStashV1(stash)).toBe(true);
+  const result = graftImprint({ ...ctx, stash }, stash.inventory[0], stash.imprints![0], 0)!;
+  expect(result.inventory[0].affixes?.[0]).toMatchObject({ stat, value, tier: 7 });
+  const invalid = workshop({ ...source, affixes: [{ stat, value, tier: 6 }] });
+  expect(previewImprints(invalid, invalid.stash.inventory[0])).toEqual([]);
+});

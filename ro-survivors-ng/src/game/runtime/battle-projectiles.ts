@@ -11,7 +11,7 @@ type BattleProjectiles = Pick<BattleSimulationContext,
   | 'buildSkillHost' | 'canTargetMonster' | 'damageMonsterWithPipeline' | 'dead' | 'elapsedMs'
   | 'emitShake' | 'emitShieldEnd' | 'events' | 'getBuffSnapshot' | 'hurtPlayer' | 'monsters'
   | 'playerX' | 'playerY' | 'projectiles' | 'stats' | 'updateProjectileCarry'
-  | 'skills' | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'nextEntityId'
+  | 'skills' | 'config' | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'nextEntityId'
 >;
 
 /** 玩家投射物在發射後下一個模擬步才開始移動及碰撞。 */
@@ -101,11 +101,11 @@ export function updateProjectiles(
       }
       // 新版以已命中的 ID 辨認首擊。子彈繼承分裂來源，續玩後仍排除原目標。
       const rules = this.gearEffectRules || 1;
-      if (!p.skyrendSplit && (rules === 1 || p.hitIds.size === 1)) {
+      if ((!this.config?.talentGrowthRules || p.isBasic) && !p.skyrendSplit && (rules === 1 || p.hitIds.size === 1)) {
         const cardSplit = p.hitIds.size === 1 && this.skills.find(slot => slot.id === p.skillId &&
           slot.isBasic === p.isBasic)?.splitOnHit;
         const split = cardSplit ? { count: 2, angleRad: 25 * Math.PI / 180, damageFactor: 0.3 }
-          : skyrendSplit(this.gearEffectState, this.gearEffectIds, false, rules);
+          : this.config?.talentGrowthRules ? undefined : skyrendSplit(this.gearEffectState, this.gearEffectIds, false, rules);
         if (split) {
           const baseAngle = Math.atan2(p.vy, p.vx);
           for (let i = 0; i < split.count; i++) {

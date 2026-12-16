@@ -88,3 +88,11 @@ describe('讀取舊裝備', () => {
     expect(migrateLegacyStash([{ id: 'hero', inventory: [gear] }]).inventory).toEqual(stash.inventory);
   });
 });
+
+it('只有全新帳號會取得新版倉庫標記，讀取時不先寫入', () => {
+  const storage = { keys: () => [], read: () => null, write: vi.fn(), remove: vi.fn() };
+  expect(readAccountStash(storage, [])).toMatchObject({ expeditionVersion: 2, inventory: [] });
+  expect(readAccountStash(storage, [{ id: 'existing' }]).expeditionVersion).toBeUndefined();
+  expect(readAccountStash({ ...storage, read: () => '{}' }).expeditionVersion).toBeUndefined();
+  expect(storage.write).not.toHaveBeenCalled();
+});

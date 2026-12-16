@@ -1,22 +1,22 @@
 import { captureBossPhase } from '../bosses/boss-phases';
 import { encodeBossTreeSnapshot } from '../bosses/boss-tree-snapshot';
-import { cloneRunData } from '../saves/clone-run-data';
-import { stageRegistry } from '../stages/gameplay-registry';
-import { captureFestivalRare } from '../modes/festival';
-import type { RuntimeProjectile } from './battle-runtime-state';
-import { getSkillProgram } from '../skills/skill-programs.catalog';
-import { SECOND_JOB_SKILLS } from '../skills/second-job-skills.catalog';
-import { MonsterTier } from '../monsters/monster.constants';
-import { BOSS_TREE_RULES, captureRunSnapshot } from '../saves/run-session/snapshot-codec';
-import type { RunItemSnapshot, RunPlayerStatusSnapshot, RunSnapshotV1 } from '../saves/run-session/run-snapshot';
-import { savePickerHand } from '../progression/run-picker-snapshot';
-import { capturePyramidMonster, capturePyramidPlayer } from '../saves/run-session/pyramid-snapshot';
-import { BattlePhase } from './battle-input';
-import { BattlePickupKind } from '../events/loot';
-import type { DamageNumberSeries } from '../events/combat';
-import { type RuntimePickup, gemIconForValue } from '../loot/loot-system';
 import { isTideElite } from '../bosses/deep_tide_rift/encounter';
+import type { DamageNumberSeries } from '../events/combat';
+import { BattlePickupKind } from '../events/loot';
+import { gemIconForValue, type RuntimePickup } from '../loot/loot-system';
+import { captureFestivalRare } from '../modes/festival';
+import { MonsterTier } from '../monsters/monster.constants';
+import { savePickerHand } from '../progression/run-picker-snapshot';
+import { cloneRunData } from '../saves/clone-run-data';
+import { capturePyramidMonster, capturePyramidPlayer } from '../saves/run-session/pyramid-snapshot';
+import type { RunItemSnapshot, RunPlayerStatusSnapshot, RunSnapshotV1 } from '../saves/run-session/run-snapshot';
+import { BOSS_TREE_RULES, captureRunSnapshot } from '../saves/run-session/snapshot-codec';
+import { SECOND_JOB_SKILLS } from '../skills/second-job-skills.catalog';
+import { getSkillProgram } from '../skills/skill-programs.catalog';
 import { isShamanCaster, type RuntimeMonster } from '../spawning/wave-spawner';
+import { stageRegistry } from '../stages/gameplay-registry';
+import { BattlePhase } from './battle-input';
+import type { RuntimeProjectile } from './battle-runtime-state';
 import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
@@ -112,6 +112,11 @@ export function toSnapshot(this: BattleSnapshotWrite, savedAt = Date.now()): Run
       }),
       ...(this.config.expeditionPlan && { expeditionPlan: cloneRunData(this.config.expeditionPlan) }),
       ...(this.config.phasedSkills && { phasedSkills: 1 as const }),
+      ...(this.monsterScalingRules && this.config.monsterDefenseRules !== false && { monsterDefenseRules: 1 as const }),
+      ...(this.config.mvpSkillRules && { mvpSkillRules: 1 as const }),
+      ...(this.config.dodgeCounterRules && { dodgeCounterRules: 1 as const }),
+      ...(this.config.starSkillRules && { starSkillRules: 1 as const }),
+      ...(this.config.talentGrowthRules && { talentGrowthRules: 1 as const }),
       ...(this.config.skillPoolRules !== false && { skillPoolRules: 1 as const }),
       ...(this.config.earlyExpRules !== false && { earlyExpRules: 1 as const }),
       ...(this.stageMixPoolRules && { stageMixPoolRules: 1 as const }),
@@ -135,7 +140,11 @@ export function toSnapshot(this: BattleSnapshotWrite, savedAt = Date.now()): Run
       ...(this.affixTierRules && { affixTierRules: 1 as const }),
       ...(this.gearEffectRules && { gearEffectRules: this.gearEffectRules }),
       ...(this.gearEffectIds.length > 0 && { gearEffectIds: this.gearEffectIds }),
-      ...((this.gearEffectIds.length > 0 || this.gearTriggers.length > 0 || this.gearEffectState.cooldowns['assassin_chain'] || !!this.derived.ext['hunterFlyChance'] || !!this.derived.ext['marionette'] || !!this.derived.ext['punkSpeed'] || !!this.derived.ext['clockGuard'] || !!this.derived.ext['timeholderMatk']) && { gearEffectState: cloneRunData(this.gearEffectState) }),
+      ...((this.gearEffectIds.length > 0 || this.gearTriggers.length > 0 ||
+        Object.values(this.gearEffectState.cooldowns).some(ms => ms > 0) ||
+        this.derived.ext['hunterFlyChance'] || this.derived.ext['marionette']) && {
+        gearEffectState: cloneRunData(this.gearEffectState),
+      }),
       ...(this.skillLevelAffixRules && { skillLevelAffixRules: 1 as const }),
       ...(this.zeroDamageSkillRules && { zeroDamageSkillRules: 1 as const }),
       ...(this.deadTargetMultiHitRules && { deadTargetMultiHitRules: 1 as const }),

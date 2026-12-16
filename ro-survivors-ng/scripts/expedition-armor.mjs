@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { resolve } from 'node:path';
 import { createStaticModuleLoader } from './load-static-module.mjs';
-import { sample } from './simulate-expedition.mjs';
+import { sample, sampleTalents } from './simulate-expedition.mjs';
 
 const load = createStaticModuleLoader(resolve(import.meta.dirname, '..'));
 const { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats, remainingStatPoints } = load('src/game/characters/index.ts');
@@ -33,7 +33,7 @@ function outfit(level, tier, armor) {
     return { uid, itemId, cards: Array(limits.cards).fill(null), affixes: [], quality: 2, tier, ilvl: 30,
       refine: limits.refine, baseProgress: { tier, fp: limits.fp, branch: uid === 'weapon' ? 'power' : 'defense' } };
   });
-  const character = { ...hero, job, spec, promotion: job, level, jobLevel: 10, stats, equipped,
+  const character = { ...hero, job, spec, promotion: job, level, jobLevel: 10, stats, equipped, talents: sampleTalents(job, spec),
     expedition: { core, banished: [] } };
   return { roster: [character], stash: normalizeAccountStash({ inventory }) };
 }

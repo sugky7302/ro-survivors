@@ -13,14 +13,24 @@ function clampTier(value: number): AffixTier {
   return tier as AffixTier;
 }
 
+// 同尺度的詞綴共用既有七階資料，不增加第二份數值表。
+/** 依詞綴用途選用對應數值區間。實際資格由鑄造與掉落目錄驗證。 */
+function bandKey(stat: string): string {
+  if (stat.startsWith('damage_')) return 'elementDamage';
+  if (stat.startsWith('shape_') || stat === 'skillSummon') return 'shape';
+  if (stat === 'skillHealing') return 'healing';
+  if (stat.startsWith('resist_') || stat === 'attackRate' || stat === 'echoRate') return 'cd';
+  return stat;
+}
+
 /** 取得指定屬性的七階範圍；未登錄的屬性回傳 undefined。 */
 export function affixTierBands(stat: string): readonly (readonly [number, number])[] | undefined {
-  return AFFIX_TIER_DATA.bands[stat]?.ranges;
+  return AFFIX_TIER_DATA.bands[bandKey(stat)]?.ranges;
 }
 
 /** 取得指定屬性的最小單位（整數 1、一位小數 0.1、百分點 0.001）。 */
 export function affixTierUnit(stat: string): number {
-  return AFFIX_TIER_DATA.bands[stat]?.unit ?? 0.001;
+  return AFFIX_TIER_DATA.bands[bandKey(stat)]?.unit ?? 0.001;
 }
 
 /** 取得裝備等級（關卡階級 1–3）對應的詞綴階級上限。 */

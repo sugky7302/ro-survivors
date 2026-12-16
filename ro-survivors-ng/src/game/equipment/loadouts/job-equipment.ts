@@ -1,8 +1,9 @@
+import { BASE_LIMITS } from '../base-progress';
 import { readForgeState } from '../forge.rules';
 import { getEquipmentById } from '../equipment.rules';
 import { WeaponType } from '../../items/item-identifiers';
 import type { Character } from '../../characters/character.types';
-import type { AccountStash } from '../../inventory/account-stash';
+import type { AccountStash, GearInstance } from '../../inventory/account-stash';
 import { JobId } from '../../jobs/job.constants';
 import { getJobLineage } from '../../talents/talent.rules';
 
@@ -19,6 +20,15 @@ export function canJobEquipItem(jobId: JobId, itemId: number): boolean {
   return lineage.some((j) => def.jobs!.includes(j));
 }
 
+/** 僅供首次發放與轉職補發。既有裝備保留原狀，待玩家確認轉換。 */
+export function createStarterGear(uid: string, itemId: number, owner: string): GearInstance {
+  const limits = BASE_LIMITS[1];
+  return {
+    uid, itemId, owner, affixPoolRules: 2, tier: 1, baseProgress: { tier: 1, fp: limits.fp },
+    cards: Array.from({ length: limits.cards }, () => null),
+  };
+}
+
 /** 悟靈士轉職或讀取舊檔時換下拳套。保留原物件及卡片，優先重用本人新手杖。 */
 export function reconcileSoulLinkerWeapon(character: Character, stash: AccountStash, nextId: () => string) {
   const current = { character, stash };
@@ -28,7 +38,7 @@ export function reconcileSoulLinkerWeapon(character: Character, stash: AccountSt
   const rod = stash.inventory.find(item => item.itemId === 1601 && item.owner === character.id && !readForgeState(item)?.pending);
   // 已經有杖但刻意空手的角色保留其選擇。
   if (!weapon && rod) return current;
-  const starter = rod ?? { uid: nextId(), itemId: 1601, cards: [], owner: character.id, affixPoolRules: 2 as const };
+  const starter = rod ?? createStarterGear(nextId(), 1601, character.id);
   return {
     character: { ...character, equipped: { ...character.equipped, weapon: starter.uid } },
     stash: rod ? stash : { ...stash, inventory: [...stash.inventory, starter] },

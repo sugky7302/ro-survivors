@@ -24,6 +24,7 @@ export interface PickerEffectPreview {
 export const BattlePickerChoiceKind = {
   NewSkill: 'new_skill',
   UpgradeSkill: 'upgrade_skill',
+  Talent: 'talent',
   Passive: 'passive',
   RunItem: 'run_item',
   Heal: 'heal',
@@ -52,6 +53,8 @@ export interface BattlePickerChoice {
   readonly targetId: string;
   readonly rarity: number;
   readonly freeSlot?: true;
+  readonly extraTargets?: number;
+  readonly extraCd?: number;
   readonly levels?: number;
   readonly titleKey: string;
   readonly descriptionKey: string;

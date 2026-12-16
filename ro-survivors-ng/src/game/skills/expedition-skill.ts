@@ -54,6 +54,13 @@ const specialScaling: Readonly<Partial<Record<string, ExpeditionTag>>> = {
   blitz_beat: 'dex', advanced_falcon_assault: 'dex', summon_flora: 'dex',
 };
 
+// 額外素質直接取本局總值。保留原物魔與武器加成，避免把攻速或尋寶率帶入傷害。
+export const secondaryScaling: Readonly<Partial<Record<string, 'agi' | 'vit' | 'luk'>>> = {
+  shuriken: 'agi', advanced_meteor_assault: 'agi', counter_kick: 'agi',
+  shield_bash: 'vit', shield_charge: 'vit', advanced_shield_chain: 'vit', advanced_martyr: 'vit',
+  advanced_falcon_assault: 'luk', zeny_rain: 'luk',
+};
+
 /** 將舊技能的明示行為轉成六維資料。舊念屬性在八元素中先歸無屬性。 */
 function baseTags(spec: ActiveSkillSpec): SkillMask {
   const explicit = authored[spec.id];
@@ -87,6 +94,8 @@ function baseTags(spec: ActiveSkillSpec): SkillMask {
     if (ids.has('magic')) ids.add('int');
     if (ids.has('physical')) ids.add(ids.has('melee') ? 'str' : 'dex');
   }
+  const secondary = secondaryScaling[spec.id];
+  if (secondary) ids.add(secondary);
   return compileSkillTags([...ids]);
 }
 

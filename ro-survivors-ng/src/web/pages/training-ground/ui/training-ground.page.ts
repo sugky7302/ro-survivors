@@ -17,6 +17,7 @@ import {
   CHEAT_USAGE, parseCheatCommand, PRACTICE_COMMANDS, practiceBattleConfig, practiceCommand, practiceIntent,
   practiceStats, type BattleSimulator, type PracticeConfig, type TrainingIntent,
 } from '@game/stages';
+import { TrainingHitLog } from '../model/training-hit-log';
 import { trainingPageOptions } from '../model/training-page-options';
 
 /** 使用獨立場次與角色複本訓練。離頁時由場次宿主釋放畫布，不建立存檔或結算。 */
@@ -35,6 +36,10 @@ export class TrainingGroundPage {
   protected readonly host = inject(BattleSessionHost);
   private readonly translate = inject(TranslateService);
   private readonly panelClock = new ArenaPanelClock();
+  private readonly hitLog = new TrainingHitLog();
+  protected readonly toolsOpen = signal(false);
+  protected readonly historyOpen = signal(true);
+  protected readonly hits = signal(this.hitLog.sample());
   private portraitUrl = '';
   protected readonly hudView = signal<BattleHudView | null>(null);
   protected readonly showDps = signal(true);
@@ -86,7 +91,7 @@ export class TrainingGroundPage {
       onState: () => {},
       onStory: () => {},
       waitForStoryReward: () => false,
-      onBattleEvents: () => {},
+      onBattleEvents: events => this.hitLog.collect(events),
       onPresentationEvents: () => {},
       onCheckpoint: () => {},
       onAppearance: async (manifest, character, parts) => {
@@ -112,6 +117,7 @@ export class TrainingGroundPage {
     if (!state || !arena || !this.config) return;
     const sample = this.panelClock.sample(state, immediate, statsOpen, this.showDps(), this.dpsView().elapsedSec);
     if (!sample) return;
+    this.hits.set(this.hitLog.sample());
     const context = {
       state, simulator: arena.simulator, manifest: arena.manifest, baseInitConfig: arena.baseInitConfig,
       stageId: this.config.stageId, translate: this.translate, label: this.translate.translate.bind(this.translate),
@@ -127,6 +133,12 @@ export class TrainingGroundPage {
     if (tools && (tools.status !== 'ready' || tools.level !== state.player.level)) {
       this.toolsView.set({ ...tools, status: 'ready', level: state.player.level });
     }
+  }
+
+  /** 清除顯示紀錄，保留正式模擬與累積傷害。 */
+  protected clearHits(): void {
+    this.hitLog.clear();
+    this.hits.set(this.hitLog.sample());
   }
 
   /** 暫停或繼續目前訓練，清除暫停前的移動目的地。 */

@@ -107,7 +107,13 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
     this.isChestPicker() || choice.id.startsWith('run_item:') ? this.buildChestCard(choice) : this.buildCard(choice),
   ));
 
+  protected readonly isTalentPicker = computed(() => {
+    const { choices } = this.picker();
+    return choices.length > 0 && choices.every(choice => choice.id.startsWith('talent:'));
+  });
+
   protected readonly titleKey = computed(() => {
+    if (this.isTalentPicker()) return 'talent.pool.choose';
     if (this.isLevelPicker()) return 'skill.picker.levelUp';
     switch (this.picker().source) {
       case 'chest': return 'skill.picker.treasureChest';
@@ -117,6 +123,7 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
   });
 
   protected readonly subtitleKey = computed(() => {
+    if (this.isTalentPicker()) return '';
     const view = this.picker();
     if (this.isLevelPicker()) {
       const slots = view.skillSlots;
@@ -136,7 +143,7 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
 
   protected readonly gainArgs = computed(() => {
     const level = this.picker().level;
-    if (!this.isLevelPicker() || level === undefined) return null;
+    if (this.isTalentPicker() || !this.isLevelPicker() || level === undefined) return null;
     const number = new Intl.NumberFormat(formatLocale(this.i18n.locale(), 'interface'), { maximumFractionDigits: 0 });
     const levels = Math.ceil(1 / (RUN_LEVEL_HP_PER_LEVEL * 100));
     return {
@@ -147,7 +154,7 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
 
   protected readonly skillBar = computed(() => {
     const slots = this.picker().skillSlots;
-    if (!this.isLevelPicker() || !slots) return null;
+    if (this.isTalentPicker() || !this.isLevelPicker() || !slots) return null;
     const limit = RUN_SKILL_SLOTS[slots.jobRank];
     return {
       count: slots.learned.length,
@@ -272,7 +279,10 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
     const originalName = sourceName && sourceName !== title ? '(' + sourceName + ')' : '';
     const typeKey = source?.typeKey ?? choice.subKey;
     const subtype = typeKey ? this.label(typeKey, choice.descriptionArgs) : '';
-    const subtitle = [originalName, subtype].filter(Boolean).join(' · ');
+    const level = choice.fromLevel !== undefined && typeKey === 'skill.picker.level'
+      ? this.label('skill.picker.levelChange', { before: choice.fromLevel, after: choice.descriptionArgs?.['n'] ?? choice.fromLevel + 1 })
+      : subtype;
+    const subtitle = [originalName, level].filter(Boolean).join(' · ');
     const descriptionKey = source?.descriptionKey ?? choice.descriptionKey;
     const effectRows = choice.effectRows ?? [];
     const lines = choice.lines?.length ? choice.lines

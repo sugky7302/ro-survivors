@@ -19,6 +19,9 @@ export interface PickerChoiceView {
   readonly lines?: readonly string[];
   /** 由戰鬥頁提供的技能強化效果。 */
   readonly effectRows?: readonly StatDeltaRow[];
+  /** 升級前的技能等級與模擬結果，獨立於詞綴面額。 */
+  readonly fromLevel?: number;
+  readonly actualValues?: readonly string[];
   /** 稀有度（0 為普通）。 */
   readonly rarity?: number;
   readonly focused?: boolean;

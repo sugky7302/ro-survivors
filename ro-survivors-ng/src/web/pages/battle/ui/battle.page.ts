@@ -324,7 +324,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       onCheckpoint: () => { this.checkpoint(); },
       onHide: () => this.saveOnHide(),
       onAppearance: (manifest, character, parts) => { void this.renderHudPortrait(manifest, character.look, parts); },
-      prepareTranslations: () => this.translate.preloadDomains(['job', 'stage', 'festival', 'chat', 'attribute', 'npc', 'wiki']),
+      prepareTranslations: () => this.translate.preloadDomains(['talent', 'job', 'stage', 'festival', 'chat', 'attribute', 'npc', 'wiki']),
     });
     if (stageId === 'endless') arena.towerSpeed.set(readTowerSpeed(this.storage));
     try {

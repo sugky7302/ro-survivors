@@ -136,10 +136,20 @@ export function impactTreeAtom(task: TaskByType['impact'], frame: ResolutionFram
     hitScriptedArea(battle, monster, host, task);
     return;
   }
-  const hit = hitTreeArea(monster, host, area, multiplier, task.skillKey, task.continuation ? (result) => {
+  const claimCounter = host.dodgeCounter && (() => {
+    const used = tree.counteredHandles ??= new Set<number>();
+    if (used.has(task.handle)) return false;
+    used.add(task.handle);
+    return true;
+  });
+  const hit = hitTreeArea(monster, host, area, multiplier, task.skillKey, claimCounter, task.continuation ? (result) => {
     resumeTimeline(task, frame, TimelineEvent.OnHit);
     if (result === TimelineEvent.OnKill) resumeTimeline(task, frame, TimelineEvent.OnKill);
   } : undefined);
+  const origin = task.counterOrigin;
+  // 若追蹤預警自行移開，即使玩家沒動也會落空。原站位仍會被擊中才算閃避。
+  if (!hit && claimCounter && origin && !monster.dead && multiplier > 0 && host.target() &&
+      isInsideBossArea(area, origin.x, origin.y)) host.dodgeCounter?.(claimCounter);
   // 沉默只有範圍判定。零傷害不得觸發受擊、吸血或卡片。
   const target = task.onHit?.kind === 'silence' && !monster.dead ? host.target() : undefined;
   if (task.onHit && (hit || (target && isInsideBossArea(area, target.x, target.y)))) applyHitStatus(task, frame);

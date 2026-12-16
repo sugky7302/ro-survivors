@@ -68,6 +68,11 @@
   "game": {
     "cheatsEnabled": "Enable cheat commands",
     "cheatsEnabledHint": "Type /help in chat. Cheat runs never save permanent progress.",
+    "damageNumberScale": "Damage number size",
+    "damageSmall": "Small",
+    "damageStandard": "Standard",
+    "damageLarge": "Large",
+    "damageExtraLarge": "Extra large",
     "damageNumbers": "Damage numbers",
     "damageNumbersHint": "Damage dealt and taken, shown over characters",
     "straightNumbers": "Straight damage numbers",

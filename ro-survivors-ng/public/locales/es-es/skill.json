@@ -10,6 +10,9 @@
     "cooldown": "Espera base"
   },
   "picker": {
+    "levelChange": "Nv.{before} → Nv.{after}",
+    "chain": "Ataque doble → 15% de Golpe sónico",
+    "chainCritical": "Ataque doble → 30% de Golpe sónico crítico",
     "levelGains": "Nv {n}: +{d}% de daño · +{h}% de vida cada {levels} niveles",
     "level": "Nv {n}",
     "currentValue": "Ahora {v}",
@@ -558,7 +561,7 @@
   },
   "counterKick": {
     "name": "Contrapatada",
-    "tooltipDescription": "Al recibir un golpe contraatacas (cada 3,6 s) con daño en área.",
+    "tooltipDescription": "Contraataca en área al recibir un golpe o salir de una zona de ataque anunciada por un MVP que te cubría. Comparten recarga. Un contraataque por lanzamiento anunciado.",
     "originalName": "Counter Kick"
   },
   "crazyUproar": {
@@ -678,7 +681,7 @@
   },
   "fallingStar": {
     "name": "Lluvia de estrellas",
-    "tooltipDescription": "Cuatro estrellas caen sobre enemigos al azar y revientan alrededor.",
+    "tooltipDescription": "Las estrellas golpean primero a enemigos distintos. Las restantes repiten la ronda cada 0,4 s. Cada impacto adicional sobre el mismo objetivo inflige la mitad del daño anterior.",
     "originalName": "Falling Star"
   },
   "fanOfKnives": {
@@ -1225,7 +1228,7 @@
   },
   "warmthSun": {
     "name": "Calor del sol",
-    "tooltipDescription": "El calor del sol te rodea 8 s: quema y aparta a los enemigos que se te acercan.",
+    "tooltipDescription": "Un aura solar te rodea durante 8 s. Cada 0,5 s inflige daño de fuego y empuja a los enemigos cercanos.",
     "originalName": "Warmth of the Sun"
   },
   "weaponPerfection": {
@@ -1263,6 +1266,7 @@
     "basicAttack": "Ataque básico"
   },
   "tag": {
+    "dark": "Oscuridad",
     "poison": "Veneno",
     "summon": "Invocación",
     "healing": "Curación",

@@ -1,8 +1,11 @@
+import type { BattleMonsterStatuses } from '../combat/damage.types';
 import type { GearEffectState } from '../equipment/gear-effects/gear-effect-state';
 
 /** 區域卡片須等戰鬥事件發生才結算的數值。 */
 export const REGIONAL_EFFECTS = new Set([
-  'punkSpeed', 'clockGuard', 'magicBossDamage', 'physicalMobDamage', 'rideword', 'timeholderMatk', 'marionette', 'silenceResist', 'nightmareSlowResist', 'nightmareCurseChance', 'killExpBonus', 'basicAttackSpeed',
+  'slowSpecialist', 'stunSpecialist', 'markedSpecialist', 'poisonSpecialist',
+  'burnSpecialist', 'freezeSpecialist', 'petrifySpecialist', 'bleedSpecialist',
+  'marionette', 'silenceResist', 'nightmareSlowResist', 'nightmareCurseChance', 'killExpBonus', 'basicAttackSpeed',
   'demonResist', 'physicalBossDamage', 'orcDamage', 'orcArcherChance', 'meleeReflect', 'killerMantisChance', 'hunterFlyChance',
 ]);
 
@@ -26,4 +29,16 @@ export function drainWithHunterFly(
   const applied = Math.min(total, state.counters['drainLeft'] ?? 0);
   state.counters['drainLeft'] = (state.counters['drainLeft'] ?? 0) - applied;
   return applied;
+}
+
+/** 以命中前狀態判斷卡片特化。同時符合多種狀態時合併至同一乘區。 */
+export function statusCardBonus(ext: Readonly<Record<string, number>>, status: BattleMonsterStatuses): number {
+  return (status.slowMs > 0 ? ext['slowSpecialist'] ?? 0 : 0) +
+    (status.stunMs > 0 ? ext['stunSpecialist'] ?? 0 : 0) +
+    (status.markedMs > 0 ? ext['markedSpecialist'] ?? 0 : 0) +
+    (status.poisonMs > 0 ? ext['poisonSpecialist'] ?? 0 : 0) +
+    (status.burnMs > 0 ? ext['burnSpecialist'] ?? 0 : 0) +
+    (status.freezeMs > 0 ? ext['freezeSpecialist'] ?? 0 : 0) +
+    (status.petrifyMs > 0 ? ext['petrifySpecialist'] ?? 0 : 0) +
+    (status.bleedMs > 0 ? ext['bleedSpecialist'] ?? 0 : 0);
 }

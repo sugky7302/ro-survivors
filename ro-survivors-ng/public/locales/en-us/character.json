@@ -1,13 +1,24 @@
 {
   "buildChange": {
+    "hit": "Basic hit estimate",
+    "interval": "Attack interval (ms)",
+    "dps": "Base attack DPS",
+    "crit": "Critical (%)",
+    "flee": "Flee (%)",
+    "perfect": "Perfect flee",
+    "cast": "Single cast remaining (%)",
+    "def": "DEF",
+    "mdef": "MDEF",
     "title": "Equipment changes",
     "aspd": "ASPD",
     "meteor": "Meteor on hit (%, 0.25s cooldown)",
     "discovery": "Discovery (%)",
     "gold": "Gold (%)",
     "explorer": "Explorer pieces",
-    "shadow": "Shadow talent eligibility",
-    "dark": "Fire bonuses lost on dark conversion"
+    "shadow": "Obsidian Disaster socketed",
+    "dark": "Shadow Apocalypse card unlocked",
+    "condition": "After unlocking, learn Meteor Storm and pick Shadow Apocalypse during the run to convert it to dark.",
+    "fireLoss": "Meteor Storm fire bonuses lost on conversion"
   },
   "cards": {
     "empty": "No cards. Every monster can drop its own.",
@@ -249,7 +260,7 @@
     "reset": "Reset bans",
     "lock": "Unlock banishment at the Chronicle NPC. The core appears on the first level-up.",
     "full": "Limit reached. Keep at least six skills.",
-    "hint": "Select skills to banish. The core appears on the first level-up.",
+    "hint": "Toggle the star to guarantee a core skill at the first level-up.",
     "changed": "Some core or banished skills are no longer valid. Review your setup.",
     "weight": "Weight",
     "gear": "Gear",

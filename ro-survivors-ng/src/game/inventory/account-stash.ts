@@ -11,7 +11,7 @@ export const ACCOUNT_STASH_STORAGE_KEY = 'ro-survivors.account.v1';
 
 /** 倉庫中的裝備實例。保存原作欄位與單機精煉擴充。 */
 export interface GearInstance {
-  /** 僅新制掉落記錄基底，舊裝備由遷移流程處理。 */
+  /** 新制掉落和新發放的裝備記錄基底，舊裝備由遷移流程處理。 */
   readonly baseProgress?: import('../equipment/base-progress').BaseProgress;
   /** 由合格首領掉落時寫入，不從裝備品質推算。 */
   readonly mvpOrigin?: 'exalted' | 'fixed';
@@ -49,7 +49,7 @@ export interface LegacyZenyNotice {
 
 /** v1 帳號倉庫。Zeny 欄位只在讀取舊存檔時使用。 */
 export interface AccountStashV1 {
-  /** 完整轉換已確認且碎片已隨本份倉庫入帳。 */
+  /** 新建倉庫或已確認轉換的倉庫。已轉換的碎片不得重複入帳。 */
   readonly expeditionVersion?: 2;
   /** 每枚印記以來源裝備與詞綴位置識別，只能使用一次。 */
   readonly imprints?: readonly import('../equipment/imprint').Imprint[];

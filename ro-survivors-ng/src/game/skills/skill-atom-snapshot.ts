@@ -14,6 +14,7 @@ const series = z.strictObject({ endsAtMs: n, echoesOnDeadTarget: z.literal(true)
 const hitContext = z.strictObject({
   attackMultiplier: n.optional(), doubleAttack: z.literal(true).optional(), extraEcho: z.literal(true).optional(), suppressEquipmentProcs: z.literal(true).optional(),
   artisanStrikeRadiusFactor: n.optional(),
+  copy: z.literal(true).optional(), triggerOrigin: z.enum(['card', 'talent']).optional(),
 });
 const damage = z.strictObject({
   skillId: key,

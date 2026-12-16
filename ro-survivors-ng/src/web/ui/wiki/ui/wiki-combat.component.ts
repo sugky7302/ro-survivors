@@ -9,16 +9,19 @@ import {
   overlevelExpMultiplier, remainingStatPoints, statBudget, statUpgradeCost,
 } from '@game/characters';
 import { DEF_FORMULA_CONSTANT, defToDamageReduction, rarityProbabilities } from '@game/equipment';
-import { RARITIES } from '@web/shared/rarity';
 import { getFirstJobs } from '@game/jobs';
 import {
-  BOSS_SKILL_MULTIPLIERS, BOSS_SPECIAL_MULTIPLIERS, CARD_MELEE_BASIC_TARGET_CAP, CARD_PROJECTILE_CAP,
-  CARD_PULSE_CAP, CARD_TARGET_CAP, getJobSkillPool, getSkill, skillDamagePreview,
+  BOSS_SKILL_MULTIPLIERS, BOSS_SPECIAL_MULTIPLIERS,
+  CARD_MELEE_BASIC_TARGET_CAP, CARD_PROJECTILE_CAP,
+  CARD_PULSE_CAP, CARD_TARGET_CAP,
+  MVP_SKILL_SCALES,
+  getJobSkillPool, getSkill, skillDamagePreview,
 } from '@game/skills';
 import { TranslatePipe, TranslateService, formatLocale, localeKeySegment } from '@web/adapters/locale';
+import { RARITIES } from '@web/shared/rarity';
+import { damageChain, damageSources, statCards, survivalStates } from '../model/wiki-combat';
 import { evaluateWikiCalculator, type WikiCalcInput } from '../model/wiki.catalog';
 import { WikiChartComponent, type WikiChart } from './wiki-chart.component';
-import { damageChain, damageSources, statCards, survivalStates } from '../model/wiki-combat';
 import { WikiSliderComponent, type WikiSlider } from './wiki-slider.component';
 
 const Curve = {
@@ -62,6 +65,12 @@ const CURVE_CHARTS: Readonly<Record<Curve, WikiChart>> = {
   exp: { xMax: 8, yMax: 100, xLabel: 'wiki.guide.levelsAbove', ySuffix: '%',
     series: [{ label: 'wiki.guide.expGranted', color: COLORS.violet, value: (n) => overlevelExpMultiplier(10 + Math.round(n), 10) * 100 }] },
 };
+
+/** 取得倍率表的技能名稱鍵。普攻只提供戰鬥名稱。 */
+function mvpSkillRow([id, scale]: [string, number]) {
+  const field = id.startsWith('atk_') ? 'battleName' : 'name';
+  return { name: `skill.${localeKeySegment(id)}.${field}`, scale };
+}
 
 /** 呈現百科的戰鬥資料與素質試算內容。 */
 @Component({
@@ -185,6 +194,13 @@ export class WikiCombatComponent {
     { slider: { id: 'wk-d-def', labelKey: 'wiki.guide.def', min: 0, max: 150 }, value: this.incomingDef },
     { slider: { id: 'wk-d-flee', labelKey: 'wiki.guide.fleeX8a173ff9', min: 0, max: MAX_FLEE_CHANCE * 100 }, value: this.incomingFlee },
   ];
+  protected readonly mvpSkills = Object.entries(MVP_SKILL_SCALES).map(([job, scales]) => ({
+    job: `job.${localeKeySegment(job)}.name`,
+    skills: Object.entries(scales).map(([id, scale]) => ({
+      name: `skill.${localeKeySegment(id)}.name`, scale,
+    })),
+  }));
+
   protected readonly bossResistances = computed(() => {
     const entries = Object.entries(BOSS_SKILL_MULTIPLIERS).flatMap(([id, multiplier]) => {
       const skill = getSkill(id);

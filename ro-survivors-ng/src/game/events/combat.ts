@@ -1,3 +1,4 @@
+import type { DamageFactors } from '../combat/damage-factors';
 import type { CombatArea } from '../combat/combat-area';
 import type { SkillPoint, SkillHitGroup } from '../combat/hit';
 
@@ -99,6 +100,16 @@ export interface CombatSoundFeedback {
 /** 戰鬥結算與首領演出共用的事件，保留命中群組身分。 */
 export type CombatEvent =
   | CombatDamageFeedback
+  | {
+      /** 僅訓練場發送逐擊計算，傷害採用首領限制後的實際結算值。 */
+      readonly type: 'training_hit';
+      readonly atMs: number;
+      readonly skillId: string;
+      readonly trigger: 'normal' | 'echo' | 'auto' | 'card' | 'talent';
+      readonly factors: DamageFactors;
+      readonly sources?: Readonly<Record<string, number>>;
+      readonly damage: number;
+    }
   | { readonly type: 'damage_number_echo'; readonly series: DamageNumberSeries; readonly targetId: number }
   | { readonly type: 'player_avoid'; readonly blocked: boolean; readonly defId?: string }
   | { readonly type: 'life_drain'; readonly amount: number }

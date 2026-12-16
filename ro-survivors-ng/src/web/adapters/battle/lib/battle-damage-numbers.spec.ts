@@ -46,18 +46,29 @@ describe('暴擊浮字', () => {
     expect(criticalMonsterHitTier({ ...HIT, crit: true, status: 'burn' })).toBe(0);
   });
 
-  it('暴擊白字依階級改變紅框，星芒早二十毫秒出現且先退場', () => {
-    expect(criticalNumberStyle(1)).toMatchObject({ color: '#ffffff', scale: 1.35 });
-    expect(criticalNumberStyle(1).outline).not.toBe(criticalNumberStyle(8).outline);
-    const { numbers, update, labels } = setup();
+  it.each([[1, 37.4], [1111, 38], [1386, 44], [8888, 46], [888888, 62]])('暴擊 %i 依字寬縮放星芒並維持原圖比例', (amount, width) => {
+    const { numbers, update, visible } = setup();
+    numbers.add({ ...HIT, crit: true, amount }, '#fff', 0);
+    update(120);
+    const star = visible()[0]!;
+    expect(star.scale.x).toBeCloseTo(width * 2.4 * 1.2 * 1.35);
+    expect(star.scale.y / star.scale.x).toBeCloseTo(58 / 68);
+    numbers.dispose();
+  });
+
+  it('各階暴擊共用原圖黑框，星芒同步出現並跟隨到淡出', () => {
+    expect(criticalNumberStyle(1)).toMatchObject({ color: '#ffe066', scale: 1.35 });
+    expect(criticalNumberStyle(8)).toEqual({ color: '#ffe066', scale: 1.35 });
+    const { numbers, update, labels, visible } = setup();
     numbers.add({ ...HIT, crit: true }, '#fff', 0);
-    update(19);
-    expect(labels()).toEqual(['burst']);
-    update(1);
+    update(0);
     expect(labels()).toEqual(['burst', '14']);
-    update(380);
-    expect(labels()).toEqual(['14']);
-    update(570);
+    update(300);
+    expect(visible()[0]!.position).toEqual(visible()[1]!.position);
+    update(500);
+    expect(labels()).toEqual(['burst', '14']);
+    expect(visible()[0]!.material.opacity).toBeCloseTo(visible()[1]!.material.opacity);
+    update(150);
     expect(labels()).toEqual([]);
     numbers.dispose();
   });
@@ -67,10 +78,23 @@ describe('暴擊浮字', () => {
     numbers.beginFrame(50);
     numbers.add({ ...HIT, crit: true }, '#fff', 50);
     update(0);
-    expect(draw()).toEqual(['burst']);
+    expect(draw()).toEqual(['burst', '14']);
     update(50);
     expect(draw()).toEqual(['burst', '14']);
     numbers.dispose();
+  });
+
+  it('即時調整已出現的星芒和暴擊字，保留原本動畫進度', () => {
+    const { numbers, update, visible } = setup();
+    numbers.add({ ...HIT, crit: true }, '#fff', 0);
+    update(0);
+    update(100);
+    const heights = visible().map(sprite => sprite.scale.y);
+    expect(heights).toHaveLength(2);
+    numbers.applySettings({ damageNumberScale: 1.8 });
+    update(0);
+    expect(visible()).toHaveLength(2);
+    visible().forEach((sprite, i) => expect(sprite.scale.y).toBeCloseTo(heights[i]! * 1.5));
   });
 
   it.each([2, 5, 8, 12])('單次攻擊分 %i 段，整數餘數守恆，黃字與最後一段同時出現', count => {
@@ -86,8 +110,8 @@ describe('暴擊浮字', () => {
     expect(labels().slice(0, count).reduce((sum, v) => sum + Number(v), 0)).toBe(101);
     expect(labels().at(-1)).toBe('101');
     const top = visible()[count - 1]!.position.y;
-    expect(top).toBe(60 + (count - 1) * (count > 6 ? 18 : 24));
-    expect(visible().at(-1)!.position.y).toBe(top + 20);
+    expect(top).toBeCloseTo(60 + (count - 1) * (count > 6 ? 18 : 24) * 1.2);
+    expect(visible().at(-1)!.position.y).toBeCloseTo(top + 36 * 1.2);
     update(650);
     expect(labels()).toEqual(['101']);
     expect(visible()[0]!.position.x).toBe(HIT.x);
@@ -150,6 +174,15 @@ describe('暴擊浮字', () => {
     numbers.applySettings({ damageNumbers: false });
     update(400);
     expect(scene.children).toHaveLength(0);
+    numbers.dispose();
+  });
+
+  it('低畫質連續暴擊時，最舊的星芒與黃字成對回收', () => {
+    const { numbers, update, draw } = setup(true);
+    numbers.applySettings({ fxQuality: 'low' });
+    for (let amount = 1; amount <= 30; amount++) numbers.add({ ...HIT, crit: true, amount }, '#fff', 0);
+    update(0);
+    expect(draw()).toEqual([...Array(12).fill('burst'), ...Array.from({ length: 12 }, (_, i) => String(19 + i))]);
     numbers.dispose();
   });
 

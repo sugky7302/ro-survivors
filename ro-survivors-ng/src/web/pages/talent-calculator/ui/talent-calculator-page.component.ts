@@ -1,5 +1,5 @@
 /**
- * 獨立全職業天賦樹模擬器頁面（對應路由 'talents' 與原作 talents.html）。
+ * 獨立全職業天賦池模擬器頁面（對應路由 'talents' 與原作 talents.html）。
  * 純記憶體 50 點試算，不載入 3D 引擎、不修改角色存檔；支援 #<jobId> / ?job=<jobId> 網址分享與多語系切換。
  */
 
@@ -19,7 +19,7 @@ import {
   getFirstJobs, getJob, jobTranslationKey, getSecondJobs, getStartSkill, isSecondJob, type JobDef,
 } from '@game/jobs';
 import {
-  getSkill, skillTooltipDescription, type SkillDef, TALENT_JOB_META, TALENT_POINTS_PER_ROW,
+  getSkill, skillTooltipDescription, type SkillDef, TALENT_JOB_META,
   getJobTalents,
 } from '@game/skills';
 import { SkillTooltipDirective, type SkillTooltipData } from '@web/ui/skill';
@@ -205,27 +205,15 @@ interface JobLineVm {
                 [currentJobId]="store.selectedJobId()"
                 [jobLevel]="maxJobLevel"
                 [allocations]="store.currentAllocations()"
-                [lockedSpec]="store.lockedSpec()"
                 [mode]="store.mode()"
-                instanceId="calc-tt"
                 (nodeAllocate)="store.allocate($event)"
                 (nodeDeallocate)="store.deallocate($event)"
               />
 
-              <div class="legend">
-                <span><i class="l"></i>{{ 'talent.calculator.learnsASkill' | translate }}</span>
-                <span><i class="f"></i>{{ 'talent.calculator.finalTalent' | translate }}</span>
-                <span>⚔ {{ 'talent.calculator.onlyWithCertainWeapons' | translate }}</span>
-                <span>{{ 'talent.calculator.rankLegend' | translate }}</span>
-              </div>
             </section>
           }
 
           <footer class="calc-foot">
-            {{
-              'talent.calculator.rowHint'
-                | translate: { n: pointsPerRow }
-            }}
             <a routerLink="/">{{ 'talent.calculator.backToTheGame' | translate }}</a>
           </footer>
         </article>
@@ -538,34 +526,6 @@ interface JobLineVm {
       font-size: 13px;
     }
 
-    .legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      margin: 12px 0 0;
-      font-size: 13px;
-      color: var(--ro-muted);
-    }
-
-    .legend i {
-      display: inline-block;
-      width: 12px;
-      height: 12px;
-      border-radius: 3px;
-      border: 2px solid var(--ro-line);
-      vertical-align: -1px;
-      margin-right: 4px;
-    }
-
-    .legend i.l {
-      border-color: var(--ro-green);
-      background: light-dark(#eef8f0, var(--ro-positive-panel));
-    }
-
-    .legend i.f {
-      border-color: #c79a3a;
-    }
-
     .calc-foot {
       margin-top: 18px;
       font-size: 13px;
@@ -581,6 +541,7 @@ interface JobLineVm {
     }
   `,
 })
+/** 試算各職業的卡片解鎖與剩餘預算，不寫入角色存檔。 */
 export class TalentCalculatorPageComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
@@ -589,7 +550,7 @@ export class TalentCalculatorPageComponent implements OnInit {
 
   readonly store = createTalentCalculatorStore('swordsman');
   readonly maxJobLevel = CALCULATOR_MAX_JOB_LEVEL;
-  readonly pointsPerRow = TALENT_POINTS_PER_ROW;
+
   readonly languages = localeOptions.map((opt) => ({
     id: opt.id,
     label: opt.id === 'zh-TW' ? '中文' : opt.id.toUpperCase(),

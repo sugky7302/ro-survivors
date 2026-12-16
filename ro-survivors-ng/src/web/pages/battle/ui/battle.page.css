@@ -61,14 +61,15 @@
     .in-battle { --chat-scroll-limit: max(44px, calc(100dvh - max(455px, 61dvh) - 183px)); }
   }
   .battle-error { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; background: rgba(0, 0, 0, 0.55); }
-  .story-quest { position: absolute; top: 122px; left: 12px; max-width: calc(100% - 210px); pointer-events: none; color: #fff; background: rgb(0 0 0 / 70%); padding: 6px 10px; border-radius: 4px; }
+  .story-quest { max-inline-size: 100%; box-sizing: border-box; overflow-wrap: anywhere; pointer-events: none; color: #fff; background: rgb(0 0 0 / 70%); padding: 6px 10px; border-radius: 4px; }
   @media (max-width: 600px) {
-    .story-quest { max-width: calc(100% - 155px); font-size: var(--fs-xs); }
+    .story-quest { font-size: var(--fs-xs); }
   }
   .story-quest span { margin-inline-start: 8px; }
-  .story-quest progress { display: block; margin-top: 6px; }
+  /* 畫面使用角色頭頂的解鎖條，保留原生進度供輔助技術讀取。 */
+  .story-quest progress { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
   .story-overlay { position: absolute; z-index: 55; inset: 0; display: grid; align-items: end; justify-items: center; padding: 20px; background: rgb(0 0 0 / 25%); }
-  .in-dialogue > :is(.battle-hud, .tc-pause, .in-battle, .battle-announcements, .story-quest) {
+  .in-dialogue > :is(.battle-hud, .tc-pause, .in-battle, .battle-announcements) {
     visibility: hidden;
   }
   .picker-overlay { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0, 0, 0, 0.45); }

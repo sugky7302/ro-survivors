@@ -113,6 +113,13 @@
                 @if (card.subtitle) {
                   <small class="pk-sub" [class.pk-level]="card.subKey === 'skill.picker.level'">{{ card.subtitle }}</small>
                 }
+                @if (card.actualValues?.length) {
+                  <span class="pk-lines pk-actual">
+                    @for (value of card.actualValues; track $index) {
+                      <span>{{ value }}</span>
+                    }
+                  </span>
+                }
                 @if (card.effectRows.length || card.lines.length) {
                   <span class="pk-details">
                     @if (card.effectRows.length) {

@@ -1,10 +1,10 @@
 import { BOSS_TREE_RULES, type RunSnapshotV1 } from '../../saves/run-session';
 import type { LocalTowerReplay, TowerReplayInputRun, TowerReplayPick } from './tower.types';
 
-import { appendReplayInput } from './replay.rules';
 import type { BattleInitConfig } from '../../runtime/battle-init';
 import type { BattleState } from '../../runtime/battle-state';
 import type { BattleSummary } from '../../runtime/battle-summary';
+import { appendReplayInput } from './replay.rules';
 
 /** 目前場次的塔樓錄製輸入，交給結算時建立本機重播。 */
 interface TowerRecording {
@@ -50,6 +50,12 @@ export function buildArenaTowerReplay(
     ...(state.monsterScalingRules && { monsterScalingRules: 1 as const }),
     ...(state.projectileTargetsRules && { projectileTargetsRules: 1 as const }),
     ...(state.multiTargetRules && { multiTargetRules: 1 as const }),
+    ...(state.phasedSkills && { phasedSkills: state.phasedSkills }),
+    ...(state.monsterDefenseRules && { monsterDefenseRules: state.monsterDefenseRules }),
+    ...(state.mvpSkillRules && { mvpSkillRules: state.mvpSkillRules }),
+    ...(state.dodgeCounterRules && { dodgeCounterRules: state.dodgeCounterRules }),
+    ...(state.starSkillRules && { starSkillRules: state.starSkillRules }),
+    ...(state.talentGrowthRules && { talentGrowthRules: state.talentGrowthRules }),
     ...(state.skillAtomsRules && { skillAtomsRules: state.skillAtomsRules }),
     ...(state.stageRampRules && { stageRampRules: 1 as const }),
     ...(state.damagePotionRules && { damagePotionRules: 1 as const }),

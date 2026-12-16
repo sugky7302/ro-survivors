@@ -1,4 +1,5 @@
 {
+  "fieldAltar": "Approach the glowing altar to summon a mini-boss.",
   "emptyHand": "No eligible cards. Selection skipped.",
   "cursedChest": { "summoned": "The cursed chest summoned guards! Defeat them to open it.", "guarded": "The cursed chest is still guarded. Defeat the guards first." },
   "cardFeedback": { "evolve": "Evolution! Two skills fuse", "mechanic": "Mechanic unlocked" },

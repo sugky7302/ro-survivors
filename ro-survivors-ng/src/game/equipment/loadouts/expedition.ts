@@ -31,10 +31,18 @@ export const expeditionPlanSchema = z.object({
     id: expeditionId, name: z.string(), level: z.int().nonnegative(), rune: z.boolean().optional(),
     weight: z.literal([100, 150, 200]),
   })),
+  precision: z.int().nonnegative().optional(),
+  ferocity: z.int().nonnegative().optional(),
+  mastery: z.int().nonnegative().optional(),
+  talentDraws: z.int().min(0).max(2).optional(),
+  talentPool: z.record(expeditionId, z.int().positive()).optional(),
+  pickedTalents: z.record(expeditionId, z.int().positive()).optional(),
   limit: z.int().nonnegative(),
   core: expeditionId.nullable(),
   banished: z.array(expeditionId),
-}).refine(({ pool, limit, core, banished }) => {
+}).refine(({ pool, limit, core, banished, talentPool, pickedTalents }) => {
+  if (Object.entries(pickedTalents ?? {}).some(([id, value]) =>
+      !talentPool || !Object.hasOwn(talentPool, id) || value !== (talentPool[id] >= 4 ? talentPool[id] : 1))) return false;
   const ids = new Set(pool.map(skill => skill.id));
   return ids.size === pool.length && (limit === 0 || limit === expeditionBanishLimit(ids.size, true)) &&
     isEligibleSelection({ core, banished }, ids, limit > 0);

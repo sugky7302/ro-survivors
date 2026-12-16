@@ -1,5 +1,5 @@
+import { activeAdvancement, advancedJobNameKey } from '@game/characters';
 import { ExpeditionTabComponent } from './expedition-tab.component';
-import { activeAdvancement, advancedJobNameKey, secondarySpecialization } from '@game/characters';
 /**
  * 角色綜合面板主元件（web/pages/plaza/dialogs/character-panel，對齊原作 #charpanel）。
  * 提供 Base/Job 進度、Gearscore、八個分頁、配裝方案與 ESC 關閉。
@@ -9,56 +9,77 @@ import {
   afterNextRender,
   ChangeDetectionStrategy,
   Component,
-  ElementRef,
-  Injector,
-  ViewEncapsulation,
   computed,
+  ElementRef,
   inject,
+  Injector,
   input,
   linkedSignal,
   model,
   output,
   signal,
+  ViewEncapsulation,
 } from '@angular/core';
 import {
-  expeditionBanishAccess, normalizeAchievements, discardGear, setItemProtection, type AccountStash, type EquipmentReference, COSMETICS_STORAGE_KEY,
-  parseCosmeticCollection, wornCosmetics as getWornCosmetics, type CosmeticCollection,
-  type WornCosmetics, ACHIEVEMENT_STORAGE_KEY, progressionDyes, type AchievementProgress, canEquipPet,
-  parsePetCollection, PET_STORAGE_KEY, type PetCollection,
-} from '@game/inventory';
-import { socketCard, stripAllCards, unsocketCard, EquipmentSlotId } from '@game/items';
-import {
-  STAT_MINIMUM, baseExperienceToNext, canRaiseStat, initialStats, jobExperienceToNext,
-  remainingStatPoints, type Character, type PrimaryStat,
+  baseExperienceToNext, canRaiseStat, initialStats, jobExperienceToNext,
+  remainingStatPoints,
+  STAT_MINIMUM,
+  type Character, type PrimaryStat,
 } from '@game/characters';
-import { CharacterRepository } from '@web/adapters/character';
-import { bestClearedTowerFloor } from '@game/stages';
-import { progressRevision, readProgressValue } from '@web/adapters/save-game';
-import { equipmentNameKey } from '@web/ui/item';
 import {
-  type ExpeditionSelection, getEquipmentById, type ApplyPresetContext, type ApplyPresetResult, computeCharacterGearScore,
-  equipGearItem, hasNewEquipmentForCharacter, markEquipmentRead, moveEquippedCards, sellGearItem,
-  stripAllEquippedGear, stripEquippedCards, unequipGearSlot, canManageGearSockets,
+  canManageGearSockets,
+  computeCharacterGearScore,
+  equipGearItem,
+  getEquipmentById,
+  hasNewEquipmentForCharacter, markEquipmentRead, moveEquippedCards, sellGearItem,
+  stripAllEquippedGear, stripEquippedCards, unequipGearSlot,
+  type ApplyPresetContext, type ApplyPresetResult,
+  type ExpeditionSelection,
 } from '@game/equipment';
+import {
+  ACHIEVEMENT_STORAGE_KEY,
+  canEquipPet,
+  COSMETICS_STORAGE_KEY,
+  discardGear,
+  expeditionBanishAccess,
+  wornCosmetics as getWornCosmetics,
+  normalizeAchievements,
+  parseCosmeticCollection,
+  parsePetCollection, PET_STORAGE_KEY,
+  progressionDyes,
+  setItemProtection, type AccountStash,
+  type AchievementProgress,
+  type CosmeticCollection,
+  type EquipmentReference,
+  type PetCollection,
+  type WornCosmetics,
+} from '@game/inventory';
+import { EquipmentSlotId, socketCard, stripAllCards, unsocketCard } from '@game/items';
 import { getJob, jobTranslationKey, type JobId } from '@game/jobs';
 import {
-  SPEC_RESET_KAFRA_COST, TALENT_JOB_META, allocateTalent, deallocateTalent, getJobBranches,
-  talentBranchKey, getJobLineage, getRemainingTalentPoints, getTalentById, resetJobTalents,
-  resetSpecialization,
+  allocateTalent, deallocateTalent,
+  equippedRuneKeys,
+  getJobLineage, getRemainingTalentPoints, getTalentById, resetJobTalents,
 } from '@game/skills';
-import { LoadoutPresetsDialogComponent } from '@web/ui/loadout-presets';
-import { isStylistLookAllowed } from '@web/adapters/manage-cosmetics';
-import { CosmeticWardrobeComponent } from '@web/ui/manage-cosmetics';
-import { PetRosterComponent } from '@web/ui/manage-pets';
-import { LOCAL_STORAGE_PORT } from '@web/adapters/storage';
+import { bestClearedTowerFloor } from '@game/stages';
 import { AssetManifestService } from '@web/adapters/assets';
+import { CharacterRepository } from '@web/adapters/character';
 import { TranslatePipe, TranslateService } from '@web/adapters/locale';
+import { isStylistLookAllowed } from '@web/adapters/manage-cosmetics';
+import { progressRevision, readProgressValue } from '@web/adapters/save-game';
+import { LOCAL_STORAGE_PORT } from '@web/adapters/storage';
 import {
-  RoButtonDirective, OverlayHostComponent, OverlayService, RoTabsComponent, RoWindowComponent,
+  OverlayHostComponent, OverlayService,
+  RoButtonDirective,
+  RoTabsComponent, RoWindowComponent,
   type RoTabItem,
 } from '@web/ui/controls';
-import type { CharacterPanelChangeEvent, CharacterPanelTab } from '../model/character-panel.types';
+import { equipmentNameKey } from '@web/ui/item';
+import { LoadoutPresetsDialogComponent } from '@web/ui/loadout-presets';
+import { CosmeticWardrobeComponent } from '@web/ui/manage-cosmetics';
+import { PetRosterComponent } from '@web/ui/manage-pets';
 import { gearCardSlots } from '../model/card-panel-details';
+import type { CharacterPanelChangeEvent, CharacterPanelTab } from '../model/character-panel.types';
 import { CardSocketPanelComponent } from './card-socket-panel.component';
 import { CardsTabComponent } from './cards-tab.component';
 import { EquipTabComponent } from './equip-tab.component';
@@ -217,8 +238,6 @@ import { TalentsTabComponent } from './talents-tab.component';
               (allocateTalent)="onAllocateTalent($event)"
               (deallocateTalent)="onDeallocateTalent($event)"
               (resetTalents)="onResetTalents($event)"
-              (resetSpec)="onResetSpec()"
-              (chooseSpec)="onChooseSpec($event)"
             />
           }
         }
@@ -371,13 +390,13 @@ export class CharacterPanelComponent {
     const hasNew = this.hasNewEquip();
     return [
       { id: 'equip', label: this.i18n.translate('character.tabs.equipment'), hasNew },
+      { id: 'expedition', label: this.i18n.translate('character.tabs.expedition') },
       { id: 'inv', label: this.i18n.translate('character.tabs.inventory'), hasNew },
       { id: 'cards', label: this.i18n.translate('character.tabs.cards') },
       { id: 'pets', label: this.i18n.translate('character.tabs.pets') },
       { id: 'cos', label: this.i18n.translate('character.tabs.cosmetics') },
       { id: 'stats', label: this.i18n.translate('character.tabs.status') },
       { id: 'talents', label: this.i18n.translate('character.tabs.job') },
-      { id: 'expedition', label: this.i18n.translate('character.tabs.expedition') },
     ];
   });
 
@@ -633,16 +652,16 @@ export class CharacterPanelComponent {
     });
   }
 
-  /** 依目前兩個專精驗證配點，保留既有第一專精。 */
+  /** 以目前角色的職業、路線及符文資格解鎖天賦卡。 */
   onAllocateTalent(talentId: string): void {
     const char = this.character();
     const job = this.talentJob();
     const node = getTalentById(talentId);
-    if (node?.job === job && (TALENT_JOB_META[job]?.rank ?? 1) >= 2 && char.spec === undefined) return;
-    const res = allocateTalent(talentId, job, char.jobLevel, char.talents, char.spec, char);
+    const res = allocateTalent(talentId, job, char.jobLevel, char.talents, char.spec, char,
+      node ? undefined : equippedRuneKeys(char, this.stash().inventory));
     if (!res.changed) return;
     this.stateChanged.emit({
-      character: { ...char, talents: res.talents, spec: res.spec },
+      character: { ...char, talents: res.talents },
       stash: this.stash(),
     });
   }
@@ -657,26 +676,7 @@ export class CharacterPanelComponent {
     });
   }
 
-  /** 確認期間若角色或專精已變動，捨棄舊操作。 */
-  async onChooseSpec(branchIndex: number): Promise<void> {
-    const current = this.character();
-    const job = this.talentJob();
-    const branch = getJobBranches(job).find(({ index }) => index === branchIndex);
-    const secondary = current.spec !== undefined;
-    if (secondary && (!activeAdvancement(current) || secondarySpecialization(current) !== undefined ||
-        current.spec === branchIndex)) return;
-    if (!branch || (TALENT_JOB_META[job]?.rank ?? 1) < 2) return;
-    const accepted = await this.confirm('talent.specialization.title', 'talent.specialization.choose',
-      activeAdvancement(current) ? 'talent.specialization.confirmAdvanced' : 'talent.specialization.confirmChoose',
-      { branch: this.i18n.t(talentBranchKey(job, branch, 'name')), job: this.jobDisplayName(current), price: SPEC_RESET_KAFRA_COST },
-    );
-    const character = this.character();
-    if (!accepted || character.id !== current.id || this.talentJob() !== job ||
-        character.spec !== current.spec || character.secondarySpec !== current.secondarySpec ||
-        activeAdvancement(character) !== activeAdvancement(current)) return;
-    this.stateChanged.emit({ character: { ...character, ...(secondary ? { secondarySpec: branchIndex } : { spec: branchIndex }) }, stash: this.stash() });
-  }
-
+  /** 確認後免費清除指定職業配點，切換角色時捨棄操作。 */
   async onResetTalents(jobId: JobId): Promise<void> {
     const before = this.character();
     const job = this.talentJob();
@@ -688,35 +688,6 @@ export class CharacterPanelComponent {
     this.stateChanged.emit({
       character: { ...char, talents: nextTalents },
       stash: this.stash(),
-    });
-  }
-
-  /** 確認專精重置。點數不足時顯示費用、餘額及不足原因。 */
-  /** 一次扣款清除目前職業兩個專精與其天賦。 */
-  async onResetSpec(): Promise<void> {
-    const before = this.character();
-    const job = this.talentJob();
-    if (before.spec === undefined || (TALENT_JOB_META[job]?.rank ?? 1) < 2) return;
-    const title = 'talent.specialization.reset';
-    const message = activeAdvancement(before) ? 'talent.specialization.resetAdvanced' : 'talent.specialization.confirmReset';
-    const args = { price: SPEC_RESET_KAFRA_COST, job: this.jobDisplayName(before), kafra: this.stash().kafra };
-    if (args.kafra < args.price) {
-      await this.overlay.openDialog({
-        title: this.i18n.translate(title),
-        message: this.i18n.translate(message, args),
-        warning: this.i18n.translate('character.panel.youDoNotHaveEnoughKafra'),
-        actions: [{ id: 'close', label: this.i18n.translate('global.close') }],
-      });
-      return;
-    }
-    if (!(await this.confirm(title, 'talent.actions.confirmReset', message, args))) return;
-    const char = this.character();
-    if (char.id !== before.id || this.talentJob() !== job || char.spec !== before.spec || char.secondarySpec !== before.secondarySpec) return;
-    const res = resetSpecialization(char.talents, job, this.stash().kafra, char.spec);
-    if (!res.ok) return;
-    this.stateChanged.emit({
-      character: { ...char, talents: res.talents, spec: undefined, secondarySpec: undefined },
-      stash: { ...this.stash(), kafra: res.kafraRemaining },
     });
   }
 

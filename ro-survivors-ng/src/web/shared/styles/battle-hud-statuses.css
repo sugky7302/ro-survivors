@@ -12,7 +12,7 @@
 .status-row {
   display: flex;
   flex-wrap: wrap;
-  direction: rtl;
+  direction: ltr;
   gap: 4px;
 }
 

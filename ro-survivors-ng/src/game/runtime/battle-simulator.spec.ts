@@ -1,21 +1,21 @@
 import { describe, expect, it } from 'vitest';
 
-import { type GearInstance, normalizeAccountStash } from '../inventory/account-stash';
-import { DEFAULT_CHARACTER_LOOK, createCharacter } from '../characters/character.rules';
 import { initialStats, jobExperienceToNext } from '../characters/character-growth.rules';
+import { DEFAULT_CHARACTER_LOOK, createCharacter } from '../characters/character.rules';
 import { DEFAULT_DIFFICULTY } from '../difficulty/difficulty.catalog';
 import { ForgeQuality } from '../equipment/forge.constants';
 import { rollForgePilot } from '../equipment/forge.rules';
+import { type GearInstance, normalizeAccountStash } from '../inventory/account-stash';
 import { decodeRunSnapshot, encodeRunSnapshot, isRunSnapshotV1 } from '../saves/run-session/snapshot-codec';
 
-import { createBattleSimulator } from './battle-simulator';
-import { runBattleSteps } from './battle-fixed-step';
 import type { BattleEvent } from '../events/battle-event';
-import type { BattleInitConfig } from './battle-init';
 import type { BattlePickerChoice } from '../progression/picker-state';
-import type { BattleSimulator } from './simulator';
-import type { BattleState } from './battle-state';
 import { resolveStageScript } from '../spawning/wave-spawner';
+import { runBattleSteps } from './battle-fixed-step';
+import type { BattleInitConfig } from './battle-init';
+import { createBattleSimulator } from './battle-simulator';
+import type { BattleState } from './battle-state';
+import type { BattleSimulator } from './simulator';
 
 function createSeededRng(seed = 20261206): () => number {
   let s = seed >>> 0;
@@ -796,9 +796,9 @@ describe('DefaultBattleSimulator 端對端無畫面戰鬥模擬', () => {
   });
 
   it.each([
-    { earlyExpRules: false, expected: { hp: 154, kills: 34, level: 4, exp: 6, x: 1506, y: 1474, dmg: 1347 } },
-    // 新局依第一波的平均經驗掉落結晶。較晚升級會改變選卡時機與後續傷害。
-    { earlyExpRules: true, expected: { hp: 156, kills: 24, level: 4, exp: 6, x: 1506, y: 1474, dmg: 826 } },
+    { earlyExpRules: false, expected: { hp: 154, kills: 22, level: 3, exp: 8, x: 1506, y: 1474, dmg: 906 } },
+    // 新局依怪物等級計入防禦，擊殺時機會影響結晶拾取及後續選卡。
+    { earlyExpRules: true, expected: { hp: 131, kills: 20, level: 3, exp: 7, x: 1506, y: 1474, dmg: 817 } },
   ])('無天賦時前期經驗規則 $earlyExpRules 維持固定種子的 60 秒戰鬥結果',
     ({ earlyExpRules, expected }) => {
       const sim = createBattleSimulator();
@@ -816,7 +816,7 @@ describe('DefaultBattleSimulator 端對端無畫面戰鬥模擬', () => {
         if (state.phase === 'picker') sim.choosePickerOption(0);
       }
       const end = sim.getState();
-      // 舊重播鎖定既有結果，新局則鎖定提早取得選卡後的結果。
+      // 舊重播鎖定既有結果，新局則鎖定怪物縮放與經驗規則共同作用的結果。
       expect({
         hp: end.player.hp,
         kills: end.wave.kills,

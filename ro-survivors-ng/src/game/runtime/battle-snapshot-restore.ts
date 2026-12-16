@@ -1,44 +1,46 @@
-import { restoreBonuses, restoreLedger, restorePlayerStatuses } from './snapshot-sections';
-import { arenaVersionRules } from '../modes/expedition/expedition-config';
-import { fieldRouteSchema } from '../stages/first-expedition';
-import { expeditionPlanSchema } from '../equipment/loadouts/expedition';
-import { snapshotSkillsValid } from './snapshot-skills';
-import { restoreMirror } from '../skills/mirror-image';
-import { restoreBossPhase } from '../bosses/boss-phases';
-import { restoreHunt } from '../modes/expedition/hunt';
-import { createGearEffectState, restoreGearEffectState } from '../equipment/gear-effects/gear-effect-state';
-import { skillAtomSnapshotSchema } from '../skills/skill-atom-snapshot';
-import { isGearInstance } from '../inventory/account-stash';
-import { SECOND_JOB_SKILLS } from '../skills/second-job-skills.catalog';
+import {
+  connectedWalkablePoints,
+  createLcg as createBattleReplayRng, createMulberry32,
+  nearestWalkablePoint,
+} from '@engine';
 import type { PerkId } from '../achievements/achievement-catalog.schema';
+import { restoreBossPhase } from '../bosses/boss-phases';
+import { bossDirectorSnapshotSchema } from '../bosses/boss-tree-snapshot';
+import { passiveBonuses, rollPassiveBonuses } from '../characters/stats/passive-upgrade';
+import { expRequiredForLevel } from '../combat/battle-constants';
 import { normalizeDifficulty } from '../difficulty/difficulty.rules';
 import type { DifficultyConfig } from '../difficulty/difficulty.types';
-import { PET_CATALOG } from '../pets/pet.rules';
-import { restoreRunSnapshot } from '../saves/run-session/snapshot-codec';
-import type { RunSnapshotV1 } from '../saves/run-session/run-snapshot';
-import type { SkillGroundCast } from '../skills/skill-execution-host';
-import { loadPickerHand, migrateUpgradeEntry, readPerkCount } from '../progression/run-picker-snapshot';
-import { nonNegativeNumber, restorePyramidPlayer, restoreOverflowWeapon, snapshotRecord } from '../saves/run-session/pyramid-snapshot';
-import { festivalReplacesMvpClock } from '../modes/festival';
-import {
-  connectedWalkablePoints, nearestWalkablePoint, createLcg as createBattleReplayRng, createMulberry32,
-} from '@engine';
-import { createBattlePet } from '../pets/battle-pet';
-import { bossDirectorSnapshotSchema } from '../bosses/boss-tree-snapshot';
-import { resolveFestivalActivity, resolveStageStory, stageRegistry } from '../stages/gameplay-registry';
-import { expRequiredForLevel } from '../combat/battle-constants';
-import { BattlePickerChoiceKind, type BattlePickerChoice } from '../progression/picker-state';
-import type { BattleInitConfig } from './battle-init';
-import type { BattleSkillUpgradeEntry } from '../skills/skill-state';
-import type { BattleState } from './battle-state';
-import { ACTIVE_SKILL_SPECS, PASSIVE_SKILL_SPECS } from '../skills/skill-specs.catalog';
+import { createGearEffectState, restoreGearEffectState } from '../equipment/gear-effects/gear-effect-state';
+import { expeditionPlanSchema } from '../equipment/loadouts/expedition';
+import { isGearInstance } from '../inventory/account-stash';
 import { type RuntimePickup, isGemIcon } from '../loot/loot-system';
+import { arenaVersionRules } from '../modes/expedition/expedition-config';
+import { restoreHunt } from '../modes/expedition/hunt';
+import { festivalReplacesMvpClock } from '../modes/festival';
+import { createBattlePet } from '../pets/battle-pet';
+import { PET_CATALOG } from '../pets/pet.rules';
+import { type BattlePickerChoice, BattlePickerChoiceKind } from '../progression/picker-state';
 import { createPickerState, passiveUpgradeLines } from '../progression/picker-system';
-import { passiveBonuses, rollPassiveBonuses } from '../characters/stats/passive-upgrade';
+import { loadPickerHand, migrateUpgradeEntry, readPerkCount } from '../progression/run-picker-snapshot';
+import { nonNegativeNumber, restoreOverflowWeapon, restorePyramidPlayer, snapshotRecord } from '../saves/run-session/pyramid-snapshot';
+import type { RunSnapshotV1 } from '../saves/run-session/run-snapshot';
+import { restoreRunSnapshot } from '../saves/run-session/snapshot-codec';
+import { restoreMirror } from '../skills/mirror-image';
+import { SECOND_JOB_SKILLS } from '../skills/second-job-skills.catalog';
+import { skillAtomSnapshotSchema } from '../skills/skill-atom-snapshot';
+import type { SkillGroundCast } from '../skills/skill-execution-host';
 import { type RuntimeSkillSlot, applySkillUpgrade, createRuntimeSkillSlot } from '../skills/skill-executor';
-import { type RuntimeMonster, createRuntimeMonster, T3_CASTER_INTERVAL_SEC, findCurrentWave } from '../spawning/wave-spawner';
+import { ACTIVE_SKILL_SPECS, PASSIVE_SKILL_SPECS } from '../skills/skill-specs.catalog';
+import type { BattleSkillUpgradeEntry } from '../skills/skill-state';
+import { type RuntimeMonster, T3_CASTER_INTERVAL_SEC, createRuntimeMonster, findCurrentWave } from '../spawning/wave-spawner';
+import { fieldRouteSchema } from '../stages/first-expedition';
+import { resolveFestivalActivity, resolveStageStory, stageRegistry } from '../stages/gameplay-registry';
+import type { BattleInitConfig } from './battle-init';
 import { RUN_PICKUP_KINDS } from './battle-runtime-state';
 import type { BattleSimulationContext } from './battle-simulation-context';
+import type { BattleState } from './battle-state';
+import { restoreBonuses, restoreLedger, restorePlayerStatuses } from './snapshot-sections';
+import { snapshotSkillsValid } from './snapshot-skills';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattleSnapshotRestore = Pick<BattleSimulationContext,
@@ -97,6 +99,11 @@ export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV
     overflowRules: snap.overflowRules === 1,
     secondJobSkillRules: snap.secondJobSkillRules === 1,
     phasedSkills: snap.phasedSkills === 1,
+    monsterDefenseRules: snap.monsterDefenseRules === 1,
+    mvpSkillRules: snap.mvpSkillRules === 1,
+    dodgeCounterRules: snap.dodgeCounterRules === 1,
+    starSkillRules: snap.starSkillRules === 1,
+    talentGrowthRules: snap.talentGrowthRules === 1,
     skillPoolRules: snap.skillPoolRules === 1,
     earlyExpRules: snap.earlyExpRules === 1,
     ...arenaVersionRules(undefined, snap),
@@ -129,6 +136,9 @@ export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV
   if (route && this.waveState.fieldRoute) this.waveState.fieldRoute = route;
   this.config = { ...this.config, expeditionPlan: snap.skillPoolRules === 1
     ? expeditionPlanSchema.safeParse(snap.expeditionPlan).data : undefined };
+  const plan = this.config.expeditionPlan;
+  this.config = { ...this.config, character: { ...this.config.character,
+    talents: { ...config.testInitialTalentEffects, ...plan?.pickedTalents } } };
   this.cheat = snap.cheat;
   if (this.endless && snap.cheat) {
     this.endless.score = snap.cheat.towerScore ?? 0;

@@ -3,6 +3,7 @@ import type { NumberDisplay } from '@web/shared/number-format';
 
 export const SETTINGS_KEY = 'ro-survivors:settings';
 
+export const DAMAGE_NUMBER_SCALES = [0.8, 1.2, 1.5, 1.8] as const;
 export const UI_SCALES = [0, 0.8, 0.9, 1, 1.15, 1.35, 1.55] as const;
 export const FRAME_RATES = [30, 60, 120] as const;
 export const COLOR_THEMES = ['system', 'light', 'dark'] as const;
@@ -16,6 +17,7 @@ type Quality = (typeof QUALITY_OPTIONS)[number];
 /** 本機遊戲偏好。缺少的欄位由 normalizePreferences 補上預設值。 */
 export interface PlayerPreferences extends AudioConfig {
   readonly colorTheme: ColorTheme;
+  readonly damageNumberScale: (typeof DAMAGE_NUMBER_SCALES)[number];
   readonly damageNumbers: boolean;
   readonly straightNumbers: boolean;
   /** 多段技能只顯示頭頂的累加統計，不再逐擊各跳一個數字（減少畫面雜亂）。 */
@@ -43,6 +45,7 @@ export interface PlayerPreferences extends AudioConfig {
 export const DEFAULT_PREFERENCES: PlayerPreferences = {
   ...DEFAULT_AUDIO_CONFIG,
   colorTheme: 'system',
+  damageNumberScale: 1.2,
   damageNumbers: true,
   straightNumbers: false,
   comboSummaryOnly: false,
@@ -73,7 +76,7 @@ const RESET_FIELDS = {
   sound: ['master', 'music', 'sfx', 'ambient', 'ui', 'muted', 'muteHidden', 'cumulativeHitPitch'],
   graphics: ['colorTheme', 'fxOpacity', 'fxQuality', 'resolution', 'fpsCap', 'fpsLimit', 'weatherFx'],
   game: [
-    'damageNumbers', 'straightNumbers', 'comboSummaryOnly', 'numberDisplay', 'screenShake', 'criticalScreenShake',
+    'damageNumbers', 'damageNumberScale', 'straightNumbers', 'comboSummaryOnly', 'numberDisplay', 'screenShake', 'criticalScreenShake',
     'criticalVibration',
     'autoPause', 'uiScale', 'expandedContent', 'cheatsEnabled',
   ],
@@ -112,6 +115,7 @@ export function normalizePreferences(
     muted: bool('muted'),
     muteHidden: bool('muteHidden'),
     colorTheme: select('colorTheme', COLOR_THEMES, defaults.colorTheme),
+    damageNumberScale: select('damageNumberScale', DAMAGE_NUMBER_SCALES, defaults.damageNumberScale),
     damageNumbers: bool('damageNumbers'),
     straightNumbers: bool('straightNumbers'),
     comboSummaryOnly: bool('comboSummaryOnly'),

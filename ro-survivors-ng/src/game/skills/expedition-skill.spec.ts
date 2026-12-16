@@ -1,3 +1,6 @@
+import { computeSkillPower } from '../combat/damage-pipeline';
+import { legacyExpedition } from '../testing/legacy-expedition';
+import { DefaultBattleSimulator } from '../runtime/battle-simulator';
 import { describe, expect, it } from 'vitest';
 import { BASE_SKILL_TAGS, SKILL_DIMENSIONS, compileSkillTags, matchesSkillTags, runtimeSkillTags } from './expedition-skill';
 import { skillLevelMultiplier } from './skill-level-curve.rules';
@@ -38,4 +41,18 @@ describe('出征技能', () => {
     expect(skillLevelMultiplier(1, level - 1)).toBeCloseTo(multiplier, 10);
     expect(skillLevelMultiplier(0, level)).toBe(1);
   });
+});
+
+it('新制副素質按總值加成，不讀取攻速、生命或尋寶倍率', () => {
+  const sim = new DefaultBattleSimulator();
+  sim.init({ ...legacyExpedition().setup, stageId: 'prontera', talentGrowthRules: true });
+  const derived = sim.derived;
+  expect(derived.scalingStats).toEqual({ agi: sim.stats.agi, vit: sim.stats.vit, luk: sim.stats.luk });
+  for (const [id, stat] of [['shuriken', 'agi'], ['shield_bash', 'vit'], ['advanced_falcon_assault', 'luk']] as const) {
+    expect(matchesSkillTags(runtimeSkillTags(id), compileSkillTags([stat]))).toBe(true);
+    const spec = ACTIVE_SKILL_SPECS[id];
+    const base = computeSkillPower(spec, { ...derived, scalingStats: undefined });
+    const scalingStats = { agi: 0, vit: 0, luk: 0, [stat]: 100 };
+    expect(computeSkillPower(spec, { ...derived, scalingStats })).toBeCloseTo(base * 1.5);
+  }
 });

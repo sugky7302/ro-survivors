@@ -1,10 +1,11 @@
+import { hasCounterKick } from '../../skills/job-skill-pool.catalog';
+import { MVP_SKILL_SCALES } from '../../combat/boss-multipliers';
 import type { RunSnapshotV1 } from '../../saves/run-session';
 import type { LocalTowerReplay } from '../endless-tower/tower.types';
-import type { WalkGrid } from '@engine';
 
+import { createLcg as createBattleReplayRng } from '@engine';
 import type { BattleInitConfig } from '../../runtime/battle-init';
 import type { BattleMapBounds } from '../../runtime/battle-input';
-import { createLcg as createBattleReplayRng } from '@engine';
 import type { StoryController } from '../../story/story-runtime';
 
 /** 依新局、續玩或重播選用規則。缺省的舊旗標保持舊行為。 */
@@ -89,8 +90,17 @@ export function expeditionConfigs(
     expandedContent,
     seed,
   };
-  const route = stageId !== 'endless' && !story && !replay && !config.training && !config.isStory
-    ? { phasedSkills: true, ...(stageId === 'prontera' && { firstExpedition: true }) } : {};
+  const route = {
+    starSkillRules: replay ? replay.starSkillRules === 1 :
+      (config.character.promotion ?? config.character.job) === 'star_gladiator',
+    dodgeCounterRules: replay ? replay.dodgeCounterRules === 1 : hasCounterKick(config.character.job),
+    mvpSkillRules: replay ? replay.mvpSkillRules === 1 :
+      Object.hasOwn(MVP_SKILL_SCALES, config.character.promotion ?? config.character.job),
+    talentGrowthRules: !replay || replay.talentGrowthRules === 1,
+    monsterDefenseRules: !replay || replay.monsterDefenseRules === 1,
+    phasedSkills: !replay || replay.phasedSkills === 1,
+    ...(stageId === 'prontera' && !story && !replay && !config.training && !config.isStory && { firstExpedition: true }),
+  };
   const base = {
     ...baseInit, ...rules, ...route,
     ...(debugEvents && { debugEvents: true }),

@@ -62,7 +62,7 @@ async function openPicker(view: PickerView = picker(), settle = true) {
   await TestBed.configureTestingModule({ imports: [LevelUpPickerComponent] }).compileComponents();
   const i18n = TestBed.inject(TranslateService);
   await i18n.setLocale('zh-TW');
-  await i18n.preloadDomains(['skill', 'equipment', 'battle', 'hud']);
+  await i18n.preloadDomains(['skill', 'equipment', 'battle', 'hud', 'talent']);
   // 出現動畫以 setTimeout 計時，用假計時器讓測試能精確停在動畫期間或直接跳過。
   vi.useFakeTimers();
   const fixture = TestBed.createComponent(LevelUpPickerComponent);
@@ -84,6 +84,17 @@ describe('LevelUpPickerComponent', () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
+  });
+
+  it('獨立天賦手牌不重複顯示升級收益與技能槽', async () => {
+    const choices = ['mastery', 'precision', 'ferocity'].map(id => ({
+      id: 'talent:' + id, titleKey: 'talent.pool.' + id, descriptionKey: 'talent.pool.' + id + 'Effect', icon: 'sm_bash',
+    }));
+    const { root, textOf } = await openPicker({ ...picker(), choices });
+    expect(textOf('#pk-title')).toBe('選擇一項天賦');
+    expect(root.querySelector('#pk-gain, #lu-sockets, #pk-sub')).toBeNull();
+    expect(root.querySelectorAll('.pk-slot')).toHaveLength(3);
+    expect(root.textContent).toContain('戰鬥精通');
   });
 
   it.each(['level', 'chest'] as const)('%s 選卡顯示品級名稱與標題色帶，優秀以上另有光暈', async (source) => {
@@ -150,6 +161,19 @@ describe('LevelUpPickerComponent', () => {
     expect(textOf('.skill-slot .lvl')).toBe('2');
     expect(textOf('#pk-sub')).toBe('強化技能');
     expect(textOf('#lu-sockets > small')).toBe('欄位已滿：現在只能強化這些技能。');
+  });
+
+  it('升級卡把實際變化與額外詞綴分開顯示', async () => {
+    const view = picker();
+    const { textOf } = await openPicker({ ...view, choices: [{
+      id: 'up:soul_strike:targets:3', titleKey: 'skill.soulStrike.name', icon: 'mg_soulstrike',
+      subKey: 'skill.picker.level', descriptionKey: 'skill.picker.level', descriptionArgs: { n: 3 },
+      fromLevel: 1, actualValues: ['每擊傷害 100 → 130'], effectRows: [{ label: '目標數', amount: '+1' }],
+    }] });
+    expect(textOf('.pk-level')).toBe('Lv.1 → Lv.3');
+    expect(textOf('.pk-actual')).toContain('每擊傷害 100 → 130');
+    expect(textOf('.pk-details')).not.toContain('額外詞綴');
+    expect(textOf('.pk-effects')).toContain('+1');
   });
 
   it('開啟選卡後收到欄位資料時顯示技能 0/4 與五個格子', async () => {

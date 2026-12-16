@@ -212,7 +212,6 @@
       "missingItem": "Você não tem mais {item}.",
       "missingPet": "Você não tem mais {pet}.",
       "otherJob": "Os talentos são de outra classe: ficam os atuais.",
-      "otherSpec": "Os talentos são de outra especialização: ficam os atuais (mude-a no painel).",
       "unspentTalents": "{n} pontos de talento não puderam ser colocados.",
       "wornByOther": "{char} está usando {item}."
     }

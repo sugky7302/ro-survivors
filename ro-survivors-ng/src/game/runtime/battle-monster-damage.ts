@@ -1,20 +1,16 @@
-import { getSkillTags } from '../skills/skills.rules';
-import { drainWithHunterFly, orcDamageFactor } from '../cards/regional-effects';
-import { TriggerEvent } from '../equipment/gear-effects/trigger-event';
-import { triggerAt } from './battle-gear-triggers';
 import { activateBossFury, limitBossDamage } from '../bosses/boss-phases';
-import type { SkillAtomTask } from '../skills/skill-atom-types';
-import { SECOND_JOB_SKILLS } from '../skills/second-job-skills.catalog';
-import { SkillTag } from '../skills/skill.constants';
-import { MonsterTier } from '../monsters/monster.constants';
-import type { SkillHitContext } from '../skills/skill-execution-host';
-import { LUK_CRIT_PER_POINT } from '../combat/formulas';
-import { STILL_THRESHOLD_SEC, comboDamageMultiplier, ZERO_DAMAGE_SKILL_IDS } from '../combat/battle-constants';
-import type { BattleEvent } from '../events/battle-event';
-import type { DamageNumberSeries } from '../events/combat';
+import { drainWithHunterFly, orcDamageFactor } from '../cards/regional-effects';
+import { queryTalentExt } from '../characters/stats/compute-battle-stats';
+import { comboDamageMultiplier, STILL_THRESHOLD_SEC, ZERO_DAMAGE_SKILL_IDS } from '../combat/battle-constants';
 import type { HitModifiers } from '../combat/damage-factors';
 import { applyHitStatuses, computeSkillDamage, isPlayerLowHp } from '../combat/damage-pipeline';
-import { evaluateDamageMultHooks, runHitHooks } from '../talents/talent-hooks';
+import { LUK_CRIT_PER_POINT } from '../combat/formulas';
+import { applySpark, artisanStrike, bloodDebtMultiplier } from '../equipment/gear-effects/gear-effect-runtime';
+import { countGearTrigger } from '../equipment/gear-effects/gear-effect-state';
+import { TriggerEvent } from '../equipment/gear-effects/trigger-event';
+import type { BattleEvent } from '../events/battle-event';
+import type { DamageNumberSeries } from '../events/combat';
+import { MonsterTier } from '../monsters/monster.constants';
 import {
   battleSkillHitSound,
   COLD_BOLT_ICE_HIT_SFX,
@@ -23,14 +19,16 @@ import {
   skillCastVolume,
   skillHitVolume,
 } from '../skills/battle-skill-audio';
+import { SECOND_JOB_SKILLS } from '../skills/second-job-skills.catalog';
+import type { SkillAtomTask } from '../skills/skill-atom-types';
+import type { SkillHitContext } from '../skills/skill-execution-host';
 import { ACTIVE_SKILL_SPECS } from '../skills/skill-specs.catalog';
 import type { SkillHitFlags } from '../skills/skill-specs.schema';
-import { executeActiveSkill } from '../skills/active-skill-casts';
-import { createRuntimeSkillSlot } from '../skills/skill-slots';
-import { countGearTrigger, gearCooldownReady, setGearCooldown } from '../equipment/gear-effects/gear-effect-state';
-import { applySpark, artisanStrike, bloodDebtMultiplier } from '../equipment/gear-effects/gear-effect-runtime';
-import { queryTalentExt } from '../characters/stats/compute-battle-stats';
+import { SkillTag } from '../skills/skill.constants';
+import { getSkillTags } from '../skills/skills.rules';
 import { MONSTER_HURT_ANIMATION_MS, type RuntimeMonster } from '../spawning/wave-spawner';
+import { evaluateDamageMultHooks, runHitHooks } from '../talents/talent-hooks';
+import { triggerAreaSpell, triggerAt } from './battle-gear-triggers';
 import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
@@ -41,8 +39,8 @@ type BattleMonsterDamage = Pick<BattleSimulationContext,
   | 'derived' | 'difficulty' | 'elapsedMs' | 'emitHitFeedback'
   | 'emitSkillHitSound' | 'events' | 'expandedContent' | 'findEnemiesInRadius' | 'getBuffSnapshot'
   | 'getPlayerStatusModifiers' | 'healPlayer' | 'hookState' | 'hp' | 'killMonster' | 'loadout'
-  | 'monsters' | 'overflowRules' | 'presentMonsterHit' | 'recordSkillDamage' | 'rng'
-  | 'scheduled' | 'secondJobSkillRules'
+  | 'monsterScalingRules' | 'monsters' | 'overflowRules' | 'presentMonsterHit' | 'recordSkillDamage' | 'rng' | 'ruwachHealCount'
+  | 'ruwachHealUntil' | 'scheduled' | 'secondJobSkillRules' | 'soulCharge' | 'soulChargeAppliedAtMs'
   | 'spendBuff' | 'stats' | 'stillTimeSec' | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers' | 'skillAtomsRules' | 'skills'
   | 'damageMonsterWithPipeline' | 'toHitHookTarget' | 'tryInflictMonsterExpandedStatuses'
   | 'zeroDamageSkillRules' | 'waveState'
@@ -126,6 +124,7 @@ function triggerTimeholderCard(
 export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
     readonly monster: RuntimeMonster;
     readonly rawDamage: number;
+    readonly zonePulse?: true;
     readonly modifiers?: HitModifiers;
     readonly skillId: string;
     readonly part?: string;
@@ -145,12 +144,16 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
   const { monster } = params;
   if (!this.canTargetMonster(monster)) return;
   // 原作 dmg 0 的技能（`Ye("frost_diver"…, dmg:F(0))`）只套用命中狀態，不造成傷害。
+  // 太陽的溫暖本體只建立光環，只有正式區域脈衝可以使用技能處理器設定的傷害。
+  const warmthPulse = this.config.starSkillRules && params.zonePulse && params.skillId === 'warmth_sun';
   const zeroDamageHit = this.zeroDamageSkillRules &&
-    (params.rawDamage <= 0 || ZERO_DAMAGE_SKILL_IDS.has(params.skillId));
+    (params.rawDamage <= 0 || (!warmthPulse && ZERO_DAMAGE_SKILL_IDS.has(params.skillId)));
   if (zeroDamageHit) {
     this.applyZeroDamageHit(monster, params);
     return;
   }
+  const shadow = params.skillId === 'meteor_storm' && this.config.character.talents['wizard.shadow'] === 5;
+  if (shadow) params = { ...params, element: 'dark', hitFlags: { ...params.hitFlags, burn: 0 } };
   const extraEcho = params.hitContext?.extraEcho === true;
   const suppressProcs = extraEcho || params.hitContext?.suppressEquipmentProcs === true || (this.overflowRules && params.autoCast === true);
   const guardReduction = this.bossAttacks.guardReduction(monster, this.elapsedMs);
@@ -158,6 +161,7 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
   const buffs = this.getBuffSnapshot();
   const lowHp = isPlayerLowHp(this.hp, this.stats.maxHp, this.derived.berserk);
   const talentDamageMult = evaluateDamageMultHooks({
+    grouped: this.config.talentGrowthRules,
     skillId: params.skillId,
     part: params.part,
     isBasic: params.isBasic,
@@ -206,7 +210,7 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
   const element = endow ? SkillTag.Earth : params.element;
   const rolled = computeSkillDamage({
     rawDamage: effectiveRawDamage,
-    modifiers: params.modifiers,
+    modifiers: this.config.training ? { ...params.modifiers, details: true } : params.modifiers,
     overflowRules: this.overflowRules,
     attackMultiplier: params.hitContext?.attackMultiplier,
     skillId: params.skillId,
@@ -218,11 +222,16 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
     buffs,
     talentDamageMult: talentDamageMult * (1 - guardReduction),
     playerJobId: this.config.character.job,
+    mvpJob: this.config.mvpSkillRules && monster.tier === MonsterTier.Mvp
+      ? this.config.character.promotion ?? this.config.character.job : undefined,
     lowHp,
     playerStill: this.stillTimeSec > STILL_THRESHOLD_SEC,
     comboDmgMult: comboDamageMultiplier(this.combo.count),
     easyMode: this.difficulty.easy === 1,
     monsterDefId: monster.defId,
+    // 舊重播即使支援怪物等級縮放，也必須保留當時的零防禦。
+    monsterLevel: this.monsterScalingRules && this.config.monsterDefenseRules !== false
+      ? this.waveState.script.mobLevels?.[monster.defId] ?? monster.def.level : 0,
     monsterUndead: monster.def.undead,
     monsterIsBoss: monster.tier !== MonsterTier.Normal,
     monsterIsElite: monster.elite,
@@ -236,6 +245,15 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
   const amount = this.config.bossPhaseRules
     ? limitBossDamage(monster, rolled.amount, this.elapsedMs, stageId, stageTier) : rolled.amount;
   if (amount <= 0) return;
+  if (this.config.training && rolled.factors) {
+    const auto = params.autoCast || params.hitContext?.suppressEquipmentProcs;
+    const echo = params.hitContext?.copy || extraEcho || params.hitContext?.doubleAttack;
+    this.events.push({
+      type: 'training_hit', skillId: params.skillId, atMs: this.elapsedMs, damage: amount,
+      sources: { ...rolled.sources, talent: talentDamageMult, debt: gearDamageMult, guard: 1 - guardReduction },
+      factors: rolled.factors, trigger: params.hitContext?.triggerOrigin ?? (auto ? 'auto' : echo ? 'echo' : 'normal'),
+    });
+  }
   // 吸血以溢出前傷害為基準。保留原倍率，讓後續溢出補血只計入實際命中的部分。
   const base = rolled.damageBeforeOverflow ?? rolled.amount;
   const result = amount === rolled.amount ? rolled : {
@@ -284,6 +302,12 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
     monster.statuses.sleepMs = 0;
   }
 
+  const zenyMark = params.hitFlags?.['zenyMark'];
+  if (typeof zenyMark === 'number' && zenyMark > 0 && this.deityRankFor('zeny_rain') > 0) {
+    monster.statuses.zenyMarkMs = Math.max(monster.statuses.zenyMarkMs, zenyMark * 1000);
+  }
+  const resonance = !suppressProcs && element === 'fire' && monster.statuses.freezeMs > 0 &&
+    this.config.character.talents['mage.2.resonance'] === 1 && gearCooldownReady(this.gearEffectState, 'mage_resonance');
   const hpBeforeHit = monster.hp;
   const baseDamage = result.damageBeforeOverflow ?? result.amount;
   this.applyRawDamageToMonster(monster, result.amount, result.crit, params.skillId, element,
@@ -291,6 +315,62 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
     params.numberSeries, result.elementMult, hitSoundEvent, params.skillAtom);
   if (!suppressProcs && this.gearTriggers.length && hpBeforeHit > monster.hp) {
     triggerAt(this, TriggerEvent.OnHit, monster.x, monster.y);
+  }
+  const splash = this.derived.ext['splash:' + params.skillId];
+  if (splash && !suppressProcs && !params.part && hpBeforeHit > monster.hp) {
+    const radius = this.derived.ext['splashR:' + params.skillId] * 60 * this.stats.areaMult;
+    const host = this.buildTalentHookHost(buffs);
+    for (const other of this.findEnemiesInRadius(monster.x, monster.y, radius)) {
+      if (other.id === monster.id) continue;
+      host.dealFlatDamage({ targetId: other.id, amount: baseDamage * splash, finalDamage: true,
+        skillId: params.skillId, element, part: 'splash' });
+    }
+  }
+  if (resonance && hpBeforeHit > monster.hp) {
+    setGearCooldown(this.gearEffectState, 'mage_resonance', 200);
+    const { x, y } = monster;
+    const radius = 100 * this.stats.areaMult;
+    this.events.push({ type: 'fx', x, y, radius, fx: 'fx_ice_burst', durationMs: 350 });
+    const host = this.buildTalentHookHost(buffs);
+    for (const other of this.findEnemiesInRadius(x, y, radius)) {
+      if (other.id === monster.id) continue;
+      host.dealFlatDamage({ targetId: other.id, amount: baseDamage * 0.25, finalDamage: true,
+        skillId: params.skillId, element, part: 'resonance' });
+    }
+  }
+  if (shadow && !suppressProcs && hpBeforeHit > monster.hp && !monster.dead) {
+    const stacks = Math.min(10, (monster.statuses.shadowStacks ?? 0) + 1);
+    monster.statuses.shadowStacks = stacks;
+    if (stacks === 10 && gearCooldownReady(this.gearEffectState, 'wizard_shadow')) {
+      const level = this.skills.find(slot => slot.id === 'meteor_storm')?.level ?? 1;
+      const scheduled = triggerAreaSpell(this, { key: 'wizard_shadow', skill: 'meteor_storm', event: TriggerEvent.OnHit,
+        chance: 1, cooldownMs: 200, level }, monster.x, monster.y, 'talent');
+      if (scheduled) {
+        monster.statuses.shadowStacks = 0;
+        setGearCooldown(this.gearEffectState, 'wizard_shadow', 200);
+      }
+    }
+  }
+  if (params.isBasic && params.hitContext?.doubleAttack && !params.part && hpBeforeHit > monster.hp &&
+      monster.hp > 0 && this.config.expeditionPlan && gearCooldownReady(this.gearEffectState, 'assassin_chain')) {
+    const basic = this.skills.find(skill => skill.isBasic && skill.id === params.skillId);
+    const chain = basicChain(this.config.character, basic?.level ?? 0, this.derived.skillLevelSources?.[params.skillId] ?? 0);
+    if (chain.chance && this.rng() < chain.chance) {
+      const host = this.buildSkillHost(this.getBuffSnapshot());
+      const target = host.findEnemyById?.(monster.id);
+      if (target) {
+        // 只借用已學招式的強化。未學時用一級暫時槽，不登記技能或改動自然施放冷卻。
+        const sonic = this.skills.find(skill => skill.id === 'sonic_blow') ?? createRuntimeSkillSlot('sonic_blow', false);
+        setGearCooldown(this.gearEffectState, 'assassin_chain', 200);
+        executeActiveSkill(sonic, {
+          ...host, findNearestEnemies: () => [target],
+          dealDirectDamage: hit => host.dealDirectDamage({
+            ...hit, hitContext: { suppressEquipmentProcs: true, triggerOrigin: 'talent' },
+            hitFlags: chain.critical ? { ...hit.hitFlags, critBonus: 1 } : hit.hitFlags,
+          }),
+        });
+      }
+    }
   }
   const artisanRadiusFactor = params.hitContext?.artisanStrikeRadiusFactor;
   if (this.gearEffectRules === 2 && artisanRadiusFactor !== undefined && !suppressProcs) {

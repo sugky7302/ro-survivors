@@ -2,16 +2,16 @@ import type { CharacterV1 } from '../../characters/character.types';
 import { getEquipmentById, isTwoHandedWeapon } from '../../equipment/equipment.rules';
 import type { GearInstance } from '../../inventory/account-stash';
 import { isJobId } from '../../jobs/jobs.rules';
-import { getJobSkillPool } from '../../skills/job-skill-pool.catalog';
+import { jobSkillIds } from '../../skills/expedition-catalog';
 import { getSkill } from '../../skills/skills.rules';
-import { getJobLineage, getTalentById } from '../../talents/talent.rules';
+import { getJobLineage } from '../../talents/talent.rules';
 import { combatRank } from '../../characters/character-growth.rules';
 import { maxSkillSlotsForRank } from '../../combat/combat.constants';
-import { canPreselectTowerSkill, isTowerActiveSkill } from './tower-skill.rules';
+import { canPreselectTowerSkill } from './tower-skill.rules';
 import type { TowerProgress } from './tower.types';
 
-/** 塔樓配技只需要職業、已學天賦和穿戴欄位。 */
-type TowerLoadout = Pick<CharacterV1, 'job' | 'promotion' | 'equipped' | 'talents'> & Partial<Pick<CharacterV1, 'stagesCleared'>>;
+/** 塔樓配技依職業、專精與穿戴欄位，局外解鎖不會自動裝入技能。 */
+type TowerLoadout = Pick<CharacterV1, 'job' | 'promotion' | 'equipped' | 'spec' | 'advancedJob' | 'secondarySpec'> & Partial<Pick<CharacterV1, 'stagesCleared'>>;
 
 /** 依穿戴條件與職業血統計算固定技、可選技能及目前仍有效的選擇。 */
 export function towerSkillSelection(
@@ -27,22 +27,11 @@ export function towerSkillSelection(
   const job = character?.promotion ?? character?.job;
   const limit = maxSkillSlotsForRank(combatRank(character));
   const jobs = job && isJobId(job) ? getJobLineage(job) : [];
-  const talents = Object.entries(character?.talents ?? {}).flatMap(([id, rank]) => {
-    const talent = getTalentById(id);
-    return rank > 0 && talent && jobs.includes(talent.job) ? [talent] : [];
-  });
-  const starts = talents.flatMap((talent) => {
-    if (!talent.start || !isTowerActiveSkill(talent.start.skill)) return [];
-    if (talent.needsShield && !shield) return [];
-    if (talent.weapons?.length && (!weapon || !talent.weapons.includes(weapon))) return [];
-    return [talent.start.skill];
-  });
-  const fixed = [...new Set(starts)].slice(0, limit);
-  const learned = talents.flatMap(({ learn }) => learn ? [learn] : []);
-  const ids = new Set([...fixed, ...jobs.flatMap(getJobSkillPool), ...learned]);
+  const fixed: string[] = [];
+  const ids = new Set(jobs.flatMap(id => jobSkillIds(id, character)));
   const pool = [...ids].flatMap((id) => {
     const skill = getSkill(id);
-    return skill && (fixed.includes(id) || canPreselectTowerSkill(id, weapon, shield)) ? [skill] : [];
+    return skill && canPreselectTowerSkill(id, weapon, shield) ? [skill] : [];
   });
   const available = new Set(pool.map(({ id }) => id));
   const chosen = [...new Set(progress.skills)].filter(id => available.has(id) && !fixed.includes(id)).slice(0, limit - fixed.length);

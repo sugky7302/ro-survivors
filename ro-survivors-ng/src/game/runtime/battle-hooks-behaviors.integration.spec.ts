@@ -55,6 +55,7 @@ function makeConfig(overrides: {
       spawnY: 1200,
       isWalkable: (x, y) => x >= 64 && x <= 2336 && y >= 64 && y <= 2336,
     },
+    testInitialTalentEffects: overrides.talents,
     testInitialSkills: overrides.testInitialSkills,
     rng: createSeededRng(overrides.seed ?? 20261206),
   };

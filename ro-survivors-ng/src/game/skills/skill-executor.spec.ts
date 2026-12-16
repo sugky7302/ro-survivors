@@ -1,22 +1,19 @@
-import { boltLevelCount } from './skill-modifiers';
 import { describe, expect, it, vi } from 'vitest';
+import { boltLevelCount } from './skill-modifiers';
 
-import { normalizeAccountStash } from '../inventory/account-stash';
-import { DEFAULT_CHARACTER_LOOK, createCharacter } from '../characters/character.rules';
 import { initialStats } from '../characters/character-growth.rules';
+import { DEFAULT_CHARACTER_LOOK, createCharacter } from '../characters/character.rules';
+import { createEmptySkillMod } from '../combat/battle-constants';
 import { ForgeSkillEffectKind } from '../equipment/forge-skill-effect';
+import { normalizeAccountStash } from '../inventory/account-stash';
 import { ADVANCED_SKILLS } from './advanced-skills.catalog';
 import { isSecondJobSkill } from './second-job-skills.catalog';
 import { skillLevelValue } from './skill-level-curve.rules';
 import { SkillTag } from './skill.constants';
-import { createEmptySkillMod } from '../combat/battle-constants';
 
-import { skillCastVolume } from './battle-skill-audio';
-import { EMPTY_BUFF_SNAPSHOT } from '../combat/damage-pipeline';
-import { SKILL_REGISTRY } from './skill-registry.catalog';
-import { ACTIVE_SKILL_SPECS, PASSIVE_SKILL_SPECS } from './skill-specs.catalog';
-import type { ActiveSkillSpec } from './skill-specs.schema';
 import { computeBattleStats } from '../characters/stats/compute-battle-stats';
+import { EMPTY_BUFF_SNAPSHOT } from '../combat/damage-pipeline';
+import { skillCastVolume } from './battle-skill-audio';
 import {
   type SkillExecutionHost,
   type SkillTargetRef,
@@ -31,6 +28,9 @@ import {
   skillTooltipStats,
   tickSkillSlot,
 } from './skill-executor';
+import { SKILL_REGISTRY } from './skill-registry.catalog';
+import { ACTIVE_SKILL_SPECS, PASSIVE_SKILL_SPECS } from './skill-specs.catalog';
+import type { ActiveSkillSpec } from './skill-specs.schema';
 
 /** 建立可觀察技能施放和戰鬥數值的測試宿主。 */
 function createMockHost(
@@ -831,4 +831,122 @@ describe('新制裝備技能結算', () => {
     executeActiveSkill(slot, { ...host, stats, rng: () => 0.5, healPlayer: gearHeal });
     expect(gearHeal.mock.calls[0]![0] / baseHeal.mock.calls[0]![0]).toBeCloseTo(1.1);
   });
+});
+
+describe('上游 1.3.0 神祇戰鬥效果', () => {
+  it('雷擊術每次主雷命中跳向附近最多兩名敵人，跳擊造成 25% 且不再連鎖', () => {
+    const { host, flushScheduled } = createMockHost();
+    const slot = createRuntimeSkillSlot('lightning', false);
+    const first: SkillTargetRef = { id: 7, defId: 'poring', x: 1100, y: 1000, radius: 22, hp: 500, maxHp: 500, isBoss: false, isElite: false, dead: false };
+    const second: SkillTargetRef = { ...first, id: 8, x: 1200 };
+    const third: SkillTargetRef = { ...first, id: 9, x: 1300 };
+    const hits = vi.spyOn(host, 'dealDirectDamage');
+    const radius = vi.spyOn(host, 'findEnemiesInRadius');
+    const chained = {
+      ...host,
+      derived: { ...host.derived, skillHitMods: { lightning: { chain: 0.25 } } },
+      findRandomEnemies: () => [first],
+      findEnemiesInRadius: () => [second, third],
+    } as SkillExecutionHost;
+
+    expect(executeActiveSkill(slot, chained)).toBe(true);
+    flushScheduled();
+    flushScheduled();
+
+    const main = hits.mock.calls.filter(([event]) => !event.part);
+    const jumps = hits.mock.calls.filter(([event]) => event.part === 'Chain Lightning');
+    expect(main).toHaveLength(1);
+    expect(jumps).toHaveLength(2);
+    expect(jumps.map(([event]) => event.targetId)).toEqual([8, 9]);
+    // 跳擊只造成主雷的 25%，並沿用主雷的命中旗標但移除連鎖。
+    for (const [event] of jumps) {
+      expect(event.rawDamage).toBeCloseTo(main[0]![0].rawDamage * 0.25);
+      expect(event.hitFlags?.['chain']).toBeUndefined();
+      expect(event.fromX).toBeDefined();
+    }
+    expect(radius.mock.calls.every(([, , value]) => value === 180)).toBe(true);
+
+    // 舊續玩與舊重播不執行連鎖。
+    hits.mockClear();
+    const legacy = { ...chained, deityCombatRules: false } as SkillExecutionHost;
+    expect(executeActiveSkill(slot, legacy)).toBe(true);
+    flushScheduled();
+    flushScheduled();
+    expect(hits.mock.calls.filter(([event]) => event.part === 'Chain Lightning')).toHaveLength(0);
+    expect(hits.mock.calls).toHaveLength(1);
+  });
+
+  it('遠征聖靈召喚在詠唱完成才發射，下一輪冷卻期間不顯示詠唱', () => {
+    const { host } = createMockHost(false, 0);
+    const emitFx = vi.fn();
+    const battle = { ...host, expeditionAgi: 15, emitFx };
+    const slot = createRuntimeSkillSlot('soul_strike', false);
+    tickSkillSlot(slot, 1, battle);
+    expect(slot.castingMs).toBe(0);
+    expect(slot.castingTotalMs).toBeGreaterThan(1);
+    tickSkillSlot(slot, slot.cooldownMs + slot.castingTotalMs - 1, battle);
+    expect(slot.castingMs).toBeCloseTo(1);
+    expect(emitFx).not.toHaveBeenCalled();
+    tickSkillSlot(slot, 1, battle);
+    expect(emitFx.mock.calls.some(call => call.includes('fx_soul_strike'))).toBe(true);
+    expect(slot.castingMs).toBe(0);
+    expect(slot.casts).toBe(1);
+    tickSkillSlot(slot, 250, battle);
+    expect(slot.castingMs).toBe(0);
+  });
+
+  it('聖靈召喚施放時把靈魂充能換成追加目標並清空', () => {
+    const { host, flushScheduled } = createMockHost();
+    const slot = createRuntimeSkillSlot('soul_strike', false);
+    const target = host.findNearestEnemy(380)!;
+    const takeSoulCharge = vi.fn(() => 2);
+    const findTargets = vi.spyOn(host, 'findNearestEnemies');
+    const soulHost = { ...host, takeSoulCharge } as SkillExecutionHost;
+
+    expect(executeActiveSkill(slot, soulHost)).toBe(true);
+    flushScheduled();
+    expect(takeSoulCharge).toHaveBeenCalledTimes(1);
+    // 原作 Soul Strike 以最近敵人為目標：1 個基礎目標加上 2 層充能。
+    expect(findTargets).toHaveBeenLastCalledWith(3, expect.any(Number));
+    expect(target).toBeDefined();
+
+    // 關閉神祇戰鬥規則時不讀取、不消耗充能。
+    const legacyTake = vi.fn(() => 2);
+    const legacyHost = { ...host, takeSoulCharge: legacyTake, deityCombatRules: false } as SkillExecutionHost;
+    executeActiveSkill(slot, legacyHost);
+    flushScheduled();
+    expect(legacyTake).not.toHaveBeenCalled();
+    expect(findTargets).toHaveBeenLastCalledWith(1, expect.any(Number));
+  });
+});
+
+it.each([
+  { targets: 1, enabled: true, ids: [1, 1, 1, 1], times: [400, 800, 1200, 1600], scales: [1, 0.5, 0.25, 0.125] },
+  { targets: 2, enabled: true, ids: [1, 2, 1, 2], times: [400, 400, 800, 800], scales: [1, 1, 0.5, 0.5] },
+  { targets: 3, enabled: true, ids: [1, 2, 3, 1], times: [400, 400, 400, 800], scales: [1, 1, 1, 0.5] },
+  { targets: 4, enabled: true, ids: [1, 2, 3, 4], times: [400, 400, 400, 400], scales: [1, 1, 1, 1] },
+  { targets: 1, enabled: false, ids: [1], times: [400], scales: [1] },
+])('流星墜落依目標各自遞減，目標數 $targets，追擊 $enabled', ({ targets, enabled, ids, times, scales }) => {
+  const { host } = createMockHost();
+  const pool = Array.from({ length: targets }, (_, i) => ({ ...host.findNearestEnemy(100)!, id: i + 1 }));
+  const queue: { at: number; run: () => void }[] = [];
+  const hits: { id: number; at: number; damage: number }[] = [];
+  let now = 0;
+  expect(executeActiveSkill(createRuntimeSkillSlot('falling_star', false), {
+    ...host, starSkillRules: enabled,
+    findRandomEnemies: count => pool.slice(0, count),
+    findEnemyById: id => pool.find(m => m.id === id) ?? null,
+    scheduleAction: (delay, run) => queue.push({ at: now + delay, run }),
+    dealDirectDamage: hit => hits.push({ id: hit.targetId, at: now, damage: hit.rawDamage }),
+  })).toBe(true);
+  while (queue.length) {
+    queue.sort((a, b) => a.at - b.at);
+    const task = queue.shift()!;
+    now = task.at;
+    task.run();
+  }
+  expect(hits.map(hit => hit.id)).toEqual(ids);
+  expect(hits.map(hit => hit.at)).toEqual(times);
+  expect(hits[0].damage).toBeGreaterThan(0);
+  expect(hits.map(hit => hit.damage / hits[0].damage)).toEqual(scales);
 });

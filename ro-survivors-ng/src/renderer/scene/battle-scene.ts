@@ -233,7 +233,7 @@ export function bindBattleScene(services: BattleRenderServices,
     applyDisplaySettings(
       preferences: Pick<PlayerPreferences, 'screenShake' | 'fxOpacity'> &
         Partial<Pick<PlayerPreferences,
-          'damageNumbers' | 'straightNumbers' | 'comboSummaryOnly' | 'fxQuality' | 'numberDisplay' | 'criticalScreenShake' | 'criticalVibration'>>,
+          'damageNumbers' | 'damageNumberScale' | 'straightNumbers' | 'comboSummaryOnly' | 'fxQuality' | 'numberDisplay' | 'criticalScreenShake' | 'criticalVibration'>>,
     ): void {
       this.damageNumbers.applySettings(preferences);
       this.camera.applyShakeSettings(preferences);
@@ -309,6 +309,7 @@ export function bindBattleScene(services: BattleRenderServices,
     mountStageView(create: StageModule['view']): void {
       if (!create || this.stageView) return;
       this.stageView = create({
+        cameraYaw: () => this.camera.yaw,
         hideTerrain: () => this.terrain.hide(),
         scene: this.world.sceneRef,
         manifest: this.manifest,
@@ -393,7 +394,8 @@ export function bindBattleScene(services: BattleRenderServices,
         if (rewound) this.damageNumbers.clearNumbers();
         this.playerVisuals.render(visibleState, ground, now, events, Boolean(cinematicPlayer));
         this.castBars.render(cinematicPlayer || player.dead ? [] : (player.skills ?? []),
-          this.world.cameraRef, player.x, ground, player.y, deltaMs);
+          this.world.cameraRef, player.x, ground, player.y, deltaMs,
+          cinematicPlayer || player.dead ? undefined : storyFrame?.mechanism?.progress);
         this.monsterVisuals.renderMonsters(visibleState, now, timestamp, reducedMotion, this.deathFadeTimeMs);
         this.mageVisuals.syncFrozenMonsters(visibleState.monsters, this.fxOpacity);
         this.mageVisuals.updatePlayerPoint(player);

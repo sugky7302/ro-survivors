@@ -224,7 +224,7 @@
   },
   "promotionTrial": {
     "title": "Prueba de ascenso a {job}",
-    "intro": "Prueba una especialización. Podrás elegir la definitiva en la pestaña de profesión.",
+    "intro": "Prueba un grupo de habilidades sin limitar tus talentos.",
     "practiceBranch": "Practicar {branch}",
     "dodgeTitle": "Esquiva el ataque",
     "dodgeHint": "Aparece una advertencia de ataque bajo tus pies. Ve a una zona segura.",
@@ -232,7 +232,7 @@
     "move": "Ve a la zona segura",
     "tryAgain": "Sigues dentro de la zona de ataque. Inténtalo de nuevo.",
     "skillTitle": "Elige una habilidad",
-    "skillHint": "Escoge una de las dos habilidades de esta especialización para practicar.",
+    "skillHint": "Elige una habilidad para practicar.",
     "pickSkill": "Elegir {skill}",
     "castTitle": "Lanza la habilidad",
     "cast": "Lanzar {skill} al objetivo",

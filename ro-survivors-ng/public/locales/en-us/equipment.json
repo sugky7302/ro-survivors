@@ -1,4 +1,11 @@
 {
+  "growth": {
+    "more": "{tag} final damage +{percent}%",
+    "attackRate": "ASPD +{percent}%",
+    "echoRate": "Multicast +{percent}%",
+    "resist": "{tag} resistance +{percent}%",
+    "damage": "{tag} damage +{percent}%"
+  },
   "984": {
     "description": "精煉武器從 +8 至 +10",
     "name": "Oridecon",

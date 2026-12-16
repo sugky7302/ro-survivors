@@ -1,4 +1,25 @@
 {
+  "showData": "Ver datos",
+  "history": {
+    "sources": "Desglose",
+    "refine": "Refinamiento",
+    "exalted": "Exaltado",
+    "mastery": "Dominio",
+    "ghost": "Fantasma",
+    "overflow": "Exceso de ataque",
+    "increased": "Aumento de habilidad",
+    "separate": "Multiplicador de habilidad",
+    "debt": "Deuda de sangre",
+    "guard": "Guardia",
+    "title": "Últimos 30 impactos",
+    "empty": "Ataca un muñeco para ver el daño y los siete factores de cada impacto.",
+    "normal": "Directo",
+    "echo": "Eco",
+    "auto": "Impacto adicional",
+    "card": "Carta",
+    "talent": "Talento",
+    "clear": "Borrar historial"
+  },
   "drill": {
     "title": "Práctica de mago",
     "hint": "Objetivo independiente. El rayo de fuego se repite dos veces. Aprende cuatro habilidades y avanza 1090 ms para guardar entre copias. Se borra al salir.",

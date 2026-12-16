@@ -3,6 +3,8 @@ import { createReadStream } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { createInterface } from 'node:readline';
 
+const commonTalents = new Set(['mastery', 'precision', 'ferocity']);
+
 /** 逐行讀取，避免把大型戰鬥明細組成單一字串。 */
 async function* records(path) {
   for await (const line of createInterface({ input: createReadStream(path) })) yield JSON.parse(line);
@@ -29,6 +31,42 @@ async function matrix(path) {
 /** 匯總相同單位的戰利品。 */
 function sum(values) {
   return Object.values(values).reduce((total, value) => total + value, 0);
+}
+
+/** 核對每場的解鎖、候選及選取紀錄，保留從未上架的天賦供查核。 */
+function auditTalents(rows) {
+  const cards = {};
+  const pools = new Map();
+  for (const { index, input, result } of rows) {
+    if (result.outcome === 'rejected') continue;
+    const { talents, talentOffers, pickedTalents, choices } = result;
+    const key = input.job + '.' + input.spec;
+    const ids = Object.keys(talents).sort();
+    assert.equal(ids.length, 10, '解鎖數不符，場次 ' + index);
+    assert.ok(ids.every(id => id.startsWith(key + '.') && talents[id] === 1));
+    if (!pools.has(key)) pools.set(key, ids);
+    assert.deepEqual(ids, pools.get(key));
+    for (const [id, count] of Object.entries(talentOffers)) {
+      assert.ok((commonTalents.has(id) || ids.includes(id)) && Number.isInteger(count) && count > 0);
+    }
+    // 通用天賦可重複取得，分開核對選取次數與職業解鎖清單。
+    const picked = choices.filter(id => id.startsWith('talent:')).map(id => id.slice(7));
+    for (const id of commonTalents) assert.ok(picked.filter(key => key === id).length <= (talentOffers[id] ?? 0));
+    if (Object.hasOwn(result, 'firstSkillFiveMs')) assert.equal(sum(talentOffers), 3 * picked.length);
+    if (Object.hasOwn(result, 'firstSkillFiveMs')) assert.equal(result.thresholdMs !== null, picked.length > 0);
+    const selected = picked.filter(id => !commonTalents.has(id));
+    assert.deepEqual(selected.sort(), Object.keys(pickedTalents).sort(), '選卡紀錄不符，場次 ' + index);
+    assert.ok(selected.every(id => talentOffers[id] > 0 && pickedTalents[id] === 1));
+    if (input.group !== 'matrix') continue;
+    for (const id of ids) {
+      const item = cards[id] ??= { runs: 0, seen: 0, offered: 0, picked: 0 };
+      item.runs++;
+      if (talentOffers[id]) item.seen++;
+      item.offered += talentOffers[id] ?? 0;
+      item.picked += pickedTalents[id] ?? 0;
+    }
+  }
+  return cards;
 }
 
 /** 以場為單位計算算術平均，沒有合格樣本時明確輸出空值。 */
@@ -63,6 +101,14 @@ function stats(rows) {
     key => [key, results.filter(r => r.outcome === key).length]));
   assert.equal(sum(outcomes), rows.length);
   return {
+    ...(admitted[0]?.talentOffers && {
+      talentOfferRuns: admitted.filter(r => Object.keys(r.talentOffers).length).length,
+      talentPickRuns: admitted.filter(r => r.choices.some(id => id.startsWith('talent:'))).length,
+      masteryPicks: sum(admitted.map(r => r.choices.filter(id => id === 'talent:mastery').length)),
+      firstSkillFiveMs: mean(admitted, 'firstSkillFiveMs'),
+      talentOffers: sum(admitted.map(r => sum(r.talentOffers))),
+      talentPicks: sum(admitted.map(r => r.choices.filter(id => id.startsWith('talent:')).length)),
+    }),
     n: results.length, ...outcomes, winRate: admitted.length ? outcomes.victory / admitted.length : null,
     survived180: mean(admitted, 'survived180'), dps: mean(admitted, 'dps'), elapsedMs: mean(admitted, 'elapsedMs'),
     thresholdMs: mean(admitted, 'thresholdMs'), thresholdCount: admitted.filter(r => r.thresholdMs !== null).length,
@@ -131,6 +177,7 @@ for await (const row of records(armorFile)) {
 }
 assert.equal(armor.length, 60);
 const report = {
+  ...(admitted.some(r => r.talentOffers) && { talentCards: auditTalents(rows), bySpec: group(main, i => i.job + '/' + i.spec) }),
   armor,
   metadata, sha256: hash.digest('hex'), seeds: [1, 20], total: stats(main),
   rejected: main.filter(row => row.result.outcome === 'rejected').map(row => [row.index, row.result.reasons]),

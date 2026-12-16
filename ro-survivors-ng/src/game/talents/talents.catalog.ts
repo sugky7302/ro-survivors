@@ -9,7 +9,6 @@ import type { TalentNodeDefinition } from './talents.schema';
 export const TALENT_POINTS_PER_ROW = branches.pointsPerRow;
 export const TALENT_MIN_COLUMNS = branches.minColumns;
 export const TALENT_RANK_POINT_CAPS: Readonly<Record<number, number>> = branches.rankPointCaps;
-export const SPEC_RESET_KAFRA_COST = branches.specResetKafraCost;
 
 /** 依職業索引的血統和分支。資料已於建置時驗證。 */
 export const TALENT_JOB_META = branches.jobMeta as Readonly<Record<string, TalentJobMeta>>;
@@ -24,6 +23,14 @@ for (const node of Object.values(standardNodes)) {
 /** 進階天賦使用各職業原樹右側的空欄，不與既有節點重疊。 */
 export const TALENT_CATALOG = {
   ...standardNodes,
+  'mage.2.echo': {
+    id: 'mage.2.echo', job: 'mage', branch: 2, row: 0, col: 5, maxRank: 1,
+    icon: 'mg_soulstrike', nameKey: 'talent.echo.name', descriptionKeys: ['talent.echo.description.1'],
+  },
+  'mage.2.resonance': {
+    id: 'mage.2.resonance', job: 'mage', branch: 2, row: 0, col: 4, maxRank: 1,
+    icon: 'wz_icewall', nameKey: 'talent.resonance.name', descriptionKeys: ['talent.resonance.description.1'],
+  },
   ...Object.fromEntries(Object.values(ADVANCED_TALENTS).map(node => [
     node.id, { ...node, col: nextColumn.get(node.job) ?? node.col },
   ])),

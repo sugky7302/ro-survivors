@@ -10,6 +10,9 @@
     "cooldown": "基礎冷卻"
   },
   "picker": {
+    "levelChange": "Lv.{before} → Lv.{after}",
+    "chain": "二刀連擊命中時有 15% 機率追加音速投擲",
+    "chainCritical": "二刀連擊命中時有 30% 機率追加必暴音速投擲",
     "levelGains": "Lv {n}：+{d}% 傷害 · 每 {levels} 級 +{h}% HP",
     "level": "Lv {n}",
     "currentValue": "（目前 {v}）",
@@ -558,7 +561,7 @@
   },
   "counterKick": {
     "name": "還擊踢",
-    "tooltipDescription": "被擊中時反擊（每 3.6 秒），造成範圍傷害。",
+    "tooltipDescription": "受擊或避開原本會命中自己的 MVP 範圍預警時，反擊並造成範圍傷害。兩者共用冷卻，同次預警招式最多反擊一次。",
     "originalName": "Counter Kick"
   },
   "crazyUproar": {
@@ -678,7 +681,7 @@
   },
   "fallingStar": {
     "name": "流星墜落",
-    "tooltipDescription": "四顆星星隨機落在敵人身上並在其周圍爆炸。",
+    "tooltipDescription": "流星優先落在不同敵人身上。敵人不足時，剩餘流星每隔 0.4 秒輪流追擊同一批敵人。對同一目標的傷害每次減半。",
     "originalName": "Falling Star"
   },
   "fanOfKnives": {
@@ -1225,7 +1228,7 @@
   },
   "warmthSun": {
     "name": "太陽的溫暖",
-    "tooltipDescription": "太陽的溫暖環繞你 8 秒：灼燒並推開靠近的敵人。",
+    "tooltipDescription": "太陽的溫暖環繞你 8 秒，每 0.5 秒對附近敵人造成火屬性傷害並推開他們。",
     "originalName": "Warmth of the Sun"
   },
   "weaponPerfection": {
@@ -1263,6 +1266,7 @@
     "basicAttack": "普通攻擊"
   },
   "tag": {
+    "dark": "暗",
     "poison": "毒",
     "summon": "召喚",
     "healing": "治療",

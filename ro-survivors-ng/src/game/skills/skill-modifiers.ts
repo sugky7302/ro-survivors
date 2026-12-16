@@ -124,9 +124,10 @@ export function computeEffectiveSkillMod(
   const power = computeSkillPower(spec, derived);
   const kickMultiplier = TAEKWON_KICK_IDS.has(slot.id) ? TAEKWON_KICK_DAMAGE_MULTIPLIER : 1;
   const equipment = stats.equipmentSkillMods?.[slot.id];
-  const tagged = stats.equipmentSkillMods && forgeSkillEffects(stats.forgeSkillAffixes ?? [], spec, element);
+  const affinity = spec.id === 'meteor_storm' && derived.ext['shadowApocalypse'] ? 'dark' : element;
+  const tagged = stats.equipmentSkillMods && forgeSkillEffects(stats.forgeSkillAffixes ?? [], spec, affinity);
   const scale = derived.standaloneBalanceRules ? standaloneSkillDamageScale(spec.id, spec.dmgScale) : spec.dmgScale;
-  const levelScale = slot.isBasic ? 1 : skillLevelMultiplier(slot.level, derived.skillLevelSources?.[slot.id]);
+  const levelScale = skillLevelMultiplier(slot.level, slot.isBasic ? 0 : derived.skillLevelSources?.[slot.id]);
   const baseDmgFactor = power * scale * kickMultiplier * levelScale;
   const talentDamage = gearMod.dmg - (equipment?.dmg ?? 0);
   const dmgFactor = (tagged ? forgeDamageFactor(talentDamage, (equipment?.dmg ?? 0) + tagged.damage, upDmg)
@@ -253,7 +254,7 @@ export function skillTooltipStats(
   const { up, gearLevel } = sharedSkillUpgrades(slot, skills, derived);
   const mods = computeEffectiveSkillMod(slot, spec, stats, derived, easyMode, up);
   const timing = options.expeditionAgi !== undefined && !slot.isBasic
-    ? phasedActive(spec, stats, buffs, mods.cdBonus) : undefined;
+    ? phasedActive(spec, stats, buffs, mods.cdBonus, derived.ext['cast:' + spec.id]) : undefined;
   const attack = options.expeditionAgi !== undefined && slot.isBasic
     ? expeditionAttack(options.expeditionAgi, stats, buffs, mods.cdBonus, true)
     : overflowRules && slot.isBasic
@@ -278,7 +279,7 @@ export function skillTooltipStats(
           + (slot.isBasic && buffs.blessing > 0 ? (derived.ext['blessCrit'] ?? 0) : 0),
         critMultiplier: stats.critMult + buffs.trueSight + (spec.hit?.critDmg ?? 0)
           + (derived.skillHitMods[spec.id]?.critDmg ?? 0),
-        doubleChance: canEcho(spec) && (options.expeditionAgi === undefined || slot.isBasic || allowsExpeditionEcho(spec.id)) ? stats.doubleChance : undefined,
+        doubleChance: canEcho(spec) && (options.expeditionAgi === undefined || slot.isBasic || allowsExpeditionEcho(spec.id)) ? echoChance(stats.doubleChance, derived, spec.id, timing?.excessCast) : undefined,
         attack,
       },
     }),
@@ -321,7 +322,7 @@ export function expeditionTiming(id: string, stats: CastModifiers) {
 
 /** 攻速百分比與固定加值只套用普攻，臨時倍率仍受 140 毫秒下限約束。 */
 export function expeditionAttack(agi: number, stats: SkillStats, buffs: SkillBuffs, cd: number, temporary: boolean) {
-  const timing = weaponTiming({ agi, flat: stats.flatAspd, percent: cd + buffs.adrenaline / 100 });
+  const timing = weaponTiming({ agi, flat: stats.flatAspd, percent: cd + (stats.attackRate ?? 0) + buffs.adrenaline / 100 });
   const rate = temporary ? Math.max(1, buffs.basicAttackRate ?? 1) : 1;
   const duration = Math.max(140, timing.intervalMs / rate);
   return { ...basicAttackOverflow(duration), cooldownMs: duration, attacksPerSecond: 1000 / duration,
@@ -332,6 +333,11 @@ export function expeditionAttack(agi: number, stats: SkillStats, buffs: SkillBuf
 export function phasedActive(spec: ActiveSkillSpec, stats: SkillStats, buffs: SkillBuffs, cd: number, castBuff = 0) {
   return expeditionTiming(spec.id, { dex: stats.dex, int: stats.int, castReduction: stats.castHaste + castBuff,
     cdr: stats.haste + buffs.haste / 100 + cd });
+}
+
+/** 只有本局取得回響共鳴後，才將有詠唱技能的超額減免折半加入複製機率。 */
+export function echoChance(base: number, derived: SkillDerivedPower, skillId: string, excessCast = 0): number {
+  return base + (derived.ext['double:' + skillId] ?? 0) + (derived.ext['echoResonance'] ? excessCast / 2 : 0);
 }
 
 const forbiddenCopies = (['aura', 'movement', 'support'] as const).map(tag => compileSkillTags([tag]));

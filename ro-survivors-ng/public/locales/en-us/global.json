@@ -224,7 +224,7 @@
   },
   "promotionTrial": {
     "title": "{job} promotion trial",
-    "intro": "Try a specialization. You can choose your permanent specialization later on the Job tab.",
+    "intro": "Try a skill group. This will not restrict your talents.",
     "practiceBranch": "Practice {branch}",
     "dodgeTitle": "Dodge the attack",
     "dodgeHint": "An attack warning appears beneath you. Move to safety.",
@@ -232,7 +232,7 @@
     "move": "Move to safety",
     "tryAgain": "Your current position is still in the attack area. Try again.",
     "skillTitle": "Choose a skill",
-    "skillHint": "Pick one of the two skills from this specialization to practice.",
+    "skillHint": "Choose a skill to practice.",
     "pickSkill": "Choose {skill}",
     "castTitle": "Cast your skill",
     "cast": "Cast {skill} at the target",

@@ -110,7 +110,7 @@ interface BattleSimulationOperations extends BattleSimulator {
   spawnBossMinion(defId: string, x: number, y: number, sourceTier: MonsterTier, summonerId?: number): boolean;
   updateMonsterBehaviors(): void;
   applyZeroDamageHit(monster: RuntimeMonster, params: { readonly skillId: string; readonly element: string; readonly part?: string; readonly feedbackDelayMs?: number; readonly skillAtom?: true; readonly hitFlags?: SkillHitFlags; readonly fromX: number; readonly fromY: number }): void;
-  damageMonsterWithPipeline(params: { readonly monster: RuntimeMonster; readonly rawDamage: number; readonly skillId: string; readonly part?: string; /** 傷害事件與統計的分項，命中鉤子仍使用 part。 */ readonly damagePart?: string; readonly numberSeries?: DamageNumberSeries; readonly feedbackDelayMs?: number; readonly skillAtom?: true; readonly hitContext?: SkillHitContext; readonly autoCast?: boolean; readonly isBasic: boolean; readonly element: string; readonly hitFlags?: SkillHitFlags; readonly fromX: number; readonly fromY: number; }): void;
+  damageMonsterWithPipeline(params: { readonly zonePulse?: true; readonly monster: RuntimeMonster; readonly rawDamage: number; readonly skillId: string; readonly part?: string; /** 傷害事件與統計的分項，命中鉤子仍使用 part。 */ readonly damagePart?: string; readonly numberSeries?: DamageNumberSeries; readonly feedbackDelayMs?: number; readonly skillAtom?: true; readonly hitContext?: SkillHitContext; readonly autoCast?: boolean; readonly isBasic: boolean; readonly element: string; readonly hitFlags?: SkillHitFlags; readonly fromX: number; readonly fromY: number; }): void;
   isRunSkillAllowed(id: string): boolean;
   restoreSightrasherCast(slot: RuntimeSkillSlot, value: unknown): void;
   applyEndowSplash(target: RuntimeMonster, baseDamage: number): void;
@@ -137,7 +137,7 @@ interface BattleSimulationOperations extends BattleSimulator {
   applyPlayerExpandedStatus(statusId: ExpandedStatusId, chance: number): void;
   tryTriggerYggdrasilBrew(): boolean;
   /** 完成防禦與復活判定後，回報是否實際扣血或消耗護盾。 */
-  hurtPlayer(rawDamage: number, attacker: RuntimeMonster | undefined, trueDamage: boolean, attackerDefIdOverride?: string, options?: { readonly melee?: boolean; readonly hitSound?: string; readonly kind?: 'ranged' | 'boss' | 'explosion' | 'meteor'; readonly skillKey?: string; }): boolean;
+  hurtPlayer(rawDamage: number, attacker: RuntimeMonster | undefined, trueDamage: boolean, attackerDefIdOverride?: string, options?: { readonly melee?: boolean; readonly hitSound?: string; readonly kind?: 'ranged' | 'boss' | 'explosion' | 'meteor'; readonly skillKey?: string; readonly claimCounter?: () => boolean; }): boolean;
   handlePlayerDeath(buffs: ActiveBuffSnapshot, source: IncomingDamageSource, lostHp: number): void;
   /** 回復生命。精確區分自然再生與可觸發治療效果的事件。 */
   healPlayer(amount: number, emitEvent?: boolean, source?: 'event' | 'natural'): void;

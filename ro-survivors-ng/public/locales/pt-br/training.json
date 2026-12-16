@@ -1,4 +1,25 @@
 {
+  "showData": "Ver dados",
+  "history": {
+    "sources": "Detalhes dos fatores",
+    "refine": "Refino",
+    "exalted": "Exaltado",
+    "mastery": "Maestria",
+    "ghost": "Fantasma",
+    "overflow": "Excesso de ataque",
+    "increased": "Aumento de habilidade",
+    "separate": "Multiplicador de habilidade",
+    "debt": "Dívida de sangue",
+    "guard": "Guarda",
+    "title": "Últimos 30 acertos",
+    "empty": "Ataque um boneco para ver o dano e os sete fatores de cada acerto.",
+    "normal": "Direto",
+    "echo": "Eco",
+    "auto": "Acerto extra",
+    "card": "Carta",
+    "talent": "Talento",
+    "clear": "Limpar histórico"
+  },
   "drill": {
     "title": "Treino de mago",
     "hint": "Alvo independente. A lança de fogo se repete duas vezes. Aprenda quatro habilidades e avance 1090 ms para salvar entre as cópias. Apagado ao sair.",

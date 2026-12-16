@@ -84,10 +84,10 @@
   },
   "keeper": {
     "accessories": "Accessories",
-    "accessoryBonus": "Pet bonus ×{m}",
+    "accessoryBonus": "Pet bonus ×{m} · Legacy values only. No combat bonus.",
     "accessoryHint": "Each pet can wear its RO accessory once it reaches Cordial. Kafra Points are earned by selling gear and cards.",
     "accessoryPurchased": "{pet} is now wearing its {acc}!",
-    "accessoryWorn": "Worn: bonus ×{m}",
+    "accessoryWorn": "Worn: bonus ×{m} · Legacy values only. No combat bonus.",
     "alreadyOwned": "You already have it.",
     "evolutionHint": "Boss pets are born by evolving the previous one: with it Loyal and the boss defeated several times. You keep the previous one.",
     "evolutionSuccess": "{pet} is born! Take it along from the character’s Pets tab.",
@@ -252,6 +252,7 @@
     "intimacy": "Intimacy",
     "leaveAtHome": "Leave at home",
     "takeAlong": "Take along",
+    "legacyStats": "Legacy values only. No combat bonus.",
     "whenHatchedNeutral": "When hatched (Neutral)"
   },
   "savageBabe": {

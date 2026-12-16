@@ -10,7 +10,7 @@ export type LoadoutInput = Omit<ComputeStatsInput, 'runLevel' | 'passives' | 'ru
 export function computeLoadoutStats(input: LoadoutInput): ComputedBattleStats {
   return computeBattleStats({
     overflowRules: true, standaloneBalanceRules: true, skillLevelAffixRules: true,
-    ...input, runLevel: 1, passives: {}, runItems: {}, agiDexBuff: 0,
+    ...input, character: { ...input.character, talents: {} }, runLevel: 1, passives: {}, runItems: {}, agiDexBuff: 0,
   });
 }
 

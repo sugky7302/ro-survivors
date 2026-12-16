@@ -10,6 +10,9 @@
     "cooldown": "基本クールタイム"
   },
   "picker": {
+    "levelChange": "Lv.{before} → Lv.{after}",
+    "chain": "ダブルアタック命中時に15%でソニックブロー",
+    "chainCritical": "ダブルアタック命中時に30%で必ずクリティカルのソニックブロー",
     "levelGains": "Lv {n}：ダメージ +{d}% · {levels} レベルごとに HP +{h}%",
     "level": "Lv {n}",
     "currentValue": "（現在 {v}）",
@@ -558,7 +561,7 @@
   },
   "counterKick": {
     "name": "カウンター蹴り",
-    "tooltipDescription": "攻撃を受けると（3.6秒ごとに）範囲ダメージで反撃します。",
+    "tooltipDescription": "被弾時、または自分を覆うMVPの予告範囲から離れて回避した時に範囲反撃。クールタイムは共通で、予告技1回につき反撃は1回まで。",
     "originalName": "Counter Kick"
   },
   "crazyUproar": {
@@ -678,7 +681,7 @@
   },
   "fallingStar": {
     "name": "流星落下",
-    "tooltipDescription": "ランダムな敵に星が4つ降り注ぎ、周囲で炸裂する。",
+    "tooltipDescription": "流星は別々の敵を優先し、余った流星は0.4秒ごとに順番に追撃する。同じ敵へのダメージは追撃のたびに半減する。",
     "originalName": "Falling Star"
   },
   "fanOfKnives": {
@@ -1225,7 +1228,7 @@
   },
   "warmthSun": {
     "name": "太陽の温もり",
-    "tooltipDescription": "太陽の熱が8秒間身を包む：近づく敵を焼いて押しのける。",
+    "tooltipDescription": "8秒間、太陽の温もりをまとい、0.5秒ごとに周囲の敵に火属性ダメージを与えて押しのける。",
     "originalName": "Warmth of the Sun"
   },
   "weaponPerfection": {
@@ -1263,6 +1266,7 @@
     "basicAttack": "通常攻撃"
   },
   "tag": {
+    "dark": "闇",
     "poison": "毒",
     "summon": "召喚",
     "healing": "回復",

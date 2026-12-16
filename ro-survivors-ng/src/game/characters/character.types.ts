@@ -93,6 +93,7 @@ export interface CharacterV1 {
   /** 試煉獎勵入庫後寫入的標記。原作相容匯出會省略此欄位。 */
   readonly promotionTrialClaimed?: true;
   readonly pet?: string;
+  /** 保存舊角色的專精資料，不限制技能、天賦或新局倍率。 */
   readonly spec?: number;
   readonly secondarySpec?: number;
   readonly advancedJob?: AdvancedJob;

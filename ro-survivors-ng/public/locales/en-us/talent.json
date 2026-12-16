@@ -1,4 +1,56 @@
 {
+  "echo": {
+    "name": "Echo Resonance",
+    "description": {
+      "1": "Requires a magic or combo skill. Half of variable cast reduction above 100% becomes multicast chance."
+    }
+  },
+  "resonance": {
+    "name": "Elemental Resonance",
+    "description": {
+      "1": "Fire hits on frozen targets deal 25% splash damage. Cooldown 0.2 s."
+    }
+  },
+  "pool": {
+    "choose": "Choose a talent",
+    "precision": "Precision",
+    "precisionEffect": "+2% critical chance this run. Stacks.",
+    "ferocity": "Ferocity",
+    "ferocityEffect": "+10% critical damage this run. Stacks.",
+    "mastery": "Combat mastery",
+    "masteryEffect": "All attacks gain +5% additive damage this run. Stacks.",
+    "title": "Talent pool",
+    "hint": "Spend Job points to unlock cards. Effects start when you pick the card during a run.",
+    "card": "Talent card",
+    "cost": "{n} pt",
+    "ready": "Unlocked",
+    "level": "Matching skill level +1",
+    "banish": "Banish",
+    "restore": "Restore"
+  },
+  "rune": {
+    "poringGel": "Poring Gel · Bash damage +20%",
+    "lunaticFur": "Lunatic Fur · Throw Shuriken damage +20%",
+    "thiefBugShell": "Thief Bug Shell · Shield Bash damage +20%",
+    "sporeDust": "Spore Dust · Envenom damage +20%",
+    "orcFang": "Orc Fang · Mammonite damage +20%",
+    "archerFeather": "Archer Feather · Arrow Repel damage +20%",
+    "ghostCloth": "Ghost Cloth · Soul Strike damage +20%",
+    "flameHeart": "Flame Heart · Fire Bolt damage +20%",
+    "mysticFrozen": "Mystic Frozen · Cold Bolt damage +20%",
+    "roughWind": "Rough Wind · Lightning Bolt damage +20%",
+    "greatNature": "Great Nature · Heel Drop damage +20%",
+    "sacredWater": "Sacred Water · Holy Light damage +20%",
+    "starCrumb": "Star Crumb · Spread Attack damage +20%",
+    "baphometHorn": "Baphomet Horn · Sword Dance damage +20%",
+    "shadow": "Shadow Apocalypse · Obsidian Disaster + Meteor Storm, dark and armor break",
+    "chain": "Endless Chain · Phantom Blades. At Thief basic attack levels 5/10, Double Attack hits have a 15%/30% chance to trigger Sonic Blow. Guaranteed critical at level 10.",
+    "venom": "Toxic Boil · Plague Lord, damage over time can crit",
+    "refund": "Refund",
+    "buy": "Allocate",
+    "lock": "Rune required",
+    "simulated": "This simulation assumes matching runes are equipped."
+  },
   "acolyte0Angelus": {
     "name": "Angelus",
     "description": {
@@ -38,7 +90,7 @@
   "acolyte0AquaSlow": {
     "name": "Holy Puddle",
     "description": {
-      "1": "You start the run with Aqua Benedicta. Aqua Benedicta slows those standing in it for 0.5 s.",
+      "1": "Aqua Benedicta slows those standing in it for 0.5 s.",
       "2": "You start the run with Aqua Benedicta. Aqua Benedicta slows those standing in it for 1 s."
     }
   },
@@ -85,7 +137,7 @@
   "acolyte0Fountain": {
     "name": "Fountain of Life",
     "description": {
-      "1": "You start the run with Heal. At full health, Heal lands on the biggest group of enemies in range instead of on you, and it gains +target upgrades: each one is an extra pulse on another group. Each Heal leaves an Aqua Benedicta puddle where it lands, just like yours (with its talents and its upgrades from the run), even without it."
+      "1": "At full health, Heal lands on the biggest group of enemies in range instead of on you, and it gains +target upgrades: each one is an extra pulse on another group. Each Heal leaves an Aqua Benedicta puddle where it lands, just like yours (with its talents and its upgrades from the run), even without it."
     }
   },
   "acolyte0GraceDmg": {
@@ -193,7 +245,7 @@
   "acolyte1DivineJudgement": {
     "name": "Divine Judgment",
     "description": {
-      "1": "You start the run with Signum Crucis. While Signum Crucis's ground lasts, every 2 s 2 instant Holy Lights fall on the 2 strongest enemies inside the circle (even without Holy Light). If you have it, with its damage, area and effects; always 2, whatever its targets."
+      "1": "While Signum Crucis's ground lasts, every 2 s 2 instant Holy Lights fall on the 2 strongest enemies inside the circle (even without Holy Light). If you have it, with its damage, area and effects; always 2, whatever its targets."
     }
   },
   "acolyte1Faith": {
@@ -240,7 +292,7 @@
   "acolyte1LexAeterna": {
     "name": "Lex Aeterna",
     "description": {
-      "1": "You start the run with Holy Light. Holy Light deals 5% more damage to enemies marked by Signum Crucis.",
+      "1": "Holy Light deals 5% more damage to enemies marked by Signum Crucis.",
       "2": "You start the run with Holy Light. Holy Light deals 10% more damage to enemies marked by Signum Crucis.",
       "3": "You start the run with Holy Light. Holy Light deals 15% more damage to enemies marked by Signum Crucis."
     }
@@ -354,7 +406,7 @@
   "acolyte2LightStrike": {
     "name": "Sentinel Orbs",
     "description": {
-      "1": "You start the run with Holy Smite. Each enemy Holy Smite hits adds a Ruwach orb that spins around you for 6 s and deals 50% more than a normal one (up to 4 at once; if you have Ruwach, they join its ring)."
+      "1": "Each enemy Holy Smite hits adds a Ruwach orb that spins around you for 6 s and deals 50% more than a normal one (up to 4 at once; if you have Ruwach, they join its ring)."
     }
   },
   "acolyte2MaceMastery": {
@@ -370,7 +422,7 @@
   "acolyte2RuwachCd": {
     "name": "Swift Orbs",
     "description": {
-      "1": "You start the run with Ruwach. Ruwach's orbs spin 15% faster."
+      "1": "Ruwach's orbs spin 15% faster."
     }
   },
   "acolyte2RuwachCount": {
@@ -1021,7 +1073,7 @@
   "archer0CoveringFire": {
     "name": "Covering Fire",
     "description": {
-      "1": "You start the run with Retreat. +8% damage on Retreat.",
+      "1": "+8% damage on Retreat.",
       "2": "You start the run with Retreat. +16% damage on Retreat.",
       "3": "You start the run with Retreat. +24% damage on Retreat."
     }
@@ -1110,7 +1162,7 @@
   "archer0StrafeStorm": {
     "name": "Salvo Storm",
     "description": {
-      "1": "You start the run with Double Strafe. Each basic attack crit has a 40% chance to fire a free Double Strafe salvo at that enemy with 30% of its damage, without using its cooldown."
+      "1": "Each basic attack crit has a 40% chance to fire a free Double Strafe salvo at that enemy with 30% of its damage, without using its cooldown."
     }
   },
   "archer0TwinArrows": {
@@ -1163,7 +1215,7 @@
   "archer1Convergence": {
     "name": "Elemental Convergence",
     "description": {
-      "1": "You start the run with Arcane Shot. If the Arcane Shot pulse pulls in any burning monster, a 3 m fire explosion bursts when it closes, dealing damage based on your ATK and INT and setting everything it hits on fire."
+      "1": "If the Arcane Shot pulse pulls in any burning monster, a 3 m fire explosion bursts when it closes, dealing damage based on your ATK and INT and setting everything it hits on fire."
     }
   },
   "archer1ElementalFocus": {
@@ -1187,7 +1239,7 @@
   "archer1FireArea": {
     "name": "Spreading Fire",
     "description": {
-      "1": "You start the run with Fire Arrow. +8% area on Fire Arrow.",
+      "1": "+8% area on Fire Arrow.",
       "2": "You start the run with Fire Arrow. +16% area on Fire Arrow.",
       "3": "You start the run with Fire Arrow. +24% area on Fire Arrow."
     }
@@ -1305,7 +1357,7 @@
   "archer2MoreArrows": {
     "name": "More Arrows",
     "description": {
-      "1": "You start the run with Arrow Rain. +2 pulses on Arrow Rain.",
+      "1": "+2 pulses on Arrow Rain.",
       "2": "You start the run with Arrow Rain. +4 pulses on Arrow Rain."
     }
   },
@@ -1340,7 +1392,7 @@
   "archer2RepelWide": {
     "name": "Stunning Bolt",
     "description": {
-      "1": "You start the run with Arrow Repel. Arrow Repel has +8% area and a 6% chance to stun.",
+      "1": "Arrow Repel has +8% area and a 6% chance to stun.",
       "2": "You start the run with Arrow Repel. Arrow Repel has +16% area and a 12% chance to stun.",
       "3": "You start the run with Arrow Repel. Arrow Repel has +24% area and a 18% chance to stun."
     }
@@ -1358,7 +1410,7 @@
   "archer2ShowerVolley": {
     "name": "Extra Volley",
     "description": {
-      "1": "You start the run with Arrow Shower. +1 volley on Arrow Shower."
+      "1": "+1 volley on Arrow Shower."
     }
   },
   "archer2SiegeRain": {
@@ -5324,7 +5376,7 @@
   "mage0FireConduit": {
     "name": "Fire Conduit",
     "description": {
-      "1": "You start the run with Fire Bolt. Fire Bolt also gets the upgrades of Cold Bolt and Lightning Bolt: the ones gained during the run (damage, targets, bolts, cooldown...), their talents, their gear damage and their Deity."
+      "1": "Fire Bolt also gets the upgrades of Cold Bolt and Lightning Bolt: the ones gained during the run (damage, targets, bolts, cooldown...), their talents, their gear damage and their Deity."
     }
   },
   "mage0FireInfusion": {
@@ -5365,7 +5417,7 @@
   "mage0FirewallCd": {
     "name": "Quick Wall",
     "description": {
-      "1": "You start the run with Fire Wall. +6 Haste on Fire Wall.",
+      "1": "+6 Haste on Fire Wall.",
       "2": "You start the run with Fire Wall. +12 Haste on Fire Wall.",
       "3": "You start the run with Fire Wall. +18 Haste on Fire Wall."
     }
@@ -5407,7 +5459,7 @@
   "mage0OrbitFlames": {
     "name": "Orbiting Flames",
     "description": {
-      "1": "You start the run with Sight. Sight deals +7% damage and spins 10% faster.",
+      "1": "Sight deals +7% damage and spins 10% faster.",
       "2": "You start the run with Sight. Sight deals +14% damage and spins 20% faster."
     }
   },
@@ -5478,7 +5530,7 @@
   "mage1FrostArea": {
     "name": "Blizzard",
     "description": {
-      "1": "You start the run with Frost Diver. Frost Diver releases an ice nova on impact that freezes every enemy within 2 m (grows with area)."
+      "1": "Frost Diver releases an ice nova on impact that freezes every enemy within 2 m (grows with area)."
     }
   },
   "mage1FrostArmor": {
@@ -5542,7 +5594,7 @@
   "mage1WaterConduit": {
     "name": "Ice Conduit",
     "description": {
-      "1": "You start the run with Cold Bolt. Cold Bolt also gets the upgrades of Fire Bolt and Lightning Bolt: the ones gained during the run (damage, targets, bolts, cooldown...), their talents, their gear damage and their Deity. With Lingering Frost, the Fire Bolt and Lightning Bolt turned into Cold Bolt get all of this too."
+      "1": "Cold Bolt also gets the upgrades of Fire Bolt and Lightning Bolt: the ones gained during the run (damage, targets, bolts, cooldown...), their talents, their gear damage and their Deity. With Lingering Frost, the Fire Bolt and Lightning Bolt turned into Cold Bolt get all of this too."
     }
   },
   "mage1WaterInfusion": {
@@ -5572,7 +5624,7 @@
   "mage2Clearcast": {
     "name": "Clearcast",
     "description": {
-      "1": "You start the run with Napalm Beat. When you cast Soul Strike, 10% chance to reset Napalm Beat's cooldown.",
+      "1": "When you cast Soul Strike, 10% chance to reset Napalm Beat's cooldown.",
       "2": "You start the run with Napalm Beat. When you cast Soul Strike, 20% chance to reset Napalm Beat's cooldown."
     }
   },
@@ -5604,7 +5656,7 @@
   "mage2LordOfStorms": {
     "name": "Electrical Mayhem",
     "description": {
-      "1": "You start the run with Thunderstorm. Thunderstorm has +40% area, drags monsters toward its center and slows them for 2 s."
+      "1": "Thunderstorm has +40% area, drags monsters toward its center and slows them for 2 s."
     }
   },
   "mage2NapalmArea": {
@@ -5647,7 +5699,7 @@
   "mage2SoulSplit": {
     "name": "Split Soul",
     "description": {
-      "1": "You start the run with Soul Strike. Each Soul Strike soul that hits releases another soul toward another nearby monster, with 20% of its damage.",
+      "1": "Each Soul Strike soul that hits releases another soul toward another nearby monster, with 20% of its damage.",
       "2": "You start the run with Soul Strike. Each Soul Strike soul that hits releases another soul toward another nearby monster, with 40% of its damage.",
       "3": "You start the run with Soul Strike. Each Soul Strike soul that hits releases another soul toward another nearby monster, with 60% of its damage.",
       "4": "You start the run with Soul Strike. Each Soul Strike soul that hits releases another soul toward another nearby monster, with 80% of its damage.",
@@ -5694,7 +5746,7 @@
   "mage2WindConduit": {
     "name": "Voltaic Conduit",
     "description": {
-      "1": "You start the run with Lightning Bolt. Lightning Bolt also gets the upgrades of Fire Bolt and Cold Bolt: the ones gained during the run (damage, targets, bolts, cooldown...), their talents, their gear damage and their Deity."
+      "1": "Lightning Bolt also gets the upgrades of Fire Bolt and Cold Bolt: the ones gained during the run (damage, targets, bolts, cooldown...), their talents, their gear damage and their Deity."
     }
   },
   "mage2WindInfusion": {
@@ -5792,7 +5844,7 @@
   "merchant0Vending": {
     "name": "Master Merchant",
     "description": {
-      "1": "You start the run with Vending. Vending's capsules deal 50% more damage and mark everyone they hit for 10 s: if they die marked, they drop extra zeny."
+      "1": "Vending's capsules deal 50% more damage and mark everyone they hit for 10 s: if they die marked, they drop extra zeny."
     }
   },
   "merchant0ZenyCd": {
@@ -5813,7 +5865,7 @@
   "merchant0ZenyMark": {
     "name": "Lasting Mark",
     "description": {
-      "1": "You start the run with Zeny Rain. Zeny Rain's mark lasts 2 s longer.",
+      "1": "Zeny Rain's mark lasts 2 s longer.",
       "2": "You start the run with Zeny Rain. Zeny Rain's mark lasts 4 s longer.",
       "3": "You start the run with Zeny Rain. Zeny Rain's mark lasts 6 s longer."
     }
@@ -5886,7 +5938,7 @@
   "merchant1CartTermination": {
     "name": "Cart Termination",
     "description": {
-      "1": "You start the run with Cart Revolution. Cart Revolution deals +300% damage when it only hits one enemy and its cart flies +50% faster."
+      "1": "Cart Revolution deals +300% damage when it only hits one enemy and its cart flies +50% faster."
     }
   },
   "merchant1EnlargeCd": {
@@ -5957,7 +6009,7 @@
   "merchant1RushStun": {
     "name": "Run Down",
     "description": {
-      "1": "You start the run with Cart Rush. Cart Rush reaches +5% farther and, when it stops, has a 20% chance to cast Cart Revolution at 100% of its damage (with its upgrades if you have learned it).",
+      "1": "Cart Rush reaches +5% farther and, when it stops, has a 20% chance to cast Cart Revolution at 100% of its damage (with its upgrades if you have learned it).",
       "2": "You start the run with Cart Rush. Cart Rush reaches +10% farther and, when it stops, has a 40% chance to cast Cart Revolution at 100% of its damage (with its upgrades if you have learned it).",
       "3": "You start the run with Cart Rush. Cart Rush reaches +15% farther and, when it stops, has a 60% chance to cast Cart Revolution at 100% of its damage (with its upgrades if you have learned it).",
       "4": "You start the run with Cart Rush. Cart Rush reaches +20% farther and, when it stops, has a 80% chance to cast Cart Revolution at 100% of its damage (with its upgrades if you have learned it).",
@@ -6042,7 +6094,7 @@
   "merchant2Maximize": {
     "name": "Maximize Power",
     "description": {
-      "1": "You start the run with Mammonite. Mammonite spends 5 zeny when used (if you have them) and then deals +35% damage and 15% of its damage to enemies within 1.5 m of its target (grows with melee reach). In the Endless Tower, where there is no zeny, it always does so without spending anything."
+      "1": "Mammonite spends 5 zeny when used (if you have them) and then deals +35% damage and 15% of its damage to enemies within 1.5 m of its target (grows with melee reach). In the Endless Tower, where there is no zeny, it always does so without spending anything."
     }
   },
   "merchant2Melt": {
@@ -10116,14 +10168,14 @@
   "swordsman0MagnumMark": {
     "name": "Magnum Flames",
     "description": {
-      "1": "You start the run with Magnum Break. Enemies hit by Magnum Break take +5% damage for 4 s.",
+      "1": "Enemies hit by Magnum Break take +5% damage for 4 s.",
       "2": "You start the run with Magnum Break. Enemies hit by Magnum Break take +10% damage for 4 s."
     }
   },
   "swordsman0ShoutDread": {
     "name": "Dread",
     "description": {
-      "1": "You start the run with Demoralizing Shout. Demoralizing Shout slows enemies for 1.5 s.",
+      "1": "Demoralizing Shout slows enemies for 1.5 s.",
       "2": "You start the run with Demoralizing Shout. Demoralizing Shout slows enemies for 3 s."
     }
   },
@@ -10259,7 +10311,7 @@
   "swordsman1DanceFinale": {
     "name": "Dance of Death",
     "description": {
-      "1": "You start the run with Sword Dance. Sword Dance: +1 pulse, +15% damage."
+      "1": "Sword Dance: +1 pulse, +15% damage."
     }
   },
   "swordsman1DoubleSlash": {
@@ -10317,7 +10369,7 @@
   "swordsman2Bulldozer": {
     "name": "Steamroller",
     "description": {
-      "1": "You start the run with Shield Bash. Shield Bash drags the enemies it passes through (except bosses) to the end of its path and crushes them there: 40% of its damage, +15% per enemy dragged."
+      "1": "Shield Bash drags the enemies it passes through (except bosses) to the end of its path and crushes them there: 40% of its damage, +15% per enemy dragged."
     }
   },
   "swordsman2EndureCd": {
@@ -10331,7 +10383,7 @@
   "swordsman2EndureHeal": {
     "name": "Grit",
     "description": {
-      "1": "You start the run with Endure. When you activate Endure, you recover 5% of your missing HP.",
+      "1": "When you activate Endure, you recover 5% of your missing HP.",
       "2": "You start the run with Endure. When you activate Endure, you recover 10% of your missing HP."
     }
   },
@@ -10842,7 +10894,7 @@
   "thief0BombCount": {
     "name": "Flask Barrage",
     "description": {
-      "1": "You start the run with Poison Bomb. +1 target on Poison Bomb."
+      "1": "+1 target on Poison Bomb."
     }
   },
   "thief0Edp": {
@@ -10980,7 +11032,7 @@
   "thief1FanArea": {
     "name": "Wide Fan",
     "description": {
-      "1": "You start the run with Fan of Knives. +8% area on Fan of Knives.",
+      "1": "+8% area on Fan of Knives.",
       "2": "You start the run with Fan of Knives. +16% area on Fan of Knives."
     }
   },
@@ -11026,7 +11078,7 @@
   "thief1SandArea": {
     "name": "Long-Range Sand",
     "description": {
-      "1": "You start the run with Sand Attack. +10% melee reach on Sand Attack.",
+      "1": "+10% melee reach on Sand Attack.",
       "2": "You start the run with Sand Attack. +20% melee reach on Sand Attack."
     }
   },
@@ -11047,7 +11099,7 @@
   "thief1StoneCount": {
     "name": "Hail of Stones",
     "description": {
-      "1": "You start the run with Throw Stone. Throw Stone throws 2 more stones."
+      "1": "Throw Stone throws 2 more stones."
     }
   },
   "thief1StoneDmg": {
@@ -11123,7 +11175,7 @@
   "thief2Cloaking": {
     "name": "Wandering Shadow",
     "description": {
-      "1": "You start the run with Shadowstep. Shadowstep jumps to 2 more enemies (if there are none, it repeats on the same one). Each jump leaves a circle of Caltrops where you appear, even if you don't have the skill. After the last jump, your basic attacks deal 600% of their damage for 2 s."
+      "1": "Shadowstep jumps to 2 more enemies (if there are none, it repeats on the same one). Each jump leaves a circle of Caltrops where you appear, even if you don't have the skill. After the last jump, your basic attacks deal 600% of their damage for 2 s."
     }
   },
   "thief2DimensionDoor": {
@@ -11194,7 +11246,7 @@
   "thief2ShadowFan": {
     "name": "Out of the Shadows",
     "description": {
-      "1": "You start the run with Hiding. When Hiding ends you throw a Fan of Knives for 300% of its damage, even if you don't have the skill."
+      "1": "When Hiding ends you throw a Fan of Knives for 300% of its damage, even if you don't have the skill."
     }
   },
   "thief2Stealth": {
@@ -11905,12 +11957,12 @@
   "calculator": {
     "addPoints": "Add points",
     "backToTheGame": "Back to the game",
-    "editHint": "Click a talent to add a point; right-click (or Remove points mode) to take it back.",
+    "editHint": "Select again to refund.",
     "finalTalent": "Final talent",
     "firstJobHint": "50 talent points (one per Job Lv), spread however you like across its three branches.",
-    "heading": "Talent trees",
+    "heading": "Talent pool",
     "inDevelopment": "In development",
-    "introduction": "The talents of every class, exactly as they are in the game right now. Hover (or tap) a talent or a skill to see what it does.",
+    "introduction": "Spend Job points to unlock cards. Effects start when you pick the card during a run.",
     "learnsASkill": "Learns a skill",
     "noNdJobYet": "No 2nd job yet",
     "onlyWithCertainWeapons": "Only with certain weapons",
@@ -11918,7 +11970,7 @@
     "rankLegend": "The number: the talent ranks",
     "removePoints": "Remove points",
     "rowHint": "Each class has 3 branches; rows open every {n} points spent in the branch.",
-    "secondJobHint": "It comes from {base} and keeps its tree (50 points). On promotion you choose <b>only one</b> of these three branches as your specialization and spend its 50 points there: it adds its 2 skills. Every 2nd job class is still in development and may change.",
+    "secondJobHint": "Keep your {base} talent pool after promotion. You can <b>mix categories</b>.",
     "skills": "Skills",
     "skillsItsBranchesTeach": "Skills its branches teach",
     "play": "Play"
@@ -12020,7 +12072,7 @@
     "name": "Stealth"
   },
   "panel": {
-    "allocationHint": "Click: add point · Right click: remove",
+    "allocationHint": "Select again to refund.",
     "confirmReset": "Reset all talents? You get all points back.",
     "point": "{n} talent point",
     "points": "{n} talent points"
@@ -12072,16 +12124,6 @@
   "soulLinkerBranch2": {
     "description": "Kaahi and Kaupe: heal with every hit and dodge the ones that matter.",
     "name": "Ka"
-  },
-  "specialization": {
-    "secondary": "Second specialization",
-    "confirmAdvanced": "Choose <b>{branch}</b>? {job} can specialize in two branches that share talent points. Resetting both costs {price} Kafra points.",
-    "resetAdvanced": "Reset both {job} specializations and refund talent points? This costs {price} Kafra points. You have {kafra}.",
-    "choose": "Select",
-    "confirmChoose": "Specialize in <b>{branch}</b>? You will only be able to spend points in that {job} branch: it adds its 2 skills. To change it, reset it in this panel ({price} Kafra Points).",
-    "confirmReset": "Reset your specialization for {price} Kafra Points? You get back the points in your {job} trees and choose one of its three branches again. You have {kafra}.",
-    "reset": "Reset specialization",
-    "title": "Specialization"
   },
   "starGladiatorBranch0": {
     "description": "Warmth of the Sun and Solar Burst: the sun that burns the horde.",
@@ -12141,7 +12183,6 @@
     "rank": "Rank {r}/{max}",
     "requiresBranchPoints": "Requires {n} points in {branch}.",
     "requiresTalentRank": "Requires {talent} at max rank ({n}/{max}).",
-    "specializeIn": "Specialize in {branch}",
     "weaponSeparator": " or "
   },
   "weapon": {

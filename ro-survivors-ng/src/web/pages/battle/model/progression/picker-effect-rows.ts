@@ -1,4 +1,4 @@
-import { ACTIVE_SKILL_SPECS, getSkillCountUnit, skillCountLabelKey, SkillType, SkillCountUnit } from '@game/skills';
+import { ACTIVE_SKILL_SPECS, getSkill, getSkillCountUnit, skillCountLabelKey, SkillType, SkillCountUnit } from '@game/skills';
 import { chestCardCopy } from '@web/ui/run-item';
 import { formatSignedStatValue, formatStatValue, type Locale, type Translator } from '@web/adapters/locale';
 import type { StatDeltaRow } from '@web/ui/controls';
@@ -161,7 +161,7 @@ export function pickerSkillEffects(
     }
     const aspect = part.aspect === 'speed' ? spec?.type === SkillType.Orbit ? 'orbitSpeed' : 'projSpeed' : part.aspect;
     const format: ValueSpec | undefined = aspect === 'count' ? [skillCountLabelKey(unitKind), 1]
-      : aspect === 'effect' ? ['skill.picker.strongerEffect', 1]
+      : aspect === 'effect' ? [spec?.isBolt || choice.targetId === 'soul_strike' ? 'skill.tooltip.hitsPerTarget' : 'skill.picker.strongerEffect', 1]
       : aspect === 'cd' && choice.kind === BattlePickerChoiceKind.Passive ? [COMMON_EFFECTS + 'haste.label', 100]
       : EFFECT_SPECS[aspect];
     if (!format) continue;
@@ -183,4 +183,66 @@ export function pickerSkillEffects(
     });
   }
   return { effectRows, lines };
+}
+
+/** 比較正式模擬器的選卡快照。每擊傷害在套用目標防禦前取整數顯示，保留模擬器的原始精度。 */
+export function pickerActualValues(
+  choice: BattlePickerChoice, translate: Translator, locale: Locale, preview?: PickerEffectPreview,
+): readonly string[] {
+  const rows: string[] = [];
+  const number = (value: number) => formatStatValue(value, locale, undefined, { maximumFractionDigits: 2 });
+  /** 對沒有變動的值只列一次，讓純升等的普攻也能辨識當前傷害。 */
+  function compare(key: string, before: string, after: string): void {
+    rows.push(translate(key) + ' ' + (before === after ? before : before + ' → ' + after));
+  }
+  if (choice.kind === BattlePickerChoiceKind.Passive && preview?.player) {
+    const { before, after } = preview.player;
+    for (const { aspect } of upgradeParts(choice)) {
+      const spec = EFFECT_SPECS[aspect];
+      if (!spec) continue;
+      const key = PASSIVE_STATS[aspect] ?? aspect;
+      const read = (state: typeof before) => {
+        const value = state.stats[key as keyof typeof state.stats] ?? state.derived.ext[key];
+        return typeof value === 'number' ? value : undefined;
+      };
+      const from = read(before);
+      const to = read(after);
+      if (from === undefined || to === undefined) continue;
+      const format = (value: number) => formatStatValue(value * spec[1], locale, spec[2], { maximumFractionDigits: 2 });
+      compare(spec[0], format(from), format(to));
+    }
+    return rows;
+  }
+  if (choice.kind !== BattlePickerChoiceKind.UpgradeSkill || !preview?.skill?.before) return rows;
+  const { before, after } = preview.skill;
+  if (before.damagePerHit || after.damagePerHit) {
+    compare('battle.ui.damagePerHit', number(Math.round(before.damagePerHit)), number(Math.round(after.damagePerHit)));
+    return rows;
+  }
+  if (before.cooldownMs !== after.cooldownMs || !rows.length) {
+    compare('battle.ui.cooldown', number(before.cooldownMs / 1000) + ' s', number(after.cooldownMs / 1000) + ' s');
+  }
+  if (before.castSeconds !== after.castSeconds) {
+    compare('battle.ui.cast', number(before.castSeconds) + ' s', number(after.castSeconds) + ' s');
+  }
+  for (const next of after.detail) {
+    if (!('value' in next)) continue;
+    const prev = before.detail.find(row => row.labelKey === next.labelKey);
+    const old = prev && 'value' in prev ? prev.value : 0;
+    if (old === next.value) continue;
+    const format = (value: number) => next.format === 'percent' || next.format === 'modifier'
+      ? formatStatValue(value * 100, locale, 'percent', { maximumFractionDigits: 2 })
+      : number(value) + (next.format === 'seconds' ? ' s' : '');
+    compare(next.labelKey, format(old), format(next.value));
+  }
+  for (const effect of getSkill(choice.targetId)?.effects ?? []) {
+    const old = before.effects.find(row => row.key === effect.key)?.value ?? effect.base;
+    const next = after.effects.find(row => row.key === effect.key)?.value ?? effect.base;
+    if (old === next) continue;
+    const format = (value: number) => effect.fmt === 'pct'
+      ? formatStatValue(value * 100, locale, 'percent', { maximumFractionDigits: 2 })
+      : number(value) + (effect.fmt === 's' ? ' s' : '');
+    compare(effect.label, format(old), format(next));
+  }
+  return rows;
 }

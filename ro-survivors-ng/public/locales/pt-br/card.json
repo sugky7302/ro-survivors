@@ -157,13 +157,13 @@
   "4027": {
     "name": "Carta Kukre",
     "effect": {
-      "1": "+2 AGI"
+      "1": "+8% de dano contra inimigos lentos."
     }
   },
   "4028": {
     "name": "Carta Tarou",
     "effect": {
-      "1": "+2 FOR"
+      "1": "+8% de dano contra inimigos atordoados."
     }
   },
   "4029": {
@@ -188,7 +188,7 @@
   "4034": {
     "name": "Carta Rabo-de-Verme",
     "effect": {
-      "1": "+2 DEX"
+      "1": "+8% de dano contra inimigos marcados."
     }
   },
   "4035": {
@@ -234,14 +234,14 @@
   "4047": {
     "name": "Carta Ghostring",
     "effect": {
-      "1": "+12% de Esquiva",
-      "2": "-0,5 HP/s"
+      "1": "Defesa fantasma. Dano físico ou neutro −35%, demais danos elementais +25%.",
+      "2": "Metade da resistência neutra excedente é somada ao dano das habilidades."
     }
   },
   "4048": {
     "name": "Carta Esporo Venenoso",
     "effect": {
-      "1": "+2 FOR"
+      "1": "+8% de dano contra inimigos envenenados."
     }
   },
   "4049": {
@@ -253,7 +253,7 @@
   "4052": {
     "name": "Carta Salgueiro Ancião",
     "effect": {
-      "1": "+2 INT"
+      "1": "+8% de dano contra inimigos queimando."
     }
   },
   "4054": {
@@ -616,7 +616,7 @@
   "4212": {
     "name": "Carta Bongun",
     "effect": {
-      "1": "+2 VIT"
+      "1": "+8% de dano contra inimigos congelados."
     }
   },
   "4217": {
@@ -766,7 +766,7 @@
   "4524": {
     "name": "Carta Dramoh Rei",
     "effect": {
-      "1": "+2 FOR"
+      "1": "+8% de dano contra inimigos petrificados."
     }
   },
   "4525": {
@@ -901,7 +901,7 @@
   "4079": {
     "name": "Carta Mantis",
     "effect": {
-      "1": "STR +3"
+      "1": "+8% de dano contra inimigos sangrando."
     }
   },
   "4301": {

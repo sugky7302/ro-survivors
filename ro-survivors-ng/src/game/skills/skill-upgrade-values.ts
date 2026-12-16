@@ -14,6 +14,8 @@ export interface SkillModDelta {
 
 /** 保存一次局內技能升級，欄位與既有武器快照相容。 */
 export interface SkillUpgradeEntry {
+  readonly extraTargets?: number;
+  readonly extraCd?: number;
   readonly levels?: number;
   readonly aspect: keyof SkillModDelta;
   readonly rarity: number;

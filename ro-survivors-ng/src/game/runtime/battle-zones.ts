@@ -93,6 +93,7 @@ export function damageWithZone(this: BattleZones, zone: RuntimeZone, monster: Ru
   this.damageMonsterWithPipeline({
     monster,
     rawDamage: zone.rawDamagePerTick,
+    zonePulse: true,
     skillId: zone.skillId,
     isBasic: false,
     hitContext: zone.hitContext,

@@ -1,3 +1,8 @@
+import { BossMovement, bossMovementInput } from './boss-movement';
+import { MonsterTier } from '../monsters/monster.constants';
+import { commonTalents } from '../progression/talent-cards';
+import { observeBoss } from './boss-observer';
+import { steeringInput } from './expedition-movement';
 import { parseCosmeticCollection } from '../cosmetics';
 import { computeCharacterGearScore } from '../equipment/stats/gear-score';
 import { parsePetCollection } from '../pets';
@@ -12,6 +17,12 @@ import { FIELD_DEADLINE_MS, FIELD_MVP_SEC } from '../stages/first-expedition';
 
 /** 固定步進與選卡偏好。完整投影用來核對畫面宿主，不影響決策。 */
 export interface SimulationOptions {
+  readonly traceBoss?: boolean | { readonly skills: true };
+  /** 只供技能對照。鎖定初始技能與普攻等級，抽卡仍消耗亂數但不套用獎勵。 */
+  readonly fixedSkills?: { readonly ids: readonly string[]; readonly level: number };
+  readonly steer?: boolean;
+  readonly focusBoss?: boolean;
+  readonly bossMovement?: BossMovement;
   readonly stepMs?: number;
   readonly fullView?: boolean;
   readonly priority?: readonly string[];
@@ -34,22 +45,58 @@ export function simulateExpedition(config: BattleInitConfig, options: Simulation
   }, entry);
   if (!access.canEnter) return { outcome: 'rejected' as const, seed, reasons: access.missing };
   const sim = new DefaultBattleSimulator();
-  sim.init(config);
+  const fixed = options.fixedSkills;
+  if (fixed) {
+    if (options.onSettled || !Number.isInteger(fixed.level) || fixed.level < 1 || !fixed.ids.length) {
+      throw Error('固定技能只支援獨立樣本與正整數等級。');
+    }
+    sim.init({ ...config, testInitialSkills: fixed.ids.map(id => ({ id, level: fixed.level })) });
+    if (sim.skills.length !== fixed.ids.length + 1 || !sim.skills[0].isBasic ||
+        fixed.ids.some((id, i) => sim.skills[i + 1].id !== id)) throw Error('固定技能與實際技能不符。');
+    sim.skills[0].level = fixed.level;
+    // 不讓抽卡改變技能、詞綴及道具。保留選卡後的計時與護盾流程。
+    sim.applyPickerChoice = () => {};
+  } else {
+    sim.init(config);
+  }
+  if (options.traceBoss && !sim.waveState.fieldRoute) throw Error('首領對照只支援普隆德拉首圖遠征。');
+  const observer = options.traceBoss
+    ? observeBoss(sim, options.traceBoss === true ? undefined : options.traceBoss) : undefined;
   const basic = sim.skills[0].id;
-  const idle = { moveX: 0, moveY: 0 };
+  let nextDecision = 0;
+  let distance = 0;
+  let input = { moveX: 0, moveY: 0 };
   const choices: string[] = [];
+  const talentOffers: Record<string, number> = {};
   const offered: Record<string, number> = {};
   const selected: Record<string, number> = {};
   const priority = options.priority ?? [];
   const counts: Record<string, number> = {};
   let split = false;
   let bossMs: number | null = null;
+  let firstSkillFiveMs: number | null = null;
   let thresholdMs: number | null = null;
   const maxTicks = Math.ceil((sim.waveState.script.runLengthSec + 240) * 1000 / step);
   for (let tick = 0; tick < maxTicks && !sim.summary; tick++) {
-    if (options.fullView) sim.step(step, idle);
-    else sim.stepIntermediate(step, idle);
-    for (const event of sim.drainEvents()) counts[event.type] = (counts[event.type] ?? 0) + 1;
+    const x = sim.playerX;
+    const y = sim.playerY;
+    if (options.steer && tick * step >= nextDecision) {
+      const boss = options.bossMovement && sim.monsters.find(m => !m.dead && m.tier === MonsterTier.Mvp &&
+        Math.hypot(m.x - x, m.y - y) < 420);
+      const warnings = boss && options.bossMovement === BossMovement.Dodge
+        ? sim.bossAttacks.view(boss, sim.elapsedMs)?.bossTelegraphs : undefined;
+      input = boss ? bossMovementInput(x, y, boss, sim.mapBounds, sim.playerBaseSpeed * sim.stats.speedMult, warnings ?? [])
+        : steeringInput(x, y, sim.mapBounds, sim.monsters, sim.pickups, options.focusBoss);
+      nextDecision += 200;
+    }
+    if (options.fullView) sim.step(step, input);
+    else sim.stepIntermediate(step, input);
+    observer?.tick();
+    if (options.steer) distance += Math.hypot(sim.playerX - x, sim.playerY - y);
+    for (const event of sim.drainEvents()) {
+      counts[event.type] = (counts[event.type] ?? 0) + 1;
+      if (event.type === 'skill_cast') observer?.cast(event.skillId);
+    }
     while (sim.pendingPicker) {
       const cards = sim.pendingPicker.choices;
       let pick = 0;
@@ -58,6 +105,10 @@ export function simulateExpedition(config: BattleInitConfig, options: Simulation
         const id = card.targetId;
         const index = priority.indexOf(id === basic ? 'basic' : id);
         if (index >= 0 && index < best) { pick = i; best = index; }
+        if (card.kind === 'talent') {
+          if (sim.pendingPicker.source === 'chest') throw Error('寶箱混入天賦卡。');
+          talentOffers[id] = (talentOffers[id] ?? 0) + 1;
+        }
         if (card.kind === 'run_item') offered[id] = (offered[id] ?? 0) + 1;
       }
       const card = cards[pick];
@@ -65,8 +116,11 @@ export function simulateExpedition(config: BattleInitConfig, options: Simulation
       choices.push(card.id);
       if (card.kind === 'run_item') selected[card.targetId] = (selected[card.targetId] ?? 0) + 1;
       sim.choosePickerOption(pick);
+      if (thresholdMs === null && card.kind === 'talent' &&
+          (sim.config.expeditionPlan?.pickedTalents?.[card.targetId] ||
+          commonTalents.some(id => id === card.targetId && sim.config.expeditionPlan?.[id]))) thresholdMs = sim.elapsedMs;
     }
-    if (thresholdMs === null && sim.skills.some(s => !s.isBasic && s.level >= 5)) thresholdMs = sim.elapsedMs;
+    if (firstSkillFiveMs === null && sim.skills.some(s => !s.isBasic && s.level >= 5)) firstSkillFiveMs = sim.elapsedMs;
     if (bossMs === null && sim.mvpsDefeated.length) bossMs = sim.elapsedMs;
   }
   const result = sim.summary;
@@ -85,10 +139,13 @@ export function simulateExpedition(config: BattleInitConfig, options: Simulation
   const total = Object.values(damage).reduce((a, b) => a + b, 0);
   const shares = Object.fromEntries(Object.entries(damage).map(([id, amount]) => [id, amount / (total || 1)]));
   return {
+    bossTrace: observer?.finish(),
+    distance: options.steer ? distance : undefined,
     outcome, seed, step, elapsedMs: result.elapsedMs, survived180: result.elapsedMs >= 180000,
     bossMs, bossFightMs: bossMs !== null && sim.waveState.fieldRoute ? bossMs - FIELD_MVP_SEC * 1000 : null,
-    thresholdMs, split, level: result.levelReached, kills: result.kills, counts, choices, offered, selected,
-    chestPicks: Object.values(selected).reduce((a, b) => a + b, 0), talents: character.talents ?? {},
+    thresholdMs, firstSkillFiveMs, split, level: result.levelReached, kills: result.kills, counts, choices, offered, selected,
+    chestPicks: Object.values(selected).reduce((a, b) => a + b, 0), talents: sim.config.expeditionPlan?.talentPool ?? {},
+    talentOffers, pickedTalents: sim.config.expeditionPlan?.pickedTalents ?? {},
     damage, shares, basicShare: shares[basic] ?? 0, dps: total * 1000 / Math.max(1, result.elapsedMs),
     gold: result.zenyEarned, rewards: result.fieldRewards, itemIds: result.lootGear.map(item => item.itemId),
     targetFound: options.targetItem !== undefined && result.lootGear.some(item => item.itemId === options.targetItem),

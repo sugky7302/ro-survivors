@@ -11,13 +11,14 @@ import type {
   ExpeditionClock, RuntimeSkillSlot, SkillExecutionHost, SkillGroundCast, SkillHitContext, SkillTargetRef,
 } from './skill-execution-host';
 import {
-  phasedActive, allowsExpeditionEcho,
+  phasedActive, allowsExpeditionEcho, echoChance,
   computeEffectiveSkillMod,
   skillBaseCastTime,
   readAttackSpeed,
   canEcho,
   computeSkillCooldownMs,
 } from './skill-modifiers';
+import { activeCastMs } from './skill-slots';
 import { executeActiveSkill, directSkillReach } from './active-skill-casts';
 import { readCastingArea, usesMarketCry } from './skill-area-plans';
 export type { RuntimeSkillSlot, SkillExecutionHost, SkillTargetRef } from './skill-execution-host';
@@ -65,7 +66,7 @@ export function tickSkillSlot(
       slot.echoDelayMs = 0;
       const groundCast = slot.echoGroundCast;
       slot.echoGroundCast = undefined;
-      executeActiveSkill(slot, slot.isBasic ? withSkillHitContext(host, { doubleAttack: true }) : host, { x: slot.echoAimX, y: slot.echoAimY }, undefined, groundCast);
+      executeActiveSkill(slot, echoSource(slot, host), { x: slot.echoAimX, y: slot.echoAimY }, undefined, groundCast);
     }
   }
 
@@ -186,7 +187,10 @@ function releaseSkill(
 
   if (!canEcho(spec) || (host.expeditionAgi !== undefined && !slot.isBasic && !allowsExpeditionEcho(spec.id))) return;
   const windWalk = !slot.isBasic && host.spendBuff?.('windWalk');
-  const chance = host.stats.doubleChance;
+  const excess = host.expeditionAgi !== undefined && !slot.isBasic && host.derived.ext['echoResonance']
+    ? phasedActive(spec, host.stats, host.buffs, 0,
+      (host.readBuff?.('castHaste') ?? 0) + (host.derived.ext['cast:' + spec.id] ?? 0)).excessCast : 0;
+  const chance = echoChance(host.stats.doubleChance, host.derived, spec.id, excess);
   if (host.overflowRules) {
     const count = windWalk && chance <= 1 ? 1 : Math.max(windWalk ? 1 : 0, rollOverflow(chance, host.rng(), 3));
     scheduleSkillEchoes(slot, host, count, groundCast);
@@ -220,12 +224,18 @@ function tickSkillEchoes(slot: RuntimeSkillSlot, dtMs: number, host: SkillExecut
   for (const echo of echoes) echo.remainingMs -= dtMs;
   while (echoes[0] && echoes[0].remainingMs <= 1e-6) {
     const { aimX, aimY, groundCast, copyIndex } = echoes.shift()!;
-    const source = slot.isBasic ? withSkillHitContext(host, { doubleAttack: true }) : host;
+    const source = echoSource(slot, host);
     const echoHost = copyIndex === 1 || host.expeditionAgi !== undefined
       ? { ...source, consumeSelfHp: undefined }
       : withSkillHitContext(host, { extraEcho: true, ...(slot.isBasic && { doubleAttack: true }) });
     executeActiveSkill(slot, echoHost, { x: aimX, y: aimY }, undefined, groundCast);
   }
+}
+
+/** 區別自然連擊與其他技能的複製命中。正式局不需要為訓練紀錄配置來源。 */
+function echoSource(slot: RuntimeSkillSlot, host: SkillExecutionHost): SkillExecutionHost {
+  if (slot.isBasic) return withSkillHitContext(host, { doubleAttack: true });
+  return host.traceHits ? withSkillHitContext(host, { copy: true }) : host;
 }
 
 /** 保留發動時的倍率和來源，即使命中發生在之後的模擬步。 */
@@ -237,12 +247,16 @@ function withSkillHitContext(host: SkillExecutionHost, hitContext: SkillHitConte
       consumeSelfHp: undefined,
     }),
     dealDirectDamage: (hit) => host.dealDirectDamage({
-      ...hit, ...((hitContext.extraEcho || (hit.isBasic && !hit.part)) && { hitContext }),
+      ...hit, ...((hitContext.copy || hitContext.extraEcho || (hit.isBasic && !hit.part)) && {
+        hitContext: { ...hit.hitContext, ...hitContext },
+      }),
     }),
     spawnProjectile: (projectile) => host.spawnProjectile({
-      ...projectile, ...((hitContext.extraEcho || projectile.isBasic) && { hitContext: { ...projectile.hitContext, ...hitContext } }),
+      ...projectile, ...((hitContext.copy || hitContext.extraEcho || projectile.isBasic) && {
+        hitContext: { ...projectile.hitContext, ...hitContext },
+      }),
     }),
-    spawnZone: (zone) => host.spawnZone({ ...zone, ...(hitContext.extraEcho && { hitContext }) }),
+    spawnZone: (zone) => host.spawnZone({ ...zone, ...((hitContext.copy || hitContext.extraEcho) && { hitContext }) }),
   };
 }
 
@@ -301,7 +315,7 @@ export function resetExpeditionClock(clock: ExpeditionClock, timing: CastPhases)
   clock.retryMs = 0;
 }
 
-/** 依序消耗詠唱、動作及冷卻。回傳本步剩餘時間，未就緒時回傳負值。 */
+/** 依技能出手順序消耗三段計時。回傳本步剩餘時間，未就緒時回傳負值。 */
 export function advanceExpeditionClock(clock: ExpeditionClock, dtMs: number): number {
   if (clock.retryMs) {
     const wait = Math.min(clock.retryMs, dtMs);
@@ -310,7 +324,7 @@ export function advanceExpeditionClock(clock: ExpeditionClock, dtMs: number): nu
     if (clock.retryMs > 1e-7) return -1;
     clock.retryMs = 0;
   }
-  const cast = Math.min(clock.castMs, dtMs);
+  const cast = Math.min(activeCastMs(clock), dtMs);
   clock.castMs -= cast;
   dtMs -= cast;
   const action = Math.min(clock.actionMs, dtMs);
@@ -318,21 +332,27 @@ export function advanceExpeditionClock(clock: ExpeditionClock, dtMs: number): nu
   dtMs -= action;
   const cooldown = Math.min(clock.cooldownMs, dtMs);
   clock.cooldownMs -= cooldown;
+  dtMs -= cooldown;
+  // 一個步長可能跨過冷卻終點。剩餘時間必須在同一步抵扣詠唱，以維持出手間隔。
+  const finalCast = Math.min(clock.castMs, dtMs);
+  clock.castMs -= finalCast;
   // 60 Hz 的分數毫秒可能在最後一個步長留下極小餘數，不能整步推遲施放。
   if (clock.castMs + clock.actionMs + clock.cooldownMs > 1e-7) return -1;
   clock.castMs = clock.actionMs = clock.cooldownMs = 0;
-  return dtMs - cooldown;
+  return dtMs - finalCast;
 }
 
 /** 用本輪的屬性建立主動技能計時，保留已消耗的固定步零頭。 */
 function beginPhases(slot: RuntimeSkillSlot, spec: ActiveSkillSpec, host: SkillExecutionHost): void {
   const up = host.sharedSkillUpgrades?.(slot).up;
   const mod = computeEffectiveSkillMod(slot, spec, host.stats, host.derived, host.easyMode, up);
-  const timing = phasedActive(spec, host.stats, host.buffs, mod.cdBonus, host.readBuff?.('castHaste') ?? 0);
+  const timing = phasedActive(spec, host.stats, host.buffs, mod.cdBonus,
+    (host.readBuff?.('castHaste') ?? 0) + (host.derived.ext['cast:' + spec.id] ?? 0));
   const clock = slot.phases ??= { id: slot.id, castMs: 0, actionMs: 0, cooldownMs: 0 };
   resetExpeditionClock(clock, timing);
   clock.cooldownMs += host.extraSkillCooldownMs?.(spec.id) ?? 0;
-  slot.castingTotalMs = slot.castingMs = clock.castMs;
+  slot.castingTotalMs = clock.castMs;
+  slot.castingMs = activeCastMs(clock);
   slot.maxCooldownMs = slot.cooldownMs = clock.actionMs + clock.cooldownMs;
 }
 
@@ -351,6 +371,6 @@ function tickPhasedSkill(slot: RuntimeSkillSlot, spec: ActiveSkillSpec, host: Sk
     if (slot.retrying) clock.retryMs = 150;
     if (rest > 0) advanceExpeditionClock(clock, rest);
   }
-  slot.castingMs = clock.castMs;
+  slot.castingMs = activeCastMs(clock);
   slot.cooldownMs = (clock.retryMs ?? 0) + clock.actionMs + clock.cooldownMs;
 }

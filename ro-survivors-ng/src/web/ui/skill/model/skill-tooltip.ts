@@ -82,13 +82,13 @@ export function baseSkillTooltipRows(
 
 /** 共用出征規則的時間預覽。武器攻速及溢出只出現在普攻明細。 */
 export function timingRows(
-  id: string, basic: boolean, stats: { agi: number; dex: number; int: number; castHaste: number; flatAspd?: number },
+  id: string, basic: boolean, stats: { agi: number; dex: number; int: number; castHaste: number; flatAspd?: number; attackRate?: number },
 ): SkillTooltipRow[] {
   if (!ACTIVE_SKILL_SPECS[id]) return [];
   /** 顯示到毫秒，避免將極短的有效詠唱誤報為零。 */
   const seconds = (ms: number) => Number((ms / 1000).toFixed(3)) + ' s';
   if (basic) {
-    const attack = weaponTiming({ agi: stats.agi, flat: stats.flatAspd });
+    const attack = weaponTiming({ agi: stats.agi, flat: stats.flatAspd, percent: stats.attackRate });
     return [
       { label: 'skill.timing.attack', value: seconds(attack.intervalMs) + ' · ' + (1000 / attack.intervalMs).toFixed(2) + '/s' },
       { label: 'skill.timing.speed', value: attack.aspd.toFixed(2) + ' / 193' },

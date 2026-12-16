@@ -61,6 +61,8 @@ export abstract class StoryController {
   abstract objective(player: StoryPoint): StoryObjectiveText & { target?: StoryPoint };
   /** 回傳可在戰場標記的任務點。 */
   abstract targets(): readonly StoryPoint[];
+  /** 對話及換場之外，讓場景辨識已更新的地面機關。 */
+  get markerRevision(): number { return 0; }
   /** 回傳目前可使用的劇情傳送點。 */
   abstract warpTargets(): readonly StoryPoint[];
   /** 取得點擊尋路能使用的傳送連線。 */

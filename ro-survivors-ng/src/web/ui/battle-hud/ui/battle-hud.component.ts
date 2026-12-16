@@ -66,8 +66,34 @@ const MAX_BOSS_ROWS = 6;
                 </div>
               </div>
             </div>
-            <!-- 使用者 2026-12-08：角色資訊視窗的入口放在血量／經驗面板正下方，旁邊標示快捷鍵 C。 -->
             <battle-hud-stats-button [open]="view().statsOpen === true" (toggle)="toggleStats.emit()" />
+            <ng-content select="[battleHudQuest]" />
+            @if (view().playerStatuses?.length) {
+              <div class="hud-statuses" data-testid="hud-player-statuses" role="status" aria-live="polite">
+                @for (row of statusRows(); track $index) {
+                  @if (row.length) {
+                    <div class="status-row">
+                      @for (status of row; track statusKey(status)) {
+                        <span class="status-badge" role="img" tabindex="0"
+                          [attr.data-status]="status.id" [attr.aria-label]="status.labelKey | translate"
+                          [class.status-debuff]="!status.isBuff" [class.status-pop]="status.animateOnStackChange"
+                          [class.status-expiring]="status.countdown?.expiring"
+                          [attr.data-stacks]="status.stacks ?? null"
+                          [roQualityTooltip]="status.tooltip ?? null">
+                          <img class="status-icon" [src]="status.iconUrl" alt="" />
+                          @if (status.countdown; as countdown) {
+                            <span class="status-sweep" aria-hidden="true" [style.--status-remaining]="countdown.ratio"></span>
+                          }
+                          @if (status.stacks; as stacks) {
+                            <span class="status-stacks" aria-hidden="true">{{ stacks }}</span>
+                          }
+                        </span>
+                      }
+                    </div>
+                  }
+                }
+              </div>
+            }
           </div>
 
           <div id="timer-box" class="timer-box" data-testid="hud-timer">
@@ -120,32 +146,6 @@ const MAX_BOSS_ROWS = 6;
             </div>
           }
           <div class="hud-map-panels">
-            @if (view().playerStatuses?.length) {
-              <div class="hud-statuses" data-testid="hud-player-statuses" role="status" aria-live="polite">
-                @for (row of statusRows(); track $index) {
-                  @if (row.length) {
-                    <div class="status-row">
-                      @for (status of row; track statusKey(status)) {
-                        <span class="status-badge" role="img" tabindex="0"
-                          [attr.data-status]="status.id" [attr.aria-label]="status.labelKey | translate"
-                          [class.status-debuff]="!status.isBuff" [class.status-pop]="status.animateOnStackChange"
-                          [class.status-expiring]="status.countdown?.expiring"
-                          [attr.data-stacks]="status.stacks ?? null"
-                          [roQualityTooltip]="status.tooltip ?? null">
-                          <img class="status-icon" [src]="status.iconUrl" alt="" />
-                          @if (status.countdown; as countdown) {
-                            <span class="status-sweep" aria-hidden="true" [style.--status-remaining]="countdown.ratio"></span>
-                          }
-                          @if (status.stacks; as stacks) {
-                            <span class="status-stacks" aria-hidden="true">{{ stacks }}</span>
-                          }
-                        </span>
-                      }
-                    </div>
-                  }
-                }
-              </div>
-            }
             <div class="hud-map-controls"><ng-content select="[battleHudControls]" /></div>
             <div class="hud-map-column">
               @if (view().minimap; as mm) {

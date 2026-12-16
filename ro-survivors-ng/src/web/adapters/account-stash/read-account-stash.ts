@@ -21,6 +21,8 @@ export function readAccountStash(
 ): AccountStash {
   const saved = readSavedAccountStash(storage);
   if (!saved) {
+    // 第一次建立角色時才隨角色一併寫入版本。既有角色可能仍有舊裝備等待轉換。
+    if (!legacy.length) return normalizeAccountStash({ expeditionVersion: 2 });
     const stock = migrateLegacyStash(legacy);
     const migrated = migrateForgeRefinements(stock);
     if (migrated !== stock) storage.write(ACCOUNT_STASH_STORAGE_KEY, JSON.stringify(migrated));

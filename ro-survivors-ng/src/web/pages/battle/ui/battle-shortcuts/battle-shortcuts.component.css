@@ -96,7 +96,7 @@ svg {
   :host { --battle-target: max(30px, calc(44px / var(--ui))); }
 }
 
-@container battle-hud (width < 440px) {
+@container battle-hud (width < 600px) {
   :host { --battle-target: max(25px, calc(40px / var(--ui))); }
   #battle-controls {
     inline-size: min(100%, 172px);

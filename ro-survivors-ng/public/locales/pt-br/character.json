@@ -1,13 +1,24 @@
 {
   "buildChange": {
+    "hit": "Golpe estimado",
+    "interval": "Intervalo (ms)",
+    "dps": "DPS básico",
+    "crit": "Crítico (%)",
+    "flee": "Esquiva (%)",
+    "perfect": "Esquiva perfeita",
+    "cast": "Conjuração restante (%)",
+    "def": "DEF",
+    "mdef": "MDEF",
     "title": "Mudanças de equipamento",
     "aspd": "ASPD",
     "meteor": "Meteoro ao acertar (%, recarga 0,25 s)",
     "discovery": "Descoberta (%)",
     "gold": "Ouro (%)",
     "explorer": "Peças de explorador",
-    "shadow": "Acesso ao talento sombrio",
-    "dark": "Bônus de fogo inativo na conversão sombria"
+    "shadow": "Desastre de obsidiana equipado",
+    "dark": "Carta Apocalipse sombrio desbloqueada",
+    "condition": "Após o desbloqueio, aprenda Meteoros e escolha Apocalipse sombrio na partida para converter o elemento em trevas.",
+    "fireLoss": "Bônus de fogo de Meteoros perdidos na conversão"
   },
   "cards": {
     "empty": "Sem cartas. Cada monstro pode deixar a sua.",
@@ -249,7 +260,7 @@
     "reset": "Redefinir",
     "lock": "Desbloqueie o banimento com o cronista. A habilidade central aparece na primeira subida de nível.",
     "full": "Limite atingido. Mantenha ao menos seis habilidades.",
-    "hint": "Selecione para banir. A habilidade central aparece na primeira subida de nível.",
+    "hint": "Use a estrela para garantir a habilidade principal na primeira subida de nível.",
     "changed": "Confira as habilidades centrais ou banidas que perderam a validade.",
     "weight": "Peso",
     "gear": "Equipe",

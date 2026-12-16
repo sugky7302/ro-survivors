@@ -23,7 +23,16 @@ export interface BattlePlayerStats {
   readonly maxHpPct: number;
   /** 固定攻速只縮短普攻間隔。 */
   readonly flatAspd?: number;
+  readonly attackRate?: number;
+  readonly elementResists?: Readonly<Record<string, number>>;
   readonly damageMult: number;
+  /** 面板傷害已含此倍率。命中時拆回精煉乘區，以免放大或漏算其他加算效果。 */
+  readonly refineMultiplier?: number;
+  /** 幽靈波利的防禦轉換與溢出無屬性抗性的全技能增傷。 */
+  readonly ghostDefense?: boolean;
+  readonly exaltedDamage?: Readonly<Record<string, number>>;
+  readonly masteryBonus?: number;
+  readonly ghostBonus?: number;
   readonly damageReduction: number;
   readonly critChance: number;
   readonly critMult: number;

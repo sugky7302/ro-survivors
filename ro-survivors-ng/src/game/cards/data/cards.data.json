@@ -607,8 +607,8 @@
           {
             "effects": [
               {
-                "stat": "agi",
-                "value": 2
+                "stat": "slowSpecialist",
+                "value": 0.08
               }
             ],
             "text": "card.4027.effect.1"
@@ -627,8 +627,8 @@
           {
             "effects": [
               {
-                "stat": "str",
-                "value": 2
+                "stat": "stunSpecialist",
+                "value": 0.08
               }
             ],
             "text": "card.4028.effect.1"
@@ -716,8 +716,8 @@
           {
             "effects": [
               {
-                "stat": "dex",
-                "value": 2
+                "stat": "markedSpecialist",
+                "value": 0.08
               }
             ],
             "text": "card.4034.effect.1"
@@ -890,21 +890,11 @@
         "image": "cards/4047.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "flee",
-                "value": 0.12
-              }
-            ],
+            "effects": [],
             "text": "card.4047.effect.1"
           },
           {
-            "effects": [
-              {
-                "stat": "regen",
-                "value": -0.5
-              }
-            ],
+            "effects": [],
             "text": "card.4047.effect.2"
           }
         ]
@@ -921,11 +911,11 @@
           {
             "effects": [
               {
-                "stat": "str",
-                "value": 2
+                "stat": "poisonSpecialist",
+                "value": 0.08
               }
             ],
-            "text": "card.4028.effect.1"
+            "text": "card.4048.effect.1"
           }
         ]
       },
@@ -961,8 +951,8 @@
           {
             "effects": [
               {
-                "stat": "int",
-                "value": 2
+                "stat": "burnSpecialist",
+                "value": 0.08
               }
             ],
             "text": "card.4052.effect.1"
@@ -1949,7 +1939,7 @@
                 "value": 2
               }
             ],
-            "text": "card.4027.effect.1"
+            "text": "card.4159.effect.1"
           },
           {
             "effects": [
@@ -2219,8 +2209,8 @@
           {
             "effects": [
               {
-                "stat": "vit",
-                "value": 2
+                "stat": "freezeSpecialist",
+                "value": 0.08
               }
             ],
             "text": "card.4212.effect.1"
@@ -2698,11 +2688,11 @@
           {
             "effects": [
               {
-                "stat": "str",
-                "value": 2
+                "stat": "petrifySpecialist",
+                "value": 0.08
               }
             ],
-            "text": "card.4028.effect.1"
+            "text": "card.4524.effect.1"
           }
         ]
       },
@@ -3066,8 +3056,8 @@
           {
             "effects": [
               {
-                "stat": "str",
-                "value": 3
+                "stat": "bleedSpecialist",
+                "value": 0.08
               }
             ],
             "text": "card.4079.effect.1"

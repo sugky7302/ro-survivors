@@ -48,6 +48,28 @@ describe('戰場公開入口', () => {
       view.render(frame, camera, 1, 16);
       expect(load).toHaveBeenCalledTimes(1);
       const portal = scene.children[0]!.children[0]!;
+      // 貼圖尚未到達且特效透明時，仍保留傳送陣底圈及路線箭頭。
+      view.render({ ...frame, guidance: [{ x: 5, y: 206 }, frame.portals[0]!] }, camera, 0, 16);
+      expect(portal.visible).toBe(true);
+      expect(portal.children[2]!.visible).toBe(true);
+      expect(scene.children[0]!.children[1]!.visible).toBe(true);
+      view.render({ actors: [], portals: [] }, camera, 1, 16);
+      expect(portal.visible).toBe(false);
+      expect(scene.children[0]!.children[1]!.visible).toBe(false);
+      const point = { x: 30, y: 60 };
+      view.render({ ...frame, mechanism: { ...point, progress: 0.5 } }, camera, 1, 16);
+      const ring = scene.getObjectByName('mechanism-ring') as THREE.Mesh;
+      expect(ring.visible).toBe(true);
+      expect(ring.geometry.drawRange.count).toBe(216);
+      view.render(frame, camera, 1, 16);
+      expect(ring.visible).toBe(false);
+      const complete = { ...frame, unlockedMechanism: point };
+      view.render(complete, camera, 1, 200);
+      expect(ring.visible).toBe(true);
+      view.render(complete, camera, 1, 250);
+      expect(ring.scale.x).toBeGreaterThan(1);
+      view.render(complete, camera, 1, 16);
+      expect(ring.visible).toBe(false);
       const material = (portal.children[0] as THREE.Mesh<THREE.CylinderGeometry, THREE.MeshBasicMaterial>).material;
       expect(material).toMatchObject({ transparent: true, depthWrite: false, depthTest: true });
       const disposed = vi.spyOn(material, 'dispose');

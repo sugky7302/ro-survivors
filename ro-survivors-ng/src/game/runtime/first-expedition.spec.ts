@@ -93,7 +93,34 @@ it('正式入口載入普隆德拉新腳本，舊局仍照原排程', () => {
   const options = { seed: 42, debugEvents: false, walkGrid: null, isWalkable: () => true };
   const { simulator } = startExpedition(config, options);
   const snapshot = simulator.toSnapshot(0);
-  expect(snapshot.fieldRoute).toEqual(createFieldRoute(42));
+  expect(snapshot.fieldRoute).toEqual({ ...createFieldRoute(42), variation: 42 });
   const legacy = startExpedition(config, options, { ...snapshot, fieldRoute: undefined });
   expect(legacy.simulator.toSnapshot(1).fieldRoute).toBeUndefined();
+});
+
+it('新祭壇靠近才召喚，讀檔後不重抽，第一隻菁英另保底一枚碎片', () => {
+  const seed = Array.from({ length: 100 }, (_, i) => i).find(i => createFieldRoute(i).first === 'altar')!;
+  const { sim, config } = field(seed);
+  const modern = { ...config, talentGrowthRules: true, skillPoolRules: true };
+  sim.init(modern);
+  sim.elapsedMs = 149990;
+  sim.step(20, idle);
+  const elite = sim.monsters.find(m => m.id === sim.waveState.fieldRoute?.firstElite)!;
+  expect(elite.elite).toBe(true);
+  sim.killMonster(elite);
+  sim.elapsedMs = 299990;
+  sim.step(20, idle);
+  const point = sim.waveState.fieldRoute!.altar!;
+  expect(point).toBeDefined();
+  expect(sim.monsters.some(m => m.defId === 'toad')).toBe(false);
+  sim.fromSnapshot(decodeRunSnapshot(encodeRunSnapshot(sim.toSnapshot(0)))!, modern);
+  expect(sim.waveState.fieldRoute?.altar).toEqual(point);
+  sim.playerX = point.x;
+  sim.playerY = point.y;
+  sim.step(20, idle);
+  sim.step(20, idle);
+  expect(sim.waveState.fieldRoute?.altar).toBeUndefined();
+  expect(sim.monsters.filter(m => m.defId === 'toad')).toHaveLength(1);
+  sim.finishBattle(false, false);
+  expect(Object.values(sim.summary!.fieldRewards!.affixShards)).toEqual([1]);
 });

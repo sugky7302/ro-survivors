@@ -14,6 +14,6 @@ export const sunkenStage: StoryStage = {
     mapId: 'sunken',
     bossHp: STORY_BOSS_HP,
     minimapAreas: SUNKEN_STORY_AREAS,
-    create: (map, walkable) => new SunkenStoryController(map, walkable),
+    create: (map, walkable, grid) => new SunkenStoryController(map, walkable, grid),
   },
 };

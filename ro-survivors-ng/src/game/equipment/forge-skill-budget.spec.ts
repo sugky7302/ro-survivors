@@ -19,6 +19,16 @@ describe('新制技能預算', () => {
     expect(forgeSkillEffects(effects, ACTIVE_SKILL_SPECS['bash']!, SkillTag.Fire).damage).toBe(0);
   });
 
+  it('隕石術轉暗後改用暗屬性詞綴，保留魔法標籤', () => {
+    const effects = [
+      { stat: ForgeSkillEffectKind.Element, value: 0.12, skill: SkillTag.Fire },
+      { stat: ForgeSkillEffectKind.Element, value: 0.15, skill: 'dark', tags: ['dark', SkillTag.Magic] },
+    ];
+    const meteor = ACTIVE_SKILL_SPECS['meteor_storm']!;
+    expect(forgeSkillEffects(effects, meteor, SkillTag.Fire).damage).toBeCloseTo(0.12);
+    expect(forgeSkillEffects(effects, meteor, 'dark').damage).toBeCloseTo(0.15);
+  });
+
   it('治療與召喚用途分流，並驗證冷卻、實際半徑與發數資格', () => {
     const effects = [
       { stat: ForgeSkillEffectKind.Healing, value: 0.08 },

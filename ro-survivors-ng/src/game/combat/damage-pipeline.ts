@@ -1,14 +1,19 @@
+import { statusCardBonus } from '../cards/regional-effects';
+import { MVP_SKILL_SCALES } from './boss-multipliers';
 /** 玩家與怪物共用七項傷害乘區，護盾在合計取整後吸收傷害。 */
-import { affinity, mitigation, type DamageFactors, type HitModifiers } from './damage-factors';
-import { BASE_SKILL_TAGS, compileSkillTags, matchesSkillTags } from '../skills/expedition-skill';
 import {
   computeCardAttackMultiplier,
   computeCardDefenseMultiplier,
   type CardAttackModifier,
   type CardDefenseModifier,
 } from '../cards';
+import { BASE_SKILL_TAGS, compileSkillTags, matchesSkillTags, secondaryScaling } from '../skills/expedition-skill';
+import { affinity, mitigation, type DamageFactors, type HitModifiers } from './damage-factors';
 
+import type { BattleDerivedPower } from '../characters/stats/compute-battle-stats';
+import type { BattlePlayerStats } from '../characters/stats/stats.types';
 import { getMonsterAttributes, getOriginalMonsterAttributes, MonsterElement, MonsterRace } from '../monsters';
+import { SkillTag, type ActiveSkillSpec, type SkillHitFlags } from '../skills';
 import {
   BLEED_DURATION_SEC,
   BOSS_BASIC_SCALED_JOBS,
@@ -18,16 +23,13 @@ import {
   DAMAGE_VARIANCE_MIN,
   DAMAGE_VARIANCE_SPAN,
   DOT_TICK_INTERVAL_SEC,
+  elementalMultiplier,
   LOW_HP_THRESHOLD,
   MAX_TOTAL_COMBAT_REDUCTION,
+  scaledBasicPower,
   SKILL_POWER_EXEMPT_IDS,
   TAEKWON_KICK_IDS,
-  scaledBasicPower,
-  elementalMultiplier,
 } from './battle-constants';
-import type { BattlePlayerStats } from '../characters/stats/stats.types';
-import { SkillTag, type ActiveSkillSpec, type SkillHitFlags } from '../skills';
-import type { BattleDerivedPower } from '../characters/stats/compute-battle-stats';
 import type { BattleMonsterStatuses, SkillDerivedPower } from './damage.types';
 
 /** 玩家場上臨時增益查詢（由模擬器彙總同 ID buff 的數值） */
@@ -121,6 +123,7 @@ export const EMPTY_BUFF_SNAPSHOT: ActiveBuffSnapshot = {
 
 /** 可變怪物狀態結構（內部模擬器持有，轉換後輸出為唯讀 BattleMonsterStatuses） */
 export interface MutableMonsterStatuses {
+  shadowStacks?: number;
   poisonLayers?: DotLayer[];
   bleedLayers?: DotLayer[];
   poisonMs: number;
@@ -340,7 +343,9 @@ export function computeSkillPower(
             : derived.skillRanged
           : 1;
 
-  const power = raw * skillScale;
+  const stat = secondaryScaling[spec.id];
+  const bonus = stat && derived.scalingStats ? derived.scalingStats[stat] * 0.005 : 0;
+  const power = raw * skillScale * (1 + bonus);
   if (!TAEKWON_KICK_IDS.has(spec.id)) return power;
   const physical = derived.standaloneBalanceRules ? derived.powerMelee * derived.skillMelee : power;
   return Math.max(physical, derived.powerMagic * derived.skillMagic);
@@ -395,8 +400,12 @@ export interface ComputeSkillDamageParams {
   readonly talentDamageMult?: number;
   readonly easyMode: boolean;
   readonly monsterDefId: string;
+  /** 正式戰鬥以關卡怪物等級決定基本雙防，未指定等級的測試木樁維持零防。 */
+  readonly monsterLevel?: number;
   readonly monsterUndead?: boolean;
   readonly monsterIsBoss: boolean;
+  /** 只有新版場次命中 MVP 才提供目前職業。 */
+  readonly mvpJob?: string;
   readonly monsterIsElite: boolean;
   readonly monsterStatuses: MutableMonsterStatuses;
   /** 啟用擴充內容（預設 false）：改用 RO 10×10×4 相剋表並套用擴充卡片攻擊乘區。 */
@@ -408,6 +417,7 @@ export interface ComputeSkillDamageParams {
 /** 記錄命中結算、吸血與暴擊階級，讓後續效果沿用同一次判定。 */
 export interface SkillDamageResult {
   readonly factors?: DamageFactors;
+  readonly sources?: Readonly<Record<string, number>>;
   /** 只在溢出提高傷害時回傳，用於同一擊的副作用。 */
   readonly damageBeforeOverflow?: number;
   /** 新規則的暴擊階級。 */
@@ -430,6 +440,9 @@ export function physicalShare(id: string): number {
   return matchesSkillTags(mask, physicalMask) ? 0.5 : 0;
 }
 
+const exaltedMasks = (['magic', 'area', 'melee', 'projectile'] as const)
+  .map(tag => ({ tag, mask: compileSkillTags([tag]) }));
+
 const shares = new Map(Object.keys(BASE_SKILL_TAGS).map(id => [id, physicalShare(id)]));
 
 /** 排除完全沒有計時或殘留倍率的怪物。讀檔留下的過期倍率仍交由正常路徑清除。 */
@@ -451,12 +464,27 @@ export function computeSkillDamage(params: ComputeSkillDamageParams): SkillDamag
   const variance = DAMAGE_VARIANCE_MIN + params.rng() * DAMAGE_VARIANCE_SPAN;
   const mods = params.modifiers;
   const element = mods?.element ?? params.element;
-  const additive = computePlayerDamageMultiplier(stats, buffs, params.lowHp, params.comboDmgMult) + (mods?.increased ?? 0);
-  let specialized = 1 + (mods?.specialized ?? 0);
-  let independent = mods?.independent ?? 1;
+  const refine = stats.refineMultiplier ?? 1;
+  const additive = computePlayerDamageMultiplier(stats, buffs, params.lowHp, params.comboDmgMult) / refine +
+    (mods?.increased ?? 0) + (stats.ghostBonus ?? 0) + (stats.masteryBonus ?? 0);
+  let specialized = 1 + (mods?.specialized ?? 0) + statusCardBonus(derived.ext, monsterStatuses);
+  let independent = (mods?.independent ?? 1) * refine;
+  const tags = BASE_SKILL_TAGS[params.skillId];
+  let exalted = 1;
+  if (tags && stats.exaltedDamage) {
+    let sum = 0;
+    for (const { tag, mask } of exaltedMasks) {
+      if (matchesSkillTags(tags, mask)) sum += stats.exaltedDamage[tag] ?? 0;
+    }
+    exalted += sum;
+    independent *= exalted;
+  }
   const vulnerability = (monsterStatuses.vulnMs > 0 ? monsterStatuses.vulnMult : 0) +
     (monsterStatuses.poisonMs > 0 ? stats.poisonVuln : 0);
-  const defense = mitigation(shares.get(params.skillId) ?? 1, element, mods, 0, 0, vulnerability) *
+  // 怪物目錄只有等級時，沿用基本等級每二級一點物防、每四級一點魔防。
+  const level = params.monsterLevel ?? 0;
+  const defense = mitigation(shares.get(params.skillId) ?? 1, element, mods,
+    Math.floor(level / 2), Math.floor(level / 4), vulnerability, monsterStatuses.shadowStacks) *
     (monsterStatuses.totemArmorMs > 0 ? 0.75 : 1);
 
   // 對不死／Boss 加成
@@ -514,8 +542,8 @@ export function computeSkillDamage(params: ComputeSkillDamageParams): SkillDamag
 
   // 非簡易模式下對 Boss 的技能倍率平衡（MQ / CQ）
   if (params.monsterIsBoss && !params.easyMode) {
-    const bossScale =
-      BOSS_SKILL_DAMAGE_SCALE[params.skillId] ??
+    const jobScales = params.mvpJob ? MVP_SKILL_SCALES[params.mvpJob] : undefined;
+    const bossScale = jobScales?.[params.skillId] ?? BOSS_SKILL_DAMAGE_SCALE[params.skillId] ??
       (params.isBasic && BOSS_BASIC_SCALED_JOBS.includes(params.playerJobId)
         ? BOSS_BASIC_SWORD_LINE_SCALE
         : undefined);
@@ -536,7 +564,10 @@ export function computeSkillDamage(params: ComputeSkillDamageParams): SkillDamag
     amount, crit, elementMult: elemMult, lifestealHeal,
     ...(amount > baseAmount && { damageBeforeOverflow: baseAmount }),
     ...(params.overflowRules && crit && { critTier: 1 }),
-    ...(mods?.details && { factors: {
+    ...(mods?.details && { sources: {
+      refine, exalted, mastery: stats.masteryBonus ?? 0, ghost: stats.ghostBonus ?? 0,
+      overflow: attackBonus, increased: mods.increased ?? 0, separate: mods.independent ?? 1,
+    }, factors: {
       base, additive: additive + attackBonus, independent, critical, elemental: elemMult, specialized, mitigation: defense,
     } }),
   };
@@ -617,26 +648,25 @@ function resolveLandedHit(params: ComputePlayerHurtParams): PlayerHurtResult {
       params.stats.damageReduction + params.buffs.reduction + params.buffs.soulWard + brace,
     );
     const afterArmor = dmg - params.stats.armor - params.buffs.armor;
-    // 擴充模式防禦卡片減傷：原作 hurtPlayer 無怪物攻擊屬性欄位，故以攻擊怪物本身之屬性與種族套用 RO 減傷乘區
-    let cardDefenseMult = 1;
-    if (
-      params.expandedContent &&
-      params.attackerDefId &&
-      params.expandedCardDefenseModifiers?.length
-    ) {
-      const attackerAttrs =
-        getMonsterAttributes(params.attackerDefId) ??
-        getOriginalMonsterAttributes(params.attackerDefId);
-      cardDefenseMult = computeCardDefenseMultiplier(
-        params.expandedCardDefenseModifiers,
-        attackerAttrs,
-        true,
-      );
-    }
     const mods = params.modifiers;
+    const attacker = params.expandedContent && params.attackerDefId
+      ? getMonsterAttributes(params.attackerDefId) ?? getOriginalMonsterAttributes(params.attackerDefId)
+      : undefined;
     const element = mods?.element ?? 'neutral';
     const elemental = mods?.target?.element ? affinity(element, mods.target) : 1;
-    const defense = mitigation(1, element, mods, params.stats.def, params.stats.mdef) * (1 - totalDr) * cardDefenseMult;
+    // 明示的招式屬性優先。舊攻擊依怪物本體判斷卡片抗性。種族與體型分開相乘。
+    const cardElement = element === 'dark' ? 'shadow' : mods?.element ?? attacker?.element ?? 'neutral';
+    let cardDefenseMult = 1;
+    let cardResistance = params.stats.elementResists?.[element] ?? 0;
+    if (params.expandedContent && params.expandedCardDefenseModifiers?.length) {
+      const cards = params.expandedCardDefenseModifiers;
+      if (attacker) cardDefenseMult = computeCardDefenseMultiplier(cards, { race: attacker.race, size: attacker.size });
+      for (const card of cards) {
+        if (card.kind === 'elementResist' && card.target === cardElement) cardResistance += card.value;
+      }
+    }
+    const defense = mitigation(1, element, mods, params.stats.def, params.stats.mdef,
+      0, 0, cardResistance, params.stats.ghostDefense) * (1 - totalDr) * cardDefenseMult;
     const additive = 1 + (mods?.increased ?? 0);
     const independent = mods?.independent ?? 1;
     const specialized = 1 + (mods?.specialized ?? 0);
@@ -770,14 +800,14 @@ export interface DotTickDamage {
 /** 原地壓縮到期層，僅結算存活時間內的完整週期。舊存檔沒有分層資料時交由摘要計時。 */
 function tickLayers(
   statuses: MutableMonsterStatuses, kind: 'poison' | 'bleed', dt: number,
-  multiplier: number, steal: number, ticks: DotTickDamage[],
+  multiplier: number, steal: number, ticks: DotTickDamage[], rate = 1,
 ): boolean {
   const layers = kind === 'poison' ? statuses.poisonLayers : statuses.bleedLayers;
   if (!layers?.length) return false;
   const interval = DOT_TICK_INTERVAL_SEC * 1000;
   let retained = 0;
   for (const layer of layers) {
-    layer.tickMs += Math.min(dt, layer.remainingMs);
+    layer.tickMs += Math.min(dt, layer.remainingMs) * rate;
     layer.remainingMs -= dt;
     while (layer.tickMs >= interval) {
       layer.tickMs -= interval;
@@ -806,6 +836,7 @@ export function tickMonsterStatuses(params: {
   readonly easyMode: boolean;
   readonly holdDots?: boolean;
   /** 保留持續傷害原有的一階暴擊基礎。 */
+  readonly venom?: { readonly tickRate: number; readonly criticalEfficiency: number };
   readonly burnCritAdjustment?: number;
   readonly rng: () => number;
 }): DotTickDamage[] {
@@ -846,9 +877,9 @@ export function tickMonsterStatuses(params: {
   if (params.holdDots) return ticks;
 
   const poisonMult = (1 + stats.poisonVuln) * (monsterIsBoss && !easyMode ? BOSS_POISON_MULT : 1);
-  if (statuses.poisonMs > 0 && !tickLayers(statuses, 'poison', dtMs, poisonMult, 0, ticks)) {
+  if (statuses.poisonMs > 0 && !tickLayers(statuses, 'poison', dtMs, poisonMult, 0, ticks, params.venom?.tickRate)) {
     statuses.poisonMs = Math.max(0, statuses.poisonMs - dtMs);
-    statuses.poisonTickMs += dtMs;
+    statuses.poisonTickMs += dtMs * (params.venom?.tickRate ?? 1);
     if (statuses.poisonTickMs >= tickIntervalMs) {
       statuses.poisonTickMs -= tickIntervalMs;
       let dmg = Math.max(
@@ -890,7 +921,7 @@ export function tickMonsterStatuses(params: {
     statuses.burnMs = Math.max(0, statuses.burnMs - dtMs);
     while (statuses.burnTickMs >= tickIntervalMs) {
       statuses.burnTickMs -= tickIntervalMs;
-      const crit = derived.burnCrit > 0 && rng() < stats.critChance + buffs.crit;
+      const crit = !params.venom && derived.burnCrit > 0 && rng() < stats.critChance + buffs.crit;
       const dmg = Math.max(
         1,
         Math.round(statuses.burnDps * DOT_TICK_INTERVAL_SEC * (crit ? stats.critMult + (params.burnCritAdjustment ?? 0) : 1)),
@@ -903,5 +934,13 @@ export function tickMonsterStatuses(params: {
     }
   }
 
+  // 燃燒也只判定一次暴擊。暴傷效率只作用於超過基礎傷害的部分。
+  if (params.venom) {
+    for (const [index, tick] of ticks.entries()) {
+      if (rng() >= stats.critChance + buffs.crit) continue;
+      const bonus = Math.max(0, stats.critMult - 1) * params.venom.criticalEfficiency;
+      ticks[index] = { ...tick, amount: Math.round(tick.amount * (1 + bonus)), crit: true };
+    }
+  }
   return ticks;
 }

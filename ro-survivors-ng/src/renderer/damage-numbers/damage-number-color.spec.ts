@@ -1,11 +1,11 @@
 import { expect, it } from 'vitest';
 import { damageNumberColor, damageNumberPose, NumberKind, NUMBER_MOTION } from './critical-number-style';
 
-it('damageNumberColor：暴擊白、毒紫、玩家受擊紅、一般白', () => {
+it('damageNumberColor：暴擊黃、毒紫、玩家受擊紅、一般白', () => {
   expect(damageNumberColor({ type: 'heal', x: 0, y: 0, amount: 1 })).toBe('#00ff00');
   expect(
     damageNumberColor({ type: 'damage', x: 0, y: 0, amount: 1, crit: true, isPlayerTarget: false, skillId: 'a' }),
-  ).toBe('#ffffff');
+  ).toBe('#ffe066');
   expect(
     damageNumberColor({ type: 'damage', x: 0, y: 0, amount: 1, crit: false, isPlayerTarget: true, skillId: 'a' }),
   ).toBe('#ff0000');
@@ -28,8 +28,10 @@ it('普攻、連擊、星芒和總傷使用獨立曲線，速度以畫面像素�
   expect(sample(NumberKind.Normal, 500)).toMatchObject({ drift: 20, lift: 21.25 });
   expect(sample(NumberKind.Hit, 60).scale).toBeCloseTo(0.95);
   expect(sample(NumberKind.Hit, 650).scale).toBeCloseTo(0.5);
-  expect(sample(NumberKind.Burst, 80).scale).toBeCloseTo(1.5);
-  expect(sample(NumberKind.Burst, 300).lift).toBeCloseTo(sample(NumberKind.Critical, 100).lift);
+  for (const ms of [0, 65, 120, 300, 700, 949, 950]) {
+    expect(sample(NumberKind.Burst, ms)).toEqual(sample(NumberKind.Critical, ms));
+  }
+  expect(sample(NumberKind.Burst, 300).lift).toBeCloseTo(sample(NumberKind.Critical, 300).lift);
   expect(sample(NumberKind.Critical, 0).scale).toBeCloseTo(0.4);
   expect(sample(NumberKind.Critical, 65).scale).toBeCloseTo(1.75);
   expect(sample(NumberKind.Critical, 120).scale).toBeCloseTo(1.35);

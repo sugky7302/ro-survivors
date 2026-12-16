@@ -50,6 +50,8 @@ describe('本機遊戲偏好', () => {
   });
 
   it('讀取原始數字偏好，並在欄位缺少或無效時使用縮寫', () => {
+    expect(normalizePreferences().damageNumberScale).toBe(1.2);
+    expect(normalizePreferences({ damageNumberScale: 9 }).damageNumberScale).toBe(1.2);
     expect(normalizePreferences().numberDisplay).toBe('compact');
     expect(normalizePreferences({ numberDisplay: 'raw' }).numberDisplay).toBe('raw');
     expect(normalizePreferences({ numberDisplay: 'unknown' }).numberDisplay).toBe('compact');

@@ -368,7 +368,7 @@ const percentPetBonuses = new Set<PetBonus['stat']>([
               <section class="stg-sec wk-box">
                 <h4 class="box-title">{{ 'wiki.guide.talentTrees' | translate }}</h4>
                 <p class="wk-p" [innerHTML]="'wiki.guide.eachJobHasThreePermanentTalentTreesEachRowNee' | translate: progressRowArgs"></p>
-                <p class="wk-p">{{ 'wiki.guide.asA2ndJobOnlyOneOfItsThreeBranchesCanReceiveP' | translate }}</p>
+                <p class="wk-p">{{ 'wiki.guide.secondJobTalentPool' | translate }}</p>
                 <a class="ro-btn wk-link" routerLink="/talents" (click)="closed.emit()">🌳 {{ 'wiki.guide.browseEveryTalentTree' | translate }}</a>
                 <div class="wk-tip info">{{ 'wiki.guide.youCanResetTalentsFromTheCharacterPanel' | translate }}</div>
               </section>

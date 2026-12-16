@@ -5,7 +5,7 @@ import { computeBattleStats } from './stats/compute-battle-stats';
 import { jobLevelLimit } from './character-growth.rules';
 import { applyLoadoutPreset, captureLoadoutPreset } from '../equipment/loadouts/preset.rules';
 import { normalizeAccountStash } from '../inventory/account-stash';
-import { allocateTalent, characterTalents, getJobTalents, resetSpecialization } from '../talents';
+import { allocateTalent, characterTalents, getJobTalents } from '../talents';
 import { ADVANCED_SKILLS } from '../skills/advanced-skills.catalog';
 import { applySkillUpgrade, createRuntimeSkillSlot } from '../skills/skill-executor';
 import { prepareExpedition } from '../modes/expedition/entry';
@@ -50,7 +50,7 @@ describe('進階二轉', () => {
     const saved = { ...lord, level: 85, jobLevel: 70, jobExp: 234, exp: 45, talents: { [spiral]: 2 } };
     for (const job of ['knight', 'swordsman'] as const) {
       const migrated = normalizeCharacter({ ...saved, job, levelRules: undefined });
-      expect(migrated).toMatchObject(saved);
+      expect(migrated).toMatchObject({ ...saved, talents: { [spiral]: 1 } });
       expect(jobLevelLimit(migrated, 2)).toBe(100);
       expect(normalizeCharacter({ ...migrated, jobLevel: 101 }).jobLevel).toBe(100);
     }
@@ -75,36 +75,34 @@ describe('進階二轉', () => {
     expect(invalid.loadout.learnedSkills).not.toContain('advanced_spiral');
   });
 
-  it('第二專精開放另一支，不能投資第三支，配裝方案還原兩個專精', () => {
+  it('進階可跨分類解鎖，舊預設不覆寫角色專精', () => {
     const result = allocateTalent(spiral, 'knight', 50, {}, 0, lord);
     expect(result.changed).toBe(true);
     expect(allocateTalent(spiral, 'knight', 50, {}, 0, knight).changed).toBe(false);
-    expect(allocateTalent('advanced_parrying.mastery', 'knight', 50, {}, 0, lord).changed).toBe(false);
+    expect(allocateTalent('advanced_parrying.mastery', 'knight', 50, {}, 0, lord).changed).toBe(true);
     const preset = captureLoadoutPreset({ ...lord, talents: result.talents }, stash);
     const cleared = { ...lord, spec: undefined, secondarySpec: undefined };
-    expect(applyLoadoutPreset(cleared, stash, preset).character).toMatchObject({
-      spec: 0, secondarySpec: 1, talents: result.talents,
+    expect(applyLoadoutPreset(cleared, stash, { ...preset, sp: 0, sp2: 1 }).character).toMatchObject({
+      talents: result.talents,
     });
     expect(applyLoadoutPreset(knight, stash, preset).character.talents[spiral]).toBeUndefined();
   });
 
   it('洗點後新局移除解鎖，舊局還原已取得的技能和升級', () => {
-    const character = { ...lord, talents: { [spiral]: 2 }, jobLevel: 70 };
+    const character = { ...lord, talents: { [spiral]: 1 }, jobLevel: 70 };
     const config = { character, stash, stageId: 'glast_heim', difficulty: DEFAULT_DIFFICULTY,
       expandedContent: true, resuming: false, gearScore: 460 };
     const options = { seed: 734, debugEvents: true, walkGrid: null, isWalkable: () => true };
     const battle = startExpedition(prepareExpedition(config)!, options).simulator as DefaultBattleSimulator;
     expect(battle.charJobLimit).toBe(100);
-    expect(battle.loadout.learnedSkills).toContain('advanced_spiral');
-    expect(battle.stats.skillMods['advanced_spiral'].dmg).toBeCloseTo(0.16);
+    expect(battle.loadout.learnedSkills).not.toContain('advanced_spiral');
+    expect(battle.stats.skillMods['advanced_spiral']?.dmg ?? 0).toBe(0);
     const slot = createRuntimeSkillSlot('advanced_spiral', false);
     applySkillUpgrade(slot, { aspect: 'dmg', rarity: 0, amount: 0.1 });
     battle.skills.push(slot);
     const snapshot = decodeRunSnapshot(encodeRunSnapshot(battle.toSnapshot(1)))!;
     expect(snapshot.slots).toContain('advanced_spiral');
-    const reset = resetSpecialization(character.talents, 'knight', 200, 0);
-    expect(reset.ok).toBe(true);
-    const cleared = { ...character, talents: reset.talents, spec: undefined, secondarySpec: undefined };
+    const cleared = { ...character, talents: {}, spec: undefined, secondarySpec: undefined };
     const next = prepareExpedition({ ...config, character: cleared })!;
     const fresh = startExpedition(next, options).simulator as DefaultBattleSimulator;
     expect(fresh.loadout.learnedSkills).not.toContain('advanced_spiral');

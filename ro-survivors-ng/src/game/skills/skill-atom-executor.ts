@@ -41,13 +41,14 @@ export interface SkillAtomCast {
 /** 回傳能交給既有傷害流程的來源，浮字序列在同一次施放內共用。 */
 function damageSource(cast: SkillAtomCast, series?: SkillHitGroup): AtomDamageSource {
   return { skillId: cast.slot.id, element: cast.spec.element, rawDamage: cast.rawDamage, isBasic: cast.slot.isBasic,
+    ...(cast.host.skillHitContext?.copy && { hitContext: cast.host.skillHitContext }),
     hitFlags: cast.hitFlags, fromX: cast.host.playerX, fromY: cast.host.playerY, series };
 }
 
-/** 只讓新遷移的範圍原子採用舊共用原型已有的回音命中來源。 */
+/** 為延遲範圍命中保留回音來源與普攻修飾。 */
 function areaDamageSource(cast: SkillAtomCast): AtomDamageSource {
   const hitContext = cast.host.skillHitContext;
-  return { ...damageSource(cast), hitContext: hitContext?.extraEcho || cast.slot.isBasic ? hitContext : undefined };
+  return { ...damageSource(cast), hitContext: hitContext?.copy || hitContext?.extraEcho || cast.slot.isBasic ? hitContext : undefined };
 }
 
 /** 按目標外層、發數內層的次序登記發射。元素箭各目標的偏移沿用原序號。 */
@@ -134,7 +135,8 @@ export function runSkillAtomTask(task: SkillAtomTask, host: SkillAtomImpactHost)
       return;
     case 'zoneHit': {
       const { skillId, rawDamage, element, hitFlags, fromX, fromY } = task.source;
-      host.dealDirectDamage({ targetId: task.targetId, skillId, rawDamage, element, hitFlags, fromX, fromY, isBasic: false });
+      host.dealDirectDamage({ targetId: task.targetId, skillId, rawDamage, element, hitFlags, fromX, fromY, isBasic: false,
+        ...(task.source.hitContext && { hitContext: task.source.hitContext }) });
       return;
     }
     case 'impact': {
@@ -144,6 +146,7 @@ export function runSkillAtomTask(task: SkillAtomTask, host: SkillAtomImpactHost)
       if (hit) {
         const { skillId, isBasic, rawDamage, element, hitFlags, fromX, fromY, series } = task.source;
         host.dealDirectDamage({ targetId: hit.id, rawDamage, skillId, element, hitFlags, fromX, fromY, isBasic,
+          ...(task.source.hitContext && { hitContext: task.source.hitContext }),
           ...(series && { numberSeries: series }) });
       }
       return;

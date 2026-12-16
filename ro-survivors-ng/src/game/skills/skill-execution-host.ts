@@ -1,10 +1,10 @@
-import type { SkillHitFlags } from './skill-specs.schema';
-import type { SkillLevelBreakdown, SkillModDelta, SkillUpgradeEntry } from './skill-upgrade-values';
 import type { SkillAtomImpactHost, SkillHitContext, SkillProjectileSpawn, SkillTargetRef } from './skill-atom-types';
 import type {
   SkillArea, SkillAreaFxKey, SkillAreaFxShape, SkillBuffs, SkillDerivedPower, SkillFalconTiming,
   SkillHitGroup, SkillPoint, SkillStats,
 } from './skill-host-values';
+import type { SkillHitFlags } from './skill-specs.schema';
+import type { SkillLevelBreakdown, SkillModDelta, SkillUpgradeEntry } from './skill-upgrade-values';
 
 export type { SkillHitContext, SkillTargetRef } from './skill-atom-types';
 export type { SkillPoint } from './skill-host-values';
@@ -122,8 +122,14 @@ export interface SkillExecutionHost {
   /** 缺少或為 false 時沿用既有冷卻和回音流程。 */
   readonly overflowRules?: boolean;
   readonly expeditionAgi?: number;
+  /** 僅訓練場需要追蹤複製傷害的來源。 */
+  readonly traceHits?: boolean;
+  /** 缺少或為 false 時不執行神祇的戰鬥效果（連鎖閃電、靈魂充能）。 */
+  readonly deityCombatRules?: boolean;
   /** 缺少或為 false 時，dmgBase 0 的技能沿用舊版 14 點基礎傷害。 */
   readonly zeroDamageSkillRules?: boolean;
+  /** 啟用流星墜落在目標不足時的遞減追擊。 */
+  readonly starSkillRules?: boolean;
   readonly deadTargetMultiHitRules?: boolean;
   /** 新局：投射物的目標數是同時瞄準的不同敵人數（原作 `Gt.fire`）；缺少或為 false 時沿用單一瞄準方向。 */
   readonly projectileTargetsRules?: boolean;

@@ -26,6 +26,7 @@ import {
 import type { BattleInitConfig } from './battle-init';
 import type { BattleState } from './battle-state';
 import { createComboState } from '../combat/combo-system';
+import { normalizeTalentPool, refreshRuneTalents } from '../talents/talent.rules';
 import { runStartHooks } from '../talents/talent-hooks';
 import { ACTIVE_SKILL_SPECS } from '../skills/skill-specs.catalog';
 import { createGearEffectState } from '../equipment/gear-effects/gear-effect-state';
@@ -134,6 +135,7 @@ export function init(this: BattleInitialization, config: BattleInitConfig): Batt
   this.waveState = createWaveSpawnerState({ ...script, baseMobScale, ...route }, this.difficulty);
   if (field) {
     this.waveState.fieldRoute = createFieldRoute(this.seed);
+    if (config.talentGrowthRules) this.waveState.fieldRoute.variation = this.seed >>> 0;
     this.waveState.nextEliteAtSec = 150;
   }
   const festivalRare = resolveFestivalActivity(script.stageId)?.rare;
@@ -268,6 +270,10 @@ export function init(this: BattleInitialization, config: BattleInitConfig): Batt
     (!isAwakened(config.character) || stageJobRank(script.stageTier) === 2) ? 0.5 : JOB_CAP_DECAY_BASE;
   this.playerBaseSpeed = jobDef?.speed ?? 140;
 
+  // 固定本局資格。已選效果由局內複本持有，不能改寫城鎮角色。
+  const hero = refreshRuneTalents(this.config.character, gear);
+  const unlocks = normalizeTalentPool(hero.talents, hero.promotion ?? hero.job, hero.jobLevel, hero.spec, hero);
+  this.config = { ...this.config, character: { ...this.config.character, talents: { ...config.testInitialTalentEffects } } };
   // 1. 計算開場屬性
   this.recomputeStats(true);
   this.hp = this.stats.maxHp;
@@ -284,7 +290,11 @@ export function init(this: BattleInitialization, config: BattleInitConfig): Batt
   const pool = expeditionPool(config.character, this.loadout, this.derived.skillLevelSources)
     .filter(skill => this.isRunSkillAllowed(skill.id));
   const unlocked = !!config.achievementProgress && expeditionBanishAccess(config.achievementProgress).unlocked;
-  this.config = { ...this.config, expeditionPlan: resolveExpedition(pool, unlocked, config.character.expedition) };
+  this.config = { ...this.config, expeditionPlan: {
+    ...resolveExpedition(pool, unlocked, config.character.expedition),
+    ...(this.config.talentGrowthRules && { talentDraws: 0 }),
+    ...(Object.keys(unlocks).length && { talentPool: { ...unlocks }, pickedTalents: {} }),
+  } };
 
   if (this.endless) {
     this.events.push({

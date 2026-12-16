@@ -1,19 +1,19 @@
-import type { MirrorImage } from '../skills/mirror-image';
 import type { BattlePlayerState } from '../characters/player-state';
 import type { BattleProjectileState, BattleZoneState } from '../combat/area-state';
 import type { BattleComboState } from '../combat/combo-state';
 import type { DifficultyConfig } from '../difficulty/difficulty.types';
-import type { BattlePickupState, BattleLootLedger, BattleVendingState } from '../loot/pickup-state';
+import type { BattleLootLedger, BattlePickupState, BattleVendingState } from '../loot/pickup-state';
 import type { BattleEndlessState } from '../modes/endless-tower/endless-state';
 import type { BattleMonsterState } from '../monsters/monster-state';
 import type { BattlePetState } from '../pets/pet-state';
 import type { SceneFrame } from '../presentation/frame';
 import type { BattlePickerState } from '../progression/picker-state';
-import type { BattleMapBounds, BattlePhase } from './battle-input';
-import type { BattleSummary } from './battle-summary';
 import type { RunCheatState } from '../saves/run-session/run-snapshot';
+import type { MirrorImage } from '../skills/mirror-image';
 import type { BattleSkillDamageEntry } from '../skills/skill-state';
 import type { BattleWaveState } from '../spawning/wave-state';
+import type { BattleMapBounds, BattlePhase } from './battle-input';
+import type { BattleSummary } from './battle-summary';
 
 /** 提供渲染、操作與結算所需的當前戰況唯讀狀態。 */
 export interface BattleState extends SceneFrame {
@@ -34,6 +34,17 @@ export interface BattleState extends SceneFrame {
   readonly projectileTargetsRules?: true;
   /** 本局標準多目標技能使用獨立目標數加成。舊局省略。 */
   readonly multiTargetRules?: true;
+  /** 保存三段計時與等級雙防的版本，供塔樓重播各自還原。 */
+  readonly phasedSkills?: 1;
+  readonly monsterDefenseRules?: 1;
+  /** 保存職業專屬 MVP 倍率，舊場次缺省時沿用首領通用倍率。 */
+  readonly mvpSkillRules?: 1;
+  /** 只有啟用預警反擊的場次才將離開傷害區視為還擊踢觸發條件。 */
+  readonly dodgeCounterRules?: 1;
+  /** 保存拳聖光環脈衝與流星追擊版本，舊場次缺省時沿用原規則。 */
+  readonly starSkillRules?: 1;
+  /** 依快照或重播版本決定天賦分組與技能成長規則。 */
+  readonly talentGrowthRules?: 1;
   /** 目前場次啟用技能原子程式。 */
   readonly skillAtomsRules?: 1 | 2 | 3 | 4;
   /** 啟用逐關爬升、原作取整及最終 MVP 登場規則。 */

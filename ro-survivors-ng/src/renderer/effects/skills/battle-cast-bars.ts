@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { BattleSkillSlotState } from '@game/presentation';
 
 const WIDTH = 46;
+const MECHANISM = 'story-mechanism';
 const FADE_MS = 180;
 
 /** 回傳零到一的詠唱進度。詠唱已結束或沒有有效總時長時不顯示。 */
@@ -33,32 +34,30 @@ export class BattleCastBars {
   /** 指定進度條掛載的場景，首次詠唱時才配置色層。 */
   constructor(private readonly scene: THREE.Object3D) {}
 
-  /** 將同時詠唱的技能疊放在角色上方，結束後依影格時間淡出。 */
+  /** 角色頭頂第一列保留給進行中的機關，技能詠唱依序往上排列。 */
   render(
     skills: readonly BattleSkillSlotState[], camera: THREE.Camera, x: number, ground: number, z: number, deltaMs: number,
+    mechanismProgress?: number,
   ): void {
     const active = new Set<string>();
+    if (mechanismProgress !== undefined) this.showProgress(MECHANISM, mechanismProgress, active);
     for (const skill of skills) {
       const progress = castingProgress(skill);
-      if (progress === undefined) continue;
-      let bar = this.bars.get(skill.id);
-      if (!bar) {
-        bar = this.create();
-        this.bars.set(skill.id, bar);
-      }
-      active.add(skill.id);
-      bar.slot = active.size - 1;
-      bar.fadeMs = 0;
-      const width = progress * WIDTH;
-      bar.fill.scale.x = bar.shine.scale.x = width;
-      bar.fill.position.x = bar.shine.position.x = (width - WIDTH) / 2;
-      bar.fill.visible = bar.shine.visible = width > 0;
+      if (progress !== undefined) this.showProgress(skill.id, progress, active);
     }
 
     camera.getWorldDirection(this.direction);
     const tilt = Math.max(0.5, Math.hypot(this.direction.x, this.direction.z));
     for (const [id, bar] of this.bars) {
-      if (!active.has(id)) bar.fadeMs += deltaMs;
+      if (!active.has(id)) {
+        // 中斷機關要立即清掉舊進度。技能淡出時避開仍在使用的列。
+        if (id === MECHANISM) {
+          this.remove(id, bar);
+          continue;
+        }
+        bar.slot = Math.max(active.size, bar.slot);
+        bar.fadeMs += deltaMs;
+      }
       if (bar.fadeMs >= FADE_MS) {
         this.remove(id, bar);
         continue;
@@ -72,6 +71,22 @@ export class BattleCastBars {
     }
   }
 
+  /** 重用每項進度的網格，從左端向右填滿。 */
+  private showProgress(id: string, progress: number, active: Set<string>): void {
+    let bar = this.bars.get(id);
+    if (!bar) {
+      bar = this.create(id);
+      this.bars.set(id, bar);
+    }
+    bar.slot = active.size;
+    active.add(id);
+    bar.fadeMs = 0;
+    const width = progress * WIDTH;
+    bar.fill.scale.x = bar.shine.scale.x = width;
+    bar.fill.position.x = bar.shine.position.x = (width - WIDTH) / 2;
+    bar.fill.visible = bar.shine.visible = width > 0;
+  }
+
   /** 移除所有進度條並釋放共用平面幾何。 */
   dispose(): void {
     for (const [id, bar] of this.bars) this.remove(id, bar);
@@ -79,11 +94,11 @@ export class BattleCastBars {
   }
 
   /** 建立面向鏡頭的進度條，依序疊放底色、進度與高光。 */
-  private create(): CastBar {
+  private create(id: string): CastBar {
     const group = new THREE.Group();
-    group.name = 'cast-progress';
+    group.name = id === MECHANISM ? 'mechanism-progress' : 'cast-progress';
     const back = this.part(1053468, WIDTH + 2, 6, -2, 22);
-    const fill = this.part(5230698, 0, 4, -2, 23);
+    const fill = this.part(id === MECHANISM ? 0xffc239 : 5230698, 0, 4, -2, 23);
     const shine = this.part(16777215, 0, 1.5, -0.75, 24);
     group.add(back, fill, shine);
     this.scene.add(group);

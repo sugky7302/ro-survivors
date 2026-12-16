@@ -23,9 +23,12 @@ type BattleTestActions = Pick<BattleSimulationContext,
 
 /** 僅供整合測試於指定位置建立怪物並覆寫 elite / tier / isT3Unit / statuses（不影響正式遊戲）。 */
 export function spawnTestMonster(this: BattleTestActions, spec: BattleTestMonsterSpec): number | null {
+  const boss = this.waveState.script.bosses.find(({ id }) => id === spec.defId);
   const monster = createRuntimeMonster({
     id: this.nextEntityId++,
     defId: spec.defId,
+    // 首領沿用續玩的關卡等級，一般測試怪保留指定的目錄傷害，避免套用波次倍率。
+    ...(boss && { stats: boss.stats, script: this.waveState.script }),
     x: spec.x,
     y: spec.y,
     elapsedSec: this.elapsedMs / 1000,

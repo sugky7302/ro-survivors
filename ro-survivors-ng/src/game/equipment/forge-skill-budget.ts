@@ -17,8 +17,8 @@ export const FORGE_SKILL_CAPS = {
   healing: 0.20,
 } as const;
 
-/** 五種元素條件必須比對命中事件的有效元素。 */
-const ELEMENT_TAGS = new Set<string>([SkillTag.Fire, SkillTag.Water, SkillTag.Wind, SkillTag.Earth, SkillTag.Holy]);
+/** 元素條件必須比對命中事件的有效元素。 */
+const ELEMENT_TAGS = new Set<string>([SkillTag.Fire, SkillTag.Water, SkillTag.Wind, SkillTag.Earth, SkillTag.Holy, 'dark', 'neutral', 'poison']);
 
 /** 已檢查實際執行器與計數單位的增發技能。 */
 const EXTRA_PROJECTILE_SKILLS = new Set(['arrow_repel', 'shuriken']);

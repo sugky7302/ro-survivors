@@ -49,6 +49,10 @@ function advanceTreeAtoms(frame: ResolutionFrame): void {
     if (brain.motion) advanceMotion(monster, brain, host.bounds, task.at);
     if (brain.zones.length) advanceZonePull(brain, host, task.at);
     dispatch(task, frame);
+    // 同次施法可在結算時追加後續工作。最後一段完成才釋放反擊紀錄。
+    if (tree.counteredHandles?.has(task.handle) && !tree.queue.some(next => next.handle === task.handle)) {
+      tree.counteredHandles.delete(task.handle);
+    }
   }
 }
 

@@ -152,6 +152,7 @@ export function runStartHooks(
 
 /** `ha.damageMult` 19 個鉤子輸入 */
 export interface DamageMultHookInput {
+  readonly grouped?: boolean;
   readonly skillId: string;
   readonly isBasic: boolean;
   readonly part?: string;
@@ -169,6 +170,11 @@ export interface DamageMultHookInput {
   readonly consumeFervor?: () => boolean;
 }
 
+/** 新局只加總同組增量。技能本體的傷害轉換另計，舊錄影保留逐項乘算。 */
+function combineTalent(current: number, factor: number, grouped?: boolean): number {
+  return grouped ? current + (factor - 1) : current * factor;
+}
+
 /**
  * 評估全部 19 個 `ha.damageMult` 天賦鉤子並回傳彙總倍率。
  * 對應 bundle：`#1, #8, #9, #10, #13, #15, #22, #23, #24, #27, #30, #36, #37, #39, #43, #45, #48, #49, #52`。
@@ -176,65 +182,66 @@ export interface DamageMultHookInput {
 export function evaluateDamageMultHooks(input: DamageMultHookInput): number {
   const { skillId, isBasic, derived, buffs, hookState, monsterStatuses } = input;
   let mult = 1;
+  let conversion = 1;
 
   // [#1] Holy Signum (Vu) + lexAeterna + purify + fervor
   if (monsterStatuses.signumMs > 0) {
     if (input.element === 'holy') {
-      mult *= 1 + monsterStatuses.signumValue;
+      mult = combineTalent(mult, 1 + monsterStatuses.signumValue, input.grouped);
     }
     if (skillId === 'holy_light') {
       const lex = queryTalentExt(derived, 'lexAeterna');
-      if (lex > 0) mult *= 1 + lex;
+      if (lex > 0) mult = combineTalent(mult, 1 + lex, input.grouped);
     }
   }
   if (monsterStatuses.slowMs > 0) {
     const purify = queryTalentExt(derived, 'purify');
     if (HOOK_PURIFY_SKILLS.includes(skillId)) {
-      mult *= 1 + HOOK_PURIFY_BASE + purify;
+      mult = combineTalent(mult, 1 + HOOK_PURIFY_BASE + purify, input.grouped);
     } else if (isBasic && purify > 0) {
-      mult *= 1 + purify;
+      mult = combineTalent(mult, 1 + purify, input.grouped);
     }
   }
   if (isBasic && !input.part && buffs.fervorCharges > 0 && input.consumeFervor?.()) {
-    mult *= 1 + HOOK_FERVOR_DMG_BONUS;
+    mult = combineTalent(mult, 1 + HOOK_FERVOR_DMG_BONUS, input.grouped);
     hookState.fervorProcMonsterId = input.monsterId;
   }
 
   // [#8] wallRage & lastBreath
-  if (buffs.wallRage > 0) mult *= 1 + buffs.wallRage;
-  if (buffs.lastBreath > 0) mult *= 1 + buffs.lastBreath;
+  if (buffs.wallRage > 0) mult = combineTalent(mult, 1 + buffs.wallRage, input.grouped);
+  if (buffs.lastBreath > 0) mult = combineTalent(mult, 1 + buffs.lastBreath, input.grouped);
 
   // [#9] areaSkillDmg
   const areaSkillDmg = queryTalentExt(derived, 'areaSkillDmg');
   if (areaSkillDmg > 0 && ACTIVE_SKILL_SPECS[skillId]?.tags.includes(SkillTag.Area)) {
-    mult *= 1 + areaSkillDmg;
+    mult = combineTalent(mult, 1 + areaSkillDmg, input.grouped);
   }
 
   // [#10] magnumInferno (hit damage = 0.25x, burns for 2.5x normal in #11)
   if (skillId === 'magnum' && queryTalentExt(derived, 'magnumInferno') > 0) {
-    mult *= HOOK_MAGNUM_INFERNO.dmg;
+    conversion = HOOK_MAGNUM_INFERNO.dmg;
   }
 
   // [#13] firestorm (thunderstorm -> 1.1x)
   if (skillId === 'thunderstorm' && derived.firestorm > 0) {
-    mult *= HOOK_FIRESTORM_MULT;
+    mult = combineTalent(mult, HOOK_FIRESTORM_MULT, input.grouped);
   }
 
   // [#15] preyMark (double_strafe vs prey-marked)
   if (skillId === 'double_strafe' && monsterStatuses.preyMs > 0) {
     const prey = queryTalentExt(derived, 'preyMark');
-    if (prey > 0) mult *= 1 + prey;
+    if (prey > 0) mult = combineTalent(mult, 1 + prey, input.grouped);
   }
 
   // [#22] jobDmg
   const jobDmg = queryTalentExt(derived, 'jobDmg');
   if (jobDmg > 0 && jobDmg !== 1) {
-    mult *= jobDmg;
+    mult = combineTalent(mult, jobDmg, input.grouped);
   }
 
   // [#23] adrenaline (fan_of_knives / throw_stone / sand_attack)
   if (buffs.adrenaline > 0 && HOOK_ADRENALINE_SKILLS.includes(skillId)) {
-    mult *= 1 + HOOK_ADRENALINE_DMG;
+    mult = combineTalent(mult, 1 + HOOK_ADRENALINE_DMG, input.grouped);
   }
 
   // [#24] ambush (already applied in damageMultiplier when present; kept consistent via zero-double-count)
@@ -244,85 +251,85 @@ export function evaluateDamageMultHooks(input: DamageMultHookInput): number {
   const meltdown = queryTalentExt(derived, 'meltdown');
   if (meltdown > 0) {
     if (skillId === 'mammonite' && monsterStatuses.meltForMammoMs > 0) {
-      mult *= 1 + meltdown;
+      mult = combineTalent(mult, 1 + meltdown, input.grouped);
     } else if (isBasic && monsterStatuses.meltForBasicMs > 0) {
-      mult *= 1 + meltdown;
+      mult = combineTalent(mult, 1 + meltdown, input.grouped);
     }
   }
 
   // [#30] pecoGallop & riposte
   const gallop = queryTalentExt(derived, 'pecoGallop');
   if (gallop > 0 && queryTalentExt(derived, 'pecoRide') > 0 && hookState.rideSec >= HOOK_PECO_GALLOP_MIN_SEC) {
-    mult *= 1 + gallop;
+    mult = combineTalent(mult, 1 + gallop, input.grouped);
   }
   const riposte = queryTalentExt(derived, 'riposte');
   if (riposte > 0 && isBasic && hookState.riposteUntilSec > input.nowSec) {
-    mult *= 1 + riposte;
+    mult = combineTalent(mult, 1 + riposte, input.grouped);
   }
 
   // [#36] crusade (while spear_quicken is active)
   const crusade = queryTalentExt(derived, 'crusade');
   if (crusade > 0 && buffs.quickenActive) {
-    mult *= skillId === 'peco' ? 2 : 1 + 0.15 * crusade;
+    mult = combineTalent(mult, skillId === 'peco' ? 2 : 1 + 0.15 * crusade, input.grouped);
   }
 
   // [#37] shatter (vs frozen enemy)
   const shatter = queryTalentExt(derived, 'shatter');
   if (shatter > 0 && monsterStatuses.freezeMs > 0) {
-    mult *= 1 + shatter;
+    mult = combineTalent(mult, 1 + shatter, input.grouped);
   }
 
   // [#39] beast_strafing (+heavyShot), sleepVuln, executeLow
   if (skillId === 'beast_strafing' && (input.monsterIsBoss || input.monsterIsElite)) {
     const heavyBonus = queryTalentExt(derived, 'heavyShot') > 0 ? HOOK_HEAVY_SHOT_BONUS : 0;
-    mult *= 1 + HOOK_BEAST_STRAFING_BOSS_BONUS + heavyBonus;
+    mult = combineTalent(mult, 1 + HOOK_BEAST_STRAFING_BOSS_BONUS + heavyBonus, input.grouped);
   }
   const sleepVuln = queryTalentExt(derived, 'sleepVuln');
   if (sleepVuln > 0 && monsterStatuses.stunMs > 0) {
-    mult *= 1 + sleepVuln;
+    mult = combineTalent(mult, 1 + sleepVuln, input.grouped);
   }
   const executeLow = queryTalentExt(derived, 'executeLow');
   if (executeLow > 0 && input.monsterMaxHp > 0 && input.monsterHp < input.monsterMaxHp * HOOK_EXECUTE_LOW_THRESHOLD) {
-    mult *= 1 + executeLow;
+    mult = combineTalent(mult, 1 + executeLow, input.grouped);
   }
 
   // [#43] encore (drum_battlefield + siegfried active)
   if (queryTalentExt(derived, 'encore') > 0 && buffs.drumActive && buffs.siegActive) {
-    mult *= HOOK_ENCORE_MULT;
+    mult = combineTalent(mult, HOOK_ENCORE_MULT, input.grouped);
   }
 
   // [#45] liturgy (impositio + magnificat active)
   if (queryTalentExt(derived, 'liturgy') > 0 && buffs.impoActive && buffs.magniActive) {
-    mult *= HOOK_LITURGY_MULT;
+    mult = combineTalent(mult, HOOK_LITURGY_MULT, input.grouped);
   }
 
   // [#48] divestVuln (vs weakened enemy)
   const divestVuln = queryTalentExt(derived, 'divestVuln');
   if (divestVuln > 0 && monsterStatuses.weakMs > 0) {
-    mult *= 1 + divestVuln;
+    mult = combineTalent(mult, 1 + divestVuln, input.grouped);
   }
 
   // [#49] weapon_perfection + wpBoss (vs boss / elite)
   if (buffs.wpActive && (input.monsterIsBoss || input.monsterIsElite)) {
-    mult *= 1 + HOOK_WP_BOSS_BASE + queryTalentExt(derived, 'wpBoss');
+    mult = combineTalent(mult, 1 + HOOK_WP_BOSS_BASE + queryTalentExt(derived, 'wpBoss'), input.grouped);
   }
 
   // [#52] kaFull (kaahi + kaupe active)
   if (queryTalentExt(derived, 'kaFull') > 0 && buffs.kaahi && buffs.kaupeCharges > 0) {
-    mult *= HOOK_KA_FULL_MULT;
+    mult = combineTalent(mult, HOOK_KA_FULL_MULT, input.grouped);
   }
 
   // Grace buff bonus on Heal damage
   if (skillId === 'heal' && buffs.grace > 0) {
-    mult *= 1 + buffs.grace;
+    mult = combineTalent(mult, 1 + buffs.grace, input.grouped);
   }
 
   // Great Merchant vend mark bonus
   if (monsterStatuses.vendMarkMs > 0 && queryTalentExt(derived, 'greatMerchant') > 0) {
-    mult *= 1.25;
+    mult = combineTalent(mult, 1.25, input.grouped);
   }
 
-  return mult;
+  return mult * conversion;
 }
 
 /** 鉤子動作回調介面（供 hit / hurt / tick / cast / kill 鉤子使用） */

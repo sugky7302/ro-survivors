@@ -1,4 +1,3 @@
-import type { Hunt } from '../modes/expedition/hunt';
 import type { PerkId } from '../achievements/achievement-catalog.schema';
 import type { AchievementProgress } from '../achievements/achievement.types';
 import type { CardStatusInflictModifier } from '../cards/card-modifiers.rules';
@@ -7,10 +6,11 @@ import type { WornCosmetics } from '../cosmetics/cosmetics.types';
 import type { DifficultyConfig } from '../difficulty/difficulty.types';
 import type { AccountStash } from '../inventory/account-stash';
 import type { TowerProgress } from '../modes/endless-tower/tower.types';
+import type { Hunt } from '../modes/expedition/hunt';
 import type { MonsterTier } from '../monsters/monster.constants';
 import type { PetCollection } from '../pets/pet.types';
-import type { BattleMapBounds } from './battle-input';
 import type { StoryController } from '../story/story-runtime';
+import type { BattleMapBounds } from './battle-input';
 
 /** 僅供整合測試使用的初始技能覆寫設定（不影響正式遊戲流程）。 */
 export type BattleTestInitialSkill =
@@ -61,6 +61,16 @@ export interface BattleInitConfig {
   readonly firstExpedition?: boolean;
   /** 新遠征使用三段計時。舊重播與續玩以存檔旗標為準。 */
   readonly phasedSkills?: boolean;
+  /** 舊場次即使已套用怪物等級縮放，也不追溯套用等級雙防。 */
+  readonly monsterDefenseRules?: boolean;
+  /** 保存職業專屬 MVP 倍率，舊場次缺省時沿用首領通用倍率。 */
+  readonly mvpSkillRules?: boolean;
+  /** 只有啟用預警反擊的場次才將離開傷害區視為還擊踢觸發條件。 */
+  readonly dodgeCounterRules?: boolean;
+  /** 保存拳聖光環脈衝與流星追擊版本，舊場次缺省時沿用原規則。 */
+  readonly starSkillRules?: boolean;
+  /** 依快照或重播版本決定天賦分組與技能成長規則。 */
+  readonly talentGrowthRules?: boolean;
   readonly expeditionPlan?: import('../equipment/loadouts/expedition-pool').ExpeditionPlan;
   /** 僅用於訓練複本。固定目標取代波次，停用擊殺結算與通關。 */
   readonly training?: true;
@@ -150,6 +160,8 @@ export interface BattleInitConfig {
   readonly seed?: number;
   /** 啟用擴充內容（預設 false，確保既有測試與原作黃金值不變；戰鬥頁開局時由 ExpandedContentSetting 傳入）。 */
   readonly expandedContent?: boolean;
+  /** 僅供既有鉤子測試建立已選卡片效果，正式對局不從角色配點取得效果。 */
+  readonly testInitialTalentEffects?: Readonly<Record<string, number>>;
   /** 僅供整合測試指定角色開場主動技能（未設定時不影響正式遊戲）。 */
   readonly testInitialSkills?: readonly BattleTestInitialSkill[];
   /** 僅供整合測試注入擴充狀態施加詞綴（未設定時僅依裝備擴充卡片彙整）。 */

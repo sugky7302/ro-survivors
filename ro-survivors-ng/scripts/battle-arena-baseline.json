@@ -277,62 +277,63 @@
   ],
   "expected": {
     "prontera": {
-      "eventSha256": "95da80c731a4cc301f579f3764027fd339d89c2b8bec97d6fbe328ce3d24e545",
-      "snapshotSha256": "f671a6230cf006fce0f1336e2c4b96735c51920b3ce5fc0282d68cfdc1fc5db0",
+      "eventSha256": "8a25317d19dfa1913dc3377538fc074f63832eb60c6a2694066615d3986325bc",
+      "snapshotSha256": "9140f7eb4e8f7ec9106accd783de2446b28effa5ca431cf2d0f60e6a143e55da",
       "eventTypes": {
         "monster_spawn": 33,
         "skill_cast": 24,
-        "sfx": 94,
+        "sfx": 84,
         "damage": 31,
-        "monster_die": 25,
+        "monster_die": 24,
         "fx": 35,
-        "pickup": 34,
+        "pickup": 29,
         "level_up": 3,
+        "player_avoid": 1,
         "heal": 2,
-        "player_avoid": 1
+        "combo_tier": 1
       },
       "phase": "running",
-      "elapsedMs": 40000
+      "elapsedMs": 39950
     },
     "mvp_arena": {
       "eventSha256": "459e075332bde3602de7c4965291efe69be8b40491b92d8eccc1ba896d943b92",
       "snapshotSha256": "aa3778858b0fa287f6108a08383c5344befce970a7a59addc12fe648573e757d",
       "eventTypes": {
         "monster_spawn": 364,
-        "skill_cast": 75,
-        "sfx": 851,
-        "damage": 824,
-        "monster_die": 264,
-        "fx": 343,
-        "pickup": 222,
+        "skill_cast": 66,
+        "sfx": 907,
+        "damage": 867,
+        "monster_die": 309,
+        "fx": 251,
+        "pickup": 260,
         "level_up": 19,
-        "heal": 9,
-        "player_avoid": 35,
-        "shake": 82,
-        "combo_tier": 11,
-        "loot_message": 2,
-        "chest_open": 1,
+        "heal": 11,
+        "player_avoid": 29,
+        "shake": 74,
+        "combo_tier": 14,
+        "chest_open": 2,
         "boss_announce": 42,
         "boss_cast": 121,
-        "boss_area_fx": 290,
-        "boss_festival_projectile": 3,
+        "boss_area_fx": 301,
+        "boss_festival_projectile": 10,
+        "boss_ember": 6,
         "boss_bubble": 52,
         "announce": 1
       },
       "phase": "running",
-      "elapsedMs": 69983
+      "elapsedMs": 69883
     },
     "endless": {
-      "eventSha256": "f9d31ac995b660744cef36c87be5226cb5236340cb22ac284809e2ead0fddc75",
-      "snapshotSha256": "2680571c75c141013c59d386a0008f5256b6091a154631b0a8229af2721ef754",
+      "eventSha256": "7f2c06de504ecd622180fb69a39052db558aed4061f1b7e9efc5dd0daa6aebe2",
+      "snapshotSha256": "4e4bd2360ff9a1bcce7c01ff37a37ea4fa5085d0eb20f0c0f00e996e64c79113",
       "eventTypes": {
         "tower_theme": 1,
         "boss_announce": 1,
         "monster_spawn": 1,
-        "skill_cast": 4,
-        "sfx": 21,
-        "damage": 6,
-        "fx": 14,
+        "skill_cast": 5,
+        "sfx": 22,
+        "damage": 7,
+        "fx": 15,
         "boss_cast": 4,
         "shake": 5,
         "boss_area_fx": 3
@@ -341,17 +342,17 @@
       "elapsedMs": 18000
     },
     "prt_castle": {
-      "eventSha256": "bb264aabead02ef024ecb39aa75a79d667a6baa4bea44020efe871ae1395edbf",
-      "snapshotSha256": "8d992a42dfdcb554016c72d46f0183c566c38fd904e30aeb71f54d7750030a7a",
+      "eventSha256": "456508ed5f87a466a59883af0821ad27658a4c3e8486a7991fc8b216f4cb6082",
+      "snapshotSha256": "a29e8f2495057d13f925607eed55de58ec4700f35e8a79779f93750d48b06593",
       "eventTypes": {
-        "fx": 15,
-        "sfx": 77,
+        "fx": 20,
+        "sfx": 84,
         "boss_area_fx": 1,
         "shake": 1,
         "monster_spawn": 41,
-        "skill_cast": 14,
-        "damage": 60,
-        "player_avoid": 1
+        "skill_cast": 19,
+        "damage": 61,
+        "player_avoid": 2
       },
       "phase": "running",
       "elapsedMs": 20000

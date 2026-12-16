@@ -5,7 +5,7 @@ import { createRuntimeMonster } from '../../spawning/wave-spawner';
 import { createBrain } from '../boss-brain';
 import { BossBattleState, type BossAttackHost } from '../boss-state';
 import { advanceBossTimeline } from './scheduler';
-import { removeTreeWarning } from './warnings';
+import { moveTreeWarning, removeTreeWarning } from './warnings';
 
 const area = { kind: 'circle', x: 500, y: 500, radius: 100 } as const;
 
@@ -84,4 +84,42 @@ it('首領在結算中死亡時，停止同時刻的後續工作及剩餘移動'
   expect(monster.x).toBe(550);
   expect(output).toEqual([]);
   expect(queue.map((task) => task.type)).toEqual(['goldDrop']);
+});
+
+it.each([true, false])('同一施法共用一次反擊，第一段閃避為 %s', dodgeFirst => {
+  const { battle, monster, brain, host, queue } = setup();
+  const warning = { type: 'warn', at: 0, area, multiplier: 1, fx: 'quiet', pose: false } as const;
+  queue.push({ ...warning, handle: 1, windupMs: 500 }, { ...warning, handle: 1, windupMs: 5000 },
+    { ...warning, handle: 2, windupMs: 6000 });
+  const counters: string[] = [];
+  let x = 500;
+  const player: BossAttackHost = {
+    ...host, target: () => ({ x, y: 500 }),
+    hurt: (_damage, _trueDamage, _source, _skill, claim) => { if (claim?.()) counters.push('hit'); },
+    dodgeCounter: claim => { if (claim()) counters.push('dodge'); },
+  };
+  advanceBossTimeline(battle, monster, brain, player);
+  x = dodgeFirst ? 700 : 500;
+  advanceBossTimeline(battle, monster, brain, { ...player, nowMs: 500 });
+  expect(brain.tree!.counteredHandles?.has(1)).toBe(true);
+  x = dodgeFirst ? 500 : 700;
+  advanceBossTimeline(battle, monster, brain, { ...player, nowMs: 5000 });
+  expect(counters).toEqual([dodgeFirst ? 'dodge' : 'hit']);
+  expect(brain.tree!.counteredHandles?.size).toBe(0);
+  x = 700;
+  advanceBossTimeline(battle, monster, brain, { ...player, nowMs: 6000 });
+  expect(counters).toEqual([dodgeFirst ? 'dodge' : 'hit', 'dodge']);
+});
+
+it('未覆蓋玩家、零傷害、取消及自行移開的預警都不能觸發反擊', () => {
+  const { battle, monster, brain, host, queue } = setup();
+  const warning = { type: 'warn', at: 0, area, multiplier: 1, windupMs: 500, fx: 'quiet', pose: false } as const;
+  queue.push({ ...warning, handle: 1, area: { ...area, x: 100 } }, { ...warning, handle: 2, multiplier: 0 },
+    { ...warning, handle: 3 }, { ...warning, handle: 4 });
+  const player = { ...host, dodgeCounter: () => { throw Error('無有效閃避'); } };
+  advanceBossTimeline(battle, monster, brain, player);
+  removeTreeWarning(brain, brain.warnings[2]!.id);
+  moveTreeWarning(brain, brain.tree!, brain.warnings[2]!.id, { x: 100, y: 500 });
+  advanceBossTimeline(battle, monster, brain, { ...player, nowMs: 500, target: () => ({ x: 700, y: 500 }) });
+  expect(queue).toHaveLength(0);
 });

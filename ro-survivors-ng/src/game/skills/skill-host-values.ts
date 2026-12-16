@@ -20,6 +20,8 @@ export interface SkillStats {
   readonly matk: number;
   /** 固定攻速只縮短普攻間隔。 */
   readonly flatAspd?: number;
+  readonly attackRate?: number;
+  readonly elementResists?: Readonly<Record<string, number>>;
   readonly damageMult: number;
   readonly critChance: number;
   readonly critMult: number;

@@ -9,10 +9,10 @@ import { ACTIVE_SKILL_SPECS } from './skill-specs.catalog';
 import { skillTooltipDescription } from './skills.rules';
 
 describe('職業技能目錄', () => {
-  it('每個職業不投點也能按專精取得技能，進階主副專精只取本人路線', () => {
+  it('所有分類不投點也可取得，進階技能仍限定本人路線', () => {
     const reachable = new Set<string>();
     expect(Object.keys(TALENT_JOB_META)).toHaveLength(23);
-    for (const { id: job, rank } of Object.values(TALENT_JOB_META)) {
+    for (const { id: job } of Object.values(TALENT_JOB_META)) {
       const own = jobSkillIds(job);
       for (const spec of [0, 1, 2]) {
         const normal = jobSkillIds(job, { job, spec });
@@ -28,10 +28,9 @@ describe('職業技能目錄', () => {
             if (node.job !== job || !node.learn) continue;
             const route = ADVANCED_SKILLS.get(node.learn);
             expect(own).toContain(node.learn);
-            expect(normal.includes(node.learn), node.id).toBe(!route && (rank === 1 || spec === node.branch));
+            expect(normal.includes(node.learn), node.id).toBe(!route);
             const allowed = !route || !!advancedJob && route.routes.includes(advancedJob);
-            const branch = rank === 1 || spec === node.branch || !!advancedJob && profile.secondarySpec === node.branch;
-            expect(ids.includes(node.learn), node.id).toBe(allowed && branch);
+            expect(ids.includes(node.learn), node.id).toBe(allowed);
           }
         }
       }

@@ -5,12 +5,17 @@ import { readForgeState } from '../../equipment/forge.rules';
 import { PRESETS_STORAGE_KEY } from '../../equipment/loadouts/preset.types';
 import { getRefineKind } from '../../equipment/refine.rules';
 import {
-  ACCOUNT_STASH_STORAGE_KEY, isAccountStashV1, isGearInstance, type GearInstance, type AccountStashV1,
+  ACCOUNT_STASH_STORAGE_KEY, isAccountStashV1, isGearInstance,
+  type AccountStashV1,
+  type GearInstance,
 } from '../../inventory/account-stash';
 import { LEGACY_STARTER_ITEM_IDS } from '../../inventory/inventory-options.catalog';
 import { formatJewelKey, parseJewelKey } from '../../jewels/jewel.rules';
-import { isSaveRecord, SAVE_CHARACTERS_KEY } from '../save-v1';
+import { RUNE_TALENTS, runePrerequisite } from '../../talents/rune-talents';
+import { talentCost } from '../../talents/talent.rules';
+import { TALENT_CATALOG } from '../../talents/talents.catalog';
 import type { StandaloneSave } from '../save-standalone';
+import { isSaveRecord, SAVE_CHARACTERS_KEY } from '../save-v1';
 
 const shardMap: Readonly<Record<string, string>> = {
   str: 'str', agi: 'agi', int: 'int', dex: 'dex', vit: 'vit', luk: 'luk',
@@ -31,6 +36,29 @@ function credit(stock: Record<string, number>, key: string, amount: number): voi
   const total = (Object.hasOwn(stock, key) ? stock[key]! : 0) + amount;
   if (!Number.isSafeInteger(amount) || amount < 0 || !Number.isSafeInteger(total)) throw new Error('庫存數量無效。');
   if (amount) Object.defineProperty(stock, key, { value: total, writable: true, configurable: true, enumerable: true });
+}
+
+/** 保留新制相容的解鎖。預設可能屬於前職，實際套用時才檢查職業、預算與穿戴資格。 */
+function migrateAllocations(saved: unknown) {
+  if (!isSaveRecord(saved)) throw new Error('天賦配點格式錯誤。');
+  const talents: Record<string, number> = {};
+  let refunded = 0;
+  for (const [id, paid] of Object.entries(saved)) {
+    if (typeof paid !== 'number' || !Number.isSafeInteger(paid) || paid < 0) throw new Error('天賦點數無效。');
+    const cost = Object.hasOwn(TALENT_CATALOG, id) ? talentCost(TALENT_CATALOG[id]!) : 0;
+    const kept = paid >= cost ? cost : 0;
+    if (kept) talents[id] = kept;
+    refunded += paid - kept;
+    if (!Number.isSafeInteger(refunded)) throw new Error('天賦點數溢位。');
+  }
+  // 先檢查一般節點，避免預設欄位順序影響符文前置判定。
+  for (const rune of RUNE_TALENTS) {
+    if (saved[rune.id] === rune.cost && runePrerequisite(rune, talents)) {
+      talents[rune.id] = rune.cost;
+      refunded -= rune.cost;
+    }
+  }
+  return { talents, refunded };
 }
 
 /** 只建立待確認副本。角色與預設只引用 UID，封存中的半途快照不屬於持有物。 */
@@ -109,6 +137,8 @@ export function previewMigration(source: StandaloneSave) {
       cards: Array.from({ length: limits.cards }, (_, index) => keptCards[index] ?? null),
     };
   });
+  // 缺少版本欄也可能是已使用新基底的帳號。配點與方案本身不能當成舊制資產。
+  if (!stats.gear && !stats.loose && !stats.socketed && !stats.dust) return;
   for (const [key, count] of Object.entries(gains)) credit(affixShards, key, count);
   credit(baseStones, '3', stats.stones);
   const next: AccountStashV1 = {
@@ -118,8 +148,9 @@ export function previewMigration(source: StandaloneSave) {
   if (!isAccountStashV1(next)) throw new Error('轉換結果無效。');
   data[ACCOUNT_STASH_STORAGE_KEY] = next;
   data[SAVE_CHARACTERS_KEY] = characters.map(({ inventory: _inventory, cards: _cards, ...hero }) => {
-    stats.talents += Object.values(hero.talents ?? {}).reduce((sum, n) => sum + n, 0);
-    return { ...hero, talents: {} };
+    const { talents, refunded } = migrateAllocations(hero.talents ?? {});
+    stats.talents += refunded;
+    return { ...hero, talents, runeWordChoice: { uid: null } };
   });
   const presets = data[PRESETS_STORAGE_KEY];
   if (presets !== undefined && !isSaveRecord(presets)) throw new Error('配裝預設格式錯誤。');
@@ -129,11 +160,12 @@ export function previewMigration(source: StandaloneSave) {
       return [id, slots.map(slot => {
         if (!slot) return slot;
         if (!isSaveRecord(slot) || !isSaveRecord(slot['data'])) throw new Error('無效的預設資料。');
+        const { talents, refunded } = migrateAllocations(slot['data']['t'] ?? {});
+        if (!refunded) return slot;
         stats.presets++;
-        return { ...slot, data: { ...slot['data'], t: {} } };
+        return { ...slot, data: { ...slot['data'], t: talents } };
       })];
     }));
   }
-  if (!stats.gear && !stats.loose && !stats.socketed && !stats.dust && !stats.talents && !stats.presets) return;
   return { stats, gains, save: { ...source, data } };
 }

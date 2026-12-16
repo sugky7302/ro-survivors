@@ -2,20 +2,22 @@ import {
   afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef,
   inject, input, output, signal, viewChild,
 } from '@angular/core';
+import type { Character } from '@game/characters';
+import {
+  canInsertForgeSocket, canManageGearSockets,
+  forgeSocketContents,
+  ForgeSocketKind,
+  forgeSocketRemovalCost, insertForgeSocket,
+  removeForgeSockets, type ForgeSocketAddress,
+  type ForgeSocketRemoval,
+} from '@game/equipment';
 import type { AccountStash, EquipmentReference, GearInstance } from '@game/inventory';
 import {
   cardNameKey, getCardById, getExpandedCardById,
 } from '@game/items';
-import type { Character } from '@game/characters';
-import {
-  ForgeSocketKind, forgeSocketContents,
-  canInsertForgeSocket, canManageGearSockets, forgeSocketRemovalCost, insertForgeSocket,
-  removeForgeSockets, type ForgeSocketAddress,
-  type ForgeSocketRemoval,
-} from '@game/equipment';
-import { formatKeyedGearName } from '@web/ui/item';
 import { TranslatePipe, TranslateService } from '@web/adapters/locale';
 import { RoButtonDirective, RoGearIconComponent } from '@web/ui/controls';
+import { formatKeyedGearName } from '@web/ui/item';
 import type { CharacterPanelChangeEvent } from '../model/character-panel.types';
 
 /** 孔位識別與目前顯示的鑲嵌物。 */
@@ -168,7 +170,11 @@ export class GearSocketPanelComponent {
     return Object.entries(this.stash().cards).flatMap(([key, count]) => {
       const value = Number(key);
       if (count <= 0 || !canInsertForgeSocket(gear, hole, value, character.promotion ?? character.job)) return [];
-      return [{ value, count, label: this.socketName({ ...hole, value }) }];
+      const rune = hole.kind === ForgeSocketKind.Rune && isRuneId(value) ? value : undefined;
+      const preview = rune ? matchRuneWord({
+        ...gear, runes: gear.runes?.map((id, index) => index === hole.index ? rune : id),
+      }) : undefined;
+      return [{ value, count, label: this.socketName({ ...hole, value }), rune: rune && !gear.baseProgress ? RUNES[rune].effectKey : undefined, preview }];
     });
   });
 

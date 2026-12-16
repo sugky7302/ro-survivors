@@ -1,5 +1,6 @@
 ro-character-panel {
   display: block;
+  height: 100%;
 
   .panel-overlays {
     position: relative;
@@ -7,8 +8,17 @@ ro-character-panel {
   }
 
   .panel-window {
-    width: min(960px, calc((100vw - 24px) / var(--ui, 1)));
-    height: min(940px, calc((100dvh - 16px) / var(--ui, 1)));
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .panel-window > .ro-body {
+    flex: 1;
   }
 
   .cp-header {
@@ -142,7 +152,6 @@ ro-character-panel {
     }
   }
 
-  /* 原作所有分頁都用 .panel-window 的 960px 尺寸。 */
   .panel-window.cp-fixed-actions {
 
     > .ro-body {
@@ -199,17 +208,4 @@ ro-character-panel {
       justify-content: center;
     }
   }
-}
-
-/* 原作的角色面板放在 .overlay.menu：全畫面淺藍漸層，視窗置中（main-hOcO6pzu.css @22022）。 */
-dialog.town-dialog[open]:has(> ro-character-panel)::backdrop {
-  background:
-    radial-gradient(ellipse 80% 60% at 50% 0%, light-dark(rgb(255 255 255 / 55%), color-mix(in srgb, var(--ro-surface) 55%, transparent)), transparent 70%),
-    var(--ro-menu-backdrop);
-}
-
-dialog.town-dialog[open]:has(> ro-character-panel > .cp-fixed-actions) {
-  max-width: calc((100vw - 16px) / var(--ui, 1));
-  max-height: calc((100dvh - 16px) / var(--ui, 1));
-  overflow: hidden;
 }

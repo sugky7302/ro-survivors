@@ -39,6 +39,7 @@ function makeConfig(job: JobId, talents: Record<string, number>, seed: number): 
       spawnY: 1200,
       isWalkable: (x, y) => x >= 100 && x <= 2300 && y >= 100 && y <= 2300,
     },
+    testInitialTalentEffects: talents,
     rng: seededRng(seed),
   };
 }

@@ -130,6 +130,18 @@
     @case ('game') {
       @for (control of game; track control.key) {
         <ng-container [ngTemplateOutlet]="toggleRow" [ngTemplateOutletContext]="control" />
+        @if (control.key === 'damageNumbers') {
+          <label class="opt-row" for="damage-number-scale">
+            <span><b>{{ 'settings.game.damageNumberScale' | translate }}</b></span>
+            <select id="damage-number-scale" #size (change)="value('damageNumberScale', size.value)">
+              @for (scale of damageScales; track scale) {
+                <option [value]="scale" [selected]="current().damageNumberScale === scale">
+                  {{ damageScaleLabels[scale] | translate }} ({{ scale }}×)
+                </option>
+              }
+            </select>
+          </label>
+        }
       }
       <label class="opt-row" for="number-display">
         <span><b>{{ 'settings.game.numberDisplay' | translate }}</b></span>

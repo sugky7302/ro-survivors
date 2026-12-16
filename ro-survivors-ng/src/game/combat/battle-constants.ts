@@ -354,7 +354,7 @@ const VALID_MONSTER_ELEMENTS: ReadonlySet<string> = new Set(MONSTER_ELEMENTS);
 
 /**
  * 依攻擊屬性與怪物 ID 查詢屬性相剋倍率：
- * - 非擴充模式（`expandedContent = false`）：維持原作 `wS`（`main-B5fPZH1M.js` `@468591`：`1.5× / 0.75× / 1×`，`ink_snake`／`ink_serpent` 為 `1`）。
+ * - 非擴充模式（`expandedContent = false`）：遠征暗屬性沿用完整相剋表，其餘維持原作 `wS`（`main-B5fPZH1M.js` `@468591`：`1.5× / 0.75× / 1×`，`ink_snake`／`ink_serpent` 為 `1`）。
  * - 擴充模式（`expandedContent = true`）：改用 `../monsters` 的 RO 10×10×4 相剋表與怪物屬性等級。
  */
 export function elementalMultiplier(
@@ -362,10 +362,11 @@ export function elementalMultiplier(
   monsterDefId: string,
   expandedContent = false,
 ): number {
-  if (expandedContent) {
+  // 遠征技能以 dark 表示暗屬性，怪物相剋表的對應列為 shadow。
+  if (expandedContent || attackElement === 'dark') {
     const info = getMonsterAttributes(monsterDefId) ?? getOriginalMonsterAttributes(monsterDefId);
     if (!info) return 1;
-    const attackEl: MonsterElement =
+    const attackEl: MonsterElement = attackElement === 'dark' ? 'shadow' :
       attackElement && VALID_MONSTER_ELEMENTS.has(attackElement)
         ? (attackElement as MonsterElement)
         : 'neutral';

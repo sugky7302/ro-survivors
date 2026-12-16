@@ -37,10 +37,12 @@ export interface BossAttackHost {
   countMinions?(owner?: RuntimeMonster): number;
   /** 目標消失時回傳空值，招式可改用施放時的座標。 */
   target(): Point | undefined;
+  /** 只在玩家離開原本覆蓋自己的傷害預警時嘗試反擊，冷卻中不消耗施法資格。 */
+  dodgeCounter?(claimCounter: () => boolean): void;
   /** 將玩家牽引至本次結算的位置。 */
   pullPlayer?(point: Point): void;
   /** 回報實際命中或最終擊殺。未造成傷害時不回報事件。 */
-  hurt(damage: number, trueDamage?: boolean, source?: RuntimeMonster, skillKey?: string):
+  hurt(damage: number, trueDamage?: boolean, source?: RuntimeMonster, skillKey?: string, claimCounter?: () => boolean):
     typeof ActionEvent.OnHit | typeof ActionEvent.OnKill | void;
   /** 依指定機率對玩家施加狀態。 */
   /** 首領的無傷害沉默不受擴充內容開關影響。 */
@@ -87,6 +89,8 @@ export interface TreeBinding {
   readonly state: BossTreeState;
   readonly phases: readonly BossTreePhase[];
   readonly summon?: MonsterSummonSpec;
+  /** 記錄仍有待結算工作的施法，避免多段攻擊重複反擊。 */
+  counteredHandles?: Set<number>;
   readonly randomByHandle: Map<number, BattleRandom>;
   geffenTier3?: true;
   festivalPeers?: Map<number, FestivalPeer>;
