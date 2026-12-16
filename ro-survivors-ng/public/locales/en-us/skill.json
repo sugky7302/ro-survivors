@@ -651,10 +651,6 @@
     "tooltipDescription": "You weather the blows: -24% damage taken for 8 s.",
     "originalName": "Endure"
   },
-  "energyCoat": {
-    "name": "Energy Coat",
-    "originalName": "Energy Coat"
-  },
   "enlargeWeight": {
     "name": "Enlarge Weight Limit",
     "tooltipDescription": "Below 20% HP you plant your cart: you heal 20% of your max HP, push back everyone around you and take -80% damage for 4 s, but move 25% slower.",
@@ -1461,6 +1457,11 @@
     "name": "Endow Quake",
     "originalName": "Endow Quake",
     "tooltipDescription": "Temporarily turns basic weapon attacks into Earth attacks and increases their damage. Hits spread damage to nearby enemies."
+  },
+  "psiMantle": {
+    "name": "Psi Mantle",
+    "originalName": "Psi Mantle",
+    "tooltipDescription": "Wraps you in a shield built from INT and max HP (INT x4 + 10% max HP, scaled by duration growth). It absorbs damage until broken and does not stack."
   },
   "advancedConcentration": {
     "name": "Concentration",

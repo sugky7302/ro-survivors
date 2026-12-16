@@ -67,6 +67,34 @@
           "duration": 0.25
         }
       }
+    },
+    "wizard.1.psiMantle": {
+      "id": "wizard.1.psiMantle",
+      "job": "wizard",
+      "branch": 1,
+      "row": 2,
+      "col": 3,
+      "icon": "mg_energycoat",
+      "maxRank": 1,
+      "nameKey": "talent.wizardPsiMantle.name",
+      "descriptionKeys": [
+        "talent.wizardPsiMantle.description.1"
+      ],
+      "learn": "psi_mantle"
+    },
+    "sage.0.psiMantle": {
+      "id": "sage.0.psiMantle",
+      "job": "sage",
+      "branch": 0,
+      "row": 2,
+      "col": 3,
+      "icon": "mg_energycoat",
+      "maxRank": 1,
+      "nameKey": "talent.sagePsiMantle.name",
+      "descriptionKeys": [
+        "talent.sagePsiMantle.description.1"
+      ],
+      "learn": "psi_mantle"
     }
   }
 }

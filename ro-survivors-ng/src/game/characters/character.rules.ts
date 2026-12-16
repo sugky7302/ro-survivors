@@ -182,8 +182,14 @@ export function migrateStandalonePromotion(saved: CharacterV1): CharacterV1 {
   };
 }
 
-/** 舊版需要裝備符文才能購買的稀有天賦。符文已移除，讀檔時一律丟棄。 */
-const LEGACY_RUNE_TALENT_IDS: ReadonlySet<string> = new Set(['wizard.shadow', 'assassin.chain', 'assassin.venom']);
+/**
+ * 讀檔時一律丟棄的舊天賦。符文已移除（wizard.shadow、assassin.chain、assassin.venom）；
+ * 舊被動「能量外套」已由巫師與賢者的主動技能取代（mage.1.energy_coat）。
+ * 配點表不再含該節點，已花的點數會自然退回剩餘點數。
+ */
+const LEGACY_RUNE_TALENT_IDS: ReadonlySet<string> = new Set([
+  'wizard.shadow', 'assassin.chain', 'assassin.venom', 'mage.1.energy_coat',
+]);
 
 /** 丟棄舊版符文天賦與符文之語選擇，其餘欄位維持原樣。 */
 function stripLegacyRuneFields(input: CharacterV1): CharacterV1 {

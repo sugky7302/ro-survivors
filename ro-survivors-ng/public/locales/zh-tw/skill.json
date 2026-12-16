@@ -651,10 +651,6 @@
     "tooltipDescription": "你硬扛攻擊：8 秒內受到傷害 -24%。",
     "originalName": "Endure"
   },
-  "energyCoat": {
-    "name": "能量外套",
-    "originalName": "Energy Coat"
-  },
   "enlargeWeight": {
     "name": "負重量上升",
     "tooltipDescription": "HP 低於 20% 時架起手推車：恢復最大 HP 的 20%，推開周圍所有敵人，4 秒內受到傷害 -80%，但移動速度降低 25%。",
@@ -1461,6 +1457,11 @@
     "name": "地屬性附加",
     "originalName": "Endow Quake",
     "tooltipDescription": "暫時讓武器普攻改為地屬性並提高傷害。命中時讓傷害擴及鄰近敵人。"
+  },
+  "psiMantle": {
+    "name": "能量外套",
+    "originalName": "Psi Mantle",
+    "tooltipDescription": "展開一層由智力與最大生命構成的護盾（智力×4＋最大生命10%，隨持續時間成長），吸收傷害直到被打破。不會疊加。"
   },
   "advancedConcentration": {
     "name": "集中攻擊",

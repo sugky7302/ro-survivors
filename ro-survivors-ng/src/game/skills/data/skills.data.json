@@ -2427,18 +2427,6 @@
       "originalNameKey": "skill.spRecovery.originalName"
     },
     {
-      "id": "energy_coat",
-      "icon": "mg_energycoat",
-      "kind": "passive",
-      "tags": [
-        "buff",
-        "neutral"
-      ],
-      "maxRank": 5,
-      "name": "skill.energyCoat.name",
-      "originalNameKey": "skill.energyCoat.originalName"
-    },
-    {
       "id": "stone_curse",
       "icon": "mg_stonecurse",
       "kind": "passive",

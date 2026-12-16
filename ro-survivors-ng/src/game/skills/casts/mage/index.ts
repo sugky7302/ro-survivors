@@ -1,9 +1,9 @@
 import { scaledSkillArea } from '../shared/area';
 import { type CastHandler, standardCast } from '../shared/handler';
 import { castAbracadabra, castDeluge, castHindsight, castVolcano } from './sage';
-import { castEndowQuake, castSightrasher } from './second-job';
+import { castEndowQuake, castPsiMantle, castSightrasher } from './second-job';
 
-export { castEndowQuake, castSightrasher } from './second-job';
+export { castEndowQuake, castPsiMantle, castSightrasher } from './second-job';
 
 /** 登記魔法師及兩條轉職系譜。共用原型保留既有選敵與原子版本回退。 */
 export const mageCastHandlers: Readonly<Record<string, CastHandler>> = {
@@ -33,6 +33,9 @@ export const mageCastHandlers: Readonly<Record<string, CastHandler>> = {
   heavens_drive: { cast: standardCast },
   hindsight: { cast: castHindsight },
   abracadabra: { cast: castAbracadabra },
+  psi_mantle: {
+    cast: ({ spec, host, eff }) => castPsiMantle(spec, host, spec.id, eff.durationFactor),
+  },
   endow_quake: {
     cast: ({ spec, host, eff }) => castEndowQuake(spec, host, spec.id, eff.durationFactor),
   },

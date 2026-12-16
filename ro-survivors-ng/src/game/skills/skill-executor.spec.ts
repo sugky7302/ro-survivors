@@ -183,12 +183,12 @@ function createMockHost(
 
 describe('skill-executor 原作 200 技能完整性與執行', () => {
   const originalActive = Object.values(ACTIVE_SKILL_SPECS).filter((spec) => !isSecondJobSkill(spec.id) && !spec.id.startsWith('advanced_'));
-  it('註冊了全部 169 主動技能與 31 被動技能（合計 200 技能）並涵蓋 8 種原型', () => {
+  it('註冊了全部 169 主動技能與 30 被動技能（合計 199 技能；已刪除被動「能量外套」）並涵蓋 8 種原型', () => {
     const activeList = originalActive;
     const passiveList = Object.values(PASSIVE_SKILL_SPECS);
     expect(activeList.length).toBe(169);
-    expect(passiveList.length).toBe(31);
-    expect(activeList.length + passiveList.length).toBe(200);
+    expect(passiveList.length).toBe(30);
+    expect(activeList.length + passiveList.length).toBe(199);
 
     const archetypes = new Set(activeList.map((s) => s.type));
     expect([...archetypes].sort()).toEqual([
@@ -395,12 +395,12 @@ describe('skill-executor 原作 200 技能完整性與執行', () => {
     expect(mock.counts().directHits).toBeGreaterThan(afterFirstCast);
   });
 
-  it('SKILL_REGISTRY 完整對照原作 180 個 Ae/Ye/Ct/YT 技能與 20 個武器普攻（總計 200）', () => {
+  it('SKILL_REGISTRY 完整對照原作 180 個 Ae/Ye/Ct/YT 技能與 20 個武器普攻（總計 199；已刪除被動「能量外套」）', () => {
     const entries = Object.values(SKILL_REGISTRY);
     const byReg = { Ae: 0, Ye: 0, Ct: 0, YT: 0, basic: 0 };
     for (const e of entries) byReg[e.regKind] += 1;
-    expect(byReg).toEqual({ Ae: 84, Ye: 65, Ct: 29, YT: 2, basic: 20 });
-    expect(entries.length).toBe(200);
+    expect(byReg).toEqual({ Ae: 84, Ye: 65, Ct: 28, YT: 2, basic: 20 });
+    expect(entries.length).toBe(199);
   });
 
   it('特化技能與全部技能內 ie() 天賦效果（endure/heal/blessing/grand_cross/steal_coin/greed/detecting/sandman/vending/signum_crucis/aqua_benedicta/safety_wall/kaupe/potion_pitcher 等）皆精確生效', () => {

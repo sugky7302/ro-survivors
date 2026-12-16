@@ -44,13 +44,13 @@ describe('升級卡：被動技能也要有「目前值」說明行（使用者 
   });
 
   it('傷害減免和多效果被動都提供數值行', () => {
-    expect(PASSIVE_SKILL_SPECS['energy_coat']).toBeTruthy();
+    expect(PASSIVE_SKILL_SPECS['divine_protection']).toBeTruthy();
     const choices = rollLevelUpChoices({
       ...passiveContext({}),
       activeSkills: [],
-      passiveRanks: { energy_coat: 1, pushcart: 1 },
+      passiveRanks: { divine_protection: 1, pushcart: 1 },
     });
-    const coat = choices.find((c) => c.targetId === 'energy_coat');
+    const coat = choices.find((c) => c.targetId === 'divine_protection');
     expect(coat?.kind).toBe('passive');
     expect(coat?.lines?.[0]?.part.aspect).toBe('damageReduction');
     const pushcart = choices.find((choice) => choice.targetId === 'pushcart');
