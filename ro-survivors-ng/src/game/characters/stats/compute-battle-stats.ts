@@ -40,7 +40,9 @@ import type { GearAffix } from '../../equipment/equipment.types';
 import { getJob } from '../../jobs';
 import { petBonuses, type PetCollection } from '../../pets';
 import { ACTIVE_SKILL_SPECS, getJobSkillPool, PASSIVE_SKILL_SPECS, type SkillHitFlags } from '../../skills';
-import { withRuneBoardTalents } from '../../rune-board/rune-board-character';
+import { ampBonusBySkill, characterRuneBoard, withRuneBoardTalents } from '../../rune-board/rune-board-character';
+import { activeRunes } from '../../rune-board/rune-board.rules';
+import { jobSkillIds } from '../../skills/expedition-catalog';
 import { RUNE_TALENTS, TALENT_CATALOG, getJobLineage, isSecondJobTalent, type TalentStartSkill } from '../../talents';
 
 import {
@@ -355,6 +357,15 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
     for (const node of RUNE_TALENTS) {
       if (node.skill && instance.runes.includes(node.rune)) runeSkillIds.add(node.skill);
     }
+  }
+  // 符文盤上指名技能的符文：讓該招進入學習池時權重提高（沿用符文加權）。
+  const board = characterRuneBoard(input.character);
+  const boardRunes = board ? activeRunes(board) : [];
+  for (const rune of boardRunes) if (rune.skill) runeSkillIds.add(rune.skill);
+  // 通用增幅符文：依標籤加到帶該標籤的技能，只進加算池。
+  if (boardRunes.length) {
+    const pool = jobLineage.flatMap((job) => jobSkillIds(job, character));
+    for (const [id, bonus] of ampBonusBySkill(boardRunes, [...pool, basicSkillId])) getOrCreateSkillMod(skillMods, id).dmg += bonus;
   }
   if (useForgeSkillRules) {
     const equippedItems = equipped.map(({ instance }) => instance);
