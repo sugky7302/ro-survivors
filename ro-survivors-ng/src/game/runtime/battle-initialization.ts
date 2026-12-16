@@ -17,7 +17,7 @@ import { createEndlessRuntime } from '../modes/endless-tower/endless-tower';
 import { resolveFestivalActivity } from '../stages/gameplay-registry';
 import { MonsterChaseNavigation } from '../spawning/monster-chase-navigation';
 import { createBattlePet } from '../pets/battle-pet';
-import { createFieldRoute, FIELD_MINIS, FIELD_MVP_SEC } from '../stages/first-expedition';
+import { createFieldRoute, FIELD_EASE, FIELD_MINIS, FIELD_MVP_SEC } from '../stages/first-expedition';
 import { createMulberry32 } from '@engine';
 import { PET_SPEECH_SOUNDS, createPetSpeechState, petSpeechGreeting } from '../pets/pet-speech';
 import {
@@ -132,7 +132,7 @@ export function init(this: BattleInitialization, config: BattleInitConfig): Batt
   const field = config.firstExpedition && config.stageId === 'prontera' && !config.training && !config.isStory;
   const route = field ? { runLengthSec: 900, mvpTimeSec: 90,
     bosses: [...FIELD_MINIS, { id: 'mastering', t: FIELD_MVP_SEC }] } : {};
-  this.waveState = createWaveSpawnerState({ ...script, baseMobScale, ...route }, this.difficulty);
+  this.waveState = createWaveSpawnerState({ ...script, baseMobScale: field ? baseMobScale * FIELD_EASE.mob : baseMobScale, ...route }, this.difficulty);
   if (field) {
     this.waveState.fieldRoute = createFieldRoute(this.seed);
     if (config.talentGrowthRules) this.waveState.fieldRoute.variation = this.seed >>> 0;

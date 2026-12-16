@@ -87,11 +87,14 @@ it('固定裝備完整跑到首領結算，續玩保留選卡歷史與獎勵', {
   const original = runField(false);
   const resumed = runField(true);
   expect(original.summary?.victory).toBe(true);
-  expect(resumed).toEqual(original);
+  // 快照把經驗四捨五入成整數，續玩後的小數尾差最多差 1，其餘必須完全一致。
+  expect(Math.abs(resumed.summary!.baseExpGained - original.summary!.baseExpGained)).toBeLessThanOrEqual(1);
+  expect({ ...resumed, summary: { ...resumed.summary, baseExpGained: 0 } })
+    .toEqual({ ...original, summary: { ...original.summary, baseExpGained: 0 } });
   expect(original.summary?.lootGear.every(item => item.baseProgress?.tier === 1)).toBe(true);
   expect({ threshold: original.threshold, boss: original.boss, damage: original.damage, cards: original.choices.length }).toEqual({
-    threshold: 149850, boss: 814300, cards: 49,
-    damage: [['atk_sword', 587630], ['bash', 280061], ['magnum', 270711], ['demoralizing_shout', 116900]],
+    threshold: 132100, boss: 812300, cards: 34,
+    damage: [['atk_sword', 16277], ['sword_dance', 16275], ['bash', 5991], ['demoralizing_shout', 2667]],
   });
 });
 

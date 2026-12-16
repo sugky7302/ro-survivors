@@ -3,6 +3,18 @@ import { z } from 'zod';
 
 export const FIELD_DEADLINE_MS = 900_000;
 export const FIELD_MVP_SEC = 810;
+/**
+ * 首張遠征給新手的減壓係數：不穿任何裝備、Base／Job 等級不超過 10 也要打得過。
+ * mob＝普通怪、小頭目與首領的血量與傷害倍率；count＝一般刷怪的同場上限與每秒生成數；
+ * horde＝獸潮隻數；event＝額外事件（精英、獸群入侵）的隻數；
+ * bossHp、bossDamage＝小頭目與首領在 mob 之外再乘的血量與傷害倍率。
+ */
+export const FIELD_EASE = { mob: 0.1, count: 0.3, horde: 0.2, event: 0.3, bossHp: 0.04, bossDamage: 0.2 };
+/** 小頭目與首領的減壓：生成與讀檔還原共用，避免續玩後首領突然變強。 */
+export function easeFieldBoss(boss: { hp: number; maxHp: number; damage: number; baseDamage: number }): void {
+  boss.hp = boss.maxHp = Math.max(1, Math.round(boss.maxHp * FIELD_EASE.bossHp));
+  boss.damage = boss.baseDamage = Math.max(1, Math.round(boss.baseDamage * FIELD_EASE.bossDamage));
+}
 /** 固定登場的小頭目。時間不隨種子改變，事件另外照排。 */
 export const FIELD_MINIS = [{ id: 'eclipse', t: 180 }, { id: 'toad', t: 420 }] as const;
 export const FIELD_ELITES = [150, 270, 360, 450, 540, 600, 660, 720] as const;

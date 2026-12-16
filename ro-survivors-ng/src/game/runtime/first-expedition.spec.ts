@@ -80,7 +80,7 @@ it.each(['mimic', 'pack'])('690 秒分支 %s 在舊菁英仍存活時獨立生�
   const { sim, config } = field(seed);
   sim.elapsedMs = 689990;
   sim.step(20, idle);
-  expect(sim.monsters.filter(m => m.elite)).toHaveLength(branch === 'pack' ? 10 : 7);
+  expect(sim.monsters.filter(m => m.elite)).toHaveLength(branch === 'pack' ? 8 : 7);
   expect(sim.monsters.filter(m => m.defId === 'mimic')).toHaveLength(branch === 'mimic' ? 1 : 0);
   const ids = sim.monsters.filter(m => m.elite || m.defId === 'mimic').map(m => m.id);
   sim.fromSnapshot(decodeRunSnapshot(encodeRunSnapshot(sim.toSnapshot(0)))!, config);
