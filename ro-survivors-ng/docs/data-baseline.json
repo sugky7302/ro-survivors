@@ -28,8 +28,8 @@
     "source": "src/game/skills/data/skills.data.json",
     "field": "skills",
     "mode": "numbers",
-    "count": 204,
-    "sha256": "ca29226a212335066b983d0868932ceaab211dccb8bd475f670e05c0e10b5149"
+    "count": 203,
+    "sha256": "97a79f669145cb26a65ad916eabde98e9987ec57d7a6594aa5800331cf81ede2"
   },
   {
     "id": "skill.levels",
@@ -52,8 +52,8 @@
     "source": "src/game/skills/data/skill-specs.data.json",
     "field": "passive",
     "mode": "numbers",
-    "count": 40,
-    "sha256": "f7fe9c063f4a16965a97c0a4e9b475f3f4d4af2997ac4d3062ecaef94e3113d8"
+    "count": 39,
+    "sha256": "78c32e9579f69687a6588448c31da2606d3b60136ef47503cdeb5d1ddfea88ca"
   },
   {
     "id": "skill.pools",
@@ -76,8 +76,8 @@
     "source": "src/game/talents/data/talents.data.json",
     "field": "nodes",
     "mode": "numbers",
-    "count": 7149,
-    "sha256": "53a9339a87a16704ab83c0a3b9a36bb47b4a6fbe52482924121cbcc707fa6fca"
+    "count": 7144,
+    "sha256": "5dbb68417f6d7a07ca0144055b3c01e0e1f899e2e4343a2c923ea65354889f9b"
   },
   {
     "id": "stage.catalog",
@@ -260,8 +260,8 @@
     "source": "src/game/skills/data/skill-registry.data.json",
     "field": "entries",
     "mode": "values",
-    "count": 200,
-    "sha256": "7a5699f9eff3455609ee82c4f7466de62e4c647075388252db7f1904a460ad4f"
+    "count": 199,
+    "sha256": "912fc51e65cf33af10afd8f4d4ac112d72e88ecc23923b18dd6c0af11f4ed2b9"
   },
   {
     "id": "stage.special",

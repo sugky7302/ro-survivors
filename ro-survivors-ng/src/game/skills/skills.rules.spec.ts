@@ -6,10 +6,10 @@ import { skills as SKILLS } from './data/skills.data.json';
 import { SkillTag } from './skill.constants';
 
 describe('skill-rules', () => {
-  it('收錄 255 種技能（active 159 / basic 65 / passive 29 / companion 2）', () => {
-    expect(skillsByKind('active')).toHaveLength(159);
+  it('收錄 255 種技能（active 160 / basic 65 / passive 28 / companion 2）', () => {
+    expect(skillsByKind('active')).toHaveLength(160);
     expect(skillsByKind('basic')).toHaveLength(65);
-    expect(skillsByKind('passive')).toHaveLength(29);
+    expect(skillsByKind('passive')).toHaveLength(28);
     expect(skillsByKind('companion')).toHaveLength(2);
   });
 

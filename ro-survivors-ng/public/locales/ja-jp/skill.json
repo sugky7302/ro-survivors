@@ -651,10 +651,6 @@
     "tooltipDescription": "攻撃に耐える：8秒間、被ダメージ-24%。",
     "originalName": "Endure"
   },
-  "energyCoat": {
-    "name": "エナジーコート",
-    "originalName": "Energy Coat"
-  },
   "enlargeWeight": {
     "name": "所持限界量増加",
     "tooltipDescription": "HPが20%を切るとカートを据え、最大HPの20%を回復して周囲の敵を押し返し、4秒間被ダメージ-80%になりますが、移動速度が25%低下します。",
@@ -1461,6 +1457,11 @@
     "name": "サイズミックウェポン",
     "originalName": "Endow Quake",
     "tooltipDescription": "一定時間、武器による通常攻撃を地属性に変えてダメージを増やす。命中時に周囲の敵にもダメージを与える。"
+  },
+  "psiMantle": {
+    "name": "サイキックマント",
+    "originalName": "Psi Mantle",
+    "tooltipDescription": "INTと最大HPから成る障壁をまとう（INT×4＋最大HPの10%、持続成長で増加）。壊れるまでダメージを吸収し、重ね掛けはできない。"
   },
   "advancedConcentration": {
     "name": "Concentration",
