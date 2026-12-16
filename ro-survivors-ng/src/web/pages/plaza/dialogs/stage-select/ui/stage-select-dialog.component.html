@@ -54,9 +54,6 @@
       </nav>
     }
     @if (choosingDifficulty()) {
-      <button type="button" class="previous" data-action="back-info" (click)="cancelDifficulty()">
-        ← {{ 'stage.difficulty.back' | translate }}
-      </button>
       <ro-difficulty-cards [(config)]="difficulty" [stageTier]="selectedRow()?.stage?.tier ?? 3"
         [entryId]="current().entry.entryId" [hasBoss]="bosses().length > 0" />
     } @else if (special(); as zone) {
@@ -234,6 +231,9 @@
       @if (current().entry.stageId !== 'glast_rescue') {
         @if (choosingDifficulty()) {
           <ro-difficulty-options class="footer-options" [(config)]="difficulty" />
+          <button type="button" roButton data-action="back-info" (click)="cancelDifficulty()">
+            {{ 'stage.difficulty.back' | translate }}
+          </button>
           <button type="button" roButton variant="primary" data-action="confirm" [disabled]="!canStartNormal()"
             (click)="confirmDifficulty()">{{ 'stage.difficulty.depart' | translate }}</button>
         } @else {
