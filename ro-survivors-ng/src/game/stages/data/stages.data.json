@@ -1790,6 +1790,134 @@
       "name": "stage.geffenDungeon.name",
       "place": "stage.geffenDungeon.place",
       "description": "stage.geffenDungeon.description"
+    },
+    {
+      "map": "c_tower2",
+      "bgm": "clock_tower",
+      "runLength": 720,
+      "mvpTime": 180,
+      "jobCap": 100,
+      "jobExp": 4,
+      "waves": [
+        {
+          "from": 0,
+          "to": 90,
+          "pool": [
+            "punk",
+            "rideword",
+            "clock"
+          ],
+          "perSecond": 1.3,
+          "maxAlive": 58
+        },
+        {
+          "from": 90,
+          "to": 180,
+          "pool": [
+            "clock",
+            "rideword",
+            "alarm",
+            "punk"
+          ],
+          "perSecond": 2,
+          "maxAlive": 92
+        },
+        {
+          "from": 180,
+          "to": 360,
+          "pool": [
+            "clock",
+            "elder",
+            "rideword",
+            "clock"
+          ],
+          "perSecond": 2.8,
+          "maxAlive": 135
+        },
+        {
+          "from": 360,
+          "to": 540,
+          "pool": [
+            "alarm",
+            "punk",
+            "elder",
+            "clock",
+            "alarm"
+          ],
+          "perSecond": 3.6,
+          "maxAlive": 190
+        },
+        {
+          "from": 540,
+          "to": 720,
+          "pool": [
+            "rideword",
+            "clock",
+            "alarm",
+            "elder"
+          ],
+          "perSecond": 4.2,
+          "maxAlive": 225
+        }
+      ],
+      "mobCurve": {
+        "like": "payon_cave",
+        "mult": 3.24595140578509
+      },
+      "ramp": {
+        "hp": 0.104,
+        "damage": 0.3,
+        "gems": 0.25,
+        "full": 450,
+        "early": {
+          "hp": 0.24,
+          "until": 60
+        }
+      },
+      "climb": 2.059,
+      "hpClimb": 2.091,
+      "mobHp": 0.791,
+      "mobAtk": 0.857,
+      "mobDmg": 0.75,
+      "gemExp": 1.38,
+      "id": "clock_tower",
+      "levels": "60–64",
+      "tier": 4,
+      "gsMin": 520,
+      "prerequisiteStageId": "geffen_dungeon",
+      "spawnCell": [
+        107,
+        68
+      ],
+      "mvpCell": [
+        72,
+        34
+      ],
+      "charExp": 2.46,
+      "monsters": [
+        "punk",
+        "rideword",
+        "clock",
+        "alarm",
+        "elder"
+      ],
+      "minis": [
+        {
+          "t": 180,
+          "id": "angry_clock"
+        },
+        {
+          "t": 360,
+          "id": "c_tower_manager"
+        }
+      ],
+      "mvp": {
+        "t": 540,
+        "id": "timeholder"
+      },
+      "name": "stage.clockTower.name",
+      "place": "stage.clockTower.place",
+      "description": "stage.clockTower.description"
     }
   ],
   "specials": {

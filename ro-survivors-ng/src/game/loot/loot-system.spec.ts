@@ -429,8 +429,11 @@ describe('狩獵入口的指定掉落', () => {
     expect(defeat(stage, id, { monster: target, hunt: old! }).map(p => p.itemId)).not.toContain(itemId);
     expect(defeat(stage, id, { monster: target, isStory: true }).map(p => p.itemId)).not.toContain(itemId);
     expect(huntPool('hunt_byalan', id, true).equipment.map(row => row.id)).not.toContain(itemId);
-    expect(listHuntSources(true).filter(row => row.id === itemId).map(row => row.stageId)).toEqual([stage]);
-    expect(listHuntSources(false).some(row => row.id === itemId)).toBe(false);
+    expect(listHuntSources(true).filter(row => row.id === itemId).map(row => row.stageId))
+      // 鐘塔管理者也掉落 2108，因此這件裝備有兩個來源。
+      .toEqual(itemId === 2108 ? [stage, 'clock_tower'] : [stage]);
+    // 鐘塔屬於基礎關卡，其管理者同樣掉落 2108。
+    expect(listHuntSources(false).some(row => row.id === itemId && row.stageId !== 'clock_tower')).toBe(false);
   });
 
   // 依 T54 的上游來源逐一核對。裝備順序會影響同一種子擲骰的結果。

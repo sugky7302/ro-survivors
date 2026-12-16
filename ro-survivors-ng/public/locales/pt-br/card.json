@@ -980,5 +980,57 @@
     "effect": {
       "1": "ASPD +2"
     }
+  },
+  "4313": {
+    "name": "Carta de Punk",
+    "effect": {
+      "1": "Esquiva +3%",
+      "2": "Ao esquivar, velocidade de movimento +20% por 2 s. Recarga de 6 s."
+    }
+  },
+  "4185": {
+    "name": "Carta de Rideword",
+    "effect": {
+      "1": "INT +2",
+      "2": "Classes de Noviço recebem mais 1 INT e 1 de armadura."
+    }
+  },
+  "4299": {
+    "name": "Carta de Relógio",
+    "effect": {
+      "1": "Reduz em 40% golpes de pelo menos 20% do HP máximo após escudos. Não afeta dano puro. Recarga de 8 s."
+    }
+  },
+  "4244": {
+    "name": "Carta de Alarme",
+    "effect": {
+      "1": "VIT +1",
+      "2": "HP máximo +5%"
+    }
+  },
+  "4251": {
+    "name": "Carta de Ancião",
+    "effect": {
+      "1": "Dano mágico contra minichefes e MVPs +15%."
+    }
+  },
+  "4626": {
+    "name": "Carta de Relógio Furioso",
+    "effect": {
+      "1": "Dano físico contra monstros normais +15%. Chefes excluídos."
+    }
+  },
+  "4229": {
+    "name": "Carta de Gerente da Torre",
+    "effect": {
+      "1": "INT +3",
+      "2": "Velocidade de conjuração +5%"
+    }
+  },
+  "4625": {
+    "name": "Carta de Guardião do Tempo",
+    "effect": {
+      "1": "MATK +15%.\n<strong>Ao atacar um inimigo com magia</strong>, você paralisa os monstros normais próximos por 1,5 s.\nRecarga de 10 s."
+    }
   }
 }

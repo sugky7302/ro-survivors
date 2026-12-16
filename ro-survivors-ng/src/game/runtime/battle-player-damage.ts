@@ -1,3 +1,4 @@
+import { MAX_DAMAGE_REDUCTION } from '../combat/formulas';
 import { activeMirror, createMirrorImage } from '../skills/mirror-image';
 import { TriggerEvent } from '../equipment/gear-effects/trigger-event';
 import { triggerAt } from './battle-gear-triggers';
@@ -27,7 +28,7 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattlePlayerDamage = Pick<BattleSimulationContext,
-  | 'applyDeityStatus' | 'applyRawDamageToMonster' | 'bastion' | 'bleedHealLeft' | 'bleedHealResetSec'
+  | 'addOrRefreshBuff' | 'applyDeityStatus' | 'applyRawDamageToMonster' | 'bastion' | 'bleedHealLeft' | 'bleedHealResetSec'
   | 'buffs' | 'buildSkillHost' | 'buildTalentHookHost' | 'burstBastion' | 'cheat' | 'config'
   | 'dead' | 'deathTimerMs' | 'derived' | 'elapsedMs' | 'emitPetSpeech' | 'events' | 'expandedContent'
   | 'getBuffSnapshot' | 'getPlayerStatusModifiers' | 'handlePlayerDeath' | 'healPlayer' | 'hitFlashMs'
@@ -143,6 +144,10 @@ export function hurtPlayer(
     this.mirrorImage = createMirrorImage(this.playerX, this.playerY, this.facingX, this.facingY, this.stats.maxHp, this.elapsedMs, 2000);
     this.gearEffectState.cooldowns['marionette'] = 8000;
   }
+  if (dodged && !res.consumedKaupe && this.derived.ext['punkSpeed'] && !((this.gearEffectState.cooldowns['punk'] ?? 0) > 0)) {
+    this.addOrRefreshBuff('speed', this.derived.ext['punkSpeed'], 2000);
+    this.gearEffectState.cooldowns['punk'] = 6000;
+  }
   if (res.dodged || gearDodged || res.blocked || res.consumedKaupe || res.guarded) {
     this.events.push({ type: 'player_avoid', blocked: !dodged, defId: attackerDefId });
   }
@@ -169,6 +174,17 @@ export function hurtPlayer(
   );
   if (hurt.kaizelSaved) return res.shieldAbsorbed > 0;
   let hpDamage = hurt.damage;
+  const guard = this.derived.ext['clockGuard'] ?? 0;
+  if (guard > 0 && !trueDamage && hpDamage >= this.stats.maxHp * 0.2 && !((this.gearEffectState.cooldowns['clock'] ?? 0) > 0)) {
+    // 在護甲與減傷之後結算，並受減傷上限限制：只在上限仍有空間時消耗冷卻。
+    const reduction = this.stats.damageReduction;
+    const available = reduction < MAX_DAMAGE_REDUCTION ? (MAX_DAMAGE_REDUCTION - reduction) / (1 - reduction) : 0;
+    const guarded = Math.max(1, Math.round(hpDamage * (1 - Math.min(guard, available))));
+    if (guarded < hpDamage) {
+      hpDamage = guarded;
+      this.gearEffectState.cooldowns['clock'] = 8000;
+    }
+  }
   if (hpDamage > 0 && attacker && !attacker.dead && this.buffs.some((buff) => buff.id === 'armoredCart')) {
     this.applyDeityStatus(attacker.id, 'enlarge_weight', { knock: 320 }, this.playerX, this.playerY);
     this.events.push({ type: 'fx', x: attacker.x, y: attacker.y, radius: 34, fx: 'fx_armored_cart_hit', durationMs: 260 });

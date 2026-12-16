@@ -23,6 +23,7 @@ export const gameplayStages: readonly StageModule[] = [
   { id: 'prontera', spawning: { nativeEncounterWaves: true } },
   { id: 'endless', spawning: { nativeEncounterWaves: true } },
   { id: 'geffen_dungeon', spawning: { nativeEncounterWaves: true } },
+  { id: 'clock_tower', spawning: { nativeEncounterWaves: true } },
   { id: 'ant_nest', spawning: { nativeEncounterWaves: true } },
   { id: 'mvp_arena', spawning: { nativeEncounterWaves: true } },
   sewerStage,

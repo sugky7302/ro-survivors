@@ -980,5 +980,57 @@
     "effect": {
       "1": "ASPD +2"
     }
+  },
+  "4313": {
+    "name": "Punk Card",
+    "effect": {
+      "1": "Flee +3%",
+      "2": "Dodging grants 20% movement speed for 2s. 6s cooldown."
+    }
+  },
+  "4185": {
+    "name": "Rideword Card",
+    "effect": {
+      "1": "INT +2",
+      "2": "Acolyte classes gain an extra 1 INT and 1 Armor."
+    }
+  },
+  "4299": {
+    "name": "Clock Card",
+    "effect": {
+      "1": "Reduces hits worth at least 20% of max HP by 40% after shields. Excludes pure damage. 8s cooldown."
+    }
+  },
+  "4244": {
+    "name": "Alarm Card",
+    "effect": {
+      "1": "VIT +1",
+      "2": "Max HP +5%"
+    }
+  },
+  "4251": {
+    "name": "Elder Card",
+    "effect": {
+      "1": "Magic damage to minibosses and MVPs +15%."
+    }
+  },
+  "4626": {
+    "name": "Angry Clock Card",
+    "effect": {
+      "1": "Physical damage to normal monsters +15%. Minibosses and MVPs excluded."
+    }
+  },
+  "4229": {
+    "name": "Clock Tower Manager Card",
+    "effect": {
+      "1": "INT +3",
+      "2": "Cast speed +5%"
+    }
+  },
+  "4625": {
+    "name": "Timeholder Card",
+    "effect": {
+      "1": "MATK +15%.\n<strong>When you attack an enemy with magic</strong>, nearby normal monsters stop for 1.5 seconds.\n10-second cooldown."
+    }
   }
 }

@@ -342,6 +342,12 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
 
   }
 
+  // 鐘塔卡片：飛行魔書讓服事系每張額外 +1 INT／護甲；時間支配者提高 MATK。
+  if (ext['rideword'] && jobLineage.includes('acolyte')) {
+    stats.int += ext['rideword'];
+    stats.armor += ext['rideword'];
+  }
+
   const sets = expeditionSets(equipped.map(entry => entry.instance));
   const runeSkillIds = new Set<string>();
   for (const { instance } of equipped) {
@@ -598,6 +604,7 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
   stats.reachMult = 1 + stats.reachBase + diminishRunStat(stats.reachMult - 1 - stats.reachBase);
   stats.speedMult = 1 + stats.speedBase + diminishRunStat(stats.speedMult - 1 - stats.speedBase);
 
+  if (ext['timeholderMatk']) stats.matk *= 1 + ext['timeholderMatk'];
   stats.maxHp = finalMaxHp(stats.maxHp + (ext['basilicaHp'] ?? 0));
   stats.regen5 += stats.maxHp * stats.regenPct5;
 

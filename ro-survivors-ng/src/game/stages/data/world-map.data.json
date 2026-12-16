@@ -62,6 +62,13 @@
       ]
     },
     {
+      "worldId": "midgard", "regionId": "aldebaran", "locationId": "clock_tower",
+      "position": [0.43, 0.2],
+      "entries": [
+        {"floorId": "hall", "entryId": "hunt_clock_tower", "stageId": "clock_tower", "mode": "hunt"}
+      ]
+    },
+    {
       "worldId": "midgard", "regionId": "geffen", "locationId": "goblin_camp",
       "position": [0.294, 0.59],
       "entries": [

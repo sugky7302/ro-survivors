@@ -137,7 +137,7 @@ export function toSnapshot(this: BattleSnapshotWrite, savedAt = Date.now()): Run
       ...(this.affixTierRules && { affixTierRules: 1 as const }),
       ...(this.gearEffectRules && { gearEffectRules: this.gearEffectRules }),
       ...(this.gearEffectIds.length > 0 && { gearEffectIds: this.gearEffectIds }),
-      ...((this.gearEffectIds.length > 0 || this.gearTriggers.length > 0 || this.gearEffectState.cooldowns['assassin_chain'] || !!this.derived.ext['hunterFlyChance'] || !!this.derived.ext['marionette']) && { gearEffectState: cloneRunData(this.gearEffectState) }),
+      ...((this.gearEffectIds.length > 0 || this.gearTriggers.length > 0 || this.gearEffectState.cooldowns['assassin_chain'] || !!this.derived.ext['hunterFlyChance'] || !!this.derived.ext['marionette'] || !!this.derived.ext['punkSpeed'] || !!this.derived.ext['clockGuard'] || !!this.derived.ext['timeholderMatk']) && { gearEffectState: cloneRunData(this.gearEffectState) }),
       ...(this.skillLevelAffixRules && { skillLevelAffixRules: 1 as const }),
       ...(this.zeroDamageSkillRules && { zeroDamageSkillRules: 1 as const }),
       ...(this.deadTargetMultiHitRules && { deadTargetMultiHitRules: 1 as const }),

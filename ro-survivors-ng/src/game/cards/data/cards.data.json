@@ -3358,6 +3358,202 @@
             "text": "card.4142.effect.1"
           }
         ]
+      },
+      "4313": {
+        "id": 4313,
+        "name": "card.4313.name",
+        "englishName": "card.4313.name",
+        "monster": "punk",
+        "compound": "garment",
+        "tier": 4,
+        "image": "cards/4313.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "flee",
+                "value": 0.03
+              }
+            ],
+            "text": "card.4313.effect.1"
+          },
+          {
+            "effects": [
+              {
+                "stat": "punkSpeed",
+                "value": 0.2
+              }
+            ],
+            "text": "card.4313.effect.2"
+          }
+        ]
+      },
+      "4185": {
+        "id": 4185,
+        "name": "card.4185.name",
+        "englishName": "card.4185.name",
+        "monster": "rideword",
+        "compound": "headgear",
+        "tier": 4,
+        "image": "cards/4185.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "int",
+                "value": 2
+              }
+            ],
+            "text": "card.4185.effect.1"
+          },
+          {
+            "effects": [
+              {
+                "stat": "rideword",
+                "value": 1
+              }
+            ],
+            "text": "card.4185.effect.2"
+          }
+        ]
+      },
+      "4299": {
+        "id": 4299,
+        "name": "card.4299.name",
+        "englishName": "card.4299.name",
+        "monster": "clock",
+        "compound": "armor",
+        "tier": 4,
+        "image": "cards/4299.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "clockGuard",
+                "value": 0.4
+              }
+            ],
+            "text": "card.4299.effect.1"
+          }
+        ]
+      },
+      "4244": {
+        "id": 4244,
+        "name": "card.4244.name",
+        "englishName": "card.4244.name",
+        "monster": "alarm",
+        "compound": "shoes",
+        "tier": 4,
+        "image": "cards/4244.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "vit",
+                "value": 1
+              }
+            ],
+            "text": "card.4244.effect.1"
+          },
+          {
+            "effects": [
+              {
+                "stat": "maxHpPct",
+                "value": 0.05
+              }
+            ],
+            "text": "card.4244.effect.2"
+          }
+        ]
+      },
+      "4251": {
+        "id": 4251,
+        "name": "card.4251.name",
+        "englishName": "card.4251.name",
+        "monster": "elder",
+        "compound": "weapon",
+        "tier": 4,
+        "image": "cards/4251.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "magicBossDamage",
+                "value": 0.15
+              }
+            ],
+            "text": "card.4251.effect.1"
+          }
+        ]
+      },
+      "4626": {
+        "id": 4626,
+        "name": "card.4626.name",
+        "englishName": "card.4626.name",
+        "monster": "angry_clock",
+        "compound": "weapon",
+        "tier": 4,
+        "image": "cards/4626.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "physicalMobDamage",
+                "value": 0.15
+              }
+            ],
+            "text": "card.4626.effect.1"
+          }
+        ]
+      },
+      "4229": {
+        "id": 4229,
+        "name": "card.4229.name",
+        "englishName": "card.4229.name",
+        "monster": "c_tower_manager",
+        "compound": "headgear",
+        "tier": 4,
+        "image": "cards/4229.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "int",
+                "value": 3
+              }
+            ],
+            "text": "card.4229.effect.1"
+          },
+          {
+            "effects": [
+              {
+                "stat": "castHaste",
+                "value": 0.05
+              }
+            ],
+            "text": "card.4229.effect.2"
+          }
+        ]
+      },
+      "4625": {
+        "id": 4625,
+        "name": "card.4625.name",
+        "englishName": "card.4625.name",
+        "monster": "timeholder",
+        "compound": "weapon",
+        "tier": 4,
+        "image": "cards/4625.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "timeholderMatk",
+                "value": 0.15
+              }
+            ],
+            "text": "card.4625.effect.1"
+          }
+        ]
       }
     }
   }

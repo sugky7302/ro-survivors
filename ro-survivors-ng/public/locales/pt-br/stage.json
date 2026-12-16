@@ -246,5 +246,10 @@
     "name": "Calabouço de Geffen 2F",
     "place": "Pátio sudeste",
     "description": "Siga o eco da espada sob a torre. Com metade dos PV, os chefes ficam invulneráveis por 0,6 s e dobram o dano e a velocidade de movimento e ataque."
+  },
+  "clockTower": {
+    "name": "Torre do Relógio de Al De Baran",
+    "place": "Salão Central",
+    "description": "Os ponteiros pararam na hora errada. Silencie os relógios descontrolados e derrote o Timeholder antes que o tempo pare."
   }
 }

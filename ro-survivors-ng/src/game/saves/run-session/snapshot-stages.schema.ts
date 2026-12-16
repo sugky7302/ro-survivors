@@ -3,7 +3,7 @@ import { z } from 'zod';
 const stageId = z.enum([
   'prontera', 'sewer', 'sunken', 'sunken_story', 'byalan', 'payon', 'payon_cave', 'louyang',
   'geffen', 'goblin_camp', 'goblin_throne', 'prt_castle', 'mvp_arena', 'pyramid', 'maze',
-  'orc_village', 'toy_factory', 'deep_tide_rift', 'ant_nest', 'glast_heim', 'geffen_dungeon', 'glast_rescue',
+  'orc_village', 'toy_factory', 'deep_tide_rift', 'ant_nest', 'glast_heim', 'geffen_dungeon', 'glast_rescue', 'clock_tower',
 ]);
 const stage = z.strictObject({ id: stageId, story: z.literal(true).optional() }).readonly();
 

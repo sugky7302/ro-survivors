@@ -246,5 +246,10 @@
     "name": "Mazmorra de Geffen 2F",
     "place": "Patio sureste",
     "description": "Sigue el eco de la espada bajo la torre. A mitad de vida, los jefes son invulnerables durante 0,6 s y duplican su daño y velocidad de ataque y movimiento."
+  },
+  "clockTower": {
+    "name": "Torre del Reloj de Al De Baran",
+    "place": "Sala central",
+    "description": "Las agujas se han detenido a deshora. Acalla los relojes desbocados y derrota al Timeholder antes de que el tiempo se detenga."
   }
 }
