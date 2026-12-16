@@ -58,7 +58,7 @@ export function outfit({ job, spec = 0, tier = 2, level = 40, armor = true }) {
  * onPick(sim, card, n) 可選，用於接上真實卡片資料。
  */
 export function run({ job = 'hunter', spec = 0, tier = 2, level = 40, armor = true, difficulty = 'normal',
-  seed = 1, stageId = 'prontera', hitLog, offerLog, forceItem, mech, prio = [], prioFirst = false, forceSkill, sample, tickHook, density = 1, aoeBonus = 0, v2, boltPerLevel, budget = {}, strategy = 'single', onPick, maxDr = 0.6 }) {
+  seed = 1, stageId = 'prontera', hitLog, offerLog, forceItem, mech, prio = [], prioFirst = false, forceSkill, sample, tickHook, density = 1, aoeBonus = 0, mvpDamage = 1, bossShieldCd = 0, v2, boltPerLevel, budget = {}, strategy = 'single', onPick, maxDr = 0.6 }) {
   const { character, core, stash } = outfit({ job, spec, tier, level, armor });
   const settings = applyHuntLevel(DEFAULT_DIFFICULTY, difficulty);
   const hunt = prepareHunt(getWorldEntryForStage(stageId, true), settings);
@@ -74,6 +74,8 @@ export function run({ job = 'hunter', spec = 0, tier = 2, level = 40, armor = tr
     for (const w of sim.waveState.script.waves) { w.perSecond *= density; w.maxAlive = Math.max(1, Math.round(w.maxAlive * density)); }
   }
   const aoeSeen = new Set();
+  const mvpSeen = new Set();
+  let lastMantle = -1e9;
   const DEFENSE_ITEMS = ['e_armor', 'p_armor', 'e_hp', 'p_hp', 'p_regen', 'b_regen', 'b_lifesteal', 'e_dodge'];
   // single＝只優先核心技能；defense＝核心技能加上寶箱優先拿防禦類消耗品
   const priority0 = strategy === 'basic' ? ['basic'] : strategy === 'single' ? [core]
@@ -161,6 +163,15 @@ export function run({ job = 'hunter', spec = 0, tier = 2, level = 40, armor = tr
         }
       }
       onPick?.(sim, card, picks);
+    }
+    if (mvpDamage !== 1 || bossShieldCd) {
+      const boss = sim.monsters.find(m => !m.dead && m.tier === 'mvp');
+      if (boss) {
+        // 探針專用：對 MVP 傷害 ×mvpDamage（等同把首領血量除以倍率，只縮一次）
+        if (mvpDamage !== 1 && !mvpSeen.has(boss.id)) { mvpSeen.add(boss.id); boss.hp /= mvpDamage; if (boss.maxHp) boss.maxHp /= mvpDamage; }
+        // 探針專用：首領戰期間外套護盾破了就每 bossShieldCd 秒補回（不受 20 秒冷卻限制）
+        if (bossShieldCd && sim.shield <= 0 && sim.elapsedMs - lastMantle >= bossShieldCd * 1000 && maxShield > 0) { sim.shield = maxShield; lastMantle = sim.elapsedMs; }
+      }
     }
     tickHook?.(sim);
     if (sample && tick % 1800 === 0) sample(sim);
