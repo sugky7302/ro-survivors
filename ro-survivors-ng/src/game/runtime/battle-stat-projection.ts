@@ -18,6 +18,8 @@ import {
   skillTooltipStats,
 } from '../skills/skill-executor';
 import { buildAttackSpeedRow, attacksPerSecondFromIntervalMs, type AttackSpeedRow } from '../combat/attack-speed';
+import { TALENT_CATALOG } from '../talents/talents.catalog';
+import { talentCardText } from '../talents/talent-text-keys';
 import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
@@ -204,4 +206,25 @@ export function statWindowBreakdown(this: BattleStatProjection) {
     rows: buildBattleStatBreakdown({ ...input, battleStats: this.stats }, stages),
     speed: attackSpeedBreakdown.call(this, stages),
   };
+}
+
+/** 技能提示列出的已選天賦。 */
+export interface SkillTalentInfo {
+  readonly id: string;
+  readonly nameKey: string;
+  readonly descriptionKey: string;
+}
+
+/** 列出本局已取得、且作用在指定技能上的天賦（技能強化卡）。查詢不推進模擬。 */
+export function getSkillTalents(this: BattleStatProjection, skillId: string): SkillTalentInfo[] {
+  const picked = this.config.expeditionPlan?.pickedTalents;
+  if (!picked) return [];
+  const result: SkillTalentInfo[] = [];
+  for (const id of Object.keys(picked)) {
+    const node = TALENT_CATALOG[id];
+    if (!node) continue;
+    if ((node.mod?.skill ?? node.learn ?? node.start?.skill) !== skillId) continue;
+    result.push({ id, nameKey: node.nameKey, descriptionKey: talentCardText(node) });
+  }
+  return result;
 }

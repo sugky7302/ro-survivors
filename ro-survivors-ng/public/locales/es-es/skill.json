@@ -1263,6 +1263,7 @@
     "totalWithBonus": "{total} ({bonus})",
     "cappedValue": "{value} (tope)",
     "history": "Mejoras",
+    "talents": "Talentos",
     "basicAttack": "Ataque básico"
   },
   "tag": {

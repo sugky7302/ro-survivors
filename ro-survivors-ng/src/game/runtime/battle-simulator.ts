@@ -6,6 +6,7 @@ import { init } from './battle-initialization';
 import { step, stepIntermediate, flushScheduledActions } from './battle-step';
 import {
   getSkillTooltipStats,
+  getSkillTalents,
   previewPickerChoice,
   calculateStats,
   recomputeStats,
@@ -202,6 +203,7 @@ export class DefaultBattleSimulator extends BattleRuntimeState implements Battle
   step = step;
   stepIntermediate = stepIntermediate;
   getSkillTooltipStats = getSkillTooltipStats;
+  getSkillTalents = getSkillTalents;
   previewPickerChoice = previewPickerChoice;
   getState = getState;
   drainEvents = drainEvents;

@@ -30,6 +30,9 @@ it('冰河化只在習得冰凍術後入池，選取一次才延長冰凍，續�
   sim.applyPickerChoice(card);
   sim.applyPickerChoice(card);
   expect(sim.derived.skillHitMods['frost_diver'].freeze).toBe(0.3);
+  // 技能資訊的「天賦」區塊：只列出作用在該技能上的已選天賦。
+  expect(sim.getSkillTalents('frost_diver').map(t => t.id)).toEqual([id]);
+  expect(sim.getSkillTalents('firebolt')).toEqual([]);
   expect(sim.skillSlots).toEqual(['frost_diver']);
   expect(sim.rollCurrentLevelChoices(() => 0).some(c => c.kind === 'talent')).toBe(false);
   expect(sim.rollCurrentChestChoices().every(c => c.kind !== 'talent')).toBe(true);
