@@ -329,6 +329,12 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     if (stageId === 'endless') arena.towerSpeed.set(readTowerSpeed(this.storage));
     try {
       await arena.mount();
+      // 自動選卡與自動開寶箱屬局外設定，進場時套用到本局。
+      if (this.arena() === arena && !replay && !config.isStory) {
+        const { autoPickCards, autoOpenChests } = this.preferences.preferences();
+        if (autoPickCards) this.autoSelectSkills(true);
+        if (autoOpenChests) this.autoSelectChests(true);
+      }
       if (this.arena() === arena && arena.visible()) this.schedulePickerWarmup();
     } catch {
       if (this.destroyed || this.arena() !== arena) return;

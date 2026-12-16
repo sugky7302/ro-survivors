@@ -64,6 +64,8 @@ const game = [
     label: 'settings.game.autoPause',
     hint: 'settings.game.autoPauseHint',
   },
+  { key: 'autoPickCards', label: 'settings.game.autoPickCards', hint: 'settings.game.autoPickCardsHint' },
+  { key: 'autoOpenChests', label: 'settings.game.autoOpenChests', hint: 'settings.game.autoOpenChestsHint' },
 ] as const;
 
 /** 顯示各分頁設定並透過偏好服務保存變更。 */

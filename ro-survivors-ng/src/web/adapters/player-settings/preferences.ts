@@ -28,6 +28,10 @@ export interface PlayerPreferences extends AudioConfig {
   readonly criticalScreenShake: boolean;
   readonly criticalVibration: boolean;
   readonly autoPause: boolean;
+  /** 局外設定：戰鬥中升級時自動選卡（優先重點技能，否則隨機）。 */
+  readonly autoPickCards: boolean;
+  /** 局外設定：自動選取相容的寶箱獎勵，需要替換時仍手動選擇。 */
+  readonly autoOpenChests: boolean;
   readonly uiScale: (typeof UI_SCALES)[number];
   readonly fxOpacity: number;
   readonly fxQuality: Quality;
@@ -55,6 +59,8 @@ export const DEFAULT_PREFERENCES: PlayerPreferences = {
   criticalScreenShake: true,
   criticalVibration: true,
   autoPause: true,
+  autoPickCards: false,
+  autoOpenChests: false,
   uiScale: 0,
   fxOpacity: 1,
   fxQuality: 'high',
@@ -78,7 +84,7 @@ const RESET_FIELDS = {
   game: [
     'damageNumbers', 'damageNumberScale', 'straightNumbers', 'comboSummaryOnly', 'numberDisplay', 'screenShake', 'criticalScreenShake',
     'criticalVibration',
-    'autoPause', 'uiScale', 'expandedContent', 'cheatsEnabled',
+    'autoPause', 'autoPickCards', 'autoOpenChests', 'uiScale', 'expandedContent', 'cheatsEnabled',
   ],
   controls: ['gamepad'],
   lang: [],
@@ -125,6 +131,8 @@ export function normalizePreferences(
     criticalScreenShake: bool('criticalScreenShake'),
     criticalVibration: bool('criticalVibration'),
     autoPause: bool('autoPause'),
+    autoPickCards: bool('autoPickCards'),
+    autoOpenChests: bool('autoOpenChests'),
     uiScale: select('uiScale', UI_SCALES, 0),
     fxOpacity: number('fxOpacity', 0.1, 1),
     fxQuality: select('fxQuality', QUALITY_OPTIONS, 'high'),

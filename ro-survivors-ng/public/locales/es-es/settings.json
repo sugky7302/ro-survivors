@@ -90,6 +90,10 @@
     "criticalVibrationHint": "Los golpes críticos hacen vibrar brevemente los dispositivos compatibles. Se desactiva al reducir el movimiento.",
     "autoPause": "Pausa automática",
     "autoPauseHint": "Pausa la partida al cambiar de pestaña o de app",
+    "autoPickCards": "Elegir cartas automáticamente",
+    "autoPickCardsHint": "Elige las cartas de nivel automáticamente, priorizando habilidades marcadas o al azar",
+    "autoOpenChests": "Abrir cofres automáticamente",
+    "autoOpenChestsHint": "Elige recompensas compatibles de los cofres. Los reemplazos se siguen eligiendo a mano",
     "expandedContent": "Contenido ampliado",
     "expandedContentHint": "Añade contenido de RO que no estaba en el original (elementos, cartas, etc.)"
   },

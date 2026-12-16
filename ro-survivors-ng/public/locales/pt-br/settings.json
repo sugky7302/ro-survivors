@@ -90,6 +90,10 @@
     "criticalVibrationHint": "Acertos críticos vibram brevemente em dispositivos compatíveis. É desativada ao reduzir o movimento.",
     "autoPause": "Pausa automática",
     "autoPauseHint": "Pausa a partida ao trocar de aba ou aplicativo",
+    "autoPickCards": "Escolher cartas automaticamente",
+    "autoPickCardsHint": "Escolhe as cartas de nível automaticamente, priorizando habilidades em foco ou aleatório",
+    "autoOpenChests": "Abrir baús automaticamente",
+    "autoOpenChestsHint": "Escolhe recompensas compatíveis dos baús. Substituições continuam manuais",
     "expandedContent": "Conteúdo ampliado",
     "expandedContentHint": "Adiciona conteúdo de RO que não estava no original (elementos, cartas, etc.)"
   },
