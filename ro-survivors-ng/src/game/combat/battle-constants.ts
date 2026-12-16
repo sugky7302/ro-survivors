@@ -328,9 +328,9 @@ export function gearDropRate(
   return base * GEAR_DROP_GLOBAL_MULT;
 }
 
-/** 整數型升級卡（count / targets）依稀有度回傳增量（soul_linker `YP`） */
+/** 整數型升級卡（count / targets）依稀有度回傳增量：白綠 +1、藍 +2、紫橘 +3 */
 export function integerAspectGain(rarity: number): number {
-  return rarity >= 4 ? 3 : rarity >= 3 ? 2 : 1;
+  return rarity >= 3 ? 3 : rarity >= 2 ? 2 : 1;
 }
 
 /** 依稀有度與探索度（discovery）計算權重表（soul_linker `LJ + RU`） */
