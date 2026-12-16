@@ -5,7 +5,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, model, out
 import type { Character } from '@game/characters';
 import { previewExpedition, resolveExpedition, type ExpeditionSelection } from '@game/equipment';
 import type { AccountStash } from '@game/inventory';
-import { TranslatePipe } from '@web/adapters/locale';
+import { TranslatePipe, TranslateService, type TranslationArgs } from '@web/adapters/locale';
 import { RoButtonDirective } from '@web/ui/controls';
 
 /** 編輯角色的出征草稿。父面板保存跨頁草稿，只有套用會提交。 */
@@ -26,6 +26,7 @@ export class ExpeditionTabComponent {
   readonly presets = output<void>();
   readonly preview = computed(() => previewExpedition(this.character(), this.stash()));
   private readonly assets = inject(AssetManifestService);
+  private readonly i18n = inject(TranslateService);
   readonly icons = computed(() => {
     const manifest = this.assets.manifest();
     return Object.fromEntries(this.preview().pool.map(({ id }) => [id,
@@ -33,8 +34,10 @@ export class ExpeditionTabComponent {
   });
   readonly details = computed(() => {
     const { stats, basic, basicId, pool } = this.preview();
-    return [{ id: basicId, name: basic, rows: timingRows(basicId, true, stats) },
-      ...pool.map(skill => ({ ...skill, rows: timingRows(skill.id, false, stats) }))];
+    this.i18n.locale();
+    const t = (key: string, args?: TranslationArgs) => this.i18n.t(key, args);
+    return [{ id: basicId, name: basic, rows: timingRows(basicId, true, stats, t) },
+      ...pool.map(skill => ({ ...skill, rows: timingRows(skill.id, false, stats, t) }))];
   });
   readonly source = computed(() => this.draft() ?? this.character().expedition);
   readonly plan = computed(() => resolveExpedition(this.preview().pool, this.unlocked(), this.source()));

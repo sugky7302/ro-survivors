@@ -95,6 +95,18 @@ describe('S2 二轉技能', () => {
     expect(after.shield).toBeGreaterThan(80 * psiMantle.intFactor);
   });
 
+  it('能量外套的護盾會出現在 buff 欄，持續 20 秒後連同剩餘護盾一起消失', () => {
+    const { sim } = setup(JobId.Wizard, [PSI_MANTLE]);
+    target(sim, 1300);
+    timeline(sim, 120);
+    const buff = sim.getState().player.buffs.find(({ id }) => id === 'psiMantle')!;
+    expect(buff.durationMs).toBe(20_000);
+    expect(buff.value).toBe(sim.getState().player.shield);
+    sim['shield'] = 0;
+    timeline(sim, 2);
+    expect(sim.getState().player.buffs.some(({ id }) => id === 'psiMantle')).toBe(false);
+  });
+
   it('地屬性附加延長後可續玩，武器命中轉成地屬性並只濺射一次', () => {
     const { sim, config } = setup(JobId.Sage, [ENDOW_QUAKE], { 'sage.1.earthConduction': 1 });
     target(sim, 1300);

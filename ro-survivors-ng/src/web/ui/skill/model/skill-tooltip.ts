@@ -85,6 +85,7 @@ export function baseSkillTooltipRows(
 /** 共用出征規則的時間預覽。武器攻速及溢出只出現在普攻明細。 */
 export function timingRows(
   id: string, basic: boolean, stats: { agi: number; dex: number; int: number; castHaste: number; flatAspd?: number; attackRate?: number },
+  translate?: Translator,
 ): SkillTooltipRow[] {
   if (!ACTIVE_SKILL_SPECS[id]) return [];
   /** 顯示到毫秒，避免將極短的有效詠唱誤報為零。 */
@@ -98,7 +99,10 @@ export function timingRows(
     ];
   }
   const phases = expeditionTiming(id, { dex: stats.dex, int: stats.int, castReduction: stats.castHaste });
-  return [
-    { label: 'skill.timing.interval', value: seconds(phases.intervalMs) + ' · ' + (1000 / phases.intervalMs).toFixed(2) + '/s' },
-  ];
+  // 施放間隔 = 詠唱 + 動作 + 冷卻加總；用「每 N 秒施放一次」表示，不再附每秒次數。
+  const everyN = Number((phases.intervalMs / 1000).toFixed(3));
+  return [{
+    label: 'skill.timing.interval',
+    value: translate ? translate('skill.timing.everySeconds', { seconds: everyN }) : everyN + ' s',
+  }];
 }

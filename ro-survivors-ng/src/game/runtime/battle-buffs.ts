@@ -1,3 +1,4 @@
+import { PSI_MANTLE_BUFF_ID } from '../skills/casts/mage/psi-mantle';
 import { buffStat, isSourcedBuff } from './buff-sources';
 import { type ActiveBuffSnapshot, EMPTY_BUFF_SNAPSHOT } from '../combat/damage-pipeline';
 import { sparkAttackRate } from '../equipment/gear-effects/gear-effect-runtime';
@@ -5,7 +6,7 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattleBuffs = Pick<BattleSimulationContext,
-  | 'buffs' | 'derived' | 'gearEffectRules' | 'gearEffectState' | 'recomputeStats'
+  | 'buffs' | 'shield' | 'derived' | 'gearEffectRules' | 'gearEffectState' | 'recomputeStats'
 >;
 
 const snapshots = new WeakMap<BattleBuffs['buffs'], { rate: number; value: ActiveBuffSnapshot }>();
@@ -184,6 +185,7 @@ export function addOrRefreshBuff(this: BattleBuffs, id: string, value: number, d
 
 /** 按模擬時間扣除增益並移除到期項目。 */
 export function tickBuffs(this: BattleBuffs, dtMs: number): void {
+  const hadMantle = this.buffs.some((b) => b.id === PSI_MANTLE_BUFF_ID);
   for (let i = this.buffs.length - 1; i >= 0; i--) {
     const b = this.buffs[i]!;
     b.remainingMs -= dtMs;
@@ -191,5 +193,15 @@ export function tickBuffs(this: BattleBuffs, dtMs: number): void {
       invalidateBuffs(this.buffs);
       this.buffs.splice(i, 1);
     }
+  }
+  if (!hadMantle) return;
+  // 能量外套的護盾量即時顯示在 buff 欄；護盾被打破則收起圖示，buff 到期則一併移除剩餘護盾。
+  const mantle = this.buffs.find((b) => b.id === PSI_MANTLE_BUFF_ID);
+  if (!mantle) {
+    this.shield = 0;
+  } else if (this.shield <= 0) {
+    this.buffs.splice(this.buffs.indexOf(mantle), 1);
+  } else {
+    mantle.value = Math.round(this.shield);
   }
 }
