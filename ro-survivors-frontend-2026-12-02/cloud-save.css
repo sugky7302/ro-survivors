@@ -57,7 +57,7 @@
   gap: 4px;
 }
 
-#cloud-save input {
+:is(#cloud-save, #cloud-device, #game-friends, .sp-account-pane) input:not([type="checkbox"]) {
   width: 100%;
   padding: 8px 10px;
   color: var(--ro-text);
@@ -78,7 +78,100 @@
   outline-offset: 2px;
 }
 
-#cloud-save-status:not(:empty) {
+.cloud-login-options {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  font-size: max(12px, var(--fs-md));
+}
+
+#cloud-save-login .cloud-login-options label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+#cloud-save-login .cloud-login-options input {
+  width: 17px;
+  height: 17px;
+  min-height: 0;
+  margin: 0;
+  accent-color: var(--ro-blue-3);
+  cursor: pointer;
+}
+
+#cloud-save-login .cloud-login-options button {
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--ro-blue-3);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+#cloud-save-login .cloud-login-options button:hover {
+  text-decoration-thickness: 2px;
+}
+
+.sp-account-pane:has(.cloud-login-options) #cloud-save-actions .primary {
+  flex: 1;
+  font-size: var(--fs-lg);
+}
+
+#cloud-save-actions.cloud-signed-in-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 8px;
+}
+
+#cloud-save-actions.cloud-signed-in-actions .ro-btn {
+  min-width: 0;
+  padding-inline: 8px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+#cloud-save-actions.cloud-signed-in-actions .ro-btn:nth-child(-n+2) {
+  font-size: var(--fs-lg);
+}
+
+.sp-account-pane :is(#cloud-save-status, #cloud-save-download):empty {
+  display: none;
+}
+
+.sp-account-pane:has(.cloud-signed-in-actions) :is(#cloud-save-content > p, #cloud-save-status) {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-height: 560px) {
+  .sp-card:has(.cloud-login-options) > .ro-body {
+    gap: 4px;
+    padding-block: 6px;
+  }
+
+  .sp-account-pane:has(.cloud-login-options) {
+    gap: 0;
+  }
+
+  .sp-account-pane #cloud-save-login:has(.cloud-login-options) {
+    gap: 4px;
+  }
+
+  .sp-account-pane #cloud-save-login:has(.cloud-login-options) > label {
+    grid-template-columns: 30% minmax(0, 1fr);
+    align-items: center;
+  }
+}
+
+#cloud-save > .ro-body #cloud-save-status:not(:empty) {
   margin-top: 12px;
 }
 

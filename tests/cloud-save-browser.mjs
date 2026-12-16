@@ -183,6 +183,67 @@ async function verifyRejectedFirstUpload(base) {
   await page.context().close();
 }
 
+async function verifyLoginOptions(base) {
+  row = null;
+  const page = await startDevice(base, {width: 1280, height: 900}, oldCharacter);
+  const login = page.locator("#sp-login-panel");
+  const remember = login.getByRole("checkbox", {name: "記住帳號"});
+  const address = login.locator('input[name="email"]');
+  const secret = login.locator('input[name="password"]');
+  const readEmail = () => page.evaluate(() => Object.entries(localStorage)
+    .find(([key]) => key.endsWith(":remembered-email"))?.[1]);
+  await checkPasswordLogin(login);
+  assert.ok(!await remember.isChecked());
+  assert.equal(await readEmail(), undefined);
+  await remember.check();
+  const account = await passwordLogin(page, resetPassword, true);
+  assert.equal(await readEmail(), email);
+  assert.ok(await page.evaluate(value => !Object.values(localStorage).some(item => item.includes(value)), resetPassword));
+  await account.locator("#cloud-save-close").click();
+
+  for (const town of [true, false]) {
+    await page.locator("#pb-exit").click();
+    await page.locator("#sp-login-tab").click();
+    await login.getByRole("button", {name: "開始遊玩"}).waitFor();
+    for (const name of ["開始遊玩", "南門組隊聊天", "雲端存檔", "登出"]) {
+      assert.ok(await login.getByRole("button", {name, exact: true}).isVisible());
+    }
+    await login.getByRole("button", {name: town ? "南門組隊聊天" : "開始遊玩"}).click();
+    await page.locator("#charselect:not(.hidden)").waitFor();
+    assert.equal(await page.locator("#btn-play").textContent() === "進入南門組隊聊天", town);
+    assert.equal(await page.locator("#btn-town").isVisible(), !town);
+  }
+
+  await page.locator("#pb-exit").click();
+  await page.locator("#sp-login-tab").click();
+  await login.getByRole("button", {name: "登出"}).click();
+  await checkPasswordLogin(login);
+  assert.equal(await address.inputValue(), email);
+  assert.equal(await secret.inputValue(), "");
+  assert.ok(await remember.isChecked());
+
+  await page.reload({waitUntil: "domcontentloaded"});
+  await checkPasswordLogin(login);
+  assert.ok(await remember.isChecked());
+  assert.equal(await address.inputValue(), email);
+  assert.equal(await secret.inputValue(), "");
+  await page.locator("#sp-register-tab").click();
+  assert.equal(await page.locator('#sp-register-panel input[name="email"]').inputValue(), "");
+  await page.locator("#sp-login-tab").click();
+  await address.fill("wrong@example.test");
+  await secret.fill("invalid-password");
+  await secret.press("Enter");
+  await login.locator("#cloud-save-status[data-error]").waitFor();
+  assert.equal(await readEmail(), email);
+  await remember.uncheck();
+  assert.equal(await readEmail(), undefined);
+  await page.reload({waitUntil: "domcontentloaded"});
+  await checkPasswordLogin(login);
+  assert.equal(await address.inputValue(), "");
+  assert.ok(!await remember.isChecked());
+  await page.context().close();
+}
+
 async function verifyManualImport(base) {
   const lease = randomUUID();
   const writes = [];
@@ -226,6 +287,8 @@ async function verifyManualImport(base) {
   await dialog.getByRole("button", {name: "取消"}).click();
   await page.reload({waitUntil: "domcontentloaded"});
   await page.locator("#sp-login-panel").getByText(/已匯入本機/).waitFor();
+  assert.ok(await page.locator("#sp-login-panel").getByRole("button", {name: "開始遊玩"}).isDisabled());
+  assert.ok(await page.locator("#sp-login-panel").getByRole("button", {name: "南門組隊聊天"}).isDisabled());
   assert.ok(await page.locator("#charselect").isHidden());
   await page.locator("#sp-login-panel").getByRole("button", {name:"雲端存檔"}).click();
   await dialog.getByText(/要上傳匯入的存檔/).waitFor();
@@ -671,6 +734,8 @@ try {
   await verifyManualImport(base);
   console.log("Checking first login with a rejected upload and local play");
   await verifyRejectedFirstUpload(base);
+  console.log("Checking remembered email, sign-out, signed-in Play and South Gate entry");
+  await verifyLoginOptions(base);
   assert.deepEqual(errors, []);
   console.log("Cloud save verified in independent desktop and mobile browser contexts");
 } finally {
