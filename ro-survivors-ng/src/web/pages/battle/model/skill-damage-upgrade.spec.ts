@@ -11,9 +11,9 @@ import esSkill from '../../../../../public/locales/es-es/skill.json';
 
 const es = createKeyTranslator({ skill: esSkill }, {});
 
-describe('技能傷害升級級距（使用者指定 +10／+20／+30／+45／+60%）', () => {
+describe('技能傷害升級級距（舊版 +20／+25／+30／+40／+60%）', () => {
   it('級距常數依稀有度遞增', () => {
-    expect(DMG_UPGRADE_BY_RARITY).toEqual([0.1, 0.2, 0.3, 0.45, 0.6]);
+    expect(DMG_UPGRADE_BY_RARITY).toEqual([0.2, 0.25, 0.3, 0.4, 0.6]);
   });
 
   it('每個稀有度骰出的傷害升級使用對應級距', () => {
