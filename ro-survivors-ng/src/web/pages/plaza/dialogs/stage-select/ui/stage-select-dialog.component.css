@@ -115,3 +115,6 @@
   .world-tabs button, .floors button { font-size: var(--fs-xs); padding-inline: 6px; }
   .map-score { display: none; }
 }
+
+/* 選擇難度時，節奏與選卡時間放在頁尾中央。 */
+.footer-options { flex: 1; min-width: 0; }

@@ -47,6 +47,8 @@ export function huntRewards(config: DifficultyConfig, tier: number, hasBoss: boo
   return {
     base, bonus, exp: Math.min(exp, raw), gear: Math.min(gear, raw),
     jewel: Math.min(jewel, raw), card: Math.min(card, raw),
+    /** 未封頂前的倍率，供畫面判斷是否已達上限。 */
+    raw,
     saturated: count > 0 && base * (1 + bonus - TIER3_MODIFIER_STEP_BONUS) >= Math.max(exp, gear, jewel, card),
   };
 }

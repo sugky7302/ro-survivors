@@ -168,7 +168,10 @@
     "hell3": "Hell 3",
     "hell4": "Hell 4",
     "hell5": "Hell 5",
-    "hell6": "Hell 6"
+    "hell6": "Hell 6",
+    "oath": "Oaths",
+    "capped": "Cap reached",
+    "treasure": "Gear rate"
   },
   "difficulty": {
     "title": "Difficulty",
@@ -180,7 +183,10 @@
     "easy": "Easy mode",
     "cancel": "Cancel",
     "depart": "Set out",
-    "save": "Save"
+    "save": "Save",
+    "choose": "Choose difficulty",
+    "chosen": "Selected",
+    "back": "Back to stage info"
   },
   "special": {
     "heading": "Special Dungeon",

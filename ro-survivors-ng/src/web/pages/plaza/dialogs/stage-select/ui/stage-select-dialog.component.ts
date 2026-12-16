@@ -18,6 +18,7 @@ import {
   input,
   output,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import type { Character } from '@game/characters';
@@ -37,7 +38,7 @@ import {
 } from '@game/monsters';
 import { stageTranslationKey } from '@web/ui/stage';
 import { DifficultyRepository } from '@web/adapters/difficulty';
-import { DifficultyDialogComponent } from '../../difficulty';
+import { DifficultyCardsComponent, DifficultyOptionsComponent } from '../../difficulty';
 import { ExpandedContentSetting } from '@web/adapters/settings';
 import { AssetManifestService, resolveAssetUrl, resolveStageBannerUrl } from '@web/adapters/assets';
 import { formatLocale, TranslatePipe, TranslateService } from '@web/adapters/locale';
@@ -118,7 +119,7 @@ function stageLoot(entry: WorldEntry, id: string, expandedContent: boolean): rea
 @Component({
   selector: 'ro-stage-select-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SpecialRegionComponent, FestivalOfferingsComponent, HuntSourcesComponent, WorldMapComponent, RoGearIconComponent, RoExpeditionWindowComponent, RoSpritePreviewComponent, RoButtonDirective, DifficultyDialogComponent, TranslatePipe],
+  imports: [SpecialRegionComponent, FestivalOfferingsComponent, HuntSourcesComponent, WorldMapComponent, RoGearIconComponent, RoExpeditionWindowComponent, RoSpritePreviewComponent, RoButtonDirective, DifficultyCardsComponent, DifficultyOptionsComponent, TranslatePipe],
   templateUrl: './stage-select-dialog.component.html',
   styleUrl: './stage-select-dialog.component.css',
 })
@@ -182,13 +183,11 @@ export class StageSelectDialogComponent {
   /** 載入選關設定，並同步難度視窗與怪物提示。 */
   constructor() {
     this.difficulty.set(this.diffRepo.load(true));
-    // 選關畫面本身在 top layer 的 <dialog> 裡，難度選單必須用 showModal() 才會疊在上面。
+    // 換到別的入口就回到關卡資訊，難度要重新確認。
+    const entryId = computed(() => this.current().entry.entryId);
     effect(() => {
-      const dialog = this.difficultyDialog()?.nativeElement;
-      if (!dialog) return;
-      // 測試環境（jsdom）沒有 showModal；沒有時仍以一般 <dialog> 渲染內容。
-      if (this.difficultyOpen() && !dialog.open && typeof dialog.showModal === 'function') dialog.showModal();
-      if (!this.difficultyOpen() && dialog.open) dialog.close();
+      entryId();
+      untracked(() => this.choosingDifficulty.set(false));
     });
     effect(() => {
       const charId = this.character().id;
@@ -471,7 +470,7 @@ export class StageSelectDialogComponent {
   /** Escape 先關閉怪物提示，保留選關視窗和焦點。 */
   private readonly onTooltipEscape = (event: KeyboardEvent): void => {
     if (event.key !== 'Escape' || event.defaultPrevented || event.repeat ||
-      this.difficultyOpen() || !this.monsterTooltip()) return;
+      this.choosingDifficulty() || !this.monsterTooltip()) return;
     event.preventDefault();
     event.stopImmediatePropagation();
     this.closeMonsterTooltip();
@@ -541,11 +540,10 @@ export class StageSelectDialogComponent {
     this.storySkipped.emit({ storyId, character: updated });
   }
 
-  /** 使用者 2026-12-08：按「出發」先開難度選單；確認才進入戰鬥，取消留在選關畫面。 */
-  protected readonly difficultyOpen = signal(false);
-  private readonly difficultyDialog = viewChild<ElementRef<HTMLDialogElement>>('difficultyDialog');
+  /** 按「選擇難度」後，右側改為難度卡片；按「出發」才進入戰鬥。 */
+  protected readonly choosingDifficulty = signal(false);
 
-  /** 依目前關卡的解鎖狀態開啟難度選單或開始故事。 */
+  /** 依目前關卡的解鎖狀態進入難度選擇或開始故事。 */
   onLaunch(isStory: boolean): void {
     if (isStory ? !this.selectedRow()?.canStartStory : !this.canStartNormal()) return;
     if (!isStory) {
@@ -553,28 +551,25 @@ export class StageSelectDialogComponent {
         this.difficulty.update(clearTier3Modifiers);
       }
       this.closeMonsterTooltip();
-      this.difficultyOpen.set(true);
+      this.choosingDifficulty.set(true);
       return;
     }
     this.startStage(true);
   }
 
-  /** 難度選單確認（「出發」）：儲存難度後進入戰鬥。 */
-  protected confirmDifficulty(event?: Event): void {
-    if (event?.target instanceof HTMLElement && event.target.closest('button, input, select')) return;
-    event?.preventDefault();
-    if (!this.difficultyOpen()) return;
-    this.difficultyOpen.set(false);
+  /** 難度確認（「出發」）：儲存難度後進入戰鬥。 */
+  protected confirmDifficulty(): void {
+    if (!this.choosingDifficulty()) return;
+    this.choosingDifficulty.set(false);
     this.startStage(false);
   }
 
-  /** 難度選單取消（「取消」或 Esc）：留在選關畫面。 */
-  protected cancelDifficulty(event?: Event): void {
-    event?.preventDefault();
-    this.difficultyOpen.set(false);
+  /** 回到關卡資訊，保留已選的難度。 */
+  protected cancelDifficulty(): void {
+    this.choosingDifficulty.set(false);
   }
 
-  /** 難度視窗開啟期間角色可能換裝，送出前重新核對目前入口。 */
+  /** 送出前重新核對目前入口，期間角色可能換裝。 */
   private startStage(isStory: boolean): void {
     const row = this.selectedRow();
     if (!row || (isStory ? !row.canStartStory : !this.canStartNormal())) return;
