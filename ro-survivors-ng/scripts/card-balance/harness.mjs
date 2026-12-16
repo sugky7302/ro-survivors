@@ -57,7 +57,7 @@ export function outfit({ job, spec = 0, tier = 2, level = 40, armor = true }) {
  * onPick(sim, card, n) 可選，用於接上真實卡片資料。
  */
 export function run({ job = 'hunter', spec = 0, tier = 2, level = 40, armor = true, difficulty = 'normal',
-  seed = 1, stageId = 'prontera', hitLog, offerLog, forceItem, mech, prio = [], forceSkill, budget = {}, strategy = 'single', onPick, maxDr = 0.6 }) {
+  seed = 1, stageId = 'prontera', hitLog, offerLog, forceItem, mech, prio = [], forceSkill, sample, budget = {}, strategy = 'single', onPick, maxDr = 0.6 }) {
   const { character, core, stash } = outfit({ job, spec, tier, level, armor });
   const settings = applyHuntLevel(DEFAULT_DIFFICULTY, difficulty);
   const hunt = prepareHunt(getWorldEntryForStage(stageId, true), settings);
@@ -133,6 +133,7 @@ export function run({ job = 'hunter', spec = 0, tier = 2, level = 40, armor = tr
       if (budget.dr) dr = Math.max(1 - maxDr, dr * (1 - budget.dr));
       onPick?.(sim, card, picks);
     }
+    if (sample && tick % 1800 === 0) sample(sim);
     if (sim.shield > maxShield) maxShield = sim.shield;
     if (tick % 3600 === 0) timeline.push({ s: Math.round(sim.elapsedMs / 1000), lv: sim.level, hp: Math.round(sim.hp) });
   }
