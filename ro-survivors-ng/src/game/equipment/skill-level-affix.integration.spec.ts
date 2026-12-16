@@ -59,14 +59,14 @@ function firstCast(skill: SkillLevelTarget, target?: SkillLevelTarget) {
 describe('指定技能有效等級詞條', () => {
   it.each([
     ['soul_strike', 3], ['firebolt', 1], ['coldbolt', 1], ['lightning', 1],
-  ] as const)('%s 裝備加級提高單段傷害，維持發數', (skill, count) => {
+  ] as const)('%s 裝備加級不提高單段傷害，維持發數', (skill, count) => {
     const plain = firstCast(skill);
     const bonus = firstCast(skill, skill);
     expect(plain.amounts).toHaveLength(count);
     expect(bonus.amounts).toHaveLength(count);
-    expect(bonus.amounts[0]).toBeGreaterThan(plain.amounts[0]);
+    expect(bonus.amounts[0]).toBe(plain.amounts[0]);
     const info = bonus.sim.getSkillTooltipStats(skill);
-    expect(info?.damagePerHit).toBeCloseTo(plain.sim.getSkillTooltipStats(skill)!.damagePerHit * 1.15);
+    expect(info?.damagePerHit).toBeCloseTo(plain.sim.getSkillTooltipStats(skill)!.damagePerHit);
     expect(info?.detail).toContainEqual(expect.objectContaining({ labelKey: 'skill.tooltip.hitsPerTarget', value: count }));
     expect(info?.gearLevel).toEqual({ run: 1, shared: 0, gear: 1, effective: 2, capped: false });
     expect(bonus.sim.getState().player.skills.find(({ id }) => id === skill))
@@ -151,5 +151,5 @@ it('新基底耗盡 FP 仍可穿戴，T5 加級只套用一次且不增加局內
   expect(tooltip?.gearLevel).toMatchObject({ run: 1, gear: 2, effective: 3 });
   const control = createBattleSimulator();
   control.init({ ...config, stash: { ...config.stash, inventory: [{ ...gear, affixes: [] }] } });
-  expect(tooltip?.damagePerHit).toBeCloseTo(control.getSkillTooltipStats('firebolt')!.damagePerHit * 1.3);
+  expect(tooltip?.damagePerHit).toBeCloseTo(control.getSkillTooltipStats('firebolt')!.damagePerHit);
 });

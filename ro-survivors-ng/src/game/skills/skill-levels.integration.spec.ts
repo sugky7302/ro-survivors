@@ -99,7 +99,7 @@ function expectedDamage(id: string, config: BattleInitConfig, rank: number): num
     runItems: {},
   });
   return computeSkillDamage({
-    rawDamage: skillLevelValue(id, 'dmg', 1)! * computeSkillPower(spec, derived) * spec.dmgScale * (1 + 0.15 * (rank - 1)),
+    rawDamage: skillLevelValue(id, 'dmg', 1)! * computeSkillPower(spec, derived) * spec.dmgScale,
     skillId: id,
     isBasic: false,
     element: spec.element,

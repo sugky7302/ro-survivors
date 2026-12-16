@@ -77,13 +77,13 @@ function mirrorBattle() {
 }
 
 describe('分身術', () => {
-  it('第七級分身依線性倍率提高生命，維持四秒持續時間', () => {
+  it('第七級分身不再依技能等級提高生命，維持四秒持續時間', () => {
     const { sim, slot } = mirrorBattle();
     slot.level = 7;
     sim.spawnTestMonster({ defId: 'poring', x: sim.playerX + 165, y: sim.playerY, bornAtSec: -1 });
     sim.step(20, idle);
     const image = sim.mirrorImage!;
-    expect(image.hp).toBe(Math.round(sim.stats.maxHp * 1.9));
+    expect(image.hp).toBe(Math.round(sim.stats.maxHp));
     expect(image.expiresMs - image.startedMs).toBe(4000);
   });
 
@@ -128,7 +128,7 @@ describe('分身術', () => {
     sim.step(20, idle);
     const image = sim.mirrorImage!;
     expect(image.expiresMs - image.startedMs).toBe(4000);
-    expect(image.maxHp).toBe(Math.round(sim.stats.maxHp * 1.9 * 1.75));
+    expect(image.maxHp).toBe(Math.round(sim.stats.maxHp * 1.9));
   });
 
   it('遠程攻擊鎖定分身，預警期間分身失效時不轉傷玩家', () => {

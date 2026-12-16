@@ -8,7 +8,7 @@ import { tickSkillSlot } from '../skills/skill-executor';
 import { legacyExpedition } from '../testing/legacy-expedition';
 import { DefaultBattleSimulator } from './battle-simulator';
 
-it('普攻白卡只升一級，每擊傷害增加 15%，不需要傷害詞綴', () => {
+it('普攻白卡只升一級，不提高每擊傷害，傷害只靠傷害卡', () => {
   const { first, setup } = legacyExpedition();
   const sim = new DefaultBattleSimulator();
   sim.init({ ...setup, character: first, stageId: 'prontera', phasedSkills: true });
@@ -17,13 +17,13 @@ it('普攻白卡只升一級，每擊傷害增加 15%，不需要傷害詞綴', 
   const card = { ...upgrade, kind: 'upgrade_skill', targetId: basic.id, id: 'up', titleKey: 'skill.picker.level',
     descriptionKey: 'skill.picker.level', icon: '' } as const;
   const preview = sim.previewPickerChoice(card)!.skill!;
-  expect(preview.after.damagePerHit).toBeCloseTo(preview.before!.damagePerHit * 1.15);
+  expect(preview.after.damagePerHit).toBeCloseTo(preview.before!.damagePerHit);
   sim.applyPickerChoice(card);
   expect(sim.getSkillTooltipStats(basic.id)?.damagePerHit).toBe(preview.after.damagePerHit);
   for (const level of [5, 8, 11]) {
     sim.applyPickerChoice({ ...card, rarity: 4, levels: 3 });
     expect(sim.getSkillTooltipStats(basic.id)?.damagePerHit)
-      .toBeCloseTo(preview.before!.damagePerHit * (1 + (level - 1) * 0.15));
+      .toBeCloseTo(preview.before!.damagePerHit);
   }
 });
 

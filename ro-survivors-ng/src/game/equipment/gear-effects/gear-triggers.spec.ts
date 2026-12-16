@@ -56,10 +56,10 @@ describe('黑暗之王卡片與共用裝備觸發', () => {
     expect(canCardFitGearSlot(4168, 'weapon')).toBe(false);
     const trigger = triggerSchema.parse(card.bonuses[0]!.trigger);
     expect(trigger).toEqual({ event: 'OnHurt', chance: 0.1, skill: 'meteor_storm', level: 5, cooldownMs: 0 });
-    expect(triggerSkillValues(trigger)).toMatchObject({ damage: 54.4, hits: 6, spread: 161.2, radius: 62 });
-    expect(scoreCard(4168, 'knight')).toBe(35);
+    expect(triggerSkillValues(trigger)).toMatchObject({ damage: 34, hits: 6, spread: 161.2, radius: 62 });
+    expect(scoreCard(4168, 'knight')).toBe(28);
     expect(computeGearInstanceScore(shoes, 'knight') -
-      computeGearInstanceScore({ ...shoes, cards: [null] }, 'knight')).toBe(35);
+      computeGearInstanceScore({ ...shoes, cards: [null] }, 'knight')).toBe(28);
     for (const bad of [{ event: 'Cast' }, { level: 0 }, { chance: 1.1 }, { cooldownMs: -1 }, { skill: 'unknown' }]) {
       expect(triggerSchema.safeParse({ ...trigger, ...bad }).success).toBe(false);
     }
