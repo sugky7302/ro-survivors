@@ -11,7 +11,7 @@ import { canAwaken, isAwakened, jobLevelLimit, jobRankOffset } from '../characte
 import { normalizeDifficulty } from '../difficulty/difficulty.rules';
 import { getJob } from '../jobs/jobs.rules';
 import { PET_CATALOG } from '../pets/pet.rules';
-import { stageJobRank } from '../stages/stage.rules';
+import { resolveDynamicLevel, stageJobRank } from '../stages/stage.rules';
 import { readTowerProgress } from '../modes/endless-tower/progress.rules';
 import { createEndlessRuntime } from '../modes/endless-tower/endless-tower';
 import { resolveFestivalActivity } from '../stages/gameplay-registry';
@@ -132,7 +132,9 @@ export function init(this: BattleInitialization, config: BattleInitConfig): Batt
   const field = config.firstExpedition && config.stageId === 'prontera' && !config.training && !config.isStory;
   const route = field ? { runLengthSec: 900, mvpTimeSec: 90,
     bosses: [...FIELD_MINIS, { id: 'mastering', t: FIELD_MVP_SEC }] } : {};
-  this.waveState = createWaveSpawnerState({ ...script, baseMobScale, ...route }, this.difficulty);
+  const dynamicLevel = config.dynamicLevelRules && !config.isStory && !config.training && !script.isArena && config.stageId !== 'endless'
+    ? resolveDynamicLevel(config.stageId, config.character.level, config.character.stagesCleared) : undefined;
+  this.waveState = createWaveSpawnerState({ ...script, baseMobScale, ...route, ...(dynamicLevel && { dynamicLevel }) }, this.difficulty);
   if (field) {
     this.waveState.fieldRoute = createFieldRoute(this.seed);
     if (config.talentGrowthRules) this.waveState.fieldRoute.variation = this.seed >>> 0;

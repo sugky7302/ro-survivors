@@ -134,6 +134,25 @@ export function getStageMaxLevel(stageId: string): number {
   return last ? Number(last) : 10;
 }
 
+/** 動態等級：超出關卡建議等級每 1 級，怪物血量加 6%、傷害加 4%；最多算 30 級。 */
+export const DYNAMIC_LEVEL_HP_STEP = 0.06;
+export const DYNAMIC_LEVEL_DAMAGE_STEP = 0.04;
+export const DYNAMIC_LEVEL_MAX_OVER = 30;
+
+/**
+ * 通關後的關卡依角色等級調整怪物強度。
+ * 未通關、故事、競技場、無盡與訓練不套用（呼叫端排除），回傳 undefined 代表維持原設計。
+ * 等級不高於關卡建議上限時也維持原設計，不會比原本更簡單。
+ */
+export function resolveDynamicLevel(
+  stageId: string, characterLevel: number, stagesCleared: readonly string[] | undefined,
+): { readonly hp: number; readonly damage: number; readonly mobLevel: number } | undefined {
+  if (!stagesCleared?.includes(stageId)) return undefined;
+  const over = Math.min(DYNAMIC_LEVEL_MAX_OVER, characterLevel - getStageMaxLevel(stageId));
+  if (!(over > 0)) return undefined;
+  return { hp: 1 + over * DYNAMIC_LEVEL_HP_STEP, damage: 1 + over * DYNAMIC_LEVEL_DAMAGE_STEP, mobLevel: characterLevel };
+}
+
 /** 取得關卡階級 Tier 1..4（對應 bundle xn，預設 1） */
 export function getStageTier(stageId: string): StageTier {
   const stage = stagesWithExpansion.find((entry) => entry.id === stageId || entry.story === stageId);
