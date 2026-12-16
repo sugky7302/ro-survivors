@@ -4,7 +4,7 @@ import { buildEvolutionChoice, rollLevelUpChoices, type LevelPickerRollContext }
 import { EVOLUTION_PAIRS } from './evolution-pairs.catalog';
 import { ACTIVE_SKILL_SPECS } from './skill-specs.catalog';
 import {
-  applyCastCards, eligibleEvolution, evolvedPartner, EVOLVE_AREA, EVOLVE_DAMAGE, EVOLVE_EFFECT, EVOLVE_MAX_PER_RUN,
+  applyCastCards, eligibleEvolution, evolvedPartner, evolvedPartners, EVOLVE_AREA, EVOLVE_DAMAGE, EVOLVE_EFFECT, EVOLVE_MAX_PER_RUN,
 } from './mechanic-cards.catalog';
 import { applySkillUpgrade, createRuntimeSkillSlot } from './skill-executor';
 import type { JobId } from '../jobs/job.constants';
@@ -92,5 +92,40 @@ describe('進化卡', () => {
       const choices = rollLevelUpChoices({ ...ctx, rng: () => i / 20 });
       expect(choices.some(c => c.effect === EVOLVE_EFFECT)).toBe(true);
     }
+  });
+});
+
+describe('兩組配對共用一招（詩人、跆拳）', () => {
+  const evolve = (first: ReturnType<typeof slotAt>, second: ReturnType<typeof slotAt>) => {
+    applySkillUpgrade(first, { aspect: 'effect', rarity: 4, amount: 0, effect: EVOLVE_EFFECT, effectArgs: { partner: second.id } });
+    applySkillUpgrade(second, { aspect: 'effect', rarity: 4, amount: 0, effect: EVOLVE_EFFECT, effectArgs: { partner: first.id } });
+  };
+
+  it.each([
+    ['bard', ['dissonance', 'lullaby', 'lokis_veil']],
+    ['taekwon', ['tornado_kick', 'roundhouse', 'heel_drop']],
+  ])('%s 兩組配對都能依序進化', (_job, ids) => {
+    const slots = ids.map(id => slotAt(id, 8));
+    const first = eligibleEvolution(slots)!;
+    evolve(...first.slots);
+    const second = eligibleEvolution(slots)!;
+    expect(second).toBeDefined();
+    expect(second.pair.id).not.toBe(first.pair.id);
+    evolve(...second.slots);
+    expect(eligibleEvolution(slots)).toBeUndefined();
+  });
+
+  it('共用招只加一次傷害，並與兩個搭檔連動冷卻', () => {
+    const shared = slotAt('dissonance', 8);
+    const lullaby = slotAt('lullaby', 8);
+    const veil = slotAt('lokis_veil', 8);
+    evolve(shared, lullaby);
+    evolve(shared, veil);
+    expect(shared.mods.dmg).toBeCloseTo(EVOLVE_DAMAGE);
+    expect(evolvedPartners(shared)).toEqual(['lullaby', 'lokis_veil']);
+    lullaby.cooldownMs = 8000; veil.cooldownMs = 6000;
+    applyCastCards([shared, lullaby, veil], 'dissonance', () => 0.99);
+    expect(lullaby.cooldownMs).toBe(4000);
+    expect(veil.cooldownMs).toBe(3000);
   });
 });
