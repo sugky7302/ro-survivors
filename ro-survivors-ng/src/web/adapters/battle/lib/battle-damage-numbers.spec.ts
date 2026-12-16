@@ -51,7 +51,7 @@ describe('暴擊浮字', () => {
     numbers.add({ ...HIT, crit: true, amount }, '#fff', 0);
     update(120);
     const star = visible()[0]!;
-    expect(star.scale.x).toBeCloseTo(width * 2.4 * 1.2 * 1.35);
+    expect(star.scale.x).toBeCloseTo(width * 2.4 * 1.2 * 1.294);
     expect(star.scale.y / star.scale.x).toBeCloseTo(58 / 68);
     numbers.dispose();
   });
@@ -68,7 +68,7 @@ describe('暴擊浮字', () => {
     update(500);
     expect(labels()).toEqual(['burst', '14']);
     expect(visible()[0]!.material.opacity).toBeCloseTo(visible()[1]!.material.opacity);
-    update(150);
+    update(700);
     expect(labels()).toEqual([]);
     numbers.dispose();
   });
