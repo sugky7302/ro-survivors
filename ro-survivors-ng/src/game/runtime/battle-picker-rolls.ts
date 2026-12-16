@@ -13,6 +13,7 @@ import {
 } from '../progression/picker-system';
 import { passiveBonuses, rollPassiveBonuses, type PassiveBonuses } from '../characters/stats/passive-upgrade';
 import { applySkillUpgrade, createRuntimeSkillSlot, isPassiveSkill } from '../skills/skill-executor';
+import { EVOLVE_EFFECT } from '../skills/mechanic-cards.catalog';
 import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
@@ -172,6 +173,13 @@ export function applyPickerChoice(this: BattlePickerRolls, choice: BattlePickerC
           effect: choice.effect,
           effectArgs: choice.effectArgs,
         });
+        // 進化：搭檔招同步取得進化紀錄，並指回這一招。
+        const partner = choice.effect === EVOLVE_EFFECT ? this.skills.find(s => s.id === choice.effectArgs?.['partner']) : undefined;
+        if (partner) {
+          applySkillUpgrade(partner, {
+            aspect: choice.aspect, rarity: choice.rarity, amount: 0, effect: EVOLVE_EFFECT, effectArgs: { partner: slot.id },
+          });
+        }
       }
       break;
     }

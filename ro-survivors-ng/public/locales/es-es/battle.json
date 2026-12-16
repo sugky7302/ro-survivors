@@ -7,6 +7,7 @@
     "exploration": "Exploración"
   },
   "splitOnHit": "Al impactar genera dos proyectiles que no se dividen.",
+  "evolve": "Evolución: se fusiona con la habilidad compañera. Ambas hacen +40 % de daño (las de área, además +15 % de área) y, al lanzar una, la otra reduce a la mitad su enfriamiento restante.",
   "card": {
     "volley5": "Umbral Nv.5: más proyectiles.",
     "wide5": "Umbral Nv.5: área +15%.",

@@ -2,6 +2,7 @@ import { ACTIVE_SKILL_SPECS } from './skill-specs.catalog';
 import { getSkillAspectRemaining } from './rules/skill-upgrade-roll';
 import type { RuntimeSkillSlot } from './skill-execution-host';
 import type { SkillModDelta } from './skill-upgrade-values';
+import { EVOLUTION_PAIRS, type EvolutionPair } from './evolution-pairs.catalog';
 
 /** 門檻卡的稀有度（藍）。離散倍率卡限稀有以上。 */
 const THRESHOLD_RARITY = 2;
@@ -35,6 +36,9 @@ function cardMods(def: MechanicCardDef, skillId: string): Partial<SkillModDelta>
 
 /** 讀取一筆升級紀錄代表的機制卡加成；非機制卡回傳空物件。 */
 export function mechanicCardMods(effect: string | undefined, skillId: string): Partial<SkillModDelta> {
+  if (effect === EVOLVE_EFFECT) {
+    return ACTIVE_SKILL_SPECS[skillId]?.aspects.includes('area') ? { dmg: EVOLVE_DAMAGE, area: EVOLVE_AREA } : { dmg: EVOLVE_DAMAGE };
+  }
   const def = THRESHOLD_CARDS.find(card => card.effect === effect);
   return def ? cardMods(def, skillId) : {};
 }
@@ -94,7 +98,48 @@ export function applyCastCards(slots: readonly RuntimeSkillSlot[], castSkillId: 
   if (hasMechanicCard(caster, 'battle.card.chainSpell') && others.length > 0 && rng() < CHAIN_SPELL_CHANCE) {
     others[Math.min(others.length - 1, Math.floor(rng() * others.length))]!.cooldownMs = 0;
   }
+  const partner = evolvedPartner(caster);
+  if (partner) {
+    const linked = slots.find(slot => slot.id === partner && !slot.isBasic);
+    if (linked) linked.cooldownMs *= EVOLVE_PARTNER_COOLDOWN;
+  }
   if (hasMechanicCard(caster, 'battle.card.surge') && caster.casts > 0 && caster.casts % SURGE_EVERY === 0) {
     caster.cooldownMs = 0;
   }
+}
+
+/** 進化卡的升級紀錄效果鍵；`effectArgs.partner` 是融合的搭檔招。 */
+export const EVOLVE_EFFECT = 'battle.evolve';
+/** 進化的兩招各增加的傷害。 */
+export const EVOLVE_DAMAGE = 0.4;
+/** 範圍類招式進化時額外增加的範圍，補強清怪能力。 */
+export const EVOLVE_AREA = 0.15;
+/** 進化需要的技能等級。 */
+export const EVOLVE_MIN_LEVEL = 8;
+/** 每局進化次數上限。 */
+export const EVOLVE_MAX_PER_RUN = 2;
+/** 進化後施放一招時，搭檔剩餘冷卻保留的比例。 */
+export const EVOLVE_PARTNER_COOLDOWN = 0.5;
+/** 進化卡的稀有度（橘）。 */
+export const EVOLVE_RARITY = 4;
+
+/** 此技能已融合的搭檔招；沒有進化則回傳 undefined。 */
+export function evolvedPartner(slot: Pick<RuntimeSkillSlot, 'history'>): string | undefined {
+  const entry = slot.history.find(item => item.effect === EVOLVE_EFFECT);
+  const partner = entry?.effectArgs?.['partner'];
+  return typeof partner === 'string' ? partner : undefined;
+}
+
+/** 目前可進化的配對：兩招都已學、等級足夠、未進化，且本局次數未滿。 */
+export function eligibleEvolution(slots: readonly RuntimeSkillSlot[]): { readonly pair: EvolutionPair; readonly slots: readonly [RuntimeSkillSlot, RuntimeSkillSlot] } | undefined {
+  const evolved = slots.filter(slot => evolvedPartner(slot) !== undefined).length;
+  if (evolved >= EVOLVE_MAX_PER_RUN * 2) return undefined;
+  for (const pair of EVOLUTION_PAIRS) {
+    const [a, b] = pair.skills.map(id => slots.find(slot => slot.id === id && !slot.isBasic)) as [RuntimeSkillSlot?, RuntimeSkillSlot?];
+    if (!a || !b) continue;
+    if (a.level < EVOLVE_MIN_LEVEL || b.level < EVOLVE_MIN_LEVEL) continue;
+    if (evolvedPartner(a) !== undefined || evolvedPartner(b) !== undefined) continue;
+    return { pair, slots: [a, b] };
+  }
+  return undefined;
 }

@@ -7,6 +7,7 @@
     "exploration": "Exploração"
   },
   "splitOnHit": "Ao atingir, gera dois projéteis que não se dividem.",
+  "evolve": "Evolução: funde-se com a habilidade parceira. Ambas causam +40% de dano (as de área também +15% de área) e, ao lançar uma, a recarga restante da outra cai pela metade.",
   "card": {
     "volley5": "Limiar Nv.5: mais projéteis.",
     "wide5": "Limiar Nv.5: área +15%.",

@@ -14,7 +14,9 @@ import { RARITY_UPGRADE_MULTS } from '../combat/battle-constants';
 import { BattlePickerChoiceKind, type BattlePickerChoice } from './picker-state';
 import { rollQualityIndex } from '../loot/loot-system';
 import { rollSkillUpgrade } from '../skills/rules/skill-upgrade-roll';
-import { eligibleCastCards, eligibleThresholdCards } from '../skills/mechanic-cards.catalog';
+import {
+  eligibleCastCards, eligibleEvolution, eligibleThresholdCards, EVOLVE_EFFECT, EVOLVE_RARITY,
+} from '../skills/mechanic-cards.catalog';
 import type { RuntimeSkillSlot } from '../skills/skill-execution-host';
 import {
   passiveBonuses, rollPassiveBonuses, type PassiveBonuses, type PassiveProgress,
@@ -291,6 +293,34 @@ export function buildThresholdChoice(ctx: LevelPickerRollContext): BattlePickerC
   return undefined;
 }
 
+/** 兩招達進化條件後，保證在下一次升級提供的進化卡。 */
+export function buildEvolutionChoice(ctx: LevelPickerRollContext): BattlePickerChoice | undefined {
+  const found = eligibleEvolution(ctx.activeSkills);
+  if (!found) return undefined;
+  const [first, second] = found.slots;
+  if (ctx.banishedIds.has(first.id) || ctx.banishedIds.has(second.id)) return undefined;
+  const spec = ACTIVE_SKILL_SPECS[first.id];
+  if (!spec) return undefined;
+  return {
+    id: `evolve:${found.pair.id}`,
+    kind: 'upgrade_skill',
+    targetId: first.id,
+    rarity: EVOLVE_RARITY,
+    titleKey: spec.name,
+    descriptionKey: 'skill.picker.level',
+    descriptionArgs: { n: first.level + 1 },
+    icon: spec.icon,
+    aspect: 'effect',
+    amount: 0,
+    effect: EVOLVE_EFFECT,
+    effectArgs: { partner: second.id },
+    focused: ctx.focusedIds.has(first.id),
+    badgeKey: RARITIES[EVOLVE_RARITY]?.name ?? 'Común',
+    subKey: 'skill.picker.level',
+    lines: [{ part: { aspect: 'effect', amount: 0, text: EVOLVE_EFFECT, textArgs: { partner: second.id } }, current: 0, base: 0 }],
+  };
+}
+
 /** 產生 3 張升級三選一卡牌（對齊 `Co.rollChoices`） */
 export function rollLevelUpChoices(ctx: LevelPickerRollContext): BattlePickerChoice[] {
   const upgrades = buildUpgradeChoices(ctx);
@@ -301,10 +331,10 @@ export function rollLevelUpChoices(ctx: LevelPickerRollContext): BattlePickerCho
     const learned = ctx.activeSkills.filter(slot => !slot.isBasic).length;
     const core = ctx.firstLevel && !learned ? fresh.findIndex(c => c.targetId === ctx.expedition?.core) : -1;
     if (core >= 0) picked.push(fresh.splice(core, 1)[0]!);
-    const threshold = buildThresholdChoice(ctx);
-    if (threshold) {
-      picked.push(threshold);
-      const dup = upgrades.findIndex(c => c.targetId === threshold.targetId);
+    for (const guaranteed of [buildEvolutionChoice(ctx), buildThresholdChoice(ctx)]) {
+      if (!guaranteed || picked.some(c => c.targetId === guaranteed.targetId)) continue;
+      picked.push(guaranteed);
+      const dup = upgrades.findIndex(c => c.targetId === guaranteed.targetId);
       if (dup >= 0) upgrades.splice(dup, 1);
     }
     // 兩個池分開抽。第三格先決定類別，避免大池改變混合輪的機率。
