@@ -1264,8 +1264,12 @@
     "totalWithBonus": "{total} ({bonus})",
     "cappedValue": "{value} (cap)",
     "history": "Upgrades",
+    "shieldAmount": "Shield",
     "talents": "Talents",
-    "basicAttack": "Basic attack"
+    "basicAttack": "Basic attack",
+    "sourceSelf": "this skill",
+    "sourcePeer": "{skill} · {talent}",
+    "fromSource": "{text} ({source})"
   },
   "tag": {
     "dark": "Dark",
@@ -1434,6 +1438,7 @@
     "moveSpeed": "+{0}% movement speed",
     "moveSpeedNegative": "-{0}% movement speed",
     "duration": "+{0}% duration",
+    "shield": "+{0}% shield",
     "splash": "+{0}% splash",
     "cone": "cone strike ({0}% of the damage to the others)",
     "proyectilSingular": "+{0} projectile",

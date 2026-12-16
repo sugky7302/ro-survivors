@@ -886,3 +886,31 @@ it.each([
   expect(hits[0].damage).toBeGreaterThan(0);
   expect(hits.map(hit => hit.damage / hits[0].damage)).toEqual(scales);
 });
+
+it('周圍沒有敵人時不開始詠唱，敵人出現才讀條；讀條開始後一定出手並進冷卻', () => {
+  const { host } = createMockHost();
+  const target = host.findNearestEnemy(500)!;
+  let present = false;
+  const hits: number[] = [];
+  const battle = {
+    ...host, expeditionAgi: 15,
+    findNearestEnemy: () => (present ? target : undefined),
+    findRandomEnemies: (count: number) => (present ? Array.from({ length: count }, () => target) : []),
+    dealDirectDamage: () => { hits.push(1); },
+    scheduleAction: (_: number, fn: () => void) => fn(),
+  } as typeof host;
+  const slot = createRuntimeSkillSlot('coldbolt', false);
+  slot.readyOnLearn = true;
+  for (let t = 0; t < 8000; t++) tickSkillSlot(slot, 1, battle);
+  expect(slot.casts).toBe(0);
+  expect(slot.castingMs).toBe(0);
+  expect(slot.cooldownMs).toBe(0);
+  present = true;
+  tickSkillSlot(slot, 20, battle);
+  expect(slot.castingMs).toBeGreaterThan(0);
+  present = false;
+  for (let t = 0; t < 2000; t += 20) tickSkillSlot(slot, 20, battle);
+  // 讀條結束時敵人已離開：不出手，但一定進冷卻。
+  expect(hits).toHaveLength(0);
+  expect(slot.cooldownMs).toBeGreaterThan(500);
+});

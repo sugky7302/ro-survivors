@@ -215,10 +215,8 @@ export function pickerActualValues(
   }
   if (choice.kind !== BattlePickerChoiceKind.UpgradeSkill || !preview?.skill?.before) return rows;
   const { before, after } = preview.skill;
-  if (before.damagePerHit || after.damagePerHit) {
-    compare('battle.ui.damagePerHit', number(Math.round(before.damagePerHit)), number(Math.round(after.damagePerHit)));
-    return rows;
-  }
+  // 技能卡片不再顯示每擊傷害，其他數值改由效果列呈現，這裡不重複列出。
+  if (before.damagePerHit || after.damagePerHit) return rows;
   if (before.cooldownMs !== after.cooldownMs || !rows.length) {
     compare('battle.ui.cooldown', number(before.cooldownMs / 1000) + ' s', number(after.cooldownMs / 1000) + ' s');
   }

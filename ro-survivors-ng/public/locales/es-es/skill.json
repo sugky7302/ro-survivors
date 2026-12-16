@@ -1264,8 +1264,12 @@
     "totalWithBonus": "{total} ({bonus})",
     "cappedValue": "{value} (tope)",
     "history": "Mejoras",
+    "shieldAmount": "Escudo",
     "talents": "Talentos",
-    "basicAttack": "Ataque básico"
+    "basicAttack": "Ataque básico",
+    "sourceSelf": "esta habilidad",
+    "sourcePeer": "{skill} · {talent}",
+    "fromSource": "{text} ({source})"
   },
   "tag": {
     "dark": "Oscuridad",
@@ -1434,6 +1438,7 @@
     "moveSpeed": "+{0}% de velocidad de movimiento",
     "moveSpeedNegative": "-{0}% de velocidad de movimiento",
     "duration": "+{0}% de duración",
+    "shield": "+{0}% escudo",
     "splash": "+{0}% de salpicadura",
     "cone": "golpe en cono ({0}% del daño a los demás)",
     "proyectilSingular": "+{0} proyectil",

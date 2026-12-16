@@ -117,6 +117,7 @@
     "afternoon": "Tarde",
     "dusk": "Anoitecer",
     "damagePerHit": "Dano por golpe",
+    "skillDamage": "Dano",
     "cooldown": "Recarga",
     "cast": "Conjuração",
     "critical": "Crítico",
@@ -182,6 +183,7 @@
     "total": "Total",
     "dps": "DPS",
     "totalDamage": "Dano total",
+    "skillDamageBonus": "Bônus de dano",
     "highestHit": "Golpe mais alto",
     "ofDamage": "% do dano",
     "dealingDamageSince": "Causa dano desde",
@@ -207,6 +209,7 @@
     "endTheRun": "Encerrar a partida",
     "youSurvived": "Você sobreviveu!",
     "youDied": "Você morreu",
+    "practiceBoss": "Praticar chefe ({boss})",
     "run": "Partida",
     "time": "Tempo",
     "runLevel": "Nível na partida",
@@ -246,7 +249,6 @@
     "progressTitle": "Progresso da aventura",
     "again": "Nova expedição",
     "adjust": "Ajustar equipamento",
-    "practiceBoss": "Praticar chefe",
     "job": "Classe"
   },
   "announcement": {

@@ -112,5 +112,21 @@
   "maya": {
     "challenge": "Fight Maya",
     "queued": "Maya selected. Practice progress is temporary."
+  },
+  "bossPractice": {
+    "title": "Boss Practice",
+    "attempt": "Attempt {n}",
+    "noReward": "Practice grants no rewards and does not affect real progress.",
+    "retry": "Try again",
+    "empty": "No boss to practice yet. After a boss appears in a real expedition, the result screen offers Practice Boss.",
+    "result": {
+      "victory": "Boss defeated",
+      "dead": "Fell during practice",
+      "timeout": "Time is up",
+      "bossLeft": "{boss} has {percent}% HP left",
+      "time": "Practice time",
+      "damage": "Boss damage",
+      "dps": "Average DPS"
+    }
   }
 }

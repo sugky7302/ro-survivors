@@ -305,9 +305,9 @@ export class BattleHudComponent {
    */
   protected readonly hpTone = computed(() => hpBarTone(this.hpPct() / 100));
 
-  /** 顯示玩家或首領的血量。剩餘生命量無條件進位。 */
-  protected hpText({ hp, maxHp }: Pick<BattleHudView, 'hp' | 'maxHp'> = this.view()): string {
-    return `${this.numberText(Math.ceil(hp))} / ${this.numberText(maxHp)}`;
+  /** 顯示玩家或首領的血量。剩餘生命量無條件進位；有護盾時分子為生命加護盾（例如 106+95 顯示 201 / 106）。 */
+  protected hpText({ hp, maxHp, shield }: Pick<BattleHudView, 'hp' | 'maxHp'> & { shield?: number } = this.view()): string {
+    return `${this.numberText(Math.ceil(hp + Math.max(0, shield ?? 0)))} / ${this.numberText(maxHp)}`;
   }
 
   /** 顯示目前偏好指定的整數格式。 */

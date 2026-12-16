@@ -117,6 +117,7 @@
     "afternoon": "下午",
     "dusk": "黃昏",
     "damagePerHit": "每擊傷害",
+    "skillDamage": "傷害",
     "cooldown": "冷卻",
     "cast": "詠唱",
     "critical": "暴擊",
@@ -182,6 +183,7 @@
     "total": "總計",
     "dps": "DPS",
     "totalDamage": "總傷害",
+    "skillDamageBonus": "傷害加成",
     "highestHit": "最高單擊",
     "ofDamage": "傷害 %",
     "dealingDamageSince": "開始造成傷害",
@@ -207,6 +209,7 @@
     "endTheRun": "結束本局",
     "youSurvived": "你存活下來了！",
     "youDied": "你死了",
+    "practiceBoss": "練習首領（{boss}）",
     "run": "本局",
     "time": "時間",
     "runLevel": "本局等級",
@@ -246,7 +249,6 @@
     "progressTitle": "冒險進度",
     "again": "再次遠征",
     "adjust": "調整配置",
-    "practiceBoss": "練習首領",
     "job": "職業"
   },
   "announcement": {

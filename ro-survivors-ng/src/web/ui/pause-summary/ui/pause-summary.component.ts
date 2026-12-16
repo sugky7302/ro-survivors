@@ -313,8 +313,8 @@ export interface PauseSummaryView {
               <button roButton variant="primary" type="button" data-testid="summary-again" (click)="again.emit()">{{ 'battle.summary.again' | translate }}</button>
               <button roButton type="button" data-testid="summary-adjust" (click)="adjust.emit()">{{ 'battle.summary.adjust' | translate }}</button>
             }
-            @if (canPracticeBoss()) {
-              <button roButton type="button" data-testid="summary-practice" (click)="practiceBoss.emit()">{{ 'battle.summary.practiceBoss' | translate }}</button>
+            @if (practiceBoss(); as boss) {
+              <button roButton type="button" data-testid="summary-practice" (click)="practice.emit()">{{ 'battle.summary.practiceBoss' | translate: { boss } }}</button>
             }
             <button roButton [attr.variant]="canRerun() ? null : 'primary'" type="button" (click)="confirm.emit()">{{ 'battle.summary.backToCharacter' | translate }}</button>
           </div>
@@ -396,6 +396,8 @@ export class PauseSummaryComponent {
   readonly endless = input(false);
   readonly floorMode = input(false);
   readonly saveUsed = input(false);
+  /** 有首領練習快照時為首領名稱，否則為 null。 */
+  readonly practiceBoss = input<string | null>(null);
   private readonly preferences = inject(PlayerPreferencesRepository);
   readonly summary = input<PauseSummaryView | null>(null);
   /** 暫停時顯示已取得的本局戰利品。 */
@@ -405,19 +407,16 @@ export class PauseSummaryComponent {
   @Output() openOptions = new EventEmitter<void>();
   @Output() abort = new EventEmitter<void>();
   @Output() confirm = new EventEmitter<void>();
+  @Output() practice = new EventEmitter<void>();
   @Output() suspend = new EventEmitter<void>();
   @Output() continueFloor = new EventEmitter<number>();
   /** 以同一組設定立刻再出發。 */
   @Output() again = new EventEmitter<void>();
   /** 回到角色配置頁調整技能與裝備。 */
   @Output() adjust = new EventEmitter<void>();
-  /** 以首領登場時的快照無獎勵重打（T50 接上後才開放）。 */
-  @Output() practiceBoss = new EventEmitter<void>();
 
   /** 本局能否再次出發；無盡之塔、劇情與重播不提供。 */
   readonly canRerun = input(false);
-  /** 本局是否有可用的首領練習快照。 */
-  readonly canPracticeBoss = input(false);
 
   /** 依結束原因選擇結算標題的語系鍵。 */
   protected titleKey(outcome: PauseSummaryView['outcome']): string {

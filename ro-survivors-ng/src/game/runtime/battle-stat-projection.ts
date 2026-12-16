@@ -1,4 +1,5 @@
 import { expeditionAttack, sharedRunSkillPeers } from '../skills/skill-modifiers';
+import { PSI_MANTLE_DURATION_MS, PSI_MANTLE_SHIELD } from '../skills/casts/mage/psi-mantle';
 import type { BattleSkillUpgradeEntry } from '../skills/skill-state';
 import { AGI_HASTE_PER_POINT } from '../combat/combat.constants';
 import { hasteFactor } from '../combat/cast-time';
@@ -37,10 +38,24 @@ type BattleStatProjection = Pick<BattleSimulationContext,
 /** 讀取目前技能、角色數值和增益。查詢不推進模擬。 */
 export function getSkillTooltipStats(this: BattleStatProjection, id: string): ReturnType<typeof skillTooltipStats> {
   const slot = this.skills.find((skill) => skill.id === id);
-  return slot && skillTooltipStats(
+  const info = slot && skillTooltipStats(
     slot, this.skills, this.stats, this.derived, this.getBuffSnapshot(), this.difficulty.easy === 1,
     { expeditionAgi: this.config.phasedSkills ? this.stats.agi : undefined, overflowRules: this.overflowRules, multiTargetRules: this.multiTargetRules },
   );
+  if (!info || id !== 'psi_mantle') return info;
+  // 能量外套的「持續時間成長」實際放大的是護盾量，持續時間本身固定；改列實際數值，不顯示百分比加成。
+  const bonus = info.detail.find((row) => row.labelKey === 'skill.tooltip.duration' && 'value' in row && row.format === 'modifier');
+  const durationFactor = 1 + (bonus && 'value' in bonus ? bonus.value : 0);
+  const { intFactor, maxHpFactor, minShield } = PSI_MANTLE_SHIELD;
+  const shield = Math.max(minShield, Math.round((this.stats.int * intFactor + this.stats.maxHp * maxHpFactor) * durationFactor));
+  return {
+    ...info,
+    detail: [
+      ...info.detail.filter((row) => row.labelKey !== 'skill.tooltip.duration'),
+      { labelKey: 'skill.tooltip.shieldAmount', value: shield },
+      { labelKey: 'skill.tooltip.duration', value: PSI_MANTLE_DURATION_MS / 1000, format: 'seconds' },
+    ],
+  };
 }
 
 /** 用正式技能及角色規則預算單張卡。預覽不改動技能歷程、道具槽或隨機狀態。 */
@@ -211,13 +226,36 @@ export function statWindowBreakdown(this: BattleStatProjection) {
   };
 }
 
+/** 導管類天賦共享來的強化，依來源技能分開。 */
+export interface SharedSkillUpgradeGroup {
+  /** 強化原本所屬的技能。 */
+  readonly skillId: string;
+  /** 促成共享的天賦名稱鍵；找不到時省略。 */
+  readonly talentNameKey?: string;
+  readonly history: readonly BattleSkillUpgradeEntry[];
+  readonly damage: number;
+}
+
+const BOLT_ORDER = ['firebolt', 'coldbolt', 'lightning'] as const;
+
 /** 導管類天賦共享給這招的其他箭術強化（歷程與傷害加成）。查詢不推進模擬。 */
 export function getSharedSkillUpgrades(this: BattleStatProjection, skillId: string): {
-  readonly history: BattleSkillUpgradeEntry[]; readonly damage: number;
+  readonly history: BattleSkillUpgradeEntry[]; readonly damage: number; readonly groups: SharedSkillUpgradeGroup[];
 } {
   const slot = this.skills.find((skill) => skill.id === skillId);
   const peers = slot ? sharedRunSkillPeers(slot, this.skills, this.derived) : [];
-  return { history: peers.flatMap((peer) => peer.history), damage: peers.reduce((sum, peer) => sum + peer.mods.dmg, 0) };
+  // 找出讓這招共享的天賦：冰系全體共享，或對應本招元素的導管。
+  const bit = 1 << Math.max(0, BOLT_ORDER.findIndex((id) => id === skillId));
+  let talentNameKey: string | undefined;
+  for (const id of Object.keys(this.config.expeditionPlan?.pickedTalents ?? {})) {
+    const stat = TALENT_CATALOG[id]?.statPerRank;
+    if (!stat) continue;
+    if (stat['allColdBolt'] || ((stat['boltConduit'] ?? 0) & bit)) { talentNameKey = TALENT_CATALOG[id]!.nameKey; break; }
+  }
+  const groups = peers.map((peer) => ({
+    skillId: peer.id, ...(talentNameKey && { talentNameKey }), history: peer.history, damage: peer.mods.dmg,
+  }));
+  return { history: peers.flatMap((peer) => peer.history), damage: peers.reduce((sum, peer) => sum + peer.mods.dmg, 0), groups };
 }
 
 /** 技能提示列出的已選天賦。 */

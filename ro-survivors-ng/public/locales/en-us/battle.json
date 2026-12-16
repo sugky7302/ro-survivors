@@ -117,6 +117,7 @@
     "afternoon": "Afternoon",
     "dusk": "Dusk",
     "damagePerHit": "Damage per hit",
+    "skillDamage": "Damage",
     "cooldown": "Cooldown",
     "cast": "Cast",
     "critical": "Critical",
@@ -182,6 +183,7 @@
     "total": "Total",
     "dps": "DPS",
     "totalDamage": "Total damage",
+    "skillDamageBonus": "Damage bonus",
     "highestHit": "Highest hit",
     "ofDamage": "% of damage",
     "dealingDamageSince": "Dealing damage since",
@@ -207,6 +209,7 @@
     "endTheRun": "End the run",
     "youSurvived": "You survived!",
     "youDied": "You died",
+    "practiceBoss": "Practice boss ({boss})",
     "run": "Run",
     "time": "Time",
     "runLevel": "Run level",
@@ -246,7 +249,6 @@
     "progressTitle": "Adventure progress",
     "again": "Run again",
     "adjust": "Adjust setup",
-    "practiceBoss": "Practice boss",
     "job": "Job"
   },
   "announcement": {
