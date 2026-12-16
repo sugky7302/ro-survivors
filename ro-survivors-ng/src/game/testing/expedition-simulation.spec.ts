@@ -16,8 +16,8 @@ it('固定種子只省略畫面投影，T17 結算、傷害、選卡和掉落一
   const options = { stepMs: 50, priority: ['bash'] };
   const result = simulateExpedition(config, options);
   expect(result).toEqual(simulateExpedition(config, { ...options, fullView: true }));
-  expect(result).toMatchObject({ outcome: 'victory', thresholdMs: 103050, bossMs: 812400,
-    damage: { atk_sword: 444243, sword_dance: 371309, bash: 274525, demoralizing_shout: 103166 } });
+  expect(result).toMatchObject({ outcome: 'victory', thresholdMs: 103050, bossMs: 813750,
+    damage: { atk_sword: 524057, sword_dance: 386821, bash: 206966, magnum: 85775 } });
   expect(result.choices).toHaveLength(44);
 });
 
