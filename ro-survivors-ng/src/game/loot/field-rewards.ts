@@ -1,7 +1,6 @@
 import { createMulberry32 } from '@engine';
 import { fieldTable } from '../difficulty/hunt-rewards';
 import { BASE_AFFIX_STATS } from '../equipment/base-progress';
-import { SKILL_LEVEL_NAMES } from '../equipment/skill-level-affix.rules';
 import { recordSettledRun, type AccountStash, type GearInstance } from '../inventory/account-stash';
 import type { Hunt } from '../modes/expedition/hunt';
 import { getWorldEntryForStage } from '../stages/world-map.catalog';
@@ -22,7 +21,8 @@ export const MVP_LEGENDARY: Readonly<Record<string, readonly string[]>> = {
   timeholder: ['silent_watch', 'spark'], lab_hunter: ['hunter_instinct', 'hoard'],
 };
 
-const shardKeys = [...BASE_AFFIX_STATS, ...Object.keys(SKILL_LEVEL_NAMES).map(id => 'skillLevel.' + id)];
+// 技能等級詞綴已停用，不再掉落對應碎片。
+const shardKeys = [...BASE_AFFIX_STATS];
 
 /** 遠征結算只攜帶本局新增量。金幣已計入本局總額。 */
 export interface FieldRewards {
@@ -69,7 +69,7 @@ export function settleField(input: {
     affixShards[key] = 1;
   }
   const stone = table === 1 ? 2 : 3;
-  const ores = table === 1 ? [984, 985] : [7620, 7619, 1011];
+  const ores = table === 1 ? [984, 985] : [1011];
   for (let i = 0; i < Math.floor(input.kills / 100); i++) {
     const key = shardKeys[Math.floor(rng() * shardKeys.length)]!;
     affixShards[key] = (affixShards[key] ?? 0) + 1;
