@@ -162,7 +162,9 @@ export function applyPickerChoice(this: BattlePickerRolls, choice: BattlePickerC
       if (this.skills.filter(skill => !skill.isBasic).length >= maxSkillSlotsForRank(this.derived.jobRank)) return;
       if (ACTIVE_SKILL_SPECS[choice.targetId]) {
         if (!this.skills.some((s) => s.id === choice.targetId)) {
-          this.skills.push(createRuntimeSkillSlot(choice.targetId, false));
+          const learned = createRuntimeSkillSlot(choice.targetId, false);
+          learned.readyOnLearn = true;
+          this.skills.push(learned);
           if (!this.skillSlots.includes(choice.targetId)) {
             this.skillSlots.push(choice.targetId);
           }

@@ -2,8 +2,8 @@ import { describe, expect, it, vi, afterEach } from 'vitest';
 import { InputRouter } from './input-router';
 
 /** 依測試指定的軸與按鈕模擬標準手把。 */
-function fakePad(over: Partial<{ axes: number[]; buttons: { pressed: boolean }[] }> = {}): { axes: number[]; buttons: { pressed: boolean }[] } {
-  return { axes: [0, 0, 0, 0], buttons: [], ...over };
+function fakePad(over: Partial<{ axes: number[]; buttons: { pressed: boolean }[]; mapping: string }> = {}) {
+  return { axes: [0, 0, 0, 0], buttons: [] as { pressed: boolean }[], connected: true, mapping: 'standard', ...over };
 }
 
 describe('InputRouter gamepad 開關', () => {
@@ -20,6 +20,12 @@ describe('InputRouter gamepad 開關', () => {
     expect(off.move.x).toBe(0);
     expect(off.camera.rotateAxis).toBe(0);
     expect(off.camera.zoomAxis).toBe(0);
+  });
+
+  it('非標準對應的 HID 裝置不產生移動，避免靜止軸值讓角色自己走', () => {
+    vi.stubGlobal('navigator', { getGamepads: () => [fakePad({ axes: [-1, 1, 0, 0], mapping: '' }) as never] });
+    const router = new InputRouter(window, { gamepadEnabled: true });
+    expect(router.readIntent().move).toEqual({ x: 0, y: 0 });
   });
 
   it('右搖桿上下產生連續縮放軸，LB/RB 產生旋轉軸', () => {
@@ -244,7 +250,7 @@ it('滑鼠與觸控使用相同畫布座標，放開或取消指標後不再取�
     canvas.dispatchEvent(new PointerEvent('pointerdown', mouse));
     expect(onPoint).toHaveBeenCalledExactlyOnceWith(30, 40);
     input.applyPointer(null, 0.01);
-    canvas.dispatchEvent(new PointerEvent('pointermove', { ...mouse, clientX: 60 }));
+    canvas.dispatchEvent(new PointerEvent('pointermove', { ...mouse, clientX: 60, buttons: 1 }));
     input.applyPointer(null, 0.1);
     expect(onPoint).toHaveBeenCalledTimes(2);
     input.applyPointer(null, 0.03);
@@ -288,5 +294,37 @@ it('選單接管時清空鍵盤、滾輪與滑鼠，手把等到重新掛載才�
   } finally {
     input.detach();
     vi.unstubAllGlobals();
+  }
+});
+
+describe('InputRouter 失焦清除按鍵', () => {
+  it('按住方向鍵時視窗失焦，不會卡住移動', () => {
+    const router = new InputRouter(window, { gamepadEnabled: false });
+    router.attach();
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyA' }));
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyS' }));
+    expect(router.readIntent().move).not.toEqual({ x: 0, y: 0 });
+    window.dispatchEvent(new Event('blur'));
+    expect(router.readIntent().move).toEqual({ x: 0, y: 0 });
+    router.detach();
+  });
+});
+
+it('在視窗外放開左鍵收不到 pointerup，回到畫布時沒按著就停止跟隨', () => {
+  const canvas = document.createElement('canvas');
+  vi.spyOn(canvas, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 640, 360));
+  const onPoint = vi.fn();
+  const input = new InputRouter(canvas, { onPoint });
+  input.attach();
+  try {
+    const mouse = { pointerType: 'mouse', button: 0, clientX: 40, clientY: 60 };
+    canvas.dispatchEvent(new PointerEvent('pointerdown', mouse));
+    canvas.dispatchEvent(new PointerEvent('pointermove', { ...mouse, buttons: 0 }));
+    onPoint.mockClear();
+    input.applyPointer(null, 1);
+    expect(onPoint).not.toHaveBeenCalled();
+  } finally {
+    input.detach();
+    vi.restoreAllMocks();
   }
 });

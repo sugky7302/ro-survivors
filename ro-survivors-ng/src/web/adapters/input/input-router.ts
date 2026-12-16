@@ -88,11 +88,18 @@ export class InputRouter {
     const keyup = (event: KeyboardEvent): void => {
       this.pressed.delete(event.code);
     };
+    /** 視窗失焦或分頁隱藏時收不到 keyup 與 pointerup，必須清掉，否則角色會一直走。 */
+    const release = (): void => this.clearKeyboard();
+    const hidden = (): void => { if (win.document.hidden) this.clearKeyboard(); };
     win.addEventListener('keydown', keydown);
     win.addEventListener('keyup', keyup);
+    win.addEventListener('blur', release);
+    win.document.addEventListener('visibilitychange', hidden);
     this.cleanups.push(() => {
       win.removeEventListener('keydown', keydown);
       win.removeEventListener('keyup', keyup);
+      win.removeEventListener('blur', release);
+      win.document.removeEventListener('visibilitychange', hidden);
     });
 
     if (this.target instanceof HTMLElement) {
@@ -124,6 +131,8 @@ export class InputRouter {
       };
       /** 追蹤按住的滑鼠或已登記的觸點，略過其他游標。 */
       const move = (event: PointerEvent): void => {
+        // 在視窗外放開滑鼠時收不到 pointerup；沒按著左鍵就停止跟隨。
+        if (this.mouse && event.pointerType === 'mouse' && (event.buttons & 1) === 0) this.mouse = undefined;
         if (this.mouse && event.pointerType === 'mouse') {
           const rect = el.getBoundingClientRect();
           this.mouse.x = event.clientX - rect.left;
@@ -275,7 +284,8 @@ export class InputRouter {
   /** 取得第一支可用手把，裝置不支援時回傳空值。 */
   private firstGamepad(): Gamepad | null {
     if (typeof navigator === 'undefined' || typeof navigator.getGamepads !== 'function') return null;
-    return navigator.getGamepads().find((pad) => pad !== null) ?? null;
+    // 只接受標準對應的手把；非標準的 HID 裝置靜止時軸值不為 0，會讓角色自己走。
+    return navigator.getGamepads().find((pad) => pad !== null && pad.connected && pad.mapping === 'standard') ?? null;
   }
 
   /** 依觸點數量切換單指搖桿與雙指縮放，清空過期手勢。 */
