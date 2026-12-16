@@ -58,6 +58,20 @@ describe('符文盤接入戰鬥', () => {
   });
 });
 
+describe('指名技能權重', () => {
+  it('放上指名技能的符文後，該招列入符文加權，拆下即消失', () => {
+    const input = (character: Character) => ({
+      character, stash: normalizeAccountStash({}), runLevel: 1, passives: {}, runItems: {},
+      agiDexBuff: 0, easyMode: false, expandedContent: false,
+    });
+    const hero = swordsman();
+    const withBoard = { ...hero, runeBoard: boardWithBash(hero, 1) };
+    expect(computeBattleStats(input(withBoard)).loadout.runeSkillIds).toContain('bash');
+    expect(computeBattleStats(input({ ...hero, runeBoard: { ...withBoard.runeBoard, layouts: [[]] } })).loadout.runeSkillIds ?? [])
+      .not.toContain('bash');
+  });
+});
+
 describe('舊天賦轉符文盤', () => {
   it('有符文的節點轉成符文並保留階數，純基本屬性節點被捨棄', () => {
     const hero = swordsman({ jobLevel: 40, talents: { 'swordsman.0.bash_dmg': 3, 'swordsman.0.sword_mastery': 5 } });
