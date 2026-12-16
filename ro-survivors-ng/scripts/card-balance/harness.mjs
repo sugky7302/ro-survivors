@@ -58,7 +58,7 @@ export function outfit({ job, spec = 0, tier = 2, level = 40, armor = true }) {
  * onPick(sim, card, n) 可選，用於接上真實卡片資料。
  */
 export function run({ job = 'hunter', spec = 0, tier = 2, level = 40, armor = true, difficulty = 'normal',
-  seed = 1, stageId = 'prontera', hitLog, offerLog, forceItem, mech, prio = [], prioFirst = false, forceSkill, sample, v2, boltPerLevel, budget = {}, strategy = 'single', onPick, maxDr = 0.6 }) {
+  seed = 1, stageId = 'prontera', hitLog, offerLog, forceItem, mech, prio = [], prioFirst = false, forceSkill, sample, tickHook, density = 1, aoeBonus = 0, v2, boltPerLevel, budget = {}, strategy = 'single', onPick, maxDr = 0.6 }) {
   const { character, core, stash } = outfit({ job, spec, tier, level, armor });
   const settings = applyHuntLevel(DEFAULT_DIFFICULTY, difficulty);
   const hunt = prepareHunt(getWorldEntryForStage(stageId, true), settings);
@@ -69,6 +69,11 @@ export function run({ job = 'hunter', spec = 0, tier = 2, level = 40, armor = tr
   const sim = new DefaultBattleSimulator();
   sim.init(initial);
   const basic = sim.skills[0].id;
+  if (density !== 1) {
+    // 探針專用：縮放每秒生成數與同場上限（只改工作副本的運行時資料）
+    for (const w of sim.waveState.script.waves) { w.perSecond *= density; w.maxAlive = Math.max(1, Math.round(w.maxAlive * density)); }
+  }
+  const aoeSeen = new Set();
   const DEFENSE_ITEMS = ['e_armor', 'p_armor', 'e_hp', 'p_hp', 'p_regen', 'b_regen', 'b_lifesteal', 'e_dodge'];
   // single＝只優先核心技能；defense＝核心技能加上寶箱優先拿防禦類消耗品
   const priority0 = strategy === 'basic' ? ['basic'] : strategy === 'single' ? [core]
@@ -80,7 +85,7 @@ export function run({ job = 'hunter', spec = 0, tier = 2, level = 40, armor = tr
   let picks = 0;
   let dr = 1;
   const origHurt = sim.hurtPlayer;
-  sim.hurtPlayer = function (raw, ...rest) { hitLog?.push([Math.round(sim.elapsedMs / 1000), Math.round(raw)]); return origHurt.call(this, raw * dr, ...rest); };
+  sim.hurtPlayer = function (raw, ...rest) { hitLog?.push([Math.round(sim.elapsedMs / 1000), Math.round(raw), rest[0]?.defId ?? '?', rest[0]?.tier ?? '']); return origHurt.call(this, raw * dr, ...rest); };
   const timeline = [];
   let forced = 0, forceOffered = false, forcedIdx = -1;
   const picked = [];
@@ -148,8 +153,16 @@ export function run({ job = 'hunter', spec = 0, tier = 2, level = 40, armor = tr
           slot.mods = addSkillMod(slot.mods, { count: cardCount + auto - slot.mods.count });
         }
       }
+      if (aoeBonus) {
+        // 探針專用：範圍技能（aoe／zone）傷害一次性 +aoeBonus
+        for (const sl of sim.skills) {
+          const t = ACTIVE_SKILL_SPECS[sl.id]?.type;
+          if (!sl.isBasic && (t === 'aoe' || t === 'zone') && !aoeSeen.has(sl.id)) { aoeSeen.add(sl.id); sl.mods = addSkillMod(sl.mods, { dmg: aoeBonus }); }
+        }
+      }
       onPick?.(sim, card, picks);
     }
+    tickHook?.(sim);
     if (sample && tick % 1800 === 0) sample(sim);
     if (sim.shield > maxShield) maxShield = sim.shield;
     if (tick % 3600 === 0) timeline.push({ s: Math.round(sim.elapsedMs / 1000), lv: sim.level, hp: Math.round(sim.hp) });
@@ -157,6 +170,7 @@ export function run({ job = 'hunter', spec = 0, tier = 2, level = 40, armor = tr
   const r = sim.summary;
   if (!r || r.aborted) throw new Error('未正常結算');
   const items = {}; for (const c of picked) if (c.kind === 'run_item') items[c.targetId] = (items[c.targetId] ?? 0) + 1;
-  return { maxShield: Math.round(maxShield), mantleCasts: sim.skills.find(x => x.id === 'psi_mantle')?.casts ?? 0, items, mechs, outcome: r.victory ? 'victory' : 'death', seed, elapsedMs: r.elapsedMs, level: r.levelReached, kills: r.kills, picks,
+  const boss = sim.monsters.find(m => m.defId === 'mastering' && !m.dead);
+  return { bossLeft: boss ? Math.round(boss.hp / (boss.maxHp ?? boss.hp) * 100) : null, maxShield: Math.round(maxShield), mantleCasts: sim.skills.find(x => x.id === 'psi_mantle')?.casts ?? 0, items, mechs, outcome: r.victory ? 'victory' : 'death', seed, elapsedMs: r.elapsedMs, level: r.levelReached, kills: r.kills, picks,
     bossMs: sim.mvpsDefeated.length ? 1 : null, timeline };
 }
