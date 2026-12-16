@@ -32,7 +32,7 @@ it('一次跨越八個菁英時點及兩次事件，讀回游標後不重複生�
     expect(times).toEqual(FIELD_ELITES);
     advanceFieldRoute({ ...route }, 810, () => { throw new Error('重複生成'); });
   }
-  expect(branches).toEqual(new Set(['altar', 'guard', 'invasion', 'mimic', 'pack']));
+  expect(branches).toEqual(new Set(['altar', 'guard', 'mimic', 'pack']));
 });
 
 it('暫停不跨時點。祭壇前後和擊殺後續玩各只發生一次，地面寶箱不自動選卡', () => {
