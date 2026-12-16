@@ -12,6 +12,26 @@ const chrome = process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Conte
 const email = "player@example.test";
 const owner = randomUUID();
 const testToken = "test-cloud-session";
+const authUser = {id: owner, email, aud: "authenticated", app_metadata: {}, user_metadata: {}};
+const authResponse = {access_token: testToken, refresh_token: "test-refresh-token", expires_in: 3600, user: authUser};
+const firstPassword = "Test-123";
+const updatedPassword = "Edit-234";
+const resetPassword = "Next-456";
+let password;
+let pendingSignup;
+let signupRequests = 0;
+let signupResends = 0;
+let signupFailure;
+let resendFailure;
+let claimedId;
+let lastOtpCreatesUser;
+let otpRequests = 0;
+const gameEmailRedirect = "https://xaidating.com/auth/callback?client=ro-survivors";
+const gameEmailSubject = "RO Survivors 登入驗證碼";
+const signupEmailSubject = "RO Survivors 註冊驗證碼";
+const resetEmailRedirect = "https://xaidating.com/auth/callback?client=ro-survivors-reset-password";
+const resetEmailSubject = "RO Survivors 重設密碼驗證碼";
+let lastOtpRedirect;
 const charactersKey = "ro-survivors.characters.v1";
 const errors = [];
 let browser;
@@ -89,8 +109,9 @@ async function startDevice(base, viewport, seed, enabled = true) {
         assert.equal(payload.email, email);
         assert.equal(url.searchParams.get("redirect_to"), gameEmailRedirect);
         signupRequests++;
+        if (signupFailure) return route.fulfill(signupFailure);
         if (!password) pendingSignup = payload.password;
-        return route.fulfill({json: authUser});
+        return route.fulfill({json: {...authUser, identities: password ? [] : [{provider:"email"}]}});
       }
       if (url.pathname.endsWith("/resend")) {
         assert.equal(payload.type, "signup");
@@ -98,6 +119,7 @@ async function startDevice(base, viewport, seed, enabled = true) {
         assert.equal(payload.password, undefined);
         assert.equal(url.searchParams.get("redirect_to"), gameEmailRedirect);
         signupResends++;
+        if (resendFailure) return route.fulfill(resendFailure);
         return route.fulfill({json: {}});
       }
       if (url.pathname.endsWith("/otp")) {
@@ -490,8 +512,113 @@ async function openCloudAccount(page) {
   return dialog;
 }
 
-const backUp = /備份這台裝置|Back up this device|Subir progreso/;
-const replace = /覆蓋雲端備份|Replace cloud backup|Reemplazar respaldo/;
+async function advanceTime(page, seconds) {
+  const now = await page.evaluate(() => Date.now());
+  await page.clock.setFixedTime(new Date(now + seconds * 1000));
+}
+
+async function assertCountdown(panel) {
+  const waiting = panel.getByRole("button", {name: /重新寄送（\d+ 秒）/});
+  await waiting.waitFor({timeout: 4000});
+  assert.ok(await waiting.isDisabled());
+  return waiting;
+}
+
+async function verifyExistingAccount(base) {
+  const page = await startDevice(base, {width: 390, height: 740}, null);
+  const registration = page.locator("#sp-register-panel");
+  const login = page.locator("#sp-login-panel");
+  const originalPassword = password;
+  const before = [signupResends, otpRequests];
+  for (const error of [null, "user_already_exists", "email_exists"]) {
+    signupFailure = error ? {status: 422, json: {error_code: error, code: 422, msg: "User already registered"}} : null;
+    await page.locator("#sp-register-tab").click();
+    await registration.locator("input[name=email]").fill(email);
+    await registration.locator("input[name=password]").fill("test-new-password");
+    await registration.locator("input[name=confirmPassword]").fill("test-new-password");
+    await registration.getByRole("button", {name: "註冊帳號", exact: true}).click();
+    await login.getByText("此信箱已註冊，請登入或使用「忘記密碼」。").waitFor({timeout: 5000});
+    assert.equal(await page.locator("#sp-login-tab").getAttribute("aria-selected"), "true");
+    assert.equal(await login.locator("input[name=email]").inputValue(), email);
+    assert.equal(await login.locator("input[name=password]").inputValue(), "");
+    assert.equal(await page.locator('input[autocomplete="one-time-code"]:visible').count(), 0);
+    assert.ok(await login.getByRole("button", {name: "登入", exact: true}).isEnabled());
+    assert.deepEqual([signupResends, otpRequests], before);
+    assert.equal(password, originalPassword);
+  }
+  signupFailure = null;
+  await login.getByRole("button", {name:"忘記密碼"}).click();
+  assert.equal(await login.locator("input[name=email]").inputValue(), email);
+  assert.ok(await login.getByRole("button", {name:"寄送驗證碼"}).isEnabled());
+
+  // A code was already sent from another device. Use Auth's remaining
+  // seconds, not a fresh minute. A duplicate response must leave the OTP view.
+  await page.clock.setFixedTime(new Date());
+  signupFailure = {status:429,json:{code:429,error_code:"over_email_send_rate_limit",
+    msg:"For security purposes, you can only request this after 17 seconds."}};
+  await page.locator("#sp-register-tab").click();
+  await registration.locator("input[name=email]").fill(email);
+  await registration.locator("input[name=password]").fill(firstPassword);
+  await registration.locator("input[name=confirmPassword]").fill(firstPassword);
+  await registration.getByRole("button", {name: "註冊帳號", exact:true}).click();
+  const remaining = await assertCountdown(registration);
+  assert.equal(await remaining.textContent(), "重新寄送（17 秒）");
+  signupFailure = null;
+  resendFailure = {status:422, json:{error_code:"email_exists", msg:"Email already exists"}};
+  await advanceTime(page, 17);
+  await registration.getByRole("button", {name:"重新寄送", exact:true}).click();
+  await login.getByText(/此信箱已註冊/).waitFor({timeout: 5000});
+  assert.equal(await login.locator("input[name=email]").inputValue(), email);
+  assert.equal(await page.locator('input[name=code]:visible').count(), 0);
+  resendFailure = null;
+  await page.context().close();
+}
+
+async function verifyPasswordChange(dialog, {forgot = false, wrongFirst = false} = {}) {
+  if (forgot) {
+    await dialog.getByRole("button", {name: "忘記密碼"}).click();
+    await dialog.locator('input[name="email"]').fill(email);
+  } else {
+    await dialog.getByRole("button", {name: "設定／更改密碼"}).click();
+  }
+  await dialog.getByText(/寄件者會顯示為 RO Survivors/).waitFor();
+  await dialog.getByRole("button", {name: "寄送驗證碼"}).click();
+  const code = dialog.locator('input[autocomplete="one-time-code"]');
+  await code.waitFor();
+  await assertCountdown(dialog);
+  const expectedRedirect = forgot ? resetEmailRedirect : gameEmailRedirect;
+  assert.equal(lastOtpRedirect, expectedRedirect);
+  assert.match(await dialog.innerText(), new RegExp(forgot ? resetEmailSubject : gameEmailSubject));
+  assert.doesNotMatch(await dialog.innerText(), new RegExp(forgot ? gameEmailSubject : resetEmailSubject));
+  assert.doesNotMatch(await dialog.innerText(), new RegExp(signupEmailSubject));
+  assert.equal(lastOtpCreatesUser, false);
+  if (wrongFirst) {
+    await code.fill("000000");
+    await code.press("Enter");
+    await dialog.locator("#cloud-save-status[data-error]").waitFor();
+    await assertCountdown(dialog);
+    lastOtpRedirect = undefined;
+    await advanceTime(dialog.page(), 61);
+    await dialog.getByRole("button", {name: "重新寄送", exact:true}).click();
+    await assertCountdown(dialog);
+  }
+  await code.fill("083912");
+  assert.equal(lastOtpRedirect, expectedRedirect);
+  await dialog.getByRole("button", {name: "確認驗證碼"}).click();
+  await dialog.locator('input[name="confirmPassword"]').waitFor();
+  assert.doesNotMatch(await dialog.innerText(), /xAI Dating/i);
+}
+
+async function saveNewPassword(dialog, next) {
+  await dialog.getByText("密碼請至少輸入 8 個字元。", {exact: true}).waitFor();
+  await dialog.locator('input[name="password"]').fill(next);
+  await dialog.locator('input[name="confirmPassword"]').fill(next);
+  await dialog.getByRole("button", {name: /儲存密碼|Save password/}).click();
+  await dialog.getByText(/密碼已儲存|密碼已更新|Password saved|Password updated/).waitFor();
+}
+
+const synced = /進度已同步|Progress synced|Partida sincronizada/;
+const conflict = /本機和雲端進度不同|Local and cloud progress differ|La partida local y la de la nube/;
 const fetchBackup = /還原雲端備份|Restore backup|Restaurar respaldo/;
 
 try {
@@ -573,6 +700,7 @@ try {
   await account.getByText("兩次輸入的密碼不同。").waitFor();
   assert.equal(signupRequests, 0);
   await account.locator('input[name="confirmPassword"]').fill(firstPassword);
+  await origin.clock.setFixedTime(new Date());
   await account.getByRole("button", {name: "註冊帳號", exact: true}).click();
   const registrationCode = account.locator('input[autocomplete="one-time-code"]');
   await registrationCode.waitFor();
@@ -581,7 +709,30 @@ try {
   assert.doesNotMatch(await account.innerText(), /xAI Dating|使用密碼登入|返回登入/i);
   assert.equal(signupRequests, 1);
   assert.equal(password, undefined);
-  await account.getByRole("button", {name: "寄送驗證碼"}).click();
+  const waiting = await assertCountdown(account);
+  assert.equal(await waiting.textContent(), "重新寄送（60 秒）");
+  assert.ok(await origin.evaluate(address => !Object.entries(localStorage)
+    .some(([key, value]) => key.endsWith(":mail-cooldowns") && value.includes(address)), email));
+  await registrationCode.fill("083");
+  await advanceTime(origin, 30);
+  await account.getByRole("button", {name: "重新寄送（30 秒）", exact: true}).waitFor({timeout: 4000});
+  assert.equal(await registrationCode.inputValue(), "083");
+  assert.ok(await waiting.isDisabled());
+  assert.equal(signupResends, 0);
+  await origin.reload({waitUntil:"domcontentloaded"});
+  await registerTab.click();
+  await account.locator("input[name=email]").fill("other@example.test");
+  assert.ok(await account.getByRole("button", {name: "註冊帳號"}).isEnabled());
+  await account.locator("input[name=email]").fill(email.toUpperCase());
+  await assertCountdown(account);
+  await account.locator("input[name=email]").fill(email);
+  await account.getByRole("button", {name: "輸入驗證碼"}).click();
+  await assertCountdown(account);
+  assert.equal(signupRequests, 1);
+  assert.equal(signupResends, 0);
+  await advanceTime(origin, 31);
+  await account.getByRole("button", {name: "重新寄送", exact:true}).click();
+  await assertCountdown(account);
   await registrationCode.fill("083912");
   assert.equal(signupResends, 1);
   assert.match(await account.innerText(), new RegExp(signupEmailSubject));
@@ -702,6 +853,7 @@ try {
   await restore.getByRole("button", {name: "取消", exact: true}).click();
   await checkPasswordLogin(restore);
   assert.equal(password, updatedPassword);
+  await advanceTime(destination, 61);
   await verifyPasswordChange(restore, {forgot: true});
   await saveNewPassword(restore, resetPassword);
   await checkPasswordLogin(restore);
@@ -736,6 +888,8 @@ try {
   await verifyRejectedFirstUpload(base);
   console.log("Checking remembered email, sign-out, signed-in Play and South Gate entry");
   await verifyLoginOptions(base);
+  console.log("Checking existing-account registration guidance and recovery");
+  await verifyExistingAccount(base);
   assert.deepEqual(errors, []);
   console.log("Cloud save verified in independent desktop and mobile browser contexts");
 } finally {

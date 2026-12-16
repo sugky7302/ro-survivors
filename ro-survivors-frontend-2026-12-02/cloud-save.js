@@ -1,5 +1,19 @@
 const copy = {
   title: ["Partida en la nube", "Cloud save", "雲端存檔", "Save na nuvem", "クラウドセーブ"],
+  accountTabs: ["Opciones de entrada", "Play and account", "遊玩與帳號", "Jogo e conta", "プレイとアカウント"],
+  guestTab: ["Invitado", "Guest", "訪客", "Convidado", "ゲスト"],
+  registerTab: ["Registro", "Register", "註冊", "Cadastro", "新規登録"],
+  signedInAs: ["Sesión iniciada con {email}", "Signed in as {email}", "已登入 {email}", "Sessão iniciada como {email}", "{email} でログイン中"],
+  signedIn: ["Sesión iniciada", "Signed in", "已登入", "Conectado", "ログイン中"],
+  register: ["Crear cuenta", "Create account", "註冊帳號", "Criar conta", "新規登録"],
+  registerCode: ["Confirmar registro", "Confirm registration", "驗證並註冊", "Confirmar cadastro", "登録を確認"],
+  registerSent: ["Busca el código de registro en {email}.", "Check {email} for your registration code.", "請至 {email} 收取註冊驗證碼。", "Confira o código de cadastro em {email}.", "{email} に届いた登録用確認コードを入力してください。"],
+  alreadyRegistered: ["Este correo ya está registrado. Inicia sesión o elige «Olvidé mi contraseña».", "This email is already registered. Sign in or select “Forgot password”.", "此信箱已註冊，請登入或使用「忘記密碼」。", "Este e-mail já está cadastrado. Entre ou selecione “Esqueci minha senha”.", "登録済みのメールアドレスです。ログインするか「パスワードを忘れた場合」を選んでください。"],
+  resend: ["Reenviar código", "Resend code", "重新寄送", "Reenviar código", "コードを再送"],
+  resendWait: ["Reenviar en {seconds} s", "Resend in {seconds}s", "重新寄送（{seconds} 秒）", "Reenviar em {seconds} s", "再送まであと{seconds}秒"],
+  enterCode: ["Ingresar código", "Enter code", "輸入驗證碼", "Inserir código", "コードを入力"],
+  registerError: ["No se pudo iniciar el registro. Comprueba tus datos o inicia sesión si ya tienes cuenta.", "Couldn't start registration. Check your details or sign in if you already have an account.", "無法開始註冊。請檢查輸入資料，已有帳號則可直接登入。", "Não foi possível iniciar o cadastro. Confira seus dados ou entre se já tiver conta.", "登録を開始できませんでした。入力内容を確認するか、既存のアカウントでログインしてください。"],
+  loginEntry: ["Entrar / Partida en la nube", "Sign in / Cloud save", "登入／雲端存檔", "Entrar / Save na nuvem", "ログイン／クラウドセーブ"],
   close: ["Cerrar", "Close", "關閉", "Fechar", "閉じる"],
   cancel: ["Cancelar", "Cancel", "取消", "Cancelar", "キャンセル"],
   email: ["Correo electrónico", "Email", "電子郵件", "E-mail", "メールアドレス"],
@@ -171,6 +185,9 @@ export async function installCloudSave({translate, canManage, canRestore, readLo
   const syncLabels = [...document.querySelectorAll(".cloud-sync-status")];
   const storageKey = `ro-survivors.cloud-auth.v1:${config.url}:${new URL(".", document.baseURI).pathname}`;
   const rememberedEmailKey = `${storageKey}:remembered-email`;
+  const cooldownKey = `${storageKey}:mail-cooldowns`;
+  let cooldowns = {};
+  let stopCountdown;
   const baseKey = `${storageKey}:progress`;
   const importKey = baseKey + ":import";
   const pendingImport = () => config.confirmedImports && localStorage.getItem(importKey);
@@ -241,10 +258,15 @@ export async function installCloudSave({translate, canManage, canRestore, readLo
     button.disabled = busy || disabled;
     if (onClick) button.onclick = onClick;
     parent.append(button);
+    return button;
   }
 
   function render() {
-    title.textContent = label("title");
+    stopCountdown?.();
+    renderProfileName();
+    const resetting = accountView === "resetPassword" || (!user && accountView === "setPassword");
+    const signInTitle = accountView === "register" ? "register" : "signIn";
+    title.textContent = label(resetting ? "forgotPassword" : user ? "title" : signInTitle);
     close.textContent = label("close");
     for (const button of openers) button.textContent = label("title");
     if (!dialog.open) return;
@@ -258,6 +280,7 @@ export async function installCloudSave({translate, canManage, canRestore, readLo
     if (!busy && message?.detail) status.textContent += "（" + label(message.detail) + "）";
     status.toggleAttribute("data-error", !busy && Boolean(message?.error));
 
+    status.classList.toggle("cloud-registered", !busy && message?.key === "alreadyRegistered");
     if (!client) {
       action("refresh", () => run(connect));
     } else if (!user) {
@@ -321,6 +344,7 @@ export async function installCloudSave({translate, canManage, canRestore, readLo
   }
 
   function resetAccountView() {
+    stopCountdown?.();
     accountGeneration++;
     verification?.abort();
     historyRows = undefined;
@@ -425,7 +449,15 @@ export async function installCloudSave({translate, canManage, canRestore, readLo
   function emailField(form) {
     const input = field(form, "email", {type: "email", autocomplete: "username"});
     input.value = address;
-    input.oninput = () => { address = input.value; };
+    input.oninput = () => {
+      address = input.value;
+      if (notice?.key === "alreadyRegistered") {
+        notice = undefined;
+        status.textContent = "";
+        status.classList.remove("cloud-registered");
+        status.removeAttribute("data-error");
+      }
+    };
   }
 
   function loginOptions(form) {
@@ -450,6 +482,78 @@ export async function installCloudSave({translate, canManage, canRestore, readLo
     forgot.onclick = () => showAccountView("resetPassword");
     options.append(remember, forgot);
     form.append(options);
+  }
+
+  // Persist only a digest and an absolute expiry. Both password workflows use
+  // the same OTP endpoint. Signup and its resends have their own cooldown.
+  function mailKey(email, registering) {
+    return progressDigest([registering ? "signup" : "otp", email.trim().toLowerCase()]);
+  }
+
+  let persistentCooldowns = true;
+  function readCooldowns() {
+    try {
+      if (persistentCooldowns) cooldowns = JSON.parse(localStorage.getItem(cooldownKey) || "{}");
+    } catch { persistentCooldowns = false; }
+    if (!cooldowns || typeof cooldowns !== "object" || Array.isArray(cooldowns)) cooldowns = {};
+    for (const [key, until] of Object.entries(cooldowns)) {
+      if (!Number.isFinite(until) || until <= Date.now() || until > Date.now() + 60000) delete cooldowns[key];
+    }
+    return cooldowns;
+  }
+
+  function setCooldown(key, seconds) {
+    readCooldowns();
+    if (seconds > 0) cooldowns[key] = Date.now() + seconds * 1000;
+    else delete cooldowns[key];
+    try {
+      if (Object.keys(cooldowns).length) localStorage.setItem(cooldownKey, JSON.stringify(cooldowns));
+      else localStorage.removeItem(cooldownKey);
+    } catch { persistentCooldowns = false; }
+  }
+
+  function mailAction(key, form) {
+    const button = action(key, form ? null : () => run(sendCode, "emailError"), {primary: !!form, form});
+    button.classList.add("cloud-mail-action");
+    if (!form) button.classList.add("cloud-resend");
+    if (busy) return;
+    const registering = accountView === "register";
+    const input = form?.elements.namedItem("email");
+    const email = () => (pendingEmail ?? input?.value ?? user?.email ?? "").trim();
+    const resume = form && action("enterCode", () => run(() => sendCode(true), "emailError"), {primary: true});
+    if (resume) resume.hidden = true;
+    let timer, generation = 0;
+    function tick(until) {
+      // Updating just the button keeps the OTP input, caret and focus intact.
+      const seconds = Math.max(0, Math.ceil((until - Date.now()) / 1000));
+      button.disabled = seconds > 0;
+      button.classList.toggle("primary", !!form && !seconds);
+      button.textContent = seconds ? label("resendWait", {seconds}) : label(key);
+      if (resume) resume.hidden = !seconds;
+      if (seconds) timer = setTimeout(() => tick(until), Math.max(1, until - Date.now() - (seconds - 1) * 1000));
+    }
+    async function refresh() {
+      const current = ++generation;
+      clearTimeout(timer);
+      const value = email();
+      const id = value && Object.keys(readCooldowns()).length ? await mailKey(value, registering) : null;
+      if (current === generation) tick(id ? cooldowns[id] ?? 0 : 0);
+    }
+    function onStorage(event) {
+      if (event.key === cooldownKey || !event.key) void refresh();
+    }
+    input?.addEventListener("input", refresh);
+    window.addEventListener("storage", onStorage);
+    document.addEventListener("visibilitychange", refresh);
+    stopCountdown = () => {
+      ++generation;
+      clearTimeout(timer);
+      input?.removeEventListener("input", refresh);
+      window.removeEventListener("storage", onStorage);
+      document.removeEventListener("visibilitychange", refresh);
+      stopCountdown = undefined;
+    };
+    void refresh();
   }
 
   function renderLogin() {
@@ -499,10 +603,78 @@ export async function installCloudSave({translate, canManage, canRestore, readLo
       }
     };
     if (verifying) {
-      action("changeEmail", () => { pendingEmail = undefined; notice = undefined; render(); });
-      action("send", () => run(sendCode, "emailError"));
+      field(form, "code", {inputmode: "numeric", autocomplete: "one-time-code", pattern: "[0-9]{6,10}", maxlength: "10"});
+    } else if (!verifyPassword) {
+      emailField(form);
     }
-    action(verifying ? "verify" : "send", null, {primary: true, form});
+
+    if (verifyPassword) action("cancel", () => showAccountView("account"));
+    else if (!registering || dialog.open) action("backToLogin", () => showAccountView("password"));
+    if (verifying) {
+      if (!verifyPassword) action("changeEmail", () => showAccountView(accountView));
+      mailAction("resend");
+      action(registering ? "registerCode" : "verify", null, {primary: true, form});
+    } else {
+      mailAction("send", form);
+    }
+  }
+
+  function newPassword(data) {
+    const password = data.get("password");
+    if (password !== data.get("confirmPassword")) result("passwordMismatch", true);
+    else if (Array.from(password).length < minPasswordLength) result("passwordRule", true);
+    else if (new TextEncoder().encode(password).length > 72) result("passwordTooLong", true);
+    else return password;
+    status.textContent = label(notice.key);
+    status.setAttribute("data-error", "");
+  }
+
+  function newPasswordFields(form) {
+    field(form, "password", {type: "password", autocomplete: "new-password"});
+    field(form, "confirmPassword", {type: "password", autocomplete: "new-password"});
+  }
+
+  function renderRegistration() {
+    paragraph("passwordRule");
+    const form = formFor("cloud-save-registration", data => {
+      const password = newPassword(data);
+      if (password) void run(() => sendCode(false, password), "registerError");
+    });
+    emailField(form);
+    newPasswordFields(form);
+    if (dialog.open) action("backToLogin", () => showAccountView("password"));
+    mailAction("register", form);
+  }
+
+  function hasPasswordProof() {
+    return Boolean(user && passwordProof?.owner === user.id && Date.now() < passwordProof.expiresAt);
+  }
+
+  function renderPasswordSettings() {
+    if (config.sharedPassword) paragraph("sharedPassword");
+    paragraph("passwordRule");
+    const form = formFor("cloud-save-password", data => {
+      const password = newPassword(data);
+      if (password) void run(() => savePassword(password), "passwordSaveError");
+    });
+    const username = document.createElement("input");
+    username.type = "email";
+    username.autocomplete = "username";
+    username.name = "email";
+    username.value = recovery?.email ?? user.email;
+    username.hidden = true;
+    form.append(username);
+    newPasswordFields(form);
+    action("cancel", () => showAccountView(user ? "account" : "password"));
+    action("savePassword", null, {primary: true, form});
+  }
+
+  function renderPlayerIdSettings() {
+    paragraph("playerIdRule");
+    const form = formFor("cloud-save-player-id", data => run(() => choosePlayerId(data.get("playerId")), "playerIdError"));
+    field(form, "playerId", {pattern: "[A-Za-z0-9_]{3,20}", maxlength: "20", autocomplete: "off", autocapitalize: "none"});
+    action("cancel", () => showAccountView("account"));
+    action("savePlayerId", null, {primary: true, form});
   }
 
   function cloudDate(row) {
@@ -668,44 +840,77 @@ export async function installCloudSave({translate, canManage, canRestore, readLo
     finishSplashSignIn(generation);
   }
 
-  async function registerAccount(email, password) {
-    const generation = accountGeneration;
-    const {session} = check(await client.auth.signUp({email, password, options: {
-      emailRedirectTo: config.emailRedirectTo, captchaToken: await captchaToken("signup"),
-    }}));
-    if (session?.user) {
-      setUser(session.user);
-      address = "";
-      await onSignedIn();
-      finishSplashSignIn(generation);
-    } else if (accountPanel() && accountGeneration === generation && !user) {
-      pendingEmail = email;
-    }
+  function showRegistered(email) {
+    if (dialog.open) showAccountView("password");
+    else selectSplashTab("login");
+    if (address.toLowerCase() !== email.toLowerCase()) rememberAccount = false;
+    address = email;
+    pendingEmail = undefined;
+    result("alreadyRegistered", true);
   }
 
-  async function sendCode() {
+  async function sendCode(resumeOnly = false, password = null) {
+    const registering = accountView === "register";
     const verifyPassword = accountView === "verifyPassword";
+    const resetting = accountView === "resetPassword";
+    if (!registering && !verifyPassword && !resetting) return;
     const email = (pendingEmail ?? (verifyPassword ? user.email : address)).trim();
     const generation = accountGeneration;
     const owner = user?.id;
     const current = () => accountPanel() && accountGeneration === generation && user?.id === owner;
-    const emailRedirectTo = accountView === "resetPassword" ? config.resetEmailRedirectTo : config.emailRedirectTo;
-    if (accountView === "register") {
-      check(await client.auth.resend({type: "signup", email, options: {emailRedirectTo, captchaToken: await captchaToken("resend")}}));
-    } else if (verifyPassword || accountView === "resetPassword") {
-      // Supabase issues a session when a code is verified. Keep recovery
-      // separate from the game session, cloud sync and other browser tabs.
-      if (!verifyPassword && !recovery) {
-        const {auth} = await createAccountClient({
-          storageKey: storageKey + ":recovery", persistSession: false, autoRefreshToken: false,
-        });
-        if (!current()) return auth.dispose();
-        recovery = {auth};
-      }
-      const auth = verifyPassword ? client.auth : recovery.auth;
-      check(await auth.signInWithOtp({email, options: {shouldCreateUser: false, emailRedirectTo, captchaToken: await captchaToken("otp")}}));
-    } else {
+    const key = await mailKey(email, registering);
+    if (!current()) return;
+    if (resetting && !recovery) {
+      // Verifying recovery must not sign the player into the game.
+      const {auth} = await createAccountClient({
+        storageKey: storageKey + ":recovery", persistSession: false, autoRefreshToken: false,
+      });
+      if (!current()) return auth.dispose();
+      recovery = {auth};
+    }
+    if (readCooldowns()[key]) {
+      pendingEmail = email;
       return;
+    }
+    if (resumeOnly) return;
+
+    const action = registering ? (password ? "signup" : "resend") : "otp";
+    const captcha = await captchaToken(action);
+    if (!current()) return;
+    if (readCooldowns()[key]) {
+      pendingEmail = email;
+      return;
+    }
+    const options = {emailRedirectTo: resetting ? config.resetEmailRedirectTo : config.emailRedirectTo, captchaToken: captcha};
+    let response;
+    if (action === "signup") response = await client.auth.signUp({email, password, options});
+    else if (action === "resend") response = await client.auth.resend({type: "signup", email, options});
+    else {
+      const auth = verifyPassword ? client.auth : recovery.auth;
+      response = await auth.signInWithOtp({email, options: {...options, shouldCreateUser: false}});
+    }
+    const {data, error} = response;
+    // With confirmation enabled GoTrue can return a sanitized user and HTTP
+    // 200 for a duplicate signup. A blank resend response is inconclusive.
+    const duplicate = error?.code === "user_already_exists" || error?.code === "email_exists" ||
+      (!error && !data?.session && Array.isArray(data?.user?.identities) && data.user.identities.length === 0);
+    if (registering && duplicate) {
+      setCooldown(key, 0);
+      if (current()) showRegistered(email);
+      return;
+    }
+    if (error) {
+      const seconds = error.status === 429 && /after (\d+) seconds?\b/i.exec(error.message)?.[1];
+      if (!Number(seconds) || Number(seconds) > 60) throw error;
+      setCooldown(key, Number(seconds));
+    } else if (registering && data.session?.user) {
+      setUser(data.session.user);
+      address = "";
+      await onSignedIn();
+      finishSplashSignIn(generation);
+      return;
+    } else {
+      setCooldown(key, 60);
     }
     if (current()) pendingEmail = email;
   }
@@ -718,9 +923,29 @@ export async function installCloudSave({translate, canManage, canRestore, readLo
   }
 
   async function verify(token) {
-    const signedIn = check(await client.auth.verifyOtp({email: pendingEmail, token: token.trim(), type: "email"}));
-    setUser(signedIn.session?.user);
-    if (!user) throw new Error("Missing session");
+    const verifiedView = accountView;
+    const generation = accountGeneration;
+    const owner = user?.id;
+    const credentials = {email: pendingEmail, token: token.trim()};
+    if (verifiedView === "resetPassword") {
+      const pending = recovery;
+      const {session} = check(await pending.auth.verifyOtp({...credentials, type: "email"}));
+      if (!session?.user) throw new Error("Missing password recovery session");
+      if (!accountPanel() || recovery !== pending || accountGeneration !== generation) return;
+      pending.email = session.user.email;
+      pending.expiresAt = Date.now() + passwordProofMs;
+      pendingEmail = undefined;
+      accountView = "setPassword";
+      return;
+    }
+    if (verifiedView !== "register" && !(verifiedView === "verifyPassword" && owner)) return;
+    const type = verifiedView === "register" ? "signup" : "email";
+    const signedIn = check(await client.auth.verifyOtp({...credentials, type}));
+    const next = signedIn.session?.user;
+    if (!next || owner && next.id !== owner) throw new Error("Unexpected session");
+    if (type === "signup") setCooldown(await mailKey(credentials.email, true), 0);
+    setUser(next);
+    pendingEmail = undefined;
     address = "";
     try {
       await loadRemote(user.id);
