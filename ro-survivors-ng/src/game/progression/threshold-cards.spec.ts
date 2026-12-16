@@ -23,6 +23,21 @@ function context(skills: ReturnType<typeof createRuntimeSkillSlot>[], rng = () =
 }
 
 describe('門檻卡', () => {
+  it('箭雨卡只給火箭術、冰箭術、雷擊術，Lv.3 起出現並加 2 個目標', () => {
+    for (const id of ['firebolt', 'coldbolt', 'lightning']) {
+      const slot = createRuntimeSkillSlot(id, false);
+      expect(eligibleThresholdCards(slot).map(card => card.effect)).not.toContain('battle.card.arrowRain');
+      slot.level = 3;
+      expect(eligibleThresholdCards(slot).map(card => card.effect)).toContain('battle.card.arrowRain');
+      applySkillUpgrade(slot, { aspect: 'effect', rarity: 2, amount: 0, effect: 'battle.card.arrowRain' });
+      expect(slot.mods.targets).toBe(2);
+      expect(eligibleThresholdCards(slot).map(card => card.effect)).not.toContain('battle.card.arrowRain');
+    }
+    const other = createRuntimeSkillSlot('phantasmic_arrow', false);
+    other.level = 3;
+    expect(eligibleThresholdCards(other).map(card => card.effect)).not.toContain('battle.card.arrowRain');
+  });
+
   it('技能未達 Lv.5 時不出現，達標後出現數量與範圍卡', () => {
     const slot = createRuntimeSkillSlot('phantasmic_arrow', false);
     expect(eligibleThresholdCards(slot)).toEqual([]);

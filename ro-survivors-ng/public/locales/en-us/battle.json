@@ -12,6 +12,7 @@
     "volley5": "Level 5 threshold: more projectiles.",
     "wide5": "Level 5 threshold: area +15%.",
     "apex10": "Level 10 threshold: +1 target.",
+    "arrowRain": "Arrow Rain: +2 targets.",
     "manaFlow": "Mana Flow: on cast, other skills' cooldowns drop by 1 second.",
     "chainSpell": "Chain Spell: on cast, 20% chance another skill becomes ready at once.",
     "surge": "Surge: every 4th cast resets this skill's cooldown."

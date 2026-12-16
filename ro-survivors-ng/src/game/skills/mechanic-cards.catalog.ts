@@ -14,6 +14,9 @@ export interface MechanicCardDef {
   readonly minLevel: number;
   readonly rarity: number;
   readonly aspect: keyof SkillModDelta;
+  /** 限定的技能。有值時略過技能面向與上限檢查，數量取 `amount`。 */
+  readonly skills?: readonly string[];
+  readonly amount?: number;
 }
 
 /** 技能等級門檻卡：數量 Lv.5、範圍 Lv.5、目標 Lv.10。 */
@@ -21,10 +24,13 @@ export const THRESHOLD_CARDS: readonly MechanicCardDef[] = [
   { effect: 'battle.card.volley5', minLevel: 5, rarity: THRESHOLD_RARITY, aspect: 'count' },
   { effect: 'battle.card.wide5', minLevel: 5, rarity: THRESHOLD_RARITY, aspect: 'area' },
   { effect: 'battle.card.apex10', minLevel: 10, rarity: THRESHOLD_RARITY, aspect: 'targets' },
+  // 法系清怪：火箭術、冰箭術、雷擊術每級多一發，這張再加 2 個目標。
+  { effect: 'battle.card.arrowRain', minLevel: 3, rarity: THRESHOLD_RARITY, aspect: 'targets', skills: ['firebolt', 'coldbolt', 'lightning'], amount: 2 },
 ];
 
 /** 每張門檻卡的固定加成。數量以該招的單位計。 */
 function cardMods(def: MechanicCardDef, skillId: string): Partial<SkillModDelta> {
+  if (def.skills) return def.skills.includes(skillId) ? { [def.aspect]: def.amount ?? 1 } : {};
   const spec = ACTIVE_SKILL_SPECS[skillId];
   switch (def.aspect) {
     case 'count': return { count: Math.max(1, spec?.countStep ?? 1) };
@@ -49,8 +55,10 @@ export function eligibleThresholdCards(slot: RuntimeSkillSlot): readonly Mechani
   if (!spec || slot.isBasic) return [];
   return THRESHOLD_CARDS.filter(def => {
     if (slot.level < def.minLevel) return false;
-    if (!spec.aspects.includes(def.aspect)) return false;
+    if (def.skills && !def.skills.includes(slot.id)) return false;
+    if (!def.skills && !spec.aspects.includes(def.aspect)) return false;
     if (slot.history.some(entry => entry.effect === def.effect)) return false;
+    if (def.skills) return true;
     const amount = Object.values(cardMods(def, slot.id))[0] ?? 0;
     return amount > 0 && getSkillAspectRemaining(slot, spec, def.aspect as never) >= amount - 1e-9;
   });
