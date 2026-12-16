@@ -6,7 +6,7 @@ import { legacyExpedition } from './legacy-expedition';
 it('固定種子只省略畫面投影，T17 結算、傷害、選卡和掉落一致', { timeout: 60000 }, () => {
   const { first, setup } = legacyExpedition();
   const config = {
-    ...setup, stageId: 'prontera', firstExpedition: true, phasedSkills: true, seed: 42,
+    ...setup, stageId: 'prontera', firstExpedition: true, stageMixPoolRules: false, phasedSkills: true, seed: 42,
     character: { ...first, equipped: { weapon: 'training' }, level: 5000,
       expedition: { core: 'bash', banished: [] },
       stats: { ...first.stats, str: 2500, vit: 500, agi: 190 } },

@@ -324,7 +324,7 @@
     },
     "endless": {
       "eventSha256": "7f2c06de504ecd622180fb69a39052db558aed4061f1b7e9efc5dd0daa6aebe2",
-      "snapshotSha256": "016d2ca16c73879138685bde73380d681c7ce148ec98c5b166edaaa7290eaf6c",
+      "snapshotSha256": "50bf1c0927cf58579ca2baff0d8f7eac2948b6e50c6837fa34715fd467b10350",
       "eventTypes": {
         "tower_theme": 1,
         "boss_announce": 1,
@@ -342,7 +342,7 @@
     },
     "prt_castle": {
       "eventSha256": "456508ed5f87a466a59883af0821ad27658a4c3e8486a7991fc8b216f4cb6082",
-      "snapshotSha256": "96255fce47e764541526f06e417eb57355fbc7862109a2dac5619c7aff43be2d",
+      "snapshotSha256": "118b2badb56a580590328850c61fa3920a0c6cf1a893d330f0b6428c5460a4a6",
       "eventTypes": {
         "fx": 20,
         "sfx": 84,
