@@ -10,10 +10,10 @@ describe('法師出征訓練', () => {
     expect(session.learnNext()).toBe(false);
     expect(session.view().slots[0]).toEqual(initial);
     expect(session.view().slots.map(slot => slot.id)).toEqual(['atk_rod', 'firebolt', 'coldbolt', 'meteor_storm', 'frost_nova']);
-    const before = session.advance(1090);
-    expect(before.filter(hit => hit.source === 'copy')).toMatchObject([{ atMs: 1080, linked: true }]);
+    const before = session.advance(2090);
+    expect(before.filter(hit => hit.source === 'copy')).toMatchObject([{ atMs: 2080, linked: true }]);
     const saved = JSON.stringify(session.snapshot());
-    expect(session.snapshot().battle?.events.map(event => event.atMs)).toEqual([1100, 1120]);
+    expect(session.snapshot().battle?.events.map(event => event.atMs)).toEqual([2100, 2120]);
     const resumed = new MageTraining(JSON.parse(saved));
     const continuous = session.advance(20000);
     expect(resumed.advance(20000)).toEqual(continuous);

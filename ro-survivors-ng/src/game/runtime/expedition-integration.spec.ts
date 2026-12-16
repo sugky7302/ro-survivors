@@ -57,7 +57,7 @@ it.each(['mage.0.firebolt_bolts', 'mage.2.echo'])('法師天賦 %s 只在本局�
     sim.spawnTestMonster({ defId: 'poring', x: sim.playerX + 30, y: sim.playerY, hp: 1000000 });
     sim.stats = { ...sim.stats, dex: 100, int: 0, doubleChance: 0 };
     let hits = 0;
-    for (let i = 0; i < 90; i++) {
+    for (let i = 0; i < 130; i++) {
       sim.step(20, { moveX: 0, moveY: 0 });
       hits += sim.drainEvents().filter(e => e.type === 'training_hit' && e.skillId === 'firebolt').length;
     }
@@ -70,11 +70,11 @@ it.each(['mage.0.firebolt_bolts', 'mage.2.echo'])('法師天賦 %s 只在本局�
   expect(sim.getSkillTooltipStats(sim.skills[0].id)?.overflow?.doubleChance).toBe(0);
   const host = sim.buildSkillHost(sim.getBuffSnapshot());
   const times: number[] = [];
-  for (let t = 20; t <= 1120; t += 20) {
+  for (let t = 20; t <= 2120; t += 20) {
     tickSkillSlot(slot, 20, host);
     for (const e of sim.drainEvents()) if (e.type === 'skill_cast') times.push(t);
   }
-  expect(times).toEqual([1000, 1060]);
+  expect(times).toEqual([2000, 2060]);
 });
 
 it('庫克雷卡不直接增加敏捷，對緩速目標才生效', () => {

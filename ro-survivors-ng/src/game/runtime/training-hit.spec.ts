@@ -34,7 +34,7 @@ it('訓練局實際發射的火箭術在延遲命中後仍能分辨原施放和�
   sim.stats = { ...sim.stats, dex: 100, int: 0, doubleChance: 1 };
   sim.skills.push(createRuntimeSkillSlot('firebolt', false));
   const hits = [];
-  for (let step = 0; step < 100; step++) {
+  for (let step = 0; step < 150; step++) {
     sim.step(20, { moveX: 0, moveY: 0 });
     for (const event of sim.drainEvents()) {
       if (event.type === 'training_hit' && event.skillId === 'firebolt') hits.push(event.trigger);

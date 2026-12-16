@@ -16,7 +16,7 @@ function battleSample(): NonNullable<ExpeditionRecord['battle']> {
   return {
     rules: 2, id: 'test', stage: 'prontera', rng: 1, weights: {}, level: 1, hp: 100, elapsedMs: 0, kills: 0,
     events: [], items: [], basic: { ...empty, id: 'atk_rod' },
-    skills: ['firebolt', 'double_strafe', 'meteor_storm', 'sonic_blow'].map(id => ({ ...empty, id, level: 1, upgrades: {} })),
+    skills: ['double_strafe', 'double_strafe', 'meteor_storm', 'sonic_blow'].map(id => ({ ...empty, id, level: 1, upgrades: {} })),
   };
 }
 
@@ -35,7 +35,7 @@ describe('出征三段計時', () => {
 
   it('區分詠唱分母與固定動作，冷卻最多減免 100%，拒絕零間隔', () => {
     const stats = { dex: 90, int: 20, cdr: 2 };
-    expect(expeditionTiming('firebolt', stats)).toMatchObject({ castMs: 0, intervalMs: 1000 });
+    expect(expeditionTiming('double_strafe', stats)).toMatchObject({ castMs: 0, intervalMs: 1000 });
     expect(expeditionTiming('meteor_storm', stats).intervalMs).toBeCloseTo(700);
     expect(expeditionTiming('bash', stats)).toMatchObject({ actionMs: 300, cooldownMs: 0 });
     expect(() => activeTiming({ castMs: 0, actionMs: 0, cooldownMs: 10 }, 'area', stats)).toThrow();
@@ -76,7 +76,7 @@ describe('出征三段計時', () => {
 
 describe('詠唱條與出手時機', () => {
   it('詠唱放在固定動作與冷卻之後，詠唱走完的瞬間才出手', () => {
-    const clock = { id: 'firebolt', castMs: 400, actionMs: 300, cooldownMs: 300 };
+    const clock = { id: 'double_strafe', castMs: 400, actionMs: 300, cooldownMs: 300 };
     expect(advanceExpeditionClock(clock, 300)).toBeLessThan(0);
     expect(activeCastMs(clock)).toBe(0);
     expect(advanceExpeditionClock(clock, 300)).toBeLessThan(0);
@@ -108,7 +108,7 @@ describe('單局事件排程', () => {
     const slots = expeditionClocks(battle, input, 'new');
     const engine = new ExpeditionEvents(battle);
     const card = { id: 'test', skill: 'meteor_storm', source: 'card', cardCooldownMs: 250 } as const;
-    const talent = { id: 'test', skill: 'firebolt', source: 'talent' } as const;
+    const talent = { id: 'test', skill: 'double_strafe', source: 'talent' } as const;
     const received: ExpeditionEvent[] = [];
     engine.step(slots, 1070, { chance: () => 5, release: e => {
       if (e.source === 'copy') {
@@ -186,7 +186,7 @@ it('連續 15 分鐘以 60 Hz 推進，140 ms 普攻與 60 ms 複製不累積誤
 it('讀檔後同時到期的延遲命中按序號執行', () => {
   const battle = battleSample();
   const events = new ExpeditionEvents(battle);
-  const original = { kind: 'cast', skill: 'firebolt', source: 'original', sequence: 0, depth: 0, atMs: 0 } as const;
+  const original = { kind: 'cast', skill: 'double_strafe', source: 'original', sequence: 0, depth: 0, atMs: 0 } as const;
   events.delayHit(original, 2, 60);
   events.delayHit(original, 1, 60);
   battle.events.reverse();
@@ -196,12 +196,12 @@ it('讀檔後同時到期的延遲命中按序號執行', () => {
   expect(ids).toEqual([2, 1]);
 });
 
-it.each([0, 45])('正式遠征固定 ASPD 加值 %i 時，零冷卻火箭術仍每秒一發，複製間隔 60 ms', flatAspd => {
+it.each([0, 45])('正式遠征固定 ASPD 加值 %i 時，零冷卻二連矢仍每秒一發，複製間隔 60 ms', flatAspd => {
   const sim = new DefaultBattleSimulator();
   sim.init({ ...legacyExpedition().setup, stageId: 'prontera', phasedSkills: true, rng: () => 0.1 });
   sim.spawnTestMonster({ defId: 'poring', x: sim.playerX + 30, y: sim.playerY, hp: 1000000 });
   sim.stats = { ...sim.stats, agi: 0, flatAspd, dex: 100, int: 0, doubleChance: 1.35 };
-  const slot = createRuntimeSkillSlot('firebolt', false);
+  const slot = createRuntimeSkillSlot('double_strafe', false);
   sim.skills.push(slot);
   const host = sim.buildSkillHost(sim.getBuffSnapshot());
   const attack = sim.getSkillTooltipStats(sim.skills[0].id);

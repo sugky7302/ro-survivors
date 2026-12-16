@@ -100,8 +100,5 @@ export function timingRows(
   const phases = expeditionTiming(id, { dex: stats.dex, int: stats.int, castReduction: stats.castHaste });
   return [
     { label: 'skill.timing.interval', value: seconds(phases.intervalMs) + ' · ' + (1000 / phases.intervalMs).toFixed(2) + '/s' },
-    { label: 'skill.timing.cast', value: seconds(phases.castMs) },
-    { label: 'skill.timing.action', value: seconds(phases.actionMs) },
-    { label: 'skill.timing.cooldown', value: seconds(phases.cooldownMs) },
   ];
 }

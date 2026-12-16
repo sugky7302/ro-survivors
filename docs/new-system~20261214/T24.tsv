@@ -80,9 +80,9 @@ demoralizing_shout	swordsman	aura,area,melee,physical,neutral	physical,neutral,m
 shield_bash	swordsman	melee,projectile,pierce,physical,neutral	physical,neutral,melee,projectile,str	52	1	1	0	300	10000	盾	-	skill.shieldBash.tooltipDescription
 endure	swordsman	healing,buff	neutral,support	0	1	1	0	300	25000	-	-	skill.endure.tooltipDescription
 hp_recovery	swordsman	buff	neutral,support	0	1	1	0	300	20000	-	-	skill.hpRecovery.tooltipDescription
-firebolt	mage	ranged_strike,multi,burst,magic,fire,cast	magic,fire,projectile,combo,burn,int,dex	18.0929	1.5	0	600	1000	0	-	-	skill.firebolt.tooltipDescription
-coldbolt	mage	ranged_strike,multi,burst,magic,water,cast	magic,water,projectile,combo,chill,int	19.0451	1.5	0	2000	300	6000	-	-	skill.coldbolt.tooltipDescription
-lightning	mage	ranged_strike,multi,burst,magic,wind,cast	magic,wind,projectile,combo,int	23.0446	1.5	0	2000	300	7000	-	-	skill.lightning.tooltipDescription
+firebolt	mage	ranged_strike,multi,burst,magic,fire,cast	magic,fire,projectile,combo,burn,int,dex	18.0929	1.5	0	800	300	1700	-	-	skill.firebolt.tooltipDescription
+coldbolt	mage	ranged_strike,multi,burst,magic,water,cast	magic,water,projectile,combo,chill,int	19.0451	1.5	0	1000	300	2200	-	-	skill.coldbolt.tooltipDescription
+lightning	mage	ranged_strike,multi,burst,magic,wind,cast	magic,wind,projectile,combo,int	23.0446	1.5	0	1200	300	3000	-	-	skill.lightning.tooltipDescription
 soul_strike	mage	ranged_strike,multi,burst,magic,ghost,cast	magic,neutral,combo,int	23.2875	1.4349	0	1000	300	3500	-	-	skill.soulStrike.tooltipDescription
 napalm	mage	ranged_strike,area,magic,ghost,cast	magic,neutral,area,int	51.75	1.5	0	2000	300	6000	-	-	skill.napalm.tooltipDescription
 fire_wall	mage	ground,area,persistent,magic,fire,cast	magic,dot,fire,area,int	18.1125	1.5	0	2000	300	14000	-	-	skill.fireWall.tooltipDescription

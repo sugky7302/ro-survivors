@@ -176,7 +176,7 @@ export function executeActiveSkill(
         ? planSkillArea(spec, host, eff, groundCast?.area) : undefined,
       coneVolleys: volleys === undefined ? 0 : Math.max(1, volleys + eff.countBonus),
       areaFactor: eff.areaFactor, durationFactor: eff.durationFactor, damageFactor: eff.dmgFactor,
-      countBonus: eff.countBonus, multiTargetBonus, burst: skillBurstCount(spec, eff.effectRank),
+      countBonus: eff.countBonus, multiTargetBonus, burst: skillBurstCount(spec, eff.effectRank + eff.hitsBonus),
       reach,
       direct: spec.type === SkillType.Single ? {
         targets: skillPrimaryCount(spec, eff.targetsBonus + eff.countBonus), reach,
@@ -675,7 +675,7 @@ function castMulti({
 }: StandardCast): boolean {
   const reach = directSkillReach(spec, host, range, eff.reachFactor);
   const totalTargets = skillPrimaryCount(spec, eff.countBonus + multiTargetBonus);
-  const burst = skillBurstCount(spec, eff.effectRank);
+  const burst = skillBurstCount(spec, eff.effectRank + eff.hitsBonus);
   const pool = targetOverride ? [targetOverride] : spec.target === 'random'
     ? host.findRandomEnemies(totalTargets, reach)
     : host.findNearestEnemies(totalTargets, reach);

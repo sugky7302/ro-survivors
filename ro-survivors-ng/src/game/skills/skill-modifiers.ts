@@ -104,6 +104,8 @@ export function computeEffectiveSkillMod(
   readonly areaFactor: number;
   readonly reachFactor: number;
   readonly countBonus: number;
+  /** 元素箭隨技能等級自動多出的每目標連發數。 */
+  readonly hitsBonus: number;
   readonly targetsBonus: number;
   readonly pierceBonus: number;
   readonly speedBonus: number;
@@ -145,7 +147,9 @@ export function computeEffectiveSkillMod(
   const areaFactor = scaledRadius / Math.max(0.01, stats.areaMult);
 
   const reachFactor = 1 + gearMod.reach + up.reach;
-  const countBonus = Math.round(gearMod.count + up.count) + boltLevelCount(slot.id, slot.level);
+  const countBonus = Math.round(gearMod.count + up.count);
+  /** 元素箭的等級發數加在每個目標的連發數，不增加目標數。 */
+  const hitsBonus = boltLevelCount(slot.id, slot.level);
   const targetsBonus = Math.round(gearMod.targets + up.targets);
   const pierceBonus = gearMod.pierce + up.pierce;
   const speedBonus = gearMod.speed + up.speed;
@@ -158,6 +162,7 @@ export function computeEffectiveSkillMod(
     areaFactor,
     reachFactor,
     countBonus,
+    hitsBonus,
     targetsBonus,
     pierceBonus,
     speedBonus,
@@ -285,7 +290,7 @@ export function skillTooltipStats(
     baseCooldownMs: timing ? expeditionTiming(spec.id, { dex: 0, int: 0 }).cooldownMs : spec.cdBase * 1000,
     castSeconds,
     detail: skillTooltipStatsRows(spec, {
-      extraHits: mods.effectRank,
+      extraHits: mods.effectRank + mods.hitsBonus,
       count: projectileCounts ? projectileCounts.total - skillPrimaryCount(spec) : mods.countBonus,
       countCapped: projectileCounts?.capped,
       targets: spec.type === SkillType.Multi && (!multiTargetRules || spec.id === 'blitz_beat') ? 0 : mods.targetsBonus,
@@ -306,8 +311,12 @@ export function skillTooltipStats(
 
 const rapid = { castMs: 600, actionMs: 1000, cooldownMs: 0 };
 const burst = { castMs: 1200, actionMs: 300, cooldownMs: 6000 };
+// 元素箭三招各自略有不同：火箭最快、冰箭居中、雷擊（多目標）最慢。
 const phaseOverrides: Readonly<Partial<Record<string, CastPhases>>> = {
-  firebolt: rapid, double_strafe: rapid, meteor_storm: burst, sonic_blow: burst,
+  firebolt: { castMs: 800, actionMs: 300, cooldownMs: 1700 },
+  coldbolt: { castMs: 1000, actionMs: 300, cooldownMs: 2200 },
+  lightning: { castMs: 1200, actionMs: 300, cooldownMs: 3000 },
+  double_strafe: rapid, meteor_storm: burst, sonic_blow: burst,
 };
 
 /** 在學習或修飾來源異動時重算主動技能三段時間。未知技能不得進入自動排程。 */
