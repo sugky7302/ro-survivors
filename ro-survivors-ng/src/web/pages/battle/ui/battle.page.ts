@@ -861,6 +861,28 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     void this.router.navigate(['/boss-practice']);
   }
 
+  /** 結算存檔後，以同一角色與關卡立刻再出發；換一個查詢值讓頁面重建場次。 */
+  protected runAgain(): void {
+    if (!this.settled && !this.commitResults()) return;
+    if (!this.characterId) return;
+    void this.router.navigate(['/battle'], {
+      queryParams: {
+        characterId: this.characterId, stageId: this.stageId,
+        ...(this.returnHub && { returnHub: this.returnHub }), again: Date.now(),
+      },
+    });
+  }
+
+  /** 結算存檔後回到出發據點，由玩家在該處調整技能、裝備與難度。 */
+  protected adjustSetup(): void {
+    this.confirmSummary();
+  }
+
+  /** 本局結算後能否提供「再次遠征」：只限一般遠征，排除無盡之塔、劇情與重播。 */
+  protected canRerun(): boolean {
+    return this.stageId !== 'endless' && !this.story && !this.activeReplay();
+  }
+
   /** 原作 go-floor-next：結算存檔後以同角色、floor=n 重新進入樓層模式。 */
   protected continueTowerFloor(floor: number): void {
     if (!this.settled && !this.commitResults()) return;

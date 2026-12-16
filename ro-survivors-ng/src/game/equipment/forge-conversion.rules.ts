@@ -3,6 +3,7 @@ import {
 } from './forge.catalog';
 import { ForgeQuality } from './forge.constants';
 import { forgeAffixAt, forgeChoices, isForgeBase, materializeForge, rollKey, type ForgeRoll } from './forge.rules';
+import { innateEffectKeys } from './affix-overlap.rules';
 import { getEquipmentById, getCardSlotCount, getTierDefinition } from './equipment.rules';
 import { GearSlotKind, type GearAffix, type GearInstance } from './equipment.types';
 
@@ -95,7 +96,7 @@ export function confirmForgeConversion<G extends LegacyForgeGear>(
   if (gear.forge !== undefined || !canConfirmForgeConversion(preview, keep)) return undefined;
   const rolls = preview.rolls.filter((_, index) => keep.has(index));
   const pending = rolls.length < preview.keepLimit
-    ? { level: preview.level, conversion: true as const, choices: forgeChoices(preview.quality, rolls, rng) }
+    ? { level: preview.level, conversion: true as const, choices: forgeChoices(preview.quality, rolls, rng, innateEffectKeys(gear.itemId)) }
     : undefined;
   return materializeForge({ ...gear, cards: preview.cards, jewels: preview.jewels }, preview.level, {
     version: 1, startQuality: preview.start, refineQuality: preview.quality, failures: 0, rolls,

@@ -1,3 +1,7 @@
+import { createMulberry32 } from '@engine';
+import { affixEffectKey, innateEffectKeys } from './affix-overlap.rules';
+import { BASE_AFFIX_STATS } from './base-progress';
+import { rollAffixTierValue } from '../items/affix-tiers.rules';
 import {
   getBasicAttackAffixValue,
   getEffectiveItemTier,
@@ -81,5 +85,47 @@ export function repairZeroGearAffixes<G extends SavedGear>(gear: G): G {
 
   if (!repaired) return gear;
   if (rollsChanged) return { ...gear, affixes, forge: { ...forge, rolls } };
+  return { ...gear, affixes };
+}
+
+/** 由實例識別碼推出固定的亂數種子，讓修補結果每次讀檔都一樣。 */
+function seedOf(text: string): number {
+  let seed = 2166136261;
+  for (const letter of text) seed = Math.imul(seed ^ letter.charCodeAt(0), 16777619);
+  return seed >>> 0;
+}
+
+/**
+ * 舊版掉落可能讓隨機詞綴與底材固定屬性、或其他詞綴重複。
+ * 只處理新制掉落（有基底進度、非鑄造）；重複的那一條換成沒用過的屬性，保留階級並以實例識別碼固定重擲數值。
+ */
+export function repairDuplicateAffixes<G extends SavedGear & { readonly uid?: string; readonly baseProgress?: unknown; readonly qualityUpgrade?: unknown }>(
+  gear: G,
+): G {
+  if (!gear.baseProgress || gear.forge !== undefined || gear.qualityUpgrade || !gear.affixes?.length) return gear;
+  const isBase = (stat: unknown): stat is string => typeof stat === 'string' && (BASE_AFFIX_STATS as readonly string[]).includes(stat);
+  const taken = new Set(innateEffectKeys(gear.itemId, gear.affixPoolRules));
+  const duplicates: number[] = [];
+  gear.affixes.forEach((raw, index) => {
+    const affix = raw as Partial<GearAffix> | null;
+    if (!affix || typeof affix.stat !== 'string') return;
+    const key = affixEffectKey(affix.stat);
+    if (taken.has(key)) {
+      if (isBase(affix.stat) && Number.isInteger(affix.tier) && (affix.tier as number) <= 5) duplicates.push(index);
+    } else taken.add(key);
+  });
+  if (!duplicates.length) return gear;
+  const rng = createMulberry32(seedOf(gear.uid ?? String(gear.itemId)));
+  const affixes = gear.affixes.slice();
+  for (const index of duplicates) {
+    const old = affixes[index] as GearAffix;
+    const options = BASE_AFFIX_STATS.filter(stat => !taken.has(affixEffectKey(stat)));
+    const stat = options[Math.floor(rng() * options.length)];
+    if (!stat) continue;
+    const value = rollAffixTierValue(stat, old.tier as 1 | 2 | 3 | 4 | 5, rng);
+    if (value === undefined) continue;
+    taken.add(affixEffectKey(stat));
+    affixes[index] = { ...old, stat, value };
+  }
   return { ...gear, affixes };
 }
