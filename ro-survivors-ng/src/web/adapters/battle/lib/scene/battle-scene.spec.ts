@@ -254,6 +254,9 @@ describe('battle-scene 純規則', () => {
     expect(pickupBeamColor({ kind: 'egg', quality: 3 })).toBe(getRarityByIndex(3).color);
     expect(pickupBeamColor({ kind: 'gem' })).toBeNull();
     expect(pickupBeamColor({ kind: 'zeny' })).toBeNull();
+    // 詛咒寶箱用紫色光柱，一般寶箱沒有光柱。
+    expect(pickupBeamColor({ kind: 'chest', cursed: true })).toBe(0xb040ff);
+    expect(pickupBeamColor({ kind: 'chest' })).toBeNull();
   });
 
   it('monsterStatusVisual：怪物冰凍顯示 ❄ 圖示與淡藍著色', () => {

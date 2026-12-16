@@ -25,6 +25,8 @@ export function bindBattlePickupVisuals(services: BattleRenderServices) {
   };
 
   /** 三種地上結晶都以原圖示的 75% 顯示。 */
+  /** 詛咒寶箱的光暈與光柱顏色（紫）。 */
+  const CURSED_CHEST_COLOR = 0xb040ff;
   const PICKUP_GEM_SCALE = 0.75;
 
   /** 金幣以第 291 批顯示尺寸的一半繪製，所有旋轉影格共用倍率。 */
@@ -150,7 +152,7 @@ export function bindBattlePickupVisuals(services: BattleRenderServices) {
       let glow: PickupVisual['glow'];
       if (pickup.kind === BattlePickupKind.Chest) {
         glow = new THREE.Mesh(this.pickupDisc, new THREE.MeshBasicMaterial({
-          color: 0xffc83c, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+          color: pickup.cursed ? CURSED_CHEST_COLOR : 0xffc83c, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
         }));
         glow.rotation.x = -Math.PI / 2;
         glow.scale.set(18, 7, 1);
@@ -281,7 +283,9 @@ export function bindBattlePickupVisuals(services: BattleRenderServices) {
   }
 
   /** 依原作 `dropPickup`（`@653115`）計算高價值掉落（寶石／裝備／卡片／寵物蛋／扭蛋球）之地面光柱色碼。 */
-  function pickupBeamColor(pickup: Pick<BattlePickupState, 'kind' | 'quality'>): number | null {
+  function pickupBeamColor(pickup: Pick<BattlePickupState, 'kind' | 'quality' | 'cursed'>): number | null {
+    // 詛咒寶箱用紫色光柱，遠處也看得出來。
+    if (pickup.kind === BattlePickupKind.Chest && pickup.cursed) return CURSED_CHEST_COLOR;
     if (
       pickup.kind === BattlePickupKind.Jewel ||
       pickup.kind === BattlePickupKind.Gear ||

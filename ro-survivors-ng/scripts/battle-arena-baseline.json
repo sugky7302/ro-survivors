@@ -295,12 +295,12 @@
       "elapsedMs": 40000
     },
     "mvp_arena": {
-      "eventSha256": "c8eb2bbee423cae19ab29cb5b02e14958e835ccda3e8a468b08c1b059a44e9a7",
+      "eventSha256": "459e075332bde3602de7c4965291efe69be8b40491b92d8eccc1ba896d943b92",
       "snapshotSha256": "17b845825b8aac87f828d35a3cd288b9157439409cfcf9580f629bf83ef4ad73",
       "eventTypes": {
         "monster_spawn": 364,
         "skill_cast": 75,
-        "sfx": 849,
+        "sfx": 851,
         "damage": 824,
         "monster_die": 264,
         "fx": 343,
@@ -308,8 +308,9 @@
         "level_up": 19,
         "heal": 9,
         "player_avoid": 35,
-        "shake": 80,
+        "shake": 82,
         "combo_tier": 11,
+        "loot_message": 2,
         "chest_open": 1,
         "boss_announce": 42,
         "boss_cast": 121,

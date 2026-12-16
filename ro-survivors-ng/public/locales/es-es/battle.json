@@ -1,6 +1,7 @@
 {
   "emptyHand": "Sin cartas disponibles. Selección omitida.",
   "cursedChest": { "summoned": "¡El cofre maldito invocó guardianes! Derrótalos para abrirlo.", "guarded": "El cofre maldito aún tiene guardianes. Derrótalos primero." },
+  "cardFeedback": { "evolve": "¡Evolución! Dos habilidades se fusionan", "mechanic": "Mecánica mejorada" },
   "elixir": {
     "luck": "Suerte",
     "greed": "Avaricia",

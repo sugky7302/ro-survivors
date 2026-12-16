@@ -182,6 +182,15 @@ export function applyPickerChoice(this: BattlePickerRolls, choice: BattlePickerC
             aspect: choice.aspect, rarity: choice.rarity, amount: 0, effect: EVOLVE_EFFECT, effectArgs: { partner: slot.id },
           });
         }
+        // 機制卡與進化卡的選卡回饋：音效加震動，讓玩家感覺這次真的變強了。
+        if (choice.effect && choice.aspect === 'effect') {
+          const evolve = choice.effect === EVOLVE_EFFECT;
+          this.events.push(
+            { type: 'sfx', sound: 'levelup', volume: evolve ? 0.9 : 0.7 },
+            { type: 'shake', durationMs: evolve ? 320 : 180, magnitude: evolve ? 6 : 3 },
+            { type: 'loot_message', key: evolve ? 'battle.cardFeedback.evolve' : 'battle.cardFeedback.mechanic' },
+          );
+        }
       }
       break;
     }
