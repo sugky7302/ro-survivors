@@ -26,7 +26,6 @@ export const BattlePickerChoiceKind = {
   UpgradeSkill: 'upgrade_skill',
   Passive: 'passive',
   RunItem: 'run_item',
-  Deity: 'deity',
   Heal: 'heal',
   Zeny: 'zeny',
 } as const;
@@ -81,7 +80,7 @@ export interface BattlePickerChoice {
 
 /** 待玩家抉擇的選卡狀態。 */
 export interface BattlePickerState {
-  readonly source: 'level' | 'chest' | 'shrine' | 'deity' | 'bank';
+  readonly source: 'level' | 'chest' | 'shrine' | 'bank';
   readonly level?: number;
   readonly chestCost?: number;
   readonly choices: readonly BattlePickerChoice[];

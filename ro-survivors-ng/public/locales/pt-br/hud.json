@@ -5,13 +5,11 @@
       "elixir": "Elixir",
       "blessing": "Bênção",
       "dish": "Prato",
-      "deity": "Artefato",
       "skill": "Divindade"
     },
     "categoryForRun": "{category} · Só nesta partida",
     "itemTitle": "{name} +{level}",
     "stacks": "Acúmulos",
-    "soulChargeEffect": "Seu próximo Soul Strike ganha {n} alvos extras",
     "stackCounter": "×{count}",
     "cooldown": "Recarga",
     "cooldownValue": "{remaining} / {total} s",
@@ -71,8 +69,7 @@
     }
   },
   "skills": {
-    "emptySlot": "Espaço livre",
-    "soulCharge": "Carga de almas {n}"
+    "emptySlot": "Espaço livre"
   },
   "controls": {
     "runStats": "Atributos da partida"
@@ -93,8 +90,7 @@
     "curse": "Maldição",
     "silence": "Silêncio",
     "blind": "Cegueira",
-    "bleed": "Sangramento",
-    "soulCharge": "Carga de almas"
+    "bleed": "Sangramento"
   },
   "countdown": {
     "loot": "Tempo para pegar o saque",

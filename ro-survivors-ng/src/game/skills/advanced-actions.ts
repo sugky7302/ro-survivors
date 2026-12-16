@@ -79,7 +79,7 @@ export const ADVANCED_ACTIONS: Readonly<Record<string, (cast: AdvancedCastContex
   },
   advanced_true_sight: ({ buff }) => { buff({ crit: 0.1, trueSight: 0.15 }); },
   advanced_marionette: ({ host, enemy, point, field }) => {
-    host.applyDeityStatus?.(enemy.id, 'advanced_marionette', { stun: 1.1 }, point.x, point.y);
+    host.applyHitStatus?.(enemy.id, 'advanced_marionette', { stun: 1.1 }, point.x, point.y);
     field(point, 2, 0.65, 1);
   },
   advanced_frost_joke: ({ point, area }) => { area(point, () => 1, { freeze: 1 }); },

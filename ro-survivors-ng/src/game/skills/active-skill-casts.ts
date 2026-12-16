@@ -6,7 +6,6 @@ import { executeSkillAtoms } from './skill-atom-executor';
 import { elementBoltTargetDelay, findBoltFallback, findNearestBoltReplacement } from './skill-bolt-targets';
 import { ACTIVE_SKILL_SPECS } from './skill-specs.catalog';
 import { SKILL_REGISTRY } from './skill-registry.catalog';
-import { deityScale, MAGE_DEITY } from './deity-values.constants';
 import { skillBurstCount, skillPrimaryCount } from './skill-tooltip-stats';
 import { skillLevelValue } from './skill-level-curve.rules';
 import { SkillTag, SkillType } from './skill.constants';
@@ -26,7 +25,6 @@ import {
 } from './battle-skill-audio';
 import { computeSkillPower } from '../combat/damage-pipeline';
 import { queryTalentExt } from '../characters/stats/compute-battle-stats';
-import { applyDeityStatusInRadius, bounceCartRevolution, endDeityScatter, scheduleJudex } from './skill-deity-effects';
 import { findClusterSpot, type ClusterSpot } from '../combat/cluster-targeting';
 import { executeSecondJobSkill } from './second-job-casts';
 import {
@@ -39,7 +37,7 @@ import {
 import { computeEffectiveSkillMod, mergeSkillHitFlags, effectiveProjectileCounts, getEffectVal } from './skill-modifiers';
 import { usesMarketCry, scaledSkillArea, planSkillArea, planSkillZone, skillZoneCenter } from './skill-area-plans';
 import { executeDedicatedSkill } from './dedicated-skill-casts';
-import { executeArrowShower, executeDoubleStrafe, chainLightning } from './skill-projectile-casts';
+import { executeArrowShower, executeDoubleStrafe } from './skill-projectile-casts';
 
 /** Conduit 的位元依火、水、風排列，對齊原作 Zh 和 wk。 */
 /** 原作 Frost Diver 的冰柱在出手 550 ms 後判定命中。 */
@@ -120,7 +118,6 @@ export function executeActiveSkill(
   }
 
   const baseValue = (key: string): number | undefined => skillLevelValue(spec.id, key, 1);
-  const deityRank = host.deityRank?.(spec.id) ?? 0;
   const upgrades = host.sharedSkillUpgrades?.(slot);
   const upAtCast = upgrades?.up ?? slot.mods;
   const modifiers = computeEffectiveSkillMod(slot, spec, host.stats, host.derived, host.easyMode, upAtCast);
@@ -172,11 +169,11 @@ export function executeActiveSkill(
     const counts = spec.type === SkillType.Projectile ? effectiveProjectileCounts(spec, host.stats, eff) : undefined;
     const volleys = spec.type === SkillType.Aoe ? baseValue('volleys') : undefined;
     return executeSkillAtoms(program, {
-      spec, slot, host, impacts, rawDamage, targetOverride, deityRank,
+      spec, slot, host, impacts, rawDamage, targetOverride,
       hitFlags: spec.type === SkillType.Single
         ? mergeSkillHitFlags(hitFlags, undefined, { knock: hitFlags.knock ?? 40 }) : hitFlags,
       area: spec.type === SkillType.Aoe && volleys === undefined
-        ? planSkillArea(spec, host, eff, deityRank, groundCast?.area) : undefined,
+        ? planSkillArea(spec, host, eff, groundCast?.area) : undefined,
       coneVolleys: volleys === undefined ? 0 : Math.max(1, volleys + eff.countBonus),
       areaFactor: eff.areaFactor, durationFactor: eff.durationFactor, damageFactor: eff.dmgFactor,
       countBonus: eff.countBonus, multiTargetBonus, burst: skillBurstCount(spec, eff.effectRank),
@@ -226,7 +223,7 @@ export function executeActiveSkill(
   // 2. 標準 8 種原型管線（支援 cone、slam、stagger、zoneSlow、danceReach、fervorCharges 等完整細節）
   const cast: StandardCast = {
     slot, host, spec, aimOverride, targetOverride, groundCast, handler, reg, baseValue,
-    deityRank, eff, rawDamage, hitFlags, multiTargetBonus, range, radius, duration, rules,
+    eff, rawDamage, hitFlags, multiTargetBonus, range, radius, duration, rules,
   };
   switch (spec.type) {
     case SkillType.Buff: return castBuff(cast);
@@ -268,7 +265,6 @@ interface StandardCast {
   readonly handler: ReturnType<typeof lookupCast>;
   readonly reg: (typeof SKILL_REGISTRY)[string];
   readonly baseValue: (key: string) => number | undefined;
-  readonly deityRank: number;
   readonly eff: ReturnType<typeof computeEffectiveSkillMod>;
   readonly rawDamage: number;
   readonly hitFlags: ReturnType<typeof mergeSkillHitFlags>;
@@ -298,7 +294,7 @@ function castBuff({
 
 /** 處理單體鎖定與追加目標，回傳是否成功施放。 */
 function castSingle({
-  slot, host, spec, handler, reg, baseValue, deityRank, eff, rawDamage, hitFlags, range, radius, rules,
+  slot, host, spec, handler, reg, baseValue, eff, rawDamage, hitFlags, range, radius, rules,
 }: StandardCast): boolean {
   const reach = directSkillReach(spec, host, range, eff.reachFactor);
   const targetCount = skillPrimaryCount(spec, eff.targetsBonus + eff.countBonus);
@@ -320,11 +316,6 @@ function castSingle({
     targets = host.findNearestEnemies(targetCount, reach);
   }
   if (targets.length === 0) return false;
-
-  if (spec.id === 'holy_smite' && deityRank > 0) {
-    const fervor = getEffectVal(spec, 'fervor', eff.effectRank, 8) + queryTalentExt(host.derived, 'fervorCharges');
-    host.applyBuff('fervor', 1, 60000, Math.round(fervor) + 2);
-  }
 
   if (spec.id === 'holy_light') {
     const fervor = queryTalentExt(host.derived, 'fervorCharges');
@@ -398,11 +389,7 @@ function castSingle({
       const impact = frostDiver ? target : hitCenter;
       emitImpact(impact.x, impact.y, 44, `fx_${spec.id}`, frostDiver ? 1000 : 320);
       if (spec.id === 'arcane_shot' && target.id === primary.id) {
-        const mark = deityRank > 0 ? 0.2 + 0.02 * (deityRank - 1) : 0;
-        host.applyArcanePull?.(hitCenter, 140 * host.stats.areaMult * eff.areaFactor, mark, computeSkillPower(spec, host.derived));
-      }
-      if (frostDiver && deityRank > 0 && target.id === primary.id) {
-        host.castFrostDiverBolt?.(target.id);
+        host.applyArcanePull?.(hitCenter, 140 * host.stats.areaMult * eff.areaFactor, computeSkillPower(spec, host.derived));
       }
 
       // 扇形揮擊（reg.conePct / reg.coneDeg）或震波重擊（reg.slamRadius）或濺射（spec.splash）
@@ -452,16 +439,16 @@ function castSingle({
 
 /** 依落點結算範圍攻擊，回傳是否成功施放。 */
 function castAoe({
-  slot, host, spec, groundCast, handler, baseValue, deityRank, eff, rawDamage, hitFlags, radius, rules,
+  slot, host, spec, groundCast, handler, baseValue, eff, rawDamage, hitFlags, radius, rules,
 }: StandardCast): boolean {
   const volleys = baseValue('volleys');
   if (volleys !== undefined) {
     const pulses = Math.max(1, volleys + eff.countBonus);
     return executeArrowShower(slot, spec, host, rawDamage, hitFlags, pulses, host.stats.areaMult * eff.areaFactor);
   }
-  const plan = planSkillArea(spec, host, eff, deityRank, groundCast?.area);
+  const plan = planSkillArea(spec, host, eff, groundCast?.area);
   if (!plan) return false;
-  const { x: centerX, y: centerY, waveBaseRadius, hits, scatterRadius, area, areaFactor, greaterFan } = plan;
+  const { x: centerX, y: centerY, waveBaseRadius, hits, scatterRadius, area, areaFactor } = plan;
   const scatterInterval = scatterRadius !== undefined ? spec.tick : undefined;
   const arrowRain = spec.id === 'arrow_rain';
   if (arrowRain) {
@@ -475,10 +462,7 @@ function castAoe({
     host.emitFx(centerX, centerY, waveBaseRadius, 'fx_thunderstorm', 1000);
     if (!spec.sound) host.emitSfx('magician_thunderstorm', skillCastVolume('magician_thunderstorm', 0.45), 2);
   }
-  const bouncingCart = spec.id === 'cart_revolution' && deityRank > 0;
   const zenyRain = spec.id === 'zeny_rain';
-  const zenyAdvance = zenyRain && deityRank > 0;
-  const zenyHits = new Set<number>();
   const hitDelayMs = zenyRain ? 550 : Math.round((scatterInterval ?? spec.burstGap ?? 0.25) * 1000);
   let firstHitMs = scatterInterval === undefined ? 0 : Math.round((spec.burstGap ?? 0) * 1000);
   if (arrowRain) firstHitMs = 550;
@@ -497,13 +481,13 @@ function castAoe({
   }
   if (zenyRain) {
     firstHitMs = 300;
-    host.emitFx(centerX, centerY, waveBaseRadius, zenyAdvance ? 'fx_zeny_advance' : 'fx_zeny_rain_cast',
+    host.emitFx(centerX, centerY, waveBaseRadius, 'fx_zeny_rain_cast',
       firstHitMs + hits * hitDelayMs);
   }
-  const numberSeries = hits > 1 || bouncingCart
-    ? createDamageNumberSeries(host, firstHitMs + Math.max((hits - 1) * hitDelayMs, bouncingCart ? 600 : 0))
+  const numberSeries = hits > 1
+    ? createDamageNumberSeries(host, firstHitMs + (hits - 1) * hitDelayMs)
     : undefined;
-  rules?.area?.emitStart?.(host, { x: centerX, y: centerY, radius: waveBaseRadius }, (hits - 1) * hitDelayMs, deityRank);
+  rules?.area?.emitStart?.(host, { x: centerX, y: centerY, radius: waveBaseRadius }, (hits - 1) * hitDelayMs);
 
   /** 在落點結算。落點音效按波播放，與落點範圍內的目標數量無關。 */
   const applyWave = (waveIdx: number): void => {
@@ -527,9 +511,9 @@ function castAoe({
       : spec.id === 'cart_revolution' ? 'ef_magnumbreak' : undefined;
     if (impactSound) host.emitSfx(impactSound, skillHitVolume(impactSound), 3);
     if (!thunderstorm && !rules?.area?.hideWaveFx) {
-      host.emitFx(waveX, waveY, waveRadius, zenyAdvance ? 'fx_zeny_advance_pulse' : `fx_${spec.id}`, 450);
+      host.emitFx(waveX, waveY, waveRadius, `fx_${spec.id}`, 450);
     }
-    const waveDmg = rawDamage * (waveIdx === 0 ? 1 : spec.repeatHit ?? 1) * (greaterFan ? 1.3 : 1);
+    const waveDmg = rawDamage * (waveIdx === 0 ? 1 : spec.repeatHit ?? 1);
     for (const e of enemies) {
       host.dealDirectDamage({
         targetId: e.id,
@@ -538,15 +522,10 @@ function castAoe({
         skillId: spec.id,
         isBasic: slot.isBasic,
         element: spec.element,
-        hitFlags: zenyAdvance && !zenyHits.has(e.id) ? { ...hitFlags, stun: 1.2 } : hitFlags,
+        hitFlags,
         fromX: waveX,
         fromY: waveY,
       });
-      if (zenyAdvance) zenyHits.add(e.id);
-    }
-    if (bouncingCart && waveIdx === 0) {
-      bounceCartRevolution(host, { x: waveX, y: waveY, radius: waveBaseRadius,
-        skillId: spec.id, rawDamage, element: spec.element, numberSeries }, new Set(enemies.map((enemy) => enemy.id)));
     }
   };
 
@@ -556,36 +535,6 @@ function castAoe({
     host.scheduleAction(delay, () => applyWave(i));
   }
 
-  if (deityRank > 0 && spec.id === 'sand_attack') {
-    // P9 @3000593：前方 0.6 倍距離，範圍是攻擊距離的一半。
-    const target = host.findNearestEnemy(waveBaseRadius);
-    const angle = target ? Math.atan2(target.y - centerY, target.x - centerX)
-      : Math.atan2(host.facingY, host.facingX);
-    const x = centerX + Math.cos(angle) * waveBaseRadius * 0.6;
-    const y = centerY + Math.sin(angle) * waveBaseRadius * 0.6;
-    host.emitFx(x, y, waveBaseRadius * 0.5, 'fx_sandstorm', 3000);
-    for (let i = 1; i <= 7; i++) {
-      host.scheduleAction(i * 400, () => {
-        applyDeityStatusInRadius(host, x, y, waveBaseRadius * 0.5, spec.id, { blind: 1.5, slow: 0.5, slowTime: 3 });
-      });
-    }
-  }
-  if (deityRank > 0 && spec.id === 'poison_bomb') {
-    // D9 @3003710：落地 0.45 秒，毒霧每半秒作用，持續四秒。
-    const poisonDps = 11 * getEffectVal(spec, 'poison', eff.effectRank, 1) * host.derived.powerMelee;
-    host.scheduleAction(450, () => host.emitFx(centerX, centerY, waveBaseRadius, 'fx_toxic_cloud', 4000));
-    for (let i = 1; i <= 8; i++) {
-      host.scheduleAction(450 + i * 500, () => {
-        applyDeityStatusInRadius(host, centerX, centerY, waveBaseRadius, spec.id, { poisonDps, slow: 0.5, slowTime: 0.6 });
-      });
-    }
-  }
-  if (deityRank > 0 && area !== undefined) {
-    endDeityScatter(host, {
-      x: centerX, y: centerY, radius: area * areaFactor, skillId: spec.id,
-      rawDamage, element: spec.element, hitFlags,
-    }, spec.radius ?? waveBaseRadius, hits, firstHitMs + hitDelayMs * hits, deityRank);
-  }
   host.emitSkillCast(spec.id, host.facingX, host.facingY, true);
   if (spec.sound) host.emitSfx(spec.sound, skillCastVolume(spec.sound, 0.45));
   return true;
@@ -593,23 +542,18 @@ function castAoe({
 
 /** 套用控場效果，回傳是否成功施放。 */
 function castControl({
-  host, spec, groundCast, deityRank, eff, rawDamage, hitFlags, radius, rules,
+  host, spec, groundCast, eff, rawDamage, hitFlags, radius, rules,
 }: StandardCast): boolean {
   const { x, y } = groundCast?.area ?? { x: host.playerX, y: host.playerY };
   const controlRadius = scaledSkillArea(radius ?? 200, host, eff.areaFactor);
   const targets = host.findEnemiesInRadius(x, y, controlRadius);
   if (targets.length === 0) return false;
 
-  const silentium = spec.id === 'decrease_agi' && deityRank > 0
-    ? 0.15 + 0.02 * (deityRank - 1)
-    : 0;
-  const slowTime = getEffectVal(spec, 'slow', eff.effectRank, hitFlags.slowTime ?? 3);
   /** 固定本次控場的效果等級，供逐擊及收尾使用。 */
   const effectValue = (key: string, fallback: number): number => getEffectVal(spec, key, eff.effectRank, fallback);
   const controlFlags = mergeSkillHitFlags(
     hitFlags,
     rules?.control?.hitFlags?.(effectValue),
-    silentium > 0 ? { weak: silentium, weakTime: slowTime, mark: silentium, markTime: slowTime } : undefined,
   );
 
   for (const e of targets) {
@@ -619,14 +563,13 @@ function castControl({
       skillId: spec.id,
       isBasic: false,
       element: spec.element,
-      hitFlags: silentium > 0 ? { ...controlFlags, slow: 0.5, slowTime } : controlFlags,
+      hitFlags: controlFlags,
       fromX: x,
       fromY: y,
     });
     rules?.control?.emitHit?.(host, e);
   }
 
-  rules?.control?.finish?.(host, controlRadius, targets.length, deityRank, effectValue);
   host.emitFx(x, y, controlRadius, `fx_${spec.id}`, 500);
   host.emitSkillCast(spec.id, host.facingX, host.facingY, true);
   if (spec.sound) host.emitSfx(spec.sound, skillCastVolume(spec.sound, 0.45));
@@ -635,16 +578,15 @@ function castControl({
 
 /** 建立投射物及發射排程，回傳是否成功施放。 */
 function castProjectile({
-  slot, host, spec, aimOverride, targetOverride, reg, baseValue, deityRank, eff, rawDamage, hitFlags, range, radius, rules,
+  slot, host, spec, aimOverride, targetOverride, reg, baseValue, eff, rawDamage, hitFlags, range, radius, rules,
 }: StandardCast): boolean {
   const reach = directSkillReach(spec, host, range, eff.reachFactor);
   if (spec.id === 'double_strafe') {
-    return executeDoubleStrafe(host, slot, spec, eff, reach, rawDamage, hitFlags, deityRank, targetOverride);
+    return executeDoubleStrafe(host, slot, spec, eff, reach, rawDamage, hitFlags, targetOverride);
   }
   const formation = rules?.projectileFormation;
-  const shieldRing = formation?.ringWithDeity === true && deityRank > 0;
   const target = host.findNearestEnemy(reach);
-  if (!target && !aimOverride && !shieldRing) return false;
+  if (!target && !aimOverride) return false;
 
   // 原作 `Gt.fire`：目標數＝同時瞄準的不同敵人數（`Hr`／`nearestEnemies`），
   // 每個目標各發 `count` 枚投射物；敵人不足時只瞄準現有的數量。
@@ -655,7 +597,7 @@ function castProjectile({
     : multiTarget > 1
       ? (host.findNearestEnemies(multiTarget, reach) as SkillTargetRef[])
       : [target ?? undefined];
-  if (aimTargets.length === 0 && !shieldRing) return false;
+  if (aimTargets.length === 0) return false;
   const dirX = aimOverride ? aimOverride.x : target ? target.x - host.playerX : host.aimX;
   const dirY = aimOverride ? aimOverride.y : target ? target.y - host.playerY : host.aimY;
   const baseAngle = Math.atan2(dirY, dirX);
@@ -670,21 +612,19 @@ function castProjectile({
   const projectileRadius = (radius ?? 18) * host.stats.areaMult * eff.areaFactor;
   const basePierce = baseValue('pierce') ?? spec.pierce ?? 0;
   const extraPierce = host.rng() < host.stats.pierceChance + eff.pierceBonus + (host.readBuff?.('trueSightPierce') ?? 0) ? 1 : 0;
-  const projectileCount = shieldRing ? totalCount * Math.max(1, 1 + eff.targetsBonus) : totalCount;
+  const projectileCount = totalCount;
   const staggerMs = reg?.stagger ? Math.round(reg.stagger * 1000) : 0;
   if (formation) host.emitSkillCast(spec.id, Math.cos(baseAngle), Math.sin(baseAngle), !slot.isBasic);
 
   // 原作對每個選中的敵人各發 `count` 枚；敵人不足時只有現有目標。
-  const volleyAngles = shieldRing
-    ? [null]
-    : aimTargets.length > 0
-      ? aimTargets.map((entry) => entry ? Math.atan2(entry.y - host.playerY, entry.x - host.playerX) : baseAngle)
-      : [baseAngle];
+  const volleyAngles = aimTargets.length > 0
+    ? aimTargets.map((entry) => entry ? Math.atan2(entry.y - host.playerY, entry.x - host.playerX) : baseAngle)
+    : [baseAngle];
   let fired = 0;
   for (const volleyAngle of volleyAngles) {
     for (let i = 0; i < projectileCount; i++, fired++) {
       const offset = totalCount === 1 ? 0 : (i - (totalCount - 1) / 2) * spread;
-      const angle = volleyAngle === null ? fired / projectileCount * Math.PI * 2 : volleyAngle + offset;
+      const angle = volleyAngle + offset;
       if (formation) {
         host.emitFx(host.playerX, host.playerY, projectileRadius, formation.fx, formation.windupMs,
           { x: host.playerX + Math.cos(angle) * formation.previewOffset, y: host.playerY + Math.sin(angle) * formation.previewOffset });
@@ -707,7 +647,7 @@ function castProjectile({
           // 否則同種子重播的命中序列會改變。
           pierce: basePierce + extraPierce + (host.projectileTargetsRules === true ? 0 : eff.targetsBonus),
           rawDamage: damagePerProjectile,
-          ...(i >= projectileCounts.native && !shieldRing && { hitContext: { suppressEquipmentProcs: true } }),
+          ...(i >= projectileCounts.native && { hitContext: { suppressEquipmentProcs: true } }),
           element: spec.element,
           fx: `fx_${spec.id}`,
           hitFlags,
@@ -716,7 +656,7 @@ function castProjectile({
           host.emitSfx(spec.sound, skillCastVolume(spec.sound, formation.soundRelativeVolume), formation.soundLimit);
         }
       };
-      const delay = (formation?.windupMs ?? 0) + (shieldRing ? 0 : i * staggerMs);
+      const delay = (formation?.windupMs ?? 0) + i * staggerMs;
       if (delay <= 0) launch();
       else host.scheduleAction(delay, launch);
     }
@@ -731,13 +671,10 @@ function castProjectile({
 
 /** 排程多段攻擊與命中效果，回傳是否成功施放。 */
 function castMulti({
-  slot, host, spec, targetOverride, handler, deityRank, eff, rawDamage, hitFlags, multiTargetBonus, range, radius,
+  slot, host, spec, targetOverride, handler, eff, rawDamage, hitFlags, multiTargetBonus, range, radius,
 }: StandardCast): boolean {
   const reach = directSkillReach(spec, host, range, eff.reachFactor);
-  // 聖靈召喚神祇「靈魂充能」：取目標數時一併帶入充能，並在同一施放清空（原作 bonusTargets(fire)）。
-  const soulCharge = spec.id === 'soul_strike' && host.deityCombatRules !== false && host.takeSoulCharge
-    ? host.takeSoulCharge() : 0;
-  const totalTargets = skillPrimaryCount(spec, eff.countBonus + multiTargetBonus) + soulCharge;
+  const totalTargets = skillPrimaryCount(spec, eff.countBonus + multiTargetBonus);
   const burst = skillBurstCount(spec, eff.effectRank);
   const pool = targetOverride ? [targetOverride] : spec.target === 'random'
     ? host.findRandomEnemies(totalTargets, reach)
@@ -762,10 +699,6 @@ function castMulti({
   const fireBolt = spec.id === 'firebolt';
   const coldBolt = spec.id === 'coldbolt';
   const lightningBolt = spec.id === 'lightning';
-  // 雷擊術神祇的跳擊比例；舊續玩與舊重播不啟用。
-  const chainFlag = hitFlags['chain'];
-  const chainFraction = lightningBolt && host.deityCombatRules !== false && typeof chainFlag === 'number'
-    ? chainFlag : 0;
   const castIndex = slot.casts;
   // 有獨立目標數加成時，敵人不足不把餘下的目標數轉成追加命中。
   const eachSelectedTarget = groupedFlight || targetOverride || multiTargetBonus !== 0;
@@ -843,25 +776,7 @@ function castMulti({
           fromX: host.playerX,
           fromY: host.playerY,
         });
-        // 雷擊術神祇「連鎖閃電」：主雷命中後向附近敵人跳擊，跳擊不再觸發連鎖。
-        if (lightningBolt && chainFraction > 0) {
-          chainLightning(host, {
-            from: { x: hit.x, y: hit.y },
-            rawDamage,
-            element: spec.element,
-            skillId: spec.id,
-            hitFlags,
-            fraction: chainFraction,
-            visited: new Set([hit.id]),
-          });
-        }
         if (flightMs === 0 || holyLight || handler?.impactFx) host.emitFx(hit.x, hit.y, 40, `fx_${spec.id}`, 300);
-        if (spec.id === 'holy_light' && deityRank > 0) {
-          scheduleJudex(host, {
-            x: hit.x, y: hit.y, radius: (spec.splash ?? 80) * host.stats.areaMult * eff.areaFactor,
-            skillId: spec.id, rawDamage, element: spec.element,
-          }, deityRank);
-        }
       };
       if (flightMs > 0) host.scheduleAction(flightMs, impact);
       else impact();
@@ -877,7 +792,7 @@ function castMulti({
 
 /** 建立持續區域，回傳是否成功施放。 */
 function castZone({
-  host, spec, groundCast, reg, deityRank, eff, rawDamage, hitFlags, radius, duration,
+  host, spec, groundCast, reg, eff, rawDamage, hitFlags, radius, duration,
 }: StandardCast): boolean {
   const zone = planSkillZone(spec, host, eff, groundCast?.area);
   if (!zone) return false;
@@ -900,9 +815,6 @@ function castZone({
       element: spec.element,
       fx: `fx_${spec.id}`,
       hitFlags: zoneFlags,
-      wallSpin: spec.id === 'fire_wall' && deityRank > 0
-        ? { x: target.x, y: target.y, speed: Math.PI / 4 }
-        : undefined,
     });
   }
 
@@ -913,7 +825,7 @@ function castZone({
 
 /** 建立環繞效果，回傳是否成功施放。 */
 function castOrbit({
-  host, spec, deityRank, eff, rawDamage, hitFlags, radius, duration,
+  host, spec, eff, rawDamage, hitFlags, radius, duration,
 }: StandardCast): boolean {
   const isSight = spec.id === 'sight';
   const orbCount = skillPrimaryCount(spec, eff.countBonus);
@@ -939,9 +851,6 @@ function castOrbit({
       orbitAngle: angle,
       orbitRadius,
       orbitSpeed,
-      sightPulse: isSight && deityRank > 0
-        ? { radius: MAGE_DEITY.sightPulseRadiusMeters * 60 * host.stats.areaMult, damage: rawDamage * deityScale('sight', deityRank) }
-        : undefined,
     });
   }
 

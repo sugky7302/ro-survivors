@@ -58,8 +58,6 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
   readonly focus = output<number>();
   readonly autoSelectSkills = output<void>();
   readonly autoSelectChests = output<void>();
-  readonly autoSelectDeity = output<void>();
-  readonly deitySlot = output<void>();
 
   /** 優秀以上的卡片顯示品質光暈。 */
   protected readonly auraMinimumQuality = ForgeQuality.Uncommon;
@@ -105,7 +103,7 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
   protected readonly isChestPicker = computed(() => this.picker().source === 'chest');
   protected readonly showAutoChests = computed(() => this.isChestPicker() && this.picker().canAutoSelectChests === true);
 
-  protected readonly cards = computed(() => this.picker().source === 'deity' ? [] : this.picker().choices.map((choice) =>
+  protected readonly cards = computed(() => this.picker().choices.map((choice) =>
     this.isChestPicker() || choice.id.startsWith('run_item:') ? this.buildChestCard(choice) : this.buildCard(choice),
   ));
 

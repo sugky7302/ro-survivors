@@ -3,7 +3,7 @@ import { hasHunterFalcon } from '../characters/character.rules';
 import type { FalconTiming } from '../skills/falcon-timing';
 import { MonsterTier } from '../monsters/monster.constants';
 import { type ActiveBuffSnapshot, applyBurn, accumulatePoison } from '../combat/damage-pipeline';
-import { getBurnRampMultiplier, type HitHookTarget, type TalentHookActionHost } from '../talents/talent-hooks';
+import { type HitHookTarget, type TalentHookActionHost } from '../talents/talent-hooks';
 import { HINDSIGHT_BOLT_AUDIO, skillCastVolume } from '../skills/battle-skill-audio';
 import type { SkillTargetRef } from '../skills/skill-executor';
 import type { RuntimeMonster } from '../spawning/wave-spawner';
@@ -13,7 +13,7 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 type BattleTalentEffects = Pick<BattleSimulationContext,
   | 'addOrRefreshBuff' | 'applyMonsterBurn' | 'applyMonsterMark' | 'applyMonsterPoison' | 'applyMonsterSignum'
   | 'applyMonsterSlow' | 'applyMonsterStun' | 'applyRawDamageToMonster' | 'buffs' | 'canTargetMonster'
-  | 'config' | 'damageMonsterWithPipeline' | 'deityRankFor' | 'derived' | 'elapsedMs' | 'emitShake'
+  | 'config' | 'damageMonsterWithPipeline' | 'derived' | 'elapsedMs' | 'emitShake'
   | 'events' | 'healPlayer' | 'hookState' | 'hp' | 'lastIceBurstShakeMs' | 'launchFalcon' | 'monsters'
   | 'moving' | 'nextEntityId' | 'playerX' | 'playerY' | 'reduceSkillCooldown' | 'rng' | 'scheduled'
   | 'skills' | 'spawnFieldZone' | 'spendBuff' | 'stats' | 'toHitHookTarget' | 'triggerFreeSkillCast'
@@ -56,7 +56,6 @@ export function buildTalentHookHost(this: BattleTalentEffects, buffs: ActiveBuff
     playerMoving: this.moving,
     stats: this.stats,
     derived: this.derived,
-    deityRank: (skillId) => this.deityRankFor(skillId),
     launchFalcon: (target, timing) => this.launchFalcon(target, timing),
     buffs,
     hookState: this.hookState,
@@ -142,9 +141,7 @@ export function spendBuff(this: BattleTalentEffects, id: string): boolean {
 export function applyMonsterBurn(this: BattleTalentEffects, targetId: number, total: number, secs: number, skillId: string): void {
   const m = this.monsters.find((mon) => mon.id === targetId && !mon.dead);
   if (!m) return;
-  const ramp = getBurnRampMultiplier(this.hookState, this.elapsedMs / 1000);
-  const scaled = total * ramp;
-  applyBurn(m.statuses, skillId, scaled / secs, secs * 1000);
+  applyBurn(m.statuses, skillId, total / secs, secs * 1000);
 }
 
 /** 記錄目標的中毒傷害與來源。 */

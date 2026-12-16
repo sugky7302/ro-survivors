@@ -410,7 +410,7 @@ describe('續玩資料的讀取狀態', () => {
 
   it('舊版快照缺少新增規則旗標時仍可續玩', () => {
     const { run } = setup();
-    const { deityCombatRules: _deity, damagePotionRules: _potion, soulCharge: _soul, ...legacy } = originalSnapshot;
+    const { damagePotionRules: _potion, ...legacy } = originalSnapshot;
     run.suspend(character.id, legacy);
     const read = run.inspect(character.id);
     expect(read.state).toBe('ok');

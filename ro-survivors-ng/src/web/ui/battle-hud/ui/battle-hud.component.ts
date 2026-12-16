@@ -206,7 +206,6 @@ const MAX_BOSS_ROWS = 6;
         [runItemSlotViews]="view().runItemSlotViews"
         [runItems]="view().runItems"
         [runItemMaxSlots]="view().runItemMaxSlots ?? 0"
-        (pickDeity)="pickDeity.emit()"
         (runStats)="runStats.emit()"
       />
     </div>
@@ -216,7 +215,6 @@ export class BattleHudComponent {
   readonly view = input.required<BattleHudView>();
   /** 按下累積升級按鈕（原作 `pressBank`）。 */
   readonly bank = output<void>();
-  readonly pickDeity = output<void>();
   /** 點擊小地圖左下 DPS 切換鈕（原作 `#dps-toggle`）。 */
   readonly toggleDps = output<void>();
   /** 點左上角的小按鈕開關角色資訊視窗（快捷鍵 C 由戰鬥頁處理）。 */

@@ -25,7 +25,6 @@ export interface LineageDedicatedCastInput {
   readonly hitFlags: SkillHitFlags;
   readonly ie: (key: string) => number;
   readonly durMs: (baseSec: number) => number;
-  readonly deityRank: number;
   readonly areaX: number;
   readonly areaY: number;
   readonly effectValue: ReadCastEffect;
@@ -42,17 +41,12 @@ export interface SkillStandardCastRules {
   };
   readonly area?: {
     readonly baseRadius?: (host: SkillExecutionHost, radius: number) => number;
-    readonly emitStart?: (
-      host: SkillExecutionHost, area: SkillArea, lastWaveMs: number, deityRank: number,
-    ) => void;
+    readonly emitStart?: (host: SkillExecutionHost, area: SkillArea, lastWaveMs: number) => void;
     readonly hideWaveFx?: true;
   };
   readonly control?: {
     readonly hitFlags?: (effectValue: ReadCastEffect) => SkillHitFlags;
     readonly emitHit?: (host: SkillExecutionHost, target: SkillPoint) => void;
-    readonly finish?: (
-      host: SkillExecutionHost, radius: number, targetCount: number, deityRank: number, effectValue: ReadCastEffect,
-    ) => void;
   };
   readonly projectileFormation?: {
     readonly windupMs: number;
@@ -61,7 +55,6 @@ export interface SkillStandardCastRules {
     readonly launchOffset: number;
     readonly soundRelativeVolume: number;
     readonly soundLimit: number;
-    readonly ringWithDeity: boolean;
   };
 }
 
@@ -129,8 +122,6 @@ export interface SkillExecutionHost {
   /** 缺少或為 false 時沿用既有冷卻和回音流程。 */
   readonly overflowRules?: boolean;
   readonly expeditionAgi?: number;
-  /** 缺少或為 false 時不執行神祇的戰鬥效果（連鎖閃電、靈魂充能）。 */
-  readonly deityCombatRules?: boolean;
   /** 缺少或為 false 時，dmgBase 0 的技能沿用舊版 14 點基礎傷害。 */
   readonly zeroDamageSkillRules?: boolean;
   readonly deadTargetMultiHitRules?: boolean;
@@ -209,8 +200,6 @@ export interface SkillExecutionHost {
     readonly orbitAngle?: number;
     readonly orbitRadius?: number;
     readonly orbitSpeed?: number;
-    readonly sightPulse?: { readonly radius: number; readonly damage: number };
-    readonly wallSpin?: { readonly x: number; readonly y: number; readonly speed: number };
   }): void;
 
   applyBuff(id: string, value: number, durationMs: number, stacks?: number): void;
@@ -233,21 +222,12 @@ export interface SkillExecutionHost {
   applyVendMark?(targetId: number, durationSec: number): void;
   onSkillCastComplete?(skillId: string): void;
   sharedSkillUpgrades?(slot: RuntimeSkillSlot): SkillUpgrades;
-  deityRank?(skillId: string): number;
-  /** 讀取並清空聖靈召喚的靈魂充能，回傳本次可追加的目標數。 */
-  takeSoulCharge?(): number;
   readPlayerPosition?(): { readonly x: number; readonly y: number };
   readBuff?(id: string): number;
   spendBuff?(id: string): boolean;
-  chainProvoked?(radius: number, durationMs: number): void;
-  castFrostDiverBolt?(targetId: number): void;
-  applyDeityStatus?(targetId: number, skillId: string, flags: SkillHitFlags, x: number, y: number): void;
-  stepBehind?(target: SkillTargetRef): SkillPoint;
-  startDeityDash?(dash: DeityDash): boolean;
-  freeDeityCast?(skillId: string): void;
-  raiseBastion?(amount: number, durationMs: number): void;
-  plantYggdrasil?(durationMs: number): void;
-  applyArcanePull?(point: { readonly x: number; readonly y: number }, radius: number, mark: number, power: number): void;
+  applyHitStatus?(targetId: number, skillId: string, flags: SkillHitFlags, x: number, y: number): void;
+  startSkillDash?(dash: SkillDash): boolean;
+  applyArcanePull?(point: { readonly x: number; readonly y: number }, radius: number, power: number): void;
   startVending?(vending: Vending): void;
   /** 已有存活分身時拒絕施放，避免消耗冷卻。 */
   summonMirror?(hp: number, durationMs: number): boolean;
@@ -267,7 +247,7 @@ export interface SkillUpgrades {
 }
 
 /** 指定突進路線與回呼。戰場接受突進後才通知技能位移或抵達。 */
-export interface DeityDash {
+export interface SkillDash {
   readonly dirX: number;
   readonly dirY: number;
   readonly distance: number;
@@ -278,7 +258,6 @@ export interface DeityDash {
 
 /** 保存叫賣機啟用時的強度、觸發範圍及命中效果。 */
 export interface Vending extends SkillPoint {
-  readonly deity: boolean;
   readonly blastRadius: number;
   readonly lureRadius: number;
   readonly targetCount: number;

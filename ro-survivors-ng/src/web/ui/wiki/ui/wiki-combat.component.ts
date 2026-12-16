@@ -154,10 +154,10 @@ export class WikiCombatComponent {
     { label: 'wiki.guide.chestDiscount', cap: this.percent(MAX_CHEST_DISCOUNT), note: '' },
     { label: 'wiki.guide.areaX7c6cbc58', cap: '+' + this.percent(AREA_CURVE[1]), note: 'wiki.guide.fromTheRunFullUpTo0ThenACurveGearAndTalentsAd' },
     { label: 'wiki.guide.reachAndSpeedXb0d180d5', cap: '+' + this.percent(REACH_SPEED_CAP), note: 'wiki.guide.fromTheRunSoftCurveGearAndTalentsAddInFullOnT' },
-    { label: 'wiki.guide.projectilesFromCards', cap: '+' + CARD_PROJECTILE_CAP, note: 'wiki.guide.rangedBasicAttacksAndArrowRepelDeityTalentsAn' },
+    { label: 'wiki.guide.projectilesFromCards', cap: '+' + CARD_PROJECTILE_CAP, note: 'wiki.guide.rangedBasicAttacksAndArrowRepelTalentsAn' },
     { label: 'wiki.guide.pulsesFromCards', cap: '+' + CARD_PULSE_CAP, note: 'wiki.guide.skillsWithPulsesOrVolleysArrowShowerArrowRain' },
-    { label: 'wiki.guide.targetsFromCards', cap: '+' + CARD_TARGET_CAP, basicCap: CARD_MELEE_BASIC_TARGET_CAP, note: 'wiki.guide.allSkillsTalentsDeityAndEndlessTowerUpgradesA' },
-    { label: 'wiki.guide.pierce', cap: 'wiki.guide.label758EnemigosMas', note: 'wiki.guide.aChancePerEnemy210PerCard10FromDeity20ForArch' },
+    { label: 'wiki.guide.targetsFromCards', cap: '+' + CARD_TARGET_CAP, basicCap: CARD_MELEE_BASIC_TARGET_CAP, note: 'wiki.guide.allSkillsTalentsAndEndlessTowerUpgradesA' },
+    { label: 'wiki.guide.pierce', cap: 'wiki.guide.label758EnemigosMas', note: 'wiki.guide.aChancePerEnemy210PerCard10And20ForArch' },
     { label: 'wiki.guide.cooldown', cap: 'wiki.guide.never0', note: 'wiki.guide.eachPointIsWorthLess' },
   ];
   protected readonly curveThresholds = [
@@ -195,7 +195,7 @@ export class WikiCombatComponent {
       { name: 'wiki.guide.swordsmanAndArcherLineBasicAttacks', multiplier: special.lineBasic },
       { name: this.i18n.translate('wiki.guide.basicAttacksDuring0', { 0: this.i18n.translate('wiki.guide.wanderingShadow') }), multiplier: special.shadowBasic },
       { name: 'wiki.guide.allPoisonFromAnySkill', multiplier: special.poison },
-      { name: this.i18n.translate('wiki.guide.label0SinDeityAlJefeAlQueApunta', { 0: this.i18n.translate('wiki.guide.shieldBash') }), multiplier: special.shieldBash },
+      { name: this.i18n.translate('wiki.guide.label0AlJefeAlQueApunta', { 0: this.i18n.translate('wiki.guide.shieldBash') }), multiplier: special.shieldBash },
       { name: 'wiki.guide.extraArrowsOfBowBasicAttacksAllButTheFirstPer', multiplier: special.extraArrows },
       { name: this.i18n.translate('wiki.guide.labelcapsulasDe0', { 0: this.i18n.translate('wiki.guide.vending') }), multiplier: special.vendingCapsules },
     );

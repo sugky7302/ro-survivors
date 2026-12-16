@@ -34,10 +34,10 @@ export function legacyExpedition() {
   const setup: BattleInitConfig = {
     character: second, stash, seed: LEGACY_SEED, stageId: 'pyramid', difficulty: DEFAULT_DIFFICULTY,
   };
-  const snapshot = captureRunSnapshot({
+  const captured = captureRunSnapshot({
     stage: 'pyramid', time: 300, level: 20, kills: 30, zeny: 100, chestsOpened: 2,
     player: { x: 100, y: 100 }, charExp: { base: 28, job: 8 },
-    pendingLevelUps: 1, skillDeityPending: 1,
+    pendingLevelUps: 1,
     pyramidPlayer: { v: 1, deityOpen: true, buffs: [], weapons: [] },
     slots, weapons: slots.map(id => ({ id, history: [] })),
     affixLoadout: { gear: [armor], equipped: second.equipped },
@@ -49,5 +49,7 @@ export function legacyExpedition() {
     killsBy: new Map([['poring', 30]]), dmgLog: new Map(), dmgSince: new Map(), dmgMax: new Map(),
     difficulty: { id: 'normal' },
   }, 500);
+  // 舊版快照仍帶有已移除的神祇欄位，讀檔時必須略過而不是拒絕。
+  const snapshot = { ...captured, skillDeityPending: 1, autoDeity: 1, deityCombatRules: 1, soulCharge: 2 };
   return { first, second, advanced, setup, snapshot };
 }

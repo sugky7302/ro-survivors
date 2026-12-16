@@ -1,22 +1,16 @@
 import { sourcedBuffId } from '../../../runtime/buff-sources';
 import { skillCastVolume } from '../../battle-skill-audio';
-import { applyDeityStatusInRadius } from '../../skill-deity-effects';
 import { getEffectVal, mergeSkillHitFlags } from '../../skill-modifiers';
 import type { CastHandler } from '../shared/handler';
 
 /** 盜賊系譜（盜賊、刺客、流氓）共用的施放表。處理器沿用 Host 介面，呼叫端已完成施放條件檢查。 */
 export const thiefCastHandlers = {
   hiding: {
-    cast: ({ spec, eff, host, durMs, deityRank }) => {
+    cast: ({ spec, eff, host, durMs }) => {
       if (host.findEnemiesInRadius(host.playerX, host.playerY, 160).length === 0) return false;
       const dmg = getEffectVal(spec, 'dmg', eff.effectRank, 0.15);
       host.applyBuff('flee', 0.35, durMs(3));
       host.applyBuff('ambush', dmg, durMs(5));
-      if (deityRank > 0) {
-        // @3003409：煙霧彈的作用半徑 160，致盲兩秒。
-        applyDeityStatusInRadius(host, host.playerX, host.playerY, 160, spec.id, { blind: 2, knock: 160 });
-        host.emitFx(host.playerX, host.playerY, 128, 'fx_smoke_bomb', 1200);
-      }
       host.emitFx(host.playerX, host.playerY, 0, 'fx_cloaking', durMs(3));
       host.emitSfx('ef_hiding', skillCastVolume('ef_hiding'));
       return true;
@@ -24,7 +18,7 @@ export const thiefCastHandlers = {
   },
 
   shadowstep: {
-    cast: ({ spec, eff, rawDamage, hitFlags, host, ie, durMs, deityRank }) => {
+    cast: ({ spec, eff, rawDamage, hitFlags, host, ie, durMs }) => {
       const near = host.findNearestEnemy(260);
       if (!near) return false;
       const stun = getEffectVal(spec, 'stun', eff.effectRank, 1.5);
@@ -42,12 +36,6 @@ export const thiefCastHandlers = {
         fromX: host.playerX,
         fromY: host.playerY,
       });
-      if (deityRank > 0) {
-        // @3005916：出現時的波及半徑為 120。
-        const point = host.stepBehind?.(near) ?? near;
-        applyDeityStatusInRadius(host, point.x, point.y, 120, spec.id, { stun: 1, knock: 90 });
-        host.emitFx(point.x, point.y, 120, 'fx_shadow_dance', 450);
-      }
       host.emitFx(near.x, near.y, 55, 'fx_shadowstep', 450);
       host.emitSfx('ef_hiding', skillCastVolume('ef_hiding'));
       return true;

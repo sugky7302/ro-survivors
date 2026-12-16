@@ -1,19 +1,13 @@
 import { skillCastVolume } from '../../battle-skill-audio';
-import { applyDeityStatusInRadius, startStampede } from '../../skill-deity-effects';
 import { getEffectVal, mergeSkillHitFlags } from '../../skill-modifiers';
 import type { CastHandler } from '../shared/handler';
 
 /** 商人系譜（商人、鐵匠、鍊金術師）的專用施放處理器表。呼叫端已完成施放條件檢查。 */
 export const merchantCastHandlers = {
   crazy_uproar: {
-    cast: ({ eff, host, durMs, deityRank }) => {
+    cast: ({ eff, host, durMs }) => {
       if (!host.findNearestEnemy(450)) return false;
-      if (deityRank > 0) {
-        // @3012218：三次基礎充能與一次神祇充能，命中增傷隨階級成長。
-        host.applyBuff('marketCry', 0.15 + 0.03 * (deityRank - 1), Number.MAX_SAFE_INTEGER, 4 + eff.countBonus);
-      } else {
-        host.applyBuff('damage', 0.18 + eff.effectRank * 0.03, durMs(12));
-      }
+      host.applyBuff('damage', 0.18 + eff.effectRank * 0.03, durMs(12));
       host.emitFx(host.playerX, host.playerY, 75, 'str_loud', 600);
       host.emitSfx('mc_loud', skillCastVolume('mc_loud'));
       return true;
@@ -21,20 +15,10 @@ export const merchantCastHandlers = {
   },
 
   enlarge_weight: {
-    cast: ({ spec, eff, rawDamage, hitFlags, host, rank, durMs, deityRank }) => {
+    cast: ({ spec, eff, rawDamage, hitFlags, host, rank, durMs }) => {
       host.emitSfx('ef_magnumbreak', skillCastVolume('ef_magnumbreak'), 2);
       host.emitSfx('ef_beginspell', skillCastVolume('ef_beginspell', 0.4));
       host.emitFx(host.playerX, host.playerY, 190, 'fx_armored_cart', 650);
-      if (deityRank > 0) {
-        // @3013490：架勢持續 4 秒，基礎治療 20%，神祇額外治療 bk(rank)。
-        const duration = durMs(4);
-        host.applyBuff('brace', 0.8, duration);
-        host.applyBuff('slow', 0.25, duration);
-        host.applyBuff('armoredCart', 1, duration);
-        host.healPlayer(host.playerMaxHp * (0.35 + 0.02 * (deityRank - 1)));
-        applyDeityStatusInRadius(host, host.playerX, host.playerY, 190, spec.id, { knock: 420 });
-        return true;
-      }
       host.applyBuff('brace', 0.4, durMs(8));
       for (const e of host.findEnemiesInRadius(host.playerX, host.playerY, 160)) {
         host.dealDirectDamage({
@@ -53,15 +37,14 @@ export const merchantCastHandlers = {
   },
 
   vending: {
-    cast: ({ spec, eff, hitFlags, host, ie, durMs, deityRank }) => {
+    cast: ({ spec, eff, hitFlags, host, ie, durMs }) => {
       if (!host.startVending) return false;
       const blastRadius = 241.5 * host.stats.areaMult * eff.areaFactor;
-      const deity = deityRank > 0;
-      const lureRadius = blastRadius * (deity ? 1.5 : 1);
+      const lureRadius = blastRadius;
       if (host.findEnemiesInRadius(host.playerX, host.playerY, lureRadius).length === 0) return false;
       const duration = durMs(getEffectVal(spec, 'secs', eff.effectRank, 3.5));
       host.startVending({
-        x: host.playerX, y: host.playerY, deity, blastRadius, lureRadius, durationMs: duration,
+        x: host.playerX, y: host.playerY, blastRadius, lureRadius, durationMs: duration,
         targetCount: Math.round(getEffectVal(spec, 'lure', eff.effectRank, 40)),
         damage: 115 * eff.dmgFactor * (1 + 0.04 * duration / 1000),
         hitFlags, marked: ie('greatMerchant') > 0,
@@ -73,15 +56,9 @@ export const merchantCastHandlers = {
   },
 
   cart_rush: {
-    cast: ({ spec, eff, rawDamage, hitFlags, host, ie, deityRank }) => {
+    cast: ({ spec, eff, rawDamage, hitFlags, host, ie }) => {
       const range = 260 * host.stats.reachMult * eff.reachFactor;
       if (!host.findNearestEnemy(range)) return false;
-      if (deityRank > 0 && host.startDeityDash) {
-        return startStampede(host, eff.reachFactor, eff.dmgFactor, hitFlags, () => {
-          const rushCart = ie('rushCart');
-          if (rushCart > 0 && host.freeDeityCast && host.rng() < rushCart) host.freeDeityCast('cart_revolution');
-        });
-      }
       const targets = host.findEnemiesInRadius(host.playerX + host.facingX * 90, host.playerY + host.facingY * 90, 110 * host.stats.areaMult * eff.areaFactor);
       host.emitSfx('ef_magnumbreak', skillCastVolume('ef_magnumbreak', 0.35), 2);
       host.applyBuff('immune', 1, 500);

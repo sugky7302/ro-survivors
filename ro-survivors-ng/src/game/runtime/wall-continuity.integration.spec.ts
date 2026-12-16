@@ -103,20 +103,6 @@ describe('行走格牆面規則', () => {
     expect(sim.drainEvents().some((event) => event.type === 'damage' && event.skillId === 'mob_deviling')).toBe(false);
   });
 
-  it('鏈結拉扯結束時，怪物仍留在牆前', () => {
-    const sim = createBattleSimulator();
-    const initial = config();
-    sim.init({ ...initial, mapBounds: {
-      ...initial.mapBounds!, spawnX: 160, isWalkable: (x) => x < 96 || x >= 128,
-    } });
-    const id = sim.spawnTestMonster({ defId: 'mummy', x: 72, y: 100, hp: 80_000, bornAtSec: -1 });
-    (sim as unknown as { chainProvoked(radius: number, durationMs: number): void }).chainProvoked(100, 800);
-    for (let step = 0; step < 22; step++) sim.step(STEP_MS, IDLE);
-    const monster = sim.getState().monsters.find((entry) => entry.id === id)!;
-    expect(monster.x).toBeGreaterThan(80);
-    expect(monster.x).toBeLessThan(96);
-  });
-
   it('點地移動即使單步可走更遠，也會停在目前路徑點', () => {
     const sim = createBattleSimulator();
     sim.init(config());
@@ -139,17 +125,17 @@ describe('金字塔續玩快照', () => {
     expect(roundTrip(sim, setup).toSnapshot(0).pickups).toEqual(pickups);
   });
 
-  it('角色增益、武器計時與護盾完整往返，忽略舊神祇視窗', () => {
+  it('角色增益、武器計時與護盾完整往返，忽略舊神祇欄位', () => {
     const sim = createBattleSimulator();
     const setup = config();
     sim.init(setup);
     const initial = sim.toSnapshot(0);
     const buffs = [{ key: 'damage', value: 0.3, remaining: 4, total: 7, permanent: false, stacks: 2 }];
     sim.fromSnapshot({
-      ...initial, time: 300, level: 20, pendingLevelUps: 1, skillDeityPending: 1,
+      ...initial, time: 300, level: 20, pendingLevelUps: 1,
       pyramidPlayer: { v: 1, buffs, weapons: [{ id: initial.weapons[0].id, ordinal: 0, timer: 1, cdTotal: 2, casts: 4 }],
         hidden: 2, hideTotal: 4, fire: 1.5, charge: 3, chargeLevel: 2,
-        shield: 1.5, shieldHp: 15, bastion: { remaining: 25, absorbed: 10, remainingMs: 2000 }, deityOpen: true },
+        shield: 1.5, shieldHp: 15 },
     }, setup);
     const next = roundTrip(sim, setup);
     expect(next.getState().pendingPicker?.source).toBe('level');
@@ -160,10 +146,7 @@ describe('金字塔續玩快照', () => {
       ]),
       weapons: [{ timer: 1, cdTotal: 2, casts: 4 }],
       hidden: 2, hideTotal: 4, shield: 1.5, shieldHp: 15,
-      bastion: { remaining: 25, absorbed: 10, remainingMs: 2000 }, deityOpen: false,
     });
-    const id = next.getState().pendingPicker!.choices[0].targetId;
-    expect(next.chooseSkillDeity(id).pendingPicker?.source).toBe('level');
   });
 
   it('詠唱中續玩保留原落點，並從剩餘時間結算', () => {

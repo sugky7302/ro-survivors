@@ -69,14 +69,8 @@ export interface BattleSimulator {
   setAutoSelectSkills(value: boolean): BattleState;
   /** 原作 autoChest：自動寶箱。 */
   setAutoSelectChests(value: boolean): BattleState;
-  /** 啟用或停止獨立的神祇自動選擇。 */
-  setAutoSelectDeity(value: boolean): BattleState;
   /** 手動開啟累積升級（Bank）選單。 */
   openBankedPicker(): BattleState;
-  /** 手動開啟 Lv 20 技能 Deity 進化選單（對齊 `Co.openSkillDeity()`）。 */
-  openSkillDeityPicker(): BattleState;
-  /** 選擇指定技能作為本局 Deity 進化對象（對齊 `Co.chooseSkillDeity(id)`）。 */
-  chooseSkillDeity(skillId: string): BattleState;
   /** 切換暫停／繼續（僅在 running 與 paused 間切換）。 */
   setPaused(paused: boolean): BattleState;
   /** 主動放棄本場戰鬥並產出失敗結算摘要。 */

@@ -158,40 +158,6 @@
   object-fit: contain;
   image-rendering: pixelated;
 }
-.wk-deity-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
-  gap: 6px;
-}
-.wk-deity-sk {
-  padding: 6px 9px;
-  border-radius: 10px;
-  background: linear-gradient(light-dark(#fbfaff, var(--ro-magic-panel)),light-dark(#f1ecfb, var(--ro-magic-panel)));
-  border: 1px solid light-dark(#ddd2f3, var(--ro-border));
-}
-.wk-deity-hd {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-.wk-deity-hd img {
-  width: 26px;
-  height: 26px;
-  object-fit: contain;
-  image-rendering: pixelated;
-}
-.wk-deity-hd b {
-  font-size: var(--fs-sm);
-  color: light-dark(#6a48b0, var(--ro-blue-3));
-}
-.wk-deity-sk ul {
-  margin: 4px 0 0;
-  padding-left: 16px;
-  font-size: var(--fs-xs);
-  color: var(--ro-text);
-  line-height: 1.4;
-}
-
 .wk-link {
   display: inline-flex;
   align-items: center;
@@ -207,4 +173,3 @@
   cursor: pointer;
 }
 
-.wk-deity-tabs .tab-btn { display: inline-flex; align-items: center; gap: 4px; }

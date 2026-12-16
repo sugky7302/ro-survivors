@@ -16,7 +16,6 @@ export interface ArenaFrameSource<Difficulty = unknown> {
   readonly endless?: unknown;
   readonly autoPick?: boolean;
   readonly autoChest?: boolean;
-  readonly autoDeity?: boolean;
   readonly cheat?: unknown;
 }
 

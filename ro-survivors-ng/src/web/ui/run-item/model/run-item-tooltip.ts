@@ -6,11 +6,10 @@ export const RunItemTooltipSlot = {
   Elixir: 'elixir',
   Blessing: 'blessing',
   Dish: 'dish',
-  Deity: 'deity',
   Skill: 'skill',
 } as const;
 
-/** 局內道具的固定槽位，另包含技能神祇。 */
+/** 局內道具的固定槽位，另包含技能。 */
 export type RunItemTooltipSlot = (typeof RunItemTooltipSlot)[keyof typeof RunItemTooltipSlot];
 
 /** 顯示既有道具或寶箱卡時使用的資料。 */
@@ -48,8 +47,7 @@ export function runItemTooltip(item: RunItemTooltipInput, t: Translator): Qualit
       icon: item.icon,
       subtitle: t('hud.runTooltip.categoryForRun', { category }),
       ...(item.slot === RunItemTooltipSlot.Skill ? { maxViewportWidth: 360 } : {}),
-      lines: item.slot === RunItemTooltipSlot.Skill && !item.lines.length && !item.effectRows?.length
-        ? [t('battle.skillDeity.fallback')] : item.lines,
+      lines: item.lines,
       ...(item.effectRows?.length ? { effectRows: item.effectRows } : {}),
       rows,
     },

@@ -234,7 +234,7 @@ function withSkillHitContext(host: SkillExecutionHost, hitContext: SkillHitConte
     ...host,
     skillHitContext: { ...host.skillHitContext, ...hitContext },
     ...(hitContext.extraEcho && {
-      consumeSelfHp: undefined, freeDeityCast: undefined, castFrostDiverBolt: undefined,
+      consumeSelfHp: undefined,
     }),
     dealDirectDamage: (hit) => host.dealDirectDamage({
       ...hit, ...((hitContext.extraEcho || (hit.isBasic && !hit.part)) && { hitContext }),

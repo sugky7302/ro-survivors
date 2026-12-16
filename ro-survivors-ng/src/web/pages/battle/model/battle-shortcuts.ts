@@ -7,10 +7,9 @@ export const BattleShortcutToggle = {
   Compact: 'compact',
   AutoPick: 'autoPick',
   AutoChest: 'autoChest',
-  AutoDeity: 'autoDeity',
 } as const;
 
-/** 由戰鬥快捷面板切換的四種偏好設定。 */
+/** 由戰鬥快捷面板切換的三種偏好設定。 */
 export type BattleShortcutToggle = (typeof BattleShortcutToggle)[keyof typeof BattleShortcutToggle];
 
 /** 依原作順序循環單機戰鬥的三種倍速。 */
