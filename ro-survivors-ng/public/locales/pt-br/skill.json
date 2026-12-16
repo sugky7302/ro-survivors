@@ -5,7 +5,7 @@
     "speed": "ASPD",
     "bonus": "Dano excedente",
     "interval": "Intervalo de uso",
-    "everySeconds": "Uma vez a cada {seconds} s",
+    "everySeconds": "{seconds} s",
     "cast": "Conjuração variável",
     "action": "Ação fixa",
     "cooldown": "Recarga base"

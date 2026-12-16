@@ -89,7 +89,6 @@
     "hint": "ドラッグか矢印キーで移動し、+ と − で拡大・縮小します。"
   },
   "selector": {
-    "possibleMini": "ランダム中ボス",
     "closed": "終了",
     "expeditions": "遠征",
     "close": "閉じる",

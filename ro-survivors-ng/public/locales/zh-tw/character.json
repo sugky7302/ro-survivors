@@ -216,6 +216,11 @@
       "new": "最新",
       "quality": "品質",
       "tier": "階級"
+    },
+    "material": {
+      "owned": "持有 ×{n}",
+      "usageRefine": "精煉裝備用的礦石。請到廣場上的鐵匠處使用。",
+      "usageFestival": "燈籠節碎片。集滿後可在燈籠節製作香。"
     }
   },
   "panel": {

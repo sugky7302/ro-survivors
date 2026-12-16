@@ -350,8 +350,14 @@ function beginPhases(slot: RuntimeSkillSlot, spec: ActiveSkillSpec, host: SkillE
   resetExpeditionClock(clock, timing);
   clock.cooldownMs += host.extraSkillCooldownMs?.(spec.id) ?? 0;
   slot.castingTotalMs = clock.castMs;
+  slot.maxCooldownMs = clock.actionMs + clock.cooldownMs;
+  if (slot.readyOnLearn) {
+    // 剛選到的新技能立刻進入詠唱並出手，出手後才開始第一輪冷卻。
+    slot.readyOnLearn = false;
+    clock.actionMs = clock.cooldownMs = 0;
+  }
   slot.castingMs = activeCastMs(clock);
-  slot.maxCooldownMs = slot.cooldownMs = clock.actionMs + clock.cooldownMs;
+  slot.cooldownMs = clock.actionMs + clock.cooldownMs;
 }
 
 /** 三段時間在同一步連續扣除。沒有目標時只重試出手，不能重跑詠唱或抽回音。 */

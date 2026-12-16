@@ -265,3 +265,18 @@ it('換裝比較分開列出固定攻速、卡片念咒和幸運收益', async (
   const text = root.querySelector('[data-build-change]')?.textContent;
   for (const label of ['ASPD', '命中隕石術', '尋寶加成', '金幣加成']) expect(text).toContain(label);
 });
+
+it('材料格提供名稱、持有數量、說明與用途的提示', async () => {
+  const { fixture, root, click } = await setup({ inventory: [], materials: { 1010: 3, 6481: 2 } }, {}, 'zh-tw');
+  click('[data-category="mats"]');
+  const cells = root.querySelectorAll('.mat-cell');
+  expect(cells.length).toBe(2);
+  expect(cells[0]?.getAttribute('aria-label')).toContain('×3');
+  const ore = fixture.componentInstance.materialTooltip(1010, 3);
+  expect(ore.title).toBe('強化武器金屬-級數一');
+  expect(ore.body?.subtitle).toBe('持有 ×3');
+  expect(ore.body?.lines).toContain('精煉任何裝備從 +1 至 +4');
+  expect(ore.body?.lines?.length).toBe(2);
+  const fragment = fixture.componentInstance.materialTooltip(6481, 2);
+  expect(fragment.body?.lines?.at(-1)).toContain('燈籠節');
+});

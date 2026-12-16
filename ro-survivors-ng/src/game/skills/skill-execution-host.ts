@@ -82,6 +82,8 @@ export interface RuntimeSkillSlot {
   cooldownMs: number;
   maxCooldownMs: number;
   retrying?: boolean;
+  /** 局內剛選到的新技能：第一次出手不先走完動作與冷卻，只跑詠唱。 */
+  readyOnLearn?: boolean;
   castingMs: number;
   castingTotalMs: number;
   /** 三段時間分開保存，公開冷卻僅用來顯示剩餘間隔。 */

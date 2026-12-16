@@ -5,7 +5,7 @@
     "speed": "ASPD",
     "bonus": "Overflow damage",
     "interval": "Cast interval",
-    "everySeconds": "Once every {seconds} s",
+    "everySeconds": "{seconds} s",
     "cast": "Variable cast",
     "action": "Fixed action",
     "cooldown": "Base cooldown"
