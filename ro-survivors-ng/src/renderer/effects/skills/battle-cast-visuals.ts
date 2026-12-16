@@ -59,6 +59,8 @@ export function bindBattleCastVisuals(services: BattleRenderServices) {
     ) {
       const uv = this.cylinder.attributes['uv']!;
       for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - uv.getY(i));
+      // 詠唱只有零點幾秒，貼圖必須先載好，否則第一次詠唱看不到魔法陣與光柱。
+      for (const id of new Set([...Object.values(PILLAR).map(([texture]) => texture), 'tex_magic_target'])) this.texture(id);
     }
 
     /** 更新詠唱與持續魔法陣。暫停時以零時間保留目前畫面。 */

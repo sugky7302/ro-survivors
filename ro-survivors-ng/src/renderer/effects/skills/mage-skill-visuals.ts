@@ -149,6 +149,8 @@ export function bindMageSkillVisuals(services: BattleRenderServices) {
       for (const id of TIMED_STR_IDS) {
         if (this.manifest.str?.[id]) void this.loadStr(id).catch(() => undefined);
       }
+      // 火箭術、冰箭術與流星的貼圖提前載入，第一次施放就能看到完整特效。
+      for (const id of [...FIRE_BOLT_FRAMES, 'tex_icearrow', 'tex_pok3']) this.fileTexture(id);
       for (const id of [...MONSTER_GROUND_PRELOAD, ICE_OVERLAY, 'fx_arrow', 'fx_coin']) {
         void this.loadGroundAtlas(id).catch(() => undefined);
       }

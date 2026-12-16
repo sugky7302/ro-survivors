@@ -324,9 +324,7 @@ export function advanceExpeditionClock(clock: ExpeditionClock, dtMs: number): nu
     if (clock.retryMs > 1e-7) return -1;
     clock.retryMs = 0;
   }
-  const cast = Math.min(activeCastMs(clock), dtMs);
-  clock.castMs -= cast;
-  dtMs -= cast;
+  // 固定動作與冷卻先走完，最後才進入詠唱，詠唱條結束的瞬間才出手。
   const action = Math.min(clock.actionMs, dtMs);
   clock.actionMs -= action;
   dtMs -= action;
@@ -334,12 +332,12 @@ export function advanceExpeditionClock(clock: ExpeditionClock, dtMs: number): nu
   clock.cooldownMs -= cooldown;
   dtMs -= cooldown;
   // 一個步長可能跨過冷卻終點。剩餘時間必須在同一步抵扣詠唱，以維持出手間隔。
-  const finalCast = Math.min(clock.castMs, dtMs);
-  clock.castMs -= finalCast;
+  const cast = Math.min(clock.castMs, dtMs);
+  clock.castMs -= cast;
   // 60 Hz 的分數毫秒可能在最後一個步長留下極小餘數，不能整步推遲施放。
   if (clock.castMs + clock.actionMs + clock.cooldownMs > 1e-7) return -1;
   clock.castMs = clock.actionMs = clock.cooldownMs = 0;
-  return dtMs - finalCast;
+  return dtMs - cast;
 }
 
 /** 用本輪的屬性建立主動技能計時，保留已消耗的固定步零頭。 */
@@ -362,7 +360,13 @@ function tickPhasedSkill(slot: RuntimeSkillSlot, spec: ActiveSkillSpec, host: Sk
   const clock = slot.phases!;
   // 受擊或天賦只能縮短獨立冷卻，不能跳過固定動作。
   if (!slot.retrying) clock.cooldownMs = Math.min(clock.cooldownMs, Math.max(0, slot.cooldownMs - clock.actionMs));
+  const waiting = clock.actionMs + clock.cooldownMs > 1e-7;
   const rest = advanceExpeditionClock(clock, dtMs);
+  // 詠唱條剛開始跑的那一步播放起手聲，與舊版 beginCast 一致。
+  if (rest < 0 && waiting && !slot.isBasic && !slot.retrying && clock.castMs > 0
+    && clock.actionMs + clock.cooldownMs <= 1e-7) {
+    host.emitSfx('ef_beginspell', skillCastVolume('ef_beginspell', 0.35), 2);
+  }
   if (rest >= 0) {
     slot.retrying = false;
     const area = readCastingArea(slot, spec, host);
