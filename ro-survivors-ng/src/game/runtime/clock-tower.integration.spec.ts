@@ -14,9 +14,9 @@ const hero = createCharacter({
   name: '探索者', job: 'swordsman', slot: 0, look: DEFAULT_CHARACTER_LOOK, stats: initialStats(),
 }, { id: 'tower', createdAt: 1, characters: [] });
 
-function prepare(gearScore = 520, mvpsDefeated = ['dark_lord', 'doppelganger']) {
+function prepare(gearScore = 520, mvpsDefeated = ['dark_lord', 'doppelganger'], level = 99) {
   return prepareExpedition({
-    stageId: 'clock_tower', gearScore, character: { ...hero, mvpsDefeated },
+    stageId: 'clock_tower', gearScore, character: { ...hero, level, mvpsDefeated },
     stash: normalizeAccountStash(), difficulty: DEFAULT_DIFFICULTY, resuming: false, expandedContent: false,
   });
 }
@@ -27,8 +27,8 @@ function tower(snapshot?: Parameters<typeof startExpedition>[2]): DefaultBattleS
   }, snapshot).simulator as DefaultBattleSimulator;
 }
 
-it('鐘塔需要 GS 520 並擊敗死靈，三隻首領依序在 180、360、540 秒登場', () => {
-  expect(prepare(519)).toBeNull();
+it('鐘塔角色等級 60 即可進入，三隻首領依序在 180、360、540 秒登場', () => {
+  expect(prepare(520, ['dark_lord', 'doppelganger'], 59)).toBeNull();
   expect(prepare()?.hunt?.selection.entryId).toBe('hunt_clock_tower');
   const { script } = tower().waveState;
   expect(script).toMatchObject({ mapId: 'c_tower2', stageTier: 4, runLengthSec: 720,

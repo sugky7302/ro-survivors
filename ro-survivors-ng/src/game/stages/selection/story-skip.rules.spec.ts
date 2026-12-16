@@ -52,7 +52,7 @@ describe('story-skip.rules（對齊原作 P3 / aW / Rw / Ym）', () => {
       { mvpsDefeated: before.mvpsDefeated, stagesCleared: before.stagesCleared, gearScore: 500, jobLevel: 15 },
       'sunken',
     );
-    expect(beforeSunken?.storyOk).toBe(false);
+    expect(beforeSunken?.storyOk).toBe(true);
 
     const result = settleStorySkip(before, 'sunken_story');
 
@@ -109,7 +109,7 @@ describe('story-skip.rules（對齊原作 P3 / aW / Rw / Ym）', () => {
       'geffen',
     );
     expect(beforeGeffen?.mvpOk).toBe(false);
-    expect(beforeGeffen?.unlocked).toBe(false);
+    expect(beforeGeffen?.unlocked).toBe(true);
 
     const result = settleStorySkip(before, 'prt_castle', 'knight');
 

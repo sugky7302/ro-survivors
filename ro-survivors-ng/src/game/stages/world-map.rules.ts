@@ -6,6 +6,7 @@ import type { StageUnlockProgressInput, StageUnlockStatus } from './stage.types'
 import { MVP_SUBSTITUTES } from './stages.catalog';
 import { EntryLock, JobMilestone, WorldEntryMode } from './world-map.constants';
 import type { WorldEntry } from './world-map.catalog';
+import { parseLevelRange } from '../monsters/monster-level.rules';
 
 /** 保留舊存檔中可替代指定 MVP 的擊殺紀錄。 */
 export function hasDefeatedMvp(mvpsDefeated: readonly string[], mvpId: string): boolean {
@@ -65,6 +66,7 @@ export function evaluateEntryRequirements(
   const defeatedMvp = rescue ? defeated.includes('baphomet') : !previous || hasDefeatedMvp(defeated, previous.mvp.id);
   const clearOk = !stage?.requirePrerequisiteClear || (!!previous && cleared.includes(previous.id));
   const storyOk = entry.stageId === 'glast_heim' || entry.mode === WorldEntryMode.Story || !stage?.story || cleared.includes(stage.story);
+  const freeHunt = entry.mode === WorldEntryMode.Hunt && entry.stageId !== 'glast_rescue';
   const closed = !!stage?.storyOnly && (!!progress.promotion || cleared.includes(stage.id));
 
   if (!gsOk) missing.push(EntryLock.GearScore);
@@ -74,6 +76,17 @@ export function evaluateEntryRequirements(
   if (!defeatedMvp) missing.push(EntryLock.Mvp);
   if (!clearOk) missing.push(EntryLock.Clear);
   if (entry.mode === WorldEntryMode.Tower && !unlockedTowerFloor(progress)) missing.push(EntryLock.Tower);
+  if (freeHunt && stage) {
+    // 自由選關：狩獵地圖只看角色等級是否達到最低等級。戰力與前置只當建議資訊（gsOk、mvpOk），不擋入場。
+    const minimum = Math.max(entry.baseLevelMin ?? 0, parseLevelRange(stage.levels).min);
+    const levelMissing: EntryLock[] = progress.level !== undefined && progress.level < minimum ? [EntryLock.BaseLevel] : [];
+    return {
+      needMvpStage: previous ?? null, mvpOk: defeatedMvp && clearOk, gsOk, jobOk,
+      ...(stage.requiresPromotion || entry.anyMilestone ? { promotionOk } : {}),
+      unlocked: !levelMissing.length, closed: false, storyOk: true, missing: levelMissing, canEnter: !levelMissing.length,
+      cleared: hasDefeatedMvp(defeated, stage.mvp.id),
+    };
+  }
   // 選關卡片仍可用來啟動尚未完成的劇情。實際出發須另檢查劇情與關閉狀態。
   const unlocked = missing.length === 0;
   if (!storyOk) missing.push(EntryLock.Story);

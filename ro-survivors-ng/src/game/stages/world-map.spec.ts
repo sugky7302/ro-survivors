@@ -93,16 +93,14 @@ describe('地圖、選關與正式入場', () => {
     }
   });
 
-  it('失事輪可先進劇情，狩獵要等劇情完成。劇情不能繞過父關卡的 GS', () => {
+  it('失事輪的劇情仍受父關卡 GS 限制，狩獵只看角色最低等級，不必先完成劇情', () => {
     const character = { ...hero, mvpsDefeated: ['golden_thief_bug'] };
     const input = { ...start, character, gearScore: 55, stageId: 'sunken_story' };
     expect(prepareExpedition({ ...input, gearScore: 54 })).toBeNull();
     expect(prepareExpedition(input)?.isStory).toBe(true);
     expect(prepareExpedition({ ...input, stageId: 'sunken' })).toBeNull();
-    expect(evaluateStageUnlockById({ ...character, gearScore: 55 }, 'sunken')?.missing).toEqual([EntryLock.Story]);
-    expect(prepareExpedition({ ...input, stageId: 'sunken', character: {
-      ...character, stagesCleared: ['sunken_story'],
-    } })?.isStory).toBe(false);
+    expect(evaluateStageUnlockById({ ...character, gearScore: 55 }, 'sunken')?.missing).toEqual([EntryLock.BaseLevel]);
+    expect(prepareExpedition({ ...input, stageId: 'sunken', character: { ...character, level: 13 } })?.isStory).toBe(false);
   });
 
   it('城堡 Job 49、50 及已完成的結果不同，建議等級不作 Base 限制', () => {
@@ -113,31 +111,22 @@ describe('地圖、選關與正式入場', () => {
     expect(evaluateWorldEntry({ ...progress, jobLevel: 50, promotion: 'knight' }, castle).missing).toEqual([EntryLock.Closed]);
   });
 
-  it('低 GS 只在合法舊資格或既有續玩時放行。深潮裂口的多項缺件分開列出', () => {
-    const progress = { ...hero, gearScore: 0, mvpsDefeated: ['mastering'] };
-    expect(prepareExpedition({ ...start, character: progress, stageId: 'sewer' })).toBeNull();
-    expect(prepareExpedition({ ...start, character: progress, stageId: 'sewer', resuming: true })).not.toBeNull();
-    expect(evaluateStageUnlockById({ ...progress, legacyStageGearAccess: ['sewer'] }, 'sewer')?.canEnter).toBe(true);
-    expect(prepareExpedition({ ...start, stageId: 'deep_tide_rift', resuming: true })).toBeNull();
-    expect(evaluateStageUnlockById({ ...progress, forgeStageEligibility: ['deep_tide_rift'] },
-      'deep_tide_rift', true)?.missing).toEqual([EntryLock.GearScore, EntryLock.Milestone, EntryLock.Mvp, EntryLock.Clear]);
+  it('狩獵地圖沒有 GS 門檻，只看最低等級。續玩不受等級限制', () => {
+    const progress = { ...hero, gearScore: 0, level: 9 };
+    expect(prepareExpedition({ ...start, character: { ...progress, level: 8 }, stageId: 'sewer' })).toBeNull();
+    expect(prepareExpedition({ ...start, character: progress, stageId: 'sewer' })).not.toBeNull();
+    expect(prepareExpedition({ ...start, character: { ...progress, level: 1 }, stageId: 'sewer', resuming: true })).not.toBeNull();
+    expect(evaluateStageUnlockById({ ...progress, level: 1 }, 'deep_tide_rift', true)?.missing).toEqual([EntryLock.BaseLevel]);
+    expect(evaluateStageUnlockById({ ...progress, level: 99 }, 'deep_tide_rift', true)?.canEnter).toBe(true);
   });
 
-  it('共用戰場和樓層時按入口驗證 Base、職業等效與高階回訪，不從 rank 或裝備發放三轉', () => {
+  it('共用戰場和樓層時按入口的最低等級驗證，職業里程碑不再擋入場', () => {
     const base = getWorldEntryForStage('prontera')!;
     const deep = { ...base, entryId: 'deep', floorId: 'lower', baseLevelMin: 80, anyMilestone: [JobMilestone.Third] };
-    const elite = { ...deep, entryId: 'elite', anyMilestone: [JobMilestone.Fourth] };
-    const alternate = { ...deep, entryId: 'alternate', anyMilestone: [JobMilestone.Third, JobMilestone.Awakened] };
-    const ready = { ...hero, gearScore: 9999, jobLevel: 70, level: 80 };
-    expect(evaluateWorldEntry(ready, deep).missing).toEqual([EntryLock.Milestone]);
-    expect(evaluateEntryRequirements({ ...ready, level: 79 }, deep, [JobMilestone.Third]).missing).toEqual([EntryLock.BaseLevel]);
-    expect(evaluateEntryRequirements(ready, deep, [JobMilestone.Third]).canEnter).toBe(true);
-    expect(evaluateEntryRequirements(ready, elite, [JobMilestone.Third]).canEnter).toBe(false);
-    expect(evaluateEntryRequirements(ready, alternate, [JobMilestone.Awakened]).canEnter).toBe(true);
-    expect(evaluateEntryRequirements(ready, deep, [JobMilestone.Awakened]).canEnter).toBe(false);
-    for (const entry of [base, deep, elite]) {
-      expect(evaluateEntryRequirements(ready, entry, [JobMilestone.Fourth]).canEnter).toBe(true);
-    }
+    const ready = { ...hero, gearScore: 0, jobLevel: 1, level: 80 };
+    expect(evaluateEntryRequirements({ ...ready, level: 79 }, deep, []).missing).toEqual([EntryLock.BaseLevel]);
+    expect(evaluateEntryRequirements(ready, deep, []).canEnter).toBe(true);
+    expect(evaluateEntryRequirements(ready, base, []).canEnter).toBe(true);
   });
 });
 

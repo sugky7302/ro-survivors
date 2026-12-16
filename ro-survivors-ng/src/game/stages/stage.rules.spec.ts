@@ -47,7 +47,8 @@ describe('替代 MVP 與解鎖條件規則', () => {
     const sewerLocked = evaluateStageUnlockById({ jobLevel: 10, gearScore: 15, mvpsDefeated: ['mastering'] }, 'sewer')!;
     expect(sewerLocked.mvpOk).toBe(true);
     expect(sewerLocked.gsOk).toBe(false);
-    expect(sewerLocked.unlocked).toBe(false);
+    // 自由選關：戰力只是建議，不擋入場。
+    expect(sewerLocked.unlocked).toBe(true);
 
     const sewerOk = evaluateStageUnlockById({ jobLevel: 10, gearScore: 20, mvpsDefeated: ['golden_thief_bug'] }, 'sewer')!;
     expect(sewerOk.unlocked).toBe(true);
@@ -58,7 +59,7 @@ describe('替代 MVP 與解鎖條件規則', () => {
       'sunken',
     )!;
     expect(sunkenNoStory.unlocked).toBe(true);
-    expect(sunkenNoStory.storyOk).toBe(false);
+    expect(sunkenNoStory.storyOk).toBe(true);
 
     const sunkenWithStory = evaluateStageUnlockById(
       { jobLevel: 20, gearScore: 55, mvpsDefeated: ['golden_thief_bug'], stagesCleared: ['sunken_story'] },
@@ -102,9 +103,9 @@ describe('替代 MVP 與解鎖條件規則', () => {
   });
 });
 
-it('保留轉換前的裝備分數門檻，仍檢查前關 MVP 與職業門檻', () => {
+it('保留轉換前的裝備分數記錄，狩獵地圖不再被前關 MVP 擋住，轉職關仍檢查職業門檻', () => {
   const progress = { jobLevel: 10, gearScore: 5, forgeStageEligibility: ['sewer', 'prt_castle'] };
-  expect(evaluateStageUnlockById(progress, 'sewer')).toMatchObject({ gsOk: true, mvpOk: false, unlocked: false });
+  expect(evaluateStageUnlockById(progress, 'sewer')).toMatchObject({ gsOk: true, mvpOk: false, unlocked: true });
   expect(evaluateStageUnlockById({ ...progress, mvpsDefeated: ['mastering'] }, 'sewer'))
     .toMatchObject({ gsOk: true, unlocked: true });
   expect(evaluateStageUnlockById({ ...progress, mvpsDefeated: ['moonlight'] }, 'prt_castle'))

@@ -89,7 +89,7 @@ describe('進階二轉', () => {
   });
 
   it('洗點後新局移除解鎖，舊局還原已取得的技能和升級', () => {
-    const character = { ...lord, talents: { [spiral]: 1 }, jobLevel: 70 };
+    const character = { ...lord, level: 99, talents: { [spiral]: 1 }, jobLevel: 70 };
     const config = { character, stash, stageId: 'glast_heim', difficulty: DEFAULT_DIFFICULTY,
       expandedContent: true, resuming: false, gearScore: 460 };
     const options = { seed: 734, debugEvents: true, walkGrid: null, isWalkable: () => true };
