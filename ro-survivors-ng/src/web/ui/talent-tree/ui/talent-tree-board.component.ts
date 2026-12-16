@@ -14,7 +14,6 @@ import {
 } from '@game/skills';
 import { AssetManifestService, resolveManifestIconUrl } from '@web/adapters/assets';
 import { TranslatePipe } from '@web/adapters/locale';
-import { RoButtonDirective } from '@web/ui/controls';
 
 export const TalentBoardMode = {
   Add: 'add',
@@ -27,7 +26,7 @@ export type TalentBoardMode = (typeof TalentBoardMode)[keyof typeof TalentBoardM
 @Component({
   selector: 'ro-talent-tree-board',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe, RoButtonDirective],
+  imports: [TranslatePipe],
   template: `
     <div class="intro"><b>{{ 'talent.pool.title' | translate }}</b>{{ 'talent.pool.hint' | translate }}</div>
     <div class="trees">
